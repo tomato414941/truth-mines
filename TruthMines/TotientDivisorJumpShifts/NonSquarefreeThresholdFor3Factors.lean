@@ -1,4 +1,4 @@
-import TruthMines.TotientDivisorJumpShifts.UnconditionalNonMultipleOfFour
+import TruthMines.TotientDivisorJumpShifts.UnconditionalNonMultipleOf4
 
 /-!
 # Sharp Non-Squarefree Obstruction to Blume–Mayle Theorem 1 and `Ω ≤ 3` Threshold `h = 852`
@@ -141,7 +141,7 @@ private theorem sort_three_primes {a b c : ℕ}
         · exact ⟨b, c, a, hb, hc, ha, h3, h2, by ring⟩
         · exact ⟨c, b, a, hc, hb, ha, h3, h1, by ring⟩
 
-theorem composite_omegaCount_le_three_shapes {m : ℕ}
+theorem composite_omegaCount_le_3_shapes {m : ℕ}
     (hm : IsCompositeNat m) (hom : omegaCount m ≤ 3) :
     (∃ p, Nat.Prime p ∧ m = p ^ 2) ∨
     (∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ p < q ∧ m = p * q) ∨
@@ -289,7 +289,7 @@ private theorem prime_cube_invariants {p : ℕ} (hp : Nat.Prime p) :
 
 /-! ## Excluding non-`(r₁ r₂ r₃, p^2 q)` shapes among `Ω ≤ 3` -/
 
-private theorem no_prime_cube_with_omega_le_three {p N h : ℕ}
+private theorem no_prime_cube_with_omega_le_3 {p N h : ℕ}
     (hp : Nat.Prime p) (hN : IsCompositeNat N) (homN : omegaCount N ≤ 3)
     (hh : 1 ≤ h) (hdist : N = p ^ 3 + h ∨ p ^ 3 = N + h)
     (hcot : N - Nat.totient N = p ^ 3 - Nat.totient (p ^ 3))
@@ -298,7 +298,7 @@ private theorem no_prime_cube_with_omega_le_three {p N h : ℕ}
   have hp3_pos : 1 ≤ p ^ 3 := Nat.one_le_pow 3 p hp.pos
   have hN_pos : 1 ≤ N := by have := hN.1; omega
   obtain ⟨hcotM, _, hdefM⟩ := prime_cube_invariants hp
-  rcases composite_omegaCount_le_three_shapes hN homN with
+  rcases composite_omegaCount_le_3_shapes hN homN with
       ⟨q, hq, rfl⟩ | ⟨q₁, q₂, hq1, hq2, hq12, rfl⟩ | ⟨q, hq, rfl⟩ |
       ⟨q, r, hq, hr, hqr, rfl⟩ | ⟨r₁, r₂, r₃, h1, h2, h3, hr12, hr23, rfl⟩
   · have hp3_ge2 : 2 ≤ p ^ 3 := by have := hp.two_le; nlinarith
@@ -315,7 +315,7 @@ private theorem no_prime_cube_with_omega_le_three {p N h : ℕ}
         have := Nat.totient_le (p ^ 3); have := Nat.totient_le (q ^ 2)
         have := add_one_le_divisorSum hp3_ge2; have := add_one_le_divisorSum hN_ge2; omega
   · have hdefN : jumpDefect (q₁ * q₂) = 2 :=
-      (jumpDefect_eq_two_iff_squarefree_semiprime hN_pos).mpr ⟨q₁, q₂, hq1, hq2, hq12, rfl⟩
+      (jumpDefect_eq_2_iff_squarefree_semiprime hN_pos).mpr ⟨q₁, q₂, hq1, hq2, hq12, rfl⟩
     have := hp.two_le
     omega
   · obtain ⟨_, _, hdefN⟩ := prime_cube_invariants hq
@@ -382,7 +382,7 @@ private theorem no_semiprime_with_prime_sq_mul_prime {s₁ s₂ p q : ℕ}
     False := by
   have hs_pos : 1 ≤ s₁ * s₂ := by have := hs1.two_le; have := hs2.two_le; nlinarith
   have hdS : jumpDefect (s₁ * s₂) = 2 :=
-    (jumpDefect_eq_two_iff_squarefree_semiprime hs_pos).mpr ⟨s₁, s₂, hs1, hs2, hs12, rfl⟩
+    (jumpDefect_eq_2_iff_squarefree_semiprime hs_pos).mpr ⟨s₁, s₂, hs1, hs2, hs12, rfl⟩
   obtain ⟨_, _, hdP⟩ := prime_sq_mul_prime_invariants hp hq hpq
   have := hp.two_le
   have := hq.two_le
@@ -835,7 +835,7 @@ private theorem param_identities_and_h_ge_852 {p q r₁ r₂ r₃ : ℕ}
 
 /-! ## Main Theorem 2: Classification and sharp threshold `852 ≤ h` for `Ω ≤ 3` -/
 
-theorem non_squarefree_omega_le_three_classification {n h : ℕ}
+theorem non_squarefree_omega_le_3_classification {n h : ℕ}
     (hn_comp : IsCompositeNat n) (hh : 1 ≤ h) (hj : SimultaneousJump n h)
     (hom_n : omegaCount n ≤ 3) (hom_nh : omegaCount (n + h) ≤ 3)
     (hnot_sf : ¬ (Squarefree n ∧ Squarefree (n + h))) :
@@ -852,11 +852,11 @@ theorem non_squarefree_omega_le_three_classification {n h : ℕ}
     cototient_eq_of_simultaneousJump hj
   have hdef : jumpDefect (n + h) = jumpDefect n :=
     jumpDefect_eq_of_simultaneousJump hn_pos hj
-  rcases composite_omegaCount_le_three_shapes hn_comp hom_n with
+  rcases composite_omegaCount_le_3_shapes hn_comp hom_n with
       ⟨p, hp, hn_eq⟩ | ⟨s₁, s₂, hs1, hs2, hs12, hn_eq⟩ | ⟨p, hp, hn_eq⟩ |
       ⟨p, q, hp, hq, hpq, hn_eq⟩ | ⟨r₁, r₂, r₃, h1, h2, h3, hr12, hr23, hn_eq⟩
   · exfalso; subst hn_eq; exact not_prime_sq_left_of_simultaneousJump hp hh hj
-  · rcases composite_omegaCount_le_three_shapes hnh_comp hom_nh with
+  · rcases composite_omegaCount_le_3_shapes hnh_comp hom_nh with
         ⟨q, hq, hnh_eq⟩ | ⟨t₁, t₂, ht1, ht2, ht12, hnh_eq⟩ | ⟨q, hq, hnh_eq⟩ |
         ⟨p, q, hp, hq, hpq, hnh_eq⟩ | ⟨r₁, r₂, r₃, h1, h2, h3, hr12, hr23, hnh_eq⟩
     · exfalso; exact not_prime_sq_right_of_simultaneousJump hn_pos hq hh hnh_eq hj
@@ -872,26 +872,26 @@ theorem non_squarefree_omega_le_three_classification {n h : ℕ}
       refine ⟨?_, ?_⟩
       · rw [hn_eq]; exact (Nat.squarefree_mul hcop1).mpr ⟨hs1.squarefree, hs2.squarefree⟩
       · rw [hnh_eq]; exact (Nat.squarefree_mul hcop2).mpr ⟨ht1.squarefree, ht2.squarefree⟩
-    · exfalso; exact no_prime_cube_with_omega_le_three hq hn_comp hom_n hh
+    · exfalso; exact no_prime_cube_with_omega_le_3 hq hn_comp hom_n hh
         (Or.inr hnh_eq.symm) (by rw [← hnh_eq]; exact hcot.symm) (by rw [← hnh_eq]; exact hdef.symm)
     · exfalso; exact no_semiprime_with_prime_sq_mul_prime hs1 hs2 hs12 hp hq hpq
         (by rw [← hn_eq, ← hnh_eq]; exact hdef.symm)
     · exfalso
       have hd1 : jumpDefect n = 2 :=
-        (jumpDefect_eq_two_iff_squarefree_semiprime hn_pos).mpr ⟨s₁, s₂, hs1, hs2, hs12, hn_eq⟩
+        (jumpDefect_eq_2_iff_squarefree_semiprime hn_pos).mpr ⟨s₁, s₂, hs1, hs2, hs12, hn_eq⟩
       obtain ⟨_, _, hd2⟩ := three_distinct_primes_invariants h1 h2 h3 hr12 hr23
       rw [hnh_eq] at hdef
       have := h1.two_le; have := h2.two_le; have := h3.two_le
       omega
-  · exfalso; exact no_prime_cube_with_omega_le_three hp hnh_comp hom_nh hh
+  · exfalso; exact no_prime_cube_with_omega_le_3 hp hnh_comp hom_nh hh
       (Or.inl (by rw [← hn_eq])) (by rw [← hn_eq]; exact hcot) (by rw [← hn_eq]; exact hdef)
-  · rcases composite_omegaCount_le_three_shapes hnh_comp hom_nh with
+  · rcases composite_omegaCount_le_3_shapes hnh_comp hom_nh with
         ⟨q', hq', hnh_eq⟩ | ⟨t₁, t₂, ht1, ht2, ht12, hnh_eq⟩ | ⟨q', hq', hnh_eq⟩ |
         ⟨p', q', hp', hq', hpq', hnh_eq⟩ | ⟨r₁, r₂, r₃, h1, h2, h3, hr12, hr23, hnh_eq⟩
     · exfalso; exact not_prime_sq_right_of_simultaneousJump hn_pos hq' hh hnh_eq hj
     · exfalso; exact no_semiprime_with_prime_sq_mul_prime ht1 ht2 ht12 hp hq hpq
         (by rw [← hn_eq, ← hnh_eq]; exact hdef)
-    · exfalso; exact no_prime_cube_with_omega_le_three hq' hn_comp hom_n hh
+    · exfalso; exact no_prime_cube_with_omega_le_3 hq' hn_comp hom_n hh
         (Or.inr hnh_eq.symm) (by rw [← hnh_eq]; exact hcot.symm) (by rw [← hnh_eq]; exact hdef.symm)
     · exfalso; exact no_pair_prime_sq_mul_prime hp hq hpq hp' hq' hpq' hh
         (Or.inl (by rw [← hn_eq, ← hnh_eq])) (by rw [← hn_eq, ← hnh_eq]; exact hcot)
@@ -907,18 +907,18 @@ theorem non_squarefree_omega_le_three_classification {n h : ℕ}
         (by rw [← hn_eq, ← hnh_eq]; exact hcot)
         (by rw [← hn_eq, ← hnh_eq]; exact hdef)
       omega
-  · rcases composite_omegaCount_le_three_shapes hnh_comp hom_nh with
+  · rcases composite_omegaCount_le_3_shapes hnh_comp hom_nh with
         ⟨q, hq, hnh_eq⟩ | ⟨t₁, t₂, ht1, ht2, ht12, hnh_eq⟩ | ⟨q, hq, hnh_eq⟩ |
         ⟨p, q, hp, hq, hpq, hnh_eq⟩ | ⟨s₁, s₂, s₃, hs1, hs2, hs3, hs12, hs23, hnh_eq⟩
     · exfalso; exact not_prime_sq_right_of_simultaneousJump hn_pos hq hh hnh_eq hj
     · exfalso
       have hd1 : jumpDefect (n + h) = 2 :=
-        (jumpDefect_eq_two_iff_squarefree_semiprime hnh_pos).mpr ⟨t₁, t₂, ht1, ht2, ht12, hnh_eq⟩
+        (jumpDefect_eq_2_iff_squarefree_semiprime hnh_pos).mpr ⟨t₁, t₂, ht1, ht2, ht12, hnh_eq⟩
       obtain ⟨_, _, hd2⟩ := three_distinct_primes_invariants h1 h2 h3 hr12 hr23
       rw [hd1, hn_eq, hd2] at hdef
       have := h1.two_le; have := h2.two_le; have := h3.two_le
       omega
-    · exfalso; exact no_prime_cube_with_omega_le_three hq hn_comp hom_n hh
+    · exfalso; exact no_prime_cube_with_omega_le_3 hq hn_comp hom_n hh
         (Or.inr hnh_eq.symm) (by rw [← hnh_eq]; exact hcot.symm) (by rw [← hnh_eq]; exact hdef.symm)
     · obtain ⟨hp_o, hq_o, h1_o, h2_o, h3_o, hd_ge⟩ :=
         three_primes_prime_sq_mul_prime_odd_and_d_pos hp hq hpq h1 h2 h3 hr12 hr23 hh
@@ -954,7 +954,7 @@ theorem non_squarefree_omega_le_three_classification {n h : ℕ}
           ⟨(Nat.squarefree_mul kd12).mpr ⟨hs1.squarefree, hs2.squarefree⟩, hs3.squarefree⟩
 
 
-theorem non_squarefree_three_factor_h_ge_852 {n h : ℕ}
+theorem non_squarefree_3_factor_h_ge_852 {n h : ℕ}
     (hn : 2 ≤ n) (hh : 1 ≤ h)
     (hom_n : omegaCount n ≤ 3) (hom_nh : omegaCount (n + h) ≤ 3)
     (hns : ¬ Squarefree n ∨ ¬ Squarefree (n + h))
@@ -970,7 +970,7 @@ theorem non_squarefree_three_factor_h_ge_852 {n h : ℕ}
   have hnot_sf : ¬ (Squarefree n ∧ Squarefree (n + h)) := by
     intro ⟨h1, h2⟩; rcases hns with ha | hb <;> [exact ha h1; exact hb h2]
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, h852⟩ :=
-    non_squarefree_omega_le_three_classification hn_comp hh hj hom_n hom_nh hnot_sf
+    non_squarefree_omega_le_3_classification hn_comp hh hj hom_n hom_nh hnot_sf
   exact h852
 
 end TruthMines.TotientDivisorJumpShifts

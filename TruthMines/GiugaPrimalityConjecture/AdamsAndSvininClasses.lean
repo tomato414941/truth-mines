@@ -1,4 +1,6 @@
-import TruthMines.GiugaPrimalityConjecture.MethodBarriers
+import TruthMines.GiugaPrimalityConjecture.GiugaCriterionAndOddness
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.Ring
 import Mathlib.NumberTheory.Bernoulli
 
 /-!
@@ -25,8 +27,8 @@ This module proves in pure-kernel Lean 4:
    `svininChi p = ((p - 1) / Nat.gcd (p - 1) (bernoulli (p - 1)).num.natAbs : ℕ)` for odd primes
    `p ≥ 3`.
 3. **Adams–von Staudt–Clausen Closure Obstruction (`svininPrimeClass_obstruction`)** and
-   **Unconditional Resolution of Svinin's Conjecture (`svininPrimeClass_ten_empty`,
-   `svininPrimeClass_infinite_empty_family`, `svininPrimeClass_empty_even_le_fifty`)**:
+   **Unconditional Resolution of Svinin's Conjecture (`svininPrimeClass_10_empty`,
+   `svininPrimeClass_infinite_empty_family`, `svininPrimeClass_empty_even_le_50`)**:
    proves `SvininPrimeClass 10 = ∅`, proves `SvininPrimeClass μ = ∅` for the infinite family of
    all `μ` divisible by a prime `q` with `4 ∣ (q - 1)` when `¬ (4 ∣ μ)`, and proves emptiness
    across all nine missing even classes `μ ∈ {10, 14, 26, 28, 30, 34, 38, 44, 50}` up to `50`.
@@ -1100,7 +1102,7 @@ theorem svininPrimeClass_empty_of_obstruction {μ : ℕ}
 
 /-- **Unconditional Resolution of Svinin's October 2026 Conjecture (`arXiv:2607.18607v2`, §§3–4)**:
 the prime class `P_{10}` is empty (`SvininPrimeClass 10 = ∅`). -/
-theorem svininPrimeClass_ten_empty : SvininPrimeClass 10 = ∅ :=
+theorem svininPrimeClass_10_empty : SvininPrimeClass 10 = ∅ :=
   svininPrimeClass_empty_of_obstruction
     (Or.inr ⟨5, by norm_num, by norm_num, 2, Nat.prime_two, 2, by omega,
       by norm_num, by norm_num, Or.inl (one_dvd _)⟩)
@@ -1108,7 +1110,7 @@ theorem svininPrimeClass_ten_empty : SvininPrimeClass 10 = ∅ :=
 /-- **Infinite Empty-Class Theorem for `P_{2q}` (`arXiv:2607.18607v2`, §4)**:
 for every prime `q ≥ 5` with `q % 12 ≠ 11` (i.e. `q ≡ 1 (mod 4)` or `q ≡ 1 (mod 3)`),
 `SvininPrimeClass (2 * q) = ∅`. -/
-theorem svininPrimeClass_two_mul_prime_empty {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q)
+theorem svininPrimeClass_2_mul_prime_empty {q : ℕ} (hq : q.Prime) (hq5 : 5 ≤ q)
     (hmod12 : q % 12 ≠ 11) : SvininPrimeClass (2 * q) = ∅ := by
   have hq_odd : q % 2 = 1 := hq.eq_two_or_odd.resolve_left (by omega)
   have hq_mod3_ne0 : q % 3 ≠ 0 := by
@@ -1146,7 +1148,7 @@ theorem svininPrimeClass_two_mul_prime_empty {q : ℕ} (hq : q.Prime) (hq5 : 5 �
 `SvininPrimeClass μ = ∅`, and all nine missing even values
 `μ ∈ {10, 14, 26, 28, 30, 34, 38, 44, 50}` in Svinin's empirical range satisfy
 `SvininPrimeClass μ = ∅`. -/
-theorem svininPrimeClass_empty_even_le_fifty :
+theorem svininPrimeClass_empty_even_le_50 :
     (∀ μ : ℕ, μ % 2 = 1 → SvininPrimeClass μ = ∅) ∧
     SvininPrimeClass 10 = ∅ ∧
     SvininPrimeClass 14 = ∅ ∧
@@ -1158,7 +1160,7 @@ theorem svininPrimeClass_empty_even_le_fifty :
     SvininPrimeClass 44 = ∅ ∧
     SvininPrimeClass 50 = ∅ := by
   refine ⟨fun μ hodd => svininPrimeClass_empty_of_obstruction (Or.inl (by omega)),
-    svininPrimeClass_ten_empty,
+    svininPrimeClass_10_empty,
     svininPrimeClass_empty_of_obstruction
       (Or.inr ⟨7, by norm_num, by norm_num, 3, by norm_num, 1, by omega,
         by norm_num, by norm_num, Or.inl (by norm_num)⟩),

@@ -48,15 +48,15 @@ congruence classifications had been established for Molnar–Singh's distinct si
 
 2. **Exclusion of $\pm 2$, Universal Index Positivity ($2 \le k$), and Signed Lieuwens Mod-3
    Dichotomy (`SignedPrimeObstructions.lean`)**:
-   - `distinctSignedPrimeLehmer_odd_and_ge_three` and `distinctSignedPrimeLehmer_not_dvd_sub_one`:
+   - `distinctSignedPrimeLehmer_odd_and_ge_3` and `distinctSignedPrimeLehmer_not_dvd_sub_one`:
      for every distinct signed-prime $k$-Lehmer factorization $(F, k)$ with $k \neq 1$, neither $+2$
      nor $-2$ lies in $F$ ($\forall x \in F, |x| \ge 3$ odd prime), and $|x| \nmid (y - 1)$ for all
      $x, y \in F$.
-   - `distinctSignedPrimeLehmer_index_ge_two`: because $x$ and $x - 1$ share strict sign for all
+   - `distinctSignedPrimeLehmer_index_ge_2`: because $x$ and $x - 1$ share strict sign for all
      $|x| \ge 3$, **$k \le 0$ has zero solutions across all cardinalities $|F| \ge 1$**, forcing
      $2 \le k$ and $k \cdot Q_{\mathrm{abs}} = P_{\mathrm{abs}} \mp 1$ according to the parity of
      $|\mathrm{negPrimes}(F)|$.
-   - `distinctSignedPrimeLehmer_mod_three_dichotomy` (**new signed generalization of Lieuwens
+   - `distinctSignedPrimeLehmer_mod_3_dichotomy` (**new signed generalization of Lieuwens
      1970**): if $3 \in F$ or $-3 \in F$, every $x \in F$ with $|x| \neq 3$ satisfies $x \equiv 2
      \pmod{3}$ (so positive primes $p \neq 3$ satisfy $p \equiv 2 \pmod{3}$ and negative primes
      $-q \neq -3$ satisfy $q \equiv 1 \pmod{3}$). Furthermore:
@@ -64,23 +64,23 @@ congruence classifications had been established for Molnar–Singh's distinct si
      - If **both** $+3 \in F$ and $-3 \in F$, then **$k \equiv 2 \pmod{3}$** (while their combined
        Euler ratio collapses to $\frac{3 \cdot 3}{2 \cdot 4} = \frac{9}{8}$).
 
-3. **Unconditional Eleven-Positive-Prime Lower Bound and Sharpness Barrier of Pairwise
-   C-Compatibility (`ElevenFactorLowerBound.lean`)**:
-   - `euler_prod_le_list_of_threshold` and `c_compatible_primes_ge_five_card_le_ten_euler_lt_two`:
+3. **Unconditional 11-Positive-Prime Lower Bound and Sharpness Barrier of Pairwise
+   C-Compatibility (`Factor11LowerBound.lean`)**:
+   - `euler_prod_le_list_of_threshold` and `c_compatible_primes_ge_5_card_le_10_euler_lt_2`:
      general ordered-list Euler-product monotonicity engine and five-branch C-compatibility analysis
      (splitting on membership of $5, 7, 13, 23$) proving $150 \prod_{p \in S} p \le 299 \prod_{p \in
      S} (p - 1)$ for every pairwise C-compatible set $S$ of at most $10$ primes $\ge 5$.
-   - `distinctSignedPrimeLehmer_posPrimes_card_ge_eleven`,
-     `distinctSignedPrimeLehmer_card_ge_eleven`,
-     `distinctSignedPrimeLehmer_card_ge_twelve_of_neg`, and
-     `isLehmerNumber_primeFactors_card_ge_eleven`: every distinct signed-prime $k$-Lehmer
+   - `distinctSignedPrimeLehmer_posPrimes_card_ge_11`,
+     `distinctSignedPrimeLehmer_card_ge_11`,
+     `distinctSignedPrimeLehmer_card_ge_12_of_neg`, and
+     `isLehmerNumber_primeFactors_card_ge_11`: every distinct signed-prime $k$-Lehmer
      factorization $(F, k)$ with $k \neq 1$ satisfies **$11 \le |\mathrm{posPrimes}(F)|$**, hence
      **$11 \le |F|$**, **$12 \le |F|$** whenever $F$ contains at least one negative prime, and
      $11 \le \omega(n)$ in pure kernel for every classical Lehmer number $n$ (note: for classical
      *positive* Lehmer numbers, larger unformalized computational branch trees in the literature
      reach $\omega(n) \ge 14..15$, whereas these are the first unconditional bounds for
      Molnar–Singh's signed-prime setting).
-   - `pairwise_c_compatible_euler_barrier_eleven`: certifies the explicit $11$-prime witness
+   - `pairwise_c_compatible_euler_barrier_11`: certifies the explicit $11$-prime witness
      $\{5, 7, 13, 17, 19, 23, 37, 59, 67, 73, 83\}$ of pairwise C-compatible primes $\ge 5$ whose
      Euler product strictly exceeds $2$ ($3190377177007975 > 2 \times 1581245316587520$), proving
      that **$11$ is the exact sharp ceiling** of any lower-bound argument relying solely on pairwise
@@ -92,5 +92,5 @@ congruence classifications had been established for Molnar–Singh's distinct si
 | --- | --- |
 | `Defs.lean` | `IsLehmerNumber`, `IsSignedPrime`, `IsDistinctSignedPrimeLehmer`, classical Korselt/C-compatibility embedding, twin-prime `1`-Lehmer equivalence, and 2-factor divisor completion |
 | `SignedPrimeObstructions.lean` | Exclusion of $\pm 2$, pairwise base-shift coprimality, universal index bound $2 \le k$, and Signed Lieuwens Mod-3 Dichotomy |
-| `ElevenFactorLowerBound.lean` | Ordered-list Euler dominance, 5-branch $11$-positive-prime lower bound ($12 \le |F|$ with a negative prime), and 11-prime C-compatibility barrier witness |
+| `Factor11LowerBound.lean` | Ordered-list Euler dominance, 5-branch $11$-positive-prime lower bound ($12 \le |F|$ with a negative prime), and 11-prime C-compatibility barrier witness |
 | `Questions.lean` | `#frontier` registrations (4 settled theorems, 2 open problems) |

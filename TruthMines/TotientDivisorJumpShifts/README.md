@@ -52,32 +52,32 @@ across **general shifts $h \ge 1$** for squarefree integers:
      $a \ge 2$ or $b \ge 2$—in particular all composite prime-power pairs $a, b \ge 2$—for every
      shift $h \ge 1$ (`not_prime_pow_pair_of_simultaneousJump`,
      `not_composite_prime_pow_pair_of_simultaneousJump`).
-2. **`UnconditionalNonMultipleOfFour.lean` (Verified — Main Theorem 1)**:
-   - **Theorem (`simultaneousJump_iff_prime_pair_of_not_four_dvd`)**: For **all** $n \ge 2$ and
+2. **`UnconditionalNonMultipleOf4.lean` (Verified — Main Theorem 1)**:
+   - **Theorem (`simultaneousJump_iff_prime_pair_of_not_4_dvd`)**: For **all** $n \ge 2$ and
      $h \ge 1$ with $4 \nmid h$ (with **zero** squarefree hypothesis),
      $$\operatorname{SimultaneousJump}(n, h) \iff n \text{ is prime and } n + h \text{ is prime}.$$
-3. **`NonSquarefreeThreeFactorThreshold.lean` (Verified — Main Theorem 2)**:
+3. **`NonSquarefreeThresholdFor3Factors.lean` (Verified — Main Theorem 2)**:
    - Sharp non-squarefree obstruction to Blume–Mayle Theorem 1 for $8 \nmid h$: complete
      classification and sharp shift threshold $h \ge 852$ among composite pairs with
      $\Omega(n), \Omega(n+h) \le 3$ not both squarefree, attained at
      $(2431, 3283) = (11 \cdot 13 \cdot 17,\ 7^2 \cdot 67)$ with $8 \nmid 852$
      (plus higher-multiplicity witness $(26411, 26999) = (7^4 \cdot 11,\ 7^2 \cdot 19 \cdot 29)$
      at $h = 588$, $8 \nmid 588$).
-4. **`FourPrimeDivisibilityAndEvenJumps.lean` (Verified — Main Theorem 3)**:
-   - Proves $32 \mid h$ for odd four-prime jump pairs (`odd_four_prime_thirty_two_dvd`) and
-     $96 \mid h$ for even four-prime jump pairs (`even_four_prime_cubic_shift_and_interlacing`),
-     establishing universal divisibility $32 \mid h$ (`four_prime_thirty_two_dvd_shift`) across
+4. **`DivisibilityAndEvenJumpsFor4Primes.lean` (Verified — Main Theorem 3)**:
+   - Proves $32 \mid h$ for odd four-prime jump pairs (`shift_divisible_by_32_of_odd_4_primes`) and
+     $96 \mid h$ for even four-prime jump pairs (`even_4_prime_cubic_shift_and_interlacing`),
+     establishing universal divisibility $32 \mid h$ (`shift_divisible_by_32_of_4_primes`) across
      both parities; establishes the cubic shift characterization of **even** four-prime jumps
      $(2 p_2 p_3 p_4,\ 2 q_2 q_3 q_4)$ (impossible for $k = 2, 3$), strict root interlacing
      $p_2 < q_2 < q_3 < p_3 < p_4 < q_4$, and certified witness
      $(817594718,\ 817595486) = (2 \cdot 379 \cdot 1009 \cdot 1069,\ 2 \cdot 461 \cdot 571 \cdot 1553)$
      at $h = 768$.
-5. **`IdealPteFourPrimeThreshold.lean` (Verified — Main Theorem 4)**:
+5. **`IdealPteThresholdFor4Primes.lean` (Verified — Main Theorem 4)**:
    - For four-prime jumps preserving $(e_1, e_2, e_3)$, proof of oddness, strict root
      interlacing, $576 \mid h$, sharp minimum $h \ge 5760$, and exact equivalence at $h = 5760$
      with OEIS `A022012` prime octuplets $(p, p+2, p+6, p+12, p+14, p+20, p+24, p+26)$
      (attained at $p = 17$, $(657169, 662929)$ with $256 \nmid 5760$,
-     `not_two_hundred_fifty_six_dvd_minimal_pte_shift`).
+     `not_256_dvd_minimal_pte_shift`).
 6. **`Questions.lean` (Verified — Frontier Registry)**:
    - Registers all five settled theorems and the two remaining open problems
-     (`LengthTwelveSimultaneousJumpSemiprimeConjecture` and `InfinitelyManyKPrimeSimultaneousJumps`).
+     (`Length12SimultaneousJumpSemiprimeConjecture` and `InfinitelyManyKPrimeSimultaneousJumps`).

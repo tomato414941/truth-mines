@@ -610,7 +610,7 @@ lemma intMahlerMeasure_eq_one_of_dvd_X_pow_sub_one {P : ℤ[X]} (hP : P.Monic)
       exact lt_irrefl _ hpowgt
   simp [hnorm1]
 
-/-- **Universal Quadratic Elimination**: every degree-two Lehmer candidate `P = X^2 + a X + 1`
+/-- **Universal Quadratic Elimination**: every degree-2 Lehmer candidate `P = X^2 + a X + 1`
 satisfies `|a| ≥ 3` and `intMahlerMeasure P ≥ |a| - 1 ≥ 2`. -/
 theorem quadratic_lehmerCandidate_mahlerMeasure_ge {P : ℤ[X]} (hP : IsLehmerCandidate P)
     (hdeg : P.natDegree = 1 + 1) :

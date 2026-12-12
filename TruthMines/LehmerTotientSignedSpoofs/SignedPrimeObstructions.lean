@@ -10,17 +10,17 @@ primes `x ∈ {±p : p prime}` with `k ≠ 1`.
 This module establishes the universal arithmetic and modular obstructions governing any such
 signed-prime `k`-Lehmer factorization `(F, k)` (`k ≠ 1`):
 
-* **Exclusion of `±2` (`distinctSignedPrimeLehmer_odd_and_ge_three`)**:
+* **Exclusion of `±2` (`distinctSignedPrimeLehmer_odd_and_ge_3`)**:
   Neither `2` nor `-2` can occur in `F`; every base `x ∈ F` is an odd signed prime (`3 ≤ x.natAbs`,
   `x.natAbs % 2 = 1`).
 * **Pairwise Base-Shift Coprimality (`distinctSignedPrimeLehmer_not_dvd_sub_one`)**:
   For all `x, y ∈ F`, `¬ ((x.natAbs : ℤ) ∣ (y - 1))`; in particular, the positive prime bases
   `posPrimes F` form a mutual C-sequence (`∀ p ∈ posPrimes F, ∀ q ∈ posPrimes F, ¬ (p ∣ q - 1)`).
-* **Universal Index Positivity (`distinctSignedPrimeLehmer_index_ge_two`)**:
+* **Universal Index Positivity (`distinctSignedPrimeLehmer_index_ge_2`)**:
   Because `x` and `x - 1` share the same strict sign for every integer `|x| ≥ 3`, `k ≤ 0` is
   universally impossible across all cardinalities `|F| ≥ 1`, forcing `2 ≤ k` and `k * Q_abs ≤
   P_abs + 1` (with `k * Q_abs = P_abs - 1` when `|negPrimes F|` is even).
-* **Signed Lieuwens Mod-3 Dichotomy (`distinctSignedPrimeLehmer_mod_three_dichotomy`)**:
+* **Signed Lieuwens Mod-3 Dichotomy (`distinctSignedPrimeLehmer_mod_3_dichotomy`)**:
   Whenever `3 ∈ F` or `-3 ∈ F`, every base `x ∈ F` with `x.natAbs ≠ 3` satisfies `x % 3 = 2`
   (`(x - 1) % 3 = 1`). Consequently:
   1. If **exactly one** of `+3, -3` lies in `F`, then `k % 3 = 1` and hence `4 ≤ k` (extending
@@ -52,7 +52,7 @@ def absShiftProd (F : Finset ℤ) : ℕ :=
 /-- **Exclusion of `±2`**:
 In any distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1`, every base `x ∈ F`
 has odd prime magnitude `3 ≤ x.natAbs` (`x.natAbs % 2 = 1`). -/
-theorem distinctSignedPrimeLehmer_odd_and_ge_three {F : Finset ℤ} {k : ℤ}
+theorem distinctSignedPrimeLehmer_odd_and_ge_3 {F : Finset ℤ} {k : ℤ}
     (hL : IsDistinctSignedPrimeLehmer F k) (hk : k ≠ 1) :
     ∀ x ∈ F, 3 ≤ x.natAbs ∧ x.natAbs % 2 = 1 := by
   obtain ⟨hne, hprimes, heq⟩ := hL
@@ -275,13 +275,13 @@ In any distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1`, `
 unconditionally (`k ≤ 0` has zero solutions for all `|F| ≥ 1`), and
 `k * (absShiftProd F : ℤ) ≤ (absBaseProd F : ℤ) + 1` (with equality `k * absShiftProd F =
 absBaseProd F - 1` whenever `(negPrimes F).card` is even). -/
-theorem distinctSignedPrimeLehmer_index_ge_two {F : Finset ℤ} {k : ℤ}
+theorem distinctSignedPrimeLehmer_index_ge_2 {F : Finset ℤ} {k : ℤ}
     (hL : IsDistinctSignedPrimeLehmer F k) (hk : k ≠ 1) :
     2 ≤ k ∧
       k * (absShiftProd F : ℤ) ≤ (absBaseProd F : ℤ) + 1 ∧
       (Even (negPrimes F).card → k * (absShiftProd F : ℤ) = (absBaseProd F : ℤ) - 1) ∧
       (Odd (negPrimes F).card → k * (absShiftProd F : ℤ) = (absBaseProd F : ℤ) + 1) := by
-  have hodd := distinctSignedPrimeLehmer_odd_and_ge_three hL hk
+  have hodd := distinctSignedPrimeLehmer_odd_and_ge_3 hL hk
   have hno0 : ∀ x ∈ F, x ≠ 0 := by
     intro x hx; have := (hodd x hx).1; omega
   obtain ⟨hcard, hp_prod, hq_prod⟩ := signed_partition_card_and_prods hno0
@@ -374,14 +374,14 @@ In any distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1`, i
    primes `p ≠ 3` satisfy `p % 3 = 2`, while negative primes `-q ≠ -3` satisfy `q % 3 = 1`).
 2. If **exactly one** of `(3 : ℤ), (-3 : ℤ)` lies in `F`, then `k % 3 = 1` and hence **`4 ≤ k`**.
 3. If **both** `(3 : ℤ) ∈ F` and `(-3 : ℤ) ∈ F`, then **`k % 3 = 2`**. -/
-theorem distinctSignedPrimeLehmer_mod_three_dichotomy {F : Finset ℤ} {k : ℤ}
+theorem distinctSignedPrimeLehmer_mod_3_dichotomy {F : Finset ℤ} {k : ℤ}
     (hL : IsDistinctSignedPrimeLehmer F k) (hk : k ≠ 1)
     (h3 : (3 : ℤ) ∈ F ∨ (-3 : ℤ) ∈ F) :
     (∀ x ∈ F, x.natAbs ≠ 3 → x % 3 = 2 ∧ (x - 1) % 3 = 1) ∧
     (((3 : ℤ) ∈ F ↔ ¬ (-3 : ℤ) ∈ F) → k % 3 = 1 ∧ 4 ≤ k) ∧
     ((3 : ℤ) ∈ F ∧ (-3 : ℤ) ∈ F → k % 3 = 2) := by
   classical
-  have hk_ge2 := (distinctSignedPrimeLehmer_index_ge_two hL hk).1
+  have hk_ge2 := (distinctSignedPrimeLehmer_index_ge_2 hL hk).1
   have hrhs_mod : ((∏ x ∈ F, x) - 1) % 3 = 2 := by
     have hdvd3 : (3 : ℤ) ∣ ∏ x ∈ F, x := by
       rcases h3 with hp3 | hn3

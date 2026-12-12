@@ -8,18 +8,18 @@ cancellation to strictly improve the single-residue class `r = 2` bounds in Theo
 Corollaries 4.1–4.2 of Piyush Kumar Jha and R. Thangadurai, *On Lehmer's Problem*
 (`arXiv:2610.33631v1`, October 2026):
 
-* `single_class_two_weighted_mahler_bound`: proves both the degree-dependent inequality
+* `single_class_2_weighted_mahler_bound`: proves both the degree-dependent inequality
   `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 1)` and the uniform bound `M(P) ≥ ((m + 1) / 4)^(4 / 5)` for
   **every `m ≥ 4`**, derived for even `d ≥ 4` from `d / (d + 1) ≥ 4 / 5` and for `d = 2` via
   separate quadratic candidate elimination (`M(P) ≥ |a_1| - 1`), improving Jha–Thangadurai's
   `(m / 4)^(2 / 3)` (`m ≥ 5`).
-* `single_class_two_even_modulus_mahler_bound`: pairs `1 + X^d` modulo `2` with `(1 + X)(1 - X^d)`
+* `single_class_2_even_modulus_mahler_bound`: pairs `1 + X^d` modulo `2` with `(1 + X)(1 - X^d)`
   modulo `m = 2q` (`q ≥ 2`) to collapse their product to `(1 + X)(1 - X^(2d))`, proving the
   degree-dependent bound `(q : ℝ)^d ≤ M(P)^(2d + 1)` (giving exponent `d / (2d + 1) ≥ 4 / 9` for
   even `d ≥ 4`) together with a separate `d = 2` quadratic argument to establish the uniform bound
   `M(P) ≥ q^(4 / 9)` — improving `c_{2, 4}` from `1.02482758...` to `2^(4/9) ≈ 1.36079000...` and
   `c_{2, 6}` from `(3/2)^(2/3) ≈ 1.310371` to `3^(4/9) ≈ 1.629448`.
-* `single_class_two_mod_three_quadratic_floor`: proves that every quadratic in `𝒫_{3, 2}` has
+* `single_class_2_mod_3_quadratic_floor`: proves that every quadratic in `𝒫_{3, 2}` has
   `intMahlerMeasure P ≥ 3`, eliminating the `d = 2` bottleneck at `(r, m) = (2, 3)`.
 -/
 
@@ -56,7 +56,7 @@ theorem single_class_general_telescoping_mod {P : ℤ[X]} {m r : ℤ}
 
 /-- Telescoping congruence `(1 + X)(1 - X^d) ≡ (1 - X) P(X) (mod m)` for `P ∈ 𝒫_{m, 2}`,
 proved in three lines from `single_class_general_telescoping_mod`. -/
-lemma single_class_two_telescoping_mod {P : ℤ[X]} {m : ℤ}
+lemma single_class_2_telescoping_mod {P : ℤ[X]} {m : ℤ}
     (hP : InSingleResidueClass m 2 P) :
     ∃ Q : ℤ[X], (1 + X) * (1 - X ^ P.natDegree) = C m * Q + P * (1 - X) := by
   obtain ⟨Q, hQ⟩ := single_class_general_telescoping_mod hP
@@ -72,11 +72,11 @@ lemma single_class_two_telescoping_mod {P : ℤ[X]} {m : ℤ}
 Every `P ∈ 𝒫_{m, 2}` (`m ≥ 4`) satisfies `((m + 1) / 4)^d ≤ M(P)^(d + 1)` and
 `M(P) ≥ ((m + 1) / 4)^(4 / 5)`, strictly improving Jha–Thangadurai's `(m / 4)^(d / (d + 1))`
 and `(m / 4)^(2 / 3)` (`arXiv:2610.33631v1`, Theorem 1.2 & Corollary 4.2). -/
-theorem single_class_two_weighted_mahler_bound {P : ℤ[X]} {m : ℕ}
+theorem single_class_2_weighted_mahler_bound {P : ℤ[X]} {m : ℕ}
     (hm : 4 ≤ m) (hP : InSingleResidueClass (m : ℤ) 2 P) :
     (((m : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 1) ∧
       (((m : ℝ) + 1) / 4) ^ ((4 : ℝ) / 5) ≤ intMahlerMeasure P := by
-  obtain ⟨Q, hQ⟩ := single_class_two_telescoping_mod hP
+  obtain ⟨Q, hQ⟩ := single_class_2_telescoping_mod hP
   have h1mX : (1 - X : ℤ[X]).natDegree ≤ 1 := by
     simpa using cyclotomic_binomial_sub_natDegree_le 1 1
   have hpow : (((m : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 1) := by
@@ -154,7 +154,7 @@ Every `P ∈ 𝒫_{2q, 2}` (`q ≥ 2`) satisfies `q^d ≤ M(P)^(2d + 1)` and `M(
 At `m = 4` (`q = 2`), this yields `c_{2, 4} ≥ 2^(4/9) ≈ 1.36079000...` (improving Jha–Thangadurai's
 `1.02482758...`); at `m = 6` (`q = 3`), `c_{2, 6} ≥ 3^(4/9) ≈ 1.629448...` (improving
 `(3/2)^(2/3) ≈ 1.310371`). -/
-theorem single_class_two_even_modulus_mahler_bound {P : ℤ[X]} {q : ℕ}
+theorem single_class_2_even_modulus_mahler_bound {P : ℤ[X]} {q : ℕ}
     (hq : 2 ≤ q) (hP : InSingleResidueClass ((2 * q : ℕ) : ℤ) 2 P) :
     (q : ℝ) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 1) ∧
       (q : ℝ) ^ ((4 : ℝ) / 9) ≤ intMahlerMeasure P := by
@@ -196,7 +196,7 @@ theorem single_class_two_even_modulus_mahler_bound {P : ℤ[X]} {q : ℕ}
   have hres2_ge : (2 : ℝ) ^ d ≤ |(P.resultant (1 + X ^ d) d d : ℝ)| :=
     pow_le_abs_resultant_of_dvd (by norm_num) hres2_dvd hres2_ne
   -- Second resultant modulo 2q: (1 + X)(1 - X^d) ≡ (1 - X) P(X) (mod 2q)
-  obtain ⟨Qm, hQm⟩ := single_class_two_telescoping_mod hP
+  obtain ⟨Qm, hQm⟩ := single_class_2_telescoping_mod hP
   have hdeg_Km : ((1 + X) * (1 - X ^ d) : ℤ[X]).natDegree ≤ d + 1 := by
     refine natDegree_mul_le.trans ?_
     have h1 : (1 + X : ℤ[X]).natDegree ≤ 1 := by
@@ -330,7 +330,7 @@ theorem single_class_two_even_modulus_mahler_bound {P : ℤ[X]} {q : ℕ}
 /-- At `(r, m) = (2, 3)`, every quadratic Lehmer candidate has `|a₁| ≥ 4` and `M(P) ≥ 3`,
 eliminating the `d = 2` bottleneck so any degree-dependent bound `B^(d / (3d + 3))` (`1 ≤ B ≤ 3`)
 upgrades its uniform floor from `B^(2/9)` (`d ≥ 2`) to `B^(4/15)` (`d ≥ 4`). -/
-theorem single_class_two_mod_three_quadratic_floor {P : ℤ[X]}
+theorem single_class_2_mod_3_quadratic_floor {P : ℤ[X]}
     (hP : InSingleResidueClass 3 2 P) (hdeg : P.natDegree = 1 + 1) :
     (3 : ℝ) ≤ intMahlerMeasure P := by
   obtain ⟨habs3, hquad⟩ := quadratic_lehmerCandidate_mahlerMeasure_ge hP.1 hdeg

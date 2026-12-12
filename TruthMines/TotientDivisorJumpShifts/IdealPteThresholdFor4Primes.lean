@@ -1,5 +1,5 @@
 import Mathlib.Data.Int.ModEq
-import TruthMines.TotientDivisorJumpShifts.FourPrimeDivisibilityAndEvenJumps
+import TruthMines.TotientDivisorJumpShifts.DivisibilityAndEvenJumpsFor4Primes
 
 /-!
 # Ideal Degree-3 Prouhet–Tarry–Escott Four-Prime Threshold (`h = 5760`, OEIS `A022012`)
@@ -39,8 +39,8 @@ private theorem prime_43 : Nat.Prime 43 := by decide
 
 theorem witness_657169_662929_jump :
     SimultaneousJump 657169 5760 ∧
-      IsFourPrimeProd 657169 17 29 31 43 ∧
-      IsFourPrimeProd 662929 19 23 37 41 ∧
+      IsProdOf4Primes 657169 17 29 31 43 ∧
+      IsProdOf4Primes 662929 19 23 37 41 ∧
       17 + 29 + 31 + 43 = 19 + 23 + 37 + 41 := by
   have hc_p12 : Nat.Coprime 17 29 := by decide +kernel
   have hc_p123 : Nat.Coprime (17 * 29) 31 := by decide +kernel
@@ -79,7 +79,7 @@ theorem witness_657169_662929_jump :
 is not divisible by `256`, showing that odd four-prime simultaneous jumps do not satisfy
 `256 ∣ h` in general (their proved general 2-adic/divisibility bound is `32 ∣ h` in general and
 `576 ∣ h` in the ideal degree-3 PTE regime). -/
-theorem not_two_hundred_fifty_six_dvd_minimal_pte_shift : ¬ (256 : ℕ) ∣ 5760 := by
+theorem not_256_dvd_minimal_pte_shift : ¬ (256 : ℕ) ∣ 5760 := by
   decide
 
 /-! ## Cubic sign-alternation exclusion and strict quartic root interlacing -/
@@ -590,8 +590,8 @@ private theorem pte_half_offsets_dvd_36 {u₂ u₃ u₄ v₁ v₂ v₃ v₄ : �
 
 /-! ## Main Theorem 4: Sharp threshold `h ≥ 5760` and OEIS `A022012` classification -/
 
-private theorem four_prime_phi_sigma_of_prod {m a b c d : ℕ}
-    (hm : IsFourPrimeProd m a b c d) :
+private theorem phi_sigma_4_primes_of_prod {m a b c d : ℕ}
+    (hm : IsProdOf4Primes m a b c d) :
     Nat.totient m = (a - 1) * (b - 1) * (c - 1) * (d - 1) ∧
       divisorSum m = (a + 1) * (b + 1) * (c + 1) * (d + 1) := by
   rcases hm with ⟨ha, hb, hc, hd, hab, hbc, hcd, hm_eq⟩
@@ -642,19 +642,19 @@ private def checkSmallPte : Bool :=
 private theorem checkSmallPte_ok : checkSmallPte = true := by decide +kernel
 
 set_option maxHeartbeats 800000 in
-theorem ideal_pte_four_prime_sharp_threshold {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
-    (hp : IsFourPrimeProd n p₁ p₂ p₃ p₄)
-    (hq : IsFourPrimeProd (n + h) q₁ q₂ q₃ q₄)
+theorem ideal_pte_4_prime_sharp_threshold {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
+    (hp : IsProdOf4Primes n p₁ p₂ p₃ p₄)
+    (hq : IsProdOf4Primes (n + h) q₁ q₂ q₃ q₄)
     (hh : 1 ≤ h) (hj : SimultaneousJump n h)
     (hpte : p₁ + p₂ + p₃ + p₄ = q₁ + q₂ + q₃ + q₄) :
     576 ∣ h ∧ 5760 ≤ h ∧
       (h = 5760 ↔
         q₁ = p₁ + 2 ∧ q₂ = p₁ + 6 ∧ p₂ = p₁ + 12 ∧ p₃ = p₁ + 14 ∧
         q₃ = p₁ + 20 ∧ q₄ = p₁ + 24 ∧ p₄ = p₁ + 26) := by
-  have h32 : 32 ∣ h := four_prime_thirty_two_dvd_shift hp hq hh hj
+  have h32 : 32 ∣ h := shift_divisible_by_32_of_4_primes hp hq hh hj
   have hh_even : 2 ∣ h := dvd_trans (by decide : 2 ∣ 32) h32
-  have hp_ps := four_prime_phi_sigma_of_prod hp
-  have hq_ps := four_prime_phi_sigma_of_prod hq
+  have hp_ps := phi_sigma_4_primes_of_prod hp
+  have hq_ps := phi_sigma_4_primes_of_prod hq
   rcases hp with ⟨hp1, hp2, hp3, hp4, hp12, hp23, hp34, hn_eq⟩
   rcases hq with ⟨hq1, hq2, hq3, hq4, hq12, hq23, hq34, hnh_eq⟩
   have prime_eq_two_of_two_dvd : ∀ {x : ℕ}, Nat.Prime x → 2 ∣ x → x = 2 := by
@@ -680,11 +680,11 @@ theorem ideal_pte_four_prime_sharp_threshold {n h p₁ p₂ p₃ p₄ q₁ q₂ 
       have h2nh : 2 ∣ q₁ * q₂ * q₃ * q₄ := by
         rw [← hnh_eq]; exact dvd_add h2n hh_even
       exact two_dvd_four_prod hq1 hq2 hq3 hq4 hq12 hq23 hq34 h2nh
-    have hp' : IsFourPrimeProd n 2 p₂ p₃ p₄ :=
+    have hp' : IsProdOf4Primes n 2 p₂ p₃ p₄ :=
       ⟨Nat.prime_two, hp2, hp3, hp4, by omega, hp23, hp34, by rw [← hp1_2, hn_eq]⟩
-    have hq' : IsFourPrimeProd (n + h) 2 q₂ q₃ q₄ :=
+    have hq' : IsProdOf4Primes (n + h) 2 q₂ q₃ q₄ :=
       ⟨Nat.prime_two, hq2, hq3, hq4, by omega, hq23, hq34, by rw [← hq1_2, hnh_eq]⟩
-    obtain ⟨_, _, _, _, _, _, hcubic⟩ := even_four_prime_cubic_shift_and_interlacing hp' hq' hh hj
+    obtain ⟨_, _, _, _, _, _, hcubic⟩ := even_4_prime_cubic_shift_and_interlacing hp' hq' hh hj
     have hsum : (p₂ : ℤ) + p₃ + p₄ = q₂ + q₃ + q₄ := by omega
     have h0 := hcubic 0
     have h1 := hcubic 1

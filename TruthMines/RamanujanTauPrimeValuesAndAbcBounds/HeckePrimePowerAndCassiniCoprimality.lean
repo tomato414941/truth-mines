@@ -7,7 +7,7 @@ import TruthMines.RamanujanTauPrimeValuesAndAbcBounds.JacobiCubeAndTauOddSquareP
 # Hecke Prime-Power Reduction, Exact Coprimality, Cassini–Simson Determinants, and All-Layer Floors
 
 This module connects our unconditional Odd-Square Parity Theorem (`odd_ramanujanTau_iff_exists_odd_sq`)
-to the normalized weight-twelve Hecke recurrence (`Mordell 1917`), establishing:
+to the normalized weight-12 Hecke recurrence (`Mordell 1917`), establishing:
 
 1. **Unconditional Parity Discharge & Complete Prime-Power Reduction** (`Proposition 6` and
    `Proposition 7` of Angdinata, Chen, Ono et al., `arXiv:2603.29970v3`): any odd prime value
@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace TruthMines.RamanujanTauPrimeValuesAndAbcBounds
 
-/-! ## Weight-twelve Hecke sequences and unconditional parity instantiation -/
+/-! ## Weight-12 Hecke sequences and unconditional parity instantiation -/
 
 /-- Odd-square parity characterization `Odd (τ n) ↔ ∃ k, n = (2k + 1)^2`. -/
 def IsOddSquareParitySeq (τ : ℕ → ℤ) : Prop :=
@@ -38,8 +38,8 @@ def IsOddSquareParitySeq (τ : ℕ → ℤ) : Prop :=
 theorem isOddSquareParitySeq_ramanujanTau : IsOddSquareParitySeq ramanujanTau :=
   odd_ramanujanTau_iff_exists_odd_sq
 
-/-- Normalized level-one weight-twelve integer Hecke eigenform recurrence (Mordell 1917). -/
-structure IsWeightTwelveHeckeEigenSeq (τ : ℕ → ℤ) : Prop where
+/-- Normalized level-1 weight-12 integer Hecke eigenform recurrence (Mordell 1917). -/
+structure IsWeight12HeckeEigenSeq (τ : ℕ → ℤ) : Prop where
   tau_one : τ 1 = 1
   tau_mul_coprime : ∀ {m n : ℕ}, m.Coprime n → τ (m * n) = τ m * τ n
   tau_prime_pow_succ : ∀ {p r : ℕ}, p.Prime →
@@ -51,14 +51,14 @@ def NoUnitValuesAfterOne (τ : ℕ → ℤ) : Prop :=
 
 /-! ## Low-degree Hecke polynomials and unconditional `τ(p^2) ≠ 1` -/
 
-lemma hecke_tau_prime_sq {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_tau_prime_sq {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) :
     τ (p ^ 2) = (τ p) ^ 2 - (p : ℤ) ^ 11 := by
   have h := hH.tau_prime_pow_succ (r := 0) hp
   simp only [zero_add, pow_one, pow_zero, hH.tau_one, mul_one] at h
   linarith
 
-lemma hecke_tau_prime_cube {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_tau_prime_cube {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) :
     τ (p ^ 3) = τ p * ((τ p) ^ 2 - 2 * (p : ℤ) ^ 11) := by
   have h := hH.tau_prime_pow_succ (r := 1) hp
@@ -66,7 +66,7 @@ lemma hecke_tau_prime_cube {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq 
   rw [h, hecke_tau_prime_sq hH hp]
   ring
 
-lemma hecke_tau_prime_fourth {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_tau_prime_fourth {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) :
     τ (p ^ 4) = (τ p) ^ 4 - 3 * (p : ℤ) ^ 11 * (τ p) ^ 2 + (p : ℤ) ^ 22 := by
   have h := hH.tau_prime_pow_succ (r := 2) hp
@@ -75,14 +75,14 @@ lemma hecke_tau_prime_fourth {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSe
   ring
 
 /-- Completing the square on `τ(p^4)` yields the hyperelliptic twist `(2 τ(p)^2 - 3 p^{11})^2 = 5 p^{22} + 4 τ(p^4)`. -/
-lemma hecke_fourth_discriminant_identity {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_fourth_discriminant_identity {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) :
     (2 * (τ p) ^ 2 - 3 * (p : ℤ) ^ 11) ^ 2 = 5 * (p : ℤ) ^ 22 + 4 * τ (p ^ 4) := by
   rw [hecke_tau_prime_fourth hH hp]
   ring
 
 /-- Unconditional elementary exclusion of `+1` on prime squares: `τ(p^2) ≠ 1` for every prime `p`. -/
-theorem hecke_tau_prime_sq_ne_one {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+theorem hecke_tau_prime_sq_ne_one {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) : τ (p ^ 2) ≠ 1 := by
   intro h1
   have hsq : (τ p) ^ 2 = (p : ℤ) ^ 11 + 1 := by
@@ -194,11 +194,11 @@ private lemma even_exp_of_prime_pow_mul_eq_sq {p : ℕ} (hp : p.Prime) :
         exact ⟨k + 1, by omega⟩
 
 /-- **Prime-Power Reduction (`Proposition 7` of Angdinata, Chen, Ono et al., `arXiv:2603.29970v3`)**:
-For any weight-twelve Hecke eigen-sequence `τ` satisfying odd-square parity and non-occurrence of
+For any weight-12 Hecke eigen-sequence `τ` satisfying odd-square parity and non-occurrence of
 `±1` after `n = 1`, if `|τ(n)| = ℓ` is an odd prime (`1 ≤ n`), then `n = p^{2k}` for an odd prime
 `p` and `k ≥ 1`. -/
 theorem prime_value_implies_odd_prime_even_pow {τ : ℕ → ℤ}
-    (hH : IsWeightTwelveHeckeEigenSeq τ)
+    (hH : IsWeight12HeckeEigenSeq τ)
     (hPar : IsOddSquareParitySeq τ)
     (hNoUnit : NoUnitValuesAfterOne τ)
     {n ℓ : ℕ} (hn : 1 ≤ n) (hℓ : ℓ.Prime) (hℓ_odd : Odd ℓ)
@@ -295,7 +295,7 @@ theorem prime_value_implies_odd_prime_even_pow {τ : ℕ → ℤ}
 /-- Direct instantiation on canonical `ramanujanTau`, with `IsOddSquareParitySeq ramanujanTau`
 discharged unconditionally by `isOddSquareParitySeq_ramanujanTau`. -/
 theorem ramanujanTau_prime_value_implies_odd_prime_even_pow
-    (hH : IsWeightTwelveHeckeEigenSeq ramanujanTau)
+    (hH : IsWeight12HeckeEigenSeq ramanujanTau)
     (hNoUnit : NoUnitValuesAfterOne ramanujanTau)
     {n ℓ : ℕ} (hn : 1 ≤ n) (hℓ : ℓ.Prime) (hℓ_odd : Odd ℓ)
     (hval : |ramanujanTau n| = (ℓ : ℤ)) :
@@ -306,7 +306,7 @@ theorem ramanujanTau_prime_value_implies_odd_prime_even_pow
 /-! ## Exact base-value prime distinctness and coprimality (`p ≠ ℓ`, `d = 1` and `d ∣ 5`) -/
 
 /-- Congruence `τ(p^r) ≡ τ(p)^r (mod p^{11})` for every `r : ℕ`. -/
-lemma hecke_tau_prime_pow_mod_base_pow {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_tau_prime_pow_mod_base_pow {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) :
     ∀ r : ℕ, (p : ℤ) ^ 11 ∣ (τ (p ^ r) - (τ p) ^ r) := by
   intro r
@@ -326,7 +326,7 @@ lemma hecke_tau_prime_pow_mod_base_pow {τ : ℕ → ℤ} (hH : IsWeightTwelveHe
         exact dvd_sub (dvd_mul_of_dvd_right h1 _) (dvd_mul_right _ _)
 
 /-- If `p ∣ τ(p)`, then `p^2 ∣ τ(p^{r+2})` for every `r : ℕ`. -/
-lemma hecke_prime_sq_dvd_pow_of_dvd_tau {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_prime_sq_dvd_pow_of_dvd_tau {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) (hdvd : (p : ℤ) ∣ τ p) :
     ∀ r : ℕ, ((p : ℤ) ∣ τ (p ^ (r + 1))) ∧ ((p : ℤ) ^ 2 ∣ τ (p ^ (r + 2))) := by
   intro r
@@ -349,7 +349,7 @@ lemma hecke_prime_sq_dvd_pow_of_dvd_tau {τ : ℕ → ℤ} (hH : IsWeightTwelveH
 
 /-- **Exact Base-Value Prime Distinctness**:
 If `p` and `ℓ` are primes, `2 ≤ m`, and `|τ(p^m)| = ℓ`, then `p ≠ ℓ`. -/
-theorem hecke_base_prime_ne_value_prime {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+theorem hecke_base_prime_ne_value_prime {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p ℓ m : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hm : 2 ≤ m)
     (hval : |τ (p ^ m)| = (ℓ : ℤ)) :
     p ≠ ℓ := by
@@ -385,7 +385,7 @@ theorem hecke_base_prime_ne_value_prime {τ : ℕ → ℤ} (hH : IsWeightTwelveH
 /-- Exact coprimality `IsCoprime ((p : ℤ)^s) ((ℓ : ℤ)^t)` and `IsCoprime ((p : ℤ)^s) (τ (p^m))`
 whenever `|τ(p^m)| = ℓ` is prime (`m ≥ 2`), eliminating the `d ≤ X` GCD loss at `k = 1`. -/
 theorem hecke_coprime_prime_pow_and_prime_value {τ : ℕ → ℤ}
-    (hH : IsWeightTwelveHeckeEigenSeq τ)
+    (hH : IsWeight12HeckeEigenSeq τ)
     {p ℓ m : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime) (hm : 2 ≤ m)
     (hval : |τ (p ^ m)| = (ℓ : ℤ)) (s t : ℕ) :
     IsCoprime ((p : ℤ) ^ s) ((ℓ : ℤ) ^ t) ∧ IsCoprime ((p : ℤ) ^ s) (τ (p ^ m)) := by
@@ -403,8 +403,8 @@ theorem hecke_coprime_prime_pow_and_prime_value {τ : ℕ → ℤ}
 
 /-- Exact `k = 2` GCD bound: for odd primes `p, ℓ` with `|τ(p^4)| = ℓ`,
 `Int.gcd (5 * p^{22}) (4 * τ(p^4))` divides `5` (so `d ∈ {1, 5}`, never `4 X`). -/
-theorem hecke_fourth_layer_gcd_dvd_five {τ : ℕ → ℤ}
-    (hH : IsWeightTwelveHeckeEigenSeq τ)
+theorem hecke_fourth_layer_gcd_dvd_5 {τ : ℕ → ℤ}
+    (hH : IsWeight12HeckeEigenSeq τ)
     {p ℓ : ℕ} (hp : p.Prime) (hp_odd : Odd p) (hℓ : ℓ.Prime)
     (hval : |τ (p ^ 4)| = (ℓ : ℤ)) :
     Int.gcd (5 * (p : ℤ) ^ 22) (4 * τ (p ^ 4)) ∣ 5 := by
@@ -438,7 +438,7 @@ theorem hecke_fourth_layer_gcd_dvd_five {τ : ℕ → ℤ}
 
 /-- **Cassini–Simson Hecke Determinant Identity**:
 `τ(p^{r+1})^2 - τ(p^r) τ(p^{r+2}) = p^{11(r+1)}` for every prime `p` and every `r : ℕ`. -/
-theorem hecke_cassini_simson_identity {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+theorem hecke_cassini_simson_identity {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) (r : ℕ) :
     (τ (p ^ (r + 1))) ^ 2 - τ (p ^ r) * τ (p ^ (r + 2)) = (p : ℤ) ^ (11 * (r + 1)) := by
   induction r with
@@ -469,7 +469,7 @@ theorem hecke_cassini_simson_identity {τ : ℕ → ℤ} (hH : IsWeightTwelveHec
           ring
 
 /-- **Odd-Power Eigenvalue Divisibility**: `τ(p) ∣ τ(p^{2m + 1})` for every `m : ℕ`. -/
-theorem hecke_tau_prime_dvd_odd_pow {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+theorem hecke_tau_prime_dvd_odd_pow {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) :
     ∀ m : ℕ, τ p ∣ τ (p ^ (2 * m + 1)) := by
   intro m
@@ -483,7 +483,7 @@ theorem hecke_tau_prime_dvd_odd_pow {τ : ℕ → ℤ} (hH : IsWeightTwelveHecke
 /-- For every `k ≥ 1`, `(τ p)^2` divides the Cassini–Simson neighbor product
 `τ(p^{2k - 1}) * τ(p^{2k + 1})`. -/
 theorem hecke_tau_prime_sq_dvd_cassini_neighbor_prod {τ : ℕ → ℤ}
-    (hH : IsWeightTwelveHeckeEigenSeq τ)
+    (hH : IsWeight12HeckeEigenSeq τ)
     {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k) :
     (τ p) ^ 2 ∣ τ (p ^ (2 * k - 1)) * τ (p ^ (2 * k + 1)) := by
   have hidx : 2 * k - 1 = 2 * (k - 1) + 1 := by omega
@@ -493,7 +493,7 @@ theorem hecke_tau_prime_sq_dvd_cassini_neighbor_prod {τ : ℕ → ℤ}
 
 /-- Two-step recurrence for even prime powers:
 `τ(p^{2m+4}) = (τ(p)^2 - 2 p^{11}) τ(p^{2m+2}) - p^{22} τ(p^{2m})`. -/
-lemma hecke_even_pow_step {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+lemma hecke_even_pow_step {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     {p : ℕ} (hp : p.Prime) (m : ℕ) :
     τ (p ^ (2 * m + 4)) =
       ((τ p) ^ 2 - 2 * (p : ℤ) ^ 11) * τ (p ^ (2 * m + 2)) -
@@ -527,7 +527,7 @@ lemma hecke_even_pow_step {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq �
 For every prime `p` and every `k ≥ 1`, if `k(k + 1) τ(p)^2 ≤ p^{11}`, then
 `p^{11 k} ≤ 2 * ((-1)^k * τ(p^{2k})) ≤ 2 * |τ(p^{2k})|`. -/
 theorem hecke_small_eigenvalue_even_pow_floor {τ : ℕ → ℤ}
-    (hH : IsWeightTwelveHeckeEigenSeq τ)
+    (hH : IsWeight12HeckeEigenSeq τ)
     {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k)
     (hsmall : ((k : ℤ) * ((k : ℤ) + 1)) * (τ p) ^ 2 ≤ (p : ℤ) ^ 11) :
     (p : ℤ) ^ (11 * k) ≤ 2 * |τ (p ^ (2 * k))| := by
@@ -702,7 +702,7 @@ theorem hecke_small_eigenvalue_even_pow_floor {τ : ℕ → ℤ}
 
 /-- Contrapositive lower bound on `τ(p)^2` whenever `2 |τ(p^{2k})| < p^{11 k}` (`k ≥ 1`). -/
 theorem hecke_eigenvalue_sq_lower_of_even_pow_bound {τ : ℕ → ℤ}
-    (hH : IsWeightTwelveHeckeEigenSeq τ)
+    (hH : IsWeight12HeckeEigenSeq τ)
     {p k : ℕ} (hp : p.Prime) (hk : 1 ≤ k)
     (hbound : 2 * |τ (p ^ (2 * k))| < (p : ℤ) ^ (11 * k)) :
     (p : ℤ) ^ 11 < ((k : ℤ) * ((k : ℤ) + 1)) * (τ p) ^ 2 := by

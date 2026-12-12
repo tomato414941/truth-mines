@@ -549,7 +549,7 @@ private theorem two_factor_weighted_mahler_pow_bound {P M Q : ℤ[X]} {m k r : �
 /-- **Constructive Two-Class Family `(m - 1, 2)` (`m ≥ 1`)**:
 Multiplying `(1 - X^2) P(X) ≡ (1 - X + X^2)(1 - X^d) (mod m)` by `1 + X` yields
 `(1 + X^3)(1 - X^d)`, giving `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 3)` for all even `d ≥ 2`. -/
-theorem alternating_class_minus_one_two_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
+theorem alternating_class_neg1_2_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
     (hm : 1 ≤ m) (hP : InAlternatingResidueClass (m : ℤ) ((m : ℤ) - 1) 2 P)
     (heven : Even P.natDegree) :
     (((m : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 3) := by
@@ -582,7 +582,7 @@ theorem alternating_class_minus_one_two_weighted_pow_bound {m : ℕ} {P : ℤ[X]
 /-- **Constructive Two-Class Family `(1, 2)` (`m ≥ 1`)**:
 Multiplying `(1 - X^2) P(X) ≡ (1 + X + X^2)(1 - X^d) (mod m)` by `1 - X` yields
 `(1 - X^3)(1 - X^d)`, giving `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 3)` for all even `d ≥ 2`. -/
-theorem alternating_class_one_two_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
+theorem alternating_class_1_2_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
     (hm : 1 ≤ m) (hP : InAlternatingResidueClass (m : ℤ) 1 2 P)
     (heven : Even P.natDegree) :
     (((m : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 3) := by
@@ -614,7 +614,7 @@ theorem alternating_class_one_two_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
 
 /-- **Constructive Two-Class Family `(0, 2)` (`m ≥ 1`)**:
 `(1 - X^2) P(X) ≡ (1 + X^2)(1 - X^d) (mod m)`, giving `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 2)`. -/
-theorem alternating_class_zero_two_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
+theorem alternating_class_0_2_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
     (hm : 1 ≤ m) (hP : InAlternatingResidueClass (m : ℤ) 0 2 P)
     (heven : Even P.natDegree) :
     (((m : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 2) := by
@@ -642,7 +642,7 @@ theorem alternating_class_zero_two_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
 /-- **Constructive Two-Class Family `(m - 1, 1)` (`m ≥ 1`)**:
 `(1 - X^2) P(X) ≡ (1 - X)(1 + X^(d + 1)) (mod m)`, giving
 `(((m + 1) / 4) : ℝ)^d ≤ M(P)^(d + 2)` for all even `d ≥ 2`. -/
-theorem alternating_class_minus_one_one_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
+theorem alternating_class_neg1_1_weighted_pow_bound {m : ℕ} {P : ℤ[X]}
     (hm : 1 ≤ m) (hP : InAlternatingResidueClass (m : ℤ) ((m : ℤ) - 1) 1 P)
     (heven : Even P.natDegree) :
     (((m : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 2) := by
@@ -677,14 +677,14 @@ For every even-degree `P ∈ 𝒫_{5, 4, 2}`,
 * for all even `d ≥ 4`, `81 / 16 ≤ M(P)^7` (`M(P) ≥ (3 / 2)^(4 / 7) ≈ 1.260727`);
 * for all even `d ≥ 6`, `9 / 4 ≤ M(P)^3` (`M(P) ≥ (3 / 2)^(2 / 3) ≈ 1.310371`, strictly beating
   Jha–Thangadurai's `(976 / 975)^(1/3)` since `976 / 975 < 9 / 4`). -/
-theorem alternating_mod_five_four_two_flagship_bounds {P : ℤ[X]}
+theorem alternating_mod_5_4_2_bounds {P : ℤ[X]}
     (hP : InAlternatingResidueClass 5 4 2 P) (heven : Even P.natDegree) :
     ((3 : ℝ) / 2) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 3) ∧
       (9 : ℝ) / 4 ≤ (intMahlerMeasure P) ^ 5 ∧
       (4 ≤ P.natDegree → (81 : ℝ) / 16 ≤ (intMahlerMeasure P) ^ 7) ∧
       (6 ≤ P.natDegree → (9 : ℝ) / 4 ≤ (intMahlerMeasure P) ^ 3 ∧ (976 : ℝ) / 975 < 9 / 4) := by
   have hbase : (((5 : ℝ) + 1) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (P.natDegree + 3) :=
-    alternating_class_minus_one_two_weighted_pow_bound (m := 5) (by omega)
+    alternating_class_neg1_2_weighted_pow_bound (m := 5) (by omega)
       (by simpa using hP) heven
   have h32 : ((5 : ℝ) + 1) / 4 = (3 : ℝ) / 2 := by norm_num
   rw [h32] at hbase
@@ -734,7 +734,7 @@ torus `z, w ∈ {1, -1}` (`max (|u + u_lin| + |v + v_lin|) (|u - u_lin| + |v - v
 the independent-phase `𝕋²` supremum method on a single linear lift cannot yield a nontrivial (`> 1`)
 Mahler measure bound for `m ≤ 6` (without ruling out fixed-degree coupled evaluation along
 `w = z^d`). -/
-theorem single_linear_lift_torus_barrier_le_six {m k u u_lin v v_lin : ℤ}
+theorem single_linear_lift_torus_barrier_le_6 {m k u u_lin v v_lin : ℤ}
     (hm_low : 3 ≤ m) (hm_high : m ≤ 6) (hcop : IsCoprime k m)
     (hu : m ∣ (u - k)) (hulin : m ∣ (u_lin - 2 * k))
     (hv : m ∣ (v + 2 * k)) (hvlin : m ∣ (v_lin + k)) :
@@ -852,7 +852,7 @@ independent-phase `𝕋²` supremum or triangle bound `‖U(z)‖ + ‖V(z)‖` 
 quadratic lift cannot yield a nontrivial (`> 1`) Mahler measure bound on `𝒫_{5, 4, 2}` (this does
 not rule out fixed-degree coupled evaluation along `w = z^d`, e.g., `d = 2` where
 `(1 - z + z^2)(1 - z^2)` has unit-circle supremum `≤ 4 < 5`). -/
-theorem unmultiplied_quadratic_lift_mod_five_barrier
+theorem unmultiplied_quadratic_lift_mod_5_barrier
     {k u_zero u_one u_two v_zero v_one v_two : ℤ}
     (hk : ¬ ((5 : ℤ) ∣ k))
     (hu_zero : (5 : ℤ) ∣ (u_zero - k))

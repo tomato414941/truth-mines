@@ -2,7 +2,7 @@ import TruthMines.SmoothCoveringSystems.Basic
 import Mathlib.Tactic.NormNum
 
 /-!
-# Minimum-Modulus-Six `{2, 3, 5}`-Smooth Systems and All-`a` `52`-Uncovered Stabilization
+# Minimum-Modulus-6 `{2, 3, 5}`-Smooth Systems and All-`a` `52`-Uncovered Stabilization
 
 In `arXiv:2605.18644` (May 2026, Section 2, Open Problem 2 and Section 6, Table 2), Harrington,
 Klein, Lowrance, and Trifonov investigate whether there exists a positive integer `a` and a finite
@@ -24,12 +24,12 @@ This module establishes:
    (with equality achieved by an explicit `3`-modulus system), and `40 ≤ uncoveredCount 90 S` for
    every distinct system with moduli `≥ 6` dividing `90` (with equality achieved by an explicit
    `8`-modulus system), hence `¬ CoversAllInt S` for `a ∈ {0, 1}`.
-2. **All-`a` Constant-`52` Stabilization Theorem (`uncoveredCount_minModSixChainSystem_eq_52`)**:
+2. **All-`a` Constant-`52` Stabilization Theorem (`uncoveredCount_minMod6ChainSystem_eq_52`)**:
    constructing an explicit symbolic `(6a + 1)`-modulus distinct congruence system
-   `minModSixChainSystem a` with minimum modulus `6` and `systemLcm = 45 * 2^a` such that for
+   `minMod6ChainSystem a` with minimum modulus `6` and `systemLcm = 45 * 2^a` such that for
    **every** `a ≥ 3` (including `a ≥ 10` beyond the `48`-hour IP barrier),
-   `uncoveredCount (45 * 2^a) (minModSixChainSystem a) = 52` and
-   `coveredDensity (minModSixChainSystem a) = 1 - 52 / (45 * 2^a)`.
+   `uncoveredCount (45 * 2^a) (minMod6ChainSystem a) = 52` and
+   `coveredDensity (minMod6ChainSystem a) = 1 - 52 / (45 * 2^a)`.
 -/
 
 set_option autoImplicit false
@@ -38,11 +38,11 @@ namespace TruthMines.SmoothCoveringSystems
 
 /-- A finite distinct congruence system with minimum modulus `≥ 6` whose moduli all divide
 `45 * 2^a = 2^a * 3^2 * 5`. -/
-def IsTwoThreeFiveMinSixSystem (a : ℕ) (S : Finset Congruence) : Prop :=
+def IsSmooth235Min6System (a : ℕ) (S : Finset Congruence) : Prop :=
   IsDistinctModuli S ∧ MinModulusGe S 6 ∧ ModuliDivide S (45 * 2 ^ a)
 
-theorem IsTwoThreeFiveMinSixSystem.validModuli {a : ℕ} {S : Finset Congruence}
-    (h : IsTwoThreeFiveMinSixSystem a S) : ValidModuli S :=
+theorem IsSmooth235Min6System.validModuli {a : ℕ} {S : Finset Congruence}
+    (h : IsSmooth235Min6System a S) : ValidModuli S :=
   fun c hc => le_trans (by omega) (h.2.1 c hc)
 
 /-! ## Sharp Base Cases `a = 0` (`min = 36`) and `a = 1` (`min = 40`) -/
@@ -77,7 +77,7 @@ theorem coveredCount_le_sum_singletons (L : ℕ) (S : Finset Congruence) :
 /-- **Sharp `a = 0` Lower Bound**: every distinct congruence system with moduli `≥ 6` dividing `45`
 leaves at least `36` uncovered residues modulo `45`. -/
 theorem uncoveredCount_45_ge_36 {S : Finset Congruence}
-    (hS : IsTwoThreeFiveMinSixSystem 0 S) :
+    (hS : IsSmooth235Min6System 0 S) :
     36 ≤ uncoveredCount 45 S := by
   rcases hS with ⟨hdist, hmin, hdiv0⟩
   have hdiv : ModuliDivide S 45 := by simpa using hdiv0
@@ -103,16 +103,16 @@ theorem uncoveredCount_45_ge_36 {S : Finset Congruence}
   omega
 
 /-- Explicit `3`-modulus optimal witness at `a = 0` (`L = 45`) achieving `36` uncovered residues. -/
-def optimalFortyFiveMinSixSystem : Finset Congruence :=
+def optimal45Min6System : Finset Congruence :=
   { ⟨0, 9⟩, ⟨1, 15⟩, ⟨2, 45⟩ }
 
-theorem isTwoThreeFiveMinSixSystem_optimalFortyFive :
-    IsTwoThreeFiveMinSixSystem 0 optimalFortyFiveMinSixSystem := by
+theorem isSmooth235Min6System_optimal45 :
+    IsSmooth235Min6System 0 optimal45Min6System := by
   refine ⟨by decide, by decide, ?_⟩
-  change ModuliDivide optimalFortyFiveMinSixSystem 45
+  change ModuliDivide optimal45Min6System 45
   decide
 
-theorem uncoveredCount_optimalFortyFive : uncoveredCount 45 optimalFortyFiveMinSixSystem = 36 := by
+theorem uncoveredCount_optimal45 : uncoveredCount 45 optimal45Min6System = 36 := by
   decide
 
 theorem dvd_90_not_dvd_45_ge_6_mem {m : ℕ} (hm6 : 6 ≤ m) (hd90 : m ∣ 90) (hnd45 : ¬ m ∣ 45) :
@@ -179,7 +179,7 @@ theorem card_uncovered_9_inter_covered_10 {c₉ c₁₀ : Congruence}
 /-- **Sharp `a = 1` Lower Bound**: every distinct congruence system with moduli `≥ 6` dividing `90`
 leaves at least `40` uncovered residues modulo `90`. -/
 theorem uncoveredCount_90_ge_40 {S : Finset Congruence}
-    (hS : IsTwoThreeFiveMinSixSystem 1 S) :
+    (hS : IsSmooth235Min6System 1 S) :
     40 ≤ uncoveredCount 90 S := by
   classical
   rcases hS with ⟨hdist, hmin, hdiv1⟩
@@ -212,7 +212,7 @@ theorem uncoveredCount_90_ge_40 {S : Finset Congruence}
     fun a ha b hb h => hdist a (Finset.mem_of_mem_filter a ha) b (Finset.mem_of_mem_filter b hb) h
   by_cases h9 : ∃ c₉ ∈ S₀, c₉.modulus = 9
   · rcases h9 with ⟨c₉, hc₉, hc₉mod⟩
-    have hS₀_sys : IsTwoThreeFiveMinSixSystem 0 S₀ :=
+    have hS₀_sys : IsSmooth235Min6System 0 S₀ :=
       ⟨fun a ha b hb h => hdist a (Finset.mem_of_mem_filter a ha) b (Finset.mem_of_mem_filter b hb) h,
         fun c hc => hmin c (Finset.mem_of_mem_filter c hc), by simpa using hdiv₀⟩
     have hu45_ge : 36 ≤ uncoveredCount 45 S₀ := uncoveredCount_45_ge_36 hS₀_sys
@@ -327,20 +327,20 @@ theorem uncoveredCount_90_ge_40 {S : Finset Congruence}
     omega
 
 /-- Explicit `8`-modulus optimal witness at `a = 1` (`L = 90`) achieving `40` uncovered residues. -/
-def optimalNinetyMinSixSystem : Finset Congruence :=
+def optimal90Min6System : Finset Congruence :=
   { ⟨0, 9⟩, ⟨8, 15⟩, ⟨33, 45⟩, ⟨1, 6⟩, ⟨0, 10⟩, ⟨3, 18⟩, ⟨28, 30⟩, ⟨48, 90⟩ }
 
-theorem isTwoThreeFiveMinSixSystem_optimalNinety :
-    IsTwoThreeFiveMinSixSystem 1 optimalNinetyMinSixSystem := by
+theorem isSmooth235Min6System_optimal90 :
+    IsSmooth235Min6System 1 optimal90Min6System := by
   refine ⟨by decide, by decide, ?_⟩
-  change ModuliDivide optimalNinetyMinSixSystem 90
+  change ModuliDivide optimal90Min6System 90
   decide
 
-theorem uncoveredCount_optimalNinety : uncoveredCount 90 optimalNinetyMinSixSystem = 40 := by
+theorem uncoveredCount_optimal90 : uncoveredCount 90 optimal90Min6System = 40 := by
   decide
 
-theorem not_coversAllInt_of_minSix_le_one {a : ℕ} (ha : a ≤ 1) {S : Finset Congruence}
-    (hS : IsTwoThreeFiveMinSixSystem a S) : ¬ CoversAllInt S := by
+theorem not_coversAllInt_of_min6_le_1 {a : ℕ} (ha : a ≤ 1) {S : Finset Congruence}
+    (hS : IsSmooth235Min6System a S) : ¬ CoversAllInt S := by
   intro hcov
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp ha with rfl | rfl
   · have hdiv : ModuliDivide S 45 := by simpa using hS.2.2
@@ -479,7 +479,7 @@ def chain6Specs : Finset (ℕ × ℕ × ℕ) :=
 
 /-- Explicit `(6a + 1)`-modulus distinct congruence system on `L_a = 45 * 2^a` (`a ≥ 3`)
 with minimum modulus `6` and constant `52` uncovered residues for every `a ≥ 3`. -/
-def minModSixChainSystem (a : ℕ) : Finset Congruence :=
+def minMod6ChainSystem (a : ℕ) : Finset Congruence :=
   base13Specs.image (fun s => combineCongruence s.1 s.2.1 s.2.2.1 s.2.2.2) ∪
     ((Finset.Icc 3 a) ×ˢ chain6Specs).image
       (fun p => combineCongruence p.1 p.2.1 (p.2.2.1 + 2 ^ (p.1 - 1)) p.2.2.2)
@@ -504,12 +504,12 @@ theorem chain6Specs_unique_m :
     ∀ t₁ ∈ chain6Specs, ∀ t₂ ∈ chain6Specs, t₁.1 = t₂.1 → t₁ = t₂ := by
   decide
 
-theorem isTwoThreeFiveMinSixSystem_chain {a : ℕ} (ha : 3 ≤ a) :
-    IsTwoThreeFiveMinSixSystem a (minModSixChainSystem a) := by
+theorem isSmooth235Min6System_chain {a : ℕ} (ha : 3 ≤ a) :
+    IsSmooth235Min6System a (minMod6ChainSystem a) := by
   refine ⟨?_, ?_, ?_⟩
   · -- IsDistinctModuli
     intro c₁ hc₁ c₂ hc₂ hmod
-    unfold minModSixChainSystem at hc₁ hc₂
+    unfold minMod6ChainSystem at hc₁ hc₂
     rcases Finset.mem_union.mp hc₁ with h₁ | h₁ <;> rcases Finset.mem_union.mp hc₂ with h₂ | h₂
     · rcases Finset.mem_image.mp h₁ with ⟨s₁, hs₁, rfl⟩
       rcases Finset.mem_image.mp h₂ with ⟨s₂, hs₂, rfl⟩
@@ -550,7 +550,7 @@ theorem isTwoThreeFiveMinSixSystem_chain {a : ℕ} (ha : 3 ≤ a) :
       rw [chain6Specs_unique_m t₁ ht₁ t₂ ht₂ hm]
   · -- MinModulusGe 6
     intro c hc
-    unfold minModSixChainSystem at hc
+    unfold minMod6ChainSystem at hc
     rcases Finset.mem_union.mp hc with h | h
     · rcases Finset.mem_image.mp h with ⟨s, hs, rfl⟩
       exact (base13Specs_props s hs).2.2.2.1
@@ -564,7 +564,7 @@ theorem isTwoThreeFiveMinSixSystem_chain {a : ℕ} (ha : 3 ≤ a) :
       nlinarith
   · -- ModuliDivide (45 * 2^a)
     intro c hc
-    unfold minModSixChainSystem at hc
+    unfold minMod6ChainSystem at hc
     rcases Finset.mem_union.mp hc with h | h
     · rcases Finset.mem_image.mp h with ⟨s, hs, rfl⟩
       have hp := base13Specs_props s hs
@@ -579,23 +579,23 @@ theorem isTwoThreeFiveMinSixSystem_chain {a : ℕ} (ha : 3 ≤ a) :
       rw [Nat.mul_comm 45 (2 ^ a)]
       exact Nat.mul_dvd_mul hd2 (chain6Specs_props t ht).1
 
-theorem systemLcm_minModSixChainSystem {a : ℕ} (ha : 3 ≤ a) :
-    systemLcm (minModSixChainSystem a) = 45 * 2 ^ a := by
-  have hsys := isTwoThreeFiveMinSixSystem_chain ha
-  have hdvd1 : systemLcm (minModSixChainSystem a) ∣ 45 * 2 ^ a :=
+theorem systemLcm_minMod6ChainSystem {a : ℕ} (ha : 3 ≤ a) :
+    systemLcm (minMod6ChainSystem a) = 45 * 2 ^ a := by
+  have hsys := isSmooth235Min6System_chain ha
+  have hdvd1 : systemLcm (minMod6ChainSystem a) ∣ 45 * 2 ^ a :=
     systemLcm_dvd_of_moduliDivide hsys.2.2
-  have h45_mem : combineCongruence 0 45 0 33 ∈ minModSixChainSystem a := by
-    unfold minModSixChainSystem
+  have h45_mem : combineCongruence 0 45 0 33 ∈ minMod6ChainSystem a := by
+    unfold minMod6ChainSystem
     refine Finset.mem_union_left _ (Finset.mem_image.mpr ⟨(0, 45, 0, 33), by decide, rfl⟩)
   have h100 : ((1, 0, 0) : ℕ × ℕ × ℕ) ∈ chain6Specs := by decide
-  have h2a_mem : combineCongruence a 1 (0 + 2 ^ (a - 1)) 0 ∈ minModSixChainSystem a := by
-    unfold minModSixChainSystem
+  have h2a_mem : combineCongruence a 1 (0 + 2 ^ (a - 1)) 0 ∈ minMod6ChainSystem a := by
+    unfold minMod6ChainSystem
     refine Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(a, (1, 0, 0)), ?_, rfl⟩)
     exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨ha, le_rfl⟩, h100⟩
-  have hdiv_lcm := moduliDivide_systemLcm (minModSixChainSystem a)
-  have hd45 : 45 ∣ systemLcm (minModSixChainSystem a) := by
+  have hdiv_lcm := moduliDivide_systemLcm (minMod6ChainSystem a)
+  have hd45 : 45 ∣ systemLcm (minMod6ChainSystem a) := by
     simpa [combineCongruence] using hdiv_lcm _ h45_mem
-  have hd2a : 2 ^ a ∣ systemLcm (minModSixChainSystem a) := by
+  have hd2a : 2 ^ a ∣ systemLcm (minMod6ChainSystem a) := by
     simpa [combineCongruence] using hdiv_lcm _ h2a_mem
   have hcop : Nat.Coprime 45 (2 ^ a) := (by decide : Nat.Coprime 45 2).pow_right a
   exact Nat.dvd_antisymm hdvd1 (hcop.mul_dvd_of_dvd_of_dvd hd45 hd2a)
@@ -661,11 +661,11 @@ theorem base13PairCovered_mod4 (y z : ℕ) :
   rw [Nat.mod_mod_of_dvd y hdvd]
 
 theorem systemCovers_chain_iff_pair {a x : ℕ} (ha : 3 ≤ a) :
-    SystemCovers (minModSixChainSystem a) (x : ℤ) ↔
+    SystemCovers (minMod6ChainSystem a) (x : ℤ) ↔
       base13PairCovered (x % (2 ^ a)) (x % 45) ∨
         ∃ k ∈ Finset.Icc 3 a, ∃ t ∈ chain6Specs,
           (x % (2 ^ a)) % (2 ^ k) = t.2.1 + 2 ^ (k - 1) ∧ (x % 45) % t.1 = t.2.2 := by
-  unfold SystemCovers minModSixChainSystem
+  unfold SystemCovers minMod6ChainSystem
   simp only [Finset.mem_union, Finset.mem_image, Finset.mem_product]
   constructor
   · rintro ⟨c, (⟨s, hs, rfl⟩ | ⟨⟨k, t⟩, ⟨hk, ht⟩, rfl⟩), hcov⟩
@@ -718,7 +718,7 @@ theorem systemCovers_chain_iff_pair {a x : ℕ} (ha : 3 ≤ a) :
         Or.inr ⟨(k, t), ⟨hk, ht⟩, rfl⟩, ?_⟩
       exact (combineCongruence_covers_iff hp.1 hlt_ry hp.2.2.2.2).mpr ⟨hy, hz⟩
 
-/-- Full `(y, z)` CRT coverage predicate for `minModSixChainSystem a`. -/
+/-- Full `(y, z)` CRT coverage predicate for `minMod6ChainSystem a`. -/
 def chainSystemPairCovered (a : ℕ) (p : ℕ × ℕ) : Prop :=
   base13PairCovered p.1 p.2 ∨
     ∃ k ∈ Finset.Icc 3 a, ∃ t ∈ chain6Specs,
@@ -728,12 +728,12 @@ instance (a : ℕ) (p : ℕ × ℕ) : Decidable (chainSystemPairCovered a p) :=
   inferInstanceAs (Decidable (_ ∨ _))
 
 /-- **All-`a` Constant-`52` Uncovered Residue Theorem (`a ≥ 3`)**:
-for every integer `a ≥ 3`, `minModSixChainSystem a` leaves **exact constant `52`** uncovered
+for every integer `a ≥ 3`, `minMod6ChainSystem a` leaves **exact constant `52`** uncovered
 residues modulo `45 * 2^a = 2^a * 3^2 * 5`, explaining and analytically bounding for all `a ≥ 3`
 the empirical `52`-stabilization table of Harrington, Klein, Lowrance, and Trifonov
 (`arXiv:2605.18644`, Section 6, Table 2). -/
-theorem uncoveredCount_minModSixChainSystem_eq_52 {a : ℕ} (ha : 3 ≤ a) :
-    uncoveredCount (45 * 2 ^ a) (minModSixChainSystem a) = 52 := by
+theorem uncoveredCount_minMod6ChainSystem_eq_52 {a : ℕ} (ha : 3 ≤ a) :
+    uncoveredCount (45 * 2 ^ a) (minMod6ChainSystem a) = 52 := by
   set N := 2 ^ a
   have hNpos : 0 < N := by positivity
   have h8leN : 8 ≤ N := by
@@ -743,7 +743,7 @@ theorem uncoveredCount_minModSixChainSystem_eq_52 {a : ℕ} (ha : 3 ≤ a) :
   unfold uncoveredCount uncoveredSet
   have hinj : Set.InjOn (fun x : ℕ => (x % N, x % 45))
       (((Finset.range (N * 45)).filter
-        (fun x : ℕ => ¬ SystemCovers (minModSixChainSystem a) (x : ℤ)) : Finset ℕ) : Set ℕ) := by
+        (fun x : ℕ => ¬ SystemCovers (minMod6ChainSystem a) (x : ℤ)) : Finset ℕ) : Set ℕ) := by
     intro x hx y hy heq
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hx hy
     simp only [Prod.mk.injEq] at heq
@@ -757,7 +757,7 @@ theorem uncoveredCount_minModSixChainSystem_eq_52 {a : ℕ} (ha : 3 ≤ a) :
       have h0 : x - y = 0 := Nat.eq_zero_of_dvd_of_lt hd (by omega)
       omega
   have himg : ((Finset.range (N * 45)).filter
-        (fun x : ℕ => ¬ SystemCovers (minModSixChainSystem a) (x : ℤ))).image
+        (fun x : ℕ => ¬ SystemCovers (minMod6ChainSystem a) (x : ℤ))).image
         (fun x : ℕ => (x % N, x % 45)) =
       (Finset.range N ×ˢ Finset.range 45).filter (fun p => ¬ chainSystemPairCovered a p) := by
     ext ⟨y, z⟩
@@ -847,13 +847,13 @@ theorem uncoveredCount_minModSixChainSystem_eq_52 {a : ℕ} (ha : 3 ≤ a) :
         omega
   rw [hsplit, card_tail_uncovered_base13]
 
-/-- Exact covered density `1 - 52 / (45 * 2^a)` of `minModSixChainSystem a` for every `a ≥ 3`. -/
-theorem coveredDensity_minModSixChainSystem {a : ℕ} (ha : 3 ≤ a) :
-    coveredDensity (minModSixChainSystem a) = 1 - (52 : ℚ) / ((45 * 2 ^ a : ℕ) : ℚ) := by
-  have hsys := isTwoThreeFiveMinSixSystem_chain ha
+/-- Exact covered density `1 - 52 / (45 * 2^a)` of `minMod6ChainSystem a` for every `a ≥ 3`. -/
+theorem coveredDensity_minMod6ChainSystem {a : ℕ} (ha : 3 ≤ a) :
+    coveredDensity (minMod6ChainSystem a) = 1 - (52 : ℚ) / ((45 * 2 ^ a : ℕ) : ℚ) := by
+  have hsys := isSmooth235Min6System_chain ha
   have hpos : 0 < 45 * 2 ^ a := by positivity
   have hsub := one_sub_coveredDensity_eq_of_moduliDivide hsys.validModuli hsys.2.2 hpos
-  rw [uncoveredCount_minModSixChainSystem_eq_52 ha] at hsub
+  rw [uncoveredCount_minMod6ChainSystem_eq_52 ha] at hsub
   linarith
 
 end TruthMines.SmoothCoveringSystems

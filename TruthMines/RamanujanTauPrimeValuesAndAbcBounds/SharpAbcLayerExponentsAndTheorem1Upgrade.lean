@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TruthMines.RamanujanTauPrimeValuesAndAbcBounds.HeckePrimePowerAndCassiniCoprimality
 
 /-!
-# Halved `abc` Layer Exponents, Universal All-Layer `O_{k, η}(X^{2/9 + η})` Bounds, and Upgrade of Theorem One
+# Halved `abc` Layer Exponents, Universal All-Layer `O_{k, η}(X^{2/9 + η})` Bounds, and Upgrade of Theorem 1
 
 This module formalizes the Masser–Oesterlé `abc` Conjecture and proves three sharp analytic
 advances over Angdinata, Chen, Ono et al. (`arXiv:2603.29970v3`) and Xiong (`arXiv:2311.12073v4`):
@@ -298,12 +298,12 @@ lemma rpow_bound_transfer {P X K α β γ : ℝ}
 /-! ## Universal all-layer `abc` bound `S_k(X) = O_{k, η}(X^{2/9 + η})` for every `k ≥ 1` -/
 
 /-- **Universal All-Layer Base-Prime `abc` Bound**:
-Assuming `AbcConjecture`, for any weight-twelve Hecke eigen-sequence `τ`, every layer `k ≥ 1`, and
+Assuming `AbcConjecture`, for any weight-12 Hecke eigen-sequence `τ`, every layer `k ≥ 1`, and
 every `η > 0`, there exists `C > 0` such that whenever `X ≥ 1`, `p` and `ℓ` are primes with
 `ℓ ≤ X` and `|τ(p^{2k})| = ℓ`, one has `p ≤ C · X^{2/9 + η}`. -/
 theorem abc_all_layers_base_prime_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (k : ℕ) (hk : 1 ≤ k) (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 < C ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -580,7 +580,7 @@ Assuming `AbcConjecture` alone, for **every** fixed layer `k ≥ 1` and every `�
 `C > 0` such that for all `X ≥ 1`, `S_k(X) ≤ C · X^{2/9 + η}`. -/
 theorem abc_all_layers_prime_value_count_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (k : ℕ) (hk : 1 ≤ k) (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 < C ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -596,7 +596,7 @@ theorem abc_all_layers_prime_value_count_bound
 `O(X^{13/22})` (`Lemma 11`) and `E_2(X) = O_η(X^{4/9 + η})` (`Lemma 5(i)` of `arXiv:2603.29970v3`). -/
 theorem abc_first_layer_prime_value_count_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 < C ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -607,7 +607,7 @@ theorem abc_first_layer_prime_value_count_bound
 `O(X^{1/2})` Thue-equation bound (`Proposition 9` of `arXiv:2603.29970v3`) at `k = 3`. -/
 theorem abc_third_layer_prime_value_count_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 < C ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -622,7 +622,7 @@ Conjecture proves `p ≤ C · X^{1/10 + η}` whenever `|τ(p^4)| = ℓ ≤ X` (`
 exponent `1/5 + η` of `Lemma 5(ii)` of `arXiv:2603.29970v3`. -/
 theorem abc_second_layer_base_prime_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 < C ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -725,7 +725,7 @@ theorem abc_second_layer_base_prime_bound
         linarith
       set d : ℕ := Int.gcd A B
       have hd_dvd_five : d ∣ 5 :=
-        hecke_fourth_layer_gcd_dvd_five hH hp hp_odd hℓ hval
+        hecke_fourth_layer_gcd_dvd_5 hH hp hp_odd hℓ hval
       have hd_pos : 1 ≤ d :=
         Nat.pos_of_dvd_of_pos hd_dvd_five (by omega)
       have hd_le_five : d ≤ 5 := Nat.le_of_dvd (by omega) hd_dvd_five
@@ -896,7 +896,7 @@ theorem abc_second_layer_base_prime_bound
         rw [show (11 : ℝ) = ((11 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
         dsimp [P, U]
         exact_mod_cast hnat_le
-      have hP_eleven_sub : P ^ (11 * (1 - ε)) ≤ U ^ (1 - ε) := by
+      have hP_11_sub : P ^ (11 * (1 - ε)) ≤ U ^ (1 - ε) := by
         have h1 := Real.rpow_le_rpow (Real.rpow_nonneg (le_of_lt hP_pos) 11)
           hP11_le_U (by linarith : 0 ≤ 1 - ε)
         rwa [← Real.rpow_mul (le_of_lt hP_pos)] at h1
@@ -906,7 +906,7 @@ theorem abc_second_layer_base_prime_bound
         have hP_split : P ^ α * P ^ (1 + ε) = P ^ (11 * (1 - ε)) := by
           rw [← Real.rpow_add hP_pos]; congr 1; dsimp [α]; ring
         rw [hP_split]
-        exact le_trans hP_eleven_sub hU_one_sub
+        exact le_trans hP_11_sub hU_one_sub
       have hP_b2 := rpow_bound_transfer hP_ge_one hX hK_abc_pos hα_pos
         hexp_ratio hP_alpha
       calc
@@ -920,7 +920,7 @@ Assuming `AbcConjecture` alone, for every `η > 0`, there exists `C > 0` such th
 (`Lemma 5(ii)` of `arXiv:2603.29970v3`). -/
 theorem abc_second_layer_prime_value_count_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (η : ℝ) (hη : 0 < η) :
     ∃ C : ℝ, 0 < C ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -944,7 +944,7 @@ def XiongHigherLayerBound (τ : ℕ → ℤ) (K : ℕ) (θ : ℝ) : Prop :=
 
 /-- `Proposition 9` of Angdinata, Chen, Ono et al. (`arXiv:2603.29970v3`) / Xiong (`arXiv:2311.12073v4`,
 `Proposition 5.4`): `O(X^{1/2})` on layers `k ≥ 3` with vanishing above `log X / (2 log 2)`. -/
-abbrev XiongPropositionNine (τ : ℕ → ℤ) : Prop :=
+abbrev XiongProposition9 (τ : ℕ → ℤ) : Prop :=
   XiongHigherLayerBound τ 2 ((1 : ℝ) / 2)
 
 /-- Requiring Xiong's bound only above a higher cutoff `K₂ ≥ K₁` is strictly weaker. -/
@@ -958,7 +958,7 @@ lemma xiongHigherLayerBound_mono_cutoff {τ : ℕ → ℤ} {K_low K_high : ℕ} 
 
 private lemma exists_low_layers_sum_bound
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (K : ℕ) {θ : ℝ} (hθ : (2 : ℝ) / 9 < θ) :
     ∃ C_low : ℝ, 0 < C_low ∧
       ∀ X : ℝ, 1 ≤ X →
@@ -996,7 +996,7 @@ tail bound `O(X^θ)` (`θ > 2/9`) on layers `k > K` transfers directly to
 `S(X) ≤ C · X^θ · log X`. -/
 theorem tauPrimeValueCount_upper_of_abc_and_tail
     (hAbc : AbcConjecture)
-    {τ : ℕ → ℤ} (hH : IsWeightTwelveHeckeEigenSeq τ)
+    {τ : ℕ → ℤ} (hH : IsWeight12HeckeEigenSeq τ)
     (hPar : IsOddSquareParitySeq τ)
     (hNoUnit : NoUnitValuesAfterOne τ)
     (K : ℕ) {θ : ℝ} (hθ : (2 : ℝ) / 9 < θ)
@@ -1153,15 +1153,15 @@ theorem tauPrimeValueCount_upper_of_abc_and_tail
           dsimp [C_total]
           ring
 
-/-- **Upgraded Theorem One for `ramanujanTau` (`S(X) = O(X^{1/2} log X)`)**:
+/-- **Upgraded Theorem 1 for `ramanujanTau` (`S(X) = O(X^{1/2} log X)`)**:
 Under the hypotheses of `Theorem 1` of Angdinata, Chen, Ono et al. (`arXiv:2603.29970v3`) — with
 `Proposition 6` discharged unconditionally on canonical `ramanujanTau` and `Proposition 9` used
 only on layers `k ≥ 4` — `S(X) = O(X^{1/2} log X)`. -/
-theorem ramanujanTau_theorem_one_log_upgrade
+theorem ramanujanTau_theorem_1_log_upgrade
     (hAbc : AbcConjecture)
-    (hH : IsWeightTwelveHeckeEigenSeq ramanujanTau)
+    (hH : IsWeight12HeckeEigenSeq ramanujanTau)
     (hNoUnit : NoUnitValuesAfterOne ramanujanTau)
-    (hXiong : XiongPropositionNine ramanujanTau) :
+    (hXiong : XiongProposition9 ramanujanTau) :
     ∃ X_start C_total : ℝ, 2 ≤ X_start ∧ 0 < C_total ∧
       ∀ X : ℝ, X_start ≤ X →
         (tauPrimeValueCount ramanujanTau X : ℝ) ≤
@@ -1171,20 +1171,20 @@ theorem ramanujanTau_theorem_one_log_upgrade
   exact tauPrimeValueCount_upper_of_abc_and_tail hAbc hH isOddSquareParitySeq_ramanujanTau
     hNoUnit 3 (by norm_num : (2 : ℝ) / 9 < (1 : ℝ) / 2) hTail3
 
-/-- **Upgraded Theorem One Pure-Power Bound (`S(X) = O_ε(X^{1/2 + ε})`, Strictly Beating `O(X^{13/22})`)**:
+/-- **Upgraded Theorem 1 Pure-Power Bound (`S(X) = O_ε(X^{1/2 + ε})`, Strictly Beating `O(X^{13/22})`)**:
 Under the hypotheses of `Theorem 1` of `arXiv:2603.29970v3`, for every `ε > 0` (for example
 `ε = 1/22` giving `O(X^{6/11})`, or any `0 < ε < 1/11`), `S(X) = O_ε(X^{1/2 + ε})`. -/
-theorem ramanujanTau_theorem_one_rpow_upgrade
+theorem ramanujanTau_theorem_1_rpow_upgrade
     (hAbc : AbcConjecture)
-    (hH : IsWeightTwelveHeckeEigenSeq ramanujanTau)
+    (hH : IsWeight12HeckeEigenSeq ramanujanTau)
     (hNoUnit : NoUnitValuesAfterOne ramanujanTau)
-    (hXiong : XiongPropositionNine ramanujanTau)
+    (hXiong : XiongProposition9 ramanujanTau)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ X_start C_pow : ℝ, 2 ≤ X_start ∧ 0 < C_pow ∧
       ∀ X : ℝ, X_start ≤ X →
         (tauPrimeValueCount ramanujanTau X : ℝ) ≤
           C_pow * X ^ ((1 : ℝ) / 2 + ε) := by
-  rcases ramanujanTau_theorem_one_log_upgrade hAbc hH hNoUnit hXiong
+  rcases ramanujanTau_theorem_1_log_upgrade hAbc hH hNoUnit hXiong
     with ⟨X_start, C_total, hX_start, hC_total, hbound⟩
   refine ⟨X_start, C_total / ε, hX_start, div_pos hC_total hε, fun X hX ↦ ?_⟩
   have hX_pos : 0 < X := lt_of_lt_of_le (by norm_num) (le_trans hX_start hX)

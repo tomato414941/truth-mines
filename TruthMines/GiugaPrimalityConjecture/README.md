@@ -21,10 +21,8 @@ Kellner, 2004).
   $(p - 1) \mid (n - 1)$ for every prime $p \mid n$), forcing $n$ to be odd and *normal*
   ($p \nmid (q - 1)$ for all $p, q \mid n$). D. Borwein, J. M. Borwein, P. B. Borwein, and
   R. Girgensohn (*Amer. Math. Monthly* 103, 1996, 40–50) and J. Borwein, C. Maitland, and
-  M. Skerritt (*Integers* 13, 2013, Paper A67) established normal-tree lower bounds on $\omega(n)$
-  ($\omega(n) \ge 27$ at tree depth $2$ in Example 9, and $\omega(n) \ge 13635$ via large-scale
-  branch computation, extended further in J. M. Grau and R. Sánchez Galán, `arXiv:2612.08266v1`,
-  December 4, 2026).
+  M. Skerritt (*Integers* 13, 2013, Paper A67) established normal-tree lower bounds on $\omega(n)$.
+  J. M. Grau and R. Sánchez Galán extended these bounds in `arXiv:2612.08266v1`.
 - **Adams's Theorem** (J. C. Adams, *J. Reine Angew. Math.* 85, 1878, 269–272): for every prime $q$
   and $k \ge 1$ with $(q - 1) \nmid 2k$, $B_{2k}/(2k)$ is $q$-integral and $q^e \mid 2k \implies
   q^e \mid |\operatorname{num}(B_{2k})|$ (not previously present in Mathlib).
@@ -44,8 +42,8 @@ Kellner, 2004).
   exact $q$-adic valuation locking $v_q(p - 1) = v_q(\mu)$ for every prime $q \mid \mu$, together
   with reverse closure ($r \mid (p - 1) \land (r - 1) \mid (p - 1) \implies r \mid \mu$).
 - **Unconditional Resolution of Svinin's Conjecture and Infinite Empty-Class Family
-  (`svininPrimeClass_ten_empty`, `svininPrimeClass_two_mul_prime_empty`,
-  `svininPrimeClass_empty_even_le_fifty`)**:
+  (`svininPrimeClass_10_empty`, `svininPrimeClass_2_mul_prime_empty`,
+  `svininPrimeClass_empty_even_le_50`)**:
   - Proves **$P_{10} = \emptyset$** unconditionally, settling Svinin's conjecture (`arXiv:2607.18607v2`,
     §§3–4).
   - Proves **$P_{2q} = \emptyset$ for every prime $q \ge 5$ with $q \not\equiv 11 \pmod{12}$** (an
@@ -54,14 +52,6 @@ Kellner, 2004).
   - Proves $P_\mu = \emptyset$ for every odd $\mu$ and for **all nine missing even values
     $\mu \in \{10, 14, 26, 28, 30, 34, 38, 44, 50\}$** in $\mu \le 50$ (the remaining 16 even
     values $\le 50$ are precisely the 16 non-empty classes tabulated by Svinin).
-- **Sharpness Barrier for the Relaxed Two-Branch Estimate at $27$ Primes (`reciprocal_normality_two_branch_barrier_at_27`)**:
-  pairs the pure-kernel $27$-prime lower bound $27 \le \omega(n)$ with the $27$-prime witness
-  `barrierTwentySevenPrimes` $= \{5, 7, \dots, 109\}$ (the first $27$ primes $\ge 5$) exceeding
-  reciprocal sum $1$. Because `barrierTwentySevenPrimes` contains both $5$ and $11$ ($5 \mid 11 - 1$,
-  so it is not pairwise normal), this certifies $27$ as the exact ceiling specifically of the
-  **relaxed two-branch estimate** where the $3 \in S$ branch uses $3$-normality while the $3 \notin S$
-  branch retains no pairwise normality exclusions among primes $\ge 5$ (and does not establish
-  sharpness under full pairwise normality).
 
 ## Module Overview
 
@@ -69,7 +59,6 @@ Kellner, 2004).
 | --- | --- |
 | `Core.lean` | `IsGiugaSum`, `IsWeakGiuga`, `IsCarmichael`, `IsGiugaCounterexample`, `GiugaConjecture`, and Fermat primality direction |
 | `GiugaCriterionAndOddness.lean` | Giuga's 1950 characterization (`IsWeakGiuga ∧ IsCarmichael`), oddness, and Carmichael–Giuga normality |
-| `ReciprocalSumAndFactorBounds.lean` | Reciprocal-sum inequality, `{30, 858, 1722}` vs `{561, 1105, 1729}` separation, and pure-kernel `27`-prime lower bound |
-| `MethodBarriers.lean` | `27`-prime relaxed two-branch reciprocal-sum barrier, two-prime Giuga completion identity, and odd-Giuga mod-4 parity law |
+| `ReciprocalSumAndWitnesses.lean` | Reciprocal-sum inequality and `{30, 858, 1722}` vs `{561, 1105, 1729}` separation |
 | `AdamsAndSvininClasses.lean` | Pure-kernel Adams's Theorem (1878), Svinin's `χ(n)` Giuga–Bernoulli criterion, closure obstruction, and proof of Svinin's $P_{10} = \emptyset$ conjecture & infinite empty-class family |
-| `Questions.lean` | `#frontier` registrations (5 settled theorems, 1 open conjecture) |
+| `Questions.lean` | `#frontier` registrations (3 settled theorems, 1 open conjecture) |

@@ -11,11 +11,11 @@ even solutions).
 
 In this module we push the theory to products of **`k = 4` distinct primes**:
 
-* **Universal `32 ∣ h` divisibility (`four_prime_thirty_two_dvd_shift`)**: Every simultaneous
+* **Universal `32 ∣ h` divisibility (`shift_divisible_by_32_of_4_primes`)**: Every simultaneous
   jump pair `(n, n + h)` where `n` and `n + h` are both products of four distinct primes
   satisfies `32 ∣ h`, combining `32 ∣ h` for odd four-prime endpoints
-  (`odd_four_prime_thirty_two_dvd`) with `96 ∣ h` for even four-prime endpoints
-  (`even_four_prime_cubic_shift_and_interlacing`).
+  (`shift_divisible_by_32_of_odd_4_primes`) with `96 ∣ h` for even four-prime endpoints
+  (`even_4_prime_cubic_shift_and_interlacing`).
 * **Discovery and exact characterization of even four-prime jumps**: Unlike `k = 2` and `k = 3`,
   even squarefree four-prime jumps `(n, n + h) = (2 p₂ p₃ p₄, 2 q₂ q₃ q₄)` (`3 ≤ p₂ < p₃ < p₄`,
   `3 ≤ q₂ < q₃ < q₄`) **do exist**. They satisfy the exact cubic shift identity
@@ -29,7 +29,7 @@ set_option autoImplicit false
 namespace TruthMines.TotientDivisorJumpShifts
 
 /-- Predicate that `m` is a product of four distinct primes `a < b < c < d`. -/
-def IsFourPrimeProd (m a b c d : ℕ) : Prop :=
+def IsProdOf4Primes (m a b c d : ℕ) : Prop :=
   Nat.Prime a ∧ Nat.Prime b ∧ Nat.Prime c ∧ Nat.Prime d ∧
     a < b ∧ b < c ∧ c < d ∧ m = a * b * c * d
 
@@ -50,8 +50,8 @@ private theorem prime_1553 : Nat.Prime 1553 := by decide +kernel
 
 theorem witness_817594718_817595486_jump :
     SimultaneousJump 817594718 768 ∧
-      IsFourPrimeProd 817594718 2 379 1009 1069 ∧
-      IsFourPrimeProd 817595486 2 461 571 1553 := by
+      IsProdOf4Primes 817594718 2 379 1009 1069 ∧
+      IsProdOf4Primes 817595486 2 461 571 1553 := by
   have hc_p12 : Nat.Coprime 2 379 := by decide
   have hc_p123 : Nat.Coprime (2 * 379) 1009 := by decide
   have hc_p1234 : Nat.Coprime (2 * 379 * 1009) 1069 := by decide
@@ -115,9 +115,9 @@ private theorem four_distinct_primes_phi_sigma {a b c d : ℕ}
 /-! ## Odd four-prime jumps: `32 ∣ h` -/
 
 set_option maxHeartbeats 800000 in
-theorem odd_four_prime_thirty_two_dvd {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
-    (hp : IsFourPrimeProd n p₁ p₂ p₃ p₄)
-    (hq : IsFourPrimeProd (n + h) q₁ q₂ q₃ q₄)
+theorem shift_divisible_by_32_of_odd_4_primes {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
+    (hp : IsProdOf4Primes n p₁ p₂ p₃ p₄)
+    (hq : IsProdOf4Primes (n + h) q₁ q₂ q₃ q₄)
     (hp1_odd : Odd p₁) (hq1_odd : Odd q₁)
     (hj : SimultaneousJump n h) :
     32 ∣ h := by
@@ -365,7 +365,7 @@ theorem odd_four_prime_thirty_two_dvd {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q�
 
 /-! ## Even four-prime jumps: cubic shift, `96 ∣ h`, and root interlacing -/
 
-private theorem even_four_prime_mod4_check :
+private theorem even_4_prime_mod4_check :
     ∀ a₂ a₃ a₄ b₂ b₃ b₄ : Fin 4,
       let A₂ : ℤ := a₂.val
       let A₃ : ℤ := a₃.val
@@ -380,9 +380,9 @@ private theorem even_four_prime_mod4_check :
   decide
 
 set_option maxHeartbeats 800000 in
-theorem even_four_prime_cubic_shift_and_interlacing {n h p₂ p₃ p₄ q₂ q₃ q₄ : ℕ}
-    (hp : IsFourPrimeProd n 2 p₂ p₃ p₄)
-    (hq : IsFourPrimeProd (n + h) 2 q₂ q₃ q₄)
+theorem even_4_prime_cubic_shift_and_interlacing {n h p₂ p₃ p₄ q₂ q₃ q₄ : ℕ}
+    (hp : IsProdOf4Primes n 2 p₂ p₃ p₄)
+    (hq : IsProdOf4Primes (n + h) 2 q₂ q₃ q₄)
     (hh : 1 ≤ h) (hj : SimultaneousJump n h) :
     96 ∣ h ∧
     p₂ < q₂ ∧ q₂ < q₃ ∧ q₃ < p₃ ∧ p₃ < p₄ ∧ p₄ < q₄ ∧
@@ -535,7 +535,7 @@ theorem even_four_prime_cubic_shift_and_interlacing {n h p₂ p₃ p₄ q₂ q�
           (((rb2.val : ℤ) + rb3.val + rb4.val) - ((ra2.val : ℤ) + ra3.val + ra4.val) - 2 * Lr) % 4 := m3
       rw [← h3_eq, hc3]; rfl
     have hLr0 : Lr % 4 = 0 :=
-      even_four_prime_mod4_check ra2 ra3 ra4 rb2 rb3 rb4 hc1_mod hc3_mod
+      even_4_prime_mod4_check ra2 ra3 ra4 rb2 rb3 rb4 hc1_mod hc3_mod
     have h4L : (4 : ℤ) ∣ L := Int.dvd_of_emod_eq_zero (by rw [hL_mod, hLr0])
     rcases h4L with ⟨m, hm⟩
     have h96Z : (96 : ℤ) ∣ (h : ℤ) := ⟨m, by linarith only [hsig_24Z, hm]⟩
@@ -634,9 +634,9 @@ theorem even_four_prime_cubic_shift_and_interlacing {n h p₂ p₃ p₄ q₂ q�
 
 /-! ## Main Theorem 3: Universal `32 ∣ h` for all four-prime simultaneous jumps -/
 
-theorem four_prime_thirty_two_dvd_shift {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
-    (hp : IsFourPrimeProd n p₁ p₂ p₃ p₄)
-    (hq : IsFourPrimeProd (n + h) q₁ q₂ q₃ q₄)
+theorem shift_divisible_by_32_of_4_primes {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ q₄ : ℕ}
+    (hp : IsProdOf4Primes n p₁ p₂ p₃ p₄)
+    (hq : IsProdOf4Primes (n + h) q₁ q₂ q₃ q₄)
     (hh : 1 ≤ h) (hj : SimultaneousJump n h) :
     32 ∣ h := by
   have hp1 := hp.1
@@ -687,7 +687,7 @@ theorem four_prime_thirty_two_dvd_shift {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ 
         rcases heven_h with ⟨v, hv⟩
         exact (Nat.not_even_iff_odd.mpr hnh_od) ⟨u + v, by omega⟩
     subst hq1_2
-    have h96 := (even_four_prime_cubic_shift_and_interlacing hp hq hh hj).1
+    have h96 := (even_4_prime_cubic_shift_and_interlacing hp hq hh hj).1
     exact dvd_trans (by decide : 32 ∣ 96) h96
   · have hq1_od : Odd q₁ := by
       rcases Nat.even_or_odd q₁ with hq1_ev | hq1_od
@@ -717,6 +717,6 @@ theorem four_prime_thirty_two_dvd_shift {n h p₁ p₂ p₃ p₄ q₁ q₂ q₃ 
         rcases heven_h with ⟨v, hv⟩
         exact (Nat.not_even_iff_odd.mpr ⟨u + v, by omega⟩) hnh_ev
       · exact hq1_od
-    exact odd_four_prime_thirty_two_dvd hp hq hp1_od hq1_od hj
+    exact shift_divisible_by_32_of_odd_4_primes hp hq hp1_od hq1_od hj
 
 end TruthMines.TotientDivisorJumpShifts

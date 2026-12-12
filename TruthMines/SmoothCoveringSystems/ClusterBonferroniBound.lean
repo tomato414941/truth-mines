@@ -30,7 +30,7 @@ This module establishes:
    multi-element odd-prime-power clusters `{p_i, p_i^2, ...}`), the coprime graph contains induced
    `4`-cycles (`HasInducedCoprimeFourCycle S`) and is therefore **strictly non-chordal** (outside
    Majchrzak's §4 chordal theorem).
-2. **Independent Formalizations of Known Special Cases (`coveredDensity_le_bonferroni_of_card_le_three`,
+2. **Independent Formalizations of Known Special Cases (`coveredDensity_le_bonferroni_of_card_le_3`,
    `coveredDensity_le_bonferroni_of_hub_plus_coprime_tail`)**:
    gives self-contained Lean 4 proofs of Harrington–Klein–Lowrance–Trifonov's `|S| ≤ 3` observation
    and of the chordal split-graph hub-plus-coprime-tail corollary (deduced via `∑_{n ≥ 2} 1/n^2 ≤ 1`).
@@ -139,7 +139,7 @@ theorem coveredDensity_le_bonferroni_pair {c₁ c₂ : Congruence}
     rw [hp, ht]
     linarith [coveredDensity_le_reciprocalSum hS]
 
-theorem coprimeTripleSum_eq_zero_of_card_lt_three {S : Finset Congruence} (h : S.card < 3) :
+theorem coprimeTripleSum_eq_zero_of_card_lt_3 {S : Finset Congruence} (h : S.card < 3) :
     coprimeTripleSum S = 0 := by
   unfold coprimeTripleSum coprimeCliqueSum
   rw [Finset.powersetCard_eq_empty.mpr h]
@@ -201,7 +201,7 @@ theorem triple_of_isolated_vertex {d : Congruence} {R : Finset Congruence}
       have hud : u ≠ d := fun h => hdR (h ▸ huR)
       exact hiso u huR (hcop u huT d hdT hud)
     rw [hempty, Finset.sum_empty]
-  have htriR : coprimeTripleSum R = 0 := coprimeTripleSum_eq_zero_of_card_lt_three (by omega)
+  have htriR : coprimeTripleSum R = 0 := coprimeTripleSum_eq_zero_of_card_lt_3 (by omega)
   have hu : insert d R = {d} ∪ R := by ext x; simp
   have hdens : coveredDensity (insert d R) ≤ (1 : ℚ) / (d.modulus : ℚ) + coveredDensity R := by
     rw [hu]
@@ -239,8 +239,8 @@ theorem triple_of_dominating_vertex {a : Congruence} {R : Finset Congruence}
   rw [← hu] at hbonf
   have hpa : coprimePairSum {a} = 0 :=
     coprimeCliqueSum_eq_zero_of_no_coprime (by omega) (no_coprime_singleton _)
-  have hta : coprimeTripleSum {a} = 0 := coprimeTripleSum_eq_zero_of_card_lt_three (by simp)
-  have htR : coprimeTripleSum R = 0 := coprimeTripleSum_eq_zero_of_card_lt_three (by omega)
+  have hta : coprimeTripleSum {a} = 0 := coprimeTripleSum_eq_zero_of_card_lt_3 (by simp)
+  have htR : coprimeTripleSum R = 0 := coprimeTripleSum_eq_zero_of_card_lt_3 (by omega)
   have hra : reciprocalSum {a} = (1 : ℚ) / (a.modulus : ℚ) := by
     unfold reciprocalSum; simp
   rw [hra, hpa, hta, htR] at hbonf
@@ -260,7 +260,7 @@ theorem triple_of_dominating_vertex {a : Congruence} {R : Finset Congruence}
 /-- **Unrestricted Three-Modulus Theorem (`arXiv:2605.18644`, Section 2, Open Problem 4)**:
 for any finite congruence system `S` with valid moduli `≥ 2` and `S.card ≤ 3` (with no
 restriction on the prime divisors of `systemLcm S`), `coveredDensity S ≤ coprimeBonferroniBound S`. -/
-theorem coveredDensity_le_bonferroni_of_card_le_three {S : Finset Congruence}
+theorem coveredDensity_le_bonferroni_of_card_le_3 {S : Finset Congruence}
     (hS : ValidModuli S) (hcard : S.card ≤ 3) :
     coveredDensity S ≤ coprimeBonferroniBound S := by
   have hcases : S.card = 0 ∨ S.card = 1 ∨ S.card = 2 ∨ S.card = 3 := by omega

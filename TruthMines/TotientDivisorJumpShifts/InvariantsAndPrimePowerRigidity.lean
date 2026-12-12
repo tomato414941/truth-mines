@@ -223,7 +223,7 @@ theorem jumpDefect_prime_sq {p : ℕ} (hp : Nat.Prime p) : jumpDefect (p ^ 2) = 
   simp only [pow_one] at h1
   omega
 
-theorem jumpDefect_prime_pow_ge_three {p k : ℕ} (hp : Nat.Prime p) (hk : 3 ≤ k) :
+theorem jumpDefect_prime_pow_ge_3 {p k : ℕ} (hp : Nat.Prime p) (hk : 3 ≤ k) :
     3 ≤ jumpDefect (p ^ k) := by
   have hpk1 : 1 ≤ p ^ k := Nat.one_le_pow k p hp.one_lt.le
   have h1 := jumpDefect_add_two_mul hpk1
@@ -245,7 +245,7 @@ theorem jumpDefect_prime_pow_ge_three {p k : ℕ} (hp : Nat.Prime p) (hk : 3 ≤
   have hp2 := hp.two_le
   omega
 
-theorem jumpDefect_coprime_mul_ge_two {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
+theorem jumpDefect_coprime_mul_ge_2 {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b)
     (hcop : Nat.Coprime a b) :
     2 + a * jumpDefect b + b * jumpDefect a ≤ jumpDefect (a * b) := by
   have la := jumpDefect_add_two_mul (show 1 ≤ a by omega)
@@ -284,9 +284,9 @@ theorem jumpDefect_eq_zero_iff_prime {m : ℕ} (hm : 2 ≤ m) :
     · simpa using hp
     · rcases eq_or_lt_of_le (Nat.succ_le_of_lt hgt) with h2 | hk3
       · rw [← h2, jumpDefect_prime_sq hp] at h0; omega
-      · have := jumpDefect_prime_pow_ge_three hp hk3; omega
+      · have := jumpDefect_prime_pow_ge_3 hp hk3; omega
   | coprime a b ha hb hcop _ _ =>
-    have := jumpDefect_coprime_mul_ge_two ha hb hcop
+    have := jumpDefect_coprime_mul_ge_2 ha hb hcop
     omega
 
 theorem jumpDefect_eq_one_iff_prime_sq {m : ℕ} (hm : 1 ≤ m) :
@@ -302,14 +302,14 @@ theorem jumpDefect_eq_one_iff_prime_sq {m : ℕ} (hm : 1 ≤ m) :
         rw [pow_one, jumpDefect_prime hp] at h1
         omega
       · exact ⟨p, hp, rfl⟩
-      · have := jumpDefect_prime_pow_ge_three hp hgt; omega
+      · have := jumpDefect_prime_pow_ge_3 hp hgt; omega
     | coprime a b ha hb hcop _ _ =>
-      have := jumpDefect_coprime_mul_ge_two ha hb hcop
+      have := jumpDefect_coprime_mul_ge_2 ha hb hcop
       omega
   · rintro ⟨p, hp, rfl⟩
     exact jumpDefect_prime_sq hp
 
-theorem jumpDefect_eq_two_iff_squarefree_semiprime {m : ℕ} (hm : 1 ≤ m) :
+theorem jumpDefect_eq_2_iff_squarefree_semiprime {m : ℕ} (hm : 1 ≤ m) :
     jumpDefect m = 2 ↔ ∃ p q, Nat.Prime p ∧ Nat.Prime q ∧ p < q ∧ m = p * q := by
   refine ⟨fun h2 => ?_, ?_⟩
   · induction m using Nat.recOnPosPrimePosCoprime with
@@ -320,9 +320,9 @@ theorem jumpDefect_eq_two_iff_squarefree_semiprime {m : ℕ} (hm : 1 ≤ m) :
       · have hk1 : k = 1 := by omega
         subst hk1; rw [pow_one, jumpDefect_prime hp] at h2; omega
       · rw [jumpDefect_prime_sq hp] at h2; omega
-      · have := jumpDefect_prime_pow_ge_three hp hgt; omega
+      · have := jumpDefect_prime_pow_ge_3 hp hgt; omega
     | coprime a b ha hb hcop _ _ =>
-      have hge := jumpDefect_coprime_mul_ge_two ha hb hcop
+      have hge := jumpDefect_coprime_mul_ge_2 ha hb hcop
       have hda : jumpDefect a = 0 := by nlinarith
       have hdb : jumpDefect b = 0 := by nlinarith
       have hpa : Nat.Prime a := (jumpDefect_eq_zero_iff_prime ha).mp hda

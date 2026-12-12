@@ -45,12 +45,12 @@ theorem coprime_two_pow_of_odd {B : ℕ} (c : ℕ) (hB : Odd B) : Nat.Coprime (2
   (Nat.prime_two.coprime_iff_not_dvd.mpr (fun hd =>
     (Nat.not_even_iff_odd.mpr hB) (even_iff_two_dvd.mpr hd))).pow_left c
 
-theorem odd_prime_mod_four {p : ℕ} (_hp : Nat.Prime p) (ho : Odd p) :
+theorem odd_prime_mod_4 {p : ℕ} (_hp : Nat.Prime p) (ho : Odd p) :
     p % 4 = 1 ∨ p % 4 = 3 := by
   rcases ho with ⟨k, hk⟩
   omega
 
-theorem odd_not_four_dvd_totient : ∀ {B : ℕ}, 1 ≤ B → Odd B → ¬ 4 ∣ Nat.totient B →
+theorem odd_not_4_dvd_totient : ∀ {B : ℕ}, 1 ≤ B → Odd B → ¬ 4 ∣ Nat.totient B →
     B = 1 ∨ ∃ p k, Nat.Prime p ∧ p % 4 = 3 ∧ 1 ≤ k ∧ B = p ^ k := by
   intro B hB1 hBo hnot4
   induction B using Nat.recOnPosPrimePosCoprime with
@@ -64,7 +64,7 @@ theorem odd_not_four_dvd_totient : ∀ {B : ℕ}, 1 ≤ B → Odd B → ¬ 4 ∣
         subst h2
         exact (Nat.not_even_iff_odd.mpr hBo) (Even.pow_of_ne_zero even_two (by omega))
       · exact ho
-    rcases odd_prime_mod_four hp hpo with hp1 | hp3
+    rcases odd_prime_mod_4 hp hpo with hp1 | hp3
     · exfalso
       apply hnot4
       rw [Nat.totient_prime_pow hp hk]
@@ -87,7 +87,7 @@ theorem odd_not_four_dvd_totient : ∀ {B : ℕ}, 1 ≤ B → Odd B → ¬ 4 ∣
     rw [hua, hub]
     ring
 
-theorem composite_not_four_dvd_totient_shapes {m : ℕ} (hm : IsCompositeNat m)
+theorem composite_not_4_dvd_totient_shapes {m : ℕ} (hm : IsCompositeNat m)
     (hnot4 : ¬ 4 ∣ Nat.totient m) :
     m = 4 ∨
       (∃ p k, Nat.Prime p ∧ p % 4 = 3 ∧ 2 ≤ k ∧ m = p ^ k) ∨
@@ -99,7 +99,7 @@ theorem composite_not_four_dvd_totient_shapes {m : ℕ} (hm : IsCompositeNat m)
   · -- c = 0: m = B odd composite ≥ 4
     simp only [pow_zero, one_mul] at hmeq
     subst hmeq
-    rcases odd_not_four_dvd_totient hB1 hBo hnot4 with rfl | ⟨p, k, hp, hp3, hk1, rfl⟩
+    rcases odd_not_4_dvd_totient hB1 hBo hnot4 with rfl | ⟨p, k, hp, hp3, hk1, rfl⟩
     · omega
     · rcases eq_or_lt_of_le hk1 with rfl | hk2
       · exfalso; rw [pow_one] at hm; exact hm.2 hp
@@ -110,7 +110,7 @@ theorem composite_not_four_dvd_totient_shapes {m : ℕ} (hm : IsCompositeNat m)
       rw [hmeq, Nat.totient_mul hcop, Nat.totient_prime Nat.prime_two]
       ring
     rw [hphi] at hnot4
-    rcases odd_not_four_dvd_totient hB1 hBo hnot4 with rfl | ⟨p, k, hp, hp3, hk1, rfl⟩
+    rcases odd_not_4_dvd_totient hB1 hBo hnot4 with rfl | ⟨p, k, hp, hp3, hk1, rfl⟩
     · omega
     · exact Or.inr (Or.inr ⟨p, k, hp, hp3, hk1, hmeq⟩)
   · -- c = 2: m = 4 * B
@@ -136,7 +136,7 @@ theorem composite_not_four_dvd_totient_shapes {m : ℕ} (hm : IsCompositeNat m)
 
 /-! ## Divisor-sum mod 4 structure lemmas -/
 
-theorem four_dvd_geom_sum_odd_exp_of_mod_four_three {p j : ℕ} (hp3 : p % 4 = 3) :
+theorem dvd_4_geom_sum_odd_exp_of_mod_4_eq_3 {p j : ℕ} (hp3 : p % 4 = 3) :
     4 ∣ ∑ i ∈ Finset.range (2 * j + 1 + 1), p ^ i := by
   have hfact : ∑ i ∈ Finset.range (2 * j + 1 + 1), p ^ i =
       (1 + p) * ∑ t ∈ Finset.range (j + 1), p ^ (2 * t) := by
@@ -156,11 +156,11 @@ theorem four_dvd_geom_sum_odd_exp_of_mod_four_three {p j : ℕ} (hp3 : p % 4 = 3
   refine dvd_mul_of_dvd_left ?_ _
   exact ⟨(1 + p) / 4, by omega⟩
 
-theorem four_dvd_divisorSum_odd_pow_of_mod_four_three {p j : ℕ} (hp : Nat.Prime p)
+theorem dvd_4_divisorSum_odd_pow_of_mod_4_eq_3 {p j : ℕ} (hp : Nat.Prime p)
     (hp3 : p % 4 = 3) :
     4 ∣ divisorSum (p ^ (2 * j + 1)) := by
   rw [divisorSum_prime_pow hp]
-  exact four_dvd_geom_sum_odd_exp_of_mod_four_three hp3
+  exact dvd_4_geom_sum_odd_exp_of_mod_4_eq_3 hp3
 
 theorem odd_divisorSum_eq_prime_even_pow {p : ℕ} (hp : Nat.Prime p) :
     ∀ {b : ℕ}, 1 ≤ b → Odd b → (∀ r, Nat.Prime r → r ^ 2 ∣ b → r = p) →
@@ -206,7 +206,7 @@ theorem odd_divisorSum_eq_prime_even_pow {p : ℕ} (hp : Nat.Prime p) :
     have hpv : p ∣ v := by rw [hcv]; exact dvd_pow_self p (by omega)
     exact hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hpu hpv)
 
-theorem odd_divisorSum_two_not_four_eq_prime_mul_even_pow {p : ℕ} (hp : Nat.Prime p)
+theorem odd_divisorSum_2_not_4_eq_prime_mul_even_pow {p : ℕ} (hp : Nat.Prime p)
     (hp3 : p % 4 = 3) :
     ∀ {N : ℕ}, 1 ≤ N → Odd N → (∀ r, Nat.Prime r → r ^ 2 ∣ N → r = p) →
       2 ∣ divisorSum N → ¬ 4 ∣ divisorSum N →
@@ -229,7 +229,7 @@ theorem odd_divisorSum_two_not_four_eq_prime_mul_even_pow {p : ℕ} (hp : Nat.Pr
         rw [divisorSum_prime_pow hq, odd_geom_sum_of_odd hqo]
         exact hee
       exact (Nat.not_even_iff_odd.mpr ho) (even_iff_two_dvd.mpr h2)
-    · rcases odd_prime_mod_four hq hqo with hq1 | hq3
+    · rcases odd_prime_mod_4 hq hqo with hq1 | hq3
       · rcases eq_or_lt_of_le (Nat.succ_le_of_lt he) with rfl | he2
         · exact ⟨q, 0, hq, hq1, by simp⟩
         · exfalso
@@ -237,7 +237,7 @@ theorem odd_divisorSum_two_not_four_eq_prime_mul_even_pow {p : ℕ} (hp : Nat.Pr
           omega
       · exfalso
         rcases heo with ⟨j, rfl⟩
-        exact hnot4 (four_dvd_divisorSum_odd_pow_of_mod_four_three hq hq3)
+        exact hnot4 (dvd_4_divisorSum_odd_pow_of_mod_4_eq_3 hq hq3)
   | coprime a b ha hb hcop iha ihb =>
     rw [divisorSum_mul_of_coprime hcop] at h2 hnot4
     have hao : Odd a := (Nat.odd_mul.mp hNo).1
@@ -281,7 +281,7 @@ theorem odd_divisorSum_two_not_four_eq_prime_mul_even_pow {p : ℕ} (hp : Nat.Pr
 
 /-! ## Exclusion of each `¬ 4 ∣ φ(M)` composite branch -/
 
-private theorem not_four_dvd_diff_odd_squares {a b h : ℕ} (ha : Odd a) (hb : Odd b)
+private theorem not_4_dvd_diff_odd_squares {a b h : ℕ} (ha : Odd a) (hb : Odd b)
     (hd : a * a = b * b + h ∨ b * b = a * a + h) :
     4 ∣ h := by
   rcases ha with ⟨u, rfl⟩
@@ -328,12 +328,12 @@ private theorem exclude_odd_prime_pow_partner {p k N h : ℕ}
     have hpj_odd : Odd (p ^ j) := hpo.pow
     have hpk_sq : p ^ (j + j) = p ^ j * p ^ j := by rw [← pow_add]
     rw [hpk_sq] at hdist
-    exact hnot4h (not_four_dvd_diff_odd_squares hr_odd hpj_odd hdist)
+    exact hnot4h (not_4_dvd_diff_odd_squares hr_odd hpj_odd hdist)
   · -- k = 2 * j + 1 odd (j ≥ 1): 4 ∣ σ(p^k) forces N = q * p^(2c) with q % 4 = 1
     rcases hok with ⟨j, rfl⟩
     have hj1 : 1 ≤ j := by omega
     have h4sigM : 4 ∣ divisorSum (p ^ (2 * j + 1)) :=
-      four_dvd_divisorSum_odd_pow_of_mod_four_three hp hp3
+      dvd_4_divisorSum_odd_pow_of_mod_4_eq_3 hp hp3
     have h2sigN : 2 ∣ divisorSum N := by
       rcases h4sigM with ⟨u, hu⟩
       rcases hh_even with ⟨v, hv⟩
@@ -364,7 +364,7 @@ private theorem exclude_odd_prime_pow_partner {p k N h : ℕ}
       exact (Nat.Prime.dvd_iff_eq hp hr.ne_one).mp (hr.dvd_of_dvd_pow hdvd) |>.symm
     have hN4 : 4 ≤ N := four_le_of_isCompositeNat hN_comp
     obtain ⟨q, c, hq, hq1, hNeq⟩ :=
-      odd_divisorSum_two_not_four_eq_prime_mul_even_pow hp hp3 (by omega) hN_odd hsq_p h2sigN hnot4sigN
+      odd_divisorSum_2_not_4_eq_prime_mul_even_pow hp hp3 (by omega) hN_odd hsq_p h2sigN hnot4sigN
     rcases eq_or_lt_of_le (Nat.zero_le c) with rfl | hc1
     · simp only [mul_zero, pow_zero, mul_one] at hNeq
       subst hNeq
@@ -473,7 +473,7 @@ private theorem exclude_odd_prime_pow_partner {p k N h : ℕ}
 
 /-! ## Exclusion of the even branch `M = 2 * p^k` -/
 
-private theorem two_aliquot_gt_three_cototient_of_four_dvd {a B : ℕ}
+private theorem two_aliquot_gt_three_cototient_of_4_dvd {a B : ℕ}
     (ha : 2 ≤ a) (hB : 3 ≤ B) (hBo : Odd B) :
     3 * (2 ^ a * B - Nat.totient (2 ^ a * B)) < 2 * (divisorSum (2 ^ a * B) - 2 ^ a * B) := by
   have hcop : Nat.Coprime (2 ^ a) B := coprime_two_pow_of_odd a hBo
@@ -549,7 +549,7 @@ private theorem two_aliquot_lt_three_cototient_two_mul_prime_pow {p k : ℕ}
   have hq0 : (0 : ℤ) ≤ (q : ℤ) := Nat.cast_nonneg q
   nlinarith
 
-private theorem divisorSum_ge_add_third_of_three_dvd {B : ℕ} (hB : 3 ≤ B) (hd3 : 3 ∣ B) :
+private theorem divisorSum_ge_add_third_of_3_dvd {B : ℕ} (hB : 3 ≤ B) (hd3 : 3 ∣ B) :
     3 * divisorSum B ≥ 4 * B := by
   rcases hd3 with ⟨t, rfl⟩
   rcases eq_or_lt_of_le (show 1 ≤ t by omega) with rfl | ht2
@@ -569,7 +569,7 @@ private theorem divisorSum_ge_add_third_of_three_dvd {B : ℕ} (hB : 3 ≤ B) (h
     rw [Finset.sum_pair (by omega)] at hsum
     omega
 
-private theorem squarefree_odd_even_divisorSum_and_four_if_composite :
+private theorem squarefree_odd_even_divisorSum_and_4_if_composite :
     ∀ {B : ℕ}, 3 ≤ B → Odd B → (∀ r, Nat.Prime r → ¬ r ^ 2 ∣ B) →
       2 ∣ divisorSum B ∧ (¬ Nat.Prime B → 4 ∣ divisorSum B) := by
   intro B hB3 hBo hsf
@@ -667,11 +667,11 @@ private theorem exclude_two_mul_prime_pow_partner {p k N h : ℕ}
       · -- k = 1: M = 2 * p is squarefree semiprime (defect 2), while N = 2^a (a ≥ 3) has defect ≥ 3
         have hdM : jumpDefect (2 * p ^ 1) = 2 := by
           rw [pow_one]
-          exact (jumpDefect_eq_two_iff_squarefree_semiprime (by have := hp.two_le; omega)).mpr
+          exact (jumpDefect_eq_2_iff_squarefree_semiprime (by have := hp.two_le; omega)).mpr
             ⟨2, p, Nat.prime_two, hp, by omega, rfl⟩
         have hdN : 3 ≤ jumpDefect N := by
           rw [hNeq]
-          exact jumpDefect_prime_pow_ge_three Nat.prime_two ha3
+          exact jumpDefect_prime_pow_ge_3 Nat.prime_two ha3
         have hd_eq : jumpDefect N = jumpDefect (2 * p ^ 1) := by
           unfold jumpDefect
           have h1 : Nat.totient N ≤ N := Nat.totient_le N
@@ -771,7 +771,7 @@ private theorem exclude_two_mul_prime_pow_partner {p k N h : ℕ}
     -- Hence 13 * σ(B) < 16 * B, excluding 3 ∣ B
     have hnot3B : ¬ 3 ∣ B := by
       intro hd3
-      have h43 : 4 * B ≤ 3 * divisorSum B := divisorSum_ge_add_third_of_three_dvd hB3 hd3
+      have h43 : 4 * B ≤ 3 * divisorSum B := divisorSum_ge_add_third_of_3_dvd hB3 hd3
       have hdefB : 2 * B ≤ Nat.totient B + divisorSum B :=
         two_mul_le_totient_add_divisorSum (by omega)
       omega
@@ -799,7 +799,7 @@ private theorem exclude_two_mul_prime_pow_partner {p k N h : ℕ}
       subst hr3
       exact hnot3B hrB
     obtain ⟨h2sigB, h4sigB_if_comp⟩ :=
-      squarefree_odd_even_divisorSum_and_four_if_composite hB3 hBo hsfB
+      squarefree_odd_even_divisorSum_and_4_if_composite hB3 hBo hsfB
     -- Check if B is prime vs composite
     by_cases hBp : Nat.Prime B
     · rw [Nat.totient_prime hBp, divisorSum_prime hBp] at hlinB
@@ -828,7 +828,7 @@ private theorem exclude_two_mul_prime_pow_partner {p k N h : ℕ}
         have h4sigM : 4 ∣ divisorSum (2 * 3 ^ (2 * j + 1)) := by
           rw [divisorSum_mul_of_coprime hcop23]
           exact dvd_mul_of_dvd_right
-            (four_dvd_divisorSum_odd_pow_of_mod_four_three Nat.prime_three (by decide)) _
+            (dvd_4_divisorSum_odd_pow_of_mod_4_eq_3 Nat.prime_three (by decide)) _
         rcases h4sigN with ⟨u, hu⟩
         rcases h4sigM with ⟨v, hv⟩
         apply hnot4h
@@ -838,7 +838,7 @@ private theorem exclude_two_mul_prime_pow_partner {p k N h : ℕ}
   · -- p ≥ 5: 3 * u(N) < 2 * v(N) whereas 2 * v(M) < 3 * u(M)
     have hltN : 3 * (N - Nat.totient N) < 2 * (divisorSum N - N) := by
       rw [hNeq]
-      exact two_aliquot_gt_three_cototient_of_four_dvd ha2 hB3 hBo
+      exact two_aliquot_gt_three_cototient_of_4_dvd ha2 hB3 hBo
     have hltM : 2 * (divisorSum (2 * p ^ k) - 2 * p ^ k) <
         3 * (2 * p ^ k - Nat.totient (2 * p ^ k)) :=
       two_aliquot_lt_three_cototient_two_mul_prime_pow hp hp5 hk
@@ -846,7 +846,7 @@ private theorem exclude_two_mul_prime_pow_partner {p k N h : ℕ}
 
 /-! ## Unified composite partner exclusion and Main Theorem 1 -/
 
-private theorem exclude_not_four_dvd_totient_partner {M N h : ℕ}
+private theorem exclude_not_4_dvd_totient_partner {M N h : ℕ}
     (hM_comp : IsCompositeNat M) (hN_comp : IsCompositeNat N)
     (hnot4M : ¬ 4 ∣ Nat.totient M) (h4N : 4 ∣ Nat.totient N)
     (hh1 : 1 ≤ h) (hh_even : Even h) (hnot4h : ¬ 4 ∣ h)
@@ -856,7 +856,7 @@ private theorem exclude_not_four_dvd_totient_partner {M N h : ℕ}
     (hsig_diff : divisorSum N = divisorSum M + h ∨ divisorSum M = divisorSum N + h)
     (hsq4_excl : M ≠ 4) :
     False := by
-  rcases composite_not_four_dvd_totient_shapes hM_comp hnot4M with
+  rcases composite_not_4_dvd_totient_shapes hM_comp hnot4M with
       hM4 | ⟨p, k, hp, hp3, hk2, rfl⟩ | ⟨p, k, hp, hp3, hk1, rfl⟩
   · exact hsq4_excl hM4
   · have hpo : Odd p := ⟨p / 2, by omega⟩
@@ -876,7 +876,7 @@ private theorem exclude_not_four_dvd_totient_partner {M N h : ℕ}
 For every integer `n ≥ 2` and every shift `h ≥ 1` not divisible by `4` (with zero squarefree
 hypothesis on `n` or `n + h`), `φ(n + h) = φ(n) + h` and `σ(n + h) = σ(n) + h` hold
 if and only if both `n` and `n + h` are prime. -/
-theorem simultaneousJump_iff_prime_pair_of_not_four_dvd {n h : ℕ}
+theorem simultaneousJump_iff_prime_pair_of_not_4_dvd {n h : ℕ}
     (hn : 2 ≤ n) (hh : 1 ≤ h) (hnot4 : ¬ 4 ∣ h) :
     SimultaneousJump n h ↔ Nat.Prime n ∧ Nat.Prime (n + h) := by
   refine ⟨fun hj => ?_, fun ⟨hpn, hpnh⟩ => simultaneousJump_of_prime_pair hpn hpnh⟩
@@ -909,7 +909,7 @@ theorem simultaneousJump_iff_prime_pair_of_not_four_dvd {n h : ℕ}
         rcases h4nh with ⟨v, hv⟩
         have := hj.1
         exact ⟨v - u, by omega⟩
-      exact exclude_not_four_dvd_totient_partner hcnh hcn hnot4_phinh h4phin hh hh_even hnot4
+      exact exclude_not_4_dvd_totient_partner hcnh hcn hnot4_phinh h4phin hh hh_even hnot4
         (Or.inr rfl) hcot.symm hali.symm (Or.inr hj.2) hnh_ne4
     · have h4_phinh : 4 ∣ Nat.totient (n + h) := by
         rcases he_phin with ⟨u, hu⟩
@@ -919,7 +919,7 @@ theorem simultaneousJump_iff_prime_pair_of_not_four_dvd {n h : ℕ}
           exact ⟨u / 2, by omega⟩
         have hnh_phi := hj.1
         exact Nat.dvd_of_mod_eq_zero (by omega)
-      exact exclude_not_four_dvd_totient_partner hcn hcnh h4phin h4_phinh hh hh_even hnot4
+      exact exclude_not_4_dvd_totient_partner hcn hcnh h4phin h4_phinh hh hh_even hnot4
         (Or.inl rfl) hcot hali (Or.inl hj.2) hn_ne4
 
 end TruthMines.TotientDivisorJumpShifts

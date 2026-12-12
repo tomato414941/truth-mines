@@ -7,7 +7,7 @@ This module combines the two-variable torus SOS upper bounds of
 `TorusPhaseFactorizationAndPairedSuprema` with `ℚ[X]` linear-quotient resultant nonvanishing and
 rational sign-change root bounds to prove:
 
-1. **`single_class_five_mod_six_mahler_bound`** (*alternative paired-resultant derivation at `(r, m) = (5, 6)`*):
+1. **`single_class_5_mod_6_mahler_bound`** (*alternative paired-resultant derivation at `(r, m) = (5, 6)`*):
    gives an elementary multi-modulus phase-cancellation derivation of `2^d ≤ M(P)^(2d + 2)` and
    `M(P) ≥ 2^(2/5) ≈ 1.319508` between `(1 + X)(1 - X^d)` modulo `3` and
    `(1 - 2X) + X^d (2 - X)` modulo `6`. Note that because every `P ∈ 𝒫_{6, 5}` has all odd
@@ -15,7 +15,7 @@ rational sign-change root bounds to prove:
    as Jha–Thangadurai Theorem 2.4) already establishes the stronger bound
    `M(P) ≥ 5^(d / (4(d + 1)))` (`≥ 5^(1/5) ≈ 1.37973` for `d ≥ 4`, and `M(P) ≥ 4` at `d = 2`), so
    `(5, 6)` is included only as an independent elementary resultant derivation of a weaker constant.
-2. **`single_class_three_odd_modulus_paired_bound` & `single_class_minus_one_odd_modulus_paired_bound`**:
+2. **`single_class_3_odd_modulus_paired_bound` & `single_class_neg1_odd_modulus_paired_bound`**:
    establishes the disjunctive paired-lift bounds for odd `m = 2s + 1 ≥ 7` (`s ≥ 3`): with
    `B := (m^2 / (12(s - 1)))^(2 / 5)`, every `P ∈ 𝒫_{m, 3}` satisfies `M(P) ≥ 2` or
    `(m^2 / (12(s - 1)))^d ≤ M(P)^(2d + 2)` (hence uniform cap `M(P) ≥ min(2, B)`), and every
@@ -25,8 +25,8 @@ rational sign-change root bounds to prove:
    (e.g., `m = 13, r = 3`, where `B ≈ 1.513 < (13/6)^(2/3) ≈ 1.674`), Jha–Thangadurai's
    `Theorem 1.2` gives a stronger bound.
 3. **Explicit improvements over best known bounds at `(m, r) ∈ {(7, 3), (7, 6), (9, 8)}`**
-   (`single_class_three_mod_seven_mahler_bound`, `single_class_six_mod_seven_mahler_bound`,
-   `single_class_eight_mod_nine_mahler_bound`; plus `single_class_three_mod_nine_mahler_bound`):
+   (`single_class_3_mod_7_mahler_bound`, `single_class_6_mod_7_mahler_bound`,
+   `single_class_8_mod_9_mahler_bound`; plus `single_class_3_mod_9_mahler_bound`):
    at prime `m = 7` (`r ∈ {3, 6}`, where no divisor-modulus or all-odd-coefficient reduction applies),
    improves Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233` to `(49 / 24)^(2 / 5) ≈ 1.330392`; and
    at `(m, r) = (9, 8)` (`8 ≡ 2 (mod 3)`, mixed coefficient parity), improves
@@ -159,7 +159,7 @@ private lemma coeff_one_mul_C_one_sub_X {P : ℤ[X]} (hP : IsLehmerCandidate P) 
   ring
 
 /-- `Res(P, B_{d, s}) ≠ 0` for `B_{d, s}(X) = (s - X) + X^d (1 - s X)` and every `s ≥ 2`. -/
-lemma resultant_second_lift_three_ne_zero {P : ℤ[X]} {s : ℕ}
+lemma resultant_second_lift_3_ne_zero {P : ℤ[X]} {s : ℕ}
     (hP : IsLehmerCandidate P) (hs : 2 ≤ s) :
     P.resultant ((C (s : ℤ) - X) + X ^ P.natDegree * (1 - C (s : ℤ) * X))
       P.natDegree (P.natDegree + 1) ≠ 0 := by
@@ -179,7 +179,7 @@ lemma resultant_second_lift_three_ne_zero {P : ℤ[X]} {s : ℕ}
   omega
 
 /-- Mirror nonvanishing `Res(P, D_{d, s}) ≠ 0` for `D_{d, s}(X) = (s + X) - X^d (1 + s X)` (`s ≥ 2`). -/
-lemma resultant_second_lift_minus_one_ne_zero {P : ℤ[X]} {s : ℕ}
+lemma resultant_second_lift_neg1_ne_zero {P : ℤ[X]} {s : ℕ}
     (hP : IsLehmerCandidate P) (hs : 2 ≤ s) :
     P.resultant ((C (s : ℤ) + X) - X ^ P.natDegree * (1 + C (s : ℤ) * X))
       P.natDegree (P.natDegree + 1) ≠ 0 := by
@@ -200,7 +200,7 @@ lemma resultant_second_lift_minus_one_ne_zero {P : ℤ[X]} {s : ℕ}
 
 /-- If `Res(P, A_d) = 0` where `A_d(X) = (1 + 2X) - X^d (2 + X)`, then `P` has a real root in
 `[-4, -2]` and therefore `2 ≤ intMahlerMeasure P`. -/
-lemma mahlerMeasure_ge_two_of_resultant_first_lift_three_eq_zero {P : ℤ[X]}
+lemma mahlerMeasure_ge_2_of_resultant_first_lift_3_eq_zero {P : ℤ[X]}
     (hP : IsLehmerCandidate P)
     (hres0 : P.resultant ((1 + C 2 * X) - X ^ P.natDegree * (C 2 + X))
       P.natDegree (P.natDegree + 1) = 0) :
@@ -239,7 +239,7 @@ lemma mahlerMeasure_ge_two_of_resultant_first_lift_three_eq_zero {P : ℤ[X]}
 
 /-- If `Res(P, C_d) = 0` where `C_d(X) = (1 - 2X) + X^d (2 - X)` and `4 ≤ d`, then `P` has a real
 root in `[17/10, 2]` and therefore `17 / 10 ≤ intMahlerMeasure P`. -/
-lemma mahlerMeasure_ge_seventeen_tenths_of_resultant_first_lift_minus_one_eq_zero {P : ℤ[X]}
+lemma mahlerMeasure_ge_17_div_10_of_resultant_first_lift_neg1_eq_zero {P : ℤ[X]}
     (hP : IsLehmerCandidate P) (hd4 : 4 ≤ P.natDegree)
     (hres0 : P.resultant ((1 - C 2 * X) + X ^ P.natDegree * (C 2 - X))
       P.natDegree (P.natDegree + 1) = 0) :
@@ -279,7 +279,7 @@ lemma mahlerMeasure_ge_seventeen_tenths_of_resultant_first_lift_minus_one_eq_zer
 Every `P ∈ 𝒫_{6, 5}` satisfies `2^d ≤ M(P)^(2d + 2)` and `M(P) ≥ 2^(2/5) ≈ 1.319508` via mod-`3` /
 mod-`6` phase cancellation (note that since all coefficients of `P ∈ 𝒫_{6, 5}` are odd,
 Borwein–Dobrowolski–Mossinghoff 2007 already gives the stronger bound `M(P) ≥ 5^(d / (4(d + 1)))`). -/
-theorem single_class_five_mod_six_mahler_bound {P : ℤ[X]}
+theorem single_class_5_mod_6_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 6 5 P) :
     (2 : ℝ) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
       (2 : ℝ) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P := by
@@ -311,7 +311,7 @@ theorem single_class_five_mod_six_mahler_bound {P : ℤ[X]}
       set H₆ : ℤ[X] := (1 - C 2 * X) + X ^ d * (C 2 - X)
       by_cases hres6_zero : P.resultant H₆ d (d + 1) = 0
       · have hM17 : (17 : ℝ) / 10 ≤ intMahlerMeasure P :=
-          mahlerMeasure_ge_seventeen_tenths_of_resultant_first_lift_minus_one_eq_zero hP.1 hd4
+          mahlerMeasure_ge_17_div_10_of_resultant_first_lift_neg1_eq_zero hP.1 hd4
             hres6_zero
         calc
           (2 : ℝ) ^ d ≤ (((17 : ℝ) / 10) ^ 2) ^ d :=
@@ -326,7 +326,7 @@ theorem single_class_five_mod_six_mahler_bound {P : ℤ[X]}
           refine ⟨hP.1, fun j hj1 hjd ↦ ?_⟩
           rcases hP.2 j hj1 hjd with ⟨k, hk⟩
           exact ⟨1 + 2 * k, by omega⟩
-        obtain ⟨Q₃, hQ₃⟩ := single_class_two_telescoping_mod hP_mod3
+        obtain ⟨Q₃, hQ₃⟩ := single_class_2_telescoping_mod hP_mod3
         have hdeg_H3 : H₃.natDegree ≤ d + 1 := by
           dsimp [H₃]
           refine natDegree_mul_le.trans ?_
@@ -381,7 +381,7 @@ theorem single_class_five_mod_six_mahler_bound {P : ℤ[X]}
               ((1 + z) * (1 - z ^ d)) * ((1 - 2 * z) + z ^ d * (2 - z)) := by
             dsimp [H₃, H₆]; simp
           rw [hev]
-          exact mod_three_six_phase_cancel_sup_bound hz hw
+          exact mod_3_6_phase_cancel_sup_bound hz hw
         have hmul_bound :=
           abs_mul_resultant_le_sup_pow_mul_intMahlerMeasure_pow P H₃ H₆ (d + 1) (d + 1)
             hP.1.monic hdeg_H3 hdeg_H6 (by norm_num) hsup_prod
@@ -418,7 +418,7 @@ theorem single_class_five_mod_six_mahler_bound {P : ℤ[X]}
 /-- **General Odd-Modulus Paired-Lift Bound for `r = 3` (`m = 2s + 1 ≥ 7`, `s ≥ 3`)**:
 Every `P ∈ 𝒫_{2s + 1, 3}` satisfies either `M(P) ≥ 2` or
 `(((2s + 1)^2) / (12(s - 1)))^d ≤ M(P)^(2d + 2)`. -/
-theorem single_class_three_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
+theorem single_class_3_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
     (hs : 3 ≤ s) (hP : InSingleResidueClass ((2 * s + 1 : ℕ) : ℤ) 3 P) :
     (2 : ℝ) ≤ intMahlerMeasure P ∨
       ((((2 * (s : ℝ) + 1) ^ 2) / (12 * ((s : ℝ) - 1))) ^ P.natDegree ≤
@@ -437,7 +437,7 @@ theorem single_class_three_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
     set B : ℤ[X] := (C (s : ℤ) - X) + X ^ d * (1 - C (s : ℤ) * X)
     by_cases hresA0 : P.resultant A d (d + 1) = 0
     · left
-      exact mahlerMeasure_ge_two_of_resultant_first_lift_three_eq_zero hP.1 hresA0
+      exact mahlerMeasure_ge_2_of_resultant_first_lift_3_eq_zero hP.1 hresA0
     · right
       obtain ⟨QA, hQA⟩ := single_class_general_telescoping_mod hP
       have hA_mod : A = C ((2 * s + 1 : ℕ) : ℤ) * QA + P * (1 - X) := by
@@ -484,7 +484,7 @@ theorem single_class_three_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
         (d + 1) h1mX hA_mod
       have hresB_dvd := pow_dvd_resultant_of_mod_mul P B (C (s : ℤ) * (1 - X)) QB
         ((2 * s + 1 : ℕ) : ℤ) (d + 1) hs1mX hQB
-      have hresB_ne := resultant_second_lift_three_ne_zero hP.1 (by omega : 2 ≤ s)
+      have hresB_ne := resultant_second_lift_3_ne_zero hP.1 (by omega : 2 ≤ s)
       have hm_pos : (0 : ℤ) < ((2 * s + 1 : ℕ) : ℤ) := by omega
       have hresA_ge := pow_le_abs_resultant_of_dvd hm_pos hresA_dvd hresA0
       have hresB_ge := pow_le_abs_resultant_of_dvd hm_pos hresB_dvd hresB_ne
@@ -499,7 +499,7 @@ theorem single_class_three_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
               ((((s : ℝ) : ℂ) - z) + z ^ d * (1 - (((s : ℝ) : ℂ) * z))) := by
           dsimp [A, B]; simp
         rw [hev]
-        exact paired_lift_three_torus_sup_bound hsR hz hw
+        exact paired_lift_3_torus_sup_bound hsR hz hw
       have hmul_bound :=
         abs_mul_resultant_le_sup_pow_mul_intMahlerMeasure_pow P A B (d + 1) (d + 1)
           hP.1.monic hAdeg hBdeg (by linarith) hsup_AB
@@ -534,12 +534,12 @@ theorem single_class_three_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
 /-- Explicit unconditional `m = 7, r = 3` improvement: `(49 / 24)^d ≤ M(P)^(2d + 2)` and
 `M(P) ≥ (49 / 24)^(2 / 5) ≈ 1.330392` for all `P ∈ 𝒫_{7, 3}`, strictly improving Jha–Thangadurai's
 `(7 / 6)^(2 / 3) ≈ 1.108233`. -/
-theorem single_class_three_mod_seven_mahler_bound {P : ℤ[X]}
+theorem single_class_3_mod_7_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 7 3 P) :
     ((49 : ℝ) / 24) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
       ((49 : ℝ) / 24) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P := by
   have hP7 : InSingleResidueClass ((2 * 3 + 1 : ℕ) : ℤ) 3 P := by simpa using hP
-  rcases single_class_three_odd_modulus_paired_bound (by decide : 3 ≤ 3) hP7 with hM2 | hpair
+  rcases single_class_3_odd_modulus_paired_bound (by decide : 3 ≤ 3) hP7 with hM2 | hpair
   · constructor
     · calc
         ((49 : ℝ) / 24) ^ P.natDegree ≤ ((2 : ℝ) ^ 2) ^ P.natDegree :=
@@ -563,12 +563,12 @@ theorem single_class_three_mod_seven_mahler_bound {P : ℤ[X]}
 `M(P) ≥ (9 / 4)^(2 / 5) ≈ 1.383162` for all `P ∈ 𝒫_{9, 3}` (improving the unreduced `Theorem 1.2`
 display `(3 / 2)^(2 / 3) ≈ 1.310371`, while reduction modulo `3` to `𝒫_{3, 0}` via Jha–Thangadurai
 Lemma 3.1 already gives the stronger bound `M(P) ≥ √10 / 2 ≈ 1.581139`). -/
-theorem single_class_three_mod_nine_mahler_bound {P : ℤ[X]}
+theorem single_class_3_mod_9_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 9 3 P) :
     ((9 : ℝ) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
       ((9 : ℝ) / 4) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P := by
   have hP9 : InSingleResidueClass ((2 * 4 + 1 : ℕ) : ℤ) 3 P := by simpa using hP
-  rcases single_class_three_odd_modulus_paired_bound (by decide : 3 ≤ 4) hP9 with hM2 | hpair
+  rcases single_class_3_odd_modulus_paired_bound (by decide : 3 ≤ 4) hP9 with hM2 | hpair
   · constructor
     · calc
         ((9 : ℝ) / 4) ^ P.natDegree ≤ ((2 : ℝ) ^ 2) ^ P.natDegree :=
@@ -591,7 +591,7 @@ theorem single_class_three_mod_nine_mahler_bound {P : ℤ[X]}
 /-- **General Odd-Modulus Paired-Lift Bound for `r = m - 1 = 2s` (`m = 2s + 1 ≥ 7`, `s ≥ 3`)**:
 Every `P ∈ 𝒫_{2s + 1, 2s}` satisfies either `M(P) ≥ 17 / 10` or
 `(((2s + 1)^2) / (12(s - 1)))^d ≤ M(P)^(2d + 2)`. -/
-theorem single_class_minus_one_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
+theorem single_class_neg1_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
     (hs : 3 ≤ s) (hP : InSingleResidueClass ((2 * s + 1 : ℕ) : ℤ) ((2 * s : ℕ) : ℤ) P) :
     (17 : ℝ) / 10 ≤ intMahlerMeasure P ∨
       ((((2 * (s : ℝ) + 1) ^ 2) / (12 * ((s : ℝ) - 1))) ^ P.natDegree ≤
@@ -610,7 +610,7 @@ theorem single_class_minus_one_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
     set Dpoly : ℤ[X] := (C (s : ℤ) + X) - X ^ d * (1 + C (s : ℤ) * X)
     by_cases hresC0 : P.resultant Cpoly d (d + 1) = 0
     · left
-      exact mahlerMeasure_ge_seventeen_tenths_of_resultant_first_lift_minus_one_eq_zero hP.1 hd4
+      exact mahlerMeasure_ge_17_div_10_of_resultant_first_lift_neg1_eq_zero hP.1 hd4
         hresC0
     · right
       obtain ⟨Q₀, hQ₀⟩ := single_class_general_telescoping_mod hP
@@ -670,7 +670,7 @@ theorem single_class_minus_one_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
         (d + 1) h1mX hQC
       have hresD_dvd := pow_dvd_resultant_of_mod_mul P Dpoly (C (s : ℤ) * (1 - X)) QD
         ((2 * s + 1 : ℕ) : ℤ) (d + 1) hs1mX hQD
-      have hresD_ne := resultant_second_lift_minus_one_ne_zero hP.1 (by omega : 2 ≤ s)
+      have hresD_ne := resultant_second_lift_neg1_ne_zero hP.1 (by omega : 2 ≤ s)
       have hm_pos : (0 : ℤ) < ((2 * s + 1 : ℕ) : ℤ) := by omega
       have hresC_ge := pow_le_abs_resultant_of_dvd hm_pos hresC_dvd hresC0
       have hresD_ge := pow_le_abs_resultant_of_dvd hm_pos hresD_dvd hresD_ne
@@ -685,7 +685,7 @@ theorem single_class_minus_one_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
               ((((s : ℝ) : ℂ) + z) - z ^ d * (1 + (((s : ℝ) : ℂ) * z))) := by
           dsimp [Cpoly, Dpoly]; simp
         rw [hev]
-        exact paired_lift_minus_one_torus_sup_bound hsR hz hw
+        exact paired_lift_neg1_torus_sup_bound hsR hz hw
       have hmul_bound :=
         abs_mul_resultant_le_sup_pow_mul_intMahlerMeasure_pow P Cpoly Dpoly (d + 1) (d + 1)
           hP.1.monic hCdeg hDdeg (by linarith) hsup_CD
@@ -720,12 +720,12 @@ theorem single_class_minus_one_odd_modulus_paired_bound {P : ℤ[X]} {s : ℕ}
 /-- Explicit unconditional `m = 7, r = 6` (`r = m - 1`) improvement:
 `(49 / 24)^d ≤ M(P)^(2d + 2)` and `M(P) ≥ (49 / 24)^(2 / 5) ≈ 1.330392` for all `P ∈ 𝒫_{7, 6}`,
 strictly improving Jha–Thangadurai's `(7 / 6)^(2 / 3) ≈ 1.108233`. -/
-theorem single_class_six_mod_seven_mahler_bound {P : ℤ[X]}
+theorem single_class_6_mod_7_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 7 6 P) :
     ((49 : ℝ) / 24) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
       ((49 : ℝ) / 24) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P := by
   have hP7 : InSingleResidueClass ((2 * 3 + 1 : ℕ) : ℤ) ((2 * 3 : ℕ) : ℤ) P := by simpa using hP
-  rcases single_class_minus_one_odd_modulus_paired_bound (by decide : 3 ≤ 3) hP7 with hM17 | hpair
+  rcases single_class_neg1_odd_modulus_paired_bound (by decide : 3 ≤ 3) hP7 with hM17 | hpair
   · constructor
     · calc
         ((49 : ℝ) / 24) ^ P.natDegree ≤ (((17 : ℝ) / 10) ^ 2) ^ P.natDegree :=
@@ -748,12 +748,12 @@ theorem single_class_six_mod_seven_mahler_bound {P : ℤ[X]}
 /-- Explicit unconditional `m = 9, r = 8` (`r = m - 1`) improvement:
 `(9 / 4)^d ≤ M(P)^(2d + 2)` and `M(P) ≥ (9 / 4)^(2 / 5) ≈ 1.383162` for all `P ∈ 𝒫_{9, 8}`,
 strictly improving Jha–Thangadurai's `(3 / 2)^(2 / 3) ≈ 1.310371`. -/
-theorem single_class_eight_mod_nine_mahler_bound {P : ℤ[X]}
+theorem single_class_8_mod_9_mahler_bound {P : ℤ[X]}
     (hP : InSingleResidueClass 9 8 P) :
     ((9 : ℝ) / 4) ^ P.natDegree ≤ (intMahlerMeasure P) ^ (2 * P.natDegree + 2) ∧
       ((9 : ℝ) / 4) ^ ((2 : ℝ) / 5) ≤ intMahlerMeasure P := by
   have hP9 : InSingleResidueClass ((2 * 4 + 1 : ℕ) : ℤ) ((2 * 4 : ℕ) : ℤ) P := by simpa using hP
-  rcases single_class_minus_one_odd_modulus_paired_bound (by decide : 3 ≤ 4) hP9 with hM17 | hpair
+  rcases single_class_neg1_odd_modulus_paired_bound (by decide : 3 ≤ 4) hP9 with hM17 | hpair
   · constructor
     · calc
         ((9 : ℝ) / 4) ^ P.natDegree ≤ (((17 : ℝ) / 10) ^ 2) ^ P.natDegree :=

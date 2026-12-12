@@ -2,25 +2,25 @@ import Mathlib.Tactic.NormNum.Prime
 import TruthMines.LehmerTotientSignedSpoofs.SignedPrimeObstructions
 
 /-!
-# Unconditional Eleven-Factor Lower Bound and Sharpness of Pairwise C-Compatibility
+# Unconditional 11-Factor Lower Bound and Sharpness of Pairwise C-Compatibility
 
 Combining the universal index bound `2 ≤ k`, the Signed Lieuwens Mod-3 Dichotomy (`3 ∈ F` xor
 `-3 ∈ F → 4 ≤ k`, while `3 ∈ F ∧ -3 ∈ F` collapses `{+3, -3}` to combined Euler factor `9 / 8`
 and forces `p % 3 = 2` on all remaining positive prime bases), and an exact five-branch
 C-compatibility Euler-product monotonicity engine, this module proves:
 
-* **`distinctSignedPrimeLehmer_posPrimes_card_ge_eleven`**:
+* **`distinctSignedPrimeLehmer_posPrimes_card_ge_11`**:
   Every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` contains at least
   `11` positive primes (`11 ≤ (posPrimes F).card`).
-* **`distinctSignedPrimeLehmer_card_ge_eleven` and `distinctSignedPrimeLehmer_card_ge_twelve_of_neg`**:
+* **`distinctSignedPrimeLehmer_card_ge_11` and `distinctSignedPrimeLehmer_card_ge_12_of_neg`**:
   Every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` satisfies
   `11 ≤ F.card`, and `12 ≤ F.card` whenever `F` contains at least one negative prime (advancing
   Molnar and Singh's `arXiv:2409.17076v2` Section 5 open problem across all signed-prime tuples of
   size at most `10`, and all genuinely signed tuples of size at most `11`).
-* **`isLehmerNumber_primeFactors_card_ge_eleven`**:
+* **`isLehmerNumber_primeFactors_card_ge_11`**:
   Every classical Lehmer number `n` has at least `11` distinct prime factors
   (`11 ≤ n.primeFactors.card`).
-* **`pairwise_c_compatible_euler_barrier_eleven` (Method Sharpness / Obstruction)**:
+* **`pairwise_c_compatible_euler_barrier_11` (Method Sharpness / Obstruction)**:
   The explicit `11`-element set `{5, 7, 13, 17, 19, 23, 37, 59, 67, 73, 83}` consists of primes
   `≥ 5`, is pairwise C-compatible (`∀ p, q ∈ S, ¬ (p ∣ q - 1)`), and strictly exceeds Euler
   threshold `2` (`2 * ∏ p ∈ S, (p - 1) < ∏ p ∈ S, p`). Hence `11` is the **exact sharp ceiling**
@@ -167,7 +167,7 @@ private theorem apply_list_ratio_bound {L : List ℕ} {B u v : ℕ}
 
 /-- Complete list of odd primes up to `73`, certified without evaluating `Nat.minFac` recursion
 inside `decide` by sieving with `{2, 3, 5, 7}` (`73 < 11² = 121`). -/
-private def oddPrimesUpToSeventyThree : List ℕ :=
+private def oddPrimesUpTo73 : List ℕ :=
   [3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73]
 
 private theorem prime_not_mod_zero_of_lt {p d : ℕ} (hp : p.Prime) (hd : 1 < d) (hlt : d < p) :
@@ -176,15 +176,15 @@ private theorem prime_not_mod_zero_of_lt {p d : ℕ} (hp : p.Prime) (hd : 1 < d)
   have hdvd : d ∣ p := Nat.dvd_of_mod_eq_zero hmod
   rcases (Nat.dvd_prime hp).mp hdvd with rfl | rfl <;> omega
 
-private theorem odd_sieve_le_seventy_three :
+private theorem odd_sieve_le_73 :
     ∀ n ∈ List.range 74,
       8 ≤ n → n % 2 ≠ 0 → n % 3 ≠ 0 → n % 5 ≠ 0 → n % 7 ≠ 0 →
-      n ∈ oddPrimesUpToSeventyThree := by
+      n ∈ oddPrimesUpTo73 := by
   decide
 
-private theorem prime_mem_oddPrimesUpToSeventyThree {p : ℕ}
+private theorem prime_mem_oddPrimesUpTo73 {p : ℕ}
     (hp : p.Prime) (h3 : 3 ≤ p) (hle : p ≤ 73) :
-    p ∈ oddPrimesUpToSeventyThree := by
+    p ∈ oddPrimesUpTo73 := by
   by_cases h7 : p ≤ 7
   · have hcases : p = 3 ∨ p = 4 ∨ p = 5 ∨ p = 6 ∨ p = 7 := by omega
     rcases hcases with rfl | rfl | rfl | rfl | rfl
@@ -193,7 +193,7 @@ private theorem prime_mem_oddPrimesUpToSeventyThree {p : ℕ}
     · decide
     · exact absurd hp (by norm_num)
     · decide
-  · exact odd_sieve_le_seventy_three p (List.mem_range.mpr (by omega)) (by omega)
+  · exact odd_sieve_le_73 p (List.mem_range.mpr (by omega)) (by omega)
       (prime_not_mod_zero_of_lt hp (by decide) (by omega))
       (prime_not_mod_zero_of_lt hp (by decide) (by omega))
       (prime_not_mod_zero_of_lt hp (by decide) (by omega))
@@ -203,47 +203,47 @@ private theorem mod_ne_zero_of_not_dvd {d m : ℕ} (h : ¬ (d ∣ m)) : m % d �
   fun h0 => h (Nat.dvd_of_mod_eq_zero h0)
 
 private def listBranchAll : List ℕ := [5, 7, 13, 17, 19, 23, 37, 59, 67, 73]
-private def listBranchNoTwentyThree : List ℕ := [5, 7, 13, 17, 19, 37, 47, 59, 67, 73]
-private def listBranchNoThirteen : List ℕ := [5, 7, 17, 19, 23, 37, 47, 53, 59, 67]
-private def listBranchNoSeven : List ℕ := [5, 13, 17, 19, 23, 29, 37, 43, 47, 53]
-private def listBranchNoFive : List ℕ := [7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
-private def listBranchModThreeTwo : List ℕ := [5, 11, 17, 23, 29, 41, 47, 53, 59]
-private def listBranchGeThree : List ℕ := [3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
+private def listBranchNo23 : List ℕ := [5, 7, 13, 17, 19, 37, 47, 59, 67, 73]
+private def listBranchNo13 : List ℕ := [5, 7, 17, 19, 23, 37, 47, 53, 59, 67]
+private def listBranchNo7 : List ℕ := [5, 13, 17, 19, 23, 29, 37, 43, 47, 53]
+private def listBranchNo5 : List ℕ := [7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
+private def listBranchMod3Eq2 : List ℕ := [5, 11, 17, 23, 29, 41, 47, 53, 59]
+private def listBranchGe3 : List ℕ := [3, 5, 7, 11, 13, 17, 19, 23, 29, 31]
 
 private theorem filter_branch_all :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+    ∀ n ∈ oddPrimesUpTo73,
       5 ≤ n → (n - 1) % 5 ≠ 0 → (n - 1) % 7 ≠ 0 → (n - 1) % 13 ≠ 0 → (n - 1) % 23 ≠ 0 →
       n ∈ listBranchAll := by decide
 
-private theorem filter_branch_no_twenty_three :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+private theorem filter_branch_no_23 :
+    ∀ n ∈ oddPrimesUpTo73,
       5 ≤ n → n ≠ 23 → (n - 1) % 5 ≠ 0 → (n - 1) % 7 ≠ 0 → (n - 1) % 13 ≠ 0 →
-      n ∈ listBranchNoTwentyThree := by decide
+      n ∈ listBranchNo23 := by decide
 
-private theorem filter_branch_no_thirteen :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+private theorem filter_branch_no_13 :
+    ∀ n ∈ oddPrimesUpTo73,
       5 ≤ n → n ≠ 13 → n ≤ 67 → (n - 1) % 5 ≠ 0 → (n - 1) % 7 ≠ 0 →
-      n ∈ listBranchNoThirteen := by decide
+      n ∈ listBranchNo13 := by decide
 
-private theorem filter_branch_no_seven :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+private theorem filter_branch_no_7 :
+    ∀ n ∈ oddPrimesUpTo73,
       5 ≤ n → n ≠ 7 → n ≤ 53 → (n - 1) % 5 ≠ 0 →
-      n ∈ listBranchNoSeven := by decide
+      n ∈ listBranchNo7 := by decide
 
-private theorem filter_branch_no_five :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+private theorem filter_branch_no_5 :
+    ∀ n ∈ oddPrimesUpTo73,
       5 ≤ n → n ≠ 5 → n ≤ 41 →
-      n ∈ listBranchNoFive := by decide
+      n ∈ listBranchNo5 := by decide
 
-private theorem filter_mod_three_two_le_fifty_nine :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+private theorem filter_mod_3_eq_2_le_59 :
+    ∀ n ∈ oddPrimesUpTo73,
       5 ≤ n → n ≤ 59 → n % 3 = 2 →
-      n ∈ listBranchModThreeTwo := by decide
+      n ∈ listBranchMod3Eq2 := by decide
 
-private theorem filter_odd_primes_le_thirty_one :
-    ∀ n ∈ oddPrimesUpToSeventyThree,
+private theorem filter_odd_primes_le_31 :
+    ∀ n ∈ oddPrimesUpTo73,
       n ≤ 31 →
-      n ∈ listBranchGeThree := by decide
+      n ∈ listBranchGe3 := by decide
 
 private theorem ratio_branch_all :
     150 * listBranchAll.prod ≤ 299 * (listBranchAll.map (fun x => x - 1)).prod ∧
@@ -251,48 +251,48 @@ private theorem ratio_branch_all :
   simp only [listBranchAll, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
-private theorem ratio_branch_no_twenty_three :
-    150 * listBranchNoTwentyThree.prod ≤
-        299 * (listBranchNoTwentyThree.map (fun x => x - 1)).prod ∧
-      1 ≤ (listBranchNoTwentyThree.map (fun x => x - 1)).prod := by
-  simp only [listBranchNoTwentyThree, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+private theorem ratio_branch_no_23 :
+    150 * listBranchNo23.prod ≤
+        299 * (listBranchNo23.map (fun x => x - 1)).prod ∧
+      1 ≤ (listBranchNo23.map (fun x => x - 1)).prod := by
+  simp only [listBranchNo23, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
-private theorem ratio_branch_no_thirteen :
-    150 * listBranchNoThirteen.prod ≤
-        299 * (listBranchNoThirteen.map (fun x => x - 1)).prod ∧
-      1 ≤ (listBranchNoThirteen.map (fun x => x - 1)).prod := by
-  simp only [listBranchNoThirteen, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+private theorem ratio_branch_no_13 :
+    150 * listBranchNo13.prod ≤
+        299 * (listBranchNo13.map (fun x => x - 1)).prod ∧
+      1 ≤ (listBranchNo13.map (fun x => x - 1)).prod := by
+  simp only [listBranchNo13, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
-private theorem ratio_branch_no_seven :
-    150 * listBranchNoSeven.prod ≤ 299 * (listBranchNoSeven.map (fun x => x - 1)).prod ∧
-      1 ≤ (listBranchNoSeven.map (fun x => x - 1)).prod := by
-  simp only [listBranchNoSeven, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+private theorem ratio_branch_no_7 :
+    150 * listBranchNo7.prod ≤ 299 * (listBranchNo7.map (fun x => x - 1)).prod ∧
+      1 ≤ (listBranchNo7.map (fun x => x - 1)).prod := by
+  simp only [listBranchNo7, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
-private theorem ratio_branch_no_five :
-    150 * listBranchNoFive.prod ≤ 299 * (listBranchNoFive.map (fun x => x - 1)).prod ∧
-      1 ≤ (listBranchNoFive.map (fun x => x - 1)).prod := by
-  simp only [listBranchNoFive, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+private theorem ratio_branch_no_5 :
+    150 * listBranchNo5.prod ≤ 299 * (listBranchNo5.map (fun x => x - 1)).prod ∧
+      1 ≤ (listBranchNo5.map (fun x => x - 1)).prod := by
+  simp only [listBranchNo5, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
-private theorem ratio_branch_mod_three_two :
-    18 * listBranchModThreeTwo.prod ≤
-        31 * (listBranchModThreeTwo.map (fun x => x - 1)).prod ∧
-      1 ≤ (listBranchModThreeTwo.map (fun x => x - 1)).prod := by
-  simp only [listBranchModThreeTwo, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+private theorem ratio_branch_mod_3_eq_2 :
+    18 * listBranchMod3Eq2.prod ≤
+        31 * (listBranchMod3Eq2.map (fun x => x - 1)).prod ∧
+      1 ≤ (listBranchMod3Eq2.map (fun x => x - 1)).prod := by
+  simp only [listBranchMod3Eq2, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
-private theorem ratio_branch_ge_three :
-    2 * listBranchGeThree.prod ≤ 7 * (listBranchGeThree.map (fun x => x - 1)).prod ∧
-      1 ≤ (listBranchGeThree.map (fun x => x - 1)).prod := by
-  simp only [listBranchGeThree, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
+private theorem ratio_branch_ge_3 :
+    2 * listBranchGe3.prod ≤ 7 * (listBranchGe3.map (fun x => x - 1)).prod ∧
+      1 ≤ (listBranchGe3.map (fun x => x - 1)).prod := by
+  simp only [listBranchGe3, List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
   norm_num
 
 /-- Five-branch C-compatibility Euler bound: any pairwise C-compatible set `S` of at most `10`
 primes `≥ 5` satisfies `∏ p ∈ S, p < 2 * ∏ p ∈ S, (p - 1)`. -/
-theorem c_compatible_primes_ge_five_card_le_ten_euler_lt_two
+theorem c_compatible_primes_ge_5_card_le_10_euler_lt_2
     {S : Finset ℕ} (hcard : S.card ≤ 10)
     (hprime : ∀ p ∈ S, Nat.Prime p ∧ 5 ≤ p)
     (hcompat : ∀ p ∈ S, ∀ q ∈ S, ¬ (p ∣ (q - 1))) :
@@ -310,7 +310,7 @@ theorem c_compatible_primes_ge_five_card_le_ten_euler_lt_two
               (by simpa [listBranchAll] using hcard) ?_
             intro p hp
             by_cases hle : p ≤ 73
-            · have hmem := prime_mem_oddPrimesUpToSeventyThree
+            · have hmem := prime_mem_oddPrimesUpTo73
                 (hprime p hp).1 (by have := (hprime p hp).2; omega) hle
               exact Or.inl (filter_branch_all p hmem (hprime p hp).2
                 (mod_ne_zero_of_not_dvd (hcompat 5 h5 p hp))
@@ -318,69 +318,69 @@ theorem c_compatible_primes_ge_five_card_le_ten_euler_lt_two
                 (mod_ne_zero_of_not_dvd (hcompat 13 h13 p hp))
                 (mod_ne_zero_of_not_dvd (hcompat 23 h23 p hp)))
             · exact Or.inr (by omega)
-          · refine apply_list_ratio_bound (L := listBranchNoTwentyThree) (B := 73)
+          · refine apply_list_ratio_bound (L := listBranchNo23) (B := 73)
               (by decide) (by decide) (by decide)
-              ratio_branch_no_twenty_three.1 ratio_branch_no_twenty_three.2
-              (by simpa [listBranchNoTwentyThree] using hcard) ?_
+              ratio_branch_no_23.1 ratio_branch_no_23.2
+              (by simpa [listBranchNo23] using hcard) ?_
             intro p hp
             have hne23 : p ≠ 23 := fun hEq => h23 (hEq ▸ hp)
             by_cases hle : p ≤ 73
-            · have hmem := prime_mem_oddPrimesUpToSeventyThree
+            · have hmem := prime_mem_oddPrimesUpTo73
                 (hprime p hp).1 (by have := (hprime p hp).2; omega) hle
-              exact Or.inl (filter_branch_no_twenty_three p hmem (hprime p hp).2 hne23
+              exact Or.inl (filter_branch_no_23 p hmem (hprime p hp).2 hne23
                 (mod_ne_zero_of_not_dvd (hcompat 5 h5 p hp))
                 (mod_ne_zero_of_not_dvd (hcompat 7 h7 p hp))
                 (mod_ne_zero_of_not_dvd (hcompat 13 h13 p hp)))
             · exact Or.inr (by omega)
-        · refine apply_list_ratio_bound (L := listBranchNoThirteen) (B := 67)
+        · refine apply_list_ratio_bound (L := listBranchNo13) (B := 67)
             (by decide) (by decide) (by decide)
-            ratio_branch_no_thirteen.1 ratio_branch_no_thirteen.2
-            (by simpa [listBranchNoThirteen] using hcard) ?_
+            ratio_branch_no_13.1 ratio_branch_no_13.2
+            (by simpa [listBranchNo13] using hcard) ?_
           intro p hp
           have hne13 : p ≠ 13 := fun hEq => h13 (hEq ▸ hp)
           by_cases hle : p ≤ 67
-          · have hmem := prime_mem_oddPrimesUpToSeventyThree
+          · have hmem := prime_mem_oddPrimesUpTo73
               (hprime p hp).1 (by have := (hprime p hp).2; omega) (by omega)
-            exact Or.inl (filter_branch_no_thirteen p hmem (hprime p hp).2 hne13 hle
+            exact Or.inl (filter_branch_no_13 p hmem (hprime p hp).2 hne13 hle
               (mod_ne_zero_of_not_dvd (hcompat 5 h5 p hp))
               (mod_ne_zero_of_not_dvd (hcompat 7 h7 p hp)))
           · exact Or.inr (by omega)
-      · refine apply_list_ratio_bound (L := listBranchNoSeven) (B := 53)
+      · refine apply_list_ratio_bound (L := listBranchNo7) (B := 53)
           (by decide) (by decide) (by decide)
-          ratio_branch_no_seven.1 ratio_branch_no_seven.2
-          (by simpa [listBranchNoSeven] using hcard) ?_
+          ratio_branch_no_7.1 ratio_branch_no_7.2
+          (by simpa [listBranchNo7] using hcard) ?_
         intro p hp
         have hne7 : p ≠ 7 := fun hEq => h7 (hEq ▸ hp)
         by_cases hle : p ≤ 53
-        · have hmem := prime_mem_oddPrimesUpToSeventyThree
+        · have hmem := prime_mem_oddPrimesUpTo73
             (hprime p hp).1 (by have := (hprime p hp).2; omega) (by omega)
-          exact Or.inl (filter_branch_no_seven p hmem (hprime p hp).2 hne7 hle
+          exact Or.inl (filter_branch_no_7 p hmem (hprime p hp).2 hne7 hle
             (mod_ne_zero_of_not_dvd (hcompat 5 h5 p hp)))
         · exact Or.inr (by omega)
-    · refine apply_list_ratio_bound (L := listBranchNoFive) (B := 41)
+    · refine apply_list_ratio_bound (L := listBranchNo5) (B := 41)
         (by decide) (by decide) (by decide)
-        ratio_branch_no_five.1 ratio_branch_no_five.2
-        (by simpa [listBranchNoFive] using hcard) ?_
+        ratio_branch_no_5.1 ratio_branch_no_5.2
+        (by simpa [listBranchNo5] using hcard) ?_
       intro p hp
       have hne5 : p ≠ 5 := fun hEq => h5 (hEq ▸ hp)
       by_cases hle : p ≤ 41
-      · have hmem := prime_mem_oddPrimesUpToSeventyThree
+      · have hmem := prime_mem_oddPrimesUpTo73
           (hprime p hp).1 (by have := (hprime p hp).2; omega) (by omega)
-        exact Or.inl (filter_branch_no_five p hmem (hprime p hp).2 hne5 hle)
+        exact Or.inl (filter_branch_no_5 p hmem (hprime p hp).2 hne5 hle)
       · exact Or.inr (by omega)
   linarith
 
-/-- **Unconditional Eleven-Positive-Prime Lower Bound**:
+/-- **Unconditional 11-Positive-Prime Lower Bound**:
 Every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` has at least `11`
 positive prime bases (`11 ≤ (posPrimes F).card`). -/
-theorem distinctSignedPrimeLehmer_posPrimes_card_ge_eleven {F : Finset ℤ} {k : ℤ}
+theorem distinctSignedPrimeLehmer_posPrimes_card_ge_11 {F : Finset ℤ} {k : ℤ}
     (hL : IsDistinctSignedPrimeLehmer F k) (hk : k ≠ 1) :
     11 ≤ (posPrimes F).card := by
   classical
   by_contra hlt
   have hcard10 : (posPrimes F).card ≤ 10 := by omega
-  have hodd := distinctSignedPrimeLehmer_odd_and_ge_three hL hk
-  obtain ⟨hk_ge2, hk_ineq, hk_even, _⟩ := distinctSignedPrimeLehmer_index_ge_two hL hk
+  have hodd := distinctSignedPrimeLehmer_odd_and_ge_3 hL hk
+  obtain ⟨hk_ge2, hk_ineq, hk_even, _⟩ := distinctSignedPrimeLehmer_index_ge_2 hL hk
   have hA_prime : ∀ p ∈ posPrimes F, Nat.Prime p ∧ 3 ≤ p := by
     intro p hp
     have hpF := (mem_posPrimes_iff.mp hp).2
@@ -452,7 +452,7 @@ theorem distinctSignedPrimeLehmer_posPrimes_card_ge_eleven {F : Finset ℤ} {k :
       exact Nat.le_of_mul_le_mul_right hmul_le hQN_pos
   by_cases h3_pos : (3 : ℤ) ∈ F <;> by_cases h3_neg : (-3 : ℤ) ∈ F
   · -- Case 1: Both +3 ∈ F and -3 ∈ F
-    have hmod3 := distinctSignedPrimeLehmer_mod_three_dichotomy hL hk (Or.inl h3_pos)
+    have hmod3 := distinctSignedPrimeLehmer_mod_3_dichotomy hL hk (Or.inl h3_pos)
     have h3A : 3 ∈ posPrimes F := mem_posPrimes_iff.mpr ⟨by decide, h3_pos⟩
     have h3N : 3 ∈ negPrimes F := mem_negPrimes_iff.mpr ⟨by decide, h3_neg⟩
     have hcardA' : ((posPrimes F).erase 3).card ≤ 9 := by
@@ -462,10 +462,10 @@ theorem distinctSignedPrimeLehmer_posPrimes_card_ge_eleven {F : Finset ℤ} {k :
     have hratioA' :
         18 * (∏ p ∈ (posPrimes F).erase 3, p) ≤
           31 * (∏ p ∈ (posPrimes F).erase 3, (p - 1)) := by
-      refine apply_list_ratio_bound (L := listBranchModThreeTwo) (B := 59)
+      refine apply_list_ratio_bound (L := listBranchMod3Eq2) (B := 59)
         (by decide) (by decide) (by decide)
-        ratio_branch_mod_three_two.1 ratio_branch_mod_three_two.2
-        (by simpa [listBranchModThreeTwo] using hcardA') ?_
+        ratio_branch_mod_3_eq_2.1 ratio_branch_mod_3_eq_2.2
+        (by simpa [listBranchMod3Eq2] using hcardA') ?_
       intro p hp
       obtain ⟨hp_ne3, hpA⟩ := Finset.mem_erase.mp hp
       obtain ⟨hp_pr, hp_ge3⟩ := hA_prime p hpA
@@ -476,8 +476,8 @@ theorem distinctSignedPrimeLehmer_posPrimes_card_ge_eleven {F : Finset ℤ} {k :
         (hmod3.1 (p : ℤ) hpF (by simp [hp_ne3])).1
       have hp_mod3 : p % 3 = 2 := by omega
       by_cases hle : p ≤ 59
-      · have hmem := prime_mem_oddPrimesUpToSeventyThree hp_pr hp_ge3 (by omega)
-        exact Or.inl (filter_mod_three_two_le_fifty_nine p hmem hp_ge5 hle hp_mod3)
+      · have hmem := prime_mem_oddPrimesUpTo73 hp_pr hp_ge3 (by omega)
+        exact Or.inl (filter_mod_3_eq_2_le_59 p hmem hp_ge5 hle hp_mod3)
       · exact Or.inr (by omega)
     have h9_lt_16 :
         9 * (∏ p ∈ (posPrimes F).erase 3, p) + 1 <
@@ -534,36 +534,36 @@ theorem distinctSignedPrimeLehmer_posPrimes_card_ge_eleven {F : Finset ℤ} {k :
               (∏ q ∈ (negPrimes F).erase 3, (q + 1))) := by ring
     linarith
   · -- Case 2: +3 ∈ F and -3 ∉ F → 4 ≤ k
-    have hmod3 := distinctSignedPrimeLehmer_mod_three_dichotomy hL hk (Or.inl h3_pos)
+    have hmod3 := distinctSignedPrimeLehmer_mod_3_dichotomy hL hk (Or.inl h3_pos)
     have hk4 : 4 ≤ k := (hmod3.2.1 ⟨fun _ => h3_neg, fun _ => h3_pos⟩).2
     have h4_le : 4 * (∏ p ∈ posPrimes F, (p - 1)) ≤ ∏ p ∈ posPrimes F, p :=
       hk_pos_bound 4 (by exact_mod_cast hk4)
     have hratio : 2 * (∏ p ∈ posPrimes F, p) ≤ 7 * (∏ p ∈ posPrimes F, (p - 1)) := by
-      refine apply_list_ratio_bound (L := listBranchGeThree) (B := 31)
+      refine apply_list_ratio_bound (L := listBranchGe3) (B := 31)
         (by decide) (by decide) (by decide)
-        ratio_branch_ge_three.1 ratio_branch_ge_three.2
-        (by simpa [listBranchGeThree] using hcard10) ?_
+        ratio_branch_ge_3.1 ratio_branch_ge_3.2
+        (by simpa [listBranchGe3] using hcard10) ?_
       intro p hp
       by_cases hle : p ≤ 31
-      · have hmem := prime_mem_oddPrimesUpToSeventyThree (hA_prime p hp).1 (hA_prime p hp).2 (by omega)
-        exact Or.inl (filter_odd_primes_le_thirty_one p hmem hle)
+      · have hmem := prime_mem_oddPrimesUpTo73 (hA_prime p hp).1 (hA_prime p hp).2 (by omega)
+        exact Or.inl (filter_odd_primes_le_31 p hmem hle)
       · exact Or.inr (by omega)
     linarith
   · -- Case 3: +3 ∉ F and -3 ∈ F → 4 ≤ k
-    have hmod3 := distinctSignedPrimeLehmer_mod_three_dichotomy hL hk (Or.inr h3_neg)
+    have hmod3 := distinctSignedPrimeLehmer_mod_3_dichotomy hL hk (Or.inr h3_neg)
     have hk4 : 4 ≤ k :=
       (hmod3.2.1 ⟨fun hp3 => False.elim (h3_pos hp3), fun hn3 => False.elim (hn3 h3_neg)⟩).2
     have h4_le : 4 * (∏ p ∈ posPrimes F, (p - 1)) ≤ ∏ p ∈ posPrimes F, p :=
       hk_pos_bound 4 (by exact_mod_cast hk4)
     have hratio : 2 * (∏ p ∈ posPrimes F, p) ≤ 7 * (∏ p ∈ posPrimes F, (p - 1)) := by
-      refine apply_list_ratio_bound (L := listBranchGeThree) (B := 31)
+      refine apply_list_ratio_bound (L := listBranchGe3) (B := 31)
         (by decide) (by decide) (by decide)
-        ratio_branch_ge_three.1 ratio_branch_ge_three.2
-        (by simpa [listBranchGeThree] using hcard10) ?_
+        ratio_branch_ge_3.1 ratio_branch_ge_3.2
+        (by simpa [listBranchGe3] using hcard10) ?_
       intro p hp
       by_cases hle : p ≤ 31
-      · have hmem := prime_mem_oddPrimesUpToSeventyThree (hA_prime p hp).1 (hA_prime p hp).2 (by omega)
-        exact Or.inl (filter_odd_primes_le_thirty_one p hmem hle)
+      · have hmem := prime_mem_oddPrimesUpTo73 (hA_prime p hp).1 (hA_prime p hp).2 (by omega)
+        exact Or.inl (filter_odd_primes_le_31 p hmem hle)
       · exact Or.inr (by omega)
     linarith
   · -- Case 4: +3 ∉ F and -3 ∉ F → all p ∈ posPrimes F are primes ≥ 5, and 2 * QA ≤ PA
@@ -577,32 +577,32 @@ theorem distinctSignedPrimeLehmer_posPrimes_card_ge_eleven {F : Finset ℤ} {k :
         exact h3_pos (mem_posPrimes_iff.mp hp).2
       have hp_ne4 : p ≠ 4 := fun h4 => by subst h4; exact absurd hp_pr (by norm_num)
       exact ⟨hp_pr, by omega⟩
-    have hlt2 := c_compatible_primes_ge_five_card_le_ten_euler_lt_two hcard10 hA_ge5 hA_compat
+    have hlt2 := c_compatible_primes_ge_5_card_le_10_euler_lt_2 hcard10 hA_ge5 hA_compat
     linarith
 
-/-- **Unconditional Eleven-Factor Lower Bound for Signed-Prime `k`-Lehmer Factorizations**:
+/-- **Unconditional 11-Factor Lower Bound for Signed-Prime `k`-Lehmer Factorizations**:
 Every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` satisfies
 `11 ≤ F.card`. -/
-theorem distinctSignedPrimeLehmer_card_ge_eleven {F : Finset ℤ} {k : ℤ}
+theorem distinctSignedPrimeLehmer_card_ge_11 {F : Finset ℤ} {k : ℤ}
     (hL : IsDistinctSignedPrimeLehmer F k) (hk : k ≠ 1) :
     11 ≤ F.card := by
-  have hodd := distinctSignedPrimeLehmer_odd_and_ge_three hL hk
+  have hodd := distinctSignedPrimeLehmer_odd_and_ge_3 hL hk
   have hno0 : ∀ x ∈ F, x ≠ 0 := fun x hx => by have := (hodd x hx).1; omega
   have hcard := (signed_partition_card_and_prods hno0).1
-  have h11 := distinctSignedPrimeLehmer_posPrimes_card_ge_eleven hL hk
+  have h11 := distinctSignedPrimeLehmer_posPrimes_card_ge_11 hL hk
   omega
 
-/-- **Twelve-Factor Lower Bound for Genuinely Signed `k`-Lehmer Factorizations**:
+/-- **12-Factor Lower Bound for Genuinely Signed `k`-Lehmer Factorizations**:
 If a distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` contains at least one
 negative prime (`∃ x ∈ F, x < 0`), then `12 ≤ F.card`. -/
-theorem distinctSignedPrimeLehmer_card_ge_twelve_of_neg {F : Finset ℤ} {k : ℤ}
+theorem distinctSignedPrimeLehmer_card_ge_12_of_neg {F : Finset ℤ} {k : ℤ}
     (hL : IsDistinctSignedPrimeLehmer F k) (hk : k ≠ 1)
     (hneg : ∃ x ∈ F, x < 0) :
     12 ≤ F.card := by
-  have hodd := distinctSignedPrimeLehmer_odd_and_ge_three hL hk
+  have hodd := distinctSignedPrimeLehmer_odd_and_ge_3 hL hk
   have hno0 : ∀ x ∈ F, x ≠ 0 := fun x hx => by have := (hodd x hx).1; omega
   have hcard := (signed_partition_card_and_prods hno0).1
-  have h11 := distinctSignedPrimeLehmer_posPrimes_card_ge_eleven hL hk
+  have h11 := distinctSignedPrimeLehmer_posPrimes_card_ge_11 hL hk
   rcases hneg with ⟨x₀, hx₀, hx₀_neg⟩
   have hmem_neg : x₀.natAbs ∈ negPrimes F := by
     have hEq : -(x₀.natAbs : ℤ) = x₀ := by omega
@@ -610,57 +610,57 @@ theorem distinctSignedPrimeLehmer_card_ge_twelve_of_neg {F : Finset ℤ} {k : �
   have hneg_pos : 1 ≤ (negPrimes F).card := Finset.card_pos.mpr ⟨x₀.natAbs, hmem_neg⟩
   omega
 
-/-- **Eleven-Factor Lower Bound for Classical Lehmer Numbers**:
+/-- **11-Factor Lower Bound for Classical Lehmer Numbers**:
 Every Lehmer number `n` has at least `11` distinct prime factors (`11 ≤ n.primeFactors.card`). -/
-theorem isLehmerNumber_primeFactors_card_ge_eleven {n : ℕ} (hn : IsLehmerNumber n) :
+theorem isLehmerNumber_primeFactors_card_ge_11 {n : ℕ} (hn : IsLehmerNumber n) :
     11 ≤ n.primeFactors.card := by
   obtain ⟨F, k, hk_ge2, hcard, _, hL⟩ := exists_distinctSignedPrimeLehmer_of_isLehmerNumber hn
-  have h11 := distinctSignedPrimeLehmer_card_ge_eleven hL (by omega)
+  have h11 := distinctSignedPrimeLehmer_card_ge_11 hL (by omega)
   omega
 
-private def elevenPrimeCompatibilityBarrierList : List ℕ :=
+private def primeCompatibilityBarrier11List : List ℕ :=
   [5, 7, 13, 17, 19, 23, 37, 59, 67, 73, 83]
 
 /-- Explicit `11`-prime witness demonstrating the exact Euler-ratio ceiling of pairwise
 C-compatibility without `2` or `3`: `{5, 7, 13, 17, 19, 23, 37, 59, 67, 73, 83}`. -/
-def elevenPrimeCompatibilityBarrierSet : Finset ℕ :=
-  elevenPrimeCompatibilityBarrierList.toFinset
+def primeCompatibilityBarrier11Set : Finset ℕ :=
+  primeCompatibilityBarrier11List.toFinset
 
-private theorem barrier_list_nodup : elevenPrimeCompatibilityBarrierList.Nodup := by
+private theorem barrier_list_nodup : primeCompatibilityBarrier11List.Nodup := by
   decide
 
 private theorem barrier_list_mod_compat :
-    ∀ p ∈ elevenPrimeCompatibilityBarrierList,
-      ∀ q ∈ elevenPrimeCompatibilityBarrierList, (q - 1) % p ≠ 0 := by
+    ∀ p ∈ primeCompatibilityBarrier11List,
+      ∀ q ∈ primeCompatibilityBarrier11List, (q - 1) % p ≠ 0 := by
   decide
 
 /-- **Sharpness Obstruction for Pairwise C-Compatibility and Mod-3 Euler Bounds**:
-The `11`-element set `elevenPrimeCompatibilityBarrierSet` consists solely of primes `≥ 5`, is
+The `11`-element set `primeCompatibilityBarrier11Set` consists solely of primes `≥ 5`, is
 pairwise C-compatible (`∀ p, q ∈ S, ¬ (p ∣ q - 1)`), and strictly exceeds Euler ratio `2`
 (`2 * ∏ p ∈ S, (p - 1) < ∏ p ∈ S, p`). Thus `11` is the exact sharp limit of any lower-bound
 argument using only pairwise C-compatibility, the mod-3 Lieuwens dichotomy, and Euler-product
 monotonicity. -/
-theorem pairwise_c_compatible_euler_barrier_eleven :
-    elevenPrimeCompatibilityBarrierSet.card = 11 ∧
-      (∀ p ∈ elevenPrimeCompatibilityBarrierSet, Nat.Prime p ∧ 5 ≤ p) ∧
-      (∀ p ∈ elevenPrimeCompatibilityBarrierSet,
-        ∀ q ∈ elevenPrimeCompatibilityBarrierSet, ¬ (p ∣ (q - 1))) ∧
-      2 * (∏ p ∈ elevenPrimeCompatibilityBarrierSet, (p - 1)) <
-        ∏ p ∈ elevenPrimeCompatibilityBarrierSet, p := by
+theorem pairwise_c_compatible_euler_barrier_11 :
+    primeCompatibilityBarrier11Set.card = 11 ∧
+      (∀ p ∈ primeCompatibilityBarrier11Set, Nat.Prime p ∧ 5 ≤ p) ∧
+      (∀ p ∈ primeCompatibilityBarrier11Set,
+        ∀ q ∈ primeCompatibilityBarrier11Set, ¬ (p ∣ (q - 1))) ∧
+      2 * (∏ p ∈ primeCompatibilityBarrier11Set, (p - 1)) <
+        ∏ p ∈ primeCompatibilityBarrier11Set, p := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [elevenPrimeCompatibilityBarrierSet, List.toFinset_card_of_nodup barrier_list_nodup]
+  · rw [primeCompatibilityBarrier11Set, List.toFinset_card_of_nodup barrier_list_nodup]
     rfl
   · intro p hp
-    rw [elevenPrimeCompatibilityBarrierSet, List.mem_toFinset] at hp
-    simp only [elevenPrimeCompatibilityBarrierList, List.mem_cons, List.not_mem_nil, or_false] at hp
+    rw [primeCompatibilityBarrier11Set, List.mem_toFinset] at hp
+    simp only [primeCompatibilityBarrier11List, List.mem_cons, List.not_mem_nil, or_false] at hp
     rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
   · intro p hp q hq hd
-    rw [elevenPrimeCompatibilityBarrierSet, List.mem_toFinset] at hp hq
+    rw [primeCompatibilityBarrier11Set, List.mem_toFinset] at hp hq
     exact barrier_list_mod_compat p hp q hq (Nat.mod_eq_zero_of_dvd hd)
-  · rw [elevenPrimeCompatibilityBarrierSet,
+  · rw [primeCompatibilityBarrier11Set,
         List.prod_toFinset (fun p => p - 1) barrier_list_nodup,
         List.prod_toFinset (fun p => p) barrier_list_nodup]
-    simp only [elevenPrimeCompatibilityBarrierList,
+    simp only [primeCompatibilityBarrier11List,
       List.map_cons, List.map_nil, List.prod_cons, List.prod_nil]
     norm_num
 

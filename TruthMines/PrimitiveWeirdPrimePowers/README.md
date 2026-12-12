@@ -39,11 +39,11 @@ and weird numbers with many prime factors"* (*Journal of Number Theory* 201 (201
    `NoOddWeirdNumberConjecture`, cf. Liddy & Riedl 2018):
    - `odd_not_deficient_three_prime_support`: Any odd non-deficient integer with three distinct
      primes has prime support `{3, 5, 7}`, `{3, 5, 11}`, or `{3, 5, 13}`.
-   - `six_le_omegaCount_of_odd_isWeird`: Every odd weird number satisfies `Ω(n) ≥ 6` (eliminating
+   - `omegaCount_ge_6_of_odd_isWeird`: Every odd weird number satisfies `Ω(n) ≥ 6` (eliminating
      all `Ω ≤ 4` algebraically and proving all `121` odd primitive abundant numbers at `Ω = 5` are
      semiperfect).
-   - `five_le_card_primeFactors_of_odd_squarefree_isWeird` and
-     `eight_le_card_primeFactors_of_odd_squarefree_not_three_dvd`: Every odd squarefree weird
+   - `card_primeFactors_ge_5_of_odd_squarefree_isWeird` and
+     `card_primeFactors_ge_8_of_odd_squarefree_not_3_dvd`: Every odd squarefree weird
      number has `ω(n) ≥ 5`, and `ω(n) ≥ 8` if `3 ∤ n`.
 
 ## Module Map

@@ -1,4 +1,4 @@
-# Prime Values of Ramanujan's `τ`-Function, Sharp `abc` Layer Exponents, and Hyperelliptic Lattice Barriers
+# Prime Values of Ramanujan's `τ`-Function and Sharp `abc` Layer Exponents
 
 Pure-kernel Lean 4 (`v4.35.0`) formalization in `TruthMines.RamanujanTauPrimeValuesAndAbcBounds`
 advancing the prime-value counting problem
@@ -38,41 +38,32 @@ by David Kurniadi Angdinata, Evan Chen, Seewoo Lee, Ken Ono, Jujian Zhang, and 1
      (`hecke_small_eigenvalue_even_pow_floor`).
 
 3. **Universal All-Layer `O_{k, η}(X^{2/9 + η})` `abc` Bound, Halved `O_η(X^{1/10 + η})` `k = 2` Bound, and Upgrade of Theorem 1**
-   (`SharpAbcLayerExponentsAndTheoremOneUpgrade.lean`):
-   - **All fixed layers `k ≥ 1`**: under `AbcConjecture` alone (without Xiong's Thue bound),
+   (`SharpAbcLayerExponentsAndTheorem1Upgrade.lean`):
+   - **All fixed layers `k ≥ 1`**. For a sequence satisfying `IsWeight12HeckeEigenSeq`,
+     `AbcConjecture` gives
      `S_k(X) = O_{k, η}(X^{2/9 + η})` for **every** `k ≥ 1`
      (`abc_all_layers_prime_value_count_bound`). At `k = 1`, this improves `O(X^{13/22})` and halves
      `E_2(X)`'s exponent `4/9 + η` (`Lemma 5(i)`); for every fixed `k ≥ 3` (`k = 3`:
      `abc_third_layer_prime_value_count_bound`), it breaks Xiong's `O(X^{1/2})` barrier.
-   - **Layer `k = 2` (`τ(p^4)`)**: under `AbcConjecture` alone, `S_2(X) = O_η(X^{1/10 + η})`
+   - **Layer `k = 2` (`τ(p^4)`)**: under the same hypotheses, `S_2(X) = O_η(X^{1/10 + η})`
      (`abc_second_layer_prime_value_count_bound`), improving `O(X^{6/11})` and halving `E_4(X)`'s
      exponent `1/5 + η` (`Lemma 5(ii)`).
-   - **Upgraded `Theorem 1`**: under the hypotheses of `Theorem 1` of `arXiv:2603.29970v3` (with
-     `Proposition 6` discharged unconditionally and `Proposition 9` invoked only for `k ≥ 4`),
-     `S(X) = O(X^{1/2} log X)` (`ramanujanTau_theorem_one_log_upgrade`) and
-     `S(X) = O_ε(X^{1/2 + ε})` for every `ε > 0` (`ramanujanTau_theorem_one_rpow_upgrade`), saving a
+   - **Upgraded Theorem 1**. For `ramanujanTau`, the proof assumes `AbcConjecture`,
+     `IsWeight12HeckeEigenSeq`, `NoUnitValuesAfterOne`, and `XiongProposition9`. It proves
+     odd-square parity unconditionally and uses Xiong's estimate only for `k ≥ 4`. This gives
+     `S(X) = O(X^{1/2} log X)` (`ramanujanTau_theorem_1_log_upgrade`) and
+     `S(X) = O_ε(X^{1/2 + ε})` for every `ε > 0` (`ramanujanTau_theorem_1_rpow_upgrade`), saving a
      full polynomial factor `X^{1/11} / log X` over the published `O(X^{13/22})` bound, together
      with the arbitrary-cutoff exponent-transfer theorem `tauPrimeValueCount_upper_of_abc_and_tail`.
-
-4. **Unconditional `Ω(X^{13/22})` and `Ω(X^{6/11})` Hyperelliptic Lattice Barriers**
-   (`HyperellipticLatticeBarriers.lean`):
-   Proves unconditionally that `N_2(m^{22}) ≥ m^{13}` (`first_hyperelliptic_box_lower_at_pow`) and
-   `N_4(2 m^{22}) ≥ 4 m^{12} + m` (`second_hyperelliptic_box_lower_at_pow`, via `5 x^{22} ≠ u^2` for
-   `x ≥ 1`), refuting `O(X^θ)` for every `θ < 13/22` on `N_2(X)`
-   (`no_sub_thirteen_twentySeconds_bound_on_first_lattice`) and every `θ < 6/11` on `N_4(X)`
-   (`no_sub_six_elevenths_bound_on_second_lattice`). Thus any proof relaxing `S_1(X)` to `N_2(X)`
-   (`Lemma 11`) or `S_2(X)` to `N_4(X)` (`Lemma 12`) is unconditionally trapped above `X^{13/22}`
-   and `X^{6/11}` (`first_lattice_relaxation_blocks_theorem_one_upgrade`).
 
 ## Module Layout
 
 | File | Highlights |
 | :--- | :--- |
 | `JacobiCubeAndTauOddSquareParity.lean` | Gaussian `q`-binomials, Cauchy `q`-binomial theorem, finite Jacobi triple product, `jacobi_cube_mod_X_pow`, canonical `ramanujanTau`, `odd_ramanujanTau_iff_exists_odd_sq` |
-| `HeckePrimePowerAndCassiniCoprimality.lean` | `hecke_tau_prime_sq_ne_one`, `prime_value_implies_odd_prime_even_pow`, `hecke_base_prime_ne_value_prime`, `hecke_fourth_layer_gcd_dvd_five`, `hecke_cassini_simson_identity`, `hecke_small_eigenvalue_even_pow_floor` |
-| `SharpAbcLayerExponentsAndTheoremOneUpgrade.lean` | `AbcConjecture`, `abc_all_layers_prime_value_count_bound`, `abc_second_layer_prime_value_count_bound`, `tauPrimeValueCount_upper_of_abc_and_tail`, `ramanujanTau_theorem_one_log_upgrade`, `ramanujanTau_theorem_one_rpow_upgrade` |
-| `HyperellipticLatticeBarriers.lean` | `five_mul_even_pow_ne_sq`, `first_hyperelliptic_box_lower_at_pow`, `second_hyperelliptic_box_lower_at_pow`, `no_sub_thirteen_twentySeconds_bound_on_first_lattice`, `no_sub_six_elevenths_bound_on_second_lattice`, `first_lattice_relaxation_blocks_theorem_one_upgrade` |
-| `Questions.lean` | `#frontier` registration of four settled results (three positive theorems + one formal refutation) and four open conjectures |
+| `HeckePrimePowerAndCassiniCoprimality.lean` | `hecke_tau_prime_sq_ne_one`, `prime_value_implies_odd_prime_even_pow`, `hecke_base_prime_ne_value_prime`, `hecke_fourth_layer_gcd_dvd_5`, `hecke_cassini_simson_identity`, `hecke_small_eigenvalue_even_pow_floor` |
+| `SharpAbcLayerExponentsAndTheorem1Upgrade.lean` | `AbcConjecture`, `abc_all_layers_prime_value_count_bound`, `abc_second_layer_prime_value_count_bound`, `tauPrimeValueCount_upper_of_abc_and_tail`, `ramanujanTau_theorem_1_log_upgrade`, `ramanujanTau_theorem_1_rpow_upgrade` |
+| `Questions.lean` | `#frontier` registration of three settled results and four open conjectures |
 
 ## Literature & Prior Art
 
