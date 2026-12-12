@@ -98,38 +98,6 @@ theorem gottscheDirectSumOrthAction_mem_blockSymmetric
   intro σ hσ
   rw [← gottscheDirectSumOrthAction_comm_slotPerm, hΨ σ hσ]
 
-/-- Restricted `O(V, B)`-representation on the block-symmetric Göttsche submodule
-`blockSymmetricSubmodule (V := V × U) blockOf`. -/
-def gottscheBlockSymmetricOrthAction
-    (B : LinearMap.BilinForm K V) (U : Type*) [AddCommGroup U] [Module K U]
-    {M : ℕ} {BIdx : Type*} (blockOf : Fin M → BIdx) :
-    OrthogonalSubgroup B →*
-      (blockSymmetricSubmodule (K := K) (V := V × U) blockOf ≃ₗ[K]
-        blockSymmetricSubmodule (K := K) (V := V × U) blockOf) where
-  toFun g :=
-    { toFun := fun x =>
-        ⟨gottscheDirectSumOrthAction B U M g x.1,
-          gottscheDirectSumOrthAction_mem_blockSymmetric B U blockOf g x.2⟩
-      map_add' := fun x y => by apply Subtype.ext; exact map_add _ x.1 y.1
-      map_smul' := fun c x => by apply Subtype.ext; exact map_smul _ c x.1
-      invFun := fun x =>
-        ⟨gottscheDirectSumOrthAction B U M g⁻¹ x.1,
-          gottscheDirectSumOrthAction_mem_blockSymmetric B U blockOf g⁻¹ x.2⟩
-      left_inv := fun x => by
-        apply Subtype.ext
-        change (gottscheDirectSumOrthAction B U M g⁻¹ *
-          gottscheDirectSumOrthAction B U M g) x.1 = x.1
-        rw [← map_mul, inv_mul_cancel, map_one]
-        rfl
-      right_inv := fun x => by
-        apply Subtype.ext
-        change (gottscheDirectSumOrthAction B U M g *
-          gottscheDirectSumOrthAction B U M g⁻¹) x.1 = x.1
-        rw [← map_mul, mul_inv_cancel, map_one]
-        rfl }
-  map_one' := by ext x; rfl
-  map_mul' _ _ := by ext x; rfl
-
 /-- Pure-component projection of a single slot `(v, u) ∈ V × (∀ d : Fin D, Ufam d)` indexed by
 `Option (Fin D)`: `none` selects `(v, 0)` (transcendental `V`-slot of half-degree `1`), and
 `some d` selects `(0, Pi.single d (u d))` (trivial `Ufam d`-slot of half-degree `d.1`). -/

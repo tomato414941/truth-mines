@@ -17,9 +17,12 @@ Geometric instantiation on equal-dimension products `∏_{f=1}^m X_f` (`n_f = n`
 published homological-motive inputs packaged in `FactorwiseHardLefschetzProductSystem` and
 `RealMultiplicationProductSystem` (Charles–Markman algebraic Hard Lefschetz and Künneth projectors,
 Floccari–Fu homological-motive summand embedding, Markman's equal-dimension Hodge-isometry
-algebraicity Theorem 1.1, and Zarhin's Hodge-group identification); geometric instantiation on
-mixed-dimension products (`n_i ≠ n_j`) additionally requires algebraic correspondences realizing
-the cross-dimension transcendental Hodge isometries `T(X_i) ≃ T(X_j)`.
+algebraicity Theorem 1.1, and Zarhin's Hodge-group identification); geometric instantiation under
+real multiplication (`[E(X) : ℚ] ≥ 2`, including `X^2` at `n = 5, d = 5`) additionally requires
+that the totally real `E`-action on `T(X)` is realized by algebraic correspondences (as assumed
+in Paper 227 Theorem 1; cf. Paper 226 Remark 4.2, since non-rational elements of `E` are
+self-adjoint rather than BBF isometries); and geometric instantiation on mixed-dimension products
+(`n_i ≠ n_j`) additionally requires algebraic correspondences realizing `T(X_i) ≃ T(X_j)`.
 -/
 
 namespace TruthMines.HodgeConjecture
@@ -85,8 +88,9 @@ theorem factorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance_holds :
 
 /-- **Real-Multiplication Multi-Orthogonal Invariant Collapse and Factorwise Hard Lefschetz Upgrade
 Over Paper 227 Theorem 1 (`∏_{σ=1}^e SO(W_σ, B_σ)`)** (conditional for geometric instantiation on
-the packaged published homological-motive inputs, and on cross-dimension algebraic correspondences
-when `nVec` is non-constant):
+the packaged published homological-motive inputs and on algebraicity of the totally real `E`-action
+on `T(X)` as in Paper 227 Theorem 1 / Paper 226 Remark 4.2, plus cross-dimension algebraic
+correspondences when `nVec` is non-constant):
 1. On any finite family `(W_σ, B_σ)` (`σ : Fin e`) of finite-dimensional nonzero nondegenerate
    symmetric bilinear spaces in characteristic zero, whenever
    `(Finset.univ.image blockOf).card < Module.finrank K (W σ)` for all `σ`, every block-symmetric
@@ -133,7 +137,7 @@ def RealMultiplicationFactorwiseHardLefschetzHodgeAdvance : Prop :=
 /-- Proof of `RealMultiplicationFactorwiseHardLefschetzHodgeAdvance`. -/
 theorem realMultiplicationFactorwiseHardLefschetzHodgeAdvance_holds :
     RealMultiplicationFactorwiseHardLefschetzHodgeAdvance := by
-  obtain ⟨_, _, _, ⟨hRM5Top, hRM5Cost, _⟩, _⟩ :=
+  obtain ⟨_, _, _, _, _, ⟨hRM5Top, hRM5Cost, _⟩, _⟩ :=
     concrete_factorwiseHardLefschetz_improvements_over_paper226_and_227
   refine ⟨?_, ?_, ⟨hRM5Top, hRM5Cost⟩⟩
   · intro K _ _ e N W _ _ _ _ B hSymm hNondegen BIdx _ blockOf hCardLt Ψ hSym hSO

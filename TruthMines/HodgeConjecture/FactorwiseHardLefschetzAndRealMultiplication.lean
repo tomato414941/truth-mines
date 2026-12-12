@@ -1,4 +1,4 @@
-import TruthMines.HodgeConjecture.GottscheFockAndWittTransfer
+import TruthMines.HodgeConjecture.PureVectorProjectionAndStaircaseBounds
 
 /-!
 # Factorwise Hard Lefschetz Künneth Reduction and Real-Multiplication Multi-Orthogonal Invariants
@@ -32,9 +32,11 @@ de Cataldo–Migliorini Hilbert-scheme transfer):
    `min(p, 2 ∑ n_f - p) < capacityConstrainedOnset nVec (finrank K V)` (and in **all** degrees
    whenever `∀ f, 2 ≤ n_f` and `∑_f maxStaircaseParts (n_f) < finrank K V`). On equal-dimension
    products (`n_f = n`, where Markman's Theorem 1.1 supplies algebraic correspondences realizing
-   pairwise Hodge isometries `H^2(X_i, ℚ) ≃ H^2(X_j, ℚ)`), this improves Paper 226 Theorem C by an
-   unbounded gap `q - q / m → ∞` along `r = q * m + 1` (covering `n ∈ [31, 35]` for `m = 3`,
-   `n ∈ [18, 20]` for `m = 4`, `n ∈ [12, 14]` for `m = 5` at `r = 22`). For mixed-dimension tuples
+   pairwise Hodge isometries `H^2(X_i, ℚ) ≃ H^2(X_j, ℚ)`), this extends the geometric `r = 22`
+   all-degree ranges (`n ∈ [31, 35]` for `m = 3`, `n ∈ [18, 20]` for `m = 4`, `n ∈ [12, 14]` for
+   `m = 5`, `n ∈ [7, 9]` for `m = 7`, `n ∈ [4, 5]` for `m = 10`; for general abstract rank
+   `r = q * m + 1 → ∞`, the gap interval has unbounded length `q - q / m → ∞`, whereas projective
+   `K3^[n]`-type varieties satisfy `r ≤ 22`). For mixed-dimension tuples
    (`n_i ≠ n_j`, such as `(145, 10, 2)` and `(170, 17)`), geometric instantiation additionally
    requires algebraic correspondences realizing the cross-dimension transcendental Hodge isometries
    `T(X_i) ≃ T(X_j)` (`proj_oFixed_mem_alg`).
@@ -47,10 +49,12 @@ de Cataldo–Migliorini Hilbert-scheme transfer):
    `∏_σ SO(W_σ)`-invariant with fewer than `d` active blocks is automatically `∏_σ O(W_σ)`-invariant
    (`multiOrthogonal_blockSymmetric_soFixed_eq_oFixed_of_card_lt`) and upgrading Paper 227 Theorem 1's
    pooled threshold on `RealMultiplicationProductSystem` to `capacityConstrainedOnset nVec d`
-   (`realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic`; at `d = 5`, `r = 10`,
-   `E = ℚ(√2)`, Paper 227 Corollary 3 covers `X` alone and Theorem 1's pooled threshold
-   `c_{n,2}(5) > 2n` covers `X^2` only for `n ≤ 4`, whereas `capacityConstrainedOnset ![5, 5] 5 = ⊤`
-   covers `n = 5`).
+   (`realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic`; when the totally
+   real `E`-action on `T(X)` is realized by algebraic correspondences as in Paper 227 Theorem 1 —
+   an explicit hypothesis beyond Markman's Hodge-isometry Theorem 1.1, cf. Paper 226 Remark 4.2 —
+   at `d = 5`, `r = 10`, `E = ℚ(√2)` this extends `X^2` to `n = 5` via
+   `capacityConstrainedOnset ![5, 5] 5 = ⊤`, whereas Paper 227 Theorem 1's pooled threshold
+   `c_{n,2}(5) > 2n` stops at `n ≤ 4`).
 -/
 
 set_option autoImplicit false
@@ -677,6 +681,9 @@ structure FactorwiseHardLefschetzProductSystem
   SummandIdx : ∀ (p : ℕ), KunnethTuple nVec p → Type*
   [fintypeIdx : ∀ (p : ℕ) (pv : KunnethTuple nVec p), Fintype (SummandIdx p pv)]
   slots : ∀ (p : ℕ) (pv : KunnethTuple nVec p), SummandIdx p pv → ℕ
+  /-- Per-factor Floccari–Fu summand where `q_f = min(p_f, 2n_f - p_f)` encodes the factorwise
+      algebraic Hard Lefschetz degree reduction applied on each Künneth factor before level
+      expansion. -/
   summand :
     ∀ (p : ℕ) (pv : KunnethTuple nVec p) (a : SummandIdx p pv),
       FactorwiseFloccariFuSummand nVec
@@ -1354,6 +1361,9 @@ structure RealMultiplicationProductSystem
   SummandIdx : ∀ (p : ℕ), KunnethTuple nVec p → Type*
   [fintypeIdx : ∀ (p : ℕ) (pv : KunnethTuple nVec p), Fintype (SummandIdx p pv)]
   slots : ∀ (p : ℕ) (pv : KunnethTuple nVec p), SummandIdx p pv → ℕ
+  /-- Per-factor Floccari–Fu summand where `q_f = min(p_f, 2n_f - p_f)` encodes the factorwise
+      algebraic Hard Lefschetz degree reduction applied on each Künneth factor before level
+      expansion. -/
   summand :
     ∀ (p : ℕ) (pv : KunnethTuple nVec p) (a : SummandIdx p pv),
       FactorwiseFloccariFuSummand nVec
@@ -1451,12 +1461,12 @@ theorem realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic
 /-- Concrete arithmetic separations certifying strict improvements of Factorwise Hard Lefschetz
 over Paper 226 Theorem C (`paper226MultisetCost`) and Paper 227 Theorem 1:
 1. Equal-dimension products at `r = 22` (`E(X) = ℚ`, `ρ(X) = 1`): `m = 3` (`31 ≤ n ≤ 35`),
-   `m = 4` (`18 ≤ n ≤ 20`), `m = 5` (`12 ≤ n ≤ 14`) satisfy `capacityConstrainedOnset = ⊤` while
-   `paper226MultisetCost ≤ ↑(n * m)`;
-2. Real-multiplication equal-dimension square at `d = 5` (`E(X) = ℚ(√2)`, `r = 10`, `ρ(X) = 13`;
-   Paper 227 Cor. 3 covers `X` alone, while applying Thm. 1's pooled threshold to `X^2` stops at
-   `n ≤ 4`): `n = 5, m = 2` satisfies `capacityConstrainedOnset ![5, 5] 5 = ⊤` while
-   `paper226MultisetCost 5 2 5 = ↑9 ≤ ↑10`;
+   `m = 4` (`18 ≤ n ≤ 20`), `m = 5` (`12 ≤ n ≤ 14`), `m = 7` (`7 ≤ n ≤ 9`), and `m = 10`
+   (`4 ≤ n ≤ 5`) satisfy `capacityConstrainedOnset = ⊤` while `paper226MultisetCost ≤ ↑(n * m)`;
+2. Real-multiplication equal-dimension square at `d = 5` (`E(X) = ℚ(√2)`, `r = 10`, `ρ(X) = 13`,
+   applicable geometrically when the `E`-action on `T(X)` is realized by algebraic correspondences,
+   as assumed in Paper 227 Theorem 1; cf. Paper 226 Remark 4.2): `n = 5, m = 2` satisfies
+   `capacityConstrainedOnset ![5, 5] 5 = ⊤` while `paper226MultisetCost 5 2 5 = ↑9 ≤ ↑10`;
 3. Mixed-dimension capacity thresholds at `r = 22` (applicable geometrically under the additional
    hypothesis of algebraic cross-dimension transcendental correspondences; Paper 226 Theorem C
    gives no mixed-dimension baseline): `capacityConstrainedOnset ![145, 10, 2] 22 = ⊤` and
@@ -1471,6 +1481,12 @@ theorem concrete_factorwiseHardLefschetz_improvements_over_paper226_and_227 :
     (∀ n ∈ Finset.Icc 12 14,
       capacityConstrainedOnset (fun _ : Fin 5 => n) 22 = ⊤ ∧
       paper226MultisetCost n 5 22 ≤ ((n * 5 : ℕ) : WithTop ℕ)) ∧
+    (∀ n ∈ Finset.Icc 7 9,
+      capacityConstrainedOnset (fun _ : Fin 7 => n) 22 = ⊤ ∧
+      paper226MultisetCost n 7 22 ≤ ((n * 7 : ℕ) : WithTop ℕ)) ∧
+    (∀ n ∈ Finset.Icc 4 5,
+      capacityConstrainedOnset (fun _ : Fin 10 => n) 22 = ⊤ ∧
+      paper226MultisetCost n 10 22 ≤ ((n * 10 : ℕ) : WithTop ℕ)) ∧
     (capacityConstrainedOnset (fun _ : Fin 2 => 5) 5 = ⊤ ∧
       paper226MultisetCost 5 2 5 = ((9 : ℕ) : WithTop ℕ) ∧
       paper226MultisetCost 5 2 5 ≤ ((10 : ℕ) : WithTop ℕ)) ∧
@@ -1486,7 +1502,7 @@ theorem concrete_factorwiseHardLefschetz_improvements_over_paper226_and_227 :
           (Nat.lt_iff_add_one_le.mp (Nat.lt_of_not_ge hGt))
       omega
     · exact (triangularNum_le_iff_le_maxStaircaseParts k n).mp hLe
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n hn
     have hnIcc := Finset.mem_Icc.mp hn
     have hPair := capacityConstrainedOnset_const_eq_and_ge_paper226
@@ -1516,6 +1532,26 @@ theorem concrete_factorwiseHardLefschetz_improvements_over_paper226_and_227 :
     refine ⟨(partitionOnsetHalfDegree_eq_top_iff n 5 22).mpr hSpec.1, ?_⟩
     by_contra hGt
     exact hSpec.2 ((paper226_allDegrees_criterion_iff_freePolynomialDeterminantFree n 5 22).mp
+      (lt_of_not_ge hGt))
+  · intro n hn
+    have hnIcc := Finset.mem_Icc.mp hn
+    have hPair := capacityConstrainedOnset_const_eq_and_ge_paper226
+      (n := n) (m := 7) (r := 22) (by decide) (by decide) (by omega)
+    rw [hPair.1]
+    have hSpec := concrete_veryGeneral_and_realMultiplication_improvements.2.2.2.1 n hn
+    refine ⟨(partitionOnsetHalfDegree_eq_top_iff n 7 22).mpr hSpec.1, ?_⟩
+    by_contra hGt
+    exact hSpec.2 ((paper226_allDegrees_criterion_iff_freePolynomialDeterminantFree n 7 22).mp
+      (lt_of_not_ge hGt))
+  · intro n hn
+    have hnIcc := Finset.mem_Icc.mp hn
+    have hPair := capacityConstrainedOnset_const_eq_and_ge_paper226
+      (n := n) (m := 10) (r := 22) (by decide) (by decide) (by omega)
+    rw [hPair.1]
+    have hSpec := concrete_veryGeneral_and_realMultiplication_improvements.2.2.2.2.1 n hn
+    refine ⟨(partitionOnsetHalfDegree_eq_top_iff n 10 22).mpr hSpec.1, ?_⟩
+    by_contra hGt
+    exact hSpec.2 ((paper226_allDegrees_criterion_iff_freePolynomialDeterminantFree n 10 22).mp
       (lt_of_not_ge hGt))
   · have hPair := capacityConstrainedOnset_const_eq_and_ge_paper226
       (n := 5) (m := 2) (r := 5) (by decide) (by decide) (by decide)
