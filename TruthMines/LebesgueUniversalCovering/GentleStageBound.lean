@@ -67,7 +67,7 @@ theorem isoStageCover_stageDeepNegativeKnot {K₀ : Set Plane} (hK₀ : IsConsta
   have hprev :
       IsoStageCover
         (collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++
-          [hUtPlane, hSlantFivePlane, hSlantOnePlane]) stageDeepNegativeKnotCert.b0Layers) K₀ := by
+          [hUtPlane, hSlant5Plane, hSlantOnePlane]) stageDeepNegativeKnotCert.b0Layers) K₀ := by
     rw [stageDeepNegativeKnot_collect_eq]
     exact isoStageCover_stageNegativeKnotAnchor hK₀
   have hnext := verifyTelescopedStage_sound autoPlanes_valid stageDeepNegativeKnot_valid hprev
@@ -78,7 +78,7 @@ theorem isoStageCover_stageSlightNegativeKnot {K₀ : Set Plane} (hK₀ : IsCons
   have hprev :
       IsoStageCover
         (collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++
-          [hUtPlane, hSlantFivePlane, hSlantOnePlane]) stageSlightNegativeKnotCert.b0Layers) K₀ := by
+          [hUtPlane, hSlant5Plane, hSlantOnePlane]) stageSlightNegativeKnotCert.b0Layers) K₀ := by
     rw [stageSlightNegativeKnot_collect_eq]
     exact isoStageCover_stageDeepNegativeKnot hK₀
   have hnext := verifyTelescopedStage_sound autoPlanes_valid stageSlightNegativeKnot_valid hprev
@@ -89,7 +89,7 @@ theorem isoStageCover_stageGentlePositiveKnot {K₀ : Set Plane} (hK₀ : IsCons
   have hprev :
       IsoStageCover
         (collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++
-          [hUtPlane, hSlantFivePlane, hSlantOnePlane]) stageGentlePositiveKnotCert.b0Layers) K₀ := by
+          [hUtPlane, hSlant5Plane, hSlantOnePlane]) stageGentlePositiveKnotCert.b0Layers) K₀ := by
     rw [stageGentlePositiveKnot_collect_eq]
     exact isoStageCover_stageSlightNegativeKnot hK₀
   have hnext := verifyTelescopedStage_sound autoPlanes_valid stageGentlePositiveKnot_valid hprev

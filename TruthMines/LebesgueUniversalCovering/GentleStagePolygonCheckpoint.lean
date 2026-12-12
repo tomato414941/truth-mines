@@ -28,7 +28,7 @@ open MeasureTheory
 /-- The accumulated half-plane list produced through Stage 5 (`StageGentlePositiveKnot`). -/
 abbrev gentleAccumulatedStagePlanes : List RatHalfPlane :=
   (((((((autoWavePrimary ++ autoWaveSecondary) ++
-    [hUtPlane, hSlantFivePlane, hSlantOnePlane]) ++
+    [hUtPlane, hSlant5Plane, hSlantOnePlane]) ++
     baselineFanPlanes) ++
     stageNegativeKnotAnchorCutPlanes) ++
     stageDeepNegativeKnotCutPlanes) ++

@@ -208,15 +208,15 @@ def toSegsTurbo (s : SegsT) : SegsTurbo :=
   ⟨toSegSpecTurbo s.s0, toSegSpecTurbo s.s1, toSegSpecTurbo s.s2, toSegSpecTurbo s.s3,
    toSegSpecTurbo s.s4, toSegSpecTurbo s.s5, toSegSpecTurbo s.s6, toSegSpecTurbo s.s7⟩
 
-def withStrictNatFive {α : Type} (n : Nat) (k : Nat → α) : α :=
+def withStrictNat5 {α : Type} (n : Nat) (k : Nat → α) : α :=
   if Nat.ble n (nat_lit 1) then
     if Nat.beq n (nat_lit 0) then k (nat_lit 0) else k (nat_lit 1)
   else if Nat.ble n (nat_lit 3) then
     if Nat.beq n (nat_lit 2) then k (nat_lit 2) else k (nat_lit 3)
   else k (nat_lit 4)
 
-private theorem withStrictNatFive_fin (v : Fin 5) {α : Type} (k : Nat → α) :
-    withStrictNatFive v.val k = k v.val := by
+private theorem withStrictNat5_fin (v : Fin 5) {α : Type} (k : Nat → α) :
+    withStrictNat5 v.val k = k v.val := by
   match v with
   | ⟨0, _⟩ | ⟨1, _⟩ | ⟨2, _⟩ | ⟨3, _⟩ | ⟨4, _⟩ => rfl
   | ⟨_ + 5, h⟩ => omega
@@ -224,7 +224,7 @@ private theorem withStrictNatFive_fin (v : Fin 5) {α : Type} (k : Nat → α) :
 def withStrictSegTurbo {α : Type} (s : SegSpec) (k : SegSpecTurbo → α) : α :=
   match s with
   | ⟨v, x, y, dx, dy⟩ =>
-    withStrictNatFive v.val fun v' =>
+    withStrictNat5 v.val fun v' =>
     strictInt x fun x' => strictInt y fun y' =>
     strictInt dx fun dx' => strictInt dy fun dy' =>
       k ⟨v', x', y', dx', dy'⟩
@@ -235,7 +235,7 @@ private theorem withStrictSegTurbo_eq {α : Type} (s : SegSpec) (k : SegSpecTurb
   | mk v x y dx dy =>
     unfold withStrictSegTurbo toSegSpecTurbo
     dsimp only
-    rw [withStrictNatFive_fin]
+    rw [withStrictNat5_fin]
     simp only [strictInt_eq]
 
 def withStrictSegsTurbo {α : Type} (s : SegsT) (k : SegsTurbo → α) : α :=

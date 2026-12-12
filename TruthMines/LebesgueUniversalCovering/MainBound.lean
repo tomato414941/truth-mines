@@ -1,17 +1,19 @@
 import TruthMines.LebesgueUniversalCovering.GentleStageBound
-import TruthMines.LebesgueUniversalCovering.StageFinalPositiveKnot
-import TruthMines.LebesgueUniversalCovering.FinalCoverInclusion
-import TruthMines.LebesgueUniversalCovering.TightFinalPolygonCheckpoint
 
 /-!
-# Six-Stage Upper Bounds (`< 844087 / 1000000` and `< 8440869555 / 10000000000`) for Lebesgue's Universal Covering Problem
+# Five-Stage Upper Bound (`< 8440875 / 10000000 = 0.8440875`) for Lebesgue's Universal Covering Problem
 
-Completes the six-stage corner-cut chain (`StageBaselineExclusion` through `StageFinalPositiveKnot`)
-in pure Lean 4 (`0` `sorry`, `0` `native_decide`, standard axioms only), certifying both:
-* `finalUniversalCoverPolygon`: an explicit `196`-sided rational convex universal cover of planar
-  Lebesgue measure `< 844087 / 1000000` (`42204347804820286807 / 50000000000000000000 ≈ 0.8440869560964`).
-* `tightFinalUniversalCoverPolygon`: the exact `196`-sided active-plane polygon of the six-stage
-  configuration, of planar Lebesgue measure `< 8440869555 / 10000000000` (`0.844086955492462…`).
+Exports the top-level universal covering existence theorems and infimal-constant upper bounds from
+the five-stage corner-cut chain (`StageBaselineExclusion` through `StageGentlePositiveKnot`) in
+pure Lean 4 (`0` `sorry`, `0` `native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only):
+* `gentleUniversalCoverPolygon`: an explicit `196`-sided rational convex universal cover of planar
+  Lebesgue measure `< 8440875 / 10000000 = 0.8440875` (`0.844087487354400…`), strictly improving on
+  Philip Gibbs (`2018`, `0.8440935944`) and Ali Uyar (`Dec 2026`,
+  `168817577271531 / 200000000000000 = 0.844087886357655`).
+* `gentleLeftCutUniversalCoverPolygon` (`< 844087651 / 1000000000`) and
+  `gentleRightCutUniversalCoverPolygon` (`< 844087803 / 1000000000`): two single-cut `196`-sided
+  rational convex universal covers whose fixed-coordinate convex hull has `197`-vertex area
+  `> 8440880122 / 10000000000` (`GentleDisjunctiveHullObstruction`).
 -/
 
 set_option autoImplicit false
@@ -20,77 +22,57 @@ namespace TruthMines.LebesgueUniversalCovering
 
 open MeasureTheory Set
 
-/-- Every compact convex body `K₀` of constant width `1` admits a planar rigid motion into the
-accumulated six-stage half-plane configuration `finalAccumulatedStagePlanes`. -/
-theorem isoStageCover_stageFinalPositiveKnot {K₀ : Set Plane} (hK₀ : IsConstantWidthOne K₀) :
-    IsoStageCover finalAccumulatedStagePlanes K₀ := by
-  have hprev :
-      IsoStageCover
-        (collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++
-          [hUtPlane, hSlantFivePlane, hSlantOnePlane]) stageFinalPositiveKnotCert.b0Layers) K₀ := by
-    rw [stageFinalPositiveKnot_collect_eq]
-    exact isoStageCover_stageGentlePositiveKnot hK₀
-  have hnext := verifyTelescopedStage_sound autoPlanes_valid stageFinalPositiveKnot_valid hprev
-  rwa [stageFinalPositiveKnot_collect_eq] at hnext
-
-/-- `finalUniversalCoverPolygon` covers every planar subset of diameter at most `1` under
-Euclidean isometries. -/
-theorem isUniversalCover_finalUniversalCoverPolygon :
-    IsUniversalCover finalUniversalCoverPolygon :=
-  (isUniversalCover_iff_forall_constantWidthOne finalUniversalCoverPolygon).mpr
-    fun _ hK₀ => isoStageCover_subset_finalUniversalCoverPolygon
-      (isoStageCover_stageFinalPositiveKnot hK₀)
-
-/-- **Sub-`0.844087` Convex Universal Cover Theorem**:
+/-- **Five-Stage Convex Universal Cover Theorem (`< 8440875 / 10000000 = 0.8440875`)**:
 There exists a convex planar universal cover for sets of diameter at most `1` with two-dimensional
-Lebesgue measure strictly less than `844087 / 1000000`. -/
-theorem exists_convex_universal_cover_lt_bound :
+Lebesgue measure strictly less than `8440875 / 10000000`. -/
+theorem exists_convex_universal_cover_lt_gentle_bound :
     ∃ C : Set (EuclideanSpace ℝ (Fin 2)),
       Convex ℝ C ∧
       IsUniversalCover C ∧
-      volume C < ENNReal.ofReal (844087 / 1000000 : ℝ) :=
-  ⟨finalUniversalCoverPolygon,
-   convex_finalUniversalCoverPolygon,
-   isUniversalCover_finalUniversalCoverPolygon,
-   volume_finalUniversalCoverPolygon_lt⟩
+      volume C < ENNReal.ofReal (8440875 / 10000000 : ℝ) :=
+  ⟨gentleUniversalCoverPolygon,
+   convex_gentleUniversalCoverPolygon,
+   isUniversalCover_gentleUniversalCoverPolygon,
+   volume_gentleUniversalCoverPolygon_lt⟩
 
-/-- `tightFinalUniversalCoverPolygon` covers every planar subset of diameter at most `1` under
-Euclidean isometries. -/
-theorem isUniversalCover_tightFinalUniversalCoverPolygon :
-    IsUniversalCover tightFinalUniversalCoverPolygon :=
-  (isUniversalCover_tightFinalUniversalCoverPolygon_of_stage
-    fun _ hK₀ => isoStageCover_stageFinalPositiveKnot hK₀).2.1
-
-/-- **Tightened Six-Stage Convex Universal Cover Theorem (`< 8440869555 / 10000000000`)**:
-There exists a convex planar universal cover for sets of diameter at most `1` with two-dimensional
-Lebesgue measure strictly less than `8440869555 / 10000000000 = 0.8440869555`. -/
-theorem exists_convex_universal_cover_lt_tight_bound :
+/-- **Single-Cut Entry-1 Convex Universal Cover Theorem (`< 844087651 / 1000000000`)**:
+There exists a single-cut `196`-sided convex planar universal cover for sets of diameter at most `1`
+with two-dimensional Lebesgue measure strictly less than `844087651 / 1000000000`. -/
+theorem exists_convex_universal_cover_lt_left_single_cut_bound :
     ∃ C : Set (EuclideanSpace ℝ (Fin 2)),
       Convex ℝ C ∧
       IsUniversalCover C ∧
-      volume C < ENNReal.ofReal (8440869555 / 10000000000 : ℝ) :=
-  ⟨tightFinalUniversalCoverPolygon,
-   convex_tightFinalUniversalCoverPolygon,
-   isUniversalCover_tightFinalUniversalCoverPolygon,
-   volume_tightFinalUniversalCoverPolygon_lt⟩
+      volume C < ENNReal.ofReal (844087651 / 1000000000 : ℝ) :=
+  ⟨gentleLeftCutUniversalCoverPolygon,
+   convex_gentleLeftCutUniversalCoverPolygon,
+   isUniversalCover_gentleLeftCutUniversalCoverPolygon,
+   volume_gentleLeftCutUniversalCoverPolygon_lt⟩
 
-theorem convexLebesgueUniversalCoverConstant_lt_sub_millionth :
-    convexLebesgueUniversalCoverConstant < ENNReal.ofReal (844087 / 1000000 : ℝ) :=
-  lt_of_le_of_lt
-    (convexLebesgueUniversalCoverConstant_le_of_cover
-      convex_finalUniversalCoverPolygon isUniversalCover_finalUniversalCoverPolygon)
-    volume_finalUniversalCoverPolygon_lt
+/-- **Single-Cut Entry-0 Convex Universal Cover Theorem (`< 844087803 / 1000000000`)**:
+There exists a single-cut `196`-sided convex planar universal cover for sets of diameter at most `1`
+with two-dimensional Lebesgue measure strictly less than `844087803 / 1000000000`. -/
+theorem exists_convex_universal_cover_lt_right_single_cut_bound :
+    ∃ C : Set (EuclideanSpace ℝ (Fin 2)),
+      Convex ℝ C ∧
+      IsUniversalCover C ∧
+      volume C < ENNReal.ofReal (844087803 / 1000000000 : ℝ) :=
+  ⟨gentleRightCutUniversalCoverPolygon,
+   convex_gentleRightCutUniversalCoverPolygon,
+   isUniversalCover_gentleRightCutUniversalCoverPolygon,
+   volume_gentleRightCutUniversalCoverPolygon_lt⟩
 
-theorem convexLebesgueUniversalCoverConstant_lt_tight_bound :
-    convexLebesgueUniversalCoverConstant < ENNReal.ofReal (8440869555 / 10000000000 : ℝ) :=
-  lt_of_le_of_lt
-    (convexLebesgueUniversalCoverConstant_le_of_cover
-      convex_tightFinalUniversalCoverPolygon isUniversalCover_tightFinalUniversalCoverPolygon)
-    volume_tightFinalUniversalCoverPolygon_lt
-
-theorem lebesgueUniversalCoverConstant_lt_tight_bound :
-    lebesgueUniversalCoverConstant < ENNReal.ofReal (8440869555 / 10000000000 : ℝ) :=
+/-- Lebesgue's universal covering constant (over arbitrary planar sets) is strictly less than
+`8440875 / 10000000 = 0.8440875`. -/
+theorem lebesgueUniversalCoverConstant_lt_gentle_bound :
+    lebesgueUniversalCoverConstant < ENNReal.ofReal (8440875 / 10000000 : ℝ) :=
   lt_of_le_of_lt lebesgueUniversalCoverConstant_le_convex
-    convexLebesgueUniversalCoverConstant_lt_tight_bound
+    convexLebesgueUniversalCoverConstant_lt_gentle_bound
+
+/-- Lebesgue's universal covering constant is strictly below Philip Gibbs's `2018` upper bound
+(`0.844093594386…`). -/
+theorem lebesgueUniversalCoverConstant_lt_gibbs_bound :
+    lebesgueUniversalCoverConstant < ENNReal.ofReal (8440935943 / 10000000000 : ℝ) := by
+  refine lt_trans lebesgueUniversalCoverConstant_lt_gentle_bound ?_
+  exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr (by norm_num)
 
 end TruthMines.LebesgueUniversalCovering

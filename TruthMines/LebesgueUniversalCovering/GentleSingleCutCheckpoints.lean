@@ -22,7 +22,7 @@ open MeasureTheory
 /-- Accumulated Stage 4 half-planes augmented with the single stage-five entry-0 single-cut `196`-gon checkpoint half-plane. -/
 abbrev gentleRightCutAccumulatedStagePlanes : List RatHalfPlane :=
   (((((((autoWavePrimary ++ autoWaveSecondary) ++
-    [hUtPlane, hSlantFivePlane, hSlantOnePlane]) ++
+    [hUtPlane, hSlant5Plane, hSlantOnePlane]) ++
     baselineFanPlanes) ++
     stageNegativeKnotAnchorCutPlanes) ++
     stageDeepNegativeKnotCutPlanes) ++
@@ -696,7 +696,7 @@ theorem isUniversalCover_gentleRightCutUniversalCoverPolygon_of_stage
 /-- Accumulated Stage 4 half-planes augmented with the single stage-five entry-1 single-cut `196`-gon checkpoint half-plane. -/
 abbrev gentleLeftCutAccumulatedStagePlanes : List RatHalfPlane :=
   (((((((autoWavePrimary ++ autoWaveSecondary) ++
-    [hUtPlane, hSlantFivePlane, hSlantOnePlane]) ++
+    [hUtPlane, hSlant5Plane, hSlantOnePlane]) ++
     baselineFanPlanes) ++
     stageNegativeKnotAnchorCutPlanes) ++
     stageDeepNegativeKnotCutPlanes) ++

@@ -1,10 +1,5 @@
 import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotContext
-import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotBaselineBatchAlphaAlpha
-import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotBaselineBatchAlphaBeta
-import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotAnchorBatchAlphaAlpha
-import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotDiagonalBatchAlphaAlpha
-import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotAnchorApexPairJoin
-import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotDiagonalApexPairJoin
+import TruthMines.LebesgueUniversalCovering.StageDeepNegativeKnotJobs
 set_option autoImplicit false
 namespace TruthMines.LebesgueUniversalCovering
 
@@ -40,8 +35,8 @@ private def sideWitsData : List SideChoicesWitness := [
   ⟨⟨1, 0, (qmk 999999999999999934361807 1000000000000000000000000), (qmk 62499999999999995897613 62500000000000000000000), (qmk 999999999999999999999999 1000000000000000000000000), (qmk 1000000000000000000000001 1000000000000000000000000)⟩, ⟨2, 2, (qmk 999999999999999934361807 1000000000000000000000000), (qmk 62499999999999995897613 62500000000000000000000), (qmk 200292738569965219467889 200000000000000000000000), (qmk 500731846424913048692267 500000000000000000000000)⟩, ⟨4, 2, (qmk 999999999999999934361807 1000000000000000000000000), (qmk 62499999999999995897613 62500000000000000000000), (qmk 252187575102648663443681 250000000000000000000000), (qmk 1008750300410594653914509 1000000000000000000000000)⟩, ⟨8, 2, (qmk 999999999999999934361807 1000000000000000000000000), (qmk 62499999999999995897613 62500000000000000000000), (qmk 4160820662704900862623 4000000000000000000000), (qmk 208041033135245043199389 200000000000000000000000)⟩⟩,
   ⟨⟨1, 0, (qmk 1000000000000000008628637 1000000000000000000000000), (qmk 500000000000000004314319 500000000000000000000000), (qmk 999999999999999999999999 1000000000000000000000000), (qmk 1000000000000000000000001 1000000000000000000000000)⟩, ⟨2, 2, (qmk 1000000000000000008628637 1000000000000000000000000), (qmk 500000000000000004314319 500000000000000000000000), (qmk 125149205741826927427909 125000000000000000000000), (qmk 500596822967307709734099 500000000000000000000000)⟩, ⟨4, 2, (qmk 1000000000000000008628637 1000000000000000000000000), (qmk 500000000000000004314319 500000000000000000000000), (qmk 1007140655499066017510513 1000000000000000000000000), (qmk 503570327749533008824743 500000000000000000000000)⟩, ⟨8, 2, (qmk 1000000000000000008628637 1000000000000000000000000), (qmk 500000000000000004314319 500000000000000000000000), (qmk 206580160371294683408541 200000000000000000000000), (qmk 1032900801856473417381601 1000000000000000000000000)⟩⟩
 ]
-private theorem side_ok : verifySideChoicesTable ([hUtPlane, hSlantFivePlane, hSlantOnePlane] ++ stageDeepNegativeKnotFanPlanes) sideWitsData stageDeepNegativeKnotSideTable = true := by decide +kernel
-private abbrev pCur_0 : List RatHalfPlane := ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlantFivePlane, hSlantOnePlane])
+private theorem side_ok : verifySideChoicesTable ([hUtPlane, hSlant5Plane, hSlantOnePlane] ++ stageDeepNegativeKnotFanPlanes) sideWitsData stageDeepNegativeKnotSideTable = true := by decide +kernel
+private abbrev pCur_0 : List RatHalfPlane := ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlant5Plane, hSlantOnePlane])
 private def r0ExplicitSegs : List ((ℚ × ℚ) × (ℚ × ℚ)) := [
   (((qmk (-29999801) 7193809332057749), (qmk 37816570903656133713755679582565 67123397907384757796059527363399)), ((qmk (-61396058351701625279122427) 114716853872147787457419604830), (qmk 12921304747559131879112720785 22943370774429557491483920966))),
   (((qmk (-61396058351701625279122427) 114716853872147787457419604830), (qmk 12921304747559131879112720785 22943370774429557491483920966)), ((qmk (-184133545321534776726787999) 114716853872147577738031443446), (qmk 64559047781092711336110256533 114716853872147577738031443446))),
@@ -377,12 +372,12 @@ private theorem r1_grid_exp : verifyRectGrid stageDeepNegativeKnot_baseB0_1 (lea
 private theorem r1_grid_ok : verifyRectGrid stageDeepNegativeKnot_baseB0_1 (leafPlacementFn stageDeepNegativeKnotSideTable stageDeepNegativeKnot_baseB0_1) (List.zip stageNegativeKnotAnchorFailVerts stageNegativeKnotAnchorFailVerts.tail) (List.zip stageDeepNegativeKnotFailVerts stageDeepNegativeKnotFailVerts.tail) rowsB0_1 = true := by
   rw [r1_zip_eq, stageDeepNegativeKnot_kf_zip_eq]; exact r1_grid_exp
 private noncomputable def layerB0_1 : TelescopedB0Layer := ⟨stageNegativeKnotAnchorCutPlanes, stageNegativeKnotAnchorFailVerts, rCrossL_1, rCrossR_1, stageDeepNegativeKnot_baseB0_1, baseWitsB0_1, rowsB0_1⟩
-abbrev stageDeepNegativeKnotPrevCoverPlanes : List RatHalfPlane := ((((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlantFivePlane, hSlantOnePlane]) ++ baselineFanPlanes) ++ stageNegativeKnotAnchorCutPlanes)
+abbrev stageDeepNegativeKnotPrevCoverPlanes : List RatHalfPlane := ((((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlant5Plane, hSlantOnePlane]) ++ baselineFanPlanes) ++ stageNegativeKnotAnchorCutPlanes)
 private noncomputable def b0LayersData : List TelescopedB0Layer := [layerB0_0, layerB0_1]
-private theorem collect_b0_eq : collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlantFivePlane, hSlantOnePlane]) b0LayersData = stageDeepNegativeKnotPrevCoverPlanes := rfl
+private theorem collect_b0_eq : collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlant5Plane, hSlantOnePlane]) b0LayersData = stageDeepNegativeKnotPrevCoverPlanes := rfl
 private theorem r0_base_ok : verifyBasePlanes pCur_0 stageDeepNegativeKnotPrevCoverPlanes stageDeepNegativeKnot_baseB0_0.toList baseWitsB0_0 = true := by decide +kernel
 private theorem r1_base_ok : verifyBasePlanes pCur_1 stageDeepNegativeKnotPrevCoverPlanes stageDeepNegativeKnot_baseB0_1.toList baseWitsB0_1 = true := by decide +kernel
-private theorem b0_all_ok : verifyTelescopedB0 stageDeepNegativeKnotPrevCoverPlanes (List.zip stageDeepNegativeKnotFailVerts stageDeepNegativeKnotFailVerts.tail) stageDeepNegativeKnotSideTable ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlantFivePlane, hSlantOnePlane]) b0LayersData = true := by
+private theorem b0_all_ok : verifyTelescopedB0 stageDeepNegativeKnotPrevCoverPlanes (List.zip stageDeepNegativeKnotFailVerts stageDeepNegativeKnotFailVerts.tail) stageDeepNegativeKnotSideTable ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlant5Plane, hSlantOnePlane]) b0LayersData = true := by
   dsimp only [b0LayersData, layerB0_0, layerB0_1, verifyTelescopedB0]
   have hg0 := r0_grid_ok; unfold leafPlacementFn at hg0; have hg1 := r1_grid_ok; unfold leafPlacementFn at hg1
   rw [r0_cross_ok, r0_base_ok, hg0, r1_cross_ok, r1_base_ok, hg1]; rfl
@@ -724,7 +719,7 @@ private def subsetWitsData : List (List (Nat × ℚ)) := [
   [(183, (qmk 1 1))],
   [(184, (qmk 1 1))]
 ]
-private theorem sub_ok : verifyPolySubset (((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlantFivePlane, hSlantOnePlane]) ++ stageDeepNegativeKnotFanPlanes) (stageDeepNegativeKnotPrevCoverPlanes ++ stageDeepNegativeKnotCutPlanes) subsetWitsData = true := by decide +kernel
+private theorem sub_ok : verifyPolySubset (((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlant5Plane, hSlantOnePlane]) ++ stageDeepNegativeKnotFanPlanes) (stageDeepNegativeKnotPrevCoverPlanes ++ stageDeepNegativeKnotCutPlanes) subsetWitsData = true := by decide +kernel
 private def kCrossLData : List (Nat × ℚ × ℚ) := [
   (182, (qmk 6548029915194817500000000000000 143396820552414262756242286279), (qmk 6522379690228290000000000000000 143396820552414262756242286279)),
   (174, (qmk 1255760231402539311835100712450040298519976322500000000000000 85392792616899874315463612746897899697605767022198080566651), (qmk 1240351435656758394340779707705061130478844002500000000000000 85392792616899874315463612746897899697605767022198080566651))
@@ -738,7 +733,7 @@ private def ffWitsData : List FirstFailureSegWit := [
   ⟨[(qmk 0 1), (qmk 2740000 100018769), (qmk 0 1), (qmk 99981231 100018769)], [(qmk 0 1), (qmk 2740000 100018769), (qmk 0 1), (qmk 99981231 100018769)], (qmk 1000000000000000081 1000000000000000000), [(qmk 177681945994553971109410959626584601 400000000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 179185048251513183908088848317722443 200000000000000000000000000000000000)], [(qmk 177681945994553971109410959626584601 400000000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 179185048251513183908088848317722443 200000000000000000000000000000000000)], ((qmk (-992561663563) 1000000000000), (qmk (-61894460017) 500000000000)), (qmk 2755229743657539215756345796953850339943233345103522394590929 5735872822096570510249691451160000000000000000000000000000000), (qmk 40010045792488347 40000000000000000), [(qmk 7781529646500311267615807060193 20000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 36859123019404048763804101798373 40000000000000000000000000000000)], [(qmk 7781529646500311267615807060193 20000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 36859123019404048763804101798373 40000000000000000000000000000000)], [(1, (qmk 3845963773694354613 1000000000000000000)), (0, (qmk 187870160260937081 40000000000000000))]⟩,
   ⟨[(qmk 0 1), (qmk 2740000 100018769), (qmk 0 1), (qmk 99981231 100018769)], [(qmk 0 1), (qmk 2740000 100018769), (qmk 0 1), (qmk 99981231 100018769)], (qmk 1000000000000000081 1000000000000000000), [(qmk 177681945994553971109410959626584601 400000000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 179185048251513183908088848317722443 200000000000000000000000000000000000)], [(qmk 177681945994553971109410959626584601 400000000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 179185048251513183908088848317722443 200000000000000000000000000000000000)], ((qmk (-49752481040667) 50000000000000), (qmk (-10547352679177) 100000000000000)), (qmk 364775740876021426768397177303791467903167421917082660093040293 754384038556349448103027509623000000000000000000000000000000000), (qmk 125078001459006193 125000000000000000), [(qmk 1624728227113034312158268935971833 4000000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 1828950026092620678601626608935957 2000000000000000000000000000000000)], [(qmk 1624728227113034312158268935971833 4000000000000000000000000000000000), (qmk 0 1), (qmk 0 1), (qmk 1828950026092620678601626608935957 2000000000000000000000000000000000)], [(1, (qmk 4513812295055065999 1000000000000000000)), (0, (qmk 2685432508959730273 500000000000000000))]⟩
 ]
-private theorem ff_ok : verifyFirstFailureChain hUtPlane hSlantFivePlane hSlantOnePlane (qmk 25000000000000001 25000000000000000) (qmk 199999999999999997 200000000000000000) stageDeepNegativeKnotFailVerts ffWitsData = true := by decide +kernel
+private theorem ff_ok : verifyFirstFailureChain hUtPlane hSlant5Plane hSlantOnePlane (qmk 25000000000000001 25000000000000000) (qmk 199999999999999997 200000000000000000) stageDeepNegativeKnotFailVerts ffWitsData = true := by decide +kernel
 noncomputable def stageDeepNegativeKnotCert : TelescopedStageCert := {
   cutPlanes := stageDeepNegativeKnotCutPlanes
   subsetWits := subsetWitsData
@@ -755,11 +750,11 @@ noncomputable def stageDeepNegativeKnotCert : TelescopedStageCert := {
   baseWitsB1 := baseWitsB1Data
   rowsB1 := rowsB1Data
 }
-theorem stageDeepNegativeKnot_valid : verifyTelescopedStage hUtPlane hSlantFivePlane hSlantOnePlane (autoWavePrimary ++ autoWaveSecondary) stageDeepNegativeKnotFanPlanes stageDeepNegativeKnotCert = true := by
+theorem stageDeepNegativeKnot_valid : verifyTelescopedStage hUtPlane hSlant5Plane hSlantOnePlane (autoWavePrimary ++ autoWaveSecondary) stageDeepNegativeKnotFanPlanes stageDeepNegativeKnotCert = true := by
   unfold verifyTelescopedStage stageDeepNegativeKnotCert; dsimp only
   rw [collect_b0_eq]
   change (verifyPolySubset _ _ _ && verifySideChoicesTable _ _ _ && verifyChainCrossing _ _ _ _ _ && verifyFirstFailureChain _ _ _ _ _ _ _ && verifyTelescopedB0 _ _ _ _ _ && verifyBasePlanes _ _ _ _ && verifyUpperTriGrid _ (leafPlacementFn stageDeepNegativeKnotSideTable stageDeepNegativeKnot_baseB1) _ _) = true
   rw [sub_ok, side_ok, kcross_ok, ff_ok, b0_all_ok, b1_base_ok, b1_grid_ok]; rfl
 abbrev stageDeepNegativeKnotCoverPlanes : List RatHalfPlane := stageDeepNegativeKnotPrevCoverPlanes ++ stageDeepNegativeKnotCutPlanes
-theorem stageDeepNegativeKnot_collect_eq : collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlantFivePlane, hSlantOnePlane]) stageDeepNegativeKnotCert.b0Layers = stageDeepNegativeKnotPrevCoverPlanes := rfl
+theorem stageDeepNegativeKnot_collect_eq : collectB0Planes ((autoWavePrimary ++ autoWaveSecondary) ++ [hUtPlane, hSlant5Plane, hSlantOnePlane]) stageDeepNegativeKnotCert.b0Layers = stageDeepNegativeKnotPrevCoverPlanes := rfl
 end TruthMines.LebesgueUniversalCovering

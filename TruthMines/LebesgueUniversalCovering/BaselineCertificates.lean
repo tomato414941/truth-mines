@@ -15,9 +15,9 @@ def leafPlacementFn (st : List SideChoices) (bp : Array (ℤ × ℤ × ℤ))
   verifyPlacementLeaf segs st bp b act c
 
 def hUtPlane : RatHalfPlane := rhp (qmk (-4989982256569733) 5000000000000000) (qmk (-632699230659369) 10000000000000000) (qmk 5074507529509287 10000000000000000)
-def hSlantFivePlane : RatHalfPlane := rhp (qmk (-4260014735216359) 5000000000000000) (qmk (-5235369884063397) 10000000000000000) (qmk 1000000000000001 2000000000000000)
+def hSlant5Plane : RatHalfPlane := rhp (qmk (-4260014735216359) 5000000000000000) (qmk (-5235369884063397) 10000000000000000) (qmk 1000000000000001 2000000000000000)
 def hSlantOnePlane : RatHalfPlane := rhp (qmk 8793978053023251 10000000000000000) (qmk (-2380438510177557) 5000000000000000) (qmk 2500000000000003 5000000000000000)
-def nFiveLo : ℚ := (qmk 25000000000000001 25000000000000000)
+def n5Lo : ℚ := (qmk 25000000000000001 25000000000000000)
 def nOneLo : ℚ := (qmk 62499999999999999 62500000000000000)
 
 def autoWavePrimary : List RatHalfPlane := [
@@ -372,7 +372,7 @@ def autoWitsSecondary : List AutoPlaneWit := [
 ]
 
 theorem autoPlanes_valid :
-    verifyAutoPlanes hSlantFivePlane hSlantOnePlane nFiveLo nOneLo
+    verifyAutoPlanes hSlant5Plane hSlantOnePlane n5Lo nOneLo
       autoWavePrimary autoWaveSecondary autoWitsPrimary autoWitsSecondary = true := by decide +kernel
 
 def prop10CertData : Prop10Cert := {
@@ -400,7 +400,7 @@ def prop10CertData : Prop10Cert := {
 }
 
 theorem prop10_valid :
-    verifyProp10 hUtPlane hSlantFivePlane hSlantOnePlane
+    verifyProp10 hUtPlane hSlant5Plane hSlantOnePlane
       (autoWavePrimary ++ autoWaveSecondary) prop10CertData = true := by decide +kernel
 
 def finalBoundingPlanes : List RatHalfPlane := [
