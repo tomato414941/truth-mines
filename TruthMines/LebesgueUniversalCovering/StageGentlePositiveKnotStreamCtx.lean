@@ -1,5 +1,6 @@
 import TruthMines.LebesgueUniversalCovering.StreamTreeCert
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering.StreamCert
 noncomputable section
 
@@ -408,6 +409,8 @@ def stageGentlePositiveKnot_actJ_4 : Pool32 PlaneJ := mkActPool32 [⟨(.ofNat (n
 def stageGentlePositiveKnot_actJ_5 : Pool32 PlaneJ := mkActPool32 [⟨(.negSucc (nat_lit 1672289020)), (.negSucc (nat_lit 9859180970)), (.ofNat (nat_lit 47192422900000000000))⟩]
 def stageGentlePositiveKnot_actJ_6 : Pool32 PlaneJ := mkActPool32 [⟨(.ofNat (nat_lit 1672289021)), (.ofNat (nat_lit 9859180971)), (.ofNat (nat_lit 52809824440000000000))⟩]
 def stageGentlePositiveKnot_actJ_7 : Pool32 PlaneJ := mkActPool32 [⟨(.negSucc (nat_lit 1672289020)), (.negSucc (nat_lit 9859180970)), (.ofNat (nat_lit 47190175560000000000))⟩]
+
+theorem stageGentlePositiveKnot_sd_ok : checkSideDeckNat stageGentlePositiveKnot_sideDeck = true := by decide +kernel
 
 end
 end TruthMines.LebesgueUniversalCovering.StreamCert

@@ -1735,5 +1735,12 @@ def verifyStreamTree (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (bp : Bas
     (bandJ (checkSegsJ segs) (checkSideDeckNat sd))
     (verifyJNode useSym segs sd bp (decodeJNode dict ws) bInit actInit actLenInit)
 
+def verifyStreamJNode (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (bp : BasePool128)
+    (bInit : BoxJ) (actInit : Pool32 PlaneJ) (actLenInit : Nat)
+    (nd : JNode) : Bool :=
+  bandJ
+    (bandJ (checkSegsJ segs) (checkSideDeckNat sd))
+    (verifyJNode useSym segs sd bp nd bInit actInit actLenInit)
+
 end
 end TruthMines.LebesgueUniversalCovering.StreamCert

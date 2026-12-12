@@ -1,6 +1,7 @@
 import TruthMines.LebesgueUniversalCovering.HyperTreeCert
 import TruthMines.LebesgueUniversalCovering.StageSlightNegativeKnotContext
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering
 
 def stageGentlePositiveKnotFanPlanes : List RatHalfPlane := [

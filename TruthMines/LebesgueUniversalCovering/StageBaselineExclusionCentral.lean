@@ -1,5 +1,6 @@
 import TruthMines.LebesgueUniversalCovering.StageBaselineExclusionContext
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering
 
 private def s0_10_10_segs : Fin 8 → SegSpec := mkPairSegs s0_sQi_10 s0_sYm_10

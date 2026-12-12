@@ -8,6 +8,7 @@ recursion `verifyLoopStar` that avoids repeated `Array` indexing during kernel r
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 
 namespace TruthMines.LebesgueUniversalCovering
 

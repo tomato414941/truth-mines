@@ -1,5 +1,6 @@
 import TruthMines.LebesgueUniversalCovering.BaselineCertificates
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering
 
 def baselineFanPlanes : List RatHalfPlane := [

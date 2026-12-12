@@ -1,5 +1,6 @@
 import TruthMines.LebesgueUniversalCovering.StreamTreeCert
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering.StreamCert
 noncomputable section
 
@@ -117,6 +118,8 @@ def stageDeepNegativeKnot_boxJ_8 : BoxJ := ⟨⟨(.ofNat (nat_lit 2581238402)), 
 def stageDeepNegativeKnot_boxJ_9 : BoxJ := ⟨⟨(.ofNat (nat_lit 0)), (.ofNat (nat_lit 5162476804))⟩, ⟨(.ofNat (nat_lit 7296211472)), (.ofNat (nat_lit 7342718116))⟩, ⟨(.ofNat (nat_lit 7298231923)), (.ofNat (nat_lit 7344800550))⟩, ⟨(.ofNat (nat_lit 0)), (.ofNat (nat_lit 2674546510))⟩, ⟨(.ofNat (nat_lit 5084134992)), (.ofNat (nat_lit 5171336994))⟩⟩
 def stageDeepNegativeKnot_boxJ_10 : BoxJ := ⟨⟨(.ofNat (nat_lit 0)), (.ofNat (nat_lit 5349093020))⟩, ⟨(.ofNat (nat_lit 7296211472)), (.ofNat (nat_lit 7344759582))⟩, ⟨(.ofNat (nat_lit 7296182225)), (.ofNat (nat_lit 7344800550))⟩, ⟨(.ofNat (nat_lit 2674546510)), (.ofNat (nat_lit 5349093020))⟩, ⟨(.ofNat (nat_lit 4996932990)), (.ofNat (nat_lit 5171336994))⟩⟩
 def stageDeepNegativeKnot_boxJ_11 : BoxJ := ⟨⟨(.ofNat (nat_lit 0)), (.ofNat (nat_lit 5349093020))⟩, ⟨(.ofNat (nat_lit 7296211472)), (.ofNat (nat_lit 7344759582))⟩, ⟨(.ofNat (nat_lit 7296182225)), (.ofNat (nat_lit 7344800550))⟩, ⟨(.ofNat (nat_lit 0)), (.ofNat (nat_lit 5349093020))⟩, ⟨(.ofNat (nat_lit 5171336994)), (.ofNat (nat_lit 5345740998))⟩⟩
+
+theorem stageDeepNegativeKnot_sd_ok : checkSideDeckNat stageDeepNegativeKnot_sideDeck = true := by decide +kernel
 
 end
 end TruthMines.LebesgueUniversalCovering.StreamCert

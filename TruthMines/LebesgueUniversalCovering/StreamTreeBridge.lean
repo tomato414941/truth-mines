@@ -5045,4 +5045,43 @@ theorem streamTree_root_sound
     verifyWarpNode useSym segs st bp initBoxT .empty (nat_lit 0) (decodeBlitzTree dict ws) = true :=
   streamTree_sound (actList := []) hSegs hSd hBp hBox rfl rfl rfl h
 
+theorem streamJNode_sound
+    {useSym : Bool} {segs : SegsT} {st : List SideChoices}
+    {bp act : PTree (ℤ × ℤ × ℤ)} {b : BoxT} {actLen : Nat}
+    {actList : List (ℤ × ℤ × ℤ)}
+    {segsJ : StreamCert.SegsJ} {sdJ : StreamCert.SideDeckNat} {bpJ : StreamCert.BasePool128}
+    {bJ : StreamCert.BoxJ} {actJ : StreamCert.Pool32 StreamCert.PlaneJ}
+    {nd : StreamCert.JNode}
+    (hSegs : toSegsJ segs = segsJ)
+    (hSd : toSideDeckNat st = sdJ)
+    (hBp : toBasePool128 bp = bpJ)
+    (hBox : toBoxJ b = bJ)
+    (hActW : actPTreeOfList actList = act)
+    (hActJ : StreamCert.mkActPool32 (actList.map toPlaneJ) = actJ)
+    (hActLen : decide (actList.length ≤ 4095) = true)
+    (h : StreamCert.verifyStreamJNode useSym segsJ sdJ bpJ bJ actJ actLen nd = true) :
+    verifyWarpNode useSym segs st bp b act actLen (jNodeToBlitz nd) = true := by
+  subst hSegs hSd hBp hBox hActW hActJ
+  unfold StreamCert.verifyStreamJNode at h
+  simp only [bandJ_eq, Bool.and_eq_true] at h
+  rcases h with ⟨⟨_, hSdChk⟩, hNode⟩
+  rw [verifyWarpNode_unfold]
+  exact verifyJNodeRec_sound (sideDeckRel_of_eq st (toSideDeckNat st) rfl hSdChk) bp
+    nd b _ _ actLen
+    (planePoolRel_actList actList (of_decide_eq_true hActLen)) hNode
+
+theorem streamJNode_root_sound
+    {useSym : Bool} {segs : SegsT} {st : List SideChoices}
+    {bp : PTree (ℤ × ℤ × ℤ)}
+    {segsJ : StreamCert.SegsJ} {sdJ : StreamCert.SideDeckNat} {bpJ : StreamCert.BasePool128}
+    {bJ : StreamCert.BoxJ}
+    {nd : StreamCert.JNode}
+    (hSegs : toSegsJ segs = segsJ)
+    (hSd : toSideDeckNat st = sdJ)
+    (hBp : toBasePool128 bp = bpJ)
+    (hBox : toBoxJ initBoxT = bJ)
+    (h : StreamCert.verifyStreamJNode useSym segsJ sdJ bpJ bJ StreamCert.pool32Empty (nat_lit 0) nd = true) :
+    verifyWarpNode useSym segs st bp initBoxT .empty (nat_lit 0) (jNodeToBlitz nd) = true :=
+  streamJNode_sound (actList := []) hSegs hSd hBp hBox rfl rfl rfl h
+
 end TruthMines.LebesgueUniversalCovering

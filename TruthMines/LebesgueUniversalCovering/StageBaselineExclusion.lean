@@ -3,6 +3,7 @@ import TruthMines.LebesgueUniversalCovering.StageBaselineExclusionWest
 import TruthMines.LebesgueUniversalCovering.StageBaselineExclusionCentral
 import TruthMines.LebesgueUniversalCovering.StageBaselineExclusionSouth
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering
 
 private def crossL0 : List (Nat × ℚ × ℚ) := [

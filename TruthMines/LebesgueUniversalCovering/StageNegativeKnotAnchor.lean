@@ -1,6 +1,7 @@
 import TruthMines.LebesgueUniversalCovering.FastTreeCert
 import TruthMines.LebesgueUniversalCovering.StageBaselineExclusion
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering
 
 def stageNegativeKnotAnchorFanPlanes : List RatHalfPlane := [

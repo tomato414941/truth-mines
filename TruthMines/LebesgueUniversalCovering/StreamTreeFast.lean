@@ -1922,6 +1922,32 @@ def verifyStreamPathFastNoSd (path : List Bool)
   bandJ (checkSegsJ segs)
     (verifyJNodePathF useSym segs sd bp path (decodeJNodeF dict ws) bInit actInit actLenInit)
 
+def verifyJNodePathFastNoSd (path : List Bool)
+    (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (bp : BasePool128)
+    (bInit : BoxJ) (actInit : Pool32 PlaneJ) (actLenInit : Nat)
+    (nd : JNode) : Bool :=
+  bandJ (checkSegsJ segs)
+    (verifyJNodePathF useSym segs sd bp path nd bInit actInit actLenInit)
+
+theorem verifyJNodePathF_join (pfx : List Bool)
+    (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (bp : BasePool128)
+    (b : BoxJ) (act : Pool32 PlaneJ) (actLen : Nat) (nd : JNode)
+    (hF : verifyJNodePathF useSym segs sd bp (pfx ++ [false]) nd b act actLen = true)
+    (hT : verifyJNodePathF useSym segs sd bp (pfx ++ [true]) nd b act actLen = true) :
+    verifyJNodePathF useSym segs sd bp pfx nd b act actLen = true :=
+  verifyJNodePathF_pair useSym segs sd bp pfx nd b act actLen hF hT
+
+theorem verifyStreamJNodeFast_intro
+    (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (bp : BasePool128)
+    (bInit : BoxJ) (actInit : Pool32 PlaneJ) (actLenInit : Nat) (nd : JNode)
+    (hSd : checkSideDeckNat sd = true)
+    (hSeg : checkSegsJ segs = true)
+    (hNd : verifyJNodePathF useSym segs sd bp [] nd bInit actInit actLenInit = true) :
+    verifyStreamJNode useSym segs sd bp bInit actInit actLenInit nd = true := by
+  unfold verifyStreamJNode
+  rw [hSeg, hSd, ← verifyJNodeF_eq]
+  exact hNd
+
 private theorem bandJ_intro {a b : Bool} (ha : a = true) (hb : b = true) : bandJ a b = true := by
   rw [ha, hb]; rfl
 
@@ -1981,6 +2007,44 @@ theorem verifyStreamPath8_ok (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (
   have h0 := verifyJNodePathF_pair useSym segs sd bp [false] _ _ _ _ h00 h01
   have h1 := verifyJNodePathF_pair useSym segs sd bp [true] _ _ _ _ h10 h11
   exact bandJ_intro (bandJ_left h000) (verifyJNodePathF_pair useSym segs sd bp [] _ _ _ _ h0 h1)
+
+theorem verifyStreamPath16_ok (useSym : Bool) (segs : SegsJ) (sd : SideDeckNat) (bp : BasePool128)
+    (bInit : BoxJ) (actInit : Pool32 PlaneJ) (actLenInit : Nat)
+    (dict : PTreeJ PlaneJ) (ws : List Nat)
+    (hSd : checkSideDeckNat sd = true)
+    (h0000 : verifyStreamPathFastNoSd [false, false, false, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0001 : verifyStreamPathFastNoSd [false, false, false, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0010 : verifyStreamPathFastNoSd [false, false, true, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0011 : verifyStreamPathFastNoSd [false, false, true, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0100 : verifyStreamPathFastNoSd [false, true, false, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0101 : verifyStreamPathFastNoSd [false, true, false, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0110 : verifyStreamPathFastNoSd [false, true, true, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h0111 : verifyStreamPathFastNoSd [false, true, true, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1000 : verifyStreamPathFastNoSd [true, false, false, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1001 : verifyStreamPathFastNoSd [true, false, false, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1010 : verifyStreamPathFastNoSd [true, false, true, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1011 : verifyStreamPathFastNoSd [true, false, true, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1100 : verifyStreamPathFastNoSd [true, true, false, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1101 : verifyStreamPathFastNoSd [true, true, false, true] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1110 : verifyStreamPathFastNoSd [true, true, true, false] useSym segs sd bp bInit actInit actLenInit dict ws = true)
+    (h1111 : verifyStreamPathFastNoSd [true, true, true, true] useSym segs sd bp bInit actInit actLenInit dict ws = true) :
+    verifyStreamTree useSym segs sd bp bInit actInit actLenInit dict ws = true := by
+  apply verifyStreamFastNoSd_ok useSym segs sd bp bInit actInit actLenInit dict ws hSd
+  have h000 := verifyJNodePathF_pair useSym segs sd bp [false, false, false] _ _ _ _ (bandJ_right h0000) (bandJ_right h0001)
+  have h001 := verifyJNodePathF_pair useSym segs sd bp [false, false, true] _ _ _ _ (bandJ_right h0010) (bandJ_right h0011)
+  have h010 := verifyJNodePathF_pair useSym segs sd bp [false, true, false] _ _ _ _ (bandJ_right h0100) (bandJ_right h0101)
+  have h011 := verifyJNodePathF_pair useSym segs sd bp [false, true, true] _ _ _ _ (bandJ_right h0110) (bandJ_right h0111)
+  have h100 := verifyJNodePathF_pair useSym segs sd bp [true, false, false] _ _ _ _ (bandJ_right h1000) (bandJ_right h1001)
+  have h101 := verifyJNodePathF_pair useSym segs sd bp [true, false, true] _ _ _ _ (bandJ_right h1010) (bandJ_right h1011)
+  have h110 := verifyJNodePathF_pair useSym segs sd bp [true, true, false] _ _ _ _ (bandJ_right h1100) (bandJ_right h1101)
+  have h111 := verifyJNodePathF_pair useSym segs sd bp [true, true, true] _ _ _ _ (bandJ_right h1110) (bandJ_right h1111)
+  have h00 := verifyJNodePathF_pair useSym segs sd bp [false, false] _ _ _ _ h000 h001
+  have h01 := verifyJNodePathF_pair useSym segs sd bp [false, true] _ _ _ _ h010 h011
+  have h10 := verifyJNodePathF_pair useSym segs sd bp [true, false] _ _ _ _ h100 h101
+  have h11 := verifyJNodePathF_pair useSym segs sd bp [true, true] _ _ _ _ h110 h111
+  have h0 := verifyJNodePathF_pair useSym segs sd bp [false] _ _ _ _ h00 h01
+  have h1 := verifyJNodePathF_pair useSym segs sd bp [true] _ _ _ _ h10 h11
+  exact bandJ_intro (bandJ_left h0000) (verifyJNodePathF_pair useSym segs sd bp [] _ _ _ _ h0 h1)
 
 end
 end TruthMines.LebesgueUniversalCovering.StreamCert

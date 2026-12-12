@@ -20,6 +20,7 @@ bound `168817577271531 / 200000000000000 = 0.844087886357655`.
 -/
 
 set_option autoImplicit false
+set_option Elab.async false
 
 namespace TruthMines.LebesgueUniversalCovering
 

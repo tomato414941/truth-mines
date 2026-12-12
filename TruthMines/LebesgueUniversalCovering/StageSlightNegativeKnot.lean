@@ -1,6 +1,7 @@
 import TruthMines.LebesgueUniversalCovering.StageSlightNegativeKnotContext
 import TruthMines.LebesgueUniversalCovering.StageSlightNegativeKnotJobs
 set_option autoImplicit false
+set_option Elab.async false
 namespace TruthMines.LebesgueUniversalCovering
 
 private def sideWitsData : List SideChoicesWitness := [
