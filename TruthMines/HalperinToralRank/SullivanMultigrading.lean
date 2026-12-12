@@ -17,7 +17,7 @@ exterior CDGA `(HalperinCDGA s m, cdgaDiff s m)` and proves:
    internal Lie `ℤ^r`-multigrading `G_L` on `HalperinLie s m` with identical multivariable Laurent
    Euler polynomial `cdgaEulerPoly G_C hG.1 = eulerPoly G_L hGL.1`.
 4. **Finite `(5, 15)` strict deficit and infinite-family `(h², 4 h³ - h²)` exponential deficit on
-   `HalperinCDGA`**: `cdgaMultigrading_deficit_five_fifteen` and
+   `HalperinCDGA`**: `cdgaMultigrading_deficit_5_15` and
    `infinite_family_cdgaMultigrading_exponential_deficit`.
 -/
 
@@ -745,7 +745,7 @@ theorem card_eq_one_iff_monomCohomDeg_mem (s m : ℕ) (S : Finset (GenIdx s m)) 
         · have hge3 : 3 ≤ S.card := by omega
           have hge9 : 9 ≤ monomCohomDeg s m S := by
             have hle : ∑ _i ∈ S, 3 ≤ ∑ i ∈ S, genCohomDeg s m i :=
-              Finset.sum_le_sum fun i _ => genCohomDeg_ge_three s m i
+              Finset.sum_le_sum fun i _ => genCohomDeg_ge_3 s m i
             rw [Finset.sum_const, smul_eq_mul] at hle
             unfold monomCohomDeg
             omega
@@ -773,7 +773,7 @@ theorem cdgaDegSubmodule_le_wordOneSubmodule (s m : ℕ) {k : ℕ}
   refine hf S ?_
   rcases hk with rfl | rfl | rfl <;> omega
 
-theorem sum_projCohomDeg_three_five_seven_of_mem {s m : ℕ} {x : HalperinCDGA s m}
+theorem sum_projCohomDeg_3_5_7_of_mem {s m : ℕ} {x : HalperinCDGA s m}
     (hx : x ∈ wordOneSubmodule s m) :
     projCohomDeg s m 3 x + projCohomDeg s m 5 x + projCohomDeg s m 7 x = x := by
   ext S
@@ -915,7 +915,7 @@ theorem exists_homogeneous_wordOne_basis {s m r : ℕ}
             projCohomDeg s m 7 (∑ α ∈ S_G, multiProj G_C hG.1 α x.1) := by
           rw [Finset.sum_add_distrib, Finset.sum_add_distrib, map_sum, map_sum, map_sum]
         rw [hsum_proj, sum_multiProj_gradingSupport G_C hG.1 x.1]
-        exact sum_projCohomDeg_three_five_seven_of_mem x.2
+        exact sum_projCohomDeg_3_5_7_of_mem x.2
       map_add' := fun f g => by
         apply Subtype.ext
         change (∑ p : Idx1, ((f p).1 + (g p).1)) = (∑ p : Idx1, (f p).1) + (∑ p : Idx1, (g p).1)
@@ -2352,14 +2352,14 @@ theorem cdgaEulerPoly_norm_of_cdgaMultigrading {s m r : ℕ}
 /-- **Finite `(5, 15)` All-Multigrading Strict Deficit on `HalperinCDGA 5 15`**:
 For *every* `r : ℕ` and *every* compatible `ℤ^r`-multigrading `G_C` of `(HalperinCDGA 5 15, cdgaDiff 5 15)`,
 `laurentL1Norm (cdgaEulerPoly G_C hG.1) < 2 ^ dim_ℚ Z(HalperinLie 5 15)`. -/
-theorem cdgaMultigrading_deficit_five_fifteen {r : ℕ}
+theorem cdgaMultigrading_deficit_5_15 {r : ℕ}
     (G_C : (Fin r → ℤ) → Submodule ℚ (HalperinCDGA 5 15))
     (hG : IsCDGAMultigrading G_C) :
     laurentL1Norm (cdgaEulerPoly G_C hG.1) <
       2 ^ Module.finrank ℚ (LieAlgebra.center ℚ (HalperinLie 5 15)) := by
   rcases cdgaMultigrading_induces_lieMultigrading G_C hG with ⟨G_L, hGL, hEq⟩
   rw [hEq]
-  exact lieMultigrading_deficit_five_fifteen G_L hGL
+  exact lieMultigrading_deficit_5_15 G_L hGL
 
 /-- **Infinite-Family `(h², 4 h³ - h²)` All-Multigrading Exponential Deficit on `HalperinCDGA` (`h ≥ 3`)**:
 For every `h ≥ 3`, every `r : ℕ`, and every compatible `ℤ^r`-multigrading `G_C` of

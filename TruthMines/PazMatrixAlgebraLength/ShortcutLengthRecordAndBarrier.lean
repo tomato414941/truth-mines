@@ -17,8 +17,8 @@ This module establishes:
    $$\ell(S) \le 2n \log_2 n - 2n \log_2 \log_2 n + \frac{3}{2}n +
      6 \frac{n \log_2 \log_2 n}{\log_2 n}.$$
 3. **Adversarial Lower-Bound Barriers for Two-Branch Rank-Descent Games**
-   (`exists_adversary_gt_three_halves_n_unsharpened`, `exists_adversary_gt_one_n_sharpened`,
-   and `exists_adversary_shitov_cutoff_gt_three_n`):
+   (`exists_adversary_gt_3_div_2_n_unsharpened`, `exists_adversary_gt_1_n_sharpened`,
+   and `exists_adversary_shitov_cutoff_gt_3_n`):
    on every dimension `n = 2 ^ (2 ^ u)` (`u ≥ 3`), there exists a valid transition adversary
    forcing **every** adaptive finite-depth strategy tree `t : DescentTree` to pay strictly more
    than `2 n log₂ n - 2 n log₂ log₂ n + (3 / 2) n` from the unsharpened Claim-11 state `(n / 2, 4)`
@@ -102,7 +102,7 @@ theorem irreducible_shortcut_bound_of_branches {K : Type*} [Field K] [IsAlgClose
         have hHalfLog : 2 * binLog (m : ℝ) ≤ 2 * L - 2 := by
           have hTwoMR : 2 * (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hTwoMLe
           have hMono := binLog_mono (by positivity) hTwoMR
-          rw [binLog_mul (by norm_num) hmPosReal, binLog_two, ← hLdef] at hMono
+          rw [binLog_mul (by norm_num) hmPosReal, binLog_2, ← hLdef] at hMono
           linarith
         obtain ⟨hTauGtTwo, hOneC, hOneB, hOneA⟩ := hBranchesOne m hmLeR hTwoMLe
         set r : ℝ := (m : ℝ) with hrDef
@@ -149,7 +149,7 @@ theorem irreducible_shortcut_bound_of_branches {K : Type*} [Field K] [IsAlgClose
               rw [hrDef]; exact_mod_cast (le_of_lt hTwoHBLt)
             have hLogHB : binLog (HB.rank : ℝ) ≤ binLog r - 1 := by
               have hM := binLog_mono (by positivity) hTwoHBReal
-              rw [binLog_mul (by norm_num) hHBPosReal, binLog_two] at hM
+              rw [binLog_mul (by norm_num) hHBPosReal, binLog_2] at hM
               linarith
             have hkHBLe : (k : ℝ) * (HB.rank : ℝ) ≤ 2 * (n : ℝ) := by
               have hCast : ((k : ℝ) + 1) * (HB.rank : ℝ) ≤ 2 * (n : ℝ) := by
@@ -306,20 +306,20 @@ theorem irreducible_shortcut_bound_of_branches {K : Type*} [Field K] [IsAlgClose
 
 /-- Irreducible asymptotic length bound over `[IsAlgClosed K]` when `16 ≤ binLog (n : ℝ)`. -/
 theorem subsetLength_irreducible_algClosed_le_asymptotic {K : Type*} [Field K] [IsAlgClosed K]
-    {n : ℕ} (hn : 6 ≤ n) (hLogSixteen : 16 ≤ binLog (n : ℝ))
+    {n : ℕ} (hn : 6 ≤ n) (hLog16 : 16 ≤ binLog (n : ℝ))
     {S : Set (Matrix (Fin n) (Fin n) K)} (hIrr : IsIrreducibleMatrixSet K S) :
     (subsetLength K S : ℝ) ≤ asymptoticShortcutLengthBound n := by
   set L : ℝ := binLog (n : ℝ) with hLdef
   set B : ℝ := 2 * L - 2 * binLog L with hBdef
   set R : ℝ := B - (3 / 2 : ℝ) with hRdef
   set target : ℝ := B + (3 / 2 : ℝ) + 6 * binLog L / L with hTargetDef
-  have hFourLogLeL : 4 * binLog L ≤ L := four_mul_binLog_le_of_sixteen_le hLogSixteen
+  have hFourLogLeL : 4 * binLog L ≤ L := four_mul_binLog_le_of_16_le hLog16
   have hLogLNonneg : 0 ≤ binLog L := by
-    have : 4 ≤ binLog L := by rw [← binLog_sixteen]; exact binLog_mono (by norm_num) hLogSixteen
+    have : 4 ≤ binLog L := by rw [← binLog_16]; exact binLog_mono (by norm_num) hLog16
     linarith
   have hBge : 24 ≤ B := by linarith [hBdef]
   have hPosTerm : 0 ≤ 6 * binLog L / L := div_nonneg (by linarith) (by linarith)
-  obtain ⟨hAZero, hAOne⟩ := asymptotic_all_branches_le hLogSixteen
+  obtain ⟨hAZero, hAOne⟩ := asymptotic_all_branches_le hLog16
   dsimp only at hAZero hAOne
   have hMain := irreducible_shortcut_bound_of_branches hn hIrr
     (R := R) (target := target)
@@ -339,7 +339,7 @@ theorem subsetLength_irreducible_algClosed_le_asymptotic {K : Type*} [Field K] [
       have hHalf : 2 * binLog (rNat : ℝ) ≤ 2 * L - 2 := by
         have hCast : 2 * (rNat : ℝ) ≤ (n : ℝ) := by exact_mod_cast hTwoRLe
         have hM := binLog_mono (by positivity) hCast
-        rw [binLog_mul (by norm_num) hrPos, binLog_two, ← hLdef] at hM
+        rw [binLog_mul (by norm_num) hrPos, binLog_2, ← hLdef] at hM
         linarith
       obtain ⟨hC, hB', hA⟩ := hAOne (rNat : ℝ) (by linarith [hrGtR, hRdef, hBdef]) hHalf
       have hTauGtTwo : 2 < B + (1 / 2 : ℝ) -
@@ -372,9 +372,9 @@ theorem subsetLength_irreducible_algClosed_le_uniform {K : Type*} [Field K] [IsA
     (hIrr : IsIrreducibleMatrixSet K S) :
     (subsetLength K S : ℝ) ≤ uniformShortcutLengthBound n := by
   set L : ℝ := binLog (n : ℝ) with hLdef
-  by_cases hLgtSixteen : 16 ≤ L
-  · have hAsymp := subsetLength_irreducible_algClosed_le_asymptotic hn hLgtSixteen hIrr
-    have hFourLog := four_mul_binLog_le_of_sixteen_le hLgtSixteen
+  by_cases hLgt16 : 16 ≤ L
+  · have hAsymp := subsetLength_irreducible_algClosed_le_asymptotic hn hLgt16 hIrr
+    have hFourLog := four_mul_binLog_le_of_16_le hLgt16
     have hnNonneg : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     have hLpos : 0 < L := by linarith
     have hCompare : asymptoticShortcutLengthBound n ≤ uniformShortcutLengthBound n := by
@@ -385,23 +385,23 @@ theorem subsetLength_irreducible_algClosed_le_uniform {K : Type*} [Field K] [IsA
         nlinarith only [hFourLog, hnNonneg]
       linarith
     exact le_trans hAsymp hCompare
-  · push Not at hLgtSixteen
-    have hLgeFiveHalves : (5 / 2 : ℝ) ≤ L := by
+  · push Not at hLgt16
+    have hLge5Div2 : (5 / 2 : ℝ) ≤ L := by
       have hSixLe : (6 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-      exact le_trans binLog_six_ge (binLog_mono (by norm_num) hSixLe)
+      exact le_trans binLog_6_ge (binLog_mono (by norm_num) hSixLe)
     set B : ℝ := 2 * L - 2 * binLog L with hBdef
     set R : ℝ := max ((4 / 3 : ℝ) * L) (B - (3 / 2 : ℝ)) with hRdef
     set target : ℝ := B + 3 with hTargetDef
     have hBge : L - (3 / 10 : ℝ) ≤ B := by
-      linarith [hBdef, two_mul_binLog_le_add_three_tenths hLgeFiveHalves]
-    have hRgeTenThirds : (10 / 3 : ℝ) ≤ R :=
+      linarith [hBdef, two_mul_binLog_le_add_3_div_10 hLge5Div2]
+    have hRge10Div3 : (10 / 3 : ℝ) ≤ R :=
       le_trans (by linarith : (10 / 3 : ℝ) ≤ (4 / 3 : ℝ) * L) (le_max_left _ _)
     have hRfinish : 1 ≤ (R - 1) * (target - R - 1) := by
       rcases max_choice ((4 / 3 : ℝ) * L) (B - (3 / 2 : ℝ)) with hRL | hRR
       · have hReq : R = (4 / 3 : ℝ) * L := hRdef.trans hRL
         have hGapGe : (11 / 25 : ℝ) ≤ target - R - 1 := by
           rw [hTargetDef, hReq]
-          rcases B_four_piece_lower hLgeFiveHalves with
+          rcases B_four_piece_lower hLge5Div2 with
             ⟨hHi, hBlow⟩ | ⟨hLo, hHi, hBlow⟩ | ⟨hLo, hHi, hBlow⟩ | ⟨hLo, hHi, hBlow⟩ | ⟨hLo, hBlow⟩ <;>
             linarith [hBdef]
         have hRsubGe : (7 / 3 : ℝ) ≤ R - 1 := by linarith
@@ -418,7 +418,7 @@ theorem subsetLength_irreducible_algClosed_le_uniform {K : Type*} [Field K] [IsA
       hRfinish
       (fun rNat hrTwo hrLeR => by
         simpa [← hLdef, ← hBdef, ← hRdef, ← hTargetDef] using
-          uniform_branch_zero_le hLgeFiveHalves hrTwo hrLeR)
+          uniform_branch_0_le hLge5Div2 hrTwo hrLeR)
       (fun rNat hrGtR hTwoRLe => by
         by_cases hnNine : n ≤ 9
         · exfalso
@@ -428,7 +428,7 @@ theorem subsetLength_irreducible_algClosed_le_uniform {K : Type*} [Field K] [IsA
             linarith
           · have hnEight : (8 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 8 ≤ n)
             have hLgeThree : 3 ≤ L := by
-              rw [← binLog_eight, hLdef]
+              rw [← binLog_8, hLdef]
               exact binLog_mono (by norm_num) hnEight
             have hRgeFour : 4 ≤ R :=
               le_trans (by linarith : (4 : ℝ) ≤ (4 / 3 : ℝ) * L) (le_max_left _ _)
@@ -436,13 +436,13 @@ theorem subsetLength_irreducible_algClosed_le_uniform {K : Type*} [Field K] [IsA
             have hrRealFour : (rNat : ℝ) ≤ 4 := by exact_mod_cast hrFour
             linarith
         · have hnTen : (10 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 10 ≤ n)
-          have hLgeThirtyThree : (33 / 10 : ℝ) ≤ L :=
-            le_trans binLog_ten_ge (binLog_mono (by norm_num) hnTen)
+          have hLge33Div10 : (33 / 10 : ℝ) ≤ L :=
+            le_trans binLog_10_ge (binLog_mono (by norm_num) hnTen)
           have hrPos : (0 : ℝ) < (rNat : ℝ) := by linarith
           have hHalf : 2 * binLog (rNat : ℝ) ≤ 2 * L - 2 := by
             have hCast : 2 * (rNat : ℝ) ≤ (n : ℝ) := by exact_mod_cast hTwoRLe
             have hM := binLog_mono (by positivity) hCast
-            rw [binLog_mul (by norm_num) hrPos, binLog_two, ← hLdef] at hM
+            rw [binLog_mul (by norm_num) hrPos, binLog_2, ← hLdef] at hM
             linarith
           have hTauGtTwo : 2 < max ((11 / 10 : ℝ) * L)
               (B + (1 / 2 : ℝ) -
@@ -450,11 +450,11 @@ theorem subsetLength_irreducible_algClosed_le_uniform {K : Type*} [Field K] [IsA
             lt_of_lt_of_le (by linarith : (2 : ℝ) < (11 / 10 : ℝ) * L) (le_max_left _ _)
           exact ⟨hTauGtTwo,
             by simpa [← hLdef, ← hBdef, ← hTargetDef] using
-              uniform_branch_one_c_le hLgeThirtyThree hrGtR,
+              uniform_branch_1_c_le hLge33Div10 hrGtR,
             by simpa [← hLdef, ← hBdef, ← hTargetDef] using
-              uniform_branch_one_b_le hLgeThirtyThree hrGtR,
+              uniform_branch_1_b_le hLge33Div10 hrGtR,
             by simpa [← hLdef, ← hBdef, ← hTargetDef] using
-              uniform_branch_one_a_le hLgeThirtyThree (le_of_lt hLgtSixteen) hrGtR hHalf⟩)
+              uniform_branch_1_a_le hLge33Div10 (le_of_lt hLgt16) hrGtR hHalf⟩)
     have hTargetEq : (n : ℝ) * target = uniformShortcutLengthBound n := by
       unfold uniformShortcutLengthBound
       rw [hTargetDef, hBdef, hLdef]
@@ -469,23 +469,23 @@ theorem sq_pred_le_uniformShortcutLengthBound_small {m : ℕ} (hmLow : 2 ≤ m) 
     ((m * m - 1 : ℕ) : ℝ) ≤ uniformShortcutLengthBound m := by
   have hmCases : m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 := by omega
   rcases hmCases with rfl | rfl | rfl | rfl
-  · norm_num [uniformShortcutLengthBound, binLog_two, binLog_one]
+  · norm_num [uniformShortcutLengthBound, binLog_2, binLog_1]
   · unfold uniformShortcutLengthBound
     push_cast
-    have hThreeGe := two_mul_binLog_three_ge
+    have hThreeGe := two_mul_binLog_3_ge
     have hThreeLeTwo : binLog (3 : ℝ) ≤ 2 := by
-      have := two_mul_binLog_three_le; linarith
+      have := two_mul_binLog_3_le; linarith
     have hLogLog : binLog (binLog (3 : ℝ)) ≤ 1 := by
-      rw [← binLog_two]
+      rw [← binLog_2]
       exact binLog_mono (by linarith) hThreeLeTwo
     linarith
-  · norm_num [uniformShortcutLengthBound, binLog_four, binLog_two]
+  · norm_num [uniformShortcutLengthBound, binLog_4, binLog_2]
   · unfold uniformShortcutLengthBound
     push_cast
-    have hFiveGe := binLog_five_ge
+    have hFiveGe := binLog_5_ge
     have hFiveLe : binLog (5 : ℝ) ≤ (7 / 3 : ℝ) := by
-      have := two_mul_binLog_five_le; linarith
-    have hSevenThirdsLog : binLog (7 / 3 : ℝ) ≤ (5 / 4 : ℝ) := by
+      have := two_mul_binLog_5_le; linarith
+    have h7Div3Log : binLog (7 / 3 : ℝ) ≤ (5 / 4 : ℝ) := by
       unfold binLog
       have hPow : ((7 / 3 : ℝ) ^ (4 : ℕ)) ≤ (2 : ℝ) ^ (5 : ℕ) := by norm_num
       have hLe := Real.logb_le_logb_of_le (b := 2) (by norm_num) (by norm_num) hPow
@@ -493,7 +493,7 @@ theorem sq_pred_le_uniformShortcutLengthBound_small {m : ℕ} (hmLow : 2 ≤ m) 
       push_cast at hLe
       linarith
     have hLogLog : binLog (binLog (5 : ℝ)) ≤ (5 / 4 : ℝ) :=
-      le_trans (binLog_mono (by linarith) hFiveLe) hSevenThirdsLog
+      le_trans (binLog_mono (by linarith) hFiveLe) h7Div3Log
     linarith
 
 theorem inductiveUniformBound_le_uniformShortcutLengthBound {m : ℕ} (hm : 2 ≤ m) :
@@ -502,7 +502,7 @@ theorem inductiveUniformBound_le_uniformShortcutLengthBound {m : ℕ} (hm : 2 �
   split_ifs with hOne hTwo
   · omega
   · subst hTwo
-    norm_num [uniformShortcutLengthBound, binLog_two, binLog_one]
+    norm_num [uniformShortcutLengthBound, binLog_2, binLog_1]
   · exact le_rfl
 
 theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
@@ -531,7 +531,7 @@ theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
   have hLQge : (19 / 12 : ℝ) ≤ LQ := by
     have hThreeLeQ : (3 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hqGeThree
     have hM := binLog_mono (by norm_num) hThreeLeQ
-    linarith [two_mul_binLog_three_ge]
+    linarith [two_mul_binLog_3_ge]
   have hLQleLM : LQ ≤ LM := by
     refine binLog_mono (by exact_mod_cast (by omega : 0 < q)) ?_
     exact_mod_cast (by omega : q ≤ p + q)
@@ -548,10 +548,10 @@ theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
   · subst hpOne
     have hqGeFive : (4 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by omega : 4 ≤ q)
     have hLQgeTwo : 2 ≤ LQ := by
-      rw [← binLog_four, hLQdef]; exact binLog_mono (by norm_num) hqGeFive
+      rw [← binLog_4, hLQdef]; exact binLog_mono (by norm_num) hqGeFive
     have hBgeTwo : 2 ≤ 2 * LQ - 2 * binLog LQ := by
       have hDiff := two_sub_two_binLog_diff_ge (LA := 2) (LB := LQ) (by norm_num) hLQgeTwo
-      rw [binLog_two] at hDiff
+      rw [binLog_2] at hDiff
       have : 0 ≤ (2 - (289 / 100 : ℝ) / 2) * (LQ - 2) :=
         mul_nonneg (by norm_num) (by linarith)
       linarith
@@ -564,10 +564,10 @@ theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
     · subst hpTwo
       have hqGeFour : (4 : ℝ) ≤ (q : ℝ) := by exact_mod_cast (by omega : 4 ≤ q)
       have hLQgeTwo : 2 ≤ LQ := by
-        rw [← binLog_four, hLQdef]; exact binLog_mono (by norm_num) hqGeFour
+        rw [← binLog_4, hLQdef]; exact binLog_mono (by norm_num) hqGeFour
       have hBgeTwo : 2 ≤ 2 * LQ - 2 * binLog LQ := by
         have hDiff := two_sub_two_binLog_diff_ge (LA := 2) (LB := LQ) (by norm_num) hLQgeTwo
-        rw [binLog_two] at hDiff
+        rw [binLog_2] at hDiff
         have : 0 ≤ (2 - (289 / 100 : ℝ) / 2) * (LQ - 2) :=
           mul_nonneg (by norm_num) (by linarith)
         linarith
@@ -591,12 +591,12 @@ theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
       have hLMgeLPplusOne : LP + 1 ≤ LM := by
         have hTwoP : 2 * (p : ℝ) ≤ ((p + q : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 * p ≤ p + q)
         have hM := binLog_mono (by positivity) hTwoP
-        rw [binLog_mul (by norm_num) hpPosReal, binLog_two, ← hLPdef, ← hLMdef] at hM
+        rw [binLog_mul (by norm_num) hpPosReal, binLog_2, ← hLPdef, ← hLMdef] at hM
         linarith
       by_cases hpFour : 4 ≤ p
       · have hFourLeP : (4 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpFour
         have hLPgeTwo : 2 ≤ LP := by
-          rw [← binLog_four, hLPdef]; exact binLog_mono (by norm_num) hFourLeP
+          rw [← binLog_4, hLPdef]; exact binLog_mono (by norm_num) hFourLeP
         have hDiffP := two_sub_two_binLog_diff_ge (by linarith : (3 / 2 : ℝ) ≤ LP)
           (by linarith : LP ≤ LM)
         have hSlopeP : (111 / 200 : ℝ) ≤ 2 - (289 / 100 : ℝ) / LP := by
@@ -610,7 +610,7 @@ theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
       · have hpEqThree : p = 3 := by omega
         subst hpEqThree
         push_cast at hLPdef ⊢
-        have hLPge : (19 / 12 : ℝ) ≤ LP := by rw [hLPdef]; linarith [two_mul_binLog_three_ge]
+        have hLPge : (19 / 12 : ℝ) ≤ LP := by rw [hLPdef]; linarith [two_mul_binLog_3_ge]
         have hSlopeThree : (83 / 475 : ℝ) ≤ 2 - (289 / 100 : ℝ) / LP := by
           have : (289 / 100 : ℝ) / LP ≤ (289 / 100 : ℝ) / (19 / 12 : ℝ) :=
             div_le_div_of_nonneg_left (by norm_num) (by norm_num) hLPge
@@ -629,18 +629,18 @@ theorem inductiveUniformBound_superadditive_of_le {p q : ℕ}
         · have hqGeFour : 4 ≤ q := by omega
           have hSevenLeSum : (7 : ℝ) ≤ ((3 + q : ℕ) : ℝ) := by exact_mod_cast (by omega : 7 ≤ 3 + q)
           have hLMgeSeven : (11 / 4 : ℝ) ≤ LM :=
-            le_trans binLog_seven_ge (binLog_mono (by norm_num) hSevenLeSum)
-          have hLPleTwo : LP ≤ (13 / 8 : ℝ) := by rw [hLPdef]; linarith [two_mul_binLog_three_le]
+            le_trans binLog_7_ge (binLog_mono (by norm_num) hSevenLeSum)
+          have hLPleTwo : LP ≤ (13 / 8 : ℝ) := by rw [hLPdef]; linarith [two_mul_binLog_3_le]
           have hDiffOne := two_sub_two_binLog_diff_ge (LA := LP) (LB := 2)
             (by linarith) (by linarith)
-          rw [binLog_two] at hDiffOne
+          rw [binLog_2] at hDiffOne
           have hGainOne : (249 / 3800 : ℝ) ≤ (2 * (2 : ℝ) - 2 * 1) - (2 * LP - 2 * binLog LP) := by
             have := mul_le_mul hSlopeThree (by linarith : (3 / 8 : ℝ) ≤ 2 - LP)
               (by norm_num) (by linarith)
             linarith
           have hDiffTwo := two_sub_two_binLog_diff_ge (LA := 2) (LB := LM)
             (by norm_num) (by linarith)
-          rw [binLog_two] at hDiffTwo
+          rw [binLog_2] at hDiffTwo
           have hGainTwo : (333 / 800 : ℝ) ≤ (2 * LM - 2 * binLog LM) - (2 * (2 : ℝ) - 2 * 1) := by
             linarith
           nlinarith only [hGainOne, hGainTwo, hBmonoQ, hqNonneg]
@@ -728,7 +728,7 @@ theorem asymptotic_slope_diff_ge {LA LB : ℝ} (hLA : 4 ≤ LA) (hLe : LA ≤ LB
     have := mul_le_mul_of_nonneg_right hSlopeMain (by linarith : 0 ≤ LB - LA)
     linarith
   have hMonoLog : binLog LA ≤ binLog LB := binLog_mono hPosA hLe
-  have hTwoLogA : 2 * binLog LA ≤ LA := two_mul_binLog_le_of_four_le hLA
+  have hTwoLogA : 2 * binLog LA ≤ LA := two_mul_binLog_le_of_4_le hLA
   have hPartTwo : -((3 / 4 : ℝ) * (LB - LA)) ≤ 6 * binLog LB / LB - 6 * binLog LA / LA := by
     rw [div_sub_div _ _ (ne_of_gt hPosB) (ne_of_gt hPosA), le_div_iff₀ (mul_pos hPosB hPosA)]
     have hId : (6 * binLog LB * LA - LB * (6 * binLog LA)) -
@@ -750,23 +750,23 @@ theorem asymptotic_slope_diff_ge {LA LB : ℝ} (hLA : 4 ≤ LA) (hLe : LA ≤ LB
 noncomputable def inductiveAsymptoticBound (m : ℕ) : ℝ :=
   if m < 65536 then inductiveUniformBound m else asymptoticShortcutLengthBound m
 
-theorem binLog_two_pow_sixteen : binLog (65536 : ℝ) = 16 := by
+theorem binLog_2_pow_16 : binLog (65536 : ℝ) = 16 := by
   unfold binLog
   have hPowEq : (65536 : ℝ) = (2 : ℝ) ^ (16 : ℕ) := by norm_num
   rw [hPowEq, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
   norm_num
 
-theorem uniform_le_asymptotic_on_sixteen_to_threshold {m : ℕ}
+theorem uniform_le_asymptotic_on_16_to_threshold {m : ℕ}
     (hmLow : 16 ≤ m) (hmHigh : m ≤ 65536) :
     uniformShortcutLengthBound m ≤ asymptoticShortcutLengthBound m := by
   set L : ℝ := binLog (m : ℝ) with hLdef
   have hLgeFour : 4 ≤ L := by
-    rw [← binLog_sixteen, hLdef]
+    rw [← binLog_16, hLdef]
     exact binLog_mono (by norm_num) (by exact_mod_cast hmLow)
-  have hLleSixteen : L ≤ 16 := by
-    rw [← binLog_two_pow_sixteen, hLdef]
+  have hLle16 : L ≤ 16 := by
+    rw [← binLog_2_pow_16, hLdef]
     exact binLog_mono (by exact_mod_cast (by omega : 0 < m)) (by exact_mod_cast hmHigh)
-  have hFourMul := self_le_four_mul_binLog_on_four_sixteen hLgeFour hLleSixteen
+  have hFourMul := self_le_4_mul_binLog_on_4_16 hLgeFour hLle16
   have hLpos : 0 < L := by linarith
   have hmNonneg : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
   unfold uniformShortcutLengthBound asymptoticShortcutLengthBound
@@ -776,7 +776,7 @@ theorem uniform_le_asymptotic_on_sixteen_to_threshold {m : ℕ}
     nlinarith only [hFourMul, hmNonneg]
   linarith
 
-theorem inductiveAsymptoticBound_le_asymptotic_of_sixteen {m : ℕ} (hm : 16 ≤ m) :
+theorem inductiveAsymptoticBound_le_asymptotic_of_16 {m : ℕ} (hm : 16 ≤ m) :
     inductiveAsymptoticBound m ≤ asymptoticShortcutLengthBound m := by
   unfold inductiveAsymptoticBound
   split_ifs with hLt
@@ -785,7 +785,7 @@ theorem inductiveAsymptoticBound_le_asymptotic_of_sixteen {m : ℕ} (hm : 16 ≤
     have hIndEq : inductiveUniformBound m = uniformShortcutLengthBound m := by
       simp only [inductiveUniformBound, hmNotOne, hmNotTwo, ↓reduceIte]
     rw [hIndEq]
-    exact uniform_le_asymptotic_on_sixteen_to_threshold hm (le_of_lt hLt)
+    exact uniform_le_asymptotic_on_16_to_threshold hm (le_of_lt hLt)
   · exact le_rfl
 
 theorem inductiveAsymptoticBound_superadditive_of_le {p q : ℕ}
@@ -794,18 +794,18 @@ theorem inductiveAsymptoticBound_superadditive_of_le {p q : ℕ}
       inductiveAsymptoticBound (p + q) := by
   have hqGe : 16 ≤ q := by omega
   have hQle : inductiveAsymptoticBound q ≤ asymptoticShortcutLengthBound q :=
-    inductiveAsymptoticBound_le_asymptotic_of_sixteen hqGe
+    inductiveAsymptoticBound_le_asymptotic_of_16 hqGe
   have hSumNotLt : ¬ (p + q < 65536) := by omega
   have hRHS : inductiveAsymptoticBound (p + q) = asymptoticShortcutLengthBound (p + q) := by
     simp only [inductiveAsymptoticBound, hSumNotLt, ↓reduceIte]
   rw [hRHS]
   set LM : ℝ := binLog ((p + q : ℕ) : ℝ) with hLMdef
   set LQ : ℝ := binLog (q : ℝ) with hLQdef
-  have hLMgeSixteen : 16 ≤ LM := by
-    rw [← binLog_two_pow_sixteen, hLMdef]
+  have hLMge16 : 16 ≤ LM := by
+    rw [← binLog_2_pow_16, hLMdef]
     exact binLog_mono (by norm_num) (by exact_mod_cast hSumGe)
   have hLQgeFour : 4 ≤ LQ := by
-    rw [← binLog_sixteen, hLQdef]
+    rw [← binLog_16, hLQdef]
     exact binLog_mono (by norm_num) (by exact_mod_cast hqGe)
   have hLQleLM : LQ ≤ LM :=
     binLog_mono (by exact_mod_cast (by omega : 0 < q)) (by exact_mod_cast (by omega : q ≤ p + q))
@@ -824,10 +824,10 @@ theorem inductiveAsymptoticBound_superadditive_of_le {p q : ℕ}
     have hDiff := asymptotic_slope_diff_ge hLQgeFour hLQleLM
     have : 0 ≤ (211 / 400 : ℝ) * (LM - LQ) := mul_nonneg (by norm_num) (by linarith)
     linarith [hSMdef, hSQdef]
-  have hSMgeTwentyFive : 25 ≤ SM := by
-    have hFourLog := four_mul_binLog_le_of_sixteen_le hLMgeSixteen
+  have hSMge25 : 25 ≤ SM := by
+    have hFourLog := four_mul_binLog_le_of_16_le hLMge16
     have hPos : 0 ≤ 6 * binLog LM / LM := by
-      have : 4 ≤ binLog LM := by rw [← binLog_sixteen]; exact binLog_mono (by norm_num) hLMgeSixteen
+      have : 4 ≤ binLog LM := by rw [← binLog_16]; exact binLog_mono (by norm_num) hLMge16
       exact div_nonneg (by linarith) (by linarith)
     linarith [hSMdef]
   have hqNonneg : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
@@ -841,12 +841,12 @@ theorem inductiveAsymptoticBound_superadditive_of_le {p q : ℕ}
     · subst hpOne
       have : inductiveUniformBound 1 = 0 := by simp [inductiveUniformBound]
       rw [this]; push_cast
-      nlinarith only [hQle, hQform, hSQleSM, hSMgeTwentyFive, hqNonneg]
+      nlinarith only [hQle, hQform, hSQleSM, hSMge25, hqNonneg]
     · by_cases hpTwo : p = 2
       · subst hpTwo
         have : inductiveUniformBound 2 = 3 := by simp [inductiveUniformBound]
         rw [this]; push_cast
-        nlinarith only [hQle, hQform, hSQleSM, hSMgeTwentyFive, hqNonneg]
+        nlinarith only [hQle, hQform, hSQleSM, hSMge25, hqNonneg]
       · have hpThree : 3 ≤ p := by omega
         have hpNotOne : ¬ (p ≤ 1) := by omega
         have hpNotTwo : ¬ (p = 2) := by omega
@@ -854,22 +854,22 @@ theorem inductiveAsymptoticBound_superadditive_of_le {p q : ℕ}
           simp only [inductiveUniformBound, hpNotOne, hpNotTwo, ↓reduceIte]
         rw [hPeq]
         have hLPleFour : binLog (p : ℝ) ≤ 4 := by
-          rw [← binLog_sixteen]
+          rw [← binLog_16]
           exact binLog_mono (by exact_mod_cast (by omega : 0 < p))
             (by exact_mod_cast (by omega : p ≤ 16))
         have hLPgeOne : 1 ≤ binLog (p : ℝ) := by
-          rw [← binLog_two]
+          rw [← binLog_2]
           exact binLog_mono (by norm_num) (by exact_mod_cast (by omega : 2 ≤ p))
         have hLogLogNonneg : 0 ≤ binLog (binLog (p : ℝ)) := by
-          rw [← binLog_one]; exact binLog_mono (by norm_num) hLPgeOne
+          rw [← binLog_1]; exact binLog_mono (by norm_num) hLPgeOne
         have hpRealGe : (3 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpThree
         have hPunifUpper : uniformShortcutLengthBound p ≤ 11 * (p : ℝ) := by
           unfold uniformShortcutLengthBound
           nlinarith only [hLPleFour, hLogLogNonneg, hpRealGe]
-        nlinarith only [hPunifUpper, hpRealGe, hQle, hQform, hSQleSM, hSMgeTwentyFive, hqNonneg]
-  · have hpGeSixteen : 16 ≤ p := by omega
+        nlinarith only [hPunifUpper, hpRealGe, hQle, hQform, hSQleSM, hSMge25, hqNonneg]
+  · have hpGe16 : 16 ≤ p := by omega
     have hPle : inductiveAsymptoticBound p ≤ asymptoticShortcutLengthBound p :=
-      inductiveAsymptoticBound_le_asymptotic_of_sixteen hpGeSixteen
+      inductiveAsymptoticBound_le_asymptotic_of_16 hpGe16
     set LP : ℝ := binLog (p : ℝ) with hLPdef
     set SP : ℝ := 2 * LP - 2 * binLog LP + (3 / 2 : ℝ) + 6 * binLog LP / LP with hSPdef
     have hPform : asymptoticShortcutLengthBound p = (p : ℝ) * SP := by
@@ -877,22 +877,22 @@ theorem inductiveAsymptoticBound_superadditive_of_le {p q : ℕ}
       rw [← hLPdef, hSPdef]
       ring
     have hLPgeFour : 4 ≤ LP := by
-      rw [← binLog_sixteen, hLPdef]
-      exact binLog_mono (by norm_num) (by exact_mod_cast hpGeSixteen)
+      rw [← binLog_16, hLPdef]
+      exact binLog_mono (by norm_num) (by exact_mod_cast hpGe16)
     have hpPosReal : (0 : ℝ) < (p : ℝ) := by exact_mod_cast (by omega : 0 < p)
     have hLMgeLPplusOne : LP + 1 ≤ LM := by
       have hTwoP : 2 * (p : ℝ) ≤ ((p + q : ℕ) : ℝ) :=
         by exact_mod_cast (by omega : 2 * p ≤ p + q)
       have hM := binLog_mono (by positivity) hTwoP
-      rw [binLog_mul (by norm_num) hpPosReal, binLog_two, ← hLPdef, ← hLMdef] at hM
+      rw [binLog_mul (by norm_num) hpPosReal, binLog_2, ← hLPdef, ← hLMdef] at hM
       linarith
     have hDiffP := asymptotic_slope_diff_ge hLPgeFour (by linarith : LP ≤ LM)
     have hGainP : (211 / 400 : ℝ) ≤ SM - SP := by
       have := mul_le_mul_of_nonneg_left (by linarith : (1 : ℝ) ≤ LM - LP)
         (by norm_num : (0 : ℝ) ≤ 211 / 400)
       linarith [hSMdef, hSPdef]
-    have hpSixteenReal : (16 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpGeSixteen
-    nlinarith only [hPle, hPform, hpSixteenReal, hGainP, hQle, hQform, hSQleSM, hqNonneg]
+    have hp16Real : (16 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hpGe16
+    nlinarith only [hPle, hPform, hp16Real, hGainP, hQle, hQform, hSQleSM, hqNonneg]
 
 theorem inductiveAsymptoticBound_superadditive {p q : ℕ}
     (hpPos : 1 ≤ p) (hqPos : 1 ≤ q) (hSumGe : 65536 ≤ p + q) :
@@ -920,10 +920,10 @@ theorem subsetLength_algClosed_le_inductiveAsymptoticBound {K : Type*} [Field K]
         simp only [inductiveAsymptoticBound, hmSmall, ↓reduceIte]
       by_cases hIrr : IsIrreducibleMatrixSet K S
       · rw [hEq]
-        have hLogSixteen : 16 ≤ binLog (m : ℝ) := by
-          rw [← binLog_two_pow_sixteen]
+        have hLog16 : 16 ≤ binLog (m : ℝ) := by
+          rw [← binLog_2_pow_16]
           exact binLog_mono (by norm_num) (by exact_mod_cast hmGe)
-        exact subsetLength_irreducible_algClosed_le_asymptotic (by omega) hLogSixteen hIrr
+        exact subsetLength_irreducible_algClosed_le_asymptotic (by omega) hLog16 hIrr
       · obtain ⟨p, q, Stop, Sbot, hpPos, hqPos, hSum, hRed⟩ :=
           subsetLength_reducible_le S hIrr
         have hRedReal : (subsetLength K S : ℝ) ≤
@@ -946,7 +946,7 @@ theorem subsetLength_le_asymptoticShortcutLengthBound (F : Type*) [Field F]
   exact le_trans
     (subsetLength_algClosed_le_inductiveAsymptoticBound n
       (scalarExtendSet F (AlgebraicClosure F) S))
-    (inductiveAsymptoticBound_le_asymptotic_of_sixteen hn)
+    (inductiveAsymptoticBound_le_asymptotic_of_16 hn)
 
 /-- Strict improvement of our uniform bound (`+ 3n`) over Sprung's July 2026 Theorem A (`+ 5n`)
 for every `n ≥ 2`. -/
@@ -963,11 +963,11 @@ theorem asymptoticShortcutLengthBound_lt_sprungLengthBound {n : ℕ} (hn : 16 �
   unfold asymptoticShortcutLengthBound sprungLengthBound
   have hnPos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hLgeFour : 4 ≤ binLog (n : ℝ) := by
-    rw [← binLog_sixteen]
+    rw [← binLog_16]
     exact binLog_mono (by norm_num) (by exact_mod_cast hn)
   have hLpos : 0 < binLog (n : ℝ) := by linarith
   have hTwoLogL : 2 * binLog (binLog (n : ℝ)) ≤ binLog (n : ℝ) :=
-    two_mul_binLog_le_of_four_le hLgeFour
+    two_mul_binLog_le_of_4_le hLgeFour
   have hDivLe : 6 * (n : ℝ) * binLog (binLog (n : ℝ)) / binLog (n : ℝ) ≤ 3 * (n : ℝ) := by
     rw [div_le_iff₀ hLpos]
     nlinarith only [hTwoLogL, hnPos]
@@ -1039,7 +1039,7 @@ def evalShitovCutoff (n : ℕ) (adv : ℕ → ℕ → StepOutcome)
         else
           evalShitovCutoff n adv shouldStop fuel o.rankB (2 * lam + o.stepLen)
 
-theorem binLog_two_pow_nat (k : ℕ) : binLog ((2 ^ k : ℕ) : ℝ) = (k : ℝ) := by
+theorem binLog_2_pow_nat (k : ℕ) : binLog ((2 ^ k : ℕ) : ℝ) = (k : ℝ) := by
   push_cast
   unfold binLog
   rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
@@ -1155,7 +1155,7 @@ theorem twoPhaseAdversary_valid {u rB : ℕ} (hu : 3 ≤ u)
 (`j ≤ m - u - 2`), either the player stops early during Phase 1 (paying `≥ 4 * m * n`), or reaches
 `(2 * m, lamStar)` with exact potential `(2 * m) * lamStar + 2 ^ j * (2 * m) =
 (2 ^ j * (2 * m)) * lam + 2 * j * n + 2 * m`. -/
-theorem evalDescentTree_phase_one_spine {u rB : ℕ} (hu : 3 ≤ u) :
+theorem evalDescentTree_phase_1_spine {u rB : ℕ} (hu : 3 ≤ u) :
     let m := 2 ^ u
     let n := 2 ^ m
     let adv := twoPhaseAdversary n m rB
@@ -1304,7 +1304,7 @@ theorem two_mul_evalDescentTree_gt_core {u : ℕ} (hu : 3 ≤ u)
     rw [show 2 * (2 ^ s * (2 * 2 ^ u)) = 2 ^ s * 2 ^ (u + 2) by
       rw [Nat.pow_succ', Nat.pow_succ']; ring, ← Nat.pow_add]
     congr 1; omega
-  have hSpine := evalDescentTree_phase_one_spine (rB := rB) hu s le_rfl t lamInit
+  have hSpine := evalDescentTree_phase_1_spine (rB := rB) hu s le_rfl t lamInit
   change 4 * m * n ≤ evalDescentTree n adv t (2 ^ s * (2 * m)) lamInit ∨
     ∃ tStar lamStar,
       evalDescentTree n adv t (2 ^ s * (2 * m)) lamInit =
@@ -1495,18 +1495,18 @@ theorem two_mul_evalDescentTree_gt_core {u : ℕ} (hu : 3 ≤ u)
                   (2 * m + 4) * ((4 * m - 4 * u + lamInit - 9) + 8) * n := by ring
               _ = (2 * m) * ((4 * m - 4 * u + lamInit - 1) * n) +
                     4 * (4 * m - 4 * u + lamInit - 1) * n := by rw [hLHSnine]; ring
-          have hFortyN : 40 * n ≤ 4 * (4 * m - 4 * u + lamInit - 1) * n :=
+          have h40N : 40 * n ≤ 4 * (4 * m - 4 * u + lamInit - 1) * n :=
             Nat.mul_le_mul_right n (by omega)
           have hErrSmallR : 8 * (m * rB) + 12 * m < 8 * n := by
             nlinarith only [hrBLtTwoM, hmEight, hnSq, hnBig]
-          linarith [hMulPanic, hRingP, hRingPErr, hLamProd, hExpandProd, hKTerm, hFortyN,
+          linarith [hMulPanic, hRingP, hRingPErr, hLamProd, hExpandProd, hKTerm, h40N,
             hErrSmallR]
 
 /-- **Barrier Theorem 1 (Unrestricted Adaptive `DescentTree` Lower Bound, Unsharpened Game)**:
 for every `u ≥ 3` (`n = 2 ^ (2 ^ u)`), there exists a valid adversary `adv` forcing **every**
 adaptive decision tree `t : DescentTree` starting from the unsharpened Claim-11 state `(n / 2, 4)`
 to pay strictly more than `2 n log₂ n - 2 n log₂ log₂ n + (3 / 2) n`. -/
-theorem exists_adversary_gt_three_halves_n_unsharpened :
+theorem exists_adversary_gt_3_div_2_n_unsharpened :
     ∀ u : ℕ, 3 ≤ u →
       let n := 2 ^ (2 ^ u)
       ∃ adv : ℕ → ℕ → StepOutcome,
@@ -1531,8 +1531,8 @@ theorem exists_adversary_gt_three_halves_n_unsharpened :
     rw [hEq, Nat.cast_sub (by omega : 4 * u ≤ 4 * m + 3)]
     push_cast; ring
   rw [Nat.cast_mul, hSubCast] at hCoreReal
-  have hLogN : binLog (n : ℝ) = (m : ℝ) := binLog_two_pow_nat m
-  rw [hLogN, binLog_two_pow_nat u]
+  have hLogN : binLog (n : ℝ) = (m : ℝ) := binLog_2_pow_nat m
+  rw [hLogN, binLog_2_pow_nat u]
   linarith
 
 /-- **Barrier Theorem 2 (Unrestricted Adaptive `DescentTree` Lower Bound, Sharpened Game)**:
@@ -1540,7 +1540,7 @@ for every `u ≥ 3` (`n = 2 ^ (2 ^ u)`), there exists a valid adversary `adv` fo
 adaptive decision tree `t : DescentTree` — even starting from our sharpened Claim-11 state
 `(n / 2, 3)` and even allowing the Candidate-B direct-finish shortcut — to pay strictly more than
 `2 n log₂ n - 2 n log₂ log₂ n + n` (within `n / 2` of our `+ (3 / 2) n + o(n)` upper bound). -/
-theorem exists_adversary_gt_one_n_sharpened :
+theorem exists_adversary_gt_1_n_sharpened :
     ∀ u : ℕ, 3 ≤ u →
       let n := 2 ^ (2 ^ u)
       ∃ adv : ℕ → ℕ → StepOutcome,
@@ -1564,15 +1564,15 @@ theorem exists_adversary_gt_one_n_sharpened :
     rw [hEq, Nat.cast_sub (by omega : 4 * u ≤ 4 * m + 2)]
     push_cast; ring
   rw [Nat.cast_mul, hSubCast] at hCoreReal
-  have hLogN : binLog (n : ℝ) = (m : ℝ) := binLog_two_pow_nat m
-  rw [hLogN, binLog_two_pow_nat u]
+  have hLogN : binLog (n : ℝ) = (m : ℝ) := binLog_2_pow_nat m
+  rw [hLogN, binLog_2_pow_nat u]
   linarith
 
 /-- Phase-1 spine descent lemma for `evalShitovCutoff` against `twoPhaseAdversary n m m`:
 for any stopping predicate `shouldStop` and adequate fuel `j + 2 ≤ fuel`, starting from
 `(2 ^ j * (2 * m), lam)` (`j ≤ m - u - 2`), either `shouldStop` stops early (paying `≥ 4 * m * n`)
 or it reaches `(2 * m, lamStar)` with fuel `fuel - j ≥ 2` and the exact Phase-1 potential. -/
-theorem evalShitovCutoff_phase_one_spine {u : ℕ} (hu : 3 ≤ u)
+theorem evalShitovCutoff_phase_1_spine {u : ℕ} (hu : 3 ≤ u)
     (shouldStop : ℕ → ℕ → Bool) :
     let m := 2 ^ u
     let n := 2 ^ m
@@ -1671,7 +1671,7 @@ for every `u ≥ 3` (`n = 2 ^ (2 ^ u)`), there exists a valid adversary `adv` fo
 fixed `4n / ρ`-cutoff strategy `evalShitovCutoff n adv shouldStop (n / 2) (n / 2) 4` — for **any**
 adaptive stopping rule `shouldStop : ℕ → ℕ → Bool` whatsoever — to pay strictly more than
 `uniformShortcutLengthBound n = 2 n log₂ n - 2 n log₂ log₂ n + 3 n`. -/
-theorem exists_adversary_shitov_cutoff_gt_three_n :
+theorem exists_adversary_shitov_cutoff_gt_3_n :
     ∀ u : ℕ, 3 ≤ u →
       let n := 2 ^ (2 ^ u)
       ∃ adv : ℕ → ℕ → StepOutcome,
@@ -1719,9 +1719,9 @@ theorem exists_adversary_shitov_cutoff_gt_three_n :
       push_cast; ring
     rw [Nat.cast_mul, hSubCast] at hRealGt
     unfold uniformShortcutLengthBound
-    rw [binLog_two_pow_nat m, binLog_two_pow_nat u]
+    rw [binLog_2_pow_nat m, binLog_2_pow_nat u]
     linarith
-  have hSpine := evalShitovCutoff_phase_one_spine hu shouldStop s le_rfl (n / 2) 4 hFuelEnough
+  have hSpine := evalShitovCutoff_phase_1_spine hu shouldStop s le_rfl (n / 2) 4 hFuelEnough
   change 4 * m * n ≤ evalShitovCutoff n adv shouldStop (n / 2) (2 ^ s * (2 * m)) 4 ∨
     ∃ fuelStar lamStar,
       2 ≤ fuelStar ∧

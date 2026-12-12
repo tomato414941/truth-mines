@@ -20,10 +20,10 @@ Jan Krzyż (1968) conjectured that `|a_n| ≤ 2 / e ≈ 0.7357588823` for every 
 
 Writing `f(z) = ζ exp(-p(z))` (`|ζ| = 1`, `p(0) = t > 0`, `Re p > 0`) and rotating `z ↦ ξ z` (`ξ = exp(-i arg(a_8(exp(-p))) / 8)`) aligns `|a_8(f)| = Re [z^8] exp(-p_rot(z))` without altering `t = -log |f(0)|`:
 
-1. **Small logarithmic mass (`0 < t ≤ 33 / 50`) via F. Wiener's eighth-root averaging (`EighthWienerAndLaguerre.lean`)**: averaging `f` across the eighth roots of unity `η^j` (`η = exp(π i / 4)`), applying `dslope` eight times to `(h(z) - a_0) / (1 - conj(a_0) h(z))`, and comparing mod `O(|z|^9)` proves `|a_8(f)| ≤ 1 - |f(0)|^2 ≤ 1 - e^{-33 / 25} < 147 / 200 < 2 / e`.
-2. **Degree-8 Cayley–Laguerre truncation (`EighthWienerAndLaguerre.lean`)**: under the Cayley–Schwarz self-map `ω(z) = (p_rot(z) - t) / (p_rot(z) + t)` (`ω(0) = 0`, `|ω(z)| < 1`), `-p_rot(z) = -t (1 + ω(z)) / (1 - ω(z))`, giving the exact response formula `|a_8(f)| = φ_c(t) = e^{-t} ∑_{k=1}^8 p_k(t) c_k` where `c_k = Re [z^8] ω(z)^k`.
-3. **Bidisk Harmonic Sum-of-Squares Master Inequality (`EighthBidiskSubordination.lean`)**: for any `(M + 1) × (B + 1) × R` real tensor `A`, expanding `∑_{r=0}^{R-1} |∑_{m,b} A_{m,b,r} e^{i(8 m θ + b α)}|^2 ≥ 0` on `𝕋²` constructs a holomorphic polynomial `P_θ(w)` on `ℂ` bounded in real part by `bidiskMajorant M B R γ A` on `|w| = 1`, hence on `|w| ≤ 1` by the maximum modulus principle applied to `exp(P_θ(w))`; substituting `w = ω(r e^{i θ})` (`0 < r < 1`) annihilates every allowed mode (`8 allowM + allowB ≥ 1`) via Cauchy's theorem because `ω(0) = 0`.
-4. **76-node 1D-Kronecker integer SOS schedule and Rolle quadratic interpolation (`BidiskSosChecker.lean`, `*Certificates.lean`, `EighthCertificateChain.lean`)**: packing signed tensor vectors in Kronecker base `2^{44}` verifies each dot product via a single `Nat.mul`, certifying `< 19 / 25` on `[33 / 50, 141 / 20]` (`max = 0.75976506`, within `0.0012` of the theoretical 2D Bidisk SOS optimum `≈ 0.7585`), `< 147 / 200` on `[33 / 50, 181 / 200]` and `[27 / 8, 141 / 20]`, and `< 147 / 200` on `[141 / 20, ∞)` via `antitone_B0Sq`.
+1. **Small logarithmic mass (`0 < t ≤ 33 / 50`) via F. Wiener's eighth-root averaging (`Coeff8WienerAndLaguerre.lean`)**: averaging `f` across the eighth roots of unity `η^j` (`η = exp(π i / 4)`), applying `dslope` eight times to `(h(z) - a_0) / (1 - conj(a_0) h(z))`, and comparing mod `O(|z|^9)` proves `|a_8(f)| ≤ 1 - |f(0)|^2 ≤ 1 - e^{-33 / 25} < 147 / 200 < 2 / e`.
+2. **Degree-8 Cayley–Laguerre truncation (`Coeff8WienerAndLaguerre.lean`)**: under the Cayley–Schwarz self-map `ω(z) = (p_rot(z) - t) / (p_rot(z) + t)` (`ω(0) = 0`, `|ω(z)| < 1`), `-p_rot(z) = -t (1 + ω(z)) / (1 - ω(z))`, giving the exact response formula `|a_8(f)| = φ_c(t) = e^{-t} ∑_{k=1}^8 p_k(t) c_k` where `c_k = Re [z^8] ω(z)^k`.
+3. **Bidisk Harmonic Sum-of-Squares Master Inequality (`Coeff8BidiskSubordination.lean`)**: for any `(M + 1) × (B + 1) × R` real tensor `A`, expanding `∑_{r=0}^{R-1} |∑_{m,b} A_{m,b,r} e^{i(8 m θ + b α)}|^2 ≥ 0` on `𝕋²` constructs a holomorphic polynomial `P_θ(w)` on `ℂ` bounded in real part by `bidiskMajorant M B R γ A` on `|w| = 1`, hence on `|w| ≤ 1` by the maximum modulus principle applied to `exp(P_θ(w))`; substituting `w = ω(r e^{i θ})` (`0 < r < 1`) annihilates every allowed mode (`8 allowM + allowB ≥ 1`) via Cauchy's theorem because `ω(0) = 0`.
+4. **76-node 1D-Kronecker integer SOS schedule and Rolle quadratic interpolation (`BidiskSosChecker.lean`, `*Certificates.lean`, `Coeff8CertificateChain.lean`)**: packing signed tensor vectors in Kronecker base `2^{44}` verifies each dot product via a single `Nat.mul`, certifying `< 19 / 25` on `[33 / 50, 141 / 20]` (`max = 0.75976506`, within `0.0012` of the theoretical 2D Bidisk SOS optimum `≈ 0.7585`), `< 147 / 200` on `[33 / 50, 181 / 200]` and `[27 / 8, 141 / 20]`, and `< 147 / 200` on `[141 / 20, ∞)` via `antitone_B0Sq`.
 
 ### Uniform All-`n` Proof Architecture
 
@@ -35,15 +35,15 @@ Writing `f(z) = ζ exp(-p(z))` (`|ζ| = 1`, `p(0) = t > 0`, `Re p > 0`) and rota
 1. `Defs.lean`, `LogRepresentation.lean`, `CaratheodoryToeplitz.lean`, `AtomicBoundaryIntegral.lean`, `SlopeDistribution.lean`: Herglotz–atomic and slope-distribution foundations for all `n ≥ 1`.
 2. `OscillatoryBounds.lean`, `NumericBound.lean`, `CoupledMultiBandOscillation.lean`, `CoupledNumericBound.lean`: single-band (`< 86587 / 100000`) and coupled 11-band (`< 85084 / 100000`) uniform all-`n` bounds.
 3. `BidiskSosChecker.lean`: Mathlib-free 1D-Kronecker integer kernel checker (`checkBidiskNode`, `checkIntervalChain`, `checkTailB0At2820`).
-4. `LowerFlankCertificates.lean`, `AscendingPeakCertificates.lean`, `DescendingPeakCertificates.lean`, `UpperMassCertificates.lean`, `EighthCertificateChain.lean`: 76 kernel-verified Bidisk SOS node certificates and subinterval chains across `[33 / 50, 141 / 20]`.
-5. `EighthWienerAndLaguerre.lean`: F. Wiener's inequality (`|a_8| ≤ 1 - |f(0)|^2`), `147 / 200 < 2 / e`, Cayley–Laguerre composition identity, `antitone_B0Sq`, `antitone_B2Sq`, and Rolle quadratic interpolation (`quad_interp_upper_bound`).
-6. `EighthBidiskSubordination.lean`: Kronecker dot-product soundness, Bidisk Harmonic SOS Master Inequality, Rank-1 `L²` subordination, certificate chain soundness, and main `n = 8` theorems.
+4. `LowerFlankCertificates.lean`, `AscendingPeakCertificates.lean`, `DescendingPeakCertificates.lean`, `UpperMassCertificates.lean`, `Coeff8CertificateChain.lean`: 76 kernel-verified Bidisk SOS node certificates and subinterval chains across `[33 / 50, 141 / 20]`.
+5. `Coeff8WienerAndLaguerre.lean`: F. Wiener's inequality (`|a_8| ≤ 1 - |f(0)|^2`), `147 / 200 < 2 / e`, Cayley–Laguerre composition identity, `antitone_B0Sq`, `antitone_B2Sq`, and Rolle quadratic interpolation (`quad_interp_upper_bound`).
+6. `Coeff8BidiskSubordination.lean`: Kronecker dot-product soundness, Bidisk Harmonic SOS Master Inequality, Rank-1 `L²` subordination, certificate chain soundness, and main `n = 8` theorems.
 7. `KrzyzUniformBound.lean` and `Questions.lean`: top-level exports and `#frontier` declarations.
 
 ## Verification
 
 ```bash
 lake build TruthMines.KrzyzUniformBound.Questions
-check-lean-claim --standalone TruthMines/KrzyzUniformBound/EighthBidiskSubordination.lean TruthMines/KrzyzUniformBound/Questions.lean
+check-lean-claim --standalone TruthMines/KrzyzUniformBound/Coeff8BidiskSubordination.lean TruthMines/KrzyzUniformBound/Questions.lean
 python3 -E -B tools/check_submission.py --diff main --run-verifiers
 ```

@@ -207,7 +207,7 @@ lemma continuous_circle_mode
   exact (hg.continuousOn.comp_continuous hmap hmem).mul (by fun_prop)
 
 /-- Specialized Cauchy circle integral for `n = 8` with normalized `-8` exponent. -/
-lemma cauchy_circle_eighth_coeff_integral
+lemma cauchy_circle_coeff8_integral
     (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g (Metric.ball 0 1))
     {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     (2 * Real.pi : ℂ) * ((r : ℂ) ^ 8 * taylorCoeffAtZero 8 g) =
@@ -219,7 +219,7 @@ lemma cauchy_circle_eighth_coeff_integral
 
 /-- Any holomorphic function `g` on `Metric.ball 0 1` satisfying `‖g z‖ ≤ C * ‖z‖ ^ 9` near `0`
 has vanishing eighth Taylor coefficient `taylorCoeffAtZero 8 g = 0`. -/
-theorem eighth_coeff_eq_zero_of_norm_le_pow_nine
+theorem coeff8_eq_zero_of_norm_le_pow_9
     (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g (Metric.ball 0 1))
     {C δ : ℝ} (hC : 0 ≤ C) (hδ : 0 < δ)
     (hbound : ∀ z : ℂ, ‖z‖ < δ → ‖g z‖ ≤ C * ‖z‖ ^ 9) :
@@ -234,7 +234,7 @@ theorem eighth_coeff_eq_zero_of_norm_le_pow_nine
   have hr_lt_δ : r < δ := lt_of_le_of_lt (le_trans (min_le_left _ _) (min_le_left _ _)) (by linarith)
   have hr1 : r < 1 := lt_of_le_of_lt (le_trans (min_le_left _ _) (min_le_right _ _)) (by norm_num)
   have hr_small : r ≤ ‖taylorCoeffAtZero 8 g‖ / (2 * (C + 1)) := min_le_right _ _
-  have hci := cauchy_circle_eighth_coeff_integral g hg hr0 hr1
+  have hci := cauchy_circle_coeff8_integral g hg hr0 hr1
   have hnorm_lhs :
       ‖(2 * Real.pi : ℂ) * ((r : ℂ) ^ 8 * taylorCoeffAtZero 8 g)‖ =
         (2 * Real.pi) * r ^ 8 * ‖taylorCoeffAtZero 8 g‖ := by
@@ -276,7 +276,7 @@ theorem eighth_coeff_eq_zero_of_norm_le_pow_nine
 
 /-- Two holomorphic functions differing by `O(‖z‖^9)` near `0` share the same eighth Taylor
 coefficient. -/
-theorem eighth_coeff_eq_of_sub_norm_le_pow_nine
+theorem coeff8_eq_of_sub_norm_le_pow_9
     (g₁ g₂ : ℂ → ℂ)
     (hg₁ : DifferentiableOn ℂ g₁ (Metric.ball 0 1))
     (hg₂ : DifferentiableOn ℂ g₂ (Metric.ball 0 1))
@@ -287,10 +287,10 @@ theorem eighth_coeff_eq_of_sub_norm_le_pow_nine
   have hr0 : 0 < r := by norm_num
   have hr1 : r < 1 := by norm_num
   have hzero : taylorCoeffAtZero 8 (fun z => g₁ z - g₂ z) = 0 :=
-    eighth_coeff_eq_zero_of_norm_le_pow_nine (fun z => g₁ z - g₂ z) (hg₁.sub hg₂) hC hδ hbound
-  have hci1 := cauchy_circle_eighth_coeff_integral g₁ hg₁ hr0 hr1
-  have hci2 := cauchy_circle_eighth_coeff_integral g₂ hg₂ hr0 hr1
-  have hci12 := cauchy_circle_eighth_coeff_integral (fun z => g₁ z - g₂ z) (hg₁.sub hg₂) hr0 hr1
+    coeff8_eq_zero_of_norm_le_pow_9 (fun z => g₁ z - g₂ z) (hg₁.sub hg₂) hC hδ hbound
+  have hci1 := cauchy_circle_coeff8_integral g₁ hg₁ hr0 hr1
+  have hci2 := cauchy_circle_coeff8_integral g₂ hg₂ hr0 hr1
+  have hci12 := cauchy_circle_coeff8_integral (fun z => g₁ z - g₂ z) (hg₁.sub hg₂) hr0 hr1
   rw [hzero, mul_zero, mul_zero] at hci12
   have hint_sub :
       (∫ θ in (0 : ℝ)..(2 * Real.pi),
@@ -327,7 +327,7 @@ theorem eighth_coeff_eq_of_sub_norm_le_pow_nine
   exact mul_left_cancel₀ hr_ne (mul_left_cancel₀ hpi_ne heq_scaled)
 
 /-- Linearity of `taylorCoeffAtZero 8` over constant-plus-finite-sum combinations. -/
-theorem eighth_coeff_const_add_sum {ι : Type*} (s : Finset ι) (c₀ : ℂ)
+theorem coeff8_const_add_sum {ι : Type*} (s : Finset ι) (c₀ : ℂ)
     (α : ι → ℂ) (g : ι → ℂ → ℂ)
     (hg : ∀ i ∈ s, DifferentiableOn ℂ (g i) (Metric.ball 0 1)) :
     taylorCoeffAtZero 8 (fun z => c₀ + ∑ i ∈ s, α i * g i z) =
@@ -338,11 +338,11 @@ theorem eighth_coeff_const_add_sum {ι : Type*} (s : Finset ι) (c₀ : ℂ)
   have hsum_diff : DifferentiableOn ℂ (fun z => c₀ + ∑ i ∈ s, α i * g i z) (Metric.ball 0 1) :=
     (differentiableOn_const c₀).add
       (DifferentiableOn.fun_sum fun i hi => (differentiableOn_const (α i)).mul (hg i hi))
-  have hci := cauchy_circle_eighth_coeff_integral (fun z => c₀ + ∑ i ∈ s, α i * g i z) hsum_diff hr0 hr1
+  have hci := cauchy_circle_coeff8_integral (fun z => c₀ + ∑ i ∈ s, α i * g i z) hsum_diff hr0 hr1
   have hconst_zero :
       (∫ θ in (0 : ℝ)..(2 * Real.pi),
         c₀ * Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I)) = 0 := by
-    have hc0 := cauchy_circle_eighth_coeff_integral (fun _ : ℂ => c₀) (differentiableOn_const c₀) hr0 hr1
+    have hc0 := cauchy_circle_coeff8_integral (fun _ : ℂ => c₀) (differentiableOn_const c₀) hr0 hr1
     have hit0 : taylorCoeffAtZero 8 (fun _ : ℂ => c₀) = 0 := by
       unfold taylorCoeffAtZero
       simp [iteratedDeriv_const]
@@ -384,7 +384,7 @@ theorem eighth_coeff_const_add_sum {ι : Type*} (s : Finset ι) (c₀ : ℂ)
     rw [intervalIntegral.integral_add hc_int hs_sum_int, hconst_zero, zero_add,
       intervalIntegral.integral_finsetSum hs_int]
     refine Finset.sum_congr rfl fun i hi => ?_
-    rw [intervalIntegral.integral_const_mul, ← cauchy_circle_eighth_coeff_integral (g i) (hg i hi) hr0 hr1]
+    rw [intervalIntegral.integral_const_mul, ← cauchy_circle_coeff8_integral (g i) (hg i hi) hr0 hr1]
   rw [hint_expand] at hci
   have hpi_ne : (2 * Real.pi : ℂ) ≠ 0 := by
     rw [show (2 * Real.pi : ℂ) = ((2 * Real.pi : ℝ) : ℂ) by push_cast; ring]
@@ -396,7 +396,7 @@ theorem eighth_coeff_const_add_sum {ι : Type*} (s : Finset ι) (c₀ : ℂ)
   exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- Cauchy bound `‖taylorCoeffAtZero 8 g‖ ≤ M` for any holomorphic `g` bounded by `M` on `𝔻`. -/
-theorem norm_eighth_coeff_le_of_norm_le
+theorem norm_coeff8_le_of_norm_le
     (g : ℂ → ℂ) (hg : DifferentiableOn ℂ g (Metric.ball 0 1))
     {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ z ∈ Metric.ball 0 1, ‖g z‖ ≤ M) :
     ‖taylorCoeffAtZero 8 g‖ ≤ M := by
@@ -423,7 +423,7 @@ theorem norm_eighth_coeff_le_of_norm_le
     have h3 : min (ε / 2) (1 / 2) ≤ ε / 2 := min_le_left _ _
     linarith
   have hMr_lt : M < r ^ 8 * a := hball hr_dist
-  have hci := cauchy_circle_eighth_coeff_integral g hg hr0 hr1
+  have hci := cauchy_circle_coeff8_integral g hg hr0 hr1
   have hnorm_lhs :
       ‖(2 * Real.pi : ℂ) * ((r : ℂ) ^ 8 * taylorCoeffAtZero 8 g)‖ =
         (2 * Real.pi) * (r ^ 8 * a) := by
@@ -455,15 +455,15 @@ theorem norm_eighth_coeff_le_of_norm_le
 /-! ## 2. F. Wiener's Inequality (`‖a_8(f)‖ ≤ 1 - ‖f(0)‖^2`) -/
 
 /-- Primitive eighth root of unity `η = exp(2π i / 8) = exp((π / 4) i)`. -/
-noncomputable def eighthRootUnity : ℂ :=
+noncomputable def rootOfUnity8 : ℂ :=
   Complex.exp (((Real.pi / 4 : ℝ) : ℂ) * Complex.I)
 
-private lemma norm_eighthRootUnity : ‖eighthRootUnity‖ = 1 := by
-  unfold eighthRootUnity
+private lemma norm_rootOfUnity8 : ‖rootOfUnity8‖ = 1 := by
+  unfold rootOfUnity8
   exact Complex.norm_exp_ofReal_mul_I (Real.pi / 4)
 
-private lemma eighthRootUnity_pow_eight : eighthRootUnity ^ 8 = 1 := by
-  unfold eighthRootUnity
+private lemma rootOfUnity8_pow_8 : rootOfUnity8 ^ 8 = 1 := by
+  unfold rootOfUnity8
   rw [← Complex.exp_nat_mul]
   have harg : ((8 : ℕ) : ℂ) * (((Real.pi / 4 : ℝ) : ℂ) * Complex.I) =
       ((1 : ℕ) : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
@@ -471,9 +471,9 @@ private lemma eighthRootUnity_pow_eight : eighthRootUnity ^ 8 = 1 := by
   rw [harg]
   exact Complex.exp_nat_mul_two_pi_mul_I 1
 
-private lemma eighthRootUnity_pow_ne_one {m : ℕ} (hm1 : 1 ≤ m) (hm7 : m ≤ 7) :
-    eighthRootUnity ^ m ≠ 1 := by
-  unfold eighthRootUnity
+private lemma rootOfUnity8_pow_ne_one {m : ℕ} (hm1 : 1 ≤ m) (hm7 : m ≤ 7) :
+    rootOfUnity8 ^ m ≠ 1 := by
+  unfold rootOfUnity8
   rw [← Complex.exp_nat_mul, ne_eq, Complex.exp_eq_one_iff]
   rintro ⟨n, hn⟩
   have h2pi_ne : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 := by
@@ -496,42 +496,42 @@ private lemma eighthRootUnity_pow_ne_one {m : ℕ} (hm1 : 1 ≤ m) (hm7 : m ≤ 
   have hint : (m : ℤ) = 8 * n := Int.cast_injective hm_eq
   omega
 
-private lemma dslope_eighthRoot_equivariant
+private lemma dslope_root8_equivariant
     {φ : ℂ → ℂ} (hφ : DifferentiableOn ℂ φ (Metric.ball 0 1))
     {m : ℕ} (hm1 : 1 ≤ m) (hm7 : m ≤ 7)
-    (heq : ∀ z ∈ Metric.ball (0 : ℂ) 1, φ (eighthRootUnity * z) = eighthRootUnity ^ m * φ z) :
+    (heq : ∀ z ∈ Metric.ball (0 : ℂ) 1, φ (rootOfUnity8 * z) = rootOfUnity8 ^ m * φ z) :
     DifferentiableOn ℂ (dslope φ 0) (Metric.ball 0 1) ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1, φ z = z * dslope φ 0 z) ∧
       (∀ z ∈ Metric.ball (0 : ℂ) 1,
-        dslope φ 0 (eighthRootUnity * z) = eighthRootUnity ^ (m - 1) * dslope φ 0 z) := by
+        dslope φ 0 (rootOfUnity8 * z) = rootOfUnity8 ^ (m - 1) * dslope φ 0 z) := by
   have h0_mem : (0 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := Metric.mem_ball_self zero_lt_one
   have hφ0 : φ 0 = 0 := by
     have h0 := heq 0 h0_mem
     rw [mul_zero] at h0
-    have hsub : (eighthRootUnity ^ m - 1) * φ 0 = 0 := by linear_combination -h0
-    exact (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr (eighthRootUnity_pow_ne_one hm1 hm7))
+    have hsub : (rootOfUnity8 ^ m - 1) * φ 0 = 0 := by linear_combination -h0
+    exact (mul_eq_zero.mp hsub).resolve_left (sub_ne_zero.mpr (rootOfUnity8_pow_ne_one hm1 hm7))
   have hds_diff : DifferentiableOn ℂ (dslope φ 0) (Metric.ball 0 1) :=
     (Complex.differentiableOn_dslope (Metric.ball_mem_nhds (0 : ℂ) zero_lt_one)).mpr hφ
   have hfac : ∀ z ∈ Metric.ball (0 : ℂ) 1, φ z = z * dslope φ 0 z := by
     intro z _
     have h := sub_smul_dslope φ 0 z
     simpa [hφ0, smul_eq_mul] using h.symm
-  have hη_ne : eighthRootUnity ≠ 0 := by
-    intro h0; have := norm_eighthRootUnity; rw [h0, norm_zero] at this; norm_num at this
+  have hη_ne : rootOfUnity8 ≠ 0 := by
+    intro h0; have := norm_rootOfUnity8; rw [h0, norm_zero] at this; norm_num at this
   have heq_nz :
       ∀ z ∈ Metric.ball (0 : ℂ) 1, z ≠ 0 →
-        dslope φ 0 (eighthRootUnity * z) = eighthRootUnity ^ (m - 1) * dslope φ 0 z := by
+        dslope φ 0 (rootOfUnity8 * z) = rootOfUnity8 ^ (m - 1) * dslope φ 0 z := by
     intro z hz hzne
-    have hηz_mem : eighthRootUnity * z ∈ Metric.ball (0 : ℂ) 1 := by
-      simpa [Metric.mem_ball, dist_zero_right, norm_mul, norm_eighthRootUnity] using hz
-    have h1 := hfac (eighthRootUnity * z) hηz_mem
+    have hηz_mem : rootOfUnity8 * z ∈ Metric.ball (0 : ℂ) 1 := by
+      simpa [Metric.mem_ball, dist_zero_right, norm_mul, norm_rootOfUnity8] using hz
+    have h1 := hfac (rootOfUnity8 * z) hηz_mem
     rw [heq z hz, hfac z hz] at h1
-    have hpow_split : eighthRootUnity ^ m = eighthRootUnity ^ (m - 1) * eighthRootUnity := by
+    have hpow_split : rootOfUnity8 ^ m = rootOfUnity8 ^ (m - 1) * rootOfUnity8 := by
       rw [← pow_succ, Nat.sub_add_cancel hm1]
     rw [hpow_split] at h1
     have hmul_eq :
-        (eighthRootUnity * z) * dslope φ 0 (eighthRootUnity * z) =
-          (eighthRootUnity * z) * (eighthRootUnity ^ (m - 1) * dslope φ 0 z) := by
+        (rootOfUnity8 * z) * dslope φ 0 (rootOfUnity8 * z) =
+          (rootOfUnity8 * z) * (rootOfUnity8 ^ (m - 1) * dslope φ 0 z) := by
       linear_combination -h1
     exact mul_left_cancel₀ (mul_ne_zero hη_ne hzne) hmul_eq
   refine ⟨hds_diff, hfac, fun z hz => ?_⟩
@@ -559,31 +559,31 @@ private lemma dslope_eighthRoot_equivariant
       dsimp only [Function.comp_def, r]; push_cast; ring
     have hcont0 : ContinuousAt (dslope φ 0) 0 :=
       (hds_diff.differentiableAt (Metric.isOpen_ball.mem_nhds h0_mem)).continuousAt
-    have hlhs : Filter.Tendsto (fun k => dslope φ 0 (eighthRootUnity * r k))
-        Filter.atTop (nhds (dslope φ 0 (eighthRootUnity * 0))) := by
-      have hmul_lim : Filter.Tendsto (fun k => eighthRootUnity * r k) Filter.atTop (nhds (eighthRootUnity * 0)) :=
+    have hlhs : Filter.Tendsto (fun k => dslope φ 0 (rootOfUnity8 * r k))
+        Filter.atTop (nhds (dslope φ 0 (rootOfUnity8 * 0))) := by
+      have hmul_lim : Filter.Tendsto (fun k => rootOfUnity8 * r k) Filter.atTop (nhds (rootOfUnity8 * 0)) :=
         tendsto_const_nhds.mul hr_lim
       rw [mul_zero] at hmul_lim ⊢
       exact hcont0.tendsto.comp hmul_lim
-    have hrhs : Filter.Tendsto (fun k => eighthRootUnity ^ (m - 1) * dslope φ 0 (r k))
-        Filter.atTop (nhds (eighthRootUnity ^ (m - 1) * dslope φ 0 0)) :=
+    have hrhs : Filter.Tendsto (fun k => rootOfUnity8 ^ (m - 1) * dslope φ 0 (r k))
+        Filter.atTop (nhds (rootOfUnity8 ^ (m - 1) * dslope φ 0 0)) :=
       tendsto_const_nhds.mul (hcont0.tendsto.comp hr_lim)
     have hfun_eq :
-        (fun k => dslope φ 0 (eighthRootUnity * r k)) =
-          (fun k => eighthRootUnity ^ (m - 1) * dslope φ 0 (r k)) := by
+        (fun k => dslope φ 0 (rootOfUnity8 * r k)) =
+          (fun k => rootOfUnity8 ^ (m - 1) * dslope φ 0 (r k)) := by
       ext k
       exact heq_nz (r k) (hr_mem k).1 (hr_mem k).2
     rw [hfun_eq] at hlhs
     exact tendsto_nhds_unique hlhs hrhs
   · exact heq_nz z hz hzne
 
-private lemma exists_pow_eight_factor_of_eighthRoot_invariant
+private lemma exists_pow_8_factor_of_root8_invariant
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) (hg0 : g 0 = 0)
-    (hinv : ∀ z ∈ Metric.ball (0 : ℂ) 1, g (eighthRootUnity * z) = g z) :
+    (hinv : ∀ z ∈ Metric.ball (0 : ℂ) 1, g (rootOfUnity8 * z) = g z) :
     ∃ ψ : ℂ → ℂ, DifferentiableOn ℂ ψ (Metric.ball 0 1) ∧
       ∀ z ∈ Metric.ball (0 : ℂ) 1, g z = z ^ 8 * ψ z := by
-  have hη_ne : eighthRootUnity ≠ 0 := by
-    intro h0; have := norm_eighthRootUnity; rw [h0, norm_zero] at this; norm_num at this
+  have hη_ne : rootOfUnity8 ≠ 0 := by
+    intro h0; have := norm_rootOfUnity8; rw [h0, norm_zero] at this; norm_num at this
   have h0_mem : (0 : ℂ) ∈ Metric.ball (0 : ℂ) 1 := Metric.mem_ball_self zero_lt_one
   let g1 : ℂ → ℂ := dslope g 0
   have hg1_diff : DifferentiableOn ℂ g1 (Metric.ball 0 1) :=
@@ -592,23 +592,23 @@ private lemma exists_pow_eight_factor_of_eighthRoot_invariant
     intro z _
     have h := sub_smul_dslope g 0 z
     simpa [g1, hg0, smul_eq_mul] using h.symm
-  have hg1_eq : ∀ z ∈ Metric.ball (0 : ℂ) 1, g1 (eighthRootUnity * z) = eighthRootUnity ^ 7 * g1 z := by
+  have hg1_eq : ∀ z ∈ Metric.ball (0 : ℂ) 1, g1 (rootOfUnity8 * z) = rootOfUnity8 ^ 7 * g1 z := by
     have hnz : ∀ z ∈ Metric.ball (0 : ℂ) 1, z ≠ 0 →
-        g1 (eighthRootUnity * z) = eighthRootUnity ^ 7 * g1 z := by
+        g1 (rootOfUnity8 * z) = rootOfUnity8 ^ 7 * g1 z := by
       intro z hz hzne
-      have hηz_mem : eighthRootUnity * z ∈ Metric.ball (0 : ℂ) 1 := by
-        simpa [Metric.mem_ball, dist_zero_right, norm_mul, norm_eighthRootUnity] using hz
-      have h1 := hg1_fac (eighthRootUnity * z) hηz_mem
+      have hηz_mem : rootOfUnity8 * z ∈ Metric.ball (0 : ℂ) 1 := by
+        simpa [Metric.mem_ball, dist_zero_right, norm_mul, norm_rootOfUnity8] using hz
+      have h1 := hg1_fac (rootOfUnity8 * z) hηz_mem
       rw [hinv z hz, hg1_fac z hz] at h1
-      have h8 : eighthRootUnity * eighthRootUnity ^ 7 = 1 := by
-        rw [← pow_succ', eighthRootUnity_pow_eight]
+      have h8 : rootOfUnity8 * rootOfUnity8 ^ 7 = 1 := by
+        rw [← pow_succ', rootOfUnity8_pow_8]
       have hmul :
-          (eighthRootUnity * z) * g1 (eighthRootUnity * z) =
-            (eighthRootUnity * z) * (eighthRootUnity ^ 7 * g1 z) := by
+          (rootOfUnity8 * z) * g1 (rootOfUnity8 * z) =
+            (rootOfUnity8 * z) * (rootOfUnity8 ^ 7 * g1 z) := by
         calc
-          (eighthRootUnity * z) * g1 (eighthRootUnity * z) = z * g1 z := h1.symm
-          _ = (eighthRootUnity * eighthRootUnity ^ 7) * (z * g1 z) := by rw [h8, one_mul]
-          _ = (eighthRootUnity * z) * (eighthRootUnity ^ 7 * g1 z) := by ring
+          (rootOfUnity8 * z) * g1 (rootOfUnity8 * z) = z * g1 z := h1.symm
+          _ = (rootOfUnity8 * rootOfUnity8 ^ 7) * (z * g1 z) := by rw [h8, one_mul]
+          _ = (rootOfUnity8 * z) * (rootOfUnity8 ^ 7 * g1 z) := by ring
       exact mul_left_cancel₀ (mul_ne_zero hη_ne hzne) hmul
     intro z hz
     by_cases hzne : z = 0
@@ -632,14 +632,14 @@ private lemma exists_pow_eight_factor_of_eighthRoot_invariant
         refine hcomp.congr fun k => ?_; dsimp only [Function.comp_def, r]; push_cast; ring
       have hcont0 : ContinuousAt g1 0 :=
         (hg1_diff.differentiableAt (Metric.isOpen_ball.mem_nhds h0_mem)).continuousAt
-      have hlhs : Filter.Tendsto (fun k => g1 (eighthRootUnity * r k)) Filter.atTop (nhds (g1 (eighthRootUnity * 0))) := by
-        have hmul_lim : Filter.Tendsto (fun k => eighthRootUnity * r k) Filter.atTop (nhds (eighthRootUnity * 0)) :=
+      have hlhs : Filter.Tendsto (fun k => g1 (rootOfUnity8 * r k)) Filter.atTop (nhds (g1 (rootOfUnity8 * 0))) := by
+        have hmul_lim : Filter.Tendsto (fun k => rootOfUnity8 * r k) Filter.atTop (nhds (rootOfUnity8 * 0)) :=
           tendsto_const_nhds.mul hr_lim
         rw [mul_zero] at hmul_lim ⊢
         exact hcont0.tendsto.comp hmul_lim
-      have hrhs : Filter.Tendsto (fun k => eighthRootUnity ^ 7 * g1 (r k)) Filter.atTop (nhds (eighthRootUnity ^ 7 * g1 0)) :=
+      have hrhs : Filter.Tendsto (fun k => rootOfUnity8 ^ 7 * g1 (r k)) Filter.atTop (nhds (rootOfUnity8 ^ 7 * g1 0)) :=
         tendsto_const_nhds.mul (hcont0.tendsto.comp hr_lim)
-      have hfun_eq : (fun k => g1 (eighthRootUnity * r k)) = (fun k => eighthRootUnity ^ 7 * g1 (r k)) := by
+      have hfun_eq : (fun k => g1 (rootOfUnity8 * r k)) = (fun k => rootOfUnity8 ^ 7 * g1 (r k)) := by
         ext k; exact hnz (r k) (hr_mem k).1 (hr_mem k).2
       rw [hfun_eq] at hlhs
       exact tendsto_nhds_unique hlhs hrhs
@@ -647,7 +647,7 @@ private lemma exists_pow_eight_factor_of_eighthRoot_invariant
   have hloop :
       ∀ (m : ℕ), m ≤ 7 →
         ∀ φ : ℂ → ℂ, DifferentiableOn ℂ φ (Metric.ball 0 1) →
-          (∀ z ∈ Metric.ball (0 : ℂ) 1, φ (eighthRootUnity * z) = eighthRootUnity ^ m * φ z) →
+          (∀ z ∈ Metric.ball (0 : ℂ) 1, φ (rootOfUnity8 * z) = rootOfUnity8 ^ m * φ z) →
           ∃ ψ : ℂ → ℂ, DifferentiableOn ℂ ψ (Metric.ball 0 1) ∧
             ∀ z ∈ Metric.ball (0 : ℂ) 1, φ z = z ^ m * ψ z := by
     intro m
@@ -657,7 +657,7 @@ private lemma exists_pow_eight_factor_of_eighthRoot_invariant
         exact ⟨φ, hφ, fun z _ => by simp⟩
     | succ k ih =>
         intro hk7 φ hφ heq
-        obtain ⟨hds_diff, hfac, hds_eq⟩ := dslope_eighthRoot_equivariant hφ (by omega) hk7 heq
+        obtain ⟨hds_diff, hfac, hds_eq⟩ := dslope_root8_equivariant hφ (by omega) hk7 heq
         simp only [Nat.add_sub_cancel] at hds_eq
         obtain ⟨ψ, hψ_diff, hψ_fac⟩ := ih (by omega) (dslope φ 0) hds_diff hds_eq
         refine ⟨ψ, hψ_diff, fun z hz => ?_⟩
@@ -670,7 +670,7 @@ private lemma exists_pow_eight_factor_of_eighthRoot_invariant
 
 /-- **F. Wiener's Inequality (`n = 8`)**: For every holomorphic `f : 𝔻 → ℂ` satisfying
 `‖f z‖ ≤ 1` on `Metric.ball 0 1`, `‖iteratedDeriv 8 f 0 / 8!‖ ≤ 1 - ‖f 0‖ ^ 2`. -/
-theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
+theorem norm_coeff8_le_one_sub_norm_zero_sq
     (f : ℂ → ℂ)
     (hf_diff : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hf_le : ∀ z ∈ Metric.ball 0 1, ‖f z‖ ≤ 1) :
@@ -690,11 +690,11 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
   · have hf0_lt : ‖f 0‖ < 1 := lt_of_le_of_ne (hf_le 0 h0_mem) hf0_one
     let a₀ : ℂ := f 0
     let h : ℂ → ℂ := fun z =>
-      (1 / 8 : ℂ) * ∑ j ∈ Finset.range 8, f (eighthRootUnity ^ j * z)
-    have hη_pow_norm : ∀ j : ℕ, ‖eighthRootUnity ^ j‖ = 1 := by
-      intro j; rw [norm_pow, norm_eighthRootUnity, one_pow]
+      (1 / 8 : ℂ) * ∑ j ∈ Finset.range 8, f (rootOfUnity8 ^ j * z)
+    have hη_pow_norm : ∀ j : ℕ, ‖rootOfUnity8 ^ j‖ = 1 := by
+      intro j; rw [norm_pow, norm_rootOfUnity8, one_pow]
     have hηz_mem : ∀ (j : ℕ) {z : ℂ}, z ∈ Metric.ball (0 : ℂ) 1 →
-        eighthRootUnity ^ j * z ∈ Metric.ball (0 : ℂ) 1 := by
+        rootOfUnity8 ^ j * z ∈ Metric.ball (0 : ℂ) 1 := by
       intro j z hz
       simpa [Metric.mem_ball, dist_zero_right, norm_mul, hη_pow_norm j] using hz
     have hh_diff : DifferentiableOn ℂ h (Metric.ball 0 1) := by
@@ -708,42 +708,42 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
       intro z hz
       dsimp [h]
       rw [norm_mul, show ‖(1 / 8 : ℂ)‖ = (1 / 8 : ℝ) by norm_num]
-      have hsum_le : ‖∑ j ∈ Finset.range 8, f (eighthRootUnity ^ j * z)‖ ≤ 8 := by
+      have hsum_le : ‖∑ j ∈ Finset.range 8, f (rootOfUnity8 ^ j * z)‖ ≤ 8 := by
         calc
-          ‖∑ j ∈ Finset.range 8, f (eighthRootUnity ^ j * z)‖
-              ≤ ∑ j ∈ Finset.range 8, ‖f (eighthRootUnity ^ j * z)‖ := norm_sum_le _ _
+          ‖∑ j ∈ Finset.range 8, f (rootOfUnity8 ^ j * z)‖
+              ≤ ∑ j ∈ Finset.range 8, ‖f (rootOfUnity8 ^ j * z)‖ := norm_sum_le _ _
           _ ≤ ∑ _j ∈ Finset.range 8, (1 : ℝ) := Finset.sum_le_sum fun j _ => hf_le _ (hηz_mem j hz)
           _ = 8 := by norm_num
       linarith
-    have hh_inv : ∀ z ∈ Metric.ball (0 : ℂ) 1, h (eighthRootUnity * z) = h z := by
+    have hh_inv : ∀ z ∈ Metric.ball (0 : ℂ) 1, h (rootOfUnity8 * z) = h z := by
       intro z _
       dsimp [h]
       congr 1
       have hsplit1 :
-          (∑ j ∈ Finset.range 8, f (eighthRootUnity ^ j * (eighthRootUnity * z))) =
-            (∑ j ∈ Finset.range 7, f (eighthRootUnity ^ (j + 1) * z)) +
-              f (eighthRootUnity ^ 8 * z) := by
+          (∑ j ∈ Finset.range 8, f (rootOfUnity8 ^ j * (rootOfUnity8 * z))) =
+            (∑ j ∈ Finset.range 7, f (rootOfUnity8 ^ (j + 1) * z)) +
+              f (rootOfUnity8 ^ 8 * z) := by
         rw [Finset.sum_range_succ]
         congr 1
         · refine Finset.sum_congr rfl fun j _ => ?_
           rw [← mul_assoc, ← pow_succ]
         · rw [← mul_assoc, ← pow_succ]
       have hsplit2 :
-          (∑ j ∈ Finset.range 8, f (eighthRootUnity ^ j * z)) =
-            (∑ j ∈ Finset.range 7, f (eighthRootUnity ^ (j + 1) * z)) +
-              f (eighthRootUnity ^ 0 * z) :=
-        Finset.sum_range_succ' (fun j => f (eighthRootUnity ^ j * z)) 7
-      rw [hsplit1, hsplit2, eighthRootUnity_pow_eight, pow_zero]
+          (∑ j ∈ Finset.range 8, f (rootOfUnity8 ^ j * z)) =
+            (∑ j ∈ Finset.range 7, f (rootOfUnity8 ^ (j + 1) * z)) +
+              f (rootOfUnity8 ^ 0 * z) :=
+        Finset.sum_range_succ' (fun j => f (rootOfUnity8 ^ j * z)) 7
+      rw [hsplit1, hsplit2, rootOfUnity8_pow_8, pow_zero]
     have hh_coeff : taylorCoeffAtZero 8 h = taylorCoeffAtZero 8 f := by
       let r : ℝ := 1 / 2
       have hr0 : 0 < r := by norm_num
       have hr1 : r < 1 := by norm_num
-      have hci_h := cauchy_circle_eighth_coeff_integral h hh_diff hr0 hr1
-      have hci_f := cauchy_circle_eighth_coeff_integral f hf_diff hr0 hr1
+      have hci_h := cauchy_circle_coeff8_integral h hh_diff hr0 hr1
+      have hci_f := cauchy_circle_coeff8_integral f hf_diff hr0 hr1
       have hterm_eq :
           ∀ j : ℕ,
             (∫ θ in (0 : ℝ)..(2 * Real.pi),
-              f (eighthRootUnity ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
+              f (rootOfUnity8 ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
                 Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I)) =
             (∫ θ in (0 : ℝ)..(2 * Real.pi),
               f ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) *
@@ -777,11 +777,11 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
           rw [intervalIntegral.integral_comp_add_right, zero_add, add_comm]
         have hmatch :
             ∀ θ : ℝ,
-              f (eighthRootUnity ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
+              f (rootOfUnity8 ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
                   Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I) =
                 F_f (θ + δj) := by
           intro θ
-          dsimp [F_f, δj, eighthRootUnity]
+          dsimp [F_f, δj, rootOfUnity8]
           have hexp1 :
               Complex.exp (((Real.pi / 4 : ℝ) : ℂ) * Complex.I) ^ j *
                   ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) =
@@ -806,7 +806,7 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
           rw [hexp1, hexp8]
         calc
           (∫ θ in (0 : ℝ)..(2 * Real.pi),
-              f (eighthRootUnity ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
+              f (rootOfUnity8 ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
                 Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I))
               = ∫ θ in (0 : ℝ)..(2 * Real.pi), F_f (θ + δj) :=
                   intervalIntegral.integral_congr fun θ _ => hmatch θ
@@ -826,14 +826,14 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
                 Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I)) =
             (fun θ : ℝ =>
               (1 / 8 : ℂ) * ∑ j ∈ Finset.range 8,
-                (f (eighthRootUnity ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
+                (f (rootOfUnity8 ^ j * ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))) *
                   Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I))) := by
           ext θ; dsimp [h]; rw [mul_assoc, Finset.sum_mul]
         rw [hrew, intervalIntegral.integral_const_mul, intervalIntegral.integral_finsetSum]
         · simp only [hterm_eq, Finset.sum_const, Finset.card_range]
           ring
         · intro j _
-          have hj_diff : DifferentiableOn ℂ (fun z => f (eighthRootUnity ^ j * z)) (Metric.ball 0 1) :=
+          have hj_diff : DifferentiableOn ℂ (fun z => f (rootOfUnity8 ^ j * z)) (Metric.ball 0 1) :=
             hf_diff.comp ((differentiableOn_const _).mul differentiableOn_id) fun z hz => hηz_mem j hz
           exact (continuous_circle_mode _ hj_diff hr0 hr1 (-8)).intervalIntegrable _ _
       rw [hh_int, ← hci_f] at hci_h
@@ -843,7 +843,7 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
       have hr_ne : (r : ℂ) ^ 8 ≠ 0 := pow_ne_zero 8 (Complex.ofReal_ne_zero.mpr hr0.ne')
       exact mul_left_cancel₀ hr_ne (mul_left_cancel₀ hpi_ne hci_h)
     obtain ⟨ψ, hψ_diff, hψ_fac⟩ :=
-      exists_pow_eight_factor_of_eighthRoot_invariant
+      exists_pow_8_factor_of_root8_invariant
         (g := fun z => h z - a₀)
         (hh_diff.sub (differentiableOn_const a₀))
         (by simp [hh0])
@@ -903,7 +903,7 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
       exact le_trans (hz_max_le hmem) (le_max_right 0 _)
     have hG_coeff :
         taylorCoeffAtZero 8 G = taylorCoeffAtZero 8 (fun z => (h z - a₀) / (s : ℂ)) := by
-      refine eighth_coeff_eq_of_sub_norm_le_pow_nine G (fun z => (h z - a₀) / (s : ℂ))
+      refine coeff8_eq_of_sub_norm_le_pow_9 G (fun z => (h z - a₀) / (s : ℂ))
         hG_diff ((hh_diff.sub (differentiableOn_const a₀)).div_const _)
         (C := Mψ ^ 2 / (s * (1 - ‖a₀‖))) (δ := 1 / 2)
         (div_nonneg (sq_nonneg Mψ) (mul_nonneg hs_pos.le (by linarith)))
@@ -959,18 +959,18 @@ theorem norm_eighth_coeff_le_one_sub_norm_zero_sq
           (fun z => (h z - a₀) / (s : ℂ)) =
             (fun z => (-(a₀ / (s : ℂ))) + ∑ _i ∈ ({0} : Finset ℕ), ((s : ℂ)⁻¹) * h z) := by
         ext z; simp [div_eq_mul_inv]; ring
-      rw [hfun, eighth_coeff_const_add_sum ({0} : Finset ℕ) (-(a₀ / (s : ℂ)))
+      rw [hfun, coeff8_const_add_sum ({0} : Finset ℕ) (-(a₀ / (s : ℂ)))
         (fun _ => (s : ℂ)⁻¹) (fun _ => h) (fun _ _ => hh_diff)]
       simp
     rw [hlin, hh_coeff] at hG_coeff
     have hG_bound : ‖taylorCoeffAtZero 8 G‖ ≤ 1 :=
-      norm_eighth_coeff_le_of_norm_le G hG_diff zero_le_one hG_le
+      norm_coeff8_le_of_norm_le G hG_diff zero_le_one hG_le
     rw [hG_coeff, norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg hs_pos.le] at hG_bound
     have := (inv_mul_le_iff₀ hs_pos).mp hG_bound
     simpa [s, a₀] using this
 
 /-- Explicit rational comparison `147 / 200 < 2 / exp 1` (`0.735 < 2 / e ≈ 0.73575888`). -/
-theorem rat_147_div_200_lt_two_div_exp_one : (147 : ℝ) / 200 < 2 / Real.exp 1 := by
+theorem rat_147_div_200_lt_2_div_exp_1 : (147 : ℝ) / 200 < 2 / Real.exp 1 := by
   have h1 : (511 / 512 : ℝ) ≤ Real.exp (-(1 / 512 : ℝ)) := by
     have := Real.add_one_le_exp (-(1 / 512 : ℝ))
     linarith
@@ -989,13 +989,13 @@ theorem rat_147_div_200_lt_two_div_exp_one : (147 : ℝ) / 200 < 2 / Real.exp 1 
 
 /-- Corollary of F. Wiener's inequality: whenever `exp(-33 / 50) ≤ ‖f 0‖`,
 `‖iteratedDeriv 8 f 0 / 8!‖ < 147 / 200`. -/
-theorem wiener_eighth_lt_147_div_200
+theorem wiener_coeff8_lt_147_div_200
     (f : ℂ → ℂ)
     (hf_diff : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hf_le : ∀ z ∈ Metric.ball 0 1, ‖f z‖ ≤ 1)
     (hf0_ge : Real.exp (-(33 / 50 : ℝ)) ≤ ‖f 0‖) :
     ‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ < (147 : ℝ) / 200 := by
-  have hw := norm_eighth_coeff_le_one_sub_norm_zero_sq f hf_diff hf_le
+  have hw := norm_coeff8_le_one_sub_norm_zero_sq f hf_diff hf_le
   have hsq : (Real.exp (-(33 / 50 : ℝ))) ^ 2 ≤ ‖f 0‖ ^ 2 :=
     pow_le_pow_left₀ (Real.exp_pos _).le hf0_ge 2
   have hexp_sq : (Real.exp (-(33 / 50 : ℝ))) ^ 2 = Real.exp (-(33 / 25 : ℝ)) := by
@@ -1363,7 +1363,7 @@ private lemma norm_cayley_pow_sub_trunc_le (j : ℕ) (hj : j ≤ 8) :
 /-- **Degree-8 Cayley–Laguerre Composition Identity**: For any holomorphic `ω : 𝔻 → 𝔻` with
 `ω 0 = 0` and any `x : ℝ`,
 `[z^8] exp(-x (1 + ω z) / (1 - ω z)) = e^{-x} ∑_{k=1}^8 p_k(x) [z^8] (ω z)^k`. -/
-theorem cayley_laguerre_eighth_coeff
+theorem cayley_laguerre_coeff8
     (ω : ℂ → ℂ) (hω_diff : DifferentiableOn ℂ ω (Metric.ball 0 1))
     (hω0 : ω 0 = 0) (hω_lt : ∀ z ∈ Metric.ball 0 1, ‖ω z‖ < 1) (x : ℝ) :
     taylorCoeffAtZero 8 (fun z => Complex.exp (-(x : ℂ) * ((1 + ω z) / (1 - ω z)))) =
@@ -1419,7 +1419,7 @@ theorem cayley_laguerre_eighth_coeff
   let δz : ℝ := min (1 / 2) (δw / (2 * M))
   have hδz_pos : 0 < δz := lt_min (by norm_num) (div_pos hδw_pos (by positivity))
   have hFP_eq : taylorCoeffAtZero 8 F = taylorCoeffAtZero 8 P := by
-    refine eighth_coeff_eq_of_sub_norm_le_pow_nine F P hF_diff hP_diff hC_tot_nn hδz_pos ?_
+    refine coeff8_eq_of_sub_norm_le_pow_9 F P hF_diff hP_diff hC_tot_nn hδz_pos ?_
     intro z hz
     have hz_half : ‖z‖ < 1 / 2 := lt_of_lt_of_le hz (min_le_left _ _)
     have hz_δw : ‖z‖ < δw / (2 * M) := lt_of_lt_of_le hz (min_le_right _ _)
@@ -1572,7 +1572,7 @@ theorem cayley_laguerre_eighth_coeff
     rw [hrange, Finset.sum_insert (by simp), pow_zero, mul_one, mul_add, Finset.mul_sum]
     congr 1
     exact Finset.sum_congr rfl fun k _ => by ring
-  rw [hP_split, eighth_coeff_const_add_sum (Finset.Icc 1 8)
+  rw [hP_split, coeff8_const_add_sum (Finset.Icc 1 8)
     ((Real.exp (-x) : ℂ) * (laguerreP 0 x : ℂ))
     (fun k => (Real.exp (-x) : ℂ) * (laguerreP k x : ℂ))
     (fun k z => (ω z) ^ k)

@@ -1,8 +1,8 @@
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import TruthMines.KrzyzUniformBound.EighthCertificateChain
-import TruthMines.KrzyzUniformBound.EighthWienerAndLaguerre
+import TruthMines.KrzyzUniformBound.Coeff8CertificateChain
+import TruthMines.KrzyzUniformBound.Coeff8WienerAndLaguerre
 
 /-!
 # Bidisk Harmonic Sum-of-Squares Subordination and Eighth-Coefficient Bounds (`n = 8`)
@@ -347,7 +347,7 @@ private lemma re_real_mul_exp_diff (a b φ₁ φ₂ : ℝ) :
 `ω : 𝔻 → 𝔻` with `ω 0 = 0`, every `1 ≤ M`, `8 ≤ B`, `R : ℕ`, real weights `γ : ℕ → ℝ`, and real
 tensor `A : ℕ → ℕ → ℕ → ℝ`,
 `∑_{k=1}^8 γ_k Re ([z^8] (ω z)^k) ≤ bidiskMajorant M B R γ A`. -/
-theorem sum_gamma_re_eighth_coeff_le_bidiskMajorant
+theorem sum_gamma_re_coeff8_le_bidiskMajorant
     (ω : ℂ → ℂ) (hω_diff : DifferentiableOn ℂ ω (Metric.ball 0 1))
     (hω0 : ω 0 = 0) (hω_lt : ∀ z ∈ Metric.ball 0 1, ‖ω z‖ < 1)
     {M B R : ℕ} (hM : 1 ≤ M) (hB : 8 ≤ B)
@@ -745,7 +745,7 @@ theorem sum_gamma_re_eighth_coeff_le_bidiskMajorant
           have : ((-8 * θ : ℝ) : ℂ) * Complex.I = -(8 : ℂ) * (θ : ℂ) * Complex.I := by push_cast; ring
           rw [this]; ring
         rw [hrew, intervalIntegral.integral_const_mul,
-          ← cauchy_circle_eighth_coeff_integral (fun z => (ω z) ^ k) (hω_diff.pow k) hr0 hr1]
+          ← cauchy_circle_coeff8_integral (fun z => (ω z) ^ k) (hω_diff.pow k) hr0 hr1]
       · intro k _
         exact ((continuous_const.mul (by fun_prop)).mul (hω_cont.pow k)).intervalIntegrable _ _
     have hint_total :
@@ -829,7 +829,7 @@ theorem sum_gamma_re_eighth_coeff_le_bidiskMajorant
 
 /-- **Rank-1 `L²` Subordination Corollary**: Specializing the Bidisk Harmonic SOS Master Inequality
 to `M = 1, B = 8, R = 1` yields `∑_{k=1}^8 γ_k Re ([z^8] (ω z)^k) ≤ √(∑_{k=1}^8 γ_k²)`. -/
-theorem sum_gamma_re_eighth_coeff_le_sqrt
+theorem sum_gamma_re_coeff8_le_sqrt
     (ω : ℂ → ℂ) (hω_diff : DifferentiableOn ℂ ω (Metric.ball 0 1))
     (hω0 : ω 0 = 0) (hω_lt : ∀ z ∈ Metric.ball 0 1, ‖ω z‖ < 1)
     (γ : ℕ → ℝ) :
@@ -857,7 +857,7 @@ theorem sum_gamma_re_eighth_coeff_le_sqrt
         else 0
       else 0
     have hmaster :=
-      sum_gamma_re_eighth_coeff_le_bidiskMajorant ω hω_diff hω0 hω_lt
+      sum_gamma_re_coeff8_le_bidiskMajorant ω hω_diff hω0 hω_lt
         (M := 1) (B := 8) (R := 1) le_rfl le_rfl γ A
     have hG_eval : ∀ p q : ℕ × ℕ, bidiskGram 1 A p q = A p.1 p.2 0 * A q.1 q.2 0 := by
       intro p q; simp [bidiskGram]
@@ -932,7 +932,7 @@ theorem phiLaguerre_le_B0
       Real.exp (-x) * Real.sqrt (∑ k ∈ Finset.range 9, laguerreP k x ^ 2) := by
   unfold phiLaguerre
   refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
-  refine le_trans (sum_gamma_re_eighth_coeff_le_sqrt ω hω_diff hω0 hω_lt (fun k => laguerreP k x)) ?_
+  refine le_trans (sum_gamma_re_coeff8_le_sqrt ω hω_diff hω0 hω_lt (fun k => laguerreP k x)) ?_
   refine Real.sqrt_le_sqrt ?_
   have hsub : Finset.Icc 1 8 ⊆ Finset.range 9 := by decide
   exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => sq_nonneg _
@@ -949,13 +949,13 @@ theorem abs_phiLaguerreDeriv2_le_B2
   have hsub : Finset.Icc 1 8 ⊆ Finset.range 9 := by decide
   rw [abs_le]
   constructor
-  · have hm := sum_gamma_re_eighth_coeff_le_sqrt ω hω_diff hω0 hω_lt (fun k => -laguerreD2 k x)
+  · have hm := sum_gamma_re_coeff8_le_sqrt ω hω_diff hω0 hω_lt (fun k => -laguerreD2 k x)
     simp only [neg_mul, Finset.sum_neg_distrib, neg_sq] at hm
     have hrt : Real.sqrt (∑ k ∈ Finset.Icc 1 8, laguerreD2 k x ^ 2) ≤
         Real.sqrt (∑ k ∈ Finset.range 9, laguerreD2 k x ^ 2) :=
       Real.sqrt_le_sqrt (Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => sq_nonneg _)
     linarith
-  · refine le_trans (sum_gamma_re_eighth_coeff_le_sqrt ω hω_diff hω0 hω_lt (fun k => laguerreD2 k x)) ?_
+  · refine le_trans (sum_gamma_re_coeff8_le_sqrt ω hω_diff hω0 hω_lt (fun k => laguerreD2 k x)) ?_
     exact Real.sqrt_le_sqrt (Finset.sum_le_sum_of_subset_of_nonneg hsub fun k _ _ => sq_nonneg _)
 
 
@@ -1528,7 +1528,7 @@ theorem checkBidiskNode_sound
       unfold phiLaguerre
       refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
       simpa only [mul_comm (laguerreP _ x), U_maj] using
-        sum_gamma_re_eighth_coeff_le_bidiskMajorant ω hω_diff hω0 hω_lt hM1 hB8
+        sum_gamma_re_coeff8_le_bidiskMajorant ω hω_diff hω0 hω_lt hM1 hB8
           (fun k => laguerreP k x) (certRealA c)
     exact le_trans hphi_le hUmaj_bound
   · -- Part 2: `∀ y ≥ x, |phiLaguerreDeriv2 c_ω y| ≤ c.m2Num / 1000`.
@@ -1796,7 +1796,7 @@ theorem tailB0At2820_sound
 
 /-! ## 4. Phase-Rotation Alignment and Eighth-Coefficient Main Theorems -/
 
-private lemma eighth_coeff_eq_of_eqOn_ball {g₁ g₂ : ℂ → ℂ}
+private lemma coeff8_eq_of_eqOn_ball {g₁ g₂ : ℂ → ℂ}
     (h : ∀ z ∈ Metric.ball (0 : ℂ) 1, g₁ z = g₂ z) :
     taylorCoeffAtZero 8 g₁ = taylorCoeffAtZero 8 g₂ := by
   have hev : g₁ =ᶠ[nhds (0 : ℂ)] g₂ :=
@@ -1804,17 +1804,17 @@ private lemma eighth_coeff_eq_of_eqOn_ball {g₁ g₂ : ℂ → ℂ}
   unfold taylorCoeffAtZero
   rw [hev.iteratedDeriv_eq 8]
 
-private lemma eighth_coeff_const_mul (ζ : ℂ) (g : ℂ → ℂ)
+private lemma coeff8_const_mul (ζ : ℂ) (g : ℂ → ℂ)
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) :
     taylorCoeffAtZero 8 (fun z => ζ * g z) = ζ * taylorCoeffAtZero 8 g := by
   have hfun : (fun z => ζ * g z) =
       (fun z => (0 : ℂ) + ∑ _i ∈ ({0} : Finset ℕ), ζ * g z) := by
     ext z; simp
-  rw [hfun, eighth_coeff_const_add_sum ({0} : Finset ℕ) 0 (fun _ => ζ) (fun _ => g)
+  rw [hfun, coeff8_const_add_sum ({0} : Finset ℕ) 0 (fun _ => ζ) (fun _ => g)
     (fun _ _ => hg)]
   simp
 
-private lemma eighth_coeff_phase_rotate (g : ℂ → ℂ)
+private lemma coeff8_phase_rotate (g : ℂ → ℂ)
     (hg : DifferentiableOn ℂ g (Metric.ball 0 1)) (φ : ℝ) :
     taylorCoeffAtZero 8 (fun z => g (Complex.exp ((φ : ℂ) * Complex.I) * z)) =
       (Complex.exp ((φ : ℂ) * Complex.I)) ^ 8 * taylorCoeffAtZero 8 g := by
@@ -1829,8 +1829,8 @@ private lemma eighth_coeff_phase_rotate (g : ℂ → ℂ)
   let r : ℝ := 1 / 2
   have hr0 : 0 < r := by norm_num
   have hr1 : r < 1 := by norm_num
-  have hci_rot := cauchy_circle_eighth_coeff_integral g_rot hg_rot hr0 hr1
-  have hci_g := cauchy_circle_eighth_coeff_integral g hg hr0 hr1
+  have hci_rot := cauchy_circle_coeff8_integral g_rot hg_rot hr0 hr1
+  have hci_g := cauchy_circle_coeff8_integral g hg hr0 hr1
   let F_g : ℝ → ℂ := fun θ =>
     g ((r : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)) *
       Complex.exp (-(8 : ℂ) * (θ : ℂ) * Complex.I)
@@ -1946,7 +1946,7 @@ private lemma exists_cayley_schwarz_phiLaguerre_eq_norm
   refine ⟨ω, hω_diff, hω0, hω_lt, ?_⟩
   have hrot_coeff :
       taylorCoeffAtZero 8 (fun z => Complex.exp (-p_rot z)) = (‖v‖ : ℂ) := by
-    have h1 := eighth_coeff_phase_rotate g hg_diff φ
+    have h1 := coeff8_phase_rotate g hg_diff φ
     dsimp [g, p_rot, v, ξ] at h1 ⊢
     rw [h1]
     have harg_id : (‖v‖ : ℂ) * Complex.exp ((v.arg : ℂ) * Complex.I) = v :=
@@ -1966,8 +1966,8 @@ private lemma exists_cayley_schwarz_phiLaguerre_eq_norm
   have hcayley_eq :
       taylorCoeffAtZero 8 (fun z => Complex.exp (-p_rot z)) =
         taylorCoeffAtZero 8 (fun z => Complex.exp (-(t : ℂ) * ((1 + ω z) / (1 - ω z)))) :=
-    eighth_coeff_eq_of_eqOn_ball fun z hz => by rw [hneg_p z hz]
-  rw [hcayley_eq, cayley_laguerre_eighth_coeff ω hω_diff hω0 hω_lt t] at hrot_coeff
+    coeff8_eq_of_eqOn_ball fun z hz => by rw [hneg_p z hz]
+  rw [hcayley_eq, cayley_laguerre_coeff8 ω hω_diff hω0 hω_lt t] at hrot_coeff
   have hre := congrArg Complex.re hrot_coeff
   simp only [Complex.ofReal_re] at hre
   rw [← hre]
@@ -1999,13 +1999,13 @@ theorem krzyz_eighth_coefficient_lt_nineteen_twentyfifths
     · have hf0_ge : Real.exp (-(33 / 50 : ℝ)) ≤ ‖f 0‖ := by
         rw [hf0_norm]
         exact Real.exp_le_exp.mpr (by linarith)
-      exact lt_trans (wiener_eighth_lt_147_div_200 f hf_diff hf_le hf0_ge) (by norm_num)
+      exact lt_trans (wiener_coeff8_lt_147_div_200 f hf_diff hf_le hf0_ge) (by norm_num)
     · push Not at ht_low
       have hg_diff : DifferentiableOn ℂ (fun z => Complex.exp (-p z)) (Metric.ball 0 1) :=
         hp_diff.neg.cexp
       have hf_coeff :
           taylorCoeffAtZero 8 f = ζ * taylorCoeffAtZero 8 (fun z => Complex.exp (-p z)) := by
-        rw [eighth_coeff_eq_of_eqOn_ball hrep, eighth_coeff_const_mul ζ _ hg_diff]
+        rw [coeff8_eq_of_eqOn_ball hrep, coeff8_const_mul ζ _ hg_diff]
       have hnorm_eq :
           ‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ =
             ‖taylorCoeffAtZero 8 (fun z => Complex.exp (-p z))‖ := by
@@ -2017,15 +2017,15 @@ theorem krzyz_eighth_coefficient_lt_nineteen_twentyfifths
       change phiLaguerre (fun k => (taylorCoeffAtZero 8 (fun z => (ω z) ^ k)).re) t < (19 : ℝ) / 25
       by_cases ht_mid : t ≤ (2820 : ℝ) / 400
       · have h264 : ((264 : ℕ) : ℝ) / 400 ≤ t := by norm_num at ht_low ⊢; linarith
-        have hchain := checkIntervalChain_sound allEighthCerts (by decide)
-          allEighthCerts_valid allEighthChain_lt_76000 allEighthCerts_head_u allEighthCerts_last_u
+        have hchain := checkIntervalChain_sound allCoeff8Certs (by decide)
+          allCoeff8Certs_valid allCoeff8Chain_lt_76000 allCoeff8Certs_head_u allCoeff8Certs_last_u
           ω hω_diff hω0 hω_lt t h264 (by simpa using ht_mid)
         exact lt_of_lt_of_eq hchain (by norm_num)
       · push Not at ht_mid
         exact lt_trans (tailB0At2820_sound ω hω_diff hω0 hω_lt ht_mid.le) (by norm_num)
 
 /-- Non-strict corollary `‖iteratedDeriv 8 f 0 / 8!‖ ≤ 19 / 25`. -/
-theorem krzyz_eighth_coefficient_le_nineteen_twentyfifths
+theorem krzyz_coeff8_le_19_div_25
     (f : ℂ → ℂ)
     (hf_diff : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hf_nz : ∀ z ∈ Metric.ball 0 1, f z ≠ 0)
@@ -2036,7 +2036,7 @@ theorem krzyz_eighth_coefficient_le_nineteen_twentyfifths
 /-- **Rational Sub-`2 / e` Eighth-Coefficient Bound (`< 147 / 200 = 0.735`) Outside the Narrow
 Origin-Modulus Window**: Whenever `‖f 0‖ ≤ exp(-27 / 8)` or `exp(-181 / 200) ≤ ‖f 0‖`,
 `‖iteratedDeriv 8 f 0 / 8!‖ < 147 / 200`. -/
-theorem krzyz_eighth_coefficient_lt_147_div_200_outside_window
+theorem krzyz_coeff8_lt_147_div_200_outside_window
     (f : ℂ → ℂ)
     (hf_diff : DifferentiableOn ℂ f (Metric.ball 0 1))
     (hf_nz : ∀ z ∈ Metric.ball 0 1, f z ≠ 0)
@@ -2054,7 +2054,7 @@ theorem krzyz_eighth_coefficient_lt_147_div_200_outside_window
       hp_diff.neg.cexp
     have hf_coeff :
         taylorCoeffAtZero 8 f = ζ * taylorCoeffAtZero 8 (fun z => Complex.exp (-p z)) := by
-      rw [eighth_coeff_eq_of_eqOn_ball hrep, eighth_coeff_const_mul ζ _ hg_diff]
+      rw [coeff8_eq_of_eqOn_ball hrep, coeff8_const_mul ζ _ hg_diff]
     have hnorm_eq :
         ‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ =
           ‖taylorCoeffAtZero 8 (fun z => Complex.exp (-p z))‖ := by
@@ -2087,7 +2087,7 @@ theorem krzyz_eighth_coefficient_lt_147_div_200_outside_window
       · have hf0_ge : Real.exp (-(33 / 50 : ℝ)) ≤ ‖f 0‖ := by
           rw [hf0_norm]
           exact Real.exp_le_exp.mpr (by linarith)
-        exact wiener_eighth_lt_147_div_200 f hf_diff hf_le hf0_ge
+        exact wiener_coeff8_lt_147_div_200 f hf_diff hf_le hf0_ge
       · push Not at ht_low
         rw [hnorm_eq, hphi_eq]
         change phiLaguerre (fun k => (taylorCoeffAtZero 8 (fun z => (ω z) ^ k)).re) t < (147 : ℝ) / 200
@@ -2111,7 +2111,7 @@ theorem krzyz_eighth_coefficient_lt_two_div_exp_one_outside_window
     (hwin : ‖f 0‖ ≤ Real.exp (-(27 / 8 : ℝ)) ∨ Real.exp (-(181 / 200 : ℝ)) ≤ ‖f 0‖) :
     ‖iteratedDeriv 8 f 0 / (Nat.factorial 8 : ℂ)‖ < 2 / Real.exp 1 :=
   lt_trans
-    (krzyz_eighth_coefficient_lt_147_div_200_outside_window f hf_diff hf_nz hf_le hwin)
-    rat_147_div_200_lt_two_div_exp_one
+    (krzyz_coeff8_lt_147_div_200_outside_window f hf_diff hf_nz hf_le hwin)
+    rat_147_div_200_lt_2_div_exp_1
 
 end TruthMines.KrzyzUniformBound

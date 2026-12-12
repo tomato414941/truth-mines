@@ -105,7 +105,7 @@ private theorem evenVec_sum_add_oddVec_sum {n : ℕ} (p : Nat.Partition n) :
   have hs := partsOfParity_sum_add_flip .even p
   simpa only [Parity.flip_even] using hs
 
-private theorem q_od_eu_oddVec_ge_three {n : ℕ} {p : Nat.Partition n}
+private theorem q_od_eu_oddVec_ge_3 {n : ℕ} {p : Nat.Partition n}
     (hp : p ∈ Q_od_eu .andrews n) (j : Fin (partsOfParity .odd p).card) :
     3 ≤ oddVec p j := by
   simp only [Q_od_eu, separatedFinset, Finset.mem_filter, Finset.mem_univ, true_and,
@@ -126,13 +126,13 @@ private theorem q_od_eu_oddVec_lt_evenVec {n : ℕ} {p : Nat.Partition n}
     forall_const, reduceCtorEq, false_and, not_false_eq_true, ne_eq] at hp
   exact hp.2.1 (evenVec p i) (evenVec_mem p i) (oddVec p j) (oddVec_mem p j)
 
-private theorem q_od_eu_evenVec_ge_four {m : ℕ} {p : Nat.Partition (2 * m + 1)}
+private theorem q_od_eu_evenVec_ge_4 {m : ℕ} {p : Nat.Partition (2 * m + 1)}
     (hp : p ∈ Q_od_eu .andrews (2 * m + 1)) (i : Fin (partsOfParity .even p).card) :
     4 ≤ evenVec p i := by
   have hk_pos : 0 < (partsOfParity .odd p).card := by
     rcases odd_card_partsOfParity_odd p with ⟨r, hr⟩; omega
   have hlt := q_od_eu_oddVec_lt_evenVec hp i ⟨0, hk_pos⟩
-  have h3 := q_od_eu_oddVec_ge_three hp ⟨0, hk_pos⟩
+  have h3 := q_od_eu_oddVec_ge_3 hp ⟨0, hk_pos⟩
   rcases evenVec_even p i with ⟨r, hr⟩
   omega
 
@@ -379,7 +379,7 @@ private theorem convertCEven_even {ℓ k : ℕ} {o : Fin k → ℕ}
   · exact ⟨r, by omega⟩
   · exact ⟨r, by omega⟩
 
-private theorem convertCEven_ge_two {ℓ k : ℕ} {o : Fin k → ℕ}
+private theorem convertCEven_ge_2 {ℓ k : ℕ} {o : Fin k → ℕ}
     (ho3 : ∀ j, 3 ≤ o j) (j : Fin k) :
     2 ≤ convertCEven ℓ k o j := by
   have h := ho3 j
@@ -476,8 +476,8 @@ private def phiCaseA {m : ℕ} (p : Nat.Partition (2 * m + 1))
   mkParityPartition
     (fun _ : Fin 1 => oddVec p ⟨0, by omega⟩ + ((partsOfParity .odd p).card - 1))
     (fun j : Fin ((partsOfParity .odd p).card - 1) => oddVec p ⟨j.1 + 1, by omega⟩ - 1)
-    (fun _ => by have := q_od_eu_oddVec_ge_three hp ⟨0, by omega⟩; omega)
-    (fun j => by have := q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩; omega)
+    (fun _ => by have := q_od_eu_oddVec_ge_3 hp ⟨0, by omega⟩; omega)
+    (fun j => by have := q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩; omega)
     (by
       have hsum := evenVec_sum_add_oddVec_sum p
       have h0 : (∑ i : Fin (partsOfParity .even p).card, evenVec p i) = 0 := by
@@ -490,7 +490,7 @@ private def phiCaseA {m : ℕ} (p : Nat.Partition (2 * m + 1))
           ∑ j : Fin ((partsOfParity .odd p).card - 1), oddVec p ⟨j.1 + 1, by omega⟩ := by
         have h := sum_pm_one (L := (partsOfParity .odd p).card - 1) (c := 0) (Nat.zero_le _)
           (fun j => oddVec p ⟨j.1 + 1, by omega⟩)
-          (fun j => by have := q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩; omega)
+          (fun j => by have := q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩; omega)
         simpa using h
       rw [Fin.sum_univ_one]
       omega)
@@ -502,17 +502,17 @@ private def phiCaseB {m : ℕ} (p : Nat.Partition (2 * m + 1))
   mkParityPartition
     (convertCOdd (partsOfParity .even p).card (partsOfParity .odd p).card (evenVec p))
     (convertCEven (partsOfParity .even p).card (partsOfParity .odd p).card (oddVec p))
-    (fun i => convertCOdd_pos (fun x => by have := q_od_eu_evenVec_ge_four hp x; omega) i)
+    (fun i => convertCOdd_pos (fun x => by have := q_od_eu_evenVec_ge_4 hp x; omega) i)
     (fun j => by
-      have h := convertCEven_ge_two (ℓ := (partsOfParity .even p).card)
-        (q_od_eu_oddVec_ge_three hp) j
+      have h := convertCEven_ge_2 (ℓ := (partsOfParity .even p).card)
+        (q_od_eu_oddVec_ge_3 hp) j
       omega)
     (by
       have hpar : (partsOfParity .even p).card % 2 = (partsOfParity .odd p).card % 2 := by
         rw [Nat.odd_iff.mp hℓodd, Nat.odd_iff.mp (odd_card_partsOfParity_odd p)]
       rw [convertC_sum hpar
-        (fun i => by have := q_od_eu_evenVec_ge_four hp i; omega)
-        (fun j => by have := q_od_eu_oddVec_ge_three hp j; omega)]
+        (fun i => by have := q_od_eu_evenVec_ge_4 hp i; omega)
+        (fun j => by have := q_od_eu_oddVec_ge_3 hp j; omega)]
       exact evenVec_sum_add_oddVec_sum p)
 
 /-- Case (c) image (`Even ℓ`, `2 ≤ ℓ`, `3 ≤ k` odd): `o_0 ∪ C(e; o_1, ..., o_{k-1})`. -/
@@ -530,12 +530,12 @@ private def phiCaseC {m : ℕ} (p : Nat.Partition (2 * m + 1))
       (fun j : Fin ((partsOfParity .odd p).card - 1) => oddVec p ⟨j.1 + 1, by omega⟩))
     (fun i => by
       split_ifs with h
-      · exact convertCOdd_pos (fun x => by have := q_od_eu_evenVec_ge_four hp x; omega) ⟨i.1, h⟩
-      · have := q_od_eu_oddVec_ge_three hp ⟨0, by omega⟩; omega)
+      · exact convertCOdd_pos (fun x => by have := q_od_eu_evenVec_ge_4 hp x; omega) ⟨i.1, h⟩
+      · have := q_od_eu_oddVec_ge_3 hp ⟨0, by omega⟩; omega)
     (fun j => by
-      have := convertCEven_ge_two (ℓ := (partsOfParity .even p).card)
+      have := convertCEven_ge_2 (ℓ := (partsOfParity .even p).card)
         (o := fun x : Fin ((partsOfParity .odd p).card - 1) => oddVec p ⟨x.1 + 1, by omega⟩)
-        (fun x => q_od_eu_oddVec_ge_three hp ⟨x.1 + 1, by omega⟩) j
+        (fun x => q_od_eu_oddVec_ge_3 hp ⟨x.1 + 1, by omega⟩) j
       omega)
     (by
       have hpar : (partsOfParity .even p).card % 2 = ((partsOfParity .odd p).card - 1) % 2 := by
@@ -560,8 +560,8 @@ private def phiCaseC {m : ℕ} (p : Nat.Partition (2 * m + 1))
         (k := (partsOfParity .odd p).card - 1) (e := evenVec p)
         (o := fun j : Fin ((partsOfParity .odd p).card - 1) => oddVec p ⟨j.1 + 1, by omega⟩)
         hpar
-        (fun i => by have := q_od_eu_evenVec_ge_four hp i; omega)
-        (fun j => by have := q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩; omega)
+        (fun i => by have := q_od_eu_evenVec_ge_4 hp i; omega)
+        (fun j => by have := q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩; omega)
       have hfull := evenVec_sum_add_oddVec_sum p
       omega)
 
@@ -591,7 +591,7 @@ private theorem phiCaseB_parts {m : ℕ} (p : Nat.Partition (2 * m + 1))
     partsOfParity .even (phiCaseB p hp hℓodd) =
       (List.ofFn (convertCEven (partsOfParity .even p).card (partsOfParity .odd p).card (oddVec p)) : Multiset ℕ) := by
   have ho_odd := convertCOdd_odd (k := (partsOfParity .odd p).card) (evenVec_even p)
-    (fun i => by have := q_od_eu_evenVec_ge_four hp i; omega)
+    (fun i => by have := q_od_eu_evenVec_ge_4 hp i; omega)
   have he_even := convertCEven_even (ℓ := (partsOfParity .even p).card) (oddVec_odd p)
   exact ⟨partsOfParity_odd_mkParityPartition _ _ _ _ _ ho_odd he_even,
     partsOfParity_even_mkParityPartition _ _ _ _ _ ho_odd he_even⟩
@@ -615,7 +615,7 @@ private theorem phiCaseC_parts {m : ℕ} (p : Nat.Partition (2 * m + 1))
       else oddVec p ⟨0, by omega⟩) := fun i => by
     split_ifs with h
     · exact convertCOdd_odd (evenVec_even p)
-        (fun x => by have := q_od_eu_evenVec_ge_four hp x; omega) ⟨i.1, h⟩
+        (fun x => by have := q_od_eu_evenVec_ge_4 hp x; omega) ⟨i.1, h⟩
     · exact oddVec_odd p ⟨0, by omega⟩
   have he_even := convertCEven_even (ℓ := (partsOfParity .even p).card)
     (fun j : Fin ((partsOfParity .odd p).card - 1) => oddVec_odd p ⟨j.1 + 1, by omega⟩)
@@ -643,15 +643,15 @@ private theorem phiCaseA_mem_and_cards {m : ℕ} (p : Nat.Partition (2 * m + 1))
       (by omega)
       (fun j hj => by
         have hlt := q_od_eu_oddVec_sdec hp ⟨j.1 + 1, by omega⟩ (by dsimp; omega)
-        have h3 := q_od_eu_oddVec_ge_three hp ⟨j.1 + 1 + 1, by omega⟩
+        have h3 := q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1 + 1, by omega⟩
         dsimp only at hlt ⊢
         omega)
       (fun _ j => by
         have hanti : Antitone (oddVec p) := sortedListEquiv_antitone _ ⟨partsOfParity .odd p, rfl⟩
         have hle : oddVec p ⟨j.1 + 1, by omega⟩ ≤ oddVec p ⟨0, by omega⟩ := hanti (Nat.zero_le _)
-        have h3 := q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩
+        have h3 := q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩
         omega)
-      (fun j => by have := q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩; omega)
+      (fun j => by have := q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩; omega)
   refine ⟨Finset.mem_sdiff.mpr ⟨hmem, ?_⟩, hcU, hcL⟩
   intro hun
   have h1 := (Finset.mem_filter.mp hun).2.1
@@ -681,12 +681,12 @@ private theorem phiCaseB_mem_and_cards {m : ℕ} (p : Nat.Partition (2 * m + 1))
     rcases odd_card_partsOfParity_odd p with ⟨r, hr⟩; omega
   have hmem : phiCaseB p hp hℓodd ∈ Q_ed_ou .andrews (2 * m + 1) := by
     refine mkParityPartition_mem_Q_ed_ou _ _ _ _ _
-      (convertCOdd_odd (evenVec_even p) (fun i => by have := q_od_eu_evenVec_ge_four hp i; omega))
+      (convertCOdd_odd (evenVec_even p) (fun i => by have := q_od_eu_evenVec_ge_4 hp i; omega))
       (convertCEven_even (oddVec_odd p))
       hk_pos
-      (convertCEven_sdec (q_od_eu_oddVec_sdec hp) (q_od_eu_oddVec_ge_three hp))
+      (convertCEven_sdec (q_od_eu_oddVec_sdec hp) (q_od_eu_oddVec_ge_3 hp))
       (convertC_sep (evenVec_even p) (oddVec_odd p) (q_od_eu_oddVec_lt_evenVec hp))
-      (convertCEven_ge_two (q_od_eu_oddVec_ge_three hp))
+      (convertCEven_ge_2 (q_od_eu_oddVec_ge_3 hp))
   refine ⟨Finset.mem_sdiff.mpr ⟨hmem, ?_⟩, hcU, hcL⟩
   intro hun
   rcases (Finset.mem_filter.mp hun).2 with ⟨he1, htie⟩
@@ -738,13 +738,13 @@ private theorem phiCaseC_mem_and_cards {m : ℕ} (p : Nat.Partition (2 * m + 1))
       (fun i => by
         split_ifs with h
         · exact convertCOdd_odd (evenVec_even p)
-            (fun x => by have := q_od_eu_evenVec_ge_four hp x; omega) ⟨i.1, h⟩
+            (fun x => by have := q_od_eu_evenVec_ge_4 hp x; omega) ⟨i.1, h⟩
         · exact oddVec_odd p ⟨0, by omega⟩)
       (convertCEven_even (fun j => oddVec_odd p ⟨j.1 + 1, by omega⟩))
       (by omega)
       (convertCEven_sdec
         (fun j hj => q_od_eu_oddVec_sdec hp ⟨j.1 + 1, by omega⟩ (by dsimp; omega))
-        (fun j => q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩))
+        (fun j => q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩))
       (fun i j => by
         split_ifs with h
         · exact convertC_sep (evenVec_even p) (fun x => oddVec_odd p ⟨x.1 + 1, by omega⟩)
@@ -757,7 +757,7 @@ private theorem phiCaseC_mem_and_cards {m : ℕ} (p : Nat.Partition (2 * m + 1))
           unfold convertCEven
           dsimp only
           split_ifs <;> omega)
-      (convertCEven_ge_two (fun j => q_od_eu_oddVec_ge_three hp ⟨j.1 + 1, by omega⟩))
+      (convertCEven_ge_2 (fun j => q_od_eu_oddVec_ge_3 hp ⟨j.1 + 1, by omega⟩))
   refine ⟨Finset.mem_sdiff.mpr ⟨hmem, ?_⟩, hcU, hcL⟩
   intro hun
   have h1 := (Finset.mem_filter.mp hun).2.1
@@ -845,8 +845,8 @@ private theorem caseA_inj {m : ℕ} {p₁ p₂ : Nat.Partition (2 * m + 1)}
     have hj2 : (⟨j.1 - 1 + 1, by omega⟩ : Fin (partsOfParity .odd p₂).card) = ⟨j.1, hk_eq ▸ j.2⟩ :=
       Fin.ext (by dsimp; omega)
     rw [hj1, hj2] at hjm
-    have h1' := q_od_eu_oddVec_ge_three hp₁ j
-    have h2' := q_od_eu_oddVec_ge_three hp₂ ⟨j.1, hk_eq ▸ j.2⟩
+    have h1' := q_od_eu_oddVec_ge_3 hp₁ j
+    have h2' := q_od_eu_oddVec_ge_3 hp₂ ⟨j.1, hk_eq ▸ j.2⟩
     omega
 
 private theorem caseB_inj {m : ℕ} {p₁ p₂ : Nat.Partition (2 * m + 1)}
@@ -888,17 +888,17 @@ private theorem caseB_inj {m : ℕ} {p₁ p₂ : Nat.Partition (2 * m + 1)}
     (convertCOdd_dec (fun i hi => evenVec_dec p₂ ⟨i.1, by omega⟩ (by dsimp; omega)))
     hU_eq
   have ho_conv := ofFn_eq_imp_eq
-    (fun j hj => le_of_lt (convertCEven_sdec (q_od_eu_oddVec_sdec hp₁) (q_od_eu_oddVec_ge_three hp₁) j hj))
+    (fun j hj => le_of_lt (convertCEven_sdec (q_od_eu_oddVec_sdec hp₁) (q_od_eu_oddVec_ge_3 hp₁) j hj))
     (fun j hj => le_of_lt (convertCEven_sdec (o := o₂')
       (fun x hx => q_od_eu_oddVec_sdec hp₂ ⟨x.1, by omega⟩ (by dsimp; omega))
-      (fun x => q_od_eu_oddVec_ge_three hp₂ ⟨x.1, by omega⟩) j hj))
+      (fun x => q_od_eu_oddVec_ge_3 hp₂ ⟨x.1, by omega⟩) j hj))
     hL_eq
   have he_eq := convertCOdd_inj
-    (fun i => by have := q_od_eu_evenVec_ge_four hp₁ i; omega)
-    (fun i => by dsimp only [e₂']; have := q_od_eu_evenVec_ge_four hp₂ ⟨i.1, by omega⟩; omega) he_conv
+    (fun i => by have := q_od_eu_evenVec_ge_4 hp₁ i; omega)
+    (fun i => by dsimp only [e₂']; have := q_od_eu_evenVec_ge_4 hp₂ ⟨i.1, by omega⟩; omega) he_conv
   have ho_eq := convertCEven_inj
-    (fun j => by have := q_od_eu_oddVec_ge_three hp₁ j; omega)
-    (fun j => by dsimp only [o₂']; have := q_od_eu_oddVec_ge_three hp₂ ⟨j.1, by omega⟩; omega) ho_conv
+    (fun j => by have := q_od_eu_oddVec_ge_3 hp₁ j; omega)
+    (fun j => by dsimp only [o₂']; have := q_od_eu_oddVec_ge_3 hp₂ ⟨j.1, by omega⟩; omega) ho_conv
   exact partition_ext_of_sorted_eq hℓ_eq hk_eq (congrFun he_eq) (congrFun ho_eq)
 
 private theorem caseC_inj {m : ℕ} {p₁ p₂ : Nat.Partition (2 * m + 1)}
@@ -999,17 +999,17 @@ private theorem caseC_inj {m : ℕ} {p₁ p₂ : Nat.Partition (2 * m + 1)}
   have hoT_conv := ofFn_eq_imp_eq
     (fun j hj => le_of_lt (convertCEven_sdec (o := oT₁)
       (fun x hx => q_od_eu_oddVec_sdec hp₁ ⟨x.1 + 1, by omega⟩ (by dsimp; omega))
-      (fun x => q_od_eu_oddVec_ge_three hp₁ ⟨x.1 + 1, by omega⟩) j hj))
+      (fun x => q_od_eu_oddVec_ge_3 hp₁ ⟨x.1 + 1, by omega⟩) j hj))
     (fun j hj => le_of_lt (convertCEven_sdec (o := oT₂)
       (fun x hx => q_od_eu_oddVec_sdec hp₂ ⟨x.1 + 1, by omega⟩ (by dsimp; omega))
-      (fun x => q_od_eu_oddVec_ge_three hp₂ ⟨x.1 + 1, by omega⟩) j hj))
+      (fun x => q_od_eu_oddVec_ge_3 hp₂ ⟨x.1 + 1, by omega⟩) j hj))
     hL_eq
   have he_eq := convertCOdd_inj
-    (fun i => by have := q_od_eu_evenVec_ge_four hp₁ i; omega)
-    (fun i => by dsimp only [e₂']; have := q_od_eu_evenVec_ge_four hp₂ ⟨i.1, by omega⟩; omega) he_conv
+    (fun i => by have := q_od_eu_evenVec_ge_4 hp₁ i; omega)
+    (fun i => by dsimp only [e₂']; have := q_od_eu_evenVec_ge_4 hp₂ ⟨i.1, by omega⟩; omega) he_conv
   have hoT_eq := convertCEven_inj (o₁ := oT₁) (o₂ := oT₂)
-    (fun j => by dsimp only [oT₁]; have := q_od_eu_oddVec_ge_three hp₁ ⟨j.1 + 1, by omega⟩; omega)
-    (fun j => by dsimp only [oT₂, o₂']; have := q_od_eu_oddVec_ge_three hp₂ ⟨j.1 + 1, by omega⟩; omega) hoT_conv
+    (fun j => by dsimp only [oT₁]; have := q_od_eu_oddVec_ge_3 hp₁ ⟨j.1 + 1, by omega⟩; omega)
+    (fun j => by dsimp only [oT₂, o₂']; have := q_od_eu_oddVec_ge_3 hp₂ ⟨j.1 + 1, by omega⟩; omega) hoT_conv
   refine partition_ext_of_sorted_eq hℓ_eq hk_eq (congrFun he_eq) (fun j => ?_)
   rcases Nat.eq_zero_or_pos j.1 with hj0 | hjpos
   · have hj1 : j = ⟨0, by omega⟩ := Fin.ext hj0
@@ -1467,7 +1467,7 @@ theorem card_Q_od_eu_fiber (m ℓ j : ℕ) :
         dsimp only [toVec]
         have hnot : ¬ i.1 < ℓ := by omega
         rw [dif_neg hnot]
-        have h3 := q_od_eu_oddVec_ge_three hpQ ⟨i.1 - ℓ, by omega⟩
+        have h3 := q_od_eu_oddVec_ge_3 hpQ ⟨i.1 - ℓ, by omega⟩
         omega
     exact ⟨hdec, hsum_v, hgmin⟩
   by_cases hEm : E_od ℓ j ≤ m
@@ -1640,7 +1640,7 @@ theorem leftoverOdd_card (m : ℕ) (hm : 1 ≤ m) :
     have h4 : 4 * (partsOfParity .even p).card ≤ ∑ i, evenVec p i := by
       have := Finset.sum_le_sum (s := Finset.univ)
         (f := fun _ : Fin (partsOfParity .even p).card => 4) (g := evenVec p)
-        fun i _ => q_od_eu_evenVec_ge_four hpQ i
+        fun i _ => q_od_eu_evenVec_ge_4 hpQ i
       simpa [Finset.sum_const, smul_eq_mul, mul_comm] using this
     exact Finset.mem_range.mpr (by omega)
   rw [Finset.card_eq_sum_card_fiberwise hmaps, Finset.sum_range_succ']
@@ -1699,12 +1699,12 @@ theorem q_od_eu_andrews_odd_eq_sum_bounded (m : ℕ) :
     have h4 : 4 * (partsOfParity .even p).card ≤ ∑ i, evenVec p i := by
       have := Finset.sum_le_sum (s := Finset.univ)
         (f := fun _ : Fin (partsOfParity .even p).card => 4) (g := evenVec p)
-        fun i _ => q_od_eu_evenVec_ge_four hp i
+        fun i _ => q_od_eu_evenVec_ge_4 hp i
       simpa [Finset.sum_const, smul_eq_mul, mul_comm] using this
     have h3 : 3 * (partsOfParity .odd p).card ≤ ∑ j, oddVec p j := by
       have := Finset.sum_le_sum (s := Finset.univ)
         (f := fun _ : Fin (partsOfParity .odd p).card => 3) (g := oddVec p)
-        fun j _ => q_od_eu_oddVec_ge_three hp j
+        fun j _ => q_od_eu_oddVec_ge_3 hp j
       simpa [Finset.sum_const, smul_eq_mul, mul_comm] using this
     exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩
   rw [Finset.card_eq_sum_card_fiberwise hmaps, Finset.sum_product]
@@ -2279,7 +2279,7 @@ private theorem b123_bounds (n : ℕ) :
   rw [partCountSet_123_eq]
   omega
 
-private theorem b123_three_vs_three {t r : ℕ} (ht : 7 ≤ t) (hr : t - 4 ≤ r) :
+private theorem b123_3_vs_3 {t r : ℕ} (ht : 7 ≤ t) (hr : t - 4 ≤ r) :
     partCountSet ({1, 2, 3} : Finset ℕ) (r - (t - 4)) +
       (if 2 * t - 3 ≤ r then partCountSet ({1, 2, 3} : Finset ℕ) (r - (2 * t - 3)) else 0) +
       (if 4 * t - 1 ≤ r then partCountSet ({1, 2, 3} : Finset ℕ) (r - (4 * t - 1)) else 0) ≤
@@ -2462,7 +2462,7 @@ private theorem tail_core_le {t r : ℕ} (ht : 7 ≤ t) (hr : t - 4 ≤ r) :
     have h3 := Finset.sum_union_inter (s₁ := R_even) (s₂ := R_odd)
       (f := fun q => b (r - (t - 4) - q * (t + 1)))
     omega
-  -- Part A: `R_spec` bounded by `b123_three_vs_three`.
+  -- Part A: `R_spec` bounded by `b123_3_vs_3`.
   have hPartA :
       (∑ q ∈ R_spec, b (r - (t - 4) - q * (t + 1))) ≤
         b (r - (t - 4)) +
@@ -2605,7 +2605,7 @@ private theorem tail_core_le {t r : ℕ} (ht : 7 ≤ t) (hr : t - 4 ≤ r) :
         (if 4 * t - 1 ≤ r then b (r - (4 * t - 1)) else 0) ≤
       b r + (if 2 * t + 3 ≤ r then b (r - (2 * t + 3)) else 0) +
         (if 2 * t + 4 ≤ r then b (r - (2 * t + 4)) else 0) :=
-    b123_three_vs_three ht hr
+    b123_3_vs_3 ht hr
   have hS1_r := hS1_expand r
   have hS1_r23 :
       (if 2 * t + 3 ≤ r then partCountSet S1 (r - (2 * t + 3)) else 0) =
@@ -3162,7 +3162,7 @@ private theorem check_small_odd_8_23 :
     ((List.range' 8 16).all fun m => decide (dpOddOd m < dpOddEd m)) = true := by
   decide +kernel
 
-private theorem check_sharp_seven : dpOddEd 7 < dpOddOd 7 := by
+private theorem check_sharp_7 : dpOddEd 7 < dpOddOd 7 := by
   decide +kernel
 
 /-- Conjecture 10.1 (second part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
@@ -3185,9 +3185,9 @@ theorem conjecture_parity_odd_andrews {m : ℕ} (hm : 8 ≤ m) :
 
 /-- Sharp boundary failure of Conjecture 10.1 (second part) at `n = 15`:
 `q_ed_ou .andrews 15 < q_od_eu .andrews 15` (`7 < 8`). -/
-theorem conjecture_parity_odd_andrews_sharp_fifteen :
+theorem conjecture_parity_odd_andrews_sharp_15 :
     q_ed_ou .andrews 15 < q_od_eu .andrews 15 := by
-  have h := check_sharp_seven
+  have h := check_sharp_7
   rw [dpOddEd_eq 7, dpOddOd_eq 7] at h
   exact h
 

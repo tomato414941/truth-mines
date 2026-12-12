@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 import TruthMines.ParitySeparatedPartitions.BoundedPartitions
 
 /-!
-# Ratio-Five Separation for Parity-Separated Partitions (Conjecture 10.3, first part)
+# Ratio-5 Separation for Parity-Separated Partitions (Conjecture 10.3, first part)
 
 Proves Conjecture 10.3 (first part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under Andrews' Convention (A), for all `m ≥ 1` (all even `n = 2 * m ≥ 2`),
@@ -25,7 +25,7 @@ The proof combines four components:
    decomposes `q_od_eu .andrews (2 * m)` by total part count `L` and odd-part half-count `t`
    using `sortedListEquiv`, `decVecEquivGapVec`, `gapShiftEquiv`, and `gapVecEquivBoundedPart`.
 3. **Tail domination** (`L ≥ 9`): maps `4` copies of each `(L, t)` term injectively into
-   `boundedPartCount (L + 3) (m - (L + 3))` via `sum_bounded_le_shifted_three`.
+   `boundedPartCount (L + 3) (m - (L + 3))` via `sum_bounded_le_shifted_3`.
 4. **Head inequality** (`L ≤ 8` vs `boundedPartCount 11 m`): proved for `m ≥ 299` via
    `boundedPartCount_telescoping_lb` and `boundedPartCount_telescoping_ub`, and for
    `1 ≤ m ≤ 298` via the `O(N)` kernel-reducible DP (`decide +kernel`).
@@ -82,7 +82,7 @@ private theorem strictAnti_of_step {L : ℕ} {v : Fin L → ℕ}
   have hres := haux (j.1 - i.1 - 1) i.1 (by omega)
   rwa [h1, h2] at hres
 
-private theorem step_ge_two_diff {k : ℕ} {o : Fin k → ℕ}
+private theorem step_ge_2_diff {k : ℕ} {o : Fin k → ℕ}
     (ho : ∀ i : Fin k, (hi : i.1 + 1 < k) → o ⟨i.1 + 1, hi⟩ + 2 ≤ o i) :
     ∀ (i j : Fin k), i.1 ≤ j.1 → o j + 2 * (j.1 - i.1) ≤ o i := by
   have haux : ∀ d (a : ℕ) (ha : a + d < k), o ⟨a + d, ha⟩ + 2 * d ≤ o ⟨a, by omega⟩ := by
@@ -222,7 +222,7 @@ private theorem staircaseOdd_odd {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin k 
     exact ⟨x + (min ℓ k - 1 - i.1), by omega⟩
   · exact ho_odd ⟨i.1 - min ℓ k, by omega⟩
 
-private theorem staircaseEven_even_ge_two {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin k → ℕ}
+private theorem staircaseEven_even_ge_2 {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin k → ℕ}
     (he_even : ∀ i : Fin ℓ, Even (e i))
     (he_ge2 : ∀ i : Fin ℓ, 2 ≤ e i)
     (ho_odd : ∀ j : Fin k, Odd (o j))
@@ -237,7 +237,7 @@ private theorem staircaseEven_even_ge_two {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o
   · set u := j.1 - (ℓ - r)
     have hur : u < r := by omega
     have hkpos : 0 < k := by omega
-    have hdiff := step_ge_two_diff ho_step ⟨k - r + u, by omega⟩ ⟨k - 1, by omega⟩ (by dsimp; omega)
+    have hdiff := step_ge_2_diff ho_step ⟨k - r + u, by omega⟩ ⟨k - 1, by omega⟩ (by dsimp; omega)
     have hlast := ho_ge3 ⟨k - 1, by omega⟩
     have hge : 2 * (r - 1 - u) + 1 + 2 ≤ o ⟨k - r + u, by omega⟩ := by
       have hidx : (k - 1) - (k - r + u) = r - 1 - u := by omega
@@ -248,7 +248,7 @@ private theorem staircaseEven_even_ge_two {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o
     dsimp only [r, u] at hge hx
     refine ⟨⟨x - (min ℓ k - 1 - (j.1 - (ℓ - min ℓ k))), by omega⟩, by omega⟩
 
-private theorem staircaseOdd_ge_three {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin k → ℕ}
+private theorem staircaseOdd_ge_3 {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin k → ℕ}
     (he_ge2 : ∀ i : Fin ℓ, 2 ≤ e i) (ho_ge3 : ∀ j : Fin k, 3 ≤ o j) :
     ∀ i : Fin k, 3 ≤ staircaseOdd e o i := by
   intro i
@@ -343,7 +343,7 @@ private theorem staircase_separated {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin
       have hlt := hsep ⟨k - 1, by omega⟩ ⟨k - min ℓ k + (0 - (ℓ - min ℓ k)), by omega⟩
       omega
     · rw [dif_neg hkr]
-      have hdiff := step_ge_two_diff ho_step ⟨k - 1 - min ℓ k, by omega⟩
+      have hdiff := step_ge_2_diff ho_step ⟨k - 1 - min ℓ k, by omega⟩
         ⟨k - min ℓ k + (0 - (ℓ - min ℓ k)), by omega⟩ (by dsimp; omega)
       dsimp only at hdiff
       omega
@@ -410,7 +410,7 @@ private theorem staircase_sum {ℓ k : ℕ} {e : Fin ℓ → ℕ} {o : Fin k →
     rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl fun u _ => ?_
     have hu : u.1 < r := u.2
-    have hdiff := step_ge_two_diff ho_step ⟨k - r + u.1, by omega⟩ ⟨k - 1, by omega⟩
+    have hdiff := step_ge_2_diff ho_step ⟨k - r + u.1, by omega⟩ ⟨k - 1, by omega⟩
       (by dsimp; omega)
     have hlast := ho_ge3 ⟨k - 1, by omega⟩
     have hidx : (k - 1) - (k - r + u.1) = r - 1 - u.1 := by omega
@@ -473,8 +473,8 @@ private theorem staircase_recover {ℓ k : ℕ}
       have hidx : (⟨k - r + ((ℓ - r) + u - (ℓ - r)), by omega⟩ : Fin k) = j :=
         Fin.ext (by dsimp; omega)
       rw [hidx, hsub] at h
-      have hd1 := step_ge_two_diff ho₁_step j ⟨k - 1, by omega⟩ (by dsimp; omega)
-      have hd2 := step_ge_two_diff ho₂_step j ⟨k - 1, by omega⟩ (by dsimp; omega)
+      have hd1 := step_ge_2_diff ho₁_step j ⟨k - 1, by omega⟩ (by dsimp; omega)
+      have hd2 := step_ge_2_diff ho₂_step j ⟨k - 1, by omega⟩ (by dsimp; omega)
       have h31 := ho₁_ge3 ⟨k - 1, by omega⟩
       have h32 := ho₂_ge3 ⟨k - 1, by omega⟩
       dsimp only at hd1 hd2
@@ -589,10 +589,10 @@ private def staircasePartition {m : ℕ} (p : Nat.Partition (2 * m))
       intro x hx
       rcases Multiset.mem_add.mp hx with hxo | hxe
       · rcases List.mem_ofFn.mp (Multiset.mem_coe.mp hxo) with ⟨i, rfl⟩
-        have h3 : 3 ≤ staircaseOdd e o i := staircaseOdd_ge_three props.2.1 props.2.2.2.1 i
+        have h3 : 3 ≤ staircaseOdd e o i := staircaseOdd_ge_3 props.2.1 props.2.2.2.1 i
         omega
       · rcases List.mem_ofFn.mp (Multiset.mem_coe.mp hxe) with ⟨j, rfl⟩
-        have h2 : 2 ≤ staircaseEven e o j := (staircaseEven_even_ge_two props.1 props.2.1
+        have h2 : 2 ≤ staircaseEven e o j := (staircaseEven_even_ge_2 props.1 props.2.1
           props.2.2.1 props.2.2.2.1 props.2.2.2.2.1 j).2
         omega
     parts_sum := by
@@ -621,7 +621,7 @@ private theorem staircasePartition_odd_even {m : ℕ} (p : Nat.Partition (2 * m)
   have heven_all : ∀ x ∈ (List.ofFn (staircaseEven e o) : Multiset ℕ), Even x := by
     intro x hx
     rcases List.mem_ofFn.mp (Multiset.mem_coe.mp hx) with ⟨j, rfl⟩
-    exact (staircaseEven_even_ge_two props.1 props.2.1 props.2.2.1
+    exact (staircaseEven_even_ge_2 props.1 props.2.1 props.2.2.1
       props.2.2.2.1 props.2.2.2.2.1 j).1
   constructor
   · unfold partsOfParity staircasePartition
@@ -710,11 +710,11 @@ theorem q_od_eu_andrews_add_partCount_le_q_eu_od {m : ℕ} (_hm : 1 ≤ m) :
       rcases Multiset.mem_add.mp h1 with h1o | h1e
       · rcases List.mem_ofFn.mp (Multiset.mem_coe.mp h1o) with ⟨i, hi⟩
         have h3 : 3 ≤ staircaseOdd eVec.1 oVec.1 i :=
-          staircaseOdd_ge_three props.2.1 props.2.2.2.1 i
+          staircaseOdd_ge_3 props.2.1 props.2.2.2.1 i
         omega
       · rcases List.mem_ofFn.mp (Multiset.mem_coe.mp h1e) with ⟨j, hj⟩
         have h2 : 2 ≤ staircaseEven eVec.1 oVec.1 j :=
-          (staircaseEven_even_ge_two props.1 props.2.1 props.2.2.1
+          (staircaseEven_even_ge_2 props.1 props.2.1 props.2.2.1
             props.2.2.2.1 props.2.2.2.2.1 j).2
         omega
     · rw [hpe.1]
@@ -1475,12 +1475,12 @@ private theorem tripleOf_c_pos (t : ℕ) (c : Fin 4) : 1 ≤ (tripleOf t c).2.2 
   | 0, _ => simp [tripleOf]
   | _ + 4, _ => simp [tripleOf]
 
-private theorem tripleOf_ge_four {t : ℕ} (ht : 4 ≤ t) (c : Fin 4) :
+private theorem tripleOf_ge_4 {t : ℕ} (ht : 4 ≤ t) (c : Fin 4) :
     tripleOf t c = (t - 1 - c.1, c.1, 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' ht
   rfl
 
-private theorem tripleOf_small_not_ge_four {t : ℕ} (ht1 : 1 ≤ t) (ht3 : t ≤ 3) (c : Fin 4) :
+private theorem tripleOf_small_not_ge_4 {t : ℕ} (ht1 : 1 ≤ t) (ht3 : t ≤ 3) (c : Fin 4) :
     ¬ ((tripleOf t c).2.2 = 1 ∧ 4 ≤ (tripleOf t c).1 + (tripleOf t c).2.1 + (tripleOf t c).2.2) := by
   rcases c with ⟨_ | _ | _ | _ | _, hc⟩ <;> try omega
   all_goals
@@ -1491,22 +1491,22 @@ private theorem tripleOf_inj {t₁ t₂ : ℕ} (ht₁ : 1 ≤ t₁) (ht₂ : 1 �
     {c₁ c₂ : Fin 4} (h : tripleOf t₁ c₁ = tripleOf t₂ c₂) :
     t₁ = t₂ ∧ c₁ = c₂ := by
   by_cases h41 : 4 ≤ t₁
-  · have hEq1 := tripleOf_ge_four h41 c₁
+  · have hEq1 := tripleOf_ge_4 h41 c₁
     have h42 : 4 ≤ t₂ := by
       by_contra hlt
-      have hsmall := tripleOf_small_not_ge_four ht₂ (by omega) c₂
+      have hsmall := tripleOf_small_not_ge_4 ht₂ (by omega) c₂
       rw [← h, hEq1] at hsmall
       dsimp only at hsmall
       exact hsmall ⟨rfl, by omega⟩
-    have hEq2 := tripleOf_ge_four h42 c₂
+    have hEq2 := tripleOf_ge_4 h42 c₂
     rw [hEq1, hEq2] at h
     have ha : t₁ - 1 - c₁.1 = t₂ - 1 - c₂.1 := congrArg Prod.fst h
     have hb : c₁.1 = c₂.1 := congrArg (fun x => x.2.1) h
     exact ⟨by omega, Fin.ext hb⟩
   · by_cases h42 : 4 ≤ t₂
     · exfalso
-      have hEq2 := tripleOf_ge_four h42 c₂
-      have hsmall := tripleOf_small_not_ge_four ht₁ (by omega) c₁
+      have hEq2 := tripleOf_ge_4 h42 c₂
+      have hsmall := tripleOf_small_not_ge_4 ht₁ (by omega) c₁
       rw [h, hEq2] at hsmall
       dsimp only at hsmall
       exact hsmall ⟨rfl, by omega⟩
@@ -1539,7 +1539,7 @@ private theorem tripleOf_weight_le {L t : ℕ} (hL : 9 ≤ L) (ht : 1 ≤ t) (h2
     (tripleOf t c).1 * (L + 1) + (tripleOf t c).2.1 * (L + 2) + (tripleOf t c).2.2 * (L + 3) ≤
       shiftE L t := by
   by_cases h4 : 4 ≤ t
-  · rw [tripleOf_ge_four h4 c]
+  · rw [tripleOf_ge_4 h4 c]
     dsimp only
     have hshift := shiftE_ge_mul h2t
     have hc3 : c.1 ≤ 3 := by omega
@@ -1580,7 +1580,7 @@ private theorem tail_term_le {L m : ℕ} (hL : 9 ≤ L) :
     refine Finset.sum_congr rfl fun t _ => ?_
     simp [Finset.sum_const, smul_eq_mul]
   rw [hprod]
-  refine sum_bounded_le_shifted_three (by omega : 1 ≤ L)
+  refine sum_bounded_le_shifted_3 (by omega : 1 ≤ L)
     (Finset.Icc 1 (L / 2) ×ˢ (Finset.univ : Finset (Fin 4)))
     (fun x => shiftE L x.1) (fun x => tripleOf x.1 x.2) ?inj ?hc ?hle
   · intro x₁ hx₁ x₂ hx₂ hEq
@@ -2049,7 +2049,7 @@ private theorem head_ineq {m : ℕ} (hm : 1 ≤ m) :
 
 /-- Stronger partition-count domination for all `m ≥ 1`:
 `4 * q_od_eu .andrews (2 * m) < partCount m`. -/
-theorem four_mul_q_od_eu_andrews_lt_partCount {m : ℕ} (hm : 1 ≤ m) :
+theorem q_od_eu_andrews_mul_4_lt_partCount {m : ℕ} (hm : 1 ≤ m) :
     4 * q_od_eu .andrews (2 * m) < partCount m := by
   rw [q_od_eu_andrews_even_eq_sum_shiftE m, partCount_eq_bounded_add_tail 11 m]
   have hsplit :
@@ -2079,9 +2079,9 @@ theorem four_mul_q_od_eu_andrews_lt_partCount {m : ℕ} (hm : 1 ≤ m) :
 /-- Conjecture 10.3 (first part) of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under Andrews' Convention (A), for every `m ≥ 1` (every even integer `2 * m ≥ 2`),
 `5 * q_od_eu .andrews (2 * m) < q_eu_od .andrews (2 * m)`. -/
-theorem conjecture_ratio_five_even_andrews {m : ℕ} (hm : 1 ≤ m) :
+theorem conjecture_ratio5_even_andrews {m : ℕ} (hm : 1 ≤ m) :
     5 * q_od_eu .andrews (2 * m) < q_eu_od .andrews (2 * m) := by
-  have h1 := four_mul_q_od_eu_andrews_lt_partCount hm
+  have h1 := q_od_eu_andrews_mul_4_lt_partCount hm
   have h2 := q_od_eu_andrews_add_partCount_le_q_eu_od hm
   omega
 

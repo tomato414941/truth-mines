@@ -62,7 +62,7 @@ noncomputable def genWeight (s m : ℕ) (i : GenIdx s m) : ℕ :=
 noncomputable def genCohomDeg (s m : ℕ) (i : GenIdx s m) : ℕ :=
   2 * genWeight s m i + 1
 
-theorem genCohomDeg_ge_three (s m : ℕ) (i : GenIdx s m) : 3 ≤ genCohomDeg s m i := by
+theorem genCohomDeg_ge_3 (s m : ℕ) (i : GenIdx s m) : 3 ≤ genCohomDeg s m i := by
   unfold genCohomDeg genWeight
   split <;> omega
 
@@ -601,7 +601,7 @@ theorem cdgaDeg_simply_connected (s m : ℕ) :
     rcases Finset.nonempty_iff_ne_empty.mpr hS with ⟨i, hi⟩
     have hle1 : genCohomDeg s m i ≤ ∑ j ∈ S, genCohomDeg s m j :=
       Finset.single_le_sum (fun j _ => Nat.zero_le _) hi
-    exact le_trans (genCohomDeg_ge_three s m i) hle1
+    exact le_trans (genCohomDeg_ge_3 s m i) hle1
   refine ⟨?_, ?_, ?_⟩
   · apply le_antisymm
     · intro f hf
@@ -1051,7 +1051,7 @@ theorem genQuadDiff_comm (s m : ℕ) (k : GenIdx s m) (y : HalperinCDGA s m) :
     cdgaMul (genQuadDiff s m k) y = cdgaMul y (genQuadDiff s m k) :=
   cdgaMul_comm_of_even (even_genCohomDeg_add_one s m k) (genQuadDiff_mem_deg s m k) y
 
-theorem genQuadDiff_mem_wordFiltration_two (s m : ℕ) (k : GenIdx s m) :
+theorem genQuadDiff_mem_wordFiltration_2 (s m : ℕ) (k : GenIdx s m) :
     genQuadDiff s m k ∈ wordFiltration s m 2 := by
   unfold genQuadDiff
   refine Submodule.smul_mem _ _ (Submodule.sum_mem _ fun a _ => Submodule.sum_mem _ fun b _ => ?_)
@@ -1147,7 +1147,7 @@ theorem cdgaDiff_mem_wordFiltration {s m p : ℕ} {x : HalperinCDGA s m}
   rw [cdgaDiff_apply]
   refine Submodule.sum_mem _ fun k _ => ?_
   have h1 : cdgaContract s m k x ∈ wordFiltration s m p := cdgaContract_mem_wordFiltration k hx
-  have h2 : genQuadDiff s m k ∈ wordFiltration s m 2 := genQuadDiff_mem_wordFiltration_two s m k
+  have h2 : genQuadDiff s m k ∈ wordFiltration s m 2 := genQuadDiff_mem_wordFiltration_2 s m k
   simpa [Nat.add_comm 2 p] using cdgaMul_mem_wordFiltration h2 h1
 
 /-- Jacobi identity in `HalperinLie s m` implies `d(d(e_{k})) = d(ω_k) = 0` for every generator `k`. -/
@@ -1470,7 +1470,7 @@ theorem poincarePairing_nondegenerate (s m : ℕ) {x : HalperinCDGA s m} (hx : x
     exact absurd (Finset.mem_powerset.mpr (Finset.subset_univ S₀)) hnot
 
 /-- At `(s, m) = (5, 15)`, `formalDim 5 15 - dim_ℚ Z(𝔤) = 5525` is odd. -/
-theorem odd_formalDim_sub_center_five_fifteen :
+theorem odd_formalDim_sub_center_5_15 :
     formalDim 5 15 - Module.finrank ℚ (LieAlgebra.center ℚ (HalperinLie 5 15)) = 5525 ∧
     Odd (formalDim 5 15 - Module.finrank ℚ (LieAlgebra.center ℚ (HalperinLie 5 15))) := by
   rw [HalperinLie.finrank_center_eq (by decide) (by decide)]

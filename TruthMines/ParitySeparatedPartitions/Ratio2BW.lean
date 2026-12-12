@@ -28,8 +28,8 @@ together with the sharp boundary failure `p_ou_ed .bw 24 ≤ 2 * p_ed_ou .bw 24`
      half-weight `boundedPartCount l ((n - l) / 2)` terms.
 3. **Large regime (`n ≥ 138`, i.e. `m = n / 2 ≥ 69`)**:
    - Combines the master bound `q_ed_ou .bw n ≤ partCount m`, four-term Gauss lower bounds
-     (`oddPartCount_even_ge_four_terms`, `oddPartCount_odd_ge_four_terms`) for `j = 2, 3, 4, 5`,
-     and `noOnePartCount_le_partCount_sub_twelve` (`m - 4 ≥ 65`) via an explicit 1-to-1
+     (`oddPartCount_even_ge_4_terms`, `oddPartCount_odd_ge_4_terms`) for `j = 2, 3, 4, 5`,
+     and `noOnePartCount_le_partCount_sub_12` (`m - 4 ≥ 65`) via an explicit 1-to-1
      matching leaving `partCount (m - 14)` free to crush `10 * boundedPartCount 4 m`.
    - `10 * boundedPartCount 4 m < boundedPartCount 7 (m - 14)` holds by telescoping polynomial
      bounds for `m ≥ 96` and kernel-verified DP for `69 ≤ m < 96`.
@@ -52,8 +52,8 @@ theorem p_ed_ou_bw_eq_oddPartCount_pred_add_q_ed_ou_bw {n : ℕ} (hn : 1 ≤ n) 
     p_ed_ou .bw n = oddPartCount (n - 1) + q_ed_ou .bw n := by
   have h1 := p_ed_ou_bw_eq_andrews_add_odd hn
   have h2 := p_ed_ou_andrews_eq_q_ed_ou_andrews n
-  have h3 := q_ed_ou_bw_eq_andrews_add_oddGeThree hn
-  have h4 := oddPartGeThreeCount_add_oddPartCount_pred hn
+  have h3 := q_ed_ou_bw_eq_andrews_add_oddGe3 hn
+  have h4 := oddPartGe3Count_add_oddPartCount_pred hn
   omega
 
 private theorem boundedPartCount_le_partCount (K n : ℕ) :
@@ -87,7 +87,7 @@ private theorem partCount_eq_pred_add_noOne {k : ℕ} (hk : 1 ≤ k) :
     refine ⟨r.1, ?_, by simp [r]⟩
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, not_not.mpr r.2⟩
 
-private theorem partCount_sub_two_add {m : ℕ} (hm : 2 ≤ m) :
+private theorem partCount_sub_2_add {m : ℕ} (hm : 2 ≤ m) :
     partCount m = partCount (m - 2) + noOnePartCount m + noOnePartCount (m - 1) := by
   have h1 := partCount_eq_pred_add_noOne (k := m) (by omega)
   have h2 := partCount_eq_pred_add_noOne (k := m - 1) (by omega)
@@ -95,27 +95,27 @@ private theorem partCount_sub_two_add {m : ℕ} (hm : 2 ≤ m) :
   rw [hsub] at h2
   omega
 
-private theorem partCount_sub_three_add {m : ℕ} (hm : 3 ≤ m) :
+private theorem partCount_sub_3_add {m : ℕ} (hm : 3 ≤ m) :
     partCount m =
       partCount (m - 3) + noOnePartCount m + noOnePartCount (m - 1) + noOnePartCount (m - 2) := by
-  have h1 := partCount_sub_two_add (m := m) (by omega)
+  have h1 := partCount_sub_2_add (m := m) (by omega)
   have h2 := partCount_eq_pred_add_noOne (k := m - 2) (by omega)
   have hsub : m - 2 - 1 = m - 3 := by omega
   rw [hsub] at h2
   omega
 
-private theorem partCount_sub_five_add {m : ℕ} (hm : 5 ≤ m) :
+private theorem partCount_sub_5_add {m : ℕ} (hm : 5 ≤ m) :
     partCount m =
       partCount (m - 5) + noOnePartCount m + noOnePartCount (m - 1) +
         noOnePartCount (m - 2) + noOnePartCount (m - 3) + noOnePartCount (m - 4) := by
-  have h1 := partCount_sub_three_add (m := m) (by omega)
-  have h2 := partCount_sub_two_add (m := m - 3) (by omega)
+  have h1 := partCount_sub_3_add (m := m) (by omega)
+  have h2 := partCount_sub_2_add (m := m - 3) (by omega)
   have hs1 : m - 3 - 1 = m - 4 := by omega
   have hs2 : m - 3 - 2 = m - 5 := by omega
   rw [hs1, hs2] at h2
   omega
 
-private theorem p_ou_ed_bw_ge_five_terms {n : ℕ} (hn : 16 ≤ n) :
+private theorem p_ou_ed_bw_ge_5_terms {n : ℕ} (hn : 16 ≤ n) :
     oddPartCount n + oddPartCount (n - 1) +
       oddPartLenGeCount 2 (n - 4) + oddPartLenGeCount 3 (n - 9) +
       oddPartLenGeCount 4 (n - 16) ≤ p_ou_ed .bw n := by
@@ -142,7 +142,7 @@ private theorem p_ou_ed_bw_ge_five_terms {n : ℕ} (hn : 16 ≤ n) :
   rw [hsum] at hle
   exact hle
 
-private theorem p_ou_ed_bw_ge_six_terms {n : ℕ} (hn : 25 ≤ n) :
+private theorem p_ou_ed_bw_ge_6_terms {n : ℕ} (hn : 25 ≤ n) :
     oddPartCount n + oddPartCount (n - 1) +
       oddPartLenGeCount 2 (n - 4) + oddPartLenGeCount 3 (n - 9) +
       oddPartLenGeCount 4 (n - 16) + oddPartLenGeCount 5 (n - 25) ≤ p_ou_ed .bw n := by
@@ -169,7 +169,7 @@ private theorem p_ou_ed_bw_ge_six_terms {n : ℕ} (hn : 25 ≤ n) :
   rw [hsum] at hle
   exact hle
 
-private theorem p_ou_ed_bw_eq_five_terms {n : ℕ} (h1 : 16 ≤ n) (h2 : n < 25) :
+private theorem p_ou_ed_bw_eq_5_terms {n : ℕ} (h1 : 16 ≤ n) (h2 : n < 25) :
     p_ou_ed .bw n =
       oddPartCount n + oddPartCount (n - 1) +
         oddPartLenGeCount 2 (n - 4) + oddPartLenGeCount 3 (n - 9) +
@@ -193,7 +193,7 @@ private theorem p_ou_ed_bw_eq_five_terms {n : ℕ} (h1 : 16 ≤ n) (h2 : n < 25)
     have hsq : 25 ≤ j * j := Nat.mul_le_mul hge5 hge5
     rw [if_neg (by omega)]
 
-private theorem ratio_two_of_five_terms {n : ℕ} (hn : 16 ≤ n)
+private theorem ratio2_of_5_terms {n : ℕ} (hn : 16 ≤ n)
     (h :
       oddPartCount (n - 1) + 2 * q_ed_ou .bw n +
           oddPartLenLtCount 2 (n - 4) + oddPartLenLtCount 3 (n - 9) +
@@ -201,13 +201,13 @@ private theorem ratio_two_of_five_terms {n : ℕ} (hn : 16 ≤ n)
         oddPartCount n + oddPartCount (n - 4) + oddPartCount (n - 9) + oddPartCount (n - 16)) :
     2 * p_ed_ou .bw n < p_ou_ed .bw n := by
   have hped := p_ed_ou_bw_eq_oddPartCount_pred_add_q_ed_ou_bw (n := n) (by omega)
-  have hpou := p_ou_ed_bw_ge_five_terms hn
+  have hpou := p_ou_ed_bw_ge_5_terms hn
   have h2 := oddPartLenGeCount_add_lt 2 (n - 4)
   have h3 := oddPartLenGeCount_add_lt 3 (n - 9)
   have h4 := oddPartLenGeCount_add_lt 4 (n - 16)
   omega
 
-private theorem ratio_two_of_six_terms {n : ℕ} (hn : 25 ≤ n)
+private theorem ratio2_of_6_terms {n : ℕ} (hn : 25 ≤ n)
     (h :
       2 * q_ed_ou .bw n +
           oddPartLenLtCount 2 (n - 4) + oddPartLenLtCount 3 (n - 9) +
@@ -216,8 +216,8 @@ private theorem ratio_two_of_six_terms {n : ℕ} (hn : 25 ≤ n)
           oddPartCount (n - 16) + oddPartCount (n - 25)) :
     2 * p_ed_ou .bw n < p_ou_ed .bw n := by
   have hped := p_ed_ou_bw_eq_oddPartCount_pred_add_q_ed_ou_bw (n := n) (by omega)
-  have hodd_mono := oddPartGeThreeCount_add_oddPartCount_pred (n := n) (by omega)
-  have hpou := p_ou_ed_bw_ge_six_terms hn
+  have hodd_mono := oddPartGe3Count_add_oddPartCount_pred (n := n) (by omega)
+  have hpou := p_ou_ed_bw_ge_6_terms hn
   have h2 := oddPartLenGeCount_add_lt 2 (n - 4)
   have h3 := oddPartLenGeCount_add_lt 3 (n - 9)
   have h4 := oddPartLenGeCount_add_lt 4 (n - 16)
@@ -432,7 +432,7 @@ private theorem oddPartLenLtCount_le_pred_mul_bounded_half {n : ℕ} (hn : 1 ≤
 /-! ### Section 3: Large Regime (`n ≥ 138`, i.e. `m = n / 2 ≥ 69`) -/
 
 /-- Telescoping bound: `10 * boundedPartCount 4 m < boundedPartCount 7 (m - 14)` for `m ≥ 96`. -/
-private theorem ten_mul_bounded4_lt_bounded7_large {m : ℕ} (hm : 96 ≤ m) :
+private theorem bounded4_mul_10_lt_bounded7_large {m : ℕ} (hm : 96 ≤ m) :
     10 * boundedPartCount 4 m < boundedPartCount 7 (m - 14) := by
   set t := m - 14
   have ht : 82 ≤ t := by omega
@@ -483,7 +483,7 @@ private def checkDeficitRange (base len N : ℕ) : Bool :=
 private theorem checkDeficit69To95_eq_true : checkDeficitRange 69 27 95 = true := by
   decide +kernel
 
-private theorem ten_mul_bounded4_lt_bounded7_of_check {base len N m : ℕ}
+private theorem bounded4_mul_10_lt_bounded7_of_check {base len N m : ℕ}
     (hchk : checkDeficitRange base len N = true)
     (hbound : base + len ≤ N + 1) (hm1 : base ≤ m) (hm2 : m < base + len) :
     10 * boundedPartCount 4 m < boundedPartCount 7 (m - 14) := by
@@ -498,15 +498,15 @@ private theorem ten_mul_bounded4_lt_bounded7_of_check {base len N m : ℕ}
     dpBoundedList_getElem_eq_boundedPartCount 7 (by omega)] at h
   exact h
 
-private theorem ten_mul_bounded4_lt_partCount_sub_14 {m : ℕ} (hm : 69 ≤ m) :
+private theorem bounded4_mul_10_lt_partCount_sub_14 {m : ℕ} (hm : 69 ≤ m) :
     10 * boundedPartCount 4 m < partCount (m - 14) := by
   have hlt : 10 * boundedPartCount 4 m < boundedPartCount 7 (m - 14) := by
     by_cases h96 : 96 ≤ m
-    · exact ten_mul_bounded4_lt_bounded7_large h96
-    · exact ten_mul_bounded4_lt_bounded7_of_check checkDeficit69To95_eq_true (by decide) hm (by omega)
+    · exact bounded4_mul_10_lt_bounded7_large h96
+    · exact bounded4_mul_10_lt_bounded7_of_check checkDeficit69To95_eq_true (by decide) hm (by omega)
   exact lt_of_lt_of_le hlt (boundedPartCount_le_partCount 7 (m - 14))
 
-private theorem sum_four_deficits_lt_partCount_sub_14 {n m : ℕ} (hm : 69 ≤ m) (hn1 : 26 ≤ n)
+private theorem sum_4_deficits_lt_partCount_sub_14 {n m : ℕ} (hm : 69 ≤ m) (hn1 : 26 ≤ n)
     (hn2 : n ≤ 2 * m + 1) :
     oddPartLenLtCount 2 (n - 4) + oddPartLenLtCount 3 (n - 9) +
       oddPartLenLtCount 4 (n - 16) + oddPartLenLtCount 5 (n - 25) <
@@ -529,70 +529,70 @@ private theorem sum_four_deficits_lt_partCount_sub_14 {n m : ℕ} (hm : 69 ≤ m
   have h5 : oddPartLenLtCount 5 (n - 25) ≤ 4 * boundedPartCount 4 m := by
     refine (oddPartLenLtCount_le_pred_mul_bounded_half (by omega) 5).trans ?_
     exact Nat.mul_le_mul_left 4 (boundedPartCount_mono_n (by decide : 1 ≤ 4) (by omega))
-  have h10 := ten_mul_bounded4_lt_partCount_sub_14 hm
+  have h10 := bounded4_mul_10_lt_partCount_sub_14 hm
   omega
 
 /-- Large even case: `2 * p_ed_ou .bw (2 * m) < p_ou_ed .bw (2 * m)` for all `m ≥ 69`. -/
-private theorem conjecture_ratio_two_bw_large_even {m : ℕ} (hm : 69 ≤ m) :
+private theorem conjecture_ratio2_bw_large_even {m : ℕ} (hm : 69 ≤ m) :
     2 * p_ed_ou .bw (2 * m) < p_ou_ed .bw (2 * m) := by
-  refine ratio_two_of_six_terms (by omega) ?_
+  refine ratio2_of_6_terms (by omega) ?_
   have hq := q_ed_ou_bw_even_le_partCount m (by omega)
-  have hp2 := partCount_sub_two_add (m := m) (by omega)
-  have hp5 := partCount_sub_five_add (m := m) (by omega)
+  have hp2 := partCount_sub_2_add (m := m) (by omega)
+  have hp5 := partCount_sub_5_add (m := m) (by omega)
   have hg2 : partCount (m - 2) + partCount (m - 5) + partCount (m - 7) ≤ oddPartCount (2 * m - 4) := by
-    have h := oddPartCount_even_ge_four_terms (m - 2)
+    have h := oddPartCount_even_ge_4_terms (m - 2)
     have harg : 2 * (m - 2) = 2 * m - 4 := by omega
     have hs1 : m - 2 - 3 = m - 5 := by omega
     have hs2 : m - 2 - 5 = m - 7 := by omega
     rw [harg, if_pos (by omega), if_pos (by omega), hs1, hs2] at h
     omega
   have hg3 : partCount (m - 5) + partCount (m - 6) + partCount (m - 12) ≤ oddPartCount (2 * m - 9) := by
-    have h := oddPartCount_odd_ge_four_terms (m - 5)
+    have h := oddPartCount_odd_ge_4_terms (m - 5)
     have harg : 2 * (m - 5) + 1 = 2 * m - 9 := by omega
     have hs1 : m - 5 - 1 = m - 6 := by omega
     have hs2 : m - 5 - 7 = m - 12 := by omega
     rw [harg, if_pos (by omega), if_pos (by omega), hs1, hs2] at h
     omega
   have hg4 : partCount (m - 8) + partCount (m - 11) + partCount (m - 13) ≤ oddPartCount (2 * m - 16) := by
-    have h := oddPartCount_even_ge_four_terms (m - 8)
+    have h := oddPartCount_even_ge_4_terms (m - 8)
     have harg : 2 * (m - 8) = 2 * m - 16 := by omega
     have hs1 : m - 8 - 3 = m - 11 := by omega
     have hs2 : m - 8 - 5 = m - 13 := by omega
     rw [harg, if_pos (by omega), if_pos (by omega), hs1, hs2] at h
     omega
   have hg5 : partCount (m - 13) + partCount (m - 14) ≤ oddPartCount (2 * m - 25) := by
-    have h := oddPartCount_odd_ge_four_terms (m - 13)
+    have h := oddPartCount_odd_ge_4_terms (m - 13)
     have harg : 2 * (m - 13) + 1 = 2 * m - 25 := by omega
     have hs1 : m - 13 - 1 = m - 14 := by omega
     rw [harg, if_pos (by omega), hs1] at h
     omega
   have hn0a : noOnePartCount m ≤ partCount (m - 5) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn0b : noOnePartCount m ≤ partCount (m - 6) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn1a : noOnePartCount (m - 1) ≤ partCount (m - 7) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn1b : noOnePartCount (m - 1) ≤ partCount (m - 8) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn2 : noOnePartCount (m - 2) ≤ partCount (m - 11) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn3 : noOnePartCount (m - 3) ≤ partCount (m - 12) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn4 : noOnePartCount (m - 4) ≤ partCount (m - 13) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
-  have hdef := sum_four_deficits_lt_partCount_sub_14 (n := 2 * m) hm (by omega) (by omega)
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
+  have hdef := sum_4_deficits_lt_partCount_sub_14 (n := 2 * m) hm (by omega) (by omega)
   omega
 
 /-- Large odd case: `2 * p_ed_ou .bw (2 * m + 1) < p_ou_ed .bw (2 * m + 1)` for all `m ≥ 69`. -/
-private theorem conjecture_ratio_two_bw_large_odd {m : ℕ} (hm : 69 ≤ m) :
+private theorem conjecture_ratio2_bw_large_odd {m : ℕ} (hm : 69 ≤ m) :
     2 * p_ed_ou .bw (2 * m + 1) < p_ou_ed .bw (2 * m + 1) := by
-  refine ratio_two_of_six_terms (by omega) ?_
+  refine ratio2_of_6_terms (by omega) ?_
   have hq := q_ed_ou_bw_odd_le_partCount m
-  have hp2 := partCount_sub_two_add (m := m) (by omega)
-  have hp3 := partCount_sub_three_add (m := m) (by omega)
+  have hp2 := partCount_sub_2_add (m := m) (by omega)
+  have hp3 := partCount_sub_3_add (m := m) (by omega)
   have hg2 : partCount (m - 2) + partCount (m - 3) + partCount (m - 9) + partCount (m - 12) ≤
       oddPartCount (2 * m + 1 - 4) := by
-    have h := oddPartCount_odd_ge_four_terms (m - 2)
+    have h := oddPartCount_odd_ge_4_terms (m - 2)
     have harg : 2 * (m - 2) + 1 = 2 * m + 1 - 4 := by omega
     have hs1 : m - 2 - 1 = m - 3 := by omega
     have hs2 : m - 2 - 7 = m - 9 := by omega
@@ -601,44 +601,44 @@ private theorem conjecture_ratio_two_bw_large_odd {m : ℕ} (hm : 69 ≤ m) :
     exact h
   have hg3 : partCount (m - 4) + partCount (m - 7) + partCount (m - 9) ≤
       oddPartCount (2 * m + 1 - 9) := by
-    have h := oddPartCount_even_ge_four_terms (m - 4)
+    have h := oddPartCount_even_ge_4_terms (m - 4)
     have harg : 2 * (m - 4) = 2 * m + 1 - 9 := by omega
     have hs1 : m - 4 - 3 = m - 7 := by omega
     have hs2 : m - 4 - 5 = m - 9 := by omega
     rw [harg, if_pos (by omega), if_pos (by omega), hs1, hs2] at h
     omega
   have hg4 : partCount (m - 8) + partCount (m - 9) ≤ oddPartCount (2 * m + 1 - 16) := by
-    have h := oddPartCount_odd_ge_four_terms (m - 8)
+    have h := oddPartCount_odd_ge_4_terms (m - 8)
     have harg : 2 * (m - 8) + 1 = 2 * m + 1 - 16 := by omega
     have hs1 : m - 8 - 1 = m - 9 := by omega
     rw [harg, if_pos (by omega), hs1] at h
     omega
   have hg5 : partCount (m - 12) ≤ oddPartCount (2 * m + 1 - 25) := by
-    have h := oddPartCount_even_ge_four_terms (m - 12)
+    have h := oddPartCount_even_ge_4_terms (m - 12)
     have harg : 2 * (m - 12) = 2 * m + 1 - 25 := by omega
     rw [harg] at h
     omega
   have hn0a : noOnePartCount m ≤ partCount (m - 4) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn0b : noOnePartCount m ≤ partCount (m - 7) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn1a : noOnePartCount (m - 1) ≤ partCount (m - 8) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn1b : noOnePartCount (m - 1) ≤ partCount (m - 9) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hn2 : noOnePartCount (m - 2) ≤ partCount (m - 9) :=
-    (noOnePartCount_le_partCount_sub_twelve (by omega)).trans (partCount_mono (by omega))
+    (noOnePartCount_le_partCount_sub_12 (by omega)).trans (partCount_mono (by omega))
   have hslack : partCount (m - 14) ≤ partCount (m - 9) := partCount_mono (by omega)
-  have hdef := sum_four_deficits_lt_partCount_sub_14 (n := 2 * m + 1) hm (by omega) (by omega)
+  have hdef := sum_4_deficits_lt_partCount_sub_14 (n := 2 * m + 1) hm (by omega) (by omega)
   omega
 
-private theorem conjecture_ratio_two_bw_large {n : ℕ} (hn : 138 ≤ n) :
+private theorem conjecture_ratio2_bw_large {n : ℕ} (hn : 138 ≤ n) :
     2 * p_ed_ou .bw n < p_ou_ed .bw n := by
   rcases Nat.even_or_odd n with ⟨m, rfl⟩ | ⟨m, rfl⟩
   · have hEq : m + m = 2 * m := by ring
     rw [hEq]
-    exact conjecture_ratio_two_bw_large_even (by omega)
-  · exact conjecture_ratio_two_bw_large_odd (by omega)
+    exact conjecture_ratio2_bw_large_even (by omega)
+  · exact conjecture_ratio2_bw_large_odd (by omega)
 
 /-! ### Section 4: Kernel-Verified DP for Small `n` (`n = 23`, `25 ≤ n ≤ 137`, and `n = 24`) -/
 
@@ -1143,7 +1143,7 @@ private theorem checkSmallRange_137_eq_true : checkSmallRange 137 68 113 = true 
 
 /-- Generic soundness lemma for `checkSmallRange`, kept fully symbolic in `N`, `M`, `len`
 so that DP tables are never unfolded during elaboration. -/
-private theorem conjecture_ratio_two_bw_of_check {N M len n : ℕ}
+private theorem conjecture_ratio2_bw_of_check {N M len n : ℕ}
     (hchk : checkSmallRange N M len = true)
     (hN : 23 ≤ N) (hM : N / 2 ≤ M)
     (hn : n = 23 ∨ (25 ≤ n ∧ n < 25 + len)) (hnN : n ≤ N) :
@@ -1186,7 +1186,7 @@ private theorem conjecture_ratio_two_bw_of_check {N M len n : ℕ}
     oddLenLt2_eq (by omega),
     oddLenLt3_eq (by omega),
     oddLenLt4_eq (by omega)] at hone
-  exact ratio_two_of_five_terms (by omega) hone
+  exact ratio2_of_5_terms (by omega) hone
 
 /-- Single-pass kernel check for an even `n ∈ [16, 24]` satisfying `p_ou_ed .bw n ≤ 2 * p_ed_ou .bw n`. -/
 private def checkSharpEven (N M n : ℕ) : Bool :=
@@ -1222,7 +1222,7 @@ private theorem sharp_of_check {N M n : ℕ} (hchk : checkSharpEven N M n = true
     oddLenLt3_eq (by omega),
     oddLenLt4_eq (by omega)] at hchk
   have hped := p_ed_ou_bw_eq_oddPartCount_pred_add_q_ed_ou_bw (n := n) (by omega)
-  have hpou := p_ou_ed_bw_eq_five_terms h16 h25
+  have hpou := p_ou_ed_bw_eq_5_terms h16 h25
   have h2 := oddPartLenGeCount_add_lt 2 (n - 4)
   have h3 := oddPartLenGeCount_add_lt 3 (n - 9)
   have h4 := oddPartLenGeCount_add_lt 4 (n - 16)
@@ -1233,11 +1233,11 @@ private theorem sharp_of_check {N M n : ℕ} (hchk : checkSharpEven N M n = true
 /-- **Conjecture 10.3 (second part)** of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under the Ballantine–Welch convention, `2 * p_ed_ou .bw n < p_ou_ed .bw n` for `n = 23`
 and every `n ≥ 25`. -/
-theorem conjecture_ratio_two_bw {n : ℕ} (hn : n = 23 ∨ 25 ≤ n) :
+theorem conjecture_ratio2_bw {n : ℕ} (hn : n = 23 ∨ 25 ≤ n) :
     2 * p_ed_ou .bw n < p_ou_ed .bw n := by
   by_cases h138 : 138 ≤ n
-  · exact conjecture_ratio_two_bw_large h138
-  · refine conjecture_ratio_two_bw_of_check checkSmallRange_137_eq_true
+  · exact conjecture_ratio2_bw_large h138
+  · refine conjecture_ratio2_bw_of_check checkSmallRange_137_eq_true
       (by decide) (by decide) ?_ (by omega)
     rcases hn with rfl | h25
     · exact Or.inl rfl
@@ -1245,7 +1245,7 @@ theorem conjecture_ratio_two_bw {n : ℕ} (hn : n = 23 ∨ 25 ≤ n) :
 
 /-- Sharp boundary failure of Conjecture 10.3 (second part) at `n = 24`:
 `p_ou_ed .bw 24 ≤ 2 * p_ed_ou .bw 24` (`320 ≤ 322`). -/
-theorem conjecture_ratio_two_bw_sharp_twentyfour :
+theorem conjecture_ratio2_bw_sharp_24 :
     p_ou_ed .bw 24 ≤ 2 * p_ed_ou .bw 24 :=
   sharp_of_check checkSharp24_eq_true (by decide) (by decide) (by decide) (by decide) (by decide)
 

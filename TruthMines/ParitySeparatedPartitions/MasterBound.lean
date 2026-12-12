@@ -30,7 +30,7 @@ together with the sharp boundary `q_od_eu .bw 6 = q_ed_ou .bw 6`.
 2. **Tail domination (`L ≥ 10 → M = L + 2`)**: the injective pair map
    `r ↦ ((L - r) / 2 % 2, (L - r) / 2 / 2 + 1)` satisfies
    `a * (L + 1) + b * (L + 2) ≤ edOuExp L r` for all `L ≥ 10` and both parities, so
-   `sum_bounded_le_shifted_two` embeds the tail `L ≥ 10` into `∑ M ∈ Icc 12 m, p_M(m - M)`.
+   `sum_bounded_le_shifted_2` embeds the tail `L ≥ 10` into `∑ M ∈ Icc 12 m, p_M(m - M)`.
 3. **Finite head (`L ≤ 9` vs `boundedPartCount 11 m`)**:
    - For `m ≥ 690`: coarse monotonicity `edOuHead par m ≤ 29 * boundedPartCount 9 m` combined
      with `boundedPartCount_telescoping_ub` (`K = 9`) and `boundedPartCount_telescoping_lb`
@@ -893,7 +893,7 @@ theorem q_ed_ou_bw_odd_eq_sum_bounded (m : ℕ) :
 
 /-! ### Section 2: Tail Domination (`L ≥ 10 → M = L + 2`) -/
 
-private theorem shifted_two_le_edOuExp {par L r : ℕ} (hpar : par < 2) (hL : 10 ≤ L)
+private theorem shifted_2_le_edOuExp {par L r : ℕ} (hpar : par < 2) (hL : 10 ≤ L)
     (hrL : r ≤ L) (hrpar : r % 2 = par) :
     let j := (L - r) / 2
     (j % 2) * (L + 1) + (j / 2 + 1) * (L + 2) ≤ edOuExp L r := by
@@ -997,10 +997,10 @@ private theorem shifted_two_le_edOuExp {par L r : ℕ} (hpar : par < 2) (hL : 10
               _ = (2 * (k + 3) + 1) * (2 * r + 2 * (k + 3) + 1 + 1) + r := by ring
           omega
 
-private theorem edOuBlock_le_shifted_two {par L m : ℕ} (hpar : par < 2) (hL : 10 ≤ L) :
+private theorem edOuBlock_le_shifted_2 {par L m : ℕ} (hpar : par < 2) (hL : 10 ≤ L) :
     edOuBlock par L m ≤ if L + 2 ≤ m then boundedPartCount (L + 2) (m - (L + 2)) else 0 := by
   unfold edOuBlock
-  refine sum_bounded_le_shifted_two (by omega : 1 ≤ L)
+  refine sum_bounded_le_shifted_2 (by omega : 1 ≤ L)
     ((Finset.range (L + 1)).filter (fun r => r % 2 = par))
     (edOuExp L)
     (fun r => ((L - r) / 2 % 2, (L - r) / 2 / 2 + 1))
@@ -1016,7 +1016,7 @@ private theorem edOuBlock_le_shifted_two {par L m : ℕ} (hpar : par < 2) (hL : 
     omega
   · intro r hr
     simp only [Finset.mem_filter, Finset.mem_range] at hr
-    exact shifted_two_le_edOuExp hpar hL (by omega) hr.2
+    exact shifted_2_le_edOuExp hpar hL (by omega) hr.2
 
 private theorem sum_tail_edOuBlock_le {par : ℕ} (hpar : par < 2) (m : ℕ) :
     (∑ L ∈ Finset.Icc 10 m, edOuBlock par L m) ≤
@@ -1025,7 +1025,7 @@ private theorem sum_tail_edOuBlock_le {par : ℕ} (hpar : par < 2) (m : ℕ) :
     (∑ L ∈ Finset.Icc 10 m, edOuBlock par L m)
         ≤ ∑ L ∈ Finset.Icc 10 m,
             if L + 2 ≤ m then boundedPartCount (L + 2) (m - (L + 2)) else 0 :=
-          Finset.sum_le_sum fun L hL => edOuBlock_le_shifted_two hpar (Finset.mem_Icc.mp hL).1
+          Finset.sum_le_sum fun L hL => edOuBlock_le_shifted_2 hpar (Finset.mem_Icc.mp hL).1
     _ = ∑ L ∈ (Finset.Icc 10 m).filter (fun L => L + 2 ≤ m),
           boundedPartCount (L + 2) (m - (L + 2)) := by
           rw [Finset.sum_filter]
@@ -1503,7 +1503,7 @@ theorem conjecture_parity_even_bw {m : ℕ} (hm : 4 ≤ m) :
 
 /-- Sharp boundary of Conjecture 10.1 (first part) at `n = 6`:
 `q_od_eu .bw 6 = q_ed_ou .bw 6` (`= 3`). -/
-theorem conjecture_parity_even_bw_sharp_six :
+theorem conjecture_parity_even_bw_sharp_6 :
     q_od_eu .bw 6 = q_ed_ou .bw 6 := by
   have h_andrews6 : q_od_eu .andrews 6 = 0 := by
     unfold q_od_eu

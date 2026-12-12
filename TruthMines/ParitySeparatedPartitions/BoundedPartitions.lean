@@ -18,8 +18,8 @@ in Conjectures 10.1 and 10.3 of Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611
    and exact largest-part decompositions.
 2. **Telescoping polynomial bounds**: elementary upper and lower polynomial bounds on
    `partCountSet` and `boundedPartCount` via pure-`ℕ` telescoping inequalities.
-3. **Shifted-bucket domination lemmas**: `sum_bounded_le_shifted_two` and
-   `sum_bounded_le_shifted_three` bounding weighted sums of `boundedPartCount L (m - E i)`
+3. **Shifted-bucket domination lemmas**: `sum_bounded_le_shifted_2` and
+   `sum_bounded_le_shifted_3` bounding weighted sums of `boundedPartCount L (m - E i)`
    by a single shifted bounded partition count.
 4. **Gap-coordinate / conjugation engine**: `sortedListEquiv`, `decVecEquivGapVec`,
    `gapVecEquivBoundedPart`, `gapEquiv`, `gapShiftEquiv`, and the identity
@@ -760,7 +760,7 @@ theorem boundedPartCount_telescoping_ub {K : ℕ} (hK : 1 ≤ K) (n : ℕ) :
 
 /-! ### Section 3: Generic Shifted-Bucket Domination Lemmas -/
 
-theorem sum_bounded_le_shifted_two {L m : ℕ} (hL : 1 ≤ L) {ι : Type*} [DecidableEq ι]
+theorem sum_bounded_le_shifted_2 {L m : ℕ} (hL : 1 ≤ L) {ι : Type*} [DecidableEq ι]
     (I : Finset ι) (E : ι → ℕ) (f : ι → ℕ × ℕ)
     (hf_inj : Set.InjOn f I) (hf_b : ∀ i ∈ I, 1 ≤ (f i).2)
     (hf_le : ∀ i ∈ I, (f i).1 * (L + 1) + (f i).2 * (L + 2) ≤ E i) :
@@ -891,7 +891,7 @@ theorem sum_bounded_le_shifted_two {L m : ℕ} (hL : 1 ≤ L) {ι : Type*} [Deci
       rw [if_neg (hzero i hi)]
     omega
 
-theorem sum_bounded_le_shifted_three {L m : ℕ} (hL : 1 ≤ L) {ι : Type*} [DecidableEq ι]
+theorem sum_bounded_le_shifted_3 {L m : ℕ} (hL : 1 ≤ L) {ι : Type*} [DecidableEq ι]
     (I : Finset ι) (E : ι → ℕ) (f : ι → ℕ × ℕ × ℕ)
     (hf_inj : Set.InjOn f I) (hf_c : ∀ i ∈ I, 1 ≤ (f i).2.2)
     (hf_le : ∀ i ∈ I, (f i).1 * (L + 1) + (f i).2.1 * (L + 2) + (f i).2.2 * (L + 3) ≤ E i) :

@@ -186,8 +186,8 @@ def TwoBranchSquareZeroRankDescentGameBarriers : Prop :=
 /-- Unconditional pure-kernel proof of `TwoBranchSquareZeroRankDescentGameBarriers`. -/
 theorem twoBranchSquareZeroRankDescentGameBarriers_proved :
     TwoBranchSquareZeroRankDescentGameBarriers :=
-  ⟨exists_adversary_shitov_cutoff_gt_three_n,
-   exists_adversary_gt_three_halves_n_unsharpened,
-   exists_adversary_gt_one_n_sharpened⟩
+  ⟨exists_adversary_shitov_cutoff_gt_3_n,
+   exists_adversary_gt_3_div_2_n_unsharpened,
+   exists_adversary_gt_1_n_sharpened⟩
 
 end TruthMines.PazMatrixAlgebraLength
