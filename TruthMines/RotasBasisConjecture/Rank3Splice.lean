@@ -20,12 +20,17 @@ This module proves two core matroid-theoretic results for arbitrary rank-3 matro
 
 Because `rank3_2x2_splice` leaves the outer elements `b₀` and `c₂` fixed when splicing
 `D` between adjacent rows `(b₀, b₁, b₂)` and `(c₀, c₁, c₂)` of a circulant basis chain, one-step
-induction from `n = 1`, `n = 2` (Brualdi symmetric exchange), and `n = 3` (Chan) immediately yields
-our **All-Length Circulant Rank-3 Rectangular Rota Decomposition**
-(`circulant_rank3_rectangular_rota : ∀ n : ℕ, HasCirculantBandDecomposition M 3 n`), covering all
-cyclic lengths `m = n + 1 ≥ 1` (including the small rectangular lengths `m ∈ {4, 5, 6}` below
-Ponomarenko's non-cyclic jump-system bound `m > C(3 + 1, 2) = 6`, *Houston J. Math.* 30 (2004),
-27–33).
+induction yields our **All-Length Circulant Rank-3 Rectangular Rota Decomposition**
+(`circulant_rank3_rectangular_rota : ∀ n : ℕ, HasCirculantBandDecomposition M 3 n`). Here `m = 1`
+(`n = 0`) and `m = 2` (`n = 1`, via `2 × 3` symmetric basis exchange) are degenerate cyclic
+wrap-around base cases where each `3`-element window revisits a row, `m = 3` (`n = 2`) is Chan's
+1995 `3 × 3` theorem (`chan_rank3_rotas_basis`), and `m = n + 1 ≥ 4` (`n ≥ 3`) gives `m`
+distinct-row circulant `3`-band bases—settling the small rectangular lengths `m ∈ {4, 5, 6}` below
+Ponomarenko's non-cyclic jump-system bound `m > C(3 + 1, 2) = 6` (*Houston J. Math.* 30 (2004),
+27–33) and providing the exact circulant `3`-band indexing across all `m ≥ 3` required to glue
+rank-`3` flag quotients (whereas Kotlar & Ziv, *J. Graph Theory* 73 (2013), 296–304 and
+*SIAM J. Discrete Math.* 27 (2013), 1274–1286 partition general rank-`r` bases into non-circulant
+transversals of smaller sizes or require wider multi-set thresholds).
 -/
 
 namespace TruthMines.RotasBasisConjecture
