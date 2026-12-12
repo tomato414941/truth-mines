@@ -9,27 +9,28 @@ import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 import Mathlib.RingTheory.Trace.Quotient
 
 /-!
-# Near-Linear Dedekind Bounded-Norm Ideal Counts and Dedekind–Hensel Discriminant Bounds
+# Reusable Classical Number-Field Bounds: Bounded-Norm Dedekind Ideal Counts & Dedekind–Hensel Discriminants
 
-This module provides two general, class-number-free and regulator-free arithmetic theorems for
-algebraic number fields in `TruthMines.Core`:
+This module formalizes two classical, class-number-free and regulator-free algebraic number theory
+bounds in `TruthMines.Core` for reuse across Diophantine geometry and arithmetic packages:
 
-1. **Near-Linear Bounded-Norm Dedekind Ideal Count (`card_nonzero_ideals_absNorm_le_mul_log_pow`)**:
+1. **Classical Bounded-Norm Dedekind Ideal Count (`card_nonzero_ideals_absNorm_le_mul_log_pow`)**:
    For every algebraic number field `K` of degree `n = Module.finrank ℚ K` and every bound `B ≥ 1`,
    any finite set `S : Finset (Ideal (𝓞 K))` of nonzero integral ideals of norm at most `B`
    satisfies
    `(S.card : ℝ) ≤ (B : ℝ) * (1 + Real.log (B : ℝ)) ^ (n - 1)`,
-   improving polynomial `B ^ (n + 1)` Dedekind two-generator counts to near-linear `O_n(B (log B)^{n-1})`
-   via unique prime-ideal factorization and fiberwise injection into integer product tuples
-   `∏ i : Fin n, a i ≤ B`.
+   formalizing the classical `O_n(B (log B)^{n - 1})` upper bound (avoiding coarser `B ^ (n + 1)`
+   two-generator counts) via unique prime-ideal factorization and fiberwise injection into integer
+   product tuples `∏ i : Fin n, a i ≤ B`.
 
-2. **Serre–Dedekind–Hensel Discriminant Bound for Extensions Unramified Outside `S`
-   (`natAbs_discr_le_of_unramified_outside`)**:
+2. **Classical Serre–Dedekind–Hensel Discriminant Bound for Extensions Unramified Outside `S`
+   (`natAbs_discr_le_of_unramified_outside`, Serre 1981)**:
    For every extension of algebraic number fields `K ⊆ L` of relative degree
-   `m = Module.finrank K L` and absolute degree `n_L = Module.finrank ℚ L` such that every maximal
-   ideal `𝔓` of `𝓞 L` dividing `differentIdeal (𝓞 K) (𝓞 L)` lies over a prime of `S` or a
-   rational prime `p ≤ m`, proves
-   `((NumberField.discr L).natAbs : ℝ) ≤ (m : ℝ) ^ (m * n_L ^ 2) * ((NumberField.discr K).natAbs : ℝ) ^ m * (∏ v ∈ S, (Ideal.absNorm v : ℝ)) ^ (m - 1)`
+   `m = Module.finrank K L` and absolute degree `n_L = Module.finrank ℚ L`, and every finite set
+   `S : Finset (HeightOneSpectrum (𝓞 K))` such that every height-one prime `𝔓` of `𝓞 L` dividing
+   `differentIdeal (𝓞 K) (𝓞 L)` with `Module.finrank K L < heightOneCharPrime 𝔓` lies over a prime
+   `v ∈ S`, proves
+   `((NumberField.discr L).natAbs : ℝ) ≤ (m : ℝ) ^ (m * n_L ^ 2) * ((NumberField.discr K).natAbs : ℝ) ^ m * (∏ v ∈ S, (Ideal.absNorm v.asIdeal : ℝ)) ^ (m - 1)`
    by combining:
    - Dedekind's tame different upper bound `¬ (𝔓 ^ e ∣ differentIdeal (𝓞 K) (𝓞 L))` via
      `B ⧸ 𝔓^e` uniformizer quotient-filtration trace additivity whenever `(e : 𝓞 K ⧸ 𝔭) ≠ 0`, and
@@ -1496,12 +1497,12 @@ private lemma hone_lt_norm {F : Type*} [Field F] [NumberField F] (w : HeightOneS
     1 < Ideal.absNorm w.asIdeal :=
   lt_of_lt_of_le (heightOneCharPrime_spec w).1.one_lt (heightOneCharPrime_spec w).2.2
 
-/-- **Serre–Dedekind–Hensel Discriminant Bound for Extensions Unramified Outside `S`**:
+/-- **Serre–Dedekind–Hensel Discriminant Bound for Extensions Unramified Outside `S`** (Serre 1981):
 For every extension of algebraic number fields `K ⊆ L` of relative degree
 `m = Module.finrank K L` and absolute degree `n_L = Module.finrank ℚ L`, and every finite set
 `S : Finset (HeightOneSpectrum (𝓞 K))` such that every height-one prime `𝔓` of `𝓞 L` dividing
-`differentIdeal (𝓞 K) (𝓞 L)` either has `heightOneCharPrime 𝔓 ≤ m` or lies over a prime in `S`,
-we have
+`differentIdeal (𝓞 K) (𝓞 L)` with `Module.finrank K L < heightOneCharPrime 𝔓` lies over a prime in
+`S`, we have
 `((NumberField.discr L).natAbs : ℝ) ≤ (m : ℝ) ^ (m * n_L ^ 2) * ((NumberField.discr K).natAbs : ℝ) ^ m * (∏ v ∈ S, (Ideal.absNorm v.asIdeal : ℝ)) ^ (m - 1)`. -/
 theorem natAbs_discr_le_of_unramified_outside
     {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]

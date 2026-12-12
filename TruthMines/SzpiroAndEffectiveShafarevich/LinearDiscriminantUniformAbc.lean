@@ -2,23 +2,26 @@ import TruthMines.Core.DedekindIdealAndDiscriminantBounds
 import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.FieldUniformSubexponentialAbc
 
 /-!
-# Degree-Independent `|discr F|^{1 + ε}` Field-Uniform Sub-Exponential `abc` Inequality
+# Load-Bearing `|discr F|^{1 + ε}` Refinement of Field-Uniform Sub-Exponential `abc`
 
-This module proves that across all algebraic number fields `F` of bounded degree
-`[F : ℚ] ≤ d_max` and all `x ∈ F \ {0, 1}`, the absolute Weil height satisfies the
-**degree-independent `|discr F|^{1 + ε}` sub-exponential `abc` bound**:
+This module refines the field-uniform sub-exponential `abc` theorem of
+`TruthMines.UniformAbcAndHyperbolicSiegelSubexponential` (`FieldUniformSubexponentialAbc.lean`),
+supplying the load-bearing `|discr F|^{1 + ε}` height-by-discriminant estimate needed to achieve
+degree-independent, class-number-free universal exponents `6 + ε` and `5 + ε` in
+`general_elliptic_polynomial_szpiro_and_effective_shafarevich`: across all algebraic number fields
+`F` of bounded degree `[F : ℚ] ≤ d_max` and all `x ∈ F \ {0, 1}`,
 
 $$[F : \mathbb{Q}] \, h_F(x) \;\le\; |\mathrm{discr}(F)|^{1 + \varepsilon} \cdot
   \exp\!\left(C(d_{\max}, \varepsilon) \, \frac{R_0 \log \log R_0}{\log R_0}\right),
   \qquad R_0 = \max\bigl(\mathrm{rad}_F(x),\, 16\bigr),$$
 
-improving the `|discr F|` exponent from exponential-in-radical / degree-growing in
-Győry–Le Fourn (*Acta Arithmetica* 214, 2024) and `uniformAbcConst d_max > 10^{3,500,000}` in
-`TruthMines.UniformAbcAndHyperbolicSiegelSubexponential` down to **`1 + ε`** for arbitrary `ε > 0`,
-with zero dependence on class number `h_F` or unit regulator `R_F`.
+with zero dependence on class number `h_F` or unit regulator `R_F` (providing partial progress on
+`SublinearLogDiscriminantUniformAbcQuestion` by lowering the `|discr F|` exponent on `[F : ℚ] h_F(x)`
+in `FieldUniformSubexponentialAbc.lean` to `1 + ε` for every `ε > 0`).
 
-Three upgrades combine to reach the `1 + ε` threshold of the Blichfeldt–Minkowski method:
-1. **Near-Linear Bounded-Norm Dedekind Ideal Count**
+Three refinements of the Blichfeldt–Minkowski pigeonhole argument in
+`TruthMines.UniformAbcAndHyperbolicSiegelSubexponential` combine to reach the `1 + ε` exponent:
+1. **Bounded-Norm Dedekind Ideal Count**
    (`TruthMines.Core.card_nonzero_ideals_absNorm_le_mul_log_pow`): replaces `B_id ^ (n + 1)` by
    `B_id * (1 + log B_id) ^ (n - 1)` at `B_id = ⌊3^n √|discr F|⌋₊`, reducing the ideal-bucket
    contribution from `|discr F|^{(n + 1)/2}` to `|discr F|^{1/2 + o(1)}`.
@@ -2842,48 +2845,6 @@ theorem linear_discriminant_uniform_abc_bound (d_max : ℕ) {ε : ℝ} (hε : 0 
   have hdiscr_nn : 0 ≤ |(NumberField.discr F : ℝ)| ^ (1 + ε) :=
     Real.rpow_nonneg (abs_nonneg _) _
   exact hlarge.trans (mul_le_mul_of_nonneg_left hexp_le hdiscr_nn)
-
-/-- **`log⁺` Form of the `|discr F|^{1 + ε}` Field-Uniform Sub-Exponential `abc` Theorem**:
-`Real.posLog ([F : ℚ] * h_F(x)) ≤ (1 + ε) * log |discr F| + linearUniformAbcConst d_max ε * (R_0 * log (log R_0) / log R_0)`. -/
-theorem linear_discriminant_uniform_abc_posLog_bound (d_max : ℕ) {ε : ℝ} (hε : 0 < ε)
-    {F : Type*} [Field F] [NumberField F] (hdeg : Module.finrank ℚ F ≤ d_max)
-    {x : F} (hx0 : x ≠ 0) (hx1 : x ≠ 1) :
-    let R_0 : ℝ := max (logarithmicRadical x) 16
-    Real.posLog ((Module.finrank ℚ F : ℝ) * absoluteLogHeight x) ≤
-      (1 + ε) * Real.log |(NumberField.discr F : ℝ)| +
-        linearUniformAbcConst d_max ε *
-          (R_0 * Real.log (Real.log R_0) / Real.log R_0) := by
-  intro R_0
-  have hbound := linear_discriminant_uniform_abc_bound d_max hε hdeg hx0 hx1
-  dsimp only at hbound
-  have hdiscr_ge1 : (1 : ℝ) ≤ |(NumberField.discr F : ℝ)| := by
-    have h1 : (1 : ℤ) ≤ |NumberField.discr F| := Int.one_le_abs (NumberField.discr_ne_zero F)
-    rw [← Int.cast_abs]; exact_mod_cast h1
-  have hdiscr_pos : 0 < |(NumberField.discr F : ℝ)| := zero_lt_one.trans_le hdiscr_ge1
-  have hC_pos : 0 < linearUniformAbcConst d_max ε := linearUniformAbcConst_pos d_max hε
-  have hΨ_ge2 : 2 ≤ R_0 * Real.log (Real.log R_0) / Real.log R_0 :=
-    two_le_W_mul_log_log_div_log (le_max_right _ _)
-  have hrhs_exp :
-      |(NumberField.discr F : ℝ)| ^ (1 + ε) *
-        Real.exp (linearUniformAbcConst d_max ε *
-          (R_0 * Real.log (Real.log R_0) / Real.log R_0)) =
-      Real.exp ((1 + ε) * Real.log |(NumberField.discr F : ℝ)| +
-        linearUniformAbcConst d_max ε *
-          (R_0 * Real.log (Real.log R_0) / Real.log R_0)) := by
-    rw [Real.rpow_def_of_pos hdiscr_pos, ← Real.exp_add]; congr 1; ring
-  rw [hrhs_exp] at hbound
-  have hprod_nn : 0 ≤ (Module.finrank ℚ F : ℝ) * absoluteLogHeight x :=
-    mul_nonneg (Nat.cast_nonneg _) (absoluteLogHeight_nonneg x)
-  rw [Real.posLog_eq_log_max_one hprod_nn]
-  have hexp_ge1 :
-      1 ≤ Real.exp ((1 + ε) * Real.log |(NumberField.discr F : ℝ)| +
-            linearUniformAbcConst d_max ε *
-              (R_0 * Real.log (Real.log R_0) / Real.log R_0)) := by
-    apply Real.one_le_exp
-    have hlog_nn : 0 ≤ Real.log |(NumberField.discr F : ℝ)| := Real.log_nonneg hdiscr_ge1
-    nlinarith
-  have hlog := Real.log_le_log (lt_max_of_lt_left zero_lt_one) (max_le hexp_ge1 hbound)
-  rwa [Real.log_exp] at hlog
 
 /-- **Two-Parameter `(1 + ε₁, ε₂)` Field-Uniform Sub-Exponential `abc` Theorem**:
 For every `d_max : ℕ`, `ε₁ > 0`, and `ε₂ > 0`, there exists an explicit constant `C > 0`
