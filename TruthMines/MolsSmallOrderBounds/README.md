@@ -1,5 +1,11 @@
 # Ten New Lower Bounds on Mutually Orthogonal Latin Squares for Orders $n < 500$
 
+For larger orders, [Sixteen mutually orthogonal Latin squares at twenty-one orders](SignedBounds.md)
+gives a signed relative difference construction that improves the Handbook
+lower bound from 15 to 16 at twenty-one orders between 945 and 9585.
+[Paired labels](PairedLabels.md) give the same improvement at two further
+orders, 7377 and 8337, where the primes in $16q+1$ are $1$ modulo $4$.
+
 ## Problem Statement and Prior-Work Context
 
 Let $N(n) = \operatorname{maxMOLS}(n)$ ([OEIS A001438](https://oeis.org/A001438),
