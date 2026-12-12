@@ -38,8 +38,9 @@ This module constructs and proves the **dual multi-exponential Casoratian mechan
    Because every active center block expands around `1` at its own active places, applying
    **place-dependent unipotent row reductions** against the single shared `AIndex m q` block across
    pairwise disjoint finite-place sets `T_j` and pairwise disjoint infinite-place sets `W_j`
-   proves an **unconditional** multi-center adelic height-determinant inequality
-   (`casoratian_placeDependent_adelic_determinant_bound`), extracting `∑ j, G_j` simultaneously
+   proves a multi-center adelic height-determinant inequality under the disjoint-place and
+   auxiliary proximity hypotheses (`casoratian_placeDependent_adelic_determinant_bound`), extracting
+   `∑ j, G_j` simultaneously
    while amortizing the exponential `2 ^ m` base-block archimedean cost across all `k` centers up
    to the `(k + 1)`-layer Casoratian depth term `(k / q) * 2 ^ m`.
 -/

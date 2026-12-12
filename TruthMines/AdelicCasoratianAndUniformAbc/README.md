@@ -1,10 +1,10 @@
-# Adelic Casoratian Filtrations, Product-Grid Wronskians, and Conditional Galois-Splitting `EffectiveSubspace → EffectiveRoth`
+# Adelic Casoratian Filtrations and 3-Cusp Sub-Threshold `abc` Closure
 
 Pure-kernel Lean 4 formalization (`TruthMines.AdelicCasoratianAndUniformAbc`, zero `sorry`, zero
-`native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) studying
+`native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) developing
 multi-layer shifted Casoratian matrices, product-grid Wronskian filtrations, three-cusp $S_3$-orbit
-proximity extraction, and the conditional Galois-splitting deduction of effective Roth bounds from
-`EffectiveSubspaceStatement`.
+closure at sub-threshold dyadic prime scale, Belyi–Mason–Stothers cusp rigidity, and the
+cone-avoiding Casoratian saddle-point obstruction.
 
 ## Mathematical Overview
 
@@ -12,8 +12,8 @@ Motivated by two multi-center and base-field obstructions proved in
 `TruthMines.MultiCenterPadeDeterminantBarriers` (PR #204) — namely (i) linear dependencies and
 additive base-row blowup of full Hasse–Schmidt Taylor cones across $k$ centers on the two-layer grid
 `gridS`, and (ii) the $[K : \mathbb{Q}]$ rational-exponent collapse when embedding $(p, q) \in \mathbb{Z}^2$
-into $K = \mathbb{Q}(\alpha)$ and matching only one real place — this package establishes three
-pure-kernel module suites:
+into $K = \mathbb{Q}(\alpha)$ and matching only one real place — this package establishes four
+pure-kernel modules:
 
 ### 1. Multi-Layer Shifted Casoratian Non-Vanishing & Place-Dependent Adelic Contraction (`CasoratianMultiCenterFiltration.lean`)
 
@@ -23,8 +23,9 @@ pure-kernel module suites:
   `AIndex m q` against $k$ center-specific evaluation blocks `Bset j`. Iterated twisted difference
   operators `iterTwistedDiff k z` annihilate every center's exponential-polynomial eigenfunction
   layers (`iterTwistedDiff_eigenfunction_eq_zero`), while `iterCoeffTwisted_eq_zero_imp` proves
-  injectivity on the remaining `AIndex m q` polynomial coefficients whenever $z_j \notin \{0, 1\}$,
-  guaranteeing an unconditionally non-singular maximal minor over every characteristic-zero field $K$.
+  injectivity on the remaining `AIndex m q` polynomial coefficients whenever $z$ is injective
+  (`Function.Injective z`) and $z_j \notin \{0, 1\}$, guaranteeing a non-singular maximal minor
+  over every characteristic-zero field $K$.
 * **Place-dependent multi-center adelic determinant bound (`casoratian_placeDependent_adelic_determinant_bound`)**:
   At each active finite place $v \in T_{\mathrm{fin}}(j_{\mathrm{act}})$ (imposing unit conditions
   $v(z_{j_{\mathrm{act}}}) = 1$ and $v(\varpi_{j_{\mathrm{act}}, i}) = 1$ on the active center
@@ -85,20 +86,30 @@ pure-kernel module suites:
   Lifts $f \in \mathbb{Z}[X]$ ($\deg f \ge 2$, real root $\alpha \in \mathbb{R}$) to its Galois
   splitting field $E = (f.\mathrm{map}(\mathbb{Z} \to \mathbb{Q})).\mathrm{SplittingField}$ and pairs
   every infinite place $w$ of $E$ with a root $r_w \in E$ satisfying $w.\mathrm{embedding}(r_w) = \alpha \in \mathbb{C}$.
-  Under $L(f_I(w, 0)) = (0, 1)$ and $L(f_I(w, 1)) = (1, -r_w)$, `leftHandSide` on coprime $(p, q)$
-  equals $(q |p - \alpha q| / \max(|p|, q)^2)^{[E : \mathbb{Q}]}$, cancelling $[E : \mathbb{Q}]$
-  against the Subspace exponent, while Product-Formula leading-coefficient cancellation bounds
-  `listHeight L ≤ log (∑ i ∈ f.support, |f.coeff i|)` and orthogonal hyperplane rigidity gives
-  `affineHeight y = log max(|p|, q)` for non-zero $y \perp (p, q)$. **Conditionally on the open
-  hypothesis `EffectiveSubspaceStatement`**, this yields
-  $$q^{-2 - \frac{1}{n + 1}} < \left|\alpha - \frac{p}{q}\right|$$
-  for all coprime $(p, q)$ satisfying
-  $\mathrm{singleBound}(2, \deg f + 1, [E : \mathbb{Q}], 2n + 1) \cdot (1 + \log \|f\|_1 + \log |\mathrm{discr}(E)|) < \log q$.
-* **Explicit threshold formula comparison (`galois_splitting_subspace_vs_roth_threshold_gap`)**:
-  Proves the explicit closed-form inequality
-  $(\mathrm{rothExplicitThreshold}(d, n))^{d^7} < \mathrm{singleBound}(2, d + 1, d, 2n + 1)$
-  for all $d \ge 2$ and $n \in \mathbb{N}$, comparing `rothExplicitThreshold` with `singleBound`
-  specialized at field degree $d$ (whereas $[E : \mathbb{Q}]$ can reach $d!$ in general).
+  Conditionally on the open hypothesis `EffectiveSubspaceStatement`, this yields
+  $q^{-2 - 1/(n+1)} < |\alpha - p/q|$ above the splitting-field threshold, alongside
+  `galois_splitting_subspace_vs_roth_threshold_gap`.
+
+### 4. Closed 3-Cusp Sub-Threshold `abc` Engine, Belyi Rigidity & Saddle-Point Barrier (`ThreeCuspCasoratianClosureAndBelyiBarrier.lean`)
+
+* **Auxiliary-variable elimination (`logHeight_casoratianPsi_le`, `sThreePowerCenters_collision_logHeight₁_le`, `extract_sThreeOrbit_power_simultaneous_proximity`)**:
+  Eliminates all auxiliary `casoratianPsi`, `ϖ`, `ρ_star`, and `ρ` parameters from the 3-cusp
+  Casoratian engine by pairing the power-orbit centers `sThreePowerCenters x M_K` ($M_K$-th powers of
+  `sThreeOrbitCenters x`, capturing $M_K \cdot h_1(x) \ge [K:\mathbb{Q}] \log(4 B_0) \dots$ and forcing
+  collision collapse $h_1(x) \le [K:\mathbb{Q}] \log 2$ whenever two centers coincide or hit $1$) with
+  a 3-step chained pigeonhole (`chain_cusp_pigeonhole_step`) that constructs compatible `B_arch`, `ρ_star`,
+  `ρ`, and `ϖ` on a common surviving index subset $J_3 \subseteq [1, J]$.
+* **Sub-threshold dyadic scale & 4× smaller main sub-exponential exponent (`casoratian3CuspScaleC1`, `casoratian3CuspMainExpC_lt_abcMainExpC`, `casoratian3Cusp_logHeight₁_le_exp`, `casoratian3Cusp_number_field_abc_subexponential`)**:
+  Operates at the sub-threshold scale `casoratian3CuspScaleC1 K = (3 / 4) * [K : ℚ] < [K : ℚ]`
+  (where `16 * casoratian3CuspScaleC1 K = 3 * abcScaleC1 K`, strictly below the single-center threshold
+  `[K : ℚ]`) and proves `4 * casoratian3CuspMainExpC K < abcMainExpC K` independently of
+  `shellArchFactor K`, yielding unconditional sub-exponential bounds on `Height.logHeight₁ x` and
+  `Real.posLog (absoluteLogHeight x)` over every algebraic number field $K$.
+* **Belyi–Mason–Stothers 3-cusp rigidity & cone-avoiding saddle-point obstruction (`rational_map_3cusp_preimage_card_ge_deg_add_2`, `cone_avoiding_casoratian_saddle_point_barrier`)**:
+  Proves that every non-constant coprime rational map $\varphi = A / B$ over an algebraically closed
+  characteristic-zero field $L$ has at least $\max(\deg A, \deg B) + 2$ preimages in $\varphi^{-1}(\{0, 1, \infty\})$,
+  and proves that any shifted Casoratian balance against a single $(m+1)2^m + k$ base block forces
+  $G_{\mathrm{net}} \gg W / \log W$.
 
 ## Module Structure
 
@@ -107,4 +118,5 @@ pure-kernel module suites:
 | `CasoratianMultiCenterFiltration.lean` | `casoratianMatrix`, `casoratianMatrix_vecMul_eq_zero`, `exists_nonsingular_casoratian_multicenter_minor`, `sThreeOrbitCenters_valid_and_injective`, `casoratianRowC_eq_binomial_sum`, `card_casoratianTailBinomSet_le`, `casoratian_placeDependent_adelic_determinant_bound` |
 | `GeneralizedWronskianSubspaceFiltration.lean` | `uniformSimplex_average_degree_strict_bound`, `det_productWronskianMatrix_ne_zero`, `det_shiftedProductWronskianMatrix_ne_zero`, `exists_low_order_nonvanishing_jet_of_product_grid`, `adelic_multiweight_filtration_determinant_bound`, `unconditional_liouville_subspace_floor`, `discr_le_of_primitive_integer_bound`, `prime_degree_small_shell_collapses_to_int`, `prime_degree_small_shell_card_le` |
 | `MultiCenterOrbitAbcAndRothSubspaceBridges.lean` | `finitePlace_trichotomy_disjoint`, `extract_sThreeOrbit_simultaneous_proximity`, `sThreeOrbit_three_cusp_casoratian_height_contraction`, `coprime_int_pair_affineHeight_and_orthogonal`, `exists_splittingField_root_matching_infinitePlace`, `cauchy_mahler_root_formHeight_le`, `splittingField_multiConjugate_subspace_leftHandSide`, `effectiveSubspace_implies_effective_roth_splittingField`, `galois_splitting_subspace_vs_roth_threshold_gap` |
-| `Questions.lean` | Settled `@[open_question]` registrations and open frontier `UniformDegreeNormalizedNumberFieldAbcConjecture` |
+| `ThreeCuspCasoratianClosureAndBelyiBarrier.lean` | `logHeight_casoratianPsi_le`, `sThreePowerCenters_collision_logHeight₁_le`, `extract_sThreeOrbit_power_simultaneous_proximity`, `casoratian3CuspScaleC1`, `casoratian3CuspMainExpC_lt_abcMainExpC`, `casoratian3Cusp_logHeight₁_le_exp`, `casoratian3Cusp_number_field_abc_subexponential`, `rational_map_3cusp_preimage_card_ge_deg_add_2`, `cone_avoiding_casoratian_saddle_point_barrier` |
+| `Questions.lean` | Settled `@[open_question]` registrations (`MultiCenterCasoratianNonvanishingAndAdelicContraction`, `ThreeCuspCasoratianSubThresholdScaleAndSubexponentialAbc`, `ThreeCuspBelyiRigidityAndConeAvoidingCasoratianSaddleBarrier`) and open frontier `UniformDegreeNormalizedNumberFieldAbcConjecture` |

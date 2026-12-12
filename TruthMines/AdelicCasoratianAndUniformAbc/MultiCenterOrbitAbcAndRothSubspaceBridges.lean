@@ -6,8 +6,8 @@ import TruthMines.NumberFieldSubexponentialAbc.SubexponentialBound
 /-!
 # Three-Cusp Orbit Casoratian Contraction and Galois-Splitting `EffectiveSubspace → EffectiveRoth`
 
-This module completes the unifying Diophantine bridge connecting Levent Alpöge's
-`AbcInequality.lean`, `EffectiveSubspace.lean`, and `EffectiveRoth.lean`:
+This module establishes the conditional 3-cusp Casoratian and Galois-splitting bridges
+connecting Levent Alpöge's `AbcInequality.lean`, `EffectiveSubspace.lean`, and `EffectiveRoth.lean`:
 
 1. **Simultaneous Three-Cusp `S₃`-Orbit Adelic Proximity Partition and Casoratian Contraction
    (`extract_sThreeOrbit_simultaneous_proximity`,

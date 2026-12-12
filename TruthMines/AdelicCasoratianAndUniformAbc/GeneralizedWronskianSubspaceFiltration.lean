@@ -8,8 +8,9 @@ import TruthMines.MultiCenterPadeDeterminantBarriers.SubspaceLocalProductAndGalo
 /-!
 # Generalized Product-Grid Wronskians, Adelic Multi-Weight Subspace Filtrations, and Prime-Degree Small-Shell Discriminant Collapse
 
-This module develops the second pillar of the unifying Diophantine mechanism behind Levent Alpöge's
-`AbcInequality`, `EffectiveRoth`, and `EffectiveSubspace`:
+This module develops the product-grid Wronskian, multi-weight filtration, and prime-degree
+discriminant-shell components related to Levent Alpöge's `AbcInequality`, `EffectiveRoth`, and
+`EffectiveSubspace`:
 
 1. **Product-Grid Wronskian Non-Vanishing, Full-Box Hasse–Schmidt Taylor Completeness, and
    Simplex Filtration Weight Law (`productWronskian_eval_eq_zero`,
