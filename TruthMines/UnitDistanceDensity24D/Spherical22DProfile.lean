@@ -1,15 +1,23 @@
-import TruthMines.UnitDistanceDensity24D.Spherical20DProfile
+import TruthMines.UnitDistanceDensity20D.Spherical20DProfile
 
 /-!
 # Twenty-Two-Dimensional Spherical Bessel Profile `Ω_22` and Analytic Envelopes
 
 Builds the twenty-two-dimensional radial Fourier profile `omega22` (`Ω_22(x) = 3715891200 J_10(x) / x^10`)
-on top of `TruthMines.UnitDistanceDensity24D.Spherical20DProfile`.
+on top of `TruthMines.UnitDistanceDensity20D.Spherical20DProfile`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
+
+open TruthMines.UnitDistanceDensity10D
+  (besselJ_two_mul_eq_integral integral_cos_mul_sin_pow_two_mul abs_taylor_first_of_deriv2_le)
+open TruthMines.UnitDistanceDensity18D
+  (omega18 pow_8_mul_omega18_eq_besselJ_8 abs_omega18_le_div_pow_8)
+open TruthMines.UnitDistanceDensity20D
+  (omega20 pow_9_mul_omega20_eq_besselJ_9 integral_cos_pow_2_mul_mul_sin_pow_18
+   abs_omega20_le_div_pow_9)
 
 noncomputable section
 
@@ -302,7 +310,7 @@ theorem pow_10_mul_omega22_eq_besselJ_10 (x : ℝ) :
     simp [besselJ_succ_at_zero 9]
   · apply mul_left_cancel₀ hx
     have h22 := sq_mul_omega22_eq_sub x
-    have h20 := pow_nine_mul_omega20_eq_besselJ_nine x
+    have h20 := pow_9_mul_omega20_eq_besselJ_9 x
     have h18 := pow_8_mul_omega18_eq_besselJ_8 x
     have r8 := mul_besselJ_add_eq 8 x
     push_cast at r8
@@ -592,7 +600,7 @@ theorem abs_omega22Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
         div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 315 / 131072 := by norm_num
   have hom20 : |omega20 x| ≤ 2835 / 1048576 := by
-    refine (abs_omega20_le_div_pow_nine hx4).trans ?_
+    refine (abs_omega20_le_div_pow_9 hx4).trans ?_
     have : (68719476736 : ℝ) ≤ x ^ 9 := by
       calc (68719476736 : ℝ) = 16 ^ 9 := by norm_num
         _ ≤ x ^ 9 := pow_le_pow_left₀ (by norm_num) hx 9

@@ -78,7 +78,7 @@ def zmod7Equiv : ZMod 7 ≃ Fin 7 := Equiv.refl (Fin 7)
 
 /-! ## Order `n = 134 = 7 * 19 + 1` -/
 
-section OrderOneThirtyFour
+section Order134
 
 private instance primeFact19 : Fact (Nat.Prime 19) := ⟨by decide +kernel⟩
 
@@ -269,17 +269,17 @@ private lemma seed134_ok : checkQuadSeed coarseH134 fineY134 chi134 = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 134` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_134 : 7 ≤ maxMOLS 134 :=
+theorem maxMOLS_134_ge_7 : 7 ≤ maxMOLS 134 :=
   le_maxMOLS_of_primeQuadSeed (h := 7) (q := 19) (s := 9) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv sq134 chi134 rfl sq134_nz sq134_inj sq134_chi
     coarseH134 fineY134 seed134_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderOneThirtyFour
+end Order134
 
 /-! ## Order `n = 190 = 7 * 27 + 1` -/
 
-section OrderOneNinety
+section Order190
 
 abbrev GF27Vec := ZMod 3 × ZMod 3 × ZMod 3
 
@@ -655,7 +655,7 @@ private lemma seed190_ok : checkQuadSeed coarseH190 fineY190 gf27Chi = true := b
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 190` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_190 : 7 ≤ maxMOLS 190 :=
+theorem maxMOLS_190_ge_7 : 7 ≤ maxMOLS 190 :=
   le_maxMOLS_of_quadSeed (h := 7) (q := 27) (s := 13) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv gf27Equiv gf27Scale gf27Chi rfl
@@ -663,11 +663,11 @@ theorem seven_le_maxMOLS_190 : 7 ≤ maxMOLS 190 :=
     gf27Scale_nz gf27Scale_chi gf27Scale_inj
     coarseH190 fineY190 seed190_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderOneNinety
+end Order190
 
 /-! ## Order `n = 204 = 7 * 29 + 1` -/
 
-section OrderTwoZeroFour
+section Order204
 
 private instance primeFact29 : Fact (Nat.Prime 29) := ⟨by decide +kernel⟩
 
@@ -903,17 +903,17 @@ private lemma seed204_ok : checkQuadSeed coarseH204 fineY204 chi204 = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 204` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_204 : 7 ≤ maxMOLS 204 :=
+theorem maxMOLS_204_ge_7 : 7 ≤ maxMOLS 204 :=
   le_maxMOLS_of_primeQuadSeed (h := 7) (q := 29) (s := 14) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv sq204 chi204 rfl sq204_nz sq204_inj sq204_chi
     coarseH204 fineY204 seed204_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderTwoZeroFour
+end Order204
 
 /-! ## Order `n = 218 = 7 * 31 + 1` -/
 
-section OrderTwoEighteen
+section Order218
 
 private instance primeFact31 : Fact (Nat.Prime 31) := ⟨by decide +kernel⟩
 
@@ -1158,17 +1158,17 @@ private lemma seed218_ok : checkQuadSeed coarseH218 fineY218 chi218 = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 218` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_218 : 7 ≤ maxMOLS 218 :=
+theorem maxMOLS_218_ge_7 : 7 ≤ maxMOLS 218 :=
   le_maxMOLS_of_primeQuadSeed (h := 7) (q := 31) (s := 15) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv sq218 chi218 rfl sq218_nz sq218_inj sq218_chi
     coarseH218 fineY218 seed218_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderTwoEighteen
+end Order218
 
 /-! ## Order `n = 260 = 7 * 37 + 1` -/
 
-section OrderTwoSixty
+section Order260
 
 private instance primeFact37 : Fact (Nat.Prime 37) := ⟨by decide +kernel⟩
 
@@ -1440,17 +1440,17 @@ private lemma seed260_ok : checkQuadSeed coarseH260 fineY260 chi260 = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 260` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_260 : 7 ≤ maxMOLS 260 :=
+theorem maxMOLS_260_ge_7 : 7 ≤ maxMOLS 260 :=
   le_maxMOLS_of_primeQuadSeed (h := 7) (q := 37) (s := 18) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv sq260 chi260 rfl sq260_nz sq260_inj sq260_chi
     coarseH260 fineY260 seed260_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderTwoSixty
+end Order260
 
 /-! ## Order `n = 330 = 7 * 47 + 1` -/
 
-section OrderThreeThirty
+section Order330
 
 private instance primeFact47 : Fact (Nat.Prime 47) := ⟨by decide +kernel⟩
 
@@ -1767,17 +1767,17 @@ private lemma seed330_ok : checkQuadSeed coarseH330 fineY330 chi330 = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 330` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_330 : 7 ≤ maxMOLS 330 :=
+theorem maxMOLS_330_ge_7 : 7 ≤ maxMOLS 330 :=
   le_maxMOLS_of_primeQuadSeed (h := 7) (q := 47) (s := 23) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv sq330 chi330 rfl sq330_nz sq330_inj sq330_chi
     coarseH330 fineY330 seed330_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderThreeThirty
+end Order330
 
 /-! ## Order `n = 498 = 7 * 71 + 1` -/
 
-section OrderFourNinetyEight
+section Order498
 
 private instance primeFact71 : Fact (Nat.Prime 71) := ⟨by decide +kernel⟩
 
@@ -2202,12 +2202,12 @@ private lemma seed498_ok : checkQuadSeed coarseH498 fineY498 chi498 = true := by
   decide +kernel
 
 /-- New world-record lower bound `7 ≤ maxMOLS 498` (improving `6` in Miller et al. 2024 and Rosin 2026). -/
-theorem seven_le_maxMOLS_498 : 7 ≤ maxMOLS 498 :=
+theorem maxMOLS_498_ge_7 : 7 ≤ maxMOLS 498 :=
   le_maxMOLS_of_primeQuadSeed (h := 7) (q := 71) (s := 35) (k := 7)
     (by decide) (by decide) (by decide)
     zmod7Equiv sq498 chi498 rfl sq498_nz sq498_inj sq498_chi
     coarseH498 fineY498 seed498_ok holeGF8 (0, 0) holeGF8_zero
 
-end OrderFourNinetyEight
+end Order498
 
 end TruthMines.MolsSmallOrderBounds

@@ -1,7 +1,7 @@
 import TruthMines.MolsSmallOrderBounds.LinearProjection
 
 /-!
-# Sixteen mutually orthogonal Latin squares from pairs of field labels
+# 16 mutually orthogonal Latin squares from pairs of field labels
 
 Give each column two labels in the prime field. In the signed construction the
 labels are opposites and the character of a difference reads one endpoint's
@@ -139,7 +139,7 @@ private def projection461 : LinearProjection where
   mask := ![29, 7, 11, 15, 28, 26, 3, 12, 30, 31, 23, 10, 11, 21, 29, 7, 6, 22]
 
 set_option maxHeartbeats 4000000 in
-theorem sixteen_le_maxMOLS_7377 : 16 ≤ maxMOLS 7377 := by
+theorem maxMOLS_7377_ge_16 : 16 ≤ maxMOLS 7377 := by
   let : Fact (Nat.Prime 461) := ⟨by decide +kernel⟩
   exact lower_bound (q := 461) projection461
     ![(67, 289), (19, 364), (64, 425), (121, 381), (158, 213), (141, 376),
@@ -156,7 +156,7 @@ private def projection521 : LinearProjection where
   mask := ![5, 18, 16, 8, 4, 11, 24, 19, 25, 8, 10, 1, 2, 11, 29, 20, 30, 15]
 
 set_option maxHeartbeats 4000000 in
-theorem sixteen_le_maxMOLS_8337 : 16 ≤ maxMOLS 8337 := by
+theorem maxMOLS_8337_ge_16 : 16 ≤ maxMOLS 8337 := by
   let : Fact (Nat.Prime 521) := ⟨by decide +kernel⟩
   exact lower_bound (q := 521) projection521
     ![(151, 452), (263, 313), (128, 289), (231, 415), (51, 378), (333, 424),

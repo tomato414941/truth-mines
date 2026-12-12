@@ -15,17 +15,17 @@ namespace TruthMines.UnitDistanceDensity24D
 
 def cert24DGlobal : GlobalCert24D where
   bBoundNum := 920000
-  cTwentyFour := ⟨false, 13700444223545⟩
-  cTwentyTwo := ⟨true, 51062141010996⟩
-  cTwenty := ⟨false, 103258645653799⟩
-  cEighteen := ⟨true, 115675585315383⟩
-  cSixteen := ⟨false, 89755114728638⟩
-  cFourteen := ⟨true, 42495837051335⟩
-  cTwelve := ⟨false, 14947363868837⟩
-  cTen := ⟨true, 2848576423401⟩
-  cEight := ⟨false, 441390143886⟩
-  cSix := ⟨true, 22086926424⟩
-  cFour := ⟨false, 1267194472⟩
+  c24 := ⟨false, 13700444223545⟩
+  c22 := ⟨true, 51062141010996⟩
+  c20 := ⟨false, 103258645653799⟩
+  c18 := ⟨true, 115675585315383⟩
+  c16 := ⟨false, 89755114728638⟩
+  c14 := ⟨true, 42495837051335⟩
+  c12 := ⟨false, 14947363868837⟩
+  c10 := ⟨true, 2848576423401⟩
+  c8 := ⟨false, 441390143886⟩
+  c6 := ⟨true, 22086926424⟩
+  c4 := ⟨false, 1267194472⟩
   cBesselTwo := ⟨false, 0⟩
   zZeroScaled := 834204
   mQuadUb := 24715966563328

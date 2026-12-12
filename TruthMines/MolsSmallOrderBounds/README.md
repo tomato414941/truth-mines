@@ -1,8 +1,8 @@
 # Ten New Lower Bounds on Mutually Orthogonal Latin Squares for Orders $n < 500$
 
-For larger orders, [Sixteen mutually orthogonal Latin squares at twenty-one orders](SignedBounds.md)
+For larger orders, [16 mutually orthogonal Latin squares at 21 orders](SignedBounds.md)
 gives a signed relative difference construction that improves the Handbook
-lower bound from 15 to 16 at twenty-one orders between 945 and 9585.
+lower bound from 15 to 16 at 21 orders between 945 and 9585.
 [Paired labels](PairedLabels.md) give the same improvement at two further
 orders, 7377 and 8337, where the primes in $16q+1$ are $1$ modulo $4$.
 
@@ -35,23 +35,23 @@ theory.
    overlap with Rosin's 33 improved orders, SageMath's `combinat.designs.latin_squares` database, or
    any existing Palomar/arXiv/GitHub record. Where our proof of $N(478) \ge 7$ uses $N(54) \ge 9$ as
    an ingredient, we verify Rosin's $12 \times 11$ Order-54 binary-coarse ternary affine array from
-   scratch inside Lean's kernel (`oa54`, `nine_le_maxMOLS_54`) and explicitly credit Rosin (2026) for
+   scratch inside Lean's kernel (`oa54`, `maxMOLS_54_ge_9`) and explicitly credit Rosin (2026) for
    $N(54) \ge 9$.
 
 ## Summary of Ten New Machine-Checked Lower Bounds ($n < 500$)
 
 | Order $n$ | Decomposition | 2024 Table | Rosin (Nov 2026) | New Certified Bound | Construction & Lean Theorem |
 | --- | --- | --- | --- | --- | --- |
-| `134` | $7 \cdot 19 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{19}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_134`) |
-| `190` | $7 \cdot 27 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{27}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_190`) |
-| `204` | $7 \cdot 29 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{29}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_204`) |
-| `218` | $7 \cdot 31 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{31}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_218`) |
-| `249` | $8 \cdot 31 + 1$ | `7` | `7` | **`8`** | $\mathbb{F}_2^3 \times \mathbb{F}_{31}$ Bose–Bush RDM + $\mathbb{F}_9$ hole fill (`eight_le_maxMOLS_249`) |
-| `260` | $7 \cdot 37 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{37}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_260`) |
-| `330` | $7 \cdot 47 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{47}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_330`) |
-| `345` | $8 \cdot 43 + 1$ | `7` | `7` | **`8`** | $\mathbb{F}_2^3 \times \mathbb{F}_{43}$ Bose–Bush RDM + $\mathbb{F}_9$ hole fill (`eight_le_maxMOLS_345`) |
-| `478` | $53 \cdot 9 + 1$ | `6` | `6` | **`7`** | Wilson 1-spike truncated TD from $\mathrm{OA}(81,9,10)$, $\mathrm{OA}(2809,53,9)$, and $\mathrm{OA}(2916,54,9)$ (`seven_le_maxMOLS_478`) |
-| `498` | $7 \cdot 71 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{71}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`seven_le_maxMOLS_498`) |
+| `134` | $7 \cdot 19 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{19}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_134_ge_7`) |
+| `190` | $7 \cdot 27 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{27}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_190_ge_7`) |
+| `204` | $7 \cdot 29 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{29}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_204_ge_7`) |
+| `218` | $7 \cdot 31 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{31}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_218_ge_7`) |
+| `249` | $8 \cdot 31 + 1$ | `7` | `7` | **`8`** | $\mathbb{F}_2^3 \times \mathbb{F}_{31}$ Bose–Bush RDM + $\mathbb{F}_9$ hole fill (`maxMOLS_249_ge_8`) |
+| `260` | $7 \cdot 37 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{37}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_260_ge_7`) |
+| `330` | $7 \cdot 47 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{47}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_330_ge_7`) |
+| `345` | $8 \cdot 43 + 1$ | `7` | `7` | **`8`** | $\mathbb{F}_2^3 \times \mathbb{F}_{43}$ Bose–Bush RDM + $\mathbb{F}_9$ hole fill (`maxMOLS_345_ge_8`) |
+| `478` | $53 \cdot 9 + 1$ | `6` | `6` | **`7`** | Wilson 1-spike truncated TD from $\mathrm{OA}(81,9,10)$, $\mathrm{OA}(2809,53,9)$, and $\mathrm{OA}(2916,54,9)$ (`maxMOLS_478_ge_7`) |
+| `498` | $7 \cdot 71 + 1$ | `6` | `6` | **`7`** | $\mathbb{Z}_7 \times \mathbb{F}_{71}$ quadratic-character RDM + $\mathbb{F}_8$ hole fill (`maxMOLS_498_ge_7`) |
 
 ## Structural Obstruction: The Row-Quotient Width Barrier
 
@@ -88,7 +88,7 @@ supporting up to $16$ MOLS on the holes.
   `n = 249, 345` (`8 ≤ maxMOLS n`) sharing `holeGF9`.
 - `WilsonOneSpikeTruncation.lean`: General Wilson one-spike truncated transversal design theorem
   (`wilsonOneSpikeOA`), `oa53` over `ZMod 53`, self-contained `6 × 6` $\mathbb{F}_3$ dual/left-inverse
-  verification of `oa54` (`nine_le_maxMOLS_54`), and `seven_le_maxMOLS_478`.
+  verification of `oa54` (`maxMOLS_54_ge_9`), and `maxMOLS_478_ge_7`.
 - `Questions.lean`: `@[open_question, search_keys ...]` frontier registry for all ten settled world
   records, the `RdmRowQuotientWidthBarrier` theorem, and three open small-order MOLS questions
   (`TripleOfMolsOrderTenQuestion`, `FiveMolsOrderFourteenQuestion`,

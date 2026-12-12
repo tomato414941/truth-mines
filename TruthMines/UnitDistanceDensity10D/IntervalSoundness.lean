@@ -626,7 +626,7 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert10D}
     rw [abs_mul, hcJ2_mag]
     calc ((sMulNat cert.cJ2 2).mag : ℝ) * |besselJ 2 t|
       _ ≤ ((sMulNat cert.cJ2 2).mag : ℝ) * (t ^ 2 / 8) :=
-          mul_le_mul_of_nonneg_left (abs_besselJ_two_le_sq_div_eight t) (Nat.cast_nonneg _)
+          mul_le_mul_of_nonneg_left (abs_besselJ_2_le_sq_div_8 t) (Nat.cast_nonneg _)
       _ = (((sMulNat cert.cJ2 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
       _ ≤ (cdivNat (sMulNat cert.cJ2 2).mag 8 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg t)
@@ -728,7 +728,7 @@ private theorem sumRadiiTailUb10D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
         pow_le_pow_left₀ (by linarith) hrt_mono 4
       have hom10_tail : |omega10 (radToReal r * t)| ≤
           384 / (radToReal r * (tTail : ℝ)) ^ 4 :=
-        (abs_omega10_le_div_pow_four hrt4).trans
+        (abs_omega10_le_div_pow_4 hrt4).trans
           (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by linarith) 4) hpow4_mono)
       have hpt_nat : 1 ≤ pt := Nat.mul_pos hrNum htTail
       have hptR_pos : (0 : ℝ) < (pt : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hpt_nat)
@@ -831,7 +831,7 @@ theorem toDualProfile_nonneg_tail {cert : GlobalCert10D}
         (((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * cert.sTail) : ℝ) := by
     rw [abs_mul, hc6_mag]
     have hom6 : |omega6 t| ≤ 8 / (cert.sTail : ℝ) ^ 5 :=
-      (abs_omega6_le_eight_div_sq_sqrt ht4).trans
+      (abs_omega6_le_8_div_sq_sqrt ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 5) hs5_le)
     calc ((sMulNat cert.c6 2).mag : ℝ) * |omega6 t|
       _ ≤ ((sMulNat cert.c6 2).mag : ℝ) * (8 / (cert.sTail : ℝ) ^ 5) :=
@@ -845,7 +845,7 @@ theorem toDualProfile_nonneg_tail {cert : GlobalCert10D}
         (((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc8_mag]
     have hom8 : |omega8 t| ≤ 24 / (cert.sTail : ℝ) ^ 6 :=
-      (abs_omega8_le_twentyfour_div_cube ht4).trans
+      (abs_omega8_le_24_div_cube ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 6) hs6_le)
     calc ((sMulNat cert.c8 2).mag : ℝ) * |omega8 t|
       _ ≤ ((sMulNat cert.c8 2).mag : ℝ) * (24 / (cert.sTail : ℝ) ^ 6) :=

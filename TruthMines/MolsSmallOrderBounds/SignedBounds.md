@@ -1,10 +1,10 @@
-# Sixteen mutually orthogonal Latin squares at twenty-one orders
+# 16 mutually orthogonal Latin squares at 21 orders
 
 [SignedBounds.lean](SignedBounds.lean) proves $N(n) \ge 16$ at the following
 orders $n = 16q+1$. Here $N$ is [`maxMOLS`](Defs.lean), the maximum size of a
 family of pairwise orthogonal Latin squares. Each order has its own theorem
 in `TruthMines.MolsSmallOrderBounds.Signed`, for example
-`sixteen_le_maxMOLS_1137 : 16 ≤ maxMOLS 1137`.
+`maxMOLS_1137_ge_16 : 16 ≤ maxMOLS 1137`.
 
 | $q$ | $n$ | $q$ | $n$ | $q$ | $n$ |
 | ---: | ---: | ---: | ---: | ---: | ---: |

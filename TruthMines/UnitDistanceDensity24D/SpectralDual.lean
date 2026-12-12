@@ -14,6 +14,21 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
 
+open TruthMines.UnitDistanceDensity10D
+  (omega6 omega8 continuous_omega4 continuous_omega6 continuous_omega8 abs_omega6_le_one
+   abs_omega8_le_one hasDerivAt_omega6_scale hasDerivAt_omega8_scale omega10 continuous_omega10
+   abs_omega10_le_one hasDerivAt_omega4_scale_besselJ0 hasDerivAt_omega10_scale)
+open TruthMines.UnitDistanceDensity12D
+  (omega12 continuous_omega12 abs_omega12_le_one hasDerivAt_omega12_scale)
+open TruthMines.UnitDistanceDensity14D
+  (omega14 continuous_omega14 abs_omega14_le_one hasDerivAt_omega14_scale)
+open TruthMines.UnitDistanceDensity16D
+  (omega16 continuous_omega16 abs_omega16_le_one hasDerivAt_omega16_scale)
+open TruthMines.UnitDistanceDensity18D
+  (omega18 continuous_omega18 abs_omega18_le_one hasDerivAt_omega18_scale)
+open TruthMines.UnitDistanceDensity20D
+  (omega20 continuous_omega20 abs_omega20_le_one hasDerivAt_omega20_scale)
+
 noncomputable section
 
 open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization
