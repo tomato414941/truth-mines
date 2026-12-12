@@ -113,7 +113,7 @@ end FiveRatio
 
 /-- Ten colours suffice when the coefficient residues at a prime above seven
 are a nonzero multiple of `(1,1,5)`. -/
-theorem avoidsThree_ten_of_five_ratio {p : ℕ} (hp : p.Prime) (hlarge : 7 < p)
+theorem avoidsThree_10_of_five_ratio {p : ℕ} (hp : p.Prime) (hlarge : 7 < p)
     {a b c : ℤ} (ha : ¬ (p : ℤ) ∣ a) (hb : (p : ℤ) ∣ a-b)
     (hc : (p : ℤ) ∣ c-5*a) : AvoidsThree a b c 10 := by
   let : Fact p.Prime := ⟨hp⟩
@@ -128,10 +128,10 @@ theorem avoidsThree_ten_of_five_ratio {p : ℕ} (hp : p.Prime) (hlarge : 7 < p)
   apply (mul_eq_zero.mp (show (a : ZMod p)*(x+y+5*z) = 0 by
     linear_combination heq + y*hab - z*hac)).resolve_left nz
 
-theorem minColours_le_ten_of_five_ratio {p : ℕ} (hp : p.Prime) (hlarge : 7 < p)
+theorem minColours_le_10_of_five_ratio {p : ℕ} (hp : p.Prime) (hlarge : 7 < p)
     (a : Fin 3 → ℤ) (ha : ¬ (p : ℤ) ∣ a 0) (hb : (p : ℤ) ∣ a 0-a 1)
     (hc : (p : ℤ) ∣ a 2-5*a 0) : minColours a ≤ 10 :=
   minColours_le_of_avoids (avoidsColoring_of_avoidsThree
-    (avoidsThree_ten_of_five_ratio hp hlarge ha hb hc))
+    (avoidsThree_10_of_five_ratio hp hlarge ha hb hc))
 
 end TruthMines.RadoBoundedness

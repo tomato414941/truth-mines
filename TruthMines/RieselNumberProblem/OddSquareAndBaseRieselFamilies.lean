@@ -101,7 +101,7 @@ theorem isComposite_odd_sq_riesel_even_exp {m j : ℕ} (hm : 2 ≤ m) (hj : 1 �
 if an odd prime `p` divides `m^2 * 2^(2*j + 1) - 1` (`m ≥ 1`), then `2` is a square modulo `p`,
 so `p % 8 = 1 ∨ p % 8 = 7`. Hence no prime `p ≡ 3` or `5 [MOD 8]` can cover any odd exponent
 for an odd-square Riesel candidate `k = m^2`. -/
-theorem mod_eight_eq_one_or_seven_of_dvd_odd_sq_riesel_odd_exp
+theorem mod_8_eq_1_or_7_of_dvd_odd_sq_riesel_odd_exp
     {p m j : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2) (hm : 1 ≤ m)
     (hdvd : p ∣ m ^ 2 * 2 ^ (2 * j + 1) - 1) :
     p % 8 = 1 ∨ p % 8 = 7 := by
@@ -330,13 +330,13 @@ def oddSqRieselTable : List (ℕ × ℕ × ℕ) :=
    (4278255361, 80, 39), (631, 45, 4), (23311, 45, 34), (18837001, 90, 7),
    (4562284561, 120, 119), (577, 144, 139)]
 
-theorem prime_oddSq_large_alpha : Nat.Prime 4278255361 :=
+theorem prime_oddSq_4278255361 : Nat.Prime 4278255361 :=
   prime_of_checkPrattMed (g := 23) (ps := [2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 17, 65537]) (by decide)
 
-theorem prime_oddSq_large_beta : Nat.Prime 18837001 :=
+theorem prime_oddSq_18837001 : Nat.Prime 18837001 :=
   prime_of_checkPrattMed (g := 19) (ps := [2, 2, 2, 3, 3, 5, 5, 5, 7, 13, 23]) (by decide)
 
-theorem prime_oddSq_large_gamma : Nat.Prime 4562284561 :=
+theorem prime_oddSq_4562284561 : Nat.Prime 4562284561 :=
   prime_of_checkPrattMed (g := 11) (ps := [2, 2, 2, 2, 3, 5, 17, 19, 229, 257]) (by decide)
 
 theorem prime_of_mem_oddSqRieselTable {e : ℕ × ℕ × ℕ} (he : e ∈ oddSqRieselTable) :
@@ -358,16 +358,16 @@ theorem prime_of_mem_oddSqRieselTable {e : ℕ × ℕ × ℕ} (he : e ∈ oddSqR
   · exact prime_of_checkPrimeMed (by decide)
   · exact prime_of_checkPrimeMed (by decide)
   · exact prime_of_checkPrimeMed (by decide)
-  · exact prime_oddSq_large_alpha
+  · exact prime_oddSq_4278255361
   · exact prime_of_checkPrimeMed (by decide)
   · exact prime_of_checkPrimeMed (by decide)
-  · exact prime_oddSq_large_beta
-  · exact prime_oddSq_large_gamma
+  · exact prime_oddSq_18837001
+  · exact prime_oddSq_4562284561
   · exact prime_of_checkPrimeMed (by decide)
 
 /-- Every prime in `oddSqRieselTable` lies in the quadratic-residue eighth-residue classes
 `p ≡ 1` or `7 [MOD 8]`. -/
-theorem mod_eight_of_mem_oddSqRieselTable {e : ℕ × ℕ × ℕ} (he : e ∈ oddSqRieselTable) :
+theorem mod_8_of_mem_oddSqRieselTable {e : ℕ × ℕ × ℕ} (he : e ∈ oddSqRieselTable) :
     e.1 % 8 = 1 ∨ e.1 % 8 = 7 := by
   have hall : oddSqRieselTable.all (fun x => (x.1 % 8 == 1) || (x.1 % 8 == 7)) = true := by decide
   have hx := (List.all_eq_true.mp hall) e he
@@ -527,7 +527,7 @@ theorem isRieselNumber_odd_sq_progression (t : ℕ) :
 /-! ## Complete Exact Solutions for Smallest Generalized Base-`b` Riesel Numbers -/
 
 /-- Base `b = 20`: `k = 8` is a base-`20` Riesel number (covered by `{3, 7}`). -/
-theorem isBaseRieselNumber_twenty_eight : IsBaseRieselNumber 20 8 := by
+theorem isBaseRieselNumber_20_8 : IsBaseRieselNumber 20 8 := by
   refine ⟨by decide, by decide, fun n hn => ?_⟩
   rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
   · have h7 : 7 ∣ 8 * 20 ^ (2 * j) - 1 := by
@@ -556,22 +556,22 @@ theorem isBaseRieselNumber_twenty_eight : IsBaseRieselNumber 20 8 := by
     exact isComposite_of_dvd_of_lt (by decide : 1 < 3) (by omega) h3
 
 set_option maxRecDepth 2048 in
-private theorem chk_base_twenty_two :
+private theorem chk_base_20_2 :
     checkPrattMed 20479999999999 12 [2, 3, 7, 11, 19, 61, 251, 152381] = true := by decide
 
-theorem prime_base_twenty_two : Nat.Prime (2 * 20 ^ 10 - 1) := by
+theorem prime_base_20_2 : Nat.Prime (2 * 20 ^ 10 - 1) := by
   have heq : 2 * 20 ^ 10 - 1 = 20479999999999 := by norm_num
   rw [heq]
-  exact prime_of_checkPrattMed chk_base_twenty_two
+  exact prime_of_checkPrattMed chk_base_20_2
 
 /-- Exact minimality of `k* = 8` in base `20`: no `1 ≤ k < 8` is a base-`20` Riesel number. -/
-theorem not_isBaseRieselNumber_twenty_lt_eight {k : ℕ} (hk1 : 1 ≤ k) (hk8 : k < 8) :
+theorem not_isBaseRieselNumber_20_lt_8 {k : ℕ} (hk1 : 1 ≤ k) (hk8 : k < 8) :
     ¬ IsBaseRieselNumber 20 k := by
   rintro ⟨_, hcop, hcomp⟩
   have hk_cases : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 := by omega
   rcases hk_cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact absurd hcop (by decide)
-  · exact (hcomp 10 (by decide)).2 prime_base_twenty_two
+  · exact (hcomp 10 (by decide)).2 prime_base_20_2
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
   · exact (hcomp 2 (by decide)).2 (prime_of_checkPrimeMed (by decide))
@@ -579,7 +579,7 @@ theorem not_isBaseRieselNumber_twenty_lt_eight {k : ℕ} (hk1 : 1 ≤ k) (hk8 : 
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
 
 /-- Base `b = 32`: `k = 10` is a base-`32` Riesel number (covered by `{3, 11}`). -/
-theorem isBaseRieselNumber_thirty_two_ten : IsBaseRieselNumber 32 10 := by
+theorem isBaseRieselNumber_32_10 : IsBaseRieselNumber 32 10 := by
   refine ⟨by decide, by decide, fun n hn => ?_⟩
   rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
   · have h3 : 3 ∣ 10 * 32 ^ (2 * j) - 1 := by
@@ -608,29 +608,29 @@ theorem isBaseRieselNumber_thirty_two_ten : IsBaseRieselNumber 32 10 := by
     exact isComposite_of_dvd_of_lt (by decide : 1 < 11) (by omega) h11
 
 set_option maxRecDepth 2048 in
-private theorem chk_base_thirty_two_two :
+private theorem chk_base_32_2 :
     checkPrattMed 2147483647 7 [2, 3, 3, 7, 11, 31, 151, 331] = true := by decide
 
-theorem prime_base_thirty_two_two : Nat.Prime (2 * 32 ^ 6 - 1) := by
+theorem prime_base_32_2 : Nat.Prime (2 * 32 ^ 6 - 1) := by
   have heq : 2 * 32 ^ 6 - 1 = 2147483647 := by norm_num
   rw [heq]
-  exact prime_of_checkPrattMed chk_base_thirty_two_two
+  exact prime_of_checkPrattMed chk_base_32_2
 
 set_option maxRecDepth 2048 in
 set_option maxRecDepth 2048 in
-private theorem chk_base_thirty_two_three_sub :
+private theorem chk_pratt_64654019197 :
     checkPrattMed 64654019197 2 [2, 2, 3, 13, 2399, 172759] = true := by decide
 
-theorem prime_base_thirty_two_three_sub : Nat.Prime 64654019197 :=
-  prime_of_checkPrattMed chk_base_thirty_two_three_sub
+theorem prime_64654019197 : Nat.Prime 64654019197 :=
+  prime_of_checkPrattMed chk_pratt_64654019197
 
 set_option maxRecDepth 2048 in
-private theorem chk_base_thirty_two_three :
+private theorem chk_base_32_3 :
     checkPrattStep 108086391056891903 5 [2, 61, 71, 193, 64654019197] = true := by decide
 
-theorem prime_base_thirty_two_three : Nat.Prime (3 * 32 ^ 11 - 1) := by
+theorem prime_base_32_3 : Nat.Prime (3 * 32 ^ 11 - 1) := by
   have hp : Nat.Prime 108086391056891903 := by
-    refine prime_of_checkPrattStep ?_ chk_base_thirty_two_three
+    refine prime_of_checkPrattStep ?_ chk_base_32_3
     intro q hq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl
@@ -638,20 +638,20 @@ theorem prime_base_thirty_two_three : Nat.Prime (3 * 32 ^ 11 - 1) := by
     · exact prime_of_checkPrimeMed (by decide)
     · exact prime_of_checkPrimeMed (by decide)
     · exact prime_of_checkPrimeMed (by decide)
-    · exact prime_base_thirty_two_three_sub
+    · exact prime_64654019197
   have heq : 3 * 32 ^ 11 - 1 = 108086391056891903 := by norm_num
   rw [heq]
   exact hp
 
 /-- Exact minimality of `k* = 10` in base `32`: no `1 ≤ k < 10` is a base-`32` Riesel number. -/
-theorem not_isBaseRieselNumber_thirty_two_lt_ten {k : ℕ} (hk1 : 1 ≤ k) (hk10 : k < 10) :
+theorem not_isBaseRieselNumber_32_lt_10 {k : ℕ} (hk1 : 1 ≤ k) (hk10 : k < 10) :
     ¬ IsBaseRieselNumber 32 k := by
   rintro ⟨_, hcop, hcomp⟩
   have hk_cases : k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 := by omega
   rcases hk_cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact absurd hcop (by decide)
-  · exact (hcomp 6 (by decide)).2 prime_base_thirty_two_two
-  · exact (hcomp 11 (by decide)).2 prime_base_thirty_two_three
+  · exact (hcomp 6 (by decide)).2 prime_base_32_2
+  · exact (hcomp 11 (by decide)).2 prime_base_32_3
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
   · exact (hcomp 2 (by decide)).2 (prime_of_checkPrimeMed (by decide))
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
@@ -663,7 +663,7 @@ theorem not_isBaseRieselNumber_thirty_two_lt_ten {k : ℕ} (hk1 : 1 ≤ k) (hk10
     exact (hcomp 3 (by decide)).2 (heq.symm ▸ hp)
 
 /-- Base `b = 8`: `k = 14` is a base-`8` Riesel number (covered by `{3, 5, 13}`). -/
-theorem isBaseRieselNumber_eight_fourteen : IsBaseRieselNumber 8 14 := by
+theorem isBaseRieselNumber_8_14 : IsBaseRieselNumber 8 14 := by
   refine ⟨by decide, by decide, fun n hn => ?_⟩
   rcases Nat.even_or_odd' n with ⟨j, rfl | rfl⟩
   · rcases Nat.even_or_odd' j with ⟨t, rfl | rfl⟩
@@ -707,16 +707,16 @@ theorem isBaseRieselNumber_eight_fourteen : IsBaseRieselNumber 8 14 := by
       simpa using h1
     exact isComposite_of_dvd_of_lt (by decide : 1 < 3) (by omega) h3
 
-theorem prime_base_eight_eleven_stage_alpha : Nat.Prime 9447271 :=
+theorem prime_9447271 : Nat.Prime 9447271 :=
   prime_of_checkPrattMed (g := 6) (ps := [2, 3, 5, 7, 44987]) (by decide)
 
 set_option maxRecDepth 2048 in
 set_option maxRecDepth 2048 in
-private theorem chk_base_eight_eleven_stage_beta :
+private theorem chk_pratt_4912580921 :
     checkPrattStep 4912580921 3 [2, 2, 2, 5, 13, 9447271] = true := by decide
 
-theorem prime_base_eight_eleven_stage_beta : Nat.Prime 4912580921 := by
-  refine prime_of_checkPrattStep ?_ chk_base_eight_eleven_stage_beta
+theorem prime_4912580921 : Nat.Prime 4912580921 := by
+  refine prime_of_checkPrattStep ?_ chk_pratt_4912580921
   intro q hq
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
@@ -725,44 +725,44 @@ theorem prime_base_eight_eleven_stage_beta : Nat.Prime 4912580921 := by
   · decide
   · decide
   · decide
-  · exact prime_base_eight_eleven_stage_alpha
+  · exact prime_9447271
 
 set_option maxRecDepth 2048 in
 set_option maxRecDepth 2048 in
-private theorem chk_base_eight_eleven_stage_gamma :
+private theorem chk_pratt_501083253943 :
     checkPrattStep 501083253943 3 [2, 3, 17, 4912580921] = true := by decide
 
-theorem prime_base_eight_eleven_stage_gamma : Nat.Prime 501083253943 := by
-  refine prime_of_checkPrattStep ?_ chk_base_eight_eleven_stage_gamma
+theorem prime_501083253943 : Nat.Prime 501083253943 := by
+  refine prime_of_checkPrattStep ?_ chk_pratt_501083253943
   intro q hq
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl
   · decide
   · decide
   · decide
-  · exact prime_base_eight_eleven_stage_beta
+  · exact prime_4912580921
 
 set_option maxRecDepth 2048 in
-private theorem chk_base_eight_eleven_stage_delta :
+private theorem chk_pratt_65140823012591 :
     checkPrattStep 65140823012591 14 [2, 5, 13, 501083253943] = true := by decide
 
-theorem prime_base_eight_eleven_stage_delta : Nat.Prime 65140823012591 := by
-  refine prime_of_checkPrattStep ?_ chk_base_eight_eleven_stage_delta
+theorem prime_65140823012591 : Nat.Prime 65140823012591 := by
+  refine prime_of_checkPrattStep ?_ chk_pratt_65140823012591
   intro q hq
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
   rcases hq with rfl | rfl | rfl | rfl
   · decide
   · decide
   · decide
-  · exact prime_base_eight_eleven_stage_gamma
+  · exact prime_501083253943
 
 set_option maxRecDepth 4096 in
-private theorem chk_base_eight_eleven :
+private theorem chk_base_8_11 :
     checkPrattStep 198158383604301823 5 [2, 3, 3, 13, 13, 65140823012591] = true := by decide
 
-theorem prime_base_eight_eleven : Nat.Prime (11 * 8 ^ 18 - 1) := by
+theorem prime_base_8_11 : Nat.Prime (11 * 8 ^ 18 - 1) := by
   have hp : Nat.Prime 198158383604301823 := by
-    refine prime_of_checkPrattStep ?_ chk_base_eight_eleven
+    refine prime_of_checkPrattStep ?_ chk_base_8_11
     intro q hq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
@@ -771,13 +771,13 @@ theorem prime_base_eight_eleven : Nat.Prime (11 * 8 ^ 18 - 1) := by
     · decide
     · decide
     · decide
-    · exact prime_base_eight_eleven_stage_delta
+    · exact prime_65140823012591
   have heq : 11 * 8 ^ 18 - 1 = 198158383604301823 := by norm_num
   rw [heq]
   exact hp
 
 /-- Exact minimality of `k* = 14` in base `8`: no `1 ≤ k < 14` is a base-`8` Riesel number. -/
-theorem not_isBaseRieselNumber_eight_lt_fourteen {k : ℕ} (hk1 : 1 ≤ k) (hk14 : k < 14) :
+theorem not_isBaseRieselNumber_8_lt_14 {k : ℕ} (hk1 : 1 ≤ k) (hk14 : k < 14) :
     ¬ IsBaseRieselNumber 8 k := by
   rintro ⟨_, hcop, hcomp⟩
   have hk_cases :
@@ -797,7 +797,7 @@ theorem not_isBaseRieselNumber_eight_lt_fourteen {k : ℕ} (hk1 : 1 ≤ k) (hk14
   · exact absurd hcop (by decide)
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
-  · exact (hcomp 18 (by decide)).2 prime_base_eight_eleven
+  · exact (hcomp 18 (by decide)).2 prime_base_8_11
   · exact (hcomp 3 (by decide)).2 (prime_of_checkPrimeMed (by decide))
   · exact (hcomp 1 (by decide)).2 (prime_of_checkPrimeMed (by decide))
 

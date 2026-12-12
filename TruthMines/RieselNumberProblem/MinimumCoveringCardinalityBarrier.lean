@@ -34,7 +34,7 @@ open TruthMines.SierpinskiSelfridgeCoverings
 
 /-- Any odd prime `p` with `multOrderTwo p ≤ 6` belongs to `{3, 5, 7, 31}` (and never has
 `multOrderTwo p = 6`). -/
-theorem mem_small_order_primes_of_multOrderTwo_le_six {p : ℕ}
+theorem mem_small_order_primes_of_multOrderTwo_le_6 {p : ℕ}
     (hp : Nat.Prime p) (hp2 : p ≠ 2) (hle : multOrderTwo p ≤ 6) :
     p ∈ ({3, 5, 7, 31} : Finset ℕ) := by
   have hodd : Odd p := odd_of_prime_ne_two hp hp2
@@ -80,7 +80,7 @@ theorem two_le_multOrderTwo_of_prime {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2
   simp at hdvd; exact absurd hdvd hp.ne_one
 
 /-- Exact classification of odd primes with `multOrderTwo p ∈ {2, 4, 8}`. -/
-theorem mem_pow_two_order_le_eight {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem mem_pow_2_order_le_8 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (hd : multOrderTwo p = 2 ∨ multOrderTwo p = 4 ∨ multOrderTwo p = 8) :
     p ∈ ({3, 5, 17} : Finset ℕ) := by
   have hodd : Odd p := odd_of_prime_ne_two hp hp2
@@ -102,10 +102,10 @@ theorem mem_pow_two_order_le_eight {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     subst this; simp
 
 set_option maxRecDepth 2048 in
-private theorem prime_two_fifty_seven : Nat.Prime 257 := by decide
+private theorem prime_257 : Nat.Prime 257 := by decide
 
 /-- Exact classification of odd primes with `multOrderTwo p = 16`. -/
-theorem eq_two_fifty_seven_of_multOrderTwo_eq_sixteen {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem eq_257_of_multOrderTwo_eq_16 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (h16 : multOrderTwo p = 16) : p = 257 := by
   have hodd : Odd p := odd_of_prime_ne_two hp hp2
   obtain ⟨_, hord⟩ := multOrderTwo_spec hodd
@@ -130,10 +130,10 @@ theorem eq_two_fifty_seven_of_multOrderTwo_eq_sixteen {p : ℕ} (hp : Nat.Prime 
           (hne 5 (by simp))
     · exact absurd (((Nat.dvd_prime (by decide : Nat.Prime 17)).mp h17).resolve_left hp.ne_one)
         (hne 17 (by simp))
-  · exact ((Nat.dvd_prime prime_two_fifty_seven).mp h257).resolve_left hp.ne_one
+  · exact ((Nat.dvd_prime prime_257).mp h257).resolve_left hp.ne_one
 
 /-- Exact classification of odd primes with `multOrderTwo p ∈ {3, 9}`. -/
-theorem mem_pow_three_order_le_nine {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem mem_pow_3_order_le_9 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (hd : multOrderTwo p = 3 ∨ multOrderTwo p = 9) :
     p ∈ ({7, 73} : Finset ℕ) := by
   have hodd : Odd p := odd_of_prime_ne_two hp hp2
@@ -151,7 +151,7 @@ theorem mem_pow_three_order_le_nine {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     subst this; simp
 
 /-- Exact classification of odd primes with `multOrderTwo p = 12`. -/
-theorem eq_thirteen_of_multOrderTwo_eq_twelve {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem eq_13_of_multOrderTwo_eq_12 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (h12 : multOrderTwo p = 12) : p = 13 := by
   have hodd : Odd p := odd_of_prime_ne_two hp hp2
   obtain ⟨_, hord⟩ := multOrderTwo_spec hodd
@@ -172,19 +172,19 @@ theorem eq_thirteen_of_multOrderTwo_eq_twelve {p : ℕ} (hp : Nat.Prime p) (hp2 
   · exact ((Nat.dvd_prime (by decide : Nat.Prime 13)).mp h13).resolve_left hp.ne_one
 
 /-- Exact classification of odd primes with `multOrderTwo p ∈ {5, 7, 10}`: `{31, 127, 11}`. -/
-theorem eq_thirty_one_of_multOrderTwo_eq_five {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem eq_31_of_multOrderTwo_eq_5 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (h5 : multOrderTwo p = 5) : p = 31 := by
   obtain ⟨_, hord⟩ := multOrderTwo_spec (odd_of_prime_ne_two hp hp2)
   have hdvd : p ∣ 2 ^ 5 - 1 := h5 ▸ dvd_two_pow_sub_one_iff_modEq.mpr hord
   exact ((Nat.dvd_prime (by decide : Nat.Prime 31)).mp hdvd).resolve_left hp.ne_one
 
-theorem eq_one_twenty_seven_of_multOrderTwo_eq_seven {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem eq_127_of_multOrderTwo_eq_7 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (h7 : multOrderTwo p = 7) : p = 127 := by
   obtain ⟨_, hord⟩ := multOrderTwo_spec (odd_of_prime_ne_two hp hp2)
   have hdvd : p ∣ 2 ^ 7 - 1 := h7 ▸ dvd_two_pow_sub_one_iff_modEq.mpr hord
   exact ((Nat.dvd_prime (by decide : Nat.Prime 127)).mp hdvd).resolve_left hp.ne_one
 
-theorem eq_eleven_of_multOrderTwo_eq_ten {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
+theorem eq_11_of_multOrderTwo_eq_10 {p : ℕ} (hp : Nat.Prime p) (hp2 : p ≠ 2)
     (h10 : multOrderTwo p = 10) : p = 11 := by
   obtain ⟨_, hord⟩ := multOrderTwo_spec (odd_of_prime_ne_two hp hp2)
   have hdvd : p ∣ 2 ^ 10 - 1 := h10 ▸ dvd_two_pow_sub_one_iff_modEq.mpr hord
@@ -200,11 +200,11 @@ theorem eq_eleven_of_multOrderTwo_eq_ten {p : ℕ} (hp : Nat.Prime p) (hp2 : p �
   · exact absurd (((Nat.dvd_prime (by decide : Nat.Prime 31)).mp h31).resolve_left hp.ne_one) hne.2
 
 /-- Exact values of `multOrderTwo` for `{3, 5, 7, 13, 17, 31, 73, 127}`. -/
-theorem multOrderTwo_three : multOrderTwo 3 = 2 :=
+theorem multOrderTwo_3 : multOrderTwo 3 = 2 :=
   le_antisymm (multOrderTwo_le_of_modEq (by decide) (by decide))
     (two_le_multOrderTwo_of_prime (by decide) (by decide))
 
-theorem multOrderTwo_seven : multOrderTwo 7 = 3 := by
+theorem multOrderTwo_7 : multOrderTwo 7 = 3 := by
   have hle := multOrderTwo_le_of_modEq (p := 7) (d := 3) (by decide) (by decide)
   have hge := two_le_multOrderTwo_of_prime (p := 7) (by decide) (by decide)
   by_contra hne
@@ -212,7 +212,7 @@ theorem multOrderTwo_seven : multOrderTwo 7 = 3 := by
   have hd := h2 ▸ dvd_two_pow_sub_one_iff_modEq.mpr (multOrderTwo_spec (p := 7) (by decide)).2
   exact absurd hd (by decide)
 
-theorem multOrderTwo_five : multOrderTwo 5 = 4 := by
+theorem multOrderTwo_5 : multOrderTwo 5 = 4 := by
   have hle := multOrderTwo_le_of_modEq (p := 5) (d := 4) (by decide) (by decide)
   have hge := two_le_multOrderTwo_of_prime (p := 5) (by decide) (by decide)
   by_contra hne
@@ -220,7 +220,7 @@ theorem multOrderTwo_five : multOrderTwo 5 = 4 := by
   have hd := dvd_two_pow_sub_one_iff_modEq.mpr (multOrderTwo_spec (p := 5) (by decide)).2
   rcases h23 with h | h <;> rw [h] at hd <;> exact absurd hd (by decide)
 
-theorem multOrderTwo_thirty_one : multOrderTwo 31 = 5 := by
+theorem multOrderTwo_31 : multOrderTwo 31 = 5 := by
   have hle := multOrderTwo_le_of_modEq (p := 31) (d := 5) (by decide) (by decide)
   have hge := two_le_multOrderTwo_of_prime (p := 31) (by decide) (by decide)
   by_contra hne
@@ -228,7 +228,7 @@ theorem multOrderTwo_thirty_one : multOrderTwo 31 = 5 := by
   have hd := dvd_two_pow_sub_one_iff_modEq.mpr (multOrderTwo_spec (p := 31) (by decide)).2
   rcases h24 with h | h | h <;> rw [h] at hd <;> exact absurd hd (by decide)
 
-theorem multOrderTwo_seventeen : multOrderTwo 17 = 8 := by
+theorem multOrderTwo_17 : multOrderTwo 17 = 8 := by
   have hdvd : multOrderTwo 17 ∣ 8 :=
     (two_pow_modEq_one_iff_multOrderTwo_dvd (by decide)).mp (by decide)
   have hge := two_le_multOrderTwo_of_prime (p := 17) (by decide) (by decide)
@@ -240,7 +240,7 @@ theorem multOrderTwo_seventeen : multOrderTwo 17 = 8 := by
   have hd := dvd_two_pow_sub_one_iff_modEq.mpr (multOrderTwo_spec (p := 17) (by decide)).2
   rcases h24 with h | h <;> rw [h] at hd <;> exact absurd hd (by decide)
 
-theorem multOrderTwo_seventy_three : multOrderTwo 73 = 9 := by
+theorem multOrderTwo_73 : multOrderTwo 73 = 9 := by
   have hdvd : multOrderTwo 73 ∣ 9 :=
     (two_pow_modEq_one_iff_multOrderTwo_dvd (by decide)).mp (by decide)
   have hge := two_le_multOrderTwo_of_prime (p := 73) (by decide) (by decide)
@@ -252,7 +252,7 @@ theorem multOrderTwo_seventy_three : multOrderTwo 73 = 9 := by
   have hd := h3 ▸ dvd_two_pow_sub_one_iff_modEq.mpr (multOrderTwo_spec (p := 73) (by decide)).2
   exact absurd hd (by decide)
 
-theorem multOrderTwo_one_twenty_seven : multOrderTwo 127 = 7 := by
+theorem multOrderTwo_127 : multOrderTwo 127 = 7 := by
   have hdvd : multOrderTwo 127 ∣ 7 :=
     (two_pow_modEq_one_iff_multOrderTwo_dvd (by decide)).mp (by decide)
   have hge := two_le_multOrderTwo_of_prime (p := 127) (by decide) (by decide)
@@ -371,7 +371,7 @@ theorem card_filter_prog_mod_le {d m K a₀ r : ℕ} (hd : 1 ≤ d)
 
 /-- When `m = 8` and `q ∉ {3, 5, 17}` is an odd prime, `12 * Nat.gcd 8 d ≤ 6 * d` always, and
 `12 * Nat.gcd 8 d ≤ 4 * d` whenever `q ≠ 257` (`d := multOrderTwo q`). -/
-theorem twelve_mul_gcd_eight_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
+theorem mul_12_gcd_8_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
     (hq_not : q ∉ ({3, 5, 17} : Finset ℕ)) :
     12 * Nat.gcd 8 (multOrderTwo q) ≤ 6 * multOrderTwo q ∧
     (q ≠ 257 → 12 * Nat.gcd 8 (multOrderTwo q) ≤ 4 * multOrderTwo q) := by
@@ -384,11 +384,11 @@ theorem twelve_mul_gcd_eight_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
     have hmod : 8 % Nat.gcd 8 d = 0 := Nat.mod_eq_zero_of_dvd hg_dvd
     interval_cases hg : Nat.gcd 8 d <;> simp_all
   have hd_ne2 : d ≠ 2 := by
-    intro h; exact hq_not (mem_pow_two_order_le_eight hq hq2 (Or.inl h))
+    intro h; exact hq_not (mem_pow_2_order_le_8 hq hq2 (Or.inl h))
   have hd_ne4 : d ≠ 4 := by
-    intro h; exact hq_not (mem_pow_two_order_le_eight hq hq2 (Or.inr (Or.inl h)))
+    intro h; exact hq_not (mem_pow_2_order_le_8 hq hq2 (Or.inr (Or.inl h)))
   have hd_ne8 : d ≠ 8 := by
-    intro h; exact hq_not (mem_pow_two_order_le_eight hq hq2 (Or.inr (Or.inr h)))
+    intro h; exact hq_not (mem_pow_2_order_le_8 hq hq2 (Or.inr (Or.inr h)))
   have hd_ge3 : 3 ≤ d := by omega
   constructor
   · rcases hg_cases with h1 | h2 | h4 | h8
@@ -406,16 +406,16 @@ theorem twelve_mul_gcd_eight_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
         rcases this with rfl | rfl <;> omega
       omega
   · intro hq257
-    have hd_ne16 : d ≠ 16 := fun h => hq257 (eq_two_fifty_seven_of_multOrderTwo_eq_sixteen hq hq2 h)
+    have hd_ne16 : d ≠ 16 := fun h => hq257 (eq_257_of_multOrderTwo_eq_16 hq hq2 h)
     have hd_ne6 : d ≠ 6 := by
       intro h6
-      have hmem := mem_small_order_primes_of_multOrderTwo_le_six hq hq2 (by omega)
+      have hmem := mem_small_order_primes_of_multOrderTwo_le_6 hq hq2 (by omega)
       simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
       rcases hmem with rfl | rfl | rfl | rfl
       · exact hq_not (by simp)
       · exact hq_not (by simp)
-      · exact absurd (h6.symm.trans multOrderTwo_seven) (by decide)
-      · exact absurd (h6.symm.trans multOrderTwo_thirty_one) (by decide)
+      · exact absurd (h6.symm.trans multOrderTwo_7) (by decide)
+      · exact absurd (h6.symm.trans multOrderTwo_31) (by decide)
     rcases hg_cases with h1 | h2 | h4 | h8
     · rw [h1]; omega
     · rw [h2]; have h2d : 2 ∣ d := h2 ▸ Nat.gcd_dvd_right 8 d
@@ -433,7 +433,7 @@ theorem twelve_mul_gcd_eight_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
 
 /-- When `m = 4` and `q ∉ {3, 5, 17}` is an odd prime, `12 * Nat.gcd 4 d ≤ 4 * d` always, and
 `12 * Nat.gcd 4 d ≤ 3 * d` whenever `q ∉ {7, 13}`. -/
-theorem twelve_mul_gcd_four_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
+theorem mul_12_gcd_4_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
     (hq_not : q ∉ ({3, 5, 17} : Finset ℕ)) :
     12 * Nat.gcd 4 (multOrderTwo q) ≤ 4 * multOrderTwo q ∧
     (q ∉ ({7, 13} : Finset ℕ) → 12 * Nat.gcd 4 (multOrderTwo q) ≤ 3 * multOrderTwo q) := by
@@ -445,18 +445,18 @@ theorem twelve_mul_gcd_four_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
     have hpos : 1 ≤ Nat.gcd 4 d := Nat.gcd_pos_of_pos_right 4 (by omega)
     have hmod : 4 % Nat.gcd 4 d = 0 := Nat.mod_eq_zero_of_dvd hg_dvd
     interval_cases hg : Nat.gcd 4 d <;> simp_all
-  have hd_ne2 : d ≠ 2 := fun h => hq_not (mem_pow_two_order_le_eight hq hq2 (Or.inl h))
-  have hd_ne4 : d ≠ 4 := fun h => hq_not (mem_pow_two_order_le_eight hq hq2 (Or.inr (Or.inl h)))
-  have hd_ne8 : d ≠ 8 := fun h => hq_not (mem_pow_two_order_le_eight hq hq2 (Or.inr (Or.inr h)))
+  have hd_ne2 : d ≠ 2 := fun h => hq_not (mem_pow_2_order_le_8 hq hq2 (Or.inl h))
+  have hd_ne4 : d ≠ 4 := fun h => hq_not (mem_pow_2_order_le_8 hq hq2 (Or.inr (Or.inl h)))
+  have hd_ne8 : d ≠ 8 := fun h => hq_not (mem_pow_2_order_le_8 hq hq2 (Or.inr (Or.inr h)))
   have hd_ne6 : d ≠ 6 := by
     intro h6
-    have hmem := mem_small_order_primes_of_multOrderTwo_le_six hq hq2 (by omega)
+    have hmem := mem_small_order_primes_of_multOrderTwo_le_6 hq hq2 (by omega)
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with rfl | rfl | rfl | rfl
     · exact hq_not (by simp)
     · exact hq_not (by simp)
-    · exact absurd (h6.symm.trans multOrderTwo_seven) (by decide)
-    · exact absurd (h6.symm.trans multOrderTwo_thirty_one) (by decide)
+    · exact absurd (h6.symm.trans multOrderTwo_7) (by decide)
+    · exact absurd (h6.symm.trans multOrderTwo_31) (by decide)
   constructor
   · rcases hg_cases with h1 | h2 | h4
     · rw [h1]; omega
@@ -467,13 +467,13 @@ theorem twelve_mul_gcd_four_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
     have hq13 : q ≠ 13 := fun h => hq713 (by simp [h])
     have hd_ne3 : d ≠ 3 := fun h =>
       hq7 (by
-        have hmem := mem_pow_three_order_le_nine hq hq2 (Or.inl h)
+        have hmem := mem_pow_3_order_le_9 hq hq2 (Or.inl h)
         rcases Finset.mem_insert.mp hmem with rfl | h73
         · rfl
         · have h73' := Finset.mem_singleton.mp h73
           have hq_ord : multOrderTwo 73 = 3 := h73' ▸ h
-          exact absurd (hq_ord.symm.trans multOrderTwo_seventy_three) (by decide))
-    have hd_ne12 : d ≠ 12 := fun h => hq13 (eq_thirteen_of_multOrderTwo_eq_twelve hq hq2 h)
+          exact absurd (hq_ord.symm.trans multOrderTwo_73) (by decide))
+    have hd_ne12 : d ≠ 12 := fun h => hq13 (eq_13_of_multOrderTwo_eq_12 hq hq2 h)
     rcases hg_cases with h1 | h2 | h4
     · rw [h1]; omega
     · rw [h2]; have h2d : 2 ∣ d := h2 ▸ Nat.gcd_dvd_right 4 d
@@ -490,7 +490,7 @@ theorem twelve_mul_gcd_four_le {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
       omega
 
 /-- Subcase A (`3 ∈ S₀ ∧ 5 ∈ S₀`): no `≤ 5`-element odd-prime covering set can cover all `n ≥ 1`. -/
-theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
+theorem subcase_3_5_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
     (hprime : ∀ p ∈ S₀, Nat.Prime p ∧ p ≠ 2)
     (hcov : ∀ n : ℕ, 1 ≤ n → ∃ p ∈ S₀, n % multOrderTwo p = r p)
     (hcard : S₀.card ≤ 5) (h3 : 3 ∈ S₀) (h5 : 5 ∈ S₀) : False := by
@@ -537,7 +537,7 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
         have h2 : ((c₈ + 8) + 8 * t) % 2 = (c₄ + 4 * (2 * t + 2)) % 2 := by
           have : c₈ + 8 + 8 * t = (c₈ % 4 + 4 * (c₈ / 4 + 2 + 2 * t)) := by omega
           rw [← hc₈_mod4]; omega
-        rw [multOrderTwo_three] at hp_eq
+        rw [multOrderTwo_3] at hp_eq
         have := (hnot35 (c₈ / 4 + 2 + 2 * t)).1
         have heq_mod : ((c₈ + 8) + 8 * t) % 2 = (c₄ + 4 * (c₈ / 4 + 2 + 2 * t)) % 2 := by
           have hdiv := Nat.div_add_mod c₈ 4
@@ -548,7 +548,7 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
         exact this hp_eq
       have hp_not5 : p ≠ 5 := by
         rintro rfl
-        rw [multOrderTwo_five] at hp_eq
+        rw [multOrderTwo_5] at hp_eq
         have hdiv := Nat.div_add_mod c₈ 4
         rw [hc₈_mod4] at hdiv
         have heq : c₈ + 8 + 8 * t = c₄ + 4 * (c₈ / 4 + 2 + 2 * t) := by omega
@@ -556,7 +556,7 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
         exact (hnot35 (c₈ / 4 + 2 + 2 * t)).2 hp_eq
       have hp_not17 : p ≠ 17 := by
         rintro rfl
-        rw [multOrderTwo_seventeen] at hp_eq
+        rw [multOrderTwo_17] at hp_eq
         rw [show c₈ + 8 + 8 * t = c₈ + 8 * (1 + t) by ring, Nat.add_mul_mod_self_left,
           Nat.mod_eq_of_lt hc₈_lt] at hp_eq
         exact hc₈_ne17 hp_eq
@@ -590,7 +590,7 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
             refine Finset.sum_le_sum fun q hq => ?_
             have hqp := hprime q (Finset.mem_sdiff.mp hq).1
             have hqnot : q ∉ ({3, 5, 17} : Finset ℕ) := (Finset.mem_sdiff.mp hq).2
-            obtain ⟨h6, h4⟩ := twelve_mul_gcd_eight_le hqp.1 hqp.2 hqnot
+            obtain ⟨h6, h4⟩ := mul_12_gcd_8_le hqp.1 hqp.2 hqnot
             set d := multOrderTwo q
             set g := Nat.gcd 8 d
             have hd_pos : 0 < d := lt_of_lt_of_le (by decide) (two_le_multOrderTwo_of_prime hqp.1 hqp.2)
@@ -653,11 +653,11 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
       have hge1 : 1 ≤ (c₄ + 4) + 4 * t := by omega
       rcases hcov ((c₄ + 4) + 4 * t) hge1 with ⟨p, hpS, hp_eq⟩
       have hp_not3 : p ≠ 3 := by
-        rintro rfl; rw [multOrderTwo_three] at hp_eq
+        rintro rfl; rw [multOrderTwo_3] at hp_eq
         rw [show c₄ + 4 + 4 * t = c₄ + 4 * (1 + t) by ring] at hp_eq
         exact (hnot35 (1 + t)).1 hp_eq
       have hp_not5 : p ≠ 5 := by
-        rintro rfl; rw [multOrderTwo_five] at hp_eq
+        rintro rfl; rw [multOrderTwo_5] at hp_eq
         rw [show c₄ + 4 + 4 * t = c₄ + 4 * (1 + t) by ring] at hp_eq
         exact (hnot35 (1 + t)).2 hp_eq
       exact ⟨p, Finset.mem_sdiff.mpr ⟨hpS, by simp [hp_not3, hp_not5]⟩, hp_eq⟩
@@ -694,7 +694,7 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
               have hs := (Finset.mem_sdiff.mp hq).2
               simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
               tauto
-            obtain ⟨h4, h3⟩ := twelve_mul_gcd_four_le hqp.1 hqp.2 hqnot
+            obtain ⟨h4, h3⟩ := mul_12_gcd_4_le hqp.1 hqp.2 hqnot
             set d := multOrderTwo q
             set g := Nat.gcd 4 d
             have hd_pos : 0 < d := lt_of_lt_of_le (by decide) (two_le_multOrderTwo_of_prime hqp.1 hqp.2)
@@ -741,28 +741,28 @@ theorem subcase_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
     omega
 
 /-- Every odd prime `q ∉ {3, 5, 17, 7, 73, 31, 127}` satisfies `10 ≤ multOrderTwo q`. -/
-theorem ten_le_multOrderTwo_of_not_mem_small {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
+theorem multOrderTwo_ge_10_of_not_mem_small {q : ℕ} (hq : Nat.Prime q) (hq2 : q ≠ 2)
     (hnot : q ∉ ({3, 5, 17, 7, 73, 31, 127} : Finset ℕ)) :
     10 ≤ multOrderTwo q := by
   by_contra hlt
   have hd2 : 2 ≤ multOrderTwo q := two_le_multOrderTwo_of_prime hq hq2
   have hle9 : multOrderTwo q ≤ 9 := by omega
   rcases le_or_gt (multOrderTwo q) 6 with h6 | h79
-  · have hm := mem_small_order_primes_of_multOrderTwo_le_six hq hq2 h6
+  · have hm := mem_small_order_primes_of_multOrderTwo_le_6 hq hq2 h6
     simp only [Finset.mem_insert, Finset.mem_singleton] at hm hnot
     tauto
   · have h789 : multOrderTwo q = 7 ∨ multOrderTwo q = 8 ∨ multOrderTwo q = 9 := by omega
     rcases h789 with h7 | h8 | h9
-    · exact hnot (by simp [eq_one_twenty_seven_of_multOrderTwo_eq_seven hq hq2 h7])
-    · have hm := mem_pow_two_order_le_eight hq hq2 (Or.inr (Or.inr h8))
+    · exact hnot (by simp [eq_127_of_multOrderTwo_eq_7 hq hq2 h7])
+    · have hm := mem_pow_2_order_le_8 hq hq2 (Or.inr (Or.inr h8))
       simp only [Finset.mem_insert, Finset.mem_singleton] at hm hnot
       tauto
-    · have hm := mem_pow_three_order_le_nine hq hq2 (Or.inr h9)
+    · have hm := mem_pow_3_order_le_9 hq hq2 (Or.inr h9)
       simp only [Finset.mem_insert, Finset.mem_singleton] at hm hnot
       tauto
 
 /-- Subcase B (`¬ (3 ∈ S₀ ∧ 5 ∈ S₀)`): no `≤ 5`-element odd-prime covering set can cover all `n ≥ 1`. -/
-theorem subcase_not_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
+theorem subcase_not_3_5_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
     (hprime : ∀ p ∈ S₀, Nat.Prime p ∧ p ≠ 2)
     (hcov : ∀ n : ℕ, 1 ≤ n → ∃ p ∈ S₀, n % multOrderTwo p = r p)
     (hcard : S₀.card ≤ 5) (hnot35 : ¬ (3 ∈ S₀ ∧ 5 ∈ S₀)) : False := by
@@ -1018,13 +1018,13 @@ theorem subcase_not_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
     have hpS : p ∈ S₀ := (Finset.mem_inter.mp hpT).1
     simp only [smallSet, Finset.mem_insert, Finset.mem_singleton] at hp_mem
     rcases hp_mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · rw [multOrderTwo_three]; dsimp [crt]; have := ha.1.2.1 hpS; omega
-    · rw [multOrderTwo_five]; dsimp [crt]; have := ha.1.2.2.1 hpS; omega
-    · rw [multOrderTwo_seventeen]; dsimp [crt]; have := ha.1.2.2.2 hpS; omega
-    · rw [multOrderTwo_seven]; dsimp [crt]; have := ha.2.1.2.1 hpS; omega
-    · rw [multOrderTwo_seventy_three]; dsimp [crt]; have := ha.2.1.2.2 hpS; omega
-    · rw [multOrderTwo_thirty_one]; dsimp [crt]; have := ha.2.2.1.2 hpS; omega
-    · rw [multOrderTwo_one_twenty_seven]; dsimp [crt]; have := ha.2.2.2.2 hpS; omega
+    · rw [multOrderTwo_3]; dsimp [crt]; have := ha.1.2.1 hpS; omega
+    · rw [multOrderTwo_5]; dsimp [crt]; have := ha.1.2.2.1 hpS; omega
+    · rw [multOrderTwo_17]; dsimp [crt]; have := ha.1.2.2.2 hpS; omega
+    · rw [multOrderTwo_7]; dsimp [crt]; have := ha.2.1.2.1 hpS; omega
+    · rw [multOrderTwo_73]; dsimp [crt]; have := ha.2.1.2.2 hpS; omega
+    · rw [multOrderTwo_31]; dsimp [crt]; have := ha.2.2.1.2 hpS; omega
+    · rw [multOrderTwo_127]; dsimp [crt]; have := ha.2.2.2.2 hpS; omega
   have hbig_sub_R : bigSet ⊆ (R.biUnion (fun q =>
       (Finset.range (2520 * K)).filter (fun t => (2520 + 1 * t) % multOrderTwo q = r q))).image
       (fun t => 2520 + t) := by
@@ -1061,7 +1061,7 @@ theorem subcase_not_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
           have hq_notsm : q ∉ smallSet := fun h => (Finset.mem_sdiff.mp hq).2 h
           have hqp := hprime q hqS
           have hd10 : 10 ≤ multOrderTwo q :=
-            ten_le_multOrderTwo_of_not_mem_small hqp.1 hqp.2 hq_notsm
+            multOrderTwo_ge_10_of_not_mem_small hqp.1 hqp.2 hq_notsm
           have hd1 : 1 ≤ multOrderTwo q := le_trans (by decide) hd10
           have hg1 : Nat.gcd 1 (multOrderTwo q) = 1 := Nat.gcd_one_left _
           have hdK : multOrderTwo q / Nat.gcd 1 (multOrderTwo q) ∣ 2520 * K := by
@@ -1083,15 +1083,15 @@ theorem subcase_not_three_five_impossible {S₀ : Finset ℕ} {r : ℕ → ℕ}
 
 /-- Combined residue-covering lower bound: no set `S₀` of at most `5` odd primes can cover
 all `n ≥ 1` with one residue class modulo `multOrderTwo p` per `p ∈ S₀`. -/
-theorem no_residue_covering_le_five {S₀ : Finset ℕ} {r : ℕ → ℕ}
+theorem no_residue_covering_le_5 {S₀ : Finset ℕ} {r : ℕ → ℕ}
     (hprime : ∀ p ∈ S₀, Nat.Prime p ∧ p ≠ 2)
     (hcov : ∀ n : ℕ, 1 ≤ n → ∃ p ∈ S₀, n % multOrderTwo p = r p) :
     6 ≤ S₀.card := by
   by_contra hlt
   have hle : S₀.card ≤ 5 := by omega
   by_cases h35 : 3 ∈ S₀ ∧ 5 ∈ S₀
-  · exact subcase_three_five_impossible hprime hcov hle h35.1 h35.2
-  · exact subcase_not_three_five_impossible hprime hcov hle h35
+  · exact subcase_3_5_impossible hprime hcov hle h35.1 h35.2
+  · exact subcase_not_3_5_impossible hprime hcov hle h35
 
 /-- **Unconditional Six-Prime Minimum Covering Cardinality Barrier for Riesel Numbers**:
 Every Riesel prime covering set `S` for any odd integer `k ≥ 1` has at least `6` distinct primes. -/
@@ -1116,7 +1116,7 @@ theorem six_le_card_of_isRieselPrimeCoveringSet {k : ℕ} {S : Finset ℕ}
     simp only [hex, ↓reduceDIte]
     have hmeq := riesel_residue_unique_mod_multOrderTwo hk (hcov.1 p hpS) hp2 hpdvd hex.choose_spec.2
     exact hmeq
-  have h6 : 6 ≤ S₀.card := no_residue_covering_le_five hprime hres
+  have h6 : 6 ≤ S₀.card := no_residue_covering_le_5 hprime hres
   exact le_trans h6 (Finset.card_le_card (Finset.filter_subset _ _))
 
 /-- **Unconditional Six-Prime Minimum Covering Cardinality Barrier for Sierpiński Numbers**:
@@ -1143,10 +1143,10 @@ theorem six_le_card_of_isPrimeCoveringSet {k : ℕ} {S : Finset ℕ}
     simp only [hex, ↓reduceDIte]
     have hmeq := sierpinski_residue_unique_mod_multOrderTwo (hcov.1 p hpS) hp2 hpdvd hex.choose_spec.2
     exact hmeq
-  have h6 : 6 ≤ S₀.card := no_residue_covering_le_five hprime hres
+  have h6 : 6 ≤ S₀.card := no_residue_covering_le_5 hprime hres
   exact le_trans h6 (Finset.card_le_card (Finset.filter_subset _ _))
 
-private theorem mod_pow_two_dvd_of_mod_two_four {n r p : ℕ} (hp : p ∣ 2 ^ 24 - 1)
+private theorem mod_pow_2_dvd_of_mod_24 {n r p : ℕ} (hp : p ∣ 2 ^ 24 - 1)
     (hr : n % 24 = r) (hd : p ∣ 509203 * 2 ^ r - 1) :
     p ∣ 509203 * 2 ^ n - 1 := by
   have h1 : 2 ^ n ≡ 2 ^ r [MOD p] := by
@@ -1171,7 +1171,7 @@ private theorem riesel_landmark_check_cases :
 set_option maxRecDepth 2048 in
 /-- **Sharpness of the Six-Prime Barrier**: Riesel's classical least Riesel number `k = 509203`
 is covered by the 6-prime set `{3, 5, 7, 13, 17, 241}` (`S.card = 6`). -/
-theorem card_six_riesel_covering_landmark :
+theorem card_6_riesel_covering_landmark :
     IsRieselPrimeCoveringSet 509203 ({3, 5, 7, 13, 17, 241} : Finset ℕ) ∧
     ({3, 5, 7, 13, 17, 241} : Finset ℕ).card = 6 := by
   refine ⟨⟨?_, ?_⟩, by decide⟩
@@ -1181,7 +1181,7 @@ theorem card_six_riesel_covering_landmark :
   · intro n _
     rcases riesel_landmark_check_cases ⟨n % 24, Nat.mod_lt n (by decide)⟩ with
       ⟨p, hpS, hp24, hpr⟩
-    exact ⟨p, hpS, mod_pow_two_dvd_of_mod_two_four hp24 rfl hpr⟩
+    exact ⟨p, hpS, mod_pow_2_dvd_of_mod_24 hp24 rfl hpr⟩
 
 end TruthMines.RieselNumberProblem
 

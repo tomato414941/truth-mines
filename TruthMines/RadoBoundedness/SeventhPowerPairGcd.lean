@@ -18,7 +18,7 @@ namespace SharedCancellationHeight
 open AuxiliaryDigitCertificate
 
 /-- Every prime through 97 divides a nonempty subset sum in an obstruction. -/
-theorem primorial_ninety_seven_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) :
+theorem primorial_97_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) :
     primorial 97 ∣ (a.natAbs*b.natAbs*c.natAbs)*
       ((a+b).natAbs*(a+c).natAbs*(b+c).natAbs*(a+b+c).natAbs) := by
   let N := (a.natAbs*b.natAbs*c.natAbs)*((a+b).natAbs*(a+c).natAbs*(b+c).natAbs*(a+b+c).natAbs)
@@ -27,10 +27,10 @@ theorem primorial_ninety_seven_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) 
     simpa only [N,Int.natAbs_mul,Nat.mul_assoc] using Int.natCast_dvd.mp h
   rw [show primorial 97=(primorial 79)*((83*89)*97) by decide]
   exact (show Nat.Coprime (primorial 79) ((83*89)*97) by decide).mul_dvd_of_dvd_of_dvd
-    (QuadraticAbc.primorial_seventy_nine_dvd hno)
+    (QuadraticAbc.primorial_79_dvd hno)
     ((show Nat.Coprime (83*89) 97 by decide).mul_dvd_of_dvd_of_dvd
-      ((show Nat.Coprime 83 89 by decide).mul_dvd_of_dvd_of_dvd (dvd avoids_eleven_of_auxiliary_83)
-        (dvd avoids_eleven_of_auxiliary_89)) (dvd avoids_eleven_of_auxiliary_97))
+      ((show Nat.Coprime 83 89 by decide).mul_dvd_of_dvd_of_dvd (dvd avoids_11_of_auxiliary_83)
+        (dvd avoids_11_of_auxiliary_89)) (dvd avoids_11_of_auxiliary_97))
 
 /-- A primitive ordered obstruction has a shared prime whose two coefficient
 orders are equal and whose pair-sum order lies in `(8d/3,30d/11]`. -/
@@ -38,7 +38,7 @@ theorem exists_prime_in_narrow_band {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc :
     (hn : NonRadoThree a b (-c)) (hg : (a.natAbs.gcd b.natAbs).gcd c.natAbs=1)
     (hno : ¬AvoidsThree a b (-c) 11) :
     ∃ p : ℕ, p.Prime ∧ (InNarrowBand p a b ∨ InNarrowBand p a (-c) ∨ InNarrowBand p b (-c)) := by
-  apply ordered ha hab hc hn hg hno (squarefree_primorial 97) (by decide) (primorial_ninety_seven_dvd hno)
+  apply ordered ha hab hc hn hg hno (squarefree_primorial 97) (by decide) (primorial_97_dvd hno)
   rw [show primorial 97=2305567963945518424753102147331756070 by decide]
   decide
 
@@ -83,7 +83,7 @@ open SharedCancellationHeight
 
 /-- Eleven colours suffice unless two primitive coefficients have equal
 positive prime orders and their signed sum has order in `(8d/3,30d/11]`. -/
-theorem minColours_le_eleven_of_no_narrow_shared_cancellation (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_no_narrow_shared_cancellation (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : let g := ((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs
          ∀ p : ℕ, p.Prime → ∀ i j : Fin 3, i ≠ j →
            ¬InNarrowBand p (a i / (g:ℤ)) (a j / (g:ℤ))) : minColours a ≤ 11 := by
@@ -103,11 +103,11 @@ theorem minColours_le_eleven_of_no_narrow_shared_cancellation (a : Fin 3 → ℤ
 
 /-- When every pair gcd of normalized coefficients is seventh-power-free,
 eleven colours suffice. Singleton prime powers have unrestricted order. -/
-theorem minColours_le_eleven_of_seventh_power_free_pair_gcds (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_seventh_power_free_pair_gcds (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : let g := ((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs
          ∀ p : ℕ, p.Prime → ∀ i j : Fin 3, i ≠ j →
            ¬p^7 ∣ (a i / (g:ℤ)).natAbs.gcd (a j / (g:ℤ)).natAbs) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_no_narrow_shared_cancellation a hn
+  apply minColours_le_11_of_no_narrow_shared_cancellation a hn
   intro g p hp i j ne band
   obtain ⟨pos,eq,lo,hi⟩ := band
   have bound {d s : ℕ} (low : 8*d<3*s) (high : 11*s≤30*d) : 7≤d := by

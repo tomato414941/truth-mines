@@ -186,7 +186,7 @@ def digitRules_of_large_odd (w : ℤ) (hw : 9 ≤ w) : DigitRules (2*w+1) where
       highDigit (centeredDigit w y)) hdY (by convert hd using 1; ring) using 1; ring
 
 /-- Every prime of size at least eleven admits uniform rules at every digit. -/
-theorem digitRules_of_prime_ge_eleven {p : ℕ} (hp : p.Prime) (hle : 11 ≤ p) :
+theorem digitRules_of_prime_ge_11 {p : ℕ} (hp : p.Prime) (hle : 11 ≤ p) :
     Nonempty (DigitRules (p : ℤ)) := by
   by_cases h : p < 19
   · have : p = 11 ∨ p = 13 ∨ p = 17 := by
@@ -202,14 +202,14 @@ theorem digitRules_of_prime_ge_eleven {p : ℕ} (hp : p.Prime) (hle : 11 ≤ p) 
 theorem digitRules_of_prime_ge_seven {p : ℕ} (hp : p.Prime) (hle : 7 ≤ p) :
     Nonempty (DigitRules (p : ℤ)) := by
   by_cases H : 11 ≤ p
-  · exact digitRules_of_prime_ge_eleven hp H
+  · exact digitRules_of_prime_ge_11 hp H
   have E : p=7 := by interval_cases p <;> norm_num at *
   subst p
   exact ⟨digitRules_seven⟩
 
 /-- At every prime at least seven, the two-thirds singleton criterion works
 without any bound on the exponent. -/
-theorem minColours_le_eleven_of_large_prime_singleton {p : ℕ} (hp : p.Prime) (hle : 7 ≤ p)
+theorem minColours_le_11_of_large_prime_singleton {p : ℕ} (hp : p.Prime) (hle : 7 ≤ p)
     {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a+b ≠ 0)
     (hva : vp p a = 0) (hvb : vp p b = 0) (hvc : 0 < vp p c)
     (hscale : 3 * vp p (a+b) ≤ 2 * vp p c) : minColours ![a,b,c] ≤ 11 := by

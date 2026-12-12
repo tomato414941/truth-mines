@@ -1,3 +1,4 @@
+import TruthMines.Core.BesselIntervalSoundness
 import TruthMines.UnitDistanceDensity11D.SpectralDual
 import TruthMines.UnitDistanceDensity11D.TrigHornerSoundness
 
@@ -25,29 +26,16 @@ noncomputable section
 /-! ### List Indexing and `SInt` / Real Interpretation Helpers -/
 
 theorem listLenNat_eq {α : Type} (xs : List α) (acc : Nat) :
-    listLenNat xs acc = xs.length + acc := by
-  induction xs generalizing acc with
-  | nil => simp [listLenNat]
-  | cons _ rest ih =>
-    simp only [listLenNat, ih, List.length_cons, nat_add_def]
-    omega
+    listLenNat xs acc = xs.length + acc :=
+  TruthMines.KernelFixedPoint.listLenNat_eq_length_add xs acc
 
 theorem listNthNat_eq_getElem? {α : Type} (xs : List α) (cur target : Nat) (hle : cur ≤ target) :
-    listNthNat xs cur target = xs[target - cur]? := by
-  induction xs generalizing cur with
-  | nil => simp [listNthNat]
-  | cons x rest ih =>
-    unfold listNthNat
-    by_cases hct : cur = target
-    · subst hct; simp
-    · have hbeq : Nat.beq cur target = false := by simp [nat_beq_def, hct]
-      have hsub : target - cur = (target - (cur + 1)) + 1 := by omega
-      simp only [hbeq, Bool.false_eq_true, ↓reduceIte, nat_add_def]
-      rw [ih (cur + 1) (by omega), hsub, List.getElem?_cons_succ]
+    listNthNat xs cur target = xs[target - cur]? :=
+  TruthMines.KernelFixedPoint.listNthNat_eq_getElem?_sub xs cur target hle
 
 theorem listNthNat_zero {α : Type} (xs : List α) (i : Nat) :
-    listNthNat xs 0 i = xs[i]? := by
-  simpa using listNthNat_eq_getElem? xs 0 i (Nat.zero_le i)
+    listNthNat xs 0 i = xs[i]? :=
+  TruthMines.Core.BesselIntervalSoundness.listNthNat_zero xs i
 
 /-- Real value `rNum / rDen` of a rational radius record. -/
 def RationalRadius.toReal (r : RationalRadius) : ℝ :=
@@ -1703,11 +1691,8 @@ theorem checkBandChain_sound {cert : GlobalCert11D}
 theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (h1 : ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (b : ℝ) / 1024 → P t)
     (h2 : ∀ {t : ℝ}, (b : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t) :
-    ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t := by
-  intro t ha hc
-  rcases lt_or_ge t ((b : ℝ) / 1024) with htb | htb
-  · exact h1 ha htb
-  · exact h2 htb hc
+    ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t :=
+  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 1024 h1 h2
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ¹¹`**:
 Given `checkGlobalCert11D cert = true` and certified nonnegativity of `cert.toDualProfile` across

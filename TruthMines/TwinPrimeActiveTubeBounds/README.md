@@ -141,7 +141,7 @@ Key structural consequences certified in `EnlargedSimplexRecordsAndCeiling.lean`
 | `SimplexPolynomials.lean` | Pure-kernel FTC $1\mathrm{D}$ Beta integral, exact simplex monomial integrals on $R_2$ and $R_3$, integer Horner polynomial algebra (`PolyOne`, `PolyTwo`, `PolyThree`), exact integer-scaled operators $A_3, M_4, A_4$, and homogeneous barycentric Bernstein elevation and positivity theorems. |
 | `EnlargedSimplexRecordsAndCeiling.lean` | Universal $k = 3$ ceiling $M_{3, \varepsilon} \le 2 - (1 - \varepsilon)/10 < 2$ across all $0 \le \varepsilon < 1$, improved lower bounds $M_{3, 56/113} \ge 21973171/11300000$ and $M_{4, 1/3} \ge 10361/5000$, and exact $k = 3 \to 4$ parity crossing. |
 | `StandardSimplexUpperBound.lean` | Non-separable asymmetric $(k + 2)$-vertex affine-reciprocal dual weight barrier, pure-kernel FTC proof of $8239/5000 < \frac{3}{2}\log 3$, and degree-$21$ Bernstein certificate proving $M_3 \le 8239/5000 < \frac{3}{2}\log 3$. |
-| `Questions.lean` | Registers eight `@[open_question]` settled theorems and three open frontier conjectures (`TwinPrimeConjecture`, `PolignacEvenShiftConjecture`, `PolymathStandardFiftyThreeExceedsFour`). |
+| `Questions.lean` | Registers eight `@[open_question]` settled theorems and three open frontier conjectures (`TwinPrimeConjecture`, `PolignacEvenShiftConjecture`, `PolymathStandard53Exceeds4`). |
 
 ## References
 

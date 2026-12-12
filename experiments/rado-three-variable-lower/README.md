@@ -42,7 +42,7 @@ lists the ones that are undecided.
 - The positive integers have a 5-colouring without one: colour $n$ by the last
   non-zero digit in base 11, up to sign. Lean proves this as
   `minColours ![3, 6, -11] ≤ 5` in
-  [TruthMines/RadoBoundedness/FiveColours](../../TruthMines/RadoBoundedness/FiveColours/ThreeSixEleven.lean).
+  [TruthMines/RadoBoundedness/FiveColours](../../TruthMines/RadoBoundedness/FiveColours/Eq3_6_11.lean).
 
 The lower bound is not proved in Lean. It rests on the programs and checkers
 named in the section below, one of which, `lrat-check`, is unsound. The lower
@@ -56,7 +56,7 @@ solution to $x+14y=2z$. A single LRAT certificate refutes four colours on
 145 vertices for an augmented equation. Golowich’s colour-focusing lemma
 transfers this result to positive solutions. Lean reconstructs the clauses from
 the certificate and checks the transfer.
-[Lean theorem](../../TruthMines/RadoBoundedness/FourteenLower/Bound.lean)
+[Lean theorem](../../TruthMines/RadoBoundedness/Lower14/Bound.lean)
 
 The same finite support admits
 a five-colouring. The existence of a five-colouring of all positive integers

@@ -1,4 +1,4 @@
-import TruthMines.RadoBoundedness.TwoScaleEleven
+import TruthMines.RadoBoundedness.TwoScale11
 
 /-!
 # Coordinates for the two logarithmic scales

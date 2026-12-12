@@ -71,10 +71,10 @@ private theorem quality {r K H : ℕ} (height : 10^126<H)
 
 /-- The coefficient on the right-hand side exceeds the smaller same-sign
 coefficient by a factor greater than ten to the seventy-ninth power. -/
-theorem aspect_ratio_of_not_avoids_eleven {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
+theorem aspect_ratio_of_not_avoids_11 {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     (hn : NonRadoThree a b (-c)) (hg : (a.natAbs.gcd b.natAbs).gcd c.natAbs=1)
     (hno : ¬AvoidsThree a b (-c) 11) : 10^79*a.natAbs < c.natAbs := by
-  have P := primorial_seventy_nine_dvd hno
+  have P := primorial_79_dvd hno
   simp only [Int.natAbs_neg,←sub_eq_add_neg] at P
   have pres := SubsetSumRadical.squarefree_cusp ha hab hc hn hg hno (squarefree_primorial 79) P
   rw [show primorial 79=3217644767340672907899084554130 by decide] at pres
@@ -89,8 +89,8 @@ theorem cusp_bounds {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     let R := radical ((a.natAbs*b.natAbs*c.natAbs)*
       ((a+b).natAbs*(a-c).natAbs*(b-c).natAbs*(a+b-c).natAbs))
     10^126<H ∧ R^116 ≤ 10^1260*H^18 := by
-  have aspect := (aspect_ratio_of_not_avoids_eleven ha hab hc hn hg hno).le
-  have coef := coefficient_height_of_not_avoids_eleven ha hab hc hn hg hno
+  have aspect := (aspect_ratio_of_not_avoids_11 ha hab hc hn hg hno).le
+  have coef := coefficient_height_of_not_avoids_11 ha hab hc hn hg hno
   have posB := ha.trans_le hab
   have H : (max b.natAbs c.natAbs)^11 ≤ 40^11*a.natAbs^29 := by
     zify
@@ -103,13 +103,13 @@ theorem cusp_bounds {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
 
 /-- Every failure of eleven colours yields a coprime abc sum of quality
 strictly greater than seventeen fifths. -/
-theorem exists_abc_quality_gt_seventeen_fifths (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem exists_abc_quality_gt_17_div_5 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (hcol : 11 < minColours a) :
     ∃ x y : ℕ, 0<x ∧ 0<y ∧ x.Coprime y ∧ radical (x*y*(x+y))^17 < (x+y)^5 := by
   by_contra h
   apply (not_lt_of_ge ?_) hcol
   let M := max (a 0).natAbs (max (a 1).natAbs (a 2).natAbs)
-  refine minColours_le_eleven_of_ordered_height (M := M) ?_ a hn ?_
+  refine minColours_le_11_of_ordered_height (M := M) ?_ a hn ?_
   · intro u v w hu huv hw hN hg _ _ _
     by_contra hno
     obtain ⟨x,y,hx,hy,hcop,hH,hr⟩ := exists_abc_with_radical hu huv hw hN hg hno
@@ -122,18 +122,18 @@ end QuadraticAbc
 
 /-- A uniform explicit abc bound of exponent seventeen fifths suffices for
 a uniform eleven-colour bound on all non-Rado triples. -/
-theorem minColours_le_eleven_of_abc_seventeen_fifths
+theorem minColours_le_11_of_abc_17_div_5
     (habc : ∀ x y : ℕ, 0<x → 0<y → x.Coprime y → (x+y)^5 ≤ radical (x*y*(x+y))^17)
     (a : Fin 3 → ℤ) (hn : ¬RadoCondition a) : minColours a ≤ 11 := by
   by_contra! h
-  obtain ⟨x,y,hx,hy,hcop,hr⟩ := QuadraticAbc.exists_abc_quality_gt_seventeen_fifths a hn h
+  obtain ⟨x,y,hx,hy,hcop,hr⟩ := QuadraticAbc.exists_abc_quality_gt_17_div_5 a hn h
   exact (not_lt_of_ge (habc x y hx hy hcop)) hr
 
 /-- Eleven colours suffice for every non-Rado triple up to height ten to
 the one hundred twenty-sixth power. -/
-theorem minColours_le_eleven_of_height_le_ten_pow_126 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_height_le_10_pow_126 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : ∀ i, (a i).natAbs ≤ 10^126) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_ordered_height _ a hn h
+  apply minColours_le_11_of_ordered_height _ a hn h
   intro x y z hx hxy hz hN hg _ Y Z
   by_contra hno
   have height := (QuadraticAbc.cusp_bounds hx hxy hz hN hg hno).1

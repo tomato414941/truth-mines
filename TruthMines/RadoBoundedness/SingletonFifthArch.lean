@@ -166,7 +166,7 @@ theorem compact_or_signed_sum_bound {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (
     simpa only [Nat.cast_mul,Nat.cast_pow,Nat.cast_natAbs,Nat.cast_ofNat,Int.cast_abs,Int.cast_add,
       Int.cast_sub,abs_of_pos ha',abs_of_pos hb',abs_of_pos hc',abs_of_pos (add_pos ha' hb')] using H
   right
-  have hh := coefficient_height_of_not_avoids_eleven ha hab hc hn hg hno
+  have hh := coefficient_height_of_not_avoids_11 ha hab hc hn hg hno
   have cm : c^11 ≤ (40*a^3)^11 := calc
     c^11 ≤ (max b c)^11 := pow_le_pow_left₀ hc.le (le_max_right ..) _
     _ ≤ 40^11*(min a c)^29 := hh

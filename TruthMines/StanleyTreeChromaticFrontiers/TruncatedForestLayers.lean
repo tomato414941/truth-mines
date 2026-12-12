@@ -1669,35 +1669,35 @@ theorem truncatedChromaticPowerSum_parentTree_ne_of_targetCoeff {n : ℕ} (t : �
   cases hdiff
 
 /-- First 10-vertex witness tree (`parents = [0, 0, 0, 1, 2, 2, 3, 4, 8]`) for `τ(10) ≥ 6`. -/
-def tenVertexWitnessAlpha : ParentSpec 9 :=
+def tree10VertexWitness1 : ParentSpec 9 :=
   ParentSpec.root
     |>.snoc (0 : Fin 1) |>.snoc (0 : Fin 2) |>.snoc (0 : Fin 3)
     |>.snoc (1 : Fin 4) |>.snoc (2 : Fin 5) |>.snoc (2 : Fin 6)
     |>.snoc (3 : Fin 7) |>.snoc (4 : Fin 8) |>.snoc (8 : Fin 9)
 
 /-- Second 10-vertex witness tree (`parents = [0, 0, 0, 1, 1, 2, 4, 6, 7]`) for `τ(10) ≥ 6`. -/
-def tenVertexWitnessBeta : ParentSpec 9 :=
+def tree10VertexWitness2 : ParentSpec 9 :=
   ParentSpec.root
     |>.snoc (0 : Fin 1) |>.snoc (0 : Fin 2) |>.snoc (0 : Fin 3)
     |>.snoc (1 : Fin 4) |>.snoc (1 : Fin 5) |>.snoc (2 : Fin 6)
     |>.snoc (4 : Fin 7) |>.snoc (6 : Fin 8) |>.snoc (7 : Fin 9)
 
 /-- First 11-vertex witness tree (`parents = [0, 0, 0, 0, 1, 2, 2, 5, 5, 8]`) for `τ(11) ≥ 6`. -/
-def elevenVertexWitnessAlpha : ParentSpec 10 :=
+def tree11VertexWitness1 : ParentSpec 10 :=
   ParentSpec.root
     |>.snoc (0 : Fin 1) |>.snoc (0 : Fin 2) |>.snoc (0 : Fin 3)
     |>.snoc (0 : Fin 4) |>.snoc (1 : Fin 5) |>.snoc (2 : Fin 6)
     |>.snoc (2 : Fin 7) |>.snoc (5 : Fin 8) |>.snoc (5 : Fin 9) |>.snoc (8 : Fin 10)
 
 /-- Second 11-vertex witness tree (`parents = [0, 0, 0, 1, 2, 2, 2, 4, 4, 5]`) for `τ(11) ≥ 6`. -/
-def elevenVertexWitnessBeta : ParentSpec 10 :=
+def tree11VertexWitness2 : ParentSpec 10 :=
   ParentSpec.root
     |>.snoc (0 : Fin 1) |>.snoc (0 : Fin 2) |>.snoc (0 : Fin 3)
     |>.snoc (1 : Fin 4) |>.snoc (2 : Fin 5) |>.snoc (2 : Fin 6)
     |>.snoc (2 : Fin 7) |>.snoc (4 : Fin 8) |>.snoc (4 : Fin 9) |>.snoc (5 : Fin 10)
 
 /-- First 13-vertex witness tree (`parents = [0, 0, 0, 1, 2, 2, 3, 4, 4, 5, 8, 11]`) for `τ(13) ≥ 7`. -/
-def thirteenVertexWitnessAlpha : ParentSpec 12 :=
+def tree13VertexWitness1 : ParentSpec 12 :=
   ParentSpec.root
     |>.snoc (0 : Fin 1) |>.snoc (0 : Fin 2) |>.snoc (0 : Fin 3)
     |>.snoc (1 : Fin 4) |>.snoc (2 : Fin 5) |>.snoc (2 : Fin 6)
@@ -1705,7 +1705,7 @@ def thirteenVertexWitnessAlpha : ParentSpec 12 :=
     |>.snoc (5 : Fin 10) |>.snoc (8 : Fin 11) |>.snoc (11 : Fin 12)
 
 /-- Second 13-vertex witness tree (`parents = [0, 1, 2, 3, 3, 4, 4, 5, 6, 9, 9, 10]`) for `τ(13) ≥ 7`. -/
-def thirteenVertexWitnessBeta : ParentSpec 12 :=
+def tree13VertexWitness2 : ParentSpec 12 :=
   ParentSpec.root
     |>.snoc (0 : Fin 1) |>.snoc (1 : Fin 2) |>.snoc (2 : Fin 3)
     |>.snoc (3 : Fin 4) |>.snoc (3 : Fin 5) |>.snoc (4 : Fin 6)
@@ -1716,17 +1716,17 @@ def thirteenVertexWitnessBeta : ParentSpec 12 :=
 there exist two non-isomorphic trees on `10` vertices matching across **all** spanning-forest
 edge layers `0 ≤ |A| ≤ 5` (`10 / 2 = 5`) and separating first at `|A| = 6`, strictly improving
 Awan's general bound `τ(10) ≥ 5` (`arXiv:2609.13464v2`, Theorem 3). -/
-theorem exists_nonisomorphic_ten_trees_matching_half_order_layers :
+theorem exists_nonisomorphic_10_vertex_trees_matching_half_order_layers :
     ∃ T₁ T₂ : SimpleGraph (Fin 10),
       T₁.IsTree ∧ T₂.IsTree ∧ ¬ Nonempty (T₁ ≃g T₂) ∧
       truncatedChromaticPowerSum 5 T₁ = truncatedChromaticPowerSum 5 T₂ ∧
       truncatedChromaticPowerSum 6 T₁ ≠ truncatedChromaticPowerSum 6 T₂ := by
-  refine ⟨parentTree tenVertexWitnessAlpha, parentTree tenVertexWitnessBeta,
+  refine ⟨parentTree tree10VertexWitness1, parentTree tree10VertexWitness2,
     isTree_parentTree _, isTree_parentTree _, ?_, ?_, ?_⟩
   · rintro ⟨φ⟩
     have hinv := iteratedNeighborSquareSum_congr φ
-    have hne : iteratedNeighborSquareSum (parentTree tenVertexWitnessAlpha) ≠
-        iteratedNeighborSquareSum (parentTree tenVertexWitnessBeta) := by decide
+    have hne : iteratedNeighborSquareSum (parentTree tree10VertexWitness1) ≠
+        iteratedNeighborSquareSum (parentTree tree10VertexWitness2) := by decide
     exact hne hinv
   · exact truncatedChromaticPowerSum_parentTree_eq_of_eqSortedTally 5 _ _ rfl
   · exact truncatedChromaticPowerSum_parentTree_ne_of_targetCoeff 6 _ _
@@ -1736,17 +1736,17 @@ theorem exists_nonisomorphic_ten_trees_matching_half_order_layers :
 there exist two non-isomorphic trees on `11` vertices matching across **all** spanning-forest
 edge layers `0 ≤ |A| ≤ 5` (`11 / 2 = 5`) and separating first at `|A| = 6`, strictly improving
 Awan's general bound `τ(11) ≥ 5` (`arXiv:2609.13464v2`, Theorem 3). -/
-theorem exists_nonisomorphic_eleven_trees_matching_half_order_layers :
+theorem exists_nonisomorphic_11_vertex_trees_matching_half_order_layers :
     ∃ T₁ T₂ : SimpleGraph (Fin 11),
       T₁.IsTree ∧ T₂.IsTree ∧ ¬ Nonempty (T₁ ≃g T₂) ∧
       truncatedChromaticPowerSum 5 T₁ = truncatedChromaticPowerSum 5 T₂ ∧
       truncatedChromaticPowerSum 6 T₁ ≠ truncatedChromaticPowerSum 6 T₂ := by
-  refine ⟨parentTree elevenVertexWitnessAlpha, parentTree elevenVertexWitnessBeta,
+  refine ⟨parentTree tree11VertexWitness1, parentTree tree11VertexWitness2,
     isTree_parentTree _, isTree_parentTree _, ?_, ?_, ?_⟩
   · rintro ⟨φ⟩
     have hinv := iteratedNeighborSquareSum_congr φ
-    have hne : iteratedNeighborSquareSum (parentTree elevenVertexWitnessAlpha) ≠
-        iteratedNeighborSquareSum (parentTree elevenVertexWitnessBeta) := by decide
+    have hne : iteratedNeighborSquareSum (parentTree tree11VertexWitness1) ≠
+        iteratedNeighborSquareSum (parentTree tree11VertexWitness2) := by decide
     exact hne hinv
   · exact truncatedChromaticPowerSum_parentTree_eq_of_eqSortedTally 5 _ _ rfl
   · exact truncatedChromaticPowerSum_parentTree_ne_of_targetCoeff 6 _ _
@@ -1756,17 +1756,17 @@ theorem exists_nonisomorphic_eleven_trees_matching_half_order_layers :
 there exist two non-isomorphic trees on `13` vertices matching across **all** spanning-forest
 edge layers `0 ≤ |A| ≤ 6` (`13 / 2 = 6`) and separating first at `|A| = 7`, strictly improving
 Awan's general bound `τ(13) ≥ 6` (`arXiv:2609.13464v2`, Theorem 3). -/
-theorem exists_nonisomorphic_thirteen_trees_matching_half_order_layers :
+theorem exists_nonisomorphic_13_vertex_trees_matching_half_order_layers :
     ∃ T₁ T₂ : SimpleGraph (Fin 13),
       T₁.IsTree ∧ T₂.IsTree ∧ ¬ Nonempty (T₁ ≃g T₂) ∧
       truncatedChromaticPowerSum 6 T₁ = truncatedChromaticPowerSum 6 T₂ ∧
       truncatedChromaticPowerSum 7 T₁ ≠ truncatedChromaticPowerSum 7 T₂ := by
-  refine ⟨parentTree thirteenVertexWitnessAlpha, parentTree thirteenVertexWitnessBeta,
+  refine ⟨parentTree tree13VertexWitness1, parentTree tree13VertexWitness2,
     isTree_parentTree _, isTree_parentTree _, ?_, ?_, ?_⟩
   · rintro ⟨φ⟩
     have hinv := iteratedNeighborSquareSum_congr φ
-    have hne : iteratedNeighborSquareSum (parentTree thirteenVertexWitnessAlpha) ≠
-        iteratedNeighborSquareSum (parentTree thirteenVertexWitnessBeta) := by decide
+    have hne : iteratedNeighborSquareSum (parentTree tree13VertexWitness1) ≠
+        iteratedNeighborSquareSum (parentTree tree13VertexWitness2) := by decide
     exact hne hinv
   · exact truncatedChromaticPowerSum_parentTree_eq_of_eqSortedTally 6 _ _ rfl
   · exact truncatedChromaticPowerSum_parentTree_ne_of_targetCoeff 7 _ _
