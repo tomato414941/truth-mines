@@ -1,0 +1,13 @@
+import TruthMines.ShannonCapacitySevenCycle.GrammarSoundness
+import TruthMines.ShannonCapacitySevenCycle.OctogesimalCrossCert
+import TruthMines.ShannonCapacitySevenCycle.FortyFiveCrossValid
+import TruthMines.ShannonCapacitySevenCycle.MidThirtyFiveTowerValid
+
+set_option autoImplicit false
+
+namespace TruthMines.ShannonCapacitySevenCycle
+
+theorem octogesimalCross_valid : ValidShape 80 21 octogesimalCrossSizes octogesimalCrossSepByA :=
+  validShape_of_directProduct (by decide) fortyFiveCross_valid midThirtyFiveTower_valid octogesimalCross_direct_ok
+
+end TruthMines.ShannonCapacitySevenCycle
