@@ -42,7 +42,7 @@ directly on `(ZMod 2)`-vector spaces via `Submodule (ZMod 2)`:
      `|nonFocalPoints 𝒦| + |betaFlats 𝒦| = 63`, and `|nonBetaFlats 𝒦| = |nonFocalPoints 𝒦|`.
    - Restriction of a `BinaryQFanoDesign` to any hyperplane `H` (`finrank H = 6`) and Kiermaier's
      Focal Point Theorem (`IsAlphaPoint 𝒟 p → p ∈ H → ⟨p, hpH⟩ ∈ focalPoints (𝒟.restrict H hH)`).
-   - Soundness of `fortyEightNonFocalSection_valid` constructing an explicit `HyperplaneSection`
+   - Soundness of `witness48NonFocalSection_valid` constructing an explicit `HyperplaneSection`
      on `Fin 6 → ZMod 2` with `15` `β`-flats and `48` non-focal points.
 -/
 
@@ -237,7 +237,7 @@ def IsGeometricLineSpread {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 `2`-dimensional subspace (line) of `V₇` is contained in a unique block. -/
 structure BinaryQFanoDesign (V₇ : Type*) [AddCommGroup V₇] [Module (ZMod 2) V₇]
     [Fintype V₇] [DecidableEq V₇] where
-  dim_eq_seven : Module.finrank (ZMod 2) V₇ = 7
+  dim_eq_7 : Module.finrank (ZMod 2) V₇ = 7
   blocks : Finset (Submodule (ZMod 2) V₇)
   block_finrank : ∀ B ∈ blocks, Module.finrank (ZMod 2) B = 3
   unique_block_of_line :
@@ -282,7 +282,7 @@ def IsDesignBetaFlat {V₇ : Type*} [AddCommGroup V₇] [Module (ZMod 2) V₇]
 `5` blocks. -/
 structure HyperplaneSection (H : Type*) [AddCommGroup H] [Module (ZMod 2) H]
     [Fintype H] [DecidableEq H] where
-  dim_eq_six : Module.finrank (ZMod 2) H = 6
+  dim_eq_6 : Module.finrank (ZMod 2) H = 6
   blocks : Finset (Submodule (ZMod 2) H)
   block_finrank : ∀ B ∈ blocks, Module.finrank (ZMod 2) B = 3
   line_at_most_one_block :
@@ -351,7 +351,7 @@ noncomputable def nonFocalPoints {H : Type*} [AddCommGroup H] [Module (ZMod 2) H
 
 /-! ## Section 3: Proof of Kurz Lemma 3.2 (Block Counts, `5`-Subspaces, Focal Bijection) -/
 
-lemma card_nonzero_six_dim {H : Type*} [AddCommGroup H] [Module (ZMod 2) H]
+lemma card_nonzero_dim6 {H : Type*} [AddCommGroup H] [Module (ZMod 2) H]
     [Fintype H] [DecidableEq H] (h6 : Module.finrank (ZMod 2) H = 6) :
     (Finset.univ.erase (0 : H)).card = 63 := by
   have hc := card_eq_two_pow_finrank H
@@ -364,7 +364,7 @@ theorem HyperplaneSection.card_blocks {H : Type*} [AddCommGroup H] [Module (ZMod
     [Fintype H] [DecidableEq H] (𝒦 : HyperplaneSection H) :
     𝒦.blocks.card = 45 := by
   let P : Finset H := Finset.univ.erase 0
-  have hP : P.card = 63 := card_nonzero_six_dim 𝒦.dim_eq_six
+  have hP : P.card = 63 := card_nonzero_dim6 𝒦.dim_eq_6
   have hdouble :
       (∑ p ∈ P, (𝒦.blocks.filter (fun B => p ∈ B)).card) =
         ∑ B ∈ 𝒦.blocks, (P.filter (fun p => p ∈ B)).card := by
@@ -419,9 +419,9 @@ lemma outerBlock_inf_finrank_eq_two {H : Type*} [AddCommGroup H] [Module (ZMod 2
     {F B : Submodule (ZMod 2) H} (hF : Module.finrank (ZMod 2) F = 5)
     (hB : B ∈ 𝒦.blocks) (hnot : ¬ B ≤ F) :
     Module.finrank (ZMod 2) (B ⊓ F : Submodule (ZMod 2) H) = 2 := by
-  have hsup : B ⊔ F = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_six hF hnot
+  have hsup : B ⊔ F = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_6 hF hnot
   have hgrass := Submodule.finrank_sup_add_finrank_inf_eq B F
-  rw [hsup, finrank_top, 𝒦.dim_eq_six, 𝒦.block_finrank B hB, hF] at hgrass
+  rw [hsup, finrank_top, 𝒦.dim_eq_6, 𝒦.block_finrank B hB, hF] at hgrass
   omega
 
 /-- **Lemma 3.2(a), Part 3**: Every `5`-subspace `F ≤ H` contains exactly `5` inner blocks and has
@@ -567,9 +567,9 @@ theorem betaFlat_unique_of_focus {H : Type*} [AddCommGroup H] [Module (ZMod 2) H
     intro hle
     apply hne
     exact Submodule.eq_of_le_of_finrank_eq hle (by rw [h1.1, h2.1])
-  have hsup : F₁ ⊔ F₂ = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_six h2.1 hnot_le
+  have hsup : F₁ ⊔ F₂ = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_6 h2.1 hnot_le
   have hgrass := Submodule.finrank_sup_add_finrank_inf_eq F₁ F₂
-  rw [hsup, finrank_top, 𝒦.dim_eq_six, h1.1, h2.1] at hgrass
+  rw [hsup, finrank_top, 𝒦.dim_eq_6, h1.1, h2.1] at hgrass
   have hinf4 : Module.finrank (ZMod 2) (F₁ ⊓ F₂ : Submodule (ZMod 2) H) ≤ 4 := by omega
   have hcard : 1 < (𝒦.blocks.filter (fun B => p ∈ B)).card := by
     rw [𝒦.five_blocks_through_point p h1.2.1]
@@ -678,7 +678,7 @@ theorem card_nonFocalPoints_add_card_focalPoints {H : Type*} [AddCommGroup H] [M
     (nonFocalPoints 𝒦).card + (focalPoints 𝒦).card = 63 := by
   have hsub : focalPoints 𝒦 ⊆ Finset.univ.erase 0 := Finset.filter_subset _ _
   rw [nonFocalPoints, Finset.card_sdiff_add_card_eq_card hsub]
-  exact card_nonzero_six_dim 𝒦.dim_eq_six
+  exact card_nonzero_dim6 𝒦.dim_eq_6
 
 theorem card_nonFocalPoints_add_card_betaFlats {H : Type*} [AddCommGroup H] [Module (ZMod 2) H]
     [Fintype H] [DecidableEq H] (𝒦 : HyperplaneSection H) :
@@ -798,7 +798,7 @@ theorem card_nonBetaFlats_eq_card_nonFocalPoints {H : Type*} [AddCommGroup H] [M
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hβ.1⟩
   have hsum1 : (nonBetaFlats 𝒦).card + (betaFlats 𝒦).card = 63 := by
     rw [nonBetaFlats, Finset.card_sdiff_add_card_eq_card hsub]
-    simpa using card_hyperplanes_zmod2 𝒦.dim_eq_six
+    simpa using card_hyperplanes_zmod2 𝒦.dim_eq_6
   have hsum2 := card_nonFocalPoints_add_card_betaFlats 𝒦
   omega
 
@@ -833,7 +833,7 @@ lemma BinaryQFanoDesign.card_blocks_through_point {V₇ : Type*} [AddCommGroup V
   let S : Finset V₇ := (Finset.univ.erase 0).erase p
   have hS_card : S.card = 126 := by
     have hc := card_eq_two_pow_finrank V₇
-    rw [𝒟.dim_eq_seven] at hc
+    rw [𝒟.dim_eq_7] at hc
     have hp_mem : p ∈ (Finset.univ.erase (0 : V₇)) :=
       Finset.mem_erase.mpr ⟨hp0, Finset.mem_univ p⟩
     rw [Finset.card_erase_of_mem hp_mem,
@@ -955,9 +955,9 @@ lemma BinaryQFanoDesign.card_blocks_in_hyperplane_through_point {V₇ : Type*} [
               obtain ⟨hBp_m, hnotBH⟩ := Finset.mem_filter.mp hB
               obtain ⟨hBk, hpB⟩ := Finset.mem_filter.mp hBp_m
               have hsup : B ⊔ H = ⊤ :=
-                sup_eq_top_of_not_le_of_finrank_codim_one 𝒟.dim_eq_seven hH hnotBH
+                sup_eq_top_of_not_le_of_finrank_codim_one 𝒟.dim_eq_7 hH hnotBH
               have hgrass := Submodule.finrank_sup_add_finrank_inf_eq B H
-              rw [hsup, finrank_top, 𝒟.dim_eq_seven, 𝒟.block_finrank B hBk, hH] at hgrass
+              rw [hsup, finrank_top, 𝒟.dim_eq_7, 𝒟.block_finrank B hBk, hH] at hgrass
               have hinf2 : Module.finrank (ZMod 2) (B ⊓ H : Submodule (ZMod 2) V₇) = 2 := by omega
               have hp_in : p ∈ (Finset.univ.erase (0 : V₇)).filter (· ∈ (B ⊓ H : Submodule (ZMod 2) V₇)) :=
                 Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hp0, Finset.mem_univ p⟩, ⟨hpB, hpH⟩⟩
@@ -1000,7 +1000,7 @@ noncomputable def BinaryQFanoDesign.restrictToHyperplane {V₇ : Type*} [AddComm
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (𝒟 : BinaryQFanoDesign V₇) (H : Submodule (ZMod 2) V₇)
     (hH : Module.finrank (ZMod 2) H = 6) : HyperplaneSection H where
-  dim_eq_six := hH
+  dim_eq_6 := hH
   blocks := (𝒟.blocks.filter (fun B => B ≤ H)).image (fun B => B.comap H.subtype)
   block_finrank := by
     intro B' hB'
@@ -1277,8 +1277,8 @@ def vecToBit6 (x : Fin 6 → ZMod 2) : Nat :=
 def planeMask64 (t : Nat × Nat × Nat) : Nat :=
   (planeSevenPoints t.1 t.2.1 t.2.2).foldl (fun m k => m ||| (1 <<< k)) 1
 
-def fortyEightPlaneMasks : List Nat :=
-  fortyEightNonFocalGenerators.map planeMask64
+def witness48PlaneMasks : List Nat :=
+  witness48NonFocalGenerators.map planeMask64
 
 def dualOutMask6 (f : Nat) : Nat :=
   (List.range 63).foldl (fun m k =>
@@ -1334,23 +1334,23 @@ lemma bitParity6_eq_dot (u x : Fin 6 → ZMod 2) :
   rw [Fin.sum_univ_six]
   exact h2
 
-noncomputable def fortyEightBlock (idx : Fin 45) : Submodule (ZMod 2) (Fin 6 → ZMod 2) :=
-  let t := fortyEightNonFocalGenerators.getD idx.val (0, 0, 0)
+noncomputable def witness48Block (idx : Fin 45) : Submodule (ZMod 2) (Fin 6 → ZMod 2) :=
+  let t := witness48NonFocalGenerators.getD idx.val (0, 0, 0)
   Submodule.span (ZMod 2) ({bit6ToVec t.1, bit6ToVec t.2.1, bit6ToVec t.2.2} : Set (Fin 6 → ZMod 2))
 
 private lemma vecToBit6_zero : vecToBit6 0 = 0 := by decide
 
-private lemma fortyEightBlock_mask_nat :
+private lemma witness48Block_mask_nat :
     ∀ idx : Fin 45, ∀ k : Fin 64,
-      let t := fortyEightNonFocalGenerators.getD idx.val (0, 0, 0)
+      let t := witness48NonFocalGenerators.getD idx.val (0, 0, 0)
       (k.val == 0 || k.val == t.1 || k.val == t.2.1 || k.val == t.2.2 ||
        k.val == (t.1 ^^^ t.2.1) || k.val == (t.1 ^^^ t.2.2) ||
        k.val == (t.2.1 ^^^ t.2.2) || k.val == (t.1 ^^^ t.2.1 ^^^ t.2.2)) =
-        (((fortyEightPlaneMasks.getD idx.val 0 >>> k.val) &&& 1) == 1) := by decide
+        (((witness48PlaneMasks.getD idx.val 0 >>> k.val) &&& 1) == 1) := by decide
 
-private lemma fortyEightNonFocalGenerators_lt64 :
+private lemma witness48NonFocalGenerators_lt64 :
     ∀ idx : Fin 45,
-      let t := fortyEightNonFocalGenerators.getD idx.val (0, 0, 0)
+      let t := witness48NonFocalGenerators.getD idx.val (0, 0, 0)
       t.1 < 64 ∧ t.2.1 < 64 ∧ t.2.2 < 64 := by decide
 
 private lemma vecToBit6_inj (x y : Fin 6 → ZMod 2) (h : vecToBit6 x = vecToBit6 y) : x = y := by
@@ -1359,13 +1359,13 @@ private lemma vecToBit6_inj (x y : Fin 6 → ZMod 2) (h : vecToBit6 x = vecToBit
   rw [h] at hx
   exact hx.symm.trans hy
 
-lemma mem_fortyEightBlock_iff (idx : Fin 45) (x : Fin 6 → ZMod 2) :
-    x ∈ fortyEightBlock idx ↔
-      ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) = 1 := by
-  dsimp [fortyEightBlock]
+lemma mem_witness48Block_iff (idx : Fin 45) (x : Fin 6 → ZMod 2) :
+    x ∈ witness48Block idx ↔
+      ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) = 1 := by
+  dsimp [witness48Block]
   rw [mem_span_triple_zmod2]
-  have hlt := fortyEightNonFocalGenerators_lt64 idx
-  set t := fortyEightNonFocalGenerators.getD idx.val (0, 0, 0)
+  have hlt := witness48NonFocalGenerators_lt64 idx
+  set t := witness48NonFocalGenerators.getD idx.val (0, 0, 0)
   have h1 : vecToBit6 (bit6ToVec t.1) = t.1 := vecToBit6_roundtrip.2 ⟨t.1, hlt.1⟩
   have h2 : vecToBit6 (bit6ToVec t.2.1) = t.2.1 := vecToBit6_roundtrip.2 ⟨t.2.1, hlt.2.1⟩
   have h3 : vecToBit6 (bit6ToVec t.2.2) = t.2.2 := vecToBit6_roundtrip.2 ⟨t.2.2, hlt.2.2⟩
@@ -1376,43 +1376,43 @@ lemma mem_fortyEightBlock_iff (idx : Fin 45) (x : Fin 6 → ZMod 2) :
     hinj (bit6ToVec t.2.1 + bit6ToVec t.2.2),
     hinj (bit6ToVec t.1 + bit6ToVec t.2.1 + bit6ToVec t.2.2)]
   simp only [vecToBit6_zero, vecToBit6_add, h1, h2, h3]
-  have hnat := fortyEightBlock_mask_nat idx ⟨vecToBit6 x, vecToBit6_lt64 x⟩
+  have hnat := witness48Block_mask_nat idx ⟨vecToBit6 x, vecToBit6_lt64 x⟩
   dsimp only at hnat
   have hiff : (((((((vecToBit6 x = 0 ∨ vecToBit6 x = t.1) ∨ vecToBit6 x = t.2.1) ∨
       vecToBit6 x = t.2.2) ∨ vecToBit6 x = t.1 ^^^ t.2.1) ∨ vecToBit6 x = t.1 ^^^ t.2.2) ∨
       vecToBit6 x = t.2.1 ^^^ t.2.2) ∨ vecToBit6 x = t.1 ^^^ t.2.1 ^^^ t.2.2) ↔
-      ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) = 1 := by
+      ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) = 1 := by
     have heq := congrArg (· = true) hnat
     simp only [Bool.or_eq_true, beq_iff_eq] at heq
     exact heq ▸ Iff.rfl
   tauto
 
-private lemma fortyEightMasks_distinct :
+private lemma witness48Masks_distinct :
     ∀ i j : Fin 45, i ≠ j →
-      fortyEightPlaneMasks.getD i.val 0 ≠ fortyEightPlaneMasks.getD j.val 0 := by decide
+      witness48PlaneMasks.getD i.val 0 ≠ witness48PlaneMasks.getD j.val 0 := by decide
 
-private lemma fortyEightMasks_card_seven :
+private lemma witness48Masks_card_7 :
     ∀ idx : Fin 45,
       ((Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter (fun x =>
-        ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) == 1)).card = 7 := by decide
+        ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) == 1)).card = 7 := by decide
 
-private lemma fortyEightMasks_inter_le_one :
+private lemma witness48Masks_inter_le_one :
     ∀ i j : Fin 45, i ≠ j →
       ((Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter (fun x =>
-        (((fortyEightPlaneMasks.getD i.val 0 >>> vecToBit6 x) &&& 1) == 1) &&
-        (((fortyEightPlaneMasks.getD j.val 0 >>> vecToBit6 x) &&& 1) == 1))).card ≤ 1 := by decide
+        (((witness48PlaneMasks.getD i.val 0 >>> vecToBit6 x) &&& 1) == 1) &&
+        (((witness48PlaneMasks.getD j.val 0 >>> vecToBit6 x) &&& 1) == 1))).card ≤ 1 := by decide
 
-private lemma fortyEightMasks_deg_five :
+private lemma witness48Masks_deg_5 :
     ∀ x : Fin 6 → ZMod 2, x ≠ 0 →
       ((Finset.univ : Finset (Fin 45)).filter (fun idx =>
-        ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) == 1)).card = 5 := by decide
+        ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) == 1)).card = 5 := by decide
 
-lemma fortyEightBlock_injective : Function.Injective fortyEightBlock := by
+lemma witness48Block_injective : Function.Injective witness48Block := by
   intro i j hij
   by_contra hne
-  have hmask_ne := fortyEightMasks_distinct i j hne
+  have hmask_ne := witness48Masks_distinct i j hne
   apply hmask_ne
-  have hlt : ∀ k : Fin 45, fortyEightPlaneMasks.getD k.val 0 < 2 ^ 64 := by decide
+  have hlt : ∀ k : Fin 45, witness48PlaneMasks.getD k.val 0 < 2 ^ 64 := by decide
   have htb : ∀ m b : Nat, m.testBit b = (((m >>> b) &&& 1) == 1) := by
     intro m b
     simp only [Nat.testBit, Nat.and_comm 1, Nat.and_one_is_mod]
@@ -1426,107 +1426,107 @@ lemma fortyEightBlock_injective : Function.Injective fortyEightBlock := by
   by_cases hb : b < 64
   · let x := bit6ToVec b
     have hxb : vecToBit6 x = b := vecToBit6_roundtrip.2 ⟨b, hb⟩
-    have hm1 := mem_fortyEightBlock_iff i x
-    have hm2 := mem_fortyEightBlock_iff j x
+    have hm1 := mem_witness48Block_iff i x
+    have hm2 := mem_witness48Block_iff j x
     rw [hij, hxb] at hm1
     rw [hxb] at hm2
     rw [htb, htb]
-    by_cases hmem : x ∈ fortyEightBlock j
+    by_cases hmem : x ∈ witness48Block j
     · rw [beq_iff_eq.mpr (hm1.mp hmem), beq_iff_eq.mpr (hm2.mp hmem)]
-    · have h01 : (((fortyEightPlaneMasks.getD i.val 0 >>> b) &&& 1) == 1) = false :=
+    · have h01 : (((witness48PlaneMasks.getD i.val 0 >>> b) &&& 1) == 1) = false :=
         beq_eq_false_iff_ne.mpr (fun h => hmem (hm1.mpr h))
-      have h02 : (((fortyEightPlaneMasks.getD j.val 0 >>> b) &&& 1) == 1) = false :=
+      have h02 : (((witness48PlaneMasks.getD j.val 0 >>> b) &&& 1) == 1) = false :=
         beq_eq_false_iff_ne.mpr (fun h => hmem (hm2.mpr h))
       rw [h01, h02]
-  · have h1 : fortyEightPlaneMasks.getD i.val 0 < 2 ^ b :=
+  · have h1 : witness48PlaneMasks.getD i.val 0 < 2 ^ b :=
       lt_of_lt_of_le (hlt i) (Nat.pow_le_pow_right (by decide) (by omega))
-    have h2 : fortyEightPlaneMasks.getD j.val 0 < 2 ^ b :=
+    have h2 : witness48PlaneMasks.getD j.val 0 < 2 ^ b :=
       lt_of_lt_of_le (hlt j) (Nat.pow_le_pow_right (by decide) (by omega))
     rw [Nat.testBit_lt_two_pow h1, Nat.testBit_lt_two_pow h2]
 
 /-- Explicit `HyperplaneSection (Fin 6 → ZMod 2)` from Kurz Appendix B. -/
-noncomputable def fortyEightHyperplaneSection : HyperplaneSection (Fin 6 → ZMod 2) where
-  dim_eq_six := Module.finrank_fin_fun (ZMod 2)
-  blocks := (Finset.univ : Finset (Fin 45)).image fortyEightBlock
+noncomputable def witness48HyperplaneSection : HyperplaneSection (Fin 6 → ZMod 2) where
+  dim_eq_6 := Module.finrank_fin_fun (ZMod 2)
+  blocks := (Finset.univ : Finset (Fin 45)).image witness48Block
   block_finrank := by
     intro B hB
     obtain ⟨idx, _, rfl⟩ := Finset.mem_image.mp hB
-    have hc := card_submodule_nonzero (fortyEightBlock idx)
-    have h7 := fortyEightMasks_card_seven idx
+    have hc := card_submodule_nonzero (witness48Block idx)
+    have h7 := witness48Masks_card_7 idx
     have heq :
-        (Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter (· ∈ fortyEightBlock idx) =
+        (Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter (· ∈ witness48Block idx) =
           (Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter (fun x =>
-            ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) == 1) := by
+            ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 x) &&& 1) == 1) := by
       ext x
-      simp [mem_fortyEightBlock_iff]
+      simp [mem_witness48Block_iff]
     rw [heq, h7] at hc
-    have h8 : 2 ^ Module.finrank (ZMod 2) (fortyEightBlock idx) = 2 ^ 3 := by omega
+    have h8 : 2 ^ Module.finrank (ZMod 2) (witness48Block idx) = 2 ^ 3 := by omega
     exact Nat.pow_right_injective (by decide : 1 < 2) h8
   line_at_most_one_block := by
     intro B₁ hB₁ B₂ hB₂ hne
     obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hB₁
     obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hB₂
     have hij : i ≠ j := fun h => hne (h ▸ rfl)
-    have hle1 := fortyEightMasks_inter_le_one i j hij
+    have hle1 := witness48Masks_inter_le_one i j hij
     have heq :
         (Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter
-            (· ∈ (fortyEightBlock i ⊓ fortyEightBlock j : Submodule (ZMod 2) (Fin 6 → ZMod 2))) =
+            (· ∈ (witness48Block i ⊓ witness48Block j : Submodule (ZMod 2) (Fin 6 → ZMod 2))) =
           (Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter (fun x =>
-            (((fortyEightPlaneMasks.getD i.val 0 >>> vecToBit6 x) &&& 1) == 1) &&
-            (((fortyEightPlaneMasks.getD j.val 0 >>> vecToBit6 x) &&& 1) == 1)) := by
+            (((witness48PlaneMasks.getD i.val 0 >>> vecToBit6 x) &&& 1) == 1) &&
+            (((witness48PlaneMasks.getD j.val 0 >>> vecToBit6 x) &&& 1) == 1)) := by
       ext x
-      simp [Submodule.mem_inf, mem_fortyEightBlock_iff]
-    have hc := card_submodule_nonzero (fortyEightBlock i ⊓ fortyEightBlock j)
+      simp [Submodule.mem_inf, mem_witness48Block_iff]
+    have hc := card_submodule_nonzero (witness48Block i ⊓ witness48Block j)
     rw [heq] at hc
     rw [hc] at hle1
     have hpow : 2 ^ Module.finrank (ZMod 2)
-        (fortyEightBlock i ⊓ fortyEightBlock j : Submodule (ZMod 2) (Fin 6 → ZMod 2)) ≤ 2 ^ 1 := by
+        (witness48Block i ⊓ witness48Block j : Submodule (ZMod 2) (Fin 6 → ZMod 2)) ≤ 2 ^ 1 := by
       omega
     exact (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hpow
   five_blocks_through_point := by
     intro p hp0
-    have h5 := fortyEightMasks_deg_five p hp0
+    have h5 := witness48Masks_deg_5 p hp0
     rw [← h5]
     symm
-    apply Finset.card_bij (fun idx _ => fortyEightBlock idx)
+    apply Finset.card_bij (fun idx _ => witness48Block idx)
     · intro idx hidx
       have hm := (Finset.mem_filter.mp hidx).2
       rw [beq_iff_eq] at hm
       exact Finset.mem_filter.mpr
-        ⟨Finset.mem_image_of_mem _ (Finset.mem_univ idx), (mem_fortyEightBlock_iff idx p).mpr hm⟩
+        ⟨Finset.mem_image_of_mem _ (Finset.mem_univ idx), (mem_witness48Block_iff idx p).mpr hm⟩
     · intro i₁ _ i₂ _ heq
-      exact fortyEightBlock_injective heq
+      exact witness48Block_injective heq
     · intro B hB
       obtain ⟨hBimg, hpB⟩ := Finset.mem_filter.mp hB
       obtain ⟨idx, _, rfl⟩ := Finset.mem_image.mp hBimg
       refine ⟨idx, Finset.mem_filter.mpr ⟨Finset.mem_univ idx, ?_⟩, rfl⟩
       rw [beq_iff_eq]
-      exact (mem_fortyEightBlock_iff idx p).mp hpB
+      exact (mem_witness48Block_iff idx p).mp hpB
 
-def isFocalBitOfFortyEight (pBit : Nat) : Bool :=
-  let unionM := fortyEightPlaneMasks.foldl (fun acc m =>
+def isFocalBitOfWitness48 (pBit : Nat) : Bool :=
+  let unionM := witness48PlaneMasks.foldl (fun acc m =>
     if ((m >>> pBit) &&& 1) == 1 then acc ||| m else acc) 0
   (List.range 63).any (fun k =>
     let f := k + 1
     (unionM &&& dualOutMask6 f) == 0)
 
-private lemma fortyEight_focalBit_count :
+private lemma witness48_focalBit_count :
     ((Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter
-      (fun p => isFocalBitOfFortyEight (vecToBit6 p))).card = 15 := by decide
+      (fun p => isFocalBitOfWitness48 (vecToBit6 p))).card = 15 := by decide
 
 private lemma unionM_spec_bool :
     (List.range 64).all (fun pBit =>
-      let unionM := fortyEightPlaneMasks.foldl (fun acc m =>
+      let unionM := witness48PlaneMasks.foldl (fun acc m =>
         if ((m >>> pBit) &&& 1) == 1 then acc ||| m else acc) 0
       (List.range 64).all (fun y =>
         (((unionM >>> y) &&& 1) == 1) ==
           (List.range 45).any (fun idx =>
-            (((fortyEightPlaneMasks.getD idx 0 >>> pBit) &&& 1) == 1) &&
-            (((fortyEightPlaneMasks.getD idx 0 >>> y) &&& 1) == 1)))) = true := by decide
+            (((witness48PlaneMasks.getD idx 0 >>> pBit) &&& 1) == 1) &&
+            (((witness48PlaneMasks.getD idx 0 >>> y) &&& 1) == 1)))) = true := by decide
 
 private lemma unionM_disjoint_dual_bool :
     (List.range 64).all (fun pBit =>
-      let unionM := fortyEightPlaneMasks.foldl (fun acc m =>
+      let unionM := witness48PlaneMasks.foldl (fun acc m =>
         if ((m >>> pBit) &&& 1) == 1 then acc ||| m else acc) 0
       (List.range 63).all (fun k =>
         let f := k + 1
@@ -1538,18 +1538,18 @@ private lemma unionM_disjoint_dual_bool :
 
 private lemma isFocalBit_iff_exists_dual :
     ∀ p : Fin 6 → ZMod 2, p ≠ 0 →
-      (isFocalBitOfFortyEight (vecToBit6 p) = true ↔
+      (isFocalBitOfWitness48 (vecToBit6 p) = true ↔
         ∃ u : Fin 6 → ZMod 2, u ≠ 0 ∧
           ∀ idx : Fin 45,
-            ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 p) &&& 1) = 1 →
+            ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 p) &&& 1) = 1 →
             ∀ y : Fin 6 → ZMod 2,
-              ((fortyEightPlaneMasks.getD idx.val 0 >>> vecToBit6 y) &&& 1) = 1 →
+              ((witness48PlaneMasks.getD idx.val 0 >>> vecToBit6 y) &&& 1) = 1 →
               bitParity6 (vecToBit6 y &&& vecToBit6 u) = 0) := by
   intro p _hp0
-  dsimp [isFocalBitOfFortyEight]
+  dsimp [isFocalBitOfWitness48]
   set pBit := vecToBit6 p
   have hp_mem : pBit ∈ List.range 64 := List.mem_range.mpr (vecToBit6_lt64 p)
-  set unionM := fortyEightPlaneMasks.foldl (fun acc m =>
+  set unionM := witness48PlaneMasks.foldl (fun acc m =>
     if ((m >>> pBit) &&& 1) == 1 then acc ||| m else acc) 0
   have hunion_p := List.all_eq_true.mp unionM_spec_bool pBit hp_mem
   have hdisj_p := List.all_eq_true.mp unionM_disjoint_dual_bool pBit hp_mem
@@ -1572,13 +1572,13 @@ private lemma isFocalBit_iff_exists_dual :
       have hunion_y := List.all_eq_true.mp hunion_p (vecToBit6 y) hy_mem
       rw [beq_iff_eq] at hunion_y
       have hidx_any : ((List.range 45).any (fun j =>
-          (((fortyEightPlaneMasks.getD j 0 >>> pBit) &&& 1) == 1) &&
-          (((fortyEightPlaneMasks.getD j 0 >>> vecToBit6 y) &&& 1) == 1))) = true := by
+          (((witness48PlaneMasks.getD j 0 >>> pBit) &&& 1) == 1) &&
+          (((witness48PlaneMasks.getD j 0 >>> vecToBit6 y) &&& 1) == 1))) = true := by
         rw [List.any_eq_true]
         refine ⟨idx.val, List.mem_range.mpr idx.isLt, ?_⟩
         rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq]
         exact ⟨hidx, hy⟩
-      have hy_u : (((fortyEightPlaneMasks.foldl (fun acc m =>
+      have hy_u : (((witness48PlaneMasks.foldl (fun acc m =>
           if ((m >>> pBit) &&& 1) == 1 then acc ||| m else acc) 0 >>> vecToBit6 y) &&& 1) == 1) = true := by
         rw [hunion_y]
         exact hidx_any
@@ -1616,7 +1616,7 @@ private lemma isFocalBit_iff_exists_dual :
 
 /-- Every `5`-subspace of `Fin 6 → ZMod 2` is the kernel `{x | ∑ i, u i * x i = 0}` of a nonzero
 vector `u : Fin 6 → ZMod 2`, and conversely. -/
-lemma five_subspace_fin6_iff_exists_dual (F : Submodule (ZMod 2) (Fin 6 → ZMod 2)) :
+lemma dim5_subspace_fin6_iff_exists_dual (F : Submodule (ZMod 2) (Fin 6 → ZMod 2)) :
     Module.finrank (ZMod 2) F = 5 ↔
       ∃ u : Fin 6 → ZMod 2, u ≠ 0 ∧
         ∀ x : Fin 6 → ZMod 2, x ∈ F ↔ ∑ i : Fin 6, u i * x i = 0 := by
@@ -1696,15 +1696,15 @@ lemma five_subspace_fin6_iff_exists_dual (F : Submodule (ZMod 2) (Fin 6 → ZMod
     omega
 
 /-- **Sharpness Theorem for Problem 8.2 (Kurz Appendix B)**:
-`fortyEightHyperplaneSection` is a hyperplane section on `Fin 6 → ZMod 2` with exactly `15`
+`witness48HyperplaneSection` is a hyperplane section on `Fin 6 → ZMod 2` with exactly `15`
 `β`-flats and `48` non-focal points. -/
-theorem fortyEightHyperplaneSection_betaFlats_and_nonFocalPoints :
-    (betaFlats fortyEightHyperplaneSection).card = 15 ∧
-    (nonFocalPoints fortyEightHyperplaneSection).card = 48 := by
+theorem witness48HyperplaneSection_betaFlats_and_nonFocalPoints :
+    (betaFlats witness48HyperplaneSection).card = 15 ∧
+    (nonFocalPoints witness48HyperplaneSection).card = 48 := by
   have hfocal :
-      focalPoints fortyEightHyperplaneSection =
+      focalPoints witness48HyperplaneSection =
         (Finset.univ.erase (0 : Fin 6 → ZMod 2)).filter
-          (fun p => isFocalBitOfFortyEight (vecToBit6 p)) := by
+          (fun p => isFocalBitOfWitness48 (vecToBit6 p)) := by
     ext p
     simp only [focalPoints, Finset.mem_filter, Finset.mem_erase, Finset.mem_univ, and_true]
     by_cases hp0 : p = 0
@@ -1715,14 +1715,14 @@ theorem fortyEightHyperplaneSection_betaFlats_and_nonFocalPoints :
       · rintro ⟨F, hβ⟩
         rw [isBetaFlatWithFocus_iff_blocks_through_le] at hβ
         obtain ⟨hF5, _, hall_le⟩ := hβ
-        obtain ⟨u, hu0, hker⟩ := (five_subspace_fin6_iff_exists_dual F).mp hF5
+        obtain ⟨u, hu0, hker⟩ := (dim5_subspace_fin6_iff_exists_dual F).mp hF5
         refine ⟨u, hu0, ?_⟩
         intro idx hidx_p y hy
-        have hBk : fortyEightBlock idx ∈ fortyEightHyperplaneSection.blocks :=
+        have hBk : witness48Block idx ∈ witness48HyperplaneSection.blocks :=
           Finset.mem_image_of_mem _ (Finset.mem_univ idx)
-        have hpB : p ∈ fortyEightBlock idx := (mem_fortyEightBlock_iff idx p).mpr hidx_p
-        have hyB : y ∈ fortyEightBlock idx := (mem_fortyEightBlock_iff idx y).mpr hy
-        have hyF : y ∈ F := hall_le (fortyEightBlock idx) hBk hpB hyB
+        have hpB : p ∈ witness48Block idx := (mem_witness48Block_iff idx p).mpr hidx_p
+        have hyB : y ∈ witness48Block idx := (mem_witness48Block_iff idx y).mpr hy
+        have hyF : y ∈ F := hall_le (witness48Block idx) hBk hpB hyB
         have hdot0 : ∑ i : Fin 6, u i * y i = 0 := (hker y).mp hyF
         have hpar := bitParity6_eq_dot u y
         simp only [hdot0, decide_true, beq_iff_eq] at hpar
@@ -1737,21 +1737,21 @@ theorem fortyEightHyperplaneSection_betaFlats_and_nonFocalPoints :
                 ring }
         let F : Submodule (ZMod 2) (Fin 6 → ZMod 2) := LinearMap.ker φ_u
         have hF5 : Module.finrank (ZMod 2) F = 5 :=
-          (five_subspace_fin6_iff_exists_dual F).mpr ⟨u, hu0, fun _ => Iff.rfl⟩
+          (dim5_subspace_fin6_iff_exists_dual F).mpr ⟨u, hu0, fun _ => Iff.rfl⟩
         refine ⟨F, (isBetaFlatWithFocus_iff_blocks_through_le _ F p).mpr ⟨hF5, hp0, ?_⟩⟩
         intro B hBk hpB
         obtain ⟨idx, _, rfl⟩ := Finset.mem_image.mp hBk
         intro y hyB
-        have hpar0 := hall_u idx ((mem_fortyEightBlock_iff idx p).mp hpB)
-          y ((mem_fortyEightBlock_iff idx y).mp hyB)
+        have hpar0 := hall_u idx ((mem_witness48Block_iff idx p).mp hpB)
+          y ((mem_witness48Block_iff idx y).mp hyB)
         have hpar := bitParity6_eq_dot u y
         rw [hpar0] at hpar
         simpa [F, φ_u] using of_decide_eq_true hpar.symm
-  have h15 : (focalPoints fortyEightHyperplaneSection).card = 15 := by
-    rw [hfocal, fortyEight_focalBit_count]
-  have hβ15 : (betaFlats fortyEightHyperplaneSection).card = 15 := by
+  have h15 : (focalPoints witness48HyperplaneSection).card = 15 := by
+    rw [hfocal, witness48_focalBit_count]
+  have hβ15 : (betaFlats witness48HyperplaneSection).card = 15 := by
     rw [card_betaFlats_eq_card_focalPoints, h15]
-  have hsum := card_nonFocalPoints_add_card_betaFlats fortyEightHyperplaneSection
+  have hsum := card_nonFocalPoints_add_card_betaFlats witness48HyperplaneSection
   exact ⟨hβ15, by omega⟩
 
 end TruthMines.BinaryQFanoAlphaBounds

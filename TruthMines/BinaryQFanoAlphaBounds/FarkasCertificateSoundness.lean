@@ -7,12 +7,12 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 This module proves:
 
-1. **Soundness of the Integer Farkas LP Dual Trees** (`no_betaFlat_profile_le_twelve`,
-   `no_patternT2_subset_ge_nineteen`):
+1. **Soundness of the Integer Farkas LP Dual Trees** (`no_betaFlat_profile_le_12`,
+   `no_patternT2_subset_ge_19`):
    connects `betaFlatFarkasTree12_valid` and `patternT2FarkasTree19_valid` from
    `ShadowDefectCertificates.lean` to their exact primal shadow-defect systems.
 2. **Rank-`4` Degenerate Polarity on `F = span(focalPoints 𝒦)`**
-   (`exists_rank_four_polarity_on_focal_span`):
+   (`exists_rank4_polarity_on_focal_span`):
    whenever `focalPoints 𝒦` does not span `H` and `(nonFocalPoints 𝒦).card ≤ 44`
    (`19 ≤ (focalPoints 𝒦).card`), `F := span (focalPoints 𝒦)` is a `5`-subspace carrying an
    alternating form `ωF` with `1`-dimensional radical `⟨r⟩` (`r ≠ 0`).
@@ -386,7 +386,7 @@ lemma checkFarkasDualPacked_refutes (d ub pack kMax dScale : Nat) (z : BTree Nat
     linarith
   linarith
 
-/-! ### Symmetry Dominance and `no_betaFlat_profile_le_twelve` -/
+/-! ### Symmetry Dominance and `no_betaFlat_profile_le_12` -/
 
 private def capLexFrom (cap : Nat → Nat) : Nat → Nat
   | 0 => 0
@@ -951,7 +951,7 @@ private lemma verifyFarkasSymTree_sound (cap : Nat → Nat)
 
 /-- **Soundness of `betaFlatFarkasTree12`**: no quotient capacity profile `cap : Nat → Nat` can
 satisfy `BetaFlatProfileFeasible cap`. -/
-theorem no_betaFlat_profile_le_twelve :
+theorem no_betaFlat_profile_le_12 :
     ∀ cap : Nat → Nat, ¬ BetaFlatProfileFeasible cap := by
   have hmain : ∀ m : Nat, ∀ cap : Nat → Nat,
       3 ^ 15 - capLexFrom cap 15 = m → ¬ BetaFlatProfileFeasible cap := by
@@ -967,7 +967,7 @@ theorem no_betaFlat_profile_le_twelve :
   intro cap
   exact hmain (3 ^ 15 - capLexFrom cap 15) cap rfl
 
-/-! ### Soundness of `patternT2FarkasTree19` (`no_patternT2_subset_ge_nineteen`) -/
+/-! ### Soundness of `patternT2FarkasTree19` (`no_patternT2_subset_ge_19`) -/
 
 private lemma checkT2ExactFarkasDual_refutes (aMask dScale : Nat) (z : BTree Nat)
     (hcert : checkT2ExactFarkasDual aMask dScale z = true)
@@ -1351,7 +1351,7 @@ private lemma verifyT2FarkasTree_sound (Aset : Finset Nat)
 /-- **Soundness of `patternT2FarkasTree19`**: no subset `Aset ⊆ t2EligiblePoints` of size
 `19 ≤ Aset.card` and outer trace set `trSet ⊆ t2CandidateTraces` can satisfy the Pattern-`t_2`
 degree, isotropy, and shadow-defect (`64 ≤ ...`) constraints. -/
-theorem no_patternT2_subset_ge_nineteen
+theorem no_patternT2_subset_ge_19
     (Aset : Finset Nat)
     (hA_sub : Aset ⊆ t2EligiblePoints.toFinset)
     (hA19 : 19 ≤ Aset.card)
@@ -1378,7 +1378,7 @@ whenever `focalPoints 𝒦` does not span `H` and `(nonFocalPoints 𝒦).card �
 has `finrank F = 5` and carries an alternating form `ωF : AltForm F` of rank `4`
 (`finrank ωF.radical = 1`, `ωF.radical = span {r}` with `r ≠ 0`) such that
 `ωF.orth ⟨q, hqF⟩ = (betaFlatOfFocus 𝒦 hq).comap F.subtype` for every `q ∈ focalPoints 𝒦`. -/
-theorem exists_rank_four_polarity_on_focal_span {H : Type*} [AddCommGroup H]
+theorem exists_rank4_polarity_on_focal_span {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H)
     (hns : Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H) ≠ ⊤)
@@ -1397,7 +1397,7 @@ theorem exists_rank_four_polarity_on_focal_span {H : Type*} [AddCommGroup H]
   have hF_lt6 : Module.finrank (ZMod 2) F < 6 := by
     have hlt_top : F < ⊤ := lt_top_iff_ne_top.mpr hns
     have hlt := Submodule.finrank_lt_finrank_of_lt hlt_top
-    rwa [finrank_top, 𝒦.dim_eq_six] at hlt
+    rwa [finrank_top, 𝒦.dim_eq_6] at hlt
   have hF_ge5 : 5 ≤ Module.finrank (ZMod 2) F := by
     have hsub : focalPoints 𝒦 ⊆ (Finset.univ.erase (0 : H)).filter (· ∈ F) := by
       intro q hq
@@ -1432,9 +1432,9 @@ theorem exists_rank_four_polarity_on_focal_span {H : Type*} [AddCommGroup H]
     let G := betaFlatOfFocus 𝒦 hq
     have hG5 : Module.finrank (ZMod 2) G = 5 := (betaFlatOfFocus_spec 𝒦 hq).1
     have hnot_le : ¬ G ≤ F := fun hle => hne (Submodule.eq_of_le_of_finrank_eq hle (by rw [hG5, hF5]))
-    have hsup : G ⊔ F = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_six hF5 hnot_le
+    have hsup : G ⊔ F = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_6 hF5 hnot_le
     have hgrass := Submodule.finrank_sup_add_finrank_inf_eq G F
-    rw [hsup, finrank_top, 𝒦.dim_eq_six, hG5, hF5] at hgrass
+    rw [hsup, finrank_top, 𝒦.dim_eq_6, hG5, hF5] at hgrass
     have hinf4 : Module.finrank (ZMod 2) (G ⊓ F : Submodule (ZMod 2) H) = 4 := by omega
     have hmap : (G.comap F.subtype).map F.subtype = G ⊓ F := by
       ext z
@@ -1516,8 +1516,8 @@ theorem exists_rank_four_polarity_on_focal_span {H : Type*} [AddCommGroup H]
             rw [heq] at hs₁
             exact betaFlat_focus_unique 𝒦 hs₁ hs₂
       _ ≤ 2 ^ (Module.finrank (ZMod 2) H - Module.finrank (ZMod 2) RH) - 1 :=
-          card_hyperplanes_containing_le 𝒦.dim_eq_six RH
-      _ = 2 ^ (6 - Module.finrank (ZMod 2) ωF.radical) - 1 := by rw [𝒦.dim_eq_six, hRH_dim]
+          card_hyperplanes_containing_le 𝒦.dim_eq_6 RH
+      _ = 2 ^ (6 - Module.finrank (ZMod 2) ωF.radical) - 1 := by rw [𝒦.dim_eq_6, hRH_dim]
   have hrad_dim1 : Module.finrank (ZMod 2) ωF.radical = 1 := by
     obtain ⟨m, hm⟩ := hev
     have hpow_pos : 1 ≤ 2 ^ (6 - Module.finrank (ZMod 2) ωF.radical) :=

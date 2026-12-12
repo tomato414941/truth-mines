@@ -19,7 +19,7 @@ Kleinwaks's prefix (`DoublingCompletionAndLowerBound`) to establish:
   (`summable_and_sidonReciprocalSum_le`): every finite or infinite positive Sidon set `S ⊆ ℕ⁺`
   has summable reciprocals satisfying `∑'_{s ∈ S} 1 / s ≤ 2189998999999 / 10^{12} < 219 / 100`.
 * **Upper bound on the Distinct Distance Constant**
-  (`distinctDistanceConstant_lt_two_hundred_nineteen_div_hundred`):
+  (`distinctDistanceConstant_lt_219_div_100`):
   `distinctDistanceConstant ≤ 2189998999999 / 10^{12} < 219 / 100 = 2.19`,
   improving Yovanof and Taylor (*Comput. Math. Appl.* 39, 2000, `< 2.24732646`) and Riblet and
   Schehr (`arXiv:2505.20851v2`, April 2026, Theorem 5.1, `≤ 2.247307`) by more than `0.0573` and
@@ -126,7 +126,7 @@ theorem distinctDistanceConstant_le_certified_bound :
 The Distinct Distance Constant satisfies `distinctDistanceConstant < 219 / 100 = 2.19`,
 strictly improving Riblet–Schehr (`arXiv:2505.20851v2`, April 2026, `≤ 2.247307`) and
 Yovanof–Taylor (2000, `< 2.24732646`) by more than `0.0573`. -/
-theorem distinctDistanceConstant_lt_two_hundred_nineteen_div_hundred :
+theorem distinctDistanceConstant_lt_219_div_100 :
     distinctDistanceConstant < (219 : ℝ) / 100 := by
   have hle := distinctDistanceConstant_le_certified_bound
   have hlt : (2189998999999 : ℝ) / (1000000000000 : ℝ) < (219 : ℝ) / 100 := by norm_num
@@ -136,7 +136,7 @@ theorem distinctDistanceConstant_lt_two_hundred_nineteen_div_hundred :
 theorem distinctDistanceConstant_lt_riblet_schehr :
     distinctDistanceConstant < (224 : ℝ) / 100 ∧
       distinctDistanceConstant < (2247307 : ℝ) / 1000000 := by
-  have hmain := distinctDistanceConstant_lt_two_hundred_nineteen_div_hundred
+  have hmain := distinctDistanceConstant_lt_219_div_100
   constructor <;> linarith
 
 /-- **Certified Lower-Bound Theorem**:

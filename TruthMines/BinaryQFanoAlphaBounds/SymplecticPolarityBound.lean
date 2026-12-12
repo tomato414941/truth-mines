@@ -654,7 +654,7 @@ theorem exists_nondegenerate_polarity_of_span_top {H : Type*} [AddCommGroup H]
   let S : Set H := (focalPoints 𝒦 : Set H)
   let a : ∀ q ∈ S, (H →ₗ[ZMod 2] ZMod 2) := fun q hq =>
     linearFormOfHyperplane (F := betaFlatOfFocus 𝒦 hq) (by
-      rw [(betaFlatOfFocus_spec 𝒦 hq).1, 𝒦.dim_eq_six])
+      rw [(betaFlatOfFocus_spec 𝒦 hq).1, 𝒦.dim_eq_6])
   have ha_ker : ∀ q (hq : q ∈ focalPoints 𝒦), LinearMap.ker (a q hq) = betaFlatOfFocus 𝒦 hq :=
     fun q hq => linearFormOfHyperplane_ker _
   have hdiag : ∀ q (hq : q ∈ S), a q hq q = 0 := by
@@ -685,9 +685,9 @@ theorem exists_nondegenerate_polarity_of_span_top {H : Type*} [AddCommGroup H]
   have hsum63 := card_nonFocalPoints_add_card_focalPoints 𝒦
   have hfoc16 : 16 ≤ (focalPoints 𝒦).card := by omega
   have heven := even_finrank_sub_radical ω
-  rw [𝒦.dim_eq_six] at heven
+  rw [𝒦.dim_eq_6] at heven
   have hrad_le6 : Module.finrank (ZMod 2) ω.radical ≤ 6 := by
-    rw [← 𝒦.dim_eq_six]
+    rw [← 𝒦.dim_eq_6]
     exact Submodule.finrank_le ω.radical
   -- Every `q ∈ focalPoints 𝒦` gives a distinct `5`-subspace `betaFlatOfFocus 𝒦 hq` containing `ω.radical`!
   have hrad_sub_G : ∀ q (hq : q ∈ focalPoints 𝒦), ω.radical ≤ betaFlatOfFocus 𝒦 hq := by
@@ -714,8 +714,8 @@ theorem exists_nondegenerate_polarity_of_span_top {H : Type*} [AddCommGroup H]
             rw [heq] at hs₁
             exact betaFlat_focus_unique 𝒦 hs₁ hs₂
       _ ≤ 2 ^ (Module.finrank (ZMod 2) H - Module.finrank (ZMod 2) ω.radical) - 1 :=
-          card_hyperplanes_containing_le 𝒦.dim_eq_six ω.radical
-      _ = 2 ^ (6 - Module.finrank (ZMod 2) ω.radical) - 1 := by rw [𝒦.dim_eq_six]
+          card_hyperplanes_containing_le 𝒦.dim_eq_6 ω.radical
+      _ = 2 ^ (6 - Module.finrank (ZMod 2) ω.radical) - 1 := by rw [𝒦.dim_eq_6]
   -- If `1 ≤ finrank ω.radical`, since `Even (6 - finrank ω.radical)` and `finrank ω.radical ≤ 6`,
   -- `finrank ω.radical ≥ 2`, so `2 ^ (6 - finrank ω.radical) - 1 ≤ 2 ^ 4 - 1 = 15 < 16`, contradiction!
   have hrad_dim0 : Module.finrank (ZMod 2) ω.radical = 0 := by
@@ -739,7 +739,7 @@ def IsTotallyIsotropic {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
 /-- **Lemma 5.4**: If `ω` is a polarity carried by `𝒦` (`ω.orth q = G(q)` for all `q ∈ 𝒜'_H`),
 every non-TI block `B ∈ 𝒦.blocks` contains at most `1` point of `focalPoints 𝒦` and at least `6`
 points of `nonFocalPoints 𝒦`. -/
-lemma nonTI_block_focal_le_one_and_nonFocal_ge_six {H : Type*} [AddCommGroup H]
+lemma nonTI_block_focal_le_one_and_nonFocal_ge_6 {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H) (ω : AltForm H)
     (horth : ∀ q (hq : q ∈ focalPoints 𝒦), ω.orth q = betaFlatOfFocus 𝒦 hq)
@@ -873,7 +873,7 @@ lemma four_dvd_sum_erase_symm_even {α : Type*} [DecidableEq α]
 
 /-- Sum of `(ω₄ x y).val` as `y` ranges over the `3` nonzero vectors of a `2`-subspace `M`:
 equals `0` when `M ≤ ω₄.orth x`, and `2` otherwise. -/
-private lemma altForm_sum_two_subspace_val {V₄ : Type*} [AddCommGroup V₄] [Module (ZMod 2) V₄]
+private lemma altForm_sum_dim2_subspace_val {V₄ : Type*} [AddCommGroup V₄] [Module (ZMod 2) V₄]
     [Fintype V₄] [DecidableEq V₄]
     (ω₄ : AltForm V₄) {M : Submodule (ZMod 2) V₄} (hM2 : Module.finrank (ZMod 2) M = 2) (x : V₄) :
     (M ≤ ω₄.orth x ∧
@@ -960,7 +960,7 @@ private lemma altForm_sum_two_subspace_val {V₄ : Type*} [AddCommGroup V₄] [M
 
 /-- Total sum `∑_{x ≠ 0} ∑_{y ≠ 0} (ω₄ x y).val = 120` on any nondegenerate `4`-dimensional
 alternating `(ZMod 2)`-space. -/
-private lemma altForm_sum_four_space_val {V₄ : Type*} [AddCommGroup V₄] [Module (ZMod 2) V₄]
+private lemma altForm_sum_dim4_space_val {V₄ : Type*} [AddCommGroup V₄] [Module (ZMod 2) V₄]
     [Fintype V₄] [DecidableEq V₄]
     (ω₄ : AltForm V₄) (hdim : Module.finrank (ZMod 2) V₄ = 4) (hrad : ω₄.radical = ⊥) :
     ∑ x ∈ Finset.univ.erase (0 : V₄), ∑ y ∈ Finset.univ.erase (0 : V₄),
@@ -1050,7 +1050,7 @@ theorem even_nonTI_blocks_through_focalPoint {H : Type*} [AddCommGroup H]
         rintro _ ⟨u, hu, rfl⟩
         exact (ω.mem_restrict_radical_iff G u).mp hu
       have h1 := finrank_subspaceOrth_add_finrank ω hrad G
-      rw [hG5, 𝒦.dim_eq_six] at h1
+      rw [hG5, 𝒦.dim_eq_6] at h1
       calc Module.finrank (ZMod 2) ωG.radical
           = Module.finrank (ZMod 2) (ωG.radical.map G.subtype) :=
               (Submodule.finrank_map_subtype_eq G ωG.radical).symm
@@ -1178,7 +1178,7 @@ theorem even_nonTI_blocks_through_focalPoint {H : Type*} [AddCommGroup H]
               Finset.sum_congr rfl (fun _ _ => (Finset.sum_biUnion hdisj).symm))
       _ = 120 := by
             rw [hU_eq]
-            exact altForm_sum_four_space_val ω₄ hV₄_dim hω₄_rad
+            exact altForm_sum_dim4_space_val ω₄ hV₄_dim hω₄_rad
   have hsplit_diag :
       ∑ B₁ ∈ Bq, ∑ B₂ ∈ Bq, cross B₁ B₂ =
         (∑ B ∈ Bq, cross B B) + ∑ B₁ ∈ Bq, ∑ B₂ ∈ Bq.erase B₁, cross B₁ B₂ := by
@@ -1201,7 +1201,7 @@ theorem even_nonTI_blocks_through_focalPoint {H : Type*} [AddCommGroup H]
     by_cases h12 : B₁ ∈ Bq ∧ B₂ ∈ Bq
     · simp only [h12, and_self, ↓reduceIte]
       refine Finset.dvd_sum (fun x _ => ?_)
-      rcases altForm_sum_two_subspace_val ω₄ (hM_dim2 B₂ h12.2) x with ⟨_, h0⟩ | ⟨_, h2⟩
+      rcases altForm_sum_dim2_subspace_val ω₄ (hM_dim2 B₂ h12.2) x with ⟨_, h0⟩ | ⟨_, h2⟩
       · rw [h0]; exact dvd_zero 2
       · rw [h2]
     · simp [h12]
@@ -1259,7 +1259,7 @@ theorem even_nonTI_blocks_through_focalPoint {H : Type*} [AddCommGroup H]
                   exact hle hyM
                 rw [hrad0, Submodule.mem_bot] at hrad_mem
                 exact hx0 (congrArg Subtype.val hrad_mem)
-              rcases altForm_sum_two_subspace_val ω₄ (hM_dim2 B hB) x with ⟨hle, _⟩ | ⟨_, h2⟩
+              rcases altForm_sum_dim2_subspace_val ω₄ (hM_dim2 B hB) x with ⟨hle, _⟩ | ⟨_, h2⟩
               · exact absurd hle hnot_le
               · exact h2)
         _ = (piece B).card * 2 := by simp
@@ -1581,7 +1581,7 @@ theorem orth_on_allTI_focalPoints {H : Type*} [AddCommGroup H]
   have hP2 : Module.finrank (ZMod 2) P = 2 := finrank_span_pair_eq_two hq₁0 hq₂0 hq_ne
   have hS4 : Module.finrank (ZMod 2) S = 4 := by
     have h1 := finrank_subspaceOrth_add_finrank ω hrad P
-    rw [hP2, 𝒦.dim_eq_six] at h1
+    rw [hP2, 𝒦.dim_eq_6] at h1
     dsimp [S]
     omega
   have hPS_inf : P ⊓ S = ⊥ := by
@@ -1602,7 +1602,7 @@ theorem orth_on_allTI_focalPoints {H : Type*} [AddCommGroup H]
     apply Submodule.eq_top_of_finrank_eq
     have hg := Submodule.finrank_sup_add_finrank_inf_eq P S
     rw [hPS_inf, finrank_bot, add_zero, hP2, hS4] at hg
-    rw [𝒦.dim_eq_six]
+    rw [𝒦.dim_eq_6]
     omega
   have hSrad : (ω.restrict S).radical = ⊥ := by
     rw [Submodule.eq_bot_iff]
@@ -1932,7 +1932,7 @@ private lemma fano3_excess_bool :
           acc + (cnt - 1)) 0
         decide (exc ≤ 3 * pts.length - 6))) = true := by decide
 
-private lemma fano3_excess_le_three_card_sub_six
+private lemma fano3_excess_le_3_card_sub_6
     (S₀ : Finset (Fin 3 → ZMod 2))
     (hS₀ : S₀ ∈ (Finset.univ.erase (0 : Fin 3 → ZMod 2)).powerset)
     (h3 : 3 ≤ S₀.card) :
@@ -2102,7 +2102,7 @@ private lemma fano3_excess_le_three_card_sub_six
 
 /-- Every `2`-subspace of `Fin 3 → ZMod 2` is `{x | ∑ i, u i * x i = 0}` for a unique nonzero
 dual vector `u : Fin 3 → ZMod 2`. -/
-private lemma two_subspace_fin3_exists_unique_dual
+private lemma dim2_subspace_fin3_exists_unique_dual
     (M : Submodule (ZMod 2) (Fin 3 → ZMod 2))
     (hM2 : Module.finrank (ZMod 2) M = 2) :
     ∃ u : Fin 3 → ZMod 2, u ≠ 0 ∧
@@ -2153,7 +2153,7 @@ private lemma two_subspace_fin3_exists_unique_dual
 
 /-- Helper for Theorem 5.7 (Case `W ∉ 𝒦.blocks`): if `𝒜zero` is a set of all-TI focal points of size
 `≥ 3` contained in a `3`-subspace `W ∉ 𝒦.blocks`, then `2 * 𝒜zero.card + 6 ≤ TI_blocks.card`. -/
-private lemma ti_blocks_ge_two_mul_add_six_of_not_mem_blocks {H : Type*} [AddCommGroup H]
+private lemma ti_blocks_ge_2_mul_add_6_of_not_mem_blocks {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H) (ω : AltForm H)
     (𝒜zero : Finset H)
@@ -2189,7 +2189,7 @@ private lemma ti_blocks_ge_two_mul_add_six_of_not_mem_blocks {H : Type*} [AddCom
     rw [htoF3_eq q hqW]
     intro h0
     exact hq0 (congrArg Subtype.val ((LinearEquiv.map_eq_zero_iff ψ).mp h0))
-  have hexc_fano := fano3_excess_le_three_card_sub_six S₀ hS₀_pow (by omega)
+  have hexc_fano := fano3_excess_le_3_card_sub_6 S₀ hS₀_pow (by omega)
   rw [hS₀_card] at hexc_fano
   let c : Submodule (ZMod 2) H → ℕ := fun B => (𝒜zero.filter (· ∈ B)).card
   have hinc5 : ∑ B ∈ TI_blocks, c B = 5 * 𝒜zero.card := by
@@ -2272,9 +2272,9 @@ private lemma ti_blocks_ge_two_mul_add_six_of_not_mem_blocks {H : Type*} [AddCom
             ∑ i : Fin 3, d B i * x i = 0) := by
     refine ⟨fun B =>
       if hB : B ∈ TI_ge2 then
-        Classical.choose (two_subspace_fin3_exists_unique_dual _ (hM_dim2 B hB))
+        Classical.choose (dim2_subspace_fin3_exists_unique_dual _ (hM_dim2 B hB))
       else 0, fun B hB => ?_⟩
-    have hsp := Classical.choose_spec (two_subspace_fin3_exists_unique_dual _ (hM_dim2 B hB))
+    have hsp := Classical.choose_spec (dim2_subspace_fin3_exists_unique_dual _ (hM_dim2 B hB))
     simp only [hB, ↓reduceDIte]
     exact ⟨hsp.1, hsp.2.1⟩
   have hdual_spec : ∀ B (hB : B ∈ TI_ge2),
@@ -2363,7 +2363,7 @@ private lemma ti_blocks_ge_two_mul_add_six_of_not_mem_blocks {H : Type*} [AddCom
 
 /-- **Theorem 5.7 (Kurz 2026)**: For every `HyperplaneSection H` whose focal points `focalPoints 𝒦`
 span `H`, `44 ≤ (nonFocalPoints 𝒦).card`. -/
-theorem card_nonFocalPoints_ge_forty_four_of_span_top {H : Type*} [AddCommGroup H]
+theorem card_nonFocalPoints_ge_44_of_span_top {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H)
     (hspan : Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H) = ⊤) :
@@ -2386,7 +2386,7 @@ theorem card_nonFocalPoints_ge_forty_four_of_span_top {H : Type*} [AddCommGroup 
         _ ≤ ∑ B ∈ nTI_blocks, ((nonFocalPoints 𝒦).filter (· ∈ B)).card :=
             Finset.sum_le_sum (fun B hB => by
               obtain ⟨hBk, hnTI⟩ := Finset.mem_filter.mp hB
-              exact (nonTI_block_focal_le_one_and_nonFocal_ge_six 𝒦 ω horth hBk hnTI).2)
+              exact (nonTI_block_focal_le_one_and_nonFocal_ge_6 𝒦 ω horth hBk hnTI).2)
     have hswap : ∑ B ∈ nTI_blocks, ((nonFocalPoints 𝒦).filter (· ∈ B)).card =
         ∑ x ∈ nonFocalPoints 𝒦, (nTI_blocks.filter (x ∈ ·)).card := by
       simp_rw [Finset.card_filter]
@@ -2436,7 +2436,7 @@ theorem card_nonFocalPoints_ge_forty_four_of_span_top {H : Type*} [AddCommGroup 
               (Finset.filter_subset_filter _ (Finset.filter_subset _ _)))
         _ ≤ ∑ _B ∈ nTI_blocks, 1 := Finset.sum_le_sum (fun B hB => by
               obtain ⟨hBk, hnTI⟩ := Finset.mem_filter.mp hB
-              exact (nonTI_block_focal_le_one_and_nonFocal_ge_six 𝒦 ω horth hBk hnTI).1)
+              exact (nonTI_block_focal_le_one_and_nonFocal_ge_6 𝒦 ω horth hBk hnTI).1)
         _ = nTI_blocks.card := by simp
     omega
   have h𝒜zero_ge3 : 3 ≤ 𝒜zero.card := by omega
@@ -2458,9 +2458,9 @@ theorem card_nonFocalPoints_ge_forty_four_of_span_top {H : Type*} [AddCommGroup 
   have hU₀_le3 : Module.finrank (ZMod 2) U₀ ≤ 3 := by
     have h1 := finrank_subspaceOrth_add_finrank ω hrad U₀
     have h2 := Submodule.finrank_mono hU₀_le_orth
-    rw [𝒦.dim_eq_six] at h1
+    rw [𝒦.dim_eq_6] at h1
     omega
-  obtain ⟨W, hU₀W, hW3⟩ := exists_subspace_finrank_eq_of_le U₀ hU₀_le3 (by rw [𝒦.dim_eq_six]; decide)
+  obtain ⟨W, hU₀W, hW3⟩ := exists_subspace_finrank_eq_of_le U₀ hU₀_le3 (by rw [𝒦.dim_eq_6]; decide)
   have h𝒜zero_W : ∀ q ∈ 𝒜zero, q ∈ W := fun q hq => hU₀W (Submodule.subset_span hq)
   have hTI_ge : 2 * 𝒜zero.card + 6 ≤ TI_blocks.card := by
     by_cases hW_blk : W ∈ 𝒦.blocks
@@ -2516,17 +2516,17 @@ theorem card_nonFocalPoints_ge_forty_four_of_span_top {H : Type*} [AddCommGroup 
         rw [← hcard_u]
         exact Finset.card_le_card hsub
       omega
-    · exact ti_blocks_ge_two_mul_add_six_of_not_mem_blocks 𝒦 ω 𝒜zero
+    · exact ti_blocks_ge_2_mul_add_6_of_not_mem_blocks 𝒦 ω 𝒜zero
         (fun q hq => Finset.mem_filter.mp hq) h𝒜zero_ge3 W hW3 hW_blk h𝒜zero_W
   omega
 
 /-- Dual `β`-flat corollary of Theorem 5.7: when `focalPoints 𝒦` spans `H`, `(betaFlats 𝒦).card ≤ 19`. -/
-theorem card_betaFlats_le_nineteen_of_span_top {H : Type*} [AddCommGroup H]
+theorem card_betaFlats_le_19_of_span_top {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H)
     (hspan : Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H) = ⊤) :
     (betaFlats 𝒦).card ≤ 19 := by
-  have h44 := card_nonFocalPoints_ge_forty_four_of_span_top 𝒦 hspan
+  have h44 := card_nonFocalPoints_ge_44_of_span_top 𝒦 hspan
   have hsum := card_nonFocalPoints_add_card_betaFlats 𝒦
   omega
 

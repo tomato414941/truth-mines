@@ -3,7 +3,7 @@ import TruthMines.BinaryQFanoAlphaBounds.SymplecticPolarityBound
 /-!
 # Reduction to marked stars
 
-Choose at least twelve focal points. Their supporting linear forms are symmetric on
+Choose at least 12 focal points. Their supporting linear forms are symmetric on
 this set, hence induce an alternating form on its span. Choose a pair where
 the pairing is one. Keeping the two supporting hyperplanes fixed leaves
 only a four-dimensional change of coordinates.
@@ -121,7 +121,7 @@ private theorem span_form (A : Finset Coord) (f : Coord → (Coord →ₗ[ZMod 2
 
 private noncomputable def transport (K : HyperplaneSection H) (e : Coord ≃ₗ[ZMod 2] H) :
     HyperplaneSection Coord where
-  dim_eq_six := e.finrank_eq.trans K.dim_eq_six
+  dim_eq_6 := e.finrank_eq.trans K.dim_eq_6
   blocks := K.blocks.image (Submodule.map e.symm.toLinearMap)
   block_finrank := by
     intro B hB
@@ -149,7 +149,7 @@ private noncomputable def transport (K : HyperplaneSection H) (e : Coord ≃ₗ[
 private noncomputable def row (K : HyperplaneSection H) (x : H) : H →ₗ[ZMod 2] ZMod 2 :=
   if hx : x ∈ focalPoints K then
     linearFormOfHyperplane (F := betaFlatOfFocus K hx)
-      (by rw [(betaFlatOfFocus_spec K hx).1, K.dim_eq_six])
+      (by rw [(betaFlatOfFocus_spec K hx).1, K.dim_eq_6])
   else 0
 
 private lemma row_ker (K : HyperplaneSection H) {x : H} (hx : x ∈ focalPoints K) :
@@ -192,9 +192,9 @@ private theorem exists_pair (K : HyperplaneSection H) (S : Finset H)
     by_contra! hlt
     have := Nat.pow_le_pow_right (n := 2) (by decide) (show Module.finrank (ZMod 2) F ≤ 3 by omega)
     omega
-  have hbound := card_hyperplanes_containing_le (n := 5) K.dim_eq_six F
+  have hbound := card_hyperplanes_containing_le (n := 5) K.dim_eq_6 F
   have hm : S.card ≤ 2 ^ (6 - Module.finrank (ZMod 2) F) - 1 := by
-    rw [K.dim_eq_six] at hbound
+    rw [K.dim_eq_6] at hbound
     refine le_trans (Finset.card_le_card_of_injOn (fun x => LinearMap.ker (row K x)) ?_ ?_) hbound
     · intro x hx
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_, ?_⟩
@@ -225,7 +225,7 @@ private lemma row_star (K : HyperplaneSection H) (e : Coord ≃ₗ[ZMod 2] H)
       obtain ⟨z, rfl⟩ := e.surjective y
       exact LinearMap.congr_fun h z
     have hd := hβ.1
-    rw [← row_ker K hx, hz, LinearMap.ker_zero, finrank_top, K.dim_eq_six] at hd
+    rw [← row_ker K hx, hz, LinearMap.ker_zero, finrank_top, K.dim_eq_6] at hd
     contradiction
   · intro B hB hxB
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hB
@@ -247,7 +247,7 @@ theorem marked_bound (cert : StarBounds) (K : HyperplaneSection H) (S : Finset H
     intro x hx
     rw [← LinearMap.mem_ker, row_ker K hx]
     exact (betaFlatOfFocus_spec K hx).2.2.1
-  obtain ⟨e, heP, heQ, ha, hb⟩ := coordinates K.dim_eq_six p q (row K p) (row K q)
+  obtain ⟨e, heP, heQ, ha, hb⟩ := coordinates K.dim_eq_6 p q (row K p) (row K q)
     (hdiag p (hS hp)) hpq ((row_symm K (hS hq) (hS hp)).trans hpq) (hdiag q (hS hq))
   let A := S.image e.symm
   let f := fun x => (row K (e x)).comp e.toLinearMap
@@ -295,11 +295,11 @@ theorem spanning_bound (cert : StarBounds) (K : HyperplaneSection H)
 /-- The upper bound and the kernel-checked example attaining it. -/
 theorem sharp_section_bound (cert : StarBounds) (K : HyperplaneSection H) :
     (betaFlats K).card ≤ 15 ∧ 48 ≤ (nonFocalPoints K).card ∧
-    (betaFlats fortyEightHyperplaneSection).card = 15 := by
+    (betaFlats witness48HyperplaneSection).card = 15 := by
   have hf := focal_bound cert K
   rw [card_betaFlats_eq_card_focalPoints]
   have hsum := card_nonFocalPoints_add_card_focalPoints K
-  exact ⟨hf, by omega, fortyEightHyperplaneSection_betaFlats_and_nonFocalPoints.1⟩
+  exact ⟨hf, by omega, witness48HyperplaneSection_betaFlats_and_nonFocalPoints.1⟩
 
 end AnchoredStars
 
