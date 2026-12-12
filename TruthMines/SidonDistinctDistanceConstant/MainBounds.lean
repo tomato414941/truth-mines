@@ -10,23 +10,25 @@ public import TruthMines.SidonDistinctDistanceConstant.UpperBoundCertificate
 /-!
 # Unconditional Upper and Lower Bounds on the Distinct Distance Constant
 
-Combines the pure-kernel witness-guided branch-and-bound certificate (`UpperBoundCertificate`),
+Combines the pure-kernel bitmask branch-and-bound certificate (`UpperBoundCertificate`),
 the discrete refined Lindström inequality and two-block telescoping tail
 (`LindstromDifferenceBound`, `BranchAndBoundSoundness`), and the infinite doubling completion of
 Kleinwaks's prefix (`DoublingCompletionAndLowerBound`) to establish:
 
 * **Summability and universal upper bound for all positive Sidon sets**
   (`summable_and_sidonReciprocalSum_le`): every finite or infinite positive Sidon set `S ⊆ ℕ⁺`
-  has summable reciprocals satisfying `∑'_{s ∈ S} 1 / s ≤ 2189998999999 / 10^{12} < 219 / 100`.
+  has summable reciprocals satisfying `∑'_{s ∈ S} 1 / s ≤ 2183998999999 / 10^{12} < 273 / 125 = 2.184`.
 * **Upper bound on the Distinct Distance Constant**
-  (`distinctDistanceConstant_lt_219_div_100`):
-  `distinctDistanceConstant ≤ 2189998999999 / 10^{12} < 219 / 100 = 2.19`,
-  improving Yovanof and Taylor (*Comput. Math. Appl.* 39, 2000, `< 2.24732646`) and Riblet and
-  Schehr (`arXiv:2505.20851v2`, April 2026, Theorem 5.1, `≤ 2.247307`) by more than `0.0573` and
-  closing over two-thirds (`66.79%`) of the open interval `(2.1615001, 2.247307]`.
-* **Certified lower bound and infinite-witness enclosure**
+  (`distinctDistanceConstant_lt_273_div_125`):
+  `distinctDistanceConstant ≤ 2183998999999 / 10^{12} < 273 / 125 = 2.184`,
+  improving the prior certified bound `< 219 / 100 = 2.19` as well as Yovanof and Taylor
+  (*Comput. Math. Appl.* 39, 2000, `< 2.24732646`) and Riblet and Schehr
+  (`arXiv:2505.20851v2`, Theorem 5.1, `≤ 2.247307`) by more than `0.0633`, closing `73.79%`
+  of the open interval `(2.1615001, 2.247307]`.
+* **Certified initial prefix lower bound**
   (`distinctDistanceConstant_gt_lower_bound`):
-  `43201 / 20000 = 2.16005 < distinctDistanceConstant` (in particular `54 / 25 = 2.16 < DDC`).
+  `43201 / 20000 = 2.16005 < distinctDistanceConstant` (sharpened further to
+  `2161546498 / 10^9 = 2.161546498 < distinctDistanceConstant` in `ReciprocalLowerBound`).
 -/
 
 @[expose] public section
@@ -35,22 +37,22 @@ set_option autoImplicit false
 
 namespace TruthMines.SidonDistinctDistanceConstant
 
-/-- Every positive Sidon `Finset F` has reciprocal sum at most `2189998999999 / 10^{12}`. -/
+/-- Every positive Sidon `Finset F` has reciprocal sum at most `2183998999999 / 10^{12}`. -/
 theorem finsetReciprocalSum_le_certified_bound (F : Finset ℕ) (hF : IsPositiveSidonFinset F) :
-    finsetReciprocalSum F ≤ (2189998999999 : ℝ) / (1000000000000 : ℝ) := by
-  have hraw := finsetReciprocalSum_le_of_verifyCompactTree
+    finsetReciprocalSum F ≤ (2183998999999 : ℝ) / (1000000000000 : ℝ) := by
+  have hraw := finsetReciprocalSum_le_of_verifyMaskTree
     (by unfold sidonUpperTargetScaled; omega)
     sidonLindstromTable_valid sidonTailTable_valid sidonUpperCertTree_valid F hF
   simpa [sidonUpperTargetScaled, certScale] using hraw
 
 /-- Every positive Sidon set `S ⊆ ℕ⁺` (finite or infinite) has summable reciprocals bounded above
-by `2189998999999 / 10^{12}`. -/
+by `2183998999999 / 10^{12}`. -/
 theorem summable_and_sidonReciprocalSum_le {S : Set ℕ} (hS : IsPositiveSidonSet S) :
     Summable (fun s : S => (1 : ℝ) / (s.1 : ℝ)) ∧
-      sidonReciprocalSum S ≤ (2189998999999 : ℝ) / (1000000000000 : ℝ) := by
+      sidonReciprocalSum S ≤ (2183998999999 : ℝ) / (1000000000000 : ℝ) := by
   classical
   have hfin_le : ∀ u : Finset S,
-      ∑ s ∈ u, (1 : ℝ) / (s.1 : ℝ) ≤ (2189998999999 : ℝ) / (1000000000000 : ℝ) := by
+      ∑ s ∈ u, (1 : ℝ) / (s.1 : ℝ) ≤ (2183998999999 : ℝ) / (1000000000000 : ℝ) := by
     intro u
     let F : Finset ℕ := u.image Subtype.val
     have hinj : Set.InjOn (Subtype.val : S → ℕ) (u : Set S) := fun _ _ _ _ h => Subtype.ext h
@@ -105,7 +107,7 @@ theorem sidonReciprocalSum_kleinwaksInfiniteSidonSet_gt :
 
 private theorem sidonReciprocalValues_bddAbove :
     BddAbove { x : ℝ | ∃ S : Set ℕ, IsPositiveSidonSet S ∧ x = sidonReciprocalSum S } := by
-  refine ⟨(2189998999999 : ℝ) / (1000000000000 : ℝ), ?_⟩
+  refine ⟨(2183998999999 : ℝ) / (1000000000000 : ℝ), ?_⟩
   rintro x ⟨S, hS, rfl⟩
   exact (summable_and_sidonReciprocalSum_le hS).2
 
@@ -114,32 +116,38 @@ private theorem sidonReciprocalValues_nonempty :
   ⟨sidonReciprocalSum kleinwaksInfiniteSidonSet,
     kleinwaksInfiniteSidonSet, isPositiveSidonSet_kleinwaksInfiniteSidonSet.1, rfl⟩
 
-/-- Certified rational upper bound `distinctDistanceConstant ≤ 2189998999999 / 10^{12}`. -/
+/-- Certified rational upper bound `distinctDistanceConstant ≤ 2183998999999 / 10^{12}`. -/
 theorem distinctDistanceConstant_le_certified_bound :
-    distinctDistanceConstant ≤ (2189998999999 : ℝ) / (1000000000000 : ℝ) := by
+    distinctDistanceConstant ≤ (2183998999999 : ℝ) / (1000000000000 : ℝ) := by
   unfold distinctDistanceConstant
   refine csSup_le sidonReciprocalValues_nonempty ?_
   rintro x ⟨S, hS, rfl⟩
   exact (summable_and_sidonReciprocalSum_le hS).2
 
-/-- **Main Upper-Bound Theorem**:
-The Distinct Distance Constant satisfies `distinctDistanceConstant < 219 / 100 = 2.19`,
-strictly improving Riblet–Schehr (`arXiv:2505.20851v2`, April 2026, `≤ 2.247307`) and
-Yovanof–Taylor (2000, `< 2.24732646`) by more than `0.0573`. -/
+/-- **Sharpened Main Upper-Bound Theorem**:
+The Distinct Distance Constant satisfies `distinctDistanceConstant < 273 / 125 = 2.184`,
+strictly improving the prior `< 219 / 100 = 2.19` bound as well as Riblet–Schehr
+(`arXiv:2505.20851v2`, `≤ 2.247307`) and Yovanof–Taylor (2000, `< 2.24732646`) by more than `0.0633`. -/
+theorem distinctDistanceConstant_lt_273_div_125 :
+    distinctDistanceConstant < (273 : ℝ) / 125 := by
+  have hle := distinctDistanceConstant_le_certified_bound
+  have hlt : (2183998999999 : ℝ) / (1000000000000 : ℝ) < (273 : ℝ) / 125 := by norm_num
+  exact lt_of_le_of_lt hle hlt
+
+/-- Corollary preserving the `< 219 / 100 = 2.19` bound. -/
 theorem distinctDistanceConstant_lt_219_div_100 :
     distinctDistanceConstant < (219 : ℝ) / 100 := by
-  have hle := distinctDistanceConstant_le_certified_bound
-  have hlt : (2189998999999 : ℝ) / (1000000000000 : ℝ) < (219 : ℝ) / 100 := by norm_num
-  exact lt_of_le_of_lt hle hlt
+  have h := distinctDistanceConstant_lt_273_div_125
+  linarith
 
 /-- Strict improvement over `224 / 100 = 2.240` and Riblet–Schehr's `2247307 / 1000000`. -/
 theorem distinctDistanceConstant_lt_riblet_schehr :
     distinctDistanceConstant < (224 : ℝ) / 100 ∧
       distinctDistanceConstant < (2247307 : ℝ) / 1000000 := by
-  have hmain := distinctDistanceConstant_lt_219_div_100
+  have hmain := distinctDistanceConstant_lt_273_div_125
   constructor <;> linarith
 
-/-- **Certified Lower-Bound Theorem**:
+/-- **Certified Initial Lower-Bound Theorem**:
 `43201 / 20000 = 2.16005 < distinctDistanceConstant` (in particular `54 / 25 = 2.16 < DDC`). -/
 theorem distinctDistanceConstant_gt_lower_bound :
     (43201 : ℝ) / 20000 < distinctDistanceConstant ∧
@@ -164,7 +172,7 @@ theorem distinctDistanceConstant_eq_sSup_finset :
     ⟨finsetReciprocalSum kleinwaksInitialFinset,
       kleinwaksInitialFinset, isPositiveSidonFinset_kleinwaksInitialFinset, rfl⟩
   have hfin_bdd : BddAbove finValues := by
-    refine ⟨(2189998999999 : ℝ) / (1000000000000 : ℝ), ?_⟩
+    refine ⟨(2183998999999 : ℝ) / (1000000000000 : ℝ), ?_⟩
     rintro x ⟨F, hF, rfl⟩
     exact finsetReciprocalSum_le_certified_bound F hF
   apply le_antisymm
