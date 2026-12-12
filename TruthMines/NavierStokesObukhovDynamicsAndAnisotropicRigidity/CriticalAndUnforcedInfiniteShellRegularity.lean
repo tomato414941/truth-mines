@@ -6,42 +6,32 @@ import Mathlib.Topology.Sequences
 import TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity.SuperLacunaryGlobalRegularityAndThreshold
 
 /-!
-# Critical & Super-Threshold `K = ∞` Global Regularity (`b ≥ α / 2`) and Unforced Window Smoothing (`α < 2 b + 1`)
+# Critical & Super-Threshold `K = ∞` Global Regularity (`b ≥ α / 2`) on Double-Exponential Scales
 
-Pure-kernel Lean 4 theorems advancing the theory of the infinite-shell (`K = ∞`) viscous Obukhov
-shell system on double-exponential frequency scales `N_k = N₀^(b^k)` (cf. Stan Palasek,
-*Finite-time blow-up in an elementary model of the 3D Navier–Stokes equations*,
-`arXiv:2605.13827v1`, May 2026):
+Pure-kernel Lean 4 theorems on the infinite-shell (`K = ∞`) viscous Obukhov shell system on
+double-exponential frequency scales `N_k = N₀^(b^k)` (cf. Stan Palasek, *Finite-time blow-up in an
+elementary model of the 3D Navier–Stokes equations*, `arXiv:2605.13827v1`, May 2026):
 
-1. **Global `[0, ∞)` Existence, Uniqueness, and `𝒞^∞` Regularity Across All `b ≥ α / 2`, Including
-   the Critical Energy-Supercritical Boundary `b = α / 2` (`α = 2 b > 2`)**
-   (`doubleExp_infinite_shell_global_unique_smooth_solution_of_alpha_le_2b`):
-   - At `b = α / 2`, `N_{k-1}^α = N_k²` is scale-critical against viscous dissipation `ν N_k²`, so
-     subcritical Young absorption (`superLacunaryGrowthCeiling`) diverges to `+∞`.
-   - Using a **Cesàro enstrophy-depletion tail-energy Lyapunov functional** over shells
-     `j ∈ {M + 1, …, 2 M}`, we prove `K`-uniform high-shell kinetic energy smallness
-     `R_{2M}(t) ≤ ν² / 8` (`|X_m(t)| ≤ ν / 2` for all `m ≥ 2 M`), absorbing critical high-shell
-     stretching into `(ν / 2) N_{m+1}^{2s+2} X_{m+1}²` with zero loss.
-   - Combining radially retracted Picard–Lindelöf global Galerkin solvability, countable-product
-     Tychonoff–Arzelà–Ascoli `K → ∞` compactness, finite-cutoff Grönwall uniqueness in `𝒞^{α+1}`,
-     and `[0, n + 1]` gluing establishes a **unique global `[0, ∞)` `𝒞^∞` solution** of the forced
-     `K = ∞` viscous Obukhov ODE for arbitrary-sign, arbitrarily large `𝒞^∞` initial data and any
-     continuous locally uniformly smooth forcing `f` (closing the `b = α / 2` phase boundary and
-     settling Palasek Fig. 1 Footnote 2's smooth-forcing conjecture throughout `b ≥ α / 2`).
-2. **Instantaneous Gaussian-in-Frequency Smoothing & Uniform Unforced-Window Obstruction Across All
-   `α < 2 b + 1` (`b > (α - 1) / 2`)**
-   (`doubleExp_infinite_shell_unforced_window_gevrey_smoothing_of_alpha_lt_2b_add_1`,
-   `no_uniform_unforced_window_for_nonneg_viscous_blowup_of_alpha_lt_2b_add_1`,
-   `not_unforced_nonneg_viscous_doubleExp_blowup_of_alpha_lt_2b_add_1`):
-   - Along any nonnegative (`X_k ≥ 0`) `C¹` `K = ∞` trajectory on `[t₁, T_*]` (`t₁ < T_*`) with
-     finite initial kinetic energy at `t₁` and `f_k(t) ≤ 0` (in particular `f ≡ 0`), single-shell
-     enstrophy integration and an integrating-factor bound prove instantaneous Gaussian-in-frequency
-     decay `0 ≤ X_k(T_*) ≤ √(2 E₀) exp(-(ν (T_* - t₁) / 2) N_k²)` for `k ≥ k_*` (hence
-     `X(T_*) ∈ 𝒞^∞` even from rough `ℓ²` data at `t₁`) whenever `α < 2 b + 1`.
-   - Rules out any uniform pre-blowup unforced window `[T_* - δ, T_*]` (`δ > 0`) for nonnegative
-     blow-up solutions in `max(1, (α - 1)/2) < b < α / 2` (proving `inf_k δ_k = 0` in Palasek's
-     Theorem 1.3 is unavoidable) and reduces the unforced nonnegative blow-up problem strictly to
-     the hyper-supercritical remainder `α ≥ 2 b + 1` (`α > 3`, `1 < b ≤ (α - 1) / 2`).
+- **Global `[0, ∞)` Existence, Uniqueness, and `𝒞^∞` Regularity Across `b ≥ α / 2`, Closing the
+  Critical Energy-Supercritical Phase Boundary `b = α / 2` (`α = 2 b > 2`)**
+  (`doubleExp_infinite_shell_global_unique_smooth_solution_of_alpha_le_2b`):
+  - In `arXiv:2605.13827v1` §3.1 Eq. (10), Palasek's forced viscous blow-up requires choosing
+    `β` with `max{2 b, α - s} < β < α`, i.e. strictly `b ∈ (1, α / 2)` (`α > 2`), leaving the
+    critical boundary `b = α / 2` (`α = 2 b > 2`) undecided. At `b = α / 2`, `N_{k-1}^α = N_k²` is
+    scale-critical against viscous dissipation `ν N_k²`, so naive subcritical Young absorption
+    fails for large initial data (`|A| + 1 > ν`).
+  - Using a **Cesàro enstrophy-depletion tail-energy Lyapunov functional** over shells
+    `j ∈ {M + 1, …, 2 M}`, we prove `K`-uniform high-shell kinetic energy smallness
+    `R_{2M}(t) ≤ ν² / 8` (`|X_m(t)| ≤ ν / 2` for all `m ≥ 2 M`), absorbing critical high-shell
+    stretching into `(ν / 2) N_{m+1}^{2s+2} X_{m+1}²` with zero loss.
+  - Combining radially retracted Picard–Lindelöf global Galerkin solvability, countable-product
+    Tychonoff–Arzelà–Ascoli `K → ∞` compactness, finite-cutoff Grönwall uniqueness in `𝒞^{α+1}`,
+    and `[0, n + 1]` gluing establishes a **unique global `[0, ∞)` `𝒞^∞` solution** of the forced
+    `K = ∞` viscous Obukhov ODE for arbitrary-sign, arbitrarily large `𝒞^∞` initial data and any
+    continuous locally uniformly smooth forcing `f` across `0 < α ≤ 2 b` (in particular at the
+    critical phase boundary `b = α / 2`; for the standard dyadic scale `N_k = λ^k` of Palasek
+    Figure 1 Footnote `*` and arbitrary-sign unforced / Gevrey-forced global regularity across
+    `0 < α < 2 b + 1`, see `DyadicAndArbitrarySignGlobalRegularity.lean`).
 -/
 
 set_option autoImplicit false
@@ -288,7 +278,7 @@ theorem doubleExpScale_prev_rpow_le_sq_of_alpha_le_2b
     have hb_pos : 0 < b := lt_trans zero_lt_one hb
     rw [div_le_iff₀ hb_pos]
     push_cast; linarith
-  exact Real.rpow_le_rpow_of_exponent_le (S.one_lt j).le hdiv
+  exact Real.rpow_le_rpow_of_exponent_le (S.one_le j) hdiv
 
 /-- Exact differentiated tail kinetic energy balance for any `1 ≤ j ≤ K`: subtracting the `(j - 1)`
 prefix energy from the full `K`-Galerkin energy isolates the single boundary flux
@@ -1561,7 +1551,7 @@ theorem doubleExp_infinite_shell_smooth_solution_on_Icc_of_alpha_le_2b
     unfold shellBesovTerm at hb1
     rw [Real.rpow_one] at hb1
     have h1 : 1 * |f t k| ≤ S.N k * |f t k| :=
-      mul_le_mul_of_nonneg_right (S.one_lt k).le (abs_nonneg _)
+      mul_le_mul_of_nonneg_right (S.one_le k) (abs_nonneg _)
     linarith
   let Lip : ℕ → ℝ := fun k =>
     ν * (S.N k) ^ 2 * R_amp + (S.N (k - 1)) ^ α * R_amp ^ 2 + (S.N k) ^ α * R_amp ^ 2 + M_f1
@@ -1990,7 +1980,9 @@ theorem doubleExp_infinite_shell_smooth_solution_on_Icc_of_alpha_le_2b
     obtain ⟨B_s, hBs_nn, hBs⟩ := hX_sol_besov s hs
     exact ⟨B_s, hBs_nn, hBs t ht⟩
   · refine ⟨E_max, hEmax_ge, fun _ _ _ _ => trivial, hX_sol_en, fun hzero t ht => ?_⟩
-    have hFen_zero : F_en = 0 := by dsimp [F_en]; exact if_pos hzero
+    have hFen_zero : F_en = 0 := by
+      dsimp [F_en]; split_ifs
+      rfl
     have hEmax_eq : E_max = E₀ := by dsimp [E_max]; rw [hFen_zero, mul_zero, add_zero]
     rw [← hEmax_eq]; exact hX_sol_en t ht
 
@@ -2018,7 +2010,7 @@ theorem doubleExp_infinite_shell_uniqueness_on_Icc
       (S.N j) ^ α * |X t j| ≤ B ∧ (S.N j) ^ α * |Y t j| ≤ B ∧ |D t j| ≤ 2 * B / S.N j := by
     intro t ht j
     have hNj_pos : 0 < S.N j := S.pos j
-    have hNj_ge1 : 1 ≤ S.N j := (S.one_lt j).le
+    have hNj_ge1 : 1 ≤ S.N j := (S.one_le j)
     have hα_ge1 : 1 ≤ (S.N j) ^ α := Real.one_le_rpow hNj_ge1 hα
     have hpow_split : (S.N j) ^ (α + 1) = (S.N j) ^ α * S.N j :=
       Real.rpow_add_one hNj_pos.ne' α
@@ -2525,421 +2517,5 @@ theorem infiniteObukhov_prefix_shellEnergy_hasDerivAt (S : ScaleSequence) (ν α
     dsimp [f_mod]; split_ifs <;> ring
   rw [hexp, Finset.sum_ite_eq' (Finset.range (K + 1)) K]
   simp only [hmem, ↓reduceIte]; ring
-
-/-- **Instantaneous Gaussian-in-Frequency `𝒞^∞` Smoothing on Unforced / Nonpositively-Forced Windows
-Across All `α < 2 b + 1` (`b > (α - 1) / 2`)**:
-along any nonnegative (`X_k(t) ≥ 0`) `C¹` solution of the full `K = ∞` viscous Obukhov ODE on
-`[t₁, T_*]` (`t₁ < T_*`) with finite initial kinetic energy `HasInfiniteShellEnergyBound E₀ (X t₁)`
-(requiring no initial smoothness beyond `ℓ²`) and nonpositive forcing `f_k(t) ≤ 0` (in particular
-`f ≡ 0`), whenever `α < 2 b + 1`:
-1. `HasInfiniteShellEnergyBound E₀ (X t)` holds throughout `[t₁, T_*]`;
-2. At `T_*`, high shells obey explicit Gaussian-in-frequency decay
-   `X_k(T_*) ≤ √(2 E₀) exp(-(ν (T_* - t₁) / 2) N_k²)` for all `k ≥ k_*`;
-3. `X(T_*) ∈ 𝒞^∞` (`InShellSmooth S (X T_*)`) and `ℰ_{s,K}(X(T_*))` is uniformly bounded in `K` for
-   every `s > 0`. -/
-theorem doubleExp_infinite_shell_unforced_window_gevrey_smoothing_of_alpha_lt_2b_add_1
-    {N₀ b ν α E₀ t₁ T_star : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (hν : 0 < ν)
-    (_hα : 0 < α) (hα2b1 : α < 2 * b + 1) (hE₀ : 0 ≤ E₀) (ht : t₁ < T_star)
-    (X f : ℝ → ℕ → ℝ)
-    (hODE : ∀ t ∈ Set.Icc t₁ T_star, ∀ k : ℕ,
-      HasDerivAt (fun τ => X τ k)
-        (obukhovInfinitePhysicalRHS (doubleExpScale N₀ b hN₀ hb) ν α (X t) (f t) k) t)
-    (hX_nn : ∀ t ∈ Set.Icc t₁ T_star, ∀ k : ℕ, 0 ≤ X t k)
-    (hf_np : ∀ t ∈ Set.Icc t₁ T_star, ∀ k : ℕ, f t k ≤ 0)
-    (hE_init : HasInfiniteShellEnergyBound E₀ (X t₁)) :
-    let S := doubleExpScale N₀ b hN₀ hb
-    (∀ t ∈ Set.Icc t₁ T_star, HasInfiniteShellEnergyBound E₀ (X t)) ∧
-    (∃ k_star : ℕ, ∀ k ≥ k_star,
-      X T_star k ≤ Real.sqrt (2 * E₀) * Real.exp (-(ν * (T_star - t₁) / 2) * (S.N k) ^ 2)) ∧
-    InShellSmooth S (X T_star) ∧
-    (∀ s > (0 : ℝ), ∃ H_s ≥ (0 : ℝ), ∀ K : ℕ, shellSobolevEnergy S s K (X T_star) ≤ H_s) := by
-  dsimp only
-  let S := doubleExpScale N₀ b hN₀ hb
-  have hΔt : 0 < T_star - t₁ := sub_pos.mpr ht
-  -- Continuous clamped extension X_cl j τ = X (clampIcc t₁ T_star τ) j on ℝ
-  have hX_contOn : ∀ j : ℕ, ContinuousOn (fun t => X t j) (Set.Icc t₁ T_star) := by
-    intro j t ht_mem
-    exact (hODE t ht_mem j).continuousAt.continuousWithinAt
-  let X_cl : ℕ → ℝ → ℝ := fun j τ => X (clampIcc t₁ T_star τ) j
-  have hX_cl_cont : ∀ j : ℕ, Continuous (X_cl j) := fun j =>
-    (hX_contOn j).comp_continuous (continuous_clampIcc t₁ T_star)
-      (fun τ => clampIcc_mem_Icc ht.le τ)
-  have hX_cl_nn : ∀ (j : ℕ) (τ : ℝ), 0 ≤ X_cl j τ := fun j τ =>
-    hX_nn _ (clampIcc_mem_Icc ht.le τ) j
-  -- Step 1: Prefix energy monotonicity + single-shell integrated enstrophy on [t₁, T_star]
-  have hE_and_L2 : ∀ (j : ℕ), ∀ t ∈ Set.Icc t₁ T_star,
-      shellEnergy j (X t) ≤ E₀ ∧
-      ∫ τ in t₁..t, (X_cl j τ) ^ 2 ≤ E₀ / (ν * (S.N j) ^ 2) := by
-    intro j
-    let g_j : ℝ → ℝ := fun τ => (X_cl j τ) ^ 2
-    have hg_cont : Continuous g_j := (hX_cl_cont j).pow 2
-    let F_j : ℝ → ℝ := fun t => ∫ τ in t₁..t, g_j τ
-    let Φ_j : ℝ → ℝ := fun t => shellEnergy j (X t) + ν * (S.N j) ^ 2 * F_j t
-    have hΦ_deriv : ∀ t ∈ Set.Icc t₁ T_star, ∃ d : ℝ, HasDerivAt Φ_j d t ∧ d ≤ 0 := by
-      intro t ht_mem
-      have hEd := infiniteObukhov_prefix_shellEnergy_hasDerivAt S ν α j X f t (hODE t ht_mem)
-      have hFd : HasDerivAt F_j (g_j t) t :=
-        intervalIntegral.integral_hasDerivAt_right (hg_cont.intervalIntegrable t₁ t)
-          (hg_cont.stronglyMeasurableAtFilter volume (𝓝 t)) hg_cont.continuousAt
-      refine ⟨_, hEd.add (hFd.const_mul (ν * (S.N j) ^ 2)), ?_⟩
-      have hgj_eq : g_j t = (X t j) ^ 2 := by
-        dsimp [g_j, X_cl]; rw [clampIcc_eq_of_mem ht_mem]
-      rw [hgj_eq]
-      have hsingle_enst : (S.N j) ^ 2 * (X t j) ^ 2 ≤ shellEnstrophy S j (X t) := by
-        unfold shellEnstrophy
-        exact Finset.single_le_sum (fun m _ => mul_nonneg (sq_nonneg (S.N m)) (sq_nonneg (X t m)))
-          (Finset.mem_range.mpr (Nat.lt_succ_self j))
-      have hbdy_nn : 0 ≤ (S.N j) ^ α * X t j * (X t (j + 1)) ^ 2 :=
-        mul_nonneg (mul_nonneg (Real.rpow_pos_of_pos (S.pos j) α).le (hX_nn t ht_mem j))
-          (sq_nonneg _)
-      have hforce_np : ∑ k ∈ Finset.range (j + 1), X t k * f t k ≤ 0 :=
-        Finset.sum_nonpos fun k _ =>
-          mul_nonpos_of_nonneg_of_nonpos (hX_nn t ht_mem k) (hf_np t ht_mem k)
-      have hν_enst := mul_le_mul_of_nonneg_left hsingle_enst hν.le
-      linarith
-    have hanti : AntitoneOn Φ_j (Set.Icc t₁ T_star) := by
-      have hcont : ContinuousOn Φ_j (Set.Icc t₁ T_star) := by
-        intro t ht_mem; rcases hΦ_deriv t ht_mem with ⟨d, hd, _⟩
-        exact hd.continuousAt.continuousWithinAt
-      have hdiff : DifferentiableOn ℝ Φ_j (interior (Set.Icc t₁ T_star)) := by
-        intro t ht_mem; rcases hΦ_deriv t (interior_subset ht_mem) with ⟨d, hd, _⟩
-        exact hd.differentiableAt.differentiableWithinAt
-      refine antitoneOn_of_deriv_nonpos (convex_Icc t₁ T_star) hcont hdiff ?_
-      intro t ht_mem; rcases hΦ_deriv t (interior_subset ht_mem) with ⟨d, hd, hd_le⟩
-      rw [hd.deriv]; exact hd_le
-    intro t ht_mem
-    have hle := hanti ⟨le_rfl, ht.le⟩ ht_mem ht_mem.1
-    have hΦ_t1 : Φ_j t₁ = shellEnergy j (X t₁) := by
-      dsimp [Φ_j, F_j]; rw [intervalIntegral.integral_same, mul_zero, add_zero]
-    rw [hΦ_t1] at hle
-    have hF_nn : 0 ≤ F_j t :=
-      intervalIntegral.integral_nonneg ht_mem.1 (fun τ _ => sq_nonneg _)
-    have hEt_nn : 0 ≤ shellEnergy j (X t) := shellEnergy_nonneg j (X t)
-    have hEt1 : shellEnergy j (X t₁) ≤ E₀ := hE_init j
-    have h1 : shellEnergy j (X t) ≤ E₀ := by
-      dsimp [Φ_j] at hle
-      have : 0 ≤ ν * (S.N j) ^ 2 * F_j t := mul_nonneg (by positivity) hF_nn
-      linarith
-    have h2 : F_j t ≤ E₀ / (ν * (S.N j) ^ 2) := by
-      rw [le_div_iff₀ (mul_pos hν (pow_pos (S.pos j) 2))]
-      dsimp [Φ_j] at hle
-      linarith
-    exact ⟨h1, h2⟩
-  have hE_traj : ∀ t ∈ Set.Icc t₁ T_star, HasInfiniteShellEnergyBound E₀ (X t) :=
-    fun t ht_mem K => (hE_and_L2 K t ht_mem).1
-  have hmode_le : ∀ t ∈ Set.Icc t₁ T_star, ∀ k : ℕ, X t k ≤ Real.sqrt (2 * E₀) := by
-    intro t ht_mem k
-    have habs := le_trans (abs_mode_le_sqrt_two_mul_shellEnergy (le_rfl : k ≤ k) (X t))
-      (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (hE_traj t ht_mem k) two_pos.le))
-    exact le_trans (le_abs_self _) habs
-  -- Step 2: Single-shell L¹_t integral bound via AM-GM inside the interval integral
-  have hL1_bound : ∀ (j : ℕ), ∀ t ∈ Set.Icc t₁ T_star,
-      ∫ τ in t₁..t, X_cl j τ ≤ (1 / S.N j) * Real.sqrt (E₀ * (t - t₁) / ν) := by
-    intro j t ht_mem
-    rcases eq_or_lt_of_le ht_mem.1 with rfl | ht_gt
-    · rw [intervalIntegral.integral_same, sub_self, mul_zero, zero_div, Real.sqrt_zero, mul_zero]
-    · rcases eq_or_lt_of_le hE₀ with rfl | hE₀_pos
-      · -- E₀ = 0 implies X_cl j ≡ 0
-        have hzero_fn : ∀ τ : ℝ, X_cl j τ = 0 := by
-          intro τ
-          have hm := clampIcc_mem_Icc ht.le τ
-          have hle0 := hmode_le _ hm j
-          rw [mul_zero, Real.sqrt_zero] at hle0
-          exact le_antisymm hle0 (hX_cl_nn j τ)
-        have hfn : X_cl j = fun _ => 0 := funext hzero_fn
-        rw [hfn, intervalIntegral.integral_zero, zero_mul, zero_div, Real.sqrt_zero, mul_zero]
-      · have hNj_pos : 0 < S.N j := S.pos j
-        have hdt_pos : 0 < t - t₁ := sub_pos.mpr ht_gt
-        let A : ℝ := Real.sqrt (E₀ / (ν * (S.N j) ^ 2 * (t - t₁)))
-        have hA_pos : 0 < A := Real.sqrt_pos.mpr (by positivity)
-        have hA_sq : A ^ 2 = E₀ / (ν * (S.N j) ^ 2 * (t - t₁)) :=
-          Real.sq_sqrt (by positivity)
-        have hamgm : ∀ τ ∈ Set.Icc t₁ t, X_cl j τ ≤ (X_cl j τ) ^ 2 / (2 * A) + A / 2 := by
-          intro τ _
-          have hsq : 0 ≤ (X_cl j τ - A) ^ 2 / (2 * A) := div_nonneg (sq_nonneg _) (by positivity)
-          have hexp : ((X_cl j τ) ^ 2 / (2 * A) + A / 2) - X_cl j τ =
-              (X_cl j τ - A) ^ 2 / (2 * A) := by
-            field_simp [hA_pos.ne']; ring
-          linarith
-        have hint_lhs : IntervalIntegrable (X_cl j) volume t₁ t :=
-          (hX_cl_cont j).intervalIntegrable t₁ t
-        have hint_sq : IntervalIntegrable (fun τ => (X_cl j τ) ^ 2) volume t₁ t :=
-          ((hX_cl_cont j).pow 2).intervalIntegrable t₁ t
-        have hint_rhs : IntervalIntegrable (fun τ => (X_cl j τ) ^ 2 / (2 * A) + A / 2) volume t₁ t :=
-          (hint_sq.div_const (2 * A)).add intervalIntegrable_const
-        have hmono := intervalIntegral.integral_mono_on ht_gt.le hint_lhs hint_rhs hamgm
-        rw [intervalIntegral.integral_add (hint_sq.div_const (2 * A)) intervalIntegrable_const,
-          intervalIntegral.integral_div, intervalIntegral.integral_const, smul_eq_mul] at hmono
-        have hL2 := (hE_and_L2 j t ht_mem).2
-        have hdiv_le : (∫ τ in t₁..t, (X_cl j τ) ^ 2) / (2 * A) ≤
-            (E₀ / (ν * (S.N j) ^ 2)) / (2 * A) :=
-          div_le_div_of_nonneg_right hL2 (by positivity)
-        have halg1 : (E₀ / (ν * (S.N j) ^ 2)) / (2 * A) + (t - t₁) * (A / 2) = A * (t - t₁) := by
-          have hE_eq : E₀ / (ν * (S.N j) ^ 2) = A ^ 2 * (t - t₁) := by
-            rw [hA_sq]; field_simp [hν.ne', (pow_pos hNj_pos 2).ne', hdt_pos.ne']
-          rw [hE_eq]; field_simp [hA_pos.ne']; ring
-        have halg2 : A * (t - t₁) = (1 / S.N j) * Real.sqrt (E₀ * (t - t₁) / ν) := by
-          have hlhs_nn : 0 ≤ A * (t - t₁) := by positivity
-          have hrhs_nn : 0 ≤ (1 / S.N j) * Real.sqrt (E₀ * (t - t₁) / ν) := by positivity
-          rw [← Real.sqrt_sq hlhs_nn, ← Real.sqrt_sq hrhs_nn]
-          congr 1
-          rw [mul_pow, mul_pow, hA_sq, Real.sq_sqrt (by positivity)]
-          field_simp [hν.ne', hNj_pos.ne', hdt_pos.ne']
-        linarith
-  -- Step 3: Integrating factor on shell k ≥ 1
-  have hint_factor : ∀ {k : ℕ}, 1 ≤ k →
-      X T_star k ≤
-        Real.sqrt (2 * E₀) *
-          Real.exp (-ν * (S.N k) ^ 2 * (T_star - t₁) +
-            (S.N (k - 1)) ^ (α - 1) * Real.sqrt (E₀ * (T_star - t₁) / ν)) := by
-    intro k hk1
-    let I_km1 : ℝ → ℝ := fun t => ∫ τ in t₁..t, X_cl (k - 1) τ
-    let μ : ℝ → ℝ := fun t => ν * (S.N k) ^ 2 * (t - t₁) - (S.N (k - 1)) ^ α * I_km1 t
-    let Ψ_k : ℝ → ℝ := fun t => Real.exp (μ t) * X t k
-    have hΨ_deriv : ∀ t ∈ Set.Icc t₁ T_star, ∃ d : ℝ, HasDerivAt Ψ_k d t ∧ d ≤ 0 := by
-      intro t ht_mem
-      have hId : HasDerivAt I_km1 (X_cl (k - 1) t) t :=
-        intervalIntegral.integral_hasDerivAt_right ((hX_cl_cont (k - 1)).intervalIntegrable t₁ t)
-          ((hX_cl_cont (k - 1)).stronglyMeasurableAtFilter volume (𝓝 t))
-          (hX_cl_cont (k - 1)).continuousAt
-      have hlin : HasDerivAt (fun τ => ν * (S.N k) ^ 2 * (τ - t₁)) (ν * (S.N k) ^ 2) t := by
-        simpa using ((hasDerivAt_id t).sub_const t₁).const_mul (ν * (S.N k) ^ 2)
-      have hμd : HasDerivAt μ (ν * (S.N k) ^ 2 - (S.N (k - 1)) ^ α * X_cl (k - 1) t) t :=
-        hlin.sub (hId.const_mul ((S.N (k - 1)) ^ α))
-      have hXd := hODE t ht_mem k
-      refine ⟨_, hμd.exp.mul hXd, ?_⟩
-      have hcl_eq : X_cl (k - 1) t = X t (k - 1) := by
-        dsimp [X_cl]; rw [clampIcc_eq_of_mem ht_mem]
-      rw [hcl_eq]
-      unfold obukhovInfinitePhysicalRHS
-      have hk0 : k ≠ 0 := by omega
-      simp only [hk0, ↓reduceIte]
-      have hcore :
-          Real.exp (μ t) * (ν * (S.N k) ^ 2 - (S.N (k - 1)) ^ α * X t (k - 1)) * X t k +
-            Real.exp (μ t) *
-              (-ν * (S.N k) ^ 2 * X t k + (S.N (k - 1)) ^ α * X t (k - 1) * X t k -
-                (S.N k) ^ α * (X t (k + 1)) ^ 2 + f t k) =
-          Real.exp (μ t) * (-(S.N k) ^ α * (X t (k + 1)) ^ 2 + f t k) := by ring
-      rw [hcore]
-      have hnp : -(S.N k) ^ α * (X t (k + 1)) ^ 2 + f t k ≤ 0 := by
-        have h1 : 0 ≤ (S.N k) ^ α * (X t (k + 1)) ^ 2 :=
-          mul_nonneg (Real.rpow_pos_of_pos (S.pos k) α).le (sq_nonneg _)
-        have h2 := hf_np t ht_mem k
-        linarith
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le hnp
-    have hanti : AntitoneOn Ψ_k (Set.Icc t₁ T_star) := by
-      have hcont : ContinuousOn Ψ_k (Set.Icc t₁ T_star) := by
-        intro t ht_mem; rcases hΨ_deriv t ht_mem with ⟨d, hd, _⟩
-        exact hd.continuousAt.continuousWithinAt
-      have hdiff : DifferentiableOn ℝ Ψ_k (interior (Set.Icc t₁ T_star)) := by
-        intro t ht_mem; rcases hΨ_deriv t (interior_subset ht_mem) with ⟨d, hd, _⟩
-        exact hd.differentiableAt.differentiableWithinAt
-      refine antitoneOn_of_deriv_nonpos (convex_Icc t₁ T_star) hcont hdiff ?_
-      intro t ht_mem; rcases hΨ_deriv t (interior_subset ht_mem) with ⟨d, hd, hd_le⟩
-      rw [hd.deriv]; exact hd_le
-    have hle := hanti ⟨le_rfl, ht.le⟩ ⟨ht.le, le_rfl⟩ ht.le
-    have hΨ_t1 : Ψ_k t₁ = X t₁ k := by
-      dsimp [Ψ_k, μ, I_km1]
-      rw [sub_self, mul_zero, intervalIntegral.integral_same, mul_zero, sub_zero, Real.exp_zero,
-        one_mul]
-    rw [hΨ_t1] at hle
-    have hmul := mul_le_mul_of_nonneg_left
-      (le_trans hle (hmode_le t₁ ⟨le_rfl, ht.le⟩ k)) (Real.exp_pos (-μ T_star)).le
-    have hcancel : Real.exp (-μ T_star) * (Real.exp (μ T_star) * X T_star k) = X T_star k := by
-      rw [← mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
-    dsimp [Ψ_k] at hmul
-    rw [hcancel] at hmul
-    have hexp_mono : Real.exp (-μ T_star) ≤
-        Real.exp (-ν * (S.N k) ^ 2 * (T_star - t₁) +
-          (S.N (k - 1)) ^ (α - 1) * Real.sqrt (E₀ * (T_star - t₁) / ν)) := by
-      refine Real.exp_le_exp.mpr ?_
-      dsimp [μ]
-      have hI := hL1_bound (k - 1) T_star ⟨ht.le, le_rfl⟩
-      have hm := mul_le_mul_of_nonneg_left hI (Real.rpow_pos_of_pos (S.pos (k - 1)) α).le
-      have hrpow_id : (S.N (k - 1)) ^ α * ((1 / S.N (k - 1)) * Real.sqrt (E₀ * (T_star - t₁) / ν)) =
-          (S.N (k - 1)) ^ (α - 1) * Real.sqrt (E₀ * (T_star - t₁) / ν) := by
-        have hpos := S.pos (k - 1)
-        rw [Real.rpow_sub_one hpos.ne' α]
-        field_simp [hpos.ne']
-      rw [hrpow_id] at hm
-      linarith
-    exact le_trans hmul (mul_le_mul_of_nonneg_right hexp_mono (Real.sqrt_nonneg _)) |> fun h => by
-      simpa [mul_comm] using h
-  -- Step 4: High-shell viscous dominance under α < 2 b + 1 gives Gaussian decay in N_k
-  have hb_pos : 0 < b := lt_trans zero_lt_one hb
-  let γ : ℝ := (2 * b + 1 - α) / b
-  have hγ_pos : 0 < γ := div_pos (by linarith) hb_pos
-  let c_gauss : ℝ := ν * (T_star - t₁) / 2
-  have hc_pos : 0 < c_gauss := by dsimp [c_gauss]; positivity
-  let C_amp : ℝ := Real.sqrt (E₀ * (T_star - t₁) / ν)
-  obtain ⟨M_abs, hM_abs⟩ := exists_doubleExpScale_rpow_ge hN₀ hb hγ_pos (C_amp / c_gauss)
-  let k_star : ℕ := max 1 M_abs
-  have hgauss : ∀ k ≥ k_star,
-      X T_star k ≤ Real.sqrt (2 * E₀) * Real.exp (-c_gauss * (S.N k) ^ 2) := by
-    intro k hk
-    have hk1 : 1 ≤ k := le_trans (le_max_left _ _) hk
-    have hkM : M_abs ≤ k := le_trans (le_max_right _ _) hk
-    have hif := hint_factor hk1
-    have hpow_ge := hM_abs k hkM
-    have hprev : (S.N (k - 1)) ^ (α - 1) = (S.N k) ^ ((α - 1) / b) :=
-      doubleExpScale_prev_rpow_eq hN₀ hb (α - 1) hk1
-    have hsq_split : (S.N k) ^ 2 = (S.N k) ^ ((α - 1) / b) * (S.N k) ^ γ := by
-      rw [← Real.rpow_add (S.pos k), ← Real.rpow_two]
-      congr 1; dsimp [γ]; field_simp [hb_pos.ne']; ring
-    have habs_stretch : (S.N (k - 1)) ^ (α - 1) * C_amp ≤ c_gauss * (S.N k) ^ 2 := by
-      rw [hprev, hsq_split]
-      have hm1 : C_amp ≤ c_gauss * (S.N k) ^ γ := by
-        rw [mul_comm]; exact (div_le_iff₀ hc_pos).mp hpow_ge
-      have hm2 := mul_le_mul_of_nonneg_left hm1
-        (Real.rpow_pos_of_pos (S.pos k) ((α - 1) / b)).le
-      linarith
-    have hexp_le :
-        Real.exp (-ν * (S.N k) ^ 2 * (T_star - t₁) + (S.N (k - 1)) ^ (α - 1) * C_amp) ≤
-          Real.exp (-c_gauss * (S.N k) ^ 2) := by
-      refine Real.exp_le_exp.mpr ?_
-      dsimp [c_gauss] at habs_stretch ⊢
-      linarith
-    exact le_trans hif (mul_le_mul_of_nonneg_left hexp_le (Real.sqrt_nonneg _))
-  -- Step 5: Deduce InShellSmooth S (X T_star) and uniform H^s bounds from Gaussian decay
-  have hsmooth : InShellSmooth S (X T_star) := by
-    intro s hs
-    let m : ℕ := Nat.ceil s + 1
-    have hm_pos : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le _)
-    have hm_r_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hm_pos)
-    have hs_le_2m : s ≤ 2 * (m : ℝ) := by
-      dsimp [m]; push_cast
-      have := Nat.le_ceil s
-      have : (0 : ℝ) ≤ (Nat.ceil s : ℝ) := Nat.cast_nonneg _
-      linarith
-    let B_high : ℝ := Real.sqrt (2 * E₀) * ((m : ℝ) / c_gauss) ^ m
-    let B_low : ℝ := (S.N k_star) ^ s * Real.sqrt (2 * E₀)
-    refine ⟨max B_low B_high, le_max_of_le_left (by
-      have := (Real.rpow_pos_of_pos (S.pos k_star) s).le; positivity), fun k => ?_⟩
-    unfold shellBesovTerm
-    rw [abs_of_nonneg (hX_nn T_star ⟨ht.le, le_rfl⟩ k)]
-    by_cases hk : k_star ≤ k
-    · refine le_trans ?_ (le_max_right B_low B_high)
-      have hg := hgauss k hk
-      -- Use ((c_gauss / m) * N_k^2)^m ≤ (1 + (c_gauss / m) * N_k^2)^m ≤ exp(c_gauss * N_k^2)
-      have h1 : ((c_gauss / (m : ℝ)) * (S.N k) ^ 2) ^ m ≤ Real.exp (c_gauss * (S.N k) ^ 2) := by
-        have hstep1 : (c_gauss / (m : ℝ)) * (S.N k) ^ 2 ≤
-            Real.exp ((c_gauss / (m : ℝ)) * (S.N k) ^ 2) :=
-          le_trans (by linarith : _ ≤ (c_gauss / (m : ℝ)) * (S.N k) ^ 2 + 1)
-            (Real.add_one_le_exp _)
-        have hstep2 := pow_le_pow_left₀ (by positivity) hstep1 m
-        rw [← Real.exp_nat_mul] at hstep2
-        have hexp_eq : (m : ℝ) * ((c_gauss / (m : ℝ)) * (S.N k) ^ 2) = c_gauss * (S.N k) ^ 2 := by
-          field_simp [hm_r_pos.ne']
-        rwa [hexp_eq] at hstep2
-      have hpow_le : (S.N k) ^ s ≤ ((S.N k) ^ 2) ^ m := by
-        rw [← pow_mul, ← Real.rpow_natCast]
-        exact Real.rpow_le_rpow_of_exponent_le (S.one_lt k).le (by push_cast; exact hs_le_2m)
-      have hexp_bound : (S.N k) ^ s * Real.exp (-c_gauss * (S.N k) ^ 2) ≤
-          ((m : ℝ) / c_gauss) ^ m := by
-        rw [mul_pow] at h1
-        have h2 : ((S.N k) ^ 2) ^ m * Real.exp (-c_gauss * (S.N k) ^ 2) ≤
-            ((m : ℝ) / c_gauss) ^ m := by
-          have hm1 := mul_le_mul_of_nonneg_right h1 (Real.exp_pos (-c_gauss * (S.N k) ^ 2)).le
-          have hcancel : Real.exp (c_gauss * (S.N k) ^ 2) * Real.exp (-c_gauss * (S.N k) ^ 2) = 1 := by
-            rw [← Real.exp_add]
-            have : c_gauss * (S.N k) ^ 2 + -c_gauss * (S.N k) ^ 2 = 0 := by ring
-            rw [this, Real.exp_zero]
-          rw [hcancel] at hm1
-          have hm2 := mul_le_mul_of_nonneg_left hm1
-            (pow_nonneg (div_pos hm_r_pos hc_pos).le m)
-          have hmc_cancel :
-              ((m : ℝ) / c_gauss) ^ m *
-                (((c_gauss / (m : ℝ)) ^ m * ((S.N k) ^ 2) ^ m) *
-                  Real.exp (-c_gauss * (S.N k) ^ 2)) =
-              ((S.N k) ^ 2) ^ m * Real.exp (-c_gauss * (S.N k) ^ 2) := by
-            have hprod_one : ((m : ℝ) / c_gauss) ^ m * (c_gauss / (m : ℝ)) ^ m = 1 := by
-              rw [← mul_pow]
-              have hbase : ((m : ℝ) / c_gauss) * (c_gauss / (m : ℝ)) = 1 := by
-                field_simp [hc_pos.ne', hm_r_pos.ne']
-              rw [hbase, one_pow]
-            calc ((m : ℝ) / c_gauss) ^ m *
-                    (((c_gauss / (m : ℝ)) ^ m * ((S.N k) ^ 2) ^ m) *
-                      Real.exp (-c_gauss * (S.N k) ^ 2))
-                = (((m : ℝ) / c_gauss) ^ m * (c_gauss / (m : ℝ)) ^ m) *
-                    (((S.N k) ^ 2) ^ m * Real.exp (-c_gauss * (S.N k) ^ 2)) := by ring
-              _ = ((S.N k) ^ 2) ^ m * Real.exp (-c_gauss * (S.N k) ^ 2) := by
-                rw [hprod_one, one_mul]
-          rw [hmc_cancel, mul_one] at hm2
-          exact hm2
-        exact le_trans (mul_le_mul_of_nonneg_right hpow_le (Real.exp_pos _).le) h2
-      calc (S.N k) ^ s * X T_star k
-          ≤ (S.N k) ^ s * (Real.sqrt (2 * E₀) * Real.exp (-c_gauss * (S.N k) ^ 2)) :=
-            mul_le_mul_of_nonneg_left hg (Real.rpow_pos_of_pos (S.pos k) s).le
-        _ = Real.sqrt (2 * E₀) * ((S.N k) ^ s * Real.exp (-c_gauss * (S.N k) ^ 2)) := by ring
-        _ ≤ B_high := mul_le_mul_of_nonneg_left hexp_bound (Real.sqrt_nonneg _)
-    · refine le_trans ?_ (le_max_left B_low B_high)
-      have hlt : k < k_star := Nat.lt_of_not_ge hk
-      have hN_le : (S.N k) ^ s ≤ (S.N k_star) ^ s :=
-        Real.rpow_le_rpow (S.pos k).le (S.strictMono hlt).le hs.le
-      exact mul_le_mul hN_le (hmode_le T_star ⟨ht.le, le_rfl⟩ k)
-        (hX_nn T_star ⟨ht.le, le_rfl⟩ k) (Real.rpow_pos_of_pos (S.pos k_star) s).le
-  refine ⟨hE_traj, ⟨k_star, hgauss⟩, hsmooth, fun s hs => ?_⟩
-  obtain ⟨M_s1, hMs1_nn, hs1⟩ := hsmooth (s + 1) (by linarith)
-  refine ⟨M_s1 ^ 2 / (2 * (1 - doubleExpGeomRatio N₀ b)),
-    div_nonneg (sq_nonneg _) (by linarith [(doubleExpGeomRatio_bounds hN₀ hb).2]),
-    fun K => doubleExp_shellSobolevEnergy_le_of_besov_succ hN₀ hb s hMs1_nn (X T_star) hs1 K⟩
-
-/-- **Machine-Checked Obstruction to Uniform Pre-Blowup Unforced Windows (`α < 2 b + 1`)**:
-although `doubleExp_infinite_shell_dynamical_blowup_of_b_lt_half_alpha` produces for every
-`1 < b < α / 2` a positive finite-energy `K = ∞` viscous blow-up solution on `[-T₀, 0]` whose
-forcing vanishes on `[-δ_k, 0]` (`δ_k > 0`) for each individual mode `k ∈ ℕ`, whenever
-`α < 2 b + 1` (covering the entire forced blow-up strip `max(1, (α - 1) / 2) < b < α / 2`), **no**
-nonnegative finite-energy `C¹` `K = ∞` solution blowing up out of `𝒞^s` at `T_*` can have
-`f_k(t) ≤ 0` (in particular `f_k(t) = 0`) across all shells on any uniform pre-blowup window
-`[T_* - δ, T_*]` (`δ > 0`). Thus `inf_{k ∈ ℕ} δ_k = 0` in Palasek's Theorem 1.3 is unavoidable. -/
-theorem no_uniform_unforced_window_for_nonneg_viscous_blowup_of_alpha_lt_2b_add_1
-    {N₀ b ν α s E₀ T_star δ : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (hν : 0 < ν)
-    (hα : 0 < α) (hα2b1 : α < 2 * b + 1) (hs : 0 < s) (hE₀ : 0 ≤ E₀) (hδ : 0 < δ)
-    (X f : ℝ → ℕ → ℝ)
-    (hODE : ∀ t ∈ Set.Icc (T_star - δ) T_star, ∀ k : ℕ,
-      HasDerivAt (fun τ => X τ k)
-        (obukhovInfinitePhysicalRHS (doubleExpScale N₀ b hN₀ hb) ν α (X t) (f t) k) t)
-    (hX_nn : ∀ t ∈ Set.Icc (T_star - δ) T_star, ∀ k : ℕ, 0 ≤ X t k)
-    (hE_init : HasInfiniteShellEnergyBound E₀ (X (T_star - δ)))
-    (hblowup : ¬ InShellBesov (doubleExpScale N₀ b hN₀ hb) s (X T_star)) :
-    ¬ (∀ t ∈ Set.Icc (T_star - δ) T_star, ∀ k : ℕ, f t k ≤ 0) := by
-  intro hf_np
-  have hlt : T_star - δ < T_star := by linarith
-  have hsm := (doubleExp_infinite_shell_unforced_window_gevrey_smoothing_of_alpha_lt_2b_add_1
-    hN₀ hb hν hα hα2b1 hE₀ hlt X f hODE hX_nn hf_np hE_init).2.2.1
-  exact hblowup (hsm s hs)
-
-/-- **Non-Weakening Reduction of Unforced (`f ≡ 0`) Nonnegative Viscous Double-Exponential Blow-Up**:
-refutes the existence of any finite-energy nonnegative (`X_k(t) ≥ 0`) `C¹` `K = ∞` viscous
-trajectory blowing up out of `𝒞^s` in finite time under identically zero forcing (`f ≡ 0`)
-throughout the entire regime `α < 2 b + 1` (which holds automatically for **all** `b > 1` whenever
-`α ≤ 3`, including the full 3D Navier–Stokes exponent range `α ∈ [1, 5 / 2]`, and for all
-`b > (α - 1) / 2` when `α > 3`), reducing the unforced nonnegative blow-up problem strictly to the
-hyper-supercritical open regime `α ≥ 2 b + 1` (`α > 3` and `1 < b ≤ (α - 1) / 2`). -/
-theorem not_unforced_nonneg_viscous_doubleExp_blowup_of_alpha_lt_2b_add_1
-    {N₀ b ν α s : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (hν : 0 < ν)
-    (hα : 0 < α) (hα2b1 : α < 2 * b + 1) (hs : 0 < s) :
-    let S := doubleExpScale N₀ b hN₀ hb
-    ¬ (∃ T₀ > (0 : ℝ), ∃ E₀ ≥ (0 : ℝ), ∃ X : ℝ → ℕ → ℝ,
-        (∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ, 0 ≤ X t k) ∧
-        (∀ t ∈ Set.Icc (-T₀) 0, ∀ k : ℕ,
-          HasDerivAt (fun τ => X τ k)
-            (obukhovInfinitePhysicalRHS S ν α (X t) (fun _ => 0) k) t) ∧
-        HasInfiniteShellEnergyBound E₀ (X (-T₀)) ∧
-        ¬ InShellBesov S s (X 0)) := by
-  dsimp only
-  rintro ⟨T₀, hT₀, E₀, hE₀, X, hX_nn, hODE, hE_init, hblowup⟩
-  have hODE' : ∀ t ∈ Set.Icc (0 - T₀) 0, ∀ k : ℕ,
-      HasDerivAt (fun τ => X τ k)
-        (obukhovInfinitePhysicalRHS (doubleExpScale N₀ b hN₀ hb) ν α
-          (X t) ((fun _ _ => (0 : ℝ)) t) k) t := by
-    simpa [zero_sub] using hODE
-  have hX_nn' : ∀ t ∈ Set.Icc (0 - T₀) 0, ∀ k : ℕ, 0 ≤ X t k := by
-    simpa [zero_sub] using hX_nn
-  have hE_init' : HasInfiniteShellEnergyBound E₀ (X (0 - T₀)) := by
-    simpa [zero_sub] using hE_init
-  exact no_uniform_unforced_window_for_nonneg_viscous_blowup_of_alpha_lt_2b_add_1
-    hN₀ hb hν hα hα2b1 hs hE₀ hT₀ X (fun _ _ => 0) hODE' hX_nn' hE_init' hblowup
-    (fun _ _ _ => le_rfl)
 
 end TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity

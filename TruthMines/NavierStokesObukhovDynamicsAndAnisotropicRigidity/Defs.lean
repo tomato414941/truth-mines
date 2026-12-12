@@ -34,22 +34,68 @@ open scoped BigOperators
 
 /-! ## Lacunary Obukhov frequency scales, Besov/Sobolev norms, and ODE vector fields -/
 
-/-- Strictly increasing frequency scale sequence `1 < N₀ < N₁ < N₂ < ⋯` (`arXiv:2605.13827v1`). -/
+/-- Strictly increasing frequency scale sequence `1 ≤ N₀ < N₁ < N₂ < ⋯`
+(`arXiv:2605.13827v1`, covering both standard dyadic/geometric scales `N_k = λ^k` with `N₀ = 1`
+and super-exponential scales `N_k = N₀^(b^k)` with `N₀ > 1`). -/
 structure ScaleSequence where
   N : ℕ → ℝ
-  one_lt_zero : 1 < N 0
+  one_le_zero : 1 ≤ N 0
   strictMono : StrictMono N
 
-theorem ScaleSequence.one_lt (S : ScaleSequence) (k : ℕ) : 1 < S.N k := by
+theorem ScaleSequence.one_le (S : ScaleSequence) (k : ℕ) : 1 ≤ S.N k := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · exact S.one_lt_zero
-  · exact lt_trans S.one_lt_zero (S.strictMono hk)
+  · exact S.one_le_zero
+  · exact le_trans S.one_le_zero (S.strictMono hk).le
+
+theorem ScaleSequence.one_lt_of_pos (S : ScaleSequence) {k : ℕ} (hk : 0 < k) : 1 < S.N k :=
+  lt_of_le_of_lt S.one_le_zero (S.strictMono hk)
 
 theorem ScaleSequence.pos (S : ScaleSequence) (k : ℕ) : 0 < S.N k :=
-  lt_trans zero_lt_one (S.one_lt k)
+  lt_of_lt_of_le zero_lt_one (S.one_le k)
 
 theorem ScaleSequence.le_succ (S : ScaleSequence) (k : ℕ) : S.N k ≤ S.N (k + 1) :=
   le_of_lt (S.strictMono (Nat.lt_succ_self k))
+
+/-- Standard geometric / dyadic frequency sequence `N_k = N₀ λ^k` (`N₀ ≥ 1`, `λ > 1`),
+specializing at `N₀ = 1` to the classical Obukhov scale `N_k = λ^k`
+(`arXiv:2605.13827v1` §1.1, Eq. (2), and Figure 1). -/
+noncomputable def geometricScaleFn (N₀ lam : ℝ) (k : ℕ) : ℝ :=
+  N₀ * lam ^ k
+
+theorem geometricScaleFn_one_le {N₀ lam : ℝ} (hN₀ : 1 ≤ N₀) (hlam : 1 < lam) (k : ℕ) :
+    1 ≤ geometricScaleFn N₀ lam k := by
+  unfold geometricScaleFn
+  have hpow : 1 ≤ lam ^ k := one_le_pow₀ hlam.le
+  nlinarith
+
+theorem geometricScaleFn_strictMono {N₀ lam : ℝ} (hN₀ : 1 ≤ N₀) (hlam : 1 < lam) :
+    StrictMono (geometricScaleFn N₀ lam) := by
+  intro j k hjk
+  unfold geometricScaleFn
+  have hNpos : 0 < N₀ := lt_of_lt_of_le zero_lt_one hN₀
+  exact mul_lt_mul_of_pos_left (pow_lt_pow_right₀ hlam hjk) hNpos
+
+noncomputable def geometricScale (N₀ lam : ℝ) (hN₀ : 1 ≤ N₀) (hlam : 1 < lam) : ScaleSequence where
+  N := geometricScaleFn N₀ lam
+  one_le_zero := geometricScaleFn_one_le hN₀ hlam 0
+  strictMono := geometricScaleFn_strictMono hN₀ hlam
+
+/-- Classical dyadic/exponential Obukhov frequency sequence `N_k = λ^k` (`λ > 1`,
+`arXiv:2605.13827v1` §1.1 & Figure 1). -/
+noncomputable def dyadicScale (lam : ℝ) (hlam : 1 < lam) : ScaleSequence where
+  N := fun k => lam ^ k
+  one_le_zero := by simp
+  strictMono := fun _ _ hjk => pow_lt_pow_right₀ hlam hjk
+
+theorem dyadicScale_N_eq {lam : ℝ} (hlam : 1 < lam) (k : ℕ) :
+    (dyadicScale lam hlam).N k = lam ^ k := rfl
+
+theorem geometricScale_N_eq {N₀ lam : ℝ} (hN₀ : 1 ≤ N₀) (hlam : 1 < lam) (k : ℕ) :
+    (geometricScale N₀ lam hN₀ hlam).N k = N₀ * lam ^ k := rfl
+
+theorem dyadicScale_N_eq_geometricScale_one {lam : ℝ} (hlam : 1 < lam) (k : ℕ) :
+    (dyadicScale lam hlam).N k = (geometricScale 1 lam le_rfl hlam).N k := by
+  simp [dyadicScale, geometricScale, geometricScaleFn]
 
 /-- Double-exponential frequency sequence `N_k = N₀^(b^k)` (`N₀ > 1`, `b > 1`,
 `arXiv:2605.13827v1` Eq. (3)). -/
@@ -69,7 +115,7 @@ theorem doubleExpScaleFn_strictMono {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb : 1 < 
 
 noncomputable def doubleExpScale (N₀ b : ℝ) (hN₀ : 1 < N₀) (hb : 1 < b) : ScaleSequence where
   N := doubleExpScaleFn N₀ b
-  one_lt_zero := doubleExpScaleFn_one_lt hN₀ hb 0
+  one_le_zero := (doubleExpScaleFn_one_lt hN₀ hb 0).le
   strictMono := doubleExpScaleFn_strictMono hN₀ hb
 
 theorem doubleExpScale_ratio_eq {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (k : ℕ) :

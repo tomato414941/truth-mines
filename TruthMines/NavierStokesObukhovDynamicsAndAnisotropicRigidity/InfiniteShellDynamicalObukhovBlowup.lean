@@ -1456,7 +1456,7 @@ theorem exists_doubleExp_poly_mul_exp_le_one {N₀ b : ℝ} (hN₀ : 1 < N₀) (
     congr 1; dsimp [κ]; ring
   have hNj1_le : (S.N (j + 1)) ^ p ≤ Real.exp (p_pos * b * Real.log N₀ * b ^ j) := by
     have h1 : (S.N (j + 1)) ^ p ≤ (S.N (j + 1)) ^ p_pos :=
-      Real.rpow_le_rpow_of_exponent_le (S.one_lt (j + 1)).le (le_max_left _ _)
+      Real.rpow_le_rpow_of_exponent_le (S.one_le (j + 1)) (le_max_left _ _)
     have h2 : (S.N (j + 1)) ^ p_pos = Real.exp (p_pos * b * Real.log N₀ * b ^ j) := by
       change (N₀ ^ (b ^ (j + 1))) ^ p_pos = _
       rw [← Real.rpow_mul hNpos.le, Real.rpow_def_of_pos hNpos, pow_succ]
@@ -1622,7 +1622,7 @@ theorem doubleExp_trapped_trajectory_inShellSmooth_before_blowup
       have hk_eq : k = ((k - 2) + 1) + 1 := by omega
       conv_lhs => rw [hk_eq]
       rw [doubleExpScale_succ_rpow_eq hN₀ hb (σ + (β - α)) ((k - 2) + 1)]
-      refine Real.rpow_le_rpow_of_exponent_le (S.one_lt _).le ?_
+      refine Real.rpow_le_rpow_of_exponent_le (S.one_le _) ?_
       dsimp [q]
       exact mul_le_mul_of_nonneg_left (le_max_left _ _) (by linarith)
     have hXk := htrap k hk_start
@@ -3006,7 +3006,7 @@ theorem doubleExp_infinite_shell_dynamical_blowup_of_b_lt_half_alpha
             have hk_eq : k = ((k - 2) + 1) + 1 := by omega
             conv_lhs => rw [hk_eq]
             rw [doubleExpScale_succ_rpow_eq hN₀ hb (σ + 2 + (β - α)) ((k - 2) + 1)]
-            refine Real.rpow_le_rpow_of_exponent_le (S.one_lt _).le ?_
+            refine Real.rpow_le_rpow_of_exponent_le (S.one_le _) ?_
             dsimp [q]
             exact mul_le_mul_of_nonneg_left (le_max_left _ _) (by linarith)
           have hhalf1 :
