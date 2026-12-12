@@ -5,12 +5,12 @@ import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
-# Maynard-Tao-Polymath Simplex Functionals, Active-Tube Operators, and Shifted Divisor Fibers
+# Maynard-Tao-Polymath simplex functionals and active-tube operators
 
 Core definitions and coordinate-slicing Fubini identities for the Maynard-Tao standard simplex
 functional `M_k`, the Polymath enlarged-simplex functional `M_{k, ε}`, the reduced
 `(k - 1)`-dimensional boundary-defect operator `A_k = (1 + S_{k-1}) I - L_{k-1}` governing
-the active-tube regime, and the arithmetic divisor-pair fibers of shifted integers `(n, n + 2h)`.
+the active-tube regime.
 -/
 
 set_option autoImplicit false
@@ -123,29 +123,6 @@ noncomputable def activeTubeLift {m : ℕ} (delta : ℝ)
     (φ : (Fin (m + 1) → ℝ) → ℝ) (t : Fin (m + 2) → ℝ) : ℝ :=
   (dilatedSimplex (m + 2) (2 - delta)).indicator
     (fun x => ∑ i : Fin (m + 2), activeTubeTerm delta φ i x) t
-
-/-- Subset of primes in a finite sieve set `P` dividing `n`. -/
-def primeDivisorSupport (P : Finset ℕ) (n : ℕ) : Finset ℕ :=
-  P.filter (fun p => p ∣ n)
-
-/-- Modulus `Q = ∏_{p ∈ P} p` of a finite prime sieve set `P`. -/
-def sieveModulus (P : Finset ℕ) : ℕ :=
-  ∏ p ∈ P, p
-
-/-- Hypothesis that `P` consists of odd primes (`p ≥ 3`) coprime to the shift `shift`. -/
-def IsOddCoprimePrimeSet (P : Finset ℕ) (shift : ℕ) : Prop :=
-  ∀ p ∈ P, Nat.Prime p ∧ 1 + 2 ≤ p ∧ ¬ (p ∣ shift)
-
-/-- Exact arithmetic fiber of `n ∈ {0, …, Q - 1}` whose prime divisor supports in `P` on the
-shifted pair `(n, n + shift)` equal `(A, B)`. -/
-def shiftedDivisorPairFiber (P : Finset ℕ) (shift : ℕ) (A B : Finset ℕ) : Finset ℕ :=
-  (Finset.range (sieveModulus P)).filter
-    (fun n => primeDivisorSupport P n = A ∧ primeDivisorSupport P (n + shift) = B)
-
-/-- Joint prime-divisor fiber of `n ∈ {0, …, Q - 1}` where `D_P(n) ∪ D_P(n + shift) = S`. -/
-def jointShiftedDivisorFiber (P : Finset ℕ) (shift : ℕ) (S : Finset ℕ) : Finset ℕ :=
-  (Finset.range (sieveModulus P)).filter
-    (fun n => primeDivisorSupport P n ∪ primeDivisorSupport P (n + shift) = S)
 
 /-! ### Basic measurability and coordinate-decomposition lemmas -/
 

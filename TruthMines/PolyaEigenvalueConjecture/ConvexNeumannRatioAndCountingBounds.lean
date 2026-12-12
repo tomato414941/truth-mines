@@ -1,4 +1,3 @@
-import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import TruthMines.PolyaEigenvalueConjecture.NearestNeighborForestLadder
 import TruthMines.PolyaEigenvalueConjecture.BesselZeroAndWeylConstants
@@ -9,10 +8,9 @@ import TruthMines.PolyaEigenvalueConjecture.SpectralCountingAndReductions
 
 This module combines the All-Scale Nearest-Neighbor Forest Convex Separation Ladder
 (`NearestNeighborForestLadder`), the universal discrete ladder inequality and Szegő–Weinberger
-threshold bounds (`BesselZeroAndWeylConstants`), and Euclidean Lebesgue ball-packing / Voronoi
-dimension bounds to prove two strict improvements for Neumann eigenvalues
-`0 = μ_1 < μ_2 ≤ μ_3 ≤ ⋯` (`0 = eig 0 < eig 1 ≤ eig 2 ≤ ⋯`) on every nonempty bounded convex open
-domain `Ω ⊂ ℝ^d` (`d ≥ 2`):
+threshold bounds (`BesselZeroAndWeylConstants`), and Euclidean ball packing. The spectral
+conclusions assume all four inequalities in `ConvexNeumannDomain` and its Bessel parameter
+bound. The formalization does not construct a Laplacian on a domain.
 
 * **Sharpened Two-Sided `O(d²)` Convex Neumann Eigenvalue Ratio Bounds**:
   for all `2 ≤ l ≤ k` (`1 ≤ l - 1 ≤ k - 1` in `0`-based indexing),
@@ -220,54 +218,11 @@ theorem exists_maximal_separated_finset_of_isBounded {d : ℕ}
     exact absurd (ha.trans hb.symm) hab
   exact hrec cap P₀ hP₀_Ω hP₀_sep (by simp [P₀]) (Nat.sub_le _ _)
 
-/-! ## Section 2. Voronoi Diameter, Rank-Nullity / Payne–Weinberger Step 1, and Domain Package -/
+/-! ## Section 2. Spectral hypotheses -/
 
-/-- Geometric Voronoi diameter bound: if every point in a cell `C` lies closer to `p₀` than to any
-other point and has `‖y - p₀‖ < ρ`, then `C` has pairwise distances strictly below `2 ρ`. -/
-theorem voronoi_cell_pairwise_dist_lt_two_mul {E : Type*} [SeminormedAddCommGroup E]
-    {C : Set E} {p₀ : E} {ρ : ℝ} (hcell : ∀ y ∈ C, ‖y - p₀‖ < ρ) :
-    ∀ x ∈ C, ∀ y ∈ C, ‖x - y‖ < 2 * ρ := by
-  intro x hx y hy
-  have hx0 := hcell x hx
-  have hy0 := hcell y hy
-  calc ‖x - y‖ = ‖(x - p₀) + (p₀ - y)‖ := by congr 1; abel
-    _ ≤ ‖x - p₀‖ + ‖p₀ - y‖ := norm_add_le _ _
-    _ = ‖x - p₀‖ + ‖y - p₀‖ := by rw [norm_sub_rev p₀ y]
-    _ < ρ + ρ := add_lt_add hx0 hy0
-    _ = 2 * ρ := by ring
-
-/-- **Linear-Algebraic Rank-Nullity / Payne–Weinberger Dimension Bound (Step 1 Core)**:
-If `V` is a finite-dimensional real subspace on which every nonzero `v ∈ V` satisfies strict
-Rayleigh bound `energy v < t * l2sq v`, while every vector in the kernel of an `M`-cell average
-map `cellMean : V →ₗ[ℝ] (Fin M → ℝ)` satisfies the summed Payne–Weinberger Poincaré inequality
-`t * l2sq v ≤ energy v`, then `Module.finrank ℝ V ≤ M`. -/
-theorem voronoi_payneWeinberger_rank_bound
-    {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-    {M : ℕ} (cellMean : V →ₗ[ℝ] (Fin M → ℝ))
-    (energy l2sq : V → ℝ) (t : ℝ)
-    (hsublevel : ∀ v : V, v ≠ 0 → energy v < t * l2sq v)
-    (hpoincare : ∀ v : V, cellMean v = 0 → t * l2sq v ≤ energy v) :
-    Module.finrank ℝ V ≤ M := by
-  by_contra hgt
-  push Not at hgt
-  have hrange_le : Module.finrank ℝ (LinearMap.range cellMean) ≤ M := by
-    calc Module.finrank ℝ (LinearMap.range cellMean)
-        ≤ Module.finrank ℝ (Fin M → ℝ) := Submodule.finrank_le _
-      _ = M := Module.finrank_fin_fun ℝ
-  have hsum := LinearMap.finrank_range_add_finrank_ker cellMean
-  have hker_pos : 0 < Module.finrank ℝ (LinearMap.ker cellMean) := by omega
-  have hker_ne_bot : LinearMap.ker cellMean ≠ ⊥ := by
-    intro hbot
-    rw [hbot, finrank_bot] at hker_pos
-    omega
-  obtain ⟨v, hv_ker, hv_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne_bot
-  have hlt := hsublevel v hv_ne
-  have hge := hpoincare v (LinearMap.mem_ker.mp hv_ker)
-  linarith
-
-/-- Package of a nonempty bounded convex open domain `Ω ⊂ ℝ^d` (`d ≥ 2`) equipped with its
-discrete Neumann Laplacian spectrum `0 = μ_1 < μ_2 ≤ μ_3 ≤ ⋯` (`S.eig 0 = 0 < S.eig 1`) and the
-four standard convex-analytic spectral ingredients `(K)` Kröger Riesz-`1`, `(PW)` Voronoi /
+/-- Conditional data for a bounded convex set and a discrete spectrum. The
+volume and Bessel parameter are supplied independently. The four spectral
+The four inputs are Kröger Riesz-`1`, the Voronoi /
 Payne–Weinberger partition bound, `(F)` Filonov's ball-packing lemma (`arXiv:2309.01432`,
 Theorem 3.2, with first Bessel zero `j_d ≥ π √d / 2`), and `(SW)` Szegő–Weinberger inequality. -/
 structure ConvexNeumannDomain (d : ℕ) where

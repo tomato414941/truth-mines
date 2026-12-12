@@ -27,9 +27,6 @@ subsets of convex domains in any real inner product space `E`:
   At `L = 1` (`2 * s ≤ ρ`) this produces `⌈3 M / 2⌉` points (versus `M + 1` in prior convex
   Neumann arguments), and across all `m = L + 1 ≥ 2` it supplies every integer scale `m * s ≤ ρ`
   rather than only odd multiples `(2 L + 1) * s ≤ ρ`.
-* **Geometric Optimality at Scale `2 * s` (`card_separated_twoScale_interval_le_three`)**:
-  any `s`-separated subset of the convex segment `[0, 2 * s] ⊂ ℝ` (which already contains the
-  `2 * s`-separated pair `{0, 2 * s}` of size `M = 2`) has cardinality at most `3 = ⌈3 M / 2⌉`.
 -/
 
 set_option autoImplicit false
@@ -727,49 +724,6 @@ theorem exists_separated_refinement_of_convex [DecidableEq E]
       rw [Finset.card_image_of_injOn hφ_inj, Finset.card_product, hIcc_card]
     rw [Finset.card_union_of_disjoint hdisj_P_new, hnew_card, Nat.mul_comm A.card L]
     exact Nat.add_le_add_left (Nat.mul_le_mul_left L hA_ge) P.card
-
-/-- **Geometric Optimality of the `⌈3 M / 2⌉` Threshold at `ρ = 2 * s`**:
-On the `1`-dimensional convex segment `[0, 2 * s] ⊂ ℝ` (which contains the `2 * s`-separated
-`2`-point set `{0, 2 * s}`), every `s`-separated finite subset `Q ⊆ [0, 2 * s]` has cardinality at
-most `3 = ⌈3 * 2 / 2⌉`. -/
-theorem card_separated_twoScale_interval_le_three {s : ℝ} (_hs : 0 < s)
-    {Q : Finset ℝ} (hQ : (Q : Set ℝ) ⊆ Set.Icc 0 (2 * s))
-    (hsep : IsSeparated s Q) :
-    Q.card ≤ 3 := by
-  classical
-  let bucket : ℝ → Fin 3 := fun x =>
-    if x < s then ⟨0, by decide⟩
-    else if x < 2 * s then ⟨1, by decide⟩
-    else ⟨2, by decide⟩
-  have hinj : Set.InjOn bucket Q := by
-    intro x hx y hy hbeq
-    by_contra hxy
-    have hdist := hsep x hx y hy hxy
-    rw [Real.norm_eq_abs] at hdist
-    obtain ⟨hx0, hx2⟩ := hQ hx
-    obtain ⟨hy0, hy2⟩ := hQ hy
-    dsimp [bucket] at hbeq
-    by_cases hxs : x < s
-    · simp only [hxs, ↓reduceIte] at hbeq
-      by_cases hys : y < s
-      · exact absurd hdist (not_le_of_gt (abs_lt.mpr ⟨by linarith, by linarith⟩))
-      · by_cases hy2s : y < 2 * s <;> simp [hys, hy2s] at hbeq
-    · by_cases hx2s : x < 2 * s
-      · simp only [hxs, hx2s, ↓reduceIte] at hbeq
-        by_cases hys : y < s
-        · simp [hys] at hbeq
-        · by_cases hy2s : y < 2 * s
-          · exact absurd hdist (not_le_of_gt (abs_lt.mpr ⟨by linarith, by linarith⟩))
-          · simp [hys, hy2s] at hbeq
-      · simp only [hxs, hx2s, ↓reduceIte] at hbeq
-        by_cases hys : y < s
-        · simp [hys] at hbeq
-        · by_cases hy2s : y < 2 * s
-          · simp [hys, hy2s] at hbeq
-          · exact hxy (by linarith)
-  calc Q.card = (Q.image bucket).card := (Finset.card_image_of_injOn hinj).symm
-    _ ≤ (Finset.univ : Finset (Fin 3)).card := Finset.card_le_card (Finset.subset_univ _)
-    _ = 3 := by simp
 
 end InnerProductGeometry
 

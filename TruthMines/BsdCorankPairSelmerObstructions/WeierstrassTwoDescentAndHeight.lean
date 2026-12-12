@@ -36,12 +36,8 @@ records:
    is a group homomorphism whose kernel is exact doubling `{P | ∃ R, R + R = P}` via the explicit
    rational halving identity `((r + s)(r + t), (r + s)(r + t)(s + t))`.
 4. **Heath-Brown–Monsky biquadratic torsor equivalence and Fermat height descent**:
-   Every rational point outside two-torsion translates under `E_n(ℚ)[2]` to a primitive integral
-   solution of `u u' X² + n Y² = u Z², u u' X² - n Y² = u' W²` for positive divisors `u, u' ∣ n`.
-   Via the normalized height `pointNormHeight`, we prove unconditionally (without invoking
-   Nagell–Lutz or the Mordell–Weil theorem) that the torsion subgroup of `E_n(ℚ)` equals `E_n(ℚ)[2]`
-   and that `(congruentCurve n).toAffine.Point = E_n(ℚ)[2]` if and only if no nontrivial divisor
-   pair `(u, u') ≠ (1, 1)` admits an integral torsor solution.
+   For positive odd squarefree n, `mordellWeil_eq_twoTorsion_iff` characterizes when all
+   rational points are killed by doubling via the absence of nontrivial soluble divisor pairs.
 -/
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
