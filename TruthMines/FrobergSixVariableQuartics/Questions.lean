@@ -31,6 +31,8 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergSixVariableQuartics
 
+open TruthMines.Core.ArtinianMinorEngine
+
 /-! ## Settled questions -/
 
 /-- **Fröberg's Conjecture for Equal-Degree Quartics in Six Variables (`n = 6, d = 4`,
@@ -66,9 +68,9 @@ def FrobergConjectureSixVariableQuarticsCharZeroAndTwo : Prop :=
 theorem frobergConjectureSixVariableQuarticsCharZeroAndTwo_proved :
     FrobergConjectureSixVariableQuarticsCharZeroAndTwo :=
   ⟨fun K _ hchar =>
-    ⟨universalSixQuarticFlag K,
-     universalSixQuarticFlag_isHomogeneous K,
-     universalSixQuarticFlag_quotientHilbertFunc hchar⟩,
+    ⟨universalQuarticFlag6Vars K,
+     universalQuarticFlag6Vars_isHomogeneous K,
+     universalQuarticFlag6Vars_quotientHilbertFunc hchar⟩,
    fun K _ hchar _ hr => froberg_conjecture_six_variable_quartics_zariski_open (K := K) hchar hr⟩
 
 /-- **Characteristic-Free Fröberg Lexicographic Lower Bound and Boundary Attainment for
@@ -98,7 +100,7 @@ theorem frobergLexicographicBoundAndBoundaryQuarticsAllChar_proved :
   · intro K _ r hr F hF j hprev
     exact froberg_lex_lower_bound_six_quartics hr F hF hprev
   · intro K _ r hbound
-    exact hbound.elim (exists_quartic_witness_of_le_six K)
+    exact hbound.elim (exists_quartic_witness_of_le_6 K)
       (exists_quartic_witness_of_ge_126 K)
 
 /-! ## Open questions -/
