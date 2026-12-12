@@ -76,6 +76,7 @@ class _CuratedRow:
     verification: str
     attention: str
     evidence: str
+    boundary: str
     evidence_date: str
     verified_at: str
     source_url: str
@@ -106,6 +107,7 @@ class _EvidenceIndex:
     negative_claim_bases: frozenset[str]
     implication_bases: frozenset[str]
     referenced_prior_work_slugs: frozenset[str]
+    packages: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -179,6 +181,7 @@ def _load_curated(curated_path: Path) -> list[_CuratedRow]:
                     status=(raw.get("status") or "").strip().lower(),
                     verification=(raw.get("verification") or "").strip().lower(),
                     attention=(raw.get("attention") or "").strip().lower(),
+                    boundary=(raw.get("boundary") or "").strip(),
                     evidence=(raw.get("evidence") or "").strip(),
                     evidence_date=(raw.get("evidence_date") or "").strip(),
                     verified_at=(raw.get("verified_at") or "").strip(),
@@ -223,6 +226,18 @@ def _load_landscape(landscape_path: Path) -> dict[str, _LandscapeField]:
     return fields
 
 
+def _package_key(name: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", name.lower())
+
+
+def _package_refs(*fields: str) -> set[str]:
+    return {
+        _package_key(name)
+        for text in fields
+        for name in re.findall(r"\bTruthMines[/.]([a-zA-Z0-9_-]+)", text, re.I)
+    }
+
+
 def _load_evidence_index(
     evidence_path: Path,
     curated_lower_ids: Collection[str],
@@ -249,6 +264,7 @@ def _load_evidence_index(
     negative_claim_bases: set[str] = set()
     implication_bases: set[str] = set()
     referenced_prior_work_slugs: set[str] = set()
+    packages: set[str] = set()
 
     with evidence_path.open("r", encoding="utf-8") as handle:
         for lineno, raw_line in enumerate(handle, start=1):
@@ -268,6 +284,7 @@ def _load_evidence_index(
 
             records_total += 1
             source = str(record.get("source") or "").strip()
+            packages.update(_package_refs(source, str(record.get("check")), str(record.get("locator"))))
             prior_work_slugs = _extract_prior_work_slugs(source)
             referenced_prior_work_slugs.update(prior_work_slugs)
             has_prior_work_source = (
@@ -316,6 +333,7 @@ def _load_evidence_index(
         negative_claim_bases=frozenset(negative_claim_bases),
         implication_bases=frozenset(implication_bases),
         referenced_prior_work_slugs=frozenset(referenced_prior_work_slugs),
+        packages=frozenset(packages),
     )
 
 
@@ -544,6 +562,31 @@ def _build_implication_graph_queue(
     return items
 
 
+def _unlinked_packages(
+    root: Path, rows: Sequence[_CuratedRow], evidence: _EvidenceIndex
+) -> list[QueueItem]:
+    linked = set(evidence.packages)
+    for row in rows:
+        linked.update(_package_key(name) for name in (row.id, *row.aliases))
+        linked.update(_package_refs(row.id, *row.aliases, row.evidence, row.boundary, row.source_url))
+
+    items = []
+    for package in (root / "TruthMines").glob("*"):
+        if not package.is_dir() or package.name.startswith(".") or _package_key(package.name) in linked:
+            continue
+        if not any(path.is_file() for path in package.glob("*.lean")):
+            continue
+        items.append(QueueItem(
+            responsibility="editorial_consistency",
+            priority=4,
+            target_id=package.name,
+            reason="No package link found in curated.csv or evidence.jsonl",
+            action=f"Inspect local results with `python3 -B frontier/preflight.py {package.name}`.",
+            source_path=f"TruthMines/{package.name}",
+        ))
+    return items
+
+
 def _build_editorial_consistency_queue(
     curated_rows: Sequence[_CuratedRow],
     landscape_by_code: dict[str, _LandscapeField],
@@ -670,6 +713,7 @@ def build_cartographer_agenda(
     )
     prior_work_notes = _load_prior_work_notes(frontier_dir / "notes")
 
+    unlinked = _unlinked_packages(repo_root, curated_rows, evidence_index)
     items_by_responsibility: dict[str, list[QueueItem]] = {
         "truth_boundary": _sort_queue(
             _build_truth_boundary_queue(
@@ -697,7 +741,7 @@ def build_cartographer_agenda(
                 curated_rows,
                 landscape_by_code,
                 evidence_index,
-            )
+            ) + unlinked
         ),
     }
 
@@ -707,6 +751,7 @@ def build_cartographer_agenda(
         "negative_knowledge": len(items_by_responsibility["negative_knowledge"]),
         "implication_graph": len(items_by_responsibility["implication_graph"]),
         "editorial_consistency": len(items_by_responsibility["editorial_consistency"]),
+        "unlinked_packages": len(unlinked),
         "curated_total": len(curated_rows),
         "evidence_records_total": evidence_index.records_total,
         "evidence_results_total": evidence_index.results_total,
@@ -793,7 +838,8 @@ def format_agenda_markdown(
             f"problems_with_results={summary.get('problems_with_results', 0)} | "
             f"implication_edges={summary.get('implication_edges_total', 0)} | "
             f"problems_with_implications={summary.get('problems_with_implications', 0)} | "
-            f"prior_work_notes={summary.get('prior_work_notes_total', 0)}"
+            f"prior_work_notes={summary.get('prior_work_notes_total', 0)} | "
+            f"unlinked_packages={summary.get('unlinked_packages', 0)}"
         ),
     ]
 

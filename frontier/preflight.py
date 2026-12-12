@@ -23,6 +23,10 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
+if str(HERE.parent) not in sys.path:
+    sys.path.insert(0, str(HERE.parent))
+
+from frontier.lean_frontier import load_static_frontier
 import evidence as evidence_index
 import notes_index
 
@@ -121,6 +125,15 @@ _STOPWORDS = frozenset({
 
 
 @dataclass(frozen=True)
+class StaticQuestion:
+    name: str
+    path: str
+    status: str
+    theorem: str
+    search_keys: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class LocalArtifact:
     kind: str
     path: str
@@ -130,6 +143,8 @@ class LocalArtifact:
     summary: str = ""
     obstructions: tuple[str, ...] = ()
     hypotheses: tuple[str, ...] = ()
+    restart_conditions: tuple[str, ...] = ()
+    static_questions: tuple[StaticQuestion, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -231,6 +246,8 @@ class _ScannedArtifact:
     summary: str = ""
     related_compacts: frozenset[str] = frozenset()
     hypotheses: tuple[str, ...] = ()
+    restart_conditions: tuple[str, ...] = ()
+    static_questions: tuple[StaticQuestion, ...] = ()
     body_spaced: str = ""
     body_tokens: frozenset[str] = frozenset()
 
@@ -286,14 +303,12 @@ def _parse_aliases(raw: str | None) -> tuple[str, ...]:
     return tuple(token.strip() for token in (raw or "").split(";") if token.strip())
 
 
-def _parse_markdown_heading(path: Path) -> str:
+def _readme(path: Path) -> tuple[str, str]:
     if not path.is_file():
-        return ""
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        stripped = line.strip()
-        if stripped.startswith("# "):
-            return stripped[2:].strip()
-    return ""
+        return "", ""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    title = next((line.strip()[2:].strip() for line in lines if line.strip().startswith("# ")), "")
+    return title, notes_index.extract_summary(lines)
 
 
 def _is_slug_query(query: str) -> bool:
@@ -421,6 +436,23 @@ def _load_evidence_projection(
     return evidence_index.project(catalog, records)
 
 
+def _package_questions(repo_root: Path) -> dict[str, list[StaticQuestion]]:
+    snapshot = load_static_frontier(repo_root)
+    proofs = {item.literal.statement: item for item in snapshot.evidence}
+    packages: dict[str, list[StaticQuestion]] = {}
+    for name in snapshot.claims:
+        path = snapshot.claim_paths[name]
+        package = path.split("/")[1]
+        proof = proofs.get(name)
+        status = "open"
+        if proof:
+            status = "proved" if proof.literal.holds else "refuted"
+        packages.setdefault(package, []).append(
+            StaticQuestion(name, path, status, proof.source if proof else "", snapshot.search_keys[name])
+        )
+    return packages
+
+
 def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
     if repo_root is None or not repo_root.is_dir():
         return []
@@ -431,7 +463,7 @@ def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
         for entry in sorted(experiments_dir.iterdir()):
             if not entry.is_dir() or entry.name.startswith("."):
                 continue
-            title = _parse_markdown_heading(entry / "README.md")
+            title, _ = _readme(entry / "README.md")
             spaced = fold_spaced(entry.name)
             title_spaced = fold_spaced(title)
             artifacts.append(
@@ -451,17 +483,18 @@ def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
 
     tm_dir = repo_root / "TruthMines"
     if tm_dir.is_dir():
+        packages = _package_questions(repo_root)
         for entry in sorted(tm_dir.iterdir()):
             if entry.name.startswith("."):
                 continue
             if entry.is_dir():
                 rel_path = f"TruthMines/{entry.name}"
                 stem = entry.name
-                title = _parse_markdown_heading(entry / "README.md")
+                title, summary = _readme(entry / "README.md")
             elif entry.is_file() and entry.suffix == ".lean":
                 rel_path = f"TruthMines/{entry.name}"
                 stem = entry.stem
-                title = ""
+                title = summary = ""
             else:
                 continue
             spaced = fold_spaced(stem)
@@ -470,6 +503,8 @@ def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
                 _ScannedArtifact(
                     kind="lean",
                     path=rel_path,
+                    summary=summary,
+                    static_questions=tuple(packages.get(entry.name, ())),
                     stem=stem,
                     compact=fold_compact(stem),
                     spaced=spaced,
@@ -504,6 +539,7 @@ def _scan_repo_artifacts(repo_root: Path | None) -> list[_ScannedArtifact]:
                     summary=parsed.summary,
                     related_compacts=related_compacts,
                     hypotheses=parsed.hypotheses,
+                    restart_conditions=parsed.restart_conditions,
                     body_spaced=body_spaced,
                     body_tokens=frozenset(body_spaced.split()),
                 )
@@ -522,6 +558,8 @@ def _to_local_artifact(scanned: _ScannedArtifact, matched_by: str) -> LocalArtif
         summary=scanned.summary,
         obstructions=scanned.obstructions,
         hypotheses=scanned.hypotheses,
+        restart_conditions=scanned.restart_conditions,
+        static_questions=scanned.static_questions,
     )
 
 
@@ -666,6 +704,8 @@ def _match_artifacts_for_entry(
                 repo_root is not None and (repo_root / migrated).exists()
             ):
                 cleaned = migrated
+        if cleaned.startswith("TruthMines/") and cleaned.count("/") >= 2:
+            cleaned = "/".join(cleaned.split("/")[:2])
         scanned = by_path.get(cleaned) or by_path_lower.get(cleaned.lower())
         if scanned is not None:
             matched.setdefault(scanned.path, _to_local_artifact(scanned, matched_by))
@@ -692,6 +732,7 @@ def _match_artifacts_for_entry(
                         summary=parsed.summary,
                         obstructions=parsed.obstructions,
                         hypotheses=parsed.hypotheses,
+                        restart_conditions=parsed.restart_conditions,
                     ),
                 )
             else:
@@ -713,13 +754,15 @@ def _match_artifacts_for_entry(
         elif id_compact and id_compact in item.related_compacts:
             matched.setdefault(item.path, _to_local_artifact(item, "related"))
 
-    ref_sources = [entry.evidence, entry.boundary, entry.source_url]
+    ref_sources = [entry.evidence, entry.boundary, entry.source_url, entry.id, *entry.aliases]
     for record in attached_records:
         for field in ("source", "check", "locator"):
             val = record.get(field)
             if isinstance(val, str) and val:
                 ref_sources.append(val)
     for text in ref_sources:
+        for package in re.findall(r"\bTruthMines\.([A-Za-z0-9_-]+)", text):
+            add_path(f"TruthMines/{package}", "evidence_ref")
         for match in _REPO_REF_RE.finditer(text):
             add_path(match.group(1), "evidence_ref")
 
@@ -761,8 +804,23 @@ def _artifact_matches_query(
     if q_compact == item.compact or q_compact in item.related_compacts:
         return "query"
 
-    search_spaced = item.spaced if item.kind != "note" else f"{item.spaced} {item.title_spaced}".strip()
-    search_tokens = item.tokens if item.kind != "note" else (item.tokens | item.title_tokens)
+    if allow_body and len(q_compact) >= 4 and any(
+        f" {q_spaced} " in f" {fold_spaced(condition)} " for condition in item.restart_conditions
+    ):
+        return "restart_condition"
+
+    if allow_body and item.kind == "lean" and len(q_compact) >= 4:
+        for question in item.static_questions:
+            names = (question.name, question.theorem)
+            if any(q_compact == fold_compact(key) for key in question.search_keys) or any(
+                q_compact in (fold_compact(name), fold_compact(name.split(".")[-1])) for name in names
+            ):
+                return "lean_question"
+        if len(q_spaced.split()) >= 2 and q_spaced in fold_spaced(item.summary):
+            return "readme"
+
+    search_spaced = item.spaced if item.kind == "experiment" else f"{item.spaced} {item.title_spaced}".strip()
+    search_tokens = item.tokens if item.kind == "experiment" else (item.tokens | item.title_tokens)
 
     if len(q_spaced) >= 4 and q_spaced in search_spaced:
         return "query"
@@ -993,6 +1051,27 @@ def _truncate(text: str, limit: int = 220) -> str:
     return f"{cut}..." if cut else collapsed[: limit - 3] + "..."
 
 
+def _artifact_lines(art: LocalArtifact, indent: str) -> list[str]:
+    status = f" [{art.status}]" if art.status else ""
+    title = f" — {art.title}" if art.title else ""
+    lines = [f"{indent}- `{art.kind}`{status}: `{art.path}`{title} (`{art.matched_by}`)"]
+    if art.summary:
+        lines.append(f"{indent}  - Summary: {_truncate(art.summary)}")
+    for label, bullets in (
+        ("Obstruction", art.obstructions),
+        ("Hypothesis", art.hypotheses),
+        ("Restart condition", art.restart_conditions),
+    ):
+        for bullet in bullets:
+            lines.append(f"{indent}  - {label}: {_truncate(bullet, 200)}")
+    if art.static_questions:
+        lines.append(f"{indent}  - Static scan (unchecked):")
+        for question in art.static_questions:
+            proof = f" by `{question.theorem}`" if question.theorem else ""
+            lines.append(f"{indent}    - {question.status} `{question.name}`{proof}")
+    return lines
+
+
 def format_markdown(report: PreflightReport) -> str:
     """Render a concise Markdown pre-flight report."""
     lines: list[str] = ["# Pre-flight Report", ""]
@@ -1064,30 +1143,17 @@ def format_markdown(report: PreflightReport) -> str:
         if match.local_artifacts:
             lines.append(f"- **Local Artifacts ({len(match.local_artifacts)}):**")
             for art in match.local_artifacts:
+                if art.path in attached_paths and art.static_questions:
+                    lines.append(f"  - `{art.path}` (see above)")
+                else:
+                    lines.extend(_artifact_lines(art, "  "))
                 attached_paths.add(art.path)
-                status_suffix = f" [{art.status}]" if art.status else ""
-                title_suffix = f" — {art.title}" if art.title else ""
-                lines.append(f"  - `{art.kind}`{status_suffix}: `{art.path}`{title_suffix} (`{art.matched_by}`)")
-                if art.summary:
-                    lines.append(f"    - Summary: {_truncate(art.summary, 220)}")
-                for bullet in art.obstructions:
-                    lines.append(f"    - Obstruction: {_truncate(bullet, 200)}")
-                for bullet in art.hypotheses:
-                    lines.append(f"    - Hypothesis: {_truncate(bullet, 200)}")
 
     extra_artifacts = [art for art in report.local_artifacts if art.path not in attached_paths]
     if extra_artifacts:
         lines.extend(["", f"## Local Artifacts Matched by Query ({len(extra_artifacts)})"])
         for art in extra_artifacts:
-            status_suffix = f" [{art.status}]" if art.status else ""
-            title_suffix = f" — {art.title}" if art.title else ""
-            lines.append(f"- `{art.kind}`{status_suffix}: `{art.path}`{title_suffix} (`{art.matched_by}`)")
-            if art.summary:
-                lines.append(f"  - Summary: {_truncate(art.summary, 220)}")
-            for bullet in art.obstructions:
-                lines.append(f"  - Obstruction: {_truncate(bullet, 200)}")
-            for bullet in art.hypotheses:
-                lines.append(f"  - Hypothesis: {_truncate(bullet, 200)}")
+            lines.extend(_artifact_lines(art, ""))
 
     return "\n".join(lines)
 

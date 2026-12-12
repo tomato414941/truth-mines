@@ -493,6 +493,42 @@ class ImplicationGraphQueueTests(unittest.TestCase):
 
 
 class EditorialConsistencyQueueTests(unittest.TestCase):
+    def test_unlinked_packages_ignore_generated_rows_and_resolve_on_curation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            frontier = root / "frontier"
+            rows = [_curated_row(
+                id="by-name", aliases="by-alias; TruthMines.ByModule.Result",
+                boundary="See TruthMines/ByBoundary/Main.lean",
+                source_url="TruthMines/BySource/README.md",
+                evidence="TruthMines/LongerName",
+            )]
+            _write_csv(frontier / "curated.csv", CURATED_HEADER, rows)
+            _write_jsonl(frontier / "evidence.jsonl", [
+                dict(_result_record("by-name", source="TruthMines/ByLedger/Main.lean"),
+                     check="review:TruthMines/ByCheck/Main.lean")
+            ])
+            _write_csv(frontier / "data" / "problems.csv", ("id", "truth_mines_path"), [
+                {"id": "auto", "truth_mines_path": "TruthMines/Long"}
+            ])
+            for name in ("ByName", "ByAlias", "ByModule", "ByBoundary", "BySource", "ByLedger",
+                         "ByCheck", "LongerName", "Long", ".hidden", "Empty"):
+                package = root / "TruthMines" / name
+                package.mkdir(parents=True)
+                if name != "Empty":
+                    (package / "Main.lean").touch()
+            (root / "TruthMines" / "Frontier.lean").touch()
+
+            agenda = build_cartographer_agenda(repo_root=root, today=FIXED_TODAY)
+            self.assertEqual(agenda.summary["unlinked_packages"], 1)
+            item, = agenda_to_dict(agenda)["items_by_responsibility"]["editorial_consistency"]
+            self.assertEqual(item["source_path"], "TruthMines/Long")
+            self.assertIn("preflight.py Long", format_agenda_markdown(agenda))
+            rows[0]["aliases"] += "; Long"
+            _write_csv(frontier / "curated.csv", CURATED_HEADER, rows)
+            updated = build_cartographer_agenda(repo_root=root, today=FIXED_TODAY)
+            self.assertEqual(updated.summary["unlinked_packages"], 0)
+
     def test_surfaces_unpromoted_ours_blind_spots_and_metadata_inconsistencies_and_skips_low_tier_padding(
         self,
     ) -> None:

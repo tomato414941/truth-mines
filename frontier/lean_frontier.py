@@ -546,6 +546,7 @@ class LeanFrontier:
     evidence: tuple[Evidence, ...]
     search_keys: dict[str, tuple[str, ...]] = field(default_factory=dict)
     static: bool = False
+    claim_paths: dict[str, str] = field(default_factory=dict)
 
     def rank(
         self, investigations: Iterable[Investigation], attempted: Iterable[str] = ()
@@ -647,7 +648,7 @@ def load_static_frontier(root: Path | None = None) -> LeanFrontier:
             oq_mods.append(mod)
 
     parsed_cache: dict[str, tuple[str, Callable[[int], str]]] = {}
-    claim_pkg: dict[str, str] = {}
+    claim_paths: dict[str, str] = {}
     pkg_claims: dict[str, list[str]] = {}
     search_keys: dict[str, tuple[str, ...]] = {}
 
@@ -657,12 +658,12 @@ def load_static_frontier(root: Path | None = None) -> LeanFrontier:
         get_ns = _build_scope_lookup(stripped)
         parsed_cache[mod] = (stripped, get_ns)
         for claim_name, keys in _extract_open_questions(stripped, get_ns):
-            if claim_name not in claim_pkg:
-                claim_pkg[claim_name] = pkg
+            if claim_name not in claim_paths:
+                claim_paths[claim_name] = Path(mod_path[mod]).relative_to(base_root).as_posix()
                 pkg_claims.setdefault(pkg, []).append(claim_name)
                 search_keys[claim_name] = keys
 
-    if not claim_pkg:
+    if not claim_paths:
         return LeanFrontier((), (), {}, static=True)
 
     # Scan transitive importers of declaring modules plus non-ancestor files in the same package.
@@ -708,7 +709,7 @@ def load_static_frontier(root: Path | None = None) -> LeanFrontier:
         if "axiom" in stripped:
             pkg_axioms.setdefault(pkg, set()).update(_extract_declared_axioms(stripped, get_ns))
 
-    all_claims = set(claim_pkg)
+    all_claims = set(claim_paths)
     pkg_claims_tuple = {pkg: tuple(names) for pkg, names in pkg_claims.items()}
     candidates_by_claim: dict[str, set[tuple[bool, str]]] = {}
 
@@ -721,7 +722,7 @@ def load_static_frontier(root: Path | None = None) -> LeanFrontier:
         ):
             candidates_by_claim.setdefault(claim_name, set()).add((holds, thm_full))
 
-    sorted_claims = tuple(sorted(claim_pkg))
+    sorted_claims = tuple(sorted(claim_paths))
     evidence: list[Evidence] = []
     for claim in sorted_claims:
         records = candidates_by_claim.get(claim)
@@ -734,7 +735,7 @@ def load_static_frontier(root: Path | None = None) -> LeanFrontier:
         thm_full = min(thm for _, thm in records)
         evidence.append(Evidence(Literal(claim, holds), thm_full))
 
-    return LeanFrontier(sorted_claims, tuple(evidence), search_keys, static=True)
+    return LeanFrontier(sorted_claims, tuple(evidence), search_keys, static=True, claim_paths=claim_paths)
 
 
 def _decode_snapshot(stdout: str) -> LeanFrontier:

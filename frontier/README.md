@@ -11,6 +11,7 @@ The catalog and notes show where to look, what is already ruled out, and what hy
 python3 -B -m frontier
 python3 -B -m frontier --all
 python3 -B -m frontier --status hypothesis --json
+python3 -B -m frontier --restart
 
 # Zero-network pre-flight check before starting work on a problem or slug
 python3 -B frontier/preflight.py alon-jaeger-tarsi
@@ -23,6 +24,8 @@ python3 -B -m frontier --plan path/to/plan.json
 python3 -B -m frontier --prior-art TruthMines.AdjacentDivisors.LeastPreimageEightPrimorialQuotient \
   --query A251758 --decl OeisA251758.conjecture --constant 35336848261
 ```
+
+Preflight reads local package README summaries and scans Lean sources directly, even before a catalog refresh. Try `python3 -B frontier/preflight.py KrzyzUniformBound` or search by registered claim, theorem name, or search key. The unchecked scan labels a claim open when it finds no settlement. It can miss proofs or mistake a declaration for a proof. JSON includes declaration paths and search keys under `static_questions`. These hints never change checked evidence or the settled exit code.
 
 ## Living notes and testable hypotheses (`frontier/notes/`)
 
@@ -42,6 +45,16 @@ summary: Optional one-line summary shown by `python3 -B -m frontier`.
 - **`settled`** — A resolved frontier.
 
 Use `## Verified obstructions` for closed or refuted mechanisms and `## Open hypotheses` (or `## Surviving leads`) for live avenues; `frontier/preflight.py` extracts both and matches notes by filename, title, related slugs, and note text. Companion evidence scripts for an obstruction note live beside it in `frontier/notes/<slug>-evidence/`.
+
+When a concrete change would justify another attempt, optionally add bullets under `## Restart conditions` or `## What would change this`. Name the blocking assumption, theorem, or verifier so a later preflight search can find both the note and matching local work.
+
+```markdown
+## Restart conditions
+- The exhaustive search ruled out pairs. Try triples once the verifier supports them.
+- The impossibility proof assumes symmetry. Revisit only for asymmetric witnesses.
+```
+
+`python3 -B -m frontier --restart` scans all statuses. Combine it with `--status obstructed` or `--json` to narrow the list or read `restart_conditions`. An absent section gives an empty list. No check requires it or assumes a condition has been met.
 
 ## Layout
 
@@ -101,7 +114,7 @@ python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 - **Logical implications.** Maintain reviewed `implication` edges in `evidence.jsonl`.
 - **Coverage and editorial consistency.** Keep all 30 canonical arXiv `math.*` fields covered with zero blind spots and keep `attention = ours` rows aligned between `curated.csv` and `evidence.jsonl`.
 
-Run `python3 -B frontier/cartographer_queue.py` to inspect pending editorial items across these four responsibilities.
+Run `python3 -B frontier/cartographer_queue.py` to inspect pending editorial items across these four responsibilities. The editorial queue lists local Lean packages with no matching curated ID, alias, or explicit package reference in curation or evidence. Generated catalog rows do not hide these candidates. Use `--responsibility editorial_consistency --limit 0` for the full list. These are discovery hints and have no effect on the strict audit.
 
 ## Lean plan format (`--plan`)
 
