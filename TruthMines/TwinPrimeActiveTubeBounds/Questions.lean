@@ -8,7 +8,7 @@ import TruthMines.TwinPrimeActiveTubeBounds.StandardSimplexUpperBound
 
 This module registers eight settled variational, sieve-theoretic, and parity-obstruction theorems
 together with three open frontier conjectures (`TwinPrimeConjecture`,
-`PolignacEvenShiftConjecture`, `PolymathStandardFiftyThreeExceedsFour`) using
+`PolignacEvenShiftConjecture`, `PolymathStandard53Exceeds4`) using
 `@[open_question, search_keys ...]`.
 -/
 
@@ -198,7 +198,7 @@ whether the `53`-dimensional standard Maynard-Tao variational constant
 `M_{53} = standardMaynardConstant 52` strictly exceeds `4` (which would reduce the unconditional
 non-enlarged Bombieri-Vinogradov prime-gap bound from `H(54) = 270` to `H(53) = 264`). -/
 @[open_question, search_keys "Polymath8b" "M_53 > 4" "Maynard-Tao constant" "bounded gaps between primes"]
-def PolymathStandardFiftyThreeExceedsFour : Prop :=
+def PolymathStandard53Exceeds4 : Prop :=
   (4 : ℝ) < standardMaynardConstant 52
 
 end TruthMines.TwinPrimeActiveTubeBounds

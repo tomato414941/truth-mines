@@ -36,7 +36,7 @@ theorem rieselMinimumCoveringCardinalityBarrier_proved :
     RieselMinimumCoveringCardinalityBarrier :=
   ⟨fun _ _ hk h => six_le_card_of_isRieselPrimeCoveringSet hk h,
    fun _ _ h => six_le_card_of_isPrimeCoveringSet h,
-   card_six_riesel_covering_landmark⟩
+   card_6_riesel_covering_landmark⟩
 
 /-- **Exact Odd-Square Progression Riesel Family with Roots Divisible by `15` and Sequence Terms Coprime to `15`**:
 Infinitely many odd squares `k = m^2` (specifically `m = oddSqRieselBaseRoot + t * oddSqRieselRootStep`,
@@ -79,11 +79,11 @@ def PrimeGridRieselCandidatesOrderBarrier : Prop :=
 /-- Proof of `PrimeGridRieselCandidatesOrderBarrier`. -/
 theorem primeGridRieselCandidatesOrderBarrier_proved :
     PrimeGridRieselCandidatesOrderBarrier :=
-  ⟨fun _ h => card_primes_sq_dvd_multOrderTwo_two_three_six_six_nine_ge h,
-   fun _ h => card_primes_sq_dvd_multOrderTwo_three_one_eight_five_nine_ge h,
-   fun _ h => card_primes_cube_dvd_multOrderTwo_eight_one_zero_four_one_ge h,
-   fun _ h => card_primes_cube_dvd_multOrderTwo_one_two_one_eight_eight_nine_ge h,
-   fun _ h => card_primes_cube_dvd_multOrderTwo_one_two_nine_zero_zero_seven_ge h⟩
+  ⟨fun _ h => card_primes_sq_dvd_multOrderTwo_23669_ge h,
+   fun _ h => card_primes_sq_dvd_multOrderTwo_31859_ge h,
+   fun _ h => card_primes_cube_dvd_multOrderTwo_81041_ge h,
+   fun _ h => card_primes_cube_dvd_multOrderTwo_121889_ge h,
+   fun _ h => card_primes_cube_dvd_multOrderTwo_129007_ge h⟩
 
 /-! ## Open questions -/
 

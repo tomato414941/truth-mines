@@ -6,13 +6,13 @@ Pure-kernel Lean 4 formalization of unconditional covering barriers, exact odd-s
 
 1. `TruthMines.RieselNumberProblem.OddSquareAndBaseRieselFamilies`
    - Core definitions (`IsRieselPrimeCoveringSet`, `IsBaseRieselNumber`, `IsBaseRieselPrimeCoveringSet`) and bridge `isRieselNumber_of_isRieselPrimeCoveringSet`.
-   - Quadratic-reciprocity obstruction for odd squares (`mod_eight_eq_one_or_seven_of_dvd_odd_sq_riesel_odd_exp`: any odd prime dividing $m^2 \cdot 2^{2t+1} - 1$ satisfies $p \equiv \pm 1 \pmod 8$), forcing any covering set of an odd square to avoid $3$ and $5$ on odd exponents.
+   - Quadratic-reciprocity obstruction for odd squares (`mod_8_eq_1_or_7_of_dvd_odd_sq_riesel_odd_exp`: any odd prime dividing $m^2 \cdot 2^{2t+1} - 1$ satisfies $p \equiv \pm 1 \pmod 8$), forcing any covering set of an odd square to avoid $3$ and $5$ on odd exponents.
    - Explicit 20-prime table (`oddSqRieselTable`) covering all **odd** exponents $n$ with period $720$, combined with difference-of-squares factorization $(m \cdot 2^r - 1)(m \cdot 2^r + 1)$ on all **even** exponents $n = 2r$, proving `isRieselNumber_odd_sq_progression`: every root $m = \mathrm{oddSqRieselBaseRoot} + t \cdot \mathrm{oddSqRieselRootStep}$ satisfies $15 \mid m$, and every odd square $k = m^2$ is a Riesel number whose sequence terms $m^2 \cdot 2^n - 1$ are coprime to $15$ (never divisible by $3$ or $5$).
    - Exact smallest base-$b$ Riesel numbers and strict minimality (`not_isBaseRieselNumber_*`) for $b = 20$ ($k^* = 8$), $b = 32$ ($k^* = 10$), and $b = 8$ ($k^* = 14$).
 
 2. `TruthMines.RieselNumberProblem.MinimumCoveringCardinalityBarrier`
    - **Unconditional Six-Prime Minimum Covering Cardinality Barrier**: `six_le_card_of_isRieselPrimeCoveringSet` and `six_le_card_of_isPrimeCoveringSet` prove that every Riesel (and every Sierpiński) prime covering set $S$ for any odd integer $k \ge 1$ satisfies $6 \le |S|$.
-   - **Sharpness**: `card_six_riesel_covering_landmark` verifies Riesel's $k = 509203$ with the 6-prime covering set $\{3, 5, 7, 13, 17, 241\}$ of period $24$.
+   - **Sharpness**: `card_6_riesel_covering_landmark` verifies Riesel's $k = 509203$ with the 6-prime covering set $\{3, 5, 7, 13, 17, 241\}$ of period $24$.
 
 3. `TruthMines.RieselNumberProblem.RieselSignedSliceValuationEngine`
    - Signed-slice valuation engine for $Q = |k - 2^e|$ (`rieselSliceDiff k e`), unifying $k < 2^e$ and $k > 2^e$ via the common congruence $k^h \equiv 2^{eh} \pmod r$.

@@ -17,7 +17,7 @@ Checked on 2026-12-12. A positive odd integer $k$ is a **Riesel number** (H. Rie
 ## Verified formalization (`TruthMines.RieselNumberProblem`)
 
 Formalized in 5 pure-kernel Lean 4 modules (`0 sorry`, `0 native_decide`, standard axioms only):
-1. `OddSquareAndBaseRieselFamilies.lean` — Quadratic-reciprocity obstruction, odd-square Riesel family (`oddSqRieselTable` covering odd exponents mod $720$ plus difference-of-squares factorization on even exponents), and smallest base-$b$ Riesel numbers for $b \in \{8, 20, 32\}$.
+1. `OddSquareAndBaseRieselFamilies.lean` — Quadratic-reciprocity obstruction, odd-square Riesel family (`oddSqRieselTable` covering odd exponents mod $720$ plus difference-of-squares factorization on even exponents), and smallest base-$b$ Riesel numbers for $b \in \{8, 20, 32\}$ (`isBaseRieselNumber_8_14`, `isBaseRieselNumber_20_8`, `isBaseRieselNumber_32_10`).
 2. `MinimumCoveringCardinalityBarrier.lean` — Unconditional $|S| \ge 6$ barrier for both Riesel and Sierpiński prime coverings, plus sharpness at $k = 509203$.
 3. `RieselSignedSliceValuationEngine.lean` — Signed-slice congruence lifting ($k^h \equiv 2^{eh} \pmod r$) and CRT high-order prime lower bounds for $Q = |k - 2^e|$.
 4. `PrimeGridRieselCandidateBarriers.lean` — Pratt primality certificates and quantitative $P^2$ / $P^3$ order-factor barriers for $k \in \{23669, 31859, 81041, 121889, 129007\}$.
