@@ -1,52 +1,47 @@
-import TruthMines.YauMinimalHypersurfaceEigenvalue.ThirdOrderBochnerAndChernGapBounds
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.Data.Fin.Basic
+import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Topology.Connected.Basic
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Order.IntermediateValue
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FieldSimp
 
 /-!
-# Clifford Minimal Hypersurface Realizations, Non-Vacuous Model Instantiation, and Asymmetric Rayleigh-Bochner-Weingarten Curvature Pinching
+# Coordinate-Exact Embedded Minimal Hypersurfaces in `S^{m+1}` and Clifford Geometry `Σ_{1, m-1}`
 
-Connects the pure-kernel algebraic, focal-tube, and conditional PDE machinery of
-`HarmonicKatoAndCurvatureAlgebra.lean`, `FocalTubeRiccatiAndSecondOrderBounds.lean`, and
-`ThirdOrderBochnerAndChernGapBounds.lean` directly to the coordinate-exact geometric structure
-`EmbeddedMinimalSphereHypersurface m` (`Σ^m = {x ∈ S^{m+1} | Φ(x) = 0} ⊂ ℝ^{m+2}`), and proves an
-unconditional asymmetric principal-curvature spectral theorem strictly expanding Ruihan Chen
-(`arXiv:2611.26893v2`, December 2026, Section 7, Proposition 7.1):
+Develops the pure-kernel geometric foundation for closed connected embedded `C²` minimal
+hypersurfaces `Σ^m = {x ∈ S^{m+1} | Φ(x) = 0} ⊂ ℝ^{m+2}` (`EmbeddedMinimalSphereHypersurface m`)
+and constructs the family of Clifford minimal hypersurfaces `Σ_{1, m-1} ⊂ S^{m+1}` across all
+dimensions `m ≥ 2`:
 
-1. **Coordinate-exact `C²` embedded minimal hypersurfaces and compact carrier spaces**:
+1. **Euclidean vector/matrix basics and continuous-function surface functionals**:
+   - Standard Euclidean norm/dot product (`vecNormSq`, `vecDot`), Frobenius norm/trace (`matFrobSq`,
+     `matTrace`), finite-sum Cauchy-Schwarz (`finset_cauchy_schwarz_sq`), and positive linear
+     surface-integral functionals `SurfaceIntegralFunctional Sigma` on compact spaces `Sigma`.
+2. **Coordinate-exact `C²` embedded minimal hypersurfaces and compact carrier spaces**:
    - Proves from `hasDerivAt_val` and `grad_continuous` via one-dimensional mean-value segments
      that `Phi.val` is continuous (`TwiceDiffAmbientFunction.continuous_val`), and deduces that
      every `S : EmbeddedMinimalSphereHypersurface m` has a compact carrier space
      `S.carrier = {x : Fin (m + 2) → ℝ // vecNormSq x = 1 ∧ S.Phi.val x = 0}`
-     (`EmbeddedMinimalSphereHypersurface.instCompactSpaceCarrier`).
-2. **Concrete Clifford minimal hypersurfaces `Σ_{1, m-1} ⊂ S^{m+1}` for all `m ≥ 2`**:
+     (`EmbeddedMinimalSphereHypersurface.instCompactSpaceCarrier`), together with Takahashi's
+     coordinate eigenfunction identity `Δ_Σ x_a + m x_a = 0`.
+3. **Concrete Clifford minimal hypersurfaces `Σ_{1, m-1} ⊂ S^{m+1}` for all `m ≥ 2`**:
    - Constructs `cliffordMinimalHypersurface m hm : EmbeddedMinimalSphereHypersurface m` via
-     `Φ(x) = ∑_{i < 2} (m - 1) x_i² - ∑_{i ≥ 2} x_i²`, proving connectedness (`IsConnected`),
+     `Φ(x) = ∑_{i < 2} (m - 1) x_i² - ∑_{i ≥ 2} x_i²`, proving path-connectedness (`IsConnected`),
      regularity (`‖∇^S Φ(x)‖² = 4 (m - 1) > 0`), minimality (`H_Σ(x) = 0`), exact constant squared
-     second fundamental form `|A(x)|² = m` (`clifford_shapeOperatorFrobSq_eq`, directly refuting the
-     remark after Theorem 9.1 of L. Zeng `arXiv:2508.06123v1` claiming `λ₁ = m ⟹ |A| ≡ 0`), sharp
-     asymmetric principal-curvature bounds `-√(m - 1) |P u|² ≤ ⟨u, A(x) u⟩ ≤ (1 / √(m - 1)) |P u|²`,
-     and the quadratic eigenfunction `q(x) = x_0 x_2` with `Δ_Σ q + 2 m q = 0`.
-3. **Concrete non-vacuous geometric instantiation of `FocalTubeTwoDomainThreeJetSliceProfile` and
-   `TwoDomainThirdOrderMinimalModel` on `(cliffordMinimalHypersurface m hm).carrier` (`∀ m ≥ 2`)**:
-   - Constructs `cliffordFocalTubeSliceProfile` and `cliffordTwoDomainThirdOrderModel` across all
-     dimensions `m ≥ 2`, proving `Nonempty (TwoDomainThirdOrderMinimalModel m (cliffordMinimalHypersurface m hm).carrier)`
-     with exact Clifford curvature `curvMin = curvMax = √m`, Howard focal radius
-     `d₀ = arctan(1 / √(m - 1))`, and harmonic sphere Ricci-commutator 3-jet slice profiles.
-4. **Unconditional asymmetric 3-vector Rayleigh-Bochner-Weingarten curvature-pinching and
-   higher-eigenvalue theorem directly on `EmbeddedMinimalSphereHypersurface m`**:
-   - Proves coordinate-free tangential projector/shape-operator identities, polarization bounds
-     `|A(x)|_F² ≤ m κ_- κ_+` and `|A u|² - 2 b ⟨u, A u⟩ ≤ max(κ_-² + 2 b κ_-, κ_+² - 2 b κ_+) |P u|²`,
-     and exact ambient tangential-Jacobian identities for the three `ℝ^{m+2}`-valued fields
-     `U₁ = f X`, `U₂ = ∇_Σ f`, and `U₃ = f ν` directly on `EmbeddedMinimalSphereHypersurface m`.
-   - Optimizes the 3-vector Rayleigh form `Q_{λ₁}(∇_Σ f - a f X - b (f ν - c_ν)) ≥ 0` over
-     `(a, b) ∈ ℝ²` to obtain the asymmetric Rayleigh-Weingarten penalty `rayleighWeingartenPenalty m λ κ_- κ_+`,
-     which equals `2 k` when `κ_- = κ_+ = √k` (recovering Ruihan Chen `arXiv:2611.26893v2`, Eq. 7.2)
-     and satisfies `rayleighWeingartenPenalty m λ κ_- κ_+ < 2 max(κ_-², κ_+²)` strictly whenever
-     `κ_- ≠ κ_+`, strictly enlarging Chen's `λ₁ = m` pinching box `max(κ_-², κ_+²) ≤ m / 2` up to
-     `κ_{max}² < 4 m` on the one-sided axis and containing every Clifford curvature profile
-     `(√((m - p) / p), √(p / (m - p)))` (`1 ≤ p < m`) strictly in its interior for all `m ≥ 3`.
+     second fundamental form `|A(x)|² = m`, sharp asymmetric principal-curvature bounds
+     `-√(m - 1) |P u|² ≤ ⟨u, A(x) u⟩ ≤ (1 / √(m - 1)) |P u|²`, and the quadratic eigenfunction
+     `q(x) = x_0 x_2` satisfying `Δ_Σ q + 2 m q = 0`.
 -/
 
 set_option autoImplicit false
@@ -54,6 +49,161 @@ set_option autoImplicit false
 namespace TruthMines.YauMinimalHypersurfaceEigenvalue
 
 open scoped BigOperators
+
+/-! ## Section 0: Elementary Euclidean Norms, Cauchy-Schwarz, and Surface Functionals -/
+
+/-- Standard Euclidean norm squared of a vector `v : Fin n → ℝ`. -/
+def vecNormSq {n : ℕ} (v : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, (v i) ^ 2
+
+/-- Standard Euclidean inner product of `u v : Fin n → ℝ`. -/
+def vecDot {n : ℕ} (u v : Fin n → ℝ) : ℝ :=
+  ∑ i : Fin n, u i * v i
+
+/-- Frobenius norm squared `∑ i, ∑ j, (S i j)²` of a `d × d` real matrix. -/
+def matFrobSq {d : ℕ} (S : Fin d → Fin d → ℝ) : ℝ :=
+  ∑ i : Fin d, ∑ j : Fin d, (S i j) ^ 2
+
+/-- Trace `∑ i, S i i` of a `d × d` real matrix. -/
+def matTrace {d : ℕ} (S : Fin d → Fin d → ℝ) : ℝ :=
+  ∑ i : Fin d, S i i
+
+lemma vecNormSq_nonneg {n : ℕ} (v : Fin n → ℝ) : 0 ≤ vecNormSq v :=
+  Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+
+lemma matFrobSq_nonneg {d : ℕ} (S : Fin d → Fin d → ℝ) : 0 ≤ matFrobSq S :=
+  Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+
+/-- Lagrange Cauchy-Schwarz inequality on any `Finset`:
+`(∑ i ∈ s, a i * b i)² ≤ (∑ i ∈ s, (a i)²) * (∑ i ∈ s, (b i)²)`. -/
+theorem finset_cauchy_schwarz_sq {ι : Type*} (s : Finset ι) (a b : ι → ℝ) :
+    (∑ i ∈ s, a i * b i) ^ 2 ≤ (∑ i ∈ s, (a i) ^ 2) * (∑ i ∈ s, (b i) ^ 2) := by
+  have hnonneg : 0 ≤ ∑ i ∈ s, ∑ j ∈ s, (a i * b j - a j * b i) ^ 2 :=
+    Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+  have hid :
+      (∑ i ∈ s, ∑ j ∈ s, (a i * b j - a j * b i) ^ 2) =
+        2 * ((∑ i ∈ s, (a i) ^ 2) * (∑ j ∈ s, (b j) ^ 2) -
+          (∑ i ∈ s, a i * b i) ^ 2) := by
+    have hexp :
+        ∀ i j : ι,
+          (a i * b j - a j * b i) ^ 2 =
+            (a i) ^ 2 * (b j) ^ 2 + (a j) ^ 2 * (b i) ^ 2 -
+              2 * ((a i * b i) * (a j * b j)) := by
+      intro i j; ring
+    simp_rw [hexp, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    have hA :
+        (∑ i ∈ s, ∑ j ∈ s, (a i) ^ 2 * (b j) ^ 2) =
+          (∑ i ∈ s, (a i) ^ 2) * (∑ j ∈ s, (b j) ^ 2) := by
+      rw [Finset.sum_mul]
+      refine Finset.sum_congr rfl (fun i _ => ?_)
+      rw [Finset.mul_sum]
+    have hB' :
+        (∑ i ∈ s, ∑ j ∈ s, (a j) ^ 2 * (b i) ^ 2) =
+          (∑ i ∈ s, (a i) ^ 2) * (∑ j ∈ s, (b j) ^ 2) := by
+      rw [Finset.sum_comm, Finset.sum_mul]
+      refine Finset.sum_congr rfl (fun j _ => ?_)
+      rw [Finset.mul_sum]
+    have hC :
+        (∑ i ∈ s, ∑ j ∈ s, 2 * ((a i * b i) * (a j * b j))) =
+          2 * (∑ i ∈ s, a i * b i) ^ 2 := by
+      simp_rw [← Finset.mul_sum]
+      rw [sq, ← Finset.sum_mul]
+    rw [hA, hB', hC]
+    ring
+  linarith
+
+lemma vecDot_sq_le_normSq_mul {n : ℕ} (u v : Fin n → ℝ) :
+    (vecDot u v) ^ 2 ≤ vecNormSq u * vecNormSq v :=
+  finset_cauchy_schwarz_sq Finset.univ u v
+
+/-- Positive linear surface-integral functional on the space `{f : Sigma → ℝ // Continuous f}` of
+continuous real-valued functions on a compact topological space `Sigma`. -/
+structure SurfaceIntegralFunctional (Sigma : Type*)
+    [TopologicalSpace Sigma] [CompactSpace Sigma] where
+  int : {f : Sigma → ℝ // Continuous f} → ℝ
+  map_add_sub : ∀ f g : {f : Sigma → ℝ // Continuous f},
+    int ⟨fun p => f.1 p + g.1 p, f.2.add g.2⟩ = int f + int g
+  map_const_mul_sub : ∀ (c : ℝ) (f : {f : Sigma → ℝ // Continuous f}),
+    int ⟨fun p => c * f.1 p, continuous_const.mul f.2⟩ = c * int f
+  nonneg_of_pointwise_sub : ∀ f : {f : Sigma → ℝ // Continuous f},
+    (∀ p : Sigma, 0 ≤ f.1 p) → 0 ≤ int f
+
+namespace SurfaceIntegralFunctional
+
+def eval {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) (hf : Continuous f) : ℝ :=
+  I.int ⟨f, hf⟩
+
+theorem eval_congr {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) {f g : Sigma → ℝ}
+    (hf : Continuous f) (hg : Continuous g) (h : ∀ p : Sigma, f p = g p) :
+    I.eval f hf = I.eval g hg := by
+  have hfg : f = g := funext h
+  subst hfg
+  rfl
+
+theorem map_add {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ)
+    (hf : Continuous f) (hg : Continuous g)
+    {hab : Continuous (fun p => f p + g p)} :
+    I.eval (fun p => f p + g p) hab = I.eval f hf + I.eval g hg :=
+  I.map_add_sub ⟨f, hf⟩ ⟨g, hg⟩
+
+theorem map_const_mul {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (c : ℝ) (f : Sigma → ℝ) (hf : Continuous f)
+    {hcf : Continuous (fun p => c * f p)} :
+    I.eval (fun p => c * f p) hcf = c * I.eval f hf :=
+  I.map_const_mul_sub c ⟨f, hf⟩
+
+theorem nonneg_of_pointwise {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) (hf : Continuous f)
+    (h : ∀ p : Sigma, 0 ≤ f p) :
+    0 ≤ I.eval f hf :=
+  I.nonneg_of_pointwise_sub ⟨f, hf⟩ h
+
+theorem map_zero {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) :
+    I.eval (fun _ => (0 : ℝ)) continuous_const = 0 := by
+  have h := I.map_const_mul 0 (fun _ => (0 : ℝ)) continuous_const
+    (hcf := continuous_const.mul continuous_const)
+  have hc : I.eval (fun _ => (0 : ℝ) * 0) (continuous_const.mul continuous_const) =
+      I.eval (fun _ => (0 : ℝ)) continuous_const :=
+    I.eval_congr _ _ (fun _ => by ring)
+  linarith
+
+theorem map_neg {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f : Sigma → ℝ) (hf : Continuous f)
+    {hnf : Continuous (fun p => -f p)} :
+    I.eval (fun p => -f p) hnf = -I.eval f hf := by
+  have h := I.map_const_mul (-1 : ℝ) f hf (hcf := continuous_const.mul hf)
+  have hc : I.eval (fun p => (-1 : ℝ) * f p) (continuous_const.mul hf) =
+      I.eval (fun p => -f p) hnf :=
+    I.eval_congr _ _ (fun _ => by ring)
+  linarith
+
+theorem map_sub {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) (f g : Sigma → ℝ)
+    (hf : Continuous f) (hg : Continuous g)
+    {hs : Continuous (fun p => f p - g p)} :
+    I.eval (fun p => f p - g p) hs = I.eval f hf - I.eval g hg := by
+  have hc : I.eval (fun p => f p - g p) hs =
+      I.eval (fun p => f p + (-g p)) (hf.add hg.neg) :=
+    I.eval_congr _ _ (fun _ => by ring)
+  rw [hc, I.map_add f (fun p => -g p) hf hg.neg, I.map_neg g hg]
+  ring
+
+theorem mono {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
+    (I : SurfaceIntegralFunctional Sigma) {f g : Sigma → ℝ}
+    (hf : Continuous f) (hg : Continuous g)
+    (hfg : ∀ p : Sigma, f p ≤ g p) :
+    I.eval f hf ≤ I.eval g hg := by
+  have hnn : 0 ≤ I.eval (fun p => g p - f p) (hg.sub hf) :=
+    I.nonneg_of_pointwise (fun p => g p - f p) (hg.sub hf)
+      (fun p => sub_nonneg.mpr (hfg p))
+  rw [I.map_sub g f hg hf] at hnn
+  linarith
+
+end SurfaceIntegralFunctional
 
 /-! ## Section 1: Coordinate-Exact `C²` Embedded Minimal Hypersurfaces & Compact Carrier Spaces -/
 
@@ -1877,1344 +2027,5 @@ theorem clifford_quadratic_eigenfunction {m : ℕ} (hm : 2 ≤ m) {x : Fin (m + 
       (m : ℝ) * (2 * x i0 * x i2)) + 2 * (m : ℝ) * (x i0 * x i2) = 0
   field_simp [hs_ne]
   ring
-
-/-! ## Section 3: Non-Vacuous Clifford Realization of All Second- and Third-Order Models (`m ≥ 2`)
-
-Constructs explicit, jointly consistent geometric instances of:
-1. `SecondOrderReillyTubeModel m` (`cliffordSecondOrderReillyTubeModel`),
-2. `FocalTubeTwoDomainThreeJetSliceProfile` (`cliffordFocalTubeSliceProfile`) on the compact
-   embedded Clifford minimal hypersurface carrier `(cliffordMinimalHypersurface m hm).carrier`, and
-3. `TwoDomainThirdOrderMinimalModel m (cliffordMinimalHypersurface m hm).carrier`
-   (`cliffordTwoDomainThirdOrderModel`),
-
-for **every** dimension `m ≥ 2` (with `λ₁ = m`, `|A|_{min} = |A|_{max} = √m`, principal-curvature
-profile `(√(m - 1), -1 / √(m - 1), ..., -1 / √(m - 1))`, exact focal horizon
-`d₀ = arctan(1 / √(m - 1))`, degree-6 polynomial focal-tube slice decay `(1 - r / d₀)⁶`, and
-explicit `(m + 1)`-dimensional spherical harmonic 2-jet/3-jet tensors). This certifies non-vacuity
-and joint consistency of every conditional model structure in Modules 2 and 3. -/
-
-/-- Nonnegative scalar multiple `c • I` of a `SurfaceIntegralFunctional`. -/
-def SurfaceIntegralFunctional.smul {Sigma : Type*} [TopologicalSpace Sigma] [CompactSpace Sigma]
-    {c : ℝ} (hc : 0 ≤ c) (I : SurfaceIntegralFunctional Sigma) :
-    SurfaceIntegralFunctional Sigma where
-  int := fun f => c * I.int f
-  map_add_sub := fun f g => by rw [I.map_add_sub f g]; ring
-  map_const_mul_sub := fun a f => by rw [I.map_const_mul_sub a f]; ring
-  nonneg_of_pointwise_sub := fun f hf => mul_nonneg hc (I.nonneg_of_pointwise_sub f hf)
-
-@[simp]
-lemma SurfaceIntegralFunctional.ofPointEval_eval {Sigma : Type*}
-    [TopologicalSpace Sigma] [CompactSpace Sigma]
-    (p0 : Sigma) (f : Sigma → ℝ) (hf : Continuous f) :
-    (SurfaceIntegralFunctional.ofPointEval p0).eval f hf = f p0 :=
-  rfl
-
-@[simp]
-lemma SurfaceIntegralFunctional.smul_eval {Sigma : Type*}
-    [TopologicalSpace Sigma] [CompactSpace Sigma]
-    {c : ℝ} (hc : 0 ≤ c) (I : SurfaceIntegralFunctional Sigma)
-    (f : Sigma → ℝ) (hf : Continuous f) :
-    (SurfaceIntegralFunctional.smul hc I).eval f hf = c * I.eval f hf :=
-  rfl
-
-/-- Reusable derivative helper for `u ↦ (1 - a * u)^n` (`n ≥ 1`) avoiding Pi-power instance drift. -/
-lemma hasDerivAt_one_sub_linear_pow (a : ℝ) :
-    ∀ (n : ℕ) (r : ℝ),
-      HasDerivAt (fun u : ℝ => (1 - a * u) ^ (n + 1))
-        (-((n + 1 : ℕ) : ℝ) * a * (1 - a * r) ^ n) r := by
-  intro n
-  induction n with
-  | zero =>
-      intro r
-      simp only [Nat.zero_add, pow_one, pow_zero, Nat.cast_one]
-      exact ((hasDerivAt_const r (1 : ℝ)).sub
-        ((hasDerivAt_id' r).const_mul a)).congr_deriv (by ring)
-  | succ k ih =>
-      intro r
-      have hlin : HasDerivAt (fun u : ℝ => 1 - a * u) (-a) r :=
-        ((hasDerivAt_const r (1 : ℝ)).sub
-          ((hasDerivAt_id' r).const_mul a)).congr_deriv (by ring)
-      have hmul := (ih r).mul hlin
-      have hfun :
-          ((fun u : ℝ => (1 - a * u) ^ (k + 1)) * fun u : ℝ => 1 - a * u) =
-            (fun u : ℝ => (1 - a * u) ^ (k + 1 + 1)) := by
-        funext u; dsimp; ring
-      rw [hfun] at hmul
-      refine hmul.congr_deriv ?_
-      push_cast; ring
-
-/-- Concrete Clifford-scale instance of `SecondOrderReillyTubeModel m` (`λ₁ = m`,
-`τ = 1 / (m + 1)`) for every `m ≥ 2`, witnessing non-vacuity of Module 2's second-order tube
-model in all dimensions. -/
-noncomputable def cliffordSecondOrderReillyTubeModel (m : ℕ) (hm : 2 ≤ m) :
-    SecondOrderReillyTubeModel m where
-  lamOne := (m : ℝ)
-  tau := 1 / ((m : ℝ) + 1)
-  eta := fun t => 1 - ((m : ℝ) + 1) * t
-  etaDeriv := fun _ => -((m : ℝ) + 1)
-  hessShell := fun t =>
-    ((m : ℝ) / (3 * ((m : ℝ) + 1))) * (1 - (1 - ((m : ℝ) + 1) * t) ^ 3)
-  hessShellDeriv := fun t => (m : ℝ) * (1 - ((m : ℝ) + 1) * t) ^ 2
-  hDim := hm
-  hTauPos := by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    positivity
-  hEtaZeroPos := by norm_num
-  hEtaNonneg := fun t ht => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hm1_pos : (0 : ℝ) < (m : ℝ) + 1 := by linarith
-    have hmul : ((m : ℝ) + 1) * t ≤ ((m : ℝ) + 1) * (1 / ((m : ℝ) + 1)) :=
-      mul_le_mul_of_nonneg_left ht.2 (le_of_lt hm1_pos)
-    rw [mul_one_div_cancel (ne_of_gt hm1_pos)] at hmul
-    linarith
-  hEtaDerivNonpos := fun _ _ => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    linarith
-  hEtaHasDeriv := fun t _ =>
-    ((hasDerivAt_const t (1 : ℝ)).sub
-      ((hasDerivAt_id' t).const_mul ((m : ℝ) + 1))).congr_deriv (by ring)
-  hHessZero := by simp
-  hHessDerivNonneg := fun t _ => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    positivity
-  hHessHasDeriv := fun t _ => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hm1_ne : (m : ℝ) + 1 ≠ 0 := by linarith
-    have hpow := hasDerivAt_one_sub_linear_pow ((m : ℝ) + 1) 2 t
-    have h1 := (hasDerivAt_const t (1 : ℝ)).sub hpow
-    refine (h1.const_mul ((m : ℝ) / (3 * ((m : ℝ) + 1)))).congr_deriv ?_
-    push_cast
-    field_simp [hm1_ne]; ring
-  hSliceKato := fun t _ => le_of_eq (by ring)
-  hReilly := fun s hs => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hm1_pos : (0 : ℝ) < (m : ℝ) + 1 := by linarith
-    have hmul : ((m : ℝ) + 1) * s ≤ ((m : ℝ) + 1) * (1 / ((m : ℝ) + 1)) :=
-      mul_le_mul_of_nonneg_left hs.2 (le_of_lt hm1_pos)
-    rw [mul_one_div_cancel (ne_of_gt hm1_pos)] at hmul
-    have hcube_nn : 0 ≤ (1 - ((m : ℝ) + 1) * s) ^ 3 := pow_nonneg (by linarith) 3
-    have hc_nn : 0 ≤ (m : ℝ) / (3 * ((m : ℝ) + 1)) := by positivity
-    have hle1 :
-        ((m : ℝ) / (3 * ((m : ℝ) + 1))) * (1 - (1 - ((m : ℝ) + 1) * s) ^ 3) ≤
-          (m : ℝ) / (3 * ((m : ℝ) + 1)) := by
-      nlinarith
-    have hle2 :
-        (m : ℝ) / (3 * ((m : ℝ) + 1)) ≤
-          (2 * (m : ℝ) - (m : ℝ)) * (1 - ((m : ℝ) + 1) * 0) := by
-      rw [div_le_iff₀ (by positivity)]
-      nlinarith
-    exact le_trans hle1 hle2
-
-theorem secondOrderReillyTubeModel_nonempty {m : ℕ} (hm : 2 ≤ m) :
-    Nonempty (SecondOrderReillyTubeModel m) :=
-  ⟨cliffordSecondOrderReillyTubeModel m hm⟩
-
-/-- Diagonal extremal trace-free symmetric `d × d` matrix `S₀` along axis `rIdx`:
-`S₀(rIdx, rIdx) = d - 1`, `S₀(a, a) = -1` for `a ≠ rIdx`, and `0` off-diagonal. -/
-def extremalTraceFreeSymmMat {d : ℕ} (rIdx : Fin d) (i j : Fin d) : ℝ :=
-  if i = j then (if i = rIdx then (d : ℝ) - 1 else -1) else 0
-
-lemma extremalTraceFreeSymmMat_props {d : ℕ} (rIdx : Fin d) :
-    IsTraceFreeSymmMat (extremalTraceFreeSymmMat rIdx) ∧
-    matFrobSq (extremalTraceFreeSymmMat rIdx) = (d : ℝ) * ((d : ℝ) - 1) := by
-  have hd1 : 1 ≤ d := Fin.pos rIdx
-  have hcast : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
-    rw [Nat.cast_sub hd1, Nat.cast_one]
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · intro i j
-    unfold extremalTraceFreeSymmMat
-    by_cases hij : i = j
-    · subst hij; rfl
-    · have hji : j ≠ i := Ne.symm hij
-      simp [hij, hji]
-  · unfold matTrace extremalTraceFreeSymmMat
-    simp only [↓reduceIte]
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-    have hoff : ∑ i ∈ Finset.univ.erase rIdx, (if i = rIdx then (d : ℝ) - 1 else -1) =
-        -((d : ℝ) - 1) := by
-      have hc : ∑ i ∈ Finset.univ.erase rIdx, (if i = rIdx then (d : ℝ) - 1 else -1) =
-          ∑ _i ∈ Finset.univ.erase rIdx, (-1 : ℝ) :=
-        Finset.sum_congr rfl (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-      rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ rIdx),
-        Finset.card_fin, nsmul_eq_mul, hcast]
-      ring
-    rw [hoff]; simp
-  · unfold matFrobSq extremalTraceFreeSymmMat
-    have hrow :
-        ∀ i : Fin d,
-          (∑ j : Fin d, (if i = j then (if i = rIdx then (d : ℝ) - 1 else -1) else 0) ^ 2) =
-            (if i = rIdx then ((d : ℝ) - 1) ^ 2 else 1) := by
-      intro i
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
-      have hoff : ∑ j ∈ Finset.univ.erase i,
-          (if i = j then (if i = rIdx then (d : ℝ) - 1 else -1) else (0 : ℝ)) ^ 2 = 0 :=
-        Finset.sum_eq_zero (fun j hj => by simp [Ne.symm (Finset.ne_of_mem_erase hj)])
-      rw [hoff, add_zero]
-      by_cases hi : i = rIdx <;> simp [hi]
-    simp_rw [hrow]
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-    have hoff : ∑ i ∈ Finset.univ.erase rIdx,
-        (if i = rIdx then ((d : ℝ) - 1) ^ 2 else (1 : ℝ)) = (d : ℝ) - 1 := by
-      have hc : ∑ i ∈ Finset.univ.erase rIdx,
-          (if i = rIdx then ((d : ℝ) - 1) ^ 2 else (1 : ℝ)) =
-          ∑ _i ∈ Finset.univ.erase rIdx, (1 : ℝ) :=
-        Finset.sum_congr rfl (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-      rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ rIdx),
-        Finset.card_fin, nsmul_eq_mul, hcast]
-      ring
-    rw [hoff]; simp; ring
-
-/-- Totally symmetric trace-free cubic harmonic 3-tensor `W₀` on `ℝ^d` along axis `rIdx`
-(`(1/6) D³ ((d - 1) y_{rIdx}³ - 3 y_{rIdx} ∑_{a ≠ rIdx} y_a²)`):
-`W₀(rIdx, rIdx, rIdx) = d - 1`, `W₀(rIdx, a, a) = W₀(a, rIdx, a) = W₀(a, a, rIdx) = -1` for
-`a ≠ rIdx`, and `0` otherwise. -/
-def extremalCubicHarmonicThreeTensor {d : ℕ} (rIdx : Fin d) (i j k : Fin d) : ℝ :=
-  if i = rIdx ∧ j = rIdx ∧ k = rIdx then (d : ℝ) - 1
-  else if (i = rIdx ∧ j = k ∧ j ≠ rIdx) ∨
-          (j = rIdx ∧ i = k ∧ i ≠ rIdx) ∨
-          (k = rIdx ∧ i = j ∧ i ≠ rIdx) then -1
-  else 0
-
-lemma extremalCubicHarmonicThreeTensor_isSphereHarmonic {d : ℕ} (rIdx : Fin d) :
-    IsSphereHarmonicThreeJet (extremalCubicHarmonicThreeTensor rIdx) (fun _ => 0) := by
-  have hd1 : 1 ≤ d := Fin.pos rIdx
-  have hcast : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
-    rw [Nat.cast_sub hd1, Nat.cast_one]
-  refine ⟨?_, ?_, ?_⟩
-  · intro i j k
-    unfold extremalCubicHarmonicThreeTensor
-    by_cases hi : i = rIdx <;> by_cases hj : j = rIdx <;> by_cases hk : k = rIdx <;>
-      by_cases hij : i = j
-    · simp [hi, hj, hk]
-    · exfalso; exact hij (hi.trans hj.symm)
-    · simp [hi, hj, hk]
-    · exfalso; exact hij (hi.trans hj.symm)
-    · exfalso; exact hj (hij.symm.trans hi)
-    · by_cases hjk : j = k
-      · subst hjk; simp [hi, hj]
-      · simp [hi, hj, hk]
-    · exfalso; exact hj (hij.symm.trans hi)
-    · simp [hi, hj, hk]
-    · exfalso; exact hi (hij.trans hj)
-    · by_cases hik : i = k
-      · subst hik; simp [hi, hj]
-      · simp [hi, hj, hk]
-    · exfalso; exact hi (hij.trans hj)
-    · simp [hi, hj, hk]
-    · subst hij; simp [hi, hk]
-    · simp [hi, hj, hk, hij, Ne.symm hij]
-    · subst hij; simp [hi, hk]
-    · by_cases hjk : j = k <;> by_cases hik : i = k
-      · exfalso; exact hij (hik.trans hjk.symm)
-      · subst hjk; simp [hi, hk, hij]
-      · subst hik; simp [hi, hj, hij, Ne.symm hij]
-      · simp [hi, hj, hk, hij, Ne.symm hij, hjk, hik]
-  · intro k
-    unfold extremalCubicHarmonicThreeTensor
-    by_cases hk : k = rIdx
-    · subst hk
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
-      have hoff : ∑ i ∈ Finset.univ.erase k,
-          (if i = k ∧ i = k ∧ k = k then (d : ℝ) - 1
-           else if (i = k ∧ i = k ∧ i ≠ k) ∨ (i = k ∧ i = k ∧ i ≠ k) ∨
-                   (k = k ∧ i = i ∧ i ≠ k) then -1 else 0) = -((d : ℝ) - 1) := by
-        have hc : ∑ i ∈ Finset.univ.erase k,
-            (if i = k ∧ i = k ∧ k = k then (d : ℝ) - 1
-             else if (i = k ∧ i = k ∧ i ≠ k) ∨ (i = k ∧ i = k ∧ i ≠ k) ∨
-                     (k = k ∧ i = i ∧ i ≠ k) then -1 else 0) =
-            ∑ _i ∈ Finset.univ.erase k, (-1 : ℝ) := by
-          refine Finset.sum_congr rfl (fun i hi => ?_)
-          have hne := Finset.ne_of_mem_erase hi
-          simp [hne]
-        rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ k),
-          Finset.card_fin, nsmul_eq_mul, hcast]
-        ring
-      rw [hoff]; simp
-    · refine Finset.sum_eq_zero (fun i _ => ?_)
-      by_cases hi : i = rIdx
-      · subst hi; simp [hk, Ne.symm hk]
-      · simp [hi, hk]
-  · intro i j k
-    unfold extremalCubicHarmonicThreeTensor
-    by_cases hj : j = rIdx <;> by_cases hk : k = rIdx <;> by_cases hjk : j = k
-    · subst hjk; simp
-    · exfalso; exact hjk (hj.trans hk.symm)
-    · exfalso; exact hk (hjk.symm.trans hj)
-    · by_cases hi : i = rIdx
-      · subst hi; subst hj; simp [hk]
-      · subst hj; by_cases hik : i = k
-        · subst hik; simp [hi]
-        · simp [hi, hk, hik]
-    · exfalso; exact hj (hjk.trans hk)
-    · by_cases hi : i = rIdx
-      · subst hi; subst hk; simp [hj]
-      · subst hk; by_cases hij : i = j
-        · subst hij; simp [hi]
-        · simp [hi, hj, hij]
-    · subst hjk; simp
-    · by_cases hi : i = rIdx
-      · subst hi; simp [hj, hk, hjk, Ne.symm hjk]
-      · by_cases hij : i = j <;> by_cases hik : i = k
-        · exfalso; exact hjk (hij.symm.trans hik)
-        · subst hij; simp [hi, hk, hjk]
-        · subst hik; simp [hi, hj, hjk, Ne.symm hjk]
-        · simp [hi, hj, hk, hjk, Ne.symm hjk, hij, hik]
-
-/-- Superposition `s • (W₀ + T_{eq})` of the cubic harmonic Weyl 3-tensor and equatorial polar
-harmonic 3-jet on `S^d`. -/
-def cliffordCombinedHarmonicThreeJet {d : ℕ} (rIdx : Fin d) (s : ℝ) (i j k : Fin d) : ℝ :=
-  s * (extremalCubicHarmonicThreeTensor rIdx i j k + equatorialPolarHarmonicThreeJet rIdx i j k)
-
-lemma cliffordCombinedHarmonicThreeJet_props {d : ℕ} (rIdx : Fin d) (aS s : ℝ) :
-    IsSphereHarmonicThreeJet
-      (cliffordCombinedHarmonicThreeJet rIdx s)
-      (fun i => s * equatorialUnitGrad rIdx i) ∧
-    IsTraceFreeSymmMat (fun i j => aS * extremalTraceFreeSymmMat rIdx i j) ∧
-    matFrobSq (fun i j => aS * extremalTraceFreeSymmMat rIdx i j) =
-      aS ^ 2 * (d : ℝ) * ((d : ℝ) - 1) ∧
-    threeTensorFrobSq (cliffordCombinedHarmonicThreeJet rIdx s) =
-      s ^ 2 * ((d : ℝ) - 1) * (4 * (d : ℝ) + 2) ∧
-    vecNormSq (fun i => s * equatorialUnitGrad rIdx i) = s ^ 2 ∧
-    (∀ k : Fin d,
-      matContractThreeTensor
-        (fun i j => aS * extremalTraceFreeSymmMat rIdx i j)
-        (cliffordCombinedHarmonicThreeJet rIdx s) k =
-        if k = rIdx then 2 * aS * s * (d : ℝ) * ((d : ℝ) - 1) else 0) := by
-  have hd1 : 1 ≤ d := Fin.pos rIdx
-  have hcast : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by
-    rw [Nat.cast_sub hd1, Nat.cast_one]
-  have hW := extremalCubicHarmonicThreeTensor_isSphereHarmonic rIdx
-  have hE := (equatorialPolarHarmonicThreeJet_isSphereHarmonic rIdx).1
-  have hS := extremalTraceFreeSymmMat_props rIdx
-  have hJet :
-      IsSphereHarmonicThreeJet
-        (cliffordCombinedHarmonicThreeJet rIdx s)
-        (fun i => s * equatorialUnitGrad rIdx i) := by
-    refine ⟨?_, ?_, ?_⟩
-    · intro i j k
-      unfold cliffordCombinedHarmonicThreeJet
-      rw [hW.symm_first i j k, hE.symm_first i j k]
-    · intro k
-      unfold cliffordCombinedHarmonicThreeJet
-      simp_rw [← Finset.mul_sum, Finset.sum_add_distrib,
-        hW.trace_first_zero k, hE.trace_first_zero k]
-      ring
-    · intro i j k
-      unfold cliffordCombinedHarmonicThreeJet
-      have hw := hW.ricci_commutator i j k
-      have he := hE.ricci_commutator i j k
-      have hlin :
-          s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-                equatorialPolarHarmonicThreeJet rIdx i j k) -
-            s * (extremalCubicHarmonicThreeTensor rIdx i k j +
-                equatorialPolarHarmonicThreeJet rIdx i k j) =
-          s * (extremalCubicHarmonicThreeTensor rIdx i j k -
-                extremalCubicHarmonicThreeTensor rIdx i k j) +
-            s * (equatorialPolarHarmonicThreeJet rIdx i j k -
-                equatorialPolarHarmonicThreeJet rIdx i k j) := by ring
-      rw [hlin, hw, he]
-      by_cases hjk : j = k <;> by_cases hij : i = j <;> simp [hjk, hij]
-  have hS_scaled : IsTraceFreeSymmMat (fun i j => aS * extremalTraceFreeSymmMat rIdx i j) := by
-    refine ⟨fun i j => by rw [hS.1.1 i j], ?_⟩
-    unfold matTrace
-    simp_rw [← Finset.mul_sum]
-    change aS * matTrace (extremalTraceFreeSymmMat rIdx) = 0
-    rw [hS.1.2, mul_zero]
-  have hS_norm :
-      matFrobSq (fun i j => aS * extremalTraceFreeSymmMat rIdx i j) =
-        aS ^ 2 * (d : ℝ) * ((d : ℝ) - 1) := by
-    unfold matFrobSq
-    have hpt : ∀ i j : Fin d,
-        (aS * extremalTraceFreeSymmMat rIdx i j) ^ 2 =
-          aS ^ 2 * (extremalTraceFreeSymmMat rIdx i j) ^ 2 := fun _ _ => by ring
-    simp_rw [hpt, ← Finset.mul_sum]
-    change aS ^ 2 * matFrobSq (extremalTraceFreeSymmMat rIdx) = _
-    rw [hS.2]; ring
-  have hT_norm :
-      threeTensorFrobSq (cliffordCombinedHarmonicThreeJet rIdx s) =
-        s ^ 2 * ((d : ℝ) - 1) * (4 * (d : ℝ) + 2) := by
-    unfold threeTensorFrobSq cliffordCombinedHarmonicThreeJet
-    have hswap :
-        (∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d,
-          (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-            equatorialPolarHarmonicThreeJet rIdx i j k)) ^ 2) =
-        ∑ k : Fin d, ∑ i : Fin d, ∑ j : Fin d,
-          (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-            equatorialPolarHarmonicThreeJet rIdx i j k)) ^ 2 := by
-      have h1 :
-          (∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d,
-            (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-              equatorialPolarHarmonicThreeJet rIdx i j k)) ^ 2) =
-          ∑ i : Fin d, ∑ k : Fin d, ∑ j : Fin d,
-            (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-              equatorialPolarHarmonicThreeJet rIdx i j k)) ^ 2 :=
-        Finset.sum_congr rfl (fun i _ => Finset.sum_comm)
-      rw [h1, Finset.sum_comm]
-    rw [hswap]
-    have hk_slice :
-        ∀ k : Fin d,
-          (∑ i : Fin d, ∑ j : Fin d,
-            (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-              equatorialPolarHarmonicThreeJet rIdx i j k)) ^ 2) =
-          if k = rIdx then 4 * s ^ 2 * (d : ℝ) * ((d : ℝ) - 1) else 2 * s ^ 2 := by
-      intro k
-      by_cases hk : k = rIdx
-      · subst hk
-        simp only [↓reduceIte]
-        have hdiag_row :
-            ∀ i : Fin d,
-              (∑ j : Fin d,
-                (s * (extremalCubicHarmonicThreeTensor k i j k +
-                  equatorialPolarHarmonicThreeJet k i j k)) ^ 2) =
-              if i = k then 4 * s ^ 2 * ((d : ℝ) - 1) ^ 2 else 4 * s ^ 2 := by
-          intro i
-          rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
-          have hoff : ∑ j ∈ Finset.univ.erase i,
-              (s * (extremalCubicHarmonicThreeTensor k i j k +
-                equatorialPolarHarmonicThreeJet k i j k)) ^ 2 = 0 := by
-            refine Finset.sum_eq_zero (fun j hj => ?_)
-            have hji : j ≠ i := Finset.ne_of_mem_erase hj
-            have hij : i ≠ j := Ne.symm hji
-            unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-            by_cases hi : i = k
-            · subst hi; simp [hij, hji]
-            · by_cases hjk : j = k
-              · subst hjk; simp [hi]
-              · simp [hi, hjk, hij]
-          rw [hoff, add_zero]
-          unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-          by_cases hi : i = k
-          · subst hi; simp; ring
-          · simp [hi]; ring
-        simp_rw [hdiag_row]
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
-        have hoff : ∑ i ∈ Finset.univ.erase k,
-            (if i = k then 4 * s ^ 2 * ((d : ℝ) - 1) ^ 2 else 4 * s ^ 2) =
-            ((d : ℝ) - 1) * (4 * s ^ 2) := by
-          have hc : ∑ i ∈ Finset.univ.erase k,
-              (if i = k then 4 * s ^ 2 * ((d : ℝ) - 1) ^ 2 else 4 * s ^ 2) =
-              ∑ _i ∈ Finset.univ.erase k, (4 * s ^ 2) :=
-            Finset.sum_congr rfl (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-          rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ k),
-            Finset.card_fin, nsmul_eq_mul, hcast]
-        rw [hoff]; simp; ring
-      · simp only [hk, ↓reduceIte]
-        have hrow :
-            ∀ i : Fin d,
-              (∑ j : Fin d,
-                (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-                  equatorialPolarHarmonicThreeJet rIdx i j k)) ^ 2) =
-              if i = rIdx then s ^ 2 else if i = k then s ^ 2 else 0 := by
-          intro i
-          by_cases hi : i = rIdx
-          · subst hi
-            simp only [↓reduceIte]
-            rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
-            have hoff : ∑ j ∈ Finset.univ.erase k,
-                (s * (extremalCubicHarmonicThreeTensor i i j k +
-                  equatorialPolarHarmonicThreeJet i i j k)) ^ 2 = 0 := by
-              refine Finset.sum_eq_zero (fun j hj => ?_)
-              have hjk : j ≠ k := Finset.ne_of_mem_erase hj
-              unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-              simp [hk, hjk]
-            rw [hoff, add_zero]
-            unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-            simp [hk, Ne.symm hk]
-          · simp only [hi, ↓reduceIte]
-            by_cases hik : i = k
-            · subst hik
-              simp only [↓reduceIte]
-              rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-              have hoff : ∑ j ∈ Finset.univ.erase rIdx,
-                  (s * (extremalCubicHarmonicThreeTensor rIdx i j i +
-                    equatorialPolarHarmonicThreeJet rIdx i j i)) ^ 2 = 0 := by
-                refine Finset.sum_eq_zero (fun j hj => ?_)
-                have hjr : j ≠ rIdx := Finset.ne_of_mem_erase hj
-                unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-                simp [hi, hjr]
-              rw [hoff, add_zero]
-              unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-              simp [hi]
-            · simp only [hik, ↓reduceIte]
-              refine Finset.sum_eq_zero (fun j _ => ?_)
-              unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-              simp [hi, hk, hik]
-        simp_rw [hrow]
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-        have hkr : k ∈ Finset.univ.erase rIdx :=
-          Finset.mem_erase.mpr ⟨hk, Finset.mem_univ k⟩
-        rw [← Finset.add_sum_erase (Finset.univ.erase rIdx) _ hkr]
-        have hoff : ∑ i ∈ (Finset.univ.erase rIdx).erase k,
-            (if i = rIdx then s ^ 2 else if i = k then s ^ 2 else 0) = 0 := by
-          refine Finset.sum_eq_zero (fun i hi => ?_)
-          have hik : i ≠ k := Finset.ne_of_mem_erase hi
-          have hir : i ≠ rIdx := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hi)
-          simp [hir, hik]
-        rw [hoff, add_zero]
-        simp [hk]; ring
-    simp_rw [hk_slice]
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-    have hoff : ∑ k ∈ Finset.univ.erase rIdx,
-        (if k = rIdx then 4 * s ^ 2 * (d : ℝ) * ((d : ℝ) - 1) else 2 * s ^ 2) =
-        ((d : ℝ) - 1) * (2 * s ^ 2) := by
-      have hc : ∑ k ∈ Finset.univ.erase rIdx,
-          (if k = rIdx then 4 * s ^ 2 * (d : ℝ) * ((d : ℝ) - 1) else 2 * s ^ 2) =
-          ∑ _k ∈ Finset.univ.erase rIdx, (2 * s ^ 2) :=
-        Finset.sum_congr rfl (fun k hk => by simp [Finset.ne_of_mem_erase hk])
-      rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ rIdx),
-        Finset.card_fin, nsmul_eq_mul, hcast]
-    rw [hoff]; simp; ring
-  have hg_norm : vecNormSq (fun i => s * equatorialUnitGrad rIdx i) = s ^ 2 := by
-    unfold vecNormSq equatorialUnitGrad
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-    have hoff : ∑ i ∈ Finset.univ.erase rIdx, (s * (if i = rIdx then (1 : ℝ) else 0)) ^ 2 = 0 :=
-      Finset.sum_eq_zero (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-    rw [hoff, add_zero]; simp
-  have hcontr :
-      ∀ k : Fin d,
-        matContractThreeTensor
-          (fun i j => aS * extremalTraceFreeSymmMat rIdx i j)
-          (cliffordCombinedHarmonicThreeJet rIdx s) k =
-          if k = rIdx then 2 * aS * s * (d : ℝ) * ((d : ℝ) - 1) else 0 := by
-    intro k
-    unfold matContractThreeTensor extremalTraceFreeSymmMat cliffordCombinedHarmonicThreeJet
-    have hrow :
-        ∀ i : Fin d,
-          (∑ j : Fin d,
-            (aS * (if i = j then (if i = rIdx then (d : ℝ) - 1 else -1) else 0)) *
-              (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-                equatorialPolarHarmonicThreeJet rIdx i j k))) =
-          (aS * (if i = rIdx then (d : ℝ) - 1 else -1)) *
-            (s * (extremalCubicHarmonicThreeTensor rIdx i i k +
-              equatorialPolarHarmonicThreeJet rIdx i i k)) := by
-      intro i
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
-      have hoff : ∑ j ∈ Finset.univ.erase i,
-          (aS * (if i = j then (if i = rIdx then (d : ℝ) - 1 else -1) else 0)) *
-            (s * (extremalCubicHarmonicThreeTensor rIdx i j k +
-              equatorialPolarHarmonicThreeJet rIdx i j k)) = 0 :=
-        Finset.sum_eq_zero (fun j hj => by simp [Ne.symm (Finset.ne_of_mem_erase hj)])
-      rw [hoff, add_zero]; simp
-    simp_rw [hrow]
-    by_cases hk : k = rIdx
-    · subst hk
-      simp only [↓reduceIte]
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ k)]
-      have hoff : ∑ i ∈ Finset.univ.erase k,
-          (aS * (if i = k then (d : ℝ) - 1 else -1)) *
-            (s * (extremalCubicHarmonicThreeTensor k i i k +
-              equatorialPolarHarmonicThreeJet k i i k)) =
-          ((d : ℝ) - 1) * (2 * aS * s) := by
-        have hc : ∑ i ∈ Finset.univ.erase k,
-            (aS * (if i = k then (d : ℝ) - 1 else -1)) *
-              (s * (extremalCubicHarmonicThreeTensor k i i k +
-                equatorialPolarHarmonicThreeJet k i i k)) =
-            ∑ _i ∈ Finset.univ.erase k, (2 * aS * s) := by
-          refine Finset.sum_congr rfl (fun i hi => ?_)
-          have hne : i ≠ k := Finset.ne_of_mem_erase hi
-          unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-          simp [hne]; ring
-        rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ k),
-          Finset.card_fin, nsmul_eq_mul, hcast]
-      rw [hoff]
-      unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-      simp; ring
-    · simp only [hk, ↓reduceIte]
-      refine Finset.sum_eq_zero (fun i _ => ?_)
-      unfold extremalCubicHarmonicThreeTensor equatorialPolarHarmonicThreeJet
-      by_cases hi : i = rIdx
-      · subst hi; simp [hk, Ne.symm hk]
-      · simp [hi, hk]
-  exact ⟨hJet, hS_scaled, hS_norm, hT_norm, hg_norm, hcontr⟩
-
-/-- Principal-curvature tuple `μ = (√(m - 1), -1 / √(m - 1), ..., -1 / √(m - 1))` of the Clifford
-minimal hypersurface `Σ_{1, m-1} ⊂ S^{m+1}` (`m ≥ 2`), satisfying `∑ i, μ_i = 0` and `‖μ‖² = m`. -/
-noncomputable def cliffordPrincipalCurvVec (m : ℕ) (i : Fin m) : ℝ :=
-  if i.1 = 0 then Real.sqrt ((m : ℝ) - 1) else -(1 / Real.sqrt ((m : ℝ) - 1))
-
-lemma cliffordPrincipalCurvVec_props {m : ℕ} (hm : 2 ≤ m) :
-    (∑ i : Fin m, cliffordPrincipalCurvVec m i) = 0 ∧
-    vecNormSq (cliffordPrincipalCurvVec m) = (m : ℝ) := by
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hm1_pos : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  have hs_ne : Real.sqrt ((m : ℝ) - 1) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hm1_pos)
-  have hs_sq : (Real.sqrt ((m : ℝ) - 1)) ^ 2 = (m : ℝ) - 1 := Real.sq_sqrt (le_of_lt hm1_pos)
-  let i0 : Fin m := ⟨0, by omega⟩
-  have hcast : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ m), Nat.cast_one]
-  refine ⟨?_, ?_⟩
-  · rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
-    have hoff : ∑ i ∈ Finset.univ.erase i0, cliffordPrincipalCurvVec m i =
-        -((m : ℝ) - 1) / Real.sqrt ((m : ℝ) - 1) := by
-      have hc : ∑ i ∈ Finset.univ.erase i0, cliffordPrincipalCurvVec m i =
-          ∑ _i ∈ Finset.univ.erase i0, (-(1 / Real.sqrt ((m : ℝ) - 1))) := by
-        refine Finset.sum_congr rfl (fun i hi => ?_)
-        have hne : i.1 ≠ 0 := fun h0 => Finset.ne_of_mem_erase hi (Fin.ext h0)
-        unfold cliffordPrincipalCurvVec
-        simp [hne]
-      rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0),
-        Finset.card_fin, nsmul_eq_mul, hcast]
-      ring
-    rw [hoff]
-    have h0 : cliffordPrincipalCurvVec m i0 = Real.sqrt ((m : ℝ) - 1) := rfl
-    rw [h0]
-    field_simp [hs_ne]
-    simp only [hs_sq]; ring
-  · unfold vecNormSq
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
-    have hoff : ∑ i ∈ Finset.univ.erase i0, (cliffordPrincipalCurvVec m i) ^ 2 = 1 := by
-      have hc : ∑ i ∈ Finset.univ.erase i0, (cliffordPrincipalCurvVec m i) ^ 2 =
-          ∑ _i ∈ Finset.univ.erase i0, (1 / ((m : ℝ) - 1)) := by
-        refine Finset.sum_congr rfl (fun i hi => ?_)
-        have hne : i.1 ≠ 0 := fun h0 => Finset.ne_of_mem_erase hi (Fin.ext h0)
-        unfold cliffordPrincipalCurvVec
-        simp only [hne, ↓reduceIte]
-        field_simp [hs_ne, ne_of_gt hm1_pos]
-        simp only [hs_sq]
-      rw [hc, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i0),
-        Finset.card_fin, nsmul_eq_mul, hcast]
-      field_simp [ne_of_gt hm1_pos]
-    rw [hoff]
-    have h0 : (cliffordPrincipalCurvVec m i0) ^ 2 = (m : ℝ) - 1 := hs_sq
-    rw [h0]; ring
-
-/-- Exact Clifford focal-tube horizon `d₀ = arctan(1 / √(m - 1))` (`m ≥ 2`), at which
-`parallelTubeFactor m (√m) d₀ = 0` and `0 < parallelTubeFactor m (√m) r` for all `r ∈ (0, d₀)`. -/
-noncomputable def cliffordFocalRadius (m : ℕ) : ℝ :=
-  Real.arctan (1 / Real.sqrt ((m : ℝ) - 1))
-
-lemma cliffordFocalRadius_props {m : ℕ} (hm : 2 ≤ m) :
-    0 < cliffordFocalRadius m ∧
-    cliffordFocalRadius m ≤ 1 / Real.sqrt ((m : ℝ) - 1) ∧
-    parallelTubeFactor m (Real.sqrt (m : ℝ)) (cliffordFocalRadius m) = 0 ∧
-    (∀ r ∈ Set.Ioo (0 : ℝ) (cliffordFocalRadius m), 0 ≤ Real.sin r) ∧
-    (∀ r ∈ Set.Ioo (0 : ℝ) (cliffordFocalRadius m),
-      0 < parallelTubeFactor m (Real.sqrt (m : ℝ)) r) := by
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
-  have hm1_pos : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  set s := Real.sqrt ((m : ℝ) - 1)
-  have hs_pos : 0 < s := Real.sqrt_pos.mpr hm1_pos
-  have hs_ne : s ≠ 0 := ne_of_gt hs_pos
-  have hK : focalMaxCurv m (Real.sqrt (m : ℝ)) = s := by
-    unfold focalMaxCurv
-    rw [Real.sqrt_div (le_of_lt hm1_pos), div_mul_cancel₀ _ (ne_of_gt (Real.sqrt_pos.mpr hm_pos))]
-  have hd_pos : 0 < cliffordFocalRadius m := by
-    unfold cliffordFocalRadius
-    exact Real.arctan_pos.mpr (one_div_pos.mpr hs_pos)
-  have hd_lt_pi2 : cliffordFocalRadius m < Real.pi / 2 := by
-    unfold cliffordFocalRadius
-    exact Real.arctan_lt_pi_div_two _
-  have hpsi_zero : parallelTubeFactor m (Real.sqrt (m : ℝ)) (cliffordFocalRadius m) = 0 := by
-    unfold parallelTubeFactor cliffordFocalRadius
-    rw [hK, Real.cos_arctan, Real.sin_arctan]
-    field_simp [hs_ne]
-    ring
-  have hsin_oo : ∀ r ∈ Set.Ioo (0 : ℝ) (cliffordFocalRadius m), 0 ≤ Real.sin r := by
-    intro r hr
-    have hlt_pi : r < Real.pi := by linarith [Real.pi_pos, hr.2, hd_lt_pi2]
-    exact le_of_lt (Real.sin_pos_of_pos_of_lt_pi hr.1 hlt_pi)
-  have hpsi_oo :
-      ∀ r ∈ Set.Ioo (0 : ℝ) (cliffordFocalRadius m),
-        0 < parallelTubeFactor m (Real.sqrt (m : ℝ)) r := by
-    intro r hr
-    unfold parallelTubeFactor
-    rw [hK]
-    have hcos_r : 0 < Real.cos r :=
-      Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, hr.1], lt_trans hr.2 hd_lt_pi2⟩
-    have htan_lt : Real.tan r < Real.tan (cliffordFocalRadius m) :=
-      Real.strictMonoOn_tan
-        ⟨by linarith [Real.pi_pos, hr.1], lt_trans hr.2 hd_lt_pi2⟩
-        ⟨by linarith [Real.pi_pos, hd_pos], hd_lt_pi2⟩
-        hr.2
-    have htan_d : Real.tan (cliffordFocalRadius m) = 1 / s := by
-      unfold cliffordFocalRadius
-      exact Real.tan_arctan _
-    rw [htan_d, Real.tan_eq_sin_div_cos, div_lt_div_iff₀ hcos_r hs_pos] at htan_lt
-    linarith
-  have hd_le : cliffordFocalRadius m ≤ 1 / s := by
-    have h := (focalRadius_le_inv_focalMaxCurv hm (Real.sqrt_pos.mpr hm_pos)
-      hd_pos hpsi_zero hsin_oo hpsi_oo).1
-    rwa [hK] at h
-  exact ⟨hd_pos, hd_le, hpsi_zero, hsin_oo, hpsi_oo⟩
-
-/-- Named Clifford model constants (`m ≥ 2`):
-`B(m) = (543 / 100) * m² + 2 * m`, `E(m) = (7 / 5) * √m`, `H_E(m) = (7 / 5) * m * √m`, and
-`T_E(m) = (4 * m² + 4 * m) * E(m) + (49 / 10) * m² * √(m - 1)`. -/
-noncomputable def cliffordModelBoundaryTrace (m : ℕ) : ℝ :=
-  (543 / 100 : ℝ) * (m : ℝ) ^ 2 + 2 * (m : ℝ)
-
-noncomputable def cliffordModelDirichletEnergy (m : ℕ) : ℝ :=
-  (7 / 5 : ℝ) * Real.sqrt (m : ℝ)
-
-noncomputable def cliffordModelHessEnergy (m : ℕ) : ℝ :=
-  (7 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ)
-
-noncomputable def cliffordModelThirdJetEnergy (m : ℕ) : ℝ :=
-  (4 * (m : ℝ) ^ 2 + 4 * (m : ℝ)) * cliffordModelDirichletEnergy m +
-    (49 / 10 : ℝ) * (m : ℝ) ^ 2 * Real.sqrt ((m : ℝ) - 1)
-
-noncomputable def cliffordSliceWeight (m : ℕ) (r : ℝ) : ℝ :=
-  if r ≤ cliffordFocalRadius m then
-    (6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5
-  else 0
-
-lemma cliffordSliceWeight_nonneg {m : ℕ} (hm : 2 ≤ m) (r : ℝ) :
-    0 ≤ cliffordSliceWeight m r := by
-  have hd0_pos : 0 < cliffordFocalRadius m := (cliffordFocalRadius_props hm).1
-  unfold cliffordSliceWeight
-  split_ifs with hle
-  · have h1 : (1 / cliffordFocalRadius m) * r ≤ 1 := by
-      rw [one_div_mul_eq_div, div_le_one hd0_pos]; exact hle
-    have h2 : 0 ≤ 1 - (1 / cliffordFocalRadius m) * r := by linarith
-    positivity
-  · exact le_rfl
-
-lemma clifford_slice_algebraic_bounds {m : ℕ} (hm : 2 ≤ m) :
-    (cliffordModelBoundaryTrace m * cliffordFocalRadius m) / 7 ≤ cliffordModelHessEnergy m ∧
-    (4 * (m : ℝ) ^ 2 + 6 * (m : ℝ)) * cliffordModelDirichletEnergy m ≤
-      cliffordModelThirdJetEnergy m ∧
-    cliffordModelBoundaryTrace m ≤
-      4 * Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)) *
-        Real.sqrt (cliffordModelDirichletEnergy m) * ((m : ℝ) + 1) * (m : ℝ) := by
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
-  have hm1_pos : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  have hd1_pos : (0 : ℝ) < (m : ℝ) + 1 := by linarith
-  have hR := cliffordFocalRadius_props hm
-  have hB_nn : 0 ≤ cliffordModelBoundaryTrace m := by
-    unfold cliffordModelBoundaryTrace; positivity
-  have hE_pos : 0 < cliffordModelDirichletEnergy m := by
-    unfold cliffordModelDirichletEnergy; positivity
-  refine ⟨?_, ?_, ?_⟩
-  · -- 1) (B * d0) / 7 ≤ HE:
-    have hstep1 :
-        (cliffordModelBoundaryTrace m * cliffordFocalRadius m) / 7 ≤
-          cliffordModelBoundaryTrace m / (7 * Real.sqrt ((m : ℝ) - 1)) := by
-      have hmul :
-          cliffordModelBoundaryTrace m * cliffordFocalRadius m ≤
-            cliffordModelBoundaryTrace m * (1 / Real.sqrt ((m : ℝ) - 1)) :=
-        mul_le_mul_of_nonneg_left hR.2.1 hB_nn
-      calc
-        (cliffordModelBoundaryTrace m * cliffordFocalRadius m) / 7
-            ≤ (cliffordModelBoundaryTrace m * (1 / Real.sqrt ((m : ℝ) - 1))) / 7 := by linarith
-        _ = cliffordModelBoundaryTrace m / (7 * Real.sqrt ((m : ℝ) - 1)) := by ring
-    refine le_trans hstep1 ?_
-    rw [div_le_iff₀ (by positivity)]
-    set L := cliffordModelBoundaryTrace m
-    set R := cliffordModelHessEnergy m * (7 * Real.sqrt ((m : ℝ) - 1))
-    have hR_nn : 0 ≤ R := by dsimp [R]; unfold cliffordModelHessEnergy; positivity
-    have hsq : L ^ 2 ≤ R ^ 2 := by
-      dsimp [L, R]
-      unfold cliffordModelBoundaryTrace cliffordModelHessEnergy
-      have hrew :
-          ((7 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ) * (7 * Real.sqrt ((m : ℝ) - 1))) ^ 2 =
-            ((49 / 5 : ℝ) ^ 2) * (m : ℝ) ^ 2 * (Real.sqrt (m : ℝ)) ^ 2 *
-              (Real.sqrt ((m : ℝ) - 1)) ^ 2 := by ring
-      rw [hrew, Real.sq_sqrt (le_of_lt hm_pos), Real.sq_sqrt (le_of_lt hm1_pos)]
-      have hdiff :
-          ((49 / 5 : ℝ) ^ 2) * (m : ℝ) ^ 2 * (m : ℝ) * ((m : ℝ) - 1) -
-            ((543 / 100 : ℝ) * (m : ℝ) ^ 2 + 2 * (m : ℝ)) ^ 2 =
-          ((m : ℝ) ^ 2 / 10000) *
-            (665551 * ((m : ℝ) - 2) ^ 2 + 1484604 * ((m : ℝ) - 2) + 267004) := by ring
-      nlinarith [sq_nonneg ((m : ℝ) - 2), sq_nonneg (m : ℝ)]
-    nlinarith
-  · -- 2) (4 m² + 6 m) * E ≤ TE:
-    unfold cliffordModelThirdJetEnergy cliffordModelDirichletEnergy
-    set L := (14 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ)
-    set R := (49 / 10 : ℝ) * (m : ℝ) ^ 2 * Real.sqrt ((m : ℝ) - 1)
-    have hL_nn : 0 ≤ L := by dsimp [L]; positivity
-    have hR_nn : 0 ≤ R := by dsimp [R]; positivity
-    have hsq : L ^ 2 ≤ R ^ 2 := by
-      dsimp [L, R]
-      have h1 : ((14 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ)) ^ 2 =
-          (196 / 25 : ℝ) * (m : ℝ) ^ 2 * (Real.sqrt (m : ℝ)) ^ 2 := by ring
-      have h2 : ((49 / 10 : ℝ) * (m : ℝ) ^ 2 * Real.sqrt ((m : ℝ) - 1)) ^ 2 =
-          (2401 / 100 : ℝ) * (m : ℝ) ^ 4 * (Real.sqrt ((m : ℝ) - 1)) ^ 2 := by ring
-      rw [h1, h2, Real.sq_sqrt (le_of_lt hm_pos), Real.sq_sqrt (le_of_lt hm1_pos)]
-      have hdiff :
-          (2401 / 100 : ℝ) * (m : ℝ) ^ 4 * ((m : ℝ) - 1) -
-            (196 / 25 : ℝ) * (m : ℝ) ^ 2 * (m : ℝ) =
-          ((m : ℝ) ^ 3 / 100) *
-            (2401 * ((m : ℝ) - 2) ^ 2 + 7203 * ((m : ℝ) - 2) + 4018) := by ring
-      have hm3_nn : 0 ≤ (m : ℝ) ^ 3 := pow_nonneg (le_of_lt hm_pos) 3
-      nlinarith [sq_nonneg ((m : ℝ) - 2)]
-    have hLR : L ≤ R := by nlinarith
-    have hL_eq :
-        (4 * (m : ℝ) ^ 2 + 6 * (m : ℝ)) * ((7 / 5 : ℝ) * Real.sqrt (m : ℝ)) =
-          (4 * (m : ℝ) ^ 2 + 4 * (m : ℝ)) * ((7 / 5 : ℝ) * Real.sqrt (m : ℝ)) + L := by
-      dsimp [L]; ring
-    linarith
-  · -- 3) B ≤ 4 * √(E / (m + 1)) * √E * (m + 1) * m:
-    have h4eq :
-        4 * Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)) *
-          Real.sqrt (cliffordModelDirichletEnergy m) * ((m : ℝ) + 1) * (m : ℝ) =
-        (28 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ) * Real.sqrt ((m : ℝ) + 1) := by
-      rw [Real.sqrt_div (le_of_lt hE_pos)]
-      have hsqE :
-          Real.sqrt (cliffordModelDirichletEnergy m) *
-            Real.sqrt (cliffordModelDirichletEnergy m) = cliffordModelDirichletEnergy m :=
-        Real.mul_self_sqrt (le_of_lt hE_pos)
-      have hs1_ne : Real.sqrt ((m : ℝ) + 1) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hd1_pos)
-      have hs1_sq : (Real.sqrt ((m : ℝ) + 1)) ^ 2 = (m : ℝ) + 1 :=
-        Real.sq_sqrt (le_of_lt hd1_pos)
-      calc
-        4 * (Real.sqrt (cliffordModelDirichletEnergy m) / Real.sqrt ((m : ℝ) + 1)) *
-            Real.sqrt (cliffordModelDirichletEnergy m) * ((m : ℝ) + 1) * (m : ℝ)
-            = (4 * ((Real.sqrt (cliffordModelDirichletEnergy m) *
-                Real.sqrt (cliffordModelDirichletEnergy m)) *
-                ((m : ℝ) + 1) * (m : ℝ))) / Real.sqrt ((m : ℝ) + 1) := by ring
-        _ = (4 * (cliffordModelDirichletEnergy m *
-              (Real.sqrt ((m : ℝ) + 1)) ^ 2 * (m : ℝ))) / Real.sqrt ((m : ℝ) + 1) := by
-              rw [hsqE, hs1_sq]
-        _ = (28 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ) * Real.sqrt ((m : ℝ) + 1) := by
-              unfold cliffordModelDirichletEnergy
-              field_simp [hs1_ne]; ring
-    rw [h4eq]
-    set L := cliffordModelBoundaryTrace m
-    set R := (28 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ) * Real.sqrt ((m : ℝ) + 1)
-    have hR_nn : 0 ≤ R := by dsimp [R]; positivity
-    have hsq : L ^ 2 ≤ R ^ 2 := by
-      dsimp [L, R]
-      unfold cliffordModelBoundaryTrace
-      have hr :
-          ((28 / 5 : ℝ) * (m : ℝ) * Real.sqrt (m : ℝ) * Real.sqrt ((m : ℝ) + 1)) ^ 2 =
-            (784 / 25 : ℝ) * (m : ℝ) ^ 2 * (Real.sqrt (m : ℝ)) ^ 2 *
-              (Real.sqrt ((m : ℝ) + 1)) ^ 2 := by ring
-      rw [hr, Real.sq_sqrt (le_of_lt hm_pos), Real.sq_sqrt (le_of_lt hd1_pos)]
-      have hdiff :
-          (784 / 25 : ℝ) * (m : ℝ) ^ 2 * (m : ℝ) * ((m : ℝ) + 1) -
-            ((543 / 100 : ℝ) * (m : ℝ) ^ 2 + 2 * (m : ℝ)) ^ 2 =
-          ((m : ℝ) ^ 2 / 10000) *
-            (18751 * ((m : ℝ) - 2) ^ 2 + 171404 * ((m : ℝ) - 2) + 227804) := by ring
-      nlinarith [sq_nonneg ((m : ℝ) - 2), sq_nonneg (m : ℝ)]
-    nlinarith
-
-/-- Typed Clifford basepoint element in `(cliffordMinimalHypersurface m hm).carrier`. -/
-noncomputable def cliffordBasepointCarrier (m : ℕ) (hm : 2 ≤ m) :
-    (cliffordMinimalHypersurface m hm).carrier :=
-  ⟨cliffordBasepoint m, cliffordBasepoint_mem hm⟩
-
-/-- Concrete degree-6 polynomial realization of `FocalTubeTwoDomainThreeJetSliceProfile` on the
-compact Clifford minimal hypersurface carrier `(cliffordMinimalHypersurface m hm).carrier` for
-every dimension `m ≥ 2`. -/
-noncomputable def cliffordFocalTubeSliceProfile (m : ℕ) (hm : 2 ≤ m) :
-    FocalTubeTwoDomainThreeJetSliceProfile m (cliffordMinimalHypersurface m hm).carrier
-      (Real.sqrt (m : ℝ))
-      (cliffordModelBoundaryTrace m)
-      (cliffordModelHessEnergy m)
-      (cliffordModelThirdJetEnergy m)
-      (cliffordModelDirichletEnergy m) where
-  dzero := cliffordFocalRadius m
-  sliceSurfPlus := fun r =>
-    SurfaceIntegralFunctional.smul (cliffordSliceWeight_nonneg hm r)
-      (SurfaceIntegralFunctional.ofPointEval (cliffordBasepointCarrier m hm))
-  sliceSurfMinus := fun _ =>
-    SurfaceIntegralFunctional.smul (le_rfl : (0 : ℝ) ≤ 0)
-      (SurfaceIntegralFunctional.ofPointEval (cliffordBasepointCarrier m hm))
-  sliceHess := fun r =>
-    cliffordModelBoundaryTrace m * (1 - (1 / cliffordFocalRadius m) * r) ^ 6
-  sliceHessDeriv := fun r =>
-    -cliffordModelBoundaryTrace m *
-      ((6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5)
-  sliceHessInt := fun r =>
-    ((cliffordModelBoundaryTrace m * cliffordFocalRadius m) / 7) *
-      (1 - (1 - (1 / cliffordFocalRadius m) * r) ^ 7)
-  sliceRadialGrad := fun r =>
-    cliffordModelBoundaryTrace m *
-      ((6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5)
-  sliceRadialGradInt := fun r =>
-    cliffordModelBoundaryTrace m * (1 - (1 - (1 / cliffordFocalRadius m) * r) ^ 6)
-  Su := fun _ _ i j =>
-    Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)) *
-      extremalTraceFreeSymmMat (⟨0, by omega⟩ : Fin (m + 1)) i j
-  Sv := fun _ _ _ _ => 0
-  Tu := fun _ _ i j k =>
-    cliffordCombinedHarmonicThreeJet (⟨0, by omega⟩ : Fin (m + 1))
-      (Real.sqrt (cliffordModelDirichletEnergy m)) i j k
-  Tv := fun _ _ _ _ _ => 0
-  gu := fun _ _ i =>
-    Real.sqrt (cliffordModelDirichletEnergy m) *
-      equatorialUnitGrad (⟨0, by omega⟩ : Fin (m + 1)) i
-  gv := fun _ _ _ => 0
-  hSuCont := fun _ _ _ => continuous_const
-  hSvCont := fun _ _ _ => continuous_const
-  hTuCont := fun _ _ _ _ => continuous_const
-  hTvCont := fun _ _ _ _ => continuous_const
-  hGuCont := fun _ _ => continuous_const
-  hGvCont := fun _ _ => continuous_const
-  IS := fun r =>
-    cliffordModelHessEnergy m * (1 - (1 - (1 / cliffordFocalRadius m) * r) ^ 6)
-  IT := fun r =>
-    ((4 * (m : ℝ) ^ 2 + 6 * (m : ℝ)) * cliffordModelDirichletEnergy m) *
-      (1 - (1 - (1 / cliffordFocalRadius m) * r) ^ 6)
-  IG := fun r =>
-    cliffordModelDirichletEnergy m * (1 - (1 - (1 / cliffordFocalRadius m) * r) ^ 6)
-  hDzeroNonneg := le_of_lt (cliffordFocalRadius_props hm).1
-  hPsiZero := (cliffordFocalRadius_props hm).2.2.1
-  hSinNonneg := (cliffordFocalRadius_props hm).2.2.2.1
-  hPsiPos := (cliffordFocalRadius_props hm).2.2.2.2
-  hSliceInit := by simp
-  hSliceNonneg := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hd0_pos : 0 < cliffordFocalRadius m := (cliffordFocalRadius_props hm).1
-    have hB_nn : 0 ≤ cliffordModelBoundaryTrace m := by
-      unfold cliffordModelBoundaryTrace; positivity
-    have h1 : (1 / cliffordFocalRadius m) * r ≤ 1 := by
-      rw [one_div_mul_eq_div, div_le_one hd0_pos]; exact le_of_lt hr.2
-    have h2 : 0 ≤ 1 - (1 / cliffordFocalRadius m) * r := by linarith
-    positivity
-  hSliceGradNonneg := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hd0_pos : 0 < cliffordFocalRadius m := (cliffordFocalRadius_props hm).1
-    have hB_nn : 0 ≤ cliffordModelBoundaryTrace m := by
-      unfold cliffordModelBoundaryTrace; positivity
-    have h1 : (1 / cliffordFocalRadius m) * r ≤ 1 := by
-      rw [one_div_mul_eq_div, div_le_one hd0_pos]; exact le_of_lt hr.2
-    have h2 : 0 ≤ 1 - (1 / cliffordFocalRadius m) * r := by linarith
-    positivity
-  hSliceDeriv := fun r _ => by
-    have hpow := hasDerivAt_one_sub_linear_pow (1 / cliffordFocalRadius m) 5 r
-    refine (hpow.const_mul (cliffordModelBoundaryTrace m)).congr_deriv ?_
-    push_cast; ring
-  hSliceIntDeriv := fun r _ => by
-    have hd0_ne : cliffordFocalRadius m ≠ 0 := ne_of_gt (cliffordFocalRadius_props hm).1
-    have hpow := hasDerivAt_one_sub_linear_pow (1 / cliffordFocalRadius m) 6 r
-    have hsub := (hasDerivAt_const r (1 : ℝ)).sub hpow
-    refine (hsub.const_mul ((cliffordModelBoundaryTrace m * cliffordFocalRadius m) / 7)).congr_deriv ?_
-    push_cast
-    field_simp [hd0_ne]; ring
-  hSliceGradIntDeriv := fun r _ => by
-    have hpow := hasDerivAt_one_sub_linear_pow (1 / cliffordFocalRadius m) 5 r
-    have hsub := (hasDerivAt_const r (1 : ℝ)).sub hpow
-    refine (hsub.const_mul (cliffordModelBoundaryTrace m)).congr_deriv ?_
-    push_cast; ring
-  hSliceIntZero := by simp
-  hSliceGradIntZero := by simp
-  hSliceIntLe := by
-    have hd0_ne : cliffordFocalRadius m ≠ 0 := ne_of_gt (cliffordFocalRadius_props hm).1
-    rw [one_div_mul_cancel hd0_ne, sub_self, zero_pow (by decide : 7 ≠ 0), sub_zero, mul_one]
-    exact (clifford_slice_algebraic_bounds hm).1
-  hSu := fun _ _ _ =>
-    (cliffordCombinedHarmonicThreeJet_props (⟨0, by omega⟩ : Fin (m + 1))
-      (Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)))
-      (Real.sqrt (cliffordModelDirichletEnergy m))).2.1
-  hSv := fun _ _ _ => ⟨fun _ _ => rfl, by simp [matTrace]⟩
-  hTu := fun _ _ _ =>
-    (cliffordCombinedHarmonicThreeJet_props (⟨0, by omega⟩ : Fin (m + 1))
-      (Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)))
-      (Real.sqrt (cliffordModelDirichletEnergy m))).1
-  hTv := fun _ _ _ => ⟨fun _ _ _ => rfl, fun _ => by simp, fun _ _ _ => by simp⟩
-  hISZero := by simp
-  hITZero := by simp
-  hIGZero := by simp
-  hISDeriv := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hd1_pos : (0 : ℝ) < (m : ℝ) + 1 := by linarith
-    have hE_nn : 0 ≤ cliffordModelDirichletEnergy m := by
-      unfold cliffordModelDirichletEnergy; positivity
-    have hpow := hasDerivAt_one_sub_linear_pow (1 / cliffordFocalRadius m) 5 r
-    have hsub := (hasDerivAt_const r (1 : ℝ)).sub hpow
-    refine (hsub.const_mul (cliffordModelHessEnergy m)).congr_deriv ?_
-    simp only [SurfaceIntegralFunctional.smul_eval, SurfaceIntegralFunctional.ofPointEval_eval,
-      zero_mul, add_zero]
-    have hw : cliffordSliceWeight m r =
-        (6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5 := by
-      unfold cliffordSliceWeight; exact ite_eq_left_iff.mpr (fun h => absurd hr.2 h)
-    have hJet := (cliffordCombinedHarmonicThreeJet_props (⟨0, by omega⟩ : Fin (m + 1))
-      (Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)))
-      (Real.sqrt (cliffordModelDirichletEnergy m))).2.2.1
-    rw [hw, hJet, Real.sq_sqrt (div_nonneg hE_nn (le_of_lt hd1_pos))]
-    push_cast
-    unfold cliffordModelHessEnergy cliffordModelDirichletEnergy
-    field_simp [ne_of_gt hd1_pos]
-    ring
-  hITDeriv := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hE_nn : 0 ≤ cliffordModelDirichletEnergy m := by
-      unfold cliffordModelDirichletEnergy; positivity
-    have hpow := hasDerivAt_one_sub_linear_pow (1 / cliffordFocalRadius m) 5 r
-    have hsub := (hasDerivAt_const r (1 : ℝ)).sub hpow
-    refine (hsub.const_mul
-      ((4 * (m : ℝ) ^ 2 + 6 * (m : ℝ)) * cliffordModelDirichletEnergy m)).congr_deriv ?_
-    simp only [SurfaceIntegralFunctional.smul_eval, SurfaceIntegralFunctional.ofPointEval_eval,
-      zero_mul, add_zero]
-    have hw : cliffordSliceWeight m r =
-        (6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5 := by
-      unfold cliffordSliceWeight; exact ite_eq_left_iff.mpr (fun h => absurd hr.2 h)
-    have hJet := (cliffordCombinedHarmonicThreeJet_props (⟨0, by omega⟩ : Fin (m + 1))
-      (Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)))
-      (Real.sqrt (cliffordModelDirichletEnergy m))).2.2.2.1
-    rw [hw, hJet, Real.sq_sqrt hE_nn]
-    push_cast; ring
-  hIGDeriv := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hE_nn : 0 ≤ cliffordModelDirichletEnergy m := by
-      unfold cliffordModelDirichletEnergy; positivity
-    have hpow := hasDerivAt_one_sub_linear_pow (1 / cliffordFocalRadius m) 5 r
-    have hsub := (hasDerivAt_const r (1 : ℝ)).sub hpow
-    refine (hsub.const_mul (cliffordModelDirichletEnergy m)).congr_deriv ?_
-    simp only [SurfaceIntegralFunctional.smul_eval, SurfaceIntegralFunctional.ofPointEval_eval,
-      zero_mul, add_zero]
-    have hw : cliffordSliceWeight m r =
-        (6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5 := by
-      unfold cliffordSliceWeight; exact ite_eq_left_iff.mpr (fun h => absurd hr.2 h)
-    have hJet := (cliffordCombinedHarmonicThreeJet_props (⟨0, by omega⟩ : Fin (m + 1))
-      (Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1)))
-      (Real.sqrt (cliffordModelDirichletEnergy m))).2.2.2.2.1
-    rw [hw, hJet, Real.sq_sqrt hE_nn]
-    push_cast; ring
-  hISLe := by
-    have hd0_ne : cliffordFocalRadius m ≠ 0 := ne_of_gt (cliffordFocalRadius_props hm).1
-    rw [one_div_mul_cancel hd0_ne, sub_self, zero_pow (by decide : 6 ≠ 0), sub_zero, mul_one]
-  hITLe := by
-    have hd0_ne : cliffordFocalRadius m ≠ 0 := ne_of_gt (cliffordFocalRadius_props hm).1
-    rw [one_div_mul_cancel hd0_ne, sub_self, zero_pow (by decide : 6 ≠ 0), sub_zero, mul_one]
-    exact (clifford_slice_algebraic_bounds hm).2.1
-  hIGLe := by
-    have hd0_ne : cliffordFocalRadius m ≠ 0 := ne_of_gt (cliffordFocalRadius_props hm).1
-    rw [one_div_mul_cancel hd0_ne, sub_self, zero_pow (by decide : 6 ≠ 0), sub_zero, mul_one]
-  hSliceGradContraction := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    simp only [SurfaceIntegralFunctional.smul_eval, zero_mul, add_zero]
-    have hw_nn : 0 ≤ cliffordSliceWeight m r := cliffordSliceWeight_nonneg hm r
-    have hw : cliffordSliceWeight m r =
-        (6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5 := by
-      unfold cliffordSliceWeight; exact ite_eq_left_iff.mpr (fun h => absurd (le_of_lt hr.2) h)
-    let rIdx : Fin (m + 1) := ⟨0, by omega⟩
-    let aS : ℝ := Real.sqrt (cliffordModelDirichletEnergy m / ((m : ℝ) + 1))
-    let sJ : ℝ := Real.sqrt (cliffordModelDirichletEnergy m)
-    have hJet := (cliffordCombinedHarmonicThreeJet_props rIdx aS sJ).2.2.2.2.2
-    have hnorm :
-        Real.sqrt (vecNormSq (matContractThreeTensor
-          (fun i j => aS * extremalTraceFreeSymmMat rIdx i j)
-          (cliffordCombinedHarmonicThreeJet rIdx sJ))) =
-        2 * aS * sJ * ((m : ℝ) + 1) * (m : ℝ) := by
-      unfold vecNormSq
-      simp_rw [hJet]
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ rIdx)]
-      have hoff : ∑ k ∈ Finset.univ.erase rIdx,
-          (if k = rIdx then 2 * aS * sJ * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) else 0) ^ 2 = 0 :=
-        Finset.sum_eq_zero (fun k hk => by simp [Finset.ne_of_mem_erase hk])
-      rw [hoff, add_zero]
-      simp only [↓reduceIte]
-      have harg :
-          2 * aS * sJ * ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) =
-            2 * aS * sJ * ((m : ℝ) + 1) * (m : ℝ) := by push_cast; ring
-      rw [harg]
-      have hpos : 0 ≤ 2 * aS * sJ * ((m : ℝ) + 1) * (m : ℝ) := by
-        dsimp [aS, sJ]; positivity
-      exact Real.sqrt_sq hpos
-    change cliffordModelBoundaryTrace m *
-        ((6 / cliffordFocalRadius m) * (1 - (1 / cliffordFocalRadius m) * r) ^ 5) ≤
-      cliffordSliceWeight m r *
-        (2 * Real.sqrt (vecNormSq (matContractThreeTensor
-          (fun i j => aS * extremalTraceFreeSymmMat rIdx i j)
-          (cliffordCombinedHarmonicThreeJet rIdx sJ))))
-    rw [hnorm, ← hw]
-    have hB_le : cliffordModelBoundaryTrace m ≤ 2 * (2 * aS * sJ * ((m : ℝ) + 1) * (m : ℝ)) := by
-      have h := (clifford_slice_algebraic_bounds hm).2.2
-      dsimp [aS, sJ]
-      linarith
-    calc
-      cliffordModelBoundaryTrace m * cliffordSliceWeight m r
-          ≤ (2 * (2 * aS * sJ * ((m : ℝ) + 1) * (m : ℝ))) * cliffordSliceWeight m r :=
-            mul_le_mul_of_nonneg_right hB_le hw_nn
-      _ = cliffordSliceWeight m r * (2 * (2 * aS * sJ * ((m : ℝ) + 1) * (m : ℝ))) := by ring
-  hRadialCoareaOde := fun r hr => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    have hR := cliffordFocalRadius_props hm
-    have hd0_pos : 0 < cliffordFocalRadius m := hR.1
-    have hsin_nn : 0 ≤ Real.sin r := hR.2.2.2.1 r hr
-    have hpsi_pos : 0 < parallelTubeFactor m (Real.sqrt (m : ℝ)) r := hR.2.2.2.2 r hr
-    have hB_nn : 0 ≤ cliffordModelBoundaryTrace m := by
-      unfold cliffordModelBoundaryTrace; positivity
-    have h1 : (1 / cliffordFocalRadius m) * r ≤ 1 := by
-      rw [one_div_mul_eq_div, div_le_one hd0_pos]; exact le_of_lt hr.2
-    have h2 : 0 ≤ 1 - (1 / cliffordFocalRadius m) * r := by linarith
-    have hextra_nn :
-        0 ≤ ((((m : ℝ) + (Real.sqrt (m : ℝ)) ^ 2) * Real.sin r) /
-              parallelTubeFactor m (Real.sqrt (m : ℝ)) r) *
-            (cliffordModelBoundaryTrace m * (1 - (1 / cliffordFocalRadius m) * r) ^ 6) := by
-      positivity
-    linarith
-
-/-- Concrete geometric instance of `TwoDomainThirdOrderMinimalModel` on the compact embedded
-Clifford minimal hypersurface carrier `(cliffordMinimalHypersurface m hm).carrier` for **every**
-dimension `m ≥ 2`, proving non-vacuity and joint consistency of all hypotheses of
-`TwoDomainThirdOrderMinimalModel` in all dimensions `m ≥ 2`. -/
-noncomputable def cliffordTwoDomainThirdOrderModel (m : ℕ) (hm : 2 ≤ m) :
-    TwoDomainThirdOrderMinimalModel m (cliffordMinimalHypersurface m hm).carrier where
-  surf := SurfaceIntegralFunctional.ofPointEval (cliffordBasepointCarrier m hm)
-  lamOne := (m : ℝ)
-  curvMin := Real.sqrt (m : ℝ)
-  curvMax := Real.sqrt (m : ℝ)
-  dirichletEnergy := cliffordModelDirichletEnergy m
-  hessEnergy := cliffordModelHessEnergy m
-  thirdJetEnergy := cliffordModelThirdJetEnergy m
-  mu := fun _ => cliffordPrincipalCurvVec m
-  eigenfun := fun _ => 1
-  normalJump := fun _ => cliffordModelDirichletEnergy m
-  Hu := fun _ i j =>
-    if i = j then -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-    else 0
-  Hv := fun _ i j =>
-    if i = j then -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-    else 0
-  du := fun _ i => if i = (⟨0, by omega⟩ : Fin m) then (7 / 20 : ℝ) * (m : ℝ) else 0
-  dv := fun _ i => if i = (⟨0, by omega⟩ : Fin m) then -(21 / 20 : ℝ) * (m : ℝ) else 0
-  hMuCont := fun _ => continuous_const
-  hEigenfunCont := continuous_const
-  hNormalJumpCont := continuous_const
-  hHuCont := fun _ _ => continuous_const
-  hHvCont := fun _ _ => continuous_const
-  hDuCont := fun _ => continuous_const
-  hDvCont := fun _ => continuous_const
-  hDim := hm
-  hChoiWang := by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    linarith
-  hTakahashi := le_rfl
-  hCurvMinNonneg := Real.sqrt_nonneg _
-  hCurvMinLeMax := le_rfl
-  hSimons := by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    rw [Real.sq_sqrt (by linarith)]
-  hDirichletPos := by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    unfold cliffordModelDirichletEnergy; positivity
-  hMinimal := fun _ => (cliffordPrincipalCurvVec_props hm).1
-  hCurvRange := fun _ => by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    rw [(cliffordPrincipalCurvVec_props hm).2, Real.sq_sqrt (by linarith)]
-    exact ⟨le_rfl, le_rfl⟩
-  hTangentialDiff := fun _ i j => by
-    by_cases hij : i = j
-    · subst hij; simp; ring
-    · simp [hij]
-  hTangentialTrace := fun _ => by
-    simp only [↓reduceIte]
-    have hpt :
-        ∀ i : Fin m,
-          ((-1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m) +
-           (-1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m)) =
-          (-2 : ℝ) := fun _ => by ring
-    simp_rw [hpt, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
-    ring
-  hReilly := by
-    unfold cliffordModelHessEnergy cliffordModelDirichletEnergy
-    linarith
-  hGreenFlux := by
-    change cliffordModelDirichletEnergy m = 1 * cliffordModelDirichletEnergy m
-    ring
-  hNormalJumpPoincare := by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    let i0 : Fin m := ⟨0, by omega⟩
-    change (m : ℝ) * (cliffordModelDirichletEnergy m) ^ 2 ≤
-      ∑ i : Fin m,
-        ((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) -
-          (if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0)) ^ 2
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
-    have hoff : ∑ i ∈ Finset.univ.erase i0,
-        ((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) -
-          (if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0)) ^ 2 = 0 :=
-      Finset.sum_eq_zero (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-    rw [hoff, add_zero]
-    simp only [↓reduceIte]
-    unfold cliffordModelDirichletEnergy
-    rw [mul_pow, Real.sq_sqrt (by linarith)]
-    linarith
-  tubeSlice := by
-    have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-    let i0 : Fin m := ⟨0, by omega⟩
-    have hmu := cliffordPrincipalCurvVec_props hm
-    have ht_sq : (cliffordModelDirichletEnergy m) ^ 2 = (49 / 25 : ℝ) * (m : ℝ) := by
-      unfold cliffordModelDirichletEnergy
-      rw [mul_pow, Real.sq_sqrt (by linarith)]; ring
-    have hB_eq :
-        (∑ i : Fin m, ∑ j : Fin m,
-          (((if i = j then
-              -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-            else 0) ^ 2) +
-           ((if i = j then
-              -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-            else 0) ^ 2))) +
-        2 * (∑ i : Fin m,
-          (((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) ^ 2) +
-           ((if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0) ^ 2))) +
-        2 * ((m : ℝ) * (1 : ℝ)) ^ 2 =
-        cliffordModelBoundaryTrace m := by
-      have h1 :
-          (∑ i : Fin m, ∑ j : Fin m,
-            (((if i = j then
-                -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) ^ 2) +
-             ((if i = j then
-                -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) ^ 2))) =
-          2 * (m : ℝ) + (49 / 50 : ℝ) * (m : ℝ) ^ 2 := by
-        have hrow :
-            ∀ i : Fin m,
-              (∑ j : Fin m,
-                (((if i = j then
-                    -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                  else 0) ^ 2) +
-                 ((if i = j then
-                    -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                  else 0) ^ 2))) =
-              2 + (1 / 2 : ℝ) * (cliffordModelDirichletEnergy m) ^ 2 *
-                (cliffordPrincipalCurvVec m i) ^ 2 := by
-          intro i
-          rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
-          have hoff : ∑ j ∈ Finset.univ.erase i,
-              (((if i = j then
-                  -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0) ^ 2) +
-               ((if i = j then
-                  -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0) ^ 2)) = 0 :=
-            Finset.sum_eq_zero (fun j hj => by simp [Ne.symm (Finset.ne_of_mem_erase hj)])
-          rw [hoff, add_zero]; simp; ring
-        simp_rw [hrow, Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, nsmul_eq_mul,
-          ← Finset.mul_sum]
-        change (m : ℝ) * 2 +
-          (1 / 2 : ℝ) * (cliffordModelDirichletEnergy m) ^ 2 *
-            vecNormSq (cliffordPrincipalCurvVec m) = _
-        rw [hmu.2, ht_sq]; ring
-      have h2 :
-          (∑ i : Fin m,
-            (((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) ^ 2) +
-             ((if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0) ^ 2))) =
-          (49 / 40 : ℝ) * (m : ℝ) ^ 2 := by
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
-        have hoff : ∑ i ∈ Finset.univ.erase i0,
-            (((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) ^ 2) +
-             ((if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0) ^ 2)) = 0 :=
-          Finset.sum_eq_zero (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-        rw [hoff, add_zero]; simp; ring
-      rw [h1, h2]
-      unfold cliffordModelBoundaryTrace; ring
-    simp only [SurfaceIntegralFunctional.ofPointEval_eval]
-    rw [hB_eq]
-    exact cliffordFocalTubeSliceProfile m hm
-  hThirdOrderBochnerIdentity := by
-    let i0 : Fin m := ⟨0, by omega⟩
-    have hmu := cliffordPrincipalCurvVec_props hm
-    change cliffordModelThirdJetEnergy m =
-      2 * (2 * (m : ℝ) ^ 2 - 2 * (m : ℝ) * (m : ℝ) + (m : ℝ) ^ 2 + (m : ℝ)) *
-          cliffordModelDirichletEnergy m +
-        5 * (∑ i : Fin m,
-          cliffordPrincipalCurvVec m i *
-            (((if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0) ^ 2) -
-             ((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) ^ 2))) +
-        (∑ i : Fin m, ∑ j : Fin m,
-          cliffordPrincipalCurvVec m i *
-            (((if i = j then
-                -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) ^ 2) -
-             ((if i = j then
-                -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) ^ 2))) +
-        2 * (m : ℝ) *
-          (1 * ∑ i : Fin m,
-            cliffordPrincipalCurvVec m i *
-              ((if i = i then
-                  -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0) -
-               (if i = i then
-                  -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0)))
-    have hterm2 :
-        (∑ i : Fin m,
-          cliffordPrincipalCurvVec m i *
-            (((if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0) ^ 2) -
-             ((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) ^ 2))) =
-        (49 / 50 : ℝ) * (m : ℝ) ^ 2 * Real.sqrt ((m : ℝ) - 1) := by
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
-      have hoff : ∑ i ∈ Finset.univ.erase i0,
-          cliffordPrincipalCurvVec m i *
-            (((if i = i0 then -(21 / 20 : ℝ) * (m : ℝ) else 0) ^ 2) -
-             ((if i = i0 then (7 / 20 : ℝ) * (m : ℝ) else 0) ^ 2)) = 0 :=
-        Finset.sum_eq_zero (fun i hi => by simp [Finset.ne_of_mem_erase hi])
-      rw [hoff, add_zero]
-      have hmu0 : cliffordPrincipalCurvVec m i0 = Real.sqrt ((m : ℝ) - 1) := rfl
-      rw [hmu0]; simp; ring
-    have hterm3 :
-        (∑ i : Fin m, ∑ j : Fin m,
-          cliffordPrincipalCurvVec m i *
-            (((if i = j then
-                -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) ^ 2) -
-             ((if i = j then
-                -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) ^ 2))) =
-        2 * (m : ℝ) * cliffordModelDirichletEnergy m := by
-      have hrow :
-          ∀ i : Fin m,
-            (∑ j : Fin m,
-              cliffordPrincipalCurvVec m i *
-                (((if i = j then
-                    -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                  else 0) ^ 2) -
-                 ((if i = j then
-                    -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                  else 0) ^ 2))) =
-            2 * cliffordModelDirichletEnergy m * (cliffordPrincipalCurvVec m i) ^ 2 := by
-        intro i
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
-        have hoff : ∑ j ∈ Finset.univ.erase i,
-            cliffordPrincipalCurvVec m i *
-              (((if i = j then
-                  -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0) ^ 2) -
-               ((if i = j then
-                  -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0) ^ 2)) = 0 :=
-          Finset.sum_eq_zero (fun j hj => by simp [Ne.symm (Finset.ne_of_mem_erase hj)])
-        rw [hoff, add_zero]; simp; ring
-      simp_rw [hrow, ← Finset.mul_sum]
-      change (2 * cliffordModelDirichletEnergy m) * vecNormSq (cliffordPrincipalCurvVec m) = _
-      rw [hmu.2]; ring
-    have hterm4 :
-        (∑ i : Fin m,
-          cliffordPrincipalCurvVec m i *
-            ((if i = i then
-                -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0) -
-             (if i = i then
-                -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-              else 0))) =
-        (m : ℝ) * cliffordModelDirichletEnergy m := by
-      have hpt :
-          ∀ i : Fin m,
-            cliffordPrincipalCurvVec m i *
-              ((if i = i then
-                  -1 + (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0) -
-               (if i = i then
-                  -1 - (1 / 2 : ℝ) * cliffordPrincipalCurvVec m i * cliffordModelDirichletEnergy m
-                else 0)) =
-            cliffordModelDirichletEnergy m * (cliffordPrincipalCurvVec m i) ^ 2 := by
-        intro i
-        rw [ite_eq_left_iff.mpr (fun h => absurd rfl h),
-          ite_eq_left_iff.mpr (fun h => absurd rfl h)]
-        ring
-      rw [Finset.sum_congr rfl (fun i _ => hpt i), ← Finset.mul_sum]
-      change cliffordModelDirichletEnergy m * vecNormSq (cliffordPrincipalCurvVec m) = _
-      rw [hmu.2]; ring
-    rw [hterm2, hterm3, hterm4]
-    unfold cliffordModelThirdJetEnergy; ring
-
-theorem twoDomainThirdOrderMinimalModel_nonempty {m : ℕ} (hm : 2 ≤ m) :
-    Nonempty (TwoDomainThirdOrderMinimalModel m (cliffordMinimalHypersurface m hm).carrier) :=
-  ⟨cliffordTwoDomainThirdOrderModel m hm⟩
-
-/-- Direct instantiation check confirming that `cliffordTwoDomainThirdOrderModel m hm` satisfies
-Module 3's sharpened third-order minimal eigenvalue bound `sharpenedGeneralMinimalEigenvalueBound`
-for every dimension `m ≥ 2`. -/
-theorem clifford_model_satisfies_sharpened_thirdOrder_bound {m : ℕ} (hm : 2 ≤ m) :
-    sharpenedGeneralMinimalEigenvalueBound m (Real.sqrt (m : ℝ)) (Real.sqrt (m : ℝ)) ≤
-      (cliffordTwoDomainThirdOrderModel m hm).lamOne :=
-  thirdOrder_general_minimal_eigenvalue_theorem (cliffordTwoDomainThirdOrderModel m hm)
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue

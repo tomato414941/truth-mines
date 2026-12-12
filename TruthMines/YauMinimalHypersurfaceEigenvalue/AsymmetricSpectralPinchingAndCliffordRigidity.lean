@@ -1,37 +1,44 @@
 import TruthMines.YauMinimalHypersurfaceEigenvalue.WeingartenTrialAndPinchingTheorems
 
 /-!
-# Unconditional Asymmetric 3-Vector Rayleigh-Bochner-Weingarten Pinching & Clifford Consequences
+# Asymmetric 3-Vector Rayleigh-Bochner-Weingarten Pinching, Supercritical Coverage & Clifford Rigidity
 
-Completes the spectral-geometric synthesis on `EmbeddedMinimalSphereHypersurface m` (`m ≥ 2`),
-strictly improving Section 7 (Proposition 7.1) of Ruihan Chen (`arXiv:2611.26893v2`, Dec 4, 2026):
+Develops the asymmetric 3-vector Rayleigh-Bochner-Weingarten curvature-pinching framework on
+`EmbeddedMinimalSphereHypersurface m` (`m ≥ 2`), expanding Section 7 (Proposition 7.1) of
+Ruihan Chen (`arXiv:2611.26893v2`, Dec 4, 2026):
 
-1. **Section 1 — Variationally Optimal Asymmetric Rayleigh-Weingarten Penalty `asymmetricRWBound`**:
-   - Proves exact closed-form variational optimality over the normal-field weight `b ∈ ℝ`,
-     monotonicity in `λ`, recovery of Chen's symmetric penalty `2 k²` at `km = kp = k`, strict
-     improvement `asymmetricRWBound m λ km kp < 2 * max(km², kp²)` whenever `km ≠ kp`, and the
-     eightfold one-sided reduction `asymmetricRWBound m (m / 2) 0 kp = (1 / 4) kp²`.
-2. **Section 2 — Pointwise Asymmetric Rayleigh-Bochner-Weingarten Divergence Inequality**:
+1. **Section 1 — Variationally Optimal Asymmetric Penalty `asymmetricRWBound` & Minimal-Cone Geometry**:
+   - Proves closed-form variational optimality over the normal-field weight `b ∈ ℝ`, antitonicity in
+     `λ > 0`, recovery of Chen's symmetric penalty `2 k²` at `km = kp = k`, and strict improvement
+     `asymmetricRWBound m λ km kp < 2 * max(km², kp²)` whenever `km ≠ kp`.
+   - Proves coordinate-free minimal-cone admissibility (`minimal_shapeOperator_asymmetric_cone_admissibility`):
+     because `tr A_x = 0`, any upper bound `⟨w, A_x w⟩ ≤ kp ‖P_x w‖²` automatically implies the lower
+     bound `-(m - 1) kp ‖P_x u‖² ≤ ⟨u, A_x u⟩` (and `kp = 0 ⟹ |A_x|² = 0`), and symmetrically
+     `-km ‖P_x w‖² ≤ ⟨w, A_x w⟩` implies `⟨u, A_x u⟩ ≤ (m - 1) km ‖P_x u‖²` (`km = 0 ⟹ |A_x|² = 0`),
+     so non-geodesic minimal hypersurfaces tighten without loss of generality to the admissible
+     cone `1 / (m - 1) ≤ km / kp ≤ m - 1` (`0 < km`, `0 < kp`).
+2. **Section 2 — Unconditional Pointwise Asymmetric 3-Vector Divergence Inequality**:
    - Combines `pointwise_bochner_divergence_identity`, `pointwise_codazzi_divergence_identity`,
      `pointwise_green_divergence_identity`, `pointwise_trial_field_jacobian_identities`, and
      `asymmetric_shapeOperator_frob_and_quadratic_bounds` directly on
      `S : EmbeddedMinimalSphereHypersurface m` (with zero integral hypotheses) to prove an exact
      pointwise tangential-divergence differential inequality on `S.carrier`.
-3. **Section 3 — `SmoothMinimalHypersurfaceSpectralGeometry` & Spectral/Pinching Corollaries**:
-   - Equips `S : EmbeddedMinimalSphereHypersurface m` solely with first-order tangential Stokes
-     integration `∫_Σ div_Σ W = 0` and scalar Rayleigh-Ritz `λ₁ ∫_Σ u² ≤ ∫_Σ |∇_Σ u|²` on mean-zero
-     `C¹` functions, derives Takahashi's upper bound `λ₁ ≤ m` and Green's identities from scratch,
-     and establishes:
-     - `asymmetric_rayleigh_weingarten_master_inequality` (and its `V_ν`-orthogonal sharpening),
-     - `asymmetric_variableCurvature_yau_pinching` (expanding variable-`|A|` Yau pinching to
-       `kp² ≤ 4 m` at `km = 0`),
-     - `clifford_profiles_strictly_inside_asymmetric_pinching` (every Clifford profile `Σ_{p, m-p}`
-       for `1 ≤ p ≤ m - 1`, `m ≥ 3` lies strictly inside the pinching domain with margin
-       `≥ (m² - 4) / (4 (m - 1)) > 0`, whereas Chen's `2 max(km², kp²) ≤ m` fails on `p = 1`),
-     - `asymmetric_higher_eigenvalue_linear_growth` (`λ ≥ (3 / 2) m + 1` and `> (7 / 4) m` vs.
-       Chen's dimension-independent constant `4`), and
-     - `zeng_rigidity_claim_refuted_by_clifford` (explicit counterexample to L. Zeng
-       `arXiv:2508.06123v1`, §9.1 Remark).
+3. **Section 3 — Conditional Spectral Pinching on `SmoothMinimalHypersurfaceSpectralGeometry m` &
+   Unconditional Supercritical / Clifford Domain Comparisons**:
+   - Equips `S : EmbeddedMinimalSphereHypersurface m` with a faithful surface-integral functional
+     `surf` (`g ≥ 0 ∧ ∫_Σ g = 0 ⟹ g ≡ 0`), tangential Stokes `∫_Σ div_Σ W = 0`, and scalar
+     Rayleigh-Ritz `λ₁ ∫_Σ u² ≤ ∫_Σ |∇_Σ u|²` on mean-zero `C¹` functions
+     (`SmoothMinimalHypersurfaceSpectralGeometry m`, concretely instantiated across all `m ≥ 2` on
+     `Σ_{1, m-1}` with the true Riemannian surface measure in `CliffordRiemannianMeasureAndSpectrum`).
+   - Conditionally on `SmoothMinimalHypersurfaceSpectralGeometry m`, first-eigenfunction attainment,
+     and Choi-Wang `λ₁ > m / 2` (1983), proves `G.lamOne = m` and **pointwise** multiplicity rigidity
+     `ker(-Δ_Σ - m) = V_X` whenever `asymmetricRWBound m (m / 2) km kp ≤ m`.
+   - Proves unconditionally that every Clifford profile `Σ_{p, m-p}` (`1 ≤ p ≤ m - 1`, `m ≥ 3`)
+     and **supercritical variable-curvature minimal-cone profiles** reaching `m km kp = (7 / 6) m > m`
+     (`km / kp = m - 1`, `m ≥ 3`) lie strictly inside `asymmetricRWBound m (m / 2) km kp < m`
+     (exceeding Simons' `|A|² ≤ m` by `(1 / 6) m` and violating Chen's `2 max(km², kp²) ≤ m`),
+     and establishes linear higher-eigenvalue growth `λ ≥ (3 / 2) m + 1` (`> (3 / 2) m + 1` for
+     `m ≥ 3`) under `Σ_{1, m-1}` principal-curvature bounds.
 -/
 
 set_option autoImplicit false
@@ -39,6 +46,12 @@ set_option autoImplicit false
 namespace TruthMines.YauMinimalHypersurfaceEigenvalue
 
 open scoped BigOperators
+
+lemma continuous_vecNormSq_of_coord {Sigma : Type*} [TopologicalSpace Sigma] {m : ℕ}
+    {v : Sigma → Fin m → ℝ} (hv : ∀ i : Fin m, Continuous (fun p => v p i)) :
+    Continuous (fun p => vecNormSq (v p)) := by
+  unfold vecNormSq
+  exact continuous_finsetSum Finset.univ (fun i _ => (hv i).pow 2)
 
 /-! ## Section 1: Closed-Form Asymmetric Rayleigh-Weingarten Penalty & Variational Optimality -/
 
@@ -274,14 +287,12 @@ theorem asymmetricRWBound_anti_lam (m : ℕ) {lam₁ lam₂ km kp : ℝ}
 /-- **Strict Domination of `asymmetricRWBound` Over Ruihan Chen (`arXiv:2611.26893v2`, Prop. 7.1)**:
 1. Symmetric recovery: `asymmetricRWBound m lam k k = 2 * k²`.
 2. Strict asymmetric gain: whenever `km ≠ kp` (`0 < lam`, `0 ≤ km`, `0 ≤ kp`),
-   `asymmetricRWBound m lam km kp < 2 * max (km²) (kp²)`.
-3. Eightfold one-sided gain: at `km = 0`, `asymmetricRWBound m lam 0 kp = (1 / 4) * kp²`. -/
+   `asymmetricRWBound m lam km kp < 2 * max (km²) (kp²)`. -/
 theorem asymmetricRWBound_strict_domination_over_chen (m : ℕ) :
     (∀ {lam k : ℝ}, 0 ≤ k → asymmetricRWBound m lam k k = 2 * k ^ 2) ∧
     (∀ {lam km kp : ℝ}, 0 < lam → 0 ≤ km → 0 ≤ kp → km ≠ kp →
-      asymmetricRWBound m lam km kp < 2 * max (km ^ 2) (kp ^ 2)) ∧
-    (∀ {lam kp : ℝ}, 0 ≤ kp → asymmetricRWBound m lam 0 kp = (1 / 4 : ℝ) * kp ^ 2) := by
-  refine ⟨?_, ?_, ?_⟩
+      asymmetricRWBound m lam km kp < 2 * max (km ^ 2) (kp ^ 2)) := by
+  refine ⟨?_, ?_⟩
   · intro lam k hk
     unfold asymmetricRWBound
     simp [sub_self, hk]; ring
@@ -327,15 +338,342 @@ theorem asymmetricRWBound_strict_domination_over_chen (m : ℕ) :
       have hid : 2 * K ^ 2 - 2 * K ^ 2 * (1 - 2 / M) = (4 * K ^ 2) / M := by
         field_simp [ne_of_gt hM_pos]; ring
       linarith
-  · intro lam kp hkp
-    unfold asymmetricRWBound
-    have hM1 : 1 + ((m : ℝ) * 0 * kp) / lam = 1 := by ring
-    have hK : max (0 : ℝ) kp = kp := max_eq_right hkp
-    have hD : |kp - 0| = kp := by simp [abs_of_nonneg hkp]
-    simp only [hM1, hK, hD, one_mul]
-    have hle4 : kp ≤ 4 * kp := by linarith
-    rw [ite_eq_left_iff.mpr (fun h => absurd hle4 h)]
-    ring
+
+/-- **Coordinate-Free Minimal-Cone Admissibility on `EmbeddedMinimalSphereHypersurface m`**:
+Because `tr A_x = 0` on a minimal hypersurface `Σ^m`, one-sided principal-curvature bounds are
+automatically two-sided within the minimal cone `1 / (m - 1) ≤ km / kp ≤ m - 1`:
+1. Any upper bound `⟨w, A_x w⟩ ≤ kp ‖P_x w‖²` (`0 ≤ kp`) forces
+   `-((m - 1) kp) ‖P_x u‖² ≤ ⟨u, A_x u⟩` for all `u`, and `kp = 0` forces `|A_x|_F² = 0`.
+2. Any lower bound `-km ‖P_x w‖² ≤ ⟨w, A_x w⟩` (`0 ≤ km`) forces
+   `⟨u, A_x u⟩ ≤ ((m - 1) km) ‖P_x u‖²` for all `u`, and `km = 0` forces `|A_x|_F² = 0`. -/
+theorem minimal_shapeOperator_asymmetric_cone_admissibility {m : ℕ}
+    (S : EmbeddedMinimalSphereHypersurface m)
+    {x : Fin (m + 2) → ℝ} (hx1 : vecNormSq x = 1) (hx0 : S.Phi.val x = 0) :
+    (∀ {kp : ℝ}, 0 ≤ kp →
+      (∀ w : Fin (m + 2) → ℝ,
+        (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), w a * shapeOperatorEntry S.Phi x a b * w b) ≤
+          kp * vecNormSq (fun a => ∑ b : Fin (m + 2), tangentialProjectorEntry S.Phi x a b * w b)) →
+      (∀ u : Fin (m + 2) → ℝ,
+        -(((m : ℝ) - 1) * kp) *
+            vecNormSq (fun a => ∑ b : Fin (m + 2), tangentialProjectorEntry S.Phi x a b * u b) ≤
+          ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * shapeOperatorEntry S.Phi x a b * u b) ∧
+      (kp = 0 → shapeOperatorFrobSq S.Phi x = 0)) ∧
+    (∀ {km : ℝ}, 0 ≤ km →
+      (∀ w : Fin (m + 2) → ℝ,
+        -km * vecNormSq (fun a => ∑ b : Fin (m + 2), tangentialProjectorEntry S.Phi x a b * w b) ≤
+          ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), w a * shapeOperatorEntry S.Phi x a b * w b) →
+      (∀ u : Fin (m + 2) → ℝ,
+        (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * shapeOperatorEntry S.Phi x a b * u b) ≤
+          (((m : ℝ) - 1) * km) *
+            vecNormSq (fun a => ∑ b : Fin (m + 2), tangentialProjectorEntry S.Phi x a b * u b)) ∧
+      (km = 0 → shapeOperatorFrobSq S.Phi x = 0)) := by
+  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast S.hDim
+  have hreg : 0 < vecNormSq (sphereGradientVec S.Phi x) := S.hRegular x hx1 hx0
+  let P := tangentialProjectorEntry S.Phi x
+  let A := shapeOperatorEntry S.Phi x
+  obtain ⟨hPsym, _, _, hPidem, hPtr⟩ :
+      (∀ i j : Fin (m + 2), P i j = P j i) ∧
+      (∀ i : Fin (m + 2), ∑ j : Fin (m + 2), P i j * x j = 0) ∧
+      (∀ i : Fin (m + 2), ∑ j : Fin (m + 2), P i j * sphereUnitNormalVec S.Phi x j = 0) ∧
+      (∀ i j : Fin (m + 2), ∑ k : Fin (m + 2), P i k * P k j = P i j) ∧
+      (∑ i : Fin (m + 2), P i i) = (m : ℝ) :=
+    tangentialProjector_basic_props S.Phi hx1 hreg
+  obtain ⟨hAsym, hPA, hAP, hAtr⟩ :
+      (∀ i j : Fin (m + 2), A i j = A j i) ∧
+      (∀ i j : Fin (m + 2), ∑ k : Fin (m + 2), P i k * A k j = A i j) ∧
+      (∀ i j : Fin (m + 2), ∑ k : Fin (m + 2), A i k * P k j = A i j) ∧
+      (∑ i : Fin (m + 2), A i i) = 0 :=
+    shapeOperator_basic_props S hx1 hx0
+  -- Shared rank-(m - 1) orthogonal-complement trace identity for any `u`:
+  have hcomp_id :
+      ∀ u : Fin (m + 2) → ℝ,
+        let v : Fin (m + 2) → ℝ := fun a => ∑ b : Fin (m + 2), P a b * u b
+        let R : ℝ := vecNormSq v
+        0 < R →
+        (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * A a b * u b =
+          ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) ∧
+        (∑ k : Fin (m + 2),
+          ∑ a : Fin (m + 2), ∑ b : Fin (m + 2),
+            (P a k - (v k / R) * v a) * A a b * (P b k - (v k / R) * v b)) =
+          -(1 / R) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) ∧
+        (∑ k : Fin (m + 2),
+          vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * (P b k - (v k / R) * v b))) =
+          (m : ℝ) - 1 := by
+    intro u v R hR_pos
+    have hR_ne : R ≠ 0 := ne_of_gt hR_pos
+    have hPv : ∀ a : Fin (m + 2), (∑ b : Fin (m + 2), P a b * v b) = v a := by
+      intro a
+      dsimp [v]
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl (fun c _ => ?_)
+      have : (∑ b : Fin (m + 2), P a b * (P b c * u c)) =
+          (∑ b : Fin (m + 2), P a b * P b c) * u c := by
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl (fun b _ => by ring)
+      rw [this, hPidem a c]
+    have huAv :
+        (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * A a b * u b) =
+          ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b := by
+      have hright : ∀ a : Fin (m + 2),
+          (∑ b : Fin (m + 2), u a * A a b * u b) = ∑ j : Fin (m + 2), u a * A a j * v j := by
+        intro a
+        have hb : ∀ b : Fin (m + 2),
+            u a * A a b * u b = ∑ j : Fin (m + 2), (u a * A a j) * (P j b * u b) := by
+          intro b
+          rw [← hAP a b, Finset.mul_sum, Finset.sum_mul]
+          exact Finset.sum_congr rfl (fun j _ => by ring)
+        simp_rw [hb]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun j _ => ?_)
+        rw [← Finset.mul_sum]
+      simp_rw [hright]
+      rw [Finset.sum_comm]
+      have hleft : ∀ j : Fin (m + 2),
+          (∑ a : Fin (m + 2), u a * A a j * v j) = ∑ i : Fin (m + 2), v i * A i j * v j := by
+        intro j
+        have ha : ∀ a : Fin (m + 2),
+            u a * A a j * v j = ∑ i : Fin (m + 2), (P i a * u a) * (A i j * v j) := by
+          intro a
+          have h1 : A a j = ∑ i : Fin (m + 2), P a i * A i j := (hPA a j).symm
+          have h2 : u a * (∑ i : Fin (m + 2), P a i * A i j) =
+              ∑ i : Fin (m + 2), u a * (P a i * A i j) := Finset.mul_sum _ _ _
+          calc
+            u a * A a j * v j = (u a * (∑ i : Fin (m + 2), P a i * A i j)) * v j := by rw [h1]
+            _ = (∑ i : Fin (m + 2), u a * (P a i * A i j)) * v j := by rw [h2]
+            _ = ∑ i : Fin (m + 2), u a * (P a i * A i j) * v j := Finset.sum_mul _ _ _
+            _ = ∑ i : Fin (m + 2), (P i a * u a) * (A i j * v j) :=
+                  Finset.sum_congr rfl (fun i _ => by rw [hPsym a i]; ring)
+        simp_rw [ha]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun i _ => ?_)
+        rw [← Finset.sum_mul]
+        change v i * (A i j * v j) = v i * A i j * v j
+        ring
+      simp_rw [hleft]
+      rw [Finset.sum_comm]
+    refine ⟨?_, ?_, ?_⟩
+    · exact huAv
+    · -- Trace of Q A Q:
+      have hterm :
+          ∀ k : Fin (m + 2),
+            (∑ a : Fin (m + 2), ∑ b : Fin (m + 2),
+              (P a k - (v k / R) * v a) * A a b * (P b k - (v k / R) * v b)) =
+            (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), P a k * A a b * P b k) -
+              (v k / R) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), P a k * A a b * v b) -
+              (v k / R) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * P b k) +
+              (v k / R) ^ 2 * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) := by
+        intro k
+        have hpt : ∀ a b : Fin (m + 2),
+            (P a k - (v k / R) * v a) * A a b * (P b k - (v k / R) * v b) =
+              P a k * A a b * P b k - (v k / R) * (P a k * A a b * v b) -
+                (v k / R) * (v a * A a b * P b k) + (v k / R) ^ 2 * (v a * A a b * v b) := by
+          intro a b; ring
+        simp_rw [hpt, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+      simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+      have hS1 :
+          (∑ k : Fin (m + 2), ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), P a k * A a b * P b k) = 0 := by
+        rw [Finset.sum_comm]
+        have ha : ∀ a : Fin (m + 2),
+            (∑ k : Fin (m + 2), ∑ b : Fin (m + 2), P a k * A a b * P b k) = A a a := by
+          intro a
+          rw [Finset.sum_comm]
+          have hb : ∀ b : Fin (m + 2),
+              (∑ k : Fin (m + 2), P a k * A a b * P b k) = A a b * P b a := by
+            intro b
+            have : ∀ k : Fin (m + 2), P a k * A a b * P b k = A a b * (P b k * P k a) := by
+              intro k; rw [hPsym a k]; ring
+            simp_rw [this, ← Finset.mul_sum, hPidem b a]
+          simp_rw [hb]
+          exact hAP a a
+        simp_rw [ha]
+        exact hAtr
+      have hS2 :
+          (∑ k : Fin (m + 2), (v k / R) *
+            (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), P a k * A a b * v b)) =
+          (1 / R) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) := by
+        simp_rw [Finset.mul_sum]
+        rw [Finset.sum_comm]
+        have ha : ∀ a : Fin (m + 2),
+            (∑ k : Fin (m + 2), ∑ b : Fin (m + 2), (v k / R) * (P a k * A a b * v b)) =
+              (1 / R) * (∑ b : Fin (m + 2), v a * A a b * v b) := by
+          intro a
+          rw [Finset.sum_comm, Finset.mul_sum]
+          refine Finset.sum_congr rfl (fun b _ => ?_)
+          have : ∀ k : Fin (m + 2),
+              (v k / R) * (P a k * A a b * v b) = ((1 / R) * A a b * v b) * (P a k * v k) := by
+            intro k; ring
+          simp_rw [this, ← Finset.mul_sum, hPv a]; ring
+        simp_rw [ha, ← Finset.mul_sum]
+      have hS3 :
+          (∑ k : Fin (m + 2), (v k / R) *
+            (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * P b k)) =
+          (1 / R) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) := by
+        have hsym_k : ∀ k : Fin (m + 2),
+            (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * P b k) =
+              ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), P a k * A a b * v b := by
+          intro k
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl (fun b _ => Finset.sum_congr rfl (fun a _ => ?_))
+          rw [hAsym a b]; ring
+        simp_rw [hsym_k]
+        exact hS2
+      have hS4 :
+          (∑ k : Fin (m + 2), (v k / R) ^ 2 *
+            (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b)) =
+          (1 / R) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) := by
+        rw [← Finset.sum_mul]
+        have hsum_vk : (∑ k : Fin (m + 2), (v k / R) ^ 2) = 1 / R := by
+          have : ∀ k : Fin (m + 2), (v k / R) ^ 2 = (1 / R ^ 2) * (v k) ^ 2 := by
+            intro k; ring
+          simp_rw [this, ← Finset.mul_sum]
+          change (1 / R ^ 2) * R = 1 / R
+          field_simp [hR_ne]
+        rw [hsum_vk]
+      rw [hS1, hS2, hS3, hS4]; ring
+    · -- Sum of norms squared of P q_k:
+      have hPq : ∀ (k a : Fin (m + 2)),
+          (∑ b : Fin (m + 2), P a b * (P b k - (v k / R) * v b)) = P a k - (v k / R) * v a := by
+        intro k a
+        simp_rw [mul_sub, Finset.sum_sub_distrib]
+        have h2 : (∑ b : Fin (m + 2), P a b * ((v k / R) * v b)) = (v k / R) * v a := by
+          have : ∀ b : Fin (m + 2), P a b * ((v k / R) * v b) = (v k / R) * (P a b * v b) := by
+            intro b; ring
+          simp_rw [this, ← Finset.mul_sum, hPv a]
+        rw [hPidem a k, h2]
+      have hnorm_k : ∀ k : Fin (m + 2),
+          vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * (P b k - (v k / R) * v b)) =
+            P k k - (v k) ^ 2 / R := by
+        intro k
+        unfold vecNormSq
+        simp_rw [hPq k]
+        have hsq : ∀ a : Fin (m + 2),
+            (P a k - (v k / R) * v a) ^ 2 =
+              P k a * P a k - 2 * (v k / R) * (P k a * v a) + (v k / R) ^ 2 * (v a) ^ 2 := by
+          intro a; rw [hPsym a k]; ring
+        simp_rw [hsq, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+        have hvnorm : (∑ a : Fin (m + 2), (v a) ^ 2) = R := rfl
+        rw [hPidem k k, hPv k, hvnorm]
+        field_simp [hR_ne]; ring
+      simp_rw [hnorm_k, Finset.sum_sub_distrib, div_eq_mul_inv, ← Finset.sum_mul]
+      have hvnorm : (∑ k : Fin (m + 2), (v k) ^ 2) = R := rfl
+      rw [hPtr, hvnorm, mul_inv_cancel₀ hR_ne]
+  -- Helper when `R = vecNormSq (P u) = 0`:
+  have hzero_case :
+      ∀ u : Fin (m + 2) → ℝ,
+        vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * u b) = 0 →
+        (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * A a b * u b) = 0 := by
+    intro u hR0
+    let v : Fin (m + 2) → ℝ := fun a => ∑ b : Fin (m + 2), P a b * u b
+    have hva0 : ∀ a : Fin (m + 2), v a = 0 := by
+      intro a
+      have hle : (v a) ^ 2 ≤ vecNormSq v :=
+        Finset.single_le_sum (fun b _ => sq_nonneg (v b)) (Finset.mem_univ a)
+      have hsq0 : (v a) ^ 2 ≤ 0 := by dsimp [v] at hle; linarith [hR0]
+      nlinarith [sq_nonneg (v a)]
+    have hAu0 : ∀ a : Fin (m + 2), (∑ b : Fin (m + 2), A a b * u b) = 0 := by
+      intro a
+      have h1 : ∀ b : Fin (m + 2), A a b * u b = (∑ c : Fin (m + 2), A a c * P c b) * u b :=
+        fun b => by rw [hAP a b]
+      simp_rw [h1, Finset.sum_mul]
+      rw [Finset.sum_comm]
+      have h2 : ∀ c : Fin (m + 2), (∑ b : Fin (m + 2), A a c * P c b * u b) = A a c * v c := by
+        intro c
+        dsimp [v]
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl (fun b _ => by ring)
+      simp_rw [h2, hva0, mul_zero, Finset.sum_const_zero]
+    have hsum : ∀ a : Fin (m + 2), (∑ b : Fin (m + 2), u a * A a b * u b) =
+        u a * (∑ b : Fin (m + 2), A a b * u b) := by
+      intro a
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun b _ => by ring)
+    simp_rw [hsum, hAu0, mul_zero, Finset.sum_const_zero]
+  refine ⟨?_, ?_⟩
+  · intro kp hkp hHigh
+    have hLow_derived :
+        ∀ u : Fin (m + 2) → ℝ,
+          -(((m : ℝ) - 1) * kp) *
+              vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * u b) ≤
+            ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * A a b * u b := by
+      intro u
+      let v : Fin (m + 2) → ℝ := fun a => ∑ b : Fin (m + 2), P a b * u b
+      rcases eq_or_lt_of_le (vecNormSq_nonneg v) with h0 | hpos
+      · rw [← h0, mul_zero, hzero_case u h0.symm]
+      · obtain ⟨huAv, htrQ, hnormQ⟩ := hcomp_id u hpos
+        have hsum_le :
+            (∑ k : Fin (m + 2),
+              ∑ a : Fin (m + 2), ∑ b : Fin (m + 2),
+                (P a k - (v k / vecNormSq v) * v a) * A a b *
+                  (P b k - (v k / vecNormSq v) * v b)) ≤
+            kp * (∑ k : Fin (m + 2),
+              vecNormSq (fun a => ∑ b : Fin (m + 2),
+                P a b * (P b k - (v k / vecNormSq v) * v b))) := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_le_sum (fun k _ => hHigh (fun a => P a k - (v k / vecNormSq v) * v a))
+        rw [htrQ, hnormQ] at hsum_le
+        have hmul := mul_le_mul_of_nonneg_right hsum_le (le_of_lt hpos)
+        have hsimp :
+            (-(1 / vecNormSq v) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b)) *
+              vecNormSq v =
+            -(∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) := by
+          field_simp [ne_of_gt hpos]
+        rw [hsimp, ← huAv] at hmul
+        linarith
+    refine ⟨hLow_derived, fun hkp0 => ?_⟩
+    subst hkp0
+    have hLow0 : ∀ w : Fin (m + 2) → ℝ,
+        -(0 : ℝ) * vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * w b) ≤
+          ∑ a : Fin (m + 2), ∑ b : Fin (m + 2), w a * A a b * w b := by
+      intro w
+      simpa using hLow_derived w
+    have hfrob_le :=
+      (asymmetric_shapeOperator_frob_and_quadratic_bounds S hx1 hx0
+        (le_rfl : (0 : ℝ) ≤ 0) (le_rfl : (0 : ℝ) ≤ 0) hLow0 hHigh).1
+    have hfrob_nn : 0 ≤ shapeOperatorFrobSq S.Phi x := matFrobSq_nonneg _
+    linarith
+  · intro km hkm hLow
+    have hHigh_derived :
+        ∀ u : Fin (m + 2) → ℝ,
+          (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), u a * A a b * u b) ≤
+            (((m : ℝ) - 1) * km) *
+              vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * u b) := by
+      intro u
+      let v : Fin (m + 2) → ℝ := fun a => ∑ b : Fin (m + 2), P a b * u b
+      rcases eq_or_lt_of_le (vecNormSq_nonneg v) with h0 | hpos
+      · rw [← h0, mul_zero, hzero_case u h0.symm]
+      · obtain ⟨huAv, htrQ, hnormQ⟩ := hcomp_id u hpos
+        have hsum_ge :
+            -km * (∑ k : Fin (m + 2),
+              vecNormSq (fun a => ∑ b : Fin (m + 2),
+                P a b * (P b k - (v k / vecNormSq v) * v b))) ≤
+            (∑ k : Fin (m + 2),
+              ∑ a : Fin (m + 2), ∑ b : Fin (m + 2),
+                (P a k - (v k / vecNormSq v) * v a) * A a b *
+                  (P b k - (v k / vecNormSq v) * v b)) := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_le_sum (fun k _ => hLow (fun a => P a k - (v k / vecNormSq v) * v a))
+        rw [htrQ, hnormQ] at hsum_ge
+        have hmul := mul_le_mul_of_nonneg_right hsum_ge (le_of_lt hpos)
+        have hsimp :
+            (-(1 / vecNormSq v) * (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b)) *
+              vecNormSq v =
+            -(∑ a : Fin (m + 2), ∑ b : Fin (m + 2), v a * A a b * v b) := by
+          field_simp [ne_of_gt hpos]
+        rw [hsimp, ← huAv] at hmul
+        linarith
+    refine ⟨hHigh_derived, fun hkm0 => ?_⟩
+    subst hkm0
+    have hHigh0 : ∀ w : Fin (m + 2) → ℝ,
+        (∑ a : Fin (m + 2), ∑ b : Fin (m + 2), w a * A a b * w b) ≤
+          (0 : ℝ) * vecNormSq (fun a => ∑ b : Fin (m + 2), P a b * w b) := by
+      intro w
+      simpa using hHigh_derived w
+    have hfrob_le :=
+      (asymmetric_shapeOperator_frob_and_quadratic_bounds S hx1 hx0
+        (le_rfl : (0 : ℝ) ≤ 0) (le_rfl : (0 : ℝ) ≤ 0) hLow hHigh0).1
+    have hfrob_nn : 0 ≤ shapeOperatorFrobSq S.Phi x := matFrobSq_nonneg _
+    linarith
 
 /-! ## Section 2: Unconditional Pointwise 3-Vector Rayleigh-Bochner-Weingarten Divergence Bound -/
 
@@ -795,18 +1133,24 @@ lemma continuous_tangentialJacobianFrobSq_on_carrier {m : ℕ}
       contOn_sq (continuousOn_finsetSum Finset.univ (fun j _ =>
         (hDV i j).mul (hP j k).1))))
 
-/-- First-principles spectral-geometric structure on a concrete `C³` embedded minimal hypersurface
-`S : EmbeddedMinimalSphereHypersurface m`: assumes **only** a positive continuous-function surface
-integral `surf` (`0 < Vol(Σ)`), the first-order tangential Stokes theorem `∫_Σ div_Σ W = 0` on
-tangent `C¹` vector fields, and the scalar Rayleigh-Ritz inequality `λ₁ ∫_Σ u² ≤ ∫_Σ |∇_Σ u|²` on
-mean-zero `C¹` functions (`0 < λ₁`). All Green, Codazzi, Bochner-Reilly, and Takahashi identities
-are derived as theorems from `WeingartenTrialAndPinchingTheorems`. -/
+/-- Spectral-geometric interface on a concrete `C³` embedded minimal hypersurface
+`S : EmbeddedMinimalSphereHypersurface m`: equips `S` with a faithful positive continuous-function
+surface integral `surf` (`0 < Vol(Σ)` and `g ≥ 0 ∧ ∫_Σ g = 0 ⟹ g ≡ 0`), the first-order tangential
+Stokes theorem `∫_Σ div_Σ W = 0` on tangent `C¹` vector fields, and the scalar Rayleigh-Ritz
+inequality `λ₁ ∫_Σ u² ≤ ∫_Σ |∇_Σ u|²` on mean-zero `C¹` functions (`0 < λ₁`). Concretely realized
+across every dimension `m ≥ 2` on `Σ_{1, m-1}` with the true Riemannian surface measure in
+`CliffordRiemannianMeasureAndSpectrum`. -/
 structure SmoothMinimalHypersurfaceSpectralGeometry (m : ℕ) where
   S : EmbeddedMinimalSphereHypersurface m
   Phi3 : ThriceDiffAmbientFunction (m + 2)
   hPhi3 : Phi3.toTwiceDiffAmbientFunction = S.Phi
   surf : SurfaceIntegralFunctional S.carrier
   hVolPos : 0 < surf.eval (fun _ => (1 : ℝ)) (cont_const 1)
+  hFaithful :
+    ∀ (g : S.carrier → ℝ) (hg : Continuous g),
+      (∀ p : S.carrier, 0 ≤ g p) →
+      surf.eval g hg = 0 →
+      ∀ p : S.carrier, g p = 0
   lamOne : ℝ
   hLamOnePos : 0 < lamOne
   hStokesDivZero :
@@ -833,6 +1177,21 @@ structure SmoothMinimalHypersurfaceSpectralGeometry (m : ℕ) where
           vecNormSq (fun i => ∑ j : Fin (m + 2),
             tangentialProjectorEntry S.Phi p.1 i j * du p.1 j))
         (continuous_tangentialGradNormSq_on_carrier S hdu)
+
+/-- Strict `L²` positivity on `G.S.carrier` from faithfulness of `G.surf`: any continuous function
+`g : G.S.carrier → ℝ` that is non-zero at some point `p₀ ∈ G.S.carrier` satisfies `0 < ∫_Σ g²`. -/
+lemma SmoothMinimalHypersurfaceSpectralGeometry.sq_integral_pos_of_exists_ne_zero {m : ℕ}
+    (G : SmoothMinimalHypersurfaceSpectralGeometry m)
+    {g : G.S.carrier → ℝ} (hg : Continuous g) (hne : ∃ p : G.S.carrier, g p ≠ 0) :
+    0 < G.surf.eval (fun p => (g p) ^ 2) (cont_sq hg) := by
+  have hnn : 0 ≤ G.surf.eval (fun p => (g p) ^ 2) (cont_sq hg) :=
+    G.surf.nonneg_of_pointwise _ (cont_sq hg) (fun _ => sq_nonneg _)
+  rcases eq_or_lt_of_le hnn with hzero | hpos
+  · exfalso
+    obtain ⟨p₀, hp₀⟩ := hne
+    have hpt0 := G.hFaithful (fun p => (g p) ^ 2) (cont_sq hg) (fun _ => sq_nonneg _) hzero.symm p₀
+    exact hp₀ (sq_eq_zero_iff.mp hpt0)
+  · exact hpos
 
 /-- Constant ambient `C²` function `x ↦ 1` on `ℝ^d`. -/
 def ambientConstOneFunction (d : ℕ) : TwiceDiffAmbientFunction d where
@@ -1639,17 +1998,16 @@ theorem asymmetric_rayleigh_weingarten_master_inequality {m : ℕ}
     have h2 := nonneg_of_mul_nonneg_right h1 hlam
     linarith
 
-/-- **Flagship Theorem 2 — Asymmetric Variable-Curvature Yau First-Eigenvalue Pinching & Multiplicity
-Rigidity**:
-On `G : SmoothMinimalHypersurfaceSpectralGeometry m` satisfying the Choi-Wang lower bound
-`(m : ℝ) / 2 < G.lamOne` and asymmetric signed principal-curvature bounds `[-km, kp]` (`0 ≤ km`,
-`0 ≤ kp`) with `asymmetricRWBound m ((m : ℝ) / 2) km kp ≤ (m : ℝ)`:
-1. If `G` admits a `C³` first eigenfunction `f1` (`Δ_Σ f1 + G.lamOne f1 = 0`, `0 < ∫_Σ f1²`), then
-   `G.lamOne = (m : ℝ)` (resolving Yau's conjecture across the asymmetric pinching domain, which
-   reaches `kp² ≤ 4 m` on the one-sided axis `km = 0` vs. Ruihan Chen's `kp² ≤ m / 2`).
-2. Moreover, when `G.lamOne = (m : ℝ)`, every `C³` eigenfunction `f` at eigenvalue `m`
-   (`Δ_Σ f + m f = 0`) that is orthogonal to coordinate functions `V_X` (`∀ i, ∫_Σ f x_i = 0`)
-   satisfies `∫_Σ f² = 0` (i.e., `ker(-Δ_Σ - m) = V_X`). -/
+/-- **Conditional General Asymmetric Variable-Curvature Yau First-Eigenvalue Pinching & Pointwise
+Multiplicity Rigidity**:
+Conditionally on `G : SmoothMinimalHypersurfaceSpectralGeometry m` and the Choi-Wang lower bound
+`hChoiWang : (m : ℝ) / 2 < G.lamOne` (Choi-Wang 1983), under asymmetric signed principal-curvature
+bounds `[-km, kp]` (`0 ≤ km`, `0 ≤ kp`) satisfying `asymmetricRWBound m ((m : ℝ) / 2) km kp ≤ (m : ℝ)`:
+1. **First-eigenvalue equality**: if `G.lamOne` is attained by a `C³` eigenfunction `f1` that is
+   non-zero at some point of `G.S.carrier`, then `G.lamOne = (m : ℝ)`.
+2. **Pointwise first-eigenspace multiplicity rigidity**: when `G.lamOne = (m : ℝ)`, every `C³`
+   eigenfunction `f` at eigenvalue `m` (`Δ_Σ f + m f = 0`) orthogonal to coordinate functions `V_X`
+   (`∀ i, ∫_Σ f x_i = 0`) vanishes **pointwise** at every `p : G.S.carrier` (`ker(-Δ_Σ - m) = V_X`). -/
 theorem asymmetric_variableCurvature_yau_pinching {m : ℕ}
     (G : SmoothMinimalHypersurfaceSpectralGeometry m)
     {km kp : ℝ} (hkm : 0 ≤ km) (hkp : 0 ≤ kp)
@@ -1671,9 +2029,7 @@ theorem asymmetric_variableCurvature_yau_pinching {m : ℕ}
         (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
           minimalSurfaceLaplaceBeltrami G.S.Phi f1.toTwiceDiffAmbientFunction x +
             G.lamOne * f1.toTwiceDiffAmbientFunction.val x = 0) ∧
-        0 < G.surf.eval
-          (fun p : G.S.carrier => (f1.toTwiceDiffAmbientFunction.val p.1) ^ 2)
-          (cont_sq (cont_carrier_val G.S f1.toTwiceDiffAmbientFunction))) →
+        (∃ p : G.S.carrier, f1.toTwiceDiffAmbientFunction.val p.1 ≠ 0)) →
       G.lamOne = (m : ℝ)) ∧
     (G.lamOne = (m : ℝ) →
       ∀ f : ThriceDiffAmbientFunction (m + 2),
@@ -1684,14 +2040,17 @@ theorem asymmetric_variableCurvature_yau_pinching {m : ℕ}
           G.surf.eval (fun p : G.S.carrier => f.toTwiceDiffAmbientFunction.val p.1 * p.1 i)
             (cont_mul (cont_carrier_val G.S f.toTwiceDiffAmbientFunction)
               (cont_carrier_coord G.S i)) = 0) →
-        G.surf.eval
-          (fun p : G.S.carrier => (f.toTwiceDiffAmbientFunction.val p.1) ^ 2)
-          (cont_sq (cont_carrier_val G.S f.toTwiceDiffAmbientFunction)) = 0) := by
+        ∀ p : G.S.carrier, f.toTwiceDiffAmbientFunction.val p.1 = 0) := by
   have hm_ge2 : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast G.S.hDim
   have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
   have hm2_pos : (0 : ℝ) < (m : ℝ) / 2 := by positivity
   refine ⟨?_, ?_⟩
-  · rintro ⟨f1, hEig1, hPos1⟩
+  · rintro ⟨f1, hEig1, hNe1⟩
+    have hPos1 :
+        0 < G.surf.eval
+          (fun p : G.S.carrier => (f1.toTwiceDiffAmbientFunction.val p.1) ^ 2)
+          (cont_sq (cont_carrier_val G.S f1.toTwiceDiffAmbientFunction)) :=
+      G.sq_integral_pos_of_exists_ne_zero (cont_carrier_val G.S f1.toTwiceDiffAmbientFunction) hNe1
     by_contra hne_m
     have hOrth1 : ∀ i : Fin (m + 2),
         G.surf.eval (fun p : G.S.carrier => f1.toTwiceDiffAmbientFunction.val p.1 * p.1 i)
@@ -1715,19 +2074,14 @@ theorem asymmetric_variableCurvature_yau_pinching {m : ℕ}
         rw [lt_div_iff₀ hm_pos]; linarith
       linarith
     linarith [hmaster, hanti, hPinch, hlhs_gt]
-  · intro hlam_eq f hEig_m hOrth_m
-    have hnn :
-        0 ≤ G.surf.eval
-          (fun p : G.S.carrier => (f.toTwiceDiffAmbientFunction.val p.1) ^ 2)
+  · intro hlam_eq f hEig_m hOrth_m p
+    by_contra hp_ne
+    have hpos :
+        0 < G.surf.eval
+          (fun q : G.S.carrier => (f.toTwiceDiffAmbientFunction.val q.1) ^ 2)
           (cont_sq (cont_carrier_val G.S f.toTwiceDiffAmbientFunction)) :=
-      G.surf.nonneg_of_pointwise _
-        (cont_sq (cont_carrier_val G.S f.toTwiceDiffAmbientFunction))
-        (fun _ => sq_nonneg _)
-    by_contra hne0
-    have hpos : 0 < G.surf.eval
-        (fun p : G.S.carrier => (f.toTwiceDiffAmbientFunction.val p.1) ^ 2)
-        (cont_sq (cont_carrier_val G.S f.toTwiceDiffAmbientFunction)) :=
-      lt_of_le_of_ne hnn (Ne.symm hne0)
+      G.sq_integral_pos_of_exists_ne_zero
+        (cont_carrier_val G.S f.toTwiceDiffAmbientFunction) ⟨p, hp_ne⟩
     have hmaster :=
       (asymmetric_rayleigh_weingarten_master_inequality
         G f hm_pos hkm hkp hEig_m hpos hOrth_m hCurvLow hCurvHigh).1
@@ -2013,31 +2367,77 @@ theorem asymmetric_higher_eigenvalue_linear_growth {m : ℕ}
       field_simp [ne_of_gt hm1_pos]; ring
     linarith
 
-/-- **Flagship Theorem 5 — Formal Counterexample to L. Zeng (`arXiv:2508.06123v1`, §9.1 Remark)**:
-For every dimension `m ≥ 2`, there exists a closed connected embedded minimal hypersurface
-`S : EmbeddedMinimalSphereHypersurface m` (namely `cliffordMinimalHypersurface m hm = Σ_{1, m-1}`)
-whose coordinate functions satisfy `Δ_Σ x_a + m x_a = 0` (`λ = m`, matching `λ₁(Σ_{1, m-1}) = m`)
-while at every point `x ∈ S.carrier`, `shapeOperatorFrobSq S.Phi x = m ≥ 2 > 0` (refuting Zeng's
-remark after Theorem 9.1 asserting that `λ₁(Σ^m) = m` forces `|A| ≡ 0`). -/
-theorem zeng_rigidity_claim_refuted_by_clifford {m : ℕ} (hm : 2 ≤ m) :
-    ∃ S : EmbeddedMinimalSphereHypersurface m,
-      (∀ (a : Fin (m + 2)) (x : Fin (m + 2) → ℝ),
-        minimalSurfaceLaplaceBeltrami S.Phi (ambientCoordFunction a) x +
-          (m : ℝ) * (ambientCoordFunction a).val x = 0) ∧
-      (∃ x : Fin (m + 2) → ℝ, vecNormSq x = 1 ∧ S.Phi.val x = 0) ∧
-      (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → S.Phi.val x = 0 →
-        shapeOperatorFrobSq S.Phi x = (m : ℝ) ∧ 0 < shapeOperatorFrobSq S.Phi x) := by
-  refine ⟨cliffordMinimalHypersurface m hm, ?_, ?_, ?_⟩
-  · intro a x
-    exact takahashi_coordinate_eigenvalue_identity _ a x
-  · exact ⟨cliffordBasepoint m, (cliffordBasepoint_mem hm).1, (cliffordBasepoint_mem hm).2⟩
-  · intro x hx1 hx0
-    have hsq := clifford_shapeOperatorFrobSq_eq hm hx1 hx0
-    have hm_pos : (0 : ℝ) < (m : ℝ) := by
-      have : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-      linarith
-    change shapeOperatorFrobSq (cliffordDefiningFunction m) x = (m : ℝ) ∧
-      0 < shapeOperatorFrobSq (cliffordDefiningFunction m) x
-    exact ⟨hsq, by rw [hsq]; exact hm_pos⟩
+/-- **Supercritical Variable-Curvature Minimal-Cone Coverage Beyond Simons (`|A|² ≤ m`) and
+Ruihan Chen (`arXiv:2611.26893v2`, Thm. 1.1 & Prop. 7.1)**:
+For every dimension `m ≥ 3`, the geometrically admissible minimal-cone principal-curvature pair
+`km = √(((m - 1) * 7) / 6)`, `kp = √(7 / (6 * (m - 1)))` satisfies:
+1. Exact minimal-cone boundary ratio `km = ((m : ℝ) - 1) * kp` (`0 < kp`, `0 < km`),
+2. Supercritical Frobenius curvature budget `(m : ℝ) * km * kp = (7 / 6 : ℝ) * (m : ℝ) > (m : ℝ)`
+   (allowing variable `|A(x)|²` to range across `[0, (7 / 6) m]` and strictly cross Simons'
+   threshold `|A|² = m` with linearly growing supercritical headroom `(1 / 6) m`, without requiring
+   constant `|A|²` as in Chen Thm. 1.1 or isoparametricity as in Tang-Yan 2013),
+3. Strict inclusion in our asymmetric pinching domain:
+   `asymmetricRWBound m ((m : ℝ) / 2) km kp < (m : ℝ)`, and
+4. Strict violation of Chen's symmetric Proposition 7.1 condition:
+   `(m : ℝ) < 2 * max (km ^ 2) (kp ^ 2)`. -/
+theorem supercritical_variableCurvature_inside_asymmetric_pinching {m : ℕ} (hm : 3 ≤ m) :
+    let km : ℝ := Real.sqrt ((((m : ℝ) - 1) * 7) / 6)
+    let kp : ℝ := Real.sqrt (7 / (6 * ((m : ℝ) - 1)))
+    0 < kp ∧
+    km = ((m : ℝ) - 1) * kp ∧
+    (m : ℝ) * km * kp = (7 / 6 : ℝ) * (m : ℝ) ∧
+    (m : ℝ) < (m : ℝ) * km * kp ∧
+    asymmetricRWBound m ((m : ℝ) / 2) km kp < (m : ℝ) ∧
+    (m : ℝ) < 2 * max (km ^ 2) (kp ^ 2) := by
+  have hmR : (3 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hm1_pos : (0 : ℝ) < (m : ℝ) - 1 := by linarith
+  have hm2_pos : (0 : ℝ) < (m : ℝ) / 2 := by linarith
+  dsimp only
+  set km : ℝ := Real.sqrt ((((m : ℝ) - 1) * 7) / 6)
+  set kp : ℝ := Real.sqrt (7 / (6 * ((m : ℝ) - 1)))
+  have hkp_pos : 0 < kp := Real.sqrt_pos.mpr (by positivity)
+  have hkm_nn : 0 ≤ km := Real.sqrt_nonneg _
+  have hkp_nn : 0 ≤ kp := le_of_lt hkp_pos
+  have hkm_sq : km ^ 2 = (((m : ℝ) - 1) * 7) / 6 := Real.sq_sqrt (by positivity)
+  have hkp_sq : kp ^ 2 = 7 / (6 * ((m : ℝ) - 1)) := Real.sq_sqrt (by positivity)
+  have hratio : km = ((m : ℝ) - 1) * kp := by
+    have h1 : (((m : ℝ) - 1) * kp) ^ 2 = km ^ 2 := by
+      rw [mul_pow, hkp_sq, hkm_sq]
+      field_simp [ne_of_gt hm1_pos]
+    have hnn_rhs : 0 ≤ ((m : ℝ) - 1) * kp := by positivity
+    nlinarith [sq_nonneg (km - ((m : ℝ) - 1) * kp)]
+  have hprod : km * kp = 7 / 6 := by
+    rw [hratio]
+    have : (((m : ℝ) - 1) * kp) * kp = ((m : ℝ) - 1) * kp ^ 2 := by ring
+    rw [this, hkp_sq]
+    field_simp [ne_of_gt hm1_pos]
+  have hm_prod : (m : ℝ) * km * kp = (7 / 6 : ℝ) * (m : ℝ) := by
+    calc (m : ℝ) * km * kp = (m : ℝ) * (km * kp) := by ring
+      _ = (7 / 6 : ℝ) * (m : ℝ) := by rw [hprod]; ring
+  have hbal := asymmetricRWBound_le_balanced m hm2_pos hkm_nn hkp_nn
+  have hdiff_sq : (kp - km) ^ 2 = (7 / 6 : ℝ) * (((m : ℝ) - 2) ^ 2 / ((m : ℝ) - 1)) := by
+    have : (kp - km) ^ 2 = km ^ 2 + kp ^ 2 - 2 * (km * kp) := by ring
+    rw [this, hkm_sq, hkp_sq, hprod]
+    field_simp [ne_of_gt hm1_pos]; ring
+  have hM_eq : (1 + ((m : ℝ) * km * kp) / ((m : ℝ) / 2)) / 4 = (5 / 6 : ℝ) := by
+    rw [hm_prod]; field_simp [ne_of_gt hm2_pos]; ring
+  have h2prod : 2 * km * kp = 7 / 3 := by linarith [hprod]
+  rw [h2prod, hM_eq, hdiff_sq] at hbal
+  have hgap_pos :
+      (7 / 3 : ℝ) + (5 / 6 : ℝ) * ((7 / 6 : ℝ) * (((m : ℝ) - 2) ^ 2 / ((m : ℝ) - 1))) <
+        (m : ℝ) := by
+    have hden_pos : 0 < 36 * ((m : ℝ) - 1) := by positivity
+    have hid :
+        ((m : ℝ) - ((7 / 3 : ℝ) + (5 / 6 : ℝ) *
+          ((7 / 6 : ℝ) * (((m : ℝ) - 2) ^ 2 / ((m : ℝ) - 1))))) * (36 * ((m : ℝ) - 1)) =
+        (m : ℝ) ^ 2 + 20 * (m : ℝ) - 56 := by
+      field_simp [ne_of_gt hm1_pos]; ring
+    have hquad_pos : 0 < (m : ℝ) ^ 2 + 20 * (m : ℝ) - 56 := by nlinarith
+    nlinarith
+  have hchen_viol : (m : ℝ) < 2 * max (km ^ 2) (kp ^ 2) := by
+    have hle : (((m : ℝ) - 1) * 7) / 6 ≤ max (km ^ 2) (kp ^ 2) := by
+      rw [← hkm_sq]; exact le_max_left _ _
+    linarith
+  exact ⟨hkp_pos, hratio, hm_prod, by linarith, lt_of_le_of_lt hbal hgap_pos, hchen_viol⟩
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue
