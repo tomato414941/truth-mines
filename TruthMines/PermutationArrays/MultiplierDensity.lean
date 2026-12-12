@@ -182,7 +182,7 @@ theorem density (ho : ringChar F ≠ 2) (h4 : (4 : F) ≠ 0) (h3 : (3 : F) ≠ 0
 
 /-- In characteristic five both tests reduce to χ(x + a) = −1. With u² ≤ q,
 the error q/u in the single character estimate suffices. -/
-theorem five_density (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0)
+theorem char5_density (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0)
     (s : Finset F) (hs : s.Nonempty) {u : ℤ} (hu : 0 < u) (huq : u ^ 2 ≤ q) :
     ∃ a ∈ s, u * s.card ≤ 2 * u * (#{x ∈ s | adjacent a x} : ℤ) + q + 3 * u := by
   have h4 : (4 : F) ≠ 0 := by

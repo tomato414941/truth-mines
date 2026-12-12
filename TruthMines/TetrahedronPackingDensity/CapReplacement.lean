@@ -754,7 +754,7 @@ theorem LocalConfig.rescale_uncoveredFraction_le {c nw : ℕ} (K : LocalConfig c
         | inl i => exact volume_slot_inter_ball_rescale (K.caps i) hs0
         | inr j => exact volume_slot_inter_ball_rescale (K.wedges j) hs0
   simp_rw [hterm_s, ← Finset.mul_sum] at hsums
-  rw [hsum1, hsums, volume_ball_three 0 hs0.le, volume_unitBall,
+  rw [hsum1, hsums, volume_ball_3 0 hs0.le, volume_unitBall,
     ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity),
     ENNReal.toReal_mul, ENNReal.toReal_ofReal (by positivity),
     ENNReal.toReal_sum fun idx _ =>

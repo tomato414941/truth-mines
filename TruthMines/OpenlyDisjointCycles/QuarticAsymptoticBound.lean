@@ -830,7 +830,7 @@ theorem eventually_seymourNumber_div_lt_quarticConstant :
   linarith
 
 /-- Explicit eventual strict improvement below `38091 / 50000 < 3 - √5`. -/
-theorem eventually_seymourNumber_div_lt_three_sub_sqrt_five :
+theorem eventually_seymourNumber_div_lt_3_sub_sqrt_5 :
     ∃ R : ℕ, ∀ r : ℕ, R ≤ r →
       (seymourNumber r : ℝ) / (r : ℝ) < (38091 / 50000 : ℝ) ∧
       (38091 / 50000 : ℝ) < 3 - Real.sqrt 5 := by

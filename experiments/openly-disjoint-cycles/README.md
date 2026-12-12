@@ -320,7 +320,7 @@ vertices, and `seymourNumber r` for `c_r`: the least `t` such that some finite n
 
 The main statements are `exists_isRegular_cycleBound` (for every `r` there is a finite nonempty
 `r`-regular digraph with at most `8 ⌈r/10⌉` openly disjoint cycles through each vertex), its
-variant `exists_isRegular_cycleBound'` for `21 ⌈r/27⌉`, and `seymourNumber_ten_le`.
+variant `exists_isRegular_cycleBound'` for `21 ⌈r/27⌉`, and `seymourNumber_10_le`.
 
 The vertex type must be nonempty. On the empty type every digraph is `r`-regular for every `r`
 and has no cycle, so without that condition `seymourNumber r` would be 0. An earlier version of

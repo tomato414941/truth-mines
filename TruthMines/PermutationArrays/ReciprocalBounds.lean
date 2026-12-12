@@ -73,7 +73,7 @@ theorem floor_bound {q : ℕ} (hp : IsPrimePow q) (hmod : q % 6 = 5)
 
 /-- The two tests agree in characteristic five, giving a leading coefficient
 of 1/2 in front of log₂ q instead of 1/6. -/
-theorem power_of_five_bound {q : ℕ} (n : ℕ) (hq : q = 5 ^ (2 * n + 1))
+theorem power_of_5_bound {q : ℕ} (n : ℕ) (hq : q = 5 ^ (2 * n + 1))
     (k : ℕ) (hlarge : (4 * 2 ^ k + 2) ^ 2 ≤ q) :
     HasTwoAgreementArray q ((k + 2) * q ^ 2) := by
   classical
@@ -90,7 +90,7 @@ theorem power_of_five_bound {q : ℕ} (n : ℕ) (hq : q = 5 ^ (2 * n + 1))
   have hm : q % 3 = 2 := by
     rw [hq, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod, show 5 ^ 2 % 3 = 1 by decide, one_pow]
     decide
-  obtain ⟨s, hc, hs⟩ := five_multipliers ho h5 (diagonal ho h3 (by omega)) k
+  obtain ⟨s, hc, hs⟩ := char5_multipliers ho h5 (diagonal ho h3 (by omega)) k
     (by rw [hf]; exact hlarge)
   rw [← hc]
   have hpos : 0 < (2 : ℕ) ^ k := by positivity

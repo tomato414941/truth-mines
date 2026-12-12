@@ -1,7 +1,7 @@
 import TruthMines.SimplexLatticeCoverings.Grid
 
 /-!
-# A lattice of index 2255 covering by the four-simplex of radius 20
+# A lattice of index 2255 covering by the 4-simplex of radius 20
 
 The basis is obtained by deleting the last row and column of a circulant
 with first column (7, 2, -4, -1, -4). The certificate lists coefficient

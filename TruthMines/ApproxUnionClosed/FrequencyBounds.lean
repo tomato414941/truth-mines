@@ -639,7 +639,7 @@ lemma dyadic_neg_log_bounds (m : ℕ) {y : ℝ} (hy0 : 0 < y) (hym1 : 2 ^ m * y 
 
 /-- Helper certifying `(2 - c) < entropyPowerRatio 2 x` via dyadic exponents `(m₁, m₂)` for `(x^2, 1 - x^2)`
 and `(n₁, n₂)` for `(x, 1 - x)`. -/
-private lemma entropyPowerRatio_two_gt_of_dyadic (c x : ℝ) (m₁ m₂ n₁ n₂ : ℕ)
+private lemma entropyPowerRatio_2_gt_of_dyadic (c x : ℝ) (m₁ m₂ n₁ n₂ : ℕ)
     (hc0 : 0 < c) (hc1 : c ≤ 1) (hx0 : 0 < x) (hx1 : x < 1)
     (hm₁ : (2 : ℝ) ^ m₁ * x ^ 2 ≤ 1) (hm₂ : (2 : ℝ) ^ m₂ * (1 - x ^ 2) ≤ 1)
     (hn₁ : (2 : ℝ) ^ n₁ * x ≤ 1) (hn₂ : (2 : ℝ) ^ n₂ * (1 - x) ≤ 1)
@@ -694,9 +694,9 @@ private lemma entropyPowerRatio_two_gt_of_dyadic (c x : ℝ) (m₁ m₂ n₁ n�
 
 /-- Benchmark at `c = 9/10` (`0.9`): `approxUnionClosedConst (9/10) > 8/25 = 0.32`, strictly
 improving Chase–Lovett's `(3 - √5)/2 - 0.2 ≈ 0.18197` by more than `0.138`. -/
-theorem approxUnionClosedConst_nine_tenths_gt :
+theorem approxUnionClosedConst_9_div_10_gt :
     (8 : ℝ) / 25 < approxUnionClosedConst (9 / 10) := by
-  have h := entropyPowerRatio_two_gt_of_dyadic (9 / 10) (17 / 25) 1 0 0 1
+  have h := entropyPowerRatio_2_gt_of_dyadic (9 / 10) (17 / 25) 1 0 0 1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by unfold artanhUpper5 artanhPoly5; norm_num)
@@ -705,9 +705,9 @@ theorem approxUnionClosedConst_nine_tenths_gt :
 
 /-- Benchmark at `c = 4/5` (`0.8`): `approxUnionClosedConst (4/5) > 13/50 = 0.26`
 (where Chase–Lovett Theorem 1.3 gives `(3 - √5)/2 - 0.4 ≈ -0.018 ≤ 0`). -/
-theorem approxUnionClosedConst_four_fifths_gt :
+theorem approxUnionClosedConst_4_div_5_gt :
     (13 : ℝ) / 50 < approxUnionClosedConst (4 / 5) := by
-  have h := entropyPowerRatio_two_gt_of_dyadic (4 / 5) (37 / 50) 0 1 0 1
+  have h := entropyPowerRatio_2_gt_of_dyadic (4 / 5) (37 / 50) 0 1 0 1
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by unfold artanhUpper5 artanhPoly5; norm_num)
@@ -716,9 +716,9 @@ theorem approxUnionClosedConst_four_fifths_gt :
 
 /-- Benchmark at `c = 1/2` (`0.5`): `approxUnionClosedConst (1/2) > 97/1000 = 0.097`
 (where both Chase–Lovett and Boppana's unconstrained entropy bound give `≤ 0`). -/
-theorem approxUnionClosedConst_one_half_gt :
+theorem approxUnionClosedConst_1_div_2_gt :
     (97 : ℝ) / 1000 < approxUnionClosedConst (1 / 2) := by
-  have h := entropyPowerRatio_two_gt_of_dyadic (1 / 2) (903 / 1000) 0 2 0 3
+  have h := entropyPowerRatio_2_gt_of_dyadic (1 / 2) (903 / 1000) 0 2 0 3
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by unfold artanhUpper5 artanhPoly5; norm_num)
@@ -726,9 +726,9 @@ theorem approxUnionClosedConst_one_half_gt :
   exact h
 
 /-- Benchmark at `c = 1/4` (`0.25`): `approxUnionClosedConst (1/4) > 11/1250 = 0.0088`. -/
-theorem approxUnionClosedConst_one_fourth_gt :
+theorem approxUnionClosedConst_1_div_4_gt :
     (11 : ℝ) / 1250 < approxUnionClosedConst (1 / 4) := by
-  have h := entropyPowerRatio_two_gt_of_dyadic (1 / 4) (1239 / 1250) 0 5 0 6
+  have h := entropyPowerRatio_2_gt_of_dyadic (1 / 4) (1239 / 1250) 0 5 0 6
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by unfold artanhUpper5 artanhPoly5; norm_num)
@@ -745,7 +745,7 @@ theorem approxUnionClosedConst_strictly_beats_chase_lovett :
     rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   constructor
-  · have hb := approxUnionClosedConst_nine_tenths_gt
+  · have hb := approxUnionClosedConst_9_div_10_gt
     linarith
   · intro c hc0 hc_le
     have hlt3 : Real.sqrt 5 < 3 := by

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.GeneralizedSidon.FourBlocks
+public import TruthMines.GeneralizedSidon.BlockUnion4
 import Mathlib.Tactic.Ring
 
 /-!
@@ -46,11 +46,11 @@ theorem template (g : ℕ) (hg : 6 ≤ g) :
   have hsum : t + l = width g := by
     dsimp [width, t, l, d, δ, c, b, h, a]
     split_ifs <;> omega
-  obtain ⟨hcard, hsub⟩ := fourBlocks_size (l := l) hab hbc.le (by omega : c + d ≤ t)
-  refine ⟨fourBlocks a b h c d t l, hcard.trans ?_, hsum ▸ hsub, ?_⟩
+  obtain ⟨hcard, hsub⟩ := blockUnion4_size (l := l) hab hbc.le (by omega : c + d ≤ t)
+  refine ⟨blockUnion4 a b h c d t l, hcard.trans ?_, hsum ▸ hsub, ?_⟩
   · unfold size
     omega
-  · apply fourBlocks_bound hab hbc hct
+  · apply blockUnion4_bound hab hbc hct
     all_goals dsimp [t, l, d, δ, c, b, h, a]
     all_goals try split_ifs
     all_goals omega

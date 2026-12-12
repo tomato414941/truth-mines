@@ -25,7 +25,7 @@ $$
 The Lean implication accepts **any** witness of `HasArray r m`. Translations
 give $m=r$ for all such offsets. Affine permutations give $m=r(r-1)$ when
 $r$ is a prime power. For $r=2$ and every prime power $q\ge4$,
-[`quadratic_pair`](TwoSymbols.lean) strengthens the bound to
+[`quadratic_pair`](Insert2Symbols.lean) strengthens the bound to
 
 $$
 M(q^2+2,q^2+1)\ \ge\ q(q^2-1)+6.
@@ -141,7 +141,7 @@ intercept for each row of the auxiliary array. These rows keep the two
 alphabets separate. Their only possible mutual agreements come from the
 auxiliary array.
 
-For two new symbols, [TwoSymbols.lean](TwoSymbols.lean) instead selects
+For two new symbols, [Insert2Symbols.lean](Insert2Symbols.lean) instead selects
 four distinct blocks indexed by pairs of bits $(t,i)$. Each contributes
 one zero-translation row. Exchange only the center with new position $i$
 after translating the new symbols by $t$. Each new-position/new-symbol

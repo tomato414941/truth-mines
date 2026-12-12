@@ -17,18 +17,18 @@ namespace TruthMines.GeneralizedSidon
 open Finset
 
 /-- Two full intervals flank a block of step two, then a long final interval. -/
-def fourBlocks (a b h c d t l : ℕ) : Finset ℕ :=
+def blockUnion4 (a b h c d t l : ℕ) : Finset ℕ :=
   block 0 1 a ∪ (block b 2 h ∪ block c 1 d) ∪ block t 1 l
 
-theorem fourBlocks_size {a b h c d t l : ℕ}
+theorem blockUnion4_size {a b h c d t l : ℕ}
     (hab : a ≤ b) (hbc : b + 2*h ≤ c) (hct : c + d ≤ t) :
-    (fourBlocks a b h c d t l).card = a + h + d + l ∧
-    ∀ x ∈ fourBlocks a b h c d t l, x < t + l := by
+    (blockUnion4 a b h c d t l).card = a + h + d + l ∧
+    ∀ x ∈ blockUnion4 a b h c d t l, x < t + l := by
   have bounds (x : ℕ) (hx : x ∈ block 0 1 a ∪ (block b 2 h ∪ block c 1 d)) :
       x < t := by
     simp only [mem_union] at hx
     rcases hx with hx | hx | hx <;> have := block_bounds hx <;> omega
-  unfold fourBlocks
+  unfold blockUnion4
   constructor
   · rw [card_union_of_disjoint, card_union_of_disjoint, card_union_of_disjoint,
         card_block _ _ _ (by decide), card_block _ _ _ (by decide),
@@ -93,14 +93,14 @@ private theorem middle_bound {b h c d s : ℕ} (hbc : b + 2*h = c) :
 
 set_option maxHeartbeats 800000 in
 /-- Sufficient linear inequalities on the endpoints of the four blocks. -/
-theorem fourBlocks_bound {a b h c d t l g : ℕ}
+theorem blockUnion4_bound {a b h c d t l g : ℕ}
     (hab : a ≤ b) (hbc : b + 2*h = c) (hct : c + d + a ≤ t)
     (hd : a ≤ d) (hd' : d ≤ a + 1) (hl : a + l = c + d)
     (hgap : 2*h ≤ a + 1)
     (hfirst : 2*a + d ≤ g) (hwidth : 2*h + 2*d ≤ g)
     (hjoin : 2*a + 2*(c+d) + 1 ≤ g + t + b)
     (hlast : l + c + 2*d ≤ g + t) (hlg : l ≤ g) (s : ℕ) :
-    reps (fourBlocks a b h c d t l) (fourBlocks a b h c d t l) s ≤ g := by
+    reps (blockUnion4 a b h c d t l) (blockUnion4 a b h c d t l) s ≤ g := by
   let A := block 0 1 a
   let B := block b 2 h
   let C := block c 1 d

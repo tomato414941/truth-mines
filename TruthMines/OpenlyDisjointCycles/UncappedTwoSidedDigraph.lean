@@ -1852,7 +1852,7 @@ theorem seymourNumber_342_le : seymourNumber 342 ≤ 261 := by
   exact h
 
 /-- All-degree sub-`3 - √5` linear bound `38 c_r ≤ 29 r + 9889` (slope `29 / 38 < 3 - √5`). -/
-theorem thirtyeight_mul_seymourNumber_le (r : ℕ) :
+theorem seymourNumber_bound_29_div_38 (r : ℕ) :
     38 * seymourNumber r ≤ 29 * r + 9889 := by
   have h := seymourNumber_le_uncapped_mul_ceil admissible_34_152 r
   rw [uncappedBound_closedForm] at h
@@ -1874,7 +1874,7 @@ theorem seymourNumber_1600180_le : seymourNumber 1600180 ≤ 1219049 := by
 
 /-- All-degree rational slope bound `50000 c_r ≤ 38091 r + 60952450000`
 (`c_r / r ≤ 0.76182 + O(1 / r)`, strictly below `3 - √5 ≈ 0.7639320`). -/
-theorem fiftythousand_mul_seymourNumber_le (r : ℕ) :
+theorem seymourNumber_bound_38091_div_50000 (r : ℕ) :
     50000 * seymourNumber r ≤ 38091 * r + 60952450000 := by
   have h := seymourNumber_le_uncapped_mul_ceil admissible_162018_720080 r
   rw [uncappedBound_closedForm] at h

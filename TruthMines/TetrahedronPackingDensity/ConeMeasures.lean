@@ -213,13 +213,13 @@ lemma exists_orthoPair_cross_eq (n : E3) (hn : ‖n‖ = 1) :
 /-! ## Measure-Preserving Coordinate Equivalence `E3 ≃ᵐ ℝ × (ℝ × ℝ)` -/
 
 /-- Measurable equivalence `(Fin 3 → ℝ) ≃ᵐ ℝ × (ℝ × ℝ)` sending `f ↦ (f 2, (f 0, f 1))`. -/
-def finThreeSplitEquiv : (Fin 3 → ℝ) ≃ᵐ ℝ × (ℝ × ℝ) :=
+def fin3SplitEquiv : (Fin 3 → ℝ) ≃ᵐ ℝ × (ℝ × ℝ) :=
   (MeasurableEquiv.piFinSuccAbove (fun _ : Fin 3 => ℝ) 2).trans
     (MeasurableEquiv.prodCongr (MeasurableEquiv.refl ℝ) (@MeasurableEquiv.finTwoArrow ℝ _))
 
-lemma measurePreserving_finThreeSplitEquiv :
-    MeasurePreserving finThreeSplitEquiv volume volume := by
-  unfold finThreeSplitEquiv
+lemma measurePreserving_fin3SplitEquiv :
+    MeasurePreserving fin3SplitEquiv volume volume := by
+  unfold fin3SplitEquiv
   refine (volume_preserving_piFinSuccAbove (fun _ : Fin 3 => ℝ) 2).trans ?_
   exact MeasurePreserving.prod (MeasurePreserving.id volume) (volume_preserving_finTwoArrow ℝ)
 
@@ -229,7 +229,7 @@ noncomputable def orthoCoordEquiv (u v : E3)
     (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : @inner ℝ E3 _ u v = 0) :
     E3 ≃ᵐ ℝ × (ℝ × ℝ) :=
   (orthoFrameLIE u v hu hv huv).toHomeomorph.toMeasurableEquiv.trans <|
-    (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm.trans finThreeSplitEquiv
+    (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm.trans fin3SplitEquiv
 
 lemma measurePreserving_orthoCoordEquiv (u v : E3)
     (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : @inner ℝ E3 _ u v = 0) :
@@ -237,13 +237,13 @@ lemma measurePreserving_orthoCoordEquiv (u v : E3)
   unfold orthoCoordEquiv
   refine ((orthoFrameLIE u v hu hv huv).measurePreserving).trans ?_
   exact (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 3)).trans
-    measurePreserving_finThreeSplitEquiv
+    measurePreserving_fin3SplitEquiv
 
 lemma orthoCoordEquiv_apply (u v : E3)
     (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (huv : @inner ℝ E3 _ u v = 0) (x : E3) :
     orthoCoordEquiv u v hu hv huv x =
       (@inner ℝ E3 _ (crossVec3 u v) x, (@inner ℝ E3 _ u x, @inner ℝ E3 _ v x)) := by
-  unfold orthoCoordEquiv finThreeSplitEquiv
+  unfold orthoCoordEquiv fin3SplitEquiv
   ext <;> rfl
 
 lemma orthoCoordEquiv_symm_apply (u v : E3)
@@ -289,14 +289,14 @@ lemma volume_hyperplane_eq_zero (n : E3) (hn : ‖n‖ = 1) (c : ℝ) :
 
 /-! ## 3D Ball Volumes, `ballFraction`, and `coneFraction` -/
 
-lemma volume_ball_three (c : E3) {r : ℝ} (hr : 0 ≤ r) :
+lemma volume_ball_3 (c : E3) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.ball c r) = ENNReal.ofReal (4 * Real.pi / 3 * r ^ 3) := by
   rw [EuclideanSpace.volume_ball_fin_three, ← ENNReal.ofReal_pow hr,
     ← ENNReal.ofReal_mul (pow_nonneg hr 3)]
   congr 1
   ring
 
-lemma volume_closedBall_three (c : E3) {r : ℝ} (hr : 0 ≤ r) :
+lemma volume_closedBall_3 (c : E3) {r : ℝ} (hr : 0 ≤ r) :
     volume (Metric.closedBall c r) = ENNReal.ofReal (4 * Real.pi / 3 * r ^ 3) := by
   rw [EuclideanSpace.volume_closedBall_fin_three, ← ENNReal.ofReal_pow hr,
     ← ENNReal.ofReal_mul (pow_nonneg hr 3)]
@@ -305,7 +305,7 @@ lemma volume_closedBall_three (c : E3) {r : ℝ} (hr : 0 ≤ r) :
 
 lemma volume_unitBall :
     volume (Metric.ball (0 : E3) 1) = ENNReal.ofReal (4 * Real.pi / 3) := by
-  rw [volume_ball_three 0 (by norm_num)]
+  rw [volume_ball_3 0 (by norm_num)]
   ring_nf
 
 lemma volume_unitBall_toReal :
@@ -929,7 +929,7 @@ lemma inner_wedgeBisector {n₁ n₂ : E3} (h : IsTetrahedralPair n₁ n₂) :
     inner_add_left, inner_sub_right, inner_sub_right]
   simp [hn1, hn2, h12, h21]
 
-private lemma sqrt_two_thirds_mul_three_eighths :
+private lemma sqrt_2_div_3_mul_sqrt_3_div_8 :
     √(2 / 3 : ℝ) * √(3 / 8 : ℝ) = (1 / 2 : ℝ) := by
   rw [← Real.sqrt_mul (by norm_num),
     ← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 2)]
@@ -939,7 +939,7 @@ lemma wedge_n1_decomp (n₁ n₂ : E3) :
     n₁ = -(1 / √3 : ℝ) • wedgeBisectorU0 n₁ n₂ - √(2 / 3) • wedgeBisectorU1 n₁ n₂ := by
   unfold wedgeBisectorU0 wedgeBisectorU1
   have h3 : (√3 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
-  have hc2 := sqrt_two_thirds_mul_three_eighths
+  have hc2 := sqrt_2_div_3_mul_sqrt_3_div_8
   ext i
   simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.neg_apply, PiLp.smul_apply, smul_eq_mul]
   have hterm1 : -(1 / √3 : ℝ) * -(√3 / 2 * (n₁ i + n₂ i)) = (1 / 2 : ℝ) * (n₁ i + n₂ i) := by
@@ -953,7 +953,7 @@ lemma wedge_n2_decomp (n₁ n₂ : E3) :
     n₂ = -(1 / √3 : ℝ) • wedgeBisectorU0 n₁ n₂ + √(2 / 3) • wedgeBisectorU1 n₁ n₂ := by
   unfold wedgeBisectorU0 wedgeBisectorU1
   have h3 : (√3 : ℝ) ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
-  have hc2 := sqrt_two_thirds_mul_three_eighths
+  have hc2 := sqrt_2_div_3_mul_sqrt_3_div_8
   ext i
   simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.neg_apply, PiLp.smul_apply, smul_eq_mul]
   have hterm1 : -(1 / √3 : ℝ) * -(√3 / 2 * (n₁ i + n₂ i)) = (1 / 2 : ℝ) * (n₁ i + n₂ i) := by
@@ -1448,7 +1448,7 @@ theorem ballFraction_openVertexCone {n₁ n₂ n₃ : E3} (h : IsTetrahedralTrip
           dsimp [w]
           rw [smul_smul]
           have hc : (2 * √(2 / 3 : ℝ) * √(3 / 8 : ℝ) : ℝ) = 1 := by
-            linarith [sqrt_two_thirds_mul_three_eighths]
+            linarith [sqrt_2_div_3_mul_sqrt_3_div_8]
           rw [hc, one_smul]; abel
         · by_cases hk3 : k = 3
           · subst hk3
@@ -1456,7 +1456,7 @@ theorem ballFraction_openVertexCone {n₁ n₂ n₃ : E3} (h : IsTetrahedralTrip
             dsimp [w]
             rw [smul_smul]
             have hc : (2 * -√(2 / 3 : ℝ) * √(3 / 8 : ℝ) : ℝ) = -1 := by
-              linarith [sqrt_two_thirds_mul_three_eighths]
+              linarith [sqrt_2_div_3_mul_sqrt_3_div_8]
             rw [hc, neg_one_smul]; abel
           · rw [Equiv.swap_apply_of_ne_of_ne hkl hk3]
             have hwk : @inner ℝ E3 _ w (m k) = 0 := by

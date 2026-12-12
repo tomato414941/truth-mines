@@ -73,7 +73,7 @@ interval start earlier. It gains a place when $r=2,4$. For $r=5$ the
 alternating block itself gains a point.
 [`reps_bounds`](BlockCounts.lean) bounds the number of representations
 from two progressions by measuring the possible first coordinates from
-both endpoints. [`fourBlocks_bound`](FourBlocks.lean) splits the sum at
+both endpoints. [`blockUnion4_bound`](BlockUnion4.lean) splits the sum at
 $t,t+b,t+c,2t$. For example, between $t+b$ and $t+c$ the pairs from the
 third block alone decrease fast enough to offset the new pairs from the
 alternating and last blocks.
@@ -86,7 +86,7 @@ pair up to order. The [interleaving argument](Interleaving.lean) uses
 $S=\{ma+i+1:a\in A,\ i\in D\}$. A sum determines the ordinary sum
 of the two lower digits, including any carry. Thus only one upper-digit
 sum can occur. Sorting the lifted pairs gives at most $g$ unordered
-representations. In the ordered convention, `IsBTwo.ordered` gives
+representations. In the ordered convention, `IsB2.ordered` gives
 the bound $2g$ used in Martin and O'Bryant's $R(2g,N)$.
 
 [LowerBounds.lean](LowerBounds.lean) proves the following unconditionally.

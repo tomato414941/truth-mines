@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.PermutationArrays.TwoSymbols
+public import TruthMines.PermutationArrays.Insert2Symbols
 public import TruthMines.PermutationArrays.SmallArrays
 
 /-!
@@ -86,14 +86,14 @@ theorem table_improvements :
     ⟨by decide, affine_bound 11 3⟩,
     ⟨by decide, pair_bound 13⟩,
     ⟨by decide, affine_bound 13 3⟩,
-    ⟨by decide, residual_bound 13 six_array⟩,
+    ⟨by decide, residual_bound 13 length6⟩,
     ⟨by decide, affine_bound 16 3⟩,
     ⟨by decide, affine_bound 16 4⟩,
     ⟨by decide, affine_bound 16 5⟩,
-    ⟨by decide, residual_bound 16 six_array⟩,
+    ⟨by decide, residual_bound 16 length6⟩,
     ⟨by decide, pair_bound 17⟩,
     ⟨by decide, affine_bound 17 3⟩,
-    ⟨by decide, residual_bound 17 six_array⟩,
+    ⟨by decide, residual_bound 17 length6⟩,
     ⟨by decide, affine_bound 17 7⟩,
     ⟨by decide, affine_bound 17 8⟩,
     ⟨by decide, affine_bound 17 9⟩,
@@ -103,16 +103,16 @@ theorem table_improvements :
     ⟨by decide, affine_bound 19 5⟩,
     ⟨by decide, affine_bound 19 8⟩,
     ⟨by decide, affine_bound 19 9⟩,
-    ⟨by decide, residual_bound 19 ten_array⟩,
+    ⟨by decide, residual_bound 19 length10⟩,
     ⟨by decide, pair_bound 23⟩,
     ⟨by decide, affine_bound 23 3⟩,
     ⟨by decide, affine_bound 23 4⟩,
     ⟨by decide, affine_bound 23 5⟩,
-    ⟨by decide, residual_bound 23 six_array⟩,
+    ⟨by decide, residual_bound 23 length6⟩,
     ⟨by decide, affine_bound 23 7⟩,
     ⟨by decide, affine_bound 23 8⟩,
     ⟨by decide, affine_bound 23 9⟩,
-    ⟨by decide, residual_bound 23 ten_array⟩,
+    ⟨by decide, residual_bound 23 length10⟩,
     ⟨by decide, affine_bound 23 11⟩,
     List.forall_mem_nil _⟩
 

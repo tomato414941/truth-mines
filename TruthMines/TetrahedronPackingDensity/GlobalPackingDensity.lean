@@ -151,7 +151,7 @@ private lemma finite_indices_meeting_bounded {ι : Type*} {T : ι → Set E3}
   let S := {i : ι | (T i ∩ W).Nonempty}
   have hB_vol : volume (Metric.closedBall c₀ (R₀ + 1)) =
       ENNReal.ofReal (4 * Real.pi / 3 * (R₀ + 1) ^ 3) :=
-    volume_closedBall_three c₀ (by linarith)
+    volume_closedBall_3 c₀ (by linarith)
   have hB_fin : volume (Metric.closedBall c₀ (R₀ + 1)) ≠ ⊤ := by
     rw [hB_vol]; exact ENNReal.ofReal_ne_top
   let B_real := (volume (Metric.closedBall c₀ (R₀ + 1))).toReal
@@ -182,7 +182,7 @@ private lemma finite_indices_meeting_bounded {ι : Type*} {T : ι → Set E3}
 
 /-- For any vertex `q = v_j l` of a tetrahedron `T j` in a unit packing, at most `6` tetrahedra
 `i ∈ F` can have a trimmed edge point within distance `globalVertexExclusion` of `q`. -/
-private lemma card_near_vertex_le_six {ι : Type*} [DecidableEq ι] {T : ι → Set E3}
+private lemma card_near_vertex_le_6 {ι : Type*} [DecidableEq ι] {T : ι → Set E3}
     (hpack : IsTetrahedronPacking 1 T) (j : ι) (l : Fin 4) (F : Finset ι)
     (hnear : ∀ i ∈ F, ∃ e : Fin 6, ∃ t ∈ Icc globalEdgeTrim (1 - globalEdgeTrim),
       dist (packVertices hpack j l) (tetEdgePoint (packVertices hpack i) e t) <
@@ -289,7 +289,7 @@ private lemma card_near_vertex_le_six {ι : Type*} [DecidableEq ι] {T : ι → 
 
 /-- For any point `x ∈ E3`, at most `6` tetrahedra `i ∈ F` can have a trimmed edge point within
 distance `globalBallRadius` of `x`. -/
-private lemma card_overlap_at_point_le_six {ι : Type*} [DecidableEq ι] {T : ι → Set E3}
+private lemma card_overlap_at_point_le_6 {ι : Type*} [DecidableEq ι] {T : ι → Set E3}
     (hpack : IsTetrahedronPacking 1 T) (x : E3) (F : Finset ι)
     (hhit : ∀ i ∈ F, ∃ e : Fin 6, ∃ t ∈ Icc globalEdgeTrim (1 - globalEdgeTrim),
       dist x (tetEdgePoint (packVertices hpack i) e t) < globalBallRadius) :
@@ -622,7 +622,7 @@ private theorem unitPacking_window_bound {ι : Type*} {T : ι → Set E3}
         rw [hemp, measure_empty, ENNReal.toReal_zero]
     let F_hit_v := F_in.filter fun i => ∃ e : Fin 6, (badParam i e j l).Nonempty
     have hcard6 : F_hit_v.card ≤ 6 := by
-      refine card_near_vertex_le_six hpack j l F_hit_v fun i hi => ?_
+      refine card_near_vertex_le_6 hpack j l F_hit_v fun i hi => ?_
       obtain ⟨_, e, t, ht_tr, htd⟩ := Finset.mem_filter.mp hi
       exact ⟨e, t, ht_tr, htd⟩
     calc (∑ i ∈ F_in, ∑ e : Fin 6, (volume (badParam i e j l)).toReal)
@@ -818,9 +818,9 @@ private theorem unitPacking_window_bound {ι : Type*} {T : ι → Set E3}
       exact ⟨fun ⟨⟨_, hx2⟩, hxB⟩ => ⟨hxB, hx2⟩,
         fun ⟨hxB, hx2⟩ => ⟨⟨hball_sub_W hxB, hx2⟩, hxB⟩⟩
     have hball_vol : (volume (Metric.ball p u)).toReal = 4 * Real.pi / 3 * u ^ 3 := by
-      rw [volume_ball_three p hu_pos.le, ENNReal.toReal_ofReal (by positivity)]
+      rw [volume_ball_3 p hu_pos.le, ENNReal.toReal_ofReal (by positivity)]
     have hball_fin : volume (Metric.ball p u) ≠ ⊤ := by
-      rw [volume_ball_three p hu_pos.le]; exact ENNReal.ofReal_ne_top
+      rw [volume_ball_3 p hu_pos.le]; exact ENNReal.ofReal_ne_top
     have hU_inter_ball_add :
         (volume (U_fin ∩ Metric.ball p u)).toReal +
           (volume (V_void ∩ Metric.ball p u)).toReal = 4 * Real.pi / 3 * u ^ 3 := by
@@ -1024,7 +1024,7 @@ private theorem unitPacking_window_bound {ι : Type*} {T : ι → Set E3}
         ∃ e : Fin 6, ∃ t ∈ I_trim,
           dist x (tetEdgePoint (packVertices hpack i) e t) < globalBallRadius
       have hcard_x : F_hit_x.card ≤ 6 :=
-        card_overlap_at_point_le_six hpack x F_hit_x
+        card_overlap_at_point_le_6 hpack x F_hit_x
           (fun i hi => (Finset.mem_filter.mp hi).2)
       calc (∑ i ∈ F_in, ∑ e : Fin 6, volume (sliceT i e))
           ≤ ∑ i ∈ F_in,
@@ -1316,16 +1316,16 @@ private theorem exists_uniform_ball_threshold_unit {ι : Type*} {T : ι → Set 
   let W_in := Metric.closedBall c (R - 1)
   let W_shell := Metric.closedBall c (R + 1) \ Metric.closedBall c (R - 2)
   have hW_vol : volume W = ENNReal.ofReal (4 * Real.pi / 3 * R ^ 3) :=
-    volume_closedBall_three c (by linarith)
+    volume_closedBall_3 c (by linarith)
   have hW_fin : volume W ≠ ⊤ := by rw [hW_vol]; exact ENNReal.ofReal_ne_top
   have hW_bdd : ∃ c₀ R₁, 0 ≤ R₁ ∧ W ⊆ Metric.closedBall c₀ R₁ :=
     ⟨c, R, by linarith, Subset.rfl⟩
   have hWp1_vol : volume (Metric.closedBall c (R + 1)) =
       ENNReal.ofReal (4 * Real.pi / 3 * (R + 1) ^ 3) :=
-    volume_closedBall_three c (by linarith)
+    volume_closedBall_3 c (by linarith)
   have hWm2_vol : volume (Metric.closedBall c (R - 2)) =
       ENNReal.ofReal (4 * Real.pi / 3 * (R - 2) ^ 3) :=
-    volume_closedBall_three c (by linarith)
+    volume_closedBall_3 c (by linarith)
   have hWshell_fin : volume W_shell ≠ ⊤ :=
     ne_top_of_le_ne_top (by rw [hWp1_vol]; exact ENNReal.ofReal_ne_top) (measure_mono sdiff_subset)
   have hWin_ball : ∀ x ∈ W_in, Metric.ball x 1 ⊆ W := by
@@ -1620,7 +1620,7 @@ theorem upperCubePackingDensity_le {ι : Type*} {a : ℝ} {T : ι → Set E3}
   exact hL₀ (a⁻¹ • c) ((le_div_iff₀' ha).mpr hL)
 
 /-- Strict comparison confirming `packingDensityUpperBound < 1 - 10⁻¹² < 1 - 2.6 × 10⁻²⁵`. -/
-theorem packingDensityUpperBound_lt_one_sub_ten_pow_neg_twelve :
+theorem packingDensityUpperBound_lt_1_sub_10_pow_neg_12 :
     packingDensityUpperBound < 1 - (1 : ℝ) / 10 ^ 12 ∧
       1 - (1 : ℝ) / 10 ^ 12 < 1 - (26 : ℝ) / 10 ^ 26 := by
   unfold packingDensityUpperBound

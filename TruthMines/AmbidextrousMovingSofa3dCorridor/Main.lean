@@ -480,7 +480,7 @@ theorem frobSqDiff3_nonneg (A B : Mat3) : 0 ≤ frobSqDiff3 A B := by
   unfold frobSqDiff3
   positivity
 
-theorem frobSqDiff3_eq_six_sub_two_trace {R1 R0 : Mat3} (hR1 : IsSO3 R1) (hR0 : IsSO3 R0) :
+theorem frobSqDiff3_eq_6_sub_2_mul_trace {R1 R0 : Mat3} (hR1 : IsSO3 R1) (hR0 : IsSO3 R0) :
     let A := matMul3 R1 (matTrans3 R0)
     frobSqDiff3 R1 R0 = 6 - 2 * (A 0 0 + A 1 1 + A 2 2) := by
   intro A
@@ -673,7 +673,7 @@ theorem exists_rodrigues_of_isSO3_frobenius_le {R0 R1 : Mat3}
       _ = matMul3 A R0 := (matMul3_assoc R1 (matTrans3 R0) R0).symm
   have hu2_nn : 0 ≤ u2 := div_nonneg (frobSqDiff3_nonneg R1 R0) (by norm_num)
   have hfrob : frobSqDiff3 R1 R0 = 6 - 2 * (A 0 0 + A 1 1 + A 2 2) :=
-    frobSqDiff3_eq_six_sub_two_trace hR1 hR0
+    frobSqDiff3_eq_6_sub_2_mul_trace hR1 hR0
   obtain ⟨hv_norm, hv_mat⟩ := isSO3_skewVec_identities hA
   set c : ℝ := (A 0 0 + A 1 1 + A 2 2 - 1) / 2 with hc_def
   set v : Pt3 := mkPt3 ((A 2 1 - A 1 2) / 2) ((A 0 2 - A 2 0) / 2) ((A 1 0 - A 0 1) / 2)

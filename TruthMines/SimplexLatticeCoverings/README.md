@@ -25,17 +25,17 @@ abelian degree–diameter problem. The comparison here concerns that explicit
 construction. Dougherty and Faber also discuss asymptotically stronger
 nonconstructive bounds in high dimension.
 
-The table includes further improvements in dimensions eight and twelve.
+The table includes further improvements in dimensions 8 and 12.
 Each row gives a lattice of index $N$ in $\mathbb Z^d$, an integer covering
 radius bound $k$ and a real covering radius bound $R=k+d$.
 
 | $d$ | $N$ | $k$ | $R$ | Density $R^d/(d!N)$ | Centroid density | Lean theorem |
 |---:|---:|---:|---:|---:|---:|---|
-| 4 | 2255 | 16 | 20 | $4000/1353$ | $10/3$ | `four_bound` |
-| 5 | 9072 | 16 | 21 | $2401/640$ | $625/128$ | `five_bound` |
-| 6 | 134456 | 22 | 28 | $224/45$ | $567/80$ | `six_bound` |
-| 8 | 191318760 | 46 | 54 | $6561/700$ | $512/35$ | `eight_bound` |
-| 12 | 129035548370664 | 92 | 104 | $109051904/4209975$ | $113724/1925$ | `twelve_bound` |
+| 4 | 2255 | 16 | 20 | $4000/1353$ | $10/3$ | `bound_dim_4` |
+| 5 | 9072 | 16 | 21 | $2401/640$ | $625/128$ | `bound_dim_5` |
+| 6 | 134456 | 22 | 28 | $224/45$ | $567/80$ | `bound_dim_6` |
+| 8 | 191318760 | 46 | 54 | $6561/700$ | $512/35$ | `bound_dim_8` |
+| 12 | 129035548370664 | 92 | 104 | $109051904/4209975$ | $113724/1925$ | `bound_dim_12` |
 
 These upper bounds leave optimality open. In particular,
 [Fu, Xue and Zong](https://arxiv.org/abs/2202.06025) give the lower
@@ -58,7 +58,7 @@ statements use those formulas directly.
 
 ## Dimension four
 
-[Four.lean](Four.lean) uses the column lattice of
+[Dimension4.lean](Dimension4.lean) uses the column lattice of
 
 $$
 A=\begin{pmatrix}
@@ -112,13 +112,13 @@ last nonzero label. The density ratio to the centroid construction is
 $(1+2/d)^d/q$, strictly below one by direct calculation for $d=5$ and
 by $e^2<8\le q$ for $d\ge6$.
 
-[TwoCorrections.lean](TwoCorrections.lean) uses $r=2$ and cyclic groups
+[CoverWith2Corrections.lean](CoverWith2Corrections.lean) uses $r=2$ and cyclic groups
 of orders 40 and 72. The kernel checks all residues against the pair
 sums of the listed labels, the implicit direction and zero.
 
 ## Verification
 
 ```sh
-lake build TruthMines.SimplexLatticeCoverings.TwoCorrections
+lake build TruthMines.SimplexLatticeCoverings.CoverWith2Corrections
 python3 -B tools/verify_lean.py --compiled TruthMines/SimplexLatticeCoverings/*.lean
 ```

@@ -4,11 +4,11 @@ public import TruthMines.PermutationArrays.Extension
 import Mathlib.Data.Fin.VecNotation
 
 /-!
-# Residual arrays for six and ten new symbols
+# Residual arrays for 6 and 10 new symbols
 
 These are inputs to the quadratic construction at the two non-prime-power
-offsets appearing in the improvements below length 600. The six-symbol array
-was found by clique search. The ten-symbol array is the construction of
+offsets appearing in the improvements below length 600. The 6-symbol array
+was found by clique search. The 10-symbol array is the construction of
 Janiszczak and Staszewski, *An improved Bound for Permutation Arrays of
 length 10*, Theorem 5(1), expanded on the alphabet starting at zero.
 -/
@@ -27,7 +27,7 @@ private theorem of_table {n m : ℕ} (hn : 2 ≤ n) (f : Fin m → Fin n → Fin
   exact Finset.card_le_one.mp (sep i j h) x (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩)
     y (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩)
 
-private def six : Fin 18 → Fin 6 → Fin 6 :=
+private def rows6 : Fin 18 → Fin 6 → Fin 6 :=
   ![![0, 1, 2, 3, 4, 5],
     ![0, 2, 1, 4, 5, 3],
     ![0, 3, 4, 5, 1, 2],
@@ -47,10 +47,10 @@ private def six : Fin 18 → Fin 6 → Fin 6 :=
     ![5, 0, 4, 3, 2, 1],
     ![5, 1, 3, 4, 0, 2]]
 
-theorem six_array : HasArray 6 18 :=
-  of_table (by decide) six (by decide +kernel) (by decide +kernel)
+theorem length6 : HasArray 6 18 :=
+  of_table (by decide) rows6 (by decide +kernel) (by decide +kernel)
 
-private def ten : Fin 49 → Fin 10 → Fin 10 :=
+private def rows10 : Fin 49 → Fin 10 → Fin 10 :=
   ![![0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
     ![1, 9, 5, 6, 2, 7, 4, 8, 0, 3],
     ![8, 4, 5, 1, 6, 3, 9, 0, 2, 7],
@@ -101,7 +101,7 @@ private def ten : Fin 49 → Fin 10 → Fin 10 :=
     ![6, 7, 5, 3, 1, 8, 0, 4, 9, 2],
     ![6, 4, 2, 0, 9, 7, 3, 5, 1, 8]]
 
-theorem ten_array : HasArray 10 49 :=
-  of_table (by decide) ten (by decide +kernel) (by decide +kernel)
+theorem length10 : HasArray 10 49 :=
+  of_table (by decide) rows10 (by decide +kernel) (by decide +kernel)
 
 end TruthMines.PermutationArrays

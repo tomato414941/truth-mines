@@ -369,10 +369,10 @@ theorem approxUnionClosedConst_inv_nat_le {m : ℕ} (hm : 1 ≤ m) :
 
 /-- Quantitative two-sided sandwich at `c = 1/2`:
 `97 / 1000 < approxUnionClosedConst (1 / 2) ≤ 1 / 4`. -/
-theorem approxUnionClosedConst_one_half_sandwich :
+theorem approxUnionClosedConst_1_div_2_sandwich :
     (97 : ℝ) / 1000 < approxUnionClosedConst (1 / 2) ∧
       approxUnionClosedConst (1 / 2) ≤ 1 / 4 := by
-  refine ⟨approxUnionClosedConst_one_half_gt, ?_⟩
+  refine ⟨approxUnionClosedConst_1_div_2_gt, ?_⟩
   have h := approxUnionClosedConst_inv_nat_le (m := 2) (by decide)
   norm_num at h ⊢
   exact h

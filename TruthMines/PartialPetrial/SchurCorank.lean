@@ -101,7 +101,7 @@ theorem corank_fromBlocks
 
 /-- A subdivision vertex with diagonal one can be eliminated. Its two
 neighbors get their diagonals toggled and an edge toggled between them. -/
-theorem corank_subdivision_one
+theorem corank_subdivision_1
     {n : Type*} [Fintype n] [DecidableEq n] (D : Matrix n n (ZMod 2)) (u b : n) :
     let e (v : n) : n → ZMod 2 := Pi.single v 1
     let B : Matrix (Fin 1) n (ZMod 2) := Matrix.of ![e u + e b]
@@ -121,7 +121,7 @@ theorem corank_subdivision_one
 /-- With diagonal zero at the first of two subdivision vertices, eliminating
 both toggles the edge between the outer neighbors. The second removed
 diagonal is added to the first outer neighbor's diagonal. -/
-theorem corank_subdivision_two
+theorem corank_subdivision_2
     {n : Type*} [Fintype n] [DecidableEq n] (D : Matrix n n (ZMod 2))
     (u c : n) (d : ZMod 2) :
     let e (v : n) : n → ZMod 2 := Pi.single v 1

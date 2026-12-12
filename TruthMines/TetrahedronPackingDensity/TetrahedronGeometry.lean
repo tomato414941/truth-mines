@@ -52,10 +52,10 @@ lemma measurableSet_closedCube (c : E3) (L : ℝ) : MeasurableSet (closedCube c 
 theorem volume_closedCube (c : E3) {L : ℝ} (hL : 0 ≤ L) :
     volume (closedCube c L) = ENNReal.ofReal (L ^ 3) := by
   let equiv : E3 ≃ᵐ ℝ × (ℝ × ℝ) :=
-    (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm.trans finThreeSplitEquiv
+    (MeasurableEquiv.toLp 2 (Fin 3 → ℝ)).symm.trans fin3SplitEquiv
   have hmp : MeasurePreserving equiv volume volume :=
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (Fin 3)).trans
-      measurePreserving_finThreeSplitEquiv
+      measurePreserving_fin3SplitEquiv
   let I0 : Set ℝ := Icc (c 0 - L / 2) (c 0 + L / 2)
   let I1 : Set ℝ := Icc (c 1 - L / 2) (c 1 + L / 2)
   let I2 : Set ℝ := Icc (c 2 - L / 2) (c 2 + L / 2)

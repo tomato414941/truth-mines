@@ -1,7 +1,7 @@
 import TruthMines.SimplexLatticeCoverings.Bounds
 
 /-!
-# Two corrections in dimensions eight and twelve
+# Two corrections in dimensions 8 and 12
 
 A zero-sum direction tuple whose pair sums (allowing a zero summand)
 exhaust the group gives an index multiplier of 40 or 72. In these two
@@ -28,32 +28,32 @@ private theorem two_cover (hd : 0 < d) (g : Fin d → ZMod n)
   · rw [List.map_append, List.sum_append]
     exact he
 
-private def eightLabels : Fin 8 → ZMod 40 := ![21, 37, 31, 36, 34, 14, 28, 7]
+private def labels8 : Fin 8 → ZMod 40 := ![21, 37, 31, 36, 34, 14, 28, 7]
 
-private def twelveLabels : Fin 12 → ZMod 72 := ![27, 24, 49, 9, 15, 20, 4, 67, 68, 69, 37, 60]
+private def labels12 : Fin 12 → ZMod 72 := ![27, 24, 49, 9, 15, 20, 4, 67, 68, 69, 37, 60]
 
 set_option maxHeartbeats 2400000 in
 set_option maxRecDepth 8000 in
-private theorem eight_reach : ∀ a, ∃ i j, label eightLabels i + label eightLabels j = a := by
+private theorem reach_dim_8 : ∀ a, ∃ i j, label labels8 i + label labels8 j = a := by
   decide +kernel
 
 set_option maxHeartbeats 2400000 in
 set_option maxRecDepth 8000 in
-private theorem twelve_reach : ∀ a, ∃ i j, label twelveLabels i + label twelveLabels j = a := by
+private theorem reach_dim_12 : ∀ a, ∃ i j, label labels12 i + label labels12 j = a := by
   decide +kernel
 
-theorem eight_bound :
+theorem bound_dim_8 :
     ∃ L : AddSubgroup (Grid 8), L.index = 191318760 ∧ GridCover L 46 ∧ SimplexCover L 54 ∧
       density L 54 = 6561 / 700 ∧ density L 54 < 78125 / 8064 := by
-  obtain ⟨L, hi, hg, hr⟩ := two_cover (by decide) eightLabels eight_reach
+  obtain ⟨L, hi, hg, hr⟩ := two_cover (by decide) labels8 reach_dim_8
   change L.index = 191318760 at hi
   exact ⟨L, hi, hg, hr, by norm_num [density, hi, Nat.factorial]⟩
 
-theorem twelve_bound :
+theorem bound_dim_12 :
     ∃ L : AddSubgroup (Grid 12), L.index = 129035548370664 ∧
       GridCover L 92 ∧ SimplexCover L 104 ∧
       density L 104 = 109051904 / 4209975 ∧ density L 104 < 1977326743 / 68428800 := by
-  obtain ⟨L, hi, hg, hr⟩ := two_cover (by decide) twelveLabels twelve_reach
+  obtain ⟨L, hi, hg, hr⟩ := two_cover (by decide) labels12 reach_dim_12
   change L.index = 129035548370664 at hi
   exact ⟨L, hi, hg, hr, by norm_num [density, hi, Nat.factorial]⟩
 

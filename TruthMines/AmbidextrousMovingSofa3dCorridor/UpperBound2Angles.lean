@@ -13,14 +13,14 @@ import TruthMines.AmbidextrousMovingSofa3dCorridor.Main
 Establishes strict improvements over the single-angle `2√2 ≈ 2.8284271247` upper bound of
 Tomar (Dec 2026) for Problem 6.64 of Georgiev, Gómez-Serrano, Tao, and Wagner (`arXiv:2511.02864`):
 
-1. **General `M > 2 + √2` Rational Upper Bound (`corridorKM_volume_le_fourteen_fifths`)**:
+1. **General `M > 2 + √2` Rational Upper Bound (`corridorKM_volume_le_14_div_5`)**:
    Every bounded connected set `B ⊂ ℝ³` admitting a continuous `SO(3)` rigid passage from
    `ChamberSX` to `ChamberSZM M` inside `CorridorKM M` has 3D outer Lebesgue measure at most
-   `14 / 5 = 2.80 < 2√2` (`corridorKM_volume_lt_two_mul_sqrt_two`).
+   `14 / 5 = 2.80 < 2√2` (`corridorKM_volume_lt_2_mul_sqrt_2`).
 2. **Sharper `M = 4` (`CorridorK4`) Rational Upper Bound (`corridorK4_volume_le_557_div_200`)**:
    Every bounded connected set `B ⊂ ℝ³` admitting a continuous `SO(3)` rigid passage from
    `ChamberSX` to `ChamberSZ` inside `CorridorK4` (`M = 4`) has 3D outer Lebesgue measure at most
-   `557 / 200 = 2.785 < 14 / 5 = 2.80 < 2√2` (`corridorK4_volume_lt_two_mul_sqrt_two`).
+   `557 / 200 = 2.785 < 14 / 5 = 2.80 < 2√2` (`corridorK4_volume_lt_2_mul_sqrt_2`).
 -/
 
 set_option autoImplicit false
@@ -54,7 +54,7 @@ def FirstElbowM (M : ℝ) : Set Pt3 :=
 def EntryTubeX : Set Pt3 :=
   {p | 0 ≤ p 1 ∧ p 1 ≤ 1 ∧ 0 ≤ p 2 ∧ p 2 ≤ 1}
 
-theorem corridorKM_four_eq_corridorK4 : CorridorKM 4 = CorridorK4 := by
+theorem corridorKM_4_eq_corridorK4 : CorridorKM 4 = CorridorK4 := by
   ext p
   simp only [CorridorKM, CorridorK4, ChamberSYM, ChamberSY, ChamberSZM, ChamberSZ, Set.mem_union]
   change ((p 0 ≤ 0 ∧ 0 ≤ p 1 ∧ p 1 ≤ 1 ∧ 0 ≤ p 2 ∧ p 2 ≤ 1) ∨
@@ -65,7 +65,7 @@ theorem corridorKM_four_eq_corridorK4 : CorridorKM 4 = CorridorK4 := by
     (0 ≤ p 0 ∧ p 0 ≤ 1 ∧ 5 ≤ p 1 ∧ p 1 ≤ 6 ∧ 0 ≤ p 2)
   norm_num
 
-theorem chamberSZM_four_eq_chamberSZ : ChamberSZM 4 = ChamberSZ := by
+theorem chamberSZM_4_eq_chamberSZ : ChamberSZM 4 = ChamberSZ := by
   ext p
   change (0 ≤ p 0 ∧ p 0 ≤ 1 ∧ 1 + 4 ≤ p 1 ∧ p 1 ≤ 2 + 4 ∧ 0 ≤ p 2) ↔
     (0 ≤ p 0 ∧ p 0 ≤ 1 ∧ 5 ≤ p 1 ∧ p 1 ≤ 6 ∧ 0 ≤ p 2)
@@ -1119,7 +1119,7 @@ lemma forced_tilt_general_M {M : ℝ} (hM : 2 + Real.sqrt 2 < M) {R : Mat3} (hR 
 
 /-- Sharper algebraic forced-tilt inequality at `M = 4`: under the same hypotheses with `(Δq)₁ = 4`,
     `|R 1 0| ≥ 7 / 9`. -/
-lemma forced_tilt_M_eq_four {R : Mat3} (hR : IsSO3 R)
+lemma forced_tilt_M_eq_4 {R : Mat3} (hR : IsSO3 R)
     {dp : Pt3} (hdp1 : |dp 1| ≤ 1) (hdp2 : |dp 2| ≤ 1)
     (hdq0 : |matVec3 R dp 0| ≤ 1) (hdq1 : matVec3 R dp 1 = 4) (hdq2 : |matVec3 R dp 2| ≤ 1) :
     (7 : ℝ) / 9 ≤ |R 1 0| := by
@@ -2346,7 +2346,7 @@ theorem volume_le_of_twoPoseCert {c : TwoPoseCert} (hc : checkTwoPoseCert c = tr
     ((div_le_iff₀ hD_pos).mpr hb2_lo) ((le_div_iff₀ hD_pos).mpr hb2_hi)
 
 /-- `14 / 5 < 2 √2`: numerical separation from Tomar's `2 √2 ≈ 2.828427` upper bound. -/
-theorem fourteen_fifths_lt_two_mul_sqrt_two : (14 : ℝ) / 5 < 2 * Real.sqrt 2 := by
+theorem bound_14_div_5_lt_2_mul_sqrt_2 : (14 : ℝ) / 5 < 2 * Real.sqrt 2 := by
   have hs2_pos : 0 < 2 * Real.sqrt 2 := by positivity
   have hsq : ((14 : ℝ) / 5) ^ 2 < (2 * Real.sqrt 2) ^ 2 := by
     rw [mul_pow, Real.sq_sqrt (by norm_num)]
@@ -2359,7 +2359,7 @@ theorem fourteen_fifths_lt_two_mul_sqrt_two : (14 : ℝ) / 5 < 2 * Real.sqrt 2 :
 /-- Universal upper bound for all long 3D snaky corridors `CorridorKM M` (`M > 2 + √2`):
     any bounded connected subset `B ⊂ ℝ³` admitting a continuous `SO(3)` rigid transit from
     `ChamberSX` to `ChamberSZM M` inside `CorridorKM M` satisfies `volume B ≤ 14 / 5 = 2.80`. -/
-theorem corridorKM_volume_le_fourteen_fifths {M : ℝ} (hM : 2 + Real.sqrt 2 < M)
+theorem corridorKM_volume_le_14_div_5 {M : ℝ} (hM : 2 + Real.sqrt 2 < M)
     {B : Set Pt3} (hB_bdd : Bornology.IsBounded B) (hB_conn : IsConnected B)
     {R_traj : ℝ → Mat3} {t_traj : ℝ → Pt3}
     (hR_cont : ContinuousOn R_traj (Set.Icc 0 1))
@@ -2399,7 +2399,7 @@ theorem corridorKM_volume_le_fourteen_fifths {M : ℝ} (hM : 2 + Real.sqrt 2 < M
     exact le_trans hvol hcert
 
 /-- Strict world-record inequality for all `M > 2 + √2`: `volume B < 2 √2`. -/
-theorem corridorKM_volume_lt_two_mul_sqrt_two {M : ℝ} (hM : 2 + Real.sqrt 2 < M)
+theorem corridorKM_volume_lt_2_mul_sqrt_2 {M : ℝ} (hM : 2 + Real.sqrt 2 < M)
     {B : Set Pt3} (hB_bdd : Bornology.IsBounded B) (hB_conn : IsConnected B)
     {R_traj : ℝ → Mat3} {t_traj : ℝ → Pt3}
     (hR_cont : ContinuousOn R_traj (Set.Icc 0 1))
@@ -2410,8 +2410,8 @@ theorem corridorKM_volume_lt_two_mul_sqrt_two {M : ℝ} (hM : 2 + Real.sqrt 2 < 
     (hcorr : ∀ τ ∈ Set.Icc (0 : ℝ) 1, rigidMap (R_traj τ) (t_traj τ) '' B ⊆ CorridorKM M) :
     volume B < ENNReal.ofReal (2 * Real.sqrt 2) := by
   refine lt_of_le_of_lt
-    (corridorKM_volume_le_fourteen_fifths hM hB_bdd hB_conn hR_cont ht_cont hSO3 hstart hend hcorr) ?_
-  exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr fourteen_fifths_lt_two_mul_sqrt_two
+    (corridorKM_volume_le_14_div_5 hM hB_bdd hB_conn hR_cont ht_cont hSO3 hstart hend hcorr) ?_
+  exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr bound_14_div_5_lt_2_mul_sqrt_2
 
 /-- Sharpened Problem 6.64 upper bound for the `M = 4` snaky corridor `CorridorK4`:
     any bounded connected subset `B ⊂ ℝ³` admitting a continuous `SO(3)` rigid transit from
@@ -2427,12 +2427,12 @@ theorem corridorK4_volume_le_557_div_200
     (hcorr : ∀ τ ∈ Set.Icc (0 : ℝ) 1, rigidMap (R_traj τ) (t_traj τ) '' B ⊆ CorridorK4) :
     volume B ≤ ENNReal.ofReal (557 / 200) := by
   have hend4 : rigidMap (R_traj 1) (t_traj 1) '' B ⊆ ChamberSZM 4 := by
-    rwa [chamberSZM_four_eq_chamberSZ]
+    rwa [chamberSZM_4_eq_chamberSZ]
   have hcorr4 : ∀ τ ∈ Set.Icc (0 : ℝ) 1, rigidMap (R_traj τ) (t_traj τ) '' B ⊆ CorridorKM 4 := by
-    intro τ hτ; rw [corridorKM_four_eq_corridorK4]; exact hcorr τ hτ
+    intro τ hτ; rw [corridorKM_4_eq_corridorK4]; exact hcorr τ hτ
   rcases two_angle_passage_reduction (M := 4) (s1 := (60 : ℝ) / 109) (s2 := (420 : ℝ) / 541)
       (s_peak := (7 : ℝ) / 9) (by norm_num) (by norm_num) (by norm_num) (by norm_num) le_rfl
-      (fun _ _ hR h1 h2 h3 h4 h5 => forced_tilt_M_eq_four hR h1 h2 h3 h4 h5)
+      (fun _ _ hR h1 h2 h3 h4 h5 => forced_tilt_M_eq_4 hR h1 h2 h3 h4 h5)
       hB_bdd hB_conn hR_cont ht_cont hSO3 hstart hend4 hcorr4 with
     hsubB | ⟨K0, R1, R2, v1, v2, hK0, htube, hvol, hO1, hO2, hcol1, hcol2, hs1, hs2, hm1, hm2⟩
   · exact le_trans hsubB (ENNReal.ofReal_le_ofReal (by norm_num))
@@ -2446,7 +2446,7 @@ theorem corridorK4_volume_le_557_div_200
     exact le_trans hvol hcert
 
 /-- Strict world-record inequality for `CorridorK4` (Problem 6.64): `volume B < 2 √2`. -/
-theorem corridorK4_volume_lt_two_mul_sqrt_two
+theorem corridorK4_volume_lt_2_mul_sqrt_2
     {B : Set Pt3} (hB_bdd : Bornology.IsBounded B) (hB_conn : IsConnected B)
     {R_traj : ℝ → Mat3} {t_traj : ℝ → Pt3}
     (hR_cont : ContinuousOn R_traj (Set.Icc 0 1))
@@ -2459,7 +2459,7 @@ theorem corridorK4_volume_lt_two_mul_sqrt_two
   have h557 : volume B ≤ ENNReal.ofReal (557 / 200) :=
     corridorK4_volume_le_557_div_200 hB_bdd hB_conn hR_cont ht_cont hSO3 hstart hend hcorr
   have hlt : (557 : ℝ) / 200 < 2 * Real.sqrt 2 :=
-    lt_trans (by norm_num : (557 : ℝ) / 200 < 14 / 5) fourteen_fifths_lt_two_mul_sqrt_two
+    lt_trans (by norm_num : (557 : ℝ) / 200 < 14 / 5) bound_14_div_5_lt_2_mul_sqrt_2
   exact lt_of_le_of_lt h557 ((ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hlt)
 
 end
