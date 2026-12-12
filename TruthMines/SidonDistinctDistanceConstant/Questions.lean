@@ -22,11 +22,11 @@ over all positive Sidon sets (`B₂`-sequences).
   improved the upper bound to `DDC ≤ 2.247307` (Theorem 5.1).
 
 This module registers our unconditionally verified upper bound
-`distinctDistanceConstant < 219 / 100 = 2.19` (lowering Riblet–Schehr's `2.247307` by `> 0.0573`
-and closing `66.79%` of the open gap), our certified two-sided enclosure
-`2161543284 / 1000000000 < distinctDistanceConstant ≤ 2189998999999 / 10^12`, the Riblet–Schehr infinite doubling
-completion theorem, and open next questions on the exact value and uniqueness of extremal Sidon
-sets for `#frontier`.
+`distinctDistanceConstant < 273 / 125 = 2.184` (lowering Riblet–Schehr's `2.247307` by `> 0.0633`
+and closing `73.79%` of the `(2.1615001, 2.247307]` interval), our certified two-sided enclosure
+`2161546498 / 10^9 < distinctDistanceConstant ≤ 2183998999999 / 10^12`, the Riblet–Schehr infinite
+doubling completion theorem, and open next questions on the exact value and uniqueness of extremal
+Sidon sets for `#frontier`.
 -/
 
 set_option autoImplicit false
@@ -35,11 +35,24 @@ namespace TruthMines.SidonDistinctDistanceConstant
 
 /-! ## Settled questions -/
 
+/-- **Sub-`2.184` Upper Bound on the Distinct Distance Constant (`DDC < 273 / 125`)**:
+The supremum of `∑'_{s ∈ S} 1 / s` over all positive Sidon sets `S ⊆ ℕ⁺` satisfies
+`distinctDistanceConstant < 273 / 125 = 2.184`, strictly improving `< 219 / 100 = 2.19`,
+Riblet and Schehr (`arXiv:2505.20851v2`, `≤ 2.247307`), and Yovanof and Taylor
+(2000, `< 2.24732646`) by more than `0.0633`. -/
+@[open_question, search_keys "distinct distance constant 2.184" "Sidon set reciprocal sum 273/125" "B2 sequence reciprocal sum upper bound" "Guy Problem E28"]
+def DistinctDistanceConstantSub2_184 : Prop :=
+  distinctDistanceConstant < (273 : ℝ) / 125
+
+/-- Proof of `DistinctDistanceConstantSub2_184`. -/
+theorem distinctDistanceConstantSub2_184_proved :
+    DistinctDistanceConstantSub2_184 :=
+  distinctDistanceConstant_lt_273_div_125
+
 /-- **Sub-`2.19` Upper Bound on the Distinct Distance Constant (`DDC < 219 / 100`)**:
 The supremum of `∑'_{s ∈ S} 1 / s` over all positive Sidon sets `S ⊆ ℕ⁺` satisfies
 `distinctDistanceConstant < 219 / 100 = 2.19`, strictly improving Riblet and Schehr
-(`arXiv:2505.20851v2`, April 2026, `≤ 2.247307`) and Yovanof and Taylor (2000, `< 2.24732646`)
-by more than `0.0573`. -/
+(`arXiv:2505.20851v2`, April 2026, `≤ 2.247307`) and Yovanof and Taylor (2000, `< 2.24732646`). -/
 @[open_question, search_keys "distinct distance constant" "Sidon set reciprocal sum" "B2 sequence reciprocal sum" "219/100" "Guy Problem E28"]
 def DistinctDistanceConstantSubTwoPointOneNine : Prop :=
   distinctDistanceConstant < (219 : ℝ) / 100
@@ -51,11 +64,11 @@ theorem distinctDistanceConstantSub2_19_proved :
 
 /-- **Two-Sided Certified Enclosure for the Distinct Distance Constant**:
 The supremum of reciprocal sums of positive Sidon sets satisfies
-`2161543284 / 1000000000 < distinctDistanceConstant ∧ distinctDistanceConstant ≤ 2189998999999 / 10^{12}`. -/
+`2161546498 / 1000000000 < distinctDistanceConstant ∧ distinctDistanceConstant ≤ 2183998999999 / 10^{12}`. -/
 @[open_question, search_keys "distinct distance constant bounds" "Erdos reciprocal sum constant" "Finch 2.20" "Riblet Schehr 2026" "Sidon sequence"]
 def DistinctDistanceConstantCertifiedEnclosure : Prop :=
-  (2161543284 : ℝ) / 1000000000 < distinctDistanceConstant ∧
-    distinctDistanceConstant ≤ (2189998999999 : ℝ) / (1000000000000 : ℝ)
+  (2161546498 : ℝ) / 1000000000 < distinctDistanceConstant ∧
+    distinctDistanceConstant ≤ (2183998999999 : ℝ) / (1000000000000 : ℝ)
 
 /-- Proof of `DistinctDistanceConstantCertifiedEnclosure`. -/
 theorem distinctDistanceConstantCertifiedEnclosure_proved :
@@ -79,7 +92,7 @@ theorem sidonInfiniteDoublingCompletion_proved : SidonInfiniteDoublingCompletion
 
 /-- **Sub-`2.17` Upper Bound Toward the `2.1615...` Conjectured Regime**:
 Does the Distinct Distance Constant satisfy `distinctDistanceConstant < 217 / 100 = 2.17`?
-The current certified interval is `(2.161543284, 2.189998999999]`. -/
+The current certified interval is `(2.161546498, 2.183998999999]`. -/
 @[open_question, search_keys "distinct distance constant 2.17" "Sidon reciprocal sum upper bound" "B2 sequence supremum" "Guy E28"]
 def DistinctDistanceConstantSubTwoPointOneSeven : Prop :=
   distinctDistanceConstant < (217 : ℝ) / 100
