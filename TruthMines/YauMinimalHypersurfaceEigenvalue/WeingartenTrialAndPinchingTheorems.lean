@@ -1,30 +1,22 @@
 import TruthMines.YauMinimalHypersurfaceEigenvalue.AsymmetricRayleighWeingartenPinching
 
 /-!
-# Pointwise Gauss-Weingarten-Codazzi-Bochner Identities and Asymmetric 3-Vector Rayleigh Pinching
+# Pointwise Gauss-Weingarten, Green, Codazzi, Bochner, and Shifted Hessian Identities
 
-Completes the direct spectral-geometric bridge on `EmbeddedMinimalSphereHypersurface m` (`m ≥ 2`):
+Establishes pointwise differential and tangential-divergence identities on
+`EmbeddedMinimalSphereHypersurface m` (`m ≥ 2`):
 
 1. **Tangential Gradient Vanishing of Minimal-Hypersurface Mean Curvature**:
    - Proves directly from `S.hMinimal` (`scaledMeanCurvatureExpr S.Phi = 0` on `S.carrier`),
      `exists_coord_mvt_box`, and `intermediate_value_Icc` that for any `C³` defining function
      `Phi3` of `S`, the tangential gradient of `scaledMeanCurvatureExpr S.Phi` vanishes at every
      point of `S.carrier`.
-2. **Pointwise Gauss-Weingarten, Green, Codazzi, and Bochner-Reilly Divergence Identities**:
+2. **Pointwise Gauss-Weingarten, Green, Codazzi, and Bochner Tangential-Divergence Identities**:
    - Proves directly via `HasContPartialsOn` and Clairaut symmetry on `regularOpenSet S.Phi` all
      ambient tangential-Jacobian and divergence identities for `f X`, `ν`, `f ν - c_ν`,
      `g = P_x ∇f`, `f ∇_Σ h`, `f A g`, and `Z = P_x ((D g) g) - (div_Σ g) g` at every point of
-     `S.carrier`, with zero assumed PDE identities.
-3. **Unconditional Asymmetric 3-Vector Rayleigh-Bochner-Weingarten Theorem & Corollaries**:
-   - Equips `S : EmbeddedMinimalSphereHypersurface m` solely with first-order tangential Stokes
-     integration `∫_Σ div_Σ V = 0` and the scalar Rayleigh-Ritz first-eigenvalue inequality on
-     `S.carrier` (`SmoothMinimalHypersurfaceSpectralGeometry`), derives Green's identities and
-     automatic `V_X`-orthogonality of eigenfunctions with `λ ≠ m`, and proves the Asymmetric
-     3-Vector Rayleigh-Bochner-Weingarten Inequality strictly improving Ruihan Chen
-     (`arXiv:2611.26893v2`, Section 7 Proposition 7.1), capturing every Clifford curvature profile
-     `Σ_{p, m-p}` (`1 ≤ p ≤ m - 1`, `m ≥ 3`) strictly in the interior of the variable-`|A|` Yau
-     pinching region, proving linearly growing higher-eigenvalue bounds `λ ≥ (3 / 2) m + 1`, and
-     refuting Lingzhong Zeng (`arXiv:2508.06123v1`, §9.1 Remark).
+     `S.carrier`, together with the shifted trace-free Hessian Cauchy-Schwarz inequality
+     `(Δ_Σ f)² ≤ m (|∇²_Σ f|² + 2 β f ⟨∇²_Σ f, A⟩ + β² f² |A|²)`.
 -/
 
 set_option autoImplicit false
@@ -3119,5 +3111,108 @@ theorem pointwise_bochner_divergence_identity {m : ℕ}
       simp_rw [hsplit, Finset.sum_sub_distrib, Finset.sum_add_distrib]
       linarith [ht1, ht2_eq_t5, ht3_sub_t4, ht6, hDg_frob]
     exact ⟨htan_Z, hdiv_Z⟩
+
+/-- **Pointwise Shifted Trace-Free Hessian Cauchy-Schwarz Inequality**:
+At every point `x ∈ S.carrier` of `S : EmbeddedMinimalSphereHypersurface m`, for every `C²`
+ambient function `f` and every real shift parameter `β ∈ ℝ`, applying Cauchy-Schwarz on the
+rank-`m` tangential subspace (`P_x (H_x + β f(x) A_x) = H_x + β f(x) A_x`, `tr P_x = m`,
+`tr H_x = Δ_Σ f(x)`, `tr A_x = 0`) yields:
+`(Δ_Σ f(x))² ≤ m * (|∇²_Σ f(x)|_F² + 2 β f(x) ⟨∇²_Σ f(x), A_x⟩_F + β² f(x)² |A_x|_F²)`. -/
+theorem pointwise_shifted_hessian_trace_cauchy_schwarz {m : ℕ}
+    (S : EmbeddedMinimalSphereHypersurface m)
+    (f : TwiceDiffAmbientFunction (m + 2))
+    {x : Fin (m + 2) → ℝ} (hx1 : vecNormSq x = 1) (hx0 : S.Phi.val x = 0)
+    (β : ℝ) :
+    (minimalSurfaceLaplaceBeltrami S.Phi f x) ^ 2 ≤
+      (m : ℝ) * (matFrobSq (minimalSurfaceHessianEntry S.Phi f x) +
+        2 * β * f.val x * matDot (minimalSurfaceHessianEntry S.Phi f x) (shapeOperatorEntry S.Phi x) +
+        β ^ 2 * (f.val x) ^ 2 * shapeOperatorFrobSq S.Phi x) := by
+  have hreg : 0 < vecNormSq (sphereGradientVec S.Phi x) := S.hRegular x hx1 hx0
+  obtain ⟨hPsym, _, _, hPidem, hPtr⟩ := tangentialProjector_basic_props S.Phi hx1 hreg
+  obtain ⟨hAsym, hPA, _, hAtr⟩ := shapeOperator_basic_props S hx1 hx0
+  have hHsym := minimalSurfaceHessian_symm S f hx1 hx0
+  have hHtr : matTrace (minimalSurfaceHessianEntry S.Phi f x) =
+      minimalSurfaceLaplaceBeltrami S.Phi f x :=
+    (pointwise_trial_field_jacobian_identities S f hx1 hx0).2.2.2.2.2.2.1
+  set P := tangentialProjectorEntry S.Phi x
+  set H := minimalSurfaceHessianEntry S.Phi f x
+  set A := shapeOperatorEntry S.Phi x
+  let M : Fin (m + 2) → Fin (m + 2) → ℝ := fun a b => H a b + β * f.val x * A a b
+  have hPH : ∀ a b : Fin (m + 2), (∑ k : Fin (m + 2), P a k * H k b) = H a b := by
+    intro a b
+    dsimp [H]; unfold minimalSurfaceHessianEntry
+    simp_rw [mul_sub, mul_add, Finset.sum_sub_distrib, Finset.sum_add_distrib]
+    have h1 :
+        (∑ k : Fin (m + 2), P a k * ∑ r : Fin (m + 2), ∑ l : Fin (m + 2),
+          P k r * f.hess x r l * P l b) =
+        (∑ r : Fin (m + 2), ∑ l : Fin (m + 2), P a r * f.hess x r l * P l b) := by
+      trans (∑ r : Fin (m + 2), ∑ l : Fin (m + 2),
+          (∑ k : Fin (m + 2), P a k * P k r) * f.hess x r l * P l b)
+      · simp_rw [Finset.mul_sum]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun r _ => ?_)
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl (fun l _ => ?_)
+        simp_rw [Finset.sum_mul, mul_assoc]
+      · refine Finset.sum_congr rfl (fun r _ => Finset.sum_congr rfl (fun l _ => ?_))
+        rw [hPidem a r]
+    have h2 :
+        (∑ k : Fin (m + 2), P a k *
+          ((∑ r : Fin (m + 2), sphereUnitNormalVec S.Phi x r * f.grad x r) * A k b)) =
+        (∑ r : Fin (m + 2), sphereUnitNormalVec S.Phi x r * f.grad x r) * A a b := by
+      have hp : ∀ k : Fin (m + 2),
+          P a k * ((∑ r : Fin (m + 2), sphereUnitNormalVec S.Phi x r * f.grad x r) * A k b) =
+          (∑ r : Fin (m + 2), sphereUnitNormalVec S.Phi x r * f.grad x r) * (P a k * A k b) :=
+        fun _ => by ring
+      simp_rw [hp, ← Finset.mul_sum, hPA a b]
+    have h3 :
+        (∑ k : Fin (m + 2), P a k *
+          ((∑ r : Fin (m + 2), x r * f.grad x r) * P k b)) =
+        (∑ r : Fin (m + 2), x r * f.grad x r) * P a b := by
+      have hp : ∀ k : Fin (m + 2),
+          P a k * ((∑ r : Fin (m + 2), x r * f.grad x r) * P k b) =
+          (∑ r : Fin (m + 2), x r * f.grad x r) * (P a k * P k b) :=
+        fun _ => by ring
+      simp_rw [hp, ← Finset.mul_sum, hPidem a b]
+    rw [h1, h2, h3]
+  have hPM_trace :
+      (∑ q : Fin (m + 2) × Fin (m + 2), P q.1 q.2 * M q.1 q.2) =
+        minimalSurfaceLaplaceBeltrami S.Phi f x := by
+    rw [Fintype.sum_prod_type]
+    have hrow : ∀ a : Fin (m + 2), (∑ b : Fin (m + 2), P a b * M a b) = M a a := by
+      intro a
+      have hp : ∀ b : Fin (m + 2), P a b * M a b = P a b * H b a + β * f.val x * (P a b * A b a) := by
+        intro b
+        dsimp [M]
+        rw [hHsym a b, hAsym a b]; ring
+      simp_rw [hp, Finset.sum_add_distrib, ← Finset.mul_sum, hPH a a, hPA a a]
+      rfl
+    simp_rw [hrow]
+    dsimp [M]
+    simp_rw [Finset.sum_add_distrib, ← Finset.mul_sum, hAtr, mul_zero, add_zero]
+    exact hHtr
+  have hP_frob : (∑ q : Fin (m + 2) × Fin (m + 2), (P q.1 q.2) ^ 2) = (m : ℝ) := by
+    rw [Fintype.sum_prod_type]
+    have hrow : ∀ a : Fin (m + 2), (∑ b : Fin (m + 2), (P a b) ^ 2) = P a a := by
+      intro a
+      have hp : ∀ b : Fin (m + 2), (P a b) ^ 2 = P a b * P b a := fun b => by
+        rw [sq, hPsym a b]
+      simp_rw [hp, hPidem a a]
+    simp_rw [hrow]
+    exact hPtr
+  have hM_frob :
+      (∑ q : Fin (m + 2) × Fin (m + 2), (M q.1 q.2) ^ 2) =
+        matFrobSq H + 2 * β * f.val x * matDot H A +
+          β ^ 2 * (f.val x) ^ 2 * shapeOperatorFrobSq S.Phi x := by
+    rw [Fintype.sum_prod_type]
+    have hp : ∀ a b : Fin (m + 2),
+        (M a b) ^ 2 = (H a b) ^ 2 + 2 * β * f.val x * (H a b * A a b) +
+          β ^ 2 * (f.val x) ^ 2 * (A a b) ^ 2 := fun _ _ => by dsimp [M]; ring
+    simp_rw [hp, Finset.sum_add_distrib, ← Finset.mul_sum]
+    rfl
+  have hcs := finset_cauchy_schwarz_sq (Finset.univ : Finset (Fin (m + 2) × Fin (m + 2)))
+    (fun q => P q.1 q.2) (fun q => M q.1 q.2)
+  rw [hPM_trace, hP_frob, hM_frob] at hcs
+  exact hcs
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue

@@ -39,9 +39,8 @@ dimensions `m ≥ 2`:
    - Constructs `cliffordMinimalHypersurface m hm : EmbeddedMinimalSphereHypersurface m` via
      `Φ(x) = ∑_{i < 2} (m - 1) x_i² - ∑_{i ≥ 2} x_i²`, proving path-connectedness (`IsConnected`),
      regularity (`‖∇^S Φ(x)‖² = 4 (m - 1) > 0`), minimality (`H_Σ(x) = 0`), exact constant squared
-     second fundamental form `|A(x)|² = m`, sharp asymmetric principal-curvature bounds
-     `-√(m - 1) |P u|² ≤ ⟨u, A(x) u⟩ ≤ (1 / √(m - 1)) |P u|²`, and the quadratic eigenfunction
-     `q(x) = x_0 x_2` satisfying `Δ_Σ q + 2 m q = 0`.
+     second fundamental form `|A(x)|² = m`, and sharp asymmetric principal-curvature bounds
+     `-√(m - 1) |P u|² ≤ ⟨u, A(x) u⟩ ≤ (1 / √(m - 1)) |P u|²`.
 -/
 
 set_option autoImplicit false
@@ -1620,9 +1619,8 @@ theorem clifford_shapeOperatorEntry_eq {m : ℕ} (hm : 2 ≤ m) {x : Fin (m + 2)
   field_simp [hs_ne]
 
 /-- **Exact Nonzero Constant Second Fundamental Form `|A(x)|² = m` on `Σ_{1, m-1} ⊂ S^{m+1}`**:
-Every point `x` on `cliffordMinimalHypersurface m hm` (`m ≥ 2`) has `shapeOperatorFrobSq Φ_m x = m`
-(directly refuting the remark after Theorem 9.1 of L. Zeng `arXiv:2508.06123v1` asserting that
-`λ₁(Σ^m) = m` forces `|A| ≡ 0` on closed embedded minimal hypersurfaces). -/
+Every point `x` on `cliffordMinimalHypersurface m hm` (`m ≥ 2`) has
+`shapeOperatorFrobSq Φ_m x = m`. -/
 theorem clifford_shapeOperatorFrobSq_eq {m : ℕ} (hm : 2 ≤ m) {x : Fin (m + 2) → ℝ}
     (hx1 : vecNormSq x = 1) (hx0 : (cliffordDefiningFunction m).val x = 0) :
     shapeOperatorFrobSq (cliffordDefiningFunction m) x = (m : ℝ) := by
@@ -1852,180 +1850,5 @@ theorem clifford_shapeOperator_asymmetric_bounds {m : ℕ} (hm : 2 ≤ m) {x : F
   · have hm2 := mul_le_mul_of_nonneg_left hsum_ge hinv_nn
     change _ ≤ (1 / Real.sqrt ((m : ℝ) - 1)) * vecNormSq z
     linarith
-
-/-- Ambient quadratic product function `q(x) = x_0 * x_2` (`m ≥ 2`) on `ℝ^{m+2}`. -/
-def cliffordQuadFunction (m : ℕ) (hm : 2 ≤ m) : TwiceDiffAmbientFunction (m + 2) where
-  val := fun x => x ⟨0, by omega⟩ * x ⟨2, by omega⟩
-  grad := fun x i =>
-    (if i = ⟨0, by omega⟩ then x ⟨2, by omega⟩ else 0) +
-    (if i = ⟨2, by omega⟩ then x ⟨0, by omega⟩ else 0)
-  hess := fun _ i j =>
-    (if i = ⟨0, by omega⟩ ∧ j = ⟨2, by omega⟩ then 1 else 0) +
-    (if i = ⟨2, by omega⟩ ∧ j = ⟨0, by omega⟩ then 1 else 0)
-  grad_continuous := by
-    refine continuous_pi (fun i => Continuous.add ?_ ?_)
-    · by_cases h : i = ⟨0, by omega⟩
-      · simp only [h, ↓reduceIte]; exact continuous_apply _
-      · simp only [h, ↓reduceIte]; exact continuous_const
-    · by_cases h : i = ⟨2, by omega⟩
-      · simp only [h, ↓reduceIte]; exact continuous_apply _
-      · simp only [h, ↓reduceIte]; exact continuous_const
-  hess_continuous := continuous_const
-  hess_symm := fun _ i j => by
-    by_cases h0i : i = ⟨0, by omega⟩ <;> by_cases h2j : j = ⟨2, by omega⟩ <;>
-      by_cases h2i : i = ⟨2, by omega⟩ <;> by_cases h0j : j = ⟨0, by omega⟩ <;>
-      simp [h0i, h2j, h2i, h0j, add_comm]
-  hasDerivAt_val := fun x v => by
-    let i0 : Fin (m + 2) := ⟨0, by omega⟩
-    let i2 : Fin (m + 2) := ⟨2, by omega⟩
-    have hi02 : i0 ≠ i2 := by
-      intro h; have hv := congrArg Fin.val h; dsimp [i0, i2] at hv; omega
-    have hl0 : HasDerivAt (fun t : ℝ => x i0 + t * v i0) (v i0) 0 := by
-      have hm0 := (hasDerivAt_id' (0 : ℝ)).mul_const (v i0)
-      exact ((hasDerivAt_const (0 : ℝ) (x i0)).add hm0).congr_deriv (by ring)
-    have hl2 : HasDerivAt (fun t : ℝ => x i2 + t * v i2) (v i2) 0 := by
-      have hm2 := (hasDerivAt_id' (0 : ℝ)).mul_const (v i2)
-      exact ((hasDerivAt_const (0 : ℝ) (x i2)).add hm2).congr_deriv (by ring)
-    have hmul := (hl0.mul hl2).congr_deriv (show v i0 * (x i2 + 0 * v i2) + (x i0 + 0 * v i0) * v i2 =
-        x i2 * v i0 + x i0 * v i2 by ring)
-    have hsum :
-        (∑ i : Fin (m + 2),
-          ((if i = i0 then x i2 else 0) + (if i = i2 then x i0 else 0)) * v i) =
-          x i2 * v i0 + x i0 * v i2 := by
-      simp_rw [add_mul, Finset.sum_add_distrib]
-      have hs0 : (∑ i : Fin (m + 2), (if i = i0 then x i2 else 0) * v i) = x i2 * v i0 := by
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i0)]
-        have hoff : ∑ i ∈ Finset.univ.erase i0, (if i = i0 then x i2 else 0) * v i = 0 := by
-          refine Finset.sum_eq_zero (fun i hi => ?_)
-          simp [Finset.ne_of_mem_erase hi]
-        rw [hoff, add_zero]; simp
-      have hs2 : (∑ i : Fin (m + 2), (if i = i2 then x i0 else 0) * v i) = x i0 * v i2 := by
-        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i2)]
-        have hoff : ∑ i ∈ Finset.univ.erase i2, (if i = i2 then x i0 else 0) * v i = 0 := by
-          refine Finset.sum_eq_zero (fun i hi => ?_)
-          simp [Finset.ne_of_mem_erase hi]
-        rw [hoff, add_zero]; simp
-      rw [hs0, hs2]
-    rw [hsum]
-    exact hmul
-  hasDerivAt_grad := fun x v i => by
-    have h02 : (⟨0, by omega⟩ : Fin (m + 2)) ≠ ⟨2, by omega⟩ := by
-      intro h; have hv := congrArg Fin.val h; dsimp at hv; omega
-    by_cases h0 : i = ⟨0, by omega⟩
-    · subst h0
-      simp only [↓reduceIte, h02, add_zero, true_and, false_and]
-      have hl2 :
-          HasDerivAt (fun t : ℝ => x ⟨2, by omega⟩ + t * v ⟨2, by omega⟩) (v ⟨2, by omega⟩) 0 := by
-        have hm2 := (hasDerivAt_id' (0 : ℝ)).mul_const (v ⟨2, by omega⟩)
-        exact ((hasDerivAt_const (0 : ℝ) (x ⟨2, by omega⟩)).add hm2).congr_deriv (by ring)
-      have hsum :
-          (∑ j : Fin (m + 2), (if j = (⟨2, by omega⟩ : Fin (m + 2)) then (1 : ℝ) else 0) * v j) =
-            v ⟨2, by omega⟩ := by
-        simp
-      rw [hsum]; exact hl2
-    · by_cases h2 : i = ⟨2, by omega⟩
-      · subst h2
-        simp only [h0, ↓reduceIte, zero_add, true_and, false_and]
-        have hl0 :
-            HasDerivAt (fun t : ℝ => x ⟨0, by omega⟩ + t * v ⟨0, by omega⟩) (v ⟨0, by omega⟩) 0 := by
-          have hm0 := (hasDerivAt_id' (0 : ℝ)).mul_const (v ⟨0, by omega⟩)
-          exact ((hasDerivAt_const (0 : ℝ) (x ⟨0, by omega⟩)).add hm0).congr_deriv (by ring)
-        have hsum :
-            (∑ j : Fin (m + 2), (if j = (⟨0, by omega⟩ : Fin (m + 2)) then (1 : ℝ) else 0) * v j) =
-              v ⟨0, by omega⟩ := by
-          change (∑ j : Fin (m + 2), (if j = (0 : Fin (m + 2)) then (1 : ℝ) else 0) * v j) =
-            v (0 : Fin (m + 2))
-          rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ (0 : Fin (m + 2)))]
-          have hoff : ∑ j ∈ Finset.univ.erase (0 : Fin (m + 2)),
-              (if j = (0 : Fin (m + 2)) then (1 : ℝ) else 0) * v j = 0 :=
-            Finset.sum_eq_zero (fun j hj => by simp [Finset.ne_of_mem_erase hj])
-          rw [hoff, add_zero]; simp
-        rw [hsum]; exact hl0
-      · simp only [h0, h2, ↓reduceIte, add_zero, false_and, zero_mul, Finset.sum_const_zero]
-        exact hasDerivAt_const (0 : ℝ) (0 : ℝ)
-
-/-- **Exact Higher Eigenfunction `Δ_Σ (x_0 x_2) + 2 m (x_0 x_2) = 0` on `Σ_{1, m-1} ⊂ S^{m+1}`**:
-Verifies that `q(x) = x_0 x_2` is an eigenfunction of `minimalSurfaceLaplaceBeltrami` on
-`cliffordMinimalHypersurface m hm` with eigenvalue `λ = 2 m` (matching Ruihan Chen
-`arXiv:2611.26893v2`, Section 7 sharpness at `m = 2`). -/
-theorem clifford_quadratic_eigenfunction {m : ℕ} (hm : 2 ≤ m) {x : Fin (m + 2) → ℝ}
-    (hx1 : vecNormSq x = 1) (hx0 : (cliffordDefiningFunction m).val x = 0) :
-    minimalSurfaceLaplaceBeltrami
-      (cliffordDefiningFunction m) (cliffordQuadFunction m hm) x +
-      (2 * (m : ℝ)) * (cliffordQuadFunction m hm).val x = 0 := by
-  have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
-  have hm1_pos : (0 : ℝ) < (m : ℝ) - 1 := by linarith
-  have hs_ne : Real.sqrt ((m : ℝ) - 1) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hm1_pos)
-  have hs_sq : (Real.sqrt ((m : ℝ) - 1)) ^ 2 = (m : ℝ) - 1 := Real.sq_sqrt (le_of_lt hm1_pos)
-  have hw_sq := clifford_sphereGradient_normSq m hx1 hx0
-  have hwn :
-      Real.sqrt (vecNormSq (sphereGradientVec (cliffordDefiningFunction m) x)) =
-        2 * Real.sqrt ((m : ℝ) - 1) := by
-    rw [hw_sq]
-    have h4 : (4 * ((m : ℝ) - 1)) = (2 : ℝ) ^ 2 * ((m : ℝ) - 1) := by ring
-    rw [h4, Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
-  let i0 : Fin (m + 2) := ⟨0, by omega⟩
-  let i2 : Fin (m + 2) := ⟨2, by omega⟩
-  have hi02 : i0 ≠ i2 := by
-    intro h; have hv := congrArg Fin.val h; dsimp [i0, i2] at hv; omega
-  have hbilin :
-      ∀ v : Fin (m + 2) → ℝ,
-        (∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
-          v i * (cliffordQuadFunction m hm).hess x i j * v j) = 2 * v i0 * v i2 := by
-    intro v
-    have hpt :
-        ∀ i j : Fin (m + 2),
-          v i * (cliffordQuadFunction m hm).hess x i j * v j =
-            (if i = i0 then (if j = i2 then v i0 * v i2 else 0) else 0) +
-            (if i = i2 then (if j = i0 then v i2 * v i0 else 0) else 0) := by
-      intro i j
-      dsimp [cliffordQuadFunction]
-      change v i * ((if i = i0 ∧ j = i2 then 1 else 0) +
-          (if i = i2 ∧ j = i0 then 1 else 0)) * v j = _
-      by_cases h1 : i = i0
-      · subst h1; by_cases hj : j = i2 <;> simp [hj, hi02]
-      · by_cases h3 : i = i2
-        · subst h3; by_cases hj : j = i0 <;> simp [h1, hj]
-        · simp [h1, h3]
-    simp_rw [hpt, Finset.sum_add_distrib]
-    simp; ring
-  unfold minimalSurfaceLaplaceBeltrami
-  have htr : (∑ i : Fin (m + 2), (cliffordQuadFunction m hm).hess x i i) = 0 := by
-    refine Finset.sum_eq_zero (fun i _ => ?_)
-    dsimp [cliffordQuadFunction]
-    change (if i = i0 ∧ i = i2 then (1 : ℝ) else 0) + (if i = i2 ∧ i = i0 then 1 else 0) = 0
-    by_cases h0 : i = i0
-    · subst h0; simp [hi02]
-    · simp [h0]
-  have hgrad_x :
-      (∑ i : Fin (m + 2), (cliffordQuadFunction m hm).grad x i * x i) = 2 * x i0 * x i2 := by
-    dsimp [cliffordQuadFunction]
-    change (∑ i : Fin (m + 2), ((if i = i0 then x i2 else 0) + (if i = i2 then x i0 else 0)) * x i) = _
-    simp_rw [add_mul, Finset.sum_add_distrib]
-    simp; ring
-  have hnu0 :
-      sphereUnitNormalVec (cliffordDefiningFunction m) x i0 =
-        Real.sqrt ((m : ℝ) - 1) * x i0 := by
-    unfold sphereUnitNormalVec
-    rw [clifford_sphereGradientVec_eq m hx0 i0, hwn]
-    have hw0 : cliffordWeight m i0 = (m : ℝ) - 1 := rfl
-    rw [hw0]
-    field_simp [hs_ne]
-    simp only [hs_sq]; ring
-  have hnu2 :
-      sphereUnitNormalVec (cliffordDefiningFunction m) x i2 =
-        -(1 / Real.sqrt ((m : ℝ) - 1)) * x i2 := by
-    unfold sphereUnitNormalVec
-    rw [clifford_sphereGradientVec_eq m hx0 i2, hwn]
-    have hw2 : cliffordWeight m i2 = -1 := rfl
-    rw [hw2]
-    field_simp [hs_ne]
-  rw [htr, hbilin x, hbilin (sphereUnitNormalVec (cliffordDefiningFunction m) x),
-    hnu0, hnu2, hgrad_x]
-  change (0 - 2 * x i0 * x i2 -
-      2 * (Real.sqrt ((m : ℝ) - 1) * x i0) * (-(1 / Real.sqrt ((m : ℝ) - 1)) * x i2) -
-      (m : ℝ) * (2 * x i0 * x i2)) + 2 * (m : ℝ) * (x i0 * x i2) = 0
-  field_simp [hs_ne]
-  ring
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue

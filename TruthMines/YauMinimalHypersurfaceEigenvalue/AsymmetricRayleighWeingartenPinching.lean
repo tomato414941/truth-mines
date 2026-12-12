@@ -2,49 +2,27 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 import TruthMines.YauMinimalHypersurfaceEigenvalue.CliffordGeometryAndAsymmetricPinching
 
 /-!
-# Asymmetric 3-Vector Rayleigh-Bochner-Weingarten Pinching on Embedded Minimal Hypersurfaces
+# Coordinate-Free Asymmetric Shape-Operator Polarization and `C³` Ambient Submanifold Calculus
 
-Establishes an **unconditional spectral-geometric advance directly on concrete embedded minimal
-hypersurfaces** `S : EmbeddedMinimalSphereHypersurface m` (`m ≥ 2`), strictly improving Section 7
-(Proposition 7.1) of Ruihan Chen (`arXiv:2611.26893v2`, Dec 4, 2026) from symmetric operator-norm
-pinching `‖A‖_{op}² ≤ m / 2` to **asymmetric signed principal-curvature pinching**
-`-κ_- |u|² ≤ ⟨u, A u⟩ ≤ κ_+ |u|²`:
+Develops coordinate-free asymmetric shape-operator polarization inequalities and the `C¹` / `C³`
+ambient directional-derivative calculus (`HasContPartialsOn`, `ThriceDiffAmbientFunction`) on
+`EmbeddedMinimalSphereHypersurface m` (`m ≥ 2`):
 
 1. **Part A — Coordinate-Free Polarization Curvature Bounds on `EmbeddedMinimalSphereHypersurface m`**:
-   - Proves without any matrix-diagonalization or spectral library that at every point `x` of
+   - Proves without matrix diagonalization that at every point `x` of
      `S : EmbeddedMinimalSphereHypersurface m` (`vecNormSq x = 1`, `S.Phi.val x = 0`), if
      `0 ≤ km`, `0 ≤ kp`, and `-km * ‖P_x u‖² ≤ ⟨u, A_x u⟩ ≤ kp * ‖P_x u‖²` for all `u`, then:
      - `‖A_x u‖² ≤ (kp - km) * ⟨u, A_x u⟩ + km * kp * ‖P_x u‖²`,
-     - `shapeOperatorFrobSq S.Phi x ≤ (m : ℝ) * km * kp` (sharp on every Clifford hypersurface
-       `Σ_{p, m-p}`, where `km * kp = 1` and `|A|_F² = m`),
+     - `shapeOperatorFrobSq S.Phi x ≤ (m : ℝ) * km * kp`,
      - `‖A_x u‖² - 2 * b * ⟨u, A_x u⟩ ≤ max (km² + 2 * b * km) (kp² - 2 * b * kp) * ‖P_x u‖²`
        for every `b ∈ ℝ`.
 
-2. **Part B — Pointwise Ambient Gauss-Weingarten-Codazzi-Bochner Calculus on `S.carrier`**:
-   - Proves a reusable `C¹`-on-open-set directional-derivative calculus (`HasContPartialsOn`),
-     the coordinate-step multivariate Mean Value Theorem, Clairaut's mixed-partial symmetry theorem,
-     and (from `S.hMinimal` + 1D IVT) vanishing of the tangential gradient of
-     `scaledMeanCurvatureExpr S.Phi` at every point of `S.carrier`.
-   - Differentiates the concrete ambient fields `f X`, `ν = ∇^S Φ / |∇^S Φ|`, `f ν - c_ν`,
-     `g = P_x ∇f`, `f A g`, and `Z = P_x ((D g) g) - (div_Σ g) g` directly via `HasDerivAt` to
-     prove all six Gauss-Weingarten, Codazzi, and Bochner-Reilly tangential Jacobian and divergence
-     identities on `EmbeddedMinimalSphereHypersurface m` with zero assumed PDE identities.
-
-3. **Part C — Unconditional Asymmetric 3-Vector Rayleigh-Bochner-Weingarten Theorem & Corollaries**:
-   - Equips `S : EmbeddedMinimalSphereHypersurface m` solely with the first-order Stokes /
-     tangential-divergence law `∫_Σ div_Σ V = 0` and the Rayleigh-Ritz first-eigenvalue inequality
-     `λ₁ ∫_Σ u² ≤ ∫_Σ |∇_Σ u|²` on mean-zero `C¹` functions (`SmoothMinimalHypersurfaceSpectralGeometry`),
-     derives Green's first and second identities and automatic `V_X`-orthogonality of any
-     eigenfunction with `λ ≠ m`, and tests the 3-vector trial field
-     `U = ∇_Σ f - a (f X) - b (f ν - c_ν)` at optimal `(a, b)` to prove
-     `m - 2 + λ₁ - λ + 4 * λ / (m + λ - λ₁) ≤ asymmetricRWBound m λ km kp`.
-   - Proves `asymmetricRWBound m λ km kp < 2 * max(km², kp²)` whenever `km ≠ kp` (recovering Chen's
-     `2 k` at `km = kp = √k`), expands variable-`|A|` Yau first-eigenvalue pinching to a domain
-     reaching `κ_{max}² < 4 m` at `κ_{min} = 0` and containing **every** Clifford curvature profile
-     `(min(√((m-p)/p), √(p/(m-p))), max(√((m-p)/p), √(p/(m-p))))` (`1 ≤ p ≤ m - 1`, `m ≥ 3`)
-     strictly in its interior with margin `≥ (m² - 4) / (4 (m - 1)) > 0`, proves linearly growing
-     higher-eigenvalue bounds `λ ≥ (3 / 2) m + 1` (vs. Chen's constant `4`), and gives a direct
-     algebraic refutation of Lingzhong Zeng (`arXiv:2508.06123v1`, §9.1 Remark).
+2. **Part B — Ambient `HasContPartialsOn` and `ThriceDiffAmbientFunction` Calculus**:
+   - Establishes `HasContPartialsOn` closure under algebraic operations, open-cover gluing, and
+     composition with globally `C¹` real functions, the coordinate-step multivariate Mean Value
+     Theorem `exists_coord_mvt_box`, Clairaut's mixed-partial symmetry `clairaut_second_partial_symm`,
+     and `C¹` regularity of the sphere gradient, unit normal, tangential projector, shape operator,
+     scaled mean curvature, and ambient gradient Jacobian on `regularOpenSet S.Phi`.
 -/
 
 set_option autoImplicit false
@@ -1470,5 +1448,65 @@ lemma thriceDiff_gradJacobian_hasContPartialsOn {m : ℕ}
             (thriceDiff_hess_hasContPartialsOn f3 U c b))))⟩
   choose ddg_fn hddg_fn using fun (p : Fin (m + 2) × Fin (m + 2)) => (hJ_ex p.1 p.2).2
   exact ⟨fun y a b d => ddg_fn (a, b) y d, fun a b => ⟨(hJ_ex a b).1, hddg_fn (a, b)⟩⟩
+
+/-- Restriction of `HasContPartialsOn` to a subset `V ⊆ U`. -/
+lemma HasContPartialsOn.mono {n : ℕ} {U V : Set (Fin n → ℝ)}
+    {F : (Fin n → ℝ) → ℝ} {gF : (Fin n → ℝ) → Fin n → ℝ}
+    (hF : HasContPartialsOn U F gF) (hsub : V ⊆ U) :
+    HasContPartialsOn V F gF where
+  grad_contOn := fun i => (hF.grad_contOn i).mono hsub
+  hasDerivAt_line := fun y hy u => hF.hasDerivAt_line y (hsub hy) u
+
+/-- Local congruence of `HasContPartialsOn` on an open set `U`. -/
+lemma HasContPartialsOn.congr_open {n : ℕ} {U : Set (Fin n → ℝ)} (hU : IsOpen U)
+    {F F' : (Fin n → ℝ) → ℝ} {gF gF' : (Fin n → ℝ) → Fin n → ℝ}
+    (hF : HasContPartialsOn U F gF)
+    (heqF : ∀ y ∈ U, F' y = F y)
+    (heqG : ∀ y ∈ U, ∀ k : Fin n, gF' y k = gF y k) :
+    HasContPartialsOn U F' gF' where
+  grad_contOn := fun k => (hF.grad_contOn k).congr (fun y hy => heqG y hy k)
+  hasDerivAt_line := fun y hy u => by
+    have hline_cont : Continuous (fun t : ℝ => fun k : Fin n => y k + t * u k) :=
+      continuous_pi (fun k => continuous_const.add (continuous_id.mul continuous_const))
+    have hmem : ∀ᶠ t : ℝ in nhds (0 : ℝ), (fun k : Fin n => y k + t * u k) ∈ U := by
+      have h0 : (fun k : Fin n => y k + (0 : ℝ) * u k) ∈ U := by
+        convert hy using 1; funext k; simp
+      exact hline_cont.continuousAt.preimage_mem_nhds (hU.mem_nhds h0)
+    have hev : (fun t : ℝ => F' (fun k => y k + t * u k)) =ᶠ[nhds (0 : ℝ)]
+        (fun t : ℝ => F (fun k => y k + t * u k)) :=
+      hmem.mono (fun t ht => heqF _ ht)
+    refine ((hF.hasDerivAt_line y hy u).congr_of_eventuallyEq hev).congr_deriv ?_
+    refine Finset.sum_congr rfl (fun k _ => ?_)
+    rw [heqG y hy k]
+
+/-- Open-cover gluing of `HasContPartialsOn`: if `U ⊆ U₁ ∪ U₂` with `U₁, U₂` open and `F` has
+continuous partial derivatives `gF` on both `U₁` and `U₂`, then `HasContPartialsOn U F gF`. -/
+lemma HasContPartialsOn.of_open_cover {n : ℕ} {U U₁ U₂ : Set (Fin n → ℝ)}
+    (hU₁ : IsOpen U₁) (hU₂ : IsOpen U₂) (hcov : U ⊆ U₁ ∪ U₂)
+    {F : (Fin n → ℝ) → ℝ} {gF : (Fin n → ℝ) → Fin n → ℝ}
+    (hF₁ : HasContPartialsOn U₁ F gF) (hF₂ : HasContPartialsOn U₂ F gF) :
+    HasContPartialsOn U F gF where
+  grad_contOn := fun k y hy => by
+    rcases hcov hy with hy₁ | hy₂
+    · exact ((hF₁.grad_contOn k).continuousAt (hU₁.mem_nhds hy₁)).continuousWithinAt
+    · exact ((hF₂.grad_contOn k).continuousAt (hU₂.mem_nhds hy₂)).continuousWithinAt
+  hasDerivAt_line := fun y hy u => by
+    rcases hcov hy with hy₁ | hy₂
+    · exact hF₁.hasDerivAt_line y hy₁ u
+    · exact hF₂.hasDerivAt_line y hy₂ u
+
+/-- Chain rule for composing a globally `C¹` function `h : ℝ → ℝ` with `HasContPartialsOn U F gF`. -/
+lemma HasContPartialsOn.comp_real {n : ℕ} {U : Set (Fin n → ℝ)}
+    {F : (Fin n → ℝ) → ℝ} {gF : (Fin n → ℝ) → Fin n → ℝ}
+    (hFc : ContinuousOn F U) (hF : HasContPartialsOn U F gF)
+    {h h' : ℝ → ℝ} (hh' : Continuous h') (hh : ∀ s : ℝ, HasDerivAt h (h' s) s) :
+    HasContPartialsOn U (fun y => h (F y)) (fun y k => h' (F y) * gF y k) where
+  grad_contOn := fun k => (hh'.comp_continuousOn hFc).mul (hF.grad_contOn k)
+  hasDerivAt_line := fun y hy u => by
+    have h0 : F (fun k => y k + (0 : ℝ) * u k) = F y := by congr 1; funext k; simp
+    have hd := HasDerivAt.comp (0 : ℝ) (h0.symm ▸ hh (F y)) (hF.hasDerivAt_line y hy u)
+    refine hd.congr_deriv ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun _ _ => by ring)
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue
