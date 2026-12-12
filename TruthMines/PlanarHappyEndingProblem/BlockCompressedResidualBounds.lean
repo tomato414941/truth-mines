@@ -1003,10 +1003,14 @@ theorem residual_2d_block_compressed_upper_bound {N n : ℕ} (hn : 7 ≤ n)
 
 /-- **2D Antitone Block-Compressed General Erdős–Szekeres Upper Bound (`n ≥ 7`)**:
 `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - C((n - 7) / 3 + (n - 2), n - 2) * (n - 2)`,
-strictly improving the explicit closed-form binomial upper bound of Nassajian Mojarrad & Vlachos
-(*Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1)—the best previously published explicit
-bound for every `9 ≤ n ≤ 105`—with superpolynomial block-saving growth
-`C(⌊(n - 7) / 3⌋ + n - 2, n - 2) (n - 2)`. -/
+subtracting the superpolynomial block-saving term `C(⌊(n - 7) / 3⌋ + n - 2, n - 2) (n - 2)` from
+the explicit closed-form binomial upper bound of Nassajian Mojarrad & Vlachos
+(*Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1) for every `n ≥ 7`. By literature
+comparison, this formula improves all previously published concrete upper bounds across the finite
+explicit range `9 ≤ n ≤ 105` (at `n = 7, 8`, Schroeder 2026 gives smaller computer-assisted bounds;
+at `n = 9`, this `2`D formula gives `1501` whereas the dedicated `142`-block certificate
+`erdos_szekeres_9_le_1443` achieves `1443`; for large `n`, asymptotic `2^(n + o(n))` bounds
+dominate). -/
 theorem erdos_szekeres_2d_block_compressed_upper_bound {n : ℕ} (hn : 7 ≤ n) :
     ErdosSzekeresForcing n
       ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 -

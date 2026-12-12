@@ -19,7 +19,12 @@ sharpest remaining open frontier conjectures:
     (`erdos_szekeres_2d_block_compressed_upper_bound`): proves for every `n ≥ 7` that
     `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - C((n - 7) / 3 + (n - 2), n - 2) * (n - 2)`
     by packing `C(⌊(n - 7) / 3⌋ + n - 2, n - 2)` pairwise-disjoint `[2] × [n - 2]` horizontal
-    `4`-cap blocks indexed by `2`D antitone block profiles, which by literature comparison strictly improves all previously published explicit bounds across `9 ≤ n ≤ 105` (at `n = 9` this general `2`D formula gives `1501`, while the separate `142`-block certificate `erdos_szekeres_9_le_1443` sharpens `n = 9` further to `1443` , and at `n = 10..13` gives `ES(10) ≤ 5573`, `ES(11) ≤ 21219`, `ES(12) ≤ 80830`, `ES(13) ≤ 308102`; for `n = 7, 8`, Schroeder 2026 established tighter computer-assisted bounds `ES(7) ≤ 81` and `ES(8) ≤ 319`).
+    `4`-cap blocks indexed by `2`D antitone block profiles, which by literature comparison strictly
+    improves all previously published explicit bounds across `9 ≤ n ≤ 105` (at `n = 9` this general
+    `2`D formula gives `1501`, while the separate `142`-block certificate
+    `erdos_szekeres_9_le_1443` sharpens `n = 9` further to `1443`, and at `n = 10..13` gives
+    `ES(10) ≤ 5573`, `ES(11) ≤ 21219`, `ES(12) ≤ 80830`, `ES(13) ≤ 308102`; for `n = 7, 8`,
+    Schroeder 2026 established tighter computer-assisted bounds `ES(7) ≤ 81` and `ES(8) ≤ 319`).
 * **Open frontier questions**:
   - `PlanarHappyEndingHeptagonConjecture` (`ES(7) = 33`),
   - `ErdosSzekeresConvexPolygonConjecture` (`ES(k) = 2^(k - 2) + 1` for all `k ≥ 3`).

@@ -8,29 +8,27 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FieldSimp
 
 /-!
-# Planar Orientation Algebra, Carathéodory Four-Point Convexity, Projective Root Reduction,
-# and the Three-Chain Residual Partition
+# Planar Orientation Algebra, Ordered Configurations, and Cup–Cap Chain Gluing
 
-This module establishes the pure-kernel geometric foundation for the planar Happy Ending problem
-(Erdős–Szekeres convex polygon conjecture) directly over `ℝ × ℝ` and Mathlib's `ConvexIndependent`:
+This supporting module establishes the planar orientation and cup/cap chain foundation over
+`ℝ × ℝ` and Mathlib's `ConvexIndependent` used by the projective residual reduction and block
+compression bounds:
 
-1. **Orientation Syzygy, Planar Carathéodory Reduction, and Four-Point Convexity**:
-   - The four-point Cramer–orientation syzygy in `ℝ × ℝ`, implying that every point in
-     `convexHull ℝ S` (for general-position `S`) lies in the convex hull of at most three points
-     of `S`.
-   - Equivalence of `InConvexPosition` on any general-position planar finite set with
-     `InConvexPosition` on all four-element subsets, together with the rank-three signotope
-     single-sign-change packet law for abscissa-ordered quadruples.
-2. **Abscissa-Separating Shear and Cup–Cap Polygon Decomposition**:
+1. **Orientation Identities, Linear Separation, and the Signotope Packet Law**:
+   - Signed twice-area orientation determinants (`orient`), strict linear-functional separation
+     from finite convex hulls (`notMem_convexHull_of_linear_sep`), convex position of general-
+     position sets of cardinality at most three (`inConvexPosition_of_card_le_three`), and the
+     rank-three signotope single-sign-change packet law for abscissa-ordered quadruples
+     (`signotope_packet_of_x_ordered`).
+2. **Abscissa-Separating Shears and One-Way Cup–Cap Convex Polygon Construction**:
    - Area-preserving horizontal shears `(x, y) ↦ (x + t y, y)` separating all first coordinates
-     while preserving `GeneralPosition` and `InConvexPosition`.
-   - Exact equivalence between `k`-point subsets in convex position and common-endpoint
-     cap/cup pairs whose vertex counts sum to `k + 2`.
-3. **Projective Hull-Root Normalization and Three-Chain Residual Transfer**:
-   - Determinant-one projective root transformation `T_t(x, y) = ((y - t)/(x + t^2), 1/(x + t^2))`
-     proving the projective reduction `ES(n) ≤ Q_n + 2`.
-   - Eight-case Norin–Yuditsky–Schroeder three-chain bridge lemma and minimum-slope neighbor
-     partition establishing `ES(n) ≤ C_n + D_n + 2` for all `n ≥ 6`.
+     while preserving `GeneralPosition` and `InConvexPosition`
+     (`exists_orderedPlanarConfig_of_generalPosition`).
+   - Ordered planar point configurations (`OrderedPlanarConfig`), cup/cap chain transitivity and
+     shared-edge gluing, and the one-way convex polygon extraction theorem
+     (`common_endpoints_cup_cap_disjoint_and_convex`) showing that a cup chain and a cap chain
+     sharing common leftmost and rightmost endpoints have disjoint interiors and form a convex
+     polygon of cardinality `U.length + A.length - 2`.
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
@@ -75,15 +73,6 @@ lemma orient_swap_right (p q r : Point) : orient p r q = -orient p q r := by
 lemma orient_cyclic (p q r : Point) : orient q r p = orient p q r := by
   unfold orient; ring
 
-lemma orient_self_left (p q : Point) : orient p p q = 0 := by
-  unfold orient; ring
-
-lemma orient_self_mid (p q : Point) : orient p q p = 0 := by
-  unfold orient; ring
-
-lemma orient_self_right (p q : Point) : orient p q q = 0 := by
-  unfold orient; ring
-
 lemma orient_translate (o p q r : Point) :
     orient (p - o) (q - o) (r - o) = orient p q r := by
   unfold orient; dsimp; ring
@@ -94,14 +83,6 @@ lemma orient_reflect_vertical (p q r : Point) :
 
 lemma orient_syzygy_sum (a b c d : Point) :
     orient b c d - orient a c d + orient a b d - orient a b c = 0 := by
-  unfold orient; ring
-
-lemma orient_syzygy_fst (a b c d : Point) :
-    orient b c d * a.1 - orient a c d * b.1 + orient a b d * c.1 - orient a b c * d.1 = 0 := by
-  unfold orient; ring
-
-lemma orient_syzygy_snd (a b c d : Point) :
-    orient b c d * a.2 - orient a c d * b.2 + orient a b d * c.2 - orient a b c * d.2 = 0 := by
   unfold orient; ring
 
 lemma orient_x_elim_mid (a b c d : Point) :
@@ -135,17 +116,6 @@ theorem inConvexPosition_iff_notMem_convexHull_erase (T : Finset Point) :
       rw [Finset.coe_erase]
     rw [hEq]
     exact h p hpT
-
-lemma inConvexPosition_subset {S T : Finset Point} (hSub : T ⊆ S) (hS : InConvexPosition S) :
-    InConvexPosition T := by
-  rw [inConvexPosition_iff_notMem_convexHull_erase] at hS ⊢
-  intro p hp hMem
-  have hSubErase : ((T.erase p : Finset Point) : Set Point) ⊆
-      ((S.erase p : Finset Point) : Set Point) := by
-    intro z hz
-    simp only [Finset.mem_coe, Finset.mem_erase] at hz ⊢
-    exact ⟨hz.1, hSub hz.2⟩
-  exact hS p (hSub hp) (convexHull_mono hSubErase hMem)
 
 lemma finset_sum_smul_fst (S : Finset Point) (w : Point → ℝ) :
     (∑ y ∈ S, w y • y).1 = ∑ y ∈ S, w y * y.1 := by
@@ -201,197 +171,7 @@ lemma notMem_convexHull_of_linear_sep {S : Finset Point} {v : Point}
     rw [← Finset.sum_mul, hwSum, one_mul]
   linarith [hStrictSum, hLhs, hVal]
 
-/-! ## Section B: Planar Carathéodory Reduction, Four-Point Criterion, and Signotope Law -/
-
-lemma convexHull_drop_of_dependence {S : Finset Point} {x : Point}
-    (w u : Point → ℝ)
-    (hwNonneg : ∀ y ∈ S, 0 ≤ w y)
-    (hwSum : ∑ y ∈ S, w y = 1)
-    (hwComb : ∑ y ∈ S, w y • y = x)
-    (huSum : ∑ y ∈ S, u y = 0)
-    (huComb : ∑ y ∈ S, u y • y = 0)
-    (huPos : ∃ y₀ ∈ S, 0 < u y₀) :
-    ∃ z ∈ S, x ∈ convexHull ℝ ((S.erase z : Finset Point) : Set Point) := by
-  classical
-  let Pos := S.filter (fun y => 0 < u y)
-  rcases huPos with ⟨y₀, hy₀S, hy₀Pos⟩
-  have hy₀Mem : y₀ ∈ Pos := Finset.mem_filter.mpr ⟨hy₀S, hy₀Pos⟩
-  obtain ⟨z, hzPos, hzMin⟩ := Pos.exists_min_image (fun y => w y / u y) ⟨y₀, hy₀Mem⟩
-  have hzS : z ∈ S := (Finset.mem_filter.mp hzPos).1
-  have huzPos : 0 < u z := (Finset.mem_filter.mp hzPos).2
-  let lam : ℝ := w z / u z
-  have hlamNonneg : 0 ≤ lam := div_nonneg (hwNonneg z hzS) (le_of_lt huzPos)
-  refine ⟨z, hzS, ?_⟩
-  rw [Finset.mem_convexHull']
-  refine ⟨fun y => w y - lam * u y, ?_, ?_, ?_⟩
-  · intro y hyErase
-    have hyS : y ∈ S := Finset.mem_of_mem_erase hyErase
-    by_cases huy : 0 < u y
-    · have hyPos : y ∈ Pos := Finset.mem_filter.mpr ⟨hyS, huy⟩
-      have hRatio : lam ≤ w y / u y := hzMin y hyPos
-      have hMul : lam * u y ≤ w y := (le_div_iff₀ huy).mp hRatio
-      linarith
-    · have huyLe : u y ≤ 0 := le_of_not_gt huy
-      have hMulNonpos : lam * u y ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hlamNonneg huyLe
-      linarith [hwNonneg y hyS]
-  · have hwz : w z - lam * u z = 0 := by
-      dsimp [lam]
-      rw [div_mul_cancel₀ _ (ne_of_gt huzPos), sub_self]
-    have hEraseSum :
-        ∑ y ∈ S.erase z, (w y - lam * u y) = ∑ y ∈ S, (w y - lam * u y) := by
-      rw [← Finset.add_sum_erase S (fun y => w y - lam * u y) hzS, hwz, zero_add]
-    rw [hEraseSum, Finset.sum_sub_distrib, ← Finset.mul_sum, hwSum, huSum, mul_zero, sub_zero]
-  · have hwzZero : w z - lam * u z = 0 := by
-      dsimp [lam]
-      rw [div_mul_cancel₀ _ (ne_of_gt huzPos), sub_self]
-    have hwz : (w z - lam * u z) • z = 0 := by rw [hwzZero, zero_smul]
-    have hEraseComb :
-        ∑ y ∈ S.erase z, (w y - lam * u y) • y = ∑ y ∈ S, (w y - lam * u y) • y := by
-      rw [← Finset.add_sum_erase S (fun y => (w y - lam * u y) • y) hzS, hwz, zero_add]
-    rw [hEraseComb]
-    ext
-    · rw [finset_sum_smul_fst]
-      have hx1 : ∑ y ∈ S, w y * y.1 = x.1 := by rw [← finset_sum_smul_fst, hwComb]
-      have hu1 : ∑ y ∈ S, u y * y.1 = 0 := by
-        have h0 : (∑ y ∈ S, u y • y).1 = 0 := by rw [huComb]; rfl
-        rwa [finset_sum_smul_fst] at h0
-      have hAlg : ∑ y ∈ S, (w y - lam * u y) * y.1 =
-          (∑ y ∈ S, w y * y.1) - lam * (∑ y ∈ S, u y * y.1) := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl ?_
-        intro y _; ring
-      rw [hAlg, hx1, hu1, mul_zero, sub_zero]
-    · rw [finset_sum_smul_snd]
-      have hx2 : ∑ y ∈ S, w y * y.2 = x.2 := by rw [← finset_sum_smul_snd, hwComb]
-      have hu2 : ∑ y ∈ S, u y * y.2 = 0 := by
-        have h0 : (∑ y ∈ S, u y • y).2 = 0 := by rw [huComb]; rfl
-        rwa [finset_sum_smul_snd] at h0
-      have hAlg : ∑ y ∈ S, (w y - lam * u y) * y.2 =
-          (∑ y ∈ S, w y * y.2) - lam * (∑ y ∈ S, u y * y.2) := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl ?_
-        intro y _; ring
-      rw [hAlg, hx2, hu2, mul_zero, sub_zero]
-
-lemma exists_four_distinct_of_card_ge_four {α : Type*} [DecidableEq α] {S : Finset α}
-    (hCard : 4 ≤ S.card) :
-    ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S, ∃ d ∈ S,
-      a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d := by
-  have h1 : 0 < S.card := by omega
-  obtain ⟨a, ha⟩ := Finset.card_pos.mp h1
-  have h2 : 0 < (S.erase a).card := by rw [Finset.card_erase_of_mem ha]; omega
-  obtain ⟨b, hb⟩ := Finset.card_pos.mp h2
-  have hbS : b ∈ S := Finset.mem_of_mem_erase hb
-  have hab : a ≠ b := (Finset.ne_of_mem_erase hb).symm
-  have h3 : 0 < ((S.erase a).erase b).card := by
-    rw [Finset.card_erase_of_mem hb, Finset.card_erase_of_mem ha]; omega
-  obtain ⟨c, hc⟩ := Finset.card_pos.mp h3
-  have hbc : b ≠ c := (Finset.ne_of_mem_erase hc).symm
-  have hcEa : c ∈ S.erase a := Finset.mem_of_mem_erase hc
-  have hac : a ≠ c := (Finset.ne_of_mem_erase hcEa).symm
-  have hcS : c ∈ S := Finset.mem_of_mem_erase hcEa
-  have h4 : 0 < (((S.erase a).erase b).erase c).card := by
-    rw [Finset.card_erase_of_mem hc, Finset.card_erase_of_mem hb, Finset.card_erase_of_mem ha]
-    omega
-  obtain ⟨d, hd⟩ := Finset.card_pos.mp h4
-  have hcd : c ≠ d := (Finset.ne_of_mem_erase hd).symm
-  have hdEb : d ∈ (S.erase a).erase b := Finset.mem_of_mem_erase hd
-  have hbd : b ≠ d := (Finset.ne_of_mem_erase hdEb).symm
-  have hdEa : d ∈ S.erase a := Finset.mem_of_mem_erase hdEb
-  have had : a ≠ d := (Finset.ne_of_mem_erase hdEa).symm
-  have hdS : d ∈ S := Finset.mem_of_mem_erase hdEa
-  exact ⟨a, ha, b, hbS, c, hcS, d, hdS, hab, hac, had, hbc, hbd, hcd⟩
-
-/-- Planar Carathéodory theorem for general-position point sets: every point in `convexHull ℝ S`
-lies in the convex hull of at most three points of `S`. -/
-theorem mem_convexHull_finset_card_le_three {S : Finset Point} {x : Point}
-    (hGP : GeneralPosition S) (hx : x ∈ convexHull ℝ (S : Set Point)) :
-    ∃ T ⊆ S, T.card ≤ 3 ∧ x ∈ convexHull ℝ (T : Set Point) := by
-  classical
-  suffices hInd : ∀ n : ℕ, ∀ U : Finset Point, U.card = n → GeneralPosition U →
-      x ∈ convexHull ℝ (U : Set Point) →
-      ∃ T ⊆ U, T.card ≤ 3 ∧ x ∈ convexHull ℝ (T : Set Point) from
-    hInd S.card S rfl hGP hx
-  intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    intro U hCard hGPU hxU
-    by_cases hLe : U.card ≤ 3
-    · exact ⟨U, Finset.Subset.refl U, hLe, hxU⟩
-    · have hGeFour : 4 ≤ U.card := by omega
-      obtain ⟨a, ha, b, hb, c, hc, d, hd, hab, hac, had, hbc, hbd, hcd⟩ :=
-        exists_four_distinct_of_card_ge_four hGeFour
-      rw [Finset.mem_convexHull'] at hxU
-      rcases hxU with ⟨w, hwNonneg, hwSum, hwComb⟩
-      let uBase : Point → ℝ := fun y =>
-        if y = a then orient b c d
-        else if y = b then -orient a c d
-        else if y = c then orient a b d
-        else if y = d then -orient a b c
-        else 0
-      let Q : Finset Point := {a, b, c, d}
-      have hQSub : Q ⊆ U := by
-        intro y hy
-        simp only [Q, Finset.mem_insert, Finset.mem_singleton] at hy
-        rcases hy with rfl | rfl | rfl | rfl <;> assumption
-      have huZeroOutside : ∀ y ∈ U, y ∉ Q → uBase y = 0 := by
-        intro y _ hyNotQ
-        have hna : y ≠ a := fun h => hyNotQ (by simp [Q, h])
-        have hnb : y ≠ b := fun h => hyNotQ (by simp [Q, h])
-        have hnc : y ≠ c := fun h => hyNotQ (by simp [Q, h])
-        have hnd : y ≠ d := fun h => hyNotQ (by simp [Q, h])
-        simp [uBase, hna, hnb, hnc, hnd]
-      have hQSum : ∀ f : Point → ℝ,
-          ∑ y ∈ Q, f y = f a + f b + f c + f d := by
-        intro f
-        have haNot : a ∉ ({b, c, d} : Finset Point) := by simp [hab, hac, had]
-        have hbNot : b ∉ ({c, d} : Finset Point) := by simp [hbc, hbd]
-        have hcNot : c ∉ ({d} : Finset Point) := by simp [hcd]
-        dsimp [Q]
-        rw [Finset.sum_insert haNot, Finset.sum_insert hbNot, Finset.sum_insert hcNot,
-          Finset.sum_singleton]
-        ring
-      have hua : uBase a = orient b c d := by simp [uBase]
-      have hub : uBase b = -orient a c d := by simp [uBase, hab.symm]
-      have huc : uBase c = orient a b d := by simp [uBase, hac.symm, hbc.symm]
-      have hud : uBase d = -orient a b c := by simp [uBase, had.symm, hbd.symm, hcd.symm]
-      have huBaseSum : ∑ y ∈ U, uBase y = 0 := by
-        rw [← Finset.sum_subset hQSub (fun y hyU hyQ => huZeroOutside y hyU hyQ)]
-        rw [hQSum, hua, hub, huc, hud]
-        exact orient_syzygy_sum a b c d
-      have huBaseComb : ∑ y ∈ U, uBase y • y = 0 := by
-        have hZeroSmul : ∀ y ∈ U, y ∉ Q → uBase y • y = 0 := by
-          intro y hyU hyQ
-          rw [huZeroOutside y hyU hyQ, zero_smul]
-        rw [← Finset.sum_subset hQSub hZeroSmul]
-        ext
-        · rw [finset_sum_smul_fst, hQSum (fun y => uBase y * y.1), hua, hub, huc, hud]
-          change _ = (0 : ℝ)
-          have hSyz := orient_syzygy_fst a b c d
-          linarith
-        · rw [finset_sum_smul_snd, hQSum (fun y => uBase y * y.2), hua, hub, huc, hud]
-          change _ = (0 : ℝ)
-          have hSyz := orient_syzygy_snd a b c d
-          linarith
-      have hobcd : orient b c d ≠ 0 := hGPU b hb c hc d hd hbc hcd hbd
-      have hDrop : ∃ z ∈ U, x ∈ convexHull ℝ ((U.erase z : Finset Point) : Set Point) := by
-        rcases lt_or_gt_of_ne hobcd with hNeg | hPos
-        · refine convexHull_drop_of_dependence w (fun y => -uBase y) hwNonneg hwSum hwComb ?_ ?_ ?_
-          · simp [Finset.sum_neg_distrib, huBaseSum]
-          · simp [neg_smul, Finset.sum_neg_distrib, huBaseComb]
-          · refine ⟨a, ha, ?_⟩
-            rw [hua]; linarith
-        · exact convexHull_drop_of_dependence w uBase hwNonneg hwSum hwComb
-            huBaseSum huBaseComb ⟨a, ha, by rw [hua]; exact hPos⟩
-      rcases hDrop with ⟨z, hzU, hxErase⟩
-      have hCardErase : (U.erase z).card < n := by
-        have hc := Finset.card_erase_of_mem hzU
-        omega
-      have hGPErase : GeneralPosition (U.erase z) :=
-        generalPosition_subset (Finset.erase_subset z U) hGPU
-      obtain ⟨T, hTSub, hTCard, hxT⟩ :=
-        ih (U.erase z).card hCardErase (U.erase z) rfl hGPErase hxErase
-      exact ⟨T, Finset.Subset.trans hTSub (Finset.erase_subset z U), hTCard, hxT⟩
+/-! ## Section B: Small-Set Convex Position and the Signotope Single-Sign-Change Law -/
 
 lemma le_two_cases (n : ℕ) (h : n ≤ 2) : n = 0 ∨ n = 1 ∨ n = 2 := by omega
 
@@ -437,116 +217,6 @@ theorem inConvexPosition_of_card_le_three {T : Finset Point}
       rw [hp1, hp2, hwb]
       ring
     exact hGP a haT b hbT p hp hab hbp hap hCol
-
-/-- Four-point criterion for convex position: a general-position planar finite set is in convex
-position if and only if every four-element subset is in convex position. -/
-theorem inConvexPosition_iff_four_subsets {S : Finset Point} (hGP : GeneralPosition S) :
-    InConvexPosition S ↔ ∀ Q ⊆ S, Q.card = 4 → InConvexPosition Q := by
-  classical
-  constructor
-  · intro hConv Q hQSub _
-    exact inConvexPosition_subset hQSub hConv
-  · intro hFour
-    rw [inConvexPosition_iff_notMem_convexHull_erase]
-    intro p hp hMem
-    have hGPErase : GeneralPosition (S.erase p) :=
-      generalPosition_subset (Finset.erase_subset p S) hGP
-    obtain ⟨T, hTSub, hTCard, hpT⟩ := mem_convexHull_finset_card_le_three hGPErase hMem
-    have hpNotT : p ∉ T := fun hIn => (Finset.notMem_erase p S) (hTSub hIn)
-    have hInsSub : insert p T ⊆ S := by
-      intro y hy
-      rcases Finset.mem_insert.mp hy with rfl | hyT
-      · exact hp
-      · exact Finset.mem_of_mem_erase (hTSub hyT)
-    have hEraseIns : (insert p T).erase p = T := Finset.erase_insert hpNotT
-    by_cases hTThree : T.card = 3
-    · have hCardFour : (insert p T).card = 4 := by
-        rw [Finset.card_insert_of_notMem hpNotT, hTThree]
-      have hQConv : InConvexPosition (insert p T) := hFour (insert p T) hInsSub hCardFour
-      rw [inConvexPosition_iff_notMem_convexHull_erase] at hQConv
-      have hNot := hQConv p (Finset.mem_insert_self p T)
-      rw [hEraseIns] at hNot
-      exact hNot hpT
-    · have hLeThree : (insert p T).card ≤ 3 := by
-        rw [Finset.card_insert_of_notMem hpNotT]
-        omega
-      have hSmallConv : InConvexPosition (insert p T) :=
-        inConvexPosition_of_card_le_three (generalPosition_subset hInsSub hGP) hLeThree
-      rw [inConvexPosition_iff_notMem_convexHull_erase] at hSmallConv
-      have hNot := hSmallConv p (Finset.mem_insert_self p T)
-      rw [hEraseIns] at hNot
-      exact hNot hpT
-
-/-- Barycentric determinant identity: if `p ∈ convexHull ℝ {a, b, c}`, then the sub-triangle
-orientations `(orient p b c, orient a p c, orient a b p)` are non-negative multiples of
-`orient a b c` summing to `orient a b c`. -/
-lemma mem_convexHull_triangle_orient_signs {a b c p : Point}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hp : p ∈ convexHull ℝ ({a, b, c} : Set Point)) :
-    ∃ wa wb wc : ℝ, 0 ≤ wa ∧ 0 ≤ wb ∧ 0 ≤ wc ∧ wa + wb + wc = 1 ∧
-      orient b c p = wa * orient a b c ∧
-      orient a c p = -wb * orient a b c ∧
-      orient a b p = wc * orient a b c := by
-  have hCoe : ({a, b, c} : Set Point) = (({a, b, c} : Finset Point) : Set Point) := by simp
-  rw [hCoe, Finset.mem_convexHull'] at hp
-  rcases hp with ⟨w, hwNonneg, hwSum, hwComb⟩
-  have haNot : a ∉ ({b, c} : Finset Point) := by simp [hab, hac]
-  have hbNot : b ∉ ({c} : Finset Point) := by simp [hbc]
-  rw [Finset.sum_insert haNot, Finset.sum_insert hbNot, Finset.sum_singleton] at hwSum hwComb
-  have hp1 : p.1 = w a * a.1 + w b * b.1 + w c * c.1 := by
-    have h1 := congrArg Prod.fst hwComb
-    simp [smul_eq_mul] at h1; linarith
-  have hp2 : p.2 = w a * a.2 + w b * b.2 + w c * c.2 := by
-    have h2 := congrArg Prod.snd hwComb
-    simp [smul_eq_mul] at h2; linarith
-  refine ⟨w a, w b, w c,
-    hwNonneg a (by simp), hwNonneg b (by simp), hwNonneg c (by simp), by linarith, ?_, ?_, ?_⟩
-  · unfold orient; rw [hp1, hp2]
-    have hwc : w c = 1 - w a - w b := by linarith
-    rw [hwc]; ring
-  · unfold orient; rw [hp1, hp2]
-    have hwc : w c = 1 - w a - w b := by linarith
-    rw [hwc]; ring
-  · unfold orient; rw [hp1, hp2]
-    have hwa : w a = 1 - w b - w c := by linarith
-    rw [hwa]; ring
-
-/-- Converse barycentric criterion: if `u_a, u_b, u_c > 0` satisfy `u_a + u_b + u_c = u_p` and
-`u_a • a + u_b • b + u_c • c = u_p • p`, then `p ∈ convexHull ℝ {a, b, c}`. -/
-lemma mem_convexHull_triangle_of_pos_syzygy {a b c p : Point}
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (ua ub uc up : ℝ)
-    (hua : 0 ≤ ua) (hub : 0 ≤ ub) (huc : 0 ≤ uc) (hup : 0 < up)
-    (hSum : ua + ub + uc = up)
-    (hFst : ua * a.1 + ub * b.1 + uc * c.1 = up * p.1)
-    (hSnd : ua * a.2 + ub * b.2 + uc * c.2 = up * p.2) :
-    p ∈ convexHull ℝ (({a, b, c} : Finset Point) : Set Point) := by
-  rw [Finset.mem_convexHull']
-  let w : Point → ℝ := fun y =>
-    if y = a then ua / up else if y = b then ub / up else if y = c then uc / up else 0
-  have haNot : a ∉ ({b, c} : Finset Point) := by simp [hab, hac]
-  have hbNot : b ∉ ({c} : Finset Point) := by simp [hbc]
-  have hwa : w a = ua / up := by simp [w]
-  have hwb : w b = ub / up := by simp [w, hab.symm]
-  have hwc : w c = uc / up := by simp [w, hac.symm, hbc.symm]
-  refine ⟨w, ?_, ?_, ?_⟩
-  · intro y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hy
-    rcases hy with rfl | rfl | rfl
-    · rw [hwa]; exact div_nonneg hua (le_of_lt hup)
-    · rw [hwb]; exact div_nonneg hub (le_of_lt hup)
-    · rw [hwc]; exact div_nonneg huc (le_of_lt hup)
-  · rw [Finset.sum_insert haNot, Finset.sum_insert hbNot, Finset.sum_singleton, hwa, hwb, hwc]
-    have hupNe : up ≠ 0 := ne_of_gt hup
-    field_simp [hupNe]
-    linarith
-  · rw [Finset.sum_insert haNot, Finset.sum_insert hbNot, Finset.sum_singleton, hwa, hwb, hwc]
-    have hupNe : up ≠ 0 := ne_of_gt hup
-    ext
-    · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-      field_simp [hupNe]; linarith
-    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-      field_simp [hupNe]; linarith
 
 /-- Rank-three signotope single-sign-change packet law for abscissa-ordered quadruples
 `a.1 < b.1 < c.1 < d.1`: the four triple orientations `(abc, abd, acd, bcd)` change sign at
@@ -605,227 +275,6 @@ theorem signotope_packet_of_x_ordered {a b c d : Point}
     have h3Prod : orient a c d * (d.1 - b.1) < 0 := by
       rw [hRight]; nlinarith
     nlinarith
-
-/-- Exact four-point convexity characterization for abscissa-ordered points `a.1 < b.1 < c.1 < d.1`
-in general position: `{a, b, c, d}` is in convex position if and only if
-`orient a b c * orient a b d > 0` and `orient a c d * orient b c d > 0`. -/
-theorem four_point_inConvexPosition_iff_x_ordered {a b c d : Point}
-    (habx : a.1 < b.1) (hbcx : b.1 < c.1) (hcdx : c.1 < d.1)
-    (h1 : orient a b c ≠ 0) (h2 : orient a b d ≠ 0)
-    (h3 : orient a c d ≠ 0) (h4 : orient b c d ≠ 0) :
-    InConvexPosition ({a, b, c, d} : Finset Point) ↔
-      (0 < orient a b c * orient a b d ∧ 0 < orient a c d * orient b c d) := by
-  have hab : a ≠ b := fun h => by rw [h] at habx; exact lt_irrefl _ habx
-  have hac : a ≠ c := fun h => by rw [h] at habx; linarith
-  have had : a ≠ d := fun h => by rw [h] at habx; linarith
-  have hbc : b ≠ c := fun h => by rw [h] at hbcx; exact lt_irrefl _ hbcx
-  have hbd : b ≠ d := fun h => by rw [h] at hbcx; linarith
-  have hcd : c ≠ d := fun h => by rw [h] at hcdx; exact lt_irrefl _ hcdx
-  have hPkt := signotope_packet_of_x_ordered habx hbcx hcdx
-  have hSyzSum := orient_syzygy_sum a b c d
-  have hSyzFst := orient_syzygy_fst a b c d
-  have hSyzSnd := orient_syzygy_snd a b c d
-  rw [inConvexPosition_iff_notMem_convexHull_erase]
-  constructor
-  · intro hConv
-    constructor
-    · by_contra hNotSame12
-      -- orient a b c and orient a b d have opposite signs (since both ≠ 0)
-      rcases lt_or_gt_of_ne h1 with h1Neg | h1Pos
-      · have h2Pos : 0 < orient a b d := by
-          rcases lt_or_gt_of_ne h2 with h2Neg | h2P
-          · exfalso; exact hNotSame12 (mul_pos_of_neg_of_neg h1Neg h2Neg)
-          · exact h2P
-        -- By signotope packet: h1 < 0 and h2 > 0 forces h3 > 0 and h4 > 0!
-        have h3Pos : 0 < orient a c d := by
-          rcases lt_or_gt_of_ne h3 with h3Neg | h3P
-          · exfalso; linarith [hPkt.2.2.2.1 ⟨h1Neg, h3Neg⟩]
-          · exact h3P
-        have h4Pos : 0 < orient b c d := by
-          rcases lt_or_gt_of_ne h4 with h4Neg | h4P
-          · exfalso; linarith [(hPkt.2.2.2.2.1 ⟨h1Neg, h4Neg⟩).1]
-          · exact h4P
-        -- Now b ∈ convexHull {a, c, d} because orient a c d * b = orient b c d * a + orient a b d * c + (-orient a b c) * d!
-        have hbMem : b ∈ convexHull ℝ (({a, c, d} : Finset Point) : Set Point) :=
-          mem_convexHull_triangle_of_pos_syzygy hac had hcd
-            (orient b c d) (orient a b d) (-orient a b c) (orient a c d)
-            (le_of_lt h4Pos) (le_of_lt h2Pos) (by linarith) h3Pos
-            (by linarith) (by linarith) (by linarith)
-        have hSubB : (({a, c, d} : Finset Point) : Set Point) ⊆
-            ((({a, b, c, d} : Finset Point).erase b : Finset Point) : Set Point) := by
-          intro y hy
-          have hyF : y ∈ ({a, c, d} : Finset Point) := hy
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hyF
-          change y ∈ ({a, b, c, d} : Finset Point).erase b
-          rw [Finset.mem_erase]
-          rcases hyF with rfl | rfl | rfl
-          · exact ⟨hab, by simp⟩
-          · exact ⟨hbc.symm, by simp⟩
-          · exact ⟨hbd.symm, by simp⟩
-        exact hConv b (by simp) (convexHull_mono hSubB hbMem)
-      · have h2Neg : orient a b d < 0 := by
-          rcases lt_or_gt_of_ne h2 with h2N | h2Pos
-          · exact h2N
-          · exfalso; exact hNotSame12 (mul_pos h1Pos h2Pos)
-        have h3Neg : orient a c d < 0 := by
-          rcases lt_or_gt_of_ne h3 with h3N | h3Pos
-          · exact h3N
-          · exfalso; linarith [hPkt.1 ⟨h1Pos, h3Pos⟩]
-        have h4Neg : orient b c d < 0 := by
-          rcases lt_or_gt_of_ne h4 with h4N | h4Pos
-          · exact h4N
-          · exfalso; linarith [(hPkt.2.1 ⟨h1Pos, h4Pos⟩).1]
-        have hbMem : b ∈ convexHull ℝ (({a, c, d} : Finset Point) : Set Point) :=
-          mem_convexHull_triangle_of_pos_syzygy hac had hcd
-            (-orient b c d) (-orient a b d) (orient a b c) (-orient a c d)
-            (by linarith) (by linarith) (le_of_lt h1Pos) (by linarith)
-            (by linarith) (by linarith) (by linarith)
-        have hSubB : (({a, c, d} : Finset Point) : Set Point) ⊆
-            ((({a, b, c, d} : Finset Point).erase b : Finset Point) : Set Point) := by
-          intro y hy
-          have hyF : y ∈ ({a, c, d} : Finset Point) := hy
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hyF
-          change y ∈ ({a, b, c, d} : Finset Point).erase b
-          rw [Finset.mem_erase]
-          rcases hyF with rfl | rfl | rfl
-          · exact ⟨hab, by simp⟩
-          · exact ⟨hbc.symm, by simp⟩
-          · exact ⟨hbd.symm, by simp⟩
-        exact hConv b (by simp) (convexHull_mono hSubB hbMem)
-    · by_contra hNotSame34
-      rcases lt_or_gt_of_ne h4 with h4Neg | h4Pos
-      · have h3Pos : 0 < orient a c d := by
-          rcases lt_or_gt_of_ne h3 with h3Neg | h3P
-          · exfalso; exact hNotSame34 (mul_pos_of_neg_of_neg h3Neg h4Neg)
-          · exact h3P
-        have h2Pos : 0 < orient a b d := by
-          rcases lt_or_gt_of_ne h2 with h2Neg | h2P
-          · exfalso; linarith [hPkt.2.2.2.2.2 ⟨h2Neg, h4Neg⟩]
-          · exact h2P
-        have h1Pos : 0 < orient a b c := by
-          rcases lt_or_gt_of_ne h1 with h1Neg | h1P
-          · exfalso; linarith [(hPkt.2.2.2.2.1 ⟨h1Neg, h4Neg⟩).1]
-          · exact h1P
-        -- c ∈ convexHull {a, b, d} because orient a b d * c = (-orient b c d) * a + orient a c d * b + orient a b c * d!
-        have hcMem : c ∈ convexHull ℝ (({a, b, d} : Finset Point) : Set Point) :=
-          mem_convexHull_triangle_of_pos_syzygy hab had hbd
-            (-orient b c d) (orient a c d) (orient a b c) (orient a b d)
-            (by linarith) (le_of_lt h3Pos) (le_of_lt h1Pos) h2Pos
-            (by linarith) (by linarith) (by linarith)
-        have hSubC : (({a, b, d} : Finset Point) : Set Point) ⊆
-            ((({a, b, c, d} : Finset Point).erase c : Finset Point) : Set Point) := by
-          intro y hy
-          have hyF : y ∈ ({a, b, d} : Finset Point) := hy
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hyF
-          change y ∈ ({a, b, c, d} : Finset Point).erase c
-          rw [Finset.mem_erase]
-          rcases hyF with rfl | rfl | rfl
-          · exact ⟨hac, by simp⟩
-          · exact ⟨hbc, by simp⟩
-          · exact ⟨hcd.symm, by simp⟩
-        exact hConv c (by simp) (convexHull_mono hSubC hcMem)
-      · have h3Neg : orient a c d < 0 := by
-          rcases lt_or_gt_of_ne h3 with h3N | h3Pos
-          · exact h3N
-          · exfalso; exact hNotSame34 (mul_pos h3Pos h4Pos)
-        have h2Neg : orient a b d < 0 := by
-          rcases lt_or_gt_of_ne h2 with h2N | h2Pos
-          · exact h2N
-          · exfalso; linarith [hPkt.2.2.1 ⟨h2Pos, h4Pos⟩]
-        have h1Neg : orient a b c < 0 := by
-          rcases lt_or_gt_of_ne h1 with h1N | h1Pos
-          · exact h1N
-          · exfalso; linarith [(hPkt.2.1 ⟨h1Pos, h4Pos⟩).1]
-        have hcMem : c ∈ convexHull ℝ (({a, b, d} : Finset Point) : Set Point) :=
-          mem_convexHull_triangle_of_pos_syzygy hab had hbd
-            (orient b c d) (-orient a c d) (-orient a b c) (-orient a b d)
-            (le_of_lt h4Pos) (by linarith) (by linarith) (by linarith)
-            (by linarith) (by linarith) (by linarith)
-        have hSubC : (({a, b, d} : Finset Point) : Set Point) ⊆
-            ((({a, b, c, d} : Finset Point).erase c : Finset Point) : Set Point) := by
-          intro y hy
-          have hyF : y ∈ ({a, b, d} : Finset Point) := hy
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hyF
-          change y ∈ ({a, b, c, d} : Finset Point).erase c
-          rw [Finset.mem_erase]
-          rcases hyF with rfl | rfl | rfl
-          · exact ⟨hac, by simp⟩
-          · exact ⟨hbc, by simp⟩
-          · exact ⟨hcd.symm, by simp⟩
-        exact hConv c (by simp) (convexHull_mono hSubC hcMem)
-  · rintro ⟨hSame12, hSame34⟩ p hp hMem
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with hpEq | hpEq | hpEq | hpEq
-    · rw [hpEq] at hMem
-      refine notMem_convexHull_of_linear_sep 1 0 ?_ hMem
-      intro z hz
-      simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton] at hz
-      rcases hz.2 with hzEq | hzEq | hzEq | hzEq
-      · exact absurd hzEq hz.1
-      · rw [hzEq]; linarith
-      · rw [hzEq]; linarith
-      · rw [hzEq]; linarith
-    · rw [hpEq] at hMem
-      have hSub : ((({a, b, c, d} : Finset Point).erase b : Finset Point) : Set Point) ⊆
-          ({a, c, d} : Set Point) := by
-        intro z hz
-        have hzF : z ∈ ({a, b, c, d} : Finset Point).erase b := hz
-        simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton] at hzF
-        rcases hzF.2 with hzEq | hzEq | hzEq | hzEq
-        · rw [hzEq]; simp
-        · exact absurd hzEq hzF.1
-        · rw [hzEq]; simp
-        · rw [hzEq]; simp
-      obtain ⟨wa', wc', wd', hwa', hwc', hwd', _, _, h_adb, h_acb'⟩ :=
-        mem_convexHull_triangle_orient_signs hac had hcd (convexHull_mono hSub hMem)
-      have h2Eq : -orient a b d = -wc' * orient a c d := by
-        linarith [orient_swap_right a b d, h_adb]
-      have h1Eq' : -orient a b c = wd' * orient a c d := by
-        linarith [orient_swap_right a b c, h_acb']
-      have hProdNonpos : orient a b c * orient a b d ≤ 0 := by
-        have hA : orient a b c = -wd' * orient a c d := by linarith
-        have hB : orient a b d = wc' * orient a c d := by linarith
-        rw [hA, hB]
-        have hSq : 0 ≤ (orient a c d) ^ 2 := sq_nonneg _
-        have hProdW : 0 ≤ wd' * wc' := mul_nonneg hwd' hwc'
-        nlinarith
-      linarith
-    · rw [hpEq] at hMem
-      have hSub : ((({a, b, c, d} : Finset Point).erase c : Finset Point) : Set Point) ⊆
-          ({a, b, d} : Set Point) := by
-        intro z hz
-        have hzF : z ∈ ({a, b, c, d} : Finset Point).erase c := hz
-        simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton] at hzF
-        rcases hzF.2 with hzEq | hzEq | hzEq | hzEq
-        · rw [hzEq]; simp
-        · rw [hzEq]; simp
-        · exact absurd hzEq hzF.1
-        · rw [hzEq]; simp
-      obtain ⟨wa, wb, wd, hwa, hwb, hwd, _, h_bdc, h_adc, _⟩ :=
-        mem_convexHull_triangle_orient_signs hab had hbd (convexHull_mono hSub hMem)
-      have h4Eq : -orient b c d = wa * orient a b d := by
-        have hcyc : orient b d c = -orient b c d := orient_swap_right b c d
-        linarith [hcyc, h_bdc]
-      have h3Eq : -orient a c d = -wb * orient a b d := by
-        have hcyc : orient a d c = -orient a c d := orient_swap_right a c d
-        linarith [hcyc, h_adc]
-      have hProdNonpos : orient a c d * orient b c d ≤ 0 := by
-        have hA : orient a c d = wb * orient a b d := by linarith
-        have hB : orient b c d = -wa * orient a b d := by linarith
-        rw [hA, hB]
-        have hSq : 0 ≤ (orient a b d) ^ 2 := sq_nonneg _
-        have hProdW : 0 ≤ wb * wa := mul_nonneg hwb hwa
-        nlinarith
-      linarith
-    · rw [hpEq] at hMem
-      refine notMem_convexHull_of_linear_sep (-1) 0 ?_ hMem
-      intro z hz
-      simp only [Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton] at hz
-      rcases hz.2 with hzEq | hzEq | hzEq | hzEq
-      · rw [hzEq]; linarith
-      · rw [hzEq]; linarith
-      · rw [hzEq]; linarith
-      · exact absurd hzEq hz.1
 
 /-! ## Section C: Abscissa-Separating Shear and Ordered Planar Configurations -/
 
@@ -1426,16 +875,6 @@ lemma IsCapChain.nodup {N : ℕ} {cfg : OrderedPlanarConfig N} {l : List (Fin N)
 
 lemma cupTriple_reflectVertical_iff {N : ℕ} (cfg : OrderedPlanarConfig N) (i j k : Fin N) :
     cfg.reflectVertical.CupTriple i j k ↔ cfg.CapTriple i j k := by
-  unfold OrderedPlanarConfig.CupTriple OrderedPlanarConfig.CapTriple
-    OrderedPlanarConfig.reflectVertical
-  simp only
-  rw [orient_reflect_vertical]
-  constructor
-  · rintro ⟨h1, h2, h3⟩; exact ⟨h1, h2, by linarith⟩
-  · rintro ⟨h1, h2, h3⟩; exact ⟨h1, h2, by linarith⟩
-
-lemma capTriple_reflectVertical_iff {N : ℕ} (cfg : OrderedPlanarConfig N) (i j k : Fin N) :
-    cfg.reflectVertical.CapTriple i j k ↔ cfg.CupTriple i j k := by
   unfold OrderedPlanarConfig.CupTriple OrderedPlanarConfig.CapTriple
     OrderedPlanarConfig.reflectVertical
   simp only
