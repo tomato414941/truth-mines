@@ -206,7 +206,7 @@ private theorem verify_ptsK85 :
     verifyNatSweepCert treeK85 ptsK85 ordsK85 752963 = true := by
   decide
 
-/-- Machine-checked world-record upper bound `cr_bar(K_85) ≤ 752963` (improving `752965` by `-2`). -/
+/-- Machine-checked improved upper bound `cr_bar(K_85) ≤ 752963` (improving `752965` by `-2`). -/
 theorem rectilinearCrossing_K85_le_752963 :
     RectilinearCrossingUpperBound 85 752963 :=
   rectCrossingUpperBound_of_natSweepCert treeK85 ptsK85 ordsK85 752963 verify_ptsK85

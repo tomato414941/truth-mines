@@ -6,41 +6,38 @@ import TruthMines.RectilinearCrossingNumber.WitnessK94
 /-!
 # Named Questions and Frontier for the Rectilinear Crossing Number `cr_bar(K_n)`
 
-Registers three new pure-kernel machine-checked world-record upper bounds on the rectilinear
-crossing number `cr_bar(K_n)` (OEIS A014540) and the corresponding open optimality lower-bound
-questions:
+Exports three pure-kernel machine-checked upper bounds improving the best-known records on the
+rectilinear crossing number `cr_bar(K_n)` (OEIS A014540) together with the corresponding open
+optimality lower-bound questions:
 
-* `cr_bar(K_{74}) ≤ 426,372` (`rectilinearCrossingBound74_proved`, improving `426,381` by `-9`).
-* `cr_bar(K_{85}) ≤ 752,963` (`rectilinearCrossingBound85_proved`, improving `752,965` by `-2`).
-* `cr_bar(K_{94}) ≤ 1,136,549` (`rectilinearCrossingBound94_proved`, improving `1,136,563` by `-14`).
+* `cr_bar(K_{74}) ≤ 426,372` (`rectilinearCrossingBound74_proved`, improving `426,381` by `9`).
+* `cr_bar(K_{85}) ≤ 752,963` (`rectilinearCrossingBound85_proved`, improving `752,965` by `2`).
+* `cr_bar(K_{94}) ≤ 1,136,549` (`rectilinearCrossingBound94_proved`, improving `1,136,563` by `14`).
 -/
 
 namespace TruthMines.RectilinearCrossingNumber
 
-/-- **New Upper Bound (`cr_bar(K_{74}) ≤ 426,372`)**:
+/-- **Improved Upper Bound (`cr_bar(K_{74}) ≤ 426,372`)**:
 there exists a `74`-point general-position planar configuration with at most `426,372`
-rectilinear crossings, improving the previous best-known record `426,381` by `9` crossings. -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_74" "426372" "426381"]
+rectilinear crossings, improving the previous best-known upper bound `426,381` by `9` crossings. -/
 def RectilinearCrossingBound74 : Prop :=
   RectilinearCrossingUpperBound 74 426372
 
 theorem rectilinearCrossingBound74_proved : RectilinearCrossingBound74 :=
   rectilinearCrossing_K74_le_426372
 
-/-- **New Upper Bound (`cr_bar(K_{85}) ≤ 752,963`)**:
+/-- **Improved Upper Bound (`cr_bar(K_{85}) ≤ 752,963`)**:
 there exists an `85`-point general-position planar configuration with at most `752,963`
-rectilinear crossings, improving the previous best-known record `752,965` by `2` crossings. -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_85" "752963" "752965"]
+rectilinear crossings, improving the previous best-known upper bound `752,965` by `2` crossings. -/
 def RectilinearCrossingBound85 : Prop :=
   RectilinearCrossingUpperBound 85 752963
 
 theorem rectilinearCrossingBound85_proved : RectilinearCrossingBound85 :=
   rectilinearCrossing_K85_le_752963
 
-/-- **New Upper Bound (`cr_bar(K_{94}) ≤ 1,136,549`)**:
+/-- **Improved Upper Bound (`cr_bar(K_{94}) ≤ 1,136,549`)**:
 there exists a `94`-point general-position planar configuration with at most `1,136,549`
-rectilinear crossings, improving the previous best-known record `1,136,563` by `14` crossings. -/
-@[open_question, search_keys "rectilinear-crossing-number-kn" "OEIS A014540" "rectilinear crossing number" "K_94" "1136549" "1136563"]
+rectilinear crossings, improving the previous best-known upper bound `1,136,563` by `14` crossings. -/
 def RectilinearCrossingBound94 : Prop :=
   RectilinearCrossingUpperBound 94 1136549
 

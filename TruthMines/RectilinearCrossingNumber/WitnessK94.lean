@@ -224,7 +224,7 @@ private theorem verify_ptsK94 :
     verifyNatSweepCert treeK94 ptsK94 ordsK94 1136549 = true := by
   decide
 
-/-- Machine-checked world-record upper bound `cr_bar(K_94) ≤ 1136549` (improving `1136563` by `-14`). -/
+/-- Machine-checked improved upper bound `cr_bar(K_94) ≤ 1136549` (improving `1136563` by `-14`). -/
 theorem rectilinearCrossing_K94_le_1136549 :
     RectilinearCrossingUpperBound 94 1136549 :=
   rectCrossingUpperBound_of_natSweepCert treeK94 ptsK94 ordsK94 1136549 verify_ptsK94
