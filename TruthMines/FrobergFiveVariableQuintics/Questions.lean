@@ -27,6 +27,8 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
+open TruthMines.Core.ArtinianMinorEngine
+
 /-! ## Settled questions -/
 
 /-- **Fröberg's Conjecture for Equal-Degree Quintics in Five Variables (`n = 5, d = 5`,
@@ -88,7 +90,7 @@ theorem frobergLexicographicBoundAndBoundaryQuinticsAllChar_proved :
   · intro K _ r hr F hF j hprev
     exact froberg_lex_lower_bound_five_quintics hr F hF hprev
   · intro K _ r hbound
-    exact hbound.elim (exists_quintic_witness_of_le_five K)
+    exact hbound.elim (exists_quintic_witness_of_le_5 K)
       (exists_quintic_witness_of_ge_126 K)
 
 /-! ## Open questions -/

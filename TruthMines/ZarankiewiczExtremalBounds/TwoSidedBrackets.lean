@@ -196,7 +196,7 @@ theorem zarankiewicz_lower_of_grid {n target : ℕ} (grid : List (List Bool))
   omega
 
 /-- Explicit `33 × 33` rectangle-free binary witness grid of weight `195`. -/
-def lowerWitnessGridThirtyThree : List (List Bool) := [
+def lowerWitnessGrid33 : List (List Bool) := [
   [false, true, true, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, true, false, false],
   [false, true, false, true, false, false, false, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, true, false, false, false],
   [false, false, false, false, true, true, false, false, false, false, true, false, false, true, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false],
@@ -232,18 +232,18 @@ def lowerWitnessGridThirtyThree : List (List Bool) := [
   [false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, true, false, false, true, false, true, false, false, false, false, false, false, false, false, false, true, false, true]
 ]
 
-theorem zarankiewicz_thirtyThree_lower_witness : ZarankiewiczRectangleFreeLower 33 195 :=
-  zarankiewicz_lower_of_grid lowerWitnessGridThirtyThree rfl
+theorem zarankiewicz_33_lower_witness : ZarankiewiczRectangleFreeLower 33 195 :=
+  zarankiewicz_lower_of_grid lowerWitnessGrid33 rfl
 
 /-- **Certified Two-Sided Zarankiewicz Bracket (`195 ≤ z(33; 2) ≤ 199`)**:
 combines the explicit weight-`195` rectangle-free witness with the new stratified
 Roman–Farkas upper bound `199`. -/
-theorem zarankiewicz_thirtyThree_two_sided_bracket :
+theorem zarankiewicz_33_two_sided_bracket :
     ZarankiewiczRectangleFreeLower 33 195 ∧ ZarankiewiczRectangleFreeUpper 33 199 :=
-  ⟨zarankiewicz_thirtyThree_lower_witness, zarankiewicz_thirtyThree_upper_record⟩
+  ⟨zarankiewicz_33_lower_witness, zarankiewicz_33_upper_record⟩
 
 /-- Explicit `34 × 34` rectangle-free binary witness grid of weight `204`. -/
-def lowerWitnessGridThirtyFour : List (List Bool) := [
+def lowerWitnessGrid34 : List (List Bool) := [
   [false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, true, false, false, false, true, false, true, false, false, false, false, false, true, true, false, false, false],
   [false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, true, false, false, false, false, false, true, true, false, false, false, true, false, false, false, false, false, false, false],
   [false, false, false, true, false, false, false, true, false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, false, true, false, true, false, false, false, false, false],
@@ -280,18 +280,18 @@ def lowerWitnessGridThirtyFour : List (List Bool) := [
   [true, false, false, false, false, false, false, false, true, false, false, false, false, true, false, false, false, false, false, false, false, false, true, false, false, false, false, true, false, false, true, false, false, false]
 ]
 
-theorem zarankiewicz_thirtyFour_lower_witness : ZarankiewiczRectangleFreeLower 34 204 :=
-  zarankiewicz_lower_of_grid lowerWitnessGridThirtyFour rfl
+theorem zarankiewicz_34_lower_witness : ZarankiewiczRectangleFreeLower 34 204 :=
+  zarankiewicz_lower_of_grid lowerWitnessGrid34 rfl
 
 /-- **Certified Two-Sided Zarankiewicz Bracket (`204 ≤ z(34; 2) ≤ 208`)**:
 combines the explicit weight-`204` rectangle-free witness with the new stratified
 Roman–Farkas upper bound `208`. -/
-theorem zarankiewicz_thirtyFour_two_sided_bracket :
+theorem zarankiewicz_34_two_sided_bracket :
     ZarankiewiczRectangleFreeLower 34 204 ∧ ZarankiewiczRectangleFreeUpper 34 208 :=
-  ⟨zarankiewicz_thirtyFour_lower_witness, zarankiewicz_thirtyFour_upper_record⟩
+  ⟨zarankiewicz_34_lower_witness, zarankiewicz_34_upper_record⟩
 
 /-- Explicit `35 × 35` rectangle-free binary witness grid of weight `213`. -/
-def lowerWitnessGridThirtyFive : List (List Bool) := [
+def lowerWitnessGrid35 : List (List Bool) := [
   [false, true, false, false, false, true, false, false, false, false, true, false, false, true, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, true, false, false, false, false],
   [true, false, false, false, false, true, false, false, false, false, false, false, true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true],
   [false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, true, false, true, false, false, false, true, false, false, false, false, false, false, false],
@@ -329,18 +329,18 @@ def lowerWitnessGridThirtyFive : List (List Bool) := [
   [true, false, false, false, true, false, true, false, false, false, true, false, false, false, false, false, false, true, false, false, true, false, false, false, false, false, false, false, false, false, false, false, true, false, false]
 ]
 
-theorem zarankiewicz_thirtyFive_lower_witness : ZarankiewiczRectangleFreeLower 35 213 :=
-  zarankiewicz_lower_of_grid lowerWitnessGridThirtyFive rfl
+theorem zarankiewicz_35_lower_witness : ZarankiewiczRectangleFreeLower 35 213 :=
+  zarankiewicz_lower_of_grid lowerWitnessGrid35 rfl
 
 /-- **Certified Two-Sided Zarankiewicz Bracket (`213 ≤ z(35; 2) ≤ 216`)**:
 combines the explicit weight-`213` rectangle-free witness with the new stratified
 Roman–Farkas upper bound `216`. -/
-theorem zarankiewicz_thirtyFive_two_sided_bracket :
+theorem zarankiewicz_35_two_sided_bracket :
     ZarankiewiczRectangleFreeLower 35 213 ∧ ZarankiewiczRectangleFreeUpper 35 216 :=
-  ⟨zarankiewicz_thirtyFive_lower_witness, zarankiewicz_thirtyFive_upper_record⟩
+  ⟨zarankiewicz_35_lower_witness, zarankiewicz_35_upper_record⟩
 
 /-- Explicit `36 × 36` rectangle-free binary witness grid of weight `221`. -/
-def lowerWitnessGridThirtySix : List (List Bool) := [
+def lowerWitnessGrid36 : List (List Bool) := [
   [false, false, false, true, false, false, false, false, false, false, false, false, false, true, false, false, false, true, false, false, false, false, true, false, false, false, false, false, true, false, false, false, true, false, false, false],
   [false, true, false, true, true, false, false, false, false, false, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false],
   [false, false, true, false, true, false, false, false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, true, false, false, false, true, false, false, false, false, false, false, false],
@@ -379,18 +379,18 @@ def lowerWitnessGridThirtySix : List (List Bool) := [
   [false, false, false, false, false, true, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, true, true, false, false, false, true, false, false]
 ]
 
-theorem zarankiewicz_thirtySix_lower_witness : ZarankiewiczRectangleFreeLower 36 221 :=
-  zarankiewicz_lower_of_grid lowerWitnessGridThirtySix rfl
+theorem zarankiewicz_36_lower_witness : ZarankiewiczRectangleFreeLower 36 221 :=
+  zarankiewicz_lower_of_grid lowerWitnessGrid36 rfl
 
 /-- **Certified Two-Sided Zarankiewicz Bracket (`221 ≤ z(36; 2) ≤ 225`)**:
 combines the explicit weight-`221` rectangle-free witness with the new stratified
 Roman–Farkas upper bound `225`. -/
-theorem zarankiewicz_thirtySix_two_sided_bracket :
+theorem zarankiewicz_36_two_sided_bracket :
     ZarankiewiczRectangleFreeLower 36 221 ∧ ZarankiewiczRectangleFreeUpper 36 225 :=
-  ⟨zarankiewicz_thirtySix_lower_witness, zarankiewicz_thirtySix_upper_record⟩
+  ⟨zarankiewicz_36_lower_witness, zarankiewicz_36_upper_record⟩
 
 /-- Explicit `37 × 37` rectangle-free binary witness grid of weight `228`. -/
-def lowerWitnessGridThirtySeven : List (List Bool) := [
+def lowerWitnessGrid37 : List (List Bool) := [
   [true, true, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, true, false, true],
   [false, true, false, true, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, true, true, false, false, false, false, false, false, true, false, false, false, false, false, true, false, false, false],
   [false, false, false, true, false, false, true, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, true, false, false, true, false, false, false, false],
@@ -430,18 +430,18 @@ def lowerWitnessGridThirtySeven : List (List Bool) := [
   [false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, false, true, true, false, true, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false]
 ]
 
-theorem zarankiewicz_thirtySeven_lower_witness : ZarankiewiczRectangleFreeLower 37 228 :=
-  zarankiewicz_lower_of_grid lowerWitnessGridThirtySeven rfl
+theorem zarankiewicz_37_lower_witness : ZarankiewiczRectangleFreeLower 37 228 :=
+  zarankiewicz_lower_of_grid lowerWitnessGrid37 rfl
 
 /-- **Certified Two-Sided Zarankiewicz Bracket (`228 ≤ z(37; 2) ≤ 235`)**:
 combines the explicit weight-`228` rectangle-free witness with the new stratified
 Roman–Farkas upper bound `235`. -/
-theorem zarankiewicz_thirtySeven_two_sided_bracket :
+theorem zarankiewicz_37_two_sided_bracket :
     ZarankiewiczRectangleFreeLower 37 228 ∧ ZarankiewiczRectangleFreeUpper 37 235 :=
-  ⟨zarankiewicz_thirtySeven_lower_witness, zarankiewicz_thirtySeven_upper_record⟩
+  ⟨zarankiewicz_37_lower_witness, zarankiewicz_37_upper_record⟩
 
 /-- Explicit `38 × 38` rectangle-free binary witness grid of weight `238`. -/
-def lowerWitnessGridThirtyEight : List (List Bool) := [
+def lowerWitnessGrid38 : List (List Bool) := [
   [false, true, false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, true, false, true, false, false],
   [false, false, true, false, false, false, false, false, false, true, false, false, false, true, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, true, false, true, false, false, false, false, false],
   [false, false, false, false, false, false, false, false, false, false, false, true, false, true, false, false, false, true, true, false, false, false, false, true, false, false, false, false, false, true, false, false, false, true, false, false, false, false],
@@ -482,14 +482,14 @@ def lowerWitnessGridThirtyEight : List (List Bool) := [
   [false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, true, false, false, true, false, false, false, true, false, false]
 ]
 
-theorem zarankiewicz_thirtyEight_lower_witness : ZarankiewiczRectangleFreeLower 38 238 :=
-  zarankiewicz_lower_of_grid lowerWitnessGridThirtyEight rfl
+theorem zarankiewicz_38_lower_witness : ZarankiewiczRectangleFreeLower 38 238 :=
+  zarankiewicz_lower_of_grid lowerWitnessGrid38 rfl
 
 /-- **Certified Two-Sided Zarankiewicz Bracket (`238 ≤ z(38; 2) ≤ 246`)**:
 combines the explicit weight-`238` rectangle-free witness with the new stratified
 Roman–Farkas upper bound `246`. -/
-theorem zarankiewicz_thirtyEight_two_sided_bracket :
+theorem zarankiewicz_38_two_sided_bracket :
     ZarankiewiczRectangleFreeLower 38 238 ∧ ZarankiewiczRectangleFreeUpper 38 246 :=
-  ⟨zarankiewicz_thirtyEight_lower_witness, zarankiewicz_thirtyEight_upper_record⟩
+  ⟨zarankiewicz_38_lower_witness, zarankiewicz_38_upper_record⟩
 
 end TruthMines.ZarankiewiczExtremalBounds

@@ -51,43 +51,43 @@ private def redCode (c : Fin 729) := Hill.pred 4 c || Hill.pred 5 c
 private def blueCode (c : Fin 729) := Hill.pred 7 c || Hill.pred 8 c
 private def extraCode (c : Fin 729) := Hill.pred 1 c || Hill.pred 2 c
 
-def red := liftSix redCode
-def blue := liftSix blueCode
-def extra := liftSix extraCode
+def red := lift6 redCode
+def blue := lift6 blueCode
+def extra := lift6 extraCode
 
-theorem red_card : red.card = 55 := by rw [red, card_liftSix]; decide
-theorem blue_card : blue.card = 57 := by rw [blue, card_liftSix]; decide
-theorem extra_card : extra.card = 42 := by rw [extra, card_liftSix]; decide
+theorem red_card : red.card = 55 := by rw [red, card_lift6]; decide
+theorem blue_card : blue.card = 57 := by rw [blue, card_lift6]; decide
+theorem extra_card : extra.card = 42 := by rw [extra, card_lift6]; decide
 
-theorem red_blue : Disjoint red blue := disjoint_liftSix (by decide)
-theorem red_extra : Disjoint red extra := disjoint_liftSix (by decide)
-theorem blue_extra : Disjoint blue extra := disjoint_liftSix (by decide)
+theorem red_blue : Disjoint red blue := disjoint_lift6 (by decide)
+theorem red_extra : Disjoint red extra := disjoint_lift6 (by decide)
+theorem blue_extra : Disjoint blue extra := disjoint_lift6 (by decide)
 
 theorem partition : red ∪ blue = hillCap := by
-  have check : allSix (fun c =>
+  have check : all6 (fun c =>
       (redCode c || blueCode c) == (predHillSparse c || predEvenCube c)) = true := by decide
-  rw [red, blue, union_liftSix, hillCap, hillSparseSet, evenCubeSet, union_liftSix]
-  exact congrArg liftSix (funext fun c => eq_of_beq ((allSix_eq_true_iff _).mp check c))
+  rw [red, blue, union_lift6, hillCap, hillSparseSet, evenCubeSet, union_lift6]
+  exact congrArg lift6 (funext fun c => eq_of_beq ((all6_eq_true_iff _).mp check c))
 
 def checkSecants (p q : Fin 729 → Bool) : Bool :=
-  (collectSix p).all fun a =>
-    (collectSix p).all fun b => a == b || !(q (negSumSix a b))
+  (collect6 p).all fun a =>
+    (collect6 p).all fun b => a == b || !(q (negSum6 a b))
 
 lemma third_code {x y z : TernarySpace 6} (hs : x + y + z = 0) :
-    negSumSix (encodeSix x) (encodeSix y) = encodeSix z := by
-  apply decodeSix_injective
-  rw [decodeSix_negSumSix, decodeSix_encodeSix, decodeSix_encodeSix, decodeSix_encodeSix]
+    negSum6 (encode6 x) (encode6 y) = encode6 z := by
+  apply decode6_injective
+  rw [decode6_negSum6, decode6_encode6, decode6_encode6, decode6_encode6]
   exact (eq_neg_of_add_eq_zero_right hs).symm
 
 theorem checkSecants_sound {p q : Fin 729 → Bool} (h : checkSecants p q = true)
-    {x y z : TernarySpace 6} (hx : x ∈ liftSix p) (hy : y ∈ liftSix p)
-    (hz : z ∈ liftSix q) (hs : x + y + z = 0) : x = y := by
-  have hx' := mem_collectSix.mpr (mem_liftSix.mp hx)
-  have hy' := mem_collectSix.mpr (mem_liftSix.mp hy)
+    {x y z : TernarySpace 6} (hx : x ∈ lift6 p) (hy : y ∈ lift6 p)
+    (hz : z ∈ lift6 q) (hs : x + y + z = 0) : x = y := by
+  have hx' := mem_collect6.mpr (mem_lift6.mp hx)
+  have hy' := mem_collect6.mpr (mem_lift6.mp hy)
   have hxy := List.all_eq_true.mp (List.all_eq_true.mp h _ hx') _ hy'
-  rw [third_code hs, mem_liftSix.mp hz] at hxy
-  have hc : encodeSix x = encodeSix y := by simpa using hxy
-  exact Function.LeftInverse.injective decodeSix_encodeSix hc
+  rw [third_code hs, mem_lift6.mp hz] at hxy
+  have hc : encode6 x = encode6 y := by simpa using hxy
+  exact Function.LeftInverse.injective decode6_encode6 hc
 
 set_option maxHeartbeats 2000000 in
 theorem extra_cap : IsCapSet extra := by
@@ -97,8 +97,8 @@ theorem extra_cap : IsCapSet extra := by
   exact ⟨rfl, (ternarySpace_eq_of_two_add_eq_zero hs).symm⟩
 
 private theorem avoid {p : Fin 729 → Bool} (h : checkSecants p extraCode = true)
-    (hd : Disjoint (liftSix p) extra) :
-    ∀ x ∈ liftSix p, ∀ y ∈ liftSix p, ∀ z ∈ extra, x + y + z ≠ 0 := by
+    (hd : Disjoint (lift6 p) extra) :
+    ∀ x ∈ lift6 p, ∀ y ∈ lift6 p, ∀ z ∈ extra, x + y + z ≠ 0 := by
   intro x hx y hy z hz hs
   obtain rfl := checkSecants_sound h hx hy hz hs
   obtain rfl := ternarySpace_eq_of_two_add_eq_zero hs

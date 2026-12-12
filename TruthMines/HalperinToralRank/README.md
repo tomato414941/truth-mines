@@ -13,7 +13,7 @@ $b = \binom{2s}{2} + m + s$, and $u = \frac{k(k^2 - 1)}{3} + 2(m + s)$:
 - **`stabilizer_of_subspaceP_eq_scalar`** (`Stabilizer.lean`): The infinitesimal linear stabilizer
   in $\operatorname{End}_{\mathbb{Q}}(L)$ ($L = V^*$) of the $b$-dimensional 2-form subspace
   $P \subseteq \Lambda^2 L$ consists solely of scalar endomorphisms $\lambda I_L$.
-- **`HalperinLie.nilpotencyLength_eq_three`**, **`HalperinLie.finrank_center_eq`**,
+- **`HalperinLie.nilpotencyLength_eq_3`**, **`HalperinLie.finrank_center_eq`**,
   **`HalperinLie.indecomposable`**, and **`HalperinLie.lieDerivation_rigidity`** (`LieAlgebra.lean`):
   `HalperinLie s m` is an indecomposable 3-step nilpotent rational Lie algebra with
   $\dim_{\mathbb{Q}} Z(\mathfrak{g}) = w - b + u$, and every derivation acts as
@@ -22,7 +22,7 @@ $b = \binom{2s}{2} + m + s$, and $u = \frac{k(k^2 - 1)}{3} + 2(m + s)$:
   $\mathbb{Z}^r$-multigrading $G$ of `HalperinLie s m` ($r \ge 0$) has Laurent Euler polynomial
   $\ell_1$ norm equal to either $0$ (when $G$ is trivial) or $\|p_0\|_1$, where
   $p_0(T) = (1 - T)^n (1 - T^2)^w (1 - T^3)^u$.
-- **`lieMultigrading_deficit_five_fifteen`** (`ParsevalDeficit.lean`): At $(s, m) = (5, 15)$
+- **`lieMultigrading_deficit_5_15`** (`ParsevalDeficit.lean`): At $(s, m) = (5, 15)$
   ($\dim_{\mathbb{Q}} Z(\mathfrak{g}) = 1085$), every internal Lie $\mathbb{Z}^r$-multigrading $G$
   satisfies $\|p_G\|_1 < 2^{\dim_{\mathbb{Q}} Z(\mathfrak{g})}$, answering the multigrading
   question of Ames, Cagliero, and Cruz (`arXiv:1208.6588v3`) in the negative.
@@ -31,7 +31,7 @@ $b = \binom{2s}{2} + m + s$, and $u = \frac{k(k^2 - 1)}{3} + 2(m + s)$:
   satisfies $\|p_G\|_1 \le \exp(-(1/800) z)\, 2^z$ where $z = \dim_{\mathbb{Q}} Z(\mathfrak{g})$.
 - **`cdgaDiff_comp_cdgaDiff`**, **`cdgaDiff_mul`**, **`cdgaDeg_simply_connected`**,
   **`cdgaDiff_mem_wordFiltration`**, **`topTrace_cdgaDiff_eq_zero`**,
-  **`poincarePairing_nondegenerate`**, **`odd_formalDim_sub_center_five_fifteen`**, and
+  **`poincarePairing_nondegenerate`**, **`odd_formalDim_sub_center_5_15`**, and
   **`odd_formalDim_sub_center_infinite_family`** (`ExteriorCDGA.lean`): Complete construction of the
   simply connected minimal Sullivan rational exterior Poincaré CDGA `HalperinCDGA s m` with odd
   generators in degrees $(3, 5, 7)$ and formal dimension $3n + 5w + 7u$, including the algebraic
@@ -39,7 +39,7 @@ $b = \binom{2s}{2} + m + s$, and $u = \frac{k(k^2 - 1)}{3} + 2(m + s)$:
   at $(5, 15)$ and along $(h^2, 4h^3 - h^2)$ for all odd $h \ge 3$ (excluding the external
   smooth-manifold realization theorem Proposition 2.7 of Amann and Zoller, `arXiv:1910.04746v2`).
 - **`cdgaEulerPoly_norm_le_finrank_cohomology`**, **`cdgaMultigrading_induces_lieMultigrading`**,
-  **`cdgaMultigrading_deficit_five_fifteen`**, and
+  **`cdgaMultigrading_deficit_5_15`**, and
   **`infinite_family_cdgaMultigrading_exponential_deficit`** (`SullivanMultigrading.lean`): Graded
   Euler–Poincaré cohomology Betti lower bound $\|p_{G_C}\|_1 \le \dim_{\mathbb{Q}} H^*(C, d)$ and
   augmentation-filtration contraction transfer of every compatible $\mathbb{Z}^r$-multigrading on

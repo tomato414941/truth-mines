@@ -119,7 +119,7 @@ private lemma cos_ge_sextic {x : ℝ} (hx : 0 ≤ x) :
     (by simp) x hx
   linarith
 
-private lemma arccos_ten_thirteenths_gt :
+private lemma arccos_10_div_13_gt :
     (69315 / 100000 : ℝ) < Real.arccos (10 / 13) := by
   have hcos_gt : (10 / 13 : ℝ) < Real.cos (69315 / 100000) := by
     have hsext := cos_ge_sextic (x := (69315 / 100000 : ℝ)) (by norm_num)
@@ -136,7 +136,7 @@ private lemma arccos_ten_thirteenths_gt :
   rw [Real.cos_arccos (by norm_num) (by norm_num)] at hmono
   linarith
 
-private lemma arccos_ten_thirteenths_lt :
+private lemma arccos_10_div_13_lt :
     Real.arccos (10 / 13) < (7 / 10 : ℝ) := by
   have hcos_lt : Real.cos (7 / 10 : ℝ) < (10 / 13 : ℝ) := by
     have hquart := cos_le_quartic (x := (7 / 10 : ℝ)) (by norm_num)
@@ -168,7 +168,7 @@ theorem half_add_inv_pi_le_krzyzBoundExact :
   unfold krzyzBoundExact
   have hpi : 0 < Real.pi := Real.pi_pos
   have hpi_gt_three : (3 : ℝ) < Real.pi := Real.pi_gt_three
-  have harc : Real.arccos (10 / 13) < 7 / 10 := arccos_ten_thirteenths_lt
+  have harc : Real.arccos (10 / 13) < 7 / 10 := arccos_10_div_13_lt
   have hsq : (8 : ℝ) < Real.sqrt 69 := by
     rw [Real.lt_sqrt (by norm_num)]
     norm_num
@@ -197,7 +197,7 @@ theorem krzyzBoundExact_lt_rat : krzyzBoundExact < (krzyzBoundRat : ℝ) := by
   push_cast
   have hpi : 0 < Real.pi := Real.pi_pos
   have hpi_gt : (3.141592 : ℝ) < Real.pi := Real.pi_gt_d6
-  have harc : (69315 / 100000 : ℝ) < Real.arccos (10 / 13) := arccos_ten_thirteenths_gt
+  have harc : (69315 / 100000 : ℝ) < Real.arccos (10 / 13) := arccos_10_div_13_gt
   have hsq : Real.sqrt 69 < 830663 / 100000 := by
     rw [Real.sqrt_lt' (by norm_num)]
     norm_num

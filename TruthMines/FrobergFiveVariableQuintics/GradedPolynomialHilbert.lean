@@ -1,11 +1,4 @@
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.RankNullity
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import TruthMines.Core.ArtinianMinorEngine
 
 /-!
 # Graded Hilbert Functions, Macaulay Maps, and the Two-Step Koszul Fröberg Bound
@@ -20,7 +13,7 @@ This module develops the graded Hilbert-function framework on the five-variable 
 3. **Upward surjectivity and downward injectivity propagation**: surjectivity at `q + 1` forces
    `quotientHilbertFunc F j = 0` for all `j ≥ q + 1`, while injectivity at `q` forces injectivity at
    all `5 ≤ j ≤ q` and across every generator prefix.
-4. **Formal power-series identity and unconditional Fröberg lexicographic lower bound**: for all
+4. **Unconditional Fröberg lexicographic lower bound**: for all
    `r ≥ 6` and every field `K` of arbitrary characteristic `char(K) ≥ 0`, every `r`-tuple of
    homogeneous quintics satisfies `H_{S/I} ⪰_lex H^{Fr}_{5, 5, r}` via triangular injectivity of the
    two-step Koszul syzygy differential in degrees `j ≤ 12 < 15 = 3 · 5`.
@@ -30,23 +23,10 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
+open TruthMines.Core.ArtinianMinorEngine
+
 open MvPolynomial Module
 open scoped BigOperators
-
-/-! ## Computable Fröberg Power-Series Coefficients and Truncated Hilbert Function -/
-
-/-- The `j`-th coefficient of `(1 - t^d)^r / (1 - t)^n` (`d ≥ 1, n ≥ 1`). -/
-def frobergUntruncatedCoeff (n d r j : ℕ) : ℤ :=
-  ∑ i ∈ Finset.range (j / d + 1),
-    (-1 : ℤ) ^ i * (Nat.choose r i : ℤ) * (Nat.choose (j - i * d + (n - 1)) (n - 1) : ℤ)
-
-/-- Fröberg's predicted Hilbert function `[(1 - t^d)^r / (1 - t)^n]_+`: equals the `j`-th
-coefficient of `(1 - t^d)^r / (1 - t)^n` while all coefficients up to degree `j` are strictly
-positive, and `0` from the first non-positive coefficient onward. -/
-def frobergPredictedHilbert (n d r j : ℕ) : ℕ :=
-  if ∀ m ≤ j, 0 < frobergUntruncatedCoeff n d r m then
-    (frobergUntruncatedCoeff n d r j).toNat
-  else 0
 
 theorem frobergPredictedHilbert_of_lt_five (r : ℕ) {j : ℕ} (hj : j < 5) :
     frobergPredictedHilbert 5 5 r j = Nat.choose (j + 4) 4 := by
@@ -99,204 +79,7 @@ theorem frobergPredictedHilbert_five_eq_zero_of_ge_13 {r j : ℕ} (hr : 6 ≤ r)
       omega
   · rfl
 
-/-- Formal power-series verification in `PowerSeries ℤ`: `(1 - X^d)^r * ∑_{k ≥ 0} C(k+n-1, n-1) X^k`
-has `j`-th coefficient `frobergUntruncatedCoeff n d r j` for all `d ≥ 1`. -/
-theorem coeff_powerSeries_eq_frobergUntruncatedCoeff (n d r j : ℕ) (hd : 1 ≤ d) :
-    PowerSeries.coeff j
-      ((1 - (PowerSeries.X : PowerSeries ℤ) ^ d) ^ r *
-        PowerSeries.mk (fun k => (Nat.choose (k + (n - 1)) (n - 1) : ℤ))) =
-      frobergUntruncatedCoeff n d r j := by
-  have hbinom :
-      (1 - (PowerSeries.X : PowerSeries ℤ) ^ d) ^ r =
-        ∑ i ∈ Finset.range (r + 1),
-          PowerSeries.C ((-1 : ℤ) ^ i * (Nat.choose r i : ℤ)) *
-            ((PowerSeries.X : PowerSeries ℤ) ^ (i * d)) := by
-    rw [sub_eq_add_neg, add_comm, add_pow]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [one_pow, mul_one, neg_pow, ← pow_mul, mul_comm d i]
-    have hcast : ((Nat.choose r i : ℕ) : PowerSeries ℤ) = PowerSeries.C (Nat.choose r i : ℤ) := by
-      simp
-    have hsign : ((-1 : PowerSeries ℤ) ^ i) = PowerSeries.C ((-1 : ℤ) ^ i) := by
-      simp [map_pow, map_neg, map_one]
-    rw [hcast, hsign, map_mul]
-    ring
-  rw [hbinom, Finset.sum_mul, map_sum]
-  have hterm : ∀ i : ℕ,
-      PowerSeries.coeff j
-        ((PowerSeries.C ((-1 : ℤ) ^ i * (Nat.choose r i : ℤ)) *
-            ((PowerSeries.X : PowerSeries ℤ) ^ (i * d))) *
-          PowerSeries.mk (fun k => (Nat.choose (k + (n - 1)) (n - 1) : ℤ))) =
-        if i ≤ j / d then
-          (-1 : ℤ) ^ i * (Nat.choose r i : ℤ) * (Nat.choose (j - i * d + (n - 1)) (n - 1) : ℤ)
-        else 0 := by
-    intro i
-    rw [mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
-    have hiff : i * d ≤ j ↔ i ≤ j / d := by
-      rw [mul_comm, Nat.le_div_iff_mul_le (by omega), mul_comm]
-    by_cases hij : i * d ≤ j
-    · have hij' : i ≤ j / d := hiff.mp hij
-      rw [ite_eq_left_of_eq_true _ _ (eq_true hij), ite_eq_left_of_eq_true _ _ (eq_true hij')]
-      simp [mul_assoc]
-    · have hij' : ¬ i ≤ j / d := fun h => hij (hiff.mpr h)
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hij), ite_eq_right_of_eq_false _ _ (eq_false hij')]
-      simp
-  simp_rw [hterm]
-  unfold frobergUntruncatedCoeff
-  by_cases hrj : j / d ≤ r
-  · rw [← Finset.sum_filter]
-    have hfilt : (Finset.range (r + 1)).filter (fun i => i ≤ j / d) = Finset.range (j / d + 1) := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_range]
-      omega
-    rw [hfilt]
-  · have hleft :
-        (∑ x ∈ Finset.range (r + 1),
-          if x ≤ j / d then
-            (-1 : ℤ) ^ x * (Nat.choose r x : ℤ) * (Nat.choose (j - x * d + (n - 1)) (n - 1) : ℤ)
-          else 0) =
-        ∑ x ∈ Finset.range (r + 1),
-          (-1 : ℤ) ^ x * (Nat.choose r x : ℤ) * (Nat.choose (j - x * d + (n - 1)) (n - 1) : ℤ) := by
-      refine Finset.sum_congr rfl fun x hx => ?_
-      rw [Finset.mem_range] at hx
-      have hxle : x ≤ j / d := by omega
-      exact ite_eq_left_of_eq_true _ _ (eq_true hxle)
-    rw [hleft]
-    refine Finset.sum_subset (Finset.range_mono (by omega)) fun x hx hnx => ?_
-    rw [Finset.mem_range] at hx hnx
-    have hgt : r < x := by omega
-    simp [Nat.choose_eq_zero_of_lt hgt]
-
-/-! ## Finite Enumeration and Cardinality of Homogeneous Exponent Tuples -/
-
-/-- Prepend embedding `(Fin m → ℕ) ↪ (Fin (m + 1) → ℕ)` with fixed head `a`. -/
-def consNatEmb (m a : ℕ) : (Fin m → ℕ) ↪ (Fin (m + 1) → ℕ) where
-  toFun t := Fin.cons (α := fun _ => ℕ) a t
-  inj' t₁ t₂ h := by
-    funext i
-    have := congrFun h i.succ
-    simpa using this
-
-@[simp]
-theorem consNatEmb_apply (m a : ℕ) (t : Fin m → ℕ) :
-    consNatEmb m a t = Fin.cons (α := fun _ => ℕ) a t := rfl
-
-/-- Set of multi-indices `(d : Fin m → ℕ)` summing to `j`, constructed recursively as a `Finset`. -/
-def tupleSumFinset : (m j : ℕ) → Finset (Fin m → ℕ)
-  | 0, 0 => {Fin.elim0}
-  | 0, _ + 1 => ∅
-  | m + 1, j =>
-    (Finset.range (j + 1)).biUnion fun a =>
-      (tupleSumFinset m (j - a)).map (consNatEmb m a)
-
-theorem mem_tupleSumFinset {m j : ℕ} (v : Fin m → ℕ) :
-    v ∈ tupleSumFinset m j ↔ ∑ i : Fin m, v i = j := by
-  induction m generalizing j with
-  | zero =>
-    cases j with
-    | zero =>
-      simp only [tupleSumFinset, Finset.mem_singleton, Finset.univ_eq_empty, Finset.sum_empty,
-        iff_true]
-      funext i
-      exact i.elim0
-    | succ j =>
-      simp [tupleSumFinset]
-  | succ m ih =>
-    simp only [tupleSumFinset, Finset.mem_biUnion, Finset.mem_range, Finset.mem_map]
-    constructor
-    · rintro ⟨a, ha, t, ht, rfl⟩
-      rw [ih] at ht
-      rw [Fin.sum_univ_succ]
-      simp only [consNatEmb_apply, Fin.cons_zero, Fin.cons_succ, ht]
-      omega
-    · intro hsum
-      rw [Fin.sum_univ_succ] at hsum
-      refine ⟨v 0, by omega, fun i => v i.succ, ?_, ?_⟩
-      · rw [ih]
-        omega
-      · funext i
-        refine Fin.cases ?_ ?_ i
-        · simp
-        · intro k
-          simp
-
-private theorem sum_range_choose_sub (m j : ℕ) :
-    ∑ a ∈ Finset.range (j + 1), Nat.choose (j - a + m) m = Nat.choose (j + (m + 1)) (m + 1) := by
-  induction j with
-  | zero =>
-    simp
-  | succ j ih =>
-    rw [Finset.sum_range_succ']
-    simp only [Nat.sub_zero]
-    have hshift :
-        (∑ k ∈ Finset.range (j + 1), Nat.choose (j + 1 - (k + 1) + m) m) =
-          ∑ k ∈ Finset.range (j + 1), Nat.choose (j - k + m) m := by
-      refine Finset.sum_congr rfl fun k _ => ?_
-      congr 2
-      omega
-    rw [hshift, ih, add_comm]
-    have h1 : j + 1 + m = j + m + 1 := by omega
-    have h2 : j + (m + 1) = j + m + 1 := by omega
-    have h3 : j + 1 + (m + 1) = (j + m + 1) + 1 := by omega
-    rw [h1, h2, h3]
-    exact Nat.choose_succ_succ (j + m + 1) m
-
-theorem card_tupleSumFinset (m j : ℕ) :
-    (tupleSumFinset (m + 1) j).card = Nat.choose (j + m) m := by
-  induction m generalizing j with
-  | zero =>
-    simp only [tupleSumFinset, Nat.add_zero, Nat.choose_zero_right]
-    rw [Finset.card_biUnion]
-    · have hterm : ∀ a ∈ Finset.range (j + 1),
-          ((tupleSumFinset 0 (j - a)).map (consNatEmb 0 a)).card = if a = j then 1 else 0 := by
-        intro a ha
-        rw [Finset.mem_range] at ha
-        rw [Finset.card_map]
-        by_cases haj : a = j
-        · subst haj
-          simp [tupleSumFinset]
-        · obtain ⟨k, hk⟩ : ∃ k, j - a = k + 1 := ⟨j - a - 1, by omega⟩
-          rw [hk]
-          simp [tupleSumFinset, haj]
-      rw [Finset.sum_congr rfl hterm]
-      simp
-    · intro a _ b _ hab
-      change Disjoint ((tupleSumFinset 0 (j - a)).map (consNatEmb 0 a))
-        ((tupleSumFinset 0 (j - b)).map (consNatEmb 0 b))
-      rw [Finset.disjoint_left]
-      intro v hva hvb
-      simp only [Finset.mem_map] at hva hvb
-      rcases hva with ⟨ta, _, rfl⟩
-      rcases hvb with ⟨tb, _, hcons⟩
-      have := congrFun hcons 0
-      simp only [consNatEmb_apply, Fin.cons_zero] at this
-      exact hab this.symm
-  | succ m ih =>
-    have hcard :
-        (tupleSumFinset (m + 2) j).card =
-          ∑ a ∈ Finset.range (j + 1), (tupleSumFinset (m + 1) (j - a)).card := by
-      unfold tupleSumFinset
-      rw [Finset.card_biUnion]
-      · refine Finset.sum_congr rfl fun a _ => Finset.card_map _
-      · intro a _ b _ hab
-        change Disjoint ((tupleSumFinset (m + 1) (j - a)).map (consNatEmb (m + 1) a))
-          ((tupleSumFinset (m + 1) (j - b)).map (consNatEmb (m + 1) b))
-        rw [Finset.disjoint_left]
-        intro v hva hvb
-        simp only [Finset.mem_map] at hva hvb
-        rcases hva with ⟨ta, _, rfl⟩
-        rcases hvb with ⟨tb, _, hcons⟩
-        have := congrFun hcons 0
-        simp only [consNatEmb_apply, Fin.cons_zero] at this
-        exact hab this.symm
-    rw [hcard]
-    simp_rw [ih]
-    exact sum_range_choose_sub m j
-
 noncomputable section
-
-/-- Canonical equivalence `(Fin m →₀ ℕ) ≃ (Fin m → ℕ)`. -/
-def finsuppEquivFun (m : ℕ) : (Fin m →₀ ℕ) ≃ (Fin m → ℕ) :=
-  Finsupp.equivFunOnFinite
 
 /-- `Finset` of exponent multi-indices in `Fin 5 →₀ ℕ` of total degree `j`. -/
 def homogExponents5 (j : ℕ) : Finset (Fin 5 →₀ ℕ) :=
@@ -670,75 +453,6 @@ theorem macaulayMap_injective_propagate {K : Type*} [Field K] {r' r j q : ℕ}
   exact sub_eq_zero.mp hsub_i
 
 /-! ## Two-Step Koszul Syzygy Map and Unconditional Lexicographic Lower Bound (`r ≥ 6`) -/
-
-/-- Strictly ordered index pairs `(a, b) ∈ Fin r × Fin r` with `a < b`. -/
-def koszulPairs (r : ℕ) : Finset (Fin r × Fin r) :=
-  (Finset.univ : Finset (Fin r × Fin r)).filter fun p => p.1 < p.2
-
-theorem card_koszulPairs (r : ℕ) : (koszulPairs r).card = Nat.choose r 2 := by
-  induction r with
-  | zero =>
-    simp [koszulPairs]
-  | succ r ih =>
-    have hpart :
-        (koszulPairs (r + 1)).card =
-          ((koszulPairs (r + 1)).filter (fun p => p.2 ≠ Fin.last r)).card +
-            ((koszulPairs (r + 1)).filter (fun p => p.2 = Fin.last r)).card := by
-      rw [← Finset.card_union_of_disjoint]
-      · congr 1
-        ext p
-        simp only [Finset.mem_union, Finset.mem_filter]
-        tauto
-      · rw [Finset.disjoint_left]
-        intro p h1 h2
-        simp only [Finset.mem_filter] at h1 h2
-        exact h1.2 h2.2
-    have h1 : ((koszulPairs (r + 1)).filter (fun p => p.2 ≠ Fin.last r)).card =
-        (koszulPairs r).card := by
-      symm
-      refine Finset.card_bij (fun (p : Fin r × Fin r) _ => (p.1.castSucc, p.2.castSucc))
-        (fun p hp => ?_) (fun p₁ _ p₂ _ h => ?_) (fun q hq => ?_)
-      · simp only [koszulPairs, Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
-        refine ⟨Fin.castSucc_lt_castSucc_iff.mpr hp, ?_⟩
-        intro heq
-        have := congrArg Fin.val heq
-        simp at this
-        omega
-      · cases p₁; cases p₂
-        have h1' := congrArg (fun x => x.1.1) h
-        have h2' := congrArg (fun x => x.2.1) h
-        ext
-        · exact h1'
-        · exact h2'
-      · simp only [koszulPairs, Finset.mem_filter, Finset.mem_univ, true_and] at hq
-        have hlt2 : q.2.1 < r := by
-          have := q.2.isLt
-          have hne : q.2.1 ≠ r := fun h => hq.2 (Fin.ext h)
-          omega
-        have hq12 : q.1.1 < q.2.1 := hq.1
-        have hlt1 : q.1.1 < r := lt_trans hq12 hlt2
-        refine ⟨(⟨q.1.1, hlt1⟩, ⟨q.2.1, hlt2⟩), ?_, ?_⟩
-        · simp only [koszulPairs, Finset.mem_filter, Finset.mem_univ, true_and]
-          exact hq12
-        · ext <;> rfl
-    have h2 : ((koszulPairs (r + 1)).filter (fun p => p.2 = Fin.last r)).card = r := by
-      refine Eq.trans ?_ (Finset.card_fin r)
-      symm
-      refine Finset.card_bij (fun (a : Fin r) _ => (a.castSucc, Fin.last r))
-        (fun a _ => ?_) (fun a₁ _ a₂ _ h => ?_) (fun q hq => ?_)
-      · simp [koszulPairs, Fin.castSucc_lt_last a]
-      · exact Fin.ext (congrArg (fun x => x.1.1) h)
-      · simp only [koszulPairs, Finset.mem_filter, Finset.mem_univ, true_and] at hq
-        have hlt1 : q.1.1 < r := by
-          have hq12 : q.1.1 < q.2.1 := hq.1
-          have hq2 : q.2.1 = r := congrArg Fin.val hq.2
-          omega
-        exact ⟨⟨q.1.1, hlt1⟩, Finset.mem_univ _, Prod.ext (Fin.ext rfl) hq.2.symm⟩
-    rw [hpart, h1, h2, ih]
-    have hchoose1 : r = Nat.choose r 1 := (Nat.choose_one_right r).symm
-    nth_rw 2 [hchoose1]
-    rw [add_comm (Nat.choose r 2) (Nat.choose r 1)]
-    exact (Nat.choose_succ_succ r 1).symm
 
 /-- The second Koszul differential `∂_2 : (koszulPairs r → S_{j-10}) →ₗ[K] (Fin r → S_{j-5})`,
 sending `g` to `b ↦ ∑_{a < b} g(a, b) F_a - ∑_{b < c} g(b, c) F_c`. -/

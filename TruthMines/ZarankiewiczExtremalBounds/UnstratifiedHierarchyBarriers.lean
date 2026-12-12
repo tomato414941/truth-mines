@@ -177,7 +177,7 @@ theorem isValidUnstratifiedFlow_of_check {n T K : ℕ} {w : UnstratifiedFlowWitn
   · intro j hj; exact h10 j (mem_range.mp hj)
 
 /-- Explicit integer solution to the unstratified coupled neighborhood-load system at `(n = 33, T = 201)`. -/
-def unstratifiedWitnessThirtyThree : UnstratifiedFlowWitness :=
+def unstratifiedWitness33 : UnstratifiedFlowWitness :=
   { nr := [0, 0, 0, 0, 1, 5, 18, 8, 1, 0, 0, 0, 0, 0, 0], nc := [0, 0, 0, 0, 0, 7, 17, 8, 1, 0, 0, 0, 0, 0, 0], flow := [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -196,16 +196,16 @@ def unstratifiedWitnessThirtyThree : UnstratifiedFlowWitness :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ] }
 
-theorem unstratified_barrier_thirtyThree :
-    IsValidUnstratifiedFlow 33 201 15 unstratifiedWitnessThirtyThree ∧
+theorem unstratified_barrier_33 :
+    IsValidUnstratifiedFlow 33 201 15 unstratifiedWitness33 ∧
       ¬∃ M : BinaryMatrix 33, RectangleFree M ∧ totalOnes M = 201 := by
   refine ⟨isValidUnstratifiedFlow_of_check rfl, ?_⟩
   rintro ⟨M, hM, hT⟩
-  have hub := zarankiewicz_thirtyThree_upper_record M hM
+  have hub := zarankiewicz_33_upper_record M hM
   omega
 
 /-- Explicit integer solution to the unstratified coupled neighborhood-load system at `(n = 34, T = 210)`. -/
-def unstratifiedWitnessThirtyFour : UnstratifiedFlowWitness :=
+def unstratifiedWitness34 : UnstratifiedFlowWitness :=
   { nr := [0, 0, 0, 0, 0, 9, 13, 9, 3, 0, 0, 0, 0, 0, 0], nc := [0, 0, 0, 0, 0, 9, 13, 9, 3, 0, 0, 0, 0, 0, 0], flow := [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -224,16 +224,16 @@ def unstratifiedWitnessThirtyFour : UnstratifiedFlowWitness :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ] }
 
-theorem unstratified_barrier_thirtyFour :
-    IsValidUnstratifiedFlow 34 210 15 unstratifiedWitnessThirtyFour ∧
+theorem unstratified_barrier_34 :
+    IsValidUnstratifiedFlow 34 210 15 unstratifiedWitness34 ∧
       ¬∃ M : BinaryMatrix 34, RectangleFree M ∧ totalOnes M = 210 := by
   refine ⟨isValidUnstratifiedFlow_of_check rfl, ?_⟩
   rintro ⟨M, hM, hT⟩
-  have hub := zarankiewicz_thirtyFour_upper_record M hM
+  have hub := zarankiewicz_34_upper_record M hM
   omega
 
 /-- Explicit integer solution to the unstratified coupled neighborhood-load system at `(n = 35, T = 220)`. -/
-def unstratifiedWitnessThirtyFive : UnstratifiedFlowWitness :=
+def unstratifiedWitness35 : UnstratifiedFlowWitness :=
   { nr := [0, 0, 0, 0, 0, 3, 19, 13, 0, 0, 0, 0, 0, 0, 0], nc := [0, 0, 0, 0, 0, 3, 19, 13, 0, 0, 0, 0, 0, 0, 0], flow := [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -252,16 +252,16 @@ def unstratifiedWitnessThirtyFive : UnstratifiedFlowWitness :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ] }
 
-theorem unstratified_barrier_thirtyFive :
-    IsValidUnstratifiedFlow 35 220 15 unstratifiedWitnessThirtyFive ∧
+theorem unstratified_barrier_35 :
+    IsValidUnstratifiedFlow 35 220 15 unstratifiedWitness35 ∧
       ¬∃ M : BinaryMatrix 35, RectangleFree M ∧ totalOnes M = 220 := by
   refine ⟨isValidUnstratifiedFlow_of_check rfl, ?_⟩
   rintro ⟨M, hM, hT⟩
-  have hub := zarankiewicz_thirtyFive_upper_record M hM
+  have hub := zarankiewicz_35_upper_record M hM
   omega
 
 /-- Explicit integer solution to the unstratified coupled neighborhood-load system at `(n = 36, T = 230)`. -/
-def unstratifiedWitnessThirtySix : UnstratifiedFlowWitness :=
+def unstratifiedWitness36 : UnstratifiedFlowWitness :=
   { nr := [0, 0, 0, 0, 0, 6, 10, 20, 0, 0, 0, 0, 0, 0, 0], nc := [0, 0, 0, 0, 0, 0, 28, 2, 6, 0, 0, 0, 0, 0, 0], flow := [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -280,16 +280,16 @@ def unstratifiedWitnessThirtySix : UnstratifiedFlowWitness :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ] }
 
-theorem unstratified_barrier_thirtySix :
-    IsValidUnstratifiedFlow 36 230 15 unstratifiedWitnessThirtySix ∧
+theorem unstratified_barrier_36 :
+    IsValidUnstratifiedFlow 36 230 15 unstratifiedWitness36 ∧
       ¬∃ M : BinaryMatrix 36, RectangleFree M ∧ totalOnes M = 230 := by
   refine ⟨isValidUnstratifiedFlow_of_check rfl, ?_⟩
   rintro ⟨M, hM, hT⟩
-  have hub := zarankiewicz_thirtySix_upper_record M hM
+  have hub := zarankiewicz_36_upper_record M hM
   omega
 
 /-- Explicit integer solution to the unstratified coupled neighborhood-load system at `(n = 37, T = 239)`. -/
-def unstratifiedWitnessThirtySeven : UnstratifiedFlowWitness :=
+def unstratifiedWitness37 : UnstratifiedFlowWitness :=
   { nr := [0, 0, 0, 0, 0, 2, 18, 15, 2, 0, 0, 0, 0, 0, 0], nc := [0, 0, 0, 0, 0, 2, 18, 15, 2, 0, 0, 0, 0, 0, 0], flow := [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -308,16 +308,16 @@ def unstratifiedWitnessThirtySeven : UnstratifiedFlowWitness :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ] }
 
-theorem unstratified_barrier_thirtySeven :
-    IsValidUnstratifiedFlow 37 239 15 unstratifiedWitnessThirtySeven ∧
+theorem unstratified_barrier_37 :
+    IsValidUnstratifiedFlow 37 239 15 unstratifiedWitness37 ∧
       ¬∃ M : BinaryMatrix 37, RectangleFree M ∧ totalOnes M = 239 := by
   refine ⟨isValidUnstratifiedFlow_of_check rfl, ?_⟩
   rintro ⟨M, hM, hT⟩
-  have hub := zarankiewicz_thirtySeven_upper_record M hM
+  have hub := zarankiewicz_37_upper_record M hM
   omega
 
 /-- Explicit integer solution to the unstratified coupled neighborhood-load system at `(n = 38, T = 247)`. -/
-def unstratifiedWitnessThirtyEight : UnstratifiedFlowWitness :=
+def unstratifiedWitness38 : UnstratifiedFlowWitness :=
   { nr := [0, 0, 0, 0, 0, 4, 13, 19, 2, 0, 0, 0, 0, 0, 0], nc := [0, 0, 0, 0, 0, 2, 19, 13, 4, 0, 0, 0, 0, 0, 0], flow := [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -336,12 +336,12 @@ def unstratifiedWitnessThirtyEight : UnstratifiedFlowWitness :=
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
   ] }
 
-theorem unstratified_barrier_thirtyEight :
-    IsValidUnstratifiedFlow 38 247 15 unstratifiedWitnessThirtyEight ∧
+theorem unstratified_barrier_38 :
+    IsValidUnstratifiedFlow 38 247 15 unstratifiedWitness38 ∧
       ¬∃ M : BinaryMatrix 38, RectangleFree M ∧ totalOnes M = 247 := by
   refine ⟨isValidUnstratifiedFlow_of_check rfl, ?_⟩
   rintro ⟨M, hM, hT⟩
-  have hub := zarankiewicz_thirtyEight_upper_record M hM
+  have hub := zarankiewicz_38_upper_record M hM
   omega
 
 end TruthMines.ZarankiewiczExtremalBounds

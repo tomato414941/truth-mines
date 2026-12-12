@@ -49,7 +49,7 @@ theorem projectivize {S : Finset (TernarySpace d)} {n : ℕ} (hcap : IsCapSet S)
       rcases lt_trichotomy (e x) (e (-x)) with h | h | h
       · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨hx, h⟩)
       · have hx0 : x = 0 := funext fun i =>
-          zmodThree_eq_zero_of_eq_neg _ (congrFun (e.injective h) i)
+          zmod3_eq_zero_of_eq_neg _ (congrFun (e.injective h) i)
         exact (hz (hx0 ▸ hx)).elim
       · exact Finset.mem_union_right _ (Finset.mem_image.mpr
           ⟨-x, Finset.mem_filter.mpr ⟨hs _ hx, by rwa [neg_neg]⟩, neg_neg x⟩)
@@ -78,14 +78,14 @@ theorem projectivize {S : Finset (TernarySpace d)} {n : ℕ} (hcap : IsCapSet S)
       at hcard
     omega
 
-theorem projectiveFifteen :
+theorem projective15 :
     ∃ R : Finset (TernarySpace 16), IsProjectiveCap R ∧ R.card = 148096 := by
-  obtain ⟨S, h, hc, hz, hs⟩ := sixteen
+  obtain ⟨S, h, hc, hz, hs⟩ := cap16
   exact projectivize h hc hz hs
 
-theorem projectiveTwentyOne :
+theorem projective21 :
     ∃ R : Finset (TernarySpace 22), IsProjectiveCap R ∧ R.card = 17920000 := by
-  obtain ⟨S, h, hc, hz, hs⟩ := twentyTwo
+  obtain ⟨S, h, hc, hz, hs⟩ := cap22
   exact projectivize h hc hz hs
 
 end TruthMines.AffineCapSetBounds.SecantExtension

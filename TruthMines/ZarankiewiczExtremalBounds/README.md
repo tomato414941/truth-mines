@@ -5,7 +5,7 @@ Here a rectangle consists of four ones at the intersections of two distinct rows
 
 ## Four below the projective-plane order
 
-For every prime power $q$, `zarankiewicz_four_below_plane_exact` proves
+For every prime power $q$, `zarankiewicz_4_below_plane_exact` proves
 
 $$
 z(q^2+q-3;2)=q^3+2q^2-6q+2.
@@ -103,7 +103,7 @@ The table below gives the previous incidence bounds. At $q=5,s=2$,
 symmetric configuration $33_6$. [Kaski and Östergård](https://ajc.maths.uq.edu.au/pdf/38/ajc_v38_p273.pdf#page=2)
 excluded this case. The [leave-cycle verifier](../../experiments/zarankiewicz-leave-cycles/)
 independently checks the finite premise of the Lean implication
-`zarankiewicz_thirtyThree_of_no_configuration`.
+`zarankiewicz_33_of_no_configuration`.
 
 | Order | Lower | Upper from [the earlier certificates](https://github.com/tomato414941/truth-mines/pull/157) | Upper from [IncidenceBounds.lean](IncidenceBounds.lean) | Leaps in Bounds upper |
 | ---: | ---: | ---: | ---: | ---: |
@@ -155,7 +155,7 @@ The proof checks each proposed list independently of how it was found.
 
 
 - **`Defs.lean`**: Boolean `n × n` matrices (`BinaryMatrix`), `RectangleFree` ($K_{2,2}$-freeness),
-  `ThreeByThreeFree` ($K_{3,3}$-freeness), row/column degrees, submatrix ordered-pair capacity
+  `K3_3Free` ($K_{3,3}$-freeness), row/column degrees, submatrix ordered-pair capacity
   inequalities, division-free Roman tangent bounds, single-row neighborhood degree-load bounds,
   and pair-slack degree exclusion.
 - **`StratifiedRomanFarkas.lean`**: Downward weight-monotonicity (`exists_rectangleFree_exact_ones`),
@@ -177,10 +177,10 @@ The proof checks each proposed list independently of how it was found.
   1. Exact equivalence between rectangle-freeness of `circulantMatrix n S` and cyclic difference
      packings (`|S|(|S| - 1) ≤ n - 1`), forcing circulant weight $\le 6n$ for all $1 \le n \le 42$
      and proving strict non-circulant gain at $n = 35, 36, 37, 38$.
-  2. Unconditional degree-twelve obstruction for $z(29; 3)$ (`|S| ≤ 11`, total weight $\le 319$
+  2. Unconditional degree-12 obstruction for $z(29; 3)$ (`|S| ≤ 11`, total weight $\le 319$
      for all $29 \times 29$ $K_{3,3}$-free circulants) via the discrete cubic secant inequality
      $36 d \le d(d - 1)(d - 2) + 120$ summed over all $28$ nonzero shifts (`4752 > 4680`).
-  3. Complete reflection-symmetric / Hankel degree-eleven obstruction for $z(29; 3)$ (`|S| ≤ 10`,
+  3. Complete reflection-symmetric / Hankel degree-11 obstruction for $z(29; 3)$ (`|S| ≤ 10`,
      total weight $\le 290 < 318$), normalizing all reflection-invariant $11$-subsets of $\mathbb{Z}/29\mathbb{Z}$
      to $\binom{13}{4} = 715$ cases hit by $26$ explicit $3 \times 3$ all-ones blocks.
 - **`Questions.lean`**: `@[open_question]` frontier registry entries for settled records, LP and

@@ -17,7 +17,7 @@ Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
    together with elementary polynomial upper bounds on the low-length deficit
    `oddPartLenLtCount j n`.
 3. **Shift dominance of `partCount` over `noOnePartCount`**
-   (`noOnePartCount_le_partCount_sub_twelve`):
+   (`noOnePartCount_le_partCount_sub_12`):
    proves `noOnePartCount m ≤ partCount (m - 12)` for all `m ≥ 65` via tail domination
    (`L ≥ 14`), telescoping polynomial bounds (`m ≥ 600`), and kernel-verified `O(N)` DP
    (`65 ≤ m < 600`).
@@ -994,7 +994,7 @@ theorem sum_triangular_subset_le_oddPartCount (n : ℕ) (S : Finset ℕ)
 
 /-- Four-term Gauss lower bound for even arguments (`k = 0, 3, 4, 7`):
 `p(r) + p(r - 3) + p(r - 5) + p(r - 14) ≤ oddPartCount (2 * r)`. -/
-theorem oddPartCount_even_ge_four_terms (r : ℕ) :
+theorem oddPartCount_even_ge_4_terms (r : ℕ) :
     partCount r + (if 3 ≤ r then partCount (r - 3) else 0) +
       (if 5 ≤ r then partCount (r - 5) else 0) +
       (if 14 ≤ r then partCount (r - 14) else 0) ≤ oddPartCount (2 * r) := by
@@ -1050,7 +1050,7 @@ theorem oddPartCount_even_ge_four_terms (r : ℕ) :
 
 /-- Four-term Gauss lower bound for odd arguments (`k = 1, 2, 5, 6`):
 `p(r) + p(r - 1) + p(r - 7) + p(r - 10) ≤ oddPartCount (2 * r + 1)`. -/
-theorem oddPartCount_odd_ge_four_terms (r : ℕ) :
+theorem oddPartCount_odd_ge_4_terms (r : ℕ) :
     partCount r + (if 1 ≤ r then partCount (r - 1) else 0) +
       (if 7 ≤ r then partCount (r - 7) else 0) +
       (if 10 ≤ r then partCount (r - 10) else 0) ≤ oddPartCount (2 * r + 1) := by
@@ -2076,7 +2076,7 @@ private theorem noOne_head_le_bounded15_small {m : ℕ} (hm1 : 65 ≤ m) (hm2 : 
 
 /-- Shift dominance of `partCount` over `noOnePartCount`:
 for all `m ≥ 65`, `noOnePartCount m ≤ partCount (m - 12)`. -/
-theorem noOnePartCount_le_partCount_sub_twelve {m : ℕ} (hm : 65 ≤ m) :
+theorem noOnePartCount_le_partCount_sub_12 {m : ℕ} (hm : 65 ≤ m) :
     noOnePartCount m ≤ partCount (m - 12) := by
   rw [noOnePartCount_eq_sum_bounded m (by omega), partCount_eq_bounded_add_tail 15 (m - 12)]
   have hunion : Finset.Icc 1 13 ∪ Finset.Icc 14 m = Finset.Icc 1 m := by

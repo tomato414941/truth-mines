@@ -40,7 +40,7 @@ def RectangleFree {n : ℕ} (M : BinaryMatrix n) : Prop :=
 
 /-- A binary matrix is `K_{3,3}`-free if no three rows and three columns form an all-`true`
 `3 × 3` submatrix. -/
-def ThreeByThreeFree {n : ℕ} (M : BinaryMatrix n) : Prop :=
+def K3_3Free {n : ℕ} (M : BinaryMatrix n) : Prop :=
   ¬∃ (R C : Finset (Fin n)), R.card = 3 ∧ C.card = 3 ∧
     ∀ r ∈ R, ∀ c ∈ C, M r c = true
 

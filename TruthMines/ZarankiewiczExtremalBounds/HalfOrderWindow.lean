@@ -181,7 +181,7 @@ theorem regular_half_window {M : BinaryMatrix n} (hq : 3 ≤ q) (hs : 2*s < q)
 
 /-- The order-33 reduction. The finite nonexistence premise is checked
 separately by the leave-cycle verifier. -/
-theorem zarankiewicz_thirtyThree_of_no_configuration
+theorem zarankiewicz_33_of_no_configuration
     (h : ∀ M : BinaryMatrix 33, RectangleFree M →
       (∀ i, rowDeg M i = 6) → (∀ j, colDeg M j = 6) → False) :
     ZarankiewiczRectangleFreeUpper 33 197 := by

@@ -47,7 +47,7 @@ lemma right (h : Avoid X Y Z) :
 
 lemma disjoint (h : Avoid A A B) : Disjoint A B := by
   rw [Finset.disjoint_left]
-  exact fun x hx hy => h x hx x hx x hy (funext fun i => zmodThree_add_self_three (x i))
+  exact fun x hx hy => h x hx x hx x hy (funext fun i => zmod3_add_self_three (x i))
 
 lemma cap_union (h : Avoid A A B) (h' : Avoid B B A) (ha : IsCapSet A) (hb : IsCapSet B) :
     IsCapSet (A ∪ B) := by
@@ -152,10 +152,10 @@ end ExtendableTriple
 def hillTriple : ExtendableTriple 6 112 12 where
   pos := hillCap
   neg := hillCompCap
-  mid := axisCapSix
+  mid := axisCap6
   pos_cap := hillCap_isCapSet
   neg_cap := hillCompCap_isCapSet
-  mid_cap := axisCapSix_isCapSet
+  mid_cap := axisCap6_isCapSet
   mixed := hill_comp_axis_avoid_zero_sum
   pos_avoid := fun x hx y hy z hz => axis_axis_hill_avoid_zero_sum x hx y hy z
     (Finset.mem_union_left _ hz)
@@ -163,23 +163,23 @@ def hillTriple : ExtendableTriple 6 112 12 where
     (Finset.mem_union_right _ hz)
   pos_card := card_hillCap
   neg_card := card_hillCompCap
-  mid_card := card_axisCapSix
+  mid_card := card_axisCap6
 
 /-- Transfer both kinds of avoidance through the reflection lift. -/
 def liftedTriple : ExtendableTriple 8 512 80 where
-  pos := funsearchCapEight
-  neg := funsearchPartnerEight
-  mid := holdenMiddleEight
-  pos_cap := funsearchCapEight_isCapSet
-  neg_cap := funsearchPartnerEight_isCapSet
-  mid_cap := holdenMiddleEight_isCapSet
-  mixed := holdenEight_layers_avoid_zero_sum
-  pos_avoid := reflectionLift_avoid_zero_sum axisCapSix_twoNegInvariant
-    axisCapSix_twoNegInvariant hillCap_twoNegInvariant hillTriple.pos_avoid
-  neg_avoid := reflectionLift_avoid_zero_sum axisCapSix_twoNegInvariant
-    axisCapSix_twoNegInvariant hillCompCap_twoNegInvariant hillTriple.neg_avoid
-  pos_card := card_funsearchCapEight
-  neg_card := card_funsearchPartnerEight
-  mid_card := card_holdenMiddleEight
+  pos := funsearchCap8
+  neg := funsearchPartner8
+  mid := holdenMiddle8
+  pos_cap := funsearchCap8_isCapSet
+  neg_cap := funsearchPartner8_isCapSet
+  mid_cap := holdenMiddle8_isCapSet
+  mixed := holden8_layers_avoid_zero_sum
+  pos_avoid := reflectionLift_avoid_zero_sum axisCap6_twoNegInvariant
+    axisCap6_twoNegInvariant hillCap_twoNegInvariant hillTriple.pos_avoid
+  neg_avoid := reflectionLift_avoid_zero_sum axisCap6_twoNegInvariant
+    axisCap6_twoNegInvariant hillCompCap_twoNegInvariant hillTriple.neg_avoid
+  pos_card := card_funsearchCap8
+  neg_card := card_funsearchPartner8
+  mid_card := card_holdenMiddle8
 
 end TruthMines.AffineCapSetBounds.SecantExtension

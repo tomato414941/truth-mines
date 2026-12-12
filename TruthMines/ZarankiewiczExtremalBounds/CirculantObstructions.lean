@@ -20,12 +20,12 @@ problem:
    (`210 < 213`, `216 < 221`, `222 < 228`, `228 < 238`).
 
 2. **Prime-Order Circulant Obstructions for `z(29; 3)`**:
-   - **Unconditional Degree-Twelve Obstruction (`|S| ≤ 11`, weight `≤ 319`)**: Using a division-free
+   - **Unconditional Degree-12 Obstruction (`|S| ≤ 11`, weight `≤ 319`)**: Using a division-free
      discrete cubic secant bound `36 d ≤ d(d - 1)(d - 2) + 120` (tangent at `d ∈ {4, 5}`) summed
      over all `28` nonzero cyclic shifts in `ZMod 29`, we prove that **every** `K_{3,3}`-free
      circulant `29 × 29` matrix—without any symmetry assumption—has degree at most `11` (`4752 > 4680`
      refutes `|S| ≥ 12`), ruling out circulant matrices of weight `≥ 320`.
-   - **Complete Reflection-Symmetric / Hankel Degree-Eleven Obstruction (`|S| ≤ 10`, weight `≤ 290 < 318`)**:
+   - **Complete Reflection-Symmetric / Hankel Degree-11 Obstruction (`|S| ≤ 10`, weight `≤ 290 < 318`)**:
      Every reflection-invariant subset `S ⊆ ZMod 29` (`∃ c, ∀ x ∈ S, c - x ∈ S`, encompassing all
      transpose-symmetric circulants `Mᵀ = M` and all Hankel circulants) of size `≥ 11` normalizes
      under affine translation and prime-field scaling in `ZMod 29` to one of `C(13, 4) = 715`
@@ -180,7 +180,7 @@ theorem circulant_rectangleFree_degree_bound {n : ℕ} [NeZero n] {S : Finset (Z
 
 /-- Across the entire regime `1 ≤ n ≤ 42`, every rectangle-free circulant `n × n` matrix has
 degree at most `6` and total weight at most `6 * n`. -/
-theorem circulant_rectangleFree_weight_le_six_mul {n : ℕ} [NeZero n] (hn : n ≤ 42)
+theorem circulant_rectangleFree_weight_le_6_mul {n : ℕ} [NeZero n] (hn : n ≤ 42)
     {S : Finset (ZMod n)} (hM : RectangleFree (circulantMatrix n S)) :
     totalOnes (circulantMatrix n S) ≤ 6 * n := by
   have hdeg := circulant_rectangleFree_degree_bound hM
@@ -197,56 +197,56 @@ theorem circulant_rectangleFree_weight_le_six_mul {n : ℕ} [NeZero n] (hn : n �
 /-- **Strict Non-Circulant Gain at `n = 35` (`210 < 213`)**: every `35 × 35` circulant
 rectangle-free matrix has at most `210` ones, whereas a certified non-circulant `35 × 35`
 rectangle-free matrix achieves `213` ones. -/
-theorem circulant_strict_gap_thirtyFive :
+theorem circulant_strict_gap_35 :
     (∀ S : Finset (ZMod 35), RectangleFree (circulantMatrix 35 S) →
       totalOnes (circulantMatrix 35 S) ≤ 210) ∧
     ZarankiewiczRectangleFreeLower 35 213 :=
   ⟨fun _ hM => by
-    have h := circulant_rectangleFree_weight_le_six_mul (by decide : (35 : ℕ) ≤ 42) hM
+    have h := circulant_rectangleFree_weight_le_6_mul (by decide : (35 : ℕ) ≤ 42) hM
     omega,
-   zarankiewicz_thirtyFive_lower_witness⟩
+   zarankiewicz_35_lower_witness⟩
 
 /-- **Strict Non-Circulant Gain at `n = 36` (`216 < 221`)**. -/
-theorem circulant_strict_gap_thirtySix :
+theorem circulant_strict_gap_36 :
     (∀ S : Finset (ZMod 36), RectangleFree (circulantMatrix 36 S) →
       totalOnes (circulantMatrix 36 S) ≤ 216) ∧
     ZarankiewiczRectangleFreeLower 36 221 :=
   ⟨fun _ hM => by
-    have h := circulant_rectangleFree_weight_le_six_mul (by decide : (36 : ℕ) ≤ 42) hM
+    have h := circulant_rectangleFree_weight_le_6_mul (by decide : (36 : ℕ) ≤ 42) hM
     omega,
-   zarankiewicz_thirtySix_lower_witness⟩
+   zarankiewicz_36_lower_witness⟩
 
 /-- **Strict Non-Circulant Gain at `n = 37` (`222 < 228`)**. -/
-theorem circulant_strict_gap_thirtySeven :
+theorem circulant_strict_gap_37 :
     (∀ S : Finset (ZMod 37), RectangleFree (circulantMatrix 37 S) →
       totalOnes (circulantMatrix 37 S) ≤ 222) ∧
     ZarankiewiczRectangleFreeLower 37 228 :=
   ⟨fun _ hM => by
-    have h := circulant_rectangleFree_weight_le_six_mul (by decide : (37 : ℕ) ≤ 42) hM
+    have h := circulant_rectangleFree_weight_le_6_mul (by decide : (37 : ℕ) ≤ 42) hM
     omega,
-   zarankiewicz_thirtySeven_lower_witness⟩
+   zarankiewicz_37_lower_witness⟩
 
 /-- **Strict Non-Circulant Gain at `n = 38` (`228 < 238`)**. -/
-theorem circulant_strict_gap_thirtyEight :
+theorem circulant_strict_gap_38 :
     (∀ S : Finset (ZMod 38), RectangleFree (circulantMatrix 38 S) →
       totalOnes (circulantMatrix 38 S) ≤ 228) ∧
     ZarankiewiczRectangleFreeLower 38 238 :=
   ⟨fun _ hM => by
-    have h := circulant_rectangleFree_weight_le_six_mul (by decide : (38 : ℕ) ≤ 42) hM
+    have h := circulant_rectangleFree_weight_le_6_mul (by decide : (38 : ℕ) ≤ 42) hM
     omega,
-   zarankiewicz_thirtyEight_lower_witness⟩
+   zarankiewicz_38_lower_witness⟩
 
 /-! ## Prime-Order `n = 29` Circulant `K_{3,3}`-Free Obstructions -/
 
 /-- Helper constructing an explicit `3 × 3` all-`true` submatrix in `circulantMatrix 29 S`
 from three distinct row residues and three distinct column residues in `ZMod 29`. -/
-theorem not_threeByThreeFree_of_residues {S : Finset (ZMod 29)}
+theorem not_k3_3Free_of_residues {S : Finset (ZMod 29)}
     (rZero rOne rTwo cZero cOne cTwo : ZMod 29)
     (hrZO : rZero ≠ rOne) (hrZT : rZero ≠ rTwo) (hrOT : rOne ≠ rTwo)
     (hcZO : cZero ≠ cOne) (hcZT : cZero ≠ cTwo) (hcOT : cOne ≠ cTwo)
     (hmem : ∀ r ∈ ({rZero, rOne, rTwo} : Finset (ZMod 29)),
             ∀ c ∈ ({cZero, cOne, cTwo} : Finset (ZMod 29)), c - r ∈ S) :
-    ¬ThreeByThreeFree (circulantMatrix 29 S) := by
+    ¬K3_3Free (circulantMatrix 29 S) := by
   intro hfree
   apply hfree
   let R : Finset (Fin 29) := ({rZero, rOne, rTwo} : Finset (ZMod 29)).image (finEquivZMod 29).symm
@@ -279,9 +279,9 @@ theorem not_threeByThreeFree_of_residues {S : Finset (ZMod 29)}
   rw [hcz_val, hrz_val]
   exact hmem rz hrz cz hcz
 
-theorem threeByThreeFree_circulant_mono {T S : Finset (ZMod 29)} (hsub : T ⊆ S)
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) :
-    ThreeByThreeFree (circulantMatrix 29 T) := by
+theorem k3_3Free_circulant_mono {T S : Finset (ZMod 29)} (hsub : T ⊆ S)
+    (hfree : K3_3Free (circulantMatrix 29 S)) :
+    K3_3Free (circulantMatrix 29 T) := by
   intro ⟨R, C, hR, hC, hall⟩
   apply hfree
   refine ⟨R, C, hR, hC, fun r hr c hc => ?_⟩
@@ -294,23 +294,23 @@ def shiftInter (T : Finset (ZMod 29)) (r : ZMod 29) : Finset (ZMod 29) :=
   T.filter (fun x => x - r ∈ T)
 
 /-- All `28` nonzero residues in `ZMod 29`. -/
-def nonzeroResiduesTwentyNine : Finset (ZMod 29) :=
+def nonzeroResidues29 : Finset (ZMod 29) :=
   (univ : Finset (ZMod 29)).erase 0
 
-theorem sum_shiftInter_card_twentyNine (T : Finset (ZMod 29)) :
-    (∑ r ∈ nonzeroResiduesTwentyNine, (shiftInter T r).card) = T.card * (T.card - 1) := by
-  have hswap : (∑ r ∈ nonzeroResiduesTwentyNine, (shiftInter T r).card) =
-      ∑ x ∈ T, (nonzeroResiduesTwentyNine.filter (fun r => x - r ∈ T)).card := by
+theorem sum_shiftInter_card_29 (T : Finset (ZMod 29)) :
+    (∑ r ∈ nonzeroResidues29, (shiftInter T r).card) = T.card * (T.card - 1) := by
+  have hswap : (∑ r ∈ nonzeroResidues29, (shiftInter T r).card) =
+      ∑ x ∈ T, (nonzeroResidues29.filter (fun r => x - r ∈ T)).card := by
     simp only [shiftInter, card_eq_sum_ones, sum_filter]
     exact Finset.sum_comm
   rw [hswap]
   have hfiber : ∀ x ∈ T,
-      (nonzeroResiduesTwentyNine.filter (fun r => x - r ∈ T)).card = T.card - 1 := by
+      (nonzeroResidues29.filter (fun r => x - r ∈ T)).card = T.card - 1 := by
     intro x hx
-    have heq : nonzeroResiduesTwentyNine.filter (fun r => x - r ∈ T) =
+    have heq : nonzeroResidues29.filter (fun r => x - r ∈ T) =
         (T.erase x).image (fun y => x - y) := by
       ext r
-      simp only [nonzeroResiduesTwentyNine, mem_filter, mem_erase, mem_univ, and_true, mem_image]
+      simp only [nonzeroResidues29, mem_filter, mem_erase, mem_univ, and_true, mem_image]
       constructor
       · rintro ⟨hr0, hxr⟩
         refine ⟨x - r, ⟨?_, hxr⟩, by ring⟩
@@ -389,23 +389,23 @@ theorem card_orderedTriples (A : Finset (ZMod 29)) :
     rw [sum_congr rfl hinner, sum_const, card_erase_of_mem ha, smul_eq_mul]
   rw [sum_congr rfl houter, sum_const, smul_eq_mul, Nat.mul_assoc]
 
-/-- Under `ThreeByThreeFree (circulantMatrix 29 T)`, the ordered triple sets of `shiftInter T r`
-are pairwise disjoint across `r ∈ nonzeroResiduesTwentyNine`. -/
+/-- Under `K3_3Free (circulantMatrix 29 T)`, the ordered triple sets of `shiftInter T r`
+are pairwise disjoint across `r ∈ nonzeroResidues29`. -/
 theorem sum_falling_three_shiftInter_le {T : Finset (ZMod 29)}
-    (hfree : ThreeByThreeFree (circulantMatrix 29 T)) :
-    (∑ r ∈ nonzeroResiduesTwentyNine,
+    (hfree : K3_3Free (circulantMatrix 29 T)) :
+    (∑ r ∈ nonzeroResidues29,
       (shiftInter T r).card * ((shiftInter T r).card - 1) * ((shiftInter T r).card - 2)) ≤
       T.card * (T.card - 1) * (T.card - 2) := by
-  have hdisj : (nonzeroResiduesTwentyNine : Set (ZMod 29)).PairwiseDisjoint
+  have hdisj : (nonzeroResidues29 : Set (ZMod 29)).PairwiseDisjoint
       (fun r => orderedTriples (shiftInter T r)) := by
     intro rA hrA rB hrB hrne
     change Disjoint _ _; rw [disjoint_left]
     intro t htA htB
     rcases t with ⟨⟨cA, cB⟩, cC⟩
     rw [mem_orderedTriples] at htA htB
-    simp only [nonzeroResiduesTwentyNine, mem_coe, mem_erase, mem_univ, and_true] at hrA hrB
+    simp only [nonzeroResidues29, mem_coe, mem_erase, mem_univ, and_true] at hrA hrB
     simp only [shiftInter, mem_filter] at htA htB
-    apply not_threeByThreeFree_of_residues 0 rA rB cA cB cC
+    apply not_k3_3Free_of_residues 0 rA rB cA cB cC
       (Ne.symm hrA) (Ne.symm hrB) hrne htA.2.2.2.1 htA.2.2.2.2.1 htA.2.2.2.2.2
     · intro r hr c hc
       simp only [mem_insert, mem_singleton] at hr hc
@@ -420,7 +420,7 @@ theorem sum_falling_three_shiftInter_le {T : Finset (ZMod 29)}
       · exact htB.2.1.2
       · exact htB.2.2.1.2
     · exact hfree
-  have hsub : nonzeroResiduesTwentyNine.biUnion (fun r => orderedTriples (shiftInter T r)) ⊆
+  have hsub : nonzeroResidues29.biUnion (fun r => orderedTriples (shiftInter T r)) ⊆
       orderedTriples T := by
     intro t ht
     rw [mem_biUnion] at ht
@@ -443,32 +443,32 @@ theorem cubic_secant_nat_bound (d : ℕ) : 36 * d ≤ d * (d - 1) * (d - 2) + 12
       change 36 * (k + 5) ≤ (k + 5) * (k + 4) * (k + 3) + 120
       omega
 
-/-- **Unconditional Degree-Twelve Circulant Obstruction for `z(29; 3)`**:
+/-- **Unconditional Degree-12 Circulant Obstruction for `z(29; 3)`**:
 every `K_{3,3}`-free circulant `29 × 29` matrix—even asymmetric—has degree `|S| ≤ 11`. -/
-theorem circulant_twentyNine_threeByThreeFree_degree_le_eleven {S : Finset (ZMod 29)}
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) : S.card ≤ 11 := by
+theorem circulant_29_k3_3Free_degree_le_11 {S : Finset (ZMod 29)}
+    (hfree : K3_3Free (circulantMatrix 29 S)) : S.card ≤ 11 := by
   by_contra hgt
   have hge : 12 ≤ S.card := by omega
   rcases exists_subset_card_eq hge with ⟨T, hTS, hTcard⟩
-  have hfreeT := threeByThreeFree_circulant_mono hTS hfree
-  have hsum1 := sum_shiftInter_card_twentyNine T
+  have hfreeT := k3_3Free_circulant_mono hTS hfree
+  have hsum1 := sum_shiftInter_card_29 T
   have hsum3 := sum_falling_three_shiftInter_le hfreeT
-  have hsec : (∑ r ∈ nonzeroResiduesTwentyNine, 36 * (shiftInter T r).card) ≤
-      ∑ r ∈ nonzeroResiduesTwentyNine,
+  have hsec : (∑ r ∈ nonzeroResidues29, 36 * (shiftInter T r).card) ≤
+      ∑ r ∈ nonzeroResidues29,
         ((shiftInter T r).card * ((shiftInter T r).card - 1) * ((shiftInter T r).card - 2) + 120) :=
     sum_le_sum (fun r _ => cubic_secant_nat_bound _)
   rw [← mul_sum, hsum1, sum_add_distrib, sum_const, smul_eq_mul] at hsec
-  have hcard28 : nonzeroResiduesTwentyNine.card = 28 := by decide
+  have hcard28 : nonzeroResidues29.card = 28 := by decide
   rw [hTcard] at hsec hsum3
   rw [hcard28] at hsec
   omega
 
 /-- Every `K_{3,3}`-free circulant `29 × 29` binary matrix has total weight at most `319`
 (refuting all circulant candidates of weight `≥ 320`). -/
-theorem circulant_twentyNine_threeByThreeFree_weight_le {S : Finset (ZMod 29)}
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) :
+theorem circulant_29_k3_3Free_weight_le {S : Finset (ZMod 29)}
+    (hfree : K3_3Free (circulantMatrix 29 S)) :
     totalOnes (circulantMatrix 29 S) ≤ 319 := by
-  have hdeg := circulant_twentyNine_threeByThreeFree_degree_le_eleven hfree
+  have hdeg := circulant_29_k3_3Free_degree_le_11 hfree
   rw [totalOnes_circulantMatrix]
   omega
 
@@ -508,9 +508,9 @@ theorem isReflectionInvariant_of_transpose_eq {n : ℕ} [NeZero n] {S : Finset (
   rw [h0, hx'] at hcr
   exact hcr
 
-theorem threeByThreeFree_circulant_translate (S : Finset (ZMod 29)) (t : ZMod 29)
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) :
-    ThreeByThreeFree (circulantMatrix 29 (S.image (fun x => x - t))) := by
+theorem k3_3Free_circulant_translate (S : Finset (ZMod 29)) (t : ZMod 29)
+    (hfree : K3_3Free (circulantMatrix 29 S)) :
+    K3_3Free (circulantMatrix 29 (S.image (fun x => x - t))) := by
   intro ⟨R, C, hR, hC, hall⟩
   apply hfree
   let φ : Fin 29 → Fin 29 := fun c => (finEquivZMod 29).symm ((finEquivZMod 29) c + t)
@@ -536,9 +536,9 @@ theorem threeByThreeFree_circulant_translate (S : Finset (ZMod 29)) (t : ZMod 29
   rw [heq]
   exact hxS
 
-theorem threeByThreeFree_circulant_scale (S : Finset (ZMod 29)) {u v : ZMod 29}
-    (huv : u * v = 1) (hfree : ThreeByThreeFree (circulantMatrix 29 S)) :
-    ThreeByThreeFree (circulantMatrix 29 (S.image (fun x => v * x))) := by
+theorem k3_3Free_circulant_scale (S : Finset (ZMod 29)) {u v : ZMod 29}
+    (huv : u * v = 1) (hfree : K3_3Free (circulantMatrix 29 S)) :
+    K3_3Free (circulantMatrix 29 (S.image (fun x => v * x))) := by
   intro ⟨R, C, hR, hC, hall⟩
   apply hfree
   let ψ : Fin 29 → Fin 29 := fun i => (finEquivZMod 29).symm (u * (finEquivZMod 29) i)
@@ -576,17 +576,17 @@ theorem threeByThreeFree_circulant_scale (S : Finset (ZMod 29)) {u v : ZMod 29}
   exact hxS
 
 /-- Positive half `{1, ..., 14}` of `ZMod 29 \ {0}`. -/
-def posHalfTwentyNine : Finset (ZMod 29) :=
+def posHalf29 : Finset (ZMod 29) :=
   {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
 
-theorem zero_mem_of_neg_invariant_eleven {S : Finset (ZMod 29)}
+theorem zero_mem_of_neg_invariant_11 {S : Finset (ZMod 29)}
     (hneg : ∀ x ∈ S, -x ∈ S) (hcard : S.card = 11) : (0 : ZMod 29) ∈ S := by
   by_contra hnot
-  let P : Finset (ZMod 29) := S ∩ posHalfTwentyNine
+  let P : Finset (ZMod 29) := S ∩ posHalf29
   let N : Finset (ZMod 29) := P.image (fun x => -x)
-  have hpart : ∀ x : ZMod 29, x = 0 ∨ x ∈ posHalfTwentyNine ∨ (-x) ∈ posHalfTwentyNine := by
+  have hpart : ∀ x : ZMod 29, x = 0 ∨ x ∈ posHalf29 ∨ (-x) ∈ posHalf29 := by
     decide
-  have hdisj_half : Disjoint posHalfTwentyNine (posHalfTwentyNine.image (fun x => -x)) := by
+  have hdisj_half : Disjoint posHalf29 (posHalf29.image (fun x => -x)) := by
     decide
   have hdisj : Disjoint P N :=
     Disjoint.mono inter_subset_right (image_subset_image inter_subset_right) hdisj_half
@@ -609,16 +609,16 @@ theorem zero_mem_of_neg_invariant_eleven {S : Finset (ZMod 29)}
 
 /-- The `13` positive core indices `[2, ..., 14]` parameterizing normalized symmetric `11`-sets
 in `ZMod 29` containing `{0, 1, -1}`. -/
-def maskIndicesTwentyNine : List (ZMod 29) :=
+def maskIndices29 : List (ZMod 29) :=
   [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
 
 def maskOfSymSet (S : Finset (ZMod 29)) : List Bool :=
-  maskIndicesTwentyNine.map (fun z => decide (z ∈ S))
+  maskIndices29.map (fun z => decide (z ∈ S))
 
-def listGetZModTwentyNine : List (ZMod 29) → ℕ → ZMod 29
+def listGetZMod29 : List (ZMod 29) → ℕ → ZMod 29
   | [], _ => 0
   | a :: _, 0 => a
-  | _ :: as, k + 1 => listGetZModTwentyNine as k
+  | _ :: as, k + 1 => listGetZMod29 as k
 
 theorem rowTrueCount_map_mem :
     ∀ (l : List (ZMod 29)), l.Nodup →
@@ -645,13 +645,13 @@ theorem rowTrueCount_map_mem :
             fun ⟨hxS, hxz⟩ => ⟨hxS, Or.inr hxz⟩⟩
         simp only [hz, decide_false, rowTrueCount, ih, hins]
 
-theorem rowTrueCount_maskOfSymSet_eq_four {S : Finset (ZMod 29)}
+theorem rowTrueCount_maskOfSymSet_eq_4 {S : Finset (ZMod 29)}
     (hzero : (0 : ZMod 29) ∈ S) (hone : (1 : ZMod 29) ∈ S)
     (hneg : ∀ x ∈ S, -x ∈ S) (hcard : S.card = 11) :
     rowTrueCount (maskOfSymSet S) = 4 := by
   unfold maskOfSymSet
-  rw [rowTrueCount_map_mem maskIndicesTwentyNine (by decide : maskIndicesTwentyNine.Nodup) S]
-  let Cpos : Finset (ZMod 29) := maskIndicesTwentyNine.toFinset
+  rw [rowTrueCount_map_mem maskIndices29 (by decide : maskIndices29.Nodup) S]
+  let Cpos : Finset (ZMod 29) := maskIndices29.toFinset
   let Q : Finset (ZMod 29) := S ∩ Cpos
   let Qneg : Finset (ZMod 29) := Q.image (fun x => -x)
   have huniv : ∀ x : ZMod 29, x = 0 ∨ x = 1 ∨ x = -1 ∨ x ∈ Cpos ∨ (-x) ∈ Cpos := by decide
@@ -709,7 +709,7 @@ theorem rowTrueCount_maskOfSymSet_eq_four {S : Finset (ZMod 29)}
   change Q.card = 4
   omega
 
-def diffModTwentyNine (c r : ℕ) : ℕ :=
+def diffMod29 (c r : ℕ) : ℕ :=
   (c + 29 - r) % 29
 
 def symMaskMem (mask : List Bool) (d : ℕ) : Bool :=
@@ -724,20 +724,20 @@ def tupleHitsMask (mask : List Bool) (w : ℕ × ℕ × ℕ × ℕ × ℕ) : Boo
   let cB := w.2.2.2.1
   let cC := w.2.2.2.2
   decide (0 < rA ∧ rA < rB ∧ rB < 29 ∧ cA < cB ∧ cB < cC ∧ cC < 29) &&
-  symMaskMem mask (diffModTwentyNine cA 0) &&
-  symMaskMem mask (diffModTwentyNine cB 0) &&
-  symMaskMem mask (diffModTwentyNine cC 0) &&
-  symMaskMem mask (diffModTwentyNine cA rA) &&
-  symMaskMem mask (diffModTwentyNine cB rA) &&
-  symMaskMem mask (diffModTwentyNine cC rA) &&
-  symMaskMem mask (diffModTwentyNine cA rB) &&
-  symMaskMem mask (diffModTwentyNine cB rB) &&
-  symMaskMem mask (diffModTwentyNine cC rB)
+  symMaskMem mask (diffMod29 cA 0) &&
+  symMaskMem mask (diffMod29 cB 0) &&
+  symMaskMem mask (diffMod29 cC 0) &&
+  symMaskMem mask (diffMod29 cA rA) &&
+  symMaskMem mask (diffMod29 cB rA) &&
+  symMaskMem mask (diffMod29 cC rA) &&
+  symMaskMem mask (diffMod29 cA rB) &&
+  symMaskMem mask (diffMod29 cB rB) &&
+  symMaskMem mask (diffMod29 cC rB)
 
 /-- Explicit `26`-element hitting family of `3 × 3` submatrix coordinates `(rA, rB, cA, cB, cC)`
 (representing rows `{0, rA, rB}` and columns `{cA, cB, cC}`) covering all `C(13, 4) = 715`
 normalized reflection-symmetric `11`-element subsets of `ZMod 29`. -/
-def symmetricWitnessTuplesTwentyNine : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
+def symmetricWitnessTuples29 : List (ℕ × ℕ × ℕ × ℕ × ℕ) := [
   (1, 2, 0, 1, 2),
   (1, 15, 0, 1, 15),
   (1, 4, 0, 1, 4),
@@ -767,7 +767,7 @@ def symmetricWitnessTuplesTwentyNine : List (ℕ × ℕ × ℕ × ℕ × ℕ) :=
 ]
 
 def checkMaskWithWitnesses (mask : List Bool) : Bool :=
-  symmetricWitnessTuplesTwentyNine.any (tupleHitsMask mask)
+  symmetricWitnessTuples29.any (tupleHitsMask mask)
 
 def allFixedWeightMasks : ℕ → ℕ → (List Bool → Bool) → Bool
   | 0, 0, k => k []
@@ -777,7 +777,7 @@ def allFixedWeightMasks : ℕ → ℕ → (List Bool → Bool) → Bool
       allFixedWeightMasks rem (need + 1) (fun tl => k (false :: tl)) &&
       allFixedWeightMasks rem need (fun tl => k (true :: tl))
 
-theorem allFixedWeightMasks_twentyNine_cert :
+theorem allFixedWeightMasks_29_cert :
     allFixedWeightMasks 13 4 checkMaskWithWitnesses = true := rfl
 
 theorem allFixedWeightMasks_sound :
@@ -807,7 +807,7 @@ theorem allFixedWeightMasks_sound :
 
 theorem listGetBool_map_zmod_true (f : ZMod 29 → Bool) :
     ∀ (l : List (ZMod 29)) (k : ℕ),
-      k < l.length → listGetBool (l.map f) k = true → f (listGetZModTwentyNine l k) = true
+      k < l.length → listGetBool (l.map f) k = true → f (listGetZMod29 l k) = true
   | [], _, hk, _ => by simp at hk
   | _ :: _, 0, _, h => h
   | _ :: as, k + 1, hk, h =>
@@ -831,26 +831,26 @@ theorem symMaskMem_sound {S : Finset (ZMod 29)}
     simp only [Bool.or_eq_true, beq_iff_eq, not_or] at hspecial
     by_cases hle : d ≤ 14
     · simp only [hle, ↓reduceIte] at hmem
-      have hk : d - 2 < maskIndicesTwentyNine.length := by
-        have hlen : maskIndicesTwentyNine.length = 13 := rfl
+      have hk : d - 2 < maskIndices29.length := by
+        have hlen : maskIndices29.length = 13 := rfl
         omega
       have hf := listGetBool_map_zmod_true (fun z => decide (z ∈ S))
-        maskIndicesTwentyNine (d - 2) hk hmem
+        maskIndices29 (d - 2) hk hmem
       simp only [decide_eq_true_eq] at hf
       have hidx : ∀ m ∈ Icc 2 14,
-          listGetZModTwentyNine maskIndicesTwentyNine (m - 2) = (m : ZMod 29) := by decide
+          listGetZMod29 maskIndices29 (m - 2) = (m : ZMod 29) := by decide
       have hd_icc : d ∈ Icc 2 14 := mem_Icc.mpr ⟨by omega, hle⟩
       rw [hidx d hd_icc] at hf
       exact hf
     · simp only [hle, ↓reduceIte] at hmem
-      have hk : 27 - d < maskIndicesTwentyNine.length := by
-        have hlen : maskIndicesTwentyNine.length = 13 := rfl
+      have hk : 27 - d < maskIndices29.length := by
+        have hlen : maskIndices29.length = 13 := rfl
         omega
       have hf := listGetBool_map_zmod_true (fun z => decide (z ∈ S))
-        maskIndicesTwentyNine (27 - d) hk hmem
+        maskIndices29 (27 - d) hk hmem
       simp only [decide_eq_true_eq] at hf
       have hidx : ∀ m ∈ Icc 15 27,
-          listGetZModTwentyNine maskIndicesTwentyNine (27 - m) = -(m : ZMod 29) := by decide
+          listGetZMod29 maskIndices29 (27 - m) = -(m : ZMod 29) := by decide
       have hd_icc : d ∈ Icc 15 27 := mem_Icc.mpr ⟨by omega, by omega⟩
       rw [hidx d hd_icc] at hf
       have hneg_neg := hneg (-(d : ZMod 29)) hf
@@ -860,7 +860,7 @@ theorem tupleHitsMask_sound {S : Finset (ZMod 29)}
     (hzero : (0 : ZMod 29) ∈ S) (hone : (1 : ZMod 29) ∈ S)
     (hneg : ∀ x ∈ S, -x ∈ S) {w : ℕ × ℕ × ℕ × ℕ × ℕ}
     (hhit : tupleHitsMask (maskOfSymSet S) w = true) :
-    ¬ThreeByThreeFree (circulantMatrix 29 S) := by
+    ¬K3_3Free (circulantMatrix 29 S) := by
   rcases w with ⟨rA, rB, cA, cB, cC⟩
   unfold tupleHitsMask at hhit
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hhit
@@ -872,16 +872,16 @@ theorem tupleHitsMask_sound {S : Finset (ZMod 29)}
     rw [ZMod.val_natCast_of_lt (Nat.lt_trans hxy hy), ZMod.val_natCast_of_lt hy] at hv
     omega
   have hdiff_eq : ∀ c ∈ range 29, ∀ r ∈ range 29,
-      ((diffModTwentyNine c r : ℕ) : ZMod 29) = (c : ZMod 29) - (r : ZMod 29) := by decide
+      ((diffMod29 c r : ℕ) : ZMod 29) = (c : ZMod 29) - (r : ZMod 29) := by decide
   have hmem_pair : ∀ {c r : ℕ}, c < 29 → r < 29 →
-      symMaskMem (maskOfSymSet S) (diffModTwentyNine c r) = true →
+      symMaskMem (maskOfSymSet S) (diffMod29 c r) = true →
       (c : ZMod 29) - (r : ZMod 29) ∈ S := by
     intro c r hc hr hm
-    have hd_lt : diffModTwentyNine c r < 29 := Nat.mod_lt _ (by decide)
+    have hd_lt : diffMod29 c r < 29 := Nat.mod_lt _ (by decide)
     have hS := symMaskMem_sound hzero hone hneg hd_lt hm
     rw [hdiff_eq c (mem_range.mpr hc) r (mem_range.mpr hr)] at hS
     exact hS
-  apply not_threeByThreeFree_of_residues
+  apply not_k3_3Free_of_residues
     (0 : ZMod 29) (rA : ZMod 29) (rB : ZMod 29)
     (cA : ZMod 29) (cB : ZMod 29) (cC : ZMod 29)
     (by simpa using hcast_ne hrA0 (Nat.lt_trans hrAB hrB29))
@@ -906,14 +906,14 @@ theorem tupleHitsMask_sound {S : Finset (ZMod 29)}
   · exact hmem_pair hcB29 hrB29 hBB
   · exact hmem_pair hcC29 hrB29 hBC
 
-/-- **Complete Reflection-Symmetric / Hankel Degree-Eleven Obstruction for `z(29; 3)`**:
+/-- **Complete Reflection-Symmetric / Hankel Degree-11 Obstruction for `z(29; 3)`**:
 every `K_{3,3}`-free circulant `29 × 29` matrix whose connection set is reflection-invariant
 (`∃ c, ∀ x ∈ S, c - x ∈ S`, including all transpose-symmetric circulants `Mᵀ = M` and all
 Hankel circulants) satisfies `|S| ≤ 10`. -/
-theorem reflectionSymmetric_circulant_twentyNine_degree_le_ten {S : Finset (ZMod 29)}
+theorem reflectionSymmetric_circulant_29_degree_le_10 {S : Finset (ZMod 29)}
     (hrefl : IsReflectionInvariant S)
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) : S.card ≤ 10 := by
-  have hle11 := circulant_twentyNine_threeByThreeFree_degree_le_eleven hfree
+    (hfree : K3_3Free (circulantMatrix 29 S)) : S.card ≤ 10 := by
+  have hle11 := circulant_29_k3_3Free_degree_le_11 hfree
   by_contra hgt
   have hcard : S.card = 11 := by omega
   rcases hrefl with ⟨center, hcenter⟩
@@ -934,10 +934,10 @@ theorem reflectionSymmetric_circulant_twentyNine_degree_le_ten {S : Finset (ZMod
     refine mem_image.mpr ⟨center - x, hcenter x hxS, ?_⟩
     rw [← hshift_two]
     ring
-  have hScen_free : ThreeByThreeFree (circulantMatrix 29 Scen) :=
-    threeByThreeFree_circulant_translate S shift hfree
+  have hScen_free : K3_3Free (circulantMatrix 29 Scen) :=
+    k3_3Free_circulant_translate S shift hfree
   have hzero_cen : (0 : ZMod 29) ∈ Scen :=
-    zero_mem_of_neg_invariant_eleven hScen_neg hScen_card
+    zero_mem_of_neg_invariant_11 hScen_neg hScen_card
   have hnonempty : (Scen.erase 0).Nonempty := by
     rw [← card_pos, card_erase_of_mem hzero_cen, hScen_card]
     omega
@@ -965,13 +965,13 @@ theorem reflectionSymmetric_circulant_twentyNine_degree_le_ten {S : Finset (ZMod
     intro y hy
     rcases mem_image.mp hy with ⟨x, hx, rfl⟩
     exact mem_image.mpr ⟨-x, hScen_neg x hx, by ring⟩
-  have hSnorm_free : ThreeByThreeFree (circulantMatrix 29 Snorm) :=
-    threeByThreeFree_circulant_scale Scen huv hScen_free
+  have hSnorm_free : K3_3Free (circulantMatrix 29 Snorm) :=
+    k3_3Free_circulant_scale Scen huv hScen_free
   have hmask_len : (maskOfSymSet Snorm).length = 13 := rfl
   have hmask_wt : rowTrueCount (maskOfSymSet Snorm) = 4 :=
-    rowTrueCount_maskOfSymSet_eq_four hSnorm_zero hSnorm_one hSnorm_neg hSnorm_card
+    rowTrueCount_maskOfSymSet_eq_4 hSnorm_zero hSnorm_one hSnorm_neg hSnorm_card
   have hcheck := allFixedWeightMasks_sound 13 4 checkMaskWithWitnesses
-    allFixedWeightMasks_twentyNine_cert (maskOfSymSet Snorm) hmask_len hmask_wt
+    allFixedWeightMasks_29_cert (maskOfSymSet Snorm) hmask_len hmask_wt
   unfold checkMaskWithWitnesses at hcheck
   rcases List.any_eq_true.mp hcheck with ⟨w, _, hw_hit⟩
   exact tupleHitsMask_sound hSnorm_zero hSnorm_one hSnorm_neg hw_hit hSnorm_free
@@ -979,21 +979,21 @@ theorem reflectionSymmetric_circulant_twentyNine_degree_le_ten {S : Finset (ZMod
 /-- Every reflection-symmetric or Hankel circulant `K_{3,3}`-free `29 × 29` matrix has total
 weight at most `290` (`28` ones below the best known `29 × 29` `K_{3,3}`-free construction
 of weight `318`). -/
-theorem reflectionSymmetric_circulant_twentyNine_weight_le {S : Finset (ZMod 29)}
+theorem reflectionSymmetric_circulant_29_weight_le {S : Finset (ZMod 29)}
     (hrefl : IsReflectionInvariant S)
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) :
+    (hfree : K3_3Free (circulantMatrix 29 S)) :
     totalOnes (circulantMatrix 29 S) ≤ 290 := by
-  have hdeg := reflectionSymmetric_circulant_twentyNine_degree_le_ten hrefl hfree
+  have hdeg := reflectionSymmetric_circulant_29_degree_le_10 hrefl hfree
   rw [totalOnes_circulantMatrix]
   omega
 
 /-- Corollary for transpose-symmetric (`Mᵀ = M`) `K_{3,3}`-free circulant `29 × 29` matrices:
 every such matrix has total weight at most `290`. -/
-theorem transposeSymmetric_circulant_twentyNine_weight_le {S : Finset (ZMod 29)}
+theorem transposeSymmetric_circulant_29_weight_le {S : Finset (ZMod 29)}
     (hsym : transposeMatrix (circulantMatrix 29 S) = circulantMatrix 29 S)
-    (hfree : ThreeByThreeFree (circulantMatrix 29 S)) :
+    (hfree : K3_3Free (circulantMatrix 29 S)) :
     totalOnes (circulantMatrix 29 S) ≤ 290 :=
-  reflectionSymmetric_circulant_twentyNine_weight_le
+  reflectionSymmetric_circulant_29_weight_le
     (isReflectionInvariant_of_transpose_eq hsym) hfree
 
 end TruthMines.ZarankiewiczExtremalBounds

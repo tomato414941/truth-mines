@@ -173,10 +173,10 @@ def ImprovedWalshHadamardTernaryQuadraticRigidity : Prop :=
 /-- Unconditional pure-kernel proof of `ImprovedWalshHadamardTernaryQuadraticRigidity`. -/
 theorem improvedWalshHadamardTernaryQuadraticRigidity_proved :
     ImprovedWalshHadamardTernaryQuadraticRigidity :=
-  ⟨fun _ hn => walshHadamard_ternary_rigidity_onePercent_div_sixteen hn,
-   fun _ hn => walshHadamard_ternary_rigidity_onePercent_div_fifteen hn,
-   fun _ hn => walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo hn,
-   fun _ hn => walshHadamard_ternary_rigidity_eightPercent_div_hundredThirtyFive hn,
+  ⟨fun _ hn => walshHadamard_ternary_rigidity_1pct_div_16 hn,
+   fun _ hn => walshHadamard_ternary_rigidity_1pct_div_15 hn,
+   fun _ hn => walshHadamard_ternary_rigidity_5pct_div_32 hn,
+   fun _ hn => walshHadamard_ternary_rigidity_8pct_div_135 hn,
    fun _ hpos hlt => walshHadamard_ternary_quadratic_rigidity_below_critical_threshold hpos hlt⟩
 
 /-- **Exact Phase-Transition Collapse of Alman's Signed-Column Phase Method at `δ_* = (2 - √3) / 3`:**

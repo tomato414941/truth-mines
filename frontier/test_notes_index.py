@@ -42,6 +42,7 @@ class NotesIndexTests(unittest.TestCase):
                 encoding="utf-8",
             )
             parsed = notes_index.parse_note(note_path, repo_root=root, strict=True)
+            self.assertEqual(parsed.restart_conditions, ())
             self.assertEqual(parsed.slug, "derivation-analogue")
             self.assertEqual(parsed.path, "frontier/notes/derivation-analogue.md")
             self.assertEqual(parsed.status, "hypothesis")
@@ -50,6 +51,53 @@ class NotesIndexTests(unittest.TestCase):
             self.assertEqual(parsed.obstructions, ("Elementary Leibniz derivative collapses on 4^k and 27^k.",))
             self.assertEqual(parsed.hypotheses, ("Higher arithmetic jet spaces beyond order 1.",))
             self.assertEqual(notes_index.validate_notes(notes_dir, repo_root=root), [])
+
+    def test_restart_lists_filters_and_query_only_preflight(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            notes = root / "frontier" / "notes"
+            notes.mkdir(parents=True)
+            path = notes / "paused.md"
+            path.write_text(
+                "# Paused\n## Verified obstructions\n- Exhausted all pairs.\n"
+                "## Restart conditions\n- Retry triples with a\n  certified verifier.\n"
+                "## Other\n- Ignore me.\n## What would change this?\n"
+                "1. A sharper bound.\n* A smaller witness.\n## Surviving leads\n- Try lifts.\n",
+                encoding="utf-8",
+            )
+            (notes / "old.md").write_text("# Old\n", encoding="utf-8")
+            parsed = notes_index.parse_note(path, strict=True)
+            conditions = ("Retry triples with a certified verifier.", "A sharper bound.", "A smaller witness.")
+            self.assertEqual(parsed.restart_conditions, conditions)
+            self.assertEqual(parsed.hypotheses, ("Try lifts.",))
+            self.assertEqual(parsed.obstructions, ("Exhausted all pairs.",))
+
+            def run(*args: str) -> str:
+                buf = io.StringIO()
+                with (
+                    patch("sys.argv", ["frontier", *args]),
+                    patch("frontier.__main__.NOTES_DIR", notes),
+                    patch("frontier.__main__.REPO_ROOT", root),
+                    redirect_stdout(buf),
+                ):
+                    self.assertEqual(cli_main(), 0)
+                return buf.getvalue()
+
+            self.assertIn("Restart condition: A sharper bound.", run("--restart"))
+            self.assertEqual(json.loads(run("--restart", "--status", "active", "--json")), [])
+            self.assertEqual(json.loads(run("--json")), [])
+            selected = json.loads(run("--restart", "--json"))
+            self.assertEqual([note["slug"] for note in selected], ["paused"])
+            self.assertEqual(selected[0]["restart_conditions"], list(conditions))
+            self.assertEqual(json.loads(run("--all", "--json"))[0]["restart_conditions"], [])
+
+            curated = root / "curated.csv"
+            curated.write_text("id,title\n", encoding="utf-8")
+            report = preflight.run_preflight(
+                ["certified verifier"], curated_path=curated, problems_path=None, evidence_path=None, repo_root=root
+            )
+            self.assertEqual(report.local_artifacts[0].restart_conditions, conditions)
+            self.assertIn("Restart condition: A smaller witness.", preflight.format_markdown(report))
 
     def test_strict_validation_rejects_invalid_status_and_missing_title(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -125,7 +173,7 @@ class NotesIndexTests(unittest.TestCase):
                 "## Verified obstructions\n"
                 "- Order-1 Buium Wronskian reduces to LTE.\n\n"
                 "## Open hypotheses\n"
-                "- Higher jet spaces.\n",
+                "- Higher jet spaces.\n## Restart conditions\n- A new invariant.\n",
                 encoding="utf-8",
             )
             curated = fdir / "curated.csv"
@@ -147,6 +195,7 @@ class NotesIndexTests(unittest.TestCase):
             self.assertEqual(arts[0].path, "frontier/notes/derivation-analogue.md")
             self.assertEqual(arts[0].matched_by, "related")
             self.assertEqual(arts[0].status, "hypothesis")
+            self.assertIn("Restart condition: A new invariant.", preflight.format_markdown(report))
             self.assertEqual(arts[0].hypotheses, ("Higher jet spaces.",))
             self.assertIn("has_frontier_note", report.warnings)
             self.assertIn("has_obstructions", report.warnings)

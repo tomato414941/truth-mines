@@ -8,18 +8,18 @@ import Mathlib.Tactic.Ring
 import TruthMines.ParitySeparatedPartitions.Defs
 import TruthMines.ParitySeparatedPartitions.BoundedPartitions
 import TruthMines.ParitySeparatedPartitions.OddConventionA
-import TruthMines.ParitySeparatedPartitions.RatioFive
+import TruthMines.ParitySeparatedPartitions.Ratio5
 
 /-!
-# Odd Ratio-Five Separation for Parity-Separated Partitions (Remark 10.6 Open Problem)
+# Odd Ratio-5 Separation for Parity-Separated Partitions (Remark 10.6 Open Problem)
 
-Proves the odd-`n` ratio-five threshold inequality posed in Remark 10.6 of
+Proves the odd-`n` ratio-5 threshold inequality posed in Remark 10.6 of
 Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`):
 under Andrews' Convention (A),
 
 * `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every odd `n ≥ 61`
   (equivalently `5 * q_od_eu .andrews (2 * m + 1) < q_eu_od .andrews (2 * m + 1)` for all `m ≥ 30`),
-* combined with `conjecture_ratio_five_even_andrews`, `5 * q_od_eu .andrews n < q_eu_od .andrews n`
+* combined with `conjecture_ratio5_even_andrews`, `5 * q_od_eu .andrews n < q_eu_od .andrews n`
   for every integer `n ≥ 61` of either parity, and
 * sharp failure `q_eu_od .andrews n ≤ 5 * q_od_eu .andrews n` for **every** odd `1 ≤ n ≤ 59`.
 
@@ -37,7 +37,7 @@ under Andrews' Convention (A),
    and the `j ≥ 1` slice `oddHigherSlice m`.
 3. **Slice `j = 0` of `q_eu_od` dominates `noOnePartCount (m + 1) + 5 * oddHigherSlice m`** (`m ≥ 30`):
    maps `1` copy of `j = 0` and `5` copies of `j ≥ 1` for `L ≥ 11` into `M' = L + 3` via
-   `sum_bounded_le_shifted_three` and closes the head `L ≤ 10` against `boundedPartCount 13 m`
+   `sum_bounded_le_shifted_3` and closes the head `L ≤ 10` against `boundedPartCount 13 m`
    via telescoping polynomial bounds (`m ≥ 567`) and `O(N)` kernel DP (`30 ≤ m ≤ 566`).
 4. **Slices `j = 1, 2` of `q_eu_od` dominate `4 * noOnePartCount (m + 1)`** (`m ≥ 132`):
    proves `boundedPartCount 4 W + 2 * noOnePartCount (W + 13) ≤ partCount W` for `W = m - 12 ≥ 120`
@@ -895,12 +895,12 @@ private theorem quintTriple_c_pos {L : ℕ} (x : ℕ × ℕ) (hx : x ∈ tailIdx
         rcases hc_cases with rfl | rfl | rfl | rfl | rfl <;>
         decide
 
-private theorem quintTriple_ge_five {j c : ℕ} (hj : 5 ≤ j) :
+private theorem quintTriple_ge_5 {j c : ℕ} (hj : 5 ≤ j) :
     quintTriple (j, c) = (j - 1 - c, c, 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hj
   rfl
 
-private theorem quintTriple_small_not_ge_five {L : ℕ} {x : ℕ × ℕ} (hx : x ∈ tailIdxSet L)
+private theorem quintTriple_small_not_ge_5 {L : ℕ} {x : ℕ × ℕ} (hx : x ∈ tailIdxSet L)
     (hsmall : x.1 ≤ 4) :
     ¬ ((quintTriple x).2.2 = 1 ∧
         5 ≤ (quintTriple x).1 + (quintTriple x).2.1 + (quintTriple x).2.2) := by
@@ -924,14 +924,14 @@ private theorem quintTriple_injOn (L : ℕ) :
   by_cases h51 : 5 ≤ x₁.1
   · have h52 : 5 ≤ x₂.1 := by
       by_contra hlt
-      have hsm := quintTriple_small_not_ge_five hx₂ (by omega)
+      have hsm := quintTriple_small_not_ge_5 hx₂ (by omega)
       have hc1 : x₁.2 < 5 := by
         rcases Finset.mem_insert.mp hx₁ with rfl | hm
         · omega
         · exact Finset.mem_range.mp (Finset.mem_product.mp hm).2
       rcases x₁ with ⟨j₁, c₁⟩
       dsimp only at h51 hc1
-      rw [← hEq, quintTriple_ge_five h51] at hsm
+      rw [← hEq, quintTriple_ge_5 h51] at hsm
       dsimp only at hsm
       exact hsm ⟨rfl, by omega⟩
     have hc1 : x₁.2 < 5 := by
@@ -945,20 +945,20 @@ private theorem quintTriple_injOn (L : ℕ) :
     rcases x₁ with ⟨j₁, c₁⟩
     rcases x₂ with ⟨j₂, c₂⟩
     dsimp only at h51 h52 hc1 hc2
-    rw [quintTriple_ge_five h51, quintTriple_ge_five h52] at hEq
+    rw [quintTriple_ge_5 h51, quintTriple_ge_5 h52] at hEq
     have ha : j₁ - 1 - c₁ = j₂ - 1 - c₂ := congrArg Prod.fst hEq
     have hb : c₁ = c₂ := congrArg (fun t => t.2.1) hEq
     exact Prod.ext (by omega) hb
   · by_cases h52 : 5 ≤ x₂.1
     · exfalso
-      have hsm := quintTriple_small_not_ge_five hx₁ (by omega)
+      have hsm := quintTriple_small_not_ge_5 hx₁ (by omega)
       have hc2 : x₂.2 < 5 := by
         rcases Finset.mem_insert.mp hx₂ with rfl | hm
         · omega
         · exact Finset.mem_range.mp (Finset.mem_product.mp hm).2
       rcases x₂ with ⟨j₂, c₂⟩
       dsimp only at h52 hc2
-      rw [hEq, quintTriple_ge_five h52] at hsm
+      rw [hEq, quintTriple_ge_5 h52] at hsm
       dsimp only at hsm
       exact hsm ⟨rfl, by omega⟩
     · have hfin : ∀ y ∈ tailIdxSet L, y.1 ≤ 4 →
@@ -1029,7 +1029,7 @@ private theorem quintTriple_weight_le {L : ℕ} (hL : 11 ≤ L) (x : ℕ × ℕ)
     have hc5 := Finset.mem_range.mp hc
     rcases x with ⟨j, c⟩
     dsimp only at h5 hjL hc5 ⊢
-    rw [quintTriple_ge_five h5]
+    rw [quintTriple_ge_5 h5]
     dsimp only
     have hsh := shiftOdd_ge_mul (L := L) (j := j) (by omega)
     have hsum : (j - 1 - c) + c + 1 = j := by omega
@@ -1093,7 +1093,7 @@ private theorem tail1_term_le {L m : ℕ} (hL : 11 ≤ L) :
     refine Finset.sum_congr rfl fun j _ => ?_
     simp [Finset.sum_const, smul_eq_mul]
   rw [hprod]
-  exact sum_bounded_le_shifted_three (by omega : 1 ≤ L)
+  exact sum_bounded_le_shifted_3 (by omega : 1 ≤ L)
     (tailIdxSet L) (fun x => shiftOdd L x.1) quintTriple
     (quintTriple_injOn L) (fun x hx => quintTriple_c_pos x hx)
     (fun x hx => quintTriple_weight_le hL x hx)
@@ -1580,7 +1580,7 @@ private theorem head1_ineq_small {m : ℕ} (hm1 : 30 ≤ m) (hm2 : m ≤ 566) :
 
 /-- Slice `j = 0` of `q_eu_od .andrews (2 * m + 1)` (`partCount m`) strictly dominates
 `noOnePartCount (m + 1) + 5 * oddHigherSlice m` for all `m ≥ 30`. -/
-private theorem noOne_add_five_higher_lt_partCount {m : ℕ} (hm : 30 ≤ m) :
+private theorem noOne_add_5_higher_lt_partCount {m : ℕ} (hm : 30 ≤ m) :
     noOnePartCount (m + 1) + 5 * oddHigherSlice m < partCount m := by
   have hno1 :
       noOnePartCount (m + 1) =
@@ -1978,7 +1978,7 @@ private theorem head2_ineq_small {W : ℕ} (hW1 : 120 ≤ W) (hW2 : W ≤ 1076) 
     head2 W ≤ boundedPartCount 19 W :=
   head2_ineq_of_check (by decide) verifyHead2DP_120_1076 hW1 hW2
 
-private theorem bounded_four_add_two_noOne_le_partCount {W : ℕ} (hW : 120 ≤ W) :
+private theorem bounded_4_add_2_noOne_le_partCount {W : ℕ} (hW : 120 ≤ W) :
     boundedPartCount 4 W + 2 * noOnePartCount (W + 13) ≤ partCount W := by
   rw [noOnePartCount_eq_sum_bounded (W + 13) (by omega),
       partCount_eq_bounded_add_tail 19 W]
@@ -2006,7 +2006,7 @@ private theorem bounded_four_add_two_noOne_le_partCount {W : ℕ} (hW : 120 ≤ 
   rw [h20]
   omega
 
-private theorem slice_two_le_slice_one {m : ℕ} (_hm : 17 ≤ m) :
+private theorem slice_2_le_slice_1 {m : ℕ} (_hm : 17 ≤ m) :
     partCount (m - 12) - boundedPartCount 4 (m - 12) ≤
       partCount (m - 4) - boundedPartCount 2 (m - 4) := by
   have h1 := partCount_eq_bounded_add_tail 2 (m - 4)
@@ -2069,16 +2069,16 @@ private theorem three_slices_le_q_eu_od {m : ℕ} (hm : 17 ≤ m) :
   rw [hT, hf0, hf1, hf2] at hle
   exact hle
 
-private theorem conjecture_ratio_five_odd_andrews_large {m : ℕ} (hm : 132 ≤ m) :
+private theorem conjecture_ratio5_odd_andrews_large {m : ℕ} (hm : 132 ≤ m) :
     5 * q_od_eu .andrews (2 * m + 1) < q_eu_od .andrews (2 * m + 1) := by
   have hsplit := q_od_eu_andrews_odd_split (by omega : 1 ≤ m)
-  have hs0 := noOne_add_five_higher_lt_partCount (by omega : 30 ≤ m)
-  have hW := bounded_four_add_two_noOne_le_partCount (W := m - 12) (by omega)
+  have hs0 := noOne_add_5_higher_lt_partCount (by omega : 30 ≤ m)
+  have hW := bounded_4_add_2_noOne_le_partCount (W := m - 12) (by omega)
   rw [show m - 12 + 13 = m + 1 by omega] at hW
   have hs2 : 2 * noOnePartCount (m + 1) ≤ partCount (m - 12) - boundedPartCount 4 (m - 12) := by
     omega
   have hs1 : 2 * noOnePartCount (m + 1) ≤ partCount (m - 4) - boundedPartCount 2 (m - 4) :=
-    hs2.trans (slice_two_le_slice_one (by omega))
+    hs2.trans (slice_2_le_slice_1 (by omega))
   have h3 := three_slices_le_q_eu_od (by omega : 17 ≤ m)
   rw [hsplit]
   omega
@@ -2461,20 +2461,20 @@ private theorem eu_dp_sum_eq_q_eu_od {N m : ℕ} (_hm1 : 1 ≤ m) (hm2 : m ≤ N
     have hpoly : 2 * j * j + 4 * j + 1 = (2 * j + 1) + 2 * j * (j + 1) := by ring
     omega
 
-private def checkFiveLtList : List ℕ → List ℕ → Bool
+private def check5LtList : List ℕ → List ℕ → Bool
   | [], [] => true
-  | x :: xs, y :: ys => decide (5 * x < y) && checkFiveLtList xs ys
+  | x :: xs, y :: ys => decide (5 * x < y) && check5LtList xs ys
   | _, _ => false
 
-private theorem checkFiveLtList_sound (xs ys : List ℕ) (h : checkFiveLtList xs ys = true) :
+private theorem check5LtList_sound (xs ys : List ℕ) (h : check5LtList xs ys = true) :
     ∀ i < xs.length, i < ys.length → 5 * xs[i]! < ys[i]! := by
   induction xs generalizing ys with
   | nil => intro i hi; simp at hi
   | cons x xs ih =>
     cases ys with
-    | nil => simp [checkFiveLtList] at h
+    | nil => simp [check5LtList] at h
     | cons y ys =>
-      simp only [checkFiveLtList, Bool.and_eq_true, decide_eq_true_eq] at h
+      simp only [check5LtList, Bool.and_eq_true, decide_eq_true_eq] at h
       intro i hi1 hi2
       cases i with
       | zero => simpa using h.1
@@ -2482,20 +2482,20 @@ private theorem checkFiveLtList_sound (xs ys : List ℕ) (h : checkFiveLtList xs
         simp only [List.getElem!_cons_succ]
         exact ih ys h.2 i' (Nat.lt_of_succ_lt_succ hi1) (Nat.lt_of_succ_lt_succ hi2)
 
-private def checkLeFiveList : List ℕ → List ℕ → Bool
+private def checkLe5List : List ℕ → List ℕ → Bool
   | [], [] => true
-  | x :: xs, y :: ys => decide (y ≤ 5 * x) && checkLeFiveList xs ys
+  | x :: xs, y :: ys => decide (y ≤ 5 * x) && checkLe5List xs ys
   | _, _ => false
 
-private theorem checkLeFiveList_sound (xs ys : List ℕ) (h : checkLeFiveList xs ys = true) :
+private theorem checkLe5List_sound (xs ys : List ℕ) (h : checkLe5List xs ys = true) :
     ∀ i < xs.length, i < ys.length → ys[i]! ≤ 5 * xs[i]! := by
   induction xs generalizing ys with
   | nil => intro i hi; simp at hi
   | cons x xs ih =>
     cases ys with
-    | nil => simp [checkLeFiveList] at h
+    | nil => simp [checkLe5List] at h
     | cons y ys =>
-      simp only [checkLeFiveList, Bool.and_eq_true, decide_eq_true_eq] at h
+      simp only [checkLe5List, Bool.and_eq_true, decide_eq_true_eq] at h
       intro i hi1 hi2
       cases i with
       | zero => simpa using h.1
@@ -2506,7 +2506,7 @@ private theorem checkLeFiveList_sound (xs ys : List ℕ) (h : checkLeFiveList xs
 private def verifyOddRatioMid (base N : ℕ) : Bool :=
   let z := List.replicate (N + 1) 0
   let res := dpOddBothStep N N 1 (dpInitList N) z z
-  checkFiveLtList (res.2.1.drop base) (res.2.2.drop base)
+  check5LtList (res.2.1.drop base) (res.2.2.drop base)
 
 private theorem verifyOddRatioMid_30_131 : verifyOddRatioMid 30 131 = true := by
   decide +kernel
@@ -2514,7 +2514,7 @@ private theorem verifyOddRatioMid_30_131 : verifyOddRatioMid 30 131 = true := by
 private def verifyOddRatioLow (base N : ℕ) : Bool :=
   let z := List.replicate (N + 1) 0
   let res := dpOddBothStep N N 1 (dpInitList N) z z
-  checkLeFiveList (res.2.1.drop base) (res.2.2.drop base)
+  checkLe5List (res.2.1.drop base) (res.2.2.drop base)
 
 private theorem verifyOddRatioLow_1_29 : verifyOddRatioLow 1 29 = true := by
   decide +kernel
@@ -2537,7 +2537,7 @@ private theorem odd_ratio_mid_of_check {base N m : ℕ}
       ((dpOddBothStep N N 1 (dpInitList N)
         (List.replicate (N + 1) 0) (List.replicate (N + 1) 0)).2.2.drop base).length := by
     rw [List.length_drop, hspec.2.1]; omega
-  have hlt := checkFiveLtList_sound _ _ hchk (m - base) hlt1 hlt2
+  have hlt := check5LtList_sound _ _ hchk (m - base) hlt1 hlt2
   rw [getElem_drop_eq_odd5 (by rw [hspec.1]; omega),
       getElem_drop_eq_odd5 (by rw [hspec.2.1]; omega),
       show base + (m - base) = m by omega] at hlt
@@ -2570,7 +2570,7 @@ private theorem odd_ratio_low_of_check {base N m : ℕ}
       ((dpOddBothStep N N 1 (dpInitList N)
         (List.replicate (N + 1) 0) (List.replicate (N + 1) 0)).2.2.drop base).length := by
     rw [List.length_drop, hspec.2.1]; omega
-  have hle := checkLeFiveList_sound _ _ hchk (m - base) hlt1 hlt2
+  have hle := checkLe5List_sound _ _ hchk (m - base) hlt1 hlt2
   rw [getElem_drop_eq_odd5 (by rw [hspec.2.1]; omega),
       getElem_drop_eq_odd5 (by rw [hspec.1]; omega),
       show base + (m - base) = m by omega] at hle
@@ -2585,28 +2585,28 @@ private theorem odd_ratio_low_of_check {base N m : ℕ}
   rwa [od_dp_sum_eq_q_od_eu (hbase.trans hm1) hm2,
        eu_dp_sum_eq_q_eu_od (hbase.trans hm1) hm2] at hle
 
-/-- **Odd-`n` Ratio-Five Threshold in Convention (A)**
+/-- **Odd-`n` Ratio-5 Threshold in Convention (A)**
 (Remark 10.6 of Alanazi–Kalita–Mahanta–Saikia, `arXiv:2611.38934v1`):
 `5 * q_od_eu .andrews (2 * m + 1) < q_eu_od .andrews (2 * m + 1)` for every `m ≥ 30`
 (i.e. every odd `n ≥ 61`). -/
-theorem conjecture_ratio_five_odd_andrews {m : ℕ} (hm : 30 ≤ m) :
+theorem conjecture_ratio5_odd_andrews {m : ℕ} (hm : 30 ≤ m) :
     5 * q_od_eu .andrews (2 * m + 1) < q_eu_od .andrews (2 * m + 1) := by
   by_cases h132 : 132 ≤ m
-  · exact conjecture_ratio_five_odd_andrews_large h132
+  · exact conjecture_ratio5_odd_andrews_large h132
   · exact odd_ratio_mid_of_check (by decide) (by decide) verifyOddRatioMid_30_131 hm (by omega)
 
-/-- **Odd-`n` Ratio-Five Inequality in Convention (A)**
+/-- **Odd-`n` Ratio-5 Inequality in Convention (A)**
 (resolving Remark 10.6 of Alanazi–Kalita–Mahanta–Saikia, `arXiv:2611.38934v1`):
 `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every odd `n ≥ 61`. -/
-theorem odd_andrews_five_mul_q_od_eu_lt_q_eu_od {n : ℕ} (hodd : Odd n) (hn : 61 ≤ n) :
+theorem odd_andrews_5_mul_q_od_eu_lt_q_eu_od {n : ℕ} (hodd : Odd n) (hn : 61 ≤ n) :
     5 * q_od_eu .andrews n < q_eu_od .andrews n := by
   rcases hodd with ⟨m, rfl⟩
-  exact conjecture_ratio_five_odd_andrews (by omega)
+  exact conjecture_ratio5_odd_andrews (by omega)
 
 /-- **Complete Sharpness Below `61`** (Remark 10.6 of `arXiv:2611.38934v1`):
 for every odd `n < 61` (`1 ≤ n ≤ 59`), `q_eu_od .andrews n ≤ 5 * q_od_eu .andrews n`,
 so `61` is the exact threshold for `5 * q_od_eu .andrews n < q_eu_od .andrews n` on odd `n`. -/
-theorem odd_andrews_five_mul_q_od_eu_ge_q_eu_od_below_sixtyone
+theorem odd_andrews_5_mul_q_od_eu_ge_q_eu_od_below_61
     {n : ℕ} (hodd : Odd n) (hn : n < 61) :
     q_eu_od .andrews n ≤ 5 * q_od_eu .andrews n := by
   rcases hodd with ⟨m, rfl⟩

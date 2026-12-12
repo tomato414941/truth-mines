@@ -1,7 +1,9 @@
+import TruthMines.Core.ArtinianMinorEngine
+
 /-!
 # Pure-Kernel Binary-Search-Tree `GF(2)` Minor Certificate Checker
 
-Defines the dependency-free computable data structures (`Mon5`, `BTree`, `RowBST`, `ColTree`) and
+Uses the shared `BTree` with computable data structures (`Mon5`, `RowBST`, `ColTree`) and
 boolean verifier `verifyMinorCert` used to certify maximal nonsingular `GF(2)` square submatrices
 of Artinian-projected Macaulay multiplication matrices for quintic forms in five variables via
 pure-kernel `decide`. Soundness and lifting to `MvPolynomial (Fin 5) K` are proved in
@@ -11,6 +13,8 @@ pure-kernel `decide`. Soundness and lifting to `MvPolynomial (Fin 5) K` are prov
 set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
+
+open TruthMines.Core.ArtinianMinorEngine
 
 /-- Five-variable exponent tuple `(a_0, a_1, a_2, a_3, a_4)`. -/
 abbrev Mon5 := Nat × Nat × Nat × Nat × Nat
@@ -39,26 +43,6 @@ def isHomogDeg (j : Nat) (m : Mon5) : Bool :=
 /-- Componentwise addition of exponent 5-tuples. -/
 def addMon5 (a b : Mon5) : Mon5 :=
   (a.1 + b.1, a.2.1 + b.2.1, a.2.2.1 + b.2.2.1, a.2.2.2.1 + b.2.2.2.1, a.2.2.2.2 + b.2.2.2.2)
-
-/-- Balanced indexed binary tree for `O(log m)` random access without deep linear recursion. -/
-inductive BTree (α : Type) where
-  | empty : BTree α
-  | leaf : α → BTree α
-  | node : Nat → BTree α → BTree α → BTree α
-
-/-- Looks up index `idx` in `BTree α`, returning `dflt` if out of bounds. -/
-def BTree.getD {α : Type} (dflt : α) (t : BTree α) (idx : Nat) : α :=
-  match t with
-  | .empty => dflt
-  | .leaf v => if idx == 0 then v else dflt
-  | .node leftSz l r =>
-    if idx < leftSz then l.getD dflt idx else r.getD dflt (idx - leftSz)
-
-/-- Checks predicate `p` at every leaf of `BTree α`. -/
-def BTree.all {α : Type} (p : α → Bool) : BTree α → Bool
-  | .empty => true
-  | .leaf v => p v
-  | .node _ l r => l.all p && r.all p
 
 /-- Balanced binary search tree mapping pivot row monomials (in descending lex order) to `0..m-1`. -/
 inductive RowBST where
