@@ -29,7 +29,7 @@ private theorem restore {b r t z : ℕ} (ht : 2 ≤ t) (hsize : t+r = 13) (hl : 
     hsize (by nlinarith) A B ha hb
   linarith only [hz]
 
-theorem zarankiewicz_nine_below_plane_exact {b : ℕ} (hb : 81 ≤ 3^b) :
+theorem zarankiewicz_9_below_plane_exact {b : ℕ} (hb : 81 ≤ 3^b) :
     let q := 3^b
     ZarankiewiczRectangleFreeLower (q^2+q+1-9) ((q+1)*(q^2+q+1-18)+29) ∧
     ZarankiewiczRectangleFreeUpper (q^2+q+1-9) ((q+1)*(q^2+q+1-18)+29) := by
@@ -40,7 +40,7 @@ theorem zarankiewicz_nine_below_plane_exact {b : ℕ} (hb : 81 ≤ 3^b) :
   apply restore (r := 4) (by decide) rfl hb A B (by simp [A, affine, ideal]) (by simp [B, affine, ideal])
   simp [block, A, B, entry, inc, affine, ideal]
 
-theorem zarankiewicz_ten_below_plane_exact {b : ℕ} (hb : 100 ≤ 3^b) :
+theorem zarankiewicz_10_below_plane_exact {b : ℕ} (hb : 100 ≤ 3^b) :
     let q := 3^b
     ZarankiewiczRectangleFreeLower (q^2+q+1-10) ((q+1)*(q^2+q+1-20)+34) ∧
     ZarankiewiczRectangleFreeUpper (q^2+q+1-10) ((q+1)*(q^2+q+1-20)+34) := by
@@ -51,7 +51,7 @@ theorem zarankiewicz_ten_below_plane_exact {b : ℕ} (hb : 100 ≤ 3^b) :
   apply restore (r := 3) (by decide) rfl hb A B (by simp [A, affine, ideal]) (by simp [B, affine, ideal])
   simp [block, A, B, entry, inc, affine, ideal]
 
-theorem zarankiewicz_twelve_below_plane_exact {b : ℕ} (hb : 144 ≤ 3^b) :
+theorem zarankiewicz_12_below_plane_exact {b : ℕ} (hb : 144 ≤ 3^b) :
     let q := 3^b
     ZarankiewiczRectangleFreeLower (q^2+q+1-12) ((q+1)*(q^2+q+1-24)+45) ∧
     ZarankiewiczRectangleFreeUpper (q^2+q+1-12) ((q+1)*(q^2+q+1-24)+45) := by

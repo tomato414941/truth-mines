@@ -9,7 +9,7 @@ set_option autoImplicit false
 namespace TruthMines.ZarankiewiczExtremalBounds
 
 /-- Exact integer Farkas dual certificate list for `z(33; 2) ≤ 199` (`T = 200`, `kr = 5`, `K = 13`). -/
-def dualCertsThirtyThree : List SplitDualCert := [
+def dualCerts33 : List SplitDualCert := [
   { wMA := 904176, wMAc := 452088, wNcSum := 1356264, wNrOnes := (-75348), wNcOnes := (-226044), wPairR := 0, wPairC := 0, flowR := [452088, 376740, 301392, 226044, 150696, 75348, 0, (-150696), (-113022), (-104328), (-100464), (-98280), (-96876)], flowC := [150696, 125580, 100464, 75348, 50232, 25116, 0, (-452088), (-339066), (-312984), (-301392), (-294840), (-290628)], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 25116, 18837, 17388, 16744, 16380, 16146], nbhdC := [0, 0, 0, 0, 0, 0, 0, 75348, 56511, 52164, 50232, 49140, 48438], cuts := [] },
   { wMA := 1205568, wMAc := 904176, wNcSum := 1506960, wNrOnes := (-150696), wNcOnes := (-251160), wPairR := 0, wPairC := 0, flowR := [552552, 452088, 351624, 251160, 150696, 50232, 0, (-301392), (-226044), (-208656), (-200928), (-196560), (-193752)], flowC := [301392, 251160, 200928, 150696, 100464, 50232, 0, (-602784), (-414414), (-370944), (-351624), (-340704), (-333684)], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 50232, 37674, 34776, 33488, 32760, 32292], nbhdC := [0, 0, 0, 0, 0, 0, 0, 100464, 69069, 61824, 58604, 56784, 55614], cuts := [{ isUp := false, isGe := true, cThr := 7, p := 0, w := 50232 }] },
   { wMA := 75348000, wMAc := 36167040, wNcSum := 87403680, wNrOnes := (-15069600), wNcOnes := (-10046400), wPairR := 0, wPairC := 0, flowR := [28883400, 22604400, 16325400, 10046400, 3767400, 0, (-9041760), (-21097440), (-18083520), (-17388000), (-17078880), (-16904160), (-16791840)], flowC := [21097440, 19088160, 17078880, 6027840, 4018560, 2009280, 0, (-37674000), (-21662550), (-17967600), (-16325400), (-15397200), (-14800500)], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 2009280, 1506960, 1391040, 1339520, 1310400, 1291680], nbhdC := [0, 0, 0, 0, 0, 0, 0, 6279000, 3610425, 2994600, 2720900, 2566200, 2466750], cuts := [{ isUp := false, isGe := true, cThr := 7, p := 1, w := 4395300 }, { isUp := true, isGe := true, cThr := 3, p := 5, w := 904176 }] },
@@ -46,18 +46,18 @@ def dualCertsThirtyThree : List SplitDualCert := [
   { wMA := 5, wMAc := 12, wNcSum := 0, wNrOnes := (-1), wNcOnes := 0, wPairR := 0, wPairC := 0, flowR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flowC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cuts := [] }
 ]
 
-theorem dualCertsThirtyThree_valid :
-    checkAllSplits 33 200 5 13 dualCertsThirtyThree = true := rfl
+theorem dualCerts33_valid :
+    checkAllSplits 33 200 5 13 dualCerts33 = true := rfl
 
 /-- **New Upper-Bound Record (`z(33; 2) ≤ 199`)**:
 every rectangle-free `33 × 33` binary matrix has at most `199` ones
 (strictly improving the prior best upper bound `202`). -/
-theorem zarankiewicz_thirtyThree_upper_record :
+theorem zarankiewicz_33_upper_record :
     ZarankiewiczRectangleFreeUpper 33 199 :=
-  zarankiewicz_upper_of_stratified_farkas dualCertsThirtyThree dualCertsThirtyThree_valid
+  zarankiewicz_upper_of_stratified_farkas dualCerts33 dualCerts33_valid
 
 /-- Exact integer Farkas dual certificate list for `z(34; 2) ≤ 208` (`T = 209`, `kr = 5`, `K = 13`). -/
-def dualCertsThirtyFour : List SplitDualCert := [
+def dualCerts34 : List SplitDualCert := [
   { wMA := 1343034, wMAc := 565488, wNcSum := 1413720, wNrOnes := (-94248), wNcOnes := (-235620), wPairR := 0, wPairC := 0, flowR := [706860, 589050, 471240, 353430, 235620, 117810, 0, (-282744), (-161568), (-141372), (-133056), (-128520), (-125664)], flowC := [282744, 235620, 188496, 141372, 94248, 47124, 0, (-706860), (-403920), (-353430), (-332640), (-321300), (-314160)], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 47124, 26928, 23562, 22176, 21420, 20944], nbhdC := [0, 0, 0, 0, 0, 0, 0, 117810, 67320, 58905, 55440, 53550, 52360], cuts := [] },
   { wMA := 1343034, wMAc := 565488, wNcSum := 1413720, wNrOnes := (-94248), wNcOnes := (-235620), wPairR := 0, wPairC := 0, flowR := [706860, 589050, 471240, 353430, 235620, 117810, 0, (-282744), (-161568), (-141372), (-133056), (-128520), (-125664)], flowC := [282744, 235620, 188496, 141372, 94248, 47124, 0, (-706860), (-403920), (-353430), (-332640), (-321300), (-314160)], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 47124, 26928, 23562, 22176, 21420, 20944], nbhdC := [0, 0, 0, 0, 0, 0, 0, 117810, 67320, 58905, 55440, 53550, 52360], cuts := [] },
   { wMA := 7068600, wMAc := 2827440, wNcSum := 7422030, wNrOnes := (-589050), wNcOnes := (-1178100), wPairR := 0, wPairC := 0, flowR := [3534300, 2945250, 2356200, 1767150, 1178100, 589050, (-117810), (-1531530), (-925650), (-824670), (-783090), (-760410), (-746130)], flowC := [1531530, 1295910, 1060290, 706860, 471240, 235620, 0, (-3534300), (-2019600), (-1767150), (-1663200), (-1606500), (-1570800)], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 235620, 134640, 117810, 110880, 107100, 104720], nbhdC := [0, 0, 0, 0, 0, 0, 0, 589050, 336600, 294525, 277200, 267750, 261800], cuts := [{ isUp := true, isGe := true, cThr := 3, p := 5, w := 11781 }] },
@@ -95,18 +95,18 @@ def dualCertsThirtyFour : List SplitDualCert := [
   { wMA := 5, wMAc := 12, wNcSum := 0, wNrOnes := (-1), wNcOnes := 0, wPairR := 0, wPairC := 0, flowR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flowC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cuts := [] }
 ]
 
-theorem dualCertsThirtyFour_valid :
-    checkAllSplits 34 209 5 13 dualCertsThirtyFour = true := rfl
+theorem dualCerts34_valid :
+    checkAllSplits 34 209 5 13 dualCerts34 = true := rfl
 
 /-- **New Upper-Bound Record (`z(34; 2) ≤ 208`)**:
 every rectangle-free `34 × 34` binary matrix has at most `208` ones
 (strictly improving the prior best upper bound `211`). -/
-theorem zarankiewicz_thirtyFour_upper_record :
+theorem zarankiewicz_34_upper_record :
     ZarankiewiczRectangleFreeUpper 34 208 :=
-  zarankiewicz_upper_of_stratified_farkas dualCertsThirtyFour dualCertsThirtyFour_valid
+  zarankiewicz_upper_of_stratified_farkas dualCerts34 dualCerts34_valid
 
 /-- Exact integer Farkas dual certificate list for `z(35; 2) ≤ 216` (`T = 217`, `kr = 6`, `K = 14`). -/
-def dualCertsThirtyFive : List SplitDualCert := [
+def dualCerts35 : List SplitDualCert := [
   { wMA := 0, wMAc := (-7), wNcSum := 0, wNrOnes := 1, wNcOnes := 0, wPairR := 0, wPairC := 0, flowR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flowC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cuts := [] },
   { wMA := 0, wMAc := (-7), wNcSum := 0, wNrOnes := 1, wNcOnes := 0, wPairR := 0, wPairC := 0, flowR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flowC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cuts := [] },
   { wMA := 0, wMAc := (-7), wNcSum := 0, wNrOnes := 1, wNcOnes := 0, wPairR := 0, wPairC := 0, flowR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flowC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cuts := [] },
@@ -145,14 +145,14 @@ def dualCertsThirtyFive : List SplitDualCert := [
   { wMA := 6, wMAc := 13, wNcSum := 0, wNrOnes := (-1), wNcOnes := 0, wPairR := 0, wPairC := 0, flowR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], flowC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], zeroC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdR := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], nbhdC := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], cuts := [] }
 ]
 
-theorem dualCertsThirtyFive_valid :
-    checkAllSplits 35 217 6 14 dualCertsThirtyFive = true := rfl
+theorem dualCerts35_valid :
+    checkAllSplits 35 217 6 14 dualCerts35 = true := rfl
 
 /-- **New Upper-Bound Record (`z(35; 2) ≤ 216`)**:
 every rectangle-free `35 × 35` binary matrix has at most `216` ones
 (strictly improving the prior best upper bound `221`). -/
-theorem zarankiewicz_thirtyFive_upper_record :
+theorem zarankiewicz_35_upper_record :
     ZarankiewiczRectangleFreeUpper 35 216 :=
-  zarankiewicz_upper_of_stratified_farkas dualCertsThirtyFive dualCertsThirtyFive_valid
+  zarankiewicz_upper_of_stratified_farkas dualCerts35 dualCerts35_valid
 
 end TruthMines.ZarankiewiczExtremalBounds

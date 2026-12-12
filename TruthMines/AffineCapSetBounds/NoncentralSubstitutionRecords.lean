@@ -4,11 +4,11 @@ import TruthMines.AffineCapSetBounds.ReflectionAndExtendedProducts
 # Ten New Explicit Cap-Set Lower Bounds in `AG(d, 3)` (`13 ≤ d ≤ 22`) and the Affine-Centroid Reflection-Lift Obstruction
 
 Constructs and certifies in pure-kernel Lean 4:
-1. Holden's `5,744`-cap (`exists_holdenCapEleven`) in `AG(11, 3)` (with certified `2,304`-point
-   double-noncentral section) and Edel's `12,928`-cap `edelCapTwelve` in `AG(12, 3)` (with
+1. Holden's `5,744`-cap (`exists_holdenCap11`) in `AG(11, 3)` (with certified `2,304`-point
+   double-noncentral section) and Edel's `12,928`-cap `edelCap12` in `AG(12, 3)` (with
    certified orthogonal noncentral sections of sizes `5,232`, `5,184`, and `2,097`).
 2. Reusable `6`-dimensional and `7`-dimensional affine hyperplane substitution operators
-   `substSix` and `substSeven`, yielding **ten new explicit cap-set lower bounds** across every
+   `subst6` and `subst7`, yielding **ten new explicit cap-set lower bounds** across every
    dimension `13 ≤ d ≤ 22`:
    - `d = 13`: `27,200` (`> 26,432`)
    - `d = 14`: `59,904` (`> 57,344`, centrally symmetric and origin-avoiding, giving `29,952` in `PG(13, 3)`)
@@ -21,11 +21,11 @@ Constructs and certifies in pure-kernel Lean 4:
    - `d = 21`: `15,051,776` (`> 14,272,512 > 13,991,936`)
    - `d = 22`: `34,068,736` (`> 32,993,536 > 30,294,016`)
 3. **Affine-Centroid Reflection-Lift Obstruction Theorem**:
-   - `hillCap` (`112`), `calderbankFishburnCap` (`236`), and `funsearchCapEight` (`512`) each have
+   - `hillCap` (`112`), `calderbankFishburnCap` (`236`), and `funsearchCap8` (`512`) each have
      invertible cardinality modulo `3` and zero centroid `∑ x ∈ S, x = 0`, forcing every
      `S`-preserving affine bijection `g(x) = L x + b` to fix the origin (`b = 0`).
    - Every linear codimension-`2` subspace of `AG(6, 3)` meets `hillCap` in at most `16` points
-     (`hillCap_linearCodimTwo_card_le`), strictly below the `18`-point noncentral affine
+     (`hillCap_linearCodim2_card_le`), strictly below the `18`-point noncentral affine
      codimension-`2` section (`card_hillCap_doubleNoncentral`), capping any affine codimension-`2`
      involution reflection lift of `hillCap` at `4 * (112 + 16) = 512 < 520`.
 -/
@@ -54,44 +54,44 @@ lemma sum_twoCoordWeights {m : ℕ} (j₁ j₂ : Fin m) (hne : j₁ ≠ j₂) (f
     simp [hxOne, hxTwo]
   rw [hZero, add_zero]
 
-lemma zmodThree_add_two_eq_zero_iff : ∀ a : ZMod 3, a + 2 = 0 ↔ a = 1 := by
+lemma zmod3_add_two_eq_zero_iff : ∀ a : ZMod 3, a + 2 = 0 ↔ a = 1 := by
   decide
 
 lemma fin_eq_of_val {n : ℕ} (a b : Fin n) (h : a.val = b.val) : a = b :=
   Fin.ext h
 
-/-! ## Reusable Six- and Seven-Dimensional Affine Hyperplane Substitution Lifts -/
+/-! ## Reusable 6- and 7-Dimensional Affine Hyperplane Substitution Lifts -/
 
-/-- Six-dimensional noncentral hyperplane substitution `Φ(S; T_6(80, 32, 32)) ⊆ AG(m + 6, 3)`. -/
-def substSix {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+/-- 6-dimensional noncentral hyperplane substitution `Φ(S; T_6(80, 32, 32)) ⊆ AG(m + 6, 3)`. -/
+def subst6 {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
     Finset (TernarySpace (m + 6)) :=
   coordSubst S (unitCoordSplit k w b) hillSparseSet evenCubeSet oddCubeSet
 
-theorem substSix_isCapSet {m : ℕ} {S : Finset (TernarySpace (m + 1))}
+theorem subst6_isCapSet {m : ℕ} {S : Finset (TernarySpace (m + 1))}
     (hCap : IsCapSet S) (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    IsCapSet (substSix S k w b) :=
+    IsCapSet (subst6 S k w b) :=
   coordSubst_isCapSet hCap (unitCoordSplit_isAffineSplit k w b) hill_isPairwiseCapTriple
 
-theorem card_substSix {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+theorem card_subst6 {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    (substSix S k w b).card =
+    (subst6 S k w b).card =
       32 * S.card +
         48 * (S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0)).card := by
-  rw [substSix,
+  rw [subst6,
       card_coordSubst_balanced S (unitCoordSplit_isAffineSplit k w b) hill_isPairwiseCapTriple
         (by rw [card_evenCubeSet, card_oddCubeSet])
         (by rw [card_evenCubeSet, card_hillSparseSet]; decide),
       card_evenCubeSet, card_hillSparseSet]
   rfl
 
-theorem card_substSix_secondAlphaOne {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+theorem card_subst6_secondAlphaOne {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    ((substSix S k w b).filter
+    ((subst6 S k w b).filter
       (fun z => hillAlphaOne (rightProj (m := m) (r := 6) z) = 0)).card =
       12 * S.card +
         21 * (S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0)).card := by
-  rw [substSix,
+  rw [subst6,
       card_filter_rightProj_coordSubst S (unitCoordSplit_isAffineSplit k w b)
         hill_isPairwiseCapTriple (fun a => hillAlphaOne a = 0)
         (by rw [card_evenCubeSet_alphaOne, card_oddCubeSet_alphaOne])
@@ -99,24 +99,24 @@ theorem card_substSix_secondAlphaOne {m : ℕ} (S : Finset (TernarySpace (m + 1)
       card_evenCubeSet_alphaOne, card_hillSparseSet_alphaOne]
   rfl
 
-/-- Seven-dimensional noncentral hyperplane substitution `Φ(S; T_7(172, 64, 64)) ⊆ AG(m + 7, 3)`. -/
-def substSeven {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+/-- 7-dimensional noncentral hyperplane substitution `Φ(S; T_7(172, 64, 64)) ⊆ AG(m + 7, 3)`. -/
+def subst7 {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
     Finset (TernarySpace (m + 7)) :=
   coordSubst S (unitCoordSplit k w b)
     calderbankTripleZero calderbankTripleOne calderbankTripleTwo
 
-theorem substSeven_isCapSet {m : ℕ} {S : Finset (TernarySpace (m + 1))}
+theorem subst7_isCapSet {m : ℕ} {S : Finset (TernarySpace (m + 1))}
     (hCap : IsCapSet S) (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    IsCapSet (substSeven S k w b) :=
+    IsCapSet (subst7 S k w b) :=
   coordSubst_isCapSet hCap (unitCoordSplit_isAffineSplit k w b) calderbank_isPairwiseCapTriple
 
-theorem card_substSeven {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+theorem card_subst7 {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    (substSeven S k w b).card =
+    (subst7 S k w b).card =
       64 * S.card +
         108 * (S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0)).card := by
-  rw [substSeven,
+  rw [subst7,
       card_coordSubst_balanced S (unitCoordSplit_isAffineSplit k w b)
         calderbank_isPairwiseCapTriple
         (by rw [card_calderbankTripleOne, card_calderbankTripleTwo])
@@ -124,13 +124,13 @@ theorem card_substSeven {m : ℕ} (S : Finset (TernarySpace (m + 1)))
       card_calderbankTripleOne, card_calderbankTripleZero]
   rfl
 
-theorem card_substSeven_secondTopOne {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+theorem card_subst7_secondTopOne {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    ((substSeven S k w b).filter
+    ((subst7 S k w b).filter
       (fun z => (rightProj (m := m) (r := 7) z) 6 = 1)).card =
       32 * S.card +
         48 * (S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0)).card := by
-  rw [substSeven,
+  rw [subst7,
       card_filter_rightProj_coordSubst S (unitCoordSplit_isAffineSplit k w b)
         calderbank_isPairwiseCapTriple (fun a => a 6 = 1)
         (by rw [card_calderbankTripleOne_topOne, card_calderbankTripleTwo_topOne])
@@ -148,11 +148,11 @@ lemma card_filter_singleCoord_one {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     refine Finset.sum_eq_zero (fun j _ => ?_)
     change (0 : ZMod 3) * x (k.succAbove j) = 0
     exact zero_mul _
-  rw [hZeroSum, add_zero, zmodThree_add_two_eq_zero_iff]
+  rw [hZeroSum, add_zero, zmod3_add_two_eq_zero_iff]
 
 /-! ## Dimension-Parametric Existential Substitution Step Lemmas -/
 
-theorem exists_substSix_card {m d : ℕ} (hd : m + 6 = d)
+theorem exists_subst6_card {m d : ℕ} (hd : m + 6 = d)
     {S : Finset (TernarySpace (m + 1))} (hCap : IsCapSet S)
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3)
     (p : TernarySpace (m + 1) → Prop) [DecidablePred p]
@@ -164,14 +164,14 @@ theorem exists_substSix_card {m d : ℕ} (hd : m + 6 = d)
     (hTarget : 32 * cS + 48 * cF = target) :
     ∃ T : Finset (TernarySpace d), IsCapSet T ∧ T.card = target := by
   subst hd
-  refine ⟨substSix S k w b, substSix_isCapSet hCap k w b, ?_⟩
+  refine ⟨subst6 S k w b, subst6_isCapSet hCap k w b, ?_⟩
   have hFib :
       S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0) =
         S.filter p :=
     Finset.filter_congr (fun x _ => hp x)
-  rw [card_substSix, hFib, hCard, hSec, hTarget]
+  rw [card_subst6, hFib, hCard, hSec, hTarget]
 
-theorem exists_substSeven_card {m d : ℕ} (hd : m + 7 = d)
+theorem exists_subst7_card {m d : ℕ} (hd : m + 7 = d)
     {S : Finset (TernarySpace (m + 1))} (hCap : IsCapSet S)
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3)
     (p : TernarySpace (m + 1) → Prop) [DecidablePred p]
@@ -183,14 +183,14 @@ theorem exists_substSeven_card {m d : ℕ} (hd : m + 7 = d)
     (hTarget : 64 * cS + 108 * cF = target) :
     ∃ T : Finset (TernarySpace d), IsCapSet T ∧ T.card = target := by
   subst hd
-  refine ⟨substSeven S k w b, substSeven_isCapSet hCap k w b, ?_⟩
+  refine ⟨subst7 S k w b, subst7_isCapSet hCap k w b, ?_⟩
   have hFib :
       S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0) =
         S.filter p :=
     Finset.filter_congr (fun x _ => hp x)
-  rw [card_substSeven, hFib, hCard, hSec, hTarget]
+  rw [card_subst7, hFib, hCard, hSec, hTarget]
 
-theorem exists_substSeven_with_topOne {m d : ℕ} (hd : m + 7 = d)
+theorem exists_subst7_with_topOne {m d : ℕ} (hd : m + 7 = d)
     (iTop : Fin d) (hiTop : iTop.val = m + 6)
     {S : Finset (TernarySpace (m + 1))} (hCap : IsCapSet S)
     (k : Fin (m + 1))
@@ -202,20 +202,20 @@ theorem exists_substSeven_with_topOne {m d : ℕ} (hd : m + 7 = d)
     ∃ T : Finset (TernarySpace d),
       IsCapSet T ∧ T.card = target ∧ (T.filter (fun z => z iTop = 1)).card = secTarget := by
   subst hd
-  refine ⟨substSeven S k 0 2, substSeven_isCapSet hCap k 0 2, ?_, ?_⟩
-  · rw [card_substSeven, card_filter_singleCoord_one, hCard, hSec, hTarget]
+  refine ⟨subst7 S k 0 2, subst7_isCapSet hCap k 0 2, ?_, ?_⟩
+  · rw [card_subst7, card_filter_singleCoord_one, hCard, hSec, hTarget]
   · have hIdx : Fin.natAdd m (6 : Fin 7) = iTop := Fin.ext (by simp [hiTop])
     have hFilt :
-        (substSeven S k 0 2).filter (fun z => z iTop = 1) =
-          (substSeven S k 0 2).filter
+        (subst7 S k 0 2).filter (fun z => z iTop = 1) =
+          (subst7 S k 0 2).filter
             (fun z => (rightProj (m := m) (r := 7) z) 6 = 1) := by
       refine Finset.filter_congr (fun z _ => ?_)
       change z iTop = 1 ↔ z (Fin.natAdd m (6 : Fin 7)) = 1
       rw [hIdx]
-    rw [hFilt, card_substSeven_secondTopOne, card_filter_singleCoord_one,
+    rw [hFilt, card_subst7_secondTopOne, card_filter_singleCoord_one,
         hCard, hSec, hSecTarget]
 
-theorem exists_substSix_with_secondAlphaOne {m d : ℕ} (hd : m + 6 = d)
+theorem exists_subst6_with_secondAlphaOne {m d : ℕ} (hd : m + 6 = d)
     (i₁ i₂ i₃ : Fin d)
     (hi₁ : i₁.val = m + 2) (hi₂ : i₂.val = m + 3) (hi₃ : i₃.val = m + 4)
     {S : Finset (TernarySpace (m + 1))} (hCap : IsCapSet S)
@@ -232,18 +232,18 @@ theorem exists_substSix_with_secondAlphaOne {m d : ℕ} (hd : m + 6 = d)
       IsCapSet T ∧ T.card = target ∧
       (T.filter (fun z => z i₁ + z i₂ + z i₃ + 2 = 0)).card = secTarget := by
   subst hd
-  refine ⟨substSix S k w b, substSix_isCapSet hCap k w b, ?_, ?_⟩
+  refine ⟨subst6 S k w b, subst6_isCapSet hCap k w b, ?_, ?_⟩
   · have hFib :
         S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0) =
           S.filter p :=
       Finset.filter_congr (fun x _ => hp x)
-    rw [card_substSix, hFib, hCard, hSec, hTarget]
+    rw [card_subst6, hFib, hCard, hSec, hTarget]
   · have h1 : Fin.natAdd m (2 : Fin 6) = i₁ := Fin.ext (by simp [hi₁])
     have h2 : Fin.natAdd m (3 : Fin 6) = i₂ := Fin.ext (by simp [hi₂])
     have h3 : Fin.natAdd m (4 : Fin 6) = i₃ := Fin.ext (by simp [hi₃])
     have hFilt :
-        (substSix S k w b).filter (fun z => z i₁ + z i₂ + z i₃ + 2 = 0) =
-          (substSix S k w b).filter
+        (subst6 S k w b).filter (fun z => z i₁ + z i₂ + z i₃ + 2 = 0) =
+          (subst6 S k w b).filter
             (fun z => hillAlphaOne (rightProj (m := m) (r := 6) z) = 0) := by
       refine Finset.filter_congr (fun z _ => ?_)
       change z i₁ + z i₂ + z i₃ + 2 = 0 ↔
@@ -254,9 +254,9 @@ theorem exists_substSix_with_secondAlphaOne {m d : ℕ} (hd : m + 6 = d)
         S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0) =
           S.filter p :=
       Finset.filter_congr (fun x _ => hp x)
-    rw [hFilt, card_substSix_secondAlphaOne, hFib, hCard, hSec, hSecTarget]
+    rw [hFilt, card_subst6_secondAlphaOne, hFib, hCard, hSec, hSecTarget]
 
-theorem exists_substSix_with_leftSection {m d : ℕ} (hd : m + 6 = d)
+theorem exists_subst6_with_leftSection {m d : ℕ} (hd : m + 6 = d)
     (j₁ j₂ j₃ : Fin m)
     (i₁ i₂ i₃ : Fin d)
     (hi₁ : i₁.val = j₁.val) (hi₂ : i₂.val = j₂.val) (hi₃ : i₃.val = j₃.val)
@@ -278,21 +278,21 @@ theorem exists_substSix_with_leftSection {m d : ℕ} (hd : m + 6 = d)
       IsCapSet T ∧ T.card = target ∧
       (T.filter (fun z => z i₁ + z i₂ + z i₃ + 2 = 0)).card = secTarget := by
   subst hd
-  refine ⟨substSix S k w b, substSix_isCapSet hCap k w b, ?_, ?_⟩
+  refine ⟨subst6 S k w b, subst6_isCapSet hCap k w b, ?_, ?_⟩
   · have hFib :
         S.filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0) =
           S.filter p₁ :=
       Finset.filter_congr (fun x _ => hp₁ x)
-    rw [card_substSix, hFib, hCard, hSec₁, hTarget]
+    rw [card_subst6, hFib, hCard, hSec₁, hTarget]
   · have h1 : Fin.castAdd 6 j₁ = i₁ := Fin.ext (by simp [hi₁])
     have h2 : Fin.castAdd 6 j₂ = i₂ := Fin.ext (by simp [hi₂])
     have h3 : Fin.castAdd 6 j₃ = i₃ := Fin.ext (by simp [hi₃])
     have hLeft :
-        (substSix S k w b).filter (fun z => z i₁ + z i₂ + z i₃ + 2 = 0) =
+        (subst6 S k w b).filter (fun z => z i₁ + z i₂ + z i₃ + 2 = 0) =
           (coordSubst S (unitCoordSplit k w b) hillSparseSet evenCubeSet oddCubeSet).filter
             (fun z => (fun y : TernarySpace m => y j₁ + y j₂ + y j₃ + 2 = 0)
               (leftProj (m := m) (r := 6) z)) := by
-      unfold substSix
+      unfold subst6
       refine Finset.filter_congr (fun z _ => ?_)
       change z i₁ + z i₂ + z i₃ + 2 = 0 ↔
         z (Fin.castAdd 6 j₁) + z (Fin.castAdd 6 j₂) + z (Fin.castAdd 6 j₃) + 2 = 0
@@ -306,16 +306,16 @@ theorem exists_substSix_with_leftSection {m d : ℕ} (hd : m + 6 = d)
     have hEqSubst :
         coordSubst (S.filter (fun x => (fun y : TernarySpace m => y j₁ + y j₂ + y j₃ + 2 = 0)
           (unitCoordSplit k w b x).2)) (unitCoordSplit k w b) hillSparseSet evenCubeSet oddCubeSet =
-        substSix (S.filter p₂) k w b := by
+        subst6 (S.filter p₂) k w b := by
       rw [hBaseEq]; rfl
-    rw [hEqSubst, card_substSix]
+    rw [hEqSubst, card_subst6]
     have hFib₁₂ :
         (S.filter p₂).filter (fun x => x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b = 0) =
           (S.filter p₂).filter p₁ :=
       Finset.filter_congr (fun x _ => hp₁ x)
     rw [hFib₁₂, hSec₂, hSec₁₂, hSecTarget]
 
-/-! ## Base Caps in Dimensions Eleven (`5,744`) and Twelve (`12,928`) -/
+/-! ## Base Caps in Dimensions 11 (`5,744`) and 12 (`12,928`) -/
 
 lemma hillCap_splitTwo_val (x : TernarySpace 6) :
     x 2 + (∑ j : Fin 5, twoCoordWeights 2 3 j * x ((2 : Fin 6).succAbove j)) + 2 =
@@ -329,7 +329,7 @@ lemma hillCap_splitTwo_val (x : TernarySpace 6) :
 
 /-- Holden's `5,744`-cap `L_{5744} ⊆ AG(11, 3)` with certified `2,304`-point double-noncentral
 hyperplane section `{w | w 1 + w 3 + w 4 + 2 = 0}`. -/
-theorem exists_holdenCapEleven :
+theorem exists_holdenCap11 :
     ∃ S : Finset (TernarySpace 11),
       IsCapSet S ∧ S.card = 5744 ∧
       (S.filter (fun w => w 1 + w 3 + w 4 + 2 = 0)).card = 2304 := by
@@ -350,7 +350,7 @@ theorem exists_holdenCapEleven :
       simp only [Finset.mem_filter]
       tauto
     rw [hEq, hA₁₂]
-  exact exists_substSix_with_leftSection (m := 5) (d := 11) rfl
+  exact exists_subst6_with_leftSection (m := 5) (d := 11) rfl
     (1 : Fin 5) (3 : Fin 5) (4 : Fin 5)
     (1 : Fin 11) (3 : Fin 11) (4 : Fin 11) rfl rfl rfl
     hCap 2 (twoCoordWeights 2 3) 2
@@ -366,12 +366,12 @@ theorem exists_holdenCapEleven :
     hCard hA₁ hA₂ hBoth (by decide) (by decide)
 
 /-- Edel's `12,928`-cap `C_{12928} = (H × Q₁) ∪ (H' × P) ∪ (E₆ × Q₋₁) ⊆ AG(12, 3)`. -/
-def edelCapTwelve : Finset (TernarySpace 12) :=
-  threeProductSet hillCap hillCompCap axisCapSix evenCubeSet hillSparseSet oddCubeSet
+def edelCap12 : Finset (TernarySpace 12) :=
+  threeProductSet hillCap hillCompCap axisCap6 evenCubeSet hillSparseSet oddCubeSet
 
-theorem edelCapTwelve_isCapSet : IsCapSet edelCapTwelve := by
+theorem edelCap12_isCapSet : IsCapSet edelCap12 := by
   refine threeProductSet_isCapSet
-    hillCap_isCapSet hillCompCap_isCapSet axisCapSix_isCapSet
+    hillCap_isCapSet hillCompCap_isCapSet axisCap6_isCapSet
     (hill_isPairwiseCapTriple.cap_one_two.subset Finset.subset_union_left)
     (hill_isPairwiseCapTriple.cap_zero_one.subset Finset.subset_union_left)
     (hill_isPairwiseCapTriple.cap_one_two.subset Finset.subset_union_right)
@@ -400,21 +400,21 @@ theorem edelCapTwelve_isCapSet : IsCapSet edelCapTwelve := by
     rw [hEq] at hb₂
     exact Finset.disjoint_left.mp hill_isPairwiseCapTriple.disjoint_zero_two hb₂ hb₃
 
-theorem card_edelCapTwelve : edelCapTwelve.card = 12928 := by
-  rw [edelCapTwelve,
+theorem card_edelCap12 : edelCap12.card = 12928 := by
+  rw [edelCap12,
       card_threeProductSet _ _ _
         hill_isPairwiseCapTriple.disjoint_zero_one.symm
         hill_isPairwiseCapTriple.disjoint_one_two
         hill_isPairwiseCapTriple.disjoint_zero_two,
-      card_hillCap, card_hillCompCap, card_axisCapSix,
+      card_hillCap, card_hillCompCap, card_axisCap6,
       card_evenCubeSet, card_hillSparseSet, card_oddCubeSet]
 
-theorem card_edelCapTwelve_firstAllSection :
-    (edelCapTwelve.filter
+theorem card_edelCap12_firstAllSection :
+    (edelCap12.filter
       (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0)).card = 5232 := by
   have hEq :
-      edelCapTwelve.filter (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0) =
-        (threeProductSet hillCap hillCompCap axisCapSix
+      edelCap12.filter (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0) =
+        (threeProductSet hillCap hillCompCap axisCap6
           evenCubeSet hillSparseSet oddCubeSet).filter
           (fun w => (fun a => hillAlphaAll a = 0) (leftProj (m := 6) (r := 6) w)) := rfl
   rw [hEq, filter_leftProj_threeProductSet (p := fun a => hillAlphaAll a = 0),
@@ -422,15 +422,15 @@ theorem card_edelCapTwelve_firstAllSection :
         hill_isPairwiseCapTriple.disjoint_zero_one.symm
         hill_isPairwiseCapTriple.disjoint_one_two
         hill_isPairwiseCapTriple.disjoint_zero_two,
-      card_hillCap_alphaAll, card_hillCompCap_alphaAll, card_axisCapSix_alphaAll,
+      card_hillCap_alphaAll, card_hillCompCap_alphaAll, card_axisCap6_alphaAll,
       card_evenCubeSet, card_hillSparseSet, card_oddCubeSet]
 
-theorem card_edelCapTwelve_secondAlphaOneSection :
-    (edelCapTwelve.filter
+theorem card_edelCap12_secondAlphaOneSection :
+    (edelCap12.filter
       (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0)).card = 5184 := by
   have hEq :
-      edelCapTwelve.filter (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0) =
-        (threeProductSet hillCap hillCompCap axisCapSix
+      edelCap12.filter (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0) =
+        (threeProductSet hillCap hillCompCap axisCap6
           evenCubeSet hillSparseSet oddCubeSet).filter
           (fun w => (fun b => hillAlphaOne b = 0) (rightProj (m := 6) (r := 6) w)) := rfl
   rw [hEq, filter_rightProj_threeProductSet (q := fun b => hillAlphaOne b = 0),
@@ -441,18 +441,18 @@ theorem card_edelCapTwelve_secondAlphaOneSection :
           (Finset.filter_subset _ _) (Finset.filter_subset _ _))
         (hill_isPairwiseCapTriple.disjoint_zero_two.mono
           (Finset.filter_subset _ _) (Finset.filter_subset _ _)),
-      card_hillCap, card_hillCompCap, card_axisCapSix,
+      card_hillCap, card_hillCompCap, card_axisCap6,
       card_evenCubeSet_alphaOne, card_hillSparseSet_alphaOne, card_oddCubeSet_alphaOne]
 
-theorem card_edelCapTwelve_jointOrthogonalSection :
-    ((edelCapTwelve.filter
+theorem card_edelCap12_jointOrthogonalSection :
+    ((edelCap12.filter
       (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0)).filter
       (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0)).card = 2097 := by
   have hEq :
-      (edelCapTwelve.filter
+      (edelCap12.filter
         (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0)).filter
         (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0) =
-      ((threeProductSet hillCap hillCompCap axisCapSix
+      ((threeProductSet hillCap hillCompCap axisCap6
         evenCubeSet hillSparseSet oddCubeSet).filter
         (fun w => (fun b => hillAlphaOne b = 0) (rightProj (m := 6) (r := 6) w))).filter
         (fun w => (fun a => hillAlphaAll a = 0) (leftProj (m := 6) (r := 6) w)) := rfl
@@ -466,7 +466,7 @@ theorem card_edelCapTwelve_jointOrthogonalSection :
           (Finset.filter_subset _ _) (Finset.filter_subset _ _))
         (hill_isPairwiseCapTriple.disjoint_zero_two.mono
           (Finset.filter_subset _ _) (Finset.filter_subset _ _)),
-      card_hillCap_alphaAll, card_hillCompCap_alphaAll, card_axisCapSix_alphaAll,
+      card_hillCap_alphaAll, card_hillCompCap_alphaAll, card_axisCap6_alphaAll,
       card_evenCubeSet_alphaOne, card_hillSparseSet_alphaOne, card_oddCubeSet_alphaOne]
 
 /-! ## Nine Noncentral Substitution Records in `AG(13, 3)` and `AG(15, 3)` through `AG(22, 3)` -/
@@ -475,12 +475,12 @@ lemma singleCoord_one_iff {m : ℕ} (k : Fin (m + 1)) (x : TernarySpace (m + 1))
     (x k + (∑ j : Fin m, (0 : Fin m → ZMod 3) j * x (k.succAbove j)) + 2 = 0) ↔ x k = 1 := by
   have hZ : (∑ j : Fin m, (0 : Fin m → ZMod 3) j * x (k.succAbove j)) = 0 :=
     Finset.sum_eq_zero (fun j _ => zero_mul _)
-  rw [hZ, add_zero, zmodThree_add_two_eq_zero_iff]
+  rw [hZ, add_zero, zmod3_add_two_eq_zero_iff]
 
 /-! ### Dimension `13`: `27,200` (`> 26,432`) -/
 
 /-- Certified `27,200`-point cap set in `AG(13, 3)` with `12,928`-point top section `{z | z 12 = 1}`. -/
-theorem exists_capThirteenRecord :
+theorem exists_cap13Record :
     ∃ S : Finset (TernarySpace 13),
       IsCapSet S ∧ S.card = 27200 ∧ (S.filter (fun z => z 12 = 1)).card = 12928 := by
   have hBase : ∃ S : Finset (TernarySpace 7),
@@ -488,25 +488,25 @@ theorem exists_capThirteenRecord :
     ⟨calderbankFishburnCap, calderbankFishburnCap_isCapSet,
      card_calderbankFishburnCap, card_calderbankFishburnCap_topOne⟩
   rcases hBase with ⟨S, hCap, hCard, hTop⟩
-  exact exists_substSeven_with_topOne (m := 6) (d := 13) rfl (12 : Fin 13) rfl
+  exact exists_subst7_with_topOne (m := 6) (d := 13) rfl (12 : Fin 13) rfl
     hCap 6 hCard hTop (by decide) (by decide)
 
-theorem exists_capThirteen_beats_baseline :
+theorem exists_cap13_beats_baseline :
     ∃ S : Finset (TernarySpace 13), IsCapSet S ∧ 26432 < S.card := by
-  rcases exists_capThirteenRecord with ⟨S, hCap, hCard, _⟩
+  rcases exists_cap13Record with ⟨S, hCap, hCard, _⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `15`: `129,088` (`> 124,928`, Karapetyan & Karapetyan `arXiv:2601.16917`) -/
 
 /-- Certified `129,088`-point cap set in `AG(15, 3)`, surpassing Karapetyan–Karapetyan `124,928`. -/
-theorem exists_capFifteenRecord :
+theorem exists_cap15Record :
     ∃ S : Finset (TernarySpace 15), IsCapSet S ∧ S.card = 129088 := by
   have hBase : ∃ S : Finset (TernarySpace 10),
       IsCapSet S ∧ S.card = 2432 ∧
       (S.filter (fun w => w 7 + w 8 + w 9 + 2 = 0)).card = 1068 :=
-    ⟨edelCapTen, edelCapTen_isCapSet, card_edelCapTen, card_edelCapTen_tangentSection⟩
+    ⟨edelCap10, edelCap10_isCapSet, card_edelCap10, card_edelCap10_tangentSection⟩
   rcases hBase with ⟨S, hCap, hCard, hSec⟩
-  exact exists_substSix_card (m := 9) (d := 15) rfl
+  exact exists_subst6_card (m := 9) (d := 15) rfl
     hCap 7 (twoCoordWeights 7 8) 2
     (fun w => w 7 + w 8 + w 9 + 2 = 0)
     (fun x => by
@@ -521,21 +521,21 @@ theorem exists_capFifteenRecord :
       rw [hVal])
     hCard hSec (by decide)
 
-theorem exists_capFifteen_beats_karapetyan :
+theorem exists_cap15_beats_karapetyan :
     ∃ S : Finset (TernarySpace 15), IsCapSet S ∧ 124928 < S.card := by
-  rcases exists_capFifteenRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap15Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `16`: `294,400` (`> 274,432`, Karapetyan CSIT 2025) -/
 
 /-- Certified `294,400`-point cap set in `AG(16, 3)` with `117,312`-point second-factor noncentral
 section `{z | z 12 + z 13 + z 14 + 2 = 0}`. -/
-theorem exists_capSixteenRecord :
+theorem exists_cap16Record :
     ∃ S : Finset (TernarySpace 16),
       IsCapSet S ∧ S.card = 294400 ∧
       (S.filter (fun z => z 12 + z 13 + z 14 + 2 = 0)).card = 117312 := by
-  rcases exists_holdenCapEleven with ⟨S, hCap, hCard, hSec⟩
-  exact exists_substSix_with_secondAlphaOne (m := 10) (d := 16) rfl
+  rcases exists_holdenCap11 with ⟨S, hCap, hCard, hSec⟩
+  exact exists_subst6_with_secondAlphaOne (m := 10) (d := 16) rfl
     (12 : Fin 16) (13 : Fin 16) (14 : Fin 16) rfl rfl rfl
     hCap 1 (twoCoordWeights 2 3) 2
     (fun w => w 1 + w 3 + w 4 + 2 = 0)
@@ -551,19 +551,19 @@ theorem exists_capSixteenRecord :
       rw [hVal])
     hCard hSec (by decide) (by decide)
 
-theorem exists_capSixteen_beats_karapetyan :
+theorem exists_cap16_beats_karapetyan :
     ∃ S : Finset (TernarySpace 16), IsCapSet S ∧ 274432 < S.card := by
-  rcases exists_capSixteenRecord with ⟨S, hCap, hCard, _⟩
+  rcases exists_cap16Record with ⟨S, hCap, hCard, _⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `17`: `664,832` (`> 643,328`) -/
 
 /-- First-five weight vector on `Fin 11` for eliminating `w 0 + w 1 + w 2 + w 3 + w 4 + w 5 + 2 = 0`. -/
-def weightsFirstFiveEleven : Fin 11 → ZMod 3 :=
+def weightsFirst5Of11 : Fin 11 → ZMod 3 :=
   fun j => if j.val < 5 then 1 else 0
 
-lemma sum_weightsFirstFiveEleven (x : TernarySpace 12) :
-    x 0 + (∑ j : Fin 11, weightsFirstFiveEleven j * x ((0 : Fin 12).succAbove j)) + 2 =
+lemma sum_weightsFirst5Of11 (x : TernarySpace 12) :
+    x 0 + (∑ j : Fin 11, weightsFirst5Of11 j * x ((0 : Fin 12).succAbove j)) + 2 =
       hillAlphaAll (leftProj (m := 6) (r := 6) x) := by
   have hUniv : (Finset.univ : Finset (Fin 11)) =
       {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10} := by decide
@@ -599,7 +599,7 @@ lemma sum_weightsFirstFiveEleven (x : TernarySpace 12) :
 
 /-- Certified `664,832`-point cap set in `AG(17, 3)` with `266,544`-point orthogonal noncentral
 section `{z | z 7 + z 8 + z 9 + 2 = 0}`. -/
-theorem exists_capSeventeenRecord :
+theorem exists_cap17Record :
     ∃ S : Finset (TernarySpace 17),
       IsCapSet S ∧ S.card = 664832 ∧
       (S.filter (fun z => z 7 + z 8 + z 9 + 2 = 0)).card = 266544 := by
@@ -609,17 +609,17 @@ theorem exists_capSeventeenRecord :
       (S.filter (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0)).card = 5184 ∧
       ((S.filter (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0)).filter
         (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0)).card = 2097 :=
-    ⟨edelCapTwelve, edelCapTwelve_isCapSet, card_edelCapTwelve,
-     card_edelCapTwelve_firstAllSection, card_edelCapTwelve_secondAlphaOneSection,
-     card_edelCapTwelve_jointOrthogonalSection⟩
+    ⟨edelCap12, edelCap12_isCapSet, card_edelCap12,
+     card_edelCap12_firstAllSection, card_edelCap12_secondAlphaOneSection,
+     card_edelCap12_jointOrthogonalSection⟩
   rcases hBase with ⟨S, hCap, hCard, hSec₁, hSec₂, hSec₁₂⟩
-  exact exists_substSix_with_leftSection (m := 11) (d := 17) rfl
+  exact exists_subst6_with_leftSection (m := 11) (d := 17) rfl
     (7 : Fin 11) (8 : Fin 11) (9 : Fin 11)
     (7 : Fin 17) (8 : Fin 17) (9 : Fin 17) rfl rfl rfl
-    hCap 0 weightsFirstFiveEleven 2
+    hCap 0 weightsFirst5Of11 2
     (fun w => hillAlphaAll (leftProj (m := 6) (r := 6) w) = 0)
     (fun w => hillAlphaOne (rightProj (m := 6) (r := 6) w) = 0)
-    (fun x => by rw [sum_weightsFirstFiveEleven])
+    (fun x => by rw [sum_weightsFirst5Of11])
     (fun x => by
       have h1 : x ((0 : Fin 12).succAbove 7) = rightProj (m := 6) (r := 6) x 2 :=
         congrArg x (Fin.ext rfl)
@@ -631,75 +631,75 @@ theorem exists_capSeventeenRecord :
       rw [h1, h2, h3])
     hCard hSec₁ hSec₂ hSec₁₂ (by decide) (by decide)
 
-theorem exists_capSeventeen_beats_baseline :
+theorem exists_cap17_beats_baseline :
     ∃ S : Finset (TernarySpace 17), IsCapSet S ∧ 643328 < S.card := by
-  rcases exists_capSeventeenRecord with ⟨S, hCap, hCard, _⟩
+  rcases exists_cap17Record with ⟨S, hCap, hCard, _⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `18`: `1,490,944` (`> 1,447,936`) -/
 
 /-- Certified `1,490,944`-point cap set in `AG(18, 3)`. -/
-theorem exists_capEighteenRecord :
+theorem exists_cap18Record :
     ∃ S : Finset (TernarySpace 18), IsCapSet S ∧ S.card = 1490944 := by
-  rcases exists_capThirteenRecord with ⟨S, hCap, hCard, hTop⟩
-  exact exists_substSix_card (m := 12) (d := 18) rfl
+  rcases exists_cap13Record with ⟨S, hCap, hCard, hTop⟩
+  exact exists_subst6_card (m := 12) (d := 18) rfl
     hCap 12 0 2 (fun z => z 12 = 1) (singleCoord_one_iff 12)
     hCard hTop (by decide)
 
-theorem exists_capEighteen_beats_baseline :
+theorem exists_cap18_beats_baseline :
     ∃ S : Finset (TernarySpace 18), IsCapSet S ∧ 1447936 < S.card := by
-  rcases exists_capEighteenRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap18Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `19`: `3,137,024` (`> 3,051,008`) -/
 
 /-- Certified `3,137,024`-point cap set in `AG(19, 3)`. -/
-theorem exists_capNineteenRecord :
+theorem exists_cap19Record :
     ∃ S : Finset (TernarySpace 19), IsCapSet S ∧ S.card = 3137024 := by
-  rcases exists_capThirteenRecord with ⟨S, hCap, hCard, hTop⟩
-  exact exists_substSeven_card (m := 12) (d := 19) rfl
+  rcases exists_cap13Record with ⟨S, hCap, hCard, hTop⟩
+  exact exists_subst7_card (m := 12) (d := 19) rfl
     hCap 12 0 2 (fun z => z 12 = 1) (singleCoord_one_iff 12)
     hCard hTop (by decide)
 
-theorem exists_capNineteen_beats_baseline :
+theorem exists_cap19_beats_baseline :
     ∃ S : Finset (TernarySpace 19), IsCapSet S ∧ 3051008 < S.card := by
-  rcases exists_capNineteenRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap19Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `20`: `6,905,856` (`> 6,619,136`) -/
 
 /-- Intermediate `125,952`-point cap set `Φ(K_{1104}; T_7(172, 64, 64)) ⊆ AG(15, 3)` with
 `59,904`-point top section `{z | z 14 = 1}`. -/
-theorem exists_capFifteenBridge :
+theorem exists_cap15Bridge :
     ∃ S : Finset (TernarySpace 15),
       IsCapSet S ∧ S.card = 125952 ∧ (S.filter (fun z => z 14 = 1)).card = 59904 := by
   have hBase : ∃ S : Finset (TernarySpace 9),
       IsCapSet S ∧ S.card = 1104 ∧ (S.filter (fun x => x 8 = 1)).card = 512 :=
-    ⟨holdenCapNine, holdenCapNine_isCapSet, card_holdenCapNine, card_holdenCapNine_topOne⟩
+    ⟨holdenCap9, holdenCap9_isCapSet, card_holdenCap9, card_holdenCap9_topOne⟩
   rcases hBase with ⟨S, hCap, hCard, hTop⟩
-  exact exists_substSeven_with_topOne (m := 8) (d := 15) rfl (14 : Fin 15) rfl
+  exact exists_subst7_with_topOne (m := 8) (d := 15) rfl (14 : Fin 15) rfl
     hCap 8 hCard hTop (by decide) (by decide)
 
 /-- Certified `6,905,856`-point cap set in `AG(20, 3)`. -/
-theorem exists_capTwentyRecord :
+theorem exists_cap20Record :
     ∃ S : Finset (TernarySpace 20), IsCapSet S ∧ S.card = 6905856 := by
-  rcases exists_capFifteenBridge with ⟨S, hCap, hCard, hTop⟩
-  exact exists_substSix_card (m := 14) (d := 20) rfl
+  rcases exists_cap15Bridge with ⟨S, hCap, hCard, hTop⟩
+  exact exists_subst6_card (m := 14) (d := 20) rfl
     hCap 14 0 2 (fun z => z 14 = 1) (singleCoord_one_iff 14)
     hCard hTop (by decide)
 
-theorem exists_capTwenty_beats_baseline :
+theorem exists_cap20_beats_baseline :
     ∃ S : Finset (TernarySpace 20), IsCapSet S ∧ 6619136 < S.card := by
-  rcases exists_capTwentyRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap20Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `21`: `15,051,776` (`> 14,272,512 > 13,991,936`) -/
 
 /-- Certified `15,051,776`-point cap set in `AG(21, 3)`. -/
-theorem exists_capTwentyOneRecord :
+theorem exists_cap21Record :
     ∃ S : Finset (TernarySpace 21), IsCapSet S ∧ S.card = 15051776 := by
-  rcases exists_capSixteenRecord with ⟨S, hCap, hCard, hSec⟩
-  exact exists_substSix_card (m := 15) (d := 21) rfl
+  rcases exists_cap16Record with ⟨S, hCap, hCard, hSec⟩
+  exact exists_subst6_card (m := 15) (d := 21) rfl
     hCap 12 (twoCoordWeights 12 13) 2
     (fun z => z 12 + z 13 + z 14 + 2 = 0)
     (fun x => by
@@ -714,23 +714,23 @@ theorem exists_capTwentyOneRecord :
       rw [hVal])
     hCard hSec (by decide)
 
-theorem exists_capTwentyOne_beats_product_baseline :
+theorem exists_cap21_beats_product_baseline :
     ∃ S : Finset (TernarySpace 21), IsCapSet S ∧ 14272512 < S.card := by
-  rcases exists_capTwentyOneRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap21Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
-theorem exists_capTwentyOne_beats_karapetyan :
+theorem exists_cap21_beats_karapetyan :
     ∃ S : Finset (TernarySpace 21), IsCapSet S ∧ 13991936 < S.card := by
-  rcases exists_capTwentyOneRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap21Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ### Dimension `22`: `34,068,736` (`> 32,993,536 > 30,294,016`) -/
 
 /-- Certified `34,068,736`-point cap set in `AG(22, 3)`. -/
-theorem exists_capTwentyTwoRecord :
+theorem exists_cap22Record :
     ∃ S : Finset (TernarySpace 22), IsCapSet S ∧ S.card = 34068736 := by
-  rcases exists_capSeventeenRecord with ⟨S, hCap, hCard, hSec⟩
-  exact exists_substSix_card (m := 16) (d := 22) rfl
+  rcases exists_cap17Record with ⟨S, hCap, hCard, hSec⟩
+  exact exists_subst6_card (m := 16) (d := 22) rfl
     hCap 7 (twoCoordWeights 7 8) 2
     (fun z => z 7 + z 8 + z 9 + 2 = 0)
     (fun x => by
@@ -745,19 +745,19 @@ theorem exists_capTwentyTwoRecord :
       rw [hVal])
     hCard hSec (by decide)
 
-theorem exists_capTwentyTwo_beats_square_baseline :
+theorem exists_cap22_beats_square_baseline :
     ∃ S : Finset (TernarySpace 22), IsCapSet S ∧ 32993536 < S.card := by
-  rcases exists_capTwentyTwoRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap22Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
-theorem exists_capTwentyTwo_beats_karapetyan :
+theorem exists_cap22_beats_karapetyan :
     ∃ S : Finset (TernarySpace 22), IsCapSet S ∧ 30294016 < S.card := by
-  rcases exists_capTwentyTwoRecord with ⟨S, hCap, hCard⟩
+  rcases exists_cap22Record with ⟨S, hCap, hCard⟩
   exact ⟨S, hCap, by omega⟩
 
 /-! ## Affine-Centroid Reflection-Lift Obstruction Theorem -/
 
-lemma zmodThree_eq_zero_of_eq_neg : ∀ a : ZMod 3, a = -a → a = 0 := by
+lemma zmod3_eq_zero_of_eq_neg : ∀ a : ZMod 3, a = -a → a = 0 := by
   decide
 
 /-- Central symmetry (`x ∈ S → -x ∈ S`), packaged as an inductive `Prop` structure so
@@ -785,60 +785,60 @@ theorem sum_eq_zero_of_negClosed {d : ℕ} (S : Finset (TernarySpace d))
       _ = ∑ x ∈ S, (-x) := Finset.sum_image (fun _ _ _ _ h => neg_inj.mp h)
       _ = -(∑ x ∈ S, x) := Finset.sum_neg_distrib (f := fun x : TernarySpace d => x)
   funext i
-  exact zmodThree_eq_zero_of_eq_neg _ (congrFun hSum i)
+  exact zmod3_eq_zero_of_eq_neg _ (congrFun hSum i)
 
-lemma encodeSix_neg (x : TernarySpace 6) :
-    encodeSix (-x) = negSumSix (encodeSix x) ⟨0, by decide⟩ := by
-  apply decodeSix_injective
-  rw [decodeSix_encodeSix, decodeSix_negSumSix, decodeSix_encodeSix]
-  have hZero : decodeSix ⟨0, by decide⟩ = 0 := by
+lemma encode6_neg (x : TernarySpace 6) :
+    encode6 (-x) = negSum6 (encode6 x) ⟨0, by decide⟩ := by
+  apply decode6_injective
+  rw [decode6_encode6, decode6_negSum6, decode6_encode6]
+  have hZero : decode6 ⟨0, by decide⟩ = 0 := by
     funext i; fin_cases i <;> rfl
   rw [hZero, add_zero]
 
-lemma liftSix_negClosed {pred : Fin 729 → Bool}
-    (h : ((collectSix pred).all (fun c => pred (negSumSix c ⟨0, by decide⟩))) = true) :
-    NegClosed (liftSix pred) := by
+lemma lift6_negClosed {pred : Fin 729 → Bool}
+    (h : ((collect6 pred).all (fun c => pred (negSum6 c ⟨0, by decide⟩))) = true) :
+    NegClosed (lift6 pred) := by
   refine ⟨fun x hx => ?_⟩
-  rw [mem_liftSix] at hx ⊢
-  rw [encodeSix_neg]
+  rw [mem_lift6] at hx ⊢
+  rw [encode6_neg]
   rw [List.all_eq_true] at h
-  exact h _ (mem_collectSix.mpr hx)
+  exact h _ (mem_collect6.mpr hx)
 
 lemma hillCap_negClosed : NegClosed hillCap := by
-  have hU : hillCap = liftSix (fun c => predHillSparse c || predEvenCube c) := union_liftSix _ _
+  have hU : hillCap = lift6 (fun c => predHillSparse c || predEvenCube c) := union_lift6 _ _
   rw [hU]
-  exact liftSix_negClosed (by decide)
+  exact lift6_negClosed (by decide)
 
 lemma hillCompCap_negClosed : NegClosed hillCompCap := by
-  have hU : hillCompCap = liftSix (fun c => predHillCompSparse c || predEvenCube c) :=
-    union_liftSix _ _
+  have hU : hillCompCap = lift6 (fun c => predHillCompSparse c || predEvenCube c) :=
+    union_lift6 _ _
   rw [hU]
-  exact liftSix_negClosed (by decide)
+  exact lift6_negClosed (by decide)
 
-lemma axisCapSix_negClosed : NegClosed axisCapSix :=
-  liftSix_negClosed (by decide)
+lemma axisCap6_negClosed : NegClosed axisCap6 :=
+  lift6_negClosed (by decide)
 
 theorem hillCap_sum_eq_zero : ∑ x ∈ hillCap, x = 0 :=
   sum_eq_zero_of_negClosed hillCap hillCap_negClosed
 
-theorem hillCap_card_mod_three_ne_zero : (hillCap.card : ZMod 3) ≠ 0 := by
+theorem hillCap_card_mod_3_ne_zero : (hillCap.card : ZMod 3) ≠ 0 := by
   rw [card_hillCap]; decide
 
-lemma encodeFour_neg (x : TernarySpace 4) :
-    encodeFour (-x) = negSumFour (encodeFour x) ⟨0, by decide⟩ := by
-  apply decodeFour_injective
-  rw [decodeFour_encodeFour, decodeFour_negSumFour, decodeFour_encodeFour]
-  have hZero : decodeFour ⟨0, by decide⟩ = 0 := by
+lemma encode4_neg (x : TernarySpace 4) :
+    encode4 (-x) = negSum4 (encode4 x) ⟨0, by decide⟩ := by
+  apply decode4_injective
+  rw [decode4_encode4, decode4_negSum4, decode4_encode4]
+  have hZero : decode4 ⟨0, by decide⟩ = 0 := by
     funext i; fin_cases i <;> rfl
   rw [hZero, add_zero]
 
-lemma blockSetFour_negClosed (k : Fin 5) : ∀ z ∈ blockSetFour k, -z ∈ blockSetFour k := by
+lemma blockSet4_negClosed (k : Fin 5) : ∀ z ∈ blockSet4 k, -z ∈ blockSet4 k := by
   intro z hz
-  rw [blockSetFour, mem_liftFour] at hz ⊢
-  rw [encodeFour_neg]
+  rw [blockSet4, mem_lift4] at hz ⊢
+  rw [encode4_neg]
   have hAll : ∀ k : Fin 5,
-      (((List.finRange 81).filter (predBlockFour k)).all
-        (fun c => predBlockFour k (negSumFour c ⟨0, by decide⟩))) = true := by decide
+      (((List.finRange 81).filter (predBlock4 k)).all
+        (fun c => predBlock4 k (negSum4 c ⟨0, by decide⟩))) = true := by decide
   have hk := hAll k
   rw [List.all_eq_true] at hk
   exact hk _ (List.mem_filter.mpr ⟨List.mem_finRange _, hz⟩)
@@ -853,28 +853,28 @@ lemma reflectionLift_negClosed {m : ℕ} (S : Finset (TernarySpace (m + 2)))
     NegClosed (reflectionLift S) := by
   refine ⟨fun w hw => ?_⟩
   simp only [reflectionLift, Finset.mem_biUnion, Finset.mem_univ, true_and,
-    mem_concatSet, mem_retainedFiberTwo] at hw ⊢
+    mem_concatSet, mem_retainedFiber2] at hw ⊢
   rcases hw with ⟨k, v, hv, z, hz, rfl⟩
-  refine ⟨k, -v, ?_, -z, blockSetFour_negClosed k z hz, (concatVec_neg v z).symm⟩
-  have h1 : concatVec (-v) (-(dirRepTwo k)) ∈ S := by
+  refine ⟨k, -v, ?_, -z, blockSet4_negClosed k z hz, (concatVec_neg v z).symm⟩
+  have h1 : concatVec (-v) (-(dirRep2 k)) ∈ S := by
     rw [← concatVec_neg]; exact hNeg.mem_neg _ hv
-  have h2 := hSym (-v) (-(dirRepTwo k)) h1
+  have h2 := hSym (-v) (-(dirRep2 k)) h1
   simpa using h2
 
-theorem funsearchCapEight_negClosed : NegClosed funsearchCapEight :=
+theorem funsearchCap8_negClosed : NegClosed funsearchCap8 :=
   reflectionLift_negClosed (m := 4) hillCap hillCap_negClosed hillCap_twoNegInvariant
 
-theorem holdenMiddleEight_negClosed : NegClosed holdenMiddleEight :=
-  reflectionLift_negClosed (m := 4) axisCapSix axisCapSix_negClosed axisCapSix_twoNegInvariant
+theorem holdenMiddle8_negClosed : NegClosed holdenMiddle8 :=
+  reflectionLift_negClosed (m := 4) axisCap6 axisCap6_negClosed axisCap6_twoNegInvariant
 
-theorem funsearchPartnerEight_negClosed : NegClosed funsearchPartnerEight :=
+theorem funsearchPartner8_negClosed : NegClosed funsearchPartner8 :=
   reflectionLift_negClosed (m := 4) hillCompCap hillCompCap_negClosed hillCompCap_twoNegInvariant
 
-theorem funsearchCapEight_sum_eq_zero : ∑ w ∈ funsearchCapEight, w = 0 :=
-  sum_eq_zero_of_negClosed funsearchCapEight funsearchCapEight_negClosed
+theorem funsearchCap8_sum_eq_zero : ∑ w ∈ funsearchCap8, w = 0 :=
+  sum_eq_zero_of_negClosed funsearchCap8 funsearchCap8_negClosed
 
-theorem funsearchCapEight_card_mod_three_ne_zero : (funsearchCapEight.card : ZMod 3) ≠ 0 := by
-  rw [card_funsearchCapEight]; decide
+theorem funsearchCap8_card_mod_3_ne_zero : (funsearchCap8.card : ZMod 3) ≠ 0 := by
+  rw [card_funsearchCap8]; decide
 
 /-- Three-layer centroid theorem: if all three layers have zero vector sum and the top/bottom
 layers have equal cardinality, then `threeLayerSet U_pos U_zero U_neg` has zero vector sum. -/
@@ -940,13 +940,13 @@ theorem threeLayerSet_sum_eq_zero {m : ℕ}
       _ = 0 := by rw [hOneTwo, mul_zero]
 
 theorem calderbankFishburnCap_sum_eq_zero : ∑ w ∈ calderbankFishburnCap, w = 0 :=
-  threeLayerSet_sum_eq_zero hillCap axisCapSix hillCompCap
+  threeLayerSet_sum_eq_zero hillCap axisCap6 hillCompCap
     hillCap_sum_eq_zero
-    (sum_eq_zero_of_negClosed axisCapSix axisCapSix_negClosed)
+    (sum_eq_zero_of_negClosed axisCap6 axisCap6_negClosed)
     (sum_eq_zero_of_negClosed hillCompCap hillCompCap_negClosed)
     (by rw [card_hillCap, card_hillCompCap])
 
-theorem calderbankFishburnCap_card_mod_three_ne_zero :
+theorem calderbankFishburnCap_card_mod_3_ne_zero :
     (calderbankFishburnCap.card : ZMod 3) ≠ 0 := by
   rw [card_calderbankFishburnCap]; decide
 
@@ -958,7 +958,7 @@ theorem hillCap_affineAutomorphism_fixes_origin
     (hInj : Set.InjOn (fun x => L x + b) hillCap)
     (hImg : hillCap.image (fun x => L x + b) = hillCap) :
     b = 0 :=
-  affineMap_fixes_origin_of_zero_sum (S := hillCap) hillCap_card_mod_three_ne_zero
+  affineMap_fixes_origin_of_zero_sum (S := hillCap) hillCap_card_mod_3_ne_zero
     hillCap_sum_eq_zero hZero hAdd hInj hImg
 
 /-- Every affine bijection `g(x) = L x + b` preserving `calderbankFishburnCap` fixes `0` (`b = 0`). -/
@@ -970,51 +970,51 @@ theorem calderbankFishburnCap_affineAutomorphism_fixes_origin
     (hImg : calderbankFishburnCap.image (fun x => L x + b) = calderbankFishburnCap) :
     b = 0 :=
   affineMap_fixes_origin_of_zero_sum (S := calderbankFishburnCap)
-    calderbankFishburnCap_card_mod_three_ne_zero
+    calderbankFishburnCap_card_mod_3_ne_zero
     calderbankFishburnCap_sum_eq_zero hZero hAdd hInj hImg
 
-/-- Every affine bijection `g(x) = L x + b` preserving `funsearchCapEight` fixes `0` (`b = 0`). -/
-theorem funsearchCapEight_affineAutomorphism_fixes_origin
+/-- Every affine bijection `g(x) = L x + b` preserving `funsearchCap8` fixes `0` (`b = 0`). -/
+theorem funsearchCap8_affineAutomorphism_fixes_origin
     {L : TernarySpace 8 → TernarySpace 8}
     (hZero : L 0 = 0) (hAdd : ∀ x y, L (x + y) = L x + L y)
     {b : TernarySpace 8}
-    (hInj : Set.InjOn (fun x => L x + b) funsearchCapEight)
-    (hImg : funsearchCapEight.image (fun x => L x + b) = funsearchCapEight) :
+    (hInj : Set.InjOn (fun x => L x + b) funsearchCap8)
+    (hImg : funsearchCap8.image (fun x => L x + b) = funsearchCap8) :
     b = 0 :=
-  affineMap_fixes_origin_of_zero_sum (S := funsearchCapEight)
-    funsearchCapEight_card_mod_three_ne_zero
-    funsearchCapEight_sum_eq_zero hZero hAdd hInj hImg
+  affineMap_fixes_origin_of_zero_sum (S := funsearchCap8)
+    funsearchCap8_card_mod_3_ne_zero
+    funsearchCap8_sum_eq_zero hZero hAdd hInj hImg
 
-/-! ## Sharp Linear Codimension-Two Upper Bound (`≤ 16`) on `hillCap` via Dual Signed-Permutation Orbits -/
+/-! ## Sharp Linear Codimension-2 Upper Bound (`≤ 16`) on `hillCap` via Dual Signed-Permutation Orbits -/
 
 /-- Standard bilinear dot product on `TernarySpace 6`. -/
-def dotSix (u x : TernarySpace 6) : ZMod 3 :=
+def dot6 (u x : TernarySpace 6) : ZMod 3 :=
   u 0 * x 0 + u 1 * x 1 + u 2 * x 2 + u 3 * x 3 + u 4 * x 4 + u 5 * x 5
 
 /-- Code-level dot product modulo `3` on `Fin 729`. -/
-def dotCodeSix (a b : Fin 729) : ℕ :=
-  (digitSix a.val 0 * digitSix b.val 0 +
-   digitSix a.val 1 * digitSix b.val 1 +
-   digitSix a.val 2 * digitSix b.val 2 +
-   digitSix a.val 3 * digitSix b.val 3 +
-   digitSix a.val 4 * digitSix b.val 4 +
-   digitSix a.val 5 * digitSix b.val 5) % 3
+def dotCode6 (a b : Fin 729) : ℕ :=
+  (digit6 a.val 0 * digit6 b.val 0 +
+   digit6 a.val 1 * digit6 b.val 1 +
+   digit6 a.val 2 * digit6 b.val 2 +
+   digit6 a.val 3 * digit6 b.val 3 +
+   digit6 a.val 4 * digit6 b.val 4 +
+   digit6 a.val 5 * digit6 b.val 5) % 3
 
-lemma dotSix_eq_zero_iff_dotCodeSix (u x : TernarySpace 6) :
-    dotSix u x = 0 ↔ dotCodeSix (encodeSix u) (encodeSix x) = 0 := by
+lemma dot6_eq_zero_iff_dotCode6 (u x : TernarySpace 6) :
+    dot6 u x = 0 ↔ dotCode6 (encode6 u) (encode6 x) = 0 := by
   have hMod : ∀ s : ℕ, ((s : ZMod 3) = 0) ↔ s % 3 = 0 := by
     intro s
     rw [ZMod.natCast_eq_zero_iff]
     exact Nat.dvd_iff_mod_eq_zero
   have hCast :
-      dotSix u x =
+      dot6 u x =
         (((u 0).val * (x 0).val + (u 1).val * (x 1).val + (u 2).val * (x 2).val +
           (u 3).val * (x 3).val + (u 4).val * (x 4).val + (u 5).val * (x 5).val : ℕ) : ZMod 3) := by
     push_cast
-    simp only [ZMod.natCast_zmod_val, dotSix]
+    simp only [ZMod.natCast_zmod_val, dot6]
   rw [hCast, hMod]
-  dsimp [dotCodeSix, encodeSix]
-  repeat rw [digitSix_packSix _ (fun j => ZMod.val_lt _)]
+  dsimp [dotCode6, encode6]
+  repeat rw [digit6_pack6 _ (fun j => ZMod.val_lt _)]
 
 /-- Six primal signed-permutation generators preserving `hillCap` (`0` = identity). -/
 def primalHillGen (op : Fin 6) (x : TernarySpace 6) : TernarySpace 6 :=
@@ -1034,7 +1034,7 @@ def primalHillGen (op : Fin 6) (x : TernarySpace 6) : TernarySpace 6 :=
       | 0 => x 2 | 1 => x 0 | 2 => x 1 | 3 => x 4 | 4 => x 5 | _ => x 3
   | _ => -x
 
-/-- Adjoint dual generators satisfying `dotSix u (primalHillGen op x) = dotSix (dualHillGen op u) x`. -/
+/-- Adjoint dual generators satisfying `dot6 u (primalHillGen op x) = dot6 (dualHillGen op u) x`. -/
 def dualHillGen (op : Fin 6) (u : TernarySpace 6) : TernarySpace 6 :=
   match op.val with
   | 0 => u
@@ -1088,8 +1088,8 @@ lemma dualHillGen_smul (op : Fin 6) (c : ZMod 3) (u : TernarySpace 6) :
   | ⟨4, _⟩, ⟨3, _⟩ | ⟨4, _⟩, ⟨4, _⟩ | ⟨4, _⟩, ⟨5, _⟩ => rfl
   | ⟨5, _⟩, j => change -(c * u j) = c * -(u j); ring
 
-lemma dotSix_primalHillGen (op : Fin 6) (u x : TernarySpace 6) :
-    dotSix u (primalHillGen op x) = dotSix (dualHillGen op u) x := by
+lemma dot6_primalHillGen (op : Fin 6) (u x : TernarySpace 6) :
+    dot6 u (primalHillGen op x) = dot6 (dualHillGen op u) x := by
   match op with
   | ⟨0, _⟩ => rfl
   | ⟨1, _⟩ =>
@@ -1117,42 +1117,42 @@ def predHillCapCode (c : Fin 729) : Bool :=
   predHillSparse c || predEvenCube c
 
 def primalHillGenCode (op : Fin 6) (c : Fin 729) : Fin 729 :=
-  encodeSix (primalHillGen op (decodeSix c))
+  encode6 (primalHillGen op (decode6 c))
 
 lemma primalHillGen_mem_hillCap (op : Fin 6) {x : TernarySpace 6} (hx : x ∈ hillCap) :
     primalHillGen op x ∈ hillCap := by
-  have hU : hillCap = liftSix predHillCapCode := union_liftSix _ _
-  rw [hU, mem_liftSix] at hx ⊢
+  have hU : hillCap = lift6 predHillCapCode := union_lift6 _ _
+  rw [hU, mem_lift6] at hx ⊢
   have hCheck : ∀ op : Fin 6,
-      ((collectSix predHillCapCode).all (fun c => predHillCapCode (primalHillGenCode op c))) = true := by
+      ((collect6 predHillCapCode).all (fun c => predHillCapCode (primalHillGenCode op c))) = true := by
     decide
   have hOp := hCheck op
   rw [List.all_eq_true] at hOp
-  have hc := hOp (encodeSix x) (mem_collectSix.mpr hx)
+  have hc := hOp (encode6 x) (mem_collect6.mpr hx)
   dsimp [primalHillGenCode] at hc
-  rwa [decodeSix_encodeSix] at hc
+  rwa [decode6_encode6] at hc
 
 lemma card_hillCap_dot_dualHillGen (op : Fin 6) (u v : TernarySpace 6) :
-    (hillCap.filter (fun x => dotSix u x = 0 ∧ dotSix v x = 0)).card =
-      (hillCap.filter (fun y => dotSix (dualHillGen op u) y = 0 ∧ dotSix (dualHillGen op v) y = 0)).card := by
+    (hillCap.filter (fun x => dot6 u x = 0 ∧ dot6 v x = 0)).card =
+      (hillCap.filter (fun y => dot6 (dualHillGen op u) y = 0 ∧ dot6 (dualHillGen op v) y = 0)).card := by
   let f : TernarySpace 6 ↪ TernarySpace 6 :=
     ⟨primalHillGen (invHillGenIdx op),
      Function.LeftInverse.injective (primalHillGen_rightInverse op)⟩
   have hMap :
-      (hillCap.filter (fun x => dotSix u x = 0 ∧ dotSix v x = 0)).map f =
-        hillCap.filter (fun y => dotSix (dualHillGen op u) y = 0 ∧ dotSix (dualHillGen op v) y = 0) := by
+      (hillCap.filter (fun x => dot6 u x = 0 ∧ dot6 v x = 0)).map f =
+        hillCap.filter (fun y => dot6 (dualHillGen op u) y = 0 ∧ dot6 (dualHillGen op v) y = 0) := by
     ext y
     simp only [Finset.mem_map, Finset.mem_filter, f, Function.Embedding.coeFn_mk]
     constructor
     · rintro ⟨x, ⟨hxH, hu, hv⟩, rfl⟩
       refine ⟨primalHillGen_mem_hillCap (invHillGenIdx op) hxH, ?_, ?_⟩
-      · rwa [← dotSix_primalHillGen op u _, primalHillGen_rightInverse]
-      · rwa [← dotSix_primalHillGen op v _, primalHillGen_rightInverse]
+      · rwa [← dot6_primalHillGen op u _, primalHillGen_rightInverse]
+      · rwa [← dot6_primalHillGen op v _, primalHillGen_rightInverse]
     · rintro ⟨hyH, hu, hv⟩
       refine ⟨primalHillGen op y, ⟨?_, ?_, ?_⟩, primalHillGen_leftInverse op y⟩
       · exact primalHillGen_mem_hillCap op hyH
-      · rwa [dotSix_primalHillGen op u y]
-      · rwa [dotSix_primalHillGen op v y]
+      · rwa [dot6_primalHillGen op u y]
+      · rwa [dot6_primalHillGen op v y]
   rw [← hMap, Finset.card_map]
 
 /-- Apply `n` packed base-`6` dual steps to `u : TernarySpace 6`. -/
@@ -1163,10 +1163,10 @@ def applyDualSteps : ℕ → ℕ → TernarySpace 6 → TernarySpace 6
 
 lemma card_hillCap_dot_applyDualSteps :
     ∀ (n w : ℕ) (u v : TernarySpace 6),
-      (hillCap.filter (fun x => dotSix u x = 0 ∧ dotSix v x = 0)).card =
+      (hillCap.filter (fun x => dot6 u x = 0 ∧ dot6 v x = 0)).card =
         (hillCap.filter
-          (fun y => dotSix (applyDualSteps n w u) y = 0 ∧
-                    dotSix (applyDualSteps n w v) y = 0)).card
+          (fun y => dot6 (applyDualSteps n w u) y = 0 ∧
+                    dot6 (applyDualSteps n w v) y = 0)).card
   | 0, _, _, _ => rfl
   | n + 1, w, u, v => by
       dsimp [applyDualSteps]
@@ -1213,16 +1213,16 @@ def dualHillGenCode (op : Fin 6) (c : Fin 729) : Fin 729 :=
   | 4 => ⟨db + 3 * dc + 9 * da + 27 * df + 81 * dd + 243 * de, by omega⟩
   | _ => ⟨na + 3 * nb + 9 * nc + 27 * nd + 81 * ne + 243 * nf, by omega⟩
 
-lemma encodeSix_dualHillGen (op : Fin 6) (u : TernarySpace 6) :
-    encodeSix (dualHillGen op u) = dualHillGenCode op (encodeSix u) := by
+lemma encode6_dualHillGen (op : Fin 6) (u : TernarySpace 6) :
+    encode6 (dualHillGen op u) = dualHillGenCode op (encode6 u) := by
   have hAll :
-      allSix (fun c => (List.finRange 6).all (fun o =>
-        encodeSix (dualHillGen o (decodeSix c)) == dualHillGenCode o c)) = true := by
+      all6 (fun c => (List.finRange 6).all (fun o =>
+        encode6 (dualHillGen o (decode6 c)) == dualHillGenCode o c)) = true := by
     decide
-  have hc := (allSix_eq_true_iff _).mp hAll (encodeSix u)
+  have hc := (all6_eq_true_iff _).mp hAll (encode6 u)
   rw [List.all_eq_true] at hc
   have ho := hc op (List.mem_finRange _)
-  rw [beq_iff_eq, decodeSix_encodeSix] at ho
+  rw [beq_iff_eq, decode6_encode6] at ho
   exact ho
 
 /-- Code-level `n`-step dual word evaluation on `Fin 729`. -/
@@ -1232,14 +1232,14 @@ def applyDualStepsCode : ℕ → ℕ → Fin 729 → Fin 729
       applyDualStepsCode n (w / 6)
         (dualHillGenCode ⟨w % 6, Nat.mod_lt _ (by decide)⟩ c)
 
-lemma encodeSix_applyDualSteps :
+lemma encode6_applyDualSteps :
     ∀ (n w : ℕ) (u : TernarySpace 6),
-      encodeSix (applyDualSteps n w u) = applyDualStepsCode n w (encodeSix u)
+      encode6 (applyDualSteps n w u) = applyDualStepsCode n w (encode6 u)
   | 0, _, _ => rfl
   | n + 1, w, u => by
       dsimp [applyDualSteps, applyDualStepsCode]
-      rw [← encodeSix_dualHillGen]
-      exact encodeSix_applyDualSteps n (w / 6) _
+      rw [← encode6_dualHillGen]
+      exact encode6_applyDualSteps n (w / 6) _
 
 /-- `27 × 27` lookup table of packed `≤ 9`-step dual words mapping every nonzero `c : Fin 729`
 into the `8` dual orbit representatives `[243, 324, 351, 279, 360, 363, 364, 485]`. -/
@@ -1282,58 +1282,58 @@ def hillDualRepCodes : List (Fin 729) :=
    ⟨360, by decide⟩, ⟨363, by decide⟩, ⟨364, by decide⟩, ⟨485, by decide⟩]
 
 lemma dualOrbitWordTable_reaches_rep :
-    allSix (fun c =>
+    all6 (fun c =>
       (c.val == 0) ||
       hillDualRepCodes.contains (applyDualStepsCode 9 (lookupDualWord c) c)) = true := by
   decide
 
 lemma rep_topCoord_eq_one {u : TernarySpace 6}
-    (hMem : encodeSix u ∈ hillDualRepCodes) : u 5 = 1 := by
-  have hDig : (hillDualRepCodes.all (fun r => digitSix r.val 5 == 1)) = true := by decide
+    (hMem : encode6 u ∈ hillDualRepCodes) : u 5 = 1 := by
+  have hDig : (hillDualRepCodes.all (fun r => digit6 r.val 5 == 1)) = true := by decide
   rw [List.all_eq_true] at hDig
-  have hd : digitSix (encodeSix u).val 5 = 1 := beq_iff_eq.mp (hDig (encodeSix u) hMem)
-  dsimp [encodeSix] at hd
-  rw [digitSix_packSix _ (fun j => ZMod.val_lt (u j)) 5] at hd
+  have hd : digit6 (encode6 u).val 5 = 1 := beq_iff_eq.mp (hDig (encode6 u) hMem)
+  dsimp [encode6] at hd
+  rw [digit6_pack6 _ (fun j => ZMod.val_lt (u j)) 5] at hd
   have hCast := ZMod.natCast_zmod_val (u 5)
   rw [hd] at hCast
   exact hCast.symm
 
-lemma eightReps_secondFunctional_le_sixteen :
+lemma hillDualReps8_secondFunctional_le_16 :
     (hillDualRepCodes.all (fun r =>
-      let hk := collectSix (fun c => predHillCapCode c && (dotCodeSix r c == 0))
+      let hk := collect6 (fun c => predHillCapCode c && (dotCode6 r c == 0))
       (List.finRange 9).all (fun b =>
         (List.finRange 27).all (fun a =>
           (a.val == 0 && b.val == 0) ||
           decide ((hk.filter (fun c =>
-            dotCodeSix (pairToSix a ⟨b.val, by omega⟩) c == 0)).length ≤ 16))))) = true := by
+            dotCode6 (pairTo6 a ⟨b.val, by omega⟩) c == 0)).length ≤ 16))))) = true := by
   decide
 
-/-- **Sharp Linear Codimension-Two Upper Bound on `hillCap`**:
+/-- **Sharp Linear Codimension-2 Upper Bound on `hillCap`**:
 For ANY two linearly independent vectors `u, v ∈ AG(6, 3)` (`u ≠ 0` and `∀ c, v ≠ c • u`),
-the linear codimension-`2` subspace `{x | dotSix u x = 0 ∧ dotSix v x = 0}` meets `hillCap`
+the linear codimension-`2` subspace `{x | dot6 u x = 0 ∧ dot6 v x = 0}` meets `hillCap`
 in **at most `16` points** — strictly less than the `18`-point noncentral affine codimension-`2`
 flat certified in `card_hillCap_doubleNoncentral`. -/
-theorem hillCap_linearCodimTwo_card_le
+theorem hillCap_linearCodim2_card_le
     {u v : TernarySpace 6}
     (hu : u ≠ 0)
     (hIndep : ∀ c : ZMod 3, v ≠ fun i => c * u i) :
-    (hillCap.filter (fun x => dotSix u x = 0 ∧ dotSix v x = 0)).card ≤ 16 := by
-  let w := lookupDualWord (encodeSix u)
+    (hillCap.filter (fun x => dot6 u x = 0 ∧ dot6 v x = 0)).card ≤ 16 := by
+  let w := lookupDualWord (encode6 u)
   rw [card_hillCap_dot_applyDualSteps 9 w u v]
   let u' := applyDualSteps 9 w u
   let v' := applyDualSteps 9 w v
-  have huCodeNe : (encodeSix u).val ≠ 0 := by
+  have huCodeNe : (encode6 u).val ≠ 0 := by
     intro h0
     apply hu
-    have hEq : encodeSix u = ⟨0, by decide⟩ := Fin.ext h0
-    rw [← decodeSix_encodeSix u, hEq]
+    have hEq : encode6 u = ⟨0, by decide⟩ := Fin.ext h0
+    rw [← decode6_encode6 u, hEq]
     funext i; fin_cases i <;> rfl
-  have hReach := (allSix_eq_true_iff _).mp dualOrbitWordTable_reaches_rep (encodeSix u)
-  have hBeqFalse : ((encodeSix u).val == 0) = false := beq_false_of_ne huCodeNe
+  have hReach := (all6_eq_true_iff _).mp dualOrbitWordTable_reaches_rep (encode6 u)
+  have hBeqFalse : ((encode6 u).val == 0) = false := beq_false_of_ne huCodeNe
   rw [hBeqFalse, Bool.false_or, List.contains_iff_mem] at hReach
-  have hu'Mem : encodeSix u' ∈ hillDualRepCodes := by
+  have hu'Mem : encode6 u' ∈ hillDualRepCodes := by
     dsimp [u', w]
-    rwa [encodeSix_applyDualSteps]
+    rwa [encode6_applyDualSteps]
   have hu'Top : u' 5 = 1 := rep_topCoord_eq_one hu'Mem
   let v'' : TernarySpace 6 := fun i => v' i - v' 5 * u' i
   have hv''Top : v'' 5 = 0 := by
@@ -1351,32 +1351,32 @@ theorem hillCap_linearCodimTwo_card_le
       exact hv'Proportional
     exact hIndep (v' 5) (applyDualSteps_injective 9 w hvProp)
   have hFilterEq :
-      hillCap.filter (fun y => dotSix u' y = 0 ∧ dotSix v' y = 0) =
-        hillCap.filter (fun y => dotSix u' y = 0 ∧ dotSix v'' y = 0) := by
+      hillCap.filter (fun y => dot6 u' y = 0 ∧ dot6 v' y = 0) =
+        hillCap.filter (fun y => dot6 u' y = 0 ∧ dot6 v'' y = 0) := by
     refine Finset.filter_congr (fun y _ => ?_)
-    have hDot : dotSix v'' y = dotSix v' y - v' 5 * dotSix u' y := by
-      dsimp [dotSix, v'']; ring
+    have hDot : dot6 v'' y = dot6 v' y - v' 5 * dot6 u' y := by
+      dsimp [dot6, v'']; ring
     constructor
     · rintro ⟨h1, h2⟩; refine ⟨h1, ?_⟩; rw [hDot, h1, h2]; ring
     · rintro ⟨h1, h2⟩; refine ⟨h1, ?_⟩; rw [hDot, h1, mul_zero, sub_zero] at h2; exact h2
   rw [hFilterEq]
-  have hv''Lt : (encodeSix v'').val < 243 := by
+  have hv''Lt : (encode6 v'').val < 243 := by
     have h5 : (v'' 5).val = 0 := by rw [hv''Top]; rfl
     have h0 := ZMod.val_lt (v'' 0); have h1 := ZMod.val_lt (v'' 1)
     have h2 := ZMod.val_lt (v'' 2); have h3 := ZMod.val_lt (v'' 3)
     have h4 := ZMod.val_lt (v'' 4)
-    dsimp [encodeSix, packSix]
+    dsimp [encode6, pack6]
     omega
-  have hv''CodeNe : (encodeSix v'').val ≠ 0 := by
+  have hv''CodeNe : (encode6 v'').val ≠ 0 := by
     intro h0
     apply hv''Ne
-    have hEq : encodeSix v'' = ⟨0, by decide⟩ := Fin.ext h0
-    rw [← decodeSix_encodeSix v'', hEq]
+    have hEq : encode6 v'' = ⟨0, by decide⟩ := Fin.ext h0
+    rw [← decode6_encode6 v'', hEq]
     funext i; fin_cases i <;> rfl
-  let aIdx : Fin 27 := ⟨(encodeSix v'').val % 27, Nat.mod_lt _ (by decide)⟩
-  let bIdx : Fin 9 := ⟨(encodeSix v'').val / 27, by omega⟩
-  have hPairEq : pairToSix aIdx ⟨bIdx.val, by omega⟩ = encodeSix v'' :=
-    pairToSix_div_mod (encodeSix v'')
+  let aIdx : Fin 27 := ⟨(encode6 v'').val % 27, Nat.mod_lt _ (by decide)⟩
+  let bIdx : Fin 9 := ⟨(encode6 v'').val / 27, by omega⟩
+  have hPairEq : pairTo6 aIdx ⟨bIdx.val, by omega⟩ = encode6 v'' :=
+    pairTo6_div_mod (encode6 v'')
   have hNotZeroAB : (aIdx.val == 0 && bIdx.val == 0) = false := by
     rw [Bool.and_eq_false_iff]
     by_cases ha : aIdx.val = 0
@@ -1385,9 +1385,9 @@ theorem hillCap_linearCodimTwo_card_le
       dsimp [aIdx, bIdx] at ha hb
       omega
     · left; exact beq_false_of_ne ha
-  have hAll := eightReps_secondFunctional_le_sixteen
+  have hAll := hillDualReps8_secondFunctional_le_16
   rw [List.all_eq_true] at hAll
-  have hRep := hAll (encodeSix u') hu'Mem
+  have hRep := hAll (encode6 u') hu'Mem
   dsimp only at hRep
   rw [List.all_eq_true] at hRep
   have hB := hRep bIdx (List.mem_finRange _)
@@ -1395,83 +1395,83 @@ theorem hillCap_linearCodimTwo_card_le
   have hA := hB aIdx (List.mem_finRange _)
   rw [hNotZeroAB, Bool.false_or, decide_eq_true_iff, hPairEq] at hA
   have hCardEq :
-      (hillCap.filter (fun y => dotSix u' y = 0 ∧ dotSix v'' y = 0)).card =
-        ((collectSix (fun c => predHillCapCode c && (dotCodeSix (encodeSix u') c == 0))).filter
-          (fun c => dotCodeSix (encodeSix v'') c == 0)).length := by
-    have hU : hillCap = liftSix predHillCapCode := union_liftSix _ _
+      (hillCap.filter (fun y => dot6 u' y = 0 ∧ dot6 v'' y = 0)).card =
+        ((collect6 (fun c => predHillCapCode c && (dotCode6 (encode6 u') c == 0))).filter
+          (fun c => dotCode6 (encode6 v'') c == 0)).length := by
+    have hU : hillCap = lift6 predHillCapCode := union_lift6 _ _
     let bothDot : Fin 729 → Bool :=
-      fun c => (dotCodeSix (encodeSix u') c == 0) && (dotCodeSix (encodeSix v'') c == 0)
+      fun c => (dotCode6 (encode6 u') c == 0) && (dotCode6 (encode6 v'') c == 0)
     have hFilt :
-        hillCap.filter (fun y => dotSix u' y = 0 ∧ dotSix v'' y = 0) =
-          (liftSix predHillCapCode).filter (fun y => bothDot (encodeSix y) = true) := by
+        hillCap.filter (fun y => dot6 u' y = 0 ∧ dot6 v'' y = 0) =
+          (lift6 predHillCapCode).filter (fun y => bothDot (encode6 y) = true) := by
       rw [hU]; ext y
-      simp [bothDot, dotSix_eq_zero_iff_dotCodeSix, Bool.and_eq_true]
-    rw [hFilt, card_filter_liftSix predHillCapCode bothDot]
+      simp [bothDot, dot6_eq_zero_iff_dotCode6, Bool.and_eq_true]
+    rw [hFilt, card_filter_lift6 predHillCapCode bothDot]
     have hListEq :
-        collectSix (fun c => predHillCapCode c &&
-          ((dotCodeSix (encodeSix u') c == 0) && (dotCodeSix (encodeSix v'') c == 0))) =
-        (collectSix (fun c => predHillCapCode c && (dotCodeSix (encodeSix u') c == 0))).filter
-          (fun c => dotCodeSix (encodeSix v'') c == 0) := by
-      unfold collectSix
+        collect6 (fun c => predHillCapCode c &&
+          ((dotCode6 (encode6 u') c == 0) && (dotCode6 (encode6 v'') c == 0))) =
+        (collect6 (fun c => predHillCapCode c && (dotCode6 (encode6 u') c == 0))).filter
+          (fun c => dotCode6 (encode6 v'') c == 0) := by
+      unfold collect6
       rw [List.filter_flatMap]
       refine congrArg ((List.finRange 27).flatMap) (funext (fun b => ?_))
       rw [List.filter_map, List.filter_filter]
-      refine congrArg (List.map (fun a => pairToSix a b)) (List.filter_congr fun a _ => ?_)
+      refine congrArg (List.map (fun a => pairTo6 a b)) (List.filter_congr fun a _ => ?_)
       dsimp [Function.comp]
-      rcases predHillCapCode (pairToSix a b) <;>
-        rcases (dotCodeSix (encodeSix u') (pairToSix a b) == 0) <;>
-        rcases (dotCodeSix (encodeSix v'') (pairToSix a b) == 0) <;> rfl
+      rcases predHillCapCode (pairTo6 a b) <;>
+        rcases (dotCode6 (encode6 u') (pairTo6 a b) == 0) <;>
+        rcases (dotCode6 (encode6 v'') (pairTo6 a b) == 0) <;> rfl
     rw [hListEq]
   rwa [hCardEq]
 
 /-- **Affine-Centroid Reflection-Lift Obstruction on `hillCap`**:
 For ANY affine bijection `g(x) = L x + b` preserving `hillCap` whose fixed-point set
 `{x | L x + b = x}` is contained in ANY affine codimension-`2` flat
-`{x | dotSix u x = d₁ ∧ dotSix v x = d₂}` (`u, v` linearly independent), `b = 0` holds
+`{x | dot6 u x = d₁ ∧ dot6 v x = d₂}` (`u, v` linearly independent), `b = 0` holds
 unconditionally (so `L 0 + b = 0`, forcing `d₁ = 0` and `d₂ = 0`), and the reflection-lift
 cardinality `4 * (hillCap.card + (hillCap.filter (fun x => L x + b = x)).card)` is at most **`512`**,
 strictly below `4 * (112 + 18) = 520`. -/
-theorem hillCap_affine_reflectionLift_le_fiveHundredTwelve
+theorem hillCap_affine_reflectionLift_le_512
     {L : TernarySpace 6 → TernarySpace 6}
     (hZero : L 0 = 0) (hAdd : ∀ x y, L (x + y) = L x + L y)
     {b u v : TernarySpace 6} {d₁ d₂ : ZMod 3}
     (hInj : Set.InjOn (fun x => L x + b) hillCap)
     (hImg : hillCap.image (fun x => L x + b) = hillCap)
     (hu : u ≠ 0) (hIndep : ∀ c : ZMod 3, v ≠ fun i => c * u i)
-    (hFixSub : ∀ x : TernarySpace 6, L x + b = x → dotSix u x = d₁ ∧ dotSix v x = d₂) :
+    (hFixSub : ∀ x : TernarySpace 6, L x + b = x → dot6 u x = d₁ ∧ dot6 v x = d₂) :
     b = 0 ∧
     4 * (hillCap.card + (hillCap.filter (fun x => L x + b = x)).card) ≤ 512 := by
   have hb : b = 0 := hillCap_affineAutomorphism_fixes_origin hZero hAdd hInj hImg
   refine ⟨hb, ?_⟩
   have hOriginFix : L 0 + b = 0 := by rw [hZero, hb, add_zero]
   obtain ⟨hd₁, hd₂⟩ := hFixSub 0 hOriginFix
-  have hZeroDotU : dotSix u 0 = 0 := by dsimp [dotSix]; ring
-  have hZeroDotV : dotSix v 0 = 0 := by dsimp [dotSix]; ring
+  have hZeroDotU : dot6 u 0 = 0 := by dsimp [dot6]; ring
+  have hZeroDotV : dot6 v 0 = 0 := by dsimp [dot6]; ring
   rw [hZeroDotU] at hd₁
   rw [hZeroDotV] at hd₂
   subst hd₁; subst hd₂
   have hSub :
       hillCap.filter (fun x => L x + b = x) ⊆
-        hillCap.filter (fun x => dotSix u x = 0 ∧ dotSix v x = 0) := by
+        hillCap.filter (fun x => dot6 u x = 0 ∧ dot6 v x = 0) := by
     intro x hx
     rw [Finset.mem_filter] at hx ⊢
     exact ⟨hx.1, hFixSub x hx.2⟩
   have hLe :
       (hillCap.filter (fun x => L x + b = x)).card ≤ 16 :=
-    (Finset.card_le_card hSub).trans (hillCap_linearCodimTwo_card_le hu hIndep)
+    (Finset.card_le_card hSub).trans (hillCap_linearCodim2_card_le hu hIndep)
   rw [card_hillCap]
   omega
 
-/-! ## Projective Corollary in Dimension Fourteen (`29,952` in `PG(13, 3)`) -/
+/-! ## Projective Corollary in Dimension 14 (`29,952` in `PG(13, 3)`) -/
 
-lemma substSix_threeLayer_negClosed {m : ℕ}
+lemma subst6_threeLayer_negClosed {m : ℕ}
     (U_pos U_zero U_neg : Finset (TernarySpace m))
     (hPos : NegClosed U_pos)
     (hZero : NegClosed U_zero)
     (hNeg : NegClosed U_neg) :
-    NegClosed (substSix (threeLayerSet U_pos U_zero U_neg) (Fin.last m) 0 2) := by
+    NegClosed (subst6 (threeLayerSet U_pos U_zero U_neg) (Fin.last m) 0 2) := by
   refine ⟨fun z hz => ?_⟩
-  unfold substSix threeLayerSet coordSubst at hz ⊢
+  unfold subst6 threeLayerSet coordSubst at hz ⊢
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, mem_concatSet,
     splitProjFiber, splitFiber, Finset.mem_image, Finset.mem_filter] at hz ⊢
   rcases hz with ⟨i, _, ⟨x, ⟨hxH, hxi⟩, rfl⟩, a, ha, rfl⟩
@@ -1503,7 +1503,7 @@ lemma substSix_threeLayer_negClosed {m : ℕ}
     have hi0 : i = 0 := hxi.symm.trans (by decide)
     subst hi0; rw [hRem]
     simp only [selectTriple_zero] at ha
-    have haNeg : -a ∈ hillSparseSet := (liftSix_negClosed (by decide)).mem_neg a ha
+    have haNeg : -a ∈ hillSparseSet := (lift6_negClosed (by decide)).mem_neg a ha
     refine ⟨0, -u, ⟨concatVec (-u) (scalarVec 1), ⟨?_, ?_⟩, hRem (-u) 1⟩,
       -a, by simpa using haNeg, (concatVec_neg u a).symm⟩
     · simp only [Finset.mem_union, mem_concatSet, Finset.mem_singleton]
@@ -1513,7 +1513,7 @@ lemma substSix_threeLayer_negClosed {m : ℕ}
     have hi2 : i = 2 := hxi.symm.trans (by decide)
     subst hi2; rw [hRem]
     rw [selectTriple_two] at ha
-    have haNeg : -a ∈ oddCubeSet := (liftSix_negClosed (by decide)).mem_neg a ha
+    have haNeg : -a ∈ oddCubeSet := (lift6_negClosed (by decide)).mem_neg a ha
     refine ⟨2, -u, ⟨concatVec (-u) (scalarVec 0), ⟨?_, ?_⟩, hRem (-u) 0⟩,
       -a, by rw [selectTriple_two]; exact haNeg, (concatVec_neg u a).symm⟩
     · simp only [Finset.mem_union, mem_concatSet, Finset.mem_singleton]
@@ -1523,18 +1523,18 @@ lemma substSix_threeLayer_negClosed {m : ℕ}
     have hi1 : i = 1 := hxi.symm.trans (by decide)
     subst hi1; rw [hRem]
     simp only [selectTriple_one] at ha
-    have haNeg : -a ∈ evenCubeSet := (liftSix_negClosed (by decide)).mem_neg a ha
+    have haNeg : -a ∈ evenCubeSet := (lift6_negClosed (by decide)).mem_neg a ha
     refine ⟨1, -u, ⟨concatVec (-u) (scalarVec 2), ⟨?_, ?_⟩, hRem (-u) 2⟩,
       -a, by simpa using haNeg, (concatVec_neg u a).symm⟩
     · simp only [Finset.mem_union, mem_concatSet, Finset.mem_singleton]
       exact Or.inr ⟨-u, hNeg.mem_neg u hu, scalarVec 2, rfl, rfl⟩
     · rw [hSplit1, hLast]; decide
 
-lemma substSix_zero_notMem {m : ℕ} (S : Finset (TernarySpace (m + 1)))
+lemma subst6_zero_notMem {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     (k : Fin (m + 1)) (w : Fin m → ZMod 3) (b : ZMod 3) :
-    (0 : TernarySpace (m + 6)) ∉ substSix S k w b := by
+    (0 : TernarySpace (m + 6)) ∉ subst6 S k w b := by
   intro h0
-  unfold substSix coordSubst at h0
+  unfold subst6 coordSubst at h0
   simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, mem_concatSet] at h0
   rcases h0 with ⟨i, u, _, a, ha, hEq⟩
   have haZero : a = 0 := by
@@ -1542,22 +1542,22 @@ lemma substSix_zero_notMem {m : ℕ} (S : Finset (TernarySpace (m + 1)))
     have hr := congrFun hEq (Fin.natAdd m j)
     simpa [concatVec] using hr
   subst haZero
-  have hCode0 : encodeSix (0 : TernarySpace 6) = ⟨0, by decide⟩ := Fin.ext rfl
-  rcases zmodThree_cases i with rfl | rfl | rfl
-  · change (0 : TernarySpace 6) ∈ liftSix predHillSparse at ha
-    rw [mem_liftSix, hCode0] at ha
+  have hCode0 : encode6 (0 : TernarySpace 6) = ⟨0, by decide⟩ := Fin.ext rfl
+  rcases zmod3_cases i with rfl | rfl | rfl
+  · change (0 : TernarySpace 6) ∈ lift6 predHillSparse at ha
+    rw [mem_lift6, hCode0] at ha
     revert ha; decide
-  · change (0 : TernarySpace 6) ∈ liftSix predEvenCube at ha
-    rw [mem_liftSix, hCode0] at ha
+  · change (0 : TernarySpace 6) ∈ lift6 predEvenCube at ha
+    rw [mem_lift6, hCode0] at ha
     revert ha; decide
   · rw [selectTriple_two] at ha
-    change (0 : TernarySpace 6) ∈ liftSix predOddCube at ha
-    rw [mem_liftSix, hCode0] at ha
+    change (0 : TernarySpace 6) ∈ lift6 predOddCube at ha
+    rw [mem_lift6, hCode0] at ha
     revert ha; decide
 
 /-! ## Dimension `14` (`59,904 > 57,344`) and Projective Corollary (`29,952` in `PG(13, 3)`) -/
 
-theorem exists_substSix_threeLayer_symmetric {m d : ℕ} (hd : m + 6 = d)
+theorem exists_subst6_threeLayer_symmetric {m d : ℕ} (hd : m + 6 = d)
     (U_pos U_zero U_neg : Finset (TernarySpace m))
     (hCapPos : IsCapSet U_pos) (hCapZero : IsCapSet U_zero) (hCapNeg : IsCapSet U_neg)
     (hAvoid : AvoidZeroSumTriple U_pos U_neg U_zero)
@@ -1574,10 +1574,10 @@ theorem exists_substSix_threeLayer_symmetric {m d : ℕ} (hd : m + 6 = d)
   subst hd
   let H := threeLayerSet U_pos U_zero U_neg
   have hCapH : IsCapSet H := threeLayerCap_isCapSet hCapPos hCapZero hCapNeg hAvoid.avoid
-  refine ⟨substSix H (Fin.last m) 0 2,
-    substSix_isCapSet hCapH (Fin.last m) 0 2, ?_,
-    substSix_zero_notMem H (Fin.last m) 0 2,
-    substSix_threeLayer_negClosed U_pos U_zero U_neg hNegPos hNegZero hNegNeg⟩
+  refine ⟨subst6 H (Fin.last m) 0 2,
+    subst6_isCapSet hCapH (Fin.last m) 0 2, ?_,
+    subst6_zero_notMem H (Fin.last m) 0 2,
+    subst6_threeLayer_negClosed U_pos U_zero U_neg hNegPos hNegZero hNegNeg⟩
   have hIdx : Fin.natAdd m (0 : Fin 1) = Fin.last m := Fin.ext (by simp)
   have hFilt :
       H.filter (fun w => w (Fin.last m) = 1) =
@@ -1587,29 +1587,29 @@ theorem exists_substSix_threeLayer_symmetric {m d : ℕ} (hd : m + 6 = d)
     rw [hIdx]
   have hTop : (H.filter (fun w => w (Fin.last m) = 1)).card = cPos := by
     rw [hFilt, card_filter_topLayer_one, hCardPos]
-  rw [card_substSix, card_filter_singleCoord_one,
+  rw [card_subst6, card_filter_singleCoord_one,
       card_threeLayerSet, hCardPos, hCardZero, hCardNeg, hTop, hTarget]
 
 /-- Certified `59,904`-point origin-avoiding, centrally symmetric cap set in `AG(14, 3)`
 (surpassing `57,344` in `AG(14, 3)` and giving a `29,952`-point projective cap in `PG(13, 3)`). -/
-theorem exists_capFourteenRecord :
+theorem exists_cap14Record :
     ∃ S : Finset (TernarySpace 14),
       IsCapSet S ∧ S.card = 59904 ∧ (0 : TernarySpace 14) ∉ S ∧ (∀ z ∈ S, -z ∈ S) := by
-  have hAvoidEight :
-      AvoidZeroSumTriple funsearchCapEight funsearchPartnerEight holdenMiddleEight :=
-    ⟨holdenEight_layers_avoid_zero_sum⟩
-  rcases exists_substSix_threeLayer_symmetric (m := 8) (d := 14) (target := 59904) rfl
-      funsearchCapEight holdenMiddleEight funsearchPartnerEight
-      funsearchCapEight_isCapSet holdenMiddleEight_isCapSet funsearchPartnerEight_isCapSet
-      hAvoidEight
-      funsearchCapEight_negClosed holdenMiddleEight_negClosed funsearchPartnerEight_negClosed
-      card_funsearchCapEight card_holdenMiddleEight card_funsearchPartnerEight
+  have hAvoid8 :
+      AvoidZeroSumTriple funsearchCap8 funsearchPartner8 holdenMiddle8 :=
+    ⟨holden8_layers_avoid_zero_sum⟩
+  rcases exists_subst6_threeLayer_symmetric (m := 8) (d := 14) (target := 59904) rfl
+      funsearchCap8 holdenMiddle8 funsearchPartner8
+      funsearchCap8_isCapSet holdenMiddle8_isCapSet funsearchPartner8_isCapSet
+      hAvoid8
+      funsearchCap8_negClosed holdenMiddle8_negClosed funsearchPartner8_negClosed
+      card_funsearchCap8 card_holdenMiddle8 card_funsearchPartner8
       (by decide) with ⟨S, hCap, hCard, hZero, hNeg⟩
   exact ⟨S, hCap, hCard, hZero, hNeg.mem_neg⟩
 
-theorem exists_capFourteen_beats_baseline :
+theorem exists_cap14_beats_baseline :
     ∃ S : Finset (TernarySpace 14), IsCapSet S ∧ 57344 < S.card := by
-  rcases exists_capFourteenRecord with ⟨S, hCap, hCard, _, _⟩
+  rcases exists_cap14Record with ⟨S, hCap, hCard, _, _⟩
   exact ⟨S, hCap, by omega⟩
 
 end TruthMines.AffineCapSetBounds

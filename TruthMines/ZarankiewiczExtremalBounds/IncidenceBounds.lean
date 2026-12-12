@@ -11,7 +11,7 @@ cuts with `B = L = U = R = w = 0` are ordered-pair tangents.
 namespace TruthMines.ZarankiewiczExtremalBounds
 
 /-- Every rectangle-free `33 × 33` matrix has at most `198` ones. -/
-theorem zarankiewicz_thirtyThree_incidence : ZarankiewiczRectangleFreeUpper 33 198 :=
+theorem zarankiewicz_33_incidence : ZarankiewiczRectangleFreeUpper 33 198 :=
   IncidenceCut.upper (n := 33) (k := 6) (E := 1) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,
@@ -27,7 +27,7 @@ theorem zarankiewicz_thirtyThree_incidence : ZarankiewiczRectangleFreeUpper 33 1
      ⟨0, 1, 0, 0, 5, 0, 0, 5⟩] rfl
 
 /-- Every rectangle-free `34 × 34` matrix has at most `206` ones. -/
-theorem zarankiewicz_thirtyFour_incidence : ZarankiewiczRectangleFreeUpper 34 206 :=
+theorem zarankiewicz_34_incidence : ZarankiewiczRectangleFreeUpper 34 206 :=
   IncidenceCut.upper (n := 34) (k := 6) (E := 3) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,
@@ -44,7 +44,7 @@ theorem zarankiewicz_thirtyFour_incidence : ZarankiewiczRectangleFreeUpper 34 20
      ⟨0, 1, 0, 0, 5, 0, 0, 20⟩] rfl
 
 /-- Every rectangle-free `35 × 35` matrix has at most `214` ones. -/
-theorem zarankiewicz_thirtyFive_incidence : ZarankiewiczRectangleFreeUpper 35 214 :=
+theorem zarankiewicz_35_incidence : ZarankiewiczRectangleFreeUpper 35 214 :=
   IncidenceCut.upper (n := 35) (k := 6) (E := 5) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,
@@ -62,7 +62,7 @@ theorem zarankiewicz_thirtyFive_incidence : ZarankiewiczRectangleFreeUpper 35 21
      ⟨2, 6, 1, 2, 21, 2, 0, 114⟩] rfl
 
 /-- Every rectangle-free `36 × 36` matrix has at most `224` ones. -/
-theorem zarankiewicz_thirtySix_incidence : ZarankiewiczRectangleFreeUpper 36 224 :=
+theorem zarankiewicz_36_incidence : ZarankiewiczRectangleFreeUpper 36 224 :=
   IncidenceCut.upper (n := 36) (k := 6) (E := 9) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,
@@ -77,7 +77,7 @@ theorem zarankiewicz_thirtySix_incidence : ZarankiewiczRectangleFreeUpper 36 224
      ⟨3, 3, 1, 4, 10, 4, 0, 54⟩] rfl
 
 /-- Every rectangle-free `37 × 37` matrix has at most `233` ones. -/
-theorem zarankiewicz_thirtySeven_incidence : ZarankiewiczRectangleFreeUpper 37 233 :=
+theorem zarankiewicz_37_incidence : ZarankiewiczRectangleFreeUpper 37 233 :=
   IncidenceCut.upper (n := 37) (k := 6) (E := 12) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,
@@ -92,7 +92,7 @@ theorem zarankiewicz_thirtySeven_incidence : ZarankiewiczRectangleFreeUpper 37 2
      ⟨4, 2, 1, 6, 7, 4, 0, 39⟩] rfl
 
 /-- Every rectangle-free `38 × 38` matrix has at most `243` ones. -/
-theorem zarankiewicz_thirtyEight_incidence : ZarankiewiczRectangleFreeUpper 38 243 :=
+theorem zarankiewicz_38_incidence : ZarankiewiczRectangleFreeUpper 38 243 :=
   IncidenceCut.upper (n := 38) (k := 6) (E := 16) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,
@@ -107,7 +107,7 @@ theorem zarankiewicz_thirtyEight_incidence : ZarankiewiczRectangleFreeUpper 38 2
      ⟨6, 2, 1, 12, 8, 6, 0, 32⟩] rfl
 
 /-- Every rectangle-free `39 × 39` matrix has at most `254` ones. -/
-theorem zarankiewicz_thirtyNine_incidence : ZarankiewiczRectangleFreeUpper 39 254 :=
+theorem zarankiewicz_39_incidence : ZarankiewiczRectangleFreeUpper 39 254 :=
   IncidenceCut.upper (n := 39) (k := 6) (E := 21) (by decide) (by decide)
     [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
      ⟨4, 0, 1, 6, 0, 0, 0, 0⟩,

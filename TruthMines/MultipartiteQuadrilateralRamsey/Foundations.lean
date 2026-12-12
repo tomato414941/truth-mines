@@ -173,7 +173,7 @@ theorem ClassicalQuadrilateralRamseyUpper.mono_order {k m₁ m₂ : ℕ}
 
 /-- Dybizbański–Rowshan Lemma 3.1: for positive `p`, `r_p(C_4, k) ≤ 1` if and only if
 `R_k(C_4) ≤ p`, because `K_1^p` is isomorphic to the complete graph `K_p`. -/
-theorem multipartiteQuadrilateralRamseyUpper_one_iff {p k : ℕ} (hp : 0 < p) :
+theorem multipartiteQuadrilateralRamseyUpper_1_iff {p k : ℕ} (hp : 0 < p) :
     MultipartiteQuadrilateralRamseyUpper p k 1 ↔ ClassicalQuadrilateralRamseyUpper k p := by
   constructor
   · intro h
@@ -195,7 +195,7 @@ theorem multipartiteQuadrilateralRamseyUpper_one_iff {p k : ℕ} (hp : 0 < p) :
     exact ⟨hxy.1, hxy.2⟩
 
 /-- Any upper bound at part size `1` is automatically exact. -/
-theorem multipartiteQuadrilateralRamseyExact_of_upper_one {p k : ℕ}
+theorem multipartiteQuadrilateralRamseyExact_of_upper_1 {p k : ℕ}
     (h : MultipartiteQuadrilateralRamseyUpper p k 1) :
     MultipartiteQuadrilateralRamseyExact p k 1 :=
   ⟨h, fun _ hm hlt => absurd (Nat.lt_of_lt_of_le hm (Nat.le_of_lt_succ hlt)) (Nat.lt_irrefl 0)⟩

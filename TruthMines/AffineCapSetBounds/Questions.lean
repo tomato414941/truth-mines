@@ -13,104 +13,104 @@ set_option autoImplicit false
 
 namespace TruthMines.AffineCapSetBounds
 
-/-- **Dimension-Thirteen Cap-Set Lower Bound (`r_3(𝔽_3^13) ≥ 27,200`)**:
+/-- **Dimension-13 Cap-Set Lower Bound (`r_3(𝔽_3^13) ≥ 27,200`)**:
 there exists a cap set in `AG(13, 3)` of cardinality `27,200` (strictly improving `26,432`). -/
 @[open_question, search_keys "cap set" "AG(13, 3)" "affine cap" "ternary cap" "27200" "Edel"]
-def CapSetThirteenLowerBound : Prop :=
+def CapSet13LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 13), IsCapSet S ∧ S.card = 27200
 
-theorem capSetThirteenLowerBound_proved : CapSetThirteenLowerBound := by
-  rcases exists_capThirteenRecord with ⟨S, hCap, hCard, _⟩
+theorem capSet13LowerBound_proved : CapSet13LowerBound := by
+  rcases exists_cap13Record with ⟨S, hCap, hCard, _⟩
   exact ⟨S, hCap, hCard⟩
 
-/-- **Dimension-Fourteen Centrally Symmetric Cap-Set Lower Bound (`r_3(𝔽_3^14) ≥ 59,904`)**:
+/-- **Dimension-14 Centrally Symmetric Cap-Set Lower Bound (`r_3(𝔽_3^14) ≥ 59,904`)**:
 there exists an origin-avoiding, centrally symmetric cap set in `AG(14, 3)` of cardinality
 `59,904` (strictly improving `57,344` in `AG(14, 3)` and `28,672` to `29,952` in `PG(13, 3)`). -/
 @[open_question, search_keys "cap set" "AG(14, 3)" "PG(13, 3)" "projective cap" "59904" "29952"]
-def CapSetFourteenLowerBound : Prop :=
+def CapSet14LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 14),
     IsCapSet S ∧ S.card = 59904 ∧ (0 : TernarySpace 14) ∉ S ∧ ∀ z ∈ S, -z ∈ S
 
-theorem capSetFourteenLowerBound_proved : CapSetFourteenLowerBound :=
-  exists_capFourteenRecord
+theorem capSet14LowerBound_proved : CapSet14LowerBound :=
+  exists_cap14Record
 
-/-- **Dimension-Fifteen Cap-Set Lower Bound (`r_3(𝔽_3^15) ≥ 129,088`)**:
+/-- **Dimension-15 Cap-Set Lower Bound (`r_3(𝔽_3^15) ≥ 129,088`)**:
 there exists a cap set in `AG(15, 3)` of cardinality `129,088` (strictly improving the January 2026
 Karapetyan–Karapetyan bound `124,928`). -/
 @[open_question, search_keys "cap set" "AG(15, 3)" "affine cap" "Karapetyan" "129088" "124928"]
-def CapSetFifteenLowerBound : Prop :=
+def CapSet15LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 15), IsCapSet S ∧ S.card = 129088
 
-theorem capSetFifteenLowerBound_proved : CapSetFifteenLowerBound :=
-  exists_capFifteenRecord
+theorem capSet15LowerBound_proved : CapSet15LowerBound :=
+  exists_cap15Record
 
-/-- **Dimension-Sixteen Cap-Set Lower Bound (`r_3(𝔽_3^16) ≥ 294,400`)**:
+/-- **Dimension-16 Cap-Set Lower Bound (`r_3(𝔽_3^16) ≥ 294,400`)**:
 there exists a cap set in `AG(16, 3)` of cardinality `294,400` (strictly improving Karapetyan's
 CSIT 2025 bound `274,432`). -/
 @[open_question, search_keys "cap set" "AG(16, 3)" "affine cap" "Karapetyan" "294400" "274432"]
-def CapSetSixteenLowerBound : Prop :=
+def CapSet16LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 16), IsCapSet S ∧ S.card = 294400
 
-theorem capSetSixteenLowerBound_proved : CapSetSixteenLowerBound := by
-  rcases exists_capSixteenRecord with ⟨S, hCap, hCard, _⟩
+theorem capSet16LowerBound_proved : CapSet16LowerBound := by
+  rcases exists_cap16Record with ⟨S, hCap, hCard, _⟩
   exact ⟨S, hCap, hCard⟩
 
-/-- **Dimension-Seventeen Cap-Set Lower Bound (`r_3(𝔽_3^17) ≥ 664,832`)**:
+/-- **Dimension-17 Cap-Set Lower Bound (`r_3(𝔽_3^17) ≥ 664,832`)**:
 there exists a cap set in `AG(17, 3)` of cardinality `664,832` (strictly improving `643,328`). -/
 @[open_question, search_keys "cap set" "AG(17, 3)" "affine cap" "ternary cap" "664832"]
-def CapSetSeventeenLowerBound : Prop :=
+def CapSet17LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 17), IsCapSet S ∧ S.card = 664832
 
-theorem capSetSeventeenLowerBound_proved : CapSetSeventeenLowerBound := by
-  rcases exists_capSeventeenRecord with ⟨S, hCap, hCard, _⟩
+theorem capSet17LowerBound_proved : CapSet17LowerBound := by
+  rcases exists_cap17Record with ⟨S, hCap, hCard, _⟩
   exact ⟨S, hCap, hCard⟩
 
-/-- **Dimension-Eighteen Cap-Set Lower Bound (`r_3(𝔽_3^18) ≥ 1,490,944`)**:
+/-- **Dimension-18 Cap-Set Lower Bound (`r_3(𝔽_3^18) ≥ 1,490,944`)**:
 there exists a cap set in `AG(18, 3)` of cardinality `1,490,944` (strictly improving `1,447,936`). -/
 @[open_question, search_keys "cap set" "AG(18, 3)" "affine cap" "ternary cap" "1490944"]
-def CapSetEighteenLowerBound : Prop :=
+def CapSet18LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 18), IsCapSet S ∧ S.card = 1490944
 
-theorem capSetEighteenLowerBound_proved : CapSetEighteenLowerBound :=
-  exists_capEighteenRecord
+theorem capSet18LowerBound_proved : CapSet18LowerBound :=
+  exists_cap18Record
 
-/-- **Dimension-Nineteen Cap-Set Lower Bound (`r_3(𝔽_3^19) ≥ 3,137,024`)**:
+/-- **Dimension-19 Cap-Set Lower Bound (`r_3(𝔽_3^19) ≥ 3,137,024`)**:
 there exists a cap set in `AG(19, 3)` of cardinality `3,137,024` (strictly improving `3,051,008`). -/
 @[open_question, search_keys "cap set" "AG(19, 3)" "affine cap" "ternary cap" "3137024"]
-def CapSetNineteenLowerBound : Prop :=
+def CapSet19LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 19), IsCapSet S ∧ S.card = 3137024
 
-theorem capSetNineteenLowerBound_proved : CapSetNineteenLowerBound :=
-  exists_capNineteenRecord
+theorem capSet19LowerBound_proved : CapSet19LowerBound :=
+  exists_cap19Record
 
-/-- **Dimension-Twenty Cap-Set Lower Bound (`r_3(𝔽_3^20) ≥ 6,905,856`)**:
+/-- **Dimension-20 Cap-Set Lower Bound (`r_3(𝔽_3^20) ≥ 6,905,856`)**:
 there exists a cap set in `AG(20, 3)` of cardinality `6,905,856` (strictly improving `6,619,136`). -/
 @[open_question, search_keys "cap set" "AG(20, 3)" "affine cap" "ternary cap" "6905856"]
-def CapSetTwentyLowerBound : Prop :=
+def CapSet20LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 20), IsCapSet S ∧ S.card = 6905856
 
-theorem capSetTwentyLowerBound_proved : CapSetTwentyLowerBound :=
-  exists_capTwentyRecord
+theorem capSet20LowerBound_proved : CapSet20LowerBound :=
+  exists_cap20Record
 
-/-- **Dimension-Twenty-One Cap-Set Lower Bound (`r_3(𝔽_3^21) ≥ 15,051,776`)**:
+/-- **Dimension-21 Cap-Set Lower Bound (`r_3(𝔽_3^21) ≥ 15,051,776`)**:
 there exists a cap set in `AG(21, 3)` of cardinality `15,051,776` (strictly improving Karapetyan's
 CSIT 2025 bound `13,991,936` and product baseline `14,272,512`). -/
 @[open_question, search_keys "cap set" "AG(21, 3)" "affine cap" "Karapetyan" "15051776" "13991936"]
-def CapSetTwentyOneLowerBound : Prop :=
+def CapSet21LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 21), IsCapSet S ∧ S.card = 15051776
 
-theorem capSetTwentyOneLowerBound_proved : CapSetTwentyOneLowerBound :=
-  exists_capTwentyOneRecord
+theorem capSet21LowerBound_proved : CapSet21LowerBound :=
+  exists_cap21Record
 
-/-- **Dimension-Twenty-Two Cap-Set Lower Bound (`r_3(𝔽_3^22) ≥ 34,068,736`)**:
+/-- **Dimension-22 Cap-Set Lower Bound (`r_3(𝔽_3^22) ≥ 34,068,736`)**:
 there exists a cap set in `AG(22, 3)` of cardinality `34,068,736` (strictly improving Karapetyan's
 CSIT 2025 bound `30,294,016` and Holden's square baseline `32,993,536`). -/
 @[open_question, search_keys "cap set" "AG(22, 3)" "affine cap" "Karapetyan" "34068736" "30294016"]
-def CapSetTwentyTwoLowerBound : Prop :=
+def CapSet22LowerBound : Prop :=
   ∃ S : Finset (TernarySpace 22), IsCapSet S ∧ S.card = 34068736
 
-theorem capSetTwentyTwoLowerBound_proved : CapSetTwentyTwoLowerBound :=
-  exists_capTwentyTwoRecord
+theorem capSet22LowerBound_proved : CapSet22LowerBound :=
+  exists_cap22Record
 
 /-- **Affine-Centroid Reflection-Lift Obstruction on Hill's `112`-Cap**:
 although `hillCap` admits an `18`-point noncentral affine codimension-`2` section, every affine
@@ -126,25 +126,25 @@ def AffineCentroidReflectionLiftObstruction : Prop :=
       Set.InjOn (fun x => L x + b) hillCap →
       hillCap.image (fun x => L x + b) = hillCap →
       u ≠ 0 → (∀ c : ZMod 3, v ≠ fun i => c * u i) →
-      (∀ x : TernarySpace 6, L x + b = x → dotSix u x = d₁ ∧ dotSix v x = d₂) →
+      (∀ x : TernarySpace 6, L x + b = x → dot6 u x = d₁ ∧ dot6 v x = d₂) →
       b = 0 ∧ 4 * (hillCap.card + (hillCap.filter (fun x => L x + b = x)).card) ≤ 512
 
 theorem affineCentroidReflectionLiftObstruction_proved :
     AffineCentroidReflectionLiftObstruction :=
   ⟨card_hillCap_doubleNoncentral,
    fun _ hZero hAdd _ _ _ _ _ hInj hImg hu hIndep hFix =>
-     hillCap_affine_reflectionLift_le_fiveHundredTwelve hZero hAdd hInj hImg hu hIndep hFix⟩
+     hillCap_affine_reflectionLift_le_512 hZero hAdd hInj hImg hu hIndep hFix⟩
 
-/-- **Open Seven-Dimensional Cap-Set Threshold (`r_3(𝔽_3^7) ≥ 237`)**:
+/-- **Open 7-Dimensional Cap-Set Threshold (`r_3(𝔽_3^7) ≥ 237`)**:
 Does there exist a cap set of cardinality `237` in `AG(7, 3)` (currently `236 ≤ r_3(𝔽_3^7) ≤ 286`)? -/
 @[open_question, search_keys "cap set" "AG(7, 3)" "Calderbank-Fishburn" "236" "237" "286"]
-def CapSetSevenOpenThreshold : Prop :=
+def CapSet7OpenThreshold : Prop :=
   ∃ S : Finset (TernarySpace 7), IsCapSet S ∧ 237 ≤ S.card
 
-/-- **Open Ten-Dimensional Cap-Set Threshold (`r_3(𝔽_3^10) ≥ 2,433`)**:
+/-- **Open 10-Dimensional Cap-Set Threshold (`r_3(𝔽_3^10) ≥ 2,433`)**:
 Does there exist a cap set of cardinality `2,433` in `AG(10, 3)` (surpassing Edel's `2,432`-cap)? -/
 @[open_question, search_keys "cap set" "AG(10, 3)" "Edel" "2432" "2433" "ternary cap"]
-def CapSetTenOpenThreshold : Prop :=
+def CapSet10OpenThreshold : Prop :=
   ∃ S : Finset (TernarySpace 10), IsCapSet S ∧ 2433 ≤ S.card
 
 end TruthMines.AffineCapSetBounds

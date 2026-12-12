@@ -158,10 +158,10 @@ end PlaneDeletion
 
 /-- Dybizbański–Dzido–Radziszowski, Conjecture 5. The same number is a
 realized weight and an upper bound for all rectangle-free square matrices. -/
-theorem zarankiewicz_four_below_plane_exact {q : ℕ} (hq : IsPrimePow q) :
+theorem zarankiewicz_4_below_plane_exact {q : ℕ} (hq : IsPrimePow q) :
     ZarankiewiczRectangleFreeLower (q^2+q-3) (q^3+2*q^2-6*q+2) ∧
     ZarankiewiczRectangleFreeUpper (q^2+q-3) (q^3+2*q^2-6*q+2) := by
-  refine ⟨?_, zarankiewicz_four_below_plane q hq.one_lt⟩
+  refine ⟨?_, zarankiewicz_4_below_plane q hq.one_lt⟩
   obtain ⟨p, k, hp, hk, rfl⟩ := hq
   let : Fact p.Prime := ⟨Nat.prime_iff.mpr hp⟩
   let := Fintype.ofFinite (GaloisField p k)

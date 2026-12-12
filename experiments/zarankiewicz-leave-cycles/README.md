@@ -73,7 +73,7 @@ and none for the other partitions.
 
 | Cycle lengths | Quotients | Completions |
 | --- | ---: | ---: |
-| eleven 3-cycles | 1 | 0 |
+| 11 copies of 3 | 1 | 0 |
 | 3, 15, 15 | 1 | 0 |
 | 11, 11, 11 | 1 | 0 |
 | 33 | 1 | 0 |

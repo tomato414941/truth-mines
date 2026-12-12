@@ -282,11 +282,11 @@ def isSlackExcludedDeg (n T d : ℕ) : Bool :=
   let nz : ℤ := (n : ℤ)
   let Tz : ℤ := (T : ℤ)
   let dz : ℤ := (d : ℤ)
-  let sFive : ℤ := nz * (nz - 1) + 30 * nz - 10 * Tz
-  let sSix  : ℤ := nz * (nz - 1) + 42 * nz - 12 * Tz
+  let s5 : ℤ := nz * (nz - 1) + 30 * nz - 10 * Tz
+  let s6  : ℤ := nz * (nz - 1) + 42 * nz - 12 * Tz
   let sSev  : ℤ := nz * (nz - 1) + 56 * nz - 14 * Tz
-  decide (sFive < (dz - 5) * (dz - 6)) ||
-    decide (sSix < (dz - 6) * (dz - 7)) ||
+  decide (s5 < (dz - 5) * (dz - 6)) ||
+    decide (s6 < (dz - 6) * (dz - 7)) ||
     decide (sSev < (dz - 7) * (dz - 8))
 
 theorem rowDeg_ne_of_isSlackExcludedDeg {n T d : ℕ} {M : BinaryMatrix n}

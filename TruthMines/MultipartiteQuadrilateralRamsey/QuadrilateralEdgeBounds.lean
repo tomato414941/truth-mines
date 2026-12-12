@@ -109,59 +109,59 @@ theorem turan_of_pathWeights (n m q : ℕ) (cs : List PathWeights)
   unfold H at he
   omega
 
-theorem turan_quadrilateral_fortyFive : TuranQuadrilateralBound 45 157 :=
+theorem turan_quadrilateral_45 : TuranQuadrilateralBound 45 157 :=
   turan_of_pathWeights 45 157 7
     [⟨1, 4, 145, 19, 231, 30⟩, ⟨1, 6, 140, 20, 268, 36⟩,
      ⟨1, 2, 44, 6, 108, 14⟩, ⟨1, 2, 90, 10, 158, 20⟩] (by decide)
 
-theorem turan_quadrilateral_fortySix : TuranQuadrilateralBound 46 161 :=
+theorem turan_quadrilateral_46 : TuranQuadrilateralBound 46 161 :=
   turan_of_pathWeights 46 161 7
     [⟨1, 0, 20, 0, 64, 8⟩, ⟨11, 34, 900, 122, 1828, 238⟩,
      ⟨1, 6, 140, 20, 268, 36⟩, ⟨1, 4, 100, 14, 196, 26⟩,
      ⟨1, 0, 30, 0, 80, 10⟩, ⟨1, 0, 12, 0, 48, 6⟩] (by decide)
 
-theorem turan_quadrilateral_fortySeven : TuranQuadrilateralBound 47 166 :=
+theorem turan_quadrilateral_47 : TuranQuadrilateralBound 47 166 :=
   turan_of_pathWeights 47 166 7
     [⟨1, 0, 20, 0, 64, 8⟩, ⟨3, 6, 172, 22, 374, 48⟩,
      ⟨1, 14, 450, 64, 626, 86⟩, ⟨1, 0, 30, 0, 80, 10⟩,
      ⟨1, 2, 44, 6, 108, 14⟩] (by decide)
 
-theorem turan_quadrilateral_fortyEight : TuranQuadrilateralBound 48 171 :=
+theorem turan_quadrilateral_48 : TuranQuadrilateralBound 48 171 :=
   turan_of_pathWeights 48 171 7
     [⟨1, 0, 30, 0, 80, 10⟩, ⟨1, 4, 100, 14, 196, 26⟩,
      ⟨5, 7, 240, 27, 546, 69⟩, ⟨1, 4, 125, 17, 213, 28⟩] (by decide)
 
-theorem turan_quadrilateral_fortyNine : TuranQuadrilateralBound 49 176 :=
+theorem turan_quadrilateral_49 : TuranQuadrilateralBound 49 176 :=
   turan_of_pathWeights 49 176 7
     [⟨1, 0, 30, 0, 80, 10⟩, ⟨0, 1, 42, 6, 42, 6⟩,
      ⟨5, 7, 240, 27, 546, 69⟩, ⟨1, 4, 125, 17, 213, 28⟩,
      ⟨3, 6, 172, 22, 374, 48⟩, ⟨1, 0, 12, 0, 48, 6⟩] (by decide)
 
-theorem turan_quadrilateral_fifty : TuranQuadrilateralBound 50 182 :=
+theorem turan_quadrilateral_50 : TuranQuadrilateralBound 50 182 :=
   turan_of_pathWeights 50 182 7
     [⟨1, 0, 30, 0, 80, 10⟩, ⟨1, 4, 202, 28, 202, 28⟩,
      ⟨1, 2, 75, 9, 141, 18⟩, ⟨1, 0, 20, 0, 64, 8⟩] (by decide)
 
-theorem turan_quadrilateral_oneHundredTwentySix : TuranQuadrilateralBound 126 734 :=
+theorem turan_quadrilateral_126 : TuranQuadrilateralBound 126 734 :=
   turan_of_pathWeights 126 734 11
     [⟨1, 4, 580, 50, 568, 50⟩, ⟨1, 0, 90, 0, 216, 18⟩,
      ⟨1, 1, 144, 8, 287, 24⟩] (by decide)
 
-theorem turan_quadrilateral_oneHundredSixtyFive : TuranQuadrilateralBound 165 1088 :=
+theorem turan_quadrilateral_165 : TuranQuadrilateralBound 165 1088 :=
   turan_of_pathWeights 165 1088 13
     [⟨1, 0, 90, 0, 252, 18⟩, ⟨2, 9, 792, 60, 1576, 116⟩,
      ⟨5, 13, 1296, 92, 2701, 196⟩, ⟨1, 0, 42, 0, 168, 12⟩,
      ⟨1, 0, 110, 0, 280, 20⟩, ⟨6, 7, 260, 20, 1156, 84⟩] (by decide)
 
-theorem upper_four_five_twelve : MultipartiteQuadrilateralRamseyUpper 4 5 12 :=
-  multipartite_upper_of_turanBound (B := 171) (by decide) turan_quadrilateral_fortyEight (by decide)
+theorem upper_4_5_12 : MultipartiteQuadrilateralRamseyUpper 4 5 12 :=
+  multipartite_upper_of_turanBound (B := 171) (by decide) turan_quadrilateral_48 (by decide)
 
-theorem upper_six_nine_twentyOne : MultipartiteQuadrilateralRamseyUpper 6 9 21 :=
+theorem upper_6_9_21 : MultipartiteQuadrilateralRamseyUpper 6 9 21 :=
   multipartite_upper_of_turanBound (B := 734) (by decide)
-    turan_quadrilateral_oneHundredTwentySix (by decide)
+    turan_quadrilateral_126 (by decide)
 
-theorem upper_five_ten_thirtyThree : MultipartiteQuadrilateralRamseyUpper 5 10 33 :=
+theorem upper_5_10_33 : MultipartiteQuadrilateralRamseyUpper 5 10 33 :=
   multipartite_upper_of_turanBound (B := 1088) (by decide)
-    turan_quadrilateral_oneHundredSixtyFive (by decide)
+    turan_quadrilateral_165 (by decide)
 
 end TruthMines.MultipartiteQuadrilateralRamsey

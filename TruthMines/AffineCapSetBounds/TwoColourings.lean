@@ -153,7 +153,7 @@ theorem card : (P.cap T U).card =
   · intro i _ j _ hne
     apply Finset.disjoint_left.mpr
     intro x hx hy
-    exact hne (P.index_eq T U hx hy hy (funext fun s => zmodThree_add_self_three (x s))).1
+    exact hne (P.index_eq T U hx hy hy (funext fun s => zmod3_add_self_three (x s))).1
 
 end Pattern
 end TwoColourings

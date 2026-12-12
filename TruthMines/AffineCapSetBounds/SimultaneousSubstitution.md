@@ -52,7 +52,7 @@ Thus the section in dimension 21 has size
 $$23\cdot32^3+51\cdot80\cdot32^2+30\cdot80^2\cdot32+8\cdot80^3=15{,}171{,}584.$$
 
 We track a cap of size $a$ in dimension $d+1$ and its last-coordinate-one
-section of size $b$ in dimension $d$. Substituting the seven-dimensional
+section of size $b$ in dimension $d$. Substituting the 7-dimensional
 triple from [NoncentralSubstitutionRecords.lean](NoncentralSubstitutionRecords.lean)
 sends this state to
 

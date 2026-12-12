@@ -148,7 +148,7 @@ theorem expand_card (h : Separates rows) (k : ℕ) (S : Finset (TernarySpace n))
   intro x _ y _ hxy
   apply Finset.disjoint_left.mpr
   intro u hu hv
-  have hs : u + u + u = 0 := funext fun i => zmodThree_add_self_three (u i)
+  have hs : u + u + u = 0 := funext fun i => zmod3_add_self_three (u i)
   exact hxy (ternarySpace_eq_of_two_add_eq_zero (h _ (fiber_forms hu hu hv hs))).symm
 
 end TruthMines.AffineCapSetBounds.Simultaneous

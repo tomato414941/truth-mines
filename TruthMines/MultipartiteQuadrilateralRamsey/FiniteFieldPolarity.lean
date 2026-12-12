@@ -172,17 +172,17 @@ theorem not_classicalQuadrilateralRamseyUpper_primePower
 
 /-- Multipartite part-size-`1` counterexample over any finite field `F` of size `q` whenever
 `1 ≤ p ≤ q^2 + 1`. -/
-theorem not_multipartiteQuadrilateralRamseyUpper_one_of_finiteField
+theorem not_multipartiteQuadrilateralRamseyUpper_1_of_finiteField
     (F : Type*) [Field F] [Fintype F] {p q : ℕ} (hq : Fintype.card F = q)
     (hp_pos : 1 ≤ p) (hp_le : p ≤ q * q + 1) :
     ¬ MultipartiteQuadrilateralRamseyUpper p q 1 := by
   intro hmp
-  have hcl := ((multipartiteQuadrilateralRamseyUpper_one_iff hp_pos).mp hmp).mono_order hp_le
+  have hcl := ((multipartiteQuadrilateralRamseyUpper_1_iff hp_pos).mp hmp).mono_order hp_le
   exact not_classicalQuadrilateralRamseyUpper_of_finiteField F hq hcl
 
 /-- For every `k ≥ 3` and every `p ≥ (k^2 + k) / 2 + 2`, part size `2` forces a monochromatic
 quadrilateral (`r_p(C_4, k) ≤ 2`). -/
-theorem upper_two_above_halfQuadratic {p k : ℕ} (hk : 3 ≤ k)
+theorem upper_2_above_halfQuadratic {p k : ℕ} (hk : 3 ≤ k)
     (hp : (k * k + k) / 2 + 2 ≤ p) :
     MultipartiteQuadrilateralRamseyUpper p k 2 := by
   obtain ⟨t, rfl⟩ : ∃ t, k = t + 3 := ⟨k - 3, by omega⟩
@@ -233,17 +233,17 @@ theorem upper_two_above_halfQuadratic {p k : ℕ} (hk : 3 ≤ k)
 
 /-- **Infinite two-parameter exact family over finite fields**: for every finite field `F` with
 `q = |F| ≥ 3` and every `(q^2 + q) / 2 + 2 ≤ p ≤ q^2 + 1`, `r_p(C_4, q) = 2`. -/
-theorem exact_two_of_finiteField (F : Type*) [Field F] [Fintype F]
+theorem exact_2_of_finiteField (F : Type*) [Field F] [Fintype F]
     {p q : ℕ} (hq : Fintype.card F = q) (hq_ge : 3 ≤ q)
     (hp_low : (q * q + q) / 2 + 2 ≤ p) (hp_high : p ≤ q * q + 1) :
     MultipartiteQuadrilateralRamseyExact p q 2 :=
   multipartiteQuadrilateralRamseyExact_succ
-    (upper_two_above_halfQuadratic hq_ge hp_low)
-    (not_multipartiteQuadrilateralRamseyUpper_one_of_finiteField F hq (by omega) hp_high)
+    (upper_2_above_halfQuadratic hq_ge hp_low)
+    (not_multipartiteQuadrilateralRamseyUpper_1_of_finiteField F hq (by omega) hp_high)
 
 /-- **Infinite prime-power exact family**: for every prime `ell`, positive exponent `r` with
 `q = ell^r ≥ 3`, and `(q^2 + q) / 2 + 2 ≤ p ≤ q^2 + 1`, `r_p(C_4, ell^r) = 2`. -/
-theorem exact_two_primePower (ell r p : ℕ) [Fact (Nat.Prime ell)] (hr : r ≠ 0)
+theorem exact_2_primePower (ell r p : ℕ) [Fact (Nat.Prime ell)] (hr : r ≠ 0)
     (hq_ge : 3 ≤ ell ^ r)
     (hp_low : ((ell ^ r) * (ell ^ r) + ell ^ r) / 2 + 2 ≤ p)
     (hp_high : p ≤ (ell ^ r) * (ell ^ r) + 1) :
@@ -253,6 +253,6 @@ theorem exact_two_primePower (ell r p : ℕ) [Fact (Nat.Prime ell)] (hr : r ≠ 
   have hcard : Fintype.card (GaloisField ell r) = ell ^ r := by
     rw [← Nat.card_eq_fintype_card]
     exact GaloisField.card ell r hr
-  exact exact_two_of_finiteField (GaloisField ell r) hcard hq_ge hp_low hp_high
+  exact exact_2_of_finiteField (GaloisField ell r) hcard hq_ge hp_low hp_high
 
 end TruthMines.MultipartiteQuadrilateralRamsey

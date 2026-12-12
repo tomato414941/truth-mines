@@ -9,7 +9,7 @@ public import Mathlib.Tactic.Ring
 public import TruthMines.MultipartiteQuadrilateralRamsey.FiniteFieldPolarity
 
 /-!
-# Quadrilateral Turán Upper Bounds through Fourteen Vertices
+# Quadrilateral Turán Upper Bounds through 14 Vertices
 
 This module proves upper bounds on the quadrilateral Turán number `ex(N, C_4)` for `0 ≤ N ≤ 14`
 purely inside Lean's kernel via vertex deletion, adjacent-pair deletion, neighborhood complement
@@ -638,7 +638,7 @@ private theorem refute_forced_regular_mismatch {V : Type} [Fintype V] [Decidable
   exact hmis (htot.symm.trans hsum)
 
 /-- Quadrilateral Turán upper bounds `ex(N, C_4) ≤ exQuadrilateralTable N` for all `N ≤ 14`. -/
-theorem turanQuadrilateralBound_upto_fourteen :
+theorem turanQuadrilateralBound_upto_14 :
     ∀ N : ℕ, N ≤ 14 → TuranQuadrilateralBound N (exQuadrilateralTable N) := by
   intro N
   refine Nat.strongRecOn (motive := fun m => m ≤ 14 →
@@ -794,17 +794,17 @@ theorem turanQuadrilateralBound_upto_fourteen :
     simp only [exQuadrilateralTable] at h6 h7
     omega
 
-theorem turanQuadrilateralBound_six : TuranQuadrilateralBound 6 7 :=
-  turanQuadrilateralBound_upto_fourteen 6 (by decide)
+theorem turanQuadrilateralBound_6 : TuranQuadrilateralBound 6 7 :=
+  turanQuadrilateralBound_upto_14 6 (by decide)
 
-theorem turanQuadrilateralBound_eight : TuranQuadrilateralBound 8 11 :=
-  turanQuadrilateralBound_upto_fourteen 8 (by decide)
+theorem turanQuadrilateralBound_8 : TuranQuadrilateralBound 8 11 :=
+  turanQuadrilateralBound_upto_14 8 (by decide)
 
-theorem turanQuadrilateralBound_eleven : TuranQuadrilateralBound 11 18 :=
-  turanQuadrilateralBound_upto_fourteen 11 (by decide)
+theorem turanQuadrilateralBound_11 : TuranQuadrilateralBound 11 18 :=
+  turanQuadrilateralBound_upto_14 11 (by decide)
 
-theorem turanQuadrilateralBound_fourteen : TuranQuadrilateralBound 14 27 :=
-  turanQuadrilateralBound_upto_fourteen 14 (by decide)
+theorem turanQuadrilateralBound_14 : TuranQuadrilateralBound 14 27 :=
+  turanQuadrilateralBound_upto_14 14 (by decide)
 
 /-! ## Turán-to-Ramsey Bridge and Exact Consequences -/
 
@@ -889,79 +889,79 @@ theorem multipartite_upper_of_turanBound {p k n B : ℕ} (hn : 0 < n)
 theorem classical_upper_of_turanBound {k m B : ℕ} (hm : 0 < m)
     (hB : TuranQuadrilateralBound m B) (hlt : 2 * k * B < m * (m - 1)) :
     ClassicalQuadrilateralRamseyUpper k m := by
-  rw [← multipartiteQuadrilateralRamseyUpper_one_iff hm]
+  rw [← multipartiteQuadrilateralRamseyUpper_1_iff hm]
   refine multipartite_upper_of_turanBound (by decide : 0 < 1) ?_ (by simpa using hlt)
   simpa using hB
 
 private def pentagonColorMatrix (a b : Fin (5 * 1)) : Fin 2 :=
   if (a.1 + 1) % 5 = b.1 ∨ (b.1 + 1) % 5 = a.1 then ⟨0, by decide⟩ else ⟨1, by decide⟩
 
-theorem not_classicalQuadrilateralRamseyUpper_two_five :
+theorem not_classicalQuadrilateralRamseyUpper_2_5 :
     ¬ ClassicalQuadrilateralRamseyUpper 2 5 := by
-  rw [← multipartiteQuadrilateralRamseyUpper_one_iff (by decide : 0 < 5)]
+  rw [← multipartiteQuadrilateralRamseyUpper_1_iff (by decide : 0 < 5)]
   exact not_multipartiteQuadrilateralRamseyUpper_of_validMatrix
     (by decide : 0 < 1) pentagonColorMatrix (by decide)
 
 /-- Chvátal–Harary (1972): `R_2(C_4) = 6`. -/
-theorem classicalQuadrilateralRamseyExact_two_six :
+theorem classicalQuadrilateralRamseyExact_2_6 :
     ClassicalQuadrilateralRamseyExact 2 6 :=
   classicalQuadrilateralRamseyExact_succ
-    (classical_upper_of_turanBound (by decide) turanQuadrilateralBound_six (by decide))
-    not_classicalQuadrilateralRamseyUpper_two_five
+    (classical_upper_of_turanBound (by decide) turanQuadrilateralBound_6 (by decide))
+    not_classicalQuadrilateralRamseyUpper_2_5
 
 /-- Bialostocki–Schönheim (1984): `R_3(C_4) = 11`. -/
-theorem classicalQuadrilateralRamseyExact_three_eleven :
+theorem classicalQuadrilateralRamseyExact_3_11 :
     ClassicalQuadrilateralRamseyExact 3 11 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hlow : ¬ ClassicalQuadrilateralRamseyUpper 3 10 := by
     simpa using not_classicalQuadrilateralRamseyUpper_primePower 3 1 (by decide)
   exact classicalQuadrilateralRamseyExact_succ
-    (classical_upper_of_turanBound (by decide) turanQuadrilateralBound_eleven (by decide))
+    (classical_upper_of_turanBound (by decide) turanQuadrilateralBound_11 (by decide))
     hlow
 
 /-- Dybizbański–Rowshan Theorem 3.2 collapse range for two colors: `r_p(C_4, 2) = 1` for `p ≥ 6`. -/
-theorem multipartiteExact_one_two_from_six {p : ℕ} (hp : 6 ≤ p) :
+theorem multipartiteExact_1_2_from_6 {p : ℕ} (hp : 6 ≤ p) :
     MultipartiteQuadrilateralRamseyExact p 2 1 := by
-  refine multipartiteQuadrilateralRamseyExact_of_upper_one ?_
-  rw [multipartiteQuadrilateralRamseyUpper_one_iff (by omega)]
-  exact classicalQuadrilateralRamseyExact_two_six.1.mono_order hp
+  refine multipartiteQuadrilateralRamseyExact_of_upper_1 ?_
+  rw [multipartiteQuadrilateralRamseyUpper_1_iff (by omega)]
+  exact classicalQuadrilateralRamseyExact_2_6.1.mono_order hp
 
 /-- Collapse range for three colors: `r_p(C_4, 3) = 1` for all `p ≥ 11`. -/
-theorem multipartiteExact_one_three_from_eleven {p : ℕ} (hp : 11 ≤ p) :
+theorem multipartiteExact_1_3_from_11 {p : ℕ} (hp : 11 ≤ p) :
     MultipartiteQuadrilateralRamseyExact p 3 1 := by
-  refine multipartiteQuadrilateralRamseyExact_of_upper_one ?_
-  rw [multipartiteQuadrilateralRamseyUpper_one_iff (by omega)]
-  exact classicalQuadrilateralRamseyExact_three_eleven.1.mono_order hp
+  refine multipartiteQuadrilateralRamseyExact_of_upper_1 ?_
+  rw [multipartiteQuadrilateralRamseyUpper_1_iff (by omega)]
+  exact classicalQuadrilateralRamseyExact_3_11.1.mono_order hp
 
 /-- Exact value `r_4(C_4, 2) = 2` (from `ex(8, C_4) ≤ 11` and pentagon coloring). -/
-theorem multipartiteExact_four_two_two :
+theorem multipartiteExact_4_2_2 :
     MultipartiteQuadrilateralRamseyExact 4 2 2 := by
   have hup : MultipartiteQuadrilateralRamseyUpper 4 2 2 :=
-    multipartite_upper_of_turanBound (by decide) turanQuadrilateralBound_eight (by decide)
+    multipartite_upper_of_turanBound (by decide) turanQuadrilateralBound_8 (by decide)
   have hlow : ¬ MultipartiteQuadrilateralRamseyUpper 4 2 1 := by
-    rw [multipartiteQuadrilateralRamseyUpper_one_iff (by decide)]
-    exact fun h => not_classicalQuadrilateralRamseyUpper_two_five (h.mono_order (by decide))
+    rw [multipartiteQuadrilateralRamseyUpper_1_iff (by decide)]
+    exact fun h => not_classicalQuadrilateralRamseyUpper_2_5 (h.mono_order (by decide))
   exact multipartiteQuadrilateralRamseyExact_succ hup hlow
 
 /-- Exact value `r_5(C_4, 2) = 2`. -/
-theorem multipartiteExact_five_two_two :
+theorem multipartiteExact_5_2_2 :
     MultipartiteQuadrilateralRamseyExact 5 2 2 := by
   have hup : MultipartiteQuadrilateralRamseyUpper 5 2 2 :=
-    multipartiteExact_four_two_two.1.mono_partCount (by decide)
+    multipartiteExact_4_2_2.1.mono_partCount (by decide)
   have hlow : ¬ MultipartiteQuadrilateralRamseyUpper 5 2 1 := by
-    rw [multipartiteQuadrilateralRamseyUpper_one_iff (by decide)]
-    exact not_classicalQuadrilateralRamseyUpper_two_five
+    rw [multipartiteQuadrilateralRamseyUpper_1_iff (by decide)]
+    exact not_classicalQuadrilateralRamseyUpper_2_5
   exact multipartiteQuadrilateralRamseyExact_succ hup hlow
 
 /-- **Exact value** `r_7(C_4, 3) = 2` (from `ex(14, C_4) ≤ 27`, giving `3 * 27 = 81 < 84 = |E(K_2^7)|`,
 paired with the `𝔽_3` parabolic polarity coloring on `K_{10}`). -/
-theorem multipartiteExact_seven_three_two :
+theorem multipartiteExact_7_3_2 :
     MultipartiteQuadrilateralRamseyExact 7 3 2 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hup : MultipartiteQuadrilateralRamseyUpper 7 3 2 :=
-    multipartite_upper_of_turanBound (by decide) turanQuadrilateralBound_fourteen (by decide)
+    multipartite_upper_of_turanBound (by decide) turanQuadrilateralBound_14 (by decide)
   have hlow : ¬ MultipartiteQuadrilateralRamseyUpper 7 3 1 := by
-    rw [multipartiteQuadrilateralRamseyUpper_one_iff (by decide)]
+    rw [multipartiteQuadrilateralRamseyUpper_1_iff (by decide)]
     intro h
     have h10 : ClassicalQuadrilateralRamseyUpper 3 (3 ^ 1 * 3 ^ 1 + 1) :=
       h.mono_order (by decide)

@@ -31,28 +31,28 @@ def IsCapSet {d : ℕ} (S : Finset (TernarySpace d)) : Prop :=
   ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, x + y + z = 0 → x = y ∧ y = z
 
 /-- Over `ZMod 3`, `a + a + b = 0` forces `b = a`. -/
-lemma zmodThree_eq_of_two_add_eq_zero : ∀ a b : ZMod 3, a + a + b = 0 → b = a := by
+lemma zmod3_eq_of_two_add_eq_zero : ∀ a b : ZMod 3, a + a + b = 0 → b = a := by
   decide
 
 /-- Over `ZMod 3`, `a + b + c = 0` implies `c = -(a + b)`. -/
-lemma zmodThree_eq_neg_add_of_sum_eq_zero : ∀ a b c : ZMod 3, a + b + c = 0 → c = -(a + b) := by
+lemma zmod3_eq_neg_add_of_sum_eq_zero : ∀ a b c : ZMod 3, a + b + c = 0 → c = -(a + b) := by
   decide
 
 /-- Over `ZMod 3`, three pairwise distinct scalars sum to `0`. -/
-lemma zmodThree_sum_eq_zero_of_pairwise_ne :
+lemma zmod3_sum_eq_zero_of_pairwise_ne :
     ∀ a b c : ZMod 3, a ≠ b → b ≠ c → a ≠ c → a + b + c = 0 := by
   decide
 
 /-- Over `ZMod 3`, `b + b + b = 0` for every scalar `b`. -/
-lemma zmodThree_add_self_three : ∀ b : ZMod 3, b + b + b = 0 := by
+lemma zmod3_add_self_three : ∀ b : ZMod 3, b + b + b = 0 := by
   decide
 
 /-- Over `ZMod 3`, nonzero elements cancel by multiplication. -/
-lemma zmodThree_mul_right_eq_zero : ∀ c b : ZMod 3, c ≠ 0 → c * b = 0 → b = 0 := by
+lemma zmod3_mul_right_eq_zero : ∀ c b : ZMod 3, c ≠ 0 → c * b = 0 → b = 0 := by
   decide
 
 /-- Over `ZMod 3`, three nonzero scalars summing to `0` must all be equal. -/
-lemma zmodThree_all_eq_of_nonzero_sum_zero :
+lemma zmod3_all_eq_of_nonzero_sum_zero :
     ∀ a b c : ZMod 3, a ≠ 0 → b ≠ 0 → c ≠ 0 → a + b + c = 0 → a = b ∧ b = c := by
   decide
 
@@ -60,7 +60,7 @@ lemma zmodThree_all_eq_of_nonzero_sum_zero :
 lemma ternarySpace_eq_of_two_add_eq_zero {d : ℕ} {x z : TernarySpace d}
     (h : x + x + z = 0) : z = x := by
   funext i
-  exact zmodThree_eq_of_two_add_eq_zero (x i) (z i) (congrFun h i)
+  exact zmod3_eq_of_two_add_eq_zero (x i) (z i) (congrFun h i)
 
 /-- `IsCapSet S` is equivalent to having no distinct pair `x ≠ y` in `S` with `-(x + y) ∈ S`. -/
 theorem isCapSet_iff_forall_ne {d : ℕ} (S : Finset (TernarySpace d)) :
@@ -76,7 +76,7 @@ theorem isCapSet_iff_forall_ne {d : ℕ} (S : Finset (TernarySpace d)) :
     · exfalso
       have hz_eq : z = -(x + y) := by
         funext i
-        exact zmodThree_eq_neg_add_of_sum_eq_zero (x i) (y i) (z i) (congrFun hsum i)
+        exact zmod3_eq_neg_add_of_sum_eq_zero (x i) (y i) (z i) (congrFun hsum i)
       rw [hz_eq] at hz
       exact hNo x hx y hy hxy hz
 
@@ -277,7 +277,7 @@ lemma IsPairwiseCapTriple.index_sum_eq_zero {r : ℕ} {A₀ A₁ A₂ : Finset (
     obtain ⟨_, rfl⟩ := hCapU a₁ (hSub1 ha₁) a₂ (hSub1 ha₂) a₃ (hSub3 ha₃) hsum
     by_cases h13 : i₁ = i₃
     · subst h13
-      exact zmodThree_add_self_three i₁
+      exact zmod3_add_self_three i₁
     · exact (Finset.disjoint_left.mp (hT.disjoint_select h13) ha₂ ha₃).elim
   · by_cases h23 : i₂ = i₃
     · subst h23
@@ -289,7 +289,7 @@ lemma IsPairwiseCapTriple.index_sum_eq_zero {r : ℕ} {A₀ A₁ A₂ : Finset (
         rcases hT.union_of_two_indices i₁ i₂ with ⟨U, hCapU, hSub1, hSub2⟩
         obtain ⟨rfl, _⟩ := hCapU a₁ (hSub1 ha₁) a₂ (hSub2 ha₂) a₃ (hSub1 ha₃) hsum
         exact (Finset.disjoint_left.mp (hT.disjoint_select h12) ha₁ ha₂).elim
-      · exact zmodThree_sum_eq_zero_of_pairwise_ne i₁ i₂ i₃ h12 h23 h13
+      · exact zmod3_sum_eq_zero_of_pairwise_ne i₁ i₂ i₃ h12 h23 h13
 
 /-- An injective affine coordinate splitting `TernarySpace n → ZMod 3 × TernarySpace m` that
 reflects ternary zero-sums back to `TernarySpace n`. -/
@@ -346,7 +346,7 @@ theorem unitCoordSplit_isAffineSplit {m : ℕ} (k : Fin (m + 1)) (w : Fin m → 
       _ = 0 := Finset.sum_const_zero
   have hxk : x k + y k + z k = 0 := by
     simp only [unitCoordSplit] at h1
-    have hb : b + b + b = 0 := zmodThree_add_self_three b
+    have hb : b + b + b = 0 := zmod3_add_self_three b
     calc
       x k + y k + z k
         = (x k + (∑ j : Fin m, w j * x (k.succAbove j)) + b +
@@ -610,6 +610,6 @@ theorem affineMap_fixes_origin_of_zero_sum {d : ℕ} {S : Finset (TernarySpace d
   have hj : (S.card : ZMod 3) * b j = 0 := by
     have hval := congrFun hSumImg j
     simpa [nsmul_eq_mul] using hval
-  exact zmodThree_mul_right_eq_zero (S.card : ZMod 3) (b j) hCard hj
+  exact zmod3_mul_right_eq_zero (S.card : ZMod 3) (b j) hCard hj
 
 end TruthMines.AffineCapSetBounds

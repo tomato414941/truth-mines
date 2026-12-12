@@ -5,7 +5,7 @@ import TruthMines.AffineCapSetBounds.SimultaneousSubstitution
 # A recurrence for ternary caps with a distinguished section
 
 The state at dimension `d` consists of a cap in dimension `d + 1` and its last
-coordinate-one section in dimension `d`. Substitution by the seven-dimensional
+coordinate-one section in dimension `d`. Substitution by the 7-dimensional
 Calderbank–Fishburn triple increases both dimensions by six. Applying the same
 linear forms simultaneously to three compatible layers gives starting states
 with large sections and large total size.
@@ -25,7 +25,7 @@ variable {d a b : ℕ}
 theorem HasSection.step (h : HasSection d a b) :
     HasSection (d + 6) (64 * a + 108 * b) (32 * a + 48 * b) := by
   obtain ⟨S, hS, hcard, hsec⟩ := h
-  exact exists_substSeven_with_topOne rfl (Fin.last (d + 6)) rfl hS (Fin.last d)
+  exact exists_subst7_with_topOne rfl (Fin.last (d + 6)) rfl hS (Fin.last d)
     hcard hsec rfl rfl
 
 /-- Both components satisfy the same second-order recurrence with coefficients 112 and 384. -/
@@ -73,7 +73,7 @@ theorem HasSection.slice (h : HasSection d a b) : HasCap d b := by
   obtain ⟨x, ⟨hx, hx'⟩, rfl⟩ := hu
   obtain ⟨y, ⟨hy, hy'⟩, rfl⟩ := hv
   obtain ⟨z, ⟨hz, hz'⟩, rfl⟩ := hw
-  have ht := hf.reflect_zero_sum x y z (by rw [hx', hy', hz']; exact zmodThree_add_self_three 1) hs
+  have ht := hf.reflect_zero_sum x y z (by rw [hx', hy', hz']; exact zmod3_add_self_three 1) hs
   obtain ⟨rfl, rfl⟩ := hS x hx y hy z hz ht
   exact ⟨rfl, rfl⟩
 
@@ -88,14 +88,14 @@ def hillRows : List (TernarySpace 6) :=
    ![2, 2, 2, 2, 1, 1]]
 
 theorem hillRows_separate : Separates hillRows := by
-  have check : allSix (fun c => c == 0 || hillRows.any (fun r => form r (decodeSix c) != 0)) =
+  have check : all6 (fun c => c == 0 || hillRows.any (fun r => form r (decode6 c) != 0)) =
       true := by decide +kernel
   intro x hx
-  have h := (allSix_eq_true_iff _).mp check (encodeSix x)
-  simp only [decodeSix_encodeSix, Bool.or_eq_true, beq_iff_eq, List.any_eq_true,
+  have h := (all6_eq_true_iff _).mp check (encode6 x)
+  simp only [decode6_encode6, Bool.or_eq_true, beq_iff_eq, List.any_eq_true,
     bne_iff_ne] at h
   rcases h with h | ⟨r, hr, hne⟩
-  · rw [← decodeSix_encodeSix x, h]
+  · rw [← decode6_encode6 x, h]
     funext i
     fin_cases i <;> rfl
   · exact (hne (hx r hr)).elim
@@ -108,37 +108,37 @@ def hitProfile (S : Finset (TernarySpace 6)) : List ℕ :=
 theorem hill_hit_profile :
     hitProfile hillCap = [23, 51, 30, 8] ∧ hitProfile hillCompCap = [23, 51, 30, 8] := by
   rw [hillCap, hillCompCap, hillSparseSet, hillCompSparseSet, evenCubeSet,
-    union_liftSix, union_liftSix]
-  simp only [hitProfile, liftSix, Finset.filter_map, Finset.card_map]
+    union_lift6, union_lift6]
+  simp only [hitProfile, lift6, Finset.filter_map, Finset.card_map]
   decide +kernel
 
 /-- For our three layers the sum uses at most 112 source points per layer. -/
 def mass (k : ℕ) (p : Fin 729 → Bool) : ℕ :=
-  ((collectSix p).map (fun c => weight hillRows k (decodeSix c))).sum
+  ((collect6 p).map (fun c => weight hillRows k (decode6 c))).sum
 
 lemma card_expanded_layer (k : ℕ) (p : Fin 729 → Bool) :
-    (expand hillRows k (liftSix p)).card = mass k p := by
-  rw [expand_card hillRows_separate, liftSix, Finset.sum_map]
+    (expand hillRows k (lift6 p)).card = mass k p := by
+  rw [expand_card hillRows_separate, lift6, Finset.sum_map]
   rfl
 
 /-- Simultaneous substitution followed by the three-layer construction. -/
 theorem hill_layers (k : ℕ) :
     HasSection (width hillRows k)
-      (mass k (fun c => predHillSparse c || predEvenCube c) + mass k predAxisSix +
+      (mass k (fun c => predHillSparse c || predEvenCube c) + mass k predAxis6 +
        mass k (fun c => predHillCompSparse c || predEvenCube c))
       (mass k (fun c => predHillSparse c || predEvenCube c)) := by
   let F := expand hillRows k
   have h₁ : (F hillCap).card = mass k (fun c => predHillSparse c || predEvenCube c) := by
-    rw [hillCap, hillSparseSet, evenCubeSet, union_liftSix]
+    rw [hillCap, hillSparseSet, evenCubeSet, union_lift6]
     exact card_expanded_layer k _
   have h₂ : (F hillCompCap).card =
       mass k (fun c => predHillCompSparse c || predEvenCube c) := by
-    rw [hillCompCap, hillCompSparseSet, evenCubeSet, union_liftSix]
+    rw [hillCompCap, hillCompSparseSet, evenCubeSet, union_lift6]
     exact card_expanded_layer k _
-  have h₀ : (F axisCapSix).card = mass k predAxisSix := card_expanded_layer k _
-  refine ⟨threeLayerSet (F hillCap) (F axisCapSix) (F hillCompCap), ?_, ?_, ?_⟩
+  have h₀ : (F axisCap6).card = mass k predAxis6 := card_expanded_layer k _
+  refine ⟨threeLayerSet (F hillCap) (F axisCap6) (F hillCompCap), ?_, ?_, ?_⟩
   · exact threeLayerCap_isCapSet (expand_cap hillRows_separate k hillCap_isCapSet)
-      (expand_cap hillRows_separate k axisCapSix_isCapSet)
+      (expand_cap hillRows_separate k axisCap6_isCapSet)
       (expand_cap hillRows_separate k hillCompCap_isCapSet)
       (expand_avoid hillRows_separate k hill_comp_axis_avoid_zero_sum)
   · rw [card_threeLayerSet, h₁, h₀, h₂]
@@ -148,7 +148,7 @@ private theorem of_masses {k x y z : ℕ}
     (hw : width hillRows k = d)
     (hx : mass k (fun c => predHillSparse c || predEvenCube c) = x)
     (hy : mass k (fun c => predHillCompSparse c || predEvenCube c) = y)
-    (hz : mass k predAxisSix = z) :
+    (hz : mass k predAxis6 = z) :
     HasSection d (x + z + y) x := by
   rw [← hw, ← hx, ← hy, ← hz]
   exact hill_layers k
@@ -158,7 +158,7 @@ theorem calderbank_section : HasSection 6 236 112 :=
     card_calderbankFishburnCap, card_calderbankFishburnCap_topOne⟩
 
 theorem holden_section : HasSection 8 1104 512 :=
-  ⟨holdenCapNine, holdenCapNine_isCapSet, card_holdenCapNine, card_holdenCapNine_topOne⟩
+  ⟨holdenCap9, holdenCap9_isCapSet, card_holdenCap9, card_holdenCap9_topOne⟩
 
 theorem single_section : HasSection 11 12160 5744 :=
   of_masses (k := 1) (x := 5744) (y := 5744) (z := 672)
