@@ -73,7 +73,7 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 - AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
 - `search_keys` coverage on Lean `@[open_question]` declarations.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
-- Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Control the per-script limit with `--verifier-timeout SEC`.
+- Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Runs fail closed on missing Python dependencies, non-zero exit codes, or timeouts; install pinned third-party verifier packages from `tools/verifier-requirements.txt` before running verifiers that depend on them. Control the per-script limit with `--verifier-timeout SEC`.
 - Automatic `frontier/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier/` or you pass `--check-frontier`. Pass `--skip-frontier` to disable it.
 
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.

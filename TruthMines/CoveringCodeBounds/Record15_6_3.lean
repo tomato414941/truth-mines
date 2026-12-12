@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace TruthMines.CoveringCodeBounds
 
-def fifteenSixThreeColsLeft (j : Fin 6) : ℕ :=
+def code15_6_3ColsLeft (j : Fin 6) : ℕ :=
   match j.val with
   | 0 => 9
   | 1 => 3
@@ -21,7 +21,7 @@ def fifteenSixThreeColsLeft (j : Fin 6) : ℕ :=
   | 4 => 23
   | _ => 25
 
-def fifteenSixThreeColsRight (j : Fin 6) : ℕ :=
+def code15_6_3ColsRight (j : Fin 6) : ℕ :=
   match j.val with
   | 0 => 226
   | 1 => 613
@@ -30,10 +30,10 @@ def fifteenSixThreeColsRight (j : Fin 6) : ℕ :=
   | 4 => 25
   | _ => 125
 
-def fifteenSixThreeChecker : ℕ → ℕ → Bool :=
-  checkSyndromeSteps 3 5 6 3 4 3 fifteenSixThreeColsLeft fifteenSixThreeColsRight
+def code15_6_3Checker : ℕ → ℕ → Bool :=
+  checkSyndromeSteps 3 5 6 3 4 3 code15_6_3ColsLeft code15_6_3ColsRight
 
-private def fifteenSixThreeTreeAlpha : WitTree :=
+private def code15_6_3TreePart1 : WitTree :=
   (.node
   (.node
     (.node
@@ -97,7 +97,7 @@ private def fifteenSixThreeTreeAlpha : WitTree :=
         (.node
           (.node (.pack 16 7125558465839764211188566916575809965304409959339136226744426652720075578192131618107107091945) (.node (.pack 8 47220479193143758019564492139053576366819642884) (.pack 9 67072833228681946853718788416800419841137477750391891)))
           (.node (.pack 16 136015837816483673679260051677515190562684630569051102223144149149334836363192885349510992184428) (.node (.pack 8 109000614348813201209372491911974878491697070753) (.pack 9 445758430069476439286748434951816449536936973051865))))))))
-private def fifteenSixThreeTreeBeta : WitTree :=
+private def code15_6_3TreePart2 : WitTree :=
   (.node
   (.node
     (.node
@@ -161,7 +161,7 @@ private def fifteenSixThreeTreeBeta : WitTree :=
         (.node
           (.node (.pack 16 59925833587809305948163091831804781001690329700767454479494155846219295216495106786972468775055) (.node (.pack 8 18653203084037546425207489210254825673790064741) (.pack 9 76259730649718021733419151549001968154882776517052589)))
           (.node (.pack 16 27263741059883803843720553934105101723105799679259288094358337611525959481491996499433145509612) (.node (.pack 8 36716828470264770508251836619473088353429096622) (.pack 9 16129147326081347631563788255129044662915608556349134))))))))
-private def fifteenSixThreeTreeGamma : WitTree :=
+private def code15_6_3TreePart3 : WitTree :=
   (.node
   (.node
     (.node
@@ -225,7 +225,7 @@ private def fifteenSixThreeTreeGamma : WitTree :=
         (.node
           (.node (.pack 16 3929446143818418181912334190362556956773968147282610605739778541080461846879253316871347302602) (.node (.pack 8 105109066251322708950383619334493798939712554885) (.pack 9 2695011588007720977215729139965659467650751373824295)))
           (.node (.pack 16 7453522443058770860641201926530660919952123181255193604918437295652867559843867493846701051464) (.node (.pack 8 43266263655165201724179985996885194263585885861) (.pack 9 504789660915917938357035246134875228160851644604482882))))))))
-private def fifteenSixThreeTreeDelta : WitTree :=
+private def code15_6_3TreePart4 : WitTree :=
   (.node
   (.node
     (.node
@@ -289,7 +289,7 @@ private def fifteenSixThreeTreeDelta : WitTree :=
         (.node
           (.node (.pack 16 5473792737694284414351347192157496120135457375644467595213674228043456495335414784225647340598) (.node (.pack 8 37049950186276664033867495329193156605781242318) (.pack 9 3794058697956160024403347893186765408347879836248023)))
           (.node (.pack 16 123548321732467926478392491445407598929791415818970116602934967643385062460234233505040977381561) (.node (.pack 8 40351832375839619894880516728948425679442019885) (.pack 9 30758765667075832018757865217516207170795854212769202))))))))
-private def fifteenSixThreeTreeEpsilon : WitTree :=
+private def code15_6_3TreePart5 : WitTree :=
   (.node
   (.node
     (.node
@@ -353,7 +353,7 @@ private def fifteenSixThreeTreeEpsilon : WitTree :=
         (.node
           (.node (.pack 16 109957597673185252406287011462231204189880822420883500178062972429105286698928148256423334152339) (.node (.pack 8 14485741616371052261167268997886690392503587015) (.pack 9 17438654041986994785244082986907888692851733490052943)))
           (.node (.pack 16 89817075749938110905267156112896071432877969592242209033460399104490100763733190966989967863542) (.node (.pack 8 86271915335131687475522353777293579760984739951) (.pack 9 270032992979299340390050687861791386120993202951598525))))))))
-private def fifteenSixThreeTreeZeta : WitTree :=
+private def code15_6_3TreePart6 : WitTree :=
   (.node
   (.node
     (.node
@@ -417,7 +417,7 @@ private def fifteenSixThreeTreeZeta : WitTree :=
         (.node
           (.node (.pack 16 89224216434241949389790692172902806087886387719036616500129730439632290799490449272294909979403) (.node (.pack 8 165194525951051578376501366589768274382551034739) (.pack 9 348829865321750695758250008080621863660809253385409617)))
           (.node (.pack 16 169385867053574929531941858383691203025261163899466377597139355268043098996089710612416694439853) (.node (.pack 8 104041385161767008389722044945641726090934228050) (.pack 9 64018158830959748647315559793987316702028919589643159))))))))
-private def fifteenSixThreeTreeEta : WitTree :=
+private def code15_6_3TreePart7 : WitTree :=
   (.node
   (.node
     (.node
@@ -481,7 +481,7 @@ private def fifteenSixThreeTreeEta : WitTree :=
         (.node
           (.node (.pack 16 290206508486087472379583324956512626723862223281428646217067617205599570586354773322507426498842) (.node (.pack 8 14674036616883751908805949717864883442271932812) (.pack 9 61488326359011463644444888878034913680714251604355447)))
           (.node (.pack 16 434864407910867050706531561045661685022770328743577633848701601218719788294392996328436629808217) (.node (.pack 8 252989427450637668382203293349976989260246475859) (.pack 9 27483544811641005914169517756480616842014765932981907))))))))
-private def fifteenSixThreeTreeTheta : WitTree :=
+private def code15_6_3TreePart8 : WitTree :=
   (.node
   (.node
     (.node
@@ -545,7 +545,7 @@ private def fifteenSixThreeTreeTheta : WitTree :=
         (.node
           (.node (.pack 16 54417545678973800760006597387624996360023388986418934194018467690553137866333790028267458147046) (.node (.pack 8 70799305148139564345324706242099827518465921496) (.pack 9 53268837494778915073421004029318575572911268341778517)))
           (.node (.pack 16 240885636253434296331095447569825521703629125300742814756550661622412207875001111942991446052088) (.node (.pack 8 25818725316288470420876482443639481624102471766) (.pack 9 39038309086157779528861557080109383648605823185218901))))))))
-private def fifteenSixThreeTreeIota : WitTree :=
+private def code15_6_3TreePart9 : WitTree :=
   (.node
   (.node
     (.node
@@ -609,7 +609,7 @@ private def fifteenSixThreeTreeIota : WitTree :=
         (.node
           (.node (.pack 16 92343013963207969358106466483837045381223185486962563877236265925570360373151142101920411291224) (.node (.pack 8 82500280997009728848451199898340827568182133575) (.pack 9 89689901231690366010471134214437694402127060427702706)))
           (.node (.pack 16 120576353253495757434255157271149567986449909632700824752341060795931357544720728161807727929067) (.node (.pack 8 74246209768749020637284789693439950451237766060) (.pack 9 66255786311835315018044448802305098874068161950384876))))))))
-private def fifteenSixThreeTreeKappa : WitTree :=
+private def code15_6_3TreePart10 : WitTree :=
   (.node
   (.node
     (.node
@@ -673,7 +673,7 @@ private def fifteenSixThreeTreeKappa : WitTree :=
         (.node
           (.node (.pack 16 234281579603445418497278195022101663212356992674201030164253899234448334308255581248475384260161) (.node (.pack 8 43132459056368008696087160891802208241072473665) (.pack 9 167957414538389588460305896964961340691206193468670386)))
           (.node (.pack 16 63221492945700447353194008786783538362323026991386950191622076381109965971345057139149863126503) (.node (.pack 8 106321691603730425780384537738233536808456552878) (.pack 9 111357707032668444678019221746815448804962364710529620))))))))
-private def fifteenSixThreeTreeLambda : WitTree :=
+private def code15_6_3TreePart11 : WitTree :=
   (.node
   (.node
     (.node
@@ -737,7 +737,7 @@ private def fifteenSixThreeTreeLambda : WitTree :=
         (.node
           (.node (.pack 16 13377444274121994118294760963585628152967727722151054575599887292121274878965052094043998232854) (.node (.pack 8 115202971967245692389261508106827158674217122212) (.pack 9 148465342874394048979284839662981034303039449516213142)))
           (.node (.pack 16 203776933116227657210036125871353810830458255673288544834970826817992123111704928306202877715192) (.node (.pack 8 139809080048574261518149947434453617561232818937) (.pack 9 9860891106661825609569649838143366403162249649718376))))))))
-private def fifteenSixThreeTreeMu : WitTree :=
+private def code15_6_3TreePart12 : WitTree :=
   (.node
   (.node
     (.node
@@ -801,7 +801,7 @@ private def fifteenSixThreeTreeMu : WitTree :=
         (.node
           (.node (.pack 16 9490715787379618391136187934608319564961949117957965255385089310570727369737182340231616008934) (.node (.pack 8 59830342649515314689295413107069512181710114847) (.pack 9 386025040602993398479578429609765506068321757490587914)))
           (.node (.pack 16 441256768423033485604662717712934106904495286610108328820902112301116281891236674789373614508298) (.node (.pack 8 18155654593150749496019899469153894377262999127) (.pack 9 74840680709637324226993271923351258158313507412615545))))))))
-private def fifteenSixThreeTreeNu : WitTree :=
+private def code15_6_3TreePart13 : WitTree :=
   (.node
   (.node
     (.node
@@ -865,7 +865,7 @@ private def fifteenSixThreeTreeNu : WitTree :=
         (.node
           (.node (.pack 16 2680965697080529794585241724574032121454276820682923573646619919362814778358817739588330704796) (.node (.pack 8 116016993942068625788570295083417058326176974359) (.pack 9 52315962376799257908473251920118572273680364318344998)))
           (.node (.pack 16 184736980306285443835865854112168722698089084048206677441301709205492843324390287439568396389422) (.node (.pack 8 49768415408982458902491937470099738057323425796) (.pack 9 173191028077529297848265124179267734003333974509784021))))))))
-private def fifteenSixThreeTreeXi : WitTree :=
+private def code15_6_3TreePart14 : WitTree :=
   (.node
   (.node
     (.node
@@ -929,7 +929,7 @@ private def fifteenSixThreeTreeXi : WitTree :=
         (.node
           (.node (.pack 16 102110698492353418144550792456017691454548152547980532028324454445237681782231885956534181710505) (.node (.pack 8 28816800172023343030479454713113021607011484710) (.pack 9 77205492691285163103319275062423049490182267347241557)))
           (.node (.pack 16 42117858994702317673533896706902351992553583468641172000581181241276612448413753909157733355446) (.node (.pack 8 13643910770950354890395290706931915217300472543) (.pack 9 168557946696487212207340272810444837145232502307218473))))))))
-private def fifteenSixThreeTreeOmicron : WitTree :=
+private def code15_6_3TreePart15 : WitTree :=
   (.node
   (.node
     (.node
@@ -993,7 +993,7 @@ private def fifteenSixThreeTreeOmicron : WitTree :=
         (.node
           (.node (.pack 16 403840364493179890334844488032534734167189977287725799403674351984539118734407909661759270554693) (.node (.pack 8 30599410819028426811265475353514456173211816331) (.pack 9 37741899420955727745767617490024195011660431029728703)))
           (.node (.pack 16 44904422253183930269530848306177040781220401835693196141669869420920434750243282105646339746486) (.node (.pack 8 24698077572413327324771270044587084344470798689) (.pack 9 219391896792490451384489960421156511173699839793876647))))))))
-private def fifteenSixThreeTreePi : WitTree :=
+private def code15_6_3TreePart16 : WitTree :=
   (.node
   (.node
     (.node
@@ -1058,72 +1058,72 @@ private def fifteenSixThreeTreePi : WitTree :=
           (.node (.pack 16 76951207409615900605877075163017920046330425685718401814807809423288326650629048919484268581506) (.node (.pack 8 86174285212812903516564145994919130524886781174) (.pack 9 157770600222012425349495586064918671906966946939217202)))
           (.node (.pack 16 136397927566837692528631194058978444838337676309798226763280354903108263907265274683466470978103) (.node (.pack 8 36971897922330620719769097147852134359756836671) (.pack 9 55212796731909652934781870599123931674745426071835284))))))))
 
-private theorem fifteenSixThreeTreeAlpha_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeAlpha 0 1054 = true := by
+private theorem code15_6_3TreePart1_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart1 0 1054 = true := by
   decide
-private theorem fifteenSixThreeTreeBeta_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeBeta 1054 2109 = true := by
+private theorem code15_6_3TreePart2_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart2 1054 2109 = true := by
   decide
-private theorem fifteenSixThreeTreeGamma_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeGamma 2109 3163 = true := by
+private theorem code15_6_3TreePart3_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart3 2109 3163 = true := by
   decide
-private theorem fifteenSixThreeTreeDelta_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeDelta 3163 4218 = true := by
+private theorem code15_6_3TreePart4_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart4 3163 4218 = true := by
   decide
-private theorem fifteenSixThreeTreeEpsilon_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeEpsilon 4218 5272 = true := by
+private theorem code15_6_3TreePart5_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart5 4218 5272 = true := by
   decide
-private theorem fifteenSixThreeTreeZeta_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeZeta 5272 6327 = true := by
+private theorem code15_6_3TreePart6_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart6 5272 6327 = true := by
   decide
-private theorem fifteenSixThreeTreeEta_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeEta 6327 7382 = true := by
+private theorem code15_6_3TreePart7_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart7 6327 7382 = true := by
   decide
-private theorem fifteenSixThreeTreeTheta_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeTheta 7382 8437 = true := by
+private theorem code15_6_3TreePart8_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart8 7382 8437 = true := by
   decide
-private theorem fifteenSixThreeTreeIota_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeIota 8437 9491 = true := by
+private theorem code15_6_3TreePart9_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart9 8437 9491 = true := by
   decide
-private theorem fifteenSixThreeTreeKappa_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeKappa 9491 10546 = true := by
+private theorem code15_6_3TreePart10_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart10 9491 10546 = true := by
   decide
-private theorem fifteenSixThreeTreeLambda_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeLambda 10546 11601 = true := by
+private theorem code15_6_3TreePart11_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart11 10546 11601 = true := by
   decide
-private theorem fifteenSixThreeTreeMu_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeMu 11601 12656 = true := by
+private theorem code15_6_3TreePart12_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart12 11601 12656 = true := by
   decide
-private theorem fifteenSixThreeTreeNu_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeNu 12656 13710 = true := by
+private theorem code15_6_3TreePart13_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart13 12656 13710 = true := by
   decide
-private theorem fifteenSixThreeTreeXi_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeXi 13710 14765 = true := by
+private theorem code15_6_3TreePart14_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart14 13710 14765 = true := by
   decide
-private theorem fifteenSixThreeTreeOmicron_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreeOmicron 14765 15820 = true := by
+private theorem code15_6_3TreePart15_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart15 14765 15820 = true := by
   decide
-private theorem fifteenSixThreeTreePi_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeTreePi 15820 16875 = true := by
+private theorem code15_6_3TreePart16_ok :
+    checkTree code15_6_3Checker code15_6_3TreePart16 15820 16875 = true := by
   decide
 
-def fifteenSixThreeWitTree : WitTree :=
-  (.node (.node (.node (.node fifteenSixThreeTreeAlpha fifteenSixThreeTreeBeta) (.node fifteenSixThreeTreeGamma fifteenSixThreeTreeDelta)) (.node (.node fifteenSixThreeTreeEpsilon fifteenSixThreeTreeZeta) (.node fifteenSixThreeTreeEta fifteenSixThreeTreeTheta))) (.node (.node (.node fifteenSixThreeTreeIota fifteenSixThreeTreeKappa) (.node fifteenSixThreeTreeLambda fifteenSixThreeTreeMu)) (.node (.node fifteenSixThreeTreeNu fifteenSixThreeTreeXi) (.node fifteenSixThreeTreeOmicron fifteenSixThreeTreePi))))
+def code15_6_3WitTree : WitTree :=
+  (.node (.node (.node (.node code15_6_3TreePart1 code15_6_3TreePart2) (.node code15_6_3TreePart3 code15_6_3TreePart4)) (.node (.node code15_6_3TreePart5 code15_6_3TreePart6) (.node code15_6_3TreePart7 code15_6_3TreePart8))) (.node (.node (.node code15_6_3TreePart9 code15_6_3TreePart10) (.node code15_6_3TreePart11 code15_6_3TreePart12)) (.node (.node code15_6_3TreePart13 code15_6_3TreePart14) (.node code15_6_3TreePart15 code15_6_3TreePart16))))
 
-theorem fifteenSixThreeWitTree_ok :
-    checkTree fifteenSixThreeChecker fifteenSixThreeWitTree 0 16875 = true := by
-  dsimp only [fifteenSixThreeWitTree, checkTree]
+theorem code15_6_3WitTree_ok :
+    checkTree code15_6_3Checker code15_6_3WitTree 0 16875 = true := by
+  dsimp only [code15_6_3WitTree, checkTree]
   simp only [Bool.and_eq_true]
-  exact ⟨⟨⟨⟨fifteenSixThreeTreeAlpha_ok, fifteenSixThreeTreeBeta_ok⟩, ⟨fifteenSixThreeTreeGamma_ok, fifteenSixThreeTreeDelta_ok⟩⟩, ⟨⟨fifteenSixThreeTreeEpsilon_ok, fifteenSixThreeTreeZeta_ok⟩, ⟨fifteenSixThreeTreeEta_ok, fifteenSixThreeTreeTheta_ok⟩⟩⟩, ⟨⟨⟨fifteenSixThreeTreeIota_ok, fifteenSixThreeTreeKappa_ok⟩, ⟨fifteenSixThreeTreeLambda_ok, fifteenSixThreeTreeMu_ok⟩⟩, ⟨⟨fifteenSixThreeTreeNu_ok, fifteenSixThreeTreeXi_ok⟩, ⟨fifteenSixThreeTreeOmicron_ok, fifteenSixThreeTreePi_ok⟩⟩⟩⟩
+  exact ⟨⟨⟨⟨code15_6_3TreePart1_ok, code15_6_3TreePart2_ok⟩, ⟨code15_6_3TreePart3_ok, code15_6_3TreePart4_ok⟩⟩, ⟨⟨code15_6_3TreePart5_ok, code15_6_3TreePart6_ok⟩, ⟨code15_6_3TreePart7_ok, code15_6_3TreePart8_ok⟩⟩⟩, ⟨⟨⟨code15_6_3TreePart9_ok, code15_6_3TreePart10_ok⟩, ⟨code15_6_3TreePart11_ok, code15_6_3TreePart12_ok⟩⟩, ⟨⟨code15_6_3TreePart13_ok, code15_6_3TreePart14_ok⟩, ⟨code15_6_3TreePart15_ok, code15_6_3TreePart16_ok⟩⟩⟩⟩
 
-theorem hasExactCoveringCode_fifteen_six_three : HasExactCoveringCode 15 6 3 675 := by
+theorem hasExactCoveringCode_15_6_3 : HasExactCoveringCode 15 6 3 675 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 3) (pR := 5) (n := 6) (rL := 3) (rR := 4) (R := 3)
-      fifteenSixThreeColsLeft fifteenSixThreeColsRight (by decide) (by decide)
-      (by decide) (by decide) fifteenSixThreeWitTree fifteenSixThreeWitTree_ok)
+      code15_6_3ColsLeft code15_6_3ColsRight (by decide) (by decide)
+      (by decide) (by decide) code15_6_3WitTree code15_6_3WitTree_ok)
 
-theorem hasCoveringBound_fifteen_six_three : HasCoveringBound 15 6 3 675 :=
-  hasExactCoveringCode_fifteen_six_three.hasCoveringBound
+theorem hasCoveringBound_15_6_3 : HasCoveringBound 15 6 3 675 :=
+  hasExactCoveringCode_15_6_3.hasCoveringBound
 
 end TruthMines.CoveringCodeBounds

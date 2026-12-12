@@ -594,7 +594,7 @@ for any surjective additive homomorphism `πL : (Fin 7 → ZMod 2) →+ (Fin 5 �
 `C ⊆ Word 6 7` annihilated on its binary primary component by `πL` can cover `Word 6 7` within
 Hamming radius `2` (refuting every split-radix kernel of quotient order `2^5 * 3^b`, including
 `2^5 * 3^2 = 288 < 561 = V_6(7, 2)` of code size `972 > 534`). -/
-theorem no_senary_seven_two_fiveBinaryRank_splitKernel
+theorem no_6_7_2_rank5_splitKernel
     (πL : (Fin 7 → ZMod 2) →+ (Fin 5 → ZMod 2))
     (hSurj : Function.Surjective πL)
     (C : Finset (Word 6 7))
