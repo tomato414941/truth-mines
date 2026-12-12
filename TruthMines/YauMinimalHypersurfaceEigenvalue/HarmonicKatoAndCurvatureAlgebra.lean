@@ -20,12 +20,12 @@ first-eigenvalue bounds on closed embedded minimal hypersurfaces `Σ^m ⊂ S^{m+
 1. **Trace-free principal-curvature algebra (`Fin m → ℝ` with `∑ i, μ i = 0`)**:
    - Sharp principal-curvature supremum bound `(μ k)² ≤ ((m - 1) / m) ∑ i, (μ i)²` with
      explicit equality witness `((m - 1) c, -c, ..., -c)`.
-   - Zero-calculus sum-of-squares proof of the sharp quartic moment bound
-     `∑ i, (μ i)⁴ ≤ ((m² - 3 m + 3) / (m (m - 1))) (∑ i, (μ i)²)²` and the strictly sharper
-     **trace-free quartic variance bound**
-     `∑ i, ((μ i)² - (1 / m) ∑ j, (μ j)²)² ≤ ((m - 2)² / (m (m - 1))) (∑ i, (μ i)²)²`,
-     together with the trace-free boundary Hessian contraction identity removing `(1 / m) |A|⁴`
-     from Lemma 4.5 of Y. Zhao (`arXiv:2603.20890v1`, March 2026).
+   - Zero-calculus sum-of-squares proof of the classical sharp quartic moment bound
+     `∑ i, (μ i)⁴ ≤ ((m² - 3 m + 3) / (m (m - 1))) (∑ i, (μ i)²)²` and its centered
+     **trace-free quartic variance reformulation**
+     `∑ i, ((μ i)² - (1 / m) ∑ j, (μ j)²)² ≤ ((m - 2)² / (m (m - 1))) (∑ i, (μ i)²)²`
+     (via `∑ ((μ i)² - ‖μ‖² / m)² = ∑ (μ i)⁴ - ‖μ‖⁴ / m`), paired with the trace-free boundary
+     Hessian contraction removing `(1 / m) |A|⁴` in Lemma 4.5 of Y. Zhao (`arXiv:2603.20890v2`).
 2. **Harmonic two-jet refined Kato inequality (`Fin d → Fin d → ℝ`, `d = m + 1`)**:
    - Zero-eigenvalue Bessel projection proof that every trace-free symmetric matrix `S`
      (`∑ i, S i i = 0`, `Sᵀ = S`) and vector `u` satisfy
@@ -440,11 +440,12 @@ theorem quarticVarianceSum_eq {m : ℕ} (hm : 1 ≤ m) (mu : Fin m → ℝ) :
   field_simp [hmne]
   ring
 
-/-- **Sharp Trace-Free Quartic Variance Inequality**:
-For every `m ≥ 2` and every `μ : Fin m → ℝ` with `∑ i, μ i = 0`,
-`∑ i, ((μ i)² - ‖μ‖² / m)² ≤ ((m - 2)² / (m (m - 1))) ‖μ‖⁴`,
-strictly improving Zhao's `((m² - 3 m + 3) / (m (m - 1))) ‖μ‖⁴` (`arXiv:2603.20890v1`, Lemma 4.5)
-by `(1 / m) ‖μ‖⁴` and vanishing identically at `m = 2`. -/
+/-- **Sharp Trace-Free Quartic Variance Reformulation**:
+For every `m ≥ 2` and every `μ : Fin m → ℝ` with `∑ i, μ i = 0`, rewriting the classical sharp
+quartic moment bound via `∑ i, ((μ i)² - ‖μ‖² / m)² = ∑ i, (μ i)⁴ - ‖μ‖⁴ / m` gives
+`∑ i, ((μ i)² - ‖μ‖² / m)² ≤ ((m - 2)² / (m (m - 1))) ‖μ‖⁴` (vanishing identically at `m = 2`),
+which replaces the uncentered moment factor `(m² - 3 m + 3) / (m (m - 1))` in Y. Zhao
+(`arXiv:2603.20890v2`, Lemma 4.5) when paired with a trace-free Hessian contraction. -/
 theorem traceFree_quartic_variance_bound {m : ℕ} (hm : 2 ≤ m) (mu : Fin m → ℝ)
     (htr : ∑ i : Fin m, mu i = 0) :
     quarticVarianceSum mu ≤
@@ -481,7 +482,7 @@ theorem traceFree_quartic_variance_strictly_improves_zhao {m : ℕ} (hm : 2 ≤ 
   linarith
 
 /-- **Refined Trace-Free Tangential Hessian Boundary Contraction**
-(sharpening Lemma 4.5 of Zhao `arXiv:2603.20890v1`):
+(sharpening Lemma 4.5 of Zhao `arXiv:2603.20890v2`):
 If `M : Fin m → Fin m → ℝ` is trace-free (`∑ i, M i i = 0`) and `μ : Fin m → ℝ` satisfies
 `∑ i, μ i = 0`, then for every `ε` and normal-derivative jump `jump : ℝ`,
 `ε * ∑ i, ∑ j, μ i * M i j * (-(if i = j then μ i * jump else 0)) ≤
@@ -593,7 +594,8 @@ structure IsTraceFreeSymmMat {d : ℕ} (S : Fin d → Fin d → ℝ) : Prop wher
 lemma matFrobSq_nonneg {d : ℕ} (S : Fin d → Fin d → ℝ) : 0 ≤ matFrobSq S :=
   Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
 
-/-- **Harmonic Two-Jet Refined Kato Inequality (Zero-Eigenvalue Bessel Proof)**:
+/-- **Harmonic Two-Jet Refined Kato Inequality** (classical constant `(d - 1) / d`, cf.
+Calderbank-Gauduchon-Herzlich 2000; self-contained zero-eigenvalue Bessel proof):
 For every `d ≥ 2`, trace-free symmetric matrix `S : Fin d → Fin d → ℝ`, and vector
 `u : Fin d → ℝ`,
 `d * ‖S u‖² ≤ (d - 1) * ‖S‖_F² * ‖u‖²`. -/
@@ -1028,7 +1030,7 @@ theorem equatorialPolarHarmonicThreeJet_isSphereHarmonic {d : ℕ} (rIdx : Fin d
       try (exfalso; exact hi (hik.trans hk))
       try (exfalso; exact hj (hij.symm.trans hi))
       try (exfalso; exact hk (hik.symm.trans hi))
-      try (simp [hk, hj, hi, hij, hik, @eq_comm _ rIdx j, @eq_comm _ rIdx k]; try ring)
+      try simp [hk, hj, hi, hij, hik, @eq_comm _ rIdx j, @eq_comm _ rIdx k]
   · intro a ha
     dsimp [equatorialPolarHarmonicThreeJet]
     simp [ha]
@@ -1063,7 +1065,8 @@ private lemma sum_three_congr {d : ℕ} {f g : Fin d → Fin d → Fin d → ℝ
       ∑ i : Fin d, ∑ j : Fin d, ∑ k : Fin d, g i j k := by
   refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun k _ => h i j k)))
 
-/-- **Schoen-Simon-Yau Three-Jet Refined Kato Inequality**:
+/-- **Schoen-Simon-Yau Three-Jet Refined Kato Inequality** (classical constant `d / (d + 2)`,
+cf. Schoen-Simon-Yau 1975 / Calderbank-Gauduchon-Herzlich 2000):
 For every `d ≥ 2`, totally symmetric trace-free 3-tensor `W` on `ℝ^d`, and trace-free symmetric
 `d × d` matrix `S`,
 `(d + 2) * ‖S : W‖² ≤ d * ‖S‖_F² * ‖W‖_F²`. -/
@@ -1773,7 +1776,7 @@ and positive parameters `ε > 0`, `θ > 0`:
 `2 * ‖S : T‖ ≤ (((d + 2 θ) / (d + 2)) / ε) * ‖S‖_F² +
   ε * (‖T‖_F² + (1 / θ - 1) * (2 d (d - 1) / (d + 2)) * ‖g‖²)`.
 When `0 < θ < 1`, the Hessian coefficient `(d + 2 θ) / (d + 2)` is strictly `< 1`, improving
-Zhao's `1 / ε` (`arXiv:2603.20890v1`, Lemma 4.3) without introducing quartic cross-terms. -/
+Zhao's `1 / ε` (`arXiv:2603.20890v2`, Lemma 4.3) without introducing quartic cross-terms. -/
 theorem sphereHarmonicThreeJet_weighted_kato_young {d : ℕ} (hd : 2 ≤ d)
     (S : Fin d → Fin d → ℝ) (hS : IsTraceFreeSymmMat S)
     (T : Fin d → Fin d → Fin d → ℝ) (g : Fin d → ℝ)
