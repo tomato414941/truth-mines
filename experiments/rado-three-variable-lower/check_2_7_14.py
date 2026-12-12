@@ -11,10 +11,13 @@ ok = []
 for perm in itertools.permutations((2, 3, 4)):
     col = np.where(v > 0, v, 0).astype(np.int8)
     for k, c in zip((1, 2, 3), perm): col[(v == 0) & (r == k)] = c
-    assert col[1:].min() >= 1 and col[1:].max() <= 4
+    if not (col[1:].min() >= 1 and col[1:].max() <= 4):
+        raise SystemExit(f"{perm}: colour outside 1..4")
     bad = 0
     for s in range(1, N // 7 + 1):
         t = np.arange(1, min(N // 2, N - s) + 1)
         bad += int(np.count_nonzero((col[2 * t] == col[7 * s]) & (col[s + t] == col[7 * s])))
+    if bad:
+        raise SystemExit(f"{perm}: {bad} monochromatic solutions")
     ok.append((perm, bad))
 print(ok)

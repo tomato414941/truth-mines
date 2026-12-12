@@ -20,13 +20,18 @@ def triples(B):
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 400
 rows = [json.loads(line) for line in (Path(__file__).parent / "certificates.jsonl").open()]
-assert {tuple(d["abc"]) for d in rows} == set(triples(20)) and len(rows) == len(set(triples(20)))
+expected = set(triples(20))
+if len(rows) != len(expected) or {tuple(d["abc"]) for d in rows} != expected:
+    raise SystemExit("Expected exactly one row per non-regular primitive triple up to 20")
 open_triples = []; failures = 0; kinds = {"p": 0, "r": 0}
 for d in rows:
     abc = tuple(d["abc"])
     if d["systems"] is None:
         open_triples.append(abc); continue
-    assert len(d["systems"]) == 1 and set(d["col"]) <= {0, 1, 2, 3}
+    if len(d["systems"]) != 1:
+        raise SystemExit(f"{abc}: expected exactly one class system")
+    if not set(d["col"]) <= {0, 1, 2, 3}:
+        raise SystemExit(f"{abc}: colour outside 0..3")
     S = d["systems"][0]; kinds[S[0]] += 1
     if S[0] == "p":
         ok, why = padic_ok(abc, S[1], S[2], S[3], d["col"]); cls = p_class_fn(*S[1:])
