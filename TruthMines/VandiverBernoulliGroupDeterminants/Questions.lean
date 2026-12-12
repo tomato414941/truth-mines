@@ -20,12 +20,15 @@ Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants f
   `p + 3 + 2 r(I_unit) ≤ p + 3 + 2 ⌊(3k - s)/2⌋ ≤ ⌊(7p + 3)/4⌋ - s` for every
   `I_unit ⊆ bernoulliIrregularIndices p`.
 * `PanraksaRank3SubquadraticFullTailQuestion` (**proved**): unconditional settlement across **every
-  prime `p ≥ 5`** of the higher-rank sub-transfer full-tail question of Panraksa (`arXiv:2610.15262v2`,
-  §9, p. 27) and Mossinghoff–Pinner (`arXiv:2609.21224v1`, Theorem 2.3 & p. 7), showing that
-  `S(C_p^3)` admits the full-tail exponent `47 < 58` at `p = 5` and
+  prime `p ≥ 5`** of the repository's registered sub-transfer upper-bound question motivated by
+  Panraksa (`arXiv:2610.15262v2`, §9, p. 27) and Mossinghoff–Pinner (`arXiv:2609.21224v1`,
+  Theorem 2.3), showing that `S(C_p^3)` admits the full-tail exponent `47 < 58` at `p = 5` and
   `p^2 + (2 r_p + 3) p + 2 < 2 p^2 + p + 3 + 2 r_p` for every prime `p ≥ 7` (more generally
   `5^{9 · 5^{n-2} + (5^{n-2}-1)/2} ℤ ⊆ S(C_5^n)` and
-  `p^{p^{n-2}(p + 3 + 2 r_p) + 2 (p^{n-2}-1)/(p-1)} ℤ ⊆ S(C_p^n)` for all `n ≥ 3`).
+  `p^{p^{n-2}(p + 3 + 2 r_p) + 2 (p^{n-2}-1)/(p-1)} ℤ ⊆ S(C_p^n)` for all `n ≥ 3`; determining the
+  exact least full-tail exponent `e(C_p^n)` posed in Panraksa §9 remains open between
+  Mossinghoff–Pinner's divisibility lower bound `p^2 + 2p + 3` for `C_p^3` and this new upper
+  bound).
 
 ## Open frontier questions
 * `KummerVandiverGroupDeterminantExponentConjecture`: whether the exact full-tail exponent of the

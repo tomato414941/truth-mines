@@ -5,17 +5,16 @@ import TruthMines.VandiverBernoulliGroupDeterminants.PanraksaRank2AdmissibleWitn
 
 This module combines the universal augmentation-matched block-circulant transfer
 (`higherRank_full_tail_from_rank2_witness`) with:
-1. the explicit augmentation-matched `C_5^2` witness (`exists_rank2_augmentation_matched_witness_five`),
+1. the explicit augmentation-matched `C_5^2` witness (`exists_rank2_augmentation_matched_witness_five`), and
 2. Panraksa's Proposition 4.8 augmentation-matched `C_p^2` witnesses for all primes `p ≥ 7`
-   (`exists_rank2_augmentation_matched_witness_ge_7`), and
-3. the coupled Raabe Bernoulli admissibility refinement `r_p ≤ ⌊(3k - s)/2⌋` for all primes `p ≥ 11`
-   (`bernoulli_admissible_threshold_le_raabe`),
+   (`exists_rank2_augmentation_matched_witness_ge_7`, discharging `2 r_p + 1 ≤ p - 2` via
+   `admissibleThreshold_bernoulli_two_mul_add_one_le`),
 
 establishing unconditional higher-rank full-tail realizations across **every prime `p ≥ 5` and every
-rank `n ≥ 3`** that strictly beat the Mossinghoff–Pinner + Panraksa cyclotomic transfer bound
-`2 (p^{n-1} + ⋯ + p^2) + p + 3 + 2 r_p` (`arXiv:2609.21224v1`, Theorem 2.3; `arXiv:2610.15262v2`,
-§9, p. 27), and affirmatively settling the rank-3 sub-transfer full-tail open question for all
-primes `p ≥ 5`.
+rank `n ≥ 3`** that strictly beat the cyclotomic-transfer upper bound
+`2 (p^{n-1} + ⋯ + p^2) + p + 3 + 2 r_p` derived from Mossinghoff–Pinner (`arXiv:2609.21224v1`,
+Theorem 2.3) and Panraksa (`arXiv:2610.15262v2`, Proposition 4.8 & §9, p. 27), and affirmatively
+settling the registered rank-3 sub-transfer full-tail question for all primes `p ≥ 5`.
 -/
 
 set_option autoImplicit false
@@ -62,17 +61,12 @@ theorem higher_rank_full_tail_prime_5 {n : ℕ} (hn : 3 ≤ n) (k : ℤ) :
   rwa [hexp] at hmem
 
 /-- **Rank-3 Full-Tail Realization for `C_5^3` (`5^{47} ℤ ⊆ S(C_5^3)`)**:
-Improves Mossinghoff–Pinner's `5^{59} ℤ ⊆ S(C_5^3)` (`arXiv:2609.21224v1`, p. 7) by `12` powers
-of `5` (and lies `11` powers below `2 · 5^2 + 8 = 58`). -/
+Improves by `11` powers of `5` upon the `5^{58} ℤ ⊆ S(C_5^3)` bound derived by applying
+Mossinghoff–Pinner's cyclotomic transfer (`arXiv:2609.21224v1`, Theorem 2.3) to `5^8 ℤ ⊆ S(C_5^2)`
+(`2 · 5^2 + 8 = 58`). -/
 theorem rank3_full_tail_prime_5 (k : ℤ) :
     ((5 : ℤ) ^ 47 * k) ∈ groupDetSet (ElemAbelianGroup 5 3) :=
   higher_rank_full_tail_prime_5 (n := 3) (by decide) k
-
-/-- **Rank-4 Full-Tail Realization for `C_5^4` (`5^{237} ℤ ⊆ S(C_5^4)`)**:
-Improves the cyclotomic-transfer exponent `2(125 + 25) + 8 = 308` by `71` powers of `5`. -/
-theorem rank4_full_tail_prime_5 (k : ℤ) :
-    ((5 : ℤ) ^ 237 * k) ∈ groupDetSet (ElemAbelianGroup 5 4) :=
-  higher_rank_full_tail_prime_5 (n := 4) (by decide) k
 
 /-! ## General Primes `p ≥ 7` and All Ranks `n ≥ 3` -/
 
@@ -175,34 +169,6 @@ theorem panraksaHigherRankExponent_lt_cyclotomicTransfer {p n : ℕ}
       1 ≤ 1 * 1 := le_rfl
       _ ≤ (2 * p - 2) * q := Nat.mul_le_mul (by omega) hq_pos
   exact ⟨hle, by omega⟩
-
-/-- **Closed-Form Higher-Rank Full-Tail Bound via Coupled Raabe Refinement (`p ≥ 11`, `n ≥ 3`)**:
-Combines `higher_rank_full_tail_ge_7` with `bernoulli_admissible_threshold_le_raabe`
-(`r_p ≤ ⌊(3k - s)/2⌋`, `k = ⌊(p - 3)/4⌋`, `s = |I_p ∩ {1, ..., k}|`) across all primes `p ≥ 11`
-and all ranks `n ≥ 3`. -/
-theorem higher_rank_full_tail_coupled_raabe_ge_11 {p n : ℕ} [NeZero p]
-    (hp : p.Prime) (hp11 : 11 ≤ p) (hn : 3 ≤ n) (k : ℤ) :
-    ((p : ℤ) ^
-      (p ^ (n - 2) *
-        (p + 3 + 2 * ((3 * ((p - 3) / 4) - lowerQuarterIrregularCount p) / 2)) +
-        2 * ((p ^ (n - 2) - 1) / (p - 1))) * k) ∈
-      groupDetSet (ElemAbelianGroup p n) := by
-  have hraabe := bernoulli_admissible_threshold_le_raabe hp hp11
-  let E_raabe :=
-    p ^ (n - 2) *
-      (p + 3 + 2 * ((3 * ((p - 3) / 4) - lowerQuarterIrregularCount p) / 2)) +
-      2 * ((p ^ (n - 2) - 1) / (p - 1))
-  have hle : panraksaHigherRankExponent p n ≤ E_raabe := by
-    unfold panraksaHigherRankExponent
-    dsimp only [E_raabe]
-    refine Nat.add_le_add_right (Nat.mul_le_mul_left (p ^ (n - 2)) ?_) _
-    omega
-  have hsplit : (p : ℤ) ^ E_raabe * k =
-      (p : ℤ) ^ panraksaHigherRankExponent p n *
-        ((p : ℤ) ^ (E_raabe - panraksaHigherRankExponent p n) * k) := by
-    rw [← mul_assoc, ← pow_add, Nat.add_sub_of_le hle]
-  rw [hsplit]
-  exact higher_rank_full_tail_ge_7 hp (by omega) hn _
 
 /-- **Unconditional Settlement of the Rank-3 Sub-Transfer Full-Tail Open Question (`p ≥ 5`)**:
 For every prime `p ≥ 5`, `S(C_p^3)` admits an explicit full-tail exponent `e` (`e = 47` at `p = 5`,

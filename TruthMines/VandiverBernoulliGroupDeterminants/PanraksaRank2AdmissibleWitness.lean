@@ -3,14 +3,15 @@ import TruthMines.VandiverBernoulliGroupDeterminants.ProjectiveLineFourierAndPri
 import TruthMines.VandiverBernoulliGroupDeterminants.CircularUnitsAndRank2FullTail
 
 /-!
-# Panraksa's Admissible Rank-2 Full-Tail Construction and Unconditional `C_p × C_p` Witnesses (`p ≥ 7`)
+# Panraksa's Admissible Rank-2 Construction and Augmentation-Matched `C_p × C_p` Witnesses (`p ≥ 7`)
 
 This module formalizes Chatchawan Panraksa's Proposition 4.8 (*Bernoulli numbers and the integer
 group determinants of `C_p × C_p`*, `arXiv:2610.15262v2`, §4, pp. 12–14) directly in the integral
-cyclic group ring `(ZMod p → ℤ)` with augmentation-matched lifting, and combines it with our
+cyclic group ring `(ZMod p → ℤ)` with exact augmentation-matched lifting, and combines it with our
 coupled Raabe threshold bound `bernoulli_admissible_threshold_le_raabe` to construct unconditional
-augmentation-matched `C_p^2` witnesses (`∑ x, v x = p^2`, `groupDet v = p^{p + 3 + 2 r_p}`) and
-full-tail realizations `p^{p + 3 + 2 r_p} ℤ ⊆ S(C_p^2)` for every prime `p ≥ 7`.
+augmentation-matched `C_p^2` witnesses (`∑ x, v x = p^2`, `groupDet v = p^{p + 3 + 2 r_p}`) for
+every prime `p ≥ 7`, supplying the rank-2 input required by the higher-rank transfer in
+`HigherRankFullTailBounds.lean`.
 -/
 
 set_option autoImplicit false
@@ -1120,19 +1121,6 @@ theorem admissibleThreshold_bernoulli_two_mul_add_one_le {p : ℕ}
     have h1 : admissibleThreshold 7 ∅ ≤ 1 :=
       admissibleThreshold_le_of_admissible (by simp) ⟨le_rfl, by simp⟩
     omega
-
-/-- **Unconditional Rank-2 Full-Tail Theorem (`p^{p + 3 + 2 r_p} ℤ ⊆ S(C_p^2)` for All `p ≥ 7`)**:
-For every prime `p ≥ 7` and every integer `m : ℤ`, `p^{p + 3 + 2 r_p} * m ∈ S(C_p^2)`. -/
-theorem rank2_full_tail_bernoulli_ge_7 {p : ℕ} [NeZero p]
-    (hp : p.Prime) (hp7 : 7 ≤ p) (m : ℤ) :
-    ((p : ℤ) ^ (p + 3 + 2 * admissibleThreshold p (bernoulliIrregularIndices p)) * m) ∈
-      groupDetSet (ElemAbelianGroup p 2) := by
-  have hI : ∀ i ∈ bernoulliIrregularIndices p, 1 ≤ i ∧ i ≤ (p - 3) / 2 :=
-    fun _ hi => (mem_bernoulliIrregularIndices_iff.mp hi).1
-  obtain ⟨v, _, hdet⟩ := rank2_witness_and_full_tail_of_admissible hp hp7
-    (admissibleThreshold_spec hI)
-    (admissibleThreshold_bernoulli_two_mul_add_one_le hp hp7) m
-  exact ⟨v, hdet⟩
 
 /-- **Unconditional Augmentation-Matched `C_p × C_p` Witness Theorem (`p ≥ 7`)**:
 For every prime `p ≥ 7`, there exists `v : ElemAbelianGroup p 2 → ℤ` with
