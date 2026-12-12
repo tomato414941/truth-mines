@@ -2,11 +2,12 @@ import TruthMines.Frontier
 import TruthMines.GromovFillingAreaConjecture.ReflectionAndPluckerGramGap
 import TruthMines.GromovFillingAreaConjecture.PositionIndependentFourierBarrier
 import TruthMines.GromovFillingAreaConjecture.MultiBinRiemannianSeparationAndSymplecticDual
+import TruthMines.GromovFillingAreaConjecture.MultiBinAllQObstruction
 
 /-!
 # Named Questions and Frontier for Gromov's Filling Area Conjecture
 
-Registers the four pure-kernel structural advances, barriers, and multi-bin certificates established
+Registers the five pure-kernel structural advances, barriers, and multi-bin certificates established
 in `TruthMines.GromovFillingAreaConjecture` (`0 sorry`, `0 native_decide`, standard axioms only),
 together with two open frontier questions on supremum approximation of the hemisphere ratio `2 / π`
 by finite multi-bin diagonal-SDP action-to-budget ratios (contrasted with convergence along growing
@@ -25,7 +26,6 @@ open scoped BigOperators
 on `fourPairConferenceMatrix`, the planar unit-disk comass is sharply `3` (attained on the unit
 circle), strictly below the minimal diagonal-SDP half-trace `2 √3`, and an embedded strict gap
 persists for every antipodal pair count `n ≥ 4`. -/
-@[open_question, search_keys "Gromov filling area" "skew conference matrix" "diagonal SDP gap" "Plucker syzygy" "Elliott signed coarea"]
 def FourPairConferencePluckerSdpGap : Prop :=
   (∃ v : Fin 4 → ℝ × ℝ,
     IsUnitCircleTuple v ∧ skewDetForm fourPairConferenceMatrix v = 3) ∧
@@ -42,12 +42,13 @@ theorem fourPairConferencePluckerSdpGap_proved : FourPairConferencePluckerSdpGap
    fourPairConferenceStrictSdpGap.2.1,
    fun _ hn => embeddedFourPairStrictSdpGap hn⟩
 
-/-- **Exact Odd-Fourier Position-Independent SDP Barrier Below `14 ζ(3) / π³`**:
+/-- **Exact Odd-Fourier Position-Independent SDP Barrier (Lean Ceiling `< 5429 / 10000`)**:
 for every `n ≥ 2`, every skew-symmetric position-independent calibration `W : Fin n → Fin n → ℝ`
 paired with `IsHermitianDiagDominant D W` satisfies
 `|posIndepBoundaryAction W| ≤ posIndepSdpBarrierSeq n * ((∑ i, D i) / 2)`, equality is attained by
-`antipodalSignSpectrumMatrix n` with `D = 1`, and `posIndepSdpBarrierSeq n < 5429 / 10000`. -/
-@[open_question, search_keys "Gromov filling area" "position independent coarea" "fourteen zeta three" "odd Fourier barrier" "Chen Li Zhong"]
+`antipodalSignSpectrumMatrix n` with `D = 1`, and Lean proves the universal rational ceiling
+`posIndepSdpBarrierSeq n < 5429 / 10000` (distinct from the external continuum limit
+`14 ζ(3) / π³`, or `14 ζ(3) / π` for the unnormalized `π²` filling-area constant). -/
 def PositionIndependentOddFourierZetaBarrier : Prop :=
   ∀ n : ℕ, 2 ≤ n →
     (∀ (W : Fin n → Fin n → ℝ) (D : Fin n → ℝ),
@@ -68,15 +69,14 @@ theorem positionIndependentOddFourierZetaBarrier_proved :
     antipodalSignSpectrumAttainsBarrier hn,
     posIndepSdpBarrier_lt_universalCeiling hn⟩
 
-/-- **Pure-Kernel Four-Pair Multi-Bin Escape & Riemannian vs. Kuratowski `ℓ_∞ⁿ` Separation**:
-1. Three-pair unit circulant achieves Riemannian ratio `8 √3 / 27 > 1 / 2` (exceeding Züst's `ℓ_∞³`
-   constant `1 / 2`).
-2. Four-pair coarse (`4`-bin) table achieves `1189 / 2180 > posIndepSdpBarrierSeq N` for all `N ≥ 2`
-   (breaking the universal `14 ζ(3) / π` position-independent barrier with four antipodal pairs).
+/-- **Pure-Kernel Four-Pair Multi-Bin Action-to-Budget Ratios Exceeding `ℓ_∞³` / `ℓ_∞⁴` Constants**:
+Lean proves the finite algebraic action-to-budget ratios (while the geometric filling-area lower
+bound `Area(M) ≥ C π²` comes from the external coarea step):
+1. Three-pair unit circulant achieves ratio `8 √3 / 27 > 1 / 2` (above Züst's `ℓ_∞³` constant `1 / 2`).
+2. Four-pair coarse (`4`-bin) table achieves `1189 / 2180 > posIndepSdpBarrierSeq N` for all `N ≥ 2`.
 3. Four-pair refined (`8`-bin) table achieves `2497 / 4504 > 11 / 20` and
-   `(2497 / 4504) π² > 270077 / 50000` (strictly exceeding Züst's exact `ℓ_∞⁴` filling constant
-   `11 / 20` and Chen-Li-Zhong's orientable cubic bound). -/
-@[open_question, search_keys "Gromov filling area" "Kuratowski isometric embedding" "Zust l infinity filling" "multi bin SDP" "four antipodal pairs"]
+   `(2497 / 4504) π² > 270077 / 50000` (above Züst's exact `ℓ_∞⁴` filling constant `11 / 20` and
+   Chen–Li–Zhong's orientable cubic bound). -/
 def FourPairMultiBinEscapeAndKuratowskiSeparation : Prop :=
   ((posIndepBoundaryAction threePairUnitCirculant) /
       ((∑ _i : Fin 3, Real.sqrt 3) / 2) = 8 * Real.sqrt 3 / 27 ∧
@@ -110,7 +110,6 @@ every diagonal-SDP certificate `IsHermitianDiagDominant D W` bounds both the ori
 determinant form and Elliott's signed-row coarea sum by the identical half-trace `(∑ i, D i) / 2`
 across all `d`-sheeted symplectic unit-disk tuples, and at `n = 4, d = 2` an explicit unit-sphere
 witness attains `2 √3 > 3` (violating the sharp rank-two planar ceiling `3`). -/
-@[open_question, search_keys "Gromov filling area" "symplectic rational chain" "Burago Ivanov" "Holmes Thompson" "diagonal SDP dual"]
 def MultiSheetSymplecticDiagonalSdpIndistinguishability : Prop :=
   (∀ (n d : ℕ) (D : Fin n → ℝ) (W : Fin n → Fin n → ℝ) (v : Fin n → Fin d → ℝ × ℝ),
     IsSkewSymmetricMatrix W → IsHermitianDiagDominant D W → IsMultiSheetUnitDiskTuple v →
@@ -129,41 +128,28 @@ theorem multiSheetSymplecticDiagonalSdpIndistinguishability_proved :
      multiSheetSymplecticSignedRowBound hW hDW hv⟩,
    twoSheetSymplecticSaturatesSdpAndBeatsPlanarCeiling⟩
 
+/-- **All-`q` Two-Pair Multi-Bin Subdivision Invariance (`≤ 1 / 2`)**:
+for every bin subdivision `q ≥ 1` (`b = 2 * q`), every two-pair multi-bin diagonal-SDP
+certificate `(tbl, B)` satisfies `multiPairMultiBinBoundaryAction 2 (2 * q) q tbl / B ≤ 1 / 2`,
+and equality `1 / 2` is attained at every `q ≥ 1`. Thus arbitrary bin refinement `q → ∞` at fixed
+`n = 2` yields zero gain over Ivanov–Katz's `1 / 2`, so approaching `2 / π` requires `n → ∞`
+simultaneously with `q → ∞`. -/
+def TwoPairAllQBinInvariance : Prop :=
+  ∀ q : ℕ, 1 ≤ q →
+    (∀ (tbl : ℕ → ℕ → ℕ → ℝ) (B : ℝ), 0 < B →
+      (∀ r : Fin 2 → ℕ, IsLegalMultiPairWord 2 (2 * q) q r → HasMultiPairSdpBudget tbl B r) →
+      multiPairMultiBinBoundaryAction 2 (2 * q) q tbl / B ≤ 1 / 2) ∧
+    (∃ (tbl : ℕ → ℕ → ℕ → ℝ) (B : ℝ), 0 < B ∧
+      (∀ r : Fin 2 → ℕ, IsLegalMultiPairWord 2 (2 * q) q r → HasMultiPairSdpBudget tbl B r) ∧
+      multiPairMultiBinBoundaryAction 2 (2 * q) q tbl / B = 1 / 2)
+
+theorem twoPairAllQBinInvariance_proved : TwoPairAllQBinInvariance := by
+  intro q hq
+  refine ⟨fun tbl B hB hlegal => twoPairMultiBin_le_half_all_q (tbl := tbl) (B := B) hq hB hlegal,
+    ⟨fun _ _ _ => 1, 1, one_pos, fun r _ => (twoPairMultiBin_half_attained_all_q hq).1 r,
+      (twoPairMultiBin_half_attained_all_q hq).2⟩⟩
+
 /-! ## Open frontier questions -/
-
-/-- General `n`-pair Lipschitz legality of a bin word `r : Fin n → ℕ` in `{0, ..., b - 1}` with
-step bound `q` (`b = n * q`): every pair `(i, j)` with `i < j` satisfies
-`|r j - r i| ≤ q * (j - i)` and `|(b - 1 - r i) - r j| ≤ q * (n - (j - i))`. -/
-def IsLegalMultiPairWord (n b q : ℕ) (r : Fin n → ℕ) : Prop :=
-  (∀ i : Fin n, r i < b) ∧
-  ∀ i j : Fin n, i.val < j.val →
-    r i ≤ r j + q * (j.val - i.val) ∧
-    r j ≤ r i + q * (j.val - i.val) ∧
-    r j + r i + 1 ≤ b + q * (n - (j.val - i.val)) ∧
-    b ≤ r j + r i + 1 + q * (n - (j.val - i.val))
-
-/-- Skew-symmetric `n × n` matrix induced by an `n`-pair multi-bin weight table `tbl` on word `r`. -/
-def multiPairMultiBinMatrix {n : ℕ} (tbl : ℕ → ℕ → ℕ → ℝ) (r : Fin n → ℕ) (i j : Fin n) : ℝ :=
-  if i.val < j.val then tbl (j.val - i.val) (r i) (r j)
-  else if j.val < i.val then -tbl (i.val - j.val) (r j) (r i)
-  else 0
-
-/-- Diagonal-SDP half-trace budget `≤ B` for an `n`-pair multi-bin table `tbl` on word `r`. -/
-def HasMultiPairSdpBudget {n : ℕ} (tbl : ℕ → ℕ → ℕ → ℝ) (B : ℝ) (r : Fin n → ℕ) : Prop :=
-  ∃ D : Fin n → ℝ,
-    IsHermitianDiagDominant D (multiPairMultiBinMatrix tbl r) ∧
-    (∑ i : Fin n, D i) / 2 ≤ B
-
-/-- Normalized `n`-pair multi-bin boundary action (coefficient of `π²` when `b = n * q`,
-matching Elliott §1, eq. (1) with factor `1 / (2 * b ^ 2)`). -/
-noncomputable def multiPairMultiBinBoundaryAction (n b q : ℕ) (tbl : ℕ → ℕ → ℕ → ℝ) : ℝ :=
-  (1 / (2 * (b : ℝ) ^ 2)) *
-    ∑ d ∈ Finset.range n,
-      if 1 ≤ d then
-        ((n - d : ℕ) : ℝ) *
-          ∑ a ∈ Finset.range b, ∑ bp ∈ Finset.range b,
-            (doubledParallelogramCellArea b (q * d) a bp : ℝ) * tbl d a bp
-      else 0
 
 /-- **Open Frontier Question (Supremum Approximation of the Hemisphere Ratio `2 / π` by Multi-Bin
 Diagonal-SDP Certificates)**:
