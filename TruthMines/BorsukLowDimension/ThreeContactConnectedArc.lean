@@ -16,11 +16,11 @@ closed interval `Set.Icc θ₁ θ₂`, sampling five interior Pythagorean angles
 one compact `27`-facet, `115`-vertex `SimplePolytopeCert` (`ThreeContactConnectedArcCertificate`)
 and establishes across *all* contacts `k : Fin 3` and *all* cells `j : Fin 5`:
 
-1. `connected_cell_arc_lt_eight_arctan_inv_three`: every connected blocked single-cell
+1. `connected_cell_arc_lt_8_arctan_inv_3`: every connected blocked single-cell
    interval `Set.Icc θ₁ θ₂` satisfies `θ₂ - θ₁ < 8 * Real.arctan (1 / 3)` (`≈ 147.48°`).
-2. `eight_arctan_inv_three_lt_five_pi_div_six` and `connected_cell_arc_lt_five_pi_div_six`:
+2. `mul_8_arctan_inv_3_lt_5_pi_div_6` and `connected_cell_arc_lt_5_pi_div_6`:
    `8 * Real.arctan (1 / 3) < 5 * Real.pi / 6`, so `θ₂ - θ₁ < 5 * Real.pi / 6` (`150°`).
-3. `not_two_chords_cover_five_pi_div_three_by_connected_arcs` and
+3. `not_two_chords_cover_5_pi_div_3_by_connected_arcs` and
    `not_two_chords_cover_circle_by_connected_arcs`: no two unit chords in `H₃(1/3)`
    can cover an angular interval of length `5π/3` (hence cannot cover `[θ₀, θ₀ + 2π]`)
    via two connected single-cell arcs, proving the strict three-chord minimality of
@@ -47,13 +47,13 @@ private lemma root_two_sq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
 /-- Pythagorean half-step angle `δ₀ = 2 arctan(1/3)` (`cos δ₀ = 4/5`, `sin δ₀ = 3/5`). -/
 def pythStep : ℝ := 2 * Real.arctan (1 / 3)
 
-private lemma arctan_inv_three_pos : 0 < Real.arctan (1 / 3) :=
+private lemma arctan_inv_3_pos : 0 < Real.arctan (1 / 3) :=
   Real.arctan_pos.mpr (by norm_num)
 
-private lemma arctan_inv_three_lt_pi_div_four : Real.arctan (1 / 3) < Real.pi / 4 := by
+private lemma arctan_inv_3_lt_pi_div_4 : Real.arctan (1 / 3) < Real.pi / 4 := by
   let α := Real.arctan (1 / 3)
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hα_pos : 0 < α := arctan_inv_three_pos
+  have hα_pos : 0 < α := arctan_inv_3_pos
   have hα_hi : α < Real.pi / 2 := Real.arctan_lt_pi_div_two (1 / 3)
   have hcos_pos : 0 < Real.cos α :=
     Real.cos_pos_of_mem_Ioo ⟨Real.neg_pi_div_two_lt_arctan _, hα_hi⟩
@@ -78,7 +78,7 @@ private lemma arctan_inv_three_lt_pi_div_four : Real.arctan (1 / 3) < Real.pi / 
   linarith
 
 lemma pythStep_pos : 0 < pythStep := by
-  unfold pythStep; linarith [arctan_inv_three_pos]
+  unfold pythStep; linarith [arctan_inv_3_pos]
 
 lemma cos_pythStep : Real.cos pythStep = 4 / 5 := by
   let α := Real.arctan (1 / 3)
@@ -119,12 +119,12 @@ lemma sin_two_pythStep : Real.sin (2 * pythStep) = 24 / 25 := by
   rw [Real.sin_two_mul, sin_pythStep, cos_pythStep]; norm_num
 
 /-- `8 * Real.arctan (1 / 3) < 5 * Real.pi / 6` (`147.48° < 150°`). -/
-theorem eight_arctan_inv_three_lt_five_pi_div_six :
+theorem mul_8_arctan_inv_3_lt_5_pi_div_6 :
     8 * Real.arctan (1 / 3) < 5 * Real.pi / 6 := by
   have hpi : 0 < Real.pi := Real.pi_pos
   have ha_lo : 0 ≤ 2 * pythStep := le_of_lt (by linarith [pythStep_pos])
   have ha_hi : 2 * pythStep ≤ Real.pi := by
-    unfold pythStep; linarith [arctan_inv_three_lt_pi_div_four]
+    unfold pythStep; linarith [arctan_inv_3_lt_pi_div_4]
   have hb_lo : (0 : ℝ) ≤ 5 * Real.pi / 12 := by positivity
   have hb_hi : 5 * Real.pi / 12 ≤ Real.pi := by linarith
   have hcos_5pi12 : Real.cos (5 * Real.pi / 12) =
@@ -241,7 +241,7 @@ private lemma connectedArcPolyCert_diam_le {z w : R4} (hz : InBalls z) (hw : InB
 For *every* contact `k : Fin 3`, *every* cell `j : Fin 5`, and *every* unit chord
 `(p, q)` in `InEquilateralHull` that remains in `cell k θ j` throughout `Set.Icc θ₁ θ₂`,
 the arc length satisfies `θ₂ - θ₁ < 8 * Real.arctan (1 / 3)` (`≈ 147.48°`). -/
-theorem connected_cell_arc_lt_eight_arctan_inv_three (k : Fin 3) (j : Fin 5)
+theorem connected_cell_arc_lt_8_arctan_inv_3 (k : Fin 3) (j : Fin 5)
     {θ₁ θ₂ : ℝ} {p q : E}
     (hp : InEquilateralHull p) (hq : InEquilateralHull q)
     (harc : ∀ θ ∈ Icc θ₁ θ₂, p ∈ cell k θ j ∧ q ∈ cell k θ j)
@@ -386,20 +386,20 @@ theorem connected_cell_arc_lt_eight_arctan_inv_three (k : Fin 3) (j : Fin 5)
 
 /-- Every connected single-cell blocked interval `Set.Icc θ₁ θ₂` on `H₃(1/3)` has
 length strictly less than `5π/6` (`150°`). -/
-theorem connected_cell_arc_lt_five_pi_div_six (k : Fin 3) (j : Fin 5)
+theorem connected_cell_arc_lt_5_pi_div_6 (k : Fin 3) (j : Fin 5)
     {θ₁ θ₂ : ℝ} {p q : E}
     (hp : InEquilateralHull p) (hq : InEquilateralHull q)
     (harc : ∀ θ ∈ Icc θ₁ θ₂, p ∈ cell k θ j ∧ q ∈ cell k θ j)
     (hd : dist p q = 1) :
     θ₂ - θ₁ < 5 * Real.pi / 6 :=
-  (connected_cell_arc_lt_eight_arctan_inv_three k j hp hq harc hd).trans
-    eight_arctan_inv_three_lt_five_pi_div_six
+  (connected_cell_arc_lt_8_arctan_inv_3 k j hp hq harc hd).trans
+    mul_8_arctan_inv_3_lt_5_pi_div_6
 
 /-- **Two-Chord Connected-Arc Impossibility on Length `5π/3` (`300°`)**:
 No two unit chords `(p₁, q₁), (p₂, q₂)` in `H₃(1/3)` blocking single cells `(k₁, j₁)` on
 `Set.Icc a₁ a₂` and `(k₂, j₂)` on `Set.Icc b₁ b₂` can have `Set.Icc θ₀ (θ₀ + 5π/3)` covered by
 `Set.Icc a₁ a₂ ∪ Set.Icc b₁ b₂`. -/
-theorem not_two_chords_cover_five_pi_div_three_by_connected_arcs
+theorem not_two_chords_cover_5_pi_div_3_by_connected_arcs
     (k₁ k₂ : Fin 3) (j₁ j₂ : Fin 5) (θ₀ a₁ a₂ b₁ b₂ : ℝ)
     {p₁ q₁ p₂ q₂ : E}
     (hp₁ : InEquilateralHull p₁) (hq₁ : InEquilateralHull q₁) (hd₁ : dist p₁ q₁ = 1)
@@ -414,11 +414,11 @@ theorem not_two_chords_cover_five_pi_div_three_by_connected_arcs
   have ht2 : θ₀ + 5 * Real.pi / 3 ∈ Icc θ₀ (θ₀ + 5 * Real.pi / 3) := ⟨by linarith, le_rfl⟩
   have hlenA : ∀ {u v : ℝ}, u ∈ Icc a₁ a₂ → v ∈ Icc a₁ a₂ → v - u < 5 * Real.pi / 6 := by
     intro u v hu hv
-    have hlt := connected_cell_arc_lt_five_pi_div_six k₁ j₁ hp₁ hq₁ harc₁ hd₁
+    have hlt := connected_cell_arc_lt_5_pi_div_6 k₁ j₁ hp₁ hq₁ harc₁ hd₁
     linarith [hu.1, hv.2]
   have hlenB : ∀ {u v : ℝ}, u ∈ Icc b₁ b₂ → v ∈ Icc b₁ b₂ → v - u < 5 * Real.pi / 6 := by
     intro u v hu hv
-    have hlt := connected_cell_arc_lt_five_pi_div_six k₂ j₂ hp₂ hq₂ harc₂ hd₂
+    have hlt := connected_cell_arc_lt_5_pi_div_6 k₂ j₂ hp₂ hq₂ harc₂ hd₂
     linarith [hu.1, hv.2]
   rcases hcov ht0 with h0A | h0B
   · rcases hcov ht1 with h1A | h1B
@@ -448,7 +448,7 @@ theorem not_two_chords_cover_circle_by_connected_arcs
   intro hcov
   have hsub : Icc θ₀ (θ₀ + 5 * Real.pi / 3) ⊆ Icc θ₀ (θ₀ + 2 * Real.pi) :=
     Icc_subset_Icc_right (by linarith [Real.pi_pos])
-  exact not_two_chords_cover_five_pi_div_three_by_connected_arcs k₁ k₂ j₁ j₂ θ₀ a₁ a₂ b₁ b₂
+  exact not_two_chords_cover_5_pi_div_3_by_connected_arcs k₁ k₂ j₁ j₂ θ₀ a₁ a₂ b₁ b₂
     hp₁ hq₁ hd₁ harc₁ hp₂ hq₂ hd₂ harc₂ (hsub.trans hcov)
 
 end

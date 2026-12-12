@@ -27,7 +27,7 @@ theorem width_pos (g : ℕ) : 0 < width g := by
 theorem lift_at_prime {g p w : ℕ} {A : Finset ℕ}
     (hAw : ∀ a ∈ A, a < w) (hAr : ∀ s, reps A A s ≤ g) (hp : p.Prime) :
     ∃ S : Finset ℕ, S.card = A.card * p ∧
-      (∀ x ∈ S, 1 ≤ x ∧ x ≤ w * (p^2 - 1)) ∧ IsBTwo g S := by
+      (∀ x ∈ S, 1 ≤ x ∧ x ≤ w * (p^2 - 1)) ∧ IsB2 g S := by
   obtain ⟨D,hD,hDw,hDr⟩ := bose_chowla p hp
   have hm : 0 < p^2 - 1 := by
     have := hp.two_le
@@ -40,7 +40,7 @@ theorem lift_at_prime {g p w : ℕ} {A : Finset ℕ}
 unordered representation bound on a positive integer interval. -/
 theorem lower_at_prime {g p : ℕ} (hg : 6 ≤ g) (hp : p.Prime) :
     ∃ S : Finset ℕ, S.card = size g * p ∧
-      (∀ x ∈ S, 1 ≤ x ∧ x ≤ width g * (p^2 - 1)) ∧ IsBTwo g S := by
+      (∀ x ∈ S, 1 ≤ x ∧ x ≤ width g * (p^2 - 1)) ∧ IsB2 g S := by
   obtain ⟨A,hA,hAw,hAr⟩ := template g hg
   rw [← hA]
   exact lift_at_prime hAw hAr hp
@@ -49,7 +49,7 @@ private theorem large_from_template {g w u v : ℕ} {A : Finset ℕ}
     (hw : 0 < w) (hg : 0 < g) (hu : 0 < u)
     (hAw : ∀ a ∈ A, a < w) (hAr : ∀ s, reps A A s ≤ g)
     (hr : u * g * w ≤ v * A.card^2) (N₀ : ℕ) :
-    ∃ N ≥ N₀, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsBTwo g S ∧
+    ∃ N ≥ N₀, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsB2 g S ∧
       u * g * N < v * S.card^2 := by
   obtain ⟨p,hp₀,hp⟩ := Nat.exists_infinite_primes (N₀+2)
   obtain ⟨S,he,hsub,hS⟩ := lift_at_prime hAw hAr hp
@@ -66,7 +66,7 @@ private theorem large_from_template {g w u v : ℕ} {A : Finset ℕ}
 /-- For every budget from 18 onwards, the normalised size exceeds
 `√(578/475)` on arbitrarily large intervals. -/
 theorem uniform_arbitrarily_large {g : ℕ} (hg : 18 ≤ g) (N₀ : ℕ) :
-    ∃ N ≥ N₀, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsBTwo g S ∧
+    ∃ N ≥ N₀, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsB2 g S ∧
       578 * g * N < 475 * S.card^2 := by
   obtain ⟨A,hA,hAw,hAr⟩ := template g (by omega)
   exact large_from_template (width_pos g) (by omega) (by decide) hAw hAr
@@ -75,7 +75,7 @@ theorem uniform_arbitrarily_large {g : ℕ} (hg : 18 ≤ g) (N₀ : ℕ) :
 /-- For every even budget from 12 onwards, the normalised size exceeds
 `13/√138` on arbitrarily large intervals. -/
 theorem even_arbitrarily_large {g : ℕ} (hg : 12 ≤ g) (he : g % 2 = 0) (N₀ : ℕ) :
-    ∃ N ≥ N₀, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsBTwo g S ∧
+    ∃ N ≥ N₀, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsB2 g S ∧
       169 * g * N < 138 * S.card^2 := by
   obtain ⟨w,hw,A,hAw,hAr,hr⟩ := even_template hg he
   exact large_from_template hw (by omega) (by decide) hAw hAr hr N₀
@@ -89,7 +89,7 @@ def RelativePrimeGaps : Prop :=
 Use a prime at or below `⌊√(N / w)⌋`. -/
 theorem lift_eventually (hprime : RelativePrimeGaps) {g w : ℕ} {A : Finset ℕ}
     (hw : 0 < w) (hAw : ∀ a ∈ A, a < w) (hAr : ∀ s, reps A A s ≤ g) (k : ℕ) :
-    ∃ M : ℕ, ∀ N ≥ M, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsBTwo g S ∧
+    ∃ M : ℕ, ∀ N ≥ M, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsB2 g S ∧
       (k * A.card)^2 * N ≤ ((k+1) * S.card)^2 * w := by
   obtain ⟨m, hm⟩ := hprime k
   refine ⟨m^2 * w, ?_⟩
@@ -115,7 +115,7 @@ theorem lift_eventually (hprime : RelativePrimeGaps) {g w : ℕ} {A : Finset ℕ
 
 /-- The four-block coefficient with any fixed loss factor `k/(k+1)`. -/
 theorem lower_eventually (hprime : RelativePrimeGaps) {g : ℕ} (hg : 6 ≤ g) (k : ℕ) :
-    ∃ M : ℕ, ∀ N ≥ M, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsBTwo g S ∧
+    ∃ M : ℕ, ∀ N ≥ M, ∃ S : Finset ℕ, (∀ x ∈ S, 1 ≤ x ∧ x ≤ N) ∧ IsB2 g S ∧
       (k * size g)^2 * N ≤ ((k+1) * S.card)^2 * width g := by
   obtain ⟨A,hA,hAw,hAr⟩ := template g hg
   rw [← hA]

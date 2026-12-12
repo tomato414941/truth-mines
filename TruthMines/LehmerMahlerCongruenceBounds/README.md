@@ -24,7 +24,7 @@ October 24, 2026), building on Peter Borwein, Edward Dobrowolski, and Michael J.
    bounds `((m + 1)^(m + 1)) t^m (1 - t) ≤ m^m`, the general weighted cyclotomic cofactor machine
    `(((m + 1) / 4)^d ≤ M(P)^(r + k))`, real-root intermediate-value Mahler measure lower bounds,
    and universal quadratic candidate elimination (`|a_1| ≥ 3` and `M(P) ≥ |a_1| - 1`).
-3. **`SingleClassTwoAndEvenModuli.lean`**:
+3. **`SingleClass2AndEvenModuli.lean`**:
    Improves Jha–Thangadurai `Theorem 1.2` for `r = 2` from `(m / 4)^(2 / 3)` (`m ≥ 5`) to
    `((m + 1) / 4)^(4 / 5)` for all `m ≥ 4` (via `d / (d + 1) ≥ 4 / 5` for even `d ≥ 4` and separate
    quadratic elimination at `d = 2`) and, via even-modulus doubling
@@ -37,7 +37,7 @@ October 24, 2026), building on Peter Borwein, Edward Dobrowolski, and Michael J.
    sum-of-squares certificates proving the exact paired-lift torus supremum `12 (s - 1)` (with
    attainment at `(z, w) = (1, -1)`) for all `s ≥ 3` (`m = 2s + 1 ≥ 7`), together with the torus
    upper bound `≤ 25 / 2` for `m = 5` and the mod-`3` / mod-`6` product torus upper bound `≤ 9`.
-5. **`MissingModulusSixAndOddPairedBounds.lean`**:
+5. **`MissingModulus6AndOddPairedBounds.lean`**:
    Proves the general odd-modulus (`m = 2s + 1 ≥ 7`) disjunctive paired-lift bounds yielding the
    uniform lower bounds `min(2, B)` for `r = 3` and `min(17 / 10, B)` for `r = m - 1`, where
    `B = (m^2 / (12 (s - 1)))^(2 / 5)`. The caps `2` and `17 / 10` are essential (for instance,
@@ -51,7 +51,7 @@ October 24, 2026), building on Peter Borwein, Edward Dobrowolski, and Michael J.
    - At `(m, r) = (9, 3)`, `(9 / 4)^(2 / 5) ≈ 1.383162` improves only the unreduced `Theorem 1.2`
      display `(3 / 2)^(2 / 3)`, because reduction modulo `3` places `P` in `𝒫_{3, 0}` where
      Jha–Thangadurai Lemma 3.1 already gives `M(P) ≥ √10 / 2 ≈ 1.581139`.
-   - At `(m, r) = (6, 5)`, `single_class_five_mod_six_mahler_bound` gives an elementary mod-`3` /
+   - At `(m, r) = (6, 5)`, `single_class_5_mod_6_mahler_bound` gives an elementary mod-`3` /
      mod-`6` paired-resultant proof of `2^(2 / 5) ≈ 1.319508`; since every `P ∈ 𝒫_{6, 5}` has all
      odd coefficients, Borwein–Dobrowolski–Mossinghoff (2007, restated as Jha–Thangadurai
      Theorem 2.4) already yields the stronger bound `5^(d / (4(d + 1)))` (`≥ 5^(1 / 5) ≈ 1.37973`

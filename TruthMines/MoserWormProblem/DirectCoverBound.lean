@@ -414,7 +414,7 @@ theorem convexDirectCoverConstant_lt_deng_bound :
 
 /-- Strict improvement over the `SE(2)` convex sector bound
 `π / 12 ≈ 0.2617993878` (Panraksa and Wichiramala 2021). -/
-theorem convexDirectCoverConstant_lt_pi_div_twelve :
+theorem convexDirectCoverConstant_lt_pi_div_12 :
     convexDirectCoverConstant < ENNReal.ofReal (Real.pi / 12) := by
   refine lt_of_le_of_lt convexDirectCoverConstant_le_symKite ?_
   have hpi : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4

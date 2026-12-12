@@ -2,14 +2,12 @@ import TruthMines.Frontier
 import TruthMines.NavierStokes3DOrbitAndAPosteriori.OctahedralFourierLatticeAndSphericalConjecture
 import TruthMines.NavierStokes3DOrbitAndAPosteriori.FacePatchShellBarrierAndSymmetricStretching
 import TruthMines.NavierStokes3DOrbitAndAPosteriori.CriticalSpaceAPosterioriAndGlobalRestart
-import TruthMines.NavierStokes3DOrbitAndAPosteriori.SelfSimilarProfileScalingDichotomy
 
 /-!
 # Named Questions and Frontier for 3D Navier–Stokes Orbit Stretching and A Posteriori Strong Solutions
 
-This module registers for `#frontier` both the settled pure-kernel advances/obstructions and the
-remaining open frontier questions for the 3D incompressible Navier–Stokes equations (`navier-stokes-3d`
-and `navier-stokes-3d-a-posteriori-strong-solutions`).
+The lattice incidence, orbit matrix and scalar Grönwall results are distinct from the
+open physical Fourier–Galerkin problem.
 -/
 
 set_option autoImplicit false
@@ -99,49 +97,17 @@ theorem deterministicOrbitStretchingAndOnsagerThreshold_proved :
    fun _ hN _ _ hs0 hs1 hM =>
      onsager_one_third_orbit_subcriticality_dichotomy hN hs0 hs1 hM⟩
 
-/-- **Sharpened (`> 10×`) Algebraic Threshold Comparison & Continuous-`(g₁, α)` / Integrable-`g₂`
-A Posteriori Estimate, Conditional Abstract-Trajectory Multi-Window Restart Implication vs.
-Uncoupled-Record Counterexample, and Square-Integrable Ancient Discretely Self-Similar Profile
-Almost-Everywhere Vanishing**
-(`arXiv:2509.25105v1` Condition (42) scalar comparison and continuous-`α` Grönwall counterpart;
-conditional restart over `UnforcedPeriodicNSTrajectory` together with refutation of universal
-certifiability over uncoupled abstract records; `L²(ℝ³)` ancient self-similar profile barrier). -/
-@[open_question, search_keys "Navier-Stokes" "2509.25105" "Brunk Giesselmann Tscherpel" "a posteriori strong solutions" "discrete self-similar"]
-def SharpenedCriticalL3APosterioriAndSelfSimilarDichotomy : Prop :=
-  (∀ (T' B₁ B₂ A M : ℝ), 0 ≤ T' → 0 ≤ B₁ → 0 ≤ B₂ → 0 < A → 0 < M →
+/-- Comparison of the scalar smallness conditions for positive residual and multiplier.
+The corresponding stability estimate is `sharpened_bgt_two_factor_criterion`. -/
+@[open_question, search_keys "2509.25105" "Brunk Giesselmann Tscherpel" "Condition (42)"]
+def SharpenedBGTConditionComparison : Prop :=
+  ∀ (T' B₁ B₂ A M : ℝ), 0 ≤ T' → 0 ≤ B₁ → 0 ≤ B₂ → 0 < A → 0 < M →
     sharpenedBGTConditionLHS T' B₁ B₂ A M ≤ ((1 : ℝ) / 6) * bgtCondition42LHS T' B₁ B₂ A M ∧
     (B₂ = 0 → 0 < B₁ →
-      sharpenedBGTConditionLHS T' B₁ 0 A M < ((1 : ℝ) / 10) * bgtCondition42LHS T' B₁ 0 A M)) ∧
-  (∀ (traj : UnforcedPeriodicNSTrajectory) (K : ℕ) (hK : 1 ≤ K)
-      (W : Fin K → SharpenedAPosterioriWindow traj),
-    (W ⟨0, by omega⟩).t₀ = 0 →
-    (∀ (k : ℕ) (hk : k + 1 < K),
-      (W ⟨k + 1, hk⟩).t₀ ≤ (W ⟨k, Nat.lt_of_succ_lt hk⟩).t₁) →
-    traj.E₀ / (traj.ν * traj.ε_crit) < (W ⟨K - 1, by omega⟩).t₁ →
-    ∀ T : ℝ, 0 ≤ T → traj.IsStrongUpTo T) ∧
-  (¬ ∀ (traj : UnforcedPeriodicNSTrajectory),
-    ∃ (K : ℕ) (_ : 1 ≤ K) (W : Fin K → SharpenedAPosterioriWindow traj),
-      (W ⟨0, by omega⟩).t₀ = 0 ∧
-      (∀ (k : ℕ) (hk : k + 1 < K),
-        (W ⟨k + 1, hk⟩).t₀ ≤ (W ⟨k, Nat.lt_of_succ_lt hk⟩).t₁) ∧
-      traj.E₀ / (traj.ν * traj.ε_crit) < (W ⟨K - 1, by omega⟩).t₁) ∧
-  (∀ (TStar τ₀ Λ E_max : ℝ) (U : ℝ → Space3D → Space3D),
-    0 < Λ → (∀ τ : ℝ, U (τ + Λ) = U τ) →
-    MeasureTheory.Integrable (fun y : Space3D => euclidNormSq3D (U τ₀ y)) MeasureTheory.volume →
-    (∀ n : ℤ,
-      (∫ x : Space3D,
-        euclidNormSq3D (discreteSelfSimilarVelocity TStar U (selfSimilarEpoch TStar τ₀ Λ n) x)) ≤
-          E_max) →
-    U τ₀ =ᵐ[MeasureTheory.volume] 0)
+      sharpenedBGTConditionLHS T' B₁ 0 A M < ((1 : ℝ) / 10) * bgtCondition42LHS T' B₁ 0 A M)
 
-theorem sharpenedCriticalL3APosterioriAndSelfSimilarDichotomy_proved :
-    SharpenedCriticalL3APosterioriAndSelfSimilarDichotomy :=
-  ⟨fun _ _ _ _ _ hT' hB₁ hB₂ hA hM => bgt_condition42_strict_subsumption hT' hB₁ hB₂ hA hM,
-   fun traj _ hK W hstart hchain hhor =>
-     multiwindow_aposteriori_global_strong_solution traj hK W hstart hchain hhor,
-   not_abstract_multiwindow_certifiability,
-   fun _ _ _ _ _ hΛ hper hint hbound =>
-     ancient_bounded_energy_discrete_selfSimilar_ae_zero hΛ hper hint hbound⟩
+theorem sharpenedBGTConditionComparison_proved : SharpenedBGTConditionComparison :=
+  fun _ _ _ _ _ hT' hB₁ hB₂ hA hM => bgt_condition42_strict_subsumption hT' hB₁ hB₂ hA hM
 
 /-! ## Open frontier questions -/
 

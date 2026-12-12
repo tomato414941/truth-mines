@@ -11,7 +11,7 @@ Real-valued Fourier-cosine expansions on `{-1, 0, 1}^m` and `[0, 1]` orbit integ
 underlying both the Fejér/Chebyshev fastest-runner weight-elimination theorems and the all-`k`
 supercritical Riesz-weight surplus bounds:
 
-* `integral_cos_two_pi_int_mul`: orthogonality `∫ t in 0..1, cos(2π n t) = if n = 0 then 1 else 0`
+* `integral_cos_2_pi_int_mul`: orthogonality `∫ t in 0..1, cos(2π n t) = if n = 0 then 1 else 0`
   for `n : ℤ`.
 * `integral_le_mul_volume_goodTimesOpen` and `le_volume_goodTimesOpen_of_minorant`: Lebesgue
   measure bridge from `[0, 1]` interval integrals of continuous minorants to
@@ -31,7 +31,7 @@ open MeasureTheory Set
 
 /-! ### `[0, 1]` cosine orthogonality and Lebesgue measure bridge -/
 
-lemma integral_cos_two_pi_int_mul (n : ℤ) :
+lemma integral_cos_2_pi_int_mul (n : ℤ) :
     (∫ t in (0 : ℝ)..1, Real.cos (2 * Real.pi * (n : ℝ) * t)) = if n = 0 then 1 else 0 := by
   by_cases hn : n = 0
   · subst hn
@@ -125,9 +125,9 @@ def signVal : Fin 3 → ℤ
 def signVec {m : ℕ} (ε : Fin m → Fin 3) : Fin m → ℤ :=
   fun j ↦ signVal (ε j)
 
-@[simp] lemma signVal_zero : signVal 0 = 0 := rfl
-@[simp] lemma signVal_one : signVal 1 = 1 := rfl
-@[simp] lemma signVal_two : signVal 2 = -1 := rfl
+@[simp] lemma signVal_0 : signVal 0 = 0 := rfl
+@[simp] lemma signVal_1 : signVal 1 = 1 := rfl
+@[simp] lemma signVal_2 : signVal 2 = -1 := rfl
 
 lemma signVal_eq_zero_iff (a : Fin 3) : signVal a = 0 ↔ a = 0 := by
   fin_cases a <;> decide
@@ -281,13 +281,13 @@ theorem prod_half_one_add_mul_cos {m : ℕ} (σ x : Fin m → ℝ) :
     have harg1 :
         2 * Real.pi * (∑ j : Fin (m + 1), (signVec (Fin.snoc ε 1) j : ℝ) * x j) = A + B := by
       rw [Fin.sum_univ_castSucc]
-      simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_one, Int.cast_one, one_mul]
+      simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_1, Int.cast_one, one_mul]
       dsimp [A, B, x', signVec]
       ring
     have harg2 :
         2 * Real.pi * (∑ j : Fin (m + 1), (signVec (Fin.snoc ε 2) j : ℝ) * x j) = A - B := by
       rw [Fin.sum_univ_castSucc]
-      simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_two, Int.cast_neg, Int.cast_one]
+      simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_2, Int.cast_neg, Int.cast_one]
       dsimp [A, B, x', signVec]
       ring
     rw [hP0, hP1, hP2, harg0, harg1, harg2]
@@ -506,7 +506,7 @@ theorem integral_signedCosSum_mul_high_mode_eq_zero {m : ℕ} (hm : 1 ≤ m)
         (∑ j : Fin m, signVec ε j * v (Fin.castSucc j)) + (-r) * v (Fin.last m) ≠ 0 :=
       fastest_runner_spectral_gap hm hv hε_abs (by simpa only [abs_neg] using hr)
     rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add]
-    · rw [integral_cos_two_pi_int_mul, integral_cos_two_pi_int_mul]
+    · rw [integral_cos_2_pi_int_mul, integral_cos_2_pi_int_mul]
       simp only [hne_pos, hne_neg, ↓reduceIte]; ring
     · exact (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 1
     · exact (Real.continuous_cos.comp (continuous_const.mul continuous_id)).intervalIntegrable 0 1
@@ -645,7 +645,7 @@ lemma asymmetricMinorant_nonpos_of_exists_distInt_le {m : ℕ} {δ : Fin (m + 1)
       mul_nonneg hprod_nn hε₀
     linarith
 
-lemma sum_fin_three_snoc {m : ℕ} (g : (Fin (m + 1) → Fin 3) → ℝ) :
+lemma sum_fin_3_snoc {m : ℕ} (g : (Fin (m + 1) → Fin 3) → ℝ) :
     (∑ ε : Fin (m + 1) → Fin 3, g ε) =
       ∑ ε' : Fin m → Fin 3, (g (Fin.snoc ε' 0) + g (Fin.snoc ε' 1) + g (Fin.snoc ε' 2)) := by
   rw [← (Fin.snocEquiv (fun _ : Fin (m + 1) ↦ Fin 3)).sum_comp, Fintype.sum_prod_type,
@@ -790,7 +790,7 @@ theorem integral_asymmetricMinorant_ge {m : ℕ} (hm : 1 ≤ m)
              asymmetricLowCoeff w ε₀ h₁ (Fin.snoc ε' 2) *
               Real.cos (2 * Real.pi *
                 (((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 2) i * v i : ℤ) : ℝ) * t))) := by
-        exact sum_fin_three_snoc _
+        exact sum_fin_3_snoc _
       rw [hlhs, hrhs]
       refine Finset.sum_congr rfl fun ε' _ ↦ ?_
       let A : ℝ := 2 * Real.pi * ∑ j : Fin m, (signVec ε' j : ℝ) * (t * (v (Fin.castSucc j) : ℝ))
@@ -798,7 +798,7 @@ theorem integral_asymmetricMinorant_ge {m : ℕ} (hm : 1 ≤ m)
       have harg0 :
           2 * Real.pi * (((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 0) i * v i : ℤ) : ℝ) * t) = A := by
         rw [Fin.sum_univ_castSucc]
-        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_zero, zero_mul, add_zero]
+        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_0, zero_mul, add_zero]
         dsimp [A, signVec]
         push_cast
         rw [Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
@@ -806,7 +806,7 @@ theorem integral_asymmetricMinorant_ge {m : ℕ} (hm : 1 ≤ m)
       have harg1 :
           2 * Real.pi * (((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 1) i * v i : ℤ) : ℝ) * t) = A + B := by
         rw [Fin.sum_univ_castSucc]
-        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_one, one_mul]
+        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_1, one_mul]
         dsimp [A, B, signVec]
         push_cast
         rw [add_mul, mul_add, Finset.sum_mul, Finset.mul_sum, Finset.mul_sum]
@@ -816,7 +816,7 @@ theorem integral_asymmetricMinorant_ge {m : ℕ} (hm : 1 ≤ m)
       have harg2 :
           2 * Real.pi * (((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 2) i * v i : ℤ) : ℝ) * t) = A - B := by
         rw [Fin.sum_univ_castSucc]
-        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_two]
+        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_2]
         dsimp [A, B, signVec]
         push_cast
         have hsum_eq :
@@ -883,13 +883,13 @@ theorem integral_asymmetricMinorant_ge {m : ℕ} (hm : 1 ≤ m)
             fun t : ℝ ↦ Real.cos (2 * Real.pi *
               ((∑ i : Fin (m + 1), signVec ε i * v i : ℤ) : ℝ) * t) := by
           ext t; congr 1; ring
-        rw [hmul_assoc, integral_cos_two_pi_int_mul]
+        rw [hmul_assoc, integral_cos_2_pi_int_mul]
         by_cases hsum0 : (∑ i : Fin (m + 1), signVec ε i * v i) = 0
         · simp only [hsum0, ↓reduceIte, mul_one]
           have hrel : IsSignedRelation v (signVec ε) :=
             ⟨isSignedVec_signVec ε, (signVec_ne_zero_iff ε).mpr hε_ne, hsum0⟩
           have heven : Even (signedSupport (signVec ε)).card :=
-            (signed_relation_even_card_ge_four hv hno hrel).1
+            (signed_relation_even_card_ge_4 hv hno hrel).1
           unfold asymmetricLowCoeff
           let ε' : Fin m → Fin 3 := fun j ↦ ε (Fin.castSucc j)
           have hW_le :

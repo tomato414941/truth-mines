@@ -7,7 +7,7 @@ import TruthMines.BorsukLowDimension.MiddleCellAngularSpanCertificate
 # Universal continuous angular-span and antipodal exclusion bounds for three-contact adaptive frames
 
 Coarse pointwise finite-grid reductions of `ThreeContactAdaptiveFrames.Statement`
-(such as the eighteen-frame `60°` grid refuted in `EighteenFrameBlocker`) fail
+(such as the 18-frame `60°` grid refuted in `Frame18Blocker`) fail
 because narrow pinhole unit chords near the boundaries of cells `2`, `3`, and `4`
 can thread isolated angles in `θ` without covering the circle.
 

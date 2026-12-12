@@ -459,7 +459,7 @@ theorem signedRootCount_succ {k : ℕ} (hk : 0 < k) (n : ℕ) :
 
 /-! ### Small values at `c = 3` -/
 
-theorem signedRootCount_three_of_not_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h3 : ¬ 3 ∣ k) :
+theorem signedRootCount_3_of_not_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h3 : ¬ 3 ∣ k) :
     signedRootCount k 3 = -2 := by
   rw [signedRootCount_succ h0 2]
   have h2dvd : 2 ∣ k := even_iff_two_dvd.mp hk
@@ -475,9 +475,9 @@ theorem signedRootCount_three_of_not_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h
       · exact ⟨⟨one_dvd k, Nat.ne_of_gt h0⟩, by omega⟩
       · exact ⟨⟨h2dvd, Nat.ne_of_gt h0⟩, by omega⟩
   rw [hset, Finset.sum_pair (by decide : (1 : ℕ) ≠ 2)]
-  simp [signedRootCount_two hk, signedRootCount_one, Nat.descFactorial]
+  simp [signedRootCount_2 hk, signedRootCount_1, Nat.descFactorial]
 
-theorem signedRootCount_three_of_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h3 : 3 ∣ k) :
+theorem signedRootCount_3_of_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h3 : 3 ∣ k) :
     signedRootCount k 3 = 0 := by
   rw [signedRootCount_succ h0 2]
   have h2dvd : 2 ∣ k := even_iff_two_dvd.mp hk
@@ -494,7 +494,7 @@ theorem signedRootCount_three_of_dvd {k : ℕ} (hk : Even k) (h0 : 0 < k) (h3 : 
       · exact ⟨⟨h3, Nat.ne_of_gt h0⟩, by omega⟩
   rw [hset, Finset.sum_insert (by decide : (1 : ℕ) ∉ ({2, 3} : Finset ℕ)),
     Finset.sum_pair (by decide : (2 : ℕ) ≠ 3)]
-  simp [signedRootCount_two hk, signedRootCount_one, signedRootCount_zero, Nat.descFactorial]
+  simp [signedRootCount_2 hk, signedRootCount_1, signedRootCount_0, Nat.descFactorial]
 
 /-! ### Formal ODE for `signedRootEGF` -/
 

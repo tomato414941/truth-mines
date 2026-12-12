@@ -18,12 +18,12 @@ namespace TruthMines.GeneralizedSidon
 open Finset
 
 /-- At most `g` representations, counting each unordered pair once. -/
-def IsBTwo (g : ℕ) (S : Finset ℕ) : Prop :=
+def IsB2 (g : ℕ) (S : Finset ℕ) : Prop :=
   ∀ s : ℕ, ((S ×ˢ S).filter fun z => z.1 ≤ z.2 ∧ z.1 + z.2 = s).card ≤ g
 
 /-- The ordered convention used by Martin and O'Bryant allows twice
 the budget. A diagonal pair occurs in both parts of the union. -/
-theorem IsBTwo.ordered {g : ℕ} {S : Finset ℕ} (h : IsBTwo g S) (s : ℕ) :
+theorem IsB2.ordered {g : ℕ} {S : Finset ℕ} (h : IsB2 g S) (s : ℕ) :
     reps S S s ≤ 2 * g := by
   let P := (S ×ˢ S).filter fun z => z.1 ≤ z.2 ∧ z.1 + z.2 = s
   have hp : P.card ≤ g := h s
@@ -70,7 +70,7 @@ upper digits have a single prescribed sum. Even when the lower digits
 coincide, sorting gives a surjection from the ordered template pairs. -/
 theorem interleave_bound {A D : Finset ℕ} {m g : ℕ} (hm : 0 < m)
     (ha : ∀ s, reps A A s ≤ g) (hd : ModularSidon m D) :
-    IsBTwo g (interleave m A D) := by
+    IsB2 g (interleave m A D) := by
   intro s
   let S := interleave m A D
   let P := (S ×ˢ S).filter fun z => z.1 ≤ z.2 ∧ z.1 + z.2 = s

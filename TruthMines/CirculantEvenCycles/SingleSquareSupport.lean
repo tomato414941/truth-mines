@@ -16,10 +16,10 @@ This module resolves `CirculantFourUniversalBoundedSupport` with the sharp optim
 2. Every invertible 4-regular odd-order circulant `C_n(a, b)` with `n ≥ 7` reduces by unit
    rescaling and optional sign flip either to `rectOneColoring` (same parity) or to the even-step
    odd-inverse construction above, improving the universal invertible support bound from `8` to `4`.
-3. Combining with `circulantFour_noninvertible_hasThreeEcd_support_le_four` shows that **every**
+3. Combining with `circulant4_noninvertible_has3Ecd_support_le_4` shows that **every**
    connected simple 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` admits a 3-ecd colouring
    with third-class vertex support of exact cardinality `4` (sharp).
-4. Plugging `B = 4` into `circulant_four_r_paired_small_support_ecdIndex` establishes
+4. Plugging `B = 4` into `circulant_4r_paired_small_support_ecdIndex` establishes
    `ecdIndex = 2r + 1` (Conjecture 5 of Diko and Mazák, `arXiv:2611.41240v1`) for **all** simple
    `4r`-regular odd-order circulants of order `n > 16 * (r - 1)` whose `2r` generators pair into
    `r` connected 4-regular circulant factors (eliminating the coprimality restriction on individual
@@ -57,18 +57,18 @@ private lemma zmod_sub_natCast_val_wide {n k : ℕ} [NeZero n] (hk0 : 0 < k) (hk
   rw [sub_eq_add_neg, hneg, ZMod.val_add, ZMod.val_natCast,
     Nat.mod_eq_of_lt (by omega : n - k < n), Nat.add_sub_assoc (le_of_lt hkn)]
 
-theorem exists_isKEcdColoring_three_circulantOneS_wide {n S : ℕ} [NeZero n]
+theorem exists_isKEcdColoring_3_circulant1S_wide {n S : ℕ} [NeZero n]
     (hodd : Odd n) (hS2 : 2 ≤ S) (hSn2 : S ≤ n - 2)
     (f₁ fS : Fin n → Fin 6)
     (hvalid : ∀ v : Fin n,
-      ValidFourTuple
+      Valid4Tuple
         (f₁ ⟨(v.val + n - 1) % n, Nat.mod_lt _ (NeZero.pos n)⟩)
         (f₁ v)
         (fS ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩)
         (fS v)) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      ∀ v : ZMod n, v ∈ classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3) ↔
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      ∀ v : ZMod n, v ∈ classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3) ↔
         (f₁ ⟨(v.val + n - 1) % n, Nat.mod_lt _ (NeZero.pos n)⟩).val ≥ 4 ∨
         (f₁ ⟨v.val, v.val_lt⟩).val ≥ 4 ∨
         (fS ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩).val ≥ 4 ∨
@@ -111,12 +111,12 @@ theorem exists_isKEcdColoring_three_circulantOneS_wide {n S : ℕ} [NeZero n]
       ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩ := fun v =>
     Fin.ext (zmod_sub_natCast_val_wide (by omega) hSn v)
   have hvalidZ : ∀ v : ZMod n,
-      ValidFourTuple (g₁ (v - ((1 : ℕ) : ZMod n))) (g₁ v) (gS (v - (S : ZMod n))) (gS v) := by
+      Valid4Tuple (g₁ (v - ((1 : ℕ) : ZMod n))) (g₁ v) (gS (v - (S : ZMod n))) (gS v) := by
     intro v
     dsimp only [g₁, gS]
     rw [hsub1 v, hsubS v]
     exact hvalid ⟨v.val, v.val_lt⟩
-  rcases exists_isKEcdColoring_three_circulantFour ha0 hb0 ha2 hb2 hab hab' g₁ gS hvalidZ with
+  rcases exists_isKEcdColoring_3_circulant4 ha0 hb0 ha2 hb2 hab hab' g₁ gS hvalidZ with
     ⟨F, hcol, hsupp⟩
   refine ⟨F, hcol, fun v => ?_⟩
   have hv := hsupp v
@@ -124,7 +124,7 @@ theorem exists_isKEcdColoring_three_circulantOneS_wide {n S : ℕ} [NeZero n]
   rw [hsub1 v, hsubS v] at hv
   exact hv
 
-/-! ### Modular inverse arithmetic and four-segment single-square template -/
+/-! ### Modular inverse arithmetic and 4-segment single-square template -/
 
 private lemma mul_inv_cancel_mod {n S u x : ℕ}
     (hSu : (S * u) % n = 1) (hx : x < n) :
@@ -187,246 +187,246 @@ private lemma zmod_eq_cast_of_val {n k : ℕ} [NeZero n] {v : ZMod n} (h : v.val
     v = (k : ZMod n) := by
   rw [← h, ZMod.natCast_zmod_val]
 
-private lemma validFourTuple_const {c₁ c₂ c₃ c₄ : Fin 6} (a₁ a₂ a₃ a₄ : Fin 6)
+private lemma valid4Tuple_const {c₁ c₂ c₃ c₄ : Fin 6} (a₁ a₂ a₃ a₄ : Fin 6)
     (h₁ : c₁ = a₁) (h₂ : c₂ = a₂) (h₃ : c₃ = a₃) (h₄ : c₄ = a₄)
-    (hv : ValidFourTuple a₁ a₂ a₃ a₄ := by unfold ValidFourTuple; decide) :
-    ValidFourTuple c₁ c₂ c₃ c₄ := by
+    (hv : Valid4Tuple a₁ a₂ a₃ a₄ := by unfold Valid4Tuple; decide) :
+    Valid4Tuple c₁ c₂ c₃ c₄ := by
   rwa [h₁, h₂, h₃, h₄]
 
-private lemma validFourTuple_bulk_pair {c₁ c₂ c₃ c₄ : Fin 6}
+private lemma valid4Tuple_bulk_pair {c₁ c₂ c₃ c₄ : Fin 6}
     (h1 : c₁.val % 2 = 0) (h2 : c₂.val % 2 = 0)
     (h3 : c₃.val % 2 = 1) (h4 : c₄.val % 2 = 1)
     (hl1 : c₁.val < 4) (hl2 : c₂.val < 4) (hl3 : c₃.val < 4) (hl4 : c₄.val < 4)
     (h12 : c₁.val ≠ c₂.val) (h34 : c₃.val ≠ c₄.val) :
-    ValidFourTuple c₁ c₂ c₃ c₄ :=
-  validFourTuple_of_even_odd h1 h2 h3 h4 (fun h => h12 (congrArg Fin.val h)) (by omega)
+    Valid4Tuple c₁ c₂ c₃ c₄ :=
+  valid4Tuple_of_even_odd h1 h2 h3 h4 (fun h => h12 (congrArg Fin.val h)) (by omega)
 
-private def altZeroTwo (b : Bool) (t : ℕ) : Fin 6 :=
+private def alt02 (b : Bool) (t : ℕ) : Fin 6 :=
   if b then (if t % 2 = 0 then 2 else 0) else (if t % 2 = 0 then 0 else 2)
 
-private def altOneThree (s : Bool) (t : ℕ) : Fin 6 :=
+private def alt13 (s : Bool) (t : ℕ) : Fin 6 :=
   if s then (if t % 2 = 0 then 3 else 1) else (if t % 2 = 0 then 1 else 3)
 
-private lemma altZeroTwo_props (b : Bool) (t : ℕ) :
-    (altZeroTwo b t).val % 2 = 0 ∧ (altZeroTwo b t).val < 4 ∧
-    (altZeroTwo b (t + 1)).val % 2 = 0 ∧ (altZeroTwo b (t + 1)).val < 4 ∧
-    (altZeroTwo b t).val ≠ (altZeroTwo b (t + 1)).val := by
-  unfold altZeroTwo
+private lemma alt02_props (b : Bool) (t : ℕ) :
+    (alt02 b t).val % 2 = 0 ∧ (alt02 b t).val < 4 ∧
+    (alt02 b (t + 1)).val % 2 = 0 ∧ (alt02 b (t + 1)).val < 4 ∧
+    (alt02 b t).val ≠ (alt02 b (t + 1)).val := by
+  unfold alt02
   cases b <;> split_ifs <;> simp_all <;> omega
 
-private lemma altOneThree_props (s : Bool) (t : ℕ) :
-    (altOneThree s t).val % 2 = 1 ∧ (altOneThree s t).val < 4 ∧
-    (altOneThree s (t + 1)).val % 2 = 1 ∧ (altOneThree s (t + 1)).val < 4 ∧
-    (altOneThree s t).val ≠ (altOneThree s (t + 1)).val := by
-  unfold altOneThree
+private lemma alt13_props (s : Bool) (t : ℕ) :
+    (alt13 s t).val % 2 = 1 ∧ (alt13 s t).val < 4 ∧
+    (alt13 s (t + 1)).val % 2 = 1 ∧ (alt13 s (t + 1)).val < 4 ∧
+    (alt13 s t).val ≠ (alt13 s (t + 1)).val := by
+  unfold alt13
   cases s <;> split_ifs <;> simp_all <;> omega
 
-private def fourSegF1 (S : ℕ) (b0 b1 : Bool) (cS2 : Fin 6) (x : ℕ) : Fin 6 :=
+private def seg4F1 (S : ℕ) (b0 b1 : Bool) (cS2 : Fin 6) (x : ℕ) : Fin 6 :=
   if x = 0 ∨ x = S then 4
   else if x = 1 then (if b0 then 2 else 0)
   else if x = 2 then 1
-  else if x < S then altZeroTwo b1 (x - 3)
+  else if x < S then alt02 b1 (x - 3)
   else if x = S + 1 then (if b0 then 2 else 0)
   else if x = S + 2 then cS2
-  else altZeroTwo b1 (x - (S + 3))
+  else alt02 b1 (x - (S + 3))
 
-private def fourSegFSM (p₁ p₂ p₃ : ℕ) (v₁ v₂ v₃ : Fin 6)
+private def seg4FSM (p₁ p₂ p₃ : ℕ) (v₁ v₂ v₃ : Fin 6)
     (s₀ s₁ s₂ s₃ : Bool) (m : ℕ) : Fin 6 :=
   if m = 0 then 5
-  else if m < p₁ then altOneThree s₀ (m - 1)
+  else if m < p₁ then alt13 s₀ (m - 1)
   else if m = p₁ then v₁
-  else if m < p₂ then altOneThree s₁ (m - (p₁ + 1))
+  else if m < p₂ then alt13 s₁ (m - (p₁ + 1))
   else if m = p₂ then v₂
-  else if m < p₃ then altOneThree s₂ (m - (p₂ + 1))
+  else if m < p₃ then alt13 s₂ (m - (p₂ + 1))
   else if m = p₃ then v₃
-  else altOneThree s₃ (m - (p₃ + 1))
+  else alt13 s₃ (m - (p₃ + 1))
 
-private lemma fourSegF1_ge_four {S : ℕ} {b0 b1 : Bool} {cS2 : Fin 6} {x : ℕ}
-    (hcS2 : cS2.val < 4) (h : (fourSegF1 S b0 b1 cS2 x).val ≥ 4) :
+private lemma seg4F1_ge_4 {S : ℕ} {b0 b1 : Bool} {cS2 : Fin 6} {x : ℕ}
+    (hcS2 : cS2.val < 4) (h : (seg4F1 S b0 b1 cS2 x).val ≥ 4) :
     x = 0 ∨ x = S := by
   by_contra hne
-  unfold fourSegF1 altZeroTwo at h
+  unfold seg4F1 alt02 at h
   simp only [hne, ↓reduceIte] at h
   cases b0 <;> cases b1 <;> split_ifs at h <;> simp_all <;> omega
 
-private lemma fourSegF1_bulk {S : ℕ} (b0 b1 : Bool) (cS2 : Fin 6) {x : ℕ}
+private lemma seg4F1_bulk {S : ℕ} (b0 b1 : Bool) (cS2 : Fin 6) {x : ℕ}
     (hx0 : x ≠ 0) (hx1 : x ≠ 1) (hx2 : x ≠ 2) (hx3 : x ≠ 3)
     (hxS : x ≠ S) (hxS1 : x ≠ S + 1) (hxS2 : x ≠ S + 2) (hxS3 : x ≠ S + 3) :
-    (fourSegF1 S b0 b1 cS2 (x - 1)).val % 2 = 0 ∧
-    (fourSegF1 S b0 b1 cS2 x).val % 2 = 0 ∧
-    (fourSegF1 S b0 b1 cS2 (x - 1)).val < 4 ∧
-    (fourSegF1 S b0 b1 cS2 x).val < 4 ∧
-    (fourSegF1 S b0 b1 cS2 (x - 1)).val ≠ (fourSegF1 S b0 b1 cS2 x).val := by
+    (seg4F1 S b0 b1 cS2 (x - 1)).val % 2 = 0 ∧
+    (seg4F1 S b0 b1 cS2 x).val % 2 = 0 ∧
+    (seg4F1 S b0 b1 cS2 (x - 1)).val < 4 ∧
+    (seg4F1 S b0 b1 cS2 x).val < 4 ∧
+    (seg4F1 S b0 b1 cS2 (x - 1)).val ≠ (seg4F1 S b0 b1 cS2 x).val := by
   rcases (by omega : (4 ≤ x ∧ x < S) ∨ S + 4 ≤ x) with ⟨hlo, hhi⟩ | hhi
-  · have hp := altZeroTwo_props b1 (x - 4)
-    have heq1 : fourSegF1 S b0 b1 cS2 (x - 1) = altZeroTwo b1 (x - 4) := by
-      unfold fourSegF1
+  · have hp := alt02_props b1 (x - 4)
+    have heq1 : seg4F1 S b0 b1 cS2 (x - 1) = alt02 b1 (x - 4) := by
+      unfold seg4F1
       have hne1 : ¬ (x - 1 = 0 ∨ x - 1 = S) := by omega
       simp only [hne1, show x - 1 ≠ 1 by omega, show x - 1 ≠ 2 by omega,
         show x - 1 < S by omega, ↓reduceIte, show x - 1 - 3 = x - 4 by omega]
-    have heq2 : fourSegF1 S b0 b1 cS2 x = altZeroTwo b1 (x - 4 + 1) := by
-      unfold fourSegF1
+    have heq2 : seg4F1 S b0 b1 cS2 x = alt02 b1 (x - 4 + 1) := by
+      unfold seg4F1
       have hne2 : ¬ (x = 0 ∨ x = S) := by omega
       simp only [hne2, hx1, hx2, hhi, ↓reduceIte, show x - 3 = x - 4 + 1 by omega]
     rw [heq1, heq2]
     exact ⟨hp.1, hp.2.2.1, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
-  · have hp := altZeroTwo_props b1 (x - (S + 4))
-    have heq1 : fourSegF1 S b0 b1 cS2 (x - 1) = altZeroTwo b1 (x - (S + 4)) := by
-      unfold fourSegF1
+  · have hp := alt02_props b1 (x - (S + 4))
+    have heq1 : seg4F1 S b0 b1 cS2 (x - 1) = alt02 b1 (x - (S + 4)) := by
+      unfold seg4F1
       have hne1 : ¬ (x - 1 = 0 ∨ x - 1 = S) := by omega
       simp only [hne1, show x - 1 ≠ 1 by omega, show x - 1 ≠ 2 by omega,
         show ¬ (x - 1 < S) by omega, show x - 1 ≠ S + 1 by omega,
         show x - 1 ≠ S + 2 by omega, ↓reduceIte, show x - 1 - (S + 3) = x - (S + 4) by omega]
-    have heq2 : fourSegF1 S b0 b1 cS2 x = altZeroTwo b1 (x - (S + 4) + 1) := by
-      unfold fourSegF1
+    have heq2 : seg4F1 S b0 b1 cS2 x = alt02 b1 (x - (S + 4) + 1) := by
+      unfold seg4F1
       have hne2 : ¬ (x = 0 ∨ x = S) := by omega
       simp only [hne2, hx1, hx2, show ¬ (x < S) by omega, hxS1, hxS2, ↓reduceIte,
         show x - (S + 3) = x - (S + 4) + 1 by omega]
     rw [heq1, heq2]
     exact ⟨hp.1, hp.2.2.1, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
 
-private lemma fourSegFSM_bulk {p₁ p₂ p₃ : ℕ}
+private lemma seg4FSM_bulk {p₁ p₂ p₃ : ℕ}
     (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂) (hp₂₃ : p₂ + 1 < p₃)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) {m : ℕ}
     (hm0 : m ≠ 0) (hm1 : m ≠ 1)
     (hmp1 : m ≠ p₁) (hmp11 : m ≠ p₁ + 1)
     (hmp2 : m ≠ p₂) (hmp21 : m ≠ p₂ + 1)
     (hmp3 : m ≠ p₃) (hmp31 : m ≠ p₃ + 1) :
-    (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1)).val % 2 = 1 ∧
-    (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val % 2 = 1 ∧
-    (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1)).val < 4 ∧
-    (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val < 4 ∧
-    (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1)).val ≠
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val := by
+    (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1)).val % 2 = 1 ∧
+    (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val % 2 = 1 ∧
+    (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1)).val < 4 ∧
+    (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val < 4 ∧
+    (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1)).val ≠
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val := by
   rcases (by omega :
       (2 ≤ m ∧ m < p₁) ∨ (p₁ + 2 ≤ m ∧ m < p₂) ∨
       (p₂ + 2 ≤ m ∧ m < p₃) ∨ p₃ + 2 ≤ m) with
     ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | ⟨hlo, hhi⟩ | hlo
-  · have hp := altOneThree_props s₀ (m - 2)
-    have heq1 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) = altOneThree s₀ (m - 2) := by
-      unfold fourSegFSM
+  · have hp := alt13_props s₀ (m - 2)
+    have heq1 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) = alt13 s₀ (m - 2) := by
+      unfold seg4FSM
       simp only [show m - 1 ≠ 0 by omega, show m - 1 < p₁ by omega, ↓reduceIte,
         show m - 1 - 1 = m - 2 by omega]
-    have heq2 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m = altOneThree s₀ (m - 2 + 1) := by
-      unfold fourSegFSM
+    have heq2 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m = alt13 s₀ (m - 2 + 1) := by
+      unfold seg4FSM
       simp only [hm0, hhi, ↓reduceIte, show m - 1 = m - 2 + 1 by omega]
     rw [heq1, heq2]
     exact ⟨hp.1, hp.2.2.1, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
-  · have hp := altOneThree_props s₁ (m - (p₁ + 2))
-    have heq1 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) =
-        altOneThree s₁ (m - (p₁ + 2)) := by
-      unfold fourSegFSM
+  · have hp := alt13_props s₁ (m - (p₁ + 2))
+    have heq1 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) =
+        alt13 s₁ (m - (p₁ + 2)) := by
+      unfold seg4FSM
       simp only [show m - 1 ≠ 0 by omega, show ¬ (m - 1 < p₁) by omega,
         show m - 1 ≠ p₁ by omega, show m - 1 < p₂ by omega, ↓reduceIte,
         show m - 1 - (p₁ + 1) = m - (p₁ + 2) by omega]
-    have heq2 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m =
-        altOneThree s₁ (m - (p₁ + 2) + 1) := by
-      unfold fourSegFSM
+    have heq2 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m =
+        alt13 s₁ (m - (p₁ + 2) + 1) := by
+      unfold seg4FSM
       simp only [hm0, show ¬ (m < p₁) by omega, hmp1, hhi, ↓reduceIte,
         show m - (p₁ + 1) = m - (p₁ + 2) + 1 by omega]
     rw [heq1, heq2]
     exact ⟨hp.1, hp.2.2.1, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
-  · have hp := altOneThree_props s₂ (m - (p₂ + 2))
-    have heq1 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) =
-        altOneThree s₂ (m - (p₂ + 2)) := by
-      unfold fourSegFSM
+  · have hp := alt13_props s₂ (m - (p₂ + 2))
+    have heq1 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) =
+        alt13 s₂ (m - (p₂ + 2)) := by
+      unfold seg4FSM
       simp only [show m - 1 ≠ 0 by omega, show ¬ (m - 1 < p₁) by omega,
         show m - 1 ≠ p₁ by omega, show ¬ (m - 1 < p₂) by omega,
         show m - 1 ≠ p₂ by omega, show m - 1 < p₃ by omega, ↓reduceIte,
         show m - 1 - (p₂ + 1) = m - (p₂ + 2) by omega]
-    have heq2 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m =
-        altOneThree s₂ (m - (p₂ + 2) + 1) := by
-      unfold fourSegFSM
+    have heq2 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m =
+        alt13 s₂ (m - (p₂ + 2) + 1) := by
+      unfold seg4FSM
       simp only [hm0, show ¬ (m < p₁) by omega, hmp1, show ¬ (m < p₂) by omega,
         hmp2, hhi, ↓reduceIte, show m - (p₂ + 1) = m - (p₂ + 2) + 1 by omega]
     rw [heq1, heq2]
     exact ⟨hp.1, hp.2.2.1, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
-  · have hp := altOneThree_props s₃ (m - (p₃ + 2))
-    have heq1 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) =
-        altOneThree s₃ (m - (p₃ + 2)) := by
-      unfold fourSegFSM
+  · have hp := alt13_props s₃ (m - (p₃ + 2))
+    have heq1 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (m - 1) =
+        alt13 s₃ (m - (p₃ + 2)) := by
+      unfold seg4FSM
       simp only [show m - 1 ≠ 0 by omega, show ¬ (m - 1 < p₁) by omega,
         show m - 1 ≠ p₁ by omega, show ¬ (m - 1 < p₂) by omega,
         show m - 1 ≠ p₂ by omega, show ¬ (m - 1 < p₃) by omega,
         show m - 1 ≠ p₃ by omega, ↓reduceIte,
         show m - 1 - (p₃ + 1) = m - (p₃ + 2) by omega]
-    have heq2 : fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m =
-        altOneThree s₃ (m - (p₃ + 2) + 1) := by
-      unfold fourSegFSM
+    have heq2 : seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m =
+        alt13 s₃ (m - (p₃ + 2) + 1) := by
+      unfold seg4FSM
       simp only [hm0, show ¬ (m < p₁) by omega, hmp1, show ¬ (m < p₂) by omega,
         hmp2, show ¬ (m < p₃) by omega, hmp3, ↓reduceIte,
         show m - (p₃ + 1) = m - (p₃ + 2) + 1 by omega]
     rw [heq1, heq2]
     exact ⟨hp.1, hp.2.2.1, hp.2.1, hp.2.2.2.1, hp.2.2.2.2⟩
 
-private lemma fourSegF1_zero (S : ℕ) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 0 = 4 := by
-  unfold fourSegF1; simp
+private lemma seg4F1_0 (S : ℕ) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 0 = 4 := by
+  unfold seg4F1; simp
 
-private lemma fourSegF1_one {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 1 = (if b0 then 2 else 0) := by
-  unfold fourSegF1
+private lemma seg4F1_1 {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 1 = (if b0 then 2 else 0) := by
+  unfold seg4F1
   have hne : ¬ (1 = 0 ∨ 1 = S) := by omega
   simp only [hne, ↓reduceIte]
 
-private lemma fourSegF1_two {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 2 = 1 := by
-  unfold fourSegF1
+private lemma seg4F1_2 {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 2 = 1 := by
+  unfold seg4F1
   have hne : ¬ (2 = 0 ∨ 2 = S) := by omega
   simp only [hne, show (2 : ℕ) ≠ 1 by omega, ↓reduceIte]
 
-private lemma fourSegF1_three {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 3 = (if b1 then 2 else 0) := by
-  unfold fourSegF1 altZeroTwo
+private lemma seg4F1_3 {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 3 = (if b1 then 2 else 0) := by
+  unfold seg4F1 alt02
   have hne : ¬ (3 = 0 ∨ 3 = S) := by omega
   simp only [hne, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega,
     show 3 < S by omega, ↓reduceIte, Nat.sub_self, Nat.zero_mod]
 
-private lemma fourSegF1_pred_S {S : ℕ} (hS : 4 ≤ S) (hSev : S % 2 = 0)
+private lemma seg4F1_pred_S {S : ℕ} (hS : 4 ≤ S) (hSev : S % 2 = 0)
     (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 (S - 1) = (if b1 then 2 else 0) := by
-  unfold fourSegF1 altZeroTwo
+    seg4F1 S b0 b1 cS2 (S - 1) = (if b1 then 2 else 0) := by
+  unfold seg4F1 alt02
   have hne : ¬ (S - 1 = 0 ∨ S - 1 = S) := by omega
   simp only [hne, show S - 1 ≠ 1 by omega, show S - 1 ≠ 2 by omega,
     show S - 1 < S by omega, show (S - 1 - 3) % 2 = 0 by omega, ↓reduceIte]
 
-private lemma fourSegF1_S (S : ℕ) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 S = 4 := by
-  unfold fourSegF1; simp
+private lemma seg4F1_S (S : ℕ) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 S = 4 := by
+  unfold seg4F1; simp
 
-private lemma fourSegF1_S_add_one {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 (S + 1) = (if b0 then 2 else 0) := by
-  unfold fourSegF1
+private lemma seg4F1_S_add_1 {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 (S + 1) = (if b0 then 2 else 0) := by
+  unfold seg4F1
   have hne : ¬ (S + 1 = 0 ∨ S + 1 = S) := by omega
   simp only [hne, show S + 1 ≠ 1 by omega, show S + 1 ≠ 2 by omega,
     show ¬ (S + 1 < S) by omega, ↓reduceIte]
 
-private lemma fourSegF1_S_add_two {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 (S + 2) = cS2 := by
-  unfold fourSegF1
+private lemma seg4F1_S_add_2 {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 (S + 2) = cS2 := by
+  unfold seg4F1
   have hne : ¬ (S + 2 = 0 ∨ S + 2 = S) := by omega
   simp only [hne, show S + 2 ≠ 1 by omega, show S + 2 ≠ 2 by omega,
     show ¬ (S + 2 < S) by omega, show S + 2 ≠ S + 1 by omega, ↓reduceIte]
 
-private lemma fourSegF1_S_add_three {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 (S + 3) = (if b1 then 2 else 0) := by
-  unfold fourSegF1 altZeroTwo
+private lemma seg4F1_S_add_3 {S : ℕ} (hS : 4 ≤ S) (b0 b1 : Bool) (cS2 : Fin 6) :
+    seg4F1 S b0 b1 cS2 (S + 3) = (if b1 then 2 else 0) := by
+  unfold seg4F1 alt02
   have hne : ¬ (S + 3 = 0 ∨ S + 3 = S) := by omega
   simp only [hne, show S + 3 ≠ 1 by omega, show S + 3 ≠ 2 by omega,
     show ¬ (S + 3 < S) by omega, show S + 3 ≠ S + 1 by omega,
     show S + 3 ≠ S + 2 by omega, ↓reduceIte, Nat.sub_self, Nat.zero_mod]
 
-private lemma fourSegF1_last {n S : ℕ} (hnodd : n % 2 = 1) (hS : 4 ≤ S) (hSn5 : S ≤ n - 5)
+private lemma seg4F1_last {n S : ℕ} (hnodd : n % 2 = 1) (hS : 4 ≤ S) (hSn5 : S ≤ n - 5)
     (hSev : S % 2 = 0) (b0 b1 : Bool) (cS2 : Fin 6) :
-    fourSegF1 S b0 b1 cS2 (n - 1) = (if b1 then 0 else 2) := by
-  unfold fourSegF1 altZeroTwo
+    seg4F1 S b0 b1 cS2 (n - 1) = (if b1 then 0 else 2) := by
+  unfold seg4F1 alt02
   have hne : ¬ (n - 1 = 0 ∨ n - 1 = S) := by omega
   have hpar : ¬ ((n - 1 - (S + 3)) % 2 = 0) := by omega
   simp only [hne, show n - 1 ≠ 1 by omega, show n - 1 ≠ 2 by omega,
     show ¬ (n - 1 < S) by omega, show n - 1 ≠ S + 1 by omega,
     show n - 1 ≠ S + 2 by omega, hpar, ↓reduceIte]
 
-private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
+private lemma seg4SingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
     (hodd : Odd n) (hS4 : 4 ≤ S) (hSn5 : S ≤ n - 5)
     (_hu0 : 0 < u) (hun : u < n) (hSu : (S * u) % n = 1)
     (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂) (hp₂₃ : p₂ + 1 < p₃) (hp₃n : p₃ + 1 < n)
@@ -434,37 +434,37 @@ private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
     (hcS2 : cS2.val < 4)
     (hset : ∀ m, (m = p₁ ∨ m = p₂ ∨ m = p₃) ↔
       (m = u ∨ m = (u * 2) % n ∨ m = (u * 3) % n))
-    (hge4 : ∀ m, (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val ≥ 4 → m = 0 ∨ m = u)
-    (hb0_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 (n - 1)) (fourSegF1 S b0 b1 cS2 0)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (n - 1))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 0))
-    (hb1_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 0) (fourSegF1 S b0 b1 cS2 1)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (u - 1))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ u))
-    (hb2_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 1) (fourSegF1 S b0 b1 cS2 2)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n - 1))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n)))
-    (hb3_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 2) (fourSegF1 S b0 b1 cS2 3)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n - 1))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n)))
-    (hbS_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 (S - 1)) (fourSegF1 S b0 b1 cS2 S)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 0)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 1))
-    (hbS1_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 S) (fourSegF1 S b0 b1 cS2 (S + 1))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ u)
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (u + 1)))
-    (hbS2_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 (S + 1)) (fourSegF1 S b0 b1 cS2 (S + 2))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n + 1)))
-    (hbS3_v : ValidFourTuple (fourSegF1 S b0 b1 cS2 (S + 2)) (fourSegF1 S b0 b1 cS2 (S + 3))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n))
-      (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n + 1))) :
+    (hge4 : ∀ m, (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val ≥ 4 → m = 0 ∨ m = u)
+    (hb0_v : Valid4Tuple (seg4F1 S b0 b1 cS2 (n - 1)) (seg4F1 S b0 b1 cS2 0)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (n - 1))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 0))
+    (hb1_v : Valid4Tuple (seg4F1 S b0 b1 cS2 0) (seg4F1 S b0 b1 cS2 1)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (u - 1))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ u))
+    (hb2_v : Valid4Tuple (seg4F1 S b0 b1 cS2 1) (seg4F1 S b0 b1 cS2 2)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n - 1))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n)))
+    (hb3_v : Valid4Tuple (seg4F1 S b0 b1 cS2 2) (seg4F1 S b0 b1 cS2 3)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n - 1))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n)))
+    (hbS_v : Valid4Tuple (seg4F1 S b0 b1 cS2 (S - 1)) (seg4F1 S b0 b1 cS2 S)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 0)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 1))
+    (hbS1_v : Valid4Tuple (seg4F1 S b0 b1 cS2 S) (seg4F1 S b0 b1 cS2 (S + 1))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ u)
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (u + 1)))
+    (hbS2_v : Valid4Tuple (seg4F1 S b0 b1 cS2 (S + 1)) (seg4F1 S b0 b1 cS2 (S + 2))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 2) % n + 1)))
+    (hbS3_v : Valid4Tuple (seg4F1 S b0 b1 cS2 (S + 2)) (seg4F1 S b0 b1 cS2 (S + 3))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n))
+      (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * 3) % n + 1))) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
-  let f₁ : Fin n → Fin 6 := fun v => fourSegF1 S b0 b1 cS2 v.val
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+  let f₁ : Fin n → Fin 6 := fun v => seg4F1 S b0 b1 cS2 v.val
   let fS : Fin n → Fin 6 := fun v =>
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * v.val) % n)
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * v.val) % n)
   have hm0 : (u * 0) % n = 0 := by simp
   have hm1 : (u * 1) % n = u := by rw [mul_one, Nat.mod_eq_of_lt hun]
   have hmS : (u * S) % n = 1 := by rw [mul_comm, hSu]
@@ -489,7 +489,7 @@ private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
   have hmS2 : (u * (S + 2)) % n = (u * 2) % n + 1 := hk2.2.2
   have hmS3 : (u * (S + 3)) % n = (u * 3) % n + 1 := hk3.2.2
   have hvalid : ∀ v : Fin n,
-      ValidFourTuple
+      Valid4Tuple
         (f₁ ⟨(v.val + n - 1) % n, Nat.mod_lt _ (NeZero.pos n)⟩)
         (f₁ v)
         (fS ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩)
@@ -550,23 +550,23 @@ private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
                       · exact hxS3 (mul_u_mod_inj hSu hx (by omega)
                           (by rw [← hm_def] at *; omega))
                     simp only [hx0, hm_ne0, ↓reduceIte]
-                    have hf1 := fourSegF1_bulk b0 b1 cS2 hx0 hx1 hx2 hx3 hxS hxS1 hxS2 hxS3
-                    have hfS := fourSegFSM_bulk hp₁ hp₁₂ hp₂₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ hm_ne0 hm_ne1
+                    have hf1 := seg4F1_bulk b0 b1 cS2 hx0 hx1 hx2 hx3 hxS hxS1 hxS2 hxS3
+                    have hfS := seg4FSM_bulk hp₁ hp₁₂ hp₂₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ hm_ne0 hm_ne1
                       (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-                    exact validFourTuple_bulk_pair hf1.1 hf1.2.1 hfS.1 hfS.2.1
+                    exact valid4Tuple_bulk_pair hf1.1 hf1.2.1 hfS.1 hfS.2.1
                       hf1.2.2.1 hf1.2.2.2.1 hfS.2.2.1 hfS.2.2.2.1 hf1.2.2.2.2 hfS.2.2.2.2
-  rcases exists_isKEcdColoring_three_circulantOneS_wide hodd (by omega) (by omega) f₁ fS hvalid with
+  rcases exists_isKEcdColoring_3_circulant1S_wide hodd (by omega) (by omega) f₁ fS hvalid with
     ⟨F, hcol, hsupp⟩
   refine ⟨F, hcol, ?_⟩
   let Q : Finset (ZMod n) :=
     {((0 : ℕ) : ZMod n), ((1 : ℕ) : ZMod n), (S : ZMod n), ((S + 1 : ℕ) : ZMod n)}
-  have hsub : classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3) ⊆ Q := by
+  have hsub : classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3) ⊆ Q := by
     intro v hv
     rw [hsupp v] at hv
     simp only [Q, Finset.mem_insert, Finset.mem_singleton]
     have hvlt : v.val < n := v.val_lt
     have hfS_ge4 : ∀ x : ℕ, x < n →
-        (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * x) % n)).val ≥ 4 →
+        (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ ((u * x) % n)).val ≥ 4 →
         x = 0 ∨ x = 1 := by
       intro x hx hge
       rcases hge4 _ hge with h0 | hu
@@ -574,14 +574,14 @@ private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
       · right; exact mul_u_mod_inj hSu hx (by omega) (hu.trans hm1.symm)
     dsimp only [f₁, fS] at hv
     rcases hv with h1 | h2 | h3 | h4
-    · have hp := fourSegF1_ge_four hcS2 h1
+    · have hp := seg4F1_ge_4 hcS2 h1
       rw [sub_one_mod_nat hvlt] at hp
       split_ifs at hp with hz
       · omega
       · rcases hp with hp | hp
         · right; left; exact zmod_eq_cast_of_val (by omega)
         · right; right; right; exact zmod_eq_cast_of_val (by omega)
-    · rcases fourSegF1_ge_four hcS2 h2 with h | h
+    · rcases seg4F1_ge_4 hcS2 h2 with h | h
       · left; exact zmod_eq_cast_of_val h
       · right; right; left; exact zmod_eq_cast_of_val h
     · have hp := hfS_ge4 _ (Nat.mod_lt _ (NeZero.pos n)) h3
@@ -594,7 +594,7 @@ private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
     · rcases hfS_ge4 _ hvlt h4 with h | h
       · left; exact zmod_eq_cast_of_val h
       · right; left; exact zmod_eq_cast_of_val h
-  calc (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card
+  calc (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card
       ≤ Q.card := Finset.card_le_card hsub
     _ ≤ 4 := by
         dsimp only [Q]
@@ -603,11 +603,11 @@ private lemma fourSegSingleQuadColoring {n S u p₁ p₂ p₃ : ℕ} [NeZero n]
         refine Nat.add_le_add_right (le_trans (Finset.card_insert_le _ _) ?_) 1
         simp
 
-private lemma fourSegFSM_ge_four_cases {p₁ p₂ p₃ : ℕ} {v₁ v₂ v₃ : Fin 6}
+private lemma seg4FSM_ge_4_cases {p₁ p₂ p₃ : ℕ} {v₁ v₂ v₃ : Fin 6}
     {s₀ s₁ s₂ s₃ : Bool} {m : ℕ}
-    (h : (fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val ≥ 4) :
+    (h : (seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ m).val ≥ 4) :
     m = 0 ∨ (v₁.val ≥ 4 ∧ m = p₁) ∨ (v₂.val ≥ 4 ∧ m = p₂) ∨ (v₃.val ≥ 4 ∧ m = p₃) := by
-  unfold fourSegFSM altOneThree at h
+  unfold seg4FSM alt13 at h
   by_cases hm0 : m = 0
   · exact Or.inl hm0
   · simp only [hm0, ↓reduceIte] at h
@@ -632,88 +632,88 @@ private lemma fourSegFSM_ge_four_cases {p₁ p₂ p₃ : ℕ} {v₁ v₂ v₃ : 
               · simp only [heq3, ↓reduceIte] at h
                 cases s₃ <;> split_ifs at h <;> exfalso <;> simp_all
 
-private lemma fourSegFSM_zero (p₁ p₂ p₃ : ℕ) (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 0 = 5 := by
-  unfold fourSegFSM; simp
+private lemma seg4FSM_0 (p₁ p₂ p₃ : ℕ) (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 0 = 5 := by
+  unfold seg4FSM; simp
 
-private lemma fourSegFSM_one {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁)
+private lemma seg4FSM_1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 1 = (if s₀ then 3 else 1) := by
-  unfold fourSegFSM altOneThree
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ 1 = (if s₀ then 3 else 1) := by
+  unfold seg4FSM alt13
   simp only [show (1 : ℕ) ≠ 0 by omega, hp₁, ↓reduceIte, Nat.sub_self, Nat.zero_mod]
 
-private lemma fourSegFSM_pred_p1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁)
+private lemma seg4FSM_pred_p1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₁ - 1) = altOneThree s₀ (p₁ - 2) := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₁ - 1) = alt13 s₀ (p₁ - 2) := by
+  unfold seg4FSM
   simp only [show p₁ - 1 ≠ 0 by omega, show p₁ - 1 < p₁ by omega, ↓reduceIte,
     show p₁ - 1 - 1 = p₁ - 2 by omega]
 
-private lemma fourSegFSM_p1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁)
+private lemma seg4FSM_p1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ p₁ = v₁ := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ p₁ = v₁ := by
+  unfold seg4FSM
   simp only [show p₁ ≠ 0 by omega, show ¬ (p₁ < p₁) by omega, ↓reduceIte]
 
-private lemma fourSegFSM_succ_p1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_succ_p1 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₁ + 1) = (if s₁ then 3 else 1) := by
-  unfold fourSegFSM altOneThree
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₁ + 1) = (if s₁ then 3 else 1) := by
+  unfold seg4FSM alt13
   simp only [show p₁ + 1 ≠ 0 by omega, show ¬ (p₁ + 1 < p₁) by omega,
     show p₁ + 1 ≠ p₁ by omega, hp₁₂, ↓reduceIte, Nat.sub_self, Nat.zero_mod]
 
-private lemma fourSegFSM_pred_p2 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_pred_p2 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₂ - 1) = altOneThree s₁ (p₂ - (p₁ + 2)) := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₂ - 1) = alt13 s₁ (p₂ - (p₁ + 2)) := by
+  unfold seg4FSM
   simp only [show p₂ - 1 ≠ 0 by omega, show ¬ (p₂ - 1 < p₁) by omega,
     show p₂ - 1 ≠ p₁ by omega, show p₂ - 1 < p₂ by omega, ↓reduceIte,
     show p₂ - 1 - (p₁ + 1) = p₂ - (p₁ + 2) by omega]
 
-private lemma fourSegFSM_p2 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_p2 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ p₂ = v₂ := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ p₂ = v₂ := by
+  unfold seg4FSM
   simp only [show p₂ ≠ 0 by omega, show ¬ (p₂ < p₁) by omega, show p₂ ≠ p₁ by omega,
     show ¬ (p₂ < p₂) by omega, ↓reduceIte]
 
-private lemma fourSegFSM_succ_p2 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_succ_p2 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (hp₂₃ : p₂ + 1 < p₃) (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₂ + 1) = (if s₂ then 3 else 1) := by
-  unfold fourSegFSM altOneThree
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₂ + 1) = (if s₂ then 3 else 1) := by
+  unfold seg4FSM alt13
   simp only [show p₂ + 1 ≠ 0 by omega, show ¬ (p₂ + 1 < p₁) by omega,
     show p₂ + 1 ≠ p₁ by omega, show ¬ (p₂ + 1 < p₂) by omega, show p₂ + 1 ≠ p₂ by omega,
     hp₂₃, ↓reduceIte, Nat.sub_self, Nat.zero_mod]
 
-private lemma fourSegFSM_pred_p3 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_pred_p3 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (hp₂₃ : p₂ + 1 < p₃) (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₃ - 1) = altOneThree s₂ (p₃ - (p₂ + 2)) := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₃ - 1) = alt13 s₂ (p₃ - (p₂ + 2)) := by
+  unfold seg4FSM
   simp only [show p₃ - 1 ≠ 0 by omega, show ¬ (p₃ - 1 < p₁) by omega,
     show p₃ - 1 ≠ p₁ by omega, show ¬ (p₃ - 1 < p₂) by omega, show p₃ - 1 ≠ p₂ by omega,
     show p₃ - 1 < p₃ by omega, ↓reduceIte, show p₃ - 1 - (p₂ + 1) = p₃ - (p₂ + 2) by omega]
 
-private lemma fourSegFSM_p3 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_p3 {p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (hp₂₃ : p₂ + 1 < p₃) (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ p₃ = v₃ := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ p₃ = v₃ := by
+  unfold seg4FSM
   simp only [show p₃ ≠ 0 by omega, show ¬ (p₃ < p₁) by omega, show p₃ ≠ p₁ by omega,
     show ¬ (p₃ < p₂) by omega, show p₃ ≠ p₂ by omega, show ¬ (p₃ < p₃) by omega, ↓reduceIte]
 
-private lemma fourSegFSM_succ_p3 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_succ_p3 {p₁ p₂ p₃ : ℕ} (_hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (hp₂₃ : p₂ + 1 < p₃) (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₃ + 1) = (if s₃ then 3 else 1) := by
-  unfold fourSegFSM altOneThree
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (p₃ + 1) = (if s₃ then 3 else 1) := by
+  unfold seg4FSM alt13
   simp only [show p₃ + 1 ≠ 0 by omega, show ¬ (p₃ + 1 < p₁) by omega,
     show p₃ + 1 ≠ p₁ by omega, show ¬ (p₃ + 1 < p₂) by omega, show p₃ + 1 ≠ p₂ by omega,
     show ¬ (p₃ + 1 < p₃) by omega, show p₃ + 1 ≠ p₃ by omega, ↓reduceIte,
     Nat.sub_self, Nat.zero_mod]
 
-private lemma fourSegFSM_last {n p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
+private lemma seg4FSM_last {n p₁ p₂ p₃ : ℕ} (hp₁ : 1 < p₁) (hp₁₂ : p₁ + 1 < p₂)
     (hp₂₃ : p₂ + 1 < p₃) (hp₃n : p₃ + 1 < n)
     (v₁ v₂ v₃ : Fin 6) (s₀ s₁ s₂ s₃ : Bool) :
-    fourSegFSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (n - 1) = altOneThree s₃ (n - (p₃ + 2)) := by
-  unfold fourSegFSM
+    seg4FSM p₁ p₂ p₃ v₁ v₂ v₃ s₀ s₁ s₂ s₃ (n - 1) = alt13 s₃ (n - (p₃ + 2)) := by
+  unfold seg4FSM
   simp only [show n - 1 ≠ 0 by omega, show ¬ (n - 1 < p₁) by omega,
     show n - 1 ≠ p₁ by omega, show ¬ (n - 1 < p₂) by omega, show n - 1 ≠ p₂ by omega,
     show ¬ (n - 1 < p₃) by omega, show n - 1 ≠ p₃ by omega, ↓reduceIte,
@@ -765,21 +765,21 @@ private lemma mod_orbit_nonadjacent {n S u : ℕ}
     have := (hbnd 3 (by omega) (by omega)).1
     omega
 
-private lemma altOneThree_even (s : Bool) {t : ℕ} (h : t % 2 = 0) :
-    altOneThree s t = (if s then 3 else 1) := by
-  unfold altOneThree; simp only [h, ↓reduceIte]
+private lemma alt13_even (s : Bool) {t : ℕ} (h : t % 2 = 0) :
+    alt13 s t = (if s then 3 else 1) := by
+  unfold alt13; simp only [h, ↓reduceIte]
 
-private lemma altOneThree_odd (s : Bool) {t : ℕ} (h : t % 2 = 1) :
-    altOneThree s t = (if s then 1 else 3) := by
-  unfold altOneThree; simp only [show ¬ (t % 2 = 0) by omega, ↓reduceIte]
+private lemma alt13_odd (s : Bool) {t : ℕ} (h : t % 2 = 1) :
+    alt13 s t = (if s then 1 else 3) := by
+  unfold alt13; simp only [show ¬ (t % 2 = 0) by omega, ↓reduceIte]
 
 private lemma evenStep_oddInv_regime1 {n S u : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 9 ≤ n) (hS4 : 4 ≤ S) (hSn5 : S ≤ n - 5) (hSev : S % 2 = 0)
     (hu0 : 0 < u) (hun : u < n) (huod : u % 2 = 1) (hSu : (S * u) % n = 1)
     (h3u : 3 * u < n) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   rcases hodd with ⟨kn, hkn⟩
   rcases mod_orbit_nonadjacent hn hS4 hSn5 hu0 hun hSu with ⟨hbnd, _, _⟩
   have hk2 : (u * 2) % n = 2 * u := by rw [mul_comm, Nat.mod_eq_of_lt (by omega)]
@@ -788,57 +788,57 @@ private lemma evenStep_oddInv_regime1 {n S u : ℕ} [NeZero n]
   have hp12 : u + 1 < 2 * u := by omega
   have hp23 : 2 * u + 1 < 3 * u := by omega
   have hp3n : 3 * u + 1 < n := by have := (hbnd 3 (by omega) (by omega)).2; rwa [hk3] at this
-  refine fourSegSingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
+  refine seg4SingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
     false true 3 5 2 0 true false false false (by decide)
     (fun m => by rw [hk2, hk3])
     (fun m hm => by
-      rcases fourSegFSM_ge_four_cases hm with rfl | ⟨_, rfl⟩ | ⟨h2, _⟩ | ⟨h3, _⟩
+      rcases seg4FSM_ge_4_cases hm with rfl | ⟨_, rfl⟩ | ⟨h2, _⟩ | ⟨h3, _⟩
       · exact Or.inl rfl
       · exact Or.inr rfl
       · exfalso; exact absurd h2 (by decide)
       · exfalso; exact absurd h3 (by decide))
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · refine validFourTuple_const 0 4 1 5
-      (fourSegF1_last (by omega) hS4 hSn5 hSev _ _ _) (fourSegF1_zero _ _ _ _)
-      ((fourSegFSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (altOneThree_even _ (by omega)))
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 0 1 5
-      (fourSegF1_zero _ _ _ _) (fourSegF1_one hS4 _ _ _)
-      ((fourSegFSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 0 4 1 5
+      (seg4F1_last (by omega) hS4 hSn5 hSev _ _ _) (seg4F1_0 _ _ _ _)
+      ((seg4FSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (alt13_even _ (by omega)))
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 0 1 5
+      (seg4F1_0 _ _ _ _) (seg4F1_1 hS4 _ _ _)
+      ((seg4FSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 0 1 3 2
-      (fourSegF1_one hS4 _ _ _) (fourSegF1_two hS4 _ _ _)
-      ((fourSegFSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 0 1 3 2
+      (seg4F1_1 hS4 _ _ _) (seg4F1_2 hS4 _ _ _)
+      ((seg4FSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 1 2 3 0
-      (fourSegF1_two hS4 _ _ _) (fourSegF1_three hS4 _ _ _)
-      ((fourSegFSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 2 4 5 3
-      (fourSegF1_pred_S hS4 hSev _ _ _) (fourSegF1_S _ _ _ _)
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _) (fourSegFSM_one hp1 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 0 5 1
-      (fourSegF1_S _ _ _ _) (fourSegF1_S_add_one hS4 _ _ _)
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _) (fourSegFSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 1 2 3 0
+      (seg4F1_2 hS4 _ _ _) (seg4F1_3 hS4 _ _ _)
+      ((seg4FSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 2 4 5 3
+      (seg4F1_pred_S hS4 hSev _ _ _) (seg4F1_S _ _ _ _)
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _) (seg4FSM_1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 0 5 1
+      (seg4F1_S _ _ _ _) (seg4F1_S_add_1 hS4 _ _ _)
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _) (seg4FSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 0 3 2 1
-      (fourSegF1_S_add_one hS4 _ _ _) (fourSegF1_S_add_two hS4 _ _ _)
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _) (fourSegFSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 0 3 2 1
+      (seg4F1_S_add_1 hS4 _ _ _) (seg4F1_S_add_2 hS4 _ _ _)
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _) (seg4FSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 3 2 0 1
-      (fourSegF1_S_add_two hS4 _ _ _) (fourSegF1_S_add_three hS4 _ _ _)
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
-      (fourSegFSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 3 2 0 1
+      (seg4F1_S_add_2 hS4 _ _ _) (seg4F1_S_add_3 hS4 _ _ _)
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+      (seg4FSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
 
 private lemma evenStep_oddInv_regime2 {n S u : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 9 ≤ n) (hS4 : 4 ≤ S) (hSn5 : S ≤ n - 5) (hSev : S % 2 = 0)
     (hu0 : 0 < u) (hun : u < n) (huod : u % 2 = 1) (hSu : (S * u) % n = 1)
     (h2u : 2 * u < n) (h3u : n < 3 * u) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   rcases hodd with ⟨kn, hkn⟩
   rcases mod_orbit_nonadjacent hn hS4 hSn5 hu0 hun hSu with ⟨hbnd, hnadj, _⟩
   have hk1 : (u * 1) % n = u := by rw [mul_one, Nat.mod_eq_of_lt hun]
@@ -852,57 +852,57 @@ private lemma evenStep_oddInv_regime2 {n S u : ℕ} [NeZero n]
   have hp12 : (3 * u - n) + 1 < u := by omega
   have hp23 : u + 1 < 2 * u := by omega
   have hp3n : 2 * u + 1 < n := by have := (hbnd 2 (by omega) (by omega)).2; rwa [hk2] at this
-  refine fourSegSingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
+  refine seg4SingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
     false true 1 0 5 2 true true false true (by decide)
     (fun m => by rw [hk2, hk3]; tauto)
     (fun m hm => by
-      rcases fourSegFSM_ge_four_cases hm with rfl | ⟨h1, _⟩ | ⟨_, rfl⟩ | ⟨h3, _⟩
+      rcases seg4FSM_ge_4_cases hm with rfl | ⟨h1, _⟩ | ⟨_, rfl⟩ | ⟨h3, _⟩
       · exact Or.inl rfl
       · exfalso; exact absurd h1 (by decide)
       · exact Or.inr rfl
       · exfalso; exact absurd h3 (by decide))
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · refine validFourTuple_const 0 4 1 5
-      (fourSegF1_last (by omega) hS4 hSn5 hSev _ _ _) (fourSegF1_zero _ _ _ _)
-      ((fourSegFSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 0 1 5
-      (fourSegF1_zero _ _ _ _) (fourSegF1_one hS4 _ _ _)
-      ((fourSegFSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 0 4 1 5
+      (seg4F1_last (by omega) hS4 hSn5 hSev _ _ _) (seg4F1_0 _ _ _ _)
+      ((seg4FSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 0 1 5
+      (seg4F1_0 _ _ _ _) (seg4F1_1 hS4 _ _ _)
+      ((seg4FSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 0 1 3 2
-      (fourSegF1_one hS4 _ _ _) (fourSegF1_two hS4 _ _ _)
-      ((fourSegFSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 0 1 3 2
+      (seg4F1_1 hS4 _ _ _) (seg4F1_2 hS4 _ _ _)
+      ((seg4FSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 1 2 3 0
-      (fourSegF1_two hS4 _ _ _) (fourSegF1_three hS4 _ _ _)
-      ((fourSegFSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (altOneThree_even _ (by omega)))
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 2 4 5 3
-      (fourSegF1_pred_S hS4 hSev _ _ _) (fourSegF1_S _ _ _ _)
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _) (fourSegFSM_one hp1 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 0 5 1
-      (fourSegF1_S _ _ _ _) (fourSegF1_S_add_one hS4 _ _ _)
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _) (fourSegFSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 1 2 3 0
+      (seg4F1_2 hS4 _ _ _) (seg4F1_3 hS4 _ _ _)
+      ((seg4FSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (alt13_even _ (by omega)))
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 2 4 5 3
+      (seg4F1_pred_S hS4 hSev _ _ _) (seg4F1_S _ _ _ _)
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _) (seg4FSM_1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 0 5 1
+      (seg4F1_S _ _ _ _) (seg4F1_S_add_1 hS4 _ _ _)
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _) (seg4FSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 0 1 2 3
-      (fourSegF1_S_add_one hS4 _ _ _) (fourSegF1_S_add_two hS4 _ _ _)
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
-      (fourSegFSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 0 1 2 3
+      (seg4F1_S_add_1 hS4 _ _ _) (seg4F1_S_add_2 hS4 _ _ _)
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+      (seg4FSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 1 2 0 3
-      (fourSegF1_S_add_two hS4 _ _ _) (fourSegF1_S_add_three hS4 _ _ _)
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _) (fourSegFSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 1 2 0 3
+      (seg4F1_S_add_2 hS4 _ _ _) (seg4F1_S_add_3 hS4 _ _ _)
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _) (seg4FSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
 
 private lemma evenStep_oddInv_regime3 {n S u : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 9 ≤ n) (hS4 : 4 ≤ S) (hSn5 : S ≤ n - 5) (hSev : S % 2 = 0)
     (hu0 : 0 < u) (hun : u < n) (huod : u % 2 = 1) (hSu : (S * u) % n = 1)
     (h2u : n < 2 * u) (h3u : 3 * u < 2 * n) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   rcases hodd with ⟨kn, hkn⟩
   rcases mod_orbit_nonadjacent hn hS4 hSn5 hu0 hun hSu with ⟨hbnd, hnadj, _⟩
   have hk1 : (u * 1) % n = u := by rw [mul_one, Nat.mod_eq_of_lt hun]
@@ -920,57 +920,57 @@ private lemma evenStep_oddInv_regime3 {n S u : ℕ} [NeZero n]
   have hp12 : (2 * u - n) + 1 < u := by omega
   have hp23 : u + 1 < 3 * u - n := by omega
   have hp3n : (3 * u - n) + 1 < n := by have := (hbnd 3 (by omega) (by omega)).2; rwa [hk3] at this
-  refine fourSegSingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
+  refine seg4SingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
     false false 3 2 5 2 false false false false (by decide)
     (fun m => by rw [hk2, hk3]; tauto)
     (fun m hm => by
-      rcases fourSegFSM_ge_four_cases hm with rfl | ⟨h1, _⟩ | ⟨_, rfl⟩ | ⟨h3, _⟩
+      rcases seg4FSM_ge_4_cases hm with rfl | ⟨h1, _⟩ | ⟨_, rfl⟩ | ⟨h3, _⟩
       · exact Or.inl rfl
       · exfalso; exact absurd h1 (by decide)
       · exact Or.inr rfl
       · exfalso; exact absurd h3 (by decide))
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · refine validFourTuple_const 2 4 3 5
-      (fourSegF1_last (by omega) hS4 hSn5 hSev _ _ _) (fourSegF1_zero _ _ _ _)
-      ((fourSegFSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 0 1 5
-      (fourSegF1_zero _ _ _ _) (fourSegF1_one hS4 _ _ _)
-      ((fourSegFSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (altOneThree_even _ (by omega)))
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 2 4 3 5
+      (seg4F1_last (by omega) hS4 hSn5 hSev _ _ _) (seg4F1_0 _ _ _ _)
+      ((seg4FSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 0 1 5
+      (seg4F1_0 _ _ _ _) (seg4F1_1 hS4 _ _ _)
+      ((seg4FSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (alt13_even _ (by omega)))
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 0 1 3 2
-      (fourSegF1_one hS4 _ _ _) (fourSegF1_two hS4 _ _ _)
-      ((fourSegFSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 0 1 3 2
+      (seg4F1_1 hS4 _ _ _) (seg4F1_2 hS4 _ _ _)
+      ((seg4FSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 1 0 3 2
-      (fourSegF1_two hS4 _ _ _) (fourSegF1_three hS4 _ _ _)
-      ((fourSegFSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 0 4 5 1
-      (fourSegF1_pred_S hS4 hSev _ _ _) (fourSegF1_S _ _ _ _)
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _) (fourSegFSM_one hp1 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 0 5 1
-      (fourSegF1_S _ _ _ _) (fourSegF1_S_add_one hS4 _ _ _)
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _) (fourSegFSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 1 0 3 2
+      (seg4F1_2 hS4 _ _ _) (seg4F1_3 hS4 _ _ _)
+      ((seg4FSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 0 4 5 1
+      (seg4F1_pred_S hS4 hSev _ _ _) (seg4F1_S _ _ _ _)
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _) (seg4FSM_1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 0 5 1
+      (seg4F1_S _ _ _ _) (seg4F1_S_add_1 hS4 _ _ _)
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _) (seg4FSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 0 3 2 1
-      (fourSegF1_S_add_one hS4 _ _ _) (fourSegF1_S_add_two hS4 _ _ _)
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _) (fourSegFSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 0 3 2 1
+      (seg4F1_S_add_1 hS4 _ _ _) (seg4F1_S_add_2 hS4 _ _ _)
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _) (seg4FSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 3 0 2 1
-      (fourSegF1_S_add_two hS4 _ _ _) (fourSegF1_S_add_three hS4 _ _ _)
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
-      (fourSegFSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 3 0 2 1
+      (seg4F1_S_add_2 hS4 _ _ _) (seg4F1_S_add_3 hS4 _ _ _)
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+      (seg4FSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
 
 private lemma evenStep_oddInv_regime4 {n S u : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 9 ≤ n) (hS4 : 4 ≤ S) (hSn5 : S ≤ n - 5) (hSev : S % 2 = 0)
     (hu0 : 0 < u) (hun : u < n) (huod : u % 2 = 1) (hSu : (S * u) % n = 1)
     (h3u : 2 * n < 3 * u) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   rcases hodd with ⟨kn, hkn⟩
   rcases mod_orbit_nonadjacent hn hS4 hSn5 hu0 hun hSu with ⟨hbnd, hnadj, _⟩
   have hk1 : (u * 1) % n = u := by rw [mul_one, Nat.mod_eq_of_lt hun]
@@ -989,59 +989,59 @@ private lemma evenStep_oddInv_regime4 {n S u : ℕ} [NeZero n]
   have hp12 : (3 * u - 2 * n) + 1 < 2 * u - n := by omega
   have hp23 : (2 * u - n) + 1 < u := by omega
   have hp3n : u + 1 < n := by have := (hbnd 1 (by omega) (by omega)).2; rwa [hk1] at this
-  refine fourSegSingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
+  refine seg4SingleQuadColoring ⟨kn, hkn⟩ hS4 hSn5 hu0 hun hSu hp1 hp12 hp23 hp3n
     true false 1 2 0 5 false true true true (by decide)
     (fun m => by rw [hk2, hk3]; tauto)
     (fun m hm => by
-      rcases fourSegFSM_ge_four_cases hm with rfl | ⟨h1, _⟩ | ⟨h2, _⟩ | ⟨_, rfl⟩
+      rcases seg4FSM_ge_4_cases hm with rfl | ⟨h1, _⟩ | ⟨h2, _⟩ | ⟨_, rfl⟩
       · exact Or.inl rfl
       · exfalso; exact absurd h1 (by decide)
       · exfalso; exact absurd h2 (by decide)
       · exact Or.inr rfl)
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
-  · refine validFourTuple_const 2 4 3 5
-      (fourSegF1_last (by omega) hS4 hSn5 hSev _ _ _) (fourSegF1_zero _ _ _ _)
-      ((fourSegFSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (altOneThree_even _ (by omega)))
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 2 3 5
-      (fourSegF1_zero _ _ _ _) (fourSegF1_one hS4 _ _ _)
-      ((fourSegFSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (altOneThree_even _ (by omega)))
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 2 4 3 5
+      (seg4F1_last (by omega) hS4 hSn5 hSev _ _ _) (seg4F1_0 _ _ _ _)
+      ((seg4FSM_last hp1 hp12 hp23 hp3n _ _ _ _ _ _ _).trans (alt13_even _ (by omega)))
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 2 3 5
+      (seg4F1_0 _ _ _ _) (seg4F1_1 hS4 _ _ _)
+      ((seg4FSM_pred_p3 hp1 hp12 hp23 _ _ _ _ _ _ _).trans (alt13_even _ (by omega)))
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 2 1 3 0
-      (fourSegF1_one hS4 _ _ _) (fourSegF1_two hS4 _ _ _)
-      ((fourSegFSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (altOneThree_even _ (by omega)))
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 2 1 3 0
+      (seg4F1_1 hS4 _ _ _) (seg4F1_2 hS4 _ _ _)
+      ((seg4FSM_pred_p2 hp1 hp12 _ _ _ _ _ _ _).trans (alt13_even _ (by omega)))
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 1 0 3 2
-      (fourSegF1_two hS4 _ _ _) (fourSegF1_three hS4 _ _ _)
-      ((fourSegFSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (altOneThree_odd _ (by omega)))
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 0 4 5 1
-      (fourSegF1_pred_S hS4 hSev _ _ _) (fourSegF1_S _ _ _ _)
-      (fourSegFSM_zero _ _ _ _ _ _ _ _ _ _) (fourSegFSM_one hp1 _ _ _ _ _ _ _)
-  · refine validFourTuple_const 4 2 5 3
-      (fourSegF1_S _ _ _ _) (fourSegF1_S_add_one hS4 _ _ _)
-      (fourSegFSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
-      (fourSegFSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 1 0 3 2
+      (seg4F1_2 hS4 _ _ _) (seg4F1_3 hS4 _ _ _)
+      ((seg4FSM_pred_p1 hp1 _ _ _ _ _ _ _).trans (alt13_odd _ (by omega)))
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 0 4 5 1
+      (seg4F1_pred_S hS4 hSev _ _ _) (seg4F1_S _ _ _ _)
+      (seg4FSM_0 _ _ _ _ _ _ _ _ _ _) (seg4FSM_1 hp1 _ _ _ _ _ _ _)
+  · refine valid4Tuple_const 4 2 5 3
+      (seg4F1_S _ _ _ _) (seg4F1_S_add_1 hS4 _ _ _)
+      (seg4FSM_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
+      (seg4FSM_succ_p3 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk2]
-    refine validFourTuple_const 2 1 0 3
-      (fourSegF1_S_add_one hS4 _ _ _) (fourSegF1_S_add_two hS4 _ _ _)
-      (fourSegFSM_p2 hp1 hp12 _ _ _ _ _ _ _) (fourSegFSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 2 1 0 3
+      (seg4F1_S_add_1 hS4 _ _ _) (seg4F1_S_add_2 hS4 _ _ _)
+      (seg4FSM_p2 hp1 hp12 _ _ _ _ _ _ _) (seg4FSM_succ_p2 hp1 hp12 hp23 _ _ _ _ _ _ _)
   · rw [hk3]
-    refine validFourTuple_const 1 0 2 3
-      (fourSegF1_S_add_two hS4 _ _ _) (fourSegF1_S_add_three hS4 _ _ _)
-      (fourSegFSM_p1 hp1 _ _ _ _ _ _ _) (fourSegFSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
+    refine valid4Tuple_const 1 0 2 3
+      (seg4F1_S_add_2 hS4 _ _ _) (seg4F1_S_add_3 hS4 _ _ _)
+      (seg4FSM_p1 hp1 _ _ _ _ _ _ _) (seg4FSM_succ_p1 hp1 hp12 _ _ _ _ _ _ _)
 
 /-- Every normalized opposite-parity invertible circulant `C_n(1, S)` of odd order `n ≥ 9`
 with `4 ≤ S ≤ n - 5` even and odd modular inverse `u` admits a local 3-ecd colouring whose
 third colour class has vertex support of cardinality at most `4`. -/
-theorem circulantFour_evenStep_oddInv_hasThreeEcd_support_le_four {n S u : ℕ} [NeZero n]
+theorem circulant4_evenStep_oddInv_has3Ecd_support_le_4 {n S u : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 9 ≤ n) (hS4 : 4 ≤ S) (hSn5 : S ≤ n - 5) (hSev : S % 2 = 0)
     (hu0 : 0 < u) (hun : u < n) (huod : u % 2 = 1) (hSu : (S * u) % n = 1) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   rcases hodd with ⟨kn, hkn⟩
   have h3u_ne_n : 3 * u ≠ n := (mod_orbit_nonadjacent hn hS4 hSn5 hu0 hun hSu).2.2
   rcases (by omega :
@@ -1070,12 +1070,12 @@ private lemma coprime_of_mod_mul_eq_one {n a t : ℕ} (h : (a * t) % n = 1) :
     exact (Nat.dvd_add_right h3).mp (hdiv.symm ▸ h1)
   exact Nat.dvd_one.mp hdvd
 
-theorem circulantFour_one_S_hasThreeEcd_support_le_four {n S : ℕ} [NeZero n]
+theorem circulant4_1_S_has3Ecd_support_le_4 {n S : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n)
     (hS : 2 ≤ S) (h2S : 2 * S < n) (hcop : Nat.Coprime S n) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      (classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      (classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   let uS : (ZMod n)ˣ := ZMod.unitOfCoprime S hcop
   let T : ℕ := (((uS⁻¹ : (ZMod n)ˣ) : ZMod n)).val
   have hTn : T < n := ZMod.val_lt _
@@ -1117,24 +1117,24 @@ theorem circulantFour_one_S_hasThreeEcd_support_le_four {n S : ℕ} [NeZero n]
             have hT'm : T' = 2 * m + 1 := by dsimp only [m, S', T']; omega
             rw [hS'm, hT'm, hnm]; ring
           rw [heq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
-        have hres' := circulantFour_evenStep_oddInv_hasThreeEcd_support_le_four
+        have hres' := circulant4_evenStep_oddInv_has3Ecd_support_le_4
           ⟨kn, hkn⟩ hn9 (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) hS'T'
         have heq_graph :
-            circulantFourZ n ((uS : ZMod n) * ((1 : ℕ) : ZMod n))
-              ((uS : ZMod n) * (S' : ZMod n)) = circulantFour n 1 S := by
+            circulant4Z n ((uS : ZMod n) * ((1 : ℕ) : ZMod n))
+              ((uS : ZMod n) * (S' : ZMod n)) = circulant4 n 1 S := by
           have huS_eq : (uS : ZMod n) = (S : ZMod n) := ZMod.coe_unitOfCoprime S hcop
           have h1 : (uS : ZMod n) * ((1 : ℕ) : ZMod n) = (S : ZMod n) := by
             rw [huS_eq, Nat.cast_one, mul_one]
           have h2 : (uS : ZMod n) * (S' : ZMod n) = -((1 : ℕ) : ZMod n) := by
             rw [huS_eq, hS2, ← Nat.cast_mul, show 2 * S' = n - 1 by omega,
               Nat.cast_sub (by omega : 1 ≤ n), ZMod.natCast_self, zero_sub]
-          rw [h1, h2, circulantFourZ_neg_right, circulantFourZ_symm]
+          rw [h1, h2, circulant4Z_neg_right, circulant4Z_symm]
           rfl
-        let e : circulantFour n 1 S' ≃g circulantFour n 1 S :=
-          (circulantFourZ_mul_unit ((1 : ℕ) : ZMod n) (S' : ZMod n) uS).trans
+        let e : circulant4 n 1 S' ≃g circulant4 n 1 S :=
+          (circulant4Z_mul_unit ((1 : ℕ) : ZMod n) (S' : ZMod n) uS).trans
             (isoOfGraphEq heq_graph)
-        exact exists_threeEcdColoring_support_le_of_iso e hres'
-      · exact circulantFour_evenStep_oddInv_hasThreeEcd_support_le_four
+        exact exists_3EcdColoring_support_le_of_iso e hres'
+      · exact circulant4_evenStep_oddInv_has3Ecd_support_le_4
           ⟨kn, hkn⟩ (by omega) (by omega) (by omega) hSev hT0 hTn hTod hST
     · by_cases h2T : 2 * T < n
       · have hT_ne2 : T ≠ 2 := by
@@ -1142,22 +1142,22 @@ theorem circulantFour_one_S_hasThreeEcd_support_le_four {n S : ℕ} [NeZero n]
           rw [hT2, Nat.mod_eq_of_lt (by omega : S * 2 < n)] at hST
           omega
         have hTS : (T * S) % n = 1 := by rw [mul_comm, hST]
-        have hres' := circulantFour_evenStep_oddInv_hasThreeEcd_support_le_four
+        have hres' := circulant4_evenStep_oddInv_has3Ecd_support_le_4
           ⟨kn, hkn⟩ (by omega) (by omega) (by omega) hTev (by omega) (by omega) hSod hTS
         have heq_graph :
-            circulantFourZ n ((uS : ZMod n) * ((1 : ℕ) : ZMod n))
-              ((uS : ZMod n) * (T : ZMod n)) = circulantFour n 1 S := by
+            circulant4Z n ((uS : ZMod n) * ((1 : ℕ) : ZMod n))
+              ((uS : ZMod n) * (T : ZMod n)) = circulant4 n 1 S := by
           have huS_eq : (uS : ZMod n) = (S : ZMod n) := ZMod.coe_unitOfCoprime S hcop
           have h1 : (uS : ZMod n) * ((1 : ℕ) : ZMod n) = (S : ZMod n) := by
             rw [huS_eq, Nat.cast_one, mul_one]
           have h2 : (uS : ZMod n) * (T : ZMod n) = ((1 : ℕ) : ZMod n) := by
             rw [huS_eq, hST_zmod, Nat.cast_one]
-          rw [h1, h2, circulantFourZ_symm]
+          rw [h1, h2, circulant4Z_symm]
           rfl
-        let e : circulantFour n 1 T ≃g circulantFour n 1 S :=
-          (circulantFourZ_mul_unit ((1 : ℕ) : ZMod n) (T : ZMod n) uS).trans
+        let e : circulant4 n 1 T ≃g circulant4 n 1 S :=
+          (circulant4Z_mul_unit ((1 : ℕ) : ZMod n) (T : ZMod n) uS).trans
             (isoOfGraphEq heq_graph)
-        exact exists_threeEcdColoring_support_le_of_iso e hres'
+        exact exists_3EcdColoring_support_le_of_iso e hres'
       · have hS_ne3 : S ≠ 3 := by
           intro hS3
           subst hS3
@@ -1183,22 +1183,22 @@ theorem circulantFour_one_S_hasThreeEcd_support_le_four {n S : ℕ} [NeZero n]
           rw [ZMod.val_natCast, ← Nat.cast_one, ZMod.val_natCast,
             Nat.mod_eq_of_lt (by omega : 1 < n)] at hval
           exact hval
-        have hres' := circulantFour_evenStep_oddInv_hasThreeEcd_support_le_four
+        have hres' := circulant4_evenStep_oddInv_has3Ecd_support_le_4
           ⟨kn, hkn⟩ (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
           (by omega) hS'u'
-        rwa [show S' = n - S from rfl, circulantFour_neg_right (by omega : S ≤ n)] at hres'
+        rwa [show S' = n - S from rfl, circulant4_neg_right (by omega : S ≤ n)] at hres'
 
 /-- Every connected simple 4-regular circulant `C_n(a, b)` of odd order `n ≥ 7` with both
 generators invertible (`Nat.Coprime a n` and `Nat.Coprime b n`) admits a local 3-ecd colouring
 whose third colour class has vertex support of cardinality at most `4` (sharpening the previous
 bound of `8` to the optimal lower bound `4`). -/
-theorem circulantFour_invertible_hasThreeEcd_support_le_four {n a b : ℕ} [NeZero n]
+theorem circulant4_invertible_has3Ecd_support_le_4 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n)
     (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hca : Nat.Coprime a n) (hcb : Nat.Coprime b n) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   let ua : (ZMod n)ˣ := ZMod.unitOfCoprime a hca
   let ub : (ZMod n)ˣ := ZMod.unitOfCoprime b hcb
   let uq : (ZMod n)ˣ := ua⁻¹ * ub
@@ -1246,13 +1246,13 @@ theorem circulantFour_invertible_hasThreeEcd_support_le_four {n a b : ℕ} [NeZe
           Nat.mod_eq_of_lt (by omega : 1 < n)] at hval
         exact hval
       exact coprime_of_mod_mul_eq_one hmod
-    have hres := circulantFour_one_S_hasThreeEcd_support_le_four ⟨kn, hkn⟩ hn (by omega) hlt hcopS
-    have heq : circulantFourZ n ((ua : ZMod n) * ((1 : ℕ) : ZMod n))
-        ((ua : ZMod n) * (sRaw : ZMod n)) = circulantFour n a b := by
+    have hres := circulant4_1_S_has3Ecd_support_le_4 ⟨kn, hkn⟩ hn (by omega) hlt hcopS
+    have heq : circulant4Z n ((ua : ZMod n) * ((1 : ℕ) : ZMod n))
+        ((ua : ZMod n) * (sRaw : ZMod n)) = circulant4 n a b := by
       rw [Nat.cast_one, mul_one, hua_eq, hsRaw_cast, ← hua_eq, huq_mul]; rfl
-    let e : circulantFour n 1 sRaw ≃g circulantFour n a b :=
-      (circulantFourZ_mul_unit ((1 : ℕ) : ZMod n) (sRaw : ZMod n) ua).trans (isoOfGraphEq heq)
-    exact exists_threeEcdColoring_support_le_of_iso e hres
+    let e : circulant4 n 1 sRaw ≃g circulant4 n a b :=
+      (circulant4Z_mul_unit ((1 : ℕ) : ZMod n) (sRaw : ZMod n) ua).trans (isoOfGraphEq heq)
+    exact exists_3EcdColoring_support_le_of_iso e hres
   · let S : ℕ := n - sRaw
     have hS_cast : (S : ZMod n) = -(uq : ZMod n) := by
       dsimp only [S]
@@ -1267,20 +1267,20 @@ theorem circulantFour_invertible_hasThreeEcd_support_le_four {n a b : ℕ} [NeZe
           Nat.mod_eq_of_lt (by omega : 1 < n)] at hval
         exact hval
       exact coprime_of_mod_mul_eq_one hmod
-    have hres := circulantFour_one_S_hasThreeEcd_support_le_four ⟨kn, hkn⟩ hn
+    have hres := circulant4_1_S_has3Ecd_support_le_4 ⟨kn, hkn⟩ hn
       (by omega) (by omega) hcopS
-    have heq : circulantFourZ n ((ua : ZMod n) * ((1 : ℕ) : ZMod n))
-        ((ua : ZMod n) * (S : ZMod n)) = circulantFour n a b := by
-      rw [Nat.cast_one, mul_one, hS_cast, mul_neg, huq_mul, hua_eq, circulantFourZ_neg_right]; rfl
-    let e : circulantFour n 1 S ≃g circulantFour n a b :=
-      (circulantFourZ_mul_unit ((1 : ℕ) : ZMod n) (S : ZMod n) ua).trans (isoOfGraphEq heq)
-    exact exists_threeEcdColoring_support_le_of_iso e hres
+    have heq : circulant4Z n ((ua : ZMod n) * ((1 : ℕ) : ZMod n))
+        ((ua : ZMod n) * (S : ZMod n)) = circulant4 n a b := by
+      rw [Nat.cast_one, mul_one, hS_cast, mul_neg, huq_mul, hua_eq, circulant4Z_neg_right]; rfl
+    let e : circulant4 n 1 S ≃g circulant4 n a b :=
+      (circulant4Z_mul_unit ((1 : ℕ) : ZMod n) (S : ZMod n) ua).trans (isoOfGraphEq heq)
+    exact exists_3EcdColoring_support_le_of_iso e hres
 
 /-! ### Sharp universal support-`4` theorem for all connected 4-regular odd-order circulants -/
 
 /-- Every colour class `i : Fin 3` of a local 3-ecd colouring `F` on a finite odd-order 4-regular
 simple graph `G` has vertex support of cardinality at least `4`. -/
-theorem odd_order_four_regular_threeEcd_support_ge_four {V : Type*} [Fintype V] [DecidableEq V]
+theorem odd_order_4_regular_3Ecd_support_ge_4 {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hodd : Odd (Fintype.card V))
     (hreg : ∀ v : V, (G.neighborFinset v).card = 4)
     {F : Sym2 V → Fin 6} (hF : IsKEcdColoring G 3 F) (i : Fin 3) :
@@ -1338,7 +1338,7 @@ theorem odd_order_four_regular_threeEcd_support_ge_four {V : Type*} [Fintype V] 
     have hhas2 : HasKEcd G 2 := isKEcdColoring_imp_hasKEcd hF'
     have hub : ecdIndex G ≤ ((2 : ℕ) : ℕ∞) := ecdIndex_le_of_hasKEcd hhas2
     have hlb : ((3 : ℕ) : ℕ∞) ≤ ecdIndex G :=
-      odd_order_two_k_regular_ecdIndex_ge (G := G) (k := 2) (by omega) hodd hreg
+      odd_order_2k_regular_ecdIndex_ge (G := G) (k := 2) (by omega) hodd hreg
     have hle : ((3 : ℕ) : ℕ∞) ≤ ((2 : ℕ) : ℕ∞) := le_trans hlb hub
     exact absurd (Nat.cast_le.mp hle) (by omega)
   rcases hne with ⟨v₀, hv₀⟩
@@ -1390,49 +1390,49 @@ theorem odd_order_four_regular_threeEcd_support_ge_four {V : Type*} [Fintype V] 
 /-- **Universal single-square third-class support theorem** (`gcd` form): every connected simple
 4-regular circulant graph `C_n(a, b)` of odd order `n ≥ 7` admits a local 3-ecd colouring whose
 third colour class has vertex support of cardinality at most `4`. -/
-theorem circulantFour_odd_hasThreeEcd_support_le_four {n a b : ℕ} [NeZero n]
+theorem circulant4_odd_has3Ecd_support_le_4 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   by_cases hinv : Nat.Coprime a n ∧ Nat.Coprime b n
-  · exact circulantFour_invertible_hasThreeEcd_support_le_four hodd hn ha hab hb hinv.1 hinv.2
-  · exact circulantFour_noninvertible_hasThreeEcd_support_le_four hodd ha hab hb hconn hinv
+  · exact circulant4_invertible_has3Ecd_support_le_4 hodd hn ha hab hb hinv.1 hinv.2
+  · exact circulant4_noninvertible_has3Ecd_support_le_4 hodd ha hab hb hconn hinv
 
 /-- **Universal single-square third-class support theorem** (graph-connectivity form, resolving
 `CirculantFourUniversalBoundedSupport` with the sharp constant `B = 4` and Conjecture S):
 every connected simple 4-regular circulant graph `C_n(a, b)` of odd order `n ≥ 7` admits a local
 3-ecd colouring whose third colour class has vertex support of cardinality at most `4`. -/
-theorem circulantFour_odd_connected_hasThreeEcd_support_le_four {n a b : ℕ} [NeZero n]
+theorem circulant4_odd_connected_has3Ecd_support_le_4 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
-    (hconn : (circulantFour n a b).Connected) :
+    (hconn : (circulant4 n a b).Connected) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 :=
-  circulantFour_odd_hasThreeEcd_support_le_four hodd hn ha hab hb
-    ((circulantFour_connected_iff_gcd_eq_one ha hab hb).mp hconn)
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 :=
+  circulant4_odd_has3Ecd_support_le_4 hodd hn ha hab hb
+    ((circulant4_connected_iff_gcd_eq_one ha hab hb).mp hconn)
 
 /-- **Exact optimal third-class support theorem**: every connected simple 4-regular circulant
 graph `C_n(a, b)` of odd order `n ≥ 7` admits a local 3-ecd colouring whose third colour class
 has vertex support of cardinality **equal to `4`** (and no local 3-ecd colouring can achieve
 support strictly smaller than `4`). -/
-theorem circulantFour_odd_connected_hasThreeEcd_support_eq_four {n a b : ℕ} [NeZero n]
+theorem circulant4_odd_connected_has3Ecd_support_eq_4 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
-    (hconn : (circulantFour n a b).Connected) :
+    (hconn : (circulant4 n a b).Connected) :
     (∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card = 4) ∧
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card = 4) ∧
     (∀ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F →
-      4 ≤ (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card) := by
+      IsKEcdColoring (circulant4 n a b) 3 F →
+      4 ≤ (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card) := by
   have hodd_card : Odd (Fintype.card (ZMod n)) := by rw [ZMod.card]; exact hodd
   have hlb : ∀ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F →
-      4 ≤ (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card := fun F hF =>
-    odd_order_four_regular_threeEcd_support_ge_four hodd_card
-      (fun v => circulantFour_regular ha hab hb v) hF (⟨2, by omega⟩ : Fin 3)
-  rcases circulantFour_odd_connected_hasThreeEcd_support_le_four hodd hn ha hab hb hconn with
+      IsKEcdColoring (circulant4 n a b) 3 F →
+      4 ≤ (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card := fun F hF =>
+    odd_order_4_regular_3Ecd_support_ge_4 hodd_card
+      (fun v => circulant4_regular ha hab hb v) hF (⟨2, by omega⟩ : Fin 3)
+  rcases circulant4_odd_connected_has3Ecd_support_le_4 hodd hn ha hab hb hconn with
     ⟨F, hcol, hub⟩
   exact ⟨⟨F, hcol, le_antisymm hub (hlb F hcol)⟩, hlb⟩
 
@@ -1443,37 +1443,37 @@ theorem circulantFour_odd_connected_hasThreeEcd_support_eq_four {n a b : ℕ} [N
 every simple `4r`-regular circulant of odd order `n ≥ 7` with `16 * (r - 1) < n` whose `2r`
 generators partition into `r` pairs `(a t, b t)` each generating a connected 4-regular circulant
 factor has ecd index `2r + 1`. -/
-theorem circulant_four_r_paired_connected_ecdIndex {n r : ℕ} [NeZero n]
+theorem circulant_4r_paired_connected_ecdIndex {n r : ℕ} [NeZero n]
     (hr : 1 ≤ r) (hodd : Odd n) (hn : 7 ≤ n) (hnr : 16 * (r - 1) < n)
     (a b : Fin r → ℕ)
     (hbounds : ∀ t : Fin r, 0 < a t ∧ a t < b t ∧ 2 * b t < n)
     (hdisj : ∀ t₁ t₂ : Fin r, t₁ ≠ t₂ →
       a t₁ ≠ a t₂ ∧ a t₁ ≠ b t₂ ∧ b t₁ ≠ a t₂ ∧ b t₁ ≠ b t₂)
-    (hconn : ∀ t : Fin r, (circulantFour n (a t) (b t)).Connected) :
+    (hconn : ∀ t : Fin r, (circulant4 n (a t) (b t)).Connected) :
     ecdIndex
       (circulantGraph n
         (Finset.univ.biUnion (fun t : Fin r =>
           ({(a t : ZMod n), (b t : ZMod n)} : Finset (ZMod n))))) =
       ((2 * r + 1 : ℕ) : ℕ∞) :=
-  circulant_four_r_paired_small_support_ecdIndex (B := 4) hr hodd
+  circulant_4r_paired_small_support_ecdIndex (B := 4) hr hodd
     (by omega : 4 * 4 * (r - 1) < n) a b hbounds hdisj fun t =>
-      circulantFour_odd_connected_hasThreeEcd_support_le_four hodd hn
+      circulant4_odd_connected_has3Ecd_support_le_4 hodd hn
         (hbounds t).1 (hbounds t).2.1 (hbounds t).2.2 (hconn t)
 
-/-- Generator-list form of `circulant_four_r_paired_connected_ecdIndex`: given an injective list
+/-- Generator-list form of `circulant_4r_paired_connected_ecdIndex`: given an injective list
 `g : Fin (2 * r) → ℕ` of generators in `(0, n / 2)` such that each consecutive pair
 `(g (2 * t), g (2 * t + 1))` generates a connected 4-regular circulant, if `n ≥ 7` is odd and
 `16 * (r - 1) < n`, then the `4r`-regular circulant generated by `g` has ecd index `2r + 1`. -/
-theorem circulant_four_r_gen_list_connected_ecdIndex {n r : ℕ} [NeZero n]
+theorem circulant_4r_gen_list_connected_ecdIndex {n r : ℕ} [NeZero n]
     (hr : 1 ≤ r) (hodd : Odd n) (hn : 7 ≤ n) (hnr : 16 * (r - 1) < n)
     (g : Fin (2 * r) → ℕ)
     (hinj : Function.Injective g)
     (hbounds : ∀ i : Fin (2 * r), 0 < g i ∧ 2 * g i < n)
     (hconn : ∀ t : Fin r,
-      (circulantFour n (g ⟨2 * t.val, by omega⟩) (g ⟨2 * t.val + 1, by omega⟩)).Connected) :
+      (circulant4 n (g ⟨2 * t.val, by omega⟩) (g ⟨2 * t.val + 1, by omega⟩)).Connected) :
     ecdIndex (circulantGraph n (Finset.univ.image (fun i : Fin (2 * r) => (g i : ZMod n)))) =
       ((2 * r + 1 : ℕ) : ℕ∞) := by
-  refine circulant_four_r_gen_list_ecdIndex (B := 4) hr hodd (by omega : 4 * 4 * (r - 1) < n)
+  refine circulant_4r_gen_list_ecdIndex (B := 4) hr hodd (by omega : 4 * 4 * (r - 1) < n)
     g hinj hbounds fun t => ?_
   let g0 := g ⟨2 * t.val, by omega⟩
   let g1 := g ⟨2 * t.val + 1, by omega⟩
@@ -1482,12 +1482,12 @@ theorem circulant_four_r_gen_list_connected_ecdIndex {n r : ℕ} [NeZero n]
   have hb0 := hbounds ⟨2 * t.val, by omega⟩
   have hb1 := hbounds ⟨2 * t.val + 1, by omega⟩
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · exact circulantFour_odd_connected_hasThreeEcd_support_le_four hodd hn
+  · exact circulant4_odd_connected_has3Ecd_support_le_4 hodd hn
       hb0.1 hlt hb1.2 (hconn t)
-  · rw [circulantFour_symm n g0 g1]
-    have hconn' : (circulantFour n g1 g0).Connected := by
-      rw [circulantFour_symm n g1 g0]; exact hconn t
-    exact circulantFour_odd_connected_hasThreeEcd_support_le_four hodd hn
+  · rw [circulant4_symm n g0 g1]
+    have hconn' : (circulant4 n g1 g0).Connected := by
+      rw [circulant4_symm n g1 g0]; exact hconn t
+    exact circulant4_odd_connected_has3Ecd_support_le_4 hodd hn
       hb1.1 hgt hb0.2 hconn'
 
 /-- **Sharpened invertible `4r`-regular circulant ecd-index theorem (`n > 16(r - 1)`)**:
@@ -1495,29 +1495,29 @@ every simple `4r`-regular circulant graph of odd order `n ≥ 7` with `16 * (r -
 `2r` generators are all coprime to `n` has ecd index `2r + 1` (improving the threshold from
 `64 * (r - 1) < n` and Corollary 24's `36 * (r - 1) < n` to `16 * (r - 1) < n` without any
 same-parity restriction). -/
-theorem circulant_four_r_invertible_sixteen_ecdIndex {n r : ℕ} [NeZero n]
+theorem circulant_4r_invertible_16_ecdIndex {n r : ℕ} [NeZero n]
     (hr : 1 ≤ r) (hodd : Odd n) (hn : 7 ≤ n) (hnr : 16 * (r - 1) < n)
     (S : Finset ℕ) (hcard : S.card = 2 * r)
     (hbounds : ∀ x ∈ S, 0 < x ∧ 2 * x < n ∧ Nat.Coprime x n) :
     ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
       ((2 * r + 1 : ℕ) : ℕ∞) := by
-  refine circulant_four_r_finset_ecdIndex (B := 4) hr hodd (by omega : 4 * 4 * (r - 1) < n)
+  refine circulant_4r_finset_ecdIndex (B := 4) hr hodd (by omega : 4 * 4 * (r - 1) < n)
     S hcard (fun x hx => ⟨(hbounds x hx).1, (hbounds x hx).2.1⟩) ?_
   intro a ha b hb hab
-  exact circulantFour_invertible_hasThreeEcd_support_le_four hodd hn
+  exact circulant4_invertible_has3Ecd_support_le_4 hodd hn
     (hbounds a ha).1 hab (hbounds b hb).2.1 (hbounds a ha).2.2 (hbounds b hb).2.2
 
 /-- **Sharpened prime-order `4r`-regular circulant ecd-index theorem (`p > 16(r - 1)`)**:
 every simple `4r`-regular circulant graph of prime order `p ≥ 7` with `16 * (r - 1) < p`
 has ecd index `2r + 1` (covering every prime `p ≥ 17` for `r = 2`). -/
-theorem circulant_four_r_prime_sixteen_ecdIndex {p r : ℕ} [NeZero p]
+theorem circulant_4r_prime_16_ecdIndex {p r : ℕ} [NeZero p]
     (hr : 1 ≤ r) (hp : Nat.Prime p) (hp7 : 7 ≤ p) (hpr : 16 * (r - 1) < p)
     (S : Finset ℕ) (hcard : S.card = 2 * r)
     (hbounds : ∀ x ∈ S, 0 < x ∧ 2 * x < p) :
     ecdIndex (circulantGraph p (S.image (fun x : ℕ => (x : ZMod p)))) =
       ((2 * r + 1 : ℕ) : ℕ∞) := by
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  refine circulant_four_r_invertible_sixteen_ecdIndex hr hodd hp7 hpr S hcard ?_
+  refine circulant_4r_invertible_16_ecdIndex hr hodd hp7 hpr S hcard ?_
   intro x hx
   have hxb := hbounds x hx
   refine ⟨hxb.1, hxb.2, ?_⟩

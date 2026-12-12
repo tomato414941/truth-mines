@@ -7,16 +7,16 @@ namespace TruthMines.WeakTilingSmallIntegerSets
 open scoped BigOperators Classical
 open Polynomial
 
-/-! ## Seven-Point Weak Tiles and the Complete `|A| ≤ 7` Cyclic Theorem -/
+/-! ## 7-Point Weak Tiles and the Complete `|A| ≤ 7` Cyclic Theorem -/
 
 /-- Type `δ` partition (`R_5 + R_2`) of a 7-element set `A` at divisor `s`. -/
-def IsFiveTwoSplit {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
+def IsSplit5_2 {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
   ∃ P₅ Q₂ : Finset (ZMod N),
     Disjoint P₅ Q₂ ∧ P₅ ∪ Q₂ = A ∧
     IsRpBlock 5 s ZMod.val P₅ ∧ IsRpBlock 2 s ZMod.val Q₂
 
 /-- Type `ε` partition (`R_3 + R_2 + R_2`) of a 7-element set `A` at divisor `s`. -/
-def IsThreeTwoTwoSplit {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
+def IsSplit3_2_2 {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
   ∃ T₃ Q₁ Q₂ : Finset (ZMod N),
     Disjoint T₃ Q₁ ∧ Disjoint T₃ Q₂ ∧ Disjoint Q₁ Q₂ ∧
     T₃ ∪ Q₁ ∪ Q₂ = A ∧
@@ -25,18 +25,18 @@ def IsThreeTwoTwoSplit {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
     IsRpBlock 2 s ZMod.val Q₂
 
 /-- Type `ζ` single-block template (`Z_1` or `Z_2`) of a 7-element set `A` at divisor `s`. -/
-def IsSevenTemplateSplit {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
+def IsTemplateSplit7 {N : ℕ} (s : ℕ) (A : Finset (ZMod N)) : Prop :=
   ∃ T : Finset ℕ, (T = templateZ1 ∨ T = templateZ2) ∧ IsTemplate30Block T s ZMod.val A
 
 /-- Exhaustive partition classification for `|A| = 7` at any `s ∈ S_N(A)`. -/
-lemma classify_partition_card_seven {N s : ℕ} {A : Finset (ZMod N)}
+lemma classify_partition_card_7 {N s : ℕ} {A : Finset (ZMod N)}
     (hA7 : A.card = 7) (hs : s ∈ cyclotomicDivisors N A) :
     IsRpBlock 7 s ZMod.val A ∨
-    IsFiveTwoSplit s A ∨
-    IsThreeTwoTwoSplit s A ∨
-    IsSevenTemplateSplit s A := by
+    IsSplit5_2 s A ∨
+    IsSplit3_2_2 s A ∨
+    IsTemplateSplit7 s A := by
   obtain ⟨P, hdisj, hunion, hsum_card, hcls⟩ :=
-    exists_classified_partition_le_seven (by omega) hs
+    exists_classified_partition_le_7 (by omega) hs
   have hB_subA : ∀ B ∈ P, B ⊆ A := fun B hB x hx => by
     rw [← hunion]; exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
   have hB_ge2 : ∀ B ∈ P, 2 ≤ B.card := fun B hB => by
@@ -191,9 +191,9 @@ lemma classify_partition_card_seven {N s : ℕ} {A : Finset (ZMod N)}
       · omega
 
 /-- All Type `δ` (`R_5 + R_2`) divisors share the same `2`-adic valuation. -/
-lemma fiveTwoSplit_not_lt_factorization_two {N s s' : ℕ} {A : Finset (ZMod N)}
+lemma split5_2_not_lt_factorization_2 {N s s' : ℕ} {A : Finset (ZMod N)}
     (hA7 : A.card = 7) (hs : 1 < s) (hs' : 1 < s')
-    (hδ : IsFiveTwoSplit s A) (hδ' : IsFiveTwoSplit s' A) :
+    (hδ : IsSplit5_2 s A) (hδ' : IsSplit5_2 s' A) :
     ¬ (s.factorization 2 < s'.factorization 2) := by
   intro hlt
   obtain ⟨P_s, Q_s, _, hunion_s, hPs, hQs⟩ := hδ
@@ -273,18 +273,18 @@ lemma fiveTwoSplit_not_lt_factorization_two {N s s' : ℕ} {A : Finset (ZMod N)}
   · exact hq12_mod_ne (hbridge q₁ q₂ hq₁Qs hq₂Qs hq12_ne hq₁Q' hq₂P')
   · exact hq12_mod_ne (hQs'_mod q₁ hq₁Q' q₂ hq₂Q')
 
-lemma fiveTwoSplit_factorization_two_eq {N s s' : ℕ} {A : Finset (ZMod N)}
+lemma split5_2_factorization_2_eq {N s s' : ℕ} {A : Finset (ZMod N)}
     (hA7 : A.card = 7) (hs : 1 < s) (hs' : 1 < s')
-    (hδ : IsFiveTwoSplit s A) (hδ' : IsFiveTwoSplit s' A) :
+    (hδ : IsSplit5_2 s A) (hδ' : IsSplit5_2 s' A) :
     s.factorization 2 = s'.factorization 2 := by
-  have h1 := fiveTwoSplit_not_lt_factorization_two hA7 hs hs' hδ hδ'
-  have h2 := fiveTwoSplit_not_lt_factorization_two hA7 hs' hs hδ' hδ
+  have h1 := split5_2_not_lt_factorization_2 hA7 hs hs' hδ hδ'
+  have h2 := split5_2_not_lt_factorization_2 hA7 hs' hs hδ' hδ
   omega
 
 /-- All Type `ε` (`R_3 + R_2 + R_2`) divisors share the same `3`-adic valuation. -/
-lemma threeTwoTwoSplit_not_lt_factorization_three {N s s' : ℕ} {A : Finset (ZMod N)}
+lemma split3_2_2_not_lt_factorization_3 {N s s' : ℕ} {A : Finset (ZMod N)}
     (hs : 1 < s) (hs' : 1 < s')
-    (hε : IsThreeTwoTwoSplit s A) (hε' : IsThreeTwoTwoSplit s' A) :
+    (hε : IsSplit3_2_2 s A) (hε' : IsSplit3_2_2 s' A) :
     ¬ (s.factorization 3 < s'.factorization 3) := by
   intro hlt
   obtain ⟨T_s, Q₁, Q₂, hdT1, hdT2, hd12, hunion_s, hTs, hQ1, hQ2⟩ := hε
@@ -422,17 +422,17 @@ lemma threeTwoTwoSplit_not_lt_factorization_three {N s s' : ℕ} {A : Finset (ZM
   rcases pair_filt_even Q₂ hQ2.2.2.1 hf_Q2 with hq2_0 | hq2_2 <;>
   omega
 
-lemma threeTwoTwoSplit_factorization_three_eq {N s s' : ℕ} {A : Finset (ZMod N)}
+lemma split3_2_2_factorization_3_eq {N s s' : ℕ} {A : Finset (ZMod N)}
     (hs : 1 < s) (hs' : 1 < s')
-    (hε : IsThreeTwoTwoSplit s A) (hε' : IsThreeTwoTwoSplit s' A) :
+    (hε : IsSplit3_2_2 s A) (hε' : IsSplit3_2_2 s' A) :
     s.factorization 3 = s'.factorization 3 := by
-  have h1 := threeTwoTwoSplit_not_lt_factorization_three hs hs' hε hε'
-  have h2 := threeTwoTwoSplit_not_lt_factorization_three hs' hs hε' hε
+  have h1 := split3_2_2_not_lt_factorization_3 hs hs' hε hε'
+  have h2 := split3_2_2_not_lt_factorization_3 hs' hs hε' hε
   omega
 
 /-- Type `δ` (`R_5 + R_2`) and Type `ζ` (`Z_1` or `Z_2`) cannot both occur on the same 7-point set. -/
-lemma fiveTwoSplit_not_sevenTemplateSplit {N s_δ s_ζ : ℕ} {A : Finset (ZMod N)}
-    (hs_δ : 1 < s_δ) (hδ : IsFiveTwoSplit s_δ A) (hζ : IsSevenTemplateSplit s_ζ A) :
+lemma split5_2_not_templateSplit7 {N s_δ s_ζ : ℕ} {A : Finset (ZMod N)}
+    (hs_δ : 1 < s_δ) (hδ : IsSplit5_2 s_δ A) (hζ : IsTemplateSplit7 s_ζ A) :
     False := by
   obtain ⟨P₅, Q₂, _, hunion, hP5, hQ2⟩ := hδ
   obtain ⟨T, hT_cases, hT_blk⟩ := hζ
@@ -464,13 +464,13 @@ lemma fiveTwoSplit_not_sevenTemplateSplit {N s_δ s_ζ : ℕ} {A : Finset (ZMod 
     calc
       5 = P₅.card := hP5.2.2.1.symm
       _ ≤ (A.filter (fun a => a.val % 2 ^ i_ζ = c₀)).card := Finset.card_le_card hP5_sub_cls
-  have hcard_le4 := templateZ_class_mod2_le_four hT_cases hT_blk c₀
+  have hcard_le4 := templateZ_class_mod2_le_4 hT_cases hT_blk c₀
   dsimp [i_ζ] at hcard_ge5
   omega
 
 /-- All Type `ζ` divisors share the same `2`-adic valuation. -/
-lemma sevenTemplateSplit_factorization_two_eq {N s₁ s₂ : ℕ} {A : Finset (ZMod N)}
-    (h₁ : IsSevenTemplateSplit s₁ A) (h₂ : IsSevenTemplateSplit s₂ A) :
+lemma templateSplit7_factorization_2_eq {N s₁ s₂ : ℕ} {A : Finset (ZMod N)}
+    (h₁ : IsTemplateSplit7 s₁ A) (h₂ : IsTemplateSplit7 s₂ A) :
     s₁.factorization 2 = s₂.factorization 2 := by
   rcases h₁ with ⟨T₁, hT₁, hB₁⟩
   rcases h₂ with ⟨T₂, hT₂, hB₂⟩
@@ -481,7 +481,7 @@ lemma sevenTemplateSplit_factorization_two_eq {N s₁ s₂ : ℕ} {A : Finset (Z
 /-- **Case `|A| = 7`**: Either an `R_7` divisor anchors `7^e ∈ S_N(A)`, or all divisors lie in
 types `δ, ε, ζ` (with `δ` and `ζ` mutually exclusive) and are covered by a fibre set of product
 at most `2 · 3 = 6 < 7`. -/
-theorem tiles_of_weaklyTiles_card_seven {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
+theorem tiles_of_weaklyTiles_card_7 {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
     (hw : WeaklyTiles N A) (hA7 : A.card = 7) :
     Tiles N A := by
   have hA_ne : A.Nonempty := weaklyTiles_nonempty hw
@@ -498,13 +498,13 @@ theorem tiles_of_weaklyTiles_card_seven {N : ℕ} [NeZero N] {A : Finset (ZMod N
   · push Not at hex_r7
     let S := cyclotomicDivisors N A
     have hall_three : ∀ s ∈ S,
-        IsFiveTwoSplit s A ∨ IsThreeTwoTwoSplit s A ∨ IsSevenTemplateSplit s A := by
+        IsSplit5_2 s A ∨ IsSplit3_2_2 s A ∨ IsTemplateSplit7 s A := by
       intro s hs
-      rcases classify_partition_card_seven hA7 hs with h7 | hrest
+      rcases classify_partition_card_7 hA7 hs with h7 | hrest
       · exact False.elim (hex_r7 s hs h7)
       · exact hrest
-    let S₂ := S.filter (fun s => IsFiveTwoSplit s A ∨ IsSevenTemplateSplit s A)
-    let S₃ := S.filter (fun s => IsThreeTwoTwoSplit s A)
+    let S₂ := S.filter (fun s => IsSplit5_2 s A ∨ IsTemplateSplit7 s A)
+    let S₃ := S.filter (fun s => IsSplit3_2_2 s A)
     have hS₂_common : ∀ s ∈ S₂, ∀ s' ∈ S₂, s.factorization 2 = s'.factorization 2 := by
       intro s hs s' hs'
       rcases Finset.mem_filter.mp hs with ⟨hsS, h2s⟩
@@ -512,10 +512,10 @@ theorem tiles_of_weaklyTiles_card_seven {N : ℕ} [NeZero N] {A : Finset (ZMod N
       have hs_gt1 : 1 < s := (Finset.mem_filter.mp hsS).2.1
       have hs'_gt1 : 1 < s' := (Finset.mem_filter.mp hs'S).2.1
       rcases h2s with hδ | hζ <;> rcases h2s' with hδ' | hζ'
-      · exact fiveTwoSplit_factorization_two_eq hA7 hs_gt1 hs'_gt1 hδ hδ'
-      · exact False.elim (fiveTwoSplit_not_sevenTemplateSplit hs_gt1 hδ hζ')
-      · exact False.elim (fiveTwoSplit_not_sevenTemplateSplit hs'_gt1 hδ' hζ)
-      · exact sevenTemplateSplit_factorization_two_eq hζ hζ'
+      · exact split5_2_factorization_2_eq hA7 hs_gt1 hs'_gt1 hδ hδ'
+      · exact False.elim (split5_2_not_templateSplit7 hs_gt1 hδ hζ')
+      · exact False.elim (split5_2_not_templateSplit7 hs'_gt1 hδ' hζ)
+      · exact templateSplit7_factorization_2_eq hζ hζ'
     have hS₂_bounds : ∀ s ∈ S₂, 1 ≤ s.factorization 2 ∧ s.factorization 2 ≤ N.factorization 2 := by
       intro s hs
       rcases Finset.mem_filter.mp hs with ⟨hsS, h2s⟩
@@ -536,7 +536,7 @@ theorem tiles_of_weaklyTiles_card_seven {N : ℕ} [NeZero N] {A : Finset (ZMod N
       intro s hs s' hs'
       rcases Finset.mem_filter.mp hs with ⟨hsS, hε⟩
       rcases Finset.mem_filter.mp hs' with ⟨hs'S, hε'⟩
-      exact threeTwoTwoSplit_factorization_three_eq
+      exact split3_2_2_factorization_3_eq
         (Finset.mem_filter.mp hsS).2.1 (Finset.mem_filter.mp hs'S).2.1 hε hε'
     have hS₃_bounds : ∀ s ∈ S₃, 1 ≤ s.factorization 3 ∧ s.factorization 3 ≤ N.factorization 3 := by
       intro s hs
@@ -619,7 +619,7 @@ theorem tiles_of_weaklyTiles_card_seven {N : ℕ} [NeZero N] {A : Finset (ZMod N
 /-- **Main Cyclic Theorem (`|A| ≤ 7`)**:
 Let `N ≥ 1` and let `A ⊆ ZMod N` have `|A| ≤ 7`. If `A` weakly tiles `ZMod N`,
 then `A` properly tiles `ZMod N`. -/
-theorem tiles_of_weaklyTiles_card_le_seven {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
+theorem tiles_of_weaklyTiles_card_le_7 {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
     (hcard : A.card ≤ 7) (hw : WeaklyTiles N A) :
     Tiles N A := by
   have hpos : 1 ≤ A.card := (weaklyTiles_nonempty hw).card_pos
@@ -627,9 +627,9 @@ theorem tiles_of_weaklyTiles_card_le_seven {N : ℕ} [NeZero N] {A : Finset (ZMo
       A.card = 5 ∨ A.card = 6 ∨ A.card = 7 := by omega
   rcases hcases with h1 | ⟨h2, h4⟩ | h5 | h6 | h7
   · exact tiles_of_card_eq_one h1
-  · exact tiles_of_weaklyTiles_card_two_to_four hw h2 h4
-  · exact tiles_of_weaklyTiles_card_five hw h5
-  · exact tiles_of_weaklyTiles_card_six hw h6
-  · exact tiles_of_weaklyTiles_card_seven hw h7
+  · exact tiles_of_weaklyTiles_card_2_to_4 hw h2 h4
+  · exact tiles_of_weaklyTiles_card_5 hw h5
+  · exact tiles_of_weaklyTiles_card_6 hw h6
+  · exact tiles_of_weaklyTiles_card_7 hw h7
 
 end TruthMines.WeakTilingSmallIntegerSets

@@ -11,16 +11,16 @@ some finite nonempty `r`-regular digraph has at most `t` such cycles through eac
 
 * `exists_isRegular_cycleBound`: for every `r` there is a finite nonempty `r`-regular digraph with
   at most `8 ⌈r / 10⌉` openly disjoint cycles through each vertex. Hence `seymourNumber_le`:
-  `c_r ≤ 8 ⌈r / 10⌉`, and in particular `seymourNumber_ten_le`: `c_10 ≤ 8`.
+  `c_r ≤ 8 ⌈r / 10⌉`, and in particular `seymourNumber_10_le`: `c_10 ≤ 8`.
 * `exists_isRegular_cycleBound'`, `seymourNumber_le'`: the same with `21 ⌈r / 27⌉`.
-* `five_mul_seymourNumber_le`, `nine_mul_seymourNumber_le`: `c_r ≤ (4 r + 36) / 5` and
+* `seymourNumber_bound_4_div_5`, `seymourNumber_bound_7_div_9`: `c_r ≤ (4 r + 36) / 5` and
   `c_r ≤ (7 r + 182) / 9`, so `c_r / r` is at most `7 / 9 + 182 / (9 r)`.
 * `seymourNumber_pos`: `c_r ≥ 1` for `r ≥ 1`, because a nonempty finite digraph in which every
   vertex has an in-neighbour contains a cycle (`Digraph.exists_cycleThrough`). The vertex set must
   be nonempty here: on the empty vertex set every condition holds for every `r` and `t`.
 
-The proofs start from two explicit digraphs, `good_ten_eight` (`10`-regular, `88` vertices,
-a separator of at most `8` vertices at every vertex) and `good_twentyseven_twentyone`
+The proofs start from two explicit digraphs, `good_10_8` (`10`-regular, `88` vertices,
+a separator of at most `8` vertices at every vertex) and `good_27_21`
 (`27`-regular, `240` vertices, separators of at most `21` vertices). The kernel checks them from
 the certificates in `Witness10.lean` and `Witness27.lean`. `Good.mul` (blow-up) and `Good.mono`
 (deletion of perfect matchings) carry them to every degree.
@@ -105,10 +105,10 @@ theorem Good.seymourNumber_le {r t : ℕ} (h : Good r t) : seymourNumber r ≤ t
   Nat.sInf_le h.exists_cycleBound
 
 /-- The digraph `D(1, 4)`: `10`-regular on `88` vertices, separators of size at most `8`. -/
-theorem good_ten_eight : Good 10 8 := witness10.good witness10_valid (by decide)
+theorem good_10_8 : Good 10 8 := witness10.good witness10_valid (by decide)
 
 /-- The digraph `D(3, 12)`: `27`-regular on `240` vertices, separators of size at most `21`. -/
-theorem good_twentyseven_twentyone : Good 27 21 :=
+theorem good_27_21 : Good 27 21 :=
   witness27.good witness27_valid (by decide)
 
 /-- For every `r` there is a finite nonempty `r`-regular digraph with at most `8 ⌈r / 10⌉` openly
@@ -116,21 +116,21 @@ disjoint cycles through each vertex. -/
 theorem exists_isRegular_cycleBound (r : ℕ) :
     ∃ (V : Type) (_ : Fintype V) (_ : Nonempty V) (D : Digraph V),
       D.IsRegular r ∧ D.CycleBound (8 * ((r + 9) / 10)) :=
-  (good_ten_eight.mul_ceil (by omega) r).exists_cycleBound
+  (good_10_8.mul_ceil (by omega) r).exists_cycleBound
 
 /-- For every `r` there is a finite nonempty `r`-regular digraph with at most `21 ⌈r / 27⌉`
 openly disjoint cycles through each vertex. -/
 theorem exists_isRegular_cycleBound' (r : ℕ) :
     ∃ (V : Type) (_ : Fintype V) (_ : Nonempty V) (D : Digraph V),
       D.IsRegular r ∧ D.CycleBound (21 * ((r + 26) / 27)) :=
-  (good_twentyseven_twentyone.mul_ceil (by omega) r).exists_cycleBound
+  (good_27_21.mul_ceil (by omega) r).exists_cycleBound
 
 /-- `c_10 ≤ 8`. -/
-theorem seymourNumber_ten_le : seymourNumber 10 ≤ 8 := good_ten_eight.seymourNumber_le
+theorem seymourNumber_10_le : seymourNumber 10 ≤ 8 := good_10_8.seymourNumber_le
 
 /-- `c_27 ≤ 21`. -/
-theorem seymourNumber_twentyseven_le : seymourNumber 27 ≤ 21 :=
-  good_twentyseven_twentyone.seymourNumber_le
+theorem seymourNumber_27_le : seymourNumber 27 ≤ 21 :=
+  good_27_21.seymourNumber_le
 
 /-- `c_r ≤ 8 ⌈r / 10⌉` for every `r`. -/
 theorem seymourNumber_le (r : ℕ) : seymourNumber r ≤ 8 * ((r + 9) / 10) :=
@@ -141,12 +141,12 @@ theorem seymourNumber_le' (r : ℕ) : seymourNumber r ≤ 21 * ((r + 26) / 27) :
   Nat.sInf_le (exists_isRegular_cycleBound' r)
 
 /-- `c_r ≤ (4 r + 36) / 5`: the ratio `c_r / r` is at most `4 / 5 + 36 / (5 r)`. -/
-theorem five_mul_seymourNumber_le (r : ℕ) : 5 * seymourNumber r ≤ 4 * r + 36 := by
+theorem seymourNumber_bound_4_div_5 (r : ℕ) : 5 * seymourNumber r ≤ 4 * r + 36 := by
   have h := seymourNumber_le r
   omega
 
 /-- `c_r ≤ (7 r + 182) / 9`: the ratio `c_r / r` is at most `7 / 9 + 182 / (9 r)`. -/
-theorem nine_mul_seymourNumber_le (r : ℕ) : 9 * seymourNumber r ≤ 7 * r + 182 := by
+theorem seymourNumber_bound_7_div_9 (r : ℕ) : 9 * seymourNumber r ≤ 7 * r + 182 := by
   have h := seymourNumber_le' r
   omega
 

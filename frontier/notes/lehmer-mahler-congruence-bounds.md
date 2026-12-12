@@ -44,7 +44,7 @@ October 24, 2026).
    for all even $d \ge 2$. More generally, constructive Bilu-free bounds $((m + 1) / 4)^d \le M(P)^{d + 3}$
    hold for $(m - 1, 2)$ and $(1, 2)$, and $((m + 1) / 4)^d \le M(P)^{d + 2}$ hold for $(0, 2)$ and
    $(m - 1, 1)$ across all $m \ge 4$.
-2. **Capped odd-modulus paired-lift bounds and explicit improvements at $(m, r) \in \{(7, 3), (7, 6), (9, 8)\}$ (`TorusPhaseFactorizationAndPairedSuprema.lean`, `MissingModulusSixAndOddPairedBounds.lean`)**:
+2. **Capped odd-modulus paired-lift bounds and explicit improvements at $(m, r) \in \{(7, 3), (7, 6), (9, 8)\}$ (`TorusPhaseFactorizationAndPairedSuprema.lean`, `MissingModulus6AndOddPairedBounds.lean`)**:
    Four-variable sum-of-squares identities on $\mathbb{T}^2$ certify the exact paired-lift supremum
    $12(s - 1)$ (attained at $(z, w) = (1, -1)$) for odd $m = 2s + 1 \ge 7$, together with the torus
    upper bound $\le 25 / 2$ at $m = 5$ and the mod-$3$/mod-$6$ product torus upper bound $\le 9$.
@@ -64,7 +64,7 @@ October 24, 2026).
      and at $(m, r) = (6, 5)$, every polynomial has all odd coefficients so Borwein–Dobrowolski–Mossinghoff
      (2007) already gives $5^{d/(4(d+1))}$ ($\ge 5^{1/5} \approx 1.37973$ for $d \ge 4$, and $M \ge 4$ at
      $d = 2$), dominating our alternative mod-$3$/mod-$6$ paired-resultant bound $2^{2/5} \approx 1.319508$.
-3. **Improved $r = 2$ and even-modulus bounds (`WeightedCyclotomicCofactors.lean`, `SingleClassTwoAndEvenModuli.lean`)**:
+3. **Improved $r = 2$ and even-modulus bounds (`WeightedCyclotomicCofactors.lean`, `SingleClass2AndEvenModuli.lean`)**:
    Upgrades $r = 2$ to $((m + 1) / 4)^{4/5}$ for all $m \ge 4$ and $q^{4/9}$ for all even
    $m = 2q \ge 4$ ($c_{2, 4} \ge 2^{4/9} \approx 1.360790$, $c_{2, 6} \ge 3^{4/9} \approx 1.629448$),
    combining the $d \ge 4$ exponent inequalities $d/(d+1) \ge 4/5$ and $d/(2d+1) \ge 4/9$ with

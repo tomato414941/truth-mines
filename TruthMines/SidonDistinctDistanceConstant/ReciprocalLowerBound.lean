@@ -7,8 +7,9 @@ public import TruthMines.SidonDistinctDistanceConstant.ReciprocalWitness
 /-!
 # A lower bound for the distinct distance constant
 
-The infinite completion gives `2.161543284 < DDC`. Even the first 1010 terms already
-exceed the bound `2.1615001` in the introduction to Riblet and Schehr (2026).
+The infinite doubling completion of our 2,400-term positive Sidon witness gives
+`2.161546498 = 2161546498 / 10^9 < DDC`, improving the previous `2.161543284` record and
+Riblet and Schehr's `2.1615001` (2026).
 -/
 
 @[expose] public section
@@ -73,7 +74,7 @@ theorem beamWitness_first_change :
     beamWitness[89]? = some 20269 ∧ kleinwaksInitialList[89]? = some 19857 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- At the length of Kleinwaks's finite set the new prefix already exceeds 2.16151525. -/
+/-- At the length of Kleinwaks's finite set the prefix already exceeds `2.16151525`. -/
 theorem beamWitness_prefix_bound :
     IsPositiveSidonFinset (beamWitness.take 1010).toFinset ∧
     (beamWitness.take 1010).toFinset.card = 1010 ∧
@@ -87,12 +88,12 @@ theorem beamWitness_prefix_bound :
   · rw [beamWitness_prefix_floor]
     norm_num [lowerScale]
 
-/-- The witness has two thousand distinct terms. -/
-theorem beamWitness_card : beamWitness.toFinset.card = 2000 :=
+/-- The witness has `2,400` distinct terms. -/
+theorem beamWitness_card : beamWitness.toFinset.card = 2400 :=
   (List.toFinset_card_of_nodup beamWitness_sidon.2).trans beamWitness_length
 
 theorem beamWitness_reciprocal_sum_gt :
-    (216154327 : ℝ) / 100000000 < finsetReciprocalSum beamWitness.toFinset := by
+    (2161546491 : ℝ) / 1000000000 < finsetReciprocalSum beamWitness.toFinset := by
   refine lt_of_lt_of_le ?_ (floor_le_sum beamWitness_sidon)
   rw [beamWitness_floor]
   norm_num [lowerScale]
@@ -101,20 +102,20 @@ theorem beamWitness_nonempty : beamWitness.toFinset.Nonempty :=
   Finset.card_pos.mp (by rw [beamWitness_card]; decide)
 
 set_option maxRecDepth 8192 in
-theorem beamWitness_max : beamWitness.toFinset.max' beamWitness_nonempty = 96712795 := by
-  have hu : beamWitness.all (fun x => Nat.ble x 96712795) = true := rfl
-  have hl : beamWitness.contains 96712795 = true := rfl
+theorem beamWitness_max : beamWitness.toFinset.max' beamWitness_nonempty = 160924645 := by
+  have hu : beamWitness.all (fun x => Nat.ble x 160924645) = true := rfl
+  have hl : beamWitness.contains 160924645 = true := rfl
   apply le_antisymm
   · exact Finset.max'_le _ _ _ fun x hx =>
       Nat.ble_eq.mp (List.all_eq_true.mp hu x (List.mem_toFinset.mp hx))
   · exact Finset.le_max' _ _ (List.mem_toFinset.mpr (by simpa using hl))
 
-/-- The witness completed by the successive doubles of its last term. -/
-def beamCompletion : Set ℕ := doublingCompletion beamWitness.toFinset 96712795
+/-- The 2,400-term witness completed by the successive doubles of its last term `160,924,645`. -/
+def beamCompletion : Set ℕ := doublingCompletion beamWitness.toFinset 160924645
 
 theorem beamCompletion_bound :
     IsPositiveSidonSet beamCompletion ∧ beamCompletion.Infinite ∧
-    (2161543284 : ℝ) / 1000000000 < sidonReciprocalSum beamCompletion := by
+    (2161546498 : ℝ) / 1000000000 < sidonReciprocalSum beamCompletion := by
   rw [beamCompletion, ← beamWitness_max]
   obtain ⟨hs, hi⟩ := isPositiveSidonSet_doublingCompletion beamWitness_sidon.1 beamWitness_nonempty
   refine ⟨hs, hi, ?_⟩
@@ -123,12 +124,12 @@ theorem beamCompletion_bound :
   rw [beamWitness_floor]
   norm_num [lowerScale]
 
-/-- The supremum of reciprocal sums of positive Sidon sets exceeds `2.161543284`. -/
+/-- The supremum of reciprocal sums of positive Sidon sets exceeds `2.161546498`. -/
 theorem distinctDistanceConstant_gt_beam_bound :
-    (2161543284 : ℝ) / 1000000000 < distinctDistanceConstant := by
+    (2161546498 : ℝ) / 1000000000 < distinctDistanceConstant := by
   apply beamCompletion_bound.2.2.trans_le
   refine le_csSup ?_ ⟨beamCompletion, beamCompletion_bound.1, rfl⟩
-  refine ⟨(2189998999999 : ℝ) / 1000000000000, ?_⟩
+  refine ⟨(2183998999999 : ℝ) / 1000000000000, ?_⟩
   rintro _ ⟨S, hS, rfl⟩
   exact (summable_and_sidonReciprocalSum_le hS).2
 

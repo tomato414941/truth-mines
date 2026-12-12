@@ -18,11 +18,11 @@ variable {n r : ℕ} [NeZero n]
 
 /-- A component of size at least seven admits the single-square colouring.
 Copying it across the graph gives four aligned blocks in the shared class. -/
-theorem circulantFour_block_cover {a b : ℕ} (hodd : Odd n)
+theorem circulant4_block_cover {a b : ℕ} (hodd : Odd n)
     (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hm : 7 ≤ n / n.gcd (a.gcd b)) :
-    ∃ f : Sym2 (ZMod n) → Fin 6, IsKEcdColoring (circulantFour n a b) 3 f ∧
-      BlockCover (n.gcd (a.gcd b)) (classSupport (circulantFour n a b) f (2 : Fin 3)) := by
+    ∃ f : Sym2 (ZMod n) → Fin 6, IsKEcdColoring (circulant4 n a b) 3 f ∧
+      BlockCover (n.gcd (a.gcd b)) (classSupport (circulant4 n a b) f (2 : Fin 3)) := by
   let g := n.gcd (a.gcd b)
   let m := n / g
   let x := a / g
@@ -43,10 +43,10 @@ theorem circulantFour_block_cover {a b : ℕ} (hodd : Odd n)
   have hmo : Odd m := hodd.of_dvd_nat ⟨g, by rw [mul_comm, he]⟩
   let : NeZero m := ⟨by change 7 ≤ m at hm; omega⟩
   let : NeZero g := ⟨hg.ne'⟩
-  obtain ⟨F, hF, hs⟩ := circulantFour_odd_hasThreeEcd_support_le_four hmo hm hx0 hxy hy2 hconn
+  obtain ⟨F, hF, hs⟩ := circulant4_odd_has3Ecd_support_le_4 hmo hm hx0 hxy hy2 hconn
   obtain ⟨f, hf, hc⟩ := copy_coloring (k := 3) he F hF 2
   rw [hx,hy] at hf hc
-  refine ⟨f, hf, (classSupport (circulantFour m x y) F (2 : Fin 3)).image ZMod.val,
+  refine ⟨f, hf, (classSupport (circulant4 m x y) F (2 : Fin 3)).image ZMod.val,
     Finset.card_image_le.trans hs, ?_⟩
   intro v hv
   obtain ⟨z, hz, i, rfl⟩ := hc v hv
@@ -55,7 +55,7 @@ theorem circulantFour_block_cover {a b : ℕ} (hodd : Odd n)
 
 /-- A sufficient condition on the component counts `d i = gcd(n,a i,b i)`.
 They may divide one common block size `G`, or all be at most half of `G`. -/
-theorem circulant_four_r_paired_blocks_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
+theorem circulant_4r_paired_blocks_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
     (a b : Fin r → ℕ)
     (hbounds : ∀ i, 0 < a i ∧ a i < b i ∧ 2 * b i < n)
     (hdisj : ∀ i j, i ≠ j → a i ≠ a j ∧ a i ≠ b j ∧ b i ≠ a j ∧ b i ≠ b j)
@@ -76,10 +76,10 @@ theorem circulant_four_r_paired_blocks_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
       exact (Nat.mul_le_mul_right _ (hle i)).trans_lt hG
     have := Nat.lt_of_mul_lt_mul_left hlt
     omega
-  choose f hf hcover using fun i => circulantFour_block_cover hodd
+  choose f hf hcover using fun i => circulant4_block_cover hodd
     (hbounds i).1 (hbounds i).2.1 (hbounds i).2.2 (hm i)
-  apply circulant_four_r_paired_translates_ecdIndex (by omega) hodd a b hbounds hdisj f hf
-  let S (i) := classSupport (circulantFour n (a i) (b i)) (f i) (2 : Fin 3)
+  apply circulant_4r_paired_translates_ecdIndex (by omega) hodd a b hbounds hdisj f hf
+  let S (i) := classSupport (circulant4 n (a i) (b i)) (f i) (2 : Fin 3)
   rcases hmode with ⟨hdiv, hd⟩ | hd
   · have he := Nat.mul_div_cancel' hdiv
     have hlt : 16 * (r-1) < n / G := Nat.lt_of_mul_lt_mul_left
@@ -105,7 +105,7 @@ theorem circulant_four_r_paired_blocks_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
 `4r`, `r ≥ 2`, it suffices that every step has additive order greater than
 `16(r-1)`, or that at least `r` steps have order greater than `32(r-1)`.
 No connectivity assumption is required. -/
-theorem circulant_four_r_large_steps_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
+theorem circulant_4r_large_steps_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
     (S : Finset ℕ) (hs : S.card = 2*r) (hb : ∀ x ∈ S, 0 < x ∧ 2*x < n)
     (h : (∀ x ∈ S, 16 * (r-1) < addOrderOf (x : ZMod n)) ∨
       r ≤ (S.filter fun x : ℕ => 32 * (r-1) < addOrderOf (x : ZMod n)).card) :
@@ -126,18 +126,18 @@ theorem circulant_four_r_large_steps_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
       · exact ⟨a i, ⟨i, Or.inl rfl⟩, rfl⟩
       · exact ⟨b i, ⟨i, Or.inr rfl⟩, rfl⟩
   rw [he]
-  refine circulant_four_r_paired_blocks_ecdIndex hr hodd a b (fun i => ?_) hdisj hwidth
+  refine circulant_4r_paired_blocks_ecdIndex hr hodd a b (fun i => ?_) hdisj hwidth
   exact ⟨(hb _ ((hmem _).mpr ⟨i, Or.inl rfl⟩)).1, hab i,
     (hb _ ((hmem _).mpr ⟨i, Or.inr rfl⟩)).2⟩
 
 /-- In particular, Conjecture 5 holds for *every* step set if the least
 prime divisor of the order exceeds `16(r-1)`. -/
-theorem circulant_four_r_minFac_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
+theorem circulant_4r_minFac_ecdIndex (hr : 2 ≤ r) (hodd : Odd n)
     (hmin : 16 * (r-1) < n.minFac)
     (S : Finset ℕ) (hs : S.card = 2*r) (hb : ∀ x ∈ S, 0 < x ∧ 2*x < n) :
     ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
       ((2*r + 1 : ℕ) : ℕ∞) := by
-  apply circulant_four_r_large_steps_ecdIndex hr hodd S hs hb
+  apply circulant_4r_large_steps_ecdIndex hr hodd S hs hb
   left
   intro x hx
   rw [ZMod.addOrderOf_coe x (NeZero.ne n)]

@@ -12,17 +12,17 @@ conjecture `β(D) ≤ (1 / 2) γ(D)` and improving the `0.8616 γ(D)` bound of C
 Shen (*Electronic Journal of Linear Algebra* 28/29 (2015), 117–123) as well as the recent
 `(1037 / 1250) γ(D) = 0.8296 γ(D)` threshold-partition bound (`doi:10.5281/zenodo.24853002`):
 
-* `exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThree_mul_orderedNonedges`:
+* `exists_acyclic_deleteEdges_5000_mul_card_le_2063_mul_orderedNonedges`:
   every finite `3`-free digraph `D` admits an arc set `X` making `D \ X` acyclic with
   `5000 |X| ≤ 2063 · orderedNonedges(D)`, and `5000 |X| < 2063 · orderedNonedges(D)` whenever
   `orderedNonedges(D) > 0`.
-* `exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_le_twoThousandSixtyThree_mul_nonedgeCount`
-  and `exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_lt_twoThousandSixtyThree_mul_nonedgeCount`:
+* `exists_acyclic_deleteEdges_2500_mul_card_le_2063_mul_nonedgeCount`
+  and `exists_acyclic_deleteEdges_2500_mul_card_lt_2063_mul_nonedgeCount`:
   `2500 |X| ≤ 2063 γ(D)` for all finite `3`-free `D`, and `2500 |X| < 2063 γ(D)` whenever `γ(D) > 0`.
-* `twoThousandFiveHundred_mul_minOutDegree_mul_succ_le_twoThousandSixtyThree_mul_orderedNonedges`:
+* `minOutDegree_mul_succ_bound_2063_div_2500`:
   every nonempty finite `3`-free digraph `D` of minimum out-degree at least `δ` satisfies
   `2500 δ (δ + 1) ≤ 2063 · orderedNonedges(D)`.
-* `twoThousandSixtyThree_mul_sum_orderedForksAt_ge`: in any finite `d`-out-regular `3`-free
+* `sum_orderedForksAt_lower_bound_2500_div_2063`: in any finite `d`-out-regular `3`-free
   digraph `D` on `N` vertices with `N ≤ 3 d + 1`,
   `2500 N (3 d - N + 1)² ≤ 2063 ∑ u, orderedForksAt D u`.
 -/
@@ -363,7 +363,7 @@ private def crossNonedgePairs (D : Digraph V) [DecidableRel D.Adj] (v : V) (Y : 
     (∑ x ∈ D.nonNeighbors v \ Y, nonAdjIn D v x) +
     (((D.nonNeighbors v \ Y) ×ˢ Y).filter fun p => ¬ D.Adj p.1 p.2 ∧ ¬ D.Adj p.2 p.1).card
 
-private theorem part_props {D : Digraph V} [DecidableRel D.Adj] (h3f : D.IsThreeFree)
+private theorem part_props {D : Digraph V} [DecidableRel D.Adj] (h3f : D.Is3Free)
     {v : V} {Y : Finset V} (hY : Y ⊆ D.nonNeighbors v) :
     ¬ partIn D v Y v ∧ ¬ partOut D v Y v ∧
     (∀ w, partIn D v Y w → ¬ partOut D v Y w) ∧
@@ -396,7 +396,7 @@ private theorem part_props {D : Digraph V} [DecidableRel D.Adj] (h3f : D.IsThree
           · exact Or.inr (Or.inl (Or.inr hwY))
           · exact Or.inr (Or.inr (Or.inr ⟨hwC, hwY⟩))
 
-private theorem isAcyclic_partition_glue {D : Digraph V} [DecidableRel D.Adj] (h3f : D.IsThreeFree)
+private theorem isAcyclic_partition_glue {D : Digraph V} [DecidableRel D.Adj] (h3f : D.Is3Free)
     {v : V} {Y : Finset V} (hY : Y ⊆ D.nonNeighbors v)
     (X₁ : Finset ({u // partIn D v Y u} × {u // partIn D v Y u}))
     (X₂ : Finset ({u // partOut D v Y u} × {u // partOut D v Y u}))
@@ -569,7 +569,7 @@ private theorem four_quadrant_filter_card {D : Digraph V} [DecidableRel D.Adj] {
   omega
 
 private theorem crossArcs_card_eq {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {v : V} {Y : Finset V} (hY : Y ⊆ D.nonNeighbors v) :
+    (h3f : D.Is3Free) {v : V} {Y : Finset V} (hY : Y ⊆ D.nonNeighbors v) :
     (crossArcs D v Y).card =
       (∑ y ∈ Y, inFromOut D v y) +
       (∑ x ∈ D.nonNeighbors v \ Y, outToIn D v x) +
@@ -627,7 +627,7 @@ private theorem crossArcs_card_eq {D : Digraph V} [DecidableRel D.Adj]
   omega
 
 private theorem orderedNonedges_partition_eq {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {v : V} {Y : Finset V} (hY : Y ⊆ D.nonNeighbors v) :
+    (h3f : D.Is3Free) {v : V} {Y : Finset V} (hY : Y ⊆ D.nonNeighbors v) :
     (D.induce (partIn D v Y)).orderedNonedges +
     (D.induce (partOut D v Y)).orderedNonedges +
     2 * crossNonedgePairs D v Y = D.orderedNonedges := by
@@ -924,7 +924,7 @@ private theorem sum_weighted_pair_cut {C : Finset V} (p : V → ℝ)
           exact sum_subsetWeight_not_mem_and_mem p hq1 hq2 hne
 
 private theorem expected_2063_rho_sub_2500_tau {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (v : V) (p : V → ℝ) :
+    (h3f : D.Is3Free) (v : V) (p : V → ℝ) :
     let C := D.nonNeighbors v
     (∑ Y ∈ C.powerset, subsetWeight C p Y *
       (2063 * (crossNonedgePairs D v Y : ℝ) - 2500 * ((crossArcs D v Y).card : ℝ))) =
@@ -1007,7 +1007,7 @@ private theorem expected_2063_rho_sub_2500_tau {D : Digraph V} [DecidableRel D.A
   ring
 
 private theorem card_nonedges_in_nonNeighbors {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (v : V) :
+    (h3f : D.Is3Free) (v : V) :
     let C := D.nonNeighbors v
     (((C ×ˢ C).filter (fun q => q.1 ≠ q.2 ∧ ¬ D.Adj q.1 q.2 ∧ ¬ D.Adj q.2 q.1)).card : ℝ) =
       (C.card : ℝ) * ((C.card : ℝ) - 1) - 2 * (nonNeighborsArcs D v : ℝ) := by
@@ -1080,7 +1080,7 @@ private theorem card_nonedges_in_nonNeighbors {D : Digraph V} [DecidableRel D.Ad
   linarith
 
 private theorem global_sum_inFromOut_outToIn {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) :
+    (h3f : D.Is3Free) :
     (∑ v : V, ∑ u ∈ D.nonNeighbors v, (inFromOut D v u + outToIn D v u)) =
       2 * (∑ v : V, midNonedges D v) := by
   let T : Finset (V × V × V) := Finset.univ.filter fun t =>
@@ -1270,7 +1270,7 @@ private theorem global_sum_nonAdjOut_nonAdjIn (D : Digraph V) [DecidableRel D.Ad
 
 
 private theorem c3_exclusion_inFromOut_le {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {v w₁ w₂ : V} (hadj : D.Adj w₁ w₂) :
+    (h3f : D.Is3Free) {v w₁ w₂ : V} (hadj : D.Adj w₁ w₂) :
     inFromOut D v w₁ ≤ inFromOut D v w₂ + nonAdjOut D v w₂ := by
   unfold inFromOut nonAdjOut
   have hdisj : Disjoint
@@ -1289,7 +1289,7 @@ private theorem c3_exclusion_inFromOut_le {D : Digraph V} [DecidableRel D.Adj]
     exact h3f.not_triangle haw₁ hadj hw₂a
 
 private theorem c3_exclusion_outToIn_le {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {v w₁ w₂ : V} (hadj : D.Adj w₁ w₂) :
+    (h3f : D.Is3Free) {v w₁ w₂ : V} (hadj : D.Adj w₁ w₂) :
     outToIn D v w₂ ≤ outToIn D v w₁ + nonAdjIn D v w₁ := by
   unfold outToIn nonAdjIn
   have hdisj : Disjoint
@@ -1308,7 +1308,7 @@ private theorem c3_exclusion_outToIn_le {D : Digraph V} [DecidableRel D.Adj]
     exact h3f.not_triangle hadj hw₂b hbw₁
 
 private theorem exists_good_cut_or_large_midNonedges_2063 {V : Type*} [Fintype V] [DecidableEq V]
-    [Nonempty V] {D : Digraph V} [DecidableRel D.Adj] (h3f : D.IsThreeFree) :
+    [Nonempty V] {D : Digraph V} [DecidableRel D.Adj] (h3f : D.Is3Free) :
     (∃ v : V, ∃ Y ⊆ D.nonNeighbors v,
       2500 * (crossArcs D v Y).card < 2063 * crossNonedgePairs D v Y) ∨
     (∃ v : V,
@@ -1603,7 +1603,7 @@ private theorem sum_offDiag_pair_symm (C : Finset V) (F : V → ℝ) :
     ring
 
 private theorem exists_good_cut_of_large_midNonedges_2063 {D : Digraph V} [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {v : V} (hc_pos : 1 ≤ (D.nonNeighbors v).card)
+    (h3f : D.Is3Free) {v : V} (hc_pos : 1 ≤ (D.nonNeighbors v).card)
     (hg : (1404094 : ℝ) / 1447781 * ((D.nonNeighbors v).card : ℝ) *
             (((D.nonNeighbors v).card : ℝ) - 1) +
           (2063 : ℝ) / 437 * ((D.nonNeighbors v).card : ℝ) +
@@ -2146,9 +2146,9 @@ private theorem exists_good_cut_of_large_midNonedges_2063 {D : Digraph V} [Decid
 every finite `3`-free digraph `D` admits an arc set `X` making `D \ X` acyclic with
 `5000 |X| ≤ 2063 · orderedNonedges(D)`, and `5000 |X| < 2063 · orderedNonedges(D)` whenever
 `orderedNonedges(D) > 0`. -/
-theorem exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThree_mul_orderedNonedges :
+theorem exists_acyclic_deleteEdges_5000_mul_card_le_2063_mul_orderedNonedges :
     ∀ (n : ℕ) {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
-      Fintype.card V = n → D.IsThreeFree →
+      Fintype.card V = n → D.Is3Free →
       ∃ X : Finset (V × V),
         (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧
         5000 * X.card ≤ 2063 * D.orderedNonedges ∧
@@ -2249,14 +2249,14 @@ theorem exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThre
 /-- **Harmonic Feedback Arc Theorem** (`β(D) ≤ (2063 / 2500) γ(D) = 0.8252 γ(D)`): every finite
 `3`-free digraph `D` admits a finite arc set `X` with `2500 |X| ≤ 2063 γ(D)` whose deletion makes
 `D` acyclic. -/
-theorem exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_le_twoThousandSixtyThree_mul_nonedgeCount
+theorem exists_acyclic_deleteEdges_2500_mul_card_le_2063_mul_nonedgeCount
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) :
+    (h3f : D.Is3Free) :
     ∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧
       2500 * X.card ≤ 2063 * D.nonedgeCount := by
   obtain ⟨X, hacyc, hle, _⟩ :=
-    exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThree_mul_orderedNonedges
+    exists_acyclic_deleteEdges_5000_mul_card_le_2063_mul_orderedNonedges
       (Fintype.card V) D rfl h3f
   have heven := two_mul_nonedgeCount_eq_orderedNonedges D
   exact ⟨X, hacyc, by omega⟩
@@ -2264,14 +2264,14 @@ theorem exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_le_twoThousan
 /-- **Strict Harmonic Feedback Arc Theorem** (`β(D) < (2063 / 2500) γ(D)` whenever `γ(D) > 0`):
 every finite `3`-free digraph `D` with at least one missing edge admits a finite arc set `X` with
 `2500 |X| < 2063 γ(D)` whose deletion makes `D` acyclic. -/
-theorem exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_lt_twoThousandSixtyThree_mul_nonedgeCount
+theorem exists_acyclic_deleteEdges_2500_mul_card_lt_2063_mul_nonedgeCount
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (hpos : 0 < D.nonedgeCount) :
+    (h3f : D.Is3Free) (hpos : 0 < D.nonedgeCount) :
     ∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧
       2500 * X.card < 2063 * D.nonedgeCount := by
   obtain ⟨X, hacyc, _, hlt⟩ :=
-    exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThree_mul_orderedNonedges
+    exists_acyclic_deleteEdges_5000_mul_card_le_2063_mul_orderedNonedges
       (Fintype.card V) D rfl h3f
   have heven := two_mul_nonedgeCount_eq_orderedNonedges D
   have hlt' := hlt (by omega)
@@ -2280,63 +2280,63 @@ theorem exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_lt_twoThousan
 /-- **Minimum Out-Degree Nonedge Theorem** (`2500 δ (δ + 1) ≤ 2063 · orderedNonedges(D)`): every
 nonempty finite `3`-free digraph `D` with minimum out-degree at least `δ` satisfies
 `2500 δ (δ + 1) ≤ 2063 · orderedNonedges(D)` (equivalently `1250 δ (δ + 1) ≤ 2063 γ(D)`). -/
-theorem twoThousandFiveHundred_mul_minOutDegree_mul_succ_le_twoThousandSixtyThree_mul_orderedNonedges
+theorem minOutDegree_mul_succ_bound_2063_div_2500
     {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.IsThreeFree) {δ : ℕ}
+    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.Is3Free) {δ : ℕ}
     (hmin : D.HasMinOutDegree δ) :
     2500 * (δ * (δ + 1)) ≤ 2063 * D.orderedNonedges := by
   obtain ⟨X, hacyc, hle, _⟩ :=
-    exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThree_mul_orderedNonedges
+    exists_acyclic_deleteEdges_5000_mul_card_le_2063_mul_orderedNonedges
       (Fintype.card V) D rfl h3f
   have hpeel := minOutDegree_mul_succ_le_two_mul_card δ D X hacyc hmin
   omega
 
 /-- Corollary (`5 / 6` ordered-nonedge form): `12 |X| ≤ 5 · orderedNonedges(D)`. -/
-theorem exists_acyclic_deleteEdges_twelve_mul_card_le_five_mul_orderedNonedges :
+theorem exists_acyclic_deleteEdges_12_mul_card_le_5_mul_orderedNonedges :
     ∀ (n : ℕ) {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
-      Fintype.card V = n → D.IsThreeFree →
+      Fintype.card V = n → D.Is3Free →
       ∃ X : Finset (V × V),
         (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧
         12 * X.card ≤ 5 * D.orderedNonedges ∧
         (0 < D.orderedNonedges → 12 * X.card < 5 * D.orderedNonedges) := by
   intro n V _ _ D _ hcard h3f
   obtain ⟨X, hacyc, hle, hlt⟩ :=
-    exists_acyclic_deleteEdges_fiveThousand_mul_card_le_twoThousandSixtyThree_mul_orderedNonedges
+    exists_acyclic_deleteEdges_5000_mul_card_le_2063_mul_orderedNonedges
       n D hcard h3f
   refine ⟨X, hacyc, by omega, fun hpos => ?_⟩
   have := hlt hpos
   omega
 
 /-- Corollary (`5 / 6` nonedge form): `6 |X| ≤ 5 γ(D)`. -/
-theorem exists_acyclic_deleteEdges_six_mul_card_le_five_mul_nonedgeCount
+theorem exists_acyclic_deleteEdges_6_mul_card_le_5_mul_nonedgeCount
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) :
+    (h3f : D.Is3Free) :
     ∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧ 6 * X.card ≤ 5 * D.nonedgeCount := by
   obtain ⟨X, hacyc, hle⟩ :=
-    exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_le_twoThousandSixtyThree_mul_nonedgeCount
+    exists_acyclic_deleteEdges_2500_mul_card_le_2063_mul_nonedgeCount
       D h3f
   exact ⟨X, hacyc, by omega⟩
 
 /-- Corollary (strict `5 / 6` nonedge form): `6 |X| < 5 γ(D)` whenever `γ(D) > 0`. -/
-theorem exists_acyclic_deleteEdges_six_mul_card_lt_five_mul_nonedgeCount
+theorem exists_acyclic_deleteEdges_6_mul_card_lt_5_mul_nonedgeCount
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (hpos : 0 < D.nonedgeCount) :
+    (h3f : D.Is3Free) (hpos : 0 < D.nonedgeCount) :
     ∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧ 6 * X.card < 5 * D.nonedgeCount := by
   obtain ⟨X, hacyc, hlt⟩ :=
-    exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_lt_twoThousandSixtyThree_mul_nonedgeCount
+    exists_acyclic_deleteEdges_2500_mul_card_lt_2063_mul_nonedgeCount
       D h3f hpos
   exact ⟨X, hacyc, by omega⟩
 
 /-- Corollary (`5 / 6` minimum-out-degree form): `6 δ (δ + 1) ≤ 5 · orderedNonedges(D)`. -/
-theorem six_mul_minOutDegree_mul_succ_le_five_mul_orderedNonedges
+theorem minOutDegree_mul_succ_bound_5_div_6
     {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.IsThreeFree) {δ : ℕ}
+    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.Is3Free) {δ : ℕ}
     (hmin : D.HasMinOutDegree δ) :
     6 * (δ * (δ + 1)) ≤ 5 * D.orderedNonedges := by
   have h :=
-    twoThousandFiveHundred_mul_minOutDegree_mul_succ_le_twoThousandSixtyThree_mul_orderedNonedges
+    minOutDegree_mul_succ_bound_2063_div_2500
       D h3f hmin
   omega
 
@@ -2344,9 +2344,9 @@ theorem six_mul_minOutDegree_mul_succ_le_five_mul_orderedNonedges
 (`2500 N (3 d - N + 1)² ≤ 2063 ∑ u, orderedForksAt D u`): in any finite `d`-out-regular
 `3`-free digraph `D` on `N` vertices with `N ≤ 3 d + 1`,
 `2500 N (3 d - N + 1)² ≤ 2063 ∑ u, orderedForksAt D u`. -/
-theorem twoThousandSixtyThree_mul_sum_orderedForksAt_ge
+theorem sum_orderedForksAt_lower_bound_2500_div_2063
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {d : ℕ} (hreg : D.IsOutRegular d)
+    (h3f : D.Is3Free) {d : ℕ} (hreg : D.IsOutRegular d)
     (hdense : Fintype.card V ≤ 3 * d + 1) :
     2500 * (Fintype.card V : ℝ) * (3 * (d : ℝ) - (Fintype.card V : ℝ) + 1) ^ 2 ≤
       2063 * ∑ u : V, (D.orderedForksAt u : ℝ) := by
@@ -2413,7 +2413,7 @@ theorem twoThousandSixtyThree_mul_sum_orderedForksAt_ge
         let δ := DA.outDegree w
         have hminDA : DA.HasMinOutDegree δ := fun y => hw_min y (Finset.mem_univ y)
         have hδ_sq : 2500 * (δ * (δ + 1)) ≤ 2063 * DA.orderedNonedges :=
-          twoThousandFiveHundred_mul_minOutDegree_mul_succ_le_twoThousandSixtyThree_mul_orderedNonedges DA (h3f.induce PA) hminDA
+          minOutDegree_mul_succ_bound_2063_div_2500 DA (h3f.induce PA) hminDA
         have hfork_eq : DA.orderedNonedges = D.orderedForksAt u := by
           unfold orderedNonedges orderedForksAt
           refine Finset.card_bij (fun (p : {x // PA x} × {x // PA x}) _ => (p.1.1, p.2.1)) ?_ ?_ ?_
@@ -2531,13 +2531,13 @@ theorem twoThousandSixtyThree_mul_sum_orderedForksAt_ge
 
 /-- Corollary (`5 / 6` out-fork density form):
 `6 N (3 d - N + 1)² ≤ 5 ∑ u, orderedForksAt D u`. -/
-theorem five_mul_sum_orderedForksAt_ge
+theorem sum_orderedForksAt_lower_bound_6_div_5
     {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {d : ℕ} (hreg : D.IsOutRegular d)
+    (h3f : D.Is3Free) {d : ℕ} (hreg : D.IsOutRegular d)
     (hdense : Fintype.card V ≤ 3 * d + 1) :
     6 * (Fintype.card V : ℝ) * (3 * (d : ℝ) - (Fintype.card V : ℝ) + 1) ^ 2 ≤
       5 * ∑ u : V, (D.orderedForksAt u : ℝ) := by
-  have h := twoThousandSixtyThree_mul_sum_orderedForksAt_ge D h3f hreg hdense
+  have h := sum_orderedForksAt_lower_bound_2500_div_2063 D h3f hreg hdense
   have hsum_nn : 0 ≤ ∑ u : V, (D.orderedForksAt u : ℝ) :=
     Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
   linarith

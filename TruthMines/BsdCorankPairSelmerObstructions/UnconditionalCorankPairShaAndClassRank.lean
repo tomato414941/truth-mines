@@ -5,7 +5,7 @@ import TruthMines.BsdCorankPairSelmerObstructions.GaussianBiquadraticDiagonalTor
 import TruthMines.BsdCorankPairSelmerObstructions.ReducedFormClassNumbers
 
 /-!
-# Unconditional Rank Bounds, Second-Descent Separation, and Refutation of Das–De–Mondal Theorem 1.2
+# Unconditional rank bounds, local solubility and the Das–De–Mondal counterexample
 
 This module synthesizes the three machine-checked pillars of
 `TruthMines.BsdCorankPairSelmerObstructions`:
@@ -15,16 +15,7 @@ This module synthesizes the three machine-checked pillars of
    `(37, 5)`, `congruentCurve 2035` unconditionally contains two `ℤ`-independent infinite-order
    rational points.
 
-2. **Adelic Tangent-Plane Lift Separation on `E_{2035}` vs. `E_{25715}`
-   (`twinCorankPair_secondDescent_separation`)**:
-   Both `E_{2035}` (`185 * 11`) and `E_{25715}` (`185 * 139`) have everywhere locally soluble
-   diagonal two-coverings `(185, 185)` over `ℝ × ∏_ℓ ℚ_[ℓ]` (`adelicTwoCoveringSoluble_diagonal_family`).
-   Under the explicit bad-supported Cassels tangent-plane lift predicates (`FirstTangentLiftAt` at
-   `(1, 1, 14)` on `E_{2035}` / `(1, 1, 18)` on `E_{25715}` and `GaussianTangentLiftAt` at
-   `(-11, 8)`), `E_{2035}` admits a global/adelic lift
-   (`adelicFourCoveringLift_survives_rankPair_twin`), whereas `E_{25715}` admits **no** such lift
-   with `d₁, d₃` supported on `{±1, 2, 5, 37, 139}` over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`
-   (`no_adelicFourCoveringLift_corankPair_obstructed`).
+2. The diagonal covering for `25715` is soluble at every place.
 
 3. **Machine-Checked Arithmetic Counterexample Refuting Das–De–Mondal Theorem 1.2
    (`arXiv:2604.23482v1`, Theorem 1.2, p. 3)**:
@@ -39,8 +30,7 @@ This module synthesizes the three machine-checked pillars of
      for every nonzero squarefree `n` because `Sha(E_n/ℚ)[2]` is a quotient of the finite
      `2`-Selmer group `Sel₂(E_n/ℚ)` (J. H. Silverman, *The Arithmetic of Elliptic Curves*, GTM 106,
      Ch. X, Theorem 4.2; D. R. Heath-Brown, *Invent. Math.* 111 (1993), Lemma 1, cited in
-     Das–De–Mondal §2 Eq. (2.1)–(2.2)). Separately, `AdelicShaTwoTorsorClasses n` below formalizes
-     the finite squarefree divisor-pair biquadratic `2`-covering torsor set;
+     Das–De–Mondal §2 Eq. (2.1)–(2.2)).
    - Congruent number hypothesis: `n* = 93741635` is unconditionally a congruent number, proved
      both via an explicit rational right triangle of area `93741635` and via a genuine
      infinite-order rational point (`∀ m : ℤ, m ≠ 0 → m • pt ≠ 0`) on `congruentCurve 93741635`
@@ -138,7 +128,7 @@ theorem freeRankPair_twin_2035 :
       (by norm_num) h185_ne1 h185_ne2035 _
   · rw [hab]; exact (isTwoTorsionPoint_iff hn_nz 0).mpr (Or.inl rfl)
 
-/-! ## Section 2: Adelic Tangent-Plane Lift Separation & `2`-Covering `Sha[2]` Finiteness -/
+/-! ## Section 2: Local solubility of the diagonal covering -/
 
 /-- **True Adelic `2`-Covering Solubility on `E_{25715}`**:
 `congruentCurve 25715` (`25715 = 185 * 139`) has an everywhere locally soluble diagonal
@@ -164,96 +154,6 @@ theorem adelicTwoCoveringSoluble_25715 :
       exact (Nat.prime_dvd_prime_iff_eq hr hq).mp (Int.ofNat_dvd.mp hr_dvd)
     subst hr_eq
     exact ⟨by decide, by decide, ⟨18, by decide⟩⟩
-
-/-- **Adelic Tangent-Plane Lift Separation (`E_{2035}` vs `E_{25715}`)**:
-1. `E_{2035}` has unconditional Mordell–Weil rank `≥ 2` (`freeRankPair_twin_2035`) and
-   a surviving bad-supported tangent-plane lift (`adelicFourCoveringLift_survives_rankPair_twin`).
-2. `E_{25715}` also satisfies `AdelicTwoCoveringSoluble 25715 185 185`, yet every bad-supported
-   adelic tangent-plane lift (`FirstTangentLiftAt` at `(1, 1, 18)` and `GaussianTangentLiftAt` at
-   `(-11, 8)`) is obstructed over `ℝ × ℚ_[2] × ℚ_[5] × ℚ_[37]`. -/
-theorem twinCorankPair_secondDescent_separation
-    [Fact (Nat.Prime 2)] [Fact (Nat.Prime 5)] [Fact (Nat.Prime 37)] :
-    (∃ P₁ P₂ : (congruentCurve 2035).toAffine.Point,
-      ∀ a b : ℤ, a • P₁ + b • P₂ = 0 → a = 0 ∧ b = 0) ∧
-      AdelicTwoCoveringSoluble 25715 185 185 ∧
-      (∀ {sgn₁ sgn₃ a₂ a₅ a₃₇ a₁₃₉ b₂ b₅ b₃₇ b₁₃₉ : Bool} (d₁ d₃ : ℤ),
-        d₁ = (if sgn₁ then (1 : ℤ) else -1) *
-          boolFactor a₂ 2 * boolFactor a₅ 5 * boolFactor a₃₇ 37 * boolFactor a₁₃₉ 139 →
-        d₃ = (if sgn₃ then (1 : ℤ) else -1) *
-          boolFactor b₂ 2 * boolFactor b₅ 5 * boolFactor b₃₇ 37 * boolFactor b₁₃₉ 139 →
-        ¬ ((∃ x y z w : ℝ, (x ≠ 0 ∨ y ≠ 0) ∧
-              (185 : ℝ) * x ^ 2 + 139 * y ^ 2 = z ^ 2 ∧
-              (185 : ℝ) * x ^ 2 - 139 * y ^ 2 = w ^ 2 ∧
-              FirstTangentLiftAt ℝ 185 139 1 1 18 d₁ x y z w ∧
-              GaussianTangentLiftAt ℝ 185 139 (-11) 8 d₃ x y z w) ∧
-           (∃ x y z w : ℚ_[2], (x ≠ 0 ∨ y ≠ 0) ∧
-              (185 : ℚ_[2]) * x ^ 2 + 139 * y ^ 2 = z ^ 2 ∧
-              (185 : ℚ_[2]) * x ^ 2 - 139 * y ^ 2 = w ^ 2 ∧
-              FirstTangentLiftAt ℚ_[2] 185 139 1 1 18 d₁ x y z w ∧
-              GaussianTangentLiftAt ℚ_[2] 185 139 (-11) 8 d₃ x y z w) ∧
-           (∃ x y z w : ℚ_[5], (x ≠ 0 ∨ y ≠ 0) ∧
-              (185 : ℚ_[5]) * x ^ 2 + 139 * y ^ 2 = z ^ 2 ∧
-              (185 : ℚ_[5]) * x ^ 2 - 139 * y ^ 2 = w ^ 2 ∧
-              FirstTangentLiftAt ℚ_[5] 185 139 1 1 18 d₁ x y z w ∧
-              GaussianTangentLiftAt ℚ_[5] 185 139 (-11) 8 d₃ x y z w) ∧
-           (∃ x y z w : ℚ_[37], (x ≠ 0 ∨ y ≠ 0) ∧
-              (185 : ℚ_[37]) * x ^ 2 + 139 * y ^ 2 = z ^ 2 ∧
-              (185 : ℚ_[37]) * x ^ 2 - 139 * y ^ 2 = w ^ 2 ∧
-              FirstTangentLiftAt ℚ_[37] 185 139 1 1 18 d₁ x y z w ∧
-              GaussianTangentLiftAt ℚ_[37] 185 139 (-11) 8 d₃ x y z w))) := by
-  refine ⟨freeRankPair_twin_2035, adelicTwoCoveringSoluble_25715, ?_⟩
-  intro sgn₁ sgn₃ a₂ a₅ a₃₇ a₁₃₉ b₂ b₅ b₃₇ b₁₃₉ d₁ d₃ hd₁ hd₃ ⟨hR, hQ₂, hQ₅, hQ₃₇⟩
-  exact no_adelicFourCoveringLift_corankPair_obstructed d₁ d₃ hd₁ hd₃ hR hQ₂ hQ₅ hQ₃₇
-
-/-- **Structural `Sha[2]` Torsor Criterion**:
-whenever `congruentCurve n` has an everywhere locally soluble diagonal two-covering `(P, P)`
-(`P ≠ 1`) that fails global integral solubility (`¬ BiquadraticTorsorSoluble n P P`), `(P, P)`
-defines a non-trivial locally soluble, globally insoluble `2`-covering torsor
-(`NontrivialAdelicShaTwoTorsor n P P`). -/
-theorem nontrivialAdelicShaTwoTorsor_of_obstruction {n P : ℤ}
-    (hP : P ≠ 1)
-    (hAdelic : AdelicTwoCoveringSoluble n P P)
-    (hNoGlobal : ¬ BiquadraticTorsorSoluble n P P) :
-    NontrivialAdelicShaTwoTorsor n P P :=
-  ⟨fun h ↦ hP (Prod.mk.inj h).1, hAdelic, hNoGlobal⟩
-
-/-- Restricted squarefree divisor-pair biquadratic `2`-covering torsor set attached to
-`congruentCurve n`: pairs `(u, u')` of squarefree divisors of `2 * n` satisfying
-`AdelicTwoCoveringSoluble n u u'` (`u, u' > 0`, `u ∣ n`, `u' ∣ n`, matching the positive-divisor
-system `G(n) × G(n)` of Das–De–Mondal `arXiv:2604.23482v1`, §2 Eq. (2.11) & Lemma 2.2) without a
-global integral solution. Note: this is a concrete divisor-pair `2`-covering torsor set rather than
-a Galois-cohomological definition of `Sha(E_n/ℚ)[2]`. -/
-def AdelicShaTwoTorsorClasses (n : ℤ) : Set (ℤ × ℤ) :=
-  {p : ℤ × ℤ | Squarefree p.1 ∧ Squarefree p.2 ∧
-    p.1 ∣ 2 * n ∧ p.2 ∣ 2 * n ∧
-    AdelicTwoCoveringSoluble n p.1 p.2 ∧
-    ¬ BiquadraticTorsorSoluble n p.1 p.2}
-
-/-- **Finiteness of Restricted Divisor-Pair `2`-Covering Torsors**:
-for every nonzero integer `n ≠ 0`, `AdelicShaTwoTorsorClasses n` is finite because every element is
-a pair of divisors of `2 n` bounded inside the finite box `[-|2 n|, |2 n|]²` (an elementary
-divisor-box finiteness lemma on `AdelicShaTwoTorsorClasses n`, rather than a Galois-cohomological
-theorem on `Sha(E_n/ℚ)[2]`). -/
-theorem adelicShaTwoTorsorClasses_finite {n : ℤ} (hn : n ≠ 0) :
-    (AdelicShaTwoTorsorClasses n).Finite := by
-  let B : ℤ := ((2 * n).natAbs : ℤ)
-  have h2n_pos : 0 < (2 * n).natAbs := Int.natAbs_pos.mpr (by omega)
-  let box : Finset (ℤ × ℤ) := Finset.Icc (-B) B ×ˢ Finset.Icc (-B) B
-  refine box.finite_toSet.subset ?_
-  intro p hp
-  rcases hp with ⟨_, _, hd₁, hd₂, _, _⟩
-  have hb₁ : p.1.natAbs ≤ (2 * n).natAbs :=
-    Nat.le_of_dvd h2n_pos (Int.natAbs_dvd_natAbs.mpr hd₁)
-  have hb₂ : p.2.natAbs ≤ (2 * n).natAbs :=
-    Nat.le_of_dvd h2n_pos (Int.natAbs_dvd_natAbs.mpr hd₂)
-  rw [Finset.mem_coe, Finset.mem_product, Finset.mem_Icc, Finset.mem_Icc]
-  have h1 : |p.1| ≤ B := by
-    rw [← Int.natCast_natAbs]
-    exact Int.ofNat_le.mpr hb₁
-  have h2 : |p.2| ≤ B := by
-    rw [← Int.natCast_natAbs]
-    exact Int.ofNat_le.mpr hb₂
-  exact ⟨⟨(abs_le.mp h1).1, (abs_le.mp h1).2⟩, ⟨(abs_le.mp h2).1, (abs_le.mp h2).2⟩⟩
 
 /-! ## Section 3: Machine-Checked Counterexample Refuting Das–De–Mondal Theorem 1.2 -/
 

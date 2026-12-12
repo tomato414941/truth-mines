@@ -244,7 +244,7 @@ private lemma LocalConfig.fiveRadii_comb_bounds {nw : ℕ} (K : LocalConfig 0 nw
               fiveRadiiWeights j *
                 ballFraction ((K.wedges (τ k)).mulOffset (fiveRadiiNodes j)).toSet) := by
     simp_rw [hV_perm, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
-      fiveRadiiWeights_sum_zero_pow, one_mul, Finset.mul_sum]
+      fiveRadiiWeights_moment_0, one_mul, Finset.mul_sum]
     rw [Finset.sum_comm]
   have hhigh :
       (∑ j : Fin 5, fiveRadiiWeights j * V (fiveRadiiNodes j)) ≤
@@ -290,7 +290,7 @@ theorem validLocalBound_1_2 : ValidLocalBound 1 2 (localBoundVal 1 2) := by
     intro k
     fin_cases k
     exact (he_ind 0 (localBoundVal 2 1) (validLocalBound_any_1 2)).trans hlt.le
-  obtain ⟨hLe, hcert⟩ := cert_two_radii_1_2 e he0 heT
+  obtain ⟨hLe, hcert⟩ := cert_2_radii_1_2 e he0 heT
   have hcomb := K.twoRadii_comb_bounds τ (L := (6 / 5 : ℝ)) (by norm_num) hLe
   have hstrict :
       1 - ((6 / 5 : ℝ) / ((6 / 5 : ℝ) - 1)) * localBoundVal 1 2 <
@@ -344,7 +344,7 @@ theorem validLocalBound_0_3 : ValidLocalBound 0 3 (localBoundVal 0 3) := by
     fin_cases k
     · exact (he_ind 0 (localBoundVal 2 1) (validLocalBound_any_1 2)).trans hlt.le
     · exact (he_ind 1 (localBoundVal 1 2) validLocalBound_1_2).trans hlt.le
-  obtain ⟨hLe, hcert⟩ := cert_two_radii_0_3 e he0 heT
+  obtain ⟨hLe, hcert⟩ := cert_2_radii_0_3 e he0 heT
   have hcomb := K.twoRadii_comb_bounds τ (L := (26 / 25 : ℝ)) (by norm_num) hLe
   have hstrict :
       1 - ((26 / 25 : ℝ) / ((26 / 25 : ℝ) - 1)) * localBoundVal 0 3 <
@@ -403,7 +403,7 @@ theorem validLocalBound_0_4 : ValidLocalBound 0 4 (localBoundVal 0 4) := by
     · exact (he_ind 0 (localBoundVal 3 1) (validLocalBound_any_1 3)).trans hlt.le
     · exact (he_ind 1 (localBoundVal 2 2) validLocalBound_2_2).trans hlt.le
     · exact (he_ind 2 (localBoundVal 1 3) validLocalBound_1_3).trans hlt.le
-  obtain ⟨hje, hcert⟩ := cert_five_radii_0_4 e he0 heT
+  obtain ⟨hje, hcert⟩ := cert_5_radii_0_4 e he0 heT
   have hcomb := K.fiveRadii_comb_bounds τ hje
   have hposLoss : 0 < fiveRadiiPosLoss := by unfold fiveRadiiPosLoss; norm_num
   have hstrict :
@@ -534,7 +534,7 @@ theorem validLocalBound_0_5 : ValidLocalBound 0 5 (localBoundVal 0 5) := by
     · exact (he_ind 1 (localBoundVal 3 2) validLocalBound_3_2).trans hlt.le
     · exact (he_ind 2 (localBoundVal 2 3) validLocalBound_2_3).trans hlt.le
     · exact (he_ind 3 (localBoundVal 1 4) validLocalBound_1_4).trans hlt.le
-  obtain ⟨hje, hcert⟩ := cert_five_radii_0_5 e he0 heT
+  obtain ⟨hje, hcert⟩ := cert_5_radii_0_5 e he0 heT
   have hcomb := K.fiveRadii_comb_bounds τ hje
   have hposLoss : 0 < fiveRadiiPosLoss := by unfold fiveRadiiPosLoss; norm_num
   have hstrict :

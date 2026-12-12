@@ -1,6 +1,6 @@
 """Refutation trees for systems of conditions on 0/1 values (standard library only).
 
-The conditions and the trees have the form of TruthMines/EvasivenessTenVertices/
+The conditions and the trees have the form of TruthMines/Evasiveness10Vertices/
 Refutation.lean. A term is a pair (coefficient, variable).
 
     ("le", a, b)              x_a <= x_b

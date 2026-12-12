@@ -1,18 +1,18 @@
 import TruthMines.HypercubeC10Turan.Geometry
-import TruthMines.HypercubeC10Turan.ShardOneTwoEdges
-import TruthMines.HypercubeC10Turan.ShardThreeEdges
-import TruthMines.HypercubeC10Turan.ShardFourEdgesSquaresClawsMatchings
-import TruthMines.HypercubeC10Turan.ShardFourEdgesTwoPaths
-import TruthMines.HypercubeC10Turan.ShardFourEdgesPathFive
-import TruthMines.HypercubeC10Turan.ShardFiveEdgesSquares
-import TruthMines.HypercubeC10Turan.ShardFiveEdgesSpanningLinear
-import TruthMines.HypercubeC10Turan.ShardFiveEdgesPathSixAndSplit
-import TruthMines.HypercubeC10Turan.ShardFiveEdgesPathFiveEdge
-import TruthMines.HypercubeC10Turan.ShardFiveEdgesBranched
-import TruthMines.HypercubeC10Turan.ShardSixEdgesSquares
-import TruthMines.HypercubeC10Turan.ShardSixEdgesLinear
-import TruthMines.HypercubeC10Turan.ShardSixEdgesBranched
-import TruthMines.HypercubeC10Turan.ShardSevenEightEdges
+import TruthMines.HypercubeC10Turan.Shard1_2Edges
+import TruthMines.HypercubeC10Turan.Shard3Edges
+import TruthMines.HypercubeC10Turan.Shard4EdgesSquaresClawsMatchings
+import TruthMines.HypercubeC10Turan.Shard4EdgesTwoPaths
+import TruthMines.HypercubeC10Turan.Shard4EdgesPathFive
+import TruthMines.HypercubeC10Turan.Shard5EdgesSquares
+import TruthMines.HypercubeC10Turan.Shard5EdgesSpanningLinear
+import TruthMines.HypercubeC10Turan.Shard5EdgesPathSixAndSplit
+import TruthMines.HypercubeC10Turan.Shard5EdgesPathFiveEdge
+import TruthMines.HypercubeC10Turan.Shard5EdgesBranched
+import TruthMines.HypercubeC10Turan.Shard6EdgesSquares
+import TruthMines.HypercubeC10Turan.Shard6EdgesLinear
+import TruthMines.HypercubeC10Turan.Shard6EdgesBranched
+import TruthMines.HypercubeC10Turan.Shard7_8Edges
 
 /-!
 # Complete `Q₄` Certificate Soundness (`clean_q4_psi_le` and `any_subcube_q4_psi_le`)
@@ -1132,8 +1132,8 @@ private lemma checkTightDirect_eq_checkTightLeaf {m4 : ℕ}
       kdotDirect_unpackFastVec (hsl5 5) (hsl5 7)]
   simp only [Nat.add_eq, Nat.add_assoc]
 
-private lemma logPowSixteen_lt (p : ℕ) : logPowSixteen p < 16 := by
-  unfold logPowSixteen
+private lemma logPow16_lt (p : ℕ) : logPow16 p < 16 := by
+  unfold logPow16
   split_ifs <;> omega
 
 private lemma hiEntryEq_eq {a b : HiEntry} (h : hiEntryEq a b = true) : a = b := by
@@ -1143,11 +1143,11 @@ private lemma hiEntryEq_eq {a b : HiEntry} (h : hiEntryEq a b = true) : a = b :=
   subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15
   rfl
 
-private lemma checkSixteen_getSixteen {α : Type} (f : α → Bool) (v : ℕ) (b : BucketSixteen α)
-    {i : ℕ} (hi : i < 16) (hchk : checkSixteen f v b = true)
+private lemma check16_get16 {α : Type} (f : α → Bool) (v : ℕ) (b : Bucket16 α)
+    {i : ℕ} (hi : i < 16) (hchk : check16 f v b = true)
     (hnz : Nat.beq (Nat.mod (Nat.div v (2 ^ i)) 2) 0 = false) :
-    f (b.getSixteen i) = true := by
-  unfold checkSixteen at hchk
+    f (b.get16 i) = true := by
+  unfold check16 at hchk
   simp only [Bool.and_eq_true] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨c0, c1⟩, c2⟩, c3⟩, c4⟩, c5⟩, c6⟩, c7⟩, c8⟩, c9⟩, c10⟩, c11⟩, c12⟩, c13⟩, c14⟩, c15⟩
   interval_cases i
@@ -1195,7 +1195,7 @@ private lemma checkBucketList_mem {loMask ubLo : ℕ} {iLo : Q3MaskInfo} {pe : P
         exact ih hchk htail
 
 private lemma checkAllPGridGo_mem {loMask ubLo : ℕ} {iLo : Q3MaskInfo}
-    {grid : BucketSixteen (BucketSixteen (List HiEntry))} {ps : List PEntry}
+    {grid : Bucket16 (Bucket16 (List HiEntry))} {ps : List PEntry}
     (hchk : checkAllPGridGo fastMaskTbl fastB5Trie loMask ubLo iLo grid ps = true)
     {pe : PEntry} (hmem : pe ∈ ps) :
     checkGridHi fastMaskTbl fastB5Trie loMask ubLo iLo grid pe = true := by
@@ -1231,14 +1231,14 @@ private lemma checkFastRootSpec_pair {frs : FastRootSpec}
   rw [← hbe] at hb_mem
   have hgrid := checkAllPGridGo_mem hfast.2 hpe
   unfold checkGridHi at hgrid
-  have hv1 : Nat.beq (Nat.mod (Nat.div pe.vXMin (2 ^ logPowSixteen he.pXMin)) 2) 0 = false := by
-    have hp : he.pXMin = 2 ^ logPowSixteen he.pXMin := hpXMin
+  have hv1 : Nat.beq (Nat.mod (Nat.div pe.vXMin (2 ^ logPow16 he.pXMin)) 2) 0 = false := by
+    have hp : he.pXMin = 2 ^ logPow16 he.pXMin := hpXMin
     rwa [← hp]
-  have hv2 : Nat.beq (Nat.mod (Nat.div pe.vXMax (2 ^ logPowSixteen he.pXMax)) 2) 0 = false := by
-    have hp : he.pXMax = 2 ^ logPowSixteen he.pXMax := hpXMax
+  have hv2 : Nat.beq (Nat.mod (Nat.div pe.vXMax (2 ^ logPow16 he.pXMax)) 2) 0 = false := by
+    have hp : he.pXMax = 2 ^ logPow16 he.pXMax := hpXMax
     rwa [← hp]
-  have h1 := checkSixteen_getSixteen _ pe.vXMin frs.hiGrid (logPowSixteen_lt he.pXMin) hgrid hv1
-  have h2 := checkSixteen_getSixteen _ pe.vXMax _ (logPowSixteen_lt he.pXMax) h1 hv2
+  have h1 := check16_get16 _ pe.vXMin frs.hiGrid (logPow16_lt he.pXMin) hgrid hv1
+  have h2 := check16_get16 _ pe.vXMax _ (logPow16_lt he.pXMax) h1 hv2
   have hside : sideOkYZ pe he = true := by
     unfold sideOkYZ
     rw [hvYMin, hvYMax, hvZMin, hvZMax]
@@ -1613,11 +1613,11 @@ private lemma surviving_fastRoot_psi_le {frs : FastRootSpec}
 /-! ## Assembling All 14 Shards and Headline `Q₄` Certificate Theorems -/
 
 def allFastRoots : List FastRootSpec :=
-  fastRootsOneTwoEdges ++ fastRootsThreeEdges ++ fastRootsFourEdgesSquaresClawsMatchings ++
-  fastRootsFourEdgesTwoPaths ++ fastRootsFourEdgesPathFive ++ fastRootsFiveEdgesSquares ++
-  fastRootsFiveEdgesSpanningLinear ++ fastRootsFiveEdgesPathSixAndSplit ++
-  fastRootsFiveEdgesPathFiveEdge ++ fastRootsFiveEdgesBranched ++ fastRootsSixEdgesSquares ++
-  fastRootsSixEdgesLinear ++ fastRootsSixEdgesBranched ++ fastRootsSevenEightEdges
+  fastRoots1_2Edges ++ fastRoots3Edges ++ fastRoots4EdgesSquaresClawsMatchings ++
+  fastRoots4EdgesTwoPaths ++ fastRoots4EdgesPathFive ++ fastRoots5EdgesSquares ++
+  fastRoots5EdgesSpanningLinear ++ fastRoots5EdgesPathSixAndSplit ++
+  fastRoots5EdgesPathFiveEdge ++ fastRoots5EdgesBranched ++ fastRoots6EdgesSquares ++
+  fastRoots6EdgesLinear ++ fastRoots6EdgesBranched ++ fastRoots7_8Edges
 
 private lemma allFastRoots_loMasks :
     allFastRoots.map (fun fr => fr.spec.loMask) = survivingRootMasks := by
@@ -1627,20 +1627,20 @@ private lemma allFastRoots_loMasks :
     | nil => rfl
     | cons _ _ ih => simp [ih]
   simp only [allFastRoots, List.map_append, hmap,
-    cert_fastSpecs_OneTwoEdges, cert_fastSpecs_ThreeEdges,
-    cert_fastSpecs_FourEdgesSquaresClawsMatchings, cert_fastSpecs_FourEdgesTwoPaths,
-    cert_fastSpecs_FourEdgesPathFive, cert_fastSpecs_FiveEdgesSquares,
-    cert_fastSpecs_FiveEdgesSpanningLinear, cert_fastSpecs_FiveEdgesPathSixAndSplit,
-    cert_fastSpecs_FiveEdgesPathFiveEdge, cert_fastSpecs_FiveEdgesBranched,
-    cert_fastSpecs_SixEdgesSquares, cert_fastSpecs_SixEdgesLinear,
-    cert_fastSpecs_SixEdgesBranched, cert_fastSpecs_SevenEightEdges,
-    cert_rootMasks_OneTwoEdges, cert_rootMasks_ThreeEdges,
-    cert_rootMasks_FourEdgesSquaresClawsMatchings, cert_rootMasks_FourEdgesTwoPaths,
-    cert_rootMasks_FourEdgesPathFive, cert_rootMasks_FiveEdgesSquares,
-    cert_rootMasks_FiveEdgesSpanningLinear, cert_rootMasks_FiveEdgesPathSixAndSplit,
-    cert_rootMasks_FiveEdgesPathFiveEdge, cert_rootMasks_FiveEdgesBranched,
-    cert_rootMasks_SixEdgesSquares, cert_rootMasks_SixEdgesLinear,
-    cert_rootMasks_SixEdgesBranched, cert_rootMasks_SevenEightEdges]
+    cert_fastSpecs_1_2Edges, cert_fastSpecs_3Edges,
+    cert_fastSpecs_4EdgesSquaresClawsMatchings, cert_fastSpecs_4EdgesTwoPaths,
+    cert_fastSpecs_4EdgesPathFive, cert_fastSpecs_5EdgesSquares,
+    cert_fastSpecs_5EdgesSpanningLinear, cert_fastSpecs_5EdgesPathSixAndSplit,
+    cert_fastSpecs_5EdgesPathFiveEdge, cert_fastSpecs_5EdgesBranched,
+    cert_fastSpecs_6EdgesSquares, cert_fastSpecs_6EdgesLinear,
+    cert_fastSpecs_6EdgesBranched, cert_fastSpecs_7_8Edges,
+    cert_rootMasks_1_2Edges, cert_rootMasks_3Edges,
+    cert_rootMasks_4EdgesSquaresClawsMatchings, cert_rootMasks_4EdgesTwoPaths,
+    cert_rootMasks_4EdgesPathFive, cert_rootMasks_5EdgesSquares,
+    cert_rootMasks_5EdgesSpanningLinear, cert_rootMasks_5EdgesPathSixAndSplit,
+    cert_rootMasks_5EdgesPathFiveEdge, cert_rootMasks_5EdgesBranched,
+    cert_rootMasks_6EdgesSquares, cert_rootMasks_6EdgesLinear,
+    cert_rootMasks_6EdgesBranched, cert_rootMasks_7_8Edges]
   rfl
 
 private lemma allFastRoots_covers :
@@ -1652,32 +1652,32 @@ private lemma allFastRoots_covers :
     | cons _ _ ih => simp [ih]
   rw [hall]
   simp only [allFastRoots, List.map_append, List.all_append,
-    cert_fastSpecs_OneTwoEdges, cert_fastSpecs_ThreeEdges,
-    cert_fastSpecs_FourEdgesSquaresClawsMatchings, cert_fastSpecs_FourEdgesTwoPaths,
-    cert_fastSpecs_FourEdgesPathFive, cert_fastSpecs_FiveEdgesSquares,
-    cert_fastSpecs_FiveEdgesSpanningLinear, cert_fastSpecs_FiveEdgesPathSixAndSplit,
-    cert_fastSpecs_FiveEdgesPathFiveEdge, cert_fastSpecs_FiveEdgesBranched,
-    cert_fastSpecs_SixEdgesSquares, cert_fastSpecs_SixEdgesLinear,
-    cert_fastSpecs_SixEdgesBranched, cert_fastSpecs_SevenEightEdges,
-    cert_rootCovers_OneTwoEdges, cert_rootCovers_ThreeEdges,
-    cert_rootCovers_FourEdgesSquaresClawsMatchings, cert_rootCovers_FourEdgesTwoPaths,
-    cert_rootCovers_FourEdgesPathFive, cert_rootCovers_FiveEdgesSquares,
-    cert_rootCovers_FiveEdgesSpanningLinear, cert_rootCovers_FiveEdgesPathSixAndSplit,
-    cert_rootCovers_FiveEdgesPathFiveEdge, cert_rootCovers_FiveEdgesBranched,
-    cert_rootCovers_SixEdgesSquares, cert_rootCovers_SixEdgesLinear,
-    cert_rootCovers_SixEdgesBranched, cert_rootCovers_SevenEightEdges,
+    cert_fastSpecs_1_2Edges, cert_fastSpecs_3Edges,
+    cert_fastSpecs_4EdgesSquaresClawsMatchings, cert_fastSpecs_4EdgesTwoPaths,
+    cert_fastSpecs_4EdgesPathFive, cert_fastSpecs_5EdgesSquares,
+    cert_fastSpecs_5EdgesSpanningLinear, cert_fastSpecs_5EdgesPathSixAndSplit,
+    cert_fastSpecs_5EdgesPathFiveEdge, cert_fastSpecs_5EdgesBranched,
+    cert_fastSpecs_6EdgesSquares, cert_fastSpecs_6EdgesLinear,
+    cert_fastSpecs_6EdgesBranched, cert_fastSpecs_7_8Edges,
+    cert_rootCovers_1_2Edges, cert_rootCovers_3Edges,
+    cert_rootCovers_4EdgesSquaresClawsMatchings, cert_rootCovers_4EdgesTwoPaths,
+    cert_rootCovers_4EdgesPathFive, cert_rootCovers_5EdgesSquares,
+    cert_rootCovers_5EdgesSpanningLinear, cert_rootCovers_5EdgesPathSixAndSplit,
+    cert_rootCovers_5EdgesPathFiveEdge, cert_rootCovers_5EdgesBranched,
+    cert_rootCovers_6EdgesSquares, cert_rootCovers_6EdgesLinear,
+    cert_rootCovers_6EdgesBranched, cert_rootCovers_7_8Edges,
     Bool.and_self]
 
 private lemma allFastRoots_checked :
     allFastRoots.all (checkFastRootSpec fastMaskTbl fastB5Trie) = true := by
   simp only [allFastRoots, List.all_append,
-    checkShard_OneTwoEdges, checkShard_ThreeEdges,
-    checkShard_FourEdgesSquaresClawsMatchings, checkShard_FourEdgesTwoPaths,
-    checkShard_FourEdgesPathFive, checkShard_FiveEdgesSquares,
-    checkShard_FiveEdgesSpanningLinear, checkShard_FiveEdgesPathSixAndSplit,
-    checkShard_FiveEdgesPathFiveEdge, checkShard_FiveEdgesBranched,
-    checkShard_SixEdgesSquares, checkShard_SixEdgesLinear,
-    checkShard_SixEdgesBranched, checkShard_SevenEightEdges,
+    checkShard_1_2Edges, checkShard_3Edges,
+    checkShard_4EdgesSquaresClawsMatchings, checkShard_4EdgesTwoPaths,
+    checkShard_4EdgesPathFive, checkShard_5EdgesSquares,
+    checkShard_5EdgesSpanningLinear, checkShard_5EdgesPathSixAndSplit,
+    checkShard_5EdgesPathFiveEdge, checkShard_5EdgesBranched,
+    checkShard_6EdgesSquares, checkShard_6EdgesLinear,
+    checkShard_6EdgesBranched, checkShard_7_8Edges,
     Bool.and_self]
 
 private lemma checkCanonBitTblGo_sound :

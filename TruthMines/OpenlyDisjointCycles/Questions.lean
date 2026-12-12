@@ -43,7 +43,7 @@ namespace TruthMines.OpenlyDisjointCycles
 /-- Bundled Lean-verified statement for `OpenlyDisjointCycles`: non-vacuity `c_r ≥ 1` (`r ≥ 1`),
 `c_10 ≤ 8`, `c_27 ≤ 21`, and the all-degree bounds `c_r ≤ 8 ⌈r / 10⌉` and `c_r ≤ 21 ⌈r / 27⌉`
 (giving `9 c_r ≤ 7 r + 182`). -/
-def OpenlyDisjointCyclesSevenNinthsStatement : Prop :=
+def OpenlyDisjointCycles7Div9Statement : Prop :=
   (∀ r : ℕ, 0 < r → 0 < seymourNumber r) ∧
   seymourNumber 10 ≤ 8 ∧
   seymourNumber 27 ≤ 21 ∧
@@ -51,14 +51,14 @@ def OpenlyDisjointCyclesSevenNinthsStatement : Prop :=
   (∀ r : ℕ, seymourNumber r ≤ 21 * ((r + 26) / 27)) ∧
   (∀ r : ℕ, 9 * seymourNumber r ≤ 7 * r + 182)
 
-/-- Bundled proof of `OpenlyDisjointCyclesSevenNinthsStatement`. -/
-theorem openly_disjoint_cycles_seven_ninths : OpenlyDisjointCyclesSevenNinthsStatement :=
+/-- Bundled proof of `OpenlyDisjointCycles7Div9Statement`. -/
+theorem openly_disjoint_cycles_7_div_9 : OpenlyDisjointCycles7Div9Statement :=
   ⟨fun _ hr => seymourNumber_pos hr,
-   seymourNumber_ten_le,
-   seymourNumber_twentyseven_le,
+   seymourNumber_10_le,
+   seymourNumber_27_le,
    seymourNumber_le,
    seymourNumber_le',
-   nine_mul_seymourNumber_le⟩
+   seymourNumber_bound_7_div_9⟩
 
 /-- Bundled statement of the uncapped transitive-chain family `D*(b, l)` and its sharp quartic
 asymptotic constant `C* ≈ 0.7618195944 < 38091 / 50000 < 3 - √5`. -/
@@ -85,8 +85,8 @@ theorem openly_disjoint_cycles_quartic : OpenlyDisjointCyclesQuarticStatement :=
     ⟨hencl.1, hencl.2.1, hencl.2.2.2.2⟩,
     ⟨seymourNumber_34_le, seymourNumber_58_le, seymourNumber_99_le,
       seymourNumber_342_le, seymourNumber_1600180_le⟩,
-    thirtyeight_mul_seymourNumber_le,
-    fiftythousand_mul_seymourNumber_le,
+    seymourNumber_bound_29_div_38,
+    seymourNumber_bound_38091_div_50000,
     eventually_seymourNumber_div_lt_quarticConstant⟩
 
 /-! ## Settled questions -/
@@ -97,11 +97,11 @@ proves `c_r ≥ 1` for `r ≥ 1`, `c_10 ≤ 8`, `c_27 ≤ 21`, `c_r ≤ 8 ⌈r /
 and `9 c_r ≤ 7 r + 182`. -/
 @[open_question, search_keys "openly disjoint cycles" "Seymour" "regular digraph" "Steiner" "Chen-Wu-Chen" "c_r"]
 def OpenlyDisjointCyclesSevenNinthsBound : Prop :=
-  OpenlyDisjointCyclesSevenNinthsStatement
+  OpenlyDisjointCycles7Div9Statement
 
-/-- Proof of `OpenlyDisjointCyclesSevenNinthsBound` from `openly_disjoint_cycles_seven_ninths`. -/
+/-- Proof of `OpenlyDisjointCyclesSevenNinthsBound` from `openly_disjoint_cycles_7_div_9`. -/
 theorem openlyDisjointCyclesSevenNinthsBound_proved : OpenlyDisjointCyclesSevenNinthsBound :=
-  openly_disjoint_cycles_seven_ninths
+  openly_disjoint_cycles_7_div_9
 
 /-- **Sub-`(3 - √5)` Quartic Asymptotic Upper Bound `C* ≈ 0.7618195944` for Openly Disjoint Cycles
 in Regular Digraphs**: symbolic verification of the infinite uncapped transitive-chain regular

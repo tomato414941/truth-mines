@@ -35,7 +35,7 @@ Specifically (`GlobalPackingDensity.lean`):
 - **`uniformUpperCubePackingDensity_le`** & **`upperCubePackingDensity_le`**:
   The same upper bound `≤ 1 - 3 / 1000000000000` holds for uniform and centered axis-aligned cube
   windows in `ℝ³`.
-- **`packingDensityUpperBound_lt_one_sub_ten_pow_neg_twelve`**:
+- **`packingDensityUpperBound_lt_1_sub_10_pow_neg_12`**:
   `packingDensityUpperBound < 1 - 1 / 10^12 < 1 - 26 / 10^26`.
 - **`LocalConfig.localVoidFraction_le_uncoveredFraction`** (`LocalUncoveredBound.lean`):
   Every finite local wedge-and-cap configuration `K : LocalConfig 0 M` (`M : ℕ` arbitrary) around a

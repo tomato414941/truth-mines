@@ -101,43 +101,43 @@ theorem tailCongruence_injective : Function.Injective tailCongruence := by
 
 /-- Explicit finite cluster of pairwise non-coprime moduli `5 * (6 * k + 1)` (`2 ≤ k < 2^(m + 1)`),
 all coprime to `24`. -/
-def fiveCoprimeSixTail (m : ℕ) : Finset Congruence :=
+def tail5Coprime6 (m : ℕ) : Finset Congruence :=
   (Finset.Ico 2 (2 ^ (m + 1))).image tailCongruence
 
-theorem modulus_ge_65_of_mem_fiveCoprimeSixTail {m : ℕ} {c : Congruence}
-    (hc : c ∈ fiveCoprimeSixTail m) : 65 ≤ c.modulus := by
+theorem modulus_ge_65_of_mem_tail5Coprime6 {m : ℕ} {c : Congruence}
+    (hc : c ∈ tail5Coprime6 m) : 65 ≤ c.modulus := by
   rcases Finset.mem_image.mp hc with ⟨k, hk, rfl⟩
   have hk2 : 2 ≤ k := (Finset.mem_Ico.mp hk).1
   simp only [tailCongruence]
   omega
 
-theorem validModuli_fiveCoprimeSixTail (m : ℕ) : ValidModuli (fiveCoprimeSixTail m) := by
+theorem validModuli_tail5Coprime6 (m : ℕ) : ValidModuli (tail5Coprime6 m) := by
   intro c hc
-  have h65 := modulus_ge_65_of_mem_fiveCoprimeSixTail hc
+  have h65 := modulus_ge_65_of_mem_tail5Coprime6 hc
   omega
 
-theorem five_dvd_of_mem_fiveCoprimeSixTail {m : ℕ} {c : Congruence}
-    (hc : c ∈ fiveCoprimeSixTail m) : 5 ∣ c.modulus := by
+theorem dvd_5_of_mem_tail5Coprime6 {m : ℕ} {c : Congruence}
+    (hc : c ∈ tail5Coprime6 m) : 5 ∣ c.modulus := by
   rcases Finset.mem_image.mp hc with ⟨k, _, rfl⟩
   exact ⟨6 * k + 1, rfl⟩
 
-theorem no_coprime_fiveCoprimeSixTail (m : ℕ) :
-    ∀ c₁ ∈ fiveCoprimeSixTail m, ∀ c₂ ∈ fiveCoprimeSixTail m,
+theorem no_coprime_tail5Coprime6 (m : ℕ) :
+    ∀ c₁ ∈ tail5Coprime6 m, ∀ c₂ ∈ tail5Coprime6 m,
       c₁ ≠ c₂ → ¬ Nat.Coprime c₁.modulus c₂.modulus := by
   intro c₁ hc₁ c₂ hc₂ _ hcop
-  have hd₁ : 5 ∣ c₁.modulus := five_dvd_of_mem_fiveCoprimeSixTail hc₁
-  have hd₂ : 5 ∣ c₂.modulus := five_dvd_of_mem_fiveCoprimeSixTail hc₂
+  have hd₁ : 5 ∣ c₁.modulus := dvd_5_of_mem_tail5Coprime6 hc₁
+  have hd₂ : 5 ∣ c₂.modulus := dvd_5_of_mem_tail5Coprime6 hc₂
   have hd : 5 ∣ Nat.gcd c₁.modulus c₂.modulus := Nat.dvd_gcd hd₁ hd₂
   rw [hcop.gcd_eq_one] at hd
   omega
 
-theorem coprimePairSum_fiveCoprimeSixTail (m : ℕ) :
-    coprimePairSum (fiveCoprimeSixTail m) = 0 :=
-  coprimeCliqueSum_eq_zero_of_no_coprime (by omega) (no_coprime_fiveCoprimeSixTail m)
+theorem coprimePairSum_tail5Coprime6 (m : ℕ) :
+    coprimePairSum (tail5Coprime6 m) = 0 :=
+  coprimeCliqueSum_eq_zero_of_no_coprime (by omega) (no_coprime_tail5Coprime6 m)
 
-theorem coprimeTripleSum_fiveCoprimeSixTail (m : ℕ) :
-    coprimeTripleSum (fiveCoprimeSixTail m) = 0 :=
-  coprimeCliqueSum_eq_zero_of_no_coprime (by omega) (no_coprime_fiveCoprimeSixTail m)
+theorem coprimeTripleSum_tail5Coprime6 (m : ℕ) :
+    coprimeTripleSum (tail5Coprime6 m) = 0 :=
+  coprimeCliqueSum_eq_zero_of_no_coprime (by omega) (no_coprime_tail5Coprime6 m)
 
 theorem coprime_24_tailModulus (k : ℕ) : Nat.Coprime 24 (5 * (6 * k + 1)) := by
   have h6 : Nat.Coprime 6 (6 * k + 1) := by
@@ -154,7 +154,7 @@ theorem coprime_24_tailModulus (k : ℕ) : Nat.Coprime 24 (5 * (6 * k + 1)) := b
   exact (by decide : Nat.Coprime 24 5).mul_right h24
 
 theorem cross_coprime_evenDavenport_tail (m : ℕ) :
-    ∀ c₁ ∈ evenDavenportSystem, ∀ c₂ ∈ fiveCoprimeSixTail m,
+    ∀ c₁ ∈ evenDavenportSystem, ∀ c₂ ∈ tail5Coprime6 m,
       Nat.Coprime c₁.modulus c₂.modulus := by
   intro c₁ hc₁ c₂ hc₂
   rcases Finset.mem_image.mp hc₂ with ⟨k, _, rfl⟩
@@ -162,20 +162,20 @@ theorem cross_coprime_evenDavenport_tail (m : ℕ) :
     (moduliDivide_24_evenDavenportSystem c₁ hc₁)
 
 theorem disjoint_evenDavenport_tail (m : ℕ) :
-    Disjoint evenDavenportSystem (fiveCoprimeSixTail m) := by
+    Disjoint evenDavenportSystem (tail5Coprime6 m) := by
   rw [Finset.disjoint_left]
   intro c hc₁ hc₂
   have hle := modulus_le_24_of_mem_evenDavenportSystem hc₁
-  have hge := modulus_ge_65_of_mem_fiveCoprimeSixTail hc₂
+  have hge := modulus_ge_65_of_mem_tail5Coprime6 hc₂
   omega
 
-/-- Bipartite distinct covering system `evenDavenportSystem ∪ fiveCoprimeSixTail m`. -/
+/-- Bipartite distinct covering system `evenDavenportSystem ∪ tail5Coprime6 m`. -/
 def counterexampleSystem (m : ℕ) : Finset Congruence :=
-  evenDavenportSystem ∪ fiveCoprimeSixTail m
+  evenDavenportSystem ∪ tail5Coprime6 m
 
 theorem validModuli_counterexampleSystem (m : ℕ) :
     ValidModuli (counterexampleSystem m) :=
-  validModuli_evenDavenportSystem.union (validModuli_fiveCoprimeSixTail m)
+  validModuli_evenDavenportSystem.union (validModuli_tail5Coprime6 m)
 
 theorem isDistinctModuli_counterexampleSystem (m : ℕ) :
     IsDistinctModuli (counterexampleSystem m) := by
@@ -184,11 +184,11 @@ theorem isDistinctModuli_counterexampleSystem (m : ℕ) :
   · exact isDistinctModuli_evenDavenportSystem c₁ h₁ c₂ h₂ hmod
   · exfalso
     have hle := modulus_le_24_of_mem_evenDavenportSystem h₁
-    have hge := modulus_ge_65_of_mem_fiveCoprimeSixTail h₂
+    have hge := modulus_ge_65_of_mem_tail5Coprime6 h₂
     omega
   · exfalso
     have hle := modulus_le_24_of_mem_evenDavenportSystem h₂
-    have hge := modulus_ge_65_of_mem_fiveCoprimeSixTail h₁
+    have hge := modulus_ge_65_of_mem_tail5Coprime6 h₁
     omega
   · rcases Finset.mem_image.mp h₁ with ⟨k₁, _, rfl⟩
     rcases Finset.mem_image.mp h₂ with ⟨k₂, _, rfl⟩
@@ -220,20 +220,20 @@ theorem coprimeTripleSum_counterexampleSystem (m : ℕ) :
     not_false_eq_true, Finset.sum_singleton]
   have he2 : coprimeCliqueSum 2 evenDavenportSystem = 0 := coprimePairSum_evenDavenportSystem
   have he3 : coprimeCliqueSum 3 evenDavenportSystem = 0 := coprimeTripleSum_evenDavenportSystem
-  have ht2 : coprimeCliqueSum 2 (fiveCoprimeSixTail m) = 0 := coprimePairSum_fiveCoprimeSixTail m
-  have ht3 : coprimeCliqueSum 3 (fiveCoprimeSixTail m) = 0 := coprimeTripleSum_fiveCoprimeSixTail m
+  have ht2 : coprimeCliqueSum 2 (tail5Coprime6 m) = 0 := coprimePairSum_tail5Coprime6 m
+  have ht3 : coprimeCliqueSum 3 (tail5Coprime6 m) = 0 := coprimeTripleSum_tail5Coprime6 m
   rw [he2, he3, ht2, ht3]
   ring
 
 theorem coprimeBonferroniBound_counterexampleSystem (m : ℕ) :
     coprimeBonferroniBound (counterexampleSystem m) =
-      1 - (1 / 6 : ℚ) * (reciprocalSum (fiveCoprimeSixTail m) - 1) := by
+      1 - (1 / 6 : ℚ) * (reciprocalSum (tail5Coprime6 m) - 1) := by
   unfold counterexampleSystem
   rw [coprimeBonferroniBound_union_of_coprime
     (disjoint_evenDavenport_tail m) (cross_coprime_evenDavenport_tail m)]
   rw [reciprocalSum_evenDavenportSystem, coprimePairSum_evenDavenportSystem,
-    coprimeTripleSum_evenDavenportSystem, coprimePairSum_fiveCoprimeSixTail,
-    coprimeTripleSum_fiveCoprimeSixTail]
+    coprimeTripleSum_evenDavenportSystem, coprimePairSum_tail5Coprime6,
+    coprimeTripleSum_tail5Coprime6]
   ring
 
 /-- Dyadic Cauchy condensation lower bound on a single block `2^j ≤ k < 2^(j + 1)` (`j ≥ 1`). -/
@@ -263,9 +263,9 @@ theorem dyadicBlock_tail_lower_bound (j : ℕ) :
     field_simp
   linarith
 
-theorem reciprocalSum_fiveCoprimeSixTail_ge (m : ℕ) :
-    (m : ℚ) / 60 ≤ reciprocalSum (fiveCoprimeSixTail m) := by
-  unfold reciprocalSum fiveCoprimeSixTail
+theorem reciprocalSum_tail5Coprime6_ge (m : ℕ) :
+    (m : ℚ) / 60 ≤ reciprocalSum (tail5Coprime6 m) := by
+  unfold reciprocalSum tail5Coprime6
   rw [Finset.sum_image (fun a _ b _ h => tailCongruence_injective h)]
   induction m with
   | zero =>
@@ -305,7 +305,7 @@ theorem exists_distinct_covering_bonferroni_lt_any (K : ℚ) :
   refine ⟨counterexampleSystem m, validModuli_counterexampleSystem m,
     isDistinctModuli_counterexampleSystem m, coversAllInt_counterexampleSystem m,
     coveredDensity_counterexampleSystem m, coprimeTripleSum_counterexampleSystem m, ?_⟩
-  have hrec := reciprocalSum_fiveCoprimeSixTail_ge m
+  have hrec := reciprocalSum_tail5Coprime6_ge m
   have hm : (m : ℚ) / 60 = (t : ℚ) := by
     dsimp [m]
     push_cast

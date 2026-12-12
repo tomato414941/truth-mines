@@ -1,4 +1,4 @@
-import TruthMines.LehmerMahlerCongruenceBounds.SingleClassTwoAndEvenModuli
+import TruthMines.LehmerMahlerCongruenceBounds.SingleClass2AndEvenModuli
 
 /-!
 # Half-Angle Torus Phase Factorization and Paired-Lift Upper Bounds (`12(s - 1)`, `25 / 2`, and `9`)
@@ -7,14 +7,14 @@ This module establishes two-variable unit-torus upper bounds (and attainment for
 paired auxiliary resultant lifts via pure-algebraic half-angle complex phase factorization and
 four-variable sum-of-squares (SOS) certificates:
 
-* `paired_lift_three_torus_sup_bound` & `paired_lift_three_torus_sup_attained`: for every `s ≥ 3`
+* `paired_lift_3_torus_sup_bound` & `paired_lift_3_torus_sup_attained`: for every `s ≥ 3`
   (`m = 2s + 1 ≥ 7`) and all `z, w ∈ ℂ` with `‖z‖ = ‖w‖ = 1`,
   `‖((1 + 2z) - w(2 + z))((s - z) + w(1 - sz))‖ ≤ 12(s - 1)`, with equality at `(z, w) = (1, -1)`.
-* `paired_lift_minus_one_torus_sup_bound`: mirror upper bound `≤ 12(s - 1)` for `r = m - 1`
+* `paired_lift_neg1_torus_sup_bound`: mirror upper bound `≤ 12(s - 1)` for `r = m - 1`
   (`s ≥ 3`, attained at `(z, w) = (-1, 1)`).
-* `paired_lift_mod_five_torus_sup_bound`: two-line four-variable SOS proof of the torus upper bound
+* `paired_lift_mod_5_torus_sup_bound`: two-line four-variable SOS proof of the torus upper bound
   `≤ 25 / 2` at `s = 2` (`m = 5`).
-* `mod_three_six_phase_cancel_sup_bound`: multi-modulus phase-cancellation torus upper bound
+* `mod_3_6_phase_cancel_sup_bound`: multi-modulus phase-cancellation torus upper bound
   `‖(1 + z)(1 - w)((1 - 2z) + w(2 - z))‖ ≤ 9` on `‖z‖ = ‖w‖ = 1` for `(r, m) = (5, 6)`, combining
   the mod-`3` lift `(1 + X)(1 - X^d)` and mod-`6` lift `(1 - 2X) + X^d (2 - X)` to give the
   resultant quotient `(3 · 6) / 9 = 2`.
@@ -33,7 +33,7 @@ private lemma unit_phase_norm_eq_one {a b p q : ℝ}
     norm_unit_complex_eq_one hpq]
   norm_num
 
-lemma norm_first_lift_three_half_angle {a b p q : ℝ}
+lemma norm_first_lift_3_half_angle {a b p q : ℝ}
     (hab : a ^ 2 + b ^ 2 = 1) (hpq : p ^ 2 + q ^ 2 = 1) :
     ‖(1 + 2 * ((a : ℂ) + (b : ℂ) * Complex.I) ^ 2) -
         ((p : ℂ) + (q : ℂ) * Complex.I) ^ 2 *
@@ -62,7 +62,7 @@ lemma norm_first_lift_three_half_angle {a b p q : ℝ}
     Real.norm_eq_abs, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0)]
   ring
 
-lemma norm_second_lift_three_half_angle (s : ℝ) {a b p q : ℝ}
+lemma norm_second_lift_3_half_angle (s : ℝ) {a b p q : ℝ}
     (hab : a ^ 2 + b ^ 2 = 1) (hpq : p ^ 2 + q ^ 2 = 1) :
     ‖((s : ℂ) - ((a : ℂ) + (b : ℂ) * Complex.I) ^ 2) +
         ((p : ℂ) + (q : ℂ) * Complex.I) ^ 2 *
@@ -91,7 +91,7 @@ lemma norm_second_lift_three_half_angle (s : ℝ) {a b p q : ℝ}
     Real.norm_eq_abs, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0)]
   ring
 
-lemma norm_first_lift_minus_one_half_angle {a b p q : ℝ}
+lemma norm_first_lift_neg1_half_angle {a b p q : ℝ}
     (hab : a ^ 2 + b ^ 2 = 1) (hpq : p ^ 2 + q ^ 2 = 1) :
     ‖(1 - 2 * ((a : ℂ) + (b : ℂ) * Complex.I) ^ 2) +
         ((p : ℂ) + (q : ℂ) * Complex.I) ^ 2 *
@@ -124,14 +124,14 @@ lemma norm_first_lift_minus_one_half_angle {a b p q : ℝ}
 
 /-- **Exact Odd-Modulus Paired-Lift Torus Supremum (`s ≥ 3`, `m = 2s + 1 ≥ 7`)**:
 On `‖z‖ = ‖w‖ = 1`, `‖((1 + 2z) - w(2 + z))((s - z) + w(1 - sz))‖ ≤ 12(s - 1)`. -/
-theorem paired_lift_three_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : ℂ}
+theorem paired_lift_3_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : ℂ}
     (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
     ‖((1 + 2 * z) - w * (2 + z)) * (((s : ℂ) - z) + w * (1 - (s : ℂ) * z))‖ ≤
       12 * (s - 1) := by
   obtain ⟨a, b, hab, rfl⟩ := exists_unit_sq_of_norm_eq_one hz
   obtain ⟨p, q, hpq, rfl⟩ := exists_unit_sq_of_norm_eq_one hw
-  rw [norm_mul, norm_first_lift_three_half_angle hab hpq,
-    norm_second_lift_three_half_angle s hab hpq]
+  rw [norm_mul, norm_first_lift_3_half_angle hab hpq,
+    norm_second_lift_3_half_angle s hab hpq]
   have hprod :
       (2 * |3 * a * q - b * p|) * (2 * |(s - 1) * a * q + (s + 1) * b * p|) =
         |4 * (3 * a * q - b * p) * ((s - 1) * a * q + (s + 1) * b * p)| := by
@@ -181,7 +181,7 @@ theorem paired_lift_three_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : ℂ}
     linarith
 
 /-- Attainment of the exact paired-lift supremum `12(s - 1)` on `𝕋²` at `(z, w) = (1, -1)`. -/
-theorem paired_lift_three_torus_sup_attained {s : ℝ} (hs : 1 ≤ s) :
+theorem paired_lift_3_torus_sup_attained {s : ℝ} (hs : 1 ≤ s) :
     ‖((1 + 2 * (1 : ℂ)) - (-1 : ℂ) * (2 + (1 : ℂ))) *
         (((s : ℂ) - (1 : ℂ)) + (-1 : ℂ) * (1 - (s : ℂ) * (1 : ℂ)))‖ =
       12 * (s - 1) := by
@@ -195,13 +195,13 @@ theorem paired_lift_three_torus_sup_attained {s : ℝ} (hs : 1 ≤ s) :
 
 /-- Mirror paired-lift torus upper bound for `r = m - 1` (`s ≥ 3`):
 `‖((1 - 2z) + w(2 - z))((s + z) - w(1 + sz))‖ ≤ 12(s - 1)` on `‖z‖ = ‖w‖ = 1`. -/
-theorem paired_lift_minus_one_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : ℂ}
+theorem paired_lift_neg1_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : ℂ}
     (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
     ‖((1 - 2 * z) + w * (2 - z)) * (((s : ℂ) + z) - w * (1 + (s : ℂ) * z))‖ ≤
       12 * (s - 1) := by
   have hnegz : ‖-z‖ = 1 := by simp [hz]
   have hnegw : ‖-w‖ = 1 := by simp [hw]
-  have hbound := paired_lift_three_torus_sup_bound hs hnegz hnegw
+  have hbound := paired_lift_3_torus_sup_bound hs hnegz hnegw
   have hid :
       ((1 + 2 * (-z)) - (-w) * (2 + (-z))) *
         (((s : ℂ) - (-z)) + (-w) * (1 - (s : ℂ) * (-z))) =
@@ -211,7 +211,7 @@ theorem paired_lift_minus_one_torus_sup_bound {s : ℝ} (hs : 3 ≤ s) {z w : �
 
 /-- Two-line SOS proof of the `m = 5` (`s = 2`) paired-lift torus upper bound `≤ 25 / 2` on `𝕋²`
 (sufficient for the Mahler measure lower estimate without requiring an attainment proof). -/
-theorem paired_lift_mod_five_torus_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
+theorem paired_lift_mod_5_torus_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
     ‖((1 + 2 * z) - w * (2 + z)) * ((2 - z) + w * (1 - 2 * z))‖ ≤ (25 : ℝ) / 2 := by
   obtain ⟨a, b, hab, rfl⟩ := exists_unit_sq_of_norm_eq_one hz
   obtain ⟨p, q, hpq, rfl⟩ := exists_unit_sq_of_norm_eq_one hw
@@ -219,11 +219,11 @@ theorem paired_lift_mod_five_torus_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw 
       ((p : ℂ) + (q : ℂ) * Complex.I) ^ 2 *
         (1 - (2 : ℂ) * ((a : ℂ) + (b : ℂ) * Complex.I) ^ 2)‖ =
       2 * |a * q + 3 * b * p| := by
-    have htmp := norm_second_lift_three_half_angle 2 hab hpq
+    have htmp := norm_second_lift_3_half_angle 2 hab hpq
     have hlin : (2 - 1 : ℝ) * a * q + (2 + 1) * b * p = a * q + 3 * b * p := by ring
     rw [hlin] at htmp
     simpa using htmp
-  rw [norm_mul, norm_first_lift_three_half_angle hab hpq, hb2]
+  rw [norm_mul, norm_first_lift_3_half_angle hab hpq, hb2]
   have hprod :
       (2 * |3 * a * q - b * p|) * (2 * |a * q + 3 * b * p|) =
         |4 * (3 * a * q - b * p) * (a * q + 3 * b * p)| := by
@@ -257,13 +257,13 @@ theorem paired_lift_mod_five_torus_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw 
 
 /-- **Multi-Modulus Phase-Cancellation Torus Upper Bound at `m = 6, r = 5`**:
 For all `‖z‖ = ‖w‖ = 1`, `‖(1 + z)(1 - w)((1 - 2z) + w(2 - z))‖ ≤ 9`, yielding the resultant-product
-ratio `(3 · 6) / 9 = 2` used in `single_class_five_mod_six_mahler_bound`. -/
-theorem mod_three_six_phase_cancel_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
+ratio `(3 · 6) / 9 = 2` used in `single_class_5_mod_6_mahler_bound`. -/
+theorem mod_3_6_phase_cancel_sup_bound {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) :
     ‖((1 + z) * (1 - w)) * ((1 - 2 * z) + w * (2 - z))‖ ≤ 9 := by
   obtain ⟨a, b, hab, rfl⟩ := exists_unit_sq_of_norm_eq_one hz
   obtain ⟨p, q, hpq, rfl⟩ := exists_unit_sq_of_norm_eq_one hw
   rw [norm_mul, norm_mul, norm_one_add_unit_sq hab, norm_one_sub_unit_sq hpq,
-    norm_first_lift_minus_one_half_angle hab hpq]
+    norm_first_lift_neg1_half_angle hab hpq]
   have hprod :
       (2 * |a| * (2 * |q|)) * (2 * |3 * b * p - a * q|) =
         |8 * a * q * (3 * b * p - a * q)| := by

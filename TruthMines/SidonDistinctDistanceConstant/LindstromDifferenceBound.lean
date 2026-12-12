@@ -445,8 +445,8 @@ def kernelSqrtLoop (k : ℕ) : ℕ → ℕ → ℕ
     else
       cur
 
-/-- Pure-kernel reducible `⌊√k⌋` for `k < 4096` (`64` structural steps at most). -/
-def kernelSqrt (k : ℕ) : ℕ := kernelSqrtLoop k 64 0
+/-- Pure-kernel reducible `⌊√k⌋` for `k < 16384` (`128` structural steps at most). -/
+def kernelSqrt (k : ℕ) : ℕ := kernelSqrtLoop k 128 0
 
 /-- Computable lower bound on the `k`-th element (`1`-indexed) of any positive Sidon set,
 combining the binomial bound with `lindstromStepBound` near `√k`. -/

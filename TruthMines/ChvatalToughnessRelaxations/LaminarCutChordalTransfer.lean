@@ -1,4 +1,4 @@
-import TruthMines.ChvatalToughnessRelaxations.ToughnessAndTwoFactorBarrier
+import TruthMines.ChvatalToughnessRelaxations.ToughnessAnd2FactorBarrier
 
 /-!
 # Fractional Hamiltonicity LP Characterization, Cut Uncrossing, and Chordal Toughness Transfer

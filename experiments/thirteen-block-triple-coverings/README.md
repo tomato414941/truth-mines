@@ -12,7 +12,7 @@ The maximum fractional density now lies in $[17/9,21/11)$.
 The [support price certificates](support-prices.md) improve the fractional
 upper bound to **$23/12$** and give $C(2k-c,k,3)=14$ for $c\ge2$ and $k>12c$.
 Run `python3 -E -B -O verify_support_prices.py` from this directory.
-The [intersection count proof](../../TruthMines/ThirteenBlockTripleCoverings/README.md)
+The [intersection count proof](../../TruthMines/TripleCoverings13Blocks/README.md)
 gives $25/13$ entirely in Lean.
 
 ## Earlier bound of $52/27$

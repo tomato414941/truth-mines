@@ -27,14 +27,14 @@ via an elementary cyclotomic tower reduction to $\mu_7$ and $\mu_{30}$.
 - `cyclotomic_prime_pow_dvd_iff_equidistributed` and `weaklyTiles_descent_lcm`
   (`PrimePowerEquidistribution.lean`) establish prime-power residue
   equidistribution and descent to $N'=\operatorname{lcm}S_N(A)$.
-- `primitive_block_seven_or_dvd_thirty` (`CyclotomicTower.lean`) and
-  `classify_minVanishing_le_seven` (`VanishingBlocks.lean`) classify all
-  minimal vanishing blocks of weight at most seven into $R_2$, $R_3$, $R_5$,
+- `primitive_block_7_or_dvd_30` (`CyclotomicTower.lean`) and
+  `classify_minVanishing_le_7` (`VanishingBlocks.lean`) classify all
+  minimal vanishing blocks of weight at most 7 into $R_2$, $R_3$, $R_5$,
   $R_7$, $R_{5:3}$, $Z_1$, and $Z_2$.
-- `hexagon_certificate_contradiction` and `tiles_of_weaklyTiles_card_six`
+- `hexagon_certificate_contradiction` and `tiles_of_weaklyTiles_card_6`
   (`HexagonCertificate.lean`) settle $|A|\le6$, using the hexagon certificate
   weights $(4,3,1,0,1,3)$ to establish `(T2)` at $|A|=6$.
-- `tiles_of_weaklyTiles_card_seven` and `tiles_of_weaklyTiles_card_le_seven`
+- `tiles_of_weaklyTiles_card_7` and `tiles_of_weaklyTiles_card_le_7`
   (`SevenPointTiles.lean`) settle $|A|=7$ and combine all cases $1\le|A|\le7$.
 - `#frontier` (`Questions.lean`) lists `CyclicWeakTilesAtMostSeven`,
   `AnchoredWeakTilesCovenMeyerowitz`, and `PrimePowerModulusWeakTiles` as

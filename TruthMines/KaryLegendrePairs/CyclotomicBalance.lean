@@ -16,7 +16,7 @@ This module formalizes the cyclotomic-integer ring `ℤ[ζ_k] ⊆ ℂ`, Galois-c
 
 - `cycloRing k`: the subalgebra `ℤ[primRoot k] ⊆ ℂ`, closed under `star` and integral over `ℤ`.
 - `cycloField k`: the cyclotomic subfield `ℚ(primRoot k) ⊆ ℂ`.
-- `galois_normSq_le_two`: every `ℚ`-embedding `σ : ℚ(primRoot k) →ₐ[ℚ] ℂ` preserves the balance
+- `galois_normSq_le_2`: every `ℚ`-embedding `σ : ℚ(primRoot k) →ₐ[ℚ] ℂ` preserves the balance
   identity `‖σ α‖² + ‖σ β‖² = 2`.
 - `normSq_seqSum_cases` (**Lemma 3**): for every `k`-ary Legendre pair `(A, B)`,
   `(|α|², |β|²) ∈ {(0, 2), (1, 1), (2, 0)}`.
@@ -269,7 +269,7 @@ lemma IsKaryLegendrePair.map_algHom {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B
 
 /-- Every `ℚ`-embedding `σ : ℚ(primRoot k) →ₐ[ℚ] ℂ` preserves the balance identity
 `‖σ α‖² + ‖σ β‖² = 2` for a `k`-ary Legendre pair `(A, B)`. -/
-theorem galois_normSq_le_two {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B : ZMod ℓ → ℂ}
+theorem galois_normSq_le_2 {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B : ZMod ℓ → ℂ}
     (hLP : IsKaryLegendrePair k A B)
     (σ : IntermediateField.adjoin ℚ ({primRoot k} : Set ℂ) →ₐ[ℚ] ℂ) :
     ‖σ ⟨seqSum A, mem_cycloField_of_mem_cycloRing (seqSum_mem_cycloRing hk hLP.1)⟩‖ ^ 2 +
@@ -293,7 +293,7 @@ theorem galois_normSq_le_two {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B : ZMod
     congr 1
     apply Subtype.ext
     simp
-  have hbal := hLP'.sum_normSq_eq_two hk
+  have hbal := hLP'.sum_normSq_eq_2 hk
   rw [hsumA, hsumB, mul_star_eq_ofReal_norm_sq, mul_star_eq_ofReal_norm_sq] at hbal
   exact_mod_cast hbal
 
@@ -377,7 +377,7 @@ theorem normSq_seqSum_cases {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B : ZMod 
     (seqSum A * star (seqSum A) = 2 ∧ seqSum B = 0) := by
   let α : ℂ := seqSum A
   let β : ℂ := seqSum B
-  have hbal : α * star α + β * star β = 2 := hLP.sum_normSq_eq_two hk
+  have hbal : α * star α + β * star β = 2 := hLP.sum_normSq_eq_2 hk
   have hα_ring : α ∈ cycloRing k := seqSum_mem_cycloRing hk hLP.1
   have hαstar_ring : star α ∈ cycloRing k := star_mem_cycloRing hk hα_ring
   have hx_ring : α * star α ∈ cycloRing k := mul_mem hα_ring hαstar_ring
@@ -412,7 +412,7 @@ theorem normSq_seqSum_cases {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B : ZMod 
             mul_star_eq_ofReal_norm_sq]
         push_cast
         rfl
-      have hσbal : ‖σ αK‖ ^ 2 + ‖σ βK‖ ^ 2 = 2 := galois_normSq_le_two hk hLP σ
+      have hσbal : ‖σ αK‖ ^ 2 + ‖σ βK‖ ^ 2 = 2 := galois_normSq_le_2 hk hLP σ
       have hα_nn : 0 ≤ ‖σ αK‖ ^ 2 := sq_nonneg _
       have hβ_nn : 0 ≤ ‖σ βK‖ ^ 2 := sq_nonneg _
       rw [hσy, Complex.norm_real, Real.norm_eq_abs, abs_le]

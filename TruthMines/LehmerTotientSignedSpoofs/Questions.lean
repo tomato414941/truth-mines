@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.LehmerTotientSignedSpoofs.ElevenFactorLowerBound
+import TruthMines.LehmerTotientSignedSpoofs.Factor11LowerBound
 
 /-!
 # Named Questions and Frontier for Lehmer's Totient Problem and Signed-Prime Spoofs
@@ -9,17 +9,17 @@ lower bounds, and method-sharpness barrier on **Molnar and Singh's Distinct Sign
 Problem** (`arXiv:2409.17076v2`, November 17, 2025, Section 5) and **Lehmer's Totient Problem**
 (D. H. Lehmer, *Bull. Amer. Math. Soc.* 38, 1932, 745–751):
 
-* `SignedPrimeLehmerUniversalPositivityAndModThreeDichotomy` (**settled**): in any distinct
+* `SignedPrimeLehmerUniversalPositivityAndMod3Dichotomy` (**settled**): in any distinct
   signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1`, neither `+2` nor `-2` occurs in `F`,
   the index satisfies `2 ≤ k` unconditionally (`k ≤ 0` has zero solutions for all `|F| ≥ 1`), and
   whenever `3 ∈ F` or `-3 ∈ F`, every `x ∈ F` with `x.natAbs ≠ 3` satisfies `x % 3 = 2`, forcing
   `k % 3 = 1 ∧ 4 ≤ k` when `+3` xor `-3` lies in `F` (extending Lieuwens 1970 to signed primes) and
   `k % 3 = 2` when both `+3, -3 ∈ F`.
-* `DistinctSignedPrimeLehmerElevenFactorLowerBound` (**settled**): every distinct signed-prime
+* `DistinctSignedPrimeLehmerFactor11LowerBound` (**settled**): every distinct signed-prime
   `k`-Lehmer factorization `(F, k)` with `k ≠ 1` has `11 ≤ (posPrimes F).card` (hence `11 ≤ F.card`,
   `12 ≤ F.card` whenever `F` contains a negative prime, and `11 ≤ n.primeFactors.card` for every
   classical Lehmer number `n`).
-* `PairwiseCCompatibilityEulerBarrierAtEleven` (**settled**): the explicit `11`-prime set
+* `PairwiseCCompatibilityEulerBarrierAt11` (**settled**): the explicit `11`-prime set
   `{5, 7, 13, 17, 19, 23, 37, 59, 67, 73, 83}` is pairwise C-compatible, avoids `2` and `3`, and
   strictly exceeds Euler ratio `2`, proving that `11` is the exact sharp ceiling of lower-bound
   arguments using only pairwise C-compatibility, the mod-3 Lieuwens dichotomy, and Euler-product
@@ -46,7 +46,7 @@ and if `3 ∈ F` or `-3 ∈ F`, every base `x ∈ F` with `x.natAbs ≠ 3` satis
 `k % 3 = 1 ∧ 4 ≤ k` when exactly one of `±3` lies in `F` and `k % 3 = 2` when both `±3` lie in
 `F`. -/
 @[open_question, search_keys "signed-prime Lehmer factorization" "arXiv:2409.17076" "Molnar Singh spoof Lehmer" "Lieuwens mod 3 Lehmer totient"]
-def SignedPrimeLehmerUniversalPositivityAndModThreeDichotomy : Prop :=
+def SignedPrimeLehmerUniversalPositivityAndMod3Dichotomy : Prop :=
   ∀ (F : Finset ℤ) (k : ℤ),
     IsDistinctSignedPrimeLehmer F k → k ≠ 1 →
       (∀ x ∈ F, 3 ≤ x.natAbs ∧ x.natAbs % 2 = 1) ∧
@@ -56,22 +56,22 @@ def SignedPrimeLehmerUniversalPositivityAndModThreeDichotomy : Prop :=
         (((3 : ℤ) ∈ F ↔ ¬ (-3 : ℤ) ∈ F) → k % 3 = 1 ∧ 4 ≤ k) ∧
         ((3 : ℤ) ∈ F ∧ (-3 : ℤ) ∈ F → k % 3 = 2))
 
-/-- Proof of `SignedPrimeLehmerUniversalPositivityAndModThreeDichotomy`. -/
-theorem signedPrimeLehmerUniversalPositivityAndModThreeDichotomy_proved :
-    SignedPrimeLehmerUniversalPositivityAndModThreeDichotomy := by
+/-- Proof of `SignedPrimeLehmerUniversalPositivityAndMod3Dichotomy`. -/
+theorem signedPrimeLehmerUniversalPositivityAndMod3Dichotomy_proved :
+    SignedPrimeLehmerUniversalPositivityAndMod3Dichotomy := by
   intro F k hL hk
-  exact ⟨distinctSignedPrimeLehmer_odd_and_ge_three hL hk,
-    (distinctSignedPrimeLehmer_index_ge_two hL hk).1,
-    fun h3 => distinctSignedPrimeLehmer_mod_three_dichotomy hL hk h3⟩
+  exact ⟨distinctSignedPrimeLehmer_odd_and_ge_3 hL hk,
+    (distinctSignedPrimeLehmer_index_ge_2 hL hk).1,
+    fun h3 => distinctSignedPrimeLehmer_mod_3_dichotomy hL hk h3⟩
 
-/-- **Unconditional Eleven-Positive-Prime Lower Bound for Distinct Signed-Prime `k`-Lehmer
+/-- **Unconditional 11-Positive-Prime Lower Bound for Distinct Signed-Prime `k`-Lehmer
 Factorizations**:
 Every distinct signed-prime `k`-Lehmer factorization `(F, k)` with `k ≠ 1` contains at least `11`
 positive primes (`11 ≤ (posPrimes F).card`), hence satisfies `11 ≤ F.card`, `12 ≤ F.card` whenever
 `F` contains at least one negative prime, and implies `11 ≤ n.primeFactors.card` for every
 classical Lehmer number `n`. -/
 @[open_question, search_keys "Molnar Singh signed-prime Lehmer lower bound" "arXiv:2409.17076 Section 5" "Lehmer totient prime factor bound" "spoof Lehmer factorization"]
-def DistinctSignedPrimeLehmerElevenFactorLowerBound : Prop :=
+def DistinctSignedPrimeLehmerFactor11LowerBound : Prop :=
   (∀ (F : Finset ℤ) (k : ℤ),
     IsDistinctSignedPrimeLehmer F k → k ≠ 1 →
       11 ≤ (posPrimes F).card ∧
@@ -79,13 +79,13 @@ def DistinctSignedPrimeLehmerElevenFactorLowerBound : Prop :=
       ((∃ x ∈ F, x < 0) → 12 ≤ F.card)) ∧
   (∀ n : ℕ, IsLehmerNumber n → 11 ≤ n.primeFactors.card)
 
-/-- Proof of `DistinctSignedPrimeLehmerElevenFactorLowerBound`. -/
-theorem distinctSignedPrimeLehmerElevenFactorLowerBound_proved :
-    DistinctSignedPrimeLehmerElevenFactorLowerBound := by
-  refine ⟨fun F k hL hk => ⟨distinctSignedPrimeLehmer_posPrimes_card_ge_eleven hL hk,
-    distinctSignedPrimeLehmer_card_ge_eleven hL hk,
-    distinctSignedPrimeLehmer_card_ge_twelve_of_neg hL hk⟩,
-    fun _ hn => isLehmerNumber_primeFactors_card_ge_eleven hn⟩
+/-- Proof of `DistinctSignedPrimeLehmerFactor11LowerBound`. -/
+theorem distinctSignedPrimeLehmerFactor11LowerBound_proved :
+    DistinctSignedPrimeLehmerFactor11LowerBound := by
+  refine ⟨fun F k hL hk => ⟨distinctSignedPrimeLehmer_posPrimes_card_ge_11 hL hk,
+    distinctSignedPrimeLehmer_card_ge_11 hL hk,
+    distinctSignedPrimeLehmer_card_ge_12_of_neg hL hk⟩,
+    fun _ hn => isLehmerNumber_primeFactors_card_ge_11 hn⟩
 
 /-- **Exact Sharpness Barrier of Pairwise C-Compatibility and Mod-3 Euler Bounds**:
 There exists an `11`-element set of primes `≥ 5` that is pairwise C-compatible
@@ -94,17 +94,17 @@ There exists an `11`-element set of primes `≥ 5` that is pairwise C-compatible
 arguments relying solely on pairwise C-compatibility, the mod-3 Lieuwens dichotomy, and
 Euler-product monotonicity. -/
 @[open_question, search_keys "C-compatible primes Euler product barrier" "Lehmer totient pairwise compatibility obstruction" "Cohen Hagis C-sequence" "Euler totient ratio threshold"]
-def PairwiseCCompatibilityEulerBarrierAtEleven : Prop :=
+def PairwiseCCompatibilityEulerBarrierAt11 : Prop :=
   ∃ S : Finset ℕ,
     S.card = 11 ∧
     (∀ p ∈ S, Nat.Prime p ∧ 5 ≤ p) ∧
     (∀ p ∈ S, ∀ q ∈ S, ¬ (p ∣ (q - 1))) ∧
     2 * (∏ p ∈ S, (p - 1)) < ∏ p ∈ S, p
 
-/-- Proof of `PairwiseCCompatibilityEulerBarrierAtEleven`. -/
-theorem pairwiseCCompatibilityEulerBarrierAtEleven_proved :
-    PairwiseCCompatibilityEulerBarrierAtEleven :=
-  ⟨elevenPrimeCompatibilityBarrierSet, pairwise_c_compatible_euler_barrier_eleven⟩
+/-- Proof of `PairwiseCCompatibilityEulerBarrierAt11`. -/
+theorem pairwiseCCompatibilityEulerBarrierAt11_proved :
+    PairwiseCCompatibilityEulerBarrierAt11 :=
+  ⟨primeCompatibilityBarrier11Set, pairwise_c_compatible_euler_barrier_11⟩
 
 /-- **Molnar–Singh Twin-Prime `1`-Lehmer Equivalence and Two-Factor Divisor Completion**:
 For every prime `p ≥ 5`, `{(p : ℤ), 2 - (p : ℤ)}` is a distinct signed-prime `1`-Lehmer

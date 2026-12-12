@@ -193,7 +193,7 @@ private lemma exists_nonDiv {k : ℕ} (hk : 0 < k) : ∃ d : ℕ, 2 ≤ d ∧ ¬
 private noncomputable def leastNonDiv (k : ℕ) (hk : 0 < k) : ℕ :=
   Nat.find (exists_nonDiv hk)
 
-private lemma leastNonDiv_ge_two {k : ℕ} (hk : 0 < k) : 2 ≤ leastNonDiv k hk :=
+private lemma leastNonDiv_ge_2 {k : ℕ} (hk : 0 < k) : 2 ≤ leastNonDiv k hk :=
   (Nat.find_spec (exists_nonDiv hk)).1
 
 private lemma not_dvd_leastNonDiv {k : ℕ} (hk : 0 < k) : ¬ leastNonDiv k hk ∣ k :=
@@ -211,9 +211,9 @@ private lemma dvd_of_lt_leastNonDiv {k : ℕ} (hk : 0 < k) {d : ℕ}
     have hle := leastNonDiv_le_of_not_dvd hk (by omega) hnd
     omega
 
-private lemma leastNonDiv_ge_three_of_two_dvd {k : ℕ} (hk : 0 < k) (h2 : 2 ∣ k) :
+private lemma leastNonDiv_ge_3_of_2_dvd {k : ℕ} (hk : 0 < k) (h2 : 2 ∣ k) :
     3 ≤ leastNonDiv k hk := by
-  have hge2 := leastNonDiv_ge_two hk
+  have hge2 := leastNonDiv_ge_2 hk
   have hne2 : leastNonDiv k hk ≠ 2 := fun heq => by
     have hnd := not_dvd_leastNonDiv hk
     rw [heq] at hnd
@@ -225,7 +225,7 @@ private lemma leastNonDiv_eq_of_spec {k : ℕ} (hk : 0 < k) {q : ℕ}
     leastNonDiv k hk = q := by
   apply le_antisymm (leastNonDiv_le_of_not_dvd hk hq2 hndvd)
   by_contra hlt
-  have hge2 := leastNonDiv_ge_two hk
+  have hge2 := leastNonDiv_ge_2 hk
   exact not_dvd_leastNonDiv hk (hlow _ (by omega) (by omega))
 
 /-- Because `leastNonDiv k hk` is minimal among non-divisors of `k`, it is a prime power
@@ -233,7 +233,7 @@ private lemma leastNonDiv_eq_of_spec {k : ℕ} (hk : 0 < k) {q : ℕ}
 private lemma coprime_succ_or_coprime_leastNonDiv {k : ℕ} (hk : 0 < k) (x : ℕ) :
     Nat.Coprime (x + 1) (leastNonDiv k hk) ∨ Nat.Coprime x (leastNonDiv k hk) := by
   set q := leastNonDiv k hk
-  have hq2 : 2 ≤ q := leastNonDiv_ge_two hk
+  have hq2 : 2 ≤ q := leastNonDiv_ge_2 hk
   have hq0 : q ≠ 0 := by omega
   set p := q.minFac
   have hp : p.Prime := Nat.minFac_prime (by omega)
@@ -292,13 +292,13 @@ private lemma two_dvd_mul_pred {c : ℕ} (hc : 2 ≤ c) : 2 ∣ c * (c - 1) := b
     rw [hsub]
     exact ⟨(2 * m + 1) * m, by ring⟩
 
-private lemma dichotomy_leastNonDiv_of_ge_twelve {c : ℕ} (hc : 12 ≤ c)
+private lemma dichotomy_leastNonDiv_of_ge_12 {c : ℕ} (hc : 12 ≤ c)
     (hk : 0 < c * (c - 1)) :
     (leastNonDiv (c * (c - 1)) hk < c ∧ ¬ (c - leastNonDiv (c * (c - 1)) hk) ∣ c * (c - 1)) ∨
       (leastNonDiv (c * (c - 1)) hk + 1 < c ∧
         ¬ (c - 1 - leastNonDiv (c * (c - 1)) hk) ∣ c * (c - 1)) := by
   set q := leastNonDiv (c * (c - 1)) hk
-  have hq3 : 3 ≤ q := leastNonDiv_ge_three_of_two_dvd hk (two_dvd_mul_pred (by omega))
+  have hq3 : 3 ≤ q := leastNonDiv_ge_3_of_2_dvd hk (two_dvd_mul_pred (by omega))
   by_cases h16 : 16 ≤ c
   · rcases Nat.even_or_odd c with ⟨m, rfl⟩ | ⟨m, rfl⟩
     · -- Even `c = m + m` with `m ≥ 8`
@@ -465,13 +465,13 @@ private lemma exists_prime_pow_padicValNat_succ_dvd_of_not_dvd {M k : ℕ}
 
 /-- For every `c ≥ 12`, the signed root enumerator at the canonical exponent `k = c * (c - 1)` is
 nonzero. -/
-theorem signedRootCount_mul_pred_ne_zero_of_ge_twelve {c : ℕ} (hc : 12 ≤ c) :
+theorem signedRootCount_mul_pred_ne_zero_of_ge_12 {c : ℕ} (hc : 12 ≤ c) :
     signedRootCount (c * (c - 1)) c ≠ 0 := by
   have hk : 0 < c * (c - 1) := Nat.mul_pos (by omega) (by omega)
-  have hdich := dichotomy_leastNonDiv_of_ge_twelve hc hk
+  have hdich := dichotomy_leastNonDiv_of_ge_12 hc hk
   set k := c * (c - 1)
   set q := leastNonDiv k hk
-  have hq3 : 3 ≤ q := leastNonDiv_ge_three_of_two_dvd hk (two_dvd_mul_pred (by omega))
+  have hq3 : 3 ≤ q := leastNonDiv_ge_3_of_2_dvd hk (two_dvd_mul_pred (by omega))
   have hlow : ∀ d : ℕ, 1 ≤ d → d < q → d ∣ k :=
     fun _ hd1 hlt => dvd_of_lt_leastNonDiv hk hd1 hlt
   have hndvd_q : ¬ q ∣ k := not_dvd_leastNonDiv hk
@@ -549,7 +549,7 @@ theorem signedRootCount_mul_pred_ne_zero_of_not_mem_small {c : ℕ} (hc : 2 ≤ 
     (hnot : c ∉ ({2, 3, 4, 5, 6, 7, 9, 10} : Finset ℕ)) :
     signedRootCount (c * (c - 1)) c ≠ 0 := by
   by_cases h12 : 12 ≤ c
-  · exact signedRootCount_mul_pred_ne_zero_of_ge_twelve h12
+  · exact signedRootCount_mul_pred_ne_zero_of_ge_12 h12
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hnot
     have hc8_11 : c = 8 ∨ c = 11 := by omega
     rcases hc8_11 with rfl | rfl

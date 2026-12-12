@@ -1,12 +1,11 @@
 import TruthMines.Frontier
-import TruthMines.TwinPrimeActiveTubeBounds.CoprimeShiftAndHyperbolaParity
 import TruthMines.TwinPrimeActiveTubeBounds.EnlargedSimplexRecordsAndCeiling
 import TruthMines.TwinPrimeActiveTubeBounds.StandardSimplexUpperBound
 
 /-!
 # Registered Frontier Questions and Settled Theorems: Twin Prime Active-Tube and Simplex Bounds
 
-This module registers eight settled variational, sieve-theoretic, and parity-obstruction theorems
+This module registers five settled variational theorems
 together with three open frontier conjectures (`TwinPrimeConjecture`,
 `PolignacEvenShiftConjecture`, `PolymathStandard53Exceeds4`) using
 `@[open_question, search_keys ...]`.
@@ -112,72 +111,6 @@ def StandardMaynardThreeImprovedUpperBound : Prop :=
 theorem standardMaynardThreeImprovedUpperBound_proved :
     StandardMaynardThreeImprovedUpperBound :=
   standardMaynardConstant_two_lt_polymath_bound
-
-/-- **Non-Separable Asymmetric Affine-Reciprocal Dual Weight Barrier**:
-For every dimension `k + 1 ≥ 2` and any coordinate-wise affine-reciprocal dual weights
-`G_i(t) = 1 / (A_i(t_{-i}) + B_i(t_{-i}) t_i)` with `A_i(0) > 0` and `B_i(0) ≥ 0`, the maximum of
-Polymath8b Lemma 6.1's dual objective over `R_{k+1}` (already across the `k + 2` simplex vertices)
-is at least `((k + 1) / k) log (k + 1)`. -/
-@[open_question, search_keys "Polymath8b Lemma 6.1" "Polymath8b Corollary 6.4" "dual sieve bound" "affine reciprocal barrier"]
-def AffineReciprocalDualWeightBarrier : Prop :=
-  ∀ (k : ℕ), 1 ≤ k →
-    ∀ (B : ℝ) (Acoef Bcoef : Fin (k + 1) → (Fin k → ℝ) → ℝ),
-      (∀ i : Fin (k + 1), 0 < Acoef i 0) →
-      (∀ i : Fin (k + 1), 0 ≤ Bcoef i 0) →
-      (∀ t ∈ standardSimplex (k + 1),
-        (∑ i : Fin (k + 1),
-          marginalFiberIntegral 1 i
-            (fun x => (1 : ℝ) / (Acoef i (deletedCoord i x) + Bcoef i (deletedCoord i x) * x i))
-            (deletedCoord i t) *
-            (Acoef i (deletedCoord i t) + Bcoef i (deletedCoord i t) * t i)) ≤ B) →
-      (((k : ℝ) + 1) / (k : ℝ)) * Real.log ((k : ℝ) + 1) ≤ B
-
-theorem affineReciprocalDualWeightBarrier_proved :
-    AffineReciprocalDualWeightBarrier :=
-  fun _ hk _ Acoef Bcoef hA hB hbd => affineReciprocal_dual_barrier hk Acoef Bcoef hA hB hbd
-
-/-- **Coprime Shift Divisor-Fiber Signed-Parity Vanishing and Sharp Arithmetic Selberg Bound**:
-For any finite set `P` of odd primes coprime to `shift`, every non-empty joint divisor fiber
-`D_P(n) ∪ D_P(n + shift) = S` modulo `∏_{p ∈ P} p` has exact zero signed parity
-`∑ (-1)^{|D_P(n)|} = 0`, and every normalized divisor weight `lam ∅ = 1` satisfies the sharp
-quadratic second-moment lower bound `≥ ∏_{p ∈ P} (p - 2)`. -/
-@[open_question, search_keys "twin prime parity barrier" "Selberg sieve" "shifted divisor fiber" "twin primes"]
-def CoprimeShiftDivisorFiberAndSelbergLaw : Prop :=
-  ∀ (P : Finset ℕ) (shift : ℕ), IsOddCoprimePrimeSet P shift →
-    (∀ S : Finset ℕ, S ⊆ P → S.Nonempty →
-      ∑ n ∈ jointShiftedDivisorFiber P shift S,
-        ((-1 : ℤ) ^ (primeDivisorSupport P n).card) = 0) ∧
-    (∀ lam : Finset ℕ → ℝ, lam ∅ = 1 →
-      (∏ p ∈ P, ((p : ℝ) - 2)) ≤
-        ∑ n ∈ Finset.range (sieveModulus P),
-          (∑ T ∈ (primeDivisorSupport P n ∪ primeDivisorSupport P (n + shift)).powerset,
-            lam T) ^ 2)
-
-theorem coprimeShiftDivisorFiberAndSelbergLaw_proved :
-    CoprimeShiftDivisorFiberAndSelbergLaw :=
-  fun _ _ hP =>
-    ⟨fun _ hS hne => sum_signedParity_jointShiftedDivisorFiber_eq_zero hP hS hne,
-      fun lam hnorm => shiftedPair_selberg_lower_bound hP lam hnorm⟩
-
-/-- **Hyperbola Divisor-Count Semiprime Annihilator `4 - τ(m)` and Bombieri Even-Parity Barrier**:
-`4 - τ(p) = +2` on every prime `p`, `4 - τ(p q) = 0` on every distinct semiprime `p * q`, and on
-every finite set `M` of non-square integers `m ≥ 2`, every non-negative weight `w ≥ 0` satisfies
-`∑_{m ∈ M} (4 - τ(m)) w(m) ≤ ∑_{m ∈ M} (τ(m) - 4) λ(m) w(m)` via `(4 - τ(m))(1 + λ(m)) ≤ 0`. -/
-@[open_question, search_keys "Bombieri parity problem" "divisor function" "semiprime annihilator" "Liouville function" "twin prime conjecture"]
-def HyperbolaSemiprimeAnnihilatorAndBombieriBarrier : Prop :=
-  (∀ p : ℕ, Nat.Prime p → hyperbolaParityDetector p = 2) ∧
-    (∀ p q : ℕ, Nat.Prime p → Nat.Prime q → p ≠ q → hyperbolaParityDetector (p * q) = 0) ∧
-    (∀ (M : Finset ℕ) (w : ℕ → ℝ),
-      (∀ m ∈ M, 2 ≤ m ∧ ¬ IsSquare m) →
-      (∀ m : ℕ, 0 ≤ w m) →
-      (∑ m ∈ M, ((hyperbolaParityDetector m : ℤ) : ℝ) * w m) ≤
-        ∑ m ∈ M, (-((hyperbolaParityDetector m : ℤ) : ℝ)) * (liouvilleSign m : ℝ) * w m)
-
-theorem hyperbolaSemiprimeAnnihilatorAndBombieriBarrier_proved :
-    HyperbolaSemiprimeAnnihilatorAndBombieriBarrier :=
-  ⟨fun _ hp => hyperbolaParityDetector_prime hp,
-    fun _ _ hp hq hne => hyperbolaParityDetector_semiprime_eq_zero hp hq hne,
-    fun _ w hM hw => weighted_evenParity_hyperbola_barrier hM w hw⟩
 
 /-! ## Open frontier conjectures -/
 

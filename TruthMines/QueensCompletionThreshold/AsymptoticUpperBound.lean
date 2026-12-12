@@ -7,7 +7,7 @@ import TruthMines.QueensCompletionThreshold.PolyaProductQueens
 
 Combining:
 1. the integer-scaled line-weighting non-completability criterion (`not_completable_of_line_weighting`),
-2. the infinite Pólya thirteen-queens family `polyaProductQueens (6 * q + 1) concentricThirteenTemplate`
+2. the infinite Pólya 13-queens family `polyaProductQueens (6 * q + 1) concentric13Template`
    with exact `L∞` moment `3840 * q² + 1280 * q + 106` (`PolyaProductQueens.lean`), and
 3. exact rational slope `α = 33 / 10` tent/W-wave line weights (covering all four outer quadrants
    via a direct triangle-inequality identity, plus a two-line border lift from odd boards `n - 1`
@@ -785,7 +785,7 @@ private theorem polynomial_slack_negative {n m D : ℤ}
 For every integer `n ≥ 2500000`, the `n`-queens completion threshold satisfies
 `250 * queensCompletionThreshold n < 53 * n` (`qc(n) < 0.212 n`), strictly improving
 Nielsen's June 2026 record `qc(n) < 0.216 n` (`arXiv:2606.24400v1`). -/
-theorem queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge
+theorem queensCompletionThreshold_lt_53_div_250_of_ge
     (n : ℕ) (hn : 2500000 ≤ n) :
     250 * queensCompletionThreshold n < 53 * n := by
   let maxM := (53 * n - 1) / 250
@@ -797,11 +797,11 @@ theorem queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge
   have hm_lo : 53 * n - 19500 ≤ 250 * m := by
     dsimp [m, k, q, maxM]; omega
   have hm_pos : 1 ≤ m := by dsimp [m, k]; omega
-  let Qm := polyaProductQueens k concentricThirteenTemplate
+  let Qm := polyaProductQueens k concentric13Template
   have hfullQm : IsFullQueensConfig m Qm :=
-    isFullQueensConfig_polyaProduct isFullQueensConfig_concentricThirteenTemplate q
+    isFullQueensConfig_polyaProduct isFullQueensConfig_concentric13Template q
   have hmom : 3 * queensLinfMoment m Qm = 320 * (k : ℤ) ^ 2 - 2 :=
-    three_mul_queensLinfMoment_polyaThirteen q
+    three_mul_queensLinfMoment_polya13 q
   let nOdd := if n % 2 = 1 then n else n - 1
   have hnOdd_odd : nOdd % 2 = 1 := by dsimp [nOdd]; split_ifs <;> omega
   have hm_odd : m % 2 = 1 := by dsimp [m, k]; omega
@@ -845,12 +845,12 @@ theorem queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge
 /-- **Asymptotic Real Upper Bound (`qc(n) < 0.212 n` Eventually)**:
 For all sufficiently large `n`, `(queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * n`,
 improving Hugo Møller Nielsen's June 2026 bound `qc(n) < 0.216 n` (`arXiv:2606.24400v1`). -/
-theorem eventually_queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty :
+theorem eventually_queensCompletionThreshold_lt_53_div_250 :
     ∀ᶠ n : ℕ in Filter.atTop,
       (queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * (n : ℝ) := by
   rw [Filter.eventually_atTop]
   refine ⟨2500000, fun n hn => ?_⟩
-  have hnat := queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge n hn
+  have hnat := queensCompletionThreshold_lt_53_div_250_of_ge n hn
   have hreal : (250 : ℝ) * (queensCompletionThreshold n : ℝ) < (53 : ℝ) * (n : ℝ) := by
     exact_mod_cast hnat
   linarith

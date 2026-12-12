@@ -9,18 +9,18 @@ namespace TruthMines.GrimmConjecture
 
 Proves:
 1. **Pólya–Erdős–Selfridge Two-Prime Valuation Drop**:
-   - `start_le_sq_of_three_subset_two_primes`: any `3`-element subset `T ⊆ [n, n + k - 1]` (`n ≥ 2`)
+   - `start_le_sq_of_3_subset_2_primes`: any `3`-element subset `T ⊆ [n, n + k - 1]` (`n ≥ 2`)
      whose prime support has size `≤ 2` forces `n ≤ (k - 1)^2`.
-   - `five_mul_start_le_three_mul_sq_of_three_subset_two_primes`: when `12 ≤ k ≤ n`, a power-of-two
+   - `start_mul_5_le_3_mul_sq_of_3_subset_2_primes`: when `12 ≤ k ≤ n`, a power-of-two
      dyadic sandwich sharpens this to `5 * n ≤ 3 * (k - 1)^2` with zero Baker/transcendence input.
 2. **Disjoint Coprime-Divisor Smoothness Lower Bound** (`card_smoothKernel_ge_of_pairwise_coprime`)
-   and **Universal Odd-Shift Coprime Quadruple** (`four_le_card_smoothKernel_of_large_length`).
-3. **Sharp Triple-Smooth Theorem (`k ≥ 6`)** (`hasDistinctPrimeDivisors_of_smoothKernel_card_le_three`):
+   and **Universal Odd-Shift Coprime Quadruple** (`card_smoothKernel_ge_4_of_large_length`).
+3. **Sharp Triple-Smooth Theorem (`k ≥ 6`)** (`hasDistinctPrimeDivisors_of_smoothKernel_card_le_3`):
    for every `n ≥ 2` and `k ≥ 6`, `(smoothKernel n k).card ≤ 3 → HasDistinctPrimeDivisors n k`,
    lowering Yi Yu's Dec 3, 2026 threshold (`k ≥ 64`, `doi:10.5281/zenodo.24774846`, unformalized)
-   down to the exact sharp threshold `k ≥ 6` (paired with `smoothKernel_eight_five_card_and_failure`).
+   down to the exact sharp threshold `k ≥ 6` (paired with `smoothKernel_8_5_card_and_failure`).
 4. **Unconditional Lengths `k ≤ 5` and All-Length Composite Triple-Smooth Theorem**
-   (`grimm_of_length_le_five`, `grimm_of_smoothKernel_card_le_three`).
+   (`grimm_of_length_le_5`, `grimm_of_smoothKernel_card_le_3`).
 -/
 
 /-! ## Part 1: Two-Prime Factorization and Pólya–Erdős–Selfridge Valuation Bounds -/
@@ -157,7 +157,7 @@ theorem exists_maximizers_and_witness {T : Finset ℕ} (hcard : T.card = 3) (p q
 /-- **Universal Quadratic Valuation Drop (`n ≤ (k - 1)^2`)**:
 If `T ⊆ [n, n + k - 1]` (`n ≥ 2`) has `T.card = 3` and `(T.biUnion Nat.primeFactors).card ≤ 2`,
 then `n ≤ (k - 1)^2`. -/
-theorem start_le_sq_of_three_subset_two_primes {n k : ℕ} (hn : 2 ≤ n)
+theorem start_le_sq_of_3_subset_2_primes {n k : ℕ} (hn : 2 ≤ n)
     {T : Finset ℕ} (hT : T ⊆ Finset.Ico n (n + k)) (hcard : T.card = 3)
     (hprimes : (T.biUnion Nat.primeFactors).card ≤ 2) :
     n ≤ (k - 1) ^ 2 := by
@@ -184,11 +184,11 @@ theorem start_le_sq_of_three_subset_two_primes {n k : ℕ} (hn : 2 ≤ n)
     _ ≤ (k - 1) * (k - 1) := Nat.mul_le_mul hle_p hle_q
     _ = (k - 1) ^ 2 := by ring
 
-private theorem pow_mod_two_eq_one {m : ℕ} (hm : m % 2 = 1) :
+private theorem pow_mod_2_eq_one {m : ℕ} (hm : m % 2 = 1) :
     ∀ e : ℕ, (m ^ e) % 2 = 1
   | 0 => rfl
   | e + 1 => by
-      rw [pow_succ, Nat.mul_mod, pow_mod_two_eq_one hm e, hm]
+      rw [pow_succ, Nat.mul_mod, pow_mod_2_eq_one hm e, hm]
 
 /-- Core dyadic power-of-two sandwich contradiction when `p = 2` and `q ≠ 2` is an odd prime. -/
 private theorem dyadic_sandwich_contradiction {k a b q u v : ℕ}
@@ -203,7 +203,7 @@ private theorem dyadic_sandwich_contradiction {k a b q u v : ℕ}
     · simp at hB_gt; omega
     · exact Nat.succ_le_succ (Nat.zero_le _)
   have hq_dvd_B : q ∣ q ^ b := dvd_pow_self q (by omega)
-  have hnot_q_two : ¬ (q ∣ 2) := by
+  have hnot_q_2 : ¬ (q ∣ 2) := by
     intro hdiv
     have := Nat.le_of_dvd (by decide) hdiv
     omega
@@ -228,7 +228,7 @@ private theorem dyadic_sandwich_contradiction {k a b q u v : ℕ}
     rw [← hAp, ← hAB] at hq_dvd_Ap
     have h2eq : q ^ b + 1 + 1 = q ^ b + 2 := by ring
     rw [h2eq] at hq_dvd_Ap
-    exact hnot_q_two ((Nat.dvd_add_right hq_dvd_B).mp hq_dvd_Ap)
+    exact hnot_q_2 ((Nat.dvd_add_right hq_dvd_B).mp hq_dvd_Ap)
   · have hu_lt : ¬ (u + 1 ≤ a) := by
       intro hle
       have hpow : 2 ^ (u + 1) ≤ 2 ^ a := Nat.pow_le_pow_right (by decide) hle
@@ -250,10 +250,10 @@ private theorem dyadic_sandwich_contradiction {k a b q u v : ℕ}
     rw [← hAm, ← hAB] at hq_dvd_Am
     have h2eq : (q ^ b - 1 - 1) + 2 = q ^ b := by omega
     rw [← h2eq] at hq_dvd_B
-    exact hnot_q_two ((Nat.dvd_add_right hq_dvd_Am).mp hq_dvd_B)
+    exact hnot_q_2 ((Nat.dvd_add_right hq_dvd_Am).mp hq_dvd_B)
 
 /-- **Sharpened `3/5` Quadratic Valuation Drop (`5 * n ≤ 3 * (k - 1)^2` for `12 ≤ k ≤ n`)**. -/
-theorem five_mul_start_le_three_mul_sq_of_three_subset_two_primes {n k : ℕ}
+theorem start_mul_5_le_3_mul_sq_of_3_subset_2_primes {n k : ℕ}
     (hk : 12 ≤ k) (hkn : k ≤ n)
     {T : Finset ℕ} (hT : T ⊆ Finset.Ico n (n + k)) (hcard : T.card = 3)
     (hprimes : (T.biUnion Nat.primeFactors).card ≤ 2) :
@@ -449,8 +449,8 @@ theorem five_mul_start_le_three_mul_sq_of_three_subset_two_primes {n k : ℕ}
         rcases hq.eq_two_or_odd with rfl | hodd
         · exact False.elim (hq2 rfl)
         · exact hodd
-      have hB_mod : (q ^ b) % 2 = 1 := pow_mod_two_eq_one hq_mod b
-      have hpu_mod : (p ^ u) % 2 = 1 := pow_mod_two_eq_one hp_mod u
+      have hB_mod : (q ^ b) % 2 = 1 := pow_mod_2_eq_one hq_mod b
+      have hpu_mod : (p ^ u) % 2 = 1 := pow_mod_2_eq_one hp_mod u
       rcases hforms with ⟨hBp, _⟩ | ⟨hBm, _⟩
       · have : (q ^ b + 1) % 2 = 1 := by rw [hBp]; exact hpu_mod
         omega
@@ -574,7 +574,7 @@ theorem pairwise_coprime_odd_quadruple {s : ℕ} (hodd : s % 2 = 1) (hmod3 : s %
 
 /-- **Analytic Tail (`k ≥ 44`)**:
 Whenever `44 ≤ k`, `2 ≤ n`, and `5 * n ≤ 3 * (k - 1)^2`, `4 ≤ (smoothKernel n k).card`. -/
-theorem four_le_card_smoothKernel_of_large_length {n k : ℕ}
+theorem card_smoothKernel_ge_4_of_large_length {n k : ℕ}
     (hk : 44 ≤ k) (hn : 2 ≤ n) (hbound : 5 * n ≤ 3 * (k - 1) ^ 2) :
     4 ≤ (smoothKernel n k).card := by
   set A := k - 11
@@ -636,7 +636,7 @@ theorem mediumCoprimeQuadruple_valid :
         d₁ ≠ d₂ → Nat.Coprime d₁ d₂) := by
   decide
 
-theorem four_le_card_smoothKernel_of_medium_length {n k : ℕ}
+theorem card_smoothKernel_ge_4_of_medium_length {n k : ℕ}
     (hk_lo : 26 ≤ k) (hk_hi : k ≤ 43) (hn : 2 ≤ n) (hbound : 5 * n ≤ 3 * (k - 1) ^ 2) :
     4 ≤ (smoothKernel n k).card := by
   have hk_mem : k ∈ Finset.Icc 26 43 := Finset.mem_Icc.mpr ⟨hk_lo, hk_hi⟩
@@ -649,12 +649,12 @@ theorem four_le_card_smoothKernel_of_medium_length {n k : ℕ}
   omega
 
 /-- The nine primes strictly less than `25`. -/
-def primesListBelowTwentyFive : List ℕ :=
+def primesListBelow25 : List ℕ :=
   [2, 3, 5, 7, 11, 13, 17, 19, 23]
 
-/-- Strip primes `< k` from `primesListBelowTwentyFive` with fuel `9` (`2^9 = 512 > 370`). -/
+/-- Strip primes `< k` from `primesListBelow25` with fuel `9` (`2^9 = 512 > 370`). -/
 def stripSmallPrimes (k x : ℕ) : ℕ :=
-  primesListBelowTwentyFive.foldl
+  primesListBelow25.foldl
     (fun acc p => if p < k then stripFactor p 9 acc else acc) x
 
 theorem stripSmallPrimes_eq_one_iff {x k : ℕ} (hx1 : 1 ≤ x) (hx_lt : x < 512) (hk25 : k ≤ 25) :
@@ -748,13 +748,13 @@ theorem stripSmallPrimes_eq_one_iff {x k : ℕ} (hx1 : 1 ≤ x) (hx_lt : x < 512
             · exact False.elim (hpk hqk)
             · exact hqps
           exact ih acc hacc hrem' hps_prime' hacc_lt
-  refine hstep primesListBelowTwentyFive x hx1 ?_ (by decide) hx_lt
+  refine hstep primesListBelow25 x hx1 ?_ (by decide) hx_lt
   intro p hp hpk
   have hpp := Nat.prime_of_mem_primeFactors hp
   have hmem_icc : p ∈ (List.range 25).filter (fun q => decide q.Prime) := by
     rw [List.mem_filter, List.mem_range]
     exact ⟨by omega, decide_eq_true hpp⟩
-  have hlist_eq : (List.range 25).filter (fun q => decide q.Prime) = primesListBelowTwentyFive := by
+  have hlist_eq : (List.range 25).filter (fun q => decide q.Prime) = primesListBelow25 := by
     decide
   rwa [hlist_eq] at hmem_icc
 
@@ -780,7 +780,7 @@ theorem fastSmoothList_nodup (n k : ℕ) : (fastSmoothList n k).Nodup :=
 
 def checkSmoothSliceValid (s : List ℕ) : Bool :=
   if s.length == 3 then
-    3 ≤ (primesListBelowTwentyFive.filter (fun p => s.any (fun x => x % p == 0))).length
+    3 ≤ (primesListBelow25.filter (fun p => s.any (fun x => x % p == 0))).length
   else
     true
 
@@ -888,7 +888,7 @@ theorem small_length_main_scan_verified :
 
 /-- **Sharp Triple-Smooth Theorem (`k ≥ 6`)**:
 For every `n ≥ 2` and `k ≥ 6`, if `(smoothKernel n k).card ≤ 3`, then `HasDistinctPrimeDivisors n k` holds. -/
-theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_three {n k : ℕ}
+theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_3 {n k : ℕ}
     (hn : 2 ≤ n) (hk : 6 ≤ k) (hcard : (smoothKernel n k).card ≤ 3) :
     HasDistinctPrimeDivisors n k := by
   have hkn : k ≤ n := by
@@ -916,26 +916,26 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_three {n k : ℕ}
     have hx_ico := hTB (Finset.mem_singleton_self x)
     have hx2 : 2 ≤ x := by have := Finset.mem_Ico.mp hx_ico; omega
     simpa using one_le_card_primeFactors hx2
-  · exact two_le_card_biUnion_primeFactors_of_card_eq_two hn hkn hTB h
+  · exact card_biUnion_primeFactors_ge_2_of_card_eq_2 hn hkn hTB h
   · have hTeq : T = smoothKernel n k :=
       Finset.eq_of_subset_of_card_le hT (by omega)
     by_contra hlt3
     have hprimes2 : (T.biUnion Nat.primeFactors).card ≤ 2 := by omega
     by_cases hk44 : 44 ≤ k
-    · have hbound := five_mul_start_le_three_mul_sq_of_three_subset_two_primes
+    · have hbound := start_mul_5_le_3_mul_sq_of_3_subset_2_primes
         (by omega) hkn hTB h hprimes2
-      have h4 := four_le_card_smoothKernel_of_large_length hk44 hn hbound
+      have h4 := card_smoothKernel_ge_4_of_large_length hk44 hn hbound
       omega
     · by_cases hk26 : 26 ≤ k
-      · have hbound := five_mul_start_le_three_mul_sq_of_three_subset_two_primes
+      · have hbound := start_mul_5_le_3_mul_sq_of_3_subset_2_primes
           (by omega) hkn hTB h hprimes2
-        have h4 := four_le_card_smoothKernel_of_medium_length hk26 (by omega) hn hbound
+        have h4 := card_smoothKernel_ge_4_of_medium_length hk26 (by omega) hn hbound
         omega
       · have hn_cap : n ≤ smallLengthStartCap k := by
           unfold smallLengthStartCap
           split_ifs with hk12
-          · exact start_le_sq_of_three_subset_two_primes hn hTB h hprimes2
-          · have hb := five_mul_start_le_three_mul_sq_of_three_subset_two_primes
+          · exact start_le_sq_of_3_subset_2_primes hn hTB h hprimes2
+          · have hb := start_mul_5_le_3_mul_sq_of_3_subset_2_primes
               (by omega) hkn hTB h hprimes2
             exact (Nat.le_div_iff_mul_le (by decide)).mpr (by omega)
         have htop : n + k ≤ 512 := by
@@ -959,9 +959,9 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_three {n k : ℕ}
         unfold checkSmoothSliceValid at htree2
         simp only [hlen_eq, beq_self_eq_true, ↓reduceIte, decide_eq_true_eq] at htree2
         set activeList :=
-          primesListBelowTwentyFive.filter (fun p => (fastSmoothList n k).any (fun x => x % p == 0))
+          primesListBelow25.filter (fun p => (fastSmoothList n k).any (fun x => x % p == 0))
         have hact_nodup : activeList.Nodup :=
-          (by decide : primesListBelowTwentyFive.Nodup).filter _
+          (by decide : primesListBelow25.Nodup).filter _
         have hact_sub : activeList.toFinset ⊆ T.biUnion Nat.primeFactors := by
           intro p hp_fin
           rw [List.mem_toFinset] at hp_fin
@@ -972,7 +972,7 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_three {n k : ℕ}
           rcases hany with ⟨x, hx_list, hmod⟩
           rw [beq_iff_eq] at hmod
           have hpp : p.Prime := by
-            have : ∀ q ∈ primesListBelowTwentyFive, q.Prime := by decide
+            have : ∀ q ∈ primesListBelow25, q.Prime := by decide
             exact this p hp_pr
           have hx_ker : x ∈ smoothKernel n k := by
             rw [← fastSmoothList_toFinset_eq_smoothKernel (by omega) htop (by omega)]
@@ -991,7 +991,7 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_three {n k : ℕ}
 
 /-- **Sharpness of `k ≥ 6` (`n = 8, k = 5`)**:
 `(smoothKernel 8 5).card = 3` (`{8, 9, 12}`), yet `¬ HasDistinctPrimeDivisors 8 5`. -/
-theorem smoothKernel_eight_five_card_and_failure :
+theorem smoothKernel_8_5_card_and_failure :
     (smoothKernel 8 5).card = 3 ∧ ¬ HasDistinctPrimeDivisors 8 5 := by
   have hker : smoothKernel 8 5 = {8, 9, 12} := by
     rw [← fastSmoothList_toFinset_eq_smoothKernel (by decide) (by decide) (by decide)]
@@ -1016,21 +1016,21 @@ theorem smoothKernel_eight_five_card_and_failure :
   omega
 
 /-- No composite block of length `4` or `5` begins at `n ≤ 16` (the first is `[24, 25, 26, 27, 28]`). -/
-theorem not_isCompositeBlock_length_four_or_five_le_sixteen :
+theorem not_isCompositeBlock_length_4_or_5_le_16 :
     ∀ k ∈ ({4, 5} : Finset ℕ), ∀ n ∈ Finset.Icc 0 16, ¬ IsCompositeBlock n k := by
   decide
 
 /-- **Unconditional Grimm's Conjecture for Lengths `k ≤ 5`**. -/
-theorem grimm_of_length_le_five {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeBlock n k) :
+theorem grimm_of_length_le_5 {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeBlock n k) :
     HasDistinctPrimeDivisors n k := by
   by_cases hk3 : k ≤ 3
-  · exact grimm_of_length_le_three hk3 hcomp
+  · exact grimm_of_length_le_3 hk3 hcomp
   · have hk_mem : k ∈ ({4, 5} : Finset ℕ) := by
       simp only [Finset.mem_insert, Finset.mem_singleton]; omega
-    have hkn_ge := add_two_le_start_of_isCompositeBlock (by omega) hcomp
+    have hkn_ge := add_2_le_start_of_isCompositeBlock (by omega) hcomp
     have hn17 : 17 ≤ n := by
       by_contra hlt
-      exact not_isCompositeBlock_length_four_or_five_le_sixteen k hk_mem
+      exact not_isCompositeBlock_length_4_or_5_le_16 k hk_mem
         n (Finset.mem_Icc.mpr ⟨Nat.zero_le n, by omega⟩) hcomp
     rw [hasDistinctPrimeDivisors_iff_smoothKernel_hall (by omega)]
     intro T hT
@@ -1051,7 +1051,7 @@ theorem grimm_of_length_le_five {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeB
         have hx_ico := hTB (Finset.mem_singleton_self x)
         have hx2 : 2 ≤ x := by have := Finset.mem_Ico.mp hx_ico; omega
         simpa using one_le_card_primeFactors hx2
-      · exact two_le_card_biUnion_primeFactors_of_card_eq_two (by omega) (by omega) hTB h
+      · exact card_biUnion_primeFactors_ge_2_of_card_eq_2 (by omega) (by omega) hTB h
     · exfalso
       obtain ⟨S, hST, hScard⟩ := Finset.exists_subset_card_eq (by omega : 3 ≤ T.card)
       have hS_primes : (S.biUnion Nat.primeFactors).card ≤ 2 := by
@@ -1060,7 +1060,7 @@ theorem grimm_of_length_le_five {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeB
           rcases Finset.mem_biUnion.mp hp with ⟨x, hxS, hpx⟩
           exact hsub_23 (Finset.mem_biUnion.mpr ⟨x, hST hxS, hpx⟩)
         exact le_trans (Finset.card_le_card hS23) (by decide)
-      have hn_le := start_le_sq_of_three_subset_two_primes (by omega)
+      have hn_le := start_le_sq_of_3_subset_2_primes (by omega)
         (Finset.Subset.trans hST hTB) hScard hS_primes
       have hsq16 : (k - 1) ^ 2 ≤ 16 := by interval_cases k <;> decide
       omega
@@ -1068,11 +1068,11 @@ theorem grimm_of_length_le_five {n k : ℕ} (hk : k ≤ 5) (hcomp : IsCompositeB
 /-- **Unconditional All-Length Composite Triple-Smooth Theorem**:
 Every block `[n, n + k - 1]` of consecutive composite integers (of *any* length `k`) having at most
 three `(k - 1)`-smooth members satisfies Grimm's Conjecture unconditionally. -/
-theorem grimm_of_smoothKernel_card_le_three {n k : ℕ} (hcomp : IsCompositeBlock n k)
+theorem grimm_of_smoothKernel_card_le_3 {n k : ℕ} (hcomp : IsCompositeBlock n k)
     (hcard : (smoothKernel n k).card ≤ 3) : HasDistinctPrimeDivisors n k := by
   by_cases hk5 : k ≤ 5
-  · exact grimm_of_length_le_five hk5 hcomp
-  · have hn_ge := add_two_le_start_of_isCompositeBlock (by omega) hcomp
-    exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_three (by omega) (by omega) hcard
+  · exact grimm_of_length_le_5 hk5 hcomp
+  · have hn_ge := add_2_le_start_of_isCompositeBlock (by omega) hcomp
+    exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_3 (by omega) (by omega) hcard
 
 end TruthMines.GrimmConjecture

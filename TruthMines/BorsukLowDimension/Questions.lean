@@ -4,7 +4,7 @@ import TruthMines.BorsukLowDimension.AdaptiveRadialObstruction
 import TruthMines.BorsukLowDimension.DoubleTriangleFiveCover
 import TruthMines.BorsukLowDimension.FixedContactFrameBlocker
 import TruthMines.BorsukLowDimension.TwoContactFrameBlocker
-import TruthMines.BorsukLowDimension.EighteenFrameBlocker
+import TruthMines.BorsukLowDimension.Frame18Blocker
 import TruthMines.BorsukLowDimension.WeierstrassNineFrameBlocker
 import TruthMines.BorsukLowDimension.FourContactJungDeficit
 import TruthMines.BorsukLowDimension.FourContactHyperplaneFiveCover
@@ -71,14 +71,14 @@ open ChebyshevJungStaircase (IsPlane2ChebyshevDisk admissible_exists_plane2_cheb
 open AcuteChebyshevCore (acute_chebyshev_jung_le)
 open PolarCapAdaptiveSplit (exists_frameSplits_of_chebyshev_radius_ge_23_40)
 open ThreeContactContinuousObstruction (
-  admissible_connected_cell_arc_lt_eight_arctan_inv_three
+  admissible_connected_cell_arc_lt_8_arctan_inv_3
   not_admissible_two_chords_cover_circle_by_connected_arcs
   unsplit_angle_multi_chord_or_diagonal_pinhole
   admissible_five_part_cover_of_chebyshev_or_rotInvariant)
 open FourContactJungDeficit (IsMinimalCircumball IsContactSimplex IsFourContactConfig
   exists_minimal_circumball exists_minimal_circumball_contacts_of_isMinimalCircumball
-  jung_four_dim_rad_sq_le_two_fifths)
-open FourContactHyperplaneFiveCover (four_contact_three_eighths_five_cover
+  jung_four_dim_rad_sq_le_2_over_5)
+open FourContactHyperplaneFiveCover (four_contact_3_over_8_five_cover
   four_contact_strip_93_250_five_cover
   minimal_circumball_strip_93_250_five_cover_or_five_contacts)
 
@@ -114,7 +114,7 @@ Hadamard–Gram–Schmidt certificate tree. -/
 theorem fourContactHyperplaneStripFiveCover_proved :
     FourContactHyperplaneStripFiveCover :=
   fun _ _ _ _ _ hcfg =>
-    ⟨fun hR => four_contact_three_eighths_five_cover hcfg hR,
+    ⟨fun hR => four_contact_3_over_8_five_cover hcfg hR,
      fun hR => four_contact_strip_93_250_five_cover hcfg hR⟩
 
 /-- **Minimal-Circumball Jung–Gram Contact Stratification and Reduction to Five-Contact Simplices
@@ -153,7 +153,7 @@ theorem minimalCircumballFourContactStripFiveContactReduction_proved :
   have hdiam_norm : ∀ x ∈ S, ∀ y ∈ S, ‖x - y‖ ≤ 1 := by
     intro x hx y hy; simpa [dist_eq_norm] using hdiam x hx y hy
   obtain ⟨c0, R, hmin⟩ := exists_minimal_circumball hne hdiam_norm
-  refine ⟨c0, R, hmin, jung_four_dim_rad_sq_le_two_fifths hne hdiam_norm hmin,
+  refine ⟨c0, R, hmin, jung_four_dim_rad_sq_le_2_over_5 hne hdiam_norm hmin,
     exists_minimal_circumball_contacts_of_isMinimalCircumball hne hdiam_norm hmin,
     fun hlo hhi =>
       minimal_circumball_strip_93_250_five_cover_or_five_contacts hne hdiam hmin hlo hhi⟩
@@ -275,7 +275,7 @@ def EquilateralThreeContactConnectedArcAndPinholeObstruction : Prop :=
 theorem equilateralThreeContactConnectedArcAndPinholeObstruction_proved :
     EquilateralThreeContactConnectedArcAndPinholeObstruction :=
   fun _ hK =>
-    ⟨fun k j => admissible_connected_cell_arc_lt_eight_arctan_inv_three hK k j,
+    ⟨fun k j => admissible_connected_cell_arc_lt_8_arctan_inv_3 hK k j,
      fun k₁ k₂ j₁ j₂ θ₀ a₁ a₂ b₁ b₂ =>
       not_admissible_two_chords_cover_circle_by_connected_arcs hK k₁ k₂ j₁ j₂ θ₀ a₁ a₂ b₁ b₂,
      fun hunsplit => unsplit_angle_multi_chord_or_diagonal_pinhole hK hunsplit⟩

@@ -1,147 +1,20 @@
 import Mathlib.Tactic.NormNum.Prime
-import TruthMines.BsdCorankPairSelmerObstructions.AdelicMonskyAndSecondDescentTower
+import TruthMines.BsdCorankPairSelmerObstructions.AdelicDiagonalSolubility
 
 /-!
-# Primary Gaussian Quartic-Sign Homomorphism and Auxiliary `4`-Prime Biquadratic Computations
+# Rank and local solubility for two curves with common factor 284345
 
-This module proves:
+For 3790603195 the diagonal and split witnesses yield independent rational points.
+For 414859355 the diagonal two-covering is soluble at every place.
 
-1. **Universal Mod-32 Primary Gaussian Homomorphism (`primaryQuarticSign_gaussianMul`)**:
-   For primary Gaussian integers `(U, V)` (`U` odd, `V` even, `U + V ≡ 1 (mod 4)`), the
-   quartic sign `(-1)^{(U + V - 1)/4}` (captured by `primaryQuarticSign U V := decide ((U + V) % 8 = 5)`)
-   is an exact group homomorphism under Gaussian multiplication `(U₁, V₁) * (U₂, V₂)`.
-
-2. **Auxiliary `4`-Prime Biquadratic Computations (`P₀ = 284345`, `E_{3790603195}`, `E_{414859355}`)**:
-   For `P₀ = 5 * 29 * 37 * 53 = 284345` (`P₀ = 461² + (-268)²`, `primaryQuarticSign 461 (-268) = false`)
-   with even-weight factorization `284345 = 1537 * 185`:
-   - At `q = 13331 ≡ 3 (mod 8)` (`n = 3790603195 = 284345 * 13331`), `(13331 / p) = +1` for all
-     `p ∈ {5, 29, 37, 53}` with quartic residue product `(13331 / P₀)_4 = -1`, and
-     `congruentCurve 3790603195` unconditionally admits **two `ℤ`-independent infinite-order
-     rational points** (`freeRankPair_3790603195`, Mordell–Weil rank `≥ 2`) constructed from the
-     `(284345, 284345)` witness `(25, 4, 13339, 13323)` and the `(1537, 185)` witness
-     `(2667, 4, 185 * 199, 1537 * 67)`.
-   - At `q = 1459 ≡ 3 (mod 8)` (`n = 414859355 = 284345 * 1459`), `(1459 / P₀)_4 = +1` and the
-     diagonal two-covering `(284345, 284345)` is everywhere locally soluble over `ℝ` and `ℚ_[ℓ]`
-     for every prime `ℓ` (`adelicTwoCoveringSoluble_414859355`).
-
-Scope note: these `P₀ = 284345` theorems are auxiliary arithmetic and Mordell–Weil rank computations
-(not a refutation by themselves). The machine-checked counterexample refuting Theorem 1.2 of
-Das–De–Mondal (`arXiv:2604.23482v1`) is proved at `t = 4`, `(5, 13, 101, 109)`, `P* = 715585`,
-`q* = 131`, `n* = 93741635` in `ReducedFormClassNumbers.lean` and
-`UnconditionalCorankPairShaAndClassRank.lean` (with external Galois-cohomological finiteness of
-`Sha(E_n/ℚ)[2]` documented in `Questions.lean`).
+The arithmetic counterexample uses a different product, 715585, and appears in
+`UnconditionalCorankPairShaAndClassRank.lean`.
 -/
 
 namespace TruthMines.BsdCorankPairSelmerObstructions
 
 open WeierstrassCurve
 
-/-! ## Section 1: Universal Mod-32 Primary Gaussian Homomorphism -/
-
-/-- A Gaussian integer `U + i V` is *primary* if `U` is odd, `V` is even, and `U + V ≡ 1 (mod 4)`. -/
-def IsPrimaryGaussian (U V : ℤ) : Prop :=
-  U % 2 ≠ 0 ∧ V % 2 = 0 ∧ (U + V) % 4 = 1
-
-/-- The quartic parity bit `((U + V - 1) / 4) mod 2`, which for primary `(U, V)` equals
-`decide ((U + V) % 8 = 5)`. -/
-def primaryQuarticSign (U V : ℤ) : Bool :=
-  decide ((U + V) % 8 = 5)
-
-/-- Gaussian integer multiplication `(U₁ + i V₁)(U₂ + i V₂)`. -/
-def gaussianMul (a b : ℤ × ℤ) : ℤ × ℤ :=
-  (a.1 * b.1 - a.2 * b.2, a.1 * b.2 + a.2 * b.1)
-
-theorem norm_gaussianMul (U₁ V₁ U₂ V₂ : ℤ) :
-    (U₁ * U₂ - V₁ * V₂) ^ 2 + (U₁ * V₂ + V₁ * U₂) ^ 2 =
-      (U₁ ^ 2 + V₁ ^ 2) * (U₂ ^ 2 + V₂ ^ 2) := by
-  ring
-
-theorem isPrimaryGaussian_gaussianMul {U₁ V₁ U₂ V₂ : ℤ}
-    (h₁ : IsPrimaryGaussian U₁ V₁) (h₂ : IsPrimaryGaussian U₂ V₂) :
-    IsPrimaryGaussian (U₁ * U₂ - V₁ * V₂) (U₁ * V₂ + V₁ * U₂) := by
-  rcases h₁ with ⟨hU₁, hV₁, hS₁⟩
-  rcases h₂ with ⟨hU₂, hV₂, hS₂⟩
-  have hU₁m : U₁ % 2 = 1 := by omega
-  have hU₂m : U₂ % 2 = 1 := by omega
-  refine ⟨?_, ?_, ?_⟩
-  · have hmod2 : (U₁ * U₂ - V₁ * V₂) % 2 = 1 := by
-      rw [Int.sub_emod, Int.mul_emod U₁ U₂ 2, Int.mul_emod V₁ V₂ 2, hU₁m, hU₂m, hV₁, hV₂]
-      decide
-    omega
-  · rw [Int.add_emod, Int.mul_emod U₁ V₂ 2, Int.mul_emod V₁ U₂ 2, hV₁, hV₂]
-    simp
-  · have hV₁_eq : V₁ = 2 * (V₁ / 2) := by omega
-    have hV₂_eq : V₂ = 2 * (V₂ / 2) := by omega
-    have h8 : 2 * V₁ * V₂ = 8 * ((V₁ / 2) * (V₂ / 2)) := by
-      conv_lhs => rw [hV₁_eq, hV₂_eq]
-      ring
-    have hev : (2 * V₁ * V₂) % 4 = 0 := by rw [h8]; omega
-    have h12 : ((U₁ + V₁) * (U₂ + V₂)) % 4 = 1 := by
-      rw [Int.mul_emod, hS₁, hS₂]; decide
-    have hid : U₁ * U₂ - V₁ * V₂ + (U₁ * V₂ + V₁ * U₂) =
-        (U₁ + V₁) * (U₂ + V₂) - 2 * V₁ * V₂ := by ring
-    rw [hid, Int.sub_emod, h12, hev]; decide
-
-/-- **Universal Mod-8/Mod-32 Primary Gaussian Homomorphism**:
-for any two primary Gaussian integers `(U₁, V₁)` and `(U₂, V₂)`, the quartic sign
-`primaryQuarticSign` is strictly multiplicative (`xor` in `Bool`). -/
-theorem primaryQuarticSign_gaussianMul {U₁ V₁ U₂ V₂ : ℤ}
-    (h₁ : IsPrimaryGaussian U₁ V₁) (h₂ : IsPrimaryGaussian U₂ V₂) :
-    primaryQuarticSign (U₁ * U₂ - V₁ * V₂) (U₁ * V₂ + V₁ * U₂) =
-      xor (primaryQuarticSign U₁ V₁) (primaryQuarticSign U₂ V₂) := by
-  rcases h₁ with ⟨hU₁, hV₁, hS₁⟩
-  rcases h₂ with ⟨hU₂, hV₂, hS₂⟩
-  have hV₁_eq : V₁ = 2 * (V₁ / 2) := by omega
-  have hV₂_eq : V₂ = 2 * (V₂ / 2) := by omega
-  have h8 : 2 * V₁ * V₂ = 8 * ((V₁ / 2) * (V₂ / 2)) := by
-    conv_lhs => rw [hV₁_eq, hV₂_eq]
-    ring
-  have h2V : (2 * V₁ * V₂) % 8 = 0 := by rw [h8]; omega
-  have hid : U₁ * U₂ - V₁ * V₂ + (U₁ * V₂ + V₁ * U₂) =
-      (U₁ + V₁) * (U₂ + V₂) - 2 * V₁ * V₂ := by ring
-  have hmod : (U₁ * U₂ - V₁ * V₂ + (U₁ * V₂ + V₁ * U₂)) % 8 =
-      ((U₁ + V₁) % 8 * ((U₂ + V₂) % 8)) % 8 := by
-    rw [hid, Int.sub_emod, h2V, Int.sub_zero, Int.emod_emod, ← Int.mul_emod]
-  have ha : (U₁ + V₁) % 8 = 1 ∨ (U₁ + V₁) % 8 = 5 := by omega
-  have hb : (U₂ + V₂) % 8 = 1 ∨ (U₂ + V₂) % 8 = 5 := by omega
-  dsimp [primaryQuarticSign]
-  rw [hmod]
-  rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb]
-
-theorem primaryGaussian_norm_mod8 {U V : ℤ} (h : IsPrimaryGaussian U V) :
-    (U ^ 2 + V ^ 2) % 8 = if V % 4 = 0 then 1 else 5 := by
-  rcases h with ⟨hU, hV, _⟩
-  have hU_eq : U = 2 * (U / 2) + 1 := by omega
-  have hUsq : U ^ 2 = 8 * ((U / 2) * ((U / 2) + 1) / 2) + 1 := by
-    have hpar : ((U / 2) * ((U / 2) + 1)) % 2 = 0 := by
-      have : (U / 2) % 2 = 0 ∨ (U / 2) % 2 = 1 := by omega
-      rcases this with h0 | h0
-      · rw [Int.mul_emod, h0]; simp
-      · rw [Int.mul_emod, Int.add_emod, h0]; decide
-    have h48 : 4 * ((U / 2) * ((U / 2) + 1)) + 1 =
-        8 * ((U / 2) * ((U / 2) + 1) / 2) + 1 := by omega
-    have hU2 : U ^ 2 = 4 * ((U / 2) * ((U / 2) + 1)) + 1 := by
-      conv_lhs => rw [hU_eq]
-      ring
-    linarith [hU2, h48]
-  have hU₂ : U ^ 2 % 8 = 1 := by rw [hUsq]; omega
-  have hV_eq : V = 2 * (V / 2) := by omega
-  split_ifs with hv
-  · have hV4 : V = 4 * (V / 4) := by omega
-    have hVsq : V ^ 2 = 8 * (2 * (V / 4) ^ 2) := by
-      conv_lhs => rw [hV4]
-      ring
-    have hV₂ : V ^ 2 % 8 = 0 := by rw [hVsq]; omega
-    omega
-  · have hV2 : V % 4 = 2 := by omega
-    have hV4 : V = 4 * (V / 4) + 2 := by omega
-    have hVsq : V ^ 2 = 8 * (2 * (V / 4) ^ 2 + 2 * (V / 4)) + 4 := by
-      conv_lhs => rw [hV4]
-      ring
-    have hV₂ : V ^ 2 % 8 = 4 := by rw [hVsq]; omega
-    omega
-
-/-! ## Section 2: Auxiliary `4`-Prime Family (`P₀ = 284345`) -/
 
 /-- `P₀ = 5 * 29 * 37 * 53 = 284345`. -/
 def auxProduct284345 : ℤ := 284345
@@ -167,58 +40,6 @@ theorem auxCongruent3790603195_eq : auxCongruent3790603195 = auxProduct284345 * 
 theorem auxCongruent414859355_eq : auxCongruent414859355 = auxProduct284345 * auxPrime1459 := by
   norm_num [auxCongruent414859355, auxProduct284345, auxPrime1459]
 
-theorem auxProduct284345_primary_gaussian :
-    IsPrimaryGaussian 461 (-268) ∧
-      (461 : ℤ) ^ 2 + (-268) ^ 2 = auxProduct284345 ∧
-      primaryQuarticSign 461 (-268) = false := by
-  refine ⟨⟨by decide, by decide, by decide⟩, by norm_num [auxProduct284345], by decide⟩
-
-/-- Even-weight factorization `1537 * 185 = 284345` with ternary quadratic witness
-`2 * 107² = 1537 * 3² + 185 * 7²` and residue checks at `5, 29, 37, 53`. -/
-theorem splitFactor_witness_284345 :
-    1537 * 185 = auxProduct284345 ∧
-      2 * (107 : ℤ) ^ 2 = 1537 * 3 ^ 2 + 185 * 7 ^ 2 ∧
-      ((107 : ZMod 5) ^ 2 = 4) ∧
-      (∃ r : ZMod 29, (107 : ZMod 29) = r ^ 2) ∧
-      (∃ r : ZMod 37, (107 : ZMod 37) = r ^ 2) ∧
-      (∃ r : ZMod 53, (107 : ZMod 53) = r ^ 2) := by
-  refine ⟨by norm_num [auxProduct284345], by norm_num, by decide, ?_, ?_, ?_⟩
-  · exact ⟨7, by decide⟩
-  · exact ⟨12, by decide⟩
-  · exact ⟨1, by decide⟩
-
-/-- For `13331 ≡ 3 (mod 8)`, `(13331 / p) = +1` for all `p ∈ {5, 29, 37, 53}`, while the
-quartic residue product `(13331 / 284345)_4 = -1` (coming from `13331^9 ≡ -1 (mod 37)` and `+1` at
-`5, 29, 53`). -/
-theorem quarticResidue_13331_neg :
-    auxPrime13331 % 8 = 3 ∧
-      (∃ r : ZMod 5, (auxPrime13331 : ZMod 5) = r ^ 2) ∧
-      (∃ r : ZMod 29, (auxPrime13331 : ZMod 29) = r ^ 2) ∧
-      (∃ r : ZMod 37, (auxPrime13331 : ZMod 37) = r ^ 2) ∧
-      (∃ r : ZMod 53, (auxPrime13331 : ZMod 53) = r ^ 2) ∧
-      (auxPrime13331 : ZMod 5) ^ 1 = 1 ∧
-      (auxPrime13331 : ZMod 29) ^ 7 = 1 ∧
-      (auxPrime13331 : ZMod 37) ^ 9 = -1 ∧
-      (auxPrime13331 : ZMod 53) ^ 13 = 1 := by
-  refine ⟨by decide, ⟨1, by decide⟩, ⟨7, by decide⟩, ⟨14, by decide⟩, ⟨9, by decide⟩,
-    by decide, by decide, by decide, by decide⟩
-
-/-- For `1459 ≡ 3 (mod 8)`, `(1459 / p) = +1` for all `p ∈ {5, 29, 37, 53}`, and the
-quartic residue product `(1459 / 284345)_4 = +1` (since `(-1) * (-1) * (+1) * (+1) = +1`). -/
-theorem quarticResidue_1459_pos :
-    auxPrime1459 % 8 = 3 ∧
-      (∃ r : ZMod 5, (auxPrime1459 : ZMod 5) = r ^ 2) ∧
-      (∃ r : ZMod 29, (auxPrime1459 : ZMod 29) = r ^ 2) ∧
-      (∃ r : ZMod 37, (auxPrime1459 : ZMod 37) = r ^ 2) ∧
-      (∃ r : ZMod 53, (auxPrime1459 : ZMod 53) = r ^ 2) ∧
-      (auxPrime1459 : ZMod 5) ^ 1 = -1 ∧
-      (auxPrime1459 : ZMod 29) ^ 7 = -1 ∧
-      (auxPrime1459 : ZMod 37) ^ 9 = 1 ∧
-      (auxPrime1459 : ZMod 53) ^ 13 = 1 := by
-  refine ⟨by decide, ⟨2, by decide⟩, ⟨3, by decide⟩, ⟨4, by decide⟩, ⟨9, by decide⟩,
-    by decide, by decide, by decide, by decide⟩
-
-/-! ## Section 3: Unconditional Rank `≥ 2` on `E_{3790603195}` and Adelic Solubility on `E_{414859355}` -/
 
 /-- Exact diagonal biquadratic two-covering solution `(25, 4, 13339, 13323)` on `(284345, 284345)`
 for `n = 3790603195`. -/

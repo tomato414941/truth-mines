@@ -316,7 +316,7 @@ theorem monic_shift_to_zero_root_of_casasAlvero {K : Type*} [Field K] [CharZero 
     · simpa [taylor_coeff_zero] using hroot
 
 /-- Casas-Alvero holds trivially in degree one over every field. -/
-theorem casasAlvero_degree_one {K : Type*} [Field K] {f : K[X]}
+theorem casasAlvero_degree_1 {K : Type*} [Field K] {f : K[X]}
     (hmon : f.Monic) (hd : f.natDegree = 1) :
     ∃ r : K, f = (X - C r) ^ f.natDegree := by
   set a0 : K := f.coeff 0
@@ -330,7 +330,7 @@ theorem casasAlvero_degree_one {K : Type*} [Field K] {f : K[X]}
   simp [sub_eq_add_neg]
 
 /-- Casas-Alvero holds unconditionally in degree two over every characteristic-zero field. -/
-theorem casasAlvero_degree_two {K : Type*} [Field K] [CharZero K] {f : K[X]}
+theorem casasAlvero_degree_2 {K : Type*} [Field K] [CharZero K] {f : K[X]}
     (hmon : f.Monic) (hd : f.natDegree = 2) (hca : IsCasasAlveroPolynomial f) :
     ∃ r : K, f = (X - C r) ^ f.natDegree := by
   obtain ⟨r, _, hmon_t, hdeg_t, hc0, hca_t⟩ :=

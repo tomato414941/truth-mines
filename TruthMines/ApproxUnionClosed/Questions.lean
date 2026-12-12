@@ -84,10 +84,10 @@ theorem approxUnionClosedHalfSandwichAndBenchmarks_proved :
     ApproxUnionClosedHalfSandwichAndBenchmarks :=
   ⟨approxUnionClosedConst_one,
    fun _ _ _ hcard huc => exists_freq_ge_of_unionClosed hcard huc,
-   approxUnionClosedConst_nine_tenths_gt,
-   approxUnionClosedConst_four_fifths_gt,
-   approxUnionClosedConst_one_half_sandwich,
-   approxUnionClosedConst_one_fourth_gt,
+   approxUnionClosedConst_9_div_10_gt,
+   approxUnionClosedConst_4_div_5_gt,
+   approxUnionClosedConst_1_div_2_sandwich,
+   approxUnionClosedConst_1_div_4_gt,
    fun _ hm => approxUnionClosedConst_inv_nat_le hm⟩
 
 /-- Sharp mean-constrained `k`-variable Boppana–Chase–Lovett–Yuster entropy inequality across the

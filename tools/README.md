@@ -93,12 +93,28 @@ python3 -E -B tools/check_submission.py --diff main --json --extra-deny-file loc
 
 The tool groups the build into one `lake build` per top-level package, with changed packages first. It also lists the Mathlib cache modules that the selected files need. It exits with code 1 when a selected file imports a local module that has no file, such as a deleted or renamed module. When the diff changes only Lean configuration, pass `--lean-config-changed` to select `TruthMines/Frontier.lean` alone as a smoke target. A diff that changes a module that nothing imports selects no downstream files.
 
-CI does not cache `TruthMines` build outputs, so the job also builds every local module that the selected files import. A change to a module that almost every topic imports, such as `TruthMines/Frontier.lean`, therefore builds most of the repository and can exceed the job's time limit.
+CI and the clean weekly release both use `lean_targets.build_groups` for package ordering. The release keeps its own path filter and never restores CI build outputs.
 
 ```sh
 python3 tools/lean_targets.py --base origin/main
 python3 tools/lean_targets.py --base origin/main --plan-out /tmp/lean_targets.json
 ```
+
+### Shared Lean build cache
+
+On a push to `main`, CI checks for a snapshot of all local modules imported by another module. After static checks and successful or skipped Lean verification, a separate job seeds a missing snapshot, including on the first tooling-only push. It uses the same sequential package builds and warning checks. After 260 minutes of local builds it can checkpoint at a package boundary under a partial key, so the next push can resume within a fresh six-hour job. A single long package can still exceed the job limit. Failed builds never save.
+
+The key includes a format version, runner OS and architecture, the names and SHA-256 digests of the present `lean-toolchain`, `lakefile.lean`, `lakefile.toml` and `lake-manifest.json`, then a digest of imported source paths and contents. A leaf edit usually needs no new snapshot. Only the last digest can vary on fallback. CI bypasses caching if dependency setup changed the configuration. Bump the format version in `lean_cache.py` for incompatible artifact layouts.
+
+PRs, including forks, use only the restore action. GitHub scopes PR writes to the merge ref and lets PRs read the base branch cache. A manual dispatch keeps the cache scope of its original ref even after checking out a PR. Dispatch with a PR number from a non-main branch. The workflow rejects that input on main before fetching PR code. The cache contains public build data only. See [GitHub cache access restrictions](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
+
+**Freshness.** Each snapshot carries SHA-256 digests of local sources. Even when the snapshot predates or postdates the diff base, the helper excludes changed, added and removed sources and their transitive importers. Verification also excludes every selected target, including unchanged downstream files. Only eligible upstream bundles are expanded into `.lake/build`. Lake still builds the full selection, and `verify_lean.py --compiled --require-compiled` checks freshness via `lake build --no-build` and audits the compiled modules and trace logs.
+
+In Lake 4.35.0, [Module.recFetchInput and Module.recBuildLean](https://github.com/leanprover/lean4/blob/v4.35.0/src/lean/lake/Lake/Build/Module.lean) read and hash source text, mix Lean, options and import artifact traces into the dependency trace, and require the outputs to exist. [SavedTrace.replayIfUpToDate' and fetchFileHash](https://github.com/leanprover/lean4/blob/v4.35.0/src/lean/lake/Lake/Build/Common.lean) compare the saved dependency hash and can trust output `.hash` sidecars. New checkout mtimes do not invalidate matching traces or rescue missing or mismatched traces in normal mode. Never use `--old` here. Bundles include `.trace`, `.olean`, `.ilean`, generated C and any additional module or bitcode outputs. Omitting C would force rebuilds. Sidecars are excluded so Lake recomputes artifact hashes. No timestamps or traces are synthesized.
+
+**Capacity.** At the time of introduction, 2,074 of 2,324 modules were imported. A Frontier edit selected 199 files in a closure of 2,004, leaving 1,805 eligible for reuse. The actual hit count and wall time depend on hosted runs. The helper logs measured bundle sizes and counts. It stages whole modules in descending direct importer count, capped at 1.5 GiB of ZIP files and 5 GiB expanded. Mathlib, external packages, toolchains, native objects and setup files stay out. Three full generations take at most 4.5 GiB of bundles plus manifests and archive overhead. GitHub evicts older entries under its shared 10 GB default quota, including competition from pip and frontier caches. There is no guaranteed retention.
+
+After disk reclamation and external dependencies, restoration requires 5 GiB free for the Actions download and staged ZIPs (up to 1.5 GiB each) plus a 2 GiB reserve. Extraction checks remaining space again, leaves 2 GiB for builds, then removes staging. Saving budgets for another copy during Actions compression. The caps bound cache overhead, not the space or time required by a cold build. A cache miss still runs the same verification.
 
 ## Run unit tests
 

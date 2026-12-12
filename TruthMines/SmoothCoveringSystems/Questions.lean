@@ -1,7 +1,7 @@
 import TruthMines.Frontier
 import TruthMines.SmoothCoveringSystems.BonferroniCounterexamples
 import TruthMines.SmoothCoveringSystems.ClusterBonferroniBound
-import TruthMines.SmoothCoveringSystems.MinModulusSixStabilization
+import TruthMines.SmoothCoveringSystems.MinModulus6Stabilization
 
 /-!
 # Named Questions and Frontier for `{2, 3, 5}`-Smooth and Coprime-Bonferroni Covering Systems
@@ -19,8 +19,8 @@ This module registers:
   arbitrarily negative Bonferroni expression (`doi:10.5281/zenodo.24408596`, Sections 1–3),
   Majchrzak's chordal split-graph hub-plus-coprime-tail corollary (Section 4), and
   Harrington–Klein–Lowrance–Trifonov's three-modulus bound (`arXiv:2605.18644v1`, Section 2).
-* The remaining open minimum-modulus conjectures (`SmoothMinSixNoFiniteCovering`, Open Problem 2,
-  and `SmoothCoveringNoMinModulusNine`, Open Problem 1 of `arXiv:2605.18644v1`).
+* The remaining open minimum-modulus conjectures (`SmoothMin6NoFiniteCovering`, Open Problem 2,
+  and `SmoothCoveringNoMinModulus9`, Open Problem 1 of `arXiv:2605.18644v1`).
 -/
 
 set_option autoImplicit false
@@ -29,7 +29,7 @@ namespace TruthMines.SmoothCoveringSystems
 
 /-! ## Settled questions -/
 
-/-- **All-`a` Constant-`52` Upper Bound and Sharp `a ∈ {0, 1}` Optima for Minimum-Modulus-Six
+/-- **All-`a` Constant-`52` Upper Bound and Sharp `a ∈ {0, 1}` Optima for Minimum-Modulus-6
 `{2, 3, 5}`-Smooth Systems (`arXiv:2605.18644v1`, Sections 2 and 6, Table 2)**:
 at `a = 0` (`L = 45`) and `a = 1` (`L = 90`), the exact minimum uncovered residue counts among
 distinct congruence systems with moduli `≥ 6` dividing `45 * 2^a` are `36` and `40`, respectively,
@@ -37,20 +37,20 @@ and for **every** `a ≥ 3` there exists an explicit finite distinct system with
 and `systemLcm S = 45 * 2^a` leaving exact constant `52` uncovered residues modulo `45 * 2^a`
 (giving an unconditional upper bound `≤ 52` on the minimum uncovered count for every `a ≥ 3`). -/
 @[open_question, search_keys "covering system" "minimum modulus 6" "2^a 3^2 5" "52 uncovered" "Harrington" "2605.18644"]
-def SmoothMinSixConstantFiftyTwoStabilization : Prop :=
-  (∀ S : Finset Congruence, IsTwoThreeFiveMinSixSystem 0 S → 36 ≤ uncoveredCount 45 S) ∧
-    (∀ S : Finset Congruence, IsTwoThreeFiveMinSixSystem 1 S → 40 ≤ uncoveredCount 90 S) ∧
+def SmoothMin6Constant52Stabilization : Prop :=
+  (∀ S : Finset Congruence, IsSmooth235Min6System 0 S → 36 ≤ uncoveredCount 45 S) ∧
+    (∀ S : Finset Congruence, IsSmooth235Min6System 1 S → 40 ≤ uncoveredCount 90 S) ∧
     (∀ a : ℕ, 3 ≤ a → ∃ S : Finset Congruence,
-      IsTwoThreeFiveMinSixSystem a S ∧ systemLcm S = 45 * 2 ^ a ∧
+      IsSmooth235Min6System a S ∧ systemLcm S = 45 * 2 ^ a ∧
         uncoveredCount (45 * 2 ^ a) S = 52)
 
-/-- Unconditional formal proof of `SmoothMinSixConstantFiftyTwoStabilization`. -/
-theorem smoothMinSixConstantFiftyTwoStabilization_proved :
-    SmoothMinSixConstantFiftyTwoStabilization :=
+/-- Unconditional formal proof of `SmoothMin6Constant52Stabilization`. -/
+theorem smoothMin6Constant52Stabilization_proved :
+    SmoothMin6Constant52Stabilization :=
   ⟨fun _ hS => uncoveredCount_45_ge_36 hS,
     fun _ hS => uncoveredCount_90_ge_40 hS,
-    fun a ha => ⟨minModSixChainSystem a, isTwoThreeFiveMinSixSystem_chain ha,
-      systemLcm_minModSixChainSystem ha, uncoveredCount_minModSixChainSystem_eq_52 ha⟩⟩
+    fun a ha => ⟨minMod6ChainSystem a, isSmooth235Min6System_chain ha,
+      systemLcm_minMod6ChainSystem ha, uncoveredCount_minMod6ChainSystem_eq_52 ha⟩⟩
 
 /-- **Non-Chordal Pointwise Single-Heavy-Cluster Coprime Bonferroni Bound (Beyond Chordal Coprime Graphs)**:
 for any heavy internally non-coprime cluster `C₀` with `|C₀| ≥ 2` (of unrestricted reciprocal sum)
@@ -129,7 +129,7 @@ def ThreeModulusCoprimeBonferroniBound : Prop :=
 /-- Independent formal proof of `ThreeModulusCoprimeBonferroniBound`. -/
 theorem threeModulusCoprimeBonferroniBound_proved :
     ThreeModulusCoprimeBonferroniBound :=
-  fun _ hS hcard => coveredDensity_le_bonferroni_of_card_le_three hS hcard
+  fun _ hS hcard => coveredDensity_le_bonferroni_of_card_le_3 hS hcard
 
 /-- **Hub-Plus-Coprime-Tail Bonferroni Bound (Split-Graph Special Case of Majchrzak,
 `doi:10.5281/zenodo.24408596`, §4; Independent Formalization)**:
@@ -156,8 +156,8 @@ theorem hubPlusCoprimeTailBonferroniBound_proved :
 for every exponent `a : ℕ`, there is no finite distinct covering system `S` of `ℤ` with minimum
 modulus `≥ 6` whose moduli all divide `45 * 2^a = 2^a * 3^2 * 5`. -/
 @[open_question, search_keys "distinct covering system" "minimum modulus 6" "2^a 3^2 5" "Open Problem 2" "Harrington" "Trifonov" "2605.18644"]
-def SmoothMinSixNoFiniteCovering : Prop :=
-  ∀ a : ℕ, ∀ S : Finset Congruence, IsTwoThreeFiveMinSixSystem a S → ¬ CoversAllInt S
+def SmoothMin6NoFiniteCovering : Prop :=
+  ∀ a : ℕ, ∀ S : Finset Congruence, IsSmooth235Min6System a S → ¬ CoversAllInt S
 
 /-- **Maximum Minimum Modulus `8` for `{2, 3, 5}`-Smooth Distinct Covering Systems
 (Harrington–Klein–Lowrance–Trifonov, `arXiv:2605.18644v1`, Section 2, Open Problem 1)**:
@@ -165,7 +165,7 @@ no finite distinct covering system `S` of `ℤ` whose moduli all divide `2^a * 3
 minimum modulus `≥ 9` (Theorem 1.11 of `arXiv:2605.18644v1` constructs `m = 8` at
 `L = 2^8 * 3^3 * 5^2`, and Theorem 1.12 proves `m ≤ 9`). -/
 @[open_question, search_keys "covering system" "2 3 5" "minimum modulus 9" "Open Problem 1" "Harrington" "Trifonov" "2605.18644"]
-def SmoothCoveringNoMinModulusNine : Prop :=
+def SmoothCoveringNoMinModulus9 : Prop :=
   ¬ ∃ a b c : ℕ, ∃ S : Finset Congruence,
     IsDistinctModuli S ∧ MinModulusGe S 9 ∧ ModuliDivide S (2 ^ a * 3 ^ b * 5 ^ c) ∧ CoversAllInt S
 

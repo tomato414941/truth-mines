@@ -1,4 +1,4 @@
-# Ten is optimal for one binary and thirteen ternary coordinates at distance ten
+# 10 is optimal for one binary and 13 ternary coordinates at distance 10
 
 Let $N(m,n,d)$ be the largest size of a code with $m$ binary and $n$ ternary
 coordinates and minimum Hamming distance at least $d$. We obtain
@@ -10,19 +10,19 @@ at distance 10, row 1, column 13. The alphabet restriction matters.
 [Letourneau and Houghten](https://combinatorialpress.com/jcmcc-articles/volume-051/optimal-ternary-117-and-1410-error-correcting-codes/)
 give 13 as the optimum when all 14 coordinates are ternary. Their
 [Section 3.2](https://brocku.ca/mathematics-science/computer-science/wp-content/uploads/sites/109/cs0220.pdf#page=5)
-considers 2,703 inequivalent six-row bases of minimum distance ten.
+considers 2,703 inequivalent six-row bases of minimum distance 10.
 Here all six rows must be *equidistant*, and the five added words must
 all share one new symbol in the binary coordinate.
 [Todorov and Bogdanova, Proposition 14](https://scik.org/jmcs/article/10-6-p2713/jmcs-10-6-p2713.pdf#page=5)
 report optimal equidistant ternary codes of sizes 6 and 12 at lengths 13
-and 14. These results leave open whether eleven words can coexist with
+and 14. These results leave open whether 11 words can coexist with
 one coordinate restricted to two symbols.
 
 ## Reduction in Lean
 
-[DistanceTen.lean](../../TruthMines/MixedHammingCodes/DistanceTen.lean)
-checks an explicit ten-word code in `ten_words`. For the upper bound,
-restrict any larger code to eleven words. The distance sum over ordered
+[Distance10.lean](../../TruthMines/MixedHammingCodes/Distance10.lean)
+checks an explicit 10-word code in `hasCode_10`. For the upper bound,
+restrict any larger code to 11 words. The distance sum over ordered
 pairs is at least $11\cdot10\cdot10=1100$. A column with symbol counts
 $m_a$ contributes $\sum_a m_a(11-m_a)$. A binary column contributes at
 most 60, attained only with counts 6 and 5, and a ternary column contributes
@@ -105,8 +105,8 @@ Run from the repository root with the project's Lean toolchain and
 Python 3.10 or later. The Python checks use only the standard library.
 
 ```sh
-lake build TruthMines.MixedHammingCodes.DistanceTen
-python3 -E -B tools/verify_lean.py --compiled TruthMines/MixedHammingCodes/DistanceTen.lean
+lake build TruthMines.MixedHammingCodes.Distance10
+python3 -E -B tools/verify_lean.py --compiled TruthMines/MixedHammingCodes/Distance10.lean
 python3 -E -B -O experiments/mixed-hamming-codes/verify_extensions.py
 python3 -E -B -O experiments/mixed-hamming-codes/test_extensions.py
 ```

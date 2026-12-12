@@ -5,7 +5,7 @@ import TruthMines.BorsukLowDimension.SimplePolytopeCertData
 
 Pure-integer simple-polytope certificate structures (`FourContactCut`, `FourContactLeafCert`,
 `HadamardWitnessZ`, `FourContactBoxTree`) and the exact two-polytope regular-tetrahedron
-certificate (`regularThreeEighthsTopPoly`, `regularThreeEighthsCone0Poly`, `D² ≤ 985 / 1000`) at
+certificate (`regular3Over8TopPoly`, `regular3Over8Cone0Poly`, `D² ≤ 985 / 1000`) at
 the four-contact ceiling `R² = 3 / 8 = 0.375`, together with the division-free kernel-intrinsic
 interval-tree checker for the deformed four-contact strip `R² ∈ [93 / 250, 3 / 8] = [0.372, 0.375]`.
 -/
@@ -21,7 +21,7 @@ def stripDen : Int := 1600000
 def stripMetric : MetricBoundZ :=
   ⟨1, 1, 1, 1, 1, 999, 1000⟩
 
-def regularThreeEighthsMetric : MetricBoundZ :=
+def regular3Over8Metric : MetricBoundZ :=
   ⟨1, 1, 1, 1, 1, 985, 1000⟩
 
 structure Point3Z where
@@ -135,8 +135,8 @@ def evalFourContactCut (r2Num hNum : Nat) (lo3 hi3 : ContactBox3Z) (cellIdx : Na
 
 /-! ## Standalone Two-Polytope Certificate at `R² = 3 / 8` (`D² ≤ 985 / 1000`) -/
 
-def regularThreeEighthsLo3 : ContactBox3Z := ⟨⟨3535, 3535, 3535⟩, ⟨3535, (-3536), (-3536)⟩, ⟨(-3536), 3535, (-3536)⟩, ⟨(-3536), (-3536), 3535⟩⟩
-def regularThreeEighthsHi3 : ContactBox3Z := ⟨⟨3536, 3536, 3536⟩, ⟨3536, (-3535), (-3535)⟩, ⟨(-3535), 3536, (-3535)⟩, ⟨(-3535), (-3535), 3536⟩⟩
+def regular3Over8Lo3 : ContactBox3Z := ⟨⟨3535, 3535, 3535⟩, ⟨3535, (-3536), (-3536)⟩, ⟨(-3536), 3535, (-3536)⟩, ⟨(-3536), (-3536), 3535⟩⟩
+def regular3Over8Hi3 : ContactBox3Z := ⟨⟨3536, 3536, 3536⟩, ⟨3536, (-3535), (-3535)⟩, ⟨(-3535), 3536, (-3535)⟩, ⟨(-3535), (-3535), 3536⟩⟩
 
 private def r38TopCutsL : BTree FourContactCut :=
   (.node (.node (.node (.node (.node (.leaf (.slabTop 1499 2)) (.leaf (.sphere 10 (-11) 10 59 82 14))) (.node (.leaf (.contact 2 11 (-81) 53 22 0 8)) (.leaf (.contact 1 (-38) 68 59 23 0 20)))) (.node (.node (.leaf (.contact 1 (-33) 34 86 19 0 5)) (.leaf (.contact 1 (-73) 7 64 23 0 17))) (.leaf (.contact 1 (-84) 43 23 23 0 11)))) (.node (.node (.node (.leaf (.sphere (-15) 20 (-20) 52 69 22)) (.leaf (.contact 2 58 (-7) 78 23 0 34))) (.leaf (.contact 2 13 (-55) 79 22 0 28))) (.node (.node (.leaf (.contact 1 (-86) 16 44 20 0 25)) (.leaf (.contact 2 32 (-83) 39 23 0 37))) (.leaf (.contact 2 60 (-76) 10 23 0 31))))) (.node (.node (.node (.node (.leaf (.contact 0 (-65) (-38) (-65) 12 0 12)) (.leaf (.contact 3 39 30 (-84) 23 0 24))) (.leaf (.contact 3 23 44 (-84) 22 0 18))) (.node (.node (.leaf (.contact 2 87 (-37) 26 20 0 15)) (.leaf (.sphere 33 35 31 23 60 27))) (.leaf (.contact 3 29 85 (-37) 22 0 21)))) (.node (.node (.node (.leaf (.contact 0 (-27) (-85) (-42) 19 0 32)) (.leaf (.contact 3 74 9 (-62) 22 0 7))) (.leaf (.contact 3 81 53 (-13) 22 0 1))) (.node (.node (.leaf (.contact 3 6 75 (-63) 20 0 35)) (.leaf (.contact 1 (-62) 41 63 22 0 10))) (.leaf (.contact 0 (-71) (-3) (-67) 23 0 4))))))
@@ -192,46 +192,46 @@ private def r38Cone0CertsRL : BTree VertexCertZ :=
 private def r38Cone0CertsRR : BTree VertexCertZ :=
   (.node (.node (.node (.node (.node (.leaf ⟨⟨3727723, (-3728251), 3727963, 4320024, 18000000⟩, 0, 2, 4, 12, 69, 27, 4, 0⟩) (.leaf ⟨⟨(-2297114687), 2296722823, 5857336200, (-1823277615), 13359000000⟩, 4, 9, 13, 21, 65, 14, 62, 68⟩)) (.leaf ⟨⟨2128286474, 159472233, (-159561177), (-2779525942), 5559000000⟩, 1, 2, 6, 14, 32, 37, 72, 5⟩)) (.node (.leaf ⟨⟨3711448504736, 6491227281024, 3698829043055, (-816869385888), 11816178240000⟩, 5, 10, 11, 15, 40, 24, 48, 16⟩) (.leaf ⟨⟨(-659405), 659273, 659303, (-2250021), 4500000⟩, 1, 3, 4, 20, 53, 59, 52, 1⟩))) (.node (.node (.node (.leaf ⟨⟨110807843, 35923962, (-35928666), 70560392, 294000000⟩, 0, 2, 8, 19, 13, 9, 2, 10⟩) (.leaf ⟨⟨78957683, (-79038467), 1054307954, (-1377012852), 2754000000⟩, 1, 4, 9, 16, 77, 76, 71, 59⟩)) (.leaf ⟨⟨1570761271072, 2927181526644, 1544077598639, 1461709640564, 6090423000000⟩, 0, 5, 15, 17, 48, 41, 46, 6⟩)) (.node (.leaf ⟨⟨14518689, (-14522561), 52974288, 31680176, 132000000⟩, 0, 4, 7, 12, 73, 28, 3, 26⟩) (.leaf ⟨⟨(-400925), 400749, 1835634, (-3000028), 6000000⟩, 1, 4, 9, 20, 68, 58, 51, 75⟩)))) (.node (.node (.node (.node (.leaf ⟨⟨78495811136, 39256426467, 39255255267, 39352538624, 163968000000⟩, 0, 15, 18, 19, 30, 2, 6, 29⟩) (.leaf ⟨⟨11223950, (-11226194), 11224970, (-38250357), 76500000⟩, 1, 2, 4, 16, 69, 75, 72, 1⟩)) (.leaf ⟨⟨45483868595, 13477192287, 44682919587, (-11201802535), 101016300000⟩, 7, 12, 14, 18, 38, 36, 28, 74⟩)) (.node (.leaf ⟨⟨14526769076, 11462887814, 1454146688, (-4645255321), 31737300000⟩, 6, 8, 11, 19, 22, 33, 13, 18⟩) (.leaf ⟨⟨62812796325, 70838934272, 63091578727, (-92184860384), 184368000000⟩, 1, 9, 10, 11, 57, 20, 56, 58⟩))) (.node (.node (.leaf ⟨⟨(-4347235), 4346619, 4346759, 5040028, 21000000⟩, 0, 3, 4, 13, 53, 14, 47, 0⟩) (.leaf ⟨⟨(-247984123), 729894120, 247939379, 473762632, 1974000000⟩, 0, 3, 13, 17, 50, 42, 46, 15⟩)) (.node (.leaf ⟨⟨758591185, (-5766), (-15066), (-161031185), 1302000000⟩, 2, 14, 18, 19, 30, 2, 32, 38⟩) (.leaf ⟨⟨3777837081636, 6007335515962, 7162633924912, (-1804944267025), 13879125040000⟩, 9, 10, 15, 21, 44, 64, 65, 60⟩)))))
 
-def regularThreeEighthsTopCuts : BTree FourContactCut :=
+def regular3Over8TopCuts : BTree FourContactCut :=
   (.node r38TopCutsL r38TopCutsR)
 
-def regularThreeEighthsTopFacets : BTree HalfspaceZ :=
+def regular3Over8TopFacets : BTree HalfspaceZ :=
   (.node r38TopHsL r38TopHsR)
 
-def regularThreeEighthsTopCerts : BTree VertexCertZ :=
+def regular3Over8TopCerts : BTree VertexCertZ :=
   (.node (.node (.node r38TopCertsLLL r38TopCertsLLR) (.node r38TopCertsLRL r38TopCertsLRR)) (.node (.node r38TopCertsRLL r38TopCertsRLR) (.node r38TopCertsRRL r38TopCertsRRR)))
 
-def regularThreeEighthsCone0Cuts : BTree FourContactCut :=
+def regular3Over8Cone0Cuts : BTree FourContactCut :=
   r38Cone0Cuts
 
-def regularThreeEighthsCone0Facets : BTree HalfspaceZ :=
+def regular3Over8Cone0Facets : BTree HalfspaceZ :=
   r38Cone0Hs
 
-def regularThreeEighthsCone0Certs : BTree VertexCertZ :=
+def regular3Over8Cone0Certs : BTree VertexCertZ :=
   (.node (.node r38Cone0CertsLL r38Cone0CertsLR) (.node r38Cone0CertsRL r38Cone0CertsRR))
 
-def regularThreeEighthsTopPoly : PolyCertZ :=
-  ⟨regularThreeEighthsTopFacets, regularThreeEighthsTopCerts, regularThreeEighthsMetric⟩
+def regular3Over8TopPoly : PolyCertZ :=
+  ⟨regular3Over8TopFacets, regular3Over8TopCerts, regular3Over8Metric⟩
 
-def regularThreeEighthsCone0Poly : PolyCertZ :=
-  ⟨regularThreeEighthsCone0Facets, regularThreeEighthsCone0Certs, regularThreeEighthsMetric⟩
+def regular3Over8Cone0Poly : PolyCertZ :=
+  ⟨regular3Over8Cone0Facets, regular3Over8Cone0Certs, regular3Over8Metric⟩
 
-theorem regularThreeEighthsTopFacets_eq :
-    regularThreeEighthsTopFacets =
-      regularThreeEighthsTopCuts.map
-        (evalFourContactCut 3750 240 regularThreeEighthsLo3 regularThreeEighthsHi3 4) := by
+theorem regular3Over8TopFacets_eq :
+    regular3Over8TopFacets =
+      regular3Over8TopCuts.map
+        (evalFourContactCut 3750 240 regular3Over8Lo3 regular3Over8Hi3 4) := by
   decide +kernel
 
-theorem regularThreeEighthsCone0Facets_eq :
-    regularThreeEighthsCone0Facets =
-      regularThreeEighthsCone0Cuts.map
-        (evalFourContactCut 3750 240 regularThreeEighthsLo3 regularThreeEighthsHi3 0) := by
+theorem regular3Over8Cone0Facets_eq :
+    regular3Over8Cone0Facets =
+      regular3Over8Cone0Cuts.map
+        (evalFourContactCut 3750 240 regular3Over8Lo3 regular3Over8Hi3 0) := by
   decide +kernel
 
-theorem regularThreeEighthsTopPoly_valid : regularThreeEighthsTopPoly.check = true := by
+theorem regular3Over8TopPoly_valid : regular3Over8TopPoly.check = true := by
   decide +kernel
 
-theorem regularThreeEighthsCone0Poly_valid : regularThreeEighthsCone0Poly.check = true := by
+theorem regular3Over8Cone0Poly_valid : regular3Over8Cone0Poly.check = true := by
   decide +kernel
 
 /-! ## Division-Free Hadamard–Gram–Schmidt Interval-Tree Checker for `R² ∈ [93 / 250, 3 / 8]` -/

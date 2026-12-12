@@ -10,10 +10,10 @@ import TruthMines.CasasAlveroConjecture.HasseDerivativesAndAffineReductions
 Explicit real monic degree-`d` polynomials `f ∈ ℝ[X]` with `f(0) = 0` that share a root with
 every Hasse-Schmidt derivative `hasseDeriv k f` (`1 ≤ k < d`, `k ≠ i`) while remaining
 coprime to `hasseDeriv i f`, for each of the top four derivative levels:
-- `almostCounterexample_topLevel` (`i = d - 1`, `d ≥ 2`);
-- `almostCounterexample_secondTopLevel` (`i = d - 2`, `d ≥ 3`);
-- `almostCounterexample_thirdTopLevel` (`i = d - 3`, `d ≥ 4`);
-- `almostCounterexample_fourthTopLevel` (`i = d - 4`, `d ≥ 5`).
+- `almostCounterexample_topLevel1` (`i = d - 1`, `d ≥ 2`);
+- `almostCounterexample_topLevel2` (`i = d - 2`, `d ≥ 3`);
+- `almostCounterexample_topLevel3` (`i = d - 3`, `d ≥ 4`);
+- `almostCounterexample_topLevel4` (`i = d - 4`, `d ≥ 5`).
 
 These witnesses generalize the classical `i ∈ {d - 3, d - 2, d - 1}` construction of Schaub
 and Spivakovsky (*J. Commut. Algebra* 17(2), 2025, Theorem 5) to codimension four (`i = d - 4`)
@@ -61,19 +61,19 @@ private theorem eval_sub_mul_of_mem {R : Type*} [CommRing R] (a b : R[X]) (r : R
     (ha : a.eval r = 0) : (a * b).eval r = 0 := by
   simp [ha]
 
-private theorem two_mul_choose_two (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
+private theorem choose_2_mul_2 (n : ℕ) : 2 * n.choose 2 = n * (n - 1) := by
   have h := Nat.descFactorial_eq_factorial_mul_choose n 2
   rw [Nat.descFactorial_succ, Nat.descFactorial_one] at h
   simpa [Nat.factorial_two, Nat.mul_comm] using h.symm
 
-private theorem six_mul_choose_three (n : ℕ) : 6 * n.choose 3 = n * (n - 1) * (n - 2) := by
+private theorem choose_3_mul_6 (n : ℕ) : 6 * n.choose 3 = n * (n - 1) * (n - 2) := by
   have h := Nat.descFactorial_eq_factorial_mul_choose n 3
   rw [Nat.descFactorial_succ, Nat.descFactorial_succ, Nat.descFactorial_one] at h
   have hfac : Nat.factorial 3 = 6 := by decide
   rw [hfac] at h
   linarith [h]
 
-private theorem twentyFour_mul_choose_four (n : ℕ) :
+private theorem choose_4_mul_24 (n : ℕ) :
     24 * n.choose 4 = n * (n - 1) * (n - 2) * (n - 3) := by
   have h := Nat.descFactorial_eq_factorial_mul_choose n 4
   rw [Nat.descFactorial_succ, Nat.descFactorial_succ, Nat.descFactorial_succ,
@@ -85,7 +85,7 @@ private theorem twentyFour_mul_choose_four (n : ℕ) :
 /-- **Codimension-1 almost-counterexample (`i = d - 1`)**: for every `d ≥ 2`,
 `f = X ^ (d - 1) * (X - 1) ∈ ℝ[X]` is monic of degree `d` with `f(0) = 0`, shares a root with
 every `hasseDeriv k f` (`1 ≤ k < d`, `k ≠ d - 1`), and is coprime to `hasseDeriv (d - 1) f`. -/
-theorem almostCounterexample_topLevel {d : ℕ} (hd : 2 ≤ d) :
+theorem almostCounterexample_topLevel1 {d : ℕ} (hd : 2 ≤ d) :
     ∃ f : ℝ[X], f.Monic ∧ f.natDegree = d ∧ f.eval 0 = 0 ∧
       (∀ k : ℕ, 1 ≤ k → k < d → k ≠ d - 1 → ¬ IsCoprime f (hasseDeriv k f)) ∧
       IsCoprime f (hasseDeriv (d - 1) f) := by
@@ -133,7 +133,7 @@ theorem almostCounterexample_topLevel {d : ℕ} (hd : 2 ≤ d) :
 `f = X ^ (d - 2) * (X - C c) * (X - 1)` with `c = 1 / (d - 1)` satisfies `f(0) = 0`, shares
 a root with every `hasseDeriv k f` (`1 ≤ k < d`, `k ≠ d - 2`), and is coprime to
 `hasseDeriv (d - 2) f`. -/
-theorem almostCounterexample_secondTopLevel {d : ℕ} (hd : 3 ≤ d) :
+theorem almostCounterexample_topLevel2 {d : ℕ} (hd : 3 ≤ d) :
     ∃ f : ℝ[X], f.Monic ∧ f.natDegree = d ∧ f.eval 0 = 0 ∧
       (∀ k : ℕ, 1 ≤ k → k < d → k ≠ d - 2 → ¬ IsCoprime f (hasseDeriv k f)) ∧
       IsCoprime f (hasseDeriv (d - 2) f) := by
@@ -209,7 +209,7 @@ theorem almostCounterexample_secondTopLevel {d : ℕ} (hd : 3 ≤ d) :
       simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, pow_one, pow_zero,
         mul_one, Nat.cast_one]
       have hc2 : (2 : ℝ) * ((d.choose 2 : ℕ) : ℝ) = dR * (dR - 1) := by
-        have hnat := two_mul_choose_two d
+        have hnat := choose_2_mul_2 d
         have hcast : ((2 * d.choose 2 : ℕ) : ℝ) = ((d * (d - 1) : ℕ) : ℝ) := by exact_mod_cast hnat
         have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by
           rw [Nat.cast_sub (by omega)]
@@ -265,7 +265,7 @@ theorem almostCounterexample_secondTopLevel {d : ℕ} (hd : 3 ≤ d) :
 /-- **Codimension-3 almost-counterexample (`i = d - 3`)**: for every `d ≥ 4`, there exists
 a monic degree-`d` polynomial `f ∈ ℝ[X]` with `f(0) = 0` that shares a root with every
 `hasseDeriv k f` (`1 ≤ k < d`, `k ≠ d - 3`) and is coprime to `hasseDeriv (d - 3) f`. -/
-theorem almostCounterexample_thirdTopLevel {d : ℕ} (hd : 4 ≤ d) :
+theorem almostCounterexample_topLevel3 {d : ℕ} (hd : 4 ≤ d) :
     ∃ f : ℝ[X], f.Monic ∧ f.natDegree = d ∧ f.eval 0 = 0 ∧
       (∀ k : ℕ, 1 ≤ k → k < d → k ≠ d - 3 → ¬ IsCoprime f (hasseDeriv k f)) ∧
       IsCoprime f (hasseDeriv (d - 3) f) := by
@@ -410,7 +410,7 @@ theorem almostCounterexample_thirdTopLevel {d : ℕ} (hd : 4 ≤ d) :
         simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, pow_one, pow_zero,
           mul_one, zero_mul, Nat.cast_zero, Nat.cast_one]
         have hc2 : (2 : ℝ) * ((d.choose 2 : ℕ) : ℝ) = dR * (dR - 1) := by
-          have hnat := two_mul_choose_two d
+          have hnat := choose_2_mul_2 d
           have hcast : ((2 * d.choose 2 : ℕ) : ℝ) = ((d * (d - 1) : ℕ) : ℝ) := by
             exact_mod_cast hnat
           have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by
@@ -496,7 +496,7 @@ theorem almostCounterexample_thirdTopLevel {d : ℕ} (hd : 4 ≤ d) :
         simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, pow_one, pow_zero,
           mul_one, Nat.cast_one]
         have hc3 : (6 : ℝ) * ((d.choose 3 : ℕ) : ℝ) = dR * (dR - 1) * (dR - 2) := by
-          have hnat := six_mul_choose_three d
+          have hnat := choose_3_mul_6 d
           have hcast : ((6 * d.choose 3 : ℕ) : ℝ) = ((d * (d - 1) * (d - 2) : ℕ) : ℝ) := by
             exact_mod_cast hnat
           have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by
@@ -505,7 +505,7 @@ theorem almostCounterexample_thirdTopLevel {d : ℕ} (hd : 4 ≤ d) :
             rw [Nat.cast_sub (by omega)]; norm_num [dR]
           simpa [dR, h1, h2] using hcast
         have hc2 : (2 : ℝ) * (((d - 1).choose 2 : ℕ) : ℝ) = (dR - 1) * (dR - 2) := by
-          have hnat := two_mul_choose_two (d - 1)
+          have hnat := choose_2_mul_2 (d - 1)
           have hcast : ((2 * (d - 1).choose 2 : ℕ) : ℝ) = (((d - 1) * (d - 2) : ℕ) : ℝ) := by
             exact_mod_cast hnat
           have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by
@@ -621,9 +621,9 @@ theorem almostCounterexample_thirdTopLevel {d : ℕ} (hd : 4 ≤ d) :
           (isCoprime_X_sub_C_of_eval_ne_zero hnec)).mul_left
           (isCoprime_X_sub_C_of_eval_ne_zero hne1))
 
-/-- **Rescaling helper for `fourthTopLevel_ivt_params`**: converts `E2AB A B = 0` and
+/-- **Rescaling helper for `topLevel4_ivt_params`**: converts `E2AB A B = 0` and
 `E3AB A B = 0` into the normalized `(a, b, c)` equations without `let`-binding bloat. -/
-private theorem fourthTopLevel_ivt_rescale {dR A B T a b c : ℝ}
+private theorem topLevel4_ivt_rescale {dR A B T a b c : ℝ}
     (hT_pos : 0 < T) (hT_eq : T = dR - 1 - A - B)
     (ha_mul : a * T = A) (hb_mul : b * T = B) (hc_mul : c * T = 1)
     (hE2 : -((dR - 2) * (dR + 1)) * B ^ 2 + 2 * ((dR - 1) ^ 2 + A) * B -
@@ -693,7 +693,7 @@ private theorem fourthTopLevel_ivt_rescale {dR A B T a b c : ℝ}
 
 /-- **IVT parameter solver for codimension-4 (`i = d - 4`, `d ≥ 5`)**: finds
 `0 < a < b < c < 1` satisfying the `k = d - 1, d - 2, d - 3` vanishing conditions. -/
-private theorem fourthTopLevel_ivt_params {d : ℕ} (hd : 5 ≤ d) :
+private theorem topLevel4_ivt_params {d : ℕ} (hd : 5 ≤ d) :
     ∃ a b c : ℝ, 0 < a ∧ a < b ∧ b < c ∧ c < 1 ∧
       ((d : ℝ) - 1) * c - a - b = 1 ∧
       (1 + a + b + c) = (d : ℝ) * c ∧
@@ -962,12 +962,12 @@ private theorem fourthTopLevel_ivt_params {d : ℕ} (hd : 5 ≤ d) :
       6 * (A * B + (A * B + A + B) * (dR - 1 - A - B)) = 0 := by
     simpa [E3AB] using hE3_zero
   obtain ⟨hone_eq, hs1_eq, hs2_eq, hs3_eq⟩ :=
-    fourthTopLevel_ivt_rescale hT_pos hT_eq ha_mul hb_mul hc_mul hE2' hE3'
+    topLevel4_ivt_rescale hT_pos hT_eq ha_mul hb_mul hc_mul hE2' hE3'
   exact ⟨a, b, c, ha_pos, hab, hbc, hc_lt_one, hone_eq, hs1_eq, hs2_eq, hs3_eq⟩
 
 /-- **Three-step root-ratio bootstrap (`d ≥ 6`)**: proves `3 * b < c`, `5 * a < 2 * b`, and
 `7 * b < 2 * c` via zero-negative-coefficient polynomial identities in `(d - 6, ...)`. -/
-private theorem fourthTopLevel_root_ratios {d : ℕ} (hd6 : 6 ≤ d) {a b c : ℝ}
+private theorem topLevel4_root_ratios {d : ℕ} (hd6 : 6 ≤ d) {a b c : ℝ}
     (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hone_eq : ((d : ℝ) - 1) * c - a - b = 1)
     (hs2_eq : 2 * (a + b + c + a * b + a * c + b * c) =
@@ -1096,7 +1096,7 @@ private theorem fourthTopLevel_root_ratios {d : ℕ} (hd6 : 6 ≤ d) {a b c : �
     linarith
   exact ⟨h3bc, h5a2b, h7b2c⟩
 
-private theorem fourthTopLevel_hnec_pos {x u v m : ℝ}
+private theorem topLevel4_hnec_pos {x u v m : ℝ}
     (hx : 0 < x) (hu : 0 < u) (hv : 0 < v) (hm : 0 ≤ m) :
     let a : ℝ := x
     let b : ℝ := (5 * x + u) / 2
@@ -1212,8 +1212,8 @@ private theorem fourthTopLevel_hnec_pos {x u v m : ℝ}
   linarith only [hid, hpos]
 
 /-- **Root-evaluation non-vanishing helper (`d ≥ 6`)**: proves `p.eval r ≠ 0` for
-`r ∈ {0, a, b, c, 1}` without `let`-binding bloat in `fourthTopLevel_coprime_d_ge_six`. -/
-private theorem fourthTopLevel_coprime_d_ge_six_eval_ne
+`r ∈ {0, a, b, c, 1}` without `let`-binding bloat in `topLevel4_coprime_d_ge_6`. -/
+private theorem topLevel4_coprime_d_ge_6_eval_ne
     {dR a b c s1 s2 s3 s4 : ℝ} {p : ℝ[X]}
     (hdR6 : 6 ≤ dR)
     (ha_pos : 0 < a) (hab : a < b) (hbc : b < c)
@@ -1352,7 +1352,7 @@ private theorem fourthTopLevel_coprime_d_ge_six_eval_ne
       have h_b : b = (5 * x + u) / 2 := by dsimp [x, u]; ring
       have h_c : c = (35 * x + 7 * u + 2 * v) / 4 := by dsimp [x, u, v]; ring
       have h_dR : dR = 6 + m := by dsimp [m]; ring
-      have hsub := fourthTopLevel_hnec_pos hx_pos hu_pos hv_pos hm_nn
+      have hsub := topLevel4_hnec_pos hx_pos hu_pos hv_pos hm_nn
       dsimp only at hsub
       rwa [← h_b, ← h_c, ← h_dR] at hsub
     rw [hone_eq, mul_one] at hdiff_pos
@@ -1396,7 +1396,7 @@ private theorem fourthTopLevel_coprime_d_ge_six_eval_ne
 
 /-- **Evaluation formula helper (`d ≥ 6`)**: expresses `24 * (hasseDeriv (d - 4) f).eval r`
 as a degree-4 polynomial in `r` without `let`-binding bloat. -/
-private theorem fourthTopLevel_coprime_d_ge_six_eval
+private theorem topLevel4_coprime_d_ge_6_eval
     {d : ℕ} (hd6 : 6 ≤ d) {a b c : ℝ} {f : ℝ[X]}
     (hf_exp : f = X ^ d - C (1 + a + b + c) * X ^ (d - 1) +
       C (a + b + c + a * b + a * c + b * c) * X ^ (d - 2) -
@@ -1427,7 +1427,7 @@ private theorem fourthTopLevel_coprime_d_ge_six_eval
     mul_one, Nat.cast_one]
   have hc4 : (24 : ℝ) * ((d.choose 4 : ℕ) : ℝ) =
       (d : ℝ) * ((d : ℝ) - 1) * ((d : ℝ) - 2) * ((d : ℝ) - 3) := by
-    have hnat := twentyFour_mul_choose_four d
+    have hnat := choose_4_mul_24 d
     have hcast : ((24 * d.choose 4 : ℕ) : ℝ) =
         ((d * (d - 1) * (d - 2) * (d - 3) : ℕ) : ℝ) := by exact_mod_cast hnat
     have h1 : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
@@ -1436,7 +1436,7 @@ private theorem fourthTopLevel_coprime_d_ge_six_eval
     simpa [h1, h2, h3] using hcast
   have hc3 : (6 : ℝ) * (((d - 1).choose 3 : ℕ) : ℝ) =
       ((d : ℝ) - 1) * ((d : ℝ) - 2) * ((d : ℝ) - 3) := by
-    have hnat := six_mul_choose_three (d - 1)
+    have hnat := choose_3_mul_6 (d - 1)
     have hcast : ((6 * (d - 1).choose 3 : ℕ) : ℝ) =
         (((d - 1) * (d - 2) * (d - 3) : ℕ) : ℝ) := by exact_mod_cast hnat
     have h1 : ((d - 1 : ℕ) : ℝ) = (d : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
@@ -1444,7 +1444,7 @@ private theorem fourthTopLevel_coprime_d_ge_six_eval
     have h3 : ((d - 3 : ℕ) : ℝ) = (d : ℝ) - 3 := by rw [Nat.cast_sub (by omega)]; norm_num
     simpa [h1, h2, h3] using hcast
   have hc2 : (2 : ℝ) * (((d - 2).choose 2 : ℕ) : ℝ) = ((d : ℝ) - 2) * ((d : ℝ) - 3) := by
-    have hnat := two_mul_choose_two (d - 2)
+    have hnat := choose_2_mul_2 (d - 2)
     have hcast : ((2 * (d - 2).choose 2 : ℕ) : ℝ) = (((d - 2) * (d - 3) : ℕ) : ℝ) := by
       exact_mod_cast hnat
     have h2 : ((d - 2 : ℕ) : ℝ) = (d : ℝ) - 2 := by rw [Nat.cast_sub (by omega)]; norm_num
@@ -1465,7 +1465,7 @@ private theorem fourthTopLevel_coprime_d_ge_six_eval
 
 /-- **Sign alternation of `hasseDeriv (d - 4) f` on `{0, a, b, c, 1}` (`d ≥ 6`)**: proves
 `IsCoprime f (hasseDeriv (d - 4) f)`. -/
-private theorem fourthTopLevel_coprime_d_ge_six {d : ℕ} (hd6 : 6 ≤ d) {a b c : ℝ}
+private theorem topLevel4_coprime_d_ge_6 {d : ℕ} (hd6 : 6 ≤ d) {a b c : ℝ}
     (ha_pos : 0 < a) (hab : a < b) (hbc : b < c) (_hc_lt_one : c < 1)
     (hone_eq : ((d : ℝ) - 1) * c - a - b = 1)
     (hs1_eq : 1 + a + b + c = (d : ℝ) * c)
@@ -1489,9 +1489,9 @@ private theorem fourthTopLevel_coprime_d_ge_six {d : ℕ} (hd6 : 6 ≤ d) {a b c
         4 * ((d : ℝ) - 1) * ((d : ℝ) - 2) * ((d : ℝ) - 3) * (1 + a + b + c) * r ^ 3 +
         12 * ((d : ℝ) - 2) * ((d : ℝ) - 3) * (a + b + c + a * b + a * c + b * c) * r ^ 2 -
         24 * ((d : ℝ) - 3) * (a * b + a * c + b * c + a * b * c) * r + 24 * (a * b * c) :=
-    fourthTopLevel_coprime_d_ge_six_eval hd6 hf_exp
+    topLevel4_coprime_d_ge_6_eval hd6 hf_exp
   obtain ⟨hne0, hnea, hneb, hnec, hne1⟩ :=
-    @fourthTopLevel_coprime_d_ge_six_eval_ne (d : ℝ) a b c
+    @topLevel4_coprime_d_ge_6_eval_ne (d : ℝ) a b c
       (1 + a + b + c) (a + b + c + a * b + a * c + b * c)
       (a * b + a * c + b * c + a * b * c) (a * b * c) (hasseDeriv (d - 4) f)
       hdR6 ha_pos hab hbc hone_eq
@@ -1506,12 +1506,12 @@ private theorem fourthTopLevel_coprime_d_ge_six {d : ℕ} (hd6 : 6 ≤ d) {a b c
 /-- **Codimension-4 almost-counterexample (`i = d - 4`)**: for every `d ≥ 5`, there exists
 a monic degree-`d` polynomial `f ∈ ℝ[X]` with `f(0) = 0` that shares a root with every
 `hasseDeriv k f` (`1 ≤ k < d`, `k ≠ d - 4`) and is coprime to `hasseDeriv (d - 4) f`. -/
-theorem almostCounterexample_fourthTopLevel {d : ℕ} (hd : 5 ≤ d) :
+theorem almostCounterexample_topLevel4 {d : ℕ} (hd : 5 ≤ d) :
     ∃ f : ℝ[X], f.Monic ∧ f.natDegree = d ∧ f.eval 0 = 0 ∧
       (∀ k : ℕ, 1 ≤ k → k < d → k ≠ d - 4 → ¬ IsCoprime f (hasseDeriv k f)) ∧
       IsCoprime f (hasseDeriv (d - 4) f) := by
   obtain ⟨a, b, c, ha_pos, hab, hbc, hc_lt_one, hone_eq, hs1_eq, hs2_eq, hs3_eq⟩ :=
-    fourthTopLevel_ivt_params hd
+    topLevel4_ivt_params hd
   let dR : ℝ := d
   let s1 : ℝ := 1 + a + b + c
   let s2 : ℝ := a + b + c + a * b + a * c + b * c
@@ -1593,14 +1593,14 @@ theorem almostCounterexample_fourthTopLevel {d : ℕ} (hd : 5 ≤ d) :
         simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, pow_one, pow_zero,
           mul_one, Nat.cast_zero, zero_mul, mul_zero, add_zero, Nat.cast_one]
         have hc3 : (6 : ℝ) * ((d.choose 3 : ℕ) : ℝ) = dR * (dR - 1) * (dR - 2) := by
-          have hnat := six_mul_choose_three d
+          have hnat := choose_3_mul_6 d
           have hcast : ((6 * d.choose 3 : ℕ) : ℝ) = ((d * (d - 1) * (d - 2) : ℕ) : ℝ) := by
             exact_mod_cast hnat
           have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by rw [Nat.cast_sub (by omega)]; norm_num [dR]
           have h2 : ((d - 2 : ℕ) : ℝ) = dR - 2 := by rw [Nat.cast_sub (by omega)]; norm_num [dR]
           simpa [dR, h1, h2] using hcast
         have hc2 : (2 : ℝ) * (((d - 1).choose 2 : ℕ) : ℝ) = (dR - 1) * (dR - 2) := by
-          have hnat := two_mul_choose_two (d - 1)
+          have hnat := choose_2_mul_2 (d - 1)
           have hcast : ((2 * (d - 1).choose 2 : ℕ) : ℝ) = (((d - 1) * (d - 2) : ℕ) : ℝ) := by
             exact_mod_cast hnat
           have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by rw [Nat.cast_sub (by omega)]; norm_num [dR]
@@ -1636,7 +1636,7 @@ theorem almostCounterexample_fourthTopLevel {d : ℕ} (hd : 5 ≤ d) :
         simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow, pow_one, pow_zero,
           mul_one, Nat.cast_zero, zero_mul, mul_zero, sub_zero, add_zero, Nat.cast_one]
         have hc2 : (2 : ℝ) * ((d.choose 2 : ℕ) : ℝ) = dR * (dR - 1) := by
-          have hnat := two_mul_choose_two d
+          have hnat := choose_2_mul_2 d
           have hcast : ((2 * d.choose 2 : ℕ) : ℝ) = ((d * (d - 1) : ℕ) : ℝ) := by
             exact_mod_cast hnat
           have h1 : ((d - 1 : ℕ) : ℝ) = dR - 1 := by rw [Nat.cast_sub (by omega)]; norm_num [dR]
@@ -1698,8 +1698,8 @@ theorem almostCounterexample_fourthTopLevel {d : ℕ} (hd : 5 ≤ d) :
           (isCoprime_X_sub_C_of_eval_ne_zero hnec)).mul_left
           (isCoprime_X_sub_C_of_eval_ne_zero hne1))
     · have hd6 : 6 ≤ d := by omega
-      have h_ratios := fourthTopLevel_root_ratios hd6 ha_pos hab hbc hone_eq hs2_eq hs3_eq
-      exact fourthTopLevel_coprime_d_ge_six hd6 ha_pos hab hbc hc_lt_one hone_eq hs1_eq hs2_eq
+      have h_ratios := topLevel4_root_ratios hd6 ha_pos hab hbc hone_eq hs2_eq hs3_eq
+      exact topLevel4_coprime_d_ge_6 hd6 ha_pos hab hbc hc_lt_one hone_eq hs1_eq hs2_eq
         hs3_eq h_ratios f hf_exp rfl
 
 end TruthMines.CasasAlveroConjecture

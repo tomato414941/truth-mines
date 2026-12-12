@@ -17,11 +17,11 @@ graphs over `𝔽₂`*, `arXiv:2611.39915v1`):
 * **Block-sum vectors**: `IsFlatCoEulerian.blockSumVec_mem_colSpace` and
   `IsFlatCoEulerian.blockSumVec_apply`.
 * **Rank-nullity lower bounds and diameter-two tightness**:
-  `IsFlatCoEulerian.rank_ge_deg_add_localBlockCount_sub_two` proves
+  `IsFlatCoEulerian.rank_ge_deg_add_localBlockCount_sub_2` proves
   `r + localBlockCount G x - 2 ≤ rank(A)`, and
-  `IsFlatCoEulerian.distTwo_of_rank_eq_deg_add_localBlockCount_sub_two` shows that equality forces
-  every non-neighbour `w ≠ x` to lie in `distTwo G x`.
-* **Global odd-order bounds**: `IsFlatCoEulerian.odd_order_rank_ge_deg_add_two` and
+  `IsFlatCoEulerian.dist2_of_rank_eq_deg_add_localBlockCount_sub_2` shows that equality forces
+  every non-neighbour `w ≠ x` to lie in `dist2 G x`.
+* **Global odd-order bounds**: `IsFlatCoEulerian.odd_order_rank_ge_deg_add_2` and
   `IsFlatCoEulerian.odd_order_triangleFree_bound`.
 * **Distinct common-neighbour sets and pair-touch parity**:
   `IsFlatCoEulerian.commonNeighbors_ne_of_ne` and `IsFlatCoEulerian.block_pair_touch_even`.
@@ -658,7 +658,7 @@ private lemma localBlockCount_sub_one_le_finrank_range_blockParityMap
 
 /-- Rank-Nullity Lower Bound: in a connected Eulerian `r`-regular flat co-Eulerian graph with
 `1 ≤ r`, the `𝔽₂`-rank of the adjacency matrix is at least `r + localBlockCount G x - 2`. -/
-theorem IsFlatCoEulerian.rank_ge_deg_add_localBlockCount_sub_two
+theorem IsFlatCoEulerian.rank_ge_deg_add_localBlockCount_sub_2
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (_hconn : G.Connected) (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     {r : ℕ} (hreg : G.IsRegularOfDegree r) (hr : 1 ≤ r) (x : V) :
@@ -693,12 +693,12 @@ theorem IsFlatCoEulerian.rank_ge_deg_add_localBlockCount_sub_two
 
 /-- Equality in the rank-nullity lower bound `rank(A) = r + localBlockCount G x - 2` forces every
 vertex distinct from and nonadjacent to `x` to lie at distance two from `x`. -/
-theorem IsFlatCoEulerian.distTwo_of_rank_eq_deg_add_localBlockCount_sub_two
+theorem IsFlatCoEulerian.dist2_of_rank_eq_deg_add_localBlockCount_sub_2
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (_hconn : G.Connected) (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     {r : ℕ} (hreg : G.IsRegularOfDegree r) (hr : 1 ≤ r) {x : V}
     (hrank : Module.finrank (ZMod 2) (colSpace G) = r + localBlockCount G x - 2) :
-    ∀ w : V, w ≠ x → ¬ G.Adj x w → w ∈ distTwo G x := by
+    ∀ w : V, w ≠ x → ¬ G.Adj x w → w ∈ dist2 G x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdeg : (G.neighborFinset x).card = r := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg x]
@@ -762,7 +762,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Every connected odd-order `r`-regular flat co-Eulerian graph of order at least three satisfies
 `r + 2 ≤ rank(A)` and `2 * r + 5 ≤ |V|`. -/
-theorem IsFlatCoEulerian.odd_order_rank_ge_deg_add_two
+theorem IsFlatCoEulerian.odd_order_rank_ge_deg_add_2
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G)
     (hodd : Odd (Fintype.card V)) (hcard : 3 ≤ Fintype.card V)
@@ -774,10 +774,10 @@ theorem IsFlatCoEulerian.odd_order_rank_ge_deg_add_two
     have hreq : r = r' := (hreg root).symm.trans (hreg' root)
     omega
   have heul : IsEulerian G :=
-    (hflat.odd_order_eulerian_and_four_dvd hconn hodd hcard hreg).1
+    (hflat.odd_order_eulerian_and_4_dvd hconn hodd hcard hreg).1
   have hfour : 4 ≤ localBlockCount G root :=
-    hflat.four_le_localBlockCount_of_odd_card hconn hodd hcard root
-  have hrank_lb := hflat.rank_ge_deg_add_localBlockCount_sub_two hconn heul hreg hr_pos root
+    hflat.localBlockCount_ge_4_of_odd_card hconn hodd hcard root
+  have hrank_lb := hflat.rank_ge_deg_add_localBlockCount_sub_2 hconn heul hreg hr_pos root
   have hrank : r + 2 ≤ Module.finrank (ZMod 2) (colSpace G) := by omega
   have htwo_le : 2 * Module.finrank (ZMod 2) (colSpace G) ≤ Fintype.card V :=
     adjMatrixZ2_two_mul_rank_le G heul hflat.1
@@ -822,10 +822,10 @@ theorem IsFlatCoEulerian.odd_order_triangleFree_bound
   have hcnt : localBlockCount G x = r := by
     rw [localBlockCount, hblocks_eq, Finset.card_image_of_injective _ Finset.singleton_injective,
       hdeg]
-  have hr_ge : 8 ≤ r := hflat.odd_order_deg_ge_eight hconn hodd hcard hreg
+  have hr_ge : 8 ≤ r := hflat.odd_order_deg_ge_8 hconn hodd hcard hreg
   have heul : IsEulerian G :=
-    (hflat.odd_order_eulerian_and_four_dvd hconn hodd hcard hreg).1
-  have hrank_lb := hflat.rank_ge_deg_add_localBlockCount_sub_two hconn heul hreg (by omega) x
+    (hflat.odd_order_eulerian_and_4_dvd hconn hodd hcard hreg).1
+  have hrank_lb := hflat.rank_ge_deg_add_localBlockCount_sub_2 hconn heul hreg (by omega) x
   rw [hcnt] at hrank_lb
   have hrank : 2 * r - 2 ≤ Module.finrank (ZMod 2) (colSpace G) := by omega
   have htwo_le : 2 * Module.finrank (ZMod 2) (colSpace G) ≤ Fintype.card V :=
@@ -866,13 +866,13 @@ theorem IsFlatCoEulerian.commonNeighbors_ne_of_ne
 
 /-- Pair-touch parity identity: for any two (not necessarily distinct) canonical local blocks
 `leftBlock, rightBlock ∈ localBlocks G x` in an Eulerian flat co-Eulerian graph, one plus the
-number of vertices in `distTwo G x` touching both blocks is even. -/
+number of vertices in `dist2 G x` touching both blocks is even. -/
 theorem IsFlatCoEulerian.block_pair_touch_even
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     {x : V} {leftBlock rightBlock : Finset V}
     (hleft : leftBlock ∈ localBlocks G x) (hright : rightBlock ∈ localBlocks G x) :
-    Even (1 + ((distTwo G x).filter (fun w =>
+    Even (1 + ((dist2 G x).filter (fun w =>
       (leftBlock.filter (G.Adj w)).Nonempty ∧ (rightBlock.filter (G.Adj w)).Nonempty)).card) := by
   have hdot : dotProduct (blockSumVec G leftBlock) (blockSumVec G rightBlock) = 0 :=
     dotProduct_colSpace_eq_zero heul hflat.1
@@ -881,7 +881,7 @@ theorem IsFlatCoEulerian.block_pair_touch_even
   obtain ⟨hR_x, _, hR_non⟩ := hflat.blockSumVec_apply hright
   have hterm : ∀ v : V,
       blockSumVec G leftBlock v * blockSumVec G rightBlock v =
-        if v = x ∨ (v ∈ distTwo G x ∧
+        if v = x ∨ (v ∈ dist2 G x ∧
             (leftBlock.filter (G.Adj v)).Nonempty ∧ (rightBlock.filter (G.Adj v)).Nonempty) then
           1
         else 0 := by
@@ -891,9 +891,9 @@ theorem IsFlatCoEulerian.block_pair_touch_even
       rw [hL_x, hR_x, mul_one, if_pos (Or.inl rfl)]
     · by_cases hxv : G.Adj x v
       · have hv_nbr : v ∈ G.neighborFinset x := (SimpleGraph.mem_neighborFinset G x v).mpr hxv
-        have hv_not_distTwo : v ∉ distTwo G x := by simp [distTwo, hxv]
+        have hv_not_distTwo : v ∉ dist2 G x := by simp [dist2, hxv]
         rw [hL_nbr v hv_nbr, zero_mul, if_neg (by tauto)]
-      · by_cases hv_distTwo : v ∈ distTwo G x
+      · by_cases hv_distTwo : v ∈ dist2 G x
         · by_cases hboth :
               (leftBlock.filter (G.Adj v)).Nonempty ∧ (rightBlock.filter (G.Adj v)).Nonempty
           · rw [(hL_non v hvx hxv).mpr hboth.1, (hR_non v hvx hxv).mpr hboth.2, mul_one,
@@ -919,22 +919,22 @@ theorem IsFlatCoEulerian.block_pair_touch_even
           rw [hLeftZero, zero_mul, if_neg (by tauto)]
   have hsum :
       dotProduct (blockSumVec G leftBlock) (blockSumVec G rightBlock) =
-        ((1 + ((distTwo G x).filter (fun w =>
+        ((1 + ((dist2 G x).filter (fun w =>
           (leftBlock.filter (G.Adj w)).Nonempty ∧
             (rightBlock.filter (G.Adj w)).Nonempty)).card : ℕ) : ZMod 2) := by
     simp only [dotProduct]
     simp_rw [hterm]
     rw [Finset.sum_boole]
     have hfilt :
-        Finset.univ.filter (fun v : V => v = x ∨ (v ∈ distTwo G x ∧
+        Finset.univ.filter (fun v : V => v = x ∨ (v ∈ dist2 G x ∧
             (leftBlock.filter (G.Adj v)).Nonempty ∧ (rightBlock.filter (G.Adj v)).Nonempty)) =
-          insert x ((distTwo G x).filter (fun w =>
+          insert x ((dist2 G x).filter (fun w =>
             (leftBlock.filter (G.Adj w)).Nonempty ∧ (rightBlock.filter (G.Adj w)).Nonempty)) := by
       ext v
       simp
-    have hx_not : x ∉ (distTwo G x).filter (fun w =>
+    have hx_not : x ∉ (dist2 G x).filter (fun w =>
         (leftBlock.filter (G.Adj w)).Nonempty ∧ (rightBlock.filter (G.Adj w)).Nonempty) := by
-      simp [distTwo]
+      simp [dist2]
     rw [hfilt, Finset.card_insert_of_notMem hx_not, add_comm]
   rw [hsum] at hdot
   exact (even_iff_natCast_zmod2_eq_zero _).mpr hdot

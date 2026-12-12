@@ -98,7 +98,7 @@ theorem card_primeIntervalTile {prime : ℕ} (hPrime : Nat.Prime prime) :
   rw [Finset.card_image_of_injOn, Finset.card_range]
   intro leftIdx hLeft rightIdx hRight hEq
   rw [Finset.mem_coe, Finset.mem_range] at hLeft hRight
-  have hTwo : 2 ≤ prime := hPrime.two_le
+  have hPhase2 : 2 ≤ prime := hPrime.two_le
   have hLeftLt : leftIdx < prime ^ 2 := by nlinarith
   have hRightLt : rightIdx < prime ^ 2 := by nlinarith
   have hVal := congrArg ZMod.val hEq
@@ -232,7 +232,7 @@ theorem cyclicSetFourier_primeIntervalTile_of_midClass {prime : ℕ} (hPrime : N
   have hInj : Set.InjOn (Nat.cast : ℕ → ZMod (prime ^ 2)) (Finset.range prime) := by
     intro leftIdx hLeft rightIdx hRight hEq
     rw [Finset.mem_coe, Finset.mem_range] at hLeft hRight
-    have hTwo : 2 ≤ prime := hPrime.two_le
+    have hPhase2 : 2 ≤ prime := hPrime.two_le
     have hVal := congrArg ZMod.val hEq
     rwa [ZMod.val_natCast_of_lt (by nlinarith), ZMod.val_natCast_of_lt (by nlinarith)] at hVal
   rw [Finset.sum_image hInj]
@@ -241,7 +241,7 @@ theorem cyclicSetFourier_primeIntervalTile_of_midClass {prime : ℕ} (hPrime : N
         cyclicChar prime (quotFreq : ZMod prime) (idx : ZMod prime) := by
     intro idx hIdx
     rw [Finset.mem_range] at hIdx
-    have hTwo : 2 ≤ prime := hPrime.two_le
+    have hPhase2 : 2 ≤ prime := hPrime.two_le
     have hIdxSq : idx < prime ^ 2 := by nlinarith
     unfold cyclicChar
     rw [ZMod.val_natCast_of_lt hIdxSq, hFreqVal, ZMod.val_natCast_of_lt hQuotLt,
@@ -278,7 +278,7 @@ theorem cyclicSetFourier_primeIntervalTile_ne_zero_of_unitClass {prime : ℕ}
     (hCls : elemPrimeSqClass prime freq = .unitClass) :
     cyclicSetFourier (prime ^ 2) (primeIntervalTile prime) freq ≠ 0 := by
   have : NeZero (prime ^ 2) := neZero_prime_sq hPrime
-  have hTwo : 2 ≤ prime := hPrime.two_le
+  have hPhase2 : 2 ≤ prime := hPrime.two_le
   have hGtOne : 1 < prime ^ 2 := by nlinarith
   have : Fact (1 < prime ^ 2) := ⟨hGtOne⟩
   unfold elemPrimeSqClass at hCls
@@ -1369,7 +1369,7 @@ theorem not_exists_commonWeakComplement_of_gt_mul (T : PrimeTriple) (hGt : T.p *
       exact hZeroTerm freq hNe
     · intro hNot
       exact (hNot (Finset.mem_univ 0)).elim
-  have hTestFourZero :
+  have hTest4_0 :
       cyclicFourier (tripleMod T) (farkasUpperSpatialTest T) 0 =
         (((T.p : ℝ) ^ 2 * (T.q : ℝ) ^ 2 : ℝ) : ℂ) := by
     rw [← dualFreqCombine_zero T]
@@ -1389,13 +1389,13 @@ theorem not_exists_commonWeakComplement_of_gt_mul (T : PrimeTriple) (hGt : T.p *
     rw [hMul]
     dsimp [tripleMod]
     push_cast; ring
-  have hWtFourZero :
+  have hWt4_0 :
       star (cyclicFourier (tripleMod T) weight 0) =
         (((T.p : ℝ) * (T.q : ℝ) * (T.r : ℝ) : ℝ) : ℂ) := by
     unfold cyclicFourier
     simp only [cyclicChar_zero_left, mul_one, ← Complex.ofReal_sum, hWtSum]
     exact Complex.conj_ofReal _
-  rw [hFreqSum, hTestFourZero, hWtFourZero] at hParseval
+  rw [hFreqSum, hTest4_0, hWt4_0] at hParseval
   have hRealEq :
       (tripleMod T : ℝ) * (∑ elem : ZMod (tripleMod T), farkasUpperSpatialTest T elem * weight elem) =
         ((T.p : ℝ) ^ 2 * (T.q : ℝ) ^ 2) * ((T.p : ℝ) * (T.q : ℝ) * (T.r : ℝ)) := by

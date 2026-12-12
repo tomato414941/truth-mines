@@ -21,7 +21,7 @@ across all four classical infinite arithmetic degree families:
   `p ≠ 2` (`p` odd prime, `e ≥ 1`), Draisma and de Jong (*EMS Newsl.* 80 (2011), Proposition 2);
 - `casasAlvero_quadruple_prime_power_degree`: all quadruple-prime-power degrees `d = 4 * p ^ e`
   with `p ∉ {3, 5, 7}` (`p` prime, `e ≥ 1`), Draisma and de Jong (2011, Proposition 3);
-- `casasAlvero_degrees_one_through_eleven`: unconditional corollary settling every degree
+- `casasAlvero_degrees_1_to_11`: unconditional corollary settling every degree
   `1 ≤ d ≤ 11`.
 -/
 
@@ -1159,7 +1159,7 @@ theorem casasAlvero_quadruple_prime_power_degree {K : Type u} [Field K] [CharZer
               linear_combination 64 ^ 2 * hrel2
             rw [hw_lin] at h2_mid
             linear_combination 64 ^ 3 * h2_mid
-          have h_three_cases : 3 * U ^ 2 - 16 * Vv = 0 ∨ 5 * U ^ 2 - 16 * Vv = 0 ∨
+          have h_3_cases : 3 * U ^ 2 - 16 * Vv = 0 ∨ 5 * U ^ 2 - 16 * Vv = 0 ∨
               21 * U ^ 2 - 64 * Vv = 0 := by
             rcases mul_eq_zero.mp hfac1 with h123 | h4
             · rcases mul_eq_zero.mp h123 with h12 | h3_sq
@@ -1169,7 +1169,7 @@ theorem casasAlvero_quadruple_prime_power_degree {K : Type u} [Field K] [CharZer
               · exact Or.inr (Or.inl (eq_zero_of_pow_eq_zero h3_sq))
             · exact Or.inr (Or.inr h4)
           exfalso
-          rcases h_three_cases with hc12 | hc20 | hc21
+          rcases h_3_cases with hc12 | hc20 | hc21
           · have hV64 : 64 * Vv = 12 * U ^ 2 := by linear_combination -4 * hc12
             rw [hV64] at h2_scaled
             have hU8 : (2 ^ 14 * 3 ^ 4 * 7 : AlgebraicClosure F) * U ^ 8 = 0 := by
@@ -1209,7 +1209,7 @@ theorem casasAlvero_quadruple_prime_power_degree {K : Type u} [Field K] [CharZer
 /-- Unconditional verification of the Casas-Alvero Conjecture across every degree `1 ≤ d ≤ 11`
 over any characteristic-zero field `K` (combining degree `1`, prime powers `2, 3, 4, 5, 7, 8, 9, 11`,
 and twice-prime-powers `6 = 2 * 3`, `10 = 2 * 5`). -/
-theorem casasAlvero_degrees_one_through_eleven {K : Type u} [Field K] [CharZero K]
+theorem casasAlvero_degrees_1_to_11 {K : Type u} [Field K] [CharZero K]
     {f : K[X]} (hmon : f.Monic) (hd_lo : 1 ≤ f.natDegree) (hd_hi : f.natDegree ≤ 11)
     (hca : IsCasasAlveroPolynomial f) :
     ∃ r : K, f = (X - C r) ^ f.natDegree := by
@@ -1217,7 +1217,7 @@ theorem casasAlvero_degrees_one_through_eleven {K : Type u} [Field K] [CharZero 
       f.natDegree = 5 ∨ f.natDegree = 6 ∨ f.natDegree = 7 ∨ f.natDegree = 8 ∨
       f.natDegree = 9 ∨ f.natDegree = 10 ∨ f.natDegree = 11 := by omega
   rcases hcases with hd | hd | hd | hd | hd | hd | hd | hd | hd | hd | hd
-  · exact casasAlvero_degree_one hmon hd
+  · exact casasAlvero_degree_1 hmon hd
   · exact casasAlvero_prime_power_degree (p := 2) (e := 1) Nat.prime_two (by decide) hmon (by simpa using hd) hca
   · exact casasAlvero_prime_power_degree (p := 3) (e := 1) Nat.prime_three (by decide) hmon (by simpa using hd) hca
   · exact casasAlvero_prime_power_degree (p := 2) (e := 2) Nat.prime_two (by decide) hmon (by simpa using hd) hca

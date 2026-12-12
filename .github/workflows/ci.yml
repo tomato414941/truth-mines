@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: "Optional open PR number to verify (for empirical testing against an existing PR)"
+        description: "Optional open PR number (dispatch from a non-main branch)"
         required: false
         type: string
 
@@ -29,6 +29,7 @@ jobs:
     permissions:
       contents: read
     outputs:
+      warm_hit: ${{ steps.lookup.outputs.cache-hit }}
       base_sha: ${{ steps.resolve.outputs.base_sha }}
       head_sha: ${{ steps.resolve.outputs.head_sha }}
       checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
@@ -36,7 +37,8 @@ jobs:
       run_real_lean_tool_tests: ${{ steps.classify.outputs.run_real_lean_tool_tests }}
       lean_config_changed: ${{ steps.classify.outputs.lean_config_changed }}
     steps:
-      - name: Checkout repository
+      - &checkout
+        name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -61,6 +63,11 @@ jobs:
           set -euo pipefail
           default_base="$(git rev-parse --verify -q origin/main || git rev-parse HEAD)"
           pr_number="$(printf '%s' "$INPUT_PR_NUMBER" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          # A manual run retains the dispatch ref's cache write scope after checkout.
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$pr_number" ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "ERROR: Dispatch PR verification from a non-main branch to isolate cache writes."
+            exit 1
+          fi
           if [ "$EVENT_NAME" = "pull_request" ]; then
             if [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse --verify -q HEAD^2 || true)" = "$PR_HEAD_SHA" ]; then
               base_sha="$(git rev-parse HEAD^1)"; checkout_ref="pull_request/merge"
@@ -172,6 +179,21 @@ jobs:
         if: steps.classify.outputs.run_frontier_tests == 'true'
         run: python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
 
+      # Leaf-only edits and non-Lean pushes need no new snapshot.
+      - name: Identify shared sources on main
+        id: shared
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python3 -E -B tools/lean_cache.py key --platform "${{ runner.os }}-${{ runner.arch }}" >> "$GITHUB_OUTPUT"
+
+      - name: Check for an existing snapshot
+        id: lookup
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/lean-cache
+          key: ${{ steps.shared.outputs.key }}
+          lookup-only: true
+
   lean-verify:
     name: Lean 4 verification (changed modules)
     needs: static-checks
@@ -233,7 +255,8 @@ jobs:
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
 
-      - name: Reclaim runner disk space if needed
+      - &reclaim
+        name: Reclaim runner disk space if needed
         run: |
           set -euo pipefail
           avail_gb() { df -BG --output=avail / | tail -n 1 | tr -dc '0-9'; }
@@ -242,7 +265,8 @@ jobs:
           [ "$(avail_gb)" -lt 25 ] && sudo rm -rf /usr/local/lib/android || true
           df -h /
 
-      - name: Install elan and Lean toolchain
+      - &install
+        name: Install elan and Lean toolchain
         run: |
           set -euo pipefail
           toolchain="$(tr -d '[:space:]' < lean-toolchain)"
@@ -252,12 +276,13 @@ jobs:
           "$HOME/.elan/bin/lake" --version
           df -h /
 
-      - name: Build changed Lean modules and downstream dependents
+      - &dependencies
+        name: Fetch Mathlib and build external dependencies
         if: steps.select.outputs.has_targets == 'true'
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
-          import json, os, pathlib, shutil, subprocess, sys
+          import json, os, pathlib, shutil, subprocess
 
           plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
           cache_mods, needs_six_vs_seven = plan["cache_imports"], plan["needs_six_vs_seven"]
@@ -271,10 +296,48 @@ jobs:
           if needs_six_vs_seven and "six-vs-seven" in lakefile_text:
               for idx in range(4):
                   subprocess.run(["lake", "build", f"SixVsSeven.Check{idx}"], check=True)
+          PY
 
+      - &cache_key
+        name: Identify compatible Lean build cache
+        id: cache_key
+        if: steps.select.outputs.has_targets == 'true'
+        run: |
+          # Lake can regenerate the manifest during dependency setup. Only cache committed inputs.
+          if [ -z "$(git status --porcelain -- lean-toolchain lakefile.lean lakefile.toml lake-manifest.json)" ]; then
+            python3 -E -B tools/lean_cache.py key --platform "${{ runner.os }}-${{ runner.arch }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - &restore
+        name: Restore main Lean build cache
+        id: restore
+        if: steps.cache_key.outputs.space == 'true'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/lean-cache
+          key: ${{ steps.cache_key.outputs.key }}
+          restore-keys: ${{ steps.cache_key.outputs.prefix }}
+
+      - &build
+        name: Build selected Lean modules
+        id: build
+        if: steps.select.outputs.has_targets == 'true'
+        run: |
+          set -euo pipefail
+          python3 -E -B tools/lean_cache.py restore ${WARM_FLAG:+"$WARM_FLAG"} < "$RUNNER_TEMP/lean_targets.json"
+          python3 -B - <<'PY'
+          import json, os, pathlib, subprocess, sys, time
+
+          deadline = time.monotonic() + 260 * 60
+          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
           sorry_lines: list[str] = []
           groups = plan["build_groups"]
           for idx, group in enumerate(groups, start=1):
+              if os.environ.get("WARM_FLAG") and time.monotonic() >= deadline:
+                  # Resume a cold seed on the next push under a non-exact key.
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                      print("partial=true", file=output)
+                  break
               label, mods = group["label"], group["modules"]
               print(f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
               proc = subprocess.Popen(["lake", "build", *mods], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -342,3 +405,43 @@ jobs:
       - name: Run real-Lean verifier unit tests
         if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true'
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+
+  warm-lean:
+    name: Warm shared Lean dependencies
+    needs: [static-checks, lean-verify]
+    if: >-
+      always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.static-checks.result == 'success' && needs.static-checks.outputs.warm_hit != 'true' &&
+      (needs.lean-verify.result == 'success' || needs.lean-verify.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    concurrency:
+      group: warm-lean-main
+      cancel-in-progress: false
+    env:
+      WARM_FLAG: --warm
+    steps:
+      - *checkout
+      - name: Select imported TruthMines modules
+        id: select
+        run: |
+          python3 -E -B tools/lean_cache.py plan > "$RUNNER_TEMP/lean_targets.json"
+          echo "has_targets=true" >> "$GITHUB_OUTPUT"
+      - *reclaim
+      - *install
+      - *dependencies
+      - *cache_key
+      - *restore
+      - *build
+      - name: Stage bounded Lean build cache
+        id: stage
+        if: steps.cache_key.outputs.key != '' && steps.restore.outputs.cache-hit != 'true'
+        run: python3 -E -B tools/lean_cache.py stage >> "$GITHUB_OUTPUT"
+      - name: Save main Lean build cache
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.stage.outputs.ready == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/lean-cache
+          key: ${{ steps.build.outputs.partial == 'true' && format('{0}partial-{1}-{2}', steps.cache_key.outputs.prefix, github.run_id, github.run_attempt) || steps.cache_key.outputs.key }}

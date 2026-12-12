@@ -855,34 +855,34 @@ theorem ramanujanTau_one : ramanujanTau 1 = 1 := by
 
 /-! ## Frobenius characteristic-two reduction and `Odd (ramanujanTau n) ↔ IsOddSquare n` -/
 
-private lemma zmod_two_poly_two_eq_zero : (2 : (ZMod 2)[X]) = 0 := by
+private lemma zmod_2_poly_2_eq_zero : (2 : (ZMod 2)[X]) = 0 := by
   have hcast : (2 : (ZMod 2)[X]) = ((2 : ℕ) : (ZMod 2)[X]) := rfl
   rw [hcast, ← Polynomial.C_eq_natCast]
   have hz : ((2 : ℕ) : ZMod 2) = 0 := rfl
   rw [hz, map_zero]
 
-private lemma zmod_two_poly_neg_eq_self (Q : (ZMod 2)[X]) : -Q = Q := by
+private lemma zmod_2_poly_neg_eq_self (Q : (ZMod 2)[X]) : -Q = Q := by
   calc
-    -Q = -Q + 2 * Q := by rw [zmod_two_poly_two_eq_zero, zero_mul, add_zero]
+    -Q = -Q + 2 * Q := by rw [zmod_2_poly_2_eq_zero, zero_mul, add_zero]
     _ = Q := by ring
 
-private lemma zmod_two_one_sub_sq (Q : (ZMod 2)[X]) : (1 - Q) ^ 2 = 1 - Q ^ 2 := by
+private lemma zmod_2_one_sub_sq (Q : (ZMod 2)[X]) : (1 - Q) ^ 2 = 1 - Q ^ 2 := by
   calc
     (1 - Q) ^ 2 = 1 - 2 * Q + Q ^ 2 := by ring
-    _ = 1 + Q ^ 2 := by rw [zmod_two_poly_two_eq_zero, zero_mul, sub_zero]
+    _ = 1 + Q ^ 2 := by rw [zmod_2_poly_2_eq_zero, zero_mul, sub_zero]
     _ = 1 - (- (Q ^ 2)) := by ring
-    _ = 1 - Q ^ 2 := by rw [zmod_two_poly_neg_eq_self]
+    _ = 1 - Q ^ 2 := by rw [zmod_2_poly_neg_eq_self]
 
-private lemma zmod_two_one_sub_pow_twentyFour (Q : (ZMod 2)[X]) :
+private lemma zmod_2_one_sub_pow_24 (Q : (ZMod 2)[X]) :
     (1 - Q) ^ 24 = (1 - Q ^ 8) ^ 3 := by
   have h4 : (1 - Q) ^ 4 = 1 - Q ^ 4 := by
-    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, zmod_two_one_sub_sq,
-      zmod_two_one_sub_sq, ← pow_mul]
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, zmod_2_one_sub_sq,
+      zmod_2_one_sub_sq, ← pow_mul]
   have h8 : (1 - Q) ^ 8 = 1 - Q ^ 8 := by
-    rw [show (8 : ℕ) = 4 * 2 from rfl, pow_mul, h4, zmod_two_one_sub_sq, ← pow_mul]
+    rw [show (8 : ℕ) = 4 * 2 from rfl, pow_mul, h4, zmod_2_one_sub_sq, ← pow_mul]
   rw [show (24 : ℕ) = 8 * 3 from rfl, pow_mul, h8]
 
-private lemma coeff_sum_X_pow_zmod_two (N n : ℕ) (f : ℕ → ℕ) :
+private lemma coeff_sum_X_pow_zmod_2 (N n : ℕ) (f : ℕ → ℕ) :
     (∑ j ∈ Finset.range N, ((X : (ZMod 2)[X]) ^ (f j))).coeff n =
       ∑ j ∈ Finset.range N, (if n = f j then (1 : ZMod 2) else 0) := by
   induction N with
@@ -890,7 +890,7 @@ private lemma coeff_sum_X_pow_zmod_two (N n : ℕ) (f : ℕ → ℕ) :
   | succ N ih =>
     rw [Finset.sum_range_succ, Finset.sum_range_succ, coeff_add, ih, coeff_X_pow]
 
-private lemma int_odd_iff_cast_zmod_two_eq_one (z : ℤ) :
+private lemma int_odd_iff_cast_zmod_2_eq_one (z : ℤ) :
     Odd z ↔ (z : ZMod 2) = 1 := by
   constructor
   · rintro ⟨t, rfl⟩
@@ -914,7 +914,7 @@ private lemma int_odd_iff_cast_zmod_two_eq_one (z : ℤ) :
 `ramanujanTau n` is odd if and only if `n = (2k + 1)^2` for some `k : ℕ`. -/
 theorem odd_ramanujanTau_iff_exists_odd_sq (n : ℕ) :
     Odd (ramanujanTau n) ↔ ∃ k : ℕ, n = (2 * k + 1) ^ 2 := by
-  rw [int_odd_iff_cast_zmod_two_eq_one]
+  rw [int_odd_iff_cast_zmod_2_eq_one]
   let φ : ℤ →+* ZMod 2 := Int.castRingHom (ZMod 2)
   set N : ℕ := n + 1
   have htrunc := ramanujanTau_eq_coeff_trunc (n := n) (N := N) (by omega)
@@ -937,7 +937,7 @@ theorem odd_ramanujanTau_iff_exists_odd_sq (n : ℕ) :
         (∏ m ∈ Finset.Icc 1 N, (1 - (X : (ZMod 2)[X]) ^ m) ^ 3).comp Y8 := by
     rw [Polynomial.prod_comp]
     refine Finset.prod_congr rfl fun m _ ↦ ?_
-    rw [zmod_two_one_sub_pow_twentyFour ((X : (ZMod 2)[X]) ^ m)]
+    rw [zmod_2_one_sub_pow_24 ((X : (ZMod 2)[X]) ^ m)]
     simp only [Polynomial.pow_comp, Polynomial.sub_comp, Polynomial.one_comp, Polynomial.X_comp]
     rw [hY8_eq, ← pow_mul, ← pow_mul, mul_comm m 8]
   rw [hprod_frob]
@@ -998,7 +998,7 @@ theorem odd_ramanujanTau_iff_exists_odd_sq (n : ℕ) :
   change ((X : (ZMod 2)[X]) * P_cube).coeff n = 1 ↔ _
   rw [hc_eq]
   dsimp [S_odd]
-  rw [coeff_sum_X_pow_zmod_two]
+  rw [coeff_sum_X_pow_zmod_2]
   constructor
   · intro hsum1
     by_contra hno

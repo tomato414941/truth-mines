@@ -16,13 +16,13 @@ module machine-checks four unconditional theorems without external tables:
 1. **Three-Prime Odd Non-Deficient Classification (`odd_not_deficient_three_prime_support`)**:
    Every odd non-deficient (`2n ≤ σ(n)`) integer `n = u^a * v^b * w^c` (`a, b, c ≥ 1`,
    `3 ≤ u < v < w` primes) has prime support `{3, 5, 7}`, `{3, 5, 11}`, or `{3, 5, 13}`.
-2. **Five-Factor Multiplicity Lower Bound (`five_le_omegaCount_of_odd_not_deficient`)**:
+2. **Five-Factor Multiplicity Lower Bound (`omegaCount_ge_5_of_odd_not_deficient`)**:
    Every odd integer `n ≥ 1` with `2n ≤ σ(n)` satisfies `5 ≤ Ω(n)` (`omegaCount n`).
-3. **Squarefree Prime-Count Bounds (`five_le_card_primeFactors_of_odd_squarefree_isWeird` and
-   `eight_le_card_primeFactors_of_odd_squarefree_not_three_dvd`)**:
+3. **Squarefree Prime-Count Bounds (`card_primeFactors_ge_5_of_odd_squarefree_isWeird` and
+   `card_primeFactors_ge_8_of_odd_squarefree_not_3_dvd`)**:
    Every odd squarefree non-deficient (hence every odd squarefree weird) number has at least `5`
    distinct prime factors, and at least `8` distinct prime factors whenever `3 ∤ n`.
-4. **Complete `Ω(n) = 5` Odd Weird Exclusion (`six_le_omegaCount_of_odd_isWeird`)**:
+4. **Complete `Ω(n) = 5` Odd Weird Exclusion (`omegaCount_ge_6_of_odd_isWeird`)**:
    Every odd non-deficient integer with `Ω(n) = 5` (all `121` odd primitive abundant numbers at
    `Ω = 5`, OEIS `A287728`) is semiperfect; consequently, **every odd weird number satisfies
    `6 ≤ Ω(n)`**.
@@ -88,41 +88,41 @@ theorem peel_minFac_odd {n : ℕ} (hn : 2 ≤ n) (hodd : Odd n) :
   intro q hq hqm
   exact Nat.minFac_le_of_dvd hq.two_le (dvd_trans hqm ⟨p, by rw [← hpm]; ring⟩)
 
-private theorem next_odd_prime_ge_five {p : ℕ} (hp : Nat.Prime p) (h : 3 < p) : 5 ≤ p := by
+private theorem next_odd_prime_ge_5 {p : ℕ} (hp : Nat.Prime p) (h : 3 < p) : 5 ≤ p := by
   have h4 : p ≠ 4 := fun e => (by decide : ¬ Nat.Prime 4) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_seven {p : ℕ} (hp : Nat.Prime p) (h : 5 < p) : 7 ≤ p := by
+private theorem next_odd_prime_ge_7 {p : ℕ} (hp : Nat.Prime p) (h : 5 < p) : 7 ≤ p := by
   have h6 : p ≠ 6 := fun e => (by decide : ¬ Nat.Prime 6) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_eleven {p : ℕ} (hp : Nat.Prime p) (h : 7 < p) : 11 ≤ p := by
+private theorem next_odd_prime_ge_11 {p : ℕ} (hp : Nat.Prime p) (h : 7 < p) : 11 ≤ p := by
   have h8 : p ≠ 8 := fun e => (by decide : ¬ Nat.Prime 8) (e ▸ hp)
   have h9 : p ≠ 9 := fun e => (by decide : ¬ Nat.Prime 9) (e ▸ hp)
   have h10 : p ≠ 10 := fun e => (by decide : ¬ Nat.Prime 10) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_thirteen {p : ℕ} (hp : Nat.Prime p) (h : 11 < p) : 13 ≤ p := by
+private theorem next_odd_prime_ge_13 {p : ℕ} (hp : Nat.Prime p) (h : 11 < p) : 13 ≤ p := by
   have h12 : p ≠ 12 := fun e => (by decide : ¬ Nat.Prime 12) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_seventeen {p : ℕ} (hp : Nat.Prime p) (h : 13 < p) : 17 ≤ p := by
+private theorem next_odd_prime_ge_17 {p : ℕ} (hp : Nat.Prime p) (h : 13 < p) : 17 ≤ p := by
   have h14 : p ≠ 14 := fun e => (by decide : ¬ Nat.Prime 14) (e ▸ hp)
   have h15 : p ≠ 15 := fun e => (by decide : ¬ Nat.Prime 15) (e ▸ hp)
   have h16 : p ≠ 16 := fun e => (by decide : ¬ Nat.Prime 16) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_nineteen {p : ℕ} (hp : Nat.Prime p) (h : 17 < p) : 19 ≤ p := by
+private theorem next_odd_prime_ge_19 {p : ℕ} (hp : Nat.Prime p) (h : 17 < p) : 19 ≤ p := by
   have h18 : p ≠ 18 := fun e => (by decide : ¬ Nat.Prime 18) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_twentythree {p : ℕ} (hp : Nat.Prime p) (h : 19 < p) : 23 ≤ p := by
+private theorem next_odd_prime_ge_23 {p : ℕ} (hp : Nat.Prime p) (h : 19 < p) : 23 ≤ p := by
   have h20 : p ≠ 20 := fun e => (by decide : ¬ Nat.Prime 20) (e ▸ hp)
   have h21 : p ≠ 21 := fun e => (by decide : ¬ Nat.Prime 21) (e ▸ hp)
   have h22 : p ≠ 22 := fun e => (by decide : ¬ Nat.Prime 22) (e ▸ hp)
   omega
 
-private theorem next_odd_prime_ge_twentynine {p : ℕ} (hp : Nat.Prime p) (h : 23 < p) : 29 ≤ p := by
+private theorem next_odd_prime_ge_29 {p : ℕ} (hp : Nat.Prime p) (h : 23 < p) : 29 ≤ p := by
   have h24 : p ≠ 24 := fun e => (by decide : ¬ Nat.Prime 24) (e ▸ hp)
   have h25 : p ≠ 25 := fun e => (by decide : ¬ Nat.Prime 25) (e ▸ hp)
   have h26 : p ≠ 26 := fun e => (by decide : ¬ Nat.Prime 26) (e ▸ hp)
@@ -130,7 +130,7 @@ private theorem next_odd_prime_ge_twentynine {p : ℕ} (hp : Nat.Prime p) (h : 2
   have h28 : p ≠ 28 := fun e => (by decide : ¬ Nat.Prime 28) (e ▸ hp)
   omega
 
-private theorem twelve_mul_one_add_sq_le {x : ℕ} (hx : 3 ≤ x) :
+private theorem mul_12_one_add_sq_le {x : ℕ} (hx : 3 ≤ x) :
     12 * (1 + x + x ^ 2) ≤ 13 * x * (x + 1) := by
   have hsq : 9 ≤ x * x := Nat.mul_le_mul hx hx
   have hexp : 12 * (1 + x + x ^ 2) + (x * x + x) = 13 * x * (x + 1) + 12 := by ring
@@ -203,9 +203,9 @@ theorem odd_not_deficient_three_prime_support
     (Nat.mul_lt_mul_right hN_pos).mp hkey_n
   have hu_eq : u = 3 := by
     by_contra hu_ne
-    have hu5 : 5 ≤ u := next_odd_prime_ge_five hu (by omega)
-    have hv7 : 7 ≤ v := next_odd_prime_ge_seven hv (lt_of_le_of_lt hu5 huv)
-    have hw11 : 11 ≤ w := next_odd_prime_ge_eleven hw (lt_of_le_of_lt hv7 hvw)
+    have hu5 : 5 ≤ u := next_odd_prime_ge_5 hu (by omega)
+    have hv7 : 7 ≤ v := next_odd_prime_ge_7 hv (lt_of_le_of_lt hu5 huv)
+    have hw11 : 11 ≤ w := next_odd_prime_ge_11 hw (lt_of_le_of_lt hv7 hvw)
     have h1 : 4 * u ≤ 5 * (u - 1) := by omega
     have h2 : 6 * v ≤ 7 * (v - 1) := by omega
     have h3 : 10 * w ≤ 11 * (w - 1) := by omega
@@ -216,11 +216,11 @@ theorem odd_not_deficient_three_prime_support
     rw [hL, hR] at hm
     omega
   subst hu_eq
-  have hv5 : 5 ≤ v := next_odd_prime_ge_five hv huv
+  have hv5 : 5 ≤ v := next_odd_prime_ge_5 hv huv
   have hv_eq : v = 5 := by
     by_contra hv_ne
-    have hv7 : 7 ≤ v := next_odd_prime_ge_seven hv (by omega)
-    have hw11 : 11 ≤ w := next_odd_prime_ge_eleven hw (lt_of_le_of_lt hv7 hvw)
+    have hv7 : 7 ≤ v := next_odd_prime_ge_7 hv (by omega)
+    have hw11 : 11 ≤ w := next_odd_prime_ge_11 hw (lt_of_le_of_lt hv7 hvw)
     have h2 : 6 * v ≤ 7 * (v - 1) := by omega
     have h3 : 10 * w ≤ 11 * (w - 1) := by omega
     have hm := Nat.mul_le_mul h2 h3
@@ -234,7 +234,7 @@ theorem odd_not_deficient_three_prime_support
       exact hkey
     omega
   subst hv_eq
-  have hw7 : 7 ≤ w := next_odd_prime_ge_seven hw hvw
+  have hw7 : 7 ≤ w := next_odd_prime_ge_7 hw hvw
   have hw_le15 : w ≤ 15 := by omega
   refine ⟨rfl, rfl, ?_⟩
   have h8 : w ≠ 8 := fun e => (by decide : ¬ Nat.Prime 8) (e ▸ hw)
@@ -251,8 +251,8 @@ private theorem isDeficient_three_distinct_odd_primes {u v w : ℕ}
     (hu : Nat.Prime u) (hv : Nat.Prime v) (hw : Nat.Prime w)
     (hu3 : 3 ≤ u) (huv : u < v) (hvw : v < w) :
     IsDeficient (u * v * w) := by
-  have hv5 : 5 ≤ v := next_odd_prime_ge_five hv (lt_of_le_of_lt hu3 huv)
-  have hw7 : 7 ≤ w := next_odd_prime_ge_seven hw (lt_of_le_of_lt hv5 hvw)
+  have hv5 : 5 ≤ v := next_odd_prime_ge_5 hv (lt_of_le_of_lt hu3 huv)
+  have hw7 : 7 ≤ w := next_odd_prime_ge_7 hw (lt_of_le_of_lt hv5 hvw)
   have hcop_uv : Nat.Coprime u v :=
     hu.coprime_iff_not_dvd.mpr fun h => by
       rcases hv.eq_one_or_self_of_dvd u h with h1 | h2; exact hu.ne_one h1; omega
@@ -280,9 +280,9 @@ private theorem isDeficient_four_distinct_odd_primes {u v w z : ℕ}
     (hu : Nat.Prime u) (hv : Nat.Prime v) (hw : Nat.Prime w) (hz : Nat.Prime z)
     (hu3 : 3 ≤ u) (huv : u < v) (hvw : v < w) (hwz : w < z) :
     IsDeficient (u * v * w * z) := by
-  have hv5 : 5 ≤ v := next_odd_prime_ge_five hv (lt_of_le_of_lt hu3 huv)
-  have hw7 : 7 ≤ w := next_odd_prime_ge_seven hw (lt_of_le_of_lt hv5 hvw)
-  have hz11 : 11 ≤ z := next_odd_prime_ge_eleven hz (lt_of_le_of_lt hw7 hwz)
+  have hv5 : 5 ≤ v := next_odd_prime_ge_5 hv (lt_of_le_of_lt hu3 huv)
+  have hw7 : 7 ≤ w := next_odd_prime_ge_7 hw (lt_of_le_of_lt hv5 hvw)
+  have hz11 : 11 ≤ z := next_odd_prime_ge_11 hz (lt_of_le_of_lt hw7 hwz)
   have hc_uv : Nat.Coprime u v :=
     hu.coprime_iff_not_dvd.mpr fun h => by
       rcases hv.eq_one_or_self_of_dvd u h with h1 | h2; exact hu.ne_one h1; omega
@@ -338,7 +338,7 @@ private theorem isDeficient_prime_sq_mul_two_odd_primes {q r s : ℕ}
       rcases hs.eq_one_or_self_of_dvd r h with h1 | h2; exact hr.ne_one h1; omega
   rw [divisorSum_mul_of_coprime (hc_qs.mul_left hc_rs), divisorSum_mul_of_coprime hc_qr,
     divisorSum_prime_sq hq, divisorSum_prime hr, divisorSum_prime hs] at hab
-  have h12 := twelve_mul_one_add_sq_le hq3
+  have h12 := mul_12_one_add_sq_le hq3
   have h24 : 24 * (q * r * s) ≤ 13 * ((q + 1) * (r + 1) * (s + 1)) := by
     have h1 := Nat.mul_le_mul_left 12 hab
     have h2 := Nat.mul_le_mul_right ((r + 1) * (s + 1)) h12
@@ -351,8 +351,8 @@ private theorem isDeficient_prime_sq_mul_two_odd_primes {q r s : ℕ}
     exact Nat.le_of_mul_le_mul_right h3 hq.pos
   have hpos : 1 ≤ q * r * s := Nat.mul_pos (Nat.mul_pos hq.pos hr.pos) hs.pos
   rcases lt_or_gt_of_ne hqr with hq_lt_r | hr_lt_q
-  · have hr5 : 5 ≤ r := next_odd_prime_ge_five hr (lt_of_le_of_lt hq3 hq_lt_r)
-    have hs7 : 7 ≤ s := next_odd_prime_ge_seven hs (lt_of_le_of_lt hr5 hrs)
+  · have hr5 : 5 ≤ r := next_odd_prime_ge_5 hr (lt_of_le_of_lt hq3 hq_lt_r)
+    have hs7 : 7 ≤ s := next_odd_prime_ge_7 hs (lt_of_le_of_lt hr5 hrs)
     have h1 : (q + 1) * 3 ≤ 4 * q := by omega
     have h2 : (r + 1) * 5 ≤ 6 * r := by omega
     have h3 : (s + 1) * 7 ≤ 8 * s := by omega
@@ -362,9 +362,9 @@ private theorem isDeficient_prime_sq_mul_two_odd_primes {q r s : ℕ}
     have hR : (4 * q) * (6 * r) * (8 * s) = 192 * (q * r * s) := by ring
     rw [hL, hR] at hm
     linarith
-  · have hq5 : 5 ≤ q := next_odd_prime_ge_five hq (lt_of_le_of_lt hr3 hr_lt_q)
+  · have hq5 : 5 ≤ q := next_odd_prime_ge_5 hq (lt_of_le_of_lt hr3 hr_lt_q)
     rcases lt_or_gt_of_ne hqs with hq_lt_s | hs_lt_q
-    · have hs7 : 7 ≤ s := next_odd_prime_ge_seven hs (lt_of_le_of_lt hq5 hq_lt_s)
+    · have hs7 : 7 ≤ s := next_odd_prime_ge_7 hs (lt_of_le_of_lt hq5 hq_lt_s)
       have h1 : (r + 1) * 3 ≤ 4 * r := by omega
       have h2 : (q + 1) * 5 ≤ 6 * q := by omega
       have h3 : (s + 1) * 7 ≤ 8 * s := by omega
@@ -374,8 +374,8 @@ private theorem isDeficient_prime_sq_mul_two_odd_primes {q r s : ℕ}
       have hR : (4 * r) * (6 * q) * (8 * s) = 192 * (q * r * s) := by ring
       rw [hL, hR] at hm
       linarith
-    · have hs5 : 5 ≤ s := next_odd_prime_ge_five hs (lt_of_le_of_lt hr3 hrs)
-      have hq7 : 7 ≤ q := next_odd_prime_ge_seven hq (lt_of_le_of_lt hs5 hs_lt_q)
+    · have hs5 : 5 ≤ s := next_odd_prime_ge_5 hs (lt_of_le_of_lt hr3 hrs)
+      have hq7 : 7 ≤ q := next_odd_prime_ge_7 hq (lt_of_le_of_lt hs5 hs_lt_q)
       have h1 : (r + 1) * 3 ≤ 4 * r := by omega
       have h2 : (s + 1) * 5 ≤ 6 * s := by omega
       have h3 : (q + 1) * 7 ≤ 8 * q := by omega
@@ -388,7 +388,7 @@ private theorem isDeficient_prime_sq_mul_two_odd_primes {q r s : ℕ}
 
 /-- **Unconditional `5 ≤ Ω(n)` Lower Bound for Odd Non-Deficient Integers**:
 Every odd integer `n ≥ 1` with `2 * n ≤ divisorSum n` satisfies `5 ≤ omegaCount n`. -/
-theorem five_le_omegaCount_of_odd_not_deficient {n : ℕ}
+theorem omegaCount_ge_5_of_odd_not_deficient {n : ℕ}
     (hn : 1 ≤ n) (hodd : Odd n) (hab : 2 * n ≤ divisorSum n) :
     5 ≤ omegaCount n := by
   by_contra hlt5
@@ -470,9 +470,9 @@ theorem five_le_omegaCount_of_odd_not_deficient {n : ℕ}
         exact isDeficient_four_distinct_odd_primes hp₁ hp₂ hp₃ hp₄ hp₁3
           (by omega) (by omega) (by omega)
 
-theorem five_le_omegaCount_of_odd_isAbundant {n : ℕ} (hodd : Odd n) (hab : IsAbundant n) :
+theorem omegaCount_ge_5_of_odd_isAbundant {n : ℕ} (hodd : Odd n) (hab : IsAbundant n) :
     5 ≤ omegaCount n :=
-  five_le_omegaCount_of_odd_not_deficient hab.1 hodd (le_of_lt hab.2)
+  omegaCount_ge_5_of_odd_not_deficient hab.1 hodd (le_of_lt hab.2)
 
 /-! ## Squarefree Odd Abundant and Weird Prime-Count Bounds -/
 
@@ -489,16 +489,16 @@ theorem card_primeFactors_eq_omegaCount_of_squarefree {n : ℕ} (hsf : Squarefre
   rw [heq]
   simp
 
-theorem five_le_card_primeFactors_of_odd_squarefree_not_deficient {n : ℕ}
+theorem card_primeFactors_ge_5_of_odd_squarefree_not_deficient {n : ℕ}
     (hn : 1 ≤ n) (hodd : Odd n) (hsf : Squarefree n) (hab : 2 * n ≤ divisorSum n) :
     5 ≤ n.primeFactors.card := by
   rw [card_primeFactors_eq_omegaCount_of_squarefree hsf]
-  exact five_le_omegaCount_of_odd_not_deficient hn hodd hab
+  exact omegaCount_ge_5_of_odd_not_deficient hn hodd hab
 
-theorem five_le_card_primeFactors_of_odd_squarefree_isWeird {n : ℕ}
+theorem card_primeFactors_ge_5_of_odd_squarefree_isWeird {n : ℕ}
     (hodd : Odd n) (hsf : Squarefree n) (hw : IsWeird n) :
     5 ≤ n.primeFactors.card :=
-  five_le_card_primeFactors_of_odd_squarefree_not_deficient hw.1.1 hodd hsf (le_of_lt hw.1.2)
+  card_primeFactors_ge_5_of_odd_squarefree_not_deficient hw.1.1 hodd hsf (le_of_lt hw.1.2)
 
 private def oddPrimeGe5 : ℕ → ℕ
   | 0 => 5
@@ -518,12 +518,12 @@ private def numerProdGe5 (i r : ℕ) : ℕ :=
 private theorem oddPrimeGe5_step {i p : ℕ} (hi : i < 6) (hp : Nat.Prime p)
     (hlt : oddPrimeGe5 i < p) : oddPrimeGe5 (i + 1) ≤ p := by
   interval_cases i
-  · exact next_odd_prime_ge_seven hp hlt
-  · exact next_odd_prime_ge_eleven hp hlt
-  · exact next_odd_prime_ge_thirteen hp hlt
-  · exact next_odd_prime_ge_seventeen hp hlt
-  · exact next_odd_prime_ge_nineteen hp hlt
-  · exact next_odd_prime_ge_twentythree hp hlt
+  · exact next_odd_prime_ge_7 hp hlt
+  · exact next_odd_prime_ge_11 hp hlt
+  · exact next_odd_prime_ge_13 hp hlt
+  · exact next_odd_prime_ge_17 hp hlt
+  · exact next_odd_prime_ge_19 hp hlt
+  · exact next_odd_prime_ge_23 hp hlt
 
 private theorem squarefree_divisorSum_prod_bound :
     ∀ (r i : ℕ), i + r ≤ 7 →
@@ -591,7 +591,7 @@ private theorem squarefree_divisorSum_prod_bound :
 /-- **Unconditional `8 ≤ ω(n)` Bound for Odd Squarefree Non-Deficient Integers Not Divisible by `3`**:
 Every odd squarefree integer `n ≥ 1` with `¬ 3 ∣ n` and `2 * n ≤ divisorSum n` has at least `8`
 distinct prime factors (`3981312 < 4056234`). -/
-theorem eight_le_card_primeFactors_of_odd_squarefree_not_three_dvd {n : ℕ}
+theorem card_primeFactors_ge_8_of_odd_squarefree_not_3_dvd {n : ℕ}
     (hn : 1 ≤ n) (hodd : Odd n) (hsf : Squarefree n) (hnot3 : ¬ 3 ∣ n)
     (hab : 2 * n ≤ divisorSum n) :
     8 ≤ n.primeFactors.card := by
@@ -605,7 +605,7 @@ theorem eight_le_card_primeFactors_of_odd_squarefree_not_three_dvd {n : ℕ}
       (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr (e ▸ hqn))
     have hq_ne3 : q ≠ 3 := fun e => hnot3 (e ▸ hqn)
     have hq_gt3 : 3 < q := by have := hq.two_le; omega
-    exact next_odd_prime_ge_five hq hq_gt3
+    exact next_odd_prime_ge_5 hq hq_gt3
   have hbd := squarefree_divisorSum_prod_bound r 0 (by omega) hn hodd hsf rfl hge5
   have hstrict : numerProdGe5 0 r < 2 * denomProdGe5 0 r := by
     interval_cases r <;> decide
@@ -852,7 +852,7 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
           divisorSum_mul_of_coprime (hc_uv.pow_left 2),
           divisorSum_prime_sq hu, divisorSum_prime hv, divisorSum_prime hw, divisorSum_prime hz]
       rw [hs] at hab
-      have h12 := twelve_mul_one_add_sq_le hu3
+      have h12 := mul_12_one_add_sq_le hu3
       have h1 := Nat.mul_le_mul_left 12 hab
       have h2 := Nat.mul_le_mul_right ((v + 1) * (w + 1) * (z + 1)) h12
       have h3 : (24 * (u * v * w * z)) * u ≤ (13 * ((u + 1) * (v + 1) * (w + 1) * (z + 1))) * u := by
@@ -868,7 +868,7 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
           divisorSum_mul_of_coprime (hc_uv.pow_right 2),
           divisorSum_prime hu, divisorSum_prime_sq hv, divisorSum_prime hw, divisorSum_prime hz]
       rw [hs] at hab
-      have h12 := twelve_mul_one_add_sq_le hv3
+      have h12 := mul_12_one_add_sq_le hv3
       have h1 := Nat.mul_le_mul_left 12 hab
       have h2 := Nat.mul_le_mul_right ((u + 1) * (w + 1) * (z + 1)) h12
       have h3 : (24 * (u * v * w * z)) * v ≤ (13 * ((u + 1) * (v + 1) * (w + 1) * (z + 1))) * v := by
@@ -884,7 +884,7 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
           divisorSum_mul_of_coprime hc_uv,
           divisorSum_prime hu, divisorSum_prime hv, divisorSum_prime_sq hw, divisorSum_prime hz]
       rw [hs] at hab
-      have h12 := twelve_mul_one_add_sq_le hw3
+      have h12 := mul_12_one_add_sq_le hw3
       have h1 := Nat.mul_le_mul_left 12 hab
       have h2 := Nat.mul_le_mul_right ((u + 1) * (v + 1) * (z + 1)) h12
       have h3 : (24 * (u * v * w * z)) * w ≤ (13 * ((u + 1) * (v + 1) * (w + 1) * (z + 1))) * w := by
@@ -900,7 +900,7 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
           divisorSum_mul_of_coprime hc_uv,
           divisorSum_prime hu, divisorSum_prime hv, divisorSum_prime hw, divisorSum_prime_sq hz]
       rw [hs] at hab
-      have h12 := twelve_mul_one_add_sq_le hz3
+      have h12 := mul_12_one_add_sq_le hz3
       have h1 := Nat.mul_le_mul_left 12 hab
       have h2 := Nat.mul_le_mul_right ((u + 1) * (v + 1) * (w + 1)) h12
       have h3 : (24 * (u * v * w * z)) * z ≤ (13 * ((u + 1) * (v + 1) * (w + 1) * (z + 1))) * z := by
@@ -912,10 +912,10 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
       exact Nat.le_of_mul_le_mul_right h3 hz.pos
   have hu_eq : u = 3 := by
     by_contra hu_ne
-    have hu5 : 5 ≤ u := next_odd_prime_ge_five hu (by omega)
-    have hv7 : 7 ≤ v := next_odd_prime_ge_seven hv (lt_of_le_of_lt hu5 huv)
-    have hw11 : 11 ≤ w := next_odd_prime_ge_eleven hw (lt_of_le_of_lt hv7 hvw)
-    have hz13 : 13 ≤ z := next_odd_prime_ge_thirteen hz (lt_of_le_of_lt hw11 hwz)
+    have hu5 : 5 ≤ u := next_odd_prime_ge_5 hu (by omega)
+    have hv7 : 7 ≤ v := next_odd_prime_ge_7 hv (lt_of_le_of_lt hu5 huv)
+    have hw11 : 11 ≤ w := next_odd_prime_ge_11 hw (lt_of_le_of_lt hv7 hvw)
+    have hz13 : 13 ≤ z := next_odd_prime_ge_13 hz (lt_of_le_of_lt hw11 hwz)
     have h1 : (u + 1) * 5 ≤ 6 * u := by omega
     have h2 : (v + 1) * 7 ≤ 8 * v := by omega
     have h3 : (w + 1) * 11 ≤ 12 * w := by omega
@@ -929,12 +929,12 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
       Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hu.pos hv.pos) hw.pos) hz.pos
     linarith
   subst hu_eq
-  have hv5 : 5 ≤ v := next_odd_prime_ge_five hv huv
+  have hv5 : 5 ≤ v := next_odd_prime_ge_5 hv huv
   have hv_eq : v = 5 := by
     by_contra hv_ne
-    have hv7 : 7 ≤ v := next_odd_prime_ge_seven hv (by omega)
-    have hw11 : 11 ≤ w := next_odd_prime_ge_eleven hw (lt_of_le_of_lt hv7 hvw)
-    have hz13 : 13 ≤ z := next_odd_prime_ge_thirteen hz (lt_of_le_of_lt hw11 hwz)
+    have hv7 : 7 ≤ v := next_odd_prime_ge_7 hv (by omega)
+    have hw11 : 11 ≤ w := next_odd_prime_ge_11 hw (lt_of_le_of_lt hv7 hvw)
+    have hz13 : 13 ≤ z := next_odd_prime_ge_13 hz (lt_of_le_of_lt hw11 hwz)
     have h2 : (v + 1) * 7 ≤ 8 * v := by omega
     have h3 : (w + 1) * 11 ≤ 12 * w := by omega
     have h4 : (z + 1) * 13 ≤ 14 * z := by omega
@@ -951,7 +951,7 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
     have hpos : 1 ≤ v * w * z := Nat.mul_pos (Nat.mul_pos hv.pos hw.pos) hz.pos
     linarith
   subst hv_eq
-  have hw7 : 7 ≤ w := next_odd_prime_ge_seven hw hvw
+  have hw7 : 7 ≤ w := next_odd_prime_ge_7 hw hvw
   have h15_13 : 15 * (w * z) ≤ 13 * ((w + 1) * (z + 1)) := by
     have h1 : 24 * (3 * 5 * w * z) = 24 * (15 * (w * z)) := by ring
     have h2' : 13 * ((3 + 1) * (5 + 1) * (w + 1) * (z + 1)) =
@@ -959,8 +959,8 @@ private theorem isSemiperfect_omega5_shapeB {u v w z : ℕ}
     omega
   have hw_le13 : w ≤ 13 := by
     by_contra hw_gt
-    have hw17 : 17 ≤ w := next_odd_prime_ge_seventeen hw (by omega)
-    have hz19 : 19 ≤ z := next_odd_prime_ge_nineteen hz (lt_of_le_of_lt hw17 hwz)
+    have hw17 : 17 ≤ w := next_odd_prime_ge_17 hw (by omega)
+    have hz19 : 19 ≤ z := next_odd_prime_ge_19 hz (lt_of_le_of_lt hw17 hwz)
     have h3 : (w + 1) * 17 ≤ 18 * w := by omega
     have h4 : (z + 1) * 19 ≤ 20 * z := by omega
     have hm := Nat.mul_le_mul h3 h4
@@ -1134,11 +1134,11 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
     rwa [← hs]
   have hu_eq : u = 3 := by
     by_contra hu_ne
-    have hu5 : 5 ≤ u := next_odd_prime_ge_five hu (by omega)
-    have hv7 : 7 ≤ v := next_odd_prime_ge_seven hv (lt_of_le_of_lt hu5 huv)
-    have hw11 : 11 ≤ w := next_odd_prime_ge_eleven hw (lt_of_le_of_lt hv7 hvw)
-    have hx13 : 13 ≤ x := next_odd_prime_ge_thirteen hx (lt_of_le_of_lt hw11 hwx)
-    have hy17 : 17 ≤ y := next_odd_prime_ge_seventeen hy (lt_of_le_of_lt hx13 hxy)
+    have hu5 : 5 ≤ u := next_odd_prime_ge_5 hu (by omega)
+    have hv7 : 7 ≤ v := next_odd_prime_ge_7 hv (lt_of_le_of_lt hu5 huv)
+    have hw11 : 11 ≤ w := next_odd_prime_ge_11 hw (lt_of_le_of_lt hv7 hvw)
+    have hx13 : 13 ≤ x := next_odd_prime_ge_13 hx (lt_of_le_of_lt hw11 hwx)
+    have hy17 : 17 ≤ y := next_odd_prime_ge_17 hy (lt_of_le_of_lt hx13 hxy)
     have h1 : (u + 1) * 5 ≤ 6 * u := by omega
     have h2 : (v + 1) * 7 ≤ 8 * v := by omega
     have h3 : (w + 1) * 11 ≤ 12 * w := by omega
@@ -1154,13 +1154,13 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
       Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hu.pos hv.pos) hw.pos) hx.pos) hy.pos
     linarith
   subst hu_eq
-  have hv5 : 5 ≤ v := next_odd_prime_ge_five hv huv
+  have hv5 : 5 ≤ v := next_odd_prime_ge_5 hv huv
   have hv_eq : v = 5 := by
     by_contra hv_ne
-    have hv7 : 7 ≤ v := next_odd_prime_ge_seven hv (by omega)
-    have hw11 : 11 ≤ w := next_odd_prime_ge_eleven hw (lt_of_le_of_lt hv7 hvw)
-    have hx13 : 13 ≤ x := next_odd_prime_ge_thirteen hx (lt_of_le_of_lt hw11 hwx)
-    have hy17 : 17 ≤ y := next_odd_prime_ge_seventeen hy (lt_of_le_of_lt hx13 hxy)
+    have hv7 : 7 ≤ v := next_odd_prime_ge_7 hv (by omega)
+    have hw11 : 11 ≤ w := next_odd_prime_ge_11 hw (lt_of_le_of_lt hv7 hvw)
+    have hx13 : 13 ≤ x := next_odd_prime_ge_13 hx (lt_of_le_of_lt hw11 hwx)
+    have hy17 : 17 ≤ y := next_odd_prime_ge_17 hy (lt_of_le_of_lt hx13 hxy)
     have h2 : (v + 1) * 7 ≤ 8 * v := by omega
     have h3 : (w + 1) * 11 ≤ 12 * w := by omega
     have h4 : (x + 1) * 13 ≤ 14 * x := by omega
@@ -1180,7 +1180,7 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
       Nat.mul_pos (Nat.mul_pos (Nat.mul_pos hv.pos hw.pos) hx.pos) hy.pos
     linarith
   subst hv_eq
-  have hw7 : 7 ≤ w := next_odd_prime_ge_seven hw hvw
+  have hw7 : 7 ≤ w := next_odd_prime_ge_7 hw hvw
   have h5_4 : 5 * (w * x * y) ≤ 4 * ((w + 1) * (x + 1) * (y + 1)) := by
     have h1 : 2 * (3 * 5 * w * x * y) = 6 * (5 * (w * x * y)) := by ring
     have h2' : (3 + 1) * (5 + 1) * (w + 1) * (x + 1) * (y + 1) =
@@ -1188,9 +1188,9 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
     omega
   have hw_le11 : w ≤ 11 := by
     by_contra hw_gt
-    have hw13 : 13 ≤ w := next_odd_prime_ge_thirteen hw (by omega)
-    have hx17 : 17 ≤ x := next_odd_prime_ge_seventeen hx (lt_of_le_of_lt hw13 hwx)
-    have hy19 : 19 ≤ y := next_odd_prime_ge_nineteen hy (lt_of_le_of_lt hx17 hxy)
+    have hw13 : 13 ≤ w := next_odd_prime_ge_13 hw (by omega)
+    have hx17 : 17 ≤ x := next_odd_prime_ge_17 hx (lt_of_le_of_lt hw13 hwx)
+    have hy19 : 19 ≤ y := next_odd_prime_ge_19 hy (lt_of_le_of_lt hx17 hxy)
     have h3 : (w + 1) * 13 ≤ 14 * w := by omega
     have h4 : (x + 1) * 17 ≤ 18 * x := by omega
     have h5 : (y + 1) * 19 ≤ 20 * y := by omega
@@ -1209,8 +1209,8 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
     rcases this with rfl | rfl <;> simp
   have hx_lt20 : x < 20 := by
     by_contra hx_ge
-    have hx23 : 23 ≤ x := next_odd_prime_ge_twentythree hx (by omega)
-    have hy29 : 29 ≤ y := next_odd_prime_ge_twentynine hy (lt_of_le_of_lt hx23 hxy)
+    have hx23 : 23 ≤ x := next_odd_prime_ge_23 hx (by omega)
+    have hy29 : 29 ≤ y := next_odd_prime_ge_29 hy (lt_of_le_of_lt hx23 hxy)
     have h3 : (w + 1) * 7 ≤ 8 * w := by omega
     have h4 : (x + 1) * 23 ≤ 24 * x := by omega
     have h5 : (y + 1) * 29 ≤ 30 * y := by omega
@@ -1222,7 +1222,7 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
     have hpos : 1 ≤ w * x * y := Nat.mul_pos (Nat.mul_pos hw.pos hx.pos) hy.pos
     linarith
   have hy_lt385 : y < 385 := by
-    have hx11 : 11 ≤ x := next_odd_prime_ge_eleven hx (lt_of_le_of_lt hw7 hwx)
+    have hx11 : 11 ≤ x := next_odd_prime_ge_11 hx (lt_of_le_of_lt hw7 hwx)
     have h3 : (w + 1) * 7 ≤ 8 * w := by omega
     have h4 : (x + 1) * 11 ≤ 12 * x := by omega
     have hm := Nat.mul_le_mul_right (y + 1) (Nat.mul_le_mul h3 h4)
@@ -1275,7 +1275,7 @@ private theorem isSemiperfect_omega5_shapeA {u v w x y : ℕ}
 /-- **Every Odd Non-Deficient Integer with `Ω(n) = 5` is Semiperfect**:
 Covers all `121` odd primitive abundant numbers at `Ω = 5` (`87` squarefree + `31` single-square +
 `2` double-square + `1` cubic). -/
-theorem isSemiperfect_of_odd_omegaCount_eq_five {n : ℕ}
+theorem isSemiperfect_of_odd_omegaCount_eq_5 {n : ℕ}
     (_hn : 1 ≤ n) (hodd : Odd n) (hom : omegaCount n = 5) (hab : 2 * n ≤ divisorSum n) :
     IsSemiperfect n := by
   have hn2 : 2 ≤ n := by
@@ -1399,11 +1399,11 @@ theorem isSemiperfect_of_odd_omegaCount_eq_five {n : ℕ}
 
 /-- **Unconditional `6 ≤ Ω(n)` Lower Bound for Odd Weird Numbers (Erdős Problem #470)**:
 Every odd weird number has at least `6` prime factors counted with multiplicity. -/
-theorem six_le_omegaCount_of_odd_isWeird {n : ℕ} (hodd : Odd n) (hw : IsWeird n) :
+theorem omegaCount_ge_6_of_odd_isWeird {n : ℕ} (hodd : Odd n) (hw : IsWeird n) :
     6 ≤ omegaCount n := by
-  have h5 : 5 ≤ omegaCount n := five_le_omegaCount_of_odd_isAbundant hodd hw.1
+  have h5 : 5 ≤ omegaCount n := omegaCount_ge_5_of_odd_isAbundant hodd hw.1
   by_contra hlt6
   have heq5 : omegaCount n = 5 := by omega
-  exact hw.2 (isSemiperfect_of_odd_omegaCount_eq_five hw.1.1 hodd heq5 (le_of_lt hw.1.2))
+  exact hw.2 (isSemiperfect_of_odd_omegaCount_eq_5 hw.1.1 hodd heq5 (le_of_lt hw.1.2))
 
 end TruthMines.PrimitiveWeirdPrimePowers

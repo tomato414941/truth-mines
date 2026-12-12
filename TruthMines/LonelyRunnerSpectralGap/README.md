@@ -27,7 +27,7 @@ combining two universal arithmetic facts for strictly increasing positive intege
    is strictly nonzero because `|∑_{j < m} ε_j v_j| ≤ m (v_m - 1) < m v_m ≤ |r| v_m`. Thus high
    harmonics `|r| ≥ k - 1` on the fastest coordinate `x_{k-1}` are automatically orthogonal on
    `[0, 1]` to every `{-1, 0, 1}^{k-1}` polynomial on the slower `k - 1` runners.
-2. **Support-`2` Exclusion (`Defs.lean`, `signed_relation_even_card_ge_four`)**:
+2. **Support-`2` Exclusion (`Defs.lean`, `signed_relation_even_card_ge_4`)**:
    For distinct positive speeds without odd signed relations, every nonzero `{-1, 0, 1}`-relation
    has even support of cardinality `|S| ≥ 4`.
 
@@ -48,12 +48,12 @@ combining two universal arithmetic facts for strictly increasing positive intege
 * **Theorem B — Unconditional Borderline `k ≥ 8` and `k ≥ 10` Odd Signed Relations
   (`FejerFastestRunner.lean`, `Questions.lean`)**:
   * **`k ≥ 8` at LRC threshold `1/(k + 1)` (`lrc_threshold_odd_signed_relation`,
-    `eight_runners_short_odd_signed_relation`)**: Since `7 tan²(π/9) < 1` (whereas
+    `short_odd_signed_relation_8_runners`)**: Since `7 tan²(π/9) < 1` (whereas
     `8 tan²(π/9) ≈ 1.0598 > 1`), every `8` positive integer speeds with `ML(v) ≤ 1/9` satisfy an
     odd signed relation of odd support `≤ 7`, extending Yi–Gill–Kim–Bu Theorem 1.14 from `k ≥ 9`
     to all `k ≥ 8`, improving Table 3 at `k = 8` from `|m|₁ ≤ 13` to `|m|₁ ≤ 7` (`±1`
     coefficients), and removing the support-`4` assumption of Corollary 18.4 at `k = 8`.
-  * **`k ≥ 10` at barely-lonely threshold `1/k` (`ten_runners_barely_lonely_odd_signed_relation`,
+  * **`k ≥ 10` at barely-lonely threshold `1/k` (`barely_lonely_odd_signed_relation_10_runners`,
     `barely_lonely_odd_signed_relation`)**: At the critical boundary `k = 10, δ = 1/10 = 1/k`
     (where `10 tan²(π/10) ≈ 1.0557 > 1` but `9 tan²(π/10) ≈ 0.9502 < 24/25`), an exact rational
     degree-`11` Markov–Lukács sum-of-squares Chebyshev minorant supported on `{0, 1, 9, 10, 11}`
@@ -113,7 +113,7 @@ Proposition 21.2 of `arXiv:2610.40694v3` (which gives an exponential measure low
 
 | File | Contents |
 | --- | --- |
-| `Defs.lean` | `distInt`, `goodTimesOpen`, `MaxLonelinessAtMost`, `IsOddSignedRelation`, `NoOddSignedRelation`, `IsDissociated`, `fastest_runner_spectral_gap`, `signed_relation_even_card_ge_four` |
+| `Defs.lean` | `distInt`, `goodTimesOpen`, `MaxLonelinessAtMost`, `IsOddSignedRelation`, `NoOddSignedRelation`, `IsDissociated`, `fastest_runner_spectral_gap`, `signed_relation_even_card_ge_4` |
 | `TrigIntegrals.lean` | `[0, 1]` cosine orthogonality, Lebesgue measure bridge, real-cosine product formula on `Fin m → Fin 3`, `rieszPoly_eq_sum_cos`, and master `integral_asymmetricMinorant_ge` |
 | `SupercriticalWeightSurplus.lean` | `cubicGapPoly`, `cubicGap_good_times_measure_bound` (with `2^{-k}`), `weightSurplus_tan_sq_sub_one` (`Θ(k^{-3})`), `weightSurplusLonelinessThreshold_sub_baseline_bounds` (`Θ(k^{-7/2})`), and `dyadicLacunarySpeeds` (`(1 - 2 · 2^{-h})^k ≤ exp(-k δ)`) |
 | `FejerFastestRunner.lean` | Fejér kernel identity, `fejer_fastest_runner_weight_elimination`, `lrc_threshold_odd_signed_relation` (`k ≥ 8`), `fastest_runner_odd_relation_count_ge`, and `barely_lonely_odd_signed_relation` (`k ≥ 10` via exact rational SOS) |

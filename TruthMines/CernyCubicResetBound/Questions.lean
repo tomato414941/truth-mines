@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.CernyCubicResetBound.BelowSevenFortyEight
+import TruthMines.CernyCubicResetBound.Below7Over48
 import TruthMines.CernyCubicResetBound.ExplicitSmallRemainderBound
 
 /-!
@@ -74,10 +74,10 @@ def SubSevenFortyEightTenPowThirteenResetBound : Prop :=
         (7 / 48 - 1 / 10 ^ 13 : ℚ) * (Fintype.card Q : ℚ) ^ 3
 
 /-- Proof of `SubSevenFortyEightTenPowThirteenResetBound` from
-`exists_threshold_resetThreshold_le_sub_ten_pow_thirteen`. -/
-theorem subSevenFortyEightTenPowThirteenResetBound_proved :
+`exists_threshold_resetThreshold_le_sub_10_pow_13`. -/
+theorem resetBound_7_over_48_sub_inv_10_pow_13_proved :
     SubSevenFortyEightTenPowThirteenResetBound := by
-  rcases exists_threshold_resetThreshold_le_sub_ten_pow_thirteen with ⟨thresholdStates, hBound⟩
+  rcases exists_threshold_resetThreshold_le_sub_10_pow_13 with ⟨thresholdStates, hBound⟩
   exact ⟨thresholdStates, fun Q α _ _ _ A hSync hGe => hBound A hSync hGe⟩
 
 /-- **Unconditional All-`n` Explicit Small-Remainder Cubic Bound `(41 / 250) n^3 + 42 n^2`**:
@@ -97,10 +97,10 @@ def ExplicitAllStateFortyOneTwoFiftyResetBound : Prop :=
       (24646 / 149769 : ℚ) * (n : ℚ) ^ 3 + 50 * (n : ℚ) ^ 2)
 
 /-- Proof of `ExplicitAllStateFortyOneTwoFiftyResetBound` from
-`Automaton.resetThreshold_le_fortyOne_twoFifty` and `explicit_bound_lt_borisov_for_all_pos`. -/
-theorem explicitAllStateFortyOneTwoFiftyResetBound_proved :
+`Automaton.resetThreshold_le_41_over_250` and `explicit_bound_lt_borisov_for_all_pos`. -/
+theorem explicitAllState41Over250ResetBound_proved :
     ExplicitAllStateFortyOneTwoFiftyResetBound :=
-  ⟨fun _ _ _ _ _ A hSync => A.resetThreshold_le_fortyOne_twoFifty hSync,
+  ⟨fun _ _ _ _ _ A hSync => A.resetThreshold_le_41_over_250 hSync,
    fun _ hn => explicit_bound_lt_borisov_for_all_pos hn⟩
 
 /-- **Source-Defect and Fiber-Multiplicity All-Rank Corank-Gap Bounds with Strict Separation**:
@@ -164,7 +164,7 @@ def CernyQuadraticResetConjecture : Prop :=
     A.IsSynchronizing →
     A.resetThreshold ≤ (Fintype.card Q - 1) ^ 2
 
-/-- **Černý's Conjecture for Binary Automata on Thirteen States (`n = 13`, bound `144`)**:
+/-- **Černý's Conjecture for Binary Automata on 13 States (`n = 13`, bound `144`)**:
 Does every synchronizing binary (`α = Bool`) deterministic finite automaton on `13` states satisfy
 `resetThreshold(A) ≤ 144`? (Smallest open state count for two-letter synchronizing DFAs, above the
 exhaustive `n ≤ 12` verification of Kisielewicz, Kowalski, and Szykuła, `arXiv:1607.04025`.) -/

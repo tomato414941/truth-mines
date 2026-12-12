@@ -29,7 +29,7 @@ convex Neumann counting bounds and Pólya reductions across all dimensions `d �
   proves that for every integer `N ≥ 2`,
   `forestLadderConstant < (1 / N) * ∑ j ∈ Finset.Icc 2 N, 1 / (ladderScale N j)^2`,
   where `ladderScale N j = 2 + (N - j) / ((j + 1) / 2)`.
-* **Mathlib `Complex.besselJ` Half-Order Zero (`besselJ_half_pi_eq_zero`)**:
+* **Mathlib `Complex.besselJ` Half-Order Zero (`besselJ_one_half_pi_eq_zero_and_pos_on_Ioo`)**:
   connects directly to Mathlib's `Complex.besselJ` to verify `Complex.besselJ (1 / 2) π = 0`
   (`j_3 = π`, the exact three-dimensional ball Bessel constant).
 -/

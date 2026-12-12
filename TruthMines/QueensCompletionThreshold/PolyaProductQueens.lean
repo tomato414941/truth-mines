@@ -6,7 +6,7 @@ import Mathlib.Tactic.Ring
 import TruthMines.QueensCompletionThreshold.LineWeighting
 
 /-!
-# Pólya's Modular-Knight Product for Queens and the Thirteen-Queens `L∞`-Minimizer
+# Pólya's Modular-Knight Product for Queens and the 13-Queens `L∞`-Minimizer
 
 This module constructs an infinite family of central `m`-queens configurations achieving an
 asymptotic normalized `L∞` moment `κ = 320 / 507 ≈ 0.6311637` (strictly below Glock and Nielsen's
@@ -17,14 +17,14 @@ barrier proved in `LineWeighting.lean`):
    for *any* full `L`-queens configuration `T` and *any* `q : ℕ` (`k = 6 * q + 1`), replacing each
    queen `(A, B) ∈ T` by the modular knight block `{(A * k + r, B * k + (2 * r) % k) : 0 ≤ r < k}`
    yields a valid full `(L * k)`-queens configuration `polyaProductQueens k T`.
-2. **Optimal Thirteen-Queens Template** (`concentricThirteenTemplate`):
+2. **Optimal 13-Queens Template** (`concentric13Template`):
    the `13`-queens configuration
    `[(0, 0), (1, 11), (2, 8), (3, 6), (4, 3), (5, 9), (6, 2), (7, 4), (8, 10), (9, 7), (10, 5), (11, 12), (12, 1)]`
    attains `queensLinfMoment 13 = 106` (one integer unit above the universal lower bound `105` from
-   `five_eighths_linf_moment_lower_bound`).
-3. **Exact Polynomial `L∞`-Moment Evaluation** (`queensLinfMoment_polyaThirteen`):
+   `linf_moment_lower_bound_5_div_8`).
+3. **Exact Polynomial `L∞`-Moment Evaluation** (`queensLinfMoment_polya13`):
    for every `q : ℕ` (`k = 6 * q + 1`, `m = 13 * k`),
-   `queensLinfMoment (13 * k) (polyaProductQueens k concentricThirteenTemplate) = 3840 * q² + 1280 * q + 106`,
+   `queensLinfMoment (13 * k) (polyaProductQueens k concentric13Template) = 3840 * q² + 1280 * q + 106`,
    satisfying `3 * queensLinfMoment (13 * k) (...) = 320 * k² - 2`.
 -/
 
@@ -36,11 +36,11 @@ namespace TruthMines.QueensCompletionThreshold
 
 /-! ### Piecewise linear characterization of `(2 * r) % (6 * q + 1)` -/
 
-theorem two_mul_mod_six_mul_add_one_of_le {q r : ℕ} (hle : r ≤ 3 * q) :
+theorem two_mul_mod_6_mul_add_1_of_le {q r : ℕ} (hle : r ≤ 3 * q) :
     (2 * r) % (6 * q + 1) = 2 * r :=
   Nat.mod_eq_of_lt (by omega)
 
-theorem two_mul_mod_six_mul_add_one_of_gt {q r : ℕ} (hgt : 3 * q < r) (hr : r < 6 * q + 1) :
+theorem two_mul_mod_6_mul_add_1_of_gt {q r : ℕ} (hgt : 3 * q < r) (hr : r < 6 * q + 1) :
     (2 * r) % (6 * q + 1) = 2 * r - (6 * q + 1) := by
   have hdecomp : 2 * r = (2 * r - (6 * q + 1)) + (6 * q + 1) := by omega
   conv_lhs => rw [hdecomp]
@@ -52,16 +52,16 @@ theorem two_mul_mod_lt (q r : ℕ) : (2 * r) % (6 * q + 1) < 6 * q + 1 :=
 theorem two_mul_mod_inj {q r r' : ℕ} (hr : r < 6 * q + 1) (hr' : r' < 6 * q + 1)
     (heq : (2 * r) % (6 * q + 1) = (2 * r') % (6 * q + 1)) : r = r' := by
   by_cases hle : r ≤ 3 * q <;> by_cases hle' : r' ≤ 3 * q
-  · rw [two_mul_mod_six_mul_add_one_of_le hle, two_mul_mod_six_mul_add_one_of_le hle'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_le hle, two_mul_mod_6_mul_add_1_of_le hle'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_le hle,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_le hle,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_le hle'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_le hle'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at heq
     omega
 
 theorem two_mul_mod_image_range (q : ℕ) :
@@ -79,54 +79,54 @@ private theorem mod_sub_self_bounds {q r : ℕ} (hr : r < 6 * q + 1) :
     -(3 * (q : ℤ)) ≤ (((2 * r) % (6 * q + 1) : ℕ) : ℤ) - (r : ℤ) ∧
       (((2 * r) % (6 * q + 1) : ℕ) : ℤ) - (r : ℤ) ≤ 3 * (q : ℤ) := by
   by_cases hle : r ≤ 3 * q
-  · rw [two_mul_mod_six_mul_add_one_of_le hle]; omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr]; omega
+  · rw [two_mul_mod_6_mul_add_1_of_le hle]; omega
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr]; omega
 
 private theorem mod_sub_self_inj {q r r' : ℕ} (hr : r < 6 * q + 1) (hr' : r' < 6 * q + 1)
     (heq : (((2 * r) % (6 * q + 1) : ℕ) : ℤ) - (r : ℤ) =
       (((2 * r') % (6 * q + 1) : ℕ) : ℤ) - (r' : ℤ)) : r = r' := by
   by_cases hle : r ≤ 3 * q <;> by_cases hle' : r' ≤ 3 * q
-  · rw [two_mul_mod_six_mul_add_one_of_le hle, two_mul_mod_six_mul_add_one_of_le hle'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_le hle, two_mul_mod_6_mul_add_1_of_le hle'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_le hle,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_le hle,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_le hle'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_le hle'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at heq
     omega
 
 private theorem mod_add_self_no_step {q r r' : ℕ} (hr : r < 6 * q + 1) (hr' : r' < 6 * q + 1) :
     r + (2 * r) % (6 * q + 1) ≠ (6 * q + 1) + (r' + (2 * r') % (6 * q + 1)) := by
   intro hu
   by_cases hle : r ≤ 3 * q <;> by_cases hle' : r' ≤ 3 * q
-  · rw [two_mul_mod_six_mul_add_one_of_le hle, two_mul_mod_six_mul_add_one_of_le hle'] at hu
+  · rw [two_mul_mod_6_mul_add_1_of_le hle, two_mul_mod_6_mul_add_1_of_le hle'] at hu
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_le hle,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at hu
+  · rw [two_mul_mod_6_mul_add_1_of_le hle,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at hu
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_le hle'] at hu
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_le hle'] at hu
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at hu
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at hu
     omega
 
 private theorem mod_add_self_inj {q r r' : ℕ} (hr : r < 6 * q + 1) (hr' : r' < 6 * q + 1)
     (heq : r + (2 * r) % (6 * q + 1) = r' + (2 * r') % (6 * q + 1)) : r = r' := by
   by_cases hle : r ≤ 3 * q <;> by_cases hle' : r' ≤ 3 * q
-  · rw [two_mul_mod_six_mul_add_one_of_le hle, two_mul_mod_six_mul_add_one_of_le hle'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_le hle, two_mul_mod_6_mul_add_1_of_le hle'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_le hle,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_le hle,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_le hle'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_le hle'] at heq
     omega
-  · rw [two_mul_mod_six_mul_add_one_of_gt (by omega) hr,
-      two_mul_mod_six_mul_add_one_of_gt (by omega) hr'] at heq
+  · rw [two_mul_mod_6_mul_add_1_of_gt (by omega) hr,
+      two_mul_mod_6_mul_add_1_of_gt (by omega) hr'] at heq
     omega
 
 /-! ### Pólya's Lexicographic Product with Modular Knight Blocks -/
@@ -304,38 +304,38 @@ theorem isFullQueensConfig_polyaProduct {L : ℕ} {T : Finset (ℕ × ℕ)}
       exact card_polyaBlockSlice q p
     rw [hconst, Finset.sum_const, hcardT, Nat.nsmul_eq_mul]
 
-/-! ### The Thirteen-Queens `L∞`-Minimizer and Its Exact Blowup Moment -/
+/-! ### The 13-Queens `L∞`-Minimizer and Its Exact Blowup Moment -/
 
 /-- Ordered list of the `13` queens in the optimal `13 × 13` template (`queensLinfMoment = 106`). -/
-def concentricThirteenList : List (ℕ × ℕ) :=
+def concentric13List : List (ℕ × ℕ) :=
   [(0, 0), (1, 11), (2, 8), (3, 6), (4, 3), (5, 9), (6, 2),
    (7, 4), (8, 10), (9, 7), (10, 5), (11, 12), (12, 1)]
 
 /-- The optimal `13`-queens template achieving `κ = 106 / 169`. -/
-def concentricThirteenTemplate : Finset (ℕ × ℕ) :=
-  concentricThirteenList.toFinset
+def concentric13Template : Finset (ℕ × ℕ) :=
+  concentric13List.toFinset
 
-theorem nodup_concentricThirteenList : concentricThirteenList.Nodup := by
+theorem nodup_concentric13List : concentric13List.Nodup := by
   decide
 
-theorem isFullQueensConfig_concentricThirteenTemplate :
-    IsFullQueensConfig 13 concentricThirteenTemplate := by
+theorem isFullQueensConfig_concentric13Template :
+    IsFullQueensConfig 13 concentric13Template := by
   decide
 
 /-- The centered `L∞` sum contributed by a single super-cell `p = (A, B)` at scale `k = 6 * q + 1`. -/
-def thirteenSliceMoment (q : ℕ) (p : ℕ × ℕ) : ℤ :=
+def sliceMoment13 (q : ℕ) (p : ℕ × ℕ) : ℤ :=
   let k := 6 * q + 1
   let m := 13 * k
   ∑ x ∈ polyaBlockSlice k p,
     max |2 * (x.1 : ℤ) - ((m : ℤ) - 1)| |2 * (x.2 : ℤ) - ((m : ℤ) - 1)|
 
-theorem thirteenSliceMoment_eq_sum_range (q : ℕ) (A B : ℕ) :
-    thirteenSliceMoment q (A, B) =
+theorem sliceMoment13_eq_sum_range (q : ℕ) (A B : ℕ) :
+    sliceMoment13 q (A, B) =
       ∑ r ∈ Finset.range (6 * q + 1),
         max |2 * ((A * (6 * q + 1) + r : ℕ) : ℤ) - (((13 * (6 * q + 1) : ℕ) : ℤ) - 1)|
             |2 * ((B * (6 * q + 1) + (2 * r) % (6 * q + 1) : ℕ) : ℤ) -
               (((13 * (6 * q + 1) : ℕ) : ℤ) - 1)| := by
-  unfold thirteenSliceMoment polyaBlockSlice
+  unfold sliceMoment13 polyaBlockSlice
   exact Finset.sum_image (fun r _ r' _ heq => by
     have hfst : A * (6 * q + 1) + r = A * (6 * q + 1) + r' := congrArg Prod.fst heq
     omega)
@@ -386,8 +386,8 @@ private theorem sum_centered_offset_range (k A : ℕ) (hA : A < 13) (hA_ne : A �
 
 private theorem offDiag_row_dom_moment (q A B : ℕ) (hA : A < 13) (_hB : B < 13)
     (hdom : |2 * (B : ℤ) - 12| + 2 ≤ |2 * (A : ℤ) - 12|) :
-    thirteenSliceMoment q (A, B) = |2 * (A : ℤ) - 12| * ((6 * q + 1 : ℕ) : ℤ) ^ 2 := by
-  rw [thirteenSliceMoment_eq_sum_range]
+    sliceMoment13 q (A, B) = |2 * (A : ℤ) - 12| * ((6 * q + 1 : ℕ) : ℤ) ^ 2 := by
+  rw [sliceMoment13_eq_sum_range]
   let k := 6 * q + 1
   have hA_ne : A ≠ 6 := by
     intro heq; subst heq
@@ -437,8 +437,8 @@ private theorem offDiag_row_dom_moment (q A B : ℕ) (hA : A < 13) (_hB : B < 13
 
 private theorem offDiag_col_dom_moment (q A B : ℕ) (_hA : A < 13) (hB : B < 13)
     (hdom : |2 * (A : ℤ) - 12| + 2 ≤ |2 * (B : ℤ) - 12|) :
-    thirteenSliceMoment q (A, B) = |2 * (B : ℤ) - 12| * ((6 * q + 1 : ℕ) : ℤ) ^ 2 := by
-  rw [thirteenSliceMoment_eq_sum_range]
+    sliceMoment13 q (A, B) = |2 * (B : ℤ) - 12| * ((6 * q + 1 : ℕ) : ℤ) ^ 2 := by
+  rw [sliceMoment13_eq_sum_range]
   let k := 6 * q + 1
   have hB_ne : B ≠ 6 := by
     intro heq; subst heq
@@ -505,9 +505,9 @@ private theorem two_mul_sum_Ico_int (a b : ℕ) (hab : a ≤ b) :
   rw [Finset.range_eq_Ico] at hfull hlow
   linarith
 
-private theorem diag_zero_zero_moment (q : ℕ) :
-    thirteenSliceMoment q (0, 0) = 441 * (q : ℤ) ^ 2 + 147 * (q : ℤ) + 12 := by
-  rw [thirteenSliceMoment_eq_sum_range]
+private theorem diag_0_0_moment (q : ℕ) :
+    sliceMoment13 q (0, 0) = 441 * (q : ℤ) ^ 2 + 147 * (q : ℤ) + 12 := by
+  rw [sliceMoment13_eq_sum_range]
   let k := 6 * q + 1
   have hpt :
       ∑ r ∈ Finset.range k,
@@ -543,13 +543,13 @@ private theorem diag_zero_zero_moment (q : ℕ) :
     · apply Finset.sum_congr rfl
       intro r hr
       rw [Finset.mem_Ico] at hr
-      have hm : (2 * r) % k = 2 * r := two_mul_mod_six_mul_add_one_of_le (by omega)
+      have hm : (2 * r) % k = 2 * r := two_mul_mod_6_mul_add_1_of_le (by omega)
       rw [hm, min_eq_left (by omega)]
     · apply Finset.sum_congr rfl
       intro r hr
       rw [Finset.mem_Ico] at hr
       have hm : (2 * r) % k = 2 * r - (6 * q + 1) :=
-        two_mul_mod_six_mul_add_one_of_gt (by omega) (by omega)
+        two_mul_mod_6_mul_add_1_of_gt (by omega) (by omega)
       rw [hm, min_eq_right (by omega)]
       dsimp [k]; omega
   rw [hsplit]
@@ -573,9 +573,9 @@ private theorem diag_zero_zero_moment (q : ℕ) :
   dsimp [k]
   ring
 
-private theorem diag_one_eleven_moment (q : ℕ) :
-    thirteenSliceMoment q (1, 11) = 375 * (q : ℤ) ^ 2 + 125 * (q : ℤ) + 10 := by
-  rw [thirteenSliceMoment_eq_sum_range]
+private theorem diag_1_11_moment (q : ℕ) :
+    sliceMoment13 q (1, 11) = 375 * (q : ℤ) ^ 2 + 125 * (q : ℤ) + 10 := by
+  rw [sliceMoment13_eq_sum_range]
   let k := 6 * q + 1
   have hpt :
       ∑ r ∈ Finset.range k,
@@ -617,7 +617,7 @@ private theorem diag_one_eleven_moment (q : ℕ) :
     have hc : ∑ r ∈ Finset.Ico 0 (2 * q + 1), f r = ∑ r ∈ Finset.Ico 0 (2 * q + 1), (2 * (r : ℤ)) := by
       apply Finset.sum_congr rfl; intro r hr; rw [Finset.mem_Ico] at hr
       dsimp [f]
-      rw [two_mul_mod_six_mul_add_one_of_le (by omega), min_eq_left (by omega)]
+      rw [two_mul_mod_6_mul_add_1_of_le (by omega), min_eq_left (by omega)]
     rw [hc, ← Finset.mul_sum]
     simpa using two_mul_sum_Ico_int 0 (2 * q + 1) (Nat.zero_le _)
   have hsB : ∑ r ∈ Finset.Ico (2 * q + 1) (3 * q + 1), f r =
@@ -628,7 +628,7 @@ private theorem diag_one_eleven_moment (q : ℕ) :
         ∑ r ∈ Finset.Ico (2 * q + 1) (3 * q + 1), (12 * (q : ℤ) - 4 * (r : ℤ)) := by
       apply Finset.sum_congr rfl; intro r hr; rw [Finset.mem_Ico] at hr
       dsimp [f]
-      rw [two_mul_mod_six_mul_add_one_of_le (by omega), min_eq_right (by omega)]
+      rw [two_mul_mod_6_mul_add_1_of_le (by omega), min_eq_right (by omega)]
       omega
     rw [hc]
     simp only [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
@@ -644,7 +644,7 @@ private theorem diag_one_eleven_moment (q : ℕ) :
         ∑ r ∈ Finset.Ico (3 * q + 1) (4 * q + 1), (2 * (r : ℤ)) := by
       apply Finset.sum_congr rfl; intro r hr; rw [Finset.mem_Ico] at hr
       dsimp [f]
-      rw [two_mul_mod_six_mul_add_one_of_gt (by omega) (by omega), min_eq_left (by omega)]
+      rw [two_mul_mod_6_mul_add_1_of_gt (by omega) (by omega), min_eq_left (by omega)]
     rw [hc, ← Finset.mul_sum, two_mul_sum_Ico_int (3 * q + 1) (4 * q + 1) (by omega)]
   have hsD : ∑ r ∈ Finset.Ico (4 * q + 1) (6 * q + 1), f r =
       ((2 * q : ℕ) : ℤ) * (24 * (q : ℤ) + 2) -
@@ -654,7 +654,7 @@ private theorem diag_one_eleven_moment (q : ℕ) :
         ∑ r ∈ Finset.Ico (4 * q + 1) (6 * q + 1), ((24 * (q : ℤ) + 2) - 4 * (r : ℤ)) := by
       apply Finset.sum_congr rfl; intro r hr; rw [Finset.mem_Ico] at hr
       dsimp [f]
-      rw [two_mul_mod_six_mul_add_one_of_gt (by omega) (by omega), min_eq_right (by omega)]
+      rw [two_mul_mod_6_mul_add_1_of_gt (by omega) (by omega), min_eq_right (by omega)]
       omega
     rw [hc]
     simp only [Finset.sum_sub_distrib, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
@@ -668,21 +668,21 @@ private theorem diag_one_eleven_moment (q : ℕ) :
   dsimp [k]
   ring
 
-/-- **Exact `L∞`-Moment Polynomial of the Pólya Thirteen-Queens Family**:
+/-- **Exact `L∞`-Moment Polynomial of the Pólya 13-Queens Family**:
 For every `q : ℕ`, with `k = 6 * q + 1`,
-`queensLinfMoment (13 * k) (polyaProductQueens k concentricThirteenTemplate) = 3840 * q² + 1280 * q + 106`. -/
-theorem queensLinfMoment_polyaThirteen (q : ℕ) :
+`queensLinfMoment (13 * k) (polyaProductQueens k concentric13Template) = 3840 * q² + 1280 * q + 106`. -/
+theorem queensLinfMoment_polya13 (q : ℕ) :
     queensLinfMoment (13 * (6 * q + 1))
-      (polyaProductQueens (6 * q + 1) concentricThirteenTemplate) =
+      (polyaProductQueens (6 * q + 1) concentric13Template) =
       3840 * (q : ℤ) ^ 2 + 1280 * (q : ℤ) + 106 := by
   unfold queensLinfMoment polyaProductQueens
   rw [Finset.sum_biUnion
-    (pairwiseDisjoint_polyaBlockSlice isFullQueensConfig_concentricThirteenTemplate.1 q)]
-  change ∑ p ∈ concentricThirteenList.toFinset, thirteenSliceMoment q p = _
-  rw [List.sum_toFinset _ nodup_concentricThirteenList]
-  simp only [concentricThirteenList, List.map, List.sum_cons, List.sum_nil]
-  rw [diag_zero_zero_moment q,
-      diag_one_eleven_moment q,
+    (pairwiseDisjoint_polyaBlockSlice isFullQueensConfig_concentric13Template.1 q)]
+  change ∑ p ∈ concentric13List.toFinset, sliceMoment13 q p = _
+  rw [List.sum_toFinset _ nodup_concentric13List]
+  simp only [concentric13List, List.map, List.sum_cons, List.sum_nil]
+  rw [diag_0_0_moment q,
+      diag_1_11_moment q,
       offDiag_row_dom_moment q 2 8 (by omega) (by omega) (by norm_num),
       offDiag_row_dom_moment q 3 6 (by omega) (by omega) (by norm_num),
       offDiag_col_dom_moment q 4 3 (by omega) (by omega) (by norm_num),
@@ -697,11 +697,11 @@ theorem queensLinfMoment_polyaThirteen (q : ℕ) :
   push_cast
   ring
 
-theorem three_mul_queensLinfMoment_polyaThirteen (q : ℕ) :
+theorem three_mul_queensLinfMoment_polya13 (q : ℕ) :
     3 * queensLinfMoment (13 * (6 * q + 1))
-        (polyaProductQueens (6 * q + 1) concentricThirteenTemplate) =
+        (polyaProductQueens (6 * q + 1) concentric13Template) =
       320 * ((6 * q + 1 : ℕ) : ℤ) ^ 2 - 2 := by
-  rw [queensLinfMoment_polyaThirteen]
+  rw [queensLinfMoment_polya13]
   push_cast
   ring
 

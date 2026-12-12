@@ -14,7 +14,7 @@ $$\operatorname{edgeDensity}(G) \le \frac{566{,}231}{2{,}097{,}152} + \frac{486{
 In particular (`Main.lean`, `Questions.lean`):
 * `conder_c6_lower_bound` (`ConderLowerBound.lean`): for every `n ≥ 1`, explicit 3-coloring construction on `E(Qₙ)` yielding a `C₆`-free subgraph of edge density `≥ 1 / 3`, so `1 / 3 ≤ hypercubeTuranDensity (@IsC6Free)`.
 * `hypercube_c10_edge_density_lt_third`: for every `n ≥ 1,955,987` and every `C₁₀`-free `G ≤ Qₙ`, `edgeDensity G < 1 / 3`.
-* `hypercube_c10_edge_density_lt_twenty_seven_hundredths`: for every `n ≥ 6,494,827,315,204` and every `C₁₀`-free `G ≤ Qₙ`, `edgeDensity G < 27 / 100 = 0.27`.
+* `hypercube_c10_edge_density_lt_27_percent`: for every `n ≥ 6,494,827,315,204` and every `C₁₀`-free `G ≤ Qₙ`, `edgeDensity G < 27 / 100 = 0.27`.
 * `hypercube_c10_asymptotic_exact_bound`: for every `ε > 0`, uniform dimension cutoff `N` such that every `C₁₀`-free `G ≤ Qₙ` (`n ≥ N`) satisfies `edgeDensity G < 566231 / 2097152 + ε`.
 * `hypercubeTuranDensity_c10_le`: `hypercubeTuranDensity (@IsC10Free) ≤ 566231 / 2097152 ≈ 0.2699999809 < 27 / 100`.
 * `pejic_c10_lt_c6_turan_density` and `pejicHypercubeC10EqualsC6Question_disproved`: `π_□(C₁₀) < π_□(C₆)`, disproving `π_□(C₁₀) = π_□(C₆)`.

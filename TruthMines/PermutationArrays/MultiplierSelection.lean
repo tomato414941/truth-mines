@@ -99,7 +99,7 @@ private lemma selection (ho : ringChar F ≠ 2) (h4 : (4 : F) ≠ 0) (h3 : (3 : 
       (by positivity) h (by unfold r; linarith only [hn])
     exact extend ha (ih r (fun x hx => hs x (mem_filter.mp hx).1) ht)
 
-private lemma five_selection (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0)
+private lemma char5_selection (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0)
     {u : ℤ} (hu : 0 < u) (huq : u ^ 2 ≤ q) (k : ℕ) (s : Finset F)
     (h : 2 ^ k * (q + 4 * u) ≤ u * s.card + q + 3 * u) : ContainsClique s (k + 1) := by
   have hn {k : ℕ} {s : Finset F}
@@ -115,7 +115,7 @@ private lemma five_selection (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0)
     obtain ⟨a, ha⟩ := hn h
     exact ⟨{a}, singleton_subset_iff.mpr ha, card_singleton _, by simp⟩
   | succ k ih =>
-    obtain ⟨a, ha, ht⟩ := five_density ho h5 s (hn h) hu huq
+    obtain ⟨a, ha, ht⟩ := char5_density ho h5 s (hn h) hu huq
     apply extend ha
     rw [pow_succ] at h
     apply ih
@@ -182,14 +182,14 @@ theorem multipliers (ho : ringChar F ≠ 2) (h3 : (3 : F) ≠ 0) (hd : χ (-3) =
   exact of_clique hd (selection ho h4 h3 k s hs
     (initial (one_le_pow₀ (by decide)) he (squares_card ho)))
 
-theorem five_multipliers (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0) (hd : χ (-3) = -1)
+theorem char5_multipliers (ho : ringChar F ≠ 2) (h5 : (5 : F) = 0) (hd : χ (-3) = -1)
     (k : ℕ) (hq : (4 * 2 ^ k + 2) ^ 2 ≤ Fintype.card F) :
     ∃ t : Finset F, t.card = k + 2 ∧ ∀ a ∈ t, ∀ b ∈ t, ¬IsSquare (a * (a - 4 * b)) := by
   let u : ℤ := 4 * 2 ^ k + 2
   have hu : 0 < u := by unfold u; positivity
   have huq : u ^ 2 ≤ q := by unfold u; exact_mod_cast hq
   apply of_clique hd
-  apply five_selection ho h5 hu huq (k + 1)
+  apply char5_selection ho h5 hu huq (k + 1)
   have he := congrArg (fun x => u * x) (squares_card ho)
   rw [pow_succ]
   unfold u at *
