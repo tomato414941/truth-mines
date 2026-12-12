@@ -26,17 +26,17 @@ namespace TruthMines.CirculantEvenCycles
 /-- **Complete `r = 1` case of Conjecture 5 of Diko and Mazák** (`arXiv:2611.41240v1`):
 every connected simple 4-regular circulant graph `C_n(a, b)` of odd order is either `C_5(1, 2)`
 (isomorphic to `K_5`, which has no ecd and ecd index `⊤`) or has `n ≥ 7` and ecd index `3`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulantFour_odd_complete_classification"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant4_odd_complete_classification"]
 def CirculantFourOddClassification : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
     Odd n → 0 < a → a < b → 2 * b < n →
-    (circulantFour n a b).Connected →
-    (n = 5 ∧ a = 1 ∧ b = 2 ∧ ecdIndex (circulantFour n a b) = ⊤) ∨
-    (7 ≤ n ∧ ecdIndex (circulantFour n a b) = (3 : ℕ))
+    (circulant4 n a b).Connected →
+    (n = 5 ∧ a = 1 ∧ b = 2 ∧ ecdIndex (circulant4 n a b) = ⊤) ∨
+    (7 ≤ n ∧ ecdIndex (circulant4 n a b) = (3 : ℕ))
 
-theorem circulantFourOddClassification_proved : CirculantFourOddClassification :=
+theorem circulant4OddClassification_proved : CirculantFourOddClassification :=
   fun _ _ _ _ hodd ha hab hb hconn =>
-    circulantFour_odd_complete_classification hodd ha hab hb hconn
+    circulant4_odd_complete_classification hodd ha hab hb hconn
 
 /-- **Universal third-class support bound for invertible 4-regular odd-order circulants**
 (extending the 3-ecd and index-3 conclusion of Theorem 19 of `arXiv:2611.41240v1` to all
@@ -44,24 +44,24 @@ invertible pairs of either parity, with support bound `8` in general and `4` in 
 case via `rectOneColoring`): every connected simple 4-regular circulant `C_n(a, b)` of odd order
 `n ≥ 7` with `Coprime a n` and `Coprime b n` admits a 3-ecd colouring whose third colour class
 has vertex support of cardinality at most `8`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulantFour_invertible_hasThreeEcd_support_le_eight"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant4_invertible_has3Ecd_support_le_8"]
 def CirculantFourInvertibleSupportEight : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
     Odd n → 7 ≤ n → 0 < a → a < b → 2 * b < n →
     Nat.Coprime a n → Nat.Coprime b n →
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 8
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 8
 
-theorem circulantFourInvertibleSupportEight_proved : CirculantFourInvertibleSupportEight :=
+theorem circulant4InvertibleSupport8_proved : CirculantFourInvertibleSupportEight :=
   fun _ _ _ _ hodd hn ha hab hb hca hcb =>
-    circulantFour_invertible_hasThreeEcd_support_le_eight hodd hn ha hab hb hca hcb
+    circulant4_invertible_has3Ecd_support_le_8 hodd hn ha hab hb hca hcb
 
 /-- **Invertible `4r`-regular circulant ecd index for large odd order** (combining Lemma 21
 of `arXiv:2611.41240v1` with the universal support-8 theorem): every simple `4r`-regular
 circulant of odd order `n ≥ 7` with `64 * (r - 1) < n` and all `2r` generators coprime to `n`
 has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_four_r_invertible_large_ecdIndex"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_invertible_large_ecdIndex"]
 def CirculantFourRInvertibleLargeEcdIndex : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     1 ≤ r → Odd n → 7 ≤ n → 64 * (r - 1) < n →
@@ -70,13 +70,13 @@ def CirculantFourRInvertibleLargeEcdIndex : Prop :=
     ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
       ((2 * r + 1 : ℕ) : ℕ∞)
 
-theorem circulantFourRInvertibleLargeEcdIndex_proved : CirculantFourRInvertibleLargeEcdIndex :=
+theorem circulant4RInvertibleLargeEcdIndex_proved : CirculantFourRInvertibleLargeEcdIndex :=
   fun _ _ _ hr hodd hn hnr S hcard hbounds =>
-    circulant_four_r_invertible_large_ecdIndex hr hodd hn hnr S hcard hbounds
+    circulant_4r_invertible_large_ecdIndex hr hodd hn hnr S hcard hbounds
 
 /-- **Prime-order `4r`-regular circulant ecd index for `p > 64 * (r - 1)`**: every simple
 `4r`-regular circulant of prime order `p ≥ 7` with `64 * (r - 1) < p` has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_four_r_prime_large_ecdIndex"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_prime_large_ecdIndex"]
 def CirculantFourRPrimeLargeEcdIndex : Prop :=
   ∀ (p r : ℕ) [NeZero p],
     1 ≤ r → Nat.Prime p → 7 ≤ p → 64 * (r - 1) < p →
@@ -85,9 +85,9 @@ def CirculantFourRPrimeLargeEcdIndex : Prop :=
     ecdIndex (circulantGraph p (S.image (fun x : ℕ => (x : ZMod p)))) =
       ((2 * r + 1 : ℕ) : ℕ∞)
 
-theorem circulantFourRPrimeLargeEcdIndex_proved : CirculantFourRPrimeLargeEcdIndex :=
+theorem circulant4RPrimeLargeEcdIndex_proved : CirculantFourRPrimeLargeEcdIndex :=
   fun _ _ _ hr hp hp7 hpr S hcard hbounds =>
-    circulant_four_r_prime_large_ecdIndex hr hp hp7 hpr S hcard hbounds
+    circulant_4r_prime_large_ecdIndex hr hp hp7 hpr S hcard hbounds
 
 /-- **Universal bounded third-class support for all connected 4-regular odd-order circulants**
 (settled with the sharp optimal bound `B = 4`): there exists a universal constant `B : ℕ`
@@ -98,42 +98,42 @@ has vertex support of cardinality at most `B`. -/
 def CirculantFourUniversalBoundedSupport : Prop :=
   ∃ B : ℕ, ∀ (n a b : ℕ) [NeZero n],
     Odd n → 7 ≤ n → 0 < a → a < b → 2 * b < n →
-    (circulantFour n a b).Connected →
+    (circulant4 n a b).Connected →
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ B
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ B
 
-theorem circulantFourUniversalBoundedSupport_proved : CirculantFourUniversalBoundedSupport :=
+theorem circulant4UniversalBoundedSupport_proved : CirculantFourUniversalBoundedSupport :=
   ⟨4, fun _ _ _ _ hodd hn ha hab hb hconn =>
-    circulantFour_odd_connected_hasThreeEcd_support_le_four hodd hn ha hab hb hconn⟩
+    circulant4_odd_connected_has3Ecd_support_le_4 hodd hn ha hab hb hconn⟩
 
 /-- **Exact optimal single-square support `4` for all connected 4-regular odd-order circulants**:
 every connected simple 4-regular odd-order circulant `C_n(a, b)` with `7 ≤ n` admits a local
 3-ecd colouring whose third colour class has vertex support of cardinality equal to `4`, and no
 local 3-ecd colouring of an odd-order 4-regular graph has a colour class of support strictly
 less than `4`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulantFour_odd_connected_hasThreeEcd_support_eq_four"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant4_odd_connected_has3Ecd_support_eq_4"]
 def CirculantFourUniversalExactSupportFour : Prop :=
   ∀ (n a b : ℕ) [NeZero n],
     Odd n → 7 ≤ n → 0 < a → a < b → 2 * b < n →
-    (circulantFour n a b).Connected →
+    (circulant4 n a b).Connected →
     (∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card = 4) ∧
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card = 4) ∧
     (∀ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F →
-      4 ≤ (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card)
+      IsKEcdColoring (circulant4 n a b) 3 F →
+      4 ≤ (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card)
 
-theorem circulantFourUniversalExactSupportFour_proved : CirculantFourUniversalExactSupportFour :=
+theorem circulant4UniversalExactSupport4_proved : CirculantFourUniversalExactSupportFour :=
   fun _ _ _ _ hodd hn ha hab hb hconn =>
-    circulantFour_odd_connected_hasThreeEcd_support_eq_four hodd hn ha hab hb hconn
+    circulant4_odd_connected_has3Ecd_support_eq_4 hodd hn ha hab hb hconn
 
 /-- **Paired-connected `4r`-regular circulant ecd index for `n > 16(r - 1)`** (Conjecture 5 of
 Diko and Mazák, `arXiv:2611.41240v1`, for arbitrary composite odd orders without generator
 coprimality): every simple `4r`-regular circulant of odd order `n ≥ 7` with `16 * (r - 1) < n`
 whose `2r` generators partition into `r` pairs generating connected 4-regular circulant factors
 has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_four_r_paired_connected_ecdIndex"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_paired_connected_ecdIndex"]
 def CirculantFourRPairedConnectedSixteenEcdIndex : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     1 ≤ r → Odd n → 7 ≤ n → 16 * (r - 1) < n →
@@ -141,23 +141,23 @@ def CirculantFourRPairedConnectedSixteenEcdIndex : Prop :=
     (∀ t : Fin r, 0 < a t ∧ a t < b t ∧ 2 * b t < n) →
     (∀ t₁ t₂ : Fin r, t₁ ≠ t₂ →
       a t₁ ≠ a t₂ ∧ a t₁ ≠ b t₂ ∧ b t₁ ≠ a t₂ ∧ b t₁ ≠ b t₂) →
-    (∀ t : Fin r, (circulantFour n (a t) (b t)).Connected) →
+    (∀ t : Fin r, (circulant4 n (a t) (b t)).Connected) →
     ecdIndex
       (circulantGraph n
         (Finset.univ.biUnion (fun t : Fin r =>
           ({(a t : ZMod n), (b t : ZMod n)} : Finset (ZMod n))))) =
       ((2 * r + 1 : ℕ) : ℕ∞)
 
-theorem circulantFourRPairedConnectedSixteenEcdIndex_proved :
+theorem circulant4RPairedConnected16EcdIndex_proved :
     CirculantFourRPairedConnectedSixteenEcdIndex :=
   fun _ _ _ hr hodd hn hnr a b hbounds hdisj hconn =>
-    circulant_four_r_paired_connected_ecdIndex hr hodd hn hnr a b hbounds hdisj hconn
+    circulant_4r_paired_connected_ecdIndex hr hodd hn hnr a b hbounds hdisj hconn
 
 /-- **Sharpened invertible `4r`-regular circulant ecd index for `n > 16(r - 1)`** (improving
 both the `64(r - 1) < n` bound and Corollary 24's support-six `36(r - 1) < n` bound of
 `arXiv:2611.41240v1`): every simple `4r`-regular circulant of odd order `n ≥ 7` with
 `16 * (r - 1) < n` and all `2r` generators coprime to `n` has ecd index `2r + 1`. -/
-@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_four_r_invertible_sixteen_ecdIndex"]
+@[open_question, search_keys "2611.41240" "even cycle decomposition circulant" "circulant_4r_invertible_16_ecdIndex"]
 def CirculantFourRInvertibleSixteenEcdIndex : Prop :=
   ∀ (n r : ℕ) [NeZero n],
     1 ≤ r → Odd n → 7 ≤ n → 16 * (r - 1) < n →
@@ -166,9 +166,9 @@ def CirculantFourRInvertibleSixteenEcdIndex : Prop :=
     ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
       ((2 * r + 1 : ℕ) : ℕ∞)
 
-theorem circulantFourRInvertibleSixteenEcdIndex_proved : CirculantFourRInvertibleSixteenEcdIndex :=
+theorem circulant4RInvertible16EcdIndex_proved : CirculantFourRInvertibleSixteenEcdIndex :=
   fun _ _ _ hr hodd hn hnr S hcard hbounds =>
-    circulant_four_r_invertible_sixteen_ecdIndex hr hodd hn hnr S hcard hbounds
+    circulant_4r_invertible_16_ecdIndex hr hodd hn hnr S hcard hbounds
 
 /-! ## Open next questions in the vein -/
 
@@ -187,7 +187,7 @@ def CirculantFourROddConjecture : Prop :=
 
 /-- It suffices to handle step sets with some additive order at most `16(r-1)`
 and fewer than `r` additive orders above `32(r-1)`. -/
-theorem circulantFourROddConjecture_iff_short_steps :
+theorem circulant4ROddConjecture_iff_short_steps :
     CirculantFourROddConjecture ↔
     ∀ (n r : ℕ) [NeZero n], 2 ≤ r → Odd n →
     ∀ S : Finset ℕ, S.card = 2 * r →
@@ -204,8 +204,8 @@ theorem circulantFourROddConjecture_iff_short_steps :
     by_cases hsmall : ∃ x ∈ S, addOrderOf (x : ZMod n) ≤ 16 * (r-1)
     · by_cases hfew : (S.filter fun x : ℕ => 32 * (r-1) < addOrderOf (x : ZMod n)).card < r
       · exact h n r hr ho S hc hb hconn hsmall hfew
-      · exact circulant_four_r_large_steps_ecdIndex hr ho S hc hb (.inr (le_of_not_gt hfew))
-    · exact circulant_four_r_large_steps_ecdIndex hr ho S hc hb
+      · exact circulant_4r_large_steps_ecdIndex hr ho S hc hb (.inr (le_of_not_gt hfew))
+    · exact circulant_4r_large_steps_ecdIndex hr ho S hc hb
         (.inl fun x hx => lt_of_not_ge fun he => hsmall ⟨x, hx, he⟩)
 
 end TruthMines.CirculantEvenCycles

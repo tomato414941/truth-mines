@@ -13,7 +13,7 @@ resistance-positivity threshold `t*_{RP}`.
 
 This module establishes two new results strictly advancing the published threshold and certifying
 its sharpness across the entire multi-port sun-join method:
-1. **World-Record Chordal Non-RN Threshold `t*_{RN} ≥ 13 / 8` (`chordal_thirteen_eighths_minus_eps_tough_non_RN`)**:
+1. **World-Record Chordal Non-RN Threshold `t*_{RN} ≥ 13 / 8` (`chordal_13_div_8_minus_eps_tough_non_RN`)**:
    We introduce the `(ℓ + 6 m)`-vertex `6`-vertex twin-leaf sun-join family
    `twinSunJoinGraph l m := multiPortSunJoinGraph 2 2 1 l m` (`2` ports + `2` hubs forming `K₄`,
    plus `2` degree-`2` simplicial leaves sharing `port 1`, joined across `m` copies with a global
@@ -29,7 +29,7 @@ its sharpness across the entire multi-port sun-join method:
      integer weights `(4, 2, 1, 0)`. Setting `m = 4 ℓ + 5` gives toughness
      `(13 ℓ + 15) / (8 ℓ + 11) → 13 / 8⁻`, strictly improving Wang's `3 / 2` bound by `+ 1 / 8`
      even within chordal graphs and across the closed spanning-tree polytope.
-2. **Sharp `13 / 8` Multi-Port Sun-Join Ceiling Theorem (`multiPortSunJoin_thirteen_eighths_ceiling`)**:
+2. **Sharp `13 / 8` Multi-Port Sun-Join Ceiling Theorem (`multiPortSunJoin_toughness_ceiling_obstruction`)**:
    Across the entire `(p, r, s_p)` multi-port chordal sun-join family `multiPortSunJoinGraph p r s_p l m`
    (`1 ≤ s_p < p`, `r` hubs and `r` simplicial leaves each attached to `s_p` shared ports and one
    hub), the canonical `(4, 2, 1, 0)` spanning-tree forest-saving excess `(r - p - s_p + 2) / 2`
@@ -1232,7 +1232,7 @@ for every `ε > 0`, there exists `ℓ ≥ 2` (with `m = 4 ℓ + 5`, order `25 �
 admits **no `IsResistanceNonnegativeWitness`** in Edmonds' spanning-tree base polytope (hence is
 not RN, not RP, not fractionally Hamiltonian, and not Hamiltonian), strictly improving Zhiyu Wang's
 September 2026 threshold `t*_{RN} ≥ 3 / 2` (`arXiv:2609.03412` Theorem 4) to `t*_{RN} ≥ 13 / 8`. -/
-theorem chordal_thirteen_eighths_minus_eps_tough_non_RN {ε : ℝ} (hε : 0 < ε) :
+theorem chordal_13_div_8_minus_eps_tough_non_RN {ε : ℝ} (hε : 0 < ε) :
     ∃ l : ℕ, 2 ≤ l ∧
       IsChordalGraph (twinSunJoinGraph l (4 * l + 5)) ∧
       IsTough ((13 : ℝ) / 8 - ε) (twinSunJoinGraph l (4 * l + 5)) ∧

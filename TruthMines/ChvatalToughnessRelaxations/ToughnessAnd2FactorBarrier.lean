@@ -204,7 +204,7 @@ theorem exists_cyclic_boundary {n : ℕ} (hn : 0 < n) (p : Fin n → Prop) [Deci
 
 /-- **Chvátal's 1973 Necessity Theorem**: every finite simple graph admitting a Hamiltonian cycle on
 `n ≥ 3` vertices is `1`-tough (`IsTough 1 G`). -/
-theorem isTough_one_of_hamiltonianCycle {G : SimpleGraph V} {n : ℕ}
+theorem isTough_1_of_hamiltonianCycle {G : SimpleGraph V} {n : ℕ}
     (hc : HamiltonianCycleWitness G n) : IsTough 1 G := by
   have hn0 : 0 < n := lt_of_lt_of_le (by decide : 0 < 3) hc.three_le
   have hn1 : 1 < n := lt_of_lt_of_le (by decide : 1 < 3) hc.three_le
@@ -255,17 +255,17 @@ theorem isTough_one_of_hamiltonianCycle {G : SimpleGraph V} {n : ℕ}
 
 end ToughnessFoundations
 
-section TutteTwoFactorBarrier
+section Tutte2FactorBarrier
 
-/-- A finite simple graph `G` admits a `2`-factor (`HasTwoFactor G`) if it contains a `2`-regular
+/-- A finite simple graph `G` admits a `2`-factor (`Has2Factor G`) if it contains a `2`-regular
 spanning subgraph `F ≤ G`. -/
-def HasTwoFactor {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
+def Has2Factor {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=
   ∃ (F : SimpleGraph V) (_ : DecidableRel F.Adj),
     F ≤ G ∧ ∀ v : V, (Finset.univ.filter (F.Adj v)).card = 2
 
 /-- Every graph admitting a Hamiltonian cycle on `n ≥ 3` vertices admits a `2`-factor. -/
-theorem hasTwoFactor_of_hamiltonianCycle {V : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} {n : ℕ} (hc : HamiltonianCycleWitness G n) : HasTwoFactor G := by
+theorem has2Factor_of_hamiltonianCycle {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} {n : ℕ} (hc : HamiltonianCycleWitness G n) : Has2Factor G := by
   classical
   have hn3 : 3 ≤ n := hc.three_le
   have hn0 : 0 < n := lt_of_lt_of_le (by decide : 0 < 3) hn3
@@ -458,9 +458,9 @@ theorem dirEdges_biUnion_left {V : Type*} [DecidableEq V]
 disjoint subsets `S, T ⊆ V` and any `ComponentPartition G (S ∪ T) comps`, the number of parts
 `C ∈ comps` with `Odd (dirEdges G C T)` is at most
 `2 * |S| + ∑_{t ∈ T} (deg_{G - S}(t) - 2)`. -/
-theorem tutte_two_factor_barrier_of_hasTwoFactor {V : Type*} [Fintype V] [DecidableEq V]
+theorem tutte_2_factor_barrier_of_has2Factor {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
-    (h2F : HasTwoFactor G) {S T : Finset V} (hST : Disjoint S T)
+    (h2F : Has2Factor G) {S T : Finset V} (hST : Disjoint S T)
     {comps : Finset (Finset V)} (hcomp : ComponentPartition G (S ∪ T) comps) :
     ((comps.filter (fun C => Odd (dirEdges G C T))).card : ℤ) ≤
       2 * (S.card : ℤ) +
@@ -611,7 +611,7 @@ theorem tutte_two_factor_barrier_of_hasTwoFactor {V : Type*} [Fintype V] [Decida
   rw [hsum_Z, hT_G]
   omega
 
-end TutteTwoFactorBarrier
+end Tutte2FactorBarrier
 
 section EjksHubFamily
 
@@ -821,8 +821,8 @@ theorem adj_ejks_mid_right {s : ℕ} (e : PairIdx (2 * s + 2)) :
 /-- **No-`2`-Factor Theorem for `ejksHubGraph s`**: for every `s : ℕ`, `ejksHubGraph s` violates
 Tutte's `2`-factor barrier (`δ(S, T) = 2 s - (2 s + 2) = -2 < 0`) and therefore admits *no
 `2`-factor* (and no Hamiltonian cycle). -/
-theorem not_hasTwoFactor_ejksHubGraph (s : ℕ) :
-    ¬ HasTwoFactor (ejksHubGraph s) := by
+theorem not_has2Factor_ejksHubGraph (s : ℕ) :
+    ¬ Has2Factor (ejksHubGraph s) := by
   classical
   intro h2F
   set S := ejksApexSet s
@@ -1061,7 +1061,7 @@ theorem not_hasTwoFactor_ejksHubGraph (s : ℕ) :
   have hcomps_card : comps.card = 2 * s + 2 := by
     dsimp [comps]
     rw [Finset.card_image_of_injective _ hclique_inj, Finset.card_univ, Fintype.card_fin]
-  have hbar := tutte_two_factor_barrier_of_hasTwoFactor h2F hST hcomp
+  have hbar := tutte_2_factor_barrier_of_has2Factor h2F hST hcomp
   rw [hfilter_all, hcomps_card, hS_card] at hbar
   have hsum_zero :
       (∑ t ∈ T, ((((Finset.univ \ S).filter ((ejksHubGraph s).Adj t)).card : ℤ) - 2)) = 0 := by
@@ -1810,8 +1810,8 @@ theorem isTough_ejksHubGraph (s : ℕ) (hs : 1 ≤ s) :
 /-- **Sharpness of Enomoto–Jackson–Katerinis–Saito's `2`-Toughness Threshold (`1985`)**:
 for every `ε > 0`, there exists `s ≥ 1` such that `ejksHubGraph s` is `(2 - ε)`-tough yet has
 no `2`-factor (and hence is non-Hamiltonian). -/
-theorem ejks_two_minus_eps_no_two_factor {ε : ℝ} (hε : 0 < ε) :
-    ∃ s : ℕ, 1 ≤ s ∧ IsTough (2 - ε) (ejksHubGraph s) ∧ ¬ HasTwoFactor (ejksHubGraph s) := by
+theorem ejks_2_minus_eps_no_2_factor {ε : ℝ} (hε : 0 < ε) :
+    ∃ s : ℕ, 1 ≤ s ∧ IsTough (2 - ε) (ejksHubGraph s) ∧ ¬ Has2Factor (ejksHubGraph s) := by
   obtain ⟨N, hN⟩ := exists_nat_gt (2 / ε)
   let s : ℕ := max 1 N
   have hs1 : 1 ≤ s := le_max_left 1 N
@@ -1840,7 +1840,7 @@ theorem ejks_two_minus_eps_no_two_factor {ε : ℝ} (hε : 0 < ε) :
           _ = (ε * (2 * (s : ℝ) ^ 2 + 5 * (s : ℝ) + 3)) * (s : ℝ) := by ring
       exact le_of_mul_le_mul_right hle3 hs_pos
     linarith
-  refine ⟨s, hs1, ?_, not_hasTwoFactor_ejksHubGraph s⟩
+  refine ⟨s, hs1, ?_, not_has2Factor_ejksHubGraph s⟩
   exact IsTough.of_le hgap (isTough_ejksHubGraph s hs1)
 
 end EjksHubFamily

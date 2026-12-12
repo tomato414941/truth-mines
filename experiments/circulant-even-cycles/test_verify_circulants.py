@@ -32,7 +32,7 @@ class TestVerifyCirculants(unittest.TestCase):
             (13, 1, 5, "two_quads_coloring", lambda args: 3 * (args[0] - args[2]) > args[0]),
             # Twisted-torus branches:
             (9, 1, 3, "torus_unit_pred_twist", lambda args: True),
-            (15, 2, 3, "torus_width_five_twist", lambda args: True),
+            (15, 2, 3, "torus_width_5_twist", lambda args: True),
             (21, 2, 3, "torus_coprime_shift", lambda args: args[4] == 0),
             (33, 3, 4, "torus_coprime_shift", lambda args: args[4] == 1),
             (39, 3, 5, "torus_coprime_shift", lambda args: args[4] == args[0] // args[2] and args[4] >= 2),
@@ -45,7 +45,7 @@ class TestVerifyCirculants(unittest.TestCase):
             "rect_coloring",
             "two_quads_coloring",
             "torus_unit_pred_twist",
-            "torus_width_five_twist",
+            "torus_width_5_twist",
             "torus_coprime_shift",
             "torus_coprime_half_shift",
             "torus_coprime_unit_shift",
@@ -70,7 +70,7 @@ class TestVerifyCirculants(unittest.TestCase):
             for p in patches:
                 p.start()
             try:
-                f_a, f_b = vc.solve_circulant_four(n, a, b)
+                f_a, f_b = vc.solve_circulant_4(n, a, b)
             finally:
                 for p in patches:
                     p.stop()
@@ -86,7 +86,7 @@ class TestVerifyCirculants(unittest.TestCase):
                 check_args(called_args),
                 f"C_{n}({a},{b}) called {called_name} with unexpected args {called_args}",
             )
-            ok, supp3, msg = vc.verify_circulant_four_coloring(n, a, b, f_a, f_b)
+            ok, supp3, msg = vc.verify_circulant_4_coloring(n, a, b, f_a, f_b)
             self.assertTrue(ok, msg)
             if gcd(a, n) == 1 and gcd(b, n) == 1:
                 self.assertLessEqual(supp3, 8)

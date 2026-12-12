@@ -90,7 +90,7 @@ def IsOddSquareBipartite {α β : Type*} [Fintype α] [Fintype β]
   (∀ a b, a ≠ b → Odd (Finset.univ.filter (fun y => R a y ∧ R b y)).card)
 
 /-- Every vertex of a `3`-vertex odd-square graph has degree `2`. -/
-theorem oddSquareGraph_card_three_deg {α : Type*} [Fintype α] [DecidableEq α]
+theorem oddSquareGraph_card_3_deg {α : Type*} [Fintype α] [DecidableEq α]
     {adj : α → α → Prop} [DecidableRel adj]
     (hcard : Fintype.card α = 3) (hG : IsOddSquareGraph adj) (u : α) :
     (Finset.univ.filter (adj u)).card = 2 := by
@@ -105,13 +105,13 @@ theorem oddSquareGraph_card_three_deg {α : Type*} [Fintype α] [DecidableEq α]
   omega
 
 /-- Every `3`-vertex odd-square graph is complete (`K_3`). -/
-theorem oddSquareGraph_card_three_complete {α : Type*} [Fintype α] [DecidableEq α]
+theorem oddSquareGraph_card_3_complete {α : Type*} [Fintype α] [DecidableEq α]
     {adj : α → α → Prop} [DecidableRel adj]
     (hcard : Fintype.card α = 3) (hG : IsOddSquareGraph adj) :
     ∀ u v : α, u ≠ v → adj u v := by
   intro u v huv
   have hsub := filter_adj_subset_univ_erase hG.1 u
-  have hdeg := oddSquareGraph_card_three_deg hcard hG u
+  have hdeg := oddSquareGraph_card_3_deg hcard hG u
   have herase : (Finset.univ.erase u).card = 2 := by
     rw [Finset.card_erase_of_mem (Finset.mem_univ u), Finset.card_univ, hcard]
   have heq : Finset.univ.filter (adj u) = Finset.univ.erase u :=
@@ -169,7 +169,7 @@ theorem tripleOddSubset_complete_card_le_one {α : Type*} [Fintype α] [Decidabl
     rcases hodd_pred with ⟨b, hb⟩
     omega
 
-private lemma oddSquareGraph_card_five_deg_two_or_four {α : Type*} [Fintype α] [DecidableEq α]
+private lemma oddSquareGraph_card_5_deg_2_or_4 {α : Type*} [Fintype α] [DecidableEq α]
     {adj : α → α → Prop} [DecidableRel adj]
     (hcard : Fintype.card α = 5) (hG : IsOddSquareGraph adj) (u : α) :
     (Finset.univ.filter (adj u)).card = 2 ∨ (Finset.univ.filter (adj u)).card = 4 := by
@@ -183,7 +183,7 @@ private lemma oddSquareGraph_card_five_deg_two_or_four {α : Type*} [Fintype α]
   rcases (hG.2.2.1 u).2 with ⟨k, hk⟩
   omega
 
-private lemma adj_of_deg_four_card_five {α : Type*} [Fintype α] [DecidableEq α]
+private lemma adj_of_deg_4_card_5 {α : Type*} [Fintype α] [DecidableEq α]
     {adj : α → α → Prop} [DecidableRel adj]
     (hcard : Fintype.card α = 5) (hirrefl : ∀ u, ¬ adj u u)
     {u : α} (hdeg : (Finset.univ.filter (adj u)).card = 4) :
@@ -200,26 +200,26 @@ private lemma adj_of_deg_four_card_five {α : Type*} [Fintype α] [DecidableEq �
   exact (Finset.mem_filter.mp hv).2
 
 /-- Every `5`-vertex odd-square graph is either complete (`K_5`) or a bowtie graph. -/
-theorem oddSquareGraph_card_five_classification {α : Type*} [Fintype α] [DecidableEq α]
+theorem oddSquareGraph_card_5_classification {α : Type*} [Fintype α] [DecidableEq α]
     {adj : α → α → Prop} [DecidableRel adj]
     (hcard : Fintype.card α = 5) (hG : IsOddSquareGraph adj) :
     (∀ u v : α, u ≠ v → adj u v) ∨ ∃ c : α, IsBowtieGraph adj c := by
   by_cases hall : ∀ u : α, (Finset.univ.filter (adj u)).card = 4
   · left
     intro u v huv
-    exact adj_of_deg_four_card_five hcard hG.1 (hall u) v huv.symm
+    exact adj_of_deg_4_card_5 hcard hG.1 (hall u) v huv.symm
   · right
     push Not at hall
     obtain ⟨low, hlow_ne⟩ := hall
     have hlow_deg : (Finset.univ.filter (adj low)).card = 2 := by
-      rcases oddSquareGraph_card_five_deg_two_or_four hcard hG low with h | h
+      rcases oddSquareGraph_card_5_deg_2_or_4 hcard hG low with h | h
       · exact h
       · exact (hlow_ne h).elim
     have hex_four : ∃ c : α, (Finset.univ.filter (adj c)).card = 4 := by
       by_contra hno_four
       push Not at hno_four
       have hall_two : ∀ u : α, (Finset.univ.filter (adj u)).card = 2 := fun u =>
-        (oddSquareGraph_card_five_deg_two_or_four hcard hG u).resolve_right (hno_four u)
+        (oddSquareGraph_card_5_deg_2_or_4 hcard hG u).resolve_right (hno_four u)
       obtain ⟨v, hv⟩ := (hG.2.2.1 low).1
       have hlv : adj low v := (Finset.mem_filter.mp hv).2
       have hne_lv : low ≠ v := fun h => hG.1 low (h ▸ hlv)
@@ -319,9 +319,9 @@ theorem oddSquareGraph_card_five_classification {α : Type*} [Fintype α] [Decid
       have hlow_ne_c : low ≠ c := fun h => hlow_ne (h ▸ hc_deg)
       have hlow_ne_d : low ≠ d := fun h => hlow_ne (h ▸ hd_deg)
       have hlc : adj low c :=
-        hG.2.1 c low (adj_of_deg_four_card_five hcard hG.1 hc_deg low hlow_ne_c)
+        hG.2.1 c low (adj_of_deg_4_card_5 hcard hG.1 hc_deg low hlow_ne_c)
       have hld : adj low d :=
-        hG.2.1 d low (adj_of_deg_four_card_five hcard hG.1 hd_deg low hlow_ne_d)
+        hG.2.1 d low (adj_of_deg_4_card_5 hcard hG.1 hd_deg low hlow_ne_d)
       have hN_low : Finset.univ.filter (adj low) = {c, d} := by
         refine (Finset.eq_of_subset_of_card_le ?_ ?_).symm
         · intro x hx
@@ -343,9 +343,9 @@ theorem oddSquareGraph_card_five_classification {α : Type*} [Fintype α] [Decid
       have ho_d : other ≠ d := fun h => hother (by simp [h])
       have ho_low : other ≠ low := fun h => hother (by simp [h])
       have hoc : adj other c :=
-        hG.2.1 c other (adj_of_deg_four_card_five hcard hG.1 hc_deg other ho_c)
+        hG.2.1 c other (adj_of_deg_4_card_5 hcard hG.1 hc_deg other ho_c)
       have hod : adj other d :=
-        hG.2.1 d other (adj_of_deg_four_card_five hcard hG.1 hd_deg other ho_d)
+        hG.2.1 d other (adj_of_deg_4_card_5 hcard hG.1 hd_deg other ho_d)
       have hcomm_eq : Finset.univ.filter (fun k => adj low k ∧ adj other k) = {c, d} := by
         ext k
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
@@ -364,9 +364,9 @@ theorem oddSquareGraph_card_five_classification {α : Type*} [Fintype α] [Decid
       exact not_odd_of_even (by decide : Even 2) hodd_comm
     refine ⟨c, hG.1, hG.2.1, ?_, ?_⟩
     · intro u huc
-      exact adj_of_deg_four_card_five hcard hG.1 hc_deg u huc
+      exact adj_of_deg_4_card_5 hcard hG.1 hc_deg u huc
     · intro u huc
-      rcases oddSquareGraph_card_five_deg_two_or_four hcard hG u with h | h
+      rcases oddSquareGraph_card_5_deg_2_or_4 hcard hG u with h | h
       · exact h
       · exact (huc (huniq_four u h)).elim
 
@@ -541,7 +541,7 @@ theorem bowtie_tripleOddSubset_spec {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- Every `3 × 3` odd-square bipartite incidence graph is `2`-regular on both sides and admits no
 column subset of size `≥ 2` with all row intersections of size `0` or odd. -/
-theorem oddSquareBipartite_card_three_deg_two {α β : Type*}
+theorem oddSquareBipartite_card_3_deg_2 {α β : Type*}
     [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
     {R : α → β → Prop} [DecidableRel R]
     (hα : Fintype.card α = 3) (hβ : Fintype.card β = 3)
@@ -638,7 +638,7 @@ def overlapCount {k : ℕ} (u v : Fin k → ZMod 2) : ℕ :=
 
 /-- A `5`-element orthonormal set in `Fin 5 → ZMod 2`: every vector has odd Hamming weight and
 every pair of distinct vectors has even overlap. -/
-def IsOrthonormalFive (A : Finset (Fin 5 → ZMod 2)) : Prop :=
+def IsOrthonormal5 (A : Finset (Fin 5 → ZMod 2)) : Prop :=
   A.card = 5 ∧
   (∀ v ∈ A, Odd (hammingWeight v)) ∧
   (∀ u ∈ A, ∀ v ∈ A, u ≠ v → Even (overlapCount u v))
@@ -656,16 +656,16 @@ def vecSupport {k : ℕ} (v : Fin k → ZMod 2) : Finset (Fin k) :=
   Finset.univ.filter (fun i => v i = 1)
 
 /-- The standard basis of `Fin 5 → ZMod 2` (five weight-`1` vectors). -/
-def standardBasisFive : Finset (Fin 5 → ZMod 2) :=
+def standardBasis5 : Finset (Fin 5 → ZMod 2) :=
   Finset.univ.image (fun i : Fin 5 => vecOfFinset ({i} : Finset (Fin 5)))
 
 /-- The nonstandard orthonormal basis of `Fin 5 → ZMod 2` with unit pivot `pivot`: the unit vector
 at `pivot` together with all four weight-`3` vectors supported outside `pivot`. -/
-def nonstandardBasisFive (pivot : Fin 5) : Finset (Fin 5 → ZMod 2) :=
+def nonstandardBasis5 (pivot : Fin 5) : Finset (Fin 5 → ZMod 2) :=
   insert (vecOfFinset ({pivot} : Finset (Fin 5)))
     (((Finset.univ.erase pivot).powersetCard 3).image vecOfFinset)
 
-private lemma zmod_two_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
+private lemma coord_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   rcases x with ⟨v, hv⟩
   cases v with
   | zero => exact Or.inl rfl
@@ -684,7 +684,7 @@ private lemma vecOfFinset_vecSupport {k : ℕ} (v : Fin k → ZMod 2) :
     vecOfFinset (vecSupport v) = v := by
   funext i
   simp only [vecOfFinset, vecSupport, Finset.mem_filter, Finset.mem_univ, true_and]
-  rcases zmod_two_eq_zero_or_one (v i) with h0 | h1
+  rcases coord_eq_zero_or_one (v i) with h0 | h1
   · simp [h0]
   · simp [h1]
 
@@ -717,7 +717,7 @@ private lemma hammingWeight_eq_zero_iff {k : ℕ} (v : Fin k → ZMod 2) :
   constructor
   · intro h
     funext i
-    rcases zmod_two_eq_zero_or_one (v i) with h0 | h1
+    rcases coord_eq_zero_or_one (v i) with h0 | h1
     · exact h0
     · exfalso
       have : i ∈ vecSupport v := Finset.mem_filter.mpr ⟨Finset.mem_univ i, h1⟩
@@ -727,7 +727,7 @@ private lemma hammingWeight_eq_zero_iff {k : ℕ} (v : Fin k → ZMod 2) :
     ext i
     simp [vecSupport]
 
-private lemma card_le_four_of_pairwise_intersecting_pairs (C : Finset (Finset (Fin 5)))
+private lemma card_le_4_of_pairwise_intersecting_pairs (C : Finset (Finset (Fin 5)))
     (hcard : ∀ s ∈ C, s.card = 2)
     (hinter : ∀ s ∈ C, ∀ t ∈ C, (s ∩ t).Nonempty) :
     C.card ≤ 4 := by
@@ -859,9 +859,9 @@ private lemma card_le_four_of_pairwise_intersecting_pairs (C : Finset (Finset (F
 
 /-- Exact structural classification of `5`-element orthonormal subsets of `Fin 5 → ZMod 2`:
 either the standard basis or one of the five nonstandard bases. -/
-theorem orthonormalFive_classification {A : Finset (Fin 5 → ZMod 2)}
-    (hA : IsOrthonormalFive A) :
-    A = standardBasisFive ∨ ∃ pivot : Fin 5, A = nonstandardBasisFive pivot := by
+theorem orthonormal5_classification {A : Finset (Fin 5 → ZMod 2)}
+    (hA : IsOrthonormal5 A) :
+    A = standardBasis5 ∨ ∃ pivot : Fin 5, A = nonstandardBasis5 pivot := by
   have hw_one_or_three : ∀ v ∈ A, hammingWeight v = 1 ∨ hammingWeight v = 3 := by
     intro v hv
     have hle : hammingWeight v ≤ 5 := by
@@ -1010,7 +1010,7 @@ theorem orthonormalFive_classification {A : Finset (Fin 5 → ZMod 2)}
         refine Finset.card_pos.mp ?_
         rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin, huni4]
         omega
-    have hle4 := card_le_four_of_pairwise_intersecting_pairs comps hcomps_two hcomps_inter
+    have hle4 := card_le_4_of_pairwise_intersecting_pairs comps hcomps_two hcomps_inter
     omega
   · right
     obtain ⟨w, hw_eq⟩ := Finset.card_eq_one.mp h1
@@ -1039,7 +1039,7 @@ theorem orthonormalFive_classification {A : Finset (Fin 5 → ZMod 2)}
       Finset.eq_of_subset_of_card_le hsub_tr (by omega)
     refine ⟨pivot, ?_⟩
     rw [← hunion, hw_eq, htr_eq, hw_vec]
-    simp [nonstandardBasisFive]
+    simp [nonstandardBasis5]
   · exfalso
     have htr3 : tripleVecs.card = 3 := by omega
     have hrem : (Finset.univ \ unitCoords).card = 3 := by
@@ -1075,14 +1075,14 @@ theorem orthonormalFive_classification {A : Finset (Fin 5 → ZMod 2)}
     have hA_eq_unit : A = unitVecs := by
       have htr0 : tripleVecs = ∅ := Finset.card_eq_zero.mp (by omega)
       rw [← hunion, htr0, Finset.union_empty]
-    have hsub : unitVecs ⊆ standardBasisFive := by
+    have hsub : unitVecs ⊆ standardBasis5 := by
       intro v hv
       have hv1 : (vecSupport v).card = 1 := (Finset.mem_filter.mp hv).2
       obtain ⟨i, hi⟩ := Finset.card_eq_one.mp hv1
       refine Finset.mem_image.mpr ⟨i, Finset.mem_univ i, ?_⟩
       rw [← hi, vecOfFinset_vecSupport]
-    have hstd_card : standardBasisFive.card = 5 := by
-      rw [standardBasisFive, Finset.card_image_of_injective]
+    have hstd_card : standardBasis5.card = 5 := by
+      rw [standardBasis5, Finset.card_image_of_injective]
       · simp
       · intro i j hij
         have := vecOfFinset_injective hij
@@ -1091,25 +1091,25 @@ theorem orthonormalFive_classification {A : Finset (Fin 5 → ZMod 2)}
     exact Finset.eq_of_subset_of_card_le hsub (by omega)
 
 /-- The standard basis of `Fin 5 → ZMod 2` has total Hamming weight `5`. -/
-theorem sum_hammingWeight_standardBasisFive :
-    (∑ v ∈ standardBasisFive, hammingWeight v) = 5 := by
-  have hcard : standardBasisFive.card = 5 := by
-    rw [standardBasisFive, Finset.card_image_of_injective]
+theorem sum_hammingWeight_standardBasis5 :
+    (∑ v ∈ standardBasis5, hammingWeight v) = 5 := by
+  have hcard : standardBasis5.card = 5 := by
+    rw [standardBasis5, Finset.card_image_of_injective]
     · simp
     · intro i j hij
       simpa using vecOfFinset_injective hij
-  calc ∑ v ∈ standardBasisFive, hammingWeight v
-      = ∑ _v ∈ standardBasisFive, 1 := by
+  calc ∑ v ∈ standardBasis5, hammingWeight v
+      = ∑ _v ∈ standardBasis5, 1 := by
         refine Finset.sum_congr rfl ?_
         intro v hv
         obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hv
         rw [hammingWeight_vecOfFinset, Finset.card_singleton]
-    _ = standardBasisFive.card := by simp
+    _ = standardBasis5.card := by simp
     _ = 5 := hcard
 
 /-- Every nonstandard orthonormal basis of `Fin 5 → ZMod 2` has total Hamming weight `13`. -/
-theorem sum_hammingWeight_nonstandardBasisFive (pivot : Fin 5) :
-    (∑ v ∈ nonstandardBasisFive pivot, hammingWeight v) = 13 := by
+theorem sum_hammingWeight_nonstandardBasis5 (pivot : Fin 5) :
+    (∑ v ∈ nonstandardBasis5 pivot, hammingWeight v) = 13 := by
   let triples := ((Finset.univ.erase pivot).powersetCard 3).image vecOfFinset
   have hnot : vecOfFinset ({pivot} : Finset (Fin 5)) ∉ triples := by
     intro hmem
@@ -1122,7 +1122,7 @@ theorem sum_hammingWeight_nonstandardBasisFive (pivot : Fin 5) :
     rw [Finset.card_image_of_injective _ vecOfFinset_injective, Finset.card_powersetCard,
         Finset.card_erase_of_mem (Finset.mem_univ pivot), Finset.card_univ, Fintype.card_fin]
     decide
-  rw [nonstandardBasisFive, Finset.sum_insert hnot, hammingWeight_vecOfFinset, Finset.card_singleton]
+  rw [nonstandardBasis5, Finset.sum_insert hnot, hammingWeight_vecOfFinset, Finset.card_singleton]
   have htr_sum : (∑ v ∈ triples, hammingWeight v) = 12 := by
     calc ∑ v ∈ triples, hammingWeight v
         = ∑ _v ∈ triples, 3 := by
@@ -1135,27 +1135,27 @@ theorem sum_hammingWeight_nonstandardBasisFive (pivot : Fin 5) :
   omega
 
 /-- Every `5`-element orthonormal subset of `Fin 5 → ZMod 2` has total Hamming weight `5` or `13`. -/
-theorem orthonormalFive_weight_sum {A : Finset (Fin 5 → ZMod 2)}
-    (hA : IsOrthonormalFive A) :
+theorem orthonormal5_weight_sum {A : Finset (Fin 5 → ZMod 2)}
+    (hA : IsOrthonormal5 A) :
     (∑ v ∈ A, hammingWeight v) = 5 ∨ (∑ v ∈ A, hammingWeight v) = 13 := by
-  rcases orthonormalFive_classification hA with rfl | ⟨pivot, rfl⟩
-  · exact Or.inl sum_hammingWeight_standardBasisFive
-  · exact Or.inr (sum_hammingWeight_nonstandardBasisFive pivot)
+  rcases orthonormal5_classification hA with rfl | ⟨pivot, rfl⟩
+  · exact Or.inl sum_hammingWeight_standardBasis5
+  · exact Or.inr (sum_hammingWeight_nonstandardBasis5 pivot)
 
 /-- Two nonstandard orthonormal bases of `Fin 5 → ZMod 2` cannot be pairwise cross-compatible. -/
 theorem not_crossCompatible_two_nonstandard {A B : Finset (Fin 5 → ZMod 2)}
-    (hA : IsOrthonormalFive A) (hB : IsOrthonormalFive B)
+    (hA : IsOrthonormal5 A) (hB : IsOrthonormal5 B)
     (hA_sum : (∑ v ∈ A, hammingWeight v) = 13)
     (hB_sum : (∑ v ∈ B, hammingWeight v) = 13) :
     ¬ (∀ u ∈ A, ∀ v ∈ B, AreCrossCompatible u v) := by
   intro hcompat
-  have hA_nonstd : ∃ pA : Fin 5, A = nonstandardBasisFive pA := by
-    rcases orthonormalFive_classification hA with rfl | h
-    · rw [sum_hammingWeight_standardBasisFive] at hA_sum; omega
+  have hA_nonstd : ∃ pA : Fin 5, A = nonstandardBasis5 pA := by
+    rcases orthonormal5_classification hA with rfl | h
+    · rw [sum_hammingWeight_standardBasis5] at hA_sum; omega
     · exact h
-  have hB_nonstd : ∃ pB : Fin 5, B = nonstandardBasisFive pB := by
-    rcases orthonormalFive_classification hB with rfl | h
-    · rw [sum_hammingWeight_standardBasisFive] at hB_sum; omega
+  have hB_nonstd : ∃ pB : Fin 5, B = nonstandardBasis5 pB := by
+    rcases orthonormal5_classification hB with rfl | h
+    · rw [sum_hammingWeight_standardBasis5] at hB_sum; omega
     · exact h
   obtain ⟨pA, rfl⟩ := hA_nonstd
   obtain ⟨pB, rfl⟩ := hB_nonstd
@@ -1177,10 +1177,10 @@ theorem not_crossCompatible_two_nonstandard {A B : Finset (Fin 5 → ZMod 2)}
     have hSB_card : SB.card = 3 := by
       rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hjB_ne_pA, Finset.mem_univ jB⟩),
           Finset.card_erase_of_mem (Finset.mem_univ pA), Finset.card_univ, Fintype.card_fin]
-    have hu_mem : vecOfFinset SA ∈ nonstandardBasisFive pA := by
+    have hu_mem : vecOfFinset SA ∈ nonstandardBasis5 pA := by
       refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨SA, ?_, rfl⟩)
       exact Finset.mem_powersetCard.mpr ⟨Finset.erase_subset _ _, hSA_card⟩
-    have hv_mem : vecOfFinset SB ∈ nonstandardBasisFive pA := by
+    have hv_mem : vecOfFinset SB ∈ nonstandardBasis5 pA := by
       refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨SB, ?_, rfl⟩)
       exact Finset.mem_powersetCard.mpr ⟨Finset.erase_subset _ _, hSB_card⟩
     have hinter : SA ∩ SB = Finset.univ \ {pA, jA, jB} := by
@@ -1211,10 +1211,10 @@ theorem not_crossCompatible_two_nonstandard {A B : Finset (Fin 5 → ZMod 2)}
     have hSB_card : SB.card = 3 := by
       rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hjB, Finset.mem_univ j⟩),
           Finset.card_erase_of_mem (Finset.mem_univ pB), Finset.card_univ, Fintype.card_fin]
-    have hu_mem : vecOfFinset SA ∈ nonstandardBasisFive pA := by
+    have hu_mem : vecOfFinset SA ∈ nonstandardBasis5 pA := by
       refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨SA, ?_, rfl⟩)
       exact Finset.mem_powersetCard.mpr ⟨Finset.erase_subset _ _, hSA_card⟩
-    have hv_mem : vecOfFinset SB ∈ nonstandardBasisFive pB := by
+    have hv_mem : vecOfFinset SB ∈ nonstandardBasis5 pB := by
       refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨SB, ?_, rfl⟩)
       exact Finset.mem_powersetCard.mpr ⟨Finset.erase_subset _ _, hSB_card⟩
     have hinter : SA ∩ SB = Finset.univ \ {pA, pB, j} := by
@@ -1235,9 +1235,9 @@ theorem not_crossCompatible_two_nonstandard {A B : Finset (Fin 5 → ZMod 2)}
 
 /-- Against a nonstandard orthonormal basis with pivot `pivot`, the unique weight-`4` vector
 cross-compatible with the basis is the indicator of `univ.erase pivot`. -/
-theorem nonstandardBasisFive_weight_four_unique {pivot : Fin 5} {w : Fin 5 → ZMod 2}
+theorem nonstandardBasis5_weight_4_unique {pivot : Fin 5} {w : Fin 5 → ZMod 2}
     (hw4 : hammingWeight w = 4)
-    (hcompat : ∀ u ∈ nonstandardBasisFive pivot, AreCrossCompatible u w) :
+    (hcompat : ∀ u ∈ nonstandardBasis5 pivot, AreCrossCompatible u w) :
     w = fun j => if j = pivot then 0 else 1 := by
   have hlt : (vecSupport w).card < Fintype.card (Fin 5) := by
     rw [← hammingWeight_eq_card_vecSupport, hw4]; decide
@@ -1261,7 +1261,7 @@ theorem nonstandardBasisFive_weight_four_unique {pivot : Fin 5} {w : Fin 5 → Z
     have hS_card : S.card = 3 := by
       rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hdrop_p, Finset.mem_univ drop⟩),
           Finset.card_erase_of_mem (Finset.mem_univ pivot), Finset.card_univ, Fintype.card_fin]
-    have hu_mem : vecOfFinset S ∈ nonstandardBasisFive pivot := by
+    have hu_mem : vecOfFinset S ∈ nonstandardBasis5 pivot := by
       refine Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨S, ?_, rfl⟩)
       exact Finset.mem_powersetCard.mpr ⟨Finset.erase_subset _ _, hS_card⟩
     have hinter : S ∩ vecSupport w = Finset.univ \ {pivot, zeroCoord, drop} := by
@@ -1290,21 +1290,21 @@ theorem nonstandardBasisFive_weight_four_unique {pivot : Fin 5} {w : Fin 5 → Z
 
 /-- A nonstandard orthonormal basis of `Fin 5 → ZMod 2` (total weight `13`) admits a unique pivot
 `pivot` and a unique weight-`4` nonzero even vector cross-compatible with it. -/
-theorem f2_five_nonstandard_even_compatible_bound
-    {A : Finset (Fin 5 → ZMod 2)} (hA : IsOrthonormalFive A)
+theorem f2_pow_5_nonstandard_even_compatible_bound
+    {A : Finset (Fin 5 → ZMod 2)} (hA : IsOrthonormal5 A)
     (hA_sum : (∑ v ∈ A, hammingWeight v) = 13) :
-    ∃ pivot : Fin 5, A = nonstandardBasisFive pivot ∧
+    ∃ pivot : Fin 5, A = nonstandardBasis5 pivot ∧
       ∀ w : Fin 5 → ZMod 2, Even (hammingWeight w) → w ≠ 0 →
         (∀ u ∈ A, AreCrossCompatible u w) →
         hammingWeight w = 4 → w = fun j => if j = pivot then 0 else 1 := by
-  rcases orthonormalFive_classification hA with rfl | ⟨pivot, rfl⟩
-  · rw [sum_hammingWeight_standardBasisFive] at hA_sum
+  rcases orthonormal5_classification hA with rfl | ⟨pivot, rfl⟩
+  · rw [sum_hammingWeight_standardBasis5] at hA_sum
     omega
   · refine ⟨pivot, rfl, ?_⟩
     intro w _ _ hcompat hw4
-    exact nonstandardBasisFive_weight_four_unique hw4 hcompat
+    exact nonstandardBasis5_weight_4_unique hw4 hcompat
 
-private lemma sum_even_weights_le_twelve {E : Finset (Fin 5 → ZMod 2)}
+private lemma sum_even_weights_le_12 {E : Finset (Fin 5 → ZMod 2)}
     (hE_card : E.card ≤ 3) (hE_even : ∀ w ∈ E, w ≠ 0 ∧ Even (hammingWeight w)) :
     (∑ w ∈ E, hammingWeight w) ≤ 12 := by
   calc ∑ w ∈ E, hammingWeight w
@@ -1318,13 +1318,13 @@ private lemma sum_even_weights_le_twelve {E : Finset (Fin 5 → ZMod 2)}
     _ = E.card * 4 := by simp
     _ ≤ 12 := by omega
 
-private lemma sum_even_weights_le_eight_of_nonstandard
+private lemma sum_even_weights_le_8_of_nonstandard
     {A E : Finset (Fin 5 → ZMod 2)}
-    (hA : IsOrthonormalFive A) (hA_sum : (∑ v ∈ A, hammingWeight v) = 13)
+    (hA : IsOrthonormal5 A) (hA_sum : (∑ v ∈ A, hammingWeight v) = 13)
     (hE_card : E.card ≤ 3) (hE_even : ∀ w ∈ E, w ≠ 0 ∧ Even (hammingWeight w))
     (hEA : ∀ u ∈ A, ∀ w ∈ E, AreCrossCompatible u w) :
     (∑ w ∈ E, hammingWeight w) ≤ 8 := by
-  obtain ⟨pivot, _, huniq⟩ := f2_five_nonstandard_even_compatible_bound hA hA_sum
+  obtain ⟨pivot, _, huniq⟩ := f2_pow_5_nonstandard_even_compatible_bound hA hA_sum
   let wFour : Fin 5 → ZMod 2 := fun j => if j = pivot then 0 else 1
   let heavy := E.filter (fun w => hammingWeight w = 4)
   let light := E.filter (fun w => hammingWeight w ≠ 4)
@@ -1370,9 +1370,9 @@ private lemma sum_even_weights_le_eight_of_nonstandard
 
 /-- Three pairwise cross-compatible orthonormal bases of `Fin 5 → ZMod 2` together with at most `3`
 nonzero even vectors cross-compatible with all three have total Hamming weight at most `31`. -/
-theorem f2_five_orthonormal_edge_sum_le_thirty_one
+theorem f2_pow_5_orthonormal_edge_sum_le_31
     {A B C E : Finset (Fin 5 → ZMod 2)}
-    (hA : IsOrthonormalFive A) (hB : IsOrthonormalFive B) (hC : IsOrthonormalFive C)
+    (hA : IsOrthonormal5 A) (hB : IsOrthonormal5 B) (hC : IsOrthonormal5 C)
     (hAB : ∀ u ∈ A, ∀ v ∈ B, AreCrossCompatible u v)
     (hAC : ∀ u ∈ A, ∀ v ∈ C, AreCrossCompatible u v)
     (hBC : ∀ u ∈ B, ∀ v ∈ C, AreCrossCompatible u v)
@@ -1383,17 +1383,17 @@ theorem f2_five_orthonormal_edge_sum_le_thirty_one
     (hEC : ∀ u ∈ C, ∀ w ∈ E, AreCrossCompatible u w) :
     (∑ v ∈ A, hammingWeight v) + (∑ v ∈ B, hammingWeight v) +
     (∑ v ∈ C, hammingWeight v) + (∑ w ∈ E, hammingWeight w) ≤ 31 := by
-  rcases orthonormalFive_weight_sum hA with hsA | hsA <;>
-  rcases orthonormalFive_weight_sum hB with hsB | hsB <;>
-  rcases orthonormalFive_weight_sum hC with hsC | hsC
-  · have hE := sum_even_weights_le_twelve hE_card hE_even
+  rcases orthonormal5_weight_sum hA with hsA | hsA <;>
+  rcases orthonormal5_weight_sum hB with hsB | hsB <;>
+  rcases orthonormal5_weight_sum hC with hsC | hsC
+  · have hE := sum_even_weights_le_12 hE_card hE_even
     omega
-  · have hE := sum_even_weights_le_eight_of_nonstandard hC hsC hE_card hE_even hEC
+  · have hE := sum_even_weights_le_8_of_nonstandard hC hsC hE_card hE_even hEC
     omega
-  · have hE := sum_even_weights_le_eight_of_nonstandard hB hsB hE_card hE_even hEB
+  · have hE := sum_even_weights_le_8_of_nonstandard hB hsB hE_card hE_even hEB
     omega
   · exact (not_crossCompatible_two_nonstandard hB hC hsB hsC hBC).elim
-  · have hE := sum_even_weights_le_eight_of_nonstandard hA hsA hE_card hE_even hEA
+  · have hE := sum_even_weights_le_8_of_nonstandard hA hsA hE_card hE_even hEA
     omega
   · exact (not_crossCompatible_two_nonstandard hA hC hsA hsC hAC).elim
   · exact (not_crossCompatible_two_nonstandard hA hB hsA hsB hAB).elim
@@ -1401,7 +1401,7 @@ theorem f2_five_orthonormal_edge_sum_le_thirty_one
 
 /-! ### Part C: Bowtie `|W_3| ≤ 4` and Disjoint-Triangles Obstructions -/
 
-private lemma card_inter_three_subsets_fin_four {S T : Finset (Fin 4)}
+private lemma card_inter_3_subsets_fin_4 {S T : Finset (Fin 4)}
     (hS : S.card = 3) (hT : T.card = 3) :
     (S = T ∧ (S ∩ T).card = 3) ∨ (S ≠ T ∧ (S ∩ T).card = 2) := by
   by_cases h : S = T
@@ -1422,7 +1422,7 @@ private lemma card_inter_three_subsets_fin_four {S T : Finset (Fin 4)}
 /-- Bound and rigidity for compatible triple-leaf signatures on a `5`-vertex bowtie: there are at
 most `4` such pairs, none has a full `3`-element signature, and equality (`4`) forces all four to
 share a single `1`-element signature and cover all four `3`-subsets of the `4` leaves. -/
-theorem bowtie_triple_subset_card_le_four
+theorem bowtie_triple_subset_card_le_4
     (triples : Finset (Finset (Fin 4) × Finset (Fin 3)))
     (hshape : ∀ p ∈ triples, p.1.card = 3 ∧ Odd p.2.card)
     (hpair : ∀ p ∈ triples, ∀ q ∈ triples, p ≠ q →
@@ -1446,7 +1446,7 @@ theorem bowtie_triple_subset_card_le_four
       Odd ((p.1 ∩ q.1).card + (p.2 ∩ q.2).card) := by
     intro p hp q hq hne
     have hge : 2 ≤ (p.1 ∩ q.1).card := by
-      rcases card_inter_three_subsets_fin_four (hshape p hp).1 (hshape q hq).1 with
+      rcases card_inter_3_subsets_fin_4 (hshape p hp).1 (hshape q hq).1 with
         ⟨_, h3⟩ | ⟨_, h2⟩ <;> omega
     rcases hpair p hp q hq hne with hz | hodd
     · omega
@@ -1463,7 +1463,7 @@ theorem bowtie_triple_subset_card_le_four
     rw [huniv, Finset.inter_univ] at hodd_sum
     rcases (hshape p hp).2 with ⟨a, ha⟩
     rcases hodd_sum with ⟨b, hb⟩
-    rcases card_inter_three_subsets_fin_four (hshape p hp).1 (hshape u hu).1 with
+    rcases card_inter_3_subsets_fin_4 (hshape p hp).1 (hshape u hu).1 with
       ⟨_, h3⟩ | ⟨hne, h2⟩
     · omega
     · exact ⟨hne, h2⟩
@@ -1503,7 +1503,7 @@ theorem bowtie_triple_subset_card_le_four
         have hxne : xp ≠ xq := fun h => heq (by rw [hxp, hxq, h])
         rw [hxp, hxq]
         simp [hxne]
-    rcases card_inter_three_subsets_fin_four (hshape p hpT).1 (hshape q hqT).1 with
+    rcases card_inter_3_subsets_fin_4 (hshape p hpT).1 (hshape q hqT).1 with
       ⟨heq_fst, hcard_fst⟩ | ⟨hne_fst, hcard_fst⟩ <;>
     rcases hinter_sig with ⟨heq_snd, hcard_snd⟩ | ⟨hne_snd, hcard_snd⟩
     · exfalso; rcases hodd with ⟨k, hk⟩; omega

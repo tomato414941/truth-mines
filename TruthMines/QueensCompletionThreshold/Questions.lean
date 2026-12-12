@@ -50,23 +50,23 @@ def QueensCompletionThresholdSubPointTwoOneTwo : Prop :=
     (queensCompletionThreshold n : ℝ) < (53 / 250 : ℝ) * (n : ℝ)
 
 /-- Proof of `QueensCompletionThresholdSubPointTwoOneTwo`. -/
-theorem queensCompletionThresholdSubPointTwoOneTwo_proved :
+theorem queensCompletionThresholdSub0_212_proved :
     QueensCompletionThresholdSubPointTwoOneTwo :=
-  eventually_queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty
+  eventually_queensCompletionThreshold_lt_53_div_250
 
-/-- **Universal Five-Eighths `L∞`-Moment Lower Bound for Full `m`-Queens Configurations**:
+/-- **Universal `5/8` `L∞`-Moment Lower Bound for Full `m`-Queens Configurations**:
 Every full `m`-queens configuration `Q` on `{0, ..., m - 1}²` satisfies
 `5 * m² ≤ 8 * queensLinfMoment m Q + 5`, showing that the normalized `L∞` moment `κ(Q)` of any
 central `m`-queens block satisfies `liminf κ(Q) ≥ 5 / 8 = 0.625`. See `queensLinfMoment_dual_lower_bound` for a stronger inequality. -/
-@[open_question, search_keys "queens L-infinity moment" "central queens block moment" "n-queens tent wave moment bound" "five eighths queens bound"]
+@[open_question, search_keys "queens L-infinity moment" "central queens block moment" "n-queens tent wave moment bound" "5/8 queens bound"]
 def CentralQueensLinfMomentFiveEighthsBarrier : Prop :=
   ∀ (m : ℕ) (Q : Finset (ℕ × ℕ)), IsFullQueensConfig m Q →
     5 * (m : ℤ) ^ 2 ≤ 8 * queensLinfMoment m Q + 5
 
 /-- Proof of `CentralQueensLinfMomentFiveEighthsBarrier`. -/
-theorem centralQueensLinfMomentFiveEighthsBarrier_proved :
+theorem centralQueensLinfMoment5Over8Barrier_proved :
     CentralQueensLinfMomentFiveEighthsBarrier :=
-  fun _ _ hQ => five_eighths_linf_moment_lower_bound hQ
+  fun _ _ hQ => linf_moment_lower_bound_5_div_8 hQ
 
 /-- **Pólya Modular-Knight Product for Full Queens Configurations**:
 For every full `L`-queens configuration `T` and every `q : ℕ` (`k = 6 * q + 1`), replacing each

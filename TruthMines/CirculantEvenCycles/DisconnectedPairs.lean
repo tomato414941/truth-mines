@@ -17,11 +17,11 @@ def progressionSteps (r t : ℕ) : Finset ℕ :=
 
 /-- For any common divisor `t` of both steps and the odd order, every colour class
 in every local 3-ecd colouring uses at least four vertices in each residue modulo `t`. -/
-theorem circulantFour_multiple_support {n t a b : ℕ} [NeZero n] (ho : Odd n)
+theorem circulant4_multiple_support {n t a b : ℕ} [NeZero n] (ho : Odd n)
     (htn : t ∣ n) (hta : t ∣ a) (htb : t ∣ b)
     (ha : 0 < a) (hab : a < b) (hb : 2*b < n)
-    {f : Sym2 (ZMod n) → Fin 6} (hf : IsKEcdColoring (circulantFour n a b) 3 f)
-    (c : Fin 3) : 4*t ≤ (classSupport (circulantFour n a b) f c).card := by
+    {f : Sym2 (ZMod n) → Fin 6} (hf : IsKEcdColoring (circulant4 n a b) 3 f)
+    (c : Fin 3) : 4*t ≤ (classSupport (circulant4 n a b) f c).card := by
   obtain ⟨q, hq⟩ := htn
   obtain ⟨x, rfl⟩ := hta
   obtain ⟨y, rfl⟩ := htb
@@ -39,14 +39,14 @@ theorem circulantFour_multiple_support {n t a b : ℕ} [NeZero n] (ho : Odd n)
   let v (i : Fin t) (u : ZMod q) := blocks he (u,i)
   let F (i : Fin t) (e : Sym2 (ZMod q)) := f (e.map (v i))
   have fe (i u w) : F i s(u,w) = f s(v i u,v i w) := by simp [F]
-  have adj (i u w) : (circulantFour q x y).Adj u w →
-      (circulantFour n (t*x) (t*y)).Adj (v i u) (v i w) :=
+  have adj (i u w) : (circulant4 q x y).Adj u w →
+      (circulant4 n (t*x) (t*y)).Adj (v i u) (v i w) :=
     fun h => (blocks_adj ..).mpr ⟨h, rfl⟩
-  have local_col (i) : IsKEcdColoring (circulantFour q x y) 3 (F i) := by
+  have local_col (i) : IsKEcdColoring (circulant4 q x y) 3 (F i) := by
     intro u l
-    have transfer (k : ℕ) (hk : ∃! z, (circulantFour n (t*x) (t*y)).Adj (v i u) z ∧
+    have transfer (k : ℕ) (hk : ∃! z, (circulant4 n (t*x) (t*y)).Adj (v i u) z ∧
         (f s(v i u,z)).val = k) :
-        ∃! w, (circulantFour q x y).Adj u w ∧ (F i s(u,w)).val = k := by
+        ∃! w, (circulant4 q x y).Adj u w ∧ (F i s(u,w)).val = k := by
       obtain ⟨z, ⟨hz, hkz⟩, uniq⟩ := hk
       obtain ⟨⟨w,j⟩, rfl⟩ := (blocks he).surjective z
       obtain ⟨hw, hj⟩ := (blocks_adj ..).mp hz
@@ -57,12 +57,12 @@ theorem circulantFour_multiple_support {n t a b : ℕ} [NeZero n] (ho : Odd n)
     rcases hf (v i u) l with hn | ⟨hl, hr⟩
     · exact Or.inl fun w hw => by rw [fe]; exact hn _ (adj _ _ _ hw)
     · exact Or.inr ⟨transfer _ hl, transfer _ hr⟩
-  let T (i) := classSupport (circulantFour q x y) (F i) c
+  let T (i) := classSupport (circulant4 q x y) (F i) c
   calc
     _ = ∑ _i : Fin t, 4 := by simp [mul_comm]
     _ ≤ ∑ i : Fin t, (T i).card := Finset.sum_le_sum fun i _ =>
-      odd_order_four_regular_threeEcd_support_ge_four hodd
-        (circulantFour_regular hx hxy hy) (local_col i) c
+      odd_order_4_regular_3Ecd_support_ge_4 hodd
+        (circulant4_regular hx hxy hy) (local_col i) c
     _ = (Finset.univ.sigma T).card := (Finset.card_sigma ..).symm
     _ ≤ _ := by
       apply Finset.card_le_card_of_injOn (fun p => v p.1 p.2)
@@ -96,7 +96,7 @@ theorem progressionSteps_ecdIndex {n r t q : ℕ} [NeZero n] (hr : 2 ≤ r)
     ecdIndex H = ((2*r + 1 : ℕ) : ℕ∞) ∧
     ∀ a b : Fin r → ℕ, (∀ i, a i ∈ S ∧ b i ∈ S ∧ a i < b i) →
       Function.Injective a → ∃ i, t ∣ n.gcd ((a i).gcd (b i)) ∧
-        ¬(circulantFour n (a i) (b i)).Connected := by
+        ¬(circulant4 n (a i) (b i)).Connected := by
   let step (j : ℕ) := if j = 0 then 1 else t*j
   let S := progressionSteps r t
   have hpos : 0 < t := by omega
@@ -123,7 +123,7 @@ theorem progressionSteps_ecdIndex {n r t q : ℕ} [NeZero n] (hr : 2 ≤ r)
     bounds, ?_, ?_, ?_⟩
   · have one : 1 ∈ S := mem 0 (by omega)
     have tm : t ∈ S := by simpa [step] using mem 1 (by omega)
-    have hc := (circulantFour_connected_iff_gcd_eq_one (by decide : 0 < 1) ht
+    have hc := (circulant4_connected_iff_gcd_eq_one (by decide : 0 < 1) ht
       (bounds t tm).2).mpr (by simp)
     have sub : ({((1 : ℕ) : ZMod n), (t : ZMod n)} : Finset _) ⊆
         S.image (fun x : ℕ => (x : ZMod n)) := by
@@ -155,7 +155,7 @@ theorem progressionSteps_ecdIndex {n r t q : ℕ} [NeZero n] (hr : 2 ≤ r)
         · exact ⟨_, ⟨2*i.val, by omega, rfl⟩, rfl⟩
         · exact ⟨_, ⟨2*i.val+1, by omega, rfl⟩, rfl⟩
     rw [hset]
-    apply circulant_four_r_paired_blocks_ecdIndex hr ho a b
+    apply circulant_4r_paired_blocks_ecdIndex hr ho a b
     · exact fun i => ⟨(bounds _ (mem (2*i.val) (by omega))).1, mono (Nat.lt_succ_self _),
         (bounds _ (mem (2*i.val+1) (by omega))).2⟩
     · intro i j hij
@@ -182,7 +182,7 @@ theorem progressionSteps_ecdIndex {n r t q : ℕ} [NeZero n] (hr : 2 ≤ r)
       Nat.dvd_gcd ⟨q, he.symm⟩ (Nat.dvd_gcd
         (progressionSteps_multiple ha hk) (progressionSteps_multiple hb (by omega)))
     refine ⟨k, hd, fun hc => ?_⟩
-    rw [(circulantFour_connected_iff_gcd_eq_one hpa hlt (bounds _ hb).2).mp hc] at hd
+    rw [(circulant4_connected_iff_gcd_eq_one hpa hlt (bounds _ hb).2).mp hc] at hd
     exact (Nat.ne_of_gt ht) (Nat.eq_one_of_dvd_one hd)
 
 /-- The cardinality hypothesis of rotation merging (Diko–Mazák, Lemma 21)
@@ -195,10 +195,10 @@ theorem progressionSteps_rotation_obstruction {n r t : ℕ} [NeZero n]
     (hm : ∀ i, a i ∈ progressionSteps r t ∧ b i ∈ progressionSteps r t)
     (hb : ∀ i, 0 < a i ∧ a i < b i ∧ 2 * b i < n)
     (f : Fin r → Sym2 (ZMod n) → Fin 6)
-    (hf : ∀ i, IsKEcdColoring (circulantFour n (a i) (b i)) 3 (f i)) (c : Fin r → Fin 3) :
-    let s (i) := (classSupport (circulantFour n (a i) (b i)) (f i) (c i)).card
+    (hf : ∀ i, IsKEcdColoring (circulant4 n (a i) (b i)) 3 (f i)) (c : Fin r → Fin 3) :
+    let s (i) := (classSupport (circulant4 n (a i) (b i)) (f i) (c i)).card
     ∃ i, n ≤ s i * ∑ j ∈ Finset.univ.filter (fun j : Fin r => j.val < i.val), s j := by
-  let s (i) := (classSupport (circulantFour n (a i) (b i)) (f i) (c i)).card
+  let s (i) := (classSupport (circulant4 n (a i) (b i)) (f i) (c i)).card
   have hc : (Finset.univ.filter fun i => a i = 1).card ≤ 1 := by
     apply Finset.card_le_one.mpr
     intro i hi j hj
@@ -211,7 +211,7 @@ theorem progressionSteps_rotation_obstruction {n r t : ℕ} [NeZero n]
     omega
   have lower (i) (hi : i ∈ T) : 4*t ≤ s i := by
     obtain ⟨hp, hlt, hlt'⟩ := hb i
-    exact circulantFour_multiple_support ho ht
+    exact circulant4_multiple_support ho ht
       (progressionSteps_multiple (hm i).1 (Finset.mem_filter.mp hi).2)
       (progressionSteps_multiple (hm i).2 (by omega)) hp hlt hlt' (hf i) (c i)
   obtain ⟨i,hi,j,hj,hne⟩ := Finset.one_lt_card.mp hT

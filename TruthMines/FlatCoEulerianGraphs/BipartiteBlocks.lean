@@ -15,20 +15,20 @@ over `𝔽₂`, studying Conjecture 4.7 of Shahn Majid, *Quantum Riemannian geom
   between `N(x)` and `N(w)` for nonadjacent vertices `x, w` has positive even degrees, odd pairwise
   codegrees on each side, and equal odd side sizes at least three.
   `exists_bipartiteComponent_of_edge` constructs the component of a bipartite edge, and
-  `IsFlatCoEulerian.exists_two_disjoint_three_components_of_six_active` splits six active right
+  `IsFlatCoEulerian.exists_two_disjoint_3_components_of_6_active` splits six active right
   vertices into two disjoint `3 × 3` components.
 * **Four-line block parity theorem (`oddSquareBlock_subset_zero_or_odd`)**:
   in any odd-square bipartite incidence system, every column subset whose intersection with each
   row has size zero or odd has total size zero or odd.
-* **Canonical local block partition (`localBlock`, `localBlocks`, `localBlockCount`, `distTwo`)**:
+* **Canonical local block partition (`localBlock`, `localBlocks`, `localBlockCount`, `dist2`)**:
   partition properties, odd block sizes (`IsFlatCoEulerian.localBlocks_odd_card`), even block count
   (`IsFlatCoEulerian.even_localBlockCount`), even intersections inside `N(x)`
   (`IsFlatCoEulerian.localBlocks_adj_even_in_nbr`), zero-or-odd intersections with non-neighbours
   (`IsFlatCoEulerian.localBlocks_touch_zero_or_odd`), the singleton / non-bipartite / bipartite-half
   trichotomy (`IsFlatCoEulerian.localBlocks_trichotomy`), the unified all-touching block theorem
-  (`IsFlatCoEulerian.even_card_of_all_distTwo_touch_block`), the universal two-block even-order
-  theorem (`IsFlatCoEulerian.even_card_of_two_localBlocks`), and the four-block lower bound for
-  odd-order graphs (`IsFlatCoEulerian.four_le_localBlockCount_of_odd_card`).
+  (`IsFlatCoEulerian.even_card_of_all_dist2_touch_block`), the universal two-block even-order
+  theorem (`IsFlatCoEulerian.even_card_of_two_localBlocks`), and the 4-block lower bound for
+  odd-order graphs (`IsFlatCoEulerian.localBlockCount_ge_4_of_odd_card`).
 -/
 
 set_option autoImplicit false
@@ -582,7 +582,7 @@ theorem IsFlatCoEulerian.bipartiteComponent_odd_square [Fintype V] [DecidableEq 
 
 /-- If six vertices of `N(w)` have a neighbour in `N(x)` for nonadjacent `x, w` in a flat
 co-Eulerian graph, they split into two disjoint `3 × 3` bipartite components. -/
-theorem IsFlatCoEulerian.exists_two_disjoint_three_components_of_six_active
+theorem IsFlatCoEulerian.exists_two_disjoint_3_components_of_6_active
     [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) {x w : V} (hnadj : ¬ G.Adj x w)
@@ -744,7 +744,7 @@ noncomputable def localBlockCount (G : SimpleGraph V) [DecidableRel G.Adj] (x : 
 
 /-- The set of vertices at distance two from `x` (distinct from `x`, nonadjacent to `x`, and
 sharing at least one common neighbour with `x`). -/
-def distTwo (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) : Finset V :=
+def dist2 (G : SimpleGraph V) [DecidableRel G.Adj] (x : V) : Finset V :=
   Finset.univ.filter (fun w => w ≠ x ∧ ¬ G.Adj x w ∧ (commonNeighbors G x w).Nonempty)
 
 lemma mem_localBlock_self {G : SimpleGraph V} [DecidableRel G.Adj] {x u : V}
@@ -1095,20 +1095,20 @@ private lemma exists_boundary_edge_of_walk {G : SimpleGraph V} {S : Finset V}
 
 /-- Unified All-Touching Block Theorem: if every distance-two vertex from `x` has a neighbour in a
 single canonical local block `P` of `x` in a connected Eulerian flat co-Eulerian graph, then every
-vertex distinct from and nonadjacent to `x` lies at distance two from `x`, `distTwo G x` has odd
+vertex distinct from and nonadjacent to `x` lies at distance two from `x`, `dist2 G x` has odd
 cardinality, and the graph has even order. -/
-theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
+theorem IsFlatCoEulerian.even_card_of_all_dist2_touch_block
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     {x : V} {P : Finset V} (hP : P ∈ localBlocks G x)
-    (htouch : ∀ w ∈ distTwo G x, (P.filter (G.Adj w)).Nonempty) :
-    (∀ z : V, z ≠ x → ¬ G.Adj x z → z ∈ distTwo G x) ∧
-    Odd (distTwo G x).card ∧
+    (htouch : ∀ w ∈ dist2 G x, (P.filter (G.Adj w)).Nonempty) :
+    (∀ z : V, z ≠ x → ¬ G.Adj x z → z ∈ dist2 G x) ∧
+    Odd (dist2 G x).card ∧
     Even (Fintype.card V) := by
-  have hall_distTwo : ∀ z : V, z ≠ x → ¬ G.Adj x z → z ∈ distTwo G x := by
+  have hall_distTwo : ∀ z : V, z ≠ x → ¬ G.Adj x z → z ∈ dist2 G x := by
     intro z hzx hxz
     by_contra hz_not
-    let ball : Finset V := insert x (G.neighborFinset x ∪ distTwo G x)
+    let ball : Finset V := insert x (G.neighborFinset x ∪ dist2 G x)
     have hx_ball : x ∈ ball := Finset.mem_insert_self x _
     have hz_ball : z ∉ ball := by
       simp only [ball, Finset.mem_insert, Finset.mem_union, SimpleGraph.mem_neighborFinset]
@@ -1122,13 +1122,13 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
     have hxb : ¬ G.Adj x b := fun h =>
       hb_ball (Finset.mem_insert_of_mem (Finset.mem_union_left _
         ((SimpleGraph.mem_neighborFinset G x b).mpr h)))
-    have hb_not_distTwo : b ∉ distTwo G x := fun h =>
+    have hb_not_distTwo : b ∉ dist2 G x := fun h =>
       hb_ball (Finset.mem_insert_of_mem (Finset.mem_union_right _ h))
     have hb_no_comm : ∀ y : V, ¬ (G.Adj x y ∧ G.Adj b y) := by
       intro y ⟨hxy, hby⟩
       exact hb_not_distTwo (Finset.mem_filter.mpr
         ⟨Finset.mem_univ b, hbx, hxb, ⟨y, mem_commonNeighbors.mpr ⟨hxy, hby⟩⟩⟩)
-    have ha_distTwo : a ∈ distTwo G x := by
+    have ha_distTwo : a ∈ dist2 G x := by
       simp only [ball, Finset.mem_insert, Finset.mem_union, SimpleGraph.mem_neighborFinset] at ha_ball
       rcases ha_ball with rfl | hxa | ha_mem
       · exact (hxb hab).elim
@@ -1140,7 +1140,7 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
     have ha_nbr : a ∈ G.neighborFinset b := (SimpleGraph.mem_neighborFinset G b a).mpr hab.symm
     obtain ⟨L, R, hcomp, _, _⟩ := exists_bipartiteComponent_of_edge hxb hu_nbr ha_nbr hau.symm
     have hsq := hflat.bipartiteComponent_odd_square hxb hcomp
-    have hR_sub : R ⊆ distTwo G x := by
+    have hR_sub : R ⊆ dist2 G x := by
       intro w hwR
       have hbw : G.Adj b w := (SimpleGraph.mem_neighborFinset G b w).mp (hcomp.2.1 hwR)
       have hwx : w ≠ x := fun h => hxb (h ▸ hbw.symm)
@@ -1155,7 +1155,7 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
       have hinner : ∀ w ∈ R,
           (∑ y ∈ P ∩ L, if G.Adj y w then (1 : ZMod 2) else 0) = 1 := by
         intro w hwR
-        have hw_distTwo : w ∈ distTwo G x := hR_sub hwR
+        have hw_distTwo : w ∈ dist2 G x := hR_sub hwR
         rcases Finset.mem_filter.mp hw_distTwo with ⟨_, hwx, hxw, _⟩
         have hfeq : (P ∩ L).filter (fun y => G.Adj y w) = P.filter (G.Adj w) := by
           ext y
@@ -1184,7 +1184,7 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
       rw [Finset.sum_congr rfl hinner, Finset.sum_const_zero]
     rw [hsum_L] at hsum_R
     exact absurd hsum_R (by decide)
-  -- Show `Odd (distTwo G x).card` using `A^2 = 0` on the indicator vector of `P`.
+  -- Show `Odd (dist2 G x).card` using `A^2 = 0` on the indicator vector of `P`.
   let indP : V → ZMod 2 := fun u => if u ∈ P then 1 else 0
   let vecP : V → ZMod 2 := (adjMatrixZ2 G).mulVec indP
   have hdot_zero : dotProduct vecP vecP = 0 := by
@@ -1228,7 +1228,7 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
     congr 2
     ext u
     simp
-  have hvecP_eq : ∀ v : V, vecP v = if v = x ∨ v ∈ distTwo G x then 1 else 0 := by
+  have hvecP_eq : ∀ v : V, vecP v = if v = x ∨ v ∈ dist2 G x then 1 else 0 := by
     intro v
     rw [hvecP_val]
     by_cases hvx : v = x
@@ -1241,11 +1241,11 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
       rw [hfilt, if_pos (Or.inl rfl)]
       exact (odd_iff_natCast_zmod2_eq_one _).mp (hflat.localBlocks_odd_card hP)
     · by_cases hxv : G.Adj x v
-      · have hv_not_distTwo : v ∉ distTwo G x := by simp [distTwo, hxv]
+      · have hv_not_distTwo : v ∉ dist2 G x := by simp [dist2, hxv]
         rw [if_neg (by tauto)]
         exact (even_iff_natCast_zmod2_eq_zero _).mp
           (hflat.localBlocks_adj_even_in_nbr hP ((SimpleGraph.mem_neighborFinset G x v).mpr hxv))
-      · have hv_distTwo : v ∈ distTwo G x := hall_distTwo v hvx hxv
+      · have hv_distTwo : v ∈ dist2 G x := hall_distTwo v hvx hxv
         rw [if_pos (Or.inr hv_distTwo)]
         have hpos : (P.filter (G.Adj v)).card ≠ 0 := Finset.card_ne_zero.mpr (htouch v hv_distTwo)
         have hodd_v := (hflat.localBlocks_touch_zero_or_odd hvx hxv hP).resolve_left hpos
@@ -1253,20 +1253,20 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
   have hdot_sum : dotProduct vecP vecP = ∑ v : V, vecP v := by
     simp only [dotProduct]
     exact Finset.sum_congr rfl fun v _ => zmod2_mul_self (vecP v)
-  have hx_not_distTwo : x ∉ distTwo G x := by simp [distTwo]
-  have hsum_val : (∑ v : V, vecP v) = 1 + ((distTwo G x).card : ZMod 2) := by
+  have hx_not_distTwo : x ∉ dist2 G x := by simp [dist2]
+  have hsum_val : (∑ v : V, vecP v) = 1 + ((dist2 G x).card : ZMod 2) := by
     simp_rw [hvecP_eq]
     rw [Finset.sum_boole]
-    have hfilt : Finset.univ.filter (fun v : V => v = x ∨ v ∈ distTwo G x) =
-        insert x (distTwo G x) := by
+    have hfilt : Finset.univ.filter (fun v : V => v = x ∨ v ∈ dist2 G x) =
+        insert x (dist2 G x) := by
       ext v
       simp
     rw [hfilt, Finset.card_insert_of_notMem hx_not_distTwo, Nat.cast_add, Nat.cast_one, add_comm]
-  have hdistTwo_odd : Odd (distTwo G x).card := by
+  have hdistTwo_odd : Odd (dist2 G x).card := by
     rw [hdot_sum, hsum_val, add_comm] at hdot_zero
     exact (odd_iff_natCast_zmod2_eq_one _).mpr ((zmod2_one_add_eq_zero_iff _).mp hdot_zero)
-  -- Partition `Finset.univ` into `{x}`, `G.neighborFinset x`, and `distTwo G x`.
-  have huniv_eq : (Finset.univ : Finset V) = insert x (G.neighborFinset x ∪ distTwo G x) := by
+  -- Partition `Finset.univ` into `{x}`, `G.neighborFinset x`, and `dist2 G x`.
+  have huniv_eq : (Finset.univ : Finset V) = insert x (G.neighborFinset x ∪ dist2 G x) := by
     ext v
     simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_union, SimpleGraph.mem_neighborFinset,
       true_iff]
@@ -1275,13 +1275,13 @@ theorem IsFlatCoEulerian.even_card_of_all_distTwo_touch_block
     · by_cases hxv : G.Adj x v
       · exact Or.inr (Or.inl hxv)
       · exact Or.inr (Or.inr (hall_distTwo v hvx hxv))
-  have hx_not_union : x ∉ G.neighborFinset x ∪ distTwo G x := by
-    simp [distTwo]
-  have hdisj_nbr_distTwo : Disjoint (G.neighborFinset x) (distTwo G x) := by
+  have hx_not_union : x ∉ G.neighborFinset x ∪ dist2 G x := by
+    simp [dist2]
+  have hdisj_nbr_distTwo : Disjoint (G.neighborFinset x) (dist2 G x) := by
     rw [Finset.disjoint_left]
     intro v hv_nbr hv_distTwo
     exact (Finset.mem_filter.mp hv_distTwo).2.2.1 ((SimpleGraph.mem_neighborFinset G x v).mp hv_nbr)
-  have hcard_V : Fintype.card V = 1 + (G.neighborFinset x).card + (distTwo G x).card := by
+  have hcard_V : Fintype.card V = 1 + (G.neighborFinset x).card + (dist2 G x).card := by
     rw [← Finset.card_univ, huniv_eq, Finset.card_insert_of_notMem hx_not_union,
       Finset.card_union_of_disjoint hdisj_nbr_distTwo]
     omega
@@ -1307,7 +1307,7 @@ theorem IsFlatCoEulerian.even_card_of_two_localBlocks
     have hbi := localBlocks_biUnion G x
     rw [hpair] at hbi
     simpa only [Finset.biUnion_insert, Finset.singleton_biUnion, id_eq] using hbi
-  have htouch : ∀ w ∈ distTwo G x, (firstBlock.filter (G.Adj w)).Nonempty := by
+  have htouch : ∀ w ∈ dist2 G x, (firstBlock.filter (G.Adj w)).Nonempty := by
     intro w hw
     rcases Finset.mem_filter.mp hw with ⟨_, hwx, hxw, hcomm_ne⟩
     have hcomm_eq : commonNeighbors G x w =
@@ -1341,18 +1341,18 @@ theorem IsFlatCoEulerian.even_card_of_two_localBlocks
     rcases hsecond_par with hZero | hodd
     · omega
     · exact not_odd_of_even_nat hcomm_even hodd
-  exact (hflat.even_card_of_all_distTwo_touch_block hconn heul hfirst_mem htouch).2.2
+  exact (hflat.even_card_of_all_dist2_touch_block hconn heul hfirst_mem htouch).2.2
 
 /-- Every vertex in a connected odd-order flat co-Eulerian graph of order at least three has at
 least four canonical local blocks. -/
-theorem IsFlatCoEulerian.four_le_localBlockCount_of_odd_card
+theorem IsFlatCoEulerian.localBlockCount_ge_4_of_odd_card
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G)
     (hodd : Odd (Fintype.card V)) (hcard : 3 ≤ Fintype.card V) (x : V) :
     4 ≤ localBlockCount G x := by
   obtain ⟨r, hreg, hr_pos⟩ := hflat.exists_regular_degree hconn (by omega)
   have heul : IsEulerian G :=
-    (hflat.odd_order_eulerian_and_four_dvd hconn hodd hcard hreg).1
+    (hflat.odd_order_eulerian_and_4_dvd hconn hodd hcard hreg).1
   have heven_cnt : Even (localBlockCount G x) := hflat.even_localBlockCount (heul x)
   have hpos : 0 < localBlockCount G x := by
     have hdeg_pos : 0 < (G.neighborFinset x).card := by

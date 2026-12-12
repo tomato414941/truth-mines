@@ -5,7 +5,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
-# Exact Integer Four-Vertex Flag-Algebra Certificate for `c₃ = 43299 / 125000`
+# Exact Integer 4-Vertex Flag-Algebra Certificate for `c₃ = 43299 / 125000`
 
 Kernel-checked finite certificate over all `3⁶ = 729` labeled oriented graphs on four vertices
 establishing the pointwise upper bound and monotonicity inequality behind the unconditional
@@ -284,7 +284,7 @@ private theorem tupleTerms_congr {adj₁ adj₂ : Nat → Nat → Bool}
 
 /-- For every loopless, digon-free, triangle-free oriented graph `adj` on `Fin 4`, the scaled
 certificate value at `c⋆ = 43299 / 125000` is at most `-15312500000000` and the `c₀`-slope is `≤ 0`. -/
-theorem flag_certificate_bound_of_threeFree4 (adj : Fin 4 → Fin 4 → Bool)
+theorem flag_certificate_bound_of_3Free_fin4 (adj : Fin 4 → Fin 4 → Bool)
     (hloop : ∀ i, adj i i = false)
     (hdig : ∀ i j, adj i j = true → adj j i = false)
     (htri : ∀ a b c, adj a b = true → adj b c = true → adj c a = false) :

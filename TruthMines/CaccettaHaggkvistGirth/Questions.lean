@@ -32,7 +32,7 @@ Every finite `3`-free digraph `D` admits a finite arc set `X` making `D \ X` acy
 @[open_question, search_keys "Chudnovsky Seymour Sullivan" "feedback arc set" "2063/2500" "nonedges 3-free digraph" "Chen Karson Liu Shen"]
 def HarmonicFeedbackArcNonedgeBound : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
-    D.IsThreeFree →
+    D.Is3Free →
     (∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧
       2500 * X.card ≤ 2063 * D.nonedgeCount) ∧
@@ -42,14 +42,14 @@ def HarmonicFeedbackArcNonedgeBound : Prop :=
         2500 * X.card < 2063 * D.nonedgeCount)
 
 /-- Proof of `HarmonicFeedbackArcNonedgeBound` from
-`Digraph.exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_le_twoThousandSixtyThree_mul_nonedgeCount`
+`Digraph.exists_acyclic_deleteEdges_2500_mul_card_le_2063_mul_nonedgeCount`
 and its strict counterpart. -/
 theorem harmonicFeedbackArcNonedgeBound_proved :
     HarmonicFeedbackArcNonedgeBound := by
   intro V _ _ D _ h3f
   exact
-    ⟨D.exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_le_twoThousandSixtyThree_mul_nonedgeCount h3f,
-     D.exists_acyclic_deleteEdges_twoThousandFiveHundred_mul_card_lt_twoThousandSixtyThree_mul_nonedgeCount h3f⟩
+    ⟨D.exists_acyclic_deleteEdges_2500_mul_card_le_2063_mul_nonedgeCount h3f,
+     D.exists_acyclic_deleteEdges_2500_mul_card_lt_2063_mul_nonedgeCount h3f⟩
 
 /-- **Minimum Out-Degree Nonedge Bound for `3`-Free Digraphs (`1250 δ (δ + 1) ≤ 2063 γ(D)`)**:
 Every nonempty finite `3`-free digraph `D` with minimum out-degree at least `δ` satisfies
@@ -58,7 +58,7 @@ Every nonempty finite `3`-free digraph `D` with minimum out-degree at least `δ`
 def HarmonicMinOutDegreeNonedgeBound : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] [Nonempty V]
     (D : Digraph V) [DecidableRel D.Adj] {δ : ℕ},
-    D.IsThreeFree → D.HasMinOutDegree δ →
+    D.Is3Free → D.HasMinOutDegree δ →
     2500 * (δ * (δ + 1)) ≤ 2063 * D.orderedNonedges
 
 /-- Proof of `HarmonicMinOutDegreeNonedgeBound`. -/
@@ -66,7 +66,7 @@ theorem harmonicMinOutDegreeNonedgeBound_proved :
     HarmonicMinOutDegreeNonedgeBound := by
   intro V _ _ _ D _ _ h3f hmin
   exact
-    D.twoThousandFiveHundred_mul_minOutDegree_mul_succ_le_twoThousandSixtyThree_mul_orderedNonedges h3f hmin
+    D.minOutDegree_mul_succ_bound_2063_div_2500 h3f hmin
 
 /-! ## Open next questions in the vein -/
 
@@ -76,7 +76,7 @@ Does every finite `3`-free digraph `D` admit a feedback arc set `X` of size at m
 @[open_question, search_keys "Chudnovsky Seymour Sullivan conjecture" "beta <= gamma / 2" "feedback arc set missing edges" "triangle-free oriented graph"]
 def ChudnovskySeymourSullivanHalfNonedgeConjecture : Prop :=
   ∀ {V : Type} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
-    D.IsThreeFree →
+    D.Is3Free →
     ∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧
       2 * X.card ≤ D.nonedgeCount
@@ -87,7 +87,7 @@ Does every nonempty finite `3`-free digraph `D` have a vertex of out-degree stri
 @[open_question, search_keys "Caccetta Haggkvist conjecture" "directed triangle out-degree n/3" "directed girth 3" "3-free digraph minimum out-degree"]
 def CaccettaHaggkvistDirectedTriangleConjecture : Prop :=
   ∀ {V : Type} [Fintype V] [Nonempty V] (D : Digraph V) [DecidableRel D.Adj],
-    D.IsThreeFree →
+    D.Is3Free →
     ∃ u : V, 3 * D.outDegree u < Fintype.card V
 
 end TruthMines.CaccettaHaggkvistGirth

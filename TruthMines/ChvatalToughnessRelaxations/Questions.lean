@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.ChvatalToughnessRelaxations.ToughnessAndTwoFactorBarrier
+import TruthMines.ChvatalToughnessRelaxations.ToughnessAnd2FactorBarrier
 import TruthMines.ChvatalToughnessRelaxations.LaminarCutChordalTransfer
 import TruthMines.ChvatalToughnessRelaxations.SpanningTreePolytopeAndResistance
 import TruthMines.ChvatalToughnessRelaxations.TightPartitionSubmodularEngine
@@ -46,10 +46,10 @@ def ChordalThirteenEighthsMinusEpsToughNonRNTheorem : Prop :=
       (∀ f : EdgeWeight (twinSunJoinGraph l (4 * l + 5)),
         ¬ IsFractionalHamiltonianCycle f)
 
-theorem chordalThirteenEighthsMinusEpsToughNonRNTheorem_proved :
+theorem chordal13Over8MinusEpsToughNonRNTheorem_proved :
     ChordalThirteenEighthsMinusEpsToughNonRNTheorem := by
   intro ε hε
-  obtain ⟨l, hl2, hchord, htough, hnoRN⟩ := chordal_thirteen_eighths_minus_eps_tough_non_RN hε
+  obtain ⟨l, hl2, hchord, htough, hnoRN⟩ := chordal_13_div_8_minus_eps_tough_non_RN hε
   exact ⟨l, hl2, hchord, htough, hnoRN,
     (not_isFractionalHamiltonianCycle_twinSunJoinGraph (l := l) (by omega)).2⟩
 
@@ -67,7 +67,7 @@ def MultiPortSunJoinThirteenEighthsCeilingObstruction : Prop :=
         ¬ IsTough ((3 : ℝ) / 2 + 1 / (8 * (sp : ℝ))) (multiPortSunJoinGraph p r sp l m) ∧
         ¬ IsTough ((13 : ℝ) / 8) (multiPortSunJoinGraph p r sp l m)
 
-theorem multiPortSunJoinThirteenEighthsCeilingObstruction_proved :
+theorem multiPortSunJoin13Over8CeilingObstruction_proved :
     MultiPortSunJoinThirteenEighthsCeilingObstruction := by
   intro p r sp l m hsp_pos hsp_lt hr hm hl
   obtain ⟨h1, h2⟩ := multiPortSunJoin_toughness_ceiling_obstruction hsp_pos hsp_lt hr hm hl

@@ -5,7 +5,7 @@ import TruthMines.FlatCoEulerianGraphs.BipartiteBlocks
 import TruthMines.FlatCoEulerianGraphs.RankBounds
 
 /-!
-# Elimination of Eight-Regular Odd-Order Flat Co-Eulerian Graphs Below Order 29
+# Elimination of 8-Regular Odd-Order Flat Co-Eulerian Graphs Below Order 29
 
 This module proves that no connected `8`-regular flat co-Eulerian graph of odd order `3 ≤ |V| < 29`
 exists (advancing Conjecture 4.7 of Shahn Majid, *Quantum Riemannian geometries on graphs over
@@ -13,15 +13,15 @@ exists (advancing Conjecture 4.7 of Shahn Majid, *Quantum Riemannian geometries 
 
 Under `|V| ≤ 27` and degree `8`, the rank-nullity bound forces the canonical local block count at
 every vertex `x` to be either `6` or `4`:
-* Six blocks (`degreeEight_not_six_localBlocks`): the block sizes are `{3, 1, 1, 1, 1, 1}`,
+* Six blocks (`degree8_not_6_localBlocks`): the block sizes are `{3, 1, 1, 1, 1, 1}`,
   producing three cross-compatible orthonormal bases and at most three nonzero even vectors in
-  `𝔽₂⁵` whose total Hamming weight is at most `31` by `f2_five_orthonormal_edge_sum_le_thirty_one`,
+  `𝔽₂⁵` whose total Hamming weight is at most `31` by `f2_pow_5_orthonormal_edge_sum_le_31`,
   contradicting the double count `5 * 7 = 35`.
-* Four blocks of sizes `{3, 3, 1, 1}` (`degreeEight_not_three_three_one_one`): injectivity into the
+* Four blocks of sizes `{3, 3, 1, 1}` (`degree8_not_3_3_1_1`): injectivity into the
   `3 × 3` product of the two triple blocks bounds shared-block distance-two vertices by `9`, forcing
-  `|distTwo G x| ≥ 21` and `|V| ≥ 30 > 27`.
-* Four blocks of sizes `{5, 1, 1, 1}` (`degreeEight_not_five_one_one_one`): whether the `5`-block is
-  `K_5` or a bowtie (bounded via `bowtie_triple_subset_card_le_four`), no distance-two vertex touches
+  `|dist2 G x| ≥ 21` and `|V| ≥ 30 > 27`.
+* Four blocks of sizes `{5, 1, 1, 1}` (`degree8_not_5_1_1_1`): whether the `5`-block is
+  `K_5` or a bowtie (bounded via `bowtie_triple_subset_card_le_4`), no distance-two vertex touches
   all four blocks, forcing `|V| = 27` and two disjoint triangles in the auxiliary codegree-two graph
   on `N(x)`, contradicting `no_two_disjoint_triangles_of_independent_and_nonedge`.
 -/
@@ -32,7 +32,7 @@ namespace FlatCoEulerianGraphs
 
 open SimpleGraph
 
-section DistanceTwoAccounting
+section Distance2Accounting
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -53,7 +53,7 @@ private lemma card_univ_filter_coe {α : Type*} [DecidableEq α]
     rcases Finset.mem_filter.mp hv with ⟨hvS, hpv⟩
     exact ⟨⟨v, hvS⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpv⟩, rfl⟩
 
-private lemma card_eq_three_decomp {α : Type*} [DecidableEq α] {S : Finset α} (h : S.card = 3) :
+private lemma card_eq_3_decomp {α : Type*} [DecidableEq α] {S : Finset α} (h : S.card = 3) :
     ∃ a b c : α, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ S = {a, b, c} := by
   obtain ⟨a, ha⟩ := Finset.card_pos.mp (by omega : 0 < S.card)
   have herase : (S.erase a).card = 2 := by
@@ -66,26 +66,26 @@ private lemma card_eq_three_decomp {α : Type*} [DecidableEq α] {S : Finset α}
   refine ⟨a, b, c, hab, hac, hbc, ?_⟩
   rw [← Finset.insert_erase ha, hpair]
 
-private lemma card_distTwo_add_deg_add_one_le {G : SimpleGraph V} [DecidableRel G.Adj] (x : V) :
-    1 + (G.neighborFinset x).card + (distTwo G x).card ≤ Fintype.card V := by
-  have hx_not : x ∉ G.neighborFinset x ∪ distTwo G x := by
-    simp [distTwo]
-  have hdisj : Disjoint (G.neighborFinset x) (distTwo G x) := by
+private lemma card_dist2_add_deg_add_1_le {G : SimpleGraph V} [DecidableRel G.Adj] (x : V) :
+    1 + (G.neighborFinset x).card + (dist2 G x).card ≤ Fintype.card V := by
+  have hx_not : x ∉ G.neighborFinset x ∪ dist2 G x := by
+    simp [dist2]
+  have hdisj : Disjoint (G.neighborFinset x) (dist2 G x) := by
     refine Finset.disjoint_left.mpr fun w hw_nbr hw_dist => ?_
     exact (Finset.mem_filter.mp hw_dist).2.2.1 ((SimpleGraph.mem_neighborFinset G x w).mp hw_nbr)
-  have hle := Finset.card_le_univ (insert x (G.neighborFinset x ∪ distTwo G x))
+  have hle := Finset.card_le_univ (insert x (G.neighborFinset x ∪ dist2 G x))
   rw [Finset.card_insert_of_notMem hx_not, Finset.card_union_of_disjoint hdisj] at hle
   omega
 
-private lemma card_distTwo_add_deg_add_one_eq {G : SimpleGraph V} [DecidableRel G.Adj] {x : V}
-    (hall : ∀ w : V, w ≠ x → ¬ G.Adj x w → w ∈ distTwo G x) :
-    1 + (G.neighborFinset x).card + (distTwo G x).card = Fintype.card V := by
-  have hx_not : x ∉ G.neighborFinset x ∪ distTwo G x := by
-    simp [distTwo]
-  have hdisj : Disjoint (G.neighborFinset x) (distTwo G x) := by
+private lemma card_dist2_add_deg_add_1_eq {G : SimpleGraph V} [DecidableRel G.Adj] {x : V}
+    (hall : ∀ w : V, w ≠ x → ¬ G.Adj x w → w ∈ dist2 G x) :
+    1 + (G.neighborFinset x).card + (dist2 G x).card = Fintype.card V := by
+  have hx_not : x ∉ G.neighborFinset x ∪ dist2 G x := by
+    simp [dist2]
+  have hdisj : Disjoint (G.neighborFinset x) (dist2 G x) := by
     refine Finset.disjoint_left.mpr fun w hw_nbr hw_dist => ?_
     exact (Finset.mem_filter.mp hw_dist).2.2.1 ((SimpleGraph.mem_neighborFinset G x w).mp hw_nbr)
-  have huniv : insert x (G.neighborFinset x ∪ distTwo G x) = Finset.univ := by
+  have huniv : insert x (G.neighborFinset x ∪ dist2 G x) = Finset.univ := by
     ext w
     simp only [Finset.mem_insert, Finset.mem_union, SimpleGraph.mem_neighborFinset, Finset.mem_univ,
       iff_true]
@@ -99,20 +99,20 @@ private lemma card_distTwo_add_deg_add_one_eq {G : SimpleGraph V} [DecidableRel 
     Finset.card_univ] at hcard
   omega
 
-private lemma mem_distTwo_of_card_eq {G : SimpleGraph V} [DecidableRel G.Adj] {x : V}
-    (hcard : 1 + (G.neighborFinset x).card + (distTwo G x).card = Fintype.card V) :
-    ∀ w : V, w ≠ x → ¬ G.Adj x w → w ∈ distTwo G x := by
-  have hx_not : x ∉ G.neighborFinset x ∪ distTwo G x := by
-    simp [distTwo]
-  have hdisj : Disjoint (G.neighborFinset x) (distTwo G x) := by
+private lemma mem_dist2_of_card_eq {G : SimpleGraph V} [DecidableRel G.Adj] {x : V}
+    (hcard : 1 + (G.neighborFinset x).card + (dist2 G x).card = Fintype.card V) :
+    ∀ w : V, w ≠ x → ¬ G.Adj x w → w ∈ dist2 G x := by
+  have hx_not : x ∉ G.neighborFinset x ∪ dist2 G x := by
+    simp [dist2]
+  have hdisj : Disjoint (G.neighborFinset x) (dist2 G x) := by
     refine Finset.disjoint_left.mpr fun w hw_nbr hw_dist => ?_
     exact (Finset.mem_filter.mp hw_dist).2.2.1 ((SimpleGraph.mem_neighborFinset G x w).mp hw_nbr)
-  have huniv : insert x (G.neighborFinset x ∪ distTwo G x) = Finset.univ := by
+  have huniv : insert x (G.neighborFinset x ∪ dist2 G x) = Finset.univ := by
     refine Finset.eq_of_subset_of_card_le (Finset.subset_univ _) ?_
     rw [Finset.card_insert_of_notMem hx_not, Finset.card_union_of_disjoint hdisj, Finset.card_univ]
     omega
   intro w hwx hxw
-  have hw_mem : w ∈ insert x (G.neighborFinset x ∪ distTwo G x) := by
+  have hw_mem : w ∈ insert x (G.neighborFinset x ∪ dist2 G x) := by
     rw [huniv]
     exact Finset.mem_univ w
   simp only [Finset.mem_insert, Finset.mem_union, SimpleGraph.mem_neighborFinset] at hw_mem
@@ -124,11 +124,11 @@ private lemma mem_distTwo_of_card_eq {G : SimpleGraph V} [DecidableRel G.Adj] {x
 private lemma neighborFinset_card_split {G : SimpleGraph V} [DecidableRel G.Adj] {x u : V}
     (hu : u ∈ G.neighborFinset x) :
     (G.neighborFinset u).card =
-      1 + ((G.neighborFinset x).filter (G.Adj u)).card + ((distTwo G x).filter (G.Adj u)).card := by
+      1 + ((G.neighborFinset x).filter (G.Adj u)).card + ((dist2 G x).filter (G.Adj u)).card := by
   have hxu : G.Adj x u := (SimpleGraph.mem_neighborFinset G x u).mp hu
   have heq :
       G.neighborFinset u =
-        insert x (((G.neighborFinset x).filter (G.Adj u)) ∪ ((distTwo G x).filter (G.Adj u))) := by
+        insert x (((G.neighborFinset x).filter (G.Adj u)) ∪ ((dist2 G x).filter (G.Adj u))) := by
     ext w
     simp only [SimpleGraph.mem_neighborFinset, Finset.mem_insert, Finset.mem_union,
       Finset.mem_filter]
@@ -146,10 +146,10 @@ private lemma neighborFinset_card_split {G : SimpleGraph V} [DecidableRel G.Adj]
       · exact huw
       · exact huw
   have hx_not :
-      x ∉ ((G.neighborFinset x).filter (G.Adj u)) ∪ ((distTwo G x).filter (G.Adj u)) := by
-    simp [distTwo]
+      x ∉ ((G.neighborFinset x).filter (G.Adj u)) ∪ ((dist2 G x).filter (G.Adj u)) := by
+    simp [dist2]
   have hdisj :
-      Disjoint ((G.neighborFinset x).filter (G.Adj u)) ((distTwo G x).filter (G.Adj u)) := by
+      Disjoint ((G.neighborFinset x).filter (G.Adj u)) ((dist2 G x).filter (G.Adj u)) := by
     refine Finset.disjoint_left.mpr fun w hw_nbr hw_dist => ?_
     exact (Finset.mem_filter.mp (Finset.mem_filter.mp hw_dist).1).2.2.1
       ((SimpleGraph.mem_neighborFinset G x w).mp (Finset.mem_filter.mp hw_nbr).1)
@@ -287,10 +287,10 @@ private lemma four_indicator_partition_cards {α : Type*} (S : Finset α)
     exact Finset.sum_congr rfl fun w hw =>
       (four_prop_even_pos_identities (pA w) (pB w) (pC w) (pD w) (hpar w hw)).2.2.2.2.2.2.2
 
-private lemma card_distTwo_filter_adj_of_isolated {G : SimpleGraph V} [DecidableRel G.Adj]
+private lemma card_dist2_filter_adj_of_isolated {G : SimpleGraph V} [DecidableRel G.Adj]
     {x s : V} (hreg : G.IsRegularOfDegree 8) (hs : s ∈ G.neighborFinset x)
     (hiso : ∀ v ∈ G.neighborFinset x, ¬ G.Adj s v) :
-    ((distTwo G x).filter (G.Adj s)).card = 7 := by
+    ((dist2 G x).filter (G.Adj s)).card = 7 := by
   have hsplit := neighborFinset_card_split hs
   have hdeg : (G.neighborFinset s).card = 8 := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg s]
@@ -309,11 +309,11 @@ private lemma singleton_localBlock_isolated {G : SimpleGraph V} [DecidableRel G.
   · simp at hge
   · simp at hge
 
-private lemma card_three_localBlock_props {G : SimpleGraph V} [DecidableRel G.Adj]
+private lemma card_3_localBlock_props {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) (hreg : G.IsRegularOfDegree 8)
     {x : V} {P : Finset V} (hP : P ∈ localBlocks G x) (hPcard : P.card = 3) :
-    (∀ u ∈ P, ((distTwo G x).filter (G.Adj u)).card = 5) ∧
-    (∀ w ∈ distTwo G x, (P.filter (G.Adj w)).card ≤ 1) := by
+    (∀ u ∈ P, ((dist2 G x).filter (G.Adj u)).card = 5) ∧
+    (∀ w ∈ dist2 G x, (P.filter (G.Adj w)).card ≤ 1) := by
   rcases hflat.localBlocks_trichotomy hP with ⟨hone, _⟩ | ⟨_, _, hclosed, hoddSq⟩ |
       ⟨_, _, Q, hQ, _, hdisj, hPQcard, hPQ, hQP, hbip⟩
   · omega
@@ -330,21 +330,21 @@ private lemma card_three_localBlock_props {G : SimpleGraph V} [DecidableRel G.Ad
           fun ⟨hv, huv⟩ => ⟨localBlocks_subset_neighborFinset hP hv, huv⟩⟩
       have hdeg_in : (P.filter (G.Adj u)).card = 2 := by
         rw [← card_univ_filter_coe P (G.Adj u)]
-        exact oddSquareGraph_card_three_deg hFcard hoddSq ⟨u, huP⟩
+        exact oddSquareGraph_card_3_deg hFcard hoddSq ⟨u, huP⟩
       have hsplit := neighborFinset_card_split hu_nbr
       rw [hdeg_u, hfilt, hdeg_in] at hsplit
       omega
     · intro w hw
       rcases Finset.mem_filter.mp hw with ⟨_, hwx, hxw, _⟩
       have hT := hflat.localBlock_nonBipartite_isTripleOddSubset hwx hxw hP hclosed
-      have hcomp := oddSquareGraph_card_three_complete hFcard hoddSq
+      have hcomp := oddSquareGraph_card_3_complete hFcard hoddSq
       have hle := tripleOddSubset_complete_card_le_one
         (by omega : 3 ≤ Fintype.card P) (by rw [hFcard]; exact ⟨1, rfl⟩)
         (fun u => G.loopless.irrefl u.1) hcomp hT
       rwa [card_univ_filter_coe P (G.Adj w)] at hle
   · have hP_fcard : Fintype.card P = 3 := by rw [Fintype.card_coe, hPcard]
     have hQ_fcard : Fintype.card Q = 3 := by rw [Fintype.card_coe]; omega
-    have hdeg_two := (oddSquareBipartite_card_three_deg_two hP_fcard hQ_fcard hbip).1
+    have hdeg_two := (oddSquareBipartite_card_3_deg_2 hP_fcard hQ_fcard hbip).1
     refine ⟨?_, ?_⟩
     · intro u huP
       have hu_nbr : u ∈ G.neighborFinset x := localBlocks_subset_neighborFinset hP huP
@@ -384,7 +384,7 @@ private lemma card_three_localBlock_props {G : SimpleGraph V} [DecidableRel G.Ad
       rcases Finset.mem_filter.mp hw with ⟨_, hwx, hxw, _⟩
       have hrow := hflat.localBlock_bipartite_row_zero_or_odd hwx hxw hQ hP
         (fun v hv u hu hvu => hQP v hv u hu hvu.symm)
-      have hle := (oddSquareBipartite_card_three_deg_two hQ_fcard hP_fcard hbipRev).2.2
+      have hle := (oddSquareBipartite_card_3_deg_2 hQ_fcard hP_fcard hbipRev).2.2
         (Finset.univ.filter fun u : P => G.Adj w u.1) hrow
       rwa [card_univ_filter_coe P (G.Adj w)] at hle
 
@@ -401,7 +401,7 @@ private lemma commonNeighbors_eq_biUnion_blocks {G : SimpleGraph V} [DecidableRe
     exact ⟨(SimpleGraph.mem_neighborFinset G x u).mp (localBlocks_subset_neighborFinset hP huP), hwu⟩
 
 private lemma even_card_touched_blocks {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hflat : IsFlatCoEulerian G) {x w : V} (hw : w ∈ distTwo G x) :
+    (hflat : IsFlatCoEulerian G) {x w : V} (hw : w ∈ dist2 G x) :
     Even ((localBlocks G x).filter (fun P => (P.filter (G.Adj w)).Nonempty)).card := by
   rcases Finset.mem_filter.mp hw with ⟨_, hwx, hxw, _⟩
   rw [even_iff_natCast_zmod2_eq_zero]
@@ -432,7 +432,7 @@ private lemma even_card_touched_blocks {G : SimpleGraph V} [DecidableRel G.Adj]
   rw [Finset.sum_congr rfl hterm, Finset.sum_boole] at hcast
   exact hcast.symm
 
-end DistanceTwoAccounting
+end Distance2Accounting
 
 section SixLocalBlocksCase
 
@@ -440,7 +440,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- No connected `8`-regular flat co-Eulerian graph of order at most `27` and `𝔽₂`-rank at most
 `12` can have a vertex with six canonical local blocks. -/
-theorem degreeEight_not_six_localBlocks
+theorem degree8_not_6_localBlocks
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     (hreg : G.IsRegularOfDegree 8) (hcardLe : Fintype.card V ≤ 27)
@@ -449,12 +449,12 @@ theorem degreeEight_not_six_localBlocks
     False := by
   have hdeg_x : (G.neighborFinset x).card = 8 := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg x]
-  have hrankLb := hflat.rank_ge_deg_add_localBlockCount_sub_two hconn heul hreg (by decide) x
+  have hrankLb := hflat.rank_ge_deg_add_localBlockCount_sub_2 hconn heul hreg (by decide) x
   have hrankEq : Module.finrank (ZMod 2) (colSpace G) = 8 + localBlockCount G x - 2 := by omega
   have hall_distTwo :=
-    hflat.distTwo_of_rank_eq_deg_add_localBlockCount_sub_two hconn heul hreg (by decide) hrankEq
-  have hdist_card_eq := card_distTwo_add_deg_add_one_eq hall_distTwo
-  have hdist_le : (distTwo G x).card ≤ 18 := by omega
+    hflat.dist2_of_rank_eq_deg_add_localBlockCount_sub_2 hconn heul hreg (by decide) hrankEq
+  have hdist_card_eq := card_dist2_add_deg_add_1_eq hall_distTwo
+  have hdist_le : (dist2 G x).card ≤ 18 := by omega
   -- Split `localBlocks G x` into blocks of size `> 1` and singleton blocks.
   let bigBlocks := (localBlocks G x).filter (fun P => 1 < P.card)
   let singBlocks := (localBlocks G x).filter (fun P => P.card = 1)
@@ -503,7 +503,7 @@ theorem degreeEight_not_six_localBlocks
   have htri_card : triBlock.card = 3 := by
     rw [hbig_eq, Finset.sum_singleton, hsing_sum] at hsum_bs
     omega
-  have htri_props := card_three_localBlock_props hflat hreg htri_mem htri_card
+  have htri_props := card_3_localBlock_props hflat hreg htri_mem htri_card
   -- The remaining five neighbours form an isolated set `isoSet = N(x) \ triBlock`.
   let isoSet : Finset V := G.neighborFinset x \ triBlock
   have htri_sub : triBlock ⊆ G.neighborFinset x := localBlocks_subset_neighborFinset htri_mem
@@ -528,8 +528,8 @@ theorem degreeEight_not_six_localBlocks
       rw [ha, Finset.mem_singleton] at hs_in
       rwa [← hs_in] at ha
     exact singleton_localBlock_isolated hflat (hblk_eq_sing ▸ hblk_mem)
-  have hiso_deg_distTwo : ∀ s ∈ isoSet, ((distTwo G x).filter (G.Adj s)).card = 7 := fun s hs =>
-    card_distTwo_filter_adj_of_isolated hreg (Finset.mem_sdiff.mp hs).1 (hiso_isolated s hs)
+  have hiso_deg_distTwo : ∀ s ∈ isoSet, ((dist2 G x).filter (G.Adj s)).card = 7 := fun s hs =>
+    card_dist2_filter_adj_of_isolated hreg (Finset.mem_sdiff.mp hs).1 (hiso_isolated s hs)
   -- Index `isoSet` by `Fin 5` and define the binary signature vector on `isoSet`.
   let isoEquiv : Fin 5 ≃ isoSet :=
     (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hiso_card])).symm
@@ -621,9 +621,9 @@ theorem degreeEight_not_six_localBlocks
     · rintro (⟨hs_tri, hus, hvs⟩ | ⟨⟨hxs, _⟩, hus, hvs⟩)
       · exact ⟨(SimpleGraph.mem_neighborFinset G x s).mp (htri_sub hs_tri), hus, hvs⟩
       · exact ⟨hxs, hus, hvs⟩
-  -- Partition `distTwo G x` by the unique neighbour in `triBlock` (if any).
-  let adjSet : V → Finset V := fun y => (distTwo G x).filter (G.Adj y)
-  let remSet : Finset V := (distTwo G x).filter (fun w => ∀ y ∈ triBlock, ¬ G.Adj w y)
+  -- Partition `dist2 G x` by the unique neighbour in `triBlock` (if any).
+  let adjSet : V → Finset V := fun y => (dist2 G x).filter (G.Adj y)
+  let remSet : Finset V := (dist2 G x).filter (fun w => ∀ y ∈ triBlock, ¬ G.Adj w y)
   have htri_filter_eq_singleton : ∀ y ∈ triBlock, ∀ w ∈ adjSet y, triBlock.filter (G.Adj w) = {y} := by
     intro y hy w hw
     rcases Finset.mem_filter.mp hw with ⟨hw_dist, hyw⟩
@@ -639,22 +639,22 @@ theorem degreeEight_not_six_localBlocks
   have hadj_injOn : ∀ y ∈ triBlock, Set.InjOn sigVec (adjSet y : Set V) := by
     intro y hy u hu v hv huv
     by_contra hne
-    have hu_dist : u ∈ distTwo G x := (Finset.mem_filter.mp hu).1
-    have hv_dist : v ∈ distTwo G x := (Finset.mem_filter.mp hv).1
+    have hu_dist : u ∈ dist2 G x := (Finset.mem_filter.mp hu).1
+    have hv_dist : v ∈ dist2 G x := (Finset.mem_filter.mp hv).1
     rcases Finset.mem_filter.mp hu_dist with ⟨_, hux, _, hu_comm⟩
     rcases Finset.mem_filter.mp hv_dist with ⟨_, hvx, _, _⟩
     have hcomm_eq : commonNeighbors G x u = commonNeighbors G x v := by
       rw [hcomm_split u, hcomm_split v, htri_filter_eq_singleton y hy u hu,
         htri_filter_eq_singleton y hy v hv, hsig_eq_isoFilter u v huv]
     exact hflat.commonNeighbors_ne_of_ne hux hvx hne hu_comm hcomm_eq
-  have hadj_ortho : ∀ y ∈ triBlock, IsOrthonormalFive ((adjSet y).image sigVec) := by
+  have hadj_ortho : ∀ y ∈ triBlock, IsOrthonormal5 ((adjSet y).image sigVec) := by
     intro y hy
     refine ⟨?_, ?_, ?_⟩
     · rw [Finset.card_image_of_injOn (hadj_injOn y hy)]
       exact htri_props.1 y hy
     · intro vec hvec
       rcases Finset.mem_image.mp hvec with ⟨w, hw, rfl⟩
-      have hw_dist : w ∈ distTwo G x := (Finset.mem_filter.mp hw).1
+      have hw_dist : w ∈ dist2 G x := (Finset.mem_filter.mp hw).1
       rcases Finset.mem_filter.mp hw_dist with ⟨_, hwx, _, _⟩
       have hdisj_w : Disjoint (triBlock.filter (G.Adj w)) (isoSet.filter (G.Adj w)) :=
         hdisj_tri_iso.mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
@@ -667,8 +667,8 @@ theorem degreeEight_not_six_localBlocks
       rcases Finset.mem_image.mp hLeft with ⟨u, hu, rfl⟩
       rcases Finset.mem_image.mp hRight with ⟨v, hv, rfl⟩
       have huv : u ≠ v := fun h => hne_vec (by rw [h])
-      have hu_dist : u ∈ distTwo G x := (Finset.mem_filter.mp hu).1
-      have hv_dist : v ∈ distTwo G x := (Finset.mem_filter.mp hv).1
+      have hu_dist : u ∈ dist2 G x := (Finset.mem_filter.mp hu).1
+      have hv_dist : v ∈ dist2 G x := (Finset.mem_filter.mp hv).1
       rcases Finset.mem_filter.mp hu_dist with ⟨_, hux, _, _⟩
       rcases Finset.mem_filter.mp hv_dist with ⟨_, hvx, _, _⟩
       have htri_inter : triBlock.filter (fun s => G.Adj u s ∧ G.Adj v s) = {y} := by
@@ -743,7 +743,7 @@ theorem degreeEight_not_six_localBlocks
       omega
     · rw [hw_weight]
       exact hflat.1 x w hwx.symm
-  have hcross_of_no_tri_common : ∀ {u v : V}, u ∈ distTwo G x → v ∈ distTwo G x → u ≠ v →
+  have hcross_of_no_tri_common : ∀ {u v : V}, u ∈ dist2 G x → v ∈ dist2 G x → u ≠ v →
       (∀ s ∈ triBlock, ¬ (G.Adj u s ∧ G.Adj v s)) → AreCrossCompatible (sigVec u) (sigVec v) := by
     intro u v hu hv huv hno
     rcases Finset.mem_filter.mp hu with ⟨_, hux, _, _⟩
@@ -762,7 +762,7 @@ theorem degreeEight_not_six_localBlocks
   have hdisj_adj : ∀ y ∈ triBlock, ∀ z ∈ triBlock, y ≠ z → Disjoint (adjSet y) (adjSet z) := by
     intro y hy z hz hyz
     refine Finset.disjoint_left.mpr fun w hwy hwz => ?_
-    have hw_dist : w ∈ distTwo G x := (Finset.mem_filter.mp hwy).1
+    have hw_dist : w ∈ dist2 G x := (Finset.mem_filter.mp hwy).1
     have hy_in : y ∈ triBlock.filter (G.Adj w) :=
       Finset.mem_filter.mpr ⟨hy, (Finset.mem_filter.mp hwy).2.symm⟩
     have hz_in : z ∈ triBlock.filter (G.Adj w) :=
@@ -773,12 +773,12 @@ theorem degreeEight_not_six_localBlocks
     refine Finset.disjoint_left.mpr fun w hwy hwrem => ?_
     exact (Finset.mem_filter.mp hwrem).2 y hy (Finset.mem_filter.mp hwy).2.symm
   -- Name the three vertices of `triBlock` and apply the `𝔽₂⁵` total-weight bound.
-  obtain ⟨vertA, vertB, vertC, hAB, hAC, hBC, htri_eq⟩ := card_eq_three_decomp htri_card
+  obtain ⟨vertA, vertB, vertC, hAB, hAC, hBC, htri_eq⟩ := card_eq_3_decomp htri_card
   have hA_mem : vertA ∈ triBlock := by rw [htri_eq]; simp
   have hB_mem : vertB ∈ triBlock := by rw [htri_eq]; simp
   have hC_mem : vertC ∈ triBlock := by rw [htri_eq]; simp
   have hpart_union :
-      adjSet vertA ∪ adjSet vertB ∪ adjSet vertC ∪ remSet = distTwo G x := by
+      adjSet vertA ∪ adjSet vertB ∪ adjSet vertC ∪ remSet = dist2 G x := by
     ext w
     simp only [adjSet, remSet, Finset.mem_union, Finset.mem_filter]
     constructor
@@ -807,7 +807,7 @@ theorem degreeEight_not_six_localBlocks
       ⟨Finset.disjoint_union_left.mpr ⟨hdisj_adj_rem vertA hA_mem, hdisj_adj_rem vertB hB_mem⟩,
         hdisj_adj_rem vertC hC_mem⟩
   have hdist_card_split :
-      (distTwo G x).card =
+      (dist2 G x).card =
         (adjSet vertA).card + (adjSet vertB).card + (adjSet vertC).card + remSet.card := by
     rw [← hpart_union, Finset.card_union_of_disjoint hdisj_all_rem,
       Finset.card_union_of_disjoint hdisj_ABC, Finset.card_union_of_disjoint hdisj_AB]
@@ -845,7 +845,7 @@ theorem degreeEight_not_six_localBlocks
     refine hcross_of_no_tri_common (Finset.mem_filter.mp hu).1 (Finset.mem_filter.mp hv).1 huv ?_
     intro s hs ⟨_, hvs⟩
     exact (Finset.mem_filter.mp hv).2 s hs hvs
-  have hub := f2_five_orthonormal_edge_sum_le_thirty_one
+  have hub := f2_pow_5_orthonormal_edge_sum_le_31
     (hadj_ortho vertA hA_mem) (hadj_ortho vertB hB_mem) (hadj_ortho vertC hC_mem)
     (hcross_adj vertA hA_mem vertB hB_mem hAB)
     (hcross_adj vertA hA_mem vertC hC_mem hAC)
@@ -853,7 +853,7 @@ theorem degreeEight_not_six_localBlocks
     (by rw [Finset.card_image_of_injOn hrem_injOn]; exact hrem_le)
     hrem_even
     (hcross_rem vertA hA_mem) (hcross_rem vertB hB_mem) (hcross_rem vertC hC_mem)
-  have hsum_ub : (∑ w ∈ distTwo G x, hammingWeight (sigVec w)) ≤ 31 := by
+  have hsum_ub : (∑ w ∈ dist2 G x, hammingWeight (sigVec w)) ≤ 31 := by
     rw [← hpart_union, Finset.sum_union hdisj_all_rem, Finset.sum_union hdisj_ABC,
       Finset.sum_union hdisj_AB]
     rw [Finset.sum_image (hadj_injOn vertA hA_mem),
@@ -861,12 +861,12 @@ theorem degreeEight_not_six_localBlocks
       Finset.sum_image (hadj_injOn vertC hC_mem),
       Finset.sum_image hrem_injOn] at hub
     exact hub
-  have hsum_lb : (∑ w ∈ distTwo G x, hammingWeight (sigVec w)) = 35 := by
-    calc ∑ w ∈ distTwo G x, hammingWeight (sigVec w)
-        = ∑ w ∈ distTwo G x, (isoSet.filter (G.Adj w)).card :=
+  have hsum_lb : (∑ w ∈ dist2 G x, hammingWeight (sigVec w)) = 35 := by
+    calc ∑ w ∈ dist2 G x, hammingWeight (sigVec w)
+        = ∑ w ∈ dist2 G x, (isoSet.filter (G.Adj w)).card :=
           Finset.sum_congr rfl fun w _ => hweight_eq w
-      _ = ∑ s ∈ isoSet, ((distTwo G x).filter (G.Adj s)).card :=
-          sum_filter_adj_comm isoSet (distTwo G x)
+      _ = ∑ s ∈ isoSet, ((dist2 G x).filter (G.Adj s)).card :=
+          sum_filter_adj_comm isoSet (dist2 G x)
       _ = ∑ _s ∈ isoSet, 7 := Finset.sum_congr rfl fun s hs => hiso_deg_distTwo s hs
       _ = isoSet.card * 7 := by simp
       _ = 35 := by rw [hiso_card]
@@ -874,20 +874,20 @@ theorem degreeEight_not_six_localBlocks
 
 end SixLocalBlocksCase
 
-section FourLocalBlocksThreeThree
+section LocalBlocks3_3_1_1
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-private lemma degreeEight_three_three_bothBlocks_card_le_nine
+private lemma degree8_3_3_bothBlocks_card_le_9
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) {x : V}
     {firstBlock secondBlock : Finset V} {firstSing secondSing : V}
     (hblocks : localBlocks G x = {firstBlock, secondBlock, {firstSing}, {secondSing}})
     (hfirstCard : firstBlock.card = 3) (hsecondCard : secondBlock.card = 3)
     (hfirstNeSecond : firstBlock ≠ secondBlock) (hsingNe : firstSing ≠ secondSing)
-    (hfirst_le_one : ∀ w ∈ distTwo G x, (firstBlock.filter (G.Adj w)).card ≤ 1)
-    (hsecond_le_one : ∀ w ∈ distTwo G x, (secondBlock.filter (G.Adj w)).card ≤ 1) :
-    ((distTwo G x).filter (fun w =>
+    (hfirst_le_one : ∀ w ∈ dist2 G x, (firstBlock.filter (G.Adj w)).card ≤ 1)
+    (hsecond_le_one : ∀ w ∈ dist2 G x, (secondBlock.filter (G.Adj w)).card ≤ 1) :
+    ((dist2 G x).filter (fun w =>
       (firstBlock.filter (G.Adj w)).Nonempty ∧
       (secondBlock.filter (G.Adj w)).Nonempty)).card ≤ 9 := by
   have hfirst_mem : firstBlock ∈ localBlocks G x := by
@@ -908,7 +908,7 @@ private lemma degreeEight_three_three_bothBlocks_card_le_nine
     hsingNe (Finset.singleton_injective h)
   have hdisj_FS : Disjoint firstBlock secondBlock :=
     localBlocks_pairwiseDisjoint G x hfirst_mem hsecond_mem hfirstNeSecond
-  let bothBlocks := (distTwo G x).filter (fun w =>
+  let bothBlocks := (dist2 G x).filter (fun w =>
     (firstBlock.filter (G.Adj w)).Nonempty ∧ (secondBlock.filter (G.Adj w)).Nonempty)
   let pickFirst : V → V := fun w =>
     if h : (firstBlock.filter (G.Adj w)).Nonempty then h.choose else w
@@ -948,7 +948,7 @@ private lemma degreeEight_three_three_bothBlocks_card_le_nine
       commonNeighbors G x w = {pickFirst w, pickSecond w} ∨
       commonNeighbors G x w = {pickFirst w, pickSecond w, firstSing, secondSing} := by
     intro w hw
-    have hw_dist : w ∈ distTwo G x := (Finset.mem_filter.mp hw).1
+    have hw_dist : w ∈ dist2 G x := (Finset.mem_filter.mp hw).1
     have hwx : w ≠ x := (Finset.mem_filter.mp hw_dist).2.1
     have hF := (hpickFirst_eq w hw).2
     have hS := (hpickSecond_eq w hw).2
@@ -1044,7 +1044,7 @@ private lemma degreeEight_three_three_bothBlocks_card_le_nine
 
 /-- No `8`-regular flat co-Eulerian graph of order at most `27` can have four canonical local blocks
 of sizes `{3, 3, 1, 1}` at a vertex. -/
-theorem degreeEight_not_three_three_one_one
+theorem degree8_not_3_3_1_1
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) (hreg : G.IsRegularOfDegree 8)
     (hcardLe : Fintype.card V ≤ 27) {x : V}
@@ -1055,8 +1055,8 @@ theorem degreeEight_not_three_three_one_one
     False := by
   have hdeg_x : (G.neighborFinset x).card = 8 := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg x]
-  have hdist_le : (distTwo G x).card ≤ 18 := by
-    have hle := card_distTwo_add_deg_add_one_le (G := G) x
+  have hdist_le : (dist2 G x).card ≤ 18 := by
+    have hle := card_dist2_add_deg_add_1_le (G := G) x
     omega
   have hfirst_mem : firstBlock ∈ localBlocks G x := by
     rw [hblocks]
@@ -1064,14 +1064,14 @@ theorem degreeEight_not_three_three_one_one
   have hsecond_mem : secondBlock ∈ localBlocks G x := by
     rw [hblocks]
     exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-  have hfirst_props := card_three_localBlock_props hflat hreg hfirst_mem hfirstCard
-  have hsecond_props := card_three_localBlock_props hflat hreg hsecond_mem hsecondCard
+  have hfirst_props := card_3_localBlock_props hflat hreg hfirst_mem hfirstCard
+  have hsecond_props := card_3_localBlock_props hflat hreg hsecond_mem hsecondCard
   let tFirst : V → Prop := fun w => (firstBlock.filter (G.Adj w)).Nonempty
   let tSecond : V → Prop := fun w => (secondBlock.filter (G.Adj w)).Nonempty
-  have hedge_first : ((distTwo G x).filter tFirst).card = 15 := by
-    calc ((distTwo G x).filter tFirst).card
-        = ∑ w ∈ distTwo G x, if tFirst w then 1 else 0 := by rw [Finset.card_filter]
-      _ = ∑ w ∈ distTwo G x, (firstBlock.filter (G.Adj w)).card := by
+  have hedge_first : ((dist2 G x).filter tFirst).card = 15 := by
+    calc ((dist2 G x).filter tFirst).card
+        = ∑ w ∈ dist2 G x, if tFirst w then 1 else 0 := by rw [Finset.card_filter]
+      _ = ∑ w ∈ dist2 G x, (firstBlock.filter (G.Adj w)).card := by
           refine Finset.sum_congr rfl fun w hw => ?_
           by_cases h : tFirst w
           · rw [if_pos h]
@@ -1079,14 +1079,14 @@ theorem degreeEight_not_three_three_one_one
             have hle := hfirst_props.2 w hw
             omega
           · rw [if_neg h, Finset.not_nonempty_iff_eq_empty.mp h, Finset.card_empty]
-      _ = ∑ u ∈ firstBlock, ((distTwo G x).filter (G.Adj u)).card :=
-          sum_filter_adj_comm firstBlock (distTwo G x)
+      _ = ∑ u ∈ firstBlock, ((dist2 G x).filter (G.Adj u)).card :=
+          sum_filter_adj_comm firstBlock (dist2 G x)
       _ = ∑ _u ∈ firstBlock, 5 := Finset.sum_congr rfl fun u hu => hfirst_props.1 u hu
       _ = 15 := by simp [hfirstCard]
-  have hedge_second : ((distTwo G x).filter tSecond).card = 15 := by
-    calc ((distTwo G x).filter tSecond).card
-        = ∑ w ∈ distTwo G x, if tSecond w then 1 else 0 := by rw [Finset.card_filter]
-      _ = ∑ w ∈ distTwo G x, (secondBlock.filter (G.Adj w)).card := by
+  have hedge_second : ((dist2 G x).filter tSecond).card = 15 := by
+    calc ((dist2 G x).filter tSecond).card
+        = ∑ w ∈ dist2 G x, if tSecond w then 1 else 0 := by rw [Finset.card_filter]
+      _ = ∑ w ∈ dist2 G x, (secondBlock.filter (G.Adj w)).card := by
           refine Finset.sum_congr rfl fun w hw => ?_
           by_cases h : tSecond w
           · rw [if_pos h]
@@ -1094,55 +1094,55 @@ theorem degreeEight_not_three_three_one_one
             have hle := hsecond_props.2 w hw
             omega
           · rw [if_neg h, Finset.not_nonempty_iff_eq_empty.mp h, Finset.card_empty]
-      _ = ∑ u ∈ secondBlock, ((distTwo G x).filter (G.Adj u)).card :=
-          sum_filter_adj_comm secondBlock (distTwo G x)
+      _ = ∑ u ∈ secondBlock, ((dist2 G x).filter (G.Adj u)).card :=
+          sum_filter_adj_comm secondBlock (dist2 G x)
       _ = ∑ _u ∈ secondBlock, 5 := Finset.sum_congr rfl fun u hu => hsecond_props.1 u hu
       _ = 15 := by simp [hsecondCard]
-  have hboth_le : ((distTwo G x).filter (fun w => tFirst w ∧ tSecond w)).card ≤ 9 :=
-    degreeEight_three_three_bothBlocks_card_le_nine hflat hblocks hfirstCard hsecondCard
+  have hboth_le : ((dist2 G x).filter (fun w => tFirst w ∧ tSecond w)).card ≤ 9 :=
+    degree8_3_3_bothBlocks_card_le_9 hflat hblocks hfirstCard hsecondCard
       hfirstNeSecond hsingNe hfirst_props.2 hsecond_props.2
-  have hunion_le : (((distTwo G x).filter tFirst) ∪ ((distTwo G x).filter tSecond)).card ≤
-      (distTwo G x).card :=
+  have hunion_le : (((dist2 G x).filter tFirst) ∪ ((dist2 G x).filter tSecond)).card ≤
+      (dist2 G x).card :=
     Finset.card_le_card (Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _))
   have hinter_eq :
-      ((distTwo G x).filter tFirst) ∩ ((distTwo G x).filter tSecond) =
-        (distTwo G x).filter (fun w => tFirst w ∧ tSecond w) := by
+      ((dist2 G x).filter tFirst) ∩ ((dist2 G x).filter tSecond) =
+        (dist2 G x).filter (fun w => tFirst w ∧ tSecond w) := by
     ext w
     simp only [Finset.mem_inter, Finset.mem_filter]
     exact ⟨fun ⟨⟨hw, h1⟩, ⟨_, h2⟩⟩ => ⟨hw, h1, h2⟩, fun ⟨hw, h1, h2⟩ => ⟨⟨hw, h1⟩, ⟨hw, h2⟩⟩⟩
   have hinc :=
-    Finset.card_union_add_card_inter ((distTwo G x).filter tFirst) ((distTwo G x).filter tSecond)
+    Finset.card_union_add_card_inter ((dist2 G x).filter tFirst) ((dist2 G x).filter tSecond)
   rw [hinter_eq] at hinc
   omega
 
-end FourLocalBlocksThreeThree
+end LocalBlocks3_3_1_1
 
-section FourLocalBlocksFiveOne
+section LocalBlocks5_1_1_1
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Shared `|V| = 27` disjoint-triangles contradiction for a `{5, 1, 1, 1}` local block partition
-with `|distTwo G x| = 18` and a vertex `z ∈ distTwo G x` whose common-neighbour set with `x` is a
+with `|dist2 G x| = 18` and a vertex `z ∈ dist2 G x` whose common-neighbour set with `x` is a
 pair of isolated singletons `{singA, singB}`. -/
-private lemma degreeEight_fiveBlock_disjoint_triangles_false
+private lemma degree8_5Block_disjoint_triangles_false
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) (hreg : G.IsRegularOfDegree 8)
     (hcardLe : Fintype.card V ≤ 27) {x : V}
     {mainBlock : Finset V} {singA singB singC : V}
     (hblocks : localBlocks G x = {mainBlock, {singA}, {singB}, {singC}})
     (hsAB : singA ≠ singB) (hsAC : singA ≠ singC) (hsBC : singB ≠ singC)
-    (hdistCard : (distTwo G x).card = 18)
-    {z : V} (hz_dist : z ∈ distTwo G x)
+    (hdistCard : (dist2 G x).card = 18)
+    {z : V} (hz_dist : z ∈ dist2 G x)
     (hz_comm : commonNeighbors G x z = {singA, singB}) :
     False := by
   have hdeg_x : (G.neighborFinset x).card = 8 := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg x]
   have hdeg_z : (G.neighborFinset z).card = 8 := by
     rw [SimpleGraph.card_neighborFinset_eq_degree, hreg z]
-  have hcard_eq_total : 1 + (G.neighborFinset x).card + (distTwo G x).card = Fintype.card V := by
-    have hle := card_distTwo_add_deg_add_one_le (G := G) x
+  have hcard_eq_total : 1 + (G.neighborFinset x).card + (dist2 G x).card = Fintype.card V := by
+    have hle := card_dist2_add_deg_add_1_le (G := G) x
     omega
-  have hall_distTwo := mem_distTwo_of_card_eq hcard_eq_total
+  have hall_distTwo := mem_dist2_of_card_eq hcard_eq_total
   have hmain_mem : mainBlock ∈ localBlocks G x := by rw [hblocks]; simp
   have hsingA_mem : ({singA} : Finset V) ∈ localBlocks G x := by rw [hblocks]; simp
   have hsingB_mem : ({singB} : Finset V) ∈ localBlocks G x := by rw [hblocks]; simp
@@ -1182,7 +1182,7 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
         rcases hw_in with rfl | rfl
         · exact hwA rfl
         · exact hwB rfl
-      have hw_dist : w ∈ distTwo G x := hall_distTwo w hwx hxw
+      have hw_dist : w ∈ dist2 G x := hall_distTwo w hwx hxw
       exact ⟨hwz, (Finset.mem_filter.mp hw_dist).2.2.2⟩
   have hpair_sub : ({singA, singB} : Finset V) ⊆ G.neighborFinset z := by
     intro u hu
@@ -1191,7 +1191,7 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
   have hactive_card : activeR.card = 6 := by
     rw [hactive_eq, Finset.card_sdiff, Finset.inter_eq_left.mpr hpair_sub, hdeg_z,
       Finset.card_pair hsAB]
-  have hactive_sub_erase : activeR ⊆ (distTwo G x).erase z := by
+  have hactive_sub_erase : activeR ⊆ (dist2 G x).erase z := by
     intro w hw
     rw [hactive_eq] at hw
     rcases Finset.mem_sdiff.mp hw with ⟨hwz, hw_not⟩
@@ -1207,11 +1207,11 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
   -- Split `activeR` into two disjoint `3 × 3` bipartite components between `N(x)` and `N(z)`.
   obtain ⟨leftFirst, rightFirst, leftSecond, rightSecond,
       hcompFirst, hcompSecond, hdisjL, _, hLF3, hRF3, hLS3, hRS3, hunionR⟩ :=
-    hflat.exists_two_disjoint_three_components_of_six_active hxz hactive_card
+    hflat.exists_two_disjoint_3_components_of_6_active hxz hactive_card
   -- Define the auxiliary codegree-two graph `auxGraph` on `N(x)`.
   let auxGraph : SimpleGraph (G.neighborFinset x) :=
     { Adj := fun u v =>
-        u ≠ v ∧ ∃ w ∈ (distTwo G x).erase z, commonNeighbors G x w = {u.1, v.1}
+        u ≠ v ∧ ∃ w ∈ (dist2 G x).erase z, commonNeighbors G x w = {u.1, v.1}
       symm := ⟨fun u v ⟨hne, w, hw, hcomm⟩ =>
         ⟨hne.symm, w, hw, by rw [hcomm, Finset.pair_comm]⟩⟩
       loopless := ⟨fun u h => h.1 rfl⟩ }
@@ -1232,8 +1232,8 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
     have hR_img_sub : R.image (commonNeighbors G x) ⊆ L.powersetCard 2 := by
       intro S hS
       rcases Finset.mem_image.mp hS with ⟨w, hwR, rfl⟩
-      have hw_er : w ∈ (distTwo G x).erase z := hactive_sub_erase (hRsub hwR)
-      have hw_dist : w ∈ distTwo G x := (Finset.mem_erase.mp hw_er).2
+      have hw_er : w ∈ (dist2 G x).erase z := hactive_sub_erase (hRsub hwR)
+      have hw_dist : w ∈ dist2 G x := (Finset.mem_erase.mp hw_er).2
       rcases Finset.mem_filter.mp hw_dist with ⟨_, hwx, _, hw_comm⟩
       have hcomm_sub : commonNeighbors G x w ⊆ L := by
         intro u hu
@@ -1248,8 +1248,8 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
     have hR_injOn : Set.InjOn (commonNeighbors G x) (R : Set V) := by
       intro u hu v hv huv
       by_contra hne
-      have hu_dist : u ∈ distTwo G x := (Finset.mem_erase.mp (hactive_sub_erase (hRsub hu))).2
-      have hv_dist : v ∈ distTwo G x := (Finset.mem_erase.mp (hactive_sub_erase (hRsub hv))).2
+      have hu_dist : u ∈ dist2 G x := (Finset.mem_erase.mp (hactive_sub_erase (hRsub hu))).2
+      have hv_dist : v ∈ dist2 G x := (Finset.mem_erase.mp (hactive_sub_erase (hRsub hv))).2
       rcases Finset.mem_filter.mp hu_dist with ⟨_, hux, _, hu_comm⟩
       rcases Finset.mem_filter.mp hv_dist with ⟨_, hvx, _, _⟩
       exact hflat.commonNeighbors_ne_of_ne hux hvx hne hu_comm huv
@@ -1296,7 +1296,7 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
     · exact Or.inr (Or.inr (Or.inr (Subtype.ext huC)))
   have hmain_indep : ∀ u ∈ mainSub, ∀ v ∈ mainSub, ¬ auxGraph.Adj u v := by
     intro u hu v hv ⟨huv, w, hw_er, hw_eq⟩
-    have hw_dist : w ∈ distTwo G x := (Finset.mem_erase.mp hw_er).2
+    have hw_dist : w ∈ dist2 G x := (Finset.mem_erase.mp hw_er).2
     rcases Finset.mem_filter.mp hw_dist with ⟨_, hwx, hxw, _⟩
     have huM : u.1 ∈ mainBlock := (Finset.mem_filter.mp hu).2
     have hvM : v.1 ∈ mainBlock := (Finset.mem_filter.mp hv).2
@@ -1340,8 +1340,8 @@ private lemma degreeEight_fiveBlock_disjoint_triangles_false
     hdisj_tri htriFirst.1 htriSecond.1 htriFirst.2 htriSecond.2
 
 /-- In a `{5, 1, 1, 1}` local block partition where the `5`-block is a bowtie, the triple-touching
-subset of `distTwo G x` has cardinality at most `4`. -/
-private lemma degreeEight_fiveBlock_bowtie_triple_le_four
+subset of `dist2 G x` has cardinality at most `4`. -/
+private lemma degree8_5Block_bowtie_triple_le_4
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hflat : IsFlatCoEulerian G) (hreg : G.IsRegularOfDegree 8) {x : V}
     {mainBlock : Finset V} {singA singB singC : V}
@@ -1351,7 +1351,7 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     (hclosed : ∀ u ∈ mainBlock, ∀ v ∈ G.neighborFinset x, G.Adj u v → v ∈ mainBlock)
     {center : mainBlock}
     (hbowtie : IsBowtieGraph (fun u v : mainBlock => G.Adj u.1 v.1) center) :
-    ((distTwo G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 3)).card ≤ 4 := by
+    ((dist2 G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 3)).card ≤ 4 := by
   have hmain_mem : mainBlock ∈ localBlocks G x := by rw [hblocks]; simp
   have hsingA_mem : ({singA} : Finset V) ∈ localBlocks G x := by rw [hblocks]; simp
   have hsingB_mem : ({singB} : Finset V) ∈ localBlocks G x := by rw [hblocks]; simp
@@ -1387,7 +1387,7 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     ext u
     simp [singSet, Finset.biUnion_insert, Finset.singleton_biUnion]
     tauto
-  have hleaf_distTwo_deg : ∀ u ∈ leaves, ((distTwo G x).filter (G.Adj u)).card = 5 := by
+  have hleaf_distTwo_deg : ∀ u ∈ leaves, ((dist2 G x).filter (G.Adj u)).card = 5 := by
     intro u hu
     rcases Finset.mem_erase.mp hu with ⟨hu_ne, huM⟩
     have hu_nbr : u ∈ G.neighborFinset x := hmain_sub huM
@@ -1404,7 +1404,7 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     have hsplit := neighborFinset_card_split hu_nbr
     rw [hdeg_u, hfilt, hdeg_in] at hsplit
     omega
-  have hspec : ∀ w ∈ distTwo G x,
+  have hspec : ∀ w ∈ dist2 G x,
       (mainBlock.filter (G.Adj w)).card = 0 ∨
       (mainBlock.filter (G.Adj w)).card = 1 ∨
       ((mainBlock.filter (G.Adj w)).card = 3 ∧ ¬ G.Adj w center.1) := by
@@ -1424,7 +1424,7 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hleaves_card])).symm
   let singEquiv : Fin 3 ≃ singSet :=
     (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hsing_card])).symm
-  let tripleTouch := (distTwo G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 3)
+  let tripleTouch := (dist2 G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 3)
   let sig : V → Finset (Fin 4) × Finset (Fin 3) := fun w =>
     (Finset.univ.filter (fun i : Fin 4 => G.Adj w (leafEquiv i).1),
      Finset.univ.filter (fun j : Fin 3 => G.Adj w (singEquiv j).1))
@@ -1509,8 +1509,8 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
   have hinj_sig : Set.InjOn sig (tripleTouch : Set V) := by
     intro u hu v hv huv
     by_contra hne
-    have hu_dist : u ∈ distTwo G x := (Finset.mem_filter.mp hu).1
-    have hv_dist : v ∈ distTwo G x := (Finset.mem_filter.mp hv).1
+    have hu_dist : u ∈ dist2 G x := (Finset.mem_filter.mp hu).1
+    have hv_dist : v ∈ dist2 G x := (Finset.mem_filter.mp hv).1
     rcases Finset.mem_filter.mp hu_dist with ⟨_, hux, _, hu_comm⟩
     rcases Finset.mem_filter.mp hv_dist with ⟨_, hvx, _, _⟩
     have hfst := congr_arg Prod.fst huv
@@ -1531,11 +1531,11 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
       rw [hcomm_split u, hcomm_split v, hmain_eq_leaves_of_triple u hu,
         hmain_eq_leaves_of_triple v hv, hL_eq, hS_eq]
     exact hflat.commonNeighbors_ne_of_ne hux hvx hne hu_comm hcomm_eq
-  -- Verify the three hypotheses of `bowtie_triple_subset_card_le_four`.
+  -- Verify the three hypotheses of `bowtie_triple_subset_card_le_4`.
   have hshape : ∀ p ∈ triples, p.1.card = 3 ∧ Odd p.2.card := by
     intro p hp
     rcases Finset.mem_image.mp hp with ⟨w, hw, rfl⟩
-    have hw_dist : w ∈ distTwo G x := (Finset.mem_filter.mp hw).1
+    have hw_dist : w ∈ dist2 G x := (Finset.mem_filter.mp hw).1
     have hcard3 : (mainBlock.filter (G.Adj w)).card = 3 := (Finset.mem_filter.mp hw).2
     rcases Finset.mem_filter.mp hw_dist with ⟨_, hwx, _, _⟩
     have h1 : (sig w).1.card = 3 := by
@@ -1553,8 +1553,8 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     rcases Finset.mem_image.mp hp with ⟨u, hu, rfl⟩
     rcases Finset.mem_image.mp hq with ⟨v, hv, rfl⟩
     have huv : u ≠ v := fun h => hpq (by rw [h])
-    have hu_dist : u ∈ distTwo G x := (Finset.mem_filter.mp hu).1
-    have hv_dist : v ∈ distTwo G x := (Finset.mem_filter.mp hv).1
+    have hu_dist : u ∈ dist2 G x := (Finset.mem_filter.mp hu).1
+    have hv_dist : v ∈ dist2 G x := (Finset.mem_filter.mp hv).1
     rcases Finset.mem_filter.mp hu_dist with ⟨_, hux, _, _⟩
     rcases Finset.mem_filter.mp hv_dist with ⟨_, hvx, _, _⟩
     have hc_not_u : ¬ G.Adj u center.1 := by
@@ -1614,9 +1614,9 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
         rcases Finset.mem_image.mp hpT with ⟨w, hwT, rfl⟩
         have hwu : G.Adj w u := (Finset.mem_filter.mp hℓp).2
         exact ⟨w, Finset.mem_filter.mpr ⟨hwT, hwu.symm⟩, rfl⟩
-    have hsub_u : tripleTouch.filter (G.Adj u) ⊆ (distTwo G x).filter (G.Adj u) :=
+    have hsub_u : tripleTouch.filter (G.Adj u) ⊆ (dist2 G x).filter (G.Adj u) :=
       Finset.filter_subset_filter _ (Finset.filter_subset _ _)
-    have hdiff_pos : 0 < (((distTwo G x).filter (G.Adj u)) \ (tripleTouch.filter (G.Adj u))).card := by
+    have hdiff_pos : 0 < (((dist2 G x).filter (G.Adj u)) \ (tripleTouch.filter (G.Adj u))).card := by
       rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hsub_u, hleaf_distTwo_deg u huL]
       omega
     obtain ⟨wSingle, hwSingle⟩ := Finset.card_pos.mp hdiff_pos
@@ -1651,7 +1651,7 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     intro p hp
     rcases Finset.mem_image.mp hp with ⟨w, hwT, rfl⟩
     have hne : wSingle ≠ w := fun h => hwSingle_not (h ▸ hwT)
-    have hw_dist : w ∈ distTwo G x := (Finset.mem_filter.mp hwT).1
+    have hw_dist : w ∈ dist2 G x := (Finset.mem_filter.mp hwT).1
     rcases Finset.mem_filter.mp hw_dist with ⟨_, hwx, _, _⟩
     have htriple_eq :
         tripleNeighbors G x wSingle w =
@@ -1689,12 +1689,12 @@ private lemma degreeEight_fiveBlock_bowtie_triple_le_four
     by_cases hne_tr : (tripleNeighbors G x wSingle w).Nonempty
     · exact Or.inr (hflat.odd_tripleNeighbors hwSingle_ne_x.symm hwx.symm hne hne_tr)
     · exact Or.inl (Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hne_tr))
-  have hle := (bowtie_triple_subset_card_le_four triples hshape hpair hleaf).1
+  have hle := (bowtie_triple_subset_card_le_4 triples hshape hpair hleaf).1
   rwa [Finset.card_image_of_injOn hinj_sig] at hle
 
 /-- No connected `8`-regular flat co-Eulerian graph of odd order at most `27` can have four
 canonical local blocks of sizes `{5, 1, 1, 1}` at a vertex. -/
-theorem degreeEight_not_five_one_one_one
+theorem degree8_not_5_1_1_1
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     (hodd : Odd (Fintype.card V)) (hreg : G.IsRegularOfDegree 8)
@@ -1725,14 +1725,14 @@ theorem degreeEight_not_five_one_one_one
     localBlocks_subset_neighborFinset hsingB_mem (Finset.mem_singleton_self _)
   have hsingC_nbr : singC ∈ G.neighborFinset x :=
     localBlocks_subset_neighborFinset hsingC_mem (Finset.mem_singleton_self _)
-  have hsingA_deg : ((distTwo G x).filter (G.Adj singA)).card = 7 :=
-    card_distTwo_filter_adj_of_isolated hreg hsingA_nbr
+  have hsingA_deg : ((dist2 G x).filter (G.Adj singA)).card = 7 :=
+    card_dist2_filter_adj_of_isolated hreg hsingA_nbr
       (singleton_localBlock_isolated hflat hsingA_mem)
-  have hsingB_deg : ((distTwo G x).filter (G.Adj singB)).card = 7 :=
-    card_distTwo_filter_adj_of_isolated hreg hsingB_nbr
+  have hsingB_deg : ((dist2 G x).filter (G.Adj singB)).card = 7 :=
+    card_dist2_filter_adj_of_isolated hreg hsingB_nbr
       (singleton_localBlock_isolated hflat hsingB_mem)
-  have hsingC_deg : ((distTwo G x).filter (G.Adj singC)).card = 7 :=
-    card_distTwo_filter_adj_of_isolated hreg hsingC_nbr
+  have hsingC_deg : ((dist2 G x).filter (G.Adj singC)).card = 7 :=
+    card_dist2_filter_adj_of_isolated hreg hsingC_nbr
       (singleton_localBlock_isolated hflat hsingC_mem)
   -- `mainBlock` must be a closed non-bipartite `5`-vertex odd-square component.
   have hmain_closed_oddSq :
@@ -1751,12 +1751,12 @@ theorem degreeEight_not_five_one_one_one
       · simp [hmainCard] at hQcard
       · simp [hmainCard] at hQcard
   rcases hmain_closed_oddSq with ⟨hclosed, hoddSq⟩
-  -- Define touch indicators for the four blocks on `distTwo G x`.
+  -- Define touch indicators for the four blocks on `dist2 G x`.
   let tMain : V → Prop := fun w => (mainBlock.filter (G.Adj w)).Nonempty
   let tA : V → Prop := fun w => G.Adj w singA
   let tB : V → Prop := fun w => G.Adj w singB
   let tC : V → Prop := fun w => G.Adj w singC
-  have htouch_two_or_four : ∀ w ∈ distTwo G x,
+  have htouch_two_or_four : ∀ w ∈ dist2 G x,
       (if tMain w then 1 else 0) + (if tA w then 1 else 0) +
       (if tB w then 1 else 0) + (if tC w then 1 else 0) = 2 ∨
       (if tMain w then 1 else 0) + (if tA w then 1 else 0) +
@@ -1790,14 +1790,14 @@ theorem degreeEight_not_five_one_one_one
     rw [hfilt_card] at hev hpos
     rcases hev with ⟨k, hk⟩
     split_ifs at hk hpos ⊢ <;> omega
-  -- Seven signature classes partitioning `distTwo G x`.
-  let partMA := (distTwo G x).filter (fun w => tMain w ∧ tA w ∧ ¬ tB w ∧ ¬ tC w)
-  let partMB := (distTwo G x).filter (fun w => tMain w ∧ ¬ tA w ∧ tB w ∧ ¬ tC w)
-  let partMC := (distTwo G x).filter (fun w => tMain w ∧ ¬ tA w ∧ ¬ tB w ∧ tC w)
-  let partAB := (distTwo G x).filter (fun w => ¬ tMain w ∧ tA w ∧ tB w ∧ ¬ tC w)
-  let partAC := (distTwo G x).filter (fun w => ¬ tMain w ∧ tA w ∧ ¬ tB w ∧ tC w)
-  let partBC := (distTwo G x).filter (fun w => ¬ tMain w ∧ ¬ tA w ∧ tB w ∧ tC w)
-  let partAll := (distTwo G x).filter (fun w => tMain w ∧ tA w ∧ tB w ∧ tC w)
+  -- Seven signature classes partitioning `dist2 G x`.
+  let partMA := (dist2 G x).filter (fun w => tMain w ∧ tA w ∧ ¬ tB w ∧ ¬ tC w)
+  let partMB := (dist2 G x).filter (fun w => tMain w ∧ ¬ tA w ∧ tB w ∧ ¬ tC w)
+  let partMC := (dist2 G x).filter (fun w => tMain w ∧ ¬ tA w ∧ ¬ tB w ∧ tC w)
+  let partAB := (dist2 G x).filter (fun w => ¬ tMain w ∧ tA w ∧ tB w ∧ ¬ tC w)
+  let partAC := (dist2 G x).filter (fun w => ¬ tMain w ∧ tA w ∧ ¬ tB w ∧ tC w)
+  let partBC := (dist2 G x).filter (fun w => ¬ tMain w ∧ ¬ tA w ∧ tB w ∧ tC w)
+  let partAll := (dist2 G x).filter (fun w => tMain w ∧ tA w ∧ tB w ∧ tC w)
   have hcomm_partAB : ∀ w ∈ partAB, commonNeighbors G x w = {singA, singB} := by
     intro w hw
     rcases Finset.mem_filter.mp hw with ⟨_, hnoM, hA, hB, hnoC⟩
@@ -1865,70 +1865,70 @@ theorem degreeEight_not_five_one_one_one
     exact hflat.commonNeighbors_ne_of_ne hux hvx hne hu_comm
       ((hcomm_partBC u hu).trans (hcomm_partBC v hv).symm)
   -- Partition identities and pair-touch parity via `four_indicator_partition_cards`.
-  let touchMain := (distTwo G x).filter tMain
+  let touchMain := (dist2 G x).filter tMain
   obtain ⟨hcount_touchMain_raw, hcount_tA, hcount_tB, hcount_tC, hcount_distTwo_raw,
       hpair_AB_card, hpair_AC_card, hpair_BC_card⟩ :=
-    four_indicator_partition_cards (distTwo G x) tMain tA tB tC htouch_two_or_four
+    four_indicator_partition_cards (dist2 G x) tMain tA tB tC htouch_two_or_four
   have hcount_touchMain :
       touchMain.card = partMA.card + partMB.card + partMC.card + partAll.card :=
     hcount_touchMain_raw
   have hcount_distTwo :
-      (distTwo G x).card =
+      (dist2 G x).card =
         partMA.card + partMB.card + partMC.card + partAB.card + partAC.card + partBC.card +
           partAll.card :=
     hcount_distTwo_raw
   have hcount_A :
-      ((distTwo G x).filter (G.Adj singA)).card =
+      ((dist2 G x).filter (G.Adj singA)).card =
         partMA.card + partAB.card + partAC.card + partAll.card := by
-    have hfilt : (distTwo G x).filter (G.Adj singA) = (distTwo G x).filter tA := by
+    have hfilt : (dist2 G x).filter (G.Adj singA) = (dist2 G x).filter tA := by
       ext w; simp [tA, G.adj_comm]
     rw [hfilt]
     exact hcount_tA
   have hcount_B :
-      ((distTwo G x).filter (G.Adj singB)).card =
+      ((dist2 G x).filter (G.Adj singB)).card =
         partMB.card + partAB.card + partBC.card + partAll.card := by
-    have hfilt : (distTwo G x).filter (G.Adj singB) = (distTwo G x).filter tB := by
+    have hfilt : (dist2 G x).filter (G.Adj singB) = (dist2 G x).filter tB := by
       ext w; simp [tB, G.adj_comm]
     rw [hfilt]
     exact hcount_tB
   have hcount_C :
-      ((distTwo G x).filter (G.Adj singC)).card =
+      ((dist2 G x).filter (G.Adj singC)).card =
         partMC.card + partAC.card + partBC.card + partAll.card := by
-    have hfilt : (distTwo G x).filter (G.Adj singC) = (distTwo G x).filter tC := by
+    have hfilt : (dist2 G x).filter (G.Adj singC) = (dist2 G x).filter tC := by
       ext w; simp [tC, G.adj_comm]
     rw [hfilt]
     exact hcount_tC
   have hparAB : Even (1 + (partAB.card + partAll.card)) := by
     have hp := hflat.block_pair_touch_even heul hsingA_mem hsingB_mem
     have hfilt :
-        (distTwo G x).filter (fun w =>
+        (dist2 G x).filter (fun w =>
           (({singA} : Finset V).filter (G.Adj w)).Nonempty ∧
           (({singB} : Finset V).filter (G.Adj w)).Nonempty) =
-        (distTwo G x).filter (fun w => tA w ∧ tB w) := by
+        (dist2 G x).filter (fun w => tA w ∧ tB w) := by
       ext w
       simp only [Finset.mem_filter, nonempty_filter_singleton_iff, tA, tB]
     rwa [hfilt, hpair_AB_card] at hp
   have hparAC : Even (1 + (partAC.card + partAll.card)) := by
     have hp := hflat.block_pair_touch_even heul hsingA_mem hsingC_mem
     have hfilt :
-        (distTwo G x).filter (fun w =>
+        (dist2 G x).filter (fun w =>
           (({singA} : Finset V).filter (G.Adj w)).Nonempty ∧
           (({singC} : Finset V).filter (G.Adj w)).Nonempty) =
-        (distTwo G x).filter (fun w => tA w ∧ tC w) := by
+        (dist2 G x).filter (fun w => tA w ∧ tC w) := by
       ext w
       simp only [Finset.mem_filter, nonempty_filter_singleton_iff, tA, tC]
     rwa [hfilt, hpair_AC_card] at hp
   have hparBC : Even (1 + (partBC.card + partAll.card)) := by
     have hp := hflat.block_pair_touch_even heul hsingB_mem hsingC_mem
     have hfilt :
-        (distTwo G x).filter (fun w =>
+        (dist2 G x).filter (fun w =>
           (({singB} : Finset V).filter (G.Adj w)).Nonempty ∧
           (({singC} : Finset V).filter (G.Adj w)).Nonempty) =
-        (distTwo G x).filter (fun w => tB w ∧ tC w) := by
+        (dist2 G x).filter (fun w => tB w ∧ tC w) := by
       ext w
       simp only [Finset.mem_filter, nonempty_filter_singleton_iff, tB, tC]
     rwa [hfilt, hpair_BC_card] at hp
-  -- All three singleton-pair classes must have size `1` (otherwise every `w ∈ distTwo G x` touches `mainBlock`).
+  -- All three singleton-pair classes must have size `1` (otherwise every `w ∈ dist2 G x` touches `mainBlock`).
   have hAB_eq_one : partAB.card = 1 := by
     by_contra hne
     have hAB0 : partAB.card = 0 := by omega
@@ -1936,28 +1936,28 @@ theorem degreeEight_not_five_one_one_one
       rcases hparAB with ⟨a, ha⟩; rcases hparAC with ⟨b, hb⟩; omega
     have hBC0 : partBC.card = 0 := by
       rcases hparAB with ⟨a, ha⟩; rcases hparBC with ⟨b, hb⟩; omega
-    have htouch_eq_all : touchMain = distTwo G x :=
+    have htouch_eq_all : touchMain = dist2 G x :=
       Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) (by omega)
-    have hall_touch : ∀ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).Nonempty := by
+    have hall_touch : ∀ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).Nonempty := by
       intro w hw
       rw [← htouch_eq_all] at hw
       exact (Finset.mem_filter.mp hw).2
     exact not_odd_of_even_nat
-      (hflat.even_card_of_all_distTwo_touch_block hconn heul hmain_mem hall_touch).2.2 hodd
+      (hflat.even_card_of_all_dist2_touch_block hconn heul hmain_mem hall_touch).2.2 hodd
   have hAC_eq_one : partAC.card = 1 := by
     rcases hparAB with ⟨a, ha⟩; rcases hparAC with ⟨b, hb⟩; omega
   have hBC_eq_one : partBC.card = 1 := by
     rcases hparAB with ⟨a, ha⟩; rcases hparBC with ⟨b, hb⟩; omega
   have htouchMain_eq : touchMain.card + 2 * partAll.card = 15 := by omega
-  have hdistTwo_eq : (distTwo G x).card + 2 * partAll.card = 18 := by omega
+  have hdistTwo_eq : (dist2 G x).card + 2 * partAll.card = 18 := by omega
   -- Prove `partAll.card = 0` from the `5`-vertex odd-square classification (`K_5` or bowtie).
   have hFcard : Fintype.card mainBlock = 5 := by rw [Fintype.card_coe, hmainCard]
   have hmain_sub : mainBlock ⊆ G.neighborFinset x := localBlocks_subset_neighborFinset hmain_mem
   have hpartAll_zero : partAll.card = 0 := by
-    rcases oddSquareGraph_card_five_classification hFcard hoddSq with hcomp | ⟨center, hbowtie⟩
-    · -- Complete `K_5` case: every vertex in `mainBlock` sends `3` edges to `distTwo G x`, and
+    rcases oddSquareGraph_card_5_classification hFcard hoddSq with hcomp | ⟨center, hbowtie⟩
+    · -- Complete `K_5` case: every vertex in `mainBlock` sends `3` edges to `dist2 G x`, and
       -- every distance-two vertex meets `mainBlock` in at most `1` vertex.
-      have hedge_out : ∀ u ∈ mainBlock, ((distTwo G x).filter (G.Adj u)).card = 3 := by
+      have hedge_out : ∀ u ∈ mainBlock, ((dist2 G x).filter (G.Adj u)).card = 3 := by
         intro u huM
         have hu_nbr : u ∈ G.neighborFinset x := hmain_sub huM
         have hdeg_u : (G.neighborFinset u).card = 8 := by
@@ -1973,7 +1973,7 @@ theorem degreeEight_not_five_one_one_one
         have hsplit := neighborFinset_card_split hu_nbr
         rw [hdeg_u, hfilt, Finset.card_erase_of_mem huM, hmainCard] at hsplit
         omega
-      have hcard_le_one : ∀ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).card ≤ 1 := by
+      have hcard_le_one : ∀ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).card ≤ 1 := by
         intro w hw
         rcases Finset.mem_filter.mp hw with ⟨_, hwx, hxw, _⟩
         have hT := hflat.localBlock_nonBipartite_isTripleOddSubset hwx hxw hmain_mem hclosed
@@ -1981,14 +1981,14 @@ theorem degreeEight_not_five_one_one_one
           (by omega : 3 ≤ Fintype.card mainBlock) (by rw [hFcard]; exact ⟨2, rfl⟩)
           (fun u => G.loopless.irrefl u.1) hcomp hT
         rwa [card_univ_filter_coe mainBlock (G.Adj w)] at hle
-      have hsum_edges : (∑ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).card) = 15 := by
-        rw [sum_filter_adj_comm mainBlock (distTwo G x)]
-        calc ∑ u ∈ mainBlock, ((distTwo G x).filter (G.Adj u)).card
+      have hsum_edges : (∑ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).card) = 15 := by
+        rw [sum_filter_adj_comm mainBlock (dist2 G x)]
+        calc ∑ u ∈ mainBlock, ((dist2 G x).filter (G.Adj u)).card
             = ∑ _u ∈ mainBlock, 3 := Finset.sum_congr rfl fun u hu => hedge_out u hu
           _ = 15 := by simp [hmainCard]
-      have hsum_touch : (∑ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).card) = touchMain.card := by
-        calc ∑ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).card
-            = ∑ w ∈ distTwo G x, if tMain w then 1 else 0 := by
+      have hsum_touch : (∑ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).card) = touchMain.card := by
+        calc ∑ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).card
+            = ∑ w ∈ dist2 G x, if tMain w then 1 else 0 := by
               refine Finset.sum_congr rfl fun w hw => ?_
               by_cases h : tMain w
               · rw [if_pos h]
@@ -1998,8 +1998,8 @@ theorem degreeEight_not_five_one_one_one
               · rw [if_neg h, Finset.not_nonempty_iff_eq_empty.mp h, Finset.card_empty]
           _ = touchMain.card := by rw [← Finset.card_filter]
       omega
-    · -- Bowtie case: total edges to `distTwo G x` is `3 + 4 * 5 = 23`, and `|tripleTouch| ≤ 4`.
-      have hcenter_out : ((distTwo G x).filter (G.Adj center.1)).card = 3 := by
+    · -- Bowtie case: total edges to `dist2 G x` is `3 + 4 * 5 = 23`, and `|tripleTouch| ≤ 4`.
+      have hcenter_out : ((dist2 G x).filter (G.Adj center.1)).card = 3 := by
         have hc_nbr : center.1 ∈ G.neighborFinset x := hmain_sub center.2
         have hdeg_c : (G.neighborFinset center.1).card = 8 := by
           rw [SimpleGraph.card_neighborFinset_eq_degree, hreg center.1]
@@ -2014,7 +2014,7 @@ theorem degreeEight_not_five_one_one_one
         have hsplit := neighborFinset_card_split hc_nbr
         rw [hdeg_c, hfilt, Finset.card_erase_of_mem center.2, hmainCard] at hsplit
         omega
-      have hleaf_out : ∀ u ∈ mainBlock.erase center.1, ((distTwo G x).filter (G.Adj u)).card = 5 := by
+      have hleaf_out : ∀ u ∈ mainBlock.erase center.1, ((dist2 G x).filter (G.Adj u)).card = 5 := by
         intro u hu
         rcases Finset.mem_erase.mp hu with ⟨huc, huM⟩
         have hu_nbr : u ∈ G.neighborFinset x := hmain_sub huM
@@ -2031,19 +2031,19 @@ theorem degreeEight_not_five_one_one_one
         have hsplit := neighborFinset_card_split hu_nbr
         rw [hdeg_u, hfilt, hdeg_in] at hsplit
         omega
-      have hsum_edges : (∑ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).card) = 23 := by
-        rw [sum_filter_adj_comm mainBlock (distTwo G x), ← Finset.add_sum_erase _ _ center.2,
+      have hsum_edges : (∑ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).card) = 23 := by
+        rw [sum_filter_adj_comm mainBlock (dist2 G x), ← Finset.add_sum_erase _ _ center.2,
           hcenter_out]
         have hleaves_sum :
-            (∑ u ∈ mainBlock.erase center.1, ((distTwo G x).filter (G.Adj u)).card) = 20 := by
-          calc ∑ u ∈ mainBlock.erase center.1, ((distTwo G x).filter (G.Adj u)).card
+            (∑ u ∈ mainBlock.erase center.1, ((dist2 G x).filter (G.Adj u)).card) = 20 := by
+          calc ∑ u ∈ mainBlock.erase center.1, ((dist2 G x).filter (G.Adj u)).card
               = ∑ _u ∈ mainBlock.erase center.1, 5 :=
                 Finset.sum_congr rfl fun u hu => hleaf_out u hu
             _ = (mainBlock.erase center.1).card * 5 := by simp
             _ = 20 := by rw [Finset.card_erase_of_mem center.2, hmainCard]
         omega
-      let tripleTouch := (distTwo G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 3)
-      let singleTouch := (distTwo G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 1)
+      let tripleTouch := (dist2 G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 3)
+      let singleTouch := (dist2 G x).filter (fun w => (mainBlock.filter (G.Adj w)).card = 1)
       have hdisj_ts : Disjoint tripleTouch singleTouch := by
         refine Finset.disjoint_left.mpr fun w h3 h1 => ?_
         have := (Finset.mem_filter.mp h3).2
@@ -2069,14 +2069,14 @@ theorem degreeEight_not_five_one_one_one
       have hcard_ts : tripleTouch.card + singleTouch.card = touchMain.card := by
         rw [← Finset.card_union_of_disjoint hdisj_ts, hunion_ts]
       have hsum_ts :
-          (∑ w ∈ distTwo G x, (mainBlock.filter (G.Adj w)).card) =
+          (∑ w ∈ dist2 G x, (mainBlock.filter (G.Adj w)).card) =
             3 * tripleTouch.card + singleTouch.card := by
         have hzero_outside :
-            ∀ w ∈ distTwo G x, w ∉ touchMain → (mainBlock.filter (G.Adj w)).card = 0 := by
+            ∀ w ∈ dist2 G x, w ∉ touchMain → (mainBlock.filter (G.Adj w)).card = 0 := by
           intro w hw hnot
           have hnot_ne : ¬ tMain w := fun h => hnot (Finset.mem_filter.mpr ⟨hw, h⟩)
           rw [Finset.not_nonempty_iff_eq_empty.mp hnot_ne, Finset.card_empty]
-        have hsub_touch : touchMain ⊆ distTwo G x := Finset.filter_subset tMain (distTwo G x)
+        have hsub_touch : touchMain ⊆ dist2 G x := Finset.filter_subset tMain (dist2 G x)
         rw [← Finset.sum_subset hsub_touch hzero_outside, ← hunion_ts, Finset.sum_union hdisj_ts]
         have h3sum : (∑ w ∈ tripleTouch, (mainBlock.filter (G.Adj w)).card) = 3 * tripleTouch.card := by
           calc ∑ w ∈ tripleTouch, (mainBlock.filter (G.Adj w)).card
@@ -2090,23 +2090,23 @@ theorem degreeEight_not_five_one_one_one
             _ = singleTouch.card := by simp
         rw [h3sum, h1sum]
       have htriple_le : tripleTouch.card ≤ 4 :=
-        degreeEight_fiveBlock_bowtie_triple_le_four hflat hreg hblocks hmainCard
+        degree8_5Block_bowtie_triple_le_4 hflat hreg hblocks hmainCard
           hsAB hsAC hsBC hclosed hbowtie
       omega
-  have hdistCard : (distTwo G x).card = 18 := by omega
+  have hdistCard : (dist2 G x).card = 18 := by omega
   obtain ⟨z, hz_mem⟩ := Finset.card_pos.mp (by omega : 0 < partAB.card)
-  exact degreeEight_fiveBlock_disjoint_triangles_false hflat hreg hcardLe hblocks
+  exact degree8_5Block_disjoint_triangles_false hflat hreg hcardLe hblocks
     hsAB hsAC hsBC hdistCard (Finset.mem_filter.mp hz_mem).1 (hcomm_partAB z hz_mem)
 
-end FourLocalBlocksFiveOne
+end LocalBlocks5_1_1_1
 
-section DegreeEightElimination
+section Degree8Elimination
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- No connected `8`-regular flat co-Eulerian graph of odd order at most `27` can have a vertex
 with four canonical local blocks. -/
-theorem degreeEight_not_four_localBlocks
+theorem degree8_not_4_localBlocks
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G) (heul : IsEulerian G)
     (hodd : Odd (Fintype.card V)) (hreg : G.IsRegularOfDegree 8)
@@ -2159,7 +2159,7 @@ theorem degreeEight_not_four_localBlocks
   · -- `{5, 1, 1, 1}` block size profile.
     obtain ⟨mainBlock, hbig_eq⟩ := Finset.card_eq_one.mp hbig1
     have hsing3 : singBlocks.card = 3 := by omega
-    obtain ⟨blkA, blkB, blkC, hAB_blk, hAC_blk, hBC_blk, hsing_eq⟩ := card_eq_three_decomp hsing3
+    obtain ⟨blkA, blkB, blkC, hAB_blk, hAC_blk, hBC_blk, hsing_eq⟩ := card_eq_3_decomp hsing3
     have hblkA_card : blkA.card = 1 :=
       (Finset.mem_filter.mp (by rw [hsing_eq]; exact Finset.mem_insert_self _ _ : blkA ∈ singBlocks)).2
     have hblkB_card : blkB.card = 1 :=
@@ -2182,7 +2182,7 @@ theorem degreeEight_not_four_localBlocks
       omega
     have hblocks_eq : localBlocks G x = {mainBlock, {singA}, {singB}, {singC}} := by
       rw [← hunion_bs, hbig_eq, hsing_eq, Finset.singleton_union]
-    exact degreeEight_not_five_one_one_one hconn hflat heul hodd hreg hcardLe
+    exact degree8_not_5_1_1_1 hconn hflat heul hodd hreg hcardLe
       hblocks_eq hmainCard hsAB hsAC hsBC
   · -- `{3, 3, 1, 1}` block size profile.
     obtain ⟨firstBlock, secondBlock, hFS_ne, hbig_eq⟩ := Finset.card_eq_two.mp hbig2
@@ -2216,11 +2216,11 @@ theorem degreeEight_not_four_localBlocks
     have hsecondCard : secondBlock.card = 3 := by omega
     have hblocks_eq : localBlocks G x = {firstBlock, secondBlock, {firstSing}, {secondSing}} := by
       rw [← hunion_bs, hbig_eq, hsing_eq, Finset.insert_union, Finset.singleton_union]
-    exact degreeEight_not_three_three_one_one hflat hreg hcardLe
+    exact degree8_not_3_3_1_1 hflat hreg hcardLe
       hblocks_eq hfirstCard hsecondCard hFS_ne hsingNe
 
 /-- No connected `8`-regular flat co-Eulerian graph of odd order `3 ≤ |V| < 29` exists. -/
-theorem degreeEight_no_odd_order_lt_twenty_nine
+theorem degree8_no_odd_order_lt_29
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G)
     (hodd : Odd (Fintype.card V)) (hcard : 3 ≤ Fintype.card V)
@@ -2230,7 +2230,7 @@ theorem degreeEight_no_odd_order_lt_twenty_nine
     rcases hodd with ⟨m, hm⟩
     omega
   have heul : IsEulerian G :=
-    (hflat.odd_order_eulerian_and_four_dvd hconn hodd hcard hreg).1
+    (hflat.odd_order_eulerian_and_4_dvd hconn hodd hcard hreg).1
   have hrankEven : Even (Module.finrank (ZMod 2) (colSpace G)) := adjMatrixZ2_even_rank G
   have hrankTwo : 2 * Module.finrank (ZMod 2) (colSpace G) ≤ Fintype.card V :=
     adjMatrixZ2_two_mul_rank_le G heul hflat.1
@@ -2239,17 +2239,17 @@ theorem degreeEight_no_odd_order_lt_twenty_nine
     omega
   let root : V := hconn.nonempty.some
   have hfour : 4 ≤ localBlockCount G root :=
-    hflat.four_le_localBlockCount_of_odd_card hconn hodd hcard root
+    hflat.localBlockCount_ge_4_of_odd_card hconn hodd hcard root
   have hevenCnt : Even (localBlockCount G root) := hflat.even_localBlockCount (heul root)
   have hrankLb : 8 + localBlockCount G root - 2 ≤ Module.finrank (ZMod 2) (colSpace G) :=
-    hflat.rank_ge_deg_add_localBlockCount_sub_two hconn heul hreg (by decide) root
+    hflat.rank_ge_deg_add_localBlockCount_sub_2 hconn heul hreg (by decide) root
   have hcases : localBlockCount G root = 4 ∨ localBlockCount G root = 6 := by
     rcases hevenCnt with ⟨k, hk⟩
     omega
   rcases hcases with hcnt4 | hcnt6
-  · exact degreeEight_not_four_localBlocks hconn hflat heul hodd hreg hcardLe root hcnt4
-  · exact degreeEight_not_six_localBlocks hconn hflat heul hreg hcardLe hrankLe root hcnt6
+  · exact degree8_not_4_localBlocks hconn hflat heul hodd hreg hcardLe root hcnt4
+  · exact degree8_not_6_localBlocks hconn hflat heul hreg hcardLe hrankLe root hcnt6
 
-end DegreeEightElimination
+end Degree8Elimination
 
 end FlatCoEulerianGraphs

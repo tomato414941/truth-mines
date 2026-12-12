@@ -112,9 +112,9 @@ bound on $\mathrm{qc}(n)$ and leaves open other line weightings and placements.
 | Module | Main declarations |
 | --- | --- |
 | [Basic](Basic.lean) | `queensCompletionThreshold`, `queensCompletionThreshold_lt_of_not_completable` |
-| [LineWeighting](LineWeighting.lean) | `not_completable_of_line_weighting`, `five_eighths_linf_moment_lower_bound` |
-| [PolyaProductQueens](PolyaProductQueens.lean) | `isFullQueensConfig_polyaProduct`, `queensLinfMoment_polyaThirteen` |
-| [AsymptoticUpperBound](AsymptoticUpperBound.lean) | `queensCompletionThreshold_lt_of_central_moment`, `queensCompletionThreshold_lt_fiftyThree_over_twoHundredFifty_of_ge` |
+| [LineWeighting](LineWeighting.lean) | `not_completable_of_line_weighting`, `linf_moment_lower_bound_5_div_8` |
+| [PolyaProductQueens](PolyaProductQueens.lean) | `isFullQueensConfig_polyaProduct`, `queensLinfMoment_polya13` |
+| [AsymptoticUpperBound](AsymptoticUpperBound.lean) | `queensCompletionThreshold_lt_of_central_moment`, `queensCompletionThreshold_lt_53_div_250_of_ge` |
 | [ProductMoment](ProductMoment.lean) | `queensLinfMoment_polyaProduct_le` |
 | [LowMomentCompletion](LowMomentCompletion.lean) | `queensCompletionThreshold_affine`, `queensCompletionThreshold_lt_of_lowMomentTemplate`, `eventually_queensCompletionThreshold_lt_of_lowMomentTemplate` |
 | [MomentDual](MomentDual.lean) | `queensLinfMoment_dual_lower_bound`, `central_moment_test_barrier` |

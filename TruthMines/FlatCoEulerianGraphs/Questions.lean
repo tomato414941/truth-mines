@@ -46,10 +46,10 @@ def NoOddOrderFlatCoEulerianLtTwentyNine : Prop :=
     Odd n → 3 ≤ n → n < 29 → G.Connected → ¬ IsFlatCoEulerian G
 
 /-- Proof of `NoOddOrderFlatCoEulerianLtTwentyNine`. -/
-theorem noOddOrderFlatCoEulerianLtTwentyNine_proved : NoOddOrderFlatCoEulerianLtTwentyNine := by
+theorem noOddOrderFlatCoEulerianLt29_proved : NoOddOrderFlatCoEulerianLtTwentyNine := by
   intro n G _ hodd hge hlt hconn hflat
   have hge29 : 29 ≤ Fintype.card (Fin n) :=
-    no_odd_order_flat_coeulerian_lt_twenty_nine hconn hflat
+    no_odd_order_flat_coeulerian_lt_29 hconn hflat
       (by simpa [Fintype.card_fin] using hodd) (by simpa [Fintype.card_fin] using hge)
   rw [Fintype.card_fin] at hge29
   omega

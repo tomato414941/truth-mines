@@ -268,7 +268,7 @@ def complete_bipartite_minus_matching(half: int) -> AdjacencyMatrix:
 
 
 def majid_graph_h_twelve() -> AdjacencyMatrix:
-    """Construct Majid's twelve-vertex flat co-Eulerian Cayley graph H_12."""
+    """Construct Majid's 12-vertex flat co-Eulerian Cayley graph H_12."""
     verts = [(a, b) for a in range(6) for b in range(2)]
     idx = {v: i for i, v in enumerate(verts)}
     gens = [(0, 1), (3, 0), (1, 0), (5, 0), (1, 1), (5, 1)]
@@ -375,11 +375,11 @@ def verify_small_local_components() -> Dict[str, Dict[Tuple[int, ...], int]]:
             bip_count += 1
     if bip_count != 6:
         raise ValueError(f"Expected 6 labeled C_6 biadjacency matrices, got {bip_count}")
-    results["bipartite_three_by_three"] = {(2, 2, 2): bip_count}
+    results["bipartite_3_by_3"] = {(2, 2, 2): bip_count}
     return results
 
 
-def verify_f2_five_orthonormal_obstruction() -> Tuple[int, int, int]:
+def verify_f2_pow_5_orthonormal_obstruction() -> Tuple[int, int, int]:
     """Exhaustively verify the F_2^5 orthonormal basis bound (31 < 35) for m(x) = 6."""
     odd_vecs = [v for v in range(1, 32) if bin(v).count("1") % 2 == 1]
     bases: List[Tuple[int, ...]] = []
@@ -451,7 +451,7 @@ def verify_bowtie_triple_subset_bound() -> int:
     """Exhaustively verify that bowtie + 3 K_1 forces |W_3| <= 4 (and zero full-sig W_3)."""
     # Bowtie: center = 4, leaves = {0, 1, 2, 3}, triangles {4, 0, 1} and {4, 2, 3}.
     bowtie_nbrs = [{1, 4}, {0, 4}, {3, 4}, {2, 4}, {0, 1, 2, 3}]
-    allowed_three: List[FrozenSet[int]] = []
+    allowed_3_subsets: List[FrozenSet[int]] = []
     for mask in range(1 << 5):
         subset = frozenset(i for i in range(5) if (mask >> i) & 1)
         if all(len(subset & bowtie_nbrs[y]) in (0, 1, 3, 5) for y in range(5)):
@@ -460,9 +460,9 @@ def verify_bowtie_triple_subset_bound() -> int:
             if len(subset) == 3:
                 if 4 in subset:
                     raise ValueError(f"Bowtie 3-subset unexpectedly contains center: {subset}")
-                allowed_three.append(subset)
-    if len(allowed_three) != 4:
-        raise ValueError(f"Expected 4 allowed bowtie 3-subsets, got {len(allowed_three)}")
+                allowed_3_subsets.append(subset)
+    if len(allowed_3_subsets) != 4:
+        raise ValueError(f"Expected 4 allowed bowtie 3-subsets, got {len(allowed_3_subsets)}")
 
     sigs = [
         frozenset({0}),
@@ -470,7 +470,7 @@ def verify_bowtie_triple_subset_bound() -> int:
         frozenset({2}),
         frozenset({0, 1, 2}),
     ]
-    pairs = [(subset, sig) for subset in allowed_three for sig in sigs]
+    pairs = [(subset, sig) for subset in allowed_3_subsets for sig in sigs]
     adj: List[Set[int]] = [set() for _ in range(len(pairs))]
     for i, (t_i, s_i) in enumerate(pairs):
         for j in range(i + 1, len(pairs)):
@@ -592,7 +592,7 @@ def verify_all() -> Dict[str, object]:
             raise ValueError(f"Unexpected flat odd-order graph {name}")
 
     local_components = verify_small_local_components()
-    num_bases, num_nonstd, max_f2_five_sum = verify_f2_five_orthonormal_obstruction()
+    num_bases, num_nonstd, max_f2_pow_5_sum = verify_f2_pow_5_orthonormal_obstruction()
     max_w3 = verify_bowtie_triple_subset_bound()
     verify_disjoint_triangles_obstruction()
 
@@ -600,9 +600,9 @@ def verify_all() -> Dict[str, object]:
         "positive_flat_count": len(positive_graphs),
         "negative_odd_controls": len(negative_odd_controls),
         "local_components": local_components,
-        "f2_five_bases": num_bases,
-        "f2_five_nonstd": num_nonstd,
-        "f2_five_max_edge_sum": max_f2_five_sum,
+        "f2_pow_5_bases": num_bases,
+        "f2_pow_5_nonstd": num_nonstd,
+        "f2_pow_5_max_edge_sum": max_f2_pow_5_sum,
         "bowtie_max_valid_w3": max_w3,
     }
 
@@ -613,7 +613,7 @@ if __name__ == "__main__":
     print(f"Verified {summary['negative_odd_controls']} odd-order non-flat co-Eulerian controls.")
     print(
         f"Verified F_2^5 orthonormal basis bound: "
-        f"{summary['f2_five_bases']} bases ({summary['f2_five_nonstd']} non-standard), "
-        f"max edge sum {summary['f2_five_max_edge_sum']} < 35."
+        f"{summary['f2_pow_5_bases']} bases ({summary['f2_pow_5_nonstd']} non-standard), "
+        f"max edge sum {summary['f2_pow_5_max_edge_sum']} < 35."
     )
     print(f"Verified bowtie |W_3| <= {summary['bowtie_max_valid_w3']} and n = 27 disjoint-triangles obstruction.")

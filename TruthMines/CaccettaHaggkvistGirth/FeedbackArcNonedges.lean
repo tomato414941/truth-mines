@@ -121,7 +121,7 @@ digraph `D` admits a finite arc subset `X` with `2 |X| ≤ orderedNonedges D` su
 acyclic. -/
 theorem exists_acyclic_deleteEdges_two_mul_card_le :
     ∀ (n : ℕ) {V : Type*} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj],
-      Fintype.card V = n → D.IsThreeFree →
+      Fintype.card V = n → D.Is3Free →
       ∃ X : Finset (V × V),
         (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧ 2 * X.card ≤ D.orderedNonedges := by
   intro n
@@ -396,7 +396,7 @@ theorem exists_acyclic_deleteEdges_two_mul_card_le :
 /-- **Chudnovsky–Seymour–Sullivan Theorem 1.1** (`β(D) ≤ γ(D)`): every finite `3`-free digraph `D`
 admits a finite arc set `X` of cardinality at most `D.nonedgeCount` such that `D \ X` is acyclic. -/
 theorem exists_acyclic_deleteEdges_card_le_nonedgeCount [DecidableEq V] (D : Digraph V)
-    [DecidableRel D.Adj] (h3f : D.IsThreeFree) :
+    [DecidableRel D.Adj] (h3f : D.Is3Free) :
     ∃ X : Finset (V × V),
       (D.deleteEdges (X : Set (V × V))).IsAcyclic ∧ X.card ≤ D.nonedgeCount := by
   obtain ⟨X, hacyc, hle⟩ := exists_acyclic_deleteEdges_two_mul_card_le (Fintype.card V) D rfl h3f
@@ -505,7 +505,7 @@ theorem minOutDegree_mul_succ_le_two_mul_card :
 /-- **Hamburger–Haxell–Kostochka degree bound**: every nonempty finite `3`-free digraph `D` with
 minimum out-degree at least `δ` satisfies `δ (δ + 1) ≤ D.orderedNonedges` (`= 2 γ(D)`). -/
 theorem minOutDegree_mul_succ_le_orderedNonedges [DecidableEq V] [Nonempty V]
-    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.IsThreeFree) {δ : ℕ}
+    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.Is3Free) {δ : ℕ}
     (hmin : D.HasMinOutDegree δ) :
     δ * (δ + 1) ≤ D.orderedNonedges := by
   obtain ⟨X, hacyc, hX⟩ := exists_acyclic_deleteEdges_two_mul_card_le (Fintype.card V) D rfl h3f
@@ -514,7 +514,7 @@ theorem minOutDegree_mul_succ_le_orderedNonedges [DecidableEq V] [Nonempty V]
 /-- In any finite `d`-out-regular `3`-free digraph `D` on `N` vertices with `N ≤ 3 d + 1`,
 `N * (3 d + 1 - N)² ≤ ∑ u, orderedForksAt D u`. -/
 theorem sum_orderedForksAt_ge [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) {d : ℕ} (hreg : D.IsOutRegular d)
+    (h3f : D.Is3Free) {d : ℕ} (hreg : D.IsOutRegular d)
     (hdense : Fintype.card V ≤ 3 * d + 1) :
     (Fintype.card V : ℝ) * (3 * (d : ℝ) - (Fintype.card V : ℝ) + 1) ^ 2 ≤
       ∑ u : V, (D.orderedForksAt u : ℝ) := by

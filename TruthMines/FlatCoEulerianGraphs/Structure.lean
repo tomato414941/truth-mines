@@ -24,12 +24,12 @@ square-zero matrices:
 * Regularity and triple-neighbour parity:
   `IsFlatCoEulerian.neighborFinset_card_eq_of_adj`, `IsFlatCoEulerian.exists_regular_degree`,
   `IsFlatCoEulerian.odd_tripleNeighbors`, `IsFlatCoEulerian.ne_neighborFinset`, and
-  `IsFlatCoEulerian.odd_order_eulerian_and_four_dvd`.
+  `IsFlatCoEulerian.odd_order_eulerian_and_4_dvd`.
 * `𝔽₂`-linear rank bounds:
   `even_finrank_range_of_symm_zero_diag`, `two_mul_finrank_range_le_of_sq_eq_zero`,
   `adjMatrixZ2_even_rank`, and `adjMatrixZ2_two_mul_rank_le`.
 * Cubical covering and degree lower bound for odd order:
-  `IsFlatCoEulerian.cubical_covering_dvd_pow` and `IsFlatCoEulerian.odd_order_deg_ge_eight`.
+  `IsFlatCoEulerian.cubical_covering_dvd_pow` and `IsFlatCoEulerian.odd_order_deg_ge_8`.
 -/
 
 set_option autoImplicit false
@@ -188,7 +188,7 @@ private lemma sum_offDiag_even_of_symm (f : V → V → ℕ) (hsym : ∀ u v, f 
 
 /-- Any connected odd-order flat co-Eulerian graph of order at least three is Eulerian, has degree
 divisible by four, and has square-zero `𝔽₂`-adjacency matrix. -/
-theorem IsFlatCoEulerian.odd_order_eulerian_and_four_dvd
+theorem IsFlatCoEulerian.odd_order_eulerian_and_4_dvd
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G)
     (hodd : Odd (Fintype.card V)) (hcard : 3 ≤ Fintype.card V)
@@ -324,7 +324,7 @@ theorem IsFlatCoEulerian.odd_order_eulerian_and_four_dvd
 
 end RegularityAndTriples
 
-section RankBoundsZModTwo
+section RankBoundsZMod2
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -598,7 +598,7 @@ theorem adjMatrixZ2_two_mul_rank_le (G : SimpleGraph V) [DecidableRel G.Adj]
     2 * Module.finrank (ZMod 2) (LinearMap.range (adjMatrixZ2 G).mulVecLin) ≤ Fintype.card V :=
   two_mul_finrank_range_le_of_sq_eq_zero (adjMatrixZ2 G) (adjMatrixZ2_sq_eq_zero G heul hco)
 
-end RankBoundsZModTwo
+end RankBoundsZMod2
 
 section CubicalCovering
 
@@ -1128,14 +1128,14 @@ theorem IsFlatCoEulerian.cubical_covering_dvd_pow
   rw [Finset.sum_const, Finset.card_univ, smul_eq_mul]
 
 /-- Every connected odd-order flat co-Eulerian graph of order at least three has degree at least
-eight (ruling out degree four via the cubical covering theorem). -/
-theorem IsFlatCoEulerian.odd_order_deg_ge_eight
+8 (ruling out degree 4 via the cubical covering theorem). -/
+theorem IsFlatCoEulerian.odd_order_deg_ge_8
     {G : SimpleGraph V} [DecidableRel G.Adj]
     (hconn : G.Connected) (hflat : IsFlatCoEulerian G)
     (hodd : Odd (Fintype.card V)) (hcard : 3 ≤ Fintype.card V)
     {r : ℕ} (hreg : G.IsRegularOfDegree r) :
     8 ≤ r := by
-  have hfour_dvd : 4 ∣ r := (hflat.odd_order_eulerian_and_four_dvd hconn hodd hcard hreg).2.2.1
+  have hfour_dvd : 4 ∣ r := (hflat.odd_order_eulerian_and_4_dvd hconn hodd hcard hreg).2.2.1
   have hr_pos : 1 ≤ r := by
     obtain ⟨r', hreg', hr'_pos⟩ := hflat.exists_regular_degree hconn (by omega)
     let root : V := hconn.nonempty.some

@@ -1,5 +1,5 @@
 import TruthMines.CaccettaHaggkvistGirth.HarmonicFeedbackArcBound
-import TruthMines.CaccettaHaggkvistGirth.FourVertexFlagCertificate
+import TruthMines.CaccettaHaggkvistGirth.FlagCertificate4Vertices
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 import Mathlib.Tactic.Positivity
@@ -16,9 +16,9 @@ flag-algebra limits, zero probability theory, and zero unproved external premise
 * `selfBlowup`: lexicographic self-blowup `D ↦ D[D]` sends an `N`-vertex `d`-out-regular `3`-free
   digraph to an `N²`-vertex `d (N + 1)`-out-regular `3`-free digraph, strictly increasing `d / N`
   while growing `|V|` past any finite threshold.
-* `threeFreeSup_lt_43299_div_125000` and `exists_outDegree_lt_of_isThreeFree`: evaluating the
-  exact four-vertex certificate `FourVertexFlagCertificate` on injective four-tuples of an iterated
-  self-blowup forces `sSup threeFreeRatios < 43299 / 125000`, hence every nonempty finite `3`-free
+* `outDegreeSup3Free_lt_43299_div_125000` and `exists_outDegree_lt_of_is3Free`: evaluating the
+  exact 4-vertex certificate `FlagCertificate4Vertices` on injective 4-tuples of an iterated
+  self-blowup forces `sSup outDegreeRatios3Free < 43299 / 125000`, hence every nonempty finite `3`-free
   digraph has a vertex of out-degree strictly below `(43299 / 125000) |V|`.
 -/
 
@@ -62,9 +62,9 @@ instance instDecidableRelSelfBlowup {V : Type*} [DecidableEq V] (D : Digraph V)
     [DecidableRel D.Adj] : DecidableRel D.selfBlowup.Adj :=
   fun _ _ => instDecidableOr
 
-theorem IsThreeFree.selfBlowup {V : Type*} {D : Digraph V} (h : D.IsThreeFree) :
-    D.selfBlowup.IsThreeFree := by
-  rw [isThreeFree_iff]
+theorem Is3Free.selfBlowup {V : Type*} {D : Digraph V} (h : D.Is3Free) :
+    D.selfBlowup.Is3Free := by
+  rw [is3Free_iff]
   refine ⟨?_, ?_⟩
   · intro p q hpq hqp
     rcases hpq with h1 | ⟨heq1, h2⟩ <;> rcases hqp with h3 | ⟨heq2, h4⟩
@@ -118,9 +118,9 @@ instance instDecidableRelMapEquiv {V W : Type*} (D : Digraph V) [DecidableRel D.
     DecidableRel (D.mapEquiv e).Adj :=
   fun x y => ‹DecidableRel D.Adj› (e.symm x) (e.symm y)
 
-theorem IsThreeFree.mapEquiv {V W : Type*} {D : Digraph V} (h : D.IsThreeFree) (e : V ≃ W) :
-    (D.mapEquiv e).IsThreeFree := by
-  rw [isThreeFree_iff]
+theorem Is3Free.mapEquiv {V W : Type*} {D : Digraph V} (h : D.Is3Free) (e : V ≃ W) :
+    (D.mapEquiv e).Is3Free := by
+  rw [is3Free_iff]
   exact ⟨fun u v huv => h.not_adj_symm huv, fun u v w huv hvw => h.not_triangle huv hvw⟩
 
 theorem outDegree_mapEquiv {V W : Type*} [Fintype V] [Fintype W] (D : Digraph V)
@@ -140,11 +140,11 @@ theorem outDegree_mapEquiv {V W : Type*} [Fintype V] [Fintype W] (D : Digraph V)
 /-- Iterating `selfBlowup` `k` times from an `n₀`-vertex (`n₀ ≥ 2`), `d₀`-out-regular,
 `3`-free digraph on `Fin n₀` yields a `3`-free `d`-out-regular digraph on `Fin N` with `N ≥ n₀ + k`
 and `d₀ / n₀ ≤ d / N`. -/
-theorem exists_large_outRegular_threeFree :
+theorem exists_large_outRegular_3Free :
     ∀ (k : ℕ) {n₀ d₀ : ℕ} (D₀ : Digraph (Fin n₀)) [DecidableRel D₀.Adj],
-      2 ≤ n₀ → D₀.IsThreeFree → D₀.IsOutRegular d₀ →
+      2 ≤ n₀ → D₀.Is3Free → D₀.IsOutRegular d₀ →
       ∃ (N d : ℕ) (D : Digraph (Fin N)) (_ : DecidableRel D.Adj),
-        n₀ + k ≤ N ∧ D.IsThreeFree ∧ D.IsOutRegular d ∧
+        n₀ + k ≤ N ∧ D.Is3Free ∧ D.IsOutRegular d ∧
         (d₀ : ℝ) / (n₀ : ℝ) ≤ (d : ℝ) / (N : ℝ) := by
   intro k
   induction k with
@@ -155,14 +155,14 @@ theorem exists_large_outRegular_threeFree :
     intro n₀ d₀ D₀ _ hn₀ h3f hreg
     obtain ⟨N, d, D, instD, hN_ge, hD3f, hDreg, hratio⟩ := ih D₀ hn₀ h3f hreg
     let B := D.selfBlowup
-    have hB3f : B.IsThreeFree := hD3f.selfBlowup
+    have hB3f : B.Is3Free := hD3f.selfBlowup
     have hBreg : B.IsOutRegular (d * (N + 1)) := by
       simpa [Fintype.card_fin] using hDreg.selfBlowup
     let e := Fintype.equivFin (Fin N × Fin N)
     have hcardB : Fintype.card (Fin N × Fin N) = N * N := by simp
     let e' : Fin N × Fin N ≃ Fin (N * N) := e.trans (finCongr hcardB)
     let D' := B.mapEquiv e'
-    have hD'3f : D'.IsThreeFree := hB3f.mapEquiv e'
+    have hD'3f : D'.Is3Free := hB3f.mapEquiv e'
     have hD'reg : D'.IsOutRegular (d * (N + 1)) := by
       intro x
       rw [outDegree_mapEquiv B e' x]
@@ -182,18 +182,18 @@ end OutRegularAndBlowup
 section FlagAssembly
 
 /-- Set of out-degree ratios `d / n` achievable by nonempty finite `3`-free digraphs. -/
-def threeFreeRatios : Set ℝ :=
+def outDegreeRatios3Free : Set ℝ :=
   { r : ℝ | ∃ (n d : ℕ) (D : Digraph (Fin n)) (_ : DecidableRel D.Adj),
-      0 < n ∧ D.IsThreeFree ∧ D.HasMinOutDegree d ∧ r = (d : ℝ) / (n : ℝ) }
+      0 < n ∧ D.Is3Free ∧ D.HasMinOutDegree d ∧ r = (d : ℝ) / (n : ℝ) }
 
-theorem zero_mem_threeFreeRatios : (0 : ℝ) ∈ threeFreeRatios := by
+theorem zero_mem_outDegreeRatios3Free : (0 : ℝ) ∈ outDegreeRatios3Free := by
   let D₀ : Digraph (Fin 1) := ⟨fun _ _ => False, fun _ h => h⟩
   have hdec : DecidableRel D₀.Adj := fun _ _ => isFalse id
   refine ⟨1, 0, D₀, hdec, by omega, ?_, fun _ => Nat.zero_le _, by simp⟩
-  rw [isThreeFree_iff]
+  rw [is3Free_iff]
   exact ⟨fun _ _ h => h.elim, fun _ _ _ h => h.elim⟩
 
-theorem mem_threeFreeRatios_le_one {r : ℝ} (hr : r ∈ threeFreeRatios) : r ≤ 1 := by
+theorem mem_outDegreeRatios3Free_le_one {r : ℝ} (hr : r ∈ outDegreeRatios3Free) : r ≤ 1 := by
   obtain ⟨n, d, D, instD, hn, _, hmin, rfl⟩ := hr
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   have hd_lt : d < n := by
@@ -205,13 +205,13 @@ theorem mem_threeFreeRatios_le_one {r : ℝ} (hr : r ∈ threeFreeRatios) : r �
   rw [div_le_one hn_pos]
   exact Nat.cast_le.mpr hd_lt.le
 
-theorem bddAbove_threeFreeRatios : BddAbove threeFreeRatios :=
-  ⟨1, fun _ hr => mem_threeFreeRatios_le_one hr⟩
+theorem bddAbove_outDegreeRatios3Free : BddAbove outDegreeRatios3Free :=
+  ⟨1, fun _ hr => mem_outDegreeRatios3Free_le_one hr⟩
 
-theorem ratio_mem_threeFreeRatios {V : Type*} [Fintype V] [Nonempty V]
-    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.IsThreeFree) {d : ℕ}
+theorem ratio_mem_outDegreeRatios3Free {V : Type*} [Fintype V] [Nonempty V]
+    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.Is3Free) {d : ℕ}
     (hmin : D.HasMinOutDegree d) :
-    (d : ℝ) / (Fintype.card V : ℝ) ∈ threeFreeRatios := by
+    (d : ℝ) / (Fintype.card V : ℝ) ∈ outDegreeRatios3Free := by
   let n := Fintype.card V
   have hn : 0 < n := Fintype.card_pos
   let e : V ≃ Fin n := Fintype.equivFin V
@@ -222,17 +222,17 @@ theorem ratio_mem_threeFreeRatios {V : Type*} [Fintype V] [Nonempty V]
   exact hmin (e.symm x)
 
 /-- Global supremum `c₀` of minimum out-degree ratios over all nonempty finite `3`-free digraphs. -/
-noncomputable def threeFreeSup : ℝ :=
-  sSup threeFreeRatios
+noncomputable def outDegreeSup3Free : ℝ :=
+  sSup outDegreeRatios3Free
 
-theorem threeFreeSup_le_one : threeFreeSup ≤ 1 :=
-  csSup_le ⟨0, zero_mem_threeFreeRatios⟩ fun _ hr => mem_threeFreeRatios_le_one hr
+theorem outDegreeSup3Free_le_one : outDegreeSup3Free ≤ 1 :=
+  csSup_le ⟨0, zero_mem_outDegreeRatios3Free⟩ fun _ hr => mem_outDegreeRatios3Free_le_one hr
 
-theorem ratio_le_threeFreeSup {V : Type*} [Fintype V] [Nonempty V]
-    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.IsThreeFree) {d : ℕ}
+theorem ratio_le_outDegreeSup3Free {V : Type*} [Fintype V] [Nonempty V]
+    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.Is3Free) {d : ℕ}
     (hmin : D.HasMinOutDegree d) :
-    (d : ℝ) / (Fintype.card V : ℝ) ≤ threeFreeSup :=
-  le_csSup bddAbove_threeFreeRatios (ratio_mem_threeFreeRatios D h3f hmin)
+    (d : ℝ) / (Fintype.card V : ℝ) ≤ outDegreeSup3Free :=
+  le_csSup bddAbove_outDegreeRatios3Free (ratio_mem_outDegreeRatios3Free D h3f hmin)
 
 /-- Set of injective `k`-tuples `Fin k → Fin N`. -/
 def injTuples (k N : ℕ) : Finset (Fin k → Fin N) :=
@@ -317,22 +317,22 @@ private theorem card_injTuples_step (k N : ℕ) :
     exact card_sdiff_image_fin g (Finset.mem_filter.mp hg).2
   rw [Finset.sum_congr rfl hinner, Finset.sum_const, smul_eq_mul]
 
-private theorem card_injTuples_zero (N : ℕ) : (injTuples 0 N).card = 1 := by
+private theorem card_injTuples_0 (N : ℕ) : (injTuples 0 N).card = 1 := by
   have : injTuples 0 N = Finset.univ := by
     ext f
     simp [injTuples, Function.Injective]
   rw [this, Finset.card_univ, Fintype.card_fun, Fintype.card_fin]
   rfl
 
-private theorem card_injTuples_two (N : ℕ) : (injTuples 2 N).card = N * (N - 1) := by
-  rw [card_injTuples_step 1 N, card_injTuples_step 0 N, card_injTuples_zero N, Nat.sub_zero, one_mul]
+private theorem card_injTuples_2 (N : ℕ) : (injTuples 2 N).card = N * (N - 1) := by
+  rw [card_injTuples_step 1 N, card_injTuples_step 0 N, card_injTuples_0 N, Nat.sub_zero, one_mul]
 
-private theorem card_injTuples_three (N : ℕ) : (injTuples 3 N).card = N * (N - 1) * (N - 2) := by
-  rw [card_injTuples_step 2 N, card_injTuples_two N]
+private theorem card_injTuples_3 (N : ℕ) : (injTuples 3 N).card = N * (N - 1) * (N - 2) := by
+  rw [card_injTuples_step 2 N, card_injTuples_2 N]
 
-private theorem card_injTuples_four (N : ℕ) :
+private theorem card_injTuples_4 (N : ℕ) :
     (injTuples 4 N).card = N * (N - 1) * (N - 2) * (N - 3) := by
-  rw [card_injTuples_step 3 N, card_injTuples_three N]
+  rw [card_injTuples_step 3 N, card_injTuples_3 N]
 
 /-- Induced `Fin 4 → Fin 4 → Bool` adjacency on a `4`-tuple `f : Fin 4 → Fin N`. -/
 def tupleAdj {N : ℕ} (D : Digraph (Fin N)) [DecidableRel D.Adj] (f : Fin 4 → Fin N) :
@@ -637,7 +637,7 @@ private theorem sum_cs_ge {N : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [Decida
          else 0) := by
   rw [sum_injTuples_succ (k := 3), sum_injTuples_succ (k := 2)]
   have hcard2 : ((injTuples 2 N).card : ℝ) = (N : ℝ) * (N - 1 : ℝ) := by
-    rw [card_injTuples_two N, Nat.cast_mul, Nat.cast_sub (by omega)]
+    rw [card_injTuples_2 N, Nat.cast_mul, Nat.cast_sub (by omega)]
     norm_num
   have hinner : ∀ e ∈ injTuples 2 N,
       -(30000000 * (N - 2 : ℝ)) ≤
@@ -759,7 +759,7 @@ private theorem sum_reg_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [Dec
           ((if D.Adj (f 0) (f 3) then (1 : ℝ) else 0) - c₀) := by
   rw [sum_injTuples_succ (k := 3)]
   have hcard3 : ((injTuples 3 N).card : ℝ) = (N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ) := by
-    rw [card_injTuples_three N, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega),
+    rw [card_injTuples_3 N, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega),
       Nat.cast_sub (by omega)]
     norm_num
   have hinner : ∀ g ∈ injTuples 3 N,
@@ -842,19 +842,19 @@ private theorem sum_reg_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [Dec
 /-- Finitary Shen common-outneighborhood inner inequality for any triple `g ∈ injTuples 3 N`
 with `g 1 → g 0` and `g 2 → g 0`. -/
 private theorem shen_inner_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (hreg : D.IsOutRegular d) (hc₀_pos : 0 ≤ threeFreeSup)
+    (h3f : D.Is3Free) (hreg : D.IsOutRegular d) (hc₀_pos : 0 ≤ outDegreeSup3Free)
     (g : Fin 3 → Fin N) (hg : g ∈ injTuples 3 N)
     (h10 : D.Adj (g 1) (g 0)) (h20 : D.Adj (g 2) (g 0)) :
-    -(threeFreeSup * (N : ℝ) - (d : ℝ)) ≤
+    -(outDegreeSup3Free * (N : ℝ) - (d : ℝ)) ≤
       ∑ z ∈ (Finset.univ : Finset (Fin N)) \ Finset.univ.image g,
         ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
              ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
           then (1 : ℝ) else 0) -
-         threeFreeSup *
+         outDegreeSup3Free *
           (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
               (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
            then (0 : ℝ) else 1)) := by
-  let c₀ := threeFreeSup
+  let c₀ := outDegreeSup3Free
   let Rg := (Finset.univ : Finset (Fin N)) \ Finset.univ.image g
   have hRg : (Rg.card : ℝ) = (N - 3 : ℝ) := by
     have hc := card_sdiff_image_fin g (Finset.mem_filter.mp hg).2
@@ -929,7 +929,7 @@ private theorem shen_inner_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [
       have hminDW : DW.HasMinOutDegree δW := fun y => hw_min y (Finset.mem_univ y)
       have hcardW : Fintype.card {z : Fin N // PW z} = W.card := Fintype.card_coe W
       have hδW_le : (δW : ℝ) ≤ c₀ * (W.card : ℝ) := by
-        have hrat := ratio_le_threeFreeSup DW (h3f.induce PW) hminDW
+        have hrat := ratio_le_outDegreeSup3Free DW (h3f.induce PW) hminDW
         rw [hcardW] at hrat
         have hWpos : (0 : ℝ) < (W.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr ⟨w₀_val, hw₀_mem⟩)
         exact (div_le_iff₀ hWpos).mp hrat
@@ -998,16 +998,16 @@ private theorem shen_inner_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [
 
 /-- Lower bound on the combined `Ind_T + Ind_V` 4-tuple sum. -/
 private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (hreg : D.IsOutRegular d)
-    (hc₀_pos : 0 ≤ threeFreeSup) (hdc₀ : (d : ℝ) ≤ threeFreeSup * (N : ℝ)) :
-    -(41000000 * ((N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ)) * (threeFreeSup * (N : ℝ) - (d : ℝ))) ≤
+    (h3f : D.Is3Free) (hreg : D.IsOutRegular d)
+    (hc₀_pos : 0 ≤ outDegreeSup3Free) (hdc₀ : (d : ℝ) ≤ outDegreeSup3Free * (N : ℝ)) :
+    -(41000000 * ((N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ)) * (outDegreeSup3Free * (N : ℝ) - (d : ℝ))) ≤
       ∑ f ∈ injTuples 4 N,
         ((if D.Adj (f 1) (f 2) ∧ D.Adj (f 1) (f 0) ∧ D.Adj (f 2) (f 0) then
           (weightIndT : ℝ) *
             ((if ¬(D.Adj (f 3) (f 0) ∨ D.Adj (f 3) (f 1) ∨ D.Adj (f 3) (f 2)) ∧
                  ¬(D.Adj (f 0) (f 3) ∧ D.Adj (f 1) (f 3) ∧ D.Adj (f 2) (f 3))
               then (1 : ℝ) else 0) -
-             threeFreeSup *
+             outDegreeSup3Free *
               (if ¬(D.Adj (f 3) (f 0) ∨ D.Adj (f 3) (f 1) ∨ D.Adj (f 3) (f 2)) ∧
                   (D.Adj (f 0) (f 3) ∧ D.Adj (f 1) (f 3) ∧ D.Adj (f 2) (f 3))
                then (0 : ℝ) else 1))
@@ -1017,26 +1017,26 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
             ((if ¬(D.Adj (f 3) (f 0) ∨ D.Adj (f 3) (f 1) ∨ D.Adj (f 3) (f 2)) ∧
                  ¬(D.Adj (f 0) (f 3) ∧ D.Adj (f 1) (f 3) ∧ D.Adj (f 2) (f 3))
               then (1 : ℝ) else 0) -
-             threeFreeSup *
+             outDegreeSup3Free *
               (if ¬(D.Adj (f 3) (f 0) ∨ D.Adj (f 3) (f 1) ∨ D.Adj (f 3) (f 2)) ∧
                   (D.Adj (f 0) (f 3) ∧ D.Adj (f 1) (f 3) ∧ D.Adj (f 2) (f 3))
                then (0 : ℝ) else 1))
          else 0)) := by
   rw [sum_injTuples_succ (k := 3)]
   have hcard3 : ((injTuples 3 N).card : ℝ) = (N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ) := by
-    rw [card_injTuples_three N, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega),
+    rw [card_injTuples_3 N, Nat.cast_mul, Nat.cast_mul, Nat.cast_sub (by omega),
       Nat.cast_sub (by omega)]
     norm_num
-  have hdiff_nn : 0 ≤ threeFreeSup * (N : ℝ) - (d : ℝ) := by linarith
+  have hdiff_nn : 0 ≤ outDegreeSup3Free * (N : ℝ) - (d : ℝ) := by linarith
   have hinner : ∀ g ∈ injTuples 3 N,
-      -(41000000 * (threeFreeSup * (N : ℝ) - (d : ℝ))) ≤
+      -(41000000 * (outDegreeSup3Free * (N : ℝ) - (d : ℝ))) ≤
         ∑ z ∈ (Finset.univ : Finset (Fin N)) \ Finset.univ.image g,
           ((if D.Adj (g 1) (g 2) ∧ D.Adj (g 1) (g 0) ∧ D.Adj (g 2) (g 0) then
             (weightIndT : ℝ) *
               ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                    ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                 then (1 : ℝ) else 0) -
-               threeFreeSup *
+               outDegreeSup3Free *
                 (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                     (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                  then (0 : ℝ) else 1))
@@ -1046,7 +1046,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
               ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                    ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                 then (1 : ℝ) else 0) -
-               threeFreeSup *
+               outDegreeSup3Free *
                 (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                     (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                  then (0 : ℝ) else 1))
@@ -1059,7 +1059,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
               ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                    ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                 then (1 : ℝ) else 0) -
-               threeFreeSup *
+               outDegreeSup3Free *
                 (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                     (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                  then (0 : ℝ) else 1))
@@ -1069,7 +1069,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
               ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                    ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                 then (1 : ℝ) else 0) -
-               threeFreeSup *
+               outDegreeSup3Free *
                 (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                     (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                  then (0 : ℝ) else 1))
@@ -1078,7 +1078,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
             ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                  ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
               then (1 : ℝ) else 0) -
-             threeFreeSup *
+             outDegreeSup3Free *
               (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                   (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                then (0 : ℝ) else 1)) := fun z _ => by simp [hT]
@@ -1094,7 +1094,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
                 ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                      ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                   then (1 : ℝ) else 0) -
-                 threeFreeSup *
+                 outDegreeSup3Free *
                   (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                       (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                    then (0 : ℝ) else 1))
@@ -1104,7 +1104,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
                 ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                      ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                   then (1 : ℝ) else 0) -
-                 threeFreeSup *
+                 outDegreeSup3Free *
                   (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                       (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                    then (0 : ℝ) else 1))
@@ -1113,7 +1113,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
               ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                    ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                 then (1 : ℝ) else 0) -
-               threeFreeSup *
+               outDegreeSup3Free *
                 (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                     (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                  then (0 : ℝ) else 1)) := fun z _ => by simp [hV]
@@ -1128,7 +1128,7 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
                 ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                      ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                   then (1 : ℝ) else 0) -
-                 threeFreeSup *
+                 outDegreeSup3Free *
                   (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                       (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                    then (0 : ℝ) else 1))
@@ -1138,23 +1138,23 @@ private theorem sum_indTV_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [D
                 ((if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                      ¬(D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                   then (1 : ℝ) else 0) -
-                 threeFreeSup *
+                 outDegreeSup3Free *
                   (if ¬(D.Adj z (g 0) ∨ D.Adj z (g 1) ∨ D.Adj z (g 2)) ∧
                       (D.Adj (g 0) z ∧ D.Adj (g 1) z ∧ D.Adj (g 2) z)
                    then (0 : ℝ) else 1))
              else 0)) = 0 := fun z _ => by simp [hT, hV]
         rw [Finset.sum_congr rfl hrew_z, Finset.sum_const_zero]
         nlinarith
-  calc -(41000000 * ((N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ)) * (threeFreeSup * (N : ℝ) - (d : ℝ)))
-      = -((injTuples 3 N).card * (41000000 * (threeFreeSup * (N : ℝ) - (d : ℝ)))) := by
+  calc -(41000000 * ((N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ)) * (outDegreeSup3Free * (N : ℝ) - (d : ℝ)))
+      = -((injTuples 3 N).card * (41000000 * (outDegreeSup3Free * (N : ℝ) - (d : ℝ)))) := by
           rw [hcard3]; ring
-    _ = ∑ _g ∈ injTuples 3 N, -(41000000 * (threeFreeSup * (N : ℝ) - (d : ℝ))) := by
+    _ = ∑ _g ∈ injTuples 3 N, -(41000000 * (outDegreeSup3Free * (N : ℝ) - (d : ℝ))) := by
           rw [Finset.sum_const, nsmul_eq_mul]; ring
     _ ≤ _ := Finset.sum_le_sum fun g hg => (hinner g hg).trans_eq (by rfl)
 
-/-- Lower bound on the fork 4-tuple sum from `five_mul_sum_orderedForksAt_ge`. -/
+/-- Lower bound on the fork 4-tuple sum from `sum_orderedForksAt_lower_bound_6_div_5`. -/
 private theorem sum_fork_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [DecidableRel D.Adj]
-    (h3f : D.IsThreeFree) (hreg : D.IsOutRegular d) (hdense : N ≤ 3 * d + 1) :
+    (h3f : D.Is3Free) (hreg : D.IsOutRegular d) (hdense : N ≤ 3 * d + 1) :
     (6 : ℝ) / 5 * (weightFork : ℝ) * ((N : ℝ) * (N - 3 : ℝ) * (3 * (d : ℝ) - (N : ℝ) + 1) ^ 2) ≤
       ∑ f ∈ injTuples 4 N,
         (if D.Adj (f 0) (f 1) ∧ D.Adj (f 0) (f 2) ∧ ¬ D.Adj (f 1) (f 2) ∧ ¬ D.Adj (f 2) (f 1) then
@@ -1250,7 +1250,7 @@ private theorem sum_fork_ge {N d : ℕ} (hN : 4 ≤ N) (D : Digraph (Fin N)) [De
     by_cases hf : D.Adj (g 0) (g 1) ∧ D.Adj (g 0) (g 2) ∧ ¬ D.Adj (g 1) (g 2) ∧ ¬ D.Adj (g 2) (g 1) <;>
       simp [hf]
   rw [hrw_const, hcount_forks]
-  have hfk_ge := five_mul_sum_orderedForksAt_ge D h3f hreg (by simpa using hdense)
+  have hfk_ge := sum_orderedForksAt_lower_bound_6_div_5 D h3f hreg (by simpa using hdense)
   simp only [Fintype.card_fin] at hfk_ge
   have hwf_nn : (0 : ℝ) ≤ (weightFork : ℝ) * (N - 3 : ℝ) := by
     apply mul_nonneg (by norm_num [weightFork])
@@ -1319,20 +1319,20 @@ private theorem flag_eval_contradiction
   dsimp [N3] at hlin_err
   linarith
 
-/-- Unconditional strict bound `threeFreeSup < 43299 / 125000` (`= 0.346392`). -/
-theorem threeFreeSup_lt_43299_div_125000 : threeFreeSup < (43299 : ℝ) / 125000 := by
+/-- Unconditional strict bound `outDegreeSup3Free < 43299 / 125000` (`= 0.346392`). -/
+theorem outDegreeSup3Free_lt_43299_div_125000 : outDegreeSup3Free < (43299 : ℝ) / 125000 := by
   by_contra hge
-  have hc₀_ge : (43299 : ℝ) / 125000 ≤ threeFreeSup := le_of_not_gt hge
-  let c₀ := threeFreeSup
+  have hc₀_ge : (43299 : ℝ) / 125000 ≤ outDegreeSup3Free := le_of_not_gt hge
+  let c₀ := outDegreeSup3Free
   have hc₀_ge' : (43299 : ℝ) / 125000 ≤ c₀ := hc₀_ge
-  have hc₀_le_one : c₀ ≤ 1 := threeFreeSup_le_one
+  have hc₀_le_one : c₀ ≤ 1 := outDegreeSup3Free_le_one
   have hc₀_nonneg : 0 ≤ c₀ := by linarith
   let ε : ℝ := (1 : ℝ) / 10000000000
   have hε_val : ε = (1 : ℝ) / 10000000000 := rfl
-  have hlt_sup : c₀ - ε < sSup threeFreeRatios := by
-    change threeFreeSup - (1 : ℝ) / 10000000000 < threeFreeSup
+  have hlt_sup : c₀ - ε < sSup outDegreeRatios3Free := by
+    change outDegreeSup3Free - (1 : ℝ) / 10000000000 < outDegreeSup3Free
     linarith
-  obtain ⟨r, hr_mem, hr_gt⟩ := exists_lt_of_lt_csSup ⟨0, zero_mem_threeFreeRatios⟩ hlt_sup
+  obtain ⟨r, hr_mem, hr_gt⟩ := exists_lt_of_lt_csSup ⟨0, zero_mem_outDegreeRatios3Free⟩ hlt_sup
   obtain ⟨n₀, d₀, D₀_raw, instD₀_raw, hn₀_pos, hD₀_3f, hD₀_min, rfl⟩ := hr_mem
   have hd₀_pos : 0 < d₀ := by
     by_contra hd0
@@ -1348,12 +1348,12 @@ theorem threeFreeSup_lt_43299_div_125000 : threeFreeSup < (43299 : ℝ) / 125000
     simp only [Fintype.card_fin] at hlt
     omega
   obtain ⟨D₀, instD₀, hsub₀, hreg₀⟩ := exists_isOutRegular_subdigraph D₀_raw hD₀_min
-  have hD₀'_3f : D₀.IsThreeFree := by
-    rw [isThreeFree_iff]
+  have hD₀'_3f : D₀.Is3Free := by
+    rw [is3Free_iff]
     exact ⟨fun u v huv hvu => hD₀_3f.not_adj_symm (hsub₀ u v huv) (hsub₀ v u hvu),
       fun u v w huv hvw hwu => hD₀_3f.not_triangle (hsub₀ u v huv) (hsub₀ v w hvw) (hsub₀ w u hwu)⟩
   obtain ⟨N, d, D, instD, hN_big, h3f, hreg, hratio_grow⟩ :=
-    exists_large_outRegular_threeFree 100000000000 D₀ hn₀_ge2 hD₀'_3f hreg₀
+    exists_large_outRegular_3Free 100000000000 D₀ hn₀_ge2 hD₀'_3f hreg₀
   have hN_ge : 100000000000 ≤ N := by omega
   have hN4 : 4 ≤ N := by omega
   have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
@@ -1363,7 +1363,7 @@ theorem threeFreeSup_lt_43299_div_125000 : threeFreeSup < (43299 : ℝ) / 125000
   have hd_div_le : (d : ℝ) / (N : ℝ) ≤ c₀ := by
     have : Nonempty (Fin N) := ⟨⟨0, by omega⟩⟩
     have hminD : D.HasMinOutDegree d := fun u => (hreg u).ge
-    simpa [c₀, Fintype.card_fin] using ratio_le_threeFreeSup D h3f hminD
+    simpa [c₀, Fintype.card_fin] using ratio_le_outDegreeSup3Free D h3f hminD
   have hdc₀ : (d : ℝ) ≤ c₀ * (N : ℝ) := (div_le_iff₀ hN_pos).mp hd_div_le
   have hdense : N ≤ 3 * d + 1 := by
     have h1 : ((43299 : ℝ) / 125000 - (1 : ℝ) / 10000000000) * (N : ℝ) ≤
@@ -1374,7 +1374,7 @@ theorem threeFreeSup_lt_43299_div_125000 : threeFreeSup < (43299 : ℝ) / 125000
   let M : ℝ := ((injTuples 4 N).card : ℝ)
   have hM_eq : M = (N : ℝ) * (N - 1 : ℝ) * (N - 2 : ℝ) * (N - 3 : ℝ) := by
     dsimp [M]
-    rw [card_injTuples_four N, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul,
+    rw [card_injTuples_4 N, Nat.cast_mul, Nat.cast_mul, Nat.cast_mul,
       Nat.cast_sub (by omega), Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
     norm_num
   have hN_real_ge : (100000000000 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN_ge
@@ -1392,7 +1392,7 @@ theorem threeFreeSup_lt_43299_div_125000 : threeFreeSup < (43299 : ℝ) / 125000
         tupleAdj D f c a = false := by
       intro a b c hab hbc
       exact decide_eq_false (h3f.not_triangle (of_decide_eq_true hab) (of_decide_eq_true hbc))
-    obtain ⟨hcert_int, hslope_int⟩ := flag_certificate_bound_of_threeFree4 (tupleAdj D f) hloop hdig htri
+    obtain ⟨hcert_int, hslope_int⟩ := flag_certificate_bound_of_3Free_fin4 (tupleAdj D f) hloop hdig htri
     have hcert_real : (scaledFlagCertHarmonicNat (liftAdj4 (tupleAdj D f)) : ℝ) ≤ -15312500000000 := by
       exact_mod_cast hcert_int
     have hslope_real : (symSlopeSumNat (liftAdj4 (tupleAdj D f)) : ℝ) ≤ 0 := by
@@ -1547,27 +1547,27 @@ theorem threeFreeSup_lt_43299_div_125000 : threeFreeSup < (43299 : ℝ) / 125000
 /-- **Unconditional Directed-Triangle Out-Degree Theorem (`c₃ = 43299 / 125000 = 0.346392`)**:
 every nonempty finite `3`-free digraph `D` contains a vertex of out-degree strictly less than
 `(43299 / 125000) |V(D)|`. -/
-theorem exists_outDegree_lt_of_isThreeFree {V : Type*} [Fintype V] [Nonempty V]
-    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.IsThreeFree) :
+theorem exists_outDegree_lt_of_is3Free {V : Type*} [Fintype V] [Nonempty V]
+    (D : Digraph V) [DecidableRel D.Adj] (h3f : D.Is3Free) :
     ∃ u : V, (D.outDegree u : ℝ) < ((43299 : ℝ) / 125000) * (Fintype.card V : ℝ) := by
   obtain ⟨u, _, hu_min⟩ :=
     Finset.exists_min_image (Finset.univ : Finset V) (fun x => D.outDegree x) Finset.univ_nonempty
   let d := D.outDegree u
   have hmin : D.HasMinOutDegree d := fun x => hu_min x (Finset.mem_univ x)
-  have hle_sup := ratio_le_threeFreeSup D h3f hmin
-  have hlt := lt_of_le_of_lt hle_sup threeFreeSup_lt_43299_div_125000
+  have hle_sup := ratio_le_outDegreeSup3Free D h3f hmin
+  have hlt := lt_of_le_of_lt hle_sup outDegreeSup3Free_lt_43299_div_125000
   have hcard_pos : (0 : ℝ) < (Fintype.card V : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
   exact ⟨u, (div_lt_iff₀ hcard_pos).mp hlt⟩
 
 /-- Contrapositive form: if every vertex of a nonempty finite digraph `D` has out-degree at least
 `(43299 / 125000) |V(D)|` (i.e. `43299 |V(D)| ≤ 125000 δ⁺(D)`), then `D` contains a directed cycle of
 length at most `3`. -/
-theorem hasCycleAtMost_three_of_minOutDegree_ge {V : Type*} [Fintype V] [Nonempty V]
+theorem hasCycleAtMost_3_of_minOutDegree_ge {V : Type*} [Fintype V] [Nonempty V]
     (D : Digraph V) [DecidableRel D.Adj] {r : ℕ} (hmin : D.HasMinOutDegree r)
     (hr : 43299 * Fintype.card V ≤ 125000 * r) :
     D.HasCycleAtMost 3 := by
   by_contra h3f
-  obtain ⟨u, hu⟩ := exists_outDegree_lt_of_isThreeFree D h3f
+  obtain ⟨u, hu⟩ := exists_outDegree_lt_of_is3Free D h3f
   have hdeg : (r : ℝ) ≤ (D.outDegree u : ℝ) := Nat.cast_le.mpr (hmin u)
   have hr_real : (43299 : ℝ) * (Fintype.card V : ℝ) ≤ 125000 * (r : ℝ) := by exact_mod_cast hr
   linarith

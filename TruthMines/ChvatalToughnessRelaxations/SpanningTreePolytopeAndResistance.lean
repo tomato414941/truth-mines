@@ -1260,7 +1260,7 @@ theorem jmlStrictTree_degree_and_weighted_sum {m l : ℕ} (hm : 2 ≤ m) (hl : 1
 for any finite family `trees` of `(2 m + l)`-edge spanning subgraphs of `jmlGraph m l` containing
 `jmlStrictTree hm hl` with positive probability weight `μ i₀ > 0`, no probability distribution `μ`
 on `trees` can satisfy `𝔼_μ[deg_T(v)] ≤ 2` for every `v`. -/
-theorem jml_not_RN_of_ge_two_l_add_four {m l : ℕ} (hm : 2 ≤ m) (hl : 1 ≤ l)
+theorem jml_not_RN_of_ge_2l_add_4 {m l : ℕ} (hm : 2 ≤ m) (hl : 1 ≤ l)
     (hm_bound : 2 * l + 4 ≤ m)
     {ι : Type*} (trees : Finset ι) (treeOf : ι → SimpleGraph (JmlVertex m l))
     [∀ i, DecidableRel (treeOf i).Adj]
@@ -1296,7 +1296,7 @@ theorem jml_not_RN_of_ge_two_l_add_four {m l : ℕ} (hm : 2 ≤ m) (hl : 1 ≤ l
 for every `ε > 0`, there exist `l ≥ 1` and `m = 2 l + 4` such that `jmlGraph m l` is
 `(3 / 2 - ε)`-tough yet violates Devriendt's RN spanning-tree degree condition (`m ≥ 2 l + 4`),
 establishing `t*_{RN} ≥ 3 / 2`. -/
-theorem exists_three_halves_minus_eps_tough_non_RN {ε : ℝ} (hε : 0 < ε) :
+theorem exists_3_div_2_minus_eps_tough_non_RN {ε : ℝ} (hε : 0 < ε) :
     ∃ (l : ℕ) (hl : 1 ≤ l),
       IsTough ((3 : ℝ) / 2 - ε) (jmlGraph (2 * l + 4) l) ∧
       (∑ v : JmlVertex (2 * l + 4) l,

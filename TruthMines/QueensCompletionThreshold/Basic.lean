@@ -161,16 +161,16 @@ theorem le_queensCompletionThreshold {n k : ℕ} (hkn : k < n)
 /-! ### Small-board sanity checks (`n = 4` and `n = 5`) -/
 
 /-- Standard full `4`-queens configuration `{(0, 1), (1, 3), (2, 0), (3, 2)}`. -/
-def standardFourQueens : Finset (ℕ × ℕ) :=
+def standard4Queens : Finset (ℕ × ℕ) :=
   {(0, 1), (1, 3), (2, 0), (3, 2)}
 
-theorem isFullQueensConfig_standardFourQueens :
-    IsFullQueensConfig 4 standardFourQueens := by
+theorem isFullQueensConfig_standard4Queens :
+    IsFullQueensConfig 4 standard4Queens := by
   decide
 
 /-- On the `4 × 4` board, placing a single queen in the corner `(0, 0)` is uncompletable, while
-`standardFourQueens` completes the empty configuration; hence `qc(4) = 0`. -/
-theorem not_completable_corner_four :
+`standard4Queens` completes the empty configuration; hence `qc(4) = 0`. -/
+theorem not_completable_corner_4 :
     ¬ IsCompletableQueensConfig 4 {(0, 0)} := by
   rintro ⟨Q, hsub, hpart, hcard⟩
   have hzero : (0, 0) ∈ Q := hsub (Finset.mem_singleton_self _)
@@ -205,34 +205,34 @@ theorem not_completable_corner_four :
   dsimp at h_zero_one h_zero_two h_zero_three h_one_two h_one_three h_two_three
   omega
 
-theorem queensCompletionThreshold_four : queensCompletionThreshold 4 = 0 := by
+theorem queensCompletionThreshold_4 : queensCompletionThreshold 4 = 0 := by
   have hlt : queensCompletionThreshold 4 < ({(0, 0)} : Finset (ℕ × ℕ)).card :=
     queensCompletionThreshold_lt_of_not_completable (by decide) (by decide)
-      not_completable_corner_four
+      not_completable_corner_4
   simpa using Nat.lt_one_iff.mp hlt
 
 /-- On the `5 × 5` board, every single-queen placement `(r, c)` can be completed to a full
 `5`-queens configuration (e.g., via a cyclic modular knight solution `{((r + i) % 5, (c + 2*i) % 5)}`),
 certifying `1 ≤ qc(5)`. -/
-private def fiveKnightCompletion (r c : ℕ) : Finset (ℕ × ℕ) :=
+private def knightCompletion5 (r c : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.range 5).image (fun i => ((r + i) % 5, (c + 2 * i) % 5))
 
-private theorem five_single_square_completable :
+private theorem single_square_completable_5 :
     ∀ r < 5, ∀ c < 5,
-      {(r, c)} ⊆ fiveKnightCompletion r c ∧ IsFullQueensConfig 5 (fiveKnightCompletion r c) := by
+      {(r, c)} ⊆ knightCompletion5 r c ∧ IsFullQueensConfig 5 (knightCompletion5 r c) := by
   decide
 
-theorem one_le_queensCompletionThreshold_five : 1 ≤ queensCompletionThreshold 5 := by
+theorem one_le_queensCompletionThreshold_5 : 1 ≤ queensCompletionThreshold 5 := by
   apply le_queensCompletionThreshold (by omega)
   intro Q' hpart hcard
   rcases Nat.eq_zero_or_pos Q'.card with hzero | hpos
   · rw [Finset.card_eq_zero.mp hzero]
-    exact ⟨fiveKnightCompletion 0 0, Finset.empty_subset _,
-      (five_single_square_completable 0 (by omega) 0 (by omega)).2⟩
+    exact ⟨knightCompletion5 0 0, Finset.empty_subset _,
+      (single_square_completable_5 0 (by omega) 0 (by omega)).2⟩
   · have hcard_one : Q'.card = 1 := by omega
     rcases Finset.card_eq_one.mp hcard_one with ⟨⟨r, c⟩, rfl⟩
     have hrc := hpart.1 (r, c) (Finset.mem_singleton_self _)
-    rcases five_single_square_completable r hrc.1 c hrc.2 with ⟨hsub, hfull⟩
-    exact ⟨fiveKnightCompletion r c, hsub, hfull⟩
+    rcases single_square_completable_5 r hrc.1 c hrc.2 with ⟨hsub, hfull⟩
+    exact ⟨knightCompletion5 r c, hsub, hfull⟩
 
 end TruthMines.QueensCompletionThreshold

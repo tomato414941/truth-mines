@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 import TruthMines.QueensCompletionThreshold.Basic
 
 /-!
-# Line-Weighting Obstruction Criterion and the Universal Five-Eighths `L∞`-Moment Barrier
+# Line-Weighting Obstruction Criterion and the Universal `5/8` `L∞`-Moment Barrier
 
 This module establishes two general structural results for the `n`-queens completion problem:
 
@@ -18,7 +18,7 @@ This module establishes two general structural results for the `n`-queens comple
    square of `{0, ..., n - 1}²` unattacked by a partial configuration `Q'` with weight at least
    `M`, while the sum of all line weights is strictly less than `M * (n - Q'.card)`, then `Q'`
    admits no completion to a full `n`-queens configuration.
-2. **Universal Five-Eighths `L∞`-Moment Lower Bound** (`five_eighths_linf_moment_lower_bound`):
+2. **Universal `5/8` `L∞`-Moment Lower Bound** (`linf_moment_lower_bound_5_div_8`):
    for *every* full `m`-queens configuration `Q` on `{0, ..., m - 1}²`,
    `5 * (m : ℤ) ^ 2 ≤ 8 * queensLinfMoment m Q + 5`,
    where `queensLinfMoment m Q = ∑ p ∈ Q, max |2*p.1 - (m - 1)| |2*p.2 - (m - 1)|`.
@@ -126,7 +126,7 @@ theorem not_completable_of_line_weighting {n M : ℕ} {Q' : Finset (ℕ × ℕ)}
     simp only [Finset.sum_add_distrib]
   omega
 
-/-! ### Universal Five-Eighths `L∞`-Moment Barrier for Full `m`-Queens Configurations -/
+/-! ### Universal `5/8` `L∞`-Moment Barrier for Full `m`-Queens Configurations -/
 
 /-- Centered integer `L∞` moment of a board configuration `Q` relative to `{0, ..., m - 1}²`:
 `∑ (r, c) ∈ Q, max |2r - (m - 1)| |2c - (m - 1)|`. -/
@@ -240,10 +240,10 @@ private theorem layer_cake_nat_le (K z : ℕ) :
       omega
     · exact ih
 
-/-- **Universal Five-Eighths `L∞`-Moment Barrier**:
+/-- **Universal `5/8` `L∞`-Moment Barrier**:
 Every full `m`-queens configuration `Q` on `{0, ..., m - 1}²` satisfies
 `5 * m² ≤ 8 * queensLinfMoment m Q + 5`. -/
-theorem five_eighths_linf_moment_lower_bound {m : ℕ} {Q : Finset (ℕ × ℕ)}
+theorem linf_moment_lower_bound_5_div_8 {m : ℕ} {Q : Finset (ℕ × ℕ)}
     (hfull : IsFullQueensConfig m Q) :
     5 * (m : ℤ) ^ 2 ≤ 8 * queensLinfMoment m Q + 5 := by
   rcases hfull with ⟨hpart, hcard⟩

@@ -7,7 +7,7 @@ Verifies the closed-form 3-ecd colourings used in TruthMines/CirculantEvenCycles
      and two_quads_coloring).
   2. Non-invertible connected 4-regular circulants C_n(a, b) (odd n >= 7, gcd(n, a, b) = 1),
      via the twisted-torus isomorphism and the five twisted-torus regimes (unit-predecessor
-     twist, width-five twist, coprime shift/half-shift/unit-shift, untwisted grid, and
+     twist, width-5 twist, coprime shift/half-shift/unit-shift, untwisted grid, and
      composite twist).
   3. Exhaustive check that K_5 = C_5(1, 2) admits no even cycle decomposition, and explicit
      rotation-merging verification on sample 4r-regular invertible circulants with
@@ -26,7 +26,7 @@ VALID_FOUR_TUPLES = (
 )
 
 
-def verify_circulant_four_coloring(
+def verify_circulant_4_coloring(
     n: int,
     a: int,
     b: int,
@@ -150,8 +150,10 @@ def two_quads_coloring(n: int, S: int, T: int) -> tuple[Callable[[int], int], Ca
 
 def solve_invertible(n: int, a: int, b: int) -> tuple[Callable[[int], int], Callable[[int], int]]:
     """Construct an explicit 3-ecd colouring of C_n(a, b) with third-class support <= 8."""
-    assert n >= 7 and n % 2 == 1
-    assert gcd(a, n) == 1 and gcd(b, n) == 1
+    if n < 7 or n % 2 == 0:
+        raise RuntimeError("Expected odd order n >= 7")
+    if gcd(a, n) != 1 or gcd(b, n) != 1:
+        raise RuntimeError("Both steps must be invertible modulo n")
     a_inv = pow(a, -1, n)
     s_raw = (b * a_inv) % n
     sign_b = 1
@@ -251,10 +253,10 @@ def torus_unit_pred_twist(
     return fH, fV
 
 
-def torus_width_five_twist(
+def torus_width_5_twist(
     d: int,
 ) -> tuple[Callable[[int, int], int], Callable[[int, int], int]]:
-    """Width-five twist L = 5, s = 2 (odd d >= 3)."""
+    """Width-5 twist L = 5, s = 2 (odd d >= 3)."""
     def fH(x: int, y: int) -> int:
         x0 = y if y < 3 else 3
         if x == x0:
@@ -503,16 +505,18 @@ def solve_twisted_torus(L: int, d: int, s: int) -> tuple[Callable[[int, int], in
     """Select the closed-form 3-ecd colouring on T(L, d, s) for odd L, d >= 3, 0 <= s < L."""
     d2 = gcd(s, L)
     if s == 0:
-        assert d > L
+        if d <= L:
+            raise RuntimeError("Untwisted torus requires d > L")
         return torus_untwisted(L, d)
     if s == L - 1:
         return torus_unit_pred_twist(L, d)
     if d2 == 1:
-        assert 1 <= s <= (L - 1) // 2
+        if not 1 <= s <= (L - 1) // 2:
+            raise RuntimeError("Coprime twist outside the normalized range")
         if s == 1:
             raise ValueError("Flip b -> -b so s = L - 1 before calling solve_twisted_torus")
         if L == 5 and s == 2:
-            return torus_width_five_twist(d)
+            return torus_width_5_twist(d)
         t = pow(s, -1, L)
         if s % 2 == t % 2:
             return torus_coprime_shift(L, d, s, t, 0)
@@ -523,15 +527,19 @@ def solve_twisted_torus(L: int, d: int, s: int) -> tuple[Callable[[int, int], in
         if s * t == L + 1:
             return torus_coprime_unit_shift(L, d, s, t)
         return torus_coprime_shift(L, d, s, t, L // s)
-    assert d > d2 >= 3 and s <= L // 2
+    if not (d > d2 >= 3 and s <= L // 2):
+        raise RuntimeError("Invalid composite twist parameters")
     return torus_composite_twist(L, d, d2, s)
 
 
-def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], Callable[[int], int]]:
+def solve_circulant_4(n: int, a: int, b: int) -> tuple[Callable[[int], int], Callable[[int], int]]:
     """Construct an explicit 3-ecd colouring for any connected simple C_n(a, b) with odd n >= 7."""
-    assert n >= 7 and n % 2 == 1
-    assert 0 < a < b < n / 2
-    assert gcd(n, gcd(a, b)) == 1
+    if n < 7 or n % 2 == 0:
+        raise RuntimeError("Expected odd order n >= 7")
+    if not 0 < a < b < n / 2:
+        raise RuntimeError("Expected steps 0 < a < b < n / 2")
+    if gcd(n, gcd(a, b)) != 1:
+        raise RuntimeError("The steps must generate a connected circulant")
     d1, d2 = gcd(a, n), gcd(b, n)
     if d1 == 1 and d2 == 1:
         return solve_invertible(n, a, b)
@@ -546,7 +554,8 @@ def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], 
     L = n // d
     a0 = ga // d
     s = ((gb % L) * pow(a0, -1, L)) % L
-    assert (d * gb - s * ga) % n == 0
+    if (d * gb - s * ga) % n != 0:
+        raise RuntimeError("Torus twist does not match the original steps")
 
     flip_b = False
     if s != 0:
@@ -558,7 +567,8 @@ def solve_circulant_four(n: int, a: int, b: int) -> tuple[Callable[[int], int], 
             flip_b = True
 
     gb_eff = (-gb) % n if flip_b else gb
-    assert (d * gb_eff - s * ga) % n == 0
+    if (d * gb_eff - s * ga) % n != 0:
+        raise RuntimeError("Normalized twist does not match the effective steps")
 
     fH, fV = solve_twisted_torus(L, d, s)
 
@@ -593,7 +603,8 @@ def verify_k5_has_no_ecd() -> tuple[bool, int]:
         for v in range(5)
         for step in (1, 2)
     }
-    assert len(edges) == 10
+    if len(edges) != 10:
+        raise RuntimeError("Expected 10 edges in K_5")
     even_cycles: set[frozenset[tuple[int, int]]] = set()
     for length in range(4, 6, 2):
         for verts in combinations(range(5), length):
@@ -658,7 +669,7 @@ def verify_rotation_merging_instance(n: int, gens: list[int]) -> tuple[bool, str
     for t in range(r):
         a, b = ordered[2 * t], ordered[2 * t + 1]
         f_a, f_b = solve_invertible(n, a, b)
-        ok, supp_size, msg = verify_circulant_four_coloring(n, a, b, f_a, f_b)
+        ok, supp_size, msg = verify_circulant_4_coloring(n, a, b, f_a, f_b)
         if not ok or supp_size > 8:
             return False, f"factor ({a},{b}) failed: {msg}, supp={supp_size}"
         supp = set()
@@ -729,8 +740,8 @@ def verify_all_odd_circulants(max_n: int = 85) -> tuple[int, int, int]:
                 if gcd(n, gcd(a, b)) != 1:
                     continue
                 total += 1
-                f_a, f_b = solve_circulant_four(n, a, b)
-                ok, supp3, msg = verify_circulant_four_coloring(n, a, b, f_a, f_b)
+                f_a, f_b = solve_circulant_4(n, a, b)
+                ok, supp3, msg = verify_circulant_4_coloring(n, a, b, f_a, f_b)
                 if not ok:
                     raise ValueError(msg)
                 if gcd(a, n) == 1 and gcd(b, n) == 1:

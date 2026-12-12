@@ -75,9 +75,9 @@ private theorem blocks_step (h : g * m = n) (x y : ZMod m) (i j : Fin g) (a : �
     (blocks h).injective.eq_iff, Prod.mk.injEq, sub_eq_iff_eq_add']
 
 theorem blocks_adj (h : g * m = n) (x y : ZMod m) (i j : Fin g) (a b : ℕ) :
-    (circulantFour n (g*a) (g*b)).Adj (blocks h (x,i)) (blocks h (y,j)) ↔
-      (circulantFour m a b).Adj x y ∧ j = i := by
-  simp only [circulantFour, circulantFourZ, circulantGraph, Finset.mem_insert,
+    (circulant4 n (g*a) (g*b)).Adj (blocks h (x,i)) (blocks h (y,j)) ↔
+      (circulant4 m a b).Adj x y ∧ j = i := by
+  simp only [circulant4, circulant4Z, circulantGraph, Finset.mem_insert,
     Finset.mem_singleton, ne_eq, (blocks h).injective.eq_iff, Prod.mk.injEq, blocks_step h]
   by_cases e : j = i
   · subst j
@@ -86,12 +86,12 @@ theorem blocks_adj (h : g * m = n) (x y : ZMod m) (i j : Fin g) (a b : ℕ) :
 
 /-- Pull a local colouring back along the first coordinate, controlling its support. -/
 theorem copy_coloring {a b k : ℕ} (h : g * m = n)
-    (F : Sym2 (ZMod m) → Fin (2*k)) (hf : IsKEcdColoring (circulantFour m a b) k F)
+    (F : Sym2 (ZMod m) → Fin (2*k)) (hf : IsKEcdColoring (circulant4 m a b) k F)
     (c : Fin k) :
     ∃ f : Sym2 (ZMod n) → Fin (2*k),
-      IsKEcdColoring (circulantFour n (g*a) (g*b)) k f ∧
-      ∀ v ∈ classSupport (circulantFour n (g*a) (g*b)) f c,
-        ∃ x ∈ classSupport (circulantFour m a b) F c, ∃ i : Fin g, v = blocks h (x,i) := by
+      IsKEcdColoring (circulant4 n (g*a) (g*b)) k f ∧
+      ∀ v ∈ classSupport (circulant4 n (g*a) (g*b)) f c,
+        ∃ x ∈ classSupport (circulant4 m a b) F c, ∃ i : Fin g, v = blocks h (x,i) := by
   classical
   let f : Sym2 (ZMod n) → Fin (2*k) := fun e => F (e.map (Prod.fst ∘ (blocks h).symm))
   have feq (x y : ZMod m) (i j : Fin g) :
@@ -100,8 +100,8 @@ theorem copy_coloring {a b k : ℕ} (h : g * m = n)
   · intro v l
     obtain ⟨⟨x,i⟩, rfl⟩ := (blocks h).surjective v
     have transfer (t : ℕ)
-        (hu : ∃! y, (circulantFour m a b).Adj x y ∧ (F s(x,y)).val = t) :
-        ∃! w, (circulantFour n (g*a) (g*b)).Adj (blocks h (x,i)) w ∧
+        (hu : ∃! y, (circulant4 m a b).Adj x y ∧ (F s(x,y)).val = t) :
+        ∃! w, (circulant4 n (g*a) (g*b)).Adj (blocks h (x,i)) w ∧
           (f s(blocks h (x,i),w)).val = t := by
       obtain ⟨y, ⟨hy, hcol⟩, huniq⟩ := hu
       refine ⟨blocks h (y,i), ⟨(blocks_adj ..).mpr ⟨hy, rfl⟩, by rw [feq, hcol]⟩, ?_⟩
