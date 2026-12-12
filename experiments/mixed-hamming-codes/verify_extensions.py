@@ -1,4 +1,4 @@
-"""Verify the finite NoExtension statement in MixedHammingCodes.DistanceTen.
+"""Verify the finite NoExtension statement in MixedHammingCodes.Distance10.
 
 Each certificate line gives the columns of a six-word base and the rows
 of a largest extension. Recompute the entire universe of bases, the orbit

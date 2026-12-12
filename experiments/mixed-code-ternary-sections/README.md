@@ -56,7 +56,7 @@ decreasing size. Within a section the distance is at least seven. Across
 sections it is at least six. Conversely, these conditions suffice to
 restore the trit. If the largest size is below eight the sizes can only
 be $(7,6,6)$ or $(7,7,5)$. This gives the three hypotheses of
-`nineBitsFourTrits_optimal`. The finite checks in [triples.cpp](triples.cpp)
+`bits9Trits4_optimal`. The finite checks in [triples.cpp](triples.cpp)
 and [triples.hpp](triples.hpp) use the following procedure.
 
 * For `NoLargeTriple 9 3 7 19 8`, fix any eight rows in the first
@@ -106,7 +106,7 @@ the occupied cells. The multiset of these lists, tagged by the number
 of binary columns in the triple, is invariant under the allowed operations.
 It is different for every entry.
 
-The finite hypothesis `NineTritProfile` requires three facts for every
+The finite hypothesis `Trits9Profile` requires three facts for every
 19-word code. For each representative the checker scans all $4\cdot3^9$
 words. None is at distance at least seven from all 19, so no twentieth
 word exists. Among the words at distance at least six from all 19,

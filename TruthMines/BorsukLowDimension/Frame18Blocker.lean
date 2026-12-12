@@ -1,20 +1,20 @@
 import TruthMines.BorsukLowDimension.ThreeContactAdaptiveFrames
 
 /-!
-# Twenty-one-vertex diagonal-`C₃` polytope refuting the eighteen-frame reduction
+# 21-vertex diagonal-`C₃` polytope refuting the 18-frame reduction
 
-`EighteenFrameStatement` restricts `ThreeContactAdaptiveFrames.Statement` to the
-eighteen rational `60°`-grid frames `(k, m * π / 3)` (`k : Fin 3`, `m : Fin 6`),
-where every scaled score coefficient is rational. That eighteen-frame reduction
+`Frame18Statement` restricts `ThreeContactAdaptiveFrames.Statement` to the
+18 rational `60°`-grid frames `(k, m * π / 3)` (`k : Fin 3`, `m : Fin 6`),
+where every scaled score coefficient is rational. That 18-frame reduction
 was proposed as a finite-frame proof target for `ThreeContactAdaptiveFrames.Statement`.
 
-This module constructs an exact-rational twenty-one-vertex diagonal-`C₃` polytope
+This module constructs an exact-rational 21-vertex diagonal-`C₃` polytope
 `polytopeBody` in `H₃(1/3)` (three equilateral contacts plus nine exact unit chords)
-and verifies via pure kernel `decide` (`checkEighteenBlocker_holds`) that every
-one of the eighteen frames `(k, m * π / 3)` has a unit chord of `polytopeBody`
+and verifies via pure kernel `decide` (`checkFrame18Blocker_holds`) that every
+one of the 18 frames `(k, m * π / 3)` has a unit chord of `polytopeBody`
 contained in a single closed cell (using cells `0` and `1` on fifteen frames and
 narrow cell-`3` windows at `(0, 0)`, `(1, 2π/3)`, and `(2, 4π/3)`). Thus
-`¬ EighteenFrameStatement` holds unconditionally.
+`¬ Frame18Statement` holds unconditionally.
 -/
 
 set_option autoImplicit false
@@ -28,14 +28,14 @@ open TruthMines.RadoBallCovering (mk4 mk4_0 mk4_1 mk4_2 mk4_3 norm_sq_eq_four)
 
 private abbrev E := EuclideanSpace ℝ (Fin 4)
 
-/-- Eighteen-frame `60°`-grid restriction of `ThreeContactAdaptiveFrames.Statement`.
+/-- 18-frame `60°`-grid restriction of `ThreeContactAdaptiveFrames.Statement`.
 Refuted below (`counterexample`). -/
-def EighteenFrameStatement : Prop :=
+def Frame18Statement : Prop :=
   ∀ K : Set E, Admissible K →
     ∃ (k : Fin 3) (m : Fin 6), FrameSplits K k ((m : ℕ) * Real.pi / 3)
 
-/-- The full three-contact statement is weaker than the eighteen-frame grid statement. -/
-theorem statement_of_eighteen_frame (h : EighteenFrameStatement) : Statement := by
+/-- The full three-contact statement is weaker than the 18-frame grid statement. -/
+theorem statement_of_18_frames (h : Frame18Statement) : Statement := by
   intro K hK
   obtain ⟨k, m, hm⟩ := h K hK
   exact ⟨k, (m : ℕ) * Real.pi / 3, hm⟩
@@ -59,12 +59,12 @@ private def planeOneDoubledZ (k : Fin 3) (v : CoordZ) : ℤ × ℤ :=
   | 1 => (-v.a + 3 * v.b, -v.a - v.b)
   | _ => (-v.a - 3 * v.b, v.a - v.b)
 
-private def sixtyTrigDoubledZ (m : Fin 6) : ℤ × ℤ :=
+private def trig60DoubledZ (m : Fin 6) : ℤ × ℤ :=
   ![(2, 0), (1, 3), (-1, 3), (-2, 0), (-1, -3), (1, -3)] m
 
 private def scoreScaledZ (D : ℤ) (k : Fin 3) (m : Fin 6) (v : CoordZ) (j : Fin 5) : ℤ :=
   let (a2, b2) := planeOneDoubledZ k v
-  let (c2, s2) := sixtyTrigDoubledZ m
+  let (c2, s2) := trig60DoubledZ m
   let y2_6 : ℤ := 3 * (c2 * v.c + s2 * v.e)
   let y3_6 : ℤ := -s2 * v.c + 3 * c2 * v.e
   ![-30 * a2 + 60 * b2 + 5 * y2_6,
@@ -103,7 +103,7 @@ private def frameWitness : Fin 3 → Fin 6 → Fin 21 × Fin 21 × Fin 5 := ![
   ![(4, 13, 1), (4, 13, 1), (10, 19, 3), (3, 12, 0), (6, 15, 0), (4, 13, 1)],
   ![(7, 16, 0), (5, 14, 1), (5, 14, 1), (5, 14, 1), (11, 20, 3), (4, 13, 0)]]
 
-private def checkEighteenBlocker : Bool :=
+private def checkFrame18Blocker : Bool :=
   decide (0 < denomZ) &&
   decide (polytopeVertZ 0 = ⟨2 * denomZ, 0, 0, 0⟩) &&
   decide (polytopeVertZ 1 = ⟨-denomZ, denomZ, 0, 0⟩) &&
@@ -122,7 +122,7 @@ private def checkEighteenBlocker : Bool :=
         decide (scoreScaledZ denomZ k m (polytopeVertZ w.2.1) l ≤
           scoreScaledZ denomZ k m (polytopeVertZ w.2.1) w.2.2))))
 
-private theorem checkEighteenBlocker_holds : checkEighteenBlocker = true := by
+private theorem checkFrame18Blocker_holds : checkFrame18Blocker = true := by
   decide +kernel
 
 noncomputable section
@@ -218,9 +218,9 @@ private lemma dist_coordToPt_eq_one {D : ℤ} (hD : 0 < D) {u v : CoordZ}
     field_simp
   nlinarith [dist_nonneg (x := coordToPt D u) (y := coordToPt D v)]
 
-private lemma sixty_cos_sin (m : Fin 6) :
-    2 * Real.cos ((m : ℕ) * Real.pi / 3) = ((sixtyTrigDoubledZ m).1 : ℝ) ∧
-    2 * Real.sqrt 3 * Real.sin ((m : ℕ) * Real.pi / 3) = ((sixtyTrigDoubledZ m).2 : ℝ) := by
+private lemma cos_sin_mul_60_deg (m : Fin 6) :
+    2 * Real.cos ((m : ℕ) * Real.pi / 3) = ((trig60DoubledZ m).1 : ℝ) ∧
+    2 * Real.sqrt 3 * Real.sin ((m : ℕ) * Real.pi / 3) = ((trig60DoubledZ m).2 : ℝ) := by
   have hcos1 : Real.cos (2 * Real.pi / 3) = -1 / 2 := by
     rw [show 2 * Real.pi / 3 = Real.pi - Real.pi / 3 by ring,
       Real.cos_pi_sub, Real.cos_pi_div_three]; ring
@@ -240,18 +240,18 @@ private lemma sixty_cos_sin (m : Fin 6) :
     rw [show 5 * Real.pi / 3 = 2 * Real.pi / 3 + Real.pi by ring,
       Real.sin_add_pi, hsin1]; ring
   fin_cases m
-  · simp [sixtyTrigDoubledZ]
-  · simp [sixtyTrigDoubledZ, Real.cos_pi_div_three, Real.sin_pi_div_three]
+  · simp [trig60DoubledZ]
+  · simp [trig60DoubledZ, Real.cos_pi_div_three, Real.sin_pi_div_three]
     nlinarith [root_sq]
-  · simp [sixtyTrigDoubledZ]
+  · simp [trig60DoubledZ]
     rw [hcos1, hsin1]
     constructor <;> nlinarith [root_sq]
   · rw [show ((3 : ℕ) : ℝ) * Real.pi / 3 = Real.pi by norm_num, Real.cos_pi, Real.sin_pi]
-    simp [sixtyTrigDoubledZ]
-  · simp [sixtyTrigDoubledZ]
+    simp [trig60DoubledZ]
+  · simp [trig60DoubledZ]
     rw [hcos2, hsin2]
     constructor <;> nlinarith [root_sq]
-  · simp [sixtyTrigDoubledZ]
+  · simp [trig60DoubledZ]
     rw [hcos5, hsin5]
     constructor <;> nlinarith [root_sq]
 
@@ -287,13 +287,13 @@ private lemma frameCoords_firstPlane_coordToPt {D : ℤ} (hD : 0 < D) (k : Fin 3
 
 private lemma frameCoords_secondPlane_coordToPt {D : ℤ} (hD : 0 < D) (k : Fin 3) (m : Fin 6) (v : CoordZ) :
     6 * (D : ℝ) * frameCoords k ((m : ℕ) * Real.pi / 3) (coordToPt D v) 2 =
-      3 * (((sixtyTrigDoubledZ m).1 : ℝ) * (v.c : ℝ) +
-        ((sixtyTrigDoubledZ m).2 : ℝ) * (v.e : ℝ)) ∧
+      3 * (((trig60DoubledZ m).1 : ℝ) * (v.c : ℝ) +
+        ((trig60DoubledZ m).2 : ℝ) * (v.e : ℝ)) ∧
     6 * (D : ℝ) * frameCoords k ((m : ℕ) * Real.pi / 3) (coordToPt D v) 3 =
-      -(((sixtyTrigDoubledZ m).2 : ℝ) * (v.c : ℝ)) +
-        3 * (((sixtyTrigDoubledZ m).1 : ℝ) * (v.e : ℝ)) := by
+      -(((trig60DoubledZ m).2 : ℝ) * (v.c : ℝ)) +
+        3 * (((trig60DoubledZ m).1 : ℝ) * (v.e : ℝ)) := by
   have hDne : (D : ℝ) ≠ 0 := ne_of_gt (by exact_mod_cast hD)
-  obtain ⟨hc, hs⟩ := sixty_cos_sin m
+  obtain ⟨hc, hs⟩ := cos_sin_mul_60_deg m
   simp [frameCoords, coordToPt, scaledPt]
   constructor
   · calc
@@ -328,11 +328,11 @@ private lemma mem_cell_of_scoreScaledZ {D : ℤ} (hD : 0 < D) {k : Fin 3} {m : F
   rw [scoreScaledZ_eq hD, scoreScaledZ_eq hD] at hZ
   exact le_of_mul_le_mul_left hZ hDr
 
-/-- Vertex `i` of the twenty-one-vertex eighteen-frame counterexample polytope. -/
+/-- Vertex `i` of the 21-vertex 18-frame counterexample polytope. -/
 def polytopeVertPt (i : Fin 21) : E :=
   coordToPt denomZ (polytopeVertZ i)
 
-/-- The twenty-one-vertex diagonal-`C₃` counterexample polytope in `H₃(1/3)`. -/
+/-- The 21-vertex diagonal-`C₃` counterexample polytope in `H₃(1/3)`. -/
 def polytopeBody : Set E :=
   convexHull ℝ (Set.range polytopeVertPt)
 
@@ -351,8 +351,8 @@ private lemma hull_dist_le_one {S : Set E} (h : ∀ x ∈ S, ∀ y ∈ S, dist x
   rwa [dist_comm] at hb
 
 theorem polytopeBody_admissible : Admissible polytopeBody := by
-  have hchk := checkEighteenBlocker_holds
-  unfold checkEighteenBlocker at hchk
+  have hchk := checkFrame18Blocker_holds
+  unfold checkFrame18Blocker at hchk
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_finRange, decide_eq_true_eq,
     true_implies] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨hD, hc0⟩, hc1⟩, hc2⟩, hball⟩, hpair⟩, _⟩
@@ -392,12 +392,12 @@ theorem polytopeBody_admissible : Admissible polytopeBody := by
     rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
     exact dist_coordToPt_le_one hD (hpair i j)
 
-/-- Every frame `(k, m * π / 3)` on the eighteen-frame `60°` grid has a unit chord of
+/-- Every frame `(k, m * π / 3)` on the 18-frame `60°` grid has a unit chord of
 `polytopeBody` contained in a single closed cell. -/
-theorem polytopeBody_blocks_eighteen_frames (k : Fin 3) (m : Fin 6) :
+theorem polytopeBody_blocks_18_frames (k : Fin 3) (m : Fin 6) :
     ¬ FrameSplits polytopeBody k ((m : ℕ) * Real.pi / 3) := by
-  have hchk := checkEighteenBlocker_holds
-  unfold checkEighteenBlocker at hchk
+  have hchk := checkFrame18Blocker_holds
+  unfold checkFrame18Blocker at hchk
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_finRange, decide_eq_true_eq,
     true_implies] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨hD, _⟩, _⟩, _⟩, _⟩, _⟩, hwit⟩
@@ -417,11 +417,11 @@ theorem polytopeBody_blocks_eighteen_frames (k : Fin 3) (m : Fin 6) :
   have hle := hsplit w.2.2 _ hp_mem _ hq_mem hp_cell hq_cell
   linarith
 
-/-- The eighteen-frame `60°`-grid reduction of `ThreeContactAdaptiveFrames.Statement` is false. -/
-theorem counterexample : ¬ EighteenFrameStatement := by
+/-- The 18-frame `60°`-grid reduction of `ThreeContactAdaptiveFrames.Statement` is false. -/
+theorem counterexample : ¬ Frame18Statement := by
   intro h
   obtain ⟨k, m, hsplit⟩ := h polytopeBody polytopeBody_admissible
-  exact polytopeBody_blocks_eighteen_frames k m hsplit
+  exact polytopeBody_blocks_18_frames k m hsplit
 
 end
 

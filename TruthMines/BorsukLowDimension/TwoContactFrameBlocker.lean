@@ -267,7 +267,7 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
   set C : ℝ := Real.cos θ
   set σ : ℝ := Real.sqrt 3 * Real.sin θ
   -- Subsector 0 (`θ ∈ [0°, 60°]`): `(C, σ) = u (1, 0) + v (1/2, 3/2)`
-  have arcZeroSixty : 0 ≤ σ → 0 ≤ 3 * C - σ →
+  have arc0To60 : 0 ≤ σ → 0 ≤ 3 * C - σ →
       ∃ p ∈ body, ∃ q ∈ body, p ∈ cell 0 θ 1 ∧ q ∈ cell 0 θ 1 ∧
         p ∈ cell 1 θ 0 ∧ q ∈ cell 1 θ 0 ∧ dist p q = 1 := by
     intro h1 h2
@@ -285,7 +285,7 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
       simp [sc, hC, hσ, outerBisectorCoord, innerBisectorCoord, axisNearCos, axisNearSin, axisFarCos, axisFarSin] <;>
       linarith
   -- Subsector 1 (`θ ∈ [60°, 120°]`): `(C, σ) = u (1/2, 3/2) + v (-1/2, 3/2)`
-  have arcSixtyOneTwenty : 0 ≤ σ - 3 * C → 0 ≤ 3 * C + σ →
+  have arc60To120 : 0 ≤ σ - 3 * C → 0 ≤ 3 * C + σ →
       ∃ p ∈ body, ∃ q ∈ body, p ∈ cell 0 θ 1 ∧ q ∈ cell 0 θ 1 ∧
         p ∈ cell 1 θ 0 ∧ q ∈ cell 1 θ 0 ∧ dist p q = 1 := by
     intro h1 h2
@@ -303,7 +303,7 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
       simp [sc, hC, hσ, outerBisectorCoord, innerBisectorCoord, tiltedNearCos, tiltedNearSin, tiltedFarCos, tiltedFarSin] <;>
       linarith
   -- Subsector 2 (`θ ∈ [120°, 180°]`): `(C, σ) = u (-1/2, 3/2) + v (-1, 0)`
-  have arcOneTwentyPi : 0 ≤ -3 * C - σ → 0 ≤ σ →
+  have arc120To180 : 0 ≤ -3 * C - σ → 0 ≤ σ →
       ∃ p ∈ body, ∃ q ∈ body, p ∈ cell 0 θ 1 ∧ q ∈ cell 0 θ 1 ∧
         p ∈ cell 1 θ 0 ∧ q ∈ cell 1 θ 0 ∧ dist p q = 1 := by
     intro h1 h2
@@ -321,7 +321,7 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
       simp [sc, hC, hσ, outerBisectorCoord, innerBisectorCoord, tiltedNearCos, tiltedNearSin, tiltedFarCos, tiltedFarSin] <;>
       linarith
   -- Subsector 3 (`θ ∈ [180°, 240°]`): `(C, σ) = u (-1, 0) + v (-1/2, -3/2)`
-  have arcPiTwoForty : 0 ≤ -σ → 0 ≤ σ - 3 * C →
+  have arc180To240 : 0 ≤ -σ → 0 ≤ σ - 3 * C →
       ∃ p ∈ body, ∃ q ∈ body, p ∈ cell 0 θ 1 ∧ q ∈ cell 0 θ 1 ∧
         p ∈ cell 1 θ 0 ∧ q ∈ cell 1 θ 0 ∧ dist p q = 1 := by
     intro h1 h2
@@ -339,7 +339,7 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
       simp [sc, hC, hσ, outerBisectorCoord, innerBisectorCoord, tiltedNearCos, tiltedNearSin, tiltedFarCos, tiltedFarSin] <;>
       linarith
   -- Subsector 4 (`θ ∈ [240°, 300°]`): `(C, σ) = u (-1/2, -3/2) + v (1/2, -3/2)`
-  have arcTwoFortyThreeHundred : 0 ≤ 3 * C - σ → 0 ≤ -3 * C - σ →
+  have arc240To300 : 0 ≤ 3 * C - σ → 0 ≤ -3 * C - σ →
       ∃ p ∈ body, ∃ q ∈ body, p ∈ cell 0 θ 1 ∧ q ∈ cell 0 θ 1 ∧
         p ∈ cell 1 θ 0 ∧ q ∈ cell 1 θ 0 ∧ dist p q = 1 := by
     intro h1 h2
@@ -357,7 +357,7 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
       simp [sc, hC, hσ, outerBisectorCoord, innerBisectorCoord, tiltedNearCos, tiltedNearSin, tiltedFarCos, tiltedFarSin] <;>
       linarith
   -- Subsector 5 (`θ ∈ [300°, 360°]`): `(C, σ) = u (1/2, -3/2) + v (1, 0)`
-  have arcThreeHundredTwoPi : 0 ≤ 3 * C + σ → 0 ≤ -σ →
+  have arc300To360 : 0 ≤ 3 * C + σ → 0 ≤ -σ →
       ∃ p ∈ body, ∃ q ∈ body, p ∈ cell 0 θ 1 ∧ q ∈ cell 0 θ 1 ∧
         p ∈ cell 1 θ 0 ∧ q ∈ cell 1 θ 0 ∧ dist p q = 1 := by
     intro h1 h2
@@ -378,12 +378,12 @@ theorem exists_bisector_chord_in_zero_and_one (θ : ℝ) :
     rcases le_total 0 (3 * C + σ) with h2 | h2
   all_goals
     first
-    | exact arcZeroSixty (by linarith) (by linarith)
-    | exact arcSixtyOneTwenty (by linarith) (by linarith)
-    | exact arcOneTwentyPi (by linarith) (by linarith)
-    | exact arcPiTwoForty (by linarith) (by linarith)
-    | exact arcTwoFortyThreeHundred (by linarith) (by linarith)
-    | exact arcThreeHundredTwoPi (by linarith) (by linarith)
+    | exact arc0To60 (by linarith) (by linarith)
+    | exact arc60To120 (by linarith) (by linarith)
+    | exact arc120To180 (by linarith) (by linarith)
+    | exact arc180To240 (by linarith) (by linarith)
+    | exact arc240To300 (by linarith) (by linarith)
+    | exact arc300To360 (by linarith) (by linarith)
 
 /-- At every angle `θ`, neither frame `(0, θ)` nor frame `(1, θ)` splits `body`. -/
 theorem body_blocks_zero_and_one (θ : ℝ) :

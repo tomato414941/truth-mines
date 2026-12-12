@@ -1,26 +1,26 @@
 import TruthMines.BorsukLowDimension.ThreeContactAdaptiveFrames
 
 /-!
-# Fifty-five-vertex rational polytope refuting the twenty-seven-frame Weierstrass reduction
+# 55-vertex rational polytope refuting the 27-frame Weierstrass reduction
 
 In scaled frame coordinates `(a, b, c, e) = (2√3 x₀, 2 x₁, 2√3 x₂, 2 x₃)`, every
 rational slope parameter `t ∈ ℚ` defines a pure-rational Weierstrass point
 `(C(t), σ(t)) = ((3 - t²) / (3 + t²), 6 t / (3 + t²))` on the trigonometric
 ellipse `C² + σ² / 3 = 1` via the angle `weierstrassAngle t = 2 * arctan (t / √3)`.
-The nine-slope grid `t ∈ {0, ±5/8, ±13/9, ±3, ±10}` produces twenty-seven
+The nine-slope grid `t ∈ {0, ±5/8, ±13/9, ±3, ±10}` produces 27
 pure-rational adaptive frames (`Fin 3 × Fin 9`) with roughly `40°` angular
 spacing in the second coordinate plane, proposed as a finite-frame proof target
 for `ThreeContactAdaptiveFrames.Statement`.
 
-This module constructs an exact-rational fifty-five-vertex polytope
-`blockerBody` in `H₃(1/3)` (three equilateral contacts plus twenty-six exact
+This module constructs an exact-rational 55-vertex polytope
+`blockerBody` in `H₃(1/3)` (three equilateral contacts plus 26 exact
 unit chords obtained by rational stereographic projection onto
 `Δa² + Δc² + 3 Δb² + 3 Δe² = 12`) and verifies via pure kernel `decide`
-(`checkWeierstrassBlocker_holds`) that every one of the twenty-seven
+(`checkWeierstrassBlocker_holds`) that every one of the 27
 Weierstrass frames has a unit chord of `blockerBody` contained in a single
 closed cell (using narrow cell-`3` windows at `(0, 5/8)`, `(1, 10)`, and
 `(2, -13/9)` together with dedicated cell-`0` and cell-`1` chords on the
-remaining twenty-four frames). Thus `¬ WeierstrassNineStatement` holds
+remaining 24 frames). Thus `¬ WeierstrassNineStatement` holds
 unconditionally.
 -/
 
@@ -89,13 +89,13 @@ theorem sqrt_three_mul_sin_weierstrassAngle (t : ℝ) :
 def weierstrassSlopeGrid : Fin 9 → ℝ :=
   ![0, (5 : ℝ) / 8, (-5 : ℝ) / 8, (13 : ℝ) / 9, (-13 : ℝ) / 9, 3, -3, 10, -10]
 
-/-- Twenty-seven-frame pure-rational Weierstrass restriction of
+/-- 27-frame pure-rational Weierstrass restriction of
 `ThreeContactAdaptiveFrames.Statement`. Refuted below (`weierstrass_nine_false`). -/
 def WeierstrassNineStatement : Prop :=
   ∀ K : Set E, Admissible K →
     ∃ (k : Fin 3) (m : Fin 9), FrameSplits K k (weierstrassAngle (weierstrassSlopeGrid m))
 
-/-- The full three-contact statement is weaker than the twenty-seven-frame Weierstrass statement. -/
+/-- The full three-contact statement is weaker than the 27-frame Weierstrass statement. -/
 theorem statement_of_weierstrass_nine (h : WeierstrassNineStatement) : Statement := by
   intro K hK
   obtain ⟨k, m, hm⟩ := h K hK
@@ -260,7 +260,7 @@ private def vertexToPoint (v : ScaledVertexRat) : E :=
   scaledPoint ((v.na : ℝ) / v.den) ((v.nb : ℝ) / v.den)
     ((v.nc : ℝ) / v.den) ((v.ne : ℝ) / v.den)
 
-/-- The fifty-five-vertex blocking polytope in `H₃(1/3)`. -/
+/-- The 55-vertex blocking polytope in `H₃(1/3)`. -/
 def blockerBody : Set E :=
   convexHull ℝ (Set.range fun i : Fin 55 => vertexToPoint (blockerVertices i))
 
@@ -544,7 +544,7 @@ private lemma scoreScaledInt_eq_mul_score (k : Fin 3) (m : Fin 9) (i : Fin 55) (
      ring_nf;
      try (rw [root_sq]; ring))
 
-/-- At every frame `(k, weierstrassAngle (weierstrassSlopeGrid m))` of the twenty-seven-frame
+/-- At every frame `(k, weierstrassAngle (weierstrassSlopeGrid m))` of the 27-frame
 Weierstrass grid, `blockerBody` has an exact unit chord inside a single closed cell. -/
 theorem blockerBody_blocks_all_weierstrass_frames (k : Fin 3) (m : Fin 9) :
     ¬ FrameSplits blockerBody k (weierstrassAngle (weierstrassSlopeGrid m)) := by
@@ -605,7 +605,7 @@ theorem blockerBody_blocks_all_weierstrass_frames (k : Fin 3) (m : Fin 9) :
   have hle := hsplit jc _ hmem_u _ hmem_v hcell_u hcell_v
   linarith
 
-/-- The twenty-seven-frame pure-rational Weierstrass adaptive-frame reduction is false. -/
+/-- The 27-frame pure-rational Weierstrass adaptive-frame reduction is false. -/
 theorem weierstrass_nine_false : ¬ WeierstrassNineStatement := by
   intro h
   obtain ⟨k, m, hm⟩ := h blockerBody blockerBody_admissible

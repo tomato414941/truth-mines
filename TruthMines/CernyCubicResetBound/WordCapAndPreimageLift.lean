@@ -117,7 +117,7 @@ lemma Automaton.sum_corankGap_with_subinterval_cap {Q α : Type*}
 def shitovWeight (x : ℚ) : ℚ :=
   if x ≤ 1 / 4 then 1 / 16 else x * (1 / 2 - x)
 
-lemma shitovWeight_le_one_sixteenth (x : ℚ) : shitovWeight x ≤ 1 / 16 := by
+lemma shitovWeight_le_1_over_16 (x : ℚ) : shitovWeight x ≤ 1 / 16 := by
   unfold shitovWeight
   split_ifs with hLe
   · exact le_rfl
@@ -141,7 +141,7 @@ def rationalSaving (c : ℚ) : ℚ :=
   let highEnd := (1 + c) / 2
   (highEnd ^ 3 - lowEnd ^ 3) / 6 - c ^ 2 * (highEnd - lowEnd)
 
-lemma rationalSaving_eq_of_le_six_seventeenths {c : ℚ} (hc : c ≤ 6 / 17) :
+lemma rationalSaving_eq_of_le_6_over_17 {c : ℚ} (hc : c ≤ 6 / 17) :
     rationalSaving c = (3 * c + 3 * c ^ 2 - 23 * c ^ 3) / 48 := by
   unfold rationalSaving
   have hMax : max (1 / 2 : ℚ) ((17 / 12 : ℚ) * c) = 1 / 2 :=
@@ -173,7 +173,7 @@ lemma prefixPay_le_eliminated {c x : ℚ} (_hxNonneg : 0 ≤ x) (_hxHalf : x ≤
     have hPaySecond : prefixPay c x ≤ (x - c) / 8 := by
       have hRight : prefixPay c x ≤ 2 * max (x - c) 0 * shitovWeight x := min_le_right _ _
       rw [hMaxEq] at hRight
-      have hWLe := shitovWeight_le_one_sixteenth x
+      have hWLe := shitovWeight_le_1_over_16 x
       have hPosFactor : 0 ≤ 2 * (x - c) := by linarith
       have hMul := mul_le_mul_of_nonneg_left hWLe hPosFactor
       linarith
@@ -218,8 +218,8 @@ theorem rationalSaving_sub_prefixPay_ge_linear_target {c x : ℚ}
     (hcLow : 1 / (5 * 10 ^ 11 : ℚ) ≤ c) (hcHalf : c ≤ 1 / 2)
     (hxNonneg : 0 ≤ x) (hxHalf : x ≤ 1 / 2) :
     31 / (500 * (5 * 10 ^ 11) : ℚ) ≤ rationalSaving c - prefixPay c x := by
-  by_cases hcTenth : c ≤ 1 / 10
-  · rw [rationalSaving_eq_of_le_six_seventeenths (by linarith)]
+  by_cases hcLe1Over10 : c ≤ 1 / 10
+  · rw [rationalSaving_eq_of_le_6_over_17 (by linarith)]
     have hPaySimple : prefixPay c x ≤ c ^ 2 / 2 := by
       refine (min_le_left _ _).trans ?_
       have hCSq : 0 ≤ c ^ 2 := sq_nonneg c
@@ -227,19 +227,19 @@ theorem rationalSaving_sub_prefixPay_ge_linear_target {c x : ℚ}
     have hDiffEq :
         (3 * c + 3 * c ^ 2 - 23 * c ^ 3) / 48 - c ^ 2 / 2 =
           c * (3 - 21 * c - 23 * c ^ 2) / 48 := by ring
-    by_cases hcThousandth : c ≤ 1 / 1000
+    by_cases hcLe1Over1000 : c ≤ 1 / 1000
     · have hCSqLe : c ^ 2 ≤ (1 / 1000 : ℚ) ^ 2 := by nlinarith
       have hFactorGe : (372 / 125 : ℚ) ≤ 3 - 21 * c - 23 * c ^ 2 := by linarith
       have hProdGe : (31 / 500 : ℚ) * c ≤ c * (3 - 21 * c - 23 * c ^ 2) / 48 := by nlinarith
       linarith
-    · have hcGt : (1 / 1000 : ℚ) < c := not_le.mp hcThousandth
+    · have hcGt : (1 / 1000 : ℚ) < c := not_le.mp hcLe1Over1000
       have hCSqLe : c ^ 2 ≤ (1 / 10 : ℚ) ^ 2 := by nlinarith
       have hFactorGe : (67 / 100 : ℚ) ≤ 3 - 21 * c - 23 * c ^ 2 := by linarith
       have hProdGe : (67 / 4800000 : ℚ) ≤ c * (3 - 21 * c - 23 * c ^ 2) / 48 := by nlinarith
       linarith
   · by_cases hcThird : c ≤ 1 / 3
-    · have hcGtTenth : (1 / 10 : ℚ) < c := not_le.mp hcTenth
-      rw [rationalSaving_eq_of_le_six_seventeenths (by linarith)]
+    · have hcGt1Over10 : (1 / 10 : ℚ) < c := not_le.mp hcLe1Over10
+      rw [rationalSaving_eq_of_le_6_over_17 (by linarith)]
       have hPayElim := prefixPay_le_eliminated hxNonneg hxHalf hcHalf
       -- Positive-coefficient degree-5 Bernstein certificate on `[1 / 10, 1 / 3]`.
       set tParam := (30 / 7 : ℚ) * (c - 1 / 10)
@@ -288,7 +288,7 @@ theorem rationalSaving_sub_prefixPay_ge_linear_target {c x : ℚ}
     · have hcGtThird : (1 / 3 : ℚ) ≤ c := le_of_lt (not_le.mp hcThird)
       have hPayQuarter := prefixPay_le_quarter_sq hcGtThird hcHalf hxHalf
       by_cases hcSixSev : c ≤ 6 / 17
-      · rw [rationalSaving_eq_of_le_six_seventeenths hcSixSev]
+      · rw [rationalSaving_eq_of_le_6_over_17 hcSixSev]
         set tParam := (51 : ℚ) * (c - 1 / 3)
         set uParam := (51 : ℚ) * (6 / 17 - c)
         have htNonneg : 0 ≤ tParam := by dsimp [tParam]; linarith
@@ -880,13 +880,13 @@ lemma Automaton.wordCap_upper_suffix_le {Q α : Type*}
   have hNPosRat : (0 : ℚ) < (n : ℚ) := by positivity
   have hEpsPosRat : (0 : ℚ) < (epsDen : ℚ) := by positivity
   have hThetaNonneg : 0 ≤ theta := by dsimp [theta]; positivity
-  have hCorankMulThousand : 1000 * corank ≤ 505 * n := by
+  have hCorankMul1000 : 1000 * corank ≤ 505 * n := by
     calc 1000 * corank ≤ 1000 * ((505 * n) / 1000) := Nat.mul_le_mul_left 1000 hCorankLeNearHalf
       _ ≤ 505 * n := Nat.mul_div_le (505 * n) 1000
   have hCRatLeNearHalf : cRat ≤ 505 / 1000 := by
     dsimp [cRat]
     rw [div_le_iff₀ hNPosRat]
-    have hCast : (1000 : ℚ) * (corank : ℚ) ≤ 505 * (n : ℚ) := by exact_mod_cast hCorankMulThousand
+    have hCast : (1000 : ℚ) * (corank : ℚ) ≤ 505 * (n : ℚ) := by exact_mod_cast hCorankMul1000
     linarith
   set idxA := max ((n + 1) / 2) ((17 * corank + 11) / 12)
   set idxB := (n + corank) / 2 - (n / epsDen + 1)
@@ -900,7 +900,7 @@ lemma Automaton.wordCap_upper_suffix_le {Q α : Type*}
     have hRight : 100 * (epsDen * (n / epsDen)) = epsDen * (100 * (n / epsDen)) := by ring
     rw [hRight] at hLeft
     exact Nat.le_of_mul_le_mul_left (hLeft.trans hCorankEps) (by omega : 0 < epsDen)
-  have hDivEpsGeTen : 10 ≤ n / epsDen :=
+  have hDivEpsGe10 : 10 ≤ n / epsDen :=
     (Nat.le_div_iff_mul_le (by omega : 0 < epsDen)).mpr (by omega)
   have hStartLeA : startIdx ≤ idxA := by
     dsimp [startIdx, idxA, halfRank]
@@ -1905,7 +1905,7 @@ lemma iterDouble_linearSteps_le : iterDouble linearSteps ≤ linearWordFactor :=
 /-- Explicit quadratic-term coefficient absorbing all lower-order costs in Branch A. -/
 noncomputable def linearQuadConst : ℕ := 8 * (linearSteps + 1) * linearWordFactor + 8
 
-lemma ten_mul_linearEpsDen_le_linearQuadConst : 10 * linearEpsDen ≤ linearQuadConst := by
+lemma linearQuadConst_ge_10_mul_linearEpsDen : 10 * linearEpsDen ≤ linearQuadConst := by
   have hFactorPos : 1 ≤ linearWordFactor := linearWordFactor_pos
   have hStepBound : 10 * linearEpsDen ≤ 8 * (linearSteps + 1) := by
     unfold linearEpsDen linearSteps
@@ -1940,7 +1940,7 @@ theorem Automaton.resetThreshold_le_linearScale_branch {Q α : Type*}
     have hPFLeCube : A.resetThreshold ≤ n ^ 3 := by omega
     have hCubeLeQuad : n ^ 3 ≤ linearQuadConst * n ^ 2 := by
       have hNLeQuad : n ≤ linearQuadConst :=
-        (le_of_lt hSmallN).trans ten_mul_linearEpsDen_le_linearQuadConst
+        (le_of_lt hSmallN).trans linearQuadConst_ge_10_mul_linearEpsDen
       have hCubeEq : n ^ 3 = n * n ^ 2 := by ring
       rw [hCubeEq]
       exact Nat.mul_le_mul_right (n ^ 2) hNLeQuad
@@ -2082,7 +2082,7 @@ lemma bernoulli_pow_ge_rat {rate : ℚ} (hNonneg : 0 ≤ rate) (steps : ℕ) :
 /-- State-count threshold `800 * linearScale^2 = 2 * 10^{27}` for Branch B asymptotic analysis. -/
 def bandThreshold : ℕ := 800 * linearScale ^ 2
 
-lemma ten_thousand_le_bandThreshold : 10000 ≤ bandThreshold := by
+lemma bandThreshold_ge_10000 : 10000 ≤ bandThreshold := by
   unfold bandThreshold linearScale
   norm_num
 
@@ -2154,7 +2154,7 @@ lemma Automaton.exists_regular_merge_scale {Q α : Type*}
             Nat.mul_le_mul_right n (Nat.mul_le_mul_right _ (by decide))
         _ ≤ n * n := Nat.mul_le_mul_right n hNGeBand
         _ = n ^ 2 := (sq n).symm
-    have hMulTwenty :
+    have hMul20 :
         20 * ((((19 * n ^ 2) / (20 * scale) + 1) + 19 * scale * (n - 1)) *
           scale) ≤ 20 * n ^ 2 := by
       calc 20 * ((((19 * n ^ 2) / (20 * scale) + 1) + 19 * scale * (n - 1)) *
@@ -2163,7 +2163,7 @@ lemma Automaton.exists_regular_merge_scale {Q α : Type*}
               20 * (scale + 19 * scale ^ 2 * (n - 1)) := by ring
         _ ≤ 19 * n ^ 2 + n ^ 2 := add_le_add hDivMul hStepBound
         _ = 20 * n ^ 2 := by ring
-    exact Nat.le_of_mul_le_mul_left hMulTwenty (by decide : 0 < 20)
+    exact Nat.le_of_mul_le_mul_left hMul20 (by decide : 0 < 20)
   have hSeqMono : ∀ j ≤ regSteps, scaleSeq j ≤ scaleSeq regSteps := by
     intro j hj
     dsimp [scaleSeq]
@@ -2294,7 +2294,7 @@ theorem Automaton.corankGap_le_nearBijective_band {Q α : Type*}
     {r : ℕ} (hrLow : Fintype.card Q / 2 ≤ r) (hrHigh : r < (501 * Fintype.card Q) / 1000) :
     A.corankGap r ≤ (1246 * Fintype.card Q ^ 2) / 10000 + 1 := by
   set n := Fintype.card Q
-  have hNGeTenThousand : 10000 ≤ n := ten_thousand_le_bandThreshold.trans hLargeN
+  have hNGe10000 : 10000 ≤ n := bandThreshold_ge_10000.trans hLargeN
   have _ := hrLow
   have hrLtPred : r + 1 < n := by omega
   by_contra hGtCap
@@ -2377,7 +2377,7 @@ theorem Automaton.corankGap_le_nearBijective_band {Q α : Type*}
   have hMinMidLower : 2478 * n ≤ 10000 * A.minMergeDeg tMid := by
     have hTimeLe := (A.minMergeDeg_and_time_le_maxMergeDeg hSync hrLtPred hTOutLtGap).2
     have hStartLe : calmStart ≤ tOut := by dsimp [tOut, calmSeq]; omega
-    have hTenThousandTime : 1242 * n ^ 2 ≤ 10000 * tOut + 10000 := by
+    have h10000Time : 1242 * n ^ 2 ≤ 10000 * tOut + 10000 := by
       have hMod := Nat.div_add_mod (1242 * n ^ 2) 10000
       have hRem := Nat.mod_lt (1242 * n ^ 2) (by decide : 0 < 10000)
       dsimp [calmStart] at hStartLe
@@ -2396,7 +2396,7 @@ theorem Automaton.corankGap_le_nearBijective_band {Q α : Type*}
         _ = n ^ 2 := (sq n).symm
     have hNSqLarge : 10000000 ≤ n ^ 2 := by
       calc 10000000 ≤ 10000 * 10000 := by decide
-        _ ≤ n * n := Nat.mul_le_mul hNGeTenThousand hNGeTenThousand
+        _ ≤ n * n := Nat.mul_le_mul hNGe10000 hNGe10000
         _ = n ^ 2 := (sq n).symm
     have hScaled :
         1242000 * n ^ 2 ≤
@@ -2410,7 +2410,7 @@ theorem Automaton.corankGap_le_nearBijective_band {Q α : Type*}
               Nat.mul_le_mul_left _ hTransport
           _ = _ := by ring
       have hTimeMul : 1242000 * n ^ 2 ≤ 10000000 + (501 * n) * (10000 * A.maxMergeDeg tOut) := by
-        have hMulTenThousand := Nat.mul_le_mul_left 1000 hTenThousandTime
+        have hMul10000 := Nat.mul_le_mul_left 1000 h10000Time
         have hMulMaxDeg := Nat.mul_le_mul_left 10000 hRMaxDeg
         have hIdL : 1000 * (10000 * tOut + 10000) = 10000000 + 10000 * (1000 * tOut) := by ring
         have hIdR : 10000 * ((501 * n) * A.maxMergeDeg tOut) =
@@ -2655,7 +2655,7 @@ theorem Automaton.resetThreshold_le_nearBijective_band {Q α : Type*}
     have hCubicPos : (0 : ℚ) ≤ (7 / 48 - 121 / 10 ^ 15 : ℚ) * (n : ℚ) ^ 3 := by positivity
     linarith
   · have hLargeN : bandThreshold ≤ n := not_lt.mp hSmallN
-    have hNGeTenThousand : 10000 ≤ n := ten_thousand_le_bandThreshold.trans hLargeN
+    have hNGe10000 : 10000 ≤ n := bandThreshold_ge_10000.trans hLargeN
     set halfIdx := n / 2
     set topStrip := (501 * n) / 1000
     set capVal : ℚ := (1246 / 10000 : ℚ) * (n : ℚ) ^ 2 + 1
@@ -2699,7 +2699,7 @@ theorem Automaton.resetThreshold_le_nearBijective_band {Q α : Type*}
         ((n : ℚ) ^ 3 - (topStrip : ℚ) ^ 3) / 6 + ((topStrip : ℚ) - (halfIdx : ℚ)) * capVal := by
       ring
     rw [hCancelHalfCube] at hSuffix
-    have hNGeTen : (10 : ℚ) ≤ (n : ℚ) := by exact_mod_cast (by omega : 10 ≤ n)
+    have hNGe10 : (10 : ℚ) ≤ (n : ℚ) := by exact_mod_cast (by omega : 10 ≤ n)
     have hStripLower : (501 / 1000 : ℚ) * (n : ℚ) - 1 ≤ (topStrip : ℚ) := by
       have hD := sub_one_le_nat_div_cast_rat (501 * n) 1000 (by decide)
       push_cast at hD

@@ -1,7 +1,7 @@
 import TruthMines.HigherDimErdosSzekeres.CertEngine
 
 /-!
-# Twelve-Point General-Position Witness in `ℝ^3` with No Convex Seven-Polytope
+# 12-Point General-Position Witness in `ℝ^3` with No Convex 7-Polytope
 
 This module constructs an explicit 12-point integer configuration in `ℝ^3` in strict
 general position (`coords ∈ [0, 1334]`, minimum `3 × 3` difference determinant `120`) together
@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace TruthMines.HigherDimErdosSzekeres
 
 /-- Exact integer coordinates of the 12-point witness in `ℝ^3`. -/
-def spatialSevenGonCoords : ℕ → ℕ → ℤ
+def spatial7GonCoords : ℕ → ℕ → ℤ
   | 0, 0 => 587 | 0, 1 => 659 | 0, 2 => 156
   | 1, 0 => 579 | 1, 1 => 692 | 1, 2 => 0
   | 2, 0 => 452 | 2, 1 => 668 | 2, 2 => 180
@@ -30,11 +30,11 @@ def spatialSevenGonCoords : ℕ → ℕ → ℤ
   | _, _ => 0
 
 /-- The 12-point witness configuration in `ℝ^3`. -/
-noncomputable def spatialSevenGonWitness : Finset (Fin 3 → ℝ) :=
-  intPointFinset 12 3 spatialSevenGonCoords
+noncomputable def spatial7GonWitness : Finset (Fin 3 → ℝ) :=
+  intPointFinset 12 3 spatial7GonCoords
 
-/-- Exact positive-integer barycentric cover of all `7`-element subsets of `spatialSevenGonWitness`. -/
-def spatialSevenGonCerts : List BaryCert := [
+/-- Exact positive-integer barycentric cover of all `7`-element subsets of `spatial7GonWitness`. -/
+def spatial7GonCerts : List BaryCert := [
   ⟨8, [(5, 588589), (7, 180280), (10, 136826), (11, 2068832)]⟩,
   ⟨10, [(5, 1147822), (6, 20847106), (7, 196589), (9, 6628576)]⟩,
   ⟨6, [(4, 180039), (8, 75934), (10, 135350), (11, 342686)]⟩,
@@ -121,37 +121,37 @@ def spatialSevenGonCerts : List BaryCert := [
   ⟨11, [(0, 28048), (1, 287790), (2, 34307), (6, 371109)]⟩
 ]
 
-private theorem spatialSevenGon_distinct : distinctPoints 12 3 spatialSevenGonCoords = true := by
+private theorem spatial7Gon_distinct : distinctPoints 12 3 spatial7GonCoords = true := by
   decide
 
-private theorem spatialSevenGon_simplices_nondeg :
-    allSimplicesThreeNondeg 12 spatialSevenGonCoords = true := by
+private theorem spatial7Gon_simplices_nondeg :
+    allSimplices3Nondeg 12 spatial7GonCoords = true := by
   decide
 
-private theorem spatialSevenGon_cover :
-    noConvexPolytopeCertPruned 12 3 7 spatialSevenGonCoords spatialSevenGonCerts = true := by
+private theorem spatial7Gon_cover :
+    noConvexPolytopeCertPruned 12 3 7 spatial7GonCoords spatial7GonCerts = true := by
   decide
 
-theorem spatialSevenGonWitness_card : spatialSevenGonWitness.card = 12 :=
-  intPointFinset_card_of_distinctPoints spatialSevenGon_distinct
+theorem spatial7GonWitness_card : spatial7GonWitness.card = 12 :=
+  intPointFinset_card_of_distinctPoints spatial7Gon_distinct
 
-theorem spatialSevenGonWitness_inGeneralPosition : InGeneralPosition 3 spatialSevenGonWitness :=
-  inGeneralPosition_three_of_cert spatialSevenGon_distinct spatialSevenGon_simplices_nondeg
+theorem spatial7GonWitness_inGeneralPosition : InGeneralPosition 3 spatial7GonWitness :=
+  inGeneralPosition_3_of_cert spatial7Gon_distinct spatial7Gon_simplices_nondeg
 
-theorem spatialSevenGonWitness_no_polytope : ¬ HasConvexPolytope 3 7 spatialSevenGonWitness :=
-  not_hasConvexPolytope_of_pruned_cert spatialSevenGon_distinct spatialSevenGon_cover
+theorem spatial7GonWitness_no_polytope : ¬ HasConvexPolytope 3 7 spatial7GonWitness :=
+  not_hasConvexPolytope_of_pruned_cert spatial7Gon_distinct spatial7Gon_cover
 
-theorem exists_three_seven_no_gon_witness :
+theorem exists_dim_3_no_7_gon_witness :
     ∃ pts : Finset (Fin 3 → ℝ),
       pts.card = 12 ∧ InGeneralPosition 3 pts ∧ ¬ HasConvexPolytope 3 7 pts :=
-  ⟨spatialSevenGonWitness, spatialSevenGonWitness_card, spatialSevenGonWitness_inGeneralPosition, spatialSevenGonWitness_no_polytope⟩
+  ⟨spatial7GonWitness, spatial7GonWitness_card, spatial7GonWitness_inGeneralPosition, spatial7GonWitness_no_polytope⟩
 
-theorem erdosSzekeresThreshold_three_seven_ge :
+theorem erdosSzekeresThreshold_3_7_ge :
     ((13 : ℕ) : ENat) ≤ erdosSzekeresThreshold 3 7 :=
-  erdosSzekeresThreshold_ge_of_witness exists_three_seven_no_gon_witness
+  erdosSzekeresThreshold_ge_of_witness exists_dim_3_no_7_gon_witness
 
-theorem convexHoleThreshold_three_seven_ge :
+theorem convexHoleThreshold_3_7_ge :
     ((13 : ℕ) : ENat) ≤ convexHoleThreshold 3 7 :=
-  convexHoleThreshold_ge_of_no_polytope_witness exists_three_seven_no_gon_witness
+  convexHoleThreshold_ge_of_no_polytope_witness exists_dim_3_no_7_gon_witness
 
 end TruthMines.HigherDimErdosSzekeres

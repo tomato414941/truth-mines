@@ -215,7 +215,7 @@ theorem chebyshev_disk_pythagorean_le {K : Set E} (hK : Admissible K)
 
 /-- Every Plane-2 Chebyshev center `(c₂, c₃)` of an admissible body `K` satisfies
 `c₂² + c₃² ≤ 1 / 6` (`‖c_V‖ ≤ 1 / √6`). -/
-theorem chebyshev_disk_center_norm_sq_le_one_sixth {K : Set E} (hK : Admissible K)
+theorem chebyshev_disk_center_norm_sq_le_1_over_6 {K : Set E} (hK : Admissible K)
     {c2 c3 rho : ℝ} (hcheb : IsPlane2ChebyshevDisk K c2 c3 rho) :
     c2 ^ 2 + c3 ^ 2 ≤ 1 / 6 := by
   have h1 := chebyshev_disk_center_le_radius hK hcheb.1

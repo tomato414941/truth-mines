@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.BelowSevenFortyEight
+import TruthMines.CernyCubicResetBound.Below7Over48
 
 /-!
 # Explicit All-`n` Small-Remainder Cubic Reset Bound `(41 / 250) n^3 + 42 n^2`
@@ -633,7 +633,7 @@ lemma Automaton.sum_corankGap_half_to_top_le {Q α : Type*}
   have hNSqPos : (0 : ℚ) ≤ (n : ℚ) ^ 2 := sq_nonneg _
   linarith
 
-lemma cubic_quad_to_fortyOne_twoFifty {n : ℕ} {totCubic totQuad : ℚ}
+lemma cubic_quad_to_41_over_250 {n : ℕ} {totCubic totQuad : ℚ}
     (hLargeN : 15376 ≤ n)
     (hCubicLe : totCubic ≤ 41 / 250)
     (hEffQuad : totQuad - (41 / 250 - totCubic) * 15376 ≤ 41) :
@@ -722,7 +722,7 @@ lemma Automaton.resetThreshold_le_noStrip_word {Q α : Type*}
           (7 / 48 + crossoverPrefixCubic dHi cLo pStar apSteps pEnd bins) * (n : ℚ) ^ 3 +
             (crossoverPrefixQuad vf dHi apSteps bins + 1) * (n : ℚ) ^ 2 := by
       linarith
-    exact hRaw.trans (cubic_quad_to_fortyOne_twoFifty hLargeN hCert.1 hCert.2)
+    exact hRaw.trans (cubic_quad_to_41_over_250 hLargeN hCert.1 hCert.2)
 
 /-- Linear-word upper-half block cap coefficient (`|v| = O(n)`, so `omegaCost` is purely `O(n)`). -/
 def linearStripCapCoeff (subLow subHigh nextHigh stripLow stripHigh mParam : ℕ) : ℚ :=
@@ -843,8 +843,8 @@ lemma Automaton.resetThreshold_le_strip_word {Q α : Type*}
   set idxB := (stripHigh * n) / 100000
   have hHalfLeA : halfIdx ≤ idxA := by
     dsimp [halfIdx, idxA]
-    have hFifty : n / 2 = (50000 * n) / 100000 := by omega
-    rw [hFifty]
+    have hHalfScaled : n / 2 = (50000 * n) / 100000 := by omega
+    rw [hHalfScaled]
     exact Nat.div_le_div_right
       ((Nat.mul_le_mul_right n hStripLow).trans (Nat.le_add_right _ 99999))
   have hALeB : idxA ≤ idxB := by
@@ -901,7 +901,7 @@ lemma Automaton.resetThreshold_le_strip_word {Q α : Type*}
         omega
       exact hALow.trans (Nat.mul_le_mul_left 100000 hrGeA)
     have hCorankLeN : corank ≤ n := Nat.sub_le n _
-    have hCLoHundred : (100 * subLow) * n ≤ 100000 * corank := by
+    have hCLo100 : (100 * subLow) * n ≤ 100000 * corank := by
       have hM := Nat.mul_le_mul_left 100 hCLo
       linarith
     have hDenMarginNat :
@@ -1095,7 +1095,7 @@ lemma Automaton.resetThreshold_le_strip_word {Q α : Type*}
         (crossoverPrefixQuad vf dHi apSteps bins + 4 + (uBTarget - uATarget) * linCoeff) *
           (n : ℚ) ^ 2 := by
     linarith
-  exact hRaw.trans (cubic_quad_to_fortyOne_twoFifty hLargeN hCert.1 hCert.2)
+  exact hRaw.trans (cubic_quad_to_41_over_250 hLargeN hCert.1 hCert.2)
 
 /-! ### Tactic macros and unconditional all-`n` small-remainder theorems -/
 
@@ -1128,7 +1128,7 @@ macro "apply_strip_word " hSC:ident hSync:ident hLargeN:ident
             apBinsCubic, apBinsQuad, apBinCap, shitovWeight])
       $hShortHyp $hLoHyp $hHiHyp $hNextHyp)
 
-private lemma Automaton.resetThreshold_le_fortyOne_twoFifty_belowSixtyEight {Q α : Type*}
+private lemma Automaton.resetThreshold_le_41_over_250_below_68 {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hLargeN : 15376 ≤ Fintype.card Q)
@@ -1367,7 +1367,7 @@ private lemma Automaton.resetThreshold_le_fortyOne_twoFifty_belowSixtyEight {Q �
 /-- **Unconditional All-`n` Small-Remainder Bound (Strongly Connected Case)**:
 every strongly connected synchronizing DFA on `n ≥ 1` states satisfies
 `resetThreshold ≤ (41 / 250) n^3 + 41 n^2`. -/
-theorem Automaton.stronglyConnected_resetThreshold_le_fortyOne_twoFifty {Q α : Type*}
+theorem Automaton.stronglyConnected_resetThreshold_le_41_over_250 {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing) :
     (A.resetThreshold : ℚ) ≤
@@ -1575,13 +1575,13 @@ theorem Automaton.stronglyConnected_resetThreshold_le_fortyOne_twoFifty {Q α : 
         apply_strip_word hSC hSync hLargeN 3 15 71 92 95 105 237 75 310 [(237, 255), (255, 273), (273, 291), (291, 310)], 50000 50919 200, hDHiCur, hMidEC, hUpEDb, hNextLe
       apply_nostrip_word hSC hSync hLargeN 4 31 71 105 249 130 340 [(249, 267), (267, 285), (285, 303), (303, 321), (321, 340)], hDHiCur, hMidED
     have hBelowBandE : cAt 0 ≤ 68 * n := le_of_lt (not_le.mp hBandE)
-    exact A.resetThreshold_le_fortyOne_twoFifty_belowSixtyEight hSC hSync hLargeN hBelowBandE
+    exact A.resetThreshold_le_41_over_250_below_68 hSC hSync hLargeN hBelowBandE
 
 /-- **Main Unconditional All-`n` Explicit Small-Remainder Cubic Reset-Threshold Theorem**:
 for EVERY synchronizing deterministic finite automaton `A` on `n ≥ 1` states over an arbitrary
 alphabet (with NO strong connectivity assumption),
 `resetThreshold(A) ≤ (41 / 250) n^3 + 42 n^2` (`= 0.164 n^3 + 42 n^2`). -/
-theorem Automaton.resetThreshold_le_fortyOne_twoFifty {Q α : Type*}
+theorem Automaton.resetThreshold_le_41_over_250 {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing) :
     (A.resetThreshold : ℚ) ≤
@@ -1593,7 +1593,7 @@ theorem Automaton.resetThreshold_le_fortyOne_twoFifty {Q α : Type*}
   have hSinkSC := A.sinkAutomaton_isStronglyConnected
   have hSinkSync := A.sinkAutomaton_isSynchronizing hSync
   have hSinkBound :=
-    A.sinkAutomaton.stronglyConnected_resetThreshold_le_fortyOne_twoFifty hSinkSC hSinkSync
+    A.sinkAutomaton.stronglyConnected_resetThreshold_le_41_over_250 hSinkSC hSinkSync
   set n := Fintype.card Q
   set m := Fintype.card A.SinkState
   have hMLeN : m ≤ n := by

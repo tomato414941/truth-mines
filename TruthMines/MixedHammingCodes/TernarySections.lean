@@ -99,10 +99,10 @@ theorem upper_of_triples
   exact ex _ _ _ hs hu hn ⟨x, y, z, hx, hy, hz, acrossTrit hw' h₁ px py,
     acrossTrit hw' h₂ px pz, acrossTrit hw' h₃ py pz⟩
 
-theorem nineBitsFourTrits_optimal (large : NoLargeTriple 9 3 7 19 8)
+theorem bits9Trits4_optimal (large : NoLargeTriple 9 3 7 19 8)
     (even : NoTriple 9 3 7 7 6 6) (uneven : NoTriple 9 3 7 7 7 5) :
     Optimal 9 4 7 18 := by
-  refine ⟨⟨nineBitsFourTrits, nineBitsFourTrits_exists.1⟩, fun _ hc =>
+  refine ⟨⟨bits9Trits4, bits9Trits4_exists.1⟩, fun _ hc =>
     Nat.le_of_lt_succ (upper_of_triples ?_ hc)⟩
   intro n u v hs hu hn
   by_cases h : 8 ≤ n
@@ -112,9 +112,9 @@ theorem nineBitsFourTrits_optimal (large : NoLargeTriple 9 3 7 19 8)
   · exact even
   · exact uneven
 
-theorem tenBitsFourTrits_shortening (large : NoLargeTriple 9 3 7 19 8)
+theorem bits10Trits4_shortening (large : NoLargeTriple 9 3 7 19 8)
     (even : NoTriple 9 3 7 7 6 6) (uneven : NoTriple 9 3 7 7 7 5) :
     ∀ k, HasCode 10 4 7 k → k ≤ 36 :=
-  shorten (nineBitsFourTrits_optimal large even uneven).2
+  shorten (bits9Trits4_optimal large even uneven).2
 
 end TruthMines.MixedHammingCodes.BinarySections

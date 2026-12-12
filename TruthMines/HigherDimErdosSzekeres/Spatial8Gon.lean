@@ -1,7 +1,7 @@
 import TruthMines.HigherDimErdosSzekeres.CertEngine
 
 /-!
-# Sixteen-Point General-Position Witness in `ℝ^3` with No Convex Eight-Polytope
+# 16-Point General-Position Witness in `ℝ^3` with No Convex 8-Polytope
 
 This module constructs an explicit 16-point integer configuration in `ℝ^3` in strict
 general position (`coords ∈ [0, 7784]`, minimum `3 × 3` difference determinant `624087`) together
@@ -16,7 +16,7 @@ set_option maxHeartbeats 1600000
 namespace TruthMines.HigherDimErdosSzekeres
 
 /-- Exact integer coordinates of the 16-point witness in `ℝ^3`. -/
-def spatialEightGonCoords : ℕ → ℕ → ℤ
+def spatial8GonCoords : ℕ → ℕ → ℤ
   | 0, 0 => 2765 | 0, 1 => 2865 | 0, 2 => 3143
   | 1, 0 => 4525 | 1, 1 => 2712 | 1, 2 => 3457
   | 2, 0 => 4231 | 2, 1 => 1836 | 2, 2 => 2938
@@ -36,11 +36,11 @@ def spatialEightGonCoords : ℕ → ℕ → ℤ
   | _, _ => 0
 
 /-- The 16-point witness configuration in `ℝ^3`. -/
-noncomputable def spatialEightGonWitness : Finset (Fin 3 → ℝ) :=
-  intPointFinset 16 3 spatialEightGonCoords
+noncomputable def spatial8GonWitness : Finset (Fin 3 → ℝ) :=
+  intPointFinset 16 3 spatial8GonCoords
 
-/-- Exact positive-integer barycentric cover of all `8`-element subsets of `spatialEightGonWitness`. -/
-def spatialEightGonCerts : List BaryCert := [
+/-- Exact positive-integer barycentric cover of all `8`-element subsets of `spatial8GonWitness`. -/
+def spatial8GonCerts : List BaryCert := [
   ⟨13, [(9, 2290945266), (10, 9529889030), (11, 5026373199), (12, 4032402933)]⟩,
   ⟨15, [(8, 3666934377), (10, 1972758947), (12, 982811962), (14, 1252525781)]⟩,
   ⟨8, [(7, 3246602373), (9, 8330056968), (10, 1795538429), (12, 1275199016)]⟩,
@@ -306,23 +306,23 @@ def spatialEightGonCerts : List BaryCert := [
   ⟨8, [(0, 1427779704), (2, 161955171), (4, 299476852), (9, 3337349031)]⟩
 ]
 
-private theorem spatialEightGon_distinct : distinctPoints 16 3 spatialEightGonCoords = true := by
+private theorem spatial8Gon_distinct : distinctPoints 16 3 spatial8GonCoords = true := by
   decide +kernel
 
-private theorem spatialEightGon_simplices_nondeg :
-    allSimplicesThreeNondeg 16 spatialEightGonCoords = true := by
+private theorem spatial8Gon_simplices_nondeg :
+    allSimplices3Nondeg 16 spatial8GonCoords = true := by
   decide +kernel
 
-def spatialEightGonMasks : List ℕ := [
+def spatial8GonMasks : List ℕ := [
   15872, 54528, 6016, 27008, 20096, 39296, 13504, 47168, 26176, 14912, 19648, 9664, 41792, 10048, 35648, 2784, 3488, 42080, 37280, 17120, 13088, 50336, 18784, 28832, 53536, 51744, 20592, 1840, 976, 49712, 10352, 11536, 35472, 24752, 28944, 35920, 14384, 34448, 33488, 9008, 18608, 53328, 23568, 24744, 2728, 33576, 2648, 28696, 33176, 32888, 17944, 7240, 34568, 376, 4552, 18728, 38024, 50248, 51272, 8504, 4712, 8856, 2472, 9416, 17176, 45576, 5416, 33848, 11336, 42008, 15368, 17700, 1564, 2604, 16588, 41124, 51332, 2444, 2220, 51236, 4428, 1196, 19972, 2756, 34068, 4324, 4876, 21124, 484, 2404, 8476, 3620, 26884, 17460, 33108, 17796, 6532, 14356, 9316, 57476, 18964, 3716, 236, 5388, 4932, 37412, 32860, 5284, 24620, 20620, 16836, 41492, 17556, 18700, 35108, 7202, 1798, 41730, 51458, 182, 16438, 33350, 12314, 10262, 57362, 37898, 13330, 9794, 32970, 34562, 8966, 4690, 590, 19074, 6186, 1674, 28706, 44034, 14466, 20642, 11298, 3142, 25346, 4306, 16526, 20554, 2834, 866, 2202, 49474, 37506, 8746, 1418, 4182, 2078, 34310, 21570, 33170, 28678, 17490, 4210, 16534, 16934, 24842, 10434, 32874, 17930, 2354, 37126, 33294, 9410, 810, 38930, 41226, 174, 18817, 9481, 11273, 17505, 4897, 3141, 17281, 36995, 17925, 2693, 1353, 2077, 5217, 22537, 8529, 3083, 10247, 43073, 2609, 12309, 1361, 6403, 41989, 37505, 12809, 331, 16437, 32915, 9251, 4181, 33045, 14369, 16659, 1129, 181, 6157, 2119, 33985, 16909, 19459, 25633, 31, 1291, 1605, 4147, 8387, 42497, 2597, 5141, 2465, 10755, 659, 22593, 36937, 8777, 18457, 12553, 9347, 4135, 16553, 2201, 5127, 33287, 49189, 5641, 49313, 9265, 41281, 421, 35089, 17033, 1123, 12433, 41153, 8291, 25729, 33545, 24645, 4209, 3203, 34835, 587, 5265, 10251, 53761, 2257, 39425, 789
 ]
 
-private theorem spatialEightGon_valid :
-    spatialEightGonCerts.all (certValid 16 3 spatialEightGonCoords) = true := by
+private theorem spatial8Gon_valid :
+    spatial8GonCerts.all (certValid 16 3 spatial8GonCoords) = true := by
   decide +kernel
 
-private theorem spatialEightGon_masks_eq :
-    spatialEightGonCerts.map certMask = spatialEightGonMasks := by
+private theorem spatial8Gon_masks_eq :
+    spatial8GonCerts.map certMask = spatial8GonMasks := by
   decide +kernel
 
 private theorem cover_step_no_hit {idx need mask : ℕ} {cms : List ℕ}
@@ -343,63 +343,63 @@ private theorem cover_step_hit {idx need mask : ℕ} {cms : List ℕ}
   refine allSubsetsCoveredFast_step hBle ?_ hWithout
   rw [hHit]
 
-private theorem spatialEightGon_branchTTT :
-    allSubsetsCoveredFast 13 5 57344 spatialEightGonMasks = true := by
+private theorem spatial8Gon_branchTTT :
+    allSubsetsCoveredFast 13 5 57344 spatial8GonMasks = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchTTF :
-    allSubsetsCoveredFast 13 6 49152 (filterOutBit (1 <<< 13) spatialEightGonMasks) = true := by
+private theorem spatial8Gon_branchTTF :
+    allSubsetsCoveredFast 13 6 49152 (filterOutBit (1 <<< 13) spatial8GonMasks) = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchTFT :
-    allSubsetsCoveredFast 13 6 40960 (filterOutBit (1 <<< 14) spatialEightGonMasks) = true := by
+private theorem spatial8Gon_branchTFT :
+    allSubsetsCoveredFast 13 6 40960 (filterOutBit (1 <<< 14) spatial8GonMasks) = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchTFF :
-    allSubsetsCoveredFast 13 7 32768 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) spatialEightGonMasks)) = true := by
+private theorem spatial8Gon_branchTFF :
+    allSubsetsCoveredFast 13 7 32768 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) spatial8GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchFTT :
-    allSubsetsCoveredFast 13 6 24576 (filterOutBit (1 <<< 15) spatialEightGonMasks) = true := by
+private theorem spatial8Gon_branchFTT :
+    allSubsetsCoveredFast 13 6 24576 (filterOutBit (1 <<< 15) spatial8GonMasks) = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchFTF :
-    allSubsetsCoveredFast 13 7 16384 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) spatialEightGonMasks)) = true := by
+private theorem spatial8Gon_branchFTF :
+    allSubsetsCoveredFast 13 7 16384 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) spatial8GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchFFT :
-    allSubsetsCoveredFast 13 7 8192 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatialEightGonMasks)) = true := by
+private theorem spatial8Gon_branchFFT :
+    allSubsetsCoveredFast 13 7 8192 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatial8GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialEightGon_branchFFF :
-    allSubsetsCoveredFast 13 8 0 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatialEightGonMasks))) = true := by
+private theorem spatial8Gon_branchFFF :
+    allSubsetsCoveredFast 13 8 0 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatial8GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialEightGon_cover :
-    allSubsetsCoveredFast 16 8 0 spatialEightGonMasks = true :=
-  (cover_step_no_hit (mask := 0) (idx := 15) (need := 7) (cms := spatialEightGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 32768) (idx := 14) (need := 6) (cms := spatialEightGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 49152) (idx := 13) (need := 5) (cms := spatialEightGonMasks) rfl (by decide +kernel) spatialEightGon_branchTTT spatialEightGon_branchTTF) (cover_step_no_hit (mask := 32768) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) spatialEightGonMasks)) rfl (by decide +kernel) spatialEightGon_branchTFT spatialEightGon_branchTFF)) (cover_step_no_hit (mask := 0) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) spatialEightGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 16384) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) spatialEightGonMasks)) rfl (by decide +kernel) spatialEightGon_branchFTT spatialEightGon_branchFTF) (cover_step_no_hit (mask := 0) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatialEightGonMasks))) rfl (by decide +kernel) spatialEightGon_branchFFT spatialEightGon_branchFFF)))
+private theorem spatial8Gon_cover :
+    allSubsetsCoveredFast 16 8 0 spatial8GonMasks = true :=
+  (cover_step_no_hit (mask := 0) (idx := 15) (need := 7) (cms := spatial8GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 32768) (idx := 14) (need := 6) (cms := spatial8GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 49152) (idx := 13) (need := 5) (cms := spatial8GonMasks) rfl (by decide +kernel) spatial8Gon_branchTTT spatial8Gon_branchTTF) (cover_step_no_hit (mask := 32768) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) spatial8GonMasks)) rfl (by decide +kernel) spatial8Gon_branchTFT spatial8Gon_branchTFF)) (cover_step_no_hit (mask := 0) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) spatial8GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 16384) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) spatial8GonMasks)) rfl (by decide +kernel) spatial8Gon_branchFTT spatial8Gon_branchFTF) (cover_step_no_hit (mask := 0) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatial8GonMasks))) rfl (by decide +kernel) spatial8Gon_branchFFT spatial8Gon_branchFFF)))
 
-theorem spatialEightGonWitness_card : spatialEightGonWitness.card = 16 :=
-  intPointFinset_card_of_distinctPoints spatialEightGon_distinct
+theorem spatial8GonWitness_card : spatial8GonWitness.card = 16 :=
+  intPointFinset_card_of_distinctPoints spatial8Gon_distinct
 
-theorem spatialEightGonWitness_inGeneralPosition : InGeneralPosition 3 spatialEightGonWitness :=
-  inGeneralPosition_three_of_cert spatialEightGon_distinct spatialEightGon_simplices_nondeg
+theorem spatial8GonWitness_inGeneralPosition : InGeneralPosition 3 spatial8GonWitness :=
+  inGeneralPosition_3_of_cert spatial8Gon_distinct spatial8Gon_simplices_nondeg
 
-theorem spatialEightGonWitness_no_polytope : ¬ HasConvexPolytope 3 8 spatialEightGonWitness :=
-  not_hasConvexPolytope_of_fast_masks spatialEightGon_distinct spatialEightGon_valid
-    spatialEightGon_masks_eq spatialEightGon_cover
+theorem spatial8GonWitness_no_polytope : ¬ HasConvexPolytope 3 8 spatial8GonWitness :=
+  not_hasConvexPolytope_of_fast_masks spatial8Gon_distinct spatial8Gon_valid
+    spatial8Gon_masks_eq spatial8Gon_cover
 
-theorem exists_three_eight_no_gon_witness :
+theorem exists_dim_3_no_8_gon_witness :
     ∃ pts : Finset (Fin 3 → ℝ),
       pts.card = 16 ∧ InGeneralPosition 3 pts ∧ ¬ HasConvexPolytope 3 8 pts :=
-  ⟨spatialEightGonWitness, spatialEightGonWitness_card, spatialEightGonWitness_inGeneralPosition, spatialEightGonWitness_no_polytope⟩
+  ⟨spatial8GonWitness, spatial8GonWitness_card, spatial8GonWitness_inGeneralPosition, spatial8GonWitness_no_polytope⟩
 
-theorem erdosSzekeresThreshold_three_eight_ge :
+theorem erdosSzekeresThreshold_3_8_ge :
     ((17 : ℕ) : ENat) ≤ erdosSzekeresThreshold 3 8 :=
-  erdosSzekeresThreshold_ge_of_witness exists_three_eight_no_gon_witness
+  erdosSzekeresThreshold_ge_of_witness exists_dim_3_no_8_gon_witness
 
-theorem convexHoleThreshold_three_eight_ge :
+theorem convexHoleThreshold_3_8_ge :
     ((17 : ℕ) : ENat) ≤ convexHoleThreshold 3 8 :=
-  convexHoleThreshold_ge_of_no_polytope_witness exists_three_eight_no_gon_witness
+  convexHoleThreshold_ge_of_no_polytope_witness exists_dim_3_no_8_gon_witness
 
 end TruthMines.HigherDimErdosSzekeres

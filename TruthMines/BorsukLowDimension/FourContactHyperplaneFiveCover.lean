@@ -10,7 +10,7 @@ contact stratification of `FourContactJungDeficit` with the pure-kernel simple-p
 certificates of `FourContactStripCertificateData` and `FourContactStripTreeCertificate`,
 this module proves:
 
-1. **`four_contact_three_eighths_five_cover`**:
+1. **`four_contact_3_over_8_five_cover`**:
    Every set `S ⊆ ℝ⁴` of diameter at most `1` admitting a four-contact configuration at the
    regular-tetrahedron ceiling `R² = 3 / 8 = 0.375` can be covered by five subsets of Euclidean
    diameter at most `√(985 / 1000) ≤ 199 / 200 < 1` (`205` top vertices and `79` cone vertices).
@@ -225,17 +225,17 @@ lemma stripMetric_gR4 : stripMetric.gR4 = fun _ => 1 := by
 lemma stripMetric_D2 : stripMetric.D2 = 999 / 1000 := by
   simp [stripMetric, MetricBoundZ.D2]
 
-lemma regularThreeEighthsMetric_gR4 : regularThreeEighthsMetric.gR4 = fun _ => 1 := by
-  ext j; fin_cases j <;> simp [regularThreeEighthsMetric, MetricBoundZ.gR4]
+lemma regular3Over8Metric_gR4 : regular3Over8Metric.gR4 = fun _ => 1 := by
+  ext j; fin_cases j <;> simp [regular3Over8Metric, MetricBoundZ.gR4]
 
-lemma regularThreeEighthsMetric_D2 : regularThreeEighthsMetric.D2 = 985 / 1000 := by
-  simp [regularThreeEighthsMetric, MetricBoundZ.D2]
+lemma regular3Over8Metric_D2 : regular3Over8Metric.D2 = 985 / 1000 := by
+  simp [regular3Over8Metric, MetricBoundZ.D2]
 
 /-! ## Part II: Standalone Five-Part Cover at the Four-Contact Ceiling `R² = 3 / 8` -/
 
-private theorem regularThreeEighthsCuts_valid :
-    (regularThreeEighthsTopCuts.all (cutValidForCell 4) &&
-     regularThreeEighthsCone0Cuts.all (cutValidForCell 0)) = true := by
+private theorem regular3Over8Cuts_valid :
+    (regular3Over8TopCuts.all (cutValidForCell 4) &&
+     regular3Over8Cone0Cuts.all (cutValidForCell 0)) = true := by
   decide +kernel
 
 private def kleinFlip (k : Fin 4) (z : R4) : R4 :=
@@ -273,23 +273,23 @@ private lemma kleinFlip_inCone0 {hNum : Nat} (k : Fin 4) {z : R4}
   have h0 := h.2 0; have h1 := h.2 1; have h2 := h.2 2; have h3 := h.2 3
   fin_cases k <;> fin_cases j <;> (simp [kleinFlip, tetScore] at h0 h1 h2 h3 ⊢; try linarith)
 
-private lemma regularThreeEighthsCone0Poly_facets :
-    regularThreeEighthsCone0Poly.facets = regularThreeEighthsCone0Facets := rfl
+private lemma regular3Over8Cone0Poly_facets :
+    regular3Over8Cone0Poly.facets = regular3Over8Cone0Facets := rfl
 
-private lemma regularThreeEighthsCone0Poly_metric :
-    regularThreeEighthsCone0Poly.metric = regularThreeEighthsMetric := rfl
+private lemma regular3Over8Cone0Poly_metric :
+    regular3Over8Cone0Poly.metric = regular3Over8Metric := rfl
 
-private lemma regularThreeEighthsTopPoly_facets :
-    regularThreeEighthsTopPoly.facets = regularThreeEighthsTopFacets := rfl
+private lemma regular3Over8TopPoly_facets :
+    regular3Over8TopPoly.facets = regular3Over8TopFacets := rfl
 
-private lemma regularThreeEighthsTopPoly_metric :
-    regularThreeEighthsTopPoly.metric = regularThreeEighthsMetric := rfl
+private lemma regular3Over8TopPoly_metric :
+    regular3Over8TopPoly.metric = regular3Over8Metric := rfl
 
 /-- **Five-Part Cover at the Regular-Tetrahedron Four-Contact Ceiling `R² = 3 / 8`**:
 Every subset `S ⊆ ℝ⁴` of diameter at most `1` admitting a four-contact configuration of squared
 radius `R² = 3 / 8` admits a five-part cover of Euclidean diameter at most `√(985 / 1000) < 1`
 (hence at most `199 / 200 = 0.995`). -/
-theorem four_contact_three_eighths_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
+theorem four_contact_3_over_8_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
     {p : Fin 4 → E4} {lam : Fin 4 → ℝ}
     (hcfg : IsFourContactConfig S c0 R p lam) (hR : R ^ 2 = 3 / 8) :
     ∃ parts : Fin 5 → Set E4,
@@ -380,15 +380,15 @@ theorem four_contact_three_eighths_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
     · simpa using F.contact_z3_zero 3
   let qz : Fin 4 → R4 := fun i => F.coords (F.q i)
   have hqz_box : ∀ i : Fin 4,
-      ((regularThreeEighthsLo3.get i.val).x : ℝ) / 10000 ≤ qz i 0 ∧
-      qz i 0 ≤ ((regularThreeEighthsHi3.get i.val).x : ℝ) / 10000 ∧
-      ((regularThreeEighthsLo3.get i.val).y : ℝ) / 10000 ≤ qz i 1 ∧
-      qz i 1 ≤ ((regularThreeEighthsHi3.get i.val).y : ℝ) / 10000 ∧
-      ((regularThreeEighthsLo3.get i.val).z : ℝ) / 10000 ≤ qz i 2 ∧
-      qz i 2 ≤ ((regularThreeEighthsHi3.get i.val).z : ℝ) / 10000 := by
+      ((regular3Over8Lo3.get i.val).x : ℝ) / 10000 ≤ qz i 0 ∧
+      qz i 0 ≤ ((regular3Over8Hi3.get i.val).x : ℝ) / 10000 ∧
+      ((regular3Over8Lo3.get i.val).y : ℝ) / 10000 ≤ qz i 1 ∧
+      qz i 1 ≤ ((regular3Over8Hi3.get i.val).y : ℝ) / 10000 ∧
+      ((regular3Over8Lo3.get i.val).z : ℝ) / 10000 ≤ qz i 2 ∧
+      qz i 2 ≤ ((regular3Over8Hi3.get i.val).z : ℝ) / 10000 := by
     intro i; fin_cases i <;> (
       simp only [qz, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, hq0, hq1, hq2, hq3,
-        regularThreeEighthsLo3, regularThreeEighthsHi3, ContactBox3Z.get,
+        regular3Over8Lo3, regular3Over8Hi3, ContactBox3Z.get,
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
         Matrix.head_cons, Matrix.tail_cons]
       push_cast
@@ -405,7 +405,7 @@ theorem four_contact_three_eighths_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
   · intro x hx
     obtain ⟨k, hk⟩ := five_cell_cover 240 (F.coords x)
     exact Set.mem_iUnion.mpr ⟨k, hx, hk⟩
-  · have hcuts := regularThreeEighthsCuts_valid
+  · have hcuts := regular3Over8Cuts_valid
     simp only [Bool.and_eq_true] at hcuts
     have htop_all := BTree.all_sound hcuts.1
     have hcone_all := BTree.all_sound hcuts.2
@@ -429,7 +429,7 @@ theorem four_contact_three_eighths_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
       by_cases hk4 : k.val < 4
       · let kf : Fin 4 := ⟨k.val, hk4⟩
         have hgeo_cone : ∀ w ∈ parts k,
-            InCellGeo 3750 240 regularThreeEighthsLo3 regularThreeEighthsHi3 0 qz
+            InCellGeo 3750 240 regular3Over8Lo3 regular3Over8Hi3 0 qz
               (kleinFlip kf (F.coords w)) := by
           intro w hw
           obtain ⟨hwS, hwC⟩ := hw
@@ -446,21 +446,21 @@ theorem four_contact_three_eighths_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
             contact_box := hqz_box
           }
         have hfac_holds : ∀ w ∈ parts k,
-            ∀ h ∈ regularThreeEighthsCone0Poly.facets.toList,
+            ∀ h ∈ regular3Over8Cone0Poly.facets.toList,
               h.holds (kleinFlip kf (F.coords w)) := by
           intro w hw h hh
-          rw [regularThreeEighthsCone0Poly_facets, regularThreeEighthsCone0Facets_eq,
+          rw [regular3Over8Cone0Poly_facets, regular3Over8Cone0Facets_eq,
             BTree.toList_map, List.mem_map] at hh
           obtain ⟨c, hc_mem, rfl⟩ := hh
           exact evalFourContactCut_holds (hgeo_cone w hw) (hcone_all c hc_mem)
-        have hd := PolyCertZ.diam_le regularThreeEighthsCone0Poly
-          regularThreeEighthsCone0Poly_valid (hfac_holds x hx) (hfac_holds y hy)
-        rw [regularThreeEighthsCone0Poly_metric, regularThreeEighthsMetric_gR4,
-          regularThreeEighthsMetric_D2, kleinFlip_distSqG] at hd
+        have hd := PolyCertZ.diam_le regular3Over8Cone0Poly
+          regular3Over8Cone0Poly_valid (hfac_holds x hx) (hfac_holds y hy)
+        rw [regular3Over8Cone0Poly_metric, regular3Over8Metric_gR4,
+          regular3Over8Metric_D2, kleinFlip_distSqG] at hd
         exact hd
       · have hk_eq4 : k.val = 4 := by omega
         have hgeo_top : ∀ w ∈ parts k,
-            InCellGeo 3750 240 regularThreeEighthsLo3 regularThreeEighthsHi3 4 qz (F.coords w) := by
+            InCellGeo 3750 240 regular3Over8Lo3 regular3Over8Hi3 4 qz (F.coords w) := by
           intro w hw
           obtain ⟨hwS, hwC⟩ := hw
           rw [hk_eq4] at hwC
@@ -475,16 +475,16 @@ theorem four_contact_three_eighths_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
             contact_box := hqz_box
           }
         have hfac_holds : ∀ w ∈ parts k,
-            ∀ h ∈ regularThreeEighthsTopPoly.facets.toList, h.holds (F.coords w) := by
+            ∀ h ∈ regular3Over8TopPoly.facets.toList, h.holds (F.coords w) := by
           intro w hw h hh
-          rw [regularThreeEighthsTopPoly_facets, regularThreeEighthsTopFacets_eq,
+          rw [regular3Over8TopPoly_facets, regular3Over8TopFacets_eq,
             BTree.toList_map, List.mem_map] at hh
           obtain ⟨c, hc_mem, rfl⟩ := hh
           exact evalFourContactCut_holds (hgeo_top w hw) (htop_all c hc_mem)
-        have hd := PolyCertZ.diam_le regularThreeEighthsTopPoly
-          regularThreeEighthsTopPoly_valid (hfac_holds x hx) (hfac_holds y hy)
-        rw [regularThreeEighthsTopPoly_metric, regularThreeEighthsMetric_gR4,
-          regularThreeEighthsMetric_D2] at hd
+        have hd := PolyCertZ.diam_le regular3Over8TopPoly
+          regular3Over8TopPoly_valid (hfac_holds x hx) (hfac_holds y hy)
+        rw [regular3Over8TopPoly_metric, regular3Over8Metric_gR4,
+          regular3Over8Metric_D2] at hd
         exact hd
     rw [dist_eq_norm]
     have hsqrt : ‖x - y‖ ≤ Real.sqrt (985 / 1000) := by
@@ -1339,7 +1339,7 @@ theorem four_contact_strip_93_250_five_cover {S : Set E4} {c0 : E4} {R : ℝ}
       (S ⊆ ⋃ i, parts i) ∧
       ∀ i, ∀ x ∈ parts i, ∀ y ∈ parts i,
         dist x y ≤ Real.sqrt (999 / 1000) ∧ Real.sqrt (999 / 1000) < 1 := by
-  have hR_hi : R ^ 2 ≤ 3 / 8 := four_contact_rad_sq_le_three_eighths hcfg
+  have hR_hi : R ^ 2 ≤ 3 / 8 := four_contact_rad_sq_le_3_over_8 hcfg
   have hR_gt : (11 / 32 : ℝ) < R ^ 2 := by linarith only [hR_lo]
   obtain ⟨F⟩ := four_contact_exists_ordered_hadamard_frame hcfg hR_gt
   have hroot : InBox6Z stripRootBox R F := inBox6Z_stripRootBox F hR_lo hR_hi
@@ -1426,7 +1426,7 @@ theorem minimal_circumball_strip_93_250_five_cover_or_five_contacts
   obtain ⟨m, hm1, hm5, p, lam, hcs⟩ :=
     exists_minimal_circumball_contacts_of_isMinimalCircumball hne hdiam_norm hmin
   have hm4 : 4 ≤ m :=
-    no_three_contact_of_rad_sq_gt_one_third hm1 hcs (by linarith only [hR_lo])
+    no_three_contact_of_rad_sq_gt_1_over_3 hm1 hcs (by linarith only [hR_lo])
   have hm_cases : m = 4 ∨ m = 5 := by omega
   rcases hm_cases with rfl | rfl
   · left

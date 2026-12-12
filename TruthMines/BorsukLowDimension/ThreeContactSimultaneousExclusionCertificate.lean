@@ -22,7 +22,7 @@ def site (m : Fin 4) : HalfspaceZ :=
   | 2 => ⟨-1, 1, 0, 0, 12⟩
   | _ => ⟨-1, -1, 0, 0, 12⟩
 
-def scoreTenRow (k : Fin 3) (j : Fin 5) : HalfspaceZ :=
+def score10Row (k : Fin 3) (j : Fin 5) : HalfspaceZ :=
   let (ak0, ak1, bk0, bk1) : Int × Int × Int × Int :=
     match k.val with
     | 0 => (2, 0, 0, 2)
@@ -41,8 +41,8 @@ def rawTripleWall (j0 j1 j2 : Fin 5) (k : Fin 3) (jo : Fin 5) : HalfspaceZ :=
     | 0 => j0
     | 1 => j1
     | _ => j2
-  let r0 := scoreTenRow k jk
-  let rj := scoreTenRow k jo
+  let r0 := score10Row k jk
+  let rj := score10Row k jo
   ⟨rj.a0 - r0.a0, rj.a1 - r0.a1, rj.a2 - r0.a2, rj.a3 - r0.a3, r0.d - rj.d⟩
 
 def rawTangent (m : Fin 4) (u v w t : Int) : HalfspaceZ :=

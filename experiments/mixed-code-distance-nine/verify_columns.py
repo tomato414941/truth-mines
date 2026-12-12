@@ -1,4 +1,4 @@
-"""Check integer inequalities excluding the balanced array in DistanceNine.lean."""
+"""Check integer inequalities excluding the balanced array in Distance9.lean."""
 
 from itertools import permutations, product
 

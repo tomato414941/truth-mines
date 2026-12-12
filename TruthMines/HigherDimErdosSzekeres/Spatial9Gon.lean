@@ -1,7 +1,7 @@
 import TruthMines.HigherDimErdosSzekeres.CertEngine
 
 /-!
-# Nineteen-Point General-Position Witness in `ℝ^3` with No Convex Nine-Polytope
+# 19-Point General-Position Witness in `ℝ^3` with No Convex 9-Polytope
 
 This module constructs an explicit 19-point integer configuration in `ℝ^3` in strict
 general position (`coords ∈ [0, 118424]`, minimum `3 × 3` difference determinant `33888`) together
@@ -16,7 +16,7 @@ set_option maxHeartbeats 1600000
 namespace TruthMines.HigherDimErdosSzekeres
 
 /-- Exact integer coordinates of the 19-point witness in `ℝ^3`. -/
-def spatialNineGonCoords : ℕ → ℕ → ℤ
+def spatial9GonCoords : ℕ → ℕ → ℤ
   | 0, 0 => 11725 | 0, 1 => 79192 | 0, 2 => 23954
   | 1, 0 => 10038 | 1, 1 => 80525 | 1, 2 => 24059
   | 2, 0 => 11594 | 2, 1 => 78163 | 2, 2 => 24458
@@ -40,11 +40,11 @@ def spatialNineGonCoords : ℕ → ℕ → ℤ
   | _, _ => 0
 
 /-- The 19-point witness configuration in `ℝ^3`. -/
-noncomputable def spatialNineGonWitness : Finset (Fin 3 → ℝ) :=
-  intPointFinset 19 3 spatialNineGonCoords
+noncomputable def spatial9GonWitness : Finset (Fin 3 → ℝ) :=
+  intPointFinset 19 3 spatial9GonCoords
 
-/-- Exact positive-integer barycentric cover of all `9`-element subsets of `spatialNineGonWitness`. -/
-def spatialNineGonCerts : List BaryCert := [
+/-- Exact positive-integer barycentric cover of all `9`-element subsets of `spatial9GonWitness`. -/
+def spatial9GonCerts : List BaryCert := [
   ⟨12, [(13, 20083209248), (14, 4448718763), (15, 993794513), (17, 25580082339)]⟩,
   ⟨12, [(13, 4916710580), (14, 956506904), (17, 3261351153), (18, 1987589026)]⟩,
   ⟨12, [(11, 17111808282), (14, 444183303559), (15, 51887962401), (16, 4359081439688)]⟩,
@@ -432,23 +432,23 @@ def spatialNineGonCerts : List BaryCert := [
   ⟨18, [(0, 5871997069), (7, 1782111854), (15, 6718280738), (17, 49294163685)]⟩
 ]
 
-private theorem spatialNineGon_distinct : distinctPoints 19 3 spatialNineGonCoords = true := by
+private theorem spatial9Gon_distinct : distinctPoints 19 3 spatial9GonCoords = true := by
   decide +kernel
 
-private theorem spatialNineGon_simplices_nondeg :
-    allSimplicesThreeNondeg 19 spatialNineGonCoords = true := by
+private theorem spatial9Gon_simplices_nondeg :
+    allSimplices3Nondeg 19 spatial9GonCoords = true := by
   decide +kernel
 
-def spatialNineGonMasks : List ℕ := [
+def spatial9GonMasks : List ℕ := [
   192512, 421888, 120832, 476160, 209920, 77312, 182784, 230912, 215552, 275712, 410880, 27904, 344832, 426752, 283392, 463104, 169216, 103040, 283776, 330368, 141696, 99712, 40064, 25280, 86592, 264640, 401728, 164288, 137792, 328512, 19648, 78016, 284736, 13120, 362560, 50752, 137536, 75328, 426560, 155744, 311584, 303264, 39008, 28832, 264992, 168480, 5344, 180384, 276512, 12704, 76064, 1888, 133792, 201760, 147808, 35040, 311392, 3744, 74912, 346144, 115232, 10592, 83232, 69936, 133424, 265744, 139920, 34576, 6544, 9520, 84048, 880, 299056, 21552, 426032, 229456, 148624, 303632, 14864, 43056, 136336, 327792, 271440, 458896, 53328, 91152, 68688, 393424, 106768, 348176, 299280, 43528, 3464, 132648, 393496, 65992, 100872, 329224, 336392, 5704, 141352, 18584, 33672, 328776, 301064, 141336, 12376, 696, 99368, 397384, 279112, 67640, 1432, 196776, 122888, 411656, 24968, 164936, 271384, 6792, 282648, 271496, 213256, 18536, 17688, 21032, 335944, 9320, 2392, 72712, 172296, 4760, 49252, 28932, 4492, 301060, 4308, 147596, 67140, 135444, 8548, 98332, 204836, 13380, 74276, 270612, 336388, 148548, 75788, 65644, 264836, 352260, 313348, 9764, 2348, 67876, 283652, 395524, 264244, 49476, 147484, 200836, 34316, 37028, 69900, 24652, 132740, 131972, 16788, 2644, 196884, 295052, 266788, 263316, 263492, 41732, 17452, 13324, 279076, 33844, 196804, 41108, 53260, 75844, 20580, 134276, 299524, 142340, 8364, 66196, 5204, 172044, 19204, 131612, 303618, 1110, 65714, 49298, 790, 1922, 286786, 32934, 358, 262222, 84034, 148610, 426, 164994, 143490, 2586, 8390, 197138, 5266, 41994, 393230, 394258, 2250, 131178, 20770, 134402, 51458, 139346, 78850, 262534, 264230, 12554, 282690, 278674, 196622, 36098, 6662, 42050, 114754, 53314, 348162, 132626, 6418, 135194, 155778, 618, 654, 35850, 263266, 34954, 165922, 141322, 4994, 34338, 33162, 329986, 82950, 314, 299042, 6410, 266378, 10818, 24598, 54274, 271366, 67718, 41506, 73770, 17162, 458882, 139314, 200770, 395778, 102466, 33354, 66338, 27138, 722, 305154, 229634, 69654, 16562, 139526, 32881, 131213, 114721, 233, 65833, 4615, 278849, 272401, 53313, 425987, 1321, 199681, 841, 263683, 12817, 131395, 131681, 84097, 265249, 1051, 34883, 11521, 137345, 397825, 41989, 312321, 41121, 1137, 65581, 262183, 82001, 393253, 98819, 37185, 16523, 205825, 11269, 8339, 37001, 139841, 131087, 4173, 66241, 77829, 14339, 71697, 131489, 4483, 264259, 345, 74017, 2101, 133257, 4153, 147729, 303169, 17481, 35077, 2721, 24643, 18439, 262545, 132673, 295953, 4371, 36901, 33305, 35457, 148001, 5313, 929, 264213, 5889, 3107, 9257, 230401, 66097, 66821, 98377, 282633, 294953, 270851, 10433, 65923, 262309, 21537, 70153, 282689, 294919, 147973, 272417, 1173, 327705, 18049, 16917, 143873, 364545, 153601, 165905, 589, 270601, 18961, 17697, 26633, 327721, 57601, 8345, 426113
 ]
 
-private theorem spatialNineGon_valid :
-    spatialNineGonCerts.all (certValid 19 3 spatialNineGonCoords) = true := by
+private theorem spatial9Gon_valid :
+    spatial9GonCerts.all (certValid 19 3 spatial9GonCoords) = true := by
   decide +kernel
 
-private theorem spatialNineGon_masks_eq :
-    spatialNineGonCerts.map certMask = spatialNineGonMasks := by
+private theorem spatial9Gon_masks_eq :
+    spatial9GonCerts.map certMask = spatial9GonMasks := by
   decide +kernel
 
 private theorem cover_step_no_hit {idx need mask : ℕ} {cms : List ℕ}
@@ -469,323 +469,323 @@ private theorem cover_step_hit {idx need mask : ℕ} {cms : List ℕ}
   refine allSubsetsCoveredFast_step hBle ?_ hWithout
   rw [hHit]
 
-private theorem spatialNineGon_branchTTTTTT :
-    allSubsetsCoveredFast 13 3 516096 spatialNineGonMasks = true := by
+private theorem spatial9Gon_branchTTTTTT :
+    allSubsetsCoveredFast 13 3 516096 spatial9GonMasks = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTTTF :
-    allSubsetsCoveredFast 13 4 507904 (filterOutBit (1 <<< 13) spatialNineGonMasks) = true := by
+private theorem spatial9Gon_branchTTTTTF :
+    allSubsetsCoveredFast 13 4 507904 (filterOutBit (1 <<< 13) spatial9GonMasks) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTTFT :
-    allSubsetsCoveredFast 13 4 499712 (filterOutBit (1 <<< 14) spatialNineGonMasks) = true := by
+private theorem spatial9Gon_branchTTTTFT :
+    allSubsetsCoveredFast 13 4 499712 (filterOutBit (1 <<< 14) spatial9GonMasks) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTTFF :
-    allSubsetsCoveredFast 13 5 491520 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTTTTFF :
+    allSubsetsCoveredFast 13 5 491520 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTFTT :
-    allSubsetsCoveredFast 13 4 483328 (filterOutBit (1 <<< 15) spatialNineGonMasks) = true := by
+private theorem spatial9Gon_branchTTTFTT :
+    allSubsetsCoveredFast 13 4 483328 (filterOutBit (1 <<< 15) spatial9GonMasks) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTFTF :
-    allSubsetsCoveredFast 13 5 475136 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTTTFTF :
+    allSubsetsCoveredFast 13 5 475136 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTFFT :
-    allSubsetsCoveredFast 13 5 466944 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTTTFFT :
+    allSubsetsCoveredFast 13 5 466944 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTTFFF :
-    allSubsetsCoveredFast 13 6 458752 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTTTFFF :
+    allSubsetsCoveredFast 13 6 458752 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFTTT :
-    allSubsetsCoveredFast 13 4 450560 (filterOutBit (1 <<< 16) spatialNineGonMasks) = true := by
+private theorem spatial9Gon_branchTTFTTT :
+    allSubsetsCoveredFast 13 4 450560 (filterOutBit (1 <<< 16) spatial9GonMasks) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFTTF :
-    allSubsetsCoveredFast 13 5 442368 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTTFTTF :
+    allSubsetsCoveredFast 13 5 442368 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFTFT :
-    allSubsetsCoveredFast 13 5 434176 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTTFTFT :
+    allSubsetsCoveredFast 13 5 434176 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFTFF :
-    allSubsetsCoveredFast 13 6 425984 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTTFTFF :
+    allSubsetsCoveredFast 13 6 425984 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFFTT :
-    allSubsetsCoveredFast 13 5 417792 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTTFFTT :
+    allSubsetsCoveredFast 13 5 417792 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFFTF :
-    allSubsetsCoveredFast 13 6 409600 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTTFFTF :
+    allSubsetsCoveredFast 13 6 409600 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFFFT :
-    allSubsetsCoveredFast 13 6 401408 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTTFFFT :
+    allSubsetsCoveredFast 13 6 401408 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTTFFFF :
-    allSubsetsCoveredFast 13 7 393216 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchTTFFFF :
+    allSubsetsCoveredFast 13 7 393216 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTTTT :
-    allSubsetsCoveredFast 13 4 385024 (filterOutBit (1 <<< 17) spatialNineGonMasks) = true := by
+private theorem spatial9Gon_branchTFTTTT :
+    allSubsetsCoveredFast 13 4 385024 (filterOutBit (1 <<< 17) spatial9GonMasks) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTTTF :
-    allSubsetsCoveredFast 13 5 376832 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 17) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTFTTTF :
+    allSubsetsCoveredFast 13 5 376832 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 17) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTTFT :
-    allSubsetsCoveredFast 13 5 368640 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTFTTFT :
+    allSubsetsCoveredFast 13 5 368640 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTTFF :
-    allSubsetsCoveredFast 13 6 360448 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTFTTFF :
+    allSubsetsCoveredFast 13 6 360448 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTFTT :
-    allSubsetsCoveredFast 13 5 352256 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTFTFTT :
+    allSubsetsCoveredFast 13 5 352256 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTFTF :
-    allSubsetsCoveredFast 13 6 344064 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTFTFTF :
+    allSubsetsCoveredFast 13 6 344064 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTFFT :
-    allSubsetsCoveredFast 13 6 335872 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTFTFFT :
+    allSubsetsCoveredFast 13 6 335872 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFTFFF :
-    allSubsetsCoveredFast 13 7 327680 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchTFTFFF :
+    allSubsetsCoveredFast 13 7 327680 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFTTT :
-    allSubsetsCoveredFast 13 5 319488 (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchTFFTTT :
+    allSubsetsCoveredFast 13 5 319488 (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFTTF :
-    allSubsetsCoveredFast 13 6 311296 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTFFTTF :
+    allSubsetsCoveredFast 13 6 311296 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFTFT :
-    allSubsetsCoveredFast 13 6 303104 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTFFTFT :
+    allSubsetsCoveredFast 13 6 303104 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFTFF :
-    allSubsetsCoveredFast 13 7 294912 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchTFFTFF :
+    allSubsetsCoveredFast 13 7 294912 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFFTT :
-    allSubsetsCoveredFast 13 6 286720 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchTFFFTT :
+    allSubsetsCoveredFast 13 6 286720 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFFTF :
-    allSubsetsCoveredFast 13 7 278528 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchTFFFTF :
+    allSubsetsCoveredFast 13 7 278528 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFFFT :
-    allSubsetsCoveredFast 13 7 270336 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchTFFFFT :
+    allSubsetsCoveredFast 13 7 270336 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchTFFFFF :
-    allSubsetsCoveredFast 13 8 262144 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))))) = true := by
+private theorem spatial9Gon_branchTFFFFF :
+    allSubsetsCoveredFast 13 8 262144 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTTTT :
-    allSubsetsCoveredFast 13 4 253952 (filterOutBit (1 <<< 18) spatialNineGonMasks) = true := by
+private theorem spatial9Gon_branchFTTTTT :
+    allSubsetsCoveredFast 13 4 253952 (filterOutBit (1 <<< 18) spatial9GonMasks) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTTTF :
-    allSubsetsCoveredFast 13 5 245760 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 18) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchFTTTTF :
+    allSubsetsCoveredFast 13 5 245760 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 18) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTTFT :
-    allSubsetsCoveredFast 13 5 237568 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 18) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchFTTTFT :
+    allSubsetsCoveredFast 13 5 237568 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 18) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTTFF :
-    allSubsetsCoveredFast 13 6 229376 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFTTTFF :
+    allSubsetsCoveredFast 13 6 229376 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTFTT :
-    allSubsetsCoveredFast 13 5 221184 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchFTTFTT :
+    allSubsetsCoveredFast 13 5 221184 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTFTF :
-    allSubsetsCoveredFast 13 6 212992 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFTTFTF :
+    allSubsetsCoveredFast 13 6 212992 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTFFT :
-    allSubsetsCoveredFast 13 6 204800 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFTTFFT :
+    allSubsetsCoveredFast 13 6 204800 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTTFFF :
-    allSubsetsCoveredFast 13 7 196608 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFTTFFF :
+    allSubsetsCoveredFast 13 7 196608 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFTTT :
-    allSubsetsCoveredFast 13 5 188416 (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchFTFTTT :
+    allSubsetsCoveredFast 13 5 188416 (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFTTF :
-    allSubsetsCoveredFast 13 6 180224 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFTFTTF :
+    allSubsetsCoveredFast 13 6 180224 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFTFT :
-    allSubsetsCoveredFast 13 6 172032 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFTFTFT :
+    allSubsetsCoveredFast 13 6 172032 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFTFF :
-    allSubsetsCoveredFast 13 7 163840 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFTFTFF :
+    allSubsetsCoveredFast 13 7 163840 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFFTT :
-    allSubsetsCoveredFast 13 6 155648 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFTFFTT :
+    allSubsetsCoveredFast 13 6 155648 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFFTF :
-    allSubsetsCoveredFast 13 7 147456 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFTFFTF :
+    allSubsetsCoveredFast 13 7 147456 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFFFT :
-    allSubsetsCoveredFast 13 7 139264 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFTFFFT :
+    allSubsetsCoveredFast 13 7 139264 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFTFFFF :
-    allSubsetsCoveredFast 13 8 131072 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) = true := by
+private theorem spatial9Gon_branchFTFFFF :
+    allSubsetsCoveredFast 13 8 131072 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTTTT :
-    allSubsetsCoveredFast 13 5 122880 (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)) = true := by
+private theorem spatial9Gon_branchFFTTTT :
+    allSubsetsCoveredFast 13 5 122880 (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTTTF :
-    allSubsetsCoveredFast 13 6 114688 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFFTTTF :
+    allSubsetsCoveredFast 13 6 114688 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTTFT :
-    allSubsetsCoveredFast 13 6 106496 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFFTTFT :
+    allSubsetsCoveredFast 13 6 106496 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTTFF :
-    allSubsetsCoveredFast 13 7 98304 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFFTTFF :
+    allSubsetsCoveredFast 13 7 98304 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTFTT :
-    allSubsetsCoveredFast 13 6 90112 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFFTFTT :
+    allSubsetsCoveredFast 13 6 90112 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTFTF :
-    allSubsetsCoveredFast 13 7 81920 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFFTFTF :
+    allSubsetsCoveredFast 13 7 81920 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTFFT :
-    allSubsetsCoveredFast 13 7 73728 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFFTFFT :
+    allSubsetsCoveredFast 13 7 73728 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFTFFF :
-    allSubsetsCoveredFast 13 8 65536 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) = true := by
+private theorem spatial9Gon_branchFFTFFF :
+    allSubsetsCoveredFast 13 8 65536 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFTTT :
-    allSubsetsCoveredFast 13 6 57344 (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) = true := by
+private theorem spatial9Gon_branchFFFTTT :
+    allSubsetsCoveredFast 13 6 57344 (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFTTF :
-    allSubsetsCoveredFast 13 7 49152 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFFFTTF :
+    allSubsetsCoveredFast 13 7 49152 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFTFT :
-    allSubsetsCoveredFast 13 7 40960 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFFFTFT :
+    allSubsetsCoveredFast 13 7 40960 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFTFF :
-    allSubsetsCoveredFast 13 8 32768 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) = true := by
+private theorem spatial9Gon_branchFFFTFF :
+    allSubsetsCoveredFast 13 8 32768 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFFTT :
-    allSubsetsCoveredFast 13 7 24576 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) = true := by
+private theorem spatial9Gon_branchFFFFTT :
+    allSubsetsCoveredFast 13 7 24576 (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFFTF :
-    allSubsetsCoveredFast 13 8 16384 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) = true := by
+private theorem spatial9Gon_branchFFFFTF :
+    allSubsetsCoveredFast 13 8 16384 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFFFT :
-    allSubsetsCoveredFast 13 8 8192 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) = true := by
+private theorem spatial9Gon_branchFFFFFT :
+    allSubsetsCoveredFast 13 8 8192 (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_branchFFFFFF :
-    allSubsetsCoveredFast 13 9 0 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))))) = true := by
+private theorem spatial9Gon_branchFFFFFF :
+    allSubsetsCoveredFast 13 9 0 (filterOutBit (1 <<< 13) (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))))) = true := by
   decide +kernel
 
-private theorem spatialNineGon_cover :
-    allSubsetsCoveredFast 19 9 0 spatialNineGonMasks = true :=
-  (cover_step_no_hit (mask := 0) (idx := 18) (need := 8) (cms := spatialNineGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 262144) (idx := 17) (need := 7) (cms := spatialNineGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 393216) (idx := 16) (need := 6) (cms := spatialNineGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 458752) (idx := 15) (need := 5) (cms := spatialNineGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 491520) (idx := 14) (need := 4) (cms := spatialNineGonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 507904) (idx := 13) (need := 3) (cms := spatialNineGonMasks) rfl (by decide +kernel) spatialNineGon_branchTTTTTT spatialNineGon_branchTTTTTF) (cover_step_no_hit (mask := 491520) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 14) spatialNineGonMasks)) rfl (by decide +kernel) spatialNineGon_branchTTTTFT spatialNineGon_branchTTTTFF)) (cover_step_no_hit (mask := 458752) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 15) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 475136) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 15) spatialNineGonMasks)) rfl (by decide +kernel) spatialNineGon_branchTTTFTT spatialNineGon_branchTTTFTF) (cover_step_no_hit (mask := 458752) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchTTTFFT spatialNineGon_branchTTTFFF))) (cover_step_no_hit (mask := 393216) (idx := 15) (need := 6) (cms := (filterOutBit (1 <<< 16) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 425984) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 16) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 442368) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 16) spatialNineGonMasks)) rfl (by decide +kernel) spatialNineGon_branchTTFTTT spatialNineGon_branchTTFTTF) (cover_step_no_hit (mask := 425984) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchTTFTFT spatialNineGon_branchTTFTFF)) (cover_step_no_hit (mask := 393216) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 409600) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchTTFFTT spatialNineGon_branchTTFFTF) (cover_step_no_hit (mask := 393216) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchTTFFFT spatialNineGon_branchTTFFFF)))) (cover_step_no_hit (mask := 262144) (idx := 16) (need := 7) (cms := (filterOutBit (1 <<< 17) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 327680) (idx := 15) (need := 6) (cms := (filterOutBit (1 <<< 17) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 360448) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 17) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 376832) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 17) spatialNineGonMasks)) rfl (by decide +kernel) spatialNineGon_branchTFTTTT spatialNineGon_branchTFTTTF) (cover_step_no_hit (mask := 360448) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchTFTTFT spatialNineGon_branchTFTTFF)) (cover_step_no_hit (mask := 327680) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 344064) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchTFTFTT spatialNineGon_branchTFTFTF) (cover_step_no_hit (mask := 327680) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchTFTFFT spatialNineGon_branchTFTFFF))) (cover_step_no_hit (mask := 262144) (idx := 15) (need := 7) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 294912) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 311296) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchTFFTTT spatialNineGon_branchTFFTTF) (cover_step_no_hit (mask := 294912) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchTFFTFT spatialNineGon_branchTFFTFF)) (cover_step_no_hit (mask := 262144) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 278528) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchTFFFTT spatialNineGon_branchTFFFTF) (cover_step_no_hit (mask := 262144) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatialNineGonMasks))))) rfl (by decide +kernel) spatialNineGon_branchTFFFFT spatialNineGon_branchTFFFFF))))) (cover_step_no_hit (mask := 0) (idx := 17) (need := 8) (cms := (filterOutBit (1 <<< 18) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 131072) (idx := 16) (need := 7) (cms := (filterOutBit (1 <<< 18) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 196608) (idx := 15) (need := 6) (cms := (filterOutBit (1 <<< 18) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 229376) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 18) spatialNineGonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 245760) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 18) spatialNineGonMasks)) rfl (by decide +kernel) spatialNineGon_branchFTTTTT spatialNineGon_branchFTTTTF) (cover_step_no_hit (mask := 229376) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchFTTTFT spatialNineGon_branchFTTTFF)) (cover_step_no_hit (mask := 196608) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 212992) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchFTTFTT spatialNineGon_branchFTTFTF) (cover_step_no_hit (mask := 196608) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchFTTFFT spatialNineGon_branchFTTFFF))) (cover_step_no_hit (mask := 131072) (idx := 15) (need := 7) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 163840) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 180224) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchFTFTTT spatialNineGon_branchFTFTTF) (cover_step_no_hit (mask := 163840) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchFTFTFT spatialNineGon_branchFTFTFF)) (cover_step_no_hit (mask := 131072) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 147456) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchFTFFTT spatialNineGon_branchFTFFTF) (cover_step_no_hit (mask := 131072) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) rfl (by decide +kernel) spatialNineGon_branchFTFFFT spatialNineGon_branchFTFFFF)))) (cover_step_no_hit (mask := 0) (idx := 16) (need := 8) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 65536) (idx := 15) (need := 7) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 98304) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 114688) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))) rfl (by decide +kernel) spatialNineGon_branchFFTTTT spatialNineGon_branchFFTTTF) (cover_step_no_hit (mask := 98304) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchFFTTFT spatialNineGon_branchFFTTFF)) (cover_step_no_hit (mask := 65536) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 81920) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchFFTFTT spatialNineGon_branchFFTFTF) (cover_step_no_hit (mask := 65536) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) rfl (by decide +kernel) spatialNineGon_branchFFTFFT spatialNineGon_branchFFTFFF))) (cover_step_no_hit (mask := 0) (idx := 15) (need := 8) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 32768) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 49152) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))) rfl (by decide +kernel) spatialNineGon_branchFFFTTT spatialNineGon_branchFFFTTF) (cover_step_no_hit (mask := 32768) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) rfl (by decide +kernel) spatialNineGon_branchFFFTFT spatialNineGon_branchFFFTFF)) (cover_step_no_hit (mask := 0) (idx := 14) (need := 8) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) rfl (by decide +kernel) (cover_step_no_hit (mask := 16384) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks))))) rfl (by decide +kernel) spatialNineGon_branchFFFFTT spatialNineGon_branchFFFFTF) (cover_step_no_hit (mask := 0) (idx := 13) (need := 8) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatialNineGonMasks)))))) rfl (by decide +kernel) spatialNineGon_branchFFFFFT spatialNineGon_branchFFFFFF))))))
+private theorem spatial9Gon_cover :
+    allSubsetsCoveredFast 19 9 0 spatial9GonMasks = true :=
+  (cover_step_no_hit (mask := 0) (idx := 18) (need := 8) (cms := spatial9GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 262144) (idx := 17) (need := 7) (cms := spatial9GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 393216) (idx := 16) (need := 6) (cms := spatial9GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 458752) (idx := 15) (need := 5) (cms := spatial9GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 491520) (idx := 14) (need := 4) (cms := spatial9GonMasks) rfl (by decide +kernel) (cover_step_no_hit (mask := 507904) (idx := 13) (need := 3) (cms := spatial9GonMasks) rfl (by decide +kernel) spatial9Gon_branchTTTTTT spatial9Gon_branchTTTTTF) (cover_step_no_hit (mask := 491520) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 14) spatial9GonMasks)) rfl (by decide +kernel) spatial9Gon_branchTTTTFT spatial9Gon_branchTTTTFF)) (cover_step_no_hit (mask := 458752) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 15) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 475136) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 15) spatial9GonMasks)) rfl (by decide +kernel) spatial9Gon_branchTTTFTT spatial9Gon_branchTTTFTF) (cover_step_no_hit (mask := 458752) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchTTTFFT spatial9Gon_branchTTTFFF))) (cover_step_no_hit (mask := 393216) (idx := 15) (need := 6) (cms := (filterOutBit (1 <<< 16) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 425984) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 16) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 442368) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 16) spatial9GonMasks)) rfl (by decide +kernel) spatial9Gon_branchTTFTTT spatial9Gon_branchTTFTTF) (cover_step_no_hit (mask := 425984) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchTTFTFT spatial9Gon_branchTTFTFF)) (cover_step_no_hit (mask := 393216) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 409600) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchTTFFTT spatial9Gon_branchTTFFTF) (cover_step_no_hit (mask := 393216) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchTTFFFT spatial9Gon_branchTTFFFF)))) (cover_step_no_hit (mask := 262144) (idx := 16) (need := 7) (cms := (filterOutBit (1 <<< 17) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 327680) (idx := 15) (need := 6) (cms := (filterOutBit (1 <<< 17) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 360448) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 17) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 376832) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 17) spatial9GonMasks)) rfl (by decide +kernel) spatial9Gon_branchTFTTTT spatial9Gon_branchTFTTTF) (cover_step_no_hit (mask := 360448) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchTFTTFT spatial9Gon_branchTFTTFF)) (cover_step_no_hit (mask := 327680) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 344064) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchTFTFTT spatial9Gon_branchTFTFTF) (cover_step_no_hit (mask := 327680) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchTFTFFT spatial9Gon_branchTFTFFF))) (cover_step_no_hit (mask := 262144) (idx := 15) (need := 7) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 294912) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 311296) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchTFFTTT spatial9Gon_branchTFFTTF) (cover_step_no_hit (mask := 294912) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchTFFTFT spatial9Gon_branchTFFTFF)) (cover_step_no_hit (mask := 262144) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 278528) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchTFFFTT spatial9Gon_branchTFFFTF) (cover_step_no_hit (mask := 262144) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) spatial9GonMasks))))) rfl (by decide +kernel) spatial9Gon_branchTFFFFT spatial9Gon_branchTFFFFF))))) (cover_step_no_hit (mask := 0) (idx := 17) (need := 8) (cms := (filterOutBit (1 <<< 18) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 131072) (idx := 16) (need := 7) (cms := (filterOutBit (1 <<< 18) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 196608) (idx := 15) (need := 6) (cms := (filterOutBit (1 <<< 18) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 229376) (idx := 14) (need := 5) (cms := (filterOutBit (1 <<< 18) spatial9GonMasks)) rfl (by decide +kernel) (cover_step_no_hit (mask := 245760) (idx := 13) (need := 4) (cms := (filterOutBit (1 <<< 18) spatial9GonMasks)) rfl (by decide +kernel) spatial9Gon_branchFTTTTT spatial9Gon_branchFTTTTF) (cover_step_no_hit (mask := 229376) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchFTTTFT spatial9Gon_branchFTTTFF)) (cover_step_no_hit (mask := 196608) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 212992) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchFTTFTT spatial9Gon_branchFTTFTF) (cover_step_no_hit (mask := 196608) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchFTTFFT spatial9Gon_branchFTTFFF))) (cover_step_no_hit (mask := 131072) (idx := 15) (need := 7) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 163840) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 180224) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchFTFTTT spatial9Gon_branchFTFTTF) (cover_step_no_hit (mask := 163840) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchFTFTFT spatial9Gon_branchFTFTFF)) (cover_step_no_hit (mask := 131072) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 147456) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchFTFFTT spatial9Gon_branchFTFFTF) (cover_step_no_hit (mask := 131072) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 18) spatial9GonMasks))))) rfl (by decide +kernel) spatial9Gon_branchFTFFFT spatial9Gon_branchFTFFFF)))) (cover_step_no_hit (mask := 0) (idx := 16) (need := 8) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 65536) (idx := 15) (need := 7) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 98304) (idx := 14) (need := 6) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) (cover_step_no_hit (mask := 114688) (idx := 13) (need := 5) (cms := (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))) rfl (by decide +kernel) spatial9Gon_branchFFTTTT spatial9Gon_branchFFTTTF) (cover_step_no_hit (mask := 98304) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchFFTTFT spatial9Gon_branchFFTTFF)) (cover_step_no_hit (mask := 65536) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 81920) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchFFTFTT spatial9Gon_branchFFTFTF) (cover_step_no_hit (mask := 65536) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) rfl (by decide +kernel) spatial9Gon_branchFFTFFT spatial9Gon_branchFFTFFF))) (cover_step_no_hit (mask := 0) (idx := 15) (need := 8) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 32768) (idx := 14) (need := 7) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) (cover_step_no_hit (mask := 49152) (idx := 13) (need := 6) (cms := (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))) rfl (by decide +kernel) spatial9Gon_branchFFFTTT spatial9Gon_branchFFFTTF) (cover_step_no_hit (mask := 32768) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) rfl (by decide +kernel) spatial9Gon_branchFFFTFT spatial9Gon_branchFFFTFF)) (cover_step_no_hit (mask := 0) (idx := 14) (need := 8) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) rfl (by decide +kernel) (cover_step_no_hit (mask := 16384) (idx := 13) (need := 7) (cms := (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks))))) rfl (by decide +kernel) spatial9Gon_branchFFFFTT spatial9Gon_branchFFFFTF) (cover_step_no_hit (mask := 0) (idx := 13) (need := 8) (cms := (filterOutBit (1 <<< 14) (filterOutBit (1 <<< 15) (filterOutBit (1 <<< 16) (filterOutBit (1 <<< 17) (filterOutBit (1 <<< 18) spatial9GonMasks)))))) rfl (by decide +kernel) spatial9Gon_branchFFFFFT spatial9Gon_branchFFFFFF))))))
 
-theorem spatialNineGonWitness_card : spatialNineGonWitness.card = 19 :=
-  intPointFinset_card_of_distinctPoints spatialNineGon_distinct
+theorem spatial9GonWitness_card : spatial9GonWitness.card = 19 :=
+  intPointFinset_card_of_distinctPoints spatial9Gon_distinct
 
-theorem spatialNineGonWitness_inGeneralPosition : InGeneralPosition 3 spatialNineGonWitness :=
-  inGeneralPosition_three_of_cert spatialNineGon_distinct spatialNineGon_simplices_nondeg
+theorem spatial9GonWitness_inGeneralPosition : InGeneralPosition 3 spatial9GonWitness :=
+  inGeneralPosition_3_of_cert spatial9Gon_distinct spatial9Gon_simplices_nondeg
 
-theorem spatialNineGonWitness_no_polytope : ¬ HasConvexPolytope 3 9 spatialNineGonWitness :=
-  not_hasConvexPolytope_of_fast_masks spatialNineGon_distinct spatialNineGon_valid
-    spatialNineGon_masks_eq spatialNineGon_cover
+theorem spatial9GonWitness_no_polytope : ¬ HasConvexPolytope 3 9 spatial9GonWitness :=
+  not_hasConvexPolytope_of_fast_masks spatial9Gon_distinct spatial9Gon_valid
+    spatial9Gon_masks_eq spatial9Gon_cover
 
-theorem exists_three_nine_no_gon_witness :
+theorem exists_dim_3_no_9_gon_witness :
     ∃ pts : Finset (Fin 3 → ℝ),
       pts.card = 19 ∧ InGeneralPosition 3 pts ∧ ¬ HasConvexPolytope 3 9 pts :=
-  ⟨spatialNineGonWitness, spatialNineGonWitness_card, spatialNineGonWitness_inGeneralPosition, spatialNineGonWitness_no_polytope⟩
+  ⟨spatial9GonWitness, spatial9GonWitness_card, spatial9GonWitness_inGeneralPosition, spatial9GonWitness_no_polytope⟩
 
-theorem erdosSzekeresThreshold_three_nine_ge :
+theorem erdosSzekeresThreshold_3_9_ge :
     ((20 : ℕ) : ENat) ≤ erdosSzekeresThreshold 3 9 :=
-  erdosSzekeresThreshold_ge_of_witness exists_three_nine_no_gon_witness
+  erdosSzekeresThreshold_ge_of_witness exists_dim_3_no_9_gon_witness
 
-theorem convexHoleThreshold_three_nine_ge :
+theorem convexHoleThreshold_3_9_ge :
     ((20 : ℕ) : ENat) ≤ convexHoleThreshold 3 9 :=
-  convexHoleThreshold_ge_of_no_polytope_witness exists_three_nine_no_gon_witness
+  convexHoleThreshold_ge_of_no_polytope_witness exists_dim_3_no_9_gon_witness
 
-/-- Twenty-point general-position extension in `ℝ^3` adjoining `(0, 0, 1)` at index `19`. -/
-noncomputable def spatialTenGonWitness : Finset (Fin 3 → ℝ) :=
-  intPointFinset 20 3 spatialNineGonCoords
+/-- 20-point general-position extension in `ℝ^3` adjoining `(0, 0, 1)` at index `19`. -/
+noncomputable def spatial10GonWitness : Finset (Fin 3 → ℝ) :=
+  intPointFinset 20 3 spatial9GonCoords
 
-private theorem spatialTenGon_distinct : distinctPoints 20 3 spatialNineGonCoords = true := by
+private theorem spatial10Gon_distinct : distinctPoints 20 3 spatial9GonCoords = true := by
   decide +kernel
 
-private theorem spatialTenGon_simplices_nondeg :
-    allSimplicesThreeNondeg 20 spatialNineGonCoords = true := by
+private theorem spatial10Gon_simplices_nondeg :
+    allSimplices3Nondeg 20 spatial9GonCoords = true := by
   decide +kernel
 
-theorem spatialTenGonWitness_card : spatialTenGonWitness.card = 20 :=
-  intPointFinset_card_of_distinctPoints spatialTenGon_distinct
+theorem spatial10GonWitness_card : spatial10GonWitness.card = 20 :=
+  intPointFinset_card_of_distinctPoints spatial10Gon_distinct
 
-theorem spatialTenGonWitness_inGeneralPosition : InGeneralPosition 3 spatialTenGonWitness :=
-  inGeneralPosition_three_of_cert spatialTenGon_distinct spatialTenGon_simplices_nondeg
+theorem spatial10GonWitness_inGeneralPosition : InGeneralPosition 3 spatial10GonWitness :=
+  inGeneralPosition_3_of_cert spatial10Gon_distinct spatial10Gon_simplices_nondeg
 
-theorem spatialTenGonWitness_no_polytope : ¬ HasConvexPolytope 3 10 spatialTenGonWitness := by
-  unfold spatialTenGonWitness
-  rw [intPointFinset_succ_eq_insert 19 3 spatialNineGonCoords]
-  exact not_hasConvexPolytope_succ_of_insert _ spatialNineGonWitness_no_polytope
+theorem spatial10GonWitness_no_polytope : ¬ HasConvexPolytope 3 10 spatial10GonWitness := by
+  unfold spatial10GonWitness
+  rw [intPointFinset_succ_eq_insert 19 3 spatial9GonCoords]
+  exact not_hasConvexPolytope_succ_of_insert _ spatial9GonWitness_no_polytope
 
-theorem exists_three_ten_no_gon_witness :
+theorem exists_dim_3_no_10_gon_witness :
     ∃ pts : Finset (Fin 3 → ℝ),
       pts.card = 20 ∧ InGeneralPosition 3 pts ∧ ¬ HasConvexPolytope 3 10 pts :=
-  ⟨spatialTenGonWitness, spatialTenGonWitness_card,
-    spatialTenGonWitness_inGeneralPosition, spatialTenGonWitness_no_polytope⟩
+  ⟨spatial10GonWitness, spatial10GonWitness_card,
+    spatial10GonWitness_inGeneralPosition, spatial10GonWitness_no_polytope⟩
 
-theorem erdosSzekeresThreshold_three_ten_ge :
+theorem erdosSzekeresThreshold_3_10_ge :
     ((21 : ℕ) : ENat) ≤ erdosSzekeresThreshold 3 10 :=
-  erdosSzekeresThreshold_ge_of_witness exists_three_ten_no_gon_witness
+  erdosSzekeresThreshold_ge_of_witness exists_dim_3_no_10_gon_witness
 
-theorem convexHoleThreshold_three_ten_ge :
+theorem convexHoleThreshold_3_10_ge :
     ((21 : ℕ) : ENat) ≤ convexHoleThreshold 3 10 :=
-  convexHoleThreshold_ge_of_no_polytope_witness exists_three_ten_no_gon_witness
+  convexHoleThreshold_ge_of_no_polytope_witness exists_dim_3_no_10_gon_witness
 
 end TruthMines.HigherDimErdosSzekeres

@@ -6,13 +6,13 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# One binary and thirteen ternary coordinates at minimum distance ten
+# One binary and 13 ternary coordinates at minimum distance 10
 
-Eleven words would attain the integral Plotkin bound. Their two binary fibres
+11 words would attain the integral Plotkin bound. Their two binary fibres
 would give ternary equidistant codes of sizes six and five, with every cross
-distance nine. The separate finite certificate in `experiments/mixed-hamming-codes`
+distance 9. The separate finite certificate in `experiments/mixed-hamming-codes`
 checks exactly the hypothesis `NoExtension` of `optimal_size_of_noExtension`.
-The ten-word construction is unconditional.
+The 10-word construction is unconditional.
 -/
 
 @[expose] public section
@@ -41,7 +41,7 @@ def NoExtension : Prop :=
     (∀ i j, i ≠ j → ternaryDistance (y i) (y j) = 10) ∧
     (∀ i j, ternaryDistance (x i) (y j) = 9)
 
-/-- Number of occurrences of one symbol in a column on eleven words. -/
+/-- Number of occurrences of one symbol in a column on 11 words. -/
 def multiplicity {q : ℕ} (c : Fin 11 → Fin q) (a : Fin q) : ℕ :=
   (univ.filter fun i => c i = a).card
 
@@ -181,13 +181,13 @@ def construction : Fin 10 → Word := ![
   (0, ![0, 2, 1, 0, 0, 1, 2, 0, 2, 2, 0, 2, 1]),
   (1, ![0, 2, 0, 0, 2, 2, 0, 1, 0, 1, 1, 0, 1])]
 
-theorem ten_words : HasCode 10 := by
+theorem hasCode_10 : HasCode 10 := by
   refine ⟨construction, ?_⟩
   decide +kernel
 
 /-- The upper bound uses the independently checked finite obstruction. -/
 theorem optimal_size_of_noExtension (hno : NoExtension) :
     HasCode 10 ∧ ∀ m, HasCode m → m ≤ 10 :=
-  ⟨ten_words, fun _ => upper_of_noExtension hno⟩
+  ⟨hasCode_10, fun _ => upper_of_noExtension hno⟩
 
 end TruthMines.MixedHammingCodes

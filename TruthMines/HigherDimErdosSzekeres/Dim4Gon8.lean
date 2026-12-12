@@ -1,20 +1,20 @@
 import TruthMines.HigherDimErdosSzekeres.CertEngine
 
 /-!
-# Twelve-Point General-Position Witness in `ℝ^4` with No Convex Eight-Polytope
+# 12-Point General-Position Witness in `ℝ^4` with No Convex 8-Polytope
 
-This module constructs an explicit twelve-point integer configuration in `ℝ^4` in strict general
+This module constructs an explicit 12-point integer configuration in `ℝ^4` in strict general
 position (all `C(12, 5) = 792` simplices have strictly nonzero determinant) together with a
 `64`-element exact barycentric containment cover refuting every `C(12, 8) = 495`
-eight-element subset, proving `g^(4)(8) ≥ 13` and `h^(4)(8) ≥ 13`.
+8-element subset, proving `g^(4)(8) ≥ 13` and `h^(4)(8) ≥ 13`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.HigherDimErdosSzekeres
 
-/-- Exact integer coordinates of the twelve-point witness in `ℝ^4`. -/
-def fourDimCoords : ℕ → ℕ → ℤ
+/-- Exact integer coordinates of the 12-point witness in `ℝ^4`. -/
+def dim4Coords : ℕ → ℕ → ℤ
   | 0, _ => 0
   | 1, 0 => 51960873 | 1, 1 => 5030361 | 1, 2 => 42728035 | 1, 3 => 228099
   | 2, 0 => 50918848 | 2, 1 => 6508583 | 2, 2 => 42375831 | 2, 3 => 167428
@@ -33,12 +33,12 @@ def fourDimCoords : ℕ → ℕ → ℤ
   | 11, _ => 0
   | _, _ => 0
 
-/-- The twelve-point witness configuration in `ℝ^4`. -/
-noncomputable def fourDimWitness : Finset (Fin 4 → ℝ) :=
-  intPointFinset 12 4 fourDimCoords
+/-- The 12-point witness configuration in `ℝ^4`. -/
+noncomputable def dim4Witness : Finset (Fin 4 → ℝ) :=
+  intPointFinset 12 4 dim4Coords
 
-/-- Exact positive-integer barycentric cover of all eight-element subsets of `fourDimWitness`. -/
-def fourDimCerts : List BaryCert := [
+/-- Exact positive-integer barycentric cover of all 8-element subsets of `dim4Witness`. -/
+def dim4Certs : List BaryCert := [
   ⟨6, [(0, 135101211213797888217), (1, 8888336396825925550000000), (2, 128873734791300323100000000), (3, 12265916850132721050000000), (4, 1961087585283470452111783)]⟩,
   ⟨8, [(0, 28528453700776098143), (1, 624535569636350835703163), (2, 4574699922161796852578), (7, 3428477501619657798960271), (10, 1053670538440036854192670)]⟩,
   ⟨1, [(0, 11141735319955171), (3, 35377266776300000000), (5, 11008205148977924), (10, 1524748087100000000), (11, 15957579931066905)]⟩,
@@ -105,55 +105,55 @@ def fourDimCerts : List BaryCert := [
   ⟨3, [(4, 1936474374849), (5, 2705629048741306), (7, 24229253314300000000), (8, 1043659376800000000), (11, 15233879276883845)]⟩
 ]
 
-private theorem fourDimCoords_distinct : distinctPoints 12 4 fourDimCoords = true := by
+private theorem dim4Coords_distinct : distinctPoints 12 4 dim4Coords = true := by
   decide
 
-private theorem fourDimCoords_simplices_nondeg :
-    allSimplicesFourNondeg 12 fourDimCoords = true := by
+private theorem dim4Coords_simplices_nondeg :
+    allSimplices4Nondeg 12 dim4Coords = true := by
   decide
 
-private theorem fourDimCoords_no_polytope_cert :
-    noConvexPolytopeCert 12 4 8 fourDimCoords fourDimCerts = true := by
+private theorem dim4Coords_no_polytope_cert :
+    noConvexPolytopeCert 12 4 8 dim4Coords dim4Certs = true := by
   decide
 
-/-- The four-dimensional witness has cardinality twelve. -/
-theorem fourDimWitness_card : fourDimWitness.card = 12 :=
-  intPointFinset_card_of_distinctPoints fourDimCoords_distinct
+/-- The 4-dimensional witness has cardinality 12. -/
+theorem dim4Witness_card : dim4Witness.card = 12 :=
+  intPointFinset_card_of_distinctPoints dim4Coords_distinct
 
-/-- Every five-element subset of `fourDimWitness` is affinely independent over `ℝ`. -/
-theorem fourDimWitness_generalPosition : InGeneralPosition 4 fourDimWitness :=
-  inGeneralPosition_four_of_cert fourDimCoords_distinct fourDimCoords_simplices_nondeg
+/-- Every 5-element subset of `dim4Witness` is affinely independent over `ℝ`. -/
+theorem dim4Witness_generalPosition : InGeneralPosition 4 dim4Witness :=
+  inGeneralPosition_4_of_cert dim4Coords_distinct dim4Coords_simplices_nondeg
 
-/-- `fourDimWitness` contains no eight-element subset in convex position. -/
-theorem fourDimWitness_no_eight_gon : ¬ HasConvexPolytope 4 8 fourDimWitness :=
-  not_hasConvexPolytope_of_cert fourDimCoords_distinct fourDimCoords_no_polytope_cert
+/-- `dim4Witness` contains no 8-element subset in convex position. -/
+theorem dim4Witness_no_8_gon : ¬ HasConvexPolytope 4 8 dim4Witness :=
+  not_hasConvexPolytope_of_cert dim4Coords_distinct dim4Coords_no_polytope_cert
 
-/-- `fourDimWitness` contains no eight-element convex hole. -/
-theorem fourDimWitness_no_eight_hole : ¬ HasConvexHole 4 8 fourDimWitness :=
-  not_hasConvexHole_of_not_hasConvexPolytope fourDimWitness_no_eight_gon
+/-- `dim4Witness` contains no 8-element convex hole. -/
+theorem dim4Witness_no_8_hole : ¬ HasConvexHole 4 8 dim4Witness :=
+  not_hasConvexHole_of_not_hasConvexPolytope dim4Witness_no_8_gon
 
-/-- There exists a twelve-point finite subset of `ℝ^4` in strict general position containing no
-eight-element subset in convex position. -/
-theorem exists_twelve_points_four_dim_no_eight_gon :
+/-- There exists a 12-point finite subset of `ℝ^4` in strict general position containing no
+8-element subset in convex position. -/
+theorem exists_12_points_dim_4_no_8_gon :
     ∃ pts : Finset (Fin 4 → ℝ),
       pts.card = 12 ∧ InGeneralPosition 4 pts ∧ ¬ HasConvexPolytope 4 8 pts :=
-  ⟨fourDimWitness, fourDimWitness_card, fourDimWitness_generalPosition, fourDimWitness_no_eight_gon⟩
+  ⟨dim4Witness, dim4Witness_card, dim4Witness_generalPosition, dim4Witness_no_8_gon⟩
 
-/-- There exists a twelve-point finite subset of `ℝ^4` in strict general position containing no
-eight-element convex hole. -/
-theorem exists_twelve_points_four_dim_no_eight_hole :
+/-- There exists a 12-point finite subset of `ℝ^4` in strict general position containing no
+8-element convex hole. -/
+theorem exists_12_points_dim_4_no_8_hole :
     ∃ pts : Finset (Fin 4 → ℝ),
       pts.card = 12 ∧ InGeneralPosition 4 pts ∧ ¬ HasConvexHole 4 8 pts :=
-  ⟨fourDimWitness, fourDimWitness_card, fourDimWitness_generalPosition, fourDimWitness_no_eight_hole⟩
+  ⟨dim4Witness, dim4Witness_card, dim4Witness_generalPosition, dim4Witness_no_8_hole⟩
 
 /-- Exact lower bound `g^(4)(8) ≥ 13`. -/
-theorem erdosSzekeresThreshold_four_eight_ge :
+theorem erdosSzekeresThreshold_4_8_ge :
     ((13 : ℕ) : ENat) ≤ erdosSzekeresThreshold 4 8 :=
-  erdosSzekeresThreshold_ge_of_witness exists_twelve_points_four_dim_no_eight_gon
+  erdosSzekeresThreshold_ge_of_witness exists_12_points_dim_4_no_8_gon
 
 /-- Exact lower bound `h^(4)(8) ≥ 13`. -/
-theorem convexHoleThreshold_four_eight_ge :
+theorem convexHoleThreshold_4_8_ge :
     ((13 : ℕ) : ENat) ≤ convexHoleThreshold 4 8 :=
-  convexHoleThreshold_ge_of_no_polytope_witness exists_twelve_points_four_dim_no_eight_gon
+  convexHoleThreshold_ge_of_no_polytope_witness exists_12_points_dim_4_no_8_gon
 
 end TruthMines.HigherDimErdosSzekeres

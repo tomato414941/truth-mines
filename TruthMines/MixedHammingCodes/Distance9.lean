@@ -5,18 +5,18 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Four binary and ten ternary coordinates at minimum distance nine
+# Four binary and 10 ternary coordinates at minimum distance 9
 
-Every binary half of a hypothetical twenty-word code attains the integral
+Every binary half of a hypothetical 20-word code attains the integral
 Plotkin bound. This forces pairwise balance of the bits, ternary counts of
-three or four inside each half, and exact distance nine between rows sharing
+three or four inside each half, and exact distance 9 between rows sharing
 a bit. The integer certificate in `experiments/mixed-code-distance-nine`
 checks the remaining hypothesis `NoBalancedArray`.
 -/
 
 @[expose] public section
 
-namespace TruthMines.MixedHammingCodes.DistanceNine
+namespace TruthMines.MixedHammingCodes.Distance9
 
 open Finset
 
@@ -169,7 +169,7 @@ private theorem section_bound (w : Row → Word)
   · intro i hi j hj h
     simpa [lower, h] using ((sum_eq_sum_iff_of_le (per i)).mp (req i hi) j hj).symm
 
-/-- Each binary half has exactly ten rows and attains equality. -/
+/-- Each binary half has exactly 10 rows and attains equality. -/
 theorem balanced_halves (w : Row → Word)
     (hd : ∀ i j, i ≠ j → 9 ≤ distance (w i) (w j)) (k : Fin 4) (a : Fin 2) :
     Balanced w k (half w k a) := by
@@ -194,4 +194,4 @@ theorem upper_of_noBalancedArray (hno : NoBalancedArray) {m : ℕ}
   let e : Row ↪ Fin m := Fin.castLEEmb (by omega)
   exact hno ⟨fun i => w (e i), balanced_halves _ fun i j h => hd _ _ (e.injective.ne h)⟩
 
-end TruthMines.MixedHammingCodes.DistanceNine
+end TruthMines.MixedHammingCodes.Distance9

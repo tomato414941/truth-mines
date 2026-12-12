@@ -38,7 +38,7 @@ open TruthMines.BorsukLowDimension.SimplePolytopeCert
 open TruthMines.BorsukLowDimension.ChebyshevJungStaircase
 open TruthMines.BorsukLowDimension.AcuteChebyshevCore
   (AcuteThreeWitnesses chebyshev_disk_radius_le_inv_sqrt_three
-   chebyshev_disk_radius_sq_le_one_third chebyshev_disk_nonempty_acute_three_witnesses
+   chebyshev_disk_radius_sq_le_1_over_3 chebyshev_disk_nonempty_acute_three_witnesses
    acute_chebyshev_jung_le)
 open TruthMines.BorsukLowDimension.AcuteChebyshevCertificate
 
@@ -1389,7 +1389,7 @@ private lemma frameCoords_zero_inPolarCapZ
     InPolarCapZ (frameCoords 0 θ₀ x) := by
   refine ⟨frameCoords_zero_inPolarBalls (admissible_subset_inEquilateralHull hK x hx) θ₀, ?_⟩
   have hs3_pos : (0 : ℝ) < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
-  have hrho_sq_hi : rho ^ 2 ≤ 1 / 3 := chebyshev_disk_radius_sq_le_one_third hK hcheb
+  have hrho_sq_hi : rho ^ 2 ≤ 1 / 3 := chebyshev_disk_radius_sq_le_1_over_3 hK hcheb
   have hrho_inv : rho ≤ 1 / Real.sqrt 3 := chebyshev_disk_radius_le_inv_sqrt_three hK hcheb
   have hinv3_le : 1 / Real.sqrt 3 ≤ 5774 / 10000 := by
     rw [div_le_iff₀ hs3_pos]

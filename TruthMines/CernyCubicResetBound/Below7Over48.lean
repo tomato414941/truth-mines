@@ -161,8 +161,8 @@ lemma Automaton.resetThreshold_le_fixed_subBin {Q α : Type*}
     set idxB := (stripHigh * n) / 100000
     have hHalfLeA : halfIdx ≤ idxA := by
       dsimp [halfIdx, idxA]
-      have hFifty : n / 2 = (50000 * n) / 100000 := by omega
-      rw [hFifty]
+      have hHalfScaled : n / 2 = (50000 * n) / 100000 := by omega
+      rw [hHalfScaled]
       have hMulLe : 50000 * n ≤ stripLow * n + 99999 :=
         (Nat.mul_le_mul_right n hStripLow).trans (Nat.le_add_right _ 99999)
       exact Nat.div_le_div_right hMulLe
@@ -1117,7 +1117,7 @@ there exists an explicit state-count threshold `thresholdStates` such that EVERY
 deterministic finite automaton `A` on `n ≥ thresholdStates` states (over an arbitrary alphabet,
 with no strong connectivity assumption) satisfies
 `resetThreshold ≤ (7 / 48 - 1 / 10^{13}) n^3`. -/
-theorem exists_threshold_resetThreshold_le_sub_ten_pow_thirteen :
+theorem exists_threshold_resetThreshold_le_sub_10_pow_13 :
     ∃ thresholdStates : ℕ,
       ∀ {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
         (A : Automaton Q α),
@@ -1150,7 +1150,7 @@ theorem exists_threshold_resetThreshold_le_sub_ten_pow_thirteen :
   linarith
 
 /-- Corollary at `1 / 10^{14}` saving (implied by the `10×` stronger `1 / 10^{13}` bound). -/
-theorem exists_threshold_resetThreshold_le_sub_ten_pow_fourteen :
+theorem exists_threshold_resetThreshold_le_sub_10_pow_14 :
     ∃ thresholdStates : ℕ,
       ∀ {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
         (A : Automaton Q α),
@@ -1158,7 +1158,7 @@ theorem exists_threshold_resetThreshold_le_sub_ten_pow_fourteen :
         thresholdStates ≤ Fintype.card Q →
         (A.resetThreshold : ℚ) ≤
           (7 / 48 - 1 / 10 ^ 14 : ℚ) * (Fintype.card Q : ℚ) ^ 3 := by
-  rcases exists_threshold_resetThreshold_le_sub_ten_pow_thirteen with ⟨thresh, hThresh⟩
+  rcases exists_threshold_resetThreshold_le_sub_10_pow_13 with ⟨thresh, hThresh⟩
   refine ⟨thresh, fun A hSync hGe => (hThresh A hSync hGe).trans ?_⟩
   exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 

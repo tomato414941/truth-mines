@@ -14,7 +14,7 @@ absence of convex polytopes (`¬ HasConvexPolytope`):
 
 - `distinctPoints`: proves injectivity of the real embedding `intPointReal` and cardinality of
   `intPointFinset`.
-- `detFourScalars` and `detFiveScalars`: fast Laplace / cofactor integer determinant evaluators
+- `det4Scalars` and `det5Scalars`: fast Laplace / cofactor integer determinant evaluators
   proved identically equal to `Matrix.det` for `4 × 4` and `5 × 5` matrices, combined with
   `affineIndependent_of_diffMatrix_det_ne` to prove `InGeneralPosition` in `ℝ^4` and `ℝ^5`.
 - `BaryCert`, `certValid`, `allSubsetsCovered`, `noConvexPolytopeCert`: dimension-generic exact
@@ -116,20 +116,20 @@ def detPair (aa ab ba bb : ℤ) : ℤ :=
   aa * bb - ab * ba
 
 /-- `3 × 3` integer determinant via top-row cofactor expansion into `detPair`. -/
-def detThreeScalars (aa ab ac ba bb bc ca cb cc : ℤ) : ℤ :=
+def det3Scalars (aa ab ac ba bb bc ca cb cc : ℤ) : ℤ :=
   aa * detPair bb bc cb cc - ab * detPair ba bc ca cc + ac * detPair ba bb ca cb
 
-theorem detThreeScalars_eq_matrix_det (mat : Matrix (Fin 3) (Fin 3) ℤ) :
-    detThreeScalars
+theorem det3Scalars_eq_matrix_det (mat : Matrix (Fin 3) (Fin 3) ℤ) :
+    det3Scalars
       (mat 0 0) (mat 0 1) (mat 0 2)
       (mat 1 0) (mat 1 1) (mat 1 2)
       (mat 2 0) (mat 2 1) (mat 2 2) = mat.det := by
   rw [Matrix.det_fin_three]
-  simp only [detThreeScalars, detPair]
+  simp only [det3Scalars, detPair]
   ring
 
 /-- `4 × 4` integer determinant via `2 × 2` Laplace block expansion. -/
-def detFourScalars
+def det4Scalars
     (aa ab ac ad ba bb bc bd ca cb cc cd da db dc dd : ℤ) : ℤ :=
   detPair aa ab ba bb * detPair cc cd dc dd -
   detPair aa ac ba bc * detPair cb cd db dd +
@@ -138,28 +138,28 @@ def detFourScalars
   detPair ab ad bb bd * detPair ca cc da dc +
   detPair ac ad bc bd * detPair ca cb da db
 
-/-- `5 × 5` integer determinant via top-row cofactor expansion into `detFourScalars`. -/
-def detFiveScalars
+/-- `5 × 5` integer determinant via top-row cofactor expansion into `det4Scalars`. -/
+def det5Scalars
     (aa ab ac ad ae
      ba bb bc bd be
      ca cb cc cd ce
      da db dc dd de
      ea eb ec ed ee : ℤ) : ℤ :=
-  aa * detFourScalars bb bc bd be cb cc cd ce db dc dd de eb ec ed ee -
-  ab * detFourScalars ba bc bd be ca cc cd ce da dc dd de ea ec ed ee +
-  ac * detFourScalars ba bb bd be ca cb cd ce da db dd de ea eb ed ee -
-  ad * detFourScalars ba bb bc be ca cb cc ce da db dc de ea eb ec ee +
-  ae * detFourScalars ba bb bc bd ca cb cc cd da db dc dd ea eb ec ed
+  aa * det4Scalars bb bc bd be cb cc cd ce db dc dd de eb ec ed ee -
+  ab * det4Scalars ba bc bd be ca cc cd ce da dc dd de ea ec ed ee +
+  ac * det4Scalars ba bb bd be ca cb cd ce da db dd de ea eb ed ee -
+  ad * det4Scalars ba bb bc be ca cb cc ce da db dc de ea eb ec ee +
+  ae * det4Scalars ba bb bc bd ca cb cc cd da db dc dd ea eb ec ed
 
-theorem detFourScalars_eq_matrix_det (mat : Matrix (Fin 4) (Fin 4) ℤ) :
-    detFourScalars
+theorem det4Scalars_eq_matrix_det (mat : Matrix (Fin 4) (Fin 4) ℤ) :
+    det4Scalars
       (mat 0 0) (mat 0 1) (mat 0 2) (mat 0 3)
       (mat 1 0) (mat 1 1) (mat 1 2) (mat 1 3)
       (mat 2 0) (mat 2 1) (mat 2 2) (mat 2 3)
       (mat 3 0) (mat 3 1) (mat 3 2) (mat 3 3) = mat.det := by
   rw [Matrix.det_succ_row_zero]
   simp only [Fin.sum_univ_four, Matrix.submatrix_apply, Matrix.det_fin_three,
-    detFourScalars, detPair]
+    det4Scalars, detPair]
   have hSuccA : (Fin.succ (0 : Fin 3) : Fin 4) = 1 := rfl
   have hSuccB : (Fin.succ (1 : Fin 3) : Fin 4) = 2 := rfl
   have hSuccC : (Fin.succ (2 : Fin 3) : Fin 4) = 3 := rfl
@@ -181,16 +181,16 @@ theorem detFourScalars_eq_matrix_det (mat : Matrix (Fin 4) (Fin 4) ℤ) :
     Fin.val_zero, Fin.val_one, Fin.val_two, show ((3 : Fin 4) : ℕ) = 3 from rfl]
   ring
 
-theorem detFiveScalars_eq_matrix_det (mat : Matrix (Fin 5) (Fin 5) ℤ) :
-    detFiveScalars
+theorem det5Scalars_eq_matrix_det (mat : Matrix (Fin 5) (Fin 5) ℤ) :
+    det5Scalars
       (mat 0 0) (mat 0 1) (mat 0 2) (mat 0 3) (mat 0 4)
       (mat 1 0) (mat 1 1) (mat 1 2) (mat 1 3) (mat 1 4)
       (mat 2 0) (mat 2 1) (mat 2 2) (mat 2 3) (mat 2 4)
       (mat 3 0) (mat 3 1) (mat 3 2) (mat 3 3) (mat 3 4)
       (mat 4 0) (mat 4 1) (mat 4 2) (mat 4 3) (mat 4 4) = mat.det := by
   rw [Matrix.det_succ_row_zero]
-  simp only [Fin.sum_univ_five, ← detFourScalars_eq_matrix_det,
-    Matrix.submatrix_apply, detFiveScalars]
+  simp only [Fin.sum_univ_five, ← det4Scalars_eq_matrix_det,
+    Matrix.submatrix_apply, det5Scalars]
   have hSuccA : (Fin.succ (0 : Fin 4) : Fin 5) = 1 := rfl
   have hSuccB : (Fin.succ (1 : Fin 4) : Fin 5) = 2 := rfl
   have hSuccC : (Fin.succ (2 : Fin 4) : Fin 5) = 3 := rfl
@@ -332,7 +332,7 @@ theorem inGeneralPosition_of_strictMono_tuples {count dim : ℕ} {coords : ℕ �
 
 /-- Checks that every strictly increasing 4-tuple of indices in `{0, ..., count - 1}` yields a
 nonzero `3 × 3` difference determinant. -/
-def allSimplicesThreeNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
+def allSimplices3Nondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
   allBelow count fun iD =>
     allBelow iD fun iC =>
       allBelow iC fun iB =>
@@ -340,21 +340,21 @@ def allSimplicesThreeNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool 
           let baseA := coords iA 0
           let baseB := coords iA 1
           let baseC := coords iA 2
-          detThreeScalars
+          det3Scalars
             (coords iB 0 - baseA) (coords iB 1 - baseB) (coords iB 2 - baseC)
             (coords iC 0 - baseA) (coords iC 1 - baseB) (coords iC 2 - baseC)
             (coords iD 0 - baseA) (coords iD 1 - baseB) (coords iD 2 - baseC) != 0
 
-theorem inGeneralPosition_three_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
+theorem inGeneralPosition_3_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
     (hDist : distinctPoints count 3 coords = true)
-    (hNondeg : allSimplicesThreeNondeg count coords = true) :
+    (hNondeg : allSimplices3Nondeg count coords = true) :
     InGeneralPosition 3 (intPointFinset count 3 coords) := by
   refine inGeneralPosition_of_strictMono_tuples hDist fun sel => ?_
   have hAB : (sel 0).val < (sel 1).val := sel.strictMono (by decide)
   have hBC : (sel 1).val < (sel 2).val := sel.strictMono (by decide)
   have hCD : (sel 2).val < (sel 3).val := sel.strictMono (by decide)
   have hCheck :
-      detThreeScalars
+      det3Scalars
         (coords (sel 1).val 0 - coords (sel 0).val 0)
         (coords (sel 1).val 1 - coords (sel 0).val 1)
         (coords (sel 1).val 2 - coords (sel 0).val 2)
@@ -370,12 +370,12 @@ theorem inGeneralPosition_three_of_cert {count : ℕ} {coords : ℕ → ℕ → 
     have hA := allBelow_true_iff.mp hB (sel 0).val hAB
     simpa [bne_iff_ne] using hA
   refine affineIndependent_of_diffMatrix_det_ne (fun idx axis => coords (sel idx).val axis.val) ?_
-  rw [← detThreeScalars_eq_matrix_det]
+  rw [← det3Scalars_eq_matrix_det]
   exact hCheck
 
 /-- Checks that every strictly increasing 5-tuple of indices in `{0, ..., count - 1}` yields a
 nonzero `4 × 4` difference determinant. -/
-def allSimplicesFourNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
+def allSimplices4Nondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
   allBelow count fun iE =>
     allBelow iE fun iD =>
       allBelow iD fun iC =>
@@ -385,7 +385,7 @@ def allSimplicesFourNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :
             let baseB := coords iA 1
             let baseC := coords iA 2
             let baseD := coords iA 3
-            detFourScalars
+            det4Scalars
               (coords iB 0 - baseA) (coords iB 1 - baseB)
               (coords iB 2 - baseC) (coords iB 3 - baseD)
               (coords iC 0 - baseA) (coords iC 1 - baseB)
@@ -397,7 +397,7 @@ def allSimplicesFourNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :
 
 /-- Checks that every strictly increasing 6-tuple of indices in `{0, ..., count - 1}` yields a
 nonzero `5 × 5` difference determinant. -/
-def allSimplicesFiveNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
+def allSimplices5Nondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :=
   allBelow count fun iF =>
     allBelow iF fun iE =>
       allBelow iE fun iD =>
@@ -409,7 +409,7 @@ def allSimplicesFiveNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :
               let baseC := coords iA 2
               let baseD := coords iA 3
               let baseE := coords iA 4
-              detFiveScalars
+              det5Scalars
                 (coords iB 0 - baseA) (coords iB 1 - baseB) (coords iB 2 - baseC)
                 (coords iB 3 - baseD) (coords iB 4 - baseE)
                 (coords iC 0 - baseA) (coords iC 1 - baseB) (coords iC 2 - baseC)
@@ -421,9 +421,9 @@ def allSimplicesFiveNondeg (count : ℕ) (coords : ℕ → ℕ → ℤ) : Bool :
                 (coords iF 0 - baseA) (coords iF 1 - baseB) (coords iF 2 - baseC)
                 (coords iF 3 - baseD) (coords iF 4 - baseE) != 0
 
-theorem inGeneralPosition_four_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
+theorem inGeneralPosition_4_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
     (hDist : distinctPoints count 4 coords = true)
-    (hNondeg : allSimplicesFourNondeg count coords = true) :
+    (hNondeg : allSimplices4Nondeg count coords = true) :
     InGeneralPosition 4 (intPointFinset count 4 coords) := by
   refine inGeneralPosition_of_strictMono_tuples hDist fun sel => ?_
   have hAB : (sel 0).val < (sel 1).val := sel.strictMono (by decide)
@@ -431,7 +431,7 @@ theorem inGeneralPosition_four_of_cert {count : ℕ} {coords : ℕ → ℕ → �
   have hCD : (sel 2).val < (sel 3).val := sel.strictMono (by decide)
   have hDE : (sel 3).val < (sel 4).val := sel.strictMono (by decide)
   have hCheck :
-      detFourScalars
+      det4Scalars
         (coords (sel 1).val 0 - coords (sel 0).val 0)
         (coords (sel 1).val 1 - coords (sel 0).val 1)
         (coords (sel 1).val 2 - coords (sel 0).val 2)
@@ -455,12 +455,12 @@ theorem inGeneralPosition_four_of_cert {count : ℕ} {coords : ℕ → ℕ → �
     have hA := allBelow_true_iff.mp hB (sel 0).val hAB
     simpa [bne_iff_ne] using hA
   refine affineIndependent_of_diffMatrix_det_ne (fun idx axis => coords (sel idx).val axis.val) ?_
-  rw [← detFourScalars_eq_matrix_det]
+  rw [← det4Scalars_eq_matrix_det]
   exact hCheck
 
-theorem inGeneralPosition_five_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
+theorem inGeneralPosition_5_of_cert {count : ℕ} {coords : ℕ → ℕ → ℤ}
     (hDist : distinctPoints count 5 coords = true)
-    (hNondeg : allSimplicesFiveNondeg count coords = true) :
+    (hNondeg : allSimplices5Nondeg count coords = true) :
     InGeneralPosition 5 (intPointFinset count 5 coords) := by
   refine inGeneralPosition_of_strictMono_tuples hDist fun sel => ?_
   have hAB : (sel 0).val < (sel 1).val := sel.strictMono (by decide)
@@ -469,7 +469,7 @@ theorem inGeneralPosition_five_of_cert {count : ℕ} {coords : ℕ → ℕ → �
   have hDE : (sel 3).val < (sel 4).val := sel.strictMono (by decide)
   have hEF : (sel 4).val < (sel 5).val := sel.strictMono (by decide)
   have hCheck :
-      detFiveScalars
+      det5Scalars
         (coords (sel 1).val 0 - coords (sel 0).val 0)
         (coords (sel 1).val 1 - coords (sel 0).val 1)
         (coords (sel 1).val 2 - coords (sel 0).val 2)
@@ -503,7 +503,7 @@ theorem inGeneralPosition_five_of_cert {count : ℕ} {coords : ℕ → ℕ → �
     have hA := allBelow_true_iff.mp hB (sel 0).val hAB
     simpa [bne_iff_ne] using hA
   refine affineIndependent_of_diffMatrix_det_ne (fun idx axis => coords (sel idx).val axis.val) ?_
-  rw [← detFiveScalars_eq_matrix_det]
+  rw [← det5Scalars_eq_matrix_det]
   exact hCheck
 
 /-! ### Dimension-generic barycentric containment certificate engine -/

@@ -1,20 +1,20 @@
 import TruthMines.HigherDimErdosSzekeres.CertEngine
 
 /-!
-# Twelve-Point General-Position Witness in `ℝ^5` with No Convex Nine-Polytope
+# 12-Point General-Position Witness in `ℝ^5` with No Convex 9-Polytope
 
-This module constructs an explicit twelve-point integer configuration in `ℝ^5` in strict general
+This module constructs an explicit 12-point integer configuration in `ℝ^5` in strict general
 position (all `C(12, 6) = 924` simplices have strictly nonzero determinant) together with a
 `41`-element exact barycentric containment cover refuting every `C(12, 9) = 220`
-nine-element subset, proving `g^(5)(9) ≥ 13` and `h^(5)(9) ≥ 13`.
+9-element subset, proving `g^(5)(9) ≥ 13` and `h^(5)(9) ≥ 13`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.HigherDimErdosSzekeres
 
-/-- Exact integer coordinates of the twelve-point witness in `ℝ^5`. -/
-def fiveDimCoords : ℕ → ℕ → ℤ
+/-- Exact integer coordinates of the 12-point witness in `ℝ^5`. -/
+def dim5Coords : ℕ → ℕ → ℤ
   | 0, _ => 0
   | 1, 0 => 192 | 1, 1 => 660 | 1, 2 => 504 | 1, 3 => 113 | 1, 4 => 225
   | 2, 0 => 2000
@@ -34,12 +34,12 @@ def fiveDimCoords : ℕ → ℕ → ℤ
   | 11, _ => 0
   | _, _ => 0
 
-/-- The twelve-point witness configuration in `ℝ^5`. -/
-noncomputable def fiveDimWitness : Finset (Fin 5 → ℝ) :=
-  intPointFinset 12 5 fiveDimCoords
+/-- The 12-point witness configuration in `ℝ^5`. -/
+noncomputable def dim5Witness : Finset (Fin 5 → ℝ) :=
+  intPointFinset 12 5 dim5Coords
 
-/-- Exact positive-integer barycentric cover of all nine-element subsets of `fiveDimWitness`. -/
-def fiveDimCerts : List BaryCert := [
+/-- Exact positive-integer barycentric cover of all 9-element subsets of `dim5Witness`. -/
+def dim5Certs : List BaryCert := [
   ⟨1, [(0, 3292570125), (2, 1733290392), (3, 3968492000), (4, 5910029483), (7, 2793342000), (10, 10394344000)]⟩,
   ⟨3, [(0, 342481), (1, 5714000), (2, 2828907), (5, 4258000), (6, 1341000), (11, 11118612)]⟩,
   ⟨1, [(0, 171), (2, 4092), (4, 12840), (5, 18000), (8, 8883), (9, 2014)]⟩,
@@ -83,55 +83,55 @@ def fiveDimCerts : List BaryCert := [
   ⟨10, [(3, 1647203000), (4, 476801441), (5, 34272000), (6, 15734421000), (8, 22103379336), (9, 5347521223)]⟩
 ]
 
-private theorem fiveDimCoords_distinct : distinctPoints 12 5 fiveDimCoords = true := by
+private theorem dim5Coords_distinct : distinctPoints 12 5 dim5Coords = true := by
   decide
 
-private theorem fiveDimCoords_simplices_nondeg :
-    allSimplicesFiveNondeg 12 fiveDimCoords = true := by
+private theorem dim5Coords_simplices_nondeg :
+    allSimplices5Nondeg 12 dim5Coords = true := by
   decide
 
-private theorem fiveDimCoords_no_polytope_cert :
-    noConvexPolytopeCert 12 5 9 fiveDimCoords fiveDimCerts = true := by
+private theorem dim5Coords_no_polytope_cert :
+    noConvexPolytopeCert 12 5 9 dim5Coords dim5Certs = true := by
   decide
 
-/-- The five-dimensional witness has cardinality twelve. -/
-theorem fiveDimWitness_card : fiveDimWitness.card = 12 :=
-  intPointFinset_card_of_distinctPoints fiveDimCoords_distinct
+/-- The 5-dimensional witness has cardinality 12. -/
+theorem dim5Witness_card : dim5Witness.card = 12 :=
+  intPointFinset_card_of_distinctPoints dim5Coords_distinct
 
-/-- Every six-element subset of `fiveDimWitness` is affinely independent over `ℝ`. -/
-theorem fiveDimWitness_generalPosition : InGeneralPosition 5 fiveDimWitness :=
-  inGeneralPosition_five_of_cert fiveDimCoords_distinct fiveDimCoords_simplices_nondeg
+/-- Every six-element subset of `dim5Witness` is affinely independent over `ℝ`. -/
+theorem dim5Witness_generalPosition : InGeneralPosition 5 dim5Witness :=
+  inGeneralPosition_5_of_cert dim5Coords_distinct dim5Coords_simplices_nondeg
 
-/-- `fiveDimWitness` contains no nine-element subset in convex position. -/
-theorem fiveDimWitness_no_nine_gon : ¬ HasConvexPolytope 5 9 fiveDimWitness :=
-  not_hasConvexPolytope_of_cert fiveDimCoords_distinct fiveDimCoords_no_polytope_cert
+/-- `dim5Witness` contains no 9-element subset in convex position. -/
+theorem dim5Witness_no_9_gon : ¬ HasConvexPolytope 5 9 dim5Witness :=
+  not_hasConvexPolytope_of_cert dim5Coords_distinct dim5Coords_no_polytope_cert
 
-/-- `fiveDimWitness` contains no nine-element convex hole. -/
-theorem fiveDimWitness_no_nine_hole : ¬ HasConvexHole 5 9 fiveDimWitness :=
-  not_hasConvexHole_of_not_hasConvexPolytope fiveDimWitness_no_nine_gon
+/-- `dim5Witness` contains no 9-element convex hole. -/
+theorem dim5Witness_no_9_hole : ¬ HasConvexHole 5 9 dim5Witness :=
+  not_hasConvexHole_of_not_hasConvexPolytope dim5Witness_no_9_gon
 
-/-- There exists a twelve-point finite subset of `ℝ^5` in strict general position containing no
-nine-element subset in convex position. -/
-theorem exists_twelve_points_five_dim_no_nine_gon :
+/-- There exists a 12-point finite subset of `ℝ^5` in strict general position containing no
+9-element subset in convex position. -/
+theorem exists_12_points_dim_5_no_9_gon :
     ∃ pts : Finset (Fin 5 → ℝ),
       pts.card = 12 ∧ InGeneralPosition 5 pts ∧ ¬ HasConvexPolytope 5 9 pts :=
-  ⟨fiveDimWitness, fiveDimWitness_card, fiveDimWitness_generalPosition, fiveDimWitness_no_nine_gon⟩
+  ⟨dim5Witness, dim5Witness_card, dim5Witness_generalPosition, dim5Witness_no_9_gon⟩
 
-/-- There exists a twelve-point finite subset of `ℝ^5` in strict general position containing no
-nine-element convex hole. -/
-theorem exists_twelve_points_five_dim_no_nine_hole :
+/-- There exists a 12-point finite subset of `ℝ^5` in strict general position containing no
+9-element convex hole. -/
+theorem exists_12_points_dim_5_no_9_hole :
     ∃ pts : Finset (Fin 5 → ℝ),
       pts.card = 12 ∧ InGeneralPosition 5 pts ∧ ¬ HasConvexHole 5 9 pts :=
-  ⟨fiveDimWitness, fiveDimWitness_card, fiveDimWitness_generalPosition, fiveDimWitness_no_nine_hole⟩
+  ⟨dim5Witness, dim5Witness_card, dim5Witness_generalPosition, dim5Witness_no_9_hole⟩
 
 /-- Exact lower bound `g^(5)(9) ≥ 13`. -/
-theorem erdosSzekeresThreshold_five_nine_ge :
+theorem erdosSzekeresThreshold_5_9_ge :
     ((13 : ℕ) : ENat) ≤ erdosSzekeresThreshold 5 9 :=
-  erdosSzekeresThreshold_ge_of_witness exists_twelve_points_five_dim_no_nine_gon
+  erdosSzekeresThreshold_ge_of_witness exists_12_points_dim_5_no_9_gon
 
 /-- Exact lower bound `h^(5)(9) ≥ 13`. -/
-theorem convexHoleThreshold_five_nine_ge :
+theorem convexHoleThreshold_5_9_ge :
     ((13 : ℕ) : ENat) ≤ convexHoleThreshold 5 9 :=
-  convexHoleThreshold_ge_of_no_polytope_witness exists_twelve_points_five_dim_no_nine_gon
+  convexHoleThreshold_ge_of_no_polytope_witness exists_12_points_dim_5_no_9_gon
 
 end TruthMines.HigherDimErdosSzekeres
