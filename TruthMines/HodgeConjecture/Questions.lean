@@ -1,40 +1,33 @@
-import TruthMines.Frontier
 import TruthMines.HodgeConjecture.FactorwiseHardLefschetzAndRealMultiplication
 
 set_option autoImplicit false
 
 /-!
-# Frontier Registry — Factorwise Hard Lefschetz and Real-Multiplication Advances on `K3^[n]`-Type Products
+# Named Theorems — Factorwise Hard Lefschetz and Real-Multiplication Upgrades on `K3^[n]`-Type Products
 
-Registers two genuinely new mathematical advances over the December 6–7, 2026 Hodge-conjecture
-results on products of projective hyper-Kähler varieties of `K3^[n]`-type (`hodge_conjecture_226`
-v2, Theorem C & Corollary D(3); `hodge_conjecture_227` v2, Theorem 1 & Corollary 3), requiring
-**only** `SO`-equivariant motivic retractions (zero `O(T)` target action, zero `det = -1`
-reflection compatibility hypothesis, and zero de Cataldo–Migliorini transfer assumption):
+Registers the two machine-checked representation-theoretic and homological-motive interface
+theorems established in `TruthMines.HodgeConjecture`, upgrading the pooled product Hard Lefschetz
+thresholds of `hodge_conjecture_226` v2 (Theorem C & Corollary D(3)) and `hodge_conjecture_227` v2
+(Theorem 1) while requiring **only** `SO`-equivariant homological-motive retractions (zero `O(T)`
+target action, zero `det = -1` reflection compatibility hypothesis, and zero de Cataldo–Migliorini
+transfer assumption).
 
-1. **`FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance`** (*settled*):
-   - Applies factorwise algebraic Hard Lefschetz (`q_f = min(p_f, 2n_f - p_f) ≤ n_f`) on each
-     Künneth factor before Floccari–Fu level-symmetric expansion (`FactorwiseHardLefschetzProductSystem`),
-     proving `Alg p = soOnlyFixedSubmodule B (ρSO p)` in every degree `2p` with
-     `min(p, 2 ∑_f n_f - p) < capacityConstrainedOnset nVec (finrank K V)` and across **all**
-     degrees whenever `∑_f maxStaircaseParts (n_f) < finrank K V`;
-   - Machine-checks the exact equivalence between Paper 226 Theorem C's multiset criterion
-     `n * m < paper226MultisetCost n m r` and `FreePolynomialDeterminantFree n m r`, together with
-     strict unbounded dominance `capacityConstrainedOnset = ⊤` vs `paper226MultisetCost ≤ ↑(n * m)`
-     across intervals of length `q - q / m → ∞` along `r = q * m + 1`.
-2. **`RealMultiplicationFactorwiseHardLefschetzHodgeAdvance`** (*settled*):
-   - Proves multi-orthogonal block-symmetric invariant collapse
-     (`multiOrthogonal_blockSymmetric_soFixed_eq_oFixed_of_card_lt`) across `∏_{σ=1}^e SO(W_σ, B_σ)
-     ≤ ∏_{σ=1}^e O(W_σ, B_σ)` whenever active blocks are `< d = finrank K (W_σ)`, and establishes
-     the Real-Multiplication Factorwise Hard Lefschetz Product Theorem
-     (`realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic`), strictly improving
-     Paper 227 Theorem 1 & Corollary 3 (including `n = 5, m = 2, d = 5`).
+Geometric instantiation on equal-dimension products `∏_{f=1}^m X_f` (`n_f = n`) of projective
+`K3^[n]`-type varieties with pairwise Hodge-isometric `H^2(X_i, ℚ) ≃ H^2(X_j, ℚ)` relies on the
+published homological-motive inputs packaged in `FactorwiseHardLefschetzProductSystem` and
+`RealMultiplicationProductSystem` (Charles–Markman algebraic Hard Lefschetz and Künneth projectors,
+Floccari–Fu homological-motive summand embedding, Markman's equal-dimension Hodge-isometry
+algebraicity Theorem 1.1, and Zarhin's Hodge-group identification); geometric instantiation on
+mixed-dimension products (`n_i ≠ n_j`) additionally requires algebraic correspondences realizing
+the cross-dimension transcendental Hodge isometries `T(X_i) ≃ T(X_j)`.
 -/
 
 namespace TruthMines.HodgeConjecture
 
 /-- **Factorwise Hard Lefschetz Künneth Hodge-Algebraicity Theorem and Unbounded Strict Improvement
-Over Paper 226 Theorem C (`paper226MultisetCost`)**:
+Over Paper 226 Theorem C (`paper226MultisetCost`)** (conditional for geometric instantiation on the
+packaged published homological-motive inputs, and on cross-dimension algebraic correspondences when
+`nVec` is non-constant):
 1. Paper 226's pooled multiset threshold `paper226MultisetCost n m r` satisfies
    `(((n * m : ℕ) : WithTop ℕ) < paper226MultisetCost n m r) ↔ FreePolynomialDeterminantFree n m r`,
    and for every `m ≥ 2, q ≥ 2` (`r = q * m + 1`) and every `n` in the interval
@@ -47,7 +40,6 @@ Over Paper 226 Theorem C (`paper226MultisetCost`)**:
    whenever `↑(min p (2 * ∑_f nVec f - p)) < capacityConstrainedOnset nVec (Module.finrank K V)`
    (`p ≤ 2 * ∑_f nVec f`), and across **all** degrees `p ≤ 2 * ∑_f nVec f` whenever `∀ f, 2 ≤ nVec f`
    and `(∑ f : Fin m, maxStaircaseParts (nVec f)) < Module.finrank K V`. -/
-@[open_question, search_keys "Hodge conjecture" "K3^[n]-type" "Floccari-Fu" "factorwise Hard Lefschetz" "capacityConstrainedOnset"]
 def FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance : Prop :=
   ((∀ n m r : ℕ,
       (((n * m : ℕ) : WithTop ℕ) < paper226MultisetCost n m r) ↔
@@ -71,7 +63,7 @@ def FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance : Prop :=
         ∀ p ≤ 2 * (∑ f : Fin m, nVec f),
           sys.Alg p = soOnlyFixedSubmodule B (sys.ρSO p)))
 
-/-- Proof settling `FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance`. -/
+/-- Proof of `FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance`. -/
 theorem factorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance_holds :
     FactorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance := by
   refine ⟨⟨paper226_allDegrees_criterion_iff_freePolynomialDeterminantFree, ?_⟩, ?_⟩
@@ -92,7 +84,9 @@ theorem factorwiseHardLefschetzKunnethHodgeAlgebraicityAdvance_holds :
     exact factorwise_hardLefschetz_product_hodge_eq_algebraic B hSymm hNondegen sys
 
 /-- **Real-Multiplication Multi-Orthogonal Invariant Collapse and Factorwise Hard Lefschetz Upgrade
-Over Paper 227 Theorem 1 (`∏_{σ=1}^e SO(W_σ, B_σ)`)**:
+Over Paper 227 Theorem 1 (`∏_{σ=1}^e SO(W_σ, B_σ)`)** (conditional for geometric instantiation on
+the packaged published homological-motive inputs, and on cross-dimension algebraic correspondences
+when `nVec` is non-constant):
 1. On any finite family `(W_σ, B_σ)` (`σ : Fin e`) of finite-dimensional nonzero nondegenerate
    symmetric bilinear spaces in characteristic zero, whenever
    `(Finset.univ.image blockOf).card < Module.finrank K (W σ)` for all `σ`, every block-symmetric
@@ -101,9 +95,9 @@ Over Paper 227 Theorem 1 (`∏_{σ=1}^e SO(W_σ, B_σ)`)**:
    `sys.Alg p = multiSOOnlyFixedSubmodule B (sys.ρSO p)` holds in every half-degree
    `p ≤ 2 * ∑_f nVec f` with `↑(min p (2 * ∑_f nVec f - p)) < capacityConstrainedOnset nVec d`
    (and across **all** degrees whenever `∀ f, 2 ≤ nVec f` and `∑_f maxStaircaseParts (nVec f) < d`,
-   including `n = 5, m = 2, d = 5` where `capacityConstrainedOnset ![5, 5] 5 = ⊤` while
+   including the equal-dimension square `n = 5, m = 2, d = 5` where
+   `capacityConstrainedOnset ![5, 5] 5 = ⊤` while Paper 227 Theorem 1's pooled threshold gives
    `paper226MultisetCost 5 2 5 = ↑9 ≤ ↑10`). -/
-@[open_question, search_keys "Hodge conjecture" "real multiplication" "K3^[n]-type" "Zarhin Hodge group" "multi-orthogonal invariants"]
 def RealMultiplicationFactorwiseHardLefschetzHodgeAdvance : Prop :=
   (∀ {K : Type} [Field K] [CharZero K] {e N : ℕ} {W : Fin e → Type}
     [∀ σ, AddCommGroup (W σ)] [∀ σ, Module K (W σ)]
@@ -136,7 +130,7 @@ def RealMultiplicationFactorwiseHardLefschetzHodgeAdvance : Prop :=
   (capacityConstrainedOnset (fun _ : Fin 2 => 5) 5 = ⊤ ∧
     paper226MultisetCost 5 2 5 = ((9 : ℕ) : WithTop ℕ))
 
-/-- Proof settling `RealMultiplicationFactorwiseHardLefschetzHodgeAdvance`. -/
+/-- Proof of `RealMultiplicationFactorwiseHardLefschetzHodgeAdvance`. -/
 theorem realMultiplicationFactorwiseHardLefschetzHodgeAdvance_holds :
     RealMultiplicationFactorwiseHardLefschetzHodgeAdvance := by
   obtain ⟨_, _, _, ⟨hRM5Top, hRM5Cost, _⟩, _⟩ :=

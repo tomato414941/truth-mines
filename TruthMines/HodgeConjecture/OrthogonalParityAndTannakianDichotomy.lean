@@ -7,37 +7,23 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Orthogonal Parity Splitting, Block-Symmetrizer Annihilation, and Partnerless Tannakian Dichotomy
+# Orthogonal Parity Splitting and Block-Permutation Symmetrizers
 
-Pure-kernel foundations for the representation-theoretic and Tannakian structure of rational Hodge
-classes on projective hyper-Kähler varieties of `K3`-Hilbert type (`E(X) = ℚ`, transcendental rank
-`r ≥ 3`, including the partnerless regime `r ∈ {20, 21, 22}` where no projective `K3` surface
-partner exists):
+Pure-kernel linear-algebraic foundations for orthogonal vs. special-orthogonal invariant parity
+and block-permutation symmetrization over characteristic-zero fields:
 
 1. **Householder Reflections and Index-Two Orthogonal Determinant Law**:
    Every nonzero symmetric bilinear form `B` over a characteristic-zero field `K` admits an
    anisotropic vector `v` (`B v v ≠ 0`), whose Householder reflection `householderReflectionEquiv`
    is an orthogonal involution of determinant `-1`. For every nondegenerate symmetric bilinear space
    `(V, B)`, every orthogonal automorphism has determinant `+1` or `-1`.
-2. **Canonical Parity Decomposition and Equivariant Averaging Theorem**:
-   On any representation `ρ` of the orthogonal subgroup `OrthogonalSubgroup B`, the
-   `SpecialOrthogonalSubgroup B`-fixed subspace splits canonically over `K` into the internal direct
-   sum `oFixedSubmodule B ρ ⊔ oDetEigenSubmodule B ρ` via reflection averaging
-   `w ↦ (1 / 2) • (w ± ρ(s)(w))`. Consequently, any `OrthogonalSubgroup B`-equivariant linear map
-   surjective on `SO`-invariants maps `O`-invariants onto `O`-invariants and `det`-semi-invariants
-   onto `det`-semi-invariants (`equivariant_surjection_maps_parity_components`).
-3. **Block-Symmetrizer Annihilation of Shared Alternating Slots**:
-   In any permutation representation of `Equiv.Perm (Fin N)` partitioned into level blocks
-   `blockOf : Fin N → L`, any vector alternating on a slot set `I` of cardinality `r` is annihilated
-   by the block-symmetrizer idempotent whenever two slots of `I` share a block, forcing at least `r`
-   distinct active blocks whenever the symmetrized image is nonzero.
-4. **Index-Two Tannakian Motivic Galois Sandwich and Partnerless Five-Way Equivalence**:
-   Any subgroup `Gmot` sandwiched between `SpecialOrthogonalSubgroup B` and `OrthogonalSubgroup B`
-   satisfies `Gmot = SpecialOrthogonalSubgroup B ∨ Gmot = OrthogonalSubgroup B`. Across any family
-   of `OrthogonalSubgroup B`-representations `{W idx}` with `Gmot`-fixed algebraic classes and
-   `SO`-fixed Hodge classes, algebraicity of **one single** nonzero `det`-semi-invariant class at
-   **one single** onset index forces `Gmot = SpecialOrthogonalSubgroup B` and establishes the full
-   Hodge equality `AlgebraicSubmodule = HodgeSubmodule` at **every** index in the family.
+2. **Canonical Parity Decomposition**:
+   On any representation `ρ` of `OrthogonalSubgroup B`, the `SpecialOrthogonalSubgroup B`-fixed
+   subspace splits canonically over `K` into `oFixedSubmodule B ρ` (`+1` under `det = -1`
+   reflections) and `oDetEigenSubmodule B ρ` (`-1` under `det = -1` reflections).
+3. **Block-Permutation Subgroups and Symmetrizers**:
+   Defines `BlockPermSubgroup blockOf` and the normalized block-symmetrizer `blockSymmetrizer`
+   for multilinear slot-permutation representations.
 -/
 
 set_option autoImplicit false
@@ -614,217 +600,6 @@ theorem equivariant_surjection_maps_parity_components
       rw [map_smul, map_sub, hEquiv, hProjX, hyNeg, sub_neg_eq_add, ← two_smul K y,
         inv_smul_smul₀ two_ne_zero]
 
-/-! ### Index-Two Tannakian Motivic Galois Sandwich and Partnerless Five-Way Equivalence -/
-
-/-- **Index-Two Motivic Galois Dichotomy**:
-Every subgroup `Gmot` sandwiched as `SO(V, B) ≤ Gmot ≤ O(V, B)` on a finite-dimensional
-nondegenerate bilinear space `(V, B)` equals either `SO(V, B)` or `O(V, B)`. -/
-theorem motivicGalois_eq_specialOrthogonal_or_orthogonal
-    [FiniteDimensional K V] (B : LinearMap.BilinForm K V) (hNondegen : B.Nondegenerate)
-    (Gmot : Subgroup (V ≃ₗ[K] V))
-    (hLower : SpecialOrthogonalSubgroup B ≤ Gmot)
-    (hUpper : Gmot ≤ OrthogonalSubgroup B) :
-    Gmot = SpecialOrthogonalSubgroup B ∨ Gmot = OrthogonalSubgroup B := by
-  by_cases hAllOne : ∀ g : V ≃ₗ[K] V, g ∈ Gmot → LinearMap.det (g : V →ₗ[K] V) = 1
-  · left
-    apply le_antisymm _ hLower
-    intro g hg
-    exact ⟨hUpper hg, hAllOne g hg⟩
-  · right
-    push Not at hAllOne
-    obtain ⟨s, hsMem, hsNeOne⟩ := hAllOne
-    have hsOrth : s ∈ OrthogonalSubgroup B := hUpper hsMem
-    have hsDet : LinearMap.det (s : V →ₗ[K] V) = -1 :=
-      (orthogonal_det_eq_one_or_neg_one B hNondegen hsOrth).resolve_left hsNeOne
-    apply le_antisymm hUpper
-    intro g hg
-    rcases orthogonal_det_eq_one_or_neg_one B hNondegen hg with hPos | hNeg
-    · exact hLower ⟨hg, hPos⟩
-    · have hsInvDet : LinearMap.det (s.symm : V →ₗ[K] V) = -1 := by
-        have hComp : ((s.symm : V →ₗ[K] V) ∘ₗ (s : V →ₗ[K] V)) = LinearMap.id := by
-          ext x
-          exact s.symm_apply_apply x
-        have hMul : LinearMap.det (s.symm : V →ₗ[K] V) * LinearMap.det (s : V →ₗ[K] V) = 1 := by
-          rw [← LinearMap.det_comp, hComp, LinearMap.det_id]
-        rw [hsDet] at hMul
-        linear_combination -hMul
-      have hProdSO : s⁻¹ * g ∈ SpecialOrthogonalSubgroup B := by
-        refine ⟨(OrthogonalSubgroup B).mul_mem ((OrthogonalSubgroup B).inv_mem hsOrth) hg, ?_⟩
-        change LinearMap.det ((s.symm : V →ₗ[K] V) ∘ₗ (g : V →ₗ[K] V)) = 1
-        rw [LinearMap.det_comp, hsInvDet, hNeg]
-        ring
-      have hProdMem : s⁻¹ * g ∈ Gmot := hLower hProdSO
-      have hMul := Gmot.mul_mem hsMem hProdMem
-      simpa using hMul
-
-/-- The `Gmot`-invariant ("algebraic") submodule of an `O(V, B)`-representation `ρ` when
-`Gmot ≤ O(V, B)`. -/
-def gmotFixedSubmodule (B : LinearMap.BilinForm K V)
-    (Gmot : Subgroup (V ≃ₗ[K] V)) (hUpper : Gmot ≤ OrthogonalSubgroup B)
-    {W : Type*} [AddCommGroup W] [Module K W]
-    (ρ : OrthogonalSubgroup B →* (W ≃ₗ[K] W)) : Submodule K W where
-  carrier := {w : W | ∀ (g : V ≃ₗ[K] V) (hg : g ∈ Gmot), ρ ⟨g, hUpper hg⟩ w = w}
-  zero_mem' _ _ := map_zero _
-  add_mem' {x y} hx hy g hg := by rw [map_add, hx g hg, hy g hg]
-  smul_mem' c {x} hx g hg := by rw [map_smul, hx g hg]
-
-/-- **Monotonicity of Fixed Subspaces Under the Index-Two Orthogonal Sandwich**:
-Whenever `SO(V, B) ≤ Gmot ≤ O(V, B)`, `oFixedSubmodule ≤ gmotFixedSubmodule ≤ soFixedSubmodule`. -/
-theorem oFixed_le_gmotFixed_and_gmotFixed_le_soFixed
-    (B : LinearMap.BilinForm K V)
-    (Gmot : Subgroup (V ≃ₗ[K] V))
-    (hLower : SpecialOrthogonalSubgroup B ≤ Gmot)
-    (hUpper : Gmot ≤ OrthogonalSubgroup B)
-    {W : Type*} [AddCommGroup W] [Module K W]
-    (ρ : OrthogonalSubgroup B →* (W ≃ₗ[K] W)) :
-    oFixedSubmodule B ρ ≤ gmotFixedSubmodule B Gmot hUpper ρ ∧
-      gmotFixedSubmodule B Gmot hUpper ρ ≤ soFixedSubmodule B ρ := by
-  constructor
-  · intro w hw g hg
-    exact hw ⟨g, hUpper hg⟩
-  · intro w hw g hgSO
-    exact hw (g : V ≃ₗ[K] V) (hLower hgSO)
-
-/-- Triviality of Kahn's invertible `2`-torsion determinant character on `Gmot`. -/
-def DeterminantCharacterTrivial (Gmot : Subgroup (V ≃ₗ[K] V)) : Prop :=
-  ∀ g : V ≃ₗ[K] V, g ∈ Gmot → LinearMap.det (g : V →ₗ[K] V) = 1
-
-/-- **Partnerless Five-Way All-Degree & All-Power Equivalence**:
-Across any indexed family `{W idx, ρ idx}` of `O(V, B)`-representations (modeling all self-powers
-and even cohomological degrees `H^{2p}(X^m, ℚ)` of a `K3^[n]`-type variety `X` with `E(X) = ℚ`,
-including the partnerless ranks `r ∈ {20, 21, 22}`), let `baseIdx` be **any single** onset index
-whose `det`-semi-invariant Hodge space `oDetEigenSubmodule B (ρ baseIdx)` is nontrivial. Then:
-1. `Gmot = SpecialOrthogonalSubgroup B`,
-2. `DeterminantCharacterTrivial Gmot` (`δ_X ≅ 𝟙`),
-3. `gmotFixedSubmodule = soFixedSubmodule` for **all** indices `idx` in the family,
-4. `gmotFixedSubmodule = soFixedSubmodule` at the **single** onset index `baseIdx`,
-5. **at least one** nonzero `y ∈ oDetEigenSubmodule B (ρ baseIdx)` lies in `gmotFixedSubmodule`,
-are mutually equivalent. -/
-theorem partnerless_five_way_hodge_equivalence
-    [CharZero K] [FiniteDimensional K V] [Nontrivial V]
-    (B : LinearMap.BilinForm K V) (hSymm : B.IsSymm) (hNondegen : B.Nondegenerate)
-    (Gmot : Subgroup (V ≃ₗ[K] V))
-    (hLower : SpecialOrthogonalSubgroup B ≤ Gmot)
-    (hUpper : Gmot ≤ OrthogonalSubgroup B)
-    {Idx : Type*} (W : Idx → Type*)
-    [∀ idx, AddCommGroup (W idx)] [∀ idx, Module K (W idx)]
-    (ρ : ∀ idx : Idx, OrthogonalSubgroup B →* (W idx ≃ₗ[K] W idx))
-    (baseIdx : Idx)
-    (hOnsetNonempty : ∃ y ∈ oDetEigenSubmodule B (ρ baseIdx), y ≠ 0) :
-    ((Gmot = SpecialOrthogonalSubgroup B) ↔ DeterminantCharacterTrivial Gmot) ∧
-    (DeterminantCharacterTrivial Gmot ↔
-      (∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = soFixedSubmodule B (ρ idx))) ∧
-    ((∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = soFixedSubmodule B (ρ idx)) ↔
-      (gmotFixedSubmodule B Gmot hUpper (ρ baseIdx) = soFixedSubmodule B (ρ baseIdx))) ∧
-    ((gmotFixedSubmodule B Gmot hUpper (ρ baseIdx) = soFixedSubmodule B (ρ baseIdx)) ↔
-      (∃ y ∈ oDetEigenSubmodule B (ρ baseIdx),
-        y ≠ 0 ∧ y ∈ gmotFixedSubmodule B Gmot hUpper (ρ baseIdx))) ∧
-    ((∃ y ∈ oDetEigenSubmodule B (ρ baseIdx),
-        y ≠ 0 ∧ y ∈ gmotFixedSubmodule B Gmot hUpper (ρ baseIdx)) ↔
-      (Gmot = SpecialOrthogonalSubgroup B)) := by
-  have hOneIffTwo : (Gmot = SpecialOrthogonalSubgroup B) ↔ DeterminantCharacterTrivial Gmot := by
-    constructor
-    · intro hEq g hg
-      rw [hEq] at hg
-      exact hg.2
-    · intro hTriv
-      apply le_antisymm _ hLower
-      intro g hg
-      exact ⟨hUpper hg, hTriv g hg⟩
-  have hOneImpThree :
-      Gmot = SpecialOrthogonalSubgroup B →
-        ∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = soFixedSubmodule B (ρ idx) := by
-    intro hEq idx
-    apply le_antisymm
-      (oFixed_le_gmotFixed_and_gmotFixed_le_soFixed B Gmot hLower hUpper (ρ idx)).2
-    intro w hw g hg
-    have hgSO : g ∈ SpecialOrthogonalSubgroup B := by simpa [hEq] using hg
-    exact hw ⟨g, hUpper hg⟩ hgSO
-  have hFiveImpOne :
-      (∃ y ∈ oDetEigenSubmodule B (ρ baseIdx),
-        y ≠ 0 ∧ y ∈ gmotFixedSubmodule B Gmot hUpper (ρ baseIdx)) →
-      Gmot = SpecialOrthogonalSubgroup B := by
-    rintro ⟨y, hyDet, hyNe, hyAlg⟩
-    rcases motivicGalois_eq_specialOrthogonal_or_orthogonal B hNondegen Gmot hLower hUpper with
-      hSO | hO
-    · exact hSO
-    · obtain ⟨s, _, hsDet⟩ := exists_orthogonal_reflection_det_neg_one B hSymm hNondegen
-      have hsGmot : (s : V ≃ₗ[K] V) ∈ Gmot := by
-        rw [hO]
-        exact s.property
-      have hPos : ρ baseIdx s y = y := hyAlg (s : V ≃ₗ[K] V) hsGmot
-      have hNeg : ρ baseIdx s y = -y := by
-        have h : ρ baseIdx s y = orthDet B s • y := hyDet s
-        rw [hsDet, neg_one_smul] at h
-        exact h
-      have hTwo : (2 : K) • y = 0 := by
-        rw [two_smul]
-        calc
-          y + y = y + ρ baseIdx s y := by rw [hPos]
-          _ = y + (-y) := by rw [hNeg]
-          _ = 0 := add_neg_cancel y
-      exact False.elim (hyNe ((smul_eq_zero.mp hTwo).resolve_left two_ne_zero))
-  have hFourImpFive :
-      (gmotFixedSubmodule B Gmot hUpper (ρ baseIdx) = soFixedSubmodule B (ρ baseIdx)) →
-      (∃ y ∈ oDetEigenSubmodule B (ρ baseIdx),
-        y ≠ 0 ∧ y ∈ gmotFixedSubmodule B Gmot hUpper (ρ baseIdx)) := by
-    intro hEqBase
-    obtain ⟨y, hyDet, hyNe⟩ := hOnsetNonempty
-    refine ⟨y, hyDet, hyNe, ?_⟩
-    rw [hEqBase]
-    exact oDetEigen_le_soFixed B (ρ baseIdx) hyDet
-  refine ⟨hOneIffTwo, ?_, ?_, ?_, ?_⟩
-  · constructor
-    · intro hTriv
-      exact hOneImpThree (hOneIffTwo.mpr hTriv)
-    · intro hAll
-      exact hOneIffTwo.mp (hFiveImpOne (hFourImpFive (hAll baseIdx)))
-  · constructor
-    · intro hAll
-      exact hAll baseIdx
-    · intro hBase
-      exact hOneImpThree (hFiveImpOne (hFourImpFive hBase))
-  · constructor
-    · exact hFourImpFive
-    · intro hWit
-      exact hOneImpThree (hFiveImpOne hWit) baseIdx
-  · constructor
-    · exact hFiveImpOne
-    · intro hSO
-      exact hFourImpFive (hOneImpThree hSO baseIdx)
-
-/-- Whenever `Gmot` is sandwiched between `SO(V, B)` and `O(V, B)`, the algebraic submodule across
-the entire family is **either** everywhere equal to `soFixedSubmodule` (full Hodge Conjecture!)
-**or** everywhere equal to `oFixedSubmodule`. -/
-theorem algebraicSubmodule_eq_soFixed_or_eq_oFixed
-    [FiniteDimensional K V] (B : LinearMap.BilinForm K V) (hNondegen : B.Nondegenerate)
-    (Gmot : Subgroup (V ≃ₗ[K] V))
-    (hLower : SpecialOrthogonalSubgroup B ≤ Gmot)
-    (hUpper : Gmot ≤ OrthogonalSubgroup B)
-    {Idx : Type*} (W : Idx → Type*)
-    [∀ idx, AddCommGroup (W idx)] [∀ idx, Module K (W idx)]
-    (ρ : ∀ idx : Idx, OrthogonalSubgroup B →* (W idx ≃ₗ[K] W idx)) :
-    (∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = soFixedSubmodule B (ρ idx)) ∨
-      (∀ idx : Idx, gmotFixedSubmodule B Gmot hUpper (ρ idx) = oFixedSubmodule B (ρ idx)) := by
-  rcases motivicGalois_eq_specialOrthogonal_or_orthogonal B hNondegen Gmot hLower hUpper with
-    hSO | hO
-  · left
-    intro idx
-    apply le_antisymm
-      (oFixed_le_gmotFixed_and_gmotFixed_le_soFixed B Gmot hLower hUpper (ρ idx)).2
-    intro w hw g hg
-    have hgSO : g ∈ SpecialOrthogonalSubgroup B := by simpa [hSO] using hg
-    exact hw ⟨g, hUpper hg⟩ hgSO
-  · right
-    intro idx
-    apply le_antisymm _
-      (oFixed_le_gmotFixed_and_gmotFixed_le_soFixed B Gmot hLower hUpper (ρ idx)).1
-    intro w hw g
-    have hgMem : (g : V ≃ₗ[K] V) ∈ Gmot := by
-      rw [hO]
-      exact g.property
-    exact hw (g : V ≃ₗ[K] V) hgMem
-
 end OrthogonalParityAndTannakian
 
 section BlockSymmetrizerAnnihilation
@@ -863,81 +638,6 @@ noncomputable def blockSymmetrizer {N : ℕ} {L : Type*} [DecidableEq L]
     (τ : Equiv.Perm (Fin N) →* (W ≃ₗ[K] W)) (w : W) : W :=
   (((Finset.univ.filter (· ∈ BlockPermSubgroup blockOf)).card : K)⁻¹) •
     blockSymmetrizerSum (K := K) blockOf τ w
-
-/-- **Block-Symmetrizer Shared-Slot Annihilation**:
-If two distinct slots `firstSlot ≠ secondSlot` share the same level block
-(`blockOf firstSlot = blockOf secondSlot`) and `w` is alternating under swapping `firstSlot` and
-`secondSlot` (`τ (Equiv.swap firstSlot secondSlot) w = -w`), then `blockSymmetrizer blockOf τ w = 0`. -/
-theorem blockSymmetrizer_eq_zero_of_shared_alternating_pair
-    {N : ℕ} {L : Type*} [DecidableEq L]
-    (blockOf : Fin N → L)
-    {W : Type*} [AddCommGroup W] [Module K W]
-    (τ : Equiv.Perm (Fin N) →* (W ≃ₗ[K] W)) (w : W)
-    {firstSlot secondSlot : Fin N}
-    (hSameBlock : blockOf firstSlot = blockOf secondSlot)
-    (hAlt : τ (Equiv.swap firstSlot secondSlot) w = -w) :
-    blockSymmetrizer (K := K) blockOf τ w = 0 := by
-  let S := Finset.univ.filter (· ∈ BlockPermSubgroup blockOf)
-  let sw : Equiv.Perm (Fin N) := Equiv.swap firstSlot secondSlot
-  have hSwSq : sw * sw = 1 := Equiv.swap_mul_self firstSlot secondSlot
-  have hSwMem : sw ∈ BlockPermSubgroup blockOf := by
-    intro i
-    by_cases hiFirst : i = firstSlot
-    · subst hiFirst
-      simp [sw, hSameBlock.symm]
-    · by_cases hiSecond : i = secondSlot
-      · subst hiSecond
-        simp [sw, hSameBlock]
-      · simp [sw, Equiv.swap_apply_of_ne_of_ne hiFirst hiSecond]
-  have hReindex :
-      (∑ σ ∈ S, τ σ w) = ∑ σ ∈ S, τ (σ * sw) w := by
-    refine Finset.sum_bij (fun σ _ => σ * sw) ?_ ?_ ?_ ?_
-    · intro σ hσ
-      rw [Finset.mem_filter] at hσ ⊢
-      exact ⟨Finset.mem_univ _, (BlockPermSubgroup blockOf).mul_mem hσ.2 hSwMem⟩
-    · intro σa _ σb _ hEq
-      exact mul_right_cancel hEq
-    · intro σ hσ
-      rw [Finset.mem_filter] at hσ
-      refine ⟨σ * sw, ?_, ?_⟩
-      · rw [Finset.mem_filter]
-        exact ⟨Finset.mem_univ _, (BlockPermSubgroup blockOf).mul_mem hσ.2 hSwMem⟩
-      · rw [mul_assoc, hSwSq, mul_one]
-    · intro σ _
-      rw [mul_assoc, hSwSq, mul_one]
-  have hNegSum : (∑ σ ∈ S, τ (σ * sw) w) = -(∑ σ ∈ S, τ σ w) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [map_mul, LinearEquiv.mul_apply, hAlt, map_neg]
-  have hTwoZero : (2 : K) • blockSymmetrizerSum (K := K) blockOf τ w = 0 := by
-    rw [two_smul]
-    change (∑ σ ∈ S, τ σ w) + (∑ σ ∈ S, τ σ w) = 0
-    nth_rw 2 [hReindex]
-    rw [hNegSum, add_neg_cancel]
-  have hSumZero : blockSymmetrizerSum (K := K) blockOf τ w = 0 :=
-    (smul_eq_zero.mp hTwoZero).resolve_left two_ne_zero
-  simp [blockSymmetrizer, hSumZero]
-
-/-- **Distinct Active Level Count Theorem**:
-If `w` is alternating on an `r`-element slot set `I ⊆ Fin N` and has nonzero block-symmetrization
-`blockSymmetrizer blockOf τ w ≠ 0`, then `blockOf` is injective on `I` and at least `r` distinct
-levels `ℓ : L` appear in `I.image blockOf` (hence at least `r` distinct blocks are nonempty). -/
-theorem distinct_active_levels_ge_of_blockSymmetrizer_ne_zero
-    {N : ℕ} {L : Type*} [DecidableEq L]
-    (blockOf : Fin N → L)
-    {W : Type*} [AddCommGroup W] [Module K W]
-    (τ : Equiv.Perm (Fin N) →* (W ≃ₗ[K] W)) (w : W)
-    (I : Finset (Fin N))
-    (hAltOn : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → τ (Equiv.swap i j) w = -w)
-    (hNonzero : blockSymmetrizer (K := K) blockOf τ w ≠ 0) :
-    Set.InjOn blockOf (I : Set (Fin N)) ∧ I.card = (I.image blockOf).card := by
-  have hInj : Set.InjOn blockOf (I : Set (Fin N)) := by
-    intro i hi j hj hEq
-    by_contra hNe
-    exact hNonzero
-      (blockSymmetrizer_eq_zero_of_shared_alternating_pair blockOf τ w hEq
-        (hAltOn i hi j hj hNe))
-  exact ⟨hInj, (Finset.card_image_of_injOn hInj).symm⟩
 
 end BlockSymmetrizerAnnihilation
 

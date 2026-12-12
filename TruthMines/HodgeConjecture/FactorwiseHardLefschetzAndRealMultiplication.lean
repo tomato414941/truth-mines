@@ -3,11 +3,12 @@ import TruthMines.HodgeConjecture.GottscheFockAndWittTransfer
 /-!
 # Factorwise Hard Lefschetz Künneth Reduction and Real-Multiplication Multi-Orthogonal Invariants
 
-Establishes two unconditional improvements over the December 2026 level-symmetric Hodge-conjecture
-bounds on products of projective hyper-Kähler varieties of `K3^[n]`-type (`hodge_conjecture_226` v2,
-Dec 6, 2026; `hodge_conjecture_227` v2, Dec 7, 2026) using **only** `SO`-equivariant motivic
-retractions (requiring **no** `O(T)`-action or `det = -1` reflection compatibility on target
-cohomology and **no** de Cataldo–Migliorini Hilbert-scheme transfer):
+Establishes two representation-theoretic and homological-motive interface upgrades over the
+December 2026 level-symmetric Hodge-conjecture bounds on products of projective hyper-Kähler
+varieties of `K3^[n]`-type (`hodge_conjecture_226` v2, Dec 6, 2026; `hodge_conjecture_227` v2,
+Dec 7, 2026) using **only** `SO`-equivariant homological-motive retractions (requiring **no**
+`O(T)`-action or `det = -1` reflection compatibility on target cohomology and **no**
+de Cataldo–Migliorini Hilbert-scheme transfer):
 
 1. **Exact Variational Equivalence with Paper 226's Multiset Sum `c_{n,m}(r)` and Capacity-Constrained
    Factorwise Onset `capacityConstrainedOnset`**:
@@ -16,24 +17,27 @@ cohomology and **no** de Cataldo–Migliorini Hilbert-scheme transfer):
    `m * (n - 1) < r`), proves its exact variational characterization and logical equivalence
    `(((n * m : ℕ) : WithTop ℕ) < paper226MultisetCost n m r) ↔ FreePolynomialDeterminantFree n m r`,
    and defines the factorwise capacity-constrained onset `capacityConstrainedOnset nVec r : WithTop ℕ`
-   for arbitrary heterogeneous factor dimensions `nVec : Fin m → ℕ`.
+   for factor-dimension profiles `nVec : Fin m → ℕ`.
 
 2. **Factorwise Algebraic Hard Lefschetz Before Floccari–Fu Level Expansion (`E(X) = ℚ`)**:
-   In Paper 226 (§3.1–3.3, Theorem C, Corollary D(3)), Hard Lefschetz was applied only once to the
-   diagonal ample class on the total product `∏_{f=1}^m X_f`, enforcing only the pooled weight bound
-   `∑_{f,j} j k_{f,j} ≤ min(p, 2nm - p)`. Applying Charles–Markman's algebraic Hard Lefschetz
-   isomorphism `h^{2p_f}(X_f) ≅ h^{2 q_f}(X_f)(q_f - p_f)` with `q_f = min(p_f, 2n_f - p_f) ≤ n_f`
-   on **each individual Künneth factor** before expanding `h^{2 q_f}(X_f)` via Floccari–Fu Prop.
-   2.2(4) & Lemma 2.3 enforces the **factorwise** weight constraint
-   `∑_{j=1}^{n_f - 1} j k_{f,j} ≤ min(p_f, 2n_f - p_f) ≤ n_f` on every factor `f`. Because the
-   source tensor modules carry a natural `O(V, B)`-action whose `O(V, B)`-invariants map to
-   algebraic classes (via algebraic coevaluation pairing contractions, Lemma 2.8(a)), an
-   **`SO(V, B)`-only** motivic retraction forces `Alg p = soOnlyFixedSubmodule B (ρSO p)` in every
-   degree `2p` with `min(p, 2 ∑ n_f - p) < capacityConstrainedOnset nVec (finrank K V)` (and in
-   **all** degrees whenever `∑_f maxStaircaseParts (n_f) < finrank K V`), strictly improving Paper
-   226 Theorem C by an unbounded gap `q - q / m → ∞` along `r = q * m + 1` (resolving `n ∈ [31, 35]`
-   for `m = 3`, `n ∈ [18, 20]` for `m = 4`, `n ∈ [12, 14]` for `m = 5` at `r = 22`, plus mixed
-   products such as `(145, 10, 2)` and `(170, 17)`).
+   In Paper 226 (§2.1, §3.1–3.3, Theorem C, Corollary D(3)), Hard Lefschetz was applied only once to
+   the diagonal ample class on the equal-dimension product `∏_{f=1}^m X_f`, enforcing only the pooled
+   weight bound `∑_{f,j} j k_{f,j} ≤ min(p, 2nm - p)` in the category of homological motives.
+   Applying Charles–Markman's algebraic Hard Lefschetz isomorphism with
+   `q_f = min(p_f, 2n_f - p_f) ≤ n_f` on **each individual Künneth factor** before expanding each
+   factor in homological motives via Floccari–Fu Prop. 2.2(4) & Lemma 2.3 enforces the **factorwise**
+   weight constraint `∑_{j=1}^{n_f - 1} j k_{f,j} ≤ min(p_f, 2n_f - p_f) ≤ n_f` on every factor `f`.
+   An **`SO(V, B)`-only** homological-motive retraction (`FactorwiseHardLefschetzProductSystem`)
+   forces `Alg p = soOnlyFixedSubmodule B (ρSO p)` in every degree `2p` with
+   `min(p, 2 ∑ n_f - p) < capacityConstrainedOnset nVec (finrank K V)` (and in **all** degrees
+   whenever `∀ f, 2 ≤ n_f` and `∑_f maxStaircaseParts (n_f) < finrank K V`). On equal-dimension
+   products (`n_f = n`, where Markman's Theorem 1.1 supplies algebraic correspondences realizing
+   pairwise Hodge isometries `H^2(X_i, ℚ) ≃ H^2(X_j, ℚ)`), this improves Paper 226 Theorem C by an
+   unbounded gap `q - q / m → ∞` along `r = q * m + 1` (covering `n ∈ [31, 35]` for `m = 3`,
+   `n ∈ [18, 20]` for `m = 4`, `n ∈ [12, 14]` for `m = 5` at `r = 22`). For mixed-dimension tuples
+   (`n_i ≠ n_j`, such as `(145, 10, 2)` and `(170, 17)`), geometric instantiation additionally
+   requires algebraic correspondences realizing the cross-dimension transcendental Hodge isometries
+   `T(X_i) ≃ T(X_j)` (`proj_oFixed_mem_alg`).
 
 3. **Real-Multiplication Multi-Orthogonal Invariant Equality (`∏_{σ=1}^e SO(W_σ, B_σ)`)**:
    For `e` nondegenerate `d`-dimensional bilinear spaces `(W_σ, B_σ)` (modeling Zarhin's real-
@@ -41,9 +45,12 @@ cohomology and **no** de Cataldo–Migliorini Hilbert-scheme transfer):
    single-coordinate splitting `(∀ σ, W_σ) ≃ₗ[K] W_{σ₀} × ker(proj_{σ₀})` reduces single-factor
    reflections to `gottscheDirectSumOrthAction`, proving that every block-symmetric
    `∏_σ SO(W_σ)`-invariant with fewer than `d` active blocks is automatically `∏_σ O(W_σ)`-invariant
-   (`multiOrthogonal_blockSymmetric_soFixed_eq_oFixed_of_card_lt`) and upgrading Paper 227 Theorem 1
-   & Corollary 3 to `capacityConstrainedOnset nVec d` (`realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic`,
-   e.g. resolving `n = 5` on `X^2` at `d = 5`, `r = 10`, where Paper 227's `c_{5,2}(5) = 9 ≤ 10` fails).
+   (`multiOrthogonal_blockSymmetric_soFixed_eq_oFixed_of_card_lt`) and upgrading Paper 227 Theorem 1's
+   pooled threshold on `RealMultiplicationProductSystem` to `capacityConstrainedOnset nVec d`
+   (`realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic`; at `d = 5`, `r = 10`,
+   `E = ℚ(√2)`, Paper 227 Corollary 3 covers `X` alone and Theorem 1's pooled threshold
+   `c_{n,2}(5) > 2n` covers `X^2` only for `n ≤ 4`, whereas `capacityConstrainedOnset ![5, 5] 5 = ⊤`
+   covers `n = 5`).
 -/
 
 set_option autoImplicit false
@@ -1443,16 +1450,17 @@ theorem realMultiplication_factorwise_hardLefschetz_product_hodge_eq_algebraic
 
 /-- Concrete arithmetic separations certifying strict improvements of Factorwise Hard Lefschetz
 over Paper 226 Theorem C (`paper226MultisetCost`) and Paper 227 Theorem 1:
-1. Self-powers at `r = 22` (`E(X) = ℚ`, `ρ(X) = 1`): `m = 3` (`31 ≤ n ≤ 35`), `m = 4`
-   (`18 ≤ n ≤ 20`), `m = 5` (`12 ≤ n ≤ 14`) satisfy `capacityConstrainedOnset = ⊤` while
+1. Equal-dimension products at `r = 22` (`E(X) = ℚ`, `ρ(X) = 1`): `m = 3` (`31 ≤ n ≤ 35`),
+   `m = 4` (`18 ≤ n ≤ 20`), `m = 5` (`12 ≤ n ≤ 14`) satisfy `capacityConstrainedOnset = ⊤` while
    `paper226MultisetCost ≤ ↑(n * m)`;
-2. Real-multiplication square at `d = 5` (`E(X) = ℚ(√2)`, `r = 10`, `ρ(X) = 13`, Paper 227 Cor. 3):
-   `n = 5, m = 2` satisfies `capacityConstrainedOnset ![5, 5] 5 = ⊤` while
+2. Real-multiplication equal-dimension square at `d = 5` (`E(X) = ℚ(√2)`, `r = 10`, `ρ(X) = 13`;
+   Paper 227 Cor. 3 covers `X` alone, while applying Thm. 1's pooled threshold to `X^2` stops at
+   `n ≤ 4`): `n = 5, m = 2` satisfies `capacityConstrainedOnset ![5, 5] 5 = ⊤` while
    `paper226MultisetCost 5 2 5 = ↑9 ≤ ↑10`;
-3. Heterogeneous BBF-discriminant-compatible products at `r = 22`:
-   `nVec = ![145, 10, 2]` (`145 - 1 = 12^2`, `10 - 1 = 3^2`, `2 - 1 = 1^2`) satisfies
-   `capacityConstrainedOnset ![145, 10, 2] 22 = ⊤`, and `nVec = ![170, 17]` (`170 - 1 = 13^2`,
-   `17 - 1 = 4^2`) satisfies `capacityConstrainedOnset ![170, 17] 22 = ↑168 > ↑132`. -/
+3. Mixed-dimension capacity thresholds at `r = 22` (applicable geometrically under the additional
+   hypothesis of algebraic cross-dimension transcendental correspondences; Paper 226 Theorem C
+   gives no mixed-dimension baseline): `capacityConstrainedOnset ![145, 10, 2] 22 = ⊤` and
+   `capacityConstrainedOnset ![170, 17] 22 = ↑168`. -/
 theorem concrete_factorwiseHardLefschetz_improvements_over_paper226_and_227 :
     (∀ n ∈ Finset.Icc 31 35,
       capacityConstrainedOnset (fun _ : Fin 3 => n) 22 = ⊤ ∧
