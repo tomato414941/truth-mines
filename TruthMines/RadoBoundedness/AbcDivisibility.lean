@@ -74,7 +74,7 @@ private theorem budget_of_unit {a b c : ℤ} {p e : ℕ}
 coefficient magnitudes, `D` for the product of the pair-sum magnitudes, and
 `T` for the magnitude of the total sum. Then an eleven-colour obstruction
 satisfies `U^12 rad(ZD)^36 Z^190 ∣ D^147 T^157`. -/
-theorem abc_radical_dvd_of_not_avoids_eleven {a b c : ℤ}
+theorem abc_radical_dvd_of_not_avoids_11 {a b c : ℤ}
     (hn : NonRadoThree a b c)
     (hg : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hno : ¬ AvoidsThree a b c 11) :

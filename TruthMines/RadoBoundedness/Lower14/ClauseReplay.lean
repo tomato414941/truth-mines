@@ -11,7 +11,7 @@ premises builds the proof of the next clause by ordinary kernel applications.
 set_option autoImplicit false
 
 open Lean
-namespace TruthMines.RadoBoundedness.FourteenLower.ClauseReplay
+namespace TruthMines.RadoBoundedness.Lower14.ClauseReplay
 
 structure Clause where
   lits : Array Int
@@ -68,4 +68,4 @@ def derive (model : Name) (holds : Int → Expr → Expr) (base : Name) (tab : A
     depth := depth+1
   throwError "no contradictory premise for clause {id}"
 
-end TruthMines.RadoBoundedness.FourteenLower.ClauseReplay
+end TruthMines.RadoBoundedness.Lower14.ClauseReplay

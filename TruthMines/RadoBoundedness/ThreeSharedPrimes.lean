@@ -43,7 +43,7 @@ private theorem divisor {a b c : ℤ} (hn : NonRadoThree a b c)
   simp (disch := positivity) [Nat.factorization_gcd,Finsupp.inf_apply] at low
   have X : vp p a=0 ∨ vp p b=0 ∨ vp p c=0 := low
   have hs := (Nat.factorization_le_iff_dvd hm.ne_zero (by positivity)).mpr
-    (QuadraticAbc.primorial_seventy_nine_dvd hno) p
+    (QuadraticAbc.primorial_79_dvd hno) p
   simp (disch := positivity) only [Nat.factorization_mul,Finsupp.add_apply] at hs
   have hv := (Nat.squarefree_iff_factorization_le_one hm.ne_zero).mp hm p
   have prev := SubsetSumDivisibility.terminal_exponent_budget hp hn hg hno hv hs
@@ -55,7 +55,7 @@ private theorem divisor {a b c : ℤ} (hn : NonRadoThree a b c)
     _+3*(vp p (a+b)+vp p (a+c)+vp p (b+c)+vp p (a+b+c))
   by_cases zero : vp p a=0 ∨ vp p b=0
   · split_ifs at * <;> omega
-  · obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn hno (by omega) (by omega) (by omega)
+  · obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn hno (by omega) (by omega) (by omega)
     have hi : 3*vp p a<vp p (a+b) := lt_of_not_ge (fun le => absent ⟨p,hp,by omega,eq,H,le⟩)
     omega
 
@@ -117,7 +117,7 @@ theorem ordered {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     (hno : ¬AvoidsThree a b (-c) 11) : Supported a b ∧ Supported a (-c) ∧ Supported b (-c) := by
   let g := PairGcdHeight.pairMinimum a b c
   have posB := ha.trans_le hab
-  have coef := coefficient_height_of_not_avoids_eleven ha hab hc hn hg hno
+  have coef := coefficient_height_of_not_avoids_11 ha hab hc hn hg hno
   have H : (max b.natAbs c.natAbs)^11 ≤ 40^11*a.natAbs^29 := by
     zify
     rw [abs_of_pos posB,abs_of_pos hc,abs_of_pos ha]
@@ -194,7 +194,7 @@ end ThreeSharedPrimes
 
 /-- Eleven colours suffice whenever any one of the three primitive coefficient
 pairs has no shared prime in the circular twelve-colour range. -/
-theorem minColours_le_eleven_of_missing_shared_prime (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_missing_shared_prime (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : let g := ((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs
          let b := fun i => a i / (g:ℤ)
          ¬(ThreeSharedPrimes.Supported (b 0) (b 1) ∧ ThreeSharedPrimes.Supported (b 0) (b 2) ∧

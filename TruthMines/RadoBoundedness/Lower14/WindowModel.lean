@@ -11,7 +11,7 @@ after passing to a limit of dilations.
 
 set_option autoImplicit false
 
-namespace TruthMines.RadoBoundedness.FourteenLower.Window
+namespace TruthMines.RadoBoundedness.Lower14.Window
 
 def weight : Fin 5 → ℕ := ![16, 56, 196, 686, 2401]
 
@@ -77,4 +77,4 @@ theorem model_of_cover (red : ℕ → Prop)
     convert hi using 1
     ring
 
-end TruthMines.RadoBoundedness.FourteenLower.Window
+end TruthMines.RadoBoundedness.Lower14.Window

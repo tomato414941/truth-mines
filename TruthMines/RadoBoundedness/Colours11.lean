@@ -55,14 +55,14 @@ private theorem ordered {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
   simp only [Int.natAbs_neg] at hg h
   by_contra hno
   apply hno
-  apply avoidsThree_eleven_of_min_le_six ha hab hc hn hg
+  apply avoidsThree_11_of_min_le_six ha hab hc hn hg
   by_contra! hbig
   rcases h with h | h | h | h | h
   · omega
   · omega
   · omega
   · exact (not_le_of_gt hbig) (minimum_le_six_of_cubefree_singletons ha hab hc hn hg h hno)
-  · have hsq := minimum_sq_le_denominator_of_not_avoids_eleven ha hab hc hn hg hno
+  · have hsq := minimum_sq_le_denominator_of_not_avoids_11 ha hab hc hn hg hno
     change a.natAbs * b.natAbs * c.natAbs ∣ (a+b).natAbs * (a-c).natAbs * (b-c).natAbs at h
     dsimp only at hsq
     have hZ : 0 < a.natAbs * b.natAbs * c.natAbs := Nat.mul_pos
@@ -98,7 +98,7 @@ private theorem all_signs {a b c : ℤ} (hn : NonRadoThree a b c) (h : covered a
   · exact base ha hn h
 
 /-- A coefficient of magnitude at most six suffices, with arbitrary other coefficients, in a primitive triple. -/
-theorem minColours_le_eleven_of_small_coefficient (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_small_coefficient (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd (Nat.gcd (a 0).natAbs (a 1).natAbs) (a 2).natAbs = 1)
     (hs : ∃ i, (a i).natAbs ≤ 6) : minColours a ≤ 11 := by
   apply minColours_le_of_avoids
@@ -109,14 +109,14 @@ theorem minColours_le_eleven_of_small_coefficient (a : Fin 3 → ℤ) (hn : ¬ R
   fin_cases i <;> aesop
 
 /-- Eleven colours suffice when every prime dividing exactly one coefficient has exponent at most two. -/
-theorem minColours_le_eleven_of_cubefree_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_cubefree_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd (Nat.gcd (a 0).natAbs (a 1).natAbs) (a 2).natAbs = 1)
     (h : CubefreeSingletons (a 0) (a 1) (a 2)) : minColours a ≤ 11 :=
   minColours_le_of_avoids (avoidsColoring_of_avoidsThree (all_signs (nonRadoThree_of_not_radoCondition hn)
     ⟨hg, .inr (.inr (.inr (.inl h)))⟩))
 
 /-- Eleven colours suffice when the coefficient product divides the product of the three pair sums. -/
-theorem minColours_le_eleven_of_product_dvd_pair_sums (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_product_dvd_pair_sums (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd (Nat.gcd (a 0).natAbs (a 1).natAbs) (a 2).natAbs = 1)
     (h : (a 0).natAbs * (a 1).natAbs * (a 2).natAbs ∣
       (a 0 + a 1).natAbs * (a 0 + a 2).natAbs * (a 1 + a 2).natAbs) : minColours a ≤ 11 :=

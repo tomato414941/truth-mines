@@ -1,5 +1,5 @@
-import TruthMines.RadoBoundedness.FourteenLower.WindowReplay
-import TruthMines.RadoBoundedness.FourteenLower.DyadicSix
+import TruthMines.RadoBoundedness.Lower14.WindowReplay
+import TruthMines.RadoBoundedness.Lower14.Dyadic6
 
 /-!
 # An exact geometric covering threshold for x + 14y = 2z
@@ -11,7 +11,7 @@ six-term progression.
 
 set_option autoImplicit false
 
-namespace TruthMines.RadoBoundedness.FourteenLower.Window
+namespace TruthMines.RadoBoundedness.Lower14.Window
 
 set_option Elab.async false in
 set_option maxHeartbeats 0 in
@@ -37,8 +37,8 @@ theorem exists_red_hitting_six :
       (∀ x y z : ℕ, 0<x → 0<y → 0<z → x+14*y=2*z →
         red x → red y → red z → False) ∧
       ∀ n : ℕ, 0<n → ∃ i : Fin 6, red (2^(5-i.val)*7^i.val*n) := by
-  refine ⟨fun n => dyadicSix n=0, ?_, fun _ hn => dyadicSix_hits hn 0⟩
+  refine ⟨fun n => dyadic6 n=0, ?_, fun _ hn => dyadic6_hits hn 0⟩
   intro x y z hx hy hz eqn ca cb cc
-  exact dyadicSix_avoids hx hy hz eqn (ca.trans cb.symm) (cb.trans cc.symm)
+  exact dyadic6_avoids hx hy hz eqn (ca.trans cb.symm) (cb.trans cc.symm)
 
-end TruthMines.RadoBoundedness.FourteenLower.Window
+end TruthMines.RadoBoundedness.Lower14.Window

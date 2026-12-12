@@ -125,10 +125,10 @@ private def digitTests (p w : ℕ) : Prop :=
       ¬ (p : ℤ) ∣ r + liftDigit p s + liftDigit p t - liftDigit p r + c.val)
 
 set_option maxRecDepth 10000 in
-private theorem test_seven : digitTests 7 3 := by unfold digitTests; decide +kernel
+private theorem test_7 : digitTests 7 3 := by unfold digitTests; decide +kernel
 
 set_option maxRecDepth 10000 in
-private theorem test_eleven : digitTests 11 5 := by unfold digitTests; decide +kernel
+private theorem test_11 : digitTests 11 5 := by unfold digitTests; decide +kernel
 
 private theorem signed_index {n w : ℕ} {r : ℤ} (hw : n = 2*w+1)
     (hr : -(n : ℤ) < 2*r ∧ 2*r ≤ (n : ℤ)) :
@@ -162,8 +162,8 @@ private theorem liftDigit_pair_ne {p s t : ℤ} (hp : p = 7 ∨ p = 11 ∨ 13 �
     (hs : -p < 2*s ∧ 2*s ≤ p) (ht : -p < 2*t ∧ 2*t ≤ p) (h : p ∣ s+t) :
     ¬ p ∣ 1 + liftDigit p s + liftDigit p t := by
   rcases hp with rfl | rfl | hp
-  · exact tested_pair (p := 7) (w := 3) rfl test_seven hs ht h
-  · exact tested_pair (p := 11) (w := 5) rfl test_eleven hs ht h
+  · exact tested_pair (p := 7) (w := 3) rfl test_7 hs ht h
+  · exact tested_pair (p := 11) (w := 5) rfl test_11 hs ht h
   · simpa [liftDigit, show p ≠ 7 by omega, show p ≠ 11 by omega] using digit_pair_ne hp hs ht h
 
 private theorem liftDigit_sum_ne {p r s t c : ℤ} (hp : p = 7 ∨ p = 11 ∨ 13 ≤ p)
@@ -171,8 +171,8 @@ private theorem liftDigit_sum_ne {p r s t c : ℤ} (hp : p = 7 ∨ p = 11 ∨ 13
     (rn : r ≠ 0) (sn : s ≠ 0) (tn : t ≠ 0) (h : p ∣ s+t-r) (hc : 0 ≤ c ∧ c ≤ 1) :
     ¬ p ∣ r + liftDigit p s + liftDigit p t - liftDigit p r + c := by
   rcases hp with rfl | rfl | hp
-  · exact tested_sum (p := 7) (w := 3) rfl test_seven hr hs ht rn sn tn h hc
-  · exact tested_sum (p := 11) (w := 5) rfl test_eleven hr hs ht rn sn tn h hc
+  · exact tested_sum (p := 7) (w := 3) rfl test_7 hr hs ht rn sn tn h hc
+  · exact tested_sum (p := 11) (w := 5) rfl test_11 hr hs ht rn sn tn h hc
   · simpa [liftDigit, show p ≠ 7 by omega, show p ≠ 11 by omega] using
       digit_sum_ne hp hr hs ht rn sn tn h hc
 

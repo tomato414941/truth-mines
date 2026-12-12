@@ -65,10 +65,10 @@ private theorem total_divisor {a b c : ℤ} (hn : NonRadoThree a b c)
   have singleC := singleton hp hn hg hno
   rw [show b+c+a=a+b+c by ring] at singleA
   rw [show a+c+b=a+b+c by ring] at singleB
-  have AB := shared_valuation_bounds_of_not_avoids_eleven hp hn hno
-  have AC := shared_valuation_bounds_of_not_avoids_eleven hp (nonRadoThree_swap₂₃ hn)
+  have AB := shared_valuation_bounds_of_not_avoids_11 hp hn hno
+  have AC := shared_valuation_bounds_of_not_avoids_11 hp (nonRadoThree_swap₂₃ hn)
     (fun h => hno (avoidsThree_swap₂₃ h))
-  have BC := shared_valuation_bounds_of_not_avoids_eleven hp (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn))
+  have BC := shared_valuation_bounds_of_not_avoids_11 hp (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn))
     (fun h => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h)))
   by_cases x : vp p a=0 <;> by_cases y : vp p b=0 <;> by_cases z : vp p c=0
   · omega
@@ -110,7 +110,7 @@ private theorem shared_divisor {a b c : ℤ} (hn : NonRadoThree a b c)
   · simp [y]
   by_cases z : vp p c=0
   · simp [z]
-  obtain ⟨_,hi⟩ := shared_valuation_bounds_of_not_avoids_eleven hp
+  obtain ⟨_,hi⟩ := shared_valuation_bounds_of_not_avoids_11 hp
     (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn)) (fun h => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h)))
     y z (by omega)
   omega
@@ -128,7 +128,7 @@ private theorem windows {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
   let w := (b:ℝ)/c
   have ax : (a:ℝ) = c*x := (mul_div_cancel₀ _ cp.ne').symm
   have bw : (b:ℝ) = c*w := (mul_div_cancel₀ _ cp.ne').symm
-  have asp := QuadraticAbc.aspect_ratio_of_not_avoids_eleven ha hab hc hn hg hno
+  have asp := QuadraticAbc.aspect_ratio_of_not_avoids_11 ha hab hc hn hg hno
   have ar : 8*a ≤ c := by omega
   have small : x ≤ 1/8 := by
     apply (div_le_iff₀ cp).mpr

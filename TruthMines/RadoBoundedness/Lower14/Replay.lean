@@ -1,5 +1,5 @@
-import TruthMines.RadoBoundedness.FourteenLower.ClauseReplay
-import TruthMines.RadoBoundedness.FourteenLower.Model
+import TruthMines.RadoBoundedness.Lower14.ClauseReplay
+import TruthMines.RadoBoundedness.Lower14.Model
 
 /-!
 # Kernel proof reconstruction for the finite four-colour obstruction
@@ -14,7 +14,7 @@ type `Model → False`.
 set_option autoImplicit false
 
 open Lean Elab Term
-namespace TruthMines.RadoBoundedness.FourteenLower.Replay
+namespace TruthMines.RadoBoundedness.Lower14.Replay
 
 open ClauseReplay
 
@@ -66,7 +66,7 @@ private def initial (vs : Array Nat) (base : Name) : CoreM (Array Clause) := do
       let body := mkAppN (mkConst ``Model.edge) #[mkBVar e.length, mkNatLit x, mkNatLit y,
         mkNatLit z, mkNatLit k, eqProof, colourAt x, colourAt y, colourAt z]
       tab := tab.push (← store ``Model (holds vs) base ls tab.size body)
-  for (v, k, field) in [(1, 0, ``Model.one), (2, 1, ``Model.two), (14, 2, ``Model.fourteen)] do
+  for (v, k, field) in [(1, 0, ``Model.color1), (2, 1, ``Model.color2), (14, 2, ``Model.color14)] do
     let ls := #[literalId index[v]! k]
     let anchor := mkApp (mkConst field) (mkBVar 1)
     tab := tab.push (← store ``Model (holds vs) base ls tab.size (mkApp (mkBVar 0) anchor))
@@ -74,7 +74,7 @@ private def initial (vs : Array Nat) (base : Name) : CoreM (Array Clause) := do
 
 private def replay (txt : String) : CoreM Expr := do
   let vs := vertexList
-  let base := mkPrivateName (← getEnv) `FourteenLower.rup
+  let base := mkPrivateName (← getEnv) `Lower14.rup
   let mut tab ← initial vs base
   for line in txt.splitOn "\n" do
     let words := line.splitOn " "
@@ -90,9 +90,9 @@ private def replay (txt : String) : CoreM Expr := do
     tab := tab.push cl
   throwError "missing final empty clause"
 
-elab "replay_fourteen " path:str : term => do
+elab "replay_14 " path:str : term => do
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
   let txt ← IO.FS.readFile (dir / path.getString)
   liftM (replay txt)
 
-end TruthMines.RadoBoundedness.FourteenLower.Replay
+end TruthMines.RadoBoundedness.Lower14.Replay

@@ -9,15 +9,15 @@ the six colours occurs on every six-term progression of ratio seven halves.
 
 set_option autoImplicit false
 
-namespace TruthMines.RadoBoundedness.FourteenLower
+namespace TruthMines.RadoBoundedness.Lower14
 
 private def code (v u : ℕ) : Fin 6 := ⟨2*(v%3)+(u%4)/2, by omega⟩
 
 /-- The two possible odd residues supply one bit at each of three valuation residues. -/
-def dyadicSix (n : ℕ) : Fin 6 := code (n.factorization 2) (n / 2^(n.factorization 2))
+def dyadic6 (n : ℕ) : Fin 6 := code (n.factorization 2) (n / 2^(n.factorization 2))
 
 private theorem chart {n : ℕ} (hn : 0<n) :
-    ∃ v u : ℕ, n=2^v*u ∧ ¬2∣u ∧ dyadicSix n=code v u :=
+    ∃ v u : ℕ, n=2^v*u ∧ ¬2∣u ∧ dyadic6 n=code v u :=
   ⟨_,_,(Nat.ordProj_mul_ordCompl_eq_self n 2).symm,Nat.not_dvd_ordCompl (by decide) hn.ne',rfl⟩
 
 private theorem same {v w u t : ℕ} (hu : ¬2∣u) (ht : ¬2∣t) (h : code v u=code w t) :
@@ -27,8 +27,8 @@ private theorem same {v w u t : ℕ} (hu : ¬2∣u) (ht : ¬2∣t) (h : code v u
   omega
 
 /-- The six-colouring excludes every positive monochromatic solution. -/
-theorem dyadicSix_avoids {x y z : ℕ} (hx : 0<x) (hy : 0<y) (hz : 0<z)
-    (E : x+14*y=2*z) (H : dyadicSix x=dyadicSix y) (J : dyadicSix y=dyadicSix z) : False := by
+theorem dyadic6_avoids {x y z : ℕ} (hx : 0<x) (hy : 0<y) (hz : 0<z)
+    (E : x+14*y=2*z) (H : dyadic6 x=dyadic6 y) (J : dyadic6 y=dyadic6 z) : False := by
   obtain ⟨i,u,X,hu,Cx⟩ := chart hx
   obtain ⟨j,v,Y,hv,Cy⟩ := chart hy
   obtain ⟨k,w,Z,hw,Cz⟩ := chart hz
@@ -48,17 +48,17 @@ theorem dyadicSix_avoids {x y z : ℕ} (hx : 0<x) (hy : 0<y) (hz : 0<z)
     omega
 
 private theorem code_of_odd {u : ℕ} (v : ℕ) (hu : ¬2∣u) :
-    dyadicSix (2^v*u)=code v u := by
+    dyadic6 (2^v*u)=code v u := by
   have U : u≠0 := fun h => hu (h ▸ dvd_zero 2)
   have val : (2^v*u).factorization 2=v := by
     rw [Nat.factorization_mul (by positivity) U, Finsupp.add_apply,
       Nat.factorization_pow_self (by decide), Nat.factorization_eq_zero_of_not_dvd hu, add_zero]
-  unfold dyadicSix
+  unfold dyadic6
   rw [val,Nat.mul_div_cancel_left _ (by positivity : 0<2^v)]
 
 /-- Each of the six colours appears on every six-term dilate of the progression of ratio 7/2. -/
-theorem dyadicSix_hits {n : ℕ} (hn : 0<n) (c : Fin 6) :
-    ∃ i : Fin 6, dyadicSix (2^(5-i.val)*7^i.val*n)=c := by
+theorem dyadic6_hits {n : ℕ} (hn : 0<n) (c : Fin 6) :
+    ∃ i : Fin 6, dyadic6 (2^(5-i.val)*7^i.val*n)=c := by
   obtain ⟨v,u,X,hu,_⟩ := chart hn
   have all : ∀ (r : Fin 3) (s : Fin 4) (k : Fin 6), s.val%2=1 →
       ∃ i : Fin 6, code (5-i.val+r.val) (7^i.val*s.val)=k := by decide +kernel
@@ -76,13 +76,13 @@ theorem dyadicSix_hits {n : ℕ} (hn : 0<n) (c : Fin 6) :
   dsimp [code]
   rw [Nat.add_mod_mod, Nat.mul_mod_mod]
 
-end FourteenLower
+end Lower14
 
 /-- Together with the four-colour obstruction this leaves exactly 5 and 6 as the possible values. -/
-theorem minColours_one_fourteen_neg_two_le_six : minColours ![1,14,-2] ≤ 6 := by
+theorem minColours_1_14_neg_2_le_6 : minColours ![1,14,-2] ≤ 6 := by
   apply minColours_le_of_avoids
   apply (avoidsColoring_iff_avoidsThree 1 14 (-2) 6).mpr
-  refine ⟨FourteenLower.dyadicSix, fun x y z hx hy hz H J E => ?_⟩
-  exact FourteenLower.dyadicSix_avoids hx hy hz (by omega) H J
+  refine ⟨Lower14.dyadic6, fun x y z hx hy hz H J E => ?_⟩
+  exact Lower14.dyadic6_avoids hx hy hz (by omega) H J
 
 end TruthMines.RadoBoundedness

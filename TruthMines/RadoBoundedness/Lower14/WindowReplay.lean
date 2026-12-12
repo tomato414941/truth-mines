@@ -1,5 +1,5 @@
-import TruthMines.RadoBoundedness.FourteenLower.ClauseReplay
-import TruthMines.RadoBoundedness.FourteenLower.WindowModel
+import TruthMines.RadoBoundedness.Lower14.ClauseReplay
+import TruthMines.RadoBoundedness.Lower14.WindowModel
 
 /-!
 # Reading the finite obstruction to a five-term covering
@@ -13,7 +13,7 @@ with differences between successive hint identifiers encoded as signed integers.
 set_option autoImplicit false
 
 open Lean Elab Term
-namespace TruthMines.RadoBoundedness.FourteenLower.Window
+namespace TruthMines.RadoBoundedness.Lower14.Window
 open ClauseReplay
 
 private def unpack (bytes : ByteArray) : CoreM (Array Nat) := do
@@ -43,7 +43,7 @@ private def replay (bytes : ByteArray) : CoreM Expr := do
   let vs := #[0] ++ data.extract 1 (count+1)
   let mut index : Std.HashMap Nat Nat := {}
   for i in [1:vs.size] do index := index.insert vs[i]! i
-  let base := mkPrivateName (← getEnv) `FourteenLower.windowRup
+  let base := mkPrivateName (← getEnv) `Lower14.windowRup
   let mut tab : Array Clause := #[default]
   let mut k := count+1
   while k < data.size do
@@ -95,4 +95,4 @@ elab "replay_five_window " path:str : term => do
   let bytes ← IO.FS.readBinFile (dir / path.getString)
   liftM (replay bytes)
 
-end TruthMines.RadoBoundedness.FourteenLower.Window
+end TruthMines.RadoBoundedness.Lower14.Window

@@ -343,7 +343,7 @@ end AuxiliaryUnitTiles
 open AuxiliaryUnitTiles
 
 /-- If any one of these five primes misses every nonempty subset sum, eleven colours suffice. -/
-theorem avoidsThree_eleven_of_auxiliary_prime {p : ℕ} {a b c : ℤ}
+theorem avoidsThree_11_of_auxiliary_prime {p : ℕ} {a b c : ℤ}
     (hp : p=11 ∨ p=13 ∨ p=17 ∨ p=19 ∨ p=23)
     (h : ¬ (p : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c)) : AvoidsThree a b c 11 := by
   rcases hp with rfl | rfl | rfl | rfl | rfl
@@ -354,7 +354,7 @@ theorem avoidsThree_eleven_of_auxiliary_prime {p : ℕ} {a b c : ℤ}
   · exact from_tiles (by decide) (by decide) checked23 h
 
 /-- Every prime through forty-one divides a nonempty subset sum of any eleven-colour obstruction. -/
-theorem dvd_subset_sum_product_of_prime_le_forty_one {p : ℕ} (hp : p.Prime) (hsmall : p≤41)
+theorem dvd_subset_sum_product_of_prime_le_41 {p : ℕ} (hp : p.Prime) (hsmall : p≤41)
     {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) : (p : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c) := by
   by_contra h
   apply hno

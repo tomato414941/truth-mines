@@ -8,9 +8,9 @@ import TruthMines.RadoBoundedness.FourColours.PadicClass
 
 Write a positive integer as `n = 11 ^ v * u` with `11 ∤ u` and colour `n` by the class of `u`
 modulo `11` up to sign: the five classes `{±1}`, …, `{±5}` get five distinct colours
-(`elevenColour`). No positive solution of `3 x + 6 y = 11 z` is monochromatic under this colouring
-(`avoidsThree_three_six_eleven`), so `minColours ![3, 6, -11] ≤ 5`
-(`minColours_three_six_eleven_le_five`).
+(`colourAt11`). No positive solution of `3 x + 6 y = 11 z` is monochromatic under this colouring
+(`avoidsThree_3_6_11`), so `minColours ![3, 6, -11] ≤ 5`
+(`minColours_3_6_11_le_5`).
 
 Why it works. In a solution `x = 11 ^ a * u₁`, `y = 11 ^ b * u₂`, `z = 11 ^ c * u₃`, the terms
 `3 x`, `6 y` and `11 z` have `11`-adic valuations `a`, `b` and `c + 1`, and the least of them is
@@ -37,11 +37,11 @@ def residueColour : ℕ → Fin 5
   | _ => 0
 
 /-- The colour of `n = 11 ^ v * u` with `11 ∤ u` is the colour of `u` modulo `11`. -/
-def elevenColour (n : ℕ) : Fin 5 :=
+def colourAt11 (n : ℕ) : Fin 5 :=
   residueColour (n / 11 ^ n.factorization 11 % 11)
 
-lemma elevenColour_spec {n : ℕ} (hn : 0 < n) :
-    ∃ v u, n = 11 ^ v * u ∧ ¬ 11 ∣ u ∧ elevenColour n = residueColour (u % 11) :=
+lemma colourAt11_spec {n : ℕ} (hn : 0 < n) :
+    ∃ v u, n = 11 ^ v * u ∧ ¬ 11 ∣ u ∧ colourAt11 n = residueColour (u % 11) :=
   ⟨n.factorization 11, n / 11 ^ n.factorization 11,
     (Nat.ordProj_mul_ordCompl_eq_self n 11).symm, Nat.not_dvd_ordCompl (by norm_num) hn.ne', rfl⟩
 
@@ -64,14 +64,14 @@ lemma residue_check {a b c : ℕ} (ha : a < 11) (hb : b < 11) (hc : c < 11) (ha0
   simp only [residueCheck, List.all_eq_true, List.mem_range] at h
   simpa [ha0, hb0, hc0, hab, hbc, and_assoc] using h a ha b hb c hc
 
-/-- **Five colours suffice for `3 x + 6 y = 11 z`.** Under `elevenColour`, no positive solution
+/-- **Five colours suffice for `3 x + 6 y = 11 z`.** Under `colourAt11`, no positive solution
 is monochromatic. -/
-theorem avoidsThree_three_six_eleven : AvoidsThree 3 6 (-11) 5 := by
-  refine ⟨elevenColour, fun x y z hx hy hz hxy hyz heq => ?_⟩
+theorem avoidsThree_3_6_11 : AvoidsThree 3 6 (-11) 5 := by
+  refine ⟨colourAt11, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have hnat0 : 3 * x + 6 * y = 11 * z := by omega
-  obtain ⟨vx, ux, rfl, hux, hcx⟩ := elevenColour_spec hx
-  obtain ⟨vy, uy, rfl, huy, hcy⟩ := elevenColour_spec hy
-  obtain ⟨vz, uz, rfl, huz, hcz⟩ := elevenColour_spec hz
+  obtain ⟨vx, ux, rfl, hux, hcx⟩ := colourAt11_spec hx
+  obtain ⟨vy, uy, rfl, huy, hcy⟩ := colourAt11_spec hy
+  obtain ⟨vz, uz, rfl, huz, hcz⟩ := colourAt11_spec hz
   rw [hcx, hcy] at hxy
   rw [hcy, hcz] at hyz
   obtain ⟨h1, h2, h3, h4⟩ := residue_check (Nat.mod_lt ux (by norm_num))
@@ -111,8 +111,8 @@ theorem avoidsThree_three_six_eleven : AvoidsThree 3 6 (-11) 5 := by
       omega
 
 /-- The equation `3 x + 6 y = 11 z` needs at most five colours. -/
-theorem minColours_three_six_eleven_le_five : minColours ![3, 6, -11] ≤ 5 :=
+theorem minColours_3_6_11_le_5 : minColours ![3, 6, -11] ≤ 5 :=
   minColours_le_of_avoids
-    ((avoidsColoring_iff_avoidsThree 3 6 (-11) 5).mpr avoidsThree_three_six_eleven)
+    ((avoidsColoring_iff_avoidsThree 3 6 (-11) 5).mpr avoidsThree_3_6_11)
 
 end TruthMines.RadoBoundedness

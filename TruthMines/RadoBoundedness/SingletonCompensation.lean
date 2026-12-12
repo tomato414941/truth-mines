@@ -65,7 +65,7 @@ private theorem slope {p : ℕ} (hp : p.Prime) {a b c : ℤ}
   · exact hno (avoidsThree_of_singleton_cube hp hn ha hb d e)
   have h3 : p ≠ 3 := by intro h; exact H.2 h d e
   by_cases h11 : 11 ≤ p
-  · obtain ⟨rules⟩ := SingletonTransversals.digitRules_of_prime_ge_eleven hp h11
+  · obtain ⟨rules⟩ := SingletonTransversals.digitRules_of_prime_ge_11 hp h11
     exact hno (SingletonTransversals.avoids_of_digit_rules hp rules hn.h₁ hn.h₂ hn.h₃ hn.h₁₂
       ha hb (by omega) (by omega))
   have small : p = 2 ∨ p = 5 ∨ p = 7 := by interval_cases p <;> norm_num at *
@@ -159,7 +159,7 @@ private theorem unit_budget {p : ℕ} (hp : p.Prime) {a b c : ℤ} (hn : NonRado
     by_cases P : p = 2 <;> by_cases Q : p = 3 <;> simp [P,Q] at H T extra hc hb ⊢ <;> omega
   · have hn' := nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn)
     have hno' : ¬ AvoidsThree b c a 11 := fun h => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h))
-    obtain ⟨eq,lt⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn' hno' hb hc ha
+    obtain ⟨eq,lt⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn' hno' hb hc ha
     by_cases P : p = 2
     · subst p
       have hh : 9*vp 2 b < 2*vp 2 (b+c) := by
@@ -418,7 +418,7 @@ end SingletonCompensation
 open SingletonCompensation in
 /-- Eleven colours suffice when every singleton prime has order at most eight or
 its opposite signed sum has valuation at least five sevenths of its order. -/
-theorem minColours_le_eleven_of_singleton_five_sevenths (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_singleton_five_sevenths (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hs : SingletonFiveSevenths (a 0) (a 1) (a 2)) : minColours a ≤ 11 := by
   apply minColours_le_of_avoids
@@ -448,20 +448,20 @@ theorem minColours_le_eleven_of_singleton_five_sevenths (a : Fin 3 → ℤ) (hn 
 
 open SingletonCompensation in
 /-- A primitive triple admits eleven colours if all singleton exponents are at most eight. -/
-theorem minColours_le_eleven_of_ninth_power_free_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_ninth_power_free_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hs : BoundedSingletons 8 (a 0) (a 1) (a 2)) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_singleton_five_sevenths a hn hg
+  apply minColours_le_11_of_singleton_five_sevenths a hn hg
   intro p hp
   obtain ⟨x,y,z⟩ := hs p hp
   exact ⟨fun u v => Or.inl (x u v),fun u v => Or.inl (y u v),fun u v => Or.inl (z u v)⟩
 
 open SingletonCompensation in
 /-- Eleven colours suffice if each singleton exponent is at most six. -/
-theorem minColours_le_eleven_of_seventh_power_free_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_seventh_power_free_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hs : BoundedSingletons 6 (a 0) (a 1) (a 2)) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_ninth_power_free_singletons a hn hg
+  apply minColours_le_11_of_ninth_power_free_singletons a hn hg
   intro p hp
   obtain ⟨x,y,z⟩ := hs p hp
   exact ⟨fun u v => (x u v).trans (by decide),fun u v => (y u v).trans (by decide),

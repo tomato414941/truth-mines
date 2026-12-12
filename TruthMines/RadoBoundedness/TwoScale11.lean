@@ -16,11 +16,11 @@ namespace TruthMines.RadoBoundedness
 
 private def liftBucket (j i : ℤ) : ℤ := j + (i - j) % 3
 
-private noncomputable def twoScaleEleven (R S : ℝ) (n : ℕ) : Fin 11 :=
+private noncomputable def twoScale11 (R S : ℝ) (n : ℕ) : Fin 11 :=
   ⟨((liftBucket (logBucket R n) (logBucket S n)) % 11).toNat, by omega⟩
 
 private lemma close_buckets {R S : ℝ} {x z : ℕ}
-    (hcol : twoScaleEleven R S x = twoScaleEleven R S z)
+    (hcol : twoScale11 R S x = twoScale11 R S z)
     (hlo : logBucket R z ≤ logBucket R x) (hhi : logBucket R x ≤ logBucket R z + 8) :
     logBucket R x ≤ logBucket R z + 2 ∧ logBucket S x % 3 = logBucket S z % 3 := by
   have h := congrArg Fin.val hcol
@@ -50,11 +50,11 @@ private lemma bucket_lower {R : ℝ} (hR : 1 < R) (k : ℕ) {x z : ℕ} (hz : 0 
 
 /-- For `ax + by = cz`, take the coarse scale `R` for `x/z` and the fine scale
 `S` for `y/z`. The two forbidden intervals are `[R³,R⁸]` and `[S,S²]`. -/
-theorem avoidsThree_eleven_of_two_scales {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
+theorem avoidsThree_11_of_two_scales {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
     {R S : ℝ} (hR : 1 < R) (hS : 1 < S) (hscale : S ^ 2 ≤ R ^ 8)
     (hA : (c : ℝ) ≤ a * R ^ 8) (hB : (c : ℝ) ≤ b * S ^ 2)
     (hsum : (a : ℝ) * R ^ 3 + b * S ≤ c) : AvoidsThree a b (-c) 11 := by
-  refine ⟨twoScaleEleven R S, fun x y z hx hy hz hxy hyz heq => ?_⟩
+  refine ⟨twoScale11 R S, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have ha' : (0 : ℝ) < a := by exact_mod_cast ha
   have hb' : (0 : ℝ) < b := by exact_mod_cast hb
   have hx' : (0 : ℝ) < x := by exact_mod_cast hx
@@ -94,7 +94,7 @@ theorem avoidsThree_eleven_of_two_scales {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
 /-- With `0 < a ≤ b < c`, eleven colours suffice if
 `a (c/a)^(3/8) + b √(c/b) ≤ c`, or equivalently
 `(a/c)^(5/8) + (b/c)^(1/2) ≤ 1`. -/
-theorem minColours_le_eleven_of_two_scales {a b c : ℤ}
+theorem minColours_le_11_of_two_scales {a b c : ℤ}
     (ha : 0 < a) (hab : a ≤ b) (hbc : b < c)
     (hsum : (a : ℝ) * (((c : ℝ) / a) ^ (3 / 8 : ℝ)) +
       b * Real.sqrt ((c : ℝ) / b) ≤ c) : minColours ![a, b, -c] ≤ 11 := by
@@ -119,7 +119,7 @@ theorem minColours_le_eleven_of_two_scales {a b c : ℤ}
   have hS2 : S ^ 2 = (c : ℝ) / b := Real.sq_sqrt (div_nonneg hc'.le hb'.le)
   apply minColours_le_of_avoids
   apply (avoidsColoring_iff_avoidsThree a b (-c) 11).mpr
-  apply avoidsThree_eleven_of_two_scales ha (ha.trans_le hab) hR hS
+  apply avoidsThree_11_of_two_scales ha (ha.trans_le hab) hR hS
   · rw [hR8, hS2]
     exact div_le_div_of_nonneg_left hc'.le ha' hab'
   · rw [hR8, mul_div_cancel₀ _ ha'.ne']
@@ -128,7 +128,7 @@ theorem minColours_le_eleven_of_two_scales {a b c : ℤ}
 
 private lemma fine_interval {R S : ℝ} (hR : 1 < R) (hS : 1 < S)
     {x z : ℕ} (hx : 0 < x) (hz : 0 < z)
-    (hcol : twoScaleEleven R S x = twoScaleEleven R S z)
+    (hcol : twoScale11 R S x = twoScale11 R S z)
     (hlo : S * (z : ℝ) ≤ x) (hhi : (x : ℝ) ≤ S ^ 2 * z)
     (hcoarse : (x : ℝ) ≤ R ^ 8 * z) : False := by
   have hz' : (0 : ℝ) < z := by exact_mod_cast hz
@@ -146,7 +146,7 @@ private lemma mixed_scales {a b c : ℤ} {A R S : ℝ} (hc : 0 < c) (hA0 : 0 < A
       R^8*y < z →
       (S*z ≤ x ∧ x ≤ S^2*z ∧ x ≤ R^8*z) ∨ (S*x ≤ z ∧ z ≤ S^2*x ∧ z ≤ R^8*x)) :
     AvoidsThree a b (-c) 11 := by
-  refine ⟨twoScaleEleven R S, fun x y z hx hy hz hxy hyz heq => ?_⟩
+  refine ⟨twoScale11 R S, fun x y z hx hy hz hxy hyz heq => ?_⟩
   have hx' : (0 : ℝ) < x := by exact_mod_cast hx
   have hy' : (0 : ℝ) < y := by exact_mod_cast hy
   have hz' : (0 : ℝ) < z := by exact_mod_cast hz
@@ -171,7 +171,7 @@ private lemma mixed_scales {a b c : ℤ} {A R S : ℝ} (hc : 0 < c) (hA0 : 0 < A
 /-- For near-cancelling coefficients and a large positive third coefficient,
 an eleven-colour obstruction forces the relative gap below twice
 the five-thirds power of the ratio of the cancelling coefficient to the largest. -/
-theorem avoidsThree_eleven_of_mixed_gap {a b c : ℤ} (ha : 0 < a) (hc : 0 < c)
+theorem avoidsThree_11_of_mixed_gap {a b c : ℤ} (ha : 0 < a) (hc : 0 < c)
     (hab : a ≤ b) (hnear : c ≤ 2*a) (hfar : 2*c ≤ b)
     (hgap : 8 * (max a c)^3 * c^5 ≤ |a-c|^3 * b^5) :
     AvoidsThree a b (-c) 11 := by
@@ -263,7 +263,7 @@ theorem avoidsThree_eleven_of_mixed_gap {a b c : ℤ} (ha : 0 < a) (hc : 0 < c)
 
 /-- When the positive coefficient `a` is small, the remaining two coefficients
 must nearly cancel. The eighth power removes the fractional exponent from the bound. -/
-theorem small_source_gap_of_not_avoids_eleven {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
+theorem small_source_gap_of_not_avoids_11 {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (hs : 16*a ≤ c) (hlo : c ≤ 4*b) (hhi : b ≤ 2*c)
     (hno : ¬ AvoidsThree a b (-c) 11) :
     |(b:ℝ)-c|^8 ≤ 4^8*(a:ℝ)^5*c^3 := by
@@ -310,7 +310,7 @@ theorem small_source_gap_of_not_avoids_eleven {a b c : ℤ} (ha : 0 < a) (hb : 0
       B*y < z → R^5*(z-B*y) < z →
       (S*z ≤ y ∧ y ≤ S^2*z ∧ y ≤ R^8*z) ∨ (S*y ≤ z ∧ z ≤ S^2*y ∧ z ≤ R^8*y)) : False := by
     apply hno
-    refine ⟨twoScaleEleven R S, fun x y z hx hy hz hxy hyz heq => ?_⟩
+    refine ⟨twoScale11 R S, fun x y z hx hy hz hxy hyz heq => ?_⟩
     have hx' : (0:ℝ)<x := by exact_mod_cast hx
     have hy' : (0:ℝ)<y := by exact_mod_cast hy
     have hz' : (0:ℝ)<z := by exact_mod_cast hz
@@ -367,7 +367,7 @@ theorem small_source_gap_of_not_avoids_eleven {a b c : ℤ} (ha : 0 < a) (hb : 0
 
 private lemma coarse_forbidden {R S : ℝ} (hR : 1 < R)
     {x z : ℕ} (hz : 0 < z) (hx : 0 < x)
-    (hcol : twoScaleEleven R S x = twoScaleEleven R S z)
+    (hcol : twoScale11 R S x = twoScale11 R S z)
     (hlo : R^3*(z:ℝ) ≤ x) (hhi : (x:ℝ) ≤ R^8*z) : False := by
   have h₁ := bucket_lower hR 3 hz hlo
   have h₂ := bucket_upper hR 8 hx hz hhi
@@ -388,7 +388,7 @@ theorem two_scale_cap_sum {a b c : ℤ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   have hSp : 0 < S := zero_lt_one.trans hS
   by_contra! h
   apply hno
-  refine ⟨twoScaleEleven R S, fun x y z hx hy hz hxy hyz eqn => ?_⟩
+  refine ⟨twoScale11 R S, fun x y z hx hy hz hxy hyz eqn => ?_⟩
   have hx' : (0:ℝ) < x := by exact_mod_cast hx
   have hy' : (0:ℝ) < y := by exact_mod_cast hy
   have hz' : (0:ℝ) < z := by exact_mod_cast hz

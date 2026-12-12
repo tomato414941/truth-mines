@@ -33,7 +33,7 @@ private theorem capTest_of_not_avoids {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b)
     capTest a b c := by
   have hac : a ≠ c := by have := hn.h₁₃; omega
   have hbc : b ≠ c := by have := hn.h₂₃; omega
-  have h := arch_weight_cap_sum_of_not_avoids_eleven ha (ha.trans_le hab) hc hac hbc hno
+  have h := arch_weight_cap_sum_of_not_avoids_11 ha (ha.trans_le hab) hc hac hbc hno
   have ha' : (0 : ℝ) < a := by exact_mod_cast ha
   have hb' : (0 : ℝ) < b := by exact_mod_cast ha.trans_le hab
   have hc' : (0 : ℝ) < c := by exact_mod_cast hc
@@ -107,13 +107,13 @@ private theorem possible_of_not_avoids {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b
   have hsum := hn.h₁₂₃
   refine ⟨ha, hab, hc, by omega, by omega, by omega, hg,
     capTest_of_not_avoids ha hab hc hn hno, ?_, ?_, ?_⟩
-  · apply pair_dvd_of_not_avoids_eleven (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn)) _ _
+  · apply pair_dvd_of_not_avoids_11 (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn)) _ _
     · simpa [Nat.gcd_assoc, Nat.gcd_comm, Nat.gcd_left_comm] using hg
     · exact fun h => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h))
-  · apply pair_dvd_of_not_avoids_eleven (nonRadoThree_swap₂₃ hn) _ _
+  · apply pair_dvd_of_not_avoids_11 (nonRadoThree_swap₂₃ hn) _ _
     · simpa [Nat.gcd_assoc, Nat.gcd_comm, Nat.gcd_left_comm] using hg
     · exact fun h => hno (avoidsThree_swap₂₃ h)
-  · apply pair_dvd_of_not_avoids_eleven hn _ hno
+  · apply pair_dvd_of_not_avoids_11 hn _ hno
     simpa using hg
 
 
@@ -283,7 +283,7 @@ private theorem smallMinimum_of_check {a b c : ℤ} {s H D : ℕ} (ha : 0 < a)
     (ht : checkedMinimum s D = true) : AvoidsThree a b (-c) 11 := by
   by_contra hno
   have hp := possible_of_not_avoids ha hab hc hn hg hno
-  have hh := coefficient_height_of_not_avoids_eleven ha hab hc hn hg hno
+  have hh := coefficient_height_of_not_avoids_11 ha hab hc hn hg hno
   rw [hs] at hh
   have he' : (40 : ℤ) ^ 11 * (s : ℤ) ^ 29 < ((H : ℤ) + 1) ^ 11 := by exact_mod_cast he
   have hm : max b c ≤ (H : ℤ) := by
@@ -332,7 +332,7 @@ private theorem smallMinimum_of_check {a b c : ℤ} {s H D : ℕ} (ha : 0 < a)
 
 /-- A primitive non-Rado equation `ax + by = cz` with minimum coefficient at
 most six admits an avoiding eleven-colouring, regardless of coefficient height. -/
-theorem avoidsThree_eleven_of_min_le_six {a b c : ℤ} (ha : 0 < a)
+theorem avoidsThree_11_of_min_le_six {a b c : ℤ} (ha : 0 < a)
     (hab : a ≤ b) (hc : 0 < c) (hn : NonRadoThree a b (-c))
     (hg : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hs : min a c ≤ 6) : AvoidsThree a b (-c) 11 := by
@@ -352,11 +352,11 @@ theorem avoidsThree_eleven_of_min_le_six {a b c : ℤ} (ha : 0 < a)
   · exact smallMinimum_of_check (H := 4503) ha hab hc hn hg h
       (by decide) (by decide) (by decide) (by decide) checked_six
 
-theorem minColours_le_eleven_of_min_le_six {a b c : ℤ} (ha : 0 < a)
+theorem minColours_le_11_of_min_le_six {a b c : ℤ} (ha : 0 < a)
     (hab : a ≤ b) (hc : 0 < c) (hn : NonRadoThree a b (-c))
     (hg : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hs : min a c ≤ 6) : minColours ![a,b,-c] ≤ 11 :=
   minColours_le_of_avoids ((avoidsColoring_iff_avoidsThree ..).mpr
-    (avoidsThree_eleven_of_min_le_six ha hab hc hn hg hs))
+    (avoidsThree_11_of_min_le_six ha hab hc hn hg hs))
 
 end TruthMines.RadoBoundedness

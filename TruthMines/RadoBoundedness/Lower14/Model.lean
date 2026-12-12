@@ -10,7 +10,7 @@ and these three names as input clauses.
 
 set_option autoImplicit false
 
-namespace TruthMines.RadoBoundedness.FourteenLower
+namespace TruthMines.RadoBoundedness.Lower14
 open PositiveTransfer
 
 /-- An avoiding colouring of the augmented triples on the interval with the
@@ -19,9 +19,9 @@ structure Model where
   color : ℕ → Fin 4
   avoid : ∀ x y z : ℕ, 0 < z → x ≤ 2000 → y ≤ 2000 → z ≤ 2000 → x+14*y=2*z →
     (0 < x → color x = color z) → (0 < y → color y = color z) → False
-  one : (color 1).val = 0
-  two : (color 2).val = 1
-  fourteen : (color 14).val = 2
+  color1 : (color 1).val = 0
+  color2 : (color 2).val = 1
+  color14 : (color 14).val = 2
 
 def Model.atom (m : Model) (v k : ℕ) : Prop := (m.color v).val = k
 
@@ -71,4 +71,4 @@ theorem augmented_of_no_model (h : Model → False) : AugmentedWitness 1 14 2 20
   · simp [nameColor,h12.symm]
   · simp [nameColor,h1.symm,h2.symm]
 
-end TruthMines.RadoBoundedness.FourteenLower
+end TruthMines.RadoBoundedness.Lower14

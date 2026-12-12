@@ -52,7 +52,7 @@ private theorem weight_cap {a c : ℝ} (ha : 0 < a) (hc : 0 < c) (hne : a ≠ c)
 
 /-- Two three-colour logarithmic partitions exclude a solution when the two
 weighted coordinate bounds sum to at most the right-hand coefficient. -/
-theorem arch_weight_cap_sum_of_not_avoids_eleven {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
+theorem arch_weight_cap_sum_of_not_avoids_11 {a b c : ℤ} (ha : 0 < a) (hb : 0 < b)
     (hc : 0 < c) (hac : a ≠ c) (hbc : b ≠ c) (hno : ¬ AvoidsThree a b (-c) 11) :
     (c : ℝ) < archWeightCap a c + archWeightCap b c := by
   by_contra! h
@@ -198,18 +198,18 @@ private theorem height_from_caps {a b c : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) (h
 
 /-- In a primitive, non-Rado `ax + by = cz` with `0 < a ≤ b` and `0 < c`,
 absence of an avoiding eleven-colouring forces `max(b,c) ≤ 40 min(a,c)^(29/11)`. -/
-theorem coefficient_height_of_not_avoids_eleven {a b c : ℤ}
+theorem coefficient_height_of_not_avoids_11 {a b c : ℤ}
     (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c) (hNR : NonRadoThree a b (-c))
     (hgcd : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hno : ¬ AvoidsThree a b (-c) 11) :
     (max b c) ^ 11 ≤ 40 ^ 11 * (min a c) ^ 29 := by
   have hac : a ≠ c := by have := hNR.h₁₃; omega
   have hbc : b ≠ c := by have := hNR.h₂₃; omega
-  have hcap := arch_weight_cap_sum_of_not_avoids_eleven ha (ha.trans_le hab) hc hac hbc hno
+  have hcap := arch_weight_cap_sum_of_not_avoids_11 ha (ha.trans_le hab) hc hac hbc hno
   have hNR' := nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hNR)
   have hgcd' : Nat.gcd (Nat.gcd b.natAbs (-c).natAbs) a.natAbs = 1 := by
     simpa [Nat.gcd_comm, Nat.gcd_left_comm, Nat.gcd_assoc] using hgcd
-  have hd := pair_dvd_of_not_avoids_eleven hNR' hgcd' (fun h =>
+  have hd := pair_dvd_of_not_avoids_11 hNR' hgcd' (fun h =>
     hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h)))
   have hp : 0 < a.natAbs ^ 20 * (b + -c + a).natAbs ^ 32 * (b + -c).natAbs ^ 15 := by
     have h1 := Int.natAbs_pos.mpr hNR'.h₃

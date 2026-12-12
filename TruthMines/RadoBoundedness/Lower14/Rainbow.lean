@@ -12,7 +12,7 @@ The resulting 37-vertex hypergraph has no proper five-colouring.
 
 set_option autoImplicit false
 
-namespace TruthMines.RadoBoundedness.FourteenLower.Rainbow
+namespace TruthMines.RadoBoundedness.Lower14.Rainbow
 
 private def lift (x i : ℕ) := 7^i * 2^(4-i) * x
 
@@ -28,10 +28,10 @@ private def Safe (f : ℕ → Fin 5) : Prop := ∀ x y z i j k : ℕ,
 private structure Model where
   col : ℕ → Fin 5
   safe : Safe col
-  six : (col 6).val=0
-  twelve : (col 12).val=1
-  eighteen : (col 18).val=2
-  fortyFive : (col 45).val=3
+  col6 : (col 6).val=0
+  col12 : (col 12).val=1
+  col18 : (col 18).val=2
+  col45 : (col 45).val=3
 
 private theorem Model.branch (m : Model) (x : ℕ) :
     ((m.col x).val=0 → False) → ((m.col x).val=1 → False) →
@@ -175,8 +175,8 @@ elab "refute_diamond_period" : term => do
     for v in e.vs do adj := adj.insert v ((adj[v]?.getD #[]).push e)
   withLocalDeclD `m (mkConst ``Model) fun m => do
     let mut s : Std.HashMap Nat (Nat × Expr) := {}
-    for (v,c,f) in [(6,0,``Model.six),(12,1,``Model.twelve),
-                    (18,2,``Model.eighteen),(45,3,``Model.fortyFive)] do
+    for (v,c,f) in [(6,0,``Model.col6),(12,1,``Model.col12),
+                    (18,2,``Model.col18),(45,3,``Model.col45)] do
       s := s.insert v (c,mkApp (mkConst f) m)
     mkLambdaFVars #[m] (← refute m adj s)
 
@@ -194,11 +194,11 @@ private theorem rainbow_augmented (f : ℕ → Fin 5)
     intro X Y
     apply safe (x+y+z)
     exact ⟨x,y,z,hz,by omega,by omega,by omega,by simpa using eqn,X,Y⟩
-  have two (n : ℕ) (hn : n>0) : f n ≠ f (2*n) :=
+  have neMul2 (n : ℕ) (hn : n>0) : f n ≠ f (2*n) :=
     fun h => avoid (2*n) 0 n hn (by omega) (fun _ => h.symm) (by omega)
-  have seven (n : ℕ) (hn : n>0) : f n ≠ f (7*n) :=
+  have neMul7 (n : ℕ) (hn : n>0) : f n ≠ f (7*n) :=
     fun h => avoid 0 n (7*n) (by omega) (by omega) (by omega) (fun _ => h)
-  have fourteen (n : ℕ) (hn : n>0) : f n ≠ f (14*n) :=
+  have neMul14 (n : ℕ) (hn : n>0) : f n ≠ f (14*n) :=
     fun h => avoid (14*n) n (14*n) (by omega) (by omega) (fun _ => rfl) (fun _ => h)
   by_contra! bad
   have period (n : ℕ) : f (2*n)=f (7*n) := by
@@ -206,9 +206,9 @@ private theorem rainbow_augmented (f : ℕ → Fin 5)
     · simp [z]
     by_contra neq
     have pos : 0<n := by omega
-    have h₂ : f (2*n)≠f (14*n) := by simpa [←Nat.mul_assoc] using seven (2*n) (by omega)
-    have h₇ : f (7*n)≠f (14*n) := by simpa [←Nat.mul_assoc] using two (7*n) (by omega)
-    exact bad n pos (by simp [two n pos,seven n pos,fourteen n pos,h₂,h₇,neq])
+    have h₂ : f (2*n)≠f (14*n) := by simpa [←Nat.mul_assoc] using neMul7 (2*n) (by omega)
+    have h₇ : f (7*n)≠f (14*n) := by simpa [←Nat.mul_assoc] using neMul2 (7*n) (by omega)
+    exact bad n pos (by simp [neMul2 n pos,neMul7 n pos,neMul14 n pos,h₂,h₇,neq])
   have transport (x i : ℕ) (hi : i≤4) : f (lift x i)=f (16*x) := by
     induction i with
     | zero => simp [lift]
@@ -243,4 +243,4 @@ theorem exists_rainbow_diamond (f : ℕ → Fin 5)
     ←agree (7*n) (by omega),←agree (14*n) (by omega)] at distinct
   simpa only [Nat.mul_left_comm D] using distinct
 
-end TruthMines.RadoBoundedness.FourteenLower.Rainbow
+end TruthMines.RadoBoundedness.Lower14.Rainbow

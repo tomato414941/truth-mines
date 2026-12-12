@@ -2750,7 +2750,7 @@ private theorem coverage : covers 71 rows rows_nonempty hints = true := by
   · exact covers_70
 
 /-- A prime 71 dividing none of the seven subset sums gives an eleven-colouring. -/
-theorem avoids_eleven_of_auxiliary_71 {a b c : ℤ}
+theorem avoids_11_of_auxiliary_71 {a b c : ℤ}
     (h : ¬(71 : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c)) : AvoidsThree a b c 11 :=
   avoids_of_tables (by decide : Nat.Prime 71) rows rows_nonempty hints coverage h
 

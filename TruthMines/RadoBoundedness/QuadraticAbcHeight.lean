@@ -107,7 +107,7 @@ theorem opposite_height {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     (max b.natAbs c.natAbs)^10*((a+b).natAbs*(a-c).natAbs*(b-c).natAbs)^3*
       (a+b-c).natAbs^5 ≤ 4^15*(maxProduct a.natAbs b.natAbs c.natAbs (a+b-c).natAbs)^4 := by
   have R := cap_ranges (Int.cast_pos.mpr ha) (by exact_mod_cast hab) (Int.cast_pos.mpr hc)
-    (arch_weight_cap_sum_of_not_avoids_eleven ha (ha.trans_le hab) hc
+    (arch_weight_cap_sum_of_not_avoids_11 ha (ha.trans_le hab) hc
       (by have := hn.h₁₃; omega) (by have := hn.h₂₃; omega) hno)
   have comp : c≤4*b := by exact_mod_cast R.1
   let H := max b.natAbs c.natAbs
@@ -118,7 +118,7 @@ theorem opposite_height {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
   by_cases far : 4*c≤b
   · have ca : c≤2*a := by exact_mod_cast R.2 (by exact_mod_cast far)
     have gap : |a-c|^3*b^5 ≤ 8*(max a c)^3*c^5 :=
-      le_of_lt (lt_of_not_ge (fun h => hno (avoidsThree_eleven_of_mixed_gap ha hc hab ca (by omega) h)))
+      le_of_lt (lt_of_not_ge (fun h => hno (avoidsThree_11_of_mixed_gap ha hc hab ca (by omega) h)))
     let v := max a.natAbs c.natAbs
     have gap' : (a-c).natAbs^3*b.natAbs^5 ≤ 8*v^8 := by
       have h : (a-c).natAbs^3*b.natAbs^5 ≤ 8*v^3*c.natAbs^5 := by
