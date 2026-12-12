@@ -9,7 +9,6 @@ separate host validates the SHA-stamped report and publishes the release.
 from __future__ import annotations
 
 import argparse
-import collections
 from datetime import datetime, timezone
 import json
 import os
@@ -20,6 +19,11 @@ import subprocess
 import sys
 import tempfile
 from typing import Any
+
+if __package__:
+    from . import lean_targets
+else:
+    import lean_targets
 
 SCHEMA_VERSION = 1
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -174,39 +178,11 @@ def list_tracked_lean_files(repo: Path, rev: str) -> list[str]:
 
 
 def group_truth_mines_build_targets(lean_files: list[str]) -> list[tuple[str, list[str]]]:
-    """Group TruthMines `.lean` files into sequential Lake build batches.
-
-    Matches the package-level ordering used to avoid concurrent memory spikes
-    across unrelated heavy kernel-reduction packages.
-    """
-    groups: dict[str, list[str]] = collections.defaultdict(list)
-    seen: set[str] = set()
-    for rel in sorted(lean_files):
-        path = Path(rel)
-        if path == Path("TruthMines/Frontier.lean"):
-            group = "__frontier__"
-        elif len(path.parts) == 2 and path.parts[0] == "TruthMines":
-            group = "__root__"
-        elif len(path.parts) >= 3 and path.parts[0] == "TruthMines":
-            group = path.parts[1]
-        else:
-            continue
-        parts = path.with_suffix("").parts
-        if all(part and not part.startswith(".") and " " not in part for part in parts):
-            mod = ".".join(parts)
-            if mod not in seen:
-                seen.add(mod)
-                groups[group].append(mod)
-
-    ordered: list[tuple[str, list[str]]] = []
-    if "__frontier__" in groups:
-        ordered.append(("TruthMines.Frontier", groups.pop("__frontier__")))
-    root_mods = groups.pop("__root__", [])
-    for name in sorted(groups):
-        ordered.append((f"TruthMines/{name}", groups[name]))
-    if root_mods:
-        ordered.append(("TruthMines (root)", root_mods))
-    return ordered
+    """Use the same package ordering as CI, retaining the release path filter."""
+    return lean_targets.build_groups(
+        path for path in lean_files
+        if all(not part.startswith(".") and " " not in part for part in Path(path).parts)
+    )
 
 
 def find_sorry_lines(output: str) -> list[str]:

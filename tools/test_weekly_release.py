@@ -137,6 +137,12 @@ class WeeklyReleaseHelpersTests(unittest.TestCase):
             ],
         )
 
+    def test_release_delegates_filtered_paths_to_ci(self) -> None:
+        files = ["TruthMines/.Hidden.lean", "TruthMines/Bad Path.lean", "TruthMines/A.lean"]
+        with mock.patch.object(weekly_release.lean_targets, "build_groups", return_value=[]) as group:
+            self.assertEqual(weekly_release.group_truth_mines_build_targets(lean_files=files), [])
+            self.assertEqual(list(group.call_args.args[0]), ["TruthMines/A.lean"])
+
     def test_find_sorry_lines_matches_both_quote_styles(self) -> None:
         sample = "info: ok\nwarning: declaration uses 'sorry'\nwarning: example uses `sorry`\n"
         self.assertEqual(
