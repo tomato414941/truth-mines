@@ -11,8 +11,9 @@ eigenvalue and Dirichlet-to-Neumann / Steklov estimates for closed embedded mini
 
 1. **Unconditional pointwise Lemma 4.4 & upgraded Lemma 4.5 + zero-calculus endpoint concavity**:
    - Derives both the mixed normal-tangential Hessian jump estimate and the trace-free tangential
-     Hessian jump estimate (`q_{var}(m) = (m - 2)² / (m (m - 1))`, strictly improving Y. Zhao
-     `arXiv:2603.20890v1`, Lemma 4.5 by `1 / m`) directly from `traceFree_principalCurv_max_sq_bound`
+     Hessian jump estimate (using the trace-free contraction reformulation
+     `q_{var}(m) = (m - 2)² / (m (m - 1))` in place of the uncentered moment factor in Y. Zhao
+     `arXiv:2603.20890v2`, Lemma 4.5) directly from `traceFree_principalCurv_max_sq_bound`
      and `refined_traceFree_hessian_jump_bound`, together with zero-calculus concave/convex
      endpoint optimization on closed intervals.
 2. **Conditional slice-integrated focal-tube + three-jet trace bridge & general third-order bound**:
@@ -39,7 +40,7 @@ eigenvalue and Dirichlet-to-Neumann / Steklov estimates for closed embedded mini
    - Proves conditionally on `TwoDomainThirdOrderMinimalModel` that
      `E_{dir} / ∫_Σ f² ≤ sharpenedConstantCurvEnergyConst m / |A|`, paired with the unconditional
      universal inequality `0 < sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m`
-     for every `m ≥ 2` (sharpening Y. Zhao `arXiv:2603.20890v1`, Lemma 5.1 & Theorem 1.4).
+     for every `m ≥ 2` (sharpening Y. Zhao `arXiv:2603.20890v2`, Lemma 5.1 & Theorem 1.4).
 -/
 
 set_option autoImplicit false
@@ -300,7 +301,7 @@ theorem convex_neg_sqrt_linear_endpoint_max {A B C D K uzero uone u : ℝ}
 
 /-- Sharp trace-free quartic principal-curvature variance constant
 `q_{var}(m) = (m - 2)² / (m * (m - 1))` from `HarmonicKatoAndCurvatureAlgebra`, strictly smaller
-by `1 / m` than Zhao's `(m² - 3 m + 3) / (m * (m - 1))` (`arXiv:2603.20890v1`, Lemma 4.5). -/
+by `1 / m` than Zhao's `(m² - 3 m + 3) / (m * (m - 1))` (`arXiv:2603.20890v2`, Lemma 4.5). -/
 noncomputable def quarticCurvVarianceFactor (m : ℕ) : ℝ :=
   (((m : ℝ) - 2) ^ 2) / ((m : ℝ) * ((m : ℝ) - 1))
 
@@ -312,7 +313,7 @@ lemma quarticCurvVarianceFactor_bounds {m : ℕ} (hm : 2 ≤ m) :
   exact ⟨div_nonneg (sq_nonneg _) (le_of_lt hden), (div_lt_one hden).mpr (by nlinarith)⟩
 
 /-- **First-Principles Pointwise Mixed Normal-Tangential Hessian Jump Bound**
-(deriving Zhao `arXiv:2603.20890v1`, Lemma 4.4 from `traceFree_principalCurv_max_sq_bound`):
+(deriving Zhao `arXiv:2603.20890v2`, Lemma 4.4 from `traceFree_principalCurv_max_sq_bound`):
 For minimal principal curvatures `μ : Fin m → ℝ` (`∑ i, μ i = 0`) and normal-tangential Hessian
 vectors `du dv : Fin m → ℝ`,
 `5 * ε * ∑ i, μ i * ((dv i)² - (du i)²) ≤
@@ -358,7 +359,7 @@ theorem pointwise_mixed_hessian_jump_bound {m : ℕ} (hm : 2 ≤ m)
         rw [Finset.sum_add_distrib, ← Finset.mul_sum]
 
 /-- **First-Principles Upgraded Tangential Hessian Jump Bound**
-(strictly improving Zhao `arXiv:2603.20890v1`, Lemma 4.5 by `1 / m` in the quartic curvature term,
+(strictly improving Zhao `arXiv:2603.20890v2`, Lemma 4.5 by `1 / m` in the quartic curvature term,
 without auxiliary `β`-splitting):
 For minimal principal curvatures `μ : Fin m → ℝ` (`∑ i, μ i = 0`) and boundary tangential Hessians
 `Hu Hv : Fin m → Fin m → ℝ` satisfying Gauss-Codazzi `Hu i j - Hv i j = δ_{ij} μ_i jump` and
@@ -962,7 +963,12 @@ theorem focalTube_threeJet_combined_trace_bound
 eigenfunction `f : Σ → ℝ` (`Δ_Σ f + λ₁ f = 0`), and harmonic extensions `u` on `Ω₁`, `v` on `Ω₂`
 (`u|_Σ = v|_Σ = f`), packaging the continuous boundary trace fields on compact `Sigma`, the
 continuous-function surface integral `surf`, the raw focal-tube parallel-slice profile `tubeSlice`,
-and the standard Reilly, Green-flux, Poincaré, and third-order Bochner-Reilly identities. -/
+and the standard Reilly, Green-flux, Poincaré, and third-order Bochner-Reilly identities.
+(Note: every integrand evaluated by `surf` is orthogonal-frame invariant, so on any smooth minimal
+hypersurface whose principal directions do not admit a global continuous section on `Σ`, `Sigma`
+can represent the compact principal-frame bundle with lifted normalized Haar-surface measure; see
+`CliffordGeometryAndAsymmetricPinching.lean` for an explicit non-vacuous geometric instantiation on
+`(cliffordMinimalHypersurface m hm).carrier` for every `m ≥ 2`.) -/
 structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*)
     [TopologicalSpace Sigma] [CompactSpace Sigma] where
   surf : SurfaceIntegralFunctional Sigma
@@ -1009,7 +1015,7 @@ structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*)
   hNormalJumpPoincare :
     lamOne * surf.eval (fun p => (normalJump p) ^ 2) (hNormalJumpCont.pow 2) ≤
       surf.eval (fun p => ∑ i : Fin m, (du p i - dv p i) ^ 2)
-        (continuous_finset_sum Finset.univ (fun i _ => ((hDuCont i).sub (hDvCont i)).pow 2))
+        (continuous_finsetSum Finset.univ (fun i _ => ((hDuCont i).sub (hDvCont i)).pow 2))
   /-- Spatially slice-integrated focal-tube parallel-slice coarea and ambient `(m + 1)`-dimensional
   harmonic 2-jet/3-jet profile on `Sigma` from which the combined focal-tube + three-jet boundary
   trace bound is derived. -/
@@ -1019,27 +1025,27 @@ structure TwoDomainThirdOrderMinimalModel (m : ℕ) (Sigma : Type*)
         (∑ i : Fin m, ∑ j : Fin m, ((Hu p i j) ^ 2 + (Hv p i j) ^ 2)) +
           2 * (∑ i : Fin m, ((du p i) ^ 2 + (dv p i) ^ 2)) +
           2 * (lamOne * eigenfun p) ^ 2)
-      (((continuous_finset_sum Finset.univ (fun i _ =>
-          continuous_finset_sum Finset.univ (fun j _ =>
+      (((continuous_finsetSum Finset.univ (fun i _ =>
+          continuous_finsetSum Finset.univ (fun j _ =>
             ((hHuCont i j).pow 2).add ((hHvCont i j).pow 2)))).add
-        (continuous_const.mul (continuous_finset_sum Finset.univ (fun i _ =>
+        (continuous_const.mul (continuous_finsetSum Finset.univ (fun i _ =>
           ((hDuCont i).pow 2).add ((hDvCont i).pow 2))))).add
         (continuous_const.mul ((continuous_const.mul hEigenfunCont).pow 2))))
     hessEnergy thirdJetEnergy dirichletEnergy
-  /-- Two-domain third-order Bochner-Reilly identity (`arXiv:2603.20890v1`, Theorem 1.3 & Lemma 4.2). -/
+  /-- Two-domain third-order Bochner-Reilly identity (`arXiv:2603.20890v2`, Theorem 1.3 & Lemma 4.2). -/
   hThirdOrderBochnerIdentity :
     thirdJetEnergy =
       2 * (2 * lamOne ^ 2 - 2 * (m : ℝ) * lamOne + (m : ℝ) ^ 2 + (m : ℝ)) * dirichletEnergy +
       5 * surf.eval (fun p => ∑ i : Fin m, mu p i * ((dv p i) ^ 2 - (du p i) ^ 2))
-            (continuous_finset_sum Finset.univ (fun i _ =>
+            (continuous_finsetSum Finset.univ (fun i _ =>
               (hMuCont i).mul (((hDvCont i).pow 2).sub ((hDuCont i).pow 2)))) +
       surf.eval (fun p => ∑ i : Fin m, ∑ j : Fin m, mu p i * ((Hv p i j) ^ 2 - (Hu p i j) ^ 2))
-            (continuous_finset_sum Finset.univ (fun i _ =>
-              continuous_finset_sum Finset.univ (fun j _ =>
+            (continuous_finsetSum Finset.univ (fun i _ =>
+              continuous_finsetSum Finset.univ (fun j _ =>
                 (hMuCont i).mul (((hHvCont i j).pow 2).sub ((hHuCont i j).pow 2))))) +
       2 * lamOne * surf.eval
             (fun p => eigenfun p * (∑ i : Fin m, mu p i * (Hu p i i - Hv p i i)))
-            (hEigenfunCont.mul (continuous_finset_sum Finset.univ (fun i _ =>
+            (hEigenfunCont.mul (continuous_finsetSum Finset.univ (fun i _ =>
               (hMuCont i).mul ((hHuCont i i).sub (hHvCont i i)))))
 
 namespace TwoDomainThirdOrderMinimalModel
@@ -1078,10 +1084,10 @@ theorem focalTubeThreeJetTrace {m : ℕ} {Sigma : Type*}
         (∑ i : Fin m, ∑ j : Fin m, ((mdl.Hu p i j) ^ 2 + (mdl.Hv p i j) ^ 2)) +
           2 * (∑ i : Fin m, ((mdl.du p i) ^ 2 + (mdl.dv p i) ^ 2)) +
           2 * (mdl.lamOne * mdl.eigenfun p) ^ 2)
-      (((continuous_finset_sum Finset.univ (fun i _ =>
-          continuous_finset_sum Finset.univ (fun j _ =>
+      (((continuous_finsetSum Finset.univ (fun i _ =>
+          continuous_finsetSum Finset.univ (fun j _ =>
             ((mdl.hHuCont i j).pow 2).add ((mdl.hHvCont i j).pow 2)))).add
-        (continuous_const.mul (continuous_finset_sum Finset.univ (fun i _ =>
+        (continuous_const.mul (continuous_finsetSum Finset.univ (fun i _ =>
           ((mdl.hDuCont i).pow 2).add ((mdl.hDvCont i).pow 2))))).add
         (continuous_const.mul ((continuous_const.mul mdl.hEigenfunCont).pow 2))) ≤
       (telescopingTubeTraceConst m mdl.curvMax +
@@ -1096,7 +1102,7 @@ theorem focalTubeThreeJetTrace {m : ℕ} {Sigma : Type*}
 end TwoDomainThirdOrderMinimalModel
 
 /-- **Upgraded Two-Domain Third-Order Boundary Integral Inequality**
-(conditional on `TwoDomainThirdOrderMinimalModel`, upgrading Zhao `arXiv:2603.20890v1`, Lemma 4.6
+(conditional on `TwoDomainThirdOrderMinimalModel`, upgrading Zhao `arXiv:2603.20890v2`, Lemma 4.6
 simultaneously with `C_{tele}(m, Λ)`, adaptive three-jet Kato-Young `(m + 1 + 2 θ) / (m + 3)`, and
 `q_{var}(m) = (m - 2)² / (m (m - 1))`):
 For every `ε > 0` with `(25 / 4) ((m - 1) / m) Λ² ε² ≤ 1` and every `0 < θ ≤ 1`,
@@ -1576,15 +1582,15 @@ minimal hypersurfaces `Σ^m ⊂ S^{m+1}`. -/
 noncomputable def sharpenedGeneralMinimalEigenvalueBound (m : ℕ) (Amin Lam : ℝ) : ℝ :=
   sharpenedThirdOrderThetaEigenvalueBound m 1 Amin Lam
 
-/-- Y. Zhao's sharper pre-Cauchy-Schwarz lower bound (`arXiv:2603.20890v1`, Eq. 68). -/
-noncomputable def zhaoEqSixtyEightEigenvalueBound (m : ℕ) (Amin Lam : ℝ) : ℝ :=
+/-- Y. Zhao's sharper pre-Cauchy-Schwarz lower bound (`arXiv:2603.20890v2`, Eq. 68). -/
+noncomputable def zhaoEq68EigenvalueBound (m : ℕ) (Amin Lam : ℝ) : ℝ :=
   (m : ℝ) / 2 +
     (Real.sqrt ((m : ℝ) ^ 2 - 1) / (48 * Lam)) *
       (Real.sqrt ((39 * (m : ℝ)) / 4 + 15 * Amin ^ 2) -
         Real.sqrt (((m : ℝ) + 1) / (m : ℝ)) * Amin -
         ((m : ℝ) + 2) / Real.sqrt ((m : ℝ) + 1))
 
-/-- Y. Zhao's published Main Theorem 1.1 lower bound (`arXiv:2603.20890v1`, Theorem 1.1 / Eq. 69). -/
+/-- Y. Zhao's published Main Theorem 1.1 lower bound (`arXiv:2603.20890v2`, Theorem 1.1 / Eq. 69). -/
 noncomputable def zhaoMainTheoremEigenvalueBound (m : ℕ) (Amin Lam : ℝ) : ℝ :=
   (m : ℝ) / 2 +
     (Real.sqrt ((m : ℝ) ^ 2 - 1) / (48 * Lam)) *
@@ -2038,16 +2044,16 @@ theorem thirdOrder_general_minimal_eigenvalue_theorem {m : ℕ} {Sigma : Type*}
     (by norm_num : (0 : ℝ) < 1) (by norm_num : (1 : ℝ) ≤ 1)
 
 set_option maxHeartbeats 800000 in
-/-- **Simultaneous Universal Strict Improvement Over Both Y. Zhao (`arXiv:2603.20890v1`,
+/-- **Simultaneous Universal Strict Improvement Over Both Y. Zhao (`arXiv:2603.20890v2`,
 Theorem 1.1 & Eq. 68) and J. Yu (`arXiv:2606.10962v2`, June 2026, Theorem 1.2)**:
 For every dimension `m ≥ 2` and curvature bounds `0 ≤ A_{min} ≤ Λ` with `m ≤ Λ²`:
-1. `zhaoMainTheoremEigenvalueBound m A_{min} Λ ≤ zhaoEqSixtyEightEigenvalueBound m A_{min} Λ`,
-2. `zhaoEqSixtyEightEigenvalueBound m A_{min} Λ < sharpenedGeneralMinimalEigenvalueBound m A_{min} Λ`,
+1. `zhaoMainTheoremEigenvalueBound m A_{min} Λ ≤ zhaoEq68EigenvalueBound m A_{min} Λ`,
+2. `zhaoEq68EigenvalueBound m A_{min} Λ < sharpenedGeneralMinimalEigenvalueBound m A_{min} Λ`,
 3. `yuSecondOrderLowerBound m Λ < sharpenedGeneralMinimalEigenvalueBound m A_{min} Λ`. -/
 theorem sharpenedGeneralBound_strictly_improves_zhao_and_yu {m : ℕ} (hm : 2 ≤ m)
     {Amin Lam : ℝ} (hAmin : 0 ≤ Amin) (hAmin_le : Amin ≤ Lam) (hsimons : (m : ℝ) ≤ Lam ^ 2) :
-    zhaoMainTheoremEigenvalueBound m Amin Lam ≤ zhaoEqSixtyEightEigenvalueBound m Amin Lam ∧
-    zhaoEqSixtyEightEigenvalueBound m Amin Lam < sharpenedGeneralMinimalEigenvalueBound m Amin Lam ∧
+    zhaoMainTheoremEigenvalueBound m Amin Lam ≤ zhaoEq68EigenvalueBound m Amin Lam ∧
+    zhaoEq68EigenvalueBound m Amin Lam < sharpenedGeneralMinimalEigenvalueBound m Amin Lam ∧
     yuSecondOrderLowerBound m Lam < sharpenedGeneralMinimalEigenvalueBound m Amin Lam := by
   have hmR : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
   have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
@@ -2061,10 +2067,10 @@ theorem sharpenedGeneralBound_strictly_improves_zhao_and_yu {m : ℕ} (hm : 2 �
     calc
       Real.sqrt (m : ℝ) ≤ Real.sqrt (Lam ^ 2) := Real.sqrt_le_sqrt hsimons
       _ = Lam := Real.sqrt_sq (le_of_lt hLam_pos)
-  -- Part 1: zhaoMainTheoremEigenvalueBound ≤ zhaoEqSixtyEightEigenvalueBound.
+  -- Part 1: zhaoMainTheoremEigenvalueBound ≤ zhaoEq68EigenvalueBound.
   have hzhao_cs :
-      zhaoMainTheoremEigenvalueBound m Amin Lam ≤ zhaoEqSixtyEightEigenvalueBound m Amin Lam := by
-    unfold zhaoMainTheoremEigenvalueBound zhaoEqSixtyEightEigenvalueBound
+      zhaoMainTheoremEigenvalueBound m Amin Lam ≤ zhaoEq68EigenvalueBound m Amin Lam := by
+    unfold zhaoMainTheoremEigenvalueBound zhaoEq68EigenvalueBound
     have hid :
         (11 / 100 : ℝ) * (15 * Amin ^ 2 + (39 * (m : ℝ)) / 4) -
             (Amin + (13 / 20 : ℝ) * Real.sqrt (m : ℝ)) ^ 2 =
@@ -2123,7 +2129,7 @@ theorem sharpenedGeneralBound_strictly_improves_zhao_and_yu {m : ℕ} (hm : 2 �
       linarith
     have hpref_nn : 0 ≤ Real.sqrt ((m : ℝ) ^ 2 - 1) / (48 * Lam) := by positivity
     nlinarith [mul_le_mul_of_nonneg_left hbr_le hpref_nn]
-  -- Part 2: zhaoEqSixtyEightEigenvalueBound < sharpenedGeneralMinimalEigenvalueBound!
+  -- Part 2: zhaoEq68EigenvalueBound < sharpenedGeneralMinimalEigenvalueBound!
   set etaMin := generalMinimalEtaAtMin m Amin Lam
   have heta_gt_zhao :
       (1 / 4 : ℝ) * (Real.sqrt ((39 * (m : ℝ)) / 4 + 15 * Amin ^ 2) -
@@ -2338,10 +2344,10 @@ theorem sharpenedGeneralBound_strictly_improves_zhao_and_yu {m : ℕ} (hm : 2 �
     rw [hth1]
     simp only [div_one, sub_self, mul_zero, zero_mul, add_zero, mul_one]
   have hstrict_zhao :
-      zhaoEqSixtyEightEigenvalueBound m Amin Lam <
+      zhaoEq68EigenvalueBound m Amin Lam <
         sharpenedGeneralMinimalEigenvalueBound m Amin Lam := by
     rw [hsharp_eq]
-    unfold zhaoEqSixtyEightEigenvalueBound
+    unfold zhaoEq68EigenvalueBound
     set Zbr :=
       Real.sqrt ((39 * (m : ℝ)) / 4 + 15 * Amin ^ 2) -
         Real.sqrt (((m : ℝ) + 1) / (m : ℝ)) * Amin -
@@ -2508,7 +2514,7 @@ theorem sharpenedGeneralBound_strictly_improves_zhao_and_yu {m : ℕ} (hm : 2 �
 
 /-- Explicit dimension-only gap coefficient `c_m^⋆` for closed embedded minimal hypersurfaces
 `Σ^m ⊂ S^{m+1}` of constant second fundamental form norm `|A| ≥ √m` (advancing Zhao's Open Problem,
-`arXiv:2603.20890v1`, lines 140-146), obtained via zero-calculus concave/convex endpoint bounds in
+`arXiv:2603.20890v2`, lines 140-146), obtained via zero-calculus concave/convex endpoint bounds in
 `u = m / |A|² ∈ (0, 1]` at `θ = 3 / 4`, `ε = 1 / (4 |A|)`. -/
 noncomputable def sharpenedChernConstantCurvCoeff (m : ℕ) : ℝ :=
   let am := (39 * (m : ℝ) + 25) / (64 * (m : ℝ))
@@ -2528,7 +2534,7 @@ noncomputable def sharpenedChernConstantCurvCoeff (m : ℕ) : ℝ :=
   min gzero gone / (2 * denMax)
 
 /-- Y. Zhao's constant-`|A|` normalized dimension-only gap coefficient `(λ₁ - m / 2) / m`
-(`arXiv:2603.20890v1`, Theorem 1.2):
+(`arXiv:2603.20890v2`, Theorem 1.2):
 `(√(m² - 1) / (48 m)) * (10 / √11 - √((m + 1) / m))`. -/
 noncomputable def zhaoConstantCurvChernCoeff (m : ℕ) : ℝ :=
   (Real.sqrt ((m : ℝ) ^ 2 - 1) / (48 * (m : ℝ))) *
@@ -2539,8 +2545,8 @@ set_option maxHeartbeats 800000 in
 For every `TwoDomainThirdOrderMinimalModel m Sigma` with constant `|A|` (`curvMin = curvMax`),
 `((1 / 2 : ℝ) + sharpenedChernConstantCurvCoeff m) * (m : ℝ) ≤ λ₁` uniformly across all
 `|A| ≥ √m` (sharpening Y. Zhao's local third-order Bochner-Reilly method bound
-`arXiv:2603.20890v1`, Theorem 1.2 within `TwoDomainThirdOrderMinimalModel`; note that in the
-geometric constant scalar curvature / constant-`|A|²` setting, X. Chen `arXiv:2611.26893v2`
+`arXiv:2603.20890v2`, Theorem 1.2 within `TwoDomainThirdOrderMinimalModel`; note that in the
+geometric constant scalar curvature / constant-`|A|²` setting, Ruihan Chen `arXiv:2611.26893v2`
 reports the full eigenvalue `λ₁ = m` via spherical single-layer potentials and heat-kernel
 comparison). -/
 theorem thirdOrder_constantCurvature_chern_gap_theorem {m : ℕ} {Sigma : Type*}
@@ -3152,7 +3158,7 @@ noncomputable def sharpenedConstantCurvEnergyConst (m : ℕ) : ℝ :=
       ((((m : ℝ) + 1) * ((m : ℝ) + 4)) / ((m : ℝ) + 3)))) /
   (1 - (2 * (m : ℝ) ^ 2 - 4 * (m : ℝ) + 3) / (9 * ((m : ℝ) - 1) ^ 2))
 
-/-- Y. Zhao's constant-`|A|` Dirichlet-energy constant `E(m)` (`arXiv:2603.20890v1`, Lemma 5.1 &
+/-- Y. Zhao's constant-`|A|` Dirichlet-energy constant `E(m)` (`arXiv:2603.20890v2`, Lemma 5.1 &
 Theorem 1.4):
 `(9 √(m (m - 1)) + (8 (m + 1) √m) / (5 √(m - 1))) / (1 - 4 (2 m² - 3 m + 2) / (25 (m - 1)²))`. -/
 noncomputable def zhaoConstantCurvEnergyConst (m : ℕ) : ℝ :=
@@ -3430,7 +3436,7 @@ theorem thirdOrder_constantCurvature_steklov_energy_and_volume_bound {m : ℕ} {
   linarith
 
 /-- **Universal Strict Improvement Over Zhao's Constant-`|A|` Energy & Volume Constant**
-(`arXiv:2603.20890v1`, Lemma 5.1 & Theorem 1.4):
+(`arXiv:2603.20890v2`, Lemma 5.1 & Theorem 1.4):
 For every dimension `m ≥ 2`,
 `0 < sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m`. -/
 theorem sharpenedConstantCurvEnergyConst_lt_zhaoConstantCurvEnergyConst {m : ℕ} (hm : 2 ≤ m) :

@@ -19,7 +19,7 @@ hypersurfaces `Σ^m ⊂ S^{m+1}` (advancing **Yau's First Eigenvalue Conjecture*
      differential operator `-χ'(r) + χ(r) H_{Σ^r}` telescopes algebraically to the closed-form
      constant `C_{tele}(m, Λ)`, proving the radial trace inequality
      `Φ(0) ≤ C_{tele}(m, Λ) I_Φ + I_G` and establishing universal strict improvement
-     `C_{tele}(m, Λ) < 2 √(m / (m - 1)) Λ` over Y. Zhao (`arXiv:2603.20890v1`, Proposition 2.2)
+     `C_{tele}(m, Λ) < 2 √(m / (m - 1)) Λ` over Y. Zhao (`arXiv:2603.20890v2`, Proposition 2.2)
      across every dimension `m ≥ 2` and every `Λ ≥ √m`.
 3. **Sharpened second-order Reilly-Bochner-Kato-Riccati eigenvalue bounds & `O(m² / Λ²)` barrier**:
    - Combines the two-jet harmonic Kato factor `(m + 1) / m` with pointwise coarea Cauchy-Schwarz
@@ -32,9 +32,10 @@ hypersurfaces `Σ^m ⊂ S^{m+1}` (advancing **Yau's First Eigenvalue Conjecture*
    - Proves via explicit smooth boundary-layer witnesses `η_Λ(t) = exp(-2 Λ t)` (for the
      constant-coefficient homogeneous tube ODE `η'' + 2 Λ η' = 0`) and the polynomial focal-horizon
      witness `η(t) = 1 - t / d₀` (satisfying the full variable-coefficient Riccati inequality
-     `hRiccatiOde` across `[0, d₀]` with `d₀ ≤ 1 / κ_⋆`) that both constant-coefficient and
-     variable-coefficient Riccati second-order Reilly-Bochner focal-tube methods are fundamentally
-     capped at `λ_1 - m / 2 = O(m² / Λ²)` as `Λ → ∞`.
+     `hRiccatiOde` across `[0, d₀]` with `d₀ ≤ 1 / κ_⋆`) that the one-dimensional ODE models
+     (`SecondOrderReillyTubeModel` paired with either the constant-coefficient or variable-coefficient
+     Riccati tube differential inequality) cannot yield a lower bound exceeding
+     `λ_1 - m / 2 = O(m² / Λ²)` as `Λ → ∞`.
 -/
 
 set_option autoImplicit false
@@ -331,7 +332,7 @@ noncomputable def telescopingTubeTraceConst (m : ℕ) (Lam : ℝ) : ℝ :=
   (Real.sqrt (1 + (focalMaxCurv m Lam) ^ 2) * (1 + tubeRiccatiExponent m Lam)) /
     telescopingWeightDenom (tubeRiccatiExponent m Lam) (tubeTelescopingRate m Lam)
 
-/-- Zhao's focal-tube trace constant `2 * √(m / (m - 1)) * Λ` (`arXiv:2603.20890v1`, Prop. 2.2). -/
+/-- Zhao's focal-tube trace constant `2 * √(m / (m - 1)) * Λ` (`arXiv:2603.20890v2`, Prop. 2.2). -/
 noncomputable def zhaoTubeTraceConst (m : ℕ) (Lam : ℝ) : ℝ :=
   2 * Real.sqrt ((m : ℝ) / ((m : ℝ) - 1)) * Lam
 

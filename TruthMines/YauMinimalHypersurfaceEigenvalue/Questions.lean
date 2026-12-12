@@ -1,56 +1,78 @@
 import TruthMines.Frontier
-import TruthMines.YauMinimalHypersurfaceEigenvalue.ThirdOrderBochnerAndChernGapBounds
-import Mathlib.Topology.Connected.Basic
+import TruthMines.YauMinimalHypersurfaceEigenvalue.AsymmetricSpectralPinchingAndCliffordRigidity
 
 /-!
 # Named Questions and Frontier for Yau's First Eigenvalue Conjecture on Minimal Hypersurfaces
 
 Registers the general open **Yau First Eigenvalue Conjecture** (S.-T. Yau 1982, Problem 100:
-`λ₁(Σ^m) = m` for every closed connected embedded minimal hypersurface `Σ^m ⊂ S^{m+1}`) together
-with five pure-kernel settled propositions separating unconditional algebraic/radial-trace advances
-from conditional PDE-model bounds, in relation to H. I. Choi and A. N. Wang (*J. Diff. Geom.* 18,
-1983), J. Duncan, Y. Sire, and J. Spruck (*IMRN* 2024), A. Jiménez, C. Tapia Chinchay, and H. Zhou
-(*Rev. Mat. Iberoam.* 42, 2026), Y. Zhao (`arXiv:2603.20890v2`, March 2026), J. Yu
-(`arXiv:2606.10962v2`, June 2026), Ruihan Chen (`arXiv:2611.26893v2`), and C. Zeng
-(`arXiv:2508.06123`, unverified claimed general resolution):
+`λ₁(Σ^m) = m` for every closed connected embedded minimal hypersurface `Σ^m ⊂ S^{m+1}`) as the sole
+`@[open_question]` declaration, together with seven pure-kernel settled propositions spanning
+unconditional asymmetric 3-vector Rayleigh-Bochner-Weingarten pinching on
+`EmbeddedMinimalSphereHypersurface m`, concrete Clifford hypersurface `Σ_{1, m-1}` realizations of
+all focal-tube/third-order models across every dimension `m ≥ 2`, telescoping focal-tube radial
+traces, harmonic two-jet/three-jet Kato algebra, and conditional two-domain Bochner-Reilly bounds,
+in relation to H. I. Choi and A. N. Wang (*J. Diff. Geom.* 18, 1983), J. Duncan, Y. Sire, and
+J. Spruck (*IMRN* 2024), A. Jiménez, C. Tapia Chinchay, and H. Zhou (*Rev. Mat. Iberoam.* 42, 2026),
+Y. Zhao (`arXiv:2603.20890v2`, March 2026), J. Yu (`arXiv:2606.10962v2`, June 2026), Ruihan Chen
+(`arXiv:2611.26893v2`, December 2026), and Lingzhong Zeng (`arXiv:2508.06123v1`, August 2025):
 
-* **Open frontier conjecture**:
+* **Open frontier conjecture (`@[open_question]`)**:
   - `YauMinimalHypersurfaceFirstEigenvalueConjecture`: Yau's 1982 First Eigenvalue Conjecture
     `λ₁(Σ^m) = m` across **general** (variable-`|A|`) closed connected embedded `C²` minimal
-    hypersurfaces `Σ^m ⊂ S^{m+1}`. Note that by the Gauss equation `R = m (m - 1) - |A|²` for
-    minimal hypersurfaces in `S^{m+1}`, constant `|A|²` is equivalent to constant scalar curvature,
-    for which Ruihan Chen (`arXiv:2611.26893v2`) reports `λ₁(Σ^m) = m` via spherical single-layer
-    potentials and heat-kernel bounds; accordingly, the constant-`|A|` eigenvalue case is not
-    presented as open here. (Zeng's `arXiv:2508.06123` claims a general proof whose status remains
-    unverified in the literature.)
-* **Settled unconditional advances, conditional PDE-model bounds, and methodological barriers**:
-  - `TelescopingFocalTubeTraceImprovementOverZhao` (**unconditional**): degree-four telescoping
-    focal-tube radial trace theorem `Φ(0) ≤ C_{tele}(m, Λ) I_Φ(d₀) + I_G(d₀)` with exact envelope
-    `C_{tele}(m, Λ) ≤ sharpTelescopingSlope m * Λ < (45 / 53) * zhaoTubeTraceConst m Λ`, strictly
-    improving Y. Zhao (`arXiv:2603.20890v1`, Proposition 2.2) across all `m ≥ 2`, `Λ ≥ √m`.
-  - `SharpenedSecondOrderReillyKatoImprovementOverYu` (**conditional on `SecondOrderReillyTubeModel`
-    + unconditional algebraic improvement**): slicewise `(m + 1)`-dimensional harmonic two-jet Kato
-    ODE bounds strictly improving J. Yu (`arXiv:2606.10962v2`, Theorem 1.2) for all `m ≥ 2`, `Λ ≥ 0`.
-  - `SecondOrderReillyKatoQuadraticCurvatureBarrier` (**unconditional ODE barrier for both
-    constant-coefficient and variable-coefficient Riccati hypotheses**): explicit smooth exponential
-    witnesses (`η'' + 2 Λ η' = 0`, `λ₁ = m / 2 + m (m + 1) / (8 Λ²)`) and polynomial focal-horizon
-    witnesses (`η(t) = 1 - t / d₀`, meeting the full variable-coefficient Riccati inequality
-    `hRiccatiOde` on `(0, d₀)` with `λ₁ ≤ m / 2 + m² (m + 1) / (6 (m - 1) Λ²)`).
-  - `SimultaneousThirdOrderEigenvalueImprovementOverZhaoAndYu` (**conditional on
-    `TwoDomainThirdOrderMinimalModel` with continuous-function `SurfaceIntegralFunctional` and
-    derived focal-tube + three-jet trace bridge, paired with unconditional closed-form strict
-    domination**): proves `sharpenedGeneralMinimalEigenvalueBound m |A|_{min} Λ ≤ λ₁` conditionally
-    on the model and proves unconditionally that `sharpenedGeneralMinimalEigenvalueBound` strictly
-    exceeds Zhao's Theorem 1.1, Zhao's Eq. (68), and Yu's Theorem 1.2 for all `m ≥ 2`,
-    `0 ≤ |A|_{min} ≤ Λ`, `m ≤ Λ²`.
-  - `SharpenedConstantCurvatureChernGapAndSteklovBound` (**conditional Bochner-Reilly method and
-    Steklov ratio bound + unconditional constant comparisons**): within `TwoDomainThirdOrderMinimalModel`
-    with constant `|A|`, sharpens Zhao's local third-order Bochner-Reilly method coefficient from
-    `c_{Zhao}(m) < 211 / 5000` to `c_m^⋆ > 71 / 1000` (`c_4^⋆ > 3 / 40`, distinct from Chen's
-    non-local single-layer potential resolution `λ₁ = m` in `arXiv:2611.26893v2`) and improves
-    Zhao's constant-`|A|` Dirichlet-to-Neumann / Steklov energy and volume constant
-    `0 < sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m` (`arXiv:2603.20890v1`,
-    Lemma 5.1 & Theorem 1.4).
+    hypersurfaces `Σ^m ⊂ S^{m+1}`.
+    *Literature status notes*:
+    1. Under constant scalar curvature `R = m (m - 1) - |A|²` (equivalently constant `|A|²` by the
+       Gauss equation), Ruihan Chen (`arXiv:2611.26893v2`, Dec 4, 2026) proves `λ₁(Σ^m) = m` via
+       spherical single-layer potentials and heat-kernel bounds, and in Section 7 (Proposition 7.1)
+       establishes variable-`|A|` pinching under the symmetric operator-norm bound
+       `2 max_Σ ‖A‖_op² ≤ m`.
+    2. Lingzhong Zeng (`arXiv:2508.06123v1`, Aug 8, 2025) is **not** accepted as a resolution of
+       Yau's conjecture: in §8.2 (proof of Theorem 1.1), Zeng computes the Rayleigh-quotient limit
+       `lim_{β → ∞} R[u_β] = R[x_i] = n` of a specific test family and invalidly equates the
+       Rayleigh quotient `R[u*] = n` of a single function with the global variational infimum
+       `λ₁ = inf R` (which yields only Takahashi's upper bound `λ₁ ≤ n`); moreover, in §9.1 (Remark
+       after Theorem 9.1), Zeng asserts that `λ₁(Σ^n) = n` forces `|A| ≡ 0` (total geodesicity),
+       which is directly refuted for every `m ≥ 2` by the Clifford minimal hypersurface
+       `Σ_{1, m-1} ⊂ S^{m+1}` (`zeng_rigidity_claim_refuted_by_clifford`, where `λ₁ = m` while
+       `|A|² ≡ m ≥ 2 > 0`).
+* **Settled unconditional advances, concrete Clifford realizations, conditional PDE-model bounds,
+  and methodological barriers**:
+  1. `AsymmetricRayleighWeingartenPinchingAndCliffordInclusion` (**unconditional advance over
+     Ruihan Chen `arXiv:2611.26893v2`, Section 7 Proposition 7.1, directly on
+     `EmbeddedMinimalSphereHypersurface m` & `SmoothMinimalHypersurfaceSpectralGeometry m`**):
+     replaces Chen's 2-vector trial field `∇_Σ f - a f X` with a centered 3-vector trial field
+     `U = ∇_Σ f - a (f X) - b (f ν - c_ν)` (`c_ν = (1 / Vol(Σ)) ∫_Σ f ν`), proves all Gauss-Weingarten,
+     Clairaut-Codazzi, and Bochner tangential-divergence identities from first-principles `HasDerivAt`
+     calculus (assuming only `∫_Σ div_Σ W = 0` and scalar Rayleigh-Ritz `λ₁ ∫_Σ u² ≤ ∫_Σ |∇_Σ u|²`),
+     reduces the symmetric penalty `2 max(km², kp²)` to `asymmetricRWBound m λ km kp` (an eightfold
+     gain `(1 / 4) kp²` at `km = 0`), places **every** Clifford principal-curvature profile
+     `Σ_{p, m-p}` (`1 ≤ p ≤ m - 1`, `m ≥ 3`) strictly inside the variable-curvature Yau pinching
+     domain (whereas Chen's `2 max(km², kp²) ≤ m` fails on `p = 1`), and improves higher-eigenvalue
+     lower bounds on `Σ_{1, m-1}`-pinched hypersurfaces from Chen's constant `4` to linear growth
+     `λ ≥ (3 / 2) m + 1` (and `≥ (7 m² - 4 m - 4) / (4 (m - 1))` on `V_X^⊥ ∩ V_ν^⊥`).
+  2. `CliffordMinimalHypersurfaceModelsAndZengCounterexample` (**unconditional concrete `C²`/`C³`
+     geometry & non-vacuity across all `m ≥ 2`**): constructs `cliffordMinimalHypersurface m hm`
+     (`Σ_{1, m-1} ⊂ S^{m+1}`), proves `|A|² ≡ m > 0` (refuting Zeng `arXiv:2508.06123v1` §9.1 Remark),
+     proves non-vacuity of `SecondOrderReillyTubeModel m`,
+     `FocalTubeTwoDomainThreeJetSliceProfile m`, and `TwoDomainThirdOrderMinimalModel m`, and
+     verifies `sharpenedGeneralMinimalEigenvalueBound` on the Clifford instance.
+  3. `TelescopingFocalTubeTraceImprovementOverZhao` (**unconditional**): degree-four telescoping
+     focal-tube radial trace theorem `< (45 / 53) * zhaoTubeTraceConst m Λ` over Y. Zhao
+     (`arXiv:2603.20890v2`, Proposition 2.2).
+  4. `SharpenedSecondOrderReillyKatoImprovementOverYu` (**conditional on `SecondOrderReillyTubeModel`
+     + unconditional algebraic improvement**): strictly improves J. Yu (`arXiv:2606.10962v2`,
+     Theorem 1.2) by at least `9 (m + 1) / (8 m) > 1` on `λ₁ - m / 2`.
+  5. `SecondOrderReillyKatoQuadraticCurvatureBarrier` (**unconditional 1D ODE barriers**): sharp
+     `O(m² / Λ²)` exponential and polynomial focal-horizon witnesses for both constant-coefficient
+     and variable-coefficient Riccati hypotheses in `SecondOrderReillyTubeModel`.
+  6. `SimultaneousThirdOrderEigenvalueImprovementOverZhaoAndYu` (**conditional on
+     `TwoDomainThirdOrderMinimalModel` + unconditional closed-form domination**): simultaneously
+     improves Zhao's Theorem 1.1, Zhao's Eq. (68) (`zhaoEq68EigenvalueBound`), and Yu's Theorem 1.2.
+  7. `SharpenedConstantCurvatureChernGapAndSteklovBound` (**conditional local Bochner-Reilly &
+     Steklov bounds + unconditional constant comparisons**): sharpens Zhao's local third-order
+     Bochner-Reilly constant to `c_m^⋆ > 71 / 1000` (`c_4^⋆ > 3 / 40`) and Steklov energy constant
+     `0 < sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m` (`arXiv:2603.20890v2`,
+     Theorem 1.2, Lemma 5.1 & Theorem 1.4).
 -/
 
 set_option autoImplicit false
@@ -59,135 +81,7 @@ namespace TruthMines.YauMinimalHypersurfaceEigenvalue
 
 open scoped BigOperators
 
-/-! ## Section: Coordinate-Exact `C²` Embedded Minimal Hypersurfaces in `S^{m+1} ⊂ ℝ^{m+2}` -/
-
-/-- Twice continuously differentiable ambient real-valued function on `ℝ^d = Fin d → ℝ` specified
-by its value, continuous Euclidean gradient, and continuous symmetric Euclidean Hessian via first-
-and second-order directional `HasDerivAt` along all affine lines. -/
-structure TwiceDiffAmbientFunction (d : ℕ) where
-  val : (Fin d → ℝ) → ℝ
-  grad : (Fin d → ℝ) → Fin d → ℝ
-  hess : (Fin d → ℝ) → Fin d → Fin d → ℝ
-  grad_continuous : Continuous grad
-  hess_continuous : Continuous hess
-  hess_symm : ∀ (x : Fin d → ℝ) (i j : Fin d), hess x i j = hess x j i
-  hasDerivAt_val : ∀ (x v : Fin d → ℝ),
-    HasDerivAt (fun t : ℝ => val (fun i => x i + t * v i))
-      (∑ i : Fin d, grad x i * v i) 0
-  hasDerivAt_grad : ∀ (x v : Fin d → ℝ) (i : Fin d),
-    HasDerivAt (fun t : ℝ => grad (fun j => x j + t * v j) i)
-      (∑ j : Fin d, hess x i j * v j) 0
-
-/-- Tangential spherical gradient `(∇^{S} Φ)(x) = ∇Φ(x) - ⟨∇Φ(x), x⟩ x` on `S^{d-1} ⊂ ℝ^d`. -/
-def sphereGradientVec {d : ℕ} (Phi : TwiceDiffAmbientFunction d) (x : Fin d → ℝ) (i : Fin d) : ℝ :=
-  Phi.grad x i - (∑ j : Fin d, Phi.grad x j * x j) * x i
-
-/-- Unit normal vector `n(x) = ∇^{S} Φ(x) / ‖∇^{S} Φ(x)‖` to `{Φ = 0} ⊂ S^{d-1}` in `T_x S^{d-1}`. -/
-noncomputable def sphereUnitNormalVec {d : ℕ}
-    (Phi : TwiceDiffAmbientFunction d) (x : Fin d → ℝ) (i : Fin d) : ℝ :=
-  sphereGradientVec Phi x i / Real.sqrt (vecNormSq (sphereGradientVec Phi x))
-
-/-- Orthogonal projector `(P_x)_{ij} = δ_{ij} - x_i x_j - n_i(x) n_j(x)` from `ℝ^d` onto `T_x Σ`. -/
-noncomputable def tangentialProjectorEntry {d : ℕ}
-    (Phi : TwiceDiffAmbientFunction d) (x : Fin d → ℝ) (i j : Fin d) : ℝ :=
-  (if i = j then (1 : ℝ) else 0) -
-    x i * x j -
-    sphereUnitNormalVec Phi x i * sphereUnitNormalVec Phi x j
-
-/-- Ambient matrix representation `A_{ij}(x)` of the second fundamental form of `{Φ = 0} ⊂ S^{m+1}`
-(extended by zero on `span{x, n(x)}`):
-`A_{ij}(x) = (-(P_x (D²Φ(x)) P_x)_{ij} + ⟨∇Φ(x), x⟩ (P_x)_{ij}) / ‖∇^{S} Φ(x)‖`. -/
-noncomputable def shapeOperatorEntry {m : ℕ}
-    (Phi : TwiceDiffAmbientFunction (m + 2)) (x : Fin (m + 2) → ℝ)
-    (i j : Fin (m + 2)) : ℝ :=
-  (-(∑ k : Fin (m + 2), ∑ l : Fin (m + 2),
-      tangentialProjectorEntry Phi x i k * Phi.hess x k l *
-        tangentialProjectorEntry Phi x l j) +
-    (∑ k : Fin (m + 2), Phi.grad x k * x k) * tangentialProjectorEntry Phi x i j) /
-  Real.sqrt (vecNormSq (sphereGradientVec Phi x))
-
-/-- Squared norm `|A(x)|² = ∑_{i,j} A_{ij}(x)²` of the second fundamental form on `Σ^m ⊂ S^{m+1}`. -/
-noncomputable def shapeOperatorFrobSq {m : ℕ}
-    (Phi : TwiceDiffAmbientFunction (m + 2)) (x : Fin (m + 2) → ℝ) : ℝ :=
-  ∑ i : Fin (m + 2), ∑ j : Fin (m + 2), (shapeOperatorEntry Phi x i j) ^ 2
-
-/-- Scaled mean curvature `‖∇^{S} Φ(x)‖ * H_Σ(x)` of `{Φ = 0} ⊂ S^{m+1}`:
-`-(tr D²Φ(x) - D²Φ(x)(x, x) - D²Φ(x)(n(x), n(x))) + m ⟨∇Φ(x), x⟩`. -/
-noncomputable def scaledMeanCurvatureExpr {m : ℕ}
-    (Phi : TwiceDiffAmbientFunction (m + 2)) (x : Fin (m + 2) → ℝ) : ℝ :=
-  -((∑ i : Fin (m + 2), Phi.hess x i i) -
-      (∑ i : Fin (m + 2), ∑ j : Fin (m + 2), x i * Phi.hess x i j * x j) -
-      (∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
-        sphereUnitNormalVec Phi x i * Phi.hess x i j * sphereUnitNormalVec Phi x j)) +
-    (m : ℝ) * (∑ i : Fin (m + 2), Phi.grad x i * x i)
-
-/-- Intrinsic Laplace-Beltrami operator `(Δ_Σ (f|_Σ))(x)` of an ambient `C²` function `f` restricted
-to a minimal hypersurface `Σ^m = {x ∈ S^{m+1} | Φ(x) = 0}` (`H_Σ(x) = 0`):
-`(tr D²f(x) - D²f(x)(x, x) - D²f(x)(n(x), n(x))) - m ⟨∇f(x), x⟩`. -/
-noncomputable def minimalSurfaceLaplaceBeltrami {m : ℕ}
-    (Phi f : TwiceDiffAmbientFunction (m + 2)) (x : Fin (m + 2) → ℝ) : ℝ :=
-  ((∑ i : Fin (m + 2), f.hess x i i) -
-    (∑ i : Fin (m + 2), ∑ j : Fin (m + 2), x i * f.hess x i j * x j) -
-    (∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
-      sphereUnitNormalVec Phi x i * f.hess x i j * sphereUnitNormalVec Phi x j)) -
-  (m : ℝ) * (∑ i : Fin (m + 2), f.grad x i * x i)
-
-/-- Closed connected embedded `C²` minimal hypersurface `Σ^m = {x ∈ S^{m+1} | Φ(x) = 0} ⊂ S^{m+1}`
-(automatically real-analytic `C^∞` and compact, since `S^{m+1}` is compact and `Φ` is continuous). -/
-structure EmbeddedMinimalSphereHypersurface (m : ℕ) where
-  Phi : TwiceDiffAmbientFunction (m + 2)
-  hDim : 2 ≤ m
-  hConnected : IsConnected {x : Fin (m + 2) → ℝ | vecNormSq x = 1 ∧ Phi.val x = 0}
-  hRegular : ∀ x : Fin (m + 2) → ℝ,
-    vecNormSq x = 1 → Phi.val x = 0 → 0 < vecNormSq (sphereGradientVec Phi x)
-  hMinimal : ∀ x : Fin (m + 2) → ℝ,
-    vecNormSq x = 1 → Phi.val x = 0 → scaledMeanCurvatureExpr Phi x = 0
-
-/-- Coordinate linear function `x ↦ x_a` on `ℝ^d` as a `TwiceDiffAmbientFunction d`. -/
-def ambientCoordFunction {d : ℕ} (a : Fin d) : TwiceDiffAmbientFunction d where
-  val := fun x => x a
-  grad := fun _ i => if i = a then 1 else 0
-  hess := fun _ _ _ => 0
-  grad_continuous := continuous_const
-  hess_continuous := continuous_const
-  hess_symm := fun _ _ _ => rfl
-  hasDerivAt_val := fun x v => by
-    have hlin : HasDerivAt (fun t : ℝ => x a + t * v a) (v a) 0 := by
-      have hm := (hasDerivAt_id' (0 : ℝ)).mul_const (v a)
-      exact ((hasDerivAt_const (0 : ℝ) (x a)).add hm).congr_deriv (by ring)
-    have hsum : (∑ i : Fin d, (if i = a then (1 : ℝ) else 0) * v i) = v a := by
-      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ a)]
-      have hoff : ∑ i ∈ Finset.univ.erase a, (if i = a then (1 : ℝ) else 0) * v i = 0 := by
-        refine Finset.sum_eq_zero (fun i hi => ?_)
-        simp [Finset.ne_of_mem_erase hi]
-      rw [hoff, add_zero]; simp
-    rw [hsum]
-    exact hlin
-  hasDerivAt_grad := fun _ _ _ => by
-    simp only [zero_mul, Finset.sum_const_zero]
-    exact hasDerivAt_const (0 : ℝ) _
-
-/-- **Takahashi Coordinate Eigenvalue Verification**:
-For any defining function `Phi` and coordinate `a : Fin (m + 2)`, the ambient coordinate function
-`f_a(x) = x_a` satisfies `Δ_Σ f_a(x) + m f_a(x) = 0` identically, confirming the exact sign and
-normalization `λ = m` of `minimalSurfaceLaplaceBeltrami`. -/
-theorem takahashi_coordinate_eigenvalue_identity {m : ℕ}
-    (Phi : TwiceDiffAmbientFunction (m + 2)) (a : Fin (m + 2)) (x : Fin (m + 2) → ℝ) :
-    minimalSurfaceLaplaceBeltrami Phi (ambientCoordFunction a) x +
-      (m : ℝ) * (ambientCoordFunction a).val x = 0 := by
-  unfold minimalSurfaceLaplaceBeltrami ambientCoordFunction
-  dsimp only
-  simp only [mul_zero, zero_mul, Finset.sum_const_zero, sub_zero, zero_sub]
-  have hsum : (∑ i : Fin (m + 2), (if i = a then (1 : ℝ) else 0) * x i) = x a := by
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ a)]
-    have hoff : ∑ i ∈ Finset.univ.erase a, (if i = a then (1 : ℝ) else 0) * x i = 0 := by
-      refine Finset.sum_eq_zero (fun i hi => ?_)
-      simp [Finset.ne_of_mem_erase hi]
-    rw [hoff, add_zero]; simp
-  rw [hsum]
-  ring
-
-/-! ## Section: Open Frontier Conjecture -/
+/-! ## Section 1: Open Frontier Conjecture -/
 
 /-- **Yau's First Eigenvalue Conjecture (S.-T. Yau 1982, Problem 100)**:
 For every dimension `m ≥ 2` and every general (variable-`|A|`) closed connected embedded minimal
@@ -195,9 +89,9 @@ hypersurface `Σ^m ⊂ S^{m+1}` (`S : EmbeddedMinimalSphereHypersurface m`), eve
 eigenfunction `f` on `Σ^m` (`Δ_Σ f + λ f = 0` on `Σ^m` with `λ > 0`) satisfies `(m : ℝ) ≤ λ`
 (so that together with `takahashi_coordinate_eigenvalue_identity`, `λ₁(Σ^m) = m`).
 Note: under constant scalar curvature `R = m (m - 1) - |A|²` (equivalently constant `|A|²`),
-X. Chen (`arXiv:2611.26893v2`) reports `λ₁(Σ^m) = m`; the general variable-`|A|` conjecture
+Ruihan Chen (`arXiv:2611.26893v2`) proves `λ₁(Σ^m) = m`; the general variable-`|A|` conjecture
 remains open. -/
-@[open_question, search_keys "Yau first eigenvalue conjecture" "embedded minimal hypersurface unit sphere" "2603.20890" "2606.10962" "Choi Wang minimal hypersurface"]
+@[open_question, search_keys "Yau first eigenvalue conjecture" "embedded minimal hypersurface unit sphere" "2603.20890" "2606.10962" "2611.26893" "Choi Wang minimal hypersurface"]
 def YauMinimalHypersurfaceFirstEigenvalueConjecture : Prop :=
   ∀ (m : ℕ) (S : EmbeddedMinimalSphereHypersurface m)
     (f : TwiceDiffAmbientFunction (m + 2)) (lam : ℝ),
@@ -210,16 +104,148 @@ def YauMinimalHypersurfaceFirstEigenvalueConjecture : Prop :=
       minimalSurfaceLaplaceBeltrami S.Phi f x + lam * f.val x = 0) →
     (m : ℝ) ≤ lam
 
-/-! ## Section: Settled Pure-Kernel Advances and Methodological Barriers -/
+/-! ## Section 2: Settled Pure-Kernel Advances, Concrete Models, and Methodological Barriers -/
+
+/-- **Unconditional Asymmetric 3-Vector Rayleigh-Bochner-Weingarten Pinching, Strict Domination Over
+Ruihan Chen (`arXiv:2611.26893v2`, Section 7 Proposition 7.1), Full Clifford Profile Inclusion, and
+Linear Higher-Eigenvalue Growth**:
+1. Strict domination over Chen's symmetric penalty `2 max(km², kp²)` whenever `km ≠ kp`, with
+   eightfold one-sided reduction `asymmetricRWBound m λ 0 kp = (1 / 4) kp²`.
+2. Unconditional pointwise tangential-divergence differential inequality directly on
+   `S : EmbeddedMinimalSphereHypersurface m` (zero integral axioms).
+3. First-principles variable-curvature Yau first-eigenvalue pinching (`G.lamOne = m`) and
+   multiplicity rigidity (`ker(-Δ_Σ - m) = V_X`) on `SmoothMinimalHypersurfaceSpectralGeometry m`
+   whenever `asymmetricRWBound m (m / 2) km kp ≤ m`.
+4. Every Clifford principal-curvature profile `Σ_{p, m-p}` (`1 ≤ p ≤ m - 1`, `m ≥ 3`) lies strictly
+   inside the asymmetric pinching domain with margin `≥ (m² - 4) / (4 (m - 1)) > 0`, whereas Chen's
+   `2 max(km², kp²) ≤ m` fails on `p = 1`.
+5. Linear higher-eigenvalue growth `λ ≥ (3 / 2) m + 1` (strict for `m ≥ 3`) under Clifford
+   `Σ_{1, m-1}` curvature bounds, improving Chen's dimension-independent constant `4`. -/
+def AsymmetricRayleighWeingartenPinchingAndCliffordInclusion : Prop :=
+  (∀ m : ℕ,
+    (∀ (lam k : ℝ), 0 ≤ k → asymmetricRWBound m lam k k = 2 * k ^ 2) ∧
+    (∀ (lam km kp : ℝ), 0 < lam → 0 ≤ km → 0 ≤ kp → km ≠ kp →
+      asymmetricRWBound m lam km kp < 2 * max (km ^ 2) (kp ^ 2)) ∧
+    (∀ (lam kp : ℝ), 0 ≤ kp → asymmetricRWBound m lam 0 kp = (1 / 4 : ℝ) * kp ^ 2)) ∧
+  (∀ (m : ℕ) (G : SmoothMinimalHypersurfaceSpectralGeometry m) (km kp : ℝ),
+    0 ≤ km → 0 ≤ kp → (m : ℝ) / 2 < G.lamOne →
+    asymmetricRWBound m ((m : ℝ) / 2) km kp ≤ (m : ℝ) →
+    (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
+      ∀ u : Fin (m + 2) → ℝ,
+        -km * vecNormSq (fun i => ∑ j : Fin (m + 2),
+          tangentialProjectorEntry G.S.Phi x i j * u j) ≤
+        ∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
+          u i * shapeOperatorEntry G.S.Phi x i j * u j) →
+    (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
+      ∀ u : Fin (m + 2) → ℝ,
+        (∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
+          u i * shapeOperatorEntry G.S.Phi x i j * u j) ≤
+        kp * vecNormSq (fun i => ∑ j : Fin (m + 2),
+          tangentialProjectorEntry G.S.Phi x i j * u j)) →
+    ((∃ f1 : ThriceDiffAmbientFunction (m + 2),
+        (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
+          minimalSurfaceLaplaceBeltrami G.S.Phi f1.toTwiceDiffAmbientFunction x +
+            G.lamOne * f1.toTwiceDiffAmbientFunction.val x = 0) ∧
+        0 < G.surf.eval
+          (fun p : G.S.carrier => (f1.toTwiceDiffAmbientFunction.val p.1) ^ 2)
+          (cont_sq (cont_carrier_val G.S f1.toTwiceDiffAmbientFunction))) →
+      G.lamOne = (m : ℝ))) ∧
+  (∀ (m : ℕ), 3 ≤ m →
+    (∀ p : ℕ, 1 ≤ p → p ≤ m - 1 →
+      let km := Real.sqrt (((m : ℝ) - (p : ℝ)) / (p : ℝ))
+      let kp := Real.sqrt ((p : ℝ) / ((m : ℝ) - (p : ℝ)))
+      asymmetricRWBound m ((m : ℝ) / 2) km kp ≤
+        (m : ℝ) - ((m : ℝ) ^ 2 - 4) / (4 * ((m : ℝ) - 1)) ∧
+      (m : ℝ) - ((m : ℝ) ^ 2 - 4) / (4 * ((m : ℝ) - 1)) < (m : ℝ)) ∧
+    ((m : ℝ) <
+      2 * max ((Real.sqrt ((m : ℝ) - 1)) ^ 2) ((1 / Real.sqrt ((m : ℝ) - 1)) ^ 2))) ∧
+  (∀ (m : ℕ) (G : SmoothMinimalHypersurfaceSpectralGeometry m),
+    G.lamOne = (m : ℝ) →
+    ∀ (f3 : ThriceDiffAmbientFunction (m + 2)) (lam : ℝ),
+      (m : ℝ) ≤ lam →
+      (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
+        minimalSurfaceLaplaceBeltrami G.S.Phi f3.toTwiceDiffAmbientFunction x +
+          lam * f3.toTwiceDiffAmbientFunction.val x = 0) →
+      0 < G.surf.eval
+        (fun p : G.S.carrier => (f3.toTwiceDiffAmbientFunction.val p.1) ^ 2)
+        (cont_sq (cont_carrier_val G.S f3.toTwiceDiffAmbientFunction)) →
+      (∀ i : Fin (m + 2),
+        G.surf.eval (fun p : G.S.carrier => f3.toTwiceDiffAmbientFunction.val p.1 * p.1 i)
+          (cont_mul (cont_carrier_val G.S f3.toTwiceDiffAmbientFunction)
+            (cont_carrier_coord G.S i)) = 0) →
+      (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
+        ∀ u : Fin (m + 2) → ℝ,
+          -(Real.sqrt ((m : ℝ) - 1)) * vecNormSq (fun i => ∑ j : Fin (m + 2),
+            tangentialProjectorEntry G.S.Phi x i j * u j) ≤
+          ∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
+            u i * shapeOperatorEntry G.S.Phi x i j * u j) →
+      (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → G.S.Phi.val x = 0 →
+        ∀ u : Fin (m + 2) → ℝ,
+          (∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
+            u i * shapeOperatorEntry G.S.Phi x i j * u j) ≤
+          (1 / Real.sqrt ((m : ℝ) - 1)) * vecNormSq (fun i => ∑ j : Fin (m + 2),
+            tangentialProjectorEntry G.S.Phi x i j * u j)) →
+      (3 / 2 : ℝ) * (m : ℝ) + 1 ≤ lam ∧ (3 ≤ m → (3 / 2 : ℝ) * (m : ℝ) + 1 < lam))
+
+theorem asymmetricRayleighWeingartenPinchingAndCliffordInclusion_proved :
+    AsymmetricRayleighWeingartenPinchingAndCliffordInclusion :=
+  ⟨fun m =>
+    let ⟨h1, h2, h3⟩ := asymmetricRWBound_strict_domination_over_chen m
+    ⟨fun _ _ hk => h1 hk, fun _ _ _ hlam hkm hkp hne => h2 hlam hkm hkp hne, fun _ _ hkp => h3 hkp⟩,
+   fun _ G _ _ hkm hkp hcw hp hlo hhi =>
+    (asymmetric_variableCurvature_yau_pinching G hkm hkp hcw hp hlo hhi).1,
+   fun _ hm => clifford_profiles_strictly_inside_asymmetric_pinching hm,
+   fun _ G h1 f3 _ hge heig hpos horth hlo hhi =>
+    (asymmetric_higher_eigenvalue_linear_growth G h1 f3 hge heig hpos horth hlo hhi).1⟩
+
+/-- **Concrete Clifford Minimal Hypersurface `Σ_{1, m-1}`, Non-Vacuity of All Second-Order &
+Third-Order Focal-Tube Models (`m ≥ 2`), and Counterexample to Lingzhong Zeng (`arXiv:2508.06123v1`,
+§9.1 Remark)**:
+Across every dimension `m ≥ 2`:
+1. `cliffordMinimalHypersurface m hm : EmbeddedMinimalSphereHypersurface m` satisfies
+   `Δ_Σ x_a + m x_a = 0` and `|A|² ≡ m ≥ 2 > 0`, refuting Zeng's §9.1 Remark that `λ₁(Σ^m) = m`
+   forces `|A| ≡ 0`.
+2. `SecondOrderReillyTubeModel m`, `FocalTubeTwoDomainThreeJetSliceProfile m`, and
+   `TwoDomainThirdOrderMinimalModel m` are all concretely inhabited over
+   `(cliffordMinimalHypersurface m hm).carrier`, and the Clifford model satisfies
+   `sharpenedGeneralMinimalEigenvalueBound m √m √m ≤ m`. -/
+def CliffordMinimalHypersurfaceModelsAndZengCounterexample : Prop :=
+  ∀ (m : ℕ) (hm : 2 ≤ m),
+    (∃ S : EmbeddedMinimalSphereHypersurface m,
+      (∀ (a : Fin (m + 2)) (x : Fin (m + 2) → ℝ),
+        minimalSurfaceLaplaceBeltrami S.Phi (ambientCoordFunction a) x +
+          (m : ℝ) * (ambientCoordFunction a).val x = 0) ∧
+      (∃ x : Fin (m + 2) → ℝ, vecNormSq x = 1 ∧ S.Phi.val x = 0) ∧
+      (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → S.Phi.val x = 0 →
+        shapeOperatorFrobSq S.Phi x = (m : ℝ) ∧ 0 < shapeOperatorFrobSq S.Phi x)) ∧
+    Nonempty (SecondOrderReillyTubeModel m) ∧
+    Nonempty
+      (FocalTubeTwoDomainThreeJetSliceProfile m (cliffordMinimalHypersurface m hm).carrier
+        (Real.sqrt (m : ℝ))
+        (cliffordModelBoundaryTrace m)
+        (cliffordModelHessEnergy m)
+        (cliffordModelThirdJetEnergy m)
+        (cliffordModelDirichletEnergy m)) ∧
+    Nonempty (TwoDomainThirdOrderMinimalModel m (cliffordMinimalHypersurface m hm).carrier) ∧
+    sharpenedGeneralMinimalEigenvalueBound m (Real.sqrt (m : ℝ)) (Real.sqrt (m : ℝ)) ≤
+      (cliffordTwoDomainThirdOrderModel m hm).lamOne
+
+theorem cliffordMinimalHypersurfaceModelsAndZengCounterexample_proved :
+    CliffordMinimalHypersurfaceModelsAndZengCounterexample :=
+  fun m hm =>
+    ⟨zeng_rigidity_claim_refuted_by_clifford hm,
+     secondOrderReillyTubeModel_nonempty hm,
+     ⟨cliffordFocalTubeSliceProfile m hm⟩,
+     twoDomainThirdOrderMinimalModel_nonempty hm,
+     clifford_model_satisfies_sharpened_thirdOrder_bound hm⟩
 
 /-- **Degree-Four Telescoping Focal-Tube Radial Trace Theorem and Strict `45 / 53` Factor
-Improvement Over Y. Zhao (`arXiv:2603.20890v1`, Proposition 2.2)**:
+Improvement Over Y. Zhao (`arXiv:2603.20890v2`, Proposition 2.2)**:
 Across every dimension `m ≥ 2` and curvature bound `Λ ≥ √m` (`0 ≤ Λ`, `m ≤ Λ²`), the degree-four
 telescoping cutoff proves the universal focal-tube radial trace inequality
 `Φ(0) ≤ C_{tele}(m, Λ) * I_Φ(d₀) + I_G(d₀)` and satisfies the exact dimension-only envelope
 `C_{tele}(m, Λ) ≤ sharpTelescopingSlope m * Λ` and strict universal improvement
 `0 < C_{tele}(m, Λ) < (45 / 53) * zhaoTubeTraceConst m Λ < zhaoTubeTraceConst m Λ`. -/
-@[open_question, search_keys "2603.20890" "Howard rolling theorem focal tube trace" "minimal hypersurface parallel mean curvature Riccati" "Yau first eigenvalue focal radius"]
 def TelescopingFocalTubeTraceImprovementOverZhao : Prop :=
   (∀ (m : ℕ), 2 ≤ m →
     ∀ (Lam dzero : ℝ), 0 ≤ Lam → 0 ≤ dzero →
@@ -261,7 +287,6 @@ by parts to prove `λ₁ ≥ m / 2 + m (m + 1) / (24 (√(Λ² + 2 λ₁) + Λ)�
 Theorem 1.2 by at least the factor `9 (m + 1) / (8 m) > 1` on `λ₁ - m / 2` for all `m ≥ 2`,
 `Λ ≥ 0`, `0 < λ₁ ≤ m`) as well as the full-focal-tube telescoping-Riccati bound
 `λ₁ ≥ m / 2 + m (m + 1) / (6 (C_{tele}(m, Λ) + 4 λ₁ d₀)²)`. -/
-@[open_question, search_keys "2606.10962" "Reilly formula minimal hypersurface first eigenvalue" "refined Kato inequality harmonic extension sphere" "Duncan Sire Spruck minimal hypersurface"]
 def SharpenedSecondOrderReillyKatoImprovementOverYu : Prop :=
   (∀ (m : ℕ) (mdl : SecondOrderReillyTubeModel m) (Lam : ℝ) (etaSecond : ℝ → ℝ),
     0 ≤ Lam → 0 < mdl.lamOne →
@@ -298,8 +323,8 @@ theorem sharpenedSecondOrderReillyKatoImprovementOverYu_proved :
     (secondOrder_telescopingRiccati_kato_eigenvalue_bound
       mdl hLam hlam hpsi0 hsin hpsi etaSecond hd hc hode).2⟩
 
-/-- **Methodological `O(m² / Λ²)` Second-Order Focal-Tube Barriers (Both Constant-Coefficient and
-Variable-Coefficient Riccati Hypotheses)**:
+/-- **Methodological `O(m² / Λ²)` 1D Focal-Tube ODE Barriers (Both Constant-Coefficient and
+Variable-Coefficient Riccati Hypotheses in `SecondOrderReillyTubeModel`)**:
 1. Constant-coefficient tube ODE barrier: for every `m ≥ 2`, `Λ > 0`, `τ > 0`, explicit exponential
    boundary-layer profiles satisfy `SecondOrderReillyTubeModel m`, `η''(t) + 2 Λ η'(t) = 0`
    (`η''(t) > 0`), and exact slicewise Kato equality with `λ₁ = m / 2 + m (m + 1) / (8 Λ²)`.
@@ -309,7 +334,6 @@ Variable-Coefficient Riccati Hypotheses)**:
    `SecondOrderReillyTubeModel m`, convexity `0 ≤ η''(t)`, exact slicewise Kato equality, **and the
    full variable-coefficient Riccati differential inequality `hRiccatiOde`** on `(0, dzero)` with
    `λ₁ = m / 2 + m (m + 1) dzero² / 6 ≤ m / 2 + m² (m + 1) / (6 (m - 1) Λ²)`. -/
-@[open_question, search_keys "2606.10962" "Reilly formula minimal hypersurface barrier" "Jimenez Tapia Chinchay Zhou minimal hypersurface" "second order Bochner Kato boundary layer"]
 def SecondOrderReillyKatoQuadraticCurvatureBarrier : Prop :=
   (∀ (m : ℕ) (Lam tau : ℝ), 2 ≤ m → 0 < Lam → 0 < tau →
     ∃ (mdl : SecondOrderReillyTubeModel m) (etaSecond : ℝ → ℝ),
@@ -346,22 +370,22 @@ theorem secondOrderReillyKatoQuadraticCurvatureBarrier_proved :
     secondOrder_riccati_focalHorizon_barrier hm hLam hdzero hpsi0 hsin hpsi⟩
 
 /-- **Conditional General Two-Domain Third-Order Eigenvalue Bound and Unconditional Simultaneous
-Strict Improvement Over Both Y. Zhao (`arXiv:2603.20890v1`, Theorem 1.1 & Eq. 68) and J. Yu
+Strict Improvement Over Both Y. Zhao (`arXiv:2603.20890v2`, Theorem 1.1 & Eq. 68) and J. Yu
 (`arXiv:2606.10962v2`, June 2026, Theorem 1.2)**:
 Conditionally on `TwoDomainThirdOrderMinimalModel m Sigma` (with continuous-function
 `SurfaceIntegralFunctional` on compact `Sigma` and derived focal-tube + three-jet trace bridge),
 `sharpenedGeneralMinimalEigenvalueBound m |A|_{min} Λ ≤ λ₁`; and unconditionally across all
 `m ≥ 2`, `0 ≤ A_{min} ≤ Λ`, `m ≤ Λ²`, `sharpenedGeneralMinimalEigenvalueBound m A_{min} Λ`
-strictly exceeds Zhao's Theorem 1.1, Zhao's Eq. (68), and Yu's Theorem 1.2 simultaneously. -/
-@[open_question, search_keys "2603.20890" "2606.10962" "Yau first eigenvalue embedded minimal hypersurface" "third order Bochner Reilly minimal hypersurface"]
+strictly exceeds Zhao's Theorem 1.1, Zhao's Eq. (68) (`zhaoEq68EigenvalueBound`), and Yu's
+Theorem 1.2 simultaneously. -/
 def SimultaneousThirdOrderEigenvalueImprovementOverZhaoAndYu : Prop :=
   (∀ (m : ℕ) (Sigma : Type) [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma),
     sharpenedGeneralMinimalEigenvalueBound m mdl.curvMin mdl.curvMax ≤ mdl.lamOne) ∧
   (∀ (m : ℕ) (Amin Lam : ℝ),
     2 ≤ m → 0 ≤ Amin → Amin ≤ Lam → (m : ℝ) ≤ Lam ^ 2 →
-    zhaoMainTheoremEigenvalueBound m Amin Lam ≤ zhaoEqSixtyEightEigenvalueBound m Amin Lam ∧
-    zhaoEqSixtyEightEigenvalueBound m Amin Lam < sharpenedGeneralMinimalEigenvalueBound m Amin Lam ∧
+    zhaoMainTheoremEigenvalueBound m Amin Lam ≤ zhaoEq68EigenvalueBound m Amin Lam ∧
+    zhaoEq68EigenvalueBound m Amin Lam < sharpenedGeneralMinimalEigenvalueBound m Amin Lam ∧
     yuSecondOrderLowerBound m Lam < sharpenedGeneralMinimalEigenvalueBound m Amin Lam)
 
 theorem simultaneousThirdOrderEigenvalueImprovementOverZhaoAndYu_proved :
@@ -372,19 +396,18 @@ theorem simultaneousThirdOrderEigenvalueImprovementOverZhaoAndYu_proved :
 
 /-- **Conditional Constant-`|A|` Third-Order Bochner-Reilly Method Coefficient (`c_m^⋆ > 71 / 1000`,
 `c_4^⋆ > 3 / 40`) and Sharpened Dirichlet-to-Neumann / Steklov Energy Constant Over Y. Zhao
-(`arXiv:2603.20890v1`, Theorem 1.2, Lemma 5.1 & Theorem 1.4)**:
+(`arXiv:2603.20890v2`, Theorem 1.2, Lemma 5.1 & Theorem 1.4)**:
 1. Conditionally on `TwoDomainThirdOrderMinimalModel m Sigma` with constant `|A|`
    (`curvMin = curvMax`), `((1 / 2) + sharpenedChernConstantCurvCoeff m) * m ≤ λ₁`, where
    unconditionally `zhaoConstantCurvChernCoeff m < 211 / 5000 < 71 / 1000 < sharpenedChernConstantCurvCoeff m`
    and `3 / 40 < sharpenedChernConstantCurvCoeff 4` (quantifying the local third-order
    Bochner-Reilly method improvement over Zhao Theorem 1.2; in the geometric constant scalar
-   curvature / constant-`|A|²` setting, X. Chen `arXiv:2611.26893v2` reports `λ₁ = m` via spherical
-   single-layer potentials).
+   curvature / constant-`|A|²` setting, Ruihan Chen `arXiv:2611.26893v2` proves `λ₁ = m` via
+   non-local spherical single-layer potentials).
 2. Conditionally on `TwoDomainThirdOrderMinimalModel m Sigma` with pointwise constant `|A|` and
    `0 < ∫_Σ f²`, `E_{dir} / ∫_Σ f² ≤ sharpenedConstantCurvEnergyConst m / curvMax`, where
    unconditionally `0 < sharpenedConstantCurvEnergyConst m < zhaoConstantCurvEnergyConst m` for
    every `m ≥ 2` (improving Zhao Lemma 5.1 & Theorem 1.4). -/
-@[open_question, search_keys "2603.20890" "Chern problem constant second fundamental form first eigenvalue" "Steklov eigenvalue minimal hypersurface volume bound" "Yau first eigenvalue constant scalar curvature"]
 def SharpenedConstantCurvatureChernGapAndSteklovBound : Prop :=
   (∀ (m : ℕ) (Sigma : Type) [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma),
@@ -398,9 +421,9 @@ def SharpenedConstantCurvatureChernGapAndSteklovBound : Prop :=
   (∀ (m : ℕ) (Sigma : Type) [TopologicalSpace Sigma] [CompactSpace Sigma]
     (mdl : TwoDomainThirdOrderMinimalModel m Sigma),
     (∀ p : Sigma, vecNormSq (mdl.mu p) = mdl.curvMax ^ 2) →
-    0 < mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2) →
+    0 < mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (cont_sq mdl.hEigenfunCont) →
     mdl.dirichletEnergy /
-        mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (mdl.hEigenfunCont.pow 2) ≤
+        mdl.surf.eval (fun p => (mdl.eigenfun p) ^ 2) (cont_sq mdl.hEigenfunCont) ≤
       sharpenedConstantCurvEnergyConst m / mdl.curvMax) ∧
   (∀ m : ℕ, 2 ≤ m →
     0 < sharpenedConstantCurvEnergyConst m ∧
@@ -410,7 +433,8 @@ theorem sharpenedConstantCurvatureChernGapAndSteklovBound_proved :
     SharpenedConstantCurvatureChernGapAndSteklovBound :=
   ⟨fun _ _ _ _ mdl hconst => thirdOrder_constantCurvature_chern_gap_theorem mdl hconst,
    fun _ hm => sharpenedChernConstantCurvCoeff_exceeds_threshold_and_zhao hm,
-   fun _ _ _ _ mdl hpt hf => (thirdOrder_constantCurvature_steklov_energy_and_volume_bound mdl hpt hf).1,
+   fun _ _ _ _ mdl hpt hf =>
+    (thirdOrder_constantCurvature_steklov_energy_and_volume_bound mdl hpt hf).1,
    fun _ hm => sharpenedConstantCurvEnergyConst_lt_zhaoConstantCurvEnergyConst hm⟩
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue
