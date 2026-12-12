@@ -1,10 +1,10 @@
-import TruthMines.UnitDistanceDensity16D.SphericalFourteenProfile
+import TruthMines.UnitDistanceDensity14D.Spherical14DProfile
 
 /-!
 # Sixteen-Dimensional Spherical Bessel Profile `Ω₁₆` and Analytic Envelopes
 
 Builds the sixteen-dimensional radial Fourier profile `omega16` (`Ω₁₆(x) = 645120 J₇(x) / x⁷`) on
-top of `TruthMines.UnitDistanceDensity16D.SphericalFourteenProfile`:
+top of `TruthMines.UnitDistanceDensity14D.Spherical14DProfile`:
 
 1. **Smooth Entire Definition & Integral Representation**:
    `omega16 x = J₀(x) + (7 / 4) J₂(x) + (7 / 6) J₄(x) + (7 / 12) J₆(x) + (7 / 33) J₈(x) + (7 / 132) J₁₀(x) + (7 / 858) J₁₂(x) + (1 / 1716) J₁₄(x)`
@@ -22,6 +22,12 @@ top of `TruthMines.UnitDistanceDensity16D.SphericalFourteenProfile`:
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity16D
+
+open TruthMines.UnitDistanceDensity10D (abs_taylor_first_of_deriv2_le)
+open TruthMines.UnitDistanceDensity12D
+  (omega12 omega12_eq_sphericalOmega pow_5_mul_omega12_eq_besselJ_5 abs_omega12_le_div_pow_5)
+open TruthMines.UnitDistanceDensity14D
+  (omega14 omega14_eq_sphericalOmega pow_6_mul_omega14_eq_besselJ_6 abs_omega14_le_div_pow_6)
 
 noncomputable section
 
@@ -93,7 +99,7 @@ theorem continuous_omega16 : Continuous omega16 := by
   rw [omega16_eq_sphericalOmega]
   exact continuous_sphericalOmega 16
 
-theorem wallisIntegral_fourteen : wallisIntegral 14 = 429 * Real.pi / 2048 := by
+theorem wallisIntegral_14 : wallisIntegral 14 = 429 * Real.pi / 2048 := by
   have h := integral_sin_pow_two_mul 7
   norm_num [Nat.factorial] at h
   unfold wallisIntegral
@@ -108,7 +114,7 @@ theorem omega16_eq_integral (x : ℝ) :
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 14 := by
   rw [omega16_eq_sphericalOmega]
   unfold sphericalOmega
-  norm_num [wallisIntegral_fourteen]
+  norm_num [wallisIntegral_14]
 
 theorem omega16_neg (x : ℝ) : omega16 (-x) = omega16 x := by
   rw [omega16_eq_sphericalOmega]
@@ -118,15 +124,15 @@ theorem abs_omega16_le_one (x : ℝ) : |omega16 x| ≤ 1 := by
   rw [omega16_eq_sphericalOmega]
   exact abs_sphericalOmega_le_one 16 x
 
-theorem pow_seven_mul_omega16_eq_besselJ_seven (x : ℝ) :
+theorem pow_7_mul_omega16_eq_besselJ_7 (x : ℝ) :
     x ^ 7 * omega16 x = 645120 * besselJ 7 x := by
   by_cases hx : x = 0
   · subst hx
     simp [besselJ_succ_at_zero 6]
   · apply mul_left_cancel₀ hx
     have h16 := sq_mul_omega16_eq_sub x
-    have h14 := pow_six_mul_omega14_eq_besselJ_six x
-    have h12 := pow_five_mul_omega12_eq_besselJ_five x
+    have h14 := pow_6_mul_omega14_eq_besselJ_6 x
+    have h12 := pow_5_mul_omega12_eq_besselJ_5 x
     have r5 := mul_besselJ_add_eq 5 x
     push_cast at r5
     calc x * (x ^ 7 * omega16 x)
@@ -203,12 +209,12 @@ theorem sq_mul_omega16Deriv2_eq (x : ℝ) :
   norm_num at h
   linear_combination x * h - 15 * mul_omega16Deriv_eq x - sq_mul_omega16_eq_sub x
 
-theorem integral_cos_pow_two_mul_mul_sin_pow_fourteen (m : ℕ) :
+theorem integral_cos_pow_2_mul_mul_sin_pow_14 (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 14) =
       (135135 * Real.pi / 128) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 7).factorial : ℝ))) := by
   have h := wallisCosMoment_even 7 m
-  norm_num [show Nat.factorial 7 = 5040 by decide, wallisIntegral_fourteen] at h
+  norm_num [show Nat.factorial 7 = 5040 by decide, wallisIntegral_14] at h
   unfold wallisCosMoment at h
   rw [h]
   ring
@@ -234,12 +240,12 @@ theorem abs_omega16_sub_one_le (x : ℝ) : |omega16 x - 1| ≤ x ^ 2 / 32 := by
   rwa [hser, hrem] at h
 
 /-- Pure rational septic tail bound `|Ω₁₆(x)| ≤ 645120 / x⁷` for all `x ≥ 4`. -/
-theorem abs_omega16_le_div_pow_seven {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega16_le_div_pow_7 {x : ℝ} (hx : 4 ≤ x) :
     |omega16 x| ≤ 645120 / x ^ 7 := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx7_pos : 0 < x ^ 7 := pow_pos hx_pos 7
   have heq : omega16 x = 645120 * besselJ 7 x / x ^ 7 := by
-    rw [eq_div_iff hx7_pos.ne', mul_comm, pow_seven_mul_omega16_eq_besselJ_seven]
+    rw [eq_div_iff hx7_pos.ne', mul_comm, pow_7_mul_omega16_eq_besselJ_7]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 645120), abs_of_pos hx7_pos]
   calc 645120 * |besselJ 7 x| / x ^ 7
     _ ≤ 645120 * 1 / x ^ 7 :=
@@ -259,14 +265,14 @@ theorem abs_omega16Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hom12 : |omega12 x| ≤ 15 / 4096 := by
-    refine (abs_omega12_le_div_pow_five hx4).trans ?_
+    refine (abs_omega12_le_div_pow_5 hx4).trans ?_
     have : (1048576 : ℝ) ≤ x ^ 5 := by
       calc (1048576 : ℝ) = 16 ^ 5 := by norm_num
         _ ≤ x ^ 5 := pow_le_pow_left₀ (by norm_num) hx 5
     calc 3840 / x ^ 5 ≤ 3840 / 1048576 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 15 / 4096 := by norm_num
   have hom14 : |omega14 x| ≤ 45 / 16384 := by
-    refine (abs_omega14_le_div_pow_six hx4).trans ?_
+    refine (abs_omega14_le_div_pow_6 hx4).trans ?_
     have : (16777216 : ℝ) ≤ x ^ 6 := by
       calc (16777216 : ℝ) = 16 ^ 6 := by norm_num
         _ ≤ x ^ 6 := pow_le_pow_left₀ (by norm_num) hx 6
@@ -274,7 +280,7 @@ theorem abs_omega16Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
         div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 45 / 16384 := by norm_num
   have hom16 : |omega16 x| ≤ 315 / 131072 := by
-    refine (abs_omega16_le_div_pow_seven hx4).trans ?_
+    refine (abs_omega16_le_div_pow_7 hx4).trans ?_
     have : (268435456 : ℝ) ≤ x ^ 7 := by
       calc (268435456 : ℝ) = 16 ^ 7 := by norm_num
         _ ≤ x ^ 7 := pow_le_pow_left₀ (by norm_num) hx 7

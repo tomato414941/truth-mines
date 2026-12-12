@@ -12,29 +12,19 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity14D
 
+open TruthMines.UnitDistanceDensity10D (omega6 omega8 omega10)
+open TruthMines.UnitDistanceDensity12D (omega12)
+open TruthMines.UnitDistanceDensity10D
+  (hankelOut_om6_sound)
+open TruthMines.UnitDistanceDensity12D (hankelOut_om8_sound hankelOut_om10_sound hankelOut_om12_sound)
+open TruthMines.Core.BesselIntervalSoundness
+  (inv_powers_sound hankelOut_j1_sound hankelOut_j2_sound hankelOut_om4_sound evalHankelPQ
+   evalHankelHPair evalHankelPQ_sound evalHankelHPair_sound)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 
 noncomputable section
-
-private def evalHankelPQ14D (invY invY2 invY3 invY4 invY5 : Nat) : SInt × SInt × SInt × SInt :=
-  let p1 := sAdd (sOfNat (Nat.add B_LO (Nat.div (Nat.mul 15 invY2) 128)))
-                 (sNeg (sOfNat (Nat.div (Nat.mul 4725 invY4) 32768)))
-  let q1 := sAdd (sOfNat (Nat.add (Nat.div (Nat.mul 3 invY) 8)
-                                  (Nat.div (Nat.mul 72765 invY5) 262144)))
-                 (sNeg (sOfNat (Nat.div (Nat.mul 105 invY3) 1024)))
-  let p2 := sAdd (sOfNat (Nat.add B_LO (Nat.div (Nat.mul 10395 invY4) 32768)))
-                 (sNeg (sOfNat (Nat.div (Nat.mul 105 invY2) 128)))
-  let q2 := sAdd (sOfNat (Nat.add (Nat.div (Nat.mul 15 invY) 8)
-                                  (Nat.div (Nat.mul 315 invY3) 1024)))
-                 (sNeg (sOfNat (Nat.div (Nat.mul 135135 invY5) 262144)))
-  (p1, q1, p2, q2)
-
-private def evalHankelHPair14D (p1 q1 p2 q2 sVal cVal : SInt) : SInt × SInt :=
-  let h1Inner := sAdd (sMul (sAdd (sNeg p1) q1) cVal) (sMul (sAdd p1 q1) sVal)
-  let h2Inner := sAdd (sMul (sAdd (sNeg p2) (sNeg q2)) cVal) (sMul (sAdd (sNeg p2) q2) sVal)
-  (sTdivNat (sMulNat h1Inner HANKEL_AMP_HI) (Nat.mul B_HI B_LO),
-   sTdivNat (sMulNat h2Inner HANKEL_AMP_HI) (Nat.mul B_HI B_LO))
 
 private def evalHankelOut14D (h1 h2 : SInt) (invY invY2 invSqrtY : Nat) :
     Bool × SInt × SInt × SInt × SInt × SInt × SInt × SInt × SInt :=
@@ -59,8 +49,8 @@ private def evalHankelLargeFromSinCos14D (sc : SinCosVal) (n dy : Nat) :
   let invY4 := Nat.div (Nat.mul invY2 invY2) B_LO
   let invY5 := Nat.div (Nat.mul invY4 invY) B_LO
   let invSqrtY := Nat.sqrt (Nat.div (Nat.mul (Nat.mul B_LO B_LO) dy) n)
-  let pq := evalHankelPQ14D invY invY2 invY3 invY4 invY5
-  let h12 := evalHankelHPair14D pq.1 pq.2.1 pq.2.2.1 pq.2.2.2 sVal cVal
+  let pq := evalHankelPQ invY invY2 invY3 invY4 invY5
+  let h12 := evalHankelHPair pq.1 pq.2.1 pq.2.2.1 pq.2.2.2 sVal cVal
   evalHankelOut14D h12.1 h12.2 invY invY2 invSqrtY
 
 private def evalHankelFlatFromSinCos14D (sc : SinCosVal) (n dy : Nat) :
@@ -112,46 +102,6 @@ private theorem evalHankelFlatFromSinCos14D_eq (sc : SinCosVal) (n dy : Nat) :
   · have hfalse : sc.ok = false := Bool.eq_false_iff.mpr hsc_ok
     have hc : ((!sc.ok) = true) = True := eq_true (by rw [hfalse]; rfl)
     simp (config := { zeta := false }) only [hc, ite_true]
-
-private theorem evalHankelPQ14D_sound {invY invY2 invY3 invY4 invY5 : Nat} {y : ℝ}
-    (hy16 : 16 ≤ y)
-    (hiy_hi : (invY : ℝ) ≤ (B_LO : ℝ) / y) (hiy_lo : (B_LO : ℝ) / y - (invY : ℝ) ≤ 1)
-    (hiy2_hi : (invY2 : ℝ) ≤ (B_LO : ℝ) / y ^ 2) (hiy2_lo : (B_LO : ℝ) / y ^ 2 - (invY2 : ℝ) ≤ 2)
-    (hiy3_hi : (invY3 : ℝ) ≤ (B_LO : ℝ) / y ^ 3) (hiy3_lo : (B_LO : ℝ) / y ^ 3 - (invY3 : ℝ) ≤ 2)
-    (hiy4_hi : (invY4 : ℝ) ≤ (B_LO : ℝ) / y ^ 4) (hiy4_lo : (B_LO : ℝ) / y ^ 4 - (invY4 : ℝ) ≤ 2)
-    (hiy5_hi : (invY5 : ℝ) ≤ (B_LO : ℝ) / y ^ 5) (hiy5_lo : (B_LO : ℝ) / y ^ 5 - (invY5 : ℝ) ≤ 2) :
-    let pq := evalHankelPQ14D invY invY2 invY3 invY4 invY5
-    |pq.1.toReal - (B_LO : ℝ) * hankelP1 y| ≤ 2 ∧
-    |pq.2.1.toReal - (B_LO : ℝ) * hankelQ1 y| ≤ 3 ∧
-    |pq.2.2.1.toReal - (B_LO : ℝ) * hankelP2 y| ≤ 3 ∧
-    |pq.2.2.2.toReal - (B_LO : ℝ) * hankelQ2 y| ≤ 5 ∧
-    |hankelP1 y| ≤ 17 / 16 ∧ |hankelQ1 y| ≤ 1 / 32 ∧
-    |hankelP2 y| ≤ 17 / 16 ∧ |hankelQ2 y| ≤ 1 / 8 := by
-  dsimp only [evalHankelPQ14D]
-  simp only [nat_add_def, nat_mul_def, nat_div_def]
-  exact hankelPQ_sInt_sound hy16 hiy_hi hiy_lo hiy2_hi hiy2_lo hiy3_hi hiy3_lo
-    hiy4_hi hiy4_lo hiy5_hi hiy5_lo
-
-private theorem evalHankelHPair14D_sound {p1 q1 p2 q2 sVal cVal : SInt} {y : ℝ}
-    (hp1_err : |p1.toReal - (B_LO : ℝ) * hankelP1 y| ≤ 2)
-    (hq1_err : |q1.toReal - (B_LO : ℝ) * hankelQ1 y| ≤ 3)
-    (hp2_err : |p2.toReal - (B_LO : ℝ) * hankelP2 y| ≤ 3)
-    (hq2_err : |q2.toReal - (B_LO : ℝ) * hankelQ2 y| ≤ 5)
-    (hp1_abs : |hankelP1 y| ≤ 17 / 16)
-    (hq1_abs : |hankelQ1 y| ≤ 1 / 32)
-    (hp2_abs : |hankelP2 y| ≤ 17 / 16)
-    (hq2_abs : |hankelQ2 y| ≤ 1 / 8)
-    (hsVal_abs : |sVal.toReal| ≤ (B_LO : ℝ))
-    (hcVal_abs : |cVal.toReal| ≤ (B_LO : ℝ))
-    (hsin_err : |sVal.toReal - (B_LO : ℝ) * Real.sin y| ≤ 5)
-    (hcos_err : |cVal.toReal - (B_LO : ℝ) * Real.cos y| ≤ 5) :
-    let h12 := evalHankelHPair14D p1 q1 p2 q2 sVal cVal
-    (|h12.1.toReal - (B_LO : ℝ) * hankelH1 y| ≤ 15 ∧ |hankelH1 y| ≤ 2) ∧
-    (|h12.2.toReal - (B_LO : ℝ) * hankelH2 y| ≤ 18 ∧ |hankelH2 y| ≤ 2) := by
-  dsimp only [evalHankelHPair14D]
-  simp only [nat_mul_def]
-  exact ⟨hankelH1_sInt_sound hp1_err hq1_err hp1_abs hq1_abs hsVal_abs hcVal_abs hsin_err hcos_err,
-         hankelH2_sInt_sound hp2_err hq2_err hp2_abs hq2_abs hsVal_abs hcVal_abs hsin_err hcos_err⟩
 
 private theorem evalHankelOut14D_sound {h1 h2 : SInt} {invY invY2 invSqrtY : Nat} {y : ℝ}
     {ok : Bool} {j1_o j2_o om4_o om6_o om8_o om10_o om12_o om14_o : SInt}
@@ -236,10 +186,10 @@ private theorem evalHankelLargeFromSinCos14D_sound (sc : SinCosVal)
     rcases inv_powers_sound hdy h16 with
       ⟨hy16, hsq4, hiy_hi, hiy_lo, hiy_16, hiy2_hi, hiy2_lo, hiy2_256,
        hiy3_hi, hiy3_lo, hiy4_hi, hiy4_lo, hiy5_hi, hiy5_lo, hisq_hi, hisq_lo, hisq_4⟩
-    rcases evalHankelPQ14D_sound hy16 hiy_hi hiy_lo hiy2_hi hiy2_lo hiy3_hi hiy3_lo
+    rcases evalHankelPQ_sound hy16 hiy_hi hiy_lo hiy2_hi hiy2_lo hiy3_hi hiy3_lo
       hiy4_hi hiy4_lo hiy5_hi hiy5_lo with
       ⟨hp1_err, hq1_err, hp2_err, hq2_err, hp1_abs, hq1_abs, hp2_abs, hq2_abs⟩
-    rcases evalHankelHPair14D_sound hp1_err hq1_err hp2_err hq2_err
+    rcases evalHankelHPair_sound hp1_err hq1_err hp2_err hq2_err
       hp1_abs hq1_abs hp2_abs hq2_abs hsVal_abs hcVal_abs hsin_err hcos_err with
       ⟨⟨hh1_err, hH1_abs⟩, ⟨hh2_err, hH2_abs⟩⟩
     exact evalHankelOut14D_sound hy16 hsq4 hh1_err hH1_abs hh2_err hH2_abs

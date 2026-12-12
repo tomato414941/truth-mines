@@ -1,10 +1,10 @@
-import TruthMines.UnitDistanceDensity20D.SphericalEighteenProfile
+import TruthMines.UnitDistanceDensity18D.Spherical18DProfile
 
 /-!
 # Twenty-Dimensional Spherical Bessel Profile `Ω₂₀` and Analytic Envelopes
 
 Builds the twenty-dimensional radial Fourier profile `omega20` (`Ω₂₀(x) = 185794560 J₉(x) / x⁹`)
-on top of `TruthMines.UnitDistanceDensity20D.SphericalEighteenProfile`:
+on top of `TruthMines.UnitDistanceDensity18D.Spherical18DProfile`:
 
 1. **Smooth Entire Definition & Integral Representation**:
    `omega20 x = J₀(x) + (9/5) J₂(x) + (72/55) J₄(x) + (42/55) J₆(x) + (252/715) J₈(x) + (18/143) J₁₀(x) + (24/715) J₁₂(x) + (9/1430) J₁₄(x) + (9/12155) J₁₆(x) + (1/24310) J₁₈(x)`
@@ -22,6 +22,12 @@ on top of `TruthMines.UnitDistanceDensity20D.SphericalEighteenProfile`:
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity20D
+
+open TruthMines.UnitDistanceDensity10D (abs_taylor_first_of_deriv2_le)
+open TruthMines.UnitDistanceDensity16D
+  (omega16 omega16_eq_sphericalOmega pow_7_mul_omega16_eq_besselJ_7 abs_omega16_le_div_pow_7)
+open TruthMines.UnitDistanceDensity18D
+  (omega18 omega18_eq_sphericalOmega pow_8_mul_omega18_eq_besselJ_8 abs_omega18_le_div_pow_8)
 
 noncomputable section
 
@@ -103,7 +109,7 @@ theorem continuous_omega20 : Continuous omega20 := by
   rw [omega20_eq_sphericalOmega]
   exact continuous_sphericalOmega 20
 
-theorem wallisIntegral_eighteen : wallisIntegral 18 = 12155 * Real.pi / 65536 := by
+theorem wallisIntegral_18 : wallisIntegral 18 = 12155 * Real.pi / 65536 := by
   have h := integral_sin_pow_two_mul 9
   norm_num [Nat.factorial] at h
   unfold wallisIntegral
@@ -118,7 +124,7 @@ theorem omega20_eq_integral (x : ℝ) :
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 18 := by
   rw [omega20_eq_sphericalOmega]
   unfold sphericalOmega
-  norm_num [wallisIntegral_eighteen]
+  norm_num [wallisIntegral_18]
 
 theorem omega20_neg (x : ℝ) : omega20 (-x) = omega20 x := by
   rw [omega20_eq_sphericalOmega]
@@ -128,15 +134,15 @@ theorem abs_omega20_le_one (x : ℝ) : |omega20 x| ≤ 1 := by
   rw [omega20_eq_sphericalOmega]
   exact abs_sphericalOmega_le_one 20 x
 
-theorem pow_nine_mul_omega20_eq_besselJ_nine (x : ℝ) :
+theorem pow_9_mul_omega20_eq_besselJ_9 (x : ℝ) :
     x ^ 9 * omega20 x = 185794560 * besselJ 9 x := by
   by_cases hx : x = 0
   · subst hx
     simp [besselJ_succ_at_zero 8]
   · apply mul_left_cancel₀ hx
     have h20 := sq_mul_omega20_eq_sub x
-    have h18 := pow_eight_mul_omega18_eq_besselJ_eight x
-    have h16 := pow_seven_mul_omega16_eq_besselJ_seven x
+    have h18 := pow_8_mul_omega18_eq_besselJ_8 x
+    have h16 := pow_7_mul_omega16_eq_besselJ_7 x
     have r7 := mul_besselJ_add_eq 7 x
     push_cast at r7
     calc x * (x ^ 9 * omega20 x)
@@ -219,12 +225,12 @@ theorem sq_mul_omega20Deriv2_eq (x : ℝ) :
   norm_num at h
   linear_combination x * h - 19 * mul_omega20Deriv_eq x - sq_mul_omega20_eq_sub x
 
-theorem integral_cos_pow_two_mul_mul_sin_pow_eighteen (m : ℕ) :
+theorem integral_cos_pow_2_mul_mul_sin_pow_18 (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 18) =
       (34459425 * Real.pi / 512) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 9).factorial : ℝ))) := by
   have h := wallisCosMoment_even 9 m
-  norm_num [show Nat.factorial 9 = 362880 by decide, wallisIntegral_eighteen] at h
+  norm_num [show Nat.factorial 9 = 362880 by decide, wallisIntegral_18] at h
   unfold wallisCosMoment at h
   rw [h]
   ring
@@ -250,12 +256,12 @@ theorem abs_omega20_sub_one_le (x : ℝ) : |omega20 x - 1| ≤ x ^ 2 / 40 := by
   rwa [hser, hrem] at h
 
 /-- Pure rational nonic tail bound `|Ω₂₀(x)| ≤ 185794560 / x⁹` for all `x ≥ 4`. -/
-theorem abs_omega20_le_div_pow_nine {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega20_le_div_pow_9 {x : ℝ} (hx : 4 ≤ x) :
     |omega20 x| ≤ 185794560 / x ^ 9 := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx9_pos : 0 < x ^ 9 := pow_pos hx_pos 9
   have heq : omega20 x = 185794560 * besselJ 9 x / x ^ 9 := by
-    rw [eq_div_iff hx9_pos.ne', mul_comm, pow_nine_mul_omega20_eq_besselJ_nine]
+    rw [eq_div_iff hx9_pos.ne', mul_comm, pow_9_mul_omega20_eq_besselJ_9]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 185794560), abs_of_pos hx9_pos]
   calc 185794560 * |besselJ 9 x| / x ^ 9
     _ ≤ 185794560 * 1 / x ^ 9 :=
@@ -275,7 +281,7 @@ theorem abs_omega20Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hom16 : |omega16 x| ≤ 315 / 131072 := by
-    refine (abs_omega16_le_div_pow_seven hx4).trans ?_
+    refine (abs_omega16_le_div_pow_7 hx4).trans ?_
     have : (268435456 : ℝ) ≤ x ^ 7 := by
       calc (268435456 : ℝ) = 16 ^ 7 := by norm_num
         _ ≤ x ^ 7 := pow_le_pow_left₀ (by norm_num) hx 7
@@ -283,7 +289,7 @@ theorem abs_omega20Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
         div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 315 / 131072 := by norm_num
   have hom18 : |omega18 x| ≤ 315 / 131072 := by
-    refine (abs_omega18_le_div_pow_eight hx4).trans ?_
+    refine (abs_omega18_le_div_pow_8 hx4).trans ?_
     have : (4294967296 : ℝ) ≤ x ^ 8 := by
       calc (4294967296 : ℝ) = 16 ^ 8 := by norm_num
         _ ≤ x ^ 8 := pow_le_pow_left₀ (by norm_num) hx 8
@@ -291,7 +297,7 @@ theorem abs_omega20Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
         div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 315 / 131072 := by norm_num
   have hom20 : |omega20 x| ≤ 2835 / 1048576 := by
-    refine (abs_omega20_le_div_pow_nine hx4).trans ?_
+    refine (abs_omega20_le_div_pow_9 hx4).trans ?_
     have : (68719476736 : ℝ) ≤ x ^ 9 := by
       calc (68719476736 : ℝ) = 16 ^ 9 := by norm_num
         _ ≤ x ^ 9 := pow_le_pow_left₀ (by norm_num) hx 9

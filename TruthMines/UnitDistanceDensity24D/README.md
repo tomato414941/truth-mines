@@ -23,7 +23,7 @@ $$m_1(\mathbb{R}^{24}) \le \frac{23}{250000000} = 0.000000092 < \frac{1}{1086956
 
 ## Architecture and Module Inventory (37 Lean Modules)
 
-1. **Geometric & Spectral Dual Core (`Defs.lean`, `Periodization.lean`, `RotationalAverage.lean`, `SphericalProfiles.lean`, `Spherical12DProfile.lean`–`Spherical24DProfile.lean`, `SpectralDual.lean`)**:
+1. **Geometric & Spectral Dual Core (`Defs.lean`, `Periodization.lean`, `RotationalAverage.lean`, `Spherical22DProfile.lean`, `Spherical24DProfile.lean`, `SpectralDual.lean`)**:
    * Formalizes `Space24 := EuclideanSpace ℝ (Fin 24)`, `IsUnitDistanceAvoiding`, `upperCubeDensity`, `unitDistanceSupremeDensity`, and `measurableChromaticNumber`.
    * Proves torus periodization (`Periodization.lean`), $O(24)$-invariant rotational averaging onto hyperspherical profiles (`RotationalAverage.lean`), the 11-rung spherical Bessel scale-derivative ladder $(\Omega_{24}, \Omega_{22}, \Omega_{20}, \Omega_{18}, \Omega_{16}, \Omega_{14}, \Omega_{12}, \Omega_{10}, \Omega_8, \Omega_6, \Omega_4, J_2)$, and the planar-hypermetric spectral dual upper bound (`SpectralDual.lean`) with three-point dyadic collinear hypermetric cut $(0,0), (\frac{1}{16}, 0), (\frac{1}{32}, 0)$ (radii $\frac{1}{32}, \frac{1}{16}, 1$).
 2. **Certified Fixed-Point Bessel & Interval Soundness (`BesselSeriesSoundness.lean`, `BesselHornerSoundness.lean`, `BesselHankelSoundness.lean`, `BesselHankelEvalSoundness.lean`, `IntervalChecker.lean`, `IntervalSoundness.lean`)**:

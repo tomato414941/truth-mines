@@ -1,10 +1,10 @@
-import TruthMines.UnitDistanceDensity12D.SphericalProfiles
+import TruthMines.UnitDistanceDensity10D.SphericalProfiles
 
 /-!
 # Twelve-Dimensional Spherical Bessel Profile `Ω₁₂` and Analytic Envelopes
 
 Builds the twelve-dimensional radial Fourier profile `omega12` (`Ω₁₂(x) = 3840 J₅(x) / x⁵`) on top
-of `TruthMines.UnitDistanceDensity12D.SphericalProfiles`:
+of `TruthMines.UnitDistanceDensity10D.SphericalProfiles`:
 
 1. **Smooth Entire Definition & Integral Representation**:
    `omega12 x = J₀(x) + (5 / 3) J₂(x) + (20 / 21) J₄(x) + (5 / 14) J₆(x) + (5 / 63) J₈(x) + (1 / 126) J₁₀(x)`
@@ -22,6 +22,11 @@ of `TruthMines.UnitDistanceDensity12D.SphericalProfiles`:
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity12D
+
+open TruthMines.UnitDistanceDensity10D
+  (omega8 omega8_eq_sphericalOmega cube_mul_omega8_eq_48_besselJ_3 abs_omega8_le_24_div_cube
+   abs_taylor_first_of_deriv2_le omega10 omega10_eq_sphericalOmega
+   pow_4_mul_omega10_eq_besselJ_4 abs_omega10_le_div_pow_4)
 
 noncomputable section
 
@@ -83,7 +88,7 @@ theorem continuous_omega12 : Continuous omega12 := by
   rw [omega12_eq_sphericalOmega]
   exact continuous_sphericalOmega 12
 
-theorem wallisIntegral_ten : wallisIntegral 10 = 63 * Real.pi / 256 := by
+theorem wallisIntegral_10 : wallisIntegral 10 = 63 * Real.pi / 256 := by
   have h := integral_sin_pow_two_mul 5
   norm_num [Nat.factorial] at h
   unfold wallisIntegral
@@ -98,7 +103,7 @@ theorem omega12_eq_integral (x : ℝ) :
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 10 := by
   rw [omega12_eq_sphericalOmega]
   unfold sphericalOmega
-  norm_num [wallisIntegral_ten]
+  norm_num [wallisIntegral_10]
 
 theorem omega12_neg (x : ℝ) : omega12 (-x) = omega12 x := by
   rw [omega12_eq_sphericalOmega]
@@ -108,15 +113,15 @@ theorem abs_omega12_le_one (x : ℝ) : |omega12 x| ≤ 1 := by
   rw [omega12_eq_sphericalOmega]
   exact abs_sphericalOmega_le_one 12 x
 
-theorem pow_five_mul_omega12_eq_besselJ_five (x : ℝ) :
+theorem pow_5_mul_omega12_eq_besselJ_5 (x : ℝ) :
     x ^ 5 * omega12 x = 3840 * besselJ 5 x := by
   by_cases hx : x = 0
   · subst hx
     simp [besselJ_succ_at_zero 4]
   · apply mul_left_cancel₀ hx
     have h12 := sq_mul_omega12_eq_sub x
-    have h10 := pow_four_mul_omega10_eq_besselJ_four x
-    have h8 := cube_mul_omega8_eq_fortyeight_besselJ_three x
+    have h10 := pow_4_mul_omega10_eq_besselJ_4 x
+    have h8 := cube_mul_omega8_eq_48_besselJ_3 x
     have r3 := mul_besselJ_add_eq 3 x
     push_cast at r3
     calc x * (x ^ 5 * omega12 x)
@@ -187,12 +192,12 @@ theorem sq_mul_omega12Deriv2_eq (x : ℝ) :
   norm_num at h
   linear_combination x * h - 11 * mul_omega12Deriv_eq x - sq_mul_omega12_eq_sub x
 
-theorem integral_cos_pow_two_mul_mul_sin_pow_ten (m : ℕ) :
+theorem integral_cos_pow_2_mul_mul_sin_pow_10 (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 10) =
       (945 * Real.pi / 32) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 5).factorial : ℝ))) := by
   have h := wallisCosMoment_even 5 m
-  norm_num [show Nat.factorial 5 = 120 by decide, wallisIntegral_ten] at h
+  norm_num [show Nat.factorial 5 = 120 by decide, wallisIntegral_10] at h
   unfold wallisCosMoment at h
   rw [h]
   ring
@@ -218,12 +223,12 @@ theorem abs_omega12_sub_one_le (x : ℝ) : |omega12 x - 1| ≤ x ^ 2 / 24 := by
   rwa [hser, hrem] at h
 
 /-- Pure rational quintic tail bound `|Ω₁₂(x)| ≤ 3840 / x⁵` for all `x ≥ 4`. -/
-theorem abs_omega12_le_div_pow_five {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega12_le_div_pow_5 {x : ℝ} (hx : 4 ≤ x) :
     |omega12 x| ≤ 3840 / x ^ 5 := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx5_pos : 0 < x ^ 5 := pow_pos hx_pos 5
   have heq : omega12 x = 3840 * besselJ 5 x / x ^ 5 := by
-    rw [eq_div_iff hx5_pos.ne', mul_comm, pow_five_mul_omega12_eq_besselJ_five]
+    rw [eq_div_iff hx5_pos.ne', mul_comm, pow_5_mul_omega12_eq_besselJ_5]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3840), abs_of_pos hx5_pos]
   calc 3840 * |besselJ 5 x| / x ^ 5
     _ ≤ 3840 * 1 / x ^ 5 :=
@@ -243,18 +248,18 @@ theorem abs_omega12Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hom8 : |omega8 x| ≤ 3 / 512 := by
-    refine (abs_omega8_le_twentyfour_div_cube hx4).trans ?_
+    refine (abs_omega8_le_24_div_cube hx4).trans ?_
     have : (4096 : ℝ) ≤ x ^ 3 := by nlinarith
     calc 24 / x ^ 3 ≤ 24 / 4096 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 3 / 512 := by norm_num
   have hom10 : |omega10 x| ≤ 3 / 512 := by
-    refine (abs_omega10_le_div_pow_four hx4).trans ?_
+    refine (abs_omega10_le_div_pow_4 hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (65536 : ℝ) ≤ x ^ 4 := by nlinarith
     calc 384 / x ^ 4 ≤ 384 / 65536 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 3 / 512 := by norm_num
   have hom12 : |omega12 x| ≤ 15 / 4096 := by
-    refine (abs_omega12_le_div_pow_five hx4).trans ?_
+    refine (abs_omega12_le_div_pow_5 hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have hx4_ge : (65536 : ℝ) ≤ x ^ 4 := by nlinarith
     have : (1048576 : ℝ) ≤ x ^ 5 := by nlinarith
