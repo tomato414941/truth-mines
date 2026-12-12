@@ -4,7 +4,11 @@ import TruthMines.ChernMinimalHypersurfaceSecondGap.PrincipalFrameAlgebraAndQuar
 /-!
 # Covariant-Derivative Spectral Projections and Symmetrized Fourth-Order Hessian Bounds
 
-Proves from first principles on any `CSCMinimalHypersurfaceJet n S`:
+Proves from first principles on any principal-frame 4-jet `CSCMinimalHypersurfaceJet n S`
+(modeling the pointwise Gauss–Codazzi–Ricci–Simons–Peng–Terng curvature jet of a minimal
+hypersurface in `𝕊ⁿ⁺¹(1)` with constant `S = |h|²`, while the Riemannian immersion / PDE
+Omori–Yau derivation of the 4-jet and maximum-principle interfaces remains outside current Mathlib
+scope):
 
 1. **Yang–Cheng Cubic-Trace Cauchy–Schwarz Inequality (`cubic_trace_cauchy_schwarz_bound`)**:
    `3 C² ≤ (A + 2 B - 4 ∑_l D_l² / (S + (2 n / (n + 2)) λ_l²)) S (S - n)`.
@@ -13,10 +17,12 @@ Proves from first principles on any `CSCMinimalHypersurfaceJet n S`:
    unitary diagonalization (`Matrix.IsHermitian.eigenvectorUnitary`) of the positive semidefinite
    Gram matrix `G_{kl} = ∑_{i,j} h_{ijk} h_{ijl}` for arbitrary effective gradient multiplier
    `μ ∈ ℝ` satisfying `∑_i q_{μ, i} h_{iik} = 0`.
-3. **Symmetrized Fourth-Order Hessian Contractions and Generalized Master Quartic-Potential
-   Bochner–Simons Inequality**: proves `(3.1)`, `(3.2)`, all fourteen fourth-order tensor
-   contractions of `(3.3)`, generalized Theorem 3.2 with arbitrary rational weight `vhat`, and the
-   normalized `t`-monotone Master Inequality on `(0, tStar]`.
+3. **Totally Symmetrized Fourth-Order Cauchy–Schwarz and Master Quartic-Potential Bochner–Simons
+   Inequality (`symmetrized_fourth_order_cauchy_schwarz`,
+   `master_symmetrized_quartic_bochner_simons_bound`)**: projects onto `Sym(Z)` and `Sym(X)` in
+   the totally symmetric 4-tensor subspace (reducing `||Z||² = S²` to `||Sym(Z)||² = (S² + 2 f₄)/3`
+   and `||X||² = 2 S fDev` to `(2 S fDev + 8 (fDev / S²)(S fDev + aEff² + wJac)) / 3`) and proves
+   full `t`-monotonicity on `(0, tStar]` for `u ∈ [0, 3 / 2]`.
 -/
 
 set_option autoImplicit false
@@ -3856,6 +3862,1133 @@ theorem master_quartic_bochner_simons_bound {n : ℕ} {S : ℝ} (J : CSCMinimalH
   have _ := htStar_half; have _ := hRub_nn
   dsimp only [γ] at hnorm_t ⊢
   exact le_trans hnorm_t (add_le_add (add_le_add hc0s_mono hcx_mono) (le_refl (Rub * phiv)))
+
+/-! ## Totally Symmetrized Fourth-Order Cauchy–Schwarz and Master Bochner–Simons Inequality -/
+
+/-- Totally symmetrized basis 4-tensor
+`Sym(X)_{ijkl} = (1 / 3) (X_{ijkl} + X_{ikjl} + X_{ilkj})`. -/
+noncomputable def symTensorX {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (i j k l : Fin n) : ℝ :=
+  (1 / 3) * (J.tensorX i j k l + J.tensorX i k j l + J.tensorX i l k j)
+
+/-- Totally symmetrized basis 4-tensor
+`Sym(Z)_{ijkl} = (1 / 3) (Z_{ijkl} + Z_{ikjl} + Z_{ilkj})`. -/
+noncomputable def symTensorZ {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (i j k l : Fin n) : ℝ :=
+  (1 / 3) * (J.tensorZ i j k l + J.tensorZ i k j l + J.tensorZ i l k j)
+
+/-- Pairing any totally symmetric 4-tensor `T` against the 3-partition average
+`(1 / 3) (F_{ijkl} + F_{ikjl} + F_{ilkj})` equals its pairing against `F`. -/
+private theorem sum4_symm_mul_pair_avg {n : ℕ}
+    (T F : Fin n → Fin n → Fin n → Fin n → ℝ)
+    (h23 : ∀ i j k l, T i j k l = T i k j l)
+    (h34 : ∀ i j k l, T i j k l = T i j l k) :
+    (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+        T i j k l * ((1 / 3) * (F i j k l + F i k j l + F i l k j))) =
+      ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i j k l := by
+  have ht2 :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i k j l) =
+        ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i j k l := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun l _ => ?_
+    rw [h23 i j k l]
+  have ht3 :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i l k j) =
+        ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i j k l := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    calc
+      (∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i l k j)
+          = ∑ j : Fin n, ∑ l : Fin n, ∑ k : Fin n, T i j k l * F i l k j :=
+              Finset.sum_congr rfl fun j _ => Finset.sum_comm
+      _ = ∑ l : Fin n, ∑ j : Fin n, ∑ k : Fin n, T i j k l * F i l k j := Finset.sum_comm
+      _ = ∑ l : Fin n, ∑ k : Fin n, ∑ j : Fin n, T i j k l * F i l k j :=
+            Finset.sum_congr rfl fun l _ => Finset.sum_comm
+      _ = ∑ l : Fin n, ∑ k : Fin n, ∑ j : Fin n, T i l k j * F i l k j := by
+            refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun k _ =>
+              Finset.sum_congr rfl fun j _ => ?_
+            have hsym : T i j k l = T i l k j := by
+              rw [h34 i j k l, h23 i j l k, h34 i l j k]
+            rw [hsym]
+  have hexp :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+          T i j k l * ((1 / 3) * (F i j k l + F i k j l + F i l k j))) =
+        (1 / 3) *
+          ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i j k l) +
+            (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i k j l) +
+            (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, T i j k l * F i l k j)) := by
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+  rw [hexp, ht2, ht3]; ring
+
+/-- Diagonal contraction of any 4-tensor `T` against `(p_i δ_{ij}) (q_k δ_{kl})`. -/
+private theorem sum4_mul_diag_pair {n : ℕ}
+    (T : Fin n → Fin n → Fin n → Fin n → ℝ) (p q : Fin n → ℝ) :
+    (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+        T i j k l * ((p i * kroneckerReal i j) * (q k * kroneckerReal k l))) =
+      ∑ i : Fin n, ∑ k : Fin n, p i * q k * T i i k k := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hj : ∀ j : Fin n,
+      (∑ k : Fin n, ∑ l : Fin n,
+          T i j k l * ((p i * kroneckerReal i j) * (q k * kroneckerReal k l))) =
+        kroneckerReal i j * (∑ k : Fin n, p i * q k * T i j k k) := by
+    intro j
+    have hk : ∀ k : Fin n,
+        (∑ l : Fin n, T i j k l * ((p i * kroneckerReal i j) * (q k * kroneckerReal k l))) =
+          kroneckerReal i j * (p i * q k * T i j k k) := by
+      intro k
+      calc
+        (∑ l : Fin n, T i j k l * ((p i * kroneckerReal i j) * (q k * kroneckerReal k l)))
+            = ∑ l : Fin n, kroneckerReal k l * (kroneckerReal i j * (p i * q k * T i j k l)) := by
+                refine Finset.sum_congr rfl fun l _ => by ring
+        _ = kroneckerReal i j * (p i * q k * T i j k k) := sum_kroneckerReal_mul k _
+    simp_rw [hk, ← Finset.mul_sum]
+  simp_rw [hj, sum_kroneckerReal_mul]
+
+/-- Total symmetry of `symTensorX` and `symTensorZ` under adjacent index swaps. -/
+private theorem symTensorXZ_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
+    ((∀ i j k l : Fin n, J.symTensorZ i j k l = J.symTensorZ j i k l) ∧
+      (∀ i j k l : Fin n, J.symTensorZ i j k l = J.symTensorZ i k j l) ∧
+      (∀ i j k l : Fin n, J.symTensorZ i j k l = J.symTensorZ i j l k)) ∧
+    ((∀ i j k l : Fin n, J.symTensorX i j k l = J.symTensorX j i k l) ∧
+      (∀ i j k l : Fin n, J.symTensorX i j k l = J.symTensorX i k j l) ∧
+      (∀ i j k l : Fin n, J.symTensorX i j k l = J.symTensorX i j l k)) := by
+  have hvk : ∀ (v : Fin n → ℝ) (a b : Fin n),
+      v a * kroneckerReal a b = v b * kroneckerReal b a := by
+    intro v a b; unfold kroneckerReal
+    by_cases h : a = b
+    · subst h; rfl
+    · have h' : b ≠ a := fun hba => h hba.symm; simp [h, h']
+  have hZ12 : ∀ a b c d : Fin n, J.tensorZ b a c d = J.tensorZ a b c d := by
+    intro a b c d; unfold tensorZ; rw [hvk J.lam b a]
+  have hZ34 : ∀ a b c d : Fin n, J.tensorZ a b d c = J.tensorZ a b c d := by
+    intro a b c d; unfold tensorZ; rw [hvk J.lam d c]
+  have hZpr : ∀ a b c d : Fin n, J.tensorZ c d a b = J.tensorZ a b c d := by
+    intro a b c d; unfold tensorZ; ring
+  have hX12 : ∀ a b c d : Fin n, J.tensorX b a c d = J.tensorX a b c d := by
+    intro a b c d; unfold tensorX; rw [hvk J.lam b a, hvk J.aVec b a]
+  have hX34 : ∀ a b c d : Fin n, J.tensorX a b d c = J.tensorX a b c d := by
+    intro a b c d; unfold tensorX; rw [hvk J.aVec d c, hvk J.lam d c]
+  have hXpr : ∀ a b c d : Fin n, J.tensorX c d a b = J.tensorX a b c d := by
+    intro a b c d; unfold tensorX; ring
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+  · intro i j k l; unfold symTensorZ
+    rw [hZ12 i j k l, ← hZpr j k i l, hZ34 i l k j, ← hZpr j l k i, hZ12 i k j l]; ring
+  · intro i j k l; unfold symTensorZ; rw [hZ34 i l j k]; ring
+  · intro i j k l; unfold symTensorZ; rw [hZ34 i j l k, hZ34 i l j k, hZ34 i k l j]; ring
+  · intro i j k l; unfold symTensorX
+    rw [hX12 i j k l, ← hXpr j k i l, hX34 i l k j, ← hXpr j l k i, hX12 i k j l]; ring
+  · intro i j k l; unfold symTensorX; rw [hX34 i l j k]; ring
+  · intro i j k l; unfold symTensorX; rw [hX34 i j l k, hX34 i l j k, hX34 i k l j]; ring
+
+/-- Exact norms and inner products of `symTensorX` and `symTensorZ`. -/
+private theorem fourth_order_contractions_symXZ {n : ℕ} {S : ℝ}
+    (J : CSCMinimalHypersurfaceJet n S) (hn : 0 < n) (hS : 0 < S) :
+    ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorZ i j k l) ^ 2) =
+      (S ^ 2 + 2 * J.f4) / 3) ∧
+    ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+        J.symTensorX i j k l * J.symTensorZ i j k l) =
+      (4 / 3) * (J.fDev / S) * (J.aEff + J.f3)) ∧
+    ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) =
+      (2 * S * J.fDev + 8 * (J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac)) / 3) ∧
+    ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) ≤
+      2 * S * J.fDev) := by
+  rcases J.symTensorXZ_symm_all with ⟨⟨_, hZ23, hZ34⟩, ⟨_, hX23, hX34⟩⟩
+  have hkr2 : ∀ a b : Fin n, kroneckerReal a b * kroneckerReal a b = kroneckerReal a b := by
+    intro a b; unfold kroneckerReal; split_ifs <;> norm_num
+  have hvk : ∀ (v : Fin n → ℝ) (a b : Fin n),
+      v b * kroneckerReal b a = v a * kroneckerReal a b := by
+    intro v a b; unfold kroneckerReal
+    by_cases h : b = a
+    · subst h; rfl
+    · have h' : a ≠ b := fun hab => h hab.symm; simp [h, h']
+  have hZ_diag : ∀ i k : Fin n,
+      J.symTensorZ i i k k =
+        (1 / 3) * (J.lam i * J.lam k + 2 * (J.lam i) ^ 2 * kroneckerReal i k) := by
+    intro i k
+    unfold symTensorZ tensorZ
+    simp only [kroneckerReal_self, mul_one]
+    rw [hvk J.lam i k]
+    have hk2 := hkr2 i k
+    linear_combination (2 / 3) * (J.lam i) ^ 2 * hk2
+  have hX_diag : ∀ i k : Fin n,
+      J.symTensorX i i k k =
+        (1 / 3) * (J.lam i * J.aVec k + J.aVec i * J.lam k +
+          4 * J.lam i * J.aVec i * kroneckerReal i k) := by
+    intro i k
+    unfold symTensorX tensorX
+    simp only [kroneckerReal_self, mul_one]
+    rw [hvk J.aVec i k, hvk J.lam i k]
+    have hk2 := hkr2 i k
+    linear_combination (4 / 3) * J.lam i * J.aVec i * hk2
+  have hSZ_sq :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorZ i j k l) ^ 2) =
+        (S ^ 2 + 2 * J.f4) / 3 := by
+    simp_rw [sq]
+    change (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+        J.symTensorZ i j k l * ((1 / 3) * (J.tensorZ i j k l + J.tensorZ i k j l + J.tensorZ i l k j))) = _
+    rw [sum4_symm_mul_pair_avg J.symTensorZ J.tensorZ hZ23 hZ34]
+    unfold tensorZ
+    rw [sum4_mul_diag_pair J.symTensorZ J.lam J.lam]
+    simp_rw [hZ_diag]
+    have hsplit :
+        (∑ i : Fin n, ∑ k : Fin n, J.lam i * J.lam k *
+            ((1 / 3) * (J.lam i * J.lam k + 2 * (J.lam i) ^ 2 * kroneckerReal i k))) =
+          (1 / 3) * ((∑ i : Fin n, (J.lam i) ^ 2 * (∑ k : Fin n, (J.lam k) ^ 2)) +
+            2 * (∑ i : Fin n, (J.lam i) ^ 3 * (∑ k : Fin n, kroneckerReal i k * J.lam k))) := by
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
+    rw [hsplit]
+    simp_rw [J.norm_sq, sum_kroneckerReal_mul, ← Finset.sum_mul, J.norm_sq]
+    have hf4_sum : (∑ i : Fin n, (J.lam i) ^ 3 * J.lam i) = J.f4 := by
+      unfold f4; refine Finset.sum_congr rfl fun i _ => by ring
+    rw [hf4_sum]; ring
+  have hSXZ :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+          J.symTensorX i j k l * J.symTensorZ i j k l) =
+        (4 / 3) * (J.fDev / S) * (J.aEff + J.f3) := by
+    have hcomm :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            J.symTensorX i j k l * J.symTensorZ i j k l) =
+          ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            J.symTensorZ i j k l *
+              ((1 / 3) * (J.tensorX i j k l + J.tensorX i k j l + J.tensorX i l k j)) := by
+      unfold symTensorX
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+    rw [hcomm, sum4_symm_mul_pair_avg J.symTensorZ J.tensorX hZ23 hZ34]
+    have hexpX :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            J.symTensorZ i j k l * J.tensorX i j k l) =
+          (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.symTensorZ i j k l * ((J.lam i * kroneckerReal i j) * (J.aVec k * kroneckerReal k l))) +
+            (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.symTensorZ i j k l * ((J.aVec i * kroneckerReal i j) * (J.lam k * kroneckerReal k l))) := by
+      unfold tensorX
+      simp only [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    rw [hexpX, sum4_mul_diag_pair J.symTensorZ J.lam J.aVec,
+      sum4_mul_diag_pair J.symTensorZ J.aVec J.lam]
+    simp_rw [hZ_diag]
+    have hs1 :
+        (∑ i : Fin n, ∑ k : Fin n, J.lam i * J.aVec k *
+            ((1 / 3) * (J.lam i * J.lam k + 2 * (J.lam i) ^ 2 * kroneckerReal i k))) =
+          (1 / 3) * ((∑ i : Fin n, (J.lam i) ^ 2 * (∑ k : Fin n, J.lam k * J.aVec k)) +
+            2 * (∑ i : Fin n, (J.lam i) ^ 3 * (∑ k : Fin n, kroneckerReal i k * J.aVec k))) := by
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
+    have hs2 :
+        (∑ i : Fin n, ∑ k : Fin n, J.aVec i * J.lam k *
+            ((1 / 3) * (J.lam i * J.lam k + 2 * (J.lam i) ^ 2 * kroneckerReal i k))) =
+          (1 / 3) * ((∑ i : Fin n, J.lam i * J.aVec i * (∑ k : Fin n, (J.lam k) ^ 2)) +
+            2 * (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i * (∑ k : Fin n, kroneckerReal i k * J.lam k))) := by
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
+    rw [hs1, hs2]
+    simp_rw [J.sum_lam_mul_aVec_eq_zero hS, J.norm_sq, sum_kroneckerReal_mul, mul_zero,
+      Finset.sum_const_zero, ← Finset.sum_mul, J.sum_lam_mul_aVec_eq_zero hS]
+    have hcube2 :
+        (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i * J.lam i) =
+          ∑ i : Fin n, (J.lam i) ^ 3 * J.aVec i := by
+      refine Finset.sum_congr rfl fun i _ => by ring
+    rw [hcube2, J.sum_lam_cube_aVec_eq hn hS]
+    ring
+  have hSX_dot :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+          J.symTensorX i j k l * J.tensorX i j k l) =
+        (2 * S * J.fDev + 8 * (J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac)) / 3 := by
+    have hexpX :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            J.symTensorX i j k l * J.tensorX i j k l) =
+          (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.symTensorX i j k l * ((J.lam i * kroneckerReal i j) * (J.aVec k * kroneckerReal k l))) +
+            (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.symTensorX i j k l * ((J.aVec i * kroneckerReal i j) * (J.lam k * kroneckerReal k l))) := by
+      unfold tensorX
+      simp only [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    rw [hexpX, sum4_mul_diag_pair J.symTensorX J.lam J.aVec,
+      sum4_mul_diag_pair J.symTensorX J.aVec J.lam]
+    simp_rw [hX_diag]
+    have hs1 :
+        (∑ i : Fin n, ∑ k : Fin n, J.lam i * J.aVec k *
+            ((1 / 3) * (J.lam i * J.aVec k + J.aVec i * J.lam k +
+              4 * J.lam i * J.aVec i * kroneckerReal i k))) =
+          (1 / 3) * ((∑ i : Fin n, (J.lam i) ^ 2 * (∑ k : Fin n, (J.aVec k) ^ 2)) +
+            (∑ i : Fin n, J.lam i * J.aVec i * (∑ k : Fin n, J.lam k * J.aVec k)) +
+            4 * (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i * (∑ k : Fin n, kroneckerReal i k * J.aVec k))) := by
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
+    have hs2 :
+        (∑ i : Fin n, ∑ k : Fin n, J.aVec i * J.lam k *
+            ((1 / 3) * (J.lam i * J.aVec k + J.aVec i * J.lam k +
+              4 * J.lam i * J.aVec i * kroneckerReal i k))) =
+          (1 / 3) * ((∑ i : Fin n, J.lam i * J.aVec i * (∑ k : Fin n, J.lam k * J.aVec k)) +
+            (∑ i : Fin n, (J.aVec i) ^ 2 * (∑ k : Fin n, (J.lam k) ^ 2)) +
+            4 * (∑ i : Fin n, J.lam i * (J.aVec i) ^ 2 * (∑ k : Fin n, kroneckerReal i k * J.lam k))) := by
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
+    rw [hs1, hs2]
+    have hfDev_def : (∑ k : Fin n, (J.aVec k) ^ 2) = J.fDev := rfl
+    simp_rw [J.sum_lam_mul_aVec_eq_zero hS, J.norm_sq, sum_kroneckerReal_mul,
+      mul_zero, Finset.sum_const_zero, ← Finset.sum_mul, J.norm_sq, hfDev_def]
+    have h1 : (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i * J.aVec i) =
+        ∑ i : Fin n, (J.lam i) ^ 2 * (J.aVec i) ^ 2 := by
+      refine Finset.sum_congr rfl fun i _ => by ring
+    have h2 : (∑ i : Fin n, J.lam i * (J.aVec i) ^ 2 * J.lam i) =
+        ∑ i : Fin n, (J.lam i) ^ 2 * (J.aVec i) ^ 2 := by
+      refine Finset.sum_congr rfl fun i _ => by ring
+    rw [h1, h2, J.sum_lam_sq_aVec_sq_eq hn hS]
+    ring
+  have hSX_sq :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) =
+        (2 * S * J.fDev + 8 * (J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac)) / 3 := by
+    have hrw :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) =
+          ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            J.symTensorX i j k l *
+              ((1 / 3) * (J.tensorX i j k l + J.tensorX i k j l + J.tensorX i l k j)) := by
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by
+          rw [sq]; rfl
+    rw [hrw, sum4_symm_mul_pair_avg J.symTensorX J.tensorX hX23 hX34, hSX_dot]
+  have hSX_le :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) ≤
+        2 * S * J.fDev := by
+    rcases J.fourth_order_contractions_XZY hn hS with ⟨_, hXX, _⟩
+    have hdiff_nn :
+        0 ≤ ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+          (J.tensorX i j k l - J.symTensorX i j k l) ^ 2 :=
+      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+    have hexp :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            (J.tensorX i j k l - J.symTensorX i j k l) ^ 2) =
+          (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.tensorX i j k l) ^ 2) -
+            2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.symTensorX i j k l * J.tensorX i j k l) +
+            (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) := by
+      simp only [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    have hdot_eq_sq :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+            J.symTensorX i j k l * J.tensorX i j k l) =
+          ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2 :=
+      hSX_dot.trans hSX_sq.symm
+    rw [hexp, hXX, hdot_eq_sq] at hdiff_nn
+    linarith
+  exact ⟨hSZ_sq, hSXZ, hSX_sq, hSX_le⟩
+
+/-- **Totally Symmetrized Fourth-Order Cauchy–Schwarz Inequality**:
+projects `W_sym = u4 - u Sym(X) + (vhat / t) V(b) + (3 t / (4 n)) Y` onto `Sym(Z)` in the space
+of totally symmetric 4-tensors, replacing `||Z||² = S²` by `||Sym(Z)||² = (S² + 2 f₄) / 3` and
+`||X||² = 2 S fDev` by `||Sym(X)||² ≤ min(2, 2/3 + (8/3)(fDev/S² + (aEff² + wJac)/S³)) S fDev`. -/
+theorem symmetrized_fourth_order_cauchy_schwarz {n : ℕ} {S : ℝ}
+    (J : CSCMinimalHypersurfaceJet n S) (hn : 0 < n) (hnS : (n : ℝ) < S) (u vhat : ℝ) :
+    let t : ℝ := (S - (n : ℝ)) / S
+    let sxCoeff : ℝ :=
+      min 2 (2 / 3 + (8 / 3) * (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3))
+    let dz : ℝ := (1 + 2 * (J.fDev / S ^ 2 + J.f3 ^ 2 / S ^ 3 + 1 / (n : ℝ))) / 3
+    0 ≤
+      3 * (J.termA - 2 * J.termB) + 4 * u * J.termA -
+        (3 / 2 + (4 * t / (n : ℝ)) * u - u ^ 2 * sxCoeff + 2 * u) * S * J.fDev -
+        4 * u * J.f3 * (J.termC / S) +
+        (((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+          (1 + 3 / (n : ℝ) + 4 * u / (n : ℝ))) * t * S ^ 3) +
+        (4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (J.termD / (t * S ^ 2)) +
+        (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) *
+          (∑ i : Fin n, ∑ j : Fin n, (J.matB (fun k => J.lam k * J.vecD k) i j) ^ 2) -
+        (1 / (S ^ 2 * dz)) *
+          (J.termC - ((t * S / (n : ℝ)) * J.f3 -
+            (4 / 3) * u * (J.fDev / S) * (J.aEff + J.f3))) ^ 2 := by
+  intro t sxCoeff dz
+  have hn_pos_r : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+  have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hn_pos_r
+  have hS : 0 < S := lt_trans hn_pos_r hnS
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  have ht_pos : 0 < t := div_pos (by linarith) hS
+  have ht0 : t ≠ 0 := ne_of_gt ht_pos
+  have hdz_pos : 0 < dz := by
+    dsimp only [dz]
+    have h1 : 0 ≤ J.fDev / S ^ 2 := div_nonneg J.fDev_nonneg (sq_nonneg S)
+    have h2 : 0 ≤ J.f3 ^ 2 / S ^ 3 := div_nonneg (sq_nonneg _) (pow_nonneg (le_of_lt hS) 3)
+    have h3 : 0 ≤ 1 / (n : ℝ) := div_nonneg zero_le_one (le_of_lt hn_pos_r)
+    linarith
+  have hS2dz_pos : 0 < S ^ 2 * dz := mul_pos (sq_pos_of_pos hS) hdz_pos
+  have hS2dz_ne : S ^ 2 * dz ≠ 0 := ne_of_gt hS2dz_pos
+  let b : Fin n → ℝ := fun l => J.lam l * J.vecD l / S ^ 2
+  rcases J.fourth_order_contractions_XZY hn hS with ⟨_, _, _, hYY, huY, hXY, hZY⟩
+  rcases J.fourth_order_contractions_u4_XZ hn hS with ⟨huZ, hXu⟩
+  rcases J.fourth_order_contractions_V hS with ⟨hVY, hVZ, hXV, huV, hVV⟩
+  rcases J.fourth_order_contractions_symXZ hn hS with ⟨hSZZ, hSXZ, hSXX, hSXX_le⟩
+  rcases J.tensorY_symm_all with ⟨_, hY23, hY34⟩
+  -- Symmetry of `tensorV b`:
+  have hV23 : ∀ i j k l : Fin n, J.tensorV b i j k l = J.tensorV b i k j l := by
+    intro i j k l; unfold tensorV
+    rw [J.h3_perm_jik j k l, J.h3_perm_jki k l i, J.h3_perm_kij l i j, J.h3_perm_ikj i j k]; ring
+  have hV34 : ∀ i j k l : Fin n, J.tensorV b i j k l = J.tensorV b i j l k := by
+    intro i j k l; unfold tensorV
+    rw [J.h3_perm_ikj j k l, J.h3_perm_jik k l i, J.h3_perm_jki l i j, J.h3_perm_kij i j k]; ring
+  -- Pairings of `u4, Y, V(b)` with `symTensorX` and `symTensorZ` match `tensorX` and `tensorZ`:
+  have huSX :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.u4 i j k l) =
+        -2 * J.termA + S * J.fDev + 2 * J.f3 * J.termC / S + 2 * t * S ^ 3 / (n : ℝ) := by
+    calc
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.u4 i j k l)
+          = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.u4 i j k l * ((1 / 3) * (J.tensorX i j k l + J.tensorX i k j l + J.tensorX i l k j)) := by
+              unfold symTensorX
+              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+                Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.tensorX i j k l :=
+            sum4_symm_mul_pair_avg J.u4 J.tensorX J.u4_symm_jk J.u4_symm_kl
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorX i j k l * J.u4 i j k l := by
+            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+              Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = -2 * J.termA + S * J.fDev + 2 * J.f3 * J.termC / S + 2 * t * S ^ 3 / (n : ℝ) := hXu
+  have huSZ :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.symTensorZ i j k l) =
+        -J.termC := by
+    unfold symTensorZ
+    rw [sum4_symm_mul_pair_avg J.u4 J.tensorZ J.u4_symm_jk J.u4_symm_kl, huZ]
+  have hSXY :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorY i j k l) =
+        (8 / 3) * S * J.fDev := by
+    calc
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorY i j k l)
+          = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.tensorY i j k l * ((1 / 3) * (J.tensorX i j k l + J.tensorX i k j l + J.tensorX i l k j)) := by
+              unfold symTensorX
+              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+                Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorY i j k l * J.tensorX i j k l :=
+            sum4_symm_mul_pair_avg J.tensorY J.tensorX hY23 hY34
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorX i j k l * J.tensorY i j k l := by
+            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+              Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = (8 / 3) * S * J.fDev := hXY
+  have hSZY :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorZ i j k l * J.tensorY i j k l) =
+        (4 / 3) * S * J.f3 := by
+    calc
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorZ i j k l * J.tensorY i j k l)
+          = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.tensorY i j k l * ((1 / 3) * (J.tensorZ i j k l + J.tensorZ i k j l + J.tensorZ i l k j)) := by
+              unfold symTensorZ
+              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+                Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorY i j k l * J.tensorZ i j k l :=
+            sum4_symm_mul_pair_avg J.tensorY J.tensorZ hY23 hY34
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorZ i j k l * J.tensorY i j k l := by
+            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+              Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = (4 / 3) * S * J.f3 := hZY
+  have hSXV :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorV b i j k l) =
+        4 * J.termD / S ^ 2 := by
+    calc
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorV b i j k l)
+          = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n,
+              J.tensorV b i j k l * ((1 / 3) * (J.tensorX i j k l + J.tensorX i k j l + J.tensorX i l k j)) := by
+              unfold symTensorX
+              refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+                Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorV b i j k l * J.tensorX i j k l :=
+            sum4_symm_mul_pair_avg (J.tensorV b) J.tensorX hV23 hV34
+      _ = ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorX i j k l * J.tensorV b i j k l := by
+            refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+              Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => mul_comm _ _
+      _ = 4 * J.termD / S ^ 2 := hXV
+  have hVSZ :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorV b i j k l * J.symTensorZ i j k l) = 0 := by
+    unfold symTensorZ
+    rw [sum4_symm_mul_pair_avg (J.tensorV b) J.tensorZ hV23 hV34, hVZ]
+  let W : Fin n → Fin n → Fin n → Fin n → ℝ := fun i j k l =>
+    J.u4 i j k l - u * J.symTensorX i j k l + (vhat / t) * J.tensorV b i j k l +
+      (3 * t / (4 * (n : ℝ))) * J.tensorY i j k l
+  have hWSZ :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, W i j k l * J.symTensorZ i j k l) =
+        -J.termC - (4 / 3) * u * (J.fDev / S) * (J.aEff + J.f3) + (t * S / (n : ℝ)) * J.f3 := by
+    have hexp :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, W i j k l * J.symTensorZ i j k l) =
+          (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.symTensorZ i j k l) -
+            u * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.symTensorZ i j k l) +
+            (vhat / t) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorV b i j k l * J.symTensorZ i j k l) +
+            (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorZ i j k l * J.tensorY i j k l) := by
+      dsimp only [W]
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    rw [hexp, huSZ, hSXZ, hVSZ, hSZY]; field_simp [hn0]; ring
+  have hSXX_min :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) ≤
+        sxCoeff * S * J.fDev := by
+    dsimp only [sxCoeff]
+    rcases le_total 2 (2 / 3 + (8 / 3) * (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3)) with hle | hle
+    · rw [min_eq_left hle]; linarith [hSXX_le]
+    · rw [min_eq_right hle]
+      have heq : (2 / 3 + (8 / 3) * (J.fDev / S ^ 2 + (J.aEff ^ 2 + J.wJac) / S ^ 3)) * S * J.fDev =
+          (2 * S * J.fDev + 8 * (J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac)) / 3 := by
+        field_simp [hS0]; ring
+      linarith [hSXX, heq]
+  have hWW_le :
+      (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (W i j k l) ^ 2) ≤
+        3 * (J.termA - 2 * J.termB) + 4 * u * J.termA -
+          (3 / 2 + (4 * t / (n : ℝ)) * u - u ^ 2 * sxCoeff + 2 * u) * S * J.fDev -
+          4 * u * J.f3 * (J.termC / S) +
+          (((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+            (1 + 3 / (n : ℝ) + 4 * u / (n : ℝ))) * t * S ^ 3) +
+          (4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (J.termD / (t * S ^ 2)) +
+          (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) *
+            (∑ i : Fin n, ∑ j : Fin n, (J.matB (fun k => J.lam k * J.vecD k) i j) ^ 2) := by
+    have hexp :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (W i j k l) ^ 2) =
+          (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.u4 i j k l) ^ 2) +
+            u ^ 2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) +
+            (vhat / t) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.tensorV b i j k l) ^ 2) +
+            (3 * t / (4 * (n : ℝ))) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.tensorY i j k l) ^ 2) -
+            2 * u * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.u4 i j k l) +
+            2 * (vhat / t) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.tensorV b i j k l) +
+            2 * (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.tensorY i j k l) -
+            2 * u * (vhat / t) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorV b i j k l) -
+            2 * u * (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorY i j k l) +
+            2 * (vhat / t) * (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorV b i j k l * J.tensorY i j k l) := by
+      dsimp only [W]
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+        Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
+    have hu4_sq := J.sum_u4_sq_eq hn hS
+    dsimp only at hu4_sq
+    have hu2_le :
+        u ^ 2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.symTensorX i j k l) ^ 2) ≤
+          u ^ 2 * (sxCoeff * S * J.fDev) :=
+      mul_le_mul_of_nonneg_left hSXX_min (sq_nonneg u)
+    have hid_rest :
+        (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.u4 i j k l) ^ 2) +
+            u ^ 2 * (sxCoeff * S * J.fDev) +
+            (vhat / t) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.tensorV b i j k l) ^ 2) +
+            (3 * t / (4 * (n : ℝ))) ^ 2 * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (J.tensorY i j k l) ^ 2) -
+            2 * u * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.u4 i j k l) +
+            2 * (vhat / t) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.tensorV b i j k l) +
+            2 * (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.u4 i j k l * J.tensorY i j k l) -
+            2 * u * (vhat / t) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorV b i j k l) -
+            2 * u * (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.symTensorX i j k l * J.tensorY i j k l) +
+            2 * (vhat / t) * (3 * t / (4 * (n : ℝ))) * (∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, J.tensorV b i j k l * J.tensorY i j k l) =
+          3 * (J.termA - 2 * J.termB) + 4 * u * J.termA -
+            (3 / 2 + (4 * t / (n : ℝ)) * u - u ^ 2 * sxCoeff + 2 * u) * S * J.fDev -
+            4 * u * J.f3 * (J.termC / S) +
+            (((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+              (1 + 3 / (n : ℝ) + 4 * u / (n : ℝ))) * t * S ^ 3) +
+            (4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (J.termD / (t * S ^ 2)) +
+            (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) *
+              (∑ i : Fin n, ∑ j : Fin n, (J.matB (fun k => J.lam k * J.vecD k) i j) ^ 2) := by
+      rw [hu4_sq, hVV, hYY, huSX, huV, huY, hSXV, hSXY, hVY]
+      dsimp only [t] at *
+      generalize J.termA = tA, J.termB = tB, J.termC = tC, J.termD = tD,
+        J.f3 = f30, J.fDev = fd0,
+        (∑ i : Fin n, ∑ j : Fin n, (J.matB (fun k => J.lam k * J.vecD k) i j) ^ 2) = hnrm0
+      clear_value sxCoeff
+      field_simp [hn0, hS0, ht0]; ring
+    linarith only [hexp, hu2_le, hid_rest]
+  have hSZZ_eq : (S ^ 2 + 2 * J.f4) / 3 = S ^ 2 * dz := by
+    have hf4_eq : J.f4 = J.fDev + J.f3 ^ 2 / S + S ^ 2 / (n : ℝ) := by
+      have hfd := J.fDev_eq hn hS; linarith only [hfd]
+    dsimp only [dz]
+    rw [hf4_eq]
+    generalize J.fDev = fd0, J.f3 = f30
+    field_simp [hn0, hS0]
+  have hcs :=
+    sq_sum_mul_le_sum_sq_mul_sum_sq
+      (Finset.univ : Finset (Fin n × Fin n × Fin n × Fin n))
+      (fun p => W p.1 p.2.1 p.2.2.1 p.2.2.2)
+      (fun p => J.symTensorZ p.1 p.2.1 p.2.2.1 p.2.2.2)
+  have hf4_sum : ∀ (g : Fin n → Fin n → Fin n → Fin n → ℝ),
+      (∑ p : Fin n × Fin n × Fin n × Fin n, g p.1 p.2.1 p.2.2.1 p.2.2.2) =
+        ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, g i j k l := by
+    intro g
+    rw [Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun j _ => Fintype.sum_prod_type _
+  rw [hf4_sum (fun i j k l => W i j k l * J.symTensorZ i j k l),
+    hf4_sum (fun i j k l => (W i j k l) ^ 2),
+    hf4_sum (fun i j k l => (J.symTensorZ i j k l) ^ 2),
+    hWSZ, hSZZ, hSZZ_eq] at hcs
+  have hdiv :
+      (1 / (S ^ 2 * dz)) *
+          (J.termC - ((t * S / (n : ℝ)) * J.f3 -
+            (4 / 3) * u * (J.fDev / S) * (J.aEff + J.f3))) ^ 2 ≤
+        ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (W i j k l) ^ 2 := by
+    have hneg_sq :
+        (-J.termC - (4 / 3) * u * (J.fDev / S) * (J.aEff + J.f3) + (t * S / (n : ℝ)) * J.f3) ^ 2 =
+          (J.termC - ((t * S / (n : ℝ)) * J.f3 -
+            (4 / 3) * u * (J.fDev / S) * (J.aEff + J.f3))) ^ 2 := by ring
+    rw [hneg_sq] at hcs
+    have hmul := mul_le_mul_of_nonneg_left hcs (div_nonneg zero_le_one (le_of_lt hS2dz_pos))
+    have hr :
+        (1 / (S ^ 2 * dz)) *
+            ((∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (W i j k l) ^ 2) *
+              (S ^ 2 * dz)) =
+          ∑ i : Fin n, ∑ j : Fin n, ∑ k : Fin n, ∑ l : Fin n, (W i j k l) ^ 2 := by
+      field_simp [hS2dz_ne]
+    linarith
+  linarith [hdiv, hWW_le]
+
+/-- Exact algebraic difference identity for the completed-square `Q_sym(t) / t` rational form. -/
+private theorem q_sym_diff_identity
+    (D dz B_C a1_S a0_S t tStar S3 : ℝ)
+    (hD : 0 < D) (hdz : 0 < dz) (ht : 0 < t) (htStar : 0 < tStar) (hS3 : 0 < S3) :
+    (dz * B_C ^ 2 + 2 * B_C * (a1_S * tStar + a0_S) - (D / tStar) * (a1_S * tStar + a0_S) ^ 2) /
+        ((D * dz + tStar) * S3) -
+      (dz * B_C ^ 2 + 2 * B_C * (a1_S * t + a0_S) - (D / t) * (a1_S * t + a0_S) ^ 2) /
+        ((D * dz + t) * S3) =
+    (tStar - t) *
+      (a0_S ^ 2 / (t * tStar * dz * S3) -
+        (dz * (B_C - D * a1_S) + a0_S) ^ 2 /
+          (dz * (D * dz + t) * (D * dz + tStar) * S3)) := by
+  field_simp
+  ring
+
+/-- Monotonicity of `c_0(t) + Q_sym(t) / (t * S³)` on `0 < t ≤ tStar` for `n ≥ 4`, `u ∈ [0, 3 / 2]`,
+and `μ ∈ [1, 2]`. -/
+private theorem c0Q_sym_monotone_in_t
+    (nr S t tStar u μ x s f3v aSum : ℝ)
+    (hn4 : 4 ≤ nr) (hS : 0 < S) (ht_pos : 0 < t) (htStar : t ≤ tStar)
+    (hu0 : 0 ≤ u) (hu32 : u ≤ 3 / 2)
+    (hμ1 : 1 ≤ μ) (hμ2 : μ ≤ 2)
+    (hx_nn : 0 ≤ x) (hx_half : x ≤ 1 / 2)
+    (hs_nn : 0 ≤ s) (hf3_sq : f3v ^ 2 = s * S ^ 3)
+    (haSum_sq : aSum ^ 2 ≤ 2 * S ^ 3) :
+    let γ : ℝ := 4 + (8 / 3) * u
+    let D : ℝ := 15 + 4 * u
+    let dz : ℝ := (1 + 2 * (x + s + 1 / nr)) / 3
+    let B_C : ℝ := (γ * μ - 2 * u) * f3v
+    let cs_t : ℝ := (t / nr) * f3v - (4 / 3) * u * x * aSum
+    let cs_ts : ℝ := (tStar / nr) * f3v - (4 / 3) * u * x * aSum
+    ((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) * t - (1 - 1 / nr + 4 * u / (3 * nr))) +
+        (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) / ((D * dz + t) * S ^ 3) ≤
+      ((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) * tStar - (1 - 1 / nr + 4 * u / (3 * nr))) +
+        (dz * B_C ^ 2 + 2 * B_C * cs_ts - (D / tStar) * cs_ts ^ 2) / ((D * dz + tStar) * S ^ 3) := by
+  intro γ D dz B_C cs_t cs_ts
+  have hn_pos : 0 < nr := by linarith only [hn4]
+  have hS3_pos : 0 < S ^ 3 := pow_pos hS 3
+  have htStar_pos : 0 < tStar := lt_of_lt_of_le ht_pos htStar
+  have hD_ge15 : (15 : ℝ) ≤ D := by dsimp only [D]; linarith only [hu0]
+  have hD_pos : 0 < D := by linarith only [hD_ge15]
+  have hdz_ge : 1 / 3 ≤ dz := by
+    dsimp only [dz]
+    have h1 : 0 ≤ 1 / nr := div_nonneg zero_le_one (le_of_lt hn_pos)
+    linarith only [h1, hx_nn, hs_nn]
+  have hdz_pos : 0 < dz := by linarith only [hdz_ge]
+  set a1_S : ℝ := f3v / nr
+  set a0_S : ℝ := -(4 / 3) * u * x * aSum
+  have hcs_t_eq : cs_t = a1_S * t + a0_S := by dsimp only [cs_t, a1_S, a0_S]; ring
+  have hcs_ts_eq : cs_ts = a1_S * tStar + a0_S := by dsimp only [cs_ts, a1_S, a0_S]; ring
+  have hQ_diff :
+      (dz * B_C ^ 2 + 2 * B_C * cs_ts - (D / tStar) * cs_ts ^ 2) / ((D * dz + tStar) * S ^ 3) -
+        (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) / ((D * dz + t) * S ^ 3) =
+      (tStar - t) *
+        (a0_S ^ 2 / (t * tStar * dz * S ^ 3) -
+          (dz * (B_C - D * a1_S) + a0_S) ^ 2 /
+            (dz * (D * dz + t) * (D * dz + tStar) * S ^ 3)) := by
+    rw [hcs_t_eq, hcs_ts_eq]
+    exact q_sym_diff_identity D dz B_C a1_S a0_S t tStar (S ^ 3) hD_pos hdz_pos ht_pos htStar_pos hS3_pos
+  -- Bound `(dz * (B_C - D * a1_S) + a0_S)² ≤ 2 * dz * (D * dz + t) * (D * dz + tStar) * S³`:
+  have hγ_nn : 0 ≤ γ := by dsimp only [γ]; linarith only [hu0]
+  have hγ_mu_hi : γ * μ ≤ γ * 2 := mul_le_mul_of_nonneg_left hμ2 hγ_nn
+  have hγ_mu_lo : γ * 1 ≤ γ * μ := mul_le_mul_of_nonneg_left hμ1 hγ_nn
+  have hcoeff_hi : γ * μ - 2 * u - D / nr ≤ (2 / 3) * D := by
+    have hDn_nn : 0 ≤ D / nr := div_nonneg (le_of_lt hD_pos) (le_of_lt hn_pos)
+    dsimp only [γ, D] at hγ_mu_hi ⊢
+    linarith only [hDn_nn, hγ_mu_hi, hu0, hu32]
+  have hcoeff_lo : -(2 / 3) * D ≤ γ * μ - 2 * u - D / nr := by
+    have hDn_le : D / nr ≤ D / 4 := by
+      rw [div_le_div_iff₀ hn_pos (by norm_num : (0 : ℝ) < 4)]
+      have hm := mul_le_mul_of_nonneg_left hn4 (le_of_lt hD_pos)
+      linarith only [hm]
+    dsimp only [γ, D] at hDn_le hγ_mu_lo ⊢
+    linarith only [hDn_le, hγ_mu_lo, hu0, hu32]
+  have hcoeff_sq : (γ * μ - 2 * u - D / nr) ^ 2 ≤ (4 / 9) * D ^ 2 := by
+    have hprod : 0 ≤ ((2 / 3) * D - (γ * μ - 2 * u - D / nr)) *
+        ((γ * μ - 2 * u - D / nr) + (2 / 3) * D) :=
+      mul_nonneg (by linarith only [hcoeff_hi]) (by linarith only [hcoeff_lo])
+    have hexp : ((2 / 3) * D - (γ * μ - 2 * u - D / nr)) *
+        ((γ * μ - 2 * u - D / nr) + (2 / 3) * D) =
+        (4 / 9) * D ^ 2 - (γ * μ - 2 * u - D / nr) ^ 2 := by ring
+    linarith only [hprod, hexp]
+  have hBC_sq : (B_C - D * a1_S) ^ 2 ≤ (4 / 9) * D ^ 2 * s * S ^ 3 := by
+    have hrew : B_C - D * a1_S = (γ * μ - 2 * u - D / nr) * f3v := by
+      dsimp only [B_C, a1_S]; ring
+    rw [hrew, mul_pow, hf3_sq]
+    have hm := mul_le_mul_of_nonneg_right hcoeff_sq (mul_nonneg hs_nn (le_of_lt hS3_pos))
+    linarith only [hm]
+  have ha0_sq : a0_S ^ 2 ≤ (2 / 225) * D ^ 2 * S ^ 3 := by
+    have hux : 0 ≤ (4 / 3) * u * x := by positivity
+    have hux_ub : (4 / 3) * u * x ≤ (1 / 15) * D := by
+      have hux_le : u * x ≤ u * (1 / 2) := mul_le_mul_of_nonneg_left hx_half hu0
+      dsimp only [D]
+      linarith only [hux_le, hu0, hu32]
+    have hux_sq : ((4 / 3) * u * x) ^ 2 ≤ (1 / 225) * D ^ 2 := by
+      have hp := mul_self_le_mul_self hux hux_ub
+      linarith [show ((4 / 3) * u * x) * ((4 / 3) * u * x) = ((4 / 3) * u * x) ^ 2 by ring,
+        show ((1 / 15) * D) * ((1 / 15) * D) = (1 / 225) * D ^ 2 by ring, hp]
+    have ha0_eq : a0_S ^ 2 = ((4 / 3) * u * x) ^ 2 * aSum ^ 2 := by
+      dsimp only [a0_S]; ring
+    rw [ha0_eq]
+    have h1 : ((4 / 3) * u * x) ^ 2 * aSum ^ 2 ≤ ((4 / 3) * u * x) ^ 2 * (2 * S ^ 3) :=
+      mul_le_mul_of_nonneg_left haSum_sq (sq_nonneg _)
+    have h2 : ((4 / 3) * u * x) ^ 2 * (2 * S ^ 3) ≤ ((1 / 225) * D ^ 2) * (2 * S ^ 3) :=
+      mul_le_mul_of_nonneg_right hux_sq (by positivity)
+    linarith only [h1, h2]
+  have hs_le_dz : s ≤ (3 / 2) * dz := by
+    dsimp only [dz]
+    have h1 : 0 ≤ 1 / nr := div_nonneg zero_le_one (le_of_lt hn_pos)
+    linarith only [h1, hx_nn]
+  have hdz3_lb : 1 ≤ 27 * dz ^ 3 := by
+    have hdz2 : (1 / 9 : ℝ) ≤ dz ^ 2 := by
+      have hp := mul_self_le_mul_self (by norm_num : (0 : ℝ) ≤ 1 / 3) hdz_ge
+      linarith [show (1 / 3 : ℝ) * (1 / 3) = 1 / 9 by norm_num, show dz * dz = dz ^ 2 by ring, hp]
+    have hm := mul_le_mul hdz_ge hdz2 (by norm_num) (le_of_lt hdz_pos)
+    linarith [show (1 / 3 : ℝ) * (1 / 9) = 1 / 27 by norm_num, show dz * dz ^ 2 = dz ^ 3 by ring, hm]
+  clear_value γ D dz B_C cs_t cs_ts a1_S a0_S
+  have hnum_le :
+      (dz * (B_C - D * a1_S) + a0_S) ^ 2 ≤ 2 * D ^ 2 * dz ^ 3 * S ^ 3 := by
+    have hcau :
+        (dz * (B_C - D * a1_S) + a0_S) ^ 2 ≤
+          2 * dz ^ 2 * (B_C - D * a1_S) ^ 2 + 2 * a0_S ^ 2 := by
+      have hsq : 0 ≤ (dz * (B_C - D * a1_S) - a0_S) ^ 2 := sq_nonneg _
+      linarith only [hsq]
+    have ht1 : 2 * dz ^ 2 * (B_C - D * a1_S) ^ 2 ≤ (4 / 3) * D ^ 2 * dz ^ 3 * S ^ 3 := by
+      have hm1 := mul_le_mul_of_nonneg_left hBC_sq (by positivity : 0 ≤ 2 * dz ^ 2)
+      have hm2 : (8 / 9) * D ^ 2 * dz ^ 2 * S ^ 3 * s ≤
+          (8 / 9) * D ^ 2 * dz ^ 2 * S ^ 3 * ((3 / 2) * dz) :=
+        mul_le_mul_of_nonneg_left hs_le_dz (by positivity)
+      linarith only [hm1, hm2]
+    have ht2 : 2 * a0_S ^ 2 ≤ (108 / 225) * D ^ 2 * dz ^ 3 * S ^ 3 := by
+      have hm := mul_le_mul_of_nonneg_left hdz3_lb (by positivity : 0 ≤ (4 / 225) * D ^ 2 * S ^ 3)
+      linarith only [ha0_sq, hm]
+    have h408 : (4 / 3 + 108 / 225 : ℝ) * (D ^ 2 * dz ^ 3 * S ^ 3) ≤
+        2 * (D ^ 2 * dz ^ 3 * S ^ 3) :=
+      mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+    linarith only [hcau, ht1, ht2, h408]
+  have hden_ge : D ^ 2 * dz ^ 2 ≤ (D * dz + t) * (D * dz + tStar) := by
+    have hexp : (D * dz + t) * (D * dz + tStar) - D ^ 2 * dz ^ 2 =
+        D * dz * (t + tStar) + t * tStar := by ring
+    have h1 : 0 ≤ D * dz * (t + tStar) :=
+      mul_nonneg (mul_nonneg (le_of_lt hD_pos) (le_of_lt hdz_pos)) (by linarith only [ht_pos, htStar_pos])
+    have h2 : 0 ≤ t * tStar := mul_nonneg (le_of_lt ht_pos) (le_of_lt htStar_pos)
+    linarith only [hexp, h1, h2]
+  have hnum_den :
+      (dz * (B_C - D * a1_S) + a0_S) ^ 2 ≤
+        2 * (dz * (D * dz + t) * (D * dz + tStar) * S ^ 3) := by
+    have hm := mul_le_mul_of_nonneg_left hden_ge (by positivity : 0 ≤ 2 * dz * S ^ 3)
+    linarith only [hnum_le, hm]
+  have hrat_le2 :
+      (dz * (B_C - D * a1_S) + a0_S) ^ 2 /
+          (dz * (D * dz + t) * (D * dz + tStar) * S ^ 3) ≤ 2 := by
+    rw [div_le_iff₀ (by positivity)]
+    linarith only [hnum_den]
+  have ha0_term_nn : 0 ≤ a0_S ^ 2 / (t * tStar * dz * S ^ 3) :=
+    div_nonneg (sq_nonneg _) (by positivity)
+  have hc0_slope : (2 : ℝ) ≤ 2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2) := by
+    have h1 : 0 ≤ 3 / (8 * nr) := div_nonneg (by norm_num) (by linarith only [hn_pos])
+    have h2 : 0 ≤ 3 / (2 * nr ^ 2) := div_nonneg (by norm_num) (by positivity)
+    linarith only [h1, h2]
+  have htot_diff :
+      (((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) * tStar - (1 - 1 / nr + 4 * u / (3 * nr))) +
+        (dz * B_C ^ 2 + 2 * B_C * cs_ts - (D / tStar) * cs_ts ^ 2) / ((D * dz + tStar) * S ^ 3)) -
+      (((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) * t - (1 - 1 / nr + 4 * u / (3 * nr))) +
+        (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) / ((D * dz + t) * S ^ 3)) =
+      (tStar - t) *
+        ((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) +
+          a0_S ^ 2 / (t * tStar * dz * S ^ 3) -
+          (dz * (B_C - D * a1_S) + a0_S) ^ 2 /
+            (dz * (D * dz + t) * (D * dz + tStar) * S ^ 3)) := by
+    linear_combination hQ_diff
+  have hfac_nn :
+      0 ≤ (tStar - t) *
+        ((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) +
+          a0_S ^ 2 / (t * tStar * dz * S ^ 3) -
+          (dz * (B_C - D * a1_S) + a0_S) ^ 2 /
+            (dz * (D * dz + t) * (D * dz + tStar) * S ^ 3)) :=
+    mul_nonneg (by linarith only [htStar]) (by linarith only [hc0_slope, ha0_term_nn, hrat_le2])
+  linarith only [htot_diff, hfac_nn]
+
+/-- Auxiliary bounds `J.fDev / S² ≤ 1 / 2` and `(J.aEff + J.f₃)² ≤ 2 S³` for `n ≥ 4`, `S > 0`. -/
+private theorem jet_x_and_aSum_bounds {n : ℕ} {S : ℝ}
+    (J : CSCMinimalHypersurfaceJet n S) (hn : 4 ≤ n) (hS : 0 < S) :
+    J.fDev / S ^ 2 ≤ 1 / 2 ∧ (J.aEff + J.f3) ^ 2 ≤ 2 * S ^ 3 := by
+  have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos_r : (0 : ℝ) < (n : ℝ) := by linarith only [hn4_r]
+  have hjac := J.jacobi_uJac_wJac_bound hn hS
+  have hfDev_nn : 0 ≤ J.fDev := J.fDev_nonneg
+  have hn2_pos : (0 : ℝ) < (n : ℝ) - 2 := by linarith only [hn4_r]
+  have hn2_ne : (n : ℝ) - 2 ≠ 0 := ne_of_gt hn2_pos
+  have hn3_pos : (0 : ℝ) < (n : ℝ) - 3 := by linarith only [hn4_r]
+  have hx_half : J.fDev / S ^ 2 ≤ 1 / 2 := by
+    have h1 : 0 ≤ (((n : ℝ) - 2) / ((n : ℝ) - 3)) * J.uJac ^ 2 :=
+      mul_nonneg (div_nonneg (le_of_lt hn2_pos) (le_of_lt hn3_pos)) (sq_nonneg _)
+    have h2 : 0 ≤ 2 * J.wJac := mul_nonneg zero_le_two J.wJac_nonneg
+    have h3 : 0 ≤ (((n : ℝ) - 1) / ((n : ℝ) - 2)) * J.f3 ^ 2 :=
+      mul_nonneg (div_nonneg (by linarith only [hn4_r]) (le_of_lt hn2_pos)) (sq_nonneg _)
+    have h4 : 0 ≤ (2 / (n : ℝ)) * S ^ 3 :=
+      mul_nonneg (div_nonneg zero_le_two (le_of_lt hn_pos_r)) (pow_nonneg (le_of_lt hS) 3)
+    have h2f : 2 * S * J.fDev ≤ S ^ 3 := by linarith only [hjac, h1, h2, h3, h4]
+    rw [div_le_iff₀ (sq_pos_of_pos hS)]
+    have hmul : 2 * S * J.fDev ≤ 2 * S * ((1 / 2) * S ^ 2) := by
+      have hrw : 2 * S * ((1 / 2) * S ^ 2) = S ^ 3 := by ring
+      linarith only [h2f, hrw]
+    exact le_of_mul_le_mul_left hmul (by linarith only [hS])
+  have haSum_sq : (J.aEff + J.f3) ^ 2 ≤ 2 * S ^ 3 := by
+    have hα_ge1 : (1 : ℝ) ≤ ((n : ℝ) - 2) / ((n : ℝ) - 3) := by
+      rw [one_le_div hn3_pos]; linarith only [hn4_r]
+    have hc_s_ge1 : (1 : ℝ) ≤ ((n : ℝ) - 1) / ((n : ℝ) - 2) := by
+      rw [one_le_div hn2_pos]; linarith only [hn4_r]
+    have hu_sq_le : J.uJac ^ 2 + J.f3 ^ 2 ≤ S ^ 3 := by
+      have hm1 : 1 * J.uJac ^ 2 ≤ (((n : ℝ) - 2) / ((n : ℝ) - 3)) * J.uJac ^ 2 :=
+        mul_le_mul_of_nonneg_right hα_ge1 (sq_nonneg _)
+      have hm2 : 1 * J.f3 ^ 2 ≤ (((n : ℝ) - 1) / ((n : ℝ) - 2)) * J.f3 ^ 2 :=
+        mul_le_mul_of_nonneg_right hc_s_ge1 (sq_nonneg _)
+      have hw : 0 ≤ 2 * J.wJac := mul_nonneg zero_le_two J.wJac_nonneg
+      have hf : 0 ≤ 2 * S * J.fDev := mul_nonneg (by linarith only [hS]) hfDev_nn
+      have h2n : 0 ≤ (2 / (n : ℝ)) * S ^ 3 :=
+        mul_nonneg (div_nonneg zero_le_two (le_of_lt hn_pos_r)) (pow_nonneg (le_of_lt hS) 3)
+      linarith only [hjac, hm1, hm2, hw, hf, h2n]
+    have ha_rw : J.aEff + J.f3 = J.uJac + (((n : ℝ) - 3) / ((n : ℝ) - 2)) * J.f3 := by
+      have halg : ∀ u0 f0 d0 : ℝ, d0 ≠ 0 → (u0 - f0 / d0) + f0 = u0 + ((d0 - 1) / d0) * f0 := by
+        intro u0 f0 d0 hd0; field_simp [hd0]; ring
+      have h1 := halg J.uJac J.f3 ((n : ℝ) - 2) hn2_ne
+      have hd_sub : ((n : ℝ) - 2) - 1 = (n : ℝ) - 3 := by ring
+      rw [hd_sub] at h1
+      exact h1
+    rw [ha_rw]
+    set κ : ℝ := ((n : ℝ) - 3) / ((n : ℝ) - 2)
+    have hκ0 : 0 ≤ κ := div_nonneg (le_of_lt hn3_pos) (le_of_lt hn2_pos)
+    have hκ1 : κ ≤ 1 := (div_le_one hn2_pos).mpr (by linarith only [hn4_r])
+    have hκ_sq : κ ^ 2 * J.f3 ^ 2 ≤ 1 * J.f3 ^ 2 := by
+      have hp := mul_self_le_mul_self hκ0 hκ1
+      have hsq1 : κ ^ 2 ≤ 1 := by linarith [show κ * κ = κ ^ 2 by ring, hp]
+      exact mul_le_mul_of_nonneg_right hsq1 (sq_nonneg _)
+    have hcau : (J.uJac + κ * J.f3) ^ 2 ≤ 2 * J.uJac ^ 2 + 2 * (κ ^ 2 * J.f3 ^ 2) := by
+      have hsq : 0 ≤ (J.uJac - κ * J.f3) ^ 2 := sq_nonneg _
+      linarith
+    linarith only [hcau, hκ_sq, hu_sq_le]
+  exact ⟨hx_half, haSum_sq⟩
+
+private theorem sym_complete_square_C_identity
+    (u f3v tC S cs_t dz γ μ M_AB D B_C t : ℝ)
+    (hS : 0 < S) (ht : 0 < t) (hdz : 0 < dz) (hM : 0 < M_AB)
+    (hD : D = 3 * M_AB) (hBC : B_C = (γ * μ - 2 * u) * f3v) :
+    -(4 * u * f3v * (tC / S)) -
+      (tC / S - cs_t) ^ 2 / dz +
+      (γ / S) * (μ * (2 * f3v * tC)) -
+      M_AB * ((3 * tC ^ 2) / (t * S ^ 2)) +
+      ((D * dz + t) / (t * dz)) *
+        (tC / S - (t * (dz * B_C + cs_t)) / (D * dz + t)) ^ 2 =
+    (t / (D * dz + t)) * (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) := by
+  subst hD hBC
+  field_simp
+  ring
+
+private theorem sym_base_algebraic_identity
+    (nr S t u sxCoeff γ M_AB μ ν tA tB f3v fDevv sD JD : ℝ)
+    (hn0 : nr ≠ 0) (hS0 : S ≠ 0) (hγ : γ = 4 + (8 / 3) * u) (hM : M_AB = 5 + (4 / 3) * u) :
+    (3 * (tA - 2 * tB) + 4 * u * tA -
+        (3 / 2 + (4 * t / nr) * u - u ^ 2 * sxCoeff + 2 * u) * S * fDevv +
+        (((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) * t -
+          (1 + 3 / nr + 4 * u / nr)) * t * S ^ 3)) +
+      (-(γ / S) *
+        (-(t * S) * S * (fDevv + f3v ^ 2 / S + S ^ 2 / nr) +
+          S * (2 * tA + tB) -
+          μ * (-(t * S) * f3v ^ 2) - 3 * ν * sD)) +
+      M_AB * (tA + 2 * tB - 4 * JD) =
+    ((-(3 / 2 + 2 * u) + (γ - 4 * u / nr) * t + u ^ 2 * sxCoeff) * S * fDevv) +
+      (((2 + 3 / (8 * nr) + 3 / (2 * nr ^ 2)) * t -
+        (1 - 1 / nr + 4 * u / (3 * nr))) * t * S ^ 3) +
+      γ * (1 - μ) * t * f3v ^ 2 +
+      (3 * ν * γ * (sD / S) - 4 * M_AB * JD) := by
+  subst hγ hM
+  field_simp [hn0, hS0]
+  ring
+
+private theorem q_mul_s3_helper (q d s3 t0 : ℝ) (hd : d ≠ 0) (hs3 : s3 ≠ 0) :
+    (q / (d * s3)) * (t0 * s3) = (t0 / d) * q := by
+  field_simp [hd, hs3]
+
+private theorem x_mul_ts3_helper (k m x0 t0 s0 : ℝ) (ht0 : t0 ≠ 0) :
+    ((k / t0 + m) * x0) * (t0 * s0 ^ 3) = (k + m * t0) * s0 * (x0 * s0 ^ 2) := by
+  field_simp [ht0]
+
+/-- **Master Symmetrized Quartic-Potential Bochner–Simons Inequality**:
+upgrades `master_quartic_bochner_simons_bound` to the totally symmetrized 4-tensor space
+`Sym(X), Sym(Z)` with parameter range `u ∈ [0, 3 / 2]` and full `t`-monotonicity on `(0, tStar]`,
+powering the all-dimension `S > (21 / 13) n` and low-dimension `S > (5 / 3) n` pinching bounds. -/
+theorem master_symmetrized_quartic_bochner_simons_bound {n : ℕ} {S : ℝ}
+    (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 4 ≤ n) (hnS : (n : ℝ) < S)
+    (tStar μ ν u vhat khat z0 wD Rub : ℝ)
+    (htStar : (S - (n : ℝ)) / S ≤ tStar) (htStar_half : tStar ≤ 1 / 2)
+    (hu0 : 0 ≤ u) (hu32 : u ≤ 3 / 2)
+    (hμ1 : 1 ≤ μ) (hμ2 : μ ≤ 2)
+    (hk0 : 0 ≤ khat) (hk1 : khat ≤ 1)
+    (hz0_lo : 0 ≤ z0) (hz0_hi : z0 ≤ 1 / 2)
+    (hv_pos : 0 < vhat)
+    (hv_hi : vhat ≤ (3 + 2 * u) * ((n : ℝ) + 2) / (4 * (n : ℝ) + 2))
+    (hwD_nn : 0 ≤ wD)
+    (hwD_hi : 3 * ν * (4 + (8 / 3) * u) - 4 * (5 + (4 / 3) * u) * (2 * khat - khat ^ 2) ≤ wD)
+    (hRub_nn : 0 ≤ Rub)
+    (hRub_z0 :
+      let ρ : ℝ := (n : ℝ) / ((n : ℝ) + 2)
+      let P0 : ℝ := ρ * wD
+      let Q2 : ℝ := 24 * vhat ^ 2 * ρ / tStar
+      P0 + Q2 * z0 ^ 2 ≤ Rub)
+    (hRub_z1 :
+      let ρ : ℝ := (n : ℝ) / ((n : ℝ) + 2)
+      let M_AB : ℝ := 5 + (4 / 3) * u
+      let P0 : ℝ := ρ * wD
+      let L1 : ℝ :=
+        ρ * (8 * M_AB * khat ^ 2 - 2 * wD) +
+          (1 / tStar) * (4 * vhat ^ 2 * (1 + 3 * ρ) - 4 * (3 + 2 * u) * vhat)
+      let Q2 : ℝ := 24 * vhat ^ 2 * ρ / tStar
+      (P0 + Q2 * z0 ^ 2) + (1 / 2) * (L1 - 2 * Q2 * z0) ≤ Rub)
+    (hGrad : ∀ k : Fin n, ∑ i : Fin n, J.qMuVec μ i * J.h3 i i k = 0)
+    (hLap :
+      -(S - (n : ℝ)) * S * J.f4 + S * (2 * J.termA + J.termB) -
+        μ * (-(S - (n : ℝ)) * J.f3 ^ 2 + 2 * J.f3 * J.termC) - 3 * ν * J.sumDSq ≤ 0) :
+    let x : ℝ := J.fDev / S ^ 2
+    let s : ℝ := J.f3 ^ 2 / S ^ 3
+    let γ : ℝ := 4 + (8 / 3) * u
+    let D : ℝ := 15 + 4 * u
+    let dz : ℝ := (1 + 2 * (x + s + 1 / (n : ℝ))) / 3
+    let sxCoeff : ℝ := min 2 (2 / 3 + (8 / 3) * (x + (J.aEff ^ 2 + J.wJac) / S ^ 3))
+    let B_C : ℝ := (γ * μ - 2 * u) * J.f3
+    let cs_ts : ℝ := (tStar / (n : ℝ)) * J.f3 - (4 / 3) * u * x * (J.aEff + J.f3)
+    0 ≤
+      ((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * tStar -
+          (1 - 1 / (n : ℝ) + 4 * u / (3 * (n : ℝ)))) +
+        γ * (1 - μ) * s +
+        (dz * B_C ^ 2 + 2 * B_C * cs_ts - (D / tStar) * cs_ts ^ 2) /
+          ((D * dz + tStar) * S ^ 3) +
+        ((-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / tStar + γ - 4 * u / (n : ℝ)) * x +
+        Rub * J.phiStarMuSq μ := by
+  intro x s γ D dz sxCoeff B_C cs_ts
+  have hn_pos : 0 < n := by omega
+  have hn4_r : (4 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hn_pos_r : (0 : ℝ) < (n : ℝ) := by linarith
+  have hn0 : (n : ℝ) ≠ 0 := ne_of_gt hn_pos_r
+  have hS : 0 < S := lt_trans hn_pos_r hnS
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  have _ := hk0; have _ := hk1; have _ := hz0_lo; have _ := hz0_hi
+  have _ := htStar_half; have _ := hRub_nn
+  have h32 := J.symmetrized_fourth_order_cauchy_schwarz hn_pos hnS u vhat
+  dsimp only at h32
+  have h22 := J.cubic_trace_cauchy_schwarz_bound hn_pos hS
+  have hjac := J.jacobi_uJac_wJac_bound hn hS
+  set t : ℝ := (S - (n : ℝ)) / S
+  set JD : ℝ := ∑ l : Fin n, (J.vecD l) ^ 2 / (S + (2 * (n : ℝ) / ((n : ℝ) + 2)) * (J.lam l) ^ 2)
+  set Hnorm : ℝ := ∑ i : Fin n, ∑ j : Fin n, (J.matB (fun k => J.lam k * J.vecD k) i j) ^ 2
+  have ht_pos : 0 < t := div_pos (by linarith) hS
+  have ht0 : t ≠ 0 := ne_of_gt ht_pos
+  have htStar_pos : 0 < tStar := lt_of_lt_of_le ht_pos htStar
+  have htS_eq : S - (n : ℝ) = t * S := by dsimp only [t]; field_simp [hS0]
+  have hSn_eq : S * (S - (n : ℝ)) = t * S ^ 2 := by rw [htS_eq]; ring
+  set M_AB : ℝ := 5 + (4 / 3) * u
+  have hγ_pos : 0 < γ := by dsimp only [γ]; linarith
+  have hM_pos : 0 < M_AB := by dsimp only [M_AB]; linarith
+  have hD_pos : 0 < D := by dsimp only [D]; linarith
+  have hR_bound :
+      (4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (J.termD / (t * S ^ 2)) +
+          3 * ν * γ * (J.sumDSq / S) +
+          (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) * Hnorm -
+          4 * M_AB * JD ≤
+        t * S ^ 3 * Rub * J.phiStarMuSq μ :=
+    J.fourth_order_residual_tangent_bound hn hnS tStar μ ν u vhat khat z0 wD Rub
+      htStar hv_pos hv_hi hwD_nn hwD_hi hu0 hRub_z0 hRub_z1 hGrad
+  have hf4_eq : J.f4 = J.fDev + J.f3 ^ 2 / S + S ^ 2 / (n : ℝ) := by
+    have hfd := J.fDev_eq hn_pos hS; linarith
+  have hfDev_nn : 0 ≤ J.fDev := J.fDev_nonneg
+  have hx_nn : 0 ≤ x := div_nonneg hfDev_nn (sq_nonneg S)
+  have hs_nn : 0 ≤ s := div_nonneg (sq_nonneg _) (pow_nonneg (le_of_lt hS) 3)
+  have hdz_pos : 0 < dz := by
+    dsimp only [dz]
+    have h1 : 0 ≤ 1 / (n : ℝ) := div_nonneg zero_le_one (le_of_lt hn_pos_r)
+    linarith only [h1, hx_nn, hs_nn]
+  have hdz0 : dz ≠ 0 := ne_of_gt hdz_pos
+  rcases J.jet_x_and_aSum_bounds hn hS with ⟨hx_half, haSum_sq⟩
+  change x ≤ 1 / 2 at hx_half
+  rw [hSn_eq] at h22
+  have hLap' := hLap
+  rw [hf4_eq, htS_eq] at hLap'
+  set f3v : ℝ := J.f3
+  set fDevv : ℝ := J.fDev
+  set phiv : ℝ := J.phiStarMuSq μ
+  set aSum : ℝ := J.aEff + J.f3
+  set tA : ℝ := J.termA
+  set tB : ℝ := J.termB
+  set tC : ℝ := J.termC
+  set tD : ℝ := J.termD
+  set sD : ℝ := J.sumDSq
+  have hf3_sq_eq : f3v ^ 2 = s * S ^ 3 := by
+    dsimp only [f3v, s]; field_simp [hS0]
+  have hfDev_eq_x : fDevv = x * S ^ 2 := by
+    dsimp only [fDevv, x]; field_simp [hS0]
+  change 0 ≤ 3 * (tA - 2 * tB) + 4 * u * tA -
+      (3 / 2 + (4 * t / (n : ℝ)) * u - u ^ 2 * sxCoeff + 2 * u) * S * fDevv -
+      4 * u * f3v * (tC / S) +
+      (((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+        (1 + 3 / (n : ℝ) + 4 * u / (n : ℝ))) * t * S ^ 3) +
+      (4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (tD / (t * S ^ 2)) +
+      (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) * Hnorm -
+      (1 / (S ^ 2 * dz)) *
+        (tC - ((t * S / (n : ℝ)) * f3v - (4 / 3) * u * (fDevv / S) * aSum)) ^ 2 at h32
+  change -(t * S) * S * (fDevv + f3v ^ 2 / S + S ^ 2 / (n : ℝ)) + S * (2 * tA + tB) -
+      μ * (-(t * S) * f3v ^ 2 + 2 * f3v * tC) - 3 * ν * sD ≤ 0 at hLap'
+  change 3 * tC ^ 2 ≤ (tA + 2 * tB - 4 * JD) * (t * S ^ 2) at h22
+  change (4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (tD / (t * S ^ 2)) +
+      3 * ν * γ * (sD / S) + (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) * Hnorm -
+      4 * M_AB * JD ≤ t * S ^ 3 * Rub * phiv at hR_bound
+  have hsx_le2 : sxCoeff ≤ 2 := min_le_left _ _
+  have hBC_def : B_C = (γ * μ - 2 * u) * f3v := rfl
+  have hdz_eq : (1 + 2 * (x + s + 1 / (n : ℝ))) / 3 = dz := rfl
+  have hD_eq : 15 + 4 * u = D := rfl
+  have hγ_eq : 4 + (8 / 3) * u = γ := rfl
+  have hM_eq : M_AB = 5 + (4 / 3) * u := rfl
+  have hD3M : D = 3 * M_AB := by dsimp only [D, M_AB]; ring
+  have hcs_ts_eq : (tStar / (n : ℝ)) * f3v - (4 / 3) * u * x * aSum = cs_ts := rfl
+  clear_value t JD Hnorm f3v fDevv phiv aSum tA tB tC tD sD sxCoeff x s dz B_C cs_ts γ D M_AB
+  have hLap_scaled :
+      0 ≤ -(γ / S) *
+        (-(t * S) * S * (fDevv + f3v ^ 2 / S + S ^ 2 / (n : ℝ)) +
+          S * (2 * tA + tB) -
+          μ * (-(t * S) * f3v ^ 2 + 2 * f3v * tC) - 3 * ν * sD) := by
+    have hdiv_nn : 0 ≤ γ / S := div_nonneg (le_of_lt hγ_pos) (le_of_lt hS)
+    have hnp := mul_nonpos_of_nonneg_of_nonpos hdiv_nn hLap'
+    simpa only [neg_mul] using neg_nonneg.mpr hnp
+  have hAB_lb :
+      (3 * tC ^ 2) / (t * S ^ 2) + 4 * JD ≤ tA + 2 * tB := by
+    have hts2 : 0 < t * S ^ 2 := mul_pos ht_pos (sq_pos_of_pos hS)
+    have hdiv := (div_le_iff₀ hts2).mpr h22
+    linarith only [hdiv]
+  set cs_t : ℝ := (t / (n : ℝ)) * f3v - (4 / 3) * u * x * aSum
+  have hDt_pos : 0 < D * dz + t := add_pos (mul_pos hD_pos hdz_pos) ht_pos
+  have hDt0 : D * dz + t ≠ 0 := ne_of_gt hDt_pos
+  -- Step 2: Complete the square over `chat = tC / S`!
+  have hcomb_C :
+      0 ≤
+        ((-(3 / 2 + 2 * u) + (γ - 4 * u / (n : ℝ)) * t + u ^ 2 * sxCoeff) * S * fDevv) +
+          (((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+            (1 - 1 / (n : ℝ) + 4 * u / (3 * (n : ℝ)))) * t * S ^ 3) +
+          (γ * (1 - μ) * t * f3v ^ 2 +
+            (t / (D * dz + t)) * (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2)) +
+          ((4 * vhat ^ 2 - (12 + 8 * u) * vhat) * (tD / (t * S ^ 2)) +
+            3 * ν * γ * (sD / S) +
+            (12 * vhat ^ 2 / (t ^ 2 * S ^ 4)) * Hnorm -
+            4 * M_AB * JD) := by
+    have hsq_C :
+        0 ≤ ((D * dz + t) / (t * dz)) *
+          (tC / S - (t * (dz * B_C + cs_t)) / (D * dz + t)) ^ 2 :=
+      mul_nonneg (div_nonneg (le_of_lt hDt_pos) (le_of_lt (mul_pos ht_pos hdz_pos))) (sq_nonneg _)
+    have hAB_diff :
+        0 ≤ M_AB * (tA + 2 * tB - ((3 * tC ^ 2) / (t * S ^ 2) + 4 * JD)) :=
+      mul_nonneg (le_of_lt hM_pos) (by linarith only [hAB_lb])
+    have hcs_rew :
+        (1 / (S ^ 2 * dz)) *
+            (tC - ((t * S / (n : ℝ)) * f3v - (4 / 3) * u * (fDevv / S) * aSum)) ^ 2 =
+          (tC / S - cs_t) ^ 2 / dz := by
+      dsimp only [cs_t]
+      rw [hfDev_eq_x]
+      field_simp [hn0, hS0, hdz0]
+    have hid_C :=
+      sym_complete_square_C_identity u f3v tC S cs_t dz γ μ M_AB D B_C t
+        hS ht_pos hdz_pos hM_pos hD3M hBC_def
+    have hid_base :=
+      sym_base_algebraic_identity (n : ℝ) S t u sxCoeff γ M_AB μ ν tA tB f3v fDevv sD JD
+        hn0 hS0 hγ_eq.symm hM_eq
+    have hid_split :
+        (-(γ / S) *
+          (-(t * S) * S * (fDevv + f3v ^ 2 / S + S ^ 2 / (n : ℝ)) +
+            S * (2 * tA + tB) -
+            μ * (-(t * S) * f3v ^ 2 + 2 * f3v * tC) - 3 * ν * sD)) +
+        M_AB * (tA + 2 * tB - ((3 * tC ^ 2) / (t * S ^ 2) + 4 * JD)) =
+        (-(γ / S) *
+          (-(t * S) * S * (fDevv + f3v ^ 2 / S + S ^ 2 / (n : ℝ)) +
+            S * (2 * tA + tB) -
+            μ * (-(t * S) * f3v ^ 2) - 3 * ν * sD)) +
+        (γ / S) * (μ * (2 * f3v * tC)) +
+        M_AB * (tA + 2 * tB - 4 * JD) -
+        M_AB * ((3 * tC ^ 2) / (t * S ^ 2)) := by
+      ring
+    rw [hcs_rew] at h32
+    linarith only [h32, hLap_scaled, hAB_diff, hsq_C, hid_split, hid_C, hid_base]
+  -- Step 3: Divide by `t * S³ > 0`!
+  have hnorm_t :
+      0 ≤
+        ((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+            (1 - 1 / (n : ℝ) + 4 * u / (3 * (n : ℝ)))) +
+          γ * (1 - μ) * s +
+          (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) / ((D * dz + t) * S ^ 3) +
+          ((-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / t + γ - 4 * u / (n : ℝ)) * x +
+          Rub * phiv := by
+    have hts3_pos : 0 < t * S ^ 3 := mul_pos ht_pos (pow_pos hS 3)
+    have hsum_t :
+        0 ≤ ((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+              (1 - 1 / (n : ℝ) + 4 * u / (3 * (n : ℝ)))) * (t * S ^ 3) +
+            (γ * (1 - μ) * t * f3v ^ 2 +
+              (t / (D * dz + t)) * (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2)) +
+            ((-(3 / 2 + 2 * u) + (γ - 4 * u / (n : ℝ)) * t + u ^ 2 * sxCoeff) * S * fDevv) +
+            (t * S ^ 3 * Rub * phiv) := by
+      linarith only [hcomb_C, hR_bound]
+    have hid_div :
+        (((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+            (1 - 1 / (n : ℝ) + 4 * u / (3 * (n : ℝ)))) +
+          γ * (1 - μ) * s +
+          (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) / ((D * dz + t) * S ^ 3) +
+          ((-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / t + γ - 4 * u / (n : ℝ)) * x +
+          Rub * phiv) * (t * S ^ 3) =
+        ((2 + 3 / (8 * (n : ℝ)) + 3 / (2 * (n : ℝ) ^ 2)) * t -
+            (1 - 1 / (n : ℝ) + 4 * u / (3 * (n : ℝ)))) * (t * S ^ 3) +
+          (γ * (1 - μ) * t * f3v ^ 2 +
+            (t / (D * dz + t)) * (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2)) +
+          ((-(3 / 2 + 2 * u) + (γ - 4 * u / (n : ℝ)) * t + u ^ 2 * sxCoeff) * S * fDevv) +
+          (t * S ^ 3 * Rub * phiv) := by
+      have hS3_ne : S ^ 3 ≠ 0 := pow_ne_zero 3 hS0
+      have h1 := q_mul_s3_helper (dz * B_C ^ 2 + 2 * B_C * cs_t - (D / t) * cs_t ^ 2) (D * dz + t) (S ^ 3) t hDt0 hS3_ne
+      have h2 := x_mul_ts3_helper (-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) (γ - 4 * u / (n : ℝ)) x t S ht0
+      rw [hf3_sq_eq, hfDev_eq_x]
+      linear_combination h1 + h2
+    rw [← hid_div] at hsum_t
+    exact nonneg_of_mul_nonneg_left hsum_t hts3_pos
+  -- Step 4: Apply `t`-monotonicity on `(0, tStar]`!
+  have hcx_mono :
+      ((-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / t + γ - 4 * u / (n : ℝ)) * x ≤
+        ((-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / tStar + γ - 4 * u / (n : ℝ)) * x := by
+    have hu2_sx : u ^ 2 * sxCoeff ≤ 2 * u ^ 2 := by
+      have hm := mul_le_mul_of_nonneg_left hsx_le2 (sq_nonneg u)
+      linarith only [hm]
+    have hnum_neg : -(3 / 2 + 2 * u) + u ^ 2 * sxCoeff ≤ 0 := by
+      have hfac : -(3 / 2 + 2 * u) + 2 * u ^ 2 = -2 * (u + 1 / 2) * (3 / 2 - u) := by ring
+      have hp : 0 ≤ 2 * (u + 1 / 2) * (3 / 2 - u) :=
+        mul_nonneg (by linarith only [hu0]) (by linarith only [hu32])
+      linarith only [hu2_sx, hfac, hp]
+    have ht_inv : 1 / tStar ≤ 1 / t := one_div_le_one_div_of_le ht_pos htStar
+    have hdiv_le :
+        (-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / t ≤
+          (-(3 / 2 + 2 * u) + u ^ 2 * sxCoeff) / tStar := by
+      rw [div_eq_mul_one_div _ t, div_eq_mul_one_div _ tStar]
+      exact mul_le_mul_of_nonpos_left ht_inv hnum_neg
+    exact mul_le_mul_of_nonneg_right (by linarith only [hdiv_le]) hx_nn
+  have hc0Q_mono :=
+    c0Q_sym_monotone_in_t (n : ℝ) S t tStar u μ x s f3v aSum
+      hn4_r hS ht_pos htStar hu0 hu32 hμ1 hμ2 hx_nn hx_half hs_nn hf3_sq_eq haSum_sq
+  have hcs_t_eq : (t / (n : ℝ)) * f3v - (4 / 3) * u * x * aSum = cs_t := rfl
+  dsimp only at hc0Q_mono
+  rw [hγ_eq, hD_eq, hdz_eq, ← hBC_def, hcs_t_eq, hcs_ts_eq] at hc0Q_mono
+  linarith only [hnorm_t, hcx_mono, hc0Q_mono]
 
 end CSCMinimalHypersurfaceJet
 

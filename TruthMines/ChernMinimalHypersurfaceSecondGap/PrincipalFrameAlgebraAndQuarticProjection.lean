@@ -1,35 +1,32 @@
-import Mathlib.Analysis.Calculus.Deriv.Basic
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic
 
 /-!
-# Principal-Frame Curvature Jets, Sharpened Projection Bounds, and Level-Curve Conservation
+# Principal-Frame Curvature Jets and Coupled Jacobi–Orthogonal-Projection Identities
 
 Establishes the foundational algebraic and analytic infrastructure for **Chern's Second Gap
-Conjecture** on complete minimal hypersurfaces `X : Mⁿ → 𝕊ⁿ⁺¹(1)` with constant scalar curvature:
+Conjecture** on complete minimal hypersurfaces `X : Mⁿ → 𝕊ⁿ⁺¹(1)` with constant scalar curvature.
+Note on formalization boundary: because Mathlib does not yet formalize isometric minimal immersions
+into spheres, their Gauss–Codazzi–Ricci–Simons curvature equations, or the PDE Omori–Yau maximum
+principle on complete Riemannian manifolds, this directory axiomatizes the geometric input via the
+principal-frame 4-jet record `CSCMinimalHypersurfaceJet` and the maximum-principle model structures
+`CompactCSCMinimalHypersurfaceModel` and `CompleteCSCMinimalHypersurfaceModel`, and verifies three
+concrete non-vacuous isoparametric witnesses (`S = 0`, `S = n`, `S = 2 n` at `n = 3`).
 
 1. **`CSCMinimalHypersurfaceJet`**: exact principal-frame second-fundamental-form, Codazzi
    third-order, and Gauss–Ricci–Simons–Peng–Terng fourth-order jet at a point of a minimal
    hypersurface in the unit sphere with constant squared norm `S = |h|²`, accompanied by
    three explicit non-vacuous isoparametric witnesses (`equatorJet` at `S = 0`,
    `cliffordSymmetricJet` at `S = n` for all even `n = 2 m`, and `cartan3dJet` at
-   `S = 2 n = 6` for `n = 3`).
-2. **Projector-trace proof of the Jacobi four-block trace inequality and sharpened general-`μ`
-   orthogonal projection bound**: proves `2 S f + ((n - 1) / (n - 2)) f₃² ≤ (1 - 2 / n) S³` and
+   `S = 2 n = 6` for `n = 3` with `h₁₂₃² = 3`).
+2. **Projector-trace proof of the Jacobi four-block trace inequality and coupled
+   Jacobi–projection identities**: proves `2 S f + ((n - 1) / (n - 2)) f₃² ≤ (1 - 2 / n) S³`,
    the unrelaxed singularity-free general-`μ` residual inequality
-   `((1 - 2 / n) S³ - 2 S f - ((n - 1) / (n - 2)) f₃²) (αₙ (f / S²) + (2 - αₙ) |φ_{*,μ}|²)
-     ≥ 2 αₙ (μ - 1 + 1 / (n - 2))² f₃² |φ_{*,μ}|²`
-   with `αₙ = (n - 2) / (n - 3)`, strictly sharpening Lemma 2.1 of Cheng–Li–Wei–Yin
-   (`arXiv:2610.05276v2`, October 2026).
-3. **Level-Curve Conservation Obstruction Theorem**: proves that along any smooth implicit level
-   curve `w ↦ (ξ₄(w), w)` of a bivariate auxiliary potential `Φ(ξ₄, w)` with `∂_{ξ₄} Φ ≠ 0`,
-   the effective Hessian-Laplacian multiplier `ν_eff(w)` satisfies the exact conservation law
-   `ν_eff(w) = d/dw [w · μ_eff(w)]`, obstructing any single smooth bivariate potential from making
-   `ν_eff ≤ 0` globally while preserving `μ_eff > 0`.
+   `sharpened_general_mu_projection_bound` (`αₙ = (n - 2) / (n - 3)`), and the singularity-free
+   coupled `(uJac, aEff, wJac)` decomposition of `∑ λᵢ² aᵢ²`, `∑ λᵢ³ aᵢ`, and `|φ_{*,μ}|²`
+   powering the totally symmetrized fourth-order Cauchy–Schwarz inequality.
 -/
 
 set_option autoImplicit false
@@ -1587,67 +1584,281 @@ theorem sharpened_general_mu_projection_bound {n : ℕ} {S : ℝ} (J : CSCMinima
       rw [hphi_formula] at hstep1 ⊢
       linarith [hstep1, hsq_id, hrhs_nonneg]
 
-end CSCMinimalHypersurfaceJet
+/-! ### Singularity-Free Coupled `(uJac, aEff, wJac)` Decomposition for Symmetrized 4-Tensors -/
 
-/-! ## Level-Curve Conservation Obstruction Theorem for Single Bivariate Potentials -/
+/-- Singularity-free shifted cubic-deviation scalar `uJac` (`0` when `fDev = 0`, and
+`aTilde + f₃ / (n - 2)` when `fDev > 0`). -/
+noncomputable def uJac {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) : ℝ :=
+  if J.fDev = 0 then 0 else J.aTilde + J.f3 / ((n : ℝ) - 2)
 
-/-- **Level-Curve Conservation Obstruction Theorem**:
-Suppose `Φ : ℝ × ℝ → ℝ` is a bivariate auxiliary potential and `ξ : ℝ → ℝ` parameterizes a
-differentiable level curve `w ↦ (ξ(w), w)` along which `Φ(ξ(w), w)` is constant, with partial
-derivatives `Φ_ξ(w) ≠ 0` and `Φ_w(w)` satisfying the implicit level-curve tangency relation
-`Φ_ξ(w) · ξ'(w) + Φ_w(w) = 0` and normalized gradient-multiplier relation
-`Φ_w(w) = -c * w * μ_eff(w) * Φ_ξ(w)`. Then `ξ'(w) = c * w * μ_eff(w)` and the effective
-Hessian-Laplacian multiplier `ν_eff(w) = μ_eff(w) + w * μ_eff'(w)` equals the exact derivative
-`d/dw [w * μ_eff(w)]`. -/
-theorem level_curve_conservation_identity
-    (ξ μEff : ℝ → ℝ) (Φξ Φw : ℝ → ℝ) (c w : ℝ)
-    (ξ' μEff' : ℝ)
-    (hξ : HasDerivAt ξ ξ' w)
-    (hμ : HasDerivAt μEff μEff' w)
-    (hTangency : Φξ w * ξ' + Φw w = 0)
-    (hGradRel : Φw w = -c * w * μEff w * Φξ w)
-    (hΦξ : Φξ w ≠ 0) :
-    ξ' = c * w * μEff w ∧
-      HasDerivAt (fun u => u * μEff u) (μEff w + w * μEff') w := by
-  have _ := hξ
-  have hslope : ξ' = c * w * μEff w := by
-    have h1 : Φξ w * (ξ' - c * w * μEff w) = 0 := by
-      calc
-        Φξ w * (ξ' - c * w * μEff w) = Φξ w * ξ' + (-c * w * μEff w * Φξ w) := by ring
-        _ = Φξ w * ξ' + Φw w := by rw [← hGradRel]
-        _ = 0 := hTangency
-    rcases mul_eq_zero.mp h1 with hzero | hdiff
-    · exact absurd hzero hΦξ
-    · linarith
-  refine ⟨hslope, ?_⟩
-  have hprod : HasDerivAt (fun u => u * μEff u) (1 * μEff w + w * μEff') w :=
-    (hasDerivAt_id w).mul hμ
-  simpa using hprod
+/-- Effective cubic-deviation scalar `aEff = uJac - f₃ / (n - 2)` (equals `aTilde` whenever
+`fDev > 0`). -/
+noncomputable def aEff {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) : ℝ :=
+  J.uJac - J.f3 / ((n : ℝ) - 2)
 
-/-- Exact conservation primitive for the quartic auxiliary potential family
-`F_{μ₀, μ₁} = (S / 4) f₄ - (μ₀ / 6) f₃² - (μ₁ / (12 S³)) f₃⁴`:
-the derivative of `w ↦ w * (μ₀ + μ₁ w²)` is `ν_eff(w) = μ₀ + 3 μ₁ w²`, so whenever `w > 0` and
-`μ_eff(w) = μ₀ + μ₁ w² > 0`, the cumulative integral `∫_0^w ν_eff(u) du = w * (μ₀ + μ₁ w²) > 0`
-is strictly positive. -/
-theorem quartic_potential_conservation_primitive (μ0 μ1 w : ℝ) :
-    HasDerivAt (fun u => u * (μ0 + μ1 * u ^ 2))
-      (μ0 + 3 * μ1 * w ^ 2) w ∧
-    (0 < w → 0 < μ0 + μ1 * w ^ 2 → 0 < w * (μ0 + μ1 * w ^ 2)) := by
-  constructor
-  · have hsq : HasDerivAt (fun u : ℝ => u ^ 2) (2 * w) w := by
-      have hmul := (hasDerivAt_id' w).mul (hasDerivAt_id' w)
-      convert hmul using 1
-      · funext u; simp [sq]
-      · ring
-    have hmu : HasDerivAt (fun u : ℝ => μ0 + μ1 * u ^ 2) (2 * μ1 * w) w := by
-      have hm := hsq.const_mul μ1
-      have ha := (hasDerivAt_const w μ0).add hm
-      convert ha using 1
+/-- Singularity-free Jacobi residual weight `wJac` (`0` when `fDev = 0`, and
+`(1 / fDev) ∑_i bTilde_i²` when `fDev > 0`). -/
+noncomputable def wJac {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) : ℝ :=
+  if J.fDev = 0 then 0 else (1 / J.fDev) * (∑ i : Fin n, (J.bTilde i) ^ 2)
+
+theorem wJac_nonneg {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
+    0 ≤ J.wJac := by
+  unfold wJac
+  split_ifs with hf0
+  · exact le_rfl
+  · have hf_pos : 0 < J.fDev := lt_of_le_of_ne J.fDev_nonneg (Ne.symm hf0)
+    exact mul_nonneg (div_nonneg zero_le_one (le_of_lt hf_pos))
+      (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+
+private theorem aVec_eq_zero_of_fDev_eq_zero {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hf0 : J.fDev = 0) (i : Fin n) : J.aVec i = 0 := by
+  have hle : (J.aVec i) ^ 2 ≤ J.fDev := by
+    unfold fDev
+    exact Finset.single_le_sum (f := fun j : Fin n => (J.aVec j) ^ 2)
+      (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+  rw [hf0] at hle
+  exact sq_eq_zero_iff.mp (le_antisymm hle (sq_nonneg _))
+
+/-- Unconditional Jacobi residual inequality valid for all `fDev ≥ 0` (`n ≥ 4`, `0 < S`):
+`((n - 2) / (n - 3)) uJac² + 2 wJac ≤ (1 - 2 / n) S³ - 2 S fDev - ((n - 1) / (n - 2)) f₃²`. -/
+theorem jacobi_uJac_wJac_bound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 4 ≤ n) (hS : 0 < S) :
+    (((n : ℝ) - 2) / ((n : ℝ) - 3)) * J.uJac ^ 2 + 2 * J.wJac ≤
+      (1 - 2 / (n : ℝ)) * S ^ 3 - 2 * S * J.fDev -
+        (((n : ℝ) - 1) / ((n : ℝ) - 2)) * J.f3 ^ 2 := by
+  rcases eq_or_lt_of_le J.fDev_nonneg with hf0 | hf_pos
+  · unfold uJac wJac
+    rw [← hf0]
+    simp only [↓reduceIte]
+    have htr := J.jacobi_four_block_trace_bound hn hS
+    rw [← hf0] at htr
+    linarith
+  · have hf_ne : J.fDev ≠ 0 := ne_of_gt hf_pos
+    unfold uJac wJac
+    simp only [hf_ne, ↓reduceIte]
+    have hres := J.jacobi_residual_lower_bound hn hS hf_pos
+    have h2eq : 2 * (1 / J.fDev * ∑ i : Fin n, (J.bTilde i) ^ 2) =
+        (2 / J.fDev) * (∑ i : Fin n, (J.bTilde i) ^ 2) := by ring
+    linarith [hres, h2eq]
+
+/-- Exact sixth-order deviation contraction identity (valid unconditionally for all `fDev ≥ 0`):
+`∑_i λ_i² a_i² = (fDev / S²) * (S * fDev + aEff² + wJac)`. -/
+theorem sum_lam_sq_aVec_sq_eq {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 0 < n) (hS : 0 < S) :
+    (∑ i : Fin n, (J.lam i) ^ 2 * (J.aVec i) ^ 2) =
+      (J.fDev / S ^ 2) * (S * J.fDev + J.aEff ^ 2 + J.wJac) := by
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  rcases eq_or_lt_of_le J.fDev_nonneg with hf0 | hf_pos
+  · have ha0 : ∀ i : Fin n, J.aVec i = 0 := J.aVec_eq_zero_of_fDev_eq_zero hf0.symm
+    rw [← hf0]
+    simp [ha0]
+  · have hf_ne : J.fDev ≠ 0 := ne_of_gt hf_pos
+    obtain ⟨_, hb2, hb3⟩ := J.bTilde_orth hn hS hf_pos
+    have haEff : J.aEff = J.aTilde := by
+      unfold aEff uJac
+      simp only [hf_ne, ↓reduceIte]
       ring
-    have hprod := (hasDerivAt_id' w).mul hmu
-    convert hprod using 1
+    have hwEq : J.fDev * J.wJac = ∑ i : Fin n, (J.bTilde i) ^ 2 := by
+      unfold wJac
+      simp only [hf_ne, ↓reduceIte]
+      field_simp [hf_ne]
+    have hpt : ∀ i : Fin n,
+        S ^ 2 * ((J.lam i) ^ 2 * (J.aVec i) ^ 2) =
+          (J.fDev * J.lam i + J.aTilde * J.aVec i + J.bTilde i) ^ 2 := by
+      intro i
+      unfold bTilde
+      ring
+    have hsum_sq :
+        S ^ 2 * (∑ i : Fin n, (J.lam i) ^ 2 * (J.aVec i) ^ 2) =
+          J.fDev ^ 2 * S + J.aTilde ^ 2 * J.fDev + (∑ i : Fin n, (J.bTilde i) ^ 2) := by
+      rw [Finset.mul_sum]
+      simp_rw [hpt]
+      have hexp :
+          (∑ i : Fin n, (J.fDev * J.lam i + J.aTilde * J.aVec i + J.bTilde i) ^ 2) =
+            J.fDev ^ 2 * (∑ i : Fin n, (J.lam i) ^ 2) +
+              J.aTilde ^ 2 * J.fDev +
+              (∑ i : Fin n, (J.bTilde i) ^ 2) +
+              2 * J.fDev * J.aTilde * (∑ i : Fin n, J.lam i * J.aVec i) +
+              2 * J.fDev * (∑ i : Fin n, J.lam i * J.bTilde i) +
+              2 * J.aTilde * (∑ i : Fin n, J.aVec i * J.bTilde i) := by
+        rw [show J.aTilde ^ 2 * J.fDev = J.aTilde ^ 2 * (∑ i : Fin n, (J.aVec i) ^ 2) by rfl]
+        simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hexp, J.norm_sq, J.sum_lam_mul_aVec_eq_zero hS, hb2, hb3]
+      ring
+    rw [← hwEq] at hsum_sq
+    rw [haEff]
+    field_simp [hS0]
+    linarith
+
+/-- Exact fifth-order deviation contraction identity (valid unconditionally for all `fDev ≥ 0`):
+`∑_i λ_i³ a_i = (fDev / S) * (aEff + f₃)`. -/
+theorem sum_lam_cube_aVec_eq {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 0 < n) (hS : 0 < S) :
+    (∑ i : Fin n, (J.lam i) ^ 3 * J.aVec i) =
+      (J.fDev / S) * (J.aEff + J.f3) := by
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  rcases eq_or_lt_of_le J.fDev_nonneg with hf0 | hf_pos
+  · have ha0 : ∀ i : Fin n, J.aVec i = 0 := J.aVec_eq_zero_of_fDev_eq_zero hf0.symm
+    rw [← hf0]
+    simp [ha0]
+  · have hf_ne : J.fDev ≠ 0 := ne_of_gt hf_pos
+    have haEff : J.aEff = J.aTilde := by
+      unfold aEff uJac
+      simp only [hf_ne, ↓reduceIte]
+      ring
+    have hlam2a : (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i) = J.fDev := by
+      have hs :
+          (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i) =
+            J.fDev + (J.f3 / S) * (∑ i : Fin n, J.lam i * J.aVec i) +
+              (S / (n : ℝ)) * (∑ i : Fin n, J.aVec i) := by
+        unfold fDev aVec
+        simp only [← Finset.sum_add_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hs, J.sum_lam_mul_aVec_eq_zero hS, J.sum_aVec_eq_zero hn]
+      ring
+    have hexp :
+        (∑ i : Fin n, (J.lam i) ^ 3 * J.aVec i) =
+          (∑ i : Fin n, J.lam i * (J.aVec i) ^ 2) +
+            (J.f3 / S) * (∑ i : Fin n, (J.lam i) ^ 2 * J.aVec i) +
+            (S / (n : ℝ)) * (∑ i : Fin n, J.lam i * J.aVec i) := by
+      simp only [← Finset.sum_add_distrib, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have ha : (J.lam i) ^ 2 = J.aVec i + (J.f3 / S) * J.lam i + S / (n : ℝ) := by
+        unfold aVec; ring
+      calc
+        (J.lam i) ^ 3 * J.aVec i = J.lam i * J.aVec i * (J.lam i) ^ 2 := by ring
+        _ = J.lam i * J.aVec i * (J.aVec i + (J.f3 / S) * J.lam i + S / (n : ℝ)) := by rw [ha]
+        _ = J.lam i * (J.aVec i) ^ 2 + (J.f3 / S) * ((J.lam i) ^ 2 * J.aVec i) +
+              (S / (n : ℝ)) * (J.lam i * J.aVec i) := by ring
+    rw [hexp, hlam2a, J.sum_lam_mul_aVec_eq_zero hS, haEff]
+    unfold aTilde
+    field_simp [hS0, hf_ne]
     ring
-  · intro hw hmu
-    exact mul_pos hw hmu
+
+/-- Singularity-free coupled orthogonal-projection bound for any upper bound `Wub ≥ J.wJac`:
+`((aEff + (1 - μ) f₃)² + Wub) * |φ_{*,μ}|² ≤ (fDev / S²) * Wub`. -/
+theorem coupled_phiStarMuSq_bound {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S)
+    (hn : 0 < n) (hS : 0 < S) (μ Wub : ℝ) (hW : J.wJac ≤ Wub) :
+    ((J.aEff + (1 - μ) * J.f3) ^ 2 + Wub) * J.phiStarMuSq μ ≤
+      (J.fDev / S ^ 2) * Wub := by
+  have hS0 : S ≠ 0 := ne_of_gt hS
+  have hW_nn : 0 ≤ Wub := le_trans J.wJac_nonneg hW
+  rcases eq_or_lt_of_le J.fDev_nonneg with hf0 | hf_pos
+  · have hphi_le := J.phiStarMuSq_le μ
+    rw [← hf0] at hphi_le
+    have hphi0 : J.phiStarMuSq μ = 0 :=
+      le_antisymm (by simpa using hphi_le) (J.phiStarMuSq_nonneg μ)
+    rw [← hf0, hphi0]
+    simp
+  · have hf_ne : J.fDev ≠ 0 := ne_of_gt hf_pos
+    obtain ⟨_, _, hb3⟩ := J.bTilde_orth hn hS hf_pos
+    have haEff : J.aEff = J.aTilde := by
+      unfold aEff uJac
+      simp only [hf_ne, ↓reduceIte]
+      ring
+    have hwEq : J.wJac = (1 / J.fDev) * (∑ i : Fin n, (J.bTilde i) ^ 2) := by
+      unfold wJac
+      simp only [hf_ne, ↓reduceIte]
+    set V : ℝ := J.aTilde + (1 - μ) * J.f3
+    set W : ℝ := J.wJac
+    have hS2_psiSq : S ^ 2 * J.psiMuSq μ = J.fDev * (V ^ 2 + W) := by
+      have hsum : S ^ 2 * J.psiMuSq μ = ∑ i : Fin n, (S * J.psiMuVec μ i) ^ 2 := by
+        unfold psiMuSq
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      rw [hsum]
+      simp_rw [J.mul_psiMuVec_eq hn hS hf_pos μ]
+      have hexp :
+          (∑ i : Fin n, (V * J.aVec i + J.bTilde i) ^ 2) =
+            V ^ 2 * J.fDev + 2 * V * (∑ i : Fin n, J.aVec i * J.bTilde i) +
+              (∑ i : Fin n, (J.bTilde i) ^ 2) := by
+        unfold fDev
+        simp only [add_sq, Finset.sum_add_distrib, Finset.mul_sum]
+        refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) rfl
+        · refine Finset.sum_congr rfl fun i _ => by ring
+        · refine Finset.sum_congr rfl fun i _ => by ring
+      dsimp only [V, W] at hexp hwEq ⊢
+      rw [hexp, hb3, hwEq]
+      field_simp [hf_ne]; ring
+    have hS2_inner :
+        S ^ 2 * (∑ i : Fin n, J.phiVec i * J.psiMuVec μ i) = J.fDev * V := by
+      have hsum :
+          S ^ 2 * (∑ i : Fin n, J.phiVec i * J.psiMuVec μ i) =
+            ∑ i : Fin n, J.aVec i * (S * J.psiMuVec μ i) := by
+        unfold phiVec
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by field_simp [hS0]
+      rw [hsum]
+      simp_rw [J.mul_psiMuVec_eq hn hS hf_pos μ]
+      have hexp :
+          (∑ i : Fin n, J.aVec i * (V * J.aVec i + J.bTilde i)) =
+            V * J.fDev + (∑ i : Fin n, J.aVec i * J.bTilde i) := by
+        rw [show J.fDev = ∑ i : Fin n, (J.aVec i) ^ 2 by rfl]
+        simp only [← Finset.sum_add_distrib, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun i _ => by ring
+      dsimp only [V] at hexp ⊢
+      rw [hexp, hb3]; ring
+    rw [haEff]
+    change (V ^ 2 + Wub) * J.phiStarMuSq μ ≤ (J.fDev / S ^ 2) * Wub
+    by_cases hpsi : J.psiMuSq μ = 0
+    · have hVW0 : V ^ 2 + W = 0 := by
+        have h0 : J.fDev * (V ^ 2 + W) = 0 := by rw [← hS2_psiSq, hpsi, mul_zero]
+        exact (mul_eq_zero.mp h0).resolve_left hf_ne
+      have hV0 : V = 0 := by
+        have hV2 : V ^ 2 ≤ 0 := by linarith [hVW0, J.wJac_nonneg]
+        exact sq_eq_zero_iff.mp (le_antisymm hV2 (sq_nonneg _))
+      have hphi_eq : J.phiStarMuSq μ = J.fDev / S ^ 2 := by
+        unfold phiStarMuSq phiStarMuVec
+        simp [hpsi, J.sum_phiVec_sq_eq]
+      rw [hV0, hphi_eq]
+      linarith
+    · have hpsi_pos : 0 < J.psiMuSq μ :=
+        lt_of_le_of_ne (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Ne.symm hpsi)
+      have hVW_pos : 0 < V ^ 2 + W := by
+        have hpos : 0 < J.fDev * (V ^ 2 + W) := by
+          rw [← hS2_psiSq]; exact mul_pos (sq_pos_of_pos hS) hpsi_pos
+        exact pos_of_mul_pos_right hpos (le_of_lt hf_pos)
+      have hVW0 : V ^ 2 + W ≠ 0 := ne_of_gt hVW_pos
+      have hphi_formula : J.phiStarMuSq μ = (J.fDev / S ^ 2) * (W / (V ^ 2 + W)) := by
+        unfold phiStarMuSq phiStarMuVec
+        simp only [hpsi, ↓reduceIte]
+        set c := (∑ j : Fin n, J.phiVec j * J.psiMuVec μ j) / J.psiMuSq μ
+        have horth :
+            (∑ i : Fin n, (J.phiVec i - c * J.psiMuVec μ i) ^ 2) =
+              J.fDev / S ^ 2 -
+                (∑ j : Fin n, J.phiVec j * J.psiMuVec μ j) ^ 2 / J.psiMuSq μ := by
+          have hexp :
+              (∑ i : Fin n, (J.phiVec i - c * J.psiMuVec μ i) ^ 2) =
+                (∑ i : Fin n, (J.phiVec i) ^ 2) -
+                  2 * c * (∑ i : Fin n, J.phiVec i * J.psiMuVec μ i) +
+                  c ^ 2 * J.psiMuSq μ := by
+            unfold psiMuSq
+            simp only [sub_sq, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.mul_sum]
+            refine congrArg₂ (· + ·) (congrArg₂ (· - ·) rfl ?_) ?_
+            · refine Finset.sum_congr rfl fun i _ => by ring
+            · refine Finset.sum_congr rfl fun i _ => by ring
+          rw [hexp, J.sum_phiVec_sq_eq]
+          dsimp only [c]
+          field_simp [hpsi]; ring
+        rw [horth]
+        have hpsi_eq : J.psiMuSq μ = J.fDev * (V ^ 2 + W) / S ^ 2 := by
+          rw [← hS2_psiSq]; field_simp [hS0]
+        have hinner_eq : (∑ j : Fin n, J.phiVec j * J.psiMuVec μ j) = J.fDev * V / S ^ 2 := by
+          rw [← hS2_inner]; field_simp [hS0]
+        rw [hpsi_eq, hinner_eq]
+        field_simp [hS0, hf_ne, hVW0]; ring
+      rw [hphi_formula]
+      have hdiff :
+          (J.fDev / S ^ 2) * Wub - (V ^ 2 + Wub) * ((J.fDev / S ^ 2) * (W / (V ^ 2 + W))) =
+            (J.fDev / S ^ 2) * (V ^ 2 * (Wub - W) / (V ^ 2 + W)) := by
+        field_simp [hS0, hVW0]; ring
+      have hnn : 0 ≤ (J.fDev / S ^ 2) * (V ^ 2 * (Wub - W) / (V ^ 2 + W)) :=
+        mul_nonneg (div_nonneg (le_of_lt hf_pos) (sq_nonneg S))
+          (div_nonneg (mul_nonneg (sq_nonneg V) (by linarith [hW])) (le_of_lt hVW_pos))
+      have _ := hW_nn
+      linarith
+
+end CSCMinimalHypersurfaceJet
 
 end TruthMines.ChernMinimalHypersurfaceSecondGap
