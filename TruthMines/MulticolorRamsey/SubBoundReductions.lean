@@ -114,8 +114,8 @@ theorem ramseyUpperBound_of_any_le_one {r B : ℕ} {t : Fin r → ℕ}
 
 /-- `R(3, 4, 4) ≤ 77` follows by neighborhood recurrence from `R(3, 3, 4) ≤ 30` and
 the unconditional `R(4, 4) ≤ 18`. -/
-theorem ramsey_three_four_four_from_thirty
-    (hThirty : RamseyUpperBound ![3, 3, 4] 30) :
+theorem ramsey_3_4_4_from_30
+    (h30 : RamseyUpperBound ![3, 3, 4] 30) :
     RamseyUpperBound ![3, 4, 4] 77 := by
   refine ramseyUpperBound_congr (fun _ => rfl)
     (by decide : 2 + (∑ i : Fin 3, ![18, 30, 30] i) - 3 ≤ 77) ?_
@@ -124,93 +124,93 @@ theorem ramsey_three_four_four_from_thirty
   intro i; fin_cases i
   · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1] (by decide)
       ramsey_two_four_cliques
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide) hThirty
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide) hThirty
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide) h30
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide) h30
 
 /-- `R(3, 3, 3, 4) ≤ 154` follows from `R(3, 3, 4) ≤ 30` alone (using the unconditional
 elementary `R(3, 3, 3, 3) ≤ 66`). -/
-theorem ramsey_triple_triangle_four_from_thirty
-    (hThirty : RamseyUpperBound ![3, 3, 4] 30) :
+theorem ramsey_triple_triangle_four_from_30
+    (h30 : RamseyUpperBound ![3, 3, 4] 30) :
     RamseyUpperBound ![3, 3, 3, 4] 154 := by
   refine ramseyUpperBound_congr (fun _ => rfl)
     (by decide : 2 + (∑ i : Fin 4, ![30, 30, 30, 66] i) - 4 ≤ 154) ?_
   refine ramseyUpperBound_recurrence (r := 4) (by decide) (t := ![3, 3, 3, 4])
     (B := ![30, 30, 30, 66]) ?_ (fun i => by fin_cases i <;> decide)
   intro i; fin_cases i
-  · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) hThirty
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) hThirty
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) hThirty
+  · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) h30
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) h30
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) h30
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide)
       ramsey_four_triangles_elementary
 
 /-- `R(3, 3, 3, 4) ≤ 149` follows by parity handshake (`149` is odd, `30` is even) from
 `R(3, 3, 4) ≤ 30` and `R(3, 3, 3, 3) ≤ 62` (Fettes–Kramer–Radziszowski 2004). -/
 theorem ramsey_triple_triangle_four_survey
-    (hThirty : RamseyUpperBound ![3, 3, 4] 30)
-    (hSixtyTwo : RamseyUpperBound ![3, 3, 3, 3] 62) :
+    (h30 : RamseyUpperBound ![3, 3, 4] 30)
+    (h62 : RamseyUpperBound ![3, 3, 3, 3] 62) :
     RamseyUpperBound ![3, 3, 3, 4] 149 := by
   refine ramseyUpperBound_congr (fun _ => rfl)
     (by decide : 1 + (∑ i : Fin 4, ![30, 30, 30, 62] i) - 4 ≤ 149) ?_
   refine ramseyUpperBound_parity_recurrence (r := 4) (t := ![3, 3, 3, 4])
     (B := ![30, 30, 30, 62]) ?_ (fun i => by fin_cases i <;> decide) 0 (by decide) (by decide)
   intro i; fin_cases i
-  · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) hThirty
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) hThirty
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) hThirty
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) hSixtyTwo
+  · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) h30
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) h30
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) h30
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) h62
 
 /-- `R(3, 3, 3, 5) ≤ 318` follows by recurrence from `R(3, 3, 5) ≤ 57` and `R(3, 3, 3, 4) ≤ 149`. -/
 theorem ramsey_triple_triangle_five_survey
-    (hFiftySeven : RamseyUpperBound ![3, 3, 5] 57)
-    (hOneFourNine : RamseyUpperBound ![3, 3, 3, 4] 149) :
+    (h57 : RamseyUpperBound ![3, 3, 5] 57)
+    (h149 : RamseyUpperBound ![3, 3, 3, 4] 149) :
     RamseyUpperBound ![3, 3, 3, 5] 318 := by
   refine ramseyUpperBound_congr (fun _ => rfl)
     (by decide : 2 + (∑ i : Fin 4, ![57, 57, 57, 149] i) - 4 ≤ 318) ?_
   refine ramseyUpperBound_recurrence (r := 4) (by decide) (t := ![3, 3, 3, 5])
     (B := ![57, 57, 57, 149]) ?_ (fun i => by fin_cases i <;> decide)
   intro i; fin_cases i
-  · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) hFiftySeven
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) hFiftySeven
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) hFiftySeven
-  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) hOneFourNine
+  · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) h57
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) h57
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) h57
+  · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) h149
 
 /-! ## Literature Input Hypothesis Bundles -/
 
 /-- Bounds listed in DS1 revision 18 or obtained by recurrence from its entries.
 The hypotheses at `(5,6)` and `(6,6)` use Table Ib, which includes unpublished computations. -/
 structure SurveyRamseyHypotheses : Prop where
-  twoColorThreeSix : RamseyUpperBound ![3, 6] 18
-  twoColorFourFive : RamseyUpperBound ![4, 5] 25
-  twoColorFourSix : RamseyUpperBound ![4, 6] 41
-  twoColorFiveFive : RamseyUpperBound ![5, 5] 46
-  twoColorFiveSix : RamseyUpperBound ![5, 6] 85
-  twoColorSixSix : RamseyUpperBound ![6, 6] 160
-  threeColorThreeThreeFour : RamseyUpperBound ![3, 3, 4] 30
-  threeColorThreeThreeFive : RamseyUpperBound ![3, 3, 5] 57
-  threeColorThreeThreeSix : RamseyUpperBound ![3, 3, 6] 91
-  threeColorThreeFourFive : RamseyUpperBound ![3, 4, 5] 157
-  threeColorFourFourFour : RamseyUpperBound ![4, 4, 4] 229
+  twoColor3_6 : RamseyUpperBound ![3, 6] 18
+  twoColor4_5 : RamseyUpperBound ![4, 5] 25
+  twoColor4_6 : RamseyUpperBound ![4, 6] 41
+  twoColor5_5 : RamseyUpperBound ![5, 5] 46
+  twoColor5_6 : RamseyUpperBound ![5, 6] 85
+  twoColor6_6 : RamseyUpperBound ![6, 6] 160
+  threeColor3_3_4 : RamseyUpperBound ![3, 3, 4] 30
+  threeColor3_3_5 : RamseyUpperBound ![3, 3, 5] 57
+  threeColor3_3_6 : RamseyUpperBound ![3, 3, 6] 91
+  threeColor3_4_5 : RamseyUpperBound ![3, 4, 5] 157
+  threeColor4_4_4 : RamseyUpperBound ![4, 4, 4] 229
   fourColorAllTriangles : RamseyUpperBound ![3, 3, 3, 3] 62
   fiveColorFourTrianglesFour : RamseyUpperBound ![3, 3, 3, 3, 4] 900
 
 /-- Literature inputs for the stronger certificate bounds. These include DS1 Table Ib,
 Tatarević's four-color triangle bound, Dauth's three-color bounds, and Mouhib's `R(4,4,5) ≤ 471`. -/
 structure FrontierRamseyHypotheses : Prop where
-  twoColorThreeSix : RamseyUpperBound ![3, 6] 18
-  twoColorFourFive : RamseyUpperBound ![4, 5] 25
-  twoColorFourSix : RamseyUpperBound ![4, 6] 40
-  twoColorFiveFive : RamseyUpperBound ![5, 5] 46
-  twoColorSixSix : RamseyUpperBound ![6, 6] 160
-  threeColorThreeThreeFour : RamseyUpperBound ![3, 3, 4] 30
-  threeColorThreeThreeFive : RamseyUpperBound ![3, 3, 5] 57
-  threeColorThreeThreeSix : RamseyUpperBound ![3, 3, 6] 86
-  threeColorThreeFourFour : RamseyUpperBound ![3, 4, 4] 73
-  threeColorThreeFourFive : RamseyUpperBound ![3, 4, 5] 137
-  threeColorThreeFourSix : RamseyUpperBound ![3, 4, 6] 245
-  threeColorThreeFiveFive : RamseyUpperBound ![3, 5, 5] 316
-  threeColorThreeFiveSix : RamseyUpperBound ![3, 5, 6] 619
-  threeColorFourFourFour : RamseyUpperBound ![4, 4, 4] 198
-  threeColorFourFourFive : RamseyUpperBound ![4, 4, 5] 471
+  twoColor3_6 : RamseyUpperBound ![3, 6] 18
+  twoColor4_5 : RamseyUpperBound ![4, 5] 25
+  twoColor4_6 : RamseyUpperBound ![4, 6] 40
+  twoColor5_5 : RamseyUpperBound ![5, 5] 46
+  twoColor6_6 : RamseyUpperBound ![6, 6] 160
+  threeColor3_3_4 : RamseyUpperBound ![3, 3, 4] 30
+  threeColor3_3_5 : RamseyUpperBound ![3, 3, 5] 57
+  threeColor3_3_6 : RamseyUpperBound ![3, 3, 6] 86
+  threeColor3_4_4 : RamseyUpperBound ![3, 4, 4] 73
+  threeColor3_4_5 : RamseyUpperBound ![3, 4, 5] 137
+  threeColor3_4_6 : RamseyUpperBound ![3, 4, 6] 245
+  threeColor3_5_5 : RamseyUpperBound ![3, 5, 5] 316
+  threeColor3_5_6 : RamseyUpperBound ![3, 5, 6] 619
+  threeColor4_4_4 : RamseyUpperBound ![4, 4, 4] 198
+  threeColor4_4_5 : RamseyUpperBound ![4, 4, 5] 471
   fourColorAllTriangles : RamseyUpperBound ![3, 3, 3, 3] 60
 
 end TruthMines.MulticolorRamsey

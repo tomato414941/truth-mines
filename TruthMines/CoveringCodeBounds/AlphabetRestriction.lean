@@ -7,8 +7,8 @@ import TruthMines.CoveringCodeBounds.PrimeRadiusFour
 Omit one letter in each position. A pair of codewords can share a
 replacement if, wherever they differ, at least one uses the omitted
 letter. Each original match with a word on the smaller alphabet is
-then preserved. Apply this to thirteen disjoint pairs in the code over
-thirteen letters.
+then preserved. Apply this to 13 disjoint pairs in the code over
+13 letters.
 -/
 
 set_option autoImplicit false
@@ -83,8 +83,8 @@ private def partners : List ((Fin 3 → ZMod 13) × (Fin 3 → ZMod 13)) :=
    (![10,2,6], ![0,2,0])]
 
 set_option maxHeartbeats 4000000 in
-theorem twelveRadiusFour : HasCoveringBound 12 8 4 2184 := by
-  have h := hasCoveringBound_of_pairs (word thirteen) thirteenCover omitted partners
+theorem radius4_q12 : HasCoveringBound 12 8 4 2184 := by
+  have h := hasCoveringBound_of_pairs (word columns13) cover13 omitted partners
     (by decide +kernel) (by decide +kernel)
   have hc : Fintype.card (Fin 3 → ZMod 13) = 2197 := by simp [ZMod.card]
   refine hasCoveringBound_mono h ?_

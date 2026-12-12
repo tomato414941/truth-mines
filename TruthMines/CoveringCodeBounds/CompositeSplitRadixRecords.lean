@@ -6,7 +6,7 @@ import TruthMines.CoveringCodeBounds.SplitRadixQuotientEngine
 Certifies two candidate new composite split-radix covering-code upper-bound improvements
 (`K_6(8, 3) ≤ 864`, improving Marosi's September 2026 bound `1,005`; and `K_{15}(6, 2) ≤ 10,125`,
 improving Kéri's table bound `10,625`, complementing `K_{15}(6, 3) ≤ 675` in
-`FifteenSixThreeRecord.lean`), alongside pure-kernel split-radix formalizations of five prior
+`Record15_6_3.lean`), alongside pure-kernel split-radix formalizations of five prior
 public bounds:
 - `K_6(6, 2) ≤ 216` and `K_6(7, 3) ≤ 216` (`AlexOnGidhup/improved-code-bounds`, 25 November 2026,
   commit `687d880785a8b7afec9ada093bcad49578f84ba7`),
@@ -22,61 +22,61 @@ set_option autoImplicit false
 namespace TruthMines.CoveringCodeBounds
 
 
-def senaryThreeOneColsLeft (j : Fin 3) : ℕ :=
+def code6_3_1ColsLeft (j : Fin 3) : ℕ :=
   match j.val with
   | 0 => 2
   | 1 => 1
   | _ => 3
 
-def senaryThreeOneColsRight (j : Fin 3) : ℕ :=
+def code6_3_1ColsRight (j : Fin 3) : ℕ :=
   match j.val with
   | 0 => 1
   | 1 => 2
   | _ => 1
 
-def senaryThreeOneWitTree : WitTree :=
+def code6_3_1WitTree : WitTree :=
   (.pack 12 28644969044879250366098614296072012175086444537557920625870024736768)
 
-theorem hasExactCoveringCode_senary_three_one : HasExactCoveringCode 6 3 1 18 := by
+theorem hasExactCoveringCode_6_3_1 : HasExactCoveringCode 6 3 1 18 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 2) (pR := 3) (n := 3) (rL := 2) (rR := 1) (R := 1)
-      senaryThreeOneColsLeft senaryThreeOneColsRight (by decide) (by decide)
-      (by decide) (by decide) senaryThreeOneWitTree (by decide))
+      code6_3_1ColsLeft code6_3_1ColsRight (by decide) (by decide)
+      (by decide) (by decide) code6_3_1WitTree (by decide))
 
-theorem hasCoveringBound_senary_three_one : HasCoveringBound 6 3 1 18 :=
-  hasExactCoveringCode_senary_three_one.hasCoveringBound
+theorem hasCoveringBound_6_3_1 : HasCoveringBound 6 3 1 18 :=
+  hasExactCoveringCode_6_3_1.hasCoveringBound
 
 
-def senaryFourOneColsLeft (j : Fin 4) : ℕ :=
+def code6_4_1ColsLeft (j : Fin 4) : ℕ :=
   match j.val with
   | 0 => 1
   | 1 => 1
   | 2 => 1
   | _ => 1
 
-def senaryFourOneColsRight (j : Fin 4) : ℕ :=
+def code6_4_1ColsRight (j : Fin 4) : ℕ :=
   match j.val with
   | 0 => 4
   | 1 => 5
   | 2 => 1
   | _ => 3
 
-def senaryFourOneWitTree : WitTree :=
+def code6_4_1WitTree : WitTree :=
   (.node (.pack 9 2923014425060989670508194161295109453785028624384) (.pack 9 7307523518447410837401397872475451871691441963011))
 
-theorem hasExactCoveringCode_senary_four_one : HasExactCoveringCode 6 4 1 72 := by
+theorem hasExactCoveringCode_6_4_1 : HasExactCoveringCode 6 4 1 72 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 2) (pR := 3) (n := 4) (rL := 1) (rR := 2) (R := 1)
-      senaryFourOneColsLeft senaryFourOneColsRight (by decide) (by decide)
-      (by decide) (by decide) senaryFourOneWitTree (by decide))
+      code6_4_1ColsLeft code6_4_1ColsRight (by decide) (by decide)
+      (by decide) (by decide) code6_4_1WitTree (by decide))
 
-theorem hasCoveringBound_senary_four_one : HasCoveringBound 6 4 1 72 :=
-  hasExactCoveringCode_senary_four_one.hasCoveringBound
+theorem hasCoveringBound_6_4_1 : HasCoveringBound 6 4 1 72 :=
+  hasExactCoveringCode_6_4_1.hasCoveringBound
 
 
-def senarySixTwoColsLeft (j : Fin 6) : ℕ :=
+def code6_6_2ColsLeft (j : Fin 6) : ℕ :=
   match j.val with
   | 0 => 4
   | 1 => 2
@@ -85,7 +85,7 @@ def senarySixTwoColsLeft (j : Fin 6) : ℕ :=
   | 4 => 7
   | _ => 1
 
-def senarySixTwoColsRight (j : Fin 6) : ℕ :=
+def code6_6_2ColsRight (j : Fin 6) : ℕ :=
   match j.val with
   | 0 => 16
   | 1 => 13
@@ -94,7 +94,7 @@ def senarySixTwoColsRight (j : Fin 6) : ℕ :=
   | 4 => 3
   | _ => 9
 
-def senarySixTwoWitTree : WitTree :=
+def code6_6_2WitTree : WitTree :=
   (.node
   (.node
     (.node (.node (.pack 13 150182024096214025039597339684111896700151345014774353991103085345439219712) (.pack 14 14821505801214063002516030989643673324695330143699117075589500035855164075147271)) (.node (.pack 13 155482570346249444739252158395302288983920983593835066914739113206833217551) (.pack 14 561360172301892754863513898085009781832886440033157164979907619198839359057953035)))
@@ -103,18 +103,18 @@ def senarySixTwoWitTree : WitTree :=
     (.node (.node (.pack 13 341001689072093085375701730972300824311862985576705445863580213987333111811) (.pack 14 214910426822961424404778534541853687352167455661744500402032642274706462561271923)) (.node (.pack 13 346302235321771764829531053842320900584450699411048234150386592510501716091) (.pack 14 783681174457204825955830525406081852857571818268807083202557116756110278482985347)))
     (.node (.node (.pack 13 1841055718212253417462618029049796337431227427765033929034383102206385586293) (.pack 14 220469206852142338716076740616462774344941902474076453522462441260749376706314358)) (.node (.pack 13 1835754995038074180070830986315296886758824468359776828901953076683235917851) (.pack 14 185268220904510164107178885939898147163462655839011337998536265759364957954113601)))))
 
-theorem hasExactCoveringCode_senary_six_two : HasExactCoveringCode 6 6 2 216 := by
+theorem hasExactCoveringCode_6_6_2 : HasExactCoveringCode 6 6 2 216 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 2) (pR := 3) (n := 6) (rL := 3) (rR := 3) (R := 2)
-      senarySixTwoColsLeft senarySixTwoColsRight (by decide) (by decide)
-      (by decide) (by decide) senarySixTwoWitTree (by decide))
+      code6_6_2ColsLeft code6_6_2ColsRight (by decide) (by decide)
+      (by decide) (by decide) code6_6_2WitTree (by decide))
 
-theorem hasCoveringBound_senary_six_two : HasCoveringBound 6 6 2 216 :=
-  hasExactCoveringCode_senary_six_two.hasCoveringBound
+theorem hasCoveringBound_6_6_2 : HasCoveringBound 6 6 2 216 :=
+  hasExactCoveringCode_6_6_2.hasCoveringBound
 
 
-def senarySevenThreeColsLeft (j : Fin 7) : ℕ :=
+def code6_7_3ColsLeft (j : Fin 7) : ℕ :=
   match j.val with
   | 0 => 8
   | 1 => 4
@@ -124,7 +124,7 @@ def senarySevenThreeColsLeft (j : Fin 7) : ℕ :=
   | 5 => 6
   | _ => 11
 
-def senarySevenThreeColsRight (j : Fin 7) : ℕ :=
+def code6_7_3ColsRight (j : Fin 7) : ℕ :=
   match j.val with
   | 0 => 69
   | 1 => 53
@@ -134,7 +134,7 @@ def senarySevenThreeColsRight (j : Fin 7) : ℕ :=
   | 5 => 9
   | _ => 27
 
-def senarySevenThreeWitTree : WitTree :=
+def code6_7_3WitTree : WitTree :=
   (.node
   (.node
     (.node
@@ -199,18 +199,18 @@ def senarySevenThreeWitTree : WitTree :=
           (.node (.node (.pack 10 9513760061386635100324136560045956344604433888356940644769) (.pack 10 3474176465633153233593230221349248595023334272386933463146)) (.node (.pack 10 25678519710287782666944946840074194375850546623721843464341) (.pack 10 12742706252252840466637686802383943710358311125589296159084)))
           (.node (.node (.pack 10 14983214668692759254061144628510608762280457176664652120567) (.pack 10 3409832958670210151506254788680946243867786684910351165019)) (.node (.pack 10 3342402356883843118019428600239492784713773691345535244695) (.pack 11 739203781790051143199792283349758483330395965660004217269526349))))))))
 
-theorem hasExactCoveringCode_senary_seven_three : HasExactCoveringCode 6 7 3 216 := by
+theorem hasExactCoveringCode_6_7_3 : HasExactCoveringCode 6 7 3 216 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 2) (pR := 3) (n := 7) (rL := 4) (rR := 4) (R := 3)
-      senarySevenThreeColsLeft senarySevenThreeColsRight (by decide) (by decide)
-      (by decide) (by decide) senarySevenThreeWitTree (by decide))
+      code6_7_3ColsLeft code6_7_3ColsRight (by decide) (by decide)
+      (by decide) (by decide) code6_7_3WitTree (by decide))
 
-theorem hasCoveringBound_senary_seven_three : HasCoveringBound 6 7 3 216 :=
-  hasExactCoveringCode_senary_seven_three.hasCoveringBound
+theorem hasCoveringBound_6_7_3 : HasCoveringBound 6 7 3 216 :=
+  hasExactCoveringCode_6_7_3.hasCoveringBound
 
 
-def senaryEightThreeColsLeft (j : Fin 8) : ℕ :=
+def code6_8_3ColsLeft (j : Fin 8) : ℕ :=
   match j.val with
   | 0 => 4
   | 1 => 2
@@ -221,7 +221,7 @@ def senaryEightThreeColsLeft (j : Fin 8) : ℕ :=
   | 6 => 7
   | _ => 5
 
-def senaryEightThreeColsRight (j : Fin 8) : ℕ :=
+def code6_8_3ColsRight (j : Fin 8) : ℕ :=
   match j.val with
   | 0 => 44
   | 1 => 192
@@ -232,7 +232,7 @@ def senaryEightThreeColsRight (j : Fin 8) : ℕ :=
   | 6 => 27
   | _ => 81
 
-def senaryEightThreeWitTree : WitTree :=
+def code6_8_3WitTree : WitTree :=
   (.node
   (.node
     (.node
@@ -297,18 +297,18 @@ def senaryEightThreeWitTree : WitTree :=
           (.node (.node (.pack 15 3906727319745703174044619024346788020516405645351335228728364025681410052571622757375565) (.pack 15 14239768035983776920413099368408054375317814447492331430064216668388667686310239859159771)) (.node (.pack 15 732426455052682687241568509108764412952731757939931158328329048030369918036178472272584) (.pack 16 20115747043199599522821117072978623121260228442711590352359848207396462441146799413849096202012)))
           (.node (.node (.pack 15 79443524242401742950041477845747586584241351742120393642599388521827070231366943319816712) (.pack 15 12860481559600865630590336221535474180786238944656379121046966874162926819271780761348796)) (.node (.pack 15 18880816967843549226242178749415816176518420166101837742475028927567264740065789651976857) (.pack 16 15701482989840531584104889689379255078773814966600807066024030106031295117293991749695123229303))))))))
 
-theorem hasExactCoveringCode_senary_eight_three : HasExactCoveringCode 6 8 3 864 := by
+theorem hasExactCoveringCode_6_8_3 : HasExactCoveringCode 6 8 3 864 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 2) (pR := 3) (n := 8) (rL := 3) (rR := 5) (R := 3)
-      senaryEightThreeColsLeft senaryEightThreeColsRight (by decide) (by decide)
-      (by decide) (by decide) senaryEightThreeWitTree (by decide))
+      code6_8_3ColsLeft code6_8_3ColsRight (by decide) (by decide)
+      (by decide) (by decide) code6_8_3WitTree (by decide))
 
-theorem hasCoveringBound_senary_eight_three : HasCoveringBound 6 8 3 864 :=
-  hasExactCoveringCode_senary_eight_three.hasCoveringBound
+theorem hasCoveringBound_6_8_3 : HasCoveringBound 6 8 3 864 :=
+  hasExactCoveringCode_6_8_3.hasCoveringBound
 
 
-def fourteenSevenTwoColsLeft (j : Fin 7) : ℕ :=
+def code14_7_2ColsLeft (j : Fin 7) : ℕ :=
   match j.val with
   | 0 => 2
   | 1 => 1
@@ -318,7 +318,7 @@ def fourteenSevenTwoColsLeft (j : Fin 7) : ℕ :=
   | 5 => 2
   | _ => 1
 
-def fourteenSevenTwoColsRight (j : Fin 7) : ℕ :=
+def code14_7_2ColsRight (j : Fin 7) : ℕ :=
   match j.val with
   | 0 => 274
   | 1 => 161
@@ -328,7 +328,7 @@ def fourteenSevenTwoColsRight (j : Fin 7) : ℕ :=
   | 5 => 7
   | _ => 49
 
-def fourteenSevenTwoWitTree : WitTree :=
+def code14_7_2WitTree : WitTree :=
   (.node
   (.node
     (.node
@@ -393,18 +393,18 @@ def fourteenSevenTwoWitTree : WitTree :=
           (.node (.node (.pack 10 3875686937322910231663552633099211268750051480669795650006) (.pack 11 8802809516665756914122234733789777453985826161667607921922409972)) (.node (.pack 11 8124682632054058419051978735573012010960711528467419026846385847) (.pack 11 2447376852426719925369929562578298818704482004909613509511221243)))
           (.node (.node (.pack 10 5820421478278284018581548251730825634661493629292320391404) (.pack 11 7967206420016542934689982634756706647786921465649428866837517374)) (.node (.pack 11 6075832803581481009783983484346387104662304868062487740800828761) (.pack 11 8168068023711145167854307587411882920734511270694237185084752948))))))))
 
-theorem hasExactCoveringCode_fourteen_seven_two : HasExactCoveringCode 14 7 2 76832 := by
+theorem hasExactCoveringCode_14_7_2 : HasExactCoveringCode 14 7 2 76832 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 2) (pR := 7) (n := 7) (rL := 2) (rR := 3) (R := 2)
-      fourteenSevenTwoColsLeft fourteenSevenTwoColsRight (by decide) (by decide)
-      (by decide) (by decide) fourteenSevenTwoWitTree (by decide))
+      code14_7_2ColsLeft code14_7_2ColsRight (by decide) (by decide)
+      (by decide) (by decide) code14_7_2WitTree (by decide))
 
-theorem hasCoveringBound_fourteen_seven_two : HasCoveringBound 14 7 2 76832 :=
-  hasExactCoveringCode_fourteen_seven_two.hasCoveringBound
+theorem hasCoveringBound_14_7_2 : HasCoveringBound 14 7 2 76832 :=
+  hasExactCoveringCode_14_7_2.hasCoveringBound
 
 
-def fifteenSixTwoColsLeft (j : Fin 6) : ℕ :=
+def code15_6_2ColsLeft (j : Fin 6) : ℕ :=
   match j.val with
   | 0 => 3
   | 1 => 1
@@ -413,7 +413,7 @@ def fifteenSixTwoColsLeft (j : Fin 6) : ℕ :=
   | 4 => 3
   | _ => 4
 
-def fifteenSixTwoColsRight (j : Fin 6) : ℕ :=
+def code15_6_2ColsRight (j : Fin 6) : ℕ :=
   match j.val with
   | 0 => 61
   | 1 => 27
@@ -422,7 +422,7 @@ def fifteenSixTwoColsRight (j : Fin 6) : ℕ :=
   | 4 => 5
   | _ => 25
 
-def fifteenSixTwoWitTree : WitTree :=
+def code15_6_2WitTree : WitTree :=
   (.node
   (.node
     (.node
@@ -487,35 +487,35 @@ def fifteenSixTwoWitTree : WitTree :=
           (.node (.node (.pack 8 174224769921662259827263268189653197385630623) (.pack 9 4558424232651952197293918287946506966092599734042770)) (.node (.pack 9 451606343334134855041820065459882945753224245674023) (.pack 9 1484887847607664197300149505003128293615168633441054)))
           (.node (.node (.pack 9 393147555951802311122116006812606361201150328307930) (.pack 9 2157184192693653482762127573849026772287117952288199)) (.node (.pack 9 4425429267362463649021013210779737396334529660059777) (.pack 9 346376216983701454263027181097684016920248537056518))))))))
 
-theorem hasExactCoveringCode_fifteen_six_two : HasExactCoveringCode 15 6 2 10125 := by
+theorem hasExactCoveringCode_15_6_2 : HasExactCoveringCode 15 6 2 10125 := by
   simpa using
     (hasExactCoveringCode_of_splitRadixWitTree
       (pL := 3) (pR := 5) (n := 6) (rL := 2) (rR := 3) (R := 2)
-      fifteenSixTwoColsLeft fifteenSixTwoColsRight (by decide) (by decide)
-      (by decide) (by decide) fifteenSixTwoWitTree (by decide))
+      code15_6_2ColsLeft code15_6_2ColsRight (by decide) (by decide)
+      (by decide) (by decide) code15_6_2WitTree (by decide))
 
-theorem hasCoveringBound_fifteen_six_two : HasCoveringBound 15 6 2 10125 :=
-  hasExactCoveringCode_fifteen_six_two.hasCoveringBound
+theorem hasCoveringBound_15_6_2 : HasCoveringBound 15 6 2 10125 :=
+  hasExactCoveringCode_15_6_2.hasCoveringBound
 
 
 /-- Propagated Direct-Sum Bound `K_6(9, 3) ≤ 3,888` (`216 * 18`, formalizing the bound reported
 by Quantavane, 15 November 2026, and `AlexOnGidhup/improved-code-bounds`, 25 November 2026, over
 Kéri's table bound `4,752`). -/
-theorem hasExactCoveringCode_senary_nine_three : HasExactCoveringCode 6 9 3 3888 := by
+theorem hasExactCoveringCode_6_9_3 : HasExactCoveringCode 6 9 3 3888 := by
   simpa using hasExactCoveringCode_directSum
-    hasExactCoveringCode_senary_six_two hasExactCoveringCode_senary_three_one
+    hasExactCoveringCode_6_6_2 hasExactCoveringCode_6_3_1
 
-theorem hasCoveringBound_senary_nine_three : HasCoveringBound 6 9 3 3888 :=
-  hasExactCoveringCode_senary_nine_three.hasCoveringBound
+theorem hasCoveringBound_6_9_3 : HasCoveringBound 6 9 3 3888 :=
+  hasExactCoveringCode_6_9_3.hasCoveringBound
 
 /-- Propagated Direct-Sum Bound `K_6(10, 3) ≤ 15,552` (`216 * 72`, formalizing the bound reported
 by Quantavane, 15 November 2026, and `AlexOnGidhup/improved-code-bounds`, 25 November 2026, over
 Kéri's table bound `19,347`). -/
-theorem hasExactCoveringCode_senary_ten_three : HasExactCoveringCode 6 10 3 15552 := by
+theorem hasExactCoveringCode_6_10_3 : HasExactCoveringCode 6 10 3 15552 := by
   simpa using hasExactCoveringCode_directSum
-    hasExactCoveringCode_senary_six_two hasExactCoveringCode_senary_four_one
+    hasExactCoveringCode_6_6_2 hasExactCoveringCode_6_4_1
 
-theorem hasCoveringBound_senary_ten_three : HasCoveringBound 6 10 3 15552 :=
-  hasExactCoveringCode_senary_ten_three.hasCoveringBound
+theorem hasCoveringBound_6_10_3 : HasCoveringBound 6 10 3 15552 :=
+  hasExactCoveringCode_6_10_3.hasCoveringBound
 
 end TruthMines.CoveringCodeBounds
