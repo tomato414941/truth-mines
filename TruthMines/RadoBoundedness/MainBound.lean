@@ -21,7 +21,7 @@ two-base product and single-base logarithmic 12-colouring lemmas (`ArchimedeanCo
 
 This halves the 2006 bound `minColours a ≤ 24` of Fox and Kleitman (*On Rado's boundedness
 conjecture*, J. Combin. Theory Ser. A 113 (2006), 84–100, Theorem 2) and improves the earlier
-16-colour bound (`minColours_le_sixteen`, now deduced as a one-line corollary), narrowing the
+16-colour bound (`minColours_le_16`, now deduced as a one-line corollary), narrowing the
 homogeneous 3-variable threshold of Ben Green's Open Problem 21
 (`Green21.green_21.variants.fox_kleitman_sharp`) to `[4, 12]`.
 -/
@@ -86,7 +86,7 @@ private lemma gcd_swap₂₃ (x y z : ℕ) : Nat.gcd (Nat.gcd x z) y = Nat.gcd (
 
 /-! ## Two positive, subadditive negative (`u₁ ≤ u₂ < u₃ < u₁ + u₂`) -/
 
-private lemma contra_two_pos_subadditive_neg_twelve {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
+private lemma contra_two_pos_subadditive_neg_12 {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
     (hu₁ : 0 < u₁) (hu₁₂ : u₁ ≤ u₂) (hu₂₃ : u₂ < u₃) (hsub : u₃ < u₁ + u₂)
     (hS₁₂ : S₁₂ = u₁ + u₂) (hS₁₃ : S₁₃ = u₃ - u₁)
     (hS₂₃ : S₂₃ = u₃ - u₂) (hS₁₂₃ : S₁₂₃ = u₁ + u₂ - u₃)
@@ -135,7 +135,7 @@ private lemma contra_two_pos_subadditive_neg_twelve {u₁ u₂ u₃ S₁₂ S₁
 
 /-! ## One positive, two negative (`u₁ x₁ = u₂ x₂ + u₃ x₃`, `0 < u₁ < u₂ ≤ u₃`) -/
 
-private lemma contra_one_pos_two_neg_twelve {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
+private lemma contra_one_pos_two_neg_12 {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
     (hu₁ : 0 < u₁) (hu₁₂ : u₁ < u₂) (hu₂₃ : u₂ ≤ u₃)
     (hS₁₂ : S₁₂ = u₂ - u₁) (hS₁₃ : S₁₃ = u₃ - u₁)
     (hS₂₃ : S₂₃ = u₂ + u₃) (hS₁₂₃ : S₁₂₃ = u₃ + u₂ - u₁)
@@ -702,7 +702,7 @@ private lemma contra_two_pos_superadditive_large_ratio {u₁ u₂ u₃ S₁₂ S
   linarith
 
 /-- Complete two-positive superadditive contradiction (`4 u₃ < 5 (u₁ + u₂)` and `¬prod34`). -/
-private lemma contra_two_pos_superadditive_neg_twelve {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
+private lemma contra_two_pos_superadditive_neg_12 {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
     (hu₁ : 0 < u₁) (hu₁₂ : u₁ ≤ u₂) (hsup : u₁ + u₂ < u₃) (h4 : 4 * u₃ < 5 * (u₁ + u₂))
     (hS₁₂ : S₁₂ = u₁ + u₂) (hS₁₃ : S₁₃ = u₃ - u₁)
     (hS₂₃ : S₂₃ = u₃ - u₂) (hS₁₂₃ : S₁₂₃ = u₃ - (u₁ + u₂))
@@ -998,7 +998,7 @@ private lemma contra_alternating_small_lower_ratio_box {u₁ u₂ u₃ S₁₂ S
   exact lt_irrefl (1 : ℝ) (lt_of_le_of_lt (le_trans hprod_r hbound) hnum_r)
 
 /-- Complete alternating-sign small-lower-ratio contradiction (`20 u₂ < 31 u₁` and `¬prod43`). -/
-private lemma contra_alternating_small_lower_ratio_twelve {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
+private lemma contra_alternating_small_lower_ratio_12 {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
     (hu₁ : 0 < u₁) (hu₁₂ : u₁ < u₂) (hu₂₃ : u₂ < u₃) (ha_lt : 20 * u₂ < 31 * u₁)
     (hS₁₂ : S₁₂ = u₂ - u₁) (hS₁₃ : S₁₃ = u₃ + u₁)
     (hS₂₃ : S₂₃ = u₃ - u₂) (hS₁₂₃ : S₁₂₃ = u₃ + u₁ - u₂)
@@ -1198,7 +1198,7 @@ private lemma contra_alternating_small_upper_ratio_box {u₁ u₂ u₃ S₁₂ S
   exact lt_irrefl (1 : ℝ) (lt_of_le_of_lt (le_trans hprod_r hbound) hnum_r)
 
 /-- Complete alternating-sign small-upper-ratio contradiction (`2 u₃ < 3 u₂`, `¬prod34`, and `¬prod43`). -/
-private lemma contra_alternating_small_upper_ratio_twelve {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
+private lemma contra_alternating_small_upper_ratio_12 {u₁ u₂ u₃ S₁₂ S₁₃ S₂₃ S₁₂₃ : ℕ}
     (hu₁ : 0 < u₁) (hu₁₂ : u₁ < u₂) (hu₂₃ : u₂ < u₃) (hb_lt : 2 * u₃ < 3 * u₂)
     (hS₁₂ : S₁₂ = u₂ - u₁) (hS₁₃ : S₁₃ = u₃ + u₁)
     (hS₂₃ : S₂₃ = u₃ - u₂) (hS₁₂₃ : S₁₂₃ = u₃ + u₁ - u₂)
@@ -1319,7 +1319,7 @@ private lemma contra_alternating_small_upper_ratio_twelve {u₁ u₂ u₃ S₁�
 
 /-! ## Core normalized theorem (`0 < a₁`, `|a₁| ≤ |a₂| ≤ |a₃|`, coprime) -/
 
-private lemma avoidsThree_twelve_normalized {a₁ a₂ a₃ : ℤ}
+private lemma avoidsThree_12_normalized {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1)
     (ha₁_pos : 0 < a₁)
@@ -1354,8 +1354,8 @@ private lemma avoidsThree_twelve_normalized {a₁ a₂ a₃ : ℤ}
             (Int.natCast_pos.mpr hu₂_pos) (Int.natCast_pos.mpr hu₃_pos)
             (by omega) (by omega) (by exact_mod_cast h43)
         · by_contra hno
-          have hprod := (three_inequalities_of_not_avoids_twelve hNR hgcd hno).2.1
-          exact contra_one_pos_two_neg_twelve hu₁_pos hu₁₂_lt hle₂₃
+          have hprod := (three_inequalities_of_not_avoids_12 hNR hgcd hno).2.1
+          exact contra_one_pos_two_neg_12 hu₁_pos hu₁₂_lt hle₂₃
             (by rw [show a₁ + a₂ = -((u₂ - u₁ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
             (by rw [show a₁ + a₃ = -((u₃ - u₁ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
             (by rw [show a₂ + a₃ = -((u₂ + u₃ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
@@ -1382,16 +1382,16 @@ private lemma avoidsThree_twelve_normalized {a₁ a₂ a₃ : ℤ}
               exact avoidsThree_arch12_alternating_box (Int.natCast_pos.mpr hu₁_pos)
                 (Int.natCast_pos.mpr hu₂_pos) (Int.natCast_pos.mpr hu₃_pos) hA_arch hB_arch
             · by_contra hno
-              have hprod := (three_inequalities_of_not_avoids_twelve hNR hgcd hno).2.2
-              exact contra_alternating_small_upper_ratio_twelve hu₁_pos hu₁₂_lt hu₂₃_lt (by omega)
+              have hprod := (three_inequalities_of_not_avoids_12 hNR hgcd hno).2.2
+              exact contra_alternating_small_upper_ratio_12 hu₁_pos hu₁₂_lt hu₂₃_lt (by omega)
                 (by rw [show a₁ + a₂ = -((u₂ - u₁ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
                 (by rw [show a₁ + a₃ = ((u₃ + u₁ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
                 (by rw [show a₂ + a₃ = ((u₃ - u₂ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
                 (by rw [show a₁ + a₂ + a₃ = ((u₃ + u₁ - u₂ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
                 hP1 hP2 hprod
           · by_contra hno
-            have hprod := (three_inequalities_of_not_avoids_twelve hNR hgcd hno).2.1
-            exact contra_alternating_small_lower_ratio_twelve hu₁_pos hu₁₂_lt hu₂₃_lt (by omega)
+            have hprod := (three_inequalities_of_not_avoids_12 hNR hgcd hno).2.1
+            exact contra_alternating_small_lower_ratio_12 hu₁_pos hu₁₂_lt hu₂₃_lt (by omega)
               (by rw [show a₁ + a₂ = -((u₂ - u₁ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
               (by rw [show a₁ + a₃ = ((u₃ + u₁ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
               (by rw [show a₂ + a₃ = ((u₃ - u₂ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
@@ -1410,8 +1410,8 @@ private lemma avoidsThree_twelve_normalized {a₁ a₂ a₃ : ℤ}
       rcases lt_or_gt_of_ne hne_sum with hsub | hsup
       · -- Two positive, subadditive negative
         by_contra hno
-        have hprod := (three_inequalities_of_not_avoids_twelve hNR hgcd hno).1
-        exact contra_two_pos_subadditive_neg_twelve hu₁_pos hle₁₂ hu₂₃_lt hsub
+        have hprod := (three_inequalities_of_not_avoids_12 hNR hgcd hno).1
+        exact contra_two_pos_subadditive_neg_12 hu₁_pos hle₁₂ hu₂₃_lt hsub
           (by rw [show a₁ + a₂ = ((u₁ + u₂ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
           (by rw [show a₁ + a₃ = -((u₃ - u₁ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
           (by rw [show a₂ + a₃ = -((u₃ - u₂ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
@@ -1430,8 +1430,8 @@ private lemma avoidsThree_twelve_normalized {a₁ a₂ a₃ : ℤ}
               (by omega) (by omega) hP
           · push Not at hP
             by_contra hno
-            have hprod := (three_inequalities_of_not_avoids_twelve hNR hgcd hno).2.2
-            exact contra_two_pos_superadditive_neg_twelve hu₁_pos hle₁₂ hsup (by omega)
+            have hprod := (three_inequalities_of_not_avoids_12 hNR hgcd hno).2.2
+            exact contra_two_pos_superadditive_neg_12 hu₁_pos hle₁₂ hsup (by omega)
               (by rw [show a₁ + a₂ = ((u₁ + u₂ : ℕ) : ℤ) by omega, Int.natAbs_natCast])
               (by rw [show a₁ + a₃ = -((u₃ - u₁ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
               (by rw [show a₂ + a₃ = -((u₃ - u₂ : ℕ) : ℤ) by omega, Int.natAbs_neg, Int.natAbs_natCast])
@@ -1442,19 +1442,19 @@ private lemma avoidsThree_twelve_normalized {a₁ a₂ a₃ : ℤ}
 
 /-! ## Lifting normalization to arbitrary non-Rado `a : Fin 3 → ℤ` -/
 
-private lemma avoidsThree_twelve_of_sorted {a₁ a₂ a₃ : ℤ}
+private lemma avoidsThree_12_of_sorted {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1)
     (hle₁₂ : a₁.natAbs ≤ a₂.natAbs) (hle₂₃ : a₂.natAbs ≤ a₃.natAbs) :
     AvoidsThree a₁ a₂ a₃ 12 := by
   rcases lt_or_gt_of_ne hNR.h₁ with hneg | hpos
   · apply avoidsThree_neg
-    exact avoidsThree_twelve_normalized (nonRadoThree_neg hNR)
+    exact avoidsThree_12_normalized (nonRadoThree_neg hNR)
       (by simpa [Int.natAbs_neg] using hgcd) (by omega)
       (by simpa [Int.natAbs_neg] using hle₁₂) (by simpa [Int.natAbs_neg] using hle₂₃)
-  · exact avoidsThree_twelve_normalized hNR hgcd hpos hle₁₂ hle₂₃
+  · exact avoidsThree_12_normalized hNR hgcd hpos hle₁₂ hle₂₃
 
-private lemma avoidsThree_twelve_of_coprime {a₁ a₂ a₃ : ℤ}
+private lemma avoidsThree_12_of_coprime {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1) :
     AvoidsThree a₁ a₂ a₃ 12 := by
@@ -1463,8 +1463,8 @@ private lemma avoidsThree_twelve_of_coprime {a₁ a₂ a₃ : ℤ}
       x.natAbs ≤ z.natAbs → y.natAbs ≤ z.natAbs → AvoidsThree x y z 12 := by
     intro x y z hNR' hgcd' hxz hyz
     rcases le_total x.natAbs y.natAbs with hxy | hyx
-    · exact avoidsThree_twelve_of_sorted hNR' hgcd' hxy hyz
-    · exact avoidsThree_swap₁₂ (avoidsThree_twelve_of_sorted (nonRadoThree_swap₁₂ hNR')
+    · exact avoidsThree_12_of_sorted hNR' hgcd' hxy hyz
+    · exact avoidsThree_swap₁₂ (avoidsThree_12_of_sorted (nonRadoThree_swap₁₂ hNR')
         (by rw [gcd_swap₁₂]; exact hgcd') hyx hxz)
   have of_first_le_second : ∀ {x y z : ℤ}, NonRadoThree x y z →
       Nat.gcd (Nat.gcd x.natAbs y.natAbs) z.natAbs = 1 →
@@ -1482,7 +1482,7 @@ private lemma avoidsThree_twelve_of_coprime {a₁ a₂ a₃ : ℤ}
 /-- **Main Theorem**: Every non-Rado homogeneous 3-variable linear equation
 `a₀ x₀ + a₁ x₁ + a₂ x₂ = 0` admits a 12-colouring of `ℕ` without monochromatic positive
 solutions. -/
-theorem avoidsColoring_twelve (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+theorem avoidsColoring_12 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     AvoidsColoring a 12 := by
   apply avoidsColoring_of_avoidsThree
   have hNR := nonRadoThree_of_not_radoCondition ha
@@ -1492,26 +1492,26 @@ theorem avoidsColoring_twelve (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
   have hNR' : NonRadoThree (a 0 / (g : ℤ)) (a 1 / (g : ℤ)) (a 2 / (g : ℤ)) := by
     apply nonRadoThree_of_scale (g := (g : ℤ))
     rwa [← he1, ← he2, ← he3]
-  have hcol := avoidsThree_twelve_of_coprime hNR' hgcd
+  have hcol := avoidsThree_12_of_coprime hNR' hgcd
   rw [he1, he2, he3]
   exact avoidsThree_scale hg_ne hcol
 
 /-- **12-Colour Rado Boundedness Theorem**: For every `a : Fin 3 → ℤ` failing Rado's condition,
 `minColours a ≤ 12` (halving the 2006 Fox–Kleitman bound of `24`). -/
-theorem minColours_le_twelve (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+theorem minColours_le_12 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 12 :=
-  minColours_le_of_avoids (avoidsColoring_twelve a ha)
+  minColours_le_of_avoids (avoidsColoring_12 a ha)
 
-/-- Immediate corollary settling `RadoThreeVariableBoundFifteen` (`minColours a ≤ 15`). -/
-theorem minColours_le_fifteen (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+/-- Immediate corollary settling `RadoThreeVariableBound15` (`minColours a ≤ 15`). -/
+theorem minColours_le_15 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 15 :=
-  le_trans (minColours_le_twelve a ha) (by omega)
+  le_trans (minColours_le_12 a ha) (by omega)
 
 /-- 16-colour witnessing corollary (preserved for compatibility). -/
-theorem avoidsColoring_sixteen (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+theorem avoidsColoring_16 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     AvoidsColoring a 16 := by
   apply avoidsColoring_of_avoidsThree
-  have h12 := avoidsColoring_twelve a ha
+  have h12 := avoidsColoring_12 a ha
   have h3 : AvoidsThree (a 0) (a 1) (a 2) 12 := by
     have heq : a = ![a 0, a 1, a 2] := by ext i; fin_cases i <;> rfl
     rw [heq] at h12
@@ -1519,14 +1519,14 @@ theorem avoidsColoring_sixteen (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
   exact avoidsThree_mono (by omega) h3
 
 /-- 16-colour bound corollary (preserved for compatibility). -/
-theorem minColours_le_sixteen (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+theorem minColours_le_16 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 16 :=
-  le_trans (minColours_le_twelve a ha) (by omega)
+  le_trans (minColours_le_12 a ha) (by omega)
 
 /-- **Fox–Kleitman 24-Colour Bound** (matching the statement of
-`Green21.green_21.variants.fox_kleitman`): immediate corollary of `minColours_le_twelve`. -/
-theorem minColours_le_twentyFour (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+`Green21.green_21.variants.fox_kleitman`): immediate corollary of `minColours_le_12`. -/
+theorem minColours_le_24 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 24 :=
-  le_trans (minColours_le_twelve a ha) (by omega)
+  le_trans (minColours_le_12 a ha) (by omega)
 
 end TruthMines.RadoBoundedness

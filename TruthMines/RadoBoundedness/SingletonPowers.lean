@@ -103,7 +103,7 @@ private theorem val_budget {a b c : ℤ} {p e : ℕ} (hp : p.Prime)
 /-- Failure of an eleven-colouring under the cubefree singleton assumption
 forces the fourth power of the coefficient product to divide the product
 of the cubed pair sums and the total sum, in absolute value. -/
-theorem cubefree_singleton_dvd_of_not_avoids_eleven {a b c : ℤ}
+theorem cubefree_singleton_dvd_of_not_avoids_11 {a b c : ℤ}
     (hNR : NonRadoThree a b c)
     (hgcd : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hsmall : CubefreeSingletons a b c) (hno : ¬ AvoidsThree a b c 11) :
@@ -125,7 +125,7 @@ theorem cubefree_singleton_dvd_of_not_avoids_eleven {a b c : ℤ}
 
 /-- If `E` clears the denominator of the pair-sum product divided by the
 coefficient product, the fourth power of `E` clears the degree-ten obstruction. -/
-theorem pair_sum_denominator_dvd_of_not_avoids_eleven {a b c : ℤ} {E : ℕ}
+theorem pair_sum_denominator_dvd_of_not_avoids_11 {a b c : ℤ} {E : ℕ}
     (hNR : NonRadoThree a b c)
     (hgcd : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hE : 0 < E) (hno : ¬ AvoidsThree a b c 11)

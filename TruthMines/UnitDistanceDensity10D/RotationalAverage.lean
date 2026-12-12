@@ -174,7 +174,7 @@ theorem capFrac10_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capF
   rw [capFrac10_eq_sphericalCapFrac hc1 hc2]
   exact SphericalRotationalAverage.sphericalCapFrac_nonneg 10
 
-theorem volume_closedBall_ten_one :
+theorem volume_closedBall_10_1 :
     volume (Metric.closedBall (0 : Space10) 1) =
       ENNReal.ofReal (63 * Real.pi / 256) * volume (Metric.ball (0 : Space9) 1) := by
   have h := SphericalRotationalAverage.volume_closedBall_succ_succ 8

@@ -36,7 +36,7 @@ private theorem no_large_minimum {a b c u v w : ℤ} (ha : 0 < a) (hab : a ≤ b
     (hperm : [(u:ℝ),(v:ℝ),(w:ℝ)].Perm [(a:ℝ),(b:ℝ),-(c:ℝ)])
     (hu : 1 < u.natAbs) : min a c ≤ 6 := by
   have hp := Nat.minFac_prime (show u.natAbs ≠ 1 by omega)
-  have hd := prime_mul_coprime_pair_dvd_of_not_avoids_eleven hn hcop hno hp
+  have hd := prime_mul_coprime_pair_dvd_of_not_avoids_11 hn hcop hno hp
     (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (Nat.minFac_dvd u.natAbs) _) _)
   have hpair := Int.natAbs_pos.mpr hn.h₁₂
   have hother := Int.natAbs_pos.mpr hn.h₁₃
@@ -61,14 +61,14 @@ private theorem no_large_minimum {a b c u v w : ℤ} (ha : 0 < a) (hab : a ≤ b
   nlinarith [mul_nonneg (sub_nonneg.mpr hbadR) (show 0 ≤ min (a:ℝ) c + 7 by linarith)]
 
 /-- A positive equation with a coprime pair containing a largest coefficient admits eleven colours. -/
-theorem avoidsThree_eleven_of_largest_coprime_pair {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
+theorem avoidsThree_11_of_largest_coprime_pair {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
     (hn : NonRadoThree a b (-c)) (h : LargestCoprimePair a b (-c)) : AvoidsThree a b (-c) 11 := by
   by_contra hno
   have hac : a ≠ c := by have := hn.h₁₃; omega
   have hbc : b ≠ c := by have := hn.h₂₃; omega
-  have hcap := arch_weight_cap_sum_of_not_avoids_eleven ha (ha.trans_le hab) hc hac hbc hno
+  have hcap := arch_weight_cap_sum_of_not_avoids_11 ha (ha.trans_le hab) hc hac hbc hno
   apply hno
-  apply avoidsThree_eleven_of_min_le_six ha hab hc hn
+  apply avoidsThree_11_of_min_le_six ha hab hc hn
   · rcases h with ⟨h,_⟩ | ⟨h,_⟩ | ⟨h,_⟩ <;> try simp only [Int.natAbs_neg] at h
     · rw [Nat.gcd_assoc, h, Nat.gcd_one_right]
     · rw [Nat.gcd_comm a.natAbs b.natAbs, Nat.gcd_assoc, h, Nat.gcd_one_right]
@@ -93,9 +93,9 @@ theorem avoidsThree_eleven_of_largest_coprime_pair {a b c : ℤ} (ha : 0 < a) (h
 private theorem pos_pos_neg {a b c : ℤ} (ha : 0 < a) (hb : 0 < b) (hc : c < 0)
     (hn : NonRadoThree a b c) (h : LargestCoprimePair a b c) : AvoidsThree a b c 11 := by
   rcases le_total a b with hab | hba
-  · simpa using avoidsThree_eleven_of_largest_coprime_pair (c := -c) ha hab (by omega) (by simpa using hn) (by simpa using h)
+  · simpa using avoidsThree_11_of_largest_coprime_pair (c := -c) ha hab (by omega) (by simpa using hn) (by simpa using h)
   · apply avoidsThree_swap₁₂
-    simpa using avoidsThree_eleven_of_largest_coprime_pair (c := -c) hb hba (by omega) (by simpa using nonRadoThree_swap₁₂ hn)
+    simpa using avoidsThree_11_of_largest_coprime_pair (c := -c) hb hba (by omega) (by simpa using nonRadoThree_swap₁₂ hn)
       (by simpa using coprimeAtTop_left h)
 
 private theorem all_signs {a b c : ℤ} (hn : NonRadoThree a b c) (h : LargestCoprimePair a b c) :
@@ -116,7 +116,7 @@ private theorem all_signs {a b c : ℤ} (hn : NonRadoThree a b c) (h : LargestCo
   · exact base ha hn h
 
 /-- Eleven colours suffice if a coprime pair contains a coefficient of largest magnitude. -/
-theorem minColours_le_eleven_of_largest_coprime_pair (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_largest_coprime_pair (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (h : ∃ i j : Fin 3, i ≠ j ∧ (a i).natAbs.Coprime (a j).natAbs ∧
       ∀ k, (a k).natAbs ≤ max (a i).natAbs (a j).natAbs) : minColours a ≤ 11 := by
   apply minColours_le_of_avoids

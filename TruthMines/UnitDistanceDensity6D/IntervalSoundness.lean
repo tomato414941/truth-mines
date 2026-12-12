@@ -1,3 +1,4 @@
+import TruthMines.Core.BesselIntervalSoundness
 import TruthMines.UnitDistanceDensity6D.SpectralDual
 import TruthMines.UnitDistanceDensity6D.BesselHornerSoundness
 
@@ -26,31 +27,6 @@ open TruthMines.KernelFixedPoint
 noncomputable section
 
 /-! ### List Indexing Helpers and Dual Profile Embedding -/
-
-private theorem listLenNat_eq {α : Type} (xs : List α) (acc : Nat) :
-    listLenNat xs acc = xs.length + acc := by
-  induction xs generalizing acc with
-  | nil => simp [listLenNat]
-  | cons _ rest ih =>
-    simp only [listLenNat, ih, List.length_cons, nat_add_def]
-    omega
-
-private theorem listNthNat_eq_getElem? {α : Type} (xs : List α) (cur target : Nat) (hle : cur ≤ target) :
-    listNthNat xs cur target = xs[target - cur]? := by
-  induction xs generalizing cur with
-  | nil => simp [listNthNat]
-  | cons x rest ih =>
-    unfold listNthNat
-    by_cases hct : cur = target
-    · subst hct; simp
-    · have hbeq : Nat.beq cur target = false := by simp [nat_beq_def, hct]
-      have hsub : target - cur = (target - (cur + 1)) + 1 := by omega
-      simp only [hbeq, Bool.false_eq_true, ↓reduceIte, nat_add_def]
-      rw [ih (cur + 1) (by omega), hsub, List.getElem?_cons_succ]
-
-private theorem listNthNat_zero {α : Type} (xs : List α) (i : Nat) :
-    listNthNat xs 0 i = xs[i]? := by
-  simpa using listNthNat_eq_getElem? xs 0 i (Nat.zero_le i)
 
 /-- Real value `rNum / rDen` of a rational radius record. -/
 def radToReal (r : RationalRadius) : ℝ :=
@@ -86,23 +62,23 @@ def toPlanarCut6D (c : RawPlanarCut) : PlanarHypermetricCut where
 def GlobalCert6D.toDualProfile (cert : GlobalCert6D) (t : ℝ) : ℝ :=
   dualProfile
     ((cert.bBoundNum : ℝ) / (W_DEN : ℝ))
-    (cert.cSix.toReal / (W_DEN : ℝ))
-    (cert.cFour.toReal / (W_DEN : ℝ))
-    (cert.cBesselTwo.toReal / (W_DEN : ℝ))
+    (cert.c6.toReal / (W_DEN : ℝ))
+    (cert.c4.toReal / (W_DEN : ℝ))
+    (cert.cJ2.toReal / (W_DEN : ℝ))
     (cert.cuts.map toPlanarCut6D)
     t
 
 /-- Exact `W2_DEN`-scaled aggregated radial expression `G(t) = W2_DEN * H(t)`. -/
 def GlobalCert6D.scaledRadial (cert : GlobalCert6D) (t : ℝ) : ℝ :=
   (cert.zZeroScaled : ℝ) +
-  (2 * cert.cBesselTwo.toReal) * besselJ 2 t +
-  (2 * cert.cFour.toReal) * omega4 t +
+  (2 * cert.cJ2.toReal) * besselJ 2 t +
+  (2 * cert.c4.toReal) * omega4 t +
   (cert.rads.map fun r => r.alpha.toReal * omega6 (radToReal r * t)).sum
 
 /-- Scaled radial slope `L(t₀) = t₀ * G'(t₀)`. -/
 def GlobalCert6D.scaledRadialSlope (cert : GlobalCert6D) (t₀ : ℝ) : ℝ :=
-  (2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-  2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
+  (2 * cert.cJ2.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
+  2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
   (cert.rads.map fun r => 4 * r.alpha.toReal * (omega4 (radToReal r * t₀) - omega6 (radToReal r * t₀))).sum
 
 /-! ### Radius Table and Planar Cut Geometry Soundness -/
@@ -186,7 +162,7 @@ private theorem checkCutPairDist_sound6D {coordDen : Nat} (hcd : 1 ≤ coordDen)
     unfold ptPairDist6D radValueAt6D
     rw [hsum_sq, show (sqd : ℝ) = 0 by exact_mod_cast h, zero_div, Real.sqrt_zero]; simp
   · have hbeq0 : Nat.beq rIdx 0 = false := by simp [nat_beq_def, hr0]
-    simp only [hbeq0, Bool.false_eq_true, ↓reduceIte, nat_sub_def, listNthNat_zero,
+    simp only [hbeq0, Bool.false_eq_true, ↓reduceIte, nat_sub_def, TruthMines.Core.BesselIntervalSoundness.listNthNat_zero,
       nat_add_def, nat_mul_def] at h
     cases hget : rads[rIdx - 1]? with
     | none => rw [hget] at h; simp at h
@@ -353,7 +329,7 @@ private theorem singlePlanarCut_weighted_sum6D {rads : List RationalRadius}
         omega6 (radValueAt6D rads idx * t)) =
     -(W2_DEN : ℝ) * ((toPlanarCut6D c).weight * (toPlanarCut6D c).response t) := by
   unfold checkSinglePlanarCut at hc
-  simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, listLenNat_eq,
+  simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, TruthMines.KernelFixedPoint.listLenNat_eq_length_add,
     Nat.add_zero] at hc
   rcases hc with ⟨⟨⟨⟨hcd, hpts_len⟩, hbs_len⟩, _⟩, hgeom⟩
   have hall : c.pts.length = c.bs.length := hpts_len.trans hbs_len.symm
@@ -431,12 +407,12 @@ private theorem allCutsSumAt_weighted_sum6D {rads : List RationalRadius}
     simp only [List.map_cons, List.sum_cons]
     ring
 
-private theorem checkRadiiAggregation_sum_eq6D (cSixScaled : SInt) (cuts : List RawPlanarCut) (t : ℝ) :
+private theorem checkRadiiAggregation_sum_eq6D (c6Scaled : SInt) (cuts : List RawPlanarCut) (t : ℝ) :
     ∀ (startIdx : Nat) (rs : List RationalRadius),
       checkAllRadii rs = true →
-      checkRadiiAggregation cSixScaled cuts startIdx rs = true →
+      checkRadiiAggregation c6Scaled cuts startIdx rs = true →
       (rs.map fun r => r.alpha.toReal * omega6 (radToReal r * t)).sum =
-        (countUnitRadii rs : ℝ) * (cSixScaled.toReal * omega6 t) +
+        (countUnitRadii rs : ℝ) * (c6Scaled.toReal * omega6 t) +
         ∑ k ∈ Finset.range rs.length,
           (allCutsSumAt (startIdx + k + 1) cuts).toReal *
             omega6 (radToReal (rs.getD k defaultRadius6D) * t) := by
@@ -483,16 +459,16 @@ theorem checkGlobalCert6D_unpack {cert : GlobalCert6D} (h : checkGlobalCert6D ce
     checkAllRadii cert.rads = true ∧ countUnitRadii cert.rads = 1 ∧
     checkAllPlanarCuts cert.rads cert.cuts = true ∧
     (2 * (cert.bBoundNum : ℝ)) + (allCutsSumAt 0 cert.cuts).toReal = (cert.zZeroScaled : ℝ) ∧
-    checkRadiiAggregation (sMulNat cert.cSix 2) cert.cuts 0 cert.rads = true ∧
+    checkRadiiAggregation (sMulNat cert.c6 2) cert.cuts 0 cert.rads = true ∧
     (W2_DEN : ℝ) ≤ (sAdd (sOfNat cert.zZeroScaled)
-      (sAdd (sMulNat cert.cFour 2) (sumAlpha cert.rads))).toReal ∧
-    calcMQuadUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.rads ≤ cert.mQuadUb ∧
+      (sAdd (sMulNat cert.c4 2) (sumAlpha cert.rads))).toReal ∧
+    calcMQuadUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.rads ≤ cert.mQuadUb ∧
     cert.mQuadUb ≤ W2_DEN ∧
-    200 * (sMulNat cert.cBesselTwo 2).mag + 60 * (sMulNat cert.cFour 2).mag +
+    200 * (sMulNat cert.cJ2 2).mag + 60 * (sMulNat cert.c4 2).mag +
       35 * sumAlphaMag cert.rads ≤ cert.errG ∧
-    206000 * (sMulNat cert.cBesselTwo 2).mag + 400 * (sMulNat cert.cFour 2).mag +
+    206000 * (sMulNat cert.cJ2 2).mag + 400 * (sMulNat cert.c4 2).mag +
       380 * sumAlphaMag cert.rads ≤ cert.errL ∧
-    calcTailUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.sTail cert.rads ≤
+    calcTailUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.sTail cert.rads ≤
       cert.zZeroScaled := by
   unfold checkGlobalCert6D at h
   simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, nat_mul_def,
@@ -511,7 +487,7 @@ theorem scaledRadial_eq_mul_toDualProfile {cert : GlobalCert6D}
     cert.scaledRadial t = (W2_DEN : ℝ) * cert.toDualProfile t := by
   rcases checkGlobalCert6D_unpack h with
     ⟨_, _, hrads, hunit1, hcuts, hz0_eq, hagg, _, _, _, _, _, _⟩
-  have hrad_sum := checkRadiiAggregation_sum_eq6D (sMulNat cert.cSix 2) cert.cuts t 0 cert.rads hrads hagg
+  have hrad_sum := checkRadiiAggregation_sum_eq6D (sMulNat cert.c6 2) cert.cuts t 0 cert.rads hrads hagg
   rw [hunit1, Nat.cast_one, one_mul, sMulNat_toReal] at hrad_sum
   simp only [Nat.zero_add, Nat.cast_ofNat] at hrad_sum
   have hall_sum := allCutsSumAt_weighted_sum6D hrads hcuts t
@@ -556,7 +532,7 @@ theorem toDualProfile_zero_ge_one {cert : GlobalCert6D} (h : checkGlobalCert6D c
   have hj2_zero : besselJ 2 0 = 0 := besselJ_succ_at_zero 1
   have hg0 : cert.scaledRadial 0 =
       (sAdd (sOfNat cert.zZeroScaled)
-        (sAdd (sMulNat cert.cFour 2) (sumAlpha cert.rads))).toReal := by
+        (sAdd (sMulNat cert.c4 2) (sumAlpha cert.rads))).toReal := by
     unfold GlobalCert6D.scaledRadial
     simp only [hj2_zero, omega4_zero, mul_zero, omega6_zero, mul_one,
       sAdd_toReal, sOfNat_toReal, sMulNat_toReal, Nat.cast_ofNat, sumAlpha_toReal6D]
@@ -613,53 +589,53 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert6D}
   have hj2_zero : besselJ 2 0 = 0 := besselJ_succ_at_zero 1
   have hdiff_eq :
       cert.scaledRadial t - cert.scaledRadial 0 =
-        (2 * cert.cBesselTwo.toReal) * besselJ 2 t +
-        ((2 * cert.cFour.toReal) * (omega4 t - 1) +
+        (2 * cert.cJ2.toReal) * besselJ 2 t +
+        ((2 * cert.c4.toReal) * (omega4 t - 1) +
           (cert.rads.map fun r => r.alpha.toReal * (omega6 (radToReal r * t) - 1)).sum) := by
     unfold GlobalCert6D.scaledRadial
     simp only [hj2_zero, omega4_zero, mul_zero, omega6_zero, mul_one]
     linarith [hlist]
-  have hcJ2_mag : |2 * cert.cBesselTwo.toReal| = ((sMulNat cert.cBesselTwo 2).mag : ℝ) := by
+  have hcJ2_mag : |2 * cert.cJ2.toReal| = ((sMulNat cert.cJ2 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc4_mag : |2 * cert.cFour.toReal| = ((sMulNat cert.cFour 2).mag : ℝ) := by
+  have hc4_mag : |2 * cert.c4.toReal| = ((sMulNat cert.c4 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hbJ2 : |(2 * cert.cBesselTwo.toReal) * besselJ 2 t| ≤
-      (cdivNat (sMulNat cert.cBesselTwo 2).mag 8 : ℝ) * t ^ 2 := by
+  have hbJ2 : |(2 * cert.cJ2.toReal) * besselJ 2 t| ≤
+      (cdivNat (sMulNat cert.cJ2 2).mag 8 : ℝ) * t ^ 2 := by
     rw [abs_mul, hcJ2_mag]
-    calc ((sMulNat cert.cBesselTwo 2).mag : ℝ) * |besselJ 2 t|
-      _ ≤ ((sMulNat cert.cBesselTwo 2).mag : ℝ) * (t ^ 2 / 8) :=
-          mul_le_mul_of_nonneg_left (abs_besselJ_two_le_sq_div_eight t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cBesselTwo 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cBesselTwo 2).mag 8 : ℝ) * t ^ 2 :=
+    calc ((sMulNat cert.cJ2 2).mag : ℝ) * |besselJ 2 t|
+      _ ≤ ((sMulNat cert.cJ2 2).mag : ℝ) * (t ^ 2 / 8) :=
+          mul_le_mul_of_nonneg_left (abs_besselJ_2_le_sq_div_8 t) (Nat.cast_nonneg _)
+      _ = (((sMulNat cert.cJ2 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.cJ2 2).mag 8 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg t)
-  have hb4 : |(2 * cert.cFour.toReal) * (omega4 t - 1)| ≤
-      (cdivNat (sMulNat cert.cFour 2).mag 8 : ℝ) * t ^ 2 := by
+  have hb4 : |(2 * cert.c4.toReal) * (omega4 t - 1)| ≤
+      (cdivNat (sMulNat cert.c4 2).mag 8 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc4_mag]
-    calc ((sMulNat cert.cFour 2).mag : ℝ) * |omega4 t - 1|
-      _ ≤ ((sMulNat cert.cFour 2).mag : ℝ) * (t ^ 2 / 8) :=
+    calc ((sMulNat cert.c4 2).mag : ℝ) * |omega4 t - 1|
+      _ ≤ ((sMulNat cert.c4 2).mag : ℝ) * (t ^ 2 / 8) :=
           mul_le_mul_of_nonneg_left (abs_omega4_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cFour 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cFour 2).mag 8 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c4 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c4 2).mag 8 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg t)
   have hb6 := sumRadiiQuadUb6D_bound cert.rads hrads t
   have hdiff_abs : |cert.scaledRadial t - cert.scaledRadial 0| ≤
-      (calcMQuadUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.rads : ℝ) * t ^ 2 := by
+      (calcMQuadUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.rads : ℝ) * t ^ 2 := by
     rw [hdiff_eq]
     unfold calcMQuadUb6D
     simp only [nat_add_def, Nat.cast_add]
-    have hsum := (abs_add_le ((2 * cert.cBesselTwo.toReal) * besselJ 2 t)
-      ((2 * cert.cFour.toReal) * (omega4 t - 1) +
+    have hsum := (abs_add_le ((2 * cert.cJ2.toReal) * besselJ 2 t)
+      ((2 * cert.c4.toReal) * (omega4 t - 1) +
         (cert.rads.map fun r => r.alpha.toReal * (omega6 (radToReal r * t) - 1)).sum)).trans
       (add_le_add hbJ2 ((abs_add_le _ _).trans (add_le_add hb4 hb6)))
     linarith
   have ht2_le_one : t ^ 2 ≤ 1 := by nlinarith [ht0, ht1]
   have hm_le :
-      (calcMQuadUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.rads : ℝ) * t ^ 2 ≤
+      (calcMQuadUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.rads : ℝ) * t ^ 2 ≤
         (W2_DEN : ℝ) := by
-    have hleW : (calcMQuadUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.rads : ℝ) ≤
+    have hleW : (calcMQuadUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.rads : ℝ) ≤
         (W2_DEN : ℝ) := by exact_mod_cast (hqLo.trans hqHi)
-    calc (calcMQuadUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.rads : ℝ) * t ^ 2
-      _ ≤ (calcMQuadUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.rads : ℝ) * 1 :=
+    calc (calcMQuadUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.rads : ℝ) * t ^ 2
+      _ ≤ (calcMQuadUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.rads : ℝ) * 1 :=
           mul_le_mul_of_nonneg_left ht2_le_one (Nat.cast_nonneg _)
       _ ≤ (W2_DEN : ℝ) := by linarith
   have hsc_nn : 0 ≤ cert.scaledRadial t := by
@@ -667,11 +643,6 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert6D}
     linarith
   rw [hsc_t] at hsc_nn
   exact nonneg_of_mul_nonneg_right hsc_nn (by unfold W2_DEN; positivity)
-
-private theorem le_minNat_of_le {x : ℝ} {a b : Nat} (ha : x ≤ (a : ℝ)) (hb : x ≤ (b : ℝ)) :
-    x ≤ (minNat a b : ℝ) := by
-  unfold minNat
-  split_ifs <;> assumption
 
 private theorem sumRadiiTailUb6D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
     {t : ℝ} (ht : (tTail : ℝ) ≤ t)
@@ -692,7 +663,7 @@ private theorem sumRadiiTailUb6D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
     by_cases h4 : 4 * r.rDen ≤ r.rNum * tTail
     · have hble : Nat.ble (4 * r.rDen) (r.rNum * tTail) = true := Nat.ble_eq.mpr h4
       simp only [hble, ↓reduceIte]
-      refine le_minNat_of_le htriv ?_
+      refine TruthMines.Core.BesselIntervalSoundness.le_minNat_of_le htriv ?_
       set pt : Nat := r.rNum * tTail
       set q : Nat := r.rDen
       set u : Nat := Nat.sqrt (pt / q)
@@ -732,7 +703,7 @@ private theorem sumRadiiTailUb6D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
         mul_le_mul hsq_mono hu_le_sqrt hu_pos.le (sq_nonneg _)
       have hom6_tail : |omega6 (radToReal r * t)| ≤
           8 / ((radToReal r * (tTail : ℝ)) ^ 2 * (u : ℝ)) :=
-        (abs_omega6_le_eight_div_sq_sqrt hrt4).trans
+        (abs_omega6_le_8_div_sq_sqrt hrt4).trans
           (div_le_div_of_nonneg_left (by norm_num)
             (mul_pos (pow_pos (by linarith) 2) hu_pos) hden_mono)
       have hpt_nat : 1 ≤ pt := Nat.mul_pos hrNum htTail
@@ -779,46 +750,46 @@ theorem toDualProfile_nonneg_tail {cert : GlobalCert6D}
     have : (cert.sTail : ℝ) ^ 3 = (cert.sTail : ℝ) ^ 2 * (cert.sTail : ℝ) := by ring
     rw [this]
     exact mul_le_mul hs2_le_t hs_le_sqrt hs_pos.le (by linarith)
-  have hcJ2_mag : |2 * cert.cBesselTwo.toReal| = ((sMulNat cert.cBesselTwo 2).mag : ℝ) := by
+  have hcJ2_mag : |2 * cert.cJ2.toReal| = ((sMulNat cert.cJ2 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc4_mag : |2 * cert.cFour.toReal| = ((sMulNat cert.cFour 2).mag : ℝ) := by
+  have hc4_mag : |2 * cert.c4.toReal| = ((sMulNat cert.c4 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
   have hs3_nat : 1 ≤ (cert.sTail * cert.sTail) * cert.sTail := by nlinarith
-  have hbJ2 : |(2 * cert.cBesselTwo.toReal) * besselJ 2 t| ≤
-      (cdivNat (sMulNat cert.cBesselTwo 2).mag cert.sTail : ℝ) := by
+  have hbJ2 : |(2 * cert.cJ2.toReal) * besselJ 2 t| ≤
+      (cdivNat (sMulNat cert.cJ2 2).mag cert.sTail : ℝ) := by
     rw [abs_mul, hcJ2_mag]
     have hj2 : |besselJ 2 t| ≤ 1 / (cert.sTail : ℝ) :=
       (abs_besselJ_two_le_inv_sqrt ht4).trans
         (one_div_le_one_div_of_le hs_pos hs_le_sqrt)
-    calc ((sMulNat cert.cBesselTwo 2).mag : ℝ) * |besselJ 2 t|
-      _ ≤ ((sMulNat cert.cBesselTwo 2).mag : ℝ) * (1 / (cert.sTail : ℝ)) :=
+    calc ((sMulNat cert.cJ2 2).mag : ℝ) * |besselJ 2 t|
+      _ ≤ ((sMulNat cert.cJ2 2).mag : ℝ) * (1 / (cert.sTail : ℝ)) :=
           mul_le_mul_of_nonneg_left hj2 (Nat.cast_nonneg _)
-      _ = ((sMulNat cert.cBesselTwo 2).mag : ℝ) / (cert.sTail : ℝ) := by ring
+      _ = ((sMulNat cert.cJ2 2).mag : ℝ) / (cert.sTail : ℝ) := by ring
       _ ≤ _ := div_le_cdivNat _ _ hs_nat
-  have hb4 : |(2 * cert.cFour.toReal) * omega4 t| ≤
-      (cdivNat (2 * (sMulNat cert.cFour 2).mag) ((cert.sTail * cert.sTail) * cert.sTail) : ℝ) := by
+  have hb4 : |(2 * cert.c4.toReal) * omega4 t| ≤
+      (cdivNat (2 * (sMulNat cert.c4 2).mag) ((cert.sTail * cert.sTail) * cert.sTail) : ℝ) := by
     rw [abs_mul, hc4_mag]
     have hom4 : |omega4 t| ≤ 2 / (cert.sTail : ℝ) ^ 3 :=
       (abs_omega4_le_two_div_x_sqrt ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 3) hs3_le)
-    calc ((sMulNat cert.cFour 2).mag : ℝ) * |omega4 t|
-      _ ≤ ((sMulNat cert.cFour 2).mag : ℝ) * (2 / (cert.sTail : ℝ) ^ 3) :=
+    calc ((sMulNat cert.c4 2).mag : ℝ) * |omega4 t|
+      _ ≤ ((sMulNat cert.c4 2).mag : ℝ) * (2 / (cert.sTail : ℝ) ^ 3) :=
           mul_le_mul_of_nonneg_left hom4 (Nat.cast_nonneg _)
-      _ = ((2 * (sMulNat cert.cFour 2).mag : Nat) : ℝ) /
+      _ = ((2 * (sMulNat cert.c4 2).mag : Nat) : ℝ) /
             (((cert.sTail * cert.sTail) * cert.sTail : Nat) : ℝ) := by push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ hs3_nat
   have hb6 := sumRadiiTailUb6D_bound (by omega : 1 ≤ cert.sTail * cert.sTail) ht cert.rads hrads
   have hrem_le :
-      |(2 * cert.cBesselTwo.toReal) * besselJ 2 t +
-        ((2 * cert.cFour.toReal) * omega4 t +
+      |(2 * cert.cJ2.toReal) * besselJ 2 t +
+        ((2 * cert.c4.toReal) * omega4 t +
           (cert.rads.map fun r => r.alpha.toReal * omega6 (radToReal r * t)).sum)| ≤
       (cert.zZeroScaled : ℝ) := by
-    have htri := (abs_add_le ((2 * cert.cBesselTwo.toReal) * besselJ 2 t)
-      ((2 * cert.cFour.toReal) * omega4 t +
+    have htri := (abs_add_le ((2 * cert.cJ2.toReal) * besselJ 2 t)
+      ((2 * cert.c4.toReal) * omega4 t +
         (cert.rads.map fun r => r.alpha.toReal * omega6 (radToReal r * t)).sum)).trans
       (add_le_add hbJ2 ((abs_add_le _ _).trans (add_le_add hb4 hb6)))
     have htailR :
-        (calcTailUb6D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag cert.sTail cert.rads : ℝ) ≤
+        (calcTailUb6D (sMulNat cert.cJ2 2).mag (sMulNat cert.c4 2).mag cert.sTail cert.rads : ℝ) ≤
           (cert.zZeroScaled : ℝ) := by exact_mod_cast htail
     unfold calcTailUb6D at htailR
     simp only [nat_add_def, nat_mul_def, Nat.cast_add] at htailR
@@ -1136,37 +1107,37 @@ theorem checkMidpointAt6D_sound {cert : GlobalCert6D}
         rw [abs_le]
         exact ⟨by linarith, by linarith⟩
       -- Unit-radius base initialization errors and remainders
-      set cJ2Scaled : SInt := sMulNat cert.cBesselTwo 2
-      set cFourScaled : SInt := sMulNat cert.cFour 2
+      set cJ2Scaled : SInt := sMulNat cert.cJ2 2
+      set c4Scaled : SInt := sMulNat cert.c4 2
       set gInit : SInt := sAdd (sOfNat (Nat.mul cert.zZeroScaled B_LO))
-                            (sAdd (sMul cJ2Scaled j2Val) (sMul cFourScaled om4Val))
+                            (sAdd (sMul cJ2Scaled j2Val) (sMul c4Scaled om4Val))
       set tj1 : SInt := sTdivNat (sMulNat j1Val t0Num) T_GRID
       set lJ2 : SInt := sAdd tj1 (sNeg (sMulNat j2Val 2))
       set lInit : SInt := sAdd (sMul cJ2Scaled lJ2)
-                            (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-      set gBase0 : ℝ := (cert.zZeroScaled : ℝ) + (2 * cert.cBesselTwo.toReal) * besselJ 2 t₀ +
-        (2 * cert.cFour.toReal) * omega4 t₀
-      set lBase0 : ℝ := (2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-        2 * (2 * cert.cFour.toReal) * besselJ 2 t₀
-      have hcJ2_toReal : cJ2Scaled.toReal = 2 * cert.cBesselTwo.toReal := by
+                            (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+      set gBase0 : ℝ := (cert.zZeroScaled : ℝ) + (2 * cert.cJ2.toReal) * besselJ 2 t₀ +
+        (2 * cert.c4.toReal) * omega4 t₀
+      set lBase0 : ℝ := (2 * cert.cJ2.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
+        2 * (2 * cert.c4.toReal) * besselJ 2 t₀
+      have hcJ2_toReal : cJ2Scaled.toReal = 2 * cert.cJ2.toReal := by
         dsimp only [cJ2Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-      have hc4_toReal : cFourScaled.toReal = 2 * cert.cFour.toReal := by
-        dsimp only [cFourScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+      have hc4_toReal : c4Scaled.toReal = 2 * cert.c4.toReal := by
+        dsimp only [c4Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
       have hgInit_err :
           |gInit.toReal - (B_LO : ℝ) * gBase0| ≤
-            200 * (cJ2Scaled.mag : ℝ) + 60 * (cFourScaled.mag : ℝ) := by
+            200 * (cJ2Scaled.mag : ℝ) + 60 * (c4Scaled.mag : ℝ) := by
         dsimp only [gInit, gBase0]
         simp only [sAdd_toReal, sOfNat_toReal, sMul_toReal, nat_mul_def, Nat.cast_mul,
           hcJ2_toReal, hc4_toReal]
         have hrew :
             ((cert.zZeroScaled : ℝ) * (B_LO : ℝ) +
-              ((2 * cert.cBesselTwo.toReal) * j2Val.toReal +
-                (2 * cert.cFour.toReal) * om4Val.toReal)) -
+              ((2 * cert.cJ2.toReal) * j2Val.toReal +
+                (2 * cert.c4.toReal) * om4Val.toReal)) -
               (B_LO : ℝ) * ((cert.zZeroScaled : ℝ) +
-                (2 * cert.cBesselTwo.toReal) * besselJ 2 t₀ +
-                (2 * cert.cFour.toReal) * omega4 t₀) =
-            (2 * cert.cBesselTwo.toReal) * (j2Val.toReal - (B_LO : ℝ) * besselJ 2 t₀) +
-              (2 * cert.cFour.toReal) * (om4Val.toReal - (B_LO : ℝ) * omega4 t₀) := by ring
+                (2 * cert.cJ2.toReal) * besselJ 2 t₀ +
+                (2 * cert.c4.toReal) * omega4 t₀) =
+            (2 * cert.cJ2.toReal) * (j2Val.toReal - (B_LO : ℝ) * besselJ 2 t₀) +
+              (2 * cert.c4.toReal) * (om4Val.toReal - (B_LO : ℝ) * omega4 t₀) := by ring
         rw [hrew]
         refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
         · rw [abs_mul, ← hcJ2_toReal, abs_sInt_toReal, mul_comm 200]
@@ -1207,45 +1178,45 @@ theorem checkMidpointAt6D_sound {cert : GlobalCert6D}
         linarith
       have hlInit_err :
           |lInit.toReal - (B_LO : ℝ) * lBase0| ≤
-            206000 * (cJ2Scaled.mag : ℝ) + 400 * (cFourScaled.mag : ℝ) := by
+            206000 * (cJ2Scaled.mag : ℝ) + 400 * (c4Scaled.mag : ℝ) := by
         dsimp only [lInit, lBase0]
         simp only [sAdd_toReal, sMul_toReal, sNeg_toReal, sMulNat_toReal, Nat.cast_ofNat,
           hcJ2_toReal, hc4_toReal]
         have hrew :
-            ((2 * cert.cBesselTwo.toReal) * lJ2.toReal +
-              -((2 * cert.cFour.toReal) * 2) * j2Val.toReal) -
-              (B_LO : ℝ) * ((2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-                2 * (2 * cert.cFour.toReal) * besselJ 2 t₀) =
-            (2 * cert.cBesselTwo.toReal) *
+            ((2 * cert.cJ2.toReal) * lJ2.toReal +
+              -((2 * cert.c4.toReal) * 2) * j2Val.toReal) -
+              (B_LO : ℝ) * ((2 * cert.cJ2.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
+                2 * (2 * cert.c4.toReal) * besselJ 2 t₀) =
+            (2 * cert.cJ2.toReal) *
               (lJ2.toReal - (B_LO : ℝ) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀)) +
-            (-2 * (2 * cert.cFour.toReal)) * (j2Val.toReal - (B_LO : ℝ) * besselJ 2 t₀) := by ring
+            (-2 * (2 * cert.c4.toReal)) * (j2Val.toReal - (B_LO : ℝ) * besselJ 2 t₀) := by ring
         rw [hrew]
         refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
         · rw [abs_mul, ← hcJ2_toReal, abs_sInt_toReal, mul_comm 206000]
           exact mul_le_mul_of_nonneg_left hlJ2_err (Nat.cast_nonneg _)
         · rw [abs_mul, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0), ← hc4_toReal,
             abs_sInt_toReal]
-          nlinarith [Nat.cast_nonneg (α := ℝ) cFourScaled.mag]
+          nlinarith [Nat.cast_nonneg (α := ℝ) c4Scaled.mag]
       -- J₂ and Ω₄ Taylor remainder bounds
       set sLo : Nat := Nat.sqrt (Nat.div tLoNum T_GRID)
       set j2Curv : Nat := cdivNat cJ2Scaled.mag 2
       set om4Curv : Nat :=
         if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-          cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+          cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
                   (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-        else cdivNat cFourScaled.mag 8
-      set remJ2 : ℝ := (2 * cert.cBesselTwo.toReal) *
+        else cdivNat c4Scaled.mag 8
+      set remJ2 : ℝ := (2 * cert.cJ2.toReal) *
         (besselJ 2 t - (besselJ 2 t₀ + ((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-      set rem4 : ℝ := (2 * cert.cFour.toReal) *
+      set rem4 : ℝ := (2 * cert.c4.toReal) *
         (omega4 t - (omega4 t₀ + ((-2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-      have hremJ2_eq : remJ2 = (2 * cert.cBesselTwo.toReal) *
+      have hremJ2_eq : remJ2 = (2 * cert.cJ2.toReal) *
           (besselJ 2 t - (besselJ 2 t₀ + besselJDeriv 2 t₀ * (t - t₀))) := by
         dsimp only [remJ2]
         have hdJ2 : besselJDeriv 2 t₀ = (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀ := by
           rw [eq_div_iff ht₀_pos.ne', mul_comm]
           exact mul_besselJDeriv_two_eq t₀
         rw [hdJ2]
-      have hrem4_eq : rem4 = (2 * cert.cFour.toReal) *
+      have hrem4_eq : rem4 = (2 * cert.c4.toReal) *
           (omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))) := by
         dsimp only [rem4]
         rw [omega4Deriv_eq_neg_two_besselJ_two_div ht₀_pos.ne']
@@ -1331,10 +1302,10 @@ theorem checkMidpointAt6D_sound {cert : GlobalCert6D}
           have htLoNum_pos : (0 : ℝ) < (tLoNum : ℝ) := by
             have : 1 ≤ tLoNum := by omega
             exact_mod_cast (Nat.succ_le_iff.mp this)
-          calc (cFourScaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
-            _ ≤ (cFourScaled.mag : ℝ) * (((t_lo + 3) / ((sLo : ℝ) * t_lo ^ 2)) * (t - t₀) ^ 2) :=
+          calc (c4Scaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
+            _ ≤ (c4Scaled.mag : ℝ) * (((t_lo + 3) / ((sLo : ℝ) * t_lo ^ 2)) * (t - t₀) ^ 2) :=
                 mul_le_mul_of_nonneg_left htay4 (Nat.cast_nonneg _)
-            _ = (((Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)) : Nat) : ℝ) /
+            _ = (((Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)) : Nat) : ℝ) /
                   ((Nat.mul sLo (Nat.mul tLoNum tLoNum) : Nat) : ℝ)) * (t - t₀) ^ 2 := by
                 dsimp only [t_lo]
                 unfold T_GRID
@@ -1350,17 +1321,17 @@ theorem checkMidpointAt6D_sound {cert : GlobalCert6D}
             Bool.eq_false_iff.mpr fun h => h4 (Nat.ble_eq.mp h)
           rw [hble4]
           simp only [Bool.false_eq_true, ↓reduceIte]
-          calc (cFourScaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
-            _ ≤ (cFourScaled.mag : ℝ) * ((1 / 8 : ℝ) * (t - t₀) ^ 2) :=
+          calc (c4Scaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
+            _ ≤ (c4Scaled.mag : ℝ) * ((1 / 8 : ℝ) * (t - t₀) ^ 2) :=
                 mul_le_mul_of_nonneg_left (abs_omega4_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-            _ = (((cFourScaled.mag : ℝ) / (8 : Nat))) * (t - t₀) ^ 2 := by norm_num; ring
-            _ ≤ (cdivNat cFourScaled.mag 8 : ℝ) * (t - t₀) ^ 2 :=
+            _ = (((c4Scaled.mag : ℝ) / (8 : Nat))) * (t - t₀) ^ 2 := by norm_num; ring
+            _ ≤ (cdivNat c4Scaled.mag 8 : ℝ) * (t - t₀) ^ 2 :=
                 mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg _)
       -- Run inductive radius accumulator soundness
       have hacc := accumRadiiMidpoint6D_induct ht0_max htLoGrid ht_lo' ht0_lo
         cert.rads gInit lInit j2Curv 0 gBase0 lBase0
-        (200 * (cJ2Scaled.mag : ℝ) + 60 * (cFourScaled.mag : ℝ))
-        (206000 * (cJ2Scaled.mag : ℝ) + 400 * (cFourScaled.mag : ℝ))
+        (200 * (cJ2Scaled.mag : ℝ) + 60 * (c4Scaled.mag : ℝ))
+        (206000 * (cJ2Scaled.mag : ℝ) + 400 * (c4Scaled.mag : ℝ))
         remJ2 hrads hgInit_err hlInit_err hremJ2_bound
       dsimp only at hacc
       generalize accumRadiiMidpoint6D t0Num tLoNum cert.rads gInit lInit j2Curv 0 =
@@ -1428,13 +1399,13 @@ theorem checkMidpointAt6D_sound {cert : GlobalCert6D}
           unfold GlobalCert6D.scaledRadial GlobalCert6D.scaledRadialSlope
           dsimp only [remJ2, rem4]
           have hlin :
-              (((2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-                2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
+              (((2 * cert.cJ2.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
+                2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
                 (cert.rads.map fun r =>
                   4 * r.alpha.toReal * (omega4 (radToReal r * t₀) - omega6 (radToReal r * t₀))).sum) /
                 t₀) * (t - t₀) =
-              (2 * cert.cBesselTwo.toReal) * (((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cFour.toReal) * (((-2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.cJ2.toReal) * (((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c4.toReal) * (((-2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
               ((cert.rads.map fun r =>
                 4 * r.alpha.toReal * (omega4 (radToReal r * t₀) - omega6 (radToReal r * t₀))).sum /
                 t₀) * (t - t₀) := by
@@ -1583,11 +1554,8 @@ theorem checkBandChain6D_sound {cert : GlobalCert6D}
 theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (hFirst : ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (b : ℝ) / 1024 → P t)
     (hSecond : ∀ {t : ℝ}, (b : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t) :
-    ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t := by
-  intro t ha hc
-  rcases lt_or_ge t ((b : ℝ) / 1024) with htb | htb
-  · exact hFirst ha htb
-  · exact hSecond htb hc
+    ∀ {t : ℝ}, (a : ℝ) / 1024 ≤ t → t < (c : ℝ) / 1024 → P t :=
+  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 1024 hFirst hSecond
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ⁶`**:
 Given `checkGlobalCert6D cert = true` and certified nonnegativity of `cert.toDualProfile` across
@@ -1602,9 +1570,9 @@ theorem unitDistanceSupremeDensity_le_of_covered {cert : GlobalCert6D}
     unitDistanceSupremeDensity ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by
   have hB_nn : 0 ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by unfold W_DEN; positivity
   refine unitDistanceSupremeDensity_le_of_dualProfile hB_nn
-    (cert.cSix.toReal / (W_DEN : ℝ))
-    (cert.cFour.toReal / (W_DEN : ℝ))
-    (cert.cBesselTwo.toReal / (W_DEN : ℝ))
+    (cert.c6.toReal / (W_DEN : ℝ))
+    (cert.c4.toReal / (W_DEN : ℝ))
+    (cert.cJ2.toReal / (W_DEN : ℝ))
     (cert.cuts.map toPlanarCut6D)
     (toDualProfile_zero_ge_one hg) ?_
   intro t ht
@@ -1629,9 +1597,9 @@ theorem upperCubeDensity_le_of_covered {cert : GlobalCert6D}
     upperCubeDensity A ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by
   have hB_nn : 0 ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by unfold W_DEN; positivity
   refine upperCubeDensity_le_of_dualProfile hB_nn
-    (cert.cSix.toReal / (W_DEN : ℝ))
-    (cert.cFour.toReal / (W_DEN : ℝ))
-    (cert.cBesselTwo.toReal / (W_DEN : ℝ))
+    (cert.c6.toReal / (W_DEN : ℝ))
+    (cert.c4.toReal / (W_DEN : ℝ))
+    (cert.cJ2.toReal / (W_DEN : ℝ))
     (cert.cuts.map toPlanarCut6D)
     (toDualProfile_zero_ge_one hg) ?_ hA_meas hA_avoid
   intro t ht

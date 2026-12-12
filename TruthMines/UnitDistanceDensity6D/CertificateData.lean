@@ -17,9 +17,9 @@ namespace TruthMines.UnitDistanceDensity6D
 /-- Certified global dual parameters for `m₁(ℝ⁶) ≤ 911 / 50000 = 0.01822`. -/
 def cert6DGlobal : GlobalCert6D where
   bBoundNum := 18220000000
-  cSix := ⟨false, 1117188486521⟩
-  cFour := ⟨true, 131824473236⟩
-  cBesselTwo := ⟨true, 130486291968⟩
+  c6 := ⟨false, 1117188486521⟩
+  c4 := ⟨true, 131824473236⟩
+  cJ2 := ⟨true, 130486291968⟩
   zZeroScaled := 8617900388
   mQuadUb := 253681246331
   errG := 149947746002780

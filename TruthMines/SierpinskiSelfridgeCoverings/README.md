@@ -61,16 +61,16 @@ when $k = \ell^4$ is a fourth power (none of the five remaining candidates is a 
      odd primes in $S$ satisfy $541^2 \mid \operatorname{ord}_r(2)$
      (`card_primes_sq_order_covering_24737`).
    - **`k = 22699`**: pairwise-coprime exponents `[1, 2, 4, 6, 70, 118]` force $|S| \ge 6$
-     (`card_ge_six_covering_22699`), and Mersenne-coprimality reciprocity forces
+     (`card_ge_6_covering_22699`), and Mersenne-coprimality reciprocity forces
      $\exists p \in S,\ \operatorname{ord}_p(2) > 300$
-     (`exists_prime_multOrderTwo_gt_three_hundred_all_candidates`).
+     (`exists_prime_multOrderTwo_gt_300_all_candidates`).
    - **`k = 67607`**: semiprime factorization $67607 \cdot 2^{27} + 1 = 198017 \times 45824641$ with
      certified orders $99008$ and $381872$ forces $\exists p \in S,\ \operatorname{ord}_p(2) \ge 99008$
      (`exists_prime_multOrderTwo_ge_67607`), pairwise-coprime exponents force $|S| \ge 10$
-     (`card_ge_ten_covering_67607`), and $67607 + 2^e$ is certified composite for all
+     (`card_ge_10_covering_67607`), and $67607 + 2^e$ is certified composite for all
      $1 \le e \le 188$ (`isComposite_polignac_67607_le_188`), explaining why small-shift Polignac
      prime slices are obstructed on $67607$.
-   - **Unified Multi-Candidate Theorems (`exists_prime_multOrderTwo_gt_three_hundred_all_candidates`, `four_selfridge_candidates_order_ge_99008`, `zero_loop_polignac_candidates_card_ge_7574`)**:
+   - **Unified Multi-Candidate Theorems (`exists_prime_multOrderTwo_gt_300_all_candidates`, `four_selfridge_candidates_order_ge_99008`, `zero_loop_polignac_candidates_card_ge_7574`)**:
      every finite prime covering set $S$ for any $k \in \{10223, 21181, 22699, 24737, 55459, 67607\}$
      satisfies $\exists p \in S,\ \operatorname{ord}_p(2) > 300$; for any of the four candidates
      $k \in \{21181, 24737, 55459, 67607\}$ satisfies

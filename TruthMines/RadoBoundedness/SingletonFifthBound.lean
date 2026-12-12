@@ -53,7 +53,7 @@ private theorem coprime_floor {u v w : ℤ} (hn : NonRadoThree u v w)
     2*(u.natAbs^3*(v.natAbs*w.natAbs)^5) ≤
       ((u+v).natAbs*(u+w).natAbs)^3*(u+v+w).natAbs^5 := by
   have hp := Nat.minFac_prime (show u.natAbs ≠ 1 by omega)
-  have hd := prime_mul_coprime_pair_dvd_of_not_avoids_eleven hn hcop hno hp
+  have hd := prime_mul_coprime_pair_dvd_of_not_avoids_11 hn hcop hno hp
     (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (Nat.minFac_dvd u.natAbs) _) _)
   have h1 := Int.natAbs_pos.mpr hn.h₁₂
   have h2 := Int.natAbs_pos.mpr hn.h₁₃
@@ -83,12 +83,12 @@ theorem avoidsThree_of_compact_and_cusp {a b c : ℤ} (ha : 0 < a) (hab : a ≤ 
   by_contra hno
   have hlarge : 6 < min a c := by
     by_contra! h
-    exact hno (avoidsThree_eleven_of_min_le_six ha hab hc hn (by simpa using hg) h)
+    exact hno (avoidsThree_11_of_min_le_six ha hab hc hn (by simpa using hg) h)
   have ha7 : 7 ≤ a.natAbs := by omega
   have hb1 : 1 < b.natAbs := by omega
   have hc1 : 1 < (-c).natAbs := by omega
   have htop : ¬ LargestCoprimePair a b (-c) :=
-    fun h => hno (avoidsThree_eleven_of_largest_coprime_pair ha hab hc hn h)
+    fun h => hno (avoidsThree_11_of_largest_coprime_pair ha hab hc hn h)
   have hnBC : ¬ b.natAbs.Coprime (-c).natAbs := fun h => htop (.inl ⟨h,by omega⟩)
   have hgBC : Nat.gcd (b.natAbs.gcd (-c).natAbs) a.natAbs = 1 := by
     simpa only [Nat.gcd_assoc, Nat.gcd_comm, Nat.gcd_left_comm] using hg
@@ -150,7 +150,7 @@ private theorem ordered {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
   · intro hno p q hp hq hpq sp sq
     have hlarge : 6 < min a c := by
       by_contra! h
-      exact hno (avoidsThree_eleven_of_min_le_six ha hab hc hn (by simpa using hg) h)
+      exact hno (avoidsThree_11_of_min_le_six ha hab hc hn (by simpa using hg) h)
     have hnCube : ¬ CubefreeSingletons a b (-c) := fun hh => (not_le.mpr hlarge)
       (minimum_le_six_of_cubefree_singletons ha hab hc hn (by simpa using hg) hh hno)
     obtain ⟨r,hr,sr⟩ := singleton_witness hnCube
@@ -211,7 +211,7 @@ theorem avoidsThree_of_ordered_condition {P : ℤ → ℤ → ℤ → Prop}
   · exact base ha hn hs
 
 /-- Eleven colours suffice under the three-quarter bound on all singleton prime powers. -/
-theorem minColours_le_eleven_of_singleton_three_quarters (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_singleton_three_quarters (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hs : SingletonThreeQuarters (a 0) (a 1) (a 2)) : minColours a ≤ 11 :=
   minColours_le_of_avoids (avoidsColoring_of_avoidsThree (avoidsThree_of_ordered_condition (P := slopeCondition) (a := a 0) (b := a 1) (c := a 2) slope_left slope_right slope_neg
@@ -219,7 +219,7 @@ theorem minColours_le_eleven_of_singleton_three_quarters (a : Fin 3 → ℤ) (hn
 
 /-- Eleven colours suffice when every prime dividing only one coefficient occurs
 to exponent at most five. Shared prime exponents are unrestricted. -/
-theorem minColours_le_eleven_of_sixth_power_free_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
+theorem minColours_le_11_of_sixth_power_free_singletons (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hs : ∀ p : ℕ, p.Prime →
       (vp p (a 1) = 0 → vp p (a 2) = 0 → vp p (a 0) ≤ 5) ∧
@@ -227,7 +227,7 @@ theorem minColours_le_eleven_of_sixth_power_free_singletons (a : Fin 3 → ℤ) 
       (vp p (a 0) = 0 → vp p (a 1) = 0 → vp p (a 2) ≤ 5)) : minColours a ≤ 11 := by
   by_contra hno
   apply hno
-  apply minColours_le_eleven_of_singleton_three_quarters a hn hg
+  apply minColours_le_11_of_singleton_three_quarters a hn hg
   apply singleton_three_quarters_of_fifth (nonRadoThree_of_not_radoCondition hn) _ hs
   exact fun h => hno (minColours_le_of_avoids (avoidsColoring_of_avoidsThree h))
 

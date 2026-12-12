@@ -15,6 +15,8 @@ namespace TruthMines.UnitDistanceDensity6D
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 
+open TruthMines.Core.BesselIntervalSoundness
+
 noncomputable section
 
 private theorem evalUnitBessel6D_of_ge {t0Num : Nat} (h16 : 16 * T_GRID ≤ t0Num) :
@@ -84,55 +86,10 @@ theorem evalUnitBessel6D_sound {t0Num : Nat} {ok_u : Bool} {j1_u j2_u om4_u : SI
     have hj0 := small_j0_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
     have hom4 := small_om4_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
     dsimp only at hj0 hom4
-    generalize evalSeriesUW 1 j0EvenDens j0OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = j0_s at hj0 ⊢
-    generalize evalSeriesUW 2 om4EvenDens om4OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om4_s at hom4 ⊢
-    rw [hTG] at hj0 hom4 ⊢
-    have hj1_id : besselJ 1 ((t0Num : ℝ) / 1024) =
-        ((t0Num : ℝ) / 2048) * omega4 ((t0Num : ℝ) / 1024) := by
-      have h := mul_omega4_eq_two_besselJ_one ((t0Num : ℝ) / 1024)
-      linarith
-    have hj1 :
-        |(sTdivNat (sMulNat om4_s t0Num) (2 * 1024)).toReal -
-          (B_LO : ℝ) * besselJ 1 ((t0Num : ℝ) / 1024)| ≤ 100 := by
-      have ht := abs_sTdivNat_sub_div_le (sMulNat om4_s t0Num) (by omega : 1 ≤ 2 * 1024)
-      rw [sMulNat_toReal] at ht
-      have hltR : (t0Num : ℝ) < 16384 := by
-        rw [hTG] at hlt
-        exact_mod_cast hlt
-      have ht0_half : (t0Num : ℝ) / 2048 ≤ 8 := by linarith
-      have hq :
-          |(om4_s.toReal * (t0Num : ℝ)) / ((2 * 1024 : Nat) : ℝ) -
-            (B_LO : ℝ) * besselJ 1 ((t0Num : ℝ) / 1024)| ≤ 16 := by
-        rw [hj1_id]
-        have hrew :
-            (om4_s.toReal * (t0Num : ℝ)) / ((2 * 1024 : Nat) : ℝ) -
-              (B_LO : ℝ) * (((t0Num : ℝ) / 2048) * omega4 ((t0Num : ℝ) / 1024)) =
-            ((t0Num : ℝ) / 2048) * (om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 1024)) := by
-          push_cast; ring
-        rw [hrew, abs_mul, abs_of_nonneg (by positivity)]
-        calc ((t0Num : ℝ) / 2048) * |om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 1024)|
-          _ ≤ 8 * 2 := mul_le_mul ht0_half hom4 (abs_nonneg _) (by norm_num)
-          _ = 16 := by norm_num
-      exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
-    have hj2_id : besselJ 2 ((t0Num : ℝ) / 1024) =
-        omega4 ((t0Num : ℝ) / 1024) - besselJ 0 ((t0Num : ℝ) / 1024) := by
-      linarith [omega4_eq_besselJ_zero_add_two ((t0Num : ℝ) / 1024)]
-    have hj2 : |(sAdd om4_s (sNeg j0_s)).toReal - (B_LO : ℝ) * besselJ 2 ((t0Num : ℝ) / 1024)| ≤ 200 := by
-      rw [sAdd_toReal, sNeg_toReal, hj2_id]
-      have hrew : (om4_s.toReal + -j0_s.toReal) - (B_LO : ℝ) * (omega4 ((t0Num : ℝ) / 1024) -
-            besselJ 0 ((t0Num : ℝ) / 1024)) =
-          (om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 1024)) -
-          (j0_s.toReal - (B_LO : ℝ) * besselJ 0 ((t0Num : ℝ) / 1024)) := by ring
-      rw [hrew]
-      linarith [abs_sub (om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 1024))
-                        (j0_s.toReal - (B_LO : ℝ) * besselJ 0 ((t0Num : ℝ) / 1024))]
-    exact ⟨hj1, hj2, hom4.trans (by norm_num)⟩
+    have hj1 := small_j1_of_om4 (by unfold T_GRID; omega : 1 ≤ T_GRID) hlt hom4
+    have hj2 := small_j2_of_om4_j0 hom4 hj0
+    rw [hTG] at hj2 hom4 hj1 ⊢
+    exact ⟨hj1.trans (by norm_num), hj2.trans (by norm_num), hom4.trans (by norm_num)⟩
 
 private theorem evalOm4Om6Nat_of_ge {rNum rDen rHi t0Num : Nat}
     (h16 : 16 * (T_GRID * rDen) ≤ rNum * t0Num) :

@@ -5,13 +5,13 @@ A machine-checked Lean 4 proof that every homogeneous three-variable linear equa
 admits a **12-colouring** of the positive integers without monochromatic solutions:
 
 ```lean
-theorem minColours_le_twelve (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
+theorem minColours_le_12 (a : Fin 3 → ℤ) (ha : ¬ RadoCondition a) :
     minColours a ≤ 12
 ```
 
 This **halves** the 2006 bound `minColours a ≤ 24` of Jacob Fox and Daniel J. Kleitman
 (*On Rado's boundedness conjecture*, J. Combin. Theory Ser. A 113 (2006), 84–100, Theorem 2) and
-improves the earlier 16-colour bound (`minColours_le_sixteen`, now deduced as a one-line corollary)
+improves the earlier 16-colour bound (`minColours_le_16`, now deduced as a one-line corollary)
 by 4 colours. The sharp homogeneous threshold is the largest value of
 `minColours a` addressed by Ben Green's Open Problem 21, variant
 `Green21.green_21.variants.fox_kleitman_sharp`.
@@ -22,7 +22,7 @@ Thus the sharp uniform bound is in **[5, 12]**. A separate computation would
 also give 5 from `3x + 6y = 11z`, but its leaf proofs were accepted by the
 unsound `lrat-check` and not kept, so it is unverified
 ([provenance flaw](../../experiments/rado-three-variable-lower/README.md#provenance-flaw-in-the-leaf-certification)).
-[Lean lower bound](FourteenLower/Bound.lean) · [Finite certificates](../../experiments/rado-three-variable-lower/README.md)
+[Lean lower bound](Lower14/Bound.lean) · [Finite certificates](../../experiments/rado-three-variable-lower/README.md)
 
 The equation `x + 14y = 2z` itself needs either five or six colours. For the
 six-colour upper bound, write each positive integer as $2^v u$ with $u$ odd,
@@ -31,13 +31,13 @@ and distinct valuations, then $v_2(x)=1+\min(v_2(y),v_2(z))$. If their
 valuations equal $v$, their odd parts agree modulo four, so
 $v_2(z-7y)=v+1$ and $v_2(x)=v+2$. In both cases $x$ has a different
 colour. Each six-term geometric progression of positive integers of ratio
-$7/2$ also takes all six colours. [Dyadic colouring](FourteenLower/DyadicSix.lean)
+$7/2$ also takes all six colours. [Dyadic colouring](Lower14/Dyadic6.lean)
 
 For the same equation there is an exact two-colour statement. If the red
 positive integers contain no solution, then for some positive integer $n$,
 all of $16n,56n,196n,686n,2401n$ are blue. Five is the longest guaranteed
 progression of ratio $7/2$. Taking one class of the dyadic colouring as red
-meets every six-term progression. [Five-term theorem and sharpness](FourteenLower/Window.lean)
+meets every six-term progression. [Five-term theorem and sharpness](Lower14/Window.lean)
 
 The colour-focusing argument also applies to an individual colouring. Suppose `f`
 avoids positive solutions to `ax + by = cz`, with `a, b, c > 0`. There is a
@@ -55,7 +55,7 @@ replace a factor of two by a factor of seven without changing the colour.
 On 37 specified integers, the equations obtained after these replacements
 exclude every five-colouring. Lean checks the equations and the finite
 case split. The dilation theorem transfers the four distinct colours back
-to the original colouring. [Four-colour pattern](FourteenLower/Rainbow.lean)
+to the original colouring. [Four-colour pattern](Lower14/Rainbow.lean)
 
 Moreover (as an unformalized heuristic remark within the linear prime-by-prime large-valuation
 framework), `M = 12` is the exact degree-balance cutoff for prime-product inequalities of the form
@@ -98,7 +98,7 @@ exactly one coefficient has exponent at most two in that coefficient, the local
 criteria instead imply `Z⁴ ∣ D³ |T|`. Combining this with `D³ |T| s² ≤ 48 Z⁴`
 gives `s ≤ 6`. Thus eleven colours suffice throughout this class, with unrestricted
 exponents at primes dividing two coefficients. They also suffice whenever `Z ∣ D`.
-[ElevenColours.lean](ElevenColours.lean) gives the three theorems directly for
+[Colours11.lean](Colours11.lean) gives the three theorems directly for
 `minColours a`, with arbitrary coefficient order and signs.
 
 For arbitrary signed primitive triples, **eleven colours suffice if every prime
@@ -152,7 +152,7 @@ Eleven colours also suffice if a coefficient of largest absolute value is coprim
 to either of the other two coefficients. This includes every primitive triple in
 which at most one pair has a common prime factor. The exponents of those primes
 and of primes dividing a single coefficient can be arbitrarily large.
-The theorem is `minColours_le_eleven_of_largest_coprime_pair` in
+The theorem is `minColours_le_11_of_largest_coprime_pair` in
 [CoprimePairMinimum.lean](CoprimePairMinimum.lean).
 
 To see how the coprimality enters, write the signed coefficients as `u,v,w`
@@ -210,11 +210,11 @@ The following conditions give explicit colourings.
 - For `0 < a ≤ b < c`, eleven colours suffice if `(a/c)^(5/8) + (b/c)^(1/2) ≤ 1`.
   Two logarithmic bucket indices determine the colour. For coarse index `j` and fine index `i`,
   choose the integer in `[j,j+2]` congruent to `i` modulo three and reduce it modulo eleven.
-  See [TwoScaleEleven.lean](TwoScaleEleven.lean).
+  See [TwoScale11.lean](TwoScale11.lean).
 - For `0 < a ≤ b` and `0 < c`, suppose `c ≤ 2a` and `2c ≤ b`. Eleven colours
   suffice if `8 max(a,c)³ c⁵ ≤ |a−c|³ b⁵`. The theorem
-  `avoidsThree_eleven_of_mixed_gap` uses the same two logarithmic partitions.
-  See [TwoScaleEleven.lean](TwoScaleEleven.lean).
+  `avoidsThree_11_of_mixed_gap` uses the same two logarithmic partitions.
+  See [TwoScale11.lean](TwoScale11.lean).
 - For any primitive signed triple `u,v,w`, eight colours suffice when
   `gcd(|u−v|, |u−w|)` does not divide six. If all three coefficients agree
   with the same unit modulo `p^k > 3`, use four intervals for the unit part
@@ -260,10 +260,10 @@ coprime pair. The uniform threshold remains in `[5, 12]`.
 - `RadoCondition a`: `∃ I : Finset (Fin k), I.Nonempty ∧ ∑ i ∈ I, a i = 0`.
 - `minColours a`: `sInf {r | ∃ col : ℕ → Fin r, ∀ x : Fin k → ℕ, (∀ i, 0 < x i) → (∀ i j, col (x i) = col (x j)) → ∑ i, a i * (x i : ℤ) ≠ 0}`.
 
-The companion theorem `avoidsColoring_twelve` directly exhibits the witnessing `12`-colouring
-`col : ℕ → Fin 12`, while `minColours_le_fifteen`, `avoidsColoring_sixteen`,
-`minColours_le_sixteen`, and `minColours_le_twentyFour` follow immediately as corollaries
-(`minColours_le_twentyFour` matches the statement of `Green21.green_21.variants.fox_kleitman`,
+The companion theorem `avoidsColoring_12` directly exhibits the witnessing `12`-colouring
+`col : ℕ → Fin 12`, while `minColours_le_15`, `avoidsColoring_16`,
+`minColours_le_16`, and `minColours_le_24` follow immediately as corollaries
+(`minColours_le_24` matches the statement of `Green21.green_21.variants.fox_kleitman`,
 which is currently `sorry` in upstream `FormalConjectures/GreensOpenProblems/21.lean`).
 
 ## Modules
@@ -285,7 +285,7 @@ which is currently `sorry` in upstream `FormalConjectures/GreensOpenProblems/21.
   - `avoidsThree_of_one_pos_vp` (3-fold circular strengthening of Fox–Kleitman Lemma 6):
     `M`-colouring (`M ≥ 6`) whenever `0 = v_p(a) = v_p(b) ≤ v_p(a + b) < C = v_p(c)` and
     `(M - 3) * v_p(a + b) ≤ (M - 6) * C`.
-  - `three_inequalities_of_not_avoids_twelve`: prime-by-prime aggregation at `M = 12`, proving that
+  - `three_inequalities_of_not_avoids_12`: prime-by-prime aggregation at `M = 12`, proving that
     any coprime non-Rado triple with `¬ AvoidsThree a₁ a₂ a₃ 12` satisfies three exact integer
     product inequalities (`Q_sym`, `Q_S12`, `Q_hi23`) linking `|aᵢ|`, `|aᵢ + aⱼ|`, and `|a₁ + a₂ + a₃|`.
 - `TruthMines/RadoBoundedness/ArchimedeanColoring.lean`: Two-base product logarithmic
@@ -307,19 +307,19 @@ which is currently `sorry` in upstream `FormalConjectures/GreensOpenProblems/21.
   `0 < a₁`, exact algebraic contradictions against `Q_sym`, `Q_S12`, and `Q_hi23` across all five
   sign/size configurations (all positive, subadditive two-positive, one-positive two-negative,
   superadditive two-positive, and alternating signs), and the top-level theorems
-  `avoidsColoring_twelve`, `minColours_le_twelve`, `minColours_le_fifteen`,
-  `avoidsColoring_sixteen`, `minColours_le_sixteen`, and `minColours_le_twentyFour`.
+  `avoidsColoring_12`, `minColours_le_12`, `minColours_le_15`,
+  `avoidsColoring_16`, `minColours_le_16`, and `minColours_le_24`.
 - `TruthMines/RadoBoundedness/FourColours/`: four colours suffice when every coefficient has
   absolute value at most 8 (see [Four colours for small coefficients](#four-colours-for-small-coefficients)).
-- `TruthMines/RadoBoundedness/FiveColours/ThreeSixEleven.lean`: five colours suffice for
+- `TruthMines/RadoBoundedness/FiveColours/Eq3_6_11.lean`: five colours suffice for
   `3x + 6y = 11z` (see [Five colours for 3x + 6y = 11z](#five-colours-for-3x--6y--11z)).
 - `TruthMines/RadoBoundedness/Questions.lean`: Frontier declarations registered for `#frontier`:
-  - Settled: `RadoThreeVariableBoundSixteen` (`minColours a ≤ 16`),
-    `RadoThreeVariableBoundFifteen` (`minColours a ≤ 15`),
-    `RadoThreeVariableBoundTwelve` (`minColours a ≤ 12`),
+  - Settled: `RadoThreeVariableBound16` (`minColours a ≤ 16`),
+    `RadoThreeVariableBound15` (`minColours a ≤ 15`),
+    `RadoThreeVariableBound12` (`minColours a ≤ 12`),
     `RadoThreeVariableFourColoursCoeffEight` (`minColours a ≤ 4` for coefficients up to 8),
     `RadoThreeVariableFourRegularExists` (`∃ a, ¬ RadoCondition a ∧ 5 ≤ minColours a`).
-  - Open: `RadoThreeVariableBoundEleven` (`∀ a, ¬ RadoCondition a → minColours a ≤ 11`).
+  - Open: `RadoThreeVariableBound11` (`∀ a, ¬ RadoCondition a → minColours a ≤ 11`).
 
 ## Proof Architecture
 
@@ -391,9 +391,9 @@ The modules under `TruthMines/RadoBoundedness/FourColours/`:
 ## Five Colours for 3x + 6y = 11z
 
 ```lean
-theorem avoidsThree_three_six_eleven : AvoidsThree 3 6 (-11) 5
+theorem avoidsThree_3_6_11 : AvoidsThree 3 6 (-11) 5
 
-theorem minColours_three_six_eleven_le_five : minColours ![3, 6, -11] ≤ 5
+theorem minColours_3_6_11_le_5 : minColours ![3, 6, -11] ≤ 5
 ```
 
 Write `n = 11 ^ v * u` with `11 ∤ u` and colour `n` by the class of `u` modulo 11 up to sign. In a
@@ -409,8 +409,8 @@ not refuted, and is not proved in Lean
 ## Scope and Prior-Art Check
 
 - **What is settled**: The uniform upper bound `minColours a ≤ 12` over `ℕ_{>0}` for all non-Rado
-  3-variable homogeneous equations (`RadoThreeVariableBoundTwelve`), together with
-  `RadoThreeVariableBoundFifteen`, `RadoThreeVariableBoundSixteen`, and `minColours_le_twentyFour`
+  3-variable homogeneous equations (`RadoThreeVariableBound12`), together with
+  `RadoThreeVariableBound15`, `RadoThreeVariableBound16`, and `minColours_le_24`
   (matching `Green21.green_21.variants.fox_kleitman`, currently `sorry` upstream). Note that Fox
   and Kleitman's Theorem 2 proved 24-colourability of the positive integers (and even the nonzero
   rationals), whereas the logarithmic colourings in `ArchimedeanColoring.lean` colour `ℕ_{>0}`,
@@ -419,7 +419,7 @@ not refuted, and is not proved in Lean
 - **What remains open**: Determining the exact sharp homogeneous bound asked in
   `Green21.green_21.variants.fox_kleitman_sharp`. It lies in `[5, 12]` in Lean. The lower end follows from
   `radoThreeVariableFourRegularExists_proved` with witness `![1, 14, -2]`.
-  Whether `minColours a ≤ 11` holds universally (`RadoThreeVariableBoundEleven`) is open. Fox–Kleitman's Problem 1 concerns the general threshold `k(1, 3) ∈ [4, 36]` including
+  Whether `minColours a ≤ 11` holds universally (`RadoThreeVariableBound11`) is open. Fox–Kleitman's Problem 1 concerns the general threshold `k(1, 3) ∈ [4, 36]` including
   inhomogeneous equations, whose upper bound `36` is unchanged.
 - **Prior-art check (`2026-12-01` UTC)**: Checked via `tools/check_prior_art.py` across all 8
   configured venues (`upstream_prs_issues`, `github_issues`, `github_repositories`, `github_code`,
@@ -474,7 +474,7 @@ through 79 to divide $ZS$. Taking $m=79\#=3217644767340672907899084554130$
 in the display excludes $H\le10^{70}$. Removing the common gcd gives
 
 ```lean
-theorem minColours_le_eleven_of_height_le_ten_pow_seventy (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_height_le_10_pow_70 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : ∀ i, (a i).natAbs ≤ 10^70) : minColours a ≤ 11
 ```
 
@@ -692,7 +692,7 @@ eleven-colour bounds and check the declarations in all changed proof files.
 
 ```sh
 lake build TruthMines.RadoBoundedness.CoprimePairMinimum \
-  TruthMines.RadoBoundedness.ElevenColours TruthMines.RadoBoundedness.TwoScaleEleven \
+  TruthMines.RadoBoundedness.Colours11 TruthMines.RadoBoundedness.TwoScale11 \
   TruthMines.RadoBoundedness.SharedDivisor TruthMines.RadoBoundedness.TernarySignatureTables \
   TruthMines.RadoBoundedness.AbcObstruction TruthMines.RadoBoundedness.DiagonalResidues \
   TruthMines.RadoBoundedness.SingletonCompensation TruthMines.RadoBoundedness.SparseAngularDigits \
@@ -714,17 +714,17 @@ python3 tools/verify_lean.py --allow-no-theorems --json \
   TruthMines/RadoBoundedness/PadicColoring.lean \
   TruthMines/RadoBoundedness/ArchimedeanColoring.lean
 python3 tools/verify_lean.py --json \
-  --theorem TruthMines.RadoBoundedness.avoidsColoring_twelve \
-  --theorem TruthMines.RadoBoundedness.minColours_le_twelve \
-  --theorem TruthMines.RadoBoundedness.minColours_le_fifteen \
-  --theorem TruthMines.RadoBoundedness.avoidsColoring_sixteen \
-  --theorem TruthMines.RadoBoundedness.minColours_le_sixteen \
-  --theorem TruthMines.RadoBoundedness.minColours_le_twentyFour \
+  --theorem TruthMines.RadoBoundedness.avoidsColoring_12 \
+  --theorem TruthMines.RadoBoundedness.minColours_le_12 \
+  --theorem TruthMines.RadoBoundedness.minColours_le_15 \
+  --theorem TruthMines.RadoBoundedness.avoidsColoring_16 \
+  --theorem TruthMines.RadoBoundedness.minColours_le_16 \
+  --theorem TruthMines.RadoBoundedness.minColours_le_24 \
   TruthMines/RadoBoundedness/MainBound.lean
 python3 tools/verify_lean.py --json \
-  --theorem TruthMines.RadoBoundedness.radoThreeVariableBoundTwelve_proved \
-  --theorem TruthMines.RadoBoundedness.radoThreeVariableBoundFifteen_proved \
-  --theorem TruthMines.RadoBoundedness.radoThreeVariableBoundSixteen_proved \
+  --theorem TruthMines.RadoBoundedness.radoThreeVariableBound12_proved \
+  --theorem TruthMines.RadoBoundedness.radoThreeVariableBound15_proved \
+  --theorem TruthMines.RadoBoundedness.radoThreeVariableBound16_proved \
   --theorem TruthMines.RadoBoundedness.radoThreeVariableFourColoursCoeffEight_proved \
   TruthMines/RadoBoundedness/Questions.lean
 python3 tools/verify_lean.py --json \

@@ -55,7 +55,7 @@ private theorem max_sum_bound {a b c : ℤ} (hn : NonRadoThree a b c)
     (Nat.gcd_pos_of_pos_left _ ha)) (Nat.gcd_pos_of_pos_left _ hb)
   change H * D^270 * T^314 ≤ 2^9500 * Z^380 at harch
   have harith : U^12 * Q^36 * Z^190 ≤ D^147 * T^157 :=
-    Nat.le_of_dvd (by positivity) (abc_radical_dvd_of_not_avoids_eleven hn hg hno)
+    Nat.le_of_dvd (by positivity) (abc_radical_dvd_of_not_avoids_11 hn hg hno)
   have hsq := Nat.pow_le_pow_left harith 2
   have hcancel : H * (U^24 * Q^72) ≤ 2^9500 * D^24 := by
     apply Nat.le_of_mul_le_mul_right (c := D^270*T^314) _ (by positivity)
@@ -197,7 +197,7 @@ private theorem height_all_signs {a b c : ℤ} (hn : NonRadoThree a b c)
 /-- For a primitive signed triple requiring more than eleven colours,
 one of its three coefficient pairs yields a primitive abc triple
 satisfying `r ^ 72 ≤ 2 ^ 9501 * K ^ 71` for its radical `r` and height `K`. -/
-theorem primitive_abc_pair_of_not_avoids_eleven {a b c : ℤ}
+theorem primitive_abc_pair_of_not_avoids_11 {a b c : ℤ}
     (hn : NonRadoThree a b c)
     (hg : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hno : ¬ AvoidsThree a b c 11) :
@@ -234,13 +234,13 @@ theorem primitive_abc_pair_of_not_avoids_eleven {a b c : ℤ}
 
 /-- A primitive coefficient vector with `minColours > 11` has an explicitly
 indexed pair satisfying the primitive abc bounds. -/
-theorem exists_primitive_abc_pair_of_eleven_lt_minColours (a : Fin 3 → ℤ)
+theorem exists_primitive_abc_pair_of_11_lt_minColours (a : Fin 3 → ℤ)
     (hn : ¬ RadoCondition a)
     (hg : Nat.gcd (Nat.gcd (a 0).natAbs (a 1).natAbs) (a 2).natAbs = 1)
     (hcol : 11 < minColours a) :
     ∃ i j : Fin 3, i < j ∧
       PrimitiveAbcPair (max (a 0).natAbs (max (a 1).natAbs (a 2).natAbs)) (a i) (a j) := by
-  have h := primitive_abc_pair_of_not_avoids_eleven (nonRadoThree_of_not_radoCondition hn)
+  have h := primitive_abc_pair_of_not_avoids_11 (nonRadoThree_of_not_radoCondition hn)
     hg (fun hh => (not_lt_of_ge (minColours_le_of_avoids (avoidsColoring_of_avoidsThree hh))) hcol)
   rcases h with h | h | h
   · exact ⟨0,1,by decide,h⟩
@@ -300,7 +300,7 @@ theorem bounded_obstruction_height_of_abc_estimate
   obtain ⟨C,hC⟩ := habc
   refine ⟨2^9500 * (C^72 * (2^9501)^101)^72, ?_⟩
   intro a hn hg hcol i
-  obtain ⟨j,k,_,hp⟩ := exists_primitive_abc_pair_of_eleven_lt_minColours a hn hg hcol
+  obtain ⟨j,k,_,hp⟩ := exists_primitive_abc_pair_of_11_lt_minColours a hn hg hcol
   have hH := height_bound_from_primitive_pair hp hC
   apply le_trans _ hH
   fin_cases i <;> simp
