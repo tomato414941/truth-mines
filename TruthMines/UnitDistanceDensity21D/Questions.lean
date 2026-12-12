@@ -60,8 +60,9 @@ theorem measurableChromaticNumber21DAtLeast1485518_proved :
 
 /-- **Crossing the 1485519-Coloring Measurable Density Threshold `m₁(ℝ²¹) < 1 / 1485518`**:
 Does the supreme centered-cube upper density of Lebesgue-measurable unit-distance-avoiding sets in
-`ℝ²¹` satisfy `m₁(ℝ²¹) < 1 / 1485518` (`≈ 0.0000006731658586`), which lies strictly below the
-11-rung Bessel dual optimum `B₂₁* ≈ 0.0000006731660085` and would establish `χ_m(ℝ²¹) ≥ 1485519`? -/
+`ℝ²¹` satisfy `m₁(ℝ²¹) < 1 / 1485518` (`≈ 0.0000006731658586`), which would establish
+`χ_m(ℝ²¹) ≥ 1485519` (beyond the numerically estimated `≈ 6.731660085 × 10⁻⁷` value of our
+11-rung Bessel dual LP search)? -/
 @[open_question, search_keys "measurable chromatic number of R^21" "m_1(R^21) < 1/1485518" "chi_m(R^21) >= 1485519"]
 def UnitDistanceDensity21DStrictlyBelowOneDiv1485518 : Prop :=
   unitDistanceSupremeDensity < 1 / 1485518
