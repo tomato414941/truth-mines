@@ -1,29 +1,39 @@
 import TruthMines.PlanarHappyEndingProblem.Unrestricted4CapTheorem
 
 /-!
-# Two-Sided Residual Profiles and Pairwise-Disjoint 4-Cap Block Compression
+# Two-Sided Residual Profiles, General 4-Cap Block Threshold Maps, and 2D Antitone Block Compression
 
-This module proves two unconditional general-`n` upper bounds for the planar Happy Ending problem
-in pure Lean 4 kernel (`0 sorry`, `0 axiom`, `0 native_decide`):
+This module proves the general horizontal `4`-cap block-compression lemma for arbitrary valid
+row-triple threshold maps (`occupied_in_genBlock_le_4cap`, `missing_in_genBlock_ge`) together with
+the closed-form `2`D antitone block-profile upper bound for `ES(n)` in pure Lean 4 kernel (`0 sorry`,
+`0` extra `axiom`, `0 native_decide`):
 
 1. **Two-Sided Residual Down-Set Bound and the Nassajian Mojarrad–Vlachos Formula (`n ≥ 6`)**:
    - Encodes any residual configuration `AvoidsResidualJunction n cfg` injectively into antitone
      row-width profiles `Fin (n - 2) → Fin (n - 4 + 1)` whose top row `(n - 3)` avoids width `1`,
      proving `D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5)` (`residual_two_sided_upper_bound`) and
      `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2`
-     (`erdos_szekeres_mojarrad_vlachos_upper_bound`, Nassajian Mojarrad & Vlachos 2016 Theorem 1.1).
-2. **Closed-Form Pairwise-Disjoint Horizontal 4-Cap Block Compression (`n ≥ 7`)**:
-   - Constructs `⌊(n - 4) / 3⌋` pairwise-disjoint `[2] × [n - 2]` horizontal block embeddings
-     inside the allowed residual universe `allowedResidualProfiles n` and combines compressed
-     cap-rank monotonicity with Baek's unrestricted `4`-cap theorem (`unrestricted_4cap_upper_bound`)
-     to force at least `n - 2` missing states in each block:
-     `D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5) - ((n - 4) / 3) * (n - 2)`
-     (`residual_block_compressed_upper_bound`), and
-     `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ((n - 4) / 3) * (n - 2)`
-     (`erdos_szekeres_block_compressed_upper_bound`), strictly improving the explicit closed-form
-     binomial upper bound of Nassajian Mojarrad & Vlachos (2016) and Schroeder (2026, Prop. 7.4)
-     by `⌊(n - 4) / 3⌋ (n - 2) ≥ 5` points for every `n ≥ 7` (giving pure-kernel `ES(7) ≤ 108`
-     and `ES(8) ≤ 402`).
+     (`erdos_szekeres_mojarrad_vlachos_upper_bound`, Nassajian Mojarrad & Vlachos,
+     *Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1).
+2. **General Horizontal `4`-Cap Block Threshold Maps (`ValidBlockThresholdMap`)**:
+   - Proves that every valid row-triple threshold map `T : ValidBlockThresholdMap n` (`n ≥ 7`)
+     embeds `antitoneProfiles 2 (n - 2)` (of cardinality `C(n, 2)`) injectively into
+     `allowedResidualProfiles n` so that at most `C(n - 1, 2) + 1` profiles in its image can be
+     occupied (`occupied_in_genBlock_le_4cap`), forcing at least `n - 2` missing residual profiles
+     per block (`missing_in_genBlock_ge`). This general engine powers both the `2`D antitone
+     block-profile family below and the `142`-block weighted certificate proving `ES(9) ≤ 1443` in
+     `NonagonWeightedBlockBound.lean`.
+3. **Closed-Form `2`D Antitone Block-Profile Packing (`n ≥ 7`, Strictly Improving Known Explicit
+   Bounds Across `9 ≤ n ≤ 105`)**:
+   - Indexes pairwise-disjoint `[2] × [n - 2]` blocks inside `allowedResidualProfiles n` by
+     arbitrary antitone block-index profiles `g ∈ antitoneProfiles ((n - 7) / 3) (n - 2)` (of
+     cardinality `C(⌊(n - 7) / 3⌋ + n - 2, n - 2)`), proving:
+     `D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5) - C(⌊(n - 7) / 3⌋ + n - 2, n - 2) * (n - 2)`
+     (`residual_2d_block_compressed_upper_bound`), and
+     `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - C(⌊(n - 7) / 3⌋ + n - 2, n - 2) * (n - 2)`
+     (`erdos_szekeres_2d_block_compressed_upper_bound`), yielding explicit pure-kernel upper bounds
+     `ES(10) ≤ 5573` (`-72` below `5645`), `ES(11) ≤ 21219` (`-90` below `21309`),
+     `ES(12) ≤ 80830` (`-110` below `80940`), and `ES(13) ≤ 308102` (`-858` below `308960`).
 -/
 
 namespace TruthMines.PlanarHappyEndingProblem
@@ -596,112 +606,110 @@ theorem erdos_szekeres_mojarrad_vlachos_upper_bound {n : ℕ} (hn : 6 ≤ n) :
 
 end TwoSidedResidualEncoding
 
-/-! ## Section C: Pairwise-Disjoint Horizontal 4-Cap Block Compression (`n ≥ 7`) -/
+/-! ## Section C: General Horizontal 4-Cap Block Threshold Maps and 2D Antitone Block Compression -/
 
-section Disjoint4CapBlockCompression
+section GeneralAnd2D4CapBlockCompression
 
-/-- Threshold value `fThresh n m ρ c` (`0 ≤ m < (n - 4) / 3`, `0 ≤ ρ < n - 2`, `0 ≤ c < 3`):
-- Block `m = 0`: `(0, 2, 3)` on the top row `ρ = n - 3`, and `(1, 2, 3)` on rows `0 .. n - 4`.
-- Block `m ≥ 1`: `(3m + 1, 3m + 2, 3m + 3)` on all rows `0 .. n - 3`. -/
-def fThresh (n m ρ c : ℕ) : ℕ :=
-  if m = 0 then
-    if ρ = n - 3 then (if c = 0 then 0 else c + 1)
-    else c + 1
-  else 3 * m + 1 + c
+private lemma fin3_cases (c : Fin 3) : c = 0 ∨ c = 1 ∨ c = 2 := by
+  rcases c with ⟨_ | _ | _ | k, hk⟩
+  · exact Or.inl rfl
+  · exact Or.inr (Or.inl rfl)
+  · exact Or.inr (Or.inr rfl)
+  · omega
 
-lemma fThresh_le_width {n : ℕ} (_hn : 7 ≤ n) {m : ℕ} (hm : m < (n - 4) / 3)
-    (ρ : ℕ) {c : ℕ} (hc : c < 3) :
-    fThresh n m ρ c ≤ n - 4 := by
-  unfold fThresh
-  split_ifs <;> omega
+/-- A general horizontal `[2] × [n - 2]` row-triple threshold map into `[n - 4] × [n - 2]` whose
+cross-row step inequalities transfer `CapTriple` growth in `aLab` to strict growth of the
+compressed horizontal index in `{1, 2}`. -/
+structure ValidBlockThresholdMap (n : ℕ) where
+  val : Fin (n - 2) → Fin 3 → ℕ
+  strict_row : ∀ r : Fin (n - 2),
+    val r 0 < val r 1 ∧ val r 1 < val r 2 ∧ val r 2 ≤ n - 4
+  top_ne_one : ∀ (r : Fin (n - 2)) (c : Fin 3),
+    r.1 = n - 3 → val r c ≠ 1
+  antitone_row : ∀ (r₁ r₂ : Fin (n - 2)) (c : Fin 3),
+    r₁ ≤ r₂ → val r₂ c ≤ val r₁ c
+  cross_step : ∀ (r₁ r₂ : Fin (n - 2)),
+    r₁ < r₂ →
+    val r₂ 1 ≤ val r₁ 0 + 1 ∧ val r₂ 2 ≤ val r₁ 1 + 1
 
-lemma fThresh_mono_c (n m ρ : ℕ) {c₁ c₂ : ℕ} (h : c₁ ≤ c₂) :
-    fThresh n m ρ c₁ ≤ fThresh n m ρ c₂ := by
-  unfold fThresh
-  by_cases hm : m = 0 <;> by_cases hρ : ρ = n - 3 <;>
-    by_cases hc1 : c₁ = 0 <;> by_cases hc2 : c₂ = 0 <;>
-    simp only [hm, hρ, hc1, hc2, ↓reduceIte] <;> omega
+lemma ValidBlockThresholdMap.mono_col {n : ℕ} (T : ValidBlockThresholdMap n)
+    (r : Fin (n - 2)) {c₁ c₂ : Fin 3} (hc : c₁ ≤ c₂) :
+    T.val r c₁ ≤ T.val r c₂ := by
+  have hs := T.strict_row r
+  have hle : c₁.1 ≤ c₂.1 := hc
+  rcases fin3_cases c₁ with rfl | rfl | rfl <;>
+  rcases fin3_cases c₂ with rfl | rfl | rfl <;>
+  simp only [Fin.val_zero, Fin.val_one, Fin.val_two] at hle <;> omega
 
-lemma fThresh_cross_row_step (n m ρ₁ ρ₂ c₁ c₂ : ℕ)
-    (hρ1 : ρ₁ ≠ n - 3) (hc : c₂ ≤ c₁ + 1) :
-    fThresh n m ρ₂ c₂ ≤ fThresh n m ρ₁ c₁ + 1 := by
-  unfold fThresh
-  by_cases hm : m = 0 <;> by_cases hρ2 : ρ₂ = n - 3 <;>
-    by_cases hc1 : c₁ = 0 <;> by_cases hc2 : c₂ = 0 <;>
-    simp only [hm, hρ1, hρ2, hc1, hc2, ↓reduceIte] <;> omega
+lemma ValidBlockThresholdMap.le_width {n : ℕ} (T : ValidBlockThresholdMap n)
+    (r : Fin (n - 2)) (c : Fin 3) :
+    T.val r c ≤ n - 4 := by
+  have hs := T.strict_row r
+  have hm := T.mono_col r (show c ≤ 2 by change c.1 ≤ 2; have := c.2; omega)
+  omega
 
-/-- Block-compression map sending `[2] × [n - 2]` profiles into `[n - 4] × [n - 2]` profiles. -/
-def blockProfileMap (n : ℕ) (hn : 7 ≤ n) (m : Fin ((n - 4) / 3))
+/-- Embedding of `[2] × [n - 2]` profiles into `[n - 4] × [n - 2]` induced by `T`. -/
+def genBlockProfileMap {n : ℕ} (T : ValidBlockThresholdMap n)
     (u : Fin (n - 2) → Fin 3) : Fin (n - 2) → Fin (n - 4 + 1) :=
-  fun ρ => ⟨fThresh n m.1 ρ.1 (u ρ).1, by have := fThresh_le_width hn m.2 ρ.1 (u ρ).2; omega⟩
+  fun r => ⟨T.val r (u r), Nat.lt_succ_of_le (T.le_width r (u r))⟩
 
-lemma blockProfileMap_injective {n : ℕ} (hn : 7 ≤ n) (m : Fin ((n - 4) / 3)) :
-    Function.Injective (blockProfileMap n hn m) := by
+lemma genBlockProfileMap_injective {n : ℕ} (T : ValidBlockThresholdMap n) :
+    Function.Injective (genBlockProfileMap T) := by
   intro u₁ u₂ hEq
-  funext ρ
-  have hAt := Fin.ext_iff.mp (congrFun hEq ρ)
-  dsimp [blockProfileMap, fThresh] at hAt
-  have h1 : (u₁ ρ).1 < 3 := (u₁ ρ).2
-  have h2 : (u₂ ρ).1 < 3 := (u₂ ρ).2
-  apply Fin.ext
-  split_ifs at hAt <;> omega
+  funext r
+  have hAt : T.val r (u₁ r) = T.val r (u₂ r) := Fin.ext_iff.mp (congrFun hEq r)
+  have hs := T.strict_row r
+  rcases fin3_cases (u₁ r) with h1 | h1 | h1 <;>
+  rcases fin3_cases (u₂ r) with h2 | h2 | h2 <;>
+  rw [h1, h2] at hAt ⊢ <;> omega
 
-lemma blockProfileMap_mem_allowed {n : ℕ} (hn : 7 ≤ n) (m : Fin ((n - 4) / 3))
+lemma genBlockProfileMap_mem_allowed {n : ℕ} (hn : 7 ≤ n) (T : ValidBlockThresholdMap n)
     {u : Fin (n - 2) → Fin 3} (hu : u ∈ antitoneProfiles 2 (n - 2)) :
-    blockProfileMap n hn m u ∈ allowedResidualProfiles n := by
+    genBlockProfileMap T u ∈ allowedResidualProfiles n := by
   have huAnti := (Finset.mem_filter.mp hu).2
   have hPos : 0 < n - 2 := by omega
   simp only [allowedResidualProfiles, hPos, ↓reduceDIte, Finset.mem_filter]
   refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
   · intro r₁ r₂ hr
-    change fThresh n m.1 r₂.1 (u r₂).1 ≤ fThresh n m.1 r₁.1 (u r₁).1
-    have hu12 : (u r₂).1 ≤ (u r₁).1 := huAnti r₁ r₂ hr
-    have hrVal : r₁.1 ≤ r₂.1 := hr
-    have hc1 : (u r₁).1 < 3 := (u r₁).2
-    have hc2 : (u r₂).1 < 3 := (u r₂).2
-    unfold fThresh
-    split_ifs <;> omega
-  · change fThresh n m.1 (n - 3) (u ⟨n - 3, by omega⟩).1 ≠ 1
-    have hc : (u ⟨n - 3, by omega⟩).1 < 3 := (u ⟨n - 3, by omega⟩).2
-    unfold fThresh
-    simp only [↓reduceIte]
-    split_ifs <;> omega
+    change T.val r₂ (u r₂) ≤ T.val r₁ (u r₁)
+    exact le_trans (T.mono_col r₂ (huAnti r₁ r₂ hr)) (T.antitone_row r₁ r₂ (u r₁) hr)
+  · exact T.top_ne_one ⟨n - 3, by omega⟩ (u ⟨n - 3, by omega⟩) rfl
 
-lemma blockProfileMap_disjoint {n : ℕ} (hn : 7 ≤ n)
-    {m₁ m₂ : Fin ((n - 4) / 3)} (hNe : m₁ ≠ m₂) :
-    Disjoint
-      ((antitoneProfiles 2 (n - 2)).image (blockProfileMap n hn m₁))
-      ((antitoneProfiles 2 (n - 2)).image (blockProfileMap n hn m₂)) := by
-  rw [Finset.disjoint_left]
-  intro w hw₁ hw₂
-  rcases Finset.mem_image.mp hw₁ with ⟨u₁, _, hEq₁⟩
-  rcases Finset.mem_image.mp hw₂ with ⟨u₂, _, hEq₂⟩
-  let r0 : Fin (n - 2) := ⟨0, by omega⟩
-  have hAt0 : (blockProfileMap n hn m₁ u₁ r0).1 = (blockProfileMap n hn m₂ u₂ r0).1 := by
-    rw [hEq₁, hEq₂]
-  dsimp [blockProfileMap, fThresh, r0] at hAt0
-  have h0NotTop : ¬ (0 = n - 3) := by omega
-  simp only [h0NotTop, ↓reduceIte] at hAt0
-  have hc1 : (u₁ r0).1 < 3 := (u₁ r0).2
-  have hc2 : (u₂ r0).1 < 3 := (u₂ r0).2
-  have hmNe : m₁.1 ≠ m₂.1 := fun h => hNe (Fin.ext h)
-  split_ifs at hAt0 <;> omega
+/-- Image finset `Im(T) ⊆ allowedResidualProfiles n` of a valid horizontal `4`-cap block map. -/
+def genBlockImage {n : ℕ} (T : ValidBlockThresholdMap n) :
+    Finset (Fin (n - 2) → Fin (n - 4 + 1)) :=
+  (antitoneProfiles 2 (n - 2)).image (genBlockProfileMap T)
 
-/-- Every single block image `Im_m` contains at most `(n - 1).choose 2 + 1` occupied residual
-profiles (`n ≥ 7`), forcing at least `n - 2` missing states per block. -/
-lemma occupied_in_block_le_4cap {N n : ℕ} (hn : 7 ≤ n) {cfg : OrderedPlanarConfig N}
-    (hAvoid : AvoidsResidualJunction n cfg) (m : Fin ((n - 4) / 3)) :
+lemma genBlockImage_subset_allowed {n : ℕ} (hn : 7 ≤ n) (T : ValidBlockThresholdMap n) :
+    genBlockImage T ⊆ allowedResidualProfiles n := by
+  intro w hw
+  rcases Finset.mem_image.mp hw with ⟨u, hu, rfl⟩
+  exact genBlockProfileMap_mem_allowed hn T hu
+
+lemma card_genBlockImage {n : ℕ} (hn : 7 ≤ n) (T : ValidBlockThresholdMap n) :
+    (genBlockImage T).card = n.choose 2 := by
+  dsimp [genBlockImage]
+  rw [Finset.card_image_of_injective _ (genBlockProfileMap_injective T),
+    card_antitoneProfiles 2 (n - 2), ← Nat.choose_symm (by omega : n - 2 ≤ 2 + (n - 2))]
+  have h1 : 2 + (n - 2) = n := by omega
+  have h2 : (2 + (n - 2)) - (n - 2) = 2 := by omega
+  rw [h2]; rw [h1]
+
+/-- **General Horizontal `4`-Cap Block Occupation Lemma (`n ≥ 7`)**:
+For any valid block threshold map `T : ValidBlockThresholdMap n` and any residual configuration
+`AvoidsResidualJunction n cfg`, at most `(n - 1).choose 2 + 1` vertices have residual profiles in
+`genBlockImage T`. -/
+theorem occupied_in_genBlock_le_4cap {N n : ℕ} (hn : 7 ≤ n) {cfg : OrderedPlanarConfig N}
+    (hAvoid : AvoidsResidualJunction n cfg) (T : ValidBlockThresholdMap n) :
     (Finset.univ.filter (fun v : Fin N =>
-      residualProfile cfg (by omega) hAvoid v ∈
-        (antitoneProfiles 2 (n - 2)).image (blockProfileMap n hn m))).card ≤
+      residualProfile cfg (by omega) hAvoid v ∈ genBlockImage T)).card ≤
       (n - 1).choose 2 + 1 := by
   let prof := residualProfile cfg (by omega) hAvoid
-  let Im := (antitoneProfiles 2 (n - 2)).image (blockProfileMap n hn m)
+  let Im := genBlockImage T
   let Vm := Finset.univ.filter (fun v : Fin N => prof v ∈ Im)
   change Vm.card ≤ (n - 1).choose 2 + 1
   by_contra hGt
   have hVmGe : (n - 1).choose 2 + 2 ≤ Vm.card := by omega
-  -- By `unrestricted_4cap_upper_bound`, `cfg.restrictFinset Vm` cannot avoid `(4-cap, n-cup, n-gon)`!
   have hNotAv : ¬ AvoidsCapCupGon n 4 n (cfg.restrictFinset Vm) := by
     intro hAv
     have := unrestricted_4cap_upper_bound (n := n) (by omega) hAv
@@ -729,8 +737,7 @@ lemma occupied_in_block_le_4cap {N n : ℕ} (hn : 7 ≤ n) {cfg : OrderedPlanarC
   | cons _ _ _ _ hCap123 hTail =>
     cases hTail with
     | cons _ _ _ _ hCap234 _ =>
-      -- Extract preimage profiles `u_x ∈ antitoneProfiles 2 (n - 2)` for every `x ∈ Vm`.
-      have hPre : ∀ x ∈ Vm, ∃ u ∈ antitoneProfiles 2 (n - 2), prof x = blockProfileMap n hn m u := by
+      have hPre : ∀ x ∈ Vm, ∃ u ∈ antitoneProfiles 2 (n - 2), prof x = genBlockProfileMap T u := by
         intro x hx
         rcases Finset.mem_image.mp (Finset.mem_filter.mp hx).2 with ⟨u, hu, hEq⟩
         exact ⟨u, hu, hEq.symm⟩
@@ -740,108 +747,248 @@ lemma occupied_in_block_le_4cap {N n : ℕ} (hn : 7 ≤ n) {cfg : OrderedPlanarC
       obtain ⟨u₄, hu₄, hP4⟩ := hPre v₄ (hA'Mem v₄ (by simp))
       have ⟨hBds, hCapGrow, _⟩ := aLab_bLab_props (by omega : 6 ≤ n) hAvoid
       obtain ⟨_, hStep⟩ := residualProfile_mem_and_step cfg (by omega : 6 ≤ n) hAvoid
-
-      -- Direct compressed index `compIdx(x, y) ∈ {1, 2}`:
-      let compIdx (x y : Fin N) : ℕ :=
-        if aLab cfg n x y ≤ fThresh n m.1 (bLab cfg x y - 1) 1 then 1 else 2
+      let compIdx (x y : Fin N) (hb : bLab cfg x y - 1 < n - 2) : ℕ :=
+        if aLab cfg n x y ≤ T.val ⟨bLab cfg x y - 1, hb⟩ 1 then 1 else 2
       have hCompBounds : ∀ {x y : Fin N} {ux uy : Fin (n - 2) → Fin 3}
           (hxy : x < y) (hb : bLab cfg x y - 1 < n - 2),
-          prof x = blockProfileMap n hn m ux →
-          prof y = blockProfileMap n hn m uy →
-          1 ≤ compIdx x y ∧ compIdx x y ≤ 2 ∧
-          (ux ⟨bLab cfg x y - 1, hb⟩).1 + 1 ≤ compIdx x y ∧
-          compIdx x y ≤ (uy ⟨bLab cfg x y - 1, hb⟩).1 ∧
-          fThresh n m.1 (bLab cfg x y - 1) (compIdx x y - 1) < aLab cfg n x y ∧
-          aLab cfg n x y ≤ fThresh n m.1 (bLab cfg x y - 1) (compIdx x y) := by
+          prof x = genBlockProfileMap T ux →
+          prof y = genBlockProfileMap T uy →
+          1 ≤ compIdx x y hb ∧ compIdx x y hb ≤ 2 ∧
+          (ux ⟨bLab cfg x y - 1, hb⟩).1 + 1 ≤ compIdx x y hb ∧
+          compIdx x y hb ≤ (uy ⟨bLab cfg x y - 1, hb⟩).1 ∧
+          (if compIdx x y hb = 1 then T.val ⟨bLab cfg x y - 1, hb⟩ 0
+           else T.val ⟨bLab cfg x y - 1, hb⟩ 1) < aLab cfg n x y ∧
+          aLab cfg n x y ≤
+            (if compIdx x y hb = 1 then T.val ⟨bLab cfg x y - 1, hb⟩ 1
+             else T.val ⟨bLab cfg x y - 1, hb⟩ 2) := by
         intro x y ux uy hxy hb hPx hPy
-        let r : ℕ := bLab cfg x y - 1
-        let ρ : Fin (n - 2) := ⟨r, hb⟩
         obtain ⟨hLt, hLe⟩ := hStep hxy
-        change (prof x ρ).1 < aLab cfg n x y at hLt
-        change aLab cfg n x y ≤ (prof y ρ).1 at hLe
+        change (prof x ⟨bLab cfg x y - 1, hb⟩).1 < aLab cfg n x y at hLt
+        change aLab cfg n x y ≤ (prof y ⟨bLab cfg x y - 1, hb⟩).1 at hLe
         rw [hPx] at hLt; rw [hPy] at hLe
-        change fThresh n m.1 r (ux ρ).1 < aLab cfg n x y at hLt
-        change aLab cfg n x y ≤ fThresh n m.1 r (uy ρ).1 at hLe
-        have hux3 : (ux ρ).1 < 3 := (ux ρ).2
-        have huy3 : (uy ρ).1 < 3 := (uy ρ).2
-        by_cases hLe1 : aLab cfg n x y ≤ fThresh n m.1 r 1
-        · have hCI : compIdx x y = 1 := by dsimp [compIdx]; simp [r, hLe1]
+        change T.val ⟨bLab cfg x y - 1, hb⟩ (ux ⟨bLab cfg x y - 1, hb⟩) < aLab cfg n x y at hLt
+        change aLab cfg n x y ≤ T.val ⟨bLab cfg x y - 1, hb⟩ (uy ⟨bLab cfg x y - 1, hb⟩) at hLe
+        have hs := T.strict_row ⟨bLab cfg x y - 1, hb⟩
+        have hux_cases := fin3_cases (ux ⟨bLab cfg x y - 1, hb⟩)
+        have huy_cases := fin3_cases (uy ⟨bLab cfg x y - 1, hb⟩)
+        by_cases hLe1 : aLab cfg n x y ≤ T.val ⟨bLab cfg x y - 1, hb⟩ 1
+        · have hCI : compIdx x y hb = 1 := if_pos hLe1
           rw [hCI]
-          change 1 ≤ 1 ∧ 1 ≤ 2 ∧ (ux ρ).1 + 1 ≤ 1 ∧ 1 ≤ (uy ρ).1 ∧
-            fThresh n m.1 r 0 < aLab cfg n x y ∧ aLab cfg n x y ≤ fThresh n m.1 r 1
+          simp only [↓reduceIte]
           refine ⟨le_rfl, by omega, ?_, ?_, ?_, hLe1⟩
-          · by_contra hGtU
-            have hFMono := fThresh_mono_c n m.1 r (show 1 ≤ (ux ρ).1 by omega)
-            omega
-          · by_contra hLtU
-            have huy0 : (uy ρ).1 = 0 := by omega
-            rw [huy0] at hLe
-            have hF0Le := fThresh_mono_c n m.1 r (Nat.zero_le (ux ρ).1)
-            omega
-          · have hF0Le := fThresh_mono_c n m.1 r (Nat.zero_le (ux ρ).1)
-            omega
-        · have hCI : compIdx x y = 2 := by dsimp [compIdx]; simp [r, hLe1]
+          · rcases hux_cases with hx | hx | hx <;> rw [hx] at hLt ⊢ <;> simp <;> omega
+          · rcases huy_cases with hy | hy | hy <;> rw [hy] at hLe ⊢ <;> simp at hLt hLe ⊢ <;>
+              (rcases hux_cases with hx | hx | hx <;> rw [hx] at hLt <;> omega)
+          · rcases hux_cases with hx | hx | hx <;> rw [hx] at hLt <;> omega
+        · have hCI : compIdx x y hb = 2 := if_neg hLe1
           rw [hCI]
-          change 1 ≤ 2 ∧ 2 ≤ 2 ∧ (ux ρ).1 + 1 ≤ 2 ∧ 2 ≤ (uy ρ).1 ∧
-            fThresh n m.1 r 1 < aLab cfg n x y ∧ aLab cfg n x y ≤ fThresh n m.1 r 2
+          simp only [(by decide : (2 : ℕ) ≠ 1), ↓reduceIte]
           refine ⟨by omega, le_rfl, ?_, ?_, by omega, ?_⟩
-          · by_contra hGtU
-            have hux2 : (ux ρ).1 = 2 := by omega
-            rw [hux2] at hLt
-            have hFLe2 := fThresh_mono_c n m.1 r (show (uy ρ).1 ≤ 2 by omega)
-            omega
-          · by_contra hLtU
-            have hFLe1 := fThresh_mono_c n m.1 r (show (uy ρ).1 ≤ 1 by omega)
-            omega
-          · have hFLe2 := fThresh_mono_c n m.1 r (show (uy ρ).1 ≤ 2 by omega)
-            omega
+          · rcases hux_cases with hx | hx | hx <;> rw [hx] at hLt ⊢ <;> simp at hLt hLe ⊢ <;>
+              (rcases huy_cases with hy | hy | hy <;> rw [hy] at hLe <;> omega)
+          · rcases huy_cases with hy | hy | hy <;> rw [hy] at hLe ⊢ <;> simp <;> omega
+          · rcases huy_cases with hy | hy | hy <;> rw [hy] at hLe <;> omega
       have hCompStrict : ∀ {x y z : Fin N} {ux uy uz : Fin (n - 2) → Fin 3}
-          (hCap : CapTriple cfg x y z),
+          (hCap : CapTriple cfg x y z)
+          (hb₁ : bLab cfg x y - 1 < n - 2) (hb₂ : bLab cfg y z - 1 < n - 2),
           uy ∈ antitoneProfiles 2 (n - 2) →
-          prof x = blockProfileMap n hn m ux →
-          prof y = blockProfileMap n hn m uy →
-          prof z = blockProfileMap n hn m uz →
-          compIdx x y < compIdx y z := by
-        intro x y z ux uy uz hCap huyMem hPx hPy hPz
+          prof x = genBlockProfileMap T ux →
+          prof y = genBlockProfileMap T uy →
+          prof z = genBlockProfileMap T uz →
+          compIdx x y hb₁ < compIdx y z hb₂ := by
+        intro x y z ux uy uz hCap hb₁ hb₂ huyMem hPx hPy hPz
         have huyAnti := (Finset.mem_filter.mp huyMem).2
-        have hb₁ : bLab cfg x y - 1 < n - 2 := by have := hBds hCap.1; omega
-        have hb₂ : bLab cfg y z - 1 < n - 2 := by have := hBds hCap.2.1; omega
-        obtain ⟨_, _, _, hi1_uy, hF1_lt, _⟩ := hCompBounds hCap.1 hb₁ hPx hPy
-        obtain ⟨_, _, huy_i2, _, _, hF2_le⟩ := hCompBounds hCap.2.1 hb₂ hPy hPz
+        obtain ⟨h1_lo, h1_hi, _, hi1_uy, hF1_lt, _⟩ := hCompBounds hCap.1 hb₁ hPx hPy
+        obtain ⟨h2_lo, h2_hi, huy_i2, _, _, hF2_le⟩ := hCompBounds hCap.2.1 hb₂ hPy hPz
         have haLt : aLab cfg n x y < aLab cfg n y z := hCapGrow hCap
         by_contra hNotLt
-        have hi2_le_i1 : compIdx y z ≤ compIdx x y := le_of_not_gt hNotLt
-        let ρ₁ : Fin (n - 2) := ⟨bLab cfg x y - 1, hb₁⟩
-        let ρ₂ : Fin (n - 2) := ⟨bLab cfg y z - 1, hb₂⟩
-        have huyStrict : (uy ρ₂).1 < (uy ρ₁).1 := by
-          dsimp [ρ₁, ρ₂]
+        have hi2_le_i1 : compIdx y z hb₂ ≤ compIdx x y hb₁ := le_of_not_gt hNotLt
+        have huyStrict : (uy ⟨bLab cfg y z - 1, hb₂⟩).1 < (uy ⟨bLab cfg x y - 1, hb₁⟩).1 := by
           omega
-        have hρ1_lt_2 : ρ₁.1 < ρ₂.1 := by
+        have hρ1_lt_2 : (⟨bLab cfg x y - 1, hb₁⟩ : Fin (n - 2)) < ⟨bLab cfg y z - 1, hb₂⟩ := by
           by_contra hGe
-          have hρ2_le_1 : ρ₂ ≤ ρ₁ := le_of_not_gt hGe
-          have := huyAnti ρ₂ ρ₁ hρ2_le_1
-          change (uy ρ₁).1 ≤ (uy ρ₂).1 at this
+          have hρ2_le_1 : (⟨bLab cfg y z - 1, hb₂⟩ : Fin (n - 2)) ≤ ⟨bLab cfg x y - 1, hb₁⟩ :=
+            le_of_not_gt hGe
+          have := huyAnti ⟨bLab cfg y z - 1, hb₂⟩ ⟨bLab cfg x y - 1, hb₁⟩ hρ2_le_1
+          change (uy ⟨bLab cfg x y - 1, hb₁⟩).1 ≤ (uy ⟨bLab cfg y z - 1, hb₂⟩).1 at this
           omega
-        have hρ1_not_top : bLab cfg x y - 1 ≠ n - 3 := by
-          change ρ₁.1 ≠ n - 3; have := ρ₂.2; omega
-        have hThreshStep := fThresh_cross_row_step n m.1
-          (bLab cfg x y - 1) (bLab cfg y z - 1) (compIdx x y - 1) (compIdx y z)
-          hρ1_not_top (by have := (hCompBounds hCap.1 hb₁ hPx hPy).1; omega)
-        omega
-      have h12_lt_23 := hCompStrict hCap123 hu₂ hP1 hP2 hP3
-      have h23_lt_34 := hCompStrict hCap234 hu₃ hP2 hP3 hP4
+        have hCS := T.cross_step ⟨bLab cfg x y - 1, hb₁⟩ ⟨bLab cfg y z - 1, hb₂⟩ hρ1_lt_2
+        have hs₂ := T.strict_row ⟨bLab cfg y z - 1, hb₂⟩
+        by_cases hc1 : compIdx x y hb₁ = 1 <;> by_cases hc2 : compIdx y z hb₂ = 1
+        · simp only [hc1, hc2, ↓reduceIte] at hF1_lt hF2_le; omega
+        · have hc2' : compIdx y z hb₂ = 2 := by omega
+          omega
+        · have hc1' : compIdx x y hb₁ = 2 := by omega
+          simp only [hc1', hc2, (by decide : (2 : ℕ) ≠ 1), ↓reduceIte] at hF1_lt hF2_le
+          omega
+        · have hc1' : compIdx x y hb₁ = 2 := by omega
+          have hc2' : compIdx y z hb₂ = 2 := by omega
+          simp only [hc1', hc2', (by decide : (2 : ℕ) ≠ 1), ↓reduceIte] at hF1_lt hF2_le
+          omega
       have hb12 : bLab cfg v₁ v₂ - 1 < n - 2 := by have := hBds hCap123.1; omega
+      have hb23 : bLab cfg v₂ v₃ - 1 < n - 2 := by have := hBds hCap123.2.1; omega
       have hb34 : bLab cfg v₃ v₄ - 1 < n - 2 := by have := hBds hCap234.2.1; omega
+      have h12_lt_23 := hCompStrict hCap123 hb12 hb23 hu₂ hP1 hP2 hP3
+      have h23_lt_34 := hCompStrict hCap234 hb23 hb34 hu₃ hP2 hP3 hP4
       have hB1 := (hCompBounds hCap123.1 hb12 hP1 hP2).1
       have hB3 := (hCompBounds hCap234.2.1 hb34 hP3 hP4).2.1
       omega
 
-/-- **Block-Compressed Residual Upper Bound (`n ≥ 7`)**:
-`D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5) - ((n - 4) / 3) * (n - 2)`. -/
-theorem residual_block_compressed_upper_bound {N n : ℕ} (hn : 7 ≤ n)
+/-- Every valid block image `genBlockImage T` misses at least `n - 2` profiles from the occupied
+residual profile image (`n ≥ 7`). -/
+theorem missing_in_genBlock_ge {N n : ℕ} (hn : 7 ≤ n) {cfg : OrderedPlanarConfig N}
+    (hAvoid : AvoidsResidualJunction n cfg) (T : ValidBlockThresholdMap n) :
+    n - 2 ≤ ((allowedResidualProfiles n \
+      Finset.univ.image (residualProfile cfg (by omega) hAvoid)) ∩ genBlockImage T).card := by
+  let prof := residualProfile cfg (by omega) hAvoid
+  let occ := Finset.univ.image prof
+  let Im := genBlockImage T
+  have hImSub : Im ⊆ allowedResidualProfiles n := genBlockImage_subset_allowed hn T
+  have hImCard : Im.card = n.choose 2 := card_genBlockImage hn T
+  have hOccInIm : (Im ∩ occ).card ≤ (n - 1).choose 2 + 1 := by
+    let Vm := Finset.univ.filter (fun v : Fin N => prof v ∈ Im)
+    have hSub : Im ∩ occ ⊆ Vm.image prof := by
+      intro w hw
+      rcases Finset.mem_inter.mp hw with ⟨hwIm, hwOcc⟩
+      rcases Finset.mem_image.mp hwOcc with ⟨v, _, rfl⟩
+      exact Finset.mem_image_of_mem prof (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hwIm⟩)
+    calc (Im ∩ occ).card ≤ (Vm.image prof).card := Finset.card_le_card hSub
+      _ ≤ Vm.card := Finset.card_image_le
+      _ ≤ (n - 1).choose 2 + 1 := occupied_in_genBlock_le_4cap hn hAvoid T
+  have hSdiffEq : Im \ occ = (allowedResidualProfiles n \ occ) ∩ Im := by
+    ext w
+    simp only [Finset.mem_sdiff, Finset.mem_inter]
+    exact ⟨fun ⟨h1, h2⟩ => ⟨⟨hImSub h1, h2⟩, h1⟩, fun ⟨⟨_, h2⟩, h1⟩ => ⟨h1, h2⟩⟩
+  have hSplit : Im.card = (Im ∩ occ).card + (Im \ occ).card := by
+    rw [Finset.card_inter_add_card_sdiff]
+  have hPas2 : (n - 1).choose 2 + 1 + (n - 2) = n.choose 2 := by
+    have hStep : n.choose 2 = (n - 1).choose 1 + (n - 1).choose 2 := by
+      rw [show n = (n - 1).succ by omega]
+      exact Nat.choose_succ_succ (n - 1) 1
+    rw [Nat.choose_one_right] at hStep
+    omega
+  rw [← hSdiffEq]
+  omega
+
+/-- Threshold value `fThresh n m ρ c` (`0 ≤ m < (n - 4) / 3`, `0 ≤ ρ < n - 2`, `0 ≤ c < 3`):
+- Block `m = 0`: `(0, 2, 3)` on the top row `ρ = n - 3`, and `(1, 2, 3)` on rows `0 .. n - 4`.
+- Block `m ≥ 1`: `(3m + 1, 3m + 2, 3m + 3)` on all rows `0 .. n - 3`. -/
+def fThresh (n m ρ c : ℕ) : ℕ :=
+  if m = 0 then
+    if ρ = n - 3 then (if c = 0 then 0 else c + 1)
+    else c + 1
+  else 3 * m + 1 + c
+
+lemma recover_fThresh_block (n m ρ : ℕ) {c : ℕ} (hc : c < 3) :
+    (fThresh n m ρ c - 1) / 3 = m := by
+  unfold fThresh
+  split_ifs <;> omega
+
+private lemma fThresh_strict_row {n m ρ : ℕ} (h3 : 3 ≤ n - 4) (hgm : 3 * m + 3 ≤ n - 4) :
+    fThresh n m ρ 0 < fThresh n m ρ 1 ∧
+    fThresh n m ρ 1 < fThresh n m ρ 2 ∧
+    fThresh n m ρ 2 ≤ n - 4 := by
+  unfold fThresh
+  simp only [(by decide : (1 : ℕ) ≠ 0), (by decide : (2 : ℕ) ≠ 0), ↓reduceIte]
+  split_ifs <;> omega
+
+private lemma fThresh_top_ne_one (n m : ℕ) {c : ℕ} (_hc : c < 3) :
+    fThresh n m (n - 3) c ≠ 1 := by
+  unfold fThresh; simp only [↓reduceIte]; split_ifs <;> omega
+
+private lemma fThresh_antitone_row {n m₁ m₂ ρ₁ ρ₂ c : ℕ}
+    (hm : m₂ ≤ m₁) (hρ : ρ₁ ≤ ρ₂) (hρ2 : ρ₂ ≤ n - 3) (hc : c < 3) :
+    fThresh n m₂ ρ₂ c ≤ fThresh n m₁ ρ₁ c := by
+  unfold fThresh; split_ifs <;> omega
+
+private lemma fThresh_cross_step {n m₁ m₂ ρ₁ ρ₂ : ℕ}
+    (hm : m₂ ≤ m₁) (hρ1 : ρ₁ ≠ n - 3) :
+    fThresh n m₂ ρ₂ 1 ≤ fThresh n m₁ ρ₁ 0 + 1 ∧
+    fThresh n m₂ ρ₂ 2 ≤ fThresh n m₁ ρ₁ 1 + 1 := by
+  unfold fThresh
+  simp only [hρ1, (by decide : (1 : ℕ) ≠ 0), (by decide : (2 : ℕ) ≠ 0), ↓reduceIte]
+  split_ifs <;> omega
+
+/-- Valid horizontal `4`-cap block threshold map associated with any `2`D antitone block-index
+profile `g ∈ antitoneProfiles ((n - 7) / 3) (n - 2)` (`n ≥ 7`). -/
+def profile2dThresholdMap (n : ℕ) (hn : 7 ≤ n)
+    (g : Fin (n - 2) → Fin ((n - 7) / 3 + 1))
+    (hg : g ∈ antitoneProfiles ((n - 7) / 3) (n - 2)) :
+    ValidBlockThresholdMap n where
+  val := fun r c => fThresh n (g r).1 r.1 c.1
+  strict_row := by
+    intro r
+    have h3 : 3 ≤ n - 4 := Nat.le_sub_of_add_le hn
+    have hle : (g r).1 ≤ (n - 7) / 3 := Nat.lt_succ_iff.mp (g r).2
+    have hmul : 3 * (g r).1 ≤ 3 * ((n - 7) / 3) := Nat.mul_le_mul_left 3 hle
+    have hdiv : 3 * ((n - 7) / 3) ≤ n - 7 := Nat.mul_div_le (n - 7) 3
+    have hsub : (n - 7) + 3 = n - 4 := by
+      have h7 : n - 7 + 7 = n := Nat.sub_add_cancel hn
+      exact Nat.eq_sub_of_add_eq (by calc (n - 7 + 3) + 4 = n - 7 + 7 := by rfl
+        _ = n := h7)
+    exact fThresh_strict_row h3 (by rw [← hsub]; exact Nat.add_le_add_right (le_trans hmul hdiv) 3)
+  top_ne_one := by
+    intro r c hr
+    change fThresh n (g r).1 r.1 c.1 ≠ 1
+    rw [hr]
+    exact fThresh_top_ne_one n (g r).1 c.2
+  antitone_row := by
+    intro r₁ r₂ c hr
+    have hgAnti : (g r₂).1 ≤ (g r₁).1 := (Finset.mem_filter.mp hg).2 r₁ r₂ hr
+    have hρ2 : r₂.1 ≤ n - 3 := by
+      apply Nat.le_sub_of_add_le
+      have hEq : n - 2 + 2 = n := Nat.sub_add_cancel (le_trans (by decide : 2 ≤ 7) hn)
+      calc r₂.1 + 3 = (r₂.1 + 1) + 2 := rfl
+        _ ≤ (n - 2) + 2 := Nat.add_le_add_right r₂.2 2
+        _ = n := hEq
+    exact fThresh_antitone_row hgAnti hr hρ2 c.2
+  cross_step := by
+    intro r₁ r₂ hr
+    have hgAnti : (g r₂).1 ≤ (g r₁).1 := (Finset.mem_filter.mp hg).2 r₁ r₂ (le_of_lt hr)
+    have hr12 : r₁.1 + 1 ≤ r₂.1 := hr
+    have hr2 : r₂.1 + 1 ≤ n - 2 := r₂.2
+    have hLtTop : r₁.1 < n - 3 := by
+      apply Nat.lt_sub_of_add_lt
+      have hEq : n - 2 + 2 = n := Nat.sub_add_cancel (le_trans (by decide : 2 ≤ 7) hn)
+      calc r₁.1 + 3 = (r₁.1 + 1) + 2 := by rfl
+        _ ≤ r₂.1 + 2 := Nat.add_le_add_right hr12 2
+        _ = (r₂.1 + 1) + 1 := by rfl
+        _ ≤ (n - 2) + 1 := Nat.add_le_add_right hr2 1
+        _ < (n - 2) + 2 := Nat.lt_succ_self _
+        _ = n := hEq
+    exact fThresh_cross_step hgAnti (ne_of_lt hLtTop)
+
+lemma profile2d_genBlockImage_disjoint {n : ℕ} (hn : 7 ≤ n)
+    {g₁ g₂ : Fin (n - 2) → Fin ((n - 7) / 3 + 1)}
+    (hg₁ : g₁ ∈ antitoneProfiles ((n - 7) / 3) (n - 2))
+    (hg₂ : g₂ ∈ antitoneProfiles ((n - 7) / 3) (n - 2))
+    (hNe : g₁ ≠ g₂) :
+    Disjoint
+      (genBlockImage (profile2dThresholdMap n hn g₁ hg₁))
+      (genBlockImage (profile2dThresholdMap n hn g₂ hg₂)) := by
+  rw [Finset.disjoint_left]
+  intro w hw₁ hw₂
+  rcases Finset.mem_image.mp hw₁ with ⟨u₁, _, hEq₁⟩
+  rcases Finset.mem_image.mp hw₂ with ⟨u₂, _, hEq₂⟩
+  apply hNe
+  funext r
+  apply Fin.ext
+  have hAt : fThresh n (g₁ r).1 r.1 (u₁ r).1 = fThresh n (g₂ r).1 r.1 (u₂ r).1 := by
+    have hw : (genBlockProfileMap (profile2dThresholdMap n hn g₁ hg₁) u₁ r).1 =
+              (genBlockProfileMap (profile2dThresholdMap n hn g₂ hg₂) u₂ r).1 := by
+      rw [hEq₁, hEq₂]
+    exact hw
+  have hRec1 := recover_fThresh_block n (g₁ r).1 r.1 (u₁ r).2
+  have hRec2 := recover_fThresh_block n (g₂ r).1 r.1 (u₂ r).2
+  rw [hAt] at hRec1
+  exact hRec1.symm.trans hRec2
+
+/-- **2D Antitone Block-Compressed Residual Upper Bound (`n ≥ 7`)**:
+`D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5) - C((n - 7) / 3 + (n - 2), n - 2) * (n - 2)`. -/
+theorem residual_2d_block_compressed_upper_bound {N n : ℕ} (hn : 7 ≤ n)
     {cfg : OrderedPlanarConfig N} (hAvoid : AvoidsResidualJunction n cfg) :
     N ≤ (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) -
-      ((n - 4) / 3) * (n - 2) := by
+      ((n - 7) / 3 + (n - 2)).choose (n - 2) * (n - 2) := by
   let prof := residualProfile cfg (by omega) hAvoid
   have hProfMem := (residualProfile_mem_and_step cfg (by omega) hAvoid).1
   have hProfInj := residualProfile_injective cfg (by omega) hAvoid
@@ -851,134 +998,139 @@ theorem residual_block_compressed_upper_bound {N n : ℕ} (hn : 7 ≤ n)
     rw [Finset.card_image_of_injective _ hProfInj, Finset.card_univ, Fintype.card_fin]
   have hOccSub : occ ⊆ U := by
     intro w hw; rcases Finset.mem_image.mp hw with ⟨v, _, rfl⟩; exact hProfMem v
-  let M := (n - 4) / 3
-  let Im : Fin M → Finset (Fin (n - 2) → Fin (n - 4 + 1)) :=
-    fun m => (antitoneProfiles 2 (n - 2)).image (blockProfileMap n hn m)
-  have hImCard : ∀ m : Fin M, (Im m).card = n.choose 2 := by
-    intro m
-    dsimp [Im]
-    rw [Finset.card_image_of_injective _ (blockProfileMap_injective hn m),
-      card_antitoneProfiles 2 (n - 2), ← Nat.choose_symm (by omega : n - 2 ≤ 2 + (n - 2))]
-    have h1 : 2 + (n - 2) = n := by omega
-    have h2 : (2 + (n - 2)) - (n - 2) = 2 := by omega
-    rw [h2]; rw [h1]
-  have hImSub : ∀ m : Fin M, Im m ⊆ U := by
-    intro m w hw
-    rcases Finset.mem_image.mp hw with ⟨u, hu, rfl⟩
-    exact blockProfileMap_mem_allowed hn m hu
-  let AllBlocks := Finset.univ.biUnion Im
-  have hAllBlocksSub : AllBlocks ⊆ U := by
+  let G := antitoneProfiles ((n - 7) / 3) (n - 2)
+  let ImOf : (g : {g // g ∈ G}) → Finset (Fin (n - 2) → Fin (n - 4 + 1)) :=
+    fun g => genBlockImage (profile2dThresholdMap n hn g.1 g.2)
+  have hDisj : ∀ (g₁ : {g // g ∈ G}), g₁ ∈ (Finset.univ : Finset {g // g ∈ G}) →
+      ∀ (g₂ : {g // g ∈ G}), g₂ ∈ (Finset.univ : Finset {g // g ∈ G}) →
+      g₁ ≠ g₂ → Disjoint ((U \ occ) ∩ ImOf g₁) ((U \ occ) ∩ ImOf g₂) := by
+    intro g₁ _ g₂ _ hNe
+    have hNeVal : g₁.1 ≠ g₂.1 := fun h => hNe (Subtype.ext h)
+    exact Disjoint.mono inf_le_right inf_le_right
+      (profile2d_genBlockImage_disjoint hn g₁.2 g₂.2 hNeVal)
+  let MissUnion := (Finset.univ : Finset {g // g ∈ G}).biUnion (fun g => (U \ occ) ∩ ImOf g)
+  have hMissSub : MissUnion ⊆ U \ occ := by
     intro w hw
-    rcases Finset.mem_biUnion.mp hw with ⟨m, _, hwm⟩
-    exact hImSub m hwm
-  have hAllBlocksCard : AllBlocks.card = M * n.choose 2 := by
-    dsimp [AllBlocks]
-    rw [Finset.card_biUnion (fun m₁ _ m₂ _ hNe => blockProfileMap_disjoint hn hNe)]
-    have hSumEq : ∑ m : Fin M, (Im m).card = ∑ _m : Fin M, n.choose 2 :=
-      Finset.sum_congr rfl (fun m _ => hImCard m)
-    change ∑ m : Fin M, (Im m).card = M * n.choose 2
-    rw [hSumEq]
-    simp [M]
-  have hOccInIm : ∀ m : Fin M, (occ ∩ Im m).card ≤ (n - 1).choose 2 + 1 := by
-    intro m
-    let Vm := Finset.univ.filter (fun v : Fin N => prof v ∈ Im m)
-    have hSubImg : occ ∩ Im m ⊆ Vm.image prof := by
-      intro w hw
-      rcases Finset.mem_inter.mp hw with ⟨hwOcc, hwIm⟩
-      rcases Finset.mem_image.mp hwOcc with ⟨v, _, rfl⟩
-      exact Finset.mem_image_of_mem prof (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hwIm⟩)
-    calc (occ ∩ Im m).card ≤ (Vm.image prof).card := Finset.card_le_card hSubImg
-      _ ≤ Vm.card := Finset.card_image_le
-      _ ≤ (n - 1).choose 2 + 1 := occupied_in_block_le_4cap hn hAvoid m
-  have hOccInterCard : (occ ∩ AllBlocks).card ≤ M * ((n - 1).choose 2 + 1) := by
-    have hEqU : occ ∩ AllBlocks = Finset.univ.biUnion (fun m : Fin M => occ ∩ Im m) := by
-      ext w; simp [AllBlocks]
-    rw [hEqU]
-    calc (Finset.univ.biUnion (fun m : Fin M => occ ∩ Im m)).card
-        ≤ ∑ m : Fin M, (occ ∩ Im m).card := Finset.card_biUnion_le
-      _ ≤ ∑ _m : Fin M, ((n - 1).choose 2 + 1) := Finset.sum_le_sum (fun m _ => hOccInIm m)
-      _ = M * ((n - 1).choose 2 + 1) := by simp [M]
-  have hOccSplit : occ.card = (occ ∩ AllBlocks).card + (occ \ AllBlocks).card := by
-    rw [Finset.card_inter_add_card_sdiff]
-  have hOutLe : (occ \ AllBlocks).card ≤ U.card - M * n.choose 2 := by
-    have hSubOut : occ \ AllBlocks ⊆ U \ AllBlocks :=
-      Finset.sdiff_subset_sdiff hOccSub (Finset.Subset.refl _)
-    calc (occ \ AllBlocks).card ≤ (U \ AllBlocks).card := Finset.card_le_card hSubOut
-      _ = U.card - AllBlocks.card := by
-        rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hAllBlocksSub]
-      _ = U.card - M * n.choose 2 := by rw [hAllBlocksCard]
-  have hAllBlocksLeU : M * n.choose 2 ≤ U.card := by
-    rw [← hAllBlocksCard]; exact Finset.card_le_card hAllBlocksSub
-  have hPas2 : (n - 1).choose 2 + 1 + (n - 2) = n.choose 2 := by
-    have hStep : n.choose 2 = (n - 1).choose 1 + (n - 1).choose 2 := by
-      rw [show n = (n - 1).succ by omega]
-      exact Nat.choose_succ_succ (n - 1) 1
-    rw [Nat.choose_one_right] at hStep
-    omega
-  have hMulEq : M * ((n - 1).choose 2 + 1) + M * (n - 2) = M * n.choose 2 := by
-    rw [← Nat.mul_add, hPas2]
+    rcases Finset.mem_biUnion.mp hw with ⟨g, _, hwg⟩
+    exact (Finset.mem_inter.mp hwg).1
+  have hGCard : Fintype.card {g // g ∈ G} = ((n - 7) / 3 + (n - 2)).choose (n - 2) := by
+    rw [Fintype.card_coe, card_antitoneProfiles ((n - 7) / 3) (n - 2)]
+  have hMissGe : ((n - 7) / 3 + (n - 2)).choose (n - 2) * (n - 2) ≤ (U \ occ).card := by
+    calc ((n - 7) / 3 + (n - 2)).choose (n - 2) * (n - 2)
+        = ∑ _g : {g // g ∈ G}, (n - 2) := by
+            rw [Finset.sum_const, Finset.card_univ, hGCard, smul_eq_mul]
+      _ ≤ ∑ g : {g // g ∈ G}, ((U \ occ) ∩ ImOf g).card :=
+            Finset.sum_le_sum (fun g _ => missing_in_genBlock_ge hn hAvoid _)
+      _ = MissUnion.card := (Finset.card_biUnion hDisj).symm
+      _ ≤ (U \ occ).card := Finset.card_le_card hMissSub
+  have hSplit : U.card = occ.card + (U \ occ).card := by
+    have hInter : U ∩ occ = occ := Finset.inter_eq_right.mpr hOccSub
+    have h1 := Finset.card_inter_add_card_sdiff U occ
+    rw [hInter] at h1
+    exact h1.symm
   have hUCard : U.card = (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) :=
     card_allowedResidualProfiles n (by omega)
-  change N ≤ (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) - M * (n - 2)
-  rw [← hUCard, ← hOccCard, hOccSplit]
   omega
 
-/-- **Block-Compressed General Erdős–Szekeres Upper Bound (`n ≥ 7`)**:
-`ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ((n - 4) / 3) * (n - 2)`,
-strictly improving the explicit binomial bound of Nassajian Mojarrad & Vlachos (2016, Theorem 1.1)
-and Schroeder (2026, Proposition 7.4) by `⌊(n - 4) / 3⌋ (n - 2) ≥ 5` points for every `n ≥ 7`. -/
-theorem erdos_szekeres_block_compressed_upper_bound {n : ℕ} (hn : 7 ≤ n) :
+/-- **2D Antitone Block-Compressed General Erdős–Szekeres Upper Bound (`n ≥ 7`)**:
+`ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - C((n - 7) / 3 + (n - 2), n - 2) * (n - 2)`,
+strictly improving the explicit closed-form binomial upper bound of Nassajian Mojarrad & Vlachos
+(*Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1)—the best previously published explicit
+bound for every `9 ≤ n ≤ 105`—with superpolynomial block-saving growth
+`C(⌊(n - 7) / 3⌋ + n - 2, n - 2) (n - 2)`. -/
+theorem erdos_szekeres_2d_block_compressed_upper_bound {n : ℕ} (hn : 7 ≤ n) :
     ErdosSzekeresForcing n
       ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 -
-        ((n - 4) / 3) * (n - 2)) := by
-  let D_bound := (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) - ((n - 4) / 3) * (n - 2)
-  have hSavingsLe : ((n - 4) / 3) * (n - 2) ≤
-      (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) := by
+        ((n - 7) / 3 + (n - 2)).choose (n - 2) * (n - 2)) := by
+  let Sav := ((n - 7) / 3 + (n - 2)).choose (n - 2) * (n - 2)
+  let U := allowedResidualProfiles n
+  let G := antitoneProfiles ((n - 7) / 3) (n - 2)
+  let ImOf : (g : {g // g ∈ G}) → Finset (Fin (n - 2) → Fin (n - 4 + 1)) :=
+    fun g => genBlockImage (profile2dThresholdMap n hn g.1 g.2)
+  have hSavingsLe : Sav ≤ (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) := by
     have h1 : n - 2 ≤ n.choose 2 := by
       have hStep : n.choose 2 = (n - 1).choose 1 + (n - 1).choose 2 := by
         rw [show n = (n - 1).succ by omega]
         exact Nat.choose_succ_succ (n - 1) 1
       rw [Nat.choose_one_right] at hStep
       omega
-    have h2 : ((n - 4) / 3) * (n - 2) ≤ ((n - 4) / 3) * n.choose 2 :=
-      Nat.mul_le_mul_left _ h1
-    let Im : Fin ((n - 4) / 3) → Finset (Fin (n - 2) → Fin (n - 4 + 1)) :=
-      fun m => (antitoneProfiles 2 (n - 2)).image (blockProfileMap n hn m)
-    have hImCard : ∀ m, (Im m).card = n.choose 2 := by
-      intro m; dsimp [Im]
-      rw [Finset.card_image_of_injective _ (blockProfileMap_injective hn m),
-        card_antitoneProfiles 2 (n - 2), ← Nat.choose_symm (by omega : n - 2 ≤ 2 + (n - 2))]
-      have ha : 2 + (n - 2) = n := by omega
-      have hb : (2 + (n - 2)) - (n - 2) = 2 := by omega
-      rw [hb]; rw [ha]
-    have hSub : Finset.univ.biUnion Im ⊆ allowedResidualProfiles n := by
-      intro w hw; rcases Finset.mem_biUnion.mp hw with ⟨m, _, hwm⟩
-      rcases Finset.mem_image.mp hwm with ⟨u, hu, rfl⟩
-      exact blockProfileMap_mem_allowed hn m hu
-    have hCardLe := Finset.card_le_card hSub
-    rw [Finset.card_biUnion (fun m₁ _ m₂ _ hNe => blockProfileMap_disjoint hn hNe),
-      card_allowedResidualProfiles n (by omega)] at hCardLe
-    have hSumEq : ∑ m : Fin ((n - 4) / 3), (Im m).card = ∑ _m : Fin ((n - 4) / 3), n.choose 2 :=
-      Finset.sum_congr rfl (fun m _ => hImCard m)
-    change ∑ m : Fin ((n - 4) / 3), (Im m).card ≤ _ at hCardLe
-    rw [hSumEq] at hCardLe
-    simp at hCardLe
-    exact le_trans h2 hCardLe
+    have hDisj : ∀ (g₁ : {g // g ∈ G}), g₁ ∈ (Finset.univ : Finset {g // g ∈ G}) →
+        ∀ (g₂ : {g // g ∈ G}), g₂ ∈ (Finset.univ : Finset {g // g ∈ G}) →
+        g₁ ≠ g₂ → Disjoint (ImOf g₁) (ImOf g₂) := by
+      intro g₁ _ g₂ _ hNe
+      exact profile2d_genBlockImage_disjoint hn g₁.2 g₂.2 (fun h => hNe (Subtype.ext h))
+    have hSub : (Finset.univ : Finset {g // g ∈ G}).biUnion ImOf ⊆ U := by
+      intro w hw
+      rcases Finset.mem_biUnion.mp hw with ⟨g, _, hwg⟩
+      exact genBlockImage_subset_allowed hn _ hwg
+    have hGCard : Fintype.card {g // g ∈ G} = ((n - 7) / 3 + (n - 2)).choose (n - 2) := by
+      rw [Fintype.card_coe, card_antitoneProfiles ((n - 7) / 3) (n - 2)]
+    calc Sav
+        ≤ ((n - 7) / 3 + (n - 2)).choose (n - 2) * n.choose 2 := Nat.mul_le_mul_left _ h1
+      _ = ∑ _g : {g // g ∈ G}, n.choose 2 := by
+            rw [Finset.sum_const, Finset.card_univ, hGCard, smul_eq_mul]
+      _ = ∑ g : {g // g ∈ G}, (ImOf g).card :=
+            Finset.sum_congr rfl (fun g _ => (card_genBlockImage hn _).symm)
+      _ = ((Finset.univ : Finset {g // g ∈ G}).biUnion ImOf).card :=
+            (Finset.card_biUnion hDisj).symm
+      _ ≤ U.card := Finset.card_le_card hSub
+      _ = (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) :=
+            card_allowedResidualProfiles n (by omega)
+  let D_bound := (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) - Sav
   have hC : ∀ cfg : OrderedPlanarConfig ((2 * n - 6).choose (n - 3) + 1),
       ¬ AvoidsCapCupGon n (n - 1) (n - 1) cfg := by
     intro cfg hAv; have := balanced_cap_cup_le_choose (by omega) hAv; omega
   have hD : ∀ cfg : OrderedPlanarConfig (D_bound + 1),
       ¬ AvoidsResidualJunction n cfg := by
-    intro cfg hAv; have := residual_block_compressed_upper_bound hn hAv; dsimp [D_bound] at *; omega
+    intro cfg hAv
+    have := residual_2d_block_compressed_upper_bound hn hAv
+    dsimp [D_bound, Sav] at *
+    omega
   have hMain := erdos_szekeres_le_balanced_add_residual_add_two (by omega : 6 ≤ n) hC hD
   have hId := binomial_nmv_identity n (by omega)
   have hEq : (2 * n - 6).choose (n - 3) + D_bound + 2 =
-      (2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 -
-        ((n - 4) / 3) * (n - 2) := by
+      (2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 - Sav := by
     dsimp [D_bound]
     omega
   rwa [hEq] at hMain
 
-end Disjoint4CapBlockCompression
+/-- **Explicit 10-Gon Upper Bound (`ES(10) ≤ 5573`)**:
+Every general-position set of `5573` points in `ℝ²` contains a convex `10`-gon, strictly improving
+the best known explicit bound `5645` (Nassajian Mojarrad & Vlachos 2016) by `72` points. -/
+theorem erdos_szekeres_10_le_5573 : ErdosSzekeresForcing 10 5573 := by
+  have h := erdos_szekeres_2d_block_compressed_upper_bound (n := 10) (by decide)
+  have hVal : (2 * 10 - 5).choose (10 - 2) - (2 * 10 - 8).choose (10 - 3) + 2 -
+      ((10 - 7) / 3 + (10 - 2)).choose (10 - 2) * (10 - 2) = 5573 := by decide
+  rwa [hVal] at h
+
+/-- **Explicit 11-Gon Upper Bound (`ES(11) ≤ 21219`)**:
+Every general-position set of `21219` points in `ℝ²` contains a convex `11`-gon, strictly improving
+the best known explicit bound `21309` (Nassajian Mojarrad & Vlachos 2016) by `90` points. -/
+theorem erdos_szekeres_11_le_21219 : ErdosSzekeresForcing 11 21219 := by
+  have h := erdos_szekeres_2d_block_compressed_upper_bound (n := 11) (by decide)
+  have hVal : (2 * 11 - 5).choose (11 - 2) - (2 * 11 - 8).choose (11 - 3) + 2 -
+      ((11 - 7) / 3 + (11 - 2)).choose (11 - 2) * (11 - 2) = 21219 := by decide
+  rwa [hVal] at h
+
+/-- **Explicit 12-Gon Upper Bound (`ES(12) ≤ 80830`)**:
+Every general-position set of `80830` points in `ℝ²` contains a convex `12`-gon, strictly improving
+the best known explicit bound `80940` (Nassajian Mojarrad & Vlachos 2016) by `110` points. -/
+theorem erdos_szekeres_12_le_80830 : ErdosSzekeresForcing 12 80830 := by
+  have h := erdos_szekeres_2d_block_compressed_upper_bound (n := 12) (by decide)
+  have hVal : (2 * 12 - 5).choose (12 - 2) - (2 * 12 - 8).choose (12 - 3) + 2 -
+      ((12 - 7) / 3 + (12 - 2)).choose (12 - 2) * (12 - 2) = 80830 := by decide
+  rwa [hVal] at h
+
+/-- **Explicit 13-Gon Upper Bound (`ES(13) ≤ 308102`)**:
+Every general-position set of `308102` points in `ℝ²` contains a convex `13`-gon, strictly
+improving the best known explicit bound `308960` (Nassajian Mojarrad & Vlachos 2016) by `858`
+points. -/
+theorem erdos_szekeres_13_le_308102 : ErdosSzekeresForcing 13 308102 := by
+  have h := erdos_szekeres_2d_block_compressed_upper_bound (n := 13) (by decide)
+  have hVal : (2 * 13 - 5).choose (13 - 2) - (2 * 13 - 8).choose (13 - 3) + 2 -
+      ((13 - 7) / 3 + (13 - 2)).choose (13 - 2) * (13 - 2) = 308102 := by decide
+  rwa [hVal] at h
+
+end GeneralAnd2D4CapBlockCompression
 
 end TruthMines.PlanarHappyEndingProblem

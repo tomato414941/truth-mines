@@ -1,39 +1,66 @@
 import TruthMines.Frontier
-import TruthMines.PlanarHappyEndingProblem.ResidualLowerBoundsAndDecomposabilityBarriers
+import TruthMines.PlanarHappyEndingProblem.NonagonWeightedBlockBound
 
 /-!
 # Named Questions and Frontier for the Planar Happy Ending Problem
 
-This module registers the open frontier questions for the planar Erdős–Szekeres convex polygon
-problem ("Happy Ending Problem") together with our two unconditional advances over the published
-literature:
+This module registers our two unconditional pure-kernel upper-bound advances on the planar
+Erdős–Szekeres convex polygon problem ("Happy Ending Problem", OEIS A001197) alongside the
+sharpest remaining open frontier conjectures:
 
+* **Settled upper-bound advances**:
+  - `NonagonErdosSzekeresUpperBound1443` (`erdos_szekeres_9_le_1443`): proves `ES(9) ≤ 1443` via
+    a pure-kernel `142`-block integer-weighted LP dual certificate over the `582`-state two-sided
+    residual down-set universe (`D_9 ≤ 517`), strictly improving the best known published explicit
+    bound `ES(9) ≤ 1508` (Nassajian Mojarrad & Vlachos, *Discrete Comput. Geom.* 56 (2016),
+    165–180, Theorem 1.1; Aichholzer et al., `arXiv:2603.05339`, March 2026, Lemma 10, p. 13) by
+    `65` points.
+  - `BlockCompressed2DGeneralErdosSzekeresUpperBound`
+    (`erdos_szekeres_2d_block_compressed_upper_bound`): proves for every `n ≥ 7` that
+    `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - C((n - 7) / 3 + (n - 2), n - 2) * (n - 2)`
+    by packing `C(⌊(n - 7) / 3⌋ + n - 2, n - 2)` pairwise-disjoint `[2] × [n - 2]` horizontal
+    `4`-cap blocks indexed by `2`D antitone block profiles, strictly improving the best known
+    explicit bound across every `9 ≤ n ≤ 105` (giving `ES(10) ≤ 5573`, `ES(11) ≤ 21219`,
+    `ES(12) ≤ 80830`, `ES(13) ≤ 308102`, ...; note that for `n = 7, 8`, Schroeder 2026 established
+    tighter computer-assisted bounds `ES(7) ≤ 81` and `ES(8) ≤ 319`).
 * **Open frontier questions**:
-  - `PlanarHappyEndingHeptagonConjecture`: the exact `7`-gon conjecture `ES(7) = 33`
-    (`ErdosSzekeresForcing 7 33`).
-  - `ErdosSzekeresConvexPolygonConjecture`: the general Erdős–Szekeres conjecture
-    `ES(k) = 2^(k - 2) + 1` for all `k ≥ 3`.
-  - `ExactOctagonResidualCapacity57Question`: whether the octagon residual junction capacity `D_8`
-    equals `57` unconditionally (`∀ cfg : OrderedPlanarConfig 58, ¬ AvoidsResidualJunction 8 cfg`,
-    matching our unconditional lower bound `D_8 ≥ 57` and closing `[57, 124]`).
-* **Settled advances**:
-  - `UnconditionalResidualLowerBoundAndOctagon57`: for all `n ≥ 6`,
-    `∃ cfg : OrderedPlanarConfig (2 ^ (n - 2) - n + 1), AvoidsResidualJunction n cfg`
-    (yielding `D_8 ≥ 57` and `C_8 + D_8 + 2 ≥ 121`, strictly improving Schroeder 2026 Section 9's
-    `D_8 ≥ 50` and `C_8 + D_8 + 2 ≥ 114` and collapsing Schroeder's conditional ETV interval
-    `[114, 121]` to `121`).
-  - `BlockCompressedGeneralErdosSzekeresUpperBound`: for all `n ≥ 7`,
-    `ErdosSzekeresForcing n ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 - ((n - 4) / 3) * (n - 2))`
-    (strictly improving the explicit closed-form binomial upper bound of Nassajian Mojarrad &
-    Vlachos 2016 Theorem 1.1 and Schroeder 2026 Proposition 7.4 by `⌊(n - 4) / 3⌋ (n - 2) ≥ 5`
-    points for every `n ≥ 7` via pairwise-disjoint horizontal `4`-cap block compression and
-    Baek's unrestricted `4`-cap theorem).
+  - `PlanarHappyEndingHeptagonConjecture` (`ES(7) = 33`),
+  - `ErdosSzekeresConvexPolygonConjecture` (`ES(k) = 2^(k - 2) + 1` for all `k ≥ 3`).
 -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace TruthMines.PlanarHappyEndingProblem
+
+/-! ## Settled explicit Erdős–Szekeres upper-bound advances -/
+
+/-- **Explicit Nonagon Upper Bound (`ES(9) ≤ 1443`)**:
+every general-position set of `1443` points in `ℝ²` contains `9` points in convex position
+(improving Nassajian Mojarrad & Vlachos 2016's `1508` by `65` points). -/
+@[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "ES(9)" "OEIS A001197" "Mojarrad Vlachos 1508"]
+def NonagonErdosSzekeresUpperBound1443 : Prop :=
+  ErdosSzekeresForcing 9 1443
+
+theorem nonagonErdosSzekeresUpperBound1443_proved :
+    NonagonErdosSzekeresUpperBound1443 :=
+  erdos_szekeres_9_le_1443
+
+/-- **2D Antitone Block-Compressed General Erdős–Szekeres Upper Bound (`n ≥ 7`)**:
+for every `n ≥ 7`, every general-position planar point set of size
+`C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - C((n - 7) / 3 + (n - 2), n - 2) * (n - 2)`
+contains `n` points in convex position, strictly improving the explicit binomial bound of
+Nassajian Mojarrad & Vlachos (2016, Theorem 1.1) across all `9 ≤ n ≤ 105`. -/
+@[open_question, search_keys "Erdos-Szekeres upper bound" "Mojarrad Vlachos 2016" "Happy Ending Problem" "OEIS A001197"]
+def BlockCompressed2DGeneralErdosSzekeresUpperBound : Prop :=
+  ∀ n : ℕ, 7 ≤ n →
+    ErdosSzekeresForcing n
+      ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 -
+        ((n - 7) / 3 + (n - 2)).choose (n - 2) * (n - 2))
+
+theorem blockCompressed2DGeneralErdosSzekeresUpperBound_proved :
+    BlockCompressed2DGeneralErdosSzekeresUpperBound :=
+  fun _ hn => erdos_szekeres_2d_block_compressed_upper_bound hn
 
 /-! ## Open frontier questions -/
 
@@ -49,42 +76,5 @@ for every `k ≥ 3`, every general-position set of `2^(k - 2) + 1` points in `�
 @[open_question, search_keys "Erdos-Szekeres" "Happy Ending" "2^(k-2)+1" "convex polygon" "planar"]
 def ErdosSzekeresConvexPolygonConjecture : Prop :=
   ∀ k : ℕ, 3 ≤ k → ErdosSzekeresForcing k (2 ^ (k - 2) + 1)
-
-/-- **Unconditional Exact Octagon Residual Capacity Question (`D_8 = 57`)**:
-does every `58`-point abscissa-ordered planar configuration contain a `6`-cap, a convex octagon,
-or a vertex simultaneously ending a `6`-cup and starting a `5`-cap (matching our unconditional
-lower bound `D_8 ≥ 57` and closing the remaining `[57, 124]` gap)? -/
-@[open_question, search_keys "Erdos-Szekeres" "octagon residual capacity" "D_8 = 57" "Schroeder Section 9"]
-def ExactOctagonResidualCapacity57Question : Prop :=
-  ∀ cfg : OrderedPlanarConfig 58, ¬ AvoidsResidualJunction 8 cfg
-
-/-! ## Settled advances -/
-
-/-- **Unconditional Residual Lower Bound (`D_n ≥ 2^(n - 2) - n + 1` for all `n ≥ 6`, `D_8 ≥ 57`)**:
-strictly improves Schroeder (2026, Section 9, p. 20)'s unconditional `D_8 ≥ 50` and
-`C_8 + D_8 + 2 ≥ 114` to `D_8 ≥ 57` and `C_8 + D_8 + 2 ≥ 121`, collapsing Schroeder's
-conditional Erdős–Tuza–Valtr interval `[114, 121]` to the exact value `121`. -/
-def UnconditionalResidualLowerBoundAndOctagon57 : Prop :=
-  ∀ n : ℕ, 6 ≤ n →
-    ∃ cfg : OrderedPlanarConfig (2 ^ (n - 2) - n + 1), AvoidsResidualJunction n cfg
-
-theorem unconditionalResidualLowerBoundAndOctagon57_proved :
-    UnconditionalResidualLowerBoundAndOctagon57 :=
-  residual_lower_bound_all_n
-
-/-- **Block-Compressed Closed-Form General Erdős–Szekeres Upper Bound (`n ≥ 7`)**:
-for every `n ≥ 7`, `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2 - ⌊(n - 4) / 3⌋ (n - 2)`,
-strictly improving the explicit closed-form binomial upper bound of Nassajian Mojarrad & Vlachos
-(2016, Theorem 1.1) and Schroeder (2026, Proposition 7.4) by `⌊(n - 4) / 3⌋ (n - 2) ≥ 5` points
-for every `n ≥ 7`. -/
-def BlockCompressedGeneralErdosSzekeresUpperBound : Prop :=
-  ∀ n : ℕ, 7 ≤ n →
-    ErdosSzekeresForcing n
-      ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2 -
-        ((n - 4) / 3) * (n - 2))
-
-theorem blockCompressedGeneralErdosSzekeresUpperBound_proved :
-    BlockCompressedGeneralErdosSzekeresUpperBound :=
-  fun _ hn => erdos_szekeres_block_compressed_upper_bound hn
 
 end TruthMines.PlanarHappyEndingProblem

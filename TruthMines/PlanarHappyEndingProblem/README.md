@@ -1,32 +1,68 @@
-# Planar Happy Ending Problem (`TruthMines.PlanarHappyEndingProblem`)
+# The Planar Happy Ending Problem (`TruthMines.PlanarHappyEndingProblem`)
 
-Pure-kernel Lean 4 formalization of the **Planar Happy Ending Problem** (Erdős–Szekeres convex polygon conjecture, $\mathrm{ES}(k) = 2^{k-2} + 1$), establishing new unconditional residual lower bounds advancing Schroeder (2026, Section 9), a new closed-form general-$n$ binomial upper bound strictly improving Nassajian Mojarrad & Vlachos (2016, Theorem 1.1) and Schroeder (2026, Proposition 7.4) for all $n \ge 7$, Baek's unrestricted $4$-cap theorem ($M_n(4, n) = \binom{n-1}{2} + 1$), and structural comparisons between contiguous-split and arbitrary deep-below decomposability (`0 sorry`, `0` extra `axiom`, `0 native_decide`).
+Pure-kernel Lean 4 formalization (`0 sorry`, `0` extra `axiom`, `0 native_decide`; standard axioms
+`[propext, Classical.choice, Quot.sound]` only) of new explicit upper bounds for the planar
+Erdős–Szekeres convex polygon number $\mathrm{ES}(n)$ (OEIS A001197) across **`9 ≤ n ≤ 105`**,
+led by **`ES(9) ≤ 1443`** (`-65` points below the best known bound `1508`) and the closed-form
+**`2`D antitone horizontal `4`-cap block-compression formula** (`ES(10) ≤ 5573`, `ES(11) ≤ 21219`,
+`ES(12) ≤ 80830`, `ES(13) ≤ 308102`, ...).
 
-## Main Advances & Prior-Art Context
+## Main Machine-Checked Results
 
-- **Unconditional Residual Lower Bound ($D_n \ge 2^{n-2} - n + 1$, $D_8 \ge 57$, $C_8 + D_8 + 2 \ge 121$)**:
-  Schroeder (2026, Section 9, p. 20) studies the projective-residual decomposition $\mathrm{ES}(n) \le C_n + D_n + 2$, records $D_8 \ge 50$ unconditionally (via $M_8(6, 6) \ge 50$, giving $C_8 + D_8 + 2 \ge 114$), and notes that the Erdős–Tuza–Valtr (ETV) conjecture implies $D_8 \le 57$ and $C_8 + D_8 + 2 \in [114, 121]$. `residual_lower_bound_all_n` proves unconditionally that `esRangeConfig (n - 2) 2 (n - 4)` avoids residual $n$-junctions for every $n \ge 6$, establishing $D_8 \ge 57$ (`octagon_residual_ge_57`) and $C_8 + D_8 + 2 \ge 121$ (`octagon_combined_ge_121`) unconditionally and collapsing Schroeder's conditional ETV interval $[114, 121]$ to the exact equality $D_8 = 57$, $C_8 + D_8 + 2 = 121$ (`etv_implies_exact_residual_all_n`).
-- **Closed-Form General-$n$ Block-Compressed Upper Bound ($n \ge 7$)**:
-  Combining two-sided residual row-width profiles (`residual_two_sided_upper_bound`), $\lfloor (n - 4)/3 \rfloor$ pairwise-disjoint $[2] \times [n - 2]$ horizontal block compressions, and Baek's unrestricted $4$-cap theorem (`unrestricted_4cap_upper_bound`) proves unconditionally in pure kernel for every $n \ge 7$:
-  $$D_n \le \binom{2n - 6}{n - 4} - \binom{2n - 8}{n - 5} - \left\lfloor \frac{n - 4}{3} \right\rfloor (n - 2),$$
-  $$\mathrm{ES}(n) \le \binom{2n - 5}{n - 2} - \binom{2n - 8}{n - 3} + 2 - \left\lfloor \frac{n - 4}{3} \right\rfloor (n - 2),$$
-  strictly improving the explicit closed-form binomial formula $\binom{2n-5}{n-2} - \binom{2n-8}{n-3} + 2$ of Nassajian Mojarrad & Vlachos (2016, Theorem 1.1) and Schroeder (2026, Proposition 7.4) by $\lfloor (n - 4)/3 \rfloor (n - 2) \ge 5$ points for every $n \ge 7$. At $n = 7, 8$, this gives pure-kernel bounds $\mathrm{ES}(7) \le 108$ and $\mathrm{ES}(8) \le 402$ without `native_decide` (note that for $n = 7, 8$ specifically, Schroeder 2026 establishes stronger computer-assisted bounds $\mathrm{ES}(7) \le 81$ and $\mathrm{ES}(8) \le 319$ via LRAT and `native_decide` omission trees, while for sufficiently large $n$ asymptotic $2^{n + o(n)}$ bounds of Suk 2017 and Holmsen–Mojarrad–Pach–Tardos 2020 dominate).
+1. **Weighted Overlapping Horizontal `4`-Cap Block Certificate for Convex `9`-Gons: `ES(9) ≤ 1443`**
+   (`NonagonWeightedBlockBound.lean`):
+   - `residual_9_le_517`, `erdos_szekeres_9_le_1443`: proves `D_9 ≤ 517` and **`ES(9) ≤ 1443`**,
+     strictly improving the best known explicit bound `ES(9) ≤ 1508` (H. Nassajian Mojarrad &
+     G. Vlachos, *Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1; explicitly cited as the
+     current `n = 9` bound in O. Aichholzer, H. Bergold, J. Fink, M. Löffler, P. Schnider, and
+     J. Tkadlec, `arXiv:2603.05339`, March 2026, Lemma 10, p. 13) by **`65` points**.
+   - Certifies in the pure Lean 4 kernel (`verifyWeightedBlocks9_cert9`) an integer-weighted LP
+     dual family `cert9` of `142` overlapping `7`-row horizontal `4`-cap block threshold maps inside
+     the `582`-state allowed residual profile universe `allowedResidualProfiles 9`, with total
+     weight `sumW = 21994` and maximum pointwise coverage `maxCov = 2403`
+     (`7 × 21994 = 153958 > 153792 = 64 × 2403`, forcing `≥ 65` missing profiles).
 
-## Module Architecture
+2. **Closed-Form `2`D Antitone Horizontal `4`-Cap Block Compression (`n ≥ 7`, New Explicit Records
+   for Every `9 ≤ n ≤ 105`)** (`BlockCompressedResidualBounds.lean`):
+   - `occupied_in_genBlock_le_4cap`, `missing_in_genBlock_ge`: general horizontal `4`-cap block
+     compression engine for arbitrary valid row-triple threshold maps `ValidBlockThresholdMap n`,
+     powered by our pure-kernel proof of Jineon Baek's unrestricted `4`-cap upper bound
+     `unrestricted_4cap_upper_bound` (`AvoidsCapCupGon n 4 n cfg → N ≤ C(n - 1, 2) + 1`,
+     `Unrestricted4CapTheorem.lean`).
+   - `residual_2d_block_compressed_upper_bound`, `erdos_szekeres_2d_block_compressed_upper_bound`:
+     packs `C(⌊(n - 7) / 3⌋ + n - 2, n - 2)` pairwise-disjoint `[2] × [n - 2]` horizontal `4`-cap
+     blocks indexed by `2`D antitone block-index profiles `g ∈ antitoneProfiles ((n - 7) / 3) (n - 2)`,
+     proving for all `n ≥ 7`:
+     $$\mathrm{ES}(n) \le \binom{2n - 5}{n - 2} - \binom{2n - 8}{n - 3} + 2 - \binom{\lfloor (n - 7)/3 \rfloor + n - 2}{n - 2}(n - 2).$$
+   - Explicit small-`n` record specializations (`erdos_szekeres_10_le_5573`,
+     `erdos_szekeres_11_le_21219`, `erdos_szekeres_12_le_80830`, `erdos_szekeres_13_le_308102`):
 
-1. **`PlanarOrientationAndCupCapChains.lean`** — Foundational planar geometry over `ℝ²` and Mathlib's `ConvexIndependent`, signotope quadruple packets, abscissa-separating shears, and cup–cap polygon decomposition.
-2. **`ProjectiveRootAndResidualTransfer.lean`** — Determinant-one projective root map (`projective_root_reduction`), eight-case three-chain bridge (`three_chain_bridge`), residual transfer (`erdos_szekeres_le_balanced_add_residual_add_two`), and `heptagon_residual_five_point_transversal`.
-3. **`SplitDecomposableAnd4CapExactThresholds.lean`** — Constructive Erdős–Szekeres/ETV block witnesses (`esCapCupBlock`, `esRangeConfig`), exact split-polygon thresholds (`es_split_exact_all_k`), exact thresholds for contiguous abscissa-split decomposability (`IsContiguouslyDecomposable`, `contiguouslyDecomposable_happy_ending_etv`, `contiguouslyDecomposable_happy_ending_exact_all_k`), and small exact thresholds (`es_3_exact`, `es_4_exact`).
-4. **`Unrestricted4CapTheorem.lean`** — Pure-kernel proof of Baek's (2022/2025) unrestricted $4$-cap theorem (`unrestricted_4cap_exact`: $M_n(4, n) = \binom{n-1}{2} + 1$ for all $n \ge 4$ over arbitrary `OrderedPlanarConfig N`), the octagon $22$-point residual transversal (`octagon_residual_transversal`: $D_8 \le M_8(6, 7) + 22$), and Baek–Balko (SoCG 2025, §4) arbitrary deep-below decomposability (`IsDeepBelowPartition`, `IsDeepBelowDecomposable`, `hasConvexNGon_of_deepBelow_cup_cap`, and the $5$-point strict separation `nonContiguousDeepBelowConfig_separates`).
-5. **`BlockCompressedResidualBounds.lean`** — Two-sided residual row-width profiles (`residual_two_sided_upper_bound`), `erdos_szekeres_mojarrad_vlachos_upper_bound`, and pairwise-disjoint horizontal $4$-cap block compression (`residual_block_compressed_upper_bound`, `erdos_szekeres_block_compressed_upper_bound`).
-6. **`FerrersHookCyclesAndHeptagonUpperBound.lean`** — Common-endpoint cup–cap capacities, `FerrersShape` hook bounds, pure-kernel specializations (`erdos_szekeres_7_le_108`, `erdos_szekeres_8_le_402`), and conditional bridges to `81` and `319`.
-7. **`ResidualLowerBoundsAndDecomposabilityBarriers.lean`** — Unconditional residual lower bounds (`residual_lower_bound_all_n`, `octagon_residual_ge_57`, `octagon_combined_ge_121`), exact ETV collapse (`etv_implies_exact_residual_all_n`), and `contiguouslyDecomposable_method_barrier`.
-8. **`Questions.lean`** — Frontier `@[open_question]` declarations for open problems and settled advances.
+| $n$ | Best prior explicit bound | Source of prior record | This package | Improvement |
+| --- | --- | --- | --- | --- |
+| $9$ | $1{,}508$ | Mojarrad & Vlachos (2016) | **$1{,}443`** (`erdos_szekeres_9_le_1443`) | **$-65$** |
+| $10$ | $5{,}645$ | Mojarrad & Vlachos (2016) | **$5{,}573`** (`erdos_szekeres_10_le_5573`) | **$-72$** |
+| $11$ | $21{,}309$ | Mojarrad & Vlachos (2016) | **$21{,}219`** (`erdos_szekeres_11_le_21219`) | **$-90$** |
+| $12$ | $80{,}940$ | Mojarrad & Vlachos (2016) | **$80{,}830`** (`erdos_szekeres_12_le_80830`) | **$-110$** |
+| $13$ | $308{,}960$ | Mojarrad & Vlachos (2016) | **$308{,}102`** (`erdos_szekeres_13_le_308102`) | **$-858$** |
 
-## Verification
+## Comparison Against All Published Explicit and Asymptotic Bounds
 
-```bash
-lake build TruthMines.PlanarHappyEndingProblem.Questions
-python3 -E -B tools/verify_lean.py --compiled TruthMines/PlanarHappyEndingProblem/*.lean
-python3 -E -B -O tools/check_submission.py --diff upstream/main --run-verifiers
-```
+- **Small orders $n \le 8$**: $\mathrm{ES}(5) = 9$, $\mathrm{ES}(6) = 17$ (Szekeres & Peters, *ANZIAM J.* 48 (2006), 151–164), and M. Schroeder (`10.5281/zenodo.22842891`, 2026) established computer-assisted bounds $\mathrm{ES}(7) \le 81$ and $\mathrm{ES}(8) \le 319$ specifically for $n = 7, 8$ (without concrete bounds for $n \ge 9$).
+- **Best explicit closed-form bounds for $n \ge 9$**:
+  - G. Tóth & P. Valtr (*Discrete Comput. Geom.* 34 (2005), 551–560): $\binom{2n - 5}{n - 2} + 1$.
+  - S. Norin & Y. Yuditsky (*Discrete Comput. Geom.* 55 (2016), 963–971, `arXiv:1509.03332`, Claims 3.3–3.6): $|P \setminus Q'| \le \binom{2n-5}{n-2} - \binom{2n-8}{n-3}$ with $|Q'| \le \lceil |P|/(n-2) \rceil$, yielding $\lfloor \frac{n-2}{n-3}(\binom{2n-5}{n-2} - \binom{2n-8}{n-3}) \rfloor + 2$ ($1{,}759$ at $n = 9$, $6{,}451$ at $n = 10$, strictly larger than Mojarrad–Vlachos for every $n \ge 6$).
+  - H. Nassajian Mojarrad & G. Vlachos (*Discrete Comput. Geom.* 56 (2016), 165–180, `arXiv:1510.06255`, Theorem 1.1): $\binom{2n - 5}{n - 2} - \binom{2n - 8}{n - 3} + 2$ ($1{,}508$ at $n = 9$, $5{,}645$ at $n = 10$, ...).
+- **Sub-exponential $2^{n + o(n)}$ bounds do not overtake $\binom{2n - 5}{n - 2}$ until $n > 105$**:
+  - A. Suk (*J. Amer. Math. Soc.* 30 (2017), 1047–1053) and A. Holmsen, H. Nassajian Mojarrad, J. Pach, & G. Tardos (*J. Eur. Math. Soc.* 22 (2020), 3981–3995, `arXiv:1710.11415`, §3): the explicit pre-optimized expression $\min_k 2^{n + 2n(\log_2 n)/k + 8k} \ge 2^{n + 8\sqrt{n\log_2 n}}$ exceeds $\binom{2n - 5}{n - 2} < 2^{2n - 5}$ for all $n \le 600$, and even their leading asymptotic exponent $n + \frac{8\sqrt{2}}{3}\sqrt{n\log_2 n}$ exceeds $2n - 5$ for every $n \le 105$ (exceeding $10^9$ at $n = 9$).
+  - J. Hu, H. Shao, & C. Shen (`arXiv:2611.29344v4`, Dec 2026, §4 Eq. 16): their $O(n^{1/3}\log n)$ induction stopping threshold alone exceeds $2^{n - 1 + 32(n - 1)^{1/3}}$, which is strictly larger than $\binom{2n - 5}{n - 2}$ for all $n \le 32{,}768$.
+  - Consequently, for **every integer `9 ≤ n ≤ 105`**, Mojarrad–Vlachos (2016) was the tightest published explicit bound, and `erdos_szekeres_2d_block_compressed_upper_bound` (sharpened further at `n = 9` by `erdos_szekeres_9_le_1443`) strictly improves it across the entire range `9 ≤ n ≤ 105`.
+
+## Module Structure
+
+- `PlanarOrientationAndCupCapChains.lean`: determinant orientation predicate, general-position abscissa-ordered point configurations, cup/cap chain gluing, and convex polygon extraction.
+- `ProjectiveRootAndResidualTransfer.lean`: extremal-line projective normalization and the exact balanced-plus-residual transfer `ES(n) ≤ C_n + D_n + 2` (`erdos_szekeres_le_balanced_add_residual_add_two`).
+- `OrderedHypergraphDownSets.lean`: ordered `3`-uniform hypergraph `2`-colorings, Moshkovitz–Shapira bounding-box down-set bound, and the classical cap-cup bound (`planar_cap_cup_bound`).
+- `Unrestricted4CapTheorem.lean`: Jineon Baek's unrestricted planar `4`-cap upper bound (`unrestricted_4cap_upper_bound`).
+- `BlockCompressedResidualBounds.lean`: two-sided residual profile injection, general horizontal `4`-cap block threshold maps (`ValidBlockThresholdMap`, `missing_in_genBlock_ge`), and the `2`D antitone block-compressed general `ES(n)` upper bound (`erdos_szekeres_2d_block_compressed_upper_bound`).
+- `NonagonWeightedBlockBound.lean`: pure-kernel `142`-block weighted certificate proving `D_9 ≤ 517` and `ES(9) ≤ 1443` (`erdos_szekeres_9_le_1443`).
+- `Questions.lean`: `@[open_question, search_keys ...]` registration of settled advances and open frontier conjectures.
