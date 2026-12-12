@@ -8,13 +8,11 @@ row-triple threshold maps (`occupied_in_genBlock_le_4cap`, `missing_in_genBlock_
 the closed-form `2`D antitone block-profile upper bound for `ES(n)` in pure Lean 4 kernel (`0 sorry`,
 `0` extra `axiom`, `0 native_decide`):
 
-1. **Two-Sided Residual Down-Set Bound and the Nassajian Mojarrad–Vlachos Formula (`n ≥ 6`)**:
-   - Encodes any residual configuration `AvoidsResidualJunction n cfg` injectively into antitone
-     row-width profiles `Fin (n - 2) → Fin (n - 4 + 1)` whose top row `(n - 3)` avoids width `1`,
-     proving `D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5)` (`residual_two_sided_upper_bound`) and
-     `ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2`
-     (`erdos_szekeres_mojarrad_vlachos_upper_bound`, Nassajian Mojarrad & Vlachos,
-     *Discrete Comput. Geom.* 56 (2016), 165–180, Theorem 1.1).
+1. **Two-Sided Residual Profile Injection (`n ≥ 6`)**:
+   - Encodes any residual configuration `AvoidsResidualJunction n cfg` injectively into the
+     `C(2n - 6, n - 4) - C(2n - 8, n - 5)`-element universe `allowedResidualProfiles n` of antitone
+     row-width profiles `Fin (n - 2) → Fin (n - 4 + 1)` whose top row `(n - 3)` avoids width `1`
+     (`residualProfile_mem_and_step`, `residualProfile_injective`, `card_allowedResidualProfiles`).
 2. **General Horizontal `4`-Cap Block Threshold Maps (`ValidBlockThresholdMap`)**:
    - Proves that every valid row-triple threshold map `T : ValidBlockThresholdMap n` (`n ≥ 7`)
      embeds `antitoneProfiles 2 (n - 2)` (of cardinality `C(n, 2)`) injectively into
@@ -534,20 +532,6 @@ lemma residualProfile_injective {N n : ℕ} (cfg : OrderedPlanarConfig N) (hn : 
     rw [← hEq] at hLt
     omega
 
-/-- **Schroeder Proposition 7.4 (Two-Sided Residual Upper Bound)** (`n ≥ 6`):
-`D_n ≤ C(2n - 6, n - 4) - C(2n - 8, n - 5)`. -/
-theorem residual_two_sided_upper_bound {N n : ℕ} (hn : 6 ≤ n) {cfg : OrderedPlanarConfig N}
-    (hAvoid : AvoidsResidualJunction n cfg) :
-    N ≤ (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) := by
-  have ⟨hMem, _⟩ := residualProfile_mem_and_step cfg hn hAvoid
-  have hInj := residualProfile_injective cfg hn hAvoid
-  calc N = (Finset.univ : Finset (Fin N)).card := (Fintype.card_fin N).symm
-    _ ≤ (allowedResidualProfiles n).card :=
-        Finset.card_le_card_of_injOn (residualProfile cfg hn hAvoid)
-          (fun v _ => hMem v) (fun _ _ _ _ h => hInj h)
-    _ = (2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5) :=
-        card_allowedResidualProfiles n hn
-
 /-- Every configuration avoiding `((n - 1)`-cap, `(n - 1)`-cup, `n`-gon)` (`n ≥ 4`)
 has size at most `(2 * n - 6).choose (n - 3)`. -/
 theorem balanced_cap_cup_le_choose {N n : ℕ} (hn : 4 ≤ n) {cfg : OrderedPlanarConfig N}
@@ -588,21 +572,6 @@ lemma binomial_nmv_identity (n : ℕ) (hn : 6 ≤ n) :
       Nat.choose_le_choose (n - 4) (by omega)
     exact le_trans hA hB
   omega
-
-/-- **Nassajian Mojarrad & Vlachos (2016, Theorem 1.1) Explicit General Upper Bound** (`n ≥ 6`):
-`ES(n) ≤ C(2n - 5, n - 2) - C(2n - 8, n - 3) + 2`, strictly improving Tóth–Valtr's
-`C(2n - 5, n - 2) + 1` for every `n ≥ 6`. -/
-theorem erdos_szekeres_mojarrad_vlachos_upper_bound {n : ℕ} (hn : 6 ≤ n) :
-    ErdosSzekeresForcing n ((2 * n - 5).choose (n - 2) - (2 * n - 8).choose (n - 3) + 2) := by
-  have hC : ∀ cfg : OrderedPlanarConfig ((2 * n - 6).choose (n - 3) + 1),
-      ¬ AvoidsCapCupGon n (n - 1) (n - 1) cfg := by
-    intro cfg hAv; have := balanced_cap_cup_le_choose (by omega) hAv; omega
-  have hD : ∀ cfg : OrderedPlanarConfig
-      (((2 * n - 6).choose (n - 4) - (2 * n - 8).choose (n - 5)) + 1),
-      ¬ AvoidsResidualJunction n cfg := by
-    intro cfg hAv; have := residual_two_sided_upper_bound hn hAv; omega
-  have hMain := erdos_szekeres_le_balanced_add_residual_add_two hn hC hD
-  rwa [binomial_nmv_identity n hn] at hMain
 
 end TwoSidedResidualEncoding
 

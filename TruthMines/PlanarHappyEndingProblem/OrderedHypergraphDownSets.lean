@@ -6,8 +6,7 @@ import Mathlib.Data.Nat.Choose.Sum
 
 This supporting module formalizes ordered `3`-uniform hypergraph `2`-colorings
 (`OrderedTripleColoring`) induced by abscissa-ordered planar configurations and proves the
-Moshkovitz–Shapira bounding-box down-set upper bound (`split_threshold_upper_bound`,
-`planar_split_upper_bound`) together with the classical Erdős–Szekeres cap-cup bound
+Moshkovitz–Shapira bounding-box down-set upper bound (`split_threshold_upper_bound`) together with the classical Erdős–Szekeres cap-cup bound
 (`es_cap_cup_bound`, `planar_cap_cup_bound`), used directly in the unrestricted `4`-cap proof
 and the balanced `(n - 1)`-cap / `(n - 1)`-cup split of the general `ES(n)` upper bound.
 -/
@@ -105,9 +104,6 @@ lemma ofPlanar_isRedCap_iff {N : ℕ} (cfg : OrderedPlanarConfig N) (l : List (F
 
 end OrderedTripleColoring
 
-/-- A planar split `k`-gon in `cfg : OrderedPlanarConfig N`. -/
-def HasPlanarSplitKGon {N : ℕ} (cfg : OrderedPlanarConfig N) (k : ℕ) : Prop :=
-  (OrderedTripleColoring.ofPlanar cfg).HasSplitKGon k
 
 /-- Exact binomial sum `S(a, u, k) = ∑_{i = k - a + 2}^u (k - 2).choose (i - 2)` written cleanly as
 `∑_{t = 0}^{a + u - k - 2} (k - 2).choose ((k - a) + t)` for `(a, u, k)` with `max(a, u) ≤ k ≤ a + u - 2`. -/
@@ -1075,21 +1071,6 @@ theorem OrderedTripleColoring.split_threshold_upper_bound {N a u k : ℕ}
   rw [hEqA, hEqU, hEqM] at hDownLe
   exact hCardLe.trans hDownLe
 
-/-- **Planar Split-Polygon Upper Bound**:
-Every `cfg : OrderedPlanarConfig N` avoiding `a`-caps, `u`-cups, and planar split `k`-gons
-satisfies `N ≤ splitThresholdCount a u k`. -/
-theorem planar_split_upper_bound {N a u k : ℕ} (cfg : OrderedPlanarConfig N)
-    (ha : 2 ≤ a) (hu : 2 ≤ u) (hka : a ≤ k) (hku : u ≤ k) (hkau : k ≤ a + u - 2)
-    (hNoCap : ¬ ∃ A : List (Fin N), IsCapChain cfg A ∧ A.length = a)
-    (hNoCup : ¬ ∃ U : List (Fin N), IsCupChain cfg U ∧ U.length = u)
-    (hNoSplit : ¬ HasPlanarSplitKGon cfg k) :
-    N ≤ splitThresholdCount a u k := by
-  refine OrderedTripleColoring.split_threshold_upper_bound (OrderedTripleColoring.ofPlanar cfg)
-    ha hu hka hku hkau ?_ ?_ hNoSplit
-  · rintro ⟨A, hA, hLen⟩
-    exact hNoCap ⟨A, (OrderedTripleColoring.ofPlanar_isRedCap_iff cfg A).mp hA, hLen⟩
-  · rintro ⟨U, hU, hLen⟩
-    exact hNoCup ⟨U, (OrderedTripleColoring.ofPlanar_isBlueCup_iff cfg U).mp hU, hLen⟩
 
 end SplitThresholdSection
 

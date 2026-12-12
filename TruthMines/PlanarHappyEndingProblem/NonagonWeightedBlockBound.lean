@@ -756,7 +756,7 @@ theorem verifyWeightedBlocks9_sound {n : ℕ} (hn : n = 9)
 
 /-- **Weighted Horizontal `4`-Cap Block Residual Bound for `n = 9` (`D_9 ≤ 517`)**:
 Every abscissa-ordered planar configuration `cfg : OrderedPlanarConfig N` avoiding `7`-caps,
-convex `9`-gons, and `(8-cup, 6-cap)` junctions has size `N ≤ 517`. -/
+convex `9`-gons, and `(7-cup, 6-cap)` junctions has size `N ≤ 517`. -/
 theorem residual_9_le_517 {N : ℕ} {cfg : OrderedPlanarConfig N}
     (hAvoid : AvoidsResidualJunction 9 cfg) :
     N ≤ 517 :=
