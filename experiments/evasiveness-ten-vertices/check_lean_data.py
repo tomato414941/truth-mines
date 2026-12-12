@@ -1,7 +1,7 @@
 """Check that the Lean data files are what write_lean_certificate.py writes from the
 certificates of this folder (standard library only).
 
-The Lean files are TruthMines/EvasivenessTenVertices/LevelOneData.lean (from
+The Lean files are TruthMines/Evasiveness10Vertices/Level1Data.lean (from
 level-one-ten.json) and TwoK5CoreData.lean (from two-k5-core.json). The script writes each
 text again and compares it with the file.
 """
@@ -11,8 +11,8 @@ import sys
 import write_lean_certificate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LEAN = os.path.join(HERE, "..", "..", "TruthMines", "EvasivenessTenVertices")
-FILES = [("level-one-ten.json", "levelOne", "LevelOneData.lean"),
+LEAN = os.path.join(HERE, "..", "..", "TruthMines", "Evasiveness10Vertices")
+FILES = [("level-one-ten.json", "level1", "Level1Data.lean"),
          ("two-k5-core.json", "twoK5Core", "TwoK5CoreData.lean")]
 
 

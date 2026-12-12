@@ -182,7 +182,7 @@ B and B*.
 
 Who checks what:
 
-- Lean (`TruthMines/EvasivenessTenVertices/EngstromOrbits.lean`): the second generator maps
+- Lean (`TruthMines/Evasiveness10Vertices/EngstromOrbits.lean`): the second generator maps
   the edge `{1, 3}` of `G_2` to an edge of `G_4`, and an edge of `G_4` to an edge of `G_2`;
   both generators keep `G_{1,3}`, `G_5` and the two graphs with ten edges; a permutation
   that keeps `G_2` and `G_5` keeps `G_1` and maps no edge of `G_1` to an edge of `G_3`. Lean
@@ -315,15 +315,15 @@ shows, and which solutions are duals of each other; `karp10-partial-patterns.jso
 
 ### Lean
 
-The files are in `TruthMines/EvasivenessTenVertices/`. They import only each other and use no
+The files are in `TruthMines/Evasiveness10Vertices/`. They import only each other and use no
 `axiom`, no `sorry` and no `native_decide`.
 
 | File | Content |
 | --- | --- |
 | `Refutation.lean` | Conditions on 0/1 values, refutation trees, and the proof that a tree that passes the test `check` refutes its assignment. |
 | `GraphComplex.lean` | `GraphComplex Δ` for `Δ : Graph → Bool`, the Euler sum of a state, and the proof that a certificate turns the hypotheses `State.Holds` into conditions on the values of the classes. |
-| `TwoK5CoreData.lean`, `LevelOneData.lean` | The data of two certificates and their trees, written by `write_lean_certificate.py`. |
-| `FixedPointValues.lean` | `twoK5_face_and_k55_not_face` (Result 2) and `levelOne_values` (the 122 values of Result 1). |
+| `TwoK5CoreData.lean`, `Level1Data.lean` | The data of two certificates and their trees, written by `write_lean_certificate.py`. |
+| `FixedPointValues.lean` | `twoK5_face_and_k55_not_face` (Result 2) and `level1_values` (the 122 values of Result 1). |
 | `EngstromOrbits.lean` | Part of Result 5: what the two generators of `Γ` keep and move, and that a permutation that keeps `G_2` and `G_5` keeps `G_1`. [The section above](#the-lemma-of-engström) lists what Lean does not prove. |
 
 The Lean type `Graph` is any relation on the ten vertices; it need not be symmetric or
@@ -336,7 +336,7 @@ two directions. This step is on paper.
 states of `twoK5Core` are 0, then `Δ twoK5 = true` and `Δ k55 = false`. The fixed-point
 theorems are not proved in Lean and are not axioms: the theorem takes their four instances as
 hypotheses. Lean does not check that the groups behind the states satisfy the condition of the
-exact statement; the Python programs do. `levelOne_values` has the same form with 52 states.
+exact statement; the Python programs do. `level1_values` has the same form with 52 states.
 Lean does not check Result 3, the homology statement or anything about the larger system.
 
 In our build with Lean 4.35.0, `lake build` of the six files took 34 s and 1.8 GB, and

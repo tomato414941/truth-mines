@@ -1,6 +1,6 @@
 """Write a certificate with refutation trees as a Lean file (standard library only).
 
-The Lean file defines a `Certificate` of TruthMines/EvasivenessTenVertices/
+The Lean file defines a `Certificate` of TruthMines/Evasiveness10Vertices/
 GraphComplex.lean (graphs on ten vertices as numbers: bit 10 a + b is set when a and b
 are adjacent; permutations as numbers: digit a, counted from the last one, is the image
 of a), one refutation tree for every forced value, and the theorems that test the trees
@@ -12,7 +12,7 @@ that all solutions share. The trees prove them one after the other (`checkAll`),
 Lean file keeps only the covers and states that a tree names.
 
 Usage: write_lean_certificate.py CERTIFICATE.json NAME OUTPUT.lean
-       (NAME is the Lean name of the certificate, such as levelOne)
+       (NAME is the Lean name of the certificate, such as level1)
 """
 import json
 import sys
@@ -144,7 +144,7 @@ def lean_text(source, name):
             refutation_trees.satisfied(condition, solution) for condition in conditions):
         raise ValueError("the conditions without the assumed values have no solution")
     out = [
-        "import TruthMines.EvasivenessTenVertices.GraphComplex",
+        "import TruthMines.Evasiveness10Vertices.GraphComplex",
         "",
         "/-!",
         f"# The certificate `{name}` (data)",
@@ -156,7 +156,7 @@ def lean_text(source, name):
         f"{len(entries)} refutation trees with {leaves} leaves and {steps} steps in all.",
         "-/",
         "",
-        "namespace TruthMines.EvasivenessTenVertices",
+        "namespace TruthMines.Evasiveness10Vertices",
         "",
         "/-- The representatives of the classes. -/",
         f"def {name}Reps : List Nat :=",
@@ -222,7 +222,7 @@ def lean_text(source, name):
         f"theorem {name}_satisfiable : Sat {name}Conditions (valuesOf {name}Solution) :=",
         "  sat_of_test (by decide +kernel)",
         "",
-        "end TruthMines.EvasivenessTenVertices",
+        "end TruthMines.Evasiveness10Vertices",
         "",
     ]
     return "\n".join(out), (f"classes {len(reps)}, covers {len(covers)}, states {len(states)}, "
