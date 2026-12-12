@@ -13,7 +13,7 @@ certificate of `CoupledMultiBandOscillation` at `x₀ = 29753 / 40000 = 0.743825
 
 * `krzyzMultiBandExact_nonneg`: `0 ≤ krzyzMultiBandExact`,
 * `krzyzMultiBandExact_lt_rat`: `krzyzMultiBandExact < 85084 / 100000`,
-* `krzyzMultiBandExact_lt_three_digit`: `krzyzMultiBandExact < 851 / 1000`.
+* `krzyzMultiBandExact_lt_851_div_1000`: `krzyzMultiBandExact < 851 / 1000`.
 -/
 
 set_option autoImplicit false
@@ -337,7 +337,7 @@ theorem krzyzMultiBandExact_nonneg : 0 ≤ krzyzMultiBandExact := by
     linarith
   linarith
 
-private lemma fin_sum_univ_ten (f : Fin 10 → ℝ) :
+private lemma fin_sum_univ_10 (f : Fin 10 → ℝ) :
     (∑ k : Fin 10, f k) =
       f ⟨0, by omega⟩ + (f ⟨1, by omega⟩ + (f ⟨2, by omega⟩ + (f ⟨3, by omega⟩ +
       (f ⟨4, by omega⟩ + (f ⟨5, by omega⟩ + (f ⟨6, by omega⟩ + (f ⟨7, by omega⟩ +
@@ -433,7 +433,7 @@ theorem krzyzMultiBandExact_lt_rat : krzyzMultiBandExact < (krzyzMultiBandRat : 
           2 * ((8375 / 31416 : ℝ)) * Real.sin (Real.pi * (327283 / 6700000 : ℝ)) +
           2 * ((92800 / 184569 : ℝ)) * Real.sin (Real.pi * (2290981 / 92800000 : ℝ))) / Real.pi := by
     unfold coupledMultiBandProfile
-    rw [fin_sum_univ_ten, hsin_x0]
+    rw [fin_sum_univ_10, hsin_x0]
     dsimp only [krzyzMultiBandCutoffs, krzyzMultiBandBasepoint, coupledBandTau, coupledBandFreq,
       Fin.last, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_succ]
     norm_num [Fin.ext_iff]
@@ -453,7 +453,7 @@ theorem krzyzMultiBandExact_lt_rat : krzyzMultiBandExact < (krzyzMultiBandRat : 
           ((25 / 714 : ℝ)) * Real.cos (Real.pi * (327283 / 6700000 : ℝ)) +
           ((80 / 2397 : ℝ)) * Real.cos (Real.pi * (2290981 / 92800000 : ℝ)) := by
     unfold coupledMultiBandProfileDeriv
-    rw [fin_sum_univ_ten, hcos_x0]
+    rw [fin_sum_univ_10, hcos_x0]
     dsimp only [krzyzMultiBandCutoffs, krzyzMultiBandBasepoint, coupledBandTau, coupledBandFreq,
       Fin.last, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_succ]
     norm_num [Fin.ext_iff]
@@ -547,7 +547,7 @@ theorem krzyzMultiBandExact_lt_rat : krzyzMultiBandExact < (krzyzMultiBandRat : 
   · rw [hmax]; exact hleft
   · rw [hmax]; exact hright
 
-theorem krzyzMultiBandExact_lt_three_digit :
+theorem krzyzMultiBandExact_lt_851_div_1000 :
     krzyzMultiBandExact < (851 / 1000 : ℝ) := by
   have h := krzyzMultiBandExact_lt_rat
   unfold krzyzMultiBandRat at h
@@ -589,7 +589,7 @@ theorem krzyzMultiBandExact_lt_krzyzBoundExact :
       rw [hrhs]
       linarith
     exact lt_of_mul_lt_mul_left hmul (by positivity)
-  have hnew_lt := krzyzMultiBandExact_lt_three_digit
+  have hnew_lt := krzyzMultiBandExact_lt_851_div_1000
   linarith
 
 end TruthMines.KrzyzUniformBound

@@ -896,7 +896,7 @@ theorem exists_jordanDecomposition {K : Type*} [Field K] [IsAlgClosed K] :
 
 end JordanBasis
 
-section ClaimTenAndEleven
+section Claims10And11
 
 /-- `Matrix.mulVecLin` bundled as an `R`-algebra homomorphism `Mat_m(R) →ₐ[R] End R (R^m)`. -/
 def mulVecAlgHom (R : Type*) [CommRing R] (m : ℕ) :
@@ -1520,9 +1520,9 @@ theorem exists_initial_squareZero_sharpened {K : Type*} [Field K] [IsAlgClosed K
       mul_le_mul_of_nonneg_left hLogRhoLe (by positivity)
     linarith
 
-end ClaimTenAndEleven
+end Claims10And11
 
-section ClaimTwelveAndThirteen
+section Claims12And13
 
 /-- **Shitov Claim 12** (constructive orthogonal-pair witness over `[IsAlgClosed K]`):
 for every matrix `A' ∈ Mat_ρ(K)`, there exist a scalar `μ : K` and square matrices
@@ -2335,7 +2335,7 @@ theorem minimal_word_orth_rank_mul_succ_le {F : Type*} [Field F] {n : ℕ}
     simpa [Module.finrank_fin_fun] using Submodule.finrank_le (VSub k)
   exact le_trans (hTelescope k le_rfl) hVkLeN
 
-end ClaimTwelveAndThirteen
+end Claims12And13
 
 
 section TwoBranchTransition
@@ -2833,7 +2833,7 @@ theorem exists_two_branch_squareZero_step {K : Type*} [Field K] [IsAlgClosed K]
     rw [hBotOne, mul_zero, zero_mul] at hNe
     exact hNe rfl
   rcases hkSpec with ⟨Pwit, Qwit, hPQwit, W, hWk, hWitNe⟩
-  have hClaimThirteenBot : ∀ P Q : Matrix (Fin ρ) (Fin ρ) K,
+  have hClaim13Bot : ∀ P Q : Matrix (Fin ρ) (Fin ρ) K,
       P * Q = 0 → (k + 1) * (P * botLeft W * Q).rank ≤ n := by
     intro P Q hPQ
     let P' : Matrix (Fin n) (Fin n) K := Jtopᵀ * P * Jbot
@@ -2876,7 +2876,7 @@ theorem exists_two_branch_squareZero_step {K : Type*} [Field K] [IsAlgClosed K]
     calc
       k + 1 = (k + 1) * 1 := (Nat.mul_one _).symm
       _ ≤ (k + 1) * (Pwit * botLeft W * Qwit).rank := Nat.mul_le_mul_left (k + 1) hWitRankPos
-      _ ≤ n := hClaimThirteenBot Pwit Qwit hPQwit
+      _ ≤ n := hClaim13Bot Pwit Qwit hPQwit
   let A' : Matrix (Fin ρ) (Fin ρ) K := botLeft W
   have hA'NonScalar : ∀ c : K, A' ≠ c • (1 : Matrix (Fin ρ) (Fin ρ) K) := by
     intro c hEq
@@ -2936,12 +2936,12 @@ theorem exists_two_branch_squareZero_step {K : Type*} [Field K] [IsAlgClosed K]
     exact hA'NonScalar μ (sub_eq_zero.mp hMatZ)
   have hHBmulLe : (k + 1) * HBstd.rank ≤ 2 * n := by
     rw [hHBstdRank]
-    have hThirteen := hClaimThirteenBot PB QB hPQB
+    have hClaim13 := hClaim13Bot PB QB hPQB
     calc
       (k + 1) * (A' - μ • (1 : Matrix (Fin ρ) (Fin ρ) K)).rank
           ≤ (k + 1) * (2 * (PB * A' * QB).rank) := Nat.mul_le_mul_left (k + 1) hShiftLe
       _ = 2 * ((k + 1) * (PB * A' * QB).rank) := by ring
-      _ ≤ 2 * n := Nat.mul_le_mul_left 2 hThirteen
+      _ ≤ 2 * n := Nat.mul_le_mul_left 2 hClaim13
   have hHBstdSpan : HBstd ∈ wordSpan K S' (2 * lam + k) := by
     have hHWH : Hstd * W * Hstd ∈ wordSpan K S' (lam + k + lam) :=
       mul_mem_wordSpan K S' (mul_mem_wordSpan K S' hHstdSpan hWspan) hHstdSpan

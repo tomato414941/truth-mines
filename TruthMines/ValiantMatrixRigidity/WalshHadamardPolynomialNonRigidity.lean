@@ -17,7 +17,7 @@ prime characteristic `p`, without factorial division):
 1. **Orthogonality & Full Rank (`char F ≠ 2`) vs. Characteristic-Two Collapse (`char F = 2`)**:
    `H_n * H_n = 2 ^ n • 1` (`walshHadamard_mul_self`), `(walshHadamard F n).rank = 2 ^ n` whenever
    `(2 : F) ≠ 0` (`walshHadamard_rank_eq_two_pow`), and `matrixRigidity (walshHadamard F n) 1 = 0`
-   when `(2 : F) = 0` (`walshHadamard_charTwo_matrixRigidity_one`).
+   when `(2 : F) = 0` (`walshHadamard_char2_matrixRigidity_one`).
 2. **Division-Free Integer Polynomial Slice Factorization**: via Pascal-recurrence integer
    basis coefficients `shiftedChooseCoeff` and `sliceSignCoeff`, constructs for every interval
    `[a, a + d]` an explicit matrix `sliceApproxMatrix F n a d` of rank at most
@@ -79,7 +79,7 @@ theorem walshHadamard_transpose (R : Type*) [Ring R] (n : ℕ) :
   ext x y
   simp [walshHadamard, hammingOverlap_comm]
 
-theorem walshHadamard_charTwo_rank_le_one {F : Type*} [Field F] (hchar : (2 : F) = 0) (n : ℕ) :
+theorem walshHadamard_char2_rank_le_one {F : Type*} [Field F] (hchar : (2 : F) = 0) (n : ℕ) :
     (walshHadamard F n).rank ≤ 1 := by
   have hneg : (-1 : F) = 1 := by
     calc
@@ -91,10 +91,10 @@ theorem walshHadamard_charTwo_rank_le_one {F : Type*} [Field F] (hchar : (2 : F)
   ext x y
   simp [walshHadamard, hneg, Matrix.mul_apply]
 
-theorem walshHadamard_charTwo_matrixRigidity_one {F : Type*} [Field F] [DecidableEq F]
+theorem walshHadamard_char2_matrixRigidity_one {F : Type*} [Field F] [DecidableEq F]
     (hchar : (2 : F) = 0) (n : ℕ) :
     matrixRigidity (walshHadamard F n) 1 = 0 :=
-  (matrixRigidity_eq_zero_iff_rank_le _ _).mpr (walshHadamard_charTwo_rank_le_one hchar n)
+  (matrixRigidity_eq_zero_iff_rank_le _ _).mpr (walshHadamard_char2_rank_le_one hchar n)
 
 /-- Orthogonality of the Walsh–Hadamard matrix over any commutative ring `R`:
 `H_n * H_n = (2 ^ n) • 1`. -/
@@ -869,7 +869,7 @@ theorem hammingBallCard_chernoff_le (m d : ℕ) {u : ℝ} (hu_pos : 0 < u) (hu_l
         exact pow_le_pow_left₀ (by positivity) (by linarith) m
 
 /-- Elementary upper bound `(1 + 1 / K) ^ K ≤ 3` for every `K ≥ 1` (hence `< 4 = 2 ^ 2`). -/
-theorem one_add_inv_pow_le_three {K : ℕ} (hK : 1 ≤ K) :
+theorem one_add_inv_pow_le_3 {K : ℕ} (hK : 1 ≤ K) :
     (1 + (1 : ℝ) / K) ^ K ≤ 3 := by
   have hKpos : (0 : ℝ) < K := Nat.cast_pos.mpr (by omega)
   rw [add_comm, add_pow]
@@ -1336,7 +1336,7 @@ theorem almanWilliams_walshHadamard_sublinear_nonrigidity
         omega
       have hs_bound : (s : ℝ) ≤ (K : ℝ) ^ (2 : ℕ) * (2 : ℝ) ^ (e * (n / (2 * K)) + 4 * (n / K + 1)) := by
         have h13 : (1 + uSp) ^ K ≤ 4 :=
-          le_trans (one_add_inv_pow_le_three (by omega)) (by norm_num)
+          le_trans (one_add_inv_pow_le_3 (by omega)) (by norm_num)
         have hn_le : 2 * n ≤ K * (2 * (n / K + 1)) := by
           have := Nat.lt_div_mul_add (a := n) (b := K) (by omega)
           linarith

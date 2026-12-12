@@ -24,7 +24,7 @@ theorem hankelOut_om6_sound {h2 : SInt} {invY2 invSqrtY : Nat} {y : ℝ}
     (hisq_4 : (invSqrtY : ℝ) ≤ (B_LO : ℝ) / 4) :
     |(sTdivNat (sMulNat h2 (8 * (invY2 * invSqrtY))) (B_LO * B_LO)).toReal -
       (B_LO : ℝ) * omega6 y| ≤ 22 := by
-  exact hankelOut_om6_of_bound omega6 abs_omega6_sub_eight_hankelH2_div_le
+  exact hankelOut_om6_of_bound omega6 abs_omega6_sub_8_hankelH2_div_le
     hy16 hsq4 hh2_err hH2_abs hiy2_hi hiy2_lo hiy2_256 hisq_hi hisq_lo hisq_4
 
 theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
@@ -36,7 +36,7 @@ theorem hankelOut_om8_sound {om6 om4 : SInt} {invY2 : Nat} {y : ℝ}
     (hiy2_256 : (invY2 : ℝ) ≤ (B_LO : ℝ) / 256) :
     |(sTdivNat (sMulNat (sAdd om6 (sNeg om4)) (24 * invY2)) B_LO).toReal -
       (B_LO : ℝ) * omega8 y| ≤ 25 := by
-  exact hankelOut_om8_of_recurrence omega6 omega8 abs_omega6_le_eight_div_sq_sqrt sq_mul_omega8_eq_sub
+  exact hankelOut_om8_of_recurrence omega6 omega8 abs_omega6_le_8_div_sq_sqrt sq_mul_omega8_eq_sub
     hy16 hsq4 hom6_err hom4_err hiy2_hi hiy2_lo hiy2_256
 
 theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
@@ -65,10 +65,10 @@ theorem hankelOut_om10_sound {om8 om6 : SInt} {invY2 : Nat} {y : ℝ}
   rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
   simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom8_decay : |omega8 y| ≤ 24 / 4096 :=
-    (abs_omega8_le_twentyfour_div_cube hy4_le).trans
+    (abs_omega8_le_24_div_cube hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy3)
   have hom6_decay : |omega6 y| ≤ 8 / 1024 :=
-    (abs_omega6_le_eight_div_sq_sqrt hy4_le).trans
+    (abs_omega6_le_8_div_sq_sqrt hy4_le).trans
       (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hy2_sq_1024)
   have hdiff_abs : |(B_LO : ℝ) * (omega8 y - omega6 y)| ≤ (B_LO : ℝ) / 64 := by
     rw [abs_mul, abs_of_pos hBLO_pos]

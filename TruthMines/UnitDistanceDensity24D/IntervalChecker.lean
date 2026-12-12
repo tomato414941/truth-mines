@@ -96,17 +96,17 @@ structure RationalRadius where
 
 structure GlobalCert24D where
   bBoundNum : Nat
-  cTwentyFour : SInt
-  cTwentyTwo : SInt
-  cTwenty : SInt
-  cEighteen : SInt
-  cSixteen : SInt
-  cFourteen : SInt
-  cTwelve : SInt
-  cTen : SInt
-  cEight : SInt
-  cSix : SInt
-  cFour : SInt
+  c24 : SInt
+  c22 : SInt
+  c20 : SInt
+  c18 : SInt
+  c16 : SInt
+  c14 : SInt
+  c12 : SInt
+  c10 : SInt
+  c8 : SInt
+  c6 : SInt
+  c4 : SInt
   cBesselTwo : SInt
   zZeroScaled : Nat
   mQuadUb : Nat
@@ -200,13 +200,13 @@ def allCutsSumAt (targetIdx : Nat) : List RawPlanarCut → SInt
     sAdd (cutMatSum c.weightNum c.bs targetIdx 0 c.bs c.distIdxMat)
          (allCutsSumAt targetIdx cs)
 
-def checkRadiiAggregation (cTwentyFourScaled : SInt) (cuts : List RawPlanarCut) :
+def checkRadiiAggregation (c24Scaled : SInt) (cuts : List RawPlanarCut) :
     Nat → List RationalRadius → Bool
   | _, [] => true
   | idx, r :: rs =>
-    let base := if Nat.beq r.rNum r.rDen then cTwentyFourScaled else sZero
+    let base := if Nat.beq r.rNum r.rDen then c24Scaled else sZero
     sEq (sAdd base (allCutsSumAt (Nat.add idx 1) cuts)) r.alpha &&
-    checkRadiiAggregation cTwentyFourScaled cuts (Nat.add idx 1) rs
+    checkRadiiAggregation c24Scaled cuts (Nat.add idx 1) rs
 
 def sumAlpha : List RationalRadius → SInt
   | [] => sZero
@@ -223,19 +223,19 @@ def sumRadiiQuadUb24D : List RationalRadius → Nat
                      (Nat.mul 48 (Nat.mul r.rDen r.rDen)))
             (sumRadiiQuadUb24D rs)
 
-def calcMQuadUb24D (cJ2Mag cFourMag cSixMag cEightMag cTenMag cTwelveMag cFourteenMag cSixteenMag cEighteenMag cTwentyMag cTwentyTwoMag : Nat)
+def calcMQuadUb24D (cJ2Mag c4Mag c6Mag c8Mag c10Mag c12Mag c14Mag c16Mag c18Mag c20Mag c22Mag : Nat)
     (rads : List RationalRadius) : Nat :=
   Nat.add (cdivNat cJ2Mag 8)
-    (Nat.add (cdivNat cFourMag 8)
-      (Nat.add (cdivNat cSixMag 12)
-        (Nat.add (cdivNat cEightMag 16)
-          (Nat.add (cdivNat cTenMag 20)
-            (Nat.add (cdivNat cTwelveMag 24)
-              (Nat.add (cdivNat cFourteenMag 28)
-                (Nat.add (cdivNat cSixteenMag 32)
-                  (Nat.add (cdivNat cEighteenMag 36)
-                    (Nat.add (cdivNat cTwentyMag 40)
-                      (Nat.add (cdivNat cTwentyTwoMag 44)
+    (Nat.add (cdivNat c4Mag 8)
+      (Nat.add (cdivNat c6Mag 12)
+        (Nat.add (cdivNat c8Mag 16)
+          (Nat.add (cdivNat c10Mag 20)
+            (Nat.add (cdivNat c12Mag 24)
+              (Nat.add (cdivNat c14Mag 28)
+                (Nat.add (cdivNat c16Mag 32)
+                  (Nat.add (cdivNat c18Mag 36)
+                    (Nat.add (cdivNat c20Mag 40)
+                      (Nat.add (cdivNat c22Mag 44)
                         (sumRadiiQuadUb24D rads)))))))))))
 
 def sumRadiiTailUb24D (tTail : Nat) : List RationalRadius → Nat
@@ -257,7 +257,7 @@ def sumRadiiTailUb24D (tTail : Nat) : List RationalRadius → Nat
       else r.alpha.mag
     Nat.add term (sumRadiiTailUb24D tTail rs)
 
-def calcTailUb24D (cJ2Mag cFourMag cSixMag cEightMag cTenMag cTwelveMag cFourteenMag cSixteenMag cEighteenMag cTwentyMag cTwentyTwoMag sTail : Nat)
+def calcTailUb24D (cJ2Mag c4Mag c6Mag c8Mag c10Mag c12Mag c14Mag c16Mag c18Mag c20Mag c22Mag sTail : Nat)
     (rads : List RationalRadius) : Nat :=
   let tTail := Nat.mul sTail sTail
   let s3 := Nat.mul tTail sTail
@@ -271,44 +271,44 @@ def calcTailUb24D (cJ2Mag cFourMag cSixMag cEightMag cTenMag cTwelveMag cFourtee
   let t9 := Nat.mul t8 tTail
   let t10 := Nat.mul t9 tTail
   Nat.add (cdivNat cJ2Mag sTail)
-    (Nat.add (cdivNat (Nat.mul 2 cFourMag) s3)
-      (Nat.add (cdivNat (Nat.mul 8 cSixMag) s5)
-        (Nat.add (cdivNat (Nat.mul 24 cEightMag) t3)
-          (Nat.add (cdivNat (Nat.mul 384 cTenMag) t4)
-            (Nat.add (cdivNat (Nat.mul 3840 cTwelveMag) t5)
-              (Nat.add (cdivNat (Nat.mul 46080 cFourteenMag) t6)
-                (Nat.add (cdivNat (Nat.mul 645120 cSixteenMag) t7)
-                  (Nat.add (cdivNat (Nat.mul 10321920 cEighteenMag) t8)
-                    (Nat.add (cdivNat (Nat.mul 185794560 cTwentyMag) t9)
-                      (Nat.add (cdivNat (Nat.mul 3715891200 cTwentyTwoMag) t10)
+    (Nat.add (cdivNat (Nat.mul 2 c4Mag) s3)
+      (Nat.add (cdivNat (Nat.mul 8 c6Mag) s5)
+        (Nat.add (cdivNat (Nat.mul 24 c8Mag) t3)
+          (Nat.add (cdivNat (Nat.mul 384 c10Mag) t4)
+            (Nat.add (cdivNat (Nat.mul 3840 c12Mag) t5)
+              (Nat.add (cdivNat (Nat.mul 46080 c14Mag) t6)
+                (Nat.add (cdivNat (Nat.mul 645120 c16Mag) t7)
+                  (Nat.add (cdivNat (Nat.mul 10321920 c18Mag) t8)
+                    (Nat.add (cdivNat (Nat.mul 185794560 c20Mag) t9)
+                      (Nat.add (cdivNat (Nat.mul 3715891200 c22Mag) t10)
                         (sumRadiiTailUb24D tTail rads)))))))))))
 
 def checkGlobalCert24D (cert : GlobalCert24D) : Bool :=
-  let cTwentyFourScaled := sMulNat cert.cTwentyFour 2
-  let cTwentyTwoScaled := sMulNat cert.cTwentyTwo 2
-  let cTwentyScaled := sMulNat cert.cTwenty 2
-  let cEighteenScaled := sMulNat cert.cEighteen 2
-  let cSixteenScaled := sMulNat cert.cSixteen 2
-  let cFourteenScaled := sMulNat cert.cFourteen 2
-  let cTwelveScaled := sMulNat cert.cTwelve 2
-  let cTenScaled := sMulNat cert.cTen 2
-  let cEightScaled := sMulNat cert.cEight 2
-  let cSixScaled := sMulNat cert.cSix 2
-  let cFourScaled := sMulNat cert.cFour 2
+  let c24Scaled := sMulNat cert.c24 2
+  let c22Scaled := sMulNat cert.c22 2
+  let c20Scaled := sMulNat cert.c20 2
+  let c18Scaled := sMulNat cert.c18 2
+  let c16Scaled := sMulNat cert.c16 2
+  let c14Scaled := sMulNat cert.c14 2
+  let c12Scaled := sMulNat cert.c12 2
+  let c10Scaled := sMulNat cert.c10 2
+  let c8Scaled := sMulNat cert.c8 2
+  let c6Scaled := sMulNat cert.c6 2
+  let c4Scaled := sMulNat cert.c4 2
   let cJ2Scaled := sMulNat cert.cBesselTwo 2
   let sMag := sumAlphaMag cert.rads
   let gZero :=
     sAdd (sOfNat cert.zZeroScaled)
-      (sAdd cTwentyTwoScaled
-        (sAdd cTwentyScaled
-          (sAdd cEighteenScaled
-            (sAdd cSixteenScaled
-              (sAdd cFourteenScaled
-                (sAdd cTwelveScaled
-                  (sAdd cTenScaled
-                    (sAdd cEightScaled
-                      (sAdd cSixScaled
-                        (sAdd cFourScaled (sumAlpha cert.rads)))))))))))
+      (sAdd c22Scaled
+        (sAdd c20Scaled
+          (sAdd c18Scaled
+            (sAdd c16Scaled
+              (sAdd c14Scaled
+                (sAdd c12Scaled
+                  (sAdd c10Scaled
+                    (sAdd c8Scaled
+                      (sAdd c6Scaled
+                        (sAdd c4Scaled (sumAlpha cert.rads)))))))))))
   Nat.ble 4 cert.sTail &&
   Nat.ble (Nat.mul cert.sTail cert.sTail) T_TAIL_MAX &&
   checkAllRadii cert.rads &&
@@ -316,42 +316,42 @@ def checkGlobalCert24D (cert : GlobalCert24D) : Bool :=
   checkAllPlanarCuts cert.rads cert.cuts &&
   sEq (sAdd (sOfNat (Nat.mul 2 cert.bBoundNum)) (allCutsSumAt 0 cert.cuts))
       (sOfNat cert.zZeroScaled) &&
-  checkRadiiAggregation cTwentyFourScaled cert.cuts 0 cert.rads &&
+  checkRadiiAggregation c24Scaled cert.cuts 0 cert.rads &&
   sGeNat gZero W2_DEN &&
-  Nat.ble (calcMQuadUb24D cJ2Scaled.mag cFourScaled.mag cSixScaled.mag cEightScaled.mag
-            cTenScaled.mag cTwelveScaled.mag cFourteenScaled.mag cSixteenScaled.mag cEighteenScaled.mag
-            cTwentyScaled.mag cTwentyTwoScaled.mag cert.rads)
+  Nat.ble (calcMQuadUb24D cJ2Scaled.mag c4Scaled.mag c6Scaled.mag c8Scaled.mag
+            c10Scaled.mag c12Scaled.mag c14Scaled.mag c16Scaled.mag c18Scaled.mag
+            c20Scaled.mag c22Scaled.mag cert.rads)
           cert.mQuadUb &&
   Nat.ble cert.mQuadUb (Nat.mul 4 W2_DEN) &&
   Nat.ble (Nat.add (Nat.mul 448000 cJ2Scaled.mag)
-            (Nat.add (Nat.mul 5440 cFourScaled.mag)
-              (Nat.add (Nat.mul 2000 cSixScaled.mag)
-                (Nat.add (Nat.mul 120 cEightScaled.mag)
-                  (Nat.add (Nat.mul 70 cTenScaled.mag)
-                    (Nat.add (Nat.mul 16 cTwelveScaled.mag)
-                      (Nat.add (Nat.mul 12 cFourteenScaled.mag)
-                        (Nat.add (Nat.mul 8 cSixteenScaled.mag)
-                          (Nat.add (Nat.mul 8 cEighteenScaled.mag)
-                            (Nat.add (Nat.mul 8 cTwentyScaled.mag)
-                              (Nat.add (Nat.mul 8 cTwentyTwoScaled.mag)
+            (Nat.add (Nat.mul 5440 c4Scaled.mag)
+              (Nat.add (Nat.mul 2000 c6Scaled.mag)
+                (Nat.add (Nat.mul 120 c8Scaled.mag)
+                  (Nat.add (Nat.mul 70 c10Scaled.mag)
+                    (Nat.add (Nat.mul 16 c12Scaled.mag)
+                      (Nat.add (Nat.mul 12 c14Scaled.mag)
+                        (Nat.add (Nat.mul 8 c16Scaled.mag)
+                          (Nat.add (Nat.mul 8 c18Scaled.mag)
+                            (Nat.add (Nat.mul 8 c20Scaled.mag)
+                              (Nat.add (Nat.mul 8 c22Scaled.mag)
                                        (Nat.mul 8 sMag))))))))))))
           cert.errG &&
   Nat.ble (Nat.add (Nat.mul 345600000 cJ2Scaled.mag)
-            (Nat.add (Nat.mul 896000 cFourScaled.mag)
-              (Nat.add (Nat.mul 29760 cSixScaled.mag)
-                (Nat.add (Nat.mul 12720 cEightScaled.mag)
-                  (Nat.add (Nat.mul 1520 cTenScaled.mag)
-                    (Nat.add (Nat.mul 860 cTwelveScaled.mag)
-                      (Nat.add (Nat.mul 336 cFourteenScaled.mag)
-                        (Nat.add (Nat.mul 280 cSixteenScaled.mag)
-                          (Nat.add (Nat.mul 256 cEighteenScaled.mag)
-                            (Nat.add (Nat.mul 288 cTwentyScaled.mag)
-                              (Nat.add (Nat.mul 320 cTwentyTwoScaled.mag)
+            (Nat.add (Nat.mul 896000 c4Scaled.mag)
+              (Nat.add (Nat.mul 29760 c6Scaled.mag)
+                (Nat.add (Nat.mul 12720 c8Scaled.mag)
+                  (Nat.add (Nat.mul 1520 c10Scaled.mag)
+                    (Nat.add (Nat.mul 860 c12Scaled.mag)
+                      (Nat.add (Nat.mul 336 c14Scaled.mag)
+                        (Nat.add (Nat.mul 280 c16Scaled.mag)
+                          (Nat.add (Nat.mul 256 c18Scaled.mag)
+                            (Nat.add (Nat.mul 288 c20Scaled.mag)
+                              (Nat.add (Nat.mul 320 c22Scaled.mag)
                                        (Nat.mul 352 sMag))))))))))))
           cert.errL &&
-  Nat.ble (calcTailUb24D cJ2Scaled.mag cFourScaled.mag cSixScaled.mag cEightScaled.mag
-            cTenScaled.mag cTwelveScaled.mag cFourteenScaled.mag cSixteenScaled.mag cEighteenScaled.mag
-            cTwentyScaled.mag cTwentyTwoScaled.mag cert.sTail cert.rads)
+  Nat.ble (calcTailUb24D cJ2Scaled.mag c4Scaled.mag c6Scaled.mag c8Scaled.mag
+            c10Scaled.mag c12Scaled.mag c14Scaled.mag c16Scaled.mag c18Scaled.mag
+            c20Scaled.mag c22Scaled.mag cert.sTail cert.rads)
           cert.zZeroScaled
 
 /-! ### Bessel & Spherical Profile Fixed-Point Evaluators at Scale `B_EVAL = 2^40` -/
@@ -501,73 +501,73 @@ def checkMidpointWith24D
       unitFn t0Num
     if !uOk then false else
     let cJ2Scaled := sMulNat cert.cBesselTwo 2
-    let cFourScaled := sMulNat cert.cFour 2
-    let cSixScaled := sMulNat cert.cSix 2
-    let cEightScaled := sMulNat cert.cEight 2
-    let cTenScaled := sMulNat cert.cTen 2
-    let cTwelveScaled := sMulNat cert.cTwelve 2
-    let cFourteenScaled := sMulNat cert.cFourteen 2
-    let cSixteenScaled := sMulNat cert.cSixteen 2
-    let cEighteenScaled := sMulNat cert.cEighteen 2
-    let cTwentyScaled := sMulNat cert.cTwenty 2
-    let cTwentyTwoScaled := sMulNat cert.cTwentyTwo 2
+    let c4Scaled := sMulNat cert.c4 2
+    let c6Scaled := sMulNat cert.c6 2
+    let c8Scaled := sMulNat cert.c8 2
+    let c10Scaled := sMulNat cert.c10 2
+    let c12Scaled := sMulNat cert.c12 2
+    let c14Scaled := sMulNat cert.c14 2
+    let c16Scaled := sMulNat cert.c16 2
+    let c18Scaled := sMulNat cert.c18 2
+    let c20Scaled := sMulNat cert.c20 2
+    let c22Scaled := sMulNat cert.c22 2
     let gInit := sAdd (sOfNat (Nat.mul cert.zZeroScaled B_EVAL))
                    (sAdd (sMul cJ2Scaled j2Val)
-                     (sAdd (sMul cFourScaled om4Val)
-                       (sAdd (sMul cSixScaled om6Val)
-                         (sAdd (sMul cEightScaled om8Val)
-                           (sAdd (sMul cTenScaled om10Val)
-                             (sAdd (sMul cTwelveScaled om12Val)
-                               (sAdd (sMul cFourteenScaled om14Val)
-                                 (sAdd (sMul cSixteenScaled om16Val)
-                                   (sAdd (sMul cEighteenScaled om18Val)
-                                     (sAdd (sMul cTwentyScaled om20Val)
-                                           (sMul cTwentyTwoScaled om22Val)))))))))))
+                     (sAdd (sMul c4Scaled om4Val)
+                       (sAdd (sMul c6Scaled om6Val)
+                         (sAdd (sMul c8Scaled om8Val)
+                           (sAdd (sMul c10Scaled om10Val)
+                             (sAdd (sMul c12Scaled om12Val)
+                               (sAdd (sMul c14Scaled om14Val)
+                                 (sAdd (sMul c16Scaled om16Val)
+                                   (sAdd (sMul c18Scaled om18Val)
+                                     (sAdd (sMul c20Scaled om20Val)
+                                           (sMul c22Scaled om22Val)))))))))))
     let tj1 := sTdivNat (sMulNat j1Val t0Num) T_GRID
     let lJ2 := sAdd tj1 (sNeg (sMulNat j2Val 2))
     let lInit := sAdd (sMul cJ2Scaled lJ2)
-                   (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-                     (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4Val (sNeg om6Val)))
-                       (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6Val (sNeg om8Val)))
-                         (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8Val (sNeg om10Val)))
-                           (sAdd (sMul (sMulNat cTwelveScaled 10) (sAdd om10Val (sNeg om12Val)))
-                             (sAdd (sMul (sMulNat cFourteenScaled 12) (sAdd om12Val (sNeg om14Val)))
-                               (sAdd (sMul (sMulNat cSixteenScaled 14) (sAdd om14Val (sNeg om16Val)))
-                                 (sAdd (sMul (sMulNat cEighteenScaled 16) (sAdd om16Val (sNeg om18Val)))
-                                   (sAdd (sMul (sMulNat cTwentyScaled 18) (sAdd om18Val (sNeg om20Val)))
-                                         (sMul (sMulNat cTwentyTwoScaled 20) (sAdd om20Val (sNeg om22Val))))))))))))
+                   (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+                     (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4Val (sNeg om6Val)))
+                       (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6Val (sNeg om8Val)))
+                         (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8Val (sNeg om10Val)))
+                           (sAdd (sMul (sMulNat c12Scaled 10) (sAdd om10Val (sNeg om12Val)))
+                             (sAdd (sMul (sMulNat c14Scaled 12) (sAdd om12Val (sNeg om14Val)))
+                               (sAdd (sMul (sMulNat c16Scaled 14) (sAdd om14Val (sNeg om16Val)))
+                                 (sAdd (sMul (sMulNat c18Scaled 16) (sAdd om16Val (sNeg om18Val)))
+                                   (sAdd (sMul (sMulNat c20Scaled 18) (sAdd om18Val (sNeg om20Val)))
+                                         (sMul (sMulNat c22Scaled 20) (sAdd om20Val (sNeg om22Val))))))))))))
     let j2Curv :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
         cdivNat (Nat.mul 5 cJ2Scaled.mag) (Nat.mul 8 sLo)
       else cdivNat cJ2Scaled.mag 2
     let om4Curv :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-        cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+        cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
                 (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-      else cdivNat cFourScaled.mag 8
+      else cdivNat c4Scaled.mag 8
     let initConst :=
       Nat.add j2Curv
         (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0
-         else Nat.add (cdivNat cSixScaled.mag 4)
-                (Nat.add (cdivNat cEightScaled.mag 4)
-                  (Nat.add (cdivNat cTenScaled.mag 4)
-                    (Nat.add (cdivNat cTwelveScaled.mag 4)
-                      (Nat.add (cdivNat cFourteenScaled.mag 4)
-                        (Nat.add (cdivNat cSixteenScaled.mag 4)
-                          (Nat.add (cdivNat cEighteenScaled.mag 4)
-                            (Nat.add (cdivNat cTwentyScaled.mag 4)
-                                     (cdivNat cTwentyTwoScaled.mag 4)))))))))
+         else Nat.add (cdivNat c6Scaled.mag 4)
+                (Nat.add (cdivNat c8Scaled.mag 4)
+                  (Nat.add (cdivNat c10Scaled.mag 4)
+                    (Nat.add (cdivNat c12Scaled.mag 4)
+                      (Nat.add (cdivNat c14Scaled.mag 4)
+                        (Nat.add (cdivNat c16Scaled.mag 4)
+                          (Nat.add (cdivNat c18Scaled.mag 4)
+                            (Nat.add (cdivNat c20Scaled.mag 4)
+                                     (cdivNat c22Scaled.mag 4)))))))))
     let initDecay :=
       if Nat.ble (Nat.mul 16 T_GRID) tLoNum then
-        Nat.add (Nat.mul 2 cSixScaled.mag)
-          (Nat.add cEightScaled.mag
-            (Nat.add cTenScaled.mag
-              (Nat.add cTwelveScaled.mag
-                (Nat.add (Nat.mul 2 cFourteenScaled.mag)
-                  (Nat.add (Nat.mul 2 cSixteenScaled.mag)
-                    (Nat.add (Nat.mul 2 cEighteenScaled.mag)
-                      (Nat.add (Nat.mul 2 cTwentyScaled.mag)
-                               (Nat.mul 3 cTwentyTwoScaled.mag))))))))
+        Nat.add (Nat.mul 2 c6Scaled.mag)
+          (Nat.add c8Scaled.mag
+            (Nat.add c10Scaled.mag
+              (Nat.add c12Scaled.mag
+                (Nat.add (Nat.mul 2 c14Scaled.mag)
+                  (Nat.add (Nat.mul 2 c16Scaled.mag)
+                    (Nat.add (Nat.mul 2 c18Scaled.mag)
+                      (Nat.add (Nat.mul 2 c20Scaled.mag)
+                               (Nat.mul 3 c22Scaled.mag))))))))
       else 0
     let (radsOk, gApp, lApp, constCurv, decayCurv) :=
       accumFn t0Num tLoNum cert.rads gInit lInit initConst initDecay

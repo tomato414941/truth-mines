@@ -20,7 +20,7 @@ $$m_1(\mathbb{R}^{12}) \le \frac{1413}{4000000} = 0.00035325 < \frac{1}{2830} \a
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
    Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 12$, including the explicit $8^{12}$-color proper Borel grid coloring (`boxColorCoord 4`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{12}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
-2. **Twelve-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`SphericalProfiles.lean`, `SphericalTwelveProfile.lean`, `RotationalAverage.lean`)**:
+2. **Twelve-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical12DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_{12}(x) = J_0(x) + \frac{5}{3} J_2(x) + \frac{20}{21} J_4(x) + \frac{5}{14} J_6(x) + \frac{5}{63} J_8(x) + \frac{1}{126} J_{10}(x) = \frac{256}{63\pi} \int_0^\pi \cos(x \cos\theta) \sin^{10}\theta\,d\theta = \frac{3840 J_5(x)}{x^5},$$
    establishes its alternating power series remainder, pure rational quintic decay $|\Omega_{12}(x)| \le 3840 / x^5$, exact Bessel recurrence $x^2 \Omega_{12}(x) = 80(\Omega_{10}(x) - \Omega_8(x))$, global and $[16, \infty)$ decaying second-derivative Taylor bounds ($|\Omega_{12}''(x)| \le 1/2$ globally and $|\Omega_{12}''(x)| \le 2 / x^2$ on $[16, \infty)$), and proves $O(12)$ two-plane rotational averaging on `rotDomain` via Householder reflections on $S^{11}$.

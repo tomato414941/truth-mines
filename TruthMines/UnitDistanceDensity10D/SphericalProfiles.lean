@@ -173,7 +173,7 @@ theorem besselJ_zero_eq_sphericalOmega : besselJ 0 = sphericalOmega 2 := by
   simp only [Nat.mul_zero, pow_zero, mul_one] at h
   simp [sphericalOmega, wallisIntegral_zero, h, besselJ]
 
-theorem sq_mul_omega6_eq_eight_besselJ_two (x : ℝ) :
+theorem sq_mul_omega6_eq_8_besselJ_2 (x : ℝ) :
     x ^ 2 * omega6 x = 8 * besselJ 2 x := by
   have r0 := mul_besselJ_add_eq 0 x
   have r1 := mul_besselJ_add_eq 1 x
@@ -188,7 +188,7 @@ theorem sq_mul_omega6_eq_eight_besselJ_two (x : ℝ) :
 theorem omega6_eq_sphericalOmega : omega6 = sphericalOmega 6 := by
   apply eq_sphericalOmega_add_two (by decide : 4 ≤ 4) omega6_zero
   intro x
-  rw [sq_mul_omega6_eq_eight_besselJ_two]
+  rw [sq_mul_omega6_eq_8_besselJ_2]
   norm_num
   rw [← omega4_eq_sphericalOmega, ← besselJ_zero_eq_sphericalOmega,
     omega4_eq_besselJ_zero_add_two]
@@ -225,7 +225,7 @@ theorem continuous_omega8 : Continuous omega8 := by
   rw [omega8_eq_sphericalOmega]
   exact continuous_sphericalOmega 8
 
-theorem wallisIntegral_four : wallisIntegral 4 = 3 * Real.pi / 8 := by
+theorem wallisIntegral_4 : wallisIntegral 4 = 3 * Real.pi / 8 := by
   have h := integral_sin_pow_two_mul 2
   norm_num [Nat.factorial] at h
   unfold wallisIntegral
@@ -240,9 +240,9 @@ theorem omega6_eq_integral (x : ℝ) :
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 4 := by
   rw [omega6_eq_sphericalOmega]
   unfold sphericalOmega
-  norm_num [wallisIntegral_four]
+  norm_num [wallisIntegral_4]
 
-theorem wallisIntegral_six : wallisIntegral 6 = 5 * Real.pi / 16 := by
+theorem wallisIntegral_6 : wallisIntegral 6 = 5 * Real.pi / 16 := by
   have h := integral_sin_pow_two_mul 3
   norm_num [Nat.factorial] at h
   unfold wallisIntegral
@@ -257,7 +257,7 @@ theorem omega8_eq_integral (x : ℝ) :
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 6 := by
   rw [omega8_eq_sphericalOmega]
   unfold sphericalOmega
-  norm_num [wallisIntegral_six]
+  norm_num [wallisIntegral_6]
 
 theorem omega6_neg (x : ℝ) : omega6 (-x) = omega6 x := by
   rw [omega6_eq_sphericalOmega]
@@ -277,7 +277,7 @@ theorem abs_omega8_le_one (x : ℝ) : |omega8 x| ≤ 1 := by
 
 /-! ## Section 3: Exact Bessel Identities & Radial Scale-Derivative Ladder -/
 
-theorem cube_mul_omega8_eq_fortyeight_besselJ_three (x : ℝ) :
+theorem cube_mul_omega8_eq_48_besselJ_3 (x : ℝ) :
     x ^ 3 * omega8 x = 48 * besselJ 3 x := by
   have hsq := sq_mul_omega8_eq_sub x
   have r0 := mul_besselJ_add_eq 0 x
@@ -381,7 +381,7 @@ theorem sq_mul_omega6Deriv2_eq (x : ℝ) :
   rw [← omega6Deriv2_eq_sphericalOmegaDeriv2, ← omega6Deriv_eq_sphericalOmegaDeriv,
     ← omega6_eq_sphericalOmega] at h
   norm_num at h
-  linear_combination x * h - 5 * mul_omega6Deriv_eq x - sq_mul_omega6_eq_eight_besselJ_two x
+  linear_combination x * h - 5 * mul_omega6Deriv_eq x - sq_mul_omega6_eq_8_besselJ_2 x
 
 theorem sq_mul_omega8Deriv2_eq (x : ℝ) :
     x ^ 2 * omega8Deriv2 x = 24 * omega4 x - 66 * omega6 x + 42 * omega8 x := by
@@ -393,22 +393,22 @@ theorem sq_mul_omega8Deriv2_eq (x : ℝ) :
 
 /-! ## Section 4: Alternating Power Series & Remainder Envelopes for `omega6` and `omega8` -/
 
-theorem integral_cos_pow_two_mul_mul_sin_pow_four (m : ℕ) :
+theorem integral_cos_pow_2_mul_mul_sin_pow_4 (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 4) =
       (3 * Real.pi / 4) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 2).factorial : ℝ))) := by
   have h := wallisCosMoment_even 2 m
-  norm_num [show Nat.factorial 2 = 2 by decide, wallisIntegral_four] at h
+  norm_num [show Nat.factorial 2 = 2 by decide, wallisIntegral_4] at h
   unfold wallisCosMoment at h
   rw [h]
   ring
 
-theorem integral_cos_pow_two_mul_mul_sin_pow_six (m : ℕ) :
+theorem integral_cos_pow_2_mul_mul_sin_pow_6 (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 6) =
       (15 * Real.pi / 8) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 3).factorial : ℝ))) := by
   have h := wallisCosMoment_even 3 m
-  norm_num [show Nat.factorial 3 = 6 by decide, wallisIntegral_six] at h
+  norm_num [show Nat.factorial 3 = 6 by decide, wallisIntegral_6] at h
   unfold wallisCosMoment at h
   rw [h]
   ring
@@ -477,7 +477,7 @@ theorem omega8_quadratic_quartic_bounds (x : ℝ) :
   exact ⟨by linarith, by linarith⟩
 
 /-- One-term quadratic lower bound `1 - x² / 16 ≤ Ω₈(x)` valid for all `x ∈ ℝ` (`M = 1` case). -/
-theorem one_sub_sq_div_sixteen_le_omega8 (x : ℝ) :
+theorem one_sub_sq_div_16_le_omega8 (x : ℝ) :
     1 - x ^ 2 / 16 ≤ omega8 x := by
   have h := abs_omega8_sub_series_le 1 x
   have hser : omega8Series 1 x = 1 := by
@@ -490,13 +490,13 @@ theorem one_sub_sq_div_sixteen_le_omega8 (x : ℝ) :
 
 /-! ## Section 5: Pohlke `[4, ∞)` Tail Envelopes and Hankel `M = 3` `[16, ∞)` Bounds -/
 
-theorem abs_omega6_le_eight_div_sq_sqrt {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega6_le_8_div_sq_sqrt {x : ℝ} (hx : 4 ≤ x) :
     |omega6 x| ≤ 8 / (x ^ 2 * Real.sqrt x) := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hsq_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx_pos
   have heq : omega6 x = 8 * besselJ 2 x / x ^ 2 := by
-    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_eight_besselJ_two]
+    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_8_besselJ_2]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 8), abs_of_pos hx2_pos]
   calc 8 * |besselJ 2 x| / x ^ 2
     _ ≤ 8 * (1 / Real.sqrt x) / x ^ 2 :=
@@ -505,13 +505,13 @@ theorem abs_omega6_le_eight_div_sq_sqrt {x : ℝ} (hx : 4 ≤ x) :
           hx2_pos.le
     _ = 8 / (x ^ 2 * Real.sqrt x) := by field_simp [hx2_pos.ne', hsq_pos.ne']
 
-theorem abs_omega8_le_fortyeight_div_cube_sqrt {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega8_le_48_div_cube_sqrt {x : ℝ} (hx : 4 ≤ x) :
     |omega8 x| ≤ 48 / (x ^ 3 * Real.sqrt x) := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx3_pos : 0 < x ^ 3 := pow_pos hx_pos 3
   have hsq_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx_pos
   have heq : omega8 x = 48 * besselJ 3 x / x ^ 3 := by
-    rw [eq_div_iff hx3_pos.ne', mul_comm, cube_mul_omega8_eq_fortyeight_besselJ_three]
+    rw [eq_div_iff hx3_pos.ne', mul_comm, cube_mul_omega8_eq_48_besselJ_3]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 48), abs_of_pos hx3_pos]
   calc 48 * |besselJ 3 x| / x ^ 3
     _ ≤ 48 * (1 / Real.sqrt x) / x ^ 3 :=
@@ -521,7 +521,7 @@ theorem abs_omega8_le_fortyeight_div_cube_sqrt {x : ℝ} (hx : 4 ≤ x) :
     _ = 48 / (x ^ 3 * Real.sqrt x) := by field_simp [hx3_pos.ne', hsq_pos.ne']
 
 /-- Rational cube tail bound `|Ω₈(x)| ≤ 24 / x³` for `x ≥ 4` (since `√x ≥ 2`). -/
-theorem abs_omega8_le_twentyfour_div_cube {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega8_le_24_div_cube {x : ℝ} (hx : 4 ≤ x) :
     |omega8 x| ≤ 24 / x ^ 3 := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx3_pos : 0 < x ^ 3 := pow_pos hx_pos 3
@@ -529,7 +529,7 @@ theorem abs_omega8_le_twentyfour_div_cube {x : ℝ} (hx : 4 ≤ x) :
     calc (2 : ℝ) = Real.sqrt 4 := by
           rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       _ ≤ Real.sqrt x := Real.sqrt_le_sqrt hx
-  refine (abs_omega8_le_fortyeight_div_cube_sqrt hx).trans ?_
+  refine (abs_omega8_le_48_div_cube_sqrt hx).trans ?_
   have hden : 2 * x ^ 3 ≤ x ^ 3 * Real.sqrt x := by nlinarith
   calc 48 / (x ^ 3 * Real.sqrt x)
     _ ≤ 48 / (2 * x ^ 3) := div_le_div_of_nonneg_left (by norm_num) (by positivity) hden
@@ -537,14 +537,14 @@ theorem abs_omega8_le_twentyfour_div_cube {x : ℝ} (hx : 4 ≤ x) :
 
 /-- **Hankel `M = 3` WKB Bound for `Ω₆` on `[16, ∞)`**:
 `|Ω₆(x) - 8 * hankelH2 x / (x² √x)| ≤ 8 / (5000000 * x² * √x)`. -/
-theorem abs_omega6_sub_eight_hankelH2_div_le {x : ℝ} (hx : 16 ≤ x) :
+theorem abs_omega6_sub_8_hankelH2_div_le {x : ℝ} (hx : 16 ≤ x) :
     |omega6 x - 8 * hankelH2 x / (x ^ 2 * Real.sqrt x)| ≤
       8 / (5000000 * x ^ 2 * Real.sqrt x) := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hsq_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx_pos
   have heq : omega6 x = 8 * besselJ 2 x / x ^ 2 := by
-    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_eight_besselJ_two]
+    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_8_besselJ_2]
   have hrew : omega6 x - 8 * hankelH2 x / (x ^ 2 * Real.sqrt x) =
       8 * (Real.sqrt x * besselJ 2 x - hankelH2 x) / (x ^ 2 * Real.sqrt x) := by
     rw [heq]
@@ -579,7 +579,7 @@ theorem abs_omega8_sub_hankel_div_le {x : ℝ} (hx : 16 ≤ x) :
     field_simp [hx_pos.ne', hx2_pos.ne', hx3_pos.ne', hsq_pos.ne']
     ring
   rw [hsplit]
-  have h1 := abs_omega6_sub_eight_hankelH2_div_le hx
+  have h1 := abs_omega6_sub_8_hankelH2_div_le hx
   have h2 := abs_omega4_sub_two_hankelH1_div_le hx
   have h24_nn : 0 ≤ 24 / x ^ 2 := by positivity
   calc |(24 / x ^ 2) * (omega6 x - 8 * hankelH2 x / (x ^ 2 * Real.sqrt x)) -
@@ -653,7 +653,7 @@ theorem abs_omega6Deriv2_le_decay {x : ℝ} (hx : 4 ≤ x) :
     calc 2 / (x * Real.sqrt x) ≤ 2 / 8 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 4 := by norm_num
   have hom6 : |omega6 x| ≤ 1 / 4 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx).trans ?_
     have hx2_ge : (16 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (32 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 32 :=
@@ -680,14 +680,14 @@ theorem abs_omega8Deriv2_le_decay {x : ℝ} (hx : 4 ≤ x) :
     calc 2 / (x * Real.sqrt x) ≤ 2 / 8 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 4 := by norm_num
   have hom6 : |omega6 x| ≤ 1 / 4 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx).trans ?_
     have hx2_ge : (16 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (32 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 32 :=
           div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 4 := by norm_num
   have hom8 : |omega8 x| ≤ 3 / 8 := by
-    refine (abs_omega8_le_twentyfour_div_cube hx).trans ?_
+    refine (abs_omega8_le_24_div_cube hx).trans ?_
     have : (64 : ℝ) ≤ x ^ 3 := by nlinarith
     calc 24 / x ^ 3 ≤ 24 / 64 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 3 / 8 := by norm_num
@@ -716,7 +716,7 @@ theorem abs_omega6Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
     calc 2 / (x * Real.sqrt x) ≤ 2 / 64 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 32 := by norm_num
   have hom6 : |omega6 x| ≤ 1 / 128 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx4).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (1024 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 1024 :=
@@ -745,14 +745,14 @@ theorem abs_omega8Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
     calc 2 / (x * Real.sqrt x) ≤ 2 / 64 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 32 := by norm_num
   have hom6 : |omega6 x| ≤ 1 / 128 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx4).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (1024 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 1024 :=
           div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 128 := by norm_num
   have hom8 : |omega8 x| ≤ 3 / 512 := by
-    refine (abs_omega8_le_twentyfour_div_cube hx4).trans ?_
+    refine (abs_omega8_le_24_div_cube hx4).trans ?_
     have : (4096 : ℝ) ≤ x ^ 3 := by nlinarith
     calc 24 / x ^ 3 ≤ 24 / 4096 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 3 / 512 := by norm_num
@@ -1082,7 +1082,7 @@ theorem continuous_omega10 : Continuous omega10 := by
   rw [omega10_eq_sphericalOmega]
   exact continuous_sphericalOmega 10
 
-theorem wallisIntegral_eight : wallisIntegral 8 = 35 * Real.pi / 128 := by
+theorem wallisIntegral_8 : wallisIntegral 8 = 35 * Real.pi / 128 := by
   have h := integral_sin_pow_two_mul 4
   norm_num [Nat.factorial] at h
   unfold wallisIntegral
@@ -1097,7 +1097,7 @@ theorem omega10_eq_integral (x : ℝ) :
         Real.cos (x * Real.cos θ) * (Real.sin θ) ^ 8 := by
   rw [omega10_eq_sphericalOmega]
   unfold sphericalOmega
-  norm_num [wallisIntegral_eight]
+  norm_num [wallisIntegral_8]
 
 theorem omega10_neg (x : ℝ) : omega10 (-x) = omega10 x := by
   rw [omega10_eq_sphericalOmega]
@@ -1107,10 +1107,10 @@ theorem abs_omega10_le_one (x : ℝ) : |omega10 x| ≤ 1 := by
   rw [omega10_eq_sphericalOmega]
   exact abs_sphericalOmega_le_one 10 x
 
-theorem abs_besselJ_two_le_sq_div_eight (x : ℝ) :
+theorem abs_besselJ_2_le_sq_div_8 (x : ℝ) :
     |besselJ 2 x| ≤ x ^ 2 / 8 := by
   have heq : besselJ 2 x = (x ^ 2 / 8) * omega6 x := by
-    linarith [sq_mul_omega6_eq_eight_besselJ_two x]
+    linarith [sq_mul_omega6_eq_8_besselJ_2 x]
   rw [heq, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ x ^ 2 / 8)]
   exact mul_le_of_le_one_right (by positivity) (abs_omega6_le_one x)
 
@@ -1135,15 +1135,15 @@ theorem hasDerivAt_omega4_scale_besselJ0 (t : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
   have hnum : -2 * besselJ 2 (ρ * t) = 2 * (besselJ 0 (ρ * t) - omega4 (ρ * t)) := by linarith
   rw [hnum]
 
-theorem pow_four_mul_omega10_eq_besselJ_four (x : ℝ) :
+theorem pow_4_mul_omega10_eq_besselJ_4 (x : ℝ) :
     x ^ 4 * omega10 x = 384 * besselJ 4 x := by
   by_cases hx : x = 0
   · subst hx
     simp [besselJ_succ_at_zero 3]
   · apply mul_left_cancel₀ (pow_ne_zero 2 hx)
     have h10 := sq_mul_omega10_eq_sub x
-    have h8 := cube_mul_omega8_eq_fortyeight_besselJ_three x
-    have h6 := sq_mul_omega6_eq_eight_besselJ_two x
+    have h8 := cube_mul_omega8_eq_48_besselJ_3 x
+    have h6 := sq_mul_omega6_eq_8_besselJ_2 x
     have r2 := mul_besselJ_add_eq 2 x
     push_cast at r2
     calc x ^ 2 * (x ^ 4 * omega10 x)
@@ -1211,12 +1211,12 @@ theorem sq_mul_omega10Deriv2_eq (x : ℝ) :
   norm_num at h
   linear_combination x * h - 9 * mul_omega10Deriv_eq x - sq_mul_omega10_eq_sub x
 
-theorem integral_cos_pow_two_mul_mul_sin_pow_eight (m : ℕ) :
+theorem integral_cos_pow_2_mul_mul_sin_pow_8 (m : ℕ) :
     (∫ θ in (0 : ℝ)..Real.pi, (Real.cos θ) ^ (2 * m) * (Real.sin θ) ^ 8) =
       (105 * Real.pi / 16) * ((2 * m).factorial : ℝ) /
         (4 ^ m * ((m.factorial : ℝ) * ((m + 4).factorial : ℝ))) := by
   have h := wallisCosMoment_even 4 m
-  norm_num [show Nat.factorial 4 = 24 by decide, wallisIntegral_eight] at h
+  norm_num [show Nat.factorial 4 = 24 by decide, wallisIntegral_8] at h
   unfold wallisCosMoment at h
   rw [h]
   ring
@@ -1262,7 +1262,7 @@ theorem abs_omega10_sub_one_le (x : ℝ) : |omega10 x - 1| ≤ x ^ 2 / 20 := by
       x ^ 2 / 20 := by norm_num [Nat.factorial]; ring
   rwa [hser, hrem] at h
 
-theorem one_sub_sq_div_twenty_le_omega10 (x : ℝ) : 1 - x ^ 2 / 20 ≤ omega10 x := by
+theorem one_sub_sq_div_20_le_omega10 (x : ℝ) : 1 - x ^ 2 / 20 ≤ omega10 x := by
   have h := abs_le.mp (abs_omega10_sub_one_le x)
   linarith
 
@@ -1279,12 +1279,12 @@ theorem omega10_quadratic_quartic_bounds (x : ℝ) :
   exact ⟨by linarith, by linarith⟩
 
 /-- Pure rational quartic tail bound `|Ω₁₀(x)| ≤ 384 / x⁴` for all `x ≥ 4` (in fact all `x ≠ 0`). -/
-theorem abs_omega10_le_div_pow_four {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega10_le_div_pow_4 {x : ℝ} (hx : 4 ≤ x) :
     |omega10 x| ≤ 384 / x ^ 4 := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx4_pos : 0 < x ^ 4 := pow_pos hx_pos 4
   have heq : omega10 x = 384 * besselJ 4 x / x ^ 4 := by
-    rw [eq_div_iff hx4_pos.ne', mul_comm, pow_four_mul_omega10_eq_besselJ_four]
+    rw [eq_div_iff hx4_pos.ne', mul_comm, pow_4_mul_omega10_eq_besselJ_4]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 384), abs_of_pos hx4_pos]
   calc 384 * |besselJ 4 x| / x ^ 4
     _ ≤ 384 * 1 / x ^ 4 :=
@@ -1308,19 +1308,19 @@ theorem abs_omega10Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
           rw [show (16 : ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
       _ ≤ Real.sqrt x := Real.sqrt_le_sqrt hx
   have hom6 : |omega6 x| ≤ 1 / 128 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx4).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (1024 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 1024 :=
           div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 128 := by norm_num
   have hom8 : |omega8 x| ≤ 3 / 512 := by
-    refine (abs_omega8_le_twentyfour_div_cube hx4).trans ?_
+    refine (abs_omega8_le_24_div_cube hx4).trans ?_
     have : (4096 : ℝ) ≤ x ^ 3 := by nlinarith
     calc 24 / x ^ 3 ≤ 24 / 4096 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 3 / 512 := by norm_num
   have hom10 : |omega10 x| ≤ 3 / 512 := by
-    refine (abs_omega10_le_div_pow_four hx4).trans ?_
+    refine (abs_omega10_le_div_pow_4 hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (65536 : ℝ) ≤ x ^ 4 := by nlinarith
     calc 384 / x ^ 4 ≤ 384 / 65536 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this

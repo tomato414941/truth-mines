@@ -124,7 +124,7 @@ def capTheta10 (θ : ℝ) : ℝ :=
 theorem capTheta10_eq_sphericalCapTheta : capTheta10 = sphericalCapTheta 8 := by
   funext θ
   unfold capTheta10 sphericalCapTheta
-  rw [wallisIntegral_eight, integral_sin_pow_add_two 6 θ, integral_sin_pow_add_two 4 θ,
+  rw [wallisIntegral_8, integral_sin_pow_add_two 6 θ, integral_sin_pow_add_two 4 θ,
     integral_sin_pow_add_two 2 θ, integral_sin_pow_add_two 0 θ]
   norm_num
   ring
@@ -133,7 +133,7 @@ theorem hasDerivAt_capTheta10 (θ : ℝ) :
     HasDerivAt capTheta10 ((128 / (35 * Real.pi)) * (Real.sin θ) ^ 8) θ := by
   rw [capTheta10_eq_sphericalCapTheta]
   refine (SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 8 θ).congr_deriv ?_
-  rw [wallisIntegral_eight]
+  rw [wallisIntegral_8]
   ring
 
 /-- Antiderivative of `sin^10` vanishing at zero. -/
@@ -145,7 +145,7 @@ theorem hasDerivAt_sinPow10Prim (θ : ℝ) :
   have h : sinPow10Prim = fun t => ∫ u in (0 : ℝ)..t, (Real.sin u) ^ 10 := by
     funext t
     unfold sinPow10Prim
-    rw [capTheta10_eq_sphericalCapTheta, sphericalCapTheta, wallisIntegral_eight,
+    rw [capTheta10_eq_sphericalCapTheta, sphericalCapTheta, wallisIntegral_8,
       integral_sin_pow_add_two 8 t]
     norm_num
     field_simp [Real.pi_ne_zero]
@@ -179,7 +179,7 @@ theorem volume_closedBall_10_1 :
       ENNReal.ofReal (63 * Real.pi / 256) * volume (Metric.ball (0 : Space9) 1) := by
   have h := SphericalRotationalAverage.volume_closedBall_succ_succ 8
   have hw : wallisIntegral (8 + 2) = 63 * Real.pi / 256 := by
-    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_eight]
+    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_8]
     norm_num
     ring
   rw [hw] at h

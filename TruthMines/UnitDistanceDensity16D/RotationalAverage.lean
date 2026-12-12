@@ -1,6 +1,6 @@
 import TruthMines.Core.SphericalRotationalAverage
 import TruthMines.UnitDistanceDensity16D.Defs
-import TruthMines.UnitDistanceDensity16D.SphericalSixteenProfile
+import TruthMines.UnitDistanceDensity16D.Spherical16DProfile
 
 /-!
 # Rotational averaging in dimension 16
@@ -126,7 +126,7 @@ def capTheta16 (θ : ℝ) : ℝ :=
 theorem capTheta16_eq_sphericalCapTheta : capTheta16 = sphericalCapTheta 14 := by
   funext θ
   unfold capTheta16 sphericalCapTheta
-  rw [wallisIntegral_fourteen, integral_sin_pow_add_two 12 θ, integral_sin_pow_add_two 10 θ,
+  rw [wallisIntegral_14, integral_sin_pow_add_two 12 θ, integral_sin_pow_add_two 10 θ,
     integral_sin_pow_add_two 8 θ, integral_sin_pow_add_two 6 θ,
     integral_sin_pow_add_two 4 θ, integral_sin_pow_add_two 2 θ,
     integral_sin_pow_add_two 0 θ]
@@ -137,7 +137,7 @@ theorem hasDerivAt_capTheta16 (θ : ℝ) :
     HasDerivAt capTheta16 ((2048 / (429 * Real.pi)) * (Real.sin θ) ^ 14) θ := by
   rw [capTheta16_eq_sphericalCapTheta]
   refine (SphericalRotationalAverage.hasDerivAt_sphericalCapTheta 14 θ).congr_deriv ?_
-  rw [wallisIntegral_fourteen]
+  rw [wallisIntegral_14]
   ring
 
 /-- Antiderivative of `sin^16` vanishing at zero. -/
@@ -149,7 +149,7 @@ theorem hasDerivAt_sinPow16Prim (θ : ℝ) :
   have h : sinPow16Prim = fun t => ∫ u in (0 : ℝ)..t, (Real.sin u) ^ 16 := by
     funext t
     unfold sinPow16Prim
-    rw [capTheta16_eq_sphericalCapTheta, sphericalCapTheta, wallisIntegral_fourteen,
+    rw [capTheta16_eq_sphericalCapTheta, sphericalCapTheta, wallisIntegral_14,
       integral_sin_pow_add_two 14 t]
     norm_num
     field_simp [Real.pi_ne_zero]
@@ -178,12 +178,12 @@ theorem capFrac16_nonneg {c : ℝ} (hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ capF
   rw [capFrac16_eq_sphericalCapFrac hc1 hc2]
   exact SphericalRotationalAverage.sphericalCapFrac_nonneg 16
 
-theorem volume_closedBall_sixteen_one :
+theorem volume_closedBall_16_1 :
     volume (Metric.closedBall (0 : Space16) 1) =
       ENNReal.ofReal (6435 * Real.pi / 32768) * volume (Metric.ball (0 : Space15) 1) := by
   have h := SphericalRotationalAverage.volume_closedBall_succ_succ 14
   have hw : wallisIntegral (14 + 2) = 6435 * Real.pi / 32768 := by
-    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_fourteen]
+    rw [SphericalRotationalAverage.wallisIntegral_succ_succ, wallisIntegral_14]
     norm_num
     ring
   rw [hw] at h

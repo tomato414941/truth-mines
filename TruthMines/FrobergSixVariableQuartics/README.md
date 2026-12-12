@@ -42,11 +42,11 @@ characteristic `2`).
 ## Main Theorems Formalized
 
 1. **Universal Nested `{0, 1}` Flag & Principal Zariski-Open Resolution in Characteristic `0` and `2`**
-   (`universalSixQuarticFlag_quotientHilbertFunc`, `exists_six_variable_quartic_froberg_witness`,
+   (`universalQuarticFlag6Vars_quotientHilbertFunc`, `exists_six_variable_quartic_froberg_witness`,
    `froberg_conjecture_six_variable_quartics_zariski_open`,
    `frobergConjectureSixVariableQuarticsCharZeroAndTwo_proved`):
    Over every field `K` with `CharZero K ∨ ringChar K = 2`, there exists a **single** explicit
-   sequence `universalSixQuarticFlag K : ℕ → MvPolynomial (Fin 6) K` of `{0, 1}` quartics
+   sequence `universalQuarticFlag6Vars K : ℕ → MvPolynomial (Fin 6) K` of `{0, 1}` quartics
    (`X_0^4, ..., X_5^4` followed by 120 sparse `{0, 1}` quartics in `A_4`) such that **every**
    `r`-prefix `(Φ 0, ..., Φ (r - 1))` (`r : ℕ`) attains `frobergPredictedHilbert 6 4 r` in every
    degree `j : ℕ`. Furthermore, for every `r ≥ 7`, Schur-complement minor extraction constructs a
@@ -55,7 +55,7 @@ characteristic `2`).
    Fröberg's predicted Hilbert function in all degrees.
 2. **Unconditional Arbitrary-Characteristic Koszul Second-Syzygy Lexicographic Lower Bound &
    Boundary Attainment** (`froberg_lex_lower_bound_six_quartics`,
-   `exists_quartic_witness_of_le_six`, `exists_quartic_witness_of_ge_126`,
+   `exists_quartic_witness_of_le_6`, `exists_quartic_witness_of_ge_126`,
    `frobergLexicographicBoundAndBoundaryQuarticsAllChar_proved`):
    Because `H^{Fr}_{6, 4, 7}` already vanishes at degree `11 < 12 = 3 · 4`, no third Koszul
    syzygies occur before truncation for any `r ≥ 7`. Triangular injectivity of the two-step Koszul
@@ -67,11 +67,12 @@ characteristic `2`).
 
 | Module | Contents |
 |---|---|
-| `GradedPolynomialHilbert.lean` | Six-variable graded subspaces, `PowerSeries ℤ` verification of `frobergUntruncatedCoeff`, Macaulay maps, injectivity/surjectivity propagation, and arbitrary-characteristic two-step Koszul lexicographic lower bound (`r ≥ 7`). |
-| `MinorCertChecker.lean` | Dependency-free `Mon6`, 24-bit base-16 packed monomial keys `packMon6`, `BTree`, `RowBST`, `ColTree`, `verifyMinorCert`, and the universal 120-form sparse `{0, 1}` quartic sequence `sixQuarticWitnessForms` (`sixQuarticWitnessForms_valid`). |
-| `SevenAndEightQuarticCertificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `r ∈ {7, 8}` (`s ∈ {1, 2}`, degrees `8..11`, up to `546 × 546`). |
-| `NineToFourteenQuarticCertificates.lean` | 5 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `9 ≤ r ≤ 14` (`s ∈ [3..8]`, up to `580 × 580`, including `(8, 7, 448)` downward-propagated to `1 ≤ s ≤ 8, 4 ≤ j ≤ 7`). |
+| [Core/ArtinianMinorEngine.lean](../Core/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
+| `GradedPolynomialHilbert.lean` | Six-variable graded subspaces, Macaulay maps, injectivity/surjectivity propagation, and arbitrary-characteristic two-step Koszul lexicographic lower bound (`r ≥ 7`). |
+| `MinorCertChecker.lean` | `Mon6`, 24-bit base-16 packed monomial keys `packMon6`, `RowBST`, `ColTree`, `verifyMinorCert`, and the universal 120-form sparse `{0, 1}` quartic sequence `quarticWitnessForms6Vars` (`quarticWitnessForms6Vars_valid`). |
+| `Quartic7And8Certificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `r ∈ {7, 8}` (`s ∈ {1, 2}`, degrees `8..11`, up to `546 × 546`). |
+| `Quartic9To14Certificates.lean` | 5 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `9 ≤ r ≤ 14` (`s ∈ [3..8]`, up to `580 × 580`, including `(8, 7, 448)` downward-propagated to `1 ≤ s ≤ 8, 4 ≤ j ≤ 7`). |
 | `HighCountQuarticCertificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates covering `15 ≤ r ≤ 125` across the remaining Koszul-free endpoint blocks plus `(120, 4, 120)` completing the universal nested flag at `r ≥ 126`. |
 | `ArtinianMinorEngine.lean` | Complete-intersection (`r ≤ 6`) and full-span (`r ≥ 126`) attainment in all characteristics, `ZMod 2 → ℤ → K` odd-determinant lifting soundness of `verifyMinorCert`, and Schur-complement principal-Zariski-openness (`zariski_open_froberg_of_witness`). |
-| `SixVariableQuarticTheorem.lean` | Interval-block propagation, `universalSixQuarticFlag` prefix attainment for all `r : ℕ`, and Zariski-open main theorems. |
+| `SixVariableQuarticTheorem.lean` | Interval-block propagation, `universalQuarticFlag6Vars` prefix attainment for all `r : ℕ`, and Zariski-open main theorems. |
 | `Questions.lean` | Settled and open `@[open_question]` frontier declarations. |

@@ -19,7 +19,7 @@ $$m_1(\mathbb{R}^{16}) \le \frac{111}{5000000} = 0.0000222 < \frac{1}{45045} \ap
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
    Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 16$, including the explicit $10^{16}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{16}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
-2. **Sixteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`SphericalProfiles.lean`, `SphericalTwelveProfile.lean`, `SphericalFourteenProfile.lean`, `SphericalSixteenProfile.lean`, `RotationalAverage.lean`)**:
+2. **Sixteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical16DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_{16}(x) = J_0(x) + \frac{7}{4} J_2(x) + \frac{7}{6} J_4(x) + \frac{7}{12} J_6(x) + \frac{7}{33} J_8(x) + \frac{7}{132} J_{10}(x) + \frac{7}{858} J_{12}(x) + \frac{1}{1716} J_{14}(x) = \frac{2048}{429\pi} \int_0^\pi \cos(x \cos\theta) \sin^{14}\theta\,d\theta = \frac{645120 J_7(x)}{x^7},$$
    establishes its alternating power series remainder, pure rational septic decay $|\Omega_{16}(x)| \le 645120 / x^7$, exact Bessel recurrence $x^2 \Omega_{16}(x) = 168(\Omega_{14}(x) - \Omega_{12}(x))$, global and $[16, \infty)$ decaying second-derivative Taylor bounds ($|\Omega_{16}''(x)| \le 1/2$ globally and $|\Omega_{16}''(x)| \le 4 / x^2$ on $[16, \infty)$), and proves $O(16)$ two-plane rotational averaging on `rotDomain` via Householder reflections on $S^{15}$.

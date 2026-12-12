@@ -1,3 +1,5 @@
+import TruthMines.UnitDistanceDensity12D.IntervalChecker
+import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
 import TruthMines.Core.KernelFixedPoint
 
 /-!
@@ -29,7 +31,7 @@ export TruthMines.KernelFixedPoint (
   SinCosVal evalFromU evalFromQ evalSinCosNat
 )
 
-/-- Common denominator `10^12` for rational dual multipliers `(B, cTen, cEight, cSix, cFour, cBesselTwo, w_C)`. -/
+/-- Common denominator `10^12` for rational dual multipliers `(B, c10, c8, c6, c4, cBesselTwo, w_C)`. -/
 def W_DEN : Nat := 1000000000000
 
 /-- Doubled denominator `2 * 10^12` clearing the `1 / 2` factor in `Q_{i,j} = b_i b_j / 2`. -/
@@ -45,27 +47,14 @@ def T_GRID : Nat := 16384
 def T_TAIL_MAX : Nat := 4096
 def T_TAIL_MAX_NUM : Nat := 67108864
 
-/-- High-precision internal scale `2^60` for positive even/odd Bessel series evaluation on `[0, 16)`. -/
-def B_SER : Nat := 1152921504606846976
+export TruthMines.BesselFixedPoint (
+  B_SER HANKEL_AMP_HI evalPosHorner SER_TO_LO evalSeriesUW
+  j0EvenDens j0OddDens om4EvenDens om4OddDens om6EvenDens om6OddDens om8EvenDens om8OddDens
+)
 
-/-- Scale ratio `B_SER / B_LO = 2^29`. -/
-def SER_TO_LO : Nat := 536870912
+export TruthMines.UnitDistanceDensity10D (om10EvenDens om10OddDens)
+export TruthMines.UnitDistanceDensity12D (om12EvenDens om12OddDens)
 
-/-- Exact `2^48`-scaled Hankel amplitude numerator (`hankelAmp = HANKEL_AMP_HI / B_HI`). -/
-def HANKEL_AMP_HI : Nat := 158805249889499
-
-def j0EvenDens   : List Nat := [4, 144, 900, 3136, 8100, 17424, 33124, 57600, 93636, 144400, 213444, 304704, 422500, 571536]
-def j0OddDens    : List Nat := [36, 400, 1764, 5184, 12100, 24336, 44100, 73984, 116964, 176400, 256036, 360000, 492804, 659344]
-def om4EvenDens  : List Nat := [12, 240, 1260, 4032, 9900, 20592, 38220, 65280, 104652, 159600, 233772, 331200, 456300, 613872]
-def om4OddDens   : List Nat := [72, 600, 2352, 6480, 14520, 28392, 50400, 83232, 129960, 194040, 279312, 390000, 530712, 706440]
-def om6EvenDens  : List Nat := [24, 360, 1680, 5040, 11880, 24024, 43680, 73440, 116280, 175560, 255024, 358800, 491400, 657720]
-def om6OddDens   : List Nat := [120, 840, 3024, 7920, 17160, 32760, 57120, 93024, 143640, 212520, 303600, 421200, 570024, 755160]
-def om8EvenDens  : List Nat := [40, 504, 2160, 6160, 14040, 27720, 49504, 82080, 128520, 192280, 277200, 387504, 527800, 703080]
-def om8OddDens   : List Nat := [180, 1120, 3780, 9504, 20020, 37440, 64260, 103360, 158004, 231840, 328900, 453600, 610740, 805504]
-def om10EvenDens : List Nat := [60, 672, 2700, 7392, 16380, 31680, 55692, 91200, 141372, 209760, 300300, 417312, 565500, 749952]
-def om10OddDens  : List Nat := [252, 1440, 4620, 11232, 23100, 42432, 71820, 114240, 173052, 252000, 355212, 487200, 652860, 857472]
-def om12EvenDens : List Nat := [84, 864, 3300, 8736, 18900, 35904, 62244, 100800, 154836, 228000, 324324, 448224, 604500, 798336]
-def om12OddDens  : List Nat := [336, 1800, 5544, 13104, 26400, 47736, 79800, 125664, 188784, 273000, 382536, 522000, 696384, 911064]
 def om14EvenDens : List Nat := [112, 1080, 3960, 10192, 21600, 40392, 69160, 110880, 168912, 247000, 349272, 480240, 644800, 848232]
 def om14OddDens  : List Nat := [432, 2200, 6552, 15120, 29920, 53352, 88200, 137632, 205200, 294840, 410872, 558000, 741312, 966280]
 
@@ -87,12 +76,12 @@ structure RationalRadius where
 
 structure GlobalCert14D where
   bBoundNum : Nat
-  cFourteen : SInt
-  cTwelve : SInt
-  cTen : SInt
-  cEight : SInt
-  cSix : SInt
-  cFour : SInt
+  c14 : SInt
+  c12 : SInt
+  c10 : SInt
+  c8 : SInt
+  c6 : SInt
+  c4 : SInt
   cBesselTwo : SInt
   zZeroScaled : Nat
   mQuadUb : Nat
@@ -187,13 +176,13 @@ def allCutsSumAt (targetIdx : Nat) : List RawPlanarCut → SInt
     sAdd (cutMatSum c.weightNum c.bs targetIdx 0 c.bs c.distIdxMat)
          (allCutsSumAt targetIdx cs)
 
-def checkRadiiAggregation (cFourteenScaled : SInt) (cuts : List RawPlanarCut) :
+def checkRadiiAggregation (c14Scaled : SInt) (cuts : List RawPlanarCut) :
     Nat → List RationalRadius → Bool
   | _, [] => true
   | idx, r :: rs =>
-    let base := if Nat.beq r.rNum r.rDen then cFourteenScaled else sZero
+    let base := if Nat.beq r.rNum r.rDen then c14Scaled else sZero
     sEq (sAdd base (allCutsSumAt (Nat.add idx 1) cuts)) r.alpha &&
-    checkRadiiAggregation cFourteenScaled cuts (Nat.add idx 1) rs
+    checkRadiiAggregation c14Scaled cuts (Nat.add idx 1) rs
 
 def sumAlpha : List RationalRadius → SInt
   | [] => sZero
@@ -252,12 +241,12 @@ def calcTailUb14D (cJ2Mag c4Mag c6Mag c8Mag c10Mag c12Mag sTail : Nat) (rads : L
 
 /-- Master one-time check of the 14D rational planar hypermetric certificate. -/
 def checkGlobalCert14D (cert : GlobalCert14D) : Bool :=
-  let cFourteenScaled := sMulNat cert.cFourteen 2
-  let cTwelveScaled := sMulNat cert.cTwelve 2
-  let cTenScaled := sMulNat cert.cTen 2
-  let cEightScaled := sMulNat cert.cEight 2
-  let cSixScaled := sMulNat cert.cSix 2
-  let cFourScaled := sMulNat cert.cFour 2
+  let c14Scaled := sMulNat cert.c14 2
+  let c12Scaled := sMulNat cert.c12 2
+  let c10Scaled := sMulNat cert.c10 2
+  let c8Scaled := sMulNat cert.c8 2
+  let c6Scaled := sMulNat cert.c6 2
+  let c4Scaled := sMulNat cert.c4 2
   let cJ2Scaled := sMulNat cert.cBesselTwo 2
   let tTail := Nat.mul cert.sTail cert.sTail
   let okTailRange := Nat.ble 4 cert.sTail && Nat.ble tTail T_TAIL_MAX
@@ -265,45 +254,32 @@ def checkGlobalCert14D (cert : GlobalCert14D) : Bool :=
   let okCuts := checkAllPlanarCuts cert.rads cert.cuts
   let okZ0 := sEq (sAdd (sOfNat (Nat.mul 2 cert.bBoundNum)) (allCutsSumAt 0 cert.cuts))
                   (sOfNat cert.zZeroScaled)
-  let okAgg := checkRadiiAggregation cFourteenScaled cert.cuts 0 cert.rads
+  let okAgg := checkRadiiAggregation c14Scaled cert.cuts 0 cert.rads
   let g0 := sAdd (sOfNat cert.zZeroScaled)
-              (sAdd cTwelveScaled
-                (sAdd cTenScaled (sAdd cEightScaled (sAdd cSixScaled (sAdd cFourScaled (sumAlpha cert.rads))))))
+              (sAdd c12Scaled
+                (sAdd c10Scaled (sAdd c8Scaled (sAdd c6Scaled (sAdd c4Scaled (sumAlpha cert.rads))))))
   let okH0 := sGeNat g0 W2_DEN
-  let okQuad := Nat.ble (calcMQuadUb14D cJ2Scaled.mag cFourScaled.mag cSixScaled.mag cEightScaled.mag cTenScaled.mag cTwelveScaled.mag cert.rads) cert.mQuadUb &&
+  let okQuad := Nat.ble (calcMQuadUb14D cJ2Scaled.mag c4Scaled.mag c6Scaled.mag c8Scaled.mag c10Scaled.mag c12Scaled.mag cert.rads) cert.mQuadUb &&
                 Nat.ble cert.mQuadUb W2_DEN
   let sumAMag := sumAlphaMag cert.rads
   let okErrG := Nat.ble (Nat.add (Nat.mul 200 cJ2Scaled.mag)
-                  (Nat.add (Nat.mul 60 cFourScaled.mag)
-                    (Nat.add (Nat.mul 22 cSixScaled.mag)
-                      (Nat.add (Nat.mul 10 cEightScaled.mag)
-                        (Nat.add (Nat.mul 10 cTenScaled.mag)
-                          (Nat.add (Nat.mul 10 cTwelveScaled.mag) (Nat.mul 14 sumAMag))))))) cert.errG
+                  (Nat.add (Nat.mul 60 c4Scaled.mag)
+                    (Nat.add (Nat.mul 22 c6Scaled.mag)
+                      (Nat.add (Nat.mul 10 c8Scaled.mag)
+                        (Nat.add (Nat.mul 10 c10Scaled.mag)
+                          (Nat.add (Nat.mul 10 c12Scaled.mag) (Nat.mul 14 sumAMag))))))) cert.errG
   let okErrL := Nat.ble (Nat.add (Nat.mul 412000 cJ2Scaled.mag)
-                  (Nat.add (Nat.mul 400 cFourScaled.mag)
-                    (Nat.add (Nat.mul 328 cSixScaled.mag)
-                      (Nat.add (Nat.mul 192 cEightScaled.mag)
-                        (Nat.add (Nat.mul 160 cTenScaled.mag)
-                          (Nat.add (Nat.mul 200 cTwelveScaled.mag) (Nat.mul 288 sumAMag))))))) cert.errL
-  let okTail := Nat.ble (calcTailUb14D cJ2Scaled.mag cFourScaled.mag cSixScaled.mag cEightScaled.mag cTenScaled.mag cTwelveScaled.mag cert.sTail cert.rads) cert.zZeroScaled
+                  (Nat.add (Nat.mul 400 c4Scaled.mag)
+                    (Nat.add (Nat.mul 328 c6Scaled.mag)
+                      (Nat.add (Nat.mul 192 c8Scaled.mag)
+                        (Nat.add (Nat.mul 160 c10Scaled.mag)
+                          (Nat.add (Nat.mul 200 c12Scaled.mag) (Nat.mul 288 sumAMag))))))) cert.errL
+  let okTail := Nat.ble (calcTailUb14D cJ2Scaled.mag c4Scaled.mag c6Scaled.mag c8Scaled.mag c10Scaled.mag c12Scaled.mag cert.sTail cert.rads) cert.zZeroScaled
   okTailRange && okRads && okCuts && okZ0 && okAgg && okH0 &&
     okQuad && okErrG && okErrL && okTail
 
 /-! ### Fixed-Point Positive Even/Odd Bessel Horner & Hankel `M = 3` Evaluators -/
 
-def evalPosHorner (w : Nat) : List Nat → Nat
-  | [] => B_SER
-  | d :: ds =>
-    let acc := evalPosHorner w ds
-    Nat.add B_SER (Nat.div (Nat.mul w acc) (Nat.mul d B_SER))
-
-def evalSeriesUW (nuPlus1 : Nat) (evenDens oddDens : List Nat) (u w : Nat) : SInt :=
-  let ev := evalPosHorner w evenDens
-  let od := Nat.div (Nat.mul u (evalPosHorner w oddDens)) (Nat.mul nuPlus1 B_SER)
-  if Nat.ble od ev then sOfNat (Nat.div (Nat.sub ev od) SER_TO_LO)
-  else ⟨true, Nat.div (Nat.sub od ev) SER_TO_LO⟩
-
-/-- Hankel `M = 3` `2^31`-scale evaluation of `(J₁, J₂, Ω₄, Ω₆, Ω₈, Ω₁₀, Ω₁₂, Ω₁₄)` for `y = n / dy ≥ 16`. -/
 def evalHankelLarge14D (rHi t0Num n dy : Nat) :
     Bool × SInt × SInt × SInt × SInt × SInt × SInt × SInt × SInt :=
   let sc := evalSinCosNat T_GRID rHi t0Num
@@ -399,44 +375,44 @@ def checkMidpointAt14D (cert : GlobalCert14D) (t0Num hNum : Nat) : Bool :=
     let (uOk, j1Val, j2Val, om4Val, om6Val, om8Val, om10Val, om12Val) := evalUnitBessel14D t0Num
     if !uOk then false else
     let cJ2Scaled := sMulNat cert.cBesselTwo 2
-    let cFourScaled := sMulNat cert.cFour 2
-    let cSixScaled := sMulNat cert.cSix 2
-    let cEightScaled := sMulNat cert.cEight 2
-    let cTenScaled := sMulNat cert.cTen 2
-    let cTwelveScaled := sMulNat cert.cTwelve 2
+    let c4Scaled := sMulNat cert.c4 2
+    let c6Scaled := sMulNat cert.c6 2
+    let c8Scaled := sMulNat cert.c8 2
+    let c10Scaled := sMulNat cert.c10 2
+    let c12Scaled := sMulNat cert.c12 2
     let gInit := sAdd (sOfNat (Nat.mul cert.zZeroScaled B_LO))
                    (sAdd (sMul cJ2Scaled j2Val)
-                     (sAdd (sMul cFourScaled om4Val)
-                       (sAdd (sMul cSixScaled om6Val)
-                         (sAdd (sMul cEightScaled om8Val)
-                           (sAdd (sMul cTenScaled om10Val) (sMul cTwelveScaled om12Val))))))
+                     (sAdd (sMul c4Scaled om4Val)
+                       (sAdd (sMul c6Scaled om6Val)
+                         (sAdd (sMul c8Scaled om8Val)
+                           (sAdd (sMul c10Scaled om10Val) (sMul c12Scaled om12Val))))))
     let tj1 := sTdivNat (sMulNat j1Val t0Num) T_GRID
     let lJ2 := sAdd tj1 (sNeg (sMulNat j2Val 2))
     let lInit := sAdd (sMul cJ2Scaled lJ2)
-                   (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-                     (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4Val (sNeg om6Val)))
-                       (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6Val (sNeg om8Val)))
-                         (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8Val (sNeg om10Val)))
-                               (sMul (sMulNat cTwelveScaled 10) (sAdd om10Val (sNeg om12Val)))))))
+                   (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+                     (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4Val (sNeg om6Val)))
+                       (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6Val (sNeg om8Val)))
+                         (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8Val (sNeg om10Val)))
+                               (sMul (sMulNat c12Scaled 10) (sAdd om10Val (sNeg om12Val)))))))
     let j2Curv :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
         cdivNat (Nat.mul 5 cJ2Scaled.mag) (Nat.mul 8 sLo)
       else cdivNat cJ2Scaled.mag 2
     let om4Curv :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-        cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+        cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
                 (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-      else cdivNat cFourScaled.mag 8
+      else cdivNat c4Scaled.mag 8
     let initConst :=
       Nat.add j2Curv
         (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0
-         else Nat.add (cdivNat cSixScaled.mag 4)
-                (Nat.add (cdivNat cEightScaled.mag 4)
-                  (Nat.add (cdivNat cTenScaled.mag 4) (cdivNat cTwelveScaled.mag 4))))
+         else Nat.add (cdivNat c6Scaled.mag 4)
+                (Nat.add (cdivNat c8Scaled.mag 4)
+                  (Nat.add (cdivNat c10Scaled.mag 4) (cdivNat c12Scaled.mag 4))))
     let initDecay :=
       if Nat.ble (Nat.mul 16 T_GRID) tLoNum then
-        Nat.add (Nat.mul 2 cSixScaled.mag)
-          (Nat.add cEightScaled.mag (Nat.add cTenScaled.mag cTwelveScaled.mag))
+        Nat.add (Nat.mul 2 c6Scaled.mag)
+          (Nat.add c8Scaled.mag (Nat.add c10Scaled.mag c12Scaled.mag))
       else 0
     let (radsOk, gApp, lApp, constCurv, decayCurv) :=
       accumRadiiMidpoint14D t0Num tLoNum cert.rads gInit lInit initConst initDecay

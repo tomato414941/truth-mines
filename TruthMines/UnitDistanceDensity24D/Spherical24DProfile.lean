@@ -11,6 +11,11 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
 
+open TruthMines.UnitDistanceDensity10D
+  (besselJ_two_mul_eq_integral integral_cos_mul_sin_pow_two_mul abs_taylor_first_of_deriv2_le)
+open TruthMines.UnitDistanceDensity20D
+  (omega20 pow_9_mul_omega20_eq_besselJ_9 abs_omega20_le_div_pow_9)
+
 noncomputable section
 
 open MeasureTheory Set Filter Topology
@@ -324,7 +329,7 @@ theorem pow_11_mul_omega24_eq_besselJ_11 (x : ℝ) :
   · apply mul_left_cancel₀ hx
     have h24 := sq_mul_omega24_eq_sub x
     have h22 := pow_10_mul_omega22_eq_besselJ_10 x
-    have h20 := pow_nine_mul_omega20_eq_besselJ_nine x
+    have h20 := pow_9_mul_omega20_eq_besselJ_9 x
     have r9 := mul_besselJ_add_eq 9 x
     push_cast at r9
     calc x * (x ^ 11 * omega24 x)
@@ -613,7 +618,7 @@ theorem abs_omega24Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hom20 : |omega20 x| ≤ 2835 / 1048576 := by
-    refine (abs_omega20_le_div_pow_nine hx4).trans ?_
+    refine (abs_omega20_le_div_pow_9 hx4).trans ?_
     have : (68719476736 : ℝ) ≤ x ^ 9 := by
       calc (68719476736 : ℝ) = 16 ^ 9 := by norm_num
         _ ≤ x ^ 9 := pow_le_pow_left₀ (by norm_num) hx 9

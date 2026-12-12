@@ -436,16 +436,16 @@ theorem nat_weighted_am_gm3 {a₁ a₂ a₃ : ℝ} (ha₁ : 0 ≤ a₁) (ha₂ :
 
 /-! ## Section 3: Finite Counterexample `(s, m) = (5, 15)` (`dim_ℚ Z(𝔤) = 1085`) -/
 
-theorem finrank_center_five_fifteen :
+theorem finrank_center_5_15 :
     Module.finrank ℚ (LieAlgebra.center ℚ (HalperinLie 5 15)) = 1085 := by
   rw [HalperinLie.finrank_center_eq (by decide) (by decide)]
   decide
 
 /-- Auxiliary kernel factor `f₅,₁₅(x) = x^40 (4 x (1 - x))^780 (x (3 - 4 x)^2)^370`. -/
-def kernelFiveFifteen (x : ℝ) : ℝ :=
+def kernel5_15 (x : ℝ) : ℝ :=
   x ^ 40 * (4 * x * (1 - x)) ^ 780 * (x * (3 - 4 * x) ^ 2) ^ 370
 
-theorem kernelFiveFifteen_factor_abstract (A B C : ℝ) :
+theorem kernel5_15_factor_abstract (A B C : ℝ) :
     A ^ 40 * (4 * A * B) ^ 780 * (A * C ^ 2) ^ 370 =
       ((4 : ℝ) ^ 39 * A ^ 60 * B ^ 39 * C ^ 37) ^ 10 *
       ((4 : ℝ) ^ 39 * A ^ 59 * B ^ 39 * C ^ 37) ^ 10 := by
@@ -471,11 +471,11 @@ theorem kernelFiveFifteen_factor_abstract (A B C : ℝ) :
   rw [h4, hB, hC]
   linear_combination (F390 * F390 * B390 * B390 * C370 * C370) * hA
 
-theorem kernelFiveFifteen_factor (x : ℝ) :
-    kernelFiveFifteen x =
+theorem kernel5_15_factor (x : ℝ) :
+    kernel5_15 x =
       ((4 : ℝ) ^ 39 * x ^ 60 * (1 - x) ^ 39 * (3 - 4 * x) ^ 37) ^ 10 *
       ((4 : ℝ) ^ 39 * x ^ 59 * (1 - x) ^ 39 * (3 - 4 * x) ^ 37) ^ 10 :=
-  kernelFiveFifteen_factor_abstract x (1 - x) (3 - 4 * x)
+  kernel5_15_factor_abstract x (1 - x) (3 - 4 * x)
 
 /-- Symbolic AM-GM scaling helper that never expands powers of `A, B, C`. -/
 theorem am_gm_bound_step {u₁ u₂ u₃ A B C S cap : ℝ} {k₁ : ℕ}
@@ -505,12 +505,12 @@ theorem am_gm_bound_step {u₁ u₂ u₃ A B C S cap : ℝ} {k₁ : ℕ}
       _ = (u₁ ^ k₁ * u₂ ^ 39 * u₃ ^ 37) * cap := mul_comm _ _
   exact le_of_mul_le_mul_left hcomb (by positivity)
 
-theorem kernelFiveFifteen_le_in_arc {x : ℝ} (hlo : 7 / 20 ≤ x) (hhi : x ≤ 2 / 5) :
-    kernelFiveFifteen x ≤ ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
+theorem kernel5_15_le_in_arc {x : ℝ} (hlo : 7 / 20 ≤ x) (hhi : x ≤ 2 / 5) :
+    kernel5_15 x ≤ ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
   have hx0 : 0 ≤ x := by linarith
   have h1x : 0 ≤ 1 - x := by linarith
   have h34x : 0 ≤ 3 - 4 * x := by linarith
-  rw [kernelFiveFifteen_factor x, ← mul_pow]
+  rw [kernel5_15_factor x, ← mul_pow]
   refine pow_le_pow_left₀ (by positivity) ?_ 10
   have hg₁ : (4 : ℝ) ^ 39 * x ^ 60 * (1 - x) ^ 39 * (3 - 4 * x) ^ 37 ≤ 79 / (2 : ℝ) ^ 18 :=
     am_gm_bound_step (u₁ := 229) (u₂ := 136) (u₃ := 57) (S := 11631) (k₁ := 60)
@@ -523,13 +523,13 @@ theorem kernelFiveFifteen_le_in_arc {x : ℝ} (hlo : 7 / 20 ≤ x) (hhi : x ≤ 
   have hmul := mul_le_mul hg₁ hg₂ (by positivity) (by positivity)
   exact le_trans hmul (by norm_num)
 
-theorem kernelFiveFifteen_le_out_arc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
+theorem kernel5_15_le_out_arc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
     (hout : x < 7 / 20 ∨ 2 / 5 < x) :
-    kernelFiveFifteen x ≤ ((64 * 182 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
+    kernel5_15 x ≤ ((64 * 182 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
   rcases hout with hlt | hgt
   · have h1x : 0 ≤ 1 - x := by linarith
     have h34x : 0 ≤ 3 - 4 * x := by linarith
-    rw [kernelFiveFifteen_factor x, ← mul_pow]
+    rw [kernel5_15_factor x, ← mul_pow]
     refine pow_le_pow_left₀ (by positivity) ?_ 10
     have hg₁ : (4 : ℝ) ^ 39 * x ^ 60 * (1 - x) ^ 39 * (3 - 4 * x) ^ 37 ≤ 64 / (2 : ℝ) ^ 18 :=
       am_gm_bound_step (u₁ := 9) (u₂ := 5) (u₃ := 2) (S := 8683 / 20) (k₁ := 60)
@@ -544,7 +544,7 @@ theorem kernelFiveFifteen_le_out_arc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
   · by_cases hx34 : x ≤ 3 / 4
     · have h1x : 0 ≤ 1 - x := by linarith
       have h34x : 0 ≤ 3 - 4 * x := by linarith
-      rw [kernelFiveFifteen_factor x, ← mul_pow]
+      rw [kernel5_15_factor x, ← mul_pow]
       refine pow_le_pow_left₀ (by positivity) ?_ 10
       have hg₁ : (4 : ℝ) ^ 39 * x ^ 60 * (1 - x) ^ 39 * (3 - 4 * x) ^ 37 ≤ 64 / (2 : ℝ) ^ 18 :=
         am_gm_bound_step (u₁ := 11) (u₂ := 7) (u₃ := 3) (S := 2916 / 5) (k₁ := 60)
@@ -557,9 +557,9 @@ theorem kernelFiveFifteen_le_out_arc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
       have hmul := mul_le_mul hg₁ hg₂ (by positivity) (by positivity)
       exact le_trans hmul (by norm_num)
     · have hx34' : 3 / 4 < x := lt_of_not_ge hx34
-      have h10th : kernelFiveFifteen x =
+      have h10th : kernel5_15 x =
           (x ^ 4 * (4 * x * (1 - x)) ^ 78 * (x * (3 - 4 * x) ^ 2) ^ 37) ^ 10 := by
-        unfold kernelFiveFifteen
+        unfold kernel5_15
         simp only [mul_pow, ← pow_mul]
       rw [h10th]
       have h4x_nn : 0 ≤ 4 * x * (1 - x) := by nlinarith only [hx0, hx1]
@@ -645,7 +645,7 @@ theorem hot_arc_index_mem {j : ℕ} (hj : j < 2711)
 
 /-- **Exact strict deficit at `(s, m) = (5, 15)`**:
 `polyL1Norm (univariateEulerPoly 5 15) < 2 ^ 1085`. -/
-theorem polyL1Norm_five_fifteen_lt :
+theorem polyL1Norm_5_15_lt :
     polyL1Norm (univariateEulerPoly 5 15) < 2 ^ 1085 := by
   classical
   have hsupp : (univariateEulerPoly 5 15).support ⊆ Finset.range 2711 := by
@@ -660,7 +660,7 @@ theorem polyL1Norm_five_fifteen_lt :
   have hterm : ∀ j ∈ Finset.range 2711,
       Complex.normSq (evalZ (unitCircle (2 * Real.pi * (j : ℝ) / ((2711 : ℕ) : ℝ)))
         (univariateEulerPoly 5 15)) =
-        (4 : ℝ) ^ 1190 * kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2) := by
+        (4 : ℝ) ^ 1190 * kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2) := by
     intro j _
     rw [normSq_evalZ_univariateEulerPoly, hdv, hdw, hdu]
     have hhalf : (2 * Real.pi * (j : ℝ) / ((2711 : ℕ) : ℝ)) / 2 =
@@ -669,7 +669,7 @@ theorem polyL1Norm_five_fifteen_lt :
     rw [hhalf]
     have h4 : 40 + 780 + 370 = 1190 := rfl
     rw [h4]
-    unfold kernelFiveFifteen
+    unfold kernel5_15
     simp only [mul_assoc]
   rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum] at hparseval
   let S_hot := (Finset.range 2711).filter (fun j : ℕ =>
@@ -680,9 +680,9 @@ theorem polyL1Norm_five_fifteen_lt :
       Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2 ≤ 2 / 5))
   have hsplit :
       (∑ j ∈ Finset.range 2711,
-        kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) =
-      (∑ j ∈ S_hot, kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) +
-      (∑ j ∈ S_cold, kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) :=
+        kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) =
+      (∑ j ∈ S_hot, kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) +
+      (∑ j ∈ S_cold, kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) :=
     (Finset.sum_filter_add_sum_filter_not (Finset.range 2711) _ _).symm
   have hcard_hot : S_hot.card ≤ 364 := by
     have hsub : S_hot ⊆ Finset.Icc 510 691 ∪ Finset.Icc 2020 2201 := by
@@ -696,22 +696,22 @@ theorem polyL1Norm_five_fifteen_lt :
   have hcard_cold : S_cold.card ≤ 2711 :=
     le_trans (Finset.card_filter_le _ _) (by simp)
   have hsum_hot :
-      (∑ j ∈ S_hot, kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) ≤
+      (∑ j ∈ S_hot, kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) ≤
         364 * ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
-    calc (∑ j ∈ S_hot, kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2))
+    calc (∑ j ∈ S_hot, kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2))
         ≤ ∑ _j ∈ S_hot, ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
             refine Finset.sum_le_sum fun j hj => ?_
             simp only [S_hot, Finset.mem_filter] at hj
-            exact kernelFiveFifteen_le_in_arc hj.2.1 hj.2.2
+            exact kernel5_15_le_in_arc hj.2.1 hj.2.2
       _ = (S_hot.card : ℝ) * ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
             rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ 364 * ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
             have hc' : (S_hot.card : ℝ) ≤ 364 := by exact_mod_cast hcard_hot
             exact mul_le_mul_of_nonneg_right hc' (by positivity)
   have hsum_cold :
-      (∑ j ∈ S_cold, kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) ≤
+      (∑ j ∈ S_cold, kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) ≤
         2711 * ((64 * 182 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
-    calc (∑ j ∈ S_cold, kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2))
+    calc (∑ j ∈ S_cold, kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2))
         ≤ ∑ _j ∈ S_cold, ((64 * 182 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
             refine Finset.sum_le_sum fun j hj => ?_
             simp only [S_cold, Finset.mem_filter] at hj
@@ -722,7 +722,7 @@ theorem polyL1Norm_five_fifteen_lt :
               by_cases h1 : (7 / 20 : ℝ) ≤ x
               · right; exact lt_of_not_ge fun h2 => hj.2 ⟨h1, h2⟩
               · left; exact lt_of_not_ge h1
-            exact kernelFiveFifteen_le_out_arc hx0 hx1 hout
+            exact kernel5_15_le_out_arc hx0 hx1 hout
       _ = (S_cold.card : ℝ) * ((64 * 182 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
             rw [Finset.sum_const, nsmul_eq_mul]
       _ ≤ 2711 * ((64 * 182 : ℝ) / (2 : ℝ) ^ 36) ^ 10 := by
@@ -730,7 +730,7 @@ theorem polyL1Norm_five_fifteen_lt :
             exact mul_le_mul_of_nonneg_right hc' (by positivity)
   have hsum_lt :
       (∑ j ∈ Finset.range 2711,
-        kernelFiveFifteen (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) <
+        kernel5_15 (Real.sin (Real.pi * (j : ℝ) / 2711) ^ 2)) <
         ((1 / (2 : ℝ) ^ 21)) ^ 10 := by
     rw [hsplit]
     have hnum : (364 : ℝ) * ((79 * 212 : ℝ) / (2 : ℝ) ^ 36) ^ 10 +
@@ -757,20 +757,20 @@ theorem polyL1Norm_five_fifteen_lt :
 For *every* `r : ℕ` and *every* internal Lie `ℤ^r`-multigrading `G` of the indecomposable,
 positively graded 3-step nilpotent rational Lie algebra `HalperinLie 5 15`, the multivariable
 Laurent Euler polynomial `eulerPoly G` has `ℓ₁` norm strictly smaller than `2 ^ dim_ℚ Z(𝔤)`. -/
-theorem lieMultigrading_deficit_five_fifteen {r : ℕ}
+theorem lieMultigrading_deficit_5_15 {r : ℕ}
     (G : (Fin r → ℤ) → Submodule ℚ (HalperinLie 5 15)) (hG : IsLieMultigrading G) :
     laurentL1Norm (eulerPoly G hG.1) <
       2 ^ Module.finrank ℚ (LieAlgebra.center ℚ (HalperinLie 5 15)) := by
   have hle := (eulerPoly_norm_of_lieMultigrading (s := 5) (m := 15)
     (by decide) (by decide) G hG).2.2
-  rw [finrank_center_five_fifteen]
-  exact lt_of_le_of_lt hle polyL1Norm_five_fifteen_lt
+  rw [finrank_center_5_15]
+  exact lt_of_le_of_lt hle polyL1Norm_5_15_lt
 
 
 /-! ## Section 4: Infinite-Family Exponential Deficit `(s, m) = (h², 4 h³ - h²)` (`h ≥ 3`) -/
 
 /-- Uniform unit-circle separation bound: `(4 x (1 - x))^12 * (x (3 - 4 x)^2) ≤ 2 / 3` on `[0, 1]`. -/
-theorem unitCircle_weight_two_three_bound {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+theorem unitCircle_weight_2_3_bound {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     (4 * x * (1 - x)) ^ 12 * (x * (3 - 4 * x) ^ 2) ≤ 2 / 3 := by
   by_cases hx34 : x ≤ 3 / 4
   · have h1x : 0 ≤ 1 - x := by linarith
@@ -904,7 +904,7 @@ theorem family_dims_formulas {h : ℕ} (hh : 3 ≤ h) :
     omega
   exact ⟨hdv, hdw, hdp, hdu3, hpw, hwu⟩
 
-theorem degree_bound_le_three_halves_pow {h : ℕ} (hh : 3 ≤ h) :
+theorem degree_bound_le_3_div_2_pow {h : ℕ} (hh : 3 ≤ h) :
     (88 : ℝ) * (h : ℝ) ^ 6 ≤ (3 / 2 : ℝ) ^ (10 * h) := by
   obtain ⟨t, rfl⟩ : ∃ t, h = t + 3 := ⟨h - 3, by omega⟩
   clear hh
@@ -1005,7 +1005,7 @@ theorem polyL1Norm_infinite_family_exponential_deficit {h : ℕ} (hh : 3 ≤ h) 
           ((4 * x * (1 - x)) ^ 12 * (x * (3 - 4 * x) ^ 2)) ^ q := by
         rw [pow_mul, ← mul_pow]
       have hmain_le : ((4 * x * (1 - x)) ^ 12 * (x * (3 - 4 * x) ^ 2)) ^ q ≤ (2 / 3 : ℝ) ^ q :=
-        pow_le_pow_left₀ (by positivity) (unitCircle_weight_two_three_bound hx0 hx1) q
+        pow_le_pow_left₀ (by positivity) (unitCircle_weight_2_3_bound hx0 hx1) q
       calc ((4 * x * (1 - x)) ^ (12 * q) * (4 * x * (1 - x)) ^ (dimW s m - 12 * q)) *
             ((x * (3 - 4 * x) ^ 2) ^ q * (x * (3 - 4 * x) ^ 2) ^ (dimU s m - q))
           = ((4 * x * (1 - x)) ^ (12 * q) * (x * (3 - 4 * x) ^ 2) ^ q) *
@@ -1049,7 +1049,7 @@ theorem polyL1Norm_infinite_family_exponential_deficit {h : ℕ} (hh : 3 ≤ h) 
         rw [show h ^ 6 = h ^ 3 * h ^ 3 by ring]
         exact Nat.mul_le_mul_right (h ^ 3) hh3_ge
       omega
-    exact le_trans (by exact_mod_cast hN_poly) (degree_bound_le_three_halves_pow hh)
+    exact le_trans (by exact_mod_cast hN_poly) (degree_bound_le_3_div_2_pow hh)
   let r : ℕ := (dimV s m + dimP s m) / 2
   have h4nb_le : (4 : ℝ) ^ (dimV s m + dimP s m) ≤ (3 / 2 : ℝ) ^ (7 * r + 4) := by
     have hnb_le : dimV s m + dimP s m ≤ 2 * r + 1 := by dsimp [r]; omega

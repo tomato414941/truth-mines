@@ -1,35 +1,25 @@
 import TruthMines.UnitDistanceDensity24D.Spherical24DProfile
 import TruthMines.UnitDistanceDensity24D.IntervalChecker
-import TruthMines.Core.TrigHornerSoundness
-
-/-!
-# Modular Large-Argument Hankel `M = 3` WKB Step Soundness in `ℝ⁶`
-
-Establishes step-by-step fixed-point `SInt` and `Nat` error bounds on `[16, ∞)` for the reciprocal
-powers, `P`/`Q` Hankel polynomials, oscillatory combinations `H₁`/`H₂`, and scaled outputs
-`(J₁, J₂, Ω₄, Ω₆)` used by `evalHankelLarge6D`.
--/
+import TruthMines.Core.BesselIntervalSoundness
 
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
 
+open TruthMines.UnitDistanceDensity10D
+  (omega6 omega8 sq_mul_omega8_eq_sub abs_omega6_le_8_div_sq_sqrt abs_omega8_le_24_div_cube
+   abs_omega6_sub_8_hankelH2_div_le omega10 sq_mul_omega10_eq_sub abs_omega10_le_div_pow_4)
+open TruthMines.UnitDistanceDensity12D (omega12 sq_mul_omega12_eq_sub abs_omega12_le_div_pow_5)
+open TruthMines.UnitDistanceDensity14D (omega14 sq_mul_omega14_eq_sub abs_omega14_le_div_pow_6)
+open TruthMines.UnitDistanceDensity16D (omega16 sq_mul_omega16_eq_sub abs_omega16_le_div_pow_7)
+open TruthMines.UnitDistanceDensity18D (omega18 sq_mul_omega18_eq_sub abs_omega18_le_div_pow_8)
+open TruthMines.UnitDistanceDensity20D (omega20 sq_mul_omega20_eq_sub abs_omega20_le_div_pow_9)
+open TruthMines.Core.BesselIntervalSoundness (bilinear_err)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 
 noncomputable section
-
-private theorem bilinear_err {x X y Y ex ey bx by_ : ℝ}
-    (hx : |x - X| ≤ ex) (hy : |y - Y| ≤ ey) (hby : |y| ≤ by_) (hbX : |X| ≤ bx) :
-    |x * y - X * Y| ≤ ex * by_ + bx * ey := by
-  have hid : x * y - X * Y = (x - X) * y + X * (y - Y) := by ring
-  rw [hid]
-  calc |(x - X) * y + X * (y - Y)|
-    _ ≤ |(x - X) * y| + |X * (y - Y)| := abs_add_le _ _
-    _ = |x - X| * |y| + |X| * |y - Y| := by rw [abs_mul, abs_mul]
-    _ ≤ ex * by_ + bx * ey :=
-        add_le_add (mul_le_mul hx hby (abs_nonneg _) ((abs_nonneg _).trans hx))
-                   (mul_le_mul hbX hy (abs_nonneg _) ((abs_nonneg _).trans hbX))
 
 theorem inv_powers_sound {n dy : Nat} (hdy : 1 ≤ dy) (h40 : 40 * dy ≤ n) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
@@ -964,7 +954,7 @@ theorem hankelOut_om14_sound {om12 om10 : SInt} {invY2 : Nat} {y : ℝ}
   rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
   simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom12_decay : |omega12 y| ≤ 3840 / 102400000 :=
-    (abs_omega12_le_div_pow_five hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
+    (abs_omega12_le_div_pow_5 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
   have hom10_decay : |omega10 y| ≤ 384 / 2560000 :=
     (abs_omega10_le_div_pow_4 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
   have hdiff_abs : |(B_EVAL : ℝ) * (omega12 y - omega10 y)| ≤ (B_EVAL : ℝ) / 1000 := by
@@ -1023,7 +1013,7 @@ theorem hankelOut_om16_sound {om14 om12 : SInt} {invY2 : Nat} {y : ℝ}
   have hom14_decay : |omega14 y| ≤ 46080 / 4096000000 :=
     (abs_omega14_le_div_pow_6 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
   have hom12_decay : |omega12 y| ≤ 3840 / 102400000 :=
-    (abs_omega12_le_div_pow_five hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
+    (abs_omega12_le_div_pow_5 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
   have hdiff_abs : |(B_EVAL : ℝ) * (omega14 y - omega12 y)| ≤ (B_EVAL : ℝ) / 1000 := by
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega14 y - omega12 y| ≤ 1 / 1000 := by linarith [abs_sub (omega14 y) (omega12 y)]
@@ -1078,7 +1068,7 @@ theorem hankelOut_om18_sound {om16 om14 : SInt} {invY2 : Nat} {y : ℝ}
   rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
   simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom16_decay : |omega16 y| ≤ 645120 / 163840000000 :=
-    (abs_omega16_le_div_pow_seven hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
+    (abs_omega16_le_div_pow_7 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
   have hom14_decay : |omega14 y| ≤ 46080 / 4096000000 :=
     (abs_omega14_le_div_pow_6 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
   have hdiff_abs : |(B_EVAL : ℝ) * (omega16 y - omega14 y)| ≤ (B_EVAL : ℝ) / 1000 := by
@@ -1137,7 +1127,7 @@ theorem hankelOut_om20_sound {om18 om16 : SInt} {invY2 : Nat} {y : ℝ}
   have hom18_decay : |omega18 y| ≤ 10321920 / 6553600000000 :=
     (abs_omega18_le_div_pow_8 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
   have hom16_decay : |omega16 y| ≤ 645120 / 163840000000 :=
-    (abs_omega16_le_div_pow_seven hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
+    (abs_omega16_le_div_pow_7 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
   have hdiff_abs : |(B_EVAL : ℝ) * (omega18 y - omega16 y)| ≤ (B_EVAL : ℝ) / 1000 := by
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega18 y - omega16 y| ≤ 1 / 1000 := by linarith [abs_sub (omega18 y) (omega16 y)]
@@ -1192,7 +1182,7 @@ theorem hankelOut_om22_sound {om20 om18 : SInt} {invY2 : Nat} {y : ℝ}
   rw [sMulNat_toReal, sAdd_toReal, sNeg_toReal] at ht
   simp only [Nat.cast_mul, Nat.cast_ofNat] at ht
   have hom20_decay : |omega20 y| ≤ 185794560 / 262144000000000 :=
-    (abs_omega20_le_div_pow_nine hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
+    (abs_omega20_le_div_pow_9 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
   have hom18_decay : |omega18 y| ≤ 10321920 / 6553600000000 :=
     (abs_omega18_le_div_pow_8 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
   have hdiff_abs : |(B_EVAL : ℝ) * (omega20 y - omega18 y)| ≤ (B_EVAL : ℝ) / 1000 := by
@@ -1251,7 +1241,7 @@ theorem hankelOut_om24_sound {om22 om20 : SInt} {invY2 : Nat} {y : ℝ}
   have hom22_decay : |omega22 y| ≤ 3715891200 / 10485760000000000 :=
     (abs_omega22_le_div_pow_10 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp1)
   have hom20_decay : |omega20 y| ≤ 185794560 / 262144000000000 :=
-    (abs_omega20_le_div_pow_nine hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
+    (abs_omega20_le_div_pow_9 hy4_le).trans (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hyp2)
   have hdiff_abs : |(B_EVAL : ℝ) * (omega22 y - omega20 y)| ≤ (B_EVAL : ℝ) / 1000 := by
     rw [abs_mul, abs_of_pos hBLO_pos]
     have h : |omega22 y - omega20 y| ≤ 1 / 1000 := by linarith [abs_sub (omega22 y) (omega20 y)]

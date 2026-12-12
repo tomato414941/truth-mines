@@ -17,16 +17,16 @@ transform `H_n` over `𝔽₃ = ZMod 3`:
 1. **Strict World-Record Quadratic-Logarithmic Rigidity Lower Bounds over `𝔽₃`**
    (improving Josh Alman, `arXiv:2608.06592`, August 2026, Theorem 1, which proved
    `R_{H_n}^{𝔽₃}(⌊n² / 80⌋) > 2^{2 n} / 100` for `n ≥ 2000`):
-   * `walshHadamard_ternary_rigidity_onePercent_div_sixteen`:
+   * `walshHadamard_ternary_rigidity_1pct_div_16`:
      `2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 16)` for **all**
      `n ≥ 14` (`5×` higher target rank and `142×` lower dimension threshold).
-   * `walshHadamard_ternary_rigidity_onePercent_div_fifteen`:
+   * `walshHadamard_ternary_rigidity_1pct_div_15`:
      `2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 15)` for **all**
      `n ≥ 22` (`5.33×` higher target rank and `90×` lower dimension threshold).
-   * `walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo`:
+   * `walshHadamard_ternary_rigidity_5pct_div_32`:
      `2 ^ (2 * n) / 20 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 32)` for **all**
      `n ≥ 23` (`5%` corruption fraction at `2.5×` Alman's rank).
-   * `walshHadamard_ternary_rigidity_eightPercent_div_hundredThirtyFive`:
+   * `walshHadamard_ternary_rigidity_8pct_div_135`:
      `(2 * 2 ^ (2 * n)) / 25 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 135)` for **all**
      `n ≥ 527` (`8%` corruption fraction right below the critical threshold `(2 - √3) / 3 ≈ 8.93%`).
    * `walshHadamard_ternary_quadratic_rigidity_below_critical_threshold`:
@@ -103,14 +103,14 @@ theorem ternaryPhase_two : ternaryPhase 2 = ⟨-(1 : ℝ) / 2, -Real.sqrt 3 / 2�
   have hne_one : (2 : ZMod 3) ≠ 1 := by decide
   simp [ternaryPhase, hne_zero, hne_one]
 
-private theorem zmod_three_cases : ∀ a : ZMod 3, a = 0 ∨ a = 1 ∨ a = 2 := by
+private theorem zmod3_cases : ∀ a : ZMod 3, a = 0 ∨ a = 1 ∨ a = 2 := by
   decide
 
 theorem ternaryPhase_add (a b : ZMod 3) :
     ternaryPhase (a + b) = ternaryPhase a * ternaryPhase b := by
   have hsq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  rcases zmod_three_cases a with rfl | rfl | rfl <;>
-    rcases zmod_three_cases b with rfl | rfl | rfl
+  rcases zmod3_cases a with rfl | rfl | rfl <;>
+    rcases zmod3_cases b with rfl | rfl | rfl
   · rw [show (0 : ZMod 3) + 0 = 0 by decide, ternaryPhase_zero]; ext <;> norm_num
   · rw [show (0 : ZMod 3) + 1 = 1 by decide, ternaryPhase_zero, ternaryPhase_one]; ext <;> simp
   · rw [show (0 : ZMod 3) + 2 = 2 by decide, ternaryPhase_zero, ternaryPhase_two]; ext <;> simp
@@ -128,7 +128,7 @@ theorem ternaryPhase_add (a b : ZMod 3) :
 theorem ternaryPhase_sub (a b : ZMod 3) :
     ternaryPhase (a - b) = cConj (ternaryPhase b) * ternaryPhase a := by
   have hneg : ternaryPhase (-b) = cConj (ternaryPhase b) := by
-    rcases zmod_three_cases b with rfl | rfl | rfl
+    rcases zmod3_cases b with rfl | rfl | rfl
     · rw [show -(0 : ZMod 3) = 0 by decide, ternaryPhase_zero]; ext <;> simp [cConj]
     · rw [show -(1 : ZMod 3) = 2 by decide, ternaryPhase_one, ternaryPhase_two]
       ext
@@ -153,7 +153,7 @@ theorem ternaryPhase_sign_sum (a : ZMod 3) :
       if a = 0 then ⟨2, 0⟩ else ⟨-1, 0⟩ := by
   have hne_one : (1 : ZMod 3) ≠ 0 := by decide
   have hne_two : (2 : ZMod 3) ≠ 0 := by decide
-  rcases zmod_three_cases a with rfl | rfl | rfl
+  rcases zmod3_cases a with rfl | rfl | rfl
   · simp only [ternarySign, Bool.false_eq_true, ↓reduceIte, mul_zero, ternaryPhase_zero]
     ext <;> norm_num
   · simp only [ternarySign, Bool.false_eq_true, ↓reduceIte, mul_one,
@@ -718,9 +718,9 @@ noncomputable def probeFourierCoeff {k : ℕ} (eps u : BoolCube k) : ℂ :=
     else ⟨-(1 : ℝ) / 2, 0⟩
 
 theorem cSq_probeFourierCoeff {k : ℕ} (eps u : BoolCube k) :
-    cSq (probeFourierCoeff eps u) = bernoulliThreeQuartersPMF u := by
+    cSq (probeFourierCoeff eps u) = bernoulliPMF3Div4 u := by
   have hsq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  unfold probeFourierCoeff bernoulliThreeQuartersPMF
+  unfold probeFourierCoeff bernoulliPMF3Div4
   rw [cSq_prod]
   refine Finset.prod_congr rfl ?_
   intro j _
@@ -1130,13 +1130,13 @@ theorem cSq_cInner_probe_le_of_inter_card {n k t : ℕ}
                   ⟨Finset.mem_image.mpr ⟨u, Finset.mem_univ u, rfl⟩,
                    Finset.mem_image.mpr ⟨v, Finset.mem_univ v, hEq.symm⟩⟩
               simp only [hne, ↓reduceIte]
-  have hnorm_Fy : cNormSqVec F_y = ∑ u ∈ D_y, bernoulliThreeQuartersPMF u := by
+  have hnorm_Fy : cNormSqVec F_y = ∑ u ∈ D_y, bernoulliPMF3Div4 u := by
     unfold cNormSqVec
     have hterm : ∀ w : BoolCube n,
         cSq (F_y w) =
           if w ∈ W then
             ∑ u ∈ (Finset.univ : Finset (BoolCube k)).filter (fun u => tupleSpanVec ys u = w),
-              bernoulliThreeQuartersPMF u
+              bernoulliPMF3Div4 u
           else 0 := by
       intro w
       dsimp [F_y]
@@ -1163,13 +1163,13 @@ theorem cSq_cInner_probe_le_of_inter_card {n k t : ℕ}
     refine Finset.sum_congr rfl ?_
     intro u _
     rw [Finset.sum_ite_eq W (tupleSpanVec ys u)]
-  have hnorm_Fz : cNormSqVec F_z = ∑ v ∈ D_z, bernoulliThreeQuartersPMF v := by
+  have hnorm_Fz : cNormSqVec F_z = ∑ v ∈ D_z, bernoulliPMF3Div4 v := by
     unfold cNormSqVec
     have hterm : ∀ w : BoolCube n,
         cSq (F_z w) =
           if w ∈ W then
             ∑ v ∈ (Finset.univ : Finset (BoolCube k)).filter (fun v => tupleSpanVec zs v = w),
-              bernoulliThreeQuartersPMF v
+              bernoulliPMF3Div4 v
           else 0 := by
       intro w
       dsimp [F_z]
@@ -1199,13 +1199,13 @@ theorem cSq_cInner_probe_le_of_inter_card {n k t : ℕ}
   rw [hIP_eq]
   calc
     cSq (cInner F_y F_z) ≤ cNormSqVec F_y * cNormSqVec F_z := cInner_cauchy_schwarz F_y F_z
-    _ = (∑ u ∈ D_y, bernoulliThreeQuartersPMF u) * (∑ v ∈ D_z, bernoulliThreeQuartersPMF v) := by
+    _ = (∑ u ∈ D_y, bernoulliPMF3Div4 u) * (∑ v ∈ D_z, bernoulliPMF3Div4 v) := by
           rw [hnorm_Fy, hnorm_Fz]
     _ ≤ (((3 : ℝ) / 4) ^ (k - t)) * (((3 : ℝ) / 4) ^ (k - t)) :=
           mul_le_mul
             (threeXorClosed_bernoulliWeight_le k t D_y hDy_closed hDy_card)
             (threeXorClosed_bernoulliWeight_le k t D_z hDz_closed hDz_card)
-            (Finset.sum_nonneg (fun _ _ => bernoulliThreeQuartersPMF_nonneg _))
+            (Finset.sum_nonneg (fun _ _ => bernoulliPMF3Div4_nonneg _))
             (by positivity)
     _ = ((3 : ℝ) / 4) ^ (2 * (k - t)) := by
           rw [two_mul, pow_add]
@@ -1915,15 +1915,15 @@ private theorem real_mul_pow_div_lt_pow_div_of_nat (a b c d u v e f g_exp : ℕ)
   push_cast at hcast
   linarith
 
-private theorem window_onePercent_sixteen_cert :
+private theorem window_1pct_16_cert :
     checkEvenMomentWindow 197 200 16 14 8 = true := by
   decide +kernel
 
-private theorem window_onePercent_fifteen_cert :
+private theorem window_1pct_15_cert :
     checkEvenMomentWindow 197 200 15 22 41 = true := by
   decide +kernel
 
-private theorem window_fivePercent_thirtyTwo_cert :
+private theorem window_5pct_32_cert :
     checkEvenMomentWindow 37 40 32 23 140 = true := by
   decide +kernel
 
@@ -1933,7 +1933,7 @@ cannot reduce its rank to `⌊n² / 15⌋`:
 `2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 15)`.
 This improves Alman (`arXiv:2608.06592`, August 2026, Theorem 1: `⌊n² / 80⌋` for `n ≥ 2000`) by
 a factor of `5.33×` in rank and `90×` in minimum dimension threshold. -/
-theorem walshHadamard_ternary_rigidity_onePercent_div_fifteen {n : ℕ} (hn : 22 ≤ n) :
+theorem walshHadamard_ternary_rigidity_1pct_div_15 {n : ℕ} (hn : 22 ≤ n) :
     2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) ((n ^ 2) / 15) := by
   have hs_err : ((2 ^ (2 * n) / 100 : ℕ) : ℝ) ≤ ((1 : ℝ) / 100) * (2 : ℝ) ^ (2 * n) := by
     have hdiv := nat_div_cast_le_real (a := 2 ^ (2 * n)) (b := 100) (by omega)
@@ -1941,7 +1941,7 @@ theorem walshHadamard_ternary_rigidity_onePercent_div_fifteen {n : ℕ} (hn : 22
     linarith
   by_cases hwin_lt : n < 63
   · exact lt_rigidity_of_checkEvenMomentWindow (by norm_num) (δ := (1 : ℝ) / 100)
-      (by norm_num) hs_err window_onePercent_fifteen_cert hn (by omega)
+      (by norm_num) hs_err window_1pct_15_cert hn (by omega)
   · have hn_ge : 63 ≤ n := by omega
     let h := (n + 2) / 8
     refine lt_rigidity_of_asymptotic_rational_cert
@@ -1989,7 +1989,7 @@ For **all** `n ≥ 14`,
 `2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 16)`.
 This improves Alman (`arXiv:2608.06592`, August 2026: `⌊n² / 80⌋` for `n ≥ 2000`) by `5×` in rank
 and `142×` in minimum dimension threshold (`n ≥ 14` vs `n ≥ 2000`). -/
-theorem walshHadamard_ternary_rigidity_onePercent_div_sixteen {n : ℕ} (hn : 14 ≤ n) :
+theorem walshHadamard_ternary_rigidity_1pct_div_16 {n : ℕ} (hn : 14 ≤ n) :
     2 ^ (2 * n) / 100 < matrixRigidity (walshHadamard (ZMod 3) n) ((n ^ 2) / 16) := by
   by_cases hlt : n < 22
   · have hs_err : ((2 ^ (2 * n) / 100 : ℕ) : ℝ) ≤ ((1 : ℝ) / 100) * (2 : ℝ) ^ (2 * n) := by
@@ -1997,16 +1997,16 @@ theorem walshHadamard_ternary_rigidity_onePercent_div_sixteen {n : ℕ} (hn : 14
       push_cast at hdiv
       linarith
     exact lt_rigidity_of_checkEvenMomentWindow (by norm_num) (δ := (1 : ℝ) / 100)
-      (by norm_num) hs_err window_onePercent_sixteen_cert hn (by omega)
+      (by norm_num) hs_err window_1pct_16_cert hn (by omega)
   · have hn_hi : 22 ≤ n := by omega
     have hr_le : (n ^ 2) / 16 ≤ (n ^ 2) / 15 := Nat.div_le_div_left (by norm_num) (by norm_num)
-    exact lt_of_lt_of_le (walshHadamard_ternary_rigidity_onePercent_div_fifteen hn_hi)
+    exact lt_of_lt_of_le (walshHadamard_ternary_rigidity_1pct_div_15 hn_hi)
       (matrixRigidity_anti (walshHadamard (ZMod 3) n) hr_le)
 
 /-- **World-Record Quadratic-Logarithmic Rigidity at `5%` Corruption (`⌊n² / 32⌋` for All `n ≥ 23`)**:
 For **all** `n ≥ 23`,
 `2 ^ (2 * n) / 20 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 32)`. -/
-theorem walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo {n : ℕ} (hn : 23 ≤ n) :
+theorem walshHadamard_ternary_rigidity_5pct_div_32 {n : ℕ} (hn : 23 ≤ n) :
     2 ^ (2 * n) / 20 < matrixRigidity (walshHadamard (ZMod 3) n) ((n ^ 2) / 32) := by
   have hs_err : ((2 ^ (2 * n) / 20 : ℕ) : ℝ) ≤ ((1 : ℝ) / 20) * (2 : ℝ) ^ (2 * n) := by
     have hdiv := nat_div_cast_le_real (a := 2 ^ (2 * n)) (b := 20) (by omega)
@@ -2014,7 +2014,7 @@ theorem walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo {n : ℕ} (hn :
     linarith
   by_cases hwin_lt : n < 163
   · exact lt_rigidity_of_checkEvenMomentWindow (by norm_num) (δ := (1 : ℝ) / 20)
-      (by norm_num) hs_err window_fivePercent_thirtyTwo_cert hn (by omega)
+      (by norm_num) hs_err window_5pct_32_cert hn (by omega)
   · have hn_ge : 163 ≤ n := by omega
     let h := (n + 2) / 8
     refine lt_rigidity_of_asymptotic_rational_cert
@@ -2061,7 +2061,7 @@ theorem walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo {n : ℕ} (hn :
 For **all** `n ≥ 527` (at `8% = 2 / 25` corruption, just below the critical phase transition
 `(2 - √3) / 3 ≈ 8.93%`),
 `(2 * 2 ^ (2 * n)) / 25 < matrixRigidity (walshHadamard (ZMod 3) n) (n ^ 2 / 135)`. -/
-theorem walshHadamard_ternary_rigidity_eightPercent_div_hundredThirtyFive {n : ℕ} (hn : 527 ≤ n) :
+theorem walshHadamard_ternary_rigidity_8pct_div_135 {n : ℕ} (hn : 527 ≤ n) :
     (2 * 2 ^ (2 * n)) / 25 < matrixRigidity (walshHadamard (ZMod 3) n) ((n ^ 2) / 135) := by
   have hs_err : (((2 * 2 ^ (2 * n)) / 25 : ℕ) : ℝ) ≤ ((2 : ℝ) / 25) * (2 : ℝ) ^ (2 * n) := by
     have hdiv := nat_div_cast_le_real (a := 2 * 2 ^ (2 * n)) (b := 25) (by omega)
@@ -2333,9 +2333,9 @@ Walsh–Fourier coefficient of `p_{(ys, eps)}` of squared modulus `(3 / 4) ^ k`.
 def cubeAllTrue (k : ℕ) : BoolCube k :=
   fun _ => true
 
-theorem bernoulliThreeQuartersPMF_cubeAllTrue (k : ℕ) :
-    bernoulliThreeQuartersPMF (cubeAllTrue k) = ((3 : ℝ) / 4) ^ k := by
-  unfold bernoulliThreeQuartersPMF cubeAllTrue
+theorem bernoulliPMF3Div4_cubeAllTrue (k : ℕ) :
+    bernoulliPMF3Div4 (cubeAllTrue k) = ((3 : ℝ) / 4) ^ k := by
+  unfold bernoulliPMF3Div4 cubeAllTrue
   simp only [↓reduceIte, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- Sign-alignment character `∏_{j < k} (realBoolSign (eps j) * realBoolSign (eps' j)) ∈ {-1, +1}`
@@ -2514,7 +2514,7 @@ theorem sum_topModeSignWeight_cInner_probe_re {n k : ℕ}
             (cConj (probeFourierCoeff eps (cubeAllTrue k)) *
               probeFourierCoeff eps (cubeAllTrue k)) := by
       ring
-    rw [hassoc, cConj_mul_self, cSq_probeFourierCoeff, bernoulliThreeQuartersPMF_cubeAllTrue]
+    rw [hassoc, cConj_mul_self, cSq_probeFourierCoeff, bernoulliPMF3Div4_cubeAllTrue]
     ext <;> simp
   · intro u _ hne
     have hspan_ne : tupleSpanVec ys u ≠ tupleSpanVec ys (cubeAllTrue k) :=

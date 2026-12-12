@@ -1,29 +1,27 @@
 import TruthMines.UnitDistanceDensity24D.Spherical24DProfile
 import TruthMines.UnitDistanceDensity24D.IntervalChecker
-import TruthMines.Core.TrigHornerSoundness
-
-/-!
-# Certified Soundness of Fixed-Point Positive-Horner Bessel Series Evaluators in `ℝ⁶`
-
-Establishes pure-kernel real error bounds at scale `B_EVAL = 2^31` for the small-argument
-(`0 ≤ y < 40`, `z = y² / 4 < 400`) positive 14-step nested-ratio Horner series (`evalPosHorner` at
-internal scale `B_SER = 2^60`) for `J₀`, `Ω₄`, and `Ω₆`, matching the 30-term alternating power
-series (`M = 30`) within `≤ 2` ULPs.
--/
+import TruthMines.Core.BesselIntervalSoundness
 
 set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity24D
 
+open TruthMines.UnitDistanceDensity10D
+  (omega6 omega8 abs_omega6_sub_series_le abs_omega8_sub_series_le omega10
+   abs_omega10_sub_series_le)
+open TruthMines.UnitDistanceDensity12D (omega12 abs_omega12_sub_series_le)
+open TruthMines.UnitDistanceDensity14D (omega14 abs_omega14_sub_series_le)
+open TruthMines.UnitDistanceDensity16D (omega16 abs_omega16_sub_series_le)
+open TruthMines.UnitDistanceDensity18D (omega18 abs_omega18_sub_series_le)
+open TruthMines.UnitDistanceDensity20D (omega20 abs_omega20_sub_series_le)
+open TruthMines.Core.BesselIntervalSoundness
+  (realPosHorner allGeOne allGeOne_sound realPosHorner_nonneg realPosHorner_mono evenDenList
+   oddDenList besselTerm posHorner_pair_eq_series factNat factNat_eq)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 
 noncomputable section
-
-/-- Exact real nested-ratio Horner polynomial `1 + (ζ / d₀) (1 + (ζ / d₁) (⋯))`. -/
-def realPosHorner (ζ : ℝ) : List Nat → ℝ
-  | [] => 1
-  | d :: ds => 1 + (ζ / (d : ℝ)) * realPosHorner ζ ds
 
 /-- Upper bound on `B_SER * realPosHorner ζ ds - evalPosHorner w ds` for `0 ≤ ζ ≤ 160000`
 and `0 ≤ B_SER * ζ - w ≤ 810`. -/
@@ -41,27 +39,6 @@ def errUbNat : List Nat → Nat
   | [] => 0
   | d :: ds =>
     Nat.add 1 (cdivNat (Nat.add (Nat.mul 810 (rphUbNat ds)) (Nat.mul 160000 (errUbNat ds))) d)
-
-/-- Fast pure-`Bool` positivity check `∀ d ∈ ds, 1 ≤ d`. -/
-def allGeOne : List Nat → Bool
-  | [] => true
-  | d :: ds => Nat.ble 1 d && allGeOne ds
-
-private theorem allGeOne_sound : ∀ {ds : List Nat}, allGeOne ds = true → ∀ d ∈ ds, 1 ≤ d
-  | [], _, _, hm => by simp at hm
-  | d :: ds, h, x, hm => by
-    unfold allGeOne at h
-    rw [Bool.and_eq_true, Nat.ble_eq] at h
-    rcases List.mem_cons.mp hm with rfl | hrest
-    · exact h.1
-    · exact allGeOne_sound h.2 x hrest
-
-theorem realPosHorner_nonneg {ζ : ℝ} (hζ : 0 ≤ ζ) : ∀ ds : List Nat, 0 ≤ realPosHorner ζ ds
-  | [] => by simp [realPosHorner]
-  | d :: ds => by
-    simp only [realPosHorner]
-    exact add_nonneg zero_le_one (mul_nonneg (div_nonneg hζ (Nat.cast_nonneg d))
-      (realPosHorner_nonneg hζ ds))
 
 theorem errPosHorner_nonneg : ∀ ds : List Nat, 0 ≤ errPosHorner ds
   | [] => by simp [errPosHorner]
@@ -109,18 +86,6 @@ private theorem errPosHorner_le_errUbNat :
       rw [hcast]
       exact div_le_cdivNat _ d hd1
     linarith
-
-theorem realPosHorner_mono {ζ₁ ζ₂ : ℝ} (h0 : 0 ≤ ζ₁) (h12 : ζ₁ ≤ ζ₂) :
-    ∀ ds : List Nat, realPosHorner ζ₁ ds ≤ realPosHorner ζ₂ ds
-  | [] => le_rfl
-  | d :: ds => by
-    simp only [realPosHorner]
-    have hd_nn : (0 : ℝ) ≤ (d : ℝ) := Nat.cast_nonneg d
-    refine add_le_add le_rfl ?_
-    exact mul_le_mul (div_le_div_of_nonneg_right h12 hd_nn)
-      (realPosHorner_mono h0 h12 ds)
-      (realPosHorner_nonneg h0 ds)
-      (div_nonneg (h0.trans h12) hd_nn)
 
 theorem evalPosHorner_sound {w : Nat} {ζ : ℝ} (hζ0 : 0 ≤ ζ) (hζ : ζ ≤ 160000)
     (hw_hi : (w : ℝ) ≤ (B_SER : ℝ) * ζ) (hw_lo : (B_SER : ℝ) * ζ - (w : ℝ) ≤ 810) :
@@ -369,130 +334,6 @@ private theorem seriesUW_err_le_19_div_10 {nuPlus1 : Nat} (hnu : 1 ≤ nuPlus1)
     linarith
   linarith
 
-/-! ### Parametric Even/Odd Subseries Identity for `ν ∈ {0, 1, 2}` -/
-
-private def evenDenList (ν : Nat) : Nat → Nat → List Nat
-  | _, 0 => []
-  | k, n + 1 =>
-    ((2 * k + 1) * (2 * k + 2) * (2 * k + 1 + ν) * (2 * k + 2 + ν)) :: evenDenList ν (k + 1) n
-
-private def oddDenList (ν : Nat) : Nat → Nat → List Nat
-  | _, 0 => []
-  | k, n + 1 =>
-    ((2 * k + 2) * (2 * k + 3) * (2 * k + 2 + ν) * (2 * k + 3 + ν)) :: oddDenList ν (k + 1) n
-
-private def besselTerm (ν m : Nat) (z : ℝ) : ℝ :=
-  (ν.factorial : ℝ) * z ^ m / ((m.factorial : ℝ) * ((m + ν).factorial : ℝ))
-
-private theorem besselTerm_zero (ν : Nat) (z : ℝ) : besselTerm ν 0 z = 1 := by
-  unfold besselTerm
-  have hpos : (0 : ℝ) < (ν.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos ν)
-  simp [hpos.ne']
-
-private theorem besselTerm_one (ν : Nat) (z : ℝ) : besselTerm ν 1 z = z / ((ν + 1 : Nat) : ℝ) := by
-  unfold besselTerm
-  have h1 : (1 + ν).factorial = (ν + 1) * ν.factorial := by
-    rw [Nat.add_comm 1 ν, Nat.factorial_succ]
-  rw [h1]
-  simp only [Nat.factorial_one, pow_one, Nat.cast_one, one_mul, Nat.cast_mul]
-  have hpos : (0 : ℝ) < (ν.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos ν)
-  have hnu : (0 : ℝ) < ((ν + 1 : Nat) : ℝ) := by positivity
-  field_simp [hpos.ne', hnu.ne']
-
-private theorem besselTerm_step2 (ν m : Nat) (z : ℝ) :
-    besselTerm ν (m + 2) z =
-      besselTerm ν m z *
-        (z ^ 2 / (((m + 1) * (m + 2) * (m + 1 + ν) * (m + 2 + ν) : Nat) : ℝ)) := by
-  unfold besselTerm
-  have hm2 : (m + 2).factorial = (m + 2) * ((m + 1) * m.factorial) := by
-    rw [show m + 2 = (m + 1) + 1 by omega, Nat.factorial_succ, Nat.factorial_succ]
-  have hmn2 : (m + 2 + ν).factorial = (m + 2 + ν) * ((m + 1 + ν) * (m + ν).factorial) := by
-    rw [show m + 2 + ν = (m + 1 + ν) + 1 by omega, Nat.factorial_succ,
-      show m + 1 + ν = (m + ν) + 1 by omega, Nat.factorial_succ]
-  rw [hm2, hmn2, pow_add]
-  push_cast
-  have hf1 : (m.factorial : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Nat.factorial_pos m)).ne'
-  have hf2 : ((m + ν).factorial : ℝ) ≠ 0 := (Nat.cast_pos.mpr (Nat.factorial_pos (m + ν))).ne'
-  have ha : (m : ℝ) + 1 ≠ 0 := by positivity
-  have hb : (m : ℝ) + 2 ≠ 0 := by positivity
-  have hc : (m : ℝ) + 1 + (ν : ℝ) ≠ 0 := by positivity
-  have hd : (m : ℝ) + 2 + (ν : ℝ) ≠ 0 := by positivity
-  field_simp [hf1, hf2, ha, hb, hc, hd]
-
-private theorem evenDenList_horner_eq (ν : Nat) (z : ℝ) :
-    ∀ (n k : Nat),
-      besselTerm ν (2 * k) z * realPosHorner (z ^ 2) (evenDenList ν k n) =
-        ∑ j ∈ Finset.range (n + 1), besselTerm ν (2 * (k + j)) z
-  | 0, k => by simp [evenDenList, realPosHorner]
-  | n + 1, k => by
-    simp only [evenDenList, realPosHorner]
-    rw [mul_add, mul_one, ← mul_assoc]
-    have hstep' :
-        besselTerm ν (2 * k) z *
-          (z ^ 2 / (((2 * k + 1) * (2 * k + 2) * (2 * k + 1 + ν) * (2 * k + 2 + ν) : Nat) : ℝ)) =
-        besselTerm ν (2 * (k + 1)) z := by
-      have h := (besselTerm_step2 ν (2 * k) z).symm
-      have hidx : 2 * k + 2 = 2 * (k + 1) := by omega
-      exact h.trans (by rw [hidx])
-    rw [hstep', evenDenList_horner_eq ν z n (k + 1),
-        Finset.sum_range_succ' (fun (j : Nat) => besselTerm ν (2 * (k + j)) z) (n + 1)]
-    simp only [Nat.add_zero]
-    rw [add_comm (besselTerm ν (2 * k) z)]
-    congr 1
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [show 2 * (k + 1 + j) = 2 * (k + (j + 1)) by omega]
-
-private theorem oddDenList_horner_eq (ν : Nat) (z : ℝ) :
-    ∀ (n k : Nat),
-      besselTerm ν (2 * k + 1) z * realPosHorner (z ^ 2) (oddDenList ν k n) =
-        ∑ j ∈ Finset.range (n + 1), besselTerm ν (2 * (k + j) + 1) z
-  | 0, k => by simp [oddDenList, realPosHorner]
-  | n + 1, k => by
-    simp only [oddDenList, realPosHorner]
-    rw [mul_add, mul_one, ← mul_assoc]
-    have hstep' :
-        besselTerm ν (2 * k + 1) z *
-          (z ^ 2 / (((2 * k + 2) * (2 * k + 3) * (2 * k + 2 + ν) * (2 * k + 3 + ν) : Nat) : ℝ)) =
-        besselTerm ν (2 * (k + 1) + 1) z := by
-      have h := besselTerm_step2 ν (2 * k + 1) z
-      have hd_eq : ((2 * k + 1 + 1) * (2 * k + 1 + 2) * (2 * k + 1 + 1 + ν) * (2 * k + 1 + 2 + ν)) =
-          ((2 * k + 2) * (2 * k + 3) * (2 * k + 2 + ν) * (2 * k + 3 + ν)) := rfl
-      rw [hd_eq] at h
-      have hidx : (2 * k + 1) + 2 = 2 * (k + 1) + 1 := by omega
-      exact h.symm.trans (by rw [hidx])
-    rw [hstep', oddDenList_horner_eq ν z n (k + 1),
-        Finset.sum_range_succ' (fun (j : Nat) => besselTerm ν (2 * (k + j) + 1) z) (n + 1)]
-    simp only [Nat.add_zero]
-    rw [add_comm (besselTerm ν (2 * k + 1) z)]
-    congr 1
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [show 2 * (k + 1 + j) + 1 = 2 * (k + (j + 1)) + 1 by omega]
-
-private theorem alternating_pair_sum_eq (ν : Nat) (z : ℝ) :
-    ∀ M : Nat,
-      (∑ j ∈ Finset.range M, (besselTerm ν (2 * j) z - besselTerm ν (2 * j + 1) z)) =
-        ∑ m ∈ Finset.range (2 * M), (-1 : ℝ) ^ m * besselTerm ν m z
-  | 0 => by simp
-  | M + 1 => by
-    rw [Finset.sum_range_succ, alternating_pair_sum_eq ν z M,
-        show 2 * (M + 1) = (2 * M + 1) + 1 by omega,
-        Finset.sum_range_succ, Finset.sum_range_succ]
-    have hev : (-1 : ℝ) ^ (2 * M) = 1 := by rw [pow_mul]; norm_num
-    have hod : (-1 : ℝ) ^ (2 * M + 1) = -1 := by rw [pow_add, hev]; norm_num
-    rw [hev, hod]
-    ring
-
-private theorem posHorner_pair_eq_series (ν n : Nat) (z : ℝ) :
-    realPosHorner (z ^ 2) (evenDenList ν 0 n) -
-      (z / ((ν + 1 : Nat) : ℝ)) * realPosHorner (z ^ 2) (oddDenList ν 0 n) =
-      ∑ m ∈ Finset.range (2 * (n + 1)), (-1 : ℝ) ^ m * besselTerm ν m z := by
-  have hev := evenDenList_horner_eq ν z n 0
-  rw [Nat.mul_zero, besselTerm_zero, one_mul] at hev
-  have hod := oddDenList_horner_eq ν z n 0
-  rw [Nat.mul_zero, Nat.zero_add, besselTerm_one] at hod
-  simp only [Nat.zero_add] at hev hod
-  rw [hev, hod, ← Finset.sum_sub_distrib, alternating_pair_sum_eq]
-
 private theorem uw_small_bounds {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let z : ℝ := y ^ 2 / 4
@@ -543,31 +384,23 @@ private theorem uw_small_bounds {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy
   exact ⟨hy0, hy16, hz0, hz400, hu_hi, hu_lo,
     by linarith [hdiv_w.1, hsq_hi], by linarith [hdiv_w.2, hsq_lo]⟩
 
-private def factNat : Nat → Nat
-  | 0 => 1
-  | n + 1 => Nat.mul (Nat.add n 1) (factNat n)
-
-private theorem factNat_eq : ∀ n : Nat, factNat n = Nat.factorial n
-  | 0 => rfl
-  | n + 1 => by simp [factNat, Nat.factorial_succ, factNat_eq n]
-
-private theorem fact_30_trunc_ble :
+private theorem fact90_trunc_ble :
     Nat.ble (Nat.mul B_EVAL (Nat.pow 400 90))
             (Nat.mul 3 (Nat.mul (factNat 90) (factNat 90))) = true := by
   decide +kernel
 
-private theorem fact_30_trunc_nat :
+private theorem fact90_trunc_nat :
     B_EVAL * 400 ^ 90 ≤ 3 * (Nat.factorial 90 * Nat.factorial 90) := by
-  have h := Nat.ble_eq.mp fact_30_trunc_ble
+  have h := Nat.ble_eq.mp fact90_trunc_ble
   simp only [nat_mul_def, factNat_eq] at h
   exact h
 
-private theorem trunc_30_bound {z : ℝ} (hz0 : 0 ≤ z) (hz : z ≤ 400) :
+private theorem trunc90_bound {z : ℝ} (hz0 : 0 ≤ z) (hz : z ≤ 400) :
     (B_EVAL : ℝ) * (z ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ))) ≤ 3 := by
   have hz90 : z ^ 90 ≤ (400 : ℝ) ^ 90 := pow_le_pow_left₀ hz0 hz 90
   have hnat : (B_EVAL : ℝ) * (400 : ℝ) ^ 90 ≤
       3 * ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-    exact_mod_cast fact_30_trunc_nat
+    exact_mod_cast fact90_trunc_nat
   have hf_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ) := by
     have h90 : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
     exact mul_pos h90 h90
@@ -578,769 +411,169 @@ private theorem trunc_30_bound {z : ℝ} (hz0 : 0 ≤ z) (hz : z ≤ 400) :
     _ ≤ 3 * ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := hnat
 
 
-private theorem fact_mul_90_le (ν : Nat)
-    (hble : Nat.ble (Nat.mul (factNat ν) (factNat 90)) (factNat (Nat.add 90 ν)) = true) :
-    ((Nat.factorial ν : ℝ) * (Nat.factorial 90 : ℝ)) ≤ (Nat.factorial (90 + ν) : ℝ) := by
-  have h := Nat.ble_eq.mp hble
-  simp only [nat_mul_def, nat_add_def, factNat_eq] at h
-  exact_mod_cast h
+private theorem small_series_sound (ν : Nat) (f : ℝ → ℝ) (c : ℝ)
+    (hc : (ν.factorial : ℝ) = c)
+    (hden : ν.factorial * Nat.factorial 90 ≤ Nat.factorial (90 + ν))
+    (hseries : ∀ x : ℝ,
+      |f x - ∑ m ∈ Finset.range 90, (-1 : ℝ) ^ m * c * (x ^ 2 / 4) ^ m /
+        ((m.factorial : ℝ) * ((m + ν).factorial : ℝ))| ≤
+        c * (x ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * ((90 + ν).factorial : ℝ)))
+    (he : allGeOne (evenDenList ν 0 44) = true)
+    (ho : allGeOne (oddDenList ν 0 44) = true)
+    (hcheck : checkSeriesErrUb (ν + 1) (evenDenList ν 0 44) (oddDenList ν 0 44) = true)
+    {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
+    let y : ℝ := (n : ℝ) / (dy : ℝ)
+    let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
+    let w : Nat := (u * u) / B_SER
+    |(evalSeriesUW (ν + 1) (evenDenList ν 0 44) (oddDenList ν 0 44) u w).toReal -
+      (B_EVAL : ℝ) * f y| ≤ 6 := by
+  have hbounds := uw_small_bounds hdy hlt
+  dsimp only at hbounds ⊢
+  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
+  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
+  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
+  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
+  have hν : 1 ≤ ν + 1 := by omega
+  have heval := (evalSeriesUW_sound hν hz0 hz400 hu_hi hu_lo hw_hi hw_lo
+    _ _ (allGeOne_sound he) (allGeOne_sound ho)).trans
+      (seriesUW_err_le_19_div_10 hν _ _ he ho hcheck)
+  rw [posHorner_pair_eq_series, show 2 * (44 + 1) = 90 by rfl] at heval
+  have hp : ∑ m ∈ Finset.range 90, (-1 : ℝ) ^ m * besselTerm ν m (y ^ 2 / 4) =
+      ∑ m ∈ Finset.range 90, (-1 : ℝ) ^ m * c * (y ^ 2 / 4) ^ m /
+        ((m.factorial : ℝ) * ((m + ν).factorial : ℝ)) := by
+    refine Finset.sum_congr rfl fun m _ => ?_
+    unfold besselTerm
+    rw [hc]
+    ring
+  rw [hp] at heval
+  have hd : c * (Nat.factorial 90 : ℝ) ≤ ((90 + ν).factorial : ℝ) := by
+    rw [← hc]
+    exact_mod_cast hden
+  have h90 : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+  have hν90 : (0 : ℝ) < ((90 + ν).factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+  have hb := (hseries y).trans (show c * (y ^ 2 / 4) ^ 90 /
+      ((Nat.factorial 90 : ℝ) * ((90 + ν).factorial : ℝ)) ≤
+      (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) from by
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    convert mul_le_mul_of_nonneg_left hd
+      (show 0 ≤ (y ^ 2 / 4) ^ 90 * (Nat.factorial 90 : ℝ) by positivity) using 1 <;> ring)
+  have ht := (mul_le_mul_of_nonneg_left hb (Nat.cast_nonneg (α := ℝ) B_EVAL)).trans
+    (trunc90_bound hz0 hz400)
+  refine (abs_sub_le _ _ _).trans ((add_le_add heval ?_).trans
+    (show (19 : ℝ) / 10 + 3 ≤ 6 by norm_num))
+  rw [← mul_sub, abs_mul, abs_of_nonneg (Nat.cast_nonneg _), abs_sub_comm]
+  exact ht
 
 theorem small_j0_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 1 j0EvenDens j0OddDens u w).toReal - (B_EVAL : ℝ) * besselJ 0 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 1) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    j0EvenDens j0OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 1) (by omega)
-    j0EvenDens j0OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 1 j0EvenDens j0OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) j0EvenDens -
-          ((y ^ 2 / 4) / (1 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) j0OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simpa using h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) j0EvenDens -
-        ((y ^ 2 / 4) / (1 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) j0OddDens =
-        besselJ0Series 90 y := by
-    have h1 : j0EvenDens = evenDenList 0 0 44 := rfl
-    have h2 : j0OddDens = oddDenList 0 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 0 44 (y ^ 2 / 4)
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [h90_c] at hp
-    simp only [Nat.zero_add, Nat.cast_one] at hp
-    rw [hp]
-    unfold besselJ0Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    simp only [Nat.factorial_zero, Nat.add_zero, Nat.cast_one]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |besselJ 0 y - besselJ0Series 90 y| ≤ 3 := by
-    have hb := abs_besselJ_zero_sub_series_le 90 y
-    rw [sq (Nat.factorial 90 : ℝ)] at hb
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * besselJ0Series 90 y - (B_EVAL : ℝ) * besselJ 0 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  refine small_series_sound 0 (besselJ 0) 1 (by norm_num) (by decide +kernel)
+    ?_ rfl rfl (by decide +kernel) hdy hlt
+  intro x
+  simpa only [besselJ0Series, Nat.add_zero, mul_one, one_mul, pow_two] using
+    abs_besselJ_zero_sub_series_le 90 x
 
 theorem small_om4_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 2 om4EvenDens om4OddDens u w).toReal - (B_EVAL : ℝ) * omega4 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 2) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om4EvenDens om4OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 2) (by omega)
-    om4EvenDens om4OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 2 om4EvenDens om4OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om4EvenDens -
-          ((y ^ 2 / 4) / (2 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om4OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om4EvenDens -
-        ((y ^ 2 / 4) / (2 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om4OddDens =
-        omega4Series 90 y := by
-    have h1 : om4EvenDens = evenDenList 1 0 44 := rfl
-    have h2 : om4OddDens = oddDenList 1 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 1 44 (y ^ 2 / 4)
-    have hnu_c : ((1 + 1 : Nat) : ℝ) = (2 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega4Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 1 : ℝ) = 1 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega4 y - omega4Series 90 y| ≤ 3 := by
-    have hb := abs_omega4_sub_series_le 90 y
-    have hfm := fact_mul_90_le 1 (by decide +kernel)
-    have hf_val : (Nat.factorial 1 : ℝ) = 1 := by norm_num [Nat.factorial]
-    rw [hf_val, one_mul] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega4 y - omega4Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) :=
-      hb.trans (div_le_div_of_nonneg_left (pow_nonneg hz0 90) (mul_pos h90_pos h90_pos)
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le))
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega4Series 90 y - (B_EVAL : ℝ) * omega4 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  refine small_series_sound 1 omega4 1 (by norm_num) (by decide +kernel)
+    ?_ rfl rfl (by decide +kernel) hdy hlt
+  intro x
+  simpa only [omega4Series, mul_one, one_mul] using abs_omega4_sub_series_le 90 x
 
 theorem small_om6_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 3 om6EvenDens om6OddDens u w).toReal - (B_EVAL : ℝ) * omega6 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 3) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om6EvenDens om6OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 3) (by omega)
-    om6EvenDens om6OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 3 om6EvenDens om6OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om6EvenDens -
-          ((y ^ 2 / 4) / (3 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om6OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om6EvenDens -
-        ((y ^ 2 / 4) / (3 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om6OddDens =
-        omega6Series 90 y := by
-    have h1 : om6EvenDens = evenDenList 2 0 44 := rfl
-    have h2 : om6OddDens = oddDenList 2 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 2 44 (y ^ 2 / 4)
-    have hnu_c : ((2 + 1 : Nat) : ℝ) = (3 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega6Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 2 : ℝ) = 2 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega6 y - omega6Series 90 y| ≤ 3 := by
-    have hb := abs_omega6_sub_series_le 90 y
-    have hfm := fact_mul_90_le 2 (by decide +kernel)
-    have hf_val : (Nat.factorial 2 : ℝ) = 2 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega6 y - omega6Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (2 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (2 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega6Series 90 y - (B_EVAL : ℝ) * omega6 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 2 omega6 2
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega6_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om8_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 4 om8EvenDens om8OddDens u w).toReal - (B_EVAL : ℝ) * omega8 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 4) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om8EvenDens om8OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 4) (by omega)
-    om8EvenDens om8OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 4 om8EvenDens om8OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om8EvenDens -
-          ((y ^ 2 / 4) / (4 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om8OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om8EvenDens -
-        ((y ^ 2 / 4) / (4 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om8OddDens =
-        omega8Series 90 y := by
-    have h1 : om8EvenDens = evenDenList 3 0 44 := rfl
-    have h2 : om8OddDens = oddDenList 3 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 3 44 (y ^ 2 / 4)
-    have hnu_c : ((3 + 1 : Nat) : ℝ) = (4 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega8Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 3 : ℝ) = 6 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega8 y - omega8Series 90 y| ≤ 3 := by
-    have hb := abs_omega8_sub_series_le 90 y
-    have hfm := fact_mul_90_le 3 (by decide +kernel)
-    have hf_val : (Nat.factorial 3 : ℝ) = 6 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega8 y - omega8Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (6 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (6 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega8Series 90 y - (B_EVAL : ℝ) * omega8 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 3 omega8 6
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega8_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om10_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 5 om10EvenDens om10OddDens u w).toReal - (B_EVAL : ℝ) * omega10 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 5) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om10EvenDens om10OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 5) (by omega)
-    om10EvenDens om10OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 5 om10EvenDens om10OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om10EvenDens -
-          ((y ^ 2 / 4) / (5 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om10OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om10EvenDens -
-        ((y ^ 2 / 4) / (5 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om10OddDens =
-        omega10Series 90 y := by
-    have h1 : om10EvenDens = evenDenList 4 0 44 := rfl
-    have h2 : om10OddDens = oddDenList 4 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 4 44 (y ^ 2 / 4)
-    have hnu_c : ((4 + 1 : Nat) : ℝ) = (5 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega10Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 4 : ℝ) = 24 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega10 y - omega10Series 90 y| ≤ 3 := by
-    have hb := abs_omega10_sub_series_le 90 y
-    have hfm := fact_mul_90_le 4 (by decide +kernel)
-    have hf_val : (Nat.factorial 4 : ℝ) = 24 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega10 y - omega10Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (24 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (24 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega10Series 90 y - (B_EVAL : ℝ) * omega10 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 4 omega10 24
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega10_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om12_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 6 om12EvenDens om12OddDens u w).toReal - (B_EVAL : ℝ) * omega12 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 6) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om12EvenDens om12OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 6) (by omega)
-    om12EvenDens om12OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 6 om12EvenDens om12OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om12EvenDens -
-          ((y ^ 2 / 4) / (6 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om12OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om12EvenDens -
-        ((y ^ 2 / 4) / (6 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om12OddDens =
-        omega12Series 90 y := by
-    have h1 : om12EvenDens = evenDenList 5 0 44 := rfl
-    have h2 : om12OddDens = oddDenList 5 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 5 44 (y ^ 2 / 4)
-    have hnu_c : ((5 + 1 : Nat) : ℝ) = (6 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega12Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 5 : ℝ) = 120 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega12 y - omega12Series 90 y| ≤ 3 := by
-    have hb := abs_omega12_sub_series_le 90 y
-    have hfm := fact_mul_90_le 5 (by decide +kernel)
-    have hf_val : (Nat.factorial 5 : ℝ) = 120 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega12 y - omega12Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (120 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (120 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega12Series 90 y - (B_EVAL : ℝ) * omega12 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 5 omega12 120
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega12_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om14_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 7 om14EvenDens om14OddDens u w).toReal - (B_EVAL : ℝ) * omega14 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 7) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om14EvenDens om14OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 7) (by omega)
-    om14EvenDens om14OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 7 om14EvenDens om14OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om14EvenDens -
-          ((y ^ 2 / 4) / (7 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om14OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om14EvenDens -
-        ((y ^ 2 / 4) / (7 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om14OddDens =
-        omega14Series 90 y := by
-    have h1 : om14EvenDens = evenDenList 6 0 44 := rfl
-    have h2 : om14OddDens = oddDenList 6 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 6 44 (y ^ 2 / 4)
-    have hnu_c : ((6 + 1 : Nat) : ℝ) = (7 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega14Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 6 : ℝ) = 720 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega14 y - omega14Series 90 y| ≤ 3 := by
-    have hb := abs_omega14_sub_series_le 90 y
-    have hfm := fact_mul_90_le 6 (by decide +kernel)
-    have hf_val : (Nat.factorial 6 : ℝ) = 720 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega14 y - omega14Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (720 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (720 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega14Series 90 y - (B_EVAL : ℝ) * omega14 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 6 omega14 720
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega14_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om16_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 8 om16EvenDens om16OddDens u w).toReal - (B_EVAL : ℝ) * omega16 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 8) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om16EvenDens om16OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 8) (by omega)
-    om16EvenDens om16OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 8 om16EvenDens om16OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om16EvenDens -
-          ((y ^ 2 / 4) / (8 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om16OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om16EvenDens -
-        ((y ^ 2 / 4) / (8 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om16OddDens =
-        omega16Series 90 y := by
-    have h1 : om16EvenDens = evenDenList 7 0 44 := rfl
-    have h2 : om16OddDens = oddDenList 7 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 7 44 (y ^ 2 / 4)
-    have hnu_c : ((7 + 1 : Nat) : ℝ) = (8 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega16Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 7 : ℝ) = 5040 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega16 y - omega16Series 90 y| ≤ 3 := by
-    have hb := abs_omega16_sub_series_le 90 y
-    have hfm := fact_mul_90_le 7 (by decide +kernel)
-    have hf_val : (Nat.factorial 7 : ℝ) = 5040 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega16 y - omega16Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (5040 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (5040 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega16Series 90 y - (B_EVAL : ℝ) * omega16 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 7 omega16 5040
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega16_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om18_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 9 om18EvenDens om18OddDens u w).toReal - (B_EVAL : ℝ) * omega18 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 9) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om18EvenDens om18OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 9) (by omega)
-    om18EvenDens om18OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 9 om18EvenDens om18OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om18EvenDens -
-          ((y ^ 2 / 4) / (9 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om18OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om18EvenDens -
-        ((y ^ 2 / 4) / (9 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om18OddDens =
-        omega18Series 90 y := by
-    have h1 : om18EvenDens = evenDenList 8 0 44 := rfl
-    have h2 : om18OddDens = oddDenList 8 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 8 44 (y ^ 2 / 4)
-    have hnu_c : ((8 + 1 : Nat) : ℝ) = (9 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega18Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 8 : ℝ) = 40320 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega18 y - omega18Series 90 y| ≤ 3 := by
-    have hb := abs_omega18_sub_series_le 90 y
-    have hfm := fact_mul_90_le 8 (by decide +kernel)
-    have hf_val : (Nat.factorial 8 : ℝ) = 40320 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega18 y - omega18Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (40320 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (40320 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega18Series 90 y - (B_EVAL : ℝ) * omega18 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 8 omega18 40320
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega18_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om20_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 10 om20EvenDens om20OddDens u w).toReal - (B_EVAL : ℝ) * omega20 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 10) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om20EvenDens om20OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 10) (by omega)
-    om20EvenDens om20OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 10 om20EvenDens om20OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om20EvenDens -
-          ((y ^ 2 / 4) / (10 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om20OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om20EvenDens -
-        ((y ^ 2 / 4) / (10 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om20OddDens =
-        omega20Series 90 y := by
-    have h1 : om20EvenDens = evenDenList 9 0 44 := rfl
-    have h2 : om20OddDens = oddDenList 9 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 9 44 (y ^ 2 / 4)
-    have hnu_c : ((9 + 1 : Nat) : ℝ) = (10 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega20Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 9 : ℝ) = 362880 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega20 y - omega20Series 90 y| ≤ 3 := by
-    have hb := abs_omega20_sub_series_le 90 y
-    have hfm := fact_mul_90_le 9 (by decide +kernel)
-    have hf_val : (Nat.factorial 9 : ℝ) = 362880 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega20 y - omega20Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (362880 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (362880 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega20Series 90 y - (B_EVAL : ℝ) * omega20 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 9 omega20 362880
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega20_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om22_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 11 om22EvenDens om22OddDens u w).toReal - (B_EVAL : ℝ) * omega22 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 11) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om22EvenDens om22OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 11) (by omega)
-    om22EvenDens om22OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 11 om22EvenDens om22OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om22EvenDens -
-          ((y ^ 2 / 4) / (11 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om22OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om22EvenDens -
-        ((y ^ 2 / 4) / (11 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om22OddDens =
-        omega22Series 90 y := by
-    have h1 : om22EvenDens = evenDenList 10 0 44 := rfl
-    have h2 : om22OddDens = oddDenList 10 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 10 44 (y ^ 2 / 4)
-    have hnu_c : ((10 + 1 : Nat) : ℝ) = (11 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega22Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 10 : ℝ) = 3628800 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega22 y - omega22Series 90 y| ≤ 3 := by
-    have hb := abs_omega22_sub_series_le 90 y
-    have hfm := fact_mul_90_le 10 (by decide +kernel)
-    have hf_val : (Nat.factorial 10 : ℝ) = 3628800 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega22 y - omega22Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (3628800 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (3628800 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega22Series 90 y - (B_EVAL : ℝ) * omega22 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 10 omega22 3628800
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega22_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 theorem small_om24_sound {n dy : Nat} (hdy : 1 ≤ dy) (hlt : n < 40 * dy) :
     let y : ℝ := (n : ℝ) / (dy : ℝ)
     let u : Nat := (B_SER * (n * n)) / (4 * (dy * dy))
     let w : Nat := (u * u) / B_SER
     |(evalSeriesUW 12 om24EvenDens om24OddDens u w).toReal - (B_EVAL : ℝ) * omega24 y| ≤ 6 := by
-  have hbounds := uw_small_bounds hdy hlt
-  dsimp only at hbounds ⊢
-  generalize hy_eq : (n : ℝ) / (dy : ℝ) = y at hbounds ⊢
-  generalize hu_eq : (B_SER * (n * n)) / (4 * (dy * dy)) = u at hbounds ⊢
-  generalize hw_eq : (u * u) / B_SER = w at hbounds ⊢
-  rcases hbounds with ⟨_, _, hz0, hz400, hu_hi, hu_lo, hw_hi, hw_lo⟩
-  have heval := evalSeriesUW_sound (by omega : 1 ≤ 12) hz0 hz400 hu_hi hu_lo hw_hi hw_lo
-    om24EvenDens om24OddDens (allGeOne_sound rfl) (allGeOne_sound rfl)
-  have herr_num := seriesUW_err_le_19_div_10 (nuPlus1 := 12) (by omega)
-    om24EvenDens om24OddDens rfl rfl (by decide +kernel)
-  have heval' :
-      |(evalSeriesUW 12 om24EvenDens om24OddDens u w).toReal -
-        (B_EVAL : ℝ) * (realPosHorner ((y ^ 2 / 4) ^ 2) om24EvenDens -
-          ((y ^ 2 / 4) / (12 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om24OddDens)| ≤ 19 / 10 := by
-    have h := heval.trans herr_num
-    simp only [Nat.cast_ofNat] at h
-    exact h
-  have hpoly :
-      realPosHorner ((y ^ 2 / 4) ^ 2) om24EvenDens -
-        ((y ^ 2 / 4) / (12 : ℝ)) * realPosHorner ((y ^ 2 / 4) ^ 2) om24OddDens =
-        omega24Series 90 y := by
-    have h1 : om24EvenDens = evenDenList 11 0 44 := rfl
-    have h2 : om24OddDens = oddDenList 11 0 44 := rfl
-    rw [h1, h2]
-    have hp := posHorner_pair_eq_series 11 44 (y ^ 2 / 4)
-    have hnu_c : ((11 + 1 : Nat) : ℝ) = (12 : ℝ) := by norm_num
-    have h90_c : 2 * (44 + 1) = 90 := rfl
-    rw [hnu_c, h90_c] at hp
-    rw [hp]
-    unfold omega24Series besselTerm
-    refine Finset.sum_congr rfl fun m _ => ?_
-    have hf : (Nat.factorial 11 : ℝ) = 39916800 := by norm_num [Nat.factorial]
-    rw [hf]
-    ring
-  rw [hpoly] at heval'
-  have htrunc : (B_EVAL : ℝ) * |omega24 y - omega24Series 90 y| ≤ 3 := by
-    have hb := abs_omega24_sub_series_le 90 y
-    have hfm := fact_mul_90_le 11 (by decide +kernel)
-    have hf_val : (Nat.factorial 11 : ℝ) = 39916800 := by norm_num [Nat.factorial]
-    rw [hf_val] at hfm
-    have h90_pos : (0 : ℝ) < (Nat.factorial 90 : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos 90)
-    have hb' : |omega24 y - omega24Series 90 y| ≤
-        (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) := by
-      refine hb.trans ?_
-      have hrew : (y ^ 2 / 4) ^ 90 / ((Nat.factorial 90 : ℝ) * (Nat.factorial 90 : ℝ)) =
-          (39916800 * (y ^ 2 / 4) ^ 90) /
-            ((Nat.factorial 90 : ℝ) * (39916800 * (Nat.factorial 90 : ℝ))) := by
-        field_simp [h90_pos.ne']
-      rw [hrew]
-      refine div_le_div_of_nonneg_left (by positivity)
-        (mul_pos h90_pos (by positivity))
-        (mul_le_mul_of_nonneg_left hfm h90_pos.le)
-    have hBLO_nn : (0 : ℝ) ≤ (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    exact (mul_le_mul_of_nonneg_left hb' hBLO_nn).trans (trunc_30_bound hz0 hz400)
-  have hsub : |(B_EVAL : ℝ) * omega24Series 90 y - (B_EVAL : ℝ) * omega24 y| ≤ 3 := by
-    have hBLO_pos : (0 : ℝ) < (B_EVAL : ℝ) := by unfold B_EVAL; positivity
-    rw [← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact htrunc
-  exact ((abs_sub_le _ _ _).trans (add_le_add heval' hsub)).trans (by norm_num)
+  exact small_series_sound 11 omega24 39916800
+    (by norm_num [Nat.factorial]) (by decide +kernel)
+    (abs_omega24_sub_series_le 90) rfl rfl (by decide +kernel) hdy hlt
 
 end
 
