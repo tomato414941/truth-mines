@@ -20,9 +20,7 @@ periodicity, subadditivity, integer-scaling, and **torus triple sum inequality**
 * the finite-scale uniform Littlewood functional
   `F_Q(x, y) = Q · min_{1 ≤ q ≤ ⌊Q⌋} ‖q x‖ · ‖q y‖` and the uniform Littlewood constant
   `L(x, y) = limsup_{Q → ∞} F_Q(x, y)` (Bandi–Fregoli–Kleinbock 2025; Schleischitz 2026;
-  Moshchevitin 2026; Mirzadeh 2026);
-* the `d`-dimensional uniform Littlewood functional `F_{Q, d}` and constant `L_d`
-  (Mirzadeh 2026, Remark 5.3).
+  Moshchevitin 2026; Mirzadeh 2026).
 -/
 
 set_option autoImplicit false
@@ -295,7 +293,13 @@ theorem uniformLittlewoodScale_comm (Q x y : ℝ) :
 
 /-- **Uniform Littlewood Constant**
 `L(x, y) = limsup_{Q → ∞} F_Q(x, y) = limsup_{Q → ∞} Q · min_{1 ≤ q ≤ ⌊Q⌋} ‖q x‖ · ‖q y‖`
-(Bandi–Fregoli–Kleinbock 2025; Schleischitz 2026; Moshchevitin 2026; Mirzadeh 2026, eq. (1.2)). -/
+(Bandi–Fregoli–Kleinbock 2025; Schleischitz 2026; Moshchevitin 2026; Mirzadeh 2026, eq. (1.2)).
+
+Convention note: Mirzadeh (`arXiv:2611.17189v1`, eq. (1.2)) indexes the finite-scale minimum over
+`1 ≤ q ≤ ⌊Q⌋`, whereas Moshchevitin (`arXiv:2605.26188v1`) writes `1 ≤ q < Q`. Since the two
+functionals agree at every non-integer `Q > 1` and right-hand limits `Q' → N⁺` recover the
+`1 ≤ q ≤ N` value up to arbitrarily small error, both conventions define the same asymptotic
+`limsup_{Q → ∞}`. -/
 noncomputable def uniformLittlewoodConstant (x y : ℝ) : ℝ :=
   Filter.limsup (fun Q : ℝ => uniformLittlewoodScale Q x y) Filter.atTop
 
@@ -319,45 +323,5 @@ theorem uniformLittlewoodConstant_le_of_eventually_le {x y c : ℝ}
     (h : ∀ᶠ Q in Filter.atTop, uniformLittlewoodScale Q x y ≤ c) :
     uniformLittlewoodConstant x y ≤ c :=
   Filter.limsup_le_of_le (uniformLittlewoodScale_isCoboundedUnder_le x y) h
-
-/-- Minimum `d`-dimensional simultaneous Diophantine product
-`min_{1 ≤ q ≤ N} ∏_{i = 1}^d ‖q x_i‖` (`0` when `N = 0`). -/
-noncomputable def uniformLittlewoodMinMultiNat {d : ℕ} (N : ℕ) (x : Fin d → ℝ) : ℝ :=
-  if hN : 1 ≤ N then
-    (Finset.Icc 1 N).inf' (Finset.nonempty_Icc.mpr hN)
-      (fun q => ∏ i : Fin d, nearestIntDist ((q : ℝ) * x i))
-  else 0
-
-theorem uniformLittlewoodMinMultiNat_nonneg {d : ℕ} (N : ℕ) (x : Fin d → ℝ) :
-    0 ≤ uniformLittlewoodMinMultiNat N x := by
-  unfold uniformLittlewoodMinMultiNat
-  split_ifs with hN
-  · rw [Finset.le_inf'_iff]
-    intro q _
-    exact Finset.prod_nonneg (fun i _ => nearestIntDist_nonneg _)
-  · exact le_rfl
-
-/-- Finite-scale `d`-dimensional uniform Littlewood functional
-`F_{Q, d}(x) = Q · min_{1 ≤ q ≤ ⌊Q⌋} ∏_{i = 1}^d ‖q x_i‖`. -/
-noncomputable def uniformLittlewoodScaleMulti {d : ℕ} (Q : ℝ) (x : Fin d → ℝ) : ℝ :=
-  Q * uniformLittlewoodMinMultiNat ⌊Q⌋₊ x
-
-/-- **`d`-Dimensional Uniform Littlewood Constant**
-`L_d(x_1, …, x_d) = limsup_{Q → ∞} Q · min_{1 ≤ q ≤ ⌊Q⌋} ∏_{i = 1}^d ‖q x_i‖`
-(Mirzadeh 2026, Remark 5.3). -/
-noncomputable def uniformLittlewoodConstantMulti {d : ℕ} (x : Fin d → ℝ) : ℝ :=
-  Filter.limsup (fun Q : ℝ => uniformLittlewoodScaleMulti Q x) Filter.atTop
-
-theorem uniformLittlewoodScaleMulti_isCoboundedUnder_le {d : ℕ} (x : Fin d → ℝ) :
-    Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop
-      (fun Q : ℝ => uniformLittlewoodScaleMulti Q x) := by
-  refine Filter.isCoboundedUnder_le_of_eventually_le Filter.atTop (x := (0 : ℝ)) ?_
-  filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with Q hQ
-  exact mul_nonneg hQ (uniformLittlewoodMinMultiNat_nonneg ⌊Q⌋₊ x)
-
-theorem uniformLittlewoodConstantMulti_le_of_eventually_le {d : ℕ} {x : Fin d → ℝ} {c : ℝ}
-    (h : ∀ᶠ Q in Filter.atTop, uniformLittlewoodScaleMulti Q x ≤ c) :
-    uniformLittlewoodConstantMulti x ≤ c :=
-  Filter.limsup_le_of_le (uniformLittlewoodScaleMulti_isCoboundedUnder_le x) h
 
 end TruthMines.LittlewoodConjecture

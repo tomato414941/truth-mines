@@ -9,8 +9,8 @@ import TruthMines.LittlewoodConjecture.Definitions
 For real `Q ≥ 1` and `(x, y) ∈ ℝ²`, let
 `F_Q(x, y) = Q · min_{1 ≤ q ≤ ⌊Q⌋} ‖q x‖ · ‖q y‖` and `L(x, y) = limsup_{Q → ∞} F_Q(x, y)`.
 Prior to this work, the best universal upper bound in the literature was the one-dimensional
-Dirichlet bound `F_Q(x, y) ≤ Q / (2 (⌊Q⌋ + 1)) < 1 / 2`, `L(x, y) ≤ 1 / 2`, and
-`L_d(x_1, …, x_d) ≤ 1 / 2^{d - 1}` (Mirzadeh, `arXiv:2611.17189v1`, eq. (1.9) and Remark 5.3).
+Dirichlet bound `F_Q(x, y) ≤ Q / (2 (⌊Q⌋ + 1)) < 1 / 2` and `L(x, y) ≤ 1 / 2`
+(Mirzadeh, `arXiv:2611.17189v1`, eq. (1.9)).
 
 This module constructs the scale-`N` Stern–Brocot Farey bracket, establishes the exact
 determinantal harmonic and linearized arithmetic-mean ray-elimination inequalities, and combines
@@ -20,13 +20,12 @@ triple inequality `‖u‖ + ‖v‖ + ‖u + v‖ ≤ 1` to prove:
 1. **Universal `2 / 5` Scale Bound (`Q ≥ 2`)**:
    For every `Q ≥ 2` and `(x, y) ∈ ℝ²`,
    `F_Q(x, y) ≤ (2 / 5) · Q / (⌊Q⌋ + 1) < 2 / 5`.
-2. **Exact Global Attainment (`sup_{Q ≥ 2, (x, y) ∈ ℝ²} F_Q(x, y) = 2 / 5`)**:
-   For `4 ≤ Q < 5`, `F_Q(1 / 5, 2 / 5) = (2 / 25) · Q → 2 / 5` as `Q → 5⁻`
+2. **Exact Global Finite-Scale Supremum (`sup_{Q ≥ 2, (x, y) ∈ ℝ²} F_Q(x, y) = 2 / 5`)**:
+   For `4 ≤ Q < 5`, `F_Q(1 / 5, 2 / 5) = (2 / 25) · Q`, approaching `2 / 5` as `Q → 5⁻`
    (while on `1 ≤ Q < 2`, `F_Q(x, y) ≤ Q / 4 < 1 / 2` with `F_Q(1 / 2, 1 / 2) = Q / 4 → 1 / 2`).
-3. **Improved Universal Asymptotic and Multi-Dimensional Upper Bounds**:
+3. **Improved Universal Asymptotic Upper Bound**:
    For every `(x, y) ∈ ℝ²`, `L(x, y) ≤ 2 / 5` (so the superlevel set `E_c = {w : L(w) ≥ c}` is
-   empty for all `c > 2 / 5`, narrowing the extremal window `[2 / (3 + √5), 2 / 5]`), and for
-   every dimension `d ≥ 2` and `x ∈ ℝ^d`, `L_d(x) ≤ 2 / (5 · 2^{d - 2}) < 1 / 2^{d - 1}`.
+   empty for all `c > 2 / 5`, narrowing the extremal window `[2 / (3 + √5), 2 / 5]`).
 -/
 
 set_option autoImplicit false
@@ -539,7 +538,7 @@ theorem uniformLittlewoodScale_lt_two_fifths {Q : ℝ} (hQ : 2 ≤ Q) (x y : ℝ
   linarith
 
 /-- Explicit evaluation at the Fibonacci pair `(1 / 5, 2 / 5)` for `4 ≤ Q < 5`:
-`F_Q(1 / 5, 2 / 5) = (2 / 25) · Q`, attaining `2 / 5` in the limit `Q → 5⁻`. -/
+`F_Q(1 / 5, 2 / 5) = (2 / 25) · Q`, approaching `2 / 5` in the limit `Q → 5⁻`. -/
 theorem uniformLittlewoodScale_at_one_fifth_two_fifths {Q : ℝ}
     (hQ4 : 4 ≤ Q) (hQ5 : Q < 5) :
     uniformLittlewoodScale Q (1 / 5) (2 / 5) = (2 / 25) * Q := by
@@ -670,125 +669,5 @@ theorem uniformLittlewoodScale_superlevel_empty {Q c : ℝ} (hQ : 2 ≤ Q) (hc :
   ext ⟨x, y⟩
   simp only [Set.mem_ofPred, Set.mem_empty_iff_false, iff_false, not_le]
   exact (uniformLittlewoodScale_lt_two_fifths hQ x y).trans_le hc
-
-private theorem prod_fin_le_first_two_mul_half_pow {d : ℕ} (hd : 2 ≤ d) (f : Fin d → ℝ)
-    (hf0 : ∀ i : Fin d, 0 ≤ f i) (hf_half : ∀ i : Fin d, f i ≤ 1 / 2) :
-    (∏ i : Fin d, f i) ≤ f ⟨0, by omega⟩ * f ⟨1, by omega⟩ * (1 / 2 : ℝ) ^ (d - 2) := by
-  have ⟨k, hk⟩ : ∃ k : ℕ, d = k + 2 := ⟨d - 2, by omega⟩
-  subst hk
-  induction k with
-  | zero =>
-      have huniv : (Finset.univ : Finset (Fin 2)) = {⟨0, by decide⟩, ⟨1, by decide⟩} := by
-        decide
-      rw [huniv, Finset.prod_pair (by decide)]
-      norm_num
-  | succ m ih =>
-      have hsplit : (∏ i : Fin ((m + 2) + 1), f i) =
-          (∏ i : Fin (m + 2), f i.castSucc) * f (Fin.last (m + 2)) :=
-        Fin.prod_univ_castSucc f
-      change (∏ i : Fin ((m + 2) + 1), f i) ≤ _
-      rw [hsplit]
-      have hstep := ih (by omega) (fun i => f i.castSucc)
-        (fun i => hf0 i.castSucc) (fun i => hf_half i.castSucc)
-      have hlast0 : 0 ≤ f (Fin.last (m + 2)) := hf0 _
-      have hlast_le : f (Fin.last (m + 2)) ≤ 1 / 2 := hf_half _
-      calc
-        (∏ i : Fin (m + 2), f i.castSucc) * f (Fin.last (m + 2))
-            ≤ (f ⟨0, by omega⟩ * f ⟨1, by omega⟩ * (1 / 2 : ℝ) ^ ((m + 2) - 2)) * (1 / 2) :=
-              mul_le_mul hstep hlast_le hlast0 (by
-                have h0 := hf0 ⟨0, by omega⟩
-                have h1 := hf0 ⟨1, by omega⟩
-                positivity)
-        _ = f ⟨0, by omega⟩ * f ⟨1, by omega⟩ * (1 / 2 : ℝ) ^ (((m + 1) + 2) - 2) := by
-              have hsub1 : (m + 2) - 2 = m := by omega
-              have hsub2 : ((m + 1) + 2) - 2 = m + 1 := by omega
-              rw [hsub1, hsub2, pow_succ]
-              ring
-
-/-- Multi-dimensional finite-scale reduction: for `d ≥ 2`,
-`F_{Q, d}(x) ≤ (1 / 2)^{d - 2} · F_Q(x_0, x_1)`. -/
-theorem uniformLittlewoodScaleMulti_le_two_dim {d : ℕ} (hd : 2 ≤ d) {Q : ℝ} (hQ : 0 ≤ Q)
-    (x : Fin d → ℝ) :
-    uniformLittlewoodScaleMulti Q x ≤
-      (1 / 2 : ℝ) ^ (d - 2) * uniformLittlewoodScale Q (x ⟨0, by omega⟩) (x ⟨1, by omega⟩) := by
-  unfold uniformLittlewoodScaleMulti uniformLittlewoodScale
-  have hmin : uniformLittlewoodMinMultiNat ⌊Q⌋₊ x ≤
-      (1 / 2 : ℝ) ^ (d - 2) *
-        uniformLittlewoodMinNat ⌊Q⌋₊ (x ⟨0, by omega⟩) (x ⟨1, by omega⟩) := by
-    by_cases hN : 1 ≤ ⌊Q⌋₊
-    · have h2pos : (0 : ℝ) < (2 : ℝ) ^ (d - 2) := by positivity
-      have hmul : (2 : ℝ) ^ (d - 2) * uniformLittlewoodMinMultiNat ⌊Q⌋₊ x ≤
-          (2 : ℝ) ^ (d - 2) *
-            ((1 / 2 : ℝ) ^ (d - 2) *
-              uniformLittlewoodMinNat ⌊Q⌋₊ (x ⟨0, by omega⟩) (x ⟨1, by omega⟩)) := by
-        have hpow_cancel : (2 : ℝ) ^ (d - 2) * (1 / 2 : ℝ) ^ (d - 2) = 1 := by
-          rw [← mul_pow]; norm_num
-        rw [← mul_assoc, hpow_cancel, one_mul]
-        simp only [uniformLittlewoodMinNat, hN, ↓reduceDIte, Finset.le_inf'_iff]
-        intro q hq
-        have hq1 : 1 ≤ q := (Finset.mem_Icc.mp hq).1
-        have hqN : q ≤ ⌊Q⌋₊ := (Finset.mem_Icc.mp hq).2
-        have hmem_multi : uniformLittlewoodMinMultiNat ⌊Q⌋₊ x ≤
-            ∏ i : Fin d, nearestIntDist ((q : ℝ) * x i) := by
-          simp only [uniformLittlewoodMinMultiNat, hN, ↓reduceDIte]
-          exact Finset.inf'_le _ (Finset.mem_Icc.mpr ⟨hq1, hqN⟩)
-        have hp := prod_fin_le_first_two_mul_half_pow hd
-          (fun i => nearestIntDist ((q : ℝ) * x i))
-          (fun i => nearestIntDist_nonneg _)
-          (fun i => nearestIntDist_le_half _)
-        have hmul2 := mul_le_mul_of_nonneg_left (hmem_multi.trans hp) (le_of_lt h2pos)
-        calc
-          (2 : ℝ) ^ (d - 2) * uniformLittlewoodMinMultiNat ⌊Q⌋₊ x
-              ≤ (2 : ℝ) ^ (d - 2) *
-                  (nearestIntDist ((q : ℝ) * x ⟨0, by omega⟩) *
-                    nearestIntDist ((q : ℝ) * x ⟨1, by omega⟩) *
-                    (1 / 2 : ℝ) ^ (d - 2)) := hmul2
-          _ = ((2 : ℝ) ^ (d - 2) * (1 / 2 : ℝ) ^ (d - 2)) *
-                (nearestIntDist ((q : ℝ) * x ⟨0, by omega⟩) *
-                  nearestIntDist ((q : ℝ) * x ⟨1, by omega⟩)) := by ring
-          _ = nearestIntDist ((q : ℝ) * x ⟨0, by omega⟩) *
-                nearestIntDist ((q : ℝ) * x ⟨1, by omega⟩) := by rw [hpow_cancel, one_mul]
-      exact le_of_mul_le_mul_left hmul h2pos
-    · simp [uniformLittlewoodMinMultiNat, uniformLittlewoodMinNat, hN]
-  calc
-    Q * uniformLittlewoodMinMultiNat ⌊Q⌋₊ x
-        ≤ Q * ((1 / 2 : ℝ) ^ (d - 2) *
-            uniformLittlewoodMinNat ⌊Q⌋₊ (x ⟨0, by omega⟩) (x ⟨1, by omega⟩)) :=
-          mul_le_mul_of_nonneg_left hmin hQ
-    _ = (1 / 2 : ℝ) ^ (d - 2) * (Q *
-          uniformLittlewoodMinNat ⌊Q⌋₊ (x ⟨0, by omega⟩) (x ⟨1, by omega⟩)) := by ring
-
-/-- **Improved `d`-Dimensional Uniform Littlewood Upper Bound (`d ≥ 2`)**:
-For every `d ≥ 2` and `x ∈ ℝ^d`,
-`L_d(x_1, …, x_d) ≤ 2 / (5 · 2^{d - 2}) < 1 / 2^{d - 1}`,
-improving Mirzadeh's (`arXiv:2611.17189v1`, Remark 5.3) bound `1 / 2^{d - 1}` by `20%` in every
-dimension `d ≥ 2`. -/
-theorem uniformLittlewoodConstantMulti_le {d : ℕ} (hd : 2 ≤ d) (x : Fin d → ℝ) :
-    uniformLittlewoodConstantMulti x ≤ 2 / (5 * (2 : ℝ) ^ (d - 2)) ∧
-      2 / (5 * (2 : ℝ) ^ (d - 2)) < 1 / (2 : ℝ) ^ (d - 1) := by
-  refine ⟨?_, ?_⟩
-  · apply uniformLittlewoodConstantMulti_le_of_eventually_le
-    filter_upwards [Filter.eventually_ge_atTop (2 : ℝ)] with Q hQ
-    have hQ0 : 0 ≤ Q := by linarith
-    have hred := uniformLittlewoodScaleMulti_le_two_dim hd hQ0 x
-    have h2 := le_of_lt
-      (uniformLittlewoodScale_lt_two_fifths hQ (x ⟨0, by omega⟩) (x ⟨1, by omega⟩))
-    have hpow : (1 / 2 : ℝ) ^ (d - 2) * (2 / 5) = 2 / (5 * (2 : ℝ) ^ (d - 2)) := by
-      rw [one_div_pow]
-      ring
-    calc
-      uniformLittlewoodScaleMulti Q x
-          ≤ (1 / 2 : ℝ) ^ (d - 2) *
-              uniformLittlewoodScale Q (x ⟨0, by omega⟩) (x ⟨1, by omega⟩) := hred
-      _ ≤ (1 / 2 : ℝ) ^ (d - 2) * (2 / 5) :=
-            mul_le_mul_of_nonneg_left h2 (by positivity)
-      _ = 2 / (5 * (2 : ℝ) ^ (d - 2)) := hpow
-  · rcases Nat.exists_eq_add_of_le hd with ⟨k, rfl⟩
-    have hsub1 : (2 + k) - 2 = k := by omega
-    have hsub2 : (2 + k) - 1 = k + 1 := by omega
-    rw [hsub1, hsub2, pow_succ]
-    have hk_pos : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-    rw [div_lt_div_iff₀ (by positivity) (by positivity)]
-    linarith
 
 end TruthMines.LittlewoodConjecture

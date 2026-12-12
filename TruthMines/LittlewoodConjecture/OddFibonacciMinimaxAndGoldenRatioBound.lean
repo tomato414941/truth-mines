@@ -3,7 +3,7 @@ import Mathlib.Data.Nat.Fib.Basic
 import TruthMines.LittlewoodConjecture.SternBrocotAndExactTwoFifthsSupremum
 
 /-!
-# Odd-Fibonacci Simultaneous Minimax Law and the Sharp `2 / (3 + √5)` Uniform Littlewood Bound
+# Conditional `2 / (3 + √5)` Uniform Littlewood Upper Bound Under Divergent Convergent Ratios
 
 Moshchevitin (`arXiv:2605.26188v1`, Theorem 1) constructed pairs `(x, y) ∈ ℝ²` satisfying
 `L(x, y) ≥ 2 / (3 + √5) = (3 - √5) / 2 ≈ 0.381966`, using rational approximations with odd/even
@@ -12,9 +12,10 @@ the global finite-scale `Q ≥ 2` supremum `2 / 5 = 0.4`, the exact Stern–Broc
 multiples `q = F_{2j - 1} q₁` avoids Cauchy–Schwarz altogether whenever the Stern–Brocot bracket
 ratio `q₁ / (q₁ + q₂)` is small.
 
-This module proves:
+This module establishes the supporting odd-Fibonacci minimax and small-bracket lemmas and uses
+them to prove a conditional golden-ratio upper bound:
 
-1. **Exact Odd-Fibonacci Simultaneous Minimax Law (`∀ r ≥ 1`)**:
+1. **Supporting Odd-Fibonacci Simultaneous Minimax Lemma (`∀ r ≥ 1`)**:
    For every `r ≥ 1`,
    `sup_{u ∈ ℝ} min_{1 ≤ j ≤ r} F_{2j - 1} · ‖F_{2j - 1} u‖ = F_{2r - 1} / F_{2r + 1}`,
    attained at `u = F_{2r - 1} / F_{2r + 1}`, with exact geometric decay
@@ -23,11 +24,13 @@ This module proves:
    For every `Q ≥ 2`, `(x, y) ∈ ℝ²`, and `r ≥ 1`, if the scale-`⌊Q⌋` Stern–Brocot bracket
    `(q₁, q₂)` of `x` satisfies `F_{2r - 1} · q₁ ≤ ⌊Q⌋`, then
    `F_Q(x, y) ≤ (Q / q₂) · (F_{2r - 1} / F_{2r + 1}) ≤ (Q / (⌊Q⌋ + 1 - q₁)) · (F_{2r - 1} / F_{2r + 1})`.
-3. **Sharp Asymptotic `2 / (3 + √5)` Upper Bound Under Divergent Convergent Ratios**:
+3. **Conditional `2 / (3 + √5)` Upper Bound Under Divergent Convergent Ratios**:
    Whenever either `x` or `y` admits rational approximations `p_n / q_n` (`1 ≤ q_0`, `q_n < q_{n+1}`)
    with `|q_n x - p_n| < 1 / q_{n+1}` and `q_{n+1} / q_n → ∞` (which includes every irrational
    whose continued-fraction partial quotients satisfy `a_n → ∞`),
-   `L(x, y) ≤ 2 / (3 + √5) = (3 - √5) / 2`, matching Moshchevitin's lower-bound constant.
+   `L(x, y) ≤ 2 / (3 + √5) = (3 - √5) / 2`, whose constant coincides numerically with
+   Moshchevitin's global lower bound on `ℝ²` (attainment within `HasDivergentConvergentRatios`
+   itself is not claimed here).
 -/
 
 set_option autoImplicit false
@@ -810,7 +813,7 @@ private theorem exists_bracket_index_of_strictMono {q : ℕ → ℕ} (hq : Stric
     rw [hsucc]
     exact hm_gt
 
-/-- **Sharp Golden-Ratio Upper Bound Under Divergent Convergent Ratios**:
+/-- **Conditional Golden-Ratio Upper Bound Under Divergent Convergent Ratios**:
 If `x ∈ ℝ` satisfies `HasDivergentConvergentRatios x`, then for every `y ∈ ℝ`,
 `L(x, y) ≤ 2 / (3 + √5) = (3 - √5) / 2`. -/
 theorem uniformLittlewoodConstant_le_golden_of_divergent_left {x : ℝ}
@@ -981,7 +984,7 @@ theorem uniformLittlewoodConstant_le_golden_of_divergent_left {x : ℝ}
       linarith
     linarith [hFQ_le, herr_K, hcr_le]
 
-/-- **Symmetric Sharp Golden-Ratio Upper Bound**:
+/-- **Symmetric Conditional Golden-Ratio Upper Bound**:
 Whenever either `x` or `y` has divergent convergent ratios,
 `L(x, y) ≤ 2 / (3 + √5) = (3 - √5) / 2`. -/
 theorem uniformLittlewoodConstant_le_golden_of_divergent {x y : ℝ}
