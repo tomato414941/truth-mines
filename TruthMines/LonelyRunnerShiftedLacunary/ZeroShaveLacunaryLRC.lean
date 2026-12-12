@@ -12,14 +12,14 @@ Machine-checked advances on the finite-`k` lacunary and tail-lacunary Lonely Run
 
 1. **Zero-Shave Connected-Component Adjoint Measure Engine
    (`exists_positive_shifted_lonely_time_of_tail_adjoint`)**:
-   Instead of shaving interval endpoints by `h / v_n` or rounding to a dyadic tree (which costs a
-   factor of `3` in Rosenfeld–Shen's `3 e` local-obstruction bound), we track exact connected
-   closed-interval intersections on `[1, T + 1]`. By a right-endpoint uniqueness injection on
-   pairwise-disjoint closed intervals, the cumulative good set after `s` runners has at most
-   `1 + ∑_{j < s} (v_j T + 3)` components, while each component loses at most `2 δ / v_n` boundary
-   measure at runner `n`. Coupling this zero-shave recurrence with an explicit Pascal-binomial
-   backward adjoint weight sequence `adjBinom` eliminates the unknown intermediate measures by exact
-   algebraic telescoping.
+   Instead of shaving interval endpoints by `h / v_n` (which hits the `2 e` shaving barrier) or
+   rounding to a dyadic tree (which gives `3 e` in Rosenfeld's local-obstruction bound), we track
+   exact connected closed-interval intersections on `[1, T + 1]`. By a right-endpoint uniqueness
+   injection on pairwise-disjoint closed intervals, the cumulative good set after `s` runners has at
+   most `1 + ∑_{j < s} (v_j T + 3)` components, while each component loses at most `2 δ / v_n`
+   boundary measure at runner `n`. Coupling this zero-shave recurrence with an explicit
+   Pascal-binomial backward adjoint weight sequence `adjBinom` eliminates the unknown intermediate
+   measures by exact algebraic telescoping.
 2. **All-`k ≥ 1` Universal Shifted Lacunary Lonely Runner Theorem at `c = 37 / 5 = 7.4 < 2.723 e`
    (`shifted_lacunary_lrc_all_k`)**:
    For **every** `k ≥ 1`, every tuple of positive real speeds `v : Fin k → ℝ` satisfying
@@ -27,14 +27,17 @@ Machine-checked advances on the finite-`k` lacunary and tail-lacunary Lonely Run
    `s : Fin k → ℝ`, there exists `t > 0` such that `∀ i : Fin k, 1 / (k + 1) ≤ distInt (v_i t + s_i)`,
    strictly improving Rosenfeld's unshifted all-`k` constant `3 e ≈ 8.1548`
    (`arXiv:2509.14111v2`, Oct 2025, Section 8, Corollary 10), Dubickas's unshifted large-`k`
-   constant `8 e ≈ 21.746` (`Glas. Mat. Ser. III 46 (2011), 25–30`, Corollary 1.2), Barajas–Serra's
-   ratio `2` (`Discrete Math. 309 (2009), 5687–5696`), and Pandey's ratio `2(k + 1)/(k - 1)`
+   constant `8 e ≈ 21.746` (`Glas. Mat. Ser. III 46 (2011), 25–30`, Corollary 1.2), and (for all
+   `k ≥ 39`, where `(k + 1)^{(37 / 5) / (k + 1)} < 2`) Barajas–Serra's constant ratio `2`
+   (`Discrete Math. 309 (2009), 5687–5696`) and Pandey's ratio `2(k + 1)/(k - 1)`
    (`J. Integer Seq. 12 (2009)`), while holding uniformly across all real phase shifts `s_i ∈ ℝ`.
 3. **Sub-`2 e` Degree-`5` Algebraic Threshold (`c > 19 / 4 = 4.75 < 1.748 e < 2 e`, and General
    `delayPoly5` Threshold `c > c_* ≈ 4.748496`) under Linear Growth
    (`shifted_lacunary_lrc_above_delayPoly5`, `shifted_lacunary_lrc_sub_two_e`)**:
-   For every `c` admitting `α ∈ [4, 5]` with `α < c` and `0 < delayPoly5 (1 / α)` — in particular
-   for **every** `c > 19 / 4 = 4.75 < 1.7475 e < 2 e` (since `delayPoly5 (4 / 19) = 721 / 12380495 > 0`)
+   For every `c` admitting `α ∈ [37 / 8, 5]` with `α < c` and `0 < delayPoly5 (1 / α)` — in
+   particular for **every** `c > 19 / 4 = 4.75 < 1.7475 e < 2 e` (since
+   `delayPoly5 (4 / 19) = 721 / 12380495 > 0`, strictly below the `2 e ≈ 5.4366` shifted
+   endpoint-shaving threshold as well as Rosenfeld's `3 e` and Dubickas's `8 e`)
    — there exists `k₀` such that for all `k ≥ k₀`, every tuple of positive real speeds satisfying
    Dubickas's linear condition `(1 + c * log (k + 1) / (k + 1)) * v_i ≤ v_{i + 1}` (and a fortiori
    `(k + 1)^{c / (k + 1)} * v_i ≤ v_{i + 1}`) and arbitrary real shifts `s_i ∈ ℝ` admits `t > 0`

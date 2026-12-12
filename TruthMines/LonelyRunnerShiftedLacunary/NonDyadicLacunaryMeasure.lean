@@ -1,17 +1,13 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Base
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TruthMines.LonelyRunnerShiftedLacunary.TwoStepPhaseSeparation
 
 set_option autoImplicit false
 
 /-!
-# Non-Dyadic Pruned-Component Lacunary Good-Times Measure and Asymptotic `2 e` Shifted Bounded-Dyadic-Multiplicity Bounds
+# Non-Dyadic Pruned-Component Lacunary Good-Times Measure and Shifted Superincreasing Positive-Measure Bounds
 
-Machine-checked non-dyadic sharpening of Proposition 21.2 and Corollary 21.3(a) of Yi–Gill–Kim–Bu
-(`arXiv:2610.40694v3`, Dec 2026), together with asymptotic `1 / ((2 e + ε) D log₂ D)` shifted
-bounded-dyadic-multiplicity lower bounds strictly surpassing the `1 / ((3 e + o(1)) D log₂ D)`
-asymptotic constant of Rosenfeld–Shen (`arXiv:2503.20529v1`, Section 8, Theorem 9), Dubickas
-(`Combin. Probab. Comput. 17 (2008), 339–345`), and Peres–Schlag
-(`Bull. London Math. Soc. 42 (2010), 295–300, Theorem 3.1`):
+Machine-checked non-dyadic sharpening of Proposition 21.2 and Corollary 21.3(a) of H. Yi, K. Gill,
+R. Kim, and B. Bu (`arXiv:2610.40694v3`, Dec 2026, Section 21):
 
 1. **Non-Dyadic Sharpening of `(r, G)`-Lacunary Good-Times Measure
    (`non_dyadic_lacunary_good_times_measure_ge`, `non_dyadic_lacunary_shifted_loneliness_infinite`)**:
@@ -26,26 +22,24 @@ asymptotic constant of Rosenfeld–Shen (`arXiv:2503.20529v1`, Section 8, Theore
    Choosing `h = √(δ / G)` factors `2 (δ + h) (1 + 1 / (G h)) = 2 (√δ + 1 / √G)²`, yielding the
    closed-form threshold `δ ≤ (√(((1 / r)(1 - 1 / r)^{r - 1}) / 2) - 1 / √G)²` whenever
    `2 / G < (1 / r)(1 - 1 / r)^{r - 1}`.
-3. **Simultaneous Positive-Lebesgue-Measure & Threshold Improvement for Superincreasing Speeds
-   (`superincreasing_positive_measure_one_over_90`)**:
-   At `r = 13, G = 2^{12} = 4096`, every strictly superincreasing positive integer tuple achieves
-   shifted good-times Lebesgue measure at least `(12 / 13)^k` at threshold `δ = 1 / 90`,
-   simultaneously improving both the positive-measure threshold `δ = 1 / 97` and the exponential
-   measure base `(14 / 15)^k` of Yi–Gill–Kim–Bu Corollary 21.3(a) (whereas their `1 / 69` existence
-   record in Appendix A7, Theorem A7.1 has Hausdorff dimension `< 1` and Lebesgue measure `0`, and
-   is surpassed `3.20×` in existence by `SuperincreasingAndTwoLacunary.lean`).
-4. **Asymptotic `2 e` Shifted Bounded-Dyadic-Multiplicity Bounds
-   (`bounded_dyadic_multiplicity_shifted_measure_ge`,
-   `bounded_dyadic_multiplicity_shifted_infinite`,
-   `bounded_dyadic_multiplicity_asymptotic_two_e`,
-   `bounded_dyadic_multiplicity_infinite_asymptotic_two_e`)**:
-   For positive integer sequences with `v_{i + D} ≥ 2 v_i` (at most `D` terms per dyadic interval)
-   and arbitrary shifts `s_i ∈ ℝ`, asymmetric allocation `1 / √G ≤ η √(E / 2)` (`η ∈ (0, 1)`) gives
-   `δ = (1 - η)² / (2 e m D)` whenever `2 e m D / η² ≤ 2^m`. Consequently, for every `ε > 0` and all
-   `D ≥ D_0(ε)`, shifted good-times measure is at least `(1 - 1 / (m D))^k` (and infinite sequences
-   admit `t ∈ [0, 1)`) at threshold `δ = 1 / ((2 e + ε) D log₂ D)`, reducing Rosenfeld–Shen's
-   asymptotic constant `3 e ≈ 8.1548` (`arXiv:2503.20529v1`, Theorem 9) to `2 e ≈ 5.4366` (`1.5×`
-   improvement) uniformly across all real phase shifts `s_i ∈ ℝ`.
+3. **Positive-Lebesgue-Measure Improvements for Superincreasing Speeds
+   (`superincreasing_positive_measure_one_over_94`,
+   `superincreasing_positive_measure_one_over_91_same_base`,
+   `superincreasing_positive_measure_one_over_90`)**:
+   Comparing directly against Yi–Gill–Kim–Bu Corollary 21.3(a) (`δ = 1 / 97` with Lebesgue measure
+   `≥ (14 / 15)^k`, obtained from Proposition 21.2 at `r = 15, G = 2^{14}`):
+   - At `r = 16, G = 2^{15} = 32768` (`superincreasing_positive_measure_one_over_94`), every
+     strictly superincreasing positive integer tuple achieves shifted good-times Lebesgue measure
+     at least `(15 / 16)^k` at threshold `δ = 1 / 94`, strictly improving **both** the gap
+     threshold (`1 / 94 > 1 / 97`) and the exponential measure base (`15 / 16 > 14 / 15`).
+   - At `r = 15, G = 2^{14} = 16384` (`superincreasing_positive_measure_one_over_91_same_base`),
+     the threshold improves strictly to `δ = 1 / 91 > 1 / 97` at the **identical** measure base
+     `(14 / 15)^k`.
+   - At `r = 13, G = 2^{12} = 4096` (`superincreasing_positive_measure_one_over_90`), the
+     positive-measure threshold reaches `δ = 1 / 90 > 1 / 91 > 1 / 97` with the smaller guaranteed
+     measure base `(12 / 13)^k < (14 / 15)^k` (whereas Yi–Gill–Kim–Bu's `1 / 69` existence bound in
+     Appendix A7, Theorem A7.1 has Hausdorff dimension `< 1` and Lebesgue measure `0`, and is
+     improved `3.20×` in existence by `(2√3 - 3) / 10` in `SuperincreasingAndTwoLacunary.lean`).
 -/
 
 namespace TruthMines.LonelyRunnerShiftedLacunary
@@ -1321,21 +1315,16 @@ theorem non_dyadic_lacunary_closed_form_measure_ge {k r : ℕ} {G δ : ℝ}
       _ = E := by rw [Real.sq_sqrt hE_nn]; ring
   exact non_dyadic_lacunary_good_times_measure_ge hr hG hδ_pos hh_pos hv_pos hv_mono hv_lac hcond
 
-/-! ### Corollary 3c: Superincreasing Positive-Measure Improvement (`1 / 90 > 1 / 97` and `(12 / 13)^k > (14 / 15)^k`) -/
+/-! ### Corollary 3c: Shifted Superincreasing Positive-Measure Bounds (`1 / 94`, `1 / 91`, and `1 / 90`) -/
 
-/-- **Corollary 3c (Simultaneous Threshold & Measure-Base Improvement on Superincreasing Speeds)**:
-for every strictly superincreasing positive integer tuple `v : Fin k → ℤ` (`0 < v_i` and
-`v_i > ∑_{j < i} v_j` for `i > 0`) and arbitrary real phase shifts `s : Fin k → ℝ`, the good-times
-set at threshold `δ = 1 / 90` has Lebesgue measure at least `(12 / 13)^k`, simultaneously beating
-both the `1 / 97` threshold and the `(14 / 15)^k` exponential measure base of Yi–Gill–Kim–Bu
-(`arXiv:2610.40694v3`, Corollary 21.3(a)). -/
-theorem superincreasing_positive_measure_one_over_90 {k : ℕ} {v : Fin k → ℤ} {s : Fin k → ℝ}
+private lemma superincreasing_step_growth {k r : ℕ} {v : Fin k → ℤ}
+    (hr : 1 ≤ r)
     (hv_pos : ∀ i : Fin k, 0 < v i)
     (hv_sup : ∀ i : Fin k, 0 < (i : ℕ) →
       (∑ j ∈ Finset.univ.filter (· < i), v j) < v i) :
-    (12 / 13 : ℝ) ^ k ≤
-      (volume {t ∈ Set.Ico (0 : ℝ) 1 |
-        ∀ i : Fin k, (1 / 90 : ℝ) ≤ distInt ((v i : ℝ) * t + s i)}).toReal := by
+    StrictMono v ∧
+      ∀ i j : Fin k, (i : ℕ) + r = (j : ℕ) →
+        ((2 : ℝ) ^ (r - 1)) * (v i : ℝ) ≤ (v j : ℝ) := by
   have hv_strict : StrictMono v := by
     intro a b hab
     have hb_pos : 0 < (b : ℕ) := lt_of_le_of_lt (Nat.zero_le _) hab
@@ -1343,11 +1332,10 @@ theorem superincreasing_positive_measure_one_over_90 {k : ℕ} {v : Fin k → �
     have hle_sum : v a ≤ ∑ j ∈ Finset.univ.filter (· < b), v j :=
       Finset.single_le_sum (fun j _ ↦ le_of_lt (hv_pos j)) ha_mem
     exact lt_of_le_of_lt hle_sum (hv_sup b hb_pos)
+  refine ⟨hv_strict, ?_⟩
   let prefSum : ℕ → ℤ := fun b ↦ ∑ j ∈ Finset.univ.filter (fun j : Fin k ↦ (j : ℕ) < b), v j
   have hpref_eq : ∀ i : Fin k, prefSum (i : ℕ) = ∑ j ∈ Finset.univ.filter (· < i), v j := by
-    intro i
-    dsimp [prefSum]
-    congr 1
+    intro i; dsimp [prefSum]; congr 1
   have hpref_succ : ∀ b : ℕ, (hb : b < k) → prefSum (b + 1) = prefSum b + v ⟨b, hb⟩ := by
     intro b hb
     dsimp [prefSum]
@@ -1356,8 +1344,7 @@ theorem superincreasing_positive_measure_one_over_90 {k : ℕ} {v : Fin k → �
       ext j
       simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff]
       omega
-    have hnot : (⟨b, hb⟩ : Fin k) ∉ Finset.univ.filter (fun j : Fin k ↦ (j : ℕ) < b) := by
-      simp
+    have hnot : (⟨b, hb⟩ : Fin k) ∉ Finset.univ.filter (fun j : Fin k ↦ (j : ℕ) < b) := by simp
     rw [hset, Finset.sum_insert hnot, add_comm]
   have hpref_double : ∀ b : ℕ, 1 ≤ b → b < k → 2 * prefSum b < prefSum (b + 1) := by
     intro b hb1 hbk
@@ -1376,25 +1363,125 @@ theorem superincreasing_positive_measure_one_over_90 {k : ℕ} {v : Fin k → �
         have h2 := hpref_double (b + m) (by omega) (by omega)
         rw [pow_succ', show b + (m + 1) = (b + m) + 1 by omega]
         linarith
+  intro i j hij
+  have hvi_le : v i ≤ prefSum ((i : ℕ) + 1) := by
+    dsimp [prefSum]
+    have hmem : i ∈ Finset.univ.filter (fun l : Fin k ↦ (l : ℕ) < (i : ℕ) + 1) := by simp
+    exact Finset.single_le_sum (fun l _ ↦ le_of_lt (hv_pos l)) hmem
+  have hpow := hpref_pow (r - 1) ((i : ℕ) + 1) (by omega) (by omega)
+  have hidx : (i : ℕ) + 1 + (r - 1) = (j : ℕ) := by omega
+  rw [hidx] at hpow
+  have hvj_gt : prefSum (j : ℕ) < v j := by
+    rw [hpref_eq j]
+    exact hv_sup j (by omega)
+  have hmul_le : (2 : ℤ) ^ (r - 1) * v i ≤ (2 : ℤ) ^ (r - 1) * prefSum ((i : ℕ) + 1) :=
+    Int.mul_le_mul_of_nonneg_left hvi_le (by positivity)
+  have hint : (2 : ℤ) ^ (r - 1) * v i ≤ v j := by linarith
+  exact_mod_cast hint
+
+/-- **Simultaneous Threshold & Measure-Base Improvement on Superincreasing Speeds (`r = 16`)**:
+for every strictly superincreasing positive integer tuple `v : Fin k → ℤ` (`0 < v_i` and
+`v_i > ∑_{j < i} v_j` for `i > 0`) and arbitrary real phase shifts `s : Fin k → ℝ`, the good-times
+set on `[0, 1)` at threshold `δ = 1 / 94` has Lebesgue measure at least `(15 / 16)^k`, strictly
+improving **both** the gap threshold `1 / 97` (`1 / 94 > 1 / 97`) and the exponential measure base
+`(14 / 15)^k` (`15 / 16 > 14 / 15`) of Yi–Gill–Kim–Bu (`arXiv:2610.40694v3`, Corollary 21.3(a)). -/
+theorem superincreasing_positive_measure_one_over_94 {k : ℕ} {v : Fin k → ℤ} {s : Fin k → ℝ}
+    (hv_pos : ∀ i : Fin k, 0 < v i)
+    (hv_sup : ∀ i : Fin k, 0 < (i : ℕ) →
+      (∑ j ∈ Finset.univ.filter (· < i), v j) < v i) :
+    (15 / 16 : ℝ) ^ k ≤
+      (volume {t ∈ Set.Ico (0 : ℝ) 1 |
+        ∀ i : Fin k, (1 / 94 : ℝ) ≤ distInt ((v i : ℝ) * t + s i)}).toReal := by
+  rcases superincreasing_step_growth (r := 16) (by norm_num) hv_pos hv_sup with ⟨hv_strict, hstep⟩
+  have hv_lac16 : ∀ i j : Fin k, (i : ℕ) + 16 = (j : ℕ) →
+      (32768 : ℝ) * (v i : ℝ) ≤ (v j : ℝ) := by
+    intro i j hij
+    simpa [show ((2 : ℝ) ^ (16 - 1 : ℕ)) = 32768 by norm_num] using hstep i j hij
+  have hG_large : (2 : ℝ) / 32768 < (1 / (16 : ℝ)) * (1 - 1 / (16 : ℝ)) ^ (16 - 1) := by norm_num
+  have hδ_le : (1 / 94 : ℝ) ≤ nonDyadicLacunaryThreshold 16 32768 := by
+    unfold nonDyadicLacunaryThreshold
+    have hrtG : (181 : ℝ) ≤ Real.sqrt 32768 := by
+      rw [Real.le_sqrt (by norm_num) (by norm_num)]
+      norm_num
+    have hinvG : 1 / Real.sqrt 32768 ≤ (1 : ℝ) / 181 :=
+      one_div_le_one_div_of_le (by norm_num) hrtG
+    have hrtE : (108914 : ℝ) / 1000000 ≤
+        Real.sqrt (((1 / (16 : ℝ)) * (1 - 1 / (16 : ℝ)) ^ (16 - 1)) / 2) := by
+      rw [Real.le_sqrt (by norm_num) (by norm_num)]
+      norm_num
+    have hrt94 : Real.sqrt (1 / 94 : ℝ) ≤ (103143 : ℝ) / 1000000 := by
+      rw [Real.sqrt_le_left (by norm_num)]
+      norm_num
+    have hsq94 : Real.sqrt (1 / 94 : ℝ) ^ 2 = (1 / 94 : ℝ) := Real.sq_sqrt (by norm_num)
+    have hdiff : Real.sqrt (1 / 94 : ℝ) ≤
+        Real.sqrt (((1 / (16 : ℝ)) * (1 - 1 / (16 : ℝ)) ^ (16 - 1)) / 2) -
+          1 / Real.sqrt 32768 := by
+      linarith
+    nlinarith [Real.sqrt_nonneg (1 / 94 : ℝ)]
+  have hres := non_dyadic_lacunary_closed_form_measure_ge (r := 16) (G := 32768) (δ := 1 / 94)
+    (s := s) (by norm_num) (by norm_num) hG_large (by norm_num) hδ_le hv_pos hv_strict.monotone
+    hv_lac16
+  have h15_16 : (1 : ℝ) - 1 / ((16 : ℕ) : ℝ) = 15 / 16 := by norm_num
+  rwa [h15_16] at hres
+
+/-- **Equal-Measure-Base Superincreasing Threshold Improvement (`r = 15`, `δ = 1 / 91 > 1 / 97`)**:
+at the identical exponential measure base `(14 / 15)^k` of Yi–Gill–Kim–Bu (`arXiv:2610.40694v3`,
+Corollary 21.3(a)), halving the boundary-shaving penalty raises the guaranteed shifted loneliness
+threshold from `1 / 97` to `1 / 91`. -/
+theorem superincreasing_positive_measure_one_over_91_same_base
+    {k : ℕ} {v : Fin k → ℤ} {s : Fin k → ℝ}
+    (hv_pos : ∀ i : Fin k, 0 < v i)
+    (hv_sup : ∀ i : Fin k, 0 < (i : ℕ) →
+      (∑ j ∈ Finset.univ.filter (· < i), v j) < v i) :
+    (14 / 15 : ℝ) ^ k ≤
+      (volume {t ∈ Set.Ico (0 : ℝ) 1 |
+        ∀ i : Fin k, (1 / 91 : ℝ) ≤ distInt ((v i : ℝ) * t + s i)}).toReal := by
+  rcases superincreasing_step_growth (r := 15) (by norm_num) hv_pos hv_sup with ⟨hv_strict, hstep⟩
+  have hv_lac15 : ∀ i j : Fin k, (i : ℕ) + 15 = (j : ℕ) →
+      (16384 : ℝ) * (v i : ℝ) ≤ (v j : ℝ) := by
+    intro i j hij
+    simpa [show ((2 : ℝ) ^ (15 - 1 : ℕ)) = 16384 by norm_num] using hstep i j hij
+  have hG_large : (2 : ℝ) / 16384 < (1 / (15 : ℝ)) * (1 - 1 / (15 : ℝ)) ^ (15 - 1) := by norm_num
+  have hδ_le : (1 / 91 : ℝ) ≤ nonDyadicLacunaryThreshold 15 16384 := by
+    unfold nonDyadicLacunaryThreshold
+    have hrt16384 : Real.sqrt 16384 = 128 := by
+      rw [show (16384 : ℝ) = (128 : ℝ) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+    rw [hrt16384]
+    have hrtE : (11264108 : ℝ) / 100000000 ≤
+        Real.sqrt (((1 / (15 : ℝ)) * (1 - 1 / (15 : ℝ)) ^ (15 - 1)) / 2) := by
+      rw [Real.le_sqrt (by norm_num) (by norm_num)]
+      norm_num
+    have hrt91 : Real.sqrt (1 / 91 : ℝ) ≤ (10482849 : ℝ) / 100000000 := by
+      rw [Real.sqrt_le_left (by norm_num)]
+      norm_num
+    have hsq91 : Real.sqrt (1 / 91 : ℝ) ^ 2 = (1 / 91 : ℝ) := Real.sq_sqrt (by norm_num)
+    have hdiff : Real.sqrt (1 / 91 : ℝ) ≤
+        Real.sqrt (((1 / (15 : ℝ)) * (1 - 1 / (15 : ℝ)) ^ (15 - 1)) / 2) - 1 / 128 := by
+      linarith
+    nlinarith [Real.sqrt_nonneg (1 / 91 : ℝ)]
+  have hres := non_dyadic_lacunary_closed_form_measure_ge (r := 15) (G := 16384) (δ := 1 / 91)
+    (s := s) (by norm_num) (by norm_num) hG_large (by norm_num) hδ_le hv_pos hv_strict.monotone
+    hv_lac15
+  have h14_15 : (1 : ℝ) - 1 / ((15 : ℕ) : ℝ) = 14 / 15 := by norm_num
+  rwa [h14_15] at hres
+
+/-- **Higher-Threshold Positive-Measure Tradeoff on Superincreasing Speeds (`r = 13`, `δ = 1 / 90`)**:
+at `r = 13, G = 2^{12} = 4096`, every strictly superincreasing positive integer tuple achieves
+shifted good-times Lebesgue measure at least `(12 / 13)^k` at threshold `δ = 1 / 90`, trading a
+smaller guaranteed measure base (`12 / 13 < 14 / 15`) for a higher positive-measure threshold
+(`1 / 90 > 1 / 91 > 1 / 97`). -/
+theorem superincreasing_positive_measure_one_over_90 {k : ℕ} {v : Fin k → ℤ} {s : Fin k → ℝ}
+    (hv_pos : ∀ i : Fin k, 0 < v i)
+    (hv_sup : ∀ i : Fin k, 0 < (i : ℕ) →
+      (∑ j ∈ Finset.univ.filter (· < i), v j) < v i) :
+    (12 / 13 : ℝ) ^ k ≤
+      (volume {t ∈ Set.Ico (0 : ℝ) 1 |
+        ∀ i : Fin k, (1 / 90 : ℝ) ≤ distInt ((v i : ℝ) * t + s i)}).toReal := by
+  rcases superincreasing_step_growth (r := 13) (by norm_num) hv_pos hv_sup with ⟨hv_strict, hstep⟩
   have hv_lac13 : ∀ i j : Fin k, (i : ℕ) + 13 = (j : ℕ) →
       (4096 : ℝ) * (v i : ℝ) ≤ (v j : ℝ) := by
     intro i j hij
-    have hi1_lt : (i : ℕ) + 1 < k := by omega
-    have hvi_le : v i ≤ prefSum ((i : ℕ) + 1) := by
-      dsimp [prefSum]
-      have hmem : i ∈ Finset.univ.filter (fun l : Fin k ↦ (l : ℕ) < (i : ℕ) + 1) := by simp
-      exact Finset.single_le_sum (fun l _ ↦ le_of_lt (hv_pos l)) hmem
-    have hpow12 := hpref_pow 12 ((i : ℕ) + 1) (by omega) (by omega)
-    have hidx : (i : ℕ) + 1 + 12 = (j : ℕ) := by omega
-    rw [hidx] at hpow12
-    have hvj_gt : prefSum (j : ℕ) < v j := by
-      rw [hpref_eq j]
-      exact hv_sup j (by omega)
-    have hint : (4096 : ℤ) * v i ≤ v j := by
-      have h2_12 : (2 : ℤ) ^ (12 : ℕ) = 4096 := by norm_num
-      rw [h2_12] at hpow12
-      linarith
-    exact_mod_cast hint
+    simpa [show ((2 : ℝ) ^ (13 - 1 : ℕ)) = 4096 by norm_num] using hstep i j hij
   have hG_large : (2 : ℝ) / 4096 < (1 / (13 : ℝ)) * (1 - 1 / (13 : ℝ)) ^ (13 - 1) := by norm_num
   have hδ_le : (1 / 90 : ℝ) ≤ nonDyadicLacunaryThreshold 13 4096 := by
     unfold nonDyadicLacunaryThreshold
@@ -1418,555 +1505,5 @@ theorem superincreasing_positive_measure_one_over_90 {k : ℕ} {v : Fin k → �
     hv_lac13
   have h12_13 : (1 : ℝ) - 1 / ((13 : ℕ) : ℝ) = 12 / 13 := by norm_num
   rwa [h12_13] at hres
-
-/-! ### Headline Theorem 3d: Shifted Bounded-Dyadic-Multiplicity Bounds (`v_{i + D} ≥ 2 v_i`) -/
-
-private lemma one_sub_inv_pow_pred_ge_exp_neg_one {r : ℕ} (hr : 2 ≤ r) :
-    (Real.exp 1)⁻¹ ≤ (1 - 1 / (r : ℝ)) ^ (r - 1) := by
-  have hr_ge2 : (2 : ℝ) ≤ (r : ℝ) := by exact_mod_cast hr
-  have hr1_pos : (0 : ℝ) < (r : ℝ) - 1 := by linarith
-  have hr_pos : (0 : ℝ) < (r : ℝ) := by linarith
-  have h1 : (r : ℝ) / ((r : ℝ) - 1) ≤ Real.exp (1 / ((r : ℝ) - 1)) := by
-    have hexp := Real.add_one_le_exp (1 / ((r : ℝ) - 1))
-    have hrew : 1 / ((r : ℝ) - 1) + 1 = (r : ℝ) / ((r : ℝ) - 1) := by
-      field_simp [ne_of_gt hr1_pos]
-      ring
-    linarith
-  have h2 : ((r : ℝ) / ((r : ℝ) - 1)) ^ (r - 1) ≤ (Real.exp (1 / ((r : ℝ) - 1))) ^ (r - 1) :=
-    pow_le_pow_left₀ (by positivity) h1 (r - 1)
-  rw [← Real.exp_nat_mul] at h2
-  have hnat : ((r - 1 : ℕ) : ℝ) = (r : ℝ) - 1 := by
-    rw [Nat.cast_sub (by omega : 1 ≤ r), Nat.cast_one]
-  have hmul_one : ((r - 1 : ℕ) : ℝ) * (1 / ((r : ℝ) - 1)) = 1 := by
-    rw [hnat]
-    field_simp [ne_of_gt hr1_pos]
-  rw [hmul_one] at h2
-  have hinv : (Real.exp 1)⁻¹ ≤ (((r : ℝ) / ((r : ℝ) - 1)) ^ (r - 1))⁻¹ :=
-    inv_anti₀ (by positivity) h2
-  have hbase_inv : (((r : ℝ) / ((r : ℝ) - 1)) ^ (r - 1))⁻¹ = (1 - 1 / (r : ℝ)) ^ (r - 1) := by
-    rw [← inv_pow]
-    congr 1
-    field_simp [ne_of_gt hr1_pos, ne_of_gt hr_pos]
-  rwa [hbase_inv] at hinv
-
-private lemma exp_one_le_eleven_fourths : Real.exp 1 ≤ 11 / 4 := by
-  have h1 : (63 : ℝ) / 64 ≤ Real.exp (-1 / 64) := by
-    have h := Real.add_one_le_exp (-1 / 64 : ℝ)
-    linarith
-  have h2 : ((63 : ℝ) / 64) ^ (64 : ℕ) ≤ (Real.exp (-1 / 64)) ^ (64 : ℕ) :=
-    pow_le_pow_left₀ (by norm_num) h1 64
-  rw [← Real.exp_nat_mul] at h2
-  have hmul : (64 : ℕ) * (-1 / 64 : ℝ) = -1 := by norm_num
-  rw [hmul, Real.exp_neg] at h2
-  have hexp_pos : 0 < Real.exp 1 := Real.exp_pos 1
-  have h3 : ((63 : ℝ) / 64) ^ (64 : ℕ) * Real.exp 1 ≤ 1 := by
-    calc
-      ((63 : ℝ) / 64) ^ (64 : ℕ) * Real.exp 1
-        ≤ (Real.exp 1)⁻¹ * Real.exp 1 := mul_le_mul_of_nonneg_right h2 (le_of_lt hexp_pos)
-      _ = 1 := inv_mul_cancel₀ (ne_of_gt hexp_pos)
-  have hnum : (4 : ℝ) / 11 ≤ ((63 : ℝ) / 64) ^ (64 : ℕ) := by norm_num
-  nlinarith
-
-/-- **Headline Theorem 3d (Asymmetric Parametric Shifted Bounded-Dyadic-Multiplicity Bound)**:
-for any `η ∈ (0, 1)`, `D ≥ 1`, `m ≥ 1` with `2 ≤ m * D` and `2 * exp 1 * m * D / η² ≤ 2^m`, any
-nondecreasing tuple of positive integer speeds `v : Fin k → ℤ` satisfying `v_{i + D} ≥ 2 v_i`
-(at most `D` speeds per dyadic block `[2^a, 2^{a + 1})`), and arbitrary real shifts `s : Fin k → ℝ`,
-the good-times set at threshold `δ = (1 - η)² / (2 * exp 1 * m * D)` has Lebesgue measure at least
-`(1 - 1 / (m * D))^k`. -/
-theorem bounded_dyadic_multiplicity_shifted_measure_ge {k D m : ℕ} {η : ℝ}
-    {v : Fin k → ℤ} {s : Fin k → ℝ}
-    (_hD : 1 ≤ D) (hm : 1 ≤ m) (hmD : 2 ≤ m * D)
-    (hη0 : 0 < η) (hη1 : η < 1)
-    (hpow : 2 * Real.exp 1 * (m : ℝ) * (D : ℝ) / η ^ 2 ≤ (2 : ℝ) ^ m)
-    (hv_pos : ∀ i : Fin k, 0 < v i)
-    (hv_mono : Monotone v)
-    (hv_dyad : ∀ i j : Fin k, (i : ℕ) + D = (j : ℕ) → 2 * v i ≤ v j) :
-    (1 - 1 / ((m * D : ℕ) : ℝ)) ^ k ≤
-      (volume {t ∈ Set.Ico (0 : ℝ) 1 |
-        ∀ i : Fin k,
-          ((1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ))) ≤
-            distInt ((v i : ℝ) * t + s i)}).toReal := by
-  have hv_iter : ∀ (q : ℕ) (i j : Fin k), (i : ℕ) + q * D = (j : ℕ) →
-      (2 : ℤ) ^ q * v i ≤ v j := by
-    intro q
-    induction q with
-    | zero =>
-        intro i j hij
-        simp only [zero_mul, add_zero] at hij
-        have heq : i = j := Fin.ext hij
-        subst heq
-        simp
-    | succ q ih =>
-        intro i j hij
-        have hmid_lt : (i : ℕ) + q * D < k := by
-          have : (i : ℕ) + (q + 1) * D < k := by rw [hij]; exact j.2
-          nlinarith
-        let mid : Fin k := ⟨(i : ℕ) + q * D, hmid_lt⟩
-        have h1 : (2 : ℤ) ^ q * v i ≤ v mid := ih i mid rfl
-        have h2 : 2 * v mid ≤ v j := hv_dyad mid j (by dsimp [mid]; nlinarith)
-        rw [pow_succ']
-        linarith
-  set r : ℕ := m * D
-  set G : ℝ := (2 : ℝ) ^ m
-  have hr_cast : (r : ℝ) = (m : ℝ) * (D : ℝ) := by dsimp [r]; push_cast; ring
-  have hG_gt1 : 1 < G := by
-    dsimp [G]
-    have h2 : (2 : ℝ) ^ 1 ≤ (2 : ℝ) ^ m := pow_le_pow_right₀ (by norm_num) hm
-    linarith
-  have hv_lac : ∀ i j : Fin k, (i : ℕ) + r = (j : ℕ) → G * (v i : ℝ) ≤ (v j : ℝ) := by
-    intro i j hij
-    dsimp [G]
-    exact_mod_cast hv_iter m i j hij
-  set E : ℝ := (1 / (r : ℝ)) * (1 - 1 / (r : ℝ)) ^ (r - 1)
-  have hexp_pos : 0 < Real.exp 1 := Real.exp_pos 1
-  have hr_pos : 0 < (r : ℝ) := by exact_mod_cast (by omega : 0 < r)
-  have hE_ge : 1 / (Real.exp 1 * (r : ℝ)) ≤ E := by
-    dsimp [E]
-    have h1 := one_sub_inv_pow_pred_ge_exp_neg_one hmD
-    have hrew : 1 / (Real.exp 1 * (r : ℝ)) = (1 / (r : ℝ)) * (Real.exp 1)⁻¹ := by
-      field_simp [ne_of_gt hexp_pos, ne_of_gt hr_pos]
-    rw [hrew]
-    exact mul_le_mul_of_nonneg_left h1 (by positivity)
-  have h2er_pos : 0 < 2 * Real.exp 1 * (r : ℝ) := by positivity
-  have hη2_pos : 0 < η ^ 2 := by positivity
-  have hG_ge : 2 * Real.exp 1 * (r : ℝ) / η ^ 2 ≤ G := by
-    have hrew : 2 * Real.exp 1 * (m : ℝ) * (D : ℝ) = 2 * Real.exp 1 * (r : ℝ) := by
-      rw [hr_cast]; ring
-    rwa [← hrew]
-  have hG_large : 2 / G < E := by
-    have hbase_pos : 0 < 2 * Real.exp 1 * (r : ℝ) / η ^ 2 := by positivity
-    have h1 : 2 / G ≤ 2 / (2 * Real.exp 1 * (r : ℝ) / η ^ 2) :=
-      div_le_div_of_nonneg_left (by norm_num) hbase_pos hG_ge
-    have hsimp : 2 / (2 * Real.exp 1 * (r : ℝ) / η ^ 2) = η ^ 2 / (Real.exp 1 * (r : ℝ)) := by
-      field_simp [ne_of_gt hexp_pos, ne_of_gt hr_pos, ne_of_gt hη2_pos]
-    rw [hsimp] at h1
-    have hη2_lt1 : η ^ 2 < 1 := by nlinarith
-    have h2 : η ^ 2 / (Real.exp 1 * (r : ℝ)) < 1 / (Real.exp 1 * (r : ℝ)) :=
-      (div_lt_div_iff_of_pos_right (by positivity)).mpr hη2_lt1
-    exact lt_of_le_of_lt h1 (lt_of_lt_of_le h2 hE_ge)
-  set δ : ℝ := (1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ))
-  have hδ_eq : δ = (1 - η) ^ 2 / (2 * Real.exp 1 * (r : ℝ)) := by
-    dsimp [δ]
-    rw [hr_cast, ← mul_assoc]
-  have h1η_pos : 0 < 1 - η := by linarith
-  have hδ_pos : 0 < δ := by rw [hδ_eq]; positivity
-  have hδ_le : δ ≤ nonDyadicLacunaryThreshold r G := by
-    unfold nonDyadicLacunaryThreshold
-    change δ ≤ (Real.sqrt (E / 2) - 1 / Real.sqrt G) ^ 2
-    set S : ℝ := Real.sqrt (1 / (2 * Real.exp 1 * (r : ℝ)))
-    have hS_pos : 0 < S := Real.sqrt_pos.mpr (by positivity)
-    have hS2 : S ^ 2 = 1 / (2 * Real.exp 1 * (r : ℝ)) := Real.sq_sqrt (by positivity)
-    have hS_le_rtE : S ≤ Real.sqrt (E / 2) := by
-      apply Real.sqrt_le_sqrt
-      have hrew : 1 / (2 * Real.exp 1 * (r : ℝ)) = (1 / (Real.exp 1 * (r : ℝ))) / 2 := by
-        field_simp [ne_of_gt hexp_pos, ne_of_gt hr_pos]
-      rw [hrew]
-      linarith
-    have hinvG_le : 1 / Real.sqrt G ≤ η * S := by
-      have h1 : 1 / G ≤ η ^ 2 / (2 * Real.exp 1 * (r : ℝ)) := by
-        have hinv := one_div_le_one_div_of_le (by positivity) hG_ge
-        have hrew : 1 / (2 * Real.exp 1 * (r : ℝ) / η ^ 2) =
-            η ^ 2 / (2 * Real.exp 1 * (r : ℝ)) := by
-          field_simp [ne_of_gt h2er_pos, ne_of_gt hη2_pos]
-        rwa [hrew] at hinv
-      have hsq : (1 / Real.sqrt G) ^ 2 ≤ (η * S) ^ 2 := by
-        rw [div_pow, one_pow, Real.sq_sqrt (by positivity), mul_pow, hS2]
-        simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using h1
-      nlinarith [show 0 < 1 / Real.sqrt G by positivity, show 0 < η * S by positivity]
-    have hδ_sq : δ = ((1 - η) * S) ^ 2 := by
-      rw [mul_pow, hS2, hδ_eq]
-      ring
-    have hdiff_ge : (1 - η) * S ≤ Real.sqrt (E / 2) - 1 / Real.sqrt G := by
-      linarith
-    rw [hδ_sq]
-    exact pow_le_pow_left₀ (by positivity) hdiff_ge 2
-  exact non_dyadic_lacunary_closed_form_measure_ge hmD hG_gt1 hG_large hδ_pos hδ_le hv_pos hv_mono
-    hv_lac
-
-/-- Infinite-sequence shifted bounded-dyadic-multiplicity loneliness on `[0, 1)` under the
-asymmetric parametric condition `2 * exp 1 * m * D / η² ≤ 2^m`. -/
-theorem bounded_dyadic_multiplicity_shifted_infinite {D m : ℕ} {η : ℝ}
-    {v : ℕ → ℤ} {s : ℕ → ℝ}
-    (_hD : 1 ≤ D) (hm : 1 ≤ m) (hmD : 2 ≤ m * D)
-    (hη0 : 0 < η) (hη1 : η < 1)
-    (hpow : 2 * Real.exp 1 * (m : ℝ) * (D : ℝ) / η ^ 2 ≤ (2 : ℝ) ^ m)
-    (hv_pos : ∀ i : ℕ, 0 < v i)
-    (hv_mono : Monotone v)
-    (hv_dyad : ∀ i : ℕ, 2 * v i ≤ v (i + D)) :
-    ∃ t ∈ Set.Ico (0 : ℝ) 1, ∀ i : ℕ,
-      ((1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ))) ≤
-        distInt ((v i : ℝ) * t + s i) := by
-  have hv_iter : ∀ (q i : ℕ), (2 : ℤ) ^ q * v i ≤ v (i + q * D) := by
-    intro q
-    induction q with
-    | zero => intro i; simp
-    | succ q ih =>
-        intro i
-        have h1 := ih i
-        have h2 := hv_dyad (i + q * D)
-        rw [pow_succ', show i + (q + 1) * D = (i + q * D) + D by ring]
-        linarith
-  set r : ℕ := m * D
-  set G : ℝ := (2 : ℝ) ^ m
-  have hr_cast : (r : ℝ) = (m : ℝ) * (D : ℝ) := by dsimp [r]; push_cast; ring
-  have hG_gt1 : 1 < G := by
-    dsimp [G]
-    have h2 : (2 : ℝ) ^ 1 ≤ (2 : ℝ) ^ m := pow_le_pow_right₀ (by norm_num) hm
-    linarith
-  have hv_lac : ∀ i : ℕ, G * (v i : ℝ) ≤ (v (i + r) : ℝ) := by
-    intro i
-    dsimp [G, r]
-    exact_mod_cast hv_iter m i
-  set E : ℝ := (1 / (r : ℝ)) * (1 - 1 / (r : ℝ)) ^ (r - 1)
-  have hexp_pos : 0 < Real.exp 1 := Real.exp_pos 1
-  have hr_pos : 0 < (r : ℝ) := by exact_mod_cast (by omega : 0 < r)
-  have hE_ge : 1 / (Real.exp 1 * (r : ℝ)) ≤ E := by
-    dsimp [E]
-    have h1 := one_sub_inv_pow_pred_ge_exp_neg_one hmD
-    have hrew : 1 / (Real.exp 1 * (r : ℝ)) = (1 / (r : ℝ)) * (Real.exp 1)⁻¹ := by
-      field_simp [ne_of_gt hexp_pos, ne_of_gt hr_pos]
-    rw [hrew]
-    exact mul_le_mul_of_nonneg_left h1 (by positivity)
-  have h2er_pos : 0 < 2 * Real.exp 1 * (r : ℝ) := by positivity
-  have hη2_pos : 0 < η ^ 2 := by positivity
-  have hG_ge : 2 * Real.exp 1 * (r : ℝ) / η ^ 2 ≤ G := by
-    have hrew : 2 * Real.exp 1 * (m : ℝ) * (D : ℝ) = 2 * Real.exp 1 * (r : ℝ) := by
-      rw [hr_cast]; ring
-    rwa [← hrew]
-  set δ : ℝ := (1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ))
-  have hδ_eq : δ = (1 - η) ^ 2 / (2 * Real.exp 1 * (r : ℝ)) := by
-    dsimp [δ]
-    rw [hr_cast, ← mul_assoc]
-  have h1η_pos : 0 < 1 - η := by linarith
-  have hδ_pos : 0 < δ := by rw [hδ_eq]; positivity
-  set S : ℝ := Real.sqrt (1 / (2 * Real.exp 1 * (r : ℝ)))
-  have hS_pos : 0 < S := Real.sqrt_pos.mpr (by positivity)
-  have hS2 : S ^ 2 = 1 / (2 * Real.exp 1 * (r : ℝ)) := Real.sq_sqrt (by positivity)
-  set x : ℝ := (1 - η) * S
-  set y : ℝ := Real.sqrt G
-  have hx_pos : 0 < x := by positivity
-  have hy_pos : 0 < y := Real.sqrt_pos.mpr (by linarith)
-  have hx2 : x ^ 2 = δ := by
-    dsimp [x]
-    rw [mul_pow, hS2, hδ_eq]
-    ring
-  have hy2 : y ^ 2 = G := Real.sq_sqrt (by linarith)
-  set h : ℝ := x / y
-  have hh_pos : 0 < h := div_pos hx_pos hy_pos
-  have hfac : 2 * (δ + h) * (1 + 1 / (G * h)) = 2 * (x + 1 / y) ^ 2 := by
-    have halg : ∀ a b : ℝ, a ≠ 0 → b ≠ 0 →
-        2 * (a ^ 2 + a / b) * (1 + 1 / (b ^ 2 * (a / b))) = 2 * (a + 1 / b) ^ 2 := by
-      intro a b ha hb
-      field_simp [ha, hb]
-    have hinst := halg x y (ne_of_gt hx_pos) (ne_of_gt hy_pos)
-    rwa [hx2, hy2] at hinst
-  have hinv_y : 1 / y ≤ η * S := by
-    have h1 : 1 / G ≤ η ^ 2 / (2 * Real.exp 1 * (r : ℝ)) := by
-      have hinv := one_div_le_one_div_of_le (by positivity) hG_ge
-      have hrew : 1 / (2 * Real.exp 1 * (r : ℝ) / η ^ 2) =
-          η ^ 2 / (2 * Real.exp 1 * (r : ℝ)) := by
-        field_simp [ne_of_gt h2er_pos, ne_of_gt hη2_pos]
-      rwa [hrew] at hinv
-    have hsq : (1 / y) ^ 2 ≤ (η * S) ^ 2 := by
-      rw [div_pow, one_pow, hy2, mul_pow, hS2]
-      simpa [div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using h1
-    nlinarith [show 0 < 1 / y by positivity, show 0 < η * S by positivity]
-  have hcond : 2 * (δ + h) * (1 + 1 / (G * h)) ≤ E := by
-    rw [hfac]
-    have hsum_le : x + 1 / y ≤ S := by dsimp [x]; linarith
-    have h2S2 : 2 * S ^ 2 ≤ E := by
-      rw [hS2]
-      have hrew : 2 * (1 / (2 * Real.exp 1 * (r : ℝ))) = 1 / (Real.exp 1 * (r : ℝ)) := by
-        field_simp [ne_of_gt hexp_pos, ne_of_gt hr_pos]
-      rw [hrew]
-      exact hE_ge
-    calc
-      2 * (x + 1 / y) ^ 2 ≤ 2 * S ^ 2 :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hsum_le 2) (by norm_num)
-      _ ≤ E := h2S2
-  exact non_dyadic_lacunary_shifted_loneliness_infinite hmD hG_gt1 hδ_pos hh_pos hv_pos hv_mono
-    hv_lac hcond
-
-/-- Integer ceiling base-`2` logarithm `⌈log₂ D⌉ = ⌊log₂ (D - 1)⌋ + 1` for `D ≥ 2`. -/
-def dyadicCeilLog (D : ℕ) : ℕ :=
-  Nat.log 2 (D - 1) + 1
-
-private lemma dyadicCeilLog_bounds {D : ℕ} (hD : 2 ≤ D) :
-    2 ^ (dyadicCeilLog D - 1) < D ∧
-      D ≤ 2 ^ dyadicCeilLog D ∧
-      ((dyadicCeilLog D - 1 : ℕ) : ℝ) < Real.logb 2 (D : ℝ) := by
-  have hD1_ne : D - 1 ≠ 0 := by omega
-  have hlow_nat : 2 ^ Nat.log 2 (D - 1) ≤ D - 1 := Nat.pow_log_le_self 2 hD1_ne
-  have hhigh_nat : D - 1 < 2 ^ (Nat.log 2 (D - 1) + 1) :=
-    Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) (D - 1)
-  have h1 : 2 ^ (dyadicCeilLog D - 1) < D := by
-    dsimp [dyadicCeilLog]
-    omega
-  have h2 : D ≤ 2 ^ dyadicCeilLog D := by
-    dsimp [dyadicCeilLog]
-    omega
-  refine ⟨h1, h2, ?_⟩
-  unfold Real.logb
-  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  rw [lt_div_iff₀ hlog2_pos]
-  have hcast_lt : ((2 : ℝ) ^ (dyadicCeilLog D - 1)) < (D : ℝ) := by exact_mod_cast h1
-  have hlog_lt := Real.log_lt_log (by positivity) hcast_lt
-  rwa [Real.log_pow] at hlog_lt
-
-private lemma two_mul_add_one_le_two_pow : ∀ n : ℕ, 3 ≤ n → 2 * n + 1 ≤ 2 ^ n := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ k _ ih =>
-      rw [pow_succ']
-      omega
-
-private lemma sq_le_two_pow : ∀ n : ℕ, 4 ≤ n → n * n ≤ 2 ^ n := by
-  intro n hn
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-      have hlin : 2 * k + 1 ≤ 2 ^ k := two_mul_add_one_le_two_pow k (by omega)
-      rw [pow_succ']
-      nlinarith
-
-private lemma mul_le_sq_add_two_pow {K n : ℕ} (hK : 4 ≤ K) :
-    K * n ≤ K * K + 2 ^ n := by
-  by_cases hnK : n ≤ K
-  · exact le_trans (Nat.mul_le_mul_left K hnK) (Nat.le_add_right _ _)
-  · have hge4 : 4 ≤ n := by omega
-    have h1 : K * n ≤ n * n := Nat.mul_le_mul_right n (by omega)
-    have h2 : n * n ≤ 2 ^ n := sq_le_two_pow n hge4
-    exact le_trans (le_trans h1 h2) (Nat.le_add_left _ _)
-
-private lemma exists_two_e_dyadic_params {ε : ℝ} (hε : 0 < ε) :
-    ∃ D₀ : ℕ, 2 ≤ D₀ ∧ ∀ D : ℕ, D₀ ≤ D →
-      ∃ (m : ℕ) (η : ℝ),
-        1 ≤ m ∧ 2 ≤ m * D ∧ 0 < η ∧ η < 1 ∧
-          2 * Real.exp 1 * (m : ℝ) * (D : ℝ) / η ^ 2 ≤ (2 : ℝ) ^ m ∧
-          (1 : ℝ) / ((2 * Real.exp 1 + ε) * (D : ℝ) * Real.logb 2 (D : ℝ)) ≤
-            (1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ)) := by
-  have hexp_pos : 0 < Real.exp 1 := Real.exp_pos 1
-  have hexp_ub : 2 * Real.exp 1 < 6 := by linarith [exp_one_le_eleven_fourths]
-  set η : ℝ := min (1 / 2) (ε / (4 * (2 * Real.exp 1 + ε)))
-  have hη_pos : 0 < η := lt_min (by norm_num) (by positivity)
-  have hη_le_half : η ≤ 1 / 2 := min_le_left _ _
-  have hη_lt1 : η < 1 := by linarith
-  have hη_small : η ≤ ε / (4 * (2 * Real.exp 1 + ε)) := min_le_right _ _
-  have h1η_pos : 0 < 1 - η := by linarith
-  have h2e_eta : 2 * Real.exp 1 / (1 - η) ^ 2 ≤ 2 * Real.exp 1 + ε / 2 := by
-    rw [div_le_iff₀ (by positivity)]
-    have hsq : 1 - 2 * η ≤ (1 - η) ^ 2 := by nlinarith
-    have h1 : 4 * η * (2 * Real.exp 1 + ε) ≤ ε := by
-      have hden_pos : 0 < 4 * (2 * Real.exp 1 + ε) := by positivity
-      have hmul := (le_div_iff₀ hden_pos).mp hη_small
-      linarith
-    have h2 : 2 * η * (2 * Real.exp 1 + ε / 2) ≤ ε / 2 := by nlinarith
-    have h3 : 2 * Real.exp 1 ≤ (1 - 2 * η) * (2 * Real.exp 1 + ε / 2) := by linarith
-    have hpos_rhs : 0 ≤ 2 * Real.exp 1 + ε / 2 := by positivity
-    nlinarith
-  set A : ℕ := ⌈6 / η ^ 2⌉.toNat + 4
-  have hA_ge : 2 * Real.exp 1 / η ^ 2 ≤ (A : ℝ) := by
-    have h1 : 2 * Real.exp 1 / η ^ 2 ≤ 6 / η ^ 2 :=
-      (div_le_div_iff_of_pos_right (by positivity)).mpr (le_of_lt hexp_ub)
-    have h2 : 6 / η ^ 2 ≤ (⌈6 / η ^ 2⌉ : ℝ) := Int.le_ceil _
-    have hcast : ((⌈6 / η ^ 2⌉.toNat : ℕ) : ℝ) = (⌈6 / η ^ 2⌉ : ℝ) := by
-      have hz : ((⌈6 / η ^ 2⌉.toNat : ℕ) : ℤ) = ⌈6 / η ^ 2⌉ :=
-        Int.toNat_of_nonneg (Int.ceil_nonneg (by positivity))
-      exact_mod_cast hz
-    dsimp [A]
-    push_cast
-    linarith
-  set K : ℕ := ⌈8 * (2 * Real.exp 1 + ε) / ε⌉.toNat + 4
-  have hK_ge4 : 4 ≤ K := by dsimp [K]; omega
-  have hK_real : 8 * (2 * Real.exp 1 + ε) / ε ≤ (K : ℝ) := by
-    have h1 : 8 * (2 * Real.exp 1 + ε) / ε ≤ (⌈8 * (2 * Real.exp 1 + ε) / ε⌉ : ℝ) := Int.le_ceil _
-    have hcast :
-        ((⌈8 * (2 * Real.exp 1 + ε) / ε⌉.toNat : ℕ) : ℝ) =
-          (⌈8 * (2 * Real.exp 1 + ε) / ε⌉ : ℝ) := by
-      have hz :
-          ((⌈8 * (2 * Real.exp 1 + ε) / ε⌉.toNat : ℕ) : ℤ) =
-            ⌈8 * (2 * Real.exp 1 + ε) / ε⌉ :=
-        Int.toNat_of_nonneg (Int.ceil_nonneg (by positivity))
-      exact_mod_cast hz
-    dsimp [K]
-    push_cast
-    linarith
-  obtain ⟨L₀, hL₀_def⟩ : ∃ L₀ : ℕ, L₀ = K * K + K * A + 4 * K + 4 := ⟨_, rfl⟩
-  obtain ⟨D₀, hD₀_def⟩ : ∃ D₀ : ℕ, D₀ = 2 ^ L₀ + 1 := ⟨_, rfl⟩
-  have hD₀_ge2 : 2 ≤ D₀ := by
-    have hpos : 1 ≤ 2 ^ L₀ := Nat.one_le_two_pow
-    omega
-  refine ⟨D₀, hD₀_ge2, fun D hD ↦ ?_⟩
-  rcases dyadicCeilLog_bounds (le_trans hD₀_ge2 hD) with ⟨hlowD, hhighD, hlogD_gt⟩
-  set l := dyadicCeilLog D
-  have hl_gt_L0 : L₀ < l := by
-    by_contra hnot
-    have hle : l ≤ L₀ := by omega
-    have hpow_le : 2 ^ l ≤ 2 ^ L₀ := Nat.pow_le_pow_right (by norm_num) hle
-    have hD_le : D ≤ 2 ^ L₀ := le_trans hhighD hpow_le
-    omega
-  have hl_ge4 : 4 ≤ l := by nlinarith [hL₀_def, hl_gt_L0]
-  rcases dyadicCeilLog_bounds (by omega : 2 ≤ l) with ⟨hlow_l, hhigh_l, _⟩
-  set c := dyadicCeilLog l
-  have hc_ge1 : 1 ≤ c := by dsimp [c, dyadicCeilLog]; omega
-  have hc_le_l : c ≤ l := by
-    have h1 : c - 1 < 2 ^ (c - 1) := Nat.lt_two_pow_self
-    omega
-  set m : ℕ := l + c + A + 2
-  refine ⟨m, η, by dsimp [m]; omega, by dsimp [m]; nlinarith, hη_pos, hη_lt1, ?_, ?_⟩
-  · have hA_pow : A ≤ 2 ^ A := le_of_lt Nat.lt_two_pow_self
-    have hm_le_4l : m ≤ 4 * l := by
-      have hA_le_L0 : A + 2 ≤ L₀ := by nlinarith [hL₀_def]
-      dsimp [m]
-      omega
-    have h2m_eq : 2 ^ m = 4 * 2 ^ A * (2 ^ l * 2 ^ c) := by
-      dsimp [m]
-      rw [pow_add, pow_add, pow_add]
-      norm_num
-      ring
-    have hnat_pow : A * m * D ≤ 2 ^ m := by
-      calc
-        A * m * D ≤ A * (4 * l) * D := Nat.mul_le_mul_right D (Nat.mul_le_mul_left A hm_le_4l)
-        _ = 4 * A * (D * l) := by ring
-        _ ≤ 4 * 2 ^ A * (2 ^ l * 2 ^ c) :=
-            Nat.mul_le_mul (Nat.mul_le_mul_left 4 hA_pow) (Nat.mul_le_mul hhighD hhigh_l)
-        _ = 2 ^ m := h2m_eq.symm
-    have hnat_r : (A : ℝ) * (m : ℝ) * (D : ℝ) ≤ (2 : ℝ) ^ m := by exact_mod_cast hnat_pow
-    calc
-      2 * Real.exp 1 * (m : ℝ) * (D : ℝ) / η ^ 2
-        = (2 * Real.exp 1 / η ^ 2) * ((m : ℝ) * (D : ℝ)) := by ring
-      _ ≤ (A : ℝ) * ((m : ℝ) * (D : ℝ)) :=
-          mul_le_mul_of_nonneg_right hA_ge (by positivity)
-      _ = (A : ℝ) * (m : ℝ) * (D : ℝ) := by ring
-      _ ≤ (2 : ℝ) ^ m := hnat_r
-  · have hKc : K * (c - 1) ≤ K * K + l - 1 := by
-      have h1 := mul_le_sq_add_two_pow (n := c - 1) hK_ge4
-      omega
-    have hKm_nat : K * (c + A + 3) ≤ 2 * (l - 1) := by
-      have hsplit : K * (c + A + 3) = K * (c - 1) + K * A + 4 * K := by
-        have hc1 : c + A + 3 = (c - 1) + A + 4 := by omega
-        rw [hc1, Nat.mul_add, Nat.mul_add]
-        ring
-      have hL0_le : K * K + K * A + 4 * K + 2 ≤ l - 1 := by
-        rw [hL₀_def] at hl_gt_L0
-        omega
-      omega
-    have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast (by omega : 0 < K)
-    have hKm_r : (c + A + 3 : ℝ) ≤ (2 / (K : ℝ)) * ((l - 1 : ℕ) : ℝ) := by
-      have h1 : (K : ℝ) * ((c + A + 3 : ℕ) : ℝ) ≤ 2 * ((l - 1 : ℕ) : ℝ) := by
-        exact_mod_cast hKm_nat
-      rw [div_mul_eq_mul_div, le_div_iff₀ hK_pos]
-      push_cast at h1
-      linarith
-    have hm_decomp : (m : ℝ) = ((l - 1 : ℕ) : ℝ) + (c + A + 3 : ℝ) := by
-      have hl_sub : ((l - 1 : ℕ) : ℝ) = (l : ℝ) - 1 := by
-        rw [Nat.cast_sub (by omega : 1 ≤ l), Nat.cast_one]
-      dsimp [m]
-      push_cast
-      linarith
-    have h2K_eps : (2 * Real.exp 1 + ε / 2) * (2 / (K : ℝ)) ≤ ε / 4 := by
-      rw [mul_div_assoc', div_le_iff₀ hK_pos]
-      have h1 : 8 * (2 * Real.exp 1 + ε) ≤ (K : ℝ) * ε := (div_le_iff₀ hε).mp hK_real
-      nlinarith
-    have hl1_pos : (0 : ℝ) < ((l - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < l - 1)
-    have hprod_lt :
-        (2 * Real.exp 1 / (1 - η) ^ 2) * (m : ℝ) <
-          (2 * Real.exp 1 + ε) * Real.logb 2 (D : ℝ) := by
-      have h1 : (2 * Real.exp 1 / (1 - η) ^ 2) * (m : ℝ) ≤
-          (2 * Real.exp 1 + ε / 2) * (m : ℝ) :=
-        mul_le_mul_of_nonneg_right h2e_eta (by positivity)
-      have h2 : (2 * Real.exp 1 + ε / 2) * (m : ℝ) ≤
-          (2 * Real.exp 1 + 3 * ε / 4) * ((l - 1 : ℕ) : ℝ) := by
-        rw [hm_decomp, mul_add]
-        have hstep1 : (2 * Real.exp 1 + ε / 2) * (c + A + 3 : ℝ) ≤
-            (2 * Real.exp 1 + ε / 2) * ((2 / (K : ℝ)) * ((l - 1 : ℕ) : ℝ)) :=
-          mul_le_mul_of_nonneg_left hKm_r (by positivity)
-        have hstep2 : (2 * Real.exp 1 + ε / 2) * ((2 / (K : ℝ)) * ((l - 1 : ℕ) : ℝ)) ≤
-            (ε / 4) * ((l - 1 : ℕ) : ℝ) := by
-          rw [← mul_assoc]
-          exact mul_le_mul_of_nonneg_right h2K_eps (le_of_lt hl1_pos)
-        linarith
-      have h3 : (2 * Real.exp 1 + 3 * ε / 4) * ((l - 1 : ℕ) : ℝ) <
-          (2 * Real.exp 1 + ε) * ((l - 1 : ℕ) : ℝ) := by nlinarith
-      have h4 : (2 * Real.exp 1 + ε) * ((l - 1 : ℕ) : ℝ) <
-          (2 * Real.exp 1 + ε) * Real.logb 2 (D : ℝ) :=
-        mul_lt_mul_of_pos_left hlogD_gt (by positivity)
-      linarith
-    have hD_pos : (0 : ℝ) < (D : ℝ) := by exact_mod_cast (by omega : 0 < D)
-    have hlogD_pos : 0 < Real.logb 2 (D : ℝ) := lt_trans hl1_pos hlogD_gt
-    have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by dsimp [m]; omega : 0 < m)
-    have hrew : (1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ)) =
-        1 / ((2 * Real.exp 1 / (1 - η) ^ 2) * (m : ℝ) * (D : ℝ)) := by
-      field_simp [ne_of_gt h1η_pos, ne_of_gt hexp_pos, ne_of_gt hm_pos, ne_of_gt hD_pos]
-    rw [hrew]
-    apply one_div_le_one_div_of_le (by positivity)
-    have hmul_D := mul_lt_mul_of_pos_right hprod_lt hD_pos
-    linarith
-
-/-- **Headline Theorem 3e (Asymptotic `2 e` Shifted Bounded-Dyadic-Multiplicity Good-Times Measure)**:
-for every `ε > 0`, there exists `D₀ ≥ 2` such that for every `D ≥ D₀`, there exists `m ≥ 1`
-(`2 ≤ m * D`) such that every nondecreasing tuple of positive integer speeds `v : Fin k → ℤ`
-satisfying `v_{i + D} ≥ 2 v_i` and arbitrary real phase shifts `s : Fin k → ℝ` achieves shifted
-good-times Lebesgue measure at least `(1 - 1 / (m * D))^k` on `[0, 1)` at threshold
-`δ = 1 / ((2 * exp 1 + ε) * D * log₂ D)`, strictly improving the `1 / ((3 e + o(1)) D log₂ D)`
-asymptotic constant of Rosenfeld–Shen (`arXiv:2503.20529v1`, Section 8, Theorem 9) by `1.5×`. -/
-theorem bounded_dyadic_multiplicity_asymptotic_two_e {ε : ℝ} (hε : 0 < ε) :
-    ∃ D₀ : ℕ, 2 ≤ D₀ ∧ ∀ {k D : ℕ}, D₀ ≤ D →
-      ∃ m : ℕ, 1 ≤ m ∧ 2 ≤ m * D ∧
-        ∀ {v : Fin k → ℤ} {s : Fin k → ℝ},
-          (∀ i : Fin k, 0 < v i) →
-          Monotone v →
-          (∀ i j : Fin k, (i : ℕ) + D = (j : ℕ) → 2 * v i ≤ v j) →
-          (1 - 1 / ((m * D : ℕ) : ℝ)) ^ k ≤
-            (volume {t ∈ Set.Ico (0 : ℝ) 1 |
-              ∀ i : Fin k,
-                (1 / ((2 * Real.exp 1 + ε) * (D : ℝ) * Real.logb 2 (D : ℝ))) ≤
-                  distInt ((v i : ℝ) * t + s i)}).toReal := by
-  rcases exists_two_e_dyadic_params hε with ⟨D₀, hD₀, hparams⟩
-  refine ⟨D₀, hD₀, fun {k D} hD ↦ ?_⟩
-  rcases hparams D hD with ⟨m, η, hm1, hmD, hη0, hη1, hpow, hδ_cmp⟩
-  refine ⟨m, hm1, hmD, fun {v s} hv_pos hv_mono hv_dyad ↦ ?_⟩
-  have hD1 : 1 ≤ D := by omega
-  have hbase := bounded_dyadic_multiplicity_shifted_measure_ge hD1 hm1 hmD hη0 hη1 hpow hv_pos
-    hv_mono hv_dyad (s := s)
-  refine le_trans hbase ?_
-  have hmono_set :
-      {t ∈ Set.Ico (0 : ℝ) 1 |
-        ∀ i : Fin k,
-          ((1 - η) ^ 2 / (2 * Real.exp 1 * (m : ℝ) * (D : ℝ))) ≤
-            distInt ((v i : ℝ) * t + s i)} ⊆
-      {t ∈ Set.Ico (0 : ℝ) 1 |
-        ∀ i : Fin k,
-          (1 / ((2 * Real.exp 1 + ε) * (D : ℝ) * Real.logb 2 (D : ℝ))) ≤
-            distInt ((v i : ℝ) * t + s i)} :=
-    fun t ⟨ht0, hti⟩ ↦ ⟨ht0, fun i ↦ le_trans hδ_cmp (hti i)⟩
-  have hfin :
-      volume {t ∈ Set.Ico (0 : ℝ) 1 |
-        ∀ i : Fin k,
-          (1 / ((2 * Real.exp 1 + ε) * (D : ℝ) * Real.logb 2 (D : ℝ))) ≤
-            distInt ((v i : ℝ) * t + s i)} ≠ ⊤ := by
-    refine ne_of_lt (lt_of_le_of_lt (measure_mono fun _ ht ↦ ht.1) ?_)
-    rw [Real.volume_Ico]
-    exact ENNReal.ofReal_lt_top
-  exact ENNReal.toReal_mono hfin (measure_mono hmono_set)
-
-/-- Infinite-sequence asymptotic `2 e` shifted bounded-dyadic-multiplicity loneliness on `[0, 1)`. -/
-theorem bounded_dyadic_multiplicity_infinite_asymptotic_two_e {ε : ℝ} (hε : 0 < ε) :
-    ∃ D₀ : ℕ, 2 ≤ D₀ ∧ ∀ {D : ℕ}, D₀ ≤ D →
-      ∀ {v : ℕ → ℤ} {s : ℕ → ℝ},
-        (∀ i : ℕ, 0 < v i) →
-        Monotone v →
-        (∀ i : ℕ, 2 * v i ≤ v (i + D)) →
-        ∃ t ∈ Set.Ico (0 : ℝ) 1, ∀ i : ℕ,
-          (1 / ((2 * Real.exp 1 + ε) * (D : ℝ) * Real.logb 2 (D : ℝ))) ≤
-            distInt ((v i : ℝ) * t + s i) := by
-  rcases exists_two_e_dyadic_params hε with ⟨D₀, hD₀, hparams⟩
-  refine ⟨D₀, hD₀, fun {D} hD {v s} hv_pos hv_mono hv_dyad ↦ ?_⟩
-  rcases hparams D hD with ⟨m, η, hm1, hmD, hη0, hη1, hpow, hδ_cmp⟩
-  have hD1 : 1 ≤ D := by omega
-  rcases bounded_dyadic_multiplicity_shifted_infinite hD1 hm1 hmD hη0 hη1 hpow hv_pos hv_mono
-      hv_dyad (s := s) with ⟨t, ht0, hti⟩
-  exact ⟨t, ht0, fun i ↦ le_trans hδ_cmp (hti i)⟩
 
 end TruthMines.LonelyRunnerShiftedLacunary

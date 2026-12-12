@@ -15,16 +15,17 @@ speed sequences and arbitrary real phase shifts `s_k ∈ ℝ`:
    `distInt (v_k * t + s_k) ≥ (2√3 - 3)/10 > 9/194 > 1/22` for all `k`.
    For integer superincreasing sequences, `(2√3 - 3)/10 ≈ 0.046410` improves the `1/69 ≈ 0.014493`
    shifted superincreasing existence record of Yi–Gill–Kim–Bu (`arXiv:2610.40694v3`, Dec 2026,
-   Appendix A7, Theorem A7.1) by `3.20×`, improves their positive-measure threshold `1/97 ≈ 0.010309`
-   (Corollary 21.3(a)) by `4.50×`, and improves the `1/128` (`C = 2`) bound of Rosenfeld–Shen
-   (`arXiv:2503.20529v1`, Theorem 8) by `5.94×`.
+   Appendix A7, Theorem A7.1) by `3.20×` and their positive-measure threshold `1/97 ≈ 0.010309`
+   (Corollary 21.3(a)) by `4.50×` (for broader context, specializing Rosenfeld–Shen's per-dyadic-block
+   bound `|T ∩ [2^j, 2^{j+1})| ≤ 2` in `arXiv:2503.20529v1`, Theorem 8 gives `1/128`).
 2. **Shifted `2`-Lacunary Uniform Loneliness (`twoLacunaryShiftedThreshold = (√2 - 1)/4 > 1/10`)**:
    Every finite or infinite positive real sequence with `v_{k+1} ≥ 2 v_k` and arbitrary shifts
    `s_k ∈ ℝ` admits `t ∈ ℝ` (and `t ∈ [0, 1)` when `v_k ∈ ℤ`) such that
    `distInt (v_k * t + s_k) ≥ (√2 - 1)/4 ≈ 0.103553 > 1/10` for all `k`, bypassing the `λ = 2`
-   collapse of 1-step nested intervals and improving Rosenfeld–Shen's `1/64` (`C = 1`, Theorem 8) by
-   `6.63×` and Dubickas's unshifted `1/81` (`Math. Scand. 99 (2006), 136–146`) by `8.39×` (as well as
-   exceeding Barajas–Serra's unshifted finite-`n` bound `1/(n + 1)` for every `n ≥ 9`).
+   collapse of 1-step nested intervals and improving Dubickas's ratio-`2` bound `1/81`
+   (`Math. Scand. 99 (2006), 136–146`) by `8.39×` (for context, specializing Rosenfeld–Shen's
+   broader per-dyadic-block bound `|T ∩ [2^j, 2^{j+1})| ≤ 1` in Theorem 8 yields `1/64`, and in the
+   unshifted finite-`n` setting Barajas–Serra `Discrete Math. 309 (2009), 5687–5696` give `1/(n + 1)`).
 -/
 
 namespace TruthMines.LonelyRunnerShiftedLacunary
@@ -519,8 +520,8 @@ private lemma sqrt_two_bounds : (7 : ℝ) / 5 < Real.sqrt 2 ∧ Real.sqrt 2 < 3 
   have hpos : 0 ≤ Real.sqrt 2 := Real.sqrt_nonneg 2
   constructor <;> nlinarith
 
-/-- `(√2 - 1) / 4 > 1 / 10` (exceeding `6.6×` Rosenfeld–Shen's `1 / 64` and `8.3×` Dubickas's
-`1 / 81` at growth ratio `2`). -/
+/-- `(√2 - 1) / 4 > 1 / 10` (improving Dubickas's ratio-`2` bound `1 / 81` by `8.39×`, and also
+exceeding the `1 / 64` specialization of Rosenfeld–Shen's broader `C = 1` dyadic-block bound). -/
 theorem twoLacunaryShiftedThreshold_gt_one_tenth :
     (1 : ℝ) / 10 < twoLacunaryShiftedThreshold := by
   unfold twoLacunaryShiftedThreshold
