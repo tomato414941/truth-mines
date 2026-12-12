@@ -9,8 +9,9 @@ import TruthMines.RotasBasisConjecture.Defs
 This module proves two core matroid-theoretic results for arbitrary rank-3 matroids `M : Matroid α`
 (without any representability or ground-set finiteness assumption):
 
-1. **Chan's Rank-3 Rota Basis Theorem** (`chan_rank3_rotas_basis`): every `3` bases of a
-   rank-3 matroid `M` admit a `3 × 3` transversal basis rearrangement.
+1. **Chan's Rank-3 Rota Basis Theorem** (`chan_rank3_rotas_basis`): Lean 4 re-proof of Chan's
+   known 1995 rank-3 matroid theorem (*Discrete Math.* 146, 299–302) serving as the `m = 3` base
+   case for our all-length circulant splice.
 2. **The Rank-3 Two-by-Two Splice Theorem** (`rank3_2x2_splice`): given independent
    pairs `{b₁, b₂}` and `{c₀, c₁}`, bases `{c₀, b₁, z}` and `{u, c₁, b₂}`, and an arbitrary
    new basis `D = {d₀, d₁, d₂}` of `M`, there always exist `(m₁, m₂) ∈ {(b₁, b₂), (b₂, b₁)}`,
@@ -21,7 +22,10 @@ Because `rank3_2x2_splice` leaves the outer elements `b₀` and `c₂` fixed whe
 `D` between adjacent rows `(b₀, b₁, b₂)` and `(c₀, c₁, c₂)` of a circulant basis chain, one-step
 induction from `n = 1`, `n = 2` (Brualdi symmetric exchange), and `n = 3` (Chan) immediately yields
 our **All-Length Circulant Rank-3 Rectangular Rota Decomposition**
-(`circulant_rank3_rectangular_rota : ∀ n : ℕ, HasCirculantBandDecomposition M 3 n`).
+(`circulant_rank3_rectangular_rota : ∀ n : ℕ, HasCirculantBandDecomposition M 3 n`), covering all
+cyclic lengths `m = n + 1 ≥ 1` (including the small rectangular lengths `m ∈ {4, 5, 6}` below
+Ponomarenko's non-cyclic jump-system bound `m > C(3 + 1, 2) = 6`, *Houston J. Math.* 30 (2004),
+27–33).
 -/
 
 namespace TruthMines.RotasBasisConjecture

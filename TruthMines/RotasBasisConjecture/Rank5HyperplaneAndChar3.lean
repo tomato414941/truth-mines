@@ -10,7 +10,12 @@ constant-diagonal `5 × 5` Latin squares (`384` positive, `960` negative) using 
 lists (`length ≤ 24 < 32`), and deduces Linear Rota's Basis Conjecture in dimension `5` over
 every field `F` with `ringChar F ≠ 2` and `ringChar F ≠ 3` whenever `4` bases share a
 `4`-dimensional hyperplane intersection and the `5`-th basis is completely arbitrary
-(`rank5_hyperplane_coatom_unconstrained_5th_basis`).
+(`rank5_hyperplane_coatom_unconstrained_5th_basis`). While Ercan (`arXiv:2612.11136v1`) already
+establishes characteristic-`0` unrestricted-tail results for `(p - 1)`-increments (`4 = 5 - 1`,
+`1 = 2 - 1`), the explicit evaluation `ZAT(5) = -576 = -2^6 * 3^2` extends the `(4, 1)` hyperplane
+theorem to every positive characteristic `p ≥ 5` and proves exact identical vanishing of the
+Zappa hyperplane polynomial in characteristics `2` and `3`
+(`rank5_hyperplane_coatom_vanishes_of_char2_or_char3`).
 -/
 
 set_option autoImplicit false

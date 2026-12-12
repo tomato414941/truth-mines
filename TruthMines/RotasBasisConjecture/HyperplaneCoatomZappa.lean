@@ -556,8 +556,11 @@ theorem rank3_det_prod_in_colDet_span_iff_char3 (F : Type*) [Field F] :
     rw [h3, zero_mul, sub_eq_zero] at hid
     exact hid
 
-/-- Direct algebraic proof of Linear Rota's Basis Conjecture in dimension `3` over every field `F`
-of characteristic `3`, where Glynn's characteristic-`0` / odd-prime `p - 1` method vanishes. -/
+/-- Determinant-span corollary of `rank3_det_prod_in_colDet_span_iff_char3` recovering rank-`3`
+Linear Rota's Basis Conjecture in characteristic `3` purely from a universal polynomial identity
+(note that rank-`3` RBC itself holds for all matroids and fields by Chan 1995; this corollary
+isolates the unique odd-dimensional characteristic-`3` polynomial-span phenomenon that fails at
+rank `5` by `rank5_char3_no_colDet_identity`). -/
 theorem linear_rotas_basis_rank3_of_char3 (F : Type*) [Field F] (hchar : ringChar F = 3) :
     LinearRotasBasisProp F 3 := by
   obtain ⟨w, hw⟩ := (rank3_det_prod_in_colDet_span_iff_char3 F).mpr hchar
