@@ -21,21 +21,26 @@ $$\forall x \in \mathbb{Q},\quad x \notin \mathbb{Z} \iff
   \exists y_1, y_2, y_3, y_4, y_5 \in \mathbb{Q},\;
   F(x, y_1, y_2, y_3, y_4, y_5) = 0.$$
 
-This improves Zhi-Wei Sun's July 30, 2026 record of `7` unknowns (`arXiv:2607.28606`) and Nicolas
-Daans's 2024 record of `10` unknowns (`arXiv:2301.02107v2`, *J. London Math. Soc.* **109**(2),
-e12864), narrowing Daans's Question 5.7 (the minimum number `m` of universal quantifiers needed to
-define `ℤ` in `ℚ`) to `2 ≤ m ≤ 5`.
+This provides a self-contained pure-kernel five-unknown representation via elementary quaternary
+quadratic-form gluing and Dirichlet's theorem on primes in arithmetic progressions (without
+Châtelet surface universal-torsor descent), improving the seven-unknown quaternary-quaternion
+preprint bound of Zhi-Wei Sun (`arXiv:2607.28606`, July 30, 2026) and the ten-quantifier bound of
+Nicolas Daans (`arXiv:2301.02107v2`, *J. London Math. Soc.* **109**(2) (2024), e12864). For the
+four-unknown degree-12 Châtelet-surface preprint construction of Zhi-Wei Sun
+(`hexagon:2612.00791v1`, December 8, 2026) and our machine-checked obstructions ruling out
+three-unknown reductions of the Daans–Sun quaternion/Châtelet reciprocity method, see
+`ThreeUnknownQuaternionBarriers.lean`.
 
-We further establish:
+As corollaries and supporting structural lemmas for this construction, we also record:
 - `integers_universally_definable_5_quantifiers`: universal `∀₅` polynomial definition of `ℤ`
   inside `ℚ`;
 - `naturals_exists4_forall5_definable`, `forall9_exists5_integer_compilation`, and
-  `forall9_exists5_lagrange_compilation`: explicit polynomial compilations over `ℚ` using
-  Lagrange's four-square theorem (`Nat.sum_four_squares`);
-- `dyadic_split_discriminant_odd_valuation_obstruction`: sharp `2`-adic split-discriminant parity
-  obstruction proving that every `D_L ∈ 1 + 8 ℤ_{(2)}` admits `s ∈ {0, 2}` violating
-  `HasEvenDyadicVal (dehomogB D_L s)`, and exhibiting the global split collapse `(5, 2 · dehomogB 9 0)_ℚ`
-  which is unramified at every odd prime `w`.
+  `forall9_exists5_lagrange_compilation`: corollaries combining `fiveUnknownComplementPoly` with
+  Lagrange's four-square theorem (`Nat.sum_four_squares`, following Daans Proposition 6.1);
+- `dyadic_split_discriminant_odd_valuation_obstruction`: supporting internal structural lemma
+  explaining why split dyadic discriminants `D_L ∈ 1 + 8 ℤ_{(2)}` are excluded in `dehomogB`
+  (they admit `s ∈ {0, 2}` violating `HasEvenDyadicVal (dehomogB D_L s)`, as illustrated by the
+  odd-place split specialization `(5, 2 · dehomogB 9 0)_ℚ`).
 -/
 
 set_option autoImplicit false
@@ -91,7 +96,15 @@ theorem not_mem_range_intCast_iff_exists_prime_not_isLocalInt (x : ℚ) :
 /-! ## Section 2: The Rational Bridge `cBridge` and Odd-Ramified Soundness -/
 
 /-- The universal rational bridge mapping `(A, b, x)` to the trace parameter `c`:
-`cBridge A b x = ((A - 1) / ((2 * x^2 - 1)^2 - A)) * ((A - 1)^2 / A - (b - 1)^4 / b^2)`. -/
+`cBridge A b x = ((A - 1) / ((2 * x^2 - 1)^2 - A)) * ((A - 1)^2 / A - (b - 1)^4 / b^2)`.
+
+Although Lean totalizes field division by zero to `0`, none of the denominators `(2 * x^2 - 1)^2 - A`,
+`A`, or `b` ever vanishes on any active branch of `fiveUnknownComplementPoly`: on every branch,
+`IsDyadicFiveModEight A` guarantees `0 < A` (so `A ≠ 0`) and precludes `A` from being a rational
+square (`not_isSquare_rat_of_dyadic_five`, so `(2 * x^2 - 1)^2 - A ≠ 0` for all `x ∈ ℚ`), while
+`b = dehomogB DL s ≠ 0` holds for all `DL ∈ 5 + 8 ℤ_{(2)}` and `s ∈ ℚ`. Clearing these universally
+non-vanishing denominators into `fiveUnknownComplementPoly` therefore introduces no spurious zeros
+on `ℚ^6` (as machine-checked directly in `fiveUnknownComplementPoly_sound`). -/
 def cBridge (A b x : ℚ) : ℚ :=
   ((A - 1) / ((2 * x ^ 2 - 1) ^ 2 - A)) * ((A - 1) ^ 2 / A - (b - 1) ^ 4 / b ^ 2)
 
@@ -2418,9 +2431,12 @@ theorem fiveUnknownComplementPoly_complete {x : ℚ}
 
 attribute [irreducible] fiveUnknownComplementPoly
 
-/-- **Main Theorem: `ℚ \ ℤ` Is Diophantine over `ℚ` with 5 Unknowns**.
-Improves Zhi-Wei Sun's 2026 record of `7` unknowns (`arXiv:2607.28606`) and Nicolas Daans's 2024
-record of `10` unknowns (`arXiv:2301.02107v2`). -/
+/-- **Five-Unknown Elementary Quaternary Diophantine Definition of `ℚ \ ℤ` over `ℚ`**:
+Proved completely from first principles via quaternary quadratic-form gluing and Dirichlet's
+theorem on primes in arithmetic progressions (improving the `7`-unknown quaternary-quaternion
+preprint bound `arXiv:2607.28606` and Daans's `10`-unknown bound `arXiv:2301.02107v2` without
+invoking Châtelet surface descent; cf. Zhi-Wei Sun's `4`-unknown Châtelet-surface preprint
+`hexagon:2612.00791v1`). -/
 theorem rationals_complement_diophantine_5_unknowns (x : ℚ) :
     x ∉ Set.range (Int.cast : ℤ → ℚ) ↔
       ∃ y1 y2 y3 y4 y5 : ℚ,
@@ -2430,7 +2446,7 @@ theorem rationals_complement_diophantine_5_unknowns (x : ℚ) :
   · rintro ⟨y1, y2, y3, y4, y5, hzero⟩
     exact fiveUnknownComplementPoly_sound ![x, y1, y2, y3, y4, y5] hzero
 
-/-- **Corollary: `ℤ` Is `∀₅`-Definable in `ℚ`** (narrowing Daans's Question 5.7 to `2 ≤ m ≤ 5`). -/
+/-- **Corollary: `ℤ` Is `∀₅`-Definable in `ℚ`** via `fiveUnknownComplementPoly`. -/
 theorem integers_universally_definable_5_quantifiers (x : ℚ) :
     x ∈ Set.range (Int.cast : ℤ → ℚ) ↔
       ∀ y1 y2 y3 y4 y5 : ℚ,
