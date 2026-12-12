@@ -1,48 +1,86 @@
-import TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity.CriticalAndUnforcedInfiniteShellRegularity
+import TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity.GalerkinExistenceAndTailEnergy
 
 /-!
-# Forced & Arbitrary-Sign Global `[0, ∞)` Regularity for Dyadic (`N_k = λ^k`) and Double-Exponential Infinite-Shell (`K = ∞`) Viscous Obukhov Cascades
+# Energy-Supercritical Forced `K = ∞` Global Regularity for Dyadic and Double-Exponential Viscous Obukhov Cascades
 
-Pure-kernel Lean 4 theorems advancing the infinite-shell (`K = ∞`) viscous Obukhov regularity
-problem on both the **standard dyadic/geometric frequency sequence `N_k = λ^k`** (`λ > 1`, where
-Stan Palasek, `arXiv:2605.13827v1`, Figure 1 Footnote `*`, conjectured that global regularity in the
-3D-motivated parameter regime extends from `f = 0` to smooth external forcing) and on
-**double-exponential scales `N_k = N₀^(b^k)`** (`N₀ > 1, b > 1`) for **arbitrary-sign** initial data
-(eliminating any artificial `X_k(t) ≥ 0` positivity restriction):
+Pure-kernel Lean 4 theorems establishing global `[0, ∞)` existence, uniqueness in
+`L^∞_{loc}([0, ∞); 𝒞^{α + 1})`, and `𝒞^∞` regularity for the **forced**, **energy-supercritical**
+infinite-shell (`K = ∞`) viscous Obukhov shell ODE system (`arXiv:2605.13827v1` Eq. (2)) with
+**arbitrary-sign** initial data `X₀ ∈ 𝒞^∞ ∩ ℓ²` on both:
+- the **classical dyadic/exponential scale `N_k = λ^k`** (`λ > 1`) across the energy-supercritical
+  window **`2 < α < 3`** (advancing the smooth-forcing problem of Stan Palasek,
+  `arXiv:2605.13827v1`, Figure 1 Footnote `*`, beyond the unforced `f = 0` theorem of S. Looi `[16]`),
+  and
+- **double-exponential scales `N_k = N₀^(b^k)`** (`N₀ > 1, b > 1`) strictly inside Palasek's
+  Theorem 1.3 forced blow-up strip **`2 b < α`** (`1 < b < α / 2`, where `𝒞^∞`-forced finite-time
+  blow-up occurs).
 
-1. **General-Scale Geometric-Decay & Positive-Part Viscous Activation Framework**:
-   - Unified `HasGeomInvSq S q` scale class (`((S.N k)^2)⁻¹ ≤ q^k`, `0 < q < 1`) covering
-     `dyadicScale` (`N_k = λ^k`), `geometricScale` (`N_k = N₀ λ^k`), and `doubleExpScale`
-     (`N_k = N₀^(b^k)`).
-   - Cutoff-uniform Sobolev `H^s` Grönwall estimate requiring only an upper bound on the **positive
-     part** `(S.N m)^α * X_m(t) ≤ (ν / 2) * (S.N (m + 1))^2` for `m ≥ M_cut` (since negative modes
-     `X_m(t) < 0` contribute nonpositively to high-shell Sobolev stretching), combined with
-     countable-product Tychonoff–Arzelà–Ascoli `K → ∞` compactness, finite-cutoff Grönwall
-     uniqueness in `L^∞_{loc}([0, ∞); 𝒞^{α + 1})`, and `[0, n + 1]` horizon gluing.
-2. **Standard Dyadic (`N_k = λ^k`, `λ > 1`) Forced & Arbitrary-Sign Global `[0, ∞)` Regularity**:
-   - **Full `𝒞^∞`-forcing resolution across `0 < α ≤ 2`** (including `[1, 2]` of the 3D-motivated
-     shell-model intermittency interval `α ∈ [1, 5 / 2]` and the scale-critical endpoint `α = 2`):
-     unique global `[0, ∞)` `𝒞^∞` solution for arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²` and **every**
-     continuous locally uniformly `𝒞^∞` external force `f`.
-   - **Gevrey / real-analytic / finite-band smooth forcing and arbitrary-sign unforced resolution
-     across all `0 < α < 3`** (covering the entire 3D-motivated shell-model interval
-     `α ∈ [1, 5 / 2]`): unique global `[0, ∞)` `𝒞^∞` solution for arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²`
-     under every continuous `𝒞^∞` force satisfying `f_k(t) ≤ M_g(T) exp(-κ_T (λ^k)^γ)` with
-     `γ > max 0 (2 α - 4)` — covering real-analytic forcing (`γ = 1`) for all `0 < α < 5 / 2`,
-     super-analytic Gevrey forcing (`γ > 1`, e.g. Gaussian `γ = 2`) across `0 < α < 3`, all
-     band-limited / eventually-nonpositive `𝒞^∞` forcing (`f_k(t) ≤ 0` for `k ≥ K_f`), and the
-     unforced (`f ≡ 0`) system (with instantaneous two-sided Gaussian-in-frequency smoothing
-     `|X_k(t)| ≤ √(2 E₀) exp(-(ν t / 4) (λ^k)^2)` for every `t > 0`).
-3. **Arbitrary-Sign Unforced Regularity (`0 < α < 2 b + 1`) & Real-Analytic Forcing Obstruction to
-   Palasek Blow-Up (`0 < α < 3 b / 2 + 1`, Including All `α ∈ (2, 5 / 2]`) on `N_k = N₀^(b^k)`**:
-   - Resolves arbitrary-sign unforced (`f ≡ 0`) global `[0, ∞)` existence, uniqueness, and
-     two-sided Gaussian smoothing across all `0 < α < 2 b + 1` (including `2 b < α < 2 b + 1`).
-   - Proves that across all `0 < α < 3 b / 2 + 1` (in particular for all `b > 1` throughout
-     `0 < α ≤ 5 / 2`, including Palasek's forced blow-up strip `1 < b < α / 2 ≤ 5 / 4`), **every**
-     continuous real-analytic-in-frequency force `|f_k(t)| ≤ M_f(T) exp(-κ_T N_k)` yields a unique
-     global `[0, ∞)` `𝒞^∞` solution, proving that Palasek's Theorem 1.3 deactivation force cannot
-     be real-analytic in frequency (mirroring the Navier–Stokes analytic-forcing rigidity of
-     Constantin, Ignatova, and Vicol, `arXiv:2609.20803`, Corollary 2.3).
+## Why Energy-Supercritical Forced Regularity Does Not Follow from Unforced (`f = 0`) Regularity
+
+In the energy-supercritical regime (`N_{m-1}^α ≫ N_m^2`, i.e. `2 < α < 3` on `N_m = λ^m` or
+`2 b < α < 2 b + 1` on `N_m = N₀^(b^m)`), rapid spatial/frequency decay of `f` alone does not
+inherit unforced global regularity: Palasek's Theorem 1.3 blow-up force (`arXiv:2605.13827v1`) is
+itself `𝒞^∞` (decaying faster than every polynomial `N_k^{-σ}` and supported away from the blow-up
+time on each individual shell), yet drives finite-time blow-up across `2 b < α`.
+
+Quantitatively, integrating the forced mode equation on `0 ≤ σ ≤ t ≤ T` bounds the Duhamel
+integrating-factor difference `μ_m(σ) - μ_m(t)` via a single `σ`-independent kinetic-energy /
+single-shell-enstrophy Lyapunov functional (`galerkin_positive_part_duhamel_bound`):
+`μ_m(σ) - μ_m(t) ≤ -(ν / 2) N_m^2 (t - σ) + A_m`,
+where the cumulative stretching amplification exponent
+`A_m = (E_tot / ν^2) N_{m-1}^{2α - 2} / N_m^2 ≤ C_A N_m^θ`
+**grows unboundedly with `m`** (`θ = 2 α - 4 > 0` on `N_m = λ^m`; `θ = (2 α - 2) / b - 2 > 0` on
+`N_m = N₀^(b^m)`):
+
+1. **Zero-Lag (`t - σ → 0⁺`) Duhamel Cascade Amplification vs. Unforced (`f ≡ 0`) Damping**:
+   - When `f ≡ 0` (Looi's unforced setting), the Duhamel source integral
+     `∫_0^t exp(μ_m(σ) - μ_m(t)) f_m(σ) dσ` vanishes identically; only the `σ = 0` initial-data
+     term `X_m(0) exp(μ_m(0) - μ_m(t))` is present, and on `[δ₀, T]` (`t ≥ δ₀ > 0`) it enjoys a
+     fixed positive damping horizon `-(ν δ₀ / 2) N_m^2` that dominates `+C_A N_m^θ` whenever
+     `θ < 2`.
+   - Under sustained nonzero forcing `f_m(σ)`, **modes injected at times `σ` arbitrarily close to
+     `t` (`t - σ → 0⁺`) experience vanishing viscous damping `-(ν / 2) N_m^2 (t - σ) → 0`**, leaving
+     the **unattenuated super-exponential cascade amplification factor `exp(+A_m) = exp(C_A N_m^θ)`**.
+     Neither general `𝒞^∞` decay nor sub-threshold Gevrey decay `0 < γ < θ` can absorb
+     `exp(+C_A N_m^θ)` near `σ = t`; **super-threshold Gevrey decay `γ > θ`** (`γ > 2 α - 4` on
+     `λ^m`; `γ > (2 α - 2) / b - 2` on `N₀^(b^m)`) is required to defeat this zero-lag cascade
+     amplification uniformly across `0 ≤ σ ≤ t ≤ T`.
+2. **Forced Energy-Injection Absorption & Cutoff-Uniform Short-Time `[0, δ₀]` Bridging**:
+   - Low-shell energy injection is absorbed against half of total enstrophy inside a single
+     `σ`-independent Lyapunov functional while retaining `(ν / 2) N_{m-1}^2 X_{m-1}^2` to integrate
+     `|X_{m-1}(τ)|` across `[σ, t]` without losing `√(t - σ)` on short bursts.
+   - Because `t - 0 → 0` eliminates initial-data damping at `t = 0`, `[0, δ₀]` (`δ₀ > 0` independent
+     of the Galerkin cutoff `K`) is bridged via the forced nonlinear Sobolev ODE
+     `(-(ℰ_{α+2,K} + 1)⁻¹)' ≤ 3 + R_{α+2}` (`galerkin_local_uniform_sobolev_bound`).
+   - Arbitrary-sign trajectories require only the **positive-part** viscous activation bound
+     `N_m^α X_m(t) ≤ (ν / 2) N_{m+1}^2` (`galerkin_sobolev_bound_of_positive_part_threshold`), since
+     negative shell amplitudes `X_m(t) < 0` contribute nonpositively to high-shell `H^s` stretching.
+
+## Main Energy-Supercritical Forced Global Regularity Theorems
+
+1. **Standard Dyadic Scales (`N_k = λ^k`, `λ > 1`, `2 < α < 3`)**:
+   - `dyadic_supercritical_gevrey_forced_global_unique_smooth_solution`: global `[0, ∞)` existence,
+     uniqueness in `L^∞_{loc}([0, ∞); 𝒞^{α + 1})`, and `𝒞^∞` regularity across `2 < α < 3` for any
+     continuous locally `𝒞^∞` force with high-shell Gevrey-`γ` upper bound
+     `f_m(t) ≤ M_g(T) exp(-κ_T (λ^m)^γ)` satisfying **`2 α - 4 < γ`** (`α < 2 + γ / 2`; in
+     particular any `γ > 1` covers all `2 < α ≤ 5 / 2`, and any `γ ≥ 2` covers all `2 < α < 3`).
+   - `dyadic_supercritical_real_analytic_forced_global_unique_smooth_solution`: Fourier-real-analytic
+     forcing `|f_k(t)| ≤ M_f(T) exp(-κ_T λ^k)` (`γ = 1`) across the supercritical 3D-motivated
+     window **`2 < α < 5 / 2`**.
+   - `dyadic_supercritical_band_limited_forced_global_regularity_and_gaussian_smoothing`: any
+     band-limited continuous force (`f_k(t) = 0` for `k ≥ K_f`, `|f_k(t)| ≤ M_low(T)` for `k < K_f`)
+     across **`2 < α < 3`**, together with unconditional instantaneous high-shell two-sided Gaussian
+     decay `|X_k(t)| ≤ √(2 E_t) exp(-(ν t / 4) (λ^k)^2)` for every `t > 0` and all `k ≥ k_*(t)`.
+2. **Double-Exponential Scales Inside Palasek's Forced Blow-Up Strip (`N_k = N₀^(b^k)`, `2 b < α`)**:
+   - `doubleExp_supercritical_gevrey_forced_global_unique_smooth_solution`: Gevrey-`γ` forcing
+     `|f_k(t)| ≤ M_f(T) exp(-κ_T N_k^γ)` with **`(2 α - 2) / b - 2 < γ`** across
+     **`2 b < α < 2 b + 1`**.
+   - `doubleExp_supercritical_real_analytic_forced_global_unique_smooth_solution`:
+     Fourier-real-analytic forcing `|f_k(t)| ≤ M_f(T) exp(-κ_T N_k)` (`γ = 1`) across
+     **`2 b < α < (3 b) / 2 + 1`**, which covers the **entire** Palasek Theorem 1.3 forced blow-up
+     strip `1 < b < α / 2` whenever `2 < α ≤ 5 / 2` (ruling out finite-time `𝒞^{α + 1}` blow-up from
+     `𝒞^∞ ∩ ℓ²` data under any real-analytic force in that strip; cf. the Navier–Stokes
+     analytic-forcing mechanism of Constantin, Ignatova, and Vicol, `arXiv:2609.20803`).
 -/
 
 set_option autoImplicit false
@@ -227,52 +265,6 @@ theorem general_shellSobolevEnergy_le_of_besov_succ {S : ScaleSequence} {q : ℝ
     field_simp [h1q.ne']
   linarith
 
-/-- Uniform-in-`K` tail kinetic energy decay `R_{M+1}(Y) ≤ B₂² / (2 (1 - q) N_{M+1}²)` from `𝒞^2`. -/
-theorem general_shellTailEnergy_le_of_besov2 {S : ScaleSequence} {q : ℝ}
-    (hq : HasGeomInvSq S q) {B₂ : ℝ} (_hB₂ : 0 ≤ B₂)
-    (Y : ℕ → ℝ) (hY : ∀ k : ℕ, shellBesovTerm S 2 Y k ≤ B₂) (M K : ℕ) :
-    shellTailEnergy (M + 1) K Y ≤ B₂ ^ 2 / (2 * (1 - q) * (S.N (M + 1)) ^ 2) := by
-  rcases hq with ⟨hq0, hq1, hq_inv⟩
-  have hNM_pos : 0 < (S.N (M + 1)) ^ 2 := pow_pos (S.pos (M + 1)) 2
-  have hterm : ∀ k ∈ Finset.Ico (M + 1) (K + 1),
-      (Y k) ^ 2 ≤ (B₂ ^ 2 / (S.N (M + 1)) ^ 2) * q ^ k := by
-    intro k hk
-    have hMk : M + 1 ≤ k := (Finset.mem_Ico.mp hk).1
-    have hNM_le : (S.N (M + 1)) ^ 2 ≤ (S.N k) ^ 2 := by
-      rcases eq_or_lt_of_le hMk with rfl | hlt
-      · exact le_rfl
-      · exact pow_le_pow_left₀ (S.pos (M + 1)).le (S.strictMono hlt).le 2
-    have hbesov := hY k
-    have hnn : 0 ≤ shellBesovTerm S 2 Y k :=
-      mul_nonneg (Real.rpow_pos_of_pos (S.pos k) _).le (abs_nonneg _)
-    have hsq_le : (shellBesovTerm S 2 Y k) ^ 2 ≤ B₂ ^ 2 := pow_le_pow_left₀ hnn hbesov 2
-    have hid : (Y k) ^ 2 = ((shellBesovTerm S 2 Y k) ^ 2 / (S.N k) ^ 2) * ((S.N k) ^ 2)⁻¹ := by
-      unfold shellBesovTerm
-      rw [Real.rpow_two, mul_pow, sq_abs]
-      have hne : S.N k ≠ 0 := (S.pos k).ne'
-      field_simp [hne]
-    rw [hid]
-    have hdiv_le : (shellBesovTerm S 2 Y k) ^ 2 / (S.N k) ^ 2 ≤ B₂ ^ 2 / (S.N (M + 1)) ^ 2 :=
-      le_trans (div_le_div_of_nonneg_right hsq_le (sq_nonneg _))
-        (div_le_div_of_nonneg_left (sq_nonneg B₂) hNM_pos hNM_le)
-    exact mul_le_mul hdiv_le (hq_inv k) (inv_nonneg.mpr (sq_nonneg _))
-      (div_nonneg (sq_nonneg B₂) hNM_pos.le)
-  unfold shellTailEnergy
-  have hsum1 := Finset.sum_le_sum hterm
-  rw [← Finset.mul_sum] at hsum1
-  have hsub : ∑ k ∈ Finset.Ico (M + 1) (K + 1), q ^ k ≤ ∑ k ∈ Finset.range (K + 1), q ^ k := by
-    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun k _ _ => pow_nonneg hq0.le k)
-    intro k hk; exact Finset.mem_range.mpr (Finset.mem_Ico.mp hk).2
-  have hgeom := le_trans hsub (sum_pow_le_one_div_one_sub hq0.le hq1 K)
-  have h1q : 0 < 1 - q := by linarith
-  have hcomb : ((1 : ℝ) / 2) * ∑ k ∈ Finset.Ico (M + 1) (K + 1), (Y k) ^ 2 ≤
-      ((1 : ℝ) / 2) * ((B₂ ^ 2 / (S.N (M + 1)) ^ 2) * (1 / (1 - q))) := by
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    exact le_trans hsum1 (mul_le_mul_of_nonneg_left hgeom (div_nonneg (sq_nonneg B₂) hNM_pos.le))
-  have hrhs : ((1 : ℝ) / 2) * ((B₂ ^ 2 / (S.N (M + 1)) ^ 2) * (1 / (1 - q))) =
-      B₂ ^ 2 / (2 * (1 - q) * (S.N (M + 1)) ^ 2) := by
-    field_simp [h1q.ne', hNM_pos.ne']
-  linarith
 
 /-! ## Section 2: General-scale positive-part-threshold Sobolev bound, `K → ∞` limit, uniqueness, and `[0, ∞)` gluing -/
 
@@ -1480,395 +1472,8 @@ theorem general_infinite_shell_global_unique_smooth_solution_of_activation
         rw [hvec]; exact le_trans (hBX τ hτN j) (le_max_right _ _))
       t ht k
 
-/-! ## Section 3: General-scale Cesàro tail-energy depletion & unconditional `𝒞^∞`-forcing resolution on `dyadicScale` (`N_k = λ^k`, `0 < α ≤ 2`) -/
 
-/-- **General-Scale Cesàro Enstrophy-Depletion Tail-Energy Bound**:
-holds on any `ScaleSequence S` satisfying `(S.N (j - 1))^α ≤ (S.N j)^2` for all `j ≥ 1`,
-covering both `dyadicScale` / `geometricScale` (`0 < α ≤ 2`) and `doubleExpScale` (`0 < α ≤ 2 b`). -/
-theorem general_cesaro_tail_energy_depletion
-    (S : ScaleSequence) {ν α E₀ F_en T : ℝ} (hν : 0 < ν)
-    (hscale : ∀ j : ℕ, 1 ≤ j → (S.N (j - 1)) ^ α ≤ (S.N j) ^ 2)
-    (_hE₀ : 0 ≤ E₀) (hFen : 0 ≤ F_en) (hT : 0 ≤ T)
-    {M : ℕ} (hM : 1 ≤ M) (K : ℕ) (X f : ℝ → ℕ → ℝ)
-    (hODE : ∀ t ∈ Set.Icc 0 T, ∀ k ∈ Finset.range (K + 1),
-      HasDerivAt (fun τ => X τ k) (obukhovPhysicalRHS S ν α K (X t) (f t) k) t)
-    (hE_init : shellEnergy K (X 0) ≤ E₀)
-    (hf_en : ∀ t ∈ Set.Icc 0 T, shellEnergy K (f t) ≤ F_en) :
-    let E_max := E₀ + (T / (ν * (S.N 0) ^ 2)) * F_en
-    ∀ t ∈ Set.Icc 0 T,
-      shellTailEnergy (2 * M) K (X t) ≤
-        shellTailEnergy (M + 1) K (X 0) +
-          (2 * Real.sqrt (2 * E_max) * E_max) / (ν * (M : ℝ)) +
-          (T * F_en) / (ν * (S.N (M + 1)) ^ 2) := by
-  dsimp only
-  let E_max : ℝ := E₀ + (T / (ν * (S.N 0) ^ 2)) * F_en
-  have hapriori : ∀ t ∈ Set.Icc 0 T, shellEnergy K (X t) ≤ E_max := by
-    intro t ht
-    have h1 := forced_galerkinObukhov_a_priori_energy_bound S hν hT hFen K X f hODE hf_en t ht
-    dsimp [E_max]; linarith
-  have hM_pos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hM)
-  let J : Finset ℕ := Finset.Ico (M + 1) (2 * M + 1)
-  have hJ_card : (J.card : ℝ) = (M : ℝ) := by
-    dsimp [J]; rw [Nat.card_Ico]; have : (2 * M + 1) - (M + 1) = M := by omega
-    rw [this]
-  let AvgTail : ℝ → ℝ := fun t => ((1 : ℝ) / (M : ℝ)) * ∑ j ∈ J, shellTailEnergy j K (X t)
-  let A_amp : ℝ := Real.sqrt (2 * E_max)
-  have hA_nn : 0 ≤ A_amp := Real.sqrt_nonneg _
-  let c_M : ℝ := (2 * A_amp) / (ν * (M : ℝ))
-  have hcM_nn : 0 ≤ c_M := div_nonneg (mul_nonneg two_pos.le hA_nn) (mul_nonneg hν.le hM_pos.le)
-  let r_tail : ℝ := F_en / (ν * (S.N (M + 1)) ^ 2)
-  let r_en : ℝ := F_en / (ν * (S.N 0) ^ 2)
-  let rate : ℝ := r_tail + c_M * r_en
-  have hrate_nn : 0 ≤ rate := by
-    dsimp [rate, r_tail, r_en]
-    have h1 : 0 ≤ F_en / (ν * (S.N (M + 1)) ^ 2) := div_nonneg hFen (mul_nonneg hν.le (sq_nonneg _))
-    have h2 : 0 ≤ F_en / (ν * (S.N 0) ^ 2) := div_nonneg hFen (mul_nonneg hν.le (sq_nonneg _))
-    positivity
-  let Υ : ℝ → ℝ := fun t => AvgTail t + c_M * shellEnergy K (X t) - rate * t
-  have htail_j_deriv : ∀ t ∈ Set.Icc 0 T, ∀ j ∈ J,
-      ∃ d_j : ℝ, HasDerivAt (fun τ => shellTailEnergy j K (X τ)) d_j t ∧
-        d_j ≤ A_amp * (if j ≤ K then (S.N j) ^ 2 * (X t j) ^ 2 else 0) + r_tail := by
-    intro t ht j hj
-    have hj1 : 1 ≤ j := le_trans (by omega : 1 ≤ M + 1) (Finset.mem_Ico.mp hj).1
-    have hj_ge_M1 : M + 1 ≤ j := (Finset.mem_Ico.mp hj).1
-    by_cases hjK : j ≤ K
-    · simp only [hjK, ↓reduceIte]
-      refine ⟨_, galerkinObukhov_shellTailEnergy_hasDerivAt S ν α hj1 hjK X f t (hODE t ht), ?_⟩
-      have hprev_le : (S.N (j - 1)) ^ α ≤ (S.N j) ^ 2 := hscale j hj1
-      have hXjm1_abs : |X t (j - 1)| ≤ A_amp := by
-        have hjm1_K : j - 1 ≤ K := by omega
-        exact le_trans (abs_mode_le_sqrt_two_mul_shellEnergy hjm1_K (X t))
-          (Real.sqrt_le_sqrt (mul_le_mul_of_nonneg_left (hapriori t ht) two_pos.le))
-      have hbdy : (S.N (j - 1)) ^ α * X t (j - 1) * (X t j) ^ 2 ≤
-          A_amp * ((S.N j) ^ 2 * (X t j) ^ 2) := by
-        have h1 : (S.N (j - 1)) ^ α * X t (j - 1) ≤ (S.N j) ^ 2 * A_amp := by
-          calc (S.N (j - 1)) ^ α * X t (j - 1)
-              ≤ (S.N (j - 1)) ^ α * |X t (j - 1)| :=
-                mul_le_mul_of_nonneg_left (le_abs_self _) (Real.rpow_pos_of_pos (S.pos _) α).le
-            _ ≤ (S.N j) ^ 2 * A_amp :=
-                mul_le_mul hprev_le hXjm1_abs (abs_nonneg _) (sq_nonneg _)
-        have hm := mul_le_mul_of_nonneg_right h1 (sq_nonneg (X t j))
-        linarith
-      have hforce_tail :
-          (∑ k ∈ Finset.Ico j (K + 1), X t k * f t k) -
-            ν * (∑ k ∈ Finset.Ico j (K + 1), (S.N k) ^ 2 * (X t k) ^ 2) ≤ r_tail := by
-        have hterm : ∀ k ∈ Finset.Ico j (K + 1),
-            X t k * f t k - ν * ((S.N k) ^ 2 * (X t k) ^ 2) ≤
-              (f t k) ^ 2 / (2 * ν * (S.N (M + 1)) ^ 2) := by
-          intro k hk
-          have hMk : M + 1 ≤ k := le_trans hj_ge_M1 (Finset.mem_Ico.mp hk).1
-          have hNM_le : (S.N (M + 1)) ^ 2 ≤ (S.N k) ^ 2 := by
-            rcases eq_or_lt_of_le hMk with rfl | hlt
-            · exact le_rfl
-            · exact pow_le_pow_left₀ (S.pos (M + 1)).le (S.strictMono hlt).le 2
-          have hden_k : 0 < 2 * ν * (S.N k) ^ 2 :=
-            mul_pos (mul_pos two_pos hν) (pow_pos (S.pos k) 2)
-          have hden_M : 0 < 2 * ν * (S.N (M + 1)) ^ 2 :=
-            mul_pos (mul_pos two_pos hν) (pow_pos (S.pos (M + 1)) 2)
-          have hyoung : X t k * f t k - (ν / 2) * ((S.N k) ^ 2 * (X t k) ^ 2) ≤
-              (f t k) ^ 2 / (2 * ν * (S.N k) ^ 2) := by
-            rw [le_div_iff₀ hden_k]
-            have hsq : 0 ≤ (ν * (S.N k) ^ 2 * X t k - f t k) ^ 2 := sq_nonneg _
-            linarith
-          have hdiss_extra : 0 ≤ (ν / 2) * ((S.N k) ^ 2 * (X t k) ^ 2) := by positivity
-          have hdiv_mono : (f t k) ^ 2 / (2 * ν * (S.N k) ^ 2) ≤
-              (f t k) ^ 2 / (2 * ν * (S.N (M + 1)) ^ 2) :=
-            div_le_div_of_nonneg_left (sq_nonneg _) hden_M
-              (mul_le_mul_of_nonneg_left hNM_le (by positivity))
-          linarith
-        have hsum := Finset.sum_le_sum hterm
-        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_div] at hsum
-        have hsub : ∑ k ∈ Finset.Ico j (K + 1), (f t k) ^ 2 ≤
-            ∑ k ∈ Finset.range (K + 1), (f t k) ^ 2 :=
-          Finset.sum_le_sum_of_subset_of_nonneg
-            (fun k hk => Finset.mem_range.mpr (Finset.mem_Ico.mp hk).2)
-            (fun _ _ _ => sq_nonneg _)
-        have hfK := hf_en t ht
-        unfold shellEnergy at hfK
-        have hsum_le : ∑ k ∈ Finset.Ico j (K + 1), (f t k) ^ 2 ≤ 2 * F_en := by linarith
-        have hden_M : 0 < 2 * ν * (S.N (M + 1)) ^ 2 :=
-          mul_pos (mul_pos two_pos hν) (pow_pos (S.pos (M + 1)) 2)
-        have hdiv : (∑ k ∈ Finset.Ico j (K + 1), (f t k) ^ 2) / (2 * ν * (S.N (M + 1)) ^ 2) ≤
-            (2 * F_en) / (2 * ν * (S.N (M + 1)) ^ 2) :=
-          div_le_div_of_nonneg_right hsum_le hden_M.le
-        have hrew : (2 * F_en) / (2 * ν * (S.N (M + 1)) ^ 2) = r_tail := by
-          dsimp [r_tail]
-          field_simp [hν.ne', (pow_pos (S.pos (M + 1)) 2).ne']
-        linarith
-      linarith
-    · simp only [hjK, ↓reduceIte, mul_zero, zero_add]
-      have hgt : K < j := Nat.lt_of_not_ge hjK
-      have hfn : (fun τ => shellTailEnergy j K (X τ)) = fun _ => 0 := by
-        funext τ; exact shellTailEnergy_eq_zero_of_lt hgt (X τ)
-      refine ⟨0, ?_, div_nonneg hFen (mul_nonneg hν.le (sq_nonneg _))⟩
-      rw [hfn]; exact hasDerivAt_const t 0
-  have hΥ_deriv : ∀ t ∈ Set.Icc 0 T, ∃ d : ℝ, HasDerivAt Υ d t ∧ d ≤ 0 := by
-    intro t ht
-    choose d_fn hd_fn hd_le using htail_j_deriv t ht
-    let d_sub : ℕ → ℝ := fun j => if hj : j ∈ J then d_fn j hj else 0
-    have hsum_d : HasDerivAt (fun τ => ∑ j ∈ J, shellTailEnergy j K (X τ))
-        (∑ j ∈ J, d_sub j) t := by
-      have h1 : ∀ j ∈ J, HasDerivAt (fun τ => shellTailEnergy j K (X τ)) (d_sub j) t := by
-        intro j hj; dsimp [d_sub]; simp only [hj, ↓reduceDIte]; exact hd_fn j hj
-      exact (HasDerivAt.sum h1).congr_of_eventuallyEq
-        (Filter.Eventually.of_forall fun τ => by simp)
-    have havg_d : HasDerivAt AvgTail (((1 : ℝ) / (M : ℝ)) * ∑ j ∈ J, d_sub j) t :=
-      hsum_d.const_mul ((1 : ℝ) / (M : ℝ))
-    have hen_d := galerkinObukhov_shellEnergy_hasDerivAt S ν α K X f t (hODE t ht)
-    have hlin_d : HasDerivAt (fun τ => rate * τ) rate t := by
-      simpa using (hasDerivAt_id t).const_mul rate
-    refine ⟨_, (havg_d.add (hen_d.const_mul c_M)).sub hlin_d, ?_⟩
-    have hsum_dj_le :
-        ∑ j ∈ J, d_sub j ≤ A_amp * shellEnstrophy S K (X t) + (M : ℝ) * r_tail := by
-      have h1 : ∑ j ∈ J, d_sub j ≤
-          ∑ j ∈ J, (A_amp * (if j ≤ K then (S.N j) ^ 2 * (X t j) ^ 2 else 0) + r_tail) := by
-        refine Finset.sum_le_sum fun j hj => ?_
-        dsimp [d_sub]; simp only [hj, ↓reduceDIte]; exact hd_le j hj
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, hJ_card] at h1
-      have h2 : ∑ j ∈ J, (if j ≤ K then (S.N j) ^ 2 * (X t j) ^ 2 else 0) ≤
-          shellEnstrophy S K (X t) := by
-        rw [← Finset.sum_filter]
-        unfold shellEnstrophy
-        refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun _ _ _ => by positivity)
-        intro j hj
-        exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.mem_filter.mp hj).2)
-      nlinarith
-    have hAvg_le : ((1 : ℝ) / (M : ℝ)) * ∑ j ∈ J, d_sub j ≤
-        (A_amp / (M : ℝ)) * shellEnstrophy S K (X t) + r_tail := by
-      have hm := mul_le_mul_of_nonneg_left hsum_dj_le (by positivity : (0 : ℝ) ≤ 1 / (M : ℝ))
-      have hr : ((1 : ℝ) / (M : ℝ)) * (A_amp * shellEnstrophy S K (X t) + (M : ℝ) * r_tail) =
-          (A_amp / (M : ℝ)) * shellEnstrophy S K (X t) + r_tail := by
-        field_simp [hM_pos.ne']
-      linarith
-    have hE_rate :
-        -ν * shellEnstrophy S K (X t) + (∑ k ∈ Finset.range (K + 1), X t k * f t k) ≤
-          -(ν / 2) * shellEnstrophy S K (X t) + r_en := by
-      have habs := weighted_forcing_dissipation_absorption S hν 0 K (X t) (f t)
-      have hE0_f : shellSobolevEnergy S 0 K (f t) = shellEnergy K (f t) := by
-        unfold shellSobolevEnergy shellEnergy; congr 1
-        refine Finset.sum_congr rfl fun k _ => ?_; simp
-      have hxf : (∑ k ∈ Finset.range (K + 1), (S.N k) ^ (2 * (0 : ℝ)) * (X t k * f t k)) =
-          ∑ k ∈ Finset.range (K + 1), X t k * f t k :=
-        Finset.sum_congr rfl fun k _ => by simp
-      have hen : (∑ k ∈ Finset.range (K + 1),
-          (S.N k) ^ (2 * (0 : ℝ)) * ((S.N k) ^ 2 * (X t k) ^ 2)) = shellEnstrophy S K (X t) :=
-        Finset.sum_congr rfl fun k _ => by simp
-      rw [hE0_f, hxf, hen] at habs
-      have hfen_le : (1 / (ν * (S.N 0) ^ 2)) * shellEnergy K (f t) ≤ r_en := by
-        dsimp [r_en]; rw [one_div_mul_eq_div]
-        exact div_le_div_of_nonneg_right (hf_en t ht) (by positivity)
-      linarith
-    have hcE_le := mul_le_mul_of_nonneg_left hE_rate hcM_nn
-    have hcM_cancel : c_M * (-(ν / 2) * shellEnstrophy S K (X t) + r_en) =
-        -(A_amp / (M : ℝ)) * shellEnstrophy S K (X t) + c_M * r_en := by
-      dsimp [c_M]; field_simp [hν.ne', hM_pos.ne']
-    rw [hcM_cancel] at hcE_le
-    dsimp [rate]; linarith
-  have hanti : AntitoneOn Υ (Set.Icc 0 T) := by
-    have hcont : ContinuousOn Υ (Set.Icc 0 T) := by
-      intro t ht; rcases hΥ_deriv t ht with ⟨d, hd, _⟩; exact hd.continuousAt.continuousWithinAt
-    have hdiff : DifferentiableOn ℝ Υ (interior (Set.Icc 0 T)) := by
-      intro t ht; rcases hΥ_deriv t (interior_subset ht) with ⟨d, hd, _⟩
-      exact hd.differentiableAt.differentiableWithinAt
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hcont hdiff ?_
-    intro t ht; rcases hΥ_deriv t (interior_subset ht) with ⟨d, hd, hd_le⟩
-    rw [hd.deriv]; exact hd_le
-  intro t ht
-  have hΥ_le : Υ t ≤ Υ 0 := hanti ⟨le_rfl, hT⟩ ht ht.1
-  have hAvg_ge : shellTailEnergy (2 * M) K (X t) ≤ AvgTail t := by
-    dsimp [AvgTail]
-    have hsum_ge : (M : ℝ) * shellTailEnergy (2 * M) K (X t) ≤
-        ∑ j ∈ J, shellTailEnergy j K (X t) := by
-      rw [← hJ_card, ← nsmul_eq_mul, ← Finset.sum_const]
-      refine Finset.sum_le_sum fun j hj => ?_
-      have hj_le : j ≤ 2 * M := Nat.lt_succ_iff.mp (Finset.mem_Ico.mp hj).2
-      exact shellTailEnergy_antitone hj_le K (X t)
-    have hm := mul_le_mul_of_nonneg_left hsum_ge (by positivity : (0 : ℝ) ≤ 1 / (M : ℝ))
-    have hcancel : ((1 : ℝ) / (M : ℝ)) * ((M : ℝ) * shellTailEnergy (2 * M) K (X t)) =
-        shellTailEnergy (2 * M) K (X t) := by field_simp [hM_pos.ne']
-    linarith
-  have hAvg0_le : AvgTail 0 ≤ shellTailEnergy (M + 1) K (X 0) := by
-    dsimp [AvgTail]
-    have hsum_le : ∑ j ∈ J, shellTailEnergy j K (X 0) ≤
-        (M : ℝ) * shellTailEnergy (M + 1) K (X 0) := by
-      rw [← hJ_card, ← nsmul_eq_mul, ← Finset.sum_const]
-      refine Finset.sum_le_sum fun j hj => ?_
-      exact shellTailEnergy_antitone (Finset.mem_Ico.mp hj).1 K (X 0)
-    have hm := mul_le_mul_of_nonneg_left hsum_le (by positivity : (0 : ℝ) ≤ 1 / (M : ℝ))
-    have hcancel : ((1 : ℝ) / (M : ℝ)) * ((M : ℝ) * shellTailEnergy (M + 1) K (X 0)) =
-        shellTailEnergy (M + 1) K (X 0) := by field_simp [hM_pos.ne']
-    linarith
-  have hEt_nn : 0 ≤ c_M * shellEnergy K (X t) := mul_nonneg hcM_nn (shellEnergy_nonneg K (X t))
-  have hE0_le : c_M * shellEnergy K (X 0) ≤ c_M * E₀ := mul_le_mul_of_nonneg_left hE_init hcM_nn
-  have hrt_le : rate * t ≤ rate * T := mul_le_mul_of_nonneg_left ht.2 hrate_nn
-  dsimp [Υ] at hΥ_le
-  have hcomb : shellTailEnergy (2 * M) K (X t) ≤
-      shellTailEnergy (M + 1) K (X 0) + c_M * E₀ + rate * T := by
-    linarith
-  have hrhs_eq : c_M * E₀ + rate * T =
-      (2 * A_amp * E_max) / (ν * (M : ℝ)) + (T * F_en) / (ν * (S.N (M + 1)) ^ 2) := by
-    dsimp [rate, r_tail, r_en, c_M, E_max]
-    have hN0_ne : (S.N 0) ^ 2 ≠ 0 := (pow_pos (S.pos 0) 2).ne'
-    have hNM_ne : (S.N (M + 1)) ^ 2 ≠ 0 := (pow_pos (S.pos (M + 1)) 2).ne'
-    field_simp [hν.ne', hM_pos.ne', hN0_ne, hNM_ne]
-    ring
-  linarith
-
-/-- **General-Scale Global `[0, ∞)` Unique `𝒞^∞` Solution Under `(S.N (j - 1))^α ≤ (S.N j)^2`**:
-applies to every `HasGeomInvSq S q` scale satisfying `(S.N (j - 1))^α ≤ (S.N j)^2` for all `j ≥ 1`,
-for arbitrary-sign `𝒞^∞` initial data and all continuous locally uniformly `𝒞^∞` forcing `f`. -/
-theorem general_infinite_shell_global_unique_smooth_solution_of_prev_rpow_le_sq
-    {S : ScaleSequence} {q ν α E₀ : ℝ} (hq : HasGeomInvSq S q)
-    (hν : 0 < ν) (hα : 0 < α)
-    (hscale : ∀ j : ℕ, 1 ≤ j → (S.N (j - 1)) ^ α ≤ (S.N j) ^ 2)
-    (hE₀ : 0 ≤ E₀) (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
-    (hX₀_smooth : InShellSmooth S X₀)
-    (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
-    (hf_cont : ∀ k : ℕ, Continuous (fun t => f t k))
-    (hf_loc_smooth : ∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ M_f ≥ (0 : ℝ),
-      ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (f t) k ≤ M_f) :
-    ∃ X : ℝ → ℕ → ℝ,
-      (∀ k : ℕ, X 0 k = X₀ k) ∧
-      (∀ k : ℕ, Continuous (fun t => X t k)) ∧
-      (∀ t ≥ (0 : ℝ), ∀ k : ℕ,
-        HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t) ∧
-      (∀ t ≥ (0 : ℝ), InShellSmooth S (X t)) ∧
-      (∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ B_σ ≥ (0 : ℝ),
-        ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (X t) k ≤ B_σ) ∧
-      (∀ T > (0 : ℝ), ∃ E_T ≥ E₀, ∀ t ∈ Set.Icc 0 T, HasInfiniteShellEnergyBound E_T (X t)) ∧
-      ((∀ t ≥ (0 : ℝ), ∀ k : ℕ, f t k = 0) →
-        ∀ t ≥ (0 : ℝ), HasInfiniteShellEnergyBound E₀ (X t)) ∧
-      (∀ (T : ℝ) (Y : ℝ → ℕ → ℝ), 0 ≤ T →
-        (∀ k : ℕ, Y 0 k = X₀ k) →
-        (∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
-          HasDerivAt (fun τ => Y τ k) (obukhovInfinitePhysicalRHS S ν α (Y t) (f t) k) t) →
-        (∃ B_Y ≥ (0 : ℝ), ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
-          shellBesovTerm S (α + 1) (Y t) k ≤ B_Y) →
-        ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, Y t k = X t k) := by
-  refine general_infinite_shell_global_unique_smooth_solution_of_activation hq hν hα hE₀
-    X₀ f hX₀_smooth hX₀_en hf_cont hf_loc_smooth ?_
-  intro T hT F_en hFen hf_en_all
-  obtain ⟨B₂, hB₂_nn, hX₀_b2⟩ := hX₀_smooth 2 two_pos
-  have h1q_pos : 0 < 1 - q := by linarith [hq.2.1]
-  let E_max : ℝ := E₀ + (T / (ν * (S.N 0) ^ 2)) * F_en
-  let C_init : ℝ := B₂ ^ 2 / (2 * (1 - q) * (ν ^ 2 / 24))
-  let C_force : ℝ := (T * F_en) / (ν * (ν ^ 2 / 24))
-  obtain ⟨M₁, hM₁⟩ := exists_scale_rpow_ge_of_hasGeomInvSq hq two_pos (max C_init C_force + 1)
-  let M₂ : ℕ := Nat.ceil ((2 * Real.sqrt (2 * E_max) * E_max) / (ν * (ν ^ 2 / 24))) + 1
-  let M_ces : ℕ := max 1 (max M₁ M₂)
-  have hMces_ge1 : 1 ≤ M_ces := le_max_left _ _
-  refine ⟨2 * M_ces, fun K X hX0 _hX_en hX_deriv t ht m hm_cut hmK => ?_⟩
-  have hE0K : shellEnergy K (X 0) ≤ E₀ := by
-    have heq : shellEnergy K (X 0) = shellEnergy K X₀ := by
-      unfold shellEnergy; congr 1
-      refine Finset.sum_congr rfl fun k hk => ?_
-      rw [hX0 k (Nat.lt_succ_iff.mp (Finset.mem_range.mp hk))]
-    rw [heq]; exact hX₀_en K
-  have hces := general_cesaro_tail_energy_depletion S hν hscale hE₀ hFen hT.le hMces_ge1
-    K X f hX_deriv hE0K (hf_en_all K) t ht
-  have hM1_le : M₁ ≤ M_ces + 1 :=
-    le_trans (le_trans (le_max_left M₁ M₂) (le_max_right 1 _)) (Nat.le_succ _)
-  have hNM_ge : max C_init C_force + 1 ≤ (S.N (M_ces + 1)) ^ 2 := by
-    have hr := hM₁ (M_ces + 1) hM1_le; rwa [Real.rpow_two] at hr
-  have hNM_pos : 0 < (S.N (M_ces + 1)) ^ 2 := pow_pos (S.pos _) 2
-  have hν24 : 0 < ν ^ 2 / 24 := by positivity
-  have hterm1 : shellTailEnergy (M_ces + 1) K (X 0) ≤ ν ^ 2 / 24 := by
-    have htail_le_X0 : shellTailEnergy (M_ces + 1) K (X 0) ≤ shellTailEnergy (M_ces + 1) K X₀ := by
-      unfold shellTailEnergy
-      refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k hk => ?_) (by positivity)
-      rw [hX0 k (Nat.lt_succ_iff.mp (Finset.mem_Ico.mp hk).2)]
-    have hb2 := general_shellTailEnergy_le_of_besov2 hq hB₂_nn X₀ hX₀_b2 M_ces K
-    have hC1 : C_init ≤ (S.N (M_ces + 1)) ^ 2 := le_trans (le_max_left _ _) (by linarith)
-    have hdiv1 : B₂ ^ 2 / (2 * (1 - q) * (S.N (M_ces + 1)) ^ 2) ≤ ν ^ 2 / 24 := by
-      rw [div_le_iff₀ (mul_pos (mul_pos two_pos h1q_pos) hNM_pos)]
-      have hm_alg : B₂ ^ 2 ≤ (ν ^ 2 / 24) * (2 * (1 - q)) * C_init := by
-        dsimp [C_init]; field_simp [h1q_pos.ne', hν24.ne']; ring_nf; exact le_rfl
-      have hm2 := mul_le_mul_of_nonneg_left hC1
-        (by positivity : (0 : ℝ) ≤ (ν ^ 2 / 24) * (2 * (1 - q)))
-      linarith
-    exact le_trans htail_le_X0 (le_trans hb2 hdiv1)
-  have hterm2 : (2 * Real.sqrt (2 * E_max) * E_max) / (ν * (M_ces : ℝ)) ≤ ν ^ 2 / 24 := by
-    have hM2_le : M₂ ≤ M_ces := le_trans (le_max_right M₁ M₂) (le_max_right 1 _)
-    have hM_cast : (2 * Real.sqrt (2 * E_max) * E_max) / (ν * (ν ^ 2 / 24)) ≤ (M_ces : ℝ) := by
-      have h1 : (2 * Real.sqrt (2 * E_max) * E_max) / (ν * (ν ^ 2 / 24)) ≤ (M₂ : ℝ) := by
-        dsimp [M₂]; push_cast
-        linarith [Nat.le_ceil ((2 * Real.sqrt (2 * E_max) * E_max) / (ν * (ν ^ 2 / 24)))]
-      exact le_trans h1 (Nat.cast_le.mpr hM2_le)
-    have hM_pos : (0 : ℝ) < (M_ces : ℝ) :=
-      Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one hMces_ge1)
-    rw [div_le_iff₀ (mul_pos hν hM_pos)]
-    have hm_c := (div_le_iff₀ (mul_pos hν hν24)).mp hM_cast
-    linarith
-  have hterm3 : (T * F_en) / (ν * (S.N (M_ces + 1)) ^ 2) ≤ ν ^ 2 / 24 := by
-    have hC3 : C_force ≤ (S.N (M_ces + 1)) ^ 2 := le_trans (le_max_right _ _) (by linarith)
-    rw [div_le_iff₀ (mul_pos hν hNM_pos)]
-    have hm_f : T * F_en = (ν ^ 2 / 24) * ν * C_force := by
-      dsimp [C_force]; field_simp [hν.ne', hν24.ne']
-    have hm2 := mul_le_mul_of_nonneg_left hC3 (by positivity : (0 : ℝ) ≤ (ν ^ 2 / 24) * ν)
-    linarith
-  have htail_le : shellTailEnergy (2 * M_ces) K (X t) ≤ ν ^ 2 / 8 := by
-    dsimp [E_max] at hterm2; linarith
-  have hXm_abs : |X t m| ≤ ν / 2 := by
-    have h1 := abs_mode_le_sqrt_two_mul_shellTailEnergy hm_cut hmK (X t)
-    have h2 : 2 * shellTailEnergy (2 * M_ces) K (X t) ≤ (ν / 2) ^ 2 := by linarith
-    calc |X t m| ≤ Real.sqrt (2 * shellTailEnergy (2 * M_ces) K (X t)) := h1
-      _ ≤ Real.sqrt ((ν / 2) ^ 2) := Real.sqrt_le_sqrt h2
-      _ = ν / 2 := Real.sqrt_sq (by positivity)
-  have hprev : (S.N m) ^ α ≤ (S.N (m + 1)) ^ 2 := by
-    simpa using hscale (m + 1) (Nat.succ_le_succ (Nat.zero_le m))
-  calc (S.N m) ^ α * X t m
-      ≤ (S.N m) ^ α * |X t m| :=
-        mul_le_mul_of_nonneg_left (le_abs_self _) (Real.rpow_pos_of_pos (S.pos m) α).le
-    _ ≤ (S.N (m + 1)) ^ 2 * (ν / 2) :=
-        mul_le_mul hprev hXm_abs (abs_nonneg _) (sq_nonneg _)
-    _ = (ν / 2) * (S.N (m + 1)) ^ 2 := by ring
-
-/-- **Unconditional `𝒞^∞`-Forcing Resolution on Standard Dyadic Scales (`N_k = λ^k`, `0 < α ≤ 2`)**:
-settles Palasek's Figure 1 Footnote `*` smooth-forcing conjecture (`arXiv:2605.13827v1`, p. 3) on
-the classical Obukhov sequence `N_k = λ^k` (`λ > 1`) across the entire energy-(sub)critical range
-`0 < α ≤ 2` (covering `α ∈ [1, 2]` of the 3D-motivated intermittency interval `α ∈ [1, 5 / 2]`
-and the scale-critical endpoint `α = 2`), for arbitrary-sign `𝒞^∞` initial data and **every**
-continuous locally uniformly `𝒞^∞` force `f`. -/
-theorem dyadic_infinite_shell_global_unique_smooth_solution_of_alpha_le_2
-    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα : 0 < α) (hα2 : α ≤ 2) (hE₀ : 0 ≤ E₀)
-    (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
-    (hX₀_smooth : InShellSmooth (dyadicScale lam hlam) X₀)
-    (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
-    (hf_cont : ∀ k : ℕ, Continuous (fun t => f t k))
-    (hf_loc_smooth : ∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ M_f ≥ (0 : ℝ),
-      ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm (dyadicScale lam hlam) σ (f t) k ≤ M_f) :
-    let S := dyadicScale lam hlam
-    ∃ X : ℝ → ℕ → ℝ,
-      (∀ k : ℕ, X 0 k = X₀ k) ∧
-      (∀ k : ℕ, Continuous (fun t => X t k)) ∧
-      (∀ t ≥ (0 : ℝ), ∀ k : ℕ,
-        HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t) ∧
-      (∀ t ≥ (0 : ℝ), InShellSmooth S (X t)) ∧
-      (∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ B_σ ≥ (0 : ℝ),
-        ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (X t) k ≤ B_σ) ∧
-      (∀ T > (0 : ℝ), ∃ E_T ≥ E₀, ∀ t ∈ Set.Icc 0 T, HasInfiniteShellEnergyBound E_T (X t)) ∧
-      ((∀ t ≥ (0 : ℝ), ∀ k : ℕ, f t k = 0) →
-        ∀ t ≥ (0 : ℝ), HasInfiniteShellEnergyBound E₀ (X t)) ∧
-      (∀ (T : ℝ) (Y : ℝ → ℕ → ℝ), 0 ≤ T →
-        (∀ k : ℕ, Y 0 k = X₀ k) →
-        (∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
-          HasDerivAt (fun τ => Y τ k) (obukhovInfinitePhysicalRHS S ν α (Y t) (f t) k) t) →
-        (∃ B_Y ≥ (0 : ℝ), ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
-          shellBesovTerm S (α + 1) (Y t) k ≤ B_Y) →
-        ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, Y t k = X t k) := by
-  let S := dyadicScale lam hlam
-  refine general_infinite_shell_global_unique_smooth_solution_of_prev_rpow_le_sq
-    (dyadicScale_hasGeomInvSq hlam) hν hα ?_ hE₀ X₀ f hX₀_smooth hX₀_en hf_cont hf_loc_smooth
-  intro j hj1
-  have h1 : (S.N (j - 1)) ^ α ≤ (S.N (j - 1)) ^ (2 : ℝ) :=
-    Real.rpow_le_rpow_of_exponent_le (S.one_le (j - 1)) hα2
-  rw [Real.rpow_two] at h1
-  have hlt : j - 1 < j := by omega
-  have h2 : (S.N (j - 1)) ^ 2 ≤ (S.N j) ^ 2 :=
-    pow_le_pow_left₀ (S.pos (j - 1)).le (S.strictMono hlt).le 2
-  exact le_trans h1 h2
-
-/-! ## Section 4: Cutoff-uniform local `[0, δ₀]` Sobolev control, arbitrary-sign positive-part Duhamel bound, and two-sided instantaneous Gaussian smoothing -/
+/-! ## Section 3: Cutoff-uniform local `[0, δ₀]` Sobolev control, arbitrary-sign positive-part Duhamel bound, and two-sided instantaneous Gaussian smoothing -/
 
 /-- **Cutoff-Uniform Local `[0, δ₀]` Galerkin Sobolev `H^s` Bound (`s ≥ α > 0`, Arbitrary Sign)**:
 without requiring viscous dissipation (`ν ≥ 0`), any `C¹` Galerkin solution `X` on `[0, T]` with
@@ -2870,9 +2475,10 @@ theorem general_infinite_shell_global_unique_smooth_solution_of_subcritical_duha
       _ ≤ (ν / 2) * (S.N (m + 1)) ^ 2 :=
           mul_le_mul_of_nonneg_left hNm1_sq_ge1 (half_pos hν).le
 
-/-! ## Section 5: Main `K = ∞` global regularity theorems on standard dyadic (`N_k = λ^k`, `0 < α < 3`) and double-exponential (`N_k = N₀^(b^k)`, `0 < α < 2 b + 1`) scales -/
 
-/-- Exact scale-advection ratio bound on `dyadicScale lam hlam` (`N_m = λ^m`, `λ > 1`):
+/-! ## Section 4: Energy-supercritical forced `K = ∞` global regularity theorems on dyadic (`2 < α < 3`) and double-exponential (`2 b < α < 2 b + 1`) scales -/
+
+/-- Exact scale-advection ratio identity on `dyadicScale lam hlam` (`N_m = λ^m`, `λ > 1`):
 `(λ^{m-1})^{2α - 2} / (λ^m)^2 = λ^{-(2α - 2)} (λ^m)^{2α - 4}` for every `m ≥ 1`. -/
 theorem dyadicScale_advection_ratio_eq {lam : ℝ} (hlam : 1 < lam) (α : ℝ)
     {m : ℕ} (hm1 : 1 ≤ m) :
@@ -2901,19 +2507,19 @@ theorem doubleExpScale_advection_ratio_eq {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb 
     ← Real.rpow_sub ((doubleExpScale N₀ b hN₀ hb).pos m)]
   push_cast; rfl
 
-/-- **Sub-Cubic (`0 < α < 3`) `K = ∞` Global Regularity on Standard Dyadic Scales (`N_k = λ^k`,
-Arbitrary-Sign Data, Gevrey / Real-Analytic / Band-Limited / High-Shell-Nonpositive `𝒞^∞` Forcing)**:
-directly on the classical Obukhov sequence `N_k = λ^k` (`λ > 1`) of Palasek (`arXiv:2605.13827v1`
-§1.1 & Figure 1 Footnote `*`), proves global `[0, ∞)` existence, uniqueness, and `𝒞^∞` regularity
-across all `0 < α < 3` (covering the full 3D-motivated parameter range `α ∈ [1, 5 / 2]`) for
-arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²` and any continuous locally `𝒞^∞` force satisfying
-`f_m(t) ≤ M_g(T) exp(-κ_T (λ^m)^γ)` (`γ > max 0 (2 α - 4)`) for `m ≥ K_f(T)` — including:
-- real-analytic-in-frequency forcing (`γ = 1`, `|f_k(t)| ≤ M_f(T) e^{-κ_T λ^k}`) for `0 < α < 5 / 2`;
-- super-analytic Gevrey forcing (`γ > 1`, e.g. Gaussian `γ = 2`) for all `0 < α < 3`;
-- all band-limited, finite-mode, or eventually-nonpositive `𝒞^∞` forces (`f_k(t) ≤ 0` for `k ≥ K_f`),
-  and unforced dynamics `f ≡ 0`. -/
-theorem dyadic_infinite_shell_global_unique_smooth_solution_of_sub3_gevrey_or_band_forcing
-    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα : 0 < α) (hα3 : α < 3) (hE₀ : 0 ≤ E₀)
+/-- **Energy-Supercritical (`2 < α < 3`) Gevrey-Forced `K = ∞` Global Regularity on Standard Dyadic
+Scales (`N_k = λ^k`, `λ > 1`, Arbitrary-Sign Data)**:
+on the classical Obukhov frequency sequence `N_k = λ^k` (`λ > 1`) of Palasek (`arXiv:2605.13827v1`
+§1.1 & Figure 1 Footnote `*`), proves global `[0, ∞)` existence, uniqueness in
+`L^∞_{loc}([0, ∞); 𝒞^{α + 1})`, and `𝒞^∞` regularity across the supercritical regime `2 < α < 3`
+for arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²` and any continuous locally `𝒞^∞` force satisfying the
+super-threshold high-shell Gevrey-`γ` upper bound `f_m(t) ≤ M_g(T) exp(-κ_T (λ^m)^γ)` with
+**`2 * α - 4 < γ`** (`α < 2 + γ / 2`) for `m ≥ K_f(T)`:
+- `γ = 1` (real-analytic forcing) covers `2 < α < 5 / 2`;
+- any `γ > 1` covers the entire supercritical 3D-motivated interval `2 < α ≤ 5 / 2`;
+- any `γ ≥ 2` (e.g. Gaussian-in-frequency forcing `γ = 2`) covers all `2 < α < 3`. -/
+theorem dyadic_supercritical_gevrey_forced_global_unique_smooth_solution
+    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα2 : 2 < α) (hα3 : α < 3) (hE₀ : 0 ≤ E₀)
     (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
     (hX₀_smooth : InShellSmooth (dyadicScale lam hlam) X₀)
     (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
@@ -2921,7 +2527,7 @@ theorem dyadic_infinite_shell_global_unique_smooth_solution_of_sub3_gevrey_or_ba
     (hf_loc_smooth : ∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ M_f ≥ (0 : ℝ),
       ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm (dyadicScale lam hlam) σ (f t) k ≤ M_f)
     (hf_upper : ∀ T > (0 : ℝ), ∃ (K_f : ℕ) (M_g κ γ : ℝ),
-      0 ≤ M_g ∧ 0 < κ ∧ 0 < γ ∧ 2 * α - 4 < γ ∧
+      0 ≤ M_g ∧ 0 < κ ∧ 2 * α - 4 < γ ∧
         ∀ t ∈ Set.Icc 0 T, ∀ m ≥ K_f,
           f t m ≤ M_g * Real.exp (-κ * ((dyadicScale lam hlam).N m) ^ γ)) :
     let S := dyadicScale lam hlam
@@ -2934,8 +2540,6 @@ theorem dyadic_infinite_shell_global_unique_smooth_solution_of_sub3_gevrey_or_ba
       (∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ B_σ ≥ (0 : ℝ),
         ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (X t) k ≤ B_σ) ∧
       (∀ T > (0 : ℝ), ∃ E_T ≥ E₀, ∀ t ∈ Set.Icc 0 T, HasInfiniteShellEnergyBound E_T (X t)) ∧
-      ((∀ t ≥ (0 : ℝ), ∀ k : ℕ, f t k = 0) →
-        ∀ t ≥ (0 : ℝ), HasInfiniteShellEnergyBound E₀ (X t)) ∧
       (∀ (T : ℝ) (Y : ℝ → ℕ → ℝ), 0 ≤ T →
         (∀ k : ℕ, Y 0 k = X₀ k) →
         (∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
@@ -2944,18 +2548,25 @@ theorem dyadic_infinite_shell_global_unique_smooth_solution_of_sub3_gevrey_or_ba
           shellBesovTerm S (α + 1) (Y t) k ≤ B_Y) →
         ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, Y t k = X t k) := by
   have hlam_pos : 0 < lam := lt_trans zero_lt_one hlam
-  exact general_infinite_shell_global_unique_smooth_solution_of_subcritical_duhamel
-    (dyadicScale_hasGeomInvSq hlam) hν hα hE₀ (by linarith : 2 * α - 4 < 2)
-    (Real.rpow_pos_of_pos hlam_pos (-(2 * α - 2)))
-    (fun m hm1 => (dyadicScale_advection_ratio_eq hlam α hm1).le)
-    X₀ f hX₀_smooth hX₀_en hf_cont hf_loc_smooth hf_upper
+  have hα_pos : 0 < α := by linarith
+  rcases general_infinite_shell_global_unique_smooth_solution_of_subcritical_duhamel
+      (dyadicScale_hasGeomInvSq hlam) hν hα_pos hE₀ (by linarith : 2 * α - 4 < 2)
+      (Real.rpow_pos_of_pos hlam_pos (-(2 * α - 2)))
+      (fun m hm1 => (dyadicScale_advection_ratio_eq hlam α hm1).le)
+      X₀ f hX₀_smooth hX₀_en hf_cont hf_loc_smooth
+      (fun T hT => by
+        obtain ⟨K_f, M_g, κ, γ, hMg, hκ, hθγ, hup⟩ := hf_upper T hT
+        exact ⟨K_f, M_g, κ, γ, hMg, hκ, by linarith, hθγ, hup⟩) with
+    ⟨X, h0, hc, hode, hsm, hbes, hen, _, huniq⟩
+  exact ⟨X, h0, hc, hode, hsm, hbes, hen, huniq⟩
 
-/-- **Real-Analytic-Forcing Resolution on Standard Dyadic Scales (`N_k = λ^k`, `0 < α < 5 / 2`)**:
-for any continuous force satisfying `|f_k(t)| ≤ M_f(T) exp(-κ_T λ^k)` (`κ_T > 0`, Fourier-real-analytic
-forcing) and arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²`, the `K = ∞` viscous Obukhov ODE on `N_k = λ^k` admits
-a unique global `[0, ∞)` `𝒞^∞` solution across all `0 < α < 5 / 2`. -/
-theorem dyadic_real_analytic_forcing_global_unique_smooth_solution_of_alpha_lt_five_halves
-    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα : 0 < α) (hα52 : α < 5 / 2)
+/-- **Energy-Supercritical (`2 < α < 5 / 2`) Real-Analytic-Forced `K = ∞` Global Regularity on
+Standard Dyadic Scales (`N_k = λ^k`, `λ > 1`)**:
+for any continuous Fourier-real-analytic force `|f_k(t)| ≤ M_f(T) exp(-κ_T λ^k)` (`κ_T > 0`) and
+arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²`, the `K = ∞` viscous Obukhov ODE on `N_k = λ^k` admits a unique
+global `[0, ∞)` `𝒞^∞` solution across the supercritical interval `2 < α < 5 / 2`. -/
+theorem dyadic_supercritical_real_analytic_forced_global_unique_smooth_solution
+    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα2 : 2 < α) (hα52 : α < 5 / 2)
     (hE₀ : 0 ≤ E₀) (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
     (hX₀_smooth : InShellSmooth (dyadicScale lam hlam) X₀)
     (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
@@ -2992,23 +2603,24 @@ theorem dyadic_real_analytic_forcing_global_unique_smooth_solution_of_alpha_lt_f
     obtain ⟨M_f, κ, hMf, hκ, hfg⟩ := hf_gev1 T hT
     exact gevrey_two_sided_implies_besov_smooth (dyadicScale_hasGeomInvSq hlam) hMf hκ zero_lt_one
       f hfg
-  rcases dyadic_infinite_shell_global_unique_smooth_solution_of_sub3_gevrey_or_band_forcing
-      hlam hν hα (by linarith) hE₀ X₀ f hX₀_smooth hX₀_en hf_cont hf_loc
-      (fun T hT => by
-        obtain ⟨M_f, κ, hMf, hκ, hfg⟩ := hf_gev1 T hT
-        exact ⟨0, M_f, κ, 1, hMf, hκ, zero_lt_one, by linarith,
-          fun t ht m _ => le_trans (le_abs_self _) (hfg t ht m)⟩) with
-    ⟨X, h0, hc, hode, hsm, hbes, hen, _, huniq⟩
-  exact ⟨X, h0, hc, hode, hsm, hbes, hen, huniq⟩
+  exact dyadic_supercritical_gevrey_forced_global_unique_smooth_solution
+    hlam hν hα2 (by linarith) hE₀ X₀ f hX₀_smooth hX₀_en hf_cont hf_loc
+    (fun T hT => by
+      obtain ⟨M_f, κ, hMf, hκ, hfg⟩ := hf_gev1 T hT
+      exact ⟨0, M_f, κ, 1, hMf, hκ, by linarith,
+        fun t ht m _ => le_trans (le_abs_self _) (hfg t ht m)⟩)
 
-/-- **Unforced & Band-Limited Arbitrary-Sign Global `[0, ∞)` Regularity and Instantaneous Two-Sided
-Gaussian Smoothing on Standard Dyadic Scales (`N_k = λ^k`, `0 < α < 3`)**:
-proves global `[0, ∞)` existence, uniqueness, `𝒞^∞` regularity, and instantaneous two-sided
-Gaussian-in-frequency decay `|X_k(t)| ≤ √(2 E_T) exp(-(ν t / 4) λ^{2k})` (`t > 0`, with `E_T = E₀`
-when `f ≡ 0`) across all `0 < α < 3` on `N_k = λ^k` for arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²` and any
-band-limited `𝒞^∞` force (`f_k(t) = 0` for `k ≥ K_f`; in particular `f ≡ 0`). -/
-theorem dyadic_band_limited_or_unforced_arbitrary_sign_global_regularity_and_gaussian_smoothing
-    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα : 0 < α) (hα3 : α < 3) (hE₀ : 0 ≤ E₀)
+/-- **Energy-Supercritical (`2 < α < 3`) Band-Limited Forced Global `[0, ∞)` Regularity and
+Unconditional Instantaneous High-Shell Two-Sided Gaussian Decay on Standard Dyadic Scales
+(`N_k = λ^k`, `λ > 1`)**:
+for arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²` and **every** continuous band-limited force (`f_k(t) = 0` for
+`k ≥ K_f` and `|f_k(t)| ≤ M_low(T)` for `k < K_f`), the `K = ∞` viscous Obukhov ODE on `N_k = λ^k`
+admits a unique global `[0, ∞)` `𝒞^∞` solution across all `2 < α < 3`, and at every `t > 0`
+satisfies a finite kinetic-energy bound `HasInfiniteShellEnergyBound E_t (X t)` (`E_t ≥ E₀`)
+together with unconditional high-shell two-sided Gaussian-in-frequency decay
+`|X_k(t)| ≤ √(2 E_t) exp(-(ν t / 4) (λ^k)^2)` for all `k ≥ k_*(t)`. -/
+theorem dyadic_supercritical_band_limited_forced_global_regularity_and_gaussian_smoothing
+    {lam ν α E₀ : ℝ} (hlam : 1 < lam) (hν : 0 < ν) (hα2 : 2 < α) (hα3 : α < 3) (hE₀ : 0 ≤ E₀)
     (K_f : ℕ) (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
     (hX₀_smooth : InShellSmooth (dyadicScale lam hlam) X₀)
     (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
@@ -3023,10 +2635,10 @@ theorem dyadic_band_limited_or_unforced_arbitrary_sign_global_regularity_and_gau
       (∀ t ≥ (0 : ℝ), ∀ k : ℕ,
         HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t) ∧
       (∀ t ≥ (0 : ℝ), InShellSmooth S (X t)) ∧
-      ((∀ t ≥ (0 : ℝ), ∀ k : ℕ, f t k = 0) →
-        (∀ t ≥ (0 : ℝ), HasInfiniteShellEnergyBound E₀ (X t)) ∧
-        (∀ t > (0 : ℝ), ∃ k_star : ℕ, ∀ k ≥ k_star,
-          |X t k| ≤ Real.sqrt (2 * E₀) * Real.exp (-(ν * t / 4) * (S.N k) ^ 2))) ∧
+      (∀ t > (0 : ℝ), ∃ E_t ≥ E₀,
+        HasInfiniteShellEnergyBound E_t (X t) ∧
+        ∃ k_star : ℕ, ∀ k ≥ k_star,
+          |X t k| ≤ Real.sqrt (2 * E_t) * Real.exp (-(ν * t / 4) * (S.N k) ^ 2)) ∧
       (∀ (T : ℝ) (Y : ℝ → ℕ → ℝ), 0 ≤ T →
         (∀ k : ℕ, Y 0 k = X₀ k) →
         (∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
@@ -3047,92 +2659,97 @@ theorem dyadic_band_limited_or_unforced_arbitrary_sign_global_regularity_and_gau
         (hMlow t ht k hlt) (abs_nonneg _) (Real.rpow_pos_of_pos (S.pos K_f) σ).le
     · rw [hf_band t ht.1 k hge, abs_zero, mul_zero]
       exact mul_nonneg (Real.rpow_pos_of_pos (S.pos K_f) σ).le hMlow_nn
-  rcases dyadic_infinite_shell_global_unique_smooth_solution_of_sub3_gevrey_or_band_forcing
-      hlam hν hα hα3 hE₀ X₀ f hX₀_smooth hX₀_en hf_cont hf_loc
-      (fun T _ => ⟨K_f, 0, 1, max 1 (2 * α - 3), le_rfl, zero_lt_one,
-        lt_of_lt_of_le zero_lt_one (le_max_left _ _),
-        lt_of_lt_of_le (by linarith : 2 * α - 4 < 2 * α - 3) (le_max_right _ _),
+  rcases dyadic_supercritical_gevrey_forced_global_unique_smooth_solution
+      hlam hν hα2 hα3 hE₀ X₀ f hX₀_smooth hX₀_en hf_cont hf_loc
+      (fun _ _ => ⟨K_f, 0, 1, 2 * α - 3, le_rfl, zero_lt_one, by linarith,
         fun t ht m hm => by rw [zero_mul, hf_band t ht.1 m hm]⟩) with
-    ⟨X, h0, hc, hode, hsm, hbes, _, hen0, huniq⟩
-  refine ⟨X, h0, hc, hode, hsm, fun hzero => ⟨hen0 hzero, fun t ht => ?_⟩, huniq⟩
-  obtain ⟨B, hB_nn, hB⟩ := hbes t ht (α + 1) (by positivity)
+    ⟨X, h0, hc, hode, hsm, hbes, hen, huniq⟩
+  refine ⟨X, h0, hc, hode, hsm, fun t ht => ?_, huniq⟩
+  obtain ⟨E_t, hEt_ge, hEt⟩ := hen t ht
+  obtain ⟨B, hB_nn, hB⟩ := hbes t ht (α + 1) (by linarith)
+  refine ⟨E_t, hEt_ge, hEt t ⟨ht.le, le_rfl⟩, ?_⟩
   exact general_arbitrary_sign_two_sided_gaussian_smoothing
-    (dyadicScale_hasGeomInvSq hlam) hν hα.le hE₀ ht hB_nn K_f X f
+    (dyadicScale_hasGeomInvSq hlam) hν (by linarith : 0 ≤ α) (le_trans hE₀ hEt_ge) ht hB_nn
+    K_f X f
     (fun τ hτ => hode τ (le_trans (half_pos ht).le hτ.1))
     (fun τ hτ k hk => hf_band τ (le_trans (half_pos ht).le hτ.1) k hk)
-    (hen0 hzero (t / 2) (half_pos ht).le)
+    (hEt (t / 2) ⟨(half_pos ht).le, by linarith⟩)
     (fun τ hτ k => hB τ ⟨le_trans (half_pos ht).le hτ.1, hτ.2⟩ k)
 
-/-- **Arbitrary-Sign Unforced Global `[0, ∞)` Existence, Uniqueness, `𝒞^∞` Regularity, and
-Instantaneous Two-Sided Gaussian Smoothing on Double-Exponential Scales (`0 < α < 2 b + 1`)**:
-removes every positivity restriction (`X₀ : ℕ → ℝ` has arbitrary signs!) across the entire regime
-`0 < α < 2 b + 1` on `N_k = N₀^(b^k)` (`N₀ > 1, b > 1`), settling arbitrary-sign unforced global
-regularity across `1 < b < α / 2` whenever `α < 2 b + 1` (including all `b > 1` for `0 < α ≤ 3`)
-and proving instantaneous two-sided Gaussian-in-frequency decay
-`|X_k(t)| ≤ √(2 E₀) exp(-(ν t / 4) N_k²)` for every `t > 0`. -/
-theorem doubleExp_unforced_arbitrary_sign_global_unique_smooth_solution_of_alpha_lt_2b_add_1
+/-- **Energy-Supercritical Gevrey-Forced `K = ∞` Global Regularity Inside Palasek's Double-Exponential
+Forced Blow-Up Strip (`N_k = N₀^(b^k)`, `2 * b < α < 2 * b + 1`)**:
+strictly inside the supercritical double-exponential strip `2 * b < α` (`1 < b < α / 2`, where
+Palasek's Theorem 1.3 constructs `𝒞^∞`-forced finite-time blow-up), proves that whenever
+`2 * b < α < 2 * b + 1` and the continuous external force satisfies the super-threshold Gevrey-`γ`
+bound `|f_k(t)| ≤ M_f(T) exp(-κ_T N_k^γ)` with **`(2 * α - 2) / b - 2 < γ`**, arbitrary-sign initial
+data `X₀ ∈ 𝒞^∞ ∩ ℓ²` admits a unique global `[0, ∞)` `𝒞^∞` `K = ∞` solution. -/
+theorem doubleExp_supercritical_gevrey_forced_global_unique_smooth_solution
     {N₀ b ν α E₀ : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (hν : 0 < ν)
-    (hα : 0 < α) (hα2b1 : α < 2 * b + 1) (hE₀ : 0 ≤ E₀)
-    (X₀ : ℕ → ℝ)
+    (hα_sup : 2 * b < α) (hα_lt : α < 2 * b + 1) (hE₀ : 0 ≤ E₀)
+    (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
     (hX₀_smooth : InShellSmooth (doubleExpScale N₀ b hN₀ hb) X₀)
-    (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀) :
+    (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
+    (hf_cont : ∀ k : ℕ, Continuous (fun t => f t k))
+    (hf_gevrey : ∀ T > (0 : ℝ), ∃ (M_f κ γ : ℝ),
+      0 ≤ M_f ∧ 0 < κ ∧ (2 * α - 2) / b - 2 < γ ∧
+        ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
+          |f t k| ≤ M_f * Real.exp (-κ * ((doubleExpScale N₀ b hN₀ hb).N k) ^ γ)) :
     let S := doubleExpScale N₀ b hN₀ hb
     ∃ X : ℝ → ℕ → ℝ,
       (∀ k : ℕ, X 0 k = X₀ k) ∧
       (∀ k : ℕ, Continuous (fun t => X t k)) ∧
       (∀ t ≥ (0 : ℝ), ∀ k : ℕ,
-        HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (fun _ => 0) k) t) ∧
+        HasDerivAt (fun τ => X τ k) (obukhovInfinitePhysicalRHS S ν α (X t) (f t) k) t) ∧
       (∀ t ≥ (0 : ℝ), InShellSmooth S (X t)) ∧
-      (∀ t ≥ (0 : ℝ), HasInfiniteShellEnergyBound E₀ (X t)) ∧
-      (∀ t > (0 : ℝ), ∃ k_star : ℕ, ∀ k ≥ k_star,
-        |X t k| ≤ Real.sqrt (2 * E₀) * Real.exp (-(ν * t / 4) * (S.N k) ^ 2)) ∧
+      (∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ B_σ ≥ (0 : ℝ),
+        ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (X t) k ≤ B_σ) ∧
+      (∀ T > (0 : ℝ), ∃ E_T ≥ E₀, ∀ t ∈ Set.Icc 0 T, HasInfiniteShellEnergyBound E_T (X t)) ∧
       (∀ (T : ℝ) (Y : ℝ → ℕ → ℝ), 0 ≤ T →
         (∀ k : ℕ, Y 0 k = X₀ k) →
         (∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
-          HasDerivAt (fun τ => Y τ k) (obukhovInfinitePhysicalRHS S ν α (Y t) (fun _ => 0) k) t) →
+          HasDerivAt (fun τ => Y τ k) (obukhovInfinitePhysicalRHS S ν α (Y t) (f t) k) t) →
         (∃ B_Y ≥ (0 : ℝ), ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
           shellBesovTerm S (α + 1) (Y t) k ≤ B_Y) →
         ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, Y t k = X t k) := by
   let S := doubleExpScale N₀ b hN₀ hb
-  let f0 : ℝ → ℕ → ℝ := fun _ _ => 0
   have hb_pos : 0 < b := lt_trans zero_lt_one hb
+  have hα_pos : 0 < α := by linarith
+  have hθ_pos : 0 < (2 * α - 2) / b - 2 := by
+    have h1 : 2 < (2 * α - 2) / b := (lt_div_iff₀ hb_pos).mpr (by linarith)
+    linarith
   have hθ2 : (2 * α - 2) / b - 2 < 2 := by
     have h1 : (2 * α - 2) / b < 4 := (div_lt_iff₀ hb_pos).mpr (by linarith)
     linarith
+  have hf_loc : ∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ B_f ≥ (0 : ℝ),
+      ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (f t) k ≤ B_f := by
+    intro T hT
+    obtain ⟨M_f, κ, γ, hMf, hκ, hθγ, hfg⟩ := hf_gevrey T hT
+    exact gevrey_two_sided_implies_besov_smooth (doubleExpScale_hasGeomInvSq hN₀ hb)
+      hMf hκ (lt_trans hθ_pos hθγ) f hfg
   rcases general_infinite_shell_global_unique_smooth_solution_of_subcritical_duhamel
-      (doubleExpScale_hasGeomInvSq hN₀ hb) hν hα hE₀ hθ2 zero_lt_one
+      (doubleExpScale_hasGeomInvSq hN₀ hb) hν hα_pos hE₀ hθ2 zero_lt_one
       (fun m hm1 => by rw [one_mul]; exact (doubleExpScale_advection_ratio_eq hN₀ hb α hm1).le)
-      X₀ f0 hX₀_smooth hX₀_en
-      (fun _ => continuous_const)
-      (fun _ _ σ _ => ⟨0, le_rfl, fun _ _ k => by simp [shellBesovTerm, f0]⟩)
-      (fun _ _ => ⟨0, 0, 1, max 1 ((2 * α - 2) / b - 1), le_rfl, zero_lt_one,
-        lt_of_lt_of_le zero_lt_one (le_max_left _ _),
-        lt_of_lt_of_le (by linarith) (le_max_right _ _),
-        fun _ _ _ _ => by simp [f0]⟩) with
-    ⟨X, h0, hc, hode, hsm, hbes, _, hen0, huniq⟩
-  have hE_all : ∀ t ≥ (0 : ℝ), HasInfiniteShellEnergyBound E₀ (X t) :=
-    hen0 (fun _ _ _ => rfl)
-  refine ⟨X, h0, hc, hode, hsm, hE_all, fun t ht => ?_, huniq⟩
-  obtain ⟨B, hB_nn, hB⟩ := hbes t ht (α + 1) (by positivity)
-  exact general_arbitrary_sign_two_sided_gaussian_smoothing
-    (doubleExpScale_hasGeomInvSq hN₀ hb) hν hα.le hE₀ ht hB_nn 0 X f0
-    (fun τ hτ => hode τ (le_trans (half_pos ht).le hτ.1))
-    (fun _ _ _ _ => rfl)
-    (hE_all (t / 2) (half_pos ht).le)
-    (fun τ hτ k => hB τ ⟨le_trans (half_pos ht).le hτ.1, hτ.2⟩ k)
+      X₀ f hX₀_smooth hX₀_en hf_cont hf_loc
+      (fun T hT => by
+        obtain ⟨M_f, κ, γ, hMf, hκ, hθγ, hfg⟩ := hf_gevrey T hT
+        exact ⟨0, M_f, κ, γ, hMf, hκ, lt_trans hθ_pos hθγ, hθγ,
+          fun t ht m _ => le_trans (le_abs_self _) (hfg t ht m)⟩) with
+    ⟨X, h0, hc, hode, hsm, hbes, hen, _, huniq⟩
+  exact ⟨X, h0, hc, hode, hsm, hbes, hen, huniq⟩
 
-/-- **Real-Analytic-in-Frequency Forcing Prevents Double-Exponential Blow-Up Across
-`0 < α < (3 * b) / 2 + 1` (Including All `b > 1` Throughout `0 < α ≤ 5 / 2`)**:
-for any continuous force satisfying `|f_k(t)| ≤ M_f(T) exp(-κ_T N_k)` (`κ_T > 0`) on
+/-- **Real-Analytic-in-Frequency Forcing Obstruction to Finite-Time Blow-Up Inside Palasek's
+Double-Exponential Strip (`2 * b < α < (3 * b) / 2 + 1`, Covering All `1 < b < α / 2` Whenever
+`2 < α ≤ 5 / 2`)**:
+for any continuous Fourier-real-analytic force `|f_k(t)| ≤ M_f(T) exp(-κ_T N_k)` (`κ_T > 0`) on
 `N_k = N₀^(b^k)` (`N₀ > 1, b > 1`) and arbitrary-sign `X₀ ∈ 𝒞^∞ ∩ ℓ²`, the `K = ∞` viscous Obukhov
-ODE admits a unique global `[0, ∞)` `𝒞^∞` solution whenever `0 < α < (3 * b) / 2 + 1`.
-In particular, across `2 < α ≤ 5 / 2` and `1 < b < α / 2` (where Palasek's Theorem 1.3 constructs
-`𝒞^∞`-forced finite-time blow-up with Gevrey exponent `N_k^{α(b-1)/b²}`, `α(b-1)/b² < 1`),
-`α ≤ 5 / 2 < (3 * b) / 2 + 1` holds for every `b > 1`, proving that no real-analytic-in-frequency
-force can produce finite-time `𝒞^{α + 1}` blow-up from `𝒞^∞ ∩ ℓ²` data. -/
-theorem doubleExp_real_analytic_forcing_global_unique_smooth_solution_of_alpha_lt_3b_div_2_add_1
+ODE admits a unique global `[0, ∞)` `𝒞^∞` solution across `2 * b < α < (3 * b) / 2 + 1`.
+In particular, throughout `2 < α ≤ 5 / 2`, every `b ∈ (1, α / 2)` satisfies
+`α ≤ 5 / 2 < (3 * b) / 2 + 1`, so no real-analytic-in-frequency external force can produce
+finite-time `𝒞^{α + 1}` blow-up from `𝒞^∞ ∩ ℓ²` initial data anywhere in Palasek's forced blow-up
+strip `1 < b < α / 2 ≤ 5 / 4`. -/
+theorem doubleExp_supercritical_real_analytic_forced_global_unique_smooth_solution
     {N₀ b ν α E₀ : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (hν : 0 < ν)
-    (hα : 0 < α) (hα_an : α < (3 * b) / 2 + 1) (hE₀ : 0 ≤ E₀)
+    (hα_sup : 2 * b < α) (hα_an : α < (3 * b) / 2 + 1) (hE₀ : 0 ≤ E₀)
     (X₀ : ℕ → ℝ) (f : ℝ → ℕ → ℝ)
     (hX₀_smooth : InShellSmooth (doubleExpScale N₀ b hN₀ hb) X₀)
     (hX₀_en : HasInfiniteShellEnergyBound E₀ X₀)
@@ -3157,35 +2774,15 @@ theorem doubleExp_real_analytic_forcing_global_unique_smooth_solution_of_alpha_l
         (∃ B_Y ≥ (0 : ℝ), ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
           shellBesovTerm S (α + 1) (Y t) k ≤ B_Y) →
         ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, Y t k = X t k) := by
-  let S := doubleExpScale N₀ b hN₀ hb
   have hb_pos : 0 < b := lt_trans zero_lt_one hb
   have hθ1 : (2 * α - 2) / b - 2 < 1 := by
     have h1 : (2 * α - 2) / b < 3 := (div_lt_iff₀ hb_pos).mpr (by linarith)
     linarith
-  have hf_gev1 : ∀ T > (0 : ℝ), ∃ (M_f κ : ℝ), 0 ≤ M_f ∧ 0 < κ ∧
-      ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ,
-        |f t k| ≤ M_f * Real.exp (-κ * (S.N k) ^ (1 : ℝ)) := by
-    intro T hT
-    obtain ⟨M_f, κ, hMf, hκ, hfa⟩ := hf_analytic T hT
-    refine ⟨M_f, κ, hMf, hκ, fun t ht k => ?_⟩
-    rw [Real.rpow_one]; exact hfa t ht k
-  have hf_loc : ∀ T > (0 : ℝ), ∀ σ > (0 : ℝ), ∃ B_f ≥ (0 : ℝ),
-      ∀ t ∈ Set.Icc 0 T, ∀ k : ℕ, shellBesovTerm S σ (f t) k ≤ B_f := by
-    intro T hT
-    obtain ⟨M_f, κ, hMf, hκ, hfg⟩ := hf_gev1 T hT
-    exact gevrey_two_sided_implies_besov_smooth (doubleExpScale_hasGeomInvSq hN₀ hb)
-      hMf hκ zero_lt_one f hfg
-  rcases general_infinite_shell_global_unique_smooth_solution_of_subcritical_duhamel
-      (doubleExpScale_hasGeomInvSq hN₀ hb) hν hα hE₀ (by linarith : (2 * α - 2) / b - 2 < 2)
-      zero_lt_one
-      (fun m hm1 => by rw [one_mul]; exact (doubleExpScale_advection_ratio_eq hN₀ hb α hm1).le)
-      X₀ f hX₀_smooth hX₀_en hf_cont hf_loc
-      (fun T hT => by
-        obtain ⟨M_f, κ, hMf, hκ, hfg⟩ := hf_gev1 T hT
-        exact ⟨0, M_f, κ, 1, hMf, hκ, zero_lt_one, hθ1,
-          fun t ht m _ => le_trans (le_abs_self _) (hfg t ht m)⟩) with
-    ⟨X, h0, hc, hode, hsm, hbes, hen, _, huniq⟩
-  exact ⟨X, h0, hc, hode, hsm, hbes, hen, huniq⟩
-
+  exact doubleExp_supercritical_gevrey_forced_global_unique_smooth_solution
+    hN₀ hb hν hα_sup (by linarith) hE₀ X₀ f hX₀_smooth hX₀_en hf_cont
+    (fun T hT => by
+      obtain ⟨M_f, κ, hMf, hκ, hfa⟩ := hf_analytic T hT
+      refine ⟨M_f, κ, 1, hMf, hκ, hθ1, fun t ht k => ?_⟩
+      rw [Real.rpow_one]; exact hfa t ht k)
 
 end TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity

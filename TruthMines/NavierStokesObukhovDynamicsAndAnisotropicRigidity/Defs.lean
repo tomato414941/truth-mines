@@ -16,14 +16,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Foundational Structures for Infinite-Shell and Galerkin Viscous Obukhov Dynamics
 
-Pure-kernel Lean 4 definitions and core algebraic/differential identities for finite-cutoff
-Galerkin and full infinite-shell (`K = ∞`) viscous Obukhov shell systems on general and
-double-exponential frequency scales `N_k = N₀^(b^k)` (cf. Stan Palasek, *Finite-time blow-up in an
-elementary model of the 3D Navier–Stokes equations*, `arXiv:2605.13827v1`, May 2026):
-strictly increasing frequency scales `ScaleSequence`, double-exponential scales `doubleExpScale`,
-Besov shell spaces `𝒞^s`, Sobolev shell energies `ℰ_{s,K}(X)`, infinite-shell kinetic energy bounds,
-physical and rescaled Obukhov vector fields (`K < ∞` and `K = ∞`), and exact viscous-deactivation
-rescaling identities.
+Pure-kernel Lean 4 definitions and core algebraic identities for finite-cutoff Galerkin and full
+infinite-shell (`K = ∞`) physical `L²`-scaled viscous Obukhov shell systems on general,
+dyadic/geometric (`N_k = λ^k`, `N_k = N₀ λ^k`), and double-exponential (`N_k = N₀^(b^k)`)
+frequency scales (cf. Stan Palasek, *Finite-time blow-up in an elementary model of the 3D
+Navier–Stokes equations*, `arXiv:2605.13827v1`, May 2026; Alexander Kiselev and Andrej Zlatoš,
+*On discrete models of the Euler equation*, *Int. Math. Res. Not.* (38):2315–2339, 2005,
+`arXiv:math/0507129`): strictly increasing frequency scales `ScaleSequence`, Besov shell spaces
+`𝒞^s`, smooth Fréchet shell spaces `𝒞^∞`, truncated and infinite-shell kinetic energies, Sobolev
+shell energies `ℰ_{s,K}(X)`, and finite-cutoff and `K = ∞` physical Obukhov ODE vector fields.
 -/
 
 set_option autoImplicit false
@@ -118,16 +119,6 @@ noncomputable def doubleExpScale (N₀ b : ℝ) (hN₀ : 1 < N₀) (hb : 1 < b) 
   one_le_zero := (doubleExpScaleFn_one_lt hN₀ hb 0).le
   strictMono := doubleExpScaleFn_strictMono hN₀ hb
 
-theorem doubleExpScale_ratio_eq {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (k : ℕ) :
-    (doubleExpScale N₀ b hN₀ hb).N (k + 1) / (doubleExpScale N₀ b hN₀ hb).N k =
-      ((doubleExpScale N₀ b hN₀ hb).N k) ^ (b - 1) := by
-  have hNpos : 0 < N₀ := lt_trans zero_lt_one hN₀
-  change N₀ ^ (b ^ (k + 1)) / N₀ ^ (b ^ k) = (N₀ ^ (b ^ k)) ^ (b - 1)
-  rw [← Real.rpow_sub hNpos, ← Real.rpow_mul hNpos.le]
-  congr 1
-  rw [pow_succ]
-  ring
-
 theorem doubleExpScale_prev_rpow_eq {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (α : ℝ)
     {k : ℕ} (hk : 1 ≤ k) :
     ((doubleExpScale N₀ b hN₀ hb).N (k - 1)) ^ α =
@@ -140,16 +131,6 @@ theorem doubleExpScale_prev_rpow_eq {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb : 1 < 
   have hk_eq : k = (k - 1) + 1 := (Nat.sub_add_cancel hk).symm
   conv_rhs => rw [hk_eq, pow_succ]
   field_simp [hb0]
-
-theorem doubleExpScale_succ_rpow_eq {N₀ b : ℝ} (hN₀ : 1 < N₀) (hb : 1 < b) (α : ℝ) (k : ℕ) :
-    ((doubleExpScale N₀ b hN₀ hb).N (k + 1)) ^ α =
-      ((doubleExpScale N₀ b hN₀ hb).N k) ^ (b * α) := by
-  have hNpos : 0 < N₀ := lt_trans zero_lt_one hN₀
-  change (N₀ ^ (b ^ (k + 1))) ^ α = (N₀ ^ (b ^ k)) ^ (b * α)
-  rw [← Real.rpow_mul hNpos.le, ← Real.rpow_mul hNpos.le]
-  congr 1
-  rw [pow_succ]
-  ring
 
 /-- `k`-th shell Besov weight `N_k^s |X_k|` (`arXiv:2605.13827v1` Definition 1.1). -/
 noncomputable def shellBesovTerm (S : ScaleSequence) (s : ℝ) (X : ℕ → ℝ) (k : ℕ) : ℝ :=
@@ -212,24 +193,6 @@ theorem shellBesovTerm_le_sqrt_two_mul_shellSobolevEnergy (S : ScaleSequence) (s
   rw [← Real.sqrt_sq hnn, hsq_eq]
   exact Real.sqrt_le_sqrt hsingle
 
-/-- High-high-low suppression factor `δ_k = (N_k / N_{k+1})^(2 α)` (`arXiv:2605.13827v1` Eq. (8)). -/
-noncomputable def obukhovDelta (S : ScaleSequence) (α : ℝ) (k : ℕ) : ℝ :=
-  (S.N k / S.N (k + 1)) ^ (2 * α)
-
-theorem obukhovDelta_pos (S : ScaleSequence) (α : ℝ) (k : ℕ) :
-    0 < obukhovDelta S α k := by
-  unfold obukhovDelta
-  exact Real.rpow_pos_of_pos (div_pos (S.pos k) (S.pos (k + 1))) (2 * α)
-
-theorem obukhovDelta_mul_inv_scale (S : ScaleSequence) (α : ℝ) (k : ℕ) :
-    obukhovDelta S α k * (S.N k) ^ (-(2 * α)) = (S.N (k + 1)) ^ (-(2 * α)) := by
-  have hk : 0 < S.N k := S.pos k
-  have hk1 : 0 < S.N (k + 1) := S.pos (k + 1)
-  unfold obukhovDelta
-  rw [Real.div_rpow hk.le hk1.le (2 * α), Real.rpow_neg hk.le, Real.rpow_neg hk1.le]
-  have hpow_ne : (S.N k) ^ (2 * α) ≠ 0 := (Real.rpow_pos_of_pos hk (2 * α)).ne'
-  field_simp [hpow_ne]
-
 /-- Galerkin-truncated physical `L²`-shell Obukhov vector field (`arXiv:2605.13827v1` Eq. (2)). -/
 noncomputable def obukhovPhysicalRHS (S : ScaleSequence) (ν α : ℝ) (K : ℕ)
     (X f : ℕ → ℝ) (k : ℕ) : ℝ :=
@@ -253,116 +216,5 @@ theorem obukhovPhysicalRHS_eq_infinite_of_lt (S : ScaleSequence) (ν α : ℝ) {
     obukhovPhysicalRHS S ν α K X f k = obukhovInfinitePhysicalRHS S ν α X f k := by
   unfold obukhovPhysicalRHS obukhovInfinitePhysicalRHS
   simp [hk]
-
-/-- Galerkin-truncated vorticity-rescaled Obukhov vector field (`arXiv:2605.13827v1` Eqs. (7), (23)). -/
-noncomputable def obukhovRescaledRHS (S : ScaleSequence) (ν α : ℝ) (K : ℕ)
-    (ρ x g : ℕ → ℝ) (k : ℕ) : ℝ :=
-  -ν * ρ k * (S.N k) ^ 2 * x k +
-    (if k = 0 then 0 else x (k - 1) * x k) -
-    (if k < K then obukhovDelta S α k * (x (k + 1)) ^ 2 else 0) +
-    g k
-
-/-- Full infinite-shell (`K = ∞`) vorticity-rescaled Obukhov vector field
-`x_k' = -ν ρ_k N_k² x_k + x_{k-1} x_k 1_{k ≥ 1} - δ_k x_{k+1}² + g_k`. -/
-noncomputable def obukhovInfiniteRescaledRHS (S : ScaleSequence) (ν α : ℝ)
-    (ρ x g : ℕ → ℝ) (k : ℕ) : ℝ :=
-  -ν * ρ k * (S.N k) ^ 2 * x k +
-    (if k = 0 then 0 else x (k - 1) * x k) -
-    obukhovDelta S α k * (x (k + 1)) ^ 2 +
-    g k
-
-theorem obukhovRescaledRHS_eq_infinite_of_lt (S : ScaleSequence) (ν α : ℝ) {K k : ℕ}
-    (hk : k < K) (ρ x g : ℕ → ℝ) :
-    obukhovRescaledRHS S ν α K ρ x g k = obukhovInfiniteRescaledRHS S ν α ρ x g k := by
-  unfold obukhovRescaledRHS obukhovInfiniteRescaledRHS
-  simp [hk]
-
-/-- **Exact Galerkin Rescaling With Viscous Deactivation Forcing**:
-setting `X_j = N_j^(-α) x_j` and `f_j = (1 - ρ_j) ν N_j² X_j`, the Galerkin physical Obukhov RHS
-equals `N_k^(-α)` times the unforced deactivated rescaled RHS (`g ≡ 0`). -/
-theorem obukhovPhysicalRHS_eq_deactivated_rescaled (S : ScaleSequence) (ν α : ℝ) (K : ℕ)
-    (ρ x : ℕ → ℝ) (k : ℕ) :
-    obukhovPhysicalRHS S ν α K
-      (fun j => (S.N j) ^ (-α) * x j)
-      (fun j => (1 - ρ j) * ν * (S.N j) ^ 2 * ((S.N j) ^ (-α) * x j)) k =
-      (S.N k) ^ (-α) * obukhovRescaledRHS S ν α K ρ x (fun _ => 0) k := by
-  unfold obukhovPhysicalRHS obukhovRescaledRHS obukhovDelta
-  have hk_pos : 0 < S.N k := S.pos k
-  have hk1_pos : 0 < S.N (k + 1) := S.pos (k + 1)
-  have hcancel_prev : k ≠ 0 →
-      (S.N (k - 1)) ^ α * ((S.N (k - 1)) ^ (-α) * x (k - 1)) * ((S.N k) ^ (-α) * x k) =
-        (S.N k) ^ (-α) * (x (k - 1) * x k) := by
-    intro _
-    have hkm_pos : 0 < S.N (k - 1) := S.pos (k - 1)
-    have hprod : (S.N (k - 1)) ^ α * (S.N (k - 1)) ^ (-α) = 1 := by
-      rw [← Real.rpow_add hkm_pos, add_neg_cancel, Real.rpow_zero]
-    calc (S.N (k - 1)) ^ α * ((S.N (k - 1)) ^ (-α) * x (k - 1)) * ((S.N k) ^ (-α) * x k)
-        = ((S.N (k - 1)) ^ α * (S.N (k - 1)) ^ (-α)) * ((S.N k) ^ (-α) * (x (k - 1) * x k)) := by ring
-      _ = (S.N k) ^ (-α) * (x (k - 1) * x k) := by rw [hprod, one_mul]
-  have hcancel_next :
-      (S.N k) ^ α * ((S.N (k + 1)) ^ (-α) * x (k + 1)) ^ 2 =
-        (S.N k) ^ (-α) * ((S.N k / S.N (k + 1)) ^ (2 * α) * (x (k + 1)) ^ 2) := by
-    rw [mul_pow, ← Real.rpow_natCast ((S.N (k + 1)) ^ (-α)) 2, ← Real.rpow_mul hk1_pos.le,
-      Real.div_rpow hk_pos.le hk1_pos.le (2 * α)]
-    have h1 : (S.N k) ^ (-α) * (S.N k) ^ (2 * α) = (S.N k) ^ α := by
-      rw [← Real.rpow_add hk_pos]; congr 1; ring
-    have h2 : (S.N (k + 1)) ^ (-α * (2 : ℕ)) = ((S.N (k + 1)) ^ (2 * α))⁻¹ := by
-      have hexp : -α * (2 : ℕ) = -(2 * α) := by push_cast; ring
-      rw [hexp, Real.rpow_neg hk1_pos.le]
-    rw [h2]
-    calc (S.N k) ^ α * (((S.N (k + 1)) ^ (2 * α))⁻¹ * (x (k + 1)) ^ 2)
-        = ((S.N k) ^ (-α) * (S.N k) ^ (2 * α)) *
-            (((S.N (k + 1)) ^ (2 * α))⁻¹ * (x (k + 1)) ^ 2) := by rw [h1]
-      _ = (S.N k) ^ (-α) *
-            (((S.N k) ^ (2 * α) / (S.N (k + 1)) ^ (2 * α)) * (x (k + 1)) ^ 2) := by
-          rw [div_eq_mul_inv]; ring
-  by_cases hkK : k < K <;> by_cases hk0 : k = 0
-  · simp only [hkK, ↓reduceIte, hcancel_next]; simp only [hk0, ↓reduceIte]; ring
-  · simp only [hkK, hk0, ↓reduceIte, hcancel_prev hk0, hcancel_next]; ring
-  · simp only [hkK, ↓reduceIte]; simp only [hk0, ↓reduceIte]; ring
-  · simp only [hkK, hk0, ↓reduceIte, hcancel_prev hk0]; ring
-
-/-- **Exact Infinite-Shell Rescaling With Viscous Deactivation Forcing**:
-setting `X_j = N_j^(-α) x_j` and `f_j = (1 - ρ_j) ν N_j² X_j`, the full infinite-shell physical
-Obukhov RHS equals `N_k^(-α)` times the unforced deactivated rescaled RHS (`g ≡ 0`). -/
-theorem obukhovInfinitePhysicalRHS_eq_deactivated_rescaled (S : ScaleSequence) (ν α : ℝ)
-    (ρ x : ℕ → ℝ) (k : ℕ) :
-    obukhovInfinitePhysicalRHS S ν α
-      (fun j => (S.N j) ^ (-α) * x j)
-      (fun j => (1 - ρ j) * ν * (S.N j) ^ 2 * ((S.N j) ^ (-α) * x j)) k =
-      (S.N k) ^ (-α) * obukhovInfiniteRescaledRHS S ν α ρ x (fun _ => 0) k := by
-  unfold obukhovInfinitePhysicalRHS obukhovInfiniteRescaledRHS obukhovDelta
-  have hk_pos : 0 < S.N k := S.pos k
-  have hk1_pos : 0 < S.N (k + 1) := S.pos (k + 1)
-  have hcancel_prev : k ≠ 0 →
-      (S.N (k - 1)) ^ α * ((S.N (k - 1)) ^ (-α) * x (k - 1)) * ((S.N k) ^ (-α) * x k) =
-        (S.N k) ^ (-α) * (x (k - 1) * x k) := by
-    intro _
-    have hkm_pos : 0 < S.N (k - 1) := S.pos (k - 1)
-    have hprod : (S.N (k - 1)) ^ α * (S.N (k - 1)) ^ (-α) = 1 := by
-      rw [← Real.rpow_add hkm_pos, add_neg_cancel, Real.rpow_zero]
-    calc (S.N (k - 1)) ^ α * ((S.N (k - 1)) ^ (-α) * x (k - 1)) * ((S.N k) ^ (-α) * x k)
-        = ((S.N (k - 1)) ^ α * (S.N (k - 1)) ^ (-α)) * ((S.N k) ^ (-α) * (x (k - 1) * x k)) := by ring
-      _ = (S.N k) ^ (-α) * (x (k - 1) * x k) := by rw [hprod, one_mul]
-  have hcancel_next :
-      (S.N k) ^ α * ((S.N (k + 1)) ^ (-α) * x (k + 1)) ^ 2 =
-        (S.N k) ^ (-α) * ((S.N k / S.N (k + 1)) ^ (2 * α) * (x (k + 1)) ^ 2) := by
-    rw [mul_pow, ← Real.rpow_natCast ((S.N (k + 1)) ^ (-α)) 2, ← Real.rpow_mul hk1_pos.le,
-      Real.div_rpow hk_pos.le hk1_pos.le (2 * α)]
-    have h1 : (S.N k) ^ (-α) * (S.N k) ^ (2 * α) = (S.N k) ^ α := by
-      rw [← Real.rpow_add hk_pos]; congr 1; ring
-    have h2 : (S.N (k + 1)) ^ (-α * (2 : ℕ)) = ((S.N (k + 1)) ^ (2 * α))⁻¹ := by
-      have hexp : -α * (2 : ℕ) = -(2 * α) := by push_cast; ring
-      rw [hexp, Real.rpow_neg hk1_pos.le]
-    rw [h2]
-    calc (S.N k) ^ α * (((S.N (k + 1)) ^ (2 * α))⁻¹ * (x (k + 1)) ^ 2)
-        = ((S.N k) ^ (-α) * (S.N k) ^ (2 * α)) *
-            (((S.N (k + 1)) ^ (2 * α))⁻¹ * (x (k + 1)) ^ 2) := by rw [h1]
-      _ = (S.N k) ^ (-α) *
-            (((S.N k) ^ (2 * α) / (S.N (k + 1)) ^ (2 * α)) * (x (k + 1)) ^ 2) := by
-          rw [div_eq_mul_inv]; ring
-  by_cases hk0 : k = 0
-  · rw [hcancel_next]; simp only [hk0, ↓reduceIte]; ring
-  · simp only [hk0, ↓reduceIte, hcancel_prev hk0, hcancel_next]; ring
 
 end TruthMines.NavierStokesObukhovDynamicsAndAnisotropicRigidity
