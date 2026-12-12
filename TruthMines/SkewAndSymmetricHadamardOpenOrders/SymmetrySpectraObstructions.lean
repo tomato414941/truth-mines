@@ -25,7 +25,7 @@ Specifically (scoped strictly to the proved algebraic and arithmetic statements)
 1. `even_cycle_count_of_comm_sq_zmod` proves that any `c × c` matrix `A` over `ZMod ℓ` satisfying
    `A * A = d • 1` where `ℓ` is an odd prime with `(d / ℓ) = -1` must have `Even c`.
 2. Pure-kernel `ZMod ℓ` quadratic-nonresidue witness tables (`conferenceWitnesses`,
-   `skewFourHundredFourWitnesses`, `symWitnesses`) certify `29` odd primes `q ≤ 146` at `d = 145`,
+   `skew404Witnesses`, `symWitnesses`) certify `29` odd primes `q ≤ 146` at `d = 145`,
    `72` odd primes `q ≤ 404` at `d = -403`, and `72` odd primes `q ≤ 428` at `d = 428` admitting an
    odd prime `ℓ ≡ 1 (mod q)` with `(d / ℓ) = -1`, and classify which odd primes `q ≤ n` admit an
    arithmetic split `n = f + c * q` under the constrained predicate `isAdmissiblePrimeSplit` (`Even c`,
@@ -250,7 +250,7 @@ def conferenceWitnesses : List (ℕ × ℕ) :=
 
 /-- `ZMod ℓ` nonresidue witnesses `(q, ℓ)` for the `72` odd primes `q ≤ 404` with no `f ≤ c` even
 Hadamard split at the smallest open skew-Hadamard order `n = 404 = 4 × 101` (`d = -403`). -/
-def skewFourHundredFourWitnesses : List (ℕ × ℕ) :=
+def skew404Witnesses : List (ℕ × ℕ) :=
   [(13, 53), (17, 307), (19, 571), (23, 47), (29, 59), (31, 683), (37, 149), (41, 1231),
    (43, 431), (47, 1787), (53, 1061), (59, 1889), (61, 367), (71, 569), (73, 293), (79, 317),
    (83, 1163), (89, 179), (97, 389), (103, 1237), (107, 1499), (109, 1091), (113, 227),
@@ -281,7 +281,7 @@ def symWitnesses : List (ℕ × ℕ) :=
 def conferenceSurvivors : List ℕ := [3, 5, 7, 73]
 
 /-- Odd primes `q ≤ 404` satisfying `isAdmissiblePrimeSplit 404 true q`. -/
-def skewFourHundredFourSurvivors : List ℕ := [3, 5, 7, 11, 67, 101]
+def skew404Survivors : List ℕ := [3, 5, 7, 11, 67, 101]
 
 /-- Odd primes `q ≤ 428` satisfying `isAdmissiblePrimeSplit 428 true q`. -/
 def symSurvivors : List ℕ := [3, 5, 7, 11, 13, 17, 53, 71, 107]
@@ -291,9 +291,9 @@ theorem conference_witnesses_valid :
     (conferenceWitnesses.all fun p => isNonresidueWitness 145 p.1 p.2) = true := by
   decide +kernel
 
-theorem skewFourHundredFour_witnesses_valid :
-    skewFourHundredFourWitnesses.length = 72 ∧
-    (skewFourHundredFourWitnesses.all fun p => isNonresidueWitness (-403) p.1 p.2) = true := by
+theorem skew404_witnesses_valid :
+    skew404Witnesses.length = 72 ∧
+    (skew404Witnesses.all fun p => isNonresidueWitness (-403) p.1 p.2) = true := by
   decide +kernel
 
 theorem sym_witnesses_valid :
@@ -308,11 +308,11 @@ theorem conference_spectrum_complete :
       (q ∈ conferenceSurvivors && isAdmissiblePrimeSplit 146 false q)) = true := by
   decide +kernel
 
-theorem skewFourHundredFour_spectrum_complete :
+theorem skew404_spectrum_complete :
     (List.range 405).all (fun q =>
       !(isPrimeFast q && (q % 2 == 1)) ||
-      (skewFourHundredFourWitnesses.any (fun p => p.1 == q) && !(isAdmissiblePrimeSplit 404 true q)) ||
-      (q ∈ skewFourHundredFourSurvivors && isAdmissiblePrimeSplit 404 true q)) = true := by
+      (skew404Witnesses.any (fun p => p.1 == q) && !(isAdmissiblePrimeSplit 404 true q)) ||
+      (q ∈ skew404Survivors && isAdmissiblePrimeSplit 404 true q)) = true := by
   decide +kernel
 
 theorem sym_spectrum_complete :
@@ -323,21 +323,21 @@ theorem sym_spectrum_complete :
   decide +kernel
 
 /-- Arithmetic split uniqueness at `n = 146`, `q = 73` when `c ≥ 1` is even. -/
-theorem conference_seventy_three_forced_two_cycles {c f : ℕ}
+theorem conference_73_forced_two_cycles {c f : ℕ}
     (hc_pos : 1 ≤ c) (hc_even : Even c) (hsum : f + c * 73 = 146) :
     c = 2 ∧ f = 0 := by
   rcases hc_even with ⟨k, rfl⟩
   omega
 
 /-- Arithmetic split uniqueness at `n = 404`, `q = 101` when `c` is even and `f < 202`. -/
-theorem skew_hundred_one_forced_four_cycles {c f : ℕ}
+theorem skew_101_forced_four_cycles {c f : ℕ}
     (hc_even : Even c) (hf : f < 202) (hsum : f + c * 101 = 404) :
     c = 4 ∧ f = 0 := by
   rcases hc_even with ⟨k, rfl⟩
   omega
 
 /-- Arithmetic split uniqueness at `n = 428`, `q = 107` when `c` is even and `f < 214`. -/
-theorem sym_one_hundred_seven_forced_four_cycles {c f : ℕ}
+theorem sym_107_forced_four_cycles {c f : ℕ}
     (hc_even : Even c) (hf : f < 214) (hsum : f + c * 107 = 428) :
     c = 4 ∧ f = 0 := by
   rcases hc_even with ⟨k, rfl⟩

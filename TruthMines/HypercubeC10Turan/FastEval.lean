@@ -4,7 +4,7 @@ import TruthMines.HypercubeC10Turan.CertTablesCheck
 # Fast Unpacked Pure-Kernel Evaluators for Clean-`Q_4` Shards
 
 Unpacked depth-four `OctArray` `Q_3` mask table with embedded `PackedVec` factors, `B_5` decision
-trie using pure GMP `Nat.div`/`Nat.mod`, and two-level `BucketSixteen` `(XMin, XMax)` face grid,
+trie using pure GMP `Nat.div`/`Nat.mod`, and two-level `Bucket16` `(XMin, XMax)` face grid,
 together with kernel-checked table consistency theorems `cert_fastMaskTbl` and `cert_fastB5Trie`.
 -/
 
@@ -78,7 +78,7 @@ def evalB5Trie (lo p hi : Nat) : B5Trie -> Bool
 
 def fastB5Trie : B5Trie := (.testLo 8 (.testHi 1 (.testLo 64 (.testLo 256 (.testP 1 .found .none) (.testHi 256 (.testP 16 .found .none) .none)) (.testLo 1024 (.testLo 16 (.testP 1 .found .none) (.testHi 16 (.testP 4 .found .none) .none)) (.testLo 128 (.testLo 512 (.testP 2 .found .none) (.testHi 512 (.testP 32 .found .none) .none)) (.testLo 2048 (.testLo 32 (.testP 2 .found .none) (.testHi 32 (.testP 8 .found .none) .none)) (.testP 64 (.testHi 64 (.testHi 256 .found .none) (.testHi 16 (.testHi 1024 .found .none) .none)) (.testP 128 (.testHi 128 (.testHi 512 .found .none) (.testHi 32 (.testHi 2048 .found .none) .none)) .none)))))) (.testLo 128 (.testLo 1024 (.testP 4 (.testHi 16 .found (.testP 32 .found .none)) (.testHi 512 (.testP 32 .found .none) .none)) (.testP 64 (.testHi 1024 (.testHi 16 .found (.testLo 512 .found .none)) (.testLo 512 (.testP 2 .found .none) .none)) .none)) (.testLo 64 (.testLo 2048 (.testP 8 (.testHi 32 .found (.testP 16 .found .none)) (.testHi 256 (.testP 16 .found .none) .none)) (.testP 128 (.testHi 2048 (.testHi 32 .found (.testLo 256 .found .none)) (.testLo 256 (.testP 1 .found .none) .none)) .none)) (.testLo 2048 (.testP 64 (.testLo 32 (.testHi 64 .found (.testP 2 .found .none)) (.testHi 64 (.testHi 256 .found .none) .none)) .none) (.testLo 1024 (.testP 128 (.testLo 16 (.testHi 128 .found (.testP 1 .found .none)) (.testHi 128 (.testHi 512 .found .none) .none)) .none) .none))))) (.testLo 4 (.testHi 2 (.testHi 16 (.testLo 256 (.testP 1 .found .none) (.testHi 256 (.testP 16 .found .none) .none)) (.testHi 32 (.testLo 512 (.testP 2 .found .none) (.testHi 512 (.testP 32 .found .none) .none)) (.testP 4 (.testLo 16 (.testLo 256 .found .none) (.testLo 64 (.testLo 1024 .found .none) .none)) (.testP 8 (.testLo 32 (.testLo 512 .found .none) (.testLo 128 (.testLo 2048 .found .none) .none)) (.testHi 1024 (.testHi 64 (.testP 16 .found .none) (.testLo 64 (.testP 64 .found .none) .none)) (.testHi 2048 (.testHi 128 (.testP 32 .found .none) (.testLo 128 (.testP 128 .found .none) .none)) .none)))))) (.testLo 128 (.testLo 256 (.testP 1 (.testHi 16 .found (.testP 128 .found .none)) (.testHi 2048 (.testP 128 .found .none) .none)) (.testP 16 (.testHi 256 (.testHi 16 .found (.testLo 2048 .found .none)) (.testLo 2048 (.testP 8 .found .none) .none)) .none)) (.testLo 64 (.testLo 512 (.testP 2 (.testHi 32 .found (.testP 64 .found .none)) (.testHi 1024 (.testP 64 .found .none) .none)) (.testP 32 (.testHi 512 (.testHi 32 .found (.testLo 1024 .found .none)) (.testLo 1024 (.testP 4 .found .none) .none)) .none)) (.testLo 512 (.testP 16 (.testLo 32 (.testHi 64 .found (.testP 8 .found .none)) (.testHi 64 (.testHi 1024 .found .none) .none)) .none) (.testLo 256 (.testP 32 (.testLo 16 (.testHi 128 .found (.testP 4 .found .none)) (.testHi 128 (.testHi 2048 .found .none) .none)) .none) .none))))) (.testLo 1 (.testHi 8 (.testHi 64 (.testHi 256 (.testP 1 .found .none) (.testLo 256 (.testP 16 .found .none) .none)) (.testHi 1024 (.testHi 16 (.testP 1 .found .none) (.testLo 16 (.testP 4 .found .none) .none)) (.testHi 128 (.testHi 512 (.testP 2 .found .none) (.testLo 512 (.testP 32 .found .none) .none)) (.testHi 2048 (.testHi 32 (.testP 2 .found .none) (.testLo 32 (.testP 8 .found .none) .none)) (.testP 64 (.testLo 64 (.testLo 256 .found .none) (.testLo 16 (.testLo 1024 .found .none) .none)) (.testP 128 (.testLo 128 (.testLo 512 .found .none) (.testLo 32 (.testLo 2048 .found .none) .none)) .none)))))) (.testLo 512 (.testP 1 (.testLo 128 (.testHi 16 .found (.testP 128 .found .none)) (.testHi 16 (.testHi 1024 .found .none) .none)) (.testLo 16 (.testP 4 (.testHi 1024 .found (.testP 32 .found .none)) (.testHi 128 (.testP 32 .found .none) .none)) .none)) (.testLo 32 (.testP 1 (.testHi 256 (.testHi 64 .found (.testLo 2048 .found .none)) (.testLo 2048 (.testP 128 .found .none) .none)) (.testLo 256 (.testP 8 (.testHi 2048 .found (.testP 16 .found .none)) (.testHi 64 (.testP 16 .found .none) .none)) .none)) (.testP 2 (.testLo 256 (.testLo 64 (.testHi 32 .found (.testP 64 .found .none)) (.testHi 32 (.testHi 2048 .found .none) .none)) (.testLo 16 (.testHi 512 (.testHi 128 .found (.testLo 1024 .found .none)) (.testLo 1024 (.testP 64 .found .none) .none)) .none)) .none)))) (.testLo 2 (.testHi 4 (.testLo 16 (.testHi 256 (.testP 1 .found .none) (.testLo 256 (.testP 16 .found .none) .none)) (.testLo 32 (.testHi 512 (.testP 2 .found .none) (.testLo 512 (.testP 32 .found .none) .none)) (.testP 4 (.testHi 16 (.testHi 256 .found .none) (.testHi 64 (.testHi 1024 .found .none) .none)) (.testP 8 (.testHi 32 (.testHi 512 .found .none) (.testHi 128 (.testHi 2048 .found .none) .none)) (.testLo 1024 (.testLo 64 (.testP 16 .found .none) (.testHi 64 (.testP 64 .found .none) .none)) (.testLo 2048 (.testLo 128 (.testP 32 .found .none) (.testHi 128 (.testP 128 .found .none) .none)) .none)))))) (.testLo 16 (.testLo 2048 (.testP 1 (.testHi 256 .found (.testP 128 .found .none)) (.testHi 128 (.testP 128 .found .none) .none)) (.testP 8 (.testHi 2048 (.testHi 128 .found (.testLo 256 .found .none)) (.testLo 256 (.testP 16 .found .none) .none)) .none)) (.testLo 32 (.testLo 1024 (.testP 2 (.testHi 512 .found (.testP 64 .found .none)) (.testHi 64 (.testP 64 .found .none) .none)) (.testP 4 (.testHi 1024 (.testHi 64 .found (.testLo 512 .found .none)) (.testLo 512 (.testP 32 .found .none) .none)) .none)) (.testLo 2048 (.testP 4 (.testLo 128 (.testHi 16 .found (.testP 32 .found .none)) (.testHi 16 (.testHi 256 .found .none) .none)) .none) (.testLo 1024 (.testP 8 (.testLo 64 (.testHi 32 .found (.testP 16 .found .none)) (.testHi 32 (.testHi 512 .found .none) .none)) .none) .none))))) (.testHi 1 (.testHi 32 (.testP 1 (.testLo 256 (.testLo 64 .found (.testHi 2048 .found .none)) (.testHi 2048 (.testP 128 .found .none) .none)) (.testHi 256 (.testP 8 (.testLo 2048 .found (.testP 16 .found .none)) (.testLo 64 (.testP 16 .found .none) .none)) .none)) (.testHi 512 (.testP 1 (.testLo 16 (.testHi 128 .found (.testLo 1024 .found .none)) (.testHi 128 (.testP 128 .found .none) .none)) (.testHi 16 (.testP 4 (.testLo 1024 .found (.testP 32 .found .none)) (.testLo 128 (.testP 32 .found .none) .none)) .none)) (.testP 2 (.testHi 16 (.testLo 512 (.testLo 128 .found (.testHi 1024 .found .none)) (.testHi 1024 (.testP 64 .found .none) .none)) (.testHi 256 (.testLo 32 (.testHi 64 .found (.testLo 2048 .found .none)) (.testHi 64 (.testP 64 .found .none) .none)) .none)) .none))) (.testHi 4 (.testHi 128 (.testHi 256 (.testP 1 (.testLo 16 .found (.testP 128 .found .none)) (.testLo 2048 (.testP 128 .found .none) .none)) (.testP 16 (.testLo 256 (.testLo 16 .found (.testHi 2048 .found .none)) (.testHi 2048 (.testP 8 .found .none) .none)) .none)) (.testHi 64 (.testHi 512 (.testP 2 (.testLo 32 .found (.testP 64 .found .none)) (.testLo 1024 (.testP 64 .found .none) .none)) (.testP 32 (.testLo 512 (.testLo 32 .found (.testHi 1024 .found .none)) (.testHi 1024 (.testP 4 .found .none) .none)) .none)) (.testHi 512 (.testP 16 (.testLo 64 (.testHi 32 .found (.testLo 1024 .found .none)) (.testHi 32 (.testP 8 .found .none) .none)) .none) (.testHi 256 (.testP 32 (.testLo 128 (.testHi 16 .found (.testLo 2048 .found .none)) (.testHi 16 (.testP 4 .found .none) .none)) .none) .none)))) (.testHi 2 (.testHi 16 (.testHi 2048 (.testP 1 (.testLo 256 .found (.testP 128 .found .none)) (.testLo 128 (.testP 128 .found .none) .none)) (.testP 8 (.testLo 2048 (.testLo 128 .found (.testHi 256 .found .none)) (.testHi 256 (.testP 16 .found .none) .none)) .none)) (.testHi 32 (.testHi 1024 (.testP 2 (.testLo 512 .found (.testP 64 .found .none)) (.testLo 64 (.testP 64 .found .none) .none)) (.testP 4 (.testLo 1024 (.testLo 64 .found (.testHi 512 .found .none)) (.testHi 512 (.testP 32 .found .none) .none)) .none)) (.testHi 2048 (.testP 4 (.testLo 16 (.testHi 128 .found (.testLo 256 .found .none)) (.testHi 128 (.testP 32 .found .none) .none)) .none) (.testHi 1024 (.testP 8 (.testLo 32 (.testHi 64 .found (.testLo 512 .found .none)) (.testHi 64 (.testP 16 .found .none) .none)) .none) .none)))) (.testHi 8 (.testHi 128 (.testHi 1024 (.testP 4 (.testLo 16 .found (.testP 32 .found .none)) (.testLo 512 (.testP 32 .found .none) .none)) (.testP 64 (.testLo 1024 (.testLo 16 .found (.testHi 512 .found .none)) (.testHi 512 (.testP 2 .found .none) .none)) .none)) (.testHi 64 (.testHi 2048 (.testP 8 (.testLo 32 .found (.testP 16 .found .none)) (.testLo 256 (.testP 16 .found .none) .none)) (.testP 128 (.testLo 2048 (.testLo 32 .found (.testHi 256 .found .none)) (.testHi 256 (.testP 1 .found .none) .none)) .none)) (.testHi 2048 (.testP 64 (.testLo 64 (.testHi 32 .found (.testLo 256 .found .none)) (.testHi 32 (.testP 2 .found .none) .none)) .none) (.testHi 1024 (.testP 128 (.testLo 128 (.testHi 16 .found (.testLo 512 .found .none)) (.testHi 16 (.testP 1 .found .none) .none)) .none) .none)))) .none))))))))
 
-structure BucketSixteen (α : Type) where
+structure Bucket16 (α : Type) where
   mFFFF : α
   mFFFT : α
   mFFTF : α
@@ -96,13 +96,13 @@ structure BucketSixteen (α : Type) where
   mTTTF : α
   mTTTT : α
 
-def BucketSixteen.getSixteen {α : Type} (b : BucketSixteen α) : Nat -> α
+def Bucket16.get16 {α : Type} (b : Bucket16 α) : Nat -> α
   | 0 => b.mFFFF | 1 => b.mFFFT | 2 => b.mFFTF | 3 => b.mFFTT
   | 4 => b.mFTFF | 5 => b.mFTFT | 6 => b.mFTTF | 7 => b.mFTTT
   | 8 => b.mTFFF | 9 => b.mTFFT | 10 => b.mTFTF | 11 => b.mTFTT
   | 12 => b.mTTFF | 13 => b.mTTFT | 14 => b.mTTTF | _ => b.mTTTT
 
-def checkSixteen {α : Type} (f : α -> Bool) (v : Nat) (b : BucketSixteen α) : Bool :=
+def check16 {α : Type} (f : α -> Bool) (v : Nat) (b : Bucket16 α) : Bool :=
   (if Nat.beq (Nat.mod v 2) 0 then true else f b.mFFFF) &&
   (if Nat.beq (Nat.mod (Nat.div v 2) 2) 0 then true else f b.mFFFT) &&
   (if Nat.beq (Nat.mod (Nat.div v 4) 2) 0 then true else f b.mFFTF) &&
@@ -191,14 +191,14 @@ def checkBucketList (mTbl : OctArray Q3MaskInfo) (b5Tr : B5Trie)
 
 def checkGridHi (mTbl : OctArray Q3MaskInfo) (b5Tr : B5Trie)
     (loMask ubLo : Nat) (iLo : Q3MaskInfo)
-    (grid : BucketSixteen (BucketSixteen (List HiEntry))) (pe : PEntry) : Bool :=
-  checkSixteen
-    (fun inner => checkSixteen (checkBucketList mTbl b5Tr loMask ubLo iLo pe) pe.vXMax inner)
+    (grid : Bucket16 (Bucket16 (List HiEntry))) (pe : PEntry) : Bool :=
+  check16
+    (fun inner => check16 (checkBucketList mTbl b5Tr loMask ubLo iLo pe) pe.vXMax inner)
     pe.vXMin grid
 
 def checkAllPGridGo (mTbl : OctArray Q3MaskInfo) (b5Tr : B5Trie)
     (loMask ubLo : Nat) (iLo : Q3MaskInfo)
-    (grid : BucketSixteen (BucketSixteen (List HiEntry))) : List PEntry -> Bool
+    (grid : Bucket16 (Bucket16 (List HiEntry))) : List PEntry -> Bool
   | [] => true
   | p :: ps =>
     if checkGridHi mTbl b5Tr loMask ubLo iLo grid p then
@@ -206,12 +206,12 @@ def checkAllPGridGo (mTbl : OctArray Q3MaskInfo) (b5Tr : B5Trie)
     else false
 
 def checkAllPGrid (mTbl : OctArray Q3MaskInfo) (b5Tr : B5Trie)
-    (loMask ubLo : Nat) (grid : BucketSixteen (BucketSixteen (List HiEntry))) (ps : List PEntry) : Bool :=
+    (loMask ubLo : Nat) (grid : Bucket16 (Bucket16 (List HiEntry))) (ps : List PEntry) : Bool :=
   checkAllPGridGo mTbl b5Tr loMask ubLo (mTbl.get loMask) grid ps
 
 theorem checkAllPGridGo_append_true {mTbl : OctArray Q3MaskInfo} {b5Tr : B5Trie}
     {loMask ubLo : Nat} {iLo : Q3MaskInfo}
-    {grid : BucketSixteen (BucketSixteen (List HiEntry))} {xs ys : List PEntry}
+    {grid : Bucket16 (Bucket16 (List HiEntry))} {xs ys : List PEntry}
     (hx : checkAllPGridGo mTbl b5Tr loMask ubLo iLo grid xs = true)
     (hy : checkAllPGridGo mTbl b5Tr loMask ubLo iLo grid ys = true) :
     checkAllPGridGo mTbl b5Tr loMask ubLo iLo grid (xs ++ ys) = true := by
@@ -226,13 +226,13 @@ theorem checkAllPGridGo_append_true {mTbl : OctArray Q3MaskInfo} {b5Tr : B5Trie}
     · cases hx
 
 theorem checkAllPGrid_append_true {mTbl : OctArray Q3MaskInfo} {b5Tr : B5Trie}
-    {loMask ubLo : Nat} {grid : BucketSixteen (BucketSixteen (List HiEntry))} {xs ys : List PEntry}
+    {loMask ubLo : Nat} {grid : Bucket16 (Bucket16 (List HiEntry))} {xs ys : List PEntry}
     (hx : checkAllPGrid mTbl b5Tr loMask ubLo grid xs = true)
     (hy : checkAllPGrid mTbl b5Tr loMask ubLo grid ys = true) :
     checkAllPGrid mTbl b5Tr loMask ubLo grid (xs ++ ys) = true :=
   checkAllPGridGo_append_true hx hy
 
-def logPowSixteen (p : Nat) : Nat :=
+def logPow16 (p : Nat) : Nat :=
   if Nat.blt p 256 then
     if Nat.blt p 16 then
       if Nat.blt p 4 then (if Nat.blt p 2 then 0 else 1)
@@ -257,19 +257,19 @@ def hiEntryEq (a b : HiEntry) : Bool :=
   Nat.beq a.pYMin b.pYMin && Nat.beq a.pYMax b.pYMax &&
   Nat.beq a.pZMin b.pZMin && Nat.beq a.pZMax b.pZMax
 
-def gridCoversOne (grid : BucketSixteen (BucketSixteen (List HiEntry))) (he : HiEntry) : Bool :=
-  let i := logPowSixteen he.pXMin
-  let j := logPowSixteen he.pXMax
+def gridCoversOne (grid : Bucket16 (Bucket16 (List HiEntry))) (he : HiEntry) : Bool :=
+  let i := logPow16 he.pXMin
+  let j := logPow16 he.pXMax
   Nat.beq he.pXMin (Nat.pow 2 i) &&
   Nat.beq he.pXMax (Nat.pow 2 j) &&
-  ((grid.getSixteen i).getSixteen j).any (hiEntryEq he)
+  ((grid.get16 i).get16 j).any (hiEntryEq he)
 
-def gridCoversHiList (grid : BucketSixteen (BucketSixteen (List HiEntry))) (his : List HiEntry) : Bool :=
+def gridCoversHiList (grid : Bucket16 (Bucket16 (List HiEntry))) (his : List HiEntry) : Bool :=
   his.all (gridCoversOne grid)
 
 structure FastRootSpec where
   spec : RootSpec
-  hiGrid : BucketSixteen (BucketSixteen (List HiEntry))
+  hiGrid : Bucket16 (Bucket16 (List HiEntry))
 
 def checkFastRootSpec (mTbl : OctArray Q3MaskInfo) (b5Tr : B5Trie) (frs : FastRootSpec) : Bool :=
   gridCoversHiList frs.hiGrid frs.spec.hiList &&

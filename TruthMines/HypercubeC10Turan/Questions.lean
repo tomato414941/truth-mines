@@ -73,15 +73,15 @@ theorem hypercubeC10AsymptoticExactBound_proved :
 There exists `N` such that for all `n ≥ N` and every `C₁₀`-free subgraph `G ≤ Qₙ`,
 `edgeDensity G < 27 / 100`. -/
 @[open_question, search_keys "hypercube C10 Turan density" "27/100" "0.27" "ex(Q_n, C_10)" "Pejic 2026"]
-def HypercubeC10EventualSubTwentySevenHundredths : Prop :=
+def HypercubeC10EventualSub27Percent : Prop :=
   ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
     ∀ (G : SimpleGraph (QVert n)) [DecidableRel G.Adj],
       IsC10Free G → edgeDensity G < (27 : ℝ) / 100
 
-/-- Proof of `HypercubeC10EventualSubTwentySevenHundredths`. -/
-theorem hypercubeC10EventualSubTwentySevenHundredths_proved :
-    HypercubeC10EventualSubTwentySevenHundredths :=
-  ⟨6494827315204, fun _ hn _ _ hG => hypercube_c10_edge_density_lt_twenty_seven_hundredths hn hG⟩
+/-- Proof of `HypercubeC10EventualSub27Percent`. -/
+theorem hypercubeC10EventualSub27Percent_proved :
+    HypercubeC10EventualSub27Percent :=
+  ⟨6494827315204, fun _ hn _ _ hG => hypercube_c10_edge_density_lt_27_percent hn hG⟩
 
 /-- **Conder's `1 / 3` Hypercube `C₆`-Free Lower Bound (1993)**:
 For every dimension `n ≥ 1`, there exists a `C₆`-free subgraph `G ≤ Qₙ` with

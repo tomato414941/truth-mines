@@ -199,7 +199,7 @@ theorem quaternionFrame223_row_sum_odd :
 
 /-- Quadratic character (Legendre symbol) modulo `11`, taking `+1` on `{1, 3, 4, 5, 9}` and `-1`
 on `{2, 6, 7, 8, 10}`. -/
-def legendreEleven (x : ℕ) : ℤ :=
+def legendre11 (x : ℕ) : ℤ :=
   let r := x % 11
   if r = 0 then 0
   else if r = 1 ∨ r = 3 ∨ r = 4 ∨ r = 5 ∨ r = 9 then 1
@@ -211,7 +211,7 @@ def paleyHadamardOrder12 : Matrix (Fin 12) (Fin 12) ℤ :=
     if i.1 = 0 then 1
     else if j.1 = 0 then -1
     else if i.1 = j.1 then 1
-    else legendreEleven (j.1 + 11 - i.1)
+    else legendre11 (j.1 + 11 - i.1)
 
 theorem paleyHadamardOrder12_isHadamard : IsHadamardMatrix 12 paleyHadamardOrder12 := by
   have hpm_b :

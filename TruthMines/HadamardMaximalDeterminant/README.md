@@ -5,7 +5,7 @@ At **order 123** the matrix `order123.matrix` satisfies
 
 $$|\det M| > 0.801373575947\, E(123).$$
 
-This settles `HadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich`
+This settles `HadamardMaxDetOrder123FourFifthsEhlich`
 in [Questions.lean](Questions.lean). The normalization is Ehlich's bound for
 $n \equiv 3 \pmod 4$, $n \ge 63$,
 
@@ -46,7 +46,7 @@ values. These comparisons do not assume a complete catalog of previous records.
 * At order 123 the determinant exceeds the [exact value published by Hitesh Singh
   Anottra](https://doi.org/10.5281/zenodo.23453414) by over 15%.
 * At orders 135 and 139 the determinants exceed the repository's earlier
-  `recordBoundOneHundredThirtyFive` and `recordBoundOneHundredThirtyNine`
+  `recordBound135` and `recordBound139`
   by over 50% and 25%, respectively.
 * At orders 127, 143 and 159 the determinants each improve by over 7% on
   $4(4q)^{(3q+3)/2}(4q+16)^{(q-1)/2}$ for $q=31,35,39$, respectively.
@@ -124,7 +124,7 @@ constant joint autocorrelation $-2$ at nonzero lags.
 * `CosineInterval.lean`: Balanced binary-tree fixed-point $2^{31}$-scale trigonometric interval
   evaluator (`checkBicirculantLowerBound`, `hadamardMaxDetLowerBound_of_check`,
   `ehlichAdmissible_of_check`, `ehlichRatio_of_check`, `beatsPriorGeneralBounds_of_check`).
-* `WitnessOrderOneHundredTwentyThree.lean`, `WitnessOrderOneHundredThirtyFive.lean`,
-  `WitnessOrderOneHundredThirtyNine.lean`, `WitnessOrderOneHundredFortyThree.lean`: Explicit
+* `WitnessOrder123.lean`, `WitnessOrder135.lean`,
+  `WitnessOrder139.lean`, `WitnessOrder143.lean`: Explicit
   `{±1}` circulant generators and pure-kernel `rfl` proofs at default `maxHeartbeats` and
   `maxRecDepth`.

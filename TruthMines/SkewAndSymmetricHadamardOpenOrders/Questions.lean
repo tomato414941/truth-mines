@@ -14,12 +14,12 @@ This module registers for `#frontier`:
   exists for `m ≥ 1` if and only if `m = 2 ∨ m = 4`, and never exists for `OD(4n; 1, 1, 4n - 2)`
   when `n > 1`.
 * **Current smallest open benchmark orders (December 2026 census, `arXiv:2612.12658`)**:
-  - `SkewHadamardOrderFourHundredFourExists`: existence of a skew-Hadamard matrix at the smallest
+  - `SkewHadamardOrder404Exists`: existence of a skew-Hadamard matrix at the smallest
     open order `404 = 4 × 101` (`arXiv:2612.12658`, Table 4; order `356` was settled by Russo and
     Vincent).
-  - `SymmetricHadamardOrderFourTwentyEightExists`: existence of a symmetric Hadamard matrix at the
+  - `SymmetricHadamardOrder428Exists`: existence of a symmetric Hadamard matrix at the
     smallest open order `428 = 4 × 107` (`arXiv:2612.12658`, Table 5).
-  - `SymmetricConferenceOrderOneFortySixExists`: existence of a symmetric conference matrix at the
+  - `SymmetricConferenceOrder146Exists`: existence of a symmetric conference matrix at the
     smallest open order `146` (`145 = 5 × 29 = 12² + 1² = 9² + 8²`; `arXiv:2612.12658`, Table 3).
 -/
 
@@ -33,21 +33,21 @@ namespace TruthMines.SkewAndSymmetricHadamardOpenOrders
 Does there exist a skew-Hadamard matrix of order `404 = 4 × 101`
 (Đoković–Kotsireas–Kumar–Ó Catháin–Seberry census, `arXiv:2612.12658`, Table 4)? -/
 @[open_question, search_keys "skew-Hadamard matrix" "skew-Hadamard conjecture" "order 404" "4 * 101" "2612.12658"]
-def SkewHadamardOrderFourHundredFourExists : Prop :=
+def SkewHadamardOrder404Exists : Prop :=
   ∃ H : Matrix (Fin 404) (Fin 404) ℤ, IsSkewHadamard 404 H
 
 /-- **Smallest Open Symmetric Hadamard Order Question (`n = 428 = 4 × 107`):**
 Does there exist a symmetric Hadamard matrix of order `428 = 4 × 107`
 (Đoković–Kotsireas–Kumar–Ó Catháin–Seberry census, `arXiv:2612.12658`, Table 5)? -/
 @[open_question, search_keys "symmetric Hadamard matrix" "order 428" "4 * 107" "2612.12658"]
-def SymmetricHadamardOrderFourTwentyEightExists : Prop :=
+def SymmetricHadamardOrder428Exists : Prop :=
   ∃ H : Matrix (Fin 428) (Fin 428) ℤ, IsSymmetricHadamard 428 H
 
 /-- **Smallest Open Symmetric Conference Matrix Order Question (`n = 146`):**
 Does there exist a symmetric conference matrix of order `146` (`145 = 12² + 1² = 9² + 8²`;
 `arXiv:2612.12658`, Table 3)? -/
 @[open_question, search_keys "symmetric conference matrix" "conference matrix of order 146" "order 146" "Belevitch conference matrix"]
-def SymmetricConferenceOrderOneFortySixExists : Prop :=
+def SymmetricConferenceOrder146Exists : Prop :=
   ∃ C : Matrix (Fin 146) (Fin 146) ℤ, IsSymmetricConference 146 C
 
 /-! ## Settled frontier theorem -/

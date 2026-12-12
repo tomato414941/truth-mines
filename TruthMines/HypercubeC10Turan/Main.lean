@@ -16,7 +16,7 @@ Derives finite-`n` and asymptotic `Filter.limsup` bounds for `C₁₀`-free subg
   `edgeDensity G ≤ 566231 / 2097152 + 123879 / (n - 3)` (where `566231 / 2097152 = 1698693 / 6291456`).
 * `hypercube_c10_edge_density_le`: for every `n ≥ 4`, `edgeDensity G ≤ 27 / 100 + 123879 / (n - 3)`.
 * `hypercube_c10_edge_density_lt_third`: for every `n ≥ 1955987`, `edgeDensity G < 1 / 3`.
-* `hypercube_c10_edge_density_lt_twenty_seven_hundredths`: for every `n ≥ 6494827315204`,
+* `hypercube_c10_edge_density_lt_27_percent`: for every `n ≥ 6494827315204`,
   `edgeDensity G < 27 / 100`.
 * `hypercubeTuranDensity_c10_le`: `π_□(C₁₀) ≤ 566231 / 2097152 < 27 / 100`.
 * `hypercubeTuranDensity_c6_ge`: `1 / 3 ≤ π_□(C₆)`.
@@ -106,7 +106,7 @@ theorem hypercube_c10_edge_density_lt_third {n : ℕ} (hn : 1955987 ≤ n)
 
 /-- Strict finite-`n` bound below `27 / 100 = 0.27`: because `566231 / 2097152 < 27 / 100`, every
 `C₁₀`-free subgraph of `Qₙ` with `n ≥ 6494827315204` has `edgeDensity G < 27 / 100`. -/
-theorem hypercube_c10_edge_density_lt_twenty_seven_hundredths {n : ℕ} (hn : 6494827315204 ≤ n)
+theorem hypercube_c10_edge_density_lt_27_percent {n : ℕ} (hn : 6494827315204 ≤ n)
     {G : SimpleGraph (QVert n)} [DecidableRel G.Adj] (hG : IsC10Free G) :
     edgeDensity G < (27 : ℝ) / 100 := by
   have h := hypercube_c10_edge_density_le_exact_const (by omega) hG
@@ -226,7 +226,7 @@ theorem hypercubeTuranDensity_c10_le :
   linarith
 
 /-- Strict upper bound `π_□(C₁₀) < 27 / 100 = 0.27`. -/
-theorem hypercubeTuranDensity_c10_lt_twenty_seven_hundredths :
+theorem hypercubeTuranDensity_c10_lt_27_percent :
     hypercubeTuranDensity (@IsC10Free) < (27 : ℝ) / 100 := by
   have h := hypercubeTuranDensity_c10_le
   linarith
