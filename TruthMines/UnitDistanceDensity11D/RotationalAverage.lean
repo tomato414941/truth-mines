@@ -224,7 +224,7 @@ theorem capPoly11_nonneg {c : ℝ} (_hc1 : -1 ≤ c) (hc2 : c ≤ 1) : 0 ≤ cap
   rw [← h1]
   exact hanti ⟨le_rfl, hc2⟩ ⟨hc2, le_rfl⟩ hc2
 
-private theorem sqrt_pow_ten {x : ℝ} (hx : 0 ≤ x) : Real.sqrt x ^ 10 = x ^ 5 := by
+private theorem sqrt_pow_10 {x : ℝ} (hx : 0 ≤ x) : Real.sqrt x ^ 10 = x ^ 5 := by
   have hsq : Real.sqrt x ^ 2 = x := Real.sq_sqrt hx
   calc Real.sqrt x ^ 10 = (Real.sqrt x ^ 2) ^ 5 := by ring
     _ = x ^ 5 := by rw [hsq]
@@ -262,7 +262,7 @@ private theorem lintegral_Icc_indicator_eq_intervalIntegral {a b : ℝ} (hab : a
     ← intervalIntegral.integral_of_le hab]
 
 /-- Volume of `Metric.closedBall (0 : Space11) 1` in terms of `V₁₀ = volume (Metric.ball (0 : Space10) 1)`. -/
-theorem volume_closedBall_eleven_one :
+theorem volume_closedBall_11_1 :
     volume (Metric.closedBall (0 : Space11) 1) =
       ENNReal.ofReal (512 / 693) * volume (Metric.ball (0 : Space10) 1) := by
   let T : Set (ℝ × Space10) := {tz | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1}
@@ -296,7 +296,7 @@ theorem volume_closedBall_eleven_one :
           linarith
       rw [heq, Measure.addHaar_closedBall volume (0 : Space10) (Real.sqrt_nonneg _)]
       have hrank : Module.finrank ℝ Space10 = 10 := by simp
-      rw [hrank, sqrt_pow_ten h1t]
+      rw [hrank, sqrt_pow_10 h1t]
       dsimp only [g, f]
       rw [Set.indicator_of_mem ht]
     · have ht2 : 1 < t ^ 2 := by
@@ -343,7 +343,7 @@ theorem volume_b11_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
       have hpos : 0 < ‖y‖ := norm_pos_iff.mpr hy0
       exact ⟨⟨hy1, hy0⟩, (le_div_iff₀ hpos).mpr hcy⟩
   rw [hcap_eq, measure_sdiff_null (measure_singleton 0), volume_b11Ball_eq,
-    volume_closedBall_eleven_one, ← mul_assoc]
+    volume_closedBall_11_1, ← mul_assoc]
   let T : Set (ℝ × Space10) :=
     {tz | tz.1 ^ 2 + ‖tz.2‖ ^ 2 ≤ 1 ∧ c * Real.sqrt (tz.1 ^ 2 + ‖tz.2‖ ^ 2) ≤ tz.1}
   have hT_meas : MeasurableSet T := by
@@ -403,7 +403,7 @@ theorem volume_b11_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
               exact ⟨by linarith, ht_pos.le⟩
           rw [heq, Measure.addHaar_closedBall volume (0 : Space10) (Real.sqrt_nonneg _)]
           have hrank : Module.finrank ℝ Space10 = 10 := by simp
-          rw [hrank, sqrt_pow_ten h1t]
+          rw [hrank, sqrt_pow_10 h1t]
           dsimp only [g0, f0, V10]
           rw [Set.indicator_of_mem hmem]
         · have hempty : Prod.mk t ⁻¹' T = ∅ := by
@@ -466,7 +466,7 @@ theorem volume_b11_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
               exact ⟨by linarith, by nlinarith [hmem.1]⟩
           rw [heq, Measure.addHaar_closedBall volume (0 : Space10) (Real.sqrt_nonneg _)]
           have hrank : Module.finrank ℝ Space10 = 10 := by simp
-          rw [hrank, sqrt_pow_ten hR2_nn]
+          rw [hrank, sqrt_pow_10 hR2_nn]
           dsimp only [gp, fp, R2, V10]
           rw [Set.indicator_of_mem hmem]
         · have hempty : Prod.mk t ⁻¹' T = ∅ := by
@@ -556,7 +556,7 @@ theorem volume_b11_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
               exact ⟨by linarith, hneg.trans ht_pos.le⟩
           rw [heq, Measure.addHaar_closedBall volume (0 : Space10) (Real.sqrt_nonneg _)]
           have hrank : Module.finrank ℝ Space10 = 10 := by simp
-          rw [hrank, sqrt_pow_ten h1t]
+          rw [hrank, sqrt_pow_10 h1t]
           dsimp only [gn, fn, V10]
           rw [Set.indicator_of_mem hmem, min_eq_right ht_pos.le]
           simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
@@ -619,7 +619,7 @@ theorem volume_b11_north_cap_eq {c : ℝ} (hc1 : -1 < c) (hc2 : c ≤ 1) :
           have hrank : Module.finrank ℝ Space10 = 10 := by simp
           rw [hrank]
           dsimp only [r_out, r_in]
-          rw [sqrt_pow_ten h1t, sqrt_pow_ten hkt_pos.le]
+          rw [sqrt_pow_10 h1t, sqrt_pow_10 hkt_pos.le]
           change ENNReal.ofReal ((1 - t ^ 2) ^ 5) * V10 - ENNReal.ofReal ((k * t ^ 2) ^ 5) * V10 = _
           rw [← ENNReal.sub_mul (fun _ _ => hV10_ne_top),
             ← ENNReal.ofReal_sub _ (pow_nonneg hkt_pos.le 5)]
