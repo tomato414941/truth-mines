@@ -25,8 +25,8 @@ filling. -/
 def MolsOrder134AtLeastSeven : Prop :=
   7 ≤ maxMOLS 134
 
-theorem molsOrder134AtLeastSeven_proved : MolsOrder134AtLeastSeven :=
-  seven_le_maxMOLS_134
+theorem molsOrder134AtLeast7_proved : MolsOrder134AtLeastSeven :=
+  maxMOLS_134_ge_7
 
 /-- **New lower bound `7 ≤ maxMOLS 190`** (`190 = 7 * 27 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via a `14 × 9` quadratic-character RDM over `ZMod 7 × GF(27)` with `GF(8)` hole
@@ -35,8 +35,8 @@ filling. -/
 def MolsOrder190AtLeastSeven : Prop :=
   7 ≤ maxMOLS 190
 
-theorem molsOrder190AtLeastSeven_proved : MolsOrder190AtLeastSeven :=
-  seven_le_maxMOLS_190
+theorem molsOrder190AtLeast7_proved : MolsOrder190AtLeastSeven :=
+  maxMOLS_190_ge_7
 
 /-- **New lower bound `7 ≤ maxMOLS 204`** (`204 = 7 * 29 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via a `14 × 9` quadratic-character RDM over `ZMod 7 × ZMod 29` with `GF(8)` hole
@@ -45,8 +45,8 @@ filling. -/
 def MolsOrder204AtLeastSeven : Prop :=
   7 ≤ maxMOLS 204
 
-theorem molsOrder204AtLeastSeven_proved : MolsOrder204AtLeastSeven :=
-  seven_le_maxMOLS_204
+theorem molsOrder204AtLeast7_proved : MolsOrder204AtLeastSeven :=
+  maxMOLS_204_ge_7
 
 /-- **New lower bound `7 ≤ maxMOLS 218`** (`218 = 7 * 31 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via a `14 × 9` quadratic-character RDM over `ZMod 7 × ZMod 31` with `GF(8)` hole
@@ -55,8 +55,8 @@ filling. -/
 def MolsOrder218AtLeastSeven : Prop :=
   7 ≤ maxMOLS 218
 
-theorem molsOrder218AtLeastSeven_proved : MolsOrder218AtLeastSeven :=
-  seven_le_maxMOLS_218
+theorem molsOrder218AtLeast7_proved : MolsOrder218AtLeastSeven :=
+  maxMOLS_218_ge_7
 
 /-- **New lower bound `8 ≤ maxMOLS 249`** (`249 = 8 * 31 + 1`, improving `7` in Miller et al. 2024
 and Rosin 2026) via a `16 × 10` Bose–Bush quadratic-character RDM over `GF(2)^3 × ZMod 31` with
@@ -65,8 +65,8 @@ and Rosin 2026) via a `16 × 10` Bose–Bush quadratic-character RDM over `GF(2)
 def MolsOrder249AtLeastEight : Prop :=
   8 ≤ maxMOLS 249
 
-theorem molsOrder249AtLeastEight_proved : MolsOrder249AtLeastEight :=
-  eight_le_maxMOLS_249
+theorem molsOrder249AtLeast8_proved : MolsOrder249AtLeastEight :=
+  maxMOLS_249_ge_8
 
 /-- **New lower bound `7 ≤ maxMOLS 260`** (`260 = 7 * 37 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via a `14 × 9` quadratic-character RDM over `ZMod 7 × ZMod 37` with `GF(8)` hole
@@ -75,8 +75,8 @@ filling. -/
 def MolsOrder260AtLeastSeven : Prop :=
   7 ≤ maxMOLS 260
 
-theorem molsOrder260AtLeastSeven_proved : MolsOrder260AtLeastSeven :=
-  seven_le_maxMOLS_260
+theorem molsOrder260AtLeast7_proved : MolsOrder260AtLeastSeven :=
+  maxMOLS_260_ge_7
 
 /-- **New lower bound `7 ≤ maxMOLS 330`** (`330 = 7 * 47 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via a `14 × 9` quadratic-character RDM over `ZMod 7 × ZMod 47` with `GF(8)` hole
@@ -85,8 +85,8 @@ filling. -/
 def MolsOrder330AtLeastSeven : Prop :=
   7 ≤ maxMOLS 330
 
-theorem molsOrder330AtLeastSeven_proved : MolsOrder330AtLeastSeven :=
-  seven_le_maxMOLS_330
+theorem molsOrder330AtLeast7_proved : MolsOrder330AtLeastSeven :=
+  maxMOLS_330_ge_7
 
 /-- **New lower bound `8 ≤ maxMOLS 345`** (`345 = 8 * 43 + 1`, improving `7` in Miller et al. 2024
 and Rosin 2026) via a `16 × 10` Bose–Bush quadratic-character RDM over `GF(2)^3 × ZMod 43` with
@@ -95,8 +95,8 @@ and Rosin 2026) via a `16 × 10` Bose–Bush quadratic-character RDM over `GF(2)
 def MolsOrder345AtLeastEight : Prop :=
   8 ≤ maxMOLS 345
 
-theorem molsOrder345AtLeastEight_proved : MolsOrder345AtLeastEight :=
-  eight_le_maxMOLS_345
+theorem molsOrder345AtLeast8_proved : MolsOrder345AtLeastEight :=
+  maxMOLS_345_ge_8
 
 /-- **New lower bound `7 ≤ maxMOLS 478`** (`478 = 53 * 9 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via Wilson's one-spike truncated transversal design combining `OA(81, 9, 10)`,
@@ -105,8 +105,8 @@ and Rosin 2026) via Wilson's one-spike truncated transversal design combining `O
 def MolsOrder478AtLeastSeven : Prop :=
   7 ≤ maxMOLS 478
 
-theorem molsOrder478AtLeastSeven_proved : MolsOrder478AtLeastSeven :=
-  seven_le_maxMOLS_478
+theorem molsOrder478AtLeast7_proved : MolsOrder478AtLeastSeven :=
+  maxMOLS_478_ge_7
 
 /-- **New lower bound `7 ≤ maxMOLS 498`** (`498 = 7 * 71 + 1`, improving `6` in Miller et al. 2024
 and Rosin 2026) via a `14 × 9` quadratic-character RDM over `ZMod 7 × ZMod 71` with `GF(8)` hole
@@ -115,8 +115,8 @@ filling. -/
 def MolsOrder498AtLeastSeven : Prop :=
   7 ≤ maxMOLS 498
 
-theorem molsOrder498AtLeastSeven_proved : MolsOrder498AtLeastSeven :=
-  seven_le_maxMOLS_498
+theorem molsOrder498AtLeast7_proved : MolsOrder498AtLeastSeven :=
+  maxMOLS_498_ge_7
 
 /-! ## Settled Structural Obstruction Theorem -/
 

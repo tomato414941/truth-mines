@@ -5,7 +5,7 @@ import TruthMines.BinaryQFanoAlphaBounds.Questions
 # Sharp section bounds and the maximum intersection of the α-points
 
 The only external hypothesis is the finite assertion `AnchoredStars.StarBounds`.
-If a design has more than fifteen α-points, take a hyperplane maximizing
+If a design has more than 15 α-points, take a hyperplane maximizing
 their number. Its α-points must span it, since otherwise one could add
 another α-point and still fit in a hyperplane. This makes the sharper
 spanning bound available for the Griesmer argument.
@@ -15,8 +15,8 @@ namespace TruthMines.BinaryQFanoAlphaBounds
 
 open Classical AnchoredStars
 
-theorem no_sixteen_beta_flats_of_starBounds (cert : StarBounds) :
-    ¬ HyperplaneSectionSixteenBetaFlatsExistenceQuestion := by
+theorem no_16_beta_flats_of_starBounds (cert : StarBounds) :
+    ¬ HyperplaneSection16BetaFlatsExistenceQuestion := by
   rintro ⟨K, h⟩
   have := (sharp_section_bound cert K).1
   omega
@@ -48,12 +48,12 @@ private theorem more_alpha_in_another_hyperplane (H : Submodule (ZMod 2) V)
     apply lt_top_iff_ne_top.mpr
     intro he
     change F.map H.subtype ⊔ L = ⊤ at he
-    rw [he, finrank_top, 𝒟.dim_eq_seven] at h
+    rw [he, finrank_top, 𝒟.dim_eq_7] at h
     omega
   obtain ⟨f, hf, hker⟩ := W.exists_le_ker_of_lt_top hW
   refine ⟨LinearMap.ker f, ?_, Finset.card_lt_card ⟨?_, ?_⟩⟩
   · have := Module.Dual.finrank_ker_add_one_of_ne_zero hf
-    rw [𝒟.dim_eq_seven] at this
+    rw [𝒟.dim_eq_7] at this
     omega
   · intro x hx
     obtain ⟨hxα, hxH⟩ := Finset.mem_filter.mp hx
@@ -66,7 +66,7 @@ private theorem more_alpha_in_another_hyperplane (H : Submodule (ZMod 2) V)
     exact hpH (Finset.mem_filter.mp (hsub
       (Finset.mem_filter.mpr ⟨hp, hker (Submodule.mem_sup_right hpL)⟩))).2
 
-/-- Above fifteen α-points globally, every hyperplane contains at most eleven. -/
+/-- If there are more than 15 α-points globally, each hyperplane contains at most 11. -/
 theorem alpha_inter_bound_of_large (cert : StarBounds) (hlarge : 15 < (alphaPoints 𝒟).card)
     (J : Submodule (ZMod 2) V) (hJ : Module.finrank (ZMod 2) J = 6) :
     ((alphaPoints 𝒟).filter (· ∈ J)).card ≤ 11 := by
@@ -115,7 +115,7 @@ theorem global_bounds_of_starBounds (cert : StarBounds) :
   · have hsub : alphaPoints 𝒟 ⊆ Finset.univ.erase 0 := Finset.filter_subset _ _
     have ht := Finset.card_sdiff_add_card_eq_card hsub
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ,
-      card_eq_two_pow_finrank V, 𝒟.dim_eq_seven] at ht
+      card_eq_two_pow_finrank V, 𝒟.dim_eq_7] at ht
     exact ⟨hlocal, by unfold nonAlphaPoints; omega, by omega, hnonbeta, hbeta⟩
 
 end TruthMines.BinaryQFanoAlphaBounds

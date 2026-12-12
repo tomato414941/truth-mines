@@ -46,6 +46,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: tools/verifier-requirements.txt
 
       - name: Resolve target ref and base commit
         id: resolve
@@ -122,6 +124,7 @@ jobs:
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
           flags = {
               "has_acmr": bool(acmr_paths),
+              "install_verifier_deps": any(p.startswith("experiments/") or p == "tools/verifier-requirements.txt" for p in acmr_paths),
               "run_tools_tests": any(p.startswith("tools/") for p in all_paths),
               # frontier/notes/*.md is already checked by audit_curated.py --strict inside check_submission.py.
               "run_frontier_tests": any(p.startswith("frontier/") and not (p.startswith("frontier/notes/") and p.endswith(".md")) for p in all_paths),
@@ -146,6 +149,11 @@ jobs:
           args=(--base "$BASE_SHA")
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
+
+      - name: Install Python verifier dependencies
+        if: steps.classify.outputs.install_verifier_deps == 'true'
+        run: |
+          python3 -m pip install --no-deps --only-binary=:all: --disable-pip-version-check -r tools/verifier-requirements.txt
 
       - name: Run submission gate on changed files
         if: steps.classify.outputs.has_acmr == 'true'

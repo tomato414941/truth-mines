@@ -17,13 +17,13 @@ namespace TruthMines.UnitDistanceDensity16D
 /-- Certified global dual parameters for `m₁(ℝ¹⁶) ≤ 111 / 5000000 = 0.0000222`. -/
 def cert16DGlobal : GlobalCert16D where
   bBoundNum := 22200000
-  cSixteen := ⟨false, 1324288857569⟩
-  cFourteen := ⟨true, 2579441190159⟩
-  cTwelve := ⟨false, 3284834175678⟩
-  cTen := ⟨true, 1624760833470⟩
-  cEight := ⟨false, 659543956485⟩
-  cSix := ⟨true, 74254248248⟩
-  cFour := ⟨false, 9767091661⟩
+  c16 := ⟨false, 1324288857569⟩
+  c14 := ⟨true, 2579441190159⟩
+  c12 := ⟨false, 3284834175678⟩
+  c10 := ⟨true, 1624760833470⟩
+  c8 := ⟨false, 659543956485⟩
+  c6 := ⟨true, 74254248248⟩
+  c4 := ⟨false, 9767091661⟩
   cBesselTwo := ⟨false, 0⟩
   zZeroScaled := 1885416
   mQuadUb := 800486621010
@@ -504,32 +504,32 @@ def fastMidpointFromUnit (cert : GlobalCert16D) (t0Num hNum tLoNum sLo : Nat)
     forceSInt om8Val fun om8v => forceSInt om10Val fun om10v =>
     forceSInt om12Val fun om12v => forceSInt om14Val fun om14v =>
     let cJ2Scaled := sMulNat cert.cBesselTwo 2
-    let cFourScaled := sMulNat cert.cFour 2
-    let cSixScaled := sMulNat cert.cSix 2
-    let cEightScaled := sMulNat cert.cEight 2
-    let cTenScaled := sMulNat cert.cTen 2
-    let cTwelveScaled := sMulNat cert.cTwelve 2
-    let cFourteenScaled := sMulNat cert.cFourteen 2
+    let c4Scaled := sMulNat cert.c4 2
+    let c6Scaled := sMulNat cert.c6 2
+    let c8Scaled := sMulNat cert.c8 2
+    let c10Scaled := sMulNat cert.c10 2
+    let c12Scaled := sMulNat cert.c12 2
+    let c14Scaled := sMulNat cert.c14 2
     forceSInt (sAdd (sOfNat (Nat.mul cert.zZeroScaled B_LO))
                 (sAdd (sMul cJ2Scaled j2v)
-                  (sAdd (sMul cFourScaled om4v)
-                    (sAdd (sMul cSixScaled om6v)
-                      (sAdd (sMul cEightScaled om8v)
-                        (sAdd (sMul cTenScaled om10v)
-                          (sAdd (sMul cTwelveScaled om12v) (sMul cFourteenScaled om14v)))))))) fun gInit =>
+                  (sAdd (sMul c4Scaled om4v)
+                    (sAdd (sMul c6Scaled om6v)
+                      (sAdd (sMul c8Scaled om8v)
+                        (sAdd (sMul c10Scaled om10v)
+                          (sAdd (sMul c12Scaled om12v) (sMul c14Scaled om14v)))))))) fun gInit =>
     let tj1 := sTdivNat (sMulNat j1v t0Num) T_GRID
     let lJ2 := sAdd tj1 (sNeg (sMulNat j2v 2))
     forceSInt (sAdd (sMul cJ2Scaled lJ2)
-                (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2v)
-                  (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4v (sNeg om6v)))
-                    (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6v (sNeg om8v)))
-                      (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8v (sNeg om10v)))
-                        (sAdd (sMul (sMulNat cTwelveScaled 10) (sAdd om10v (sNeg om12v)))
-                              (sMul (sMulNat cFourteenScaled 12) (sAdd om12v (sNeg om14v))))))))) fun lInit =>
+                (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2v)
+                  (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4v (sNeg om6v)))
+                    (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6v (sNeg om8v)))
+                      (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8v (sNeg om10v)))
+                        (sAdd (sMul (sMulNat c12Scaled 10) (sAdd om10v (sNeg om12v)))
+                              (sMul (sMulNat c14Scaled 12) (sAdd om12v (sNeg om14v))))))))) fun lInit =>
     let j2Curv := if Nat.ble (Nat.mul 4 T_GRID) tLoNum then cdivNat (Nat.mul 5 cJ2Scaled.mag) (Nat.mul 8 sLo) else cdivNat cJ2Scaled.mag 2
-    let om4Curv := if Nat.ble (Nat.mul 4 T_GRID) tLoNum then cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID))) (Nat.mul sLo (Nat.mul tLoNum tLoNum)) else cdivNat cFourScaled.mag 8
-    forceNat (Nat.add j2Curv (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0 else Nat.add (cdivNat cSixScaled.mag 4) (Nat.add (cdivNat cEightScaled.mag 4) (Nat.add (cdivNat cTenScaled.mag 4) (Nat.add (cdivNat cTwelveScaled.mag 4) (cdivNat cFourteenScaled.mag 4)))))) fun initConst =>
-    forceNat (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then Nat.add (Nat.mul 2 cSixScaled.mag) (Nat.add cEightScaled.mag (Nat.add cTenScaled.mag (Nat.add cTwelveScaled.mag (Nat.mul 2 cFourteenScaled.mag)))) else 0) fun initDecay =>
+    let om4Curv := if Nat.ble (Nat.mul 4 T_GRID) tLoNum then cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID))) (Nat.mul sLo (Nat.mul tLoNum tLoNum)) else cdivNat c4Scaled.mag 8
+    forceNat (Nat.add j2Curv (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0 else Nat.add (cdivNat c6Scaled.mag 4) (Nat.add (cdivNat c8Scaled.mag 4) (Nat.add (cdivNat c10Scaled.mag 4) (Nat.add (cdivNat c12Scaled.mag 4) (cdivNat c14Scaled.mag 4)))))) fun initConst =>
+    forceNat (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then Nat.add (Nat.mul 2 c6Scaled.mag) (Nat.add c8Scaled.mag (Nat.add c10Scaled.mag (Nat.add c12Scaled.mag (Nat.mul 2 c14Scaled.mag)))) else 0) fun initDecay =>
     fastMidpointPostAccum cert t0Num hNum tLoNum om4Curv
       (fastAccum t0Num tLoNum cert.rads gInit lInit initConst initDecay)
 
@@ -538,50 +538,50 @@ private def refMidpointFromUnit (cert : GlobalCert16D) (t0Num hNum tLoNum sLo : 
   let (uOk, j1Val, j2Val, om4Val, om6Val, om8Val, om10Val, om12Val, om14Val) := uRes
   if !uOk then false else
   let cJ2Scaled := sMulNat cert.cBesselTwo 2
-  let cFourScaled := sMulNat cert.cFour 2
-  let cSixScaled := sMulNat cert.cSix 2
-  let cEightScaled := sMulNat cert.cEight 2
-  let cTenScaled := sMulNat cert.cTen 2
-  let cTwelveScaled := sMulNat cert.cTwelve 2
-  let cFourteenScaled := sMulNat cert.cFourteen 2
+  let c4Scaled := sMulNat cert.c4 2
+  let c6Scaled := sMulNat cert.c6 2
+  let c8Scaled := sMulNat cert.c8 2
+  let c10Scaled := sMulNat cert.c10 2
+  let c12Scaled := sMulNat cert.c12 2
+  let c14Scaled := sMulNat cert.c14 2
   let gInit := sAdd (sOfNat (Nat.mul cert.zZeroScaled B_LO))
                  (sAdd (sMul cJ2Scaled j2Val)
-                   (sAdd (sMul cFourScaled om4Val)
-                     (sAdd (sMul cSixScaled om6Val)
-                       (sAdd (sMul cEightScaled om8Val)
-                         (sAdd (sMul cTenScaled om10Val)
-                           (sAdd (sMul cTwelveScaled om12Val) (sMul cFourteenScaled om14Val)))))))
+                   (sAdd (sMul c4Scaled om4Val)
+                     (sAdd (sMul c6Scaled om6Val)
+                       (sAdd (sMul c8Scaled om8Val)
+                         (sAdd (sMul c10Scaled om10Val)
+                           (sAdd (sMul c12Scaled om12Val) (sMul c14Scaled om14Val)))))))
   let tj1 := sTdivNat (sMulNat j1Val t0Num) T_GRID
   let lJ2 := sAdd tj1 (sNeg (sMulNat j2Val 2))
   let lInit := sAdd (sMul cJ2Scaled lJ2)
-                 (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-                   (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4Val (sNeg om6Val)))
-                     (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6Val (sNeg om8Val)))
-                       (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8Val (sNeg om10Val)))
-                         (sAdd (sMul (sMulNat cTwelveScaled 10) (sAdd om10Val (sNeg om12Val)))
-                               (sMul (sMulNat cFourteenScaled 12) (sAdd om12Val (sNeg om14Val))))))))
+                 (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+                   (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4Val (sNeg om6Val)))
+                     (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6Val (sNeg om8Val)))
+                       (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8Val (sNeg om10Val)))
+                         (sAdd (sMul (sMulNat c12Scaled 10) (sAdd om10Val (sNeg om12Val)))
+                               (sMul (sMulNat c14Scaled 12) (sAdd om12Val (sNeg om14Val))))))))
   let j2Curv :=
     if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
       cdivNat (Nat.mul 5 cJ2Scaled.mag) (Nat.mul 8 sLo)
     else cdivNat cJ2Scaled.mag 2
   let om4Curv :=
     if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-      cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+      cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
               (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-    else cdivNat cFourScaled.mag 8
+    else cdivNat c4Scaled.mag 8
   let initConst :=
     Nat.add j2Curv
       (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0
-       else Nat.add (cdivNat cSixScaled.mag 4)
-              (Nat.add (cdivNat cEightScaled.mag 4)
-                (Nat.add (cdivNat cTenScaled.mag 4)
-                  (Nat.add (cdivNat cTwelveScaled.mag 4) (cdivNat cFourteenScaled.mag 4)))))
+       else Nat.add (cdivNat c6Scaled.mag 4)
+              (Nat.add (cdivNat c8Scaled.mag 4)
+                (Nat.add (cdivNat c10Scaled.mag 4)
+                  (Nat.add (cdivNat c12Scaled.mag 4) (cdivNat c14Scaled.mag 4)))))
   let initDecay :=
     if Nat.ble (Nat.mul 16 T_GRID) tLoNum then
-      Nat.add (Nat.mul 2 cSixScaled.mag)
-        (Nat.add cEightScaled.mag
-          (Nat.add cTenScaled.mag
-            (Nat.add cTwelveScaled.mag (Nat.mul 2 cFourteenScaled.mag))))
+      Nat.add (Nat.mul 2 c6Scaled.mag)
+        (Nat.add c8Scaled.mag
+          (Nat.add c10Scaled.mag
+            (Nat.add c12Scaled.mag (Nat.mul 2 c14Scaled.mag))))
     else 0
   refMidpointPostAccum cert t0Num hNum tLoNum om4Curv
     (accumRadiiMidpoint16D t0Num tLoNum cert.rads gInit lInit initConst initDecay)

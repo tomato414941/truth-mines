@@ -15,6 +15,12 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity16D
 
+open TruthMines.UnitDistanceDensity10D
+  (omega6 omega8 omega4_eq_sphericalOmega besselJ_zero_eq_sphericalOmega
+   omega6_eq_sphericalOmega omega8_eq_sphericalOmega omega10 omega10_eq_sphericalOmega)
+open TruthMines.UnitDistanceDensity12D (omega12 omega12_eq_sphericalOmega)
+open TruthMines.UnitDistanceDensity14D (omega14 omega14_eq_sphericalOmega)
+
 noncomputable section
 
 open scoped ComplexConjugate ENNReal TruthMines.Core.EuclideanPeriodization

@@ -66,76 +66,76 @@ private theorem frontTripleTriangleSixProfilesOk :
     (85 + 85 + 85 + 317 - (557 - 1)) = true
   decide
 
-private def frontTripleTriangleSixRepsPartA : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩]
+private def frontTripleTriangleSixRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩]
 
-private def frontTripleTriangleSixRepsPartB : List RawPat := [⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩]
+private def frontTripleTriangleSixRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩]
 
-private def frontTripleTriangleSixRepsPartC : List RawPat := [⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩]
+private def frontTripleTriangleSixRepsPart3 : List RawPat := [⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩]
 
-private def frontTripleTriangleSixRepsPartD : List RawPat := [⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩]
+private def frontTripleTriangleSixRepsPart4 : List RawPat := [⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩]
 
-private def frontTripleTriangleSixRepsPartE : List RawPat := [⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩]
+private def frontTripleTriangleSixRepsPart5 : List RawPat := [⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩]
 
-private def frontTripleTriangleSixRepsPartF : List RawPat := [⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩]
+private def frontTripleTriangleSixRepsPart6 : List RawPat := [⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩]
 
-private def frontTripleTriangleSixRepsPartG : List RawPat := [⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩]
+private def frontTripleTriangleSixRepsPart7 : List RawPat := [⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩]
 
-private def frontTripleTriangleSixRepsPartH : List RawPat := [⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩]
+private def frontTripleTriangleSixRepsPart8 : List RawPat := [⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩]
 
-private def frontTripleTriangleSixRepsPartI : List RawPat := [⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+private def frontTripleTriangleSixRepsPart9 : List RawPat := [⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartAOk :
+private theorem frontTripleTriangleSixOrbitsPart1Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartA = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart1 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartBOk :
+private theorem frontTripleTriangleSixOrbitsPart2Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartB = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart2 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartCOk :
+private theorem frontTripleTriangleSixOrbitsPart3Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartC = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart3 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartDOk :
+private theorem frontTripleTriangleSixOrbitsPart4Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartD = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart4 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartEOk :
+private theorem frontTripleTriangleSixOrbitsPart5Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartE = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart5 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartFOk :
+private theorem frontTripleTriangleSixOrbitsPart6Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartF = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart6 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartGOk :
+private theorem frontTripleTriangleSixOrbitsPart7Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartG = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart7 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartHOk :
+private theorem frontTripleTriangleSixOrbitsPart8Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartH = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart8 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem frontTripleTriangleSixOrbitsPartIOk :
+private theorem frontTripleTriangleSixOrbitsPart9Ok :
     checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
-      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPartI = true := by
+      frontTripleTriangleSixCols allRawVps frontTripleTriangleSixRepsPart9 = true := by
   decide
 
 private theorem frontTripleTriangleSixOrbitsOk :
@@ -143,9 +143,9 @@ private theorem frontTripleTriangleSixOrbitsOk :
       frontTripleTriangleSixCert.cols allRawVps frontTripleTriangleSixCert.reps = true := by
   change checkOrbitsFast (557 - 3) frontTripleTriangleSixSPos frontTripleTriangleSixSNeg frontTripleTriangleSixCaps frontTripleTriangleSixSqs
     frontTripleTriangleSixCols allRawVps frontTripleTriangleSixReps = true
-  have hSplit : frontTripleTriangleSixReps = ((((((((frontTripleTriangleSixRepsPartA ++ frontTripleTriangleSixRepsPartB) ++ frontTripleTriangleSixRepsPartC) ++ frontTripleTriangleSixRepsPartD) ++ frontTripleTriangleSixRepsPartE) ++ frontTripleTriangleSixRepsPartF) ++ frontTripleTriangleSixRepsPartG) ++ frontTripleTriangleSixRepsPartH) ++ frontTripleTriangleSixRepsPartI) := rfl
+  have hSplit : frontTripleTriangleSixReps = ((((((((frontTripleTriangleSixRepsPart1 ++ frontTripleTriangleSixRepsPart2) ++ frontTripleTriangleSixRepsPart3) ++ frontTripleTriangleSixRepsPart4) ++ frontTripleTriangleSixRepsPart5) ++ frontTripleTriangleSixRepsPart6) ++ frontTripleTriangleSixRepsPart7) ++ frontTripleTriangleSixRepsPart8) ++ frontTripleTriangleSixRepsPart9) := rfl
   rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append frontTripleTriangleSixOrbitsPartAOk frontTripleTriangleSixOrbitsPartBOk) frontTripleTriangleSixOrbitsPartCOk) frontTripleTriangleSixOrbitsPartDOk) frontTripleTriangleSixOrbitsPartEOk) frontTripleTriangleSixOrbitsPartFOk) frontTripleTriangleSixOrbitsPartGOk) frontTripleTriangleSixOrbitsPartHOk) frontTripleTriangleSixOrbitsPartIOk)
+  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append frontTripleTriangleSixOrbitsPart1Ok frontTripleTriangleSixOrbitsPart2Ok) frontTripleTriangleSixOrbitsPart3Ok) frontTripleTriangleSixOrbitsPart4Ok) frontTripleTriangleSixOrbitsPart5Ok) frontTripleTriangleSixOrbitsPart6Ok) frontTripleTriangleSixOrbitsPart7Ok) frontTripleTriangleSixOrbitsPart8Ok) frontTripleTriangleSixOrbitsPart9Ok)
 
 set_option maxHeartbeats 1200000 in
 private theorem frontTripleTriangleSixWitnessOk :
@@ -167,20 +167,20 @@ theorem ramsey_three_triangles_six_clique_frontier (hFront : FrontierRamseyHypot
     85 85 85 317 (Or.inr ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩)
     frontTripleTriangleSixMetaOk frontTripleTriangleSixProfilesOk frontTripleTriangleSixOrbitsOk frontTripleTriangleSixWitnessOk
   · intro col; fin_cases col
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hFront.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hFront.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hFront.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_five_survey hFront.threeColorThreeThreeFive (ramsey_triple_triangle_four_survey hFront.threeColorThreeThreeFour (ramseyUpperBound_mono_order (by decide : 60 ≤ 62) hFront.fourColorAllTriangles)))
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hFront.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hFront.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hFront.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_five_survey hFront.threeColor3_3_5 (ramsey_triple_triangle_four_survey hFront.threeColor3_3_4 (ramseyUpperBound_mono_order (by decide : 60 ≤ 62) hFront.fourColorAllTriangles)))
   · intro j; fin_cases j
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), none, (some 1)] (by decide) hFront.twoColorThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, none, (some 1)] (by decide) hFront.twoColorThreeSix
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), none, (some 1)] (by decide) hFront.twoColor3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, none, (some 1)] (by decide) hFront.twoColor3_6
     · exact ramseyUpperBound_of_colorCollapse ![none, none, none, (some 0)] (by decide) (ramseyUpperBound_mono_order (by decide : 6 ≤ 6) (ramseyUpperBound_single_color 6))
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hFront.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) hFront.twoColorThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hFront.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_four_survey hFront.threeColorThreeThreeFour (ramseyUpperBound_mono_order (by decide : 60 ≤ 62) hFront.fourColorAllTriangles))
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hFront.threeColorThreeThreeSix
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hFront.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) hFront.twoColor3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hFront.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_four_survey hFront.threeColor3_3_4 (ramseyUpperBound_mono_order (by decide : 60 ≤ 62) hFront.fourColorAllTriangles))
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hFront.threeColor3_3_6
     · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) ramsey_triangle_five_clique
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hFront.threeColorThreeThreeFour
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hFront.threeColor3_3_4
 
 end TruthMines.MulticolorRamsey

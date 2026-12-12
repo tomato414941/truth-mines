@@ -9,7 +9,7 @@ $$\mathrm{DDC} = \sup \left\{ \sum_{s \in S} \frac{1}{s} \;\middle|\; S \subsete
 * **Lower bound (`distinctDistanceConstant_gt_beam_bound`)**. A 2,000-element positive Sidon set and its infinite doubling completion give
   $$2.161543284 = \frac{2161543284}{10^9} < \mathrm{DDC} \le 2.189998999999.$$
   This raises the lower endpoint in the introduction to Riblet and Schehr (2026) by $0.000043184$.
-* **Upper bound (`distinctDistanceConstant_lt_two_hundred_nineteen_div_hundred`, `distinctDistanceConstant_le_certified_bound`)**:
+* **Upper bound (`distinctDistanceConstant_lt_219_div_100`, `distinctDistanceConstant_le_certified_bound`)**:
   $$\mathrm{DDC} \le \frac{2189998999999}{10^{12}} < \frac{219}{100} = 2.19,$$
   improving E. Levine (1961, $< 2.37366$), G. S. Yovanof and H. Taylor (*Comput. Math. Appl.* 39, 2000, pp. 37–42, $< 2.24732646$), and R. Riblet and T. Schehr ([Theorem 5.1](https://doi.org/10.1007/s10474-026-01604-z), $\le 2.247307$) by more than $0.0573$, closing $66.79\%$ of the open gap $(2.1615001, 2.247307]$.
 * **Universal summability and finite-supremum equivalence (`summable_and_sidonReciprocalSum_le`, `distinctDistanceConstant_eq_sSup_finset`)**:
@@ -67,7 +67,7 @@ Run `lake build TruthMines.SidonDistinctDistanceConstant.Questions` to check the
 * `LindstromDifferenceBound.lean`: `master_lindstrom_span_bound`, `lindstromLower`, `shifted_lindstromLower_le_elemAt`, and `odd_order_reciprocal_sum_Ico_le`.
 * `CertificateChecker.lean`: Mathlib-free first-order `CertTree` and `BitTrie` verifiers, precomputed Lindström/tail tables, and `130`-element Kleinwaks prefix `rfl` certificates.
 * `BranchAndBoundSoundness.lean`: soundness of `checkLindList`, `checkTailList`, and `verifyCompactTree` (`finsetReciprocalSum_le_of_verifyCompactTree`).
-* `PrefixThirtyOneSubtrees.lean`, `AlternativePrefixSubtrees.lean`, and `UpperBoundCertificate.lean`: Mathlib-free $2,521$-node ($1,261$-leaf) witness certificate tree `sidonUpperCertTree` decomposed into $22$ compositional subtrees and verified in pure kernel via `sidonUpperCertTree_valid`.
+* `Prefix31Subtrees.lean`, `AlternativePrefixSubtrees.lean`, and `UpperBoundCertificate.lean`: Mathlib-free $2,521$-node ($1,261$-leaf) witness certificate tree `sidonUpperCertTree` decomposed into $22$ compositional subtrees and verified in pure kernel via `sidonUpperCertTree_valid`.
 * `DoublingCompletionAndLowerBound.lean`: `isPositiveSidonSet_doublingCompletion`, `BitTrie` pigeonhole soundness (`isPositiveSidonFinset_of_checkPositiveSidonTrie`), and `finsetReciprocalSum_kleinwaksInitialFinset_gt`.
 * `BinaryWeight.lean` and `SidonSquare.lean` prove the soundness of the binary weight test for all unordered pair sums.
 * `ReciprocalWitness.lean` gives the explicit 2,000 terms and kernel computations. `ReciprocalLowerBound.lean` proves the finite bounds, the exact gain from doubling, and the bound on the supremum.

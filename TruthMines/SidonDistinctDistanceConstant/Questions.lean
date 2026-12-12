@@ -45,9 +45,9 @@ def DistinctDistanceConstantSubTwoPointOneNine : Prop :=
   distinctDistanceConstant < (219 : ℝ) / 100
 
 /-- Proof of `DistinctDistanceConstantSubTwoPointOneNine`. -/
-theorem distinctDistanceConstantSubTwoPointOneNine_proved :
+theorem distinctDistanceConstantSub2_19_proved :
     DistinctDistanceConstantSubTwoPointOneNine :=
-  distinctDistanceConstant_lt_two_hundred_nineteen_div_hundred
+  distinctDistanceConstant_lt_219_div_100
 
 /-- **Two-Sided Certified Enclosure for the Distinct Distance Constant**:
 The supremum of reciprocal sums of positive Sidon sets satisfies

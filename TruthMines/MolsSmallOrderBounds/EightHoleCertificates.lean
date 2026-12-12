@@ -68,7 +68,7 @@ lemma holeGF9_zero (c : Fin 10) : holeGF9.entry (0, 0) c = 0 := by
 
 /-! ## Order `n = 249 = 8 * 31 + 1` -/
 
-section OrderTwoFortyNine
+section Order249
 
 private instance primeFact31_h8 : Fact (Nat.Prime 31) := ⟨by decide +kernel⟩
 
@@ -325,17 +325,17 @@ private lemma seed249_ok : checkQuadSeed coarseH249 fineY249 chi249 = true := by
   decide +kernel
 
 /-- New world-record lower bound `8 ≤ maxMOLS 249` (improving `7` in Miller et al. 2024 and Rosin 2026). -/
-theorem eight_le_maxMOLS_249 : 8 ≤ maxMOLS 249 :=
+theorem maxMOLS_249_ge_8 : 8 ≤ maxMOLS 249 :=
   le_maxMOLS_of_primeQuadSeed (h := 8) (q := 31) (s := 15) (k := 8)
     (by decide) (by decide) (by decide)
     gf8Equiv sq249 chi249 rfl sq249_nz sq249_inj sq249_chi
     coarseH249 fineY249 seed249_ok holeGF9 (0, 0) holeGF9_zero
 
-end OrderTwoFortyNine
+end Order249
 
 /-! ## Order `n = 345 = 8 * 43 + 1` -/
 
-section OrderThreeFortyFive
+section Order345
 
 private instance primeFact43_h8 : Fact (Nat.Prime 43) := ⟨by decide +kernel⟩
 
@@ -646,12 +646,12 @@ private lemma seed345_ok : checkQuadSeed coarseH345 fineY345 chi345 = true := by
   decide +kernel
 
 /-- New world-record lower bound `8 ≤ maxMOLS 345` (improving `7` in Miller et al. 2024 and Rosin 2026). -/
-theorem eight_le_maxMOLS_345 : 8 ≤ maxMOLS 345 :=
+theorem maxMOLS_345_ge_8 : 8 ≤ maxMOLS 345 :=
   le_maxMOLS_of_primeQuadSeed (h := 8) (q := 43) (s := 21) (k := 8)
     (by decide) (by decide) (by decide)
     gf8Equiv sq345 chi345 rfl sq345_nz sq345_inj sq345_chi
     coarseH345 fineY345 seed345_ok holeGF9 (0, 0) holeGF9_zero
 
-end OrderThreeFortyFive
+end Order345
 
 end TruthMines.MolsSmallOrderBounds

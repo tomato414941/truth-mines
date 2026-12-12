@@ -2,7 +2,7 @@ import Mathlib.Tactic.Ring
 import TruthMines.MolsSmallOrderBounds.SignedDevelopment
 
 /-!
-# Eighteen columns from a five-bit vector space
+# 18 columns from a 5-bit vector space
 
 Use polynomial coordinates modulo `X^5 + X^2 + 1`. Column `i` assigns a row `r`
 the high four bits of `x i * r` and the low bit of `b i * r`. For different
@@ -10,7 +10,7 @@ slopes `x i` and `x j` only one nonzero row difference can cause a collision
 in the high bits. A single bit test at that difference certifies separation.
 
 The kernel checks the property used of polynomial multiplication directly,
-without needing a field instance for the five-bit space.
+without needing a field instance for the 5-bit space.
 -/
 
 set_option autoImplicit false
@@ -111,7 +111,7 @@ def checkPairs (accepts : Fin 18 → Fin 18 → Bool) (a : Fin 18 → ZMod q) : 
         (accepts j i && decide ((a j ^ 2 - a i ^ 2) ^ (q / 2) = 1))
       else true
 
-private instance primeSeventeen : Fact (Nat.Prime 17) := ⟨by decide⟩
+private instance prime17 : Fact (Nat.Prime 17) := ⟨by decide⟩
 
 noncomputable def hole : OrthogonalArray (ZMod 17 × ZMod 17) 17 18 :=
   fieldProjectiveOA (E := ZMod 17) (Equiv.refl (Fin 17)) (fun s : Fin 16 => (s.succ : Fin 17))

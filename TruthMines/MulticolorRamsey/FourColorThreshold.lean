@@ -69,68 +69,68 @@ private theorem fourColorThresholdProfilesOk :
     (76 + 76 + 153 + 153 - (429 - 1)) = true
   decide
 
-private def fourColorThresholdRepsPartA : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩]
+private def fourColorThresholdRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 2, 2⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 2, 2, 2⟩, ⟨0, 0, 0, 2, 2, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩, ⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 1, 2⟩]
 
-private def fourColorThresholdRepsPartB : List RawPat := [⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩]
+private def fourColorThresholdRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 2, 2⟩, ⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 2⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩, ⟨0, 0, 1, 2, 2, 2⟩, ⟨0, 0, 1, 2, 2, 3⟩]
 
-private def fourColorThresholdRepsPartC : List RawPat := [⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩]
+private def fourColorThresholdRepsPart3 : List RawPat := [⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 2, 1, 2, 2⟩, ⟨0, 0, 2, 1, 2, 3⟩, ⟨0, 0, 2, 1, 3, 3⟩, ⟨0, 0, 2, 2, 0, 0⟩, ⟨0, 0, 2, 2, 0, 1⟩, ⟨0, 0, 2, 2, 0, 2⟩, ⟨0, 0, 2, 2, 0, 3⟩, ⟨0, 0, 2, 2, 1, 1⟩]
 
-private def fourColorThresholdRepsPartD : List RawPat := [⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 1, 1⟩]
+private def fourColorThresholdRepsPart4 : List RawPat := [⟨0, 0, 2, 2, 1, 2⟩, ⟨0, 0, 2, 2, 1, 3⟩, ⟨0, 0, 2, 2, 2, 2⟩, ⟨0, 0, 2, 2, 2, 3⟩, ⟨0, 0, 2, 2, 3, 3⟩, ⟨0, 0, 2, 3, 0, 0⟩, ⟨0, 0, 2, 3, 0, 1⟩, ⟨0, 0, 2, 3, 0, 2⟩, ⟨0, 0, 2, 3, 1, 1⟩]
 
-private def fourColorThresholdRepsPartE : List RawPat := [⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩]
+private def fourColorThresholdRepsPart5 : List RawPat := [⟨0, 0, 2, 3, 1, 2⟩, ⟨0, 0, 2, 3, 1, 3⟩, ⟨0, 0, 2, 3, 2, 2⟩, ⟨0, 0, 2, 3, 2, 3⟩, ⟨0, 0, 2, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 2⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 2, 2⟩]
 
-private def fourColorThresholdRepsPartF : List RawPat := [⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩]
+private def fourColorThresholdRepsPart6 : List RawPat := [⟨0, 1, 2, 2, 2, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 1, 0⟩, ⟨0, 1, 2, 3, 1, 2⟩, ⟨0, 1, 2, 3, 2, 2⟩, ⟨0, 1, 2, 3, 2, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 2, 2, 2, 2, 0⟩, ⟨0, 2, 2, 2, 2, 1⟩]
 
-private def fourColorThresholdRepsPartG : List RawPat := [⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩]
+private def fourColorThresholdRepsPart7 : List RawPat := [⟨0, 2, 2, 2, 2, 2⟩, ⟨0, 2, 2, 2, 2, 3⟩, ⟨0, 2, 2, 2, 3, 0⟩, ⟨0, 2, 2, 2, 3, 1⟩, ⟨0, 2, 2, 2, 3, 2⟩, ⟨0, 2, 2, 2, 3, 3⟩, ⟨0, 2, 2, 3, 3, 0⟩, ⟨0, 2, 2, 3, 3, 1⟩, ⟨0, 2, 2, 3, 3, 2⟩]
 
-private def fourColorThresholdRepsPartH : List RawPat := [⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩]
+private def fourColorThresholdRepsPart8 : List RawPat := [⟨0, 2, 3, 2, 3, 2⟩, ⟨0, 2, 3, 3, 2, 0⟩, ⟨0, 2, 3, 3, 2, 1⟩, ⟨0, 2, 3, 3, 2, 2⟩, ⟨2, 2, 2, 2, 2, 3⟩, ⟨2, 2, 2, 2, 3, 3⟩, ⟨2, 2, 2, 3, 3, 3⟩, ⟨2, 2, 3, 3, 2, 2⟩, ⟨2, 2, 3, 3, 2, 3⟩]
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartAOk :
+private theorem fourColorThresholdOrbitsPart1Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartA = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart1 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartBOk :
+private theorem fourColorThresholdOrbitsPart2Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartB = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart2 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartCOk :
+private theorem fourColorThresholdOrbitsPart3Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartC = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart3 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartDOk :
+private theorem fourColorThresholdOrbitsPart4Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartD = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart4 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartEOk :
+private theorem fourColorThresholdOrbitsPart5Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartE = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart5 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartFOk :
+private theorem fourColorThresholdOrbitsPart6Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartF = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart6 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartGOk :
+private theorem fourColorThresholdOrbitsPart7Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartG = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart7 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem fourColorThresholdOrbitsPartHOk :
+private theorem fourColorThresholdOrbitsPart8Ok :
     checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
-      fourColorThresholdCols allRawVps fourColorThresholdRepsPartH = true := by
+      fourColorThresholdCols allRawVps fourColorThresholdRepsPart8 = true := by
   decide
 
 private theorem fourColorThresholdOrbitsOk :
@@ -138,9 +138,9 @@ private theorem fourColorThresholdOrbitsOk :
       fourColorThresholdCert.cols allRawVps fourColorThresholdCert.reps = true := by
   change checkOrbitsFast (429 - 3) fourColorThresholdSPos fourColorThresholdSNeg fourColorThresholdCaps fourColorThresholdSqs
     fourColorThresholdCols allRawVps fourColorThresholdReps = true
-  have hSplit : fourColorThresholdReps = (((((((fourColorThresholdRepsPartA ++ fourColorThresholdRepsPartB) ++ fourColorThresholdRepsPartC) ++ fourColorThresholdRepsPartD) ++ fourColorThresholdRepsPartE) ++ fourColorThresholdRepsPartF) ++ fourColorThresholdRepsPartG) ++ fourColorThresholdRepsPartH) := rfl
+  have hSplit : fourColorThresholdReps = (((((((fourColorThresholdRepsPart1 ++ fourColorThresholdRepsPart2) ++ fourColorThresholdRepsPart3) ++ fourColorThresholdRepsPart4) ++ fourColorThresholdRepsPart5) ++ fourColorThresholdRepsPart6) ++ fourColorThresholdRepsPart7) ++ fourColorThresholdRepsPart8) := rfl
   rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append fourColorThresholdOrbitsPartAOk fourColorThresholdOrbitsPartBOk) fourColorThresholdOrbitsPartCOk) fourColorThresholdOrbitsPartDOk) fourColorThresholdOrbitsPartEOk) fourColorThresholdOrbitsPartFOk) fourColorThresholdOrbitsPartGOk) fourColorThresholdOrbitsPartHOk)
+  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append fourColorThresholdOrbitsPart1Ok fourColorThresholdOrbitsPart2Ok) fourColorThresholdOrbitsPart3Ok) fourColorThresholdOrbitsPart4Ok) fourColorThresholdOrbitsPart5Ok) fourColorThresholdOrbitsPart6Ok) fourColorThresholdOrbitsPart7Ok) fourColorThresholdOrbitsPart8Ok)
 
 set_option maxHeartbeats 1200000 in
 private theorem fourColorThresholdWitnessOk :
@@ -154,7 +154,7 @@ private theorem fourColorThresholdWitnessOk :
   decide
 
 /-- `R(3, 3, 4, 4) ≤ 429` follows from `R(3, 3, 4) ≤ 30`. -/
-theorem ramsey_two_triangles_two_four_cliques (hThirty : RamseyUpperBound ![3, 3, 4] 30) :
+theorem ramsey_two_triangles_two_four_cliques (h30 : RamseyUpperBound ![3, 3, 4] 30) :
     RamseyUpperBound ![3, 3, 4, 4] 429 := by
   refine ramseyUpperBound_of_fourVertexCert (Or.inr rfl) (by decide : 4 ≤ 429)
     (t := fourColorThresholdTarget) (degCap := fourColorThresholdDegCap) ?_
@@ -162,29 +162,29 @@ theorem ramsey_two_triangles_two_four_cliques (hThirty : RamseyUpperBound ![3, 3
     76 76 153 153 (Or.inr ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩)
     fourColorThresholdMetaOk fourColorThresholdProfilesOk fourColorThresholdOrbitsOk fourColorThresholdWitnessOk
   · intro col; fin_cases col
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) (ramsey_three_four_four_from_thirty hThirty)
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) (ramsey_three_four_four_from_thirty hThirty)
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_four_from_thirty hThirty)
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 3), (some 2)] (by decide) (ramsey_triple_triangle_four_from_thirty hThirty)
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) (ramsey_3_4_4_from_30 h30)
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) (ramsey_3_4_4_from_30 h30)
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_four_from_30 h30)
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 3), (some 2)] (by decide) (ramsey_triple_triangle_four_from_30 h30)
   · intro j; fin_cases j
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hThirty
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 2), (some 1)] (by decide) hThirty
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) h30
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 2), (some 1)] (by decide) h30
     · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) ramsey_triangle_four_clique
     · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) ramsey_two_four_cliques
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hThirty
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hThirty
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) h30
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) h30
     · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, none, (some 1)] (by decide) ramsey_triangle_four_clique
     · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) ramsey_three_triangles
     · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) ramsey_three_triangles
     · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) ramsey_three_triangles
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), none] (by decide) hThirty
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), none] (by decide) h30
 
 /-! ## Track A (`SurveyRamseyHypotheses`) Four- and Five-Color Corollaries -/
 
 /-- `R(3, 3, 4, 4) ≤ 429` under the survey hypotheses. -/
 theorem ramsey_two_triangles_two_four_cliques_survey (hSurvey : SurveyRamseyHypotheses) :
     RamseyUpperBound ![3, 3, 4, 4] 429 :=
-  ramsey_two_triangles_two_four_cliques hSurvey.threeColorThreeThreeFour
+  ramsey_two_triangles_two_four_cliques hSurvey.threeColor3_3_4
 
 /-- `R(3, 4, 4, 4) ≤ 1514` under the survey hypotheses. -/
 theorem ramsey_triangle_three_four_cliques_survey (hSurvey : SurveyRamseyHypotheses) :
@@ -196,7 +196,7 @@ theorem ramsey_triangle_three_four_cliques_survey (hSurvey : SurveyRamseyHypothe
     (B := ![229, 429, 429, 429]) ?_ (fun i => by fin_cases i <;> decide)
   intro i; fin_cases i
   · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide)
-      hSurvey.threeColorFourFourFour
+      hSurvey.threeColor4_4_4
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) hSub
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1, some 3] (by decide) hSub
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 3, some 1] (by decide) hSub
@@ -237,7 +237,7 @@ theorem ramsey_three_triangles_two_four_cliques_survey (hSurvey : SurveyRamseyHy
 /-- `R(3, 3, 4, 4) ≤ 429` under the frontier hypotheses. -/
 theorem ramsey_two_triangles_two_four_cliques_frontier (hFront : FrontierRamseyHypotheses) :
     RamseyUpperBound ![3, 3, 4, 4] 429 :=
-  ramsey_two_triangles_two_four_cliques hFront.threeColorThreeThreeFour
+  ramsey_two_triangles_two_four_cliques hFront.threeColor3_3_4
 
 /-- `R(3, 4, 4, 4) ≤ 1483` under the frontier hypotheses. -/
 theorem ramsey_triangle_three_four_cliques_frontier (hFront : FrontierRamseyHypotheses) :
@@ -249,13 +249,13 @@ theorem ramsey_triangle_three_four_cliques_frontier (hFront : FrontierRamseyHypo
     (B := ![198, 429, 429, 429]) ?_ (fun i => by fin_cases i <;> decide)
   intro i; fin_cases i
   · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide)
-      hFront.threeColorFourFourFour
+      hFront.threeColor4_4_4
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) hSub
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1, some 3] (by decide) hSub
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 3, some 1] (by decide) hSub
 
 /-- `R(4, 4, 4, 4) ≤ 5930` under the frontier hypotheses. -/
-theorem ramsey_four_four_cliques_frontier (hFront : FrontierRamseyHypotheses) :
+theorem ramsey_4_4_cliques_frontier (hFront : FrontierRamseyHypotheses) :
     RamseyUpperBound ![4, 4, 4, 4] 5930 := by
   have hSub := ramsey_triangle_three_four_cliques_frontier hFront
   refine ramseyUpperBound_congr (fun _ => rfl)
@@ -270,9 +270,9 @@ theorem ramsey_four_four_cliques_frontier (hFront : FrontierRamseyHypotheses) :
 
 /-- The five-color bound uses only the published `R(3,3,4) ≤ 30` and Tatarević's
 `R(3,3,3,3) ≤ 60`. Parity at orders 147 and 3047 saves one vertex at each step. -/
-theorem ramsey_three_triangles_two_four_cliques_of_thirty_sixty
-    (hThirty : RamseyUpperBound ![3, 3, 4] 30)
-    (hSixty : RamseyUpperBound ![3, 3, 3, 3] 60) :
+theorem ramsey_three_triangles_two_four_cliques_of_30_60
+    (h30 : RamseyUpperBound ![3, 3, 4] 30)
+    (h60 : RamseyUpperBound ![3, 3, 3, 3] 60) :
     RamseyUpperBound ![3, 3, 3, 4, 4] 3047 := by
   have hMixedFour : RamseyUpperBound ![3, 3, 3, 4] 147 := by
     refine ramseyUpperBound_congr (fun _ => rfl)
@@ -281,10 +281,10 @@ theorem ramsey_three_triangles_two_four_cliques_of_thirty_sixty
       (B := ![30, 30, 30, 60]) ?_ (fun i => by fin_cases i <;> decide) 0 (by decide) (by decide)
     intro i
     fin_cases i
-    · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) hThirty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) hThirty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) hThirty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) hSixty
+    · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2] (by decide) h30
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2] (by decide) h30
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2] (by decide) h30
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3] (by decide) h60
   have hFiveTriangles : RamseyUpperBound ![3, 3, 3, 3, 3] 297 := by
     refine ramseyUpperBound_congr (fun _ => rfl)
       (by decide : 2 + (∑ i : Fin 5, ![60, 60, 60, 60, 60] i) - 5 ≤ 297) ?_
@@ -292,11 +292,11 @@ theorem ramsey_three_triangles_two_four_cliques_of_thirty_sixty
       (B := ![60, 60, 60, 60, 60]) (by decide) ?_ (fun i => by fin_cases i <;> decide)
     intro i
     fin_cases i
-    · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2, some 3] (by decide) hSixty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2, some 3] (by decide) hSixty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2, some 3] (by decide) hSixty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, none, some 3] (by decide) hSixty
-    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3, none] (by decide) hSixty
+    · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1, some 2, some 3] (by decide) h60
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, none, some 1, some 2, some 3] (by decide) h60
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2, some 3] (by decide) h60
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, none, some 3] (by decide) h60
+    · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3, none] (by decide) h60
   have hMixedFive : RamseyUpperBound ![3, 3, 3, 3, 4] 882 := by
     refine ramseyUpperBound_congr (fun _ => rfl)
       (by decide : 2 + (∑ i : Fin 5, ![147, 147, 147, 147, 297] i) - 5 ≤ 882) ?_
@@ -309,7 +309,7 @@ theorem ramsey_three_triangles_two_four_cliques_of_thirty_sixty
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, none, some 2, some 3] (by decide) hMixedFour
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, none, some 3] (by decide) hMixedFour
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2, some 3, some 4] (by decide) hFiveTriangles
-  have hTwoFours := ramsey_two_triangles_two_four_cliques hThirty
+  have hTwoFours := ramsey_two_triangles_two_four_cliques h30
   refine ramseyUpperBound_congr (fun _ => rfl)
     (by decide : 1 + (∑ i : Fin 5, ![429, 429, 429, 882, 882] i) - 5 ≤ 3047) ?_
   refine ramseyUpperBound_parity_recurrence (t := ![3, 3, 3, 4, 4])

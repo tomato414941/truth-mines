@@ -21,23 +21,23 @@ This module is therefore at least the third independent formalization of the `m 
   - `adjacentDivisorRatio_le_of_dvd`: `adjacentDivisorRatio n ≤ d` for every divisor `d ≥ 2` of `n`.
   - `least_preimage_prime`: for every prime `p`, the least `x ≥ 2` with `a(x) = p` is `p`.
   - `least_preimage_prime_pred`: for every prime `p ≥ 5`, the least `x ≥ 2` with `a(x) = p - 1` is `p^2` (sharp: `p = 3` gives `a(2) = 2 < 9`).
-  - `least_preimage_one`: least `x ≥ 2` with `a(x) = 1` is `4`.
+  - `least_preimage_1`: least `x ≥ 2` with `a(x) = 1` is `4`.
   - Composite primorial-ratio least preimages via `least_preimage_of_certs`:
 
 | Value `m` | Least preimage `n` | Prime factorization | Theorem |
 | ---: | ---: | :--- | :--- |
-| 8 | `35336848261` | `11 · 13 · 17 · 19 · 23 · 29 · 31 · 37` | `least_preimage_eight` |
-| 9 | `2431` | `11 · 13 · 17` | `least_preimage_nine` |
-| 14 | `6678671` | `17 · 19 · 23 · 29 · 31` | `least_preimage_fourteen` |
-| 15 | `7429` | `17 · 19 · 23` | `least_preimage_fifteen` |
-| 20 | `31367009` | `23 · 29 · 31 · 37 · 41` | `least_preimage_twenty` |
-| 21 | `20677` | `23 · 29 · 31` | `least_preimage_twenty_one` |
-| 24 | `14422893781144475428099` | `29 · 31 · 37 · 41 · 43 · 47 · 53 · 59 · 61 · 67 · 71 · 73 · 79` | `least_preimage_twenty_four` |
-| 25 | `146078888479` | `29 · 31 · 37 · 41 · 43 · 47 · 53` | `least_preimage_twenty_five` |
-| 26 | `1363783` | `29 · 31 · 37 · 41` | `least_preimage_twenty_six` |
-| 27 | `33263` | `29 · 31 · 37` | `least_preimage_twenty_seven` |
+| 8 | `35336848261` | `11 · 13 · 17 · 19 · 23 · 29 · 31 · 37` | `least_preimage_8` |
+| 9 | `2431` | `11 · 13 · 17` | `least_preimage_9` |
+| 14 | `6678671` | `17 · 19 · 23 · 29 · 31` | `least_preimage_14` |
+| 15 | `7429` | `17 · 19 · 23` | `least_preimage_15` |
+| 20 | `31367009` | `23 · 29 · 31 · 37 · 41` | `least_preimage_20` |
+| 21 | `20677` | `23 · 29 · 31` | `least_preimage_21` |
+| 24 | `14422893781144475428099` | `29 · 31 · 37 · 41 · 43 · 47 · 53 · 59 · 61 · 67 · 71 · 73 · 79` | `least_preimage_24` |
+| 25 | `146078888479` | `29 · 31 · 37 · 41 · 43 · 47 · 53` | `least_preimage_25` |
+| 26 | `1363783` | `29 · 31 · 37 · 41` | `least_preimage_26` |
+| 27 | `33263` | `29 · 31 · 37` | `least_preimage_27` |
 
-- `TruthMines/AdjacentDivisors/Questions.lean`: Imports narrow Mathlib prime-counting lemmas (`Mathlib.Data.Nat.Prime.Nth`, `Mathlib.NumberTheory.PrimeCounting`, `Mathlib.Order.Bounds.Defs`), `TruthMines.Frontier`, and `TruthMines.AdjacentDivisors.LeastPreimages`. Proves `kthPrimorial_twelve_div_primeCounting'_eight` (`kthPrimorial 12 / kthPrimorial (Nat.primeCounting' 8) = 35336848261`) and `leastPreimageEightPrimorialQuotient_proved` (exact Mathlib `IsLeast` statement), and registers both settled and open `@[open_question]` declarations for `#frontier`.
+- `TruthMines/AdjacentDivisors/Questions.lean`: Imports narrow Mathlib prime-counting lemmas (`Mathlib.Data.Nat.Prime.Nth`, `Mathlib.NumberTheory.PrimeCounting`, `Mathlib.Order.Bounds.Defs`), `TruthMines.Frontier`, and `TruthMines.AdjacentDivisors.LeastPreimages`. Proves `kthPrimorial_12_div_primeCounting'_8` (`kthPrimorial 12 / kthPrimorial (Nat.primeCounting' 8) = 35336848261`) and `leastPreimageEightPrimorialQuotient_proved` (exact Mathlib `IsLeast` statement), and registers both settled and open `@[open_question]` declarations for `#frontier`.
 
 ## Proof idea
 
@@ -50,7 +50,7 @@ Divisor reversal `d ↦ x / d` turns `s(x) / x^2` into the adjacent reciprocal s
 
 ## Next open questions (`#frontier`)
 
-Together, the theorems above settle every `m ∈ {1..29}` (`TwentyFourAttained` is now settled by `least_preimage_twenty_four`, with `14` settled and `2` open questions in `#frontier`).
+Together, the theorems above settle every `m ∈ {1..29}` (`TwentyFourAttained` is now settled by `least_preimage_24`, with `14` settled and `2` open questions in `#frontier`).
 
 - `TruthMines.AdjacentDivisors.AdjacentDivisorRatioSurjective`: is every integer `m ≥ 1` attained by `adjacentDivisorRatio` on `x ≥ 2`? (Because `p - inf_{p-rough}(x^2 / s(x)) ~ c · p / log p`, proving surjectivity across all prime gaps `p - p_prev` requires an explicit prime-gap bound tighter than `o(p / log p)`.)
 - `TruthMines.AdjacentDivisors.SquarefreeLeastPreimageAwayFromPrimePred`: outside `m = 1` (`4`) and `m = p - 1` (`p^2` for primes `p ≥ 5`), is every least preimage squarefree? (Computational checks over all `x ≤ 300,000` and over 58,000+ consecutive prime blocks up to `p ≤ 250,000` for `k ≤ 8` and `p ≤ 2,000` for `k ≤ 15` found no counterexample.)
