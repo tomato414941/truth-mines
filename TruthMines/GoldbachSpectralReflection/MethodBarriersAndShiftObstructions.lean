@@ -1,126 +1,56 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.GCDMonoid.Nat
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Finset.Sigma
-import Mathlib.Data.Nat.Factorization.Basic
-import Mathlib.Data.Nat.Prime.Basic
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Data.Finset.Prod
+import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TruthMines.GoldbachSpectralReflection.Defs
 
 /-!
-# Method Barriers, Shift-Conservation Underdetermination, and Joint-Parity Convolutions
+# Formal Analysis and Refutation of the Qazaqzeh–Rawashdeh Antidiagonal Shift Proof (`arXiv:2611.09007v1`)
 
-Establishes three structural obstruction and elimination suites for elementary shift-recurrence
-and divisor-twisted sieve attacks on the Binary Goldbach Conjecture:
+Establishes an exact formal analysis and three-level refutation of the elementary antidiagonal
+shift strategy proposed in K. Qazaqzeh and A. Rawashdeh, *"An Elementary Proof of the Binary
+Goldbach Conjecture"* (`arXiv:2611.09007v1`):
 
-* **Prime-Marginal-Preserving Qazaqzeh–Rawashdeh Shift Obstruction and Singular-Series Jumps**:
-  1. In addition to the marginal-free baseline (`zero_goldbach_admits_valid_shift_transition`),
-     we formalize Lemma 2.4 equations (2)–(3) and the four shift counts `R_1, R_2, R_3, R_4` of
-     Qazaqzeh and Rawashdeh (`arXiv:2611.09007v1`, `qr_lemma_marginal_identities`), and prove
-     that along the infinite sequence `n = 105 * m + 3` (`m ≥ 1`), the explicit odd set
-     `S = initialOddSubset (oddPrimeMarginal (2 * n))` retains the **exact true odd-prime
-     marginals** `oddPrimeMarginal` on all three levels `2n - 2, 2n, 2n + 2`, places `(3, 2x - 3)`
-     in the `(Prime, Composite)` class `K_S(2x)`, satisfies all pointwise `τ, ψ` shift transitions
-     and `ValidShiftTransitionSystem` with positive `PC` marginals, yet has **zero Goldbach pairs**
-     (`G_S(2n - 2) = G_S(2n) = G_S(2n + 2) = 0`) and `(R_1, R_2, R_3, R_4) = (0, 0, 0, 1)`
-     (`R_3 ≠ R_4`, `qr_primeMarginal_preserving_shift_obstruction`,
-     `primeMarginal_zero_goldbach_valid_shift_transition`);
-  2. Along the odd primorial sequence `oddPrimorial cutoff`, the truncated Hardy–Littlewood
-     singular series drops to `2` at `oddPrimorial cutoff + 1` while growing unboundedly at
-     `oddPrimorial cutoff` (`truncatedSingularSeries_adjacent_jump_unbounded`), refuting any
-     uniformly bounded adjacent-even pair-rate assumption.
-* **Titchmarsh Hyperbola Rough-Semiprime Elimination and Balanced-Triple Nullspace**:
-  For `cutoff * cutoff < n`, `titchmarshHyperbolaDefect cutoff n` equals the count of middle
-  divisors `{w ∣ n : cutoff < w ∧ cutoff < n / w}` (`titchmarshHyperbolaDefect_eq_middleDivisors_card`),
-  is nonnegative (`titchmarshHyperbolaDefect_nonneg_above_square`), vanishes on every rough prime
-  `q > cutoff ≥ 1` (`titchmarshHyperbolaDefect_prime_gt_eq_zero`), is strictly positive (`≥ 1`) on
-  every rough semiprime `p * q` with primes `p, q > cutoff`
-  (`titchmarshHyperbolaDefect_rough_semiprime_pos`), yet vanishes identically on balanced
-  three-prime products `p * q * r > cutoff * cutoff` with `p < q < r ≤ cutoff < p * q`
-  (`titchmarshHyperbolaDefect_balanced_triple_eq_zero`).
-* **Two-Variable Joint-Parity Liouville Spoof and Exact Square-Convolution Identity**:
-  The joint-parity Liouville weight `jointParitySpoofWeight a b = 1 - λ(a) λ(b)` vanishes on
-  all prime pairs (`jointParitySpoofWeight_prime_prime_eq_zero`), equals `2` on all Chen `(1, 2)`
-  prime-semiprime pairs (`jointParitySpoofWeight_prime_semiprime_eq_two`), is **not**
-  Chen-supported (`jointParitySpoofWeight 3 81 = 2` despite `Ω(81) = 4`,
-  `jointParitySpoofWeight_3_81_nonChen_witness`), and satisfies the exact finite
-  Dirichlet convolution identity `((λ · τ) * τ)(n) = (1_□ * 1_□)(n)`
-  (`twistedDivisor_convolution_eq_square_convolution`), vanishing on every non-square integer
-  (`twistedDivisor_convolution_eq_zero_of_not_isSquare`).
+1. **Exact Marginals, `π(2x - 3)` Off-by-One Discrepancy, and Boundary-Inclusive Shift Law**:
+   * `qr_lemma_marginal_identities` and `qr_lemma24_primeCounting_off_by_one`: proves the true
+     antidiagonal marginal equations for any predicate `P`, and shows that on `Nat.Prime` (`x ≥ 3`),
+     `G(2x) + H(2x) + 1 = π(2x - 3)` (`primeCountingUpTo (2 * x - 3)`) because `2` is prime but
+     excluded from the odd antidiagonal `I_{2x}`.
+   * `qr_exact_shift_identity_with_boundary`: proves the exact universal shift transition equation
+     `H_P(2n + 2) + R_3(n, P) + R_4(n, P) = H_P(2n - 2) + R_1(n, P) + R_2(n, P) + B(n, P)` for
+     every `n ≥ 3` and `P : ℕ → Prop`, pairing the cross-class interior transitions `(¬P, P, P, ¬P)`
+     and `(P, ¬P, ¬P, P)` via the involution `u ↦ 2n - 2 - u` and isolating the omitted endpoint
+     boundary contribution `B(n, P) = qrBoundaryH n P` from `(3, 2n - 1)` and `(2n - 1, 3)`.
+
+2. **Direct Unconditional Refutations on the True Prime Predicate `Nat.Prime`**:
+   * `qr_unadjusted_shift_equation_fails_on_primes`: along every `n = 3k + 2` (`k ≥ 1`),
+     `2n - 1 = 3(2k + 1)` is composite so `qrBoundaryH n Nat.Prime = 1`, falsifying the paper's
+     unadjusted page-5 identity `H(2n + 2) = H(2n - 2) + R_1 + R_2 - R_3 - R_4` directly on
+     `Nat.Prime`.
+   * `qr_simultaneous_prime_failure_at_14`: at `n = 14` (`2n = 28`), `B = 1 ≠ 0`,
+     `R_1 = 1 ≠ 0 = R_2`, and `R_3 = 3 ≠ 0 = R_4` fail simultaneously on `Nat.Prime`.
+   * `qrShiftR2_unbounded_on_primes` and `qrShiftR4_unbounded_on_primes`: using Dirichlet's theorem
+     on primes in arithmetic progressions (`Nat.forall_exists_prime_gt_and_modEq`), proves that on
+     `Nat.Prime`, `R_1(105m + 5) = 0` for all `m ≥ 1` while `R_2(105m + 5)` grows without bound,
+     and `R_3(105m + 4) = 0` for all `m ≥ 1` while `R_4(105m + 4)` grows without bound.
+
+3. **Full Inductive-Step Countermodel (`QRInductiveStepHypotheses` Satisfied While `G(2n + 2) = 0`)**:
+   * `qr_inductive_step_countermodel` and
+     `qr_inductive_step_fails_for_arbitrary_goldbach_multiplicity`: for every prescribed Goldbach
+     pair multiplicity `2 * g` (`g ≥ 1`) and arbitrarily large `m` (`n = 105m + 3`), constructs an
+     explicit odd set `S = qrCountermodelSet m g` satisfying **every** premise of the paper's
+     inductive step (`QRInductiveStepHypotheses n g (· ∈ S)`: exact true odd-prime marginals,
+     Lemma 2.4 Eqs. (2)–(3), Eq. (5) sub-half density `2 * π_odd < x - 2` across all three levels,
+     strong inductive hypotheses `G_S(2n - 2) = 2g > 0` and `G_S(2n) = 2g > 0`, and Case 1 shift
+     vanishing `R_1 = 0` and `R_3 = 0`), while `R_2(n, S) = 2g` drives `H_S(2n + 2)` up to the full
+     marginal `oddPrimeMarginal (2n + 2)` and collapses `G_S(2n + 2) = 0`.
 -/
 
 set_option autoImplicit false
 
-open scoped BigOperators
-
 namespace TruthMines.GoldbachSpectralReflection
 
-/-! ## Elementary Shift-Conservation Underdetermination and Adjacent Singular-Series Jumps -/
-
-/-- Exact conservation, nonnegativity, and capacity constraints for an adjacent even-shift
-odd-pair transition `(2 * N) ↦ (2 * N + 2)` partitioning unordered odd pairs into prime-prime
-(`ppCount`), prime-nonprime (`pcCount`), and nonprime-nonprime (`ccCount`) classes. -/
-structure ValidShiftTransitionSystem (totalOddPairs nextOddPairs : ℕ) where
-  ppCount : ℕ
-  pcCount : ℕ
-  ccCount : ℕ
-  ppNext : ℕ
-  pcNext : ℕ
-  ccNext : ℕ
-  transPPtoPC : ℕ
-  transPCtoPP : ℕ
-  transPCtoCC : ℕ
-  transCCtoPC : ℕ
-  boundaryPP : ℕ
-  boundaryPC : ℕ
-  boundaryCC : ℕ
-  total_curr : ppCount + pcCount + ccCount = totalOddPairs
-  total_next : ppNext + pcNext + ccNext = nextOddPairs
-  boundary_sum : totalOddPairs + boundaryPP + boundaryPC + boundaryCC = nextOddPairs
-  cap_pp : transPPtoPC ≤ ppCount
-  cap_pc : transPCtoPP + transPCtoCC ≤ pcCount
-  cap_cc : transCCtoPC ≤ ccCount
-  evol_pp : ppNext + transPPtoPC = ppCount + transPCtoPP + boundaryPP
-  evol_pc : pcNext + transPCtoPP + transPCtoCC =
-    pcCount + transPPtoPC + transCCtoPC + boundaryPC
-  evol_cc : ccNext + transCCtoPC = ccCount + transPCtoCC + boundaryCC
-
-/-- Every admissible pair-count growth `totalOddPairs ≤ nextOddPairs` admits a valid nonnegative
-shift-transition witness with `ppCount = 0` and `ppNext = 0`: linear shift-conservation identities
-alone cannot certify `0 < ppCount` without external prime-distribution input. -/
-theorem zero_goldbach_admits_valid_shift_transition {totalOddPairs nextOddPairs : ℕ}
-    (hle : totalOddPairs ≤ nextOddPairs) :
-    ∃ sys : ValidShiftTransitionSystem totalOddPairs nextOddPairs,
-      sys.ppCount = 0 ∧ sys.ppNext = 0 := by
-  refine ⟨{
-    ppCount := 0
-    pcCount := 0
-    ccCount := totalOddPairs
-    ppNext := 0
-    pcNext := 0
-    ccNext := nextOddPairs
-    transPPtoPC := 0
-    transPCtoPP := 0
-    transPCtoCC := 0
-    transCCtoPC := 0
-    boundaryPP := 0
-    boundaryPC := 0
-    boundaryCC := nextOddPairs - totalOddPairs
-    total_curr := by omega
-    total_next := by omega
-    boundary_sum := by omega
-    cap_pp := by omega
-    cap_pc := by omega
-    cap_cc := by omega
-    evol_pp := by omega
-    evol_pc := by omega
-    evol_cc := by omega
-  }, rfl, rfl⟩
-
-/-! ### Prime-Marginal-Preserving Qazaqzeh–Rawashdeh Lemma 2.4 Shift Obstruction -/
+/-! ## Section 1: Antidiagonal Marginals, `π(2x - 3)` Off-by-One, and Exact Shift Law -/
 
 /-- Exact parameterization of `oddAntidiagonalFirsts (2 * x)` as `{2 * j + 3 : j < x - 2}` for
 every `x ≥ 2`. -/
@@ -148,17 +78,36 @@ theorem sub_mem_oddAntidiagonalFirsts {x u : ℕ} (hu : u ∈ oddAntidiagonalFir
   rcases Finset.mem_Icc.mp huIcc with ⟨hu_lo, hu_hi⟩
   refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ⟨x - k - 1, by omega⟩⟩
 
-/-- Symmetry `H_S(2x) = K_S(2x)` on the ordered odd antidiagonal `I_{2x}`. -/
-theorem qrPairCountH_eq_qrPairCountK (x : ℕ) (S : Finset ℕ) :
-    qrPairCountH (2 * x) S = qrPairCountK (2 * x) S := by
+/-- Additive reflection `u ↦ 2 * n - 2 - u` maps `oddAdjacentFirsts n` into itself. -/
+theorem sub_mem_oddAdjacentFirsts {n u : ℕ} (hu : u ∈ oddAdjacentFirsts n) :
+    2 * n - 2 - u ∈ oddAdjacentFirsts n := by
+  rcases Finset.mem_filter.mp hu with ⟨huIcc, ⟨k, rfl⟩⟩
+  rcases Finset.mem_Icc.mp huIcc with ⟨hu_lo, hu_hi⟩
+  refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ⟨n - k - 2, by omega⟩⟩
+
+/-- Elementary filter partition `F.card = (F.filter Q).card + (F.filter (fun u => ¬ Q u)).card`. -/
+private theorem card_eq_filter_add_filter_not (F : Finset ℕ) (Q : ℕ → Prop) [DecidablePred Q] :
+    F.card = (F.filter Q).card + (F.filter (fun u => ¬ Q u)).card := by
+  have hdisj : Disjoint (F.filter Q) (F.filter (fun u => ¬ Q u)) := by
+    rw [Finset.disjoint_filter]
+    intro _ _ h1 h2
+    exact h2 h1
+  rw [← Finset.card_union_of_disjoint hdisj]
+  congr 1
+  ext u
+  simp only [Finset.mem_union, Finset.mem_filter]
+  by_cases hq : Q u <;> tauto
+
+/-- Symmetry `H_P(2x) = K_P(2x)` on the ordered odd antidiagonal `I_{2x}` under `u ↦ 2x - u`. -/
+theorem qrPairCountH_eq_qrPairCountK (x : ℕ) (P : ℕ → Prop) [DecidablePred P] :
+    qrPairCountH (2 * x) P = qrPairCountK (2 * x) P := by
   unfold qrPairCountH qrPairCountK
   refine Finset.card_bij (fun u _ => 2 * x - u) ?_ ?_ ?_
   · intro u hu
-    rcases Finset.mem_filter.mp hu with ⟨huA, hu_not, hmu_in⟩
+    rcases Finset.mem_filter.mp hu with ⟨huA, huP, hmu_not⟩
     have hu_hi : u ≤ 2 * x - 3 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
     have hsub : 2 * x - (2 * x - u) = u := by omega
-    exact Finset.mem_filter.mpr
-      ⟨sub_mem_oddAntidiagonalFirsts huA, hmu_in, by rwa [hsub]⟩
+    exact Finset.mem_filter.mpr ⟨sub_mem_oddAntidiagonalFirsts huA, hmu_not, by rwa [hsub]⟩
   · intro a ha b hb hab
     have ha_hi : a ≤ 2 * x - 3 :=
       (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).1).2
@@ -166,80 +115,484 @@ theorem qrPairCountH_eq_qrPairCountK (x : ℕ) (S : Finset ℕ) :
       (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hb).1).1).2
     omega
   · intro v hv
-    rcases Finset.mem_filter.mp hv with ⟨hvA, hv_in, hmv_not⟩
+    rcases Finset.mem_filter.mp hv with ⟨hvA, hv_not, hmvP⟩
     have hv_hi : v ≤ 2 * x - 3 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hvA).1).2
     have hsub : 2 * x - (2 * x - v) = v := by omega
-    refine ⟨2 * x - v, Finset.mem_filter.mpr
-      ⟨sub_mem_oddAntidiagonalFirsts hvA, hmv_not, by rwa [hsub]⟩, hsub⟩
+    refine ⟨2 * x - v,
+      Finset.mem_filter.mpr ⟨sub_mem_oddAntidiagonalFirsts hvA, hmvP, by rwa [hsub]⟩, hsub⟩
 
-/-- **Qazaqzeh–Rawashdeh Lemma 2.4 Equations (2)–(3)**:
-For every `x ≥ 2` and subset `S : Finset ℕ`, the ordered pair counts `(G_S, H_S, K_S, D_S)` on
-`I_{2x}` satisfy `G_S + H_S = |I_{2x} ∩ S|` and `D_S + K_S = (x - 2) - |I_{2x} ∩ S|`. -/
-theorem qr_lemma_marginal_identities {x : ℕ} (hx : 2 ≤ x) (S : Finset ℕ) :
-    qrPairCountG (2 * x) S + qrPairCountH (2 * x) S =
-      ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card ∧
-    qrPairCountD (2 * x) S + qrPairCountK (2 * x) S =
-      (x - 2) - ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card := by
-  have hGK :
-      qrPairCountG (2 * x) S + qrPairCountK (2 * x) S =
-        ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card := by
-    unfold qrPairCountG qrPairCountK
-    have hdisj : Disjoint
-        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∈ S ∧ (2 * x - u) ∈ S))
-        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∈ S ∧ (2 * x - u) ∉ S)) := by
-      rw [Finset.disjoint_filter]
-      intro _ _ h1 h2
-      exact h2.2 h1.2
-    rw [← Finset.card_union_of_disjoint hdisj]
-    congr 1
-    ext u
-    simp only [Finset.mem_union, Finset.mem_filter]
-    by_cases hmu : (2 * x - u) ∈ S <;> tauto
-  have hDH :
-      qrPairCountD (2 * x) S + qrPairCountH (2 * x) S =
-        ((oddAntidiagonalFirsts (2 * x)).filter (· ∉ S)).card := by
-    unfold qrPairCountD qrPairCountH
-    have hdisj : Disjoint
-        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∉ S ∧ (2 * x - u) ∉ S))
-        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => u ∉ S ∧ (2 * x - u) ∈ S)) := by
-      rw [Finset.disjoint_filter]
-      intro _ _ h1 h2
-      exact h1.2 h2.2
-    rw [← Finset.card_union_of_disjoint hdisj]
-    congr 1
-    ext u
-    simp only [Finset.mem_union, Finset.mem_filter]
-    by_cases hmu : (2 * x - u) ∈ S <;> tauto
-  have hpart :
-      ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card +
-        ((oddAntidiagonalFirsts (2 * x)).filter (· ∉ S)).card = x - 2 := by
-    have hdisj : Disjoint
-        ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S))
-        ((oddAntidiagonalFirsts (2 * x)).filter (· ∉ S)) := by
-      rw [Finset.disjoint_filter]
-      intro _ _ h1 h2
-      exact h2 h1
-    rw [← Finset.card_union_of_disjoint hdisj]
-    have hunion :
-        (oddAntidiagonalFirsts (2 * x)).filter (· ∈ S) ∪
-          (oddAntidiagonalFirsts (2 * x)).filter (· ∉ S) =
-          oddAntidiagonalFirsts (2 * x) := by
+/-- **Exact Antidiagonal Marginal Identities (Corrected Lemma 2.4 of `arXiv:2611.09007v1`)**:
+For every `x ≥ 2` and decidable predicate `P : ℕ → Prop`,
+`G_P(2x) + H_P(2x) = |{u ∈ I_{2x} : P u}|` and
+`D_P(2x) + K_P(2x) = (x - 2) - |{u ∈ I_{2x} : P u}|`. -/
+theorem qr_lemma_marginal_identities {x : ℕ} (hx : 2 ≤ x) (P : ℕ → Prop) [DecidablePred P] :
+    qrPairCountG (2 * x) P + qrPairCountH (2 * x) P =
+      ((oddAntidiagonalFirsts (2 * x)).filter P).card ∧
+    qrPairCountD (2 * x) P + qrPairCountK (2 * x) P =
+      (x - 2) - ((oddAntidiagonalFirsts (2 * x)).filter P).card := by
+  have hGH :
+      qrPairCountG (2 * x) P + qrPairCountH (2 * x) P =
+        ((oddAntidiagonalFirsts (2 * x)).filter P).card := by
+    unfold qrPairCountG qrPairCountH
+    have hsplit :=
+      card_eq_filter_add_filter_not ((oddAntidiagonalFirsts (2 * x)).filter P)
+        (fun u => P (2 * x - u))
+    rw [Finset.filter_filter, Finset.filter_filter] at hsplit
+    exact hsplit.symm
+  have hDK :
+      qrPairCountD (2 * x) P + qrPairCountK (2 * x) P =
+        ((oddAntidiagonalFirsts (2 * x)).filter (fun u => ¬ P u)).card := by
+    unfold qrPairCountD qrPairCountK
+    have hsplit :=
+      card_eq_filter_add_filter_not ((oddAntidiagonalFirsts (2 * x)).filter (fun u => ¬ P u))
+        (fun u => ¬ P (2 * x - u))
+    rw [Finset.filter_filter, Finset.filter_filter] at hsplit
+    have hnn :
+        (oddAntidiagonalFirsts (2 * x)).filter (fun u => ¬ P u ∧ ¬ ¬ P (2 * x - u)) =
+          (oddAntidiagonalFirsts (2 * x)).filter (fun u => ¬ P u ∧ P (2 * x - u)) := by
       ext u
-      simp only [Finset.mem_union, Finset.mem_filter]
-      by_cases hu : u ∈ S <;> tauto
-    rw [hunion, oddAntidiagonalFirsts_card hx]
-  rw [qrPairCountH_eq_qrPairCountK, hGK]
-  rw [qrPairCountH_eq_qrPairCountK] at hDH
-  exact ⟨rfl, by omega⟩
+      simp only [Finset.mem_filter, not_not]
+    rw [hnn] at hsplit
+    exact hsplit.symm
+  have htot := card_eq_filter_add_filter_not (oddAntidiagonalFirsts (2 * x)) P
+  rw [oddAntidiagonalFirsts_card hx] at htot
+  exact ⟨hGH, by omega⟩
 
-/--Along `n = 105 * m + 3` (`m ≥ 1`), both boundary odd numbers `2 * n - 3 = 3 * (70 * m + 1)` and
-`2 * n - 1 = 5 * (42 * m + 1)` are composite, so the exact odd-prime marginal is identical across
-the consecutive shift triple `(2n - 2, 2n, 2n + 2)`. -/
+/-- Exact relation `oddPrimeMarginal (2 * x) + 1 = primeCountingUpTo (2 * x - 3)` for every `x ≥ 3`:
+`π(2x - 3)` includes the even prime `2`, whereas the odd antidiagonal `I_{2x}` contains only odd
+integers `≥ 3`. -/
+theorem oddPrimeMarginal_add_one_eq_primeCountingUpTo {x : ℕ} (hx : 3 ≤ x) :
+    oddPrimeMarginal (2 * x) + 1 = primeCountingUpTo (2 * x - 3) := by
+  unfold oddPrimeMarginal primeCountingUpTo
+  have h2_not_mem : 2 ∉ (oddAntidiagonalFirsts (2 * x)).filter Nat.Prime := by
+    simp only [oddAntidiagonalFirsts, Finset.mem_filter, Finset.mem_Icc]
+    omega
+  have hset :
+      (Finset.Icc 1 (2 * x - 3)).filter Nat.Prime =
+        insert 2 ((oddAntidiagonalFirsts (2 * x)).filter Nat.Prime) := by
+    ext p
+    simp only [oddAntidiagonalFirsts, Finset.mem_filter, Finset.mem_Icc, Finset.mem_insert]
+    constructor
+    · rintro ⟨⟨_, hp_hi⟩, hpr⟩
+      by_cases hp2 : p = 2
+      · exact Or.inl hp2
+      · have hp_ge2 : 2 ≤ p := hpr.two_le
+        exact Or.inr ⟨⟨⟨by omega, hp_hi⟩, hpr.odd_of_ne_two hp2⟩, hpr⟩
+    · rintro (rfl | ⟨⟨⟨hp_lo, hp_hi⟩, _⟩, hpr⟩)
+      · exact ⟨⟨by omega, by omega⟩, Nat.prime_two⟩
+      · exact ⟨⟨by omega, hp_hi⟩, hpr⟩
+  rw [hset, Finset.card_insert_of_notMem h2_not_mem]
+
+/-- **Lemma 2.4 Off-by-One Discrepancy on `Nat.Prime` (`arXiv:2611.09007v1`, p. 4, Eq. (2))**:
+For every `x ≥ 3`, `G(2x) + H(2x) + 1 = π(2x - 3)` (`primeCountingUpTo (2 * x - 3)`), so
+writing `G(2x) + H(2x) = π(2x - 3)` overcounts the odd-prime antidiagonal marginal by `1`. -/
+theorem qr_lemma24_primeCounting_off_by_one {x : ℕ} (hx : 3 ≤ x) :
+    qrPairCountG (2 * x) Nat.Prime + qrPairCountH (2 * x) Nat.Prime + 1 =
+      primeCountingUpTo (2 * x - 3) := by
+  rw [(qr_lemma_marginal_identities (by omega : 2 ≤ x) Nat.Prime).1]
+  exact oddPrimeMarginal_add_one_eq_primeCountingUpTo hx
+
+/-- **Exact Universal Shift Equation Including the Omitted Boundary Term**:
+For every `n ≥ 3` and decidable predicate `P : ℕ → Prop`,
+`H_P(2n + 2) + R_3(n, P) + R_4(n, P) = H_P(2n - 2) + R_1(n, P) + R_2(n, P) + B(n, P)`,
+where `B(n, P) = qrBoundaryH n P` records the contribution of the two endpoint pairs `(3, 2n - 1)`
+and `(2n - 1, 3)` of `I_{2n + 2}` outside the image of `ψ(u, 2n - u) = (u + 2, 2n - u)`. -/
+theorem qr_exact_shift_identity_with_boundary {n : ℕ} (hn : 3 ≤ n)
+    (P : ℕ → Prop) [DecidablePred P] :
+    qrPairCountH (2 * (n + 1)) P + qrShiftR3 n P + qrShiftR4 n P =
+      qrPairCountH (2 * (n - 1)) P + qrShiftR1 n P + qrShiftR2 n P + qrBoundaryH n P := by
+  let A := oddAdjacentFirsts n
+  -- Step 1: Identify `H_P(2(n - 1))` with the `τ`-pullback on `A`.
+  have hH_prev :
+      qrPairCountH (2 * (n - 1)) P =
+        (A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).card := by
+    unfold qrPairCountH
+    congr 1
+    ext u
+    simp only [A, oddAntidiagonalFirsts, oddAdjacentFirsts, Finset.mem_filter, Finset.mem_Icc]
+    have h1 : 2 * (n - 1) - 3 = 2 * n - 5 := by omega
+    have h2 : 2 * (n - 1) - u = 2 * n - 2 - u := by omega
+    rw [h1, h2]
+  -- Step 2: Split `H_P(2(n + 1))` into the omitted boundary `{3, 2n - 1}` and the `ψ`-image of `A`.
+  have hH_next :
+      qrPairCountH (2 * (n + 1)) P =
+        qrBoundaryH n P + (A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).card := by
+    unfold qrPairCountH
+    let S_bd := ({3, 2 * n - 1} : Finset ℕ).filter (fun w => P w ∧ ¬ P (2 * (n + 1) - w))
+    let S_int := (A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).image (· + 2)
+    have hdisj : Disjoint S_bd S_int := by
+      rw [Finset.disjoint_left]
+      intro w hw_bd hw_int
+      rcases Finset.mem_image.mp hw_int with ⟨u, hu, rfl⟩
+      have huIcc : u ∈ Finset.Icc 3 (2 * n - 5) :=
+        (Finset.mem_filter.mp (Finset.mem_filter.mp hu).1).1
+      rcases Finset.mem_Icc.mp huIcc with ⟨hu_lo, hu_hi⟩
+      have hw_cases : u + 2 = 3 ∨ u + 2 = 2 * n - 1 := by
+        simpa [Finset.mem_insert, Finset.mem_singleton] using (Finset.mem_filter.mp hw_bd).1
+      omega
+    have hunion :
+        (oddAntidiagonalFirsts (2 * (n + 1))).filter (fun w => P w ∧ ¬ P (2 * (n + 1) - w)) =
+          S_bd ∪ S_int := by
+      ext w
+      simp only [S_bd, S_int, A, oddAntidiagonalFirsts, oddAdjacentFirsts, Finset.mem_union,
+        Finset.mem_filter, Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton,
+        Finset.mem_image]
+      constructor
+      · rintro ⟨⟨⟨hw_lo, hw_hi⟩, hw_odd⟩, hwP, hmwP⟩
+        by_cases hbd : w = 3 ∨ w = 2 * n - 1
+        · exact Or.inl ⟨hbd, hwP, hmwP⟩
+        · have hw_ne3 : w ≠ 3 := fun h => hbd (Or.inl h)
+          have hw_ne_top : w ≠ 2 * n - 1 := fun h => hbd (Or.inr h)
+          rcases hw_odd with ⟨k, rfl⟩
+          have hk1 : 2 * k - 1 + 2 = 2 * k + 1 := by omega
+          have hk2 : 2 * n - (2 * k - 1) = 2 * (n + 1) - (2 * k + 1) := by omega
+          refine Or.inr ⟨2 * k - 1, ⟨⟨⟨by omega, by omega⟩, ⟨k - 1, by omega⟩⟩, ?_, ?_⟩, hk1⟩
+          · rwa [hk1]
+          · rwa [hk2]
+      · rintro (⟨rfl | rfl, hwP, hmwP⟩ | ⟨u, ⟨⟨⟨hu_lo, hu_hi⟩, ⟨k, rfl⟩⟩, hu2P, hmuP⟩, rfl⟩)
+        · exact ⟨⟨⟨le_rfl, by omega⟩, ⟨1, rfl⟩⟩, hwP, hmwP⟩
+        · exact ⟨⟨⟨by omega, by omega⟩, ⟨n - 1, by omega⟩⟩, hwP, hmwP⟩
+        · have hu_eq : 2 * (n + 1) - (2 * k + 1 + 2) = 2 * n - (2 * k + 1) := by omega
+          refine ⟨⟨⟨by omega, by omega⟩, ⟨k + 1, by omega⟩⟩, hu2P, ?_⟩
+          rwa [hu_eq]
+    have hbd_card : S_bd.card = qrBoundaryH n P := by
+      have hsub3 : 2 * (n + 1) - 3 = 2 * n - 1 := by omega
+      have hsub_hi : 2 * (n + 1) - (2 * n - 1) = 3 := by omega
+      dsimp only [S_bd, qrBoundaryH]
+      rw [Finset.filter_insert, Finset.filter_singleton, hsub3, hsub_hi]
+      split_ifs with h1 h2
+      · exact False.elim (h1.2 h2.1)
+      · rfl
+      · rfl
+      · rfl
+    have hint_card :
+        S_int.card = (A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).card :=
+      Finset.card_image_of_injective _ (fun a b hab => by omega)
+    rw [hunion, Finset.card_union_of_disjoint hdisj, hbd_card, hint_card]
+  -- Step 3: Partition the two interior filters into 4 boolean classes each and match cross-terms.
+  let stayH :=
+    (A.filter (fun u => P u ∧ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u))).card
+  let crossPlus :=
+    (A.filter (fun u => ¬ P u ∧ P (u + 2) ∧ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u))).card
+  let crossMinus :=
+    (A.filter (fun u => P u ∧ ¬ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ P (2 * n - u))).card
+  have hsplit_next :
+      (A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).card =
+        qrShiftR1 n P + stayH + crossPlus + qrShiftR2 n P := by
+    have s1 := card_eq_filter_add_filter_not
+      (A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))) P
+    have s2 := card_eq_filter_add_filter_not
+      ((A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).filter P)
+      (fun u => P (2 * n - 2 - u))
+    have s3 := card_eq_filter_add_filter_not
+      ((A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).filter (fun u => ¬ P u))
+      (fun u => P (2 * n - 2 - u))
+    have e1 :
+        ((A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).filter P).filter
+          (fun u => P (2 * n - 2 - u)) =
+          A.filter (fun u => P u ∧ P (u + 2) ∧ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    have e2 :
+        ((A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).filter P).filter
+          (fun u => ¬ P (2 * n - 2 - u)) =
+          A.filter (fun u => P u ∧ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    have e3 :
+        ((A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).filter (fun u => ¬ P u)).filter
+          (fun u => P (2 * n - 2 - u)) =
+          A.filter (fun u => ¬ P u ∧ P (u + 2) ∧ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    have e4 :
+        ((A.filter (fun u => P (u + 2) ∧ ¬ P (2 * n - u))).filter (fun u => ¬ P u)).filter
+          (fun u => ¬ P (2 * n - 2 - u)) =
+          A.filter (fun u => ¬ P u ∧ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    rw [e1, e2] at s2
+    rw [e3, e4] at s3
+    dsimp only [qrShiftR1, qrShiftR2, stayH, crossPlus, A] at *
+    omega
+  have hsplit_prev :
+      (A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).card =
+        qrShiftR3 n P + stayH + crossMinus + qrShiftR4 n P := by
+    have s1 := card_eq_filter_add_filter_not
+      (A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))) (fun u => P (u + 2))
+    have s2 := card_eq_filter_add_filter_not
+      ((A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).filter (fun u => P (u + 2)))
+      (fun u => P (2 * n - u))
+    have s3 := card_eq_filter_add_filter_not
+      ((A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).filter (fun u => ¬ P (u + 2)))
+      (fun u => P (2 * n - u))
+    have e1 :
+        ((A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).filter (fun u => P (u + 2))).filter
+          (fun u => P (2 * n - u)) =
+          A.filter (fun u => P u ∧ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    have e2 :
+        ((A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).filter (fun u => P (u + 2))).filter
+          (fun u => ¬ P (2 * n - u)) =
+          A.filter (fun u => P u ∧ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    have e3 :
+        ((A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).filter (fun u => ¬ P (u + 2))).filter
+          (fun u => P (2 * n - u)) =
+          A.filter (fun u => P u ∧ ¬ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    have e4 :
+        ((A.filter (fun u => P u ∧ ¬ P (2 * n - 2 - u))).filter (fun u => ¬ P (u + 2))).filter
+          (fun u => ¬ P (2 * n - u)) =
+          A.filter (fun u => P u ∧ ¬ P (u + 2) ∧ ¬ P (2 * n - 2 - u) ∧ ¬ P (2 * n - u)) := by
+      ext u; simp only [Finset.mem_filter]; tauto
+    rw [e1, e2] at s2
+    rw [e3, e4] at s3
+    dsimp only [qrShiftR3, qrShiftR4, stayH, crossMinus, A] at *
+    omega
+  have hcross_eq : crossPlus = crossMinus := by
+    dsimp only [crossPlus, crossMinus]
+    refine Finset.card_bij (fun u _ => 2 * n - 2 - u) ?_ ?_ ?_
+    · intro u hu
+      rcases Finset.mem_filter.mp hu with ⟨huA, hnot_u, hu2, hmu2, hnot_mu⟩
+      have hu_hi : u ≤ 2 * n - 5 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
+      have eq1 : (2 * n - 2 - u) + 2 = 2 * n - u := by omega
+      have eq2 : 2 * n - 2 - (2 * n - 2 - u) = u := by omega
+      have eq3 : 2 * n - (2 * n - 2 - u) = u + 2 := by omega
+      refine Finset.mem_filter.mpr ⟨sub_mem_oddAdjacentFirsts huA, hmu2, ?_, ?_, ?_⟩
+      · rwa [eq1]
+      · rwa [eq2]
+      · rwa [eq3]
+    · intro a ha b hb hab
+      have ha_hi : a ≤ 2 * n - 5 :=
+        (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ha).1).1).2
+      have hb_hi : b ≤ 2 * n - 5 :=
+        (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hb).1).1).2
+      omega
+    · intro v hv
+      rcases Finset.mem_filter.mp hv with ⟨hvA, hvP, hnot_v2, hnot_mv2, hmvP⟩
+      have hv_hi : v ≤ 2 * n - 5 := (Finset.mem_Icc.mp (Finset.mem_filter.mp hvA).1).2
+      have eq1 : (2 * n - 2 - v) + 2 = 2 * n - v := by omega
+      have eq2 : 2 * n - 2 - (2 * n - 2 - v) = v := by omega
+      have eq3 : 2 * n - (2 * n - 2 - v) = v + 2 := by omega
+      refine ⟨2 * n - 2 - v,
+        Finset.mem_filter.mpr ⟨sub_mem_oddAdjacentFirsts hvA, hnot_mv2, ?_, ?_, ?_⟩, eq2⟩
+      · rwa [eq1]
+      · rwa [eq2]
+      · rwa [eq3]
+  omega
+
+/-! ## Section 2: Direct Unconditional Refutations on the True Primes `Nat.Prime` -/
+
+/-- **Unadjusted Shift Identity Fails Infinitely Often on `Nat.Prime`**:
+For every `k ≥ 1`, let `n = 3 * k + 2`. Because `2n - 1 = 3(2k + 1)` is composite while `3` is
+prime, `qrBoundaryH n Nat.Prime = 1`, so the unadjusted shift equation
+`H(2n + 2) = H(2n - 2) + R_1 + R_2 - R_3 - R_4` displayed on page 5 of `arXiv:2611.09007v1` fails
+directly on `Nat.Prime`. -/
+theorem qr_unadjusted_shift_equation_fails_on_primes {k : ℕ} (hk : 1 ≤ k) :
+    let n := 3 * k + 2
+    qrBoundaryH n Nat.Prime = 1 ∧
+    (qrPairCountH (2 * (n + 1)) Nat.Prime : ℤ) ≠
+      (qrPairCountH (2 * (n - 1)) Nat.Prime : ℤ) +
+        (qrShiftR1 n Nat.Prime : ℤ) + (qrShiftR2 n Nat.Prime : ℤ) -
+        (qrShiftR3 n Nat.Prime : ℤ) - (qrShiftR4 n Nat.Prime : ℤ) := by
+  intro n
+  have hn : 3 ≤ n := by omega
+  have hnot_pr : ¬ Nat.Prime (2 * n - 1) := by
+    intro hpr
+    have hdvd : 3 ∣ (2 * n - 1) := ⟨2 * k + 1, by omega⟩
+    rcases hpr.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+  have hpr3 : Nat.Prime 3 := Nat.prime_three
+  have hbd : qrBoundaryH n Nat.Prime = 1 := by
+    unfold qrBoundaryH
+    simp [hpr3, hnot_pr]
+  have hexact := qr_exact_shift_identity_with_boundary hn Nat.Prime
+  rw [hbd] at hexact
+  exact ⟨hbd, by omega⟩
+
+/-- **Simultaneous Failure of `B = 0`, `R_1 = R_2`, and `R_3 = R_4` on `Nat.Prime` at `2n = 28`**:
+At `n = 14` (`2n = 28`), `qrBoundaryH 14 Nat.Prime = 1`, `qrShiftR1 14 Nat.Prime = 1 ≠ 0 = qrShiftR2 14 Nat.Prime`,
+and `qrShiftR3 14 Nat.Prime = 3 ≠ 0 = qrShiftR4 14 Nat.Prime`. -/
+theorem qr_simultaneous_prime_failure_at_14 :
+    qrBoundaryH 14 Nat.Prime = 1 ∧
+    qrShiftR1 14 Nat.Prime = 1 ∧
+    qrShiftR2 14 Nat.Prime = 0 ∧
+    qrShiftR3 14 Nat.Prime = 3 ∧
+    qrShiftR4 14 Nat.Prime = 0 := by
+  decide
+
+/-- Helper producing arbitrarily large finite sets of primes in a coprime residue class `a mod q`
+via Dirichlet's theorem (`Nat.forall_exists_prime_gt_and_modEq`). -/
+private theorem exists_finset_primes_modEq {q a : ℕ} (hq : q ≠ 0) (hcop : a.Coprime q)
+    (ha_lt : a < q) (k : ℕ) :
+    ∃ T : Finset ℕ, T.card = k ∧ ∀ p ∈ T, Nat.Prime p ∧ a ≤ p ∧ p % q = a := by
+  induction k with
+  | zero => exact ⟨∅, rfl, by simp⟩
+  | succ k ih =>
+    rcases ih with ⟨T, hcard, hT⟩
+    let M := max a (T.sup id)
+    obtain ⟨p, hp_gt, hpr, hmod⟩ := Nat.forall_exists_prime_gt_and_modEq M hq hcop
+    have hp_not_mem : p ∉ T := by
+      intro hmem
+      have hle : p ≤ T.sup id := Finset.le_sup (f := id) hmem
+      omega
+    have hrem : p % q = a := by
+      have hm : p % q = a % q := hmod
+      rwa [Nat.mod_eq_of_lt ha_lt] at hm
+    refine ⟨insert p T, ?_, ?_⟩
+    · rw [Finset.card_insert_of_notMem hp_not_mem, hcard]
+    · intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hxT
+      · exact ⟨hpr, by omega, hrem⟩
+      · exact hT x hxT
+
+/-- Along `n = 105 * m + 5` (`m ≥ 1`), `qrShiftR1 n Nat.Prime = 0` identically: any twin-prime pair
+`(u, u + 2)` with `u > 3` satisfies `u ≡ 2 (mod 3)`, forcing `3 ∣ (2n - 2 - u)` (with boundary
+`u = 3` and `u = 2n - 5` divisible by `5`). -/
+theorem qrShiftR1_zero_along_105m_add_5 {m : ℕ} (hm : 1 ≤ m) :
+    qrShiftR1 (105 * m + 5) Nat.Prime = 0 := by
+  set n := 105 * m + 5
+  unfold qrShiftR1
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro u huA
+  rintro ⟨hpu, hpu2, hpmu2, _⟩
+  rcases Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1 with ⟨hu_lo, hu_hi⟩
+  by_cases hu3 : u = 3
+  · subst hu3
+    have hdvd : 5 ∣ (2 * n - 2 - 3) := ⟨42 * m + 1, by omega⟩
+    rcases hpmu2.eq_one_or_self_of_dvd 5 hdvd with h1 | hself <;> omega
+  · have hu_mod0 : u % 3 ≠ 0 := by
+      intro h0
+      have hdvd : 3 ∣ u := ⟨u / 3, by omega⟩
+      rcases hpu.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+    have hu_mod1 : u % 3 ≠ 1 := by
+      intro h1
+      have hdvd : 3 ∣ (u + 2) := ⟨(u + 2) / 3, by omega⟩
+      rcases hpu2.eq_one_or_self_of_dvd 3 hdvd with h1' | hself <;> omega
+    have hdvd3 : 3 ∣ (2 * n - 2 - u) := ⟨(2 * n - 2 - u) / 3, by omega⟩
+    rcases hpmu2.eq_one_or_self_of_dvd 3 hdvd3 with h1 | hself
+    · omega
+    · have hu_top : u = 210 * m + 5 := by omega
+      have hdvd5 : 5 ∣ u := ⟨42 * m + 1, by omega⟩
+      rcases hpu.eq_one_or_self_of_dvd 5 hdvd5 with h1' | hself' <;> omega
+
+/-- **Unbounded Divergence of `R_2 - R_1` on `Nat.Prime` (Refuting `R_1 = R_2`)**:
+For every `B : ℕ`, there exists `m ≥ 1` such that `qrShiftR1 (105 * m + 5) Nat.Prime = 0` while
+`B < qrShiftR2 (105 * m + 5) Nat.Prime`. -/
+theorem qrShiftR2_unbounded_on_primes (B : ℕ) :
+    ∃ m : ℕ, 1 ≤ m ∧
+      qrShiftR1 (105 * m + 5) Nat.Prime = 0 ∧
+      B < qrShiftR2 (105 * m + 5) Nat.Prime := by
+  obtain ⟨T, hT_card, hT⟩ :=
+    exists_finset_primes_modEq (q := 210) (a := 17) (by decide) (by decide) (by decide) (B + 1)
+  let m := T.sup id + 1
+  have hm : 1 ≤ m := by omega
+  refine ⟨m, hm, qrShiftR1_zero_along_105m_add_5 hm, ?_⟩
+  set n := 105 * m + 5
+  unfold qrShiftR2
+  have hsub :
+      T.image (fun p => p - 2) ⊆
+        (oddAdjacentFirsts n).filter
+          (fun u => ¬ Nat.Prime u ∧ Nat.Prime (u + 2) ∧
+            ¬ Nat.Prime (2 * n - 2 - u) ∧ ¬ Nat.Prime (2 * n - u)) := by
+    intro u hu
+    rcases Finset.mem_image.mp hu with ⟨p, hpT, rfl⟩
+    obtain ⟨hpr, hp17, hp_mod⟩ := hT p hpT
+    have hp_le_sup : p ≤ T.sup id := Finset.le_sup (f := id) hpT
+    have hp_lt_m : p < m := by omega
+    refine Finset.mem_filter.mpr ⟨?_, ?_, ?_, ?_, ?_⟩
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+      exact ⟨(p - 3) / 2, by omega⟩
+    · intro hpu
+      have hdvd : 3 ∣ (p - 2) := ⟨(p - 2) / 3, by omega⟩
+      rcases hpu.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+    · have heq : p - 2 + 2 = p := by omega
+      rwa [heq]
+    · intro hpmu2
+      have hdvd : 7 ∣ (2 * n - 2 - (p - 2)) := ⟨(2 * n - 2 - (p - 2)) / 7, by omega⟩
+      rcases hpmu2.eq_one_or_self_of_dvd 7 hdvd with h1 | hself <;> omega
+    · intro hpmu
+      have hdvd : 5 ∣ (2 * n - (p - 2)) := ⟨(2 * n - (p - 2)) / 5, by omega⟩
+      rcases hpmu.eq_one_or_self_of_dvd 5 hdvd with h1 | hself <;> omega
+  have hinj_card : (T.image (fun p => p - 2)).card = B + 1 := by
+    rw [Finset.card_image_of_injOn, hT_card]
+    intro a ha b hb hab
+    have ha17 : 17 ≤ a := (hT a ha).2.1
+    have hb17 : 17 ≤ b := (hT b hb).2.1
+    dsimp only at hab
+    omega
+  have hle := Finset.card_le_card hsub
+  omega
+
+/-- Along `n = 105 * m + 4` (`m ≥ 1`), `qrShiftR3 n Nat.Prime = 0` identically: any twin-prime pair
+`(u, u + 2)` with `u > 3` satisfies `u ≡ 2 (mod 3)`, forcing `3 ∣ (2n - u)` (while `u = 3` gives
+`5 ∣ (2n - 3)`). -/
+theorem qrShiftR3_zero_along_105m_add_4 {m : ℕ} (hm : 1 ≤ m) :
+    qrShiftR3 (105 * m + 4) Nat.Prime = 0 := by
+  set n := 105 * m + 4
+  unfold qrShiftR3
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro u huA
+  rintro ⟨hpu, hpu2, _, hpmu⟩
+  rcases Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1 with ⟨hu_lo, hu_hi⟩
+  by_cases hu3 : u = 3
+  · subst hu3
+    have hdvd : 5 ∣ (2 * n - 3) := ⟨42 * m + 1, by omega⟩
+    rcases hpmu.eq_one_or_self_of_dvd 5 hdvd with h1 | hself <;> omega
+  · have hu_mod0 : u % 3 ≠ 0 := by
+      intro h0
+      have hdvd : 3 ∣ u := ⟨u / 3, by omega⟩
+      rcases hpu.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+    have hu_mod1 : u % 3 ≠ 1 := by
+      intro h1
+      have hdvd : 3 ∣ (u + 2) := ⟨(u + 2) / 3, by omega⟩
+      rcases hpu2.eq_one_or_self_of_dvd 3 hdvd with h1' | hself <;> omega
+    have hdvd3 : 3 ∣ (2 * n - u) := ⟨(2 * n - u) / 3, by omega⟩
+    rcases hpmu.eq_one_or_self_of_dvd 3 hdvd3 with h1 | hself <;> omega
+
+/-- **Unbounded Divergence of `R_4 - R_3` on `Nat.Prime` (Refuting `R_3 = R_4`)**:
+For every `B : ℕ`, there exists `m ≥ 1` such that `qrShiftR3 (105 * m + 4) Nat.Prime = 0` while
+`B < qrShiftR4 (105 * m + 4) Nat.Prime`. -/
+theorem qrShiftR4_unbounded_on_primes (B : ℕ) :
+    ∃ m : ℕ, 1 ≤ m ∧
+      qrShiftR3 (105 * m + 4) Nat.Prime = 0 ∧
+      B < qrShiftR4 (105 * m + 4) Nat.Prime := by
+  obtain ⟨T, hT_card, hT⟩ :=
+    exists_finset_primes_modEq (q := 210) (a := 13) (by decide) (by decide) (by decide) (B + 1)
+  let m := T.sup id + 1
+  have hm : 1 ≤ m := by omega
+  refine ⟨m, hm, qrShiftR3_zero_along_105m_add_4 hm, ?_⟩
+  set n := 105 * m + 4
+  unfold qrShiftR4
+  have hsub :
+      T ⊆
+        (oddAdjacentFirsts n).filter
+          (fun u => Nat.Prime u ∧ ¬ Nat.Prime (u + 2) ∧
+            ¬ Nat.Prime (2 * n - 2 - u) ∧ ¬ Nat.Prime (2 * n - u)) := by
+    intro p hpT
+    obtain ⟨hpr, hp13, hp_mod⟩ := hT p hpT
+    have hp_le_sup : p ≤ T.sup id := Finset.le_sup (f := id) hpT
+    have hp_lt_m : p < m := by omega
+    refine Finset.mem_filter.mpr ⟨?_, hpr, ?_, ?_, ?_⟩
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+      exact ⟨(p - 1) / 2, by omega⟩
+    · intro hpu2
+      have hdvd : 3 ∣ (p + 2) := ⟨(p + 2) / 3, by omega⟩
+      rcases hpu2.eq_one_or_self_of_dvd 3 hdvd with h1 | hself <;> omega
+    · intro hpmu2
+      have hdvd : 7 ∣ (2 * n - 2 - p) := ⟨(2 * n - 2 - p) / 7, by omega⟩
+      rcases hpmu2.eq_one_or_self_of_dvd 7 hdvd with h1 | hself <;> omega
+    · intro hpmu
+      have hdvd : 5 ∣ (2 * n - p) := ⟨(2 * n - p) / 5, by omega⟩
+      rcases hpmu.eq_one_or_self_of_dvd 5 hdvd with h1 | hself <;> omega
+  have hle := Finset.card_le_card hsub
+  omega
+
+/-! ## Section 3: Full Inductive-Step Countermodel (`QRInductiveStepHypotheses` vs. `G(2n + 2) = 0`) -/
+
+/-- Along `n = 105 * m + 3` (`m ≥ 1`), both boundary odd integers `2n - 3 = 3(70m + 1)` and
+`2n - 1 = 5(42m + 1)` are composite, so `oddPrimeMarginal` is constant across the consecutive shift
+triple `(2(n - 1), 2n, 2(n + 1))`. -/
 theorem oddPrimeMarginal_const_along_wheel_triple {m : ℕ} (hm : 1 ≤ m) :
     oddPrimeMarginal (2 * (105 * m + 3 - 1)) = oddPrimeMarginal (2 * (105 * m + 3)) ∧
     oddPrimeMarginal (2 * (105 * m + 3 + 1)) = oddPrimeMarginal (2 * (105 * m + 3)) := by
   set n := 105 * m + 3
-  have hn_ge : 108 ≤ n := by omega
   have hcomp_lo : ¬ Nat.Prime (2 * n - 3) := by
     intro hp
     have hdvd : 3 ∣ (2 * n - 3) := ⟨70 * m + 1, by omega⟩
@@ -278,27 +631,17 @@ theorem oddPrimeMarginal_const_along_wheel_triple {m : ℕ} (hm : 1 ≤ m) :
       exact ⟨⟨⟨h3, by omega⟩, hodd⟩, hpr⟩
   exact ⟨congrArg Finset.card hset_lo, congrArg Finset.card hset_hi⟩
 
-/-- Positivity `1 ≤ oddPrimeMarginal (2 * x)` for every `x ≥ 3` (witnessed by `3`). -/
-theorem oddPrimeMarginal_pos {x : ℕ} (hx : 3 ≤ x) :
-    1 ≤ oddPrimeMarginal (2 * x) := by
-  have hmem : 3 ∈ (oddAntidiagonalFirsts (2 * x)).filter Nat.Prime := by
-    refine Finset.mem_filter.mpr
-      ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩, ⟨1, rfl⟩⟩, by decide⟩
-  exact Finset.card_pos.mpr ⟨3, hmem⟩
-
 /-- Modulo-`105` surviving index residues `{r < 105 : r % 3 ≠ 0 ∧ r % 5 ≠ 1 ∧ r % 7 ≠ 2}` for
 `2 * j + 3` coprime to `105`. -/
-def wheelBlockSurvivingResidues : Finset ℕ :=
+private def wheelBlockSurvivingResidues : Finset ℕ :=
   (Finset.range 105).filter (fun r => r % 3 ≠ 0 ∧ r % 5 ≠ 1 ∧ r % 7 ≠ 2)
 
-/-- Exact surviving wheel residue count `φ(105) = 48`. -/
-theorem wheelBlockSurvivingResidues_card :
+private theorem wheelBlockSurvivingResidues_card :
     wheelBlockSurvivingResidues.card = 48 := by decide
 
-/-- Modulo-`105` wheel upper bound: for every `m ≥ 1` (`n = 105 * m + 3`),
-`2 * oddPrimeMarginal (2 * n) ≤ n - 3`. -/
-theorem two_mul_oddPrimeMarginal_le_wheel {m : ℕ} (hm : 1 ≤ m) :
-    2 * oddPrimeMarginal (2 * (105 * m + 3)) ≤ (105 * m + 3) - 3 := by
+/-- Modulo-`105` wheel bound `oddPrimeMarginal (2 * (105 * m + 3)) ≤ 3 + 48 * m` for all `m ≥ 1`. -/
+theorem oddPrimeMarginal_le_wheel {m : ℕ} (hm : 1 ≤ m) :
+    oddPrimeMarginal (2 * (105 * m + 3)) ≤ 3 + 48 * m := by
   set n := 105 * m + 3
   have hcard_eq :
       oddPrimeMarginal (2 * n) =
@@ -354,16 +697,14 @@ theorem two_mul_oddPrimeMarginal_le_wheel {m : ℕ} (hm : 1 ≤ m) :
       have hb_r : b.2 < 105 :=
         Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp hb).2).1
       exact Prod.ext (by omega) (by omega)
-  have hcard_le : oddPrimeMarginal (2 * n) ≤ 3 + 48 * m := by
-    rw [hcard_eq]
-    calc
-      ((Finset.range (105 * m + 1)).filter (fun j => Nat.Prime (2 * j + 3))).card
-          ≤ (Finset.range 3 ∪ W).card := Finset.card_le_card hsub
-      _ ≤ (Finset.range 3).card + W.card := Finset.card_union_le _ _
-      _ = 3 + 48 * m := by rw [Finset.card_range, hW_card]
-  omega
+  rw [hcard_eq]
+  calc
+    ((Finset.range (105 * m + 1)).filter (fun j => Nat.Prime (2 * j + 3))).card
+        ≤ (Finset.range 3 ∪ W).card := Finset.card_le_card hsub
+    _ ≤ (Finset.range 3).card + W.card := Finset.card_union_le _ _
+    _ = 3 + 48 * m := by rw [Finset.card_range, hW_card]
 
-/-- Membership and cardinality characterization of `initialOddSubset count`. -/
+/-- Membership characterization of `initialOddSubset count`. -/
 theorem mem_initialOddSubset_iff {count u : ℕ} :
     u ∈ initialOddSubset count ↔ Odd u ∧ 3 ≤ u ∧ u < 2 * count + 3 := by
   simp only [initialOddSubset, Finset.mem_image, Finset.mem_range]
@@ -373,1215 +714,543 @@ theorem mem_initialOddSubset_iff {count u : ℕ} :
   · rintro ⟨⟨k, rfl⟩, hlo, hhi⟩
     exact ⟨k - 1, by omega, by omega⟩
 
-/-- Exact cardinality `(initialOddSubset count).card = count` and even upper step
-`u + 2 ≤ 2 * count + 3` for every `u ∈ initialOddSubset count`. -/
-theorem initialOddSubset_card_and_step (count : ℕ) :
-    (initialOddSubset count).card = count ∧
-    ∀ u ∈ initialOddSubset count, u + 2 ≤ 2 * count + 3 := by
-  refine ⟨?_, ?_⟩
-  · unfold initialOddSubset
-    rw [Finset.card_image_of_injective _ (fun a b hab => by omega), Finset.card_range]
-  · intro u hu
-    rcases Finset.mem_image.mp hu with ⟨j, hj, rfl⟩
-    have hj_lt : j < count := Finset.mem_range.mp hj
-    omega
+private theorem initialOddSubset_card (count : ℕ) :
+    (initialOddSubset count).card = count := by
+  unfold initialOddSubset
+  rw [Finset.card_image_of_injective _ (fun a b hab => by omega), Finset.card_range]
 
-/-- **Prime-Marginal-Preserving Qazaqzeh–Rawashdeh Shift Obstruction**:
-For every `m ≥ 1`, let `n = 105 * m + 3` and `S = initialOddSubset (oddPrimeMarginal (2 * n))`.
-Then across all three consecutive even targets `2(n - 1), 2n, 2(n + 1)`:
-1. `S` matches the **exact true odd-prime marginal** `oddPrimeMarginal (2 * x)` and satisfies
-   Qazaqzeh–Rawashdeh Lemma 2.4 equations (2)–(3) on all three `x ∈ {n - 1, n, n + 1}`;
-2. The boundary pair `(3, 2x - 3)` lies in the `(Prime, Composite)` class `K_S(2x)` on all three
-   levels (`3 ∈ S` and `(2x - 3) ∉ S`);
-3. `S` has **zero Goldbach pairs** at all three levels:
-   `qrPairCountG (2 * (n - 1)) S = 0`, `qrPairCountG (2 * n) S = 0`, and
-   `qrPairCountG (2 * (n + 1)) S = 0`;
-4. The four pointwise Qazaqzeh–Rawashdeh shift counts on `I_{2n}` evaluate to
-   `(R_1, R_2, R_3, R_4) = (0, 0, 0, 1)`, directly refuting `R_3 = R_4`. -/
-theorem qr_primeMarginal_preserving_shift_obstruction {m : ℕ} (hm : 1 ≤ m) :
-    let n := 105 * m + 3
-    let S := initialOddSubset (oddPrimeMarginal (2 * n))
-    (∀ x ∈ ({n - 1, n, n + 1} : Finset ℕ),
-      ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card = oddPrimeMarginal (2 * x) ∧
-      qrPairCountG (2 * x) S + qrPairCountH (2 * x) S = oddPrimeMarginal (2 * x) ∧
-      qrPairCountD (2 * x) S + qrPairCountK (2 * x) S = (x - 2) - oddPrimeMarginal (2 * x) ∧
-      3 ∈ S ∧ (2 * x - 3) ∉ S ∧ qrPairCountG (2 * x) S = 0) ∧
-    qrShiftR1 n S = 0 ∧
-    qrShiftR2 n S = 0 ∧
-    qrShiftR3 n S = 0 ∧
-    qrShiftR4 n S = 1 := by
-  intro n S
-  have hn_ge : 108 ≤ n := by omega
-  let P := oddPrimeMarginal (2 * n)
-  have hS_def : S = initialOddSubset P := rfl
-  have hP_pos : 1 ≤ P := oddPrimeMarginal_pos (by omega)
-  have hP_le : 2 * P ≤ n - 3 := two_mul_oddPrimeMarginal_le_wheel hm
-  obtain ⟨hconst_lo, hconst_hi⟩ := oddPrimeMarginal_const_along_wheel_triple hm
-  obtain ⟨hS_card, hS_step⟩ := initialOddSubset_card_and_step P
-  have hthree_in : 3 ∈ S := by
-    rw [hS_def, mem_initialOddSubset_iff]
-    exact ⟨⟨1, rfl⟩, le_rfl, by omega⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro x hx
-    have hx_cases : x = n - 1 ∨ x = n ∨ x = n + 1 := by
-      simpa [Finset.mem_insert, Finset.mem_singleton] using hx
-    have hx_bounds : n - 1 ≤ x ∧ x ≤ n + 1 := by
-      rcases hx_cases with rfl | rfl | rfl <;> omega
-    have hP_eq : oddPrimeMarginal (2 * x) = P := by
-      rcases hx_cases with rfl | rfl | rfl
-      · exact hconst_lo
-      · rfl
-      · exact hconst_hi
-    have hfilt_eq : (oddAntidiagonalFirsts (2 * x)).filter (· ∈ S) = S := by
+private theorem qrCountermodelA1_card (f g : ℕ) :
+    (qrCountermodelA1 f g).card = g := by
+  unfold qrCountermodelA1
+  rw [Finset.card_image_of_injective _ (fun a b hab => by omega), Finset.card_range]
+
+private theorem qrCountermodelA2_card (f g : ℕ) :
+    (qrCountermodelA2 f g).card = g := by
+  unfold qrCountermodelA2
+  rw [Finset.card_image_of_injective _ (fun a b hab => by omega), Finset.card_range]
+
+private theorem qrCountermodelB1_card {n f g : ℕ} (h : 2 * f + 12 * g + 1 ≤ n - 4) :
+    (qrCountermodelB1 n f g).card = g := by
+  unfold qrCountermodelB1
+  rw [Finset.card_image_of_injOn, Finset.card_range]
+  intro a ha b hb hab
+  have ha_lt : a < g := Finset.mem_range.mp ha
+  have hb_lt : b < g := Finset.mem_range.mp hb
+  dsimp only at hab
+  omega
+
+private theorem qrCountermodelB2_card {n f g : ℕ} (h : 2 * f + 12 * g + 1 ≤ n - 4) :
+    (qrCountermodelB2 n f g).card = g := by
+  unfold qrCountermodelB2
+  rw [Finset.card_image_of_injOn, Finset.card_range]
+  intro a ha b hb hab
+  have ha_lt : a < g := Finset.mem_range.mp ha
+  have hb_lt : b < g := Finset.mem_range.mp hb
+  dsimp only at hab
+  omega
+
+/-- Parameterized five-block countermodel `F_0 ∪ A_1 ∪ A_2 ∪ B_1 ∪ B_2` over plain `(n, f, g)`. -/
+private def qrCountermodelRaw (n f g : ℕ) : Finset ℕ :=
+  initialOddSubset f ∪
+    qrCountermodelA1 f g ∪
+    qrCountermodelA2 f g ∪
+    qrCountermodelB1 n f g ∪
+    qrCountermodelB2 n f g
+
+/-- Five-block decomposition of membership in `qrCountermodelRaw n f g`. -/
+private theorem mem_qrCountermodelRaw_blocks {n f g u : ℕ} :
+    u ∈ qrCountermodelRaw n f g ↔
+      (Odd u ∧ 3 ≤ u ∧ u < 2 * f + 3) ∨
+      (∃ i < g, u = 2 * f + 7 + 12 * i) ∨
+      (∃ i < g, u = 2 * f + 13 + 12 * i) ∨
+      (∃ i < g, u = (2 * n - 2) - (2 * f + 7 + 12 * i)) ∨
+      (∃ i < g, u = (2 * n) - (2 * f + 13 + 12 * i)) := by
+  simp only [qrCountermodelRaw, Finset.mem_union, mem_initialOddSubset_iff,
+    qrCountermodelA1, qrCountermodelA2, qrCountermodelB1, qrCountermodelB2,
+    Finset.mem_image, Finset.mem_range]
+  constructor
+  · rintro ((((h0 | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩) | ⟨i, hi, rfl⟩)
+    · exact Or.inl h0
+    · exact Or.inr (Or.inl ⟨i, hi, rfl⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨i, hi, rfl⟩))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨i, hi, rfl⟩)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi, rfl⟩)))
+  · rintro (h0 | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩)
+    · exact Or.inl (Or.inl (Or.inl (Or.inl h0)))
+    · exact Or.inl (Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩)))
+    · exact Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩))
+    · exact Or.inl (Or.inr ⟨i, hi, rfl⟩)
+    · exact Or.inr ⟨i, hi, rfl⟩
+
+/-- Range and parity invariant for every element of `qrCountermodelRaw n f g`. -/
+private theorem qrCountermodelRaw_odd_and_bounds {n f g u : ℕ}
+    (hf_pos : 1 ≤ f) (hg : 1 ≤ g) (h_up : 2 * f + 12 * g + 5 ≤ n)
+    (hu : u ∈ qrCountermodelRaw n f g) :
+    Odd u ∧ 3 ≤ u ∧ u ≤ 2 * n - 2 * f - 9 := by
+  rcases mem_qrCountermodelRaw_blocks.mp hu with
+    ⟨hodd, hlo, hhi⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
+  · exact ⟨hodd, hlo, by omega⟩
+  · exact ⟨⟨f + 3 + 6 * i, by omega⟩, by omega, by omega⟩
+  · exact ⟨⟨f + 6 + 6 * i, by omega⟩, by omega, by omega⟩
+  · exact ⟨⟨n - f - 5 - 6 * i, by omega⟩, by omega, by omega⟩
+  · exact ⟨⟨n - f - 7 - 6 * i, by omega⟩, by omega, by omega⟩
+
+/-- Core combinatorial evaluation of `(G, R_1, R_3, R_4, B)` on `qrCountermodelRaw n f g` over plain
+natural-number parameters `(n, f, g)`. -/
+private theorem qrCountermodelRaw_core {n f g : ℕ}
+    (hf_pos : 1 ≤ f) (hg : 1 ≤ g) (h_up : 2 * f + 12 * g + 5 ≤ n) :
+    let S := qrCountermodelRaw n f g
+    S.card = f + 4 * g ∧
+    (∀ {x : ℕ}, n - 1 ≤ x → (oddAntidiagonalFirsts (2 * x)).filter (· ∈ S) = S) ∧
+    qrPairCountG (2 * (n - 1)) (· ∈ S) = 2 * g ∧
+    qrPairCountG (2 * n) (· ∈ S) = 2 * g ∧
+    qrPairCountG (2 * (n + 1)) (· ∈ S) = 0 ∧
+    qrShiftR1 n (· ∈ S) = 0 ∧
+    qrShiftR3 n (· ∈ S) = 0 ∧
+    qrShiftR4 n (· ∈ S) = 1 ∧
+    qrBoundaryH n (· ∈ S) = 1 := by
+  intro S
+  have h_up' : 2 * f + 12 * g + 1 ≤ n - 4 := by omega
+  have hdisj1 : Disjoint (initialOddSubset f) (qrCountermodelA1 f g) := by
+    rw [Finset.disjoint_left]
+    intro u hu0 hu1
+    have h0 := mem_initialOddSubset_iff.mp hu0
+    rcases Finset.mem_image.mp hu1 with ⟨i, _, rfl⟩
+    omega
+  have hdisj2 : Disjoint (initialOddSubset f ∪ qrCountermodelA1 f g) (qrCountermodelA2 f g) := by
+    rw [Finset.disjoint_left]
+    intro u hu01 hu2
+    rcases Finset.mem_image.mp hu2 with ⟨j, hj, rfl⟩
+    have hj_lt : j < g := Finset.mem_range.mp hj
+    rcases Finset.mem_union.mp hu01 with hu0 | hu1
+    · have h0 := mem_initialOddSubset_iff.mp hu0; omega
+    · rcases Finset.mem_image.mp hu1 with ⟨i, hi, heq⟩
+      have hi_lt : i < g := Finset.mem_range.mp hi
+      omega
+  have hdisj3 :
+      Disjoint (initialOddSubset f ∪ qrCountermodelA1 f g ∪ qrCountermodelA2 f g)
+        (qrCountermodelB1 n f g) := by
+    rw [Finset.disjoint_left]
+    intro u hu012 huB1
+    rcases Finset.mem_image.mp huB1 with ⟨j, hj, rfl⟩
+    have hj_lt : j < g := Finset.mem_range.mp hj
+    rcases Finset.mem_union.mp hu012 with (hu01 | hu2)
+    · rcases Finset.mem_union.mp hu01 with hu0 | hu1
+      · have h0 := mem_initialOddSubset_iff.mp hu0; omega
+      · rcases Finset.mem_image.mp hu1 with ⟨i, hi, heq⟩
+        have hi_lt : i < g := Finset.mem_range.mp hi; omega
+    · rcases Finset.mem_image.mp hu2 with ⟨i, hi, heq⟩
+      have hi_lt : i < g := Finset.mem_range.mp hi; omega
+  have hdisj4 :
+      Disjoint
+        (initialOddSubset f ∪ qrCountermodelA1 f g ∪ qrCountermodelA2 f g ∪ qrCountermodelB1 n f g)
+        (qrCountermodelB2 n f g) := by
+    rw [Finset.disjoint_left]
+    intro u hu_left huB2
+    rcases Finset.mem_image.mp huB2 with ⟨j, hj, rfl⟩
+    have hj_lt : j < g := Finset.mem_range.mp hj
+    rcases Finset.mem_union.mp hu_left with (hu012 | huB1)
+    · rcases Finset.mem_union.mp hu012 with (hu01 | hu2)
+      · rcases Finset.mem_union.mp hu01 with hu0 | hu1
+        · have h0 := mem_initialOddSubset_iff.mp hu0; omega
+        · rcases Finset.mem_image.mp hu1 with ⟨i, hi, heq⟩
+          have hi_lt : i < g := Finset.mem_range.mp hi; omega
+      · rcases Finset.mem_image.mp hu2 with ⟨i, hi, heq⟩
+        have hi_lt : i < g := Finset.mem_range.mp hi; omega
+    · rcases Finset.mem_image.mp huB1 with ⟨i, hi, heq⟩
+      have hi_lt : i < g := Finset.mem_range.mp hi; omega
+  have hS_card : S.card = f + 4 * g := by
+    dsimp only [S, qrCountermodelRaw]
+    rw [Finset.card_union_of_disjoint hdisj4,
+      Finset.card_union_of_disjoint hdisj3,
+      Finset.card_union_of_disjoint hdisj2,
+      Finset.card_union_of_disjoint hdisj1,
+      initialOddSubset_card, qrCountermodelA1_card, qrCountermodelA2_card,
+      qrCountermodelB1_card h_up', qrCountermodelB2_card h_up']
+    omega
+  have hfilt_S :
+      ∀ {x : ℕ}, n - 1 ≤ x → (oddAntidiagonalFirsts (2 * x)).filter (· ∈ S) = S := by
+    intro x hx_lo
+    ext u
+    simp only [Finset.mem_filter, oddAntidiagonalFirsts, Finset.mem_Icc]
+    constructor
+    · exact fun h => h.2
+    · intro huS
+      obtain ⟨hodd, h3, hhi⟩ := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up huS
+      exact ⟨⟨⟨h3, by omega⟩, hodd⟩, huS⟩
+  have hG_prev : qrPairCountG (2 * (n - 1)) (· ∈ S) = 2 * g := by
+    unfold qrPairCountG
+    have hset :
+        (oddAntidiagonalFirsts (2 * (n - 1))).filter
+          (fun u => u ∈ S ∧ (2 * (n - 1) - u) ∈ S) =
+          qrCountermodelA1 f g ∪ qrCountermodelB1 n f g := by
       ext u
-      simp only [Finset.mem_filter, oddAntidiagonalFirsts, Finset.mem_Icc]
+      simp only [Finset.mem_filter, Finset.mem_union]
       constructor
-      · exact fun h => h.2
-      · intro huS
-        have hu_iff := mem_initialOddSubset_iff.mp (hS_def ▸ huS)
-        exact ⟨⟨⟨hu_iff.2.1, by omega⟩, hu_iff.1⟩, huS⟩
-    have hmarg_card : ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ S)).card = oddPrimeMarginal (2 * x) := by
-      rw [hfilt_eq, hS_def, hS_card, hP_eq]
-    obtain ⟨heq2, heq3⟩ := qr_lemma_marginal_identities (by omega : 2 ≤ x) S
-    rw [hmarg_card] at heq2 heq3
-    have hboundary_not : (2 * x - 3) ∉ S := by
-      rw [hS_def, mem_initialOddSubset_iff]
-      intro h
+      · rintro ⟨_, huS, hvS⟩
+        have hu_bd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up huS
+        have hv_bd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hvS
+        rcases mem_qrCountermodelRaw_blocks.mp huS with
+          ⟨_, _, hu0⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
+        · exfalso; omega
+        · exact Or.inl (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
+        · exfalso
+          rcases mem_qrCountermodelRaw_blocks.mp hvS with
+            ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+        · exact Or.inr (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
+        · exfalso
+          rcases mem_qrCountermodelRaw_blocks.mp hvS with
+            ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+      · rintro (huA1 | huB1)
+        · rcases Finset.mem_image.mp huA1 with ⟨i, hi, rfl⟩
+          have hi_lt : i < g := Finset.mem_range.mp hi
+          have huS : 2 * f + 7 + 12 * i ∈ S :=
+            mem_qrCountermodelRaw_blocks.mpr (Or.inr (Or.inl ⟨i, hi_lt, rfl⟩))
+          have hv_eq : 2 * (n - 1) - (2 * f + 7 + 12 * i) = (2 * n - 2) - (2 * f + 7 + 12 * i) := by
+            omega
+          have hvS : 2 * (n - 1) - (2 * f + 7 + 12 * i) ∈ S := by
+            rw [hv_eq]
+            exact mem_qrCountermodelRaw_blocks.mpr
+              (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, hi_lt, rfl⟩))))
+          have huA : 2 * f + 7 + 12 * i ∈ oddAntidiagonalFirsts (2 * (n - 1)) :=
+            (Finset.mem_filter.mp ((hfilt_S (le_refl _)).symm ▸ huS)).1
+          exact ⟨huA, huS, hvS⟩
+        · rcases Finset.mem_image.mp huB1 with ⟨i, hi, rfl⟩
+          have hi_lt : i < g := Finset.mem_range.mp hi
+          have huS : (2 * n - 2) - (2 * f + 7 + 12 * i) ∈ S :=
+            mem_qrCountermodelRaw_blocks.mpr
+              (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, hi_lt, rfl⟩))))
+          have hv_eq : 2 * (n - 1) - ((2 * n - 2) - (2 * f + 7 + 12 * i)) = 2 * f + 7 + 12 * i := by
+            omega
+          have hvS : 2 * (n - 1) - ((2 * n - 2) - (2 * f + 7 + 12 * i)) ∈ S := by
+            rw [hv_eq]
+            exact mem_qrCountermodelRaw_blocks.mpr (Or.inr (Or.inl ⟨i, hi_lt, rfl⟩))
+          have huA : (2 * n - 2) - (2 * f + 7 + 12 * i) ∈ oddAntidiagonalFirsts (2 * (n - 1)) :=
+            (Finset.mem_filter.mp ((hfilt_S (le_refl _)).symm ▸ huS)).1
+          exact ⟨huA, huS, hvS⟩
+    have hdisj_AB1 : Disjoint (qrCountermodelA1 f g) (qrCountermodelB1 n f g) := by
+      rw [Finset.disjoint_left]
+      intro u hu1 huB
+      rcases Finset.mem_image.mp hu1 with ⟨i, hi, rfl⟩
+      rcases Finset.mem_image.mp huB with ⟨j, hj, heq⟩
+      have hi_lt : i < g := Finset.mem_range.mp hi
+      have hj_lt : j < g := Finset.mem_range.mp hj
       omega
-    have hG_zero : qrPairCountG (2 * x) S = 0 := by
-      unfold qrPairCountG
-      rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-      intro u huA
-      rintro ⟨huS, hmuS⟩
-      have hu_hi : u ≤ 2 * x - 3 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
-      have h1 := hS_step u (hS_def ▸ huS)
-      have h2 := hS_step (2 * x - u) (hS_def ▸ hmuS)
+    rw [hset, Finset.card_union_of_disjoint hdisj_AB1, qrCountermodelA1_card,
+      qrCountermodelB1_card h_up']
+    omega
+  have hG_curr : qrPairCountG (2 * n) (· ∈ S) = 2 * g := by
+    unfold qrPairCountG
+    have hset :
+        (oddAntidiagonalFirsts (2 * n)).filter
+          (fun u => u ∈ S ∧ (2 * n - u) ∈ S) =
+          qrCountermodelA2 f g ∪ qrCountermodelB2 n f g := by
+      ext u
+      simp only [Finset.mem_filter, Finset.mem_union]
+      constructor
+      · rintro ⟨_, huS, hvS⟩
+        have hu_bd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up huS
+        have hv_bd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hvS
+        rcases mem_qrCountermodelRaw_blocks.mp huS with
+          ⟨_, _, hu0⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
+        · exfalso; omega
+        · exfalso
+          rcases mem_qrCountermodelRaw_blocks.mp hvS with
+            ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+        · exact Or.inl (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
+        · exfalso
+          rcases mem_qrCountermodelRaw_blocks.mp hvS with
+            ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+        · exact Or.inr (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
+      · rintro (huA2 | huB2)
+        · rcases Finset.mem_image.mp huA2 with ⟨i, hi, rfl⟩
+          have hi_lt : i < g := Finset.mem_range.mp hi
+          have huS : 2 * f + 13 + 12 * i ∈ S :=
+            mem_qrCountermodelRaw_blocks.mpr (Or.inr (Or.inr (Or.inl ⟨i, hi_lt, rfl⟩)))
+          have hvS : 2 * n - (2 * f + 13 + 12 * i) ∈ S :=
+            mem_qrCountermodelRaw_blocks.mpr
+              (Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi_lt, rfl⟩))))
+          have huA : 2 * f + 13 + 12 * i ∈ oddAntidiagonalFirsts (2 * n) :=
+            (Finset.mem_filter.mp ((hfilt_S (by omega : n - 1 ≤ n)).symm ▸ huS)).1
+          exact ⟨huA, huS, hvS⟩
+        · rcases Finset.mem_image.mp huB2 with ⟨i, hi, rfl⟩
+          have hi_lt : i < g := Finset.mem_range.mp hi
+          have huS : 2 * n - (2 * f + 13 + 12 * i) ∈ S :=
+            mem_qrCountermodelRaw_blocks.mpr
+              (Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi_lt, rfl⟩))))
+          have hv_eq : 2 * n - (2 * n - (2 * f + 13 + 12 * i)) = 2 * f + 13 + 12 * i := by omega
+          have hvS : 2 * n - (2 * n - (2 * f + 13 + 12 * i)) ∈ S := by
+            rw [hv_eq]
+            exact mem_qrCountermodelRaw_blocks.mpr (Or.inr (Or.inr (Or.inl ⟨i, hi_lt, rfl⟩)))
+          have huA : 2 * n - (2 * f + 13 + 12 * i) ∈ oddAntidiagonalFirsts (2 * n) :=
+            (Finset.mem_filter.mp ((hfilt_S (by omega : n - 1 ≤ n)).symm ▸ huS)).1
+          exact ⟨huA, huS, hvS⟩
+    have hdisj_AB2 : Disjoint (qrCountermodelA2 f g) (qrCountermodelB2 n f g) := by
+      rw [Finset.disjoint_left]
+      intro u hu2 huB
+      rcases Finset.mem_image.mp hu2 with ⟨i, hi, rfl⟩
+      rcases Finset.mem_image.mp huB with ⟨j, hj, heq⟩
+      have hi_lt : i < g := Finset.mem_range.mp hi
+      have hj_lt : j < g := Finset.mem_range.mp hj
       omega
-    exact ⟨hmarg_card, heq2, heq3, hthree_in, hboundary_not, hG_zero⟩
-  · -- `qrShiftR1 n S = 0`
+    rw [hset, Finset.card_union_of_disjoint hdisj_AB2, qrCountermodelA2_card,
+      qrCountermodelB2_card h_up']
+    omega
+  have hG_next : qrPairCountG (2 * (n + 1)) (· ∈ S) = 0 := by
+    unfold qrPairCountG
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro u _
+    rintro ⟨huS, hvS⟩
+    have hu_bd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up huS
+    have hv_bd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hvS
+    rcases mem_qrCountermodelRaw_blocks.mp huS with
+      ⟨_, _, hu0⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
+    · omega
+    · rcases mem_qrCountermodelRaw_blocks.mp hvS with
+        ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+    · rcases mem_qrCountermodelRaw_blocks.mp hvS with
+        ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+    · rcases mem_qrCountermodelRaw_blocks.mp hvS with
+        ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+    · rcases mem_qrCountermodelRaw_blocks.mp hvS with
+        ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;> omega
+  have hconsec_le : ∀ {u : ℕ}, u ∈ S → (u + 2) ∈ S → u ≤ 2 * f := by
+    intro u huS hu2S
+    rcases mem_qrCountermodelRaw_blocks.mp huS with
+      ⟨_, _, hu0⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ <;>
+    rcases mem_qrCountermodelRaw_blocks.mp hu2S with
+      ⟨_, _, hv0⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ | ⟨j, hj, heq⟩ <;>
+    omega
+  have hR1 : qrShiftR1 n (· ∈ S) = 0 := by
     unfold qrShiftR1
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro u huA
-    rintro ⟨huS, _, hmu2S, _⟩
-    have hu_hi : u ≤ 2 * n - 5 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
-    have h1 := hS_step u (hS_def ▸ huS)
-    have h2 := hS_step (2 * n - u - 2) (hS_def ▸ hmu2S)
+    intro u _
+    rintro ⟨huS, hu2S, hmu2S, _⟩
+    have hle := hconsec_le huS hu2S
+    have hbd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hmu2S
     omega
-  · -- `qrShiftR2 n S = 0`
-    unfold qrShiftR2
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro u huA
-    rintro ⟨hu_not, _, _, hu2_in⟩
-    rcases Finset.mem_filter.mp huA with ⟨huIcc, huOdd⟩
-    have hu_lo : 3 ≤ u := (Finset.mem_Icc.mp huIcc).1
-    have hu2_lt : u + 2 < 2 * P + 3 :=
-      (mem_initialOddSubset_iff.mp (hS_def ▸ hu2_in)).2.2
-    have hu_in : u ∈ S := by
-      rw [hS_def, mem_initialOddSubset_iff]
-      exact ⟨huOdd, hu_lo, by omega⟩
-    exact hu_not hu_in
-  · -- `qrShiftR3 n S = 0`
+  have hR3 : qrShiftR3 n (· ∈ S) = 0 := by
     unfold qrShiftR3
     rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro u huA
-    rintro ⟨huS, hmuS, _, _⟩
-    have hu_hi : u ≤ 2 * n - 5 := (Finset.mem_Icc.mp (Finset.mem_filter.mp huA).1).2
-    have h1 := hS_step u (hS_def ▸ huS)
-    have h2 := hS_step (2 * n - u) (hS_def ▸ hmuS)
+    intro u _
+    rintro ⟨huS, hu2S, _, hmuS⟩
+    have hle := hconsec_le huS hu2S
+    have hbd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hmuS
     omega
-  · -- `qrShiftR4 n S = 1`
+  have hR4 : qrShiftR4 n (· ∈ S) = 1 := by
     unfold qrShiftR4
     have hsing :
         (oddAdjacentFirsts n).filter
-          (fun u => (2 * n - u) ∉ S ∧ (2 * n - u - 2) ∉ S ∧ (u + 2) ∉ S ∧ u ∈ S) =
-          {2 * P + 1} := by
+          (fun u => u ∈ S ∧ (u + 2) ∉ S ∧ (2 * n - 2 - u) ∉ S ∧ (2 * n - u) ∉ S) =
+          {2 * f + 1} := by
       ext u
       simp only [Finset.mem_filter, Finset.mem_singleton, oddAdjacentFirsts, Finset.mem_Icc]
       constructor
-      · rintro ⟨⟨⟨hu_lo, _⟩, huOdd⟩, _, _, hu2_not, hu_in⟩
-        have h1 := hS_step u (hS_def ▸ hu_in)
-        have hu2_odd : Odd (u + 2) := by
-          rcases huOdd with ⟨k, rfl⟩
-          exact ⟨k + 1, by omega⟩
-        have hu2_ge : 2 * P + 3 ≤ u + 2 := by
-          by_contra hlt
+      · rintro ⟨⟨⟨hu_lo, _⟩, hu_odd⟩, huS, hu2_not, hmu2_not, hmu_not⟩
+        rcases mem_qrCountermodelRaw_blocks.mp huS with
+          ⟨_, _, hu0⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩
+        · by_contra hne
           apply hu2_not
-          rw [hS_def, mem_initialOddSubset_iff]
-          exact ⟨hu2_odd, by omega, by omega⟩
-        omega
-      · rintro rfl
-        have hodd_max : Odd (2 * P + 1) := ⟨P, rfl⟩
-        refine ⟨⟨⟨by omega, by omega⟩, hodd_max⟩, ?_, ?_, ?_, ?_⟩
-        · rw [hS_def, mem_initialOddSubset_iff]; intro h; omega
-        · rw [hS_def, mem_initialOddSubset_iff]; intro h; omega
-        · rw [hS_def, mem_initialOddSubset_iff]; intro h; omega
-        · rw [hS_def, mem_initialOddSubset_iff]
-          exact ⟨hodd_max, by omega, by omega⟩
-    rw [hsing, Finset.card_singleton]
-
-/-- Unordered `ValidShiftTransitionSystem` witness preserving the exact positive true odd-prime
-marginals `pcCount = oddPrimeMarginal (2 * n) ≥ 1` and `pcNext = oddPrimeMarginal (2 * n + 2) ≥ 1`
-while maintaining `ppCount = 0` and `ppNext = 0` along `n = 105 * m + 3` (`m ≥ 1`). -/
-theorem primeMarginal_zero_goldbach_valid_shift_transition {m : ℕ} (hm : 1 ≤ m) :
-    let n := 105 * m + 3
-    ∃ sys : ValidShiftTransitionSystem ((n - 1) / 2) (n / 2),
-      sys.ppCount = 0 ∧
-      sys.ppNext = 0 ∧
-      sys.pcCount = oddPrimeMarginal (2 * n) ∧
-      sys.pcNext = oddPrimeMarginal (2 * (n + 1)) ∧
-      1 ≤ sys.pcCount := by
-  intro n
-  have hn_ge : 108 ≤ n := by omega
-  let P := oddPrimeMarginal (2 * n)
-  have hP_pos : 1 ≤ P := oddPrimeMarginal_pos (by omega)
-  have hP_le : 2 * P ≤ n - 3 := two_mul_oddPrimeMarginal_le_wheel hm
-  have hP_next : oddPrimeMarginal (2 * (n + 1)) = P :=
-    (oddPrimeMarginal_const_along_wheel_triple hm).2
-  refine ⟨{
-    ppCount := 0
-    pcCount := P
-    ccCount := (n - 1) / 2 - P
-    ppNext := 0
-    pcNext := P
-    ccNext := n / 2 - P
-    transPPtoPC := 0
-    transPCtoPP := 0
-    transPCtoCC := 0
-    transCCtoPC := 0
-    boundaryPP := 0
-    boundaryPC := 0
-    boundaryCC := n / 2 - (n - 1) / 2
-    total_curr := by omega
-    total_next := by omega
-    boundary_sum := by omega
-    cap_pp := by omega
-    cap_pc := by omega
-    cap_cc := by omega
-    evol_pp := by omega
-    evol_pc := by omega
-    evol_cc := by omega
-  }, rfl, rfl, rfl, hP_next.symm, hP_pos⟩
-
-/-- No odd prime `p ∈ [3, cutoff]` divides `oddPrimorial cutoff + 1`. -/
-theorem not_dvd_oddPrimorial_succ_of_mem {cutoff p : ℕ}
-    (hmem : p ∈ Finset.Icc 3 cutoff) (hp : Nat.Prime p) :
-    ¬ (p ∣ oddPrimorial cutoff + 1) := by
-  intro hdvd
-  have hp_filt : p ∈ (Finset.Icc 3 cutoff).filter Nat.Prime :=
-    Finset.mem_filter.mpr ⟨hmem, hp⟩
-  have hp_prod : p ∣ oddPrimorial cutoff :=
-    Finset.dvd_prod_of_mem _ hp_filt
-  have hp_one : p ∣ 1 := (Nat.dvd_add_right hp_prod).mp hdvd
-  exact hp.not_dvd_one hp_one
-
-/-- At `halfM = oddPrimorial cutoff + 1`, every odd prime local factor up to `cutoff` drops out,
-collapsing `truncatedSingularSeries cutoff (oddPrimorial cutoff + 1)` to `2`. -/
-theorem truncatedSingularSeries_oddPrimorial_succ (cutoff : ℕ) :
-    truncatedSingularSeries cutoff (oddPrimorial cutoff + 1) = 2 := by
-  unfold truncatedSingularSeries
-  have hemp :
-      (Finset.Icc 3 cutoff).filter (fun p => Nat.Prime p ∧ p ∣ oddPrimorial cutoff + 1) = ∅ := by
-    rw [Finset.filter_eq_empty_iff]
-    intro p hp_mem
-    rintro ⟨hp_prime, hp_dvd⟩
-    exact not_dvd_oddPrimorial_succ_of_mem hp_mem hp_prime hp_dvd
-  rw [hemp, Finset.prod_empty, mul_one]
-
-/-- At `halfM = oddPrimorial cutoff`, every odd prime up to `cutoff` contributes its full local
-enhancement factor `(p - 1) / (p - 2)`. -/
-theorem truncatedSingularSeries_oddPrimorial_eq (cutoff : ℕ) :
-    truncatedSingularSeries cutoff (oddPrimorial cutoff) =
-      2 * ∏ p ∈ (Finset.Icc 3 cutoff).filter Nat.Prime,
-        (((p - 1 : ℕ) : ℚ) / ((p - 2 : ℕ) : ℚ)) := by
-  unfold truncatedSingularSeries
-  congr 1
-  apply Finset.prod_congr
-  · ext p
-    simp only [Finset.mem_filter]
-    constructor
-    · rintro ⟨hmem, hp, _⟩
-      exact ⟨hmem, hp⟩
-    · rintro ⟨hmem, hp⟩
-      exact ⟨hmem, hp, Finset.dvd_prod_of_mem _ (Finset.mem_filter.mpr ⟨hmem, hp⟩)⟩
-  · intro _ _
-    rfl
-
-/-- Elementary dyadic lower bound on the odd harmonic partial sum:
-`1 + steps / 4 ≤ ∑_{j < 2^steps} 1 / (2j + 1)`. -/
-theorem odd_harmonic_dyadic_lower_bound (steps : ℕ) :
-    (1 : ℚ) + (steps : ℚ) / 4 ≤
-      ∑ j ∈ Finset.range (2 ^ steps), (1 : ℚ) / (2 * (j : ℚ) + 1) := by
-  induction steps with
-  | zero =>
-      simp
-  | succ steps ih =>
-      have hpow : 2 ^ (steps + 1) = 2 ^ steps + 2 ^ steps := by
-        rw [pow_succ]
-        omega
-      rw [hpow, Finset.sum_range_add]
-      have htail :
-          (1 : ℚ) / 4 ≤
-            ∑ k ∈ Finset.range (2 ^ steps),
-              (1 : ℚ) / (2 * ((2 ^ steps + k : ℕ) : ℚ) + 1) := by
-        have hterm :
-            ∀ k ∈ Finset.range (2 ^ steps),
-              (1 : ℚ) / (4 * ((2 ^ steps : ℕ) : ℚ)) ≤
-                (1 : ℚ) / (2 * ((2 ^ steps + k : ℕ) : ℚ) + 1) := by
-          intro k hk
-          have hk_lt : k < 2 ^ steps := Finset.mem_range.mp hk
-          have hpos : (0 : ℚ) < 2 * ((2 ^ steps + k : ℕ) : ℚ) + 1 := by positivity
-          have hub_nat : 2 * (2 ^ steps + k) + 1 ≤ 4 * 2 ^ steps := by omega
-          have hub : (2 * ((2 ^ steps + k : ℕ) : ℚ) + 1) ≤ 4 * ((2 ^ steps : ℕ) : ℚ) := by
-            exact_mod_cast hub_nat
-          exact one_div_le_one_div_of_le hpos hub
-        have hsum_le := Finset.sum_le_sum hterm
-        rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at hsum_le
-        have hpow_ne : (((2 ^ steps : ℕ) : ℚ)) ≠ 0 := by positivity
-        have hconst :
-            ((2 ^ steps : ℕ) : ℚ) * ((1 : ℚ) / (4 * ((2 ^ steps : ℕ) : ℚ))) = (1 : ℚ) / 4 := by
-          field_simp [hpow_ne]
-        linarith
-      have hstep_cast : ((steps + 1 : ℕ) : ℚ) = (steps : ℚ) + 1 := by push_cast; ring
-      linarith
-
-/-- For every integer `p ≥ 3` and every `horizon : ℕ`, the finite geometric sum
-`∑_{e ≤ horizon} p^{-e}` is bounded above by the singular-series factor `(p - 1) / (p - 2)`. -/
-theorem prime_factor_ratio_ge_geom_sum {p : ℕ} (hp : 3 ≤ p) (horizon : ℕ) :
-    (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((p : ℚ) ^ e)) ≤
-      (((p - 1 : ℕ) : ℚ) / ((p - 2 : ℕ) : ℚ)) := by
-  have hp_sub_one : ((p - 1 : ℕ) : ℚ) = (p : ℚ) - 1 := by
-    have h1 : 1 ≤ p := by omega
-    exact Nat.cast_sub h1
-  have hp_sub_two : ((p - 2 : ℕ) : ℚ) = (p : ℚ) - 2 := by
-    have h2 : 2 ≤ p := by omega
-    exact Nat.cast_sub h2
-  rw [hp_sub_one, hp_sub_two]
-  have hp_gt_two : (2 : ℚ) < (p : ℚ) := by
-    have hlt : 2 < p := by omega
-    exact_mod_cast hlt
-  have hgeom_id :
-      ∀ h : ℕ,
-        ((p : ℚ) - 1) * (∑ e ∈ Finset.range (h + 1), (1 : ℚ) / ((p : ℚ) ^ e)) =
-          (p : ℚ) - (1 : ℚ) / ((p : ℚ) ^ h) := by
-    intro h
-    induction h with
-    | zero =>
-        simp
-    | succ h ih =>
-        rw [Finset.sum_range_succ, mul_add, ih]
-        have hp_ne : (p : ℚ) ≠ 0 := by linarith
-        have hpow_ne : ((p : ℚ) ^ h) ≠ 0 := pow_ne_zero h hp_ne
-        rw [pow_succ]
-        field_simp [hp_ne, hpow_ne]
-        ring
-  have hmul_le :
-      ((p : ℚ) - 1) * (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((p : ℚ) ^ e)) ≤ (p : ℚ) := by
-    rw [hgeom_id horizon]
-    have hnonneg : (0 : ℚ) ≤ (1 : ℚ) / ((p : ℚ) ^ horizon) := by positivity
-    linarith
-  have hp1_pos : (0 : ℚ) < (p : ℚ) - 1 := by linarith
-  have hp2_pos : (0 : ℚ) < (p : ℚ) - 2 := by linarith
-  have hle_first :
-      (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((p : ℚ) ^ e)) ≤
-        (p : ℚ) / ((p : ℚ) - 1) := by
-    rw [le_div_iff₀' hp1_pos]
-    exact hmul_le
-  have hle_second : (p : ℚ) / ((p : ℚ) - 1) ≤ ((p : ℚ) - 1) / ((p : ℚ) - 2) := by
-    rw [div_le_div_iff₀ hp1_pos hp2_pos]
-    nlinarith
-  exact le_trans hle_first hle_second
-
-/-- Finite smooth-number reciprocal sum bounded above by the product of truncated prime-power
-geometric series over any finite set of primes `S`. -/
-theorem smooth_reciprocal_sum_le_prod_geom (horizon : ℕ) (S : Finset ℕ)
-    (hS : ∀ p ∈ S, Nat.Prime p) :
-    (∑ n ∈ (Finset.Icc 1 horizon).filter (fun n => n.primeFactors ⊆ S), (1 : ℚ) / (n : ℚ)) ≤
-      ∏ p ∈ S, (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((p : ℚ) ^ e)) := by
-  induction S using Finset.induction_on with
-  | empty =>
-      simp only [Finset.prod_empty]
-      have hsub :
-          (Finset.Icc 1 horizon).filter (fun n => n.primeFactors ⊆ (∅ : Finset ℕ)) ⊆ {1} := by
-        intro n hn
-        simp only [Finset.mem_filter, Finset.mem_Icc, Finset.subset_empty] at hn
-        rw [Finset.mem_singleton]
-        by_contra hne
-        have hgt : 1 < n := by omega
-        have hmin_prime : Nat.Prime n.minFac := Nat.minFac_prime hne
-        have hmin_dvd : n.minFac ∣ n := Nat.minFac_dvd n
-        have hmem : n.minFac ∈ n.primeFactors :=
-          Nat.mem_primeFactors.mpr ⟨hmin_prime, hmin_dvd, by omega⟩
-        rw [hn.2] at hmem
-        exact Finset.notMem_empty _ hmem
-      calc
-        (∑ n ∈ (Finset.Icc 1 horizon).filter (fun n => n.primeFactors ⊆ (∅ : Finset ℕ)),
-            (1 : ℚ) / (n : ℚ))
-            ≤ ∑ n ∈ ({1} : Finset ℕ), (1 : ℚ) / (n : ℚ) := by
-              apply Finset.sum_le_sum_of_subset_of_nonneg hsub
-              intro n _ _
-              positivity
-        _ = 1 := by simp
-  | @insert p S hp_not ih =>
-      have hp : Nat.Prime p := hS p (Finset.mem_insert_self p S)
-      have hS_sub : ∀ q ∈ S, Nat.Prime q := fun q hq => hS q (Finset.mem_insert_of_mem hq)
-      rw [Finset.prod_insert hp_not]
-      let T_ins := (Finset.Icc 1 horizon).filter (fun n => n.primeFactors ⊆ insert p S)
-      let T_prev := (Finset.Icc 1 horizon).filter (fun m => m.primeFactors ⊆ S)
-      let decomp : ℕ → ℕ × ℕ := fun n => (n.factorization p, n / p ^ (n.factorization p))
-      have hdecomp_eq : ∀ n ∈ T_ins, p ^ (decomp n).1 * (decomp n).2 = n := by
-        intro n _
-        exact Nat.mul_div_cancel' (Nat.ordProj_dvd n p)
-      have hdecomp_mem : ∀ n ∈ T_ins, decomp n ∈ Finset.range (horizon + 1) ×ˢ T_prev := by
-        intro n hn
-        have hn_icc : 1 ≤ n ∧ n ≤ horizon := (Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1)
-        have hn_sub : n.primeFactors ⊆ insert p S := (Finset.mem_filter.mp hn).2
-        have hdvd : p ^ (n.factorization p) ∣ n := Nat.ordProj_dvd n p
-        have hpow_le : p ^ (n.factorization p) ≤ n := Nat.le_of_dvd (by omega) hdvd
-        have hexp_lt : n.factorization p < p ^ (n.factorization p) :=
-          Nat.lt_pow_self hp.one_lt
-        have hexp_mem : (decomp n).1 ∈ Finset.range (horizon + 1) := by
-          rw [Finset.mem_range]
-          dsimp [decomp]
-          omega
-        have hm_pos : 1 ≤ (decomp n).2 := by
-          dsimp [decomp]
-          exact Nat.div_pos hpow_le (pow_pos hp.pos _)
-        have hm_le : (decomp n).2 ≤ horizon := by
-          dsimp [decomp]
-          exact le_trans (Nat.div_le_self n _) hn_icc.2
-        have hm_not_dvd : ¬ (p ∣ (decomp n).2) := by
-          dsimp [decomp]
-          exact Nat.not_dvd_ordCompl hp (by omega)
-        have hm_pf : (decomp n).2.primeFactors ⊆ S := by
-          intro q hq
-          have hq_prime : Nat.Prime q := Nat.prime_of_mem_primeFactors hq
-          have hq_dvd_m : q ∣ (decomp n).2 := Nat.dvd_of_mem_primeFactors hq
-          have hm_dvd_n : (decomp n).2 ∣ n := Nat.div_dvd_of_dvd hdvd
-          have hq_mem_n : q ∈ n.primeFactors :=
-            Nat.mem_primeFactors.mpr ⟨hq_prime, dvd_trans hq_dvd_m hm_dvd_n, by omega⟩
-          have hq_ins : q ∈ insert p S := hn_sub hq_mem_n
-          rcases Finset.mem_insert.mp hq_ins with rfl | hqS
-          · exact False.elim (hm_not_dvd hq_dvd_m)
-          · exact hqS
-        exact Finset.mem_product.mpr ⟨hexp_mem, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hm_pos, hm_le⟩, hm_pf⟩⟩
-      have hdecomp_inj : Set.InjOn decomp (T_ins : Set ℕ) := by
-        intro n₁ hn₁ n₂ hn₂ hEq
-        have h1 := hdecomp_eq n₁ hn₁
-        have h2 := hdecomp_eq n₂ hn₂
-        rw [← h1, ← h2, hEq]
-      have hterm_eq :
-          ∀ n ∈ T_ins,
-            (1 : ℚ) / (n : ℚ) =
-              ((1 : ℚ) / ((p : ℚ) ^ (decomp n).1)) * ((1 : ℚ) / (((decomp n).2 : ℕ) : ℚ)) := by
-        intro n hn
-        have hmul := hdecomp_eq n hn
-        conv_lhs => rw [← hmul]
-        push_cast
-        rw [one_div_mul_one_div]
-      calc
-        (∑ n ∈ T_ins, (1 : ℚ) / (n : ℚ))
-            = ∑ n ∈ T_ins,
-                ((1 : ℚ) / ((p : ℚ) ^ (decomp n).1)) *
-                  ((1 : ℚ) / (((decomp n).2 : ℕ) : ℚ)) :=
-              Finset.sum_congr rfl hterm_eq
-        _ = ∑ em ∈ T_ins.image decomp,
-              ((1 : ℚ) / ((p : ℚ) ^ em.1)) * ((1 : ℚ) / ((em.2 : ℕ) : ℚ)) := by
-              rw [Finset.sum_image hdecomp_inj]
-        _ ≤ ∑ em ∈ Finset.range (horizon + 1) ×ˢ T_prev,
-              ((1 : ℚ) / ((p : ℚ) ^ em.1)) * ((1 : ℚ) / ((em.2 : ℕ) : ℚ)) := by
-              apply Finset.sum_le_sum_of_subset_of_nonneg
-              · intro em hem
-                rcases Finset.mem_image.mp hem with ⟨n, hn, rfl⟩
-                exact hdecomp_mem n hn
-              · intro em _ _
-                positivity
-        _ = (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((p : ℚ) ^ e)) *
-              (∑ m ∈ T_prev, (1 : ℚ) / (m : ℚ)) := by
-              rw [Finset.sum_product, Finset.sum_mul]
-              refine Finset.sum_congr rfl fun e _ => ?_
-              rw [Finset.mul_sum]
-        _ ≤ (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((p : ℚ) ^ e)) *
-              (∏ q ∈ S, (∑ e ∈ Finset.range (horizon + 1), (1 : ℚ) / ((q : ℚ) ^ e))) := by
-              apply mul_le_mul_of_nonneg_left (ih hS_sub)
-              apply Finset.sum_nonneg
-              intro e _
-              positivity
-
-/-- Every odd integer `2 * j + 1 ≤ cutoff` has all of its prime factors in
-`(Finset.Icc 3 cutoff).filter Nat.Prime`. -/
-theorem odd_up_to_primeFactors_subset {cutoff j : ℕ} (hle : 2 * j + 1 ≤ cutoff) :
-    (2 * j + 1).primeFactors ⊆ (Finset.Icc 3 cutoff).filter Nat.Prime := by
-  intro p hp
-  have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors hp
-  have hp_dvd : p ∣ 2 * j + 1 := Nat.dvd_of_mem_primeFactors hp
-  have hp_le : p ≤ 2 * j + 1 := Nat.le_of_dvd (by omega) hp_dvd
-  have hp_ne_two : p ≠ 2 := by
-    intro h2
-    rw [h2] at hp_dvd
-    omega
-  have hp_ge_three : 3 ≤ p := by
-    have hge2 : 2 ≤ p := hp_prime.two_le
-    omega
-  exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp_ge_three, le_trans hp_le hle⟩, hp_prime⟩
-
-/-- Explicit quantitative lower bound on the adjacent singular-series ratio at `cutoff = 2^(steps + 1)`:
-`1 + steps / 4 ≤ 𝔖_Y(2 N_Y) / 𝔖_Y(2 N_Y + 2)`. -/
-theorem truncatedSingularSeries_adjacent_ratio_ge_dyadic (steps : ℕ) :
-    (1 : ℚ) + (steps : ℚ) / 4 ≤
-      truncatedSingularSeries (2 ^ (steps + 1)) (oddPrimorial (2 ^ (steps + 1))) /
-        truncatedSingularSeries (2 ^ (steps + 1)) (oddPrimorial (2 ^ (steps + 1)) + 1) := by
-  let cutoff := 2 ^ (steps + 1)
-  let primesSet := (Finset.Icc 3 cutoff).filter Nat.Prime
-  rw [truncatedSingularSeries_oddPrimorial_eq, truncatedSingularSeries_oddPrimorial_succ]
-  have hcancel :
-      (2 * ∏ p ∈ primesSet, (((p - 1 : ℕ) : ℚ) / ((p - 2 : ℕ) : ℚ))) / (2 : ℚ) =
-        ∏ p ∈ primesSet, (((p - 1 : ℕ) : ℚ) / ((p - 2 : ℕ) : ℚ)) := by
-    ring
-  rw [hcancel]
-  have hprod_ge :
-      (∏ p ∈ primesSet, (∑ e ∈ Finset.range (cutoff + 1), (1 : ℚ) / ((p : ℚ) ^ e))) ≤
-        ∏ p ∈ primesSet, (((p - 1 : ℕ) : ℚ) / ((p - 2 : ℕ) : ℚ)) := by
-    have hgen :
-        ∀ S : Finset ℕ, S ⊆ primesSet →
-          (∏ p ∈ S, (∑ e ∈ Finset.range (cutoff + 1), (1 : ℚ) / ((p : ℚ) ^ e))) ≤
-            ∏ p ∈ S, (((p - 1 : ℕ) : ℚ) / ((p - 2 : ℕ) : ℚ)) := by
-      intro S
-      induction S using Finset.induction_on with
-      | empty =>
-          intro _
-          simp
-      | @insert q S hq_not ihS =>
-          intro hsub
-          rw [Finset.prod_insert hq_not, Finset.prod_insert hq_not]
-          have hq_mem : q ∈ primesSet := hsub (Finset.mem_insert_self q S)
-          have hq3 : 3 ≤ q := (Finset.mem_Icc.mp (Finset.mem_filter.mp hq_mem).1).1
-          have hq_le := prime_factor_ratio_ge_geom_sum hq3 cutoff
-          have hS_le := ihS (fun x hx => hsub (Finset.mem_insert_of_mem hx))
-          have hq_rat_nonneg : (0 : ℚ) ≤ (((q - 1 : ℕ) : ℚ) / ((q - 2 : ℕ) : ℚ)) := by positivity
-          have hS_prod_nonneg :
-              (0 : ℚ) ≤ ∏ p ∈ S, (∑ e ∈ Finset.range (cutoff + 1), (1 : ℚ) / ((p : ℚ) ^ e)) := by
-            clear ihS hsub hS_le hq_not
-            induction S using Finset.induction_on with
-            | empty => simp
-            | @insert r T hr_not ihT =>
-                rw [Finset.prod_insert hr_not]
-                apply mul_nonneg
-                · apply Finset.sum_nonneg
-                  intro e _
-                  positivity
-                · exact ihT
-          exact mul_le_mul hq_le hS_le hS_prod_nonneg hq_rat_nonneg
-    exact hgen primesSet (Finset.Subset.refl _)
-  have hsmooth :=
-    smooth_reciprocal_sum_le_prod_geom cutoff primesSet
-      (fun p hp => (Finset.mem_filter.mp hp).2)
-  let oddImage := (Finset.range (2 ^ steps)).image (fun j => 2 * j + 1)
-  have hodd_sub :
-      oddImage ⊆ (Finset.Icc 1 cutoff).filter (fun n => n.primeFactors ⊆ primesSet) := by
-    intro n hn
-    rcases Finset.mem_image.mp hn with ⟨j, hj, rfl⟩
-    have hj_lt : j < 2 ^ steps := Finset.mem_range.mp hj
-    have hle : 2 * j + 1 ≤ cutoff := by
-      dsimp [cutoff]
-      rw [pow_succ]
-      omega
-    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hle⟩, odd_up_to_primeFactors_subset hle⟩
-  have hodd_inj : Set.InjOn (fun j : ℕ => 2 * j + 1) (Finset.range (2 ^ steps) : Set ℕ) := by
-    intro j₁ _ j₂ _ hEq
-    dsimp at hEq
-    omega
-  have hodd_sum :
-      (∑ j ∈ Finset.range (2 ^ steps), (1 : ℚ) / (2 * (j : ℚ) + 1)) ≤
-        ∑ n ∈ (Finset.Icc 1 cutoff).filter (fun n => n.primeFactors ⊆ primesSet),
-          (1 : ℚ) / (n : ℚ) := by
-    calc
-      (∑ j ∈ Finset.range (2 ^ steps), (1 : ℚ) / (2 * (j : ℚ) + 1))
-          = ∑ j ∈ Finset.range (2 ^ steps), (1 : ℚ) / ((2 * j + 1 : ℕ) : ℚ) := by
-            refine Finset.sum_congr rfl fun j _ => ?_
-            push_cast
-            rfl
-      _ = ∑ n ∈ oddImage, (1 : ℚ) / (n : ℚ) := by
-            rw [Finset.sum_image hodd_inj]
-      _ ≤ ∑ n ∈ (Finset.Icc 1 cutoff).filter (fun n => n.primeFactors ⊆ primesSet),
-            (1 : ℚ) / (n : ℚ) := by
-            apply Finset.sum_le_sum_of_subset_of_nonneg hodd_sub
-            intro n _ _
-            positivity
-  exact le_trans (odd_harmonic_dyadic_lower_bound steps) (le_trans hodd_sum (le_trans hsmooth hprod_ge))
-
-/-- The adjacent even-shift singular-series jump `𝔖_Y(2 N_Y) / 𝔖_Y(2 N_Y + 2)` is unbounded as
-the prime cutoff grows, refuting any uniform adjacent-shift transition ratio hypothesis. -/
-theorem truncatedSingularSeries_adjacent_jump_unbounded (bound : ℚ) :
-    ∃ cutoff : ℕ,
-      bound <
-        truncatedSingularSeries cutoff (oddPrimorial cutoff) /
-          truncatedSingularSeries cutoff (oddPrimorial cutoff + 1) := by
-  obtain ⟨steps, hsteps⟩ := exists_nat_gt (4 * bound)
-  refine ⟨2 ^ (steps + 1), ?_⟩
-  have hlt : bound < (1 : ℚ) + (steps : ℚ) / 4 := by linarith
-  exact lt_of_lt_of_le hlt (truncatedSingularSeries_adjacent_ratio_ge_dyadic steps)
-
-/-! ## Titchmarsh Hyperbola Rough-Semiprime Elimination and Balanced-Triple Nullspace -/
-
-/-- Partition of `titchmarshHyperbolaDefect cutoff n` into upper minus lower divisor counts. -/
-theorem titchmarshHyperbolaDefect_eq_high_sub_low (cutoff n : ℕ) :
-    titchmarshHyperbolaDefect cutoff n =
-      (((n.divisors.filter (fun u => cutoff < u)).card : ℤ) -
-        ((n.divisors.filter (fun u => u ≤ cutoff)).card : ℤ)) := by
-  unfold titchmarshHyperbolaDefect
-  have hcard :
-      n.divisors.card =
-        (n.divisors.filter (fun u => u ≤ cutoff)).card +
-          (n.divisors.filter (fun u => cutoff < u)).card := by
-    have hnot := Finset.card_filter_add_card_filter_not (s := n.divisors) (fun u => u ≤ cutoff)
-    have hneg :
-        n.divisors.filter (fun u => ¬ u ≤ cutoff) = n.divisors.filter (fun u => cutoff < u) := by
-      ext u
-      simp only [Finset.mem_filter, not_le]
-    rw [hneg] at hnot
-    exact hnot.symm
-  omega
-
-/-- Exact middle-divisor representation of the Titchmarsh hyperbola defect above `cutoff^2`:
-for `cutoff * cutoff < n`, `Δ_D(n) = #{w ∣ n : cutoff < w ∧ cutoff < n / w}`. -/
-theorem titchmarshHyperbolaDefect_eq_middleDivisors_card {cutoff n : ℕ}
-    (hgt : cutoff * cutoff < n) :
-    titchmarshHyperbolaDefect cutoff n =
-      (((n.divisors.filter (fun w => cutoff < w ∧ cutoff < n / w)).card : ℤ)) := by
-  rw [titchmarshHyperbolaDefect_eq_high_sub_low]
-  let low := n.divisors.filter (fun u => u ≤ cutoff)
-  let high := n.divisors.filter (fun w => cutoff < w)
-  let highPaired := n.divisors.filter (fun w => cutoff < w ∧ n / w ≤ cutoff)
-  let middle := n.divisors.filter (fun w => cutoff < w ∧ cutoff < n / w)
-  have hn_ne : n ≠ 0 := by omega
-  have hsplit : high.card = highPaired.card + middle.card := by
-    have hdisj : Disjoint highPaired middle := by
-      rw [Finset.disjoint_filter]
-      intro w _ h1 h2
-      omega
-    have hunion : highPaired ∪ middle = high := by
-      ext w
-      simp only [highPaired, middle, high, Finset.mem_union, Finset.mem_filter]
-      constructor
-      · rintro (⟨hw, h1, _⟩ | ⟨hw, h1, _⟩) <;> exact ⟨hw, h1⟩
-      · rintro ⟨hw, h1⟩
-        by_cases hle : n / w ≤ cutoff
-        · exact Or.inl ⟨hw, h1, hle⟩
-        · exact Or.inr ⟨hw, h1, Nat.lt_of_not_le hle⟩
-    rw [← hunion, Finset.card_union_of_disjoint hdisj]
-  have hbij : low.card = highPaired.card := by
-    apply Finset.card_bij' (fun u _ => n / u) (fun w _ => n / w)
-    · intro u hu
-      have hu_div : u ∣ n := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hu).1
-      have hu_le : u ≤ cutoff := (Finset.mem_filter.mp hu).2
-      have hdiv_mem : n / u ∈ n.divisors := Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hu_div, hn_ne⟩
-      have hdiv_gt : cutoff < n / u := by
-        by_contra hnot_gt
-        have hdiv_le : n / u ≤ cutoff := Nat.le_of_not_lt hnot_gt
-        have hmul_le : u * (n / u) ≤ cutoff * cutoff := Nat.mul_le_mul hu_le hdiv_le
-        rw [Nat.mul_div_cancel' hu_div] at hmul_le
-        omega
-      have hback : n / (n / u) = u := Nat.div_div_self hu_div hn_ne
-      refine Finset.mem_filter.mpr ⟨hdiv_mem, hdiv_gt, ?_⟩
-      rw [hback]
-      exact hu_le
-    · intro w hw
-      have hw_div : w ∣ n := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hw).1
-      have hw_le : n / w ≤ cutoff := (Finset.mem_filter.mp hw).2.2
-      exact Finset.mem_filter.mpr ⟨Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hw_div, hn_ne⟩, hw_le⟩
-    · intro u hu
-      have hu_div : u ∣ n := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hu).1
-      exact Nat.div_div_self hu_div hn_ne
-    · intro w hw
-      have hw_div : w ∣ n := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hw).1
-      exact Nat.div_div_self hw_div hn_ne
-  change (high.card : ℤ) - (low.card : ℤ) = (middle.card : ℤ)
-  omega
-
-/-- Pointwise nonnegativity of the Titchmarsh hyperbola defect for all `n > cutoff^2`. -/
-theorem titchmarshHyperbolaDefect_nonneg_above_square {cutoff n : ℕ}
-    (hgt : cutoff * cutoff < n) :
-    0 ≤ titchmarshHyperbolaDefect cutoff n := by
-  rw [titchmarshHyperbolaDefect_eq_middleDivisors_card hgt]
-  exact Nat.cast_nonneg _
-
-/-- Every prime `q > cutoff` (with `1 ≤ cutoff`) has zero Titchmarsh hyperbola defect. -/
-theorem titchmarshHyperbolaDefect_prime_gt_eq_zero {cutoff q : ℕ}
-    (hcut : 1 ≤ cutoff) (hq : Nat.Prime q) (hgt : cutoff < q) :
-    titchmarshHyperbolaDefect cutoff q = 0 := by
-  unfold titchmarshHyperbolaDefect
-  rw [hq.divisors]
-  have hne : (1 : ℕ) ≠ q := ne_of_lt (lt_of_le_of_lt hcut hgt)
-  have hcard : ({1, q} : Finset ℕ).card = 2 := Finset.card_pair hne
-  have hfilt : (({1, q} : Finset ℕ).filter (fun u => u ≤ cutoff)) = {1} := by
-    ext u
-    simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨rfl | rfl, hle⟩
-      · rfl
-      · omega
-    · rintro rfl
-      exact ⟨Or.inl rfl, hcut⟩
-  rw [hcard, hfilt, Finset.card_singleton]
-  norm_num
-
-/-- Every rough semiprime `p * q` (with primes `p, q > cutoff`, including `p = q`) has strictly
-positive Titchmarsh hyperbola defect `1 ≤ Δ_D(p * q)`. -/
-theorem titchmarshHyperbolaDefect_rough_semiprime_pos {cutoff p q : ℕ}
-    (hp : Nat.Prime p) (hq : Nat.Prime q) (hp_gt : cutoff < p) (hq_gt : cutoff < q) :
-    1 ≤ titchmarshHyperbolaDefect cutoff (p * q) := by
-  have hsq : cutoff * cutoff < p * q := Nat.mul_lt_mul'' hp_gt hq_gt
-  rw [titchmarshHyperbolaDefect_eq_middleDivisors_card hsq]
-  have hp_mem :
-      p ∈ (p * q).divisors.filter (fun w => cutoff < w ∧ cutoff < (p * q) / w) := by
-    refine Finset.mem_filter.mpr ⟨?_, hp_gt, ?_⟩
-    · exact Nat.mem_divisors.mpr ⟨dvd_mul_right p q, mul_ne_zero hp.ne_zero hq.ne_zero⟩
-    · rw [Nat.mul_div_right q hp.pos]
-      exact hq_gt
-  have hpos : 1 ≤ ((p * q).divisors.filter (fun w => cutoff < w ∧ cutoff < (p * q) / w)).card :=
-    Finset.card_pos.mpr ⟨p, hp_mem⟩
-  exact_mod_cast hpos
-
-/-- Balanced-triple nullspace barrier: for distinct primes `p < q < r ≤ cutoff` whose pairwise
-products satisfy `cutoff < p * q` (e.g. `(3, 5, 7)` at `cutoff = 10` with `n = 105 > 100`),
-`p * q * r` has `titchmarshHyperbolaDefect cutoff (p * q * r) = 0`, mimicking a rough prime. -/
-theorem titchmarshHyperbolaDefect_balanced_triple_eq_zero {cutoff p q r : ℕ}
-    (hp : Nat.Prime p) (hq : Nat.Prime q) (hr : Nat.Prime r)
-    (hpq : p < q) (hqr : q < r) (hr_le : r ≤ cutoff)
-    (_hpq_gt : cutoff < p * q) (hsq : cutoff * cutoff < p * q * r) :
-    titchmarshHyperbolaDefect cutoff (p * q * r) = 0 := by
-  rw [titchmarshHyperbolaDefect_eq_middleDivisors_card hsq]
-  suffices hemp :
-      (p * q * r).divisors.filter (fun w => cutoff < w ∧ cutoff < (p * q * r) / w) = ∅ by
-    rw [hemp, Finset.card_empty, Nat.cast_zero]
-  rw [Finset.filter_eq_empty_iff]
-  intro w hw
-  rintro ⟨hw_gt, hquot_gt⟩
-  have hw_dvd : w ∣ (p * q) * r := Nat.dvd_of_mem_divisors hw
-  obtain ⟨u, d_r, hu_dvd, hdr_dvd, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul hw_dvd
-  obtain ⟨d_p, d_q, hdp_dvd, hdq_dvd, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul hu_dvd
-  have hdp_cases : d_p = 1 ∨ d_p = p := (Nat.dvd_prime hp).mp hdp_dvd
-  have hdq_cases : d_q = 1 ∨ d_q = q := (Nat.dvd_prime hq).mp hdq_dvd
-  have hdr_cases : d_r = 1 ∨ d_r = r := (Nat.dvd_prime hr).mp hdr_dvd
-  have hp_pos : 0 < p := hp.pos
-  have hq_pos : 0 < q := hq.pos
-  have hr_pos : 0 < r := hr.pos
-  rcases hdp_cases with hdp | hdp <;>
-    rcases hdq_cases with hdq | hdq <;>
-    rcases hdr_cases with hdr | hdr <;>
-    rw [hdp, hdq, hdr] at hw_gt hquot_gt
-  · simp at hw_gt
-    omega
-  · simp at hw_gt
-    omega
-  · simp at hw_gt
-    omega
-  · have hdiv : p * q * r / (1 * q * r) = p := by
-      have hrew : p * q * r = p * (1 * q * r) := by ring
-      rw [hrew, Nat.mul_div_left p (by positivity)]
-    rw [hdiv] at hquot_gt
-    omega
-  · simp at hw_gt
-    omega
-  · have hdiv : p * q * r / (p * 1 * r) = q := by
-      have hrew : p * q * r = q * (p * 1 * r) := by ring
-      rw [hrew, Nat.mul_div_left q (by positivity)]
-    rw [hdiv] at hquot_gt
-    omega
-  · have hdiv : p * q * r / (p * q * 1) = r := by
-      have hrew : p * q * r = r * (p * q * 1) := by ring
-      rw [hrew, Nat.mul_div_left r (by positivity)]
-    rw [hdiv] at hquot_gt
-    omega
-  · rw [Nat.div_self (by positivity)] at hquot_gt
-    omega
-
-/-! ## Two-Variable Joint-Parity Liouville Spoof and Exact Square-Convolution Identity -/
-
-/-- `bigOmegaCount` vanishes at `1`. -/
-theorem bigOmegaCount_one : bigOmegaCount 1 = 0 := by
-  unfold bigOmegaCount
-  simp
-
-/-- `bigOmegaCount` equals `1` on every prime. -/
-theorem bigOmegaCount_prime {p : ℕ} (hp : Nat.Prime p) : bigOmegaCount p = 1 := by
-  unfold bigOmegaCount
-  rw [hp.primeFactors, Finset.sum_singleton, hp.factorization_self]
-
-/-- Complete additivity of `bigOmegaCount` on nonzero natural numbers. -/
-theorem bigOmegaCount_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    bigOmegaCount (a * b) = bigOmegaCount a + bigOmegaCount b := by
-  unfold bigOmegaCount
-  simp only [← Nat.support_factorization]
-  change ((a * b).factorization.sum fun _ e => e) =
-    (a.factorization.sum fun _ e => e) + (b.factorization.sum fun _ e => e)
-  rw [Nat.factorization_mul ha hb]
-  exact Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)
-
-/-- `liouvilleParitySign 1 = 1`. -/
-theorem liouvilleParitySign_one : liouvilleParitySign 1 = 1 := by
-  simp [liouvilleParitySign, bigOmegaCount_one]
-
-/-- `liouvilleParitySign p = -1` on every prime `p`. -/
-theorem liouvilleParitySign_prime {p : ℕ} (hp : Nat.Prime p) :
-    liouvilleParitySign p = -1 := by
-  simp [liouvilleParitySign, hp.ne_zero, bigOmegaCount_prime hp]
-
-/-- Complete multiplicativity of `liouvilleParitySign` on nonzero natural numbers. -/
-theorem liouvilleParitySign_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    liouvilleParitySign (a * b) = liouvilleParitySign a * liouvilleParitySign b := by
-  have hab : a * b ≠ 0 := mul_ne_zero ha hb
-  simp [liouvilleParitySign, ha, hb, hab, bigOmegaCount_mul ha hb, pow_add]
-
-/-- `liouvilleParitySign n ^ 2 = 1` for every `n ≠ 0`. -/
-theorem liouvilleParitySign_sq_eq_one {n : ℕ} (hn : n ≠ 0) :
-    liouvilleParitySign n * liouvilleParitySign n = 1 := by
-  simp only [liouvilleParitySign, hn, ↓reduceIte]
-  rw [← pow_add, ← two_mul, pow_mul]
-  norm_num
-
-/-- For nonzero `a, b`, `jointParitySpoofWeight a b` lies in `[0, 2]`. -/
-theorem jointParitySpoofWeight_bounds {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    0 ≤ jointParitySpoofWeight a b ∧ jointParitySpoofWeight a b ≤ 2 := by
-  unfold jointParitySpoofWeight
-  have ha_sq : liouvilleParitySign a * liouvilleParitySign a = 1 := liouvilleParitySign_sq_eq_one ha
-  have hb_sq : liouvilleParitySign b * liouvilleParitySign b = 1 := liouvilleParitySign_sq_eq_one hb
-  have hprod_sq :
-      (liouvilleParitySign a * liouvilleParitySign b) *
-        (liouvilleParitySign a * liouvilleParitySign b) = 1 := by
-    calc
-      (liouvilleParitySign a * liouvilleParitySign b) *
-          (liouvilleParitySign a * liouvilleParitySign b)
-          = (liouvilleParitySign a * liouvilleParitySign a) *
-              (liouvilleParitySign b * liouvilleParitySign b) := by ring
-      _ = 1 := by rw [ha_sq, hb_sq, mul_one]
-  constructor <;> nlinarith
-
-/-- Prime-pair annihilation: `jointParitySpoofWeight p q = 0` for all primes `p, q`. -/
-theorem jointParitySpoofWeight_prime_prime_eq_zero {p q : ℕ}
-    (hp : Nat.Prime p) (hq : Nat.Prime q) :
-    jointParitySpoofWeight p q = 0 := by
-  unfold jointParitySpoofWeight
-  rw [liouvilleParitySign_prime hp, liouvilleParitySign_prime hq]
-  norm_num
-
-/-- Chen `(1, 2)` amplification: `jointParitySpoofWeight p (q * r) = 2` and
-`jointParitySpoofWeight (q * r) p = 2` for all primes `p, q, r`. -/
-theorem jointParitySpoofWeight_prime_semiprime_eq_two {p q r : ℕ}
-    (hp : Nat.Prime p) (hq : Nat.Prime q) (hr : Nat.Prime r) :
-    jointParitySpoofWeight p (q * r) = 2 ∧ jointParitySpoofWeight (q * r) p = 2 := by
-  have hqr : liouvilleParitySign (q * r) = 1 := by
-    rw [liouvilleParitySign_mul hq.ne_zero hr.ne_zero,
-      liouvilleParitySign_prime hq, liouvilleParitySign_prime hr]
-    norm_num
-  unfold jointParitySpoofWeight
-  rw [liouvilleParitySign_prime hp, hqr]
-  norm_num
-
-/-- Non-Chen odd-multiplicity witness: `jointParitySpoofWeight 3 81 = 2` even though `3` is prime
-and `81 = 3^4` has `bigOmegaCount 81 = 4` prime factors counted with multiplicity. -/
-theorem jointParitySpoofWeight_3_81_nonChen_witness :
-    Nat.Prime 3 ∧ bigOmegaCount 81 = 4 ∧ jointParitySpoofWeight 3 81 = 2 := by
-  have hthree : Nat.Prime 3 := by decide
-  have hnine : (9 : ℕ) = 3 * 3 := by norm_num
-  have heightyOne : (81 : ℕ) = 9 * 9 := by norm_num
-  have homegaThree : bigOmegaCount 3 = 1 := bigOmegaCount_prime hthree
-  have homegaNine : bigOmegaCount 9 = 2 := by
-    rw [hnine, bigOmegaCount_mul (by decide) (by decide), homegaThree]
-  have homegaEightyOne : bigOmegaCount 81 = 4 := by
-    rw [heightyOne, bigOmegaCount_mul (by decide) (by decide), homegaNine]
-  refine ⟨hthree, homegaEightyOne, ?_⟩
-  unfold jointParitySpoofWeight liouvilleParitySign
-  simp [homegaThree, homegaEightyOne]
-
-/-- Unit arithmetic indicator `1_{n ≥ 1}` valued in `ℤ` (`0` at `n = 0`). -/
-def posUnitInt (n : ℕ) : ℤ :=
-  if n = 0 then 0 else 1
-
-/-- Commutativity of `dirichletIntConvolution`. -/
-theorem dirichletIntConvolution_comm (f g : ℕ → ℤ) (n : ℕ) :
-    dirichletIntConvolution f g n = dirichletIntConvolution g f n := by
-  unfold dirichletIntConvolution
-  refine Finset.sum_bij' (fun uv _ => uv.swap) (fun uv _ => uv.swap) ?_ ?_ ?_ ?_ ?_
-  · intro uv huv
-    exact Nat.mem_divisorsAntidiagonal.mpr
-      ⟨by rw [Prod.fst_swap, Prod.snd_swap, mul_comm]; exact (Nat.mem_divisorsAntidiagonal.mp huv).1,
-       (Nat.mem_divisorsAntidiagonal.mp huv).2⟩
-  · intro uv huv
-    exact Nat.mem_divisorsAntidiagonal.mpr
-      ⟨by rw [Prod.fst_swap, Prod.snd_swap, mul_comm]; exact (Nat.mem_divisorsAntidiagonal.mp huv).1,
-       (Nat.mem_divisorsAntidiagonal.mp huv).2⟩
-  · intro uv _
-    exact Prod.swap_swap uv
-  · intro uv _
-    exact Prod.swap_swap uv
-  · intro uv _
-    simp [mul_comm]
-
-/-- Associativity of `dirichletIntConvolution`. -/
-theorem dirichletIntConvolution_assoc (f g h : ℕ → ℤ) (n : ℕ) :
-    dirichletIntConvolution (dirichletIntConvolution f g) h n =
-      dirichletIntConvolution f (dirichletIntConvolution g h) n := by
-  by_cases hn : n = 0
-  · subst hn
-    simp [dirichletIntConvolution]
-  unfold dirichletIntConvolution
-  simp_rw [Finset.sum_mul, Finset.mul_sum]
-  have hsigL :
-      (∑ uv ∈ Nat.divisorsAntidiagonal n,
-        ∑ ab ∈ Nat.divisorsAntidiagonal uv.1, f ab.1 * g ab.2 * h uv.2) =
-      ∑ x ∈ (Nat.divisorsAntidiagonal n).sigma (fun uv => Nat.divisorsAntidiagonal uv.1),
-        f x.2.1 * g x.2.2 * h x.1.2 :=
-    (Finset.sum_sigma (Nat.divisorsAntidiagonal n) (fun uv => Nat.divisorsAntidiagonal uv.1)
-      (fun x => f x.2.1 * g x.2.2 * h x.1.2)).symm
-  have hsigR :
-      (∑ wz ∈ Nat.divisorsAntidiagonal n,
-        ∑ cd ∈ Nat.divisorsAntidiagonal wz.2, f wz.1 * (g cd.1 * h cd.2)) =
-      ∑ y ∈ (Nat.divisorsAntidiagonal n).sigma (fun wz => Nat.divisorsAntidiagonal wz.2),
-        f y.1.1 * (g y.2.1 * h y.2.2) :=
-    (Finset.sum_sigma (Nat.divisorsAntidiagonal n) (fun wz => Nat.divisorsAntidiagonal wz.2)
-      (fun y => f y.1.1 * (g y.2.1 * h y.2.2))).symm
-  rw [hsigL, hsigR]
-  refine Finset.sum_bij'
-    (fun x _ => ⟨(x.2.1, x.2.2 * x.1.2), (x.2.2, x.1.2)⟩)
-    (fun y _ => ⟨(y.1.1 * y.2.1, y.2.2), (y.1.1, y.2.1)⟩)
-    ?_ ?_ ?_ ?_ ?_
-  · intro x hx
-    rcases Finset.mem_sigma.mp hx with ⟨huv, hab⟩
-    have huv_eq : x.1.1 * x.1.2 = n := (Nat.mem_divisorsAntidiagonal.mp huv).1
-    have hab_eq : x.2.1 * x.2.2 = x.1.1 := (Nat.mem_divisorsAntidiagonal.mp hab).1
-    have hmul : x.2.1 * (x.2.2 * x.1.2) = n := by
-      rw [← mul_assoc, hab_eq, huv_eq]
-    have hbv_ne : x.2.2 * x.1.2 ≠ 0 := by
-      intro hzero
-      rw [hzero, mul_zero] at hmul
-      exact hn hmul.symm
-    exact Finset.mem_sigma.mpr
-      ⟨Nat.mem_divisorsAntidiagonal.mpr ⟨hmul, hn⟩,
-       Nat.mem_divisorsAntidiagonal.mpr ⟨rfl, hbv_ne⟩⟩
-  · intro y hy
-    rcases Finset.mem_sigma.mp hy with ⟨hwz, hcd⟩
-    have hwz_eq : y.1.1 * y.1.2 = n := (Nat.mem_divisorsAntidiagonal.mp hwz).1
-    have hcd_eq : y.2.1 * y.2.2 = y.1.2 := (Nat.mem_divisorsAntidiagonal.mp hcd).1
-    have hmul : (y.1.1 * y.2.1) * y.2.2 = n := by
-      rw [mul_assoc, hcd_eq, hwz_eq]
-    have hwc_ne : y.1.1 * y.2.1 ≠ 0 := by
-      intro hzero
-      rw [hzero, zero_mul] at hmul
-      exact hn hmul.symm
-    exact Finset.mem_sigma.mpr
-      ⟨Nat.mem_divisorsAntidiagonal.mpr ⟨hmul, hn⟩,
-       Nat.mem_divisorsAntidiagonal.mpr ⟨rfl, hwc_ne⟩⟩
-  · intro x hx
-    rcases Finset.mem_sigma.mp hx with ⟨_, hab⟩
-    have hab_eq : x.2.1 * x.2.2 = x.1.1 := (Nat.mem_divisorsAntidiagonal.mp hab).1
-    rcases x with ⟨⟨u, v⟩, ⟨a, b⟩⟩
-    dsimp at hab_eq ⊢
-    rw [hab_eq]
-  · intro y hy
-    rcases Finset.mem_sigma.mp hy with ⟨_, hcd⟩
-    have hcd_eq : y.2.1 * y.2.2 = y.1.2 := (Nat.mem_divisorsAntidiagonal.mp hcd).1
-    rcases y with ⟨⟨w, z⟩, ⟨c, d⟩⟩
-    dsimp at hcd_eq ⊢
-    rw [hcd_eq]
-  · intro x _
-    dsimp
-    ring
-
-/-- `(1 * 1)(n) = τ(n)` in `ℤ`. -/
-theorem dirichletIntConvolution_posUnitInt_eq_divisorCountInt (n : ℕ) :
-    dirichletIntConvolution posUnitInt posUnitInt n = divisorCountInt n := by
-  by_cases hn : n = 0
-  · subst hn
-    simp [dirichletIntConvolution, divisorCountInt]
-  unfold dirichletIntConvolution divisorCountInt posUnitInt
-  have hsum :
-      (∑ uv ∈ Nat.divisorsAntidiagonal n,
-        (if uv.1 = 0 then (0 : ℤ) else 1) * (if uv.2 = 0 then 0 else 1)) =
-        ∑ _uv ∈ Nat.divisorsAntidiagonal n, (1 : ℤ) := by
-    refine Finset.sum_congr rfl fun uv huv => ?_
-    have huv_eq : uv.1 * uv.2 = n := (Nat.mem_divisorsAntidiagonal.mp huv).1
-    have hfst : uv.1 ≠ 0 := fun h0 => hn (by rw [← huv_eq, h0, zero_mul])
-    have hsnd : uv.2 ≠ 0 := fun h0 => hn (by rw [← huv_eq, h0, mul_zero])
-    simp [hfst, hsnd]
-  rw [hsum, Finset.sum_const, nsmul_eq_mul, mul_one]
-  have hcard : (Nat.divisorsAntidiagonal n).card = n.divisors.card := by
-    rw [← Nat.map_div_right_divisors, Finset.card_map]
-  rw [hcard]
-
-/-- `(λ * λ)(n) = λ(n) · τ(n)` in `ℤ`. -/
-theorem dirichletIntConvolution_liouville_self_eq_twistedDivisor (n : ℕ) :
-    dirichletIntConvolution liouvilleParitySign liouvilleParitySign n =
-      liouvilleParitySign n * divisorCountInt n := by
-  by_cases hn : n = 0
-  · subst hn
-    simp [dirichletIntConvolution, liouvilleParitySign, divisorCountInt]
-  unfold dirichletIntConvolution divisorCountInt
-  have hsum :
-      (∑ uv ∈ Nat.divisorsAntidiagonal n,
-        liouvilleParitySign uv.1 * liouvilleParitySign uv.2) =
-        ∑ _uv ∈ Nat.divisorsAntidiagonal n, liouvilleParitySign n := by
-    refine Finset.sum_congr rfl fun uv huv => ?_
-    have huv_eq : uv.1 * uv.2 = n := (Nat.mem_divisorsAntidiagonal.mp huv).1
-    have hfst : uv.1 ≠ 0 := fun h0 => hn (by rw [← huv_eq, h0, zero_mul])
-    have hsnd : uv.2 ≠ 0 := fun h0 => hn (by rw [← huv_eq, h0, mul_zero])
-    rw [← liouvilleParitySign_mul hfst hsnd, huv_eq]
-  rw [hsum, Finset.sum_const, nsmul_eq_mul]
-  have hcard : (Nat.divisorsAntidiagonal n).card = n.divisors.card := by
-    rw [← Nat.map_div_right_divisors, Finset.card_map]
-  rw [hcard, mul_comm]
-
-/-- Prime-power extraction characterization of `IsSquare (p ^ e * k)` when `¬ (p ∣ k)`. -/
-theorem isSquare_mul_prime_pow_iff {p e k : ℕ}
-    (hp : Nat.Prime p) (hk_ne : k ≠ 0) (hnot_dvd : ¬ (p ∣ k)) :
-    IsSquare (p ^ e * k) ↔ Even e ∧ IsSquare k := by
-  constructor
-  · rintro ⟨r, hr⟩
-    have hn_ne : p ^ e * k ≠ 0 := mul_ne_zero (pow_ne_zero e hp.ne_zero) hk_ne
-    have hr_ne : r ≠ 0 := fun h0 => hn_ne (by rw [hr, h0, zero_mul])
-    have hk_fac : k.factorization p = 0 :=
-      Nat.factorization_eq_zero_of_not_dvd hnot_dvd
-    have hlhs_fac : (p ^ e * k).factorization p = e := by
-      rw [Nat.factorization_mul (pow_ne_zero e hp.ne_zero) hk_ne, Finsupp.add_apply,
-        hp.factorization_pow, Finsupp.single_eq_same, hk_fac, add_zero]
-    have hrhs_fac : (r * r).factorization p = r.factorization p + r.factorization p := by
-      rw [Nat.factorization_mul hr_ne hr_ne, Finsupp.add_apply]
-    have he_eq : e = r.factorization p + r.factorization p := by
-      rw [← hlhs_fac, hr, hrhs_fac]
-    refine ⟨⟨r.factorization p, he_eq⟩, ?_⟩
-    let j := r.factorization p
-    let s := r / p ^ j
-    have hr_decomp : p ^ j * s = r := Nat.mul_div_cancel' (Nat.ordProj_dvd r p)
-    have hmul_eq : p ^ e * k = p ^ e * (s * s) := by
-      calc
-        p ^ e * k = r * r := hr
-        _ = (p ^ j * s) * (p ^ j * s) := by rw [hr_decomp]
-        _ = (p ^ j * p ^ j) * (s * s) := by ring
-        _ = p ^ e * (s * s) := by rw [← pow_add, ← he_eq]
-    have hk_eq : k = s * s := Nat.mul_left_cancel (pow_pos hp.pos e) hmul_eq
-    exact ⟨s, hk_eq⟩
-  · rintro ⟨⟨j, rfl⟩, ⟨s, rfl⟩⟩
-    refine ⟨p ^ j * s, ?_⟩
-    rw [pow_add]
-    ring
-
-/-- Classical Liouville divisor-sum identity: `∑_{d ∣ n} λ(d) = 1_□(n)` for every `n : ℕ`. -/
-theorem liouville_divisor_sum_eq_squareIndicator (n : ℕ) :
-    (∑ d ∈ n.divisors, liouvilleParitySign d) = squareIndicatorInt n := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-  rcases eq_or_ne n 0 with rfl | hn_ne
-  · simp [squareIndicatorInt]
-  rcases eq_or_ne n 1 with rfl | hn_ne_one
-  · have hsq1 : IsSquare (1 : ℕ) := ⟨1, by ring⟩
-    simp [squareIndicatorInt, hsq1, liouvilleParitySign_one]
-  have hn_gt_one : 1 < n := by omega
-  let p := n.minFac
-  have hp : Nat.Prime p := Nat.minFac_prime hn_ne_one
-  have hp_dvd : p ∣ n := Nat.minFac_dvd n
-  let e := n.factorization p
-  have hp_mem_pf : p ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hp_dvd, hn_ne⟩
-  have he_ne_zero : e ≠ 0 := by
-    rw [← Nat.support_factorization, Finsupp.mem_support_iff] at hp_mem_pf
-    exact hp_mem_pf
-  have he_pos : 1 ≤ e := by omega
-  have hdvd_pe : p ^ e ∣ n := Nat.ordProj_dvd n p
-  let k := n / p ^ e
-  have hpe_mul_k : p ^ e * k = n := Nat.mul_div_cancel' hdvd_pe
-  have hk_not_dvd : ¬ (p ∣ k) := Nat.not_dvd_ordCompl hp hn_ne
-  have hpe_gt_one : 1 < p ^ e := Nat.one_lt_pow he_ne_zero hp.one_lt
-  have hk_pos : 1 ≤ k := Nat.div_pos (Nat.le_of_dvd (by omega) hdvd_pe) (pow_pos hp.pos e)
-  have hk_ne : k ≠ 0 := by omega
-  have hk_lt : k < n := Nat.div_lt_self (by omega) hpe_gt_one
-  have hdiv_sum :
-      (∑ u ∈ n.divisors, liouvilleParitySign u) =
-        (∑ i ∈ Finset.range (e + 1), (-1 : ℤ) ^ i) *
-          (∑ d ∈ k.divisors, liouvilleParitySign d) := by
-    rw [Finset.sum_mul]
-    simp_rw [Finset.mul_sum]
-    rw [← Finset.sum_product']
-    symm
-    refine Finset.sum_bij'
-      (fun id _ => p ^ id.1 * id.2)
-      (fun u _ => (u.factorization p, u / p ^ (u.factorization p)))
-      ?_ ?_ ?_ ?_ ?_
-    · intro id hid
-      rcases Finset.mem_product.mp hid with ⟨hi, hd⟩
-      have hi_le : id.1 ≤ e := by
-        rw [Finset.mem_range] at hi
-        omega
-      have hd_dvd : id.2 ∣ k := Nat.dvd_of_mem_divisors hd
-      have hmul_dvd : p ^ id.1 * id.2 ∣ n := by
-        rw [← hpe_mul_k]
-        exact mul_dvd_mul (Nat.pow_dvd_pow p hi_le) hd_dvd
-      exact Nat.mem_divisors.mpr ⟨hmul_dvd, hn_ne⟩
-    · intro u hu
-      have hu_dvd : u ∣ n := Nat.dvd_of_mem_divisors hu
-      have hu_ne : u ≠ 0 := ne_of_gt (Nat.pos_of_mem_divisors hu)
-      have hfac_le : u.factorization p ≤ e :=
-        ((Nat.factorization_le_iff_dvd hu_ne hn_ne).mpr hu_dvd) p
-      have hi_mem : u.factorization p ∈ Finset.range (e + 1) := by
-        rw [Finset.mem_range]
-        omega
-      let d := u / p ^ (u.factorization p)
-      have hd_not_p : ¬ (p ∣ d) := Nat.not_dvd_ordCompl hp hu_ne
-      have hcop_p_d : Nat.Coprime p d := hp.coprime_iff_not_dvd.mpr hd_not_p
-      have hcop_pe_d : Nat.Coprime (p ^ e) d := hcop_p_d.pow_left e
-      have hd_dvd_u : d ∣ u := Nat.div_dvd_of_dvd (Nat.ordProj_dvd u p)
-      have hd_dvd_pek : d ∣ p ^ e * k := by
-        rw [hpe_mul_k]
-        exact dvd_trans hd_dvd_u hu_dvd
-      have hd_dvd_k : d ∣ k := hcop_pe_d.symm.dvd_of_dvd_mul_left hd_dvd_pek
-      exact Finset.mem_product.mpr ⟨hi_mem, Nat.mem_divisors.mpr ⟨hd_dvd_k, hk_ne⟩⟩
-    · intro id hid
-      rcases Finset.mem_product.mp hid with ⟨_, hd⟩
-      have hd_dvd : id.2 ∣ k := Nat.dvd_of_mem_divisors hd
-      have hd_ne : id.2 ≠ 0 := ne_of_gt (Nat.pos_of_mem_divisors hd)
-      have hd_not_p : ¬ (p ∣ id.2) := fun hpd => hk_not_dvd (dvd_trans hpd hd_dvd)
-      have hd_fac : id.2.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hd_not_p
-      have hfac_eq : (p ^ id.1 * id.2).factorization p = id.1 := by
-        rw [Nat.factorization_mul (pow_ne_zero id.1 hp.ne_zero) hd_ne, Finsupp.add_apply,
-          hp.factorization_pow, Finsupp.single_eq_same, hd_fac, add_zero]
-      rcases id with ⟨i, d⟩
-      dsimp at hfac_eq ⊢
-      ext
-      · exact hfac_eq
-      · rw [hfac_eq]
-        exact Nat.mul_div_right d (pow_pos hp.pos i)
-    · intro u _
-      exact Nat.mul_div_cancel' (Nat.ordProj_dvd u p)
-    · intro id hid
-      rcases Finset.mem_product.mp hid with ⟨_, hd⟩
-      have hd_ne : id.2 ≠ 0 := ne_of_gt (Nat.pos_of_mem_divisors hd)
-      have hpow_liouv : ∀ m : ℕ, liouvilleParitySign (p ^ m) = (-1 : ℤ) ^ m := by
-        intro m
-        induction m with
-        | zero => simp [liouvilleParitySign_one]
-        | succ m ihm =>
-            rw [pow_succ, liouvilleParitySign_mul (pow_ne_zero m hp.ne_zero) hp.ne_zero,
-              ihm, liouvilleParitySign_prime hp, pow_succ]
-      rw [liouvilleParitySign_mul (pow_ne_zero id.1 hp.ne_zero) hd_ne, hpow_liouv id.1]
-  rw [hdiv_sum, ih k hk_lt]
-  have halt_sum :
-      ∀ m : ℕ, (∑ i ∈ Finset.range (m + 1), (-1 : ℤ) ^ i) = if Even m then 1 else 0 := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ihm =>
-        rw [Finset.sum_range_succ, ihm]
-        by_cases hm_ev : Even m
-        · have hpow : (-1 : ℤ) ^ (m + 1) = -1 := by
-            rcases hm_ev with ⟨j, rfl⟩
-            rw [pow_succ, ← two_mul, pow_mul]
-            norm_num
-          have hnot_ev1 : ¬ Even (m + 1) := by
-            rcases hm_ev with ⟨j, rfl⟩
-            rintro ⟨t, ht⟩
+          rcases hu_odd with ⟨k, rfl⟩
+          exact mem_qrCountermodelRaw_blocks.mpr
+            (Or.inl ⟨⟨k + 1, by omega⟩, by omega, by omega⟩)
+        · exfalso
+          apply hmu2_not
+          exact mem_qrCountermodelRaw_blocks.mpr
+            (Or.inr (Or.inr (Or.inr (Or.inl ⟨i, hi, rfl⟩))))
+        · exfalso
+          apply hmu_not
+          exact mem_qrCountermodelRaw_blocks.mpr
+            (Or.inr (Or.inr (Or.inr (Or.inr ⟨i, hi, rfl⟩))))
+        · exfalso
+          apply hmu2_not
+          have heq : 2 * n - 2 - ((2 * n - 2) - (2 * f + 7 + 12 * i)) = 2 * f + 7 + 12 * i := by
             omega
-          simp [hm_ev, hnot_ev1, hpow]
-        · have hm_odd : Odd m := Nat.not_even_iff_odd.mp hm_ev
-          have hpow : (-1 : ℤ) ^ (m + 1) = 1 := by
-            rcases hm_odd with ⟨j, rfl⟩
-            have hrew : 2 * j + 1 + 1 = 2 * (j + 1) := by omega
-            rw [hrew, pow_mul]
-            norm_num
-          have hev1 : Even (m + 1) := by
-            rcases hm_odd with ⟨j, rfl⟩
-            exact ⟨j + 1, by omega⟩
-          simp [hm_ev, hev1, hpow]
-  rw [halt_sum e]
-  unfold squareIndicatorInt
-  have hsq_iff : IsSquare n ↔ Even e ∧ IsSquare k := by
-    rw [← hpe_mul_k]
-    exact isSquare_mul_prime_pow_iff hp hk_ne hk_not_dvd
-  by_cases he_ev : Even e <;> by_cases hk_sq : IsSquare k <;>
-    simp [hn_ne, hk_ne, hsq_iff, he_ev, hk_sq]
+          rw [heq]
+          exact mem_qrCountermodelRaw_blocks.mpr (Or.inr (Or.inl ⟨i, hi, rfl⟩))
+        · exfalso
+          apply hmu_not
+          have heq : 2 * n - ((2 * n) - (2 * f + 13 + 12 * i)) = 2 * f + 13 + 12 * i := by
+            omega
+          rw [heq]
+          exact mem_qrCountermodelRaw_blocks.mpr (Or.inr (Or.inr (Or.inl ⟨i, hi, rfl⟩)))
+      · rintro rfl
+        refine ⟨⟨⟨by omega, by omega⟩, ⟨f, rfl⟩⟩, ?_, ?_, ?_, ?_⟩
+        · exact mem_qrCountermodelRaw_blocks.mpr
+            (Or.inl ⟨⟨f, rfl⟩, by omega, by omega⟩)
+        · intro h2f3
+          rcases mem_qrCountermodelRaw_blocks.mp h2f3 with
+            ⟨_, _, h0⟩ | ⟨i, hi, heq⟩ | ⟨i, hi, heq⟩ | ⟨i, hi, heq⟩ | ⟨i, hi, heq⟩ <;> omega
+        · intro hm2
+          have hbd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hm2; omega
+        · intro hm0
+          have hbd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hm0; omega
+    rw [hsing, Finset.card_singleton]
+  have h3_in : 3 ∈ S :=
+    mem_qrCountermodelRaw_blocks.mpr (Or.inl ⟨⟨1, rfl⟩, le_rfl, by omega⟩)
+  have h2n1_not : (2 * n - 1) ∉ S := by
+    intro hmem
+    have hbd := qrCountermodelRaw_odd_and_bounds hf_pos hg h_up hmem
+    omega
+  have hbd_S : qrBoundaryH n (· ∈ S) = 1 := by
+    unfold qrBoundaryH
+    simp [h3_in, h2n1_not]
+  exact ⟨hS_card, fun hx => hfilt_S hx, hG_prev, hG_curr, hG_next, hR1, hR3, hR4, hbd_S⟩
 
-/-- `(λ * 1)(n) = 1_□(n)` as a Dirichlet convolution over `ℤ`. -/
-theorem dirichletIntConvolution_liouville_posUnitInt_eq_squareIndicator (n : ℕ) :
-    dirichletIntConvolution liouvilleParitySign posUnitInt n = squareIndicatorInt n := by
-  by_cases hn : n = 0
-  · subst hn
-    simp [dirichletIntConvolution, squareIndicatorInt]
-  rw [← liouville_divisor_sum_eq_squareIndicator n]
-  unfold dirichletIntConvolution posUnitInt
-  have hsum :
-      (∑ uv ∈ Nat.divisorsAntidiagonal n,
-        liouvilleParitySign uv.1 * (if uv.2 = 0 then 0 else 1)) =
-        ∑ uv ∈ Nat.divisorsAntidiagonal n, liouvilleParitySign uv.1 := by
-    refine Finset.sum_congr rfl fun uv huv => ?_
-    have huv_eq : uv.1 * uv.2 = n := (Nat.mem_divisorsAntidiagonal.mp huv).1
-    have hsnd : uv.2 ≠ 0 := fun h0 => hn (by rw [← huv_eq, h0, mul_zero])
-    simp [hsnd]
-  rw [hsum, ← Nat.map_div_right_divisors, Finset.sum_map]
-  rfl
+/-- **Full Inductive-Step Countermodel to Qazaqzeh–Rawashdeh (`arXiv:2611.09007v1`, pp. 4–6)**:
+For every `m ≥ 1` and `g ≥ 1` with `4 * g + 1 ≤ oddPrimeMarginal (2 * (105 * m + 3))` and
+`4 * g + 8 ≤ 9 * m`, let `n = 105 * m + 3` and `S = qrCountermodelSet m g`. Then `P := (· ∈ S)`
+satisfies **every** premise of the paper's Case 1 inductive step (`QRInductiveStepHypotheses n g P`,
+including exact true odd-prime marginals, Lemma 2.4 Eqs. (2)–(3), Eq. (5) sub-half density,
+`G_S(2n - 2) = 2 * g > 0`, `G_S(2n) = 2 * g > 0`, `R_1(n, S) = 0`, and `R_3(n, S) = 0`), yet
+`G_S(2n + 2) = 0` because `R_2(n, S) = 2 * g` absorbs the entire Goldbach pair count into
+`H_S(2n + 2)`. -/
+theorem qr_inductive_step_countermodel {m g : ℕ}
+    (hm : 1 ≤ m) (hg : 1 ≤ g)
+    (hP_ge : 4 * g + 1 ≤ oddPrimeMarginal (2 * (105 * m + 3)))
+    (hgap : 4 * g + 8 ≤ 9 * m) :
+    let n := 105 * m + 3
+    let S := qrCountermodelSet m g
+    QRInductiveStepHypotheses n g (· ∈ S) ∧
+    qrShiftR2 n (· ∈ S) = 2 * g ∧
+    qrShiftR4 n (· ∈ S) = 1 ∧
+    qrBoundaryH n (· ∈ S) = 1 ∧
+    qrPairCountG (2 * (n + 1)) (· ∈ S) = 0 := by
+  dsimp only
+  have hP_wheel : oddPrimeMarginal (2 * (105 * m + 3)) ≤ 3 + 48 * m :=
+    oddPrimeMarginal_le_wheel hm
+  obtain ⟨hconst_lo, hconst_hi⟩ := oddPrimeMarginal_const_along_wheel_triple hm
+  have hf_pos : 1 ≤ oddPrimeMarginal (2 * (105 * m + 3)) - 4 * g := by omega
+  have h_up :
+      2 * (oddPrimeMarginal (2 * (105 * m + 3)) - 4 * g) + 12 * g + 5 ≤ 105 * m + 3 := by
+    omega
+  have hraw :
+      qrCountermodelSet m g =
+        qrCountermodelRaw (105 * m + 3) (oddPrimeMarginal (2 * (105 * m + 3)) - 4 * g) g := rfl
+  obtain ⟨hS_card, hfilt_S, hG_prev, hG_curr, hG_next, hR1, hR3, hR4, hbd_S⟩ :=
+    qrCountermodelRaw_core hf_pos hg h_up
+  rw [← hraw] at hS_card hfilt_S hG_prev hG_curr hG_next hR1 hR3 hR4 hbd_S
+  have hmarg :
+      ∀ x ∈ ({105 * m + 3 - 1, 105 * m + 3, 105 * m + 3 + 1} : Finset ℕ),
+        ((oddAntidiagonalFirsts (2 * x)).filter (· ∈ qrCountermodelSet m g)).card =
+          oddPrimeMarginal (2 * x) := by
+    intro x hx
+    have hx_cases : x = 105 * m + 3 - 1 ∨ x = 105 * m + 3 ∨ x = 105 * m + 3 + 1 := by
+      simpa [Finset.mem_insert, Finset.mem_singleton] using hx
+    rcases hx_cases with rfl | rfl | rfl
+    · rw [hfilt_S (le_refl _), hS_card, hconst_lo]; omega
+    · rw [hfilt_S (by omega), hS_card]; omega
+    · rw [hfilt_S (by omega), hS_card, hconst_hi]; omega
+  have hlem24_2 :
+      ∀ x ∈ ({105 * m + 3 - 1, 105 * m + 3, 105 * m + 3 + 1} : Finset ℕ),
+        qrPairCountG (2 * x) (· ∈ qrCountermodelSet m g) +
+          qrPairCountH (2 * x) (· ∈ qrCountermodelSet m g) =
+          oddPrimeMarginal (2 * x) := by
+    intro x hx
+    have hx_cases : x = 105 * m + 3 - 1 ∨ x = 105 * m + 3 ∨ x = 105 * m + 3 + 1 := by
+      simpa [Finset.mem_insert, Finset.mem_singleton] using hx
+    have hx2 : 2 ≤ x := by rcases hx_cases with rfl | rfl | rfl <;> omega
+    rw [(qr_lemma_marginal_identities hx2 (· ∈ qrCountermodelSet m g)).1, hmarg x hx]
+  have hlem24_3 :
+      ∀ x ∈ ({105 * m + 3 - 1, 105 * m + 3, 105 * m + 3 + 1} : Finset ℕ),
+        qrPairCountD (2 * x) (· ∈ qrCountermodelSet m g) +
+          qrPairCountK (2 * x) (· ∈ qrCountermodelSet m g) =
+          (x - 2) - oddPrimeMarginal (2 * x) := by
+    intro x hx
+    have hx_cases : x = 105 * m + 3 - 1 ∨ x = 105 * m + 3 ∨ x = 105 * m + 3 + 1 := by
+      simpa [Finset.mem_insert, Finset.mem_singleton] using hx
+    have hx2 : 2 ≤ x := by rcases hx_cases with rfl | rfl | rfl <;> omega
+    rw [(qr_lemma_marginal_identities hx2 (· ∈ qrCountermodelSet m g)).2, hmarg x hx]
+  have heq5 :
+      ∀ x ∈ ({105 * m + 3 - 1, 105 * m + 3, 105 * m + 3 + 1} : Finset ℕ),
+        2 * oddPrimeMarginal (2 * x) < x - 2 := by
+    intro x hx
+    have hx_cases : x = 105 * m + 3 - 1 ∨ x = 105 * m + 3 ∨ x = 105 * m + 3 + 1 := by
+      simpa [Finset.mem_insert, Finset.mem_singleton] using hx
+    rcases hx_cases with rfl | rfl | rfl
+    · rw [hconst_lo]; omega
+    · omega
+    · rw [hconst_hi]; omega
+  have hH_prev_eq :
+      qrPairCountH (2 * (105 * m + 3 - 1)) (· ∈ qrCountermodelSet m g) =
+        oddPrimeMarginal (2 * (105 * m + 3)) - 2 * g := by
+    have h1 := hlem24_2 (105 * m + 3 - 1) (by simp)
+    rw [hG_prev, hconst_lo] at h1
+    omega
+  have hH_next_eq :
+      qrPairCountH (2 * (105 * m + 3 + 1)) (· ∈ qrCountermodelSet m g) =
+        oddPrimeMarginal (2 * (105 * m + 3)) := by
+    have h1 := hlem24_2 (105 * m + 3 + 1) (by simp)
+    rw [hG_next, hconst_hi] at h1
+    omega
+  have hexact :=
+    qr_exact_shift_identity_with_boundary (by omega : 3 ≤ 105 * m + 3) (· ∈ qrCountermodelSet m g)
+  rw [hH_prev_eq, hH_next_eq, hR1, hR3, hR4, hbd_S] at hexact
+  have hR2 : qrShiftR2 (105 * m + 3) (· ∈ qrCountermodelSet m g) = 2 * g := by omega
+  refine ⟨{
+    three_le_n := by omega
+    goldbach_mult_pos := hg
+    exact_odd_prime_marginals := hmarg
+    lemma24_eq2 := hlem24_2
+    lemma24_eq3 := hlem24_3
+    eq5_subhalf_density := heq5
+    ind_hyp_prev := hG_prev
+    ind_hyp_curr := hG_curr
+    case1_R1_zero := hR1
+    case1_R3_zero := hR3
+  }, hR2, hR4, hbd_S, hG_next⟩
 
-/-- **Exact Twisted Divisor-Convolution Identity**:
-`((λ · τ) * τ)(n) = (1_□ * 1_□)(n)` for every `n : ℕ`. -/
-theorem twistedDivisor_convolution_eq_square_convolution (n : ℕ) :
-    dirichletIntConvolution (fun u => liouvilleParitySign u * divisorCountInt u) divisorCountInt n =
-      dirichletIntConvolution squareIndicatorInt squareIndicatorInt n := by
-  have hlhs_fn :
-      (fun u => liouvilleParitySign u * divisorCountInt u) =
-        dirichletIntConvolution liouvilleParitySign liouvilleParitySign := by
-    funext u
-    exact (dirichletIntConvolution_liouville_self_eq_twistedDivisor u).symm
-  have hrhs_fn :
-      divisorCountInt = dirichletIntConvolution posUnitInt posUnitInt := by
-    funext u
-    exact (dirichletIntConvolution_posUnitInt_eq_divisorCountInt u).symm
-  have hsq_fn :
-      squareIndicatorInt = dirichletIntConvolution liouvilleParitySign posUnitInt := by
-    funext u
-    exact (dirichletIntConvolution_liouville_posUnitInt_eq_squareIndicator u).symm
-  rw [hlhs_fn, hrhs_fn, hsq_fn]
-  rw [dirichletIntConvolution_assoc liouvilleParitySign liouvilleParitySign
-        (dirichletIntConvolution posUnitInt posUnitInt) n]
-  have hmid :
-      dirichletIntConvolution liouvilleParitySign
-          (dirichletIntConvolution posUnitInt posUnitInt) =
-        dirichletIntConvolution posUnitInt
-          (dirichletIntConvolution liouvilleParitySign posUnitInt) := by
-    have hcomm :
-        dirichletIntConvolution liouvilleParitySign posUnitInt =
-          dirichletIntConvolution posUnitInt liouvilleParitySign :=
-      funext (dirichletIntConvolution_comm liouvilleParitySign posUnitInt)
-    funext m
-    conv_lhs =>
-      rw [← dirichletIntConvolution_assoc liouvilleParitySign posUnitInt posUnitInt m,
-        hcomm,
-        dirichletIntConvolution_assoc posUnitInt liouvilleParitySign posUnitInt m]
-  rw [hmid, ← dirichletIntConvolution_assoc liouvilleParitySign posUnitInt
-        (dirichletIntConvolution liouvilleParitySign posUnitInt) n]
+/-- Helper producing `k` distinct odd primes `≥ 3` via `Nat.exists_infinite_primes`. -/
+private theorem exists_finset_odd_primes (k : ℕ) :
+    ∃ T : Finset ℕ, T.card = k ∧ ∀ p ∈ T, Nat.Prime p ∧ 3 ≤ p := by
+  induction k with
+  | zero => exact ⟨∅, rfl, by simp⟩
+  | succ k ih =>
+    rcases ih with ⟨T, hcard, hT⟩
+    let N := max 3 (T.sup id + 1)
+    obtain ⟨p, hp_ge, hpr⟩ := Nat.exists_infinite_primes N
+    have hp_not_mem : p ∉ T := by
+      intro hmem
+      have hle : p ≤ T.sup id := Finset.le_sup (f := id) hmem
+      omega
+    refine ⟨insert p T, ?_, ?_⟩
+    · rw [Finset.card_insert_of_notMem hp_not_mem, hcard]
+    · intro x hx
+      rcases Finset.mem_insert.mp hx with rfl | hxT
+      · exact ⟨hpr, by omega⟩
+      · exact hT x hxT
 
-/-- Nonnegativity of the Liouville-twisted divisor convolution `((λ · τ) * τ)(n) ≥ 0` for all `n`. -/
-theorem twistedDivisor_convolution_nonneg (n : ℕ) :
-    0 ≤ dirichletIntConvolution
-          (fun u => liouvilleParitySign u * divisorCountInt u) divisorCountInt n := by
-  rw [twistedDivisor_convolution_eq_square_convolution]
-  unfold dirichletIntConvolution squareIndicatorInt
-  apply Finset.sum_nonneg
-  intro uv _
-  by_cases h1 : uv.1 ≠ 0 ∧ IsSquare uv.1 <;> by_cases h2 : uv.2 ≠ 0 ∧ IsSquare uv.2 <;>
-    simp [h1, h2]
-
-/-- Exact non-square annihilation: `((λ · τ) * τ)(n) = 0` for every non-square integer `n`. -/
-theorem twistedDivisor_convolution_eq_zero_of_not_isSquare {n : ℕ}
-    (hnsq : ¬ IsSquare n) :
-    dirichletIntConvolution
-      (fun u => liouvilleParitySign u * divisorCountInt u) divisorCountInt n = 0 := by
-  rw [twistedDivisor_convolution_eq_square_convolution]
-  unfold dirichletIntConvolution squareIndicatorInt
-  apply Finset.sum_eq_zero
-  intro uv huv
-  have huv_eq : uv.1 * uv.2 = n := (Nat.mem_divisorsAntidiagonal.mp huv).1
-  by_cases h1 : uv.1 ≠ 0 ∧ IsSquare uv.1
-  · by_cases h2 : uv.2 ≠ 0 ∧ IsSquare uv.2
-    · exfalso
-      apply hnsq
-      rw [← huv_eq]
-      exact h1.2.mul h2.2
-    · simp [h1, h2]
-  · simp [h1]
+/-- **Inductive-Step Failure at Arbitrarily Large Prescribed Goldbach Multiplicity `2 * g`**:
+For every `g ≥ 1` and every threshold `M0 : ℕ`, there exists `m ≥ M0` (`1 ≤ m`) such that
+`S = qrCountermodelSet m g` satisfies `QRInductiveStepHypotheses (105 * m + 3) g (· ∈ S)` (with
+`G_S(2n - 2) = 2 * g > 0` and `G_S(2n) = 2 * g > 0`), while `G_S(2n + 2) = 0` and
+`R_2(n, S) = 2 * g`. -/
+theorem qr_inductive_step_fails_for_arbitrary_goldbach_multiplicity
+    {g : ℕ} (hg : 1 ≤ g) (M0 : ℕ) :
+    ∃ m : ℕ, M0 ≤ m ∧ 1 ≤ m ∧
+      let n := 105 * m + 3
+      let S := qrCountermodelSet m g
+      QRInductiveStepHypotheses n g (· ∈ S) ∧
+      qrShiftR2 n (· ∈ S) = 2 * g ∧
+      qrPairCountG (2 * (n + 1)) (· ∈ S) = 0 := by
+  obtain ⟨T, hT_card, hT⟩ := exists_finset_odd_primes (4 * g + 1)
+  let m := max (M0 + 1) (max (g + 1) (T.sup id))
+  have hm_ge : M0 ≤ m := by omega
+  have hm1 : 1 ≤ m := by omega
+  have hgap : 4 * g + 8 ≤ 9 * m := by omega
+  have hP_ge : 4 * g + 1 ≤ oddPrimeMarginal (2 * (105 * m + 3)) := by
+    unfold oddPrimeMarginal
+    have hsub : T ⊆ (oddAntidiagonalFirsts (2 * (105 * m + 3))).filter Nat.Prime := by
+      intro p hpT
+      obtain ⟨hpr, hp3⟩ := hT p hpT
+      have hp_le_sup : p ≤ T.sup id := Finset.le_sup (f := id) hpT
+      have hp_le_m : p ≤ m := le_trans hp_le_sup (le_trans (le_max_right _ _) (le_max_right _ _))
+      refine Finset.mem_filter.mpr
+        ⟨Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp3, by omega⟩,
+          hpr.odd_of_ne_two (by omega)⟩, hpr⟩
+    have hle := Finset.card_le_card hsub
+    omega
+  obtain ⟨hhyp, hR2, _, _, hG0⟩ := qr_inductive_step_countermodel hm1 hg hP_ge hgap
+  exact ⟨m, hm_ge, hm1, hhyp, hR2, hG0⟩
 
 end TruthMines.GoldbachSpectralReflection
