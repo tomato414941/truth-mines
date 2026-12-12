@@ -25,7 +25,7 @@ open TruthMines.Core
 
 /-! ## Settled questions -/
 
-/-- **Quantitative near-antipodal pair cap in dimension five (`p ≤ 20` for `ε ≤ 1 / 8000`)**:
+/-- **Quantitative near-antipodal pair cap in dimension 5 (`p ≤ 20` for `ε ≤ 1 / 8000`)**:
 No kissing configuration in `ℝ⁵` can contain more than `20` distinct unordered pairs `{x, y}` with
 `⟨x, y⟩ ≤ -1 + ε` (`0 ≤ ε ≤ 1 / 8000`), establishing quantitative near-antipodal stability beyond
 exact `⟨x, y⟩ = -1` pairs (addressing Nyam-Osor `doi:10.5281/zenodo.24383942`, Section 7.2). -/
@@ -39,12 +39,12 @@ def DimensionFiveNearAntipodalPairCapTwenty : Prop :=
         Function.Injective (fun i : Fin p => ({x i, y i} : Finset (Fin 5 → ℝ))) →
         p ≤ 20
 
-theorem dimensionFiveNearAntipodalPairCapTwenty_proved :
+theorem dimension5NearAntipodalPairCap20_proved :
     DimensionFiveNearAntipodalPairCapTwenty :=
   fun _ _ hX _ hε0 hε1 x y hx hy hnear hdist =>
     near_antipodal_pairs_dim5_le_20 hX hε0 hε1 x y hx hy hnear hdist
 
-/-- **Quantitative near-antipodal pair caps in dimensions six, seven, and eight**:
+/-- **Quantitative near-antipodal pair caps in dimensions 6, 7, and 8**:
 Explicit rational stability neighborhoods `(ε₆, ε₇, ε₈) = (1 / 190, 1 / 525, 1 / 1940)` within
 which the maximum number of near-antipodal pairs `{x, y}` (`⟨x, y⟩ ≤ -1 + ε`) cannot exceed the
 exact antipodal half-kissing numbers `36`, `63`, and `120`. -/
@@ -72,7 +72,7 @@ def NearAntipodalPairCapsDimensionsSixThroughEight : Prop :=
         Function.Injective (fun i : Fin p => ({x i, y i} : Finset (Fin 8 → ℝ))) →
         p ≤ 120)
 
-theorem nearAntipodalPairCapsDimensionsSixThroughEight_proved :
+theorem nearAntipodalPairCapsDimensions6Through8_proved :
     NearAntipodalPairCapsDimensionsSixThroughEight :=
   ⟨fun _ _ hX _ hε0 hε1 x y hx hy hnear hdist =>
     near_antipodal_pairs_dim6_le_36 hX hε0 hε1 x y hx hy hnear hdist,
@@ -81,7 +81,7 @@ theorem nearAntipodalPairCapsDimensionsSixThroughEight_proved :
    fun _ _ hX _ hε0 hε1 x y hx hy hnear hdist =>
     near_antipodal_pairs_dim8_le_120 hX hε0 hε1 x y hx hy hnear hdist⟩
 
-/-- **Above-`E₆` antipodal pair caps in dimension six (`73 ≤ |X| ≤ 76`)**:
+/-- **Above-`E₆` antipodal pair caps in dimension 6 (`73 ≤ |X| ≤ 76`)**:
 Every kissing configuration `X ⊂ S⁵ ⊂ ℝ⁶` above the `72`-point `E₆` record satisfies
 `|antipodalPart X| ≤ 56, 48, 42, 38` (`≤ 28, 24, 21, 19` antipodal pairs) for
 `|X| ≥ 73, 74, 75, 76`, respectively. -/
@@ -96,14 +96,14 @@ def DimensionSixAboveRecordAntipodalPairCaps : Prop :=
   (∀ X : Finset (Fin 6 → ℝ), IsKissingConfiguration 6 X →
     76 ≤ X.card → (antipodalPart X).card ≤ 38)
 
-theorem dimensionSixAboveRecordAntipodalPairCaps_proved :
+theorem dimension6AboveRecordAntipodalPairCaps_proved :
     DimensionSixAboveRecordAntipodalPairCaps :=
   ⟨fun _ hX hc => kissing_dim6_card_73_antipodalPart_le_56 hX hc,
    fun _ hX hc => kissing_dim6_card_74_antipodalPart_le_48 hX hc,
    fun _ hX hc => kissing_dim6_card_75_antipodalPart_le_42 hX hc,
    fun _ hX hc => kissing_dim6_card_76_antipodalPart_le_38 hX hc⟩
 
-/-- **Above-`E₇` antipodal pair caps in dimension seven (`127 ≤ |X| ≤ 132`)**:
+/-- **Above-`E₇` antipodal pair caps in dimension 7 (`127 ≤ |X| ≤ 132`)**:
 Every kissing configuration `X ⊂ S⁶ ⊂ ℝ⁷` above the `126`-point `E₇` record satisfies
 `|antipodalPart X| ≤ 110, 102, 96, 92, 88, 84` (`≤ 55, 51, 48, 46, 44, 42` antipodal pairs) for
 `|X| ≥ 127, 128, 129, 130, 131, 132`, respectively. -/
@@ -122,7 +122,7 @@ def DimensionSevenAboveRecordAntipodalPairCaps : Prop :=
   (∀ X : Finset (Fin 7 → ℝ), IsKissingConfiguration 7 X →
     132 ≤ X.card → (antipodalPart X).card ≤ 84)
 
-theorem dimensionSevenAboveRecordAntipodalPairCaps_proved :
+theorem dimension7AboveRecordAntipodalPairCaps_proved :
     DimensionSevenAboveRecordAntipodalPairCaps :=
   ⟨fun _ hX hc => kissing_dim7_card_127_antipodalPart_le_110 hX hc,
    fun _ hX hc => kissing_dim7_card_128_antipodalPart_le_102 hX hc,
@@ -146,14 +146,14 @@ def AntipodalFortyPointKissingDimensionFiveIsIsometricToD5 : Prop :=
       (∀ u v : Fin 5 → ℝ, euclidDot (T u) (T v) = euclidDot u v) ∧
       (∀ x : Fin 5 → ℝ, x ∈ P ↔ ∃ y ∈ d5KissingConfig, T y = x)
 
-/-- **Five-dimensional kissing number upper bound `τ_5 ≤ 42`**:
+/-- **5-dimensional kissing number upper bound `τ_5 ≤ 42`**:
 Does every kissing configuration in `ℝ⁵` have cardinality at most `42`, improving Tomar's
 November 2026 level-2 Lasserre bound `τ_5 ≤ 43` (`doi:10.5281/zenodo.24093811`)? -/
 @[open_question, search_keys "kissing number" "dimension five" "42" "24093811"]
 def KissingNumberDimensionFiveAtMostFortyTwo : Prop :=
   ∀ X : Finset (Fin 5 → ℝ), IsKissingConfiguration 5 X → X.card ≤ 42
 
-/-- **Exact five-dimensional kissing number conjecture `τ_5 = 40`**:
+/-- **Exact 5-dimensional kissing number conjecture `τ_5 = 40`**:
 Does every kissing configuration in `ℝ⁵` have cardinality at most `40` (matching `D₅`)? -/
 @[open_question, search_keys "kissing number" "dimension five" "40" "D5"]
 def KissingNumberDimensionFiveIsForty : Prop :=
@@ -167,14 +167,14 @@ def DimensionFiveFortyThreePointAntipodalFree : Prop :=
   ∀ X : Finset (Fin 5 → ℝ), IsKissingConfiguration 5 X →
     43 ≤ X.card → antipodalPart X = ∅
 
-/-- **Six-dimensional kissing number upper bound `τ_6 ≤ 75`**:
+/-- **6-dimensional kissing number upper bound `τ_6 ≤ 75`**:
 Does every kissing configuration in `ℝ⁶` have cardinality at most `75`, improving Tomar's
 November 2026 bound `τ_6 ≤ 76` (`doi:10.5281/zenodo.24093811`)? -/
 @[open_question, search_keys "kissing number" "dimension six" "75" "24093811"]
 def KissingNumberDimensionSixAtMostSeventyFive : Prop :=
   ∀ X : Finset (Fin 6 → ℝ), IsKissingConfiguration 6 X → X.card ≤ 75
 
-/-- **Seven-dimensional kissing number upper bound `τ_7 ≤ 131`**:
+/-- **7-dimensional kissing number upper bound `τ_7 ≤ 131`**:
 Does every kissing configuration in `ℝ⁷` have cardinality at most `131`, improving Tomar's
 November 2026 bound `τ_7 ≤ 132` (`doi:10.5281/zenodo.24093811`)? -/
 @[open_question, search_keys "kissing number" "dimension seven" "131" "24093811"]

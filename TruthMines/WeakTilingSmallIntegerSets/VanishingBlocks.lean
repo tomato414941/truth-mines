@@ -28,7 +28,7 @@ def zmodDist {N : ℕ} (a b : ZMod N) : ℕ :=
   Int.natAbs ((a.val : ℤ) - (b.val : ℤ))
 
 /-- Explicit formula `Φ_6(X) = X^2 - X + 1` in `ℚ[X]`. -/
-lemma cyclotomic_six_rat : cyclotomic 6 ℚ = (X : ℚ[X]) ^ 2 - X + 1 := by
+lemma cyclotomic_6_rat : cyclotomic 6 ℚ = (X : ℚ[X]) ^ 2 - X + 1 := by
   have hprod := prod_cyclotomic_eq_X_pow_sub_one (by decide : 0 < 6) ℚ
   have hdiv6 : (6 : ℕ).divisors = {1, 2, 3, 6} := by decide
   rw [hdiv6] at hprod
@@ -62,10 +62,10 @@ def phi6Vec : ℕ → ℤ × ℤ
   | 4 => (0, -1)
   | _ => (1, -1)
 
-lemma cyclotomic_six_dvd_sub_phi6Vec {v : ℕ} (hv : v < 6) :
+lemma cyclotomic_6_dvd_sub_phi6Vec {v : ℕ} (hv : v < 6) :
     cyclotomic 6 ℚ ∣
       ((X : ℚ[X]) ^ v - (C ((phi6Vec v).1 : ℚ) + C ((phi6Vec v).2 : ℚ) * X)) := by
-  rw [cyclotomic_six_rat]
+  rw [cyclotomic_6_rat]
   have hcases : v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 ∨ v = 4 ∨ v = 5 := by omega
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨0, by simp [phi6Vec]⟩
@@ -75,7 +75,7 @@ lemma cyclotomic_six_dvd_sub_phi6Vec {v : ℕ} (hv : v < 6) :
   · exact ⟨X ^ 2 + X, by simp [phi6Vec]; ring⟩
   · exact ⟨X ^ 3 + X ^ 2 - 1, by simp [phi6Vec]; ring⟩
 
-lemma cyclotomic_six_dvd_linear_iff (a b : ℤ) :
+lemma cyclotomic_6_dvd_linear_iff (a b : ℤ) :
     cyclotomic 6 ℚ ∣ (C (a : ℚ) + C (b : ℚ) * (X : ℚ[X])) ↔ a = 0 ∧ b = 0 := by
   constructor
   · intro hdvd
@@ -311,11 +311,11 @@ lemma classify_mu30_block {α : Type*} {B : Finset α} {c : α → ℕ}
           push_cast
           simp [map_sum, Finset.sum_add_distrib, Finset.sum_mul]
         rw [hlin, ← Finset.sum_sub_distrib]
-        exact Finset.dvd_sum (fun x _ => cyclotomic_six_dvd_sub_phi6Vec (Nat.mod_lt _ (by decide)))
+        exact Finset.dvd_sum (fun x _ => cyclotomic_6_dvd_sub_phi6Vec (Nat.mod_lt _ (by decide)))
       have hdvd_0 : cyclotomic 6 ℚ ∣
           ((X : ℚ[X]) ^ v₀.val -
             (C ((phi6Vec v₀.val).1 : ℚ) + C ((phi6Vec v₀.val).2 : ℚ) * X)) :=
-        cyclotomic_six_dvd_sub_phi6Vec v₀.isLt
+        cyclotomic_6_dvd_sub_phi6Vec v₀.isLt
       have hdvd_lin : cyclotomic 6 ℚ ∣
           (C (((∑ x ∈ Su u, (phi6Vec ((5 * c x) % 6)).1) - (phi6Vec v₀.val).1 : ℤ) : ℚ) +
            C (((∑ x ∈ Su u, (phi6Vec ((5 * c x) % 6)).2) - (phi6Vec v₀.val).2 : ℤ) : ℚ) * X) := by
@@ -332,7 +332,7 @@ lemma classify_mu30_block {α : Type*} {B : Finset α} {c : α → ℕ}
           rw [Int.cast_sub, Int.cast_sub, map_sub, map_sub]
           ring
         rwa [heq_comb] at hcomb
-      rcases (cyclotomic_six_dvd_linear_iff _ _).mp hdvd_lin with ⟨h1, h2⟩
+      rcases (cyclotomic_6_dvd_linear_iff _ _).mp hdvd_lin with ⟨h1, h2⟩
       exact ⟨sub_eq_zero.mp h1, sub_eq_zero.mp h2⟩
     -- Every slice has `(Su u).card ≤ 2` (size 3 would force an opposite pair, size ≥ 4 exceeds sum ≤ 7)!
     have hSu_le2 : ∀ u < 5, (Su u).card ≤ 2 := by
@@ -744,7 +744,7 @@ lemma mod_mul_30_shift_eq {g u r₀ bx r' : ℕ} (hg : 0 < g)
 /-- **Full Classification of Minimal `Φ_s`-Vanishing Blocks of Weight `≤ 7`**:
 Every minimal `Φ_s`-vanishing block `B` (`1 < s`, `B.card ≤ 7`) has one of the 7 types
 `R_2, R_3, R_5, R_7, R_{5:3}, Z_1, Z_2`. -/
-theorem classify_minVanishing_le_seven {α : Type*} {s : ℕ} (hs : 1 < s) {e : α → ℕ}
+theorem classify_minVanishing_le_7 {α : Type*} {s : ℕ} (hs : 1 < s) {e : α → ℕ}
     {B : Finset α} (hcard : B.card ≤ 7) (hmin : IsMinVanishing s e B) :
     IsRpBlock 2 s e B ∨
     IsRpBlock 3 s e B ∨
@@ -757,7 +757,7 @@ theorem classify_minVanishing_le_seven {α : Type*} {s : ℕ} (hs : 1 < s) {e : 
   obtain ⟨g, d, b, hg_pos, hd_gt1, hdg, hb_x₀, hb_lt, hb_shift, hmin_d, hprim⟩ :=
     exists_primitive_reduction hs hmin hx₀
   have hs_pos : 0 < s := by omega
-  rcases primitive_block_seven_or_dvd_thirty hd_gt1 hcard hmin_d hx₀ hb_x₀ hb_lt hprim with
+  rcases primitive_block_7_or_dvd_30 hd_gt1 hcard hmin_d hx₀ hb_x₀ hb_lt hprim with
     ⟨hd7, hB7, himg7⟩ | hd_dvd30
   · -- `R_7`
     right; right; right; left
@@ -1391,7 +1391,7 @@ lemma template30_unique_factorization {N s₁ s₂ p : ℕ} {T₁ T₂ : Finset 
 
 /-- **Claim B (Section 5, `k = 6`)**:
 If `IsTemplate30Block templateR53 s ZMod.val A`, then `2 ^ (s.factorization 2) ∉ S_N(A)`. -/
-lemma pow_two_not_mem_cyclotomicDivisors_of_templateR53 {N s : ℕ} {A : Finset (ZMod N)}
+lemma pow_2_not_mem_cyclotomicDivisors_of_templateR53 {N s : ℕ} {A : Finset (ZMod N)}
     (hA : IsTemplate30Block templateR53 s ZMod.val A) :
     2 ^ (s.factorization 2) ∉ cyclotomicDivisors N A := by
   intro hmem_S
@@ -1441,7 +1441,7 @@ lemma pow_two_not_mem_cyclotomicDivisors_of_templateR53 {N s : ℕ} {A : Finset 
 
 /-- **Claim A (Section 5, `k = 6`)**:
 If `IsTemplate30Block templateR53 s ZMod.val A`, then `3 ^ j ∉ S_N(A)` for EVERY `j : ℕ`. -/
-lemma pow_three_not_mem_cyclotomicDivisors_of_templateR53 {N s j : ℕ} {A : Finset (ZMod N)}
+lemma pow_3_not_mem_cyclotomicDivisors_of_templateR53 {N s j : ℕ} {A : Finset (ZMod N)}
     (hA : IsTemplate30Block templateR53 s ZMod.val A) :
     3 ^ j ∉ cyclotomicDivisors N A := by
   intro hmem_S
@@ -1586,7 +1586,7 @@ lemma pow_three_not_mem_cyclotomicDivisors_of_templateR53 {N s j : ℕ} {A : Fin
 
 /-- **Mod-`2 ^ e₂` Class Bound for Type `ζ` (`Z_1` or `Z_2`)**:
 Every residue class of `A` modulo `2 ^ (s.factorization 2)` has cardinality at most `4`. -/
-lemma templateZ_class_mod2_le_four {N s : ℕ} {T : Finset ℕ} {A : Finset (ZMod N)}
+lemma templateZ_class_mod2_le_4 {N s : ℕ} {T : Finset ℕ} {A : Finset (ZMod N)}
     (hT : T = templateZ1 ∨ T = templateZ2)
     (hA : IsTemplate30Block T s ZMod.val A) (c : ℕ) :
     (A.filter (fun a => a.val % 2 ^ (s.factorization 2) = c)).card ≤ 4 := by

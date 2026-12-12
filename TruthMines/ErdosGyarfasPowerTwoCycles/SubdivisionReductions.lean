@@ -1,4 +1,4 @@
-import TruthMines.ErdosGyarfasPowerTwoCycles.CFourFreeDegeneracy
+import TruthMines.ErdosGyarfasPowerTwoCycles.C4FreeDegeneracy
 
 /-!
 # Dyadic Subdivision Reductions and Sharpened `|L₂|` and Degree-Three Bounds
@@ -6,7 +6,7 @@ import TruthMines.ErdosGyarfasPowerTwoCycles.CFourFreeDegeneracy
 Establishes the structural and dyadic-subdivision properties of minimal counterexamples to the
 Erdős–Gyárfás Power-of-Two Cycle Conjecture:
 
-1. `isCycle_of_three_le_length_and_tail_nodup`: universal cycle criterion showing that any closed
+1. `isCycle_of_3_le_length_and_tail_nodup`: universal cycle criterion showing that any closed
    walk of length `≥ 3` with duplicate-free tail support is a simple cycle (`Walk.IsCycle`).
 2. `exists_minimalErdosGyarfasCounterexample`: kernel-verified non-vacuity of lexicographically
    minimal `(n, |E(G)|)` counterexamples whenever `¬ ErdosGyarfasConjecture`.
@@ -14,8 +14,8 @@ Erdős–Gyárfás Power-of-Two Cycle Conjecture:
    `C₄`-free Turán ceiling for pairwise internally vertex-disjoint path packings between vertices
    of any proper subset `S` (`|S| < n`), formalizing and sharpening Theorem 3.9 of Ducoffe and
    Dumitru (`arXiv:2609.28594`).
-4. `minimal_counterexample_lowDegTwo_le_sub_five` and
-   `minimal_counterexample_highDeg_three_mul_add_five_le`: proves `|L₂| ≤ 2h - 5` and
+4. `minimal_counterexample_lowDeg2_le_sub_5` and
+   `minimal_counterexample_highDeg_3_mul_add_5_le`: proves `|L₂| ≤ 2h - 5` and
    `3h + 5 ≤ n` (equivalently `2n + 5 ≤ 3 |L|`) whenever `h ≥ 6` (and across all `h` whenever
    `n ≥ 20`), strictly sharpening Lemma 3.6, Theorem 3.7, and SAT constraints `(C₂)` and `(C₃)`
    of Ducoffe and Dumitru (`arXiv:2609.28594`).
@@ -25,7 +25,7 @@ namespace TruthMines.ErdosGyarfasPowerTwoCycles
 
 /-! ## Universal `Walk.IsCycle` criterion and generic `2`-degenerate edge bound -/
 
-theorem isCycle_of_three_le_length_and_tail_nodup {V : Type*} {G : SimpleGraph V}
+theorem isCycle_of_3_le_length_and_tail_nodup {V : Type*} {G : SimpleGraph V}
     {u : V} (W : G.Walk u u) (hlen : 3 ≤ W.length) (hnodup : W.support.tail.Nodup) :
     W.IsCycle := by
   match W with
@@ -50,15 +50,15 @@ theorem isCycle_of_three_le_length_and_tail_nodup {V : Type*} {G : SimpleGraph V
     · exact hv_not (SimpleGraph.Walk.snd_mem_support_of_mem_edges
         (SimpleGraph.Walk.cons h₂ r) htail)
 
-lemma twoDegenerate_twiceEdgesIn_le_sub_six {V : Type*} [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] (hdeg : IsTwoDegenerate G) :
+lemma degeneracy2_twiceEdgesIn_le_sub_6 {V : Type*} [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] (hdeg : Is2Degenerate G) :
     ∀ k : ℕ, ∀ S : Finset V, S.card = k + 2 → twiceEdgesIn G S ≤ 4 * S.card - 6 := by
   intro k
   induction k with
   | zero =>
     intro S hS
     have hle : twiceEdgesIn G S ≤ ∑ _v ∈ S, (S.card - 1) :=
-      Finset.sum_le_sum fun v hv => degIn_le_card_sub_one G hv
+      Finset.sum_le_sum fun v hv => degIn_le_card_sub_1 G hv
     simp only [Finset.sum_const, smul_eq_mul, hS] at hle
     omega
   | succ k ih =>
@@ -73,23 +73,23 @@ lemma twoDegenerate_twiceEdgesIn_le_sub_six {V : Type*} [DecidableEq V]
     omega
 
 /-- Generic `2`-degenerate edge bound `|E(G)| ≤ 2 |V(G)| - 3` for `|V(G)| ≥ 2`. -/
-theorem twoDegenerate_edges_le_two_mul_sub_three {V : Type*} [DecidableEq V] [Fintype V]
+theorem degeneracy2_edges_le_2_mul_sub_3 {V : Type*} [DecidableEq V] [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hdeg : IsTwoDegenerate G) (hn : 2 ≤ Fintype.card V) :
+    (hdeg : Is2Degenerate G) (hn : 2 ≤ Fintype.card V) :
     G.edgeFinset.card ≤ 2 * Fintype.card V - 3 := by
-  have h1 := twoDegenerate_twiceEdgesIn_le_sub_six hdeg
+  have h1 := degeneracy2_twiceEdgesIn_le_sub_6 hdeg
     (Fintype.card V - 2) Finset.univ (by simp; omega)
-  rw [twiceEdgesIn_univ_eq_two_mul_card_edgeFinset, Finset.card_univ] at h1
+  rw [twiceEdgesIn_univ_eq_2_mul_card_edgeFinset, Finset.card_univ] at h1
   omega
 
-lemma card_edgeFinset_le_zero_of_card_le_one {V : Type*} [DecidableEq V] [Fintype V]
+lemma card_edgeFinset_le_0_of_card_le_1 {V : Type*} [DecidableEq V] [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (hn : Fintype.card V ≤ 1) :
     G.edgeFinset.card = 0 := by
   have hle : twiceEdgesIn G Finset.univ ≤ ∑ _v ∈ (Finset.univ : Finset V), (Fintype.card V - 1) := by
     refine Finset.sum_le_sum fun v hv => ?_
-    simpa using degIn_le_card_sub_one G hv
+    simpa using degIn_le_card_sub_1 G hv
   simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul] at hle
-  rw [twiceEdgesIn_univ_eq_two_mul_card_edgeFinset] at hle
+  rw [twiceEdgesIn_univ_eq_2_mul_card_edgeFinset] at hle
   have h0 : Fintype.card V - 1 = 0 := by omega
   rw [h0, mul_zero] at hle
   omega
@@ -203,7 +203,7 @@ private lemma transportGraph_no_powerOfTwoCycle {α β : Type*} (e : α ≃ β) 
       cases w.support <;> rfl
     rw [hmap]
     exact hcyc.support_nodup.map e.symm.injective
-  exact hno ⟨e.symm b, w', k, isCycle_of_three_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
+  exact hno ⟨e.symm b, w', k, isCycle_of_3_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
 
 private def liftSubtypeWalk {α : Type*} {M : SimpleGraph α} {T : Finset α}
     (MT : SimpleGraph ↥T) (hAdj : ∀ x y : ↥T, MT.Adj x y → M.Adj x.1 y.1) :
@@ -229,13 +229,13 @@ private lemma liftSubtypeWalk_support {α : Type*} {M : SimpleGraph α} {T : Fin
 
 /-- Any `2^k`-cycle-free simple graph on fewer than `n` vertices is `2`-degenerate when `(n, G)`
 is a minimal counterexample. -/
-theorem twoDegenerate_of_no_powerOfTwoCycle_lt {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem degeneracy2_of_no_powerOfTwoCycle_lt {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     {α : Type*} [DecidableEq α] [Fintype α] (hcard_lt : Fintype.card α < n)
     (M : SimpleGraph α) [DecidableRel M.Adj] (hnoM : ¬ HasPowerOfTwoCycle M) :
-    IsTwoDegenerate M := by
+    Is2Degenerate M := by
   by_contra hnot_deg
-  dsimp [IsTwoDegenerate] at hnot_deg
+  dsimp [Is2Degenerate] at hnot_deg
   push Not at hnot_deg
   rcases hnot_deg with ⟨T, hT_ne, hT_min⟩
   let MT : SimpleGraph ↥T := {
@@ -274,7 +274,7 @@ theorem twoDegenerate_of_no_powerOfTwoCycle_lt {n : ℕ} {G : SimpleGraph (Fin n
         rw [liftSubtypeWalk_support]; cases w.support <;> rfl
       rw [hmap]
       exact hcyc.support_nodup.map Subtype.val_injective
-    exact hnoM ⟨x₀.1, w', k, isCycle_of_three_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
+    exact hnoM ⟨x₀.1, w', k, isCycle_of_3_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
   let e := Fintype.equivFin ↥T
   let G' := transportGraph e MT
   have hG'_ce : IsErdosGyarfasCounterexample G' := by
@@ -302,7 +302,7 @@ structure SubdivBlock {V : Type*} (G : SimpleGraph V) (S : Finset V) (m : ℕ) w
   intern_notMem : ∀ u ∈ intern, u ∉ S
 
 /-- Construct a length-`2` (`2 ^ 1`) subdivision block `x ~ u ~ y`. -/
-def mkTwoSubdivBlock {V : Type*} {G : SimpleGraph V} {S : Finset V}
+def mkSubdivBlock2 {V : Type*} {G : SimpleGraph V} {S : Finset V}
     {x u y : V} (hx : x ∈ S) (hy : y ∈ S) (hu : u ∉ S) (hxy : x ≠ y)
     (h1 : G.Adj x u) (h2 : G.Adj u y) : SubdivBlock G S 2 where
   left := x
@@ -318,7 +318,7 @@ def mkTwoSubdivBlock {V : Type*} {G : SimpleGraph V} {S : Finset V}
   intern_notMem := fun _ hw => (List.mem_singleton.mp hw) ▸ hu
 
 /-- Construct a length-`4` (`2 ^ 2`) subdivision block `x ~ u₁ ~ u₂ ~ u₃ ~ y`. -/
-def mkFourSubdivBlock {V : Type*} {G : SimpleGraph V} {S : Finset V}
+def mkSubdivBlock4 {V : Type*} {G : SimpleGraph V} {S : Finset V}
     {x u₁ u₂ u₃ y : V} (hx : x ∈ S) (hy : y ∈ S) (hxy : x ≠ y)
     (hu₁ : u₁ ∉ S) (hu₂ : u₂ ∉ S) (hu₃ : u₃ ∉ S)
     (h12 : u₁ ≠ u₂) (h13 : u₁ ≠ u₃) (h23 : u₂ ≠ u₃)
@@ -553,7 +553,7 @@ theorem dyadic_subdivision_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
       · exact (f i₂).intern_notMem _ ((hw2_mem _).mp hu2L) (f i₁).right_mem
       · exact (f i₁).left_ne_right h2eq.symm
     exact hno_G ⟨(f i₁).left, W, j + 1,
-      isCycle_of_three_le_length_and_tail_nodup W hW_ge3 hW_nd, by omega, hW_len⟩
+      isCycle_of_3_le_length_and_tail_nodup W hW_ge3 hW_nd, by omega, hW_len⟩
   have hk_le_M : k ≤ M.edgeFinset.card := by
     have hsub : (Finset.univ : Finset (Fin k)).image (subdivEdgeOf f) ⊆ M.edgeFinset := by
       intro e he
@@ -573,24 +573,24 @@ theorem dyadic_subdivision_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
       Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ j + t)
     have hW_ge3 : 3 ≤ (liftSubdivWalk f w).length := by omega
     exact hno_G ⟨x₀.1, liftSubdivWalk f w, j + t,
-      isCycle_of_three_le_length_and_tail_nodup _ hW_ge3 hW_nd, by omega, hW_len⟩
-  have hM_no4 : ¬ HasFourCycle M := fun h4 => hM_no (hasFourCycle_imp_hasPowerOfTwoCycle h4)
+      isCycle_of_3_le_length_and_tail_nodup _ hW_ge3 hW_nd, by omega, hW_len⟩
+  have hM_no4 : ¬ Has4Cycle M := fun h4 => hM_no (has4Cycle_imp_hasPowerOfTwoCycle h4)
   have hM_card : Fintype.card ↥S = S.card := Fintype.card_coe S
-  have hM_deg : IsTwoDegenerate M :=
-    twoDegenerate_of_no_powerOfTwoCycle_lt hminG (by rw [hM_card]; exact hS_lt) M hM_no
+  have hM_deg : Is2Degenerate M :=
+    degeneracy2_of_no_powerOfTwoCycle_lt hminG (by rw [hM_card]; exact hS_lt) M hM_no
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro h1
-    have h0 := card_edgeFinset_le_zero_of_card_le_one (G := M) (by rw [hM_card]; exact h1)
+    have h0 := card_edgeFinset_le_0_of_card_le_1 (G := M) (by rw [hM_card]; exact h1)
     omega
   · intro h2
-    have hle := twoDegenerate_edges_le_two_mul_sub_three hM_deg (by rw [hM_card]; exact h2)
+    have hle := degeneracy2_edges_le_2_mul_sub_3 hM_deg (by rw [hM_card]; exact h2)
     rw [hM_card] at hle; omega
   · intro h4
-    have hle := cFourFree_twoDegenerate_edges_le_two_mul_sub_four hM_no4 hM_deg
+    have hle := c4Free_degeneracy2_edges_le_2_mul_sub_4 hM_no4 hM_deg
       (by rw [hM_card]; exact h4)
     rw [hM_card] at hle; omega
   · intro h6
-    have hle := cFourFree_twoDegenerate_edges_le_two_mul_sub_five hM_no4 hM_deg
+    have hle := c4Free_degeneracy2_edges_le_2_mul_sub_5 hM_no4 hM_deg
       (by rw [hM_card]; exact h6)
     rw [hM_card] at hle; omega
 
@@ -605,28 +605,28 @@ def highDegVerts {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Fins
   Finset.univ.filter (fun v => 4 ≤ G.degree v)
 
 /-- Degree-`3` vertices with `0` neighbors in `H`. -/
-def lowDegZero {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
+def lowDeg0 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
   (lowDegVerts G).filter (fun v => degIn G (highDegVerts G) v = 0)
 
 /-- Degree-`3` vertices with `1` neighbor in `H`. -/
-def lowDegOne {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
+def lowDeg1 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
   (lowDegVerts G).filter (fun v => degIn G (highDegVerts G) v = 1)
 
 /-- Degree-`3` vertices with `2` neighbors in `H`. -/
-def lowDegTwo {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
+def lowDeg2 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
   (lowDegVerts G).filter (fun v => degIn G (highDegVerts G) v = 2)
 
 /-- Degree-`4` vertices `H₄ ⊆ H`. -/
-def highDegFour {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
+def highDeg4 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
   Finset.univ.filter (fun v => G.degree v = 4)
 
 /-- Degree-`≥ 5` vertices `H₅ ⊆ H`. -/
-def highDegGeFive {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
+def highDegGe5 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : Finset (Fin n) :=
   Finset.univ.filter (fun v => 5 ≤ G.degree v)
 
 /-- No proper nonempty subset `S` of a minimal counterexample can have minimum induced degree
 at least `3`. -/
-theorem minimal_counterexample_no_sub_minDeg_three {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem minimal_counterexample_no_sub_minDeg_3 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     {S : Finset (Fin n)} (hS_ne : S.Nonempty) (hS_lt : S.card < n) :
     ¬ (∀ v ∈ S, 3 ≤ degIn G S v) := by
@@ -649,9 +649,9 @@ theorem minimal_counterexample_no_sub_minDeg_three {n : ℕ} {G : SimpleGraph (F
         rw [liftSubtypeWalk_support]; cases w.support <;> rfl
       rw [hmap]; exact hcyc.support_nodup.map Subtype.val_injective
     exact hminG.1.2.2 ⟨x₀.1, w', k,
-      isCycle_of_three_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
-  have hMS_deg2 : IsTwoDegenerate MS :=
-    twoDegenerate_of_no_powerOfTwoCycle_lt hminG (by rw [Fintype.card_coe]; exact hS_lt) MS hMS_no
+      isCycle_of_3_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
+  have hMS_deg2 : Is2Degenerate MS :=
+    degeneracy2_of_no_powerOfTwoCycle_lt hminG (by rw [Fintype.card_coe]; exact hS_lt) MS hMS_no
   rcases hMS_deg2 Finset.univ ⟨⟨hS_ne.choose, hS_ne.choose_spec⟩, Finset.mem_univ _⟩ with
     ⟨v₀, _, hv₀_le⟩
   have heq : (Finset.univ.filter (MS.Adj v₀)).card = degIn G S v₀.1 := by
@@ -775,7 +775,7 @@ theorem minimal_counterexample_no_adj_high {n : ℕ} {G : SimpleGraph (Fin n)}
       rw [hsup]
       exact hcyc.support_nodup
     exact hminG.1.2.2 ⟨u₀, w', k,
-      isCycle_of_three_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
+      isCycle_of_3_le_length_and_tail_nodup w' hge3 htail, hk2, hw'_len⟩
   exact hminG.2.2 G' hG'_lt ⟨hminG.1.1, hG'_deg, hG'_no⟩
 
 /-- Master structural identities for the partition `(L₀, L₁, L₂, H₄, H₅)` of any minimal
@@ -783,32 +783,32 @@ counterexample `G`. -/
 theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G) :
     10 ≤ n ∧
-    ¬ HasFourCycle G ∧
+    ¬ Has4Cycle G ∧
     Disjoint (lowDegVerts G) (highDegVerts G) ∧
     lowDegVerts G ∪ highDegVerts G = Finset.univ ∧
     (lowDegVerts G).card + (highDegVerts G).card = n ∧
     1 ≤ (lowDegVerts G).card ∧
     (highDegVerts G).card < n ∧
-    Disjoint (highDegFour G) (highDegGeFive G) ∧
-    highDegFour G ∪ highDegGeFive G = highDegVerts G ∧
-    (highDegFour G).card + (highDegGeFive G).card = (highDegVerts G).card ∧
+    Disjoint (highDeg4 G) (highDegGe5 G) ∧
+    highDeg4 G ∪ highDegGe5 G = highDegVerts G ∧
+    (highDeg4 G).card + (highDegGe5 G).card = (highDegVerts G).card ∧
     twiceEdgesIn G (highDegVerts G) = 0 ∧
     (∀ v ∈ lowDegVerts G, 1 ≤ degIn G (lowDegVerts G) v) ∧
-    Disjoint (lowDegZero G) (lowDegOne G) ∧
-    Disjoint (lowDegZero G ∪ lowDegOne G) (lowDegTwo G) ∧
-    (lowDegZero G ∪ lowDegOne G) ∪ lowDegTwo G = lowDegVerts G ∧
-    (lowDegZero G).card + (lowDegOne G).card + (lowDegTwo G).card = (lowDegVerts G).card ∧
-    (∀ v ∈ lowDegZero G, degIn G (lowDegVerts G) v = 3 ∧ degIn G (highDegVerts G) v = 0) ∧
-    (∀ v ∈ lowDegOne G, degIn G (lowDegVerts G) v = 2 ∧ degIn G (highDegVerts G) v = 1) ∧
-    (∀ v ∈ lowDegTwo G, degIn G (lowDegVerts G) v = 1 ∧ degIn G (highDegVerts G) v = 2) ∧
-    (∑ x ∈ highDegVerts G, G.degree x) = (lowDegOne G).card + 2 * (lowDegTwo G).card ∧
-    4 * (highDegVerts G).card ≤ (lowDegOne G).card + 2 * (lowDegTwo G).card ∧
+    Disjoint (lowDeg0 G) (lowDeg1 G) ∧
+    Disjoint (lowDeg0 G ∪ lowDeg1 G) (lowDeg2 G) ∧
+    (lowDeg0 G ∪ lowDeg1 G) ∪ lowDeg2 G = lowDegVerts G ∧
+    (lowDeg0 G).card + (lowDeg1 G).card + (lowDeg2 G).card = (lowDegVerts G).card ∧
+    (∀ v ∈ lowDeg0 G, degIn G (lowDegVerts G) v = 3 ∧ degIn G (highDegVerts G) v = 0) ∧
+    (∀ v ∈ lowDeg1 G, degIn G (lowDegVerts G) v = 2 ∧ degIn G (highDegVerts G) v = 1) ∧
+    (∀ v ∈ lowDeg2 G, degIn G (lowDegVerts G) v = 1 ∧ degIn G (highDegVerts G) v = 2) ∧
+    (∑ x ∈ highDegVerts G, G.degree x) = (lowDeg1 G).card + 2 * (lowDeg2 G).card ∧
+    4 * (highDegVerts G).card ≤ (lowDeg1 G).card + 2 * (lowDeg2 G).card ∧
     2 * G.edgeFinset.card =
-      3 * (lowDegZero G).card + 4 * (lowDegOne G).card + 5 * (lowDegTwo G).card := by
+      3 * (lowDeg0 G).card + 4 * (lowDeg1 G).card + 5 * (lowDeg2 G).card := by
   have : Nonempty (Fin n) := ⟨⟨0, hminG.1.1⟩⟩
-  have hno4 : ¬ HasFourCycle G := fun h4 => hminG.1.2.2 (hasFourCycle_imp_hasPowerOfTwoCycle h4)
+  have hno4 : ¬ Has4Cycle G := fun h4 => hminG.1.2.2 (has4Cycle_imp_hasPowerOfTwoCycle h4)
   have hn10 : 10 ≤ n := by
-    have h := cFourFree_minDegree_three_card_ge_ten hno4 hminG.1.2.1
+    have h := c4Free_minDegree_3_card_ge_10 hno4 hminG.1.2.1
     rwa [Fintype.card_fin] at h
   have hLH_disj : Disjoint (lowDegVerts G) (highDegVerts G) :=
     Finset.disjoint_left.mpr fun v h1 h2 => by
@@ -844,14 +844,14 @@ theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n
         exact (Finset.mem_union.mp hu).resolve_right hu_notH
       exact Finset.card_pos.mpr ⟨u, huL⟩
   have hH_lt : (highDegVerts G).card < n := by omega
-  have hH45_disj : Disjoint (highDegFour G) (highDegGeFive G) :=
+  have hH45_disj : Disjoint (highDeg4 G) (highDegGe5 G) :=
     Finset.disjoint_left.mpr fun v h1 h2 => by
       have a := (Finset.mem_filter.mp h1).2; have b := (Finset.mem_filter.mp h2).2; omega
-  have hH45_union : highDegFour G ∪ highDegGeFive G = highDegVerts G := by
-    ext v; simp only [highDegFour, highDegGeFive, highDegVerts, Finset.mem_union,
+  have hH45_union : highDeg4 G ∪ highDegGe5 G = highDegVerts G := by
+    ext v; simp only [highDeg4, highDegGe5, highDegVerts, Finset.mem_union,
       Finset.mem_filter, Finset.mem_univ, true_and]
     omega
-  have hH45_card : (highDegFour G).card + (highDegGeFive G).card = (highDegVerts G).card := by
+  have hH45_card : (highDeg4 G).card + (highDegGe5 G).card = (highDegVerts G).card := by
     have h := Finset.card_union_of_disjoint hH45_disj
     rw [hH45_union] at h; exact h.symm
   have hdeg_split : ∀ v : Fin n,
@@ -867,7 +867,7 @@ theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n
       rw [Finset.card_erase_of_mem (Finset.mem_univ v), Finset.card_fin]
     have hS_ne : S.Nonempty := Finset.card_pos.mp (by omega)
     have hS_lt : S.card < n := by omega
-    refine minimal_counterexample_no_sub_minDeg_three hminG hS_ne hS_lt ?_
+    refine minimal_counterexample_no_sub_minDeg_3 hminG hS_ne hS_lt ?_
     intro w hwS
     have hins : (Finset.univ : Finset (Fin n)) = insert v S :=
       (Finset.insert_erase (Finset.mem_univ v)).symm
@@ -892,16 +892,16 @@ theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n
     · simp only [hadj, ↓reduceIte] at heq
       have h3 := hminG.1.2.1 w
       omega
-  have hd01 : Disjoint (lowDegZero G) (lowDegOne G) :=
+  have hd01 : Disjoint (lowDeg0 G) (lowDeg1 G) :=
     Finset.disjoint_left.mpr fun v h0 h1 => by
       have a := (Finset.mem_filter.mp h0).2; have b := (Finset.mem_filter.mp h1).2; omega
-  have hd012 : Disjoint (lowDegZero G ∪ lowDegOne G) (lowDegTwo G) :=
+  have hd012 : Disjoint (lowDeg0 G ∪ lowDeg1 G) (lowDeg2 G) :=
     Finset.disjoint_left.mpr fun v h01 h2 => by
       have c := (Finset.mem_filter.mp h2).2
       rcases Finset.mem_union.mp h01 with h0 | h1
       · have a := (Finset.mem_filter.mp h0).2; omega
       · have b := (Finset.mem_filter.mp h1).2; omega
-  have hu012 : (lowDegZero G ∪ lowDegOne G) ∪ lowDegTwo G = lowDegVerts G := by
+  have hu012 : (lowDeg0 G ∪ lowDeg1 G) ∪ lowDeg2 G = lowDegVerts G := by
     ext v; constructor
     · intro hv
       rcases Finset.mem_union.mp hv with h01 | h2
@@ -919,29 +919,29 @@ theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n
       · by_cases h1 : degIn G (highDegVerts G) v = 1
         · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hvL, h1⟩))
         · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hvL, by omega⟩)
-  have hc012 : (lowDegZero G).card + (lowDegOne G).card + (lowDegTwo G).card =
+  have hc012 : (lowDeg0 G).card + (lowDeg1 G).card + (lowDeg2 G).card =
       (lowDegVerts G).card := by
     rw [← hu012, Finset.card_union_of_disjoint hd012, Finset.card_union_of_disjoint hd01]
-  have hp0 : ∀ v ∈ lowDegZero G,
+  have hp0 : ∀ v ∈ lowDeg0 G,
       degIn G (lowDegVerts G) v = 3 ∧ degIn G (highDegVerts G) v = 0 := by
     intro v hv
     rcases Finset.mem_filter.mp hv with ⟨hvL, h0⟩
     have h3 := (Finset.mem_filter.mp hvL).2; have hsp := hdeg_split v
     exact ⟨by omega, h0⟩
-  have hp1 : ∀ v ∈ lowDegOne G,
+  have hp1 : ∀ v ∈ lowDeg1 G,
       degIn G (lowDegVerts G) v = 2 ∧ degIn G (highDegVerts G) v = 1 := by
     intro v hv
     rcases Finset.mem_filter.mp hv with ⟨hvL, h1⟩
     have h3 := (Finset.mem_filter.mp hvL).2; have hsp := hdeg_split v
     exact ⟨by omega, h1⟩
-  have hp2 : ∀ v ∈ lowDegTwo G,
+  have hp2 : ∀ v ∈ lowDeg2 G,
       degIn G (lowDegVerts G) v = 1 ∧ degIn G (highDegVerts G) v = 2 := by
     intro v hv
     rcases Finset.mem_filter.mp hv with ⟨hvL, h2⟩
     have h3 := (Finset.mem_filter.mp hvL).2; have hsp := hdeg_split v
     exact ⟨by omega, h2⟩
   have hH_sum : (∑ x ∈ highDegVerts G, G.degree x) =
-      (lowDegOne G).card + 2 * (lowDegTwo G).card := by
+      (lowDeg1 G).card + 2 * (lowDeg2 G).card := by
     have h1 : (∑ x ∈ highDegVerts G, G.degree x) =
         ∑ x ∈ highDegVerts G, degIn G (lowDegVerts G) x := by
       refine Finset.sum_congr rfl fun x hx => ?_
@@ -953,20 +953,20 @@ theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n
     rw [h1, sum_degIn_comm G (highDegVerts G) (lowDegVerts G)]
     conv_lhs => rw [← hu012]
     rw [Finset.sum_union hd012, Finset.sum_union hd01]
-    have s0 : ∑ v ∈ lowDegZero G, degIn G (highDegVerts G) v = 0 :=
+    have s0 : ∑ v ∈ lowDeg0 G, degIn G (highDegVerts G) v = 0 :=
       Finset.sum_eq_zero fun v hv => (hp0 v hv).2
-    have s1 : ∑ v ∈ lowDegOne G, degIn G (highDegVerts G) v = (lowDegOne G).card := by
+    have s1 : ∑ v ∈ lowDeg1 G, degIn G (highDegVerts G) v = (lowDeg1 G).card := by
       rw [Finset.sum_congr rfl fun v hv => (hp1 v hv).2]; simp
-    have s2 : ∑ v ∈ lowDegTwo G, degIn G (highDegVerts G) v = 2 * (lowDegTwo G).card := by
+    have s2 : ∑ v ∈ lowDeg2 G, degIn G (highDegVerts G) v = 2 * (lowDeg2 G).card := by
       rw [Finset.sum_congr rfl fun v hv => (hp2 v hv).2]; simp [mul_comm]
     rw [s0, s1, s2, zero_add]
-  have hH_ge4 : 4 * (highDegVerts G).card ≤ (lowDegOne G).card + 2 * (lowDegTwo G).card := by
+  have hH_ge4 : 4 * (highDegVerts G).card ≤ (lowDeg1 G).card + 2 * (lowDeg2 G).card := by
     rw [← hH_sum]
     have h4 : 4 * (highDegVerts G).card = ∑ _x ∈ highDegVerts G, 4 := by simp [mul_comm]
     rw [h4]
     exact Finset.sum_le_sum fun x hx => (Finset.mem_filter.mp hx).2
   have h2m : 2 * G.edgeFinset.card =
-      3 * (lowDegZero G).card + 4 * (lowDegOne G).card + 5 * (lowDegTwo G).card := by
+      3 * (lowDeg0 G).card + 4 * (lowDeg1 G).card + 5 * (lowDeg2 G).card := by
     rw [← G.sum_degrees_eq_twice_card_edges, ← hLH_union, Finset.sum_union hLH_disj, hH_sum]
     have hL_sum : ∑ v ∈ lowDegVerts G, G.degree v = 3 * (lowDegVerts G).card := by
       calc ∑ v ∈ lowDegVerts G, G.degree v
@@ -984,23 +984,23 @@ theorem minimal_counterexample_partition_props {n : ℕ} {G : SimpleGraph (Fin n
 /-- Full `|L₂|` ceiling ladder on a minimal counterexample:
 `|L₂| = 0` for `h ≤ 1`, `|L₂| ≤ 2h - 3` for `h ≥ 2`, `|L₂| ≤ 2h - 4` for `h ≥ 4`, and
 `|L₂| ≤ 2h - 5` for `h ≥ 6`. -/
-theorem minimal_counterexample_lowDegTwo_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem minimal_counterexample_lowDeg2_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G) :
-    ((highDegVerts G).card ≤ 1 → (lowDegTwo G).card = 0) ∧
-    (2 ≤ (highDegVerts G).card → (lowDegTwo G).card ≤ 2 * (highDegVerts G).card - 3) ∧
-    (4 ≤ (highDegVerts G).card → (lowDegTwo G).card ≤ 2 * (highDegVerts G).card - 4) ∧
-    (6 ≤ (highDegVerts G).card → (lowDegTwo G).card ≤ 2 * (highDegVerts G).card - 5) := by
+    ((highDegVerts G).card ≤ 1 → (lowDeg2 G).card = 0) ∧
+    (2 ≤ (highDegVerts G).card → (lowDeg2 G).card ≤ 2 * (highDegVerts G).card - 3) ∧
+    (4 ≤ (highDegVerts G).card → (lowDeg2 G).card ≤ 2 * (highDegVerts G).card - 4) ∧
+    (6 ≤ (highDegVerts G).card → (lowDeg2 G).card ≤ 2 * (highDegVerts G).card - 5) := by
   have hp := minimal_counterexample_partition_props hminG
   have hLH_disj := hp.2.2.1
   have hH_lt := hp.2.2.2.2.2.2.1
   have hp2 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  let e : Fin (lowDegTwo G).card ≃ ↥(lowDegTwo G) :=
-    (Fintype.equivFinOfCardEq (Fintype.card_coe (lowDegTwo G))).symm
-  have pair_of : ∀ i : Fin (lowDegTwo G).card,
+  let e : Fin (lowDeg2 G).card ≃ ↥(lowDeg2 G) :=
+    (Fintype.equivFinOfCardEq (Fintype.card_coe (lowDeg2 G))).symm
+  have pair_of : ∀ i : Fin (lowDeg2 G).card,
       ∃ x y : Fin n, x ∈ highDegVerts G ∧ y ∈ highDegVerts G ∧ x ≠ y ∧
         G.Adj x (e i).1 ∧ G.Adj (e i).1 y := by
     intro i
-    have hv2 : (e i).1 ∈ lowDegTwo G := (e i).2
+    have hv2 : (e i).1 ∈ lowDeg2 G := (e i).2
     have hc2 : ((highDegVerts G).filter (G.Adj (e i).1)).card = 2 := (hp2 (e i).1 hv2).2
     rcases Finset.card_eq_two.mp hc2 with ⟨x, y, hxy, hpair⟩
     have hx : x ∈ (highDegVerts G).filter (G.Adj (e i).1) := by
@@ -1010,44 +1010,44 @@ theorem minimal_counterexample_lowDegTwo_bounds {n : ℕ} {G : SimpleGraph (Fin 
     exact ⟨x, y, (Finset.mem_filter.mp hx).1, (Finset.mem_filter.mp hy).1, hxy,
       (Finset.mem_filter.mp hx).2.symm, (Finset.mem_filter.mp hy).2⟩
   classical
-  let f : Fin (lowDegTwo G).card → SubdivBlock G (highDegVerts G) (2 ^ 1) := fun i =>
+  let f : Fin (lowDeg2 G).card → SubdivBlock G (highDegVerts G) (2 ^ 1) := fun i =>
     let x := Classical.choose (pair_of i)
     let hy_ex := Classical.choose_spec (pair_of i)
     let y := Classical.choose hy_ex
     let hspec := Classical.choose_spec hy_ex
     have hu_notH : (e i).1 ∉ highDegVerts G :=
       Finset.disjoint_left.mp hLH_disj (Finset.mem_filter.mp (e i).2).1
-    mkTwoSubdivBlock hspec.1 hspec.2.1 hu_notH hspec.2.2.1 hspec.2.2.2.1 hspec.2.2.2.2
-  have hdisj : ∀ i₁ i₂ : Fin (lowDegTwo G).card, i₁ ≠ i₂ →
+    mkSubdivBlock2 hspec.1 hspec.2.1 hu_notH hspec.2.2.1 hspec.2.2.2.1 hspec.2.2.2.2
+  have hdisj : ∀ i₁ i₂ : Fin (lowDeg2 G).card, i₁ ≠ i₂ →
       List.Disjoint (f i₁).intern (f i₂).intern := by
     intro i₁ i₂ hne u hu1 hu2
-    dsimp [f, mkTwoSubdivBlock] at hu1 hu2
+    dsimp [f, mkSubdivBlock2] at hu1 hu2
     rw [List.mem_singleton] at hu1 hu2
     have heq : e i₁ = e i₂ := Subtype.ext (hu1.symm.trans hu2)
     exact hne (e.injective heq)
   exact dyadic_subdivision_card_bounds hminG hH_lt le_rfl f hdisj
 
 /-- For `h ≥ 4`, `|L₂| ≤ 2h - 4` in any minimal counterexample. -/
-theorem minimal_counterexample_lowDegTwo_le_sub_four {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem minimal_counterexample_lowDeg2_le_sub_4 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     (hh : 4 ≤ (highDegVerts G).card) :
-    (lowDegTwo G).card ≤ 2 * (highDegVerts G).card - 4 :=
-  (minimal_counterexample_lowDegTwo_bounds hminG).2.2.1 hh
+    (lowDeg2 G).card ≤ 2 * (highDegVerts G).card - 4 :=
+  (minimal_counterexample_lowDeg2_bounds hminG).2.2.1 hh
 
 /-- **Sharpened Doubling Ceiling (`|L₂| ≤ 2h - 5`)**: for `h ≥ 6`, `|L₂| ≤ 2h - 5` in any minimal
 counterexample, strictly improving Ducoffe and Dumitru's Lemma 3.6 / constraint `(C₃)`
 (`|L₂| ≤ 2h - 3`). -/
-theorem minimal_counterexample_lowDegTwo_le_sub_five {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem minimal_counterexample_lowDeg2_le_sub_5 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     (hh : 6 ≤ (highDegVerts G).card) :
-    (lowDegTwo G).card ≤ 2 * (highDegVerts G).card - 5 :=
-  (minimal_counterexample_lowDegTwo_bounds hminG).2.2.2 hh
+    (lowDeg2 G).card ≤ 2 * (highDegVerts G).card - 5 :=
+  (minimal_counterexample_lowDeg2_bounds hminG).2.2.2 hh
 
 /-- **Sharpened Degree-Three Density Bound (`3h + 5 ≤ n`, equivalently `|L| ≥ (2n + 5)/3`)**:
 for any minimal counterexample `G` on `Fin n` with either `6 ≤ h` or `20 ≤ n`,
 `3 * h + 5 ≤ n` and `2 * n + 5 ≤ 3 * |L|`, strictly improving Ducoffe and Dumitru's Theorem 3.7
 and constraint `(C₂)` (`3 * h + 3 ≤ n`). -/
-theorem minimal_counterexample_highDeg_three_mul_add_five_le {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem minimal_counterexample_highDeg_3_mul_add_5_le {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     (hcond : 6 ≤ (highDegVerts G).card ∨ 20 ≤ n) :
     3 * (highDegVerts G).card + 5 ≤ n ∧
@@ -1057,7 +1057,7 @@ theorem minimal_counterexample_highDeg_three_mul_add_five_le {n : ℕ} {G : Simp
   have hc012 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hH_ge4 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   by_cases hh6 : 6 ≤ (highDegVerts G).card
-  · have hl2 := minimal_counterexample_lowDegTwo_le_sub_five hminG hh6
+  · have hl2 := minimal_counterexample_lowDeg2_le_sub_5 hminG hh6
     omega
   · rcases hcond with hh6' | hn20
     · exact False.elim (hh6 hh6')

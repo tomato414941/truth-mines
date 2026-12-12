@@ -977,7 +977,7 @@ lemma minVanishing_coprime_prime_slices {α : Type*} {B : Finset α} {b : α →
 
 /-- **Reduction of Any Primitive Minimal Block of Weight `≤ 7`**:
 Either `d = 7` (with `B.card = 7` and `B.image b = Finset.range 7`, type `R_7`), or `d ∣ 30`. -/
-theorem primitive_block_seven_or_dvd_thirty {α : Type*} {d : ℕ} (hd : 1 < d)
+theorem primitive_block_7_or_dvd_30 {α : Type*} {d : ℕ} (hd : 1 < d)
     {b : α → ℕ} {B : Finset α} (hcard : B.card ≤ 7) (hmin : IsMinVanishing d b B)
     {x₀ : α} (hx₀ : x₀ ∈ B) (hb_x₀ : b x₀ = 0) (hb_lt : ∀ x ∈ B, b x < d)
     (hprim : ∀ p : ℕ, p.Prime → p ∣ d → ∃ x ∈ B, ¬ (p ∣ b x)) :

@@ -25,7 +25,7 @@ namespace TruthMines.ErdosGyarfasPowerTwoCycles
 
 /-! ## Bipartite walk parity -/
 
-private lemma coloring_fin_two_walk_parity {V : Type*} {G : SimpleGraph V}
+private lemma coloring_fin_2_walk_parity {V : Type*} {G : SimpleGraph V}
     (c : G.Coloring (Fin 2)) {u v : V} (w : G.Walk u v) :
     (c v).val = ((c u).val + w.length) % 2 := by
   induction w with
@@ -43,7 +43,7 @@ private lemma coloring_fin_two_walk_parity {V : Type*} {G : SimpleGraph V}
 theorem isBipartite_closed_walk_even {V : Type*} {G : SimpleGraph V}
     (hbip : G.IsBipartite) {u : V} (w : G.Walk u u) : Even w.length := by
   rcases hbip with ⟨c⟩
-  have hpar := coloring_fin_two_walk_parity c w
+  have hpar := coloring_fin_2_walk_parity c w
   have hu : (c u).val < 2 := (c u).isLt
   refine ⟨w.length / 2, ?_⟩
   omega
@@ -51,7 +51,7 @@ theorem isBipartite_closed_walk_even {V : Type*} {G : SimpleGraph V}
 /-! ## Universal `C₄`-free triple-path block constructor on `L` -/
 
 lemma no_common_high_on_low_triple {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hno : ¬ HasFourCycle G) {x w₁ w₂ w₃ : Fin n}
+    (hno : ¬ Has4Cycle G) {x w₁ w₂ w₃ : Fin n}
     (hx : x ∈ highDegVerts G) (hw₂ : w₂ ∈ lowDegVerts G)
     (h13 : w₁ ≠ w₃) (ha2 : G.Adj w₁ w₂) (ha3 : G.Adj w₂ w₃) :
     ¬ (G.Adj x w₁ ∧ G.Adj x w₃) := by
@@ -63,8 +63,8 @@ lemma no_common_high_on_low_triple {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
     omega
   exact hno ⟨x, w₁, w₂, w₃, hxw₂, h13, hx1, ha2, ha3, hx3.symm⟩
 
-def mkFourSubdivBlock_of_low_triple {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hno : ¬ HasFourCycle G) {S : Finset (Fin n)} (hSH : S ⊆ highDegVerts G)
+def mkSubdivBlock4_of_low_triple {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (hno : ¬ Has4Cycle G) {S : Finset (Fin n)} (hSH : S ⊆ highDegVerts G)
     {x w₁ w₂ w₃ y : Fin n} (hx : x ∈ S) (hy : y ∈ S)
     (hw₁ : w₁ ∈ lowDegVerts G) (hw₂ : w₂ ∈ lowDegVerts G) (hw₃ : w₃ ∈ lowDegVerts G)
     (h13 : w₁ ≠ w₃)
@@ -77,7 +77,7 @@ def mkFourSubdivBlock_of_low_triple {n : ℕ} {G : SimpleGraph (Fin n)} [Decidab
   have hxy : x ≠ y := fun h => by
     subst h
     exact no_common_high_on_low_triple hno (hSH hx) hw₂ h13 ha2 ha3 ⟨ha1, ha4.symm⟩
-  mkFourSubdivBlock hx hy hxy (notS hw₁) (notS hw₂) (notS hw₃)
+  mkSubdivBlock4 hx hy hxy (notS hw₁) (notS hw₂) (notS hw₃)
     (G.ne_of_adj ha2) h13 (G.ne_of_adj ha3) ha1 ha2 ha3 ha4
 
 private noncomputable def someHighNeighbor {n : ℕ} (G : SimpleGraph (Fin n))
@@ -85,7 +85,7 @@ private noncomputable def someHighNeighbor {n : ℕ} (G : SimpleGraph (Fin n))
   if h : ((highDegVerts G).filter (G.Adj w)).Nonempty then h.choose else w
 
 private lemma someHighNeighbor_spec {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    {w : Fin n} (hw : w ∈ lowDegOne G ∪ lowDegTwo G) :
+    {w : Fin n} (hw : w ∈ lowDeg1 G ∪ lowDeg2 G) :
     w ∈ lowDegVerts G ∧
     someHighNeighbor G w ∈ highDegVerts G ∧
     G.Adj w (someHighNeighbor G w) := by
@@ -103,8 +103,8 @@ private lemma someHighNeighbor_spec {n : ℕ} {G : SimpleGraph (Fin n)} [Decidab
   simp only [hne, ↓reduceDIte]
   exact ⟨hpos.2, (Finset.mem_filter.mp hch).1, (Finset.mem_filter.mp hch).2⟩
 
-private lemma someHighNeighbor_unique_of_lowDegOne {n : ℕ} {G : SimpleGraph (Fin n)}
-    [DecidableRel G.Adj] {u x : Fin n} (hu : u ∈ lowDegOne G)
+private lemma someHighNeighbor_unique_of_lowDeg1 {n : ℕ} {G : SimpleGraph (Fin n)}
+    [DecidableRel G.Adj] {u x : Fin n} (hu : u ∈ lowDeg1 G)
     (hx : x ∈ highDegVerts G) (hadj : G.Adj u x) :
     x = someHighNeighbor G u := by
   have hc : ((highDegVerts G).filter (G.Adj u)).card ≤ 1 := by
@@ -136,16 +136,16 @@ private lemma isWalkList_append_singleton {V : Type*} {G : SimpleGraph V} :
     ⟨h.1, isWalkList_append_singleton (b :: rest) (List.cons_ne_nil _ _) z h.2 hadj⟩
 
 private noncomputable def sliceTriples {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (hno : ¬ HasFourCycle G) : List (Fin n) → List (SubdivBlock G (highDegVerts G) 4)
+    (hno : ¬ Has4Cycle G) : List (Fin n) → List (SubdivBlock G (highDegVerts G) 4)
   | a :: b :: c :: rest =>
-    if h : a ∈ lowDegOne G ∪ lowDegTwo G ∧
-           b ∈ lowDegOne G ∪ lowDegTwo G ∧
-           c ∈ lowDegOne G ∪ lowDegTwo G ∧
+    if h : a ∈ lowDeg1 G ∪ lowDeg2 G ∧
+           b ∈ lowDeg1 G ∪ lowDeg2 G ∧
+           c ∈ lowDeg1 G ∪ lowDeg2 G ∧
            a ≠ c ∧ G.Adj a b ∧ G.Adj b c then
       let ha := someHighNeighbor_spec h.1
       let hb := someHighNeighbor_spec h.2.1
       let hc := someHighNeighbor_spec h.2.2.1
-      mkFourSubdivBlock_of_low_triple hno (Finset.Subset.refl _)
+      mkSubdivBlock4_of_low_triple hno (Finset.Subset.refl _)
         ha.2.1 hc.2.1 ha.1 hb.1 hc.1 h.2.2.2.1 ha.2.2.symm h.2.2.2.2.1 h.2.2.2.2.2 hc.2.2 ::
         sliceTriples G hno rest
     else
@@ -153,9 +153,9 @@ private noncomputable def sliceTriples {n : ℕ} (G : SimpleGraph (Fin n)) [Deci
   | _ => []
 
 private lemma sliceTriples_spec {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hno : ¬ HasFourCycle G) :
+    (hno : ¬ Has4Cycle G) :
     ∀ (Q : List (Fin n)), Q.Nodup → IsWalkList G Q →
-      (∀ w ∈ Q, w ∈ lowDegOne G ∪ lowDegTwo G) →
+      (∀ w ∈ Q, w ∈ lowDeg1 G ∪ lowDeg2 G) →
       (sliceTriples G hno Q).length = Q.length / 3 ∧
       (∀ blk ∈ sliceTriples G hno Q, ∀ w ∈ blk.intern, w ∈ Q) ∧
       (sliceTriples G hno Q).Pairwise (fun b₁ b₂ => List.Disjoint b₁.intern b₂.intern)
@@ -176,15 +176,15 @@ private lemma sliceTriples_spec {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRe
     have hab : G.Adj a b := hwalk.1
     have hbc : G.Adj b c := hwalk.2.1
     have hwalk_rest : IsWalkList G rest := isWalkList_tail hwalk.2.2
-    have hcond : a ∈ lowDegOne G ∪ lowDegTwo G ∧
-        b ∈ lowDegOne G ∪ lowDegTwo G ∧
-        c ∈ lowDegOne G ∪ lowDegTwo G ∧
+    have hcond : a ∈ lowDeg1 G ∪ lowDeg2 G ∧
+        b ∈ lowDeg1 G ∪ lowDeg2 G ∧
+        c ∈ lowDeg1 G ∪ lowDeg2 G ∧
         a ≠ c ∧ G.Adj a b ∧ G.Adj b c :=
       ⟨hmem a List.mem_cons_self,
        hmem b (List.mem_cons_of_mem _ List.mem_cons_self),
        hmem c (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self)),
        hac, hab, hbc⟩
-    have hmem_rest : ∀ w ∈ rest, w ∈ lowDegOne G ∪ lowDegTwo G := fun w hw =>
+    have hmem_rest : ∀ w ∈ rest, w ∈ lowDeg1 G ∪ lowDeg2 G := fun w hw =>
       hmem w (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hw)))
     rcases sliceTriples_spec hno rest hnd_rest hwalk_rest hmem_rest with
       ⟨hlen_r, hin_r, hpair_r⟩
@@ -230,13 +230,13 @@ private lemma degIn_toFinset_of_nodup {n : ℕ} (G : SimpleGraph (Fin n)) [Decid
 
 /-! ## Low-degree incidence and `L₂`-cap disjointness -/
 
-private def lowTwoCap {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private def low2Cap {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (A : Finset (Fin n)) : Finset (Fin n) :=
-  (lowDegTwo G).filter (fun z => 0 < degIn G A z)
+  (lowDeg2 G).filter (fun z => 0 < degIn G A z)
 
-private lemma lowDegOne_degIn_split {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    (hminG : IsMinimalErdosGyarfasCounterexample G) {u : Fin n} (hu : u ∈ lowDegOne G) :
-    degIn G (lowDegZero G) u + degIn G (lowDegOne G) u + degIn G (lowDegTwo G) u = 2 := by
+private lemma lowDeg1_degIn_split {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (hminG : IsMinimalErdosGyarfasCounterexample G) {u : Fin n} (hu : u ∈ lowDeg1 G) :
+    degIn G (lowDeg0 G) u + degIn G (lowDeg1 G) u + degIn G (lowDeg2 G) u = 2 := by
   have hp := minimal_counterexample_partition_props hminG
   have hd01 := hp.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hd012 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -246,10 +246,10 @@ private lemma lowDegOne_degIn_split {n : ℕ} {G : SimpleGraph (Fin n)} [Decidab
   rw [← hu012, degIn_disjoint_union G hd012, degIn_disjoint_union G hd01] at hL
   exact hL
 
-private lemma lowDegTwo_degIn_lowDegOne_le_one {n : ℕ} {G : SimpleGraph (Fin n)}
+private lemma lowDeg2_degIn_lowDeg1_le_1 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
-    {z : Fin n} (hz : z ∈ lowDegTwo G) :
-    degIn G (lowDegOne G) z ≤ 1 := by
+    {z : Fin n} (hz : z ∈ lowDeg2 G) :
+    degIn G (lowDeg1 G) z ≤ 1 := by
   have hp := minimal_counterexample_partition_props hminG
   have hd01 := hp.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hd012 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -259,23 +259,23 @@ private lemma lowDegTwo_degIn_lowDegOne_le_one {n : ℕ} {G : SimpleGraph (Fin n
   rw [← hu012, degIn_disjoint_union G hd012, degIn_disjoint_union G hd01] at hL
   omega
 
-private lemma lowTwoCap_mono {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private lemma low2Cap_mono {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     {A B : Finset (Fin n)} (hAB : A ⊆ B) :
-    lowTwoCap G A ⊆ lowTwoCap G B := by
+    low2Cap G A ⊆ low2Cap G B := by
   intro z hz
   rcases Finset.mem_filter.mp hz with ⟨hz2, hpos⟩
   refine Finset.mem_filter.mpr ⟨hz2, lt_of_lt_of_le hpos ?_⟩
   exact Finset.card_le_card fun u hu =>
     Finset.mem_filter.mpr ⟨hAB (Finset.mem_filter.mp hu).1, (Finset.mem_filter.mp hu).2⟩
 
-private lemma disjoint_union_lowTwoCap {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+private lemma disjoint_union_low2Cap {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hminG : IsMinimalErdosGyarfasCounterexample G)
-    {A B : Finset (Fin n)} (hA : A ⊆ lowDegOne G) (hB : B ⊆ lowDegOne G)
+    {A B : Finset (Fin n)} (hA : A ⊆ lowDeg1 G) (hB : B ⊆ lowDeg1 G)
     (hdisj : Disjoint A B) :
-    Disjoint (A ∪ lowTwoCap G A) (B ∪ lowTwoCap G B) := by
+    Disjoint (A ∪ low2Cap G A) (B ∪ low2Cap G B) := by
   have hp := minimal_counterexample_partition_props hminG
   have hd012 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hd12 : Disjoint (lowDegOne G) (lowDegTwo G) :=
+  have hd12 : Disjoint (lowDeg1 G) (lowDeg2 G) :=
     Finset.disjoint_of_subset_left Finset.subset_union_right hd012
   refine Finset.disjoint_left.mpr fun w hwA hwB => ?_
   rcases Finset.mem_union.mp hwA with h1 | h2 <;> rcases Finset.mem_union.mp hwB with h3 | h4
@@ -284,9 +284,9 @@ private lemma disjoint_union_lowTwoCap {n : ℕ} {G : SimpleGraph (Fin n)} [Deci
   · exact Finset.disjoint_left.mp hd12 (hB h3) (Finset.mem_filter.mp h2).1
   · rcases Finset.mem_filter.mp h2 with ⟨hw2, hposA⟩
     rcases Finset.mem_filter.mp h4 with ⟨_, hposB⟩
-    have hle1 := lowDegTwo_degIn_lowDegOne_le_one hminG hw2
-    have hAB_sub : A ∪ B ⊆ lowDegOne G := Finset.union_subset hA hB
-    have hle_AB : degIn G A w + degIn G B w ≤ degIn G (lowDegOne G) w := by
+    have hle1 := lowDeg2_degIn_lowDeg1_le_1 hminG hw2
+    have hAB_sub : A ∪ B ⊆ lowDeg1 G := Finset.union_subset hA hB
+    have hle_AB : degIn G A w + degIn G B w ≤ degIn G (lowDeg1 G) w := by
       rw [← degIn_disjoint_union G hdisj w]
       exact Finset.card_le_card fun u hu =>
         Finset.mem_filter.mpr ⟨hAB_sub (Finset.mem_filter.mp hu).1, (Finset.mem_filter.mp hu).2⟩
@@ -405,13 +405,13 @@ private lemma exists_maximal_chain {n : ℕ} (G : SimpleGraph (Fin n)) [Decidabl
     simp_rw [hP_eq]
   exact hP_eq ▸ hlast z hz (hgl ▸ hadj)
 
-private lemma walkList_head_deg_ge_one {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+private lemma walkList_head_deg_ge_1 {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     {a b : Fin n} {rest : List (Fin n)} (hwalk : IsWalkList G (a :: b :: rest)) :
     1 ≤ degIn G (a :: b :: rest).toFinset a :=
   Finset.card_pos.mpr ⟨b, Finset.mem_filter.mpr
     ⟨List.mem_toFinset.mpr (List.mem_cons_of_mem _ List.mem_cons_self), hwalk.1⟩⟩
 
-private lemma walkList_last_deg_ge_one {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] :
+private lemma walkList_last_deg_ge_1 {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] :
     ∀ (a b : Fin n) (rest : List (Fin n)),
       IsWalkList G (a :: b :: rest) →
       1 ≤ degIn G (a :: b :: rest).toFinset
@@ -420,7 +420,7 @@ private lemma walkList_last_deg_ge_one {n : ℕ} {G : SimpleGraph (Fin n)} [Deci
     Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr
       ⟨List.mem_toFinset.mpr List.mem_cons_self, hwalk.1.symm⟩⟩
   | a, b, c :: rest, hwalk => by
-    have hih := walkList_last_deg_ge_one b c rest hwalk.2
+    have hih := walkList_last_deg_ge_1 b c rest hwalk.2
     have hgl : (a :: b :: c :: rest).getLast (List.cons_ne_nil _ _) =
         (b :: c :: rest).getLast (List.cons_ne_nil _ _) :=
       List.getLast_cons (List.cons_ne_nil _ _)
@@ -430,7 +430,7 @@ private lemma walkList_last_deg_ge_one {n : ℕ} {G : SimpleGraph (Fin n)} [Deci
     rw [List.toFinset_cons]
     exact Finset.mem_filter.mpr ⟨Finset.mem_insert_of_mem hwS, hadj⟩
 
-private lemma walkList_internal_deg_ge_two {n : ℕ} {G : SimpleGraph (Fin n)}
+private lemma walkList_internal_deg_ge_2 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] :
     ∀ (L : List (Fin n)) (hne : L ≠ []), L.Nodup → IsWalkList G L →
       ∀ w ∈ L, w ≠ L.head hne → w ≠ L.getLast hne →
@@ -471,7 +471,7 @@ private lemma walkList_internal_deg_ge_two {n : ℕ} {G : SimpleGraph (Fin n)}
         have hgl : (a :: b :: c :: rest).getLast (List.cons_ne_nil _ _) =
             (b :: c :: rest).getLast hne' := List.getLast_cons hne'
         rw [hgl] at hwl
-        have hih := walkList_internal_deg_ge_two (b :: c :: rest) hne' hnd' hwalk.2
+        have hih := walkList_internal_deg_ge_2 (b :: c :: rest) hne' hnd' hwalk.2
           w (List.mem_cons_of_mem _ hw'') hwb hwl
         refine le_trans hih (Finset.card_le_card fun z hz => ?_)
         rcases Finset.mem_filter.mp hz with ⟨hzS, hadj⟩
@@ -505,14 +505,14 @@ private lemma walkOfWalkList_spec {V : Type*} {G : SimpleGraph V} :
     exact ⟨by simp [hlen], by simp [hsup]⟩
 /-! ## `L₁`-closed subsets and path-component peeling -/
 
-private def IsLowOneClosed {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private def IsLow1Closed {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (S : Finset (Fin n)) : Prop :=
-  S ⊆ lowDegOne G ∧ ∀ u ∈ S, ∀ v ∈ lowDegOne G, G.Adj u v → v ∈ S
+  S ⊆ lowDeg1 G ∧ ∀ u ∈ S, ∀ v ∈ lowDeg1 G, G.Adj u v → v ∈ S
 
-private lemma degIn_eq_lowDegOne_of_closed {n : ℕ} {G : SimpleGraph (Fin n)}
-    [DecidableRel G.Adj] {S : Finset (Fin n)} (hS : IsLowOneClosed G S)
+private lemma degIn_eq_lowDeg1_of_closed {n : ℕ} {G : SimpleGraph (Fin n)}
+    [DecidableRel G.Adj] {S : Finset (Fin n)} (hS : IsLow1Closed G S)
     {u : Fin n} (hu : u ∈ S) :
-    degIn G S u = degIn G (lowDegOne G) u := by
+    degIn G S u = degIn G (lowDeg1 G) u := by
   dsimp [degIn]
   congr 1
   ext v
@@ -520,9 +520,9 @@ private lemma degIn_eq_lowDegOne_of_closed {n : ℕ} {G : SimpleGraph (Fin n)}
   exact ⟨fun ⟨hv, hadj⟩ => ⟨hS.1 hv, hadj⟩, fun ⟨hv, hadj⟩ => ⟨hS.2 u hu v hv hadj, hadj⟩⟩
 
 private lemma sdiff_closed_of_no_cross {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
-    {S C : Finset (Fin n)} (hS : IsLowOneClosed G S)
+    {S C : Finset (Fin n)} (hS : IsLow1Closed G S)
     (hno_cross : ∀ u ∈ C, degIn G (S \ C) u = 0) :
-    IsLowOneClosed G (S \ C) := by
+    IsLow1Closed G (S \ C) := by
   refine ⟨Finset.Subset.trans Finset.sdiff_subset hS.1, fun u hu v hv hadj => ?_⟩
   rcases Finset.mem_sdiff.mp hu with ⟨huS, _⟩
   have hvS : v ∈ S := hS.2 u huS v hv hadj
@@ -534,23 +534,23 @@ private lemma sdiff_closed_of_no_cross {n : ℕ} {G : SimpleGraph (Fin n)} [Deci
 
 private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hminG : IsMinimalErdosGyarfasCounterexample G)
-    {S : Finset (Fin n)} (hS : IsLowOneClosed G S)
+    {S : Finset (Fin n)} (hS : IsLow1Closed G S)
     {u₀ : Fin n} (hu₀ : u₀ ∈ S) (hdeg₀ : degIn G S u₀ ≤ 1) :
     ∃ (C : Finset (Fin n)) (blks : List (SubdivBlock G (highDegVerts G) 4)),
       C.Nonempty ∧ C ⊆ S ∧
       (∀ u ∈ C, degIn G (S \ C) u = 0) ∧
-      (∀ b ∈ blks, ∀ w ∈ b.intern, w ∈ C ∪ lowTwoCap G C) ∧
+      (∀ b ∈ blks, ∀ w ∈ b.intern, w ∈ C ∪ low2Cap G C) ∧
       blks.Pairwise (fun b₁ b₂ => List.Disjoint b₁.intern b₂.intern) ∧
-      C.card ≤ 3 * blks.length + ∑ u ∈ C, degIn G (lowDegZero G) u := by
+      C.card ≤ 3 * blks.length + ∑ u ∈ C, degIn G (lowDeg0 G) u := by
   have hp := minimal_counterexample_partition_props hminG
   have hno4 := hp.2.1
   have hd012 := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hd12 : Disjoint (lowDegOne G) (lowDegTwo G) :=
+  have hd12 : Disjoint (lowDeg1 G) (lowDeg2 G) :=
     Finset.disjoint_of_subset_left Finset.subset_union_right hd012
   rcases exists_maximal_chain G hu₀ with ⟨tl, hndP, hsubP, hwalkP, hlastP⟩
   have hdegS_le2 : ∀ w ∈ S, degIn G S w ≤ 2 := fun w hw => by
-    have hsp := lowDegOne_degIn_split hminG (hS.1 hw)
-    rw [degIn_eq_lowDegOne_of_closed hS hw]; omega
+    have hsp := lowDeg1_degIn_split hminG (hS.1 hw)
+    rw [degIn_eq_lowDeg1_of_closed hS hw]; omega
   match tl with
   | [] =>
     let C : Finset (Fin n) := {u₀}
@@ -580,44 +580,44 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
     have hS_deg0 : degIn G S u₀ = 0 := by
       have h2 := hno_cross u₀ (Finset.mem_singleton_self u₀)
       omega
-    have hL1_deg0 : degIn G (lowDegOne G) u₀ = 0 := by
-      rw [← degIn_eq_lowDegOne_of_closed hS hu₀]; exact hS_deg0
-    have hsp0 := lowDegOne_degIn_split hminG (hS.1 hu₀)
-    by_cases h0_pos : 1 ≤ degIn G (lowDegZero G) u₀
+    have hL1_deg0 : degIn G (lowDeg1 G) u₀ = 0 := by
+      rw [← degIn_eq_lowDeg1_of_closed hS hu₀]; exact hS_deg0
+    have hsp0 := lowDeg1_degIn_split hminG (hS.1 hu₀)
+    by_cases h0_pos : 1 ≤ degIn G (lowDeg0 G) u₀
     · refine ⟨C, [], hC_ne, hsubP, hno_cross,
         fun _ h => False.elim (List.not_mem_nil h), List.Pairwise.nil, ?_⟩
       dsimp [C]
       rw [Finset.card_singleton, Finset.sum_singleton]
       omega
-    · have h2_eq : ((lowDegTwo G).filter (G.Adj u₀)).card = 2 := by
-        change degIn G (lowDegTwo G) u₀ = 2; omega
+    · have h2_eq : ((lowDeg2 G).filter (G.Adj u₀)).card = 2 := by
+        change degIn G (lowDeg2 G) u₀ = 2; omega
       rcases Finset.card_eq_two.mp h2_eq with ⟨z₁, z₂, hz12, hpair⟩
-      have hz1_f : z₁ ∈ (lowDegTwo G).filter (G.Adj u₀) := by
+      have hz1_f : z₁ ∈ (lowDeg2 G).filter (G.Adj u₀) := by
         rw [hpair]; exact Finset.mem_insert_self _ _
-      have hz2_f : z₂ ∈ (lowDegTwo G).filter (G.Adj u₀) := by
+      have hz2_f : z₂ ∈ (lowDeg2 G).filter (G.Adj u₀) := by
         rw [hpair]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
       rcases Finset.mem_filter.mp hz1_f with ⟨hz1_2, hadj1⟩
       rcases Finset.mem_filter.mp hz2_f with ⟨hz2_2, hadj2⟩
       let Q : List (Fin n) := [z₁, u₀, z₂]
-      have hu₀_not2 : u₀ ∉ lowDegTwo G := Finset.disjoint_left.mp hd12 (hS.1 hu₀)
+      have hu₀_not2 : u₀ ∉ lowDeg2 G := Finset.disjoint_left.mp hd12 (hS.1 hu₀)
       have hQ_nd : Q.Nodup := by
         simp only [Q, List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
           List.nodup_nil]
         refine ⟨⟨fun h => hu₀_not2 (h ▸ hz1_2), hz12⟩, fun h => hu₀_not2 (h ▸ hz2_2),
           not_false, trivial⟩
       have hQ_walk : IsWalkList G Q := ⟨hadj1.symm, hadj2, trivial⟩
-      have hz1_cap : z₁ ∈ lowTwoCap G C := Finset.mem_filter.mpr ⟨hz1_2, Finset.card_pos.mpr
+      have hz1_cap : z₁ ∈ low2Cap G C := Finset.mem_filter.mpr ⟨hz1_2, Finset.card_pos.mpr
         ⟨u₀, Finset.mem_filter.mpr ⟨Finset.mem_singleton_self u₀, hadj1.symm⟩⟩⟩
-      have hz2_cap : z₂ ∈ lowTwoCap G C := Finset.mem_filter.mpr ⟨hz2_2, Finset.card_pos.mpr
+      have hz2_cap : z₂ ∈ low2Cap G C := Finset.mem_filter.mpr ⟨hz2_2, Finset.card_pos.mpr
         ⟨u₀, Finset.mem_filter.mpr ⟨Finset.mem_singleton_self u₀, hadj2.symm⟩⟩⟩
-      have hQ_cap : ∀ w ∈ Q, w ∈ C ∪ lowTwoCap G C := by
+      have hQ_cap : ∀ w ∈ Q, w ∈ C ∪ low2Cap G C := by
         intro w hw
         simp only [Q, List.mem_cons, List.not_mem_nil, or_false] at hw
         rcases hw with hw1 | hw2 | hw3
         · exact hw1 ▸ Finset.mem_union_right _ hz1_cap
         · exact hw2 ▸ Finset.mem_union_left _ (Finset.mem_singleton_self u₀)
         · exact hw3 ▸ Finset.mem_union_right _ hz2_cap
-      have hQ_mem12 : ∀ w ∈ Q, w ∈ lowDegOne G ∪ lowDegTwo G := by
+      have hQ_mem12 : ∀ w ∈ Q, w ∈ lowDeg1 G ∪ lowDeg2 G := by
         intro w hw
         rcases Finset.mem_union.mp (hQ_cap w hw) with hwC | hw2
         · exact Finset.mem_union_left _ (hS.1 (hsubP hwC))
@@ -647,7 +647,7 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
       rcases List.nodup_cons.mp hndP with ⟨hu₀_not, _⟩
       exact fun h => hu₀_not (h ▸ List.getLast_mem (List.cons_ne_nil v₁ rest))
     have hdegC_u₀ : degIn G C u₀ = 1 ∧ degIn G (S \ C) u₀ = 0 := by
-      have hge1 : 1 ≤ degIn G C u₀ := walkList_head_deg_ge_one hwalkP
+      have hge1 : 1 ≤ degIn G C u₀ := walkList_head_deg_ge_1 hwalkP
       have hsp := hsplit_C u₀ hu₀_memC
       omega
     have hdeg_sc_last : degIn G (S \ C) last = 0 := by
@@ -656,7 +656,7 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
       intro z hz hadj
       rcases Finset.mem_sdiff.mp hz with ⟨hzS, hz_notC⟩
       exact hz_notC (List.mem_toFinset.mpr (hlastP z hzS hadj))
-    have hdegC_last_ge1 : 1 ≤ degIn G C last := walkList_last_deg_ge_one u₀ v₁ rest hwalkP
+    have hdegC_last_ge1 : 1 ≤ degIn G C last := walkList_last_deg_ge_1 u₀ v₁ rest hwalkP
     have hdegC_last_le2 : degIn G C last ≤ 2 := by
       have hsp := hsplit_C last hlast_memC
       have hle := hdegS_le2 last (hsubP hlast_memC)
@@ -666,7 +666,7 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
       intro w hwC hwu hwl
       have hwP : w ∈ P := List.mem_toFinset.mp hwC
       have hge2 : 2 ≤ degIn G C w :=
-        walkList_internal_deg_ge_two P hneP hndP hwalkP w hwP hwu hwl
+        walkList_internal_deg_ge_2 P hneP hndP hwalkP w hwP hwu hwl
       have hsp := hsplit_C w hwC
       have hle := hdegS_le2 w (hsubP hwC)
       exact ⟨by omega, by omega⟩
@@ -696,32 +696,32 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
       rw [hrest2, hdegC_u₀.1] at hev
       rcases hev with ⟨m, hm⟩
       omega
-    have hL1_u₀ : degIn G (lowDegOne G) u₀ = 1 := by
-      rw [← degIn_eq_lowDegOne_of_closed hS hu₀, hsplit_C u₀ hu₀_memC, hdegC_u₀.1, hdegC_u₀.2]
-    have hL1_last : degIn G (lowDegOne G) last = 1 := by
-      rw [← degIn_eq_lowDegOne_of_closed hS (hsubP hlast_memC),
+    have hL1_u₀ : degIn G (lowDeg1 G) u₀ = 1 := by
+      rw [← degIn_eq_lowDeg1_of_closed hS hu₀, hsplit_C u₀ hu₀_memC, hdegC_u₀.1, hdegC_u₀.2]
+    have hL1_last : degIn G (lowDeg1 G) last = 1 := by
+      rw [← degIn_eq_lowDeg1_of_closed hS (hsubP hlast_memC),
         hsplit_C last hlast_memC, hdegC_last, hdeg_sc_last]
-    have hsp_u₀ := lowDegOne_degIn_split hminG (hS.1 hu₀)
-    have hsp_last := lowDegOne_degIn_split hminG (hS.1 (hsubP hlast_memC))
-    let fL := (lowDegTwo G).filter (G.Adj u₀)
-    let fR := (lowDegTwo G).filter (G.Adj last)
+    have hsp_u₀ := lowDeg1_degIn_split hminG (hS.1 hu₀)
+    have hsp_last := lowDeg1_degIn_split hminG (hS.1 (hsubP hlast_memC))
+    let fL := (lowDeg2 G).filter (G.Adj u₀)
+    let fR := (lowDeg2 G).filter (G.Adj last)
     let leftCap : List (Fin n) := if h : fL.Nonempty then [h.choose] else []
     let rightCap : List (Fin n) := if h : fR.Nonempty then [h.choose] else []
-    have hL_len : leftCap.length + degIn G (lowDegZero G) u₀ = 1 := by
+    have hL_len : leftCap.length + degIn G (lowDeg0 G) u₀ = 1 := by
       dsimp [leftCap]
       split_ifs with hL
-      · have hpos : 0 < degIn G (lowDegTwo G) u₀ := Finset.card_pos.mpr hL
+      · have hpos : 0 < degIn G (lowDeg2 G) u₀ := Finset.card_pos.mpr hL
         simp only [List.length_singleton]; omega
-      · have hzero : degIn G (lowDegTwo G) u₀ = 0 := by
+      · have hzero : degIn G (lowDeg2 G) u₀ = 0 := by
           dsimp [degIn]
           exact Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hL)
         simp only [List.length_nil]; omega
-    have hR_len : rightCap.length + degIn G (lowDegZero G) last = 1 := by
+    have hR_len : rightCap.length + degIn G (lowDeg0 G) last = 1 := by
       dsimp [rightCap]
       split_ifs with hR
-      · have hpos : 0 < degIn G (lowDegTwo G) last := Finset.card_pos.mpr hR
+      · have hpos : 0 < degIn G (lowDeg2 G) last := Finset.card_pos.mpr hR
         simp only [List.length_singleton]; omega
-      · have hzero : degIn G (lowDegTwo G) last = 0 := by
+      · have hzero : degIn G (lowDeg2 G) last = 0 := by
           dsimp [degIn]
           exact Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hR)
         simp only [List.length_nil]; omega
@@ -740,7 +740,7 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
         rw [List.singleton_append, hPR_eq]
         exact ⟨hch.2.symm, hPR_walk⟩
       · simpa using hPR_walk
-    have hL_mem : ∀ z ∈ leftCap, z ∈ lowTwoCap G C ∧ G.Adj u₀ z := by
+    have hL_mem : ∀ z ∈ leftCap, z ∈ low2Cap G C ∧ G.Adj u₀ z := by
       intro z hz; dsimp [leftCap] at hz
       split_ifs at hz with hL
       · rw [List.mem_singleton] at hz; subst hz
@@ -748,7 +748,7 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
         refine ⟨Finset.mem_filter.mpr ⟨hz2, Finset.card_pos.mpr
           ⟨u₀, Finset.mem_filter.mpr ⟨hu₀_memC, hadj.symm⟩⟩⟩, hadj⟩
       · exact False.elim (List.not_mem_nil hz)
-    have hR_mem : ∀ z ∈ rightCap, z ∈ lowTwoCap G C ∧ G.Adj last z := by
+    have hR_mem : ∀ z ∈ rightCap, z ∈ low2Cap G C ∧ G.Adj last z := by
       intro z hz; dsimp [rightCap] at hz
       split_ifs at hz with hR
       · rw [List.mem_singleton] at hz; subst hz
@@ -763,21 +763,21 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
     have hPR_nd : (P ++ rightCap).Nodup := by
       rw [List.nodup_append']
       refine ⟨hndP, hR_nd, fun w hwP hwR => ?_⟩
-      have hw1 : w ∈ lowDegOne G := hS.1 (hsubP (List.mem_toFinset.mpr hwP))
-      have hw2 : w ∈ lowDegTwo G := (Finset.mem_filter.mp (hR_mem w hwR).1).1
+      have hw1 : w ∈ lowDeg1 G := hS.1 (hsubP (List.mem_toFinset.mpr hwP))
+      have hw2 : w ∈ lowDeg2 G := (Finset.mem_filter.mp (hR_mem w hwR).1).1
       exact Finset.disjoint_left.mp hd12 hw1 hw2
     have hQ_nd : Q.Nodup := by
       dsimp [Q]
       rw [List.nodup_append']
       refine ⟨hL_nd, hPR_nd, fun z hzL hzPR => ?_⟩
       rcases hL_mem z hzL with ⟨hz_cap, hadj_u₀⟩
-      have hz2 : z ∈ lowDegTwo G := (Finset.mem_filter.mp hz_cap).1
+      have hz2 : z ∈ lowDeg2 G := (Finset.mem_filter.mp hz_cap).1
       rcases List.mem_append.mp hzPR with hzP | hzR
-      · have hz1 : z ∈ lowDegOne G := hS.1 (hsubP (List.mem_toFinset.mpr hzP))
+      · have hz1 : z ∈ lowDeg1 G := hS.1 (hsubP (List.mem_toFinset.mpr hzP))
         exact Finset.disjoint_left.mp hd12 hz1 hz2
       · have hadj_last : G.Adj last z := (hR_mem z hzR).2
-        have hle1 := lowDegTwo_degIn_lowDegOne_le_one hminG hz2
-        have hsub_pair : ({u₀, last} : Finset (Fin n)) ⊆ (lowDegOne G).filter (G.Adj z) := by
+        have hle1 := lowDeg2_degIn_lowDeg1_le_1 hminG hz2
+        have hsub_pair : ({u₀, last} : Finset (Fin n)) ⊆ (lowDeg1 G).filter (G.Adj z) := by
           intro w hw
           simp only [Finset.mem_insert, Finset.mem_singleton] at hw
           rcases hw with rfl | rfl
@@ -786,9 +786,9 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
         have hc2 : ({u₀, last} : Finset (Fin n)).card = 2 := Finset.card_pair hu₀_ne_last
         have hge2 := Finset.card_le_card hsub_pair
         rw [hc2] at hge2
-        change 2 ≤ degIn G (lowDegOne G) z at hge2
+        change 2 ≤ degIn G (lowDeg1 G) z at hge2
         omega
-    have hQ_cap : ∀ w ∈ Q, w ∈ C ∪ lowTwoCap G C := by
+    have hQ_cap : ∀ w ∈ Q, w ∈ C ∪ low2Cap G C := by
       intro w hw
       dsimp [Q] at hw
       rcases List.mem_append.mp hw with hwL | hwPR
@@ -796,22 +796,22 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
       · rcases List.mem_append.mp hwPR with hwP | hwR
         · exact Finset.mem_union_left _ (List.mem_toFinset.mpr hwP)
         · exact Finset.mem_union_right _ (hR_mem w hwR).1
-    have hQ_mem12 : ∀ w ∈ Q, w ∈ lowDegOne G ∪ lowDegTwo G := by
+    have hQ_mem12 : ∀ w ∈ Q, w ∈ lowDeg1 G ∪ lowDeg2 G := by
       intro w hw
       rcases Finset.mem_union.mp (hQ_cap w hw) with hwC | hw2
       · exact Finset.mem_union_left _ (hS.1 (hsubP hwC))
       · exact Finset.mem_union_right _ (Finset.mem_filter.mp hw2).1
     rcases sliceTriples_spec hno4 Q hQ_nd hQ_walk hQ_mem12 with ⟨hlen, hin, hpair_b⟩
-    have hsum_ge : degIn G (lowDegZero G) u₀ + degIn G (lowDegZero G) last ≤
-        ∑ u ∈ C, degIn G (lowDegZero G) u := by
+    have hsum_ge : degIn G (lowDeg0 G) u₀ + degIn G (lowDeg0 G) last ≤
+        ∑ u ∈ C, degIn G (lowDeg0 G) u := by
       have hsub_pair : ({u₀, last} : Finset (Fin n)) ⊆ C := by
         intro w hw
         simp only [Finset.mem_insert, Finset.mem_singleton] at hw
         rcases hw with rfl | rfl
         · exact hu₀_memC
         · exact hlast_memC
-      have hpair_sum : ∑ u ∈ ({u₀, last} : Finset (Fin n)), degIn G (lowDegZero G) u =
-          degIn G (lowDegZero G) u₀ + degIn G (lowDegZero G) last :=
+      have hpair_sum : ∑ u ∈ ({u₀, last} : Finset (Fin n)), degIn G (lowDeg0 G) u =
+          degIn G (lowDeg0 G) u₀ + degIn G (lowDeg0 G) last :=
         Finset.sum_pair hu₀_ne_last
       rw [← hpair_sum]
       exact Finset.sum_le_sum_of_subset hsub_pair
@@ -823,9 +823,9 @@ private lemma peel_path_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidable
     omega
 /-! ## Cycle-component peeling, `C₃`/`C₄`/`C₈` exclusion, and `C₅` `(H₄, H₅)` classification -/
 
-private lemma isolated_lowOne_cycle_degIn_low_outside_zero {n : ℕ} {G : SimpleGraph (Fin n)}
+private lemma isolated_low1_cycle_degIn_low_outside_0 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
-    {C : Finset (Fin n)} (hC_sub : C ⊆ lowDegOne G)
+    {C : Finset (Fin n)} (hC_sub : C ⊆ lowDeg1 G)
     (hC_deg2 : ∀ u ∈ C, degIn G C u = 2)
     {w : Fin n} (hwL : w ∈ lowDegVerts G) (hw_notC : w ∉ C) :
     degIn G C w = 0 := by
@@ -849,14 +849,14 @@ private lemma isolated_lowOne_cycle_degIn_low_outside_zero {n : ℕ} {G : Simple
 
 private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hminG : IsMinimalErdosGyarfasCounterexample G)
-    {C : Finset (Fin n)} (hC_sub : C ⊆ lowDegOne G)
+    {C : Finset (Fin n)} (hC_sub : C ⊆ lowDeg1 G)
     {v₀ v₁ v₂ v₃ v₄ a : Fin n}
     (hnd : ([v₀, v₁, v₂, v₃, v₄] : List (Fin n)).Nodup)
     (hC_eq : ([v₀, v₁, v₂, v₃, v₄] : List (Fin n)).toFinset = C)
     (ha23 : G.Adj v₂ v₃) (ha34 : G.Adj v₃ v₄)
-    (ha_H4 : a ∈ highDegFour G) (hav0 : G.Adj a v₀) (hav1 : G.Adj a v₁) :
+    (ha_H4 : a ∈ highDeg4 G) (hav0 : G.Adj a v₀) (hav1 : G.Adj a v₁) :
     ∃ (blkH : SubdivBlock G (highDegVerts G) 4)
-      (optHFive : List (SubdivBlock G (highDegGeFive G) 4))
+      (optHFive : List (SubdivBlock G (highDegGe5 G) 4))
       (q₅₄ q₅₅ : ℕ),
       q₅₄ + q₅₅ = 1 ∧
       C.card = 5 * q₅₄ + 5 * q₅₅ ∧
@@ -864,13 +864,13 @@ private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
       (∀ w ∈ blkH.intern, w ∈ C) ∧
       (∀ b ∈ optHFive, ∀ w ∈ b.intern, w ∈ C) ∧
       optHFive.Pairwise (fun b₁ b₂ => List.Disjoint b₁.intern b₂.intern) ∧
-      3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ C, degIn G (highDegFour G) u := by
+      3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ C, degIn G (highDeg4 G) u := by
   have hp := minimal_counterexample_partition_props hminG
   have hno4 := hp.2.1
   have hH45_union := hp.2.2.2.2.2.2.2.2.1
-  have hH4_sub : highDegFour G ⊆ highDegVerts G := by
+  have hH4_sub : highDeg4 G ⊆ highDegVerts G := by
     rw [← hH45_union]; exact Finset.subset_union_left
-  have hH5_sub : highDegGeFive G ⊆ highDegVerts G := by
+  have hH5_sub : highDegGe5 G ⊆ highDegVerts G := by
     rw [← hH45_union]; exact Finset.subset_union_right
   have memC : ∀ {w : Fin n}, w ∈ ([v₀, v₁, v₂, v₃, v₄] : List (Fin n)) → w ∈ C :=
     fun hw => hC_eq ▸ List.mem_toFinset.mpr hw
@@ -879,9 +879,9 @@ private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
   have hv2_C : v₂ ∈ C := memC (by simp)
   have hv3_C : v₃ ∈ C := memC (by simp)
   have hv4_C : v₄ ∈ C := memC (by simp)
-  have hv2_12 : v₂ ∈ lowDegOne G ∪ lowDegTwo G := Finset.mem_union_left _ (hC_sub hv2_C)
-  have hv3_12 : v₃ ∈ lowDegOne G ∪ lowDegTwo G := Finset.mem_union_left _ (hC_sub hv3_C)
-  have hv4_12 : v₄ ∈ lowDegOne G ∪ lowDegTwo G := Finset.mem_union_left _ (hC_sub hv4_C)
+  have hv2_12 : v₂ ∈ lowDeg1 G ∪ lowDeg2 G := Finset.mem_union_left _ (hC_sub hv2_C)
+  have hv3_12 : v₃ ∈ lowDeg1 G ∪ lowDeg2 G := Finset.mem_union_left _ (hC_sub hv3_C)
+  have hv4_12 : v₄ ∈ lowDeg1 G ∪ lowDeg2 G := Finset.mem_union_left _ (hC_sub hv4_C)
   rcases someHighNeighbor_spec hv2_12 with ⟨hv2_L, hc2_H, hac2⟩
   rcases someHighNeighbor_spec hv3_12 with ⟨hv3_L, _, _⟩
   rcases someHighNeighbor_spec hv4_12 with ⟨hv4_L, hc4_H, hac4⟩
@@ -891,7 +891,7 @@ private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
     rcases List.nodup_cons.mp h2 with ⟨hv2_not, _⟩
     exact fun h => hv2_not (by simp [h])
   let blkH : SubdivBlock G (highDegVerts G) 4 :=
-    mkFourSubdivBlock_of_low_triple hno4 (Finset.Subset.refl _)
+    mkSubdivBlock4_of_low_triple hno4 (Finset.Subset.refl _)
       hc2_H hc4_H hv2_L hv3_L hv4_L hv24_ne hac2.symm ha23 ha34 hac4
   have hblkH_in : ∀ w ∈ blkH.intern, w ∈ C := by
     intro w hw
@@ -903,24 +903,24 @@ private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
     · exact hv4_C
   have hC_card5 : C.card = 5 := by
     rw [← hC_eq, List.toFinset_card_of_nodup hnd]; rfl
-  have hsum_eq : ∑ u ∈ C, degIn G (highDegFour G) u =
-      degIn G (highDegFour G) v₀ + degIn G (highDegFour G) v₁ +
-      degIn G (highDegFour G) v₂ + degIn G (highDegFour G) v₃ +
-      degIn G (highDegFour G) v₄ := by
+  have hsum_eq : ∑ u ∈ C, degIn G (highDeg4 G) u =
+      degIn G (highDeg4 G) v₀ + degIn G (highDeg4 G) v₁ +
+      degIn G (highDeg4 G) v₂ + degIn G (highDeg4 G) v₃ +
+      degIn G (highDeg4 G) v₄ := by
     rw [← hC_eq, sum_toFinset_of_nodup _ hnd]
     simp [Nat.add_assoc]
-  have hd_v0 : 1 ≤ degIn G (highDegFour G) v₀ :=
+  have hd_v0 : 1 ≤ degIn G (highDeg4 G) v₀ :=
     Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨ha_H4, hav0.symm⟩⟩
-  have hd_v1 : 1 ≤ degIn G (highDegFour G) v₁ :=
+  have hd_v1 : 1 ≤ degIn G (highDeg4 G) v₁ :=
     Finset.card_pos.mpr ⟨a, Finset.mem_filter.mpr ⟨ha_H4, hav1.symm⟩⟩
-  by_cases hc24_H4 : someHighNeighbor G v₂ ∈ highDegFour G ∨
-      someHighNeighbor G v₄ ∈ highDegFour G
-  · have hd24 : 1 ≤ degIn G (highDegFour G) v₂ + degIn G (highDegFour G) v₄ := by
+  by_cases hc24_H4 : someHighNeighbor G v₂ ∈ highDeg4 G ∨
+      someHighNeighbor G v₄ ∈ highDeg4 G
+  · have hd24 : 1 ≤ degIn G (highDeg4 G) v₂ + degIn G (highDeg4 G) v₄ := by
       rcases hc24_H4 with hc2_4 | hc4_4
-      · have h1 : 1 ≤ degIn G (highDegFour G) v₂ :=
+      · have h1 : 1 ≤ degIn G (highDeg4 G) v₂ :=
           Finset.card_pos.mpr ⟨someHighNeighbor G v₂, Finset.mem_filter.mpr ⟨hc2_4, hac2⟩⟩
         omega
-      · have h1 : 1 ≤ degIn G (highDegFour G) v₄ :=
+      · have h1 : 1 ≤ degIn G (highDeg4 G) v₄ :=
           Finset.card_pos.mpr ⟨someHighNeighbor G v₄, Finset.mem_filter.mpr ⟨hc4_4, hac4⟩⟩
         omega
     refine ⟨blkH, [], 1, 0, rfl, by omega, rfl, hblkH_in,
@@ -928,14 +928,14 @@ private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
     omega
   · push Not at hc24_H4
     rcases hc24_H4 with ⟨hc2_not4, hc4_not4⟩
-    have hc2_5 : someHighNeighbor G v₂ ∈ highDegGeFive G := by
+    have hc2_5 : someHighNeighbor G v₂ ∈ highDegGe5 G := by
       rw [← hH45_union] at hc2_H
       exact (Finset.mem_union.mp hc2_H).resolve_left hc2_not4
-    have hc4_5 : someHighNeighbor G v₄ ∈ highDegGeFive G := by
+    have hc4_5 : someHighNeighbor G v₄ ∈ highDegGe5 G := by
       rw [← hH45_union] at hc4_H
       exact (Finset.mem_union.mp hc4_H).resolve_left hc4_not4
-    let blk5 : SubdivBlock G (highDegGeFive G) 4 :=
-      mkFourSubdivBlock_of_low_triple hno4 hH5_sub
+    let blk5 : SubdivBlock G (highDegGe5 G) 4 :=
+      mkSubdivBlock4_of_low_triple hno4 hH5_sub
         hc2_5 hc4_5 hv2_L hv3_L hv4_L hv24_ne hac2.symm ha23 ha34 hac4
     have hblk5_in : ∀ b ∈ [blk5], ∀ w ∈ b.intern, w ∈ C := by
       intro b hb w hw
@@ -945,13 +945,13 @@ private lemma pentagon_rotated_decomp {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
       hblk5_in, List.pairwise_singleton _ _, ?_⟩
     omega
 
-private lemma three_cycle_indep_sum_le_one (p₀ p₁ p₂ : Prop)
+private lemma c3_indep_sum_le_1 (p₀ p₁ p₂ : Prop)
     [Decidable p₀] [Decidable p₁] [Decidable p₂]
     (n01 : ¬ (p₀ ∧ p₁)) (n12 : ¬ (p₁ ∧ p₂)) (n20 : ¬ (p₂ ∧ p₀)) :
     (if p₀ then 1 else 0) + (if p₁ then 1 else 0) + (if p₂ then 1 else 0) ≤ 1 := by
   by_cases b0 : p₀ <;> by_cases b1 : p₁ <;> by_cases b2 : p₂ <;> simp_all
 
-private lemma five_cycle_indep_sum_le_two (p₀ p₁ p₂ p₃ p₄ : Prop)
+private lemma c5_indep_sum_le_2 (p₀ p₁ p₂ p₃ p₄ : Prop)
     [Decidable p₀] [Decidable p₁] [Decidable p₂] [Decidable p₃] [Decidable p₄]
     (n02 : ¬ (p₀ ∧ p₂)) (n13 : ¬ (p₁ ∧ p₃)) (n24 : ¬ (p₂ ∧ p₄))
     (n30 : ¬ (p₃ ∧ p₀)) (n41 : ¬ (p₄ ∧ p₁)) :
@@ -963,13 +963,13 @@ private lemma five_cycle_indep_sum_le_two (p₀ p₁ p₂ p₃ p₄ : Prop)
   by_cases b0 : p₀ <;> by_cases b1 : p₁ <;> by_cases b2 : p₂ <;>
     by_cases b3 : p₃ <;> by_cases b4 : p₄ <;> simp_all
 
-private lemma rotate_five_toFinset {α : Type*} [DecidableEq α] (x₀ x₁ x₂ x₃ x₄ : α) :
+private lemma rotate_5_toFinset {α : Type*} [DecidableEq α] (x₀ x₁ x₂ x₃ x₄ : α) :
     ([x₁, x₂, x₃, x₄, x₀] : List α).toFinset = ([x₀, x₁, x₂, x₃, x₄] : List α).toFinset := by
   ext z
   simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false]
   tauto
 
-private lemma even_cycle_div_three_bound {r m : ℕ} (hge : 6 ≤ r) (hne : r ≠ 8) (hev : r = m + m) :
+private lemma even_cycle_div_3_bound {r m : ℕ} (hge : 6 ≤ r) (hne : r ≠ 8) (hev : r = m + m) :
     2 * r ≤ 7 * (r / 3) := by
   by_cases hm5 : m = 5
   · subst hm5; omega
@@ -977,11 +977,11 @@ private lemma even_cycle_div_three_bound {r m : ℕ} (hge : 6 ≤ r) (hne : r �
 
 private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hminG : IsMinimalErdosGyarfasCounterexample G)
-    {S : Finset (Fin n)} (hS : IsLowOneClosed G S) (hS_ne : S.Nonempty)
+    {S : Finset (Fin n)} (hS : IsLow1Closed G S) (hS_ne : S.Nonempty)
     (hdeg2 : ∀ u ∈ S, degIn G S u = 2) :
     ∃ (C : Finset (Fin n))
       (blksH : List (SubdivBlock G (highDegVerts G) 4))
-      (blksHFive : List (SubdivBlock G (highDegGeFive G) 4))
+      (blksHFive : List (SubdivBlock G (highDegGe5 G) 4))
       (q₅₄ q₅₅ l₁co Bo : ℕ),
       C.Nonempty ∧ C ⊆ S ∧
       (∀ u ∈ C, degIn G (S \ C) u = 0) ∧
@@ -993,7 +993,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
       blksH.length = q₅₄ + q₅₅ + Bo ∧
       blksHFive.length = q₅₅ ∧
       3 * l₁co ≤ 11 * Bo ∧
-      3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ C, degIn G (highDegFour G) u ∧
+      3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ C, degIn G (highDeg4 G) u ∧
       (G.IsBipartite → q₅₄ = 0 ∧ q₅₅ = 0 ∧ 2 * l₁co ≤ 7 * Bo) := by
   have hp := minimal_counterexample_partition_props hminG
   have hn10 := hp.1
@@ -1025,13 +1025,13 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
     have h2 := hdeg2 last (hsubP hlast_memC)
     omega
   have hC_ge3 : 3 ≤ C.card := by
-    have hle := degIn_le_card_sub_one G hlast_memC
+    have hle := degIn_le_card_sub_1 G hlast_memC
     omega
   have hP_ge3 : 3 ≤ (u₀ :: tl).length := by omega
   have hint_deg : ∀ w ∈ C, w ≠ u₀ → w ≠ last →
       degIn G C w = 2 ∧ degIn G (S \ C) w = 0 := by
     intro w hwC hwu hwl
-    have hge2 : 2 ≤ degIn G C w := walkList_internal_deg_ge_two (u₀ :: tl) hneP hndP hwalkP w
+    have hge2 : 2 ≤ degIn G C w := walkList_internal_deg_ge_2 (u₀ :: tl) hneP hndP hwalkP w
       (List.mem_toFinset.mp hwC) hwu hwl
     have hsp := hsplit_C w hwC
     have h2 := hdeg2 w (hsubP hwC)
@@ -1046,7 +1046,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
     have hge1 : 1 ≤ degIn G C u₀ := by
       cases tl with
       | nil => simp at hP_ge3
-      | cons v₁ rest => exact walkList_head_deg_ge_one hwalkP
+      | cons v₁ rest => exact walkList_head_deg_ge_1 hwalkP
     have hle2 : degIn G C u₀ ≤ 2 := by
       have hsp := hsplit_C u₀ hu₀_memC
       have h2 := hdeg2 u₀ hu₀
@@ -1116,7 +1116,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
       intro w hw
       rcases Finset.mem_erase.mp hw with ⟨hwl, hw1⟩
       rcases Finset.mem_erase.mp hw1 with ⟨hwv, hwC'⟩
-      have hge2 : 2 ≤ degIn G C' w := walkList_internal_deg_ge_two tl' hne_tl hnd_tl hwalk_tl w
+      have hge2 : 2 ≤ degIn G C' w := walkList_internal_deg_ge_2 tl' hne_tl hnd_tl hwalk_tl w
         (List.mem_toFinset.mp hwC') hwv (by rwa [← hlast_eq_tl])
       have hp_w := hpoint w hwC'
       have hc_w := hC_all2 w (by rw [hC_ins]; exact Finset.mem_insert_of_mem hwC')
@@ -1158,13 +1158,13 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
       refine ⟨hnd_tl, List.nodup_singleton u₀, fun w hw hwu => ?_⟩
       rw [List.mem_singleton] at hwu; subst w
       exact hu₀_not hw
-    exact ⟨W, isCycle_of_three_le_length_and_tail_nodup W (by omega) hW_nd, hW_len⟩
+    exact ⟨W, isCycle_of_3_le_length_and_tail_nodup W (by omega) hW_nd, hW_len⟩
   rcases hex_cyc with ⟨W, hW_cyc, hW_len⟩
   have hlen_ne4 : (u₀ :: tl).length ≠ 4 := fun h4 =>
     hminG.1.2.2 ⟨u₀, W, 2, hW_cyc, le_rfl, by rw [hW_len, h4]; rfl⟩
   have hlen_ne8 : (u₀ :: tl).length ≠ 8 := fun h8 =>
     hminG.1.2.2 ⟨u₀, W, 3, hW_cyc, by decide, by rw [hW_len, h8]; rfl⟩
-  have hC_sub1 : C ⊆ lowDegOne G := Finset.Subset.trans hsubP hS.1
+  have hC_sub1 : C ⊆ lowDeg1 G := Finset.Subset.trans hsubP hS.1
   have hC_subL : C ⊆ lowDegVerts G :=
     Finset.Subset.trans hC_sub1 (fun u hu => (Finset.mem_filter.mp hu).1)
   -- Case split on `(u₀ :: tl).length`: `3` (impossible), `5` (pentagon), or `≥ 6` (`≠ 8`)
@@ -1190,7 +1190,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
       dsimp [C]
       rw [degIn_toFinset_of_nodup G hndP x]
       simp only [List.map, List.sum_cons, List.sum_nil, add_zero, ← add_assoc]
-      exact three_cycle_indep_sum_le_one (G.Adj x u₀) (G.Adj x v₁) (G.Adj x v₂)
+      exact c3_indep_sum_le_1 (G.Adj x u₀) (G.Adj x v₁) (G.Adj x v₂)
         (no_common_high_on_low_triple hno4 hxH hv2_L h01 ha20.symm ha12.symm)
         (no_common_high_on_low_triple hno4 hxH hv0_L h12 ha01.symm ha20.symm)
         (no_common_high_on_low_triple hno4 hxH hv1_L h02.symm ha12.symm ha01.symm)
@@ -1202,7 +1202,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
       rfl
     have hS'_ne : S'.Nonempty := Finset.card_pos.mp (by omega)
     have hS'_lt : S'.card < n := by omega
-    refine minimal_counterexample_no_sub_minDeg_three hminG hS'_ne hS'_lt ?_
+    refine minimal_counterexample_no_sub_minDeg_3 hminG hS'_ne hS'_lt ?_
     intro w hwS'
     rcases Finset.mem_sdiff.mp hwS' with ⟨_, hw_notC⟩
     have hsp_w : G.degree w = degIn G C w + degIn G S' w := by
@@ -1212,7 +1212,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
     have hw_LH : w ∈ lowDegVerts G ∪ highDegVerts G := by
       rw [hLH_union]; exact Finset.mem_univ w
     rcases Finset.mem_union.mp hw_LH with hwL | hwH
-    · have h0 := isolated_lowOne_cycle_degIn_low_outside_zero hminG hC_sub1 hC_all2 hwL hw_notC
+    · have h0 := isolated_low1_cycle_degIn_low_outside_0 hminG hC_sub1 hC_all2 hwL hw_notC
       have h3 := hminG.1.2.1 w
       omega
     · have h1 : degIn G C w ≤ 1 := hH_le1 w hwH
@@ -1264,7 +1264,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
         dsimp [C]
         rw [degIn_toFinset_of_nodup G hndP x]
         simp only [List.map, List.sum_cons, List.sum_nil, add_zero, ← add_assoc]
-        exact (five_cycle_indep_sum_le_two (G.Adj x u₀) (G.Adj x v₁) (G.Adj x v₂)
+        exact (c5_indep_sum_le_2 (G.Adj x u₀) (G.Adj x v₁) (G.Adj x v₂)
           (G.Adj x v₃) (G.Adj x v₄) n02 n13 n24 n30 n41).1
       let S' := (Finset.univ : Finset (Fin n)) \ C
       have hS'_card : S'.card = n - 5 := by
@@ -1274,7 +1274,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
         rfl
       have hS'_ne : S'.Nonempty := Finset.card_pos.mp (by omega)
       have hS'_lt : S'.card < n := by omega
-      have hnot_all3 := minimal_counterexample_no_sub_minDeg_three hminG hS'_ne hS'_lt
+      have hnot_all3 := minimal_counterexample_no_sub_minDeg_3 hminG hS'_ne hS'_lt
       push Not at hnot_all3
       rcases hnot_all3 with ⟨a, haS', ha_lt3⟩
       rcases Finset.mem_sdiff.mp haS' with ⟨_, ha_notC⟩
@@ -1286,12 +1286,12 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
         have ha_LH : a ∈ lowDegVerts G ∪ highDegVerts G := by
           rw [hLH_union]; exact Finset.mem_univ a
         rcases Finset.mem_union.mp ha_LH with haL | haH
-        · have h0 := isolated_lowOne_cycle_degIn_low_outside_zero hminG hC_sub1 hC_all2
+        · have h0 := isolated_low1_cycle_degIn_low_outside_0 hminG hC_sub1 hC_all2
             haL ha_notC
           have h3 := hminG.1.2.1 a
           omega
         · exact haH
-      have ha_deg4_and_C2 : a ∈ highDegFour G ∧ degIn G C a = 2 := by
+      have ha_deg4_and_C2 : a ∈ highDeg4 G ∧ degIn G C a = 2 := by
         have hle2 : degIn G C a ≤ 2 := hH_le2 a ha_H
         have hge4 : 4 ≤ G.degree a := (Finset.mem_filter.mp ha_H).2
         refine ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ a, by omega⟩, by omega⟩
@@ -1306,7 +1306,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
         dsimp [C] at ha_C2
         rw [degIn_toFinset_of_nodup G hndP a] at ha_C2
         simp only [List.map, List.sum_cons, List.sum_nil, add_zero, ← add_assoc] at ha_C2
-        exact (five_cycle_indep_sum_le_two (G.Adj a u₀) (G.Adj a v₁) (G.Adj a v₂)
+        exact (c5_indep_sum_le_2 (G.Adj a u₀) (G.Adj a v₁) (G.Adj a v₂)
           (G.Adj a v₃) (G.Adj a v₄) n02 n13 n24 n30 n41).2 ha_C2
       have hnot_bip : ¬ G.IsBipartite := by
         intro hbip
@@ -1320,7 +1320,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
             ([w₀, w₁, w₂, w₃, w₄] : List (Fin n)).toFinset = C →
             G.Adj w₂ w₃ → G.Adj w₃ w₄ → G.Adj a w₀ → G.Adj a w₁ →
             ∃ (blksH : List (SubdivBlock G (highDegVerts G) 4))
-              (blksHFive : List (SubdivBlock G (highDegGeFive G) 4))
+              (blksHFive : List (SubdivBlock G (highDegGe5 G) 4))
               (q₅₄ q₅₅ l₁co Bo : ℕ),
               C.Nonempty ∧ C ⊆ S ∧
               (∀ u ∈ C, degIn G (S \ C) u = 0) ∧
@@ -1332,7 +1332,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
               blksH.length = q₅₄ + q₅₅ + Bo ∧
               blksHFive.length = q₅₅ ∧
               3 * l₁co ≤ 11 * Bo ∧
-              3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ C, degIn G (highDegFour G) u ∧
+              3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ C, degIn G (highDeg4 G) u ∧
               (G.IsBipartite → q₅₄ = 0 ∧ q₅₅ = 0 ∧ 2 * l₁co ≤ 7 * Bo) := by
         intro w₀ w₁ w₂ w₃ w₄ hnd_w hC_w ha_23 ha_34 haw0 haw1
         rcases pentagon_rotated_decomp hminG hC_sub1 hnd_w hC_w ha_23 ha_34 ha_H4 haw0 haw1 with
@@ -1354,13 +1354,13 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
           List.nodup_nil]
         exact ⟨⟨e01, e02, e03, e04⟩, ⟨e12, e13, e14⟩, ⟨e23, e24⟩, e34, not_false, trivial⟩
       have hrot1 : ([v₁, v₂, v₃, v₄, u₀] : List (Fin n)).toFinset = C :=
-        rotate_five_toFinset u₀ v₁ v₂ v₃ v₄
+        rotate_5_toFinset u₀ v₁ v₂ v₃ v₄
       have hrot2 : ([v₂, v₃, v₄, u₀, v₁] : List (Fin n)).toFinset = C :=
-        (rotate_five_toFinset v₁ v₂ v₃ v₄ u₀).trans hrot1
+        (rotate_5_toFinset v₁ v₂ v₃ v₄ u₀).trans hrot1
       have hrot3 : ([v₃, v₄, u₀, v₁, v₂] : List (Fin n)).toFinset = C :=
-        (rotate_five_toFinset v₂ v₃ v₄ u₀ v₁).trans hrot2
+        (rotate_5_toFinset v₂ v₃ v₄ u₀ v₁).trans hrot2
       have hrot4 : ([v₄, u₀, v₁, v₂, v₃] : List (Fin n)).toFinset = C :=
-        (rotate_five_toFinset v₄ u₀ v₁ v₂ v₃).symm
+        (rotate_5_toFinset v₄ u₀ v₁ v₂ v₃).symm
       rcases hadj_consec with ⟨h0, h1⟩ | ⟨h1, h2⟩ | ⟨h2, h3⟩ | ⟨h3, h4⟩ | ⟨h4, h0⟩
       · exact ⟨C, finish_rot u₀ v₁ v₂ v₃ v₄ hndP rfl ha23 ha34 h0 h1⟩
       · exact ⟨C, finish_rot v₁ v₂ v₃ v₄ u₀
@@ -1377,7 +1377,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
           hrot4 ha12 ha23 h4 h0⟩
     · -- General cycle of length `r ≥ 6`, `r ≠ 8`
       have hr6 : 6 ≤ (u₀ :: tl).length := by omega
-      have hP_mem12 : ∀ w ∈ (u₀ :: tl), w ∈ lowDegOne G ∪ lowDegTwo G := fun w hw =>
+      have hP_mem12 : ∀ w ∈ (u₀ :: tl), w ∈ lowDeg1 G ∪ lowDeg2 G := fun w hw =>
         Finset.mem_union_left _ (hC_sub1 (List.mem_toFinset.mpr hw))
       rcases sliceTriples_spec hno4 (u₀ :: tl) hndP hwalkP hP_mem12 with ⟨hlen_b, hin_b, hpair_b⟩
       refine ⟨C, sliceTriples G hno4 (u₀ :: tl), [], 0, 0, C.card,
@@ -1393,7 +1393,7 @@ private lemma peel_cycle_component {n : ℕ} {G : SimpleGraph (Fin n)} [Decidabl
         rcases isBipartite_closed_walk_even hbip W with ⟨m, hm⟩
         rw [hW_len] at hm
         rw [hlen_b, hC_card]
-        exact even_cycle_div_three_bound hr6 hlen_ne8 hm
+        exact even_cycle_div_3_bound hr6 hlen_ne8 hm
 /-! ## Global `L₁` peeling induction and list-to-`Fin` subdivision bridge -/
 
 private lemma subdiv_list_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
@@ -1415,22 +1415,22 @@ private lemma subdiv_list_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
     · exact (List.pairwise_iff_get.mp hpair i₂ i₁ hgt).symm
   exact dyadic_subdivision_card_bounds hminG hT_lt (by decide : 1 ≤ 2) f hdisj
 
-private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+private lemma lowDeg1_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
     (hminG : IsMinimalErdosGyarfasCounterexample G) :
-    ∀ (k : ℕ) (S : Finset (Fin n)), S.card ≤ k → IsLowOneClosed G S →
+    ∀ (k : ℕ) (S : Finset (Fin n)), S.card ≤ k → IsLow1Closed G S →
       ∃ (blocksH : List (SubdivBlock G (highDegVerts G) 4))
-        (blocksHFive : List (SubdivBlock G (highDegGeFive G) 4))
+        (blocksHFive : List (SubdivBlock G (highDegGe5 G) 4))
         (l₁p q₅₄ q₅₅ l₁co Bp Bo : ℕ),
-        (∀ b ∈ blocksH, ∀ w ∈ b.intern, w ∈ S ∪ lowTwoCap G S) ∧
+        (∀ b ∈ blocksH, ∀ w ∈ b.intern, w ∈ S ∪ low2Cap G S) ∧
         blocksH.Pairwise (fun b₁ b₂ => List.Disjoint b₁.intern b₂.intern) ∧
         (∀ b ∈ blocksHFive, ∀ w ∈ b.intern, w ∈ S) ∧
         blocksHFive.Pairwise (fun b₁ b₂ => List.Disjoint b₁.intern b₂.intern) ∧
         S.card = l₁p + 5 * q₅₄ + 5 * q₅₅ + l₁co ∧
         blocksH.length = Bp + q₅₄ + q₅₅ + Bo ∧
         blocksHFive.length = q₅₅ ∧
-        l₁p ≤ 3 * Bp + ∑ u ∈ S, degIn G (lowDegZero G) u ∧
+        l₁p ≤ 3 * Bp + ∑ u ∈ S, degIn G (lowDeg0 G) u ∧
         3 * l₁co ≤ 11 * Bo ∧
-        3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ S, degIn G (highDegFour G) u ∧
+        3 * q₅₄ + 2 * q₅₅ ≤ ∑ u ∈ S, degIn G (highDeg4 G) u ∧
         (G.IsBipartite → q₅₄ = 0 ∧ q₅₅ = 0 ∧ 2 * l₁co ≤ 7 * Bo)
   | 0, S, hle, _ => by
     have hS0 : S = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hle)
@@ -1442,14 +1442,14 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
   | k + 1, S, hle, hS => by
     by_cases hS_ne : S.Nonempty
     · have hdegS_le2 : ∀ u ∈ S, degIn G S u ≤ 2 := fun u hu => by
-        have hsp := lowDegOne_degIn_split hminG (hS.1 hu)
-        rw [degIn_eq_lowDegOne_of_closed hS hu]; omega
+        have hsp := lowDeg1_degIn_split hminG (hS.1 hu)
+        rw [degIn_eq_lowDeg1_of_closed hS hu]; omega
       by_cases hex_le1 : ∃ u₀ ∈ S, degIn G S u₀ ≤ 1
       · rcases hex_le1 with ⟨u₀, hu₀, hdeg₀⟩
         rcases peel_path_component hminG hS hu₀ hdeg₀ with
           ⟨C, blksC, hC_ne, hC_sub, hno_cross, hinC, hpairC, hboundC⟩
         let S' := S \ C
-        have hS'_closed : IsLowOneClosed G S' := sdiff_closed_of_no_cross hS hno_cross
+        have hS'_closed : IsLow1Closed G S' := sdiff_closed_of_no_cross hS hno_cross
         have hCS'_disj : Disjoint C S' := Finset.disjoint_sdiff
         have hCS'_un : C ∪ S' = S := Finset.union_sdiff_of_subset hC_sub
         have hS'_card : S'.card ≤ k := by
@@ -1457,15 +1457,15 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
             rw [← Finset.card_union_of_disjoint hCS'_disj, hCS'_un]
           have hpos : 1 ≤ C.card := Finset.card_pos.mpr hC_ne
           omega
-        rcases lowDegOne_closed_induct hminG k S' hS'_card hS'_closed with
+        rcases lowDeg1_closed_induct hminG k S' hS'_card hS'_closed with
           ⟨bH', bH5', lp', q54', q55', lco', Bp', Bo',
            hinH', hpairH', hin5', hpair5', hcard', hlenH', hlen5', hlp', hlco', hbud', hbip'⟩
-        have hcap_disj : Disjoint (C ∪ lowTwoCap G C) (S' ∪ lowTwoCap G S') :=
-          disjoint_union_lowTwoCap hminG (Finset.Subset.trans hC_sub hS.1) hS'_closed.1 hCS'_disj
-        have hcapC_sub : C ∪ lowTwoCap G C ⊆ S ∪ lowTwoCap G S :=
-          Finset.union_subset_union hC_sub (lowTwoCap_mono G hC_sub)
-        have hcapS'_sub : S' ∪ lowTwoCap G S' ⊆ S ∪ lowTwoCap G S :=
-          Finset.union_subset_union Finset.sdiff_subset (lowTwoCap_mono G Finset.sdiff_subset)
+        have hcap_disj : Disjoint (C ∪ low2Cap G C) (S' ∪ low2Cap G S') :=
+          disjoint_union_low2Cap hminG (Finset.Subset.trans hC_sub hS.1) hS'_closed.1 hCS'_disj
+        have hcapC_sub : C ∪ low2Cap G C ⊆ S ∪ low2Cap G S :=
+          Finset.union_subset_union hC_sub (low2Cap_mono G hC_sub)
+        have hcapS'_sub : S' ∪ low2Cap G S' ⊆ S ∪ low2Cap G S :=
+          Finset.union_subset_union Finset.sdiff_subset (low2Cap_mono G Finset.sdiff_subset)
         refine ⟨blksC ++ bH', bH5', C.card + lp', q54', q55', lco', blksC.length + Bp', Bo',
           ?_, ?_, ?_, hpair5', ?_, ?_, hlen5', ?_, hlco', ?_, hbip'⟩
         · intro b hb w hw
@@ -1481,12 +1481,12 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
             rw [← Finset.card_union_of_disjoint hCS'_disj, hCS'_un]
           omega
         · rw [List.length_append, hlenH']; ring
-        · have hsum0 : ∑ u ∈ S, degIn G (lowDegZero G) u =
-              (∑ u ∈ C, degIn G (lowDegZero G) u) + (∑ u ∈ S', degIn G (lowDegZero G) u) := by
+        · have hsum0 : ∑ u ∈ S, degIn G (lowDeg0 G) u =
+              (∑ u ∈ C, degIn G (lowDeg0 G) u) + (∑ u ∈ S', degIn G (lowDeg0 G) u) := by
             rw [← hCS'_un, Finset.sum_union hCS'_disj]
           omega
-        · have hsum4 : ∑ u ∈ S', degIn G (highDegFour G) u ≤
-              ∑ u ∈ S, degIn G (highDegFour G) u :=
+        · have hsum4 : ∑ u ∈ S', degIn G (highDeg4 G) u ≤
+              ∑ u ∈ S, degIn G (highDeg4 G) u :=
             Finset.sum_le_sum_of_subset Finset.sdiff_subset
           omega
       · push Not at hex_le1
@@ -1496,7 +1496,7 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
           ⟨C, bHC, b5C, q54C, q55C, lcoC, BoC, hC_ne, hC_sub, hno_cross,
            hinHC, hpairHC, hin5C, hpair5C, hcardC, hlenHC, hlen5C, hlcoC, hbudC, hbipC⟩
         let S' := S \ C
-        have hS'_closed : IsLowOneClosed G S' := sdiff_closed_of_no_cross hS hno_cross
+        have hS'_closed : IsLow1Closed G S' := sdiff_closed_of_no_cross hS hno_cross
         have hCS'_disj : Disjoint C S' := Finset.disjoint_sdiff
         have hCS'_un : C ∪ S' = S := Finset.union_sdiff_of_subset hC_sub
         have hS'_card : S'.card ≤ k := by
@@ -1504,13 +1504,13 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
             rw [← Finset.card_union_of_disjoint hCS'_disj, hCS'_un]
           have hpos : 1 ≤ C.card := Finset.card_pos.mpr hC_ne
           omega
-        rcases lowDegOne_closed_induct hminG k S' hS'_card hS'_closed with
+        rcases lowDeg1_closed_induct hminG k S' hS'_card hS'_closed with
           ⟨bH', bH5', lp', q54', q55', lco', Bp', Bo',
            hinH', hpairH', hin5', hpair5', hcard', hlenH', hlen5', hlp', hlco', hbud', hbip'⟩
-        have hcap_disj : Disjoint (C ∪ lowTwoCap G C) (S' ∪ lowTwoCap G S') :=
-          disjoint_union_lowTwoCap hminG (Finset.Subset.trans hC_sub hS.1) hS'_closed.1 hCS'_disj
-        have hcapS'_sub : S' ∪ lowTwoCap G S' ⊆ S ∪ lowTwoCap G S :=
-          Finset.union_subset_union Finset.sdiff_subset (lowTwoCap_mono G Finset.sdiff_subset)
+        have hcap_disj : Disjoint (C ∪ low2Cap G C) (S' ∪ low2Cap G S') :=
+          disjoint_union_low2Cap hminG (Finset.Subset.trans hC_sub hS.1) hS'_closed.1 hCS'_disj
+        have hcapS'_sub : S' ∪ low2Cap G S' ⊆ S ∪ low2Cap G S :=
+          Finset.union_subset_union Finset.sdiff_subset (low2Cap_mono G Finset.sdiff_subset)
         refine ⟨bHC ++ bH', b5C ++ bH5', lp', q54C + q54', q55C + q55', lcoC + lco',
           Bp', BoC + Bo', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
         · intro b hb w hw
@@ -1533,13 +1533,13 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
           omega
         · rw [List.length_append, hlenHC, hlenH']; ring
         · rw [List.length_append, hlen5C, hlen5']
-        · have hsum0 : ∑ u ∈ S', degIn G (lowDegZero G) u ≤
-              ∑ u ∈ S, degIn G (lowDegZero G) u :=
+        · have hsum0 : ∑ u ∈ S', degIn G (lowDeg0 G) u ≤
+              ∑ u ∈ S, degIn G (lowDeg0 G) u :=
             Finset.sum_le_sum_of_subset Finset.sdiff_subset
           omega
         · omega
-        · have hsum4 : ∑ u ∈ S, degIn G (highDegFour G) u =
-              (∑ u ∈ C, degIn G (highDegFour G) u) + (∑ u ∈ S', degIn G (highDegFour G) u) := by
+        · have hsum4 : ∑ u ∈ S, degIn G (highDeg4 G) u =
+              (∑ u ∈ C, degIn G (highDeg4 G) u) + (∑ u ∈ S', degIn G (highDeg4 G) u) := by
             rw [← hCS'_un, Finset.sum_union hCS'_disj]
           omega
         · intro hbip
@@ -1555,19 +1555,19 @@ private lemma lowDegOne_closed_induct {n : ℕ} {G : SimpleGraph (Fin n)} [Decid
 
 /-! ## Case `h = 1` neighborhood bound and main sub-double edge-density theorems -/
 
-private lemma single_high_vertex_lowOne_bound {n : ℕ} {G : SimpleGraph (Fin n)}
+private lemma single_high_vertex_low1_bound {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     (hh1 : (highDegVerts G).card = 1) :
-    2 * (lowDegOne G).card + 1 ≤ n ∧
-    (lowDegTwo G).card = 0 := by
+    2 * (lowDeg1 G).card + 1 ≤ n ∧
+    (lowDeg2 G).card = 0 := by
   have hp := minimal_counterexample_partition_props hminG
   have hno4 := hp.2.1
   have hLH_union := hp.2.2.2.1
   have hH_sum := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hl2_0 : (lowDegTwo G).card = 0 :=
-    (minimal_counterexample_lowDegTwo_bounds hminG).1 (by omega)
+  have hl2_0 : (lowDeg2 G).card = 0 :=
+    (minimal_counterexample_lowDeg2_bounds hminG).1 (by omega)
   rcases Finset.card_eq_one.mp hh1 with ⟨x, hH_eq⟩
-  have hx_deg_eq : G.degree x = (lowDegOne G).card := by
+  have hx_deg_eq : G.degree x = (lowDeg1 G).card := by
     rw [hH_eq, Finset.sum_singleton, hl2_0] at hH_sum
     omega
   let N := (Finset.univ : Finset (Fin n)).filter (G.Adj x)
@@ -1597,7 +1597,7 @@ private lemma single_high_vertex_lowOne_bound {n : ℕ} {G : SimpleGraph (Fin n)
       exact (Finset.mem_union.mp hu_all).resolve_right hu_notH
     have hu_deg3 : G.degree u = 3 := (Finset.mem_filter.mp huL).2
     have hu_N_le1 : degIn G N u ≤ 1 :=
-      cFourFree_degIn_neighbors_le_one hno4 Finset.univ x huN
+      c4Free_degIn_neighbors_le_1 hno4 Finset.univ x huN
     have huniv_eq : (Finset.univ : Finset (Fin n)) = {x} ∪ (N ∪ R) := by
       rw [hNR_un, Finset.singleton_union, Finset.insert_erase (Finset.mem_univ x)]
     have hx_disj : Disjoint ({x} : Finset (Fin n)) (N ∪ R) := by
@@ -1614,7 +1614,7 @@ private lemma single_high_vertex_lowOne_bound {n : ℕ} {G : SimpleGraph (Fin n)
   have hR_to_N : ∀ z ∈ R, degIn G N z ≤ 1 := by
     intro z hzR
     have hzx : z ≠ x := (Finset.mem_erase.mp (Finset.mem_sdiff.mp hzR).1).1
-    exact cFourFree_common_neighbors_outside_le_one hno4 Finset.univ x hzx
+    exact c4Free_common_neighbors_outside_le_1 hno4 Finset.univ x hzx
   have hN_le_R : N.card ≤ R.card := by
     calc N.card
         = ∑ _u ∈ N, 1 := by simp
@@ -1645,50 +1645,50 @@ theorem minimal_counterexample_edge_density_sub_double {n : ℕ} {G : SimpleGrap
   have hH_sum := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have h2m := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   by_cases hh0 : (highDegVerts G).card = 0
-  · have hl2_0 : (lowDegTwo G).card = 0 :=
-      (minimal_counterexample_lowDegTwo_bounds hminG).1 (by omega)
+  · have hl2_0 : (lowDeg2 G).card = 0 :=
+      (minimal_counterexample_lowDeg2_bounds hminG).1 (by omega)
     have hH_empty : highDegVerts G = ∅ := Finset.card_eq_zero.mp hh0
     rw [hH_empty, Finset.sum_empty, hl2_0] at hH_sum
     refine ⟨by omega, fun h6 => by omega⟩
   · by_cases hh1 : (highDegVerts G).card = 1
-    · rcases single_high_vertex_lowOne_bound hminG hh1 with ⟨hl1_bd, hl2_0⟩
+    · rcases single_high_vertex_low1_bound hminG hh1 with ⟨hl1_bd, hl2_0⟩
       refine ⟨by omega, fun h6 => by omega⟩
     · have hh2 : 2 ≤ (highDegVerts G).card := by omega
-      have hL1_closed : IsLowOneClosed G (lowDegOne G) :=
+      have hL1_closed : IsLow1Closed G (lowDeg1 G) :=
         ⟨Finset.Subset.refl _, fun _ _ _ hv _ => hv⟩
-      rcases lowDegOne_closed_induct hminG (lowDegOne G).card (lowDegOne G) le_rfl hL1_closed with
+      rcases lowDeg1_closed_induct hminG (lowDeg1 G).card (lowDeg1 G) le_rfl hL1_closed with
         ⟨bH, bH5, lp, q54, q55, lco, Bp, Bo,
          _, hpairH, _, hpair5, hL1_card, hlenH, hlen5, hlp_bd, hlco_bd, hbud_bd, _⟩
-      have hsum0_le : ∑ u ∈ lowDegOne G, degIn G (lowDegZero G) u ≤ 3 * (lowDegZero G).card := by
-        rw [sum_degIn_comm G (lowDegOne G) (lowDegZero G)]
-        calc ∑ z ∈ lowDegZero G, degIn G (lowDegOne G) z
-            ≤ ∑ z ∈ lowDegZero G, degIn G (lowDegVerts G) z := by
+      have hsum0_le : ∑ u ∈ lowDeg1 G, degIn G (lowDeg0 G) u ≤ 3 * (lowDeg0 G).card := by
+        rw [sum_degIn_comm G (lowDeg1 G) (lowDeg0 G)]
+        calc ∑ z ∈ lowDeg0 G, degIn G (lowDeg1 G) z
+            ≤ ∑ z ∈ lowDeg0 G, degIn G (lowDegVerts G) z := by
               refine Finset.sum_le_sum fun z _ => Finset.card_le_card fun u hu => ?_
               rcases Finset.mem_filter.mp hu with ⟨hu1, hadj⟩
               exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hu1).1, hadj⟩
-          _ = ∑ _z ∈ lowDegZero G, 3 := Finset.sum_congr rfl fun z hz => (hp0 z hz).1
-          _ = 3 * (lowDegZero G).card := by simp [mul_comm]
-      have hsum4_le : ∑ u ∈ lowDegOne G, degIn G (highDegFour G) u ≤ 4 * (highDegFour G).card := by
-        rw [sum_degIn_comm G (lowDegOne G) (highDegFour G)]
-        calc ∑ x ∈ highDegFour G, degIn G (lowDegOne G) x
-            ≤ ∑ x ∈ highDegFour G, G.degree x := by
+          _ = ∑ _z ∈ lowDeg0 G, 3 := Finset.sum_congr rfl fun z hz => (hp0 z hz).1
+          _ = 3 * (lowDeg0 G).card := by simp [mul_comm]
+      have hsum4_le : ∑ u ∈ lowDeg1 G, degIn G (highDeg4 G) u ≤ 4 * (highDeg4 G).card := by
+        rw [sum_degIn_comm G (lowDeg1 G) (highDeg4 G)]
+        calc ∑ x ∈ highDeg4 G, degIn G (lowDeg1 G) x
+            ≤ ∑ x ∈ highDeg4 G, G.degree x := by
               refine Finset.sum_le_sum fun x _ => ?_
               rw [← degIn_univ_eq_degree G x]
               exact Finset.card_le_card fun u hu =>
                 Finset.mem_filter.mpr ⟨Finset.mem_univ u, (Finset.mem_filter.mp hu).2⟩
-          _ = ∑ _x ∈ highDegFour G, 4 :=
+          _ = ∑ _x ∈ highDeg4 G, 4 :=
               Finset.sum_congr rfl fun x hx => (Finset.mem_filter.mp hx).2
-          _ = 4 * (highDegFour G).card := by simp [mul_comm]
-      have hH5_lt : (highDegGeFive G).card < n := by omega
+          _ = 4 * (highDeg4 G).card := by simp [mul_comm]
+      have hH5_lt : (highDegGe5 G).card < n := by omega
       have hbH_bds := subdiv_list_card_bounds hminG hH_lt bH hpairH
       have hbH5_bds := subdiv_list_card_bounds hminG hH5_lt bH5 hpair5
-      have hq55_le : q55 ≤ 2 * (highDegGeFive G).card := by
-        by_cases h5_le1 : (highDegGeFive G).card ≤ 1
+      have hq55_le : q55 ≤ 2 * (highDegGe5 G).card := by
+        by_cases h5_le1 : (highDegGe5 G).card ≤ 1
         · have h0 := hbH5_bds.1 h5_le1
           omega
         · have hle := hbH5_bds.2.1 (by omega)
           omega
-      have hl2_bds := minimal_counterexample_lowDegTwo_bounds hminG
+      have hl2_bds := minimal_counterexample_lowDeg2_bounds hminG
       have hl2_2 := hl2_bds.2.1 hh2
       have hbH_2 := hbH_bds.2.1 hh2
       refine ⟨?_, ?_⟩
@@ -1699,7 +1699,7 @@ theorem minimal_counterexample_edge_density_sub_double {n : ℕ} {G : SimpleGrap
         omega
 
 /-- Sharpened sub-double edge-density bound for minimal counterexamples with `6 ≤ h`. -/
-theorem minimal_counterexample_edge_density_sub_double_high_six {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem minimal_counterexample_edge_density_sub_double_high_6 {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hminG : IsMinimalErdosGyarfasCounterexample G)
     (hh : 6 ≤ (highDegVerts G).card) :
     109 * G.edgeFinset.card + 483 ≤ 209 * n :=
@@ -1723,32 +1723,32 @@ theorem minimal_counterexample_bipartite_edge_density {n : ℕ} {G : SimpleGraph
   have hH_sum := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have h2m := hp.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   by_cases hh0 : (highDegVerts G).card = 0
-  · have hl2_0 : (lowDegTwo G).card = 0 :=
-      (minimal_counterexample_lowDegTwo_bounds hminG).1 (by omega)
+  · have hl2_0 : (lowDeg2 G).card = 0 :=
+      (minimal_counterexample_lowDeg2_bounds hminG).1 (by omega)
     have hH_empty : highDegVerts G = ∅ := Finset.card_eq_zero.mp hh0
     rw [hH_empty, Finset.sum_empty, hl2_0] at hH_sum
     refine ⟨by omega, fun h6 => by omega⟩
   · by_cases hh1 : (highDegVerts G).card = 1
-    · rcases single_high_vertex_lowOne_bound hminG hh1 with ⟨hl1_bd, hl2_0⟩
+    · rcases single_high_vertex_low1_bound hminG hh1 with ⟨hl1_bd, hl2_0⟩
       refine ⟨by omega, fun h6 => by omega⟩
     · have hh2 : 2 ≤ (highDegVerts G).card := by omega
-      have hL1_closed : IsLowOneClosed G (lowDegOne G) :=
+      have hL1_closed : IsLow1Closed G (lowDeg1 G) :=
         ⟨Finset.Subset.refl _, fun _ _ _ hv _ => hv⟩
-      rcases lowDegOne_closed_induct hminG (lowDegOne G).card (lowDegOne G) le_rfl hL1_closed with
+      rcases lowDeg1_closed_induct hminG (lowDeg1 G).card (lowDeg1 G) le_rfl hL1_closed with
         ⟨bH, _, lp, q54, q55, lco, Bp, Bo,
          _, hpairH, _, _, hL1_card, hlenH, _, hlp_bd, _, _, hbip_bd⟩
       rcases hbip_bd hbip with ⟨hq54_0, hq55_0, hlco_bip⟩
-      have hsum0_le : ∑ u ∈ lowDegOne G, degIn G (lowDegZero G) u ≤ 3 * (lowDegZero G).card := by
-        rw [sum_degIn_comm G (lowDegOne G) (lowDegZero G)]
-        calc ∑ z ∈ lowDegZero G, degIn G (lowDegOne G) z
-            ≤ ∑ z ∈ lowDegZero G, degIn G (lowDegVerts G) z := by
+      have hsum0_le : ∑ u ∈ lowDeg1 G, degIn G (lowDeg0 G) u ≤ 3 * (lowDeg0 G).card := by
+        rw [sum_degIn_comm G (lowDeg1 G) (lowDeg0 G)]
+        calc ∑ z ∈ lowDeg0 G, degIn G (lowDeg1 G) z
+            ≤ ∑ z ∈ lowDeg0 G, degIn G (lowDegVerts G) z := by
               refine Finset.sum_le_sum fun z _ => Finset.card_le_card fun u hu => ?_
               rcases Finset.mem_filter.mp hu with ⟨hu1, hadj⟩
               exact Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hu1).1, hadj⟩
-          _ = ∑ _z ∈ lowDegZero G, 3 := Finset.sum_congr rfl fun z hz => (hp0 z hz).1
-          _ = 3 * (lowDegZero G).card := by simp [mul_comm]
+          _ = ∑ _z ∈ lowDeg0 G, 3 := Finset.sum_congr rfl fun z hz => (hp0 z hz).1
+          _ = 3 * (lowDeg0 G).card := by simp [mul_comm]
       have hbH_bds := subdiv_list_card_bounds hminG hH_lt bH hpairH
-      have hl2_bds := minimal_counterexample_lowDegTwo_bounds hminG
+      have hl2_bds := minimal_counterexample_lowDeg2_bounds hminG
       have hl2_2 := hl2_bds.2.1 hh2
       have hbH_2 := hbH_bds.2.1 hh2
       refine ⟨?_, ?_⟩
@@ -1772,7 +1772,7 @@ theorem erdosGyarfas_iff_no_sub_double_counterexample :
         10 ≤ n ∧
         109 * G.edgeFinset.card + 290 ≤ 209 * n ∧
         (6 ≤ (highDegVerts G).card →
-          (lowDegTwo G).card ≤ 2 * (highDegVerts G).card - 5 ∧
+          (lowDeg2 G).card ≤ 2 * (highDegVerts G).card - 5 ∧
           109 * G.edgeFinset.card + 483 ≤ 209 * n) ∧
         (6 ≤ (highDegVerts G).card ∨ 20 ≤ n →
           3 * (highDegVerts G).card + 5 ≤ n ∧
@@ -1788,7 +1788,7 @@ theorem erdosGyarfas_iff_no_sub_double_counterexample :
     have hp := minimal_counterexample_partition_props hminG
     have hdens := minimal_counterexample_edge_density_sub_double hminG
     exact hno ⟨n, G, inst, hminG.1, hp.1, hdens.1,
-      fun hh6 => ⟨minimal_counterexample_lowDegTwo_le_sub_five hminG hh6, hdens.2 hh6⟩,
-      fun hcond => minimal_counterexample_highDeg_three_mul_add_five_le hminG hcond⟩
+      fun hh6 => ⟨minimal_counterexample_lowDeg2_le_sub_5 hminG hh6, hdens.2 hh6⟩,
+      fun hcond => minimal_counterexample_highDeg_3_mul_add_5_le hminG hcond⟩
 
 end TruthMines.ErdosGyarfasPowerTwoCycles

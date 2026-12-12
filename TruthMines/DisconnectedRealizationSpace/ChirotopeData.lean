@@ -158,16 +158,16 @@ lemma matX2_mem_realizationSet : matX2 ∈ RealizationSet chi12 :=
 /-! ### The 13 lines and exact 16 zero brackets of `chi12` -/
 
 /-- The 13 lines of size `≥ 3` of `chi12` (0-indexed from `README.md` / `verify.py`). -/
-def thirteenLines : Finset (Finset (Fin 12)) :=
+def lines13 : Finset (Finset (Fin 12)) :=
   { {0, 1, 4, 5}, {0, 2, 6}, {0, 3, 7}, {1, 2, 8}, {1, 3, 6},
     {2, 3, 9}, {2, 4, 7}, {3, 4, 10}, {3, 8, 11}, {4, 8, 9},
     {5, 8, 10}, {5, 9, 11}, {6, 7, 8} }
 
 /-- All 3-element subsets contained in one of the 13 lines. -/
 def lineTriples : Finset (Finset (Fin 12)) :=
-  thirteenLines.biUnion (fun L ↦ L.powersetCard 3)
+  lines13.biUnion (fun L ↦ L.powersetCard 3)
 
-theorem thirteenLines_card : thirteenLines.card = 13 := by decide
+theorem lines13_card : lines13.card = 13 := by decide
 
 theorem lineTriples_card : lineTriples.card = 16 := by decide
 

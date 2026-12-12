@@ -818,7 +818,7 @@ private lemma intDot8_typeI_self {idx : (Fin 8 × Fin 8) × (Bool × Bool)}
   rw [intDot8_typeI_with_any hlt, mkTypeI_apply_first, mkTypeI_apply_second hlt]
   cases idx.2.1 <;> cases idx.2.2 <;> norm_num
 
-private lemma abs_mkTypeI_le_two (idx : (Fin 8 × Fin 8) × (Bool × Bool)) (k : Fin 8) :
+private lemma abs_mkTypeI_le_2 (idx : (Fin 8 × Fin 8) × (Bool × Bool)) (k : Fin 8) :
     -2 ≤ mkTypeI idx k ∧ mkTypeI idx k ≤ 2 := by
   dsimp [mkTypeI]; split_ifs <;> omega
 
@@ -839,13 +839,13 @@ private lemma intDot8_typeI_typeI_le {a b : (Fin 8 × Fin 8) × (Bool × Bool)}
     cases sa1 <;> cases sa2 <;> cases sb1 <;> cases sb2 <;> simp at hs_ne ⊢
   · by_cases h1 : mkTypeI b a.1.1 = 0
     · rw [h1, mul_zero, zero_add]
-      have ha2 := abs_mkTypeI_le_two a a.1.2
-      have hb2 := abs_mkTypeI_le_two b a.1.2
+      have ha2 := abs_mkTypeI_le_2 a a.1.2
+      have hb2 := abs_mkTypeI_le_2 b a.1.2
       nlinarith
     · by_cases h2 : mkTypeI b a.1.2 = 0
       · rw [h2, mul_zero, add_zero]
-        have ha1 := abs_mkTypeI_le_two a a.1.1
-        have hb1 := abs_mkTypeI_le_two b a.1.1
+        have ha1 := abs_mkTypeI_le_2 a a.1.1
+        have hb1 := abs_mkTypeI_le_2 b a.1.1
         nlinarith
       · exfalso
         have hm1 := (mkTypeI_eq_zero_iff hb_lt a.1.1).mp h1
@@ -867,8 +867,8 @@ private lemma intDot8_typeI_typeII_le {idx : (Fin 8 × Fin 8) × (Bool × Bool)}
     intDot8 (mkTypeI idx) (mkTypeII s) ≤ 4 := by
   have hlt := mem_typeIIdx_lt h
   rw [intDot8_typeI_with_any hlt]
-  have ha1 := abs_mkTypeI_le_two idx idx.1.1
-  have ha2 := abs_mkTypeI_le_two idx idx.1.2
+  have ha1 := abs_mkTypeI_le_2 idx idx.1.1
+  have ha2 := abs_mkTypeI_le_2 idx idx.1.2
   have hb1 : -1 ≤ mkTypeII s idx.1.1 ∧ mkTypeII s idx.1.1 ≤ 1 := by
     rcases mkTypeII_pm s idx.1.1 with h1 | hm1 <;> omega
   have hb2 : -1 ≤ mkTypeII s idx.1.2 ∧ mkTypeII s idx.1.2 ≤ 1 := by

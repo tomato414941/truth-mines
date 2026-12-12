@@ -14,8 +14,8 @@ def CyclicWeakTilesAtMostSeven : Prop :=
   ∀ (N : ℕ) [NeZero N] (A : Finset (ZMod N)),
     A.Nonempty → A.card ≤ 7 → WeaklyTiles N A → Tiles N A
 
-theorem cyclicWeakTilesAtMostSeven_proved : CyclicWeakTilesAtMostSeven :=
-  fun _ _ _ _ hcard hw => tiles_of_weaklyTiles_card_le_seven hcard hw
+theorem cyclicWeakTilesAtMost7_proved : CyclicWeakTilesAtMostSeven :=
+  fun _ _ _ _ hcard hw => tiles_of_weaklyTiles_card_le_7 hcard hw
 
 /-- Every weak tile of `ZMod N` whose nontrivial cyclotomic divisors are all anchored at a
 prime-power divisor satisfies the Coven–Meyerowitz condition `(T1)`, and tiles `ZMod N`

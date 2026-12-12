@@ -9,17 +9,17 @@ import Mathlib.Tactic.Ring
 Foundational pure-kernel infrastructure for the Erdős–Gyárfás Power-of-Two Cycle Conjecture
 (Erdős Problem #64, 1995):
 
-1. `hasFourCycle_imp_hasPowerOfTwoCycle`: constructs an explicit `SimpleGraph.Walk.IsCycle` of
+1. `has4Cycle_imp_hasPowerOfTwoCycle`: constructs an explicit `SimpleGraph.Walk.IsCycle` of
    length `4 = 2 ^ 2` from any `4`-cycle witness.
-2. `cFourFree_card_four_edges_le_four` and `cFourFree_card_six_edges_le_seven`: proves the exact
+2. `c4Free_card_4_edges_le_4` and `c4Free_card_6_edges_le_7`: proves the exact
    Turán bounds `ex(4, C₄) ≤ 4` and `ex(6, C₄) ≤ 7` via neighborhood-matching and distance-two
    injection estimates.
-3. `cFourFree_twoDegenerate_edges_le_two_mul_sub_four` and
-   `cFourFree_twoDegenerate_edges_le_two_mul_sub_five`: peels `2`-degeneracy down to `4` and `6`
+3. `c4Free_degeneracy2_edges_le_2_mul_sub_4` and
+   `c4Free_degeneracy2_edges_le_2_mul_sub_5`: peels `2`-degeneracy down to `4` and `6`
    vertices to prove `|E(G)| ≤ 2 |V(G)| - 4` for `|V(G)| ≥ 4` and `|E(G)| ≤ 2 |V(G)| - 5` for
    `|V(G)| ≥ 6`, strictly sharpening the generic `2`-degenerate bound `2 |V(G)| - 3` used in
    Ducoffe and Dumitru (`arXiv:2609.28594`, Lemma 3.6 and Theorem 3.3).
-4. `cFourFree_minDegree_three_card_ge_ten`: proves unconditionally that every nonempty `C₄`-free
+4. `c4Free_minDegree_3_card_ge_10`: proves unconditionally that every nonempty `C₄`-free
    finite simple graph with minimum degree at least `3` has at least `10` vertices.
 -/
 
@@ -35,12 +35,12 @@ def HasPowerOfTwoCycle (G : SimpleGraph V) : Prop :=
 
 /-- Elementary `4`-cycle witness in `G`: four vertices `a, b, c, d` with `a ≠ c`, `b ≠ d`,
 and edges `a ~ b ~ c ~ d ~ a`. -/
-def HasFourCycle (G : SimpleGraph V) : Prop :=
+def Has4Cycle (G : SimpleGraph V) : Prop :=
   ∃ a b c d : V, a ≠ c ∧ b ≠ d ∧ G.Adj a b ∧ G.Adj b c ∧ G.Adj c d ∧ G.Adj d a
 
 /-- A finite simple graph `G` is `2`-degenerate if every nonempty vertex subset `S` contains a
 vertex with at most `2` neighbors inside `S`. -/
-def IsTwoDegenerate [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
+def Is2Degenerate [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] : Prop :=
   ∀ S : Finset V, S.Nonempty → ∃ v ∈ S, (S.filter (G.Adj v)).card ≤ 2
 
 /-- Induced degree of `v` inside a finite vertex set `S`. -/
@@ -55,8 +55,8 @@ end Definitions
 
 /-! ## Explicit `Walk.IsCycle` bridge for `4`-cycles -/
 
-theorem hasFourCycle_imp_hasPowerOfTwoCycle {V : Type*} {G : SimpleGraph V}
-    (h : HasFourCycle G) : HasPowerOfTwoCycle G := by
+theorem has4Cycle_imp_hasPowerOfTwoCycle {V : Type*} {G : SimpleGraph V}
+    (h : Has4Cycle G) : HasPowerOfTwoCycle G := by
   rcases h with ⟨a, b, c, d, hac, hbd, hab, hbc, hcd, hda⟩
   have hne_ab : a ≠ b := G.ne_of_adj hab
   have hne_bc : b ≠ c := G.ne_of_adj hbc
@@ -110,7 +110,7 @@ lemma degIn_univ_eq_degree [Fintype V] (v : V) :
   simp [SimpleGraph.mem_neighborFinset]
 
 omit [DecidableEq V] in
-lemma twiceEdgesIn_univ_eq_two_mul_card_edgeFinset [Fintype V] :
+lemma twiceEdgesIn_univ_eq_2_mul_card_edgeFinset [Fintype V] :
     twiceEdgesIn G Finset.univ = 2 * G.edgeFinset.card := by
   dsimp [twiceEdgesIn]
   simp_rw [degIn_univ_eq_degree]
@@ -192,7 +192,7 @@ lemma twiceEdgesIn_disjoint_union {A B : Finset V} (hAB : Disjoint A B) :
   simp_rw [degIn_disjoint_union G hAB, Finset.sum_add_distrib, sum_degIn_comm G A B]
   ring
 
-lemma degIn_le_card_sub_one {S : Finset V} {v : V} (hv : v ∈ S) :
+lemma degIn_le_card_sub_1 {S : Finset V} {v : V} (hv : v ∈ S) :
     degIn G S v ≤ S.card - 1 := by
   dsimp [degIn]
   have hsub : S.filter (G.Adj v) ⊆ S.erase v := by
@@ -204,8 +204,8 @@ lemma degIn_le_card_sub_one {S : Finset V} {v : V} (hv : v ∈ S) :
 /-! ## Local `C₄`-free neighborhood and distance-two bounds -/
 
 omit [DecidableEq V] in
-lemma cFourFree_degIn_neighbors_le_one {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (S : Finset V) (v₀ : V)
+lemma c4Free_degIn_neighbors_le_1 {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) (S : Finset V) (v₀ : V)
     {u : V} (hu : u ∈ S.filter (G.Adj v₀)) :
     degIn G (S.filter (G.Adj v₀)) u ≤ 1 := by
   dsimp [degIn]
@@ -222,8 +222,8 @@ lemma cFourFree_degIn_neighbors_le_one {G : SimpleGraph V} [DecidableRel G.Adj]
     hadj_v₀w₁, hadj_uw₁.symm, hadj_uw₂, hadj_v₀w₂.symm⟩
 
 omit [DecidableEq V] in
-lemma cFourFree_common_neighbors_outside_le_one {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (S : Finset V) (v₀ : V)
+lemma c4Free_common_neighbors_outside_le_1 {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) (S : Finset V) (v₀ : V)
     {z : V} (hz_ne : z ≠ v₀) :
     degIn G (S.filter (G.Adj v₀)) z ≤ 1 := by
   dsimp [degIn]
@@ -244,8 +244,8 @@ private def subNonNeighbors (G : SimpleGraph V) [DecidableRel G.Adj]
     (S : Finset V) (v₀ : V) : Finset V :=
   (S.erase v₀) \ subNeighbors G S v₀
 
-private lemma cFourFree_neighborhood_split {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) {S : Finset V} {v₀ : V} (hv₀ : v₀ ∈ S) :
+private lemma c4Free_neighborhood_split {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) {S : Finset V} {v₀ : V} (hv₀ : v₀ ∈ S) :
     Disjoint (subNeighbors G S v₀) (subNonNeighbors G S v₀) ∧
     subNeighbors G S v₀ ∪ subNonNeighbors G S v₀ = S.erase v₀ ∧
     (subNeighbors G S v₀).card = degIn G S v₀ ∧
@@ -276,14 +276,14 @@ private lemma cFourFree_neighborhood_split {G : SimpleGraph V} [DecidableRel G.A
     dsimp [twiceEdgesIn]
     have hc : (subNeighbors G S v₀).card = ∑ _u ∈ subNeighbors G S v₀, 1 := by simp
     conv_rhs => rw [hc]
-    exact Finset.sum_le_sum fun u hu => cFourFree_degIn_neighbors_le_one hno4 S v₀ hu
+    exact Finset.sum_le_sum fun u hu => c4Free_degIn_neighbors_le_1 hno4 S v₀ hu
   have hcross : (∑ z ∈ subNonNeighbors G S v₀, degIn G (subNeighbors G S v₀) z) ≤
       (subNonNeighbors G S v₀).card := by
     have hc : (subNonNeighbors G S v₀).card = ∑ _z ∈ subNonNeighbors G S v₀, 1 := by simp
     conv_rhs => rw [hc]
     refine Finset.sum_le_sum fun z hz => ?_
     have hz_ne : z ≠ v₀ := (Finset.mem_erase.mp (Finset.mem_sdiff.mp hz).1).1
-    exact cFourFree_common_neighbors_outside_le_one hno4 S v₀ hz_ne
+    exact c4Free_common_neighbors_outside_le_1 hno4 S v₀ hz_ne
   have htot : twiceEdgesIn G S =
       2 * (subNeighbors G S v₀).card + twiceEdgesIn G (subNeighbors G S v₀) +
         2 * (∑ z ∈ subNonNeighbors G S v₀, degIn G (subNeighbors G S v₀) z) +
@@ -292,11 +292,11 @@ private lemma cFourFree_neighborhood_split {G : SimpleGraph V} [DecidableRel G.A
     ring
   exact ⟨hdisj, hunion, hd_eq, hcard, hN_edges, hcross, htot⟩
 
-private lemma cFourFree_twiceEdgesIn_decomp_le {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) {S : Finset V} {v₀ : V} (hv₀ : v₀ ∈ S) :
+private lemma c4Free_twiceEdgesIn_decomp_le {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) {S : Finset V} {v₀ : V} (hv₀ : v₀ ∈ S) :
     ∃ r : ℕ, degIn G S v₀ + r + 1 = S.card ∧
       twiceEdgesIn G S ≤ 3 * degIn G S v₀ + 2 * r + r * (r - 1) := by
-  rcases cFourFree_neighborhood_split hno4 hv₀ with
+  rcases c4Free_neighborhood_split hno4 hv₀ with
     ⟨_, _, hd_eq, hcard, hN_edges, hcross, htot⟩
   have hR_edges : twiceEdgesIn G (subNonNeighbors G S v₀) ≤
       (subNonNeighbors G S v₀).card * ((subNonNeighbors G S v₀).card - 1) := by
@@ -304,15 +304,15 @@ private lemma cFourFree_twiceEdgesIn_decomp_le {G : SimpleGraph V} [DecidableRel
     have hc : (subNonNeighbors G S v₀).card * ((subNonNeighbors G S v₀).card - 1) =
         ∑ _z ∈ subNonNeighbors G S v₀, ((subNonNeighbors G S v₀).card - 1) := by simp
     rw [hc]
-    exact Finset.sum_le_sum fun z hz => degIn_le_card_sub_one G hz
+    exact Finset.sum_le_sum fun z hz => degIn_le_card_sub_1 G hz
   refine ⟨(subNonNeighbors G S v₀).card, by omega, ?_⟩
   rw [hd_eq] at hN_edges htot
   linarith only [htot, hN_edges, hcross, hR_edges]
 
 /-! ## Sharp Turán ceilings `ex(4, C₄) ≤ 4` and `ex(6, C₄) ≤ 7` and `2`-degenerate peeling -/
 
-lemma cFourFree_twiceEdgesIn_card_four_le_eight {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) {S : Finset V} (hS : S.card = 4) :
+lemma c4Free_twiceEdgesIn_card_4_le_8 {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) {S : Finset V} (hS : S.card = 4) :
     twiceEdgesIn G S ≤ 8 := by
   rcases twiceEdgesIn_even G S with ⟨m, hm⟩
   by_cases hall : ∀ v ∈ S, degIn G S v ≤ 2
@@ -322,14 +322,14 @@ lemma cFourFree_twiceEdgesIn_card_four_le_eight {G : SimpleGraph V} [DecidableRe
     exact hle
   · push Not at hall
     rcases hall with ⟨v₀, hv₀, hdeg3⟩
-    rcases cFourFree_twiceEdgesIn_decomp_le hno4 hv₀ with ⟨r, hsum, hbound⟩
+    rcases c4Free_twiceEdgesIn_decomp_le hno4 hv₀ with ⟨r, hsum, hbound⟩
     have hd_eq : degIn G S v₀ = 3 := by omega
     have hr_eq : r = 0 := by omega
     rw [hd_eq, hr_eq] at hbound
     omega
 
-lemma cFourFree_twiceEdgesIn_card_six_le_fourteen {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) {S : Finset V} (hS : S.card = 6) :
+lemma c4Free_twiceEdgesIn_card_6_le_14 {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) {S : Finset V} (hS : S.card = 6) :
     twiceEdgesIn G S ≤ 14 := by
   rcases twiceEdgesIn_even G S with ⟨m, hm⟩
   by_cases hall : ∀ v ∈ S, degIn G S v ≤ 2
@@ -339,7 +339,7 @@ lemma cFourFree_twiceEdgesIn_card_six_le_fourteen {G : SimpleGraph V} [Decidable
     omega
   · push Not at hall
     rcases hall with ⟨v₀, hv₀, hdeg3⟩
-    rcases cFourFree_twiceEdgesIn_decomp_le hno4 hv₀ with ⟨r, hsum, hbound⟩
+    rcases c4Free_twiceEdgesIn_decomp_le hno4 hv₀ with ⟨r, hsum, hbound⟩
     have hd_cases : degIn G S v₀ = 3 ∨ degIn G S v₀ = 4 ∨ degIn G S v₀ = 5 := by omega
     rcases hd_cases with hd3 | hd4 | hd5
     · have hr : r = 2 := by omega
@@ -350,31 +350,31 @@ lemma cFourFree_twiceEdgesIn_card_six_le_fourteen {G : SimpleGraph V} [Decidable
       rw [hd5, hr] at hbound; omega
 
 /-- **`ex(4, C₄) ≤ 4`**: every `C₄`-free `4`-vertex simple graph has at most `4` edges. -/
-theorem cFourFree_card_four_edges_le_four [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hcard : Fintype.card V = 4) :
+theorem c4Free_card_4_edges_le_4 [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) (hcard : Fintype.card V = 4) :
     G.edgeFinset.card ≤ 4 := by
-  have h1 := cFourFree_twiceEdgesIn_card_four_le_eight hno4
+  have h1 := c4Free_twiceEdgesIn_card_4_le_8 hno4
     (S := Finset.univ) (by simpa using hcard)
-  rw [twiceEdgesIn_univ_eq_two_mul_card_edgeFinset] at h1
+  rw [twiceEdgesIn_univ_eq_2_mul_card_edgeFinset] at h1
   omega
 
 /-- **`ex(6, C₄) ≤ 7`**: every `C₄`-free `6`-vertex simple graph has at most `7` edges. -/
-theorem cFourFree_card_six_edges_le_seven [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hcard : Fintype.card V = 6) :
+theorem c4Free_card_6_edges_le_7 [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) (hcard : Fintype.card V = 6) :
     G.edgeFinset.card ≤ 7 := by
-  have h1 := cFourFree_twiceEdgesIn_card_six_le_fourteen hno4
+  have h1 := c4Free_twiceEdgesIn_card_6_le_14 hno4
     (S := Finset.univ) (by simpa using hcard)
-  rw [twiceEdgesIn_univ_eq_two_mul_card_edgeFinset] at h1
+  rw [twiceEdgesIn_univ_eq_2_mul_card_edgeFinset] at h1
   omega
 
-lemma cFourFree_twoDegenerate_twiceEdgesIn_le_sub_eight {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hdeg : IsTwoDegenerate G) :
+lemma c4Free_degeneracy2_twiceEdgesIn_le_sub_8 {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) (hdeg : Is2Degenerate G) :
     ∀ k : ℕ, ∀ S : Finset V, S.card = k + 4 → twiceEdgesIn G S ≤ 4 * S.card - 8 := by
   intro k
   induction k with
   | zero =>
     intro S hS
-    have h8 := cFourFree_twiceEdgesIn_card_four_le_eight hno4 hS
+    have h8 := c4Free_twiceEdgesIn_card_4_le_8 hno4 hS
     omega
   | succ k ih =>
     intro S hS
@@ -387,14 +387,14 @@ lemma cFourFree_twoDegenerate_twiceEdgesIn_le_sub_eight {G : SimpleGraph V} [Dec
     change degIn G S v₀ ≤ 2 at hv₀_le
     omega
 
-lemma cFourFree_twoDegenerate_twiceEdgesIn_le_sub_ten {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hdeg : IsTwoDegenerate G) :
+lemma c4Free_degeneracy2_twiceEdgesIn_le_sub_10 {G : SimpleGraph V} [DecidableRel G.Adj]
+    (hno4 : ¬ Has4Cycle G) (hdeg : Is2Degenerate G) :
     ∀ k : ℕ, ∀ S : Finset V, S.card = k + 6 → twiceEdgesIn G S ≤ 4 * S.card - 10 := by
   intro k
   induction k with
   | zero =>
     intro S hS
-    have h14 := cFourFree_twiceEdgesIn_card_six_le_fourteen hno4 hS
+    have h14 := c4Free_twiceEdgesIn_card_6_le_14 hno4 hS
     omega
   | succ k ih =>
     intro S hS
@@ -408,34 +408,34 @@ lemma cFourFree_twoDegenerate_twiceEdgesIn_le_sub_ten {G : SimpleGraph V} [Decid
     omega
 
 /-- Every `C₄`-free `2`-degenerate simple graph on `n ≥ 4` vertices has at most `2n - 4` edges. -/
-theorem cFourFree_twoDegenerate_edges_le_two_mul_sub_four [Fintype V]
+theorem c4Free_degeneracy2_edges_le_2_mul_sub_4 [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hdeg : IsTwoDegenerate G) (hn : 4 ≤ Fintype.card V) :
+    (hno4 : ¬ Has4Cycle G) (hdeg : Is2Degenerate G) (hn : 4 ≤ Fintype.card V) :
     G.edgeFinset.card ≤ 2 * Fintype.card V - 4 := by
-  have h1 := cFourFree_twoDegenerate_twiceEdgesIn_le_sub_eight hno4 hdeg
+  have h1 := c4Free_degeneracy2_twiceEdgesIn_le_sub_8 hno4 hdeg
     (Fintype.card V - 4) Finset.univ (by simp; omega)
-  rw [twiceEdgesIn_univ_eq_two_mul_card_edgeFinset, Finset.card_univ] at h1
+  rw [twiceEdgesIn_univ_eq_2_mul_card_edgeFinset, Finset.card_univ] at h1
   omega
 
 /-- **Sharpened `C₄`-Free `2`-Degenerate Edge Ceiling**:
 every `C₄`-free `2`-degenerate simple graph on `n ≥ 6` vertices has at most `2n - 5` edges,
 strictly improving the generic `2`-degenerate bound `2n - 3`. -/
-theorem cFourFree_twoDegenerate_edges_le_two_mul_sub_five [Fintype V]
+theorem c4Free_degeneracy2_edges_le_2_mul_sub_5 [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hdeg : IsTwoDegenerate G) (hn : 6 ≤ Fintype.card V) :
+    (hno4 : ¬ Has4Cycle G) (hdeg : Is2Degenerate G) (hn : 6 ≤ Fintype.card V) :
     G.edgeFinset.card ≤ 2 * Fintype.card V - 5 := by
-  have h1 := cFourFree_twoDegenerate_twiceEdgesIn_le_sub_ten hno4 hdeg
+  have h1 := c4Free_degeneracy2_twiceEdgesIn_le_sub_10 hno4 hdeg
     (Fintype.card V - 6) Finset.univ (by simp; omega)
-  rw [twiceEdgesIn_univ_eq_two_mul_card_edgeFinset, Finset.card_univ] at h1
+  rw [twiceEdgesIn_univ_eq_2_mul_card_edgeFinset, Finset.card_univ] at h1
   omega
 
 /-! ## Unconditional minimum order `n ≥ 10` for `C₄`-free graphs of minimum degree `≥ 3` -/
 
-lemma hasFourCycle_of_card_four_min_degIn_two {G : SimpleGraph V} [DecidableRel G.Adj]
+lemma has4Cycle_of_card_4_min_degIn_2 {G : SimpleGraph V} [DecidableRel G.Adj]
     {R : Finset V} (hR : R.card = 4) (hmin : ∀ z ∈ R, 2 ≤ degIn G R z) :
-    HasFourCycle G := by
+    Has4Cycle G := by
   by_contra hno4
-  have hmax8 := cFourFree_twiceEdgesIn_card_four_le_eight hno4 hR
+  have hmax8 := c4Free_twiceEdgesIn_card_4_le_8 hno4 hR
   have hmin8 : 8 ≤ twiceEdgesIn G R := by
     have h8 : 8 = ∑ _z ∈ R, 2 := by simp [hR]
     rw [h8]
@@ -500,9 +500,9 @@ lemma hasFourCycle_of_card_four_min_degIn_two {G : SimpleGraph V} [DecidableRel 
 /-- **Sharp Minimum Order of `C₄`-Free Graphs of Minimum Degree `≥ 3`**:
 every nonempty `C₄`-free finite simple graph with minimum degree at least `3` has at least `10`
 vertices (tight at the Petersen graph on `10` vertices). -/
-theorem cFourFree_minDegree_three_card_ge_ten [Fintype V] [Nonempty V]
+theorem c4Free_minDegree_3_card_ge_10 [Fintype V] [Nonempty V]
     {G : SimpleGraph V} [DecidableRel G.Adj]
-    (hno4 : ¬ HasFourCycle G) (hmin : ∀ v : V, 3 ≤ G.degree v) :
+    (hno4 : ¬ Has4Cycle G) (hmin : ∀ v : V, 3 ≤ G.degree v) :
     10 ≤ Fintype.card V := by
   have vertex_analysis : ∀ v₀ : V,
       (subNeighbors G Finset.univ v₀).card = G.degree v₀ ∧
@@ -516,7 +516,7 @@ theorem cFourFree_minDegree_three_card_ge_ten [Fintype V] [Nonempty V]
       (∀ z ∈ subNonNeighbors G Finset.univ v₀,
         2 ≤ degIn G (subNonNeighbors G Finset.univ v₀) z) := by
     intro v₀
-    rcases cFourFree_neighborhood_split hno4 (Finset.mem_univ v₀) with
+    rcases c4Free_neighborhood_split hno4 (Finset.mem_univ v₀) with
       ⟨hdisj, hunion, _, hcard, hN_edges, hcross, _⟩
     rw [Finset.card_univ] at hcard
     have hd_eq : (subNeighbors G Finset.univ v₀).card = G.degree v₀ :=
@@ -566,7 +566,7 @@ theorem cFourFree_minDegree_three_card_ge_ten [Fintype V] [Nonempty V]
       change degIn G (Finset.univ.erase v₀) z = G.degree z at heq
       rw [← hunion, degIn_disjoint_union G hdisj z] at heq
       have hle1 : degIn G (subNeighbors G Finset.univ v₀) z ≤ 1 :=
-        cFourFree_common_neighbors_outside_le_one hno4 Finset.univ v₀ hz_ne
+        c4Free_common_neighbors_outside_le_1 hno4 Finset.univ v₀ hz_ne
       have hge3 := hmin z
       linarith only [heq, hle1, hge3]
     rw [hd_eq] at hN_edges
@@ -584,7 +584,7 @@ theorem cFourFree_minDegree_three_card_ge_ten [Fintype V] [Nonempty V]
         by_contra hlt10
         have hn9 : Fintype.card V = 9 := by omega
         have hR4 : (subNonNeighbors G Finset.univ v₀).card = 4 := by omega
-        exact hno4 (hasFourCycle_of_card_four_min_degIn_two hR4 hR_min)
+        exact hno4 (has4Cycle_of_card_4_min_degIn_2 hR4 hR_min)
   · push Not at hex4
     have hall3 : ∀ v : V, G.degree v = 3 := fun v => by
       have a := hmin v; have b := hex4 v; omega
@@ -600,7 +600,7 @@ theorem cFourFree_minDegree_three_card_ge_ten [Fintype V] [Nonempty V]
       by_contra hlt10
       have hn8 : Fintype.card V = 8 := by omega
       have hR4 : (subNonNeighbors G Finset.univ v₀).card = 4 := by omega
-      exact hno4 (hasFourCycle_of_card_four_min_degIn_two hR4 hR_min)
+      exact hno4 (has4Cycle_of_card_4_min_degIn_2 hR4 hR_min)
 
 end InducedCounting
 
