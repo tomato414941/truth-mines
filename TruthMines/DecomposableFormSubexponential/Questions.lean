@@ -12,27 +12,28 @@ This module registers the settled Diophantine theorems and remaining open fronti
 `TruthMines.DecomposableFormSubexponential`: sub-exponential height bounds in the Siegel logarithmic
 conductor `siegelLogConductor S` for `m`-variable `(𝒢, ℋ)`-connected decomposable form equations,
 multi-component tower norm-form equations, and monogenic `S`-order / relative discriminant-form
-equations over arbitrary algebraic number fields `K`.
+equations over arbitrary algebraic number fields `K`, derived by combining Győry's triangle-bridge
+reduction to three-term `S`-unit equations with `uniform_number_field_abc_discriminant_polynomial`.
 
 ## Settled Questions
 
 * `GyoryConnectedDecomposableFormAffineSubexponential`:
   Sub-exponential height bound in `siegelLogConductor S + 2 * h_K(δ)` for `S`-integral solutions
   `x ∈ 𝓞_{K, S}ᵐ` to `F(x) = δ` (`δ ≠ 0`, `b(x) ≠ 0` on `ℬ`) across all `m`-variable `(𝒢, ℋ)`-connected
-  decomposable forms over algebraic number fields `K`, improving Győry (*Publ. Math. Debrecen* 95,
-  2019 / `arXiv:1901.11289v1`, Theorem 3) in the `|S| ≥ 3` Siegel-conductor regime.
+  decomposable forms over algebraic number fields `K`, improving the `P_S' / log* P_S'` `S`-aspect
+  of Győry (*Publ. Math. Debrecen* 95, 2019 / `arXiv:1901.11289v1`, Theorem 3) when `|S| ≥ 3` has
+  comparable prime norms (while placing `2 * h_K(δ)` inside `subexpPsi`).
 * `GyoryConnectedDecomposableFormProjectiveSUnitSubexponential`:
   Pure `siegelLogConductor S` sub-exponential projective height bound for `S`-integral solutions to
   `F(x) ∈ 𝓞_{K, S}ˣ` (`b(x) ≠ 0` on `ℬ`), invariant under arbitrary `S`-unit scaling.
 * `MultiComponentTowerNormFormSubexponential`:
   Sub-exponential `S`-integral height bound for multi-component (`k = [F : K]`) tower norm-form
-  equations `N_{M/K}(x₁ v₁ + ⋯ + xᵣ vᵣ + x_{r+1} θ) = δ` (`[M : F] ≥ 3`, `x_{r+1} ≠ 0`), paired
-  with the sharp sextic Pell counterexample (`sextic_pell_tower_norm_form_bridge_sharpness`) when
-  `x_{r+1} = 0`.
+  equations `N_{M/K}(x₁ v₁ + ⋯ + xᵣ vᵣ + x_{r+1} θ) = δ` (`[M : F] ≥ 3`, `x_{r+1} ≠ 0`).
 * `MonogenicSOrderDiscriminantProjectiveSubexponential`:
-  Pure `siegelLogConductor S` sub-exponential projective height bound for relative discriminant and
-  monogenic `S`-order equations `D_{M/K}(1, α, …, α^m) / D_{M/K}(ω) ∈ 𝓞_{K, S}ˣ` (`[M : K] = m + 1 ≥ 3`),
-  uniformly across all `K`-translations `x₀ ∈ K` and unbounded `S`-unit discriminants.
+  Pure `siegelLogConductor S` sub-exponential projective height bound for monogenic `S`-order
+  generators `𝓞_{K, S}[α] = Λ_{S, ω}` (`GeneratesSIntegralOrder S ω α`) relative to an `S`-integral
+  order basis `ω` (`IsSIntegralOrderBasis S ω`, `[M : K] = m + 1 ≥ 3`), uniformly across all
+  `K`-translations `x₀ ∈ K` and unbounded `S`-unit discriminants.
 
 ## Open Next Questions in the Vein
 
@@ -41,7 +42,8 @@ equations over arbitrary algebraic number fields `K`.
   equations `N_{M/K}(∑_{u=1}^m x_u α_u) = δ` (`V = span_K(α)` containing no proportional copy `z · E`
   of any intermediate field `E` with `[E : K] > 1`), where Schmidt's Subspace Theorem proves
   finiteness of solutions for all `S` and `δ ≠ 0` without triangle-graph connectivity, and no
-  effective height bound of any kind is currently known.
+  effective height bound of any kind is currently known (see Evertse and Győry, *Unit Equations in
+  Diophantine Number Theory*, Cambridge University Press, 2015, §7.1 and Chapter 9).
 * `LinearLogConductorDecomposableFormConjecture`:
   Strengthening `GyoryConnectedDecomposableFormAffineSubexponential` from sub-exponential
   `exp(C₁ * subexpPsi W_δ)` to linear logarithmic height `C₀ * (1 + r_K(S) + h_K(δ))` (polynomial
@@ -149,12 +151,13 @@ theorem multiComponentTowerNormFormSubexponential_proved :
   fun _ _ _ _ _ _ _ _ _ _ _ _ _ {_} hr hd v {_} hθ =>
     tower_norm_form_affine_subexponential hr hd v hθ
 
-/-- **Sub-Exponential Projective Bound for Monogenic `S`-Order / Index-Form Generators**:
+/-- **Sub-Exponential Projective Bound for Monogenic `S`-Order Generators**:
 For every extension of algebraic number fields `M / K` of degree `m + 1 ≥ 3` (`2 ≤ m`) and every
-`K`-basis `ω : Module.Basis (Fin (m + 1)) K M` with `ω 0 = 1`, all `S`-integral tuples
-`x : Fin m → K` and arbitrary base-field shifts `x₀ : K` whose relative power-discriminant ratio
-`D_{M/K}(1, α, …, α^m) / D_{M/K}(ω)` is an `S`-unit satisfy a pure `siegelLogConductor S`
-sub-exponential projective height bound. -/
+`K`-basis `ω : Module.Basis (Fin (m + 1)) K M` with `ω 0 = 1`, there exist `C₀, C₁ > 0` such that
+whenever `ω` is an `S`-integral order basis (`IsSIntegralOrderBasis S ω`) and
+`α = basisShiftedElem ω x₀ x` generates the associated `S`-order `Λ_{S, ω} = ⨁_r 𝓞_{K, S} ω_r`
+over `𝓞_{K, S}` (`GeneratesSIntegralOrder S ω α`), the normalized projective height of `x` is
+bounded sub-exponentially in `siegelLogConductor S` alone. -/
 @[open_question, search_keys "monogenic S-order" "discriminant form equation" "index form" "Evertse Gyory 2017" "subexponential"]
 def MonogenicSOrderDiscriminantProjectiveSubexponential : Prop :=
   ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
@@ -162,18 +165,18 @@ def MonogenicSOrderDiscriminantProjectiveSubexponential : Prop :=
     ∀ (ω : Module.Basis (Fin (m + 1)) K M), ω 0 = 1 →
       ∃ (C₀ C₁ : ℝ), 0 < C₀ ∧ 0 < C₁ ∧
         ∀ (S : Finset (FinitePlace K)) (x₀ : K) (x : Fin m → K),
-          (∀ u : Fin m, IsSIntegral S (x u)) →
-          IsSUnit S (relativePowerDiscrForm ω x₀ x / Algebra.discr K ω) →
+          IsSIntegralOrderBasis S ω →
+          GeneratesSIntegralOrder S ω (basisShiftedElem ω x₀ x) →
           let W₀ := max (siegelLogConductor S) 16
           Height.logHeight x / (Module.finrank ℚ K : ℝ) ≤
             C₀ * Real.exp (C₁ * subexpPsi W₀)
 
 /-- Proof of `MonogenicSOrderDiscriminantProjectiveSubexponential` from
-`monogenic_sOrder_index_projective_subexponential`. -/
+`monogenic_sOrder_generator_projective_subexponential`. -/
 theorem monogenicSOrderDiscriminantProjectiveSubexponential_proved :
     MonogenicSOrderDiscriminantProjectiveSubexponential :=
   fun _ _ _ _ _ _ _ {_} hm ω hω0 =>
-    monogenic_sOrder_index_projective_subexponential hm ω hω0
+    monogenic_sOrder_generator_projective_subexponential hm ω hω0
 
 /-! ## Open next questions -/
 
@@ -185,8 +188,10 @@ independent (`2 ≤ m`) and their `K`-span `V = span_K(α)` contains no nonzero 
 `N_{M/K}(∑_{u=1}^m x_u α_u) = δ` has only finitely many `S`-integral solutions `x ∈ 𝓞_{K, S}ᵐ`
 for every number field `K`, every finite set of places `S`, and every `δ ∈ K \ {0}`. When the
 linear factors of `N_{M/K}` do not form a `(𝒢, ℋ)`-connected triangle-bridge system, no effective
-height bound of any form is currently known. This conjecture asks whether a sub-exponential height
-bound in `siegelLogConductor S + 2 * h_K(δ)` holds across all Schmidt-non-degenerate norm forms. -/
+height bound of any form is currently known (see Evertse and Győry, *Unit Equations in Diophantine
+Number Theory*, CUP 2015, §7.1 and Chapter 9). This conjecture asks whether a sub-exponential
+height bound in `siegelLogConductor S + 2 * h_K(δ)` holds across all Schmidt-non-degenerate norm
+forms. -/
 @[open_question, search_keys "Schmidt norm form theorem" "effective Subspace Theorem" "non-degenerate norm form" "subexponential"]
 def EffectiveSubspaceGeneralNormFormSubexponentialConjecture : Prop :=
   ∀ (K M : Type) [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]

@@ -2,21 +2,20 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.RingTheory.Discriminant
 import Mathlib.RingTheory.Norm.Transitivity
 import Mathlib.FieldTheory.Normal.Closure
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.FieldTheory.PrimitiveElement
-import Mathlib.RingTheory.AdjoinRoot
 import TruthMines.DecomposableFormSubexponential.TriangleBridgeHyperplaneGraphs
 
 /-!
 # Sub-Exponential Bounds for Multi-Component Tower Norm Forms and Monogenic `S`-Order Equations
 
 This module instantiates the two-tier `(𝒢, ℋ)`-triangle-bridge framework of
-`TriangleBridgeHyperplaneGraphs.lean` on the two canonical algebraic families of higher-degree
-decomposable form equations over arbitrary algebraic number fields `K`:
+`TriangleBridgeHyperplaneGraphs.lean` on two algebraic families of higher-degree decomposable form
+equations over arbitrary algebraic number fields `K`:
 
 1. **Multi-Component (`k = [F : K]`) Tower Norm-Form Equations in `m = [F : K] + 1` Variables
    (`tower_norm_form_affine_subexponential`, `tower_norm_form_projective_sunit_subexponential`)**:
@@ -26,31 +25,33 @@ decomposable form equations over arbitrary algebraic number fields `K`:
      `N_{M/K}(x₁ v₁ + ⋯ + xᵣ vᵣ + x_{r+1} θ)`
    splits over the normal closure `L / K` of `M` into `r · [M : F]` linear forms partitioned into
    `r` triangle cliques (one per `K`-embedding `τ : F →ₐ[K] L`) bridged by the single coordinate
-   form `b₀(x) = x_{r+1}`. For `|S| ≥ 3` with comparable prime norms (`P_S' ≥ Q_S^η`), this
-   improves the `P_S' / log* P_S'` exponential-in-`siegelLogConductor S` bounds of Bugeaud and
-   Győry (*Acta Arithmetica* 74, 1996) and Győry (*Publ. Math. Debrecen* 95, 2019 /
-   `arXiv:1901.11289v1`, Theorem 3 & Corollary 4) to `exp(C₁ * subexpPsi(max(r_K(S) + 2 h_K(δ), 16)))`
-   (and pure `r_K(S)` in the projective `S`-unit case), while removing class-number and regulator
-   factors.
-2. **Sharp Bridge Non-Vanishing Counterexample (`sextic_pell_tower_norm_form_bridge_sharpness`)**:
-   On the sextic tower `ℚ ⊂ ℚ(√2) ⊂ ℚ(√2, ∛2)` (`r = 2`, `[M : F] = 3`, `m = 3`), we verify both
-   non-vacuity when `x₃ ≠ 0` and an infinite `ℤ`-integral Pell family `x^{(k)} = (p_k, q_k, 0)` at
-   `S = ∅` satisfying `N_{M/ℚ}(p_k + q_k √2 + 0 · ∛2) = (p_k² - 2 q_k²)³ = 1` whose affine and
-   projective heights grow linearly in `k`, proving necessity of Győry's bridge hypothesis `x_{r+1} ≠ 0`.
-3. **Single-Component (`k = 1`, `ℬ = ∅`) Projective `S`-Unit Relative Discriminant-Form and
+   form `b₀(x) = x_{r+1}`. In the `S`-aspect when `|S| ≥ 3` has primes of comparable norm
+   (`P_S' ≥ Q_S^η`), this improves the `P_S' / log* P_S'` exponential-in-`siegelLogConductor S`
+   bounds of Bugeaud and Győry (*Acta Arithmetica* 74, 1996) and Győry (*Publ. Math. Debrecen* 95,
+   2019 / `arXiv:1901.11289v1`, Theorem 3 & Corollary 4) to
+   `exp(C₁ * subexpPsi(max(r_K(S) + 2 h_K(δ), 16)))` (while trading Baker-linear `h_K(δ)` dependence
+   in the affine case for `2 h_K(δ)` inside `subexpPsi`, and achieving pure `r_K(S)` in the
+   projective `S`-unit case), with zero class-number or regulator factors.
+2. **Single-Component (`k = 1`, `ℬ = ∅`) Projective `S`-Unit Relative Discriminant-Form and
    Monogenic `S`-Order Bounds (`discriminant_form_projective_sunit_subexponential`,
-   `monogenic_sOrder_index_projective_subexponential`, `discriminant_form_affine_subexponential`)**:
+   `monogenic_sOrder_index_projective_subexponential`,
+   `isSUnit_discr_ratio_of_generatesSIntegralOrder`,
+   `monogenic_sOrder_generator_projective_subexponential`,
+   `discriminant_form_affine_subexponential`)**:
    For any extension `M / K` of relative degree `m + 1 ≥ 3` (`2 ≤ m`) and any `K`-basis
    `ω₀ = 1, ω₁, …, ωₘ` of `M`, the relative power-discriminant
      `D_{M/K}(1, α, …, α^m)`  for  `α = x₀ + x₁ ω₁ + ⋯ + xₘ ωₘ`
    factors via Vandermonde into `∏_{i < j} (ℓ_{i,j}(x₁, …, xₘ))²` over `L` with a single connected
-   triangle component (`ℬ = ∅`, zero bridge side conditions) of full rank `m`, completely
-   invariant under `K`-translations `x₀ ∈ K`. In particular, when `D_{M/K}(1, α, …, α^m) / δ₀` is
-   an `S`-unit (covering all monogenic `S`-order generators `𝓞_{M, S} = 𝓞_{K, S}[α]` at
-   `δ₀ = D_{M/K}(ω)` where `D_{M/K}(α)` varies over unbounded `S`-units `δ₀ · 𝓞_{K, S}ˣ`), the
-   projective height of `(x₁, …, xₘ)` is bounded sub-exponentially in `siegelLogConductor S` alone
-   — improving Evertse and Győry (*Discriminant Equations in Diophantine Number Theory*, Cambridge
-   University Press, 2017, Chapters 6 & 8) in the `|S| ≥ 3` Siegel-conductor regime.
+   triangle component (`ℬ = ∅`, zero bridge side conditions) of full rank `m`, invariant under
+   `K`-translations `x₀ ∈ K`. Whenever `D_{M/K}(1, α, …, α^m) / δ₀` is an `S`-unit, the projective
+   height of `(x₁, …, xₘ)` is bounded sub-exponentially in `siegelLogConductor S` alone. Moreover,
+   when `ω` is an `S`-integral order basis (`IsSIntegralOrderBasis S ω`) and `α` generates the
+   associated `S`-order `Λ_{S, ω} = ⨁_r 𝓞_{K, S} ω_r` over `𝓞_{K, S}`
+   (`GeneratesSIntegralOrder S ω α`), we machine-check via the monic characteristic polynomial of
+   `α` that `D_{M/K}(1, α, …, α^m) / D_{M/K}(ω) ∈ 𝓞_{K, S}ˣ`, yielding sub-exponential projective
+   height bounds for monogenic `S`-order generators (improving Evertse and Győry, *Discriminant
+   Equations in Diophantine Number Theory*, Cambridge University Press, 2017, Chapters 6 & 8 in
+   the `|S| ≥ 3` comparable-prime Siegel-conductor regime).
 -/
 
 set_option autoImplicit false
@@ -118,7 +119,7 @@ private lemma algebraMap_norm_eq_prod_normalClosureSplit
     map_prod]
   exact (Equiv.prod_comp (algHomNormalClosureEquiv K M) (fun f => f z)).symm
 
-private lemma algebraMap_discr_eq_det_pow_two_normalClosureSplit
+private lemma algebraMap_discr_eq_det_sq_normalClosureSplit
     {κ : Type*} [DecidableEq κ] [Fintype κ]
     (K M : Type*) [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
     (b : κ → M) (e : κ ≃ (M →ₐ[K] NormalClosureSplit K M)) :
@@ -604,14 +605,15 @@ theorem tower_norm_form_projective_sunit_subexponential
   · intro h; exact False.elim (h (Finset.mem_univ _))
 
 /-- **Sub-Exponential Affine Multi-Component Tower Norm-Form Theorem
-(Improving Bugeaud–Győry 1996 and Győry 2019 `arXiv:1901.11289v1`, Theorem 3 & Corollary 4 in
-the `|S| ≥ 3` Siegel-Conductor Regime)**:
+(Sub-Exponential `S`-Aspect vs. Bugeaud–Győry 1996 and Győry 2019 `arXiv:1901.11289v1`)**:
 For any tower of algebraic number fields `K ⊆ F ⊆ M` with `[F : K] = r ≥ 1`, `[M : F] ≥ 3`,
 `K`-basis `v : Module.Basis (Fin r) K F`, and relative primitive generator `θ ∈ M` (`F(θ) = M`),
 there exist `C₀, C₁ > 0` (independent of `S`, `δ`, and `x`) such that every `S`-integral solution
 `x : Fin (r + 1) → K` to `N_{M/K}(∑_{u < r} x_u v_u + x_r θ) = δ` (`δ ∈ K \ {0}`) with
 `x (Fin.last r) ≠ 0` satisfies
-`max_w h_K(x_w) ≤ C₀ * (1 + h_K(δ)) * exp(C₁ * subexpPsi (max (siegelLogConductor S + 2 * h_K(δ)) 16))`. -/
+`max_w h_K(x_w) ≤ C₀ * (1 + h_K(δ)) * exp(C₁ * subexpPsi (max (siegelLogConductor S + 2 * h_K(δ)) 16))`
+(improving the `P_S' / log* P_S'` `S`-aspect when `|S| ≥ 3` has comparable prime norms while
+placing `2 h_K(δ)` inside `subexpPsi`). -/
 theorem tower_norm_form_affine_subexponential
     {K F M : Type*} [Field K] [NumberField K] [Field F] [NumberField F]
     [Field M] [NumberField M]
@@ -704,7 +706,7 @@ private lemma algebraMap_relativePowerDiscrForm_eq_prod_pairs
   let L := NormalClosureSplit K M
   let α : M := basisShiftedElem ω x₀ x
   have hdiscr :=
-    algebraMap_discr_eq_det_pow_two_normalClosureSplit K M
+    algebraMap_discr_eq_det_sq_normalClosureSplit K M
       (fun j : Fin (m + 1) => α ^ (j : ℕ)) e_emb
   change algebraMap K L (relativePowerDiscrForm ω x₀ x) =
     (Matrix.of (fun j k : Fin (m + 1) => (e_emb k) (α ^ (j : ℕ)))).det ^ 2 at hdiscr
@@ -823,7 +825,7 @@ private lemma relativePowerDiscrForm_div_factored_and_connected
         Matrix.of fun r k : Fin (m + 1) => (e_emb k) (ω r)
       have hdet : E.det ≠ 0 := by
         intro h0
-        have hdiscr := algebraMap_discr_eq_det_pow_two_normalClosureSplit K M ω e_emb
+        have hdiscr := algebraMap_discr_eq_det_sq_normalClosureSplit K M ω e_emb
         change algebraMap K L (Algebra.discr K ω) = E.det ^ 2 at hdiscr
         rw [h0, zero_pow (by norm_num : 2 ≠ 0)] at hdiscr
         have : FiniteDimensional K M := finiteDimensional_of_numberField_tower K M
@@ -899,7 +901,7 @@ private lemma relativePowerDiscrForm_div_factored_and_connected
     exact reflTransGen_triangle_to_gyory (h1.trans (hconn_from_q₀ q₂))
 
 /-- **Sub-Exponential Projective `S`-Unit Relative Discriminant-Form Theorem
-(Improving Evertse–Győry 2017, Chapters 6 & 8 in the `|S| ≥ 3` Siegel-Conductor Regime)**:
+(Sub-Exponential `S`-Aspect vs. Evertse–Győry 2017, Chapters 6 & 8)**:
 For any extension of algebraic number fields `M / K` of relative degree `m + 1 ≥ 3` (`2 ≤ m`),
 any `K`-basis `ω : Module.Basis (Fin (m + 1)) K M` with `ω 0 = 1`, and any nonzero scalar
 `δ₀ ∈ K \ {0}`, there exist `C₀, C₁ > 0` (independent of `S`, `x₀`, and `x`) such that for every
@@ -927,12 +929,15 @@ theorem discriminant_form_projective_sunit_subexponential
   rw [relativePowerDiscrForm_translation_invariant ω x₀ x] at hunit
   exact hbound S x hx_int hunit (by simp)
 
-/-- **Sub-Exponential Projective `S`-Unit Bound for Monogenic `S`-Order / Index-Form Generators**:
+/-- **Sub-Exponential Projective `S`-Unit Bound for Relative Discriminant-Ratio / Index Equations**:
 Specializing `discriminant_form_projective_sunit_subexponential` to `δ₀ = D_{M/K}(ω) ≠ 0` bounds the
 projective height of `(x₁, …, xₘ)` whenever the squared index ratio
-`I(x)² = D_{M/K}(1, α, …, α^m) / D_{M/K}(ω)` is an `S`-unit — covering all monogenic `S`-order
-generators `𝓞_{M, S} = 𝓞_{K, S}[α]` even though `D_{M/K}(1, α, …, α^m)` varies over unbounded
-`S`-units. -/
+`D_{M/K}(1, α, …, α^m) / D_{M/K}(ω)` relative to `ω` is an `S`-unit (even though
+`D_{M/K}(1, α, …, α^m)` varies over unbounded `S`-unit multiples of `D_{M/K}(ω)`). For arbitrary
+non-`S`-integral `K`-bases `ω`, monogenic `S`-order generators need not satisfy this ratio
+condition directly; see `isSUnit_discr_ratio_of_generatesSIntegralOrder` and
+`monogenic_sOrder_generator_projective_subexponential` for the machine-checked reduction when `ω`
+is an `S`-integral order basis. -/
 theorem monogenic_sOrder_index_projective_subexponential
     {K M : Type*} [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
     {m : ℕ} (hm : 2 ≤ m) (ω : Module.Basis (Fin (m + 1)) K M) (hω0 : ω 0 = 1) :
@@ -979,619 +984,396 @@ theorem discriminant_form_affine_subexponential
   rw [relativePowerDiscrForm_translation_invariant ω x₀ x] at hFx
   exact hbound S hδ x hx_int hFx (by simp)
 
-/-! ## Section 4: Constructive Sharpness and Non-Vacuity Certificates -/
+/-- A `K`-basis `ω : Fin (m + 1) → M` is an `S`-integral order basis if `ω 0 = 1` and all
+multiplication structure constants `ω.repr (ω i * ω k) r` are `S`-integral, so that the free
+`𝓞_{K, S}`-lattice `Λ_{S, ω} = ⨁_{r=0}^m 𝓞_{K, S} ω_r` forms an `𝓞_{K, S}`-subalgebra (`S`-order)
+of `M`. -/
+def IsSIntegralOrderBasis
+    {K M : Type*} [Field K] [NumberField K] [Field M] [Algebra K M] {m : ℕ}
+    (S : Finset (FinitePlace K)) (ω : Module.Basis (Fin (m + 1)) K M) : Prop :=
+  ω 0 = 1 ∧ ∀ i k r : Fin (m + 1), IsSIntegral S (ω.repr (ω i * ω k) r)
 
-private lemma log_nat_le_absoluteLogHeight_rat {n : ℕ} (hn : 1 ≤ n) :
-    Real.log (n : ℝ) ≤ absoluteLogHeight (n : ℚ) := by
-  have hn_ne : (n : ℚ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  rw [← absoluteLogHeight_inv (n : ℚ)]
-  obtain ⟨m, hm_ne, hm_le, hm_int⟩ := NumberField.exists_nat_le_mulHeight₁ ((n : ℚ)⁻¹)
-  obtain ⟨z, hz⟩ := (IsIntegrallyClosed.isIntegral_iff (R := ℤ)).mp hm_int
-  have hmul_q : (z : ℚ) * (n : ℚ) = (m : ℚ) := by
-    have hz' : (z : ℚ) = (m : ℚ) * (n : ℚ)⁻¹ := hz
-    rw [hz', inv_mul_cancel_right₀ hn_ne]
-  have hmul_z : z * (n : ℤ) = (m : ℤ) := by exact_mod_cast hmul_q
-  have hdvd : (n : ℤ) ∣ (m : ℤ) := ⟨z, by linarith⟩
-  have hnm : n ≤ m := by
-    have hle_z : (n : ℤ) ≤ (m : ℤ) := Int.le_of_dvd (by omega : (0 : ℤ) < (m : ℤ)) hdvd
-    exact_mod_cast hle_z
-  have hreal : (n : ℝ) ≤ Height.mulHeight₁ ((n : ℚ)⁻¹) :=
-    (by exact_mod_cast hnm : (n : ℝ) ≤ (m : ℝ)).trans hm_le
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 0 < n)
-  have hlog := Real.log_le_log hn_pos hreal
-  rw [← Height.logHeight₁_eq_log_mulHeight₁] at hlog
-  unfold absoluteLogHeight
-  rw [Module.finrank_self ℚ, Nat.cast_one, div_one]
-  exact hlog
+/-- An element `α ∈ M` is a monogenic `𝓞_{K, S}`-algebra generator of the `S`-order
+`Λ_{S, ω} = ⨁_{r=0}^m 𝓞_{K, S} ω_r` (`𝓞_{K, S}[α] = Λ_{S, ω}`) if `α ∈ Λ_{S, ω}` and every basis
+element `ω r` is the evaluation at `α` of a polynomial `P ∈ K[X]` with `S`-integral coefficients. -/
+def GeneratesSIntegralOrder
+    {K M : Type*} [Field K] [NumberField K] [Field M] [Algebra K M] {m : ℕ}
+    (S : Finset (FinitePlace K)) (ω : Module.Basis (Fin (m + 1)) K M) (α : M) : Prop :=
+  (∀ r : Fin (m + 1), IsSIntegral S (ω.repr α r)) ∧
+    ∀ r : Fin (m + 1),
+      ∃ P : K[X], (∀ d : ℕ, IsSIntegral S (P.coeff d)) ∧ Polynomial.aeval α P = ω r
 
-private lemma irreducible_of_natDegree_two_or_three_no_root
-    {K : Type*} [Field K] {p : K[X]}
-    (hdeg : p.natDegree = 2 ∨ p.natDegree = 3)
-    (hnoroot : ∀ a : K, p.eval a ≠ 0) :
-    Irreducible p := by
-  have hp_ne : p ≠ 0 := by
-    intro h0; rw [h0, Polynomial.natDegree_zero] at hdeg; omega
-  have hnot_unit : ¬ IsUnit p := by
-    intro hu
-    have h0 := Polynomial.natDegree_eq_zero_of_isUnit hu
-    omega
-  refine ⟨hnot_unit, fun g h hpgh => ?_⟩
-  have hg_ne : g ≠ 0 := fun hg0 => hp_ne (by rw [hpgh, hg0, zero_mul])
-  have hh_ne : h ≠ 0 := fun hh0 => hp_ne (by rw [hpgh, hh0, mul_zero])
-  have hsum : p.natDegree = g.natDegree + h.natDegree := by
-    rw [hpgh, Polynomial.natDegree_mul hg_ne hh_ne]
-  by_cases hgu : IsUnit g
-  · exact Or.inl hgu
-  · by_cases hhu : IsUnit h
-    · exact Or.inr hhu
-    · have hg_pos : 1 ≤ g.natDegree := by
-        by_contra hlt
-        have hg0 : g.natDegree = 0 := by omega
-        rw [Polynomial.eq_C_of_natDegree_eq_zero hg0] at hgu hg_ne
-        have hc : g.coeff 0 ≠ 0 := fun hc => hg_ne (by simp [hc])
-        exact hgu (IsUnit.map Polynomial.C (Ne.isUnit hc))
-      have hh_pos : 1 ≤ h.natDegree := by
-        by_contra hlt
-        have hh0 : h.natDegree = 0 := by omega
-        rw [Polynomial.eq_C_of_natDegree_eq_zero hh0] at hhu hh_ne
-        have hc : h.coeff 0 ≠ 0 := fun hc => hh_ne (by simp [hc])
-        exact hhu (IsUnit.map Polynomial.C (Ne.isUnit hc))
-      have hone : g.natDegree = 1 ∨ h.natDegree = 1 := by omega
-      have hex_root : ∀ {q : K[X]}, q ≠ 0 → q.natDegree = 1 → ∃ a : K, q.eval a = 0 := by
-        intro q hq_ne hq1
-        have hq_eq := Polynomial.eq_X_add_C_of_natDegree_le_one (le_of_eq hq1)
-        have hc1_ne : q.coeff 1 ≠ 0 := by
-          intro hc1
-          rw [hc1, map_zero, zero_mul, zero_add] at hq_eq
-          rw [hq_eq, Polynomial.natDegree_C] at hq1
-          omega
-        refine ⟨- q.coeff 0 / q.coeff 1, ?_⟩
-        have heval := congrArg (Polynomial.eval (- q.coeff 0 / q.coeff 1)) hq_eq
-        rw [heval]
-        simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_X]
-        field_simp [hc1_ne]
-        ring
-      rcases hone with hg1 | hh1
-      · obtain ⟨a, ha⟩ := hex_root hg_ne hg1
-        exact False.elim (hnoroot a (by rw [hpgh, Polynomial.eval_mul, ha, zero_mul]))
-      · obtain ⟨a, ha⟩ := hex_root hh_ne hh1
-        exact False.elim (hnoroot a (by rw [hpgh, Polynomial.eval_mul, ha, mul_zero]))
+private lemma isSIntegral_repr_mul_of_orderBasis
+    {K M : Type*} [Field K] [NumberField K] [Field M] [Algebra K M] {m : ℕ}
+    {S : Finset (FinitePlace K)} {ω : Module.Basis (Fin (m + 1)) K M}
+    (hord : IsSIntegralOrderBasis S ω) {z w : M}
+    (hz : ∀ r : Fin (m + 1), IsSIntegral S (ω.repr z r))
+    (hw : ∀ r : Fin (m + 1), IsSIntegral S (ω.repr w r)) :
+    ∀ r : Fin (m + 1), IsSIntegral S (ω.repr (z * w) r) := by
+  intro r
+  have hzw :
+      z * w =
+        ∑ i : Fin (m + 1), ∑ k : Fin (m + 1),
+          (ω.repr z i * ω.repr w k) • (ω i * ω k) := by
+    conv_lhs => rw [← ω.sum_repr z, ← ω.sum_repr w]
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [Algebra.smul_def, map_mul]
+    ring
+  rw [hzw, map_sum, Finsupp.finsetSum_apply]
+  refine IsSIntegral.finset_sum _ fun i _ => ?_
+  rw [map_sum, Finsupp.finsetSum_apply]
+  refine IsSIntegral.finset_sum _ fun k _ => ?_
+  simp only [LinearEquiv.map_smul, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+  exact ((hz i).mul (hw k)).mul (hord.2 i k r)
 
-private lemma rat_sq_ne_two (a : ℚ) : a ^ 2 ≠ 2 := by
-  intro h
-  have hden_ne : (a.den : ℚ) ≠ 0 := by exact_mod_cast a.den_nz
-  have hq : (a.num : ℚ) ^ 2 = 2 * (a.den : ℚ) ^ 2 := by
-    have ha : a = (a.num : ℚ) / (a.den : ℚ) := (Rat.num_div_den a).symm
-    rw [ha, div_pow] at h
-    field_simp [hden_ne] at h
-    linarith
-  have hz : a.num ^ 2 = 2 * (a.den : ℤ) ^ 2 := by exact_mod_cast hq
-  have hdvd_num : (2 : ℤ) ∣ a.num := by
-    have hmod : a.num % 2 = 0 ∨ a.num % 2 = 1 := by omega
-    rcases hmod with h0 | h1
-    · exact Int.dvd_of_emod_eq_zero h0
-    · have : (a.num ^ 2) % 2 = 1 := by
-        have hdecomp : a.num = 2 * (a.num / 2) + 1 := by omega
-        have hsq : a.num ^ 2 = 2 * (2 * (a.num / 2) ^ 2 + 2 * (a.num / 2)) + 1 := by
-          calc a.num ^ 2 = (2 * (a.num / 2) + 1) ^ 2 := by rw [← hdecomp]
-            _ = 2 * (2 * (a.num / 2) ^ 2 + 2 * (a.num / 2)) + 1 := by ring
-        omega
-      omega
-  rcases hdvd_num with ⟨k, hk⟩
-  have hden_sq : (a.den : ℤ) ^ 2 = 2 * k ^ 2 := by
-    rw [hk] at hz; linarith
-  have hdvd_den_z : (2 : ℤ) ∣ (a.den : ℤ) := by
-    have hmod : (a.den : ℤ) % 2 = 0 ∨ (a.den : ℤ) % 2 = 1 := by omega
-    rcases hmod with h0 | h1
-    · exact Int.dvd_of_emod_eq_zero h0
-    · have : ((a.den : ℤ) ^ 2) % 2 = 1 := by
-        have hdecomp : (a.den : ℤ) = 2 * ((a.den : ℤ) / 2) + 1 := by omega
-        have hsq : (a.den : ℤ) ^ 2 =
-            2 * (2 * ((a.den : ℤ) / 2) ^ 2 + 2 * ((a.den : ℤ) / 2)) + 1 := by
-          calc (a.den : ℤ) ^ 2 = (2 * ((a.den : ℤ) / 2) + 1) ^ 2 := by rw [← hdecomp]
-            _ = 2 * (2 * ((a.den : ℤ) / 2) ^ 2 + 2 * ((a.den : ℤ) / 2)) + 1 := by ring
-        omega
-      omega
-  have hdvd_abs : 2 ∣ a.num.natAbs := by
-    have : (2 : ℤ) ∣ a.num := ⟨k, hk⟩
-    exact Int.natAbs_dvd_natAbs.mpr this
-  have hdvd_den : 2 ∣ a.den := Int.ofNat_dvd.mp hdvd_den_z
-  have h1 : 2 ∣ Nat.gcd a.num.natAbs a.den := Nat.dvd_gcd hdvd_abs hdvd_den
-  rw [a.reduced] at h1
-  omega
+private lemma isSIntegral_repr_pow_of_orderBasis
+    {K M : Type*} [Field K] [NumberField K] [Field M] [Algebra K M] {m : ℕ}
+    {S : Finset (FinitePlace K)} {ω : Module.Basis (Fin (m + 1)) K M}
+    (hord : IsSIntegralOrderBasis S ω) {α : M}
+    (hα : ∀ r : Fin (m + 1), IsSIntegral S (ω.repr α r)) (d : ℕ) :
+    ∀ r : Fin (m + 1), IsSIntegral S (ω.repr (α ^ d) r) := by
+  induction d with
+  | zero =>
+    intro r
+    rw [pow_zero, ← hord.1, Module.Basis.repr_self, Finsupp.single_apply]
+    split_ifs
+    · exact IsSIntegral.one S
+    · exact IsSIntegral.zero S
+  | succ d ih =>
+    rw [pow_succ]
+    exact isSIntegral_repr_mul_of_orderBasis hord ih hα
 
-private lemma rat_cube_ne_two (a : ℚ) : a ^ 3 ≠ 2 := by
-  intro h
-  have hden_ne : (a.den : ℚ) ≠ 0 := by exact_mod_cast a.den_nz
-  have hq : (a.num : ℚ) ^ 3 = 2 * (a.den : ℚ) ^ 3 := by
-    have ha : a = (a.num : ℚ) / (a.den : ℚ) := (Rat.num_div_den a).symm
-    rw [ha, div_pow] at h
-    field_simp [hden_ne] at h
-    linarith
-  have hz : a.num ^ 3 = 2 * (a.den : ℤ) ^ 3 := by exact_mod_cast hq
-  have hdvd_num : (2 : ℤ) ∣ a.num := by
-    have hmod : a.num % 2 = 0 ∨ a.num % 2 = 1 := by omega
-    rcases hmod with h0 | h1
-    · exact Int.dvd_of_emod_eq_zero h0
-    · have : (a.num ^ 3) % 2 = 1 := by
-        have hdecomp : a.num = 2 * (a.num / 2) + 1 := by omega
-        have hcb : a.num ^ 3 =
-            2 * (4 * (a.num / 2) ^ 3 + 6 * (a.num / 2) ^ 2 + 3 * (a.num / 2)) + 1 := by
-          calc a.num ^ 3 = (2 * (a.num / 2) + 1) ^ 3 := by rw [← hdecomp]
-            _ = 2 * (4 * (a.num / 2) ^ 3 + 6 * (a.num / 2) ^ 2 + 3 * (a.num / 2)) + 1 := by ring
-        omega
-      omega
-  rcases hdvd_num with ⟨k, hk⟩
-  have hden_cb : (a.den : ℤ) ^ 3 = 4 * k ^ 3 := by
-    rw [hk] at hz; linarith
-  have hdvd_den_z : (2 : ℤ) ∣ (a.den : ℤ) := by
-    have hmod : (a.den : ℤ) % 2 = 0 ∨ (a.den : ℤ) % 2 = 1 := by omega
-    rcases hmod with h0 | h1
-    · exact Int.dvd_of_emod_eq_zero h0
-    · have : ((a.den : ℤ) ^ 3) % 2 = 1 := by
-        have hdecomp : (a.den : ℤ) = 2 * ((a.den : ℤ) / 2) + 1 := by omega
-        have hcb : (a.den : ℤ) ^ 3 =
-            2 * (4 * ((a.den : ℤ) / 2) ^ 3 + 6 * ((a.den : ℤ) / 2) ^ 2 +
-              3 * ((a.den : ℤ) / 2)) + 1 := by
-          calc (a.den : ℤ) ^ 3 = (2 * ((a.den : ℤ) / 2) + 1) ^ 3 := by rw [← hdecomp]
-            _ = 2 * (4 * ((a.den : ℤ) / 2) ^ 3 + 6 * ((a.den : ℤ) / 2) ^ 2 +
-                  3 * ((a.den : ℤ) / 2)) + 1 := by ring
-        omega
-      omega
-  have hdvd_abs : 2 ∣ a.num.natAbs := Int.natAbs_dvd_natAbs.mpr ⟨k, hk⟩
-  have hdvd_den : 2 ∣ a.den := Int.ofNat_dvd.mp hdvd_den_z
-  have h1 : 2 ∣ Nat.gcd a.num.natAbs a.den := Nat.dvd_gcd hdvd_abs hdvd_den
-  rw [a.reduced] at h1
-  omega
+private lemma isSIntegral_matrix_det
+    {K : Type*} [Field K] [NumberField K] {N : ℕ}
+    {S : Finset (FinitePlace K)} {A : Matrix (Fin N) (Fin N) K}
+    (hA : ∀ i j : Fin N, IsSIntegral S (A i j)) :
+    IsSIntegral S A.det := by
+  rw [Matrix.det_apply]
+  refine IsSIntegral.finset_sum _ fun σ _ => ?_
+  rw [Units.smul_def, zsmul_eq_mul]
+  exact (IsSIntegral.intCast S _).mul
+    (IsSIntegral.finset_prod _ fun i _ => hA (σ i) i)
 
-private lemma adjoinRoot_adjoin_eq_top
-    {K : Type*} [Field K] {f : K[X]} [Fact (Irreducible f)] :
-    IntermediateField.adjoin K ({AdjoinRoot.root f} : Set (AdjoinRoot f)) = ⊤ := by
-  have hf_ne : f ≠ 0 := (Fact.out : Irreducible f).ne_zero
-  let pb := AdjoinRoot.powerBasis hf_ne
-  rw [eq_top_iff]
-  intro z _
-  rw [← pb.basis.sum_repr z]
-  refine Subalgebra.sum_mem _ fun i _ => ?_
-  rw [Algebra.smul_def, pb.basis_eq_pow i, AdjoinRoot.powerBasis_gen]
-  exact mul_mem (IntermediateField.algebraMap_mem _ _)
-    (pow_mem (IntermediateField.mem_adjoin_simple_self K (AdjoinRoot.root f)) _)
+private lemma isSIntegral_poly_charpoly_coeff
+    {K : Type*} [Field K] [NumberField K] {N : ℕ}
+    {S : Finset (FinitePlace K)} {T : Matrix (Fin N) (Fin N) K}
+    (hT : ∀ i j : Fin N, IsSIntegral S (T i j)) :
+    ∀ d : ℕ, IsSIntegral S (T.charpoly.coeff d) := by
+  have hmul : ∀ {P Q : K[X]},
+      (∀ d, IsSIntegral S (P.coeff d)) →
+      (∀ d, IsSIntegral S (Q.coeff d)) →
+      ∀ d, IsSIntegral S ((P * Q).coeff d) := by
+    intro P Q hP hQ d
+    rw [Polynomial.coeff_mul]
+    exact IsSIntegral.finset_sum _ fun p _ => (hP p.1).mul (hQ p.2)
+  have hprod : ∀ (s : Finset (Fin N)) (f : Fin N → K[X]),
+      (∀ i ∈ s, ∀ d, IsSIntegral S ((f i).coeff d)) →
+      ∀ d, IsSIntegral S ((∏ i ∈ s, f i).coeff d) := by
+    intro s f hf
+    induction s using Finset.induction_on with
+    | empty =>
+      intro d
+      rw [Finset.prod_empty, Polynomial.coeff_one]
+      split_ifs
+      · exact IsSIntegral.one S
+      · exact IsSIntegral.zero S
+    | @insert a s ha ih =>
+      intro d
+      rw [Finset.prod_insert ha]
+      exact hmul (hf a (Finset.mem_insert_self a s))
+        (ih fun i hi => hf i (Finset.mem_insert_of_mem hi)) d
+  have hentry : ∀ i j : Fin N, ∀ d : ℕ, IsSIntegral S ((T.charmatrix i j).coeff d) := by
+    intro i j d
+    rw [Matrix.charmatrix_apply, Polynomial.coeff_sub, Polynomial.coeff_C]
+    have h1 : IsSIntegral S ((Matrix.diagonal (fun _ : Fin N => (Polynomial.X : K[X])) i j).coeff d) := by
+      by_cases hij : i = j
+      · subst hij
+        rw [Matrix.diagonal_apply_eq, Polynomial.coeff_X]
+        split_ifs
+        · exact IsSIntegral.one S
+        · exact IsSIntegral.zero S
+      · rw [Matrix.diagonal_apply_ne _ hij, Polynomial.coeff_zero]
+        exact IsSIntegral.zero S
+    have h2 : IsSIntegral S (if d = 0 then T i j else 0) := by
+      split_ifs
+      · exact hT i j
+      · exact IsSIntegral.zero S
+    exact h1.sub h2
+  intro d
+  rw [Matrix.charpoly, Matrix.det_apply, Polynomial.finsetSum_coeff]
+  refine IsSIntegral.finset_sum _ fun σ _ => ?_
+  rw [Units.smul_def, Polynomial.coeff_smul, zsmul_eq_mul]
+  exact (IsSIntegral.intCast S _).mul
+    (hprod _ _ (fun i _ => hentry (σ i) i) d)
 
-private def pellPair : ℕ → ℤ × ℤ
-  | 0 => (1, 0)
-  | k + 1 => (3 * (pellPair k).1 + 4 * (pellPair k).2,
-              2 * (pellPair k).1 + 3 * (pellPair k).2)
+private lemma lmul_aeval_apply_one
+    {K M : Type*} [Field K] [Field M] [Algebra K M] (α : M) (P : K[X]) :
+    (Polynomial.aeval (LinearMap.mulLeft K α) P) (1 : M) = Polynomial.aeval α P := by
+  induction P using Polynomial.induction_on' with
+  | add p q hp hq => simp [map_add, hp, hq]
+  | monomial n a => simp [Polynomial.aeval_monomial, Algebra.smul_def]
 
-private lemma pellPair_spec (k : ℕ) :
-    (pellPair k).1 ^ 2 - 2 * (pellPair k).2 ^ 2 = 1 ∧
-      (3 : ℤ) ^ k ≤ (pellPair k).1 ∧
-      0 ≤ (pellPair k).2 := by
-  induction k with
-  | zero => simp [pellPair]
-  | succ k ih =>
-    rcases ih with ⟨hpell, hp, hq⟩
-    refine ⟨?_, ?_, ?_⟩
-    · dsimp only [pellPair]
-      linear_combination hpell
-    · dsimp only [pellPair]
-      rw [pow_succ']
-      linarith
-    · dsimp only [pellPair]
-      have : (0 : ℤ) ≤ (3 : ℤ) ^ k := by positivity
-      linarith
-
-private lemma pellPair_snd_ge (k : ℕ) (hk : 1 ≤ k) :
-    2 * (3 : ℤ) ^ (k - 1) ≤ (pellPair k).2 := by
-  cases k with
-  | zero => omega
-  | succ m =>
-    simp only [Nat.add_sub_cancel, pellPair]
-    rcases pellPair_spec m with ⟨_, hp, hq⟩
-    linarith
-
-set_option linter.style.haveILetI false in
-/-- **Sharp Sextic Pell Counterexample and Non-Vacuity for Multi-Component Tower Norm Forms**:
-Constructs the sextic tower `ℚ ⊂ F = ℚ(√2) ⊂ M = ℚ(√2, ∛2)` (`r = 2`, `[M : F] = 3`, `m = 3`),
-`ℚ`-basis `v : Module.Basis (Fin 2) ℚ F`, and primitive generator `θ = ∛2 ∈ M` satisfying all
-hypotheses of `tower_norm_form_projective_sunit_subexponential` and
-`tower_norm_form_affine_subexponential`, and establishes:
-1. **Non-Vacuity (`x₃ ≠ 0`)**: an `∅`-integral (`ℤ`-integral) witness `x_pos` with
-   `x_pos (Fin.last 2) ≠ 0` and `towerNormForm v θ x_pos ≠ 0`;
-2. **Sharp Bridge Necessity (`x₃ = 0`)**: an infinite `ℤ`-integral Pell family `x_pell k` at
-   `S = ∅` (`siegelLogConductor ∅ = 0`) with `x_pell k (Fin.last 2) = 0` and
-   `towerNormForm v θ (x_pell k) = 1` whose affine coordinate height and normalized projective
-   tuple height both grow at least linearly in `k`, refuting both affine and projective height
-   bounds when Győry's bridge hypothesis `x (Fin.last r) ≠ 0` is dropped. -/
-theorem sextic_pell_tower_norm_form_bridge_sharpness :
-    ∃ (F M : Type) (_ : Field F) (_ : NumberField F) (_ : Field M) (_ : NumberField M)
-      (_ : Algebra ℚ F) (_ : Algebra F M) (_ : Algebra ℚ M) (_ : IsScalarTower ℚ F M)
-      (v : Module.Basis (Fin 2) ℚ F) (θ : M),
-      3 ≤ Module.finrank F M ∧
-      IntermediateField.adjoin F ({θ} : Set M) = ⊤ ∧
-      (∃ x_pos : Fin 3 → ℚ,
-        (∀ w : Fin 3, IsSIntegral ∅ (x_pos w)) ∧
-        x_pos (Fin.last 2) ≠ 0 ∧
-        towerNormForm v θ x_pos ≠ 0) ∧
-      (∃ x_pell : ℕ → Fin 3 → ℚ,
-        ∀ k : ℕ, 1 ≤ k →
-          (∀ w : Fin 3, IsSIntegral ∅ (x_pell k w)) ∧
-          x_pell k (Fin.last 2) = 0 ∧
-          towerNormForm v θ (x_pell k) = 1 ∧
-          IsSUnit ∅ (towerNormForm v θ (x_pell k)) ∧
-          (k : ℝ) * Real.log 3 ≤ absoluteLogHeight (x_pell k 0) ∧
-          ((k - 1 : ℕ) : ℝ) * Real.log 3 + Real.log 2 ≤
-            Height.logHeight (x_pell k) / (Module.finrank ℚ ℚ : ℝ)) := by
-  let f₂ : ℚ[X] := Polynomial.X ^ 2 - Polynomial.C 2
-  have hf₂_deg : f₂.natDegree = 2 := by
-    dsimp only [f₂]
-    compute_degree!
-  have hf₂_irr : Irreducible f₂ := by
-    refine irreducible_of_natDegree_two_or_three_no_root (Or.inl hf₂_deg) fun a => ?_
-    dsimp only [f₂]
-    simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    exact sub_ne_zero.mpr (rat_sq_ne_two a)
-  haveI hfact_f₂ : Fact (Irreducible f₂) := ⟨hf₂_irr⟩
-  let F : Type := AdjoinRoot f₂
-  let pb₂ : PowerBasis ℚ F := AdjoinRoot.powerBasis hf₂_irr.ne_zero
-  have hdim₂ : pb₂.dim = 2 := by
-    dsimp only [pb₂]
-    rw [AdjoinRoot.powerBasis_dim, hf₂_deg]
-  haveI hfd_QF : FiniteDimensional ℚ F := pb₂.finite
-  haveI hnf_F : NumberField F := {}
-  let v : Module.Basis (Fin 2) ℚ F := pb₂.basis.reindex (finCongr hdim₂)
-  let r₂ : F := AdjoinRoot.root f₂
-  have hr₂_sq : r₂ ^ 2 = 2 := by
-    have hroot : Polynomial.aeval r₂ f₂ = 0 :=
-      (AdjoinRoot.aeval_eq f₂).trans AdjoinRoot.mk_self
-    dsimp only [f₂] at hroot
-    simp only [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C] at hroot
-    exact sub_eq_zero.mp hroot
-  have hv0 : v 0 = 1 := by
-    dsimp only [v]
-    rw [Module.Basis.reindex_apply, finCongr_symm, pb₂.basis_eq_pow]
-    simp
-  have hv1 : v 1 = r₂ := by
-    dsimp only [v]
-    rw [Module.Basis.reindex_apply, finCongr_symm, pb₂.basis_eq_pow]
-    simp [pb₂, r₂, AdjoinRoot.powerBasis_gen]
-  -- Irreducibility of f₃ = X^3 - 2 over F = ℚ(√2)
-  let f₃ : F[X] := Polynomial.X ^ 3 - Polynomial.C 2
-  have hf₃_deg : f₃.natDegree = 3 := by
-    dsimp only [f₃]
-    compute_degree!
-  have hf₃_irr : Irreducible f₃ := by
-    refine irreducible_of_natDegree_two_or_three_no_root (Or.inr hf₃_deg) fun α => ?_
-    dsimp only [f₃]
-    simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    intro hsub
-    have hα_cb : α ^ 3 = 2 := sub_eq_zero.mp hsub
-    let a : ℚ := v.repr α 0
-    let b : ℚ := v.repr α 1
-    have hα_decomp : α = algebraMap ℚ F a + algebraMap ℚ F b * r₂ := by
-      have hs := (v.sum_repr α).symm
-      rw [Fin.sum_univ_two, hv0, hv1] at hs
-      simpa [a, b, Algebra.smul_def] using hs
-    have hcb_expand :
-        α ^ 3 =
-          algebraMap ℚ F (a ^ 3 + 6 * a * b ^ 2) +
-            algebraMap ℚ F (3 * a ^ 2 * b + 2 * b ^ 3) * r₂ := by
-      rw [hα_decomp]
-      have hmap2 : (2 : F) = algebraMap ℚ F 2 := by simp
-      calc
-        (algebraMap ℚ F a + algebraMap ℚ F b * r₂) ^ 3
-            = (algebraMap ℚ F a) ^ 3 + 3 * (algebraMap ℚ F a) ^ 2 * (algebraMap ℚ F b) * r₂ +
-                3 * (algebraMap ℚ F a) * (algebraMap ℚ F b) ^ 2 * r₂ ^ 2 +
-                (algebraMap ℚ F b) ^ 3 * (r₂ ^ 2 * r₂) := by ring
-        _ = (algebraMap ℚ F a) ^ 3 + 3 * (algebraMap ℚ F a) ^ 2 * (algebraMap ℚ F b) * r₂ +
-              3 * (algebraMap ℚ F a) * (algebraMap ℚ F b) ^ 2 * algebraMap ℚ F 2 +
-              (algebraMap ℚ F b) ^ 3 * (algebraMap ℚ F 2 * r₂) := by
-              rw [hr₂_sq, hmap2]
-        _ = algebraMap ℚ F (a ^ 3 + 6 * a * b ^ 2) +
-              algebraMap ℚ F (3 * a ^ 2 * b + 2 * b ^ 3) * r₂ := by
-              simp only [map_add, map_mul, map_pow, map_ofNat]
-              ring
-    have hlin_eq :
-        (a ^ 3 + 6 * a * b ^ 2 - 2) • v 0 + (3 * a ^ 2 * b + 2 * b ^ 3) • v 1 = 0 := by
-      rw [hv0, hv1, Algebra.smul_def, Algebra.smul_def, mul_one]
-      have hdiff : α ^ 3 - 2 = 0 := sub_eq_zero.mpr hα_cb
-      rw [hcb_expand] at hdiff
-      simp only [map_sub, map_ofNat] at hdiff ⊢
-      linear_combination hdiff
-    have hrepr_zero := congrArg v.repr hlin_eq
-    simp only [map_add, map_smul, Module.Basis.repr_self, map_zero] at hrepr_zero
-    have hc1 : 3 * a ^ 2 * b + 2 * b ^ 3 = 0 := by
-      have h1 := Finsupp.ext_iff.mp hrepr_zero 1
-      simpa using h1
-    have hc0 : a ^ 3 + 6 * a * b ^ 2 - 2 = 0 := by
-      have h0 := Finsupp.ext_iff.mp hrepr_zero 0
-      simpa using h0
-    have hb0 : b = 0 := by
-      have hfac : b * (3 * a ^ 2 + 2 * b ^ 2) = 0 := by linarith
-      rcases mul_eq_zero.mp hfac with hb | hpos
-      · exact hb
-      · nlinarith [sq_nonneg a, sq_nonneg b]
-    rw [hb0] at hc0
-    have ha3 : a ^ 3 = 2 := by linarith
-    exact rat_cube_ne_two a ha3
-  haveI hfact_f₃ : Fact (Irreducible f₃) := ⟨hf₃_irr⟩
-  let M : Type := AdjoinRoot f₃
-  let pb₃ : PowerBasis F M := AdjoinRoot.powerBasis hf₃_irr.ne_zero
-  have hfinrank_FM : Module.finrank F M = 3 := by
-    rw [pb₃.finrank]
-    dsimp only [pb₃]
-    rw [AdjoinRoot.powerBasis_dim, hf₃_deg]
-  haveI hfd_FM : FiniteDimensional F M := pb₃.finite
-  haveI hfd_QM : FiniteDimensional ℚ M := Module.Finite.trans F M
-  haveI hcz_M : CharZero M :=
-    ⟨fun a b h => Nat.cast_injective ((algebraMap ℚ M).injective (by simpa using h))⟩
-  haveI hnf_M : NumberField M := {}
-  let θ : M := AdjoinRoot.root f₃
-  have hθ_cb : θ ^ 3 = 2 := by
-    have hroot : Polynomial.aeval θ f₃ = 0 :=
-      (AdjoinRoot.aeval_eq f₃).trans AdjoinRoot.mk_self
-    dsimp only [f₃] at hroot
-    simp only [map_sub, map_pow, Polynomial.aeval_X, Polynomial.aeval_C] at hroot
-    exact sub_eq_zero.mp hroot
-  have hθ_ne : θ ≠ 0 := by
-    intro h0
-    rw [h0, zero_pow (by norm_num : 3 ≠ 0)] at hθ_cb
-    norm_num at hθ_cb
-  have hθ_adjoin : IntermediateField.adjoin F ({θ} : Set M) = ⊤ := adjoinRoot_adjoin_eq_top
-  -- Compute norm in F: N_{F/ℚ}(p + q r₂) = p^2 - 2 q^2
-  have hnorm_F : ∀ p q : ℚ,
-      Algebra.norm ℚ (algebraMap ℚ F p + algebraMap ℚ F q * r₂) = p ^ 2 - 2 * q ^ 2 := by
-    intro p q
-    let L₂ := NormalClosureSplit ℚ F
-    have hcard₂ : Fintype.card (F →ₐ[ℚ] L₂) = 2 := by
-      rw [card_algHom_normalClosureSplit ℚ F, pb₂.finrank, hdim₂]
-    let e₂ : Fin 2 ≃ (F →ₐ[ℚ] L₂) :=
-      Fintype.equivOfCardEq (by rw [Fintype.card_fin, hcard₂])
-    let σ₀ : F →ₐ[ℚ] L₂ := e₂ 0
-    let σ₁ : F →ₐ[ℚ] L₂ := e₂ 1
-    have hσ_ne : σ₀ ≠ σ₁ := fun h => by
-      have : (0 : Fin 2) = 1 := e₂.injective h
-      omega
-    have hF_top : IntermediateField.adjoin ℚ ({r₂} : Set F) = ⊤ := adjoinRoot_adjoin_eq_top
-    have hr_ne : σ₀ r₂ ≠ σ₁ r₂ := fun h =>
-      hσ_ne (algHom_eq_of_eq_on_base_and_gen (F := ℚ) hF_top
-        (fun y => by rw [σ₀.commutes, σ₁.commutes]) h)
-    have hσ₀_sq : (σ₀ r₂) ^ 2 = 2 := by
-      calc (σ₀ r₂) ^ 2 = σ₀ (r₂ ^ 2) := (map_pow σ₀ r₂ 2).symm
-        _ = σ₀ 2 := by rw [hr₂_sq]
-        _ = 2 := map_ofNat σ₀ 2
-    have hσ₁_sq : (σ₁ r₂) ^ 2 = 2 := by
-      calc (σ₁ r₂) ^ 2 = σ₁ (r₂ ^ 2) := (map_pow σ₁ r₂ 2).symm
-        _ = σ₁ 2 := by rw [hr₂_sq]
-        _ = 2 := map_ofNat σ₁ 2
-    have hσ₁_neg : σ₁ r₂ = - σ₀ r₂ := by
-      have hmul : (σ₀ r₂ - σ₁ r₂) * (σ₀ r₂ + σ₁ r₂) = 0 := by
-        calc (σ₀ r₂ - σ₁ r₂) * (σ₀ r₂ + σ₁ r₂) = (σ₀ r₂) ^ 2 - (σ₁ r₂) ^ 2 := by ring
-          _ = 2 - 2 := by rw [hσ₀_sq, hσ₁_sq]
-          _ = 0 := sub_self _
-      rcases mul_eq_zero.mp hmul with hsub | hadd
-      · exact False.elim (hr_ne (sub_eq_zero.mp hsub))
-      · exact eq_neg_of_add_eq_zero_right hadd
-    let z : F := algebraMap ℚ F p + algebraMap ℚ F q * r₂
-    apply (RingHom.injective (algebraMap ℚ L₂))
-    rw [algebraMap_norm_eq_prod_normalClosureSplit ℚ F z, ← Equiv.prod_comp e₂,
-      Fin.prod_univ_two]
-    change σ₀ z * σ₁ z = algebraMap ℚ L₂ (p ^ 2 - 2 * q ^ 2)
-    dsimp only [z]
-    rw [map_add, map_mul, σ₀.commutes p, σ₀.commutes q,
-      map_add, map_mul, σ₁.commutes p, σ₁.commutes q, hσ₁_neg]
-    calc
-      (algebraMap ℚ L₂ p + algebraMap ℚ L₂ q * σ₀ r₂) *
-          (algebraMap ℚ L₂ p + algebraMap ℚ L₂ q * -σ₀ r₂)
-          = (algebraMap ℚ L₂ p) ^ 2 - (algebraMap ℚ L₂ q) ^ 2 * (σ₀ r₂) ^ 2 := by ring
-      _ = (algebraMap ℚ L₂ p) ^ 2 - (algebraMap ℚ L₂ q) ^ 2 * 2 := by rw [hσ₀_sq]
-      _ = algebraMap ℚ L₂ (p ^ 2 - 2 * q ^ 2) := by
-            simp only [map_sub, map_mul, map_pow, map_ofNat]
-            ring
-  refine ⟨F, M, inferInstance, hnf_F, inferInstance, hnf_M, inferInstance, inferInstance,
-    inferInstance, inferInstance, v, θ, by omega, hθ_adjoin, ?_, ?_⟩
-  · -- 1. Non-vacuity witness at x = ![0, 0, 1]
-    let x_pos : Fin 3 → ℚ := ![0, 0, 1]
-    refine ⟨x_pos, ?_, ?_, ?_⟩
-    · intro w
-      fin_cases w
-      · simpa [x_pos] using IsSIntegral.zero (∅ : Finset (FinitePlace ℚ))
-      · simpa [x_pos] using IsSIntegral.zero (∅ : Finset (FinitePlace ℚ))
-      · simpa [x_pos] using IsSIntegral.one (∅ : Finset (FinitePlace ℚ))
-    · simp [x_pos, Fin.last]
-    · unfold towerNormForm towerLinearComb
-      rw [Fin.sum_univ_two]
-      have hcomb :
-          (algebraMap ℚ M (x_pos (Fin.castSucc 0)) * algebraMap F M (v 0) +
-              algebraMap ℚ M (x_pos (Fin.castSucc 1)) * algebraMap F M (v 1)) +
-            algebraMap ℚ M (x_pos (Fin.last 2)) * θ = θ := by
-        change (algebraMap ℚ M 0 * algebraMap F M (v 0) +
-            algebraMap ℚ M 0 * algebraMap F M (v 1)) +
-          algebraMap ℚ M 1 * θ = θ
-        simp
-      rw [hcomb]
-      exact Algebra.norm_ne_zero_iff.mpr hθ_ne
-  · -- 2. Infinite Pell counterexample family when x (Fin.last 2) = 0
-    let x_pell : ℕ → Fin 3 → ℚ := fun k => ![((pellPair k).1 : ℚ), ((pellPair k).2 : ℚ), 0]
-    refine ⟨x_pell, fun k hk => ?_⟩
-    set p_k : ℤ := (pellPair k).1
-    set q_k : ℤ := (pellPair k).2
-    rcases pellPair_spec k with ⟨hpell, hp_ge, hq_nn⟩
-    have hqk_ge : 2 * (3 : ℤ) ^ (k - 1) ≤ q_k := pellPair_snd_ge k hk
-    have hqk_pos : (0 : ℤ) < q_k := by
-      have : (1 : ℤ) ≤ (3 : ℤ) ^ (k - 1) := one_le_pow₀ (by norm_num)
-      linarith
-    have hpk_pos : (0 : ℤ) < p_k := by
-      have : (1 : ℤ) ≤ (3 : ℤ) ^ k := one_le_pow₀ (by norm_num)
-      linarith
-    have hint : ∀ w : Fin 3, IsSIntegral ∅ (x_pell k w) := by
-      intro w
-      fin_cases w
-      · simpa [x_pell] using IsSIntegral.intCast (∅ : Finset (FinitePlace ℚ)) p_k
-      · simpa [x_pell] using IsSIntegral.intCast (∅ : Finset (FinitePlace ℚ)) q_k
-      · simpa [x_pell] using IsSIntegral.zero (∅ : Finset (FinitePlace ℚ))
-    have hlast0 : x_pell k (Fin.last 2) = 0 := rfl
-    have hnorm1 : towerNormForm v θ (x_pell k) = 1 := by
-      unfold towerNormForm towerLinearComb
-      rw [Fin.sum_univ_two]
-      let z_F : F := algebraMap ℚ F (p_k : ℚ) + algebraMap ℚ F (q_k : ℚ) * r₂
-      have hcomb :
-          (algebraMap ℚ M (x_pell k (Fin.castSucc 0)) * algebraMap F M (v 0) +
-              algebraMap ℚ M (x_pell k (Fin.castSucc 1)) * algebraMap F M (v 1)) +
-            algebraMap ℚ M (x_pell k (Fin.last 2)) * θ = algebraMap F M z_F := by
-        change (algebraMap ℚ M (p_k : ℚ) * algebraMap F M (v 0) +
-            algebraMap ℚ M (q_k : ℚ) * algebraMap F M (v 1)) +
-          algebraMap ℚ M 0 * θ = algebraMap F M z_F
-        rw [hv0, hv1, IsScalarTower.algebraMap_eq ℚ F M]
-        dsimp only [z_F]
-        simp [map_add, map_mul]
-      rw [hcomb, ← Algebra.norm_norm (S := F), Algebra.norm_algebraMap, hfinrank_FM, map_pow]
-      dsimp only [z_F]
-      rw [hnorm_F (p_k : ℚ) (q_k : ℚ)]
-      have hpell_q : (p_k : ℚ) ^ 2 - 2 * (q_k : ℚ) ^ 2 = 1 := by exact_mod_cast hpell
-      rw [hpell_q, one_pow]
-    have hsunit : IsSUnit ∅ (towerNormForm v θ (x_pell k)) := by
-      rw [hnorm1]; exact IsSUnit.one ∅
-    have haff_growth : (k : ℝ) * Real.log 3 ≤ absoluteLogHeight (x_pell k 0) := by
-      change (k : ℝ) * Real.log 3 ≤ absoluteLogHeight (p_k : ℚ)
-      let p_nat : ℕ := p_k.toNat
-      have hp_eq : (p_nat : ℤ) = p_k := Int.toNat_of_nonneg hpk_pos.le
-      have hp_nat_ge1 : 1 ≤ p_nat := by omega
-      have hcast_eq : (p_k : ℚ) = (p_nat : ℚ) := by exact_mod_cast hp_eq.symm
-      rw [hcast_eq]
-      have h1 := log_nat_le_absoluteLogHeight_rat hp_nat_ge1
-      have h3pow : (3 : ℝ) ^ k ≤ (p_nat : ℝ) := by
-        have hz : (3 : ℤ) ^ k ≤ (p_nat : ℤ) := by rwa [hp_eq]
-        exact_mod_cast hz
-      have hlog3 : (k : ℝ) * Real.log 3 ≤ Real.log (p_nat : ℝ) := by
-        rw [← Real.log_pow]
-        exact Real.log_le_log (by positivity) h3pow
-      exact hlog3.trans h1
-    have hproj_growth :
-        ((k - 1 : ℕ) : ℝ) * Real.log 3 + Real.log 2 ≤
-          Height.logHeight (x_pell k) / (Module.finrank ℚ ℚ : ℝ) := by
-      rw [Module.finrank_self ℚ, Nat.cast_one, div_one]
-      let g : Fin 2 → Fin 3 := ![0, 1]
-      have hcomp_le : Height.logHeight ((x_pell k) ∘ g) ≤ Height.logHeight (x_pell k) :=
-        Height.logHeight_comp_le g (x_pell k)
-      have hqk_q_ne : (q_k : ℚ) ≠ 0 := by exact_mod_cast hqk_pos.ne'
-      have hsmul :
-          Height.logHeight (((q_k : ℚ)⁻¹) • ((x_pell k) ∘ g)) =
-            Height.logHeight ((x_pell k) ∘ g) :=
-        Height.logHeight_smul_eq_logHeight _ (inv_ne_zero hqk_q_ne)
-      have hvec_eq :
-          (((q_k : ℚ)⁻¹) • ((x_pell k) ∘ g)) = ![(p_k : ℚ) / (q_k : ℚ), 1] := by
-        ext i
-        fin_cases i
-        · change (q_k : ℚ)⁻¹ * (p_k : ℚ) = (p_k : ℚ) / (q_k : ℚ)
-          rw [div_eq_inv_mul]
-        · change (q_k : ℚ)⁻¹ * (q_k : ℚ) = 1
-          exact inv_mul_cancel₀ hqk_q_ne
-      have h1_eq : Height.logHeight ![(p_k : ℚ) / (q_k : ℚ), 1] =
-          Height.logHeight₁ ((p_k : ℚ) / (q_k : ℚ)) :=
-        (Height.logHeight₁_eq_logHeight ((p_k : ℚ) / (q_k : ℚ))).symm
-      obtain ⟨m, hm_ne, hm_le, hm_int⟩ :=
-        NumberField.exists_nat_le_mulHeight₁ ((p_k : ℚ) / (q_k : ℚ))
-      obtain ⟨z, hz⟩ := (IsIntegrallyClosed.isIntegral_iff (R := ℤ)).mp hm_int
-      have hmul_q : (m : ℚ) * (p_k : ℚ) = (z : ℚ) * (q_k : ℚ) := by
-        have hz' : (z : ℚ) = (m : ℚ) * ((p_k : ℚ) / (q_k : ℚ)) := hz
-        rw [hz', ← mul_div_assoc, div_mul_cancel₀ _ hqk_q_ne]
-      have hmul_z : (m : ℤ) * p_k = z * q_k := by exact_mod_cast hmul_q
-      have hdvd_qk : q_k ∣ (m : ℤ) := by
-        refine ⟨z * p_k - 2 * (m : ℤ) * q_k, ?_⟩
-        calc
-          (m : ℤ) = (m : ℤ) * 1 := (mul_one _).symm
-          _ = (m : ℤ) * (p_k ^ 2 - 2 * q_k ^ 2) := by rw [hpell]
-          _ = ((m : ℤ) * p_k) * p_k - 2 * (m : ℤ) * q_k * q_k := by ring
-          _ = (z * q_k) * p_k - 2 * (m : ℤ) * q_k * q_k := by rw [hmul_z]
-          _ = q_k * (z * p_k - 2 * (m : ℤ) * q_k) := by ring
-      have hqk_le_m : q_k ≤ (m : ℤ) := Int.le_of_dvd (by omega : (0 : ℤ) < (m : ℤ)) hdvd_qk
-      have hqk_real_le : (q_k : ℝ) ≤ Height.mulHeight₁ ((p_k : ℚ) / (q_k : ℚ)) :=
-        (by exact_mod_cast hqk_le_m : (q_k : ℝ) ≤ (m : ℝ)).trans hm_le
-      have h23_le : (2 : ℝ) * (3 : ℝ) ^ (k - 1) ≤ (q_k : ℝ) := by exact_mod_cast hqk_ge
-      have hlog_le :
-          ((k - 1 : ℕ) : ℝ) * Real.log 3 + Real.log 2 ≤
-            Height.logHeight₁ ((p_k : ℚ) / (q_k : ℚ)) := by
-        rw [Height.logHeight₁_eq_log_mulHeight₁]
-        have hl := Real.log_le_log (by positivity) (h23_le.trans hqk_real_le)
-        rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at hl
-        linarith
-      calc
-        ((k - 1 : ℕ) : ℝ) * Real.log 3 + Real.log 2
-            ≤ Height.logHeight₁ ((p_k : ℚ) / (q_k : ℚ)) := hlog_le
-        _ = Height.logHeight ![(p_k : ℚ) / (q_k : ℚ), 1] := h1_eq.symm
-        _ = Height.logHeight ((x_pell k) ∘ g) := by rw [← hvec_eq, hsmul]
-        _ ≤ Height.logHeight (x_pell k) := hcomp_le
-    exact ⟨hint, hlast0, hnorm1, hsunit, haff_growth, hproj_growth⟩
-
-set_option linter.style.haveILetI false in
-/-- **Non-Vacuity and `K`-Translation Sharpness for Monogenic `S`-Order Discriminant Equations**:
-Constructs the cubic number field `E = ℚ(∛2)` (`m = 2 ≥ 2`, `[E : ℚ] = 3`) and its power basis
-`ω : Module.Basis (Fin 3) ℚ E` (`ω 0 = 1`) satisfying all hypotheses of
-`discriminant_form_projective_sunit_subexponential`,
-`monogenic_sOrder_index_projective_subexponential`, and `discriminant_form_affine_subexponential`,
-and exhibits the `ℤ`-integral translated generators `α_k = k + ∛2` (`x₀ = k`, `x = ![1, 0]`) for
-all `k ≥ 1`, all having identical nonzero power discriminant `D_{E/ℚ}(1, α_k, α_k²) = D_{E/ℚ}(ω)`
-(so `D_{E/ℚ}(1, α_k, α_k²) / D_{E/ℚ}(ω) = 1 ∈ 𝓞_{ℚ, ∅}ˣ`) while `h_ℚ(x₀) ≥ log k → +∞`. -/
-theorem cubic_monogenic_translation_sharpness_and_nonvacuity :
-    ∃ (E : Type) (_ : Field E) (_ : NumberField E) (_ : Algebra ℚ E)
-      (ω : Module.Basis (Fin 3) ℚ E),
-      ω 0 = 1 ∧
-      Algebra.discr ℚ ω ≠ 0 ∧
-      ∃ x_gen : Fin 2 → ℚ,
-        (∀ u : Fin 2, IsSIntegral ∅ (x_gen u)) ∧
-        ∀ k : ℕ, 1 ≤ k →
-          IsSIntegral ∅ (k : ℚ) ∧
-          relativePowerDiscrForm ω (k : ℚ) x_gen = Algebra.discr ℚ ω ∧
-          IsSUnit ∅ (relativePowerDiscrForm ω (k : ℚ) x_gen / Algebra.discr ℚ ω) ∧
-          Real.log (k : ℝ) ≤ absoluteLogHeight (k : ℚ) := by
-  let f₃ : ℚ[X] := Polynomial.X ^ 3 - Polynomial.C 2
-  have hf₃_deg : f₃.natDegree = 3 := by
-    dsimp only [f₃]
-    compute_degree!
-  have hf₃_irr : Irreducible f₃ := by
-    refine irreducible_of_natDegree_two_or_three_no_root (Or.inr hf₃_deg) fun a => ?_
-    dsimp only [f₃]
-    simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C]
-    exact sub_ne_zero.mpr (rat_cube_ne_two a)
-  haveI hfact_f₃ : Fact (Irreducible f₃) := ⟨hf₃_irr⟩
-  let E : Type := AdjoinRoot f₃
-  let pb : PowerBasis ℚ E := AdjoinRoot.powerBasis hf₃_irr.ne_zero
-  have hdim : pb.dim = 3 := by
-    dsimp only [pb]
-    rw [AdjoinRoot.powerBasis_dim, hf₃_deg]
-  haveI hfd : FiniteDimensional ℚ E := pb.finite
-  haveI hnf_E : NumberField E := {}
-  let ω : Module.Basis (Fin 3) ℚ E := pb.basis.reindex (finCongr hdim)
-  have hω_pow : ∀ j : Fin 3, ω j = pb.gen ^ (j : ℕ) := by
-    intro j
-    dsimp only [ω]
-    rw [Module.Basis.reindex_apply, finCongr_symm, pb.basis_eq_pow]
+private lemma exists_low_pow_sIntegral_comb_of_orderBasis
+    {K M : Type*} [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    {m : ℕ} {S : Finset (FinitePlace K)} {ω : Module.Basis (Fin (m + 1)) K M}
+    (hord : IsSIntegralOrderBasis S ω) {α : M}
+    (hα : ∀ r : Fin (m + 1), IsSIntegral S (ω.repr α r)) :
+    ∀ d : ℕ, ∃ c : Fin (m + 1) → K,
+      (∀ j : Fin (m + 1), IsSIntegral S (c j)) ∧
+        α ^ d = ∑ j : Fin (m + 1), algebraMap K M (c j) * α ^ (j : ℕ) := by
+  have : FiniteDimensional K M := finiteDimensional_of_numberField_tower K M
+  let T : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
+    LinearMap.toMatrix ω ω (LinearMap.mulLeft K α)
+  have hT_int : ∀ r s : Fin (m + 1), IsSIntegral S (T r s) := by
+    intro r s
+    dsimp only [T]
+    rw [LinearMap.toMatrix_apply, LinearMap.mulLeft_apply]
+    refine isSIntegral_repr_mul_of_orderBasis hord hα (fun k => ?_) r
+    rw [Module.Basis.repr_self, Finsupp.single_apply]
+    split_ifs
+    · exact IsSIntegral.one S
+    · exact IsSIntegral.zero S
+  let χ : K[X] := T.charpoly
+  have hχ_int : ∀ k : ℕ, IsSIntegral S (χ.coeff k) := isSIntegral_poly_charpoly_coeff hT_int
+  have hχ_monic : χ.Monic := Matrix.charpoly_monic T
+  have hχ_deg : χ.natDegree = m + 1 := by
+    dsimp only [χ]
+    rw [Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
+  have hχ_zero : Polynomial.aeval α χ = 0 := by
+    dsimp only [χ, T]
+    rw [LinearMap.charpoly_toMatrix (LinearMap.mulLeft K α) ω, ← lmul_aeval_apply_one α,
+      LinearMap.aeval_self_charpoly]
     rfl
-  have hω0 : ω 0 = 1 := by
-    rw [hω_pow 0]; simp
-  have hdiscr_ne : Algebra.discr ℚ ω ≠ 0 := Algebra.discr_not_zero_of_basis ℚ ω
-  let x_gen : Fin 2 → ℚ := ![1, 0]
-  refine ⟨E, inferInstance, hnf_E, inferInstance, ω, hω0, hdiscr_ne, x_gen, ?_, ?_⟩
-  · intro u
-    fin_cases u
-    · simpa [x_gen] using IsSIntegral.one (∅ : Finset (FinitePlace ℚ))
-    · simpa [x_gen] using IsSIntegral.zero (∅ : Finset (FinitePlace ℚ))
-  · intro k hk
-    have hdiscr_eq : relativePowerDiscrForm ω (k : ℚ) x_gen = Algebra.discr ℚ ω := by
-      rw [relativePowerDiscrForm_translation_invariant ω (k : ℚ) x_gen]
-      unfold relativePowerDiscrForm
-      have hα : basisShiftedElem ω 0 x_gen = pb.gen := by
-        unfold basisShiftedElem
-        rw [Fin.sum_univ_two]
-        change algebraMap ℚ E 0 + (algebraMap ℚ E 1 * ω 1 + algebraMap ℚ E 0 * ω 2) = pb.gen
-        rw [hω_pow 1]
-        simp
-      congr 1
-      ext j
-      rw [hα, hω_pow j]
-    refine ⟨IsSIntegral.natCast ∅ k, hdiscr_eq, ?_, log_nat_le_absoluteLogHeight_rat hk⟩
-    rw [hdiscr_eq, div_self hdiscr_ne]
-    exact IsSUnit.one ∅
+  have hpow_top :
+      α ^ (m + 1) = ∑ j : Fin (m + 1), algebraMap K M (- χ.coeff (j : ℕ)) * α ^ (j : ℕ) := by
+    have hexp := Polynomial.aeval_eq_sum_range (p := χ) α
+    rw [hχ_zero, hχ_deg, Finset.sum_range_succ] at hexp
+    have hlead : χ.coeff (m + 1) = 1 := by
+      rw [← hχ_deg, Polynomial.coeff_natDegree, hχ_monic.leadingCoeff]
+    rw [hlead, one_smul, ← Fin.sum_univ_eq_sum_range] at hexp
+    have hsum_eq :
+        (∑ j : Fin (m + 1), χ.coeff (j : ℕ) • α ^ (j : ℕ)) =
+          ∑ j : Fin (m + 1), algebraMap K M (χ.coeff (j : ℕ)) * α ^ (j : ℕ) :=
+      Finset.sum_congr rfl fun j _ => Algebra.smul_def _ _
+    rw [hsum_eq] at hexp
+    have hneg :
+        α ^ (m + 1) = - ∑ j : Fin (m + 1), algebraMap K M (χ.coeff (j : ℕ)) * α ^ (j : ℕ) := by
+      linear_combination -hexp
+    rw [hneg, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_neg, neg_mul]
+  intro d
+  induction d with
+  | zero =>
+    refine ⟨Pi.single 0 1, ?_, ?_⟩
+    · intro j
+      by_cases hj : j = 0
+      · subst hj; simpa using IsSIntegral.one S
+      · simpa [Pi.single_eq_of_ne hj] using IsSIntegral.zero S
+    · rw [Finset.sum_eq_single 0]
+      · simp
+      · intro j _ hj; simp [Pi.single_eq_of_ne hj]
+      · intro h; exact False.elim (h (Finset.mem_univ 0))
+  | succ d ih =>
+    rcases ih with ⟨c, hc_int, hc_eq⟩
+    let c' : Fin (m + 1) → K :=
+      Fin.cases (-(c (Fin.last m) * χ.coeff 0))
+        (fun u : Fin m => c (Fin.castSucc u) - c (Fin.last m) * χ.coeff (u.succ : ℕ))
+    refine ⟨c', ?_, ?_⟩
+    · intro j
+      refine Fin.cases ?_ ?_ j
+      · dsimp only [c']
+        simp only [Fin.cases_zero]
+        exact ((hc_int (Fin.last m)).mul (hχ_int 0)).neg
+      · intro u
+        dsimp only [c']
+        simp only [Fin.cases_succ]
+        exact (hc_int (Fin.castSucc u)).sub ((hc_int (Fin.last m)).mul (hχ_int _))
+    · rw [pow_succ, hc_eq, Finset.sum_mul, Fin.sum_univ_castSucc, Fin.val_last]
+      have hlast_pow : α ^ m * α = α ^ (m + 1) := by rw [← pow_succ]
+      rw [mul_assoc, hlast_pow, hpow_top, Finset.mul_sum, Fin.sum_univ_succ]
+      rw [Fin.sum_univ_succ]
+      dsimp only [c']
+      simp only [Fin.cases_zero, Fin.cases_succ, map_neg, map_sub, map_mul, Fin.val_castSucc,
+        Fin.val_succ, Fin.val_zero]
+      have h1 :
+          (∑ u : Fin m, algebraMap K M (c (Fin.castSucc u)) * α ^ (u : ℕ) * α) =
+            ∑ u : Fin m, algebraMap K M (c (Fin.castSucc u)) * α ^ ((u : ℕ) + 1) :=
+        Finset.sum_congr rfl fun u _ => by rw [mul_assoc, ← pow_succ]
+      rw [h1]
+      have h2 :
+          (∑ u : Fin m,
+              (algebraMap K M (c (Fin.castSucc u)) -
+                algebraMap K M (c (Fin.last m)) * algebraMap K M (χ.coeff ((u : ℕ) + 1))) *
+                α ^ ((u : ℕ) + 1)) =
+            (∑ u : Fin m, algebraMap K M (c (Fin.castSucc u)) * α ^ ((u : ℕ) + 1)) +
+              ∑ u : Fin m,
+                algebraMap K M (c (Fin.last m)) *
+                  (-algebraMap K M (χ.coeff ((u : ℕ) + 1)) * α ^ ((u : ℕ) + 1)) := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun u _ => by ring
+      rw [h2]
+      ring
+
+/-- **Machine-Checked Discriminant-Ratio Reduction for Monogenic `S`-Order Generators**:
+If `ω` is an `S`-integral order basis of `M / K` (`IsSIntegralOrderBasis S ω`) and
+`α = basisShiftedElem ω x₀ x` generates the associated `S`-order `Λ_{S, ω} = ⨁_r 𝓞_{K, S} ω_r`
+as a monogenic `𝓞_{K, S}`-algebra (`GeneratesSIntegralOrder S ω α`), then the power-discriminant
+ratio `D_{M/K}(1, α, …, α^m) / D_{M/K}(ω)` is an `S`-unit. -/
+theorem isSUnit_discr_ratio_of_generatesSIntegralOrder
+    {K M : Type*} [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    {m : ℕ} {S : Finset (FinitePlace K)} {ω : Module.Basis (Fin (m + 1)) K M}
+    (hord : IsSIntegralOrderBasis S ω) {x₀ : K} {x : Fin m → K}
+    (hgen : GeneratesSIntegralOrder S ω (basisShiftedElem ω x₀ x)) :
+    IsSUnit S (relativePowerDiscrForm ω x₀ x / Algebra.discr K ω) := by
+  have : FiniteDimensional K M := finiteDimensional_of_numberField_tower K M
+  let α : M := basisShiftedElem ω x₀ x
+  choose c_pow hc_pow_int hc_pow_eq using
+    exists_low_pow_sIntegral_comb_of_orderBasis hord hgen.1
+  choose P_r hP_int hP_eval using hgen.2
+  let B : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
+    Matrix.of fun r j : Fin (m + 1) =>
+      ∑ d ∈ Finset.range ((P_r r).natDegree + 1), (P_r r).coeff d * c_pow d j
+  have hB_int : ∀ r j : Fin (m + 1), IsSIntegral S (B r j) := by
+    intro r j
+    dsimp only [B, Matrix.of_apply]
+    exact IsSIntegral.finset_sum _ fun d _ => (hP_int r d).mul (hc_pow_int d j)
+  have hB_span :
+      ∀ r : Fin (m + 1),
+        ω r = ∑ j : Fin (m + 1), algebraMap K M (B r j) * α ^ (j : ℕ) := by
+    intro r
+    rw [← hP_eval r, Polynomial.aeval_eq_sum_range]
+    calc
+      (∑ d ∈ Finset.range ((P_r r).natDegree + 1), (P_r r).coeff d • α ^ d)
+          = ∑ d ∈ Finset.range ((P_r r).natDegree + 1),
+              algebraMap K M ((P_r r).coeff d) *
+                (∑ j : Fin (m + 1), algebraMap K M (c_pow d j) * α ^ (j : ℕ)) := by
+            refine Finset.sum_congr rfl fun d _ => ?_
+            rw [Algebra.smul_def, ← hc_pow_eq d]
+      _ = ∑ d ∈ Finset.range ((P_r r).natDegree + 1),
+            ∑ j : Fin (m + 1),
+              (algebraMap K M ((P_r r).coeff d * c_pow d j)) * α ^ (j : ℕ) := by
+            refine Finset.sum_congr rfl fun d _ => ?_
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun j _ => by rw [map_mul, mul_assoc]
+      _ = ∑ j : Fin (m + 1), algebraMap K M (B r j) * α ^ (j : ℕ) := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun j _ => ?_
+            dsimp only [B, Matrix.of_apply]
+            rw [map_sum, Finset.sum_mul]
+  let A : Matrix (Fin (m + 1)) (Fin (m + 1)) K :=
+    Matrix.of fun j s : Fin (m + 1) => ω.repr (α ^ (j : ℕ)) s
+  have hA_int : ∀ j s : Fin (m + 1), IsSIntegral S (A j s) := by
+    intro j s
+    dsimp only [A, Matrix.of_apply]
+    exact isSIntegral_repr_pow_of_orderBasis hord hgen.1 (j : ℕ) s
+  have hA_span :
+      ∀ j : Fin (m + 1),
+        α ^ (j : ℕ) = ∑ s : Fin (m + 1), algebraMap K M (A j s) * ω s := by
+    intro j
+    conv_lhs => rw [← ω.sum_repr (α ^ (j : ℕ))]
+    exact Finset.sum_congr rfl fun s _ => Algebra.smul_def _ _
+  have hBA : B * A = 1 := by
+    ext r s₀
+    have hωr :
+        ω r = ∑ s : Fin (m + 1), ((B * A) r s) • ω s := by
+      rw [hB_span r]
+      calc
+        (∑ j : Fin (m + 1), algebraMap K M (B r j) * α ^ (j : ℕ))
+            = ∑ j : Fin (m + 1), ∑ s : Fin (m + 1),
+                algebraMap K M (B r j * A j s) * ω s := by
+              refine Finset.sum_congr rfl fun j _ => ?_
+              rw [hA_span j, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun s _ => by rw [map_mul, mul_assoc]
+        _ = ∑ s : Fin (m + 1), ((B * A) r s) • ω s := by
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun s _ => ?_
+              rw [Algebra.smul_def, Matrix.mul_apply, map_sum, Finset.sum_mul]
+    have hrepr := congrArg (fun z => ω.repr z s₀) hωr
+    simp only [map_sum, LinearEquiv.map_smul, Finsupp.finsetSum_apply, Finsupp.coe_smul,
+      Pi.smul_apply, smul_eq_mul, Module.Basis.repr_self, Finsupp.single_apply, mul_ite, mul_one,
+      mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte] at hrepr
+    rw [Matrix.one_apply]
+    exact hrepr.symm
+  have hBdet_int : IsSIntegral S B.det := isSIntegral_matrix_det hB_int
+  have hAdet_int : IsSIntegral S A.det := isSIntegral_matrix_det hA_int
+  have hdet_mul_unit : IsSUnit S (B.det * A.det) := by
+    rw [← Matrix.det_mul, hBA, Matrix.det_one]
+    exact IsSUnit.one S
+  have hAdet_unit : IsSUnit S A.det :=
+    (IsSUnit.of_mul_isSUnit hBdet_int hAdet_int hdet_mul_unit).2
+  -- Relate relativePowerDiscrForm ω x₀ x to A.det ^ 2 * Algebra.discr K ω over NormalClosureSplit K M
+  let L := NormalClosureSplit K M
+  have hcard : Fintype.card (M →ₐ[K] L) = m + 1 := by
+    rw [card_algHom_normalClosureSplit K M, Module.finrank_eq_card_basis ω, Fintype.card_fin]
+  let e_emb : Fin (m + 1) ≃ (M →ₐ[K] L) :=
+    Fintype.equivOfCardEq (by rw [Fintype.card_fin, hcard])
+  have hdiscr_mul :
+      relativePowerDiscrForm ω x₀ x = A.det ^ 2 * Algebra.discr K ω := by
+    apply (RingHom.injective (algebraMap K L))
+    unfold relativePowerDiscrForm
+    change algebraMap K L (Algebra.discr K (fun j : Fin (m + 1) => α ^ (j : ℕ))) =
+      algebraMap K L (A.det ^ 2 * Algebra.discr K ω)
+    rw [map_mul, map_pow,
+      algebraMap_discr_eq_det_sq_normalClosureSplit K M (fun j : Fin (m + 1) => α ^ (j : ℕ)) e_emb,
+      algebraMap_discr_eq_det_sq_normalClosureSplit K M ω e_emb]
+    have hmat_eq :
+        Matrix.of (fun j k : Fin (m + 1) => (e_emb k) (α ^ (j : ℕ))) =
+          A.map (algebraMap K L) *
+            Matrix.of (fun s k : Fin (m + 1) => (e_emb k) (ω s)) := by
+      refine Matrix.ext fun j k => ?_
+      simp only [Matrix.of_apply, Matrix.mul_apply, Matrix.map_apply]
+      rw [hA_span j, map_sum]
+      refine Finset.sum_congr rfl fun s _ => ?_
+      rw [map_mul, (e_emb k).commutes (A j s)]
+    have hAdet_map : algebraMap K L A.det = (A.map (algebraMap K L)).det := by
+      simp [Matrix.det_apply, Units.smul_def]
+    rw [hmat_eq, Matrix.det_mul, ← hAdet_map, mul_pow]
+  have hdiscr_ω_ne : Algebra.discr K ω ≠ 0 := Algebra.discr_not_zero_of_basis K ω
+  rw [hdiscr_mul, mul_div_cancel_right₀ _ hdiscr_ω_ne, sq]
+  exact hAdet_unit.mul hAdet_unit
+
+/-- **Sub-Exponential Projective Height Bound for Monogenic `S`-Order Generators**:
+For any extension of algebraic number fields `M / K` of relative degree `m + 1 ≥ 3` (`2 ≤ m`) and
+any `K`-basis `ω : Module.Basis (Fin (m + 1)) K M` with `ω 0 = 1`, there exist `C₀, C₁ > 0`
+(independent of `S`, `x₀`, and `x`) such that for every finite set of places `S` for which `ω` is
+an `S`-integral order basis (`IsSIntegralOrderBasis S ω`) and every `α = basisShiftedElem ω x₀ x`
+generating the `S`-order `Λ_{S, ω} = ⨁_r 𝓞_{K, S} ω_r` over `𝓞_{K, S}`
+(`GeneratesSIntegralOrder S ω α`), the normalized projective height of `x` satisfies
+`Height.logHeight x / [K : ℚ] ≤ C₀ * exp(C₁ * subexpPsi (max (siegelLogConductor S) 16))`. -/
+theorem monogenic_sOrder_generator_projective_subexponential
+    {K M : Type*} [Field K] [NumberField K] [Field M] [NumberField M] [Algebra K M]
+    {m : ℕ} (hm : 2 ≤ m) (ω : Module.Basis (Fin (m + 1)) K M) (hω0 : ω 0 = 1) :
+    ∃ (C₀ C₁ : ℝ), 0 < C₀ ∧ 0 < C₁ ∧
+      ∀ (S : Finset (FinitePlace K)) (x₀ : K) (x : Fin m → K),
+        IsSIntegralOrderBasis S ω →
+        GeneratesSIntegralOrder S ω (basisShiftedElem ω x₀ x) →
+        let W₀ := max (siegelLogConductor S) 16
+        Height.logHeight x / (Module.finrank ℚ K : ℝ) ≤
+          C₀ * Real.exp (C₁ * subexpPsi W₀) := by
+  obtain ⟨C₀, C₁, hC₀, hC₁, hbound⟩ :=
+    monogenic_sOrder_index_projective_subexponential hm ω hω0
+  refine ⟨C₀, C₁, hC₀, hC₁, fun S x₀ x hord hgen => ?_⟩
+  have hx_int : ∀ u : Fin m, IsSIntegral S (x u) := by
+    intro u
+    have hu := hgen.1 u.succ
+    have hrepr : ω.repr (basisShiftedElem ω x₀ x) u.succ = x u := by
+      unfold basisShiftedElem
+      have hrw :
+          algebraMap K M x₀ + ∑ v : Fin m, algebraMap K M (x v) * ω v.succ =
+            x₀ • ω 0 + ∑ v : Fin m, x v • ω v.succ := by
+        rw [hω0, Algebra.smul_def, mul_one]
+        congr 1
+        exact Finset.sum_congr rfl fun v _ => (Algebra.smul_def _ _).symm
+      rw [hrw]
+      simp only [map_add, map_sum, LinearEquiv.map_smul, Finsupp.add_apply,
+        Finsupp.finsetSum_apply, Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul,
+        Module.Basis.repr_self, Finsupp.single_apply, (Fin.succ_ne_zero u).symm, ↓reduceIte,
+        mul_zero, zero_add, Fin.succ_inj, mul_ite, mul_one, Finset.sum_ite_eq', Finset.mem_univ]
+    rwa [hrepr] at hu
+  exact hbound S x₀ x hx_int (isSUnit_discr_ratio_of_generatesSIntegralOrder hord hgen)
 
 end TruthMines.DecomposableFormSubexponential

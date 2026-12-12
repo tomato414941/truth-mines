@@ -21,17 +21,22 @@ solutions `x = (x₁, …, xₘ) ∈ 𝓞_{K, S}ᵐ` to
 
 whenever the linear-factor system `ℒ` has full dual rank `m` (condition `(i)`) and its triangle
 graph `𝒢(ℒ)` has connected component-bridge graph `ℋ` across a finite bridge set `ℬ` on which
-`b(x) ≠ 0` (condition `(ii)`). Because all standing proofs rely on complex and `p`-adic linear
-forms in logarithms (Matveev 2000; Yu 2007), Győry's best published bound in terms of `S`
-(`arXiv:1901.11289v1`, eq. (3.2)) contains `c₈^{|S|} (P_S' / log* P_S') (log Q_S) R_S`, which
-depends on the class number `h_K` and regulator `R_K` and grows **linearly in `P_S'`** — hence
-**exponentially** in the Siegel logarithmic conductor `r_K(S) = (log Q_S) / [K : ℚ]` whenever
-`|S| ≥ 3` contains primes of comparable norm (`P_S' ≥ Q_S^η`).
+`b(x) ≠ 0` (condition `(ii)`). Note that Győry (`arXiv:1901.11289v1`, Theorem 3) states his bound
+when the linear forms already have coefficients in `K` (passing to a splitting extension `L / K`
+in Corollary 4 and Evertse–Győry 2015, Theorem 7.3.1, which can enlarge the lifted place set `S_L`
+and alter its third-largest prime norm `P_{S_L}'`). Because standing proofs rely on complex and
+`p`-adic linear forms in logarithms (Matveev 2000; Yu 2007), Győry's bound (`arXiv:1901.11289v1`,
+eq. (3.2)) contains `c₈^{|S|} (P_S' / log* P_S') (log Q_S) R_S`, which depends on the class number
+`h_K` and regulator `R_K` and grows **linearly in `P_S'`** — hence **exponentially** in the Siegel
+logarithmic conductor `r_K(S) = (log Q_S) / [K : ℚ]` whenever `|S| ≥ 3` contains primes of
+comparable norm (`P_S' ≥ Q_S^η`), whereas for `1 ≤ |S| ≤ 2` over `K` (`P_S' = 1`) Runge's method
+gives polylogarithmic growth in `Q_S`, and Baker-type bounds depend linearly on `h_K(δ)`.
 
-This module replaces linear forms in logarithms by the field-uniform sub-exponential `abc`
-inequality (`uniform_number_field_abc_discriminant_polynomial`), establishing:
+As an application layer combining Győry's triangle-bridge reduction to three-term `S`-unit
+identities with the repository's field-uniform sub-exponential `abc` inequality
+(`uniform_number_field_abc_discriminant_polynomial`), this module establishes:
 
-1. **Three-Term `S`-Unit Triangle Ratio Bound (`three_term_sUnit_ratio_field_uniform_bound`)**:
+1. **Three-Term `S`-Unit Triangle Ratio Bound (`sUnit_3_term_ratio_field_uniform_bound`)**:
    For any three-term linear identity `a₁ z₁ + a₂ z₂ + a₃ z₃ = 0` (`a₁, a₂, a₃ ≠ 0`) among
    `S_L`-units `z₁, z₂, z₃ ∈ Lˣ`, both `h_L(z₁ / z₂)` and `h_L(z₁ / z₃)` are bounded
    sub-exponentially in `siegelLogConductor S_L` and polynomially in `|discr L|^{C / [L : ℚ]}`
@@ -115,7 +120,7 @@ Across all algebraic number fields `L` with `[L : ℚ] ≤ d_max`, whenever thre
 (`a₁, a₂, a₃ ∈ L \ {0}`), the ratio `z₁ / z₂` satisfies an explicit discriminant-polynomial,
 sub-exponential height bound in `siegelLogConductor S` with zero class-number or regulator
 dependence. -/
-theorem three_term_sUnit_ratio_field_uniform_bound (d_max : ℕ)
+theorem sUnit_3_term_ratio_field_uniform_bound (d_max : ℕ)
     {L : Type*} [Field L] [NumberField L] (hdeg : Module.finrank ℚ L ≤ d_max)
     {a₁ a₂ a₃ : L} (ha₁ : a₁ ≠ 0) (ha₂ : a₂ ≠ 0) (ha₃ : a₃ ≠ 0)
     (S : Finset (FinitePlace L)) {z₁ z₂ z₃ : L}
@@ -307,7 +312,10 @@ lemma projective_logHeight_le_of_scaled_bounds
 
 /-- **Triangle Adjacency `𝒢(ℒ)` (Győry 1978 / 2019 `arXiv:1901.11289v1`, §3)**:
 Two linear forms `ℒ i` and `ℒ j` are adjacent in the triangle graph `𝒢(ℒ)` if there exist an index
-`c : Fin n` and nonzero scalars `a₁, a₂, a₃ ∈ L \ {0}` such that `a₁ ℒ i + a₂ ℒ j + a₃ ℒ c = 0`. -/
+`c : Fin n` and nonzero scalars `a₁, a₂, a₃ ∈ L \ {0}` such that `a₁ ℒ i + a₂ ℒ j + a₃ ℒ c = 0`.
+Unlike Győry's presentation, we do not additionally require `ℒ i` and `ℒ j` to be `L`-linearly
+independent: proportional nonzero forms have constant ratio and satisfy the same three-term
+identity, making this hypothesis slightly weaker without affecting ratio bounds. -/
 def TriangleAdj {L : Type*} [Field L] {m n : ℕ}
     (ℒ : Fin n → Fin m → L) (i j : Fin n) : Prop :=
   ∃ (c : Fin n) (a₁ a₂ a₃ : L),
@@ -460,10 +468,10 @@ lemma triangleAdj_step_ratio_bound
       _ = 0 * x u := by rw [hrel_u u]
       _ = 0 := zero_mul _
   have hstep :=
-    three_term_sUnit_ratio_field_uniform_bound d_L (le_refl d_L) ha₁ ha₂ ha₃ S_L
+    sUnit_3_term_ratio_field_uniform_bound d_L (le_refl d_L) ha₁ ha₂ ha₃ S_L
       (hz_unit i) (hz_unit j) (hz_unit c) hrel_x
   dsimp only at hstep
-  have hpsi_ge2 : 2 ≤ subexpPsi W₀ := two_le_subexpPsi (le_max_right _ _)
+  have hpsi_ge2 : 2 ≤ subexpPsi W₀ := subexpPsi_ge_2 (le_max_right _ _)
   have hexp_ge1 : (1 : ℝ) ≤ Real.exp (C₁ * subexpPsi W₀) :=
     Real.one_le_exp (mul_nonneg hC₁_pos.le ( by linarith ))
   have hsum_nn : 0 ≤ 2 + 2 * H_a := by linarith
@@ -499,7 +507,7 @@ lemma triangleAdj_path_ratio_bound
       fun S_L x hz_unit => ?_⟩
     intro W₀
     have hpsi_nn : 0 ≤ subexpPsi W₀ :=
-      zero_le_two.trans (two_le_subexpPsi (le_max_right _ _))
+      zero_le_two.trans (subexpPsi_ge_2 (le_max_right _ _))
     have hmul_eq :
         evalLinearForm (ℒ i) x / evalLinearForm (ℒ q) x =
           (evalLinearForm (ℒ i) x / evalLinearForm (ℒ p) x) *
@@ -576,7 +584,7 @@ lemma triangleAdj_all_pairs_ratio_bound
       simp only [pairBound, hij, ↓reduceDIte, c₁_ij]
     dsimp only [C₁]; linarith
   have hpsi_nn : 0 ≤ subexpPsi W₀ :=
-    zero_le_two.trans (two_le_subexpPsi (le_max_right _ _))
+    zero_le_two.trans (subexpPsi_ge_2 (le_max_right _ _))
   calc
     absoluteLogHeight (evalLinearForm (ℒ i) x / evalLinearForm (ℒ j) x)
         ≤ c₀_ij * Real.exp (c₁_ij * subexpPsi W₀) := hspec.2.2 S_L x hz_unit
@@ -716,7 +724,7 @@ lemma bridgeAdj_step_ratio_bound
               rw [Finset.sum_add_distrib]
               simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
     linarith
-  have hpsi_ge2 : 2 ≤ subexpPsi W₀ := two_le_subexpPsi (le_max_right _ _)
+  have hpsi_ge2 : 2 ≤ subexpPsi W₀ := subexpPsi_ge_2 (le_max_right _ _)
   have hexp_ge1 : (1 : ℝ) ≤ Real.exp (C₁_tri * subexpPsi W₀) :=
     Real.one_le_exp (mul_nonneg hC₁_tri.le (zero_le_two.trans hpsi_ge2))
   have hdiv_BA := absoluteLogHeight_div_le B_val A_val
@@ -790,7 +798,7 @@ theorem gyory_connected_ratios_subexponential
         fun S_L x hz_unit hb_ne => ?_⟩
       intro W₀
       have hpsi_nn : 0 ≤ subexpPsi W₀ :=
-        zero_le_two.trans (two_le_subexpPsi (le_max_right _ _))
+        zero_le_two.trans (subexpPsi_ge_2 (le_max_right _ _))
       have hmul_eq :
           evalLinearForm (ℒ i) x / evalLinearForm (ℒ q) x =
             (evalLinearForm (ℒ i) x / evalLinearForm (ℒ p) x) *
@@ -838,7 +846,7 @@ theorem gyory_connected_ratios_subexponential
       (fun p _ => (hc₁_pos p.1 p.2).le) hmem
     dsimp only [C₁]; linarith
   have hpsi_nn : 0 ≤ subexpPsi W₀ :=
-    zero_le_two.trans (two_le_subexpPsi (le_max_right _ _))
+    zero_le_two.trans (subexpPsi_ge_2 (le_max_right _ _))
   calc
     absoluteLogHeight (evalLinearForm (ℒ i) x / evalLinearForm (ℒ j) x)
         ≤ c₀_fn i j * Real.exp (c₁_fn i j * subexpPsi W₀) :=
@@ -1073,7 +1081,7 @@ theorem factored_map_projective_sunit_subexponential
   have hpsi_SL : subexpPsi (max (siegelLogConductor S_L) 16) ≤ M_aff * subexpPsi W₀ :=
     subexpPsi_affine_le hnK_pos.le hBsys_nn hcond_SL
   let E_W : ℝ := Real.exp (C₁ * subexpPsi W₀)
-  have hpsi_W_ge2 : 2 ≤ subexpPsi W₀ := two_le_subexpPsi (le_max_right _ _)
+  have hpsi_W_ge2 : 2 ≤ subexpPsi W₀ := subexpPsi_ge_2 (le_max_right _ _)
   have hEW_ge1 : (1 : ℝ) ≤ E_W :=
     Real.one_le_exp (mul_nonneg hC₁_pos.le (zero_le_two.trans hpsi_W_ge2))
   have hrat_i₀ : ∀ i : Fin n,
@@ -1231,7 +1239,7 @@ theorem factored_map_affine_subexponential
   have hpsi_SL : subexpPsi (max (siegelLogConductor S_L) 16) ≤ M_aff * subexpPsi W_δ :=
     subexpPsi_affine_le hnK_pos.le hBsys_nn hcond_SL
   let E_W : ℝ := Real.exp (C₁ * subexpPsi W_δ)
-  have hpsi_W_ge2 : 2 ≤ subexpPsi W_δ := two_le_subexpPsi (le_max_right _ _)
+  have hpsi_W_ge2 : 2 ≤ subexpPsi W_δ := subexpPsi_ge_2 (le_max_right _ _)
   have hEW_ge1 : (1 : ℝ) ≤ E_W :=
     Real.one_le_exp (mul_nonneg hC₁_pos.le (zero_le_two.trans hpsi_W_ge2))
   have hrat_all : ∀ i j : Fin n,
@@ -1351,13 +1359,15 @@ theorem factored_map_affine_subexponential
     _ = C₀ * (1 + absoluteLogHeight δ) * E_W := by dsimp only [C₀]; ring
 
 /-- **Sub-Exponential Affine Decomposable-Form Equation Theorem
-(Improving Győry 2019 `arXiv:1901.11289v1`, Theorem 3 in the `|S| ≥ 3` Siegel-Conductor Regime)**:
+(Sub-Exponential `S`-Aspect vs. Győry 2019 `arXiv:1901.11289v1`, Theorem 3)**:
 For every algebraic number field `K`, splitting extension `L / K`, and `m`-variable decomposable
 form `F ∈ K[X₁, …, Xₘ]` satisfying Győry's `(𝒢, ℋ)`-connectivity and rank-`m` conditions over `L`
 with bridge set `ℬ`, there exist `C₀, C₁ > 0` (independent of `S`, `δ`, and `x`) such that every
 `S`-integral solution `x ∈ 𝓞_{K, S}ᵐ` to `F(x) = δ` (`δ ∈ K \ {0}`, with `b(x) ≠ 0` on `ℬ`)
 satisfies
-`max_u h_K(x_u) ≤ C₀ * (1 + h_K(δ)) * exp(C₁ * subexpPsi (max (siegelLogConductor S + 2 * h_K(δ)) 16))`. -/
+`max_u h_K(x_u) ≤ C₀ * (1 + h_K(δ)) * exp(C₁ * subexpPsi (max (siegelLogConductor S + 2 * h_K(δ)) 16))`.
+In the `S`-aspect, this improves Győry's `P_S' / log* P_S'` bound whenever `|S| ≥ 3` has primes of
+comparable norm (while trading Baker-linear `h_K(δ)` dependence for `2 h_K(δ)` inside `subexpPsi`). -/
 theorem decomposable_form_affine_subexponential
     {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     {m n : ℕ} (F : MvPolynomial (Fin m) K) (c₀ : L)
