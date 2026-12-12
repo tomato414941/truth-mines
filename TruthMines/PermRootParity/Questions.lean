@@ -62,13 +62,13 @@ For every `a ≥ 1`, `b ≥ 0`, and `c ≥ 2`, `signedRootCount (2 ^ a * 3 ^ b) 
 only if `c = 2`, or `c = 3` with `b ≥ 1`, or `c = 4` with `a ≥ 2` and `b ≥ 1`, or `c = 9` with
 `a ≥ 3` and `b ≥ 2`. -/
 @[open_question, search_keys "2611.38356" "parity of kth roots of permutations" "consecutive smooth numbers"]
-def TwoThreeSmoothSignedRootZeros : Prop :=
+def Smooth2And3SignedRootZeros : Prop :=
   ∀ a b c : ℕ, 1 ≤ a → 2 ≤ c →
     (signedRootCount (2 ^ a * 3 ^ b) c = 0 ↔
       c = 2 ∨ (c = 3 ∧ 1 ≤ b) ∨ (c = 4 ∧ 2 ≤ a ∧ 1 ≤ b) ∨ (c = 9 ∧ 3 ≤ a ∧ 2 ≤ b))
 
-theorem twoThreeSmoothSignedRootZeros_proved : TwoThreeSmoothSignedRootZeros :=
-  fun _ _ _ ha hc => signedRootCount_two_three_smooth_eq_zero_iff ha hc
+theorem smooth2And3SignedRootZeros_proved : Smooth2And3SignedRootZeros :=
+  fun _ _ _ ha hc => signedRootCount_2_3_smooth_eq_zero_iff ha hc
 
 /-- **Exact Divisibility Equivalence for Small `c`**
 (recorded for `c ≤ 40` in the caption of Table 2, Section 4 of `arXiv:2611.38356v1`, and proved

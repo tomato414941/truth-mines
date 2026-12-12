@@ -78,7 +78,7 @@ theorem signedRootCount_eq_zero_iff_dvd_of_mem_small {k c : ℕ} (hk : 0 < k)
 
 /-- Exact classification of zeros for `k = 2 ^ a` (`a ≥ 1`): `signedRootCount (2 ^ a) c = 0`
 holds for `c ≥ 2` if and only if `c = 2`. -/
-theorem signedRootCount_two_pow_eq_zero_iff {a c : ℕ} (ha : 1 ≤ a) (hc : 2 ≤ c) :
+theorem signedRootCount_2_pow_eq_zero_iff {a c : ℕ} (ha : 1 ≤ a) (hc : 2 ≤ c) :
     signedRootCount (2 ^ a) c = 0 ↔ c = 2 := by
   constructor
   · intro hT
@@ -100,16 +100,16 @@ theorem signedRootCount_two_pow_eq_zero_iff {a c : ℕ} (ha : 1 ≤ a) (hc : 2 �
         rw [pow_succ] at hi hj
         omega
   · rintro rfl
-    exact signedRootCount_two (even_iff_two_dvd.mpr (dvd_pow_self 2 (by omega)))
+    exact signedRootCount_2 (even_iff_two_dvd.mpr (dvd_pow_self 2 (by omega)))
 
-private theorem eq_two_pow_mul_three_pow_of_dvd {a b n : ℕ} (hdvd : n ∣ 2 ^ a * 3 ^ b) :
+private theorem eq_2_pow_mul_3_pow_of_dvd {a b n : ℕ} (hdvd : n ∣ 2 ^ a * 3 ^ b) :
     ∃ s t : ℕ, n = 2 ^ s * 3 ^ t := by
   rcases Nat.dvd_mul.mp hdvd with ⟨d₁, d₂, hd₁, hd₂, rfl⟩
   rcases (Nat.dvd_prime_pow Nat.prime_two).mp hd₁ with ⟨s, -, rfl⟩
   rcases (Nat.dvd_prime_pow Nat.prime_three).mp hd₂ with ⟨t, -, rfl⟩
   exact ⟨s, t, rfl⟩
 
-private theorem two_pow_two_mul_mod_three (m : ℕ) : (2 ^ (2 * m)) % 3 = 1 := by
+private theorem pow_2_even_mod_3 (m : ℕ) : (2 ^ (2 * m)) % 3 = 1 := by
   induction m with
   | zero => rfl
   | succ m ih =>
@@ -118,7 +118,7 @@ private theorem two_pow_two_mul_mod_three (m : ℕ) : (2 ^ (2 * m)) % 3 = 1 := b
       rfl
     omega
 
-private theorem three_pow_two_mul_mod_four (m : ℕ) : (3 ^ (2 * m)) % 4 = 1 := by
+private theorem pow_3_even_mod_4 (m : ℕ) : (3 ^ (2 * m)) % 4 = 1 := by
   induction m with
   | zero => rfl
   | succ m ih =>
@@ -129,13 +129,13 @@ private theorem three_pow_two_mul_mod_four (m : ℕ) : (3 ^ (2 * m)) % 4 = 1 := 
 
 /-- Elementary Størmer classification for `{2, 3}`: if `c ≥ 2` and `c * (c - 1)` divides
 `2 ^ a * 3 ^ b`, then `c ∈ {2, 3, 4, 9}`. -/
-theorem consecutive_two_three_smooth {a b c : ℕ} (hc : 2 ≤ c)
+theorem consecutive_2_3_smooth {a b c : ℕ} (hc : 2 ≤ c)
     (hdvd : c * (c - 1) ∣ 2 ^ a * 3 ^ b) :
     c ∈ ({2, 3, 4, 9} : Finset ℕ) := by
   obtain ⟨s₁, t₁, hc_eq⟩ :=
-    eq_two_pow_mul_three_pow_of_dvd (dvd_trans (dvd_mul_right c (c - 1)) hdvd)
+    eq_2_pow_mul_3_pow_of_dvd (dvd_trans (dvd_mul_right c (c - 1)) hdvd)
   obtain ⟨s₂, t₂, hc1_eq⟩ :=
-    eq_two_pow_mul_three_pow_of_dvd (dvd_trans (dvd_mul_left (c - 1) c) hdvd)
+    eq_2_pow_mul_3_pow_of_dvd (dvd_trans (dvd_mul_left (c - 1) c) hdvd)
   have hs_zero : s₁ = 0 ∨ s₂ = 0 := by
     by_cases hs₁ : s₁ = 0
     · exact Or.inl hs₁
@@ -192,7 +192,7 @@ theorem consecutive_two_three_smooth {a b c : ℕ} (hc : 2 ≤ c)
           · exact hev
           · exfalso
             have hodd : 3 ^ (2 * m + 1) = 3 ^ (2 * m) * 3 := pow_succ 3 (2 * m)
-            have hm := three_pow_two_mul_mod_four m
+            have hm := pow_3_even_mod_4 m
             rw [hodd] at hmod
             omega
         rcases ht_even with ⟨m, rfl⟩
@@ -270,7 +270,7 @@ theorem consecutive_two_three_smooth {a b c : ℕ} (hc : 2 ≤ c)
         · exact hev
         · exfalso
           have hodd : 2 ^ (2 * m + 1) = 2 ^ (2 * m) * 2 := pow_succ 2 (2 * m)
-          have hm := two_pow_two_mul_mod_three m
+          have hm := pow_2_even_mod_3 m
           rw [hodd] at hmod
           omega
       rcases hs_even with ⟨m, rfl⟩
@@ -313,42 +313,42 @@ theorem consecutive_two_three_smooth {a b c : ℕ} (hc : 2 ≤ c)
     subst this
     decide
 
-private theorem le_of_two_pow_dvd_two_pow_mul_three_pow {e a b : ℕ}
+private theorem le_of_2_pow_dvd_2_pow_mul_3_pow {e a b : ℕ}
     (hdvd : 2 ^ e ∣ 2 ^ a * 3 ^ b) : e ≤ a := by
   have hcop : Nat.Coprime (2 ^ e) (3 ^ b) :=
     ((by decide : Nat.Coprime 2 3).pow_left e).pow_right b
   exact (Nat.pow_dvd_pow_iff_le_right (by decide : 1 < 2)).mp (hcop.dvd_of_dvd_mul_right hdvd)
 
-private theorem le_of_three_pow_dvd_two_pow_mul_three_pow {e a b : ℕ}
+private theorem le_of_3_pow_dvd_2_pow_mul_3_pow {e a b : ℕ}
     (hdvd : 3 ^ e ∣ 2 ^ a * 3 ^ b) : e ≤ b := by
   have hcop : Nat.Coprime (3 ^ e) (2 ^ a) :=
     ((by decide : Nat.Coprime 3 2).pow_left e).pow_right a
   exact (Nat.pow_dvd_pow_iff_le_right (by decide : 1 < 3)).mp (hcop.dvd_of_dvd_mul_left hdvd)
 
 /-- Exact classification of zeros for `k = 2 ^ a * 3 ^ b` (`a ≥ 1`, `c ≥ 2`). -/
-theorem signedRootCount_two_three_smooth_eq_zero_iff {a b c : ℕ} (ha : 1 ≤ a) (hc : 2 ≤ c) :
+theorem signedRootCount_2_3_smooth_eq_zero_iff {a b c : ℕ} (ha : 1 ≤ a) (hc : 2 ≤ c) :
     signedRootCount (2 ^ a * 3 ^ b) c = 0 ↔
       c = 2 ∨ (c = 3 ∧ 1 ≤ b) ∨ (c = 4 ∧ 2 ≤ a ∧ 1 ≤ b) ∨ (c = 9 ∧ 3 ≤ a ∧ 2 ≤ b) := by
   have hk : 0 < 2 ^ a * 3 ^ b := by positivity
   constructor
   · intro hT
     have hdvd : c * (c - 1) ∣ 2 ^ a * 3 ^ b := signedRootCount_eq_zero_dvd hk hc hT
-    have hmem : c ∈ ({2, 3, 4, 9} : Finset ℕ) := consecutive_two_three_smooth hc hdvd
+    have hmem : c ∈ ({2, 3, 4, 9} : Finset ℕ) := consecutive_2_3_smooth hc hdvd
     simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
     rcases hmem with rfl | rfl | rfl | rfl
     · exact Or.inl rfl
     · refine Or.inr (Or.inl ⟨rfl, ?_⟩)
-      exact le_of_three_pow_dvd_two_pow_mul_three_pow
+      exact le_of_3_pow_dvd_2_pow_mul_3_pow
         (dvd_trans (by decide : 3 ^ 1 ∣ 3 * (3 - 1)) hdvd)
     · refine Or.inr (Or.inr (Or.inl ⟨rfl, ?_, ?_⟩))
-      · exact le_of_two_pow_dvd_two_pow_mul_three_pow
+      · exact le_of_2_pow_dvd_2_pow_mul_3_pow
           (dvd_trans (by decide : 2 ^ 2 ∣ 4 * (4 - 1)) hdvd)
-      · exact le_of_three_pow_dvd_two_pow_mul_three_pow
+      · exact le_of_3_pow_dvd_2_pow_mul_3_pow
           (dvd_trans (by decide : 3 ^ 1 ∣ 4 * (4 - 1)) hdvd)
     · refine Or.inr (Or.inr (Or.inr ⟨rfl, ?_, ?_⟩))
-      · exact le_of_two_pow_dvd_two_pow_mul_three_pow
+      · exact le_of_2_pow_dvd_2_pow_mul_3_pow
           (dvd_trans (by decide : 2 ^ 3 ∣ 9 * (9 - 1)) hdvd)
-      · exact le_of_three_pow_dvd_two_pow_mul_three_pow
+      · exact le_of_3_pow_dvd_2_pow_mul_3_pow
           (dvd_trans (by decide : 3 ^ 2 ∣ 9 * (9 - 1)) hdvd)
   · rintro (rfl | ⟨rfl, hb⟩ | ⟨rfl, ha2, hb⟩ | ⟨rfl, ha3, hb2⟩)
     · have hdvd : 2 * (2 - 1) ∣ 2 ^ a * 3 ^ b := by
@@ -373,7 +373,7 @@ theorem signedRootCount_56_8_ne_zero_and_val :
   have : Fact (Nat.Prime 5) := ⟨by decide⟩
   have hv56 : padicValNat 5 56 = 0 := padicValNat.eq_zero_of_not_dvd (by decide)
   have hT3 : signedRootCount 56 3 = -2 :=
-    signedRootCount_three_of_not_dvd (by decide) (by decide) (by decide)
+    signedRootCount_3_of_not_dvd (by decide) (by decide) (by decide)
   have hT3_ne : signedRootCount 56 3 ≠ 0 := by rw [hT3]; decide
   have hvT3 : padicValInt 5 (signedRootCount 56 3) = 0 := by
     rw [hT3]
@@ -413,7 +413,7 @@ theorem signedRootCount_110_11_ne_zero_and_val :
     rw [h110, padicValNat.mul (by decide) (by decide), padicValNat_self,
       padicValNat.eq_zero_of_not_dvd (by decide)]
   have hT3 : signedRootCount 110 3 = -2 :=
-    signedRootCount_three_of_not_dvd (by decide) (by decide) (by decide)
+    signedRootCount_3_of_not_dvd (by decide) (by decide) (by decide)
   have hT3_ne : signedRootCount 110 3 ≠ 0 := by rw [hT3]; decide
   have hvT3 : padicValInt 2 (signedRootCount 110 3) = 1 := by
     rw [hT3]

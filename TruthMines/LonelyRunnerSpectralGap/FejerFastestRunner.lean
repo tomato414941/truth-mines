@@ -213,7 +213,7 @@ theorem fejerCosSum_mul_sin_sq {N : ℕ} (hN : 1 ≤ N) (u : ℝ) :
           field_simp [hN_ne]
     _ = (1 / (N : ℝ)) * Real.sin ((N : ℝ) * Real.pi * u) ^ 2 := by rw [hid]
 
-private lemma cos_two_pi_nat_mul_eq_one_of_sin_pi_eq_zero {u : ℝ}
+private lemma cos_2_pi_nat_mul_eq_one_of_sin_pi_eq_zero {u : ℝ}
     (hsin : Real.sin (Real.pi * u) = 0) (j : ℕ) :
     Real.cos (2 * Real.pi * (j : ℝ) * u) = 1 := by
   have hcos1 : Real.cos (2 * Real.pi * u) = 1 := by
@@ -237,7 +237,7 @@ lemma fejerCosSum_nonneg {N : ℕ} (hN : 1 ≤ N) (u : ℝ) : 0 ≤ fejerCosSum 
   · unfold fejerCosSum
     have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
     refine add_nonneg zero_le_one (mul_nonneg zero_le_two (Finset.sum_nonneg fun j hj ↦ ?_))
-    rw [cos_two_pi_nat_mul_eq_one_of_sin_pi_eq_zero hsin j, mul_one]
+    rw [cos_2_pi_nat_mul_eq_one_of_sin_pi_eq_zero hsin j, mul_one]
     have hj_lt : (j : ℝ) ≤ (N : ℝ) := by exact_mod_cast (le_of_lt (Finset.mem_Ico.mp hj).2)
     have hdiv : (j : ℝ) / (N : ℝ) ≤ 1 := (div_le_one hN_pos).mpr hj_lt
     linarith
@@ -329,7 +329,7 @@ lemma fejerFastestPoly_nonneg {k N : ℕ} (hN : 1 ≤ N) (y : ℝ) :
   unfold fejerFastestPoly
   exact mul_nonneg (mul_nonneg zero_le_two (sq_nonneg _)) (fejerCosSum_nonneg hN _)
 
-lemma fejerFastestPoly_le_two_mul_nat {k N : ℕ} (hN : 1 ≤ N) (y : ℝ) :
+lemma fejerFastestPoly_le_2_mul_nat {k N : ℕ} (hN : 1 ≤ N) (y : ℝ) :
     fejerFastestPoly k N y ≤ 2 * (N : ℝ) := by
   unfold fejerFastestPoly
   have h1 : 2 * Real.sin (Real.pi * y) ^ 2 ≤ 2 := by linarith [Real.sin_sq_le_one (Real.pi * y)]
@@ -352,11 +352,11 @@ lemma fejerFastestPoly_eq_distInt (k N : ℕ) (y : ℝ) :
   have h2 : 2 * Real.pi * (j : ℝ) * ((k : ℝ) * distInt y) =
       2 * Real.pi * (((j * k : ℕ) : ℝ)) * distInt y := by push_cast; ring
   rw [h1, h2]
-  exact cos_two_pi_nat_mul_eq_distInt (j * k) y
+  exact cos_2_pi_nat_mul_eq_distInt (j * k) y
 
 /-- Sharp LRC-threshold bound: for `1 ≤ k`, `1 ≤ N`, and `distInt y ≤ 1 / (k + 1)`,
 `fejerFastestPoly k N y ≤ 2 / N`. -/
-theorem fejerFastestPoly_le_two_div_of_distInt_le_inv_succ {k N : ℕ}
+theorem fejerFastestPoly_le_2_div_of_distInt_le_inv_succ {k N : ℕ}
     (hk : 1 ≤ k) (hN : 1 ≤ N) {y : ℝ} (hy : distInt y ≤ 1 / ((k + 1 : ℕ) : ℝ)) :
     fejerFastestPoly k N y ≤ 2 / (N : ℝ) := by
   rw [fejerFastestPoly_eq_distInt]
@@ -429,7 +429,7 @@ theorem fejerFastestPoly_le_of_distInt_le_lt_inv {k N : ℕ}
     fejerFastestPoly k N y ≤
       max (2 / (N : ℝ)) (2 / ((N : ℝ) * Real.sin ((k : ℝ) * Real.pi * δ_last) ^ 2)) := by
   by_cases hsmall : distInt y ≤ 1 / ((k + 1 : ℕ) : ℝ)
-  · exact le_trans (fejerFastestPoly_le_two_div_of_distInt_le_inv_succ hk hN hsmall)
+  · exact le_trans (fejerFastestPoly_le_2_div_of_distInt_le_inv_succ hk hN hsmall)
       (le_max_left _ _)
   · refine le_trans ?_ (le_max_right _ _)
     rw [fejerFastestPoly_eq_distInt]
@@ -682,11 +682,11 @@ theorem fejer_asymmetric_good_times_measure {m N : ℕ} (hm : 2 ≤ m) (hN : 2 �
     (M := 2 * (N : ℝ))
     (continuous_asymmetricMinorant w (continuous_fejerFastestPoly (m + 1) N) ε₀ v)
     (fun t _ ↦ asymmetricMinorant_le_upper (fun _ ↦ sq_nonneg _)
-      (fejerFastestPoly_nonneg hN1) (fejerFastestPoly_le_two_mul_nat hN1)
+      (fejerFastestPoly_nonneg hN1) (fejerFastestPoly_le_2_mul_nat hN1)
       (by positivity) hε_le_2N _)
     (fun t _ hbad ↦ asymmetricMinorant_nonpos_of_exists_distInt_le hδ_lt
       (fejerFastestPoly_nonneg hN1) (by positivity)
-      (fun y hy ↦ fejerFastestPoly_le_two_div_of_distInt_le_inv_succ (by omega : 1 ≤ m + 1) hN1
+      (fun y hy ↦ fejerFastestPoly_le_2_div_of_distInt_le_inv_succ (by omega : 1 ≤ m + 1) hN1
         (le_trans hy hδ_last))
       _ hbad)
   have hint := integral_asymmetricMinorant_ge hm1 hv hno
@@ -773,7 +773,7 @@ theorem fejer_fastest_runner_weight_elimination {m : ℕ} (hm : 2 ≤ m)
     (M := 2 * (N : ℝ))
     (continuous_asymmetricMinorant w (continuous_fejerFastestPoly (m + 1) N) ε₀ v)
     (fun t _ ↦ asymmetricMinorant_le_upper (fun _ ↦ sq_nonneg _)
-      (fejerFastestPoly_nonneg hN1) (fejerFastestPoly_le_two_mul_nat hN1)
+      (fejerFastestPoly_nonneg hN1) (fejerFastestPoly_le_2_mul_nat hN1)
       (le_of_lt hε_pos) hε_le_2N _)
     (fun t _ hbad ↦ asymmetricMinorant_nonpos_of_exists_distInt_le hδ_lt
       (fejerFastestPoly_nonneg hN1) (le_of_lt hε_pos) hh_small _ hbad)
@@ -827,7 +827,7 @@ every `8` ordered positive integer speeds `0 < v₀ < ⋯ < v₇` with `MaxLonel
 satisfy an odd signed relation of odd support cardinality at most `7` (improving Table 3 of
 Yi–Gill–Kim–Bu at `k = 8` from `|m|₁ ≤ 13` general integer coefficients to `|m|₁ ≤ 7` with
 coefficients in `{-1, 0, 1}`). -/
-theorem eight_runners_short_odd_signed_relation
+theorem short_odd_signed_relation_8_runners
     {v : Fin 8 → ℤ} (hv : IsPositiveStrictMono v)
     (hml : MaxLonelinessAtMost v (1 / 9 : ℝ)) :
     ∃ c : Fin 8 → ℤ, IsOddSignedRelation v c ∧ (signedSupport c).card ≤ 7 := by
@@ -1049,21 +1049,21 @@ theorem fastest_runner_odd_relation_count_ge {m s : ℕ} (hm : 2 ≤ m)
           unfold asymmetricMinorant rieszPoly h_low; ring
         rw [h1, rieszPoly_eq_sum_cos, prod_sin_sq_pi, Finset.mul_sum, Finset.sum_mul,
           Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-      rw [hlhs, sum_fin_three_snoc]
+      rw [hlhs, sum_fin_3_snoc]
       refine Finset.sum_congr rfl fun ε' _ ↦ ?_
       let A : ℝ := 2 * Real.pi * ∑ j : Fin m, (signVec ε' j : ℝ) * (t * (v (Fin.castSucc j) : ℝ))
       let B : ℝ := 2 * Real.pi * (t * (v (Fin.last m) : ℝ))
       have harg0 :
           2 * Real.pi * ((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 0) i * v i : ℤ) : ℝ) * t = A := by
         rw [Fin.sum_univ_castSucc]
-        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_zero, zero_mul, add_zero]
+        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_0, zero_mul, add_zero]
         dsimp [A, signVec]; push_cast
         rw [mul_assoc (2 * Real.pi), Finset.sum_mul]
         congr 1; refine Finset.sum_congr rfl fun j _ ↦ by ring
       have harg1 :
           2 * Real.pi * ((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 1) i * v i : ℤ) : ℝ) * t = A + B := by
         rw [Fin.sum_univ_castSucc]
-        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_one, one_mul]
+        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_1, one_mul]
         dsimp [A, B, signVec]; push_cast
         rw [mul_add, add_mul, mul_assoc (2 * Real.pi), Finset.sum_mul]
         congr 1
@@ -1072,7 +1072,7 @@ theorem fastest_runner_odd_relation_count_ge {m s : ℕ} (hm : 2 ≤ m)
       have harg2 :
           2 * Real.pi * ((∑ i : Fin (m + 1), signVec (Fin.snoc ε' 2) i * v i : ℤ) : ℝ) * t = A - B := by
         rw [Fin.sum_univ_castSucc]
-        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_two]
+        simp only [signVec, Fin.snoc_castSucc, Fin.snoc_last, signVal_2]
         dsimp [A, B, signVec]; push_cast
         have hsum_eq :
             2 * Real.pi * (∑ x : Fin m, (signVal (ε' x) : ℝ) * (v (Fin.castSucc x) : ℝ) +
@@ -1108,7 +1108,7 @@ theorem fastest_runner_odd_relation_count_ge {m s : ℕ} (hm : 2 ≤ m)
       ring
     rw [hlow_exp, intervalIntegral.integral_finsetSum]
     · refine Finset.sum_congr rfl fun ε _ ↦ ?_
-      rw [intervalIntegral.integral_const_mul, integral_cos_two_pi_int_mul]
+      rw [intervalIntegral.integral_const_mul, integral_cos_2_pi_int_mul]
       by_cases h0 : (∑ i : Fin (m + 1), signVec ε i * v i) = 0 <;> simp [h0]
     · intro ε _
       exact (continuous_const.mul
@@ -1304,7 +1304,7 @@ theorem fastest_runner_odd_relation_count_ge {m s : ℕ} (hm : 2 ≤ m)
 /-- Exact rational Pell bounds on `cos(π / 5)` and `9 tan²(π / 10)` via `cos(3π/5) = -cos(2π/5)`
 and `38² = 1444 < 1445 = 5 · 17²`:
 `4 / 5 < 55 / 68 < cos(π / 5)` and `9 tan²(π / 10) < 39 / 41 ≤ 24 / 25 = 1 - 1 / 25`. -/
-lemma cos_pi_div_five_and_tan_pi_div_ten_bounds :
+lemma cos_pi_div_5_and_tan_pi_div_10_bounds :
     (4 / 5 : ℝ) < Real.cos (Real.pi / 5) ∧
       9 * Real.tan (Real.pi / 10) ^ 2 < 24 / 25 := by
   let θ : ℝ := Real.pi / 5
@@ -1412,7 +1412,7 @@ lemma k10ChebPoly_nonneg_of_mem_Icc {u : ℝ} (hu1 : -1 ≤ u) (hu2 : u ≤ 1) :
   exact add_nonneg (mul_nonneg hleft hsum1) (mul_nonneg hright hsum2)
 
 /-- Exact Markov–Lukács sum-of-squares certificate proving `k10ChebPoly u ≤ 1 / 25` on `[4/5, 1]`. -/
-lemma k10ChebPoly_le_of_ge_four_fifths {u : ℝ} (hu1 : (4 / 5 : ℝ) ≤ u) (hu2 : u ≤ 1) :
+lemma k10ChebPoly_le_of_ge_4_div_5 {u : ℝ} (hu1 : (4 / 5 : ℝ) ≤ u) (hu2 : u ≤ 1) :
     k10ChebPoly u ≤ 1 / 25 := by
   let A0 : ℝ := ((28724824579 / 84050000000 : ℝ) + (-2246404848923 / 1968000000000 : ℝ) * (10 * u - 9) + (-1605022368407 / 3362000000000 : ℝ) * (10 * u - 9) ^ 2 + (332 / 41 : ℝ) * (10 * u - 9) ^ 3 + (6031036402087 / 2521500000000 : ℝ) * (10 * u - 9) ^ 4 + (-368 / 41 : ℝ) * (10 * u - 9) ^ 5)
   let A1 : ℝ := ((2714320944673941195280320 / 294931191666002207375342911 : ℝ) + (-4697965523046990454259929 / 7193443699170785545740071 : ℝ) * (10 * u - 9) + (1358378744855227716403784136 / 294931191666002207375342911 : ℝ) * (10 * u - 9) ^ 2 + (6528691672436928000000000 / 7193443699170785545740071 : ℝ) * (10 * u - 9) ^ 3 + (-1818409848992767465059126368 / 294931191666002207375342911 : ℝ) * (10 * u - 9) ^ 4 + (11191824748624128000000000 / 7193443699170785545740071 : ℝ) * (10 * u - 9) ^ 5)
@@ -1469,7 +1469,7 @@ lemma k10FastestPoly_eq_high_sum (y : ℝ) :
   rw [ha9, ha10, ha11]
   ring
 
-lemma k10FastestPoly_le_five (y : ℝ) : k10FastestPoly y ≤ 5 := by
+lemma k10FastestPoly_le_5 (y : ℝ) : k10FastestPoly y ≤ 5 := by
   unfold k10FastestPoly k10ChebPoly
   rw [chebT_cos 9 (2 * Real.pi * y), chebT_cos 10 (2 * Real.pi * y), chebT_cos 11 (2 * Real.pi * y)]
   have t1 : (-1027 / 1000 : ℝ) * Real.cos (2 * Real.pi * y) ≤ 1027 / 1000 := by
@@ -1492,7 +1492,7 @@ lemma k10FastestPoly_le_five (y : ℝ) : k10FastestPoly y ≤ 5 := by
 every `10` ordered positive integer speeds `0 < v₀ < ⋯ < v₉` with `MaxLonelinessAtMost v (1 / 10)`
 satisfy an odd signed relation of odd support cardinality at most `9`, closing the `n = 10` gap of
 Yi–Gill–Kim–Bu Corollary 1.16(b) and removing the support-`4` hypothesis of Corollary 18.4. -/
-theorem ten_runners_barely_lonely_odd_signed_relation
+theorem barely_lonely_odd_signed_relation_10_runners
     {v : Fin 10 → ℤ} (hv : IsPositiveStrictMono v)
     (hml : MaxLonelinessAtMost v (1 / 10 : ℝ)) :
     ∃ c : Fin 10 → ℤ, IsOddSignedRelation v c ∧ (signedSupport c).card ≤ 9 := by
@@ -1504,7 +1504,7 @@ theorem ten_runners_barely_lonely_odd_signed_relation
     exact ⟨c, hc, by omega⟩
   by_contra hno_ex
   have hno : NoOddSignedRelation v := fun c hc ↦ hno_ex ⟨c, hc⟩
-  rcases cos_pi_div_five_and_tan_pi_div_ten_bounds with ⟨hcos_gt, h9tan_lt⟩
+  rcases cos_pi_div_5_and_tan_pi_div_10_bounds with ⟨hcos_gt, h9tan_lt⟩
   let δ : Fin 10 → ℝ := fun _ ↦ (1 / 10 : ℝ)
   let w : Fin 9 → ℝ := fun _ ↦ Real.tan (Real.pi * (1 / 10 : ℝ)) ^ 2
   have hcont_k10 : Continuous k10FastestPoly := by
@@ -1526,10 +1526,10 @@ theorem ten_runners_barely_lonely_odd_signed_relation
     intro y hy
     unfold k10FastestPoly
     have hcos_ge : Real.cos (2 * Real.pi * (1 / 10 : ℝ)) ≤ Real.cos (2 * Real.pi * y) :=
-      cos_two_pi_le_of_distInt_le (by norm_num) hy
+      cos_2_pi_le_of_distInt_le (by norm_num) hy
     have harg : 2 * Real.pi * (1 / 10 : ℝ) = Real.pi / 5 := by ring
     rw [harg] at hcos_ge
-    exact k10ChebPoly_le_of_ge_four_fifths (le_of_lt (lt_of_lt_of_le hcos_gt hcos_ge))
+    exact k10ChebPoly_le_of_ge_4_div_5 (le_of_lt (lt_of_lt_of_le hcos_gt hcos_ge))
       (Real.cos_le_one _)
   have hbridge := le_volume_goodTimesOpen_of_minorant
     (v := v) (δ := δ)
@@ -1537,7 +1537,7 @@ theorem ten_runners_barely_lonely_odd_signed_relation
     (M := 5)
     (continuous_asymmetricMinorant w hcont_k10 (1 / 25 : ℝ) v)
     (fun t _ ↦ asymmetricMinorant_le_upper (fun _ ↦ sq_nonneg _)
-      hh_nn k10FastestPoly_le_five (by norm_num) (by norm_num) _)
+      hh_nn k10FastestPoly_le_5 (by norm_num) (by norm_num) _)
     (fun t _ hbad ↦ asymmetricMinorant_nonpos_of_exists_distInt_le (m := 9) (δ := δ)
       (fun _ ↦ by dsimp [δ]; norm_num) hh_nn (by norm_num) hh_small _ hbad)
   have hW_sum : (∑ _j : Fin 9, Real.tan (Real.pi * (1 / 10 : ℝ)) ^ 2) < 24 / 25 := by
@@ -1576,7 +1576,7 @@ theorem barely_lonely_odd_signed_relation {k : ℕ} (hk : 10 ≤ k)
   by_cases hk10 : k = 10
   · subst hk10
     have hml10 : MaxLonelinessAtMost v (1 / 10 : ℝ) := by norm_num at hml; exact hml
-    rcases ten_runners_barely_lonely_odd_signed_relation hv hml10 with ⟨c, hc, _⟩
+    rcases barely_lonely_odd_signed_relation_10_runners hv hml10 with ⟨c, hc, _⟩
     exact ⟨c, hc⟩
   · have hk11 : 11 ≤ k := by omega
     by_contra hno_ex

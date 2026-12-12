@@ -1150,14 +1150,14 @@ theorem padicValInt_signedRootCount_eq_of_dvd {k c : ℕ} (hk : 0 < k) {p : ℕ}
       omega
     · exact hpos
   have hTr : signedRootCount k 0 ≠ 0 := by
-    rw [signedRootCount_zero]
+    rw [signedRootCount_0]
     decide
   have hgap : (padicValInt p (signedRootCount k 0) : ℤ) - (padicValNat p (Nat.factorial 0) : ℤ) <
       ((padicValNat p k + 1 + padicValNat p R : ℕ) : ℤ) := by
-    rw [signedRootCount_zero, Nat.factorial_zero, padicValInt.one, padicValNat_one_right]
+    rw [signedRootCount_0, Nat.factorial_zero, padicValInt.one, padicValNat_one_right]
     omega
   have hres := padicValInt_signedRootCount_eq_of_rem hk hR hq_pos hTr hgap
-  rw [hc_eq, signedRootCount_zero, Nat.factorial_zero, padicValInt.one,
+  rw [hc_eq, signedRootCount_0, Nat.factorial_zero, padicValInt.one,
     padicValNat_one_right] at hres
   simpa using hres
 
@@ -1185,14 +1185,14 @@ theorem padicValInt_signedRootCount_eq_of_dvd_sub_one {k c : ℕ} (hk : 0 < k) {
       omega
     · exact hpos
   have hTr : signedRootCount k 1 ≠ 0 := by
-    rw [signedRootCount_one]
+    rw [signedRootCount_1]
     decide
   have hgap : (padicValInt p (signedRootCount k 1) : ℤ) - (padicValNat p (Nat.factorial 1) : ℤ) <
       ((padicValNat p k + 1 + padicValNat p R : ℕ) : ℤ) := by
-    rw [signedRootCount_one, Nat.factorial_one, padicValInt.one, padicValNat_one_right]
+    rw [signedRootCount_1, Nat.factorial_one, padicValInt.one, padicValNat_one_right]
     omega
   have hres := padicValInt_signedRootCount_eq_of_rem hk hR h1ltq hTr hgap
-  rw [hc_eq, hR_eq, signedRootCount_one, Nat.factorial_one, padicValInt.one,
+  rw [hc_eq, hR_eq, signedRootCount_1, Nat.factorial_one, padicValInt.one,
     padicValNat_one_right] at hres
   simpa using hres
 

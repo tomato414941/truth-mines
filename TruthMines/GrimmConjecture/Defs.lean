@@ -367,7 +367,7 @@ theorem hasDistinctPrimeDivisors_iff_smoothKernel_hall {n k : ℕ} (hn : 2 ≤ n
 /-- **Bertrand Composite-Run Lower Bound**:
 Every nonempty block `[n, n + k - 1]` of `k ≥ 1` consecutive composite integers satisfies
 `k + 2 ≤ n`. -/
-theorem add_two_le_start_of_isCompositeBlock {n k : ℕ} (hk : 1 ≤ k)
+theorem add_2_le_start_of_isCompositeBlock {n k : ℕ} (hk : 1 ≤ k)
     (hcomp : IsCompositeBlock n k) : k + 2 ≤ n := by
   have hn_mem : n ∈ Finset.Ico n (n + k) := Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
   have hn2 : 2 ≤ n := (hcomp n hn_mem).1
@@ -401,7 +401,7 @@ theorem not_dvd_of_lt_mem_compositeBlock {n k x y : ℕ} (hcomp : IsCompositeBlo
     rw [Finset.mem_Ico] at hx hy
     omega
   have hkn : k ≤ n := by
-    have h := add_two_le_start_of_isCompositeBlock hk hcomp
+    have h := add_2_le_start_of_isCompositeBlock hk hcomp
     omega
   exact not_dvd_of_lt_mem_Ico hkn hx hy hxy
 
@@ -409,7 +409,7 @@ theorem not_dvd_of_lt_mem_compositeBlock {n k x y : ℕ} (hcomp : IsCompositeBlo
 
 /-- Every even integer `x ∈ [n, n + k - 1]` with `2 ≤ x ≤ 2 * (k - 1)` and `3 ≤ k` belongs to
 `smoothKernel n k`. -/
-theorem even_mem_smoothKernel_of_le_two_mul {n k x : ℕ} (hk : 3 ≤ k)
+theorem even_mem_smoothKernel_of_le_2_mul {n k x : ℕ} (hk : 3 ≤ k)
     (hx_ico : x ∈ Finset.Ico n (n + k)) (hx2 : 2 ≤ x) (hle : x ≤ 2 * (k - 1))
     (heven : Even x) : x ∈ smoothKernel n k := by
   rw [mem_smoothKernel]
@@ -441,7 +441,7 @@ theorem half_le_card_smoothKernel_of_le_sub_one {n k : ℕ} (hk : 3 ≤ k) (hn :
     rcases Finset.mem_image.mp hx with ⟨j, hj, rfl⟩
     rw [Finset.mem_range] at hj
     dsimp [g]
-    refine even_mem_smoothKernel_of_le_two_mul hk ?_ (by omega) (by omega)
+    refine even_mem_smoothKernel_of_le_2_mul hk ?_ (by omega) (by omega)
       ⟨(n + 1) / 2 + j, by ring⟩
     rw [Finset.mem_Ico]
     omega
@@ -508,7 +508,7 @@ theorem dvd_or_dvd_of_primeFactors_subset_singleton {x y p : ℕ}
 
 /-- When `k ≤ n`, no `2`-element subset `T ⊆ [n, n + k - 1]` (`n ≥ 2`) can have
 `(T.biUnion Nat.primeFactors).card ≤ 1`. -/
-theorem two_le_card_biUnion_primeFactors_of_card_eq_two {n k : ℕ} (hn : 2 ≤ n) (hkn : k ≤ n)
+theorem card_biUnion_primeFactors_ge_2_of_card_eq_2 {n k : ℕ} (hn : 2 ≤ n) (hkn : k ≤ n)
     {T : Finset ℕ} (hT : T ⊆ Finset.Ico n (n + k)) (hcard : T.card = 2) :
     2 ≤ (T.biUnion Nat.primeFactors).card := by
   rcases Finset.card_eq_two.mp hcard with ⟨x, y, hxy, rfl⟩
@@ -543,7 +543,7 @@ theorem two_le_card_biUnion_primeFactors_of_card_eq_two {n k : ℕ} (hn : 2 ≤ 
 /-- **Unconditional Single-Smooth Theorem**:
 For every `n ≥ 2` and `k : ℕ`, if `[n, n + k - 1]` contains at most one `(k - 1)`-smooth member,
 then `HasDistinctPrimeDivisors n k` holds. -/
-theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_one {n k : ℕ} (hn : 2 ≤ n)
+theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_1 {n k : ℕ} (hn : 2 ≤ n)
     (hcard : (smoothKernel n k).card ≤ 1) : HasDistinctPrimeDivisors n k := by
   rw [hasDistinctPrimeDivisors_iff_smoothKernel_hall hn]
   intro T hT
@@ -557,7 +557,7 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_one {n k : ℕ} (hn : 2
 
 /-- Whenever `2 ≤ n` and `k ≤ n`, at most two `(k - 1)`-smooth members suffice for
 `HasDistinctPrimeDivisors n k`. -/
-theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_two_of_le {n k : ℕ}
+theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_2_of_le {n k : ℕ}
     (hn : 2 ≤ n) (hkn : k ≤ n) (hcard : (smoothKernel n k).card ≤ 2) :
     HasDistinctPrimeDivisors n k := by
   rw [hasDistinctPrimeDivisors_iff_smoothKernel_hall hn]
@@ -570,16 +570,16 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_two_of_le {n k : ℕ}
     have hx_ico := hTB (Finset.mem_singleton_self x)
     have hx2 : 2 ≤ x := by have := Finset.mem_Ico.mp hx_ico; omega
     simpa using one_le_card_primeFactors hx2
-  · exact two_le_card_biUnion_primeFactors_of_card_eq_two hn hkn hTB h
+  · exact card_biUnion_primeFactors_ge_2_of_card_eq_2 hn hkn hTB h
 
 /-- **Sharp Double-Smooth Theorem (`k ≥ 4`)**:
 For every `n ≥ 2` and `k ≥ 4`, if `(smoothKernel n k).card ≤ 2`, then
 `HasDistinctPrimeDivisors n k` holds. -/
-theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_two {n k : ℕ}
+theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_2 {n k : ℕ}
     (hn : 2 ≤ n) (hk : 4 ≤ k) (hcard : (smoothKernel n k).card ≤ 2) :
     HasDistinctPrimeDivisors n k := by
   by_cases hkn : k ≤ n
-  · exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_two_of_le hn hkn hcard
+  · exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_2_of_le hn hkn hcard
   · by_cases hk6 : 6 ≤ k
     · have hhalf : k / 2 ≤ (smoothKernel n k).card :=
         half_le_card_smoothKernel_of_le_sub_one (by omega) hn (by omega)
@@ -588,10 +588,10 @@ theorem hasDistinctPrimeDivisors_of_smoothKernel_card_le_two {n k : ℕ}
       rw [smoothKernel_eq_computable (by omega) k] at hcard
       interval_cases k <;> interval_cases n <;> exact absurd hcard (by decide)
 
-/-- Sharpness of `k ≥ 4` in `hasDistinctPrimeDivisors_of_smoothKernel_card_le_two`:
+/-- Sharpness of `k ≥ 4` in `hasDistinctPrimeDivisors_of_smoothKernel_card_le_2`:
 at `n = 2, k = 3` (`[2, 3, 4]`), `(smoothKernel 2 3).card = 2` (`{2, 4}`), yet
 `¬ HasDistinctPrimeDivisors 2 3`. -/
-theorem smoothKernel_two_three_card_and_failure :
+theorem smoothKernel_2_3_card_and_failure :
     (smoothKernel 2 3).card = 2 ∧ ¬ HasDistinctPrimeDivisors 2 3 := by
   have hker : smoothKernel 2 3 = {2, 4} := by
     rw [smoothKernel_eq_computable (by decide) 3]
@@ -624,23 +624,23 @@ theorem smoothKernel_two_three_card_and_failure :
 /-- **All-Length Composite Double-Smooth Theorem**:
 Every composite block `[n, n + k - 1]` of every length `k` with `(smoothKernel n k).card ≤ 2`
 satisfies `HasDistinctPrimeDivisors n k`. -/
-theorem grimm_of_smoothKernel_card_le_two {n k : ℕ} (hcomp : IsCompositeBlock n k)
+theorem grimm_of_smoothKernel_card_le_2 {n k : ℕ} (hcomp : IsCompositeBlock n k)
     (hcard : (smoothKernel n k).card ≤ 2) : HasDistinctPrimeDivisors n k := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · rw [hasDistinctPrimeDivisors_iff_fin]
     exact ⟨Fin.elim0, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
-  · have hkn := add_two_le_start_of_isCompositeBlock hk hcomp
-    exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_two_of_le (by omega) (by omega) hcard
+  · have hkn := add_2_le_start_of_isCompositeBlock hk hcomp
+    exact hasDistinctPrimeDivisors_of_smoothKernel_card_le_2_of_le (by omega) (by omega) hcard
 
 /-- Every empty block (`k = 0`) satisfies `HasDistinctPrimeDivisors n 0`. -/
-theorem hasDistinctPrimeDivisors_length_zero (n : ℕ) : HasDistinctPrimeDivisors n 0 := by
+theorem hasDistinctPrimeDivisors_length_0 (n : ℕ) : HasDistinctPrimeDivisors n 0 := by
   rw [hasDistinctPrimeDivisors_iff_fin]
   exact ⟨Fin.elim0, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
 
 /-- Every singleton block `[n]` (`n ≥ 2`) satisfies `HasDistinctPrimeDivisors n 1`. -/
-theorem hasDistinctPrimeDivisors_length_one {n : ℕ} (hn : 2 ≤ n) :
+theorem hasDistinctPrimeDivisors_length_1 {n : ℕ} (hn : 2 ≤ n) :
     HasDistinctPrimeDivisors n 1 := by
-  apply hasDistinctPrimeDivisors_of_smoothKernel_card_le_one hn
+  apply hasDistinctPrimeDivisors_of_smoothKernel_card_le_1 hn
   calc
     (smoothKernel n 1).card ≤ (Finset.Ico n (n + 1)).card :=
       Finset.card_le_card (Finset.filter_subset _ _)
@@ -648,9 +648,9 @@ theorem hasDistinctPrimeDivisors_length_one {n : ℕ} (hn : 2 ≤ n) :
 
 /-- Every consecutive pair `[n, n + 1]` (`n ≥ 2`) satisfies `HasDistinctPrimeDivisors n 2`
 (regardless of compositeness). -/
-theorem hasDistinctPrimeDivisors_length_two {n : ℕ} (hn : 2 ≤ n) :
+theorem hasDistinctPrimeDivisors_length_2 {n : ℕ} (hn : 2 ≤ n) :
     HasDistinctPrimeDivisors n 2 := by
-  apply hasDistinctPrimeDivisors_of_smoothKernel_card_le_two_of_le hn hn
+  apply hasDistinctPrimeDivisors_of_smoothKernel_card_le_2_of_le hn hn
   calc
     (smoothKernel n 2).card ≤ (Finset.Ico n (n + 2)).card :=
       Finset.card_le_card (Finset.filter_subset _ _)
@@ -658,11 +658,11 @@ theorem hasDistinctPrimeDivisors_length_two {n : ℕ} (hn : 2 ≤ n) :
 
 /-- Every triple `[n, n + 1, n + 2]` with `n ≥ 3` satisfies `HasDistinctPrimeDivisors n 3`
 (sharp at `n = 2`, `[2, 3, 4]`). -/
-theorem hasDistinctPrimeDivisors_length_three_of_three_le {n : ℕ} (hn : 3 ≤ n) :
+theorem hasDistinctPrimeDivisors_length_3_of_3_le {n : ℕ} (hn : 3 ≤ n) :
     HasDistinctPrimeDivisors n 3 := by
   rw [hasDistinctPrimeDivisors_iff_smoothKernel_hall (by omega)]
   intro T hT
-  have hsub_two : T.biUnion Nat.primeFactors ⊆ {2} := by
+  have hsub_2 : T.biUnion Nat.primeFactors ⊆ {2} := by
     intro p hp
     rcases Finset.mem_biUnion.mp hp with ⟨x, hxT, hpx⟩
     have hlt3 : p < 3 := (mem_smoothKernel.mp (hT hxT)).2 p hpx
@@ -679,7 +679,7 @@ theorem hasDistinctPrimeDivisors_length_three_of_three_le {n : ℕ} (hn : 3 ≤ 
       simpa using one_le_card_primeFactors hx2
   · exfalso
     obtain ⟨S, hST, hScard⟩ := Finset.exists_subset_card_eq (by omega : 2 ≤ T.card)
-    have h2 := two_le_card_biUnion_primeFactors_of_card_eq_two (by omega) hn
+    have h2 := card_biUnion_primeFactors_ge_2_of_card_eq_2 (by omega) hn
       (Finset.Subset.trans hST hTB) hScard
     have hS_sub : S.biUnion Nat.primeFactors ⊆ T.biUnion Nat.primeFactors := by
       intro p hp
@@ -689,20 +689,20 @@ theorem hasDistinctPrimeDivisors_length_three_of_three_le {n : ℕ} (hn : 3 ≤ 
       calc
         (S.biUnion Nat.primeFactors).card ≤ (T.biUnion Nat.primeFactors).card :=
           Finset.card_le_card hS_sub
-        _ ≤ ({2} : Finset ℕ).card := Finset.card_le_card hsub_two
+        _ ≤ ({2} : Finset ℕ).card := Finset.card_le_card hsub_2
         _ = 1 := by simp
     omega
 
 /-- Grimm's Conjecture holds unconditionally for every composite block of length `k ≤ 3`. -/
-theorem grimm_of_length_le_three {n k : ℕ} (hk : k ≤ 3) (hcomp : IsCompositeBlock n k) :
+theorem grimm_of_length_le_3 {n k : ℕ} (hk : k ≤ 3) (hcomp : IsCompositeBlock n k) :
     HasDistinctPrimeDivisors n k := by
   interval_cases k
-  · exact hasDistinctPrimeDivisors_length_zero n
-  · have h2 := add_two_le_start_of_isCompositeBlock (by decide) hcomp
-    exact hasDistinctPrimeDivisors_length_one (by omega)
-  · have h2 := add_two_le_start_of_isCompositeBlock (by decide) hcomp
-    exact hasDistinctPrimeDivisors_length_two (by omega)
-  · have h2 := add_two_le_start_of_isCompositeBlock (by decide) hcomp
-    exact hasDistinctPrimeDivisors_length_three_of_three_le (by omega)
+  · exact hasDistinctPrimeDivisors_length_0 n
+  · have h2 := add_2_le_start_of_isCompositeBlock (by decide) hcomp
+    exact hasDistinctPrimeDivisors_length_1 (by omega)
+  · have h2 := add_2_le_start_of_isCompositeBlock (by decide) hcomp
+    exact hasDistinctPrimeDivisors_length_2 (by omega)
+  · have h2 := add_2_le_start_of_isCompositeBlock (by decide) hcomp
+    exact hasDistinctPrimeDivisors_length_3_of_3_le (by omega)
 
 end TruthMines.GrimmConjecture

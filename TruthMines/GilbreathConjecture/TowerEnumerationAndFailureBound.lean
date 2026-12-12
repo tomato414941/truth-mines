@@ -23,8 +23,8 @@ This module formalizes Chase–Hunter–Tao's block, parentage, tower-attainment
 machinery (Lemmas 3.8, 3.13, 3.14, 4.3) and proves **new sharper combinatorial and probabilistic
 bounds**:
 
-1. **Constructive Stars-and-Bars Tower Injections (`spatialTowers_card_le_choose_two_mul`,
-   `spatialTowers_card_le_pow_two_mul_choose`)**: keeping both `j_l(I_0) = 0` and the parent
+1. **Constructive Stars-and-Bars Tower Injections (`spatialTowers_card_le_choose_2_mul`,
+   `spatialTowers_card_le_pow_2_mul_choose`)**: keeping both `j_l(I_0) = 0` and the parent
    containment `j_s ≤ j_{s+1} ≤ j_s + l_s` yields
    `|spatialTowers n k| ≤ C(n + 2k - 3, 2k - 2)` (first branch) and
    `|spatialTowers n k| ≤ 2^{k - 1} * C(n + k - 2, 2k - 2)` (second branch). Put `m = k - 1`
@@ -655,7 +655,7 @@ private theorem spatialTower_eq_of_len_and_shift {n k : ℕ}
   funext s
   refine Prod.ext (Fin.ext (hdepth s.1 s.2)) (Prod.ext (Fin.ext (hleft s.1 s.2)) (Fin.ext (hlen s)))
 
-/-- Non-dependent encoding vector for `spatialTowers_card_le_choose_two_mul`. -/
+/-- Non-dependent encoding vector for `spatialTowers_card_le_choose_2_mul`. -/
 private def towerCode1 {n k : ℕ} (hk : 1 ≤ k) (B : Fin k → BoundedBlock n)
     (t : Fin (2 * k - 2 + 1)) : ℕ :=
   let s := t.1 / 2
@@ -694,7 +694,7 @@ private theorem towerCode1_last {n k : ℕ} (hk : 1 ≤ k) (B : Fin k → Bounde
 
 /-- **First Sharpened Spatial-Tower Upper Bound**: for `1 ≤ k` and `1 ≤ n`,
 `(spatialTowers n k).card ≤ (n + 2 * k - 3).choose (2 * k - 2)`. -/
-theorem spatialTowers_card_le_choose_two_mul {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
+theorem spatialTowers_card_le_choose_2_mul {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) :
     (spatialTowers n k).card ≤ (n + 2 * k - 3).choose (2 * k - 2) := by
   let m := 2 * k - 2
   have hsum : ∀ B ∈ spatialTowers n k, ∑ t : Fin (m + 1), towerCode1 hk B t = n - 1 := by
@@ -795,7 +795,7 @@ theorem spatialTowers_card_le_choose_two_mul {n k : ℕ} (hn : 1 ≤ n) (hk : 1 
   rw [hidx] at hbound
   exact hbound
 
-/-- Sign-reduced encoding vector for `spatialTowers_card_le_pow_two_mul_choose`. -/
+/-- Sign-reduced encoding vector for `spatialTowers_card_le_pow_2_mul_choose`. -/
 private def towerCode2 {n k : ℕ} (hk : 1 ≤ k) (B : Fin k → BoundedBlock n)
     (t : Fin (2 * k - 2 + 1)) : ℕ :=
   let s := t.1 / 2
@@ -839,7 +839,7 @@ private theorem towerCode2_last {n k : ℕ} (hk : 1 ≤ k) (B : Fin k → Bounde
 
 /-- **Second Sharpened Spatial-Tower Upper Bound**: for `1 ≤ k ≤ n`,
 `(spatialTowers n k).card ≤ 2 ^ (k - 1) * (n + k - 2).choose (2 * k - 2)`. -/
-theorem spatialTowers_card_le_pow_two_mul_choose {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
+theorem spatialTowers_card_le_pow_2_mul_choose {n k : ℕ} (hk : 1 ≤ k) (hkn : k ≤ n) :
     (spatialTowers n k).card ≤ 2 ^ (k - 1) * (n + k - 2).choose (2 * k - 2) := by
   let signMap : (Fin k → BoundedBlock n) → (Fin (k - 1) → Bool) := fun B s =>
     decide (1 ≤ (B ⟨s.1 + 1, by omega⟩).2.1.1 - (B ⟨s.1, by omega⟩).2.1.1)
@@ -991,7 +991,7 @@ theorem spatialTowers_card_le_pow_two_mul_choose {n k : ℕ} (hk : 1 ≤ k) (hkn
     _ = 2 ^ (k - 1) * (n + k - 2).choose (2 * k - 2) := by simp
 
 /-- Central binomial lower bound `2 ^ m ≤ (2 * m).choose m` via double Pascal expansion. -/
-theorem two_pow_le_centralBinom (m : ℕ) : 2 ^ m ≤ (2 * m).choose m := by
+theorem centralBinom_ge_pow_2 (m : ℕ) : 2 ^ m ≤ (2 * m).choose m := by
   induction m with
   | zero => simp
   | succ m ih =>
@@ -1014,7 +1014,7 @@ theorem spatialTowers_card_lt_chase_hunter_tao {n k : ℕ} (hk2 : 2 ≤ k) (hkn 
     (spatialTowers n k).card ≤ 2 ^ (k - 1) * (n + k - 2).choose (2 * k - 2) ∧
     2 ^ (k - 1) * (n + k - 2).choose (2 * k - 2) <
       (n - 1).choose (k - 1) * (n + k - 1).choose (k - 1) := by
-  refine ⟨spatialTowers_card_le_pow_two_mul_choose (by omega) hkn, ?_⟩
+  refine ⟨spatialTowers_card_le_pow_2_mul_choose (by omega) hkn, ?_⟩
   set m := k - 1
   have hm1 : 1 ≤ m := by omega
   have h2k : 2 * k - 2 = 2 * m := by omega
@@ -1024,7 +1024,7 @@ theorem spatialTowers_card_lt_chase_hunter_tao {n k : ℕ} (hk2 : 2 ≤ k) (hkn 
   have hle_pow : 2 ^ m * (n + m - 1).choose (2 * m) ≤
       (n + m - 1).choose (2 * m) * (2 * m).choose m := by
     rw [Nat.mul_comm]
-    exact Nat.mul_le_mul_left _ (two_pow_le_centralBinom m)
+    exact Nat.mul_le_mul_left _ (centralBinom_ge_pow_2 m)
   have hchoose_mul :
       (n + m - 1).choose (2 * m) * (2 * m).choose m =
         (n + m - 1).choose m * (n - 1).choose m := by
@@ -1356,8 +1356,8 @@ def IsTowerAttained {n D k : ℕ} (B : Fin k → BoundedBlock n) (V : Finset ℕ
     gilbreathEntry (extendBoundedAssign a) r c = (V.orderEmbOfFin hV s)
 
 /-- `{0, d}` is `2`-separated whenever `2 ≤ d`. -/
-theorem isTwoSeparated_zero_pair {d : ℕ} (hd : 2 ≤ d) :
-    IsTwoSeparated ({0, d} : Set ℕ) := by
+theorem is2Separated_zero_pair {d : ℕ} (hd : 2 ≤ d) :
+    Is2Separated ({0, d} : Set ℕ) := by
   intro x hx y hy hne
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
   rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
@@ -1397,7 +1397,7 @@ theorem tower_attained_prob_sq_le {n D k : ℕ}
     (hp_sum : ∀ i, ∑ x : Fin (D + 1), p i x = 1)
     (ρ : Fin n → ℝ)
     (hρ_nonneg : ∀ i, 0 ≤ ρ i) (hρ_le_one : ∀ i, ρ i ≤ 1)
-    (hρ_sep : ∀ (i : Fin n) (A : Set ℕ), IsTwoSeparated A →
+    (hρ_sep : ∀ (i : Fin n) (A : Set ℕ), Is2Separated A →
       (∑ x : Fin (D + 1), if x.1 ∈ A then p i x else 0) ≤ ρ i)
     {B : Fin k → BoundedBlock n} (hB : B ∈ spatialTowers n k)
     {V : Finset ℕ} (hV_sub : V ⊆ Finset.Icc 2 D) (hV : V.card = k) :
@@ -1466,8 +1466,8 @@ theorem tower_attained_prob_sq_le {n D k : ℕ}
             let A : Set ℕ :=
               {x : ℕ | gilbreathEntry (Function.update (extendBoundedAssign a) m.1 x) r m.1 ∈
                 ({0, d} : Set ℕ)}
-            have hA_sep : IsTwoSeparated A :=
-              isTwoSeparated_preimage_left (extendBoundedAssign a) r m.1 (isTwoSeparated_zero_pair hd2)
+            have hA_sep : Is2Separated A :=
+              is2Separated_preimage_left (extendBoundedAssign a) r m.1 (is2Separated_zero_pair hd2)
             have hrew : ∀ x : Fin (D + 1),
                 gilbreathEntry (extendBoundedAssign (Function.update a m x)) r m.1 =
                 gilbreathEntry (Function.update (extendBoundedAssign a) m.1 x.1) r m.1 := by
@@ -1558,8 +1558,8 @@ theorem tower_attained_prob_sq_le {n D k : ℕ}
             let A : Set ℕ :=
               {x : ℕ | gilbreathEntry (Function.update (extendBoundedAssign a) (c + r) x) r c ∈
                 ({0, d} : Set ℕ)}
-            have hA_sep : IsTwoSeparated A :=
-              isTwoSeparated_preimage_right (extendBoundedAssign a) r c (isTwoSeparated_zero_pair hd2)
+            have hA_sep : Is2Separated A :=
+              is2Separated_preimage_right (extendBoundedAssign a) r c (is2Separated_zero_pair hd2)
             have hrew : ∀ x : Fin (D + 1),
                 gilbreathEntry (extendBoundedAssign (Function.update a m x)) r c =
                 gilbreathEntry (Function.update (extendBoundedAssign a) (c + r) x.1) r c := by
@@ -1660,7 +1660,7 @@ theorem gilbreath_failure_prob_sq_le_improved {n D : ℕ} (hn : 1 ≤ n)
     (hp_sum : ∀ i, ∑ x : Fin (D + 1), p i x = 1)
     (ρ : Fin n → ℝ)
     (hρ_nonneg : ∀ i, 0 ≤ ρ i) (hρ_le_one : ∀ i, ρ i ≤ 1)
-    (hρ_sep : ∀ (i : Fin n) (A : Set ℕ), IsTwoSeparated A →
+    (hρ_sep : ∀ (i : Fin n) (A : Set ℕ), Is2Separated A →
       (∑ x : Fin (D + 1), if x.1 ∈ A then p i x else 0) ≤ ρ i) :
     (prodEventProb p (fun a => 2 ≤ gilbreathEntry (extendBoundedAssign a) (n - 1) 0)) ^ (2 : ℕ) ≤
       (improvedTowerPrefactor n D : ℝ) ^ (2 : ℕ) * ∏ i : Fin n, ρ i := by
@@ -1734,9 +1734,9 @@ theorem gilbreath_failure_prob_sq_le_improved {n D : ℕ} (hn : 1 ≤ n)
     have hD_sub : D + 1 - 2 = D - 1 := by omega
     rw [hD_sub]
     refine Nat.mul_le_mul_left _ (le_min ?_ ?_)
-    · exact spatialTowers_card_le_choose_two_mul hn (Finset.mem_Icc.mp hk).1
+    · exact spatialTowers_card_le_choose_2_mul hn (Finset.mem_Icc.mp hk).1
     · rcases le_or_gt k n with hkn | hgt
-      · exact spatialTowers_card_le_pow_two_mul_choose (Finset.mem_Icc.mp hk).1 hkn
+      · exact spatialTowers_card_le_pow_2_mul_choose (Finset.mem_Icc.mp hk).1 hkn
       · have hemp : spatialTowers n k = ∅ := by
           refine Finset.eq_empty_iff_forall_notMem.mpr (fun B hB => ?_)
           have hBv := (mem_spatialTowers_iff n k B).mp hB

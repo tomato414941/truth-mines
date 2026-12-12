@@ -158,7 +158,7 @@ theorem natPoly_eq_of_eval_eq {base : ℕ} {leftPoly rightPoly : Polynomial ℕ}
       have hDecompL := eval_divX_add_coeff_zero leftPoly base
       have hDecompR := eval_divX_add_coeff_zero rightPoly base
       have hOneL := eval_divX_add_coeff_zero leftPoly 1
-      have hOneR := eval_divX_add_coeff_zero rightPoly 1
+      have h1R := eval_divX_add_coeff_zero rightPoly 1
       have hBasePos : 0 < base := lt_of_le_of_lt (Nat.zero_le _) hLeftBound
       have hDivEval : leftPoly.divX.eval base = rightPoly.divX.eval base := by
         have hAddEq : rightPoly.coeff 0 + base * leftPoly.divX.eval base =
@@ -569,8 +569,8 @@ private lemma map_int_to_binary (poly : Polynomial ℕ) :
 
 private lemma two_eq_zero_binaryPoly : (2 : Polynomial (ZMod 2)) = 0 := by
   change Polynomial.C (2 : ZMod 2) = 0
-  have hTwo : (2 : ZMod 2) = 0 := rfl
-  rw [hTwo, Polynomial.C_0]
+  have hPhase2 : (2 : ZMod 2) = 0 := rfl
+  rw [hPhase2, Polynomial.C_0]
 
 private lemma binary_sub_eq_of_add {R : Type} [CommRing R] {a b c : R}
     (h : a = b + c) : a - b = c := by
@@ -580,9 +580,9 @@ private lemma binary_mod_eq_of_add {R : Type} [CommRing R] {x tp tn b : R}
     (h : x + tp = tn + b) : x + (tp - tn) = b := by
   linear_combination h
 
-private lemma binary_sub_eq_add {R : Type} [CommRing R] (hTwo : (2 : R) = 0) (a b : R) :
+private lemma binary_sub_eq_add {R : Type} [CommRing R] (hPhase2 : (2 : R) = 0) (a b : R) :
     a - b = a + b := by
-  have hDouble : 2 * b = 0 := by rw [hTwo, zero_mul]
+  have hDouble : 2 * b = 0 := by rw [hPhase2, zero_mul]
   linear_combination -hDouble
 
 lemma modulusIntPoly_map_binary :
@@ -674,7 +674,7 @@ theorem canonical_binary_bezout :
   exact hNat
 
 /-- Abstract ring divisibility chain for `k = 1801` avoiding any WHNF unfolding of large trees. -/
-private lemma abstract_shifted_div_chain {R : Type} [CommRing R] (hTwo : (2 : R) = 0)
+private lemma abstract_shifted_div_chain {R : Type} [CommRing R] (hPhase2 : (2 : R) = 0)
     {d e m1 m2 x x900 x1800 x1801 q900 r900 qrm rrm qsq rsq s2 t2 : R}
     (h1800 : x1800 = x900 ^ 2)
     (h1801 : x1801 = x * x1800)
@@ -697,7 +697,7 @@ private lemma abstract_shifted_div_chain {R : Type} [CommRing R] (hTwo : (2 : R)
       subst h1800; linear_combination -hC
     rw [hEq]; exact dvd_add (dvd_mul_of_dvd_left hdB _) (dvd_mul_of_dvd_right hdE _)
   have hdRed : d ∣ m1 ^ 2 + x * rsq := by
-    have hDouble : 2 * (x * rsq) = 0 := by rw [hTwo, zero_mul]
+    have hDouble : 2 * (x * rsq) = 0 := by rw [hPhase2, zero_mul]
     have hEq : m1 ^ 2 + x * rsq = (m1 ^ 2 - x1801 * m2 ^ 2) + x * (x1800 * m2 ^ 2 - rsq) := by
       subst h1801; linear_combination hDouble
     rw [hEq]; exact dvd_add hdP (dvd_mul_of_dvd_right hdC _)
@@ -986,11 +986,11 @@ lemma pullagurlaAnchors_mod_eq_cyclicTile :
   have hBase1Mod : ∀ b ∈ baseFirstAnchors, b % 4 < 2 ∧ b % 9 < 3 ∧ b % 5 = 0 := by decide
   have hStep2Mod : ∀ s ∈ stepSecondAnchors, s % 2 = 0 ∧ s % 3 = 0 ∧ s % 25 = 0 := by decide
   have hBase2Mod : ∀ b ∈ baseSecondAnchors, b % 2 = 0 ∧ b % 3 = 0 ∧ b % 25 < 5 := by decide
-  have hDivFive : ∀ m : ℕ, m < 25 → m % 5 = 0 → m / 5 < 5 ∧ 5 * (m / 5) = m := by
+  have hDiv5 : ∀ m : ℕ, m < 25 → m % 5 = 0 → m / 5 < 5 ∧ 5 * (m / 5) = m := by
     intro m hm1 hm2; omega
-  have hDivTwo : ∀ m : ℕ, m < 4 → m % 2 = 0 → m / 2 < 2 ∧ 2 * (m / 2) = m := by
+  have hDiv2 : ∀ m : ℕ, m < 4 → m % 2 = 0 → m / 2 < 2 ∧ 2 * (m / 2) = m := by
     intro m hm1 hm2; omega
-  have hDivThree : ∀ m : ℕ, m < 9 → m % 3 = 0 → m / 3 < 3 ∧ 3 * (m / 3) = m := by
+  have hDiv3 : ∀ m : ℕ, m < 9 → m % 3 = 0 → m / 3 < 3 ∧ 3 * (m / 3) = m := by
     intro m hm1 hm2; omega
   have hFirstCrt : ∀ s ∈ stepFirstAnchors, ∀ b ∈ baseFirstAnchors,
       ((s + b : ℕ) : ZMod 4) ∈ primeIntervalTile 2 ∧
@@ -1003,7 +1003,7 @@ lemma pullagurlaAnchors_mod_eq_cyclicTile :
     have hm9 : (s + b) % 9 < 3 := by rw [Nat.add_mod, hs9, zero_add, Nat.mod_mod]; exact hb9
     have hm5 : ((s + b) % 25) % 5 = 0 := by
       rw [Nat.mod_mod_of_dvd _ (by decide : 5 ∣ 25), Nat.add_mod, hs5, hb5]
-    rcases hDivFive ((s + b) % 25) (Nat.mod_lt _ (by decide)) hm5 with ⟨hq5, hmul5⟩
+    rcases hDiv5 ((s + b) % 25) (Nat.mod_lt _ (by decide)) hm5 with ⟨hq5, hmul5⟩
     rw [← ZMod.natCast_mod (s + b) 4, ← ZMod.natCast_mod (s + b) 9, ← ZMod.natCast_mod (s + b) 25]
     exact ⟨Finset.mem_image.mpr ⟨(s + b) % 4, Finset.mem_range.mpr hm4, rfl⟩,
       Finset.mem_image.mpr ⟨(s + b) % 9, Finset.mem_range.mpr hm9, rfl⟩,
@@ -1020,8 +1020,8 @@ lemma pullagurlaAnchors_mod_eq_cyclicTile :
     have hm3 : ((s + b) % 9) % 3 = 0 := by
       rw [Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 9), Nat.add_mod, hs3, hb3]
     have hm25 : (s + b) % 25 < 5 := by rw [Nat.add_mod, hs25, zero_add, Nat.mod_mod]; exact hb25
-    rcases hDivTwo ((s + b) % 4) (Nat.mod_lt _ (by decide)) hm2 with ⟨hq2, hmul2⟩
-    rcases hDivThree ((s + b) % 9) (Nat.mod_lt _ (by decide)) hm3 with ⟨hq3, hmul3⟩
+    rcases hDiv2 ((s + b) % 4) (Nat.mod_lt _ (by decide)) hm2 with ⟨hq2, hmul2⟩
+    rcases hDiv3 ((s + b) % 9) (Nat.mod_lt _ (by decide)) hm3 with ⟨hq3, hmul3⟩
     rw [← ZMod.natCast_mod (s + b) 4, ← ZMod.natCast_mod (s + b) 9, ← ZMod.natCast_mod (s + b) 25]
     exact ⟨Finset.mem_image.mpr ⟨((s + b) % 4) / 2, Finset.mem_range.mpr hq2, congrArg Nat.cast hmul2⟩,
       Finset.mem_image.mpr ⟨((s + b) % 9) / 3, Finset.mem_range.mpr hq3, congrArg Nat.cast hmul3⟩,

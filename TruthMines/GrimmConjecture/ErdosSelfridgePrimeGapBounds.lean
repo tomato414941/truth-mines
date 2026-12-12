@@ -21,7 +21,7 @@ Number Theory*, 1971, pp. 13–21):
    (`weakGrimm_factorial_mul_pow_le`):
    whenever `HasWeakGrimmCount n k` holds (`1 ≤ n`, `1 ≤ k`),
    `k! * (k + 1) ^ (k - π(k)) ≤ (n + k - 1) ^ k`.
-3. **Elementary `ℕ`-Only Stirling Lower Bound** (`succ_pow_le_three_pow_mul_factorial`):
+3. **Elementary `ℕ`-Only Stirling Lower Bound** (`succ_pow_le_3_pow_mul_factorial`):
    `(k + 1) ^ k ≤ 3 ^ k * k!` for every `k : ℕ` (proved directly from the binomial theorem on `ℕ`
    with zero real-analytic or transcendental imports), yielding
    `(k + 1) ^ (2 * k - π(k)) ≤ (3 * (n + k - 1)) ^ k`.
@@ -239,26 +239,26 @@ theorem factorial_mul_choose_mul_pow_le {m j : ℕ} (hj : j ≤ m) :
     _ = m ^ (j + (m - j)) := (pow_add m j (m - j)).symm
     _ = m ^ m := by congr 1; omega
 
-theorem two_pow_pred_le_factorial : ∀ j : ℕ, 1 ≤ j → 2 ^ (j - 1) ≤ j.factorial
+theorem pow_2_pred_le_factorial : ∀ j : ℕ, 1 ≤ j → 2 ^ (j - 1) ≤ j.factorial
   | 0, h => by omega
   | 1, _ => by decide
   | j + 2, _ => by
-      have ih := two_pow_pred_le_factorial (j + 1) (by omega)
+      have ih := pow_2_pred_le_factorial (j + 1) (by omega)
       have hj1 : j + 1 - 1 = j := by omega
       have hj2 : j + 2 - 1 = j + 1 := by omega
       rw [hj1] at ih
       rw [hj2, pow_succ, mul_comm (2 ^ j) 2, Nat.factorial_succ]
       exact Nat.mul_le_mul (by omega) ih
 
-theorem sum_two_pow_range : ∀ m : ℕ, (Finset.range m).sum (fun i => 2 ^ i) + 1 = 2 ^ m
+theorem sum_2_pow_range : ∀ m : ℕ, (Finset.range m).sum (fun i => 2 ^ i) + 1 = 2 ^ m
   | 0 => by simp
   | m + 1 => by
-      rw [Finset.sum_range_succ, add_right_comm, sum_two_pow_range m, pow_succ]
+      rw [Finset.sum_range_succ, add_right_comm, sum_2_pow_range m, pow_succ]
       ring
 
 /-- Elementary `ℕ` inequality `(m + 1) ^ m ≤ 3 * m ^ m` (`(1 + 1 / m) ^ m < e < 3`) proved via the
 binomial expansion and `2 ^ (j - 1) ≤ j!`. -/
-theorem succ_pow_self_le_three_mul_pow_self {m : ℕ} (hm : 1 ≤ m) :
+theorem succ_pow_self_le_3_mul_pow_self {m : ℕ} (hm : 1 ≤ m) :
     (m + 1) ^ m ≤ 3 * m ^ m := by
   have hbin : (1 + m) ^ m =
       (Finset.range (m + 1)).sum (fun j => m.choose j * m ^ (m - j)) := by
@@ -288,7 +288,7 @@ theorem succ_pow_self_le_three_mul_pow_self {m : ℕ} (hm : 1 ≤ m) :
       2 ^ i * (m.choose (i + 1) * m ^ (m - (i + 1)))
         ≤ (i + 1).factorial * (m.choose (i + 1) * m ^ (m - (i + 1))) := by
           refine Nat.mul_le_mul_right _ ?_
-          simpa using two_pow_pred_le_factorial (i + 1) (by omega)
+          simpa using pow_2_pred_le_factorial (i + 1) (by omega)
       _ ≤ m ^ m := factorial_mul_choose_mul_pow_le (by omega)
   have hsum_le :
       (Finset.range m).sum (fun i =>
@@ -306,10 +306,10 @@ theorem succ_pow_self_le_three_mul_pow_self {m : ℕ} (hm : 1 ≤ m) :
           have hrefl := Finset.sum_range_reflect (fun i => 2 ^ i) m
           simpa using hrefl
       _ = (2 ^ m - 1) * m ^ m := by
-          have hgeom := sum_two_pow_range m
+          have hgeom := sum_2_pow_range m
           congr 1
           omega
-  have htwo_pos : 0 < 2 ^ (m - 1) := Nat.pow_pos (by decide)
+  have h2_pos : 0 < 2 ^ (m - 1) := Nat.pow_pos (by decide)
   have h2m : 2 ^ m = 2 * 2 ^ (m - 1) := by
     rcases m with _ | m'
     · omega
@@ -325,14 +325,14 @@ theorem succ_pow_self_le_three_mul_pow_self {m : ℕ} (hm : 1 ≤ m) :
       _ = (2 ^ (m - 1) + (2 ^ m - 1)) * m ^ m := (add_mul _ _ _).symm
       _ ≤ (3 * 2 ^ (m - 1)) * m ^ m := Nat.mul_le_mul_right _ hcoeff
       _ = 2 ^ (m - 1) * (3 * m ^ m) := by ring
-  exact Nat.le_of_mul_le_mul_left htotal htwo_pos
+  exact Nat.le_of_mul_le_mul_left htotal h2_pos
 
 /-- **Elementary Stirling Lower Bound (`(k + 1) ^ k ≤ 3 ^ k * k!`)**. -/
-theorem succ_pow_le_three_pow_mul_factorial : ∀ k : ℕ, (k + 1) ^ k ≤ 3 ^ k * k.factorial
+theorem succ_pow_le_3_pow_mul_factorial : ∀ k : ℕ, (k + 1) ^ k ≤ 3 ^ k * k.factorial
   | 0 => by simp
   | k + 1 => by
-      have hstep := succ_pow_self_le_three_mul_pow_self (m := k + 1) (by omega)
-      have ih := succ_pow_le_three_pow_mul_factorial k
+      have hstep := succ_pow_self_le_3_mul_pow_self (m := k + 1) (by omega)
+      have ih := succ_pow_le_3_pow_mul_factorial k
       calc
         (k + 2) ^ (k + 1)
           ≤ 3 * (k + 1) ^ (k + 1) := hstep
@@ -344,13 +344,13 @@ theorem succ_pow_le_three_pow_mul_factorial : ∀ k : ℕ, (k + 1) ^ k ≤ 3 ^ k
 
 /-- Under `HasWeakGrimmCount n k` (`1 ≤ n`, `1 ≤ k`),
 `(k + 1) ^ (2 * k - π(k)) ≤ (3 * (n + k - 1)) ^ k`. -/
-theorem weakGrimm_pow_two_mul_sub_primeCounting_le {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
+theorem weakGrimm_pow_2_mul_sub_primeCounting_le {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
     (hw : HasWeakGrimmCount n k) :
     (k + 1) ^ (2 * k - Nat.primeCounting k) ≤ (3 * (n + k - 1)) ^ k := by
   have hpi_le := primeCounting_le_self k
   have hexp : k + (k - Nat.primeCounting k) = 2 * k - Nat.primeCounting k := by omega
   have hmain := weakGrimm_factorial_mul_pow_le hn hk hw
-  have hstirling := succ_pow_le_three_pow_mul_factorial k
+  have hstirling := succ_pow_le_3_pow_mul_factorial k
   calc
     (k + 1) ^ (2 * k - Nat.primeCounting k)
       = (k + 1) ^ k * (k + 1) ^ (k - Nat.primeCounting k) := by
@@ -392,9 +392,9 @@ theorem weakGrimm_general_modulus_power_saving (hweak : WeakGrimmPrimeDivisorCon
     (k + 1) ^ ((2 * a - a.totient) * k) ≤
       (k + 1) ^ (a * Nat.primeCounting a) * (6 * n) ^ (a * k) := by
   have hk1 : 1 ≤ k := le_trans ha hak
-  have hkn := add_two_le_start_of_isCompositeBlock hk1 hcomp
+  have hkn := add_2_le_start_of_isCompositeBlock hk1 hcomp
   have hw := hweak n k hcomp
-  have hbase := weakGrimm_pow_two_mul_sub_primeCounting_le (by omega) hk1 hw
+  have hbase := weakGrimm_pow_2_mul_sub_primeCounting_le (by omega) hk1 hw
   have h3n : 3 * (n + k - 1) ≤ 6 * n := by omega
   have hbase6 : (k + 1) ^ (2 * k - Nat.primeCounting k) ≤ (6 * n) ^ k :=
     le_trans hbase (Nat.pow_le_pow_left h3n k)
@@ -563,7 +563,7 @@ theorem subBakerHarmanPintz_totient_ratio_ble :
 /-- Exact integer inequality certifying that the effective composite-run exponent
 `A / (2 * A - φ(A))` of `A = subBakerHarmanPintzModulus` is strictly smaller than the
 Baker–Harman–Pintz (2001) prime-gap exponent `21 / 40 = 0.525`. -/
-private theorem forty_mul_lt_of_twenty_one_mul_lt {A phi : ℕ}
+private theorem exponent_lt_21_div_40_of_totient_bound {A phi : ℕ}
     (htle : phi ≤ A) (hlt : 21 * phi < 2 * A) :
     40 * A < 21 * (2 * A - phi) := by
   have hdist : 21 * (2 * A - phi) = 42 * A - 21 * phi := by
@@ -582,7 +582,7 @@ theorem subBakerHarmanPintzModulus_exponent_lt_record :
   have hlt : 21 * subBakerHarmanPintzModulus.totient < 2 * subBakerHarmanPintzModulus := by
     rw [htot]
     exact Nat.le_of_ble_eq_true subBakerHarmanPintz_totient_ratio_ble
-  exact forty_mul_lt_of_twenty_one_mul_lt (Nat.totient_le _) hlt
+  exact exponent_lt_21_div_40_of_totient_bound (Nat.totient_le _) hlt
 
 /-- **Weak Grimm Forces Sub-Baker–Harman–Pintz (`< 21 / 40 = 0.525`) Composite-Run Bounds**:
 Under `WeakGrimmPrimeDivisorConjecture`, there exists an explicit positive integer modulus `A`

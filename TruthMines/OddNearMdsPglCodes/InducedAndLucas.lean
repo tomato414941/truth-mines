@@ -22,8 +22,8 @@ This module proves:
 2. **Vandermonde diagonal projection (`projOp`)** and **Lucas's theorem (`choose_cast_ne_zero_iff`)**.
 3. **Exclusion of `deg = 0`** and **weight-set extraction** for `6`-dimensional invariant codes
    over odd finite fields of order `q ≥ 7`, concluding via `baseP_weightSet_classification` that
-   `q = 9` and the code is diagonally rescaling-equivalent to `canonicalCodeNine F`
-   (`odd_pgl_invariant_dimSix_classification`).
+   `q = 9` and the code is diagonally rescaling-equivalent to `canonicalCode9 F`
+   (`odd_pgl_invariant_dim_6_classification`).
 -/
 
 set_option autoImplicit false
@@ -36,8 +36,8 @@ section FiniteFieldFacts
 
 variable {F : Type*} [Field F] [Fintype F]
 
-lemma card_ge_three_of_odd (hodd : Odd (Fintype.card F)) : 3 ≤ Fintype.card F := by
-  have htwo : 2 ≤ Fintype.card F := Fintype.one_lt_card
+lemma card_ge_3_of_odd (hodd : Odd (Fintype.card F)) : 3 ≤ Fintype.card F := by
+  have h2 : 2 ≤ Fintype.card F := Fintype.one_lt_card
   obtain ⟨half, hhalf⟩ := hodd
   omega
 
@@ -48,9 +48,9 @@ lemma ringChar_prime_and_card_pow :
 
 lemma ringChar_odd_of_odd_card (hodd : Odd (Fintype.card F)) : Odd (ringChar F) := by
   obtain ⟨height, hprime, hpos, hcard⟩ := ringChar_prime_and_card_pow (F := F)
-  rcases hprime.eq_two_or_odd' with htwo | hoddP
+  rcases hprime.eq_two_or_odd' with h2 | hoddP
   · exfalso
-    rw [htwo] at hcard
+    rw [h2] at hcard
     have heven : Even (Fintype.card F) := by
       rw [hcard]
       exact Even.pow_of_ne_zero even_two (by omega)
@@ -59,17 +59,17 @@ lemma ringChar_odd_of_odd_card (hodd : Odd (Fintype.card F)) : Odd (ringChar F) 
 
 lemma neg_one_ne_one_of_odd (hodd : Odd (Fintype.card F)) : (-1 : F) ≠ 1 := by
   intro heq
-  have htwoZero : ((2 : ℕ) : F) = 0 := by
+  have h2Zero : ((2 : ℕ) : F) = 0 := by
     have hadd : (1 : F) + 1 = 0 := by
       have := congr_arg (fun x : F => x + 1) heq
       simpa using this.symm
     simpa [Nat.cast_ofNat, one_add_one_eq_two] using hadd
-  have hdvd : ringChar F ∣ 2 := (CharP.cast_eq_zero_iff F (ringChar F) 2).mp htwoZero
+  have hdvd : ringChar F ∣ 2 := (CharP.cast_eq_zero_iff F (ringChar F) 2).mp h2Zero
   have hoddChar : Odd (ringChar F) := ringChar_odd_of_odd_card hodd
   obtain ⟨_, hprime, _, _⟩ := ringChar_prime_and_card_pow (F := F)
   have hle : ringChar F ≤ 2 := Nat.le_of_dvd (by omega) hdvd
   obtain ⟨half, hhalf⟩ := hoddChar
-  have htwoLe := hprime.two_le
+  have h2Le := hprime.two_le
   omega
 
 lemma card_cast_eq_zero : (Fintype.card F : F) = 0 := by
@@ -87,11 +87,11 @@ section InducedAction
 variable {F : Type*} [Field F]
 
 /-- The unique nonzero scalar factor of `action` at `(elem, pt)`. -/
-noncomputable def actionFactor (action : PglMonomialAction F) (elem : PGLTwo F) (pt : ProjLine F) :
+noncomputable def actionFactor (action : PglMonomialAction F) (elem : PGL2 F) (pt : ProjLine F) :
     Fˣ :=
   Classical.choose (action.monomial elem pt)
 
-lemma action_apply (action : PglMonomialAction F) (elem : PGLTwo F) (vec : ProjLine F → F)
+lemma action_apply (action : PglMonomialAction F) (elem : PGL2 F) (vec : ProjLine F → F)
     (pt : ProjLine F) :
     action.act elem vec pt = (actionFactor action elem pt : F) * vec (pglMobiusAct elem⁻¹ pt) :=
   Classical.choose_spec (action.monomial elem pt) vec
@@ -104,7 +104,7 @@ lemma actionFactor_one (action : PglMonomialAction F) (pt : ProjLine F) :
   change (1 : F) = (actionFactor action 1 pt : F) * 1 at hspec
   simpa using hspec.symm
 
-lemma actionFactor_mul (action : PglMonomialAction F) (elemLeft elemRight : PGLTwo F)
+lemma actionFactor_mul (action : PglMonomialAction F) (elemLeft elemRight : PGL2 F)
     (pt : ProjLine F) :
     actionFactor action (elemLeft * elemRight) pt =
       actionFactor action elemLeft pt *
@@ -119,7 +119,7 @@ lemma actionFactor_mul (action : PglMonomialAction F) (elemLeft elemRight : PGLT
 variable [Fintype F]
 
 lemma actionFactor_canonicalPglAction {deg detPow : ℕ}
-    (hmod : 2 * detPow ≡ deg [MOD Fintype.card F - 1]) (mat : GLTwo F) (pt : ProjLine F) :
+    (hmod : 2 * detPow ≡ deg [MOD Fintype.card F - 1]) (mat : GL2 F) (pt : ProjLine F) :
     (actionFactor (canonicalPglAction deg detPow hmod) (Matrix.ProjGenLinGroup.mk mat) pt : F) =
       ((mat.det : F) ^ detPow) * (cocycleVal mat⁻¹ pt) ^ deg := by
   have hspec := action_apply (canonicalPglAction deg detPow hmod)
@@ -141,8 +141,8 @@ lemma actionFactor_trans_none_eq_one (hodd : Odd (Fintype.card F))
   rw [hval] at hcomm
   let dElem := Matrix.ProjGenLinGroup.mk (diagMat negUnit)
   let tElem := Matrix.ProjGenLinGroup.mk (transMat preShift)
-  have hdFix : ∀ elem : PGLTwo F, pglMobiusAct elem⁻¹ none = none →
-      ∀ other : PGLTwo F, pglMobiusAct other⁻¹ none = none →
+  have hdFix : ∀ elem : PGL2 F, pglMobiusAct elem⁻¹ none = none →
+      ∀ other : PGL2 F, pglMobiusAct other⁻¹ none = none →
         actionFactor action (elem * other) none =
           actionFactor action elem none * actionFactor action other none := by
     intro elem he other _
@@ -161,7 +161,7 @@ lemma actionFactor_trans_none_eq_one (hodd : Odd (Fintype.card F))
     rw [mul_inv_rev, pglMobiusAct_mul, hdtNone, hdInvNone]
   have hmkComm : Matrix.ProjGenLinGroup.mk (transMat shift) = dElem * tElem * dElem⁻¹ * tElem⁻¹ := by
     rw [← hcomm, map_mul, map_mul, map_mul, map_inv, map_inv]
-  have hinvFactor : ∀ elem : PGLTwo F, pglMobiusAct elem⁻¹ none = none →
+  have hinvFactor : ∀ elem : PGL2 F, pglMobiusAct elem⁻¹ none = none →
       actionFactor action elem⁻¹ none = (actionFactor action elem none)⁻¹ := by
     intro elem he
     apply eq_inv_of_mul_eq_one_right
@@ -229,7 +229,7 @@ theorem exists_diagRescale_canonical_invariant
         IsDiagRescaleEquiv code canonCode ∧
         IsPglInvariant (canonicalPglAction deg detPow hmod) canonCode := by
   classical
-  have hcardGe : 3 ≤ Fintype.card F := card_ge_three_of_odd hodd
+  have hcardGe : 3 ≤ Fintype.card F := card_ge_3_of_odd hodd
   have hmodPos : 0 < Fintype.card F - 1 := by omega
   obtain ⟨expK, hexpK⟩ := actionFactor_diag_pow action
   let detPow : ℕ := (Fintype.card F - 1) - expK % (Fintype.card F - 1)
@@ -244,7 +244,7 @@ theorem exists_diagRescale_canonical_invariant
     change (2 * detPow % (Fintype.card F - 1)) % 2 = 0
     rw [Nat.mod_mod_of_dvd _ hdvd, Nat.mul_mod_right]
   let canon := canonicalPglAction deg detPow hmod
-  have hborelEq : ∀ elem : PGLTwo F, pglMobiusAct elem none = none →
+  have hborelEq : ∀ elem : PGL2 F, pglMobiusAct elem none = none →
       actionFactor action elem none = actionFactor canon elem none := by
     intro elem hfix
     induction elem using Matrix.ProjGenLinGroup.induction_on with
@@ -305,7 +305,7 @@ theorem exists_diagRescale_canonical_invariant
             exact hpowSum
           rw [mul_inv, ← mul_assoc, mul_inv_cancel, one_mul, hinvDet]
         simpa [Units.val_pow_eq_pow_val] using congr_arg Units.val hunitEq
-  let pglPt : ProjLine F → PGLTwo F := fun pt => Matrix.ProjGenLinGroup.mk (glToPoint pt)
+  let pglPt : ProjLine F → PGL2 F := fun pt => Matrix.ProjGenLinGroup.mk (glToPoint pt)
   have hpglPt : ∀ pt : ProjLine F, pglMobiusAct (pglPt pt) none = pt := fun pt =>
     mobiusAct_glToPoint_none pt
   have hpglPtInv : ∀ pt : ProjLine F, pglMobiusAct (pglPt pt)⁻¹ pt = none := fun pt => by
@@ -313,7 +313,7 @@ theorem exists_diagRescale_canonical_invariant
     rwa [hpglPt pt] at h
   let scale : ProjLine F → Fˣ := fun pt =>
     actionFactor canon (pglPt pt) pt * (actionFactor action (pglPt pt) pt)⁻¹
-  have hintertwine : ∀ (elem : PGLTwo F) (vec : ProjLine F → F),
+  have hintertwine : ∀ (elem : PGL2 F) (vec : ProjLine F → F),
       diagRescaleMap scale (action.act elem vec) = canon.act elem (diagRescaleMap scale vec) := by
     intro elem vec
     ext pt
@@ -322,7 +322,7 @@ theorem exists_diagRescale_canonical_invariant
     set ptPrev := pglMobiusAct elem⁻¹ pt
     change (scale pt : F) * ((actionFactor action elem pt : F) * vec ptPrev) =
       (actionFactor canon elem pt : F) * ((scale ptPrev : F) * vec ptPrev)
-    let borelElem : PGLTwo F := (pglPt pt)⁻¹ * elem * pglPt ptPrev
+    let borelElem : PGL2 F := (pglPt pt)⁻¹ * elem * pglPt ptPrev
     have hborelFix : pglMobiusAct borelElem none = none := by
       dsimp [borelElem]
       rw [pglMobiusAct_mul, pglMobiusAct_mul, hpglPt ptPrev, pglMobiusAct_mul_inv, hpglPtInv pt]
@@ -573,9 +573,9 @@ lemma projOp_apply_none {deg detPow exp : ℕ} (hdeg : deg < Fintype.card F - 1)
         rcases Nat.eq_zero_or_pos quot with rfl | hqPos
         · omega
         · by_contra hne
-          have hgeTwo : 2 ≤ quot := by omega
+          have hge2 : 2 ≤ quot := by omega
           have hmul : (Fintype.card F - 1) * 2 ≤ (Fintype.card F - 1) * quot :=
-            Nat.mul_le_mul_left _ hgeTwo
+            Nat.mul_le_mul_left _ hge2
           omega
       rw [hqOne, mul_one] at hquot
       omega
@@ -769,7 +769,7 @@ lemma projOp_monomEval {deg detPow exp target : ℕ}
     projOp deg detPow target (monomEval (F := F) deg exp) =
       if exp = target then monomEval (F := F) deg target else 0 := by
   classical
-  have hfour : fourierCoeff target (monomEval (F := F) deg exp) = if exp = target then 1 else 0 := by
+  have h4 : fourierCoeff target (monomEval (F := F) deg exp) = if exp = target then 1 else 0 := by
     unfold fourierCoeff
     have hterm : ∀ beta : Fˣ,
         ((beta⁻¹ : Fˣ) : F) ^ target * monomEval deg exp (some (beta : F)) =
@@ -798,9 +798,9 @@ lemma projOp_monomEval {deg detPow exp target : ℕ}
           rcases Nat.eq_zero_or_pos quot with rfl | hqPos
           · omega
           · by_contra hne
-            have hgeTwo : 2 ≤ quot := by omega
+            have hge2 : 2 ≤ quot := by omega
             have hmul : (Fintype.card F - 1) * 2 ≤ (Fintype.card F - 1) * quot :=
-              Nat.mul_le_mul_left _ hgeTwo
+              Nat.mul_le_mul_left _ hge2
             omega
         rw [hqOne, mul_one] at hquot
         omega
@@ -828,7 +828,7 @@ lemma projOp_monomEval {deg detPow exp target : ℕ}
         · by_cases htZero : target = 0
           · subst htZero; simp [monomEval, het, zero_pow het]
           · simp [het, htZero]
-      · rw [projOp_apply_some_ne_zero deg detPow target _ hz, hfour]
+      · rw [projOp_apply_some_ne_zero deg detPow target _ hz, h4]
         split_ifs <;> simp [monomEval]
 
 lemma projOp_deltaZero {deg detPow target : ℕ}
@@ -846,7 +846,7 @@ lemma projOp_deltaZero {deg detPow target : ℕ}
         rw [projOp_apply_some_zero htarget]
         split_ifs <;> simp [deltaZero]
       · rw [projOp_apply_some_ne_zero deg detPow target _ hz]
-        have hfour : fourierCoeff target (deltaZero (F := F)) = 0 := by
+        have h4 : fourierCoeff target (deltaZero (F := F)) = 0 := by
           unfold fourierCoeff deltaZero
           have hsum : ∑ beta : Fˣ, ((beta⁻¹ : Fˣ) : F) ^ target *
               Pi.single (M := fun _ => F) (some (0 : F)) (1 : F) (some (beta : F)) = 0 := by
@@ -855,7 +855,7 @@ lemma projOp_deltaZero {deg detPow target : ℕ}
               intro h; exact beta.ne_zero (Option.some.inj h)
             simp [hne]
           simp
-        rw [hfour, zero_mul]
+        rw [h4, zero_mul]
         split_ifs <;> simp [deltaZero, hz]
 
 lemma projOp_deltaInf {deg detPow target : ℕ}
@@ -873,10 +873,10 @@ lemma projOp_deltaInf {deg detPow target : ℕ}
         rw [projOp_apply_some_zero htarget]
         split_ifs <;> simp [deltaInf]
       · rw [projOp_apply_some_ne_zero deg detPow target _ hz]
-        have hfour : fourierCoeff target (deltaInf (F := F)) = 0 := by
+        have h4 : fourierCoeff target (deltaInf (F := F)) = 0 := by
           unfold fourierCoeff deltaInf
           simp
-        rw [hfour, zero_mul]
+        rw [h4, zero_mul]
         split_ifs <;> simp [deltaInf]
 
 lemma linearIndependent_monomEval {deg : ℕ} (hdeg : deg < Fintype.card F - 1) :
@@ -984,9 +984,9 @@ lemma twistedFun_swapMat_monomEval {deg detPow exp : ℕ}
         rcases Nat.eq_zero_or_pos quot with rfl | hqPos
         · omega
         · by_contra hne
-          have hgeTwo : 2 ≤ quot := by omega
+          have hge2 : 2 ≤ quot := by omega
           have hmul : (Fintype.card F - 1) * 2 ≤ (Fintype.card F - 1) * quot :=
-            Nat.mul_le_mul_left _ hgeTwo
+            Nat.mul_le_mul_left _ hge2
           omega
       rw [hqOne, mul_one] at hquot
       omega
@@ -1289,7 +1289,7 @@ lemma deltaZero_not_mem_of_finrank_lt {deg detPow : ℕ}
     simpa [smul_smul, inv_mul_cancel₀ hne] using this
   exact deltaInf_not_mem_of_finrank_lt hmod hinv hlt hinf
 
-lemma deg_ne_zero_of_dimSix (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.card F)
+lemma deg_ne_zero_of_dim_6 (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.card F)
     {detPow : ℕ} (hmod : 2 * detPow ≡ 0 [MOD Fintype.card F - 1])
     {code : Submodule F (ProjLine F → F)}
     (hinv : IsPglInvariant (canonicalPglAction 0 detPow hmod) code)
@@ -1330,7 +1330,7 @@ lemma deg_ne_zero_of_dimSix (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.ca
   obtain ⟨height, hprime, hheightPos, hcardPow⟩ := ringChar_prime_and_card_pow (F := F)
   set prime := ringChar F
   have hoddPrime : Odd prime := ringChar_odd_of_odd_card hodd
-  have hpThree : 3 ≤ prime := by
+  have hp3 : 3 ≤ prime := by
     have := hprime.two_le; obtain ⟨k, hk⟩ := hoddPrime; omega
   have hexPosDig : ∃ pos < height, 1 ≤ baseDigit prime pos exp := by
     by_contra hallZero
@@ -1455,14 +1455,14 @@ lemma deg_ne_zero_of_dimSix (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.ca
     have hcardErase : downNz.card + 1 = (prime - 1) * prime ^ (height - 1) := by
       rw [← hprodVal]
       exact Finset.card_erase_add_one hzeroMemDown
-    have hgeSix : 6 ≤ (prime - 1) * prime ^ (height - 1) := by
+    have hge6 : 6 ≤ (prime - 1) * prime ^ (height - 1) := by
       rcases eq_or_lt_of_le hheightPos with rfl | hgtOne
       · rw [pow_one] at hcardPow
         simp only [Nat.sub_self, pow_zero, mul_one]
         omega
       · have hpowGe : 3 ≤ prime ^ (height - 1) := by
           calc
-            3 ≤ prime := hpThree
+            3 ≤ prime := hp3
             _ = prime ^ 1 := (pow_one prime).symm
             _ ≤ prime ^ (height - 1) := Nat.pow_le_pow_right hprime.pos (by omega)
         have hmulGe : 2 * 3 ≤ (prime - 1) * prime ^ (height - 1) :=
@@ -1538,20 +1538,20 @@ lemma deg_ne_zero_of_dimSix (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.ca
 
 /-- **Canonical classification for `q ≥ 7`**: Any `6`-dimensional subspace of `ProjLine F → F`
 invariant under `canonicalPglAction deg detPow hmod` (`Even deg`, `deg < q - 1`, `Odd q`, `7 ≤ q`)
-forces `q = 9`, `deg = 4`, and `code = canonicalCodeNine F`. -/
-theorem canonical_dimSix_classification
+forces `q = 9`, `deg = 4`, and `code = canonicalCode9 F`. -/
+theorem canonical_dim_6_classification
     (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.card F)
     {deg detPow : ℕ} (hmod : 2 * detPow ≡ deg [MOD Fintype.card F - 1])
     (hdegEven : Even deg) (hdegLt : deg < Fintype.card F - 1)
     {code : Submodule F (ProjLine F → F)}
     (hinv : IsPglInvariant (canonicalPglAction deg detPow hmod) code)
     (hrank : Module.finrank F code = 6) :
-    Fintype.card F = 9 ∧ deg = 4 ∧ code = canonicalCodeNine F := by
+    Fintype.card F = 9 ∧ deg = 4 ∧ code = canonicalCode9 F := by
   classical
   have hmodPos : 0 < Fintype.card F - 1 := by omega
   have hdegPos : 1 ≤ deg := by
     rcases Nat.eq_zero_or_pos deg with rfl | hpos
-    · exact absurd (deg_ne_zero_of_dimSix hodd hq hmod hinv hrank) False.elim
+    · exact absurd (deg_ne_zero_of_dim_6 hodd hq hmod hinv hrank) False.elim
     · exact hpos
   have hltFull : Module.finrank F code < Fintype.card F + 1 := by omega
   have hnotInf : deltaInf (F := F) ∉ code := deltaInf_not_mem_of_finrank_lt hmod hinv hltFull
@@ -1736,10 +1736,10 @@ theorem canonical_dimSix_classification
   obtain ⟨hpEq, hhEq, hdegEq, hsetEq⟩ :=
     baseP_weightSet_classification hprime hoddPrime hheightPos (by omega)
       hdegEven hdegPos (by omega) hSub hCard hZero hDeg hDown hMax hInvSet
-  have hcardNine : Fintype.card F = 9 := by rw [hcardPow, hpEq, hhEq] ; decide
-  refine ⟨hcardNine, hdegEq, ?_⟩
+  have hcard9 : Fintype.card F = 9 := by rw [hcardPow, hpEq, hhEq] ; decide
+  refine ⟨hcard9, hdegEq, ?_⟩
   rw [hcodeEqSpan, hdegEq, hsetEq]
-  unfold canonicalCodeNine
+  unfold canonicalCode9
   congr 1
   ext vec
   simp
@@ -1747,19 +1747,19 @@ theorem canonical_dimSix_classification
 /-- **Complete odd-characteristic classification for `q ≥ 7`**: Every `6`-dimensional linear code
 on `PG(1, F)` (`|F| ≥ 7` odd) invariant under ANY monomial `PGL(2, F)`-action inducing the natural
 Möbius action on `PG(1, F)` satisfies `|F| = 9` and is diagonally rescaling-equivalent to
-`canonicalCodeNine F`. -/
-theorem odd_pgl_invariant_dimSix_classification
+`canonicalCode9 F`. -/
+theorem odd_pgl_invariant_dim_6_classification
     (hodd : Odd (Fintype.card F)) (hq : 7 ≤ Fintype.card F)
     (action : PglMonomialAction F) (code : Submodule F (ProjLine F → F))
     (hinv : IsPglInvariant action code) (hrank : Module.finrank F code = 6) :
-    Fintype.card F = 9 ∧ IsDiagRescaleEquiv code (canonicalCodeNine F) := by
+    Fintype.card F = 9 ∧ IsDiagRescaleEquiv code (canonicalCode9 F) := by
   obtain ⟨deg, detPow, hmod, canonCode, hdegEven, hdegLt, hequiv, hcanonInv⟩ :=
     exists_diagRescale_canonical_invariant hodd action code hinv
   have hcanonRank : Module.finrank F canonCode = 6 := by
     rw [← isDiagRescaleEquiv_finrank hequiv, hrank]
-  obtain ⟨hcardNine, _, hcanonEq⟩ :=
-    canonical_dimSix_classification hodd hq hmod hdegEven hdegLt hcanonInv hcanonRank
-  exact ⟨hcardNine, hcanonEq ▸ hequiv⟩
+  obtain ⟨hcard9, _, hcanonEq⟩ :=
+    canonical_dim_6_classification hodd hq hmod hdegEven hdegLt hcanonInv hcanonRank
+  exact ⟨hcard9, hcanonEq ▸ hequiv⟩
 
 end WeightExtraction
 

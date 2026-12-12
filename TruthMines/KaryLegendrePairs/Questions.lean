@@ -34,7 +34,7 @@ def OddPrimePowLegendreButson : Prop :=
 
 theorem oddPrimePowLegendreButson_proved : OddPrimePowLegendreButson := by
   intro p e ℓ _ hp hpOdd he hℓ A B hLP
-  have h := odd_prime_pow_theoremFive_and_butsonHadamard hp hpOdd he hLP hℓ
+  have h := odd_prime_pow_theorem5_and_butsonHadamard hp hpOdd he hLP hℓ
   exact ⟨h.1, h.2.2⟩
 
 /-- **Butson Hadamard Existence for Composite Alphabets with `-1 ∈ ⟨2⟩ (mod k_odd)`**
@@ -46,35 +46,35 @@ when `4 ∣ k`, swapping components). Together with `OddPrimePowLegendreButson` 
 and all odd prime powers), this resolves every `2 ≤ k < 14`, including all composite alphabets
 `k ∈ {4, 6, 8, 9, 10, 12}`. -/
 @[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
-def NegOneInTwoSubgroupLegendreButson : Prop :=
+def NegOneIn2SubgroupLegendreButson : Prop :=
   ∀ (a m ℓ : ℕ) [NeZero ℓ],
-    0 < m → Odd m → NegOneInTwoSubgroup m →
+    0 < m → Odd m → NegOneIn2Subgroup m →
     ∀ A B : ZMod ℓ → ℂ, IsKaryLegendrePair (2 ^ a * m) A B →
       (a = 0 → ∃ H : Matrix (Fin (2 * ℓ + 2)) (Fin (2 * ℓ + 2)) ℂ,
         IsButsonHadamard (2 * (2 ^ a * m)) (2 * ℓ + 2) H) ∧
       (1 ≤ a → ∃ H : Matrix (Fin (2 * ℓ + 2)) (Fin (2 * ℓ + 2)) ℂ,
         IsButsonHadamard (2 ^ a * m) (2 * ℓ + 2) H)
 
-theorem negOneInTwoSubgroupLegendreButson_proved : NegOneInTwoSubgroupLegendreButson := by
+theorem negOneIn2SubgroupLegendreButson_proved : NegOneIn2SubgroupLegendreButson := by
   intro a m ℓ _ hm hmOdd hneg A B hLP
   constructor
   · intro ha0
     subst ha0
     have hLP' : IsKaryLegendrePair m A B := by simpa using hLP
-    have hH := (negOneInTwoSubgroup_odd_theoremFive_and_butsonHadamard hm hmOdd hneg hLP').2.2
+    have hH := (negOneIn2Subgroup_odd_theorem5_and_butsonHadamard hm hmOdd hneg hLP').2.2
     simpa using hH
   · intro ha1
-    exact (negOneInTwoSubgroup_even_theoremFive_and_butsonHadamard ha1 hm hmOdd hneg hLP).2
+    exact (negOneIn2Subgroup_even_theorem5_and_butsonHadamard ha1 hm hmOdd hneg hLP).2
 
 /-! ## Open next questions in the vein -/
 
 /-- **Existence of a Zero-Sum `14`-ary Legendre Pair**
 (smallest open boundary of the composite-`k` Theorem 5 question in `arXiv:2611.31067v1`, page 8):
 Does there exist a `14`-ary Legendre pair `(A, B)` of some length `ℓ ≥ 2` with `seqSum A = 0`?
-By `not_borderEven_of_zero_left_of_not_dvd_four`, any such pair cannot satisfy the border
+By `not_borderEven_of_zero_left_of_not_dvd_4`, any such pair cannot satisfy the border
 conditions of Theorem 5 (Part II) under any `14`-ary root-of-unity scaling. -/
 @[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
-def FourteenAryZeroSumLegendrePairExists : Prop :=
+def ZeroSumLegendrePairExistsAt14 : Prop :=
   ∃ (ℓ : ℕ) (_ : NeZero ℓ) (A B : ZMod ℓ → ℂ),
     2 ≤ ℓ ∧ IsKaryLegendrePair 14 A B ∧ seqSum A = 0
 
@@ -85,7 +85,7 @@ swapping components) whose border coordinates satisfy Theorem 5? Settled affirma
 all prime powers and all `k = 2^a * m` with `-1 ∈ ⟨2⟩ (mod m)` (in particular all `k < 14`);
 first open cases are `k = 14, 15, 21, 28, 30`. -/
 @[open_question, search_keys "k-ary Legendre pairs" "composite Legendre pair Butson Hadamard" "2611.31067"]
-def CompositeKaryTheoremFiveAlwaysHolds : Prop :=
+def CompositeKaryTheorem5AlwaysHolds : Prop :=
   ∀ (k ℓ : ℕ) [NeZero ℓ], 2 ≤ k → 2 ≤ ℓ →
     ∀ A B : ZMod ℓ → ℂ, IsKaryLegendrePair k A B →
       (Odd k →

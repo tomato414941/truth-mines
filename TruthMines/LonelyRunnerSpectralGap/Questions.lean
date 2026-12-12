@@ -12,7 +12,7 @@ Kernel-checked summary theorems and open frontier questions for the Lonely Runne
   fastest runner (`δ_m < 1 / (m + 1)`, `∑_{j < m} tan²(π δ_j) < 1`), explicit finite-`N` Lebesgue
   measure lower bound, and strengthened odd signed-relation count across all `k = m + 1 ≥ 3`
   (including the arXiv-open regime `k ≥ 15`).
-* `BorderlineEightAndTenRunnerOddSignedRelations` (settled): unconditional odd signed relations at
+* `Borderline8And10RunnerOddSignedRelations` (settled): unconditional odd signed relations at
   the two borderline thresholds `k = 8, ML(v) ≤ 1 / 9` (odd support `≤ 7`) and
   `k = 10, ML(v) ≤ 1 / 10` (odd support `≤ 9`), extending Yi–Gill–Kim–Bu (`arXiv:2610.40694v3`,
   Dec 2026) Theorem 1.14 to all `k ≥ 8` and Corollary 1.16(b) to all `k ≥ 10` while removing the
@@ -25,12 +25,12 @@ Kernel-checked summary theorems and open frontier questions for the Lonely Runne
   smaller order-`k^{-7/2}` surplus in `δ` over `baselineLonelinessThreshold k`, and actual
   good-times Lebesgue measure (lower bound carrying `2^{-k}` vs. lacunary dyadic dissociated upper
   bound `(1 - 2 · 2^{-h})^k ≤ exp(-k δ)`).
-* `LonelyRunnerConjectureFromSixteenRunners` (open): the Wills–Goddyn Lonely Runner Conjecture in
+* `LonelyRunnerConjectureFrom16Runners` (open): the Wills–Goddyn Lonely Runner Conjecture in
   its arXiv-open regime `k ≥ 15` moving runners (`16+` total runners; `15 ≤ k ≤ 18` currently rest
   on unrefereed Zenodo computer-assisted preprints).
 * `UniformPositiveLonelinessForDissociatedSpeeds` (open): uniform positive lower bound on maximum
   loneliness for dissociated (quasi-independent) speed sets (Yi–Gill–Kim–Bu Question 21.1).
-* `BarelyLonelySumFreeConjectureFromEightSpeeds` (open): Yi–Gill–Kim–Bu Conjecture 1.20 for
+* `BarelyLonelySumFreeConjectureFrom8Speeds` (open): Yi–Gill–Kim–Bu Conjecture 1.20 for
   distinct-pair sum-free speeds (no speed is the sum of two other speeds) in its open range
   `k ≥ 8`.
 -/
@@ -89,7 +89,7 @@ signed relation of support `≤ 9`, `ML(v) ≤ 1 / (k + 1)` forces an odd signed
 `k ≥ 8`, and `ML(v) ≤ 1 / k` forces an odd signed relation for all `k ≥ 10`. -/
 @[open_question, search_keys "barely lonely runners" "short odd relations" "eight speeds 1/9"
   "ten speeds 1/10" "Corollary 18.4"]
-def BorderlineEightAndTenRunnerOddSignedRelations : Prop :=
+def Borderline8And10RunnerOddSignedRelations : Prop :=
   (∀ v : Fin 8 → ℤ, IsPositiveStrictMono v → MaxLonelinessAtMost v (1 / 9 : ℝ) →
     ∃ c : Fin 8 → ℤ, IsOddSignedRelation v c ∧ (signedSupport c).card ≤ 7) ∧
   (∀ v : Fin 10 → ℤ, IsPositiveStrictMono v → MaxLonelinessAtMost v (1 / 10 : ℝ) →
@@ -101,10 +101,10 @@ def BorderlineEightAndTenRunnerOddSignedRelations : Prop :=
     IsPositiveStrictMono v → MaxLonelinessAtMost v (1 / (k : ℝ)) →
     ∃ c : Fin k → ℤ, IsOddSignedRelation v c)
 
-theorem borderlineEightAndTenRunnerOddSignedRelations_proved :
-    BorderlineEightAndTenRunnerOddSignedRelations :=
-  ⟨fun _ hv hml ↦ eight_runners_short_odd_signed_relation hv hml,
-   fun _ hv hml ↦ ten_runners_barely_lonely_odd_signed_relation hv hml,
+theorem borderline8And10RunnerOddSignedRelations_proved :
+    Borderline8And10RunnerOddSignedRelations :=
+  ⟨fun _ hv hml ↦ short_odd_signed_relation_8_runners hv hml,
+   fun _ hv hml ↦ barely_lonely_odd_signed_relation_10_runners hv hml,
    fun _ hm _ hv hml ↦ lrc_threshold_odd_signed_relation hm hv hml,
    fun _ hk _ hv hml ↦ barely_lonely_odd_signed_relation hk hv hml⟩
 
@@ -185,7 +185,7 @@ unconditional Lean theorems through `8` runners and uses a parameterized assembl
 finite-cover and reduced-basis hypotheses above `8` runners.) -/
 @[open_question, search_keys "Lonely Runner Conjecture" "sixteen runners" "15 moving runners"
   "Wills Goddyn"]
-def LonelyRunnerConjectureFromSixteenRunners : Prop :=
+def LonelyRunnerConjectureFrom16Runners : Prop :=
   ∀ k : ℕ, 15 ≤ k → ∀ v : Fin k → ℤ, IsPositiveStrictMono v →
     ∃ t ∈ Set.Ico (0 : ℝ) 1, ∀ i : Fin k, (1 / ((k + 1 : ℕ) : ℝ)) ≤ distInt (t * (v i : ℝ))
 
@@ -211,7 +211,7 @@ distinct-pair sum-free set of `k ≥ 8` distinct positive integers (no speed is 
 speeds, `i ≠ j → v i + v j ≠ v l`) achieves simultaneous loneliness at least `1 / k`. -/
 @[open_question, search_keys "barely lonely runners" "distinct-pair sum-free speeds"
   "Conjecture 1.20" "maximum loneliness 1/n"]
-def BarelyLonelySumFreeConjectureFromEightSpeeds : Prop :=
+def BarelyLonelySumFreeConjectureFrom8Speeds : Prop :=
   ∀ k : ℕ, 8 ≤ k → ∀ v : Fin k → ℤ, IsPositiveStrictMono v →
     (∀ i j l : Fin k, i ≠ j → v i + v j ≠ v l) →
     ∃ t ∈ Set.Ico (0 : ℝ) 1, ∀ i : Fin k, (1 / (k : ℝ)) ≤ distInt (t * (v i : ℝ))

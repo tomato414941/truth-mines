@@ -187,7 +187,7 @@ lemma IsKaryLegendrePair.scale {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) {A B : ZM
 
 /-- **Lemma 2** of Kotsireas–Liu–Winterhof (`arXiv:2611.31067v1`):
 for any `k`-ary Legendre pair `(A, B)`, `|α|² + |β|² = 2`. -/
-theorem IsKaryLegendrePair.sum_normSq_eq_two {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k)
+theorem IsKaryLegendrePair.sum_normSq_eq_2 {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k)
     {A B : ZMod ℓ → ℂ} (h : IsKaryLegendrePair k A B) :
     seqSum A * star (seqSum A) + seqSum B * star (seqSum B) = 2 := by
   rw [← sum_paf A, ← sum_paf B, ← Finset.sum_add_distrib]

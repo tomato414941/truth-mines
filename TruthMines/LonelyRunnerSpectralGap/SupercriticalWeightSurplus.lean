@@ -20,7 +20,7 @@ Proposition 18.1), vanishing at the critical baseline `δ₀(k) = (1 / π) arcta
   obtaining `ML(v) ≥ (1 / π) arctan √((1 + 2^k C_k) / k)` with
   `2^k C_k ≤ h_k (9 / 32)^{k-1} / (2k + 1) = O(k^{-1/2} (9 / 32)^k)`.
 
-By combining support-`2` exclusion (`signed_relation_even_card_ge_four`, so every nonzero
+By combining support-`2` exclusion (`signed_relation_even_card_ge_4`, so every nonzero
 `{-1, 0, 1}`-relation has even support `|S| ≥ 4`) with an explicit period-`1 / (k - 1)` cubic
 trigonometric minorant `cubicGapPoly` on the fastest-runner indicator gap `1_{Ω} - Φ_w`, whose
 harmonics `k - 1, 2(k - 1), 3(k - 1)` lie strictly inside `fastest_runner_spectral_gap`, this
@@ -128,7 +128,7 @@ lemma two_mul_cubicGapMean_ge {m : ℕ} (hm : 1 ≤ m) (δ : ℝ) :
     ring
   linarith
 
-lemma cos_two_pi_nat_mul_eq_distInt (m : ℕ) (y : ℝ) :
+lemma cos_2_pi_nat_mul_eq_distInt (m : ℕ) (y : ℝ) :
     Real.cos (2 * Real.pi * (m : ℝ) * y) = Real.cos (2 * Real.pi * (m : ℝ) * distInt y) := by
   rcases exists_abs_sub_int_eq_distInt y with ⟨z, hz⟩
   have hshift :
@@ -211,7 +211,7 @@ lemma cubicGapPoly_le_tan_sq_mul_cos_sq {m : ℕ} (hm : 1 ≤ m) (δ y : ℝ) :
     _ = Real.tan (Real.pi * δ) ^ 2 * Real.cos (Real.pi * y) ^ 2 := by
         rw [← mul_assoc, div_mul_cancel₀ _ hm_ne]
 
-lemma cos_two_mul_sub_cos_two_mul (A B : ℝ) :
+lemma cos_2_mul_sub_cos_2_mul (A B : ℝ) :
     Real.cos (2 * A) - Real.cos (2 * B) = 2 * Real.sin (B - A) * Real.sin (B + A) := by
   rw [Real.cos_two_mul, Real.cos_two_mul, Real.sin_sub, Real.sin_add]
   linear_combination
@@ -230,7 +230,7 @@ lemma cubicGapPoly_le_tan_sq_mul_cos_sq_sub_sin_sq {m : ℕ} (hm : 1 ≤ m)
   have hδ0 : 0 ≤ δ := le_trans ht0 htδ
   have hQ_eq : cubicGapPoly m δ y = cubicGapPoly m δ t := by
     unfold cubicGapPoly
-    rw [cos_two_pi_nat_mul_eq_distInt m y]
+    rw [cos_2_pi_nat_mul_eq_distInt m y]
   rw [hQ_eq, cos_sq_pi_eq_cos_sq_pi_distInt y, sin_sq_pi_eq_sin_sq_pi_distInt y]
   change cubicGapPoly m δ t ≤
     Real.tan (Real.pi * δ) ^ 2 * Real.cos (Real.pi * t) ^ 2 - Real.sin (Real.pi * t) ^ 2
@@ -246,7 +246,7 @@ lemma cubicGapPoly_le_tan_sq_mul_cos_sq_sub_sin_sq {m : ℕ} (hm : 1 ≤ m)
       ring
     have hadd : (m : ℝ) * Real.pi * δ + (m : ℝ) * Real.pi * t = (m : ℝ) * (Real.pi * (δ + t)) := by
       ring
-    rw [h1, h2, cos_two_mul_sub_cos_two_mul, hsub, hadd]
+    rw [h1, h2, cos_2_mul_sub_cos_2_mul, hsub, hadd]
   have hsin_sub_nn : 0 ≤ Real.sin (Real.pi * (δ - t)) := by
     apply Real.sin_nonneg_of_nonneg_of_le_pi
     · nlinarith [Real.pi_pos]
@@ -654,12 +654,12 @@ lemma integral_rieszPoly_const_ge {k : ℕ} {v : Fin k → ℤ}
       apply Finset.sum_nonneg
       intro ε hε_mem
       have hε_ne : ε ≠ 0 := (Finset.mem_erase.mp hε_mem).1
-      rw [intervalIntegral.integral_const_mul, integral_cos_two_pi_int_mul]
+      rw [intervalIntegral.integral_const_mul, integral_cos_2_pi_int_mul]
       by_cases hrel0 : (∑ j : Fin k, signVec ε j * v j) = 0
       · simp only [hrel0, ↓reduceIte, mul_one]
         have hrel : IsSignedRelation v (signVec ε) :=
           ⟨isSignedVec_signVec ε, (signVec_ne_zero_iff ε).mpr hε_ne, hrel0⟩
-        rcases signed_relation_even_card_ge_four hv hno hrel with ⟨heven, hge4⟩
+        rcases signed_relation_even_card_ge_4 hv hno hrel with ⟨heven, hge4⟩
         dsimp [coeff]
         have hpow_nn : 0 ≤ (-1 / 2 : ℝ) ^ (signedSupport (signVec ε)).card :=
           Even.pow_nonneg heven _

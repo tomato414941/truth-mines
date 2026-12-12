@@ -539,11 +539,11 @@ lemma frobStep_even_iff {base height val : ℕ} (hodd : Odd base) :
     have hpowOdd : Odd (base ^ height) := hodd.pow
     obtain ⟨half, hhalf⟩ := hpowOdd
     exact ⟨half, by omega⟩
-  have hmodTwo : (frobStep base height val) % 2 = (base * val) % 2 := by
+  have hmod2 : (frobStep base height val) % 2 = (base * val) % 2 := by
     unfold frobStep
     have hdvd : 2 ∣ base ^ height - 1 := even_iff_two_dvd.mp hmodEven
     exact Nat.mod_mod_of_dvd (base * val) hdvd
-  rw [Nat.even_iff, Nat.even_iff, hmodTwo, Nat.mul_mod, Nat.odd_iff.mp hodd, one_mul, Nat.mod_mod]
+  rw [Nat.even_iff, Nat.even_iff, hmod2, Nat.mul_mod, Nat.odd_iff.mp hodd, one_mul, Nat.mod_mod]
 
 lemma frobStep_inv {base height deg val : ℕ} (hbase : 1 < base) (hheight : 1 ≤ height)
     (hdeg : deg < base ^ height - 1) (hval : val < base ^ height - 1) :
@@ -635,7 +635,7 @@ lemma weightSetConfig_frobStep {prime height deg : ℕ} {weightSet : Finset ℕ}
       (weightSet.image (frobStep prime height)) := by
   have hbase : 1 < prime := cfg.hprime.one_lt
   have hinj := frobStep_injOn hbase cfg.hheight
-  have hpowSeven : 7 ≤ prime ^ height := cfg.hq
+  have hpow7 : 7 ≤ prime ^ height := cfg.hq
   refine
     { hprime := cfg.hprime
       hodd := cfg.hodd
@@ -823,7 +823,7 @@ lemma sum_half_digits {prime : ℕ} (hprime : prime.Prime) (hodd : Odd prime) :
       have hevenNext : 2 ∣ prime ^ (height + 1) - 1 := by
         obtain ⟨k, hk⟩ := (hodd.pow : Odd (prime ^ (height + 1)))
         exact ⟨k, by omega⟩
-      have htwo :
+      have h2 :
           2 * ((prime ^ height - 1) / 2 + (prime - 1) / 2 * prime ^ height) =
             prime ^ (height + 1) - 1 := by
         have hstepA : 2 * ((prime ^ height - 1) / 2) = prime ^ height - 1 :=
@@ -876,8 +876,8 @@ lemma sum_max_digits {prime : ℕ} (hprime : prime.Prime) (low high : ℕ) (hle 
       rw [hmul]
       omega
 
-lemma rule_out_deg_four {prime height : ℕ} {weightSet : Finset ℕ}
-    (cfg : WeightSetConfig prime height 4 weightSet) (hpFive : 5 ≤ prime) : False := by
+lemma rule_out_deg_4 {prime height : ℕ} {weightSet : Finset ℕ}
+    (cfg : WeightSetConfig prime height 4 weightSet) (hp5 : 5 ≤ prime) : False := by
   have hdownSub : ({0, 1, 2, 3, 4} : Finset ℕ) ⊆ weightSet := by
     intro val hval
     have hle : val ≤ 4 := by
@@ -945,14 +945,14 @@ lemma rule_out_deg_four {prime height : ℕ} {weightSet : Finset ℕ}
   have hdigZero : baseDigit prime 0 extra = 2 + (prime - 1) / 2 := by
     rw [hextraEqVal]
     exact baseDigit_zero_add_half_pow cfg.hprime cfg.hodd cfg.hheight (by omega)
-  have hleFour : DigitLe prime 4 extra :=
+  have hle4 : DigitLe prime 4 extra :=
     digitLe_of_small_le (by omega) (by rw [hdigZero]; omega)
-  have hneFour : extra ≠ 4 := fun heq => hextraNotD (by simp [heq])
-  exact cfg.hMax extra hextraW hneFour hleFour
+  have hne4 : extra ≠ 4 := fun heq => hextraNotD (by simp [heq])
+  exact cfg.hMax extra hextraW hne4 hle4
 
-lemma rule_out_deg_two {prime height : ℕ} {weightSet : Finset ℕ}
+lemma rule_out_deg_2 {prime height : ℕ} {weightSet : Finset ℕ}
     (cfg : WeightSetConfig prime height 2 weightSet) : False := by
-  have hpThree : 3 ≤ prime := by
+  have hp3 : 3 ≤ prime := by
     have := cfg.hprime.two_le
     obtain ⟨k, hk⟩ := cfg.hodd
     omega
@@ -1017,23 +1017,23 @@ lemma rule_out_deg_two {prime height : ℕ} {weightSet : Finset ℕ}
   have hdigZero : baseDigit prime 0 extra = 1 + (prime - 1) / 2 := by
     rw [hextraEqVal]
     exact baseDigit_zero_add_half_pow cfg.hprime cfg.hodd cfg.hheight (by omega)
-  have hleTwo : DigitLe prime 2 extra :=
+  have hle2 : DigitLe prime 2 extra :=
     digitLe_of_small_le (by omega) (by rw [hdigZero]; omega)
-  have hneTwo : extra ≠ 2 := fun heq => hextraNotD (by simp [heq])
-  exact cfg.hMax extra hextraW hneTwo hleTwo
+  have hne2 : extra ≠ 2 := fun heq => hextraNotD (by simp [heq])
+  exact cfg.hMax extra hextraW hne2 hle2
 
 lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
     (cfg : WeightSetConfig prime height (1 + prime ^ mid) weightSet)
     (hmidPos : 1 ≤ mid) (hmidLt : mid < height) :
     prime = 3 ∧ height = 2 ∧ 1 + prime ^ mid = 4 ∧ weightSet = {0, 1, 2, 3, 4, 6} := by
   have hbase : 1 < prime := cfg.hprime.one_lt
-  have hpThree : 3 ≤ prime := by
+  have hp3 : 3 ≤ prime := by
     have := cfg.hprime.two_le
     obtain ⟨k, hk⟩ := cfg.hodd
     omega
   have hpowMidGe : 3 ≤ prime ^ mid := by
     calc
-      3 ≤ prime := hpThree
+      3 ≤ prime := hp3
       _ = prime ^ 1 := (pow_one prime).symm
       _ ≤ prime ^ mid := Nat.pow_le_pow_right cfg.hprime.pos hmidPos
   have hdegDig : ∀ idx : ℕ,
@@ -1173,35 +1173,35 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
     have hdigLow : baseDigit prime 0 zLow = 1 + (prime - 1) / 2 := by
       rw [hzLowForm]
       exact baseDigit_zero_add_half_pow cfg.hprime cfg.hodd hmidPos (by omega)
-    have htwoMem : 2 ∈ weightSet :=
+    have h2Mem : 2 ∈ weightSet :=
       cfg.hDown zLow hzLowMem 2 (digitLe_of_small_le (by omega) (by rw [hdigLow]; omega))
-    have htwoNotD : 2 ∉ downD := by
+    have h2NotD : 2 ∉ downD := by
       simp only [downD, Finset.mem_insert, Finset.mem_singleton]
       omega
-    have htwoRem : 2 ∈ rem := Finset.mem_sdiff.mpr ⟨htwoMem, htwoNotD⟩
-    rw [hremFixed, Finset.mem_insert, Finset.mem_singleton] at htwoRem
+    have h2Rem : 2 ∈ rem := Finset.mem_sdiff.mpr ⟨h2Mem, h2NotD⟩
+    rw [hremFixed, Finset.mem_insert, Finset.mem_singleton] at h2Rem
     have hzLowLtHigh : zLow < zHigh := by
       have hpowLt : 1 < prime ^ height := by have := cfg.hq; omega
       omega
-    have hzLowTwo : zLow = 2 := by
-      rcases htwoRem with h | h
+    have hzLow2 : zLow = 2 := by
+      rcases h2Rem with h | h
       · exact h.symm
       · omega
-    have hpowMidThree : prime ^ mid = 3 := by omega
-    have hpEqThree : prime = 3 := by
+    have hpowMid3 : prime ^ mid = 3 := by omega
+    have hpEq3 : prime = 3 := by
       have hdvd : prime ∣ 3 := by
-        rw [← hpowMidThree]
+        rw [← hpowMid3]
         exact dvd_pow_self prime (by omega)
       have hle : prime ≤ 3 := Nat.le_of_dvd (by omega) hdvd
       omega
-    subst hpEqThree
+    subst hpEq3
     have hmidEqOne : mid = 1 := by
       by_contra hne
-      have hgeTwo : 2 ≤ mid := by omega
-      have hgeNine : 9 ≤ 3 ^ mid := by
+      have hge2 : 2 ≤ mid := by omega
+      have hge9 : 9 ≤ 3 ^ mid := by
         calc
           9 = 3 ^ 2 := by norm_num
-          _ ≤ 3 ^ mid := Nat.pow_le_pow_right (by omega) hgeTwo
+          _ ≤ 3 ^ mid := Nat.pow_le_pow_right (by omega) hge2
       omega
     subst hmidEqOne
     have hzHighForm : zHigh = 2 * 3 + ∑ idx ∈ Finset.Ico 2 height, 1 * 3 ^ idx := by
@@ -1209,8 +1209,8 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
       have hsplit :
           ∑ idx ∈ Finset.range height, 1 * 3 ^ idx =
             1 + 3 + ∑ idx ∈ Finset.Ico 2 height, 1 * 3 ^ idx := by
-        have htwoLe : 2 ≤ height := by omega
-        have hico := Finset.sum_range_add_sum_Ico (fun idx => 1 * 3 ^ idx) htwoLe
+        have h2Le : 2 ≤ height := by omega
+        have hico := Finset.sum_range_add_sum_Ico (fun idx => 1 * 3 ^ idx) h2Le
         simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, pow_one,
           mul_one] at hico
         omega
@@ -1223,8 +1223,8 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
     have hdigHighOne : baseDigit 3 1 zHigh = 2 := by
       let digs : ℕ → ℕ := fun idx => if idx = 0 then 0 else if idx = 1 then 2 else 1
       have hsum : zHigh = ∑ idx ∈ Finset.range height, digs idx * 3 ^ idx := by
-        have htwoLe : 2 ≤ height := by omega
-        have hico := Finset.sum_range_add_sum_Ico (fun idx => digs idx * 3 ^ idx) htwoLe
+        have h2Le : 2 ≤ height := by omega
+        have hico := Finset.sum_range_add_sum_Ico (fun idx => digs idx * 3 ^ idx) h2Le
         rw [hzHighForm, ← hico]
         have hhead : ∑ idx ∈ Finset.range 2, digs idx * 3 ^ idx = 2 * 3 := by
           simp [digs, Finset.sum_range_succ]
@@ -1238,30 +1238,30 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
       rw [hsum, baseDigit_sum_lt (by omega : 1 < 3) height digs (fun idx _ => by
         dsimp [digs]; split_ifs <;> omega) 1]
       simp [digs, show 1 < height by omega]
-    have hsixMem : 6 ∈ weightSet :=
+    have h6Mem : 6 ∈ weightSet :=
       cfg.hDown zHigh hzHighMem 6 (by
         simpa using digitLe_mul_pow (by omega : 1 < 3) (by omega : 2 < 3) (pos := 1)
           (by rw [hdigHighOne]))
-    have hsixNotD : 6 ∉ downD := by simp [downD]
-    have hsixRem : 6 ∈ rem := Finset.mem_sdiff.mpr ⟨hsixMem, hsixNotD⟩
-    rw [hremFixed, Finset.mem_insert, Finset.mem_singleton] at hsixRem
-    have hzHighSix : zHigh = 6 := by
-      rcases hsixRem with h | h
+    have h6NotD : 6 ∉ downD := by simp [downD]
+    have h6Rem : 6 ∈ rem := Finset.mem_sdiff.mpr ⟨h6Mem, h6NotD⟩
+    rw [hremFixed, Finset.mem_insert, Finset.mem_singleton] at h6Rem
+    have hzHigh6 : zHigh = 6 := by
+      rcases h6Rem with h | h
       · omega
       · exact h.symm
-    have hpowNine : 3 ^ height = 9 := by omega
-    have hheightTwo : height = 2 := by
+    have hpow9 : 3 ^ height = 9 := by omega
+    have hheight2 : height = 2 := by
       by_contra hne
-      have hgeThree : 3 ≤ height := by omega
-      have hgeTwentySeven : 27 ≤ 3 ^ height := by
+      have hge3 : 3 ≤ height := by omega
+      have hge27 : 27 ≤ 3 ^ height := by
         calc
           27 = 3 ^ 3 := by norm_num
-          _ ≤ 3 ^ height := Nat.pow_le_pow_right (by omega) hgeThree
+          _ ≤ 3 ^ height := Nat.pow_le_pow_right (by omega) hge3
       omega
-    subst hheightTwo
+    subst hheight2
     refine ⟨rfl, rfl, rfl, ?_⟩
     have hunion : downD ∪ rem = weightSet := Finset.union_sdiff_of_subset hdownSub
-    rw [← hunion, hremFixed, hzLowTwo, hzHighSix]
+    rw [← hunion, hremFixed, hzLow2, hzHigh6]
     ext val
     simp [downD]
     omega
@@ -1298,7 +1298,7 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
       · exact hneSub rfl
       · have hle := digitLe_le hbase hleSub
         omega
-    have hnoTwoBig : ∀ candA candB : ℕ, candA ≠ candB →
+    have hno2Big : ∀ candA candB : ℕ, candA ≠ candB →
         candA ∉ downD → candA ≠ small → DigitLe prime candA big →
         candB ∉ downD → candB ≠ small → DigitLe prime candB big → False := by
       intro candA candB hneCand hANotD hANeS hALe hBNotD hBNeS hBLe
@@ -1344,17 +1344,17 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
           omega
         by_cases hdigZero : 2 ≤ baseDigit prime 0 small
         · right; left
-          have hleTwo : DigitLe prime 2 small := digitLe_of_small_le (by omega) hdigZero
-          by_contra hneTwo
-          have hmemD := hpredInD 2 (Ne.symm hneTwo) hleTwo
+          have hle2 : DigitLe prime 2 small := digitLe_of_small_le (by omega) hdigZero
+          by_contra hne2
+          have hmemD := hpredInD 2 (Ne.symm hne2) hle2
           simp only [downD, Finset.mem_insert, Finset.mem_singleton] at hmemD
           omega
         · by_cases hdigM : 2 ≤ baseDigit prime mid small
           · right; right
-            have hleTwoM : DigitLe prime (2 * prime ^ mid) small :=
+            have hle2M : DigitLe prime (2 * prime ^ mid) small :=
               digitLe_mul_pow hbase (by omega : 2 < prime) hdigM
-            by_contra hneTwoM
-            have hmemD := hpredInD (2 * prime ^ mid) (Ne.symm hneTwoM) hleTwoM
+            by_contra hne2M
+            have hmemD := hpredInD (2 * prime ^ mid) (Ne.symm hne2M) hle2M
             have hdigMVal : baseDigit prime mid (2 * prime ^ mid) = 2 := by
               rw [baseDigit_mul_pow_self hbase (by omega : 2 < prime) mid mid]; simp
             have hdigMD : ∀ val ∈ downD, baseDigit prime mid val ≤ 1 := by
@@ -1399,7 +1399,7 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
     · -- Case `small = prime ^ pos` (`pos ≠ 0, mid`):
       have hpowPosGe : 3 ≤ prime ^ pos := by
         calc
-          3 ≤ prime := hpThree
+          3 ≤ prime := hp3
           _ = prime ^ 1 := (pow_one prime).symm
           _ ≤ prime ^ pos := Nat.pow_le_pow_right cfg.hprime.pos (by omega)
       rcases lt_or_gt_of_ne hposNeM with hposLtM | hposGtM
@@ -1463,13 +1463,13 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
             simp [hposNeM] at hdigB
           · rw [h, hdegDig pos] at hdigB
             simp [hposNeZero, hposNeM] at hdigB
-        exact hnoTwoBig (1 + prime ^ pos) (2 * prime ^ pos) (by omega)
+        exact hno2Big (1 + prime ^ pos) (2 * prime ^ pos) (by omega)
           hcandANotD (by omega) hcandALe hcandBNotD (by omega) hcandBLe
       · -- Subcase `mid < pos < height`: `big = prime ^ mid + (prime ^ height - prime ^ pos)`.
         have hpowPosGt : 1 + prime ^ mid < prime ^ pos := by
           have hmul : 3 * prime ^ mid ≤ prime ^ pos := by
             calc
-              3 * prime ^ mid ≤ prime * prime ^ mid := Nat.mul_le_mul_right _ hpThree
+              3 * prime ^ mid ≤ prime * prime ^ mid := Nat.mul_le_mul_right _ hp3
               _ = prime ^ (mid + 1) := by rw [pow_succ']
               _ ≤ prime ^ pos := Nat.pow_le_pow_right cfg.hprime.pos (by omega)
           omega
@@ -1522,7 +1522,7 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
         have hcandBNotD : 2 * prime ^ pos ∉ downD := by
           simp only [downD, Finset.mem_insert, Finset.mem_singleton]
           omega
-        exact hnoTwoBig (prime ^ mid + prime ^ pos) (2 * prime ^ pos) (by omega)
+        exact hno2Big (prime ^ mid + prime ^ pos) (2 * prime ^ pos) (by omega)
           hcandANotD (by omega) hcandALe hcandBNotD (by omega) hcandBLe
     · -- Case `small = 2`: `big = prime ^ mid - 1`.
       have hbigEq : big = prime ^ mid - 1 := by
@@ -1536,48 +1536,48 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
       have hbigSum : big = ∑ idx ∈ Finset.range mid, (prime - 1) * prime ^ idx := by
         rw [hbigEq, ← hicoRange]
         simpa using (sum_max_digits cfg.hprime 0 mid (Nat.zero_le mid)).symm
-      by_cases hpFive : 5 ≤ prime
+      by_cases hp5 : 5 ≤ prime
       · have hdigZero : baseDigit prime 0 big = prime - 1 := by
           rw [hbigSum, baseDigit_sum_lt hbase mid (fun _ => prime - 1) (fun _ _ => by omega) 0]
           have hposM : 0 < mid := by omega
           simp [hposM]
-        have hpowGeFive : 5 ≤ prime ^ mid := by
+        have hpowGe5 : 5 ≤ prime ^ mid := by
           calc
-            5 ≤ prime := hpFive
+            5 ≤ prime := hp5
             _ = prime ^ 1 := (pow_one prime).symm
             _ ≤ prime ^ mid := Nat.pow_le_pow_right cfg.hprime.pos hmidPos
-        exact hnoTwoBig 3 4 (by omega)
+        exact hno2Big 3 4 (by omega)
           (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega)
           (digitLe_of_small_le (by omega) (by rw [hdigZero]; omega))
           (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega)
           (digitLe_of_small_le (by omega) (by rw [hdigZero]; omega))
-      · have hpEqThree : prime = 3 := by
+      · have hpEq3 : prime = 3 := by
           obtain ⟨k, hk⟩ := cfg.hodd
           omega
-        subst hpEqThree
-        have hmidGeTwo : 2 ≤ mid := by
-          by_contra hltTwo
+        subst hpEq3
+        have hmidGe2 : 2 ≤ mid := by
+          by_contra hlt2
           have hmidOne : mid = 1 := by omega
           subst hmidOne
           omega
-        have hpowGeNine : 9 ≤ 3 ^ mid := by
+        have hpowGe9 : 9 ≤ 3 ^ mid := by
           calc
             9 = 3 ^ 2 := by norm_num
-            _ ≤ 3 ^ mid := Nat.pow_le_pow_right (by omega) hmidGeTwo
+            _ ≤ 3 ^ mid := Nat.pow_le_pow_right (by omega) hmidGe2
         have hdigOne : baseDigit 3 1 big = 2 := by
           rw [hbigSum, baseDigit_sum_lt (by omega : 1 < 3) mid (fun _ => 2) (fun _ _ => by omega) 1]
           simp [show 1 < mid by omega]
-        have hleThree : DigitLe 3 3 big := by
+        have hle3 : DigitLe 3 3 big := by
           have h := digitLe_mul_pow (base := 3) (coeff := 1) (pos := 1) (high := big)
             (by omega) (by omega) (by rw [hdigOne]; omega)
           simpa using h
-        have hleSix : DigitLe 3 6 big := by
+        have hle6 : DigitLe 3 6 big := by
           have h := digitLe_mul_pow (base := 3) (coeff := 2) (pos := 1) (high := big)
             (by omega) (by omega) (by rw [hdigOne])
           simpa using h
-        exact hnoTwoBig 3 6 (by omega)
-          (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hleThree
-          (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hleSix
+        exact hno2Big 3 6 (by omega)
+          (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hle3
+          (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hle6
     · -- Case `small = 2 * prime ^ mid`: `big = prime ^ height - prime ^ mid`.
       have hbigEq : big = prime ^ height - prime ^ mid := by
         have hpowLe : 2 * prime ^ mid ≤ prime ^ height := by
@@ -1605,20 +1605,20 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
         · intro idx _ hnotIco
           rw [Finset.mem_Ico] at hnotIco
           simp [digs, hnotIco]
-      by_cases hpFive : 5 ≤ prime
+      by_cases hp5 : 5 ≤ prime
       · have hdigM : baseDigit prime mid big = prime - 1 := by
           rw [hbigSum, baseDigit_sum_lt hbase height digs (fun j _ => by
             dsimp [digs]; split_ifs <;> omega) mid]
           simp [digs, hmidLt]
-        exact hnoTwoBig (3 * prime ^ mid) (4 * prime ^ mid) (by omega)
+        exact hno2Big (3 * prime ^ mid) (4 * prime ^ mid) (by omega)
           (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega)
           (digitLe_mul_pow hbase (by omega : 3 < prime) (by rw [hdigM]; omega))
           (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega)
           (digitLe_mul_pow hbase (by omega : 4 < prime) (by rw [hdigM]; omega))
-      · have hpEqThree : prime = 3 := by
+      · have hpEq3 : prime = 3 := by
           obtain ⟨k, hk⟩ := cfg.hodd
           omega
-        subst hpEqThree
+        subst hpEq3
         have hmidNextLt : mid + 1 < height := by
           by_contra hnotLt
           have heqH : height = mid + 1 := by omega
@@ -1634,11 +1634,11 @@ lemma classify_deg_one_add_pow {prime height mid : ℕ} {weightSet : Finset ℕ}
           have h := digitLe_mul_pow (base := 3) (coeff := 1) (pos := mid + 1) (high := big)
             (by omega) (by omega) (by rw [hdigNext]; omega)
           simpa using h
-        have hleTwoNext : DigitLe 3 (2 * 3 ^ (mid + 1)) big :=
+        have hle2Next : DigitLe 3 (2 * 3 ^ (mid + 1)) big :=
           digitLe_mul_pow (by omega : 1 < 3) (by omega : 2 < 3) (pos := mid + 1) (by rw [hdigNext])
-        exact hnoTwoBig (3 ^ (mid + 1)) (2 * 3 ^ (mid + 1)) (by omega)
+        exact hno2Big (3 ^ (mid + 1)) (2 * 3 ^ (mid + 1)) (by omega)
           (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hleOneNext
-          (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hleTwoNext
+          (by simp only [downD, Finset.mem_insert, Finset.mem_singleton]; omega) (by omega) hle2Next
 
 /-- Classification assuming a maximal nonzero digit of `deg` lies at position `0`. -/
 lemma classify_rotated {prime height deg : ℕ} {weightSet : Finset ℕ}
@@ -1682,7 +1682,7 @@ lemma classify_rotated {prime height deg : ℕ} {weightSet : Finset ℕ}
         have hpos := (Finset.mem_filter.mp hidx).2
         omega
       simpa [Finset.prod_const] using hstep
-    have hEightLe : 8 ≤ 2 ^ nz.card := by
+    have h8Le : 8 ≤ 2 ^ nz.card := by
       calc
         8 = 2 ^ 3 := by norm_num
         _ ≤ 2 ^ nz.card := Nat.pow_le_pow_right (by omega) (by omega)
@@ -1707,7 +1707,7 @@ lemma classify_rotated {prime height deg : ℕ} {weightSet : Finset ℕ}
       _ = deg := sum_baseDigit_mul_pow hbase height deg hdegLtPow
   have hnzPos : 1 ≤ nz.card := Finset.card_pos.mpr ⟨0, hzeroMemNz⟩
   have hnzCases : nz.card = 1 ∨ nz.card = 2 := by omega
-  rcases hnzCases with hcardOne | hcardTwo
+  rcases hnzCases with hcardOne | hcard2
   · have hnzEq : nz = {0} := by
       obtain ⟨only, honly⟩ := Finset.card_eq_one.mp hcardOne
       have hZeroDig := hzeroMemNz
@@ -1715,17 +1715,17 @@ lemma classify_rotated {prime height deg : ℕ} {weightSet : Finset ℕ}
       rw [honly, hZeroDig]
     rw [hnzEq, Finset.sum_singleton, pow_zero, mul_one] at hdegNz
     rw [hnzEq, Finset.prod_singleton] at hprodNz
-    have hdigLeFive : baseDigit prime 0 deg ≤ 5 := by omega
+    have hdigLe5 : baseDigit prime 0 deg ≤ 5 := by omega
     have hdigLtP : baseDigit prime 0 deg < prime := baseDigit_lt cfg.hprime.pos 0 deg
     have hdegEven := cfg.hdegEven
     have hdegVal : deg = 2 ∨ deg = 4 := by
       obtain ⟨k, hk⟩ := hdegEven
       omega
-    rcases hdegVal with hdegTwo | hdegFour
-    · subst hdegTwo
-      exact absurd (rule_out_deg_two cfg) False.elim
-    · subst hdegFour
-      exact absurd (rule_out_deg_four cfg (by omega)) False.elim
+    rcases hdegVal with hdeg2 | hdeg4
+    · subst hdeg2
+      exact absurd (rule_out_deg_2 cfg) False.elim
+    · subst hdeg4
+      exact absurd (rule_out_deg_4 cfg (by omega)) False.elim
   · have heraseCard : (nz.erase 0).card = 1 := by
       have := Finset.card_erase_add_one hzeroMemNz
       omega
@@ -1746,14 +1746,14 @@ lemma classify_rotated {prime height deg : ℕ} {weightSet : Finset ℕ}
     rw [hnzPair, Finset.sum_pair (Ne.symm hmidNeZero)] at hsumNz
     rw [hnzPair, Finset.sum_pair (Ne.symm hmidNeZero), pow_zero, mul_one] at hdegNz
     have hleMax : baseDigit prime mid deg ≤ baseDigit prime 0 deg := hmaxZero mid hmidLt
-    have hprodSix : (baseDigit prime 0 deg + 1) * (baseDigit prime mid deg + 1) ≤ 6 := by omega
+    have hprod6 : (baseDigit prime 0 deg + 1) * (baseDigit prime mid deg + 1) ≤ 6 := by omega
     have hdigMidEqOne : baseDigit prime mid deg = 1 := by
       by_contra hne
-      have hgeTwo : 2 ≤ baseDigit prime mid deg := by omega
+      have hge2 : 2 ≤ baseDigit prime mid deg := by omega
       have hgeZero : 2 ≤ baseDigit prime 0 deg := by omega
       nlinarith
     have hdigZeroEqOne : baseDigit prime 0 deg = 1 := by
-      rw [hdigMidEqOne] at hprodSix hsumNz
+      rw [hdigMidEqOne] at hprod6 hsumNz
       obtain ⟨k, hk⟩ := hevenSum
       omega
     have hdegForm : deg = 1 + prime ^ mid := by
@@ -1866,13 +1866,13 @@ theorem baseP_weightSet_classification
       rwa [hmodIdx] at hd
     rw [hdigIdx, hzeroEq]
     exact hmaxProp origIdx (Finset.mem_range.mpr horigLt)
-  obtain ⟨hpThree, hhTwo, hrotDeg, hrotSet⟩ := classify_rotated hcfgRot hmaxAtZero
-  subst hpThree
-  subst hhTwo
-  have hfrobThreeTwo_invol : ∀ val < 8, frobStep 3 2 (frobStep 3 2 val) = val := by
+  obtain ⟨hp3, hh2, hrotDeg, hrotSet⟩ := classify_rotated hcfgRot hmaxAtZero
+  subst hp3
+  subst hh2
+  have hfrob3_2_invol : ∀ val < 8, frobStep 3 2 (frobStep 3 2 val) = val := by
     intro val hval
     interval_cases val <;> decide
-  have hfrobThreeTwo_iter : ∀ n val, val < 8 →
+  have hfrob3_2_iter : ∀ n val, val < 8 →
       frobIter n val = if n % 2 = 0 then val else frobStep 3 2 val := by
     intro n
     induction n with
@@ -1884,31 +1884,31 @@ theorem baseP_weightSet_classification
         · have hnext : (prev + 1) % 2 ≠ 0 := by omega
           simp [hpar, hnext]
         · have hnext : (prev + 1) % 2 = 0 := by omega
-          simp [hpar, hnext, hfrobThreeTwo_invol val hval]
-  have hfrobThreeTwo_four : frobStep 3 2 4 = 4 := by decide
+          simp [hpar, hnext, hfrob3_2_invol val hval]
+  have hfrob3_2_4 : frobStep 3 2 4 = 4 := by decide
   have hdegEq : deg = 4 := by
-    have hltEight : deg < 8 := by simpa using hdegLt
-    rw [hfrobThreeTwo_iter steps deg hltEight] at hrotDeg
+    have hlt8 : deg < 8 := by simpa using hdegLt
+    rw [hfrob3_2_iter steps deg hlt8] at hrotDeg
     split_ifs at hrotDeg with hpar
     · exact hrotDeg
     · have := congr_arg (frobStep 3 2) hrotDeg
-      rw [hfrobThreeTwo_invol deg hltEight, hfrobThreeTwo_four] at this
+      rw [hfrob3_2_invol deg hlt8, hfrob3_2_4] at this
       exact this
   refine ⟨rfl, rfl, hdegEq, ?_⟩
   have hsub : weightSet ⊆ ({0, 1, 2, 3, 4, 6} : Finset ℕ) := by
     intro x hx
-    have hltEight : x < 8 := by simpa using hSub x hx
+    have hlt8 : x < 8 := by simpa using hSub x hx
     have himg : frobIter steps x ∈ ({0, 1, 2, 3, 4, 6} : Finset ℕ) := by
       rw [← hrotSet]
       exact Finset.mem_image_of_mem _ hx
-    rw [hfrobThreeTwo_iter steps x hltEight] at himg
+    rw [hfrob3_2_iter steps x hlt8] at himg
     split_ifs at himg with hpar
     · exact himg
-    · rw [← hfrobThreeTwo_invol x hltEight]
+    · rw [← hfrob3_2_invol x hlt8]
       simp only [Finset.mem_insert, Finset.mem_singleton] at himg ⊢
       rcases himg with h | h | h | h | h | h <;> rw [h] <;> decide
   apply Finset.eq_of_subset_of_card_le hsub
-  have hcardSix : ({0, 1, 2, 3, 4, 6} : Finset ℕ).card = 6 := by decide
+  have hcard6 : ({0, 1, 2, 3, 4, 6} : Finset ℕ).card = 6 := by decide
   omega
 
 end Classification

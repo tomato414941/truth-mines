@@ -33,10 +33,10 @@ open scoped BigOperators MatrixGroups
 abbrev ProjLine (F : Type*) := Option F
 
 /-- The general linear group `GL(2, F)`. -/
-abbrev GLTwo (F : Type*) [Field F] := Matrix.GeneralLinearGroup (Fin 2) F
+abbrev GL2 (F : Type*) [Field F] := Matrix.GeneralLinearGroup (Fin 2) F
 
 /-- The projective general linear group `PGL(2, F) = GL(2, F) / Z(GL(2, F))`. -/
-abbrev PGLTwo (F : Type*) [Field F] := Matrix.ProjGenLinGroup (Fin 2) F
+abbrev PGL2 (F : Type*) [Field F] := Matrix.ProjGenLinGroup (Fin 2) F
 
 /-- Base-`base` digitwise order: every base-`base` digit of `low` is at most that of `high`. -/
 def DigitLe (base low high : ℕ) : Prop :=
@@ -125,16 +125,16 @@ lemma vec_eq_scaleOfVec_smul_vecOfProj (vec : Fin 2 → F) :
     · simp
 
 /-- Natural Möbius action of `GL(2, F)` on `PG(1, F)`. -/
-noncomputable def mobiusAct (mat : GLTwo F) (pt : ProjLine F) : ProjLine F :=
+noncomputable def mobiusAct (mat : GL2 F) (pt : ProjLine F) : ProjLine F :=
   let img := mat.val.mulVec (vecOfProj pt)
   projOfVec (img 0) (img 1)
 
 /-- Cocycle factor satisfying
 `mat.val.mulVec (vecOfProj pt) = cocycleVal mat pt • vecOfProj (mobiusAct mat pt)`. -/
-noncomputable def cocycleVal (mat : GLTwo F) (pt : ProjLine F) : F :=
+noncomputable def cocycleVal (mat : GL2 F) (pt : ProjLine F) : F :=
   scaleOfVec (mat.val.mulVec (vecOfProj pt))
 
-lemma mulVec_vecOfProj_ne_zero (mat : GLTwo F) (pt : ProjLine F) :
+lemma mulVec_vecOfProj_ne_zero (mat : GL2 F) (pt : ProjLine F) :
     mat.val.mulVec (vecOfProj pt) ≠ 0 := by
   intro hzero
   have hinv := congr_arg (mat⁻¹.val.mulVec) hzero
@@ -142,23 +142,23 @@ lemma mulVec_vecOfProj_ne_zero (mat : GLTwo F) (pt : ProjLine F) :
     Matrix.one_mulVec, Matrix.mulVec_zero] at hinv
   exact vecOfProj_ne_zero pt hinv
 
-lemma cocycleVal_ne_zero (mat : GLTwo F) (pt : ProjLine F) : cocycleVal mat pt ≠ 0 :=
+lemma cocycleVal_ne_zero (mat : GL2 F) (pt : ProjLine F) : cocycleVal mat pt ≠ 0 :=
   scaleOfVec_ne_zero_of_ne_zero (mulVec_vecOfProj_ne_zero mat pt)
 
-lemma mulVec_vecOfProj_eq (mat : GLTwo F) (pt : ProjLine F) :
+lemma mulVec_vecOfProj_eq (mat : GL2 F) (pt : ProjLine F) :
     mat.val.mulVec (vecOfProj pt) = cocycleVal mat pt • vecOfProj (mobiusAct mat pt) :=
   vec_eq_scaleOfVec_smul_vecOfProj (mat.val.mulVec (vecOfProj pt))
 
 @[simp]
-lemma mobiusAct_one (pt : ProjLine F) : mobiusAct (1 : GLTwo F) pt = pt := by
+lemma mobiusAct_one (pt : ProjLine F) : mobiusAct (1 : GL2 F) pt = pt := by
   classical
   cases pt <;> simp [mobiusAct, vecOfProj, projOfVec]
 
 @[simp]
-lemma cocycleVal_one (pt : ProjLine F) : cocycleVal (1 : GLTwo F) pt = 1 := by
+lemma cocycleVal_one (pt : ProjLine F) : cocycleVal (1 : GL2 F) pt = 1 := by
   simp [cocycleVal]
 
-lemma mobiusAct_mul (matLeft matRight : GLTwo F) (pt : ProjLine F) :
+lemma mobiusAct_mul (matLeft matRight : GL2 F) (pt : ProjLine F) :
     mobiusAct (matLeft * matRight) pt = mobiusAct matLeft (mobiusAct matRight pt) := by
   conv_lhs => unfold mobiusAct
   rw [Units.val_mul, ← Matrix.mulVec_mulVec, mulVec_vecOfProj_eq matRight pt,
@@ -167,7 +167,7 @@ lemma mobiusAct_mul (matLeft matRight : GLTwo F) (pt : ProjLine F) :
     ((matLeft.val.mulVec (vecOfProj (mobiusAct matRight pt))) 0)
     ((matLeft.val.mulVec (vecOfProj (mobiusAct matRight pt))) 1)
 
-lemma cocycleVal_mul (matLeft matRight : GLTwo F) (pt : ProjLine F) :
+lemma cocycleVal_mul (matLeft matRight : GL2 F) (pt : ProjLine F) :
     cocycleVal (matLeft * matRight) pt =
       cocycleVal matRight pt * cocycleVal matLeft (mobiusAct matRight pt) := by
   conv_lhs => unfold cocycleVal
@@ -200,7 +200,7 @@ lemma cocycleVal_scalar (unit : Fˣ) (pt : ProjLine F) :
   rw [hmul, scaleOfVec_smul unit.ne_zero, scaleOfVec_vecOfProj, mul_one]
 
 /-- Möbius action of `GL(2, F)` as a group homomorphism into permutations of `PG(1, F)`. -/
-noncomputable def mobiusPermHom : GLTwo F →* Equiv.Perm (ProjLine F) where
+noncomputable def mobiusPermHom : GL2 F →* Equiv.Perm (ProjLine F) where
   toFun mat :=
     { toFun := mobiusAct mat
       invFun := mobiusAct mat⁻¹
@@ -210,33 +210,33 @@ noncomputable def mobiusPermHom : GLTwo F →* Equiv.Perm (ProjLine F) where
   map_mul' matLeft matRight := Equiv.ext fun pt => mobiusAct_mul matLeft matRight pt
 
 /-- Möbius action of `PGL(2, F)` as a group homomorphism into permutations of `PG(1, F)`. -/
-noncomputable def pglMobiusHom : PGLTwo F →* Equiv.Perm (ProjLine F) :=
+noncomputable def pglMobiusHom : PGL2 F →* Equiv.Perm (ProjLine F) :=
   Matrix.ProjGenLinGroup.lift mobiusPermHom <|
     MonoidHom.ext fun unit => Equiv.ext fun pt => mobiusAct_scalar unit pt
 
 /-- Natural Möbius action of `PGL(2, F)` on `PG(1, F)`. -/
-noncomputable def pglMobiusAct (elem : PGLTwo F) (pt : ProjLine F) : ProjLine F :=
+noncomputable def pglMobiusAct (elem : PGL2 F) (pt : ProjLine F) : ProjLine F :=
   pglMobiusHom elem pt
 
 @[simp]
-lemma pglMobiusAct_mk (mat : GLTwo F) (pt : ProjLine F) :
+lemma pglMobiusAct_mk (mat : GL2 F) (pt : ProjLine F) :
     pglMobiusAct (Matrix.ProjGenLinGroup.mk mat) pt = mobiusAct mat pt := rfl
 
 @[simp]
-lemma pglMobiusAct_one (pt : ProjLine F) : pglMobiusAct (1 : PGLTwo F) pt = pt := by
+lemma pglMobiusAct_one (pt : ProjLine F) : pglMobiusAct (1 : PGL2 F) pt = pt := by
   simp [pglMobiusAct]
 
-lemma pglMobiusAct_mul (elemLeft elemRight : PGLTwo F) (pt : ProjLine F) :
+lemma pglMobiusAct_mul (elemLeft elemRight : PGL2 F) (pt : ProjLine F) :
     pglMobiusAct (elemLeft * elemRight) pt = pglMobiusAct elemLeft (pglMobiusAct elemRight pt) := by
   simp [pglMobiusAct, map_mul]
 
 @[simp]
-lemma pglMobiusAct_inv_mul (elem : PGLTwo F) (pt : ProjLine F) :
+lemma pglMobiusAct_inv_mul (elem : PGL2 F) (pt : ProjLine F) :
     pglMobiusAct elem⁻¹ (pglMobiusAct elem pt) = pt := by
   rw [← pglMobiusAct_mul, inv_mul_cancel, pglMobiusAct_one]
 
 @[simp]
-lemma pglMobiusAct_mul_inv (elem : PGLTwo F) (pt : ProjLine F) :
+lemma pglMobiusAct_mul_inv (elem : PGL2 F) (pt : ProjLine F) :
     pglMobiusAct elem (pglMobiusAct elem⁻¹ pt) = pt := by
   rw [← pglMobiusAct_mul, mul_inv_cancel, pglMobiusAct_one]
 
@@ -247,7 +247,7 @@ section StandardGenerators
 variable {F : Type*} [Field F]
 
 /-- Diagonal matrix `[[alpha, 0], [0, 1]]` in `GL(2, F)`. -/
-def diagMat (alpha : Fˣ) : GLTwo F where
+def diagMat (alpha : Fˣ) : GL2 F where
   val := !![(alpha : F), 0; 0, 1]
   inv := !![((alpha⁻¹ : Fˣ) : F), 0; 0, 1]
   val_inv := by
@@ -258,7 +258,7 @@ def diagMat (alpha : Fˣ) : GLTwo F where
     fin_cases row <;> fin_cases col <;> simp [Matrix.mul_apply]
 
 /-- Upper-triangular translation matrix `[[1, shift], [0, 1]]` in `GL(2, F)`. -/
-def transMat (shift : F) : GLTwo F where
+def transMat (shift : F) : GL2 F where
   val := !![1, shift; 0, 1]
   inv := !![1, -shift; 0, 1]
   val_inv := by
@@ -269,7 +269,7 @@ def transMat (shift : F) : GLTwo F where
     fin_cases row <;> fin_cases col <;> simp [Matrix.mul_apply]
 
 /-- Involution matrix `[[0, 1], [1, 0]]` in `GL(2, F)`. -/
-def swapMat (F : Type*) [Field F] : GLTwo F where
+def swapMat (F : Type*) [Field F] : GL2 F where
   val := !![0, 1; 1, 0]
   inv := !![0, 1; 1, 0]
   val_inv := by
@@ -414,7 +414,7 @@ lemma cocycleVal_swapMat_some_ne_zero {elem : F} (hne : elem ≠ 0) :
   simp [cocycleVal, swapMat, vecOfProj, scaleOfVec, Matrix.mulVec, dotProduct, hne]
 
 /-- Standard element of `GL(2, F)` mapping `∞` to `pt`. -/
-def glToPoint : ProjLine F → GLTwo F
+def glToPoint : ProjLine F → GL2 F
   | none => 1
   | some elem => transMat elem * swapMat F
 
@@ -426,7 +426,7 @@ lemma mobiusAct_glToPoint_none (pt : ProjLine F) : mobiusAct (glToPoint pt) none
 
 /-- Bruhat decomposition: every element of `GL(2, F)` is generated by `scalar`, `diagMat`,
 `transMat`, and `swapMat`. -/
-lemma glTwo_bruhat (mat : GLTwo F) :
+lemma gl2_bruhat (mat : GL2 F) :
     ∃ (unit alpha : Fˣ) (shiftLeft shiftRight : F),
       mat = Matrix.GeneralLinearGroup.scalar (Fin 2) unit * diagMat alpha * transMat shiftLeft ∨
       mat = Matrix.GeneralLinearGroup.scalar (Fin 2) unit * transMat shiftLeft * diagMat alpha *
@@ -485,15 +485,15 @@ section ActionsAndMonomials
 /-- A monomial representation of `PGL(2, F)` on `ProjLine F → F` inducing its natural Möbius
 action on `PG(1, F)` (Section 7.2 of Baek–Kim). -/
 structure PglMonomialAction (F : Type*) [Field F] where
-  act : PGLTwo F →* ((ProjLine F → F) ≃ₗ[F] (ProjLine F → F))
-  monomial : ∀ (elem : PGLTwo F) (pt : ProjLine F),
+  act : PGL2 F →* ((ProjLine F → F) ≃ₗ[F] (ProjLine F → F))
+  monomial : ∀ (elem : PGL2 F) (pt : ProjLine F),
     ∃ scalar : Fˣ, ∀ vec : ProjLine F → F,
       act elem vec pt = (scalar : F) * vec (pglMobiusAct elem⁻¹ pt)
 
 /-- A linear code `code` is invariant under a `PGL(2, F)` monomial action `action`. -/
 def IsPglInvariant {F : Type*} [Field F] (action : PglMonomialAction F)
     (code : Submodule F (ProjLine F → F)) : Prop :=
-  ∀ (elem : PGLTwo F) {vec : ProjLine F → F}, vec ∈ code → action.act elem vec ∈ code
+  ∀ (elem : PGL2 F) {vec : ProjLine F → F}, vec ∈ code → action.act elem vec ∈ code
 
 /-- Canonical degree-`deg` evaluation of the monomial `t ^ exp` on `PG(1, F)`:
 evaluates to `t ^ exp` at `some t`, and to `1` at `∞` iff `exp = deg`. -/
@@ -502,17 +502,17 @@ def monomEval {F : Type*} [Field F] (deg exp : ℕ) : ProjLine F → F
   | some elem => elem ^ exp
 
 /-- Twisted degree-`deg`, determinant-weight-`detPow` action of `GL(2, F)` on `ProjLine F → F`. -/
-noncomputable def twistedFun {F : Type*} [Field F] (deg detPow : ℕ) (mat : GLTwo F)
+noncomputable def twistedFun {F : Type*} [Field F] (deg detPow : ℕ) (mat : GL2 F)
     (vec : ProjLine F → F) (pt : ProjLine F) : F :=
   ((mat.det : F) ^ detPow) * (cocycleVal mat⁻¹ pt) ^ deg * vec (mobiusAct mat⁻¹ pt)
 
 lemma twistedFun_one {F : Type*} [Field F] (deg detPow : ℕ) (vec : ProjLine F → F) :
-    twistedFun deg detPow (1 : GLTwo F) vec = vec := by
+    twistedFun deg detPow (1 : GL2 F) vec = vec := by
   ext pt
   simp [twistedFun]
 
 lemma twistedFun_mul {F : Type*} [Field F] (deg detPow : ℕ)
-    (matLeft matRight : GLTwo F) (vec : ProjLine F → F) :
+    (matLeft matRight : GL2 F) (vec : ProjLine F → F) :
     twistedFun deg detPow (matLeft * matRight) vec =
       twistedFun deg detPow matLeft (twistedFun deg detPow matRight vec) := by
   ext pt
@@ -521,7 +521,7 @@ lemma twistedFun_mul {F : Type*} [Field F] (deg detPow : ℕ)
   ring
 
 /-- The twisted `GL(2, F)` action as a linear equivalence of `ProjLine F → F`. -/
-noncomputable def twistedLinearEquiv {F : Type*} [Field F] (deg detPow : ℕ) (mat : GLTwo F) :
+noncomputable def twistedLinearEquiv {F : Type*} [Field F] (deg detPow : ℕ) (mat : GL2 F) :
     (ProjLine F → F) ≃ₗ[F] (ProjLine F → F) where
   toFun := twistedFun deg detPow mat
   invFun := twistedFun deg detPow mat⁻¹
@@ -539,7 +539,7 @@ noncomputable def twistedLinearEquiv {F : Type*} [Field F] (deg detPow : ℕ) (m
 
 /-- The twisted `GL(2, F)` action as a group homomorphism into `GL(ProjLine F → F)`. -/
 noncomputable def twistedActionHom {F : Type*} [Field F] (deg detPow : ℕ) :
-    GLTwo F →* ((ProjLine F → F) ≃ₗ[F] (ProjLine F → F)) where
+    GL2 F →* ((ProjLine F → F) ≃ₗ[F] (ProjLine F → F)) where
   toFun := twistedLinearEquiv deg detPow
   map_one' := by
     ext vec pt
@@ -597,7 +597,7 @@ noncomputable def canonicalPglAction {F : Type*} [Field F] [Fintype F]
         rfl
 
 /-- Canonical `[10, 6]` near-MDS `PGL(2, 9)`-invariant code over any field `F` (used for `|F| = 9`). -/
-def canonicalCodeNine (F : Type*) [Field F] : Submodule F (ProjLine F → F) :=
+def canonicalCode9 (F : Type*) [Field F] : Submodule F (ProjLine F → F) :=
   Submodule.span F
     ({monomEval 4 0, monomEval 4 1, monomEval 4 2,
       monomEval 4 3, monomEval 4 4, monomEval 4 6} : Set (ProjLine F → F))

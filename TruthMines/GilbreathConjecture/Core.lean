@@ -19,14 +19,14 @@ the sequence of primes `Nat.nth Nat.Prime`, and proves the foundational algebrai
     `a_j, ..., a_{j + i}`).
   - `gilbreathEntry_le_of_le` & `gilbreathEntry_mem_zero_d`: `{0, ..., D}` and `{0, d}` inheritance
     (Chase–Hunter–Tao Lemma 3.7).
-  - `gilbreathEntry_mod_two`: binomial parity formula
+  - `gilbreathEntry_mod_2`: binomial parity formula
     `a_{(i, j)} % 2 = (∑_{k=0}^i C(i, k) a_{j + k}) % 2` (Chase–Hunter–Tao Lemma 3.10).
-  - `isTwoSeparated_preimage_right` & `isTwoSeparated_preimage_left`: `2`-separated preimage
+  - `is2Separated_preimage_right` & `is2Separated_preimage_left`: `2`-separated preimage
     invariance under iterated absolute differences (Chase–Hunter–Tao Lemma 3.11).
   - `gilbreath_odd_seq_iff_normalized_gaps`: exact equivalence between `d_{(r, 0)} = 1` for
     strictly increasing odd sequences starting `(2, 3, 5, ...)` and `a_{(i, 0)} ∈ {0, 1}` for
     normalized gaps `a_k = (p_{k + 2} - p_{k + 1}) / 2 - 1` (Chase–Hunter–Tao §1.1).
-  - `odlyzko_zero_two_trap`: Odlyzko's 1993 `{0, 2}`-trap criterion certifying `M + 1` consecutive
+  - `odlyzko_0_2_trap`: Odlyzko's 1993 `{0, 2}`-trap criterion certifying `M + 1` consecutive
     rows of leading `1`s from a single row starting with `1` followed by `M` entries in `{0, 2}`.
 -/
 
@@ -62,7 +62,7 @@ theorem absDiff_le_max (x y : ℕ) : absDiff x y ≤ max x y := by
 theorem absDiff_le_of_le {x y D : ℕ} (hx : x ≤ D) (hy : y ≤ D) : absDiff x y ≤ D := by
   dsimp [absDiff]; omega
 
-theorem absDiff_mod_two (x y : ℕ) : absDiff x y % 2 = (x + y) % 2 := by
+theorem absDiff_mod_2 (x y : ℕ) : absDiff x y % 2 = (x + y) % 2 := by
   dsimp [absDiff]; omega
 
 theorem absDiff_mul_left (c x y : ℕ) : absDiff (c * x) (c * y) = c * absDiff x y := by
@@ -193,22 +193,22 @@ theorem choose_weighted_sum_succ (a : ℕ → ℕ) (i j : ℕ) :
 
 /-- Binomial parity formula for Gilbreath arrays (Chase–Hunter–Tao Lemma 3.10):
 `a_{(i, j)} ≡ ∑_{k=0}^i C(i, k) a_{j + k} (mod 2)`. -/
-theorem gilbreathEntry_mod_two (a : ℕ → ℕ) (i j : ℕ) :
+theorem gilbreathEntry_mod_2 (a : ℕ → ℕ) (i j : ℕ) :
     gilbreathEntry a i j % 2 =
       (∑ k ∈ Finset.range (i + 1), i.choose k * a (j + k)) % 2 := by
   induction i generalizing j with
   | zero => simp
   | succ i ih =>
-    rw [gilbreathEntry_succ, absDiff_mod_two, choose_weighted_sum_succ, Nat.add_mod,
+    rw [gilbreathEntry_succ, absDiff_mod_2, choose_weighted_sum_succ, Nat.add_mod,
         ih j, ih (j + 1), ← Nat.add_mod]
 
 /-- A set `A ⊆ ℕ` is `2`-separated (Chase–Hunter–Tao §1.2) if distinct elements of `A` differ by
 at least `2`, equivalently `A` contains no pair `m, m + 1` of consecutive integers. -/
-def IsTwoSeparated (A : Set ℕ) : Prop :=
+def Is2Separated (A : Set ℕ) : Prop :=
   ∀ x ∈ A, ∀ y ∈ A, x ≠ y → 2 ≤ absDiff x y
 
-theorem isTwoSeparated_iff_no_consecutive (A : Set ℕ) :
-    IsTwoSeparated A ↔ ∀ m : ℕ, ¬ (m ∈ A ∧ m + 1 ∈ A) := by
+theorem is2Separated_iff_no_consecutive (A : Set ℕ) :
+    Is2Separated A ↔ ∀ m : ℕ, ¬ (m ∈ A ∧ m + 1 ∈ A) := by
   constructor
   · intro h m ⟨hm, hm1⟩
     have hdiff := h m hm (m + 1) hm1 (by omega)
@@ -261,10 +261,10 @@ theorem gilbreathEntry_unit_step_left {a b : ℕ → ℕ} (i j : ℕ)
 
 /-- `2`-separated preimage invariance with respect to the rightmost input `a_{j + i}`
 (Chase–Hunter–Tao Lemma 3.11). -/
-theorem isTwoSeparated_preimage_right (a : ℕ → ℕ) (i j : ℕ) {A : Set ℕ}
-    (hA : IsTwoSeparated A) :
-    IsTwoSeparated {x : ℕ | gilbreathEntry (Function.update a (j + i) x) i j ∈ A} := by
-  rw [isTwoSeparated_iff_no_consecutive] at hA ⊢
+theorem is2Separated_preimage_right (a : ℕ → ℕ) (i j : ℕ) {A : Set ℕ}
+    (hA : Is2Separated A) :
+    Is2Separated {x : ℕ | gilbreathEntry (Function.update a (j + i) x) i j ∈ A} := by
+  rw [is2Separated_iff_no_consecutive] at hA ⊢
   intro m ⟨hm, hm1⟩
   have hunit :
       absDiff
@@ -284,10 +284,10 @@ theorem isTwoSeparated_preimage_right (a : ℕ → ℕ) (i j : ℕ) {A : Set ℕ
 
 /-- `2`-separated preimage invariance with respect to the leftmost input `a_j`
 (Chase–Hunter–Tao Lemma 3.11). -/
-theorem isTwoSeparated_preimage_left (a : ℕ → ℕ) (i j : ℕ) {A : Set ℕ}
-    (hA : IsTwoSeparated A) :
-    IsTwoSeparated {x : ℕ | gilbreathEntry (Function.update a j x) i j ∈ A} := by
-  rw [isTwoSeparated_iff_no_consecutive] at hA ⊢
+theorem is2Separated_preimage_left (a : ℕ → ℕ) (i j : ℕ) {A : Set ℕ}
+    (hA : Is2Separated A) :
+    Is2Separated {x : ℕ | gilbreathEntry (Function.update a j x) i j ∈ A} := by
+  rw [is2Separated_iff_no_consecutive] at hA ⊢
   intro m ⟨hm, hm1⟩
   have hunit :
       absDiff
@@ -387,7 +387,7 @@ theorem gilbreathEntry_add (a : ℕ → ℕ) (r m j : ℕ) :
 /-- **Odlyzko's `{0, 2}`-Trap Criterion** (*Math. Comp.* 61, 1993, 373–380): if row `r` of a
 Gilbreath array begins with `1` and its next `M` entries belong to `{0, 2}`, then all `M + 1`
 rows `r, r + 1, ..., r + M` begin with `1`. -/
-theorem odlyzko_zero_two_trap {a : ℕ → ℕ} {r M : ℕ}
+theorem odlyzko_0_2_trap {a : ℕ → ℕ} {r M : ℕ}
     (hhead : gilbreathEntry a r 0 = 1)
     (htail : ∀ j : ℕ, 1 ≤ j → j ≤ M → (gilbreathEntry a r j = 0 ∨ gilbreathEntry a r j = 2)) :
     ∀ k : ℕ, k ≤ M → gilbreathEntry a (r + k) 0 = 1 := by

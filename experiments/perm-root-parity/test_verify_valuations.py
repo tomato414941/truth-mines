@@ -32,7 +32,7 @@ class VerifyValuationsTest(unittest.TestCase):
         self.assertGreater(summary["checked_01"], 1000)
         self.assertGreater(summary["checked_general"], 1000)
 
-    def test_two_three_smooth_table_and_non_sufficiency_witnesses(self) -> None:
+    def test_2_3_smooth_table_and_non_sufficiency_witnesses(self) -> None:
         expected_c9 = {
             2: 28,
             4: 6832,

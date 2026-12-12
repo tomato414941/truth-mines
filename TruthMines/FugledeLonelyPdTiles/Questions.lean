@@ -32,13 +32,13 @@ This module registers five settled results and two open frontier questions:
    that improves Fan–Kiss's `(10800, 324000)` record by `180×` in both set cardinality and group
    order.
 2. **Negative settlement of Pullagurla's §5.2 real `60`-interval spectrality question**
-   (`PullagurlaRealSixtyIntervalSpectralQuestion`, refuted by
-   `pullagurlaRealSixtyIntervalSpectralQuestion_refuted`): `Ω_pull ⊂ ℝ` admits no orthogonal
+   (`PullagurlaReal60IntervalSpectralQuestion`, refuted by
+   `pullagurlaReal60IntervalSpectralQuestion_refuted`): `Ω_pull ⊂ ℝ` admits no orthogonal
    exponential basis `{x ↦ exp(2π i λ x) : λ ∈ Λ}` in `L²(Ω_pull)` over any real frequency set
    `Λ ⊆ ℝ` (`¬ IsRealUnitIntervalSpectral pullagurlaShiftedAnchors`).
 3. **Real `L²` non-spectrality for the canonical `[0, 1800)` `60`-interval union**
-   (`PullagurlaCanonicalSixtyIntervalSpectralQuestion`, refuted by
-   `pullagurlaCanonicalSixtyIntervalSpectralQuestion_refuted`).
+   (`PullagurlaCanonical60IntervalSpectralQuestion`, refuted by
+   `pullagurlaCanonical60IntervalSpectralQuestion_refuted`).
 4. **Exact prime-triple phase transition `r < p * q` on `ZMod (p² q² r²)`**
    (`PrimeTripleCommonPdComplementPhaseTransition`, proved by
    `primeTripleCommonPdComplementPhaseTransition_proved`): both with positive-definiteness and
@@ -48,7 +48,7 @@ This module registers five settled results and two open frontier questions:
    `infiniteBertrandLonelyPdTilesAndRecord_proved`).
 6. **Surviving open frontier questions**: the `1D` cyclic Fuglede conjecture
    (`CyclicFugledeConjectureQuestion`) and the existence of a cyclic lonely pd-tile in an ambient
-   group of order strictly below `1800` (`SubEighteenHundredLonelyPdTileExistenceQuestion`).
+   group of order strictly below `1800` (`Sub1800LonelyPdTileExistenceQuestion`).
 -/
 
 set_option autoImplicit false
@@ -76,12 +76,12 @@ Pullagurla to be a real positive-definite weak tile that does not tile `ℝ` by 
 orthogonal exponential basis in `L²(Ω_pull)` for some real frequency set `Λ ⊆ ℝ`? Settled in the
 negative (`¬ IsRealUnitIntervalSpectral pullagurlaShiftedAnchors`). -/
 @[open_question, search_keys "Pullagurla sixty-interval spectrality" "unit-interval union non-spectrality L^2" "1D unit-interval union exponential basis"]
-def PullagurlaRealSixtyIntervalSpectralQuestion : Prop :=
+def PullagurlaReal60IntervalSpectralQuestion : Prop :=
   IsRealUnitIntervalSpectral pullagurlaShiftedAnchors
 
-/-- Refutation of `PullagurlaRealSixtyIntervalSpectralQuestion`. -/
-theorem pullagurlaRealSixtyIntervalSpectralQuestion_refuted :
-    ¬ PullagurlaRealSixtyIntervalSpectralQuestion :=
+/-- Refutation of `PullagurlaReal60IntervalSpectralQuestion`. -/
+theorem pullagurlaReal60IntervalSpectralQuestion_refuted :
+    ¬ PullagurlaReal60IntervalSpectralQuestion :=
   not_isRealUnitIntervalSpectral_pullagurlaShifted
 
 /-- **Canonical `[0, 1800)` `60`-Interval Union Spectrality Question**:
@@ -89,12 +89,12 @@ Does the canonical `60`-interval union `Ω_can = ⋃_{a ∈ 2 A₁ ∪ (2 A₂ +
 admit an orthogonal exponential basis in `L²(Ω_can)` for some real frequency set `Λ ⊆ ℝ`? Settled
 in the negative (`¬ IsRealUnitIntervalSpectral pullagurlaCanonicalAnchors`). -/
 @[open_question, search_keys "canonical sixty-interval union spectrality" "1D sixty-interval union non-spectrality"]
-def PullagurlaCanonicalSixtyIntervalSpectralQuestion : Prop :=
+def PullagurlaCanonical60IntervalSpectralQuestion : Prop :=
   IsRealUnitIntervalSpectral pullagurlaCanonicalAnchors
 
-/-- Refutation of `PullagurlaCanonicalSixtyIntervalSpectralQuestion`. -/
-theorem pullagurlaCanonicalSixtyIntervalSpectralQuestion_refuted :
-    ¬ PullagurlaCanonicalSixtyIntervalSpectralQuestion :=
+/-- Refutation of `PullagurlaCanonical60IntervalSpectralQuestion`. -/
+theorem pullagurlaCanonical60IntervalSpectralQuestion_refuted :
+    ¬ PullagurlaCanonical60IntervalSpectralQuestion :=
   not_isRealUnitIntervalSpectral_pullagurlaCanonical
 
 /-- **Exact Prime-Triple Phase Transition (`r < p * q`) for Common Positive-Definite Weak
@@ -153,7 +153,7 @@ order `1 ≤ modulus < 1800`? By Fan–Kiss Theorem 1.2 (`arXiv:2612.15147`), ev
 sub-`1800` witness must have at least three distinct prime factors (e.g., orders divisible by
 `30` such as `180`, `300`, `360`, `450`, `600`, or `900`). -/
 @[open_question, search_keys "minimum order lonely pd-tile" "smallest cyclic group lonely positive-definite tile" "lonely pd-tile below 1800" "Fan Kiss pd-flat cyclic groups"]
-def SubEighteenHundredLonelyPdTileExistenceQuestion : Prop :=
+def Sub1800LonelyPdTileExistenceQuestion : Prop :=
   ∃ (modulus : ℕ) (_ : NeZero modulus) (tile : Finset (ZMod modulus)),
     modulus < 1800 ∧ IsLonelyPdTile modulus tile
 

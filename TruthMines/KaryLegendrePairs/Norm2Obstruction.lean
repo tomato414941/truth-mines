@@ -13,23 +13,23 @@ import TruthMines.KaryLegendrePairs.CyclotomicBalance
 This module formalizes:
 
 - **Odd and twice-odd norm-2 obstruction**: For odd `m > 0` satisfying
-  `-1 ∈ ⟨2⟩ ⊆ (ℤ / mℤ)ˣ` (`NegOneInTwoSubgroup m`), any `β ∈ ℤ[ζ_m]` with `2 ∣ β * star β`
-  in `ℤ[ζ_m]` satisfies `2 ∣ β` in `ℤ[ζ_m]` (`two_dvd_of_two_dvd_normSq_odd`). Consequently,
+  `-1 ∈ ⟨2⟩ ⊆ (ℤ / mℤ)ˣ` (`NegOneIn2Subgroup m`), any `β ∈ ℤ[ζ_m]` with `2 ∣ β * star β`
+  in `ℤ[ζ_m]` satisfies `2 ∣ β` in `ℤ[ζ_m]` (`cycloRing_2_dvd_of_2_dvd_normSq_odd`). Consequently,
   no element of `ℤ[ζ_m]` or `ℤ[ζ_{2m}] = ℤ[ζ_m]` has squared modulus `2`
-  (`no_norm_two_of_odd_negOneInTwoSubgroup`, `cycloRing_two_mul_odd_eq`,
-  `no_norm_two_of_two_mul_odd_negOneInTwoSubgroup`).
+  (`no_norm_2_of_odd_negOneIn2Subgroup`, `cycloRing_2_mul_odd_eq`,
+  `no_norm_2_of_2_mul_odd_negOneIn2Subgroup`).
 - **Divisible-by-4 classification**: For `k = 2^a * m` with `a ≥ 2`, `m > 0` odd, and
-  `NegOneInTwoSubgroup m`, every `β ∈ ℤ[ζ_k]` with `β * star β = 2` has the standard form
-  `β = (1 + I) * w` with `w ^ k = 1` (`norm_two_eq_one_add_I_mul_root_of_dvd_four`).
+  `NegOneIn2Subgroup m`, every `β ∈ ℤ[ζ_k]` with `β * star β = 2` has the standard form
+  `β = (1 + I) * w` with `w ^ k = 1` (`norm_2_eq_one_add_I_mul_root_of_dvd_4`).
 - **Prime-power reductions**: For any `p^e`-ary Legendre pair `(A, B)` of length `ℓ ≥ 2`
   with `p` an odd prime and `e ≥ 1`, `p ∣ ℓ + 1` (`odd_prime_pow_length_congr`) and both sequence
   sums are negatives of `p^e`-th roots of unity (`odd_prime_pow_seqSum_neg_root`). For any
   `2^a`-ary Legendre pair (`a ≥ 1`), odd `ℓ` forces both sequence sums to be `2^a`-th roots of
-  unity, while even `ℓ` forces `a ≥ 2` and `{α, β} = {0, (1 + I) * w}` (`two_pow_seqSum_cases`).
+  unity, while even `ℓ` forces `a ≥ 2` and `{α, β} = {0, (1 + I) * w}` (`seqSum_cases_of_pow_2`).
 - **Nonstandard norm-2 witnesses**: Whenever `7 ∣ k` or `15 ∣ k`, `ℤ[ζ_k]` contains an element
   of squared modulus `2` that is not of the form `(1 + I) * w` for any root of unity `w` of any
-  positive order (`exists_nonstandard_norm_two_of_seven_dvd`,
-  `exists_nonstandard_norm_two_of_fifteen_dvd`).
+  positive order (`exists_nonstandard_norm_2_of_7_dvd`,
+  `exists_nonstandard_norm_2_of_15_dvd`).
 -/
 
 set_option autoImplicit false
@@ -41,7 +41,7 @@ open Polynomial
 
 /-- Arithmetic condition `-1 ∈ ⟨2⟩ ⊆ (ℤ / mℤ)ˣ` (equivalently `∃ r, (2 : ZMod m) ^ r = -1`).
 Note that for `m = 1`, `r = 0` witnesses this because `1 = -1` in `ZMod 1`. -/
-def NegOneInTwoSubgroup (m : ℕ) : Prop :=
+def NegOneIn2Subgroup (m : ℕ) : Prop :=
   ∃ r : ℕ, (2 : ZMod m) ^ r = -1
 
 /-! ## Shared elementary root-of-unity, cyclotomic, and integrality helpers -/
@@ -166,12 +166,12 @@ private lemma poly_sq_zmod2 (f : Polynomial (ZMod 2)) :
     f ^ 2 = f.comp (X ^ 2) := by
   induction f using Polynomial.induction_on' with
   | add p q ihp ihq =>
-    have htwo : (2 : Polynomial (ZMod 2)) = 0 := by
+    have hChar2 : (2 : Polynomial (ZMod 2)) = 0 := by
       rw [← map_ofNat Polynomial.C, show (2 : ZMod 2) = 0 from rfl, map_zero]
     have hsq : (p + q) ^ 2 = p ^ 2 + q ^ 2 := by
       calc
         (p + q) ^ 2 = p ^ 2 + 2 * (p * q) + q ^ 2 := by ring
-        _ = p ^ 2 + 0 * (p * q) + q ^ 2 := by rw [htwo]
+        _ = p ^ 2 + 0 * (p * q) + q ^ 2 := by rw [hChar2]
         _ = p ^ 2 + q ^ 2 := by ring
     rw [hsq, Polynomial.add_comp, ihp, ihq]
   | monomial n a =>
@@ -182,7 +182,7 @@ private lemma poly_sq_zmod2 (f : Polynomial (ZMod 2)) :
         Polynomial.mul_comp, Polynomial.C_comp, Polynomial.pow_comp, Polynomial.X_comp,
         ← pow_mul, ← pow_mul, mul_comm n 2]
 
-private lemma poly_pow_two_pow_zmod2 (f : Polynomial (ZMod 2)) (r : ℕ) :
+private lemma poly_pow_2_pow_zmod2 (f : Polynomial (ZMod 2)) (r : ℕ) :
     f ^ (2 ^ r) = f.comp (X ^ (2 ^ r)) := by
   induction r with
   | zero =>
@@ -242,7 +242,7 @@ private lemma exists_lift_poly_zmod2 (H₂ : Polynomial (ZMod 2)) :
   · rw [not_not.mp hi]
     simp
 
-private lemma exists_two_mul_of_map_zmod2_eq_zero {R : Polynomial ℤ}
+private lemma exists_2_mul_of_map_zmod2_eq_zero {R : Polynomial ℤ}
     (hR : R.map (Int.castRingHom (ZMod 2)) = 0) :
     ∃ S : Polynomial ℤ, R = 2 * S := by
   have h2dvd : ∀ i : ℕ, (2 : ℤ) ∣ R.coeff i := by
@@ -265,8 +265,8 @@ private lemma exists_two_mul_of_map_zmod2_eq_zero {R : Polynomial ℤ}
 
 /-- Elementary Frobenius mod-`2` descent in `ℤ[ζ_m]` for odd `m > 0` with `-1 ∈ ⟨2⟩ (mod m)`:
 if `2 ∣ β * star β` in `ℤ[ζ_m]`, then `2 ∣ β` in `ℤ[ζ_m]`. -/
-theorem two_dvd_of_two_dvd_normSq_odd {m : ℕ} (hm : 0 < m) (hodd : Odd m)
-    (hneg : NegOneInTwoSubgroup m) {β : ℂ} (hβ : β ∈ cycloRing m)
+theorem cycloRing_2_dvd_of_2_dvd_normSq_odd {m : ℕ} (hm : 0 < m) (hodd : Odd m)
+    (hneg : NegOneIn2Subgroup m) {β : ℂ} (hβ : β ∈ cycloRing m)
     (h2 : ∃ η ∈ cycloRing m, β * star β = 2 * η) :
     ∃ δ ∈ cycloRing m, β = 2 * δ := by
   rcases h2 with ⟨η, hη, hβη⟩
@@ -299,7 +299,7 @@ theorem two_dvd_of_two_dvd_normSq_odd {m : ℕ} (hm : 0 < m) (hodd : Odd m)
   let P₂ : Polynomial (ZMod 2) := P.map φ
   have hQ₂ : Q.map φ = P₂ ^ (2 ^ r) := by
     dsimp [Q, P₂]
-    rw [Polynomial.map_comp, Polynomial.map_pow, Polynomial.map_X, poly_pow_two_pow_zmod2 (P.map φ) r]
+    rw [Polynomial.map_comp, Polynomial.map_pow, Polynomial.map_X, poly_pow_2_pow_zmod2 (P.map φ) r]
   have hmap_dvd : Polynomial.cyclotomic m (ZMod 2) ∣ P₂ ^ (2 ^ r + 1) := by
     rcases hdvdℤ with ⟨T, hT⟩
     have hT2 := congrArg (Polynomial.map φ) hT
@@ -317,7 +317,7 @@ theorem two_dvd_of_two_dvd_normSq_odd {m : ℕ} (hm : 0 < m) (hodd : Odd m)
   have hR_map : R.map φ = 0 := by
     dsimp [R]
     rw [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_cyclotomic, hH, ← hH₂, sub_self]
-  rcases exists_two_mul_of_map_zmod2_eq_zero hR_map with ⟨S, hS⟩
+  rcases exists_2_mul_of_map_zmod2_eq_zero hR_map with ⟨S, hS⟩
   have hcyc_zero : Polynomial.aeval (primRoot m) (Polynomial.cyclotomic m ℤ) = 0 := by
     rw [← minpoly_int_primRoot hm]
     exact minpoly.aeval ℤ (primRoot m)
@@ -331,12 +331,12 @@ theorem two_dvd_of_two_dvd_normSq_odd {m : ℕ} (hm : 0 < m) (hodd : Odd m)
     _ = 2 * Polynomial.aeval (primRoot m) S := by rw [map_mul, map_ofNat]
 
 /-- For odd `m > 0` with `-1 ∈ ⟨2⟩ (mod m)`, no element of `ℤ[ζ_m]` has squared modulus `2`. -/
-theorem no_norm_two_of_odd_negOneInTwoSubgroup {m : ℕ} (hm : 0 < m) (hodd : Odd m)
-    (hneg : NegOneInTwoSubgroup m) {β : ℂ} (hβ : β ∈ cycloRing m) :
+theorem no_norm_2_of_odd_negOneIn2Subgroup {m : ℕ} (hm : 0 < m) (hodd : Odd m)
+    (hneg : NegOneIn2Subgroup m) {β : ℂ} (hβ : β ∈ cycloRing m) :
     β * star β ≠ 2 := by
   intro hnorm
   have h2 : ∃ η ∈ cycloRing m, β * star β = 2 * η := ⟨1, one_mem _, by rw [mul_one]; exact hnorm⟩
-  rcases two_dvd_of_two_dvd_normSq_odd hm hodd hneg hβ h2 with ⟨δ, hδ, rfl⟩
+  rcases cycloRing_2_dvd_of_2_dvd_normSq_odd hm hodd hneg hβ h2 with ⟨δ, hδ, rfl⟩
   have hhalf : δ * star δ = ((1 / 2 : ℚ) : ℂ) := by
     have h4 : 4 * (δ * star δ) = 2 := by
       have h' : (2 * δ) * star (2 * δ) = 2 := hnorm
@@ -357,7 +357,7 @@ theorem no_norm_two_of_odd_negOneInTwoSubgroup {m : ℕ} (hm : 0 < m) (hodd : Od
   omega
 
 /-- For odd `m > 0`, `ℤ[ζ_{2m}] = ℤ[ζ_m]`. -/
-theorem cycloRing_two_mul_odd_eq {m : ℕ} (hm : 0 < m) (hodd : Odd m) :
+theorem cycloRing_2_mul_odd_eq {m : ℕ} (hm : 0 < m) (hodd : Odd m) :
     cycloRing (2 * m) = cycloRing m := by
   apply le_antisymm
   · refine Algebra.adjoin_le ?_
@@ -387,11 +387,11 @@ theorem cycloRing_two_mul_odd_eq {m : ℕ} (hm : 0 < m) (hodd : Odd m) :
   · exact cycloRing_le_of_dvd hm (by omega) ⟨2, by ring⟩
 
 /-- For odd `m > 0` with `-1 ∈ ⟨2⟩ (mod m)`, no element of `ℤ[ζ_{2m}]` has squared modulus `2`. -/
-theorem no_norm_two_of_two_mul_odd_negOneInTwoSubgroup {m : ℕ} (hm : 0 < m) (hodd : Odd m)
-    (hneg : NegOneInTwoSubgroup m) {β : ℂ} (hβ : β ∈ cycloRing (2 * m)) :
+theorem no_norm_2_of_2_mul_odd_negOneIn2Subgroup {m : ℕ} (hm : 0 < m) (hodd : Odd m)
+    (hneg : NegOneIn2Subgroup m) {β : ℂ} (hβ : β ∈ cycloRing (2 * m)) :
     β * star β ≠ 2 := by
-  rw [cycloRing_two_mul_odd_eq hm hodd] at hβ
-  exact no_norm_two_of_odd_negOneInTwoSubgroup hm hodd hneg hβ
+  rw [cycloRing_2_mul_odd_eq hm hodd] at hβ
+  exact no_norm_2_of_odd_negOneIn2Subgroup hm hodd hneg hβ
 
 /-! ## Elementary Frobenius mod-`(1 - ζ_{2^a})` theorem for `4 ∣ k` -/
 
@@ -485,7 +485,7 @@ private lemma isCycloUnit_prod {ι : Type*} {k : ℕ} (S : Finset ι) (f : ι �
     exact isCycloUnit_mul (hf a (Finset.mem_insert_self a s))
       (ih fun i hi => hf i (Finset.mem_insert_of_mem hi))
 
-private lemma primRoot_two_pow_half {a : ℕ} (ha : 1 ≤ a) :
+private lemma primRoot_2_pow_half {a : ℕ} (ha : 1 ≤ a) :
     primRoot (2 ^ a) ^ (2 ^ (a - 1)) = -1 := by
   unfold primRoot
   rw [← Complex.exp_nat_mul]
@@ -502,7 +502,7 @@ private lemma primRoot_two_pow_half {a : ℕ} (ha : 1 ≤ a) :
     exact h2aC
   rw [harg, Complex.exp_pi_mul_I]
 
-private lemma primRoot_two_pow_quarter {a : ℕ} (ha : 2 ≤ a) :
+private lemma primRoot_2_pow_quarter {a : ℕ} (ha : 2 ≤ a) :
     primRoot (2 ^ a) ^ (2 ^ (a - 2)) = Complex.I := by
   unfold primRoot
   rw [← Complex.exp_nat_mul]
@@ -516,7 +516,7 @@ private lemma primRoot_two_pow_quarter {a : ℕ} (ha : 2 ≤ a) :
   rw [harg, Complex.exp_mul_I]
   simp
 
-private lemma one_sub_primRoot_two_pow_odd_factor {a m j : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
+private lemma one_sub_primRoot_2_pow_odd_factor {a m j : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
     (hj : Odd j) :
     ∃ u : ℂ, IsCycloUnit (2 ^ a * m) u ∧
       1 - primRoot (2 ^ a) ^ j = (1 - primRoot (2 ^ a)) * u := by
@@ -546,7 +546,7 @@ private lemma one_sub_primRoot_two_pow_odd_factor {a m j : ℕ} (ha : 2 ≤ a) (
   have hπ_ne : 1 - primRoot (2 ^ a) ≠ 0 := by
     intro h0
     have h1eq : primRoot (2 ^ a) = 1 := (sub_eq_zero.mp h0).symm
-    have hhalf := primRoot_two_pow_half (by omega : 1 ≤ a)
+    have hhalf := primRoot_2_pow_half (by omega : 1 ≤ a)
     rw [h1eq, one_pow] at hhalf
     norm_num at hhalf
   have huv : u * v = 1 := by
@@ -598,7 +598,7 @@ private lemma two_eq_pi_pow_mul_unit {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m) :
               congr 1
               ring
         _ = (ζ2 ^ (2 ^ a)) ^ s * ζ2 ^ d := by rw [pow_add, pow_mul, h2d]
-        _ = 1 ^ s * (-1) := by rw [hprim.pow_eq_one, primRoot_two_pow_half (by omega : 1 ≤ a)]
+        _ = 1 ^ s * (-1) := by rw [hprim.pow_eq_one, primRoot_2_pow_half (by omega : 1 ≤ a)]
         _ = -1 := by ring
     rw [hpow]
     ring
@@ -611,7 +611,7 @@ private lemma two_eq_pi_pow_mul_unit {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m) :
       one_pow] at h
     simpa [one_add_one_eq_two] using h
   choose u hu_unit hu_eq using fun s : ℕ =>
-    one_sub_primRoot_two_pow_odd_factor ha hm (⟨s, rfl⟩ : Odd (2 * s + 1))
+    one_sub_primRoot_2_pow_odd_factor ha hm (⟨s, rfl⟩ : Odd (2 * s + 1))
   refine ⟨∏ s ∈ Finset.range d, u s, isCycloUnit_prod _ _ fun s _ => hu_unit s, ?_⟩
   rw [heval]
   calc
@@ -667,7 +667,7 @@ private lemma one_add_I_eq_pi_pow_mul_unit {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < 
               congr 1
               ring
         _ = (ζ2 ^ (2 ^ a)) ^ s * ζ2 ^ d' := by rw [pow_add, pow_mul, h4d']
-        _ = 1 ^ s * Complex.I := by rw [hprim.pow_eq_one, primRoot_two_pow_quarter ha]
+        _ = 1 ^ s * Complex.I := by rw [hprim.pow_eq_one, primRoot_2_pow_quarter ha]
         _ = Complex.I := by ring
     rw [hpow, sub_self]
   have hPQ : P = Q := monic_eq_of_dvd_of_natDegree_eq hP_monic hQ_monic
@@ -678,9 +678,9 @@ private lemma one_add_I_eq_pi_pow_mul_unit {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < 
       Polynomial.eval_C, Polynomial.eval_prod, one_pow] at h
     exact h
   choose u hu_unit hu_eq using fun s : ℕ =>
-    one_sub_primRoot_two_pow_odd_factor ha hm (⟨2 * s, by ring⟩ : Odd (4 * s + 1))
+    one_sub_primRoot_2_pow_odd_factor ha hm (⟨2 * s, by ring⟩ : Odd (4 * s + 1))
   have hI_mem : Complex.I ∈ cycloRing k := by
-    rw [← primRoot_two_pow_quarter ha]
+    rw [← primRoot_2_pow_quarter ha]
     exact pow_mem (cycloRing_le_of_dvd h2a_pos hk (dvd_mul_right (2 ^ a) m)
       (primRoot_mem_cycloRing (2 ^ a))) d'
   have hI_unit : IsCycloUnit k Complex.I :=
@@ -771,7 +771,7 @@ private lemma exists_cycloRing_basis_expansion {a m : ℕ} (ha : 1 ≤ a) (hm : 
         calc
           ζ2 ^ n = ζ2 ^ (d * (n / d) + n % d) := by rw [Nat.div_add_mod]
           _ = (ζ2 ^ d) ^ (n / d) * ζ2 ^ (n % d) := by rw [pow_add, pow_mul]
-          _ = (-1 : ℂ) ^ (n / d) * ζ2 ^ (n % d) := by rw [primRoot_two_pow_half ha]
+          _ = (-1 : ℂ) ^ (n / d) * ζ2 ^ (n % d) := by rw [primRoot_2_pow_half ha]
       rw [hpow]
       simp only [ite_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte, idx]
       ring
@@ -808,7 +808,7 @@ private lemma exists_cycloRing_basis_expansion {a m : ℕ} (ha : 1 ≤ a) (hm : 
         hterm (mul_mem (hcx i) (hcz j)) ((i : ℕ) + (j : ℕ))
   exact hmem y hy
 
-private lemma linearIndependent_primRoot_two_pow_over_cycloField {a m : ℕ} (ha : 1 ≤ a)
+private lemma linearIndependent_primRoot_2_pow_over_cycloField {a m : ℕ} (ha : 1 ≤ a)
     (hm : 0 < m) (hodd : Odd m) {c : Fin (2 ^ (a - 1)) → ℂ}
     (hc : ∀ j, c j ∈ cycloField m)
     (hsum : ∑ j : Fin (2 ^ (a - 1)), c j * primRoot (2 ^ a) ^ (j : ℕ) = 0) :
@@ -871,7 +871,7 @@ private lemma linearIndependent_primRoot_two_pow_over_cycloField {a m : ℕ} (ha
         calc
           ζ2 ^ n = ζ2 ^ (d * (n / d) + n % d) := by rw [Nat.div_add_mod]
           _ = (ζ2 ^ d) ^ (n / d) * ζ2 ^ (n % d) := by rw [pow_add, pow_mul]
-          _ = (-1 : ℂ) ^ (n / d) * ζ2 ^ (n % d) := by rw [primRoot_two_pow_half ha]
+          _ = (-1 : ℂ) ^ (n / d) * ζ2 ^ (n % d) := by rw [primRoot_2_pow_half ha]
       have hcoeff_mem : c * (-1 : ℂ) ^ (n / d) ∈ cycloField m :=
         mul_mem hc (pow_mem (neg_mem (one_mem _)) _)
       have hmemk : c * ζ2 ^ n ∈ cycloField k := mul_mem (hle hc) (pow_mem hζ2_mem n)
@@ -1032,7 +1032,7 @@ private lemma two_dvd_of_pi_dvd_cycloRing_odd {a m : ℕ} (ha : 2 ≤ a) (hm : 0
           ← Finset.add_sum_erase _ _ (Finset.mem_univ idxLast)]
       have hlast : c idxLast * ζ2 ^ (idxLast.1 + 1) = -c idxLast := by
         have hidx : idxLast.1 + 1 = d := Nat.sub_add_cancel hd_pos
-        rw [hidx, primRoot_two_pow_half (by omega : 1 ≤ a)]
+        rw [hidx, primRoot_2_pow_half (by omega : 1 ≤ a)]
         ring
       rw [hlast]
       ring
@@ -1058,7 +1058,7 @@ private lemma two_dvd_of_pi_dvd_cycloRing_odd {a m : ℕ} (ha : 2 ≤ a) (hm : 0
         (∑ j : Fin d, c j * ζ2 ^ (j : ℕ)) - ζ2 * (∑ j : Fin d, c j * ζ2 ^ (j : ℕ)) := by ring
     linear_combination hsum_c + hmul_sum - h1 - hxy
   have hcoeff_zero : ∀ j : Fin d, coeff j = 0 :=
-    linearIndependent_primRoot_two_pow_over_cycloField (by omega : 1 ≤ a) hm hodd
+    linearIndependent_primRoot_2_pow_over_cycloField (by omega : 1 ≤ a) hm hodd
       hcoeff_mem hsum_zero
   have hconst : ∀ n (hn : n < d), c ⟨n, hn⟩ = c idx0 := by
     intro n
@@ -1078,7 +1078,7 @@ private lemma two_dvd_of_pi_dvd_cycloRing_odd {a m : ℕ} (ha : 2 ≤ a) (hm : 0
   linear_combination -h0_eq + hlast_eq
 
 private lemma pi_dvd_of_pi_dvd_normSq {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
-    (hodd : Odd m) (hneg : NegOneInTwoSubgroup m) {γ : ℂ} (hγ : γ ∈ cycloRing (2 ^ a * m))
+    (hodd : Odd m) (hneg : NegOneIn2Subgroup m) {γ : ℂ} (hγ : γ ∈ cycloRing (2 ^ a * m))
     (hpi : ∃ η ∈ cycloRing (2 ^ a * m), γ * star γ = (1 - primRoot (2 ^ a)) * η) :
     ∃ γ' ∈ cycloRing (2 ^ a * m), γ = (1 - primRoot (2 ^ a)) * γ' := by
   let k := 2 ^ a * m
@@ -1133,7 +1133,7 @@ private lemma pi_dvd_of_pi_dvd_normSq {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
   have h2_γ₀ : ∃ μ ∈ cycloRing m, γ₀ * star γ₀ = 2 * μ :=
     two_dvd_of_pi_dvd_cycloRing_odd ha hm hodd
       (mul_mem hγ₀_mem (star_mem_cycloRing hm hγ₀_mem)) hpi_γ₀
-  rcases two_dvd_of_two_dvd_normSq_odd hm hodd hneg hγ₀_mem h2_γ₀ with ⟨δ, hδ, hγ₀_eq⟩
+  rcases cycloRing_2_dvd_of_2_dvd_normSq_odd hm hodd hneg hγ₀_mem h2_γ₀ with ⟨δ, hδ, hγ₀_eq⟩
   rcases two_eq_pi_pow_mul_unit ha hm with ⟨u2, hu2_unit, h2_eq⟩
   have hd_pos : 1 ≤ d := Nat.one_le_pow _ _ (by norm_num)
   have h2_pi : (2 : ℂ) = π * (π ^ (d - 1) * u2) := by
@@ -1149,8 +1149,8 @@ private lemma pi_dvd_of_pi_dvd_normSq {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
 
 /-- For `k = 2^a * m` with `a ≥ 2`, `m > 0` odd, and `-1 ∈ ⟨2⟩ (mod m)`, every element
 `β ∈ ℤ[ζ_k]` with `β * star β = 2` has the standard form `β = (1 + I) * w` with `w ^ k = 1`. -/
-theorem norm_two_eq_one_add_I_mul_root_of_dvd_four {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
-    (hodd : Odd m) (hneg : NegOneInTwoSubgroup m) {β : ℂ} (hβ : β ∈ cycloRing (2 ^ a * m))
+theorem norm_2_eq_one_add_I_mul_root_of_dvd_4 {a m : ℕ} (ha : 2 ≤ a) (hm : 0 < m)
+    (hodd : Odd m) (hneg : NegOneIn2Subgroup m) {β : ℂ} (hβ : β ∈ cycloRing (2 ^ a * m))
     (hnorm : β * star β = 2) :
     ∃ w : ℂ, w ^ (2 ^ a * m) = 1 ∧ β = (1 + Complex.I) * w := by
   let k := 2 ^ a * m
@@ -1171,7 +1171,7 @@ theorem norm_two_eq_one_add_I_mul_root_of_dvd_four {a m : ℕ} (ha : 2 ≤ a) (h
   have hπ_ne : π ≠ 0 := by
     intro h0
     have h1 : ζ2 = 1 := (sub_eq_zero.mp h0).symm
-    have hhalf : ζ2 ^ d = -1 := primRoot_two_pow_half (by omega : 1 ≤ a)
+    have hhalf : ζ2 ^ d = -1 := primRoot_2_pow_half (by omega : 1 ≤ a)
     rw [h1, one_pow] at hhalf
     norm_num at hhalf
   have hstar_π : star π = (-star ζ2) * π := by
@@ -1482,7 +1482,7 @@ theorem odd_prime_pow_seqSum_neg_root {p e ℓ : ℕ} [NeZero ℓ] (hp : Nat.Pri
 /-- Dichotomy for `(2 ^ a)`-ary Legendre pairs (`a ≥ 1`): odd length forces both sequence sums to
 be `(2 ^ a)`-th roots of unity, while even length forces `a ≥ 2` and one sum to be `0` and the
 other to be `(1 + I) * w` with `w ^ (2 ^ a) = 1`. -/
-theorem two_pow_seqSum_cases {a ℓ : ℕ} [NeZero ℓ] (ha : 1 ≤ a) {A B : ZMod ℓ → ℂ}
+theorem seqSum_cases_of_pow_2 {a ℓ : ℕ} [NeZero ℓ] (ha : 1 ≤ a) {A B : ZMod ℓ → ℂ}
     (hLP : IsKaryLegendrePair (2 ^ a) A B) :
     (Odd ℓ → seqSum A ^ (2 ^ a) = 1 ∧ seqSum B ^ (2 ^ a) = 1) ∧
     (Even ℓ → 2 ≤ a ∧
@@ -1540,36 +1540,36 @@ theorem two_pow_seqSum_cases {a ℓ : ℕ} [NeZero ℓ] (ha : 1 ≤ a) {A B : ZM
       · exact Or.inl h02
       · exact absurd hA1 hA_not1
       · exact Or.inr ⟨hB0, hA2⟩
-    have hneg1 : NegOneInTwoSubgroup 1 := ⟨0, Subsingleton.elim _ _⟩
+    have hneg1 : NegOneIn2Subgroup 1 := ⟨0, Subsingleton.elim _ _⟩
     have ha2 : 2 ≤ a := by
       by_contra hlt
       have ha1 : a = 1 := by omega
       subst ha1
       rcases hcases with ⟨_, hB2⟩ | ⟨_, hA2⟩
-      · exact no_norm_two_of_two_mul_odd_negOneInTwoSubgroup (by norm_num : 0 < 1) odd_one hneg1
+      · exact no_norm_2_of_2_mul_odd_negOneIn2Subgroup (by norm_num : 0 < 1) odd_one hneg1
           (by simpa using seqSum_mem_cycloRing hn hLP.2.1) hB2
-      · exact no_norm_two_of_two_mul_odd_negOneInTwoSubgroup (by norm_num : 0 < 1) odd_one hneg1
+      · exact no_norm_2_of_2_mul_odd_negOneIn2Subgroup (by norm_num : 0 < 1) odd_one hneg1
           (by simpa using seqSum_mem_cycloRing hn hLP.1) hA2
     refine ⟨ha2, ?_⟩
     rcases hcases with ⟨hA0, hB2⟩ | ⟨hB0, hA2⟩
     · left
       have hB_mem : seqSum B ∈ cycloRing (2 ^ a * 1) := by
         simpa using seqSum_mem_cycloRing hn hLP.2.1
-      rcases norm_two_eq_one_add_I_mul_root_of_dvd_four ha2 (by norm_num : 0 < 1) odd_one hneg1
+      rcases norm_2_eq_one_add_I_mul_root_of_dvd_4 ha2 (by norm_num : 0 < 1) odd_one hneg1
         hB_mem hB2 with ⟨w, hw, hBw⟩
       exact ⟨hA0, w, by simpa using hw, hBw⟩
     · right
       have hA_mem : seqSum A ∈ cycloRing (2 ^ a * 1) := by
         simpa using seqSum_mem_cycloRing hn hLP.1
-      rcases norm_two_eq_one_add_I_mul_root_of_dvd_four ha2 (by norm_num : 0 < 1) odd_one hneg1
+      rcases norm_2_eq_one_add_I_mul_root_of_dvd_4 ha2 (by norm_num : 0 < 1) odd_one hneg1
         hA_mem hA2 with ⟨w, hw, hAw⟩
       exact ⟨hB0, w, by simpa using hw, hAw⟩
 
 /-! ## Nonstandard norm-`2` witnesses at `7 ∣ k` and `15 ∣ k` -/
 
-private lemma not_eq_one_add_I_mul_root_of_fourth_pow_sum {β : ℂ}
+private lemma not_eq_one_add_I_mul_root_of_pow_4_sum {β : ℂ}
     {q : ℚ} (hq_not_int : ¬ ∃ n : ℤ, (n : ℚ) = q)
-    (hfourth : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * q : ℂ)) :
+    (hPow4Sum : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * q : ℂ)) :
     ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w := by
   intro n w hn hw hβw
   have h1I4 : (1 + Complex.I) ^ 4 = (-4 : ℂ) := by
@@ -1593,7 +1593,7 @@ private lemma not_eq_one_add_I_mul_root_of_fourth_pow_sum {β : ℂ}
                 rw [mul_pow, star_mul, mul_pow]
                 ring
         _ = β ^ 4 + star β ^ 4 := by rw [← hβw]
-        _ = (-4 : ℂ) * (q : ℂ) := by simpa using hfourth
+        _ = (-4 : ℂ) * (q : ℂ) := by simpa using hPow4Sum
     exact mul_left_cancel₀ (by norm_num : (-4 : ℂ) ≠ 0) h
   have hw4_mem : w ^ 4 ∈ cycloRing n :=
     pow_mem (pow_eq_one_mem_cycloRing hn hw) 4
@@ -1607,7 +1607,7 @@ private lemma not_eq_one_add_I_mul_root_of_fourth_pow_sum {β : ℂ}
 /-- Nonstandard norm-`2` witness for `7 ∣ k`: `β = ζ_7 + ζ_7^2 + ζ_7^4 ∈ ℤ[ζ_k]` has
 `β * star β = 2` and is not of the form `(1 + I) * w` for any root of unity `w` of any positive
 order `n`. -/
-theorem exists_nonstandard_norm_two_of_seven_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 ∣ k) :
+theorem exists_nonstandard_norm_2_of_7_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 ∣ k) :
     ∃ β ∈ cycloRing k, β * star β = 2 ∧
       ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w := by
   let ζ := primRoot 7
@@ -1646,14 +1646,14 @@ theorem exists_nonstandard_norm_two_of_seven_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 
     rw [hstar_β]
     dsimp [β]
     linear_combination (ζ ^ 3 + ζ ^ 2 + ζ + 3) * hζ7 + hsum7
-  have hfourth : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * (-1 / 4 : ℚ) : ℂ) := by
+  have hPow4Sum : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * (-1 / 4 : ℚ) : ℂ) := by
     have hsq : β ^ 2 + star β ^ 2 = -3 := by
       linear_combination (β + star β - 1) * hadd - 2 * hnorm
     have h4 : β ^ 4 + star β ^ 4 = 1 := by
       linear_combination (β ^ 2 + star β ^ 2 - 3) * hsq - 2 * (β * star β + 2) * hnorm
     rw [h4]
     norm_num
-  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_fourth_pow_sum ?_ hfourth⟩
+  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_pow_4_sum ?_ hPow4Sum⟩
   rintro ⟨n, hn⟩
   have h4n : (4 * n : ℤ) = -1 := by
     have hq : ((4 * n : ℤ) : ℚ) = -1 := by
@@ -1665,7 +1665,7 @@ theorem exists_nonstandard_norm_two_of_seven_dvd {k : ℕ} (hk : 0 < k) (h7 : 7 
 /-- Nonstandard norm-`2` witness for `15 ∣ k`: `β = 1 + ζ_3^2 + ζ_5^2 + ζ_5^3 ∈ ℤ[ζ_k]` has
 `β * star β = 2` and is not of the form `(1 + I) * w` for any root of unity `w` of any positive
 order `n`. -/
-theorem exists_nonstandard_norm_two_of_fifteen_dvd {k : ℕ} (hk : 0 < k) (h15 : 15 ∣ k) :
+theorem exists_nonstandard_norm_2_of_15_dvd {k : ℕ} (hk : 0 < k) (h15 : 15 ∣ k) :
     ∃ β ∈ cycloRing k, β * star β = 2 ∧
       ∀ (n : ℕ) (w : ℂ), 0 < n → w ^ n = 1 → β ≠ (1 + Complex.I) * w := by
   let ζ3 := primRoot 3
@@ -1736,12 +1736,12 @@ theorem exists_nonstandard_norm_two_of_fifteen_dvd {k : ℕ} (hk : 0 < k) (h15 :
   have hsq : β ^ 2 + star β ^ 2 = 1 := by
     rw [hstar_β, hβ_eq]
     linear_combination ζ3 * hζ3_pow + hsum3 - 2 * s * hsum3 + 2 * hs
-  have hfourth : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * (7 / 4 : ℚ) : ℂ) := by
+  have hPow4Sum : β ^ 4 + star β ^ 4 = ((-4 : ℚ) * (7 / 4 : ℚ) : ℂ) := by
     have h4 : β ^ 4 + star β ^ 4 = -7 := by
       linear_combination (β ^ 2 + star β ^ 2 + 1) * hsq - 2 * (β * star β + 2) * hnorm
     rw [h4]
     norm_num
-  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_fourth_pow_sum ?_ hfourth⟩
+  refine ⟨β, hβ_mem, hnorm, not_eq_one_add_I_mul_root_of_pow_4_sum ?_ hPow4Sum⟩
   rintro ⟨n, hn⟩
   have h4n : (4 * n : ℤ) = 7 := by
     have hq : ((4 * n : ℤ) : ℚ) = 7 := by
