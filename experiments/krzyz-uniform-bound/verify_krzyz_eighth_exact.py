@@ -37,6 +37,11 @@ import time
 from typing import Any, Sequence
 import zlib
 
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None  # type: ignore[assignment]
+
 DEFAULT_JSON_NAME = "krzyz-eighth-certificates.json"
 REQUIRED_FULL_TREES: tuple[int, ...] = (3, 4, 5)
 
@@ -57,10 +62,15 @@ GRAM_LIMB_BIAS = 1 << 26
 GRAM_LIMB_BIAS_SQ = GRAM_LIMB_BIAS * GRAM_LIMB_BIAS
 GRAM_MAX_RANK = 1024
 
+_CORE_DIR = str(Path(__file__).resolve().parents[2] / "TruthMines" / "Core")
+if _CORE_DIR not in sys.path:
+    sys.path.insert(0, _CORE_DIR)
 
-def _require(condition: bool, message: str) -> None:
-    if not condition:
-        raise RuntimeError(message)
+from bnb_certificates import (  # noqa: E402
+    require as _require,
+    verify_contiguous_interval_chain,
+    verify_monotone_pareto_chain,
+)
 
 
 def _as_exact_int(val: Any, label: str = "value") -> int:
@@ -193,8 +203,7 @@ class VerifiedB2Table:
         _require(lhs_tail <= rhs_tail, "B2 tail check failed at x = 4")
 
         self.ub6_by_k = [0] * 512
-        expected_k = 16
-        prev_eff = 100_000_000
+        b2_chain: list[tuple[int, int, int]] = []
 
         for row in cells:
             _require(len(row) == 7, "Malformed B2 cell record")
@@ -209,8 +218,8 @@ class VerifiedB2Table:
                 f"B2 remainder radii and upper bound must be non-negative at ka={ka}",
             )
             _require(
-                ka == expected_k and kb == ka + 1,
-                f"B2 cell contiguity failed at ka={ka}, kb={kb}, expected={expected_k}",
+                kb == ka + 1,
+                f"B2 cell unit-width failed at ka={ka}, kb={kb}",
             )
             _require(
                 len(flat_l_in) == 27 and len(flat_m_in) == 27,
@@ -218,7 +227,6 @@ class VerifiedB2Table:
             )
             flat_l = [_as_exact_int(v, "b2.L") for v in flat_l_in]
             flat_m = [_as_exact_int(v, "b2.M") for v in flat_m_in]
-            expected_k = kb
 
             m_mid = ka + kb
             elo = pow_lo30(m_mid)
@@ -257,14 +265,20 @@ class VerifiedB2Table:
             tot_lhs = 1_000_000 * e_int + Q_SCALE_SQ_28 * (r1 + r2)
             tot_rhs = ub6_eff * Q_SCALE_SQ_28
             _require(tot_lhs <= tot_rhs, f"B2 total bound check failed at ka={ka}")
-            _require(ub6_eff <= prev_eff, f"B2 monotonicity failed at ka={ka}")
-            prev_eff = ub6_eff
-            self.ub6_by_k[ka] = ub6_eff
+            b2_chain.append((ka, kb, ub6_eff))
 
-        _require(
-            expected_k == 512 and prev_eff >= self.tail_ub6,
-            "B2 chain endpoint check failed at k = 512",
+        verified_ubs = verify_monotone_pareto_chain(
+            b2_chain,
+            lambda c: c[0],
+            lambda c: c[1],
+            lambda c: c[2],
+            16,
+            512,
+            100_000_000,
+            self.tail_ub6,
         )
+        for (ka, _, _), ub6_eff in zip(b2_chain, verified_ubs):
+            self.ub6_by_k[ka] = ub6_eff
 
     def lookup_ub6(self, k0: int) -> int:
         _require(k0 >= 16, f"B2 lookup out of certified domain (k0={k0} < 16)")
@@ -364,7 +378,13 @@ class Verified1DTable:
             _require(tot_lhs <= tot_rhs, f"1D tail ub_nano check failed at ka={ka}")
             verified_cells.append((ka, kb, ub_nano))
 
-        _require(cur_k == tail_k, f"1D tail cells end at {cur_k}, expected {tail_k}")
+        verify_contiguous_interval_chain(
+            verified_cells,
+            lambda c: c[0],
+            lambda c: c[1],
+            448,
+            tail_k,
+        )
         self.cells = verified_cells
 
     def verify_point_certs(
@@ -451,8 +471,42 @@ class Verified1DTable:
         return best
 
 
+_STRUCT_CACHE: dict[int, struct.Struct] = {}
+
+
+def _gram_np_int64_exact(q_flat: Any, m: int, r: int) -> Any:
+    """Exact 64-bit integer Gram matrix `Q @ Q^T` (`|Q_{ic}| < 2^26, r <= 1024 => |sum| <= 2^62`)."""
+    _require(m > 0 and r >= 0, f"Invalid matrix dimensions m={m}, r={r}")
+    _require(len(q_flat) == m * r, f"Expected {m * r} entries in Q, got {len(q_flat)}")
+    if r == 0:
+        return np.zeros((m, m), dtype=np.int64)
+    _require(r <= GRAM_MAX_RANK, f"Rank r={r} exceeds 64-bit limb-safe bound {GRAM_MAX_RANK}")
+    bias = GRAM_LIMB_BIAS
+    if isinstance(q_flat, np.ndarray) and q_flat.dtype == np.int64:
+        min_v = int(q_flat.min())
+        max_v = int(q_flat.max())
+        _require(
+            -bias <= min_v and max_v < bias,
+            f"Q entry ({min_v}..{max_v}) exceeds 64-bit limb-safe magnitude {bias}",
+        )
+        q_mat = q_flat.reshape((m, r))
+    else:
+        for val in q_flat:
+            _require(type(val) is int, f"Expected exact int in Q, got {type(val).__name__}")
+        min_v = min(q_flat)
+        max_v = max(q_flat)
+        _require(
+            -bias <= min_v and max_v < bias,
+            f"Q entry ({min_v}..{max_v}) exceeds 64-bit limb-safe magnitude {bias}",
+        )
+        q_mat = np.array(q_flat, dtype=np.int64).reshape((m, r))
+    return q_mat @ q_mat.T
+
+
 def compute_gram_flat_exact(q_flat: Sequence[int], m: int, r: int) -> list[int]:
-    """Compute flat `m * m` exact integer Gram matrix `Q @ Q^T` via 64-bit limb packing."""
+    """Compute flat `m * m` exact integer Gram matrix `Q @ Q^T` via 64-bit limb/int64 arithmetic."""
+    if np is not None:
+        return _gram_np_int64_exact(q_flat, m, r).ravel().tolist()
     _require(m > 0 and r >= 0, f"Invalid matrix dimensions m={m}, r={r}")
     _require(len(q_flat) == m * r, f"Expected {m * r} entries in Q, got {len(q_flat)}")
     if r == 0:
@@ -460,29 +514,35 @@ def compute_gram_flat_exact(q_flat: Sequence[int], m: int, r: int) -> list[int]:
     _require(r <= GRAM_MAX_RANK, f"Rank r={r} exceeds 64-bit limb-safe bound {GRAM_MAX_RANK}")
 
     bias = GRAM_LIMB_BIAS
-    for val in q_flat:
-        _require(-bias <= val < bias, f"Q entry {val} exceeds 64-bit limb-safe magnitude {bias}")
+    min_v = min(q_flat)
+    max_v = max(q_flat)
+    _require(
+        -bias <= min_v and max_v < bias,
+        f"Q entry ({min_v}..{max_v}) exceeds 64-bit limb-safe magnitude {bias}",
+    )
 
+    q_biased = [v + bias for v in q_flat]
     row_sums = [sum(q_flat[i * r : (i + 1) * r]) for i in range(m)]
-    pack_fmt = f"<{m}Q"
+    packer = _STRUCT_CACHE.get(m)
+    if packer is None:
+        packer = struct.Struct(f"<{m}Q")
+        _STRUCT_CACHE[m] = packer
+    pack_fn = packer.pack
+    unpack_fn = packer.unpack
     byte_len = 8 * m
+    from_bytes = int.from_bytes
 
     k_cols = [
-        int.from_bytes(
-            struct.pack(pack_fmt, *(q_flat[i * r + c] + bias for i in range(m))),
-            "little",
-        )
+        from_bytes(pack_fn(*q_biased[c::r]), "little")
         for c in range(r)
     ]
 
     out = [0] * (m * m)
     r_bias_sq = r * GRAM_LIMB_BIAS_SQ
     for i in range(m):
-        base_i = i * r
-        acc = 0
-        for c in range(r):
-            acc += (q_flat[base_i + c] + bias) * k_cols[c]
-        raw_row = struct.unpack(pack_fmt, acc.to_bytes(byte_len, "little"))
+        row_b = q_biased[i * r : (i + 1) * r]
+        acc = sum(b_val * k_col for b_val, k_col in zip(row_b, k_cols))
+        raw_row = unpack_fn(acc.to_bytes(byte_len, "little"))
         ri_bias = bias * row_sums[i] + r_bias_sq
         out_base = i * m
         for j in range(i, m):
@@ -568,6 +628,45 @@ class ExactNIndex:
                 self.sum_up[smap[skey]].append(flat_ij)
 
         self.n_diff = len(self.diff_buckets)
+        self._p_atom_cache: dict[int, list[int]] = {}
+
+        trie_nodes: list[tuple[int, int, int]] = []
+        prefix_slot: dict[tuple[int, ...], int] = {(): 0}
+        idx8_trie_leaf: list[int] = []
+        for alpha8 in self.idx8:
+            for k in range(1, n_atoms + 1):
+                pref = alpha8[:k]
+                if pref not in prefix_slot:
+                    prefix_slot[pref] = len(trie_nodes) + 1
+                    trie_nodes.append((prefix_slot[alpha8[: k - 1]], k - 1, alpha8[k - 1]))
+            idx8_trie_leaf.append(prefix_slot[alpha8])
+        self._trie_nodes = trie_nodes
+        self._idx8_trie_leaf = idx8_trie_leaf
+
+        if np is not None:
+            diff_flat: list[int] = []
+            diff_starts: list[int] = []
+            for bucket in self.diff_buckets:
+                diff_starts.append(len(diff_flat))
+                diff_flat.extend(bucket)
+            self._diff_flat_np = np.array(diff_flat, dtype=np.int64)
+            self._diff_starts_np = np.array(diff_starts, dtype=np.int64)
+
+            sum_s_idx: list[int] = []
+            sum_flat: list[int] = []
+            sum_wt: list[int] = []
+            for s_idx in range(self.n_sum):
+                for ii in self.sum_diag[s_idx]:
+                    sum_s_idx.append(s_idx)
+                    sum_flat.append(ii)
+                    sum_wt.append(2)
+                for flat_ij in self.sum_up[s_idx]:
+                    sum_s_idx.append(s_idx)
+                    sum_flat.append(flat_ij)
+                    sum_wt.append(4)
+            self._sum_s_idx_np = np.array(sum_s_idx, dtype=np.int64)
+            self._sum_flat_np = np.array(sum_flat, dtype=np.int64)
+            self._sum_wt_np = np.array(sum_wt, dtype=np.int64)
 
     def p_atom_int(self, deg: int, lam_scaled: int) -> int:
         if deg == 0:
@@ -578,6 +677,13 @@ class ExactNIndex:
             coeff = math.comb(deg - 1, r - 1) * (fact_d // math.factorial(r))
             total += coeff * ((-2 * lam_scaled) ** r) * (self.denom_d ** (deg - r))
         return total
+
+    def _p_atom_row(self, lam_scaled: int) -> list[int]:
+        row = self._p_atom_cache.get(lam_scaled)
+        if row is None:
+            row = [self.p_atom_int(deg, lam_scaled) for deg in range(9)]
+            self._p_atom_cache[lam_scaled] = row
+        return row
 
     def verify_sos_record(
         self,
@@ -597,21 +703,6 @@ class ExactNIndex:
         _require(len(qf) == m * (rp + rm), "SOS qf length mismatch")
 
         split = m * rp
-        pp = compute_gram_flat_exact(qf[:split], m, rp)
-        pm = compute_gram_flat_exact(qf[split:], m, rm)
-
-        r0_q = 0
-        for i in range(m):
-            ii = i * m + i
-            r0_q += 2 * (pp[ii] + pm[ii])
-
-        rd_abs_sum = 0
-        for bucket in self.diff_buckets:
-            s_val = 0
-            for flat_ij in bucket:
-                s_val += 2 * (pp[flat_ij] + pm[flat_ij])
-            rd_abs_sum += abs(s_val)
-
         ls_vec = [0] * self.n_atoms
         cur_l = 16 * self.g_lcm
         for j in range(self.n_atoms):
@@ -620,21 +711,65 @@ class ExactNIndex:
             cur_l += (self.g_lcm // (self.n_atoms - j)) * uj
             ls_vec[j] = cur_l
 
-        ptab = [[self.p_atom_int(deg, ls_vec[j]) for deg in range(9)] for j in range(self.n_atoms)]
+        ptab = [self._p_atom_row(ls_vec[j]) for j in range(self.n_atoms)]
+        tvals = [1] * (len(self._trie_nodes) + 1)
+        for slot_m1, (par, j, deg) in enumerate(self._trie_nodes):
+            tvals[slot_m1 + 1] = tvals[par] * ptab[j][deg]
 
-        rs_abs_sum = 0
         q_to_f = self.q_to_f << (2 * q_shift)
-        for s_idx in range(self.n_sum):
-            alpha8 = self.idx8[s_idx]
-            fval = self.multinom8[s_idx]
-            for j in range(self.n_atoms):
-                fval *= ptab[j][alpha8[j]]
-            psum = 0
-            for ii in self.sum_diag[s_idx]:
-                psum += 2 * (pp[ii] - pm[ii])
-            for flat_ij in self.sum_up[s_idx]:
-                psum += 4 * (pp[flat_ij] - pm[flat_ij])
-            rs_abs_sum += abs(fval + q_to_f * psum)
+        used_np_fast = False
+        if np is not None:
+            pp_mat = _gram_np_int64_exact(qf[:split], m, rp)
+            pm_mat = _gram_np_int64_exact(qf[split:], m, rm)
+            max_abs = max(
+                int(np.abs(pp_mat).max()) if m > 0 else 0,
+                int(np.abs(pm_mat).max()) if m > 0 else 0,
+            )
+            if max_abs <= (1 << 46):
+                used_np_fast = True
+                r0_q = 2 * (int(np.trace(pp_mat)) + int(np.trace(pm_mat)))
+                p_plus = (pp_mat + pm_mat).ravel()
+                if self.n_diff > 0:
+                    b_sums = np.add.reduceat(p_plus[self._diff_flat_np], self._diff_starts_np)
+                    rd_abs_sum = 2 * int(np.abs(b_sums).sum())
+                else:
+                    rd_abs_sum = 0
+                p_diff = (pp_mat - pm_mat).ravel()
+                psum_arr = np.zeros(self.n_sum, dtype=np.int64)
+                np.add.at(psum_arr, self._sum_s_idx_np, self._sum_wt_np * p_diff[self._sum_flat_np])
+                psum_list = psum_arr.tolist()
+                multinom = self.multinom8
+                leaves = self._idx8_trie_leaf
+                rs_abs_sum = 0
+                for s_idx in range(self.n_sum):
+                    fval = multinom[s_idx] * tvals[leaves[s_idx]]
+                    rs_abs_sum += abs(fval + q_to_f * psum_list[s_idx])
+
+        if not used_np_fast:
+            pp = compute_gram_flat_exact(qf[:split], m, rp)
+            pm = compute_gram_flat_exact(qf[split:], m, rm)
+
+            r0_q = 0
+            for i in range(m):
+                ii = i * m + i
+                r0_q += 2 * (pp[ii] + pm[ii])
+
+            rd_abs_sum = 0
+            for bucket in self.diff_buckets:
+                s_val = 0
+                for flat_ij in bucket:
+                    s_val += 2 * (pp[flat_ij] + pm[flat_ij])
+                rd_abs_sum += abs(s_val)
+
+            rs_abs_sum = 0
+            for s_idx in range(self.n_sum):
+                fval = self.multinom8[s_idx] * tvals[self._idx8_trie_leaf[s_idx]]
+                psum = 0
+                for ii in self.sum_diag[s_idx]:
+                    psum += 2 * (pp[ii] - pm[ii])
+                for flat_ij in self.sum_up[s_idx]:
+                    psum += 4 * (pp[flat_ij] - pm[flat_ij])
+                rs_abs_sum += abs(fval + q_to_f * psum)
 
         ex_u = q_to_f * (r0_q + 2 * rd_abs_sum) + rs_abs_sum
         sum_u = sum(u_grid)
@@ -728,7 +863,10 @@ def decode_packed_i16_sos_block(
     raw = bytearray(2 * total_i16)
     raw[0::2] = shuf_bytes[:total_i16]
     raw[1::2] = shuf_bytes[total_i16:]
-    all_vals = struct.unpack(f">{total_i16}h", raw)
+    if np is not None:
+        all_vals: Any = np.frombuffer(raw, dtype=">i2").astype(np.int64)
+    else:
+        all_vals = struct.unpack(f">{total_i16}h", raw)
 
     out: list[tuple[tuple[int, ...], int, int, Sequence[int], int]] = []
     pos = 0

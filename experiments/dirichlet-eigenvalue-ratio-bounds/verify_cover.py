@@ -19,14 +19,20 @@ usage: python verify_cover.py [certificates.json.gz]
 import gzip
 import json
 import math
-import re
+from pathlib import Path
 import sys
 from fractions import Fraction as Fr
 
+_CORE_DIR = str(Path(__file__).resolve().parents[2] / "TruthMines" / "Core")
+if _CORE_DIR not in sys.path:
+    sys.path.insert(0, _CORE_DIR)
+
+from bnb_certificates import (  # noqa: E402
+    parse_exact_rational,
+    verify_contiguous_interval_chain,
+)
 from exact_check import check_pair, require
 from moment_model import Model
-
-RATIONAL = re.compile(r'-?[0-9]+(/[0-9]+)?')
 
 X_END = Fr(2539, 1000)      # above the Ashbaugh-Benguria bound 2.5387... for lambda2/lambda1
 X_SPLIT = Fr(2248, 1000)    # from here on the reciprocal-gap inequality is the better bound
@@ -34,8 +40,7 @@ X_SPLIT = Fr(2248, 1000)    # from here on the reciprocal-gap inequality is the 
 
 def rational(text):
     """Only strings such as "-12/5" count as numbers; a JSON number would pass through a float."""
-    require(isinstance(text, str) and RATIONAL.fullmatch(text) is not None, 'not a rational: %r' % (text,))
-    return Fr(text)
+    return parse_exact_rational(text)
 
 
 def matrix(flat_entries):
@@ -145,9 +150,14 @@ def bounds(rows):
     bounds for lambda3/lambda1 and (lambda2 + lambda3)/lambda1 over all bounded planar domains."""
     rows = sorted(rows)
     require(len(rows) > 0, 'no interval')
-    for a, b in zip(rows, rows[1:]):
-        require(a[1] == b[0], 'intervals are not adjacent')
-    require(rows[-1][1] >= X_END, 'the intervals stop before X_END')
+    verify_contiguous_interval_chain(
+        rows,
+        lambda r: r[0],
+        lambda r: r[1],
+        rows[0][0],
+        X_END,
+        allow_exceed_end=True,
+    )
     require(bessel_ratio_upper() < X_END, 'X_END is not above the Ashbaugh-Benguria constant')
     x_start = rows[0][0]
     # Yang's bound and its sum with x increase on [1, 2]

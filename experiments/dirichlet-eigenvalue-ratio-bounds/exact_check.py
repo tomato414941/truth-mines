@@ -17,82 +17,40 @@ multipliers interpolated linearly, the left side is affine in x, and it equals -
 
 Everything here is exact rational arithmetic on fractions.Fraction.
 """
+from pathlib import Path
+import sys
+
+_CORE_DIR = str(Path(__file__).resolve().parents[2] / "TruthMines" / "Core")
+if _CORE_DIR not in sys.path:
+    sys.path.insert(0, _CORE_DIR)
+
+from bnb_certificates import (  # noqa: E402
+    Rejected,
+    check_sdp_farkas_point,
+    is_positive_definite,
+    linear_combination,
+    require,
+)
 from moment_model import ONE
-
-
-class Rejected(Exception):
-    """The data do not prove what they are meant to prove."""
-
-
-def require(condition, reason):
-    """Unlike an assert statement, this also runs under `python -O`."""
-    if not condition:
-        raise Rejected(reason)
-
-
-def is_positive_definite(rows):
-    """Exact test by elimination without pivoting: every pivot must be positive."""
-    a = [list(r) for r in rows]
-    n = len(a)
-    for k in range(n):
-        if a[k][k] <= 0:
-            return False
-        for i in range(k + 1, n):
-            if a[i][k] != 0:
-                f = a[i][k] / a[k][k]
-                for j in range(k, n):
-                    a[i][j] -= f * a[k][j]
-    return True
 
 
 def combination(system, cert):
     """The affine form  sum <Z_k, G_k> + sum nu_j a_j + sum mu_l e_l  as a dict."""
-    psd, eq, ineq = system
-    out = {}
-
-    def accumulate(weight, form):
-        if weight != 0:
-            for key, coef in form.items():
-                out[key] = out.get(key, 0) + weight * coef
-
-    for block, z in zip(psd, cert['Z']):
-        n = len(block)
-        for i in range(n):
-            for j in range(n):
-                accumulate(z[i][j], block[i][j])
-    for name, form in ineq.items():
-        accumulate(cert['nu'][name], form)
-    for form, mu in zip(eq, cert['mu']):
-        accumulate(mu, form)
-    return out
+    return linear_combination(system, cert)
 
 
 def check_point(system, cert):
     """Return kappa > 0 if cert is a certificate for the system, else raise Rejected."""
-    psd, eq, ineq = system
-    require(len(cert['Z']) == len(psd) and len(cert['mu']) == len(eq), 'wrong number of multipliers')
-    require(set(cert['nu']) == set(ineq), 'wrong set of inequality multipliers')
-    for block, z in zip(psd, cert['Z']):
-        n = len(block)
-        require(len(z) == n and all(len(row) == n for row in z), 'Z has the wrong size')
-        require(all(z[i][j] == z[j][i] for i in range(n) for j in range(i)), 'Z not symmetric')
-        require(is_positive_definite(z), 'Z not positive definite')
-    require(all(v >= 0 for v in cert['nu'].values()), 'negative multiplier')
-    total = combination(system, cert)
-    require(all(v == 0 for k, v in total.items() if k != ONE), 'the combination depends on v')
-    kappa = -total.get(ONE, 0)
-    require(kappa > 0, 'the constant is not negative')
-    return kappa
+    return check_sdp_farkas_point(system, cert, ONE)
 
 
 def check_pair(model, al, bb, x_lo, x_hi, t_lo, t_hi, cell, pair):
     """Exact check that the pair proves: no domain with lambda2/lambda1 = x in [x_lo, x_hi],
-    lambda3/lambda1 >= t(x) (t affine with t(x_lo) = t_lo, t(x_hi) = t_hi) has (p, m, c) in the
+    lambda3/lambda1 >= t(x) (t affine with t(x_lo) = t_lo, t_hi) has (p, m, c) in the
     cell.  Returns (kappa_lo, kappa_hi); raises Rejected otherwise."""
     require(len(cell) == 6, 'a cell has six bounds')
     p_lo, p_hi, m_lo, m_hi, c_lo, c_hi = cell
     require(x_lo < x_hi or (x_lo == x_hi and t_lo == t_hi), 'the interval of x is not valid')
-    # the relaxations of the squares need t - x >= 0 and t - 1 >= 0 on the whole interval
     require(t_lo > x_lo > 1 and t_hi > x_hi, 't must exceed x, and x must exceed 1')
     require(al[0] > 0 and al[1] >= 0 and bb[0] > 0 and bb[1] >= 0, 'weights of the wrong sign')
     require(m_lo <= m_hi and c_lo <= c_hi and (p_hi is None or p_lo <= p_hi), 'empty cell')
@@ -100,7 +58,6 @@ def check_pair(model, al, bb, x_lo, x_hi, t_lo, t_hi, cell, pair):
     system_lo = model.system(al, bb, x_lo, t_lo, cell)
     system_hi = model.system(al, bb, x_hi, t_hi, cell)
     k_lo, k_hi = check_point(system_lo, lo), check_point(system_hi, hi)
-    # a constraint that changes with x must have the same multiplier at both ends
     (psd_lo, eq_lo, ineq_lo), (psd_hi, eq_hi, ineq_hi) = system_lo, system_hi
     for block_lo, block_hi, z_lo, z_hi in zip(psd_lo, psd_hi, lo['Z'], hi['Z']):
         n = len(block_lo)

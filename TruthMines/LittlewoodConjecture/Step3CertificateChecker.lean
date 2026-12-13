@@ -1,3 +1,6 @@
+import TruthMines.Core.PureKernelStreamEngine
+import TruthMines.Core.ChunkTreeCertEngine
+
 /-!
 # Mathlib-Free Pure-Kernel Packed-Stream Certificate Verifier for the `5 / 13` Uniform Littlewood Bound
 
@@ -30,47 +33,19 @@ def scaleY : Nat := 425984
 def halfY  : Nat := 212992
 def base32 : Nat := 4294967296
 
+open TruthMines.PureKernelStream (maxNat)
+open TruthMines.ChunkTreeCert (WordStream initStream popWord16 minNat natAbsDiff rangeAsc)
+
 /-- Balanced binary tree of 512-bit (`16` × 32-bit word) packed chunks. -/
-inductive ChunkTree where
-  | leaf (packed16 : Nat) : ChunkTree
-  | node (l r : ChunkTree) : ChunkTree
-
-def words15 : List Unit :=
-  [(), (), (), (), (), (), (), (), (), (), (), (), (), (), ()]
-
-structure WordStream where
-  cur : Nat
-  rem : List Unit
-  stack : List ChunkTree
-
-def unconsChunk : ChunkTree → List ChunkTree → Nat × List ChunkTree
-  | .leaf c, rest => (c, rest)
-  | .node l r, rest => unconsChunk l (r :: rest)
-
-def initStream (t : ChunkTree) : WordStream :=
-  ⟨0, [], [t]⟩
+abbrev ChunkTree := TruthMines.ChunkTreeCert.ChunkTree
 
 def pop32 (ws : WordStream) : Nat × WordStream :=
-  match ws.rem with
-  | _ :: more =>
-    (ws.cur % base32, ⟨ws.cur / base32, more, ws.stack⟩)
-  | [] =>
-    match ws.stack with
-    | [] => (0, ⟨0, [], []⟩)
-    | t :: rest =>
-      let (c, stack') := unconsChunk t rest
-      (c % base32, ⟨c / base32, words15, stack'⟩)
+  popWord16 base32 ws
 
 def fuel8  : List Unit := [(), (), (), (), (), (), (), ()]
 def fuel16 : List Unit := fuel8 ++ fuel8
 def fuel32 : List Unit := fuel16 ++ fuel16
 def fuel48 : List Unit := fuel32 ++ fuel16
-
-def maxNat (a b : Nat) : Nat := if Nat.ble a b then b else a
-def minNat (a b : Nat) : Nat := if Nat.ble a b then a else b
-
-def natAbsDiff (a b : Nat) : Nat :=
-  if Nat.ble a b then b - a else a - b
 
 /-- Checks whether `1 ≤ a, b ≤ 27` share any prime divisor `p ≤ 13`. -/
 def hasCommonPrime27 (a b : Nat) : Bool :=
@@ -144,11 +119,6 @@ def verify1DTree : List Unit → WordStream → Nat → Nat → Nat → Nat → 
       if okL then verify1DTree fs ws2 N q1 q2 ym yR else (false, ws2)
     else
       (check1DLeaf N q1 q2 yL yR w, ws1)
-
-/-- Structural ascending list `[start, start + 1, ..., start + count - 1]`. -/
-def rangeAsc : Nat → Nat → List Nat
-  | _, 0 => []
-  | s, k + 1 => s :: rangeAsc (s + 1) k
 
 def verifyQ2List (N q1 : Nat) : List Nat → WordStream → Bool × WordStream
   | [], ws => (true, ws)

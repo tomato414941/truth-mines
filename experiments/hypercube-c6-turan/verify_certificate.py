@@ -10,12 +10,18 @@ from __future__ import annotations
 import itertools
 import json
 from pathlib import Path
+import sys
 from typing import Dict, List, Sequence, Tuple
 
+_CORE_DIR = str(Path(__file__).resolve().parents[2] / "TruthMines" / "Core")
+if _CORE_DIR not in sys.path:
+    sys.path.insert(0, _CORE_DIR)
 
-def require(cond: bool, msg: str) -> None:
-    if not cond:
-        raise ValueError(msg)
+from bnb_certificates import (  # noqa: E402
+    pack_radix_slots,
+    require,
+    unpack_radix_slot,
+)
 
 
 def q_edges(d: int) -> List[Tuple[int, int]]:
@@ -397,6 +403,12 @@ def verify_certificate_dict(cert: dict, check_full_bnb: bool = True) -> dict:
             pm = perm_mask(m, ep)
             require(pm in q3_to_idx, f"Clean Q3 {m} not closed under Aut(Q3)")
             require(ub_q3[q3_to_idx[pm]] == ub_q3[c], f"ub_q3 not Aut(Q3)-invariant at {m}")
+
+    packed_ub_leaves = pack_radix_slots(ub_q3, 16, 1 << 24)
+    require(
+        all(unpack_radix_slot(packed_ub_leaves, 16, 1 << 24, c) == ub_q3[c] for c in range(len(clean_q3))),
+        "ChunkTree radix-slot round-trip mismatch on ub_q3",
+    )
 
     # 3. Exhaustive Clean-Q4 verification via 8-facet + Aut(Q_3) + Stab(lo) + u2 BnB
     max_observed = -10**30

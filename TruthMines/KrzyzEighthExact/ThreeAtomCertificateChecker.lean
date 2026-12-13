@@ -1,3 +1,5 @@
+import TruthMines.Core.ChunkTreeCertEngine
+
 /-!
 # Mathlib-Free Integer Certificate Checker and `B_2` Interval Table for Three-Atom Support
 
@@ -114,16 +116,12 @@ def checkB2IntervalList : List B2IntervalBound → List B2IntervalWitness → Bo
   | b :: bs, w :: ws => checkB2IntervalPair b w && checkB2IntervalList bs ws
   | _, _ => false
 
-def checkB2MonotoneChain : List B2IntervalBound → Nat → Nat → Nat → Bool
-  | [], curK, targetK, prevUb => decide (curK = targetK ∧ 951100 ≤ prevUb)
-  | b :: bs, curK, targetK, prevUb =>
-      decide (b.ka = curK ∧ b.ka < b.kb ∧ b.ubMicro ≤ prevUb) &&
-        checkB2MonotoneChain bs b.kb targetK b.ubMicro
+def checkB2MonotoneChain : List B2IntervalBound → Nat → Nat → Nat → Bool :=
+  TruthMines.ChunkTreeCert.checkMonotoneUpperChain
+    B2IntervalBound.ka B2IntervalBound.kb B2IntervalBound.ubMicro 951100
 
-def withStrictNat {α : Type} (n : Nat) (k : Nat → α) : α :=
-  match n with
-  | 0 => k 0
-  | m + 1 => k (Nat.succ m)
+abbrev withStrictNat {α : Type} (n : Nat) (k : Nat → α) : α :=
+  TruthMines.ChunkTreeCert.withStrictNat n k
 
 def revForceIntList : List Int → List Int → List Int
   | [], acc => acc
@@ -320,25 +318,13 @@ def checkThreeAtomSosList : List ThreeAtomSosClaim → List ThreeAtomSosWitness 
   | c :: cs, w :: ws => checkThreeAtomSosPair c w && checkThreeAtomSosList cs ws
   | _, _ => false
 
-inductive B2SearchTree where
-  | nil
-  | node (b : B2IntervalBound) (l r : B2SearchTree)
+abbrev B2SearchTree := TruthMines.ChunkTreeCert.BalancedSearchTree B2IntervalBound
 
-def buildB2SearchTree : Nat → List B2IntervalBound → B2SearchTree
-  | 0, _ => .nil
-  | _, [] => .nil
-  | fuel + 1, xs =>
-      let mid := xs.length / 2
-      match xs.drop mid with
-      | [] => .nil
-      | b :: right => .node b (buildB2SearchTree fuel (xs.take mid)) (buildB2SearchTree fuel right)
+def buildB2SearchTree : Nat → List B2IntervalBound → B2SearchTree :=
+  TruthMines.ChunkTreeCert.BalancedSearchTree.ofSortedList
 
-def lookupB2Interval : B2SearchTree → Nat → Option B2IntervalBound
-  | .nil, _ => none
-  | .node b l r, k0 =>
-      if k0 < b.ka then lookupB2Interval l k0
-      else if k0 < b.kb then some b
-      else lookupB2Interval r k0
+def lookupB2Interval (t : B2SearchTree) (k0 : Nat) : Option B2IntervalBound :=
+  t.lookupInterval B2IntervalBound.ka B2IntervalBound.kb k0
 
 def evalB2Micro (b2t : B2SearchTree) (k0 : Nat) : Option Nat :=
   if 512 ≤ k0 then some 951100
@@ -347,18 +333,10 @@ def evalB2Micro (b2t : B2SearchTree) (k0 : Nat) : Option Nat :=
     | some b => if decide (b.ka ≤ k0 ∧ k0 < b.kb) then some b.ubMicro else none
     | none => none
 
-inductive CornerSearchTree where
-  | nil
-  | node (cl : ThreeAtomSosClaim) (l r : CornerSearchTree)
+abbrev CornerSearchTree := TruthMines.ChunkTreeCert.BalancedSearchTree ThreeAtomSosClaim
 
-def buildCornerSearchTree : Nat → List ThreeAtomSosClaim → CornerSearchTree
-  | 0, _ => .nil
-  | _, [] => .nil
-  | fuel + 1, xs =>
-      let mid := xs.length / 2
-      match xs.drop mid with
-      | [] => .nil
-      | cl :: right => .node cl (buildCornerSearchTree fuel (xs.take mid)) (buildCornerSearchTree fuel right)
+def buildCornerSearchTree : Nat → List ThreeAtomSosClaim → CornerSearchTree :=
+  TruthMines.ChunkTreeCert.BalancedSearchTree.ofSortedList
 
 def cmpTriple (a0 a1 a2 b0 b1 b2 : Nat) : Ordering :=
   if a0 < b0 then .lt else if b0 < a0 then .gt
@@ -366,13 +344,8 @@ def cmpTriple (a0 a1 a2 b0 b1 b2 : Nat) : Ordering :=
   else if a2 < b2 then .lt else if b2 < a2 then .gt
   else .eq
 
-def lookupCornerClaim : CornerSearchTree → Nat → Nat → Nat → Option ThreeAtomSosClaim
-  | .nil, _, _, _ => none
-  | .node cl l r, u0, u1, u2 =>
-      match cmpTriple u0 u1 u2 cl.uFirst cl.uSecond cl.uThird with
-      | .lt => lookupCornerClaim l u0 u1 u2
-      | .gt => lookupCornerClaim r u0 u1 u2
-      | .eq => some cl
+def lookupCornerClaim (t : CornerSearchTree) (u0 u1 u2 : Nat) : Option ThreeAtomSosClaim :=
+  t.lookupBy (fun cl => cmpTriple u0 u1 u2 cl.uFirst cl.uSecond cl.uThird)
 
 def evalCornerNano (sbst : CornerSearchTree) (u0 u1 u2 : Nat) : Option Nat :=
   match lookupCornerClaim sbst u0 u1 u2 with

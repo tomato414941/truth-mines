@@ -9,42 +9,30 @@ certificate that the system of that cell has no solution.  If lambda_2 > t lambd
 set, the moments of its first eigenfunction would solve the system of the cell that contains its
 kappa.  So lambda_2 <= t lambda_1 on every set.
 """
-import gzip
-import json
-import re
+from pathlib import Path
 import sys
-from fractions import Fraction as Fr
 
+_CORE_DIR = str(Path(__file__).resolve().parents[2] / "TruthMines" / "Core")
+if _CORE_DIR not in sys.path:
+    sys.path.insert(0, _CORE_DIR)
+
+from bnb_certificates import (  # noqa: E402
+    load_strict_json,
+    parse_exact_rational,
+    verify_full_line_cover,
+)
 from exact_check import Rejected, check_point, require
 from ratio_system import KINDS, Model
-
-RATIONAL = re.compile(r'-?[0-9]+(/[0-9]+)?\Z')
 
 
 def rational(text):
     """A fraction from its exact decimal text; a JSON number would have been rounded on reading."""
-    require(isinstance(text, str) and RATIONAL.match(text) is not None, 'not a fraction: %r' % (text,))
-    num, _, den = text.partition('/')
-    require(den == '' or int(den) != 0, 'zero denominator')
-    return Fr(int(num), int(den) if den else 1)
-
-
-def _no_number(text):
-    raise Rejected('a JSON number, %s: every number must be a string' % text)
-
-
-def _no_repeated_key(pairs):
-    out = dict(pairs)
-    require(len(out) == len(pairs), 'a JSON object repeats a key')
-    return out
+    return parse_exact_rational(text)
 
 
 def load(path):
     """Read the file.  A JSON number anywhere, or an object that repeats a key, is rejected."""
-    opener = gzip.open if path.endswith('.gz') else open
-    with opener(path, 'rt') as f:
-        return json.load(f, parse_float=_no_number, parse_int=_no_number, parse_constant=_no_number,
-                         object_pairs_hook=_no_repeated_key)
+    return load_strict_json(path)
 
 
 def symmetric(rows, n):
@@ -80,15 +68,7 @@ def check_cell(models, t, cell):
 
 def require_cover(ends):
     """Reject unless the closed cells (lo, hi), None for a missing end, cover the real line."""
-    low = [hi for lo, hi in ends if lo is None]
-    require(low, 'no cell without a lower end')
-    reach = max(low)                                 # every kappa <= reach is in a cell
-    for lo, hi in sorted(((lo, hi) for lo, hi in ends if lo is not None), key=lambda cell: cell[0]):
-        require(lo <= reach, 'the cells leave a gap above %s' % reach)
-        if hi is None:
-            return
-        reach = max(reach, hi)
-    raise Rejected('no cell without an upper end')
+    verify_full_line_cover(ends)
 
 
 def bound(kind, data):
@@ -114,9 +94,14 @@ def main(path):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
+    if len(sys.argv) > 2:
         sys.exit(__doc__)
+    cert_arg = (
+        sys.argv[1]
+        if len(sys.argv) == 2
+        else str(Path(__file__).resolve().with_name('certificates.json.gz'))
+    )
     try:
-        main(sys.argv[1])
+        main(cert_arg)
     except Rejected as err:
         sys.exit('REJECTED: %s' % err)

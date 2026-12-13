@@ -373,18 +373,18 @@ lemma M2_zero_left (gb : ℕ) : M2 0 gb = 0 := by
 lemma M2_zero_right (ga : ℕ) : M2 ga 0 = 0 := by
   simp [M2, f2Row_zero]
 
-private lemma checkPackedVecTblGo_sound (paT pdT sbT : ℕ) :
+private lemma checkPackedVecTblGo_sound (paT pdT sbT : TruthMines.ChunkTreeCert.ChunkTree) :
     ∀ (g0 : ℕ) (rows : List ℕ),
       checkPackedVecTblGo paT pdT sbT g0 rows = true →
       ∀ (i : ℕ) (hi : i < rows.length),
         let g := g0 + i
         let pv := TruthMines.KroneckerSDP.unpackRow c6Spec (rows[i]'hi) Q2_DIM
-        (paT / VEC_BASE ^ g) % VEC_BASE = pv.polyAsc ∧
-        (pdT / VEC_BASE ^ g) % VEC_BASE = pv.polyDesc ∧
-        (sbT / SUM_BASE ^ g) % SUM_BASE = pv.sumBiased
+        getPolyAsc paT g = pv.polyAsc ∧
+        getPolyDesc pdT g = pv.polyDesc ∧
+        getSumBiased sbT g = pv.sumBiased
   | _, [], _, _, hi => absurd hi (Nat.not_lt_zero _)
   | g0, c :: rest, hchk, 0, _ => by
-    simp only [checkPackedVecTblGo, nat_add_eq, nat_div_eq, nat_mod_eq, nat_pow_eq] at hchk
+    simp only [checkPackedVecTblGo, nat_add_eq] at hchk
     split at hchk
     · rename_i hok
       simp only [Bool.and_eq_true, Nat.beq_eq] at hok
@@ -405,9 +405,9 @@ lemma f2CompactRows_length : f2CompactRows.length = GLOBAL_ROW_COUNT := by
 
 lemma packedVec_eq (g : ℕ) (hg : g < GLOBAL_ROW_COUNT) :
     let pv := TruthMines.KroneckerSDP.unpackRow c6Spec (f2CompactRows.getD g 0) Q2_DIM
-    (polyAscTbl / VEC_BASE ^ g) % VEC_BASE = pv.polyAsc ∧
-    (polyDescTbl / VEC_BASE ^ g) % VEC_BASE = pv.polyDesc ∧
-    (sumBiasedTbl / SUM_BASE ^ g) % SUM_BASE = pv.sumBiased := by
+    getPolyAsc polyAscTbl g = pv.polyAsc ∧
+    getPolyDesc polyDescTbl g = pv.polyDesc ∧
+    getSumBiased sumBiasedTbl g = pv.sumBiased := by
   have hlen : g < f2CompactRows.length := by rw [f2CompactRows_length]; exact hg
   have h := checkPackedVecTblGo_sound polyAscTbl polyDescTbl sumBiasedTbl 0 f2CompactRows
     cert_packedVecTbl g hlen
@@ -418,14 +418,15 @@ theorem kdotPartsFast_spec (ga gb : ℕ)
     (ha : ga < GLOBAL_ROW_COUNT) (hb : gb < GLOBAL_ROW_COUNT) :
     let parts := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl ga gb
     (parts.1 : ℤ) - (parts.2 : ℤ) = M2 ga gb := by
-  unfold kdotPartsFast
+  unfold kdotPartsFast kdotPartsCanon
+  simp only [TruthMines.ChunkTreeCert.withStrictNat_eq]
   by_cases ha0 : ga = 0
   · subst ha0; simp [M2_zero_left]
   · by_cases hb0 : gb = 0
     · subst hb0; simp [ha0, M2_zero_right]
     · have hna : Nat.beq ga 0 = false := nat_beq_eq_false ha0
       have hnb : Nat.beq gb 0 = false := nat_beq_eq_false hb0
-      simp only [hna, hnb, Bool.false_eq_true, ↓reduceIte, nat_div_eq, nat_mod_eq, nat_pow_eq]
+      simp only [hna, hnb, Bool.false_eq_true, ↓reduceIte]
       obtain ⟨hpa, _, hsa⟩ := packedVec_eq ga ha
       obtain ⟨_, hpd, hsb⟩ := packedVec_eq gb hb
       rw [hpa, hpd, hsa, hsb]
@@ -1105,7 +1106,7 @@ theorem M1_le_D1 {b a c : ℕ} (hb : b < 2) (ha : a < 8) (hc : c < 8) :
 
 /-! ## `Q₃` Table Lookup Specifications -/
 
-private lemma checkQ3IdxRange_sound (tbl : ℕ) (masks : List ℕ) :
+private lemma checkQ3IdxRange_sound (tbl : TruthMines.ChunkTreeCert.ChunkTree) (masks : List ℕ) :
     ∀ (rem lo : ℕ), checkQ3IdxRange tbl masks rem lo = true →
       ∀ m, lo ≤ m → m < lo + rem →
         let idx := getQ3Idx tbl m
@@ -1144,7 +1145,7 @@ lemma q3Idx_spec {m : ℕ} (hm : m < 4096) :
 lemma cleanQ3Masks_length : cleanQ3Masks.length = CLEAN_Q3_COUNT := by decide +kernel
 
 private lemma checkQ3TablesGo_sound (f1E f1D : List (List ℤ)) (u2T : List (List ℤ))
-    (bT uT fT : ℕ) :
+    (bT uT fT : TruthMines.ChunkTreeCert.ChunkTree) :
     ∀ (c0 : ℕ) (ms : List ℕ),
       checkQ3TablesGo f1E f1D u2T bT uT fT c0 ms = true →
       ∀ (i : ℕ) (hi : i < ms.length),
@@ -1481,7 +1482,8 @@ theorem checkTightLeaf_sound {m4 : ℕ}
     exact q3FacesPacked_extract (facetMask m4 f) lf
   unfold checkTightLeaf at hchk
   dsimp only at hchk
-  simp only [nat_add_eq, nat_mul_eq, nat_div_eq, nat_mod_eq, Nat.ble_eq] at hchk
+  simp only [TruthMines.ChunkTreeCert.withStrictNat_eq, nat_add_eq, nat_mul_eq, nat_div_eq,
+    nat_mod_eq, Nat.ble_eq] at hchk
   have hchkZ :
       ((getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 0)) : ℤ) +
        (getQ3Base q3BaseTbl (getQ3Idx q3IdxTbl (facetMask m4 1)) : ℤ) +
@@ -1581,7 +1583,7 @@ theorem checkOnePair_sound {m4 cLo ubLo : ℕ} {pe : PEntry} {he : HiEntry}
       Nat.blt ubLo (getQ3Ub q3UbTbl (getQ3Idx q3IdxTbl (facetMask m4 f))) = false :=
     fun f => nat_blt_eq_false (by have := hmax f; omega)
   unfold checkOnePair at hchk
-  simp only [nat_add_eq, hs0, hs1, hs2, hs3, hs4, hs5,
+  simp only [TruthMines.ChunkTreeCert.withStrictNat_eq, nat_add_eq, hs0, hs1, hs2, hs3, hs4, hs5,
     hnb 0, hnb 1, hnb 2, hnb 3, hnb 4, hnb 5,
     hnu 0, hnu 1, hnu 2, hnu 3, hnu 4, hnu 5,
     Bool.false_eq_true, ↓reduceIte] at hchk
@@ -1638,32 +1640,7 @@ lemma checkAllP_mem {cLo ubLo : ℕ} {his : List HiEntry} {ps : List PEntry}
     {pe : PEntry} (hmemP : pe ∈ ps) {he : HiEntry} (hmemH : he ∈ his) :
     checkOnePair polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
       cLo ubLo pe he = true := by
-  induction ps with
-  | nil => cases hmemP
-  | cons p rest ih =>
-    simp only [checkAllP] at hchk
-    split at hchk
-    · rename_i hhead
-      rcases List.mem_cons.mp hmemP with rfl | htail
-      · exact checkAllHi_mem hhead hmemH
-      · exact ih hchk htail
-    · cases hchk
-
-lemma checkAllP_append {cLo ubLo : ℕ} {his : List HiEntry} {ps1 ps2 : List PEntry}
-    (h1 : checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his ps1 = true)
-    (h2 : checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his ps2 = true) :
-    checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his (ps1 ++ ps2) = true := by
-  induction ps1 with
-  | nil => simpa [checkAllP] using h2
-  | cons p rest ih =>
-    simp only [List.cons_append, checkAllP] at h1 ⊢
-    split at h1
-    · rename_i hh
-      simp only [hh, ↓reduceIte]
-      exact ih h1
-    · cases h1
+  have hall := List.all_eq_true.mp (TruthMines.ChunkTreeCert.all_eq_of_checkBatch _ ps hchk) pe hmemP
+  exact checkAllHi_mem hall hmemH
 
 end TruthMines.HypercubeC6Turan

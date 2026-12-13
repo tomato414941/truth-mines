@@ -318,7 +318,12 @@ def verify(document):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("certificate", type=Path)
+    parser.add_argument(
+        "certificate",
+        nargs="?",
+        type=Path,
+        default=Path(__file__).resolve().with_name("certificates.json.gz"),
+    )
     args = parser.parse_args()
     try:
         results = verify(read_document(args.certificate))
