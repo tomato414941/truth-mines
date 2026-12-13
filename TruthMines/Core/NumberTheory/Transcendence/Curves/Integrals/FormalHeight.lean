@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to resolve the curve namespace from the shared arithmetic library.
 module
 
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.PowerSeries
@@ -123,6 +124,7 @@ lemma affineHeight_reciprocals (n : ℕ) :
   · simp [h]
   · exact inv_le_one_of_one_le₀ (by exact_mod_cast h)
 
+open TruthMines.Core.NumberTheory.Transcendence in
 lemma LinearJetHeight.integrate {f : K⟦X⟧} (hf : LinearJetHeight f) :
     LinearJetHeight (Curves.FormalHol.prim f) := by
   obtain ⟨c, hc, hh⟩ := hf
