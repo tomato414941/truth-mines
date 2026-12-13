@@ -8,17 +8,16 @@ public import Mathlib.NumberTheory.Chebyshev
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
-# Effective Chebyshev Bounds and Prime-Interval Sums
+# Effective Chebyshev Bounds on $\psi(x)$ and $\theta(x)$
 
 This module proves completely explicit bounds for Chebyshev's prime-counting functions
 $\psi(x) = \sum_{n \le x} \Lambda(n)$ and $\theta(x) = \sum_{p \le x} \log p$ using
 Chebyshev's 1852 five-term factorial identity
-$U(x) = T(x) - T(x/2) - T(x/3) - T(x/5) + T(x/30)$, together with geometric-bucket
-summation-by-parts estimates on prime intervals $((7/8)^{36} Q, Q]$ for $Q \ge 15500$.
+$U(x) = T(x) - T(x/2) - T(x/3) - T(x/5) + T(x/30)$, together with the prime-interval
+$\theta$-difference identity on $(a, b]$.
 
 ## Main declarations
 
@@ -29,12 +28,10 @@ summation-by-parts estimates on prime intervals $((7/8)^{36} Q, Q]$ for $Q \ge 1
 * `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.chebyshev_psi_ge`, `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.chebyshev_psi_le`:
   effective Chebyshev bounds $A x - 5\log(x + 1) - 1 \le \psi(x)$ for $x \ge 30$ and
   $\psi(x) \le \frac{6}{5} A x + \frac{5}{2}(\log(x + 1))^2$ for $x \ge 0$.
-* `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.prime_interval_chebyshev_bounds`:
-  for every real $Q \ge 15500$, the prime set
-  $\mathcal{P}(Q) = \{p \text{ prime} \mid (7/8)^{36} Q < p \le Q\}$ is nonempty and satisfies
-  $\sum_{p \in \mathcal{P}(Q)} \log p \ge \frac{88}{100} Q$,
-  $|\mathcal{P}(Q)| \le \frac{132}{100} \frac{Q}{\log Q}$, and
-  $\sum_{p \in \mathcal{P}(Q)} p \le \frac{80}{100} \frac{Q^2}{\log Q}$.
+* `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.chebyshev_theta_error_bounds`:
+  explicit linear lower and upper bounds on $\theta(x)$ uniformly over $x \le Q$ for $Q \ge 15500$.
+* `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.sum_primes_Ioc_eq_theta_sub`:
+  $\sum_{p \in (a, b]\text{ prime}} \log p = \theta(b) - \theta(a)$ for $0 \le a \le b$.
 
 ## References
 
@@ -489,15 +486,7 @@ theorem chebyshev_psi_le {x : ℝ} (hx : 0 ≤ x) :
     mul_le_mul_of_nonneg_left hfl (by positivity)
   linarith
 
-/-! ### Effective error bounds for $\theta(x)$ and geometric-bucket summation by parts -/
-
-private lemma log_15500_ge : (48 / 5 : ℝ) ≤ Real.log 15500 := by
-  have hsplit : Real.log (15500 : ℝ) = 14 * Real.log 2 - Real.log ((2 : ℝ) ^ 14 / 15500) := by
-    rw [Real.log_div (by positivity) (by positivity), Real.log_pow]
-    ring
-  have hratio : Real.log ((2 : ℝ) ^ 14 / 15500) ≤ (2 : ℝ) ^ 14 / 15500 - 1 :=
-    Real.log_le_sub_one_of_pos (by positivity)
-  linarith [Real.log_two_gt_d9]
+/-! ### Effective error bounds for $\theta(x)$ and prime-interval $\theta$-differences -/
 
 private lemma log_15501_le : Real.log 15501 ≤ 971 / 100 := by
   have hle : Real.log (15501 : ℝ) ≤ Real.log ((2 : ℝ) ^ 14) :=
@@ -564,9 +553,7 @@ private lemma exp_two_le_eight : Real.exp 2 ≤ 8 := by
 
 theorem chebyshev_theta_error_bounds {Q : ℝ} (hQ : 15500 ≤ Q) :
     (∀ x : ℝ, 30 ≤ x → x ≤ Q → chebyshevConst * x - (25 / 1000 : ℝ) * Q ≤ Chebyshev.theta x) ∧
-    (∀ x : ℝ, 0 ≤ x → x ≤ Q → Chebyshev.theta x ≤ (1106 / 1000 : ℝ) * x + (16 / 1000 : ℝ) * Q) ∧
-    Chebyshev.theta ((7 / 8 : ℝ) ^ 36 * Q) ≤
-      (1106 / 1000 : ℝ) * ((7 / 8 : ℝ) ^ 36 * Q) + (4 / 1000 : ℝ) * Q := by
+    (∀ x : ℝ, 0 ≤ x → x ≤ Q → Chebyshev.theta x ≤ (1106 / 1000 : ℝ) * x + (16 / 1000 : ℝ) * Q) := by
   set u : ℝ := Q / 15500
   have hu : 1 ≤ u := (one_le_div (by norm_num : (0 : ℝ) < 15500)).mpr hQ
   have hQ_eq : Q = 15500 * u := by simp only [u]; ring
@@ -649,7 +636,7 @@ theorem chebyshev_theta_error_bounds {Q : ℝ} (hQ : 15500 ≤ Q) :
         _ = (347 / 100 : ℝ) ^ 2 * (Real.sqrt u) ^ 2 := by ring
         _ = (347 / 100 : ℝ) ^ 2 * u := by rw [Real.sq_sqrt (by linarith)]
     linarith
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_⟩
   · intro x hx30 hxQ
     have hpsi := chebyshev_psi_ge hx30
     have hdiff := Chebyshev.psi_sub_theta_le_psi_add_psi_add_psi x
@@ -678,55 +665,6 @@ theorem chebyshev_theta_error_bounds {Q : ℝ} (hQ : 15500 ≤ Q) :
     have hlin : (6 / 5 : ℝ) * chebyshevConst * x ≤ (1106 / 1000 : ℝ) * x :=
       mul_le_mul_of_nonneg_right hc_hi hx0
     nlinarith
-  · have hy_nn : 0 ≤ (7 / 8 : ℝ) ^ 36 * Q := by positivity
-    have h1 := (Chebyshev.theta_le_psi _).trans (chebyshev_psi_le hy_nn)
-    have hlin : (6 / 5 : ℝ) * chebyshevConst * ((7 / 8 : ℝ) ^ 36 * Q) ≤
-        (1106 / 1000 : ℝ) * ((7 / 8 : ℝ) ^ 36 * Q) :=
-      mul_le_mul_of_nonneg_right hc_hi hy_nn
-    have hy1_le : (7 / 8 : ℝ) ^ 36 * Q + 1 ≤ 128 * u := by
-      have hr : (7 / 8 : ℝ) ^ 36 * 15500 ≤ 127 := by norm_num
-      nlinarith
-    have hlog_y : Real.log ((7 / 8 : ℝ) ^ 36 * Q + 1) ≤ Real.log (128 * u) :=
-      Real.log_le_log (by positivity) hy1_le
-    have hsq_y : (Real.log ((7 / 8 : ℝ) ^ 36 * Q + 1)) ^ 2 ≤ (486 / 100 : ℝ) ^ 2 * u := by
-      calc (Real.log ((7 / 8 : ℝ) ^ 36 * Q + 1)) ^ 2
-          ≤ (Real.log (128 * u)) ^ 2 := pow_le_pow_left₀ (Real.log_nonneg (by linarith)) hlog_y 2
-        _ ≤ (Real.log 128) ^ 2 * u := log_mul_u_sq_le (by linarith [exp_two_le_eight]) hu
-        _ ≤ (486 / 100 : ℝ) ^ 2 * u := mul_le_mul_of_nonneg_right
-            (pow_le_pow_left₀ (Real.log_nonneg (by norm_num)) log_128_le 2) (by linarith)
-    nlinarith
-
-/-! ### Rational geometric-bucket certificates for $B = 36$, $\rho = 7/8$ -/
-
-private def rQ (j : ℕ) : ℚ := (7 / 8 : ℚ) ^ (36 - j)
-
-private def dQ (j : ℕ) : ℚ := (5 * (36 - j : ℚ)) / 336
-
-private lemma rQ_0_le : rQ 0 ≤ 82 / 10000 := by norm_num [rQ]
-
-private lemma dQ_lt_one (j : Fin 37) : dQ j.1 < 1 := by
-  have hj : (0 : ℚ) ≤ (j.1 : ℚ) := Nat.cast_nonneg j.1
-  unfold dQ
-  linarith
-
-private lemma wQ_nonpos (j : Fin 36) :
-    1 ≤ j.1 →
-      (rQ j.1 - rQ (j.1 + 1)) + rQ j.1 * (1 / (1 - dQ (j.1 - 1)) - 1 / (1 - dQ j.1)) ≤ 0 := by
-  fin_cases j <;> norm_num [rQ, dQ]
-
-private lemma C_k_rat_le :
-    (1106 / 1000 : ℚ) / (1 - dQ 35) +
-      (1106 / 1000 : ℚ) * (∑ j ∈ Ico 1 36, rQ j * (1 / (1 - dQ (j - 1)) - 1 / (1 - dQ j))) +
-      (16 / 1000 : ℚ) / (1 - dQ 0) ≤ 132 / 100 := by
-  norm_num [Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ, rQ, dQ]
-
-private lemma C_S1_rat_le :
-    (1122 / 1000 : ℚ) / (1 - dQ 35) +
-      (921 / 1000 : ℚ) *
-        (∑ j ∈ Ico 1 36, rQ j * ((rQ j - rQ (j + 1)) +
-          rQ j * (1 / (1 - dQ (j - 1)) - 1 / (1 - dQ j)))) +
-      (25 / 1000 : ℚ) * (∑ j ∈ Ico 1 36, (rQ (j + 1) - rQ j) / (1 - dQ j)) ≤ 80 / 100 := by
-  norm_num [Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ, rQ, dQ]
 
 theorem sum_primes_Ioc_eq_theta_sub {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     ∑ p ∈ (Icc (1 : ℕ) ⌊b⌋₊).filter (fun p : ℕ => p.Prime ∧ a < (p : ℝ)), Real.log (p : ℝ) =
@@ -765,494 +703,5 @@ theorem sum_primes_Ioc_eq_theta_sub {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     exact sum_union hdisj
   linarith
 
-theorem sum_by_parts_range (B : ℕ) (hB : 1 ≤ B) (f g : ℕ → ℝ) :
-    ∑ j ∈ range B, g j * (f (j + 1) - f j) =
-      g (B - 1) * f B - g 0 * f 0 + ∑ j ∈ Ico 1 B, (g (j - 1) - g j) * f j := by
-  induction B, hB using Nat.le_induction with
-  | base =>
-    simp; ring
-  | succ k hk ih =>
-    rw [Finset.sum_range_succ, ih]
-    have hIco : Ico 1 (k + 1) = insert k (Ico 1 k) := by
-      ext j; simp only [mem_Ico, mem_insert]; omega
-    rw [hIco, sum_insert (by simp), show k + 1 - 1 = k by omega]
-    ring
-
-/-- **Effective prime-interval bounds via Chebyshev's method and geometric buckets.**
-For every real $Q \ge 15500$, the set of primes in $((7/8)^{36} Q, Q]$ is nonempty and satisfies
-explicit lower/upper bounds on $\sum \log p$, cardinality, and $\sum p$. -/
-theorem prime_interval_chebyshev_bounds {Q : ℝ} (hQ : 15500 ≤ Q) :
-    let Pset := (Icc (1 : ℕ) ⌊Q⌋₊).filter (fun p : ℕ => p.Prime ∧ (7 / 8 : ℝ) ^ 36 * Q < (p : ℝ))
-    Pset.Nonempty ∧
-      (88 / 100 : ℝ) * Q ≤ ∑ p ∈ Pset, Real.log (p : ℝ) ∧
-      (Pset.card : ℝ) ≤ (132 / 100 : ℝ) * (Q / Real.log Q) ∧
-      (∑ p ∈ Pset, (p : ℝ)) ≤ (80 / 100 : ℝ) * (Q ^ 2 / Real.log Q) := by
-  intro Pset
-  have hQ_pos : 0 < Q := by linarith
-  have hlogQ_ge : (48 / 5 : ℝ) ≤ Real.log Q :=
-    log_15500_ge.trans (Real.log_le_log (by norm_num) hQ)
-  have hlogQ_pos : 0 < Real.log Q := by linarith
-  have hth := chebyshev_theta_error_bounds hQ
-  have hrQ_cast : ∀ j : ℕ, (rQ j : ℝ) = (7 / 8 : ℝ) ^ (36 - j) := fun j => by
-    simp [rQ]
-  have hdQ_cast : ∀ j : ℕ, j ≤ 36 →
-      (dQ j : ℝ) = ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) / (48 / 5 : ℝ) := fun j hj => by
-    unfold dQ; push_cast [Nat.cast_sub hj]; ring
-  let t : ℕ → ℝ := fun j => (rQ j : ℝ) * Q
-  have ht_pos : ∀ j : ℕ, 0 < t j := fun j => by
-    simp only [t, hrQ_cast]; positivity
-  have ht_le_Q : ∀ j : ℕ, t j ≤ Q := fun j => by
-    simp only [t, hrQ_cast]
-    have hpow : (7 / 8 : ℝ) ^ (36 - j) ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-    nlinarith
-  have ht_ge_30 : ∀ j : ℕ, j ≤ 36 → 30 ≤ t j := fun j hj => by
-    simp only [t, hrQ_cast]
-    have hpow : (7 / 8 : ℝ) ^ 36 ≤ (7 / 8 : ℝ) ^ (36 - j) :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-    have hnum : (30 : ℝ) ≤ (7 / 8 : ℝ) ^ 36 * 15500 := by norm_num
-    nlinarith
-  have ht_mono : ∀ j : ℕ, j < 36 → t j ≤ t (j + 1) := fun j hj => by
-    simp only [t, hrQ_cast]
-    have hpow : (7 / 8 : ℝ) ^ (36 - j) ≤ (7 / 8 : ℝ) ^ (36 - (j + 1)) :=
-      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-    nlinarith
-  have ht0 : t 0 = (7 / 8 : ℝ) ^ 36 * Q := by simp [t, hrQ_cast]
-  have ht36 : t 36 = Q := by simp [t, hrQ_cast]
-  -- Step 1: Lower bound on S0 and nonemptiness of Pset.
-  have hS0_eq : ∑ p ∈ Pset, Real.log (p : ℝ) = Chebyshev.theta Q - Chebyshev.theta (t 0) := by
-    rw [ht0]
-    exact sum_primes_Ioc_eq_theta_sub (by positivity) (by rw [← ht0]; exact ht_le_Q 0)
-  have hS0_ge : (88 / 100 : ℝ) * Q ≤ ∑ p ∈ Pset, Real.log (p : ℝ) := by
-    rw [hS0_eq, ht0]
-    have hQ_lo := hth.1 Q (by linarith) le_rfl
-    have hy_hi := hth.2.2
-    have hr0 : (7 / 8 : ℝ) ^ 36 ≤ 82 / 10000 := by
-      have h := Rat.cast_le (K := ℝ).mpr rQ_0_le
-      simpa [rQ] using h
-    have hA : (921 / 1000 : ℝ) ≤ chebyshevConst := chebyshevConst_ge
-    nlinarith
-  have hPset_ne : Pset.Nonempty := by
-    by_contra hemp
-    rw [Finset.not_nonempty_iff_eq_empty] at hemp
-    rw [hemp, sum_empty] at hS0_ge
-    linarith
-  -- Step 2: Logarithm bounds on bucket endpoints t j = (7/8)^(36 - j) * Q.
-  have hlog87 : Real.log (8 / 7 : ℝ) ≤ 1 / 7 := by
-    have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 8 / 7)
-    linarith
-  have hlog_tj_eq : ∀ j : ℕ, j ≤ 36 →
-      Real.log (t j) = Real.log Q - ((36 - j : ℕ) : ℝ) * Real.log (8 / 7 : ℝ) := fun j hj => by
-    simp only [t, hrQ_cast]
-    rw [Real.log_mul (by positivity) hQ_pos.ne', Real.log_pow,
-      show (7 / 8 : ℝ) = (8 / 7 : ℝ)⁻¹ by norm_num, Real.log_inv]
-    ring
-  have hlog_tj_ge : ∀ j : ℕ, j ≤ 36 →
-      (1 - (dQ j : ℝ)) * Real.log Q ≤ Real.log (t j) := fun j hj => by
-    rw [hlog_tj_eq j hj, hdQ_cast j hj]
-    have h1 : ((36 - j : ℕ) : ℝ) * Real.log (8 / 7 : ℝ) ≤ ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) :=
-      mul_le_mul_of_nonneg_left hlog87 (by positivity)
-    have h2 : ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) ≤
-        ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) / (48 / 5 : ℝ) * Real.log Q := by
-      have : (1 : ℝ) ≤ Real.log Q / (48 / 5 : ℝ) := (one_le_div (by norm_num)).mpr hlogQ_ge
-      calc ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ)
-          = ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) * 1 := (mul_one _).symm
-        _ ≤ ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) * (Real.log Q / (48 / 5 : ℝ)) :=
-          mul_le_mul_of_nonneg_left this (by positivity)
-        _ = ((36 - j : ℕ) : ℝ) * (1 / 7 : ℝ) / (48 / 5 : ℝ) * Real.log Q := by ring
-    linarith
-  have h1_sub_d_pos : ∀ j : ℕ, j ≤ 36 → (0 : ℝ) < 1 - (dQ j : ℝ) := fun j hj => by
-    have hlt : (dQ j : ℝ) < 1 := by exact_mod_cast dQ_lt_one ⟨j, by omega⟩
-    linarith
-  have hlog_tj_pos : ∀ j : ℕ, j ≤ 36 → 0 < Real.log (t j) := fun j hj =>
-    lt_of_lt_of_le (mul_pos (h1_sub_d_pos j hj) hlogQ_pos) (hlog_tj_ge j hj)
-  have hinv_log_le : ∀ j : ℕ, j ≤ 36 →
-      1 / Real.log (t j) ≤ (1 / (1 - (dQ j : ℝ))) / Real.log Q := fun j hj => by
-    rw [div_div, one_div_le_one_div (hlog_tj_pos j hj) (mul_pos (h1_sub_d_pos j hj) hlogQ_pos)]
-    exact hlog_tj_ge j hj
-  have hinv_diff_le : ∀ j : ℕ, 1 ≤ j → j ≤ 35 →
-      1 / Real.log (t (j - 1)) - 1 / Real.log (t j) ≤
-        (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) / Real.log Q := fun j hj1 hj35 => by
-    have hpos1 := hlog_tj_pos (j - 1) (by omega)
-    have hpos2 := hlog_tj_pos j (by omega)
-    have hposd1 := h1_sub_d_pos (j - 1) (by omega)
-    have hposd2 := h1_sub_d_pos j (by omega)
-    have hgap : Real.log (t j) - Real.log (t (j - 1)) = Real.log (8 / 7 : ℝ) := by
-      rw [hlog_tj_eq j (by omega), hlog_tj_eq (j - 1) (by omega)]
-      have hsub : ((36 - (j - 1) : ℕ) : ℝ) = ((36 - j : ℕ) : ℝ) + 1 := by
-        have : 36 - (j - 1) = (36 - j) + 1 := by omega
-        exact_mod_cast this
-      rw [hsub]; ring
-    have hdgap : (dQ (j - 1) : ℝ) - (dQ j : ℝ) = (1 / 7 : ℝ) / (48 / 5 : ℝ) := by
-      rw [hdQ_cast (j - 1) (by omega), hdQ_cast j (by omega)]
-      have hsub : ((36 - (j - 1) : ℕ) : ℝ) = ((36 - j : ℕ) : ℝ) + 1 := by
-        have : 36 - (j - 1) = (36 - j) + 1 := by omega
-        exact_mod_cast this
-      rw [hsub]; ring
-    have hlhs : 1 / Real.log (t (j - 1)) - 1 / Real.log (t j) =
-        Real.log (8 / 7 : ℝ) / (Real.log (t (j - 1)) * Real.log (t j)) := by
-      rw [← hgap]; field_simp
-    have hrhs : (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) / Real.log Q =
-        ((1 / 7 : ℝ) / (48 / 5 : ℝ)) /
-          ((1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * Real.log Q) := by
-      rw [← hdgap]; field_simp; ring
-    rw [hlhs, hrhs]
-    have hden_le : (1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * (48 / 5 : ℝ) * Real.log Q ≤
-        Real.log (t (j - 1)) * Real.log (t j) := by
-      have h1 := hlog_tj_ge (j - 1) (by omega)
-      have h2 := hlog_tj_ge j (by omega)
-      have hmul := mul_le_mul h1 h2 (mul_pos hposd2 hlogQ_pos).le hpos1.le
-      have h3 : (1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * (48 / 5 : ℝ) * Real.log Q ≤
-          (1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * Real.log Q * Real.log Q := by
-        have hpos_d : 0 ≤ (1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * Real.log Q := by positivity
-        nlinarith
-      linarith
-    rw [div_le_div_iff₀ (mul_pos hpos1 hpos2) (mul_pos (mul_pos hposd1 hposd2) hlogQ_pos)]
-    have hnum_le : Real.log (8 / 7 : ℝ) *
-        ((1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * Real.log Q) ≤
-        (1 / 7 : ℝ) / (48 / 5 : ℝ) *
-          ((1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * (48 / 5 : ℝ) * Real.log Q) := by
-      have hsimp : (1 / 7 : ℝ) / (48 / 5 : ℝ) *
-          ((1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * (48 / 5 : ℝ) * Real.log Q) =
-          (1 / 7 : ℝ) * ((1 - (dQ (j - 1) : ℝ)) * (1 - (dQ j : ℝ)) * Real.log Q) := by ring
-      rw [hsimp]
-      exact mul_le_mul_of_nonneg_right hlog87 (by positivity)
-    exact hnum_le.trans (mul_le_mul_of_nonneg_left hden_le (by norm_num))
-  -- Step 3: Partition Pset into the 36 geometric buckets Bset j = {p prime | t j < p ≤ t (j + 1)}.
-  let Bset : ℕ → Finset ℕ := fun j =>
-    (Icc (1 : ℕ) ⌊t (j + 1)⌋₊).filter (fun p : ℕ => p.Prime ∧ t j < (p : ℝ))
-  have hPset_eq : Pset = (range 36).biUnion Bset := by
-    ext p
-    simp only [Pset, Bset, mem_biUnion, mem_range, mem_filter, mem_Icc]
-    constructor
-    · rintro ⟨⟨hp1, hpQ⟩, hpr, hpy⟩
-      have hp_le : (p : ℝ) ≤ t 36 := by
-        rw [ht36]; exact (Nat.le_floor_iff hQ_pos.le).mp hpQ
-      have hex : ∃ j ∈ range 36, t j < (p : ℝ) ∧ (p : ℝ) ≤ t (j + 1) := by
-        have hlt_ex : ∃ j, j ≤ 36 ∧ (p : ℝ) ≤ t j := ⟨36, le_rfl, hp_le⟩
-        classical
-        let m := Nat.find hlt_ex
-        have hm := Nat.find_spec hlt_ex
-        have hm0 : 0 < m := by
-          by_contra h0; have hm0_eq : m = 0 := by omega
-          have hle : (p : ℝ) ≤ t m := hm.2
-          rw [hm0_eq, ht0] at hle; linarith
-        refine ⟨m - 1, mem_range.mpr (by omega), ?_, ?_⟩
-        · by_contra hle; push Not at hle
-          exact Nat.find_min hlt_ex (by omega : m - 1 < m) ⟨by omega, hle⟩
-        · rw [Nat.sub_add_cancel hm0]; exact hm.2
-      obtain ⟨j, hj, hlo, hhi⟩ := hex
-      exact ⟨j, mem_range.mp hj, ⟨hp1, (Nat.le_floor_iff (ht_pos _).le).mpr hhi⟩, hpr, hlo⟩
-    · rintro ⟨j, hj, ⟨hp1, hph⟩, hpr, hlo⟩
-      have hleQ : (p : ℝ) ≤ Q :=
-        ((Nat.le_floor_iff (ht_pos _).le).mp hph).trans (ht_le_Q (j + 1))
-      have hpow : (7 / 8 : ℝ) ^ 36 ≤ (7 / 8 : ℝ) ^ (36 - j) :=
-        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-      have hyt : (7 / 8 : ℝ) ^ 36 * Q ≤ t j := by simp only [t, hrQ_cast]; nlinarith
-      exact ⟨⟨hp1, (Nat.le_floor_iff hQ_pos.le).mpr hleQ⟩, hpr, hyt.trans_lt hlo⟩
-  have hBset_disj : Set.PairwiseDisjoint (↑(range 36) : Set ℕ) Bset := by
-    intro i hi j hj hij
-    change Disjoint (Bset i) (Bset j)
-    rw [Finset.disjoint_left]
-    intro p hpi hpj
-    simp only [Bset, mem_filter, mem_Icc] at hpi hpj
-    have hi_le : (p : ℝ) ≤ t (i + 1) := (Nat.le_floor_iff (ht_pos _).le).mp hpi.1.2
-    have hj_le : (p : ℝ) ≤ t (j + 1) := (Nat.le_floor_iff (ht_pos _).le).mp hpj.1.2
-    rcases lt_or_gt_of_ne hij with hlt | hgt
-    · have hpow : (7 / 8 : ℝ) ^ (36 - (i + 1)) ≤ (7 / 8 : ℝ) ^ (36 - j) :=
-        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-      have hti : t (i + 1) ≤ t j := by simp only [t, hrQ_cast]; nlinarith
-      linarith [hpj.2.2]
-    · have hpow : (7 / 8 : ℝ) ^ (36 - (j + 1)) ≤ (7 / 8 : ℝ) ^ (36 - i) :=
-        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-      have htj : t (j + 1) ≤ t i := by simp only [t, hrQ_cast]; nlinarith
-      linarith [hpi.2.2]
-  have hBset_log : ∀ j : ℕ, j < 36 →
-      ∑ p ∈ Bset j, Real.log (p : ℝ) = Chebyshev.theta (t (j + 1)) - Chebyshev.theta (t j) :=
-    fun j hj => sum_primes_Ioc_eq_theta_sub (ht_pos j).le (ht_mono j hj)
-  -- Step 4: Upper bound on |Pset| via summation by parts.
-  have hk_le : (Pset.card : ℝ) ≤ (132 / 100 : ℝ) * (Q / Real.log Q) := by
-    have hcard_sum : (Pset.card : ℝ) = ∑ j ∈ range 36, ((Bset j).card : ℝ) := by
-      rw [hPset_eq, card_biUnion hBset_disj, Nat.cast_sum]
-    have hbuck : ∀ j ∈ range 36, ((Bset j).card : ℝ) ≤
-        (1 / Real.log (t j)) * (Chebyshev.theta (t (j + 1)) - Chebyshev.theta (t j)) := by
-      intro j hj
-      have hj36 : j < 36 := mem_range.mp hj
-      rw [← hBset_log j hj36, one_div, inv_mul_eq_div, le_div_iff₀ (hlog_tj_pos j (by omega))]
-      calc ((Bset j).card : ℝ) * Real.log (t j)
-          = ∑ _p ∈ Bset j, Real.log (t j) := by rw [sum_const, nsmul_eq_mul]
-        _ ≤ ∑ p ∈ Bset j, Real.log (p : ℝ) := sum_le_sum fun p hp =>
-            Real.log_le_log (ht_pos j) (mem_filter.mp hp).2.2.le
-    have hsbp := sum_by_parts_range 36 (by decide) (fun j => Chebyshev.theta (t j))
-      (fun j => 1 / Real.log (t j))
-    have h1 : (Pset.card : ℝ) ≤
-        (1 / Real.log (t 35)) * Chebyshev.theta (t 36) +
-          ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) *
-            Chebyshev.theta (t j) := by
-      have h0 : 0 ≤ (1 / Real.log (t 0)) * Chebyshev.theta (t 0) :=
-        mul_nonneg (one_div_nonneg.mpr (hlog_tj_pos 0 (by decide)).le) (Chebyshev.theta_nonneg _)
-      calc (Pset.card : ℝ) = ∑ j ∈ range 36, ((Bset j).card : ℝ) := hcard_sum
-        _ ≤ ∑ j ∈ range 36, (1 / Real.log (t j)) *
-              (Chebyshev.theta (t (j + 1)) - Chebyshev.theta (t j)) := sum_le_sum hbuck
-        _ = (1 / Real.log (t 35)) * Chebyshev.theta (t 36) -
-              (1 / Real.log (t 0)) * Chebyshev.theta (t 0) +
-              ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) *
-                Chebyshev.theta (t j) := hsbp
-        _ ≤ _ := by linarith
-    have h2 : (1 / Real.log (t 35)) * Chebyshev.theta (t 36) +
-          ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) *
-            Chebyshev.theta (t j) ≤
-        ((1106 / 1000 : ℝ) / (1 - (dQ 35 : ℝ)) +
-          (1106 / 1000 : ℝ) *
-            ∑ j ∈ Ico 1 36, (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) +
-          (16 / 1000 : ℝ) / (1 - (dQ 0 : ℝ))) * (Q / Real.log Q) := by
-      have htop : (1 / Real.log (t 35)) * Chebyshev.theta (t 36) ≤
-          ((1106 / 1000 : ℝ) * Q + (16 / 1000 : ℝ) * Q) * (1 / Real.log (t 35)) := by
-        rw [ht36, mul_comm]
-        exact mul_le_mul_of_nonneg_right (hth.2.1 Q hQ_pos.le le_rfl)
-          (one_div_nonneg.mpr (hlog_tj_pos 35 (by decide)).le)
-      have hmid : ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) *
-            Chebyshev.theta (t j) ≤
-          (∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) *
-            ((1106 / 1000 : ℝ) * t j)) +
-          (16 / 1000 : ℝ) * Q * (1 / Real.log (t 0) - 1 / Real.log (t 35)) := by
-        have htele : ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) =
-            1 / Real.log (t 0) - 1 / Real.log (t 35) := by
-          have := Finset.sum_range_sub' (fun j => 1 / Real.log (t j)) 35
-          have hsh : ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) =
-              ∑ i ∈ range 35, (1 / Real.log (t i) - 1 / Real.log (t (i + 1))) := by
-            refine Finset.sum_bij (fun j _ => j - 1)
-              (fun j hj => mem_range.mpr (by simp only [mem_Ico] at hj; omega))
-              (fun a ha b hb hab => by simp only [mem_Ico] at ha hb; omega)
-              (fun i hi => ⟨i + 1, mem_Ico.mpr ⟨by omega, by simp only [mem_range] at hi; omega⟩,
-                by omega⟩)
-              (fun j hj => by simp only [mem_Ico] at hj; rw [Nat.sub_add_cancel hj.1])
-          rw [hsh, this]
-        rw [← htele, Finset.mul_sum, ← Finset.sum_add_distrib]
-        refine sum_le_sum fun j hj => ?_
-        have hj1 : 1 ≤ j := (mem_Ico.mp hj).1
-        have hj35 : j ≤ 35 := by have := (mem_Ico.mp hj).2; omega
-        have hdiff_nn : 0 ≤ 1 / Real.log (t (j - 1)) - 1 / Real.log (t j) := by
-          have htm : t (j - 1) ≤ t j := by
-            simpa [Nat.sub_add_cancel hj1] using ht_mono (j - 1) (by omega)
-          have hle : Real.log (t (j - 1)) ≤ Real.log (t j) := Real.log_le_log (ht_pos _) htm
-          have := one_div_le_one_div_of_le (hlog_tj_pos (j - 1) (by omega)) hle
-          linarith
-        have htj_hi := hth.2.1 (t j) (ht_pos j).le (ht_le_Q j)
-        have := mul_le_mul_of_nonneg_left htj_hi hdiff_nn
-        linarith
-      have hsum_bound : ∑ j ∈ Ico 1 36, (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) *
-            ((1106 / 1000 : ℝ) * t j) ≤
-          (1106 / 1000 : ℝ) *
-            (∑ j ∈ Ico 1 36, (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ)))) *
-            (Q / Real.log Q) := by
-        rw [Finset.mul_sum, Finset.sum_mul]
-        refine sum_le_sum fun j hj => ?_
-        have hj1 : 1 ≤ j := (mem_Ico.mp hj).1
-        have hj35 : j ≤ 35 := by have := (mem_Ico.mp hj).2; omega
-        have hr_nn : 0 ≤ (1106 / 1000 : ℝ) * t j := mul_nonneg (by norm_num) (ht_pos j).le
-        calc (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) * ((1106 / 1000 : ℝ) * t j)
-            ≤ ((1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) / Real.log Q) *
-                ((1106 / 1000 : ℝ) * ((rQ j : ℝ) * Q)) :=
-              mul_le_mul_of_nonneg_right (hinv_diff_le j hj1 hj35) hr_nn
-          _ = (1106 / 1000 : ℝ) *
-                ((rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ)))) *
-                (Q / Real.log Q) := by ring
-      have htop_bound : (1106 / 1000 : ℝ) * Q * (1 / Real.log (t 35)) ≤
-          ((1106 / 1000 : ℝ) / (1 - (dQ 35 : ℝ))) * (Q / Real.log Q) := by
-        calc (1106 / 1000 : ℝ) * Q * (1 / Real.log (t 35))
-            ≤ (1106 / 1000 : ℝ) * Q * ((1 / (1 - (dQ 35 : ℝ))) / Real.log Q) :=
-              mul_le_mul_of_nonneg_left (hinv_log_le 35 (by decide)) (by positivity)
-          _ = ((1106 / 1000 : ℝ) / (1 - (dQ 35 : ℝ))) * (Q / Real.log Q) := by ring
-      have herr_bound : (16 / 1000 : ℝ) * Q * (1 / Real.log (t 0)) ≤
-          ((16 / 1000 : ℝ) / (1 - (dQ 0 : ℝ))) * (Q / Real.log Q) := by
-        calc (16 / 1000 : ℝ) * Q * (1 / Real.log (t 0))
-            ≤ (16 / 1000 : ℝ) * Q * ((1 / (1 - (dQ 0 : ℝ))) / Real.log Q) :=
-              mul_le_mul_of_nonneg_left (hinv_log_le 0 (by decide)) (by positivity)
-          _ = ((16 / 1000 : ℝ) / (1 - (dQ 0 : ℝ))) * (Q / Real.log Q) := by ring
-      linarith
-    have hrat : (1106 / 1000 : ℝ) / (1 - (dQ 35 : ℝ)) +
-        (1106 / 1000 : ℝ) *
-          ∑ j ∈ Ico 1 36, (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) +
-        (16 / 1000 : ℝ) / (1 - (dQ 0 : ℝ)) ≤ 132 / 100 := by
-      have h := Rat.cast_le (K := ℝ).mpr C_k_rat_le
-      simpa using h
-    exact (h1.trans h2).trans (mul_le_mul_of_nonneg_right hrat (div_nonneg hQ_pos.le hlogQ_pos.le))
-  -- Step 5: Upper bound on ∑ p ∈ Pset, p via summation by parts.
-  have hS1_le : (∑ p ∈ Pset, (p : ℝ)) ≤ (80 / 100 : ℝ) * (Q ^ 2 / Real.log Q) := by
-    have hsum_part : ∑ p ∈ Pset, (p : ℝ) = ∑ j ∈ range 36, ∑ p ∈ Bset j, (p : ℝ) := by
-      rw [hPset_eq, sum_biUnion hBset_disj]
-    have hbuck : ∀ j ∈ range 36, ∑ p ∈ Bset j, (p : ℝ) ≤
-        (t (j + 1) / Real.log (t j)) * (Chebyshev.theta (t (j + 1)) - Chebyshev.theta (t j)) := by
-      intro j hj
-      have hj36 : j < 36 := mem_range.mp hj
-      rw [← hBset_log j hj36, div_mul_eq_mul_div, le_div_iff₀ (hlog_tj_pos j (by omega)),
-        Finset.sum_mul, Finset.mul_sum]
-      refine sum_le_sum fun p hp => ?_
-      have hpm := mem_filter.mp hp
-      have hp_le : (p : ℝ) ≤ t (j + 1) := (Nat.le_floor_iff (ht_pos _).le).mp (mem_Icc.mp hpm.1).2
-      have hlog_le : Real.log (t j) ≤ Real.log (p : ℝ) := Real.log_le_log (ht_pos j) hpm.2.2.le
-      exact mul_le_mul hp_le hlog_le (hlog_tj_pos j (by omega)).le (ht_pos _).le
-    have hsbp := sum_by_parts_range 36 (by decide) (fun j => Chebyshev.theta (t j))
-      (fun j => t (j + 1) / Real.log (t j))
-    have h1 : ∑ p ∈ Pset, (p : ℝ) ≤
-        (t 36 / Real.log (t 35)) * Chebyshev.theta (t 36) +
-          ∑ j ∈ Ico 1 36, (t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) *
-            Chebyshev.theta (t j) := by
-      have h0 : 0 ≤ (t 1 / Real.log (t 0)) * Chebyshev.theta (t 0) :=
-        mul_nonneg (div_nonneg (ht_pos 1).le (hlog_tj_pos 0 (by decide)).le)
-          (Chebyshev.theta_nonneg _)
-      calc ∑ p ∈ Pset, (p : ℝ) = ∑ j ∈ range 36, ∑ p ∈ Bset j, (p : ℝ) := hsum_part
-        _ ≤ ∑ j ∈ range 36, (t (j + 1) / Real.log (t j)) *
-              (Chebyshev.theta (t (j + 1)) - Chebyshev.theta (t j)) := sum_le_sum hbuck
-        _ = (t 36 / Real.log (t 35)) * Chebyshev.theta (t 36) -
-              (t 1 / Real.log (t 0)) * Chebyshev.theta (t 0) +
-              ∑ j ∈ Ico 1 36, (t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) *
-                Chebyshev.theta (t j) := by
-          convert hsbp using 2
-          refine sum_congr rfl fun j hj => ?_
-          rw [Nat.sub_add_cancel (mem_Ico.mp hj).1]
-        _ ≤ _ := by linarith
-    -- For each j ∈ Ico 1 36, bound the weight w_j = t j / log(t (j-1)) - t (j+1) / log(t j) < 0.
-    have hw_ub : ∀ j : ℕ, 1 ≤ j → j ≤ 35 →
-        t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j) ≤
-          (((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-            (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ)))) *
-            (Q / Real.log Q) := fun j hj1 hj35 => by
-      have hsplit : t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j) =
-          (t j - t (j + 1)) / Real.log (t j) +
-            t j * (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) := by ring
-      rw [hsplit]
-      have hlog_le : Real.log (t j) ≤ Real.log Q := Real.log_le_log (ht_pos j) (ht_le_Q j)
-      have hdiff_neg : t j - t (j + 1) ≤ 0 := sub_nonpos.mpr (ht_mono j (by omega))
-      have hterm1 : (t j - t (j + 1)) / Real.log (t j) ≤
-          ((rQ j : ℝ) - (rQ (j + 1) : ℝ)) * (Q / Real.log Q) := by
-        have hinv := one_div_le_one_div_of_le (hlog_tj_pos j (by omega)) hlog_le
-        have hmul : (t j - t (j + 1)) / Real.log (t j) ≤ (t j - t (j + 1)) / Real.log Q := by
-          simpa [div_eq_mul_inv] using mul_le_mul_of_nonpos_left hinv hdiff_neg
-        calc (t j - t (j + 1)) / Real.log (t j)
-            ≤ ((rQ j : ℝ) * Q - (rQ (j + 1) : ℝ) * Q) / Real.log Q := hmul
-          _ = ((rQ j : ℝ) - (rQ (j + 1) : ℝ)) * (Q / Real.log Q) := by ring
-      have hterm2 : t j * (1 / Real.log (t (j - 1)) - 1 / Real.log (t j)) ≤
-          (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) *
-            (Q / Real.log Q) := by
-        calc t j * (1 / Real.log (t (j - 1)) - 1 / Real.log (t j))
-            ≤ ((rQ j : ℝ) * Q) *
-                ((1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) / Real.log Q) :=
-              mul_le_mul_of_nonneg_left (hinv_diff_le j hj1 hj35) (ht_pos j).le
-          _ = (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) *
-                (Q / Real.log Q) := by ring
-      linarith
-    have hw_neg : ∀ j : ℕ, 1 ≤ j → j ≤ 35 →
-        t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j) ≤ 0 := fun j hj1 hj35 => by
-      have hrat0 : ((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-          (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))) ≤ 0 := by
-        have h := Rat.cast_le (K := ℝ).mpr (wQ_nonpos ⟨j, by omega⟩ hj1)
-        simpa using h
-      exact (hw_ub j hj1 hj35).trans (mul_nonpos_of_nonpos_of_nonneg hrat0
-        (div_nonneg hQ_pos.le hlogQ_pos.le))
-    have hneg_w_le : ∀ j : ℕ, 1 ≤ j → j ≤ 35 →
-        -(t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) ≤
-          (((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ))) * (Q / Real.log Q) := by
-      intro j hj1 hj35
-      have htm : t (j - 1) ≤ t j := by
-        simpa [Nat.sub_add_cancel hj1] using ht_mono (j - 1) (by omega)
-      have hlog_mono : Real.log (t (j - 1)) ≤ Real.log (t j) := Real.log_le_log (ht_pos _) htm
-      have hinv1 : 1 / Real.log (t j) ≤ 1 / Real.log (t (j - 1)) :=
-        one_div_le_one_div_of_le (hlog_tj_pos (j - 1) (by omega)) hlog_mono
-      have hstep1 : -(t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) ≤
-          (t (j + 1) - t j) * (1 / Real.log (t j)) := by
-        have hmul := mul_le_mul_of_nonneg_left hinv1 (ht_pos j).le
-        have heq1 : -(t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) =
-            t (j + 1) * (1 / Real.log (t j)) - t j * (1 / Real.log (t (j - 1))) := by ring
-        have heq2 : (t (j + 1) - t j) * (1 / Real.log (t j)) =
-            t (j + 1) * (1 / Real.log (t j)) - t j * (1 / Real.log (t j)) := by ring
-        linarith
-      calc -(t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j))
-          ≤ (t (j + 1) - t j) * (1 / Real.log (t j)) := hstep1
-        _ ≤ ((rQ (j + 1) : ℝ) * Q - (rQ j : ℝ) * Q) * ((1 / (1 - (dQ j : ℝ))) / Real.log Q) :=
-            mul_le_mul_of_nonneg_left (hinv_log_le j (by omega))
-              (sub_nonneg.mpr (ht_mono j (by omega)))
-        _ = (((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ))) * (Q / Real.log Q) := by ring
-    have h2 : (t 36 / Real.log (t 35)) * Chebyshev.theta (t 36) +
-          ∑ j ∈ Ico 1 36, (t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) *
-            Chebyshev.theta (t j) ≤
-        ((1122 / 1000 : ℝ) / (1 - (dQ 35 : ℝ)) +
-          (921 / 1000 : ℝ) *
-            (∑ j ∈ Ico 1 36, (rQ j : ℝ) * (((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-              (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))))) +
-          (25 / 1000 : ℝ) *
-            (∑ j ∈ Ico 1 36, ((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ)))) *
-          (Q ^ 2 / Real.log Q) := by
-      have htop : (t 36 / Real.log (t 35)) * Chebyshev.theta (t 36) ≤
-          ((1122 / 1000 : ℝ) / (1 - (dQ 35 : ℝ))) * (Q ^ 2 / Real.log Q) := by
-        rw [ht36]
-        have hthQ : Chebyshev.theta Q ≤ (1122 / 1000 : ℝ) * Q := by
-          linarith [hth.2.1 Q hQ_pos.le le_rfl]
-        calc (Q / Real.log (t 35)) * Chebyshev.theta Q
-            ≤ (Q / Real.log (t 35)) * ((1122 / 1000 : ℝ) * Q) :=
-              mul_le_mul_of_nonneg_left hthQ
-                (div_nonneg hQ_pos.le (hlog_tj_pos 35 (by decide)).le)
-          _ = (Q * ((1122 / 1000 : ℝ) * Q)) * (1 / Real.log (t 35)) := by ring
-          _ ≤ (Q * ((1122 / 1000 : ℝ) * Q)) * ((1 / (1 - (dQ 35 : ℝ))) / Real.log Q) :=
-              mul_le_mul_of_nonneg_left (hinv_log_le 35 (by decide)) (by positivity)
-          _ = ((1122 / 1000 : ℝ) / (1 - (dQ 35 : ℝ))) * (Q ^ 2 / Real.log Q) := by ring
-      have hmid : ∑ j ∈ Ico 1 36, (t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)) *
-            Chebyshev.theta (t j) ≤
-          ((921 / 1000 : ℝ) *
-            (∑ j ∈ Ico 1 36, (rQ j : ℝ) * (((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-              (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))))) +
-          (25 / 1000 : ℝ) *
-            (∑ j ∈ Ico 1 36, ((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ)))) *
-            (Q ^ 2 / Real.log Q) := by
-        rw [add_mul, Finset.mul_sum, Finset.mul_sum, Finset.sum_mul, Finset.sum_mul,
-          ← Finset.sum_add_distrib]
-        refine sum_le_sum fun j hj => ?_
-        have hj1 : 1 ≤ j := (mem_Ico.mp hj).1
-        have hj35 : j ≤ 35 := by have := (mem_Ico.mp hj).2; omega
-        have hth_j : (921 / 1000 : ℝ) * t j - (25 / 1000 : ℝ) * Q ≤ Chebyshev.theta (t j) := by
-          have hlo := hth.1 (t j) (ht_ge_30 j (by omega)) (ht_le_Q j)
-          have hA := mul_le_mul_of_nonneg_right chebyshevConst_ge (ht_pos j).le
-          linarith
-        have hw0 := hw_neg j hj1 hj35
-        set wj : ℝ := t j / Real.log (t (j - 1)) - t (j + 1) / Real.log (t j)
-        have hstep1 : wj * Chebyshev.theta (t j) ≤
-            wj * ((921 / 1000 : ℝ) * t j) + (-wj) * ((25 / 1000 : ℝ) * Q) := by
-          have h := mul_le_mul_of_nonpos_left hth_j hw0
-          linarith
-        have hw1 : wj * ((921 / 1000 : ℝ) * t j) ≤
-            (921 / 1000 : ℝ) * ((rQ j : ℝ) * (((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-              (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))))) *
-              (Q ^ 2 / Real.log Q) := by
-          calc wj * ((921 / 1000 : ℝ) * t j)
-              ≤ ((((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-                  (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ)))) *
-                  (Q / Real.log Q)) * ((921 / 1000 : ℝ) * ((rQ j : ℝ) * Q)) :=
-                mul_le_mul_of_nonneg_right (hw_ub j hj1 hj35)
-                  (mul_nonneg (by norm_num) (ht_pos j).le)
-            _ = (921 / 1000 : ℝ) * ((rQ j : ℝ) * (((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-                  (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))))) *
-                  (Q ^ 2 / Real.log Q) := by ring
-        have hw2 : (-wj) * ((25 / 1000 : ℝ) * Q) ≤
-            (25 / 1000 : ℝ) * (((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ))) *
-              (Q ^ 2 / Real.log Q) := by
-          calc (-wj) * ((25 / 1000 : ℝ) * Q)
-              ≤ ((((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ))) * (Q / Real.log Q)) *
-                  ((25 / 1000 : ℝ) * Q) :=
-                mul_le_mul_of_nonneg_right (hneg_w_le j hj1 hj35) (by positivity)
-            _ = (25 / 1000 : ℝ) * (((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ))) *
-                  (Q ^ 2 / Real.log Q) := by ring
-        linarith
-      linarith
-    have hrat : (1122 / 1000 : ℝ) / (1 - (dQ 35 : ℝ)) +
-        (921 / 1000 : ℝ) *
-          (∑ j ∈ Ico 1 36, (rQ j : ℝ) * (((rQ j : ℝ) - (rQ (j + 1) : ℝ)) +
-            (rQ j : ℝ) * (1 / (1 - (dQ (j - 1) : ℝ)) - 1 / (1 - (dQ j : ℝ))))) +
-        (25 / 1000 : ℝ) *
-          (∑ j ∈ Ico 1 36, ((rQ (j + 1) : ℝ) - (rQ j : ℝ)) / (1 - (dQ j : ℝ))) ≤ 80 / 100 := by
-      have h := Rat.cast_le (K := ℝ).mpr C_S1_rat_le
-      simpa using h
-    exact (h1.trans h2).trans (mul_le_mul_of_nonneg_right hrat
-      (div_nonneg (sq_nonneg Q) hlogQ_pos.le))
-  exact ⟨hPset_ne, hS0_ge, hk_le, hS1_le⟩
 
 end TruthMines.Core.NumberTheory.ExplicitPrimeBounds

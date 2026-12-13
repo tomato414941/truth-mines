@@ -33,9 +33,9 @@ Adapted from [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](
 under the [Apache License 2.0](LICENSE-APACHE).
 
 Provides completely explicit Chebyshev bounds on $\psi(x)$ and $\theta(x)$ via
-Chebyshev's five-term factorial identity together with geometric-bucket
-summation-by-parts prime-interval bounds (`ChebyshevEffective.lean`) under
-namespace `TruthMines.Core.NumberTheory.ExplicitPrimeBounds`, used across
+Chebyshev's five-term factorial identity together with prime-interval
+$\theta$-difference identities (`ChebyshevEffective.lean`) under namespace
+`TruthMines.Core.NumberTheory.ExplicitPrimeBounds`, used across
 `TruthMines/ErdosPrimePowerCofactorValues/`:
 
 * Adapted from `PaperLib/NumberTheory/PrimeCounting/ChebyshevEffective.lean`

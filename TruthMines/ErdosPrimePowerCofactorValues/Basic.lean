@@ -3,19 +3,16 @@ module
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective
 
 /-!
-# Erdős's Prime-Power Cofactor Sum $w_1(n)$: Algebraic Structure, Parity Rigidity, and Iterates
+# Erdős's Prime-Power Cofactor Sum $w_1(n)$: Algebraic Structure and Parity Rigidity
 
-Following Erdős (*Congress. Numer.*, 1980), Guy (*Unsolved Problems in Number Theory*, Problem B41,
-p. 64), OEIS `A028236` / `A066504`, and John M. Campbell (`arXiv:2611.07617v1`, Nov 5, 2026), we
-define the prime-power cofactor sum
-$$w_1(n) = \sum_{p^{\alpha_p} \parallel n} \frac{n}{p^{\alpha_p}} \quad (n \ge 1, \; w_1(1) = 0),$$
-its $k$-fold iterates $w_k(n) = w_1^{[k]}(n)$, and the value-set counting functions
-$$V(x) = \bigl|\{w_1(n) : 1 \le n \le x\}\bigr|, \qquad
-  V_k(x) = \bigl|\{w_k(n) : 1 \le n \le x\}\bigr|.$$
+Following Erdős (*Congress. Numer.* XXVII (1980), 3–21), Guy (*Unsolved Problems in Number Theory*,
+Problem B41), OEIS `A028236` / `A066504`, and John M. Campbell (`arXiv:2611.07617v1`, Nov 5, 2026),
+we define the prime-power cofactor sum
+$$w_1(n) = \sum_{p^{\alpha_p} \parallel n} \frac{n}{p^{\alpha_p}} \quad (n \ge 1, \; w_1(1) = 0)$$
+and its value-set counting function
+$$V(x) = \bigl|\{w_1(n) : 1 \le n \le x\}\bigr|.$$
 
 ## Main results in this module
 
@@ -25,15 +22,11 @@ $$V(x) = \bigl|\{w_1(n) : 1 \le n \le x\}\bigr|, \qquad
 * `odd_primePowerCofactorSum_of_even` & `exists_odd_mem_of_even_mem_valueSet`: **exact parity
   rigidity**—for every even integer $n \ge 2$, $w_1(n)$ is odd, so every even value in
   $\{w_1(n) : 1 \le n \le x\}$ arises from an odd input $n \le x$.
-* `tendsto_iteratedValueCount_two_atTop`: **unconditional divergence of the second-iterate value
-  count** $\lim_{x \to \infty} V_2(x) = \infty$, addressing Erdős's 1980 iterate problem via
-  $2$-adic splitting of $w_2(3 p) = w_1(p + 3)$ and `prime_interval_chebyshev_bounds`.
 -/
 
 public noncomputable section
 
-open Finset Filter
-open TruthMines.Core.NumberTheory.ExplicitPrimeBounds
+open Finset
 
 namespace TruthMines.ErdosPrimePowerCofactorValues
 
@@ -52,14 +45,6 @@ taking $w_1(0) = w_1(1) = 0$. -/
 @[expose] def valueCount (x : ℝ) : ℕ :=
   (valueSet x).card
 
-/-- The $k$-th iterate $w_k(n) = w_1^{[k]}(n)$ of Erdős's prime-power cofactor sum. -/
-@[expose] def iteratedCofactorSum (k n : ℕ) : ℕ :=
-  primePowerCofactorSum^[k] n
-
-/-- Value-counting function $V_k(x) = |\{w_k(n) : 1 \le n \le x\}|$ of the $k$-th iterate. -/
-@[expose] def iteratedValueCount (k : ℕ) (x : ℝ) : ℕ :=
-  ((Finset.Icc 1 ⌊x⌋₊).image (iteratedCofactorSum k)).card
-
 theorem primePowerCofactorSum_def (n : ℕ) :
     primePowerCofactorSum n = ∑ p ∈ n.primeFactors, n / p ^ (n.factorization p) := rfl
 
@@ -68,12 +53,6 @@ theorem valueSet_def (x : ℝ) :
 
 theorem valueCount_def (x : ℝ) :
     valueCount x = (valueSet x).card := rfl
-
-theorem iteratedCofactorSum_def (k n : ℕ) :
-    iteratedCofactorSum k n = primePowerCofactorSum^[k] n := rfl
-
-theorem iteratedValueCount_def (k : ℕ) (x : ℝ) :
-    iteratedValueCount k x = ((Finset.Icc 1 ⌊x⌋₊).image (iteratedCofactorSum k)).card := rfl
 
 @[simp] theorem primePowerCofactorSum_zero : primePowerCofactorSum 0 = 0 := by
   simp [primePowerCofactorSum]
@@ -244,180 +223,5 @@ theorem exists_odd_mem_of_even_mem_valueSet {x : ℝ} {v : ℕ}
       (odd_primePowerCofactorSum_of_even (Finset.mem_Icc.mp hnI).1 h2)) heven
   · exact ⟨n, hnI, h2, rfl⟩
 
-/-! ### 4. Second-iterate divergence $\lim_{x \to \infty} V_2(x) = \infty$ -/
-
-/-- For every odd prime $p > 3$ such that $p + 3$ is not a power of $2$,
-$w_2(3 p) = w_1(p + 3)$ satisfies $(w_2(3 p))^2 \ge 4 (p + 3)$. -/
-theorem four_mul_add_three_le_sq_iteratedCofactorSum_two {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
-    (hnotpow : ∀ k : ℕ, p + 3 ≠ 2 ^ k) :
-    4 * (p + 3) ≤ (iteratedCofactorSum 2 (3 * p)) ^ 2 := by
-  have hp_not3 : ¬ p ∣ 3 := fun hd ↦ by have := Nat.le_of_dvd (by decide) hd; omega
-  have hw1 : primePowerCofactorSum (3 * p) = p + 3 := by
-    rw [primePowerCofactorSum_mul_prime (by decide) hp hp_not3,
-      primePowerCofactorSum_prime Nat.prime_three, mul_one]
-  have heven : 2 ∣ p + 3 := by
-    rcases hp.eq_two_or_odd with rfl | hmod <;> omega
-  let a := (p + 3).factorization 2
-  have ha1 : 1 ≤ a := Nat.Prime.factorization_pos_of_dvd Nat.prime_two (by omega) heven
-  let u := (p + 3) / 2 ^ a
-  have hfac : 2 ^ a * u = p + 3 := Nat.mul_div_cancel' (Nat.ordProj_dvd (p + 3) 2)
-  have hu_odd : ¬ 2 ∣ u := Nat.not_dvd_ordCompl Nat.prime_two (by omega)
-  have hu_gt1 : 1 < u := by
-    have hu_ne0 : u ≠ 0 := fun h0 ↦ by rw [h0, mul_zero] at hfac; omega
-    have hu_ne1 : u ≠ 1 := fun h1 ↦ hnotpow a (by rw [← hfac, h1, mul_one])
-    exact Nat.lt_of_le_of_ne (Nat.pos_of_ne_zero hu_ne0) hu_ne1.symm
-  have hcop : (2 ^ a).Coprime u :=
-    (Nat.prime_two.coprime_iff_not_dvd.mpr hu_odd).pow_left a
-  have hw2 : iteratedCofactorSum 2 (3 * p) = 2 ^ a * primePowerCofactorSum u + u := by
-    change primePowerCofactorSum (primePowerCofactorSum (3 * p)) = _
-    rw [hw1, ← hfac,
-      primePowerCofactorSum_mul_of_coprime (Nat.one_le_pow a 2 zero_lt_two) hu_gt1.le hcop,
-      primePowerCofactorSum_prime_pow Nat.prime_two ha1, mul_one, add_comm]
-  have hwu_pos : 1 ≤ primePowerCofactorSum u := primePowerCofactorSum_pos hu_gt1
-  have hge : 2 ^ a + u ≤ iteratedCofactorSum 2 (3 * p) := by
-    rw [hw2]; nlinarith
-  calc 4 * (p + 3) = 4 * (2 ^ a * u) := by rw [hfac]
-    _ ≤ (2 ^ a + u) ^ 2 := by nlinarith [sq_nonneg ((2 ^ a : ℤ) - (u : ℤ))]
-    _ ≤ (iteratedCofactorSum 2 (3 * p)) ^ 2 := Nat.pow_le_pow_left hge 2
-
-/-- For every threshold $M : ℕ$, there exists $n \ge 1$ with $w_2(n) > M$. -/
-theorem exists_gt_iteratedCofactorSum_two (M : ℕ) :
-    ∃ n : ℕ, 1 ≤ n ∧ M < iteratedCofactorSum 2 n := by
-  let Q : ℝ := max 15500 (((M + 1 : ℕ) : ℝ) ^ 2 * 1000)
-  have hQ : 15500 ≤ Q := le_max_left _ _
-  rcases prime_interval_chebyshev_bounds hQ with ⟨_, hsum_log, _, _⟩
-  let Pset := (Finset.Icc (1 : ℕ) ⌊Q⌋₊).filter
-    (fun p : ℕ => p.Prime ∧ (7 / 8 : ℝ) ^ 36 * Q < (p : ℝ))
-  have hexists_good : ∃ p ∈ Pset, ∀ k : ℕ, p + 3 ≠ 2 ^ k := by
-    by_contra hno
-    push Not at hno
-    let k0 := Nat.log 2 ⌊(7 / 8 : ℝ) ^ 36 * Q⌋₊
-    have hsub : Pset ⊆ (Finset.Icc k0 (k0 + 8)).image (fun k : ℕ ↦ 2 ^ k - 3) := fun p hp ↦ by
-      obtain ⟨k, hk⟩ := hno p hp
-      have hp_f := Finset.mem_filter.mp hp
-      have hpQ : p ≤ ⌊Q⌋₊ := (Finset.mem_Icc.mp hp_f.1).2
-      have hp_lo : (7 / 8 : ℝ) ^ 36 * Q < (p : ℝ) := hp_f.2.2
-      have h2k_lo : ⌊(7 / 8 : ℝ) ^ 36 * Q⌋₊ < 2 ^ k := by
-        have h1 : (⌊(7 / 8 : ℝ) ^ 36 * Q⌋₊ : ℝ) ≤ (7 / 8 : ℝ) ^ 36 * Q :=
-          Nat.floor_le (by positivity)
-        have h2 : (7 / 8 : ℝ) ^ 36 * Q < ((2 ^ k : ℕ) : ℝ) := by
-          rw [← hk]; push_cast; linarith
-        exact_mod_cast h1.trans_lt h2
-      have hk_ge : k0 ≤ k := by
-        by_contra hlt; push Not at hlt
-        have hpow : 2 ^ k ≤ 2 ^ k0 := Nat.pow_le_pow_right (by decide) (by omega)
-        have hfl_pos : 0 < ⌊(7 / 8 : ℝ) ^ 36 * Q⌋₊ := Nat.floor_pos.mpr (by
-          have : (1 : ℝ) ≤ (7 / 8 : ℝ) ^ 36 * 15500 := by norm_num
-          nlinarith)
-        have hle := hpow.trans (Nat.pow_log_le_self 2 hfl_pos.ne')
-        omega
-      have hk_le : k ≤ k0 + 8 := by
-        by_contra hgt; push Not at hgt
-        have hpow1 : 2 ^ (k0 + 1) * 2 ^ 8 ≤ 2 ^ k := by
-          rw [← pow_add]; exact Nat.pow_le_pow_right (by decide) (by omega)
-        have hgt_fl : ⌊(7 / 8 : ℝ) ^ 36 * Q⌋₊ < 2 ^ (k0 + 1) :=
-          Nat.lt_pow_succ_log_self one_lt_two _
-        have hreal1 : (7 / 8 : ℝ) ^ 36 * Q < ((2 ^ (k0 + 1) : ℕ) : ℝ) :=
-          (Nat.lt_floor_add_one _).trans_le (by exact_mod_cast hgt_fl)
-        have h256 : (256 : ℝ) * ((7 / 8 : ℝ) ^ 36 * Q) < ((2 ^ k : ℕ) : ℝ) := by
-          have hcast : ((2 ^ (k0 + 1) : ℕ) : ℝ) * 256 ≤ ((2 ^ k : ℕ) : ℝ) := by
-            exact_mod_cast hpow1
-          linarith
-        have hp_leQ : (p : ℝ) ≤ Q := (Nat.le_floor_iff (by positivity)).mp hpQ
-        have h2k_le : ((2 ^ k : ℕ) : ℝ) ≤ Q + 3 := by
-          rw [← hk]; push_cast; linarith
-        have hnum : (256 : ℝ) * (7 / 8 : ℝ) ^ 36 ≥ 2 := by norm_num
-        nlinarith
-      exact Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨hk_ge, hk_le⟩, by omega⟩
-    have hcard_le : Pset.card ≤ 9 :=
-      (Finset.card_le_card hsub).trans (Finset.card_image_le.trans (by rw [Nat.card_Icc]; omega))
-    have hlogQ_lt : Real.log Q ≤ (1 / 100 : ℝ) * Q := by
-      have h2 : Real.log (Q / 1000) ≤ Q / 1000 - 1 :=
-        Real.log_le_sub_one_of_pos (by positivity)
-      have h3 : Real.log (1000 : ℝ) ≤ 10 := by
-        have hpow10 : (1000 : ℝ) ≤ (2 : ℝ) ^ 10 := by norm_num
-        have hl := Real.log_le_log (by norm_num) hpow10
-        rw [Real.log_pow] at hl; push_cast at hl
-        have hlog2 : Real.log 2 ≤ 1 := by
-          linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
-        linarith
-      rw [Real.log_div (by positivity) (by norm_num)] at h2
-      linarith
-    have hsum_ub : ∑ p ∈ Pset, Real.log (p : ℝ) ≤ (9 : ℝ) * ((1 / 100 : ℝ) * Q) := by
-      calc ∑ p ∈ Pset, Real.log (p : ℝ)
-          ≤ ∑ _p ∈ Pset, ((1 / 100 : ℝ) * Q) := Finset.sum_le_sum fun p hp ↦ by
-            have hp_f := Finset.mem_filter.mp hp
-            have hp1 : 1 ≤ p := (Finset.mem_Icc.mp hp_f.1).1
-            have hpQ : p ≤ ⌊Q⌋₊ := (Finset.mem_Icc.mp hp_f.1).2
-            exact (Real.log_le_log (by exact_mod_cast hp1)
-              ((Nat.le_floor_iff (by positivity)).mp hpQ)).trans hlogQ_lt
-        _ = (Pset.card : ℝ) * ((1 / 100 : ℝ) * Q) := by rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ 9 * ((1 / 100 : ℝ) * Q) :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast hcard_le) (by positivity)
-    change (88 / 100 : ℝ) * Q ≤ ∑ p ∈ Pset, Real.log (p : ℝ) at hsum_log
-    linarith
-  rcases hexists_good with ⟨p, hpP, hnotpow⟩
-  have hp_f := Finset.mem_filter.mp hpP
-  have hp_pr : p.Prime := hp_f.2.1
-  have hp_lo : (7 / 8 : ℝ) ^ 36 * Q < (p : ℝ) := hp_f.2.2
-  have hp_gt3 : 3 < p := by
-    have : (30 : ℝ) < (7 / 8 : ℝ) ^ 36 * 15500 := by norm_num
-    have hpR : (30 : ℝ) < (p : ℝ) := by nlinarith
-    exact_mod_cast (by linarith : (3 : ℝ) < (p : ℝ))
-  have hsq := four_mul_add_three_le_sq_iteratedCofactorSum_two hp_pr hp_gt3 hnotpow
-  have hQ_geM : ((M + 1 : ℕ) : ℝ) ^ 2 * 1000 ≤ Q := le_max_right _ _
-  have hp_gt_Msq : (M + 1) ^ 2 < 4 * (p + 3) := by
-    have h78 : (8 / 1000 : ℝ) ≤ (7 / 8 : ℝ) ^ 36 := by norm_num
-    have hR : (((M + 1 : ℕ) : ℝ)) ^ 2 < 4 * ((p : ℝ) + 3) := by nlinarith
-    exact_mod_cast hR
-  have hlt_sq : (M + 1) ^ 2 < (iteratedCofactorSum 2 (3 * p)) ^ 2 := hp_gt_Msq.trans_le hsq
-  refine ⟨3 * p, by omega, ?_⟩
-  by_contra hle; push Not at hle
-  have : (iteratedCofactorSum 2 (3 * p)) ^ 2 ≤ (M + 1) ^ 2 :=
-    Nat.pow_le_pow_left (by omega) 2
-  omega
-
-/-- **Unconditional divergence of Erdős's second-iterate value count**:
-$\lim_{x \to \infty} V_2(x) = \infty$. -/
-theorem tendsto_iteratedValueCount_two_atTop :
-    Tendsto (iteratedValueCount 2) atTop atTop := by
-  rw [Filter.tendsto_atTop_atTop]
-  intro K
-  have hex : ∀ m : ℕ, ∃ N : ℕ, m ≤ iteratedValueCount 2 (N : ℝ) := by
-    intro m
-    induction m with
-    | zero => exact ⟨1, Nat.zero_le _⟩
-    | succ m ih =>
-      rcases ih with ⟨N, hmN⟩
-      let S := (Finset.Icc 1 N).image (iteratedCofactorSum 2)
-      let M := S.sup id
-      rcases exists_gt_iteratedCofactorSum_two M with ⟨n, hn1, hMn⟩
-      let N' := max N n
-      refine ⟨N', ?_⟩
-      unfold iteratedValueCount
-      rw [Nat.floor_natCast]
-      let S' := (Finset.Icc 1 N').image (iteratedCofactorSum 2)
-      have hsub : insert (iteratedCofactorSum 2 n) S ⊆ S' := by
-        intro v hv
-        rcases Finset.mem_insert.mp hv with rfl | hvS
-        · exact Finset.mem_image.mpr ⟨n, Finset.mem_Icc.mpr ⟨hn1, le_max_right N n⟩, rfl⟩
-        · rcases Finset.mem_image.mp hvS with ⟨k, hkI, rfl⟩
-          exact Finset.mem_image.mpr ⟨k, Finset.mem_Icc.mpr ⟨(Finset.mem_Icc.mp hkI).1,
-            (Finset.mem_Icc.mp hkI).2.trans (le_max_left N n)⟩, rfl⟩
-      have hnotmem : iteratedCofactorSum 2 n ∉ S := fun hmem ↦
-        (lt_self_iff_false _).mp (hMn.trans_le (Finset.le_sup (f := id) hmem))
-      have hcardS : m ≤ S.card := by
-        unfold iteratedValueCount at hmN; rwa [Nat.floor_natCast] at hmN
-      have hcard_ins : (insert (iteratedCofactorSum 2 n) S).card = S.card + 1 :=
-        Finset.card_insert_of_notMem hnotmem
-      calc m + 1 ≤ S.card + 1 := Nat.add_le_add_right hcardS 1
-        _ = (insert (iteratedCofactorSum 2 n) S).card := hcard_ins.symm
-        _ ≤ S'.card := Finset.card_le_card hsub
-  rcases hex K with ⟨N, hKN⟩
-  refine ⟨(N : ℝ), fun x hx ↦ hKN.trans ?_⟩
-  unfold iteratedValueCount
-  rw [Nat.floor_natCast]
-  refine Finset.card_le_card (Finset.image_subset_image (Finset.Icc_subset_Icc_right ?_))
-  exact (Nat.le_floor_iff (le_trans (Nat.cast_nonneg N) hx)).mpr hx
 
 end TruthMines.ErdosPrimePowerCofactorValues

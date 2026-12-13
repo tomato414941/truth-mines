@@ -121,7 +121,7 @@ theorem outer_primes_card_ge {Q : ℝ} (hQ : 15500 ≤ Q) :
   let Pset := (Finset.Icc (1 : ℕ) ⌊Q⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ Q / 64 < (p : ℝ))
   have hQ_pos : 0 < Q := by linarith
   have hlogQ_pos : 0 < Real.log Q := Real.log_pos (by linarith)
-  rcases chebyshev_theta_error_bounds hQ with ⟨hth_lo, hth_hi, _⟩
+  rcases chebyshev_theta_error_bounds hQ with ⟨hth_lo, hth_hi⟩
   have hc_ge := chebyshevConst_ge
   have hsum_eq := sum_primes_Ioc_eq_theta_sub (by positivity : (0 : ℝ) ≤ Q / 64)
     (by linarith : Q / 64 ≤ Q)
@@ -222,7 +222,7 @@ theorem sum_primes_inv_Ioc_ge {Y a : ℕ} (hY : 243 ≤ Y) (ha : 12 ≤ a) :
         hYa_ge.trans (Nat.le_mul_of_pos_left _ (Nat.one_le_pow _ 3 (by decide)))
       exact_mod_cast this
     have hQ3_ge : 30 ≤ Q / 3 := by linarith
-    rcases chebyshev_theta_error_bounds hQ_ge with ⟨hth_lo, hth_hi, _⟩
+    rcases chebyshev_theta_error_bounds hQ_ge with ⟨hth_lo, hth_hi⟩
     have hc_ge := chebyshevConst_ge
     have hBj_eq : B j = (Finset.Icc (1 : ℕ) ⌊Q⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ Q / 3 < (p : ℝ)) := by
       have hfl : ⌊Q⌋₊ = Qnat := Nat.floor_natCast Qnat
@@ -375,7 +375,7 @@ theorem sum_primes_inv_Ioc_le {Y a : ℕ} (hY : 243 ≤ Y) (ha : 12 ≤ a) :
     have hQ_ge : 15500 ≤ Q := by
       dsimp [Q, Qnat]
       exact_mod_cast hYa_ge.trans (Nat.le_mul_of_pos_left _ (Nat.one_le_pow _ 2 zero_lt_two))
-    rcases chebyshev_theta_error_bounds hQ_ge with ⟨hth_lo, hth_hi, _⟩
+    rcases chebyshev_theta_error_bounds hQ_ge with ⟨hth_lo, hth_hi⟩
     have hc_ge := chebyshevConst_ge
     have hBj_eq : B j = (Finset.Icc (1 : ℕ) ⌊Q⌋₊).filter (fun p : ℕ ↦ p.Prime ∧ Q / 2 < (p : ℝ)) := by
       have hfl : ⌊Q⌋₊ = Qnat := Nat.floor_natCast Qnat

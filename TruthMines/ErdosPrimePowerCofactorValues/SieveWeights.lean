@@ -28,8 +28,6 @@ $w_1(n)$:
 * `sum_tailSquarefree_le_16`, `sum_tailSquarefree_le_4`, `sum_tailSquarefree_half_le_40`, and
   `sum_evenModFour_gcd_tailWeight1_le` / `sum_evenModFour_gcd_tailWeightHalf_le`: explicit
   telescoping Euler-product and harmonic GCD bounds over $e, f \equiv 2 \pmod 4$.
-* `sum_primes_inv_Ioc_ge`, `sum_primes_inv_Ioc_le`, and `sum_primes_inv_mod_Ioc_le`: calculus-free
-  triadic/dyadic prime-reciprocal lower, upper, and Selberg arithmetic-progression upper bounds.
 -/
 
 public noncomputable section

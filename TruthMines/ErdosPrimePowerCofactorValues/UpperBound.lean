@@ -9,16 +9,21 @@ public import TruthMines.ErdosPrimePowerCofactorValues.Basic
 /-!
 # Nontrivial Upper Bound $\limsup_{x \to \infty} V(x) / x \le 17 / 30 < 1$
 
-In Section 6 of `arXiv:2611.07617v1` (Nov 5, 2026), John M. Campbell noted only the trivial upper
-bound $\liminf_{x \to \infty} V(x) / x \le 1$ and posed the problem of bounding and estimating
-$V(x) / x$.
+In *Congress. Numer.* XXVII (1980), 3–21 (also Guy, *Unsolved Problems in Number Theory*, Problem
+B41), Erdős asked whether $V(x) = |\{w_1(n) : 1 \le n \le x\}|$ satisfies $V(x) = o(x)$. John M.
+Campbell (`arXiv:2611.07617v1`, Nov 5, 2026) resolved Erdős's question negatively by proving
+$\liminf_{x \to \infty} V(x) / x > 0$, noting in Section 4 (*Conclusion*) only the immediate bound
+$\liminf_{x \to \infty} V(x) / x \le 1$ and asking whether $\lim_{x \to \infty} V(x) / x$ exists,
+without establishing any upper bound strictly below $1$ on $V(x) / x$.
 
 Combining **Exact Even-Input Parity Rigidity** (`odd_primePowerCofactorSum_of_even`: every even
 $n \ge 2$ produces an *odd* value $w_1(n)$, so all even values in $\{w_1(n) : 1 \le n \le x\}$
-come exclusively from odd inputs $n \le x$) with a depth-$4$ prime-power valuation majorant over
-the primes $p \le 29$, telescoping odd-square tail control for $p \ge 31$, and dual
-Cauchy--Schwarz weighting $(43 E - 25 O)^2 \ge 0$, we establish unconditionally that
-`(valueCount x : ℝ) ≤ (17 / 30) * x` for all sufficiently large real `x`, and hence
+come exclusively from odd inputs $n \le x$) with minimum-sum bounds on distinct even and distinct
+odd integers (`card_mul_pred_le_sum_of_even`, `sq_card_le_sum_of_odd`), parity-split first-moment
+bounds on $\sum_{n \le N} w_1(n)$ via a depth-$4$ prime-power valuation majorant for $p \le 29$
+and telescoping odd-square tail control for $p \ge 31$, and the quadratic inequality
+$(43 E - 25 O)^2 \ge 0$, we establish unconditionally that `(valueCount x : ℝ) ≤ (17 / 30) * x`
+for all $x \ge 2 \times 10^8$, and hence
 $$\limsup_{x \to \infty} \frac{V(x)}{x} \le \frac{17}{30} < 1.$$
 -/
 

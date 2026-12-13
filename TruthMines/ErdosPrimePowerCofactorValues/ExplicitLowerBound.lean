@@ -17,8 +17,9 @@ positive lower density for Erdős's prime-power cofactor sum $w_1(n)$:
   \mathcal{R}_Y$, minimal-$p_0$ lattice parameterization reduces outer-prime collisions
   $w_1(c r p) = w_1(d s q)$ to `twoLinearFormsPrimeCount_le` at cutoff $z = Y^{10^{10}}$.
 * `exists_valueCount_ge_one_trillionth`: there exists an explicit $x_0 \ge 1$ such that
-  $V(x) \ge 10^{-12} x$ for all $x \ge x_0$ (sharpening Campbell's unproved remark
-  $> 3 \times 10^{-20}$ in `arXiv:2611.07617v1` by more than seven orders of magnitude).
+  $V(x) \ge 10^{-12} x$ for all $x \ge x_0$ (answering Campbell's Section 4 call in
+  `arXiv:2611.07617v1` for explicit lower bounds on $\liminf_{x \to \infty} V(x) / x$, where
+  Section 4 remarked without proof details that his construction yields $> 3 \times 10^{-20}$).
 * `liminf_valueCount_div_ge`: $\liminf_{x \to \infty} V(x) / x \ge 10^{-12}$.
 -/
 
