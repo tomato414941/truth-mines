@@ -1,27 +1,45 @@
 import TruthMines.YauMinimalHypersurfaceEigenvalue.QuarticFKMBogomolnyAndFiberMean
 
 /-!
-# Unconditional First and Second Distinct Laplace–Beltrami Eigenvalues of the Infinite Quartic `(1, k)` FKM Minimal Hypersurface Family
+# Unconditional Second Distinct Laplace–Beltrami Eigenvalue (`λ_next = 2n`) and Low Spectrum of the Infinite Quartic `(1, k)` FKM Minimal Hypersurface Family
 
 For every integer `k ≥ 1`, let `M_{1,k}^{2k+2} = quarticFKM1k k hk ⊂ S^{2k+3}` (`n = 2k + 2`) be the
-quartic `(1, k)` Ferus–Karcher–Münzner minimal isoparametric hypersurface. This file completes the
-mode-by-mode spectral analysis and proves unconditionally:
+quartic `(1, k)` Ferus–Karcher–Münzner minimal isoparametric hypersurface. While `λ₁(M_{1,k}^{2k+2}) = n`
+with multiplicity `n + 2` (`ker(Δ + n) = V_X`) is known in the literature via R. Takagi's
+homogeneity classification (*J. Differential Geom.* 11 (1976), 225–233) and H. Muto, Y. Ohnita,
+and H. Urakawa (*Tohoku Math. J.* 36 (1984), 253–267; cited in Z. Tang and W. Yan,
+*J. Differential Geom.* 94 (2013), 521–540, Theorem 1.1 and Remark 1.1), whether B. Solomon's
+universal eigenvalue `2n` (*Math. Ann.* 293 (1992), 387–398) is the **second distinct positive
+eigenvalue** `λ_next(M^n) = 2n`—highlighted in J. Ge's discussion following **Problem 2**
+(`arXiv:1910.12229v1`, 2019, p. 3; cf. J. Ge and Z. Tang, `arXiv:1709.07235`)—was previously proved
+in the `(1, k)` family only for `k = 1` (G. Ball, J. Madnick, and U. Semmelmann,
+`arXiv:2310.19404v3`, 2023) and remained open for all `k ≥ 2`.
+
+This file completes the mode-by-mode Stiefel `S¹`-Fourier spectral analysis across all `k ≥ 1`,
+formalizing the supporting first-eigenvalue and first-eigenspace characterization needed to
+identify `V_X^⊥` with the true orthogonal complement of the `λ₁`-eigenspace and unconditionally
+proving `λ_next(M_{1,k}^{2k+2}) = 2n = 4(k + 1)` (giving partial progress on Ge's Problem 2 by
+determining the exact low spectrum up to `2n`):
 
 1. **Section 1 (`fkm_mode_zero_lower`)**: Every `R_π`-periodic mean-zero `C¹` mode `A_0` on
    `StiefelV2 k` satisfies `4(k + 1) ∫_{V_2} A_0² ≤ ∫_{V_2} E_0(A_0)`.
-2. **Section 2 (`quarticFKM1k_trueFirstEigenvalue`)**: Unconditional Yau Conjecture for the entire
-   infinite `(1, k)` FKM family:
-   `trueFirstEigenvalue (quarticFKM1k k hk) = ((2 * k + 2 : ℕ) : ℝ)` (`= n`).
+2. **Section 2 (`quarticFKM1k_trueFirstEigenvalue`)**: Supporting formalization of the known first
+   eigenvalue `trueFirstEigenvalue (quarticFKM1k k hk) = ((2 * k + 2 : ℕ) : ℝ)` (`= n`).
 3. **Section 3 (`fkm_mode_one_lower`)**: Every `R_π`-antiperiodic `C¹` mode `(A_1, B_1)` satisfying
    the `2k + 4` coordinate orthogonality relations satisfies
    `4(k + 1) ∫_{V_2} (A_1² + B_1²) ≤ ∫_{V_2} E_1(A_1, B_1)`.
 4. **Section 4 (`quarticFKM1k_first_eigenspace_eq_coord_span`,
    `quarticFKM1k_secondDistinctEigenvalue`, `quarticFKM1k_eigenvalue_spectrum_gap`)**:
-   - Exact first eigenspace characterization `ker(Δ_{M_{1,k}} + (2k + 2)) = V_X` (dimension `2k + 4`),
-   - Unconditional resolution of Ge's Open Problem 2 (2019) / Solomon (1992) for all `k ≥ 1`:
+   - Supporting first-eigenspace characterization `ker(Δ_{M_{1,k}} + (2k + 2)) = V_X` (multiplicity
+     `2k + 4 = n + 2`; Muto–Ohnita–Urakawa 1984), certifying that `secondDistinctEigenvalue`
+     (defined over mean-zero `C¹` functions orthogonal to `V_X`) is the genuine second distinct
+     positive eigenvalue,
+   - **Main new advance**: unconditional proof of the Solomon second-eigenvalue conjecture for the
+     entire `(1, k)` quartic FKM family (`∀ k ≥ 1`, new for all `k ≥ 2`):
      `secondDistinctEigenvalue (quarticFKM1k k hk) = 4 * ((k : ℝ) + 1)` (`= 2n`), attained by the
      Clifford quadratic forms `fkmQ0 k` and `fkmQ1 k`,
-   - Full `C²` PDE spectral gap trichotomy `λ = 0 ∨ λ = 2k + 2 ∨ 4(k + 1) ≤ λ`.
+   - Ambient-`C²` PDE spectral gap trichotomy `λ = 0 ∨ λ = 2k + 2 ∨ 4(k + 1) ≤ λ` for all
+     global `C²` ambient extensions (`TwiceDiffAmbientFunction (2 * k + 4)`).
 -/
 
 set_option autoImplicit false
@@ -780,8 +798,11 @@ theorem fkm_mode_one_first_lower {k : ℕ} (hk : 1 ≤ k)
   have hbog := stiefelBogomolnySq_nonneg k dA dB p
   nlinarith
 
-/-- **Unconditional Yau Conjecture for the Infinite Quartic `(1, k)` FKM Family (`∀ k ≥ 1`)**:
-`λ₁(M_{1,k}^{2k+2}) = 2k + 2`. -/
+/-- **First Positive Eigenvalue `λ₁(M_{1,k}^{2k+2}) = 2k + 2` (`∀ k ≥ 1`)**:
+Pure-kernel formalization of the known first eigenvalue `λ₁ = n = 2k + 2` for the `(1, k)` quartic
+FKM family (established in the literature via R. Takagi 1976 and H. Muto, Y. Ohnita, and H. Urakawa
+1984; see Z. Tang and W. Yan 2013, Theorem 1.1 and Remark 1.1), used as supporting foundation for
+the second distinct eigenvalue theorem `quarticFKM1k_secondDistinctEigenvalue`. -/
 theorem quarticFKM1k_trueFirstEigenvalue (k : ℕ) (hk : 1 ≤ k) :
     trueFirstEigenvalue (quarticFKM1k k hk) = ((2 * k + 2 : ℕ) : ℝ) := by
   let S := quarticFKM1k k hk
@@ -4055,11 +4076,13 @@ lemma quarticFKM1k_coord_linear_int (k : ℕ) (hk : 1 ≤ k)
     Finset.sum_eq_zero (fun a ha => by simp [Finset.ne_of_mem_erase ha])
   rw [hoff, add_zero]; simp
 
-/-- **Complete `C²` First Eigenspace Rigidity (`ker(Δ_{M_{1,k}} + (2k + 2)) = V_X`, `∀ k ≥ 1`)**:
-For every `k ≥ 1`, a `C²` function `f : TwiceDiffAmbientFunction (2 * k + 4)` satisfies the
+/-- **Ambient-`C²` First Eigenspace Characterization (`ker(Δ_{M_{1,k}} + (2k + 2)) = V_X`, `∀ k ≥ 1`)**:
+For every `k ≥ 1`, an ambient-`C²` function `f : TwiceDiffAmbientFunction (2 * k + 4)` satisfies the
 first-eigenvalue equation `Δ_{M_{1,k}} f + (2k + 2) f = 0` on `M_{1,k}^{2k+2}` if and only if
 its restriction to `M_{1,k}^{2k+2}` is a unique ambient linear coordinate combination
-`∑_{a=0}^{2k+3} c_a x_a` (certifying exact first-eigenspace multiplicity `2k + 4 = n + 2`). -/
+`∑_{a=0}^{2k+3} c_a x_a` (formalizing the known multiplicity `2k + 4 = n + 2` of
+Muto–Ohnita–Urakawa 1984 / Tang–Yan 2013 Theorem 1.1 so that orthogonality to `V_X` in
+`secondDistinctEigenvalue` coincides with orthogonality to the full `λ₁`-eigenspace). -/
 theorem quarticFKM1k_first_eigenspace_eq_coord_span (k : ℕ) (hk : 1 ≤ k) :
     (∀ f : TwiceDiffAmbientFunction (2 * k + 4),
       (∀ p : (quarticFKM1k k hk).carrier,
@@ -4384,8 +4407,12 @@ theorem quarticFKM1k_clifford_quadratics_eigenfunctions (k : ℕ) (hk : 1 ≤ k)
     rw [h2cs, one_mul]
     exact ne_of_gt hg_pos
 
-/-- **Unconditional Resolution of Ge's Open Problem 2 (2019) / Solomon (1992) for the Infinite
-Quartic `(1, k)` FKM Family (`∀ k ≥ 1`)**:
+/-- **Unconditional Second Distinct Positive Eigenvalue `λ_next = 2n` for the Infinite Quartic
+`(1, k)` FKM Family (`∀ k ≥ 1`, New for All `k ≥ 2`)**:
+Resolves the Solomon second-eigenvalue question (whether B. Solomon's 1992 eigenvalue `2n` is the
+second distinct positive eigenvalue `λ_next`, highlighted in J. Ge `arXiv:1910.12229v1`, 2019, p. 3
+following Problem 2 and providing partial progress toward Problem 2's full-spectrum question) across
+the entire `(1, k)` quartic FKM family:
 `λ_next(M_{1,k}^{2k+2}) = 4(k + 1) = 2(2k + 2) = 2n`. -/
 theorem quarticFKM1k_secondDistinctEigenvalue (k : ℕ) (hk : 1 ≤ k) :
     secondDistinctEigenvalue (quarticFKM1k k hk) = 4 * ((k : ℝ) + 1) := by
@@ -4423,9 +4450,12 @@ theorem quarticFKM1k_secondDistinctEigenvalue (k : ℕ) (hk : 1 ≤ k) :
     (fun _ _ huCont hdu hmean horth =>
       quarticFKM1k_rayleigh_next_lower hk huCont hdu hmean horth)
 
-/-- **Complete `C²` PDE Eigenvalue Spectrum Gap Trichotomy on `M_{1,k}^{2k+2}` (`∀ k ≥ 1`)**:
-Every non-zero `C²` eigenfunction `Δ_{M_{1,k}} f + λ f = 0` on `M_{1,k}^{2k+2}` satisfies
-`λ = 0 ∨ λ = 2k + 2 ∨ 4(k + 1) ≤ λ`, with no eigenvalues in `(0, 2k + 2)` or `(2k + 2, 4k + 4)`. -/
+/-- **Ambient-`C²` PDE Eigenvalue Spectrum Gap Trichotomy on `M_{1,k}^{2k+2}` (`∀ k ≥ 1`)**:
+Every non-zero eigenfunction `Δ_{M_{1,k}} f + λ f = 0` on `M_{1,k}^{2k+2}` represented by a global
+`C²` ambient extension `f : TwiceDiffAmbientFunction (2 * k + 4)` on `ℝ^{2k+4}` (note that every
+smooth intrinsic eigenfunction on a compact smooth embedded hypersurface admits a smooth ambient
+extension) satisfies `λ = 0 ∨ λ = 2k + 2 ∨ 4(k + 1) ≤ λ`, excluding eigenvalues in `(0, 2k + 2)` and
+`(2k + 2, 4k + 4)`. -/
 theorem quarticFKM1k_eigenvalue_spectrum_gap (k : ℕ) (hk : 1 ≤ k)
     (f : TwiceDiffAmbientFunction (2 * k + 4)) (lam : ℝ)
     (hne : ∃ p : (quarticFKM1k k hk).carrier, f.val p.1 ≠ 0)
