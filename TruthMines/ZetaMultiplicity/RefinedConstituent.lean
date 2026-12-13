@@ -18,13 +18,6 @@ open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity
 
-theorem coset_antitone {G : Type} [Group G] [Finite G] [TopologicalSpace G] [DiscreteTopology G]
-    {I J : Subgroup G} (h : I ≤ J) (i : Irr ℂ G) : (cosetRep J).mult i ≤ (cosetRep I).mult i := by
-  rw [mult, mult, pair_comm, pair_comm i.rep, cosetRep, cosetRep, pair_perm, pair_perm]
-  apply Submodule.finrank_mono
-  intro x hx g
-  exact hx ⟨g.val, h g.property⟩
-
 namespace Odd
 
 variable {F : Type} [Field F] [Fintype F] [TopologicalSpace PSL(2,F)] [DiscreteTopology PSL(2,F)]
@@ -65,9 +58,7 @@ theorem ToralPieces.refined_repeated (h : ToralPieces H k) (hk : 1 ≤ k)
   let t := Nat.card (T F)
   let d := 2*t - Nat.card H*n
   let b := k*(2*t) - Nat.card H*n
-  have he : affine C ≤ affine (T F) := by
-    rintro _ ⟨a, y, ha, rfl⟩
-    exact ⟨a, y, hc ha, rfl⟩
+  have he : affine C ≤ affine (T F) := sup_le_sup_right hc _
   by_contra! hne
   have hh : (((cosetRep (⊥ : Subgroup PSL(2,F))).copies d).prod
       ((cosetRep (affine (T F))).copies (d*t))).mult ≤

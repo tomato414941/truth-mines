@@ -20,9 +20,10 @@ namespace TruthMines.ZetaMultiplicity
 
 variable {G : Type*} [Group G] [Fintype G]
 
-theorem reflection_coset {j : G} (hj : j*j = 1) (C : Subgroup G) (hn : j ∉ C)
+theorem reflection_extension {j : G} (hj : j*j = 1) (C : Subgroup G) (hn : j ∉ C)
     (hi : ∀ c ∈ C, j*c = c⁻¹*j) (hc : ∀ c ∈ C, IsConj (c*j) j) :
-    ∃ D : Subgroup G, ∀ x : G, 2 * fixed x D = fixed x C + transporters x j := by
+    ∃ D : Subgroup G, j ∈ D ∧ C ≤ D ∧ 2 * Nat.card C = Nat.card D ∧
+      ∀ x : G, 2 * fixed x D = fixed x C + transporters x j := by
   let D : Subgroup G :=
     { carrier := {g | g ∈ C ∨ ∃ c ∈ C, c*j = g}
       one_mem' := Or.inl C.one_mem
@@ -57,7 +58,8 @@ theorem reflection_coset {j : G} (hj : j*j = 1) (C : Subgroup G) (hn : j ∉ C)
     · rintro ⟨a, ha | ⟨b, hb, rfl⟩⟩
       · exact ⟨.inl ⟨a, ha⟩, rfl⟩
       · exact ⟨.inr ⟨b, hb⟩, rfl⟩)
-  refine ⟨D, fun x => ?_⟩
+  refine ⟨D, Or.inr ⟨1, C.one_mem, one_mul j⟩, fun _ h => Or.inl h, ?_, fun x => ?_⟩
+  · rw [← Nat.card_congr e, Nat.card_sum, two_mul]
   have he := sum_transporters x D
   rw [← Equiv.sum_comp e, Fintype.sum_sum_type, ← Nat.card_congr e, Nat.card_sum] at he
   change (∑ a : C, transporters x a.val) + (∑ b : C, transporters x (b.val*j)) = _ at he
@@ -65,5 +67,11 @@ theorem reflection_coset {j : G} (hj : j*j = 1) (C : Subgroup G) (hn : j ∉ C)
     smul_eq_mul, ← Nat.card_eq_fintype_card, sum_transporters] at he
   apply Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := C))
   rw [mul_add, he, ← mul_assoc, mul_two]
+
+theorem reflection_coset {j : G} (hj : j*j = 1) (C : Subgroup G) (hn : j ∉ C)
+    (hi : ∀ c ∈ C, j*c = c⁻¹*j) (hc : ∀ c ∈ C, IsConj (c*j) j) :
+    ∃ D : Subgroup G, ∀ x : G, 2 * fixed x D = fixed x C + transporters x j := by
+  obtain ⟨D, _, _, _, h⟩ := reflection_extension hj C hn hi hc
+  exact ⟨D, h⟩
 
 end TruthMines.ZetaMultiplicity

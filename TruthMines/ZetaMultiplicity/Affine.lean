@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ZetaMultiplicity.MappedCosets
+public import TruthMines.ZetaMultiplicity.Frobenius
 public import TruthMines.ZetaMultiplicity.ProjectiveSubgroups
 import all TruthMines.ZetaMultiplicity.SplitTorus
 
@@ -80,57 +80,45 @@ def trEquiv (F : Type*) [Field F] : F ≃ U F :=
     · rintro ⟨_, _, ⟨x, rfl⟩, rfl⟩
       exact ⟨x, rfl⟩)
 
-def affine (C : Subgroup PSL(2,F)) : Subgroup PSL(2,F) where
-  carrier := {g | ∃ a b, diagHom F a ∈ C ∧ proj F (upper a b) = g}
-  one_mem' := ⟨1, 0, by rw [map_one]; exact C.one_mem, by rw [upper_one, map_one]⟩
-  mul_mem' := by
-    rintro _ _ ⟨a, b, ha, rfl⟩ ⟨c, d, hc, rfl⟩
-    rw [← map_mul, upper_mul]
-    exact ⟨_, _, by rw [map_mul]; exact C.mul_mem ha hc, rfl⟩
-  inv_mem' := by
-    rintro _ ⟨a, b, ha, rfl⟩
-    rw [← map_inv, upper_inv]
-    exact ⟨_, _, by rw [map_inv]; exact C.inv_mem ha, rfl⟩
+def affine (C : Subgroup PSL(2,F)) : Subgroup PSL(2,F) := C ⊔ U F
 
-theorem diag_tr (a : Fˣ) (b : F) :
-    diagHom F a * tr b = proj F (upper a (a*b)) := by
-  change proj F (upper a 0) * proj F (upper 1 b) = _
-  rw [← map_mul, upper_mul, mul_one, zero_mul, add_zero]
+theorem diag_conjugate (a : Fˣ) (x : F) :
+    diagHom F a * tr x * (diagHom F a)⁻¹ = tr ((a : F)^2 * x) := by
+  change proj F (upper a 0) * proj F (upper 1 x) * (proj F (upper a 0))⁻¹ = _
+  rw [← map_inv, ← map_mul, ← map_mul, upper_inv, upper_mul, upper_mul, inv_inv,
+    mul_one, mul_inv_cancel, neg_zero, mul_zero, zero_mul, add_zero, zero_add]
+  rw [tr, mul_right_comm, sq]
 
 variable {C : Subgroup PSL(2,F)} (hc : C ≤ T F)
 
-private def affineEquiv : C × F ≃ affine C :=
-  Equiv.ofBijective (fun x => ⟨x.1.val * tr x.2, by
-    obtain ⟨c, b⟩ := x
-    obtain ⟨a, ha⟩ : c.val ∈ (diagHom F).range := (diag_range F).symm ▸ hc c.property
-    change c.val * tr b ∈ affine C
-    rw [← ha, diag_tr]
-    exact ⟨a, _, ha.symm ▸ c.property, rfl⟩⟩) (by
-      constructor
-      · rintro ⟨a, b⟩ ⟨c, d⟩ he
-        replace he : a.val * tr b = c.val * tr d := congrArg Subtype.val he
-        have h : tr (b + -d) ∈ T F := by
-          have h' := congrArg (· * tr (-d)) he
-          rw [mul_assoc, mul_assoc, tr_mul, tr_mul, add_neg_cancel, tr_zero, mul_one] at h'
-          rw [← inv_mul_eq_iff_eq_mul.mpr h'.symm]
-          exact (T F).mul_mem ((T F).inv_mem (hc a.property)) (hc c.property)
-        obtain rfl : b = d := sub_eq_zero.mp (by rw [sub_eq_add_neg]; exact tr_mem_torus h)
-        exact Prod.ext (Subtype.ext (mul_right_cancel he)) rfl
-      · rintro ⟨_, a, b, ha, rfl⟩
-        refine ⟨(⟨diagHom F a, ha⟩, ↑a⁻¹*b), Subtype.ext ?_⟩
-        change diagHom F a * tr _ = _
-        rw [diag_tr, ← mul_assoc, Units.mul_inv, one_mul])
-
-private theorem diag_conj {g : PSL(2,F)} (hg : g ∈ T F) (hn : g ≠ 1) (x : F) :
-    IsConj (g * tr x) g := by
-  rw [← diag_range] at hg
-  obtain ⟨a, rfl⟩ := hg
-  rw [diag_tr]
-  apply (proj F).map_isConj
-  apply conj_upper
-  · exact fun e => hn (by rw [e, map_one])
-  · rintro rfl
-    exact hn (by change proj F (upper (-1) 0) = _; rw [upper_neg_one, proj_neg_one])
+include hc in
+theorem affine_pair : FrobeniusPair C (U F) := by
+  have act {c v : PSL(2,F)} (hc' : c ∈ C) (hv : v ∈ U F) : c * v * c⁻¹ ∈ U F := by
+    obtain ⟨a, rfl⟩ : c ∈ (diagHom F).range := (diag_range F).symm ▸ hc hc'
+    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := hv
+    change diagHom F a * tr x * _ ∈ U F
+    rw [diag_conjugate]
+    exact (trEquiv F _).property
+  constructor
+  · intro c hc'
+    refine Subgroup.mem_normalizer_iff.mpr fun v => ⟨act hc', fun h => ?_⟩
+    simpa [mul_assoc] using act (C.inv_mem hc') h
+  · intro c v hc' hn hv h
+    obtain ⟨a, rfl⟩ : c ∈ (diagHom F).range := (diag_range F).symm ▸ hc hc'
+    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := hv
+    change tr x = 1
+    by_cases hx : x = 0
+    · exact hx ▸ tr_zero
+    have he : tr ((a : F)^2 * x) = tr x := by rw [← diag_conjugate]; exact mul_inv_eq_iff_eq_mul.mpr h
+    have hs : (a : F)^2 = (1 : F)^2 := mul_right_cancel₀ hx (by
+      rw [one_pow, one_mul]; exact tr_injective he)
+    rcases eq_or_eq_neg_of_sq_eq_sq _ _ hs with hp | hp
+    · obtain rfl : a = 1 := Units.ext hp
+      exact False.elim (hn (map_one _))
+    · obtain rfl : a = -1 := Units.ext hp
+      apply False.elim ∘ hn
+      change proj F (upper (-1) 0) = _
+      rw [upper_neg_one, proj_neg_one]
 
 variable [Fintype F]
 
@@ -142,25 +130,6 @@ include hc in
 theorem affine_relation (x : PSL(2,F)) :
     Nat.card C * fixed x C + fixed x (U F) =
       1 * fixed x ⊥ + Nat.card C * fixed x (affine C) := by
-  have he := sum_transporters x (affine C)
-  rw [← Nat.card_congr (affineEquiv hc), Nat.card_prod, Nat.card_eq_fintype_card (α := F),
-    ← Equiv.sum_comp (affineEquiv hc), Fintype.sum_prod_type] at he
-  change (∑ c : C, ∑ b : F, transporters x (c.val * tr b)) = _ at he
-  have ht := sum_transporters x (U F)
-  rw [card_translations_image, ← Equiv.sum_comp (trEquiv F)] at ht
-  change (∑ b : F, transporters x (tr b)) = _ at ht
-  apply Nat.eq_of_mul_eq_mul_left (Fintype.card_pos (α := F))
-  rw [mul_add, mul_add, mul_left_comm (Fintype.card F) (Nat.card C) (fixed x (affine C)),
-    ← mul_assoc (Nat.card C), ← he, ← ht,
-    ← sum_transporters, mul_sum, ← add_sum_erase _ _ (mem_univ (1 : C)),
-    ← add_sum_erase _ (fun c : C => ∑ b : F, transporters x (c.val * tr b))
-      (mem_univ (1 : C)), Subgroup.coe_one, transporters_one, one_mul]
-  have hs : ∑ c ∈ univ.erase (1 : C), ∑ b : F, transporters x (c.val * tr b) =
-      ∑ c ∈ univ.erase (1 : C), Fintype.card F * transporters x c.val := by
-    refine sum_congr rfl fun c hc' => ?_
-    have hn : c.val ≠ 1 := fun h => (mem_erase.mp hc').1 (Subtype.ext h)
-    simp [fun b => transporters_conj x (diag_conj (hc c.property) hn b)]
-  simp only [hs, one_mul]
-  omega
+  exact (affine_pair hc).relation x
 
 end TruthMines.ZetaMultiplicity.Odd

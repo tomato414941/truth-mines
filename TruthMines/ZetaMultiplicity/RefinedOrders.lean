@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.TorusParity
-import all TruthMines.ZetaMultiplicity.Affine
+public import TruthMines.ZetaMultiplicity.Affine
 import all TruthMines.ZetaMultiplicity.FixedAction
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
@@ -60,7 +60,7 @@ variable {F : Type} [Field F] [Fintype F] {C : Subgroup PSL(2,F)} (hc : C ≤ T 
 include hc
 
 theorem affine_card : Nat.card (affine C) = Nat.card C * Fintype.card F := by
-  rw [← Nat.card_congr (affineEquiv hc), Nat.card_prod, Nat.card_eq_fintype_card (α := F)]
+  rw [affine, ← Nat.card_congr (affine_pair hc).equiv, Nat.card_prod, card_translations_image]
 
 omit hc in
 theorem double_divisibility {c t m a i j x y v w : ℤ} (hc : 2*c = t)
@@ -78,8 +78,7 @@ include h₂ hρ
 theorem affine_quadratic (s : ℂ) :
     multiplicity (subfield ρ (affine (T F))) s ≤ multiplicity (subfield ρ (affine C)) s := by
   apply quadratic_fixed ρ hρ
-  · rintro _ ⟨a, b, ha, rfl⟩
-    exact ⟨a, b, hc ha, rfl⟩
+  · exact sup_le_sup_right hc _
   · rw [affine_card hc, affine_card (le_refl _), ← mul_assoc, h₂]
 
 theorem twice_torus (hq : Fintype.card F % 4 = 1) (s : ℂ) :

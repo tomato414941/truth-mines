@@ -283,6 +283,72 @@ proves the bound.
   in $P_H$. Here $e$ is a difference of dimensions of invariant
   spaces and the same proof works with degrees in place of counts.
 
+## The remaining odd fields
+
+When $q\equiv3\pmod4$ the split torus has odd order. Write
+$m,a,b,c,d$ for the zeta orders in $M$ and the fixed fields of
+$U,B,T,D$ respectively. Define $w=d$ for $q\equiv7\pmod8$ and
+$w=c-d$ for $q\equiv3\pmod8$. These are the two factors from the
+quadratic extension $M^T/M^D$, so $0\le w\le c$ at nontrivial zeros.
+Their counts have identical main terms.
+
+The same two relations used for the dihedral fixed field give
+$m=a+t(c-b)$ and force one of $2w-a-b$ and $2w-a-3b$ to be divisible
+by four. In either case $a+b$ is even. If $2w-a-3b>0$, then
+$2(c-b)>a+b$, forcing $c-b\ge2$ unless $a=b=0$. In the latter case
+$w$ is positive and even, so $c\ge2$ as well.
+Hence $m\ge2t=q-1$ whenever $2w-a-3b>0$.
+
+[OddComplement.lean](OddComplement.lean) and [OddAll.lean](OddAll.lean)
+sum $t(2w-a-3b)\le2m\,\mathbf 1_{m\ge q-1}$ to give
+$$
+ \liminf_{X\to\infty}\frac{N_{M,\ge q-1}(X)}{N_M(X)}
+ \ \ge\ \frac{q-5}{4q}.
+$$
+Together with the index-two argument this holds for every odd $q$
+and is positive for $q\ge7$. This reaches $q-1$ in odd characteristic,
+leaving the larger degrees $q$ and $q+1$ in Conjecture 6.2 open in
+general.
+
+## Arbitrary stabilizers
+
+A general form of the argument applies to every finite group $G$
+containing subgroups $C,U$ such that $C$ normalizes $U$ and each
+nonidentity element of $C$ acts without fixed points on
+$U\setminus\{1\}$. Put $t=|C|$ and $q=|U|$. For **any** subgroup
+$H\le G$, put $h=|H|$ and $L=M^H$. Then for $0\le n\le t$,
+
+$$
+ \liminf_{X\to\infty}\frac{N_{L,\ge n+1}(X)}{N_L(X)}
+ \ \ge\ 1-\frac{h\big(n(q-1)+t\big)}{tq}.
+$$
+
+In particular, when $G$ contains $\mathrm{PSL}_2(\mathbf F_q)$ use
+the projective split torus and translations in that subgroup. The
+lower bound becomes $1-h(n+1)/q$ for even $q$ and $1-h(2n+1)/q$
+for odd $q$. The subgroup $H$ can intersect the Frobenius subgroup
+arbitrarily. Whenever the general bound is positive, the permutation
+character on $G/H$ has a complex irreducible constituent with
+multiplicity at least $n+1$.
+
+Here is the proof. [Frobenius.lean](Frobenius.lean) gives
+$t P_C+P_U=P_1+tP_{CU}$ by using the bijective commutator map on $U$.
+Writing $m,a,l$ for the zeta orders of $M,M^U,L$ gives $t\mid m-a$.
+The Aramata–Brauer inequality $l\le m$ is proved in
+[Aramata.lean](Aramata.lean) by restricting a Heilbronn character
+to cyclic subgroups and bounding its average. If $l\le n$ then
+
+$$
+ t l \le n m+(t-n)a.
+$$
+
+Indeed this follows from $l\le m$ for $m\le a$, and from $m\ge t$
+for $m>a$. Thus $tl-nm-(t-n)a\le tl\,\mathbf 1_{l\ge n+1}$ everywhere.
+Summing gives the claimed bound in
+[FrobeniusDensity.lean](FrobeniusDensity.lean).
+[FrobeniusConstituent.lean](FrobeniusConstituent.lean) makes the
+parallel argument with dimensions of invariant subspaces.
+
 ## Distinct zeros at the mean spacing
 
 [Abundance.lean](Abundance.lean) gives a way to turn a positive lower
