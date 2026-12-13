@@ -5,12 +5,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import TruthMines.OneDimDirichletSpectrum.RayExistence
 
 /-!
-# Ray Realization `[52, +∞) ⊆ 𝒟` and World-Record Lower Bound `μ ≥ 6.011`
+# Supporting Ray Nonemptiness (`[52, +∞) ⊆ 𝒟`) and Improved Lower Bound `μ ≥ 6.011`
 
-Completes the Hall orbit limit extraction for `K_N · K_{N'}` (`N ≥ 7`, `N' ∈ {N, N + 1}`),
-realizes every `z ≥ 52` as `dirichletValue α = (z : EReal)` for an explicit irrational `α` built by
-concatenating centered blocks `W_k`, and combines `{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty`
-with `dirichletSpectrum_inter_Ioo_empty` to establish `(6011 / 1000 : ℝ) ≤ dirichletRayOrigin`.
+Completes the supporting Hall orbit limit extraction for `K_N · K_{N'}` (`N ≥ 7`, `N' ∈ {N, N + 1}`)
+and realizes `[52, +∞) ⊆ dirichletSpectrum` purely to establish
+`{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty` (avoiding `sInf ∅ = 0` vacuity without
+assuming known sharper ray bounds from Ivanov 1982 or Lavrov `arXiv:2610.03787v1`, October 2026),
+then combines `dirichletRaySet_nonempty` with `dirichletSpectrum_inter_Ioo_empty` to establish
+`(6011 / 1000 : ℝ) ≤ dirichletRayOrigin`.
 -/
 
 set_option autoImplicit false
@@ -958,7 +960,8 @@ lemma centerIdx_forward_list (N N' : ℕ) (b c : ℕ → ℕ) (k : ℕ) :
     rw [hs]
     exact hget_c (2 * k) (by omega)
 
-/-- **Ray Inclusion Theorem**: `[52, +∞) ⊆ dirichletSpectrum`. -/
+/-- Supporting ray inclusion `[52, +∞) ⊆ dirichletSpectrum`, proved solely to certify nonemptiness
+of `{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }` for `sInf`. -/
 theorem Ici_52_subset_dirichletSpectrum :
     Set.Ici (52 : ℝ) ⊆ dirichletSpectrum := by
   intro z hz
@@ -1293,47 +1296,10 @@ theorem dirichletRaySet_nonempty :
     { R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty :=
   ⟨52, Ici_52_subset_dirichletSpectrum⟩
 
-/-- Also `⊤` (`+∞`) is attained by `dirichletValue α` on irrational `α` (e.g. `a_n = n + 1`), so
-`[R, +∞) ⊆ dirichletSpectrum` and `[R, +∞] ⊆ { dirichletValue α | Irrational α }` have the exact
-same defining set of ray origins `R ∈ ℝ`. -/
-theorem exists_irrational_dirichletValue_eq_top :
-    ∃ α : ℝ, Irrational α ∧ dirichletValue α = ⊤ := by
-  obtain ⟨α, hα, hcf⟩ := exists_irrational_with_cfDigit (a := fun n => n + 1) (fun n => by omega)
-  refine ⟨α, hα, ?_⟩
-  have hge : ∀ M : ℝ, (M : EReal) ≤ dirichletValue α := by
-    intro M
-    apply Filter.le_limsup_of_frequently_le
-    · rw [Filter.frequently_atTop]
-      intro K
-      let j := max K (Nat.ceil |M|)
-      refine ⟨j + 1, by omega, EReal.coe_le_coe_iff.mpr ?_⟩
-      have hmul := le_of_lt (dirichletTerm_gt_digit_mul hα (by omega : 1 ≤ j + 1))
-      rw [(hcf j).2, (hcf (j + 1)).2] at hmul
-      have hm_ge : |M| ≤ ((j + 1 : ℕ) : ℝ) := by
-        have : Nat.ceil |M| ≤ j + 1 := by omega
-        exact le_trans (Nat.le_ceil |M|) (by exact_mod_cast this)
-      have h1 : (1 : ℝ) ≤ ((j + 1 + 1 + 1 : ℕ) : ℝ) := by
-        exact_mod_cast (by omega : 1 ≤ j + 1 + 1 + 1)
-      have h2 : ((j + 1 : ℕ) : ℝ) ≤ ((j + 1 + 1 : ℕ) : ℝ) := by
-        exact_mod_cast (by omega : j + 1 ≤ j + 1 + 1)
-      have hM_le : M ≤ |M| := le_abs_self M
-      nlinarith
-    · exact Filter.isBoundedUnder_of ⟨⊤, fun _ => le_top⟩
-  induction hdv : dirichletValue α using EReal.rec with
-  | bot =>
-    have h0 := hge 0
-    rw [hdv] at h0
-    simp at h0
-  | coe v =>
-    have hv1 := hge (v + 1)
-    rw [hdv, EReal.coe_le_coe_iff] at hv1
-    linarith
-  | top => rfl
-
-/-- **World-Record Lower Bound on the Dirichlet Spectrum Ray Origin `μ`**:
-`(6011 / 1000 : ℝ) ≤ dirichletRayOrigin` (`μ ≥ 6.011`), strictly advancing Maksim Lavrov's
-lower bound `μ ≥ (381780528649 + 35642709 √21) / 64088662090 ≈ 5.959656...`
-(`arXiv:2610.03787v1`). -/
+/-- **Improved Lower Bound on the Dirichlet Spectrum Ray Origin `μ`**:
+`(6011 / 1000 : ℝ) ≤ dirichletRayOrigin` (`μ ≥ 6.011`), improving the best-known lower bound
+`μ ≥ (381780528649 + 35642709 √21) / 64088662090 ≈ 5.959656...` of Maksim Lavrov
+(`arXiv:2610.03787v1`, October 2026). -/
 theorem dirichletRayOrigin_ge_6011 :
     (6011 / 1000 : ℝ) ≤ dirichletRayOrigin := by
   apply le_csInf dirichletRaySet_nonempty

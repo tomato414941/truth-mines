@@ -7,21 +7,21 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import TruthMines.OneDimDirichletSpectrum.GapCertificate
 
 /-!
-# Multiplicative Hall Ray Realization and World-Record Lower Bound `μ ≥ 6.011`
+# Supporting Multiplicative Hall Ray Infrastructure for `sInf` Non-Vacuity
 
-Establishes unconditionally that:
+Provides the supporting continued-fraction realization and multiplicative Hall bridge infrastructure
+used in `RayRealization.lean` to prove `{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty` without
+unproved axioms (discharging `sInf ∅ = 0` vacuity in `dirichletRayOrigin_ge_6011`; sharper upper
+bounds on `μ` near `18.48` are known in Ivanov 1982 and Lavrov `arXiv:2610.03787v1`, October 2026,
+so `[52, +∞) ⊆ 𝒟` is proved solely as supporting nonemptiness infrastructure):
 1. Every sequence of positive integers `a : ℕ → ℕ` (`1 ≤ a n` for `n ≥ 1`) is realized as the
    continued-fraction partial-quotient sequence `cfDigit α n = a n` of an irrational `α ∈ ℝ \ ℚ`.
 2. For every `N ≥ 7` and `N' ∈ {N, N + 1}`, the Cantor sets
    `K_N = { [N; b₀, b₁, ...] : bⱼ ∈ {1, 2, 3, 4} }` and `K_{N'}` satisfy a monotone-gap
    multiplicative Hall bridge theorem (`K_N · K_{N'} = [min K_N · min K_{N'}, max K_N · max K_{N'}]`),
-   and concatenating centered blocks `W_k` realizes every `z ≥ 52` as `dirichletValue α = z` for an
-   explicit irrational `α`, proving `Set.Ici (52 : ℝ) ⊆ dirichletSpectrum` and hence
-   `{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty`.
-3. Combining `{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty` with
-   `dirichletSpectrum_inter_Ioo_empty` (`𝒟 ∩ (6.008, 6.011) = ∅`) yields the unconditional lower
-   bound `(6011 / 1000 : ℝ) ≤ dirichletRayOrigin` (`μ ≥ 6.011`), strictly improving Maksim Lavrov's
-   `μ ≥ 5.959656...` (`arXiv:2610.03787v1`).
+   enabling `RayRealization.lean` to realize `[52, +∞) ⊆ dirichletSpectrum` and combine
+   `{ R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty` with `dirichletSpectrum_inter_Ioo_empty`
+   (`𝒟 ∩ (6.008, 6.011) = ∅`) to obtain `(6011 / 1000 : ℝ) ≤ dirichletRayOrigin` (`μ ≥ 6.011`).
 -/
 
 set_option autoImplicit false

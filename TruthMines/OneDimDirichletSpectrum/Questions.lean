@@ -8,12 +8,13 @@ import TruthMines.OneDimDirichletSpectrum.RayRealization
 /-!
 # Registered Frontier Questions and Settled Theorems: The One-Dimensional Dirichlet Spectrum
 
-Registers the settled world-record lower bound `μ ≥ 6011 / 1000 = 6.011` on the ray-origin
-constant `μ = inf { R : [R, +∞) ⊆ 𝒟 }` of the one-dimensional Dirichlet spectrum `𝒟`, proved via
-the explicit new open spectral gap `𝒟 ∩ (6008 / 1000, 6011 / 1000) = ∅` together with an
-unconditional nonemptiness proof for `{ R : ℝ | [R, +∞) ⊆ 𝒟 }` (strictly advancing Maksim Lavrov's
-record `μ ≥ (381780528649 + 35642709 √21) / 64088662090 ≈ 5.959656...`, `arXiv:2610.03787v1`),
-alongside the open frontier question on the existence of open gaps in `𝒟` above `7`.
+Registers the settled lower bound `μ ≥ 6011 / 1000 = 6.011` on the ray-origin constant
+`μ = inf { R : [R, +∞) ⊆ 𝒟 }` of the one-dimensional Dirichlet spectrum `𝒟`, proved via the
+explicit open spectral gap `𝒟 ∩ (6008 / 1000, 6011 / 1000) = ∅` together with a supporting
+nonemptiness proof for `{ R : ℝ | [R, +∞) ⊆ 𝒟 }` (improving the best-known lower bound
+`μ ≥ (381780528649 + 35642709 √21) / 64088662090 ≈ 5.959656...` of Maksim Lavrov,
+`arXiv:2610.03787v1`, October 2026), alongside the open frontier question on the existence of open
+gaps in `𝒟` above `7`.
 -/
 
 set_option autoImplicit false
@@ -22,26 +23,23 @@ namespace TruthMines.OneDimDirichletSpectrum
 
 /-! ## Settled questions -/
 
-/-- **Open Spectral Gap `(6.008, 6.011)` and World-Record Lower Bound `μ ≥ 6.011` on the Origin
+/-- **Open Spectral Gap `(6.008, 6.011)` and Improved Lower Bound `μ ≥ 6.011` on the Origin
 of the Ray in the One-Dimensional Dirichlet Spectrum**
-(strictly improving Maksim Lavrov `arXiv:2610.03787v1`, `μ ≥ 5.959656...`):
+(improving Maksim Lavrov `arXiv:2610.03787v1`, October 2026, `μ ≥ 5.959656...`):
 1. The open interval `(6008 / 1000, 6011 / 1000)` is disjoint from the one-dimensional Dirichlet
    spectrum `𝒟 = { d(α) ∈ ℝ | α ∈ ℝ \ ℚ }`;
-2. The ray-origin set `{ R : ℝ | [R, +∞) ⊆ 𝒟 }` is unconditionally nonempty and `+∞` (`⊤`) is
-   attained by `d(α)` on `ℝ \ ℚ` (so `sInf` is non-vacuous and agrees with `[R, +∞] ⊆ 𝒟_ext`);
+2. The ray-origin defining set `{ R : ℝ | [R, +∞) ⊆ 𝒟 }` is nonempty (so `sInf` is non-vacuous);
 3. Consequently, the ray-origin constant `μ = dirichletRayOrigin` satisfies `6011 / 1000 ≤ μ`. -/
 @[open_question, search_keys "one-dimensional Dirichlet spectrum" "origin of the ray" "Lavrov 2610.03787" "6.011"]
 def OneDimDirichletSpectrumGapAndRayOrigin6011 : Prop :=
   dirichletSpectrum ∩ Set.Ioo (6008 / 1000 : ℝ) (6011 / 1000 : ℝ) = ∅ ∧
     { R : ℝ | Set.Ici R ⊆ dirichletSpectrum }.Nonempty ∧
-    (∃ α : ℝ, Irrational α ∧ dirichletValue α = ⊤) ∧
     (6011 / 1000 : ℝ) ≤ dirichletRayOrigin
 
 theorem oneDimDirichletSpectrumGapAndRayOrigin6011_proved :
     OneDimDirichletSpectrumGapAndRayOrigin6011 :=
   ⟨dirichletSpectrum_inter_Ioo_empty,
     dirichletRaySet_nonempty,
-    exists_irrational_dirichletValue_eq_top,
     dirichletRayOrigin_ge_6011⟩
 
 /-! ## Open frontier questions -/

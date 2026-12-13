@@ -418,7 +418,21 @@ lemma evalFinCF_append_eq_evalCFWithTail (u : List ℕ) {v : List ℕ} (hv : v �
     rw [ih]
     rfl
 
-/-- Rational outer lower bound `mRat d` for `[d; a₁, a₂, ...]` (`d ∈ {1, 2, 3, 4}`). -/
+/-- Rational outer lower bound `mRat d` for `[d; a₁, a₂, ...]` (`d ∈ {1, 2, 3, 4}`) under
+`AdmissiblePair` (`1` followed by `{1, 2, 3, 4}`, `2` followed by `{1, 2}`, and `3, 4` followed
+only by `1`).
+
+The rational constants `[mRat d, MRat d]` are chosen as strict rational outer approximations
+(with `10⁻⁷` self-consistency margin in `mRat_strict_margin`) to the exact extremal periodic
+admissible continued fractions:
+- `d = 1`: min `[1; 4, 1, 4, ...] = (1 + √2) / 2 ≈ 1.20710678...`,
+  max `[1; 1, 4, 1, 4, ...] = 2√2 - 1 ≈ 1.82842712...`;
+- `d = 2`: min `[2; 2, 1, 4, 1, 4, ...] = 2 + √2 / 4 ≈ 2.35355339...`,
+  max `[2; 1, 4, 1, 4, ...] = 2√2 ≈ 2.82842712...`;
+- `d ∈ {3, 4}`: min `[d; 1, 1, 4, 1, 4, ...] = d + (2√2 + 1) / 7 ≈ d + 0.54691816...`,
+  max `[d; 1, 4, 1, 4, ...] = (d - 2) + 2√2 ≈ (d - 1) + 0.82842712...`.
+These tight `10⁻⁶`-scale envelopes allow `GapCertificate.checkNoSurvivors` to eliminate all
+admissible centered windows intersecting `(6.008, 6.011)` within `9` outward expansion steps. -/
 def mRat : ℕ → ℚ
   | 1 => 1207106 / 1000000
   | 2 => 2353553 / 1000000
