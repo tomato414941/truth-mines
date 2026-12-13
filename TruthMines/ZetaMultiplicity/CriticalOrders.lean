@@ -1,7 +1,9 @@
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures
-import TruthMines.ZetaMultiplicity.ShortIntervals
-import TruthMines.ZetaMultiplicity.Abundance
-import TruthMines.ZetaMultiplicity.AllMultiplicities
+module
+
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.FormalConjectures
+public import TruthMines.ZetaMultiplicity.ShortIntervals
+public import TruthMines.ZetaMultiplicity.Abundance
+public import TruthMines.ZetaMultiplicity.AllMultiplicities
 
 /-!
 # Multiplicities on the critical line
@@ -11,7 +13,7 @@ satisfies the series-based specification in the extended Riemann
 hypothesis. We allow any continuation in the final statement.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open Finset Filter Real
 open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin ERH

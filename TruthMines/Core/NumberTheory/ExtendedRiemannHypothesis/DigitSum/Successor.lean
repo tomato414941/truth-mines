@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the current additive homomorphism API.
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DigitSum.Invariant
@@ -133,7 +134,7 @@ private lemma read_step (hr : r.Good) (hs : Saturation Q J D d r.F W o)
     le_sup_right.trans le_sup_left
   apply (hi.comap_of_le _ hprod).congr
   intro t
-  simp only [Function.comp_apply, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_coe,
+  simp only [Function.comp_apply, RingHom.toAddMonoidHom_eq_coe, AddMonoidHom.coe_ofClass,
     Q.trunc_red, Pi.sub_apply, residue, ← map_sub, add_sub_add_left_eq_sub]
 
 end read_step

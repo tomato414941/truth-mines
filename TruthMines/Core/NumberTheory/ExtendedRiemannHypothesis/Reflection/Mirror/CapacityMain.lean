@@ -1,13 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Import the consolidated definitions.
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Pages
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.WidthLaw
-import TruthMines.Core.NumberTheory.Transcendence.TensorRate.PriceLaws
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityExchange
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityContraction
+module
 
-noncomputable section
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Pages
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.WidthLaw
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.PriceLaws
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityExchange
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityContraction
+
+@[expose] public noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence Tensor Schanuel TensorPrice TruthMines.Core.NumberTheory.Transcendence.TensorRate
 

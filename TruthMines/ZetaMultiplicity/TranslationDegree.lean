@@ -3,7 +3,6 @@ module
 public import TruthMines.ZetaMultiplicity.Indicator
 public import TruthMines.ZetaMultiplicity.SquareSum
 public import TruthMines.ZetaMultiplicity.RankTwo
-import all TruthMines.ZetaMultiplicity.StronglyReal
 
 /-!
 # Multiplicity one on restriction to the translations
@@ -43,10 +42,7 @@ variable {F : Type} [Field F] [Fintype F] [CharP F 2]
 
 theorem translation_degree (i : Irr ℂ SL(2,F)) :
     i.rep.dim ≤ Fintype.card Fˣ + (cosetRep (Odd.translations F)).mult i := by
-  have hr (g : SL(2,F)) : IsConj g g⁻¹ := by
-    obtain ⟨j,_,hj⟩ := reverse g
-    exact isConj_iff.mpr ⟨j, by rw [hj,mul_inv_cancel_right]⟩
-  have hi := Indicator.le_one i.rep i.irred hr
+  have hi := Indicator.le_one i.rep i.irred
   have hs := square_sum (fun g => (i.rep.character g).re) (by
     intro x y he
     obtain ⟨g,hg⟩ := isConj_iff.mp he

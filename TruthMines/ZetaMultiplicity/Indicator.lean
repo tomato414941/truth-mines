@@ -77,22 +77,22 @@ private theorem alt_sum [DecidableEq ι] (A : G →* Matrix ι ι ℂ) :
 
 variable [TopologicalSpace G]
 
-theorem le_one (A : Artin ℂ G) (h : A.Irred) (hr : ∀ g : G, IsConj g g⁻¹) :
+theorem le_one [DiscreteTopology G] (A : Artin ℂ G) (h : A.Irred) :
     (∑ g : G, A.character (g*g)).re ≤ (Nat.card G : ℝ) := by
   let e := LinearMap.toMatrixAlgEquiv (Module.finBasis ℂ A.V)
   let M := (e.toAlgHom.toRingHom.toMonoidHom).comp A.ρ
   have ht (g : G) : (M g).trace = A.character g :=
     (LinearMap.trace_eq_matrix_trace ℂ (Module.finBasis ℂ A.V) (A.ρ g)).symm
-  have hc (g : G) : A.character g⁻¹ = A.character g := by
-    obtain ⟨x,hx⟩ := isConj_iff.mp (hr g)
-    rw [← hx, A.character_conj]
-  have hp := A.pair_eq_sum A
-  simp only [h.pair_self, Nat.cast_one, hc] at hp
+  have hp := A.dual.pair_eq_sum A
+  simp only [character_dual, inv_inv] at hp
   have he := congrArg (fun z : ℂ => (Nat.card G:ℂ)*z) hp.symm
-  rw [mul_inv_cancel_left₀ (Nat.cast_ne_zero.mpr Nat.card_pos.ne'), mul_one] at he
+  rw [mul_inv_cancel_left₀ (Nat.cast_ne_zero.mpr Nat.card_pos.ne')] at he
   have hi := alt_sum M
-  simp only [ht, Finset.sum_sub_distrib, he, Complex.sub_re, Complex.natCast_re] at hi
-  exact sub_nonneg.mp hi
+  simp only [ht, Finset.sum_sub_distrib, he, Complex.sub_re, Complex.mul_re,
+    Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero] at hi
+  refine (sub_nonneg.mp hi).trans ?_
+  rw [h.dual.pair_eq h]
+  split <;> simp
 
 end Indicator
 

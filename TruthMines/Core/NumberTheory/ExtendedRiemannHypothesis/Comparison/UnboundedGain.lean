@@ -1,12 +1,15 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.DigitCircuit
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.Gain
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DigitSum.UnboundedGain
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Read.FreeCost
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Clock.Digit
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Pulse
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Theorem
+-- Modified for Truth Mines to use Lean 4.35.0 modules and explicit imports.
+module
+
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.DigitCircuit
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.Gain
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DigitSum.UnboundedGain
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Read.FreeCost
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Clock.Digit
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Pulse
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Theorem
 
 /-!
 # Geometric side of the finite comparison
@@ -14,6 +17,8 @@ import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.The
 Here we integrate the digit theorem (pulse construction plus high-digit
 upgrade) and the assembly theorem.
 -/
+
+@[expose] public section
 
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 

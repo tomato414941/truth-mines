@@ -2,18 +2,20 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 -- Modified for Truth Mines. Import the consolidated definitions.
 
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Integration.Digits
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Construct.Pulse
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.Low
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.Probe
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Transfer
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Secant.Proof
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Localize
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Theorem
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Main
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Main
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Read.CostBounds
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Theorem
+module
+
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Integration.Digits
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Construct.Pulse
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.Low
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Propagate.Probe
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Tangent.Transfer
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Secant.Proof
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance.Seed.Localize
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Fan.Theorem
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Main
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Probes.Main
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Read.CostBounds
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Pressure.Mask.Theorem
 
 /-!
 # Pulse theorem
@@ -23,6 +25,8 @@ propagation/tangent/secant price lower bound, and their integration
 give low digits and high seeds. We include one more geometric split
 on the seeds to facilitate upgrading them to full digits downstream.
 -/
+
+@[expose] public section
 
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Resonance
 

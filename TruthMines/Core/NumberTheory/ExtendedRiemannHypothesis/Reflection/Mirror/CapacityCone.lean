@@ -1,10 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Pages
-import TruthMines.Core.NumberTheory.Transcendence.Tensor.Flat.Defs
-import TruthMines.Core.NumberTheory.Transcendence.TensorRate.MeanWidth
+-- Modified for Truth Mines to use Lean 4.35.0 modules and explicit imports.
+module
 
-noncomputable section
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.Pages
+public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Flat.Defs
+public import TruthMines.Core.NumberTheory.Transcendence.TensorRate.MeanWidth
+
+@[expose] public noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open TruthMines.Core.NumberTheory.Transcendence Tensor TruthMines.Core.NumberTheory.Transcendence.TensorRate.DiagonalPrice

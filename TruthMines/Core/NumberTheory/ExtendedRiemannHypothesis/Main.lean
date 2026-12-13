@@ -1,12 +1,17 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Rational
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.CriticalLine
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Theorem
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Exists
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Theorem
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.UnboundedGain
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.CriticalStrip
+-- Modified for Truth Mines to use Lean 4.35.0 modules and explicit imports.
+module
+
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Rational
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.CriticalLine
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Theorem
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Digit.Exists
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Theorem
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Comparison.UnboundedGain
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.CriticalStrip
+
+@[expose] public section
 
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 

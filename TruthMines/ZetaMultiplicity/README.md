@@ -37,6 +37,11 @@ The proof uses the extended Riemann hypothesis proved there.
 to count orders. Uniqueness away from the pole identifies both the
 values and the orders for every other such continuation.
 
+For odd $q>3$ and an action of the larger group
+$\mathrm{PGL}_2(\mathbf F_q)$, the [odd projective case](#odd-projective-general-linear-groups)
+also reaches the largest irreducible degree $q+1$ whenever $q$ is
+one modulo four or a power of three.
+
 ## Relation to the open problem
 
 [Hu, Kaneko, Martin and Schildkraut, Conjecture 6.2](https://arxiv.org/abs/2107.03269)
@@ -557,6 +562,86 @@ Together with the index-two argument this holds for every odd $q$
 and is positive for $q\ge7$. This reaches $q-1$ in odd characteristic,
 leaving the larger degrees $q$ and $q+1$ in Conjecture 6.2 open in
 general.
+
+## Odd projective general linear groups
+
+Suppose now that $M$ has a faithful action of $\mathrm{PGL}_2(\mathbf F_q)$,
+where $q>3$ is odd. [ProjectiveZeros.lean](ProjectiveZeros.lean) gives
+the following lower proportions at **order at least $q+1$**.
+
+| Hypothesis | Weighted lower proportion |
+| --- | --- |
+| $q\equiv1\pmod4$ | $1/q$ |
+| $q$ a power of three | $(q-3)/(q(q-1))$ |
+
+Both hypotheses give the separated count and short-interval mass stated
+above, now for $M$. The proof of `Odd.frequent_irreducible` treats
+every irreducible degree. The larger group matters here. For instance,
+the argument uses the conjugacy of all nonidentity translations in
+$\mathrm{PGL}_2$, which need not hold in $\mathrm{PSL}_2$.
+
+Let $U$ be the translations, $C$ the square dilations, and $B=CU$.
+These last two are the split torus and Borel of $L=\mathrm{PSL}_2$.
+Write $m$ for the upstairs order and $a,c,b,\ell$ for the orders in
+the fixed fields of $U,C,B,L$. At each point of the open strip,
+[ProjectiveOrders.lean](ProjectiveOrders.lean) gives
+
+$$
+m=a+(q-1)w,\quad c=b+2w,\quad 0\le b\le a,\quad 2\mid a-b
+$$
+
+for a nonnegative integer $w$. The two Frobenius subgroups with
+kernel $U$ give the first two relations. The outside coset of $C$
+in its dihedral extension consists of conjugate reflections, giving
+$c\equiv m\pmod2$.
+
+When $q\equiv1\pmod4$, let $e$ be the order for the involution
+in $C$ and $n$ the order for a nonsplit torus of $L$. The two
+torus averages satisfy
+
+$$
+ c+n=4w+2\ell.
+$$
+
+[TraceFibers.lean](TraceFibers.lean) counts matrices of a given trace
+in $\mathrm{SL}_2$. For each trace, the characteristic roots lie in
+the split or the norm-one torus, with both tori contributing at
+traces $\pm2$. Separating the central matrices from the other matrices
+at those two traces gives the [average identity](TraceAverages.lean)
+and hence [the relation for orders](ProjectiveSums.lean).
+
+The involution inverts the nonsplit torus, giving $m\le2e+n$.
+The affine comparison gives $m-a\le2(e-b)$. Thus
+$d=b+m-2e-2\ell$ is at most both $a-b$ and $2w$. If $d>0$, then
+$a\ge2$ by parity and $w\ge1$, so $m\ge q+1$. The same bounds
+give $(q+1)d\le2m$. Summing this minorant with its degree weights
+gives the [first bound](SquareOrders.lean).
+
+In characteristic three, a nonzero translation rotates the three
+involutions of a Klein four group. The [tetrahedral comparison](TetrahedralRotation.lean)
+bounds $a$ above by the order $r$ for the Weyl involution. Since
+$2r-m\le c$, the case $w=0$ forces $a=b$. Consequently $a-b>0$
+again forces $w\ge1$ and $a\ge2$. Summing the minorant $a-b$ gives
+the [second bound](TernaryOrders.lean).
+
+### Why the threshold is the maximum degree
+
+[ProjectiveDegree.lean](ProjectiveDegree.lean) proves that the largest
+complex irreducible degree is $q+1$ for every odd $q>3$. Here $m,a,b$
+stand for the dimensions of the representation and its $U$- and
+$B$-invariants. If $a>0$, some line of $U$-invariants is stable under
+the full affine group. Frobenius reciprocity bounds $m$ by its index
+$q+1$. If $a=0$, the indicator bound gives $m\le q-1$.
+
+For the latter bound, the [square-map calculation](ProjectiveSquare.lean)
+uses $A\mapsto[A+I]$ for $A\in\mathrm{SL}_2$ of trace different
+from $-2$. Its square is $[A]$, and its image consists of all classes
+of nonzero trace. Subtracting the exceptional trace fiber in
+[ProjectiveIndicator.lean](ProjectiveIndicator.lean) gives the indicator
+$\dim V^L+(m-a)/(q-1)$. Finally, $|U|<|B|$ forces an irreducible
+with $a>b$. Parity implies $a\ge2$, and triviality on $U$ would imply
+triviality on $B$ by normal generation. The positive drop $m-a$ is
+therefore at least $q-1$, giving equality in the index bound.
 
 ## Arbitrary stabilizers
 

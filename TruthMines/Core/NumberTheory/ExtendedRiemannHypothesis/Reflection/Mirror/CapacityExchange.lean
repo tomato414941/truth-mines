@@ -1,9 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.WidthLaw
-import TruthMines.Core.NumberTheory.Transcendence.Schanuel.CAT.Basic
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityCone
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityVertical
+-- Modified for Truth Mines to use Lean 4.35.0 modules and explicit imports.
+module
+
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.WidthLaw
+public import TruthMines.Core.NumberTheory.Transcendence.Schanuel.CAT.Basic
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityCone
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Reflection.Mirror.CapacityVertical
 
 /-!
 # Exchange forces separation
@@ -18,7 +21,7 @@ and `c,c'` the tilted steps from `a`, we get
 Using symmetry, we can then apply CAT(0) comparison for squared distances.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open Filter
 open TruthMines.Core.NumberTheory.Transcendence Tensor Schanuel TensorPrice

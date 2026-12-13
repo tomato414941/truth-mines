@@ -18,12 +18,16 @@ limitations under the License.
 
 This file was modified.
 -/
-import Mathlib.NumberTheory.LSeries.DirichletContinuation
-import Mathlib.NumberTheory.LSeries.Nonvanishing
-import Mathlib.NumberTheory.Cyclotomic.Gal
-import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main
-import TruthMines.Core.NumberTheory.Arith.Place.QBot
-import TruthMines.Core.NumberTheory.Arith.Thesis.Mero
+module
+
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import Mathlib.NumberTheory.LSeries.Nonvanishing
+public import Mathlib.NumberTheory.Cyclotomic.Gal
+import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+import TruthMines.Core.NumberTheory.Arith.RingOfIntegers
+public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main
+public import TruthMines.Core.NumberTheory.Arith.Place.QBot
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Mero
 
 /-!
 # The Riemann hypotheses in the formulations of Formal Conjectures
@@ -32,7 +36,7 @@ The ordinary Riemann hypothesis is already proved in `Main`. We specialize the A
 theorem to cyclotomic fields for GRH and use uniqueness of analytic continuation for ERH.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace TruthMines.Core.NumberTheory
 
