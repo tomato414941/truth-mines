@@ -56,6 +56,9 @@ to [LICENSE-APACHE](LICENSE-APACHE).
 * The Lean 4.35.0 port adjusts imports, scoping, tactics and renamed
   Mathlib lemmas. In particular, `Curves/Localization/CarrierSpec.lean`
   imports `Batteries.Data.Fin.Fold` from Mathlib's existing dependencies.
+* The measurement structure in `MumfordTate/L/Space.lean` and the
+  obstruction in `Tensor/Sensor/GateAPI.lean` are named `MeasurementCore`
+  and `MultiplicityObstruction` to avoid repeating the `Core` namespace.
 * Interface lemmas are grouped with their definitions in `Arith/`,
   `Curves/`, `Geo/`, `Lefschetz/`, `MixedTate/` and `PadicLogarithms/`.
   The final power comparison in `Tensor/Diagonal/BoundCore.lean` moves

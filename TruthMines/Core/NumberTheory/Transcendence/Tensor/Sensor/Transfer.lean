@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to avoid a repeated Core namespace.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor.Principle
@@ -340,7 +341,8 @@ open Impl
 open Real (exp)
 
 /-- It remains to supply the core, independently of any place data. -/
-public theorem Core.defender {s : Target} (hc : Core s) (hs : s.Admissible) :
+public theorem MultiplicityObstruction.defender {s : Target} (hc : MultiplicityObstruction s)
+    (hs : s.Admissible) :
     Nonempty (Defender s) := by
   obtain ⟨n, hn, f, hf, hne, hseam⟩ := hc
   have hR := hs.R_pos

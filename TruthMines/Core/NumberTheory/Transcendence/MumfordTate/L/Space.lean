@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to avoid a repeated Core namespace.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Punctured
@@ -122,7 +123,7 @@ Measurement core, common to many tests and levels. Only the parts of measured da
 needed by stations are stored: for example, no Gauss–Manin connection matrix,
 p-adic quotient periods, or primitivity condition on the reader is needed here.
 -/
-structure Core (T F : Type) [Fintype T] [DecidableEq T] [Fintype F] [DecidableEq F]
+structure MeasurementCore (T F : Type) [Fintype T] [DecidableEq T] [Fintype F] [DecidableEq F]
     extends FlatData T F where
   reader_ne : ∃ i : F, R (.inl i) ≠ 0
   reader_span : Submodule.span ℂ (Set.range toFlatData.readC) = ⊤

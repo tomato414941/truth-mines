@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to avoid a repeated Core namespace.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor.Gate
@@ -21,7 +22,7 @@ Including:
   parameters, independent of input size.
 * Restriction preserves cell decompositions and low-rank corrections.
 * Size estimates don't use catalyst budget in `Valid`.
-* `Core` interface: a small integer high-multiplicity separator against the
+* `MultiplicityObstruction` interface: a small integer high-multiplicity separator against the
   ideal gate for seams (including rank corrections). Used to build the
   arithmetic sensor.
 -/
@@ -431,7 +432,7 @@ end Target
 
 open _root_.TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual in
 /-- Core multiplicity obstruction, the input to the arithmetic recurrence. -/
-def Core (s : Target) : Prop :=
+def MultiplicityObstruction (s : Target) : Prop :=
   ∃ (n : ℕ), 0 < n ∧ ∃ f : (Fin n → s.ports.Index) → ℤ,
     (∀ i, |(f i : ℝ)| ≤ (2 : ℝ) ^ (s.R ^ 20 * s.L * n)) ∧
     splitDot f 0 (s.ideal ℤ).asFn (s.ideal ℤ).asFn ≠ 0 ∧

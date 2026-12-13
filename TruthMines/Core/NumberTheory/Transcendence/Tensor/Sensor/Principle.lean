@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to avoid a repeated Core namespace.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor.Game
@@ -18,7 +19,7 @@ namespace TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor
 
 /-- Core multiplicity obstruction (on the target's compact port sizes only). -/
 class SensorCore : Prop where
-  core (s : Target) : s.Admissible → Core s
+  core (s : Target) : s.Admissible → MultiplicityObstruction s
 
 /-- Sensor, also without the catalyst bound. -/
 class SensorStrong : Prop where
