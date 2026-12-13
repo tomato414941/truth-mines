@@ -196,8 +196,10 @@ namespace and header convention as the abc modules.
   `uniformFormsBound`. The joint radical deduction from the same
   source is in `Unbounded/Switch/RationalJacobianBound.lean` with
   the proof of the rational Jacobian inequality. Its statement in
-  `Unbounded/Transfer/JacobianInequalities.lean` uses the existing
-  field cost and omits the relative inequality.
+  `Switch/GeneratedExpressions` includes `DominationCriterion` and
+  `Interpolation`. `Switch/AsymptoticBounds` includes `LocalInterpolation`
+  and the rational inequality from `Transfer/JacobianInequalities`,
+  using the existing field cost. The relative inequality is omitted.
 * `Geometry/Height/Center.lean` contains the valuation ring and
   `PlaceBound` from `Height.WeilHeight`. `Geometry/ArithmeticLimit/Construction.lean`
   contains the absolute logarithmic sum and the finite-place steps

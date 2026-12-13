@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.DominationCriterion
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GeneratedExpressions
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.FieldTower
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.MonicReduction
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.VerticalPivot

@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AsymptoticBounds
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.DominationCriterion
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GeneratedExpressions
 
 /-!
 # A chart menu

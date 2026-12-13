@@ -4,7 +4,6 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.Gauge.NFLaws
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Ramification
-import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Ramification
 import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-!

@@ -4,7 +4,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.JointRadical
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.JacobianInequalities
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AsymptoticBounds
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.Bounds
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.JointRadicalBound
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.SeparatedJacobianBound

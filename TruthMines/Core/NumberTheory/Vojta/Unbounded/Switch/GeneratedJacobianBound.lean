@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.LocalInterpolation
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AsymptoticBounds
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.SpecializationOfExpressions
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AlgebraicIndependence
 import Mathlib.Data.Multiset.DershowitzManna

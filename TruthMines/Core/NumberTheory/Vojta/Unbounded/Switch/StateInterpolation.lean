@@ -2,8 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.LocalInterpolation
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.JacobianInequalities
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AsymptoticBounds
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GenericParameter
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.PlaceSums
 

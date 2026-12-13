@@ -3,8 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AsymptoticBounds
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.DominationCriterion
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.JacobianInequalities
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GeneratedExpressions
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AdmissibleSupport
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.ExtendVolume
 import TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian.Ramification

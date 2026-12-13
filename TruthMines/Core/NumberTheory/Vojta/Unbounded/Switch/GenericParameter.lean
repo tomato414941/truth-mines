@@ -4,7 +4,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.LocalParameters
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.SpecializationPrecision
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.JacobianInequalities
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AsymptoticBounds
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Transfer.NegligibleFieldCost
 import TruthMines.Core.NumberTheory.Arith.Place.Product
 

@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.DominationCriterion
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GeneratedExpressions
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.IntegralForms
 import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.Isometry
 import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.UnitCriterion

@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.Interpolation
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GeneratedExpressions
 import Mathlib.RingTheory.Polynomial.IntegralNormalization
 import all TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.Isometry
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AdjoinCoordinate

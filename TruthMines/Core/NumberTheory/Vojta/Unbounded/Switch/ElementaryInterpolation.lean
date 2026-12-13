@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.Interpolation
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.GeneratedExpressions
 import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.AlgebraicIndependence
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
