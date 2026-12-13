@@ -44,9 +44,9 @@ $$
 $$
 
 The upper bound allows a height-dependent selection of labels. The
-absolute values in the lower bound matter. Cancellation could reduce
-the signed error in $N(B)$.
-Labels with non-squarefree or non-coprime parts
+lower bound alone leaves open cancellation in the signed error. The
+secondary term above shows that the exponent $5/12$ survives summation
+at $\sigma=0$. Labels with non-squarefree or non-coprime parts
 contribute zero. The triple $9+16=25$ witnesses positive mass.
 
 ## The constant in Conjecture 1
