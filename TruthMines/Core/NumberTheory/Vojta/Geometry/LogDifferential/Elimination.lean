@@ -384,7 +384,7 @@ theorem eliminate (f : M →ₗ[O] Ω[K⁄k]) (hf : ∀ x, f (l x) = dlog k x)
   obtain ⟨t, _, c, hc⟩ := (Submodule.mem_span_image_iff_exists_fun O).mp hm
   let S := Submodule.span O (Set.range (fun y => l (algebraMap E K y)))
   refine induction_on_adjoin_finset t
-    (fun F : IntermediateField E K => m ∈ Submodule.span O (l '' (F : Set K)) → m ∈ S)
+    (motive := fun F : IntermediateField E K => m ∈ Submodule.span O (l '' (F : Set K)) → m ∈ S)
     ?_ ?_ ?_
   · apply Submodule.span_mono
     rintro _ ⟨x, hx, rfl⟩

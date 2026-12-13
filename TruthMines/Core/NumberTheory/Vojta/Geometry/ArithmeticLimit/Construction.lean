@@ -5,6 +5,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 public import TruthMines.Core.NumberTheory.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.Place.Budget
 import TruthMines.Core.NumberTheory.Arith.Place.Product
 
 /-! # Finite-place steps and absolute logarithmic sums -/
