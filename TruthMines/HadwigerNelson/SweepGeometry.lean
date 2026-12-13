@@ -47,12 +47,6 @@ theorem overlap_rays (S : Finset ℝ) (wide : Bool) (L : ℝ) :
 def otherArc (wide : Bool) (w t x : ℝ) : ℝ :=
   if wide then span (3 / 4 - t) (w - x) else -span t x
 
-@[fun_prop] theorem continuous_otherArc (wide : Bool) {X : Type*} [TopologicalSpace X]
-    {w t x : X → ℝ} (hw : Continuous w) (ht : Continuous t) (hx : Continuous x) :
-    Continuous fun z => otherArc wide (w z) (t z) (x z) := by
-  unfold otherArc span
-  cases wide <;> simp only [Bool.false_eq_true, ite_false, ite_true] <;> fun_prop
-
 theorem narrow_cleared (S : Finset ℝ) {w t x a : ℝ} (h : Narrow w t x)
     (ha : 0 ≤ a) (ha' : a ≤ -span (3 / 4 - t) (w - x)) :
     cleared S (separation t) (otherArc false w t x) a ≤ saving S w t x := by

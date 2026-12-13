@@ -53,10 +53,6 @@ theorem ii_misses (S : Finset ℝ) (B D a b : ℝ) :
 def cleared (S : Finset ℝ) (D B a : ℝ) : ℝ :=
   ∫ v in (0 : ℝ)..a, misses S B (v - D)
 
-theorem cleared_nonneg (S : Finset ℝ) (D B : ℝ) {a : ℝ} (ha : 0 ≤ a) :
-    0 ≤ cleared S D B a :=
-  intervalIntegral.integral_nonneg ha (fun _ _ => misses_nonneg ..)
-
 theorem cleared_mono (S : Finset ℝ) (D B : ℝ) {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
     cleared S D B a ≤ cleared S D B b :=
   intervalIntegral.integral_mono_interval le_rfl ha hab

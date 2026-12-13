@@ -55,16 +55,6 @@ theorem run_slope {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) :
     sin_arccos, sin_arccos] at h
   exact h
 
-theorem asin_step {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y ≤ 1) :
-    (arcsin y - arcsin x) * run y ≤ y - x ∧
-    y - x ≤ (arcsin y - arcsin x) * run x := by
-  obtain ⟨h, h'⟩ := run_slope hx hxy hy
-  rw [arccos_eq_pi_div_two_sub_arcsin, arccos_eq_pi_div_two_sub_arcsin,
-    sub_sub_sub_cancel_left] at h h'
-  refine ⟨?_, h'⟩
-  linarith [mul_le_mul_of_nonneg_left (run_antitone hx hxy)
-    (sub_nonneg.mpr (arcsin_le_arcsin hxy))]
-
 theorem span_abs {t x : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) (hx : 0 ≤ x) (hx' : x ≤ 1) :
     |span t x| * (t + run x) ≤ 2 * |x - run t| := by
   unfold span

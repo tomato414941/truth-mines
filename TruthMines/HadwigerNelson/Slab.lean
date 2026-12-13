@@ -201,29 +201,5 @@ theorem area_eq (S : Finset ℝ) (p : Profile) (w : ℕ) :
   rw [reserve_eq, sub_sub_cancel]
   exact integral_mix_mul _ _ _
 
-def funding (p : Profile) (w L : ℕ) : ℕ := p.tail L + (p.flip w).tail L
-
-theorem reserve_funding (S : Finset ℝ) (h : p.Slab w) (L : ℕ) :
-    val (p.funding w L) * overlap S (val L) ≤ p.reserve w S := by
-  have he := intervalIntegral.integral_mono_on (zero_le_one' ℝ)
-    (intervalIntegrable_const (c := val (p.funding w L) * overlap S (val L)))
-    (ii_slack S p w) (fun u hu => by
-      obtain ⟨hl, hr⟩ := h.t_range hu
-      have hc := h.cut hu
-      have ha := tail_lo h.valid hu L
-      have hb := tail_lo h.flip_valid hu L
-      rw [h.flip_t, h.flip_r] at hb
-      rw [funding, val_add, add_mul]
-      refine (add_le_add ?_ ?_).trans (slack_ge S h hu)
-      · exact saved_tail S hl (by linarith) hc.right hc.in_strip.1 hc.width
-          (val_nonneg _) (val_nonneg _) ha
-      · exact saved_tail S (by linarith) (by linarith)
-          (by rw [sub_sub_cancel]; exact hc.left) (by linarith [hc.in_strip.2]) hc.width
-          (val_nonneg _) (val_nonneg _) hb)
-  simpa only [intervalIntegral.integral_const, sub_zero, one_smul, reserve] using he
-
-theorem reserve_nonneg (S : Finset ℝ) (h : p.Slab w) : 0 ≤ p.reserve w S :=
-  (mul_nonneg (val_nonneg _) (overlap_nonneg S (val_nonneg 0))).trans (reserve_funding S h 0)
-
 end Profile
 end TruthMines.HadwigerNelson.Grid

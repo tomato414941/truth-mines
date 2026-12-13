@@ -9,8 +9,8 @@ import Mathlib.Tactic.LinearCombination
 
 We use unnormalised angular measure throughout. An arc of length `L` can
 be hit by one of `d` directions for at most `d * L` radians of rotations.
-The difference is the overlap. We retain this quantity when comparing
-the obstructions to two possible colours in two different placements.
+The difference is the overlap. We retain this quantity to compare
+angular coverage at the two endpoints of a segment.
 -/
 
 noncomputable section
@@ -219,70 +219,5 @@ theorem overlap_mono (S : Finset ℝ) : Monotone (overlap S) := by
   have he := sweep_hit_save S (a := 0) (b := L') (L := L) (by rwa [sub_zero])
   rw [sub_zero] at he
   exact le_sub_comm.mp he
-
-private theorem flag_pair {p q i u v j : Prop} (hp : p → i ∧ u)
-    (hq : q → i ∧ v) (hj : j → u ∨ v) :
-    flag p + flag q + flag j ≤ flag i + flag u + flag v := by
-  by_cases hi : i
-  · rw [flag_of_true hi]
-    linarith [flag_mono (fun h => (hp h).2), flag_mono (fun h => (hq h).2), flag_le_one j]
-  · have h₁ : ¬ p := fun h => hi (hp h).1
-    have h₂ : ¬ q := fun h => hi (hq h).1
-    simpa [hi, h₁, h₂] using (flag_mono hj).trans (flag_or u v)
-
-private theorem sweep_pair {p q i u v j : ℝ → Prop}
-    (mp : Measurable p) (mq : Measurable q) (mi : Measurable i)
-    (mu : Measurable u) (mv : Measurable v) (mj : Measurable j)
-    (hp : ∀ θ, p θ → i θ ∧ u θ) (hq : ∀ θ, q θ → i θ ∧ v θ)
-    (hj : ∀ θ, j θ → u θ ∨ v θ) :
-    sweep p + sweep q + sweep j ≤ sweep i + sweep u + sweep v := by
-  unfold sweep
-  rw [← intervalIntegral.integral_add (ii_flag mp _ _) (ii_flag mq _ _),
-      ← intervalIntegral.integral_add ((ii_flag mp _ _).add (ii_flag mq _ _)) (ii_flag mj _ _),
-      ← intervalIntegral.integral_add (ii_flag mi _ _) (ii_flag mu _ _),
-      ← intervalIntegral.integral_add ((ii_flag mi _ _).add (ii_flag mu _ _)) (ii_flag mv _ _)]
-  exact intervalIntegral.integral_mono_on turn_pos.le
-    (((ii_flag mp _ _).add (ii_flag mq _ _)).add (ii_flag mj _ _))
-    (((ii_flag mi _ _).add (ii_flag mu _ _)).add (ii_flag mv _ _))
-    (fun θ _ => flag_pair (hp θ) (hq θ) (hj θ))
-
-/-- Align the first pair of arcs by their left endpoints. The other two arcs,
-enlarged to length `U`, then cover an arc of length `L`. Counting its
-coverage once pays for an upper bound on the intersection. -/
-theorem paired_sweep (S : Finset ℝ) {p q : ℝ → Prop}
-    (mp : Measurable p) (mq : Measurable q) (pp : Periodic p turn) (pq : Periodic q turn)
-    {a b c d A B C D U L : ℝ}
-    (hp : ∀ θ, p θ → Hit S a A θ ∧ Hit S c C θ)
-    (hq : ∀ θ, q θ → Hit S b B θ ∧ Hit S d D θ)
-    (hA : a ≤ A) (hC : C - c ≤ U) (hD : D - d ≤ U)
-    (hU : 0 ≤ U) (hgap : d - b - (c - a) ≤ U) (hL : L ≤ d - b - (c - a) + U) :
-    sweep p + sweep q ≤ S.card * (max (A - a) (B - b) + 2 * U - L) + overlap S L := by
-  let M := max (A - a) (B - b)
-  have ha : A - a ≤ M := le_max_left _ _
-  have hb : B - b ≤ M := le_max_right _ _
-  have hm : 0 ≤ M := (sub_nonneg.mpr hA).trans ha
-  have h := sweep_pair (p := fun θ => p (θ + a)) (q := fun θ => q (θ + b))
-    (by fun_prop) (by fun_prop) (hit_meas S 0 M) (hit_meas S (c - a) (c - a + U))
-    (hit_meas S (d - b) (d - b + U)) (hit_meas S (c - a) (c - a + L))
-    (fun θ ht => by
-      obtain ⟨hl, hr⟩ := hp _ ht
-      rw [hit_translate] at hl hr
-      exact ⟨hl.sub (by linarith) ha, hr.sub le_rfl (by linarith)⟩)
-    (fun θ ht => by
-      obtain ⟨hl, hr⟩ := hq _ ht
-      rw [hit_translate] at hl hr
-      exact ⟨hl.sub (by linarith) hb, hr.sub le_rfl (by linarith)⟩)
-    (fun θ hj => (hj.split (d - b)).imp (fun hu => hu.sub le_rfl (by linarith))
-      (fun hv => hv.sub le_rfl (by linarith)))
-  rw [sweep_shift pp, sweep_shift pq, sweep_hit_eq S (c - a) (c - a + L),
-    add_sub_cancel_left] at h
-  have h₁ := sweep_hit_le S 0 M
-  have h₂ := sweep_hit_le S (c - a) (c - a + U)
-  have h₃ := sweep_hit_le S (d - b) (d - b + U)
-  rw [sub_zero, max_eq_left hm] at h₁
-  rw [add_sub_cancel_left, max_eq_left hU] at h₂ h₃
-  change _ ≤ S.card * (M + 2 * U - L) + _
-  unfold overlap
-  linarith
 
 end TruthMines.HadwigerNelson

@@ -133,31 +133,4 @@ theorem marked_meas (E : Finset (Plane × Plane)) (w : ℝ) (p : Plane) :
   unfold marked horizontal vertical
   fun_prop
 
-/-- Sufficient condition in terms of an angular bound for one sector.
-The coefficient eight is four sectors times two endpoints. -/
-theorem six_of_sector {E : Finset (Plane × Plane)}
-    (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w C : ℝ}
-    (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20) (hC : 0 ≤ C)
-    (hs : ∀ S : Finset ℝ, sector S w ≤ S.card * C) (hsize : 8 * E.card * C < π * w) :
-    ∃ c : Plane → Fin 6, ∀ e ∈ E, c e.1 ≠ c e.2 := by
-  by_contra hn
-  have h (θ u y : ℝ) : ∃ p ∈ endpoints E, marked E w p θ u y := by
-    by_contra! h
-    exact hn (colour_of_unmarked hE hw hw' h)
-  have he := mass_cover (endpoints E) (by linarith : 0 < w) (marked E w) (marked_meas E w) h
-  have hd : (∑ p ∈ endpoints E, ((star E p).card : ℝ)) ≤ 2 * E.card := by
-    exact_mod_cast total_directions E
-  refine (not_le_of_gt hsize) (he.trans ?_)
-  calc
-    _ ≤ ∑ p ∈ endpoints E, (star E p).card * (4 * C) := by
-      apply Finset.sum_le_sum
-      intro p _
-      rw [marked_mass E hw hw']
-      have h' := hs (reflected (star E p))
-      rw [card_reflected] at h'
-      linarith [hs (star E p)]
-    _ ≤ 8 * E.card * C := by
-      rw [← Finset.sum_mul]
-      linarith [mul_le_mul_of_nonneg_right hd hC]
-
 end TruthMines.HadwigerNelson

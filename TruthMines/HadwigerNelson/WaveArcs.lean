@@ -192,9 +192,6 @@ def price (w t x : ℝ) : ℝ :=
   unfold price span
   fun_prop
 
-theorem price_nonneg (w t x : ℝ) : 0 ≤ price w t x :=
-  add_nonneg (add_nonneg (le_max_right ..) (le_max_right ..)) (le_max_right ..)
-
 /-- Time occupied by the joint obstruction at fixed local coordinates. -/
 def cost (S : Finset ℝ) (w t x : ℝ) : ℝ := sweep (locked S w t x)
 
@@ -234,22 +231,6 @@ theorem cost_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1
     cost S w t x ≤ S.card * price w t x := by
   exact (cost_blocked S w t x).trans (blocked_le ht ht' hx)
 
-theorem cost_save {S : Finset ℝ} {w t x L : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
-    (hx : 867 / 1000 ≤ w - x) (hL : L ≤ span t x) :
-    cost S w t x ≤ S.card * price w t x - overlap S L := by
-  have ha := sweep_hit_save S (a := π + arccos x) (b := π + arcsin t)
-    (L := L) (by rwa [add_sub_add_left_eq_sub])
-  rw [add_sub_add_left_eq_sub] at ha
-  have hb := sweep_hit_le S (π - arcsin (1 / 2 - t)) (π - arccos x)
-  rw [sub_sub_sub_cancel_left] at hb
-  have hc := sweep_hit_le S (arcsin (3 / 4 - t)) (arccos (w - x))
-  have hd := mul_le_mul_of_nonneg_left (le_max_left (arcsin t - arccos x) 0)
-    (Nat.cast_nonneg (α := ℝ) S.card)
-  refine ((cost_blocked S w t x).trans (blocked_three ht ht' hx)).trans ?_
-  unfold price span
-  rw [neg_sub]
-  linarith
-
 /-- Both same-column arcs disappear before their circular thresholds. -/
 theorem locked_short {S : Finset ℝ} {w t x θ : ℝ}
     (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
@@ -279,43 +260,5 @@ structure Narrow (w t x : ℝ) : Prop where
   right : 867 / 1000 ≤ w - x
   below : x < run t
   before : w - x < run (3 / 4 - t)
-
-/-- Separation of the alternate arcs after aligning the default arcs. -/
-def shiftGap (t t' : ℝ) : ℝ :=
-  (arcsin t' - arcsin t) + (arcsin (3 / 4 - t) - arcsin (3 / 4 - t'))
-
-theorem shiftGap_flip (t t' : ℝ) : shiftGap (3 / 4 - t') (3 / 4 - t) = shiftGap t t' := by
-  unfold shiftGap
-  rw [sub_sub_cancel, sub_sub_cancel, add_comm]
-
-theorem paired_saving (S : Finset ℝ) {w t x t' x' m U L : ℝ}
-    (h : Narrow w t x) (h' : Narrow w t' x')
-    (hm : m ≤ -span (3 / 4 - t) (w - x)) (hm' : m ≤ -span (3 / 4 - t') (w - x'))
-    (hU : -span t x ≤ U) (hU' : -span t' x' ≤ U)
-    (hg : shiftGap t t' ≤ U) (hL : L ≤ shiftGap t t' + U) :
-    S.card * (m + L - 2 * U) - overlap S L ≤ saving S w t x + saving S w t' x' := by
-  have ha := ac_gt_as (show 0 ≤ 3 / 4 - t by linarith [h.high])
-    (by linarith [h.right] : -1 ≤ w - x) h.before
-  have hb := ac_gt_as (show 0 ≤ t by linarith [h.low])
-    (by linarith [h.left] : -1 ≤ x) h.below
-  unfold span at hU hU' hm hm'
-  unfold shiftGap at hg hL
-  have hp := paired_sweep S (locked_meas S w t x) (locked_meas S w t' x')
-    (locked_periodic S w t x) (locked_periodic S w t' x')
-    (fun θ => locked_short h.low h.high h.left h.right h.below h.before)
-    (fun θ => locked_short h'.low h'.high h'.left h'.right h'.below h'.before)
-    (U := U) (L := L) ha.le (by linarith) (by linarith)
-    (by linarith) (by linarith) (by linarith)
-  have he (y z : ℝ) : -span (3 / 4 - y) (w - z) ≤ price w y z :=
-    (le_max_left ..).trans (le_add_of_nonneg_left (add_nonneg (le_max_right ..) (le_max_right ..)))
-  have he₁ := he t x
-  have he₂ := he t' x'
-  unfold span at he₁ he₂
-  have hf : max (arccos (w - x) - arcsin (3 / 4 - t))
-      (arccos (w - x') - arcsin (3 / 4 - t')) + m ≤ price w t x + price w t' x' := by
-    rw [← max_add_add_right]
-    exact max_le (by linarith) (by linarith)
-  unfold saving cost
-  linarith [mul_le_mul_of_nonneg_left hf (Nat.cast_nonneg (α := ℝ) S.card)]
 
 end TruthMines.HadwigerNelson

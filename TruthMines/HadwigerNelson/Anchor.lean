@@ -84,19 +84,6 @@ def seen (S : Finset ℝ) (X Y θ : ℝ) : Prop :=
   intro i
   fun_prop
 
-theorem incoming_periodic (X Y : ℝ) : Periodic (W.incoming X Y) turn := by
-  intro θ
-  simp only [incoming, turn, cos_add_two_pi, sin_add_two_pi]
-
-theorem seen_periodic (S : Finset ℝ) (X Y : ℝ) : Periodic (W.seen S X Y) turn := by
-  intro θ
-  unfold seen
-  simp_rw [add_right_comm θ turn, W.incoming_periodic X Y _]
-
-theorem incoming_mirror (X Y θ : ℝ) :
-    W.incoming (-X) Y (π - θ) ↔ W.incoming X Y θ := by
-  simp only [incoming, cos_pi_sub, sin_pi_sub, ← neg_add, neg_neg, or_comm]
-
 theorem reflect_depth {X Y : ℝ} (hx : 0 < localCoord W.w X) :
     localCoord W.w (-X) = W.w - localCoord W.w X ∧
       localHeight W.w (-X) Y = height W.w X Y true := by

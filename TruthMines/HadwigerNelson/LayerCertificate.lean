@@ -41,9 +41,6 @@ def amount (S : Finset ℝ) (x : Tally) : ℝ :=
   simp only [amount, add, val_add, ArcWeight.value_append]
   ring
 
-@[simp] theorem amount_require (S : Finset ℝ) (x : Tally) (ok : Bool) :
-    amount S (x.require ok) = amount S x := rfl
-
 theorem good_add {x y : Tally} (h : (x.add y).good = true) : x.good = true ∧ y.good = true :=
   Bool.and_eq_true _ _ |>.mp h
 
