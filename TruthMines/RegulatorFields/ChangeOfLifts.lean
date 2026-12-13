@@ -110,11 +110,11 @@ theorem coord_change_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
 
 /-- The factor relating the determinants lies in the coordinate field.
 This also controls the full field of translated determinants. -/
-theorem det_change_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
+theorem det_ratio (ha : A.det ≠ 0) (hb : B.det ≠ 0)
     {N : Matrix I I ℚ} (hn : N.det ≠ 0)
     (h : ∀ j, (A - B * (algebraMap ℚ K).mapMatrix N).col j ∈
       Submodule.span ℚ (Set.range b)) (hm : ∀ u i, coord A b u i ∈ L) :
-    A.det ∈ L ↔ B.det ∈ L := by
+    A.det / B.det ∈ L := by
   let C := B * (algebraMap ℚ K).mapMatrix N
   let P := A⁻¹ * C
   have hp := det_mem L P (translation_mem L ha h hm)
@@ -125,13 +125,9 @@ theorem det_change_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
     rw [det_mul, ← RingHom.map_det, eq_ratCast]
   have hn' : (N.det : K) ≠ 0 := Rat.cast_ne_zero.mpr hn
   have hN := SubfieldClass.ratCast_mem L N.det
-  constructor
-  · intro hm
-    have hu := L.div_mem (L.mul_mem hm hp) hN
-    rwa [he, mul_div_cancel_right₀ _ hn'] at hu
-  · intro hm
-    have hp' : P.det ≠ 0 := right_ne_zero_of_mul (he ▸ mul_ne_zero hb hn')
-    have hu := L.div_mem (L.mul_mem hm hN) hp
-    rwa [← he, mul_div_cancel_right₀ _ hp'] at hu
+  have hp' : P.det ≠ 0 := right_ne_zero_of_mul (he ▸ mul_ne_zero hb hn')
+  rw [div_eq_div_iff hb hp' |>.mpr (show A.det * P.det = (N.det : K) * B.det by
+    rw [he,mul_comm])]
+  exact L.div_mem hN hp
 
 end TruthMines.RegulatorFields

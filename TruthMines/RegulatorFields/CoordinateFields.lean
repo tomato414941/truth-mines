@@ -73,12 +73,24 @@ lemma ratios_normalized {χ : ℂ_[p] →ₗ[ℚ] ℂ_[p]}
       _ = _ := by rw [mulVec_mulVec,nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hd),one_mulVec]
   simp only [he,Function.comp_apply]
 
+lemma base_ratio : D.base.det / (D.common hE).det ∈ D.ratios := by
+  obtain ⟨hd,N,hn,hc⟩ := D.transport hE
+  exact det_ratio _ D.base_ne hd hn hc ((D.ratios_le_iff _).mp le_rfl)
+
 lemma field_normalized (L : IntermediateField (cpAlg p) ℂ_[p]) :
     D.field ≤ L ↔ (D.common hE).det ∈ L ∧ D.ratios ≤ L := by
-  obtain ⟨hd,N,hn,hc⟩ := D.transport hE
-  rw [D.field_le_iff, D.ratios_le_iff]
-  exact ⟨fun ⟨hm,h⟩ => ⟨(det_change_iff L D.base_ne hd hn hc h).mp hm,h⟩,
-    fun ⟨hm,h⟩ => ⟨(det_change_iff L D.base_ne hd hn hc h).mpr hm,h⟩⟩
+  have hd := (D.transport hE).1
+  have he := D.base_ratio hE
+  rw [D.field_le_iff, ← D.ratios_le_iff]
+  constructor
+  · rintro ⟨hm,h⟩
+    refine ⟨?_,h⟩
+    have hu := L.div_mem hm (h he)
+    rwa [div_div_cancel₀ D.base_ne] at hu
+  · rintro ⟨hm,h⟩
+    refine ⟨?_,h⟩
+    have hu := L.mul_mem (h he) hm
+    rwa [div_mul_cancel₀ _ hd] at hu
 
 end Data
 end TruthMines.RegulatorFields
