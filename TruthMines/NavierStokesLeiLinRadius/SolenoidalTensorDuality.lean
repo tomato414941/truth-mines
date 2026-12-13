@@ -22,12 +22,12 @@ import Mathlib.Tactic.Ring
 public import TruthMines.NavierStokesLeiLinRadius.SolenoidalCertificateSoundness
 
 /-!
-# 3D Solenoidal Polarization-Direction Tensor Duality and Sharp `11 / 32` Lei–Lin Bilinear Bound
+# 3D Solenoidal Polarization-Direction Tensor Duality and Improved `11 / 32` Lei–Lin Bilinear Bound
 
-Establishes the pointwise 3D complex solenoidal inequality and the sharp integrated bilinear
-estimate in the critical Lei–Lin space `𝒳⁻¹` for the physical 3D incompressible Navier–Stokes
-convective nonlinearity `𝒩(u) = -ℙ div(u ⊗ u)` on both the periodic torus `𝕋³ = (ℝ / 2πℤ)³` and
-whole space `ℝ³`:
+Establishes the pointwise 3D complex solenoidal inequality and the improved `11 / 32` integrated
+bilinear estimate in the critical Lei–Lin space `𝒳⁻¹` for the physical 3D incompressible
+Navier–Stokes convective nonlinearity `𝒩(u) = -ℙ div(u ⊗ u)` on both the periodic torus
+`𝕋³ = (ℝ / 2πℤ)³` and whole space `ℝ³`:
 
 1. **Refutation of `C_opt = 2 / (3 √3)`** (`eleven_div_32_lt_zhang_liu_constant`):
    `11 / 32 = 0.34375 < 2 / (3 √3) ≈ 0.38490018`, negatively resolving the open optimality
@@ -36,12 +36,14 @@ whole space `ℝ³`:
    For all nonzero wavevectors `p, q ∈ ℝ³ \ {0}` and all divergence-free complex Fourier
    amplitudes `a, b ∈ ℂ³` (`p · a = 0`, `q · b = 0`),
    `H(p, q; a, b) + ‖a‖₂ ‖b‖₂ tr(M(p, a) M(q, b)) ≤ (11 / 32) W(p, q) ‖a‖₂ ‖b‖₂`,
-   where `M(p, a) = (9 / 70)(p̂ ⊗ p̂ - I₃ / 3) - (29 / 100)(Re(â ⊗ â*) - I₃ / 3)`.
-3. **Sharp Integrated Bilinear Bounds on `𝕋³` and `ℝ³`**
+   where `M(p, a) = (9 / 70)(p̂ ⊗ p̂ - I₃ / 3) - (29 / 100)(Re(â ⊗ â*) - I₃ / 3)` is a traceless
+   symmetric linear combination of rank-1 outer-product projections.
+3. **Improved Integrated `11 / 32` Bilinear Bounds on `𝕋³` and `ℝ³`**
    (`torus_finset_navierStokes_leiLin_bilinear_bound_11_32`,
     `torus_tsum_navierStokes_leiLin_bilinear_bound_11_32`,
     `r3_navierStokes_leiLin_bilinear_bound_11_32`):
    For every divergence-free, Hermitian reality-symmetric velocity field (`u(-k) = conj(u(k))`),
+   `𝒩(u) ∈ 𝒳⁻¹` (summable on `𝕋³` and Bochner-integrable on `ℝ³`) and
    `‖ℙ div(u ⊗ u)‖_{𝒳⁻¹} + ‖∫ M(ξ, u(ξ)) ‖u(ξ)‖₂‖_F² ≤ (11 / 32) ‖u‖_{𝒳⁻¹} ‖u‖_{𝒳¹}`.
 -/
 
@@ -127,7 +129,8 @@ noncomputable def pairedLerayKernel (p q : Vec3R) (a b : Vec3C) : ℝ :=
 noncomputable def freqRatioWeight (p q : Vec3R) : ℝ :=
   (1 / 2 : ℝ) * (vecNorm p / vecNorm q + vecNorm q / vecNorm p)
 
-/-- Rank-1 traceless `3 × 3` solenoidal polarization-direction dual tensor
+/-- Traceless symmetric `3 × 3` solenoidal polarization-direction dual tensor formed from the
+rank-1 outer products of `p̂` and `â`:
 `M(p, a)_{i,j} = (9 / 70)(p̂_i p̂_j - δ_{ij} / 3) - (29 / 100)(Re(â_i â̄_j) - δ_{ij} / 3)`
 (`0` when `|p| = 0` or `‖a‖₂ = 0`). -/
 noncomputable def solenoidalDualTensor (p : Vec3R) (a : Vec3C) (i j : Fin 3) : ℝ :=
@@ -1554,7 +1557,7 @@ theorem pointwise_solenoidal_duality_bound_11_32 {p q : Vec3R} {a b : Vec3C}
   · rw [pairedLerayKernel_comm, dualTensorPairing_comm, freqRatioWeight_comm]
     exact hord q' p' b' a' hq' hp' hpq hb' ha' hqb' hpa'
 
-/-! ## Physical 3D Navier–Stokes Critical Lei–Lin Spaces and Sharp Integrated `11 / 32` Bounds -/
+/-! ## Physical 3D Navier–Stokes Critical Lei–Lin Spaces and Improved Integrated `11 / 32` Bounds -/
 
 theorem realComplexDot_norm_le (ξ : Vec3R) (a : Vec3C) :
     ‖realComplexDot ξ a‖ ≤ vecNorm ξ * cVecNorm a := by
@@ -2097,7 +2100,7 @@ theorem torusConvectiveNonlinearity_mode_norm_le {u : TorusVelocity}
   rw [hnorm_fac, mul_div_cancel_left₀ _ hkn_ne]
   exact cVecNorm_tsum_le hsym_coord_s hsym_s
 
-/-- **Sharp Integrated `11 / 32` Critical Lei–Lin Bilinear Theorem on `𝕋³` (Full Infinite Lattice)**:
+/-- **Improved Integrated `11 / 32` Critical Lei–Lin Bilinear Theorem on `𝕋³` (Full Infinite Lattice)**:
 For every mean-zero, divergence-free, Hermitian reality-symmetric velocity field
 `u ∈ 𝒳¹(𝕋³)` (`⊂ 𝒳⁰(𝕋³) ⊂ 𝒳⁻¹(𝕋³)`), the physical 3D Navier–Stokes convective nonlinearity
 `𝒩_{𝕋³}(u) = -ℙ div(u ⊗ u)` belongs to `𝒳⁻¹(𝕋³)` and satisfies
@@ -2388,7 +2391,7 @@ theorem torus_tsum_navierStokes_leiLin_bilinear_bound_11_32 {u : TorusVelocity}
 
 /-- Finite-support corollary on `𝕋³`: every mean-zero, divergence-free, Hermitian
 reality-symmetric trigonometric polynomial `u` supported in a finite mode set `D ⊂ ℤ³`
-satisfies the sharp `11 / 32` critical Lei–Lin bilinear inequality. -/
+satisfies the `11 / 32` critical Lei–Lin bilinear inequality. -/
 theorem torus_finset_navierStokes_leiLin_bilinear_bound_11_32
     (D : Finset Wavevector) {u : TorusVelocity}
     (hsupp : ∀ k : Wavevector, k ∉ D → u k = 0)
@@ -2651,21 +2654,61 @@ private theorem measurable_solenoidalDualTensor (i j : Fin 3) :
       ((Complex.continuous_re.measurable.comp
         ((hai i).mul (Complex.continuous_conj.measurable.comp (hai j)))).sub measurable_const))
 
+private theorem measurable_r3ConvectiveMap :
+    Measurable fun z : Vec3R × Vec3C =>
+      if vecNorm z.1 = 0 then (0 : Vec3C)
+      else fun j => (-Complex.I) * lerayProject z.1 z.2 j := by
+  rw [measurable_pi_iff]
+  intro j
+  have hm_norm : Measurable fun z : Vec3R × Vec3C => vecNorm z.1 :=
+    continuous_vecNorm.measurable.comp measurable_fst
+  have hm_sq : Measurable fun z : Vec3R × Vec3C => vecNormSq z.1 :=
+    continuous_vecNormSq.measurable.comp measurable_fst
+  have hm_c1 : ∀ i : Fin 3, Measurable fun z : Vec3R × Vec3C => z.1 i := fun i =>
+    ((continuous_apply i).comp continuous_fst).measurable
+  have hm_v : ∀ i : Fin 3, Measurable fun z : Vec3R × Vec3C => z.2 i := fun i =>
+    ((continuous_apply i).comp continuous_snd).measurable
+  have hm_dot : Measurable fun z : Vec3R × Vec3C => realComplexDot z.1 z.2 := by
+    unfold realComplexDot
+    exact Finset.measurable_sum _ fun i _ =>
+      (Complex.continuous_ofReal.measurable.comp (hm_c1 i)).mul (hm_v i)
+  have hm_lp : Measurable fun z : Vec3R × Vec3C => lerayProject z.1 z.2 j := by
+    have heq : (fun z : Vec3R × Vec3C => lerayProject z.1 z.2 j) =
+        fun z => if vecNormSq z.1 = 0 then (0 : ℂ)
+          else z.2 j - (realComplexDot z.1 z.2 / (vecNormSq z.1 : ℂ)) * (z.1 j : ℂ) := by
+      ext z; unfold lerayProject; split_ifs <;> rfl
+    rw [heq]
+    refine Measurable.ite (hm_sq (MeasurableSet.singleton 0)) measurable_const ?_
+    exact (hm_v j).sub
+      ((hm_dot.div (Complex.continuous_ofReal.measurable.comp hm_sq)).mul
+        (Complex.continuous_ofReal.measurable.comp (hm_c1 j)))
+  have heq_j : (fun z : Vec3R × Vec3C =>
+      (if vecNorm z.1 = 0 then (0 : Vec3C)
+        else fun k => (-Complex.I) * lerayProject z.1 z.2 k) j) =
+      fun z => if vecNorm z.1 = 0 then (0 : ℂ) else (-Complex.I) * lerayProject z.1 z.2 j := by
+    ext z; split_ifs <;> rfl
+  rw [heq_j]
+  exact Measurable.ite (hm_norm (MeasurableSet.singleton 0)) measurable_const
+    (measurable_const.mul hm_lp)
+
 set_option maxHeartbeats 800000 in
-/-- **Sharp Integrated `11 / 32` Critical Lei–Lin Bilinear Theorem on `ℝ³`**:
+/-- **Improved Integrated `11 / 32` Critical Lei–Lin Bilinear Theorem on `ℝ³`**:
 For every measurable, divergence-free, Hermitian reality-symmetric Fourier velocity field
 `û ∈ 𝒳⁻¹(ℝ³) ∩ 𝒳¹(ℝ³)`, the physical 3D Navier–Stokes convective nonlinearity
-`𝒩_{ℝ³}(û)` satisfies
+`𝒩_{ℝ³}(û)` is strongly measurable, belongs to `𝒳⁻¹(ℝ³)` (its weighted norm integrand
+`ξ ↦ ‖𝒩_{ℝ³}(û)(ξ)‖₂ / |ξ|` is Bochner-integrable on `ℝ³`), and satisfies
 `‖𝒩_{ℝ³}(û)‖_{𝒳⁻¹(ℝ³)} + ∑_{i,j} (∫_{ℝ³} M(ξ, û(ξ))_{i,j} ‖û(ξ)‖₂ dξ)² ≤ (11 / 32) ‖u‖_{𝒳⁻¹} ‖u‖_{𝒳¹}`. -/
 theorem r3_navierStokes_leiLin_bilinear_bound_11_32 {u : R3FourierVelocity}
     (hmeas : AEStronglyMeasurable u volume)
     (hdiv : IsR3DivergenceFree u) (hreal : IsR3RealitySymmetric u)
     (hum1 : Integrable (fun ξ : Vec3R => cVecNorm (u ξ) / vecNorm ξ) volume)
     (hu1 : Integrable (fun ξ : Vec3R => vecNorm ξ * cVecNorm (u ξ)) volume) :
-    r3XMinusOneNorm (r3ConvectiveNonlinearity u) +
-      ∑ i : Fin 3, ∑ j : Fin 3,
-        (∫ ξ : Vec3R, solenoidalDualTensor ξ (u ξ) i j * cVecNorm (u ξ)) ^ 2 ≤
-      (11 / 32 : ℝ) * r3XMinusOneNorm u * r3XOneNorm u := by
+    AEStronglyMeasurable (r3ConvectiveNonlinearity u) volume ∧
+      Integrable (fun ξ : Vec3R => cVecNorm (r3ConvectiveNonlinearity u ξ) / vecNorm ξ) volume ∧
+      r3XMinusOneNorm (r3ConvectiveNonlinearity u) +
+        ∑ i : Fin 3, ∑ j : Fin 3,
+          (∫ ξ : Vec3R, solenoidalDualTensor ξ (u ξ) i j * cVecNorm (u ξ)) ^ 2 ≤
+        (11 / 32 : ℝ) * r3XMinusOneNorm u * r3XOneNorm u := by
   -- Step 1: u ∈ L¹(ℝ³) by 1 ≤ (|ξ|⁻¹ + |ξ|) / 2 for ξ ≠ 0
   have hu0 : Integrable (fun ξ : Vec3R => cVecNorm (u ξ)) volume := by
     refine Integrable.mono' ((hum1.add hu1).mul_const (1 / 2 : ℝ))
@@ -2881,17 +2924,73 @@ theorem r3_navierStokes_leiLin_bilinear_bound_11_32 {u : R3FourierVelocity}
       rw [norm_mul, norm_neg, Complex.norm_I, one_mul, Complex.norm_of_nonneg (le_of_lt hξn_pos)]
     rw [hnorm_fac, mul_div_cancel_left₀ _ hξn_ne]
     exact cVecNorm_integral_le hsym_coord_int hKe_ξ
-  -- Step 5: Integrate over ξ and apply measure-preserving shear + reflection q ↦ -q
-  -- Note: even if r3ConvectiveNonlinearity u were not integrable (in fact it IS integrable by mono'),
-  -- integral_nonneg / integral_mono_of_nonneg applies directly!
+  -- Step 5: Strong measurability and 𝒳⁻¹(ℝ³) integrability of r3ConvectiveNonlinearity u,
+  -- followed by Fubini + measure-preserving shear + reflection q ↦ -q
+  have hraw_coord_meas : ∀ m : Fin 3,
+      AEStronglyMeasurable
+        (fun ξ : Vec3R => ∫ η : Vec3R, realComplexDot (ξ - η) (u η) * u (ξ - η) m) volume := by
+    intro m
+    have hu_eta : AEStronglyMeasurable (fun z : Vec3R × Vec3R => u z.2) (volume.prod volume) :=
+      hmeas.comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_snd
+    have hu_diff : AEStronglyMeasurable (fun z : Vec3R × Vec3R => u (z.1 - z.2))
+        (volume.prod volume) := by
+      have hcomp : (fun z : Vec3R × Vec3R => u (z.1 - z.2)) =
+          (fun w : Vec3R × Vec3R => u w.2) ∘ eShear.symm := by
+        ext ⟨ξ, η⟩; simp [he_symm]
+      rw [hcomp]
+      exact hu_eta.comp_quasiMeasurePreserving (hmp_e.symm eShear).quasiMeasurePreserving
+    have hterm_meas : ∀ i : Fin 3,
+        AEStronglyMeasurable
+          (fun z : Vec3R × Vec3R => ((z.1 i - z.2 i : ℝ) : ℂ) * u z.2 i)
+          (volume.prod volume) := fun i =>
+      (Complex.continuous_ofReal.measurable.comp
+        ((((continuous_apply i).comp continuous_fst).sub
+          ((continuous_apply i).comp continuous_snd)).measurable)).aestronglyMeasurable.mul
+        ((continuous_apply i).comp_aestronglyMeasurable hu_eta)
+    have hdot_meas : AEStronglyMeasurable
+        (fun z : Vec3R × Vec3R => realComplexDot (z.1 - z.2) (u z.2)) (volume.prod volume) := by
+      have hfn : (fun z : Vec3R × Vec3R => realComplexDot (z.1 - z.2) (u z.2)) =
+          fun z => ((z.1 0 - z.2 0 : ℝ) : ℂ) * u z.2 0 +
+            ((z.1 1 - z.2 1 : ℝ) : ℂ) * u z.2 1 +
+            ((z.1 2 - z.2 2 : ℝ) : ℂ) * u z.2 2 := by
+        ext z; unfold realComplexDot; simp [Fin.sum_univ_three, add_assoc]
+      rw [hfn]
+      exact ((hterm_meas 0).add (hterm_meas 1)).add (hterm_meas 2)
+    have hprod_m : AEStronglyMeasurable
+        (fun z : Vec3R × Vec3R => realComplexDot (z.1 - z.2) (u z.2) * u (z.1 - z.2) m)
+        (volume.prod volume) :=
+      hdot_meas.mul ((continuous_apply m).comp_aestronglyMeasurable hu_diff)
+    exact hprod_m.integral_prod_right'
+  have hnl_meas : AEStronglyMeasurable (r3ConvectiveNonlinearity u) volume := by
+    have hraw_aem : AEMeasurable
+        (fun ξ : Vec3R => fun m : Fin 3 =>
+          ∫ η : Vec3R, realComplexDot (ξ - η) (u η) * u (ξ - η) m) volume :=
+      AEMeasurable.of_eval fun m => (hraw_coord_meas m).aemeasurable
+    have hfn : r3ConvectiveNonlinearity u =
+        (fun z : Vec3R × Vec3C =>
+          if vecNorm z.1 = 0 then (0 : Vec3C)
+          else fun j => (-Complex.I) * lerayProject z.1 z.2 j) ∘
+        (fun ξ : Vec3R => (ξ, fun m : Fin 3 =>
+          ∫ η : Vec3R, realComplexDot (ξ - η) (u η) * u (ξ - η) m)) := by
+      ext ξ j; unfold r3ConvectiveNonlinearity; rfl
+    rw [hfn]
+    exact (measurable_r3ConvectiveMap.comp_aemeasurable
+      (aemeasurable_id.prodMk hraw_aem)).aestronglyMeasurable
+  have hnl_xm1_meas : AEStronglyMeasurable
+      (fun ξ : Vec3R => cVecNorm (r3ConvectiveNonlinearity u ξ) / vecNorm ξ) volume :=
+    ((continuous_cVecNorm.measurable.comp_aemeasurable hnl_meas.aemeasurable).div
+      continuous_vecNorm.measurable.aemeasurable).aestronglyMeasurable
+  have hnl_xm1_int :
+      Integrable (fun ξ : Vec3R => cVecNorm (r3ConvectiveNonlinearity u ξ) / vecNorm ξ) volume := by
+    refine Integrable.mono' hKe_int.integral_prod_left hnl_xm1_meas ?_
+    filter_upwards [hpt_ae] with ξ hle
+    rwa [Real.norm_of_nonneg (div_nonneg (cVecNorm_nonneg _) (vecNorm_nonneg _))]
   have hLHS_le_K : r3XMinusOneNorm (r3ConvectiveNonlinearity u) ≤
       ∫ z : Vec3R × Vec3R, K z ∂(volume.prod volume) := by
     unfold r3XMinusOneNorm
     have h1 : (∫ ξ : Vec3R, cVecNorm (r3ConvectiveNonlinearity u ξ) / vecNorm ξ) ≤
-        ∫ ξ : Vec3R, ∫ η : Vec3R, (K ∘ eShear.symm) (ξ, η) := by
-      refine integral_mono_of_nonneg
-        (Filter.Eventually.of_forall fun ξ => div_nonneg (cVecNorm_nonneg _) (vecNorm_nonneg _))
-        hKe_int.integral_prod_left hpt_ae
+        ∫ ξ : Vec3R, ∫ η : Vec3R, (K ∘ eShear.symm) (ξ, η) :=
+      integral_mono_ae hnl_xm1_int hKe_int.integral_prod_left hpt_ae
     rw [← integral_prod _ hKe_int] at h1
     have h2 : (∫ z : Vec3R × Vec3R, (K ∘ eShear.symm) z ∂(volume.prod volume)) =
         ∫ z : Vec3R × Vec3R, K z ∂(volume.prod volume) :=
@@ -2982,6 +3081,6 @@ theorem r3_navierStokes_leiLin_bilinear_bound_11_32 {u : R3FourierVelocity}
     simpa [mul_assoc] using pointwise_solenoidal_duality_bound_11_32 hp hq (hdiv p) (hdiv q)
   rw [integral_add hH_int htrR3_int, integral_const_mul, htrR3_val, hwR3_val, ← hK_eq_H] at hcomb_r3
   dsimp [mR3] at hcomb_r3
-  linarith
+  exact ⟨hnl_meas, hnl_xm1_int, by linarith⟩
 
 end TruthMines.NavierStokesLeiLinRadius

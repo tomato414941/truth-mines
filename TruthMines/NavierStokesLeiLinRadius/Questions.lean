@@ -6,10 +6,10 @@ import TruthMines.NavierStokesLeiLinRadius.GlobalMildRegularity
 # Named Questions and Frontier for 3D Navier–Stokes Critical Lei–Lin Bilinear Constants and Global Regularity Radius
 
 Registers the negative resolution of Zhang & Liu's open optimality question (`arXiv:2612.05338v1`,
-§2 Remark & §3) via rank-1 solenoidal polarization-direction tensor duality on `𝕋³` and `ℝ³`
-together with the collision-free two-arc lacunary lower bound on `𝕋³`, the unconditional
-infinite-dimensional global mild regularity radius expansion to `R_μ = (32 / 11) μ` on `𝕋³`, and
-the open large-data global regularity problem in `𝒳¹(𝕋³)`.
+§2 Remark & §3) via traceless outer-product solenoidal tensor duality on `ℝ³` and `𝕋³` paired with
+the collision-free two-arc lacunary lower bound on `𝕋³`, the global mild regularity and
+`𝒳¹(𝕋³)` persistence threshold `R_μ = (32 / 11) μ` on `𝕋³`, and the classical large-data 3D
+periodic global regularity problem formulated in `𝒳¹(𝕋³)`.
 -/
 
 set_option autoImplicit false
@@ -21,20 +21,22 @@ namespace TruthMines.NavierStokesLeiLinRadius
 
 /-! ## Settled open questions and improved critical regularity thresholds -/
 
-/-- **Negative Resolution of the `2 / (3 √3)` Integrated Lei–Lin Optimality Question and Two-Sided
-Pinning of the Critical 3D Navier–Stokes Bilinear Constant** (`arXiv:2612.05338v1`, §2 Remark after
-Proposition 4 & §3 Conclusion):
-1. Rank-1 solenoidal polarization-direction tensor duality with
-   `M(p, a)_{i,j} = (9 / 70)(p̂_i p̂_j - δ_{ij} / 3) - (29 / 100)(Re(â_i conj(â_j)) - δ_{ij} / 3)`
-   proves the integrated bilinear bound `C ≤ 11 / 32 = 0.34375 < 2 / (3 √3) ≈ 0.384900` for the
-   full physical 3D Navier–Stokes convective nonlinearity `𝒩(u) = -ℙ[(u · ∇) u]` simultaneously
-   on the periodic torus `𝕋³` and on Euclidean space `ℝ³`, showing that the integrated ratios
-   remain bounded strictly away from the pointwise kernel supremum `C_* = 2 / (3 √3)`;
-2. Collision-free orthogonal two-arc lacunary mode interactions on `𝕋³` prove the explicit lower
-   bound `C_opt(𝕋³) ≥ 3 / 25 + 18 / (25 √13) > 31969 / 100000`, pinning the sharp critical
-   Lei–Lin bilinear constant on `𝕋³` inside `[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]`. -/
+/-- **Negative Resolution of the `2 / (3 √3)` Integrated Lei–Lin Optimality Question on `ℝ³` and `𝕋³`
+with Two-Sided Pinning of `C_opt(𝕋³)`** (`arXiv:2612.05338v1`, §2 Remark after Proposition 4 & §3
+Conclusion):
+1. Solenoidal polarization-direction tensor duality using the traceless symmetric `3 × 3` outer-product
+   tensor `M(p, a)_{i,j} = (9 / 70)(p̂_i p̂_j - δ_{ij} / 3) - (29 / 100)(Re(â_i conj(â_j)) - δ_{ij} / 3)`
+   proves the improved integrated bilinear upper bound `C ≤ 11 / 32 = 0.34375 < 2 / (3 √3) ≈ 0.384900`
+   for the physical 3D Navier–Stokes convective nonlinearity `𝒩(u) = -ℙ[(u · ∇) u]` simultaneously
+   on Euclidean space `ℝ³` (with strong measurability and `𝒳⁻¹(ℝ³)` Bochner integrability of
+   `𝒩_{ℝ³}(u)`, directly answering Zhang & Liu's `ℝ³` integrated-ratio question) and on the
+   periodic torus `𝕋³` (with `𝒳⁻¹(𝕋³)` summability of `𝒩_{𝕋³}(u)`), showing that the integrated
+   ratios remain bounded strictly away from the single-pair kernel supremum `C_* = 2 / (3 √3)`;
+2. Collision-free orthogonal two-arc lacunary mode interactions on `𝕋³` prove the explicit periodic
+   lower bound `C_opt(𝕋³) ≥ 3 / 25 + 18 / (25 √13) > 31969 / 100000`, pinning the optimal periodic
+   critical Lei–Lin bilinear constant inside `[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]`. -/
 @[open_question, search_keys "Navier-Stokes" "Lei-Lin space" "2612.05338" "Zhang Liu" "bilinear constant" "solenoidal tensor duality"]
-def NavierStokesLeiLinSharpBilinearBoundsResolution : Prop :=
+def NavierStokesLeiLinBilinearBoundsResolution : Prop :=
   ((11 : ℝ) / 32 < 2 / (3 * Real.sqrt 3)) ∧
   ((31969 : ℝ) / 100000 < twoArcLacunaryConstant ∧
     twoArcLacunaryConstant < (11 : ℝ) / 32) ∧
@@ -53,6 +55,8 @@ def NavierStokesLeiLinSharpBilinearBoundsResolution : Prop :=
     IsR3DivergenceFree u → IsR3RealitySymmetric u →
     Integrable (fun ξ : Vec3R => cVecNorm (u ξ) / vecNorm ξ) volume →
     Integrable (fun ξ : Vec3R => vecNorm ξ * cVecNorm (u ξ)) volume →
+      AEStronglyMeasurable (r3ConvectiveNonlinearity u) volume ∧
+      Integrable (fun ξ : Vec3R => cVecNorm (r3ConvectiveNonlinearity u ξ) / vecNorm ξ) volume ∧
       r3XMinusOneNorm (r3ConvectiveNonlinearity u) +
         ∑ i : Fin 3, ∑ j : Fin 3,
           (∫ ξ : Vec3R, solenoidalDualTensor ξ (u ξ) i j * cVecNorm (u ξ)) ^ 2 ≤
@@ -65,8 +69,8 @@ def NavierStokesLeiLinSharpBilinearBoundsResolution : Prop :=
       (twoArcLacunaryConstant - ε) * torusXMinusOneNorm u * torusXOneNorm u ≤
         torusXMinusOneNorm (torusConvectiveNonlinearity u))
 
-theorem navierStokesLeiLinSharpBilinearBoundsResolution_proved :
-    NavierStokesLeiLinSharpBilinearBoundsResolution :=
+theorem navierStokesLeiLinBilinearBoundsResolution_proved :
+    NavierStokesLeiLinBilinearBoundsResolution :=
   ⟨eleven_div_32_lt_zhang_liu_constant,
    ⟨lacunary_constant_gt_31969_div_100000, twoArcLacunaryConstant_lt_11_div_32⟩,
    fun _ hmz hdiv hreal hu1 =>
@@ -75,19 +79,21 @@ theorem navierStokesLeiLinSharpBilinearBoundsResolution_proved :
      r3_navierStokes_leiLin_bilinear_bound_11_32 hmeas hdiv hreal hum1 hu1,
    two_arc_lacunary_lower_bound⟩
 
-/-- **Expanded Global Mild Regularity Radius `R_μ = (32 / 11) μ` for 3D Periodic Incompressible
-Navier–Stokes in the Critical Lei–Lin Space `𝒳⁻¹(𝕋³)`**:
-1. Strictly expands the best-known explicit critical Lei–Lin global existence radius from
-   `R_μ = μ` (Lei & Lin 2011; Ambrose–Lopes Filho–Nussenzveig Lopes 2022), `R_μ = 2 μ`
-   (Dascaliuc–Pham–Thomann 2024), and `R_μ = (3 √3 / 2) μ ≈ 2.5980762 μ`
-   (Zhang & Liu `arXiv:2612.05338v1`, Theorem 1) to `R_μ = (32 / 11) μ ≈ 2.9090909 μ` (`+11.97%`);
-2. Establishes unconditional global-in-time infinite-dimensional mild existence, uniqueness in
+/-- **Global Mild Regularity and `𝒳¹(𝕋³)` Persistence Below `R_μ = (32 / 11) μ` for 3D Periodic
+Incompressible Navier–Stokes**:
+1. Raises the critical Lei–Lin `𝒳⁻¹(𝕋³)` smallness threshold for global mild regularity of
+   `𝒳¹(𝕋³)` initial data on `𝕋³ = (ℝ / 2πℤ)³` to `R_μ = (32 / 11) μ ≈ 2.9090909 μ`, exceeding both
+   the periodic `𝕋³` threshold `R_μ = μ` of Ambrose–Lopes Filho–Nussenzveig Lopes (`arXiv:2205.12383`)
+   and the unit-normalized transfer `(3 √3 / 2) μ ≈ 2.5980762 μ` (`+11.97%`) of Zhang & Liu's
+   `ℝ³` threshold (`arXiv:2612.05338v1`, Theorem 1, proved on `ℝ³` for general `u₀ ∈ 𝒳⁻¹(ℝ³)` under
+   `(2π)^{-3}` Fourier normalization);
+2. Establishes global-in-time infinite-dimensional mild existence, uniqueness in
    `C([0, ∞); 𝒳⁰(𝕋³))`, persistence `u ∈ C([0, ∞); 𝒳¹(𝕋³))`, `𝒳⁻¹(𝕋³)` Lyapunov monotonicity,
    global `L¹(0, ∞; 𝒳¹(𝕋³))` viscous dissipation, and uniform global `𝒳⁰(𝕋³)` bounds for every
-   divergence-free, mean-zero, Hermitian reality-symmetric `u₀ ∈ 𝒳¹(𝕋³)` with
-   `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`;
-3. Exhibits for every `μ > 0` an explicit divergence-free 3D initial velocity field with
-   `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} = (14 / 5) μ < (32 / 11) μ` and genuinely nonvanishing
+   divergence-free, mean-zero, Hermitian reality-symmetric `u₀ ∈ 𝒳¹(𝕋³)` (`TorusSummableXOne u₀`)
+   satisfying `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`;
+3. Exhibits for every `μ > 0` an explicit divergence-free 3D initial velocity field `u₀ ∈ 𝒳¹(𝕋³)`
+   with `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} = (14 / 5) μ < (32 / 11) μ` and genuinely nonvanishing
    convective nonlinearity `𝒩_{𝕋³}(u₀) ≠ 0` admitting a unique global mild solution. -/
 @[open_question, search_keys "3D Navier-Stokes" "Lei-Lin space" "global existence radius" "2612.05338" "32/11"]
 def TorusNavierStokesExpandedLeiLinGlobalRegularityRadius : Prop :=
@@ -141,8 +147,9 @@ theorem torusNavierStokesExpandedLeiLinGlobalRegularityRadius_proved :
 
 /-! ## Open frontier questions -/
 
-/-- **Unconditional Global Mild Regularity of 3D Periodic Incompressible Navier–Stokes for
-Arbitrarily Large Initial Data in `𝒳¹(𝕋³)`**:
+/-- **Large-Data Global Mild Regularity of 3D Periodic Incompressible Navier–Stokes in `𝒳¹(𝕋³)`**
+(the classical large-data 3D periodic Navier–Stokes global regularity problem formulated in the
+Lei–Lin Fourier-`L¹` space `𝒳¹(𝕋³)`):
 For every viscosity `μ > 0` and every mean-zero, divergence-free, Hermitian reality-symmetric
 initial Fourier velocity field `u₀ ∈ 𝒳¹(𝕋³)` (without assuming `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`),
 does there exist a global-in-time mild solution `u : ℝ → TorusVelocity` of the 3D incompressible

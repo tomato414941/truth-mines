@@ -54,8 +54,9 @@ noncomputable def qMinusKernel (ρ c X Y τ σ : ℝ) : ℝ :=
     ((1 - ρ ^ 2) ^ 2 * sTh2 / hm2 ^ 2) * (X * Y) +
       (sTh2 / hm2) * (base + 2 * ρ * (τ + σ) * G)
 
-/-- Frobenius inner product `tr(M(p, a) M(q, b))` for the rank-1 traceless solenoidal tensor
-`M(p, a) = (9 / 70)(p̂ ⊗ p̂ - I₃ / 3) - (29 / 100)(Re(â ⊗ â*) - I₃ / 3)` in the adapted frame. -/
+/-- Frobenius inner product `tr(M(p, a) M(q, b))` for the traceless outer-product solenoidal dual
+tensor `M(p, a) = (9 / 70)(p̂ ⊗ p̂ - I₃ / 3) - (29 / 100)(Re(â ⊗ â*) - I₃ / 3)` in the adapted
+frame. -/
 noncomputable def dualTraceKernel (c X Y τ : ℝ) : ℝ :=
   let u : ℝ := 9 / 70
   let v : ℝ := -29 / 100

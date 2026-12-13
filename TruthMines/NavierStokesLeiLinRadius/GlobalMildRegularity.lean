@@ -20,20 +20,25 @@ import Mathlib.Tactic.Ring
 public import TruthMines.NavierStokesLeiLinRadius.SolenoidalTensorDuality
 
 /-!
-# Infinite-Dimensional Global Mild Regularity Radius `R_μ = (32 / 11) μ` on `𝕋³`
+# Infinite-Dimensional Global Mild Regularity and `𝒳¹(𝕋³)` Persistence Below `R_μ = (32 / 11) μ`
 
-Establishes unconditional global-in-time mild existence, uniqueness in `C([0, ∞); 𝒳⁰(𝕋³))`,
-persistence of `𝒳¹(𝕋³)` regularity, `𝒳⁻¹(𝕋³)` Lyapunov monotonicity, global `L¹(0, ∞; 𝒳¹(𝕋³))`
-viscous dissipation, and uniform global `𝒳⁰(𝕋³)` bounds for the full infinite-dimensional 3D
-incompressible periodic Navier–Stokes system on `𝕋³ = (ℝ / 2πℤ)³` whenever the initial velocity
-field satisfies the critical Lei–Lin smallness condition
+Establishes global-in-time mild existence, uniqueness in `C([0, ∞); 𝒳⁰(𝕋³))`, persistence of
+`𝒳¹(𝕋³)` regularity, `𝒳⁻¹(𝕋³)` Lyapunov monotonicity, global `L¹(0, ∞; 𝒳¹(𝕋³))` viscous
+dissipation, and uniform global `𝒳⁰(𝕋³)` bounds for the full infinite-dimensional 3D
+incompressible periodic Navier–Stokes system on `𝕋³ = (ℝ / 2πℤ)³` for every divergence-free,
+mean-zero, Hermitian reality-symmetric initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` satisfying the
+critical Lei–Lin smallness condition
 
-`‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ ≈ 2.9090909 μ`,
+`‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ ≈ 2.9090909 μ`.
 
-strictly expanding the best-known global existence radius `(3 √3 / 2) μ ≈ 2.5980762 μ` of
-Zhang & Liu (`arXiv:2612.05338v1`, Theorem 1) and exhibiting an explicit divergence-free 3D initial
-velocity field with nonvanishing convective nonlinearity `𝒩_{𝕋³}(u₀) ≠ 0` inside the newly
-unlocked regime `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`.
+On `𝕋³`, Ambrose, Lopes Filho, and Nussenzveig Lopes (`arXiv:2205.12383`) established the
+baseline radius `R_μ = μ`; on `ℝ³` (for general `u₀ ∈ 𝒳⁻¹(ℝ³)`, up to the `(2π)^{-3}` continuous
+Fourier normalization factor), Lei & Lin (2011), Dascaliuc–Pham–Thomann (2024), and Zhang & Liu
+(`arXiv:2612.05338v1`, Theorem 1) obtained `μ`, `2 μ`, and `(3 √3 / 2) μ ≈ 2.5980762 μ`. Using the
+`11 / 32` solenoidal tensor-duality bilinear bound on `𝕋³`, this module raises the `𝒳⁻¹(𝕋³)`
+global regularity threshold for `𝒳¹(𝕋³)` data to `(32 / 11) μ` and exhibits an explicit
+divergence-free 3D initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` with nonvanishing convective nonlinearity
+`𝒩_{𝕋³}(u₀) ≠ 0` inside `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`.
 -/
 
 @[expose] public section
@@ -95,13 +100,14 @@ def IsTorusNavierStokesMildSolution (μ : ℝ) (u₀ : TorusVelocity)
           ((Real.exp (-μ * vecNormSq (intToRealVec k) * (t - s)) : ℝ) : ℂ) *
             torusConvectiveNonlinearity (u s) k j
 
-/-- Prior best-known critical Lei–Lin global existence radius `(3 √3 / 2) μ ≈ 2.5980762 μ`
-from Zhang & Liu (`arXiv:2612.05338v1`, Theorem 1). -/
+/-- Unit-normalized critical Lei–Lin threshold `(3 √3 / 2) μ ≈ 2.5980762 μ` corresponding to
+Zhang & Liu's pointwise constant `C_* = 2 / (3 √3)` (`arXiv:2612.05338v1`, Theorem 1 on `ℝ³`,
+where `(2π)^{-3}` Fourier normalization scales the threshold by `(2π)³`). -/
 noncomputable def zhangLiuRadius (μ : ℝ) : ℝ :=
   (3 * Real.sqrt 3 / 2) * μ
 
-/-- Expanded critical Lei–Lin global existence radius `(32 / 11) μ ≈ 2.9090909 μ`
-established via rank-1 solenoidal polarization-direction tensor duality. -/
+/-- Expanded critical Lei–Lin global regularity threshold `(32 / 11) μ ≈ 2.9090909 μ`
+established via traceless outer-product solenoidal tensor duality. -/
 noncomputable def solenoidalDualityRadius (μ : ℝ) : ℝ :=
   (32 / 11 : ℝ) * μ
 
@@ -3910,7 +3916,7 @@ private theorem local_mild_existence_xOne_uniform_step {μ M₀ : ℝ} (hμ : 0 
     hu_cont0, hu_duh⟩, hu1, hu_cont1⟩
 
 
-/-! ## Multi-Step Gluing and Unconditional Global Mild Regularity Below `R_μ = (32 / 11) μ` -/
+/-! ## Multi-Step Gluing and Global Mild Regularity for `𝒳¹(𝕋³)` Data Below `R_μ = (32 / 11) μ` -/
 
 /-- Gluing an `𝒳¹`-continuous mild solution `u₁` on `[0, T₁]` with a local `𝒳¹`-continuous mild
 solution `v` on `[0, δ]` starting from `v 0 = u₁ T₁` produces an `𝒳¹`-continuous mild solution on
@@ -4069,11 +4075,12 @@ private theorem glue_mild_solutions_xOne {μ T₁ δ : ℝ} (_hμ : 0 < μ) (hT�
         intervalIntegral.integral_add_adjacent_intervals hi_0T₁ hi_T₁t]
   exact ⟨w, ⟨hw_init, hw_reg, hw_cont0, hw_duh⟩, hw_1, hw_cont1⟩
 
-/-- **Unconditional Global Mild Regularity Below `R_μ = (32 / 11) μ` on `𝕋³`**:
+/-- **Global Mild Regularity and `𝒳¹(𝕋³)` Persistence Below `R_μ = (32 / 11) μ` on `𝕋³`**:
 For every viscosity `μ > 0` and every mean-zero, divergence-free, Hermitian reality-symmetric
-initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` satisfying the critical Lei–Lin smallness condition
-`‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`, there exists a unique global-in-time infinite-dimensional mild
-Navier–Stokes solution `u ∈ C([0, ∞); 𝒳⁰(𝕋³))`, and `u` additionally satisfies:
+initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` (`TorusSummableXOne u₀`) satisfying the critical Lei–Lin
+smallness condition `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`, there exists a unique global-in-time
+infinite-dimensional mild Navier–Stokes solution `u ∈ C([0, ∞); 𝒳⁰(𝕋³))`, and `u` additionally
+satisfies:
 1. global persistence of `𝒳¹(𝕋³)` regularity and continuity `u ∈ C([0, ∞); 𝒳¹(𝕋³))`;
 2. monotonic `𝒳⁻¹(𝕋³)` Lyapunov decay and strict viscous dissipation
    `‖u(t₂)‖_{𝒳⁻¹} + (μ - (11 / 32) ‖u₀‖_{𝒳⁻¹}) ∫_{t₁}^{t₂} ‖u(s)‖_{𝒳¹} ds ≤ ‖u(t₁)‖_{𝒳⁻¹}`

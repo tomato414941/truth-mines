@@ -28,8 +28,8 @@ approaches
 
 `twoArcLacunaryConstant = 3 / 25 + 18 / (25 √13) ≈ 0.3196920706 > 31969 / 100000`,
 
-narrowing the sharp 3D Navier–Stokes critical Lei–Lin bilinear constant `C_opt` on `𝕋³` to
-`[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]`.
+pinning the optimal periodic 3D Navier–Stokes critical Lei–Lin bilinear constant `C_opt(𝕋³)` on `𝕋³`
+inside `[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]`.
 -/
 
 @[expose] public section
@@ -59,8 +59,8 @@ theorem lacunary_constant_gt_31969_div_100000 :
     nlinarith [hsq]
   nlinarith [sq_nonneg (19969 * (25 * Real.sqrt 13) + 1800000)]
 
-/-- Strict separation `twoArcLacunaryConstant < 11 / 32` between the two-arc lacunary lower bound
-and the rank-1 solenoidal tensor-duality upper bound. -/
+/-- Strict separation `twoArcLacunaryConstant < 11 / 32` between the periodic two-arc lacunary
+lower bound and the `11 / 32` solenoidal tensor-duality upper bound. -/
 theorem twoArcLacunaryConstant_lt_11_div_32 :
     twoArcLacunaryConstant < (11 : ℝ) / 32 := by
   unfold twoArcLacunaryConstant
