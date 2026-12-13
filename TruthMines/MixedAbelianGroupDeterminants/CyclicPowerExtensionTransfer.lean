@@ -15,7 +15,7 @@ additive group `G₀`, any odd prime `p ≥ 3`, and any `r : ℕ`:
 
 * Even though `G₀ × ℤ_{p^{r + 1}}` is **not** isomorphic to `(G₀ × ℤ_{p^r}) × ℤ_p` when `r ≥ 1`,
   because `transferVec` is constant on every non-zero coset of `G₀ × p ℤ_{p^{r + 1}}`, the
-  extension carry cocycle vanishes on every off-diagonal coset block! Consequently, under the
+  extension carry cocycle vanishes on every off-diagonal coset block. Consequently, under the
   `(p * u + c)` coset bijection `cyclicPowerStepEquiv`, the group matrix of
   `cyclicPowerStepVec p r v₁ k` on `G₀ × ZMod (p ^ (r + 1))` is **permutation-similar** to the
   group matrix of `transferVec p v₁ k` on `(G₀ × ZMod (p ^ r)) × ZMod p`.
@@ -27,8 +27,8 @@ additive group `G₀`, any odd prime `p ≥ 3`, and any `r : ℕ`:
   (`sum_cyclicPowerStepVec_one`).
 * Iterating from an augmentation-matched `G₀ × ZMod p` witness with determinant `p^{e₁}` yields
   `p^{p^{s - 1} e₁ + 2 (p^{s - 1} - 1) / (p - 1)} ℤ ⊆ S(G₀ × ZMod (p^s))` for every `s ≥ 2`
-  (`full_tail_prod_zmod_pow_of_witness`), propagating any saving `Δ = (2 t p + 2) - e₁` on
-  `ℤ_{p^t} × ℤ_p` **exponentially** as `p^{s - 1} Δ` on `ℤ_{p^t} × ℤ_{p^s}`.
+  (`full_tail_prod_zmod_pow_of_witness`), scaling any saving `Δ = (2 t p + 2) - e₁` on
+  `ℤ_{p^t} × ℤ_p` to `p^{s - 1} Δ` on `ℤ_{p^t} × ℤ_{p^s}` (`2 ≤ s ≤ t`).
 -/
 
 set_option autoImplicit false

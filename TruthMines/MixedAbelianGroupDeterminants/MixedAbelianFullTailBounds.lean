@@ -1,3 +1,4 @@
+import TruthMines.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 import TruthMines.MixedAbelianGroupDeterminants.FrobeniusGroupRingLinearization
 import TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier
 
@@ -5,44 +6,50 @@ import TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier
 # Sub-Mossinghoff–Pinner Full-Tail Group Determinant Bounds for Mixed Abelian `p`-Groups
 
 Combining the single-generator Frobenius group-ring linearization on `ℤ_{p^t} × ℤ_p`
-(`FrobeniusGroupRingLinearization.lean`), the universal index-`p` cyclic-power extension transfer
+(`FrobeniusGroupRingLinearization.lean`), the index-`p` cyclic-power extension transfer
 (`CyclicPowerExtensionTransfer.lean`), and the general-base elementary abelian transfer
-(`TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier`), this module establishes strictly improved
-all-parameter full-tail integer group determinant bounds directly advancing Theorems 3.2(i) and 3.3
-(Equations (14) and (22)) of Michael J. Mossinghoff and Christopher Pinner, *The integer group
-determinants for `ℤ_p^n`* (`arXiv:2609.21224v1`, September 2026):
+(`TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier`), this module proves improved full-tail
+integer group determinant bounds advancing Theorems 3.2(i) and 3.3 (Equations (14) and (22)) of
+Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants for `ℤ_p^n`*
+(`arXiv:2609.21224v1`, September 2026):
 
-1. **Direct All-`(p, t)` Improvement of Theorem 3.2(i) (`p^{2 t p + 2} ℤ ⊆ S_0(ℤ_{p^t} × ℤ_p)`)**:
+1. **Rank-2 Mixed Groups `ℤ_{p^t} × ℤ_p` (improving Theorem 3.2(i)'s `p^{2 t p + 2} ℤ`)**:
    * For `p = 5` and all `t ≥ 2`: `5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)`
      (`zmod_pow_prod_zmod_full_tail_five`), saving `3` powers of `5` (`5^{19} < 5^{22}` at `t = 2`,
-     `5^{29} < 5^{32}` at `t = 3`, ...), plus an augmentation-matched `5^{10 t}` witness
+     `5^{29} < 5^{32}` at `t = 3`), together with an augmentation-matched `5^{10 t}` witness
      (`exists_zmod_pow_prod_zmod_witness_five`).
-   * For **every** prime `p ≥ 7` (both regular and irregular!) and all `t ≥ 2`:
+   * For every prime `p ≥ 7` (both regular and irregular) and all `t ≥ 2`:
      `p^{2 t p - p + 5} ℤ ⊆ S(ℤ_{p^t} × ℤ_p)` (`zmod_pow_prod_zmod_full_tail_ge_7`), saving
      `p - 3 ≥ 4` powers of `p` (`7^{26} < 7^{30}`, `11^{38} < 11^{46}`, `37^{116} < 37^{150}` at
-     irregular prime `p = 37`), plus an augmentation-matched witness
+     irregular prime `p = 37`), together with an augmentation-matched witness
      (`exists_zmod_pow_prod_zmod_witness_ge_7`).
-2. **Direct Improvement of Theorem 3.3 / Equation (14) (`p^{2 t p^s + 2 s} ℤ ⊆ S_0(ℤ_{p^t} × ℤ_{p^s})`)**:
-   * For **every** prime `p ≥ 7` and all `t ≥ 2, s ≥ 2`:
+2. **Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`2 ≤ s ≤ t`, improving Theorem 3.3 / Equation (14)'s
+   `p^{2 t p^s + 2 s} ℤ`)**:
+   * For every prime `p ≥ 7` and all `2 ≤ s ≤ t`:
      `p^{p^{s - 1} (2 t p - p + 5) + 2 (p^{s - 1} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_{p^s})`
-     (`zmod_pow_prod_zmod_pow_full_tail_ge_7`), whose exponent is **strictly below even the
-     isolated single-point exponent `2 t p^s`** by more than `p^{s - 1}`
-     (`twoFactorExponent_ge7_lt_mossinghoffPinner`; e.g., `7^{184} < 7^{200}` on `ℤ_{49}^2` and
-     `11^{420} < 11^{488}` on `ℤ_{121}^2`).
-   * For `p = 5` and all `t ≥ 2`: `5^{50 t + 2} ℤ ⊆ S(ℤ_{5^t} × ℤ_{25})`
-     (`zmod_pow_prod_zmod25_full_tail_five`), strictly improving Equation (14)'s `5^{50 t + 4} ℤ`
-     (`5^{102} < 5^{104}` on `ℤ_{25} × ℤ_{25}`).
+     (`zmod_pow_prod_zmod_pow_full_tail_ge_7`), whose exponent lies below the single-point
+     exponent `2 t p^s` by more than `p^{s - 1}` and below Equation (14)'s `2 t p^s + 2 s` by more
+     than `p^{s - 1} + 2 s` (`twoFactorExponent_ge7_lt_mossinghoffPinner`; e.g., `7^{184} < 7^{200}`
+     on `ℤ_{49}^2` and `11^{420} < 11^{488}` on `ℤ_{121}^2`).
+   * For `p = 5` and all `t ≥ 2` (`s = 2 ≤ t`): `5^{50 t + 2} ℤ ⊆ S(ℤ_{5^t} × ℤ_{25})`
+     (`zmod_pow_prod_zmod25_full_tail_five`), improving Equation (14)'s `5^{50 t + 4} ℤ` by `2`
+     powers of `5` (`5^{102} < 5^{104}` on `ℤ_{25} × ℤ_{25}`).
 3. **Higher-Rank Mixed Abelian `p`-Groups `ℤ_{p^t} × ℤ_p^{n - 1}` (`n ≥ 3, t ≥ 2, p ≥ 5`)**:
    * For all `p ≥ 7, t ≥ 2, n ≥ 3`:
      `p^{p^{n - 2} (2 t p - p + 5) + 2 (p^{n - 2} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_p^{n - 1})`
-     (`zmod_pow_prod_elemAbelian_full_tail_ge_7`), strictly below `2 t p^{n - 1}` and therefore
-     strictly beating both Theorem 3.2(i) + Theorem 2.3 and Equation (22)
-     `2 t p^{n - 1} + e(ℤ_p^{n - 1})` for every positive `e(ℤ_p^{n - 1})`.
+     (`zmod_pow_prod_elemAbelian_full_tail_ge_7`), whose exponent is smaller than `2 t p^{n - 1}`
+     by more than `p^{n - 2}` and therefore beats Equation (22)'s `2 t p^{n - 1} + e(ℤ_p^{n - 1})`
+     for every `e(ℤ_p^{n - 1}) ≥ 0` (`mixedElemAbelianGe7Exponent_lt_eq22`, including when
+     Equation (22) is paired with the `e(ℤ_p^{n - 1})` bounds from
+     `TruthMines.VandiverBernoulliGroupDeterminants`).
    * For `p = 5, t ≥ 2, n ≥ 3`:
      `5^{10 t · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{5^t} × ℤ_5^{n - 1})`
-     (`zmod_pow_prod_elemAbelian_full_tail_five`), strictly beating Equation (22) against Theorem
-     2.1's divisibility lower bound `e(ℤ_5^{n - 1}) ≥ 5^{n - 2} + 2 · 5^{n - 3} + 3`
-     (`mixedElemAbelian5Exponent_lt_eq22`; e.g., `5^{102} < 5^{108}` on `ℤ_{25} × ℤ_5^2`).
+     (`zmod_pow_prod_elemAbelian_full_tail_five`), improving Equation (22) paired with Theorem 2.1's
+     known floor `elemAbelian5FullTailFloor n` (`e(ℤ_5^2) = 8` at `n = 3` from Theorem 2.1(i), saving
+     `6`, e.g. `102 < 108` at `t = 2`; and `e(ℤ_5^{n - 1}) ≥ 5^{n - 2} + 2 · 5^{n - 3} + 3` for
+     `n ≥ 4` from Theorem 2.1(ii), saving `(5^{n - 2} + 1) / 2 + 2 · 5^{n - 3} + 3 ≥ 26`; see
+     `mixedElemAbelian5Exponent_n3_lt_eq22`, `mixedElemAbelian5Exponent_ge4_lt_eq22`, and
+     `mixedElemAbelian5Exponent_lt_eq22`).
 -/
 
 set_option autoImplicit false
@@ -54,9 +61,8 @@ open Finset TruthMines.VandiverBernoulliGroupDeterminants TruthMines.ThreeGroupD
 
 /-! ## Rank-2 Mixed Abelian Groups `ℤ_{p^t} × ℤ_p` (`t ≥ 2, p ≥ 5`) — Improving Theorem 3.2(i) -/
 
-/-- **All-`t` Sub-Theorem-3.2(i) Full-Tail Theorem for `ℤ_{5^t} × ℤ_5` (`t ≥ 2`)**:
-`5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)`, improving Mossinghoff–Pinner Theorem 3.2(i)'s
-`5^{10 t + 2} ℤ` by `3` powers of `5` for every `t ≥ 2`. -/
+/-- Full-tail bound for `ℤ_{5^t} × ℤ_5` (`t ≥ 2`): `5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)`, improving
+Mossinghoff–Pinner Theorem 3.2(i)'s `5^{10 t + 2} ℤ` by `3` powers of `5` for every `t ≥ 2`. -/
 theorem zmod_pow_prod_zmod_full_tail_five {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
     ((5 : ℤ) ^ (10 * t - 1) * k) ∈ groupDetSet (ZMod (5 ^ t) × ZMod 5) := by
   obtain ⟨v, _, hdet⟩ := exists_mixed_zmod5_vec ht k
@@ -76,10 +82,9 @@ theorem exists_zmod_pow_prod_zmod_witness_five {t : ℕ} (ht : 2 ≤ t) :
   · rw [hdet]
     conv_rhs => rw [show 10 * t = (10 * t - 1) + 1 by omega, pow_succ]
 
-/-- **All-`(p, t)` Sub-Theorem-3.2(i) Full-Tail Theorem for `ℤ_{p^t} × ℤ_p` (`p ≥ 7, t ≥ 2`)**:
-For every prime `p ≥ 7` (regular or irregular!) and every `t ≥ 2`,
-`p^{2 t p - p + 5} ℤ ⊆ S(ℤ_{p^t} × ℤ_p)`, improving Mossinghoff–Pinner Theorem 3.2(i)'s
-`p^{2 t p + 2} ℤ` by `p - 3 ≥ 4` powers of `p`. -/
+/-- Full-tail bound for `ℤ_{p^t} × ℤ_p` (`p ≥ 7, t ≥ 2`): for every prime `p ≥ 7` (both regular
+and irregular) and every `t ≥ 2`, `p^{2 t p - p + 5} ℤ ⊆ S(ℤ_{p^t} × ℤ_p)`, improving
+Mossinghoff–Pinner Theorem 3.2(i)'s `p^{2 t p + 2} ℤ` by `p - 3 ≥ 4` powers of `p`. -/
 theorem zmod_pow_prod_zmod_full_tail_ge_7 {p : ℕ} [NeZero p] (hp : p.Prime) (hp7 : 7 ≤ p)
     {t : ℕ} (ht : 2 ≤ t) (m : ℤ) :
     ((p : ℤ) ^ (2 * t * p - p + 5) * m) ∈ groupDetSet (ZMod (p ^ t) × ZMod p) := by
@@ -99,12 +104,12 @@ theorem exists_zmod_pow_prod_zmod_witness_ge_7 {p : ℕ} [NeZero p] (hp : p.Prim
   rw [hsum, mul_one, Fintype.card_prod, ZMod.card, ZMod.card, pow_succ,
     Nat.cast_mul, Nat.cast_pow]
 
-/-- Exact exponent saving `3` over Mossinghoff–Pinner Theorem 3.2(i) at `p = 5`. -/
+/-- Exponent saving of `3` over Mossinghoff–Pinner Theorem 3.2(i) at `p = 5`. -/
 theorem mixedRank2Exponent_five_lt_mossinghoffPinner {t : ℕ} (ht : 2 ≤ t) :
     (10 * t - 1) + 3 = 2 * t * 5 + 2 ∧ 10 * t - 1 < 2 * t * 5 + 2 := by
   omega
 
-/-- Exact exponent saving `p - 3 ≥ 4` over Mossinghoff–Pinner Theorem 3.2(i) for all `p ≥ 7`. -/
+/-- Exponent saving of `p - 3 ≥ 4` over Mossinghoff–Pinner Theorem 3.2(i) for all `p ≥ 7`. -/
 theorem mixedRank2Exponent_ge7_lt_mossinghoffPinner {p t : ℕ} (hp7 : 7 ≤ p) (ht : 2 ≤ t) :
     (2 * t * p - p + 5) + (p - 3) = 2 * t * p + 2 ∧
       4 ≤ p - 3 ∧
@@ -115,26 +120,29 @@ theorem mixedRank2Exponent_ge7_lt_mossinghoffPinner {p t : ℕ} (hp7 : 7 ≤ p) 
       _ ≤ (2 * t) * p := Nat.mul_le_mul_right p (by omega)
   omega
 
-/-! ## Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`t, s ≥ 2`) — Improving Theorem 3.3 / Eq. (14) -/
+/-! ## Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`2 ≤ s ≤ t`) — Improving Theorem 3.3 / Eq. (14) -/
 
-/-- **Sub-Equation-(14) Full-Tail Theorem for `ℤ_{p^t} × ℤ_{p^s}` (`p ≥ 7, t ≥ 2, s ≥ 2`)**:
-Every integer multiple of `p^{p^{s - 1} (2 t p - p + 5) + 2 (p^{s - 1} - 1) / (p - 1)}` is realized
-as an integer group determinant of `ℤ_{p^t} × ℤ_{p^s}`. -/
+/-- Full-tail bound for `ℤ_{p^t} × ℤ_{p^s}` (`p ≥ 7, 2 ≤ s ≤ t`): every integer multiple of
+`p^{p^{s - 1} (2 t p - p + 5) + 2 (p^{s - 1} - 1) / (p - 1)}` is realized as an integer group
+determinant of `ℤ_{p^t} × ℤ_{p^s}`. (Because `ℤ_{p^t} × ℤ_{p^s} ≅ ℤ_{p^s} × ℤ_{p^t}`, ordering
+exponents as `2 ≤ s ≤ t` matches the domain `t ≥ s` of Mossinghoff–Pinner Theorem 3.3 /
+Equation (14).) -/
 theorem zmod_pow_prod_zmod_pow_full_tail_ge_7 {p : ℕ} [NeZero p] (hp : p.Prime) (hp7 : 7 ≤ p)
-    {t s : ℕ} (ht : 2 ≤ t) (hs : 2 ≤ s) (k : ℤ) :
+    {t s : ℕ} (hs : 2 ≤ s) (hst : s ≤ t) (k : ℤ) :
     ((p : ℤ) ^ higherRankTransferExponent p (2 * t * p - p + 5) (s - 1) * k) ∈
       groupDetSet (ZMod (p ^ t) × ZMod (p ^ s)) := by
+  have ht : 2 ≤ t := le_trans hs hst
   obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_ge_7 hp hp7 ht
   exact full_tail_prod_zmod_pow_of_witness hp (by omega) v₁ hsum₁ hdet₁ hs k
 
-/-- For every `p ≥ 7`, `t ≥ 2`, and `s ≥ 2`, our `ℤ_{p^t} × ℤ_{p^s}` full-tail exponent lies
-strictly below even Mossinghoff–Pinner's isolated single-point exponent `2 t p^s` by more than
-`p^{s - 1}`, and strictly below Equation (14)'s full-tail exponent `2 t p^s + 2 s` by more than
-`p^{s - 1} + 2 s`. -/
+/-- For every `p ≥ 7` and `2 ≤ s ≤ t`, our `ℤ_{p^t} × ℤ_{p^s}` full-tail exponent lies below
+Mossinghoff–Pinner's single-point exponent `2 t p^s` by more than `p^{s - 1}`, and below Theorem
+3.3 / Equation (14)'s full-tail exponent `2 t p^s + 2 s` by more than `p^{s - 1} + 2 s`. -/
 theorem twoFactorExponent_ge7_lt_mossinghoffPinner {p t s : ℕ}
-    (hp7 : 7 ≤ p) (ht : 2 ≤ t) (hs : 2 ≤ s) :
+    (hp7 : 7 ≤ p) (hs : 2 ≤ s) (hst : s ≤ t) :
     higherRankTransferExponent p (2 * t * p - p + 5) (s - 1) + p ^ (s - 1) < 2 * t * p ^ s ∧
       higherRankTransferExponent p (2 * t * p - p + 5) (s - 1) < 2 * t * p ^ s + 2 * s := by
+  have ht : 2 ≤ t := le_trans hs hst
   unfold higherRankTransferExponent
   have hpow_pos : 1 ≤ p ^ (s - 1) := Nat.one_le_pow (s - 1) p (by omega)
   set q := (p ^ (s - 1) - 1) / (p - 1)
@@ -158,18 +166,18 @@ theorem twoFactorExponent_ge7_lt_mossinghoffPinner {p t s : ℕ}
     omega
   omega
 
-/-- General `p = 5` two-factor cyclic-power full-tail bound on `ℤ_{5^t} × ℤ_{5^s}` (`t, s ≥ 2`). -/
-theorem zmod_pow_prod_zmod_pow_full_tail_five {t s : ℕ} (ht : 2 ≤ t) (hs : 2 ≤ s) (k : ℤ) :
+/-- Auxiliary `p = 5` two-factor cyclic-power transfer, instantiated at `s = 2` for
+`zmod_pow_prod_zmod25_full_tail_five`. -/
+private theorem zmod_pow_prod_zmod_pow_full_tail_five {t s : ℕ} (ht : 2 ≤ t) (hs : 2 ≤ s) (k : ℤ) :
     ((5 : ℤ) ^ higherRankTransferExponent 5 (10 * t) (s - 1) * k) ∈
       groupDetSet (ZMod (5 ^ t) × ZMod (5 ^ s)) := by
   have hp5 : Nat.Prime 5 := by decide
   obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_five ht
   exact full_tail_prod_zmod_pow_of_witness hp5 (by decide) v₁ hsum₁ hdet₁ hs k
 
-/-- **Sub-Equation-(14) Full-Tail Theorem for `ℤ_{5^t} × ℤ_{25}` (`t ≥ 2`)**:
-`5^{50 t + 2} ℤ ⊆ S(ℤ_{5^t} × ℤ_{25})`, strictly improving Mossinghoff–Pinner Theorem 3.3 /
-Equation (14)'s `5^{50 t + 4} ℤ` by `2` powers of `5` (in particular `5^{102} ℤ ⊆ S(ℤ_{25}^2)`
-versus `5^{104} ℤ`). -/
+/-- Full-tail bound for `ℤ_{5^t} × ℤ_{25}` (`t ≥ 2`, so `s = 2 ≤ t`):
+`5^{50 t + 2} ℤ ⊆ S(ℤ_{5^t} × ℤ_{25})`, improving Mossinghoff–Pinner Theorem 3.3 / Equation (14)'s
+`5^{50 t + 4} ℤ` by `2` powers of `5` (in particular `5^{102} ℤ ⊆ S(ℤ_{25}^2)` versus `5^{104} ℤ`). -/
 theorem zmod_pow_prod_zmod25_full_tail_five {t : ℕ} (ht : 2 ≤ t) (k : ℤ) :
     ((5 : ℤ) ^ (50 * t + 2) * k) ∈ groupDetSet (ZMod (5 ^ t) × ZMod 25) ∧
       50 * t + 2 < 2 * t * 5 ^ 2 + 2 * 2 := by
@@ -208,7 +216,7 @@ def zmodPowProdElemAbelianSplitAddEquiv (p t m : ℕ) :
     · rfl
     · rfl
 
-/-- **All-`(p, t, n)` Higher-Rank Mixed Full-Tail Theorem (`p ≥ 7, t ≥ 2, n ≥ 3`)**:
+/-- Higher-rank mixed full-tail bound (`p ≥ 7, t ≥ 2, n ≥ 3`):
 `p^{p^{n - 2} (2 t p - p + 5) + 2 (p^{n - 2} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_p^{n - 1})`. -/
 theorem zmod_pow_prod_elemAbelian_full_tail_ge_7 {p : ℕ} [NeZero p]
     (hp : p.Prime) (hp7 : 7 ≤ p) {t n : ℕ} (ht : 2 ≤ t) (hn : 3 ≤ n) (k : ℤ) :
@@ -225,20 +233,37 @@ theorem zmod_pow_prod_elemAbelian_full_tail_ge_7 {p : ℕ} [NeZero p]
   exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w, hw]⟩
 
 /-- For all `p ≥ 7, t ≥ 2, n ≥ 3`, our higher-rank mixed full-tail exponent on
-`ℤ_{p^t} × ℤ_p^{n - 1}` is strictly smaller than `2 t p^{n - 1}`, hence strictly beats both
-Theorem 3.2(i) + Theorem 2.3 and Equation (22) `2 t p^{n - 1} + e(ℤ_p^{n - 1})` for every
-`e(ℤ_p^{n - 1}) ≥ 0`. -/
+`ℤ_{p^t} × ℤ_p^{n - 1}` is smaller than `2 t p^{n - 1}` by more than `p^{n - 2}`, and therefore
+beats Equation (22)'s `2 t p^{n - 1} + e(ℤ_p^{n - 1})` for every `e_sub ≥ 0` (regardless of
+whether `n - 1 ≤ t`, since `ℤ_{p^t} × ℤ_p^{n - 1}` has rank `n ≥ 3` and is not a two-factor group). -/
 theorem mixedElemAbelianGe7Exponent_lt_eq22 {p t n : ℕ}
     (hp7 : 7 ≤ p) (ht : 2 ≤ t) (hn : 3 ≤ n) (e_sub : ℕ) :
-    higherRankTransferExponent p (2 * t * p - p + 5) (n - 2) <
+    higherRankTransferExponent p (2 * t * p - p + 5) (n - 2) + p ^ (n - 2) <
       2 * t * p ^ (n - 1) + e_sub := by
-  have h := (twoFactorExponent_ge7_lt_mossinghoffPinner hp7 ht (s := n - 1) (by omega)).1
-  have hsub : n - 1 - 1 = n - 2 := by omega
-  rw [hsub] at h
-  have hpos : 1 ≤ p ^ (n - 2) := Nat.one_le_pow (n - 2) p (by omega)
+  unfold higherRankTransferExponent
+  have hpow_pos : 1 ≤ p ^ (n - 2) := Nat.one_le_pow (n - 2) p (by omega)
+  set q := (p ^ (n - 2) - 1) / (p - 1)
+  have h2q_lt : 2 * q < p ^ (n - 2) := by
+    have h1 : 2 * q ≤ (p - 1) * q := Nat.mul_le_mul_right q (by omega)
+    have h2 : (p - 1) * q ≤ p ^ (n - 2) - 1 := Nat.mul_div_le (p ^ (n - 2) - 1) (p - 1)
+    omega
+  have hp_le : p ≤ 2 * t * p := by
+    calc
+      p = 1 * p := (one_mul p).symm
+      _ ≤ (2 * t) * p := Nat.mul_le_mul_right p (by omega)
+  have hbase_le : 2 * t * p - p + 5 ≤ 2 * t * p - 2 := by omega
+  have hmul_le : p ^ (n - 2) * (2 * t * p - p + 5) + 2 * p ^ (n - 2) ≤ 2 * t * p ^ (n - 1) := by
+    have hstep := Nat.mul_le_mul_left (p ^ (n - 2)) hbase_le
+    have hrhs : p ^ (n - 2) * (2 * t * p - 2) + 2 * p ^ (n - 2) = 2 * t * p ^ (n - 1) := by
+      have hps : p ^ (n - 1) = p ^ (n - 2) * p := by
+        conv_lhs => rw [show n - 1 = (n - 2) + 1 by omega, pow_succ]
+      rw [hps]
+      zify [show 2 ≤ 2 * t * p by omega]
+      ring
+    omega
   omega
 
-/-- **All-`(t, n)` Higher-Rank Mixed Full-Tail Theorem at `p = 5` (`t ≥ 2, n ≥ 3`)**:
+/-- Higher-rank mixed full-tail bound at `p = 5` (`t ≥ 2, n ≥ 3`):
 `5^{10 t · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{5^t} × ℤ_5^{n - 1})`. -/
 theorem zmod_pow_prod_elemAbelian_full_tail_five {t n : ℕ}
     (ht : 2 ≤ t) (hn : 3 ≤ n) (k : ℤ) :
@@ -255,20 +280,76 @@ theorem zmod_pow_prod_elemAbelian_full_tail_five {t n : ℕ}
   let e := zmodPowProdElemAbelianSplitAddEquiv 5 t m
   exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w]; simpa using hw⟩
 
-/-- Strict improvement of `zmod_pow_prod_elemAbelian_full_tail_five` over Mossinghoff–Pinner
-Equation (22) combined with Theorem 2.1's divisibility lower bound
-`e(ℤ_5^{n - 1}) ≥ 5^{n - 2} + 2 · 5^{n - 3} + 3` for all `t ≥ 2, n ≥ 3`. -/
-theorem mixedElemAbelian5Exponent_lt_eq22 {t n : ℕ} (_ht : 2 ≤ t) (hn : 3 ≤ n) :
-    higherRankTransferExponent 5 (10 * t) (n - 2) <
-      2 * t * 5 ^ (n - 1) + (5 ^ (n - 2) + 2 * 5 ^ (n - 3) + 3) := by
-  unfold higherRankTransferExponent
+/-- Known divisibility lower bound on `e(ℤ_5^{n - 1})` from Mossinghoff–Pinner Theorem 2.1:
+* For `n = 3` (`ℤ_5^2`, rank `2`), Theorem 2.1(i) gives the exact full-tail exponent `5 + 3 = 8`.
+* For `n ≥ 4` (`ℤ_5^{n - 1}`, rank `n - 1 ≥ 3`), Theorem 2.1(ii) gives the divisibility lower bound
+  `5^{n - 2} + 2 · 5^{n - 3} + 3`. -/
+def elemAbelian5FullTailFloor (n : ℕ) : ℕ :=
+  if n = 3 then 8 else 5 ^ (n - 2) + 2 * 5 ^ (n - 3) + 3
+
+private lemma four_dvd_five_pow_sub_one (m : ℕ) : 4 ∣ 5 ^ m - 1 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    rcases ih with ⟨k, hk⟩
+    have hpos : 1 ≤ 5 ^ m := Nat.one_le_pow m 5 (by decide)
+    have hpow : 5 ^ m = 4 * k + 1 := by omega
+    refine ⟨5 * k + 1, ?_⟩
+    rw [pow_succ, hpow]
+    omega
+
+/-- At `n = 3` (`ℤ_{5^t} × ℤ_5^2`), Equation (22) with `e(ℤ_5^2) = 8` (Theorem 2.1(i)) gives
+`50 t + 8`, while `zmod_pow_prod_elemAbelian_full_tail_five` achieves `50 t + 2`, an exponent
+saving of `6` for every `t ≥ 2` (e.g., `102 < 108` at `t = 2`). -/
+theorem mixedElemAbelian5Exponent_n3_lt_eq22 {t : ℕ} (_ht : 2 ≤ t) :
+    higherRankTransferExponent 5 (10 * t) (3 - 2) + 6 =
+      2 * t * 5 ^ (3 - 1) + elemAbelian5FullTailFloor 3 := by
+  simp only [higherRankTransferExponent, elemAbelian5FullTailFloor, ↓reduceIte]
+  omega
+
+/-- For `n ≥ 4` (`ℤ_{5^t} × ℤ_5^{n - 1}` of rank `≥ 4`), Equation (22) paired with Theorem 2.1(ii)'s
+divisibility lower bound `e(ℤ_5^{n - 1}) ≥ 5^{n - 2} + 2 · 5^{n - 3} + 3` exceeds
+`higherRankTransferExponent 5 (10 * t) (n - 2)` by `(5^{n - 2} + 1) / 2 + 2 · 5^{n - 3} + 3 ≥ 26`. -/
+theorem mixedElemAbelian5Exponent_ge4_lt_eq22 {t n : ℕ} (_ht : 2 ≤ t) (hn : 4 ≤ n) :
+    higherRankTransferExponent 5 (10 * t) (n - 2) +
+        ((5 ^ (n - 2) + 1) / 2 + 2 * 5 ^ (n - 3) + 3) =
+      2 * t * 5 ^ (n - 1) + elemAbelian5FullTailFloor n ∧
+    26 ≤ (5 ^ (n - 2) + 1) / 2 + 2 * 5 ^ (n - 3) + 3 := by
+  unfold higherRankTransferExponent elemAbelian5FullTailFloor
+  have hn3 : n ≠ 3 := by omega
+  simp only [hn3, ↓reduceIte]
   have h5_split : 5 ^ (n - 1) = 5 ^ (n - 2) * 5 := by
     conv_lhs => rw [show n - 1 = (n - 2) + 1 by omega, pow_succ]
   have h1 : 2 * t * 5 ^ (n - 1) = 5 ^ (n - 2) * (10 * t) := by
     rw [h5_split]; ring
-  set q := (5 ^ (n - 2) - 1) / (5 - 1)
-  have hq : 4 * q ≤ 5 ^ (n - 2) - 1 := Nat.mul_div_le (5 ^ (n - 2) - 1) 4
-  have hpow_pos : 1 ≤ 5 ^ (n - 2) := Nat.one_le_pow (n - 2) 5 (by decide)
+  rcases four_dvd_five_pow_sub_one (n - 2) with ⟨k, hk⟩
+  have hpow_ge25 : 25 ≤ 5 ^ (n - 2) := by
+    calc 25 = 5 ^ 2 := by decide
+      _ ≤ 5 ^ (n - 2) := Nat.pow_le_pow_right (by decide) (by omega)
+  have hpow_ge5 : 5 ≤ 5 ^ (n - 3) := by
+    calc 5 = 5 ^ 1 := by decide
+      _ ≤ 5 ^ (n - 3) := Nat.pow_le_pow_right (by decide) (by omega)
+  have hdiv4 : (5 ^ (n - 2) - 1) / (5 - 1) = k := by
+    change (5 ^ (n - 2) - 1) / 4 = k
+    rw [hk, Nat.mul_div_right k (by decide)]
+  have hdiv2 : (5 ^ (n - 2) + 1) / 2 = 2 * k + 1 := by
+    have h5p : 5 ^ (n - 2) + 1 = 2 * (2 * k + 1) := by omega
+    rw [h5p, Nat.mul_div_right _ (by decide)]
+  rw [hdiv4, hdiv2]
   omega
+
+/-- Unified strict improvement of `zmod_pow_prod_elemAbelian_full_tail_five` over Mossinghoff–Pinner
+Equation (22) paired with Theorem 2.1's floor `elemAbelian5FullTailFloor n` for all `t ≥ 2, n ≥ 3`
+(saving `6` at `n = 3` and at least `26` for `n ≥ 4`). -/
+theorem mixedElemAbelian5Exponent_lt_eq22 {t n : ℕ} (ht : 2 ≤ t) (hn : 3 ≤ n) :
+    higherRankTransferExponent 5 (10 * t) (n - 2) + 6 ≤
+      2 * t * 5 ^ (n - 1) + elemAbelian5FullTailFloor n ∧
+    higherRankTransferExponent 5 (10 * t) (n - 2) <
+      2 * t * 5 ^ (n - 1) + elemAbelian5FullTailFloor n := by
+  rcases eq_or_lt_of_le hn with rfl | hn4
+  · have h := mixedElemAbelian5Exponent_n3_lt_eq22 ht
+    omega
+  · have h := mixedElemAbelian5Exponent_ge4_lt_eq22 (t := t) (n := n) ht (by omega)
+    omega
 
 end TruthMines.MixedAbelianGroupDeterminants

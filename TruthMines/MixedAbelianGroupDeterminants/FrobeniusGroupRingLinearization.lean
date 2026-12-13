@@ -32,7 +32,7 @@ of a **single** base circular unit `g₀ = (1 + X)^{p - 1} - (2^{p - 1} - 1)/p �
      `ℤ_{5^t} × ℤ_5` with `∑ v_{t, k} = 5^t * k` and `groupDet v_{t, k} = 5^{10 t - 1} * k` for
      every `k : ℤ` (`exists_mixed_zmod5_vec`), beating Theorem 3.2(i)'s `5^{10 t + 2}` by `3`
      powers of `5` and yielding an augmentation-matched `5^{10 t}` witness at `k = 5`.
-   * For every prime `p ≥ 7` (regular or irregular!) and all `t ≥ 2`, the target logarithm
+   * For every prime `p ≥ 7` (both regular and irregular) and all `t ≥ 2`, the target logarithm
      `L = -3 * logTrunc p (expDivSeries p)` vanishes automatically at every irregular Bernoulli
      index `i ∈ bernoulliIrregularIndices p` (since `B_{2i} ≡ 0 (mod p)`), reconstructing `v_{t, m}`
      on `ℤ_{p^t} × ℤ_p` with `∑ v_{t, m} = p^{t + 1} * m` and

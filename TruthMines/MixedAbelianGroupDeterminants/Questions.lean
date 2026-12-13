@@ -19,7 +19,7 @@ Records the remaining sharp full-tail exponent and asymptotic slope questions fo
   `5^{19} ℤ`), toward Theorem 3.1's divisibility floor `13`.
 * `ZMod27ProdZ3FullTailImprovementQuestion`: whether `S(ℤ_{27} × ℤ_3)` admits a full-tail exponent
   `e < 20` strictly below Mossinghoff–Pinner Theorem 3.2(i)'s `3^{20} ℤ ⊆ S_0(ℤ_{27} × ℤ_3)` at
-  `p = 3, t = 3` (where `ℤ[ω_3]ˣ` has unit rank `0` and Theorem 3.1 gives `11 ≤ e`).
+  `p = 3, t = 3` (where `ℤ[ω_3]ˣ` has unit rank `0` and Theorem 3.1 gives `(t + 1) · 3 = 12 ≤ e`).
 -/
 
 set_option autoImplicit false
@@ -53,7 +53,7 @@ def ZMod25ProdZ5FullTailImprovementQuestion : Prop :=
 Theorems 3.1 & 3.2(i))**:
 Does `S(ℤ_{27} × ℤ_3)` admit a full-tail power `3^e ℤ ⊆ S(ℤ_{27} × ℤ_3)` with `e < 20` strictly
 below Mossinghoff–Pinner Theorem 3.2(i)'s bound `3^{20} ℤ` at `p = 3, t = 3` (where Theorem 3.1
-gives the divisibility lower bound `11 ≤ e`)? -/
+gives the divisibility lower bound `(t + 1) · 3 = 12 ≤ e`)? -/
 @[open_question, search_keys "2609.21224" "Mossinghoff" "Pinner" "Theorem 3.2" "Z_27 x Z_3" "integer group determinants"]
 def ZMod27ProdZ3FullTailImprovementQuestion : Prop :=
   ∃ e : ℕ, e < 20 ∧ ∀ k : ℤ, ((3 : ℤ) ^ e * k) ∈ groupDetSet (ZMod 27 × ZMod 3)
