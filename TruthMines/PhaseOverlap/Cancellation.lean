@@ -2,7 +2,7 @@ module
 
 public import TruthMines.PhaseOverlap.Slices
 public import TruthMines.PhaseOverlap.Plane
-public import Mathlib.Probability.Kernel.RadonNikodym
+public import TruthMines.PhaseOverlap.Views
 
 /-!
 # Phase views preserve the two signs almost everywhere
@@ -32,23 +32,8 @@ local notation "V" => (volume : Measure E)
 
 variable {μ ν : Measure (sphere (0 : E) 1)} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
 
-private def views (μ : Measure (sphere (0 : E) 1)) [IsFiniteMeasure μ] :
-    Kernel (E × E) ℝ where
-  toFun p := μ.map (phase p.1 p.2)
-  measurable' := by
-    apply Measure.measurable_of_measurable_coe
-    intro T ht
-    simp_rw [Measure.map_apply (measurable_phase _ _) ht]
-    have hm : Measurable (fun z : (E × E) × (sphere (0 : E) 1) =>
-        phase z.1.1 z.1.2 z.2) := by unfold phase; fun_prop
-    exact measurable_measure_prodMk_left (hm ht)
-
-private instance (μ : Measure (sphere (0 : E) 1)) [IsFiniteMeasure μ] :
-    IsFiniteKernel (views μ) := by
-  refine ⟨μ univ, measure_lt_top _ _, ?_⟩
-  intro p
-  change μ.map (phase p.1 p.2) univ ≤ _
-  rw [Measure.map_apply (measurable_phase _ _) .univ, preimage_univ]
+lemma joint_phase : Measurable (fun z : (E × E) × (sphere (0 : E) 1) =>
+    phase z.1.1 z.1.2 z.2) := by unfold phase; fun_prop
 
 /-- Every admissible fixed first coordinate works. -/
 theorem anchored (hd : ProjectivelyDisjoint μ ν)
@@ -67,7 +52,7 @@ theorem typical_phase (hd : ProjectivelyDisjoint μ ν)
   have ha := ambient_reciprocal hi
   apply (Measure.ae_prod_iff_ae_ae
     (p := fun p : E × E => μ.map (phase p.1 p.2) ⟂ₘ ν.map (phase p.1 p.2))
-    (Kernel.measurableSet_mutuallySingular (views μ) (views ν))).mpr
+    (Kernel.measurableSet_mutuallySingular (views μ joint_phase) (views ν joint_phase))).mpr
   filter_upwards [ha] with h hh
   exact anchored hd ha (admissible hh)
 

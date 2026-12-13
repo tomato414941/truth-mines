@@ -27,14 +27,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 local notation "γ" => stdGaussian E
 
-private def bell (x : E) := exp (-(1 / 2) * ‖x‖ ^ 2)
+def bell (x : E) := exp (-(1 / 2) * ‖x‖ ^ 2)
 
-private lemma bell_pos : 0 < ∫ x : E, bell x := by
+lemma bell_pos : 0 < ∫ x : E, bell x := by
   unfold bell
   rw [integral_rexp_neg_mul_sq_norm (by norm_num : (0 : ℝ) < 1 / 2)]
   positivity
 
-private lemma bell_dist :
+lemma bell_dist :
     volume.withDensity (fun x : E => ENNReal.ofReal (bell x)) =
       ENNReal.ofReal (∫ x : E, bell x) • γ := by
   have hp := bell_pos (E := E)
