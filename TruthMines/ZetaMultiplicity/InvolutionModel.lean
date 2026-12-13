@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.ZetaMultiplicity.Certified
 public import TruthMines.ZetaMultiplicity.Distinct
 public import TruthMines.ZetaMultiplicity.InvolutionDensity
 import Mathlib.Tactic.FieldSimp
@@ -77,9 +78,9 @@ theorem distinct :
 
 theorem fixed_loss (H : Subgroup G) (n : ℕ) :
     1 - Nat.card H * ((n : ℝ) * ((1 - 1 / (Nat.card U : ℝ)) / Nat.card C) + 1 / Nat.card G)
-      ≤ liminf (proportion (subfield ρ H) (n+1)) atTop := by
+      ≤ certifiedDensity (subfield ρ H) (n+1) := by
   have he := ((relative_mass hc ρ hρ).mul n).add (HasMass.fixedField ρ hρ ⊤)
-  have hh := ((HasMass.fixedField ρ hρ H).sub he).bound (subfield ρ H) (k := 1)
+  have hh := ((HasMass.fixedField ρ hρ H).sub he).certify (subfield ρ H) (k := 1)
     Nat.one_pos (n := n+1) (by
       intro z
       have ha := relative_nonneg hc ρ hρ z

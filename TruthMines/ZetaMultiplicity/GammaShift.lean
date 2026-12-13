@@ -25,7 +25,7 @@ def multiplier (c : ℂ) (a b : ℕ) (s : ℂ) := c * (s - 0) ^ a * (s - (-1)) ^
 variable {K : Type} [Field K] [NumberField K]
 
 private lemma shift_factor (w : InfinitePlace K) :
-    ∃ (c : ℂ) (a b : ℕ), c ≠ 0 ∧ ∀ s : ℂ, 0 < s.re →
+    ∃ (c : ℂ) (a b : ℕ), c ≠ 0 ∧ a + b = w.mult ∧ ∀ s : ℂ, 0 < s.re →
       (1 : Hecke K).gammaFactor w (s+2) =
         (1 : Hecke K).gammaFactor w s * multiplier c a b s := by
   let c : ℂ := 1 / 2 / (Real.pi : ℂ)
@@ -34,12 +34,13 @@ private lemma shift_factor (w : InfinitePlace K) :
     unfold c
     exact div_ne_zero (by norm_num) this
   by_cases hw : w.IsReal
-  · refine ⟨c, 1, 0, hc, fun s hs => ?_⟩
+  · refine ⟨c, 1, 0, hc, (InfinitePlace.mult_isReal ⟨w, hw⟩).symm, fun s hs => ?_⟩
     have hn : s ≠ 0 := by rintro rfl; simp at hs
     simp only [Hecke.gammaFactor, ite_eq_left hw, Hecke.parityBit_one, Nat.cast_zero, add_zero,
       Gammaℝ_add_two hn, multiplier, c, div_eq_mul_inv]
     ring
-  · refine ⟨c*c, 1, 1, mul_ne_zero hc hc, fun s hs => ?_⟩
+  · refine ⟨c*c, 1, 1, mul_ne_zero hc hc,
+        (InfinitePlace.mult_isComplex ⟨w, InfinitePlace.not_isReal_iff_isComplex.mp hw⟩).symm, fun s hs => ?_⟩
     have hn : s ≠ 0 := by rintro rfl; simp at hs
     have hu : s + 1 ≠ 0 := by
       intro he
@@ -52,16 +53,17 @@ private lemma shift_factor (w : InfinitePlace K) :
     ring
 
 theorem shift_arch (K : Type) [Field K] [NumberField K] :
-    ∃ (c : ℂ) (a b : ℕ), c ≠ 0 ∧ ∀ s : ℂ, 0 < s.re →
+    ∃ (c : ℂ) (a b : ℕ), c ≠ 0 ∧ a + b = Module.finrank ℚ K ∧ ∀ s : ℂ, 0 < s.re →
       arch K (s + 2) = arch K s * multiplier c a b s := by
   classical
+  rw [← InfinitePlace.sum_mult_eq]
   unfold arch
   induction (univ : Finset (InfinitePlace K)) using Finset.induction_on with
-  | empty => exact ⟨1, 0, 0, one_ne_zero, fun _ _ => by simp [multiplier]⟩
+  | empty => exact ⟨1, 0, 0, one_ne_zero, by simp, fun _ _ => by simp [multiplier]⟩
   | @insert w t hw ih =>
-    obtain ⟨c, a, b, hc, he⟩ := ih
-    obtain ⟨d, m, n, hd, hu⟩ := shift_factor w
-    refine ⟨d*c, m+a, n+b, mul_ne_zero hd hc, fun s hs => ?_⟩
+    obtain ⟨c, a, b, hc, ht, he⟩ := ih
+    obtain ⟨d, m, n, hd, hr, hu⟩ := shift_factor w
+    refine ⟨d*c, m+a, n+b, mul_ne_zero hd hc, by rw [sum_insert hw, ← ht, ← hr]; omega, fun s hs => ?_⟩
     rw [prod_insert hw, prod_insert hw, he s hs, hu s hs]
     simp only [multiplier, pow_add]
     ring

@@ -127,3 +127,15 @@ proofs. In particular the definitions concerning odd characters, upper
 norm bounds, reflection symmetry and L-function nonvanishing are now
 in `Arith/Artin/Galois`, `Arith/CFT/NormCharacter`, `Zeta/Uniqueness` and
 `LFunction/Orders`, respectively.
+
+The critical-line proof includes the tensor and price estimates,
+prime labels, clocks, resonance, activation and reflection arguments
+used in `ExtendedRiemannHypothesis/FormalConjectures`. It reuses the
+transcendence library's tensor estimates and diagonal price bounds in
+`Transcendence/TensorRate`. The spectral comparison and sensor
+interfaces share the same definitions across both applications.
+Additional adaptations include replacing the aggregate Mathlib import
+with individual imports, updating finite generation and order proofs
+for Mathlib 4.35.0, and combining short definition and re-export
+modules with the results that use them. The Apache license and
+attribution above apply to all of these adaptations.

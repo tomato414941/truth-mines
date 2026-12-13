@@ -82,11 +82,11 @@ theorem site_norm {z : ℂ} (hz : z ∈ sites s) : ‖z‖ ≤ ‖s‖ + 2 := by
   · rw [norm_neg, norm_ofNat]
     linarith [norm_nonneg s]
 
-theorem probe_bound (N : ℕ) {R M : ℝ} (hr : ‖s‖ + 5 < R) (hm : 0 < M)
+theorem probe_bound (N : ℕ) {c : ℝ} (hc : |c| ≤ 100) {R M : ℝ} (hr : ‖s‖ + 5 < R) (hm : 0 < M)
     (hf : ∀ z, AnalyticAt ℂ f z)
     (hn : ∀ z ∈ ball (0 : ℂ) (2 * R), f (z - 1) ≠ 0)
     (hb : ∀ z ∈ ball (0 : ℂ) (2 * R), Real.log ‖f (z - 1)‖ - Real.log ‖f (0 - 1)‖ ≤ M) :
-    |probe N s f| ≤ (600 * N + 2 * (N : ℝ)^3) * (4 * (M / R^2) * (‖s‖ + 5)^2) := by
+    |probe N s f c| ≤ (600 * N + 2 * (N : ℝ)^3) * (4 * (M / R^2) * (‖s‖ + 5)^2) := by
   obtain ⟨H, v, c, hd⟩ := flat_log (by linarith [norm_nonneg s]) hm hf hn hb
   let B := 4 * (M / R^2) * (‖s‖ + 5)^2
   have hp : 0 < R := by linarith [norm_nonneg s]
@@ -116,8 +116,9 @@ theorem probe_bound (N : ℕ) {R M : ℝ} (hr : ‖s‖ + 5 < R) (hm : 0 < M)
     filter_upwards [closedBall_mem_nhds z zero_lt_one] with w h using (hd _ (hq z hz w h)).2.2.2)
   rw [probe]
   refine (abs_add_le ..).trans ?_
-  rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ 100 * (N : ℝ))]
-  exact (add_le_add (mul_le_mul_of_nonneg_left hu (by positivity)) hv).trans_eq
-    (by unfold B; ring)
+  rw [abs_mul, abs_mul, Nat.abs_cast]
+  have h := mul_le_mul (mul_le_mul_of_nonneg_right hc (Nat.cast_nonneg N)) hu
+    (abs_nonneg _) (by positivity)
+  exact (add_le_add h hv).trans_eq (by unfold B; ring)
 
 end TruthMines.ZetaMultiplicity

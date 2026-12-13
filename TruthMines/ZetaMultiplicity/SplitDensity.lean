@@ -22,9 +22,9 @@ variable {F M : Type} [Field F] [Fintype F] [CharP F 2] [Field M] [NumberField M
     [TopologicalSpace SL(2,F)] [DiscreteTopology SL(2,F)]
     {H C D : Subgroup SL(2,F)} {i : Irr ℂ SL(2,F)}
 
-theorem TwoTori.split_density (h : TwoTori H C D) (hc : IsSplit C) (hd : IsSplit D)
+theorem TwoTori.split_certificate (h : TwoTori H C D) (hc : IsSplit C) (hd : IsSplit D)
     (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ) (hn : 2 ≤ (cosetRep H).mult i) :
-    0 < liminf (proportion (subfield ρ H) ((cosetRep H).mult i)) atTop := by
+    0 < certifiedDensity (subfield ρ H) ((cosetRep H).mult i) := by
   obtain ⟨K,hk⟩ := hc.affine
   obtain ⟨J,hj⟩ := hd.affine
   by_cases he : (cosetRep K).mult i + (cosetRep J).mult i ≤ 2

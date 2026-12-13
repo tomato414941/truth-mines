@@ -23,7 +23,7 @@ private lemma shift_clear {f : ℂ → ℂ} (h : Clear f (s+2)) :
     Clear (fun z => f (z+2)) s :=
   ⟨h.analytic.comp (f := fun z => z+2) (analyticAt_id.add analyticAt_const), h.ne⟩
 
-private lemma increment {c : ℂ} {a b : ℕ} (hc : c ≠ 0)
+theorem completed_increment {c : ℂ} {a b : ℕ} (hc : c ≠ 0)
     (ha : ∀ s : ℂ, 0 < s.re → arch K (s + 2) = arch K s * multiplier c a b s)
     (hs : 1 < s.re) (N : ℕ) :
     Real.log ‖completedZeta K (s + 2)‖ - Real.log ‖completedZeta K s‖ =
@@ -62,14 +62,14 @@ def jetDifference (N : ℕ) (s : ℂ) : ℝ :=
 private lemma probe_upper :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (N : ℕ) (s : ℂ), s.re = 3 / 2 → 2 ≤ |s.im| →
       probe N s (completedZeta K) ≤ C * N * (1 + Real.log (|s.im| + 3)) + |jetDifference K N s| := by
-  obtain ⟨c, a, b, hc, ha⟩ := shift_arch K
+  obtain ⟨c, a, b, hc, _, ha⟩ := shift_arch K
   obtain ⟨D, hd⟩ := zeta_increment K
   let d := a + (b : ℝ)
   let A := Real.log ‖c‖ + D + 2 * (Real.log ‖completedZeta K (-2)‖ - Real.log ‖completedZeta K (-1)‖)
   have dp : 0 ≤ d := by unfold d; positivity
   refine ⟨100 * |A| + 101 * d, by positivity, ?_⟩
   intro N s hs ht
-  obtain ⟨he, hu⟩ := increment K hc ha (by linarith : 1 < s.re) N
+  obtain ⟨he, hu⟩ := completed_increment K hc ha (by linarith : 1 < s.re) N
   let L := Real.log (|s.im| + 3)
   have hL : 0 ≤ L := Real.log_nonneg (by linarith [abs_nonneg s.im])
   have hl : rise (fun z => Real.log ‖completedZeta K z‖) s ≤ |A| + d * L := by

@@ -25,8 +25,8 @@ def rise (u : ℂ → ℝ) (s : ℂ) : ℝ :=
   u (s + 2) - u s + 2 * (u (-2) - u (-1))
 
 /-- The contribution per zero to the local counting formula. -/
-def kernel (N : ℕ) (s ρ : ℂ) : ℝ :=
-  100 * N * rise (fun z => Real.log ‖z - ρ‖) s +
+def kernel (N : ℕ) (s ρ : ℂ) (c : ℝ := 100) : ℝ :=
+  c * N * rise (fun z => Real.log ‖z - ρ‖) s +
     (fejer N (s - ρ)⁻¹ - fejer N (s + 2 - ρ)⁻¹)
 
 private theorem rise_base {ρ : ℂ} (h : 0 ≤ ρ.re) :
@@ -158,8 +158,8 @@ theorem fejer_small (N : ℕ) {z : ℂ} (h : 2 ≤ ‖z‖) : |fejer N z⁻¹| �
   constructor <;> linarith
 
 /-- Uniform allowance for the pole terms at zero and one. -/
-theorem kernel_pole (N : ℕ) (h : 2 ≤ |s.im|) (hρ : ρ = 0 ∨ ρ = 1) :
-    |kernel N s ρ| ≤ 500 * N := by
+theorem kernel_pole (N : ℕ) {c : ℝ} (hweight : |c| ≤ 100) (h : 2 ≤ |s.im|) (hρ : ρ = 0 ∨ ρ = 1) :
+    |kernel N s ρ c| ≤ 500 * N := by
   have h₀ : ρ.im = 0 := by rcases hρ with rfl | rfl <;> simp
   have hl : 2 ≤ ‖s - ρ‖ := le_trans (by simpa [h₀]) (abs_im_le_norm _)
   have hr : 2 ≤ ‖s + 2 - ρ‖ := le_trans (by simpa [h₀]) (abs_im_le_norm _)
@@ -173,11 +173,12 @@ theorem kernel_pole (N : ℕ) (h : 2 ≤ |s.im|) (hρ : ρ = 0 ∨ ρ = 1) :
   have hu : |rise (fun z => Real.log ‖z - ρ‖) s| ≤ 4 := by
     rw [rise, abs_le]
     constructor <;> linarith [abs_le.mp ha, abs_le.mp hc]
-  have hv := abs_le.mp (fejer_small N hl)
-  have hw := abs_le.mp (fejer_small N hr)
   have hx := (Nat.cast_nonneg N : 0 ≤ (N : ℝ))
-  rw [kernel, abs_le]
-  constructor <;> linarith [mul_le_mul_of_nonneg_left (abs_le.mp hu).1 hx,
-    mul_le_mul_of_nonneg_left (abs_le.mp hu).2 hx]
+  rw [kernel]
+  refine (abs_add_le ..).trans ?_
+  rw [abs_mul, abs_mul, Nat.abs_cast]
+  have ha := mul_le_mul (mul_le_mul_of_nonneg_right hweight hx) hu (abs_nonneg _) (by positivity)
+  have he := abs_sub (fejer N (s - ρ)⁻¹) (fejer N (s + 2 - ρ)⁻¹)
+  linarith [fejer_small N hl, fejer_small N hr]
 
 end TruthMines.ZetaMultiplicity

@@ -62,10 +62,10 @@ theorem fixed_positive (hn : 0 < n) (h : n * Nat.card H < Fintype.card F) :
     mul_div_assoc, hd]
   exact_mod_cast he
 
-theorem fixed_positive_density (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
+theorem fixed_positive_certificate (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
     (hn : 0 < n) (h : n * Nat.card H < Fintype.card F) :
-    0 < liminf (proportion (subfield ρ H) (n+1)) atTop :=
-  (fixed_positive hn h).trans_le (fixed_density ρ hρ H n)
+    0 < certifiedDensity (subfield ρ H) (n+1) :=
+  (fixed_positive hn h).trans_le (fixed_certificate ρ hρ H n)
 
 variable (k F : Type) [Field k] [Fintype k] [Field F] [Fintype F]
     [CharP F 2] [Algebra k F]
@@ -92,7 +92,8 @@ theorem subfield_density (hd : 3 ≤ Module.finrank k F)
     (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ) :
     0 < liminf (proportion (subfield ρ (subfieldGroup k F))
       ((Fintype.card F-1) / Nat.card (subfieldGroup k F) + 1)) atTop :=
-  fixed_positive_density ρ hρ (threshold_range k F hd).1 (threshold_range k F hd).2
+  (fixed_positive_certificate ρ hρ (threshold_range k F hd).1
+    (threshold_range k F hd).2).trans_le (certified_le _ _)
 
 theorem subfield_repeated [TopologicalSpace SL(2,F)] [DiscreteTopology SL(2,F)]
     (hd : 3 ≤ Module.finrank k F) :

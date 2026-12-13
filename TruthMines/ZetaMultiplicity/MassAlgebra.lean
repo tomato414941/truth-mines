@@ -19,10 +19,6 @@ namespace TruthMines.ZetaMultiplicity.HasMass
 
 variable {m a : ℂ → ℤ} {w v : ℝ}
 
-theorem zero : HasMass (fun _ => 0) 0 := by
-  refine ⟨fun x => ⟨∅, by simp⟩, ?_⟩
-  simp [heightCount]
-
 theorem add (hm : HasMass m w) (ha : HasMass a v) :
     HasMass (fun z => m z + a z) (w+v) := by
   simpa using hm.sub (zero.sub ha)
@@ -36,25 +32,6 @@ theorem sum {ι : Type} (S : Finset ι) {m : ι → ℂ → ℤ} {w : ι → ℝ
     simp only [sum_insert hi]
     apply (h i (mem_insert_self ..)).add
     exact ih fun j hj => h j (mem_insert_of_mem hj)
-
-theorem of_mul {k : ℕ} (hk : 0 < k)
-    (hm : HasMass (fun s => (k : ℤ) * m s) ((k : ℝ)*w)) : HasMass m w := by
-  have hn : (k : ℝ) ≠ 0 := by positivity
-  have hs (x : ℝ) : ∃ S : Finset ℂ, ∀ z : ℂ, |z.im| ≤ x → m z ≠ 0 → z ∈ S := by
-    obtain ⟨S, hS⟩ := hm.support x
-    exact ⟨S, fun z hz h => hS z hz (mul_ne_zero (by positivity) h)⟩
-  refine ⟨hs, ?_⟩
-  have hc := hm.asymptotic.const_mul (k : ℝ)⁻¹
-  rw [← mul_div_assoc, inv_mul_cancel_left₀ hn] at hc
-  refine hc.congr fun x => ?_
-  obtain ⟨S, hS⟩ := hs x
-  have hT : ∀ z : ℂ, |z.im| ≤ x → (k : ℤ) * m z ≠ 0 → z ∈ S :=
-    fun z hz h => hS z hz (right_ne_zero_of_mul h)
-  rw [height_sum _ _ hT, height_sum _ _ hS, ← mul_div_assoc, Finset.mul_sum]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro z _
-  split <;> simp [inv_mul_cancel_left₀ hn]
 
 variable {X : Type} [Group X] [Fintype X] (m : X → ℂ → ℤ)
 

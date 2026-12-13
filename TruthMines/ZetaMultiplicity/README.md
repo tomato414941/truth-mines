@@ -14,8 +14,28 @@ $$
 [Density.lean](Density.lean) proves this as `Split.density`. In particular,
 `Split.high_zeros` gives zeros of order at least $q+1$ at unbounded
 height. For $q=4$ the bound is $5/12$ for multiplicity at least five.
-The bound tends to $1/2$ as $q$ grows. It says nothing about the
-proportion among *distinct* zeros.
+The bound tends to $1/2$ as $q$ grows.
+
+There are also many **distinct** zeros. For every $H\le G=\mathrm{SL}_2(\mathbf F_q)$
+in even characteristic, let $n$ be the multiplicity of any irreducible
+constituent of the action on $G/H$. For the Dedekind zeta function of
+$M^H$, [CriticalOrders.lean](CriticalOrders.lean) proves both conclusions
+of `Split.frequent_constituent` for zeros of order at least $n$.
+
+* At every sufficiently large height bound $T$ there are
+  $\gg T\log T$ such zeros on the critical line with $|\gamma|\le T$
+  whose ordinates $\gamma$ are pairwise at least $1/\log T$ apart.
+* For every sufficiently large $t$, those in
+  $|\gamma-t|\le A/\log\log t$ have **total order**
+  $\gg \log t/\log\log t$. The constants may depend on the field and
+  the threshold. This second assertion counts multiplicities.
+
+These statements apply to any continuation satisfying the series
+specification in [FormalConjectures.lean](../Core/NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean).
+The proof uses the extended Riemann hypothesis proved there.
+`zeta_specification` verifies the specification for the function used
+to count orders. Uniqueness away from the pole identifies both the
+values and the orders for every other such continuation.
 
 ## Relation to the open problem
 
@@ -658,8 +678,9 @@ See [SparseRefined.lean](SparseRefined.lean).
 
 [Abundance.lean](Abundance.lean) gives a way to turn a positive lower
 proportion **weighted by order** into a lower bound for **distinct**
-zeros. Suppose that all nontrivial zeros of $\zeta_K$ are on the
-critical line. Then, for fixed $n$, if the weighted lower proportion
+zeros. By `onLine` in [CriticalOrders.lean](CriticalOrders.lean) all
+nontrivial zeros of $\zeta_K$ lie on the critical line. For fixed $n$,
+if the weighted lower proportion
 of zeros of order at least $n$ is positive, at every sufficiently large
 $T$ one can select at least $cT\log T$ such zeros up to absolute
 height $T$, with all ordinates separated by at least $1/\log T$.
@@ -712,6 +733,54 @@ give an $O_K(T\log T)$ bound for the sum of the squared cell counts.
 Cauchy–Schwarz now forces $\gg_{K,n}T\log T$ occupied cells.
 [Selection.lean](Selection.lean) keeps one parity class of cells and
 one zero per retained cell, giving the claimed spacing.
+
+## Every sufficiently high short interval
+
+A global lower density by itself allows large gaps. The proof in
+[ShortIntervals.lean](ShortIntervals.lean) uses the pointwise inequality
+that produced the density bound. Write $m_K(z)$ for the order at a
+nontrivial zero and zero elsewhere. A certificate in
+[Certified.lean](Certified.lean) gives a rational linear combination
+$m=\sum_i a_i m_{K_i}$ with $w=\sum_i a_i[K_i:\mathbf Q]>0$ such that
+
+$$
+m(z)\le \ell\,m_K(z)\,\mathbf1_{m_K(z)\ge n}
+$$
+
+for a fixed positive integer $\ell$. Negative values of $m$ are allowed.
+[LocalMass.lean](LocalMass.lean) evaluates the signed sum against
+
+$$
+Q_N(y)=\operatorname{Re}\sum_{j=0}^{N-1}(N-j)(1+iy)^{-j-1}.
+$$
+
+With $N\to\infty$ and $4^N=o(\log t)$, the sum of
+$m(\rho)Q_N(t-\operatorname{Im}\rho)$ divided by $N\log t$ tends to
+$w/2$. Here one takes $t$ sufficiently large and then sums in every
+sufficiently large disk, whose radius may depend on $t$.
+
+For the normalization, [PoissonComparison.lean](PoissonComparison.lean)
+compares the logarithmic increment from $1/2+a+it$ to $1/2+a+2+it$
+with the kernel $a/(a^2+y^2)$ times $2+O(1/a)$. The first logarithmic
+derivative compares Poisson sums at $a$ and $a+2$ with bounded error.
+Taking arbitrarily large fixed even $a$ determines the leading term
+at $a=2$. [LocalLimit.lean](LocalLimit.lean) then bounds the error in
+passing to $Q_N$ by $O_K(N4^N+\log t)$.
+
+Choose a sufficiently large fixed integer $k$ and put
+$M=\lfloor\log\log t/(8k)\rfloor$, $N=kM$. By
+[Vertical.lean](Vertical.lean), $0\le Q_N\le N^2$, and when
+$M|y|\ge4$ we have
+
+$$
+M Q_N(y) \le 4\sum_{j=1}^M Q_j(y).
+$$
+
+[WindowBound.lean](WindowBound.lean) uses the shorter sums for $K$ to
+bound the contribution outside the window by $O_K(M\log t)$. Increasing
+$k$ makes this less than half the lower bound from the signed sum
+after division by $\ell$. The bound $Q_N\le N^2$ now gives the claimed
+total order inside the window.
 
 ## Irreducible degrees and the Gelfand model
 

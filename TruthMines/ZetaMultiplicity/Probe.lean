@@ -26,8 +26,8 @@ def triangle (N : ℕ) (f : ℂ → ℂ) (s : ℂ) : ℝ :=
 def sites (s : ℂ) : Set ℂ := {s, s + 2, -1, -2}
 
 /-- The zero-counting functional at the point `s`. -/
-def probe (N : ℕ) (s : ℂ) (f : ℂ → ℂ) : ℝ :=
-  100 * N * rise (fun z => Real.log ‖f z‖) s + (triangle N f s - triangle N f (s + 2))
+def probe (N : ℕ) (s : ℂ) (f : ℂ → ℂ) (c : ℝ := 100) : ℝ :=
+  c * N * rise (fun z => Real.log ‖f z‖) s + (triangle N f s - triangle N f (s + 2))
 
 variable {f g : ℂ → ℂ} {s : ℂ} (N : ℕ)
 
@@ -56,14 +56,16 @@ theorem triangle_zpow (hf : Clear f s) (k : ℤ) :
   intro n _
   rw [jet_zpow hf, mul_re, intCast_re, intCast_im, zero_mul, sub_zero, mul_left_comm]
 
-theorem probe_congr (h : ∀ z ∈ sites s, f =ᶠ[𝓝 z] g) : probe N s f = probe N s g := by
+variable {c : ℝ}
+
+theorem probe_congr (h : ∀ z ∈ sites s, f =ᶠ[𝓝 z] g) : probe N s f c = probe N s g c := by
   rw [probe, probe, triangle_congr N (h s (by simp [sites])),
     triangle_congr N (h (s+2) (by simp [sites])), rise, rise]
   simp only [(h s (by simp [sites])).eq_of_nhds, (h (s+2) (by simp [sites])).eq_of_nhds,
     (h (-1) (by simp [sites])).eq_of_nhds, (h (-2) (by simp [sites])).eq_of_nhds]
 
 theorem probe_mul (hf : ∀ z ∈ sites s, Clear f z) (hg : ∀ z ∈ sites s, Clear g z) :
-    probe N s (f * g) = probe N s f + probe N s g := by
+    probe N s (f * g) c = probe N s f c + probe N s g c := by
   have he (z) (h : z ∈ sites s) : Real.log ‖(f * g) z‖ =
       Real.log ‖f z‖ + Real.log ‖g z‖ := by
     rw [Pi.mul_apply, norm_mul, Real.log_mul (norm_ne_zero_iff.mpr (hf z h).ne)
@@ -75,28 +77,28 @@ theorem probe_mul (hf : ∀ z ∈ sites s, Clear f z) (hg : ∀ z ∈ sites s, C
   ring
 
 theorem probe_zpow (hf : ∀ z ∈ sites s, Clear f z) (k : ℤ) :
-    probe N s (f ^ k) = k * probe N s f := by
+    probe N s (f ^ k) c = k * probe N s f c := by
   rw [probe, probe, triangle_zpow N (hf s (by simp [sites])),
     triangle_zpow N (hf (s+2) (by simp [sites]))]
   simp only [rise, Pi.pow_apply, norm_zpow, Real.log_zpow]
   ring
 
 theorem probe_linear {ρ : ℂ} (h : ρ ∉ sites s) :
-    probe N s (fun z => z - ρ) = kernel N s ρ := by
+    probe N s (fun z => z - ρ) c = kernel N s ρ c := by
   have hl : s ≠ ρ := by rintro rfl; simp [sites] at h
   have hr : s+2 ≠ ρ := by rintro rfl; simp [sites] at h
   rw [probe, kernel, triangle_linear N hl, triangle_linear N hr]
 
 theorem probe_product {S : Finset ℂ} (m : ℂ → ℤ) (h : ∀ ρ ∈ S, ρ ∉ sites s) :
     (∀ z ∈ sites s, Clear (∏ ρ ∈ S, (fun x => x - ρ) ^ m ρ) z) ∧
-    probe N s (∏ ρ ∈ S, (fun x => x - ρ) ^ m ρ) =
-      ∑ ρ ∈ S, (m ρ : ℝ) * kernel N s ρ := by
+    probe N s (∏ ρ ∈ S, (fun x => x - ρ) ^ m ρ) c =
+      ∑ ρ ∈ S, (m ρ : ℝ) * kernel N s ρ c := by
   classical
   induction S using Finset.induction_on with
   | empty =>
     rw [prod_empty, sum_empty]
     refine ⟨fun z _ => ⟨analyticAt_const, one_ne_zero⟩, ?_⟩
-    change probe N s (fun _ => 1) = 0
+    change probe N s (fun _ => 1) c = 0
     simp [probe, rise]
   | @insert a S ha ih =>
     obtain ⟨hu, he⟩ := ih (fun ρ hρ => h _ (mem_insert_of_mem hρ))

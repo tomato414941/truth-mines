@@ -27,9 +27,9 @@ theorem fixed_detection (ρ : G →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
     (hd : ∀ s, multiplicity (subfield ρ L) s < multiplicity (subfield ρ A) s →
       (n : ℤ) ≤ multiplicity (subfield ρ H) s ∧
         multiplicity (subfield ρ A) s ≤ multiplicity (subfield ρ H) s) :
-    0 < liminf (proportion (subfield ρ H) n) atTop := by
+    0 < certifiedDensity (subfield ρ H) n := by
   have he := (HasMass.fixedField ρ hρ A).sub (HasMass.fixedField ρ hρ L)
-  have hh := he.bound (subfield ρ H) (n := n) (k := 1) Nat.one_pos (by
+  have hh := he.certify (subfield ρ H) (n := n) (k := 1) Nat.one_pos (by
     intro s
     have hl := multiplicity_nonneg (subfield ρ L) s
     have hh := multiplicity_nonneg (subfield ρ H) s
@@ -75,7 +75,7 @@ theorem split_detection (h : TwoTori H C D) (hc : AffineOver C K) (hd : AffineOv
     (hn : 2 ≤ (cosetRep H).mult i) (hk : K ≤ A) (hj : J ≤ A) (hb : A ≤ borel F)
     (hl : A < L) (hx : ∀ s, multiplicity (subfield ρ L) s < multiplicity (subfield ρ A) s →
       ((cosetRep K).mult i : ℤ) + (cosetRep J).mult i ≤ 2 * multiplicity (subfield ρ A) s) :
-    0 < liminf (proportion (subfield ρ H) ((cosetRep H).mult i)) atTop := by
+    0 < certifiedDensity (subfield ρ H) ((cosetRep H).mult i) := by
   apply fixed_detection ρ hρ hl
   intro s hs
   obtain ⟨v,hv⟩ := Heilbronn.local_exists ρ hρ s

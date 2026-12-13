@@ -46,14 +46,24 @@ private lemma log_inv {s : ℂ} (hs : 3 / 2 ≤ s.re) :
   rw [norm_one, norm_neg, add_comm]
   exact (add_le_add_left (x_bound v hs) _).trans (Real.add_one_le_exp _)
 
+theorem zeta_log_bound :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℂ, 3 / 2 ≤ s.re → |Real.log ‖zeta K s‖| ≤ C := by
+  let A := Real.log ‖dedekindZeta K (3 / 2 : ℝ)‖
+  let B := ∑' v : FinPlace K, normReal v ^ (-(3/2 : ℝ))
+  refine ⟨|A| + |B|, by positivity, fun s hs => abs_le.mpr ⟨?_, ?_⟩⟩
+  · have hb : -Real.log ‖zeta K s‖ ≤ B := log_inv K hs
+    linarith [le_abs_self B, abs_nonneg A]
+  · have h : 1 < s.re := by linarith
+    have hu : Real.log ‖zeta K s‖ ≤ A := by
+      apply Real.log_le_log (norm_pos_iff.mpr (zeta_clear K h).ne)
+      rw [zeta_eq K h]
+      exact majorize K (by norm_num) hs
+    linarith [le_abs_self A, abs_nonneg B]
+
 theorem zeta_increment :
     ∃ C : ℝ, ∀ s : ℂ, s.re = 3 / 2 → Real.log ‖zeta K (s + 2)‖ - Real.log ‖zeta K s‖ ≤ C := by
-  refine ⟨Real.log ‖dedekindZeta K (2 : ℝ)‖ +
-    (∑' v : FinPlace K, normReal v ^ (-(3/2 : ℝ))), fun s hs => ?_⟩
-  have h : 1 < (s+2).re := by norm_num [hs]
-  rw [sub_eq_add_neg]
-  refine add_le_add (Real.log_le_log (norm_pos_iff.mpr (zeta_clear K h).ne) ?_) (log_inv K hs.ge)
-  rw [zeta_eq K h]
-  exact majorize K (by norm_num) (by norm_num [hs])
+  obtain ⟨C, _, hc⟩ := zeta_log_bound K
+  exact ⟨2 * C, fun s hs => by linarith [(abs_le.mp (hc s hs.ge)).1,
+    (abs_le.mp (hc (s+2) (by norm_num [hs]))).2]⟩
 
 end TruthMines.ZetaMultiplicity

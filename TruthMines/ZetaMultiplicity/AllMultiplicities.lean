@@ -21,9 +21,9 @@ open scoped MatrixGroups Classical
 namespace TruthMines.ZetaMultiplicity
 
 theorem small_threshold (K : Type) [Field K] [NumberField K] {n : ℕ} (hn : n ≤ 1) :
-    0 < liminf (proportion K n) atTop := by
+    0 < certifiedDensity K n := by
   have hp : (0 : ℝ) < Module.finrank ℚ K := by exact_mod_cast Module.finrank_pos
-  refine lt_of_lt_of_le ?_ ((HasMass.zeta K).bound K Nat.one_pos ?_)
+  refine lt_of_lt_of_le ?_ ((HasMass.zeta K).certify K Nat.one_pos ?_)
   · positivity
   intro z
   have := multiplicity_nonneg K z
@@ -47,27 +47,32 @@ private theorem small_degree (hq : Fintype.card F ≤ 2) (i : Irr ℂ SL(2,F)) :
   nlinarith
 
 /-- Full multiplicity, for every stabilizer and every irreducible. -/
-theorem constituent_density (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
+theorem constituent_certificate (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
     (H : Subgroup SL(2,F)) (i : Irr ℂ SL(2,F)) :
-    0 < liminf (proportion (subfield ρ H) ((cosetRep H).mult i)) atTop := by
+    0 < certifiedDensity (subfield ρ H) ((cosetRep H).mult i) := by
   by_cases hn : 2 ≤ (cosetRep H).mult i
   · by_cases hq : 2 < Fintype.card F
     · obtain ⟨C,D,h⟩ := twoTori H
       by_cases hc : IsSplit C
       · by_cases hd : IsSplit D
-        · exact h.split_density hc hd ρ hρ hn
+        · exact h.split_certificate hc hd ρ hρ hn
         · have hs := h.symm.nonsplit_size hq hd hn
           simpa only [Nat.sub_add_cancel (by omega : 1 ≤ (cosetRep H).mult i)] using
-            fixed_positive_density ρ hρ (by omega) hs
+            fixed_positive_certificate ρ hρ (by omega) hs
       · have hs := h.nonsplit_size hq hc hn
         simpa only [Nat.sub_add_cancel (by omega : 1 ≤ (cosetRep H).mult i)] using
-          fixed_positive_density ρ hρ (by omega) hs
+          fixed_positive_certificate ρ hρ (by omega) hs
     · have hle := coset_antitone (show ⊥ ≤ H from bot_le) i
       rw [regular_mult] at hle
       have := small_degree (le_of_not_gt hq) i
       rw [show (cosetRep H).mult i = 2 by omega]
-      exact repeated_density ρ hρ ⟨i,hn⟩
+      exact not_reflected_certificate ρ hρ (repeated_iff_not_reflected.mp ⟨i,hn⟩)
   · exact small_threshold _ (by omega)
+
+theorem constituent_density (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
+    (H : Subgroup SL(2,F)) (i : Irr ℂ SL(2,F)) :
+    0 < liminf (proportion (subfield ρ H) ((cosetRep H).mult i)) atTop :=
+  (constituent_certificate ρ hρ H i).trans_le (certified_le _ _)
 
 end Split
 end TruthMines.ZetaMultiplicity

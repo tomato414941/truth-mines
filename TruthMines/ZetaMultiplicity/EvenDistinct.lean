@@ -49,11 +49,16 @@ theorem distinct_upper :
   field_simp
   ring
 
-theorem fixed_density (H : Subgroup SL(2,F)) (n : ℕ) :
+theorem fixed_certificate (H : Subgroup SL(2,F)) (n : ℕ) :
     1 - Nat.card H * ((n : ℝ) / Fintype.card F + 1 / Nat.card SL(2,F)) ≤
-      liminf (proportion (subfield ρ H) (n+1)) atTop := by
+      certifiedDensity (subfield ρ H) (n+1) := by
   rw [← normalized]
   exact involutions.fixed_loss frobenius ρ hρ H n
+
+theorem fixed_density (H : Subgroup SL(2,F)) (n : ℕ) :
+    1 - Nat.card H * ((n : ℝ) / Fintype.card F + 1 / Nat.card SL(2,F)) ≤
+      liminf (proportion (subfield ρ H) (n+1)) atTop :=
+  (fixed_certificate ρ hρ H n).trans (certified_le _ _)
 
 theorem multiple_density (H : Subgroup SL(2,F)) :
     1 - Nat.card H * ((Fintype.card F : ℝ)^2 / Nat.card SL(2,F)) ≤
