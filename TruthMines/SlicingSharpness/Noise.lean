@@ -51,7 +51,7 @@ private lemma shift_integral (g : Space d → ℝ) (v : Space d) :
   rw [indicator_of_notMem hz,indicator_of_notMem (mt he.mp hz)]
 
 private lemma remainder (g : Space d → ℝ) (hg : Continuous g) {B : ℝ} (hb : ∀ z, |g z| ≤ B)
-    {r : ℝ} (_hr : 0 ≤ r) (hu : r < 1) {v : Space d} (hv : ‖v‖ ≤ r) :
+    {r : ℝ} (hu : r < 1) {v : Space d} (hv : ‖v‖ ≤ r) :
     |(∫ z in ball v 1, g z) - (∫ z in ball (0:Space d) (1-r), g z)| ≤
       B * ((d:ℝ)*r) * unitVolume (Space d) := by
   have hi : ball (0:Space d) (1-r) ⊆ ball v 1 := by
@@ -77,8 +77,8 @@ theorem noise_shift (g : Space d → ℝ) (hg : Continuous g) {B : ℝ} (hb : �
       2 * (d+1:ℝ) * ‖v‖ * B := by
   have hB := (abs_nonneg _).trans (hb 0)
   by_cases hu : ‖v‖ < 1
-  · have h₁ := remainder g hg hb (norm_nonneg v) hu (by simp : ‖(0:Space d)‖ ≤ ‖v‖)
-    have h₂ := remainder g hg hb (norm_nonneg v) hu le_rfl
+  · have h₁ := remainder g hg hb hu (by simp : ‖(0:Space d)‖ ≤ ‖v‖)
+    have h₂ := remainder g hg hb hu le_rfl
     have hc := unitVolume_pos (Space d)
     rw [noise_integral,noise_integral,shift_integral,← mul_sub,abs_mul,
       abs_of_pos (inv_pos.mpr hc),inv_mul_le_iff₀ hc]

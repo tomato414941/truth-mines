@@ -62,11 +62,6 @@ lemma witness_cont (hm : 0 < m) (hq : 1 < q) (N : ℕ) : Continuous (witness m q
 lemma witness_nn (m : ℕ) (q : ℝ) (N : ℕ) (u : ℝ) : 0 ≤ witness m q N u :=
   Real.rpow_nonneg infDist_nonneg _
 
-lemma target_zero (d : ℕ) [NeZero d] (hm : 0 < m) (hq : 1 < q) (N : ℕ) :
-    ∀ᵐ y ∂pile d m q N false, witness m q N (coord y) = 0 := by
-  filter_upwards [avoids d m hq N] with y hy
-  rw [witness,infDist_zero_of_mem hy,Real.zero_rpow (by linarith [critical_gt hm hq])]
-
 def costRate (m : ℕ) (q : ℝ) := share q / (2:ℝ)^(2*m)
 
 lemma costRate_pos (m : ℕ) (hq : 1 < q) : 0 < costRate m q :=
