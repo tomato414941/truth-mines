@@ -3,8 +3,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Drive.AGL
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Defs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Galois
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
+public import TruthMines.Core.NumberTheory.Arith.Galois
 public import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Torsion.ZHat
 public import Mathlib.Algebra.MvPolynomial.Degrees

@@ -6,7 +6,7 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor.Principle
 import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.SplitPowerStep
 import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Factor
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Basic
+import TruthMines.Core.NumberTheory.Arith.Adelic.Basic
 
 /-!
 # Arithmetic transfer in the sensor

@@ -4,7 +4,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.WorldProof
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.Engine
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 /-!
 # Scalar bookkeeping for LoopD

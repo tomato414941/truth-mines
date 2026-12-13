@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Absolute
+public import TruthMines.Core.NumberTheory.Arith.Gauge.Absolute
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.Split
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.Basic
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Cover.FrameDefs

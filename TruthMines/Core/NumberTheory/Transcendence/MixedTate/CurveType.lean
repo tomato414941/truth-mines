@@ -4,7 +4,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Diophantine.Defs
+public import TruthMines.Core.NumberTheory.Arith.Diophantine.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.CurveDrive
 
 /-!

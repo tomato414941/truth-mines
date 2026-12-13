@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Drive.Operations
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.StdEmb
+public import TruthMines.Core.NumberTheory.Arith.Local.StdEmb
 public import TruthMines.Core.NumberTheory.Transcendence.Groups.RSys.Defs
 
 /-!

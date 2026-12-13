@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Pivot
+import TruthMines.Core.NumberTheory.Arith.Gauge.Pivot
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.Wjets
 public import Mathlib.Analysis.Normed.Field.Ultra
 

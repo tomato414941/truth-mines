@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Lcm
+public import TruthMines.Core.NumberTheory.Arith.Lcm
 public import Mathlib.RingTheory.Binomial
 
 /-!
@@ -19,7 +19,7 @@ or the `h`th power of an lcm.
 
 namespace TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Torus
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith Finset Polynomial
+open TruthMines.Core.NumberTheory.Arith Finset Polynomial
 
 variable {K : Type*} [Field K] [CharZero K]
 

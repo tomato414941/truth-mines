@@ -5,9 +5,9 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Instances.ZMod
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Galois
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Often
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Defs
+public import TruthMines.Core.NumberTheory.Arith.Galois
+public import TruthMines.Core.NumberTheory.Arith.Often
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
 import Mathlib.Tactic.IrreducibleDef
 
 /-!

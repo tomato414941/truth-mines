@@ -5,10 +5,10 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Spec.Algebraic
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Spec.Specialization
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LocalLaw
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Diophantine.Transfer
+public import TruthMines.Core.NumberTheory.Arith.Diophantine.Transfer
 import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Consequences.Reduction
 import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Log.Exp
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 
 /-!
 # Diophantine measures for logarithms

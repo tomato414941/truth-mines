@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.World
 public import TruthMines.Core.NumberTheory.Transcendence.Mobile.Graph
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Kalman.Reach
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Operations
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
 import TruthMines.Core.NumberTheory.Transcendence.Mobile.Carry
 
 /-!

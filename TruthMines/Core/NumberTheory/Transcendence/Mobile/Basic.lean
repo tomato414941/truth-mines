@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.PolyAction.Defs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Often
+public import TruthMines.Core.NumberTheory.Arith.Often
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!

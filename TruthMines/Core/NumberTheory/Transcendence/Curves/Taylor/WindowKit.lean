@@ -4,7 +4,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.SpectralKit
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Cover.Branch
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Operations
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 
 /-!

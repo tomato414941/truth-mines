@@ -3,9 +3,9 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.SplitPowerLocal
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Logs
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Basic
+public import TruthMines.Core.NumberTheory.Arith.Adelic.Defs
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Logs
+import TruthMines.Core.NumberTheory.Arith.Adelic.Basic
 
 /-!
 # The split-power arithmetic step

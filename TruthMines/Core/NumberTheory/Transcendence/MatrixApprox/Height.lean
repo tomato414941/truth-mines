@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Chain
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Budget
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Budget
 
 /-!
 # Height calculus for arithmetic matrices

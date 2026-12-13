@@ -2,10 +2,10 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.PowerSeries
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.PowerSeries
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.FormalHol
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Operations
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Lcm
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
+import TruthMines.Core.NumberTheory.Arith.Lcm
 
 /-!
 # Linear height growth for formal series & holonomies
@@ -18,7 +18,7 @@ is O(n+1). The condition is preserved by arithmetic, and also by integration
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Core.NumberTheory.Transcendence.Arith
+namespace TruthMines.Core.NumberTheory.Arith
 
 open PowerSeries Real Emb
 
@@ -139,7 +139,7 @@ lemma LinearJetHeight.integrate {f : K⟦X⟧} (hf : LinearJetHeight f) :
   exact (affineHeight_comp_le (Set.finite_range (fun i : Fin (n+1) => coeff i f))
     (fun i : Fin (n+1) => ⟨i.val.pred, (Nat.pred_le _).trans_lt i.isLt⟩)).trans (hh n)
 
-end TruthMines.Core.NumberTheory.Transcendence.Arith
+end TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.Core.NumberTheory.Transcendence.Curves
 

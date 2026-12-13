@@ -4,8 +4,8 @@
 module
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Spec.Main
 public import Mathlib.NumberTheory.Height.NumberField
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Defs
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 
 /-! Specification: complement to the measure theorem. -/
 

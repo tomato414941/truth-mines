@@ -2,8 +2,8 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Galois
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Defs
+public import TruthMines.Core.NumberTheory.Arith.Galois
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Continuation.Spec
 public import TruthMines.Core.NumberTheory.Transcendence.Groups.Group.Relations
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.Matrix.BlockUnitriangular

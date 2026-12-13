@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Lead
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.StdEmb
+public import TruthMines.Core.NumberTheory.Arith.Local.StdEmb
 import Mathlib.Tactic.Ring
 
 /-!
@@ -23,7 +23,7 @@ open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 abbrev Series₂ := Words ℂ Bool
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 
 abbrev dyadic := stdEmbInt 2
 

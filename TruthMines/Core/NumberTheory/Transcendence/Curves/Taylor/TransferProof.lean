@@ -12,7 +12,7 @@ import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.RationalGrowth
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Cover.Different
 import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.Wjets
 import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.SplitMap
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Orbit
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Orbit
 
 /-!
 # Transfer bounds

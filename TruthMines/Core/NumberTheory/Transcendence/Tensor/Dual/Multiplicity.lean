@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.LaurentSpec
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Transfer
+public import TruthMines.Core.NumberTheory.Arith.Geometry.Transfer
 import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Probe
 import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Separation
 import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Symmetric

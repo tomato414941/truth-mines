@@ -2,12 +2,12 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Operations
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Absolute
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Budget
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Int
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.AbsoluteLaws
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Pivot
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
+public import TruthMines.Core.NumberTheory.Arith.Gauge.Absolute
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Budget
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Int
+import TruthMines.Core.NumberTheory.Arith.Gauge.AbsoluteLaws
+import TruthMines.Core.NumberTheory.Arith.Gauge.Pivot
 
 /-!
 # Galois-compatible triangular projection
@@ -25,7 +25,7 @@ orders.
 
 noncomputable section
 
-namespace TruthMines.Core.NumberTheory.Transcendence.Arith.Echelon
+namespace TruthMines.Core.NumberTheory.Arith.Echelon
 
 open Function Module Real
 open scoped Classical
@@ -219,4 +219,4 @@ public theorem exists_projection [CharZero K] [Algebra.IsAlgebraic ℚ K]
   exact exp_le_exp.mpr (add_le_add_left
     (Finset.single_le_sum (f := fun t => u t v) (fun a _ => (bu a).nonneg v) h) b)
 
-end TruthMines.Core.NumberTheory.Transcendence.Arith.Echelon
+end TruthMines.Core.NumberTheory.Arith.Echelon

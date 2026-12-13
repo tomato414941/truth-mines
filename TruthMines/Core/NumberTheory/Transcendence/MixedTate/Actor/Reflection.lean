@@ -4,8 +4,8 @@
 module
 
 import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Galois
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.ModCyc
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.Defs
+import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
+public import TruthMines.Core.NumberTheory.Arith.Local.Defs
 import TruthMines.Core.NumberTheory.Transcendence.Shared.DenseNF
 import Mathlib.Analysis.Calculus.Deriv.Star
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Actor.Transfer

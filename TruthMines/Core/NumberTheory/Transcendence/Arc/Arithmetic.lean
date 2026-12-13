@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.Arc.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Continuation.Cut
 import TruthMines.Core.NumberTheory.Transcendence.Shared.JetMatHeight
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.PowerSeries
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.PowerSeries
 
 /-!
 # Cutting an arc

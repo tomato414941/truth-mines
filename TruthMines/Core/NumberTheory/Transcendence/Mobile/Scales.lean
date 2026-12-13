@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Mobile.Trail
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Scl
 
 /-! # Scale comparisons, format estimates and terminal compilation -/
 

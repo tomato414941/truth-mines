@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Automorphism
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Galois
+public import TruthMines.Core.NumberTheory.Arith.Galois
 import Mathlib.Analysis.Polynomial.CauchyBound
 
 /-! # Automorphisms of the complex field

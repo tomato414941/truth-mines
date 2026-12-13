@@ -4,9 +4,9 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Mobile.Steps
 import TruthMines.Core.NumberTheory.Transcendence.Mobile.Good
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Scl
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Basic
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Often
+import TruthMines.Core.NumberTheory.Arith.Scl
+import TruthMines.Core.NumberTheory.Arith.Adelic.Basic
+import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 
 /-! # Height, transfer, and paying for all collapse steps
 

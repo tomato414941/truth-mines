@@ -4,8 +4,8 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Torus.Localization
 import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Tensor
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Value
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
+import TruthMines.Core.NumberTheory.Arith.Place.Value
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 import TruthMines.Core.NumberTheory.Transcendence.Shared.MvPolynomial.Norm
 
 /-!

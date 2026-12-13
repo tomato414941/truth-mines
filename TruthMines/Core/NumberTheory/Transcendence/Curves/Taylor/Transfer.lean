@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.Analytic
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.FiberMap
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.Split
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Defs
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 
 /-!

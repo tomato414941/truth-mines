@@ -4,7 +4,7 @@
 module
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Spec.GrossKuzmin
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Consequences.Centered
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.SUnit
+public import TruthMines.Core.NumberTheory.Arith.SUnit
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Log.Basic
 import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Consequences.Reduction

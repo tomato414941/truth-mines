@@ -5,10 +5,10 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor.Gate
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.ZariskiCurve
 public import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Defs
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs
+public import TruthMines.Core.NumberTheory.Arith.Adelic.Defs
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import Mathlib.Topology.Instances.Matrix
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Basic
+import TruthMines.Core.NumberTheory.Arith.Adelic.Basic
 import Mathlib.Analysis.Normed.Ring.Finite
 
 /-! # Single-gate arithmetic sensor interface

@@ -2,10 +2,10 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Diophantine.Fixed
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Diophantine.Transfer
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Transfer
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Geometry.Transference
+import TruthMines.Core.NumberTheory.Arith.Diophantine.Fixed
+public import TruthMines.Core.NumberTheory.Arith.Diophantine.Transfer
+public import TruthMines.Core.NumberTheory.Arith.Geometry.Transfer
+import TruthMines.Core.NumberTheory.Arith.Geometry.Transference
 import TruthMines.Core.NumberTheory.Transcendence.Compiler.Core.Pack
 public import TruthMines.Core.NumberTheory.Transcendence.Compiler.Spec
 import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Consequences.GrossKuzmin
@@ -73,9 +73,9 @@ theorem TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Torus.Spec.as
     TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Torus.Spec :=
   @TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Torus.Spec.assemblyStep
 
-theorem TruthMines.Core.NumberTheory.Transcendence.Arith.TransferLaws.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.Arith.TransferLaws :=
-  @TruthMines.Core.NumberTheory.Transcendence.Arith.TransferLaws.assemblyStep
+theorem TruthMines.Core.NumberTheory.Arith.TransferLaws.assembled :
+    TruthMines.Core.NumberTheory.Arith.TransferLaws :=
+  @TruthMines.Core.NumberTheory.Arith.TransferLaws.assemblyStep
 
 theorem TruthMines.Core.NumberTheory.Transcendence.Tensor.WireGeometry.PriceGeometry.assembled :
     TruthMines.Core.NumberTheory.Transcendence.Tensor.WireGeometry.PriceGeometry :=
@@ -165,7 +165,7 @@ theorem TruthMines.Core.NumberTheory.Transcendence.Tensor.RobustPrice.assembled 
 theorem TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.LaurentMultiplicity.assembled :
     TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.LaurentMultiplicity :=
   @TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.LaurentMultiplicity.assemblyStep
-    (@TruthMines.Core.NumberTheory.Transcendence.Arith.TransferLaws.assembled)
+    (@TruthMines.Core.NumberTheory.Arith.TransferLaws.assembled)
     (@TruthMines.Core.NumberTheory.Transcendence.Tensor.RobustPrice.assembled)
 
 theorem TruthMines.Core.NumberTheory.Transcendence.Tensor.Sensor.SensorCore.assembled :
@@ -246,22 +246,22 @@ theorem TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.GrossKuzmin.a
   @TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.GrossKuzmin.assemblyStep
     (@TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Specialization.assembled)
 
-theorem TruthMines.Core.NumberTheory.Transcendence.Arith.FiniteTransfer.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.Arith.FiniteTransfer :=
-  @TruthMines.Core.NumberTheory.Transcendence.Arith.Dioph.assemblyStepFixed
+theorem TruthMines.Core.NumberTheory.Arith.FiniteTransfer.assembled :
+    TruthMines.Core.NumberTheory.Arith.FiniteTransfer :=
+  @TruthMines.Core.NumberTheory.Arith.Dioph.assemblyStepFixed
 
 theorem TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LogsFiniteType.assembled :
     TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LogsFiniteType :=
   @TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LogsFiniteType.assemblyStep
     (@TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LocalLaw.assembled)
-    (@TruthMines.Core.NumberTheory.Transcendence.Arith.FiniteTransfer.assembled)
+    (@TruthMines.Core.NumberTheory.Arith.FiniteTransfer.assembled)
 
 theorem TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.MeasureBound.assembled :
     TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.MeasureBound :=
   @TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.MeasureBound.assemblyStep
     (@TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LogsFiniteType.assembled)
     (@TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Independence.assembled)
-    (@TruthMines.Core.NumberTheory.Transcendence.Arith.FiniteTransfer.assembled)
+    (@TruthMines.Core.NumberTheory.Arith.FiniteTransfer.assembled)
 
 theorem TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.FourExponentials.assembled :
     TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.FourExponentials :=

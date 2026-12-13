@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.WindowKit
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.Growth
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.RationalGrowth
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Taylor.FiberMap
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Int
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Int
 
 /-!
 # Losses in window inequalities

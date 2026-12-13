@@ -4,7 +4,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.SplitDrop
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.WorldProof
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Int
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Int
 
 /-! # The logarithm estimate
 

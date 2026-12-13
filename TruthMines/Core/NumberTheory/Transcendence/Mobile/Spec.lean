@@ -3,7 +3,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Mobile.Basic
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs
+public import TruthMines.Core.NumberTheory.Arith.Adelic.Defs
 
 /-! # The mobile sensor: statement -/
 

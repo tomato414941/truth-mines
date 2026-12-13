@@ -6,9 +6,9 @@ module
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.Drive
 public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.Qual
 public import TruthMines.Core.NumberTheory.Transcendence.Groups.MatrixField
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Diophantine.Transfer
+public import TruthMines.Core.NumberTheory.Arith.Diophantine.Transfer
 import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Kalman.Exact
-import TruthMines.Core.NumberTheory.Transcendence.Arith.AlgHeight.Basic
+import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
 public import Mathlib.Algebra.MvPolynomial.Coeff
 
 /-!

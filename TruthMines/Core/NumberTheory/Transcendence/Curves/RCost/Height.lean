@@ -3,8 +3,8 @@
 -- Modified for Truth Mines to build with Lean and Mathlib v4.35.0.
 module
 
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.AbsoluteLaws
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Gauge.Exact
+import TruthMines.Core.NumberTheory.Arith.Gauge.AbsoluteLaws
+public import TruthMines.Core.NumberTheory.Arith.Gauge.Exact
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.Division
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.Lift
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.RCost.DetCost

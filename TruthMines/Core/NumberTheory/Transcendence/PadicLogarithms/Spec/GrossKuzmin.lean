@@ -3,7 +3,7 @@
 -- Modified for Truth Mines to group interface lemmas with their definitions.
 module
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Log.Def
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Padic
+public import TruthMines.Core.NumberTheory.Arith.Place.Padic
 
 /-! Gross–Kuz'min specification. -/
 

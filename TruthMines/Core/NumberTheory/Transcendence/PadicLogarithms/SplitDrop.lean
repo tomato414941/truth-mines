@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Horizon
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Torus.Spec
 
 import TruthMines.Core.NumberTheory.Transcendence.Mobile.Graph
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Basic
+import TruthMines.Core.NumberTheory.Arith.Adelic.Basic
 
 /-!
 # The drop after splitting
