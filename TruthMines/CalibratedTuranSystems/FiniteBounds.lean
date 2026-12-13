@@ -23,13 +23,17 @@ theorem `turanRatio_le_calibrated_discrete` in
    Gao, Kuang, Pikhurko, and Wang (`arXiv:2608.23967v1`, 25 Aug 2026) when
    `k₁ = k₂ = ⌊(r + ρ) / 2⌋` (`calibratedDensity_diag`);
 3. elementary logarithmic bounds `calibratedDensity_one_le` and
-   `calibratedDensity_lt_two_add_log_div`, together with strict finite
-   improvement over Gao–Kuang–Pikhurko–Wang Theorem 1.1 and Proposition 5.1
-   whenever `r + ρ` is odd (`r ≥ ρ + 1`, `ρ ≥ 1`, `n ≥ r + ρ`) via
-   `calibratedDensity_lt_diag_of_gt`, `turanRatio_lt_gkpw_of_odd`, and
-   `turanDensity_lt_gkpw_of_odd` (complemented for all sufficiently large `r` of
-   either parity and `ρ ≥ 2` by `eventually_turanRatio_lt_gkpw` in
-   `AsymptoticRecords.lean`).
+   `calibratedDensity_lt_two_add_log_div`, together with an odd-total-order
+   refinement of the symmetric two-block order-statistic bound
+   `2 / (1 + C(⌊(r + ρ) / 2⌋, ρ))` of Gao–Kuang–Pikhurko–Wang Theorem 1.1 and
+   Proposition 5.1 whenever `r + ρ` is odd (`r ≥ ρ + 1`, `ρ ≥ 1`, `n ≥ r + ρ`)
+   via `calibratedDensity_lt_diag_of_gt`, `turanRatio_lt_gkpw_of_odd`, and
+   `turanDensity_lt_gkpw_of_odd` (at `ρ = 1`, even `r`, this refines `4 / (r + 2)`
+   by a lower-order `O(1 / r^2)` term while preserving the asymptotic constant `4`,
+   and specialized small-`r` constructions such as Giraud's `t(5, 4) ≤ 5 / 16` can
+   give tighter values; for fixed `ρ ≥ 2`, optimizing the block ratio yields the
+   strict leading-constant improvement `eventually_turanRatio_lt_gkpw` and
+   `muStar_lt_gkpw` in `AsymptoticRecords.lean`).
 -/
 
 set_option autoImplicit false
@@ -1273,9 +1277,11 @@ lemma calibratedDensity_lt_diag_of_gt {N₁ N : ℕ} (hN : 1 ≤ N) (hgt : N < N
       rw [inv_div]
     rwa [hBinv_simp] at hrpow_lt
 
-/-- Strict improvement over Gao–Kuang–Pikhurko–Wang (`arXiv:2608.23967v1`,
+/-- Odd-total-order refinement of the symmetric two-block bound
+`2 / (1 + C(⌊(r + ρ) / 2⌋, ρ))` of Gao–Kuang–Pikhurko–Wang (`arXiv:2608.23967v1`,
 Theorem 1.1 & Proposition 5.1) for every odd `r + ρ` (`n ≥ r + ρ`, `r ≥ ρ + 1`,
-`ρ ≥ 1`) via asymmetric split `(k₁, k₂) = (k + 1, k)`. -/
+`ρ ≥ 1`) via asymmetric split `(k₁, k₂) = (k + 1, k)` (giving a lower-order
+`O(1 / r^2)` refinement of `4 / (r + 2)` at `ρ = 1`). -/
 theorem turanRatio_lt_gkpw_of_odd {n r ρ : ℕ}
     (hn : r + ρ ≤ n) (hρ : 1 ≤ ρ) (hr : ρ + 1 ≤ r) (hodd : (r + ρ) % 2 = 1) :
     turanRatio n (r + ρ) r < 2 / (1 + (((r + ρ) / 2).choose ρ : ℝ)) := by
@@ -1296,9 +1302,10 @@ theorem turanRatio_lt_gkpw_of_odd {n r ρ : ℕ}
   rw [add_comm (1 : ℝ)]
   exact lt_of_le_of_lt hle hstrict
 
-/-- Strict improvement over Gao–Kuang–Pikhurko–Wang (`arXiv:2608.23967v1`) for
-the asymptotic Turán density `t(r + ρ, r)` whenever `r + ρ` is odd (`r ≥ ρ + 1`,
-`ρ ≥ 1`). -/
+/-- Odd-total-order refinement of the symmetric two-block bound
+`2 / (1 + C(⌊(r + ρ) / 2⌋, ρ))` of Gao–Kuang–Pikhurko–Wang (`arXiv:2608.23967v1`)
+for the asymptotic Turán density `t(r + ρ, r)` whenever `r + ρ` is odd
+(`r ≥ ρ + 1`, `ρ ≥ 1`; a lower-order `O(1 / r^2)` gain at `ρ = 1`). -/
 theorem turanDensity_lt_gkpw_of_odd {r ρ : ℕ}
     (hρ : 1 ≤ ρ) (hr : ρ + 1 ≤ r) (hodd : (r + ρ) % 2 = 1) :
     turanDensity (r + ρ) r < 2 / (1 + (((r + ρ) / 2).choose ρ : ℝ)) := by

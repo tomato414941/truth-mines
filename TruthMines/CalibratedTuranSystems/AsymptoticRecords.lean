@@ -13,8 +13,9 @@ This module derives the universal asymptotic Turán density records `muStar ρ` 
 from the finite closed-form bound `turanDensity_le_calibratedDensity`, proves strict
 dominance over both Gao–Kuang–Pikhurko–Wang (`arXiv:2608.23967v1`, Aug 2026) and
 Pikhurko (*Adv. Math.* **464**, 2025) for every `ρ ≥ 2`, establishes explicit rational
-world-record bounds for `ρ ∈ {2, 3, 4, 5, 6}`, and sharpens Liu–Pikhurko
-(*Electron. J. Combin.* **33**(1), 2026) in the growing-shift regime.
+upper-bound records for `ρ ∈ {2, 3, 4, 5, 6}`, and sharpens the `exp(18 ρ^2 / r)` factor of
+Liu–Pikhurko (*Electron. J. Combin.* **33**(1), 2026, #P1.4, Theorem 2(ii)) to
+`exp((1 + ε) ρ^2 / r)` in the moderate growing-shift regime `ρ^2 / r = O(ln ρ)`.
 -/
 
 set_option autoImplicit false
@@ -1129,11 +1130,7 @@ private lemma choose_ratio_le_one_add_pow {a b ρ : ℕ} (hρ : ρ ≤ b) (hab :
   rw [hsplit]
   linarith [div_le_div_of_nonneg_left hab_nn hbr_pos hbr_le_bi]
 
-/-- Sharpened growing-shift theorem: for every `ε > 0`, there exist `ρ₀` and `δ > 0`
-such that for all `ρ ≥ ρ₀`, `r ≥ ρ` with `(ρ : ℝ) ≤ δ * r`, and `n ≥ r + ρ`,
-`C(r + ρ, ρ) * T(n, r + ρ, r) / C(n, r) ≤ exp((1 + ε) ρ^2 / r) * (1 + ε) * ρ * ln ρ`,
-improving the exponent `18 ρ^2 / r` in Liu–Pikhurko (*Electron. J. Combin.* **33**(1), 2026,
-Theorem 2(ii)) by a factor of `18`. -/
+/-- Case 1 (`r ≤ 2 ρ ln ρ`) of `growing_shift_turan_bound`, setting `(k₁, k₂) = (r, ρ)`. -/
 private lemma growing_shift_case1 {ε' : ℝ} (hε'_pos : 0 < ε') {ρ r n : ℕ}
     (hρ8 : 8 ≤ ρ) (hlog_bound : 2 + (ρ : ℝ) * Real.log (2 * (ρ : ℝ) * Real.log (ρ : ℝ)) ≤
       (1 + ε' / 3) * (ρ : ℝ) * Real.log (ρ : ℝ))
@@ -1423,6 +1420,16 @@ private lemma growing_shift_case2 {ε' : ℝ} (hε'_pos : 0 < ε') (hε'_le1 : �
         mul_le_mul_of_nonneg_right hsq_le hpos_f
     _ = Real.exp ((1 + ε') * (ρ : ℝ) ^ 2 / (r : ℝ)) * (1 + ε') * (ρ : ℝ) * Real.log (ρ : ℝ) := by ring
 
+/-- Growing-shift Turán upper bound: for every `ε > 0`, there exist `ρ₀ : ℕ` and `δ > 0`
+such that for all `ρ ≥ ρ₀`, `ρ ≤ δ * r`, and `n ≥ r + ρ`,
+`C(r + ρ, ρ) * turanRatio n (r + ρ) r ≤ exp((1 + ε) ρ^2 / r) * (1 + ε) * ρ * ln ρ`.
+
+While the inequality holds whenever `ρ ≤ δ * r`, it improves on prior bounds specifically
+in the moderate growing-shift regime of Liu and Pikhurko (*Electron. J. Combin.* **33**(1),
+2026, #P1.4, Theorem 2(ii), `ρ ≤ √(18 r ln r)` with `ρ^2 / r = O(ln ρ)`), sharpening the
+exponential factor `exp(18 ρ^2 / r)` to `exp((1 + ε) ρ^2 / r)`. For faster-growing shifts
+with `ρ^2 / r ≫ ln ρ`, Liu–Pikhurko Theorem 2(i) (`(1 + ε) ρ ln C(r + ρ, ρ)`) and
+Sidorenko's bound dominate. -/
 theorem growing_shift_turan_bound {ε : ℝ} (hε : 0 < ε) :
     ∃ (ρ₀ : ℕ) (δ : ℝ), 0 < δ ∧
       ∀ ⦃ρ r n : ℕ⦄, ρ₀ ≤ ρ → (ρ : ℝ) ≤ δ * (r : ℝ) → r + ρ ≤ n →

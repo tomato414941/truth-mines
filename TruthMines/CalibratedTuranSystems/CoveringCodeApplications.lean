@@ -40,7 +40,17 @@ section AsymmetricCoveringCodes
 
 /-- A binary code `D ⊆ (Fin n → Fin 2)` is an asymmetric covering code of
 radius `ρ` if every binary vector `y` covers some codeword `x ∈ D` with
-`x ≤ y` coordinatewise and Hamming weight difference at most `ρ`. -/
+`x ≤ y` coordinatewise and Hamming weight difference at most `ρ` (i.e.,
+`supp(x) ⊆ supp(y)` and `|supp(y) \ supp(x)| ≤ ρ`).
+
+Note on orientation equivalence: Cooper–Ellis–Kahng (2002) and
+Gao–Kuang–Pikhurko–Wang (`arXiv:2608.23967v1`, Section 2) write the dual
+inclusion where every vector `z` is covered by some codeword `c` with `z ≤ c`
+coordinatewise and `wt(c) ≤ wt(z) + ρ`. Bitwise complementation (`v ↦ 1^n ⊕ v`)
+is an involution on `Fin n → Fin 2` reversing coordinatewise order and
+preserving Hamming weight differences, giving a cardinality-preserving bijection
+between codes under the two conventions; hence `minAsymmetricCoveringCodeSize n ρ`
+equals `K^+(n, ρ)` identically. -/
 def IsAsymmetricCoveringCode (n ρ : ℕ) (D : Finset (Fin n → Fin 2)) : Prop :=
   ∀ y : Fin n → Fin 2, ∃ x ∈ D,
     (∀ i : Fin n, x i ≤ y i) ∧ (∑ i : Fin n, (y i : ℕ)) ≤ (∑ i : Fin n, (x i : ℕ)) + ρ
