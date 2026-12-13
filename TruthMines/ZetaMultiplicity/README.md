@@ -244,6 +244,71 @@ to lower translations gives inversion, and
 [TranslationField.lean](TranslationField.lean) obtains all the
 field operations.
 
+## Every stabilizer in even characteristic
+
+[EvenAll.lean](EvenAll.lean) proves the assertion of Hu, Kaneko, Martin
+and Schildkraut Conjecture 6.1 for every subgroup of
+$G=\mathrm{SL}_2(\mathbf F_q)$ with $q$ even. The center is trivial,
+so this is the even-characteristic projective family. Suppose $G$
+acts faithfully on $M$. If the complex permutation representation
+on $G/H$ has a repeated irreducible constituent, then
+
+$$
+\liminf_{X\to\infty}
+\frac{N_{M^H,\ge 2}(X)}{N_{M^H}(X)} > 0.
+$$
+
+The result is unconditional. Here $H$ can have any order, and the
+action need not be primitive. [EvenCriterion.lean](EvenCriterion.lean)
+also gives three equivalent tests.
+
+* The permutation representation has a repeated constituent.
+* Some coset of $H$ contains no solution of $x^2=1$.
+* Either $|H|<q$, or up to an automorphism of $G$ one has
+  $U\le H<B$, where $U$ is the translation group and $B$ is the
+  upper triangular group.
+
+The two alternatives in the last test give explicit lower bounds
+$1-|H|q^2/|G|$ and $1-|H|/|B|$, respectively.
+
+For the second alternative write $C=H\cap T$ with $T$ diagonal.
+The affine character identities for $C$ and $T$ reduce modulo two
+to $P_H-P_B\equiv P_C-P_T$, where $P_J$ denotes the coset character.
+Adjoining the same reflection to each of $C,T$ shows that $P_C-P_T$
+is twice a difference of permutation characters. Consequently
+$\operatorname{ord}\zeta_{M^H}$ and $\operatorname{ord}\zeta_{M^B}$
+have the same parity at every point of the strip. Wherever the former
+order is one, the latter is at least one. The zero-count asymptotics
+give the claim. The same parity computation for the representation
+multiplicities forces a repetition by comparison of dimensions.
+
+The proof of exhaustiveness is elementary. If every coset contains
+a solution of $x^2=1$, every pair of cosets can be interchanged.
+All equivariant matrices are then symmetric, which implies
+multiplicity one by [Gelfand.lean](Gelfand.lean). Assume $|H|\ge q$.
+
+* In odd order, conjugation on the commuting classes of nonidentity
+  elements forces $H$ to be abelian. A coset $gH$ missing the solutions
+  would give an injection $x\mapsto\operatorname{tr}(x)/
+  \operatorname{tr}(gx)$ from $H$ to the field, impossible by parity.
+* If an involution has centralizer of order two in $H$, its conjugacy
+  class has size $|H|/2$. Its complement is an abelian subgroup inverted
+  by that involution. For $|H|>2$ the trace bound on centralizer size
+  implies that this subgroup is a full torus.
+  [TorusReflection.lean](TorusReflection.lean) constructs the required
+  coset representatives by normalizing the difference of two conjugate
+  matrices or the difference with the inverse.
+* Otherwise normalize one involution to the unit translation. If $H$
+  moves infinity it has two independent translations. After changing
+  the origin, [OppositeGroup.lean](OppositeGroup.lean) identifies $H$
+  with a subfield group. The size condition forces field degree at most
+  two. [QuadraticKernel.lean](QuadraticKernel.lean) gives an invertible
+  ground-field solution of the trace equation in these degrees.
+* In the upper triangular case the fixed point sum for the action on
+  the affine line is $q+|H|-|H\cap U|$. For $|H|\ge q$ the orbit count
+  forces $U\le H$. The full Borel satisfies the coset test for
+  multiplicity one.
+
 ## Multiple zeros in non-Galois extensions
 
 Now take $G=\mathrm{PSL}_2(\mathbf F_q)$ acting faithfully on $M$, with
