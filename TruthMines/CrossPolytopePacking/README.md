@@ -121,3 +121,45 @@ where $a=(0.85172s+1)n$. The short-pair result bounds every fiber by
 $\exp(0.10250n)$ even after rounding. Taking $s\ge200000$ and $L\ge s^2+1$,
 the number of possible outputs is at most $(0.85173snL)^n$.
 Finally $n!\ge(n/e)^n$ and $2\cdot0.85173\exp(1+0.10250-1.99762)<0.696$.
+
+## Application to exceptional abc triples
+
+[CrossPacking.infinitely_many_exceptional](Abc.lean) gives infinitely many
+distinct positive integers $c$ with coprime positive $a,b$ satisfying
+
+$$
+a+b=c,\qquad
+c>\operatorname{rad}(abc)\exp\left(\kappa\frac{\sqrt{\log c}}{\log\log c}\right)
+$$
+
+for every $0<\kappa<4\sqrt{\exp(0.89510)/0.85172}=6.7807864\ldots$.
+The theorem `infinitely_many_exceptional_67807` specializes this to
+$6.7807$. Compare [Bright, Theorem 3.1](https://arxiv.org/pdf/2301.11056#page=8)
+with $6.56338$ and the [earlier logistic construction](../ExceptionalAbc/README.md)
+with $4\sqrt{e}=6.594885\ldots$.
+
+Use the [prime mass lemma](../ExceptionalAbc/PrimeMass.lean) at arbitrarily
+large $X$, with $n$ odd primes $p\le X$ and
+$G=\sum_p\log(X/p)>(1-\epsilon)X/\log X$. Put $s=X\exp(-0.89510)$.
+In [PrimeCodes](PrimeCodes.lean) color each word $x$ by its coordinate
+sum and $\prod_p p^{x_p}\bmod 2^m$, where
+$2\exp(n(\log X+1))\le 2^m\le4\exp(n(\log X+1))$.
+The code size divided by $\exp(0.10250 n)$ is at least
+$\exp(n(\log X+1.00002))$. The extra $0.00002 n$ covers the polynomial
+cost of recording the coordinate sum since $n\ge(1-\epsilon)X/(\log X)^2$.
+
+Thus a close pair has the same color. Its two one-sided distances are equal,
+each at most $0.85172sn$. Cancel the common factor of the two products
+and subtract the smaller from the larger. The difference is divisible by
+$2^m$, and [PrimePowers](../ExceptionalAbc/PrimePowers.lean) gives a primitive
+triple of logarithmic height $H=\log c$ with
+
+$$
+m\log2\le H\le B=0.85172\exp(-0.89510)Xn\log X,\qquad
+H-\log\operatorname{rad}(abc)\ge G+n.
+$$
+
+Now $\log B\ge (2-\epsilon)\log X$ for large $X$ and
+$(G+n)^2\ge4Gn$. Apply the monotonicity of $\sqrt H/\log H$ for
+$H\ge\exp 2$, as formalized in [Comparison](../ExceptionalAbc/Comparison.lean).
+The small slack $\epsilon$ can be chosen for each $\kappa$ in the stated range.
