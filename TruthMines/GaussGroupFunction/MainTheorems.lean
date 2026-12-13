@@ -29,11 +29,9 @@ sharp boundary witness families for the group-theoretical Gauss function
 * Universal centerless-spectrum lower bound `1 + k ≤ gaussFun G` and `3 ≤ gaussFun G` for
   every finite group containing an even-order non-abelian simple subgroup (in particular every
   even-order finite non-abelian simple group).
-* Intrinsic classification of finite `2`-groups with a cyclic subgroup of index `≤ 2`, and
-  complete Problem 7.2 (`gaussFun G < 3 ↔ IsBelowThreeGroup G`) and Conjecture 7.1 below `3`
-  classifications across all odd-Sylow-cyclic finite groups with a normal `2`-complement or a
-  cyclic-index-`≤ 2` Sylow `2`-subgroup, as well as all finite supersolvable groups with
-  abelian odd Sylow subgroups (and in particular cube-free odd order).
+* Complete Problem 7.2 (`gaussFun G < 3 ↔ IsBelowThreeGroup G`) and Conjecture 7.1 (`< 3`)
+  classifications across all finite supersolvable groups with abelian odd Sylow subgroups (and in
+  particular all finite supersolvable groups with cube-free odd part of `|G|`).
 * Sharp infinite witness families attaining `2`, `3 - 2 ^ (-k)`, `3`, and `7 / 2`.
 -/
 
@@ -256,66 +254,7 @@ theorem witness_vfour_semidirect_gaussFun_eq_seven_halves {k : ℕ} (hk : 1 ≤ 
     gaussFun (VFourSemidirectThreePow k) = 7 / 2 :=
   gaussFun_vfour_semidirect_three_pow hk
 
-/-! ### Intrinsic cyclic-index-`≤ 2` Sylow `2`-subgroup and supersolvable classifications -/
-
-/-- Intrinsic Burnside–Roquette classification of finite `2`-groups possessing a cyclic subgroup
-of index at most `2`. -/
-theorem twoGroup_cyclic_index_le_two_classification {P : Type*} [Group P] [Fintype P]
-    (hP : IsPGroup 2 P) :
-    (∃ A : Subgroup P, IsCyclic A ∧ A.index ≤ 2) ↔
-      IsCyclic P ∨
-      (∃ k ≥ 1, Nonempty (P ≃* Multiplicative (ZMod (2 ^ k)) × Multiplicative (ZMod 2))) ∨
-      (∃ n ≥ 4, Nonempty (P ≃* ModularPGroup 2 n)) ∨
-      (∃ n ≥ 3, Nonempty (P ≃* DihedralGroup (2 ^ (n - 1)))) ∨
-      (∃ n ≥ 3, Nonempty (P ≃* QuaternionGroup (2 ^ (n - 2)))) ∨
-      (∃ n ≥ 4, Nonempty (P ≃* SemidihedralGroup n)) :=
-  twoGroup_exists_cyclic_index_le_two_iff hP
-
-/-- Complete classification of `gaussFun G < 3` (Problem 7.2) for odd-Sylow-cyclic finite groups
-admitting a normal `2`-complement. -/
-theorem oddSylowCyclic_normalTwoComplement_gaussFun_lt_three_classification {G : Type*}
-    [Group G] [Fintype G]
-    (hOdd : ∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsCyclic Q)
-    (P : Sylow 2 G)
-    (hcomp : ∃ K : Subgroup G, K.Normal ∧ K.IsComplement' (P : Subgroup G) ∧ Odd (Nat.card K)) :
-    gaussFun G < 3 ↔ IsBelowThreeGroup G :=
-  oddSylowCyclic_normalTwoComplement_gaussFun_lt_three_iff hOdd P hcomp
-
-/-- Complete classification of `gaussFun G < 3` (Problem 7.2) for odd-Sylow-cyclic finite groups
-whose Sylow `2`-subgroup possesses a cyclic subgroup of index at most `2` (with no solvability,
-Feit–Thompson, or CFSG hypothesis). -/
-theorem oddSylowCyclic_cyclicIndexLeTwoSylowTwo_gaussFun_lt_three_classification {G : Type*}
-    [Group G] [Fintype G]
-    (hOdd : ∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsCyclic Q)
-    (P : Sylow 2 G)
-    (hP : ∃ A : Subgroup (P : Subgroup G), IsCyclic A ∧ A.index ≤ 2) :
-    gaussFun G < 3 ↔ IsBelowThreeGroup G :=
-  oddSylowCyclic_cyclicIndexLeTwoSylowTwo_gaussFun_lt_three_iff hOdd P hP
-
-/-- Unconditional structural characterization of `IsBelowThreeGroup G` across all finite groups
-via cyclic odd Sylow subgroups and cyclic-index-`≤ 2` Sylow `2`-subgroups. -/
-theorem oddSylowCyclic_and_cyclicIndexLeTwo_and_gaussFun_lt_three_characterization {G : Type*}
-    [Group G] [Fintype G] :
-    ((∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsCyclic Q) ∧
-      (∀ P : Sylow 2 G, ∃ A : Subgroup (P : Subgroup G), IsCyclic A ∧ A.index ≤ 2) ∧
-      gaussFun G < 3) ↔ IsBelowThreeGroup G :=
-  oddSylowCyclic_and_cyclicIndexLeTwo_and_gaussFun_lt_three_iff
-
-/-- General central-`Z_p × Z_p` embedding lower bound for arbitrary finite groups `C` (not
-necessarily `p`-groups or solvable). -/
-theorem central_elemAb_two_noncyclicGaussSum_ge_any {C : Type*} [Group C] [Fintype C]
-    {p : ℕ} (hp : p.Prime) (E : Subgroup C) [Fintype E]
-    (hE_cent : E ≤ Subgroup.center C)
-    (hE_iso : Nonempty (E ≃* Multiplicative (ZMod p) × Multiplicative (ZMod p))) :
-    (p - 1) ^ 2 * (p + 1) * Fintype.card C ≤ p * noncyclicGaussSum C :=
-  noncyclicGaussSum_ge_of_central_elemAb_two_any hp E hE_cent hE_iso
-
-/-- Zappa's largest-prime normal Sylow theorem for finite supersolvable groups. -/
-theorem supersolvable_max_prime_normal_sylow {G : Type*} [Group G] [Fintype G]
-    (hG : IsSupersolvable G) {p : ℕ} [Fact p.Prime]
-    (hmax : ∀ q : ℕ, q.Prime → q ∣ Fintype.card G → q ≤ p)
-    (P : Sylow p G) : (P : Subgroup G).Normal :=
-  normal_sylow_of_max_prime_of_isSupersolvable hG hmax P
+/-! ### Finite supersolvable groups with abelian odd Sylow subgroups -/
 
 /-- Complete classification of `gaussFun G < 3` (Problem 7.2) for finite supersolvable groups
 with abelian odd Sylow subgroups. -/
@@ -325,8 +264,11 @@ theorem supersolvable_abelianOddSylow_gaussFun_lt_three_classification {G : Type
     gaussFun G < 3 ↔ IsBelowThreeGroup G :=
   supersolvable_abelianOddSylow_gaussFun_lt_three_iff hG hAb
 
-/-- Exact value set `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` (Conjecture 7.1 below `3`) for
-finite supersolvable groups with abelian odd Sylow subgroups. -/
+/-- Value-set inclusion into `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` below `3` (Conjecture 7.1 below `3`)
+for finite supersolvable groups with abelian odd Sylow subgroups; reverse attainment of every value
+in `{1, 2} ∪ {3 - 2 ^ (-k) | k ≥ 1}` within this class follows by combining
+`supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_characterization` with `Z_1`,
+`witness_gaussFun_eq_two`, and `witness_abelian_gaussFun_eq_three_sub_inv_two_pow`. -/
 theorem supersolvable_abelianOddSylow_gaussFun_values_below_three {G : Type*}
     [Group G] [Fintype G] (hG : IsSupersolvable G)
     (hAb : ∀ (p : ℕ) [Fact p.Prime], Odd p → ∀ Q : Sylow p G, IsMulCommutative Q)
@@ -344,7 +286,8 @@ theorem supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_characterization
   supersolvable_and_abelianOddSylow_and_gaussFun_lt_three_iff
 
 /-- Complete classification of `gaussFun G < 3` (Problem 7.2) for finite supersolvable groups
-with cube-free odd order (`p ^ 3 ∤ |G|` for all odd primes `p`). -/
+whose odd part of `|G|` is cube-free (`p ^ 3 ∤ |G|` for all odd primes `p`, with `2`-power factors
+unrestricted). -/
 theorem supersolvable_cubeFreeOdd_gaussFun_lt_three_classification {G : Type*}
     [Group G] [Fintype G] (hG : IsSupersolvable G)
     (hCubeFree : ∀ p : ℕ, p.Prime → Odd p → ¬ p ^ 3 ∣ Fintype.card G) :
