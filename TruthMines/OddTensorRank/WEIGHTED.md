@@ -51,7 +51,7 @@ $$
 $$
 
 The upper estimates are machine-checked here. The optimality argument
-uses the published lower estimate as an external result. The exact
+uses Zhou’s lower estimate as an external result. The exact
 leading constant and the exact value in order three remain open here.
 
 ## Proof
