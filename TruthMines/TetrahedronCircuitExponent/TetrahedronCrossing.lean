@@ -9,12 +9,13 @@ This module proves that over **every** field `K`, for every integer `n ≥ 1`, t
 tetrahedron graph tensor `GT_n(K₄)` (`tetrahedronTensor K n`) has asymptotic division-free
 arithmetic circuit size at most
 `n ^ (3 / 2 - √2 + (3 / 2) * √(1 + 4 * √2))`,
-and hence for every base `n ≥ 2` its circuit exponent `Γ^C_K(K₄)` satisfies
+and hence uniformly for every integer base `n ≥ 2` its base-`n` circuit exponent satisfies
 `tetrahedronCircuitExponent K n ≤ 3 / 2 - √2 + (3 / 2) * √(1 + 4 * √2) ≈ 3.9559184846`.
 
 This improves the best known upper bound `4 - 23 / 120000 ≈ 3.99980833` of Wang, Cao, Li, and Gao
 (`arXiv:2611.37796v1`, Nov 27, 2026, Proposition 38 & §9.2) and Huanyi Zhou (`arXiv:2611.38525v3`,
-Dec 7, 2026, eq. (39) & Table 4), enlarging the saving below `4` more than `230×`.
+Dec 7, 2026, eq. (39) & Table 4), enlarging the saving below `4` from `23 / 120000 ≈ 0.00019167`
+to `≈ 0.04408152` (nearly `230×`, `≈ 229.99×`).
 -/
 
 set_option autoImplicit false
@@ -42,7 +43,7 @@ on the unit-tetrahedron division-free arithmetic circuit exponent. -/
 noncomputable def tetrahedronExponentBound : ℝ :=
   3 / 2 - Real.sqrt 2 + 3 / 2 * Real.sqrt (1 + 4 * Real.sqrt 2)
 
-/-- Division-free arithmetic circuit exponent `Γ^C_K(K₄)` at scale `n ≥ 2`:
+/-- Base-`n` division-free arithmetic circuit exponent of `GT_n(K₄)` (`n ≥ 2`):
 `log_n (asymptoticCircuitSize (tetrahedronTensor K n))`. -/
 noncomputable def tetrahedronCircuitExponent (K : Type) [CommRing K] (n : ℕ) : ℝ :=
   Real.logb n (asymptoticCircuitSize (tetrahedronTensor K n))
@@ -1818,8 +1819,8 @@ theorem tetrahedron_asymptoticCircuitSize_le (K : Type) [Field K] {n : ℕ} (hn 
   exact tetrahedron_asymptoticCircuitSize_le_rational K hn hc_pos hcd
 
 /-- **Unit-Tetrahedron Division-Free Arithmetic Circuit Exponent Bound**:
-Over every field `K` and for every base `n ≥ 2`,
-`Γ^C_K(K₄) = tetrahedronCircuitExponent K n ≤ 3 / 2 - √2 + (3 / 2) * √(1 + 4 * √2) ≈ 3.9559184846`. -/
+Over every field `K` and uniformly for every integer base `n ≥ 2`,
+`tetrahedronCircuitExponent K n ≤ 3 / 2 - √2 + (3 / 2) * √(1 + 4 * √2) ≈ 3.9559184846`. -/
 theorem tetrahedronCircuitExponent_le (K : Type) [Field K] {n : ℕ} (hn : 2 ≤ n) :
     tetrahedronCircuitExponent K n ≤ tetrahedronExponentBound := by
   unfold tetrahedronCircuitExponent

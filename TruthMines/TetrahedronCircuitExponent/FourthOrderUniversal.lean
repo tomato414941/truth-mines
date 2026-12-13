@@ -12,9 +12,9 @@ and hence for every base `n ≥ 2` its base-`n` asymptotic circuit exponent sati
 `Real.logb n (asymptoticCircuitSize T) ≤ 3 / 4 - √2 / 2 + (3 / 4) * √(1 + 4 * √2) ≈ 1.9779592423`.
 
 This improves Huanyi Zhou's December 7, 2026 upper bound `γ₄(K) ≤ 2 - 23 / 240000 ≈ 1.99990417`
-(`arXiv:2611.38525v3`, Abstract, §1.6, eq. (39), Table 5, & §8.1 Problem 8.4), enlarging the
-saving below Khoruzhii's fourth-order asymptotic tensor rank barrier `σ₄(K) = 2` by more than
-`230×`.
+(`arXiv:2611.38525v3`, Abstract, §1.6, eq. (39), & Table 5), enlarging the saving below
+Khoruzhii's fourth-order asymptotic tensor rank barrier `σ₄(K) = 2` from
+`23 / 240000 ≈ 0.00009583` to `≈ 0.02204076` (nearly `230×`, `≈ 229.99×`).
 -/
 
 set_option autoImplicit false
