@@ -2,6 +2,7 @@ module
 
 public import TruthMines.ZetaMultiplicity.InvolutionOrbit
 import all TruthMines.ZetaMultiplicity.StronglyReal
+import all TruthMines.ZetaMultiplicity.SplitTorus
 
 /-!
 # Involution count from the stabilizer of one point
@@ -19,6 +20,25 @@ open Subgroup Finset
 namespace TruthMines.ZetaMultiplicity.Split
 
 open TruthMines.ZetaMultiplicity.Odd
+
+private theorem cent_translation {F : Type} [Field F] [CharP F 2] {g : SL(2,F)} (hc : Commute (upper 1 1) g) :
+    g = upper 1 (g.val 0 1) := by
+  have hh (i : Fin 2) := congrArg (fun z : SL(2,F) => z.val 0 i) hc.eq
+  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] at hh
+  have h₀ : g.val 1 0 = 0 := by simpa [upper] using hh 0
+  have h₁ : g.val 1 1 = g.val 0 0 := by
+    have he := hh 1
+    simp [upper] at he
+    rw [add_comm (g.val 0 0)] at he
+    exact add_left_cancel he
+  have he := Odd.det_entries g
+  rw [h₀,mul_zero,sub_zero,h₁,← sq] at he
+  have ha : g.val 0 0 = 1 :=
+    (eq_or_eq_neg_of_sq_eq_sq _ (1:F) (by simpa using he)).elim id
+      (fun h => h.trans (CharTwo.neg_eq _))
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [upper, h₀, h₁, ha]
 
 variable {F : Type} [Field F] [Fintype F] [CharP F 2]
     {H : Subgroup SL(2,F)} {g x : SL(2,F)}

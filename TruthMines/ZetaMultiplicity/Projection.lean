@@ -3,7 +3,7 @@ module
 public import TruthMines.ZetaMultiplicity.Klein
 import Mathlib.GroupTheory.Index
 
-/-! # Orders of the images of subgroups in the projective special linear group -/
+/-! # The projective quotient on subgroups containing both signs -/
 
 @[expose] public noncomputable section
 
@@ -27,18 +27,6 @@ theorem proj_ker {x : SL(2, F)} : x ∈ (proj F).ker ↔ x = 1 ∨ x = -1 := by
   · rintro (rfl | rfl)
     · exact (proj F).ker.one_mem
     · exact proj_neg_one
-
-theorem proj_card (H : Subgroup SL(2,F)) (hn : -1 ∉ H) :
-    Nat.card (H.map (proj F)) = Nat.card H := by
-  have he := Subgroup.card_ker_mul_card_of_surjective ((proj F).subgroupMap_surjective H)
-  have hd : Disjoint (proj F).ker H := by
-    rw [disjoint_iff, eq_bot_iff]
-    intro x h
-    rcases proj_ker.mp h.1 with h1 | h1
-    · exact h1
-    · exact (hn (h1 ▸ h.2)).elim
-  rwa [Subgroup.ker_subgroupMap, Subgroup.subgroupOf_eq_bot.mpr hd,
-    Subgroup.card_bot, one_mul] at he
 
 theorem proj_card_double (hq : (-1 : F) ≠ 1)
     (H : Subgroup SL(2,F)) (hn : -1 ∈ H) :

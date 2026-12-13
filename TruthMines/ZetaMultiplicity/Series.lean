@@ -58,7 +58,6 @@ private theorem series_limit : Tendsto (fun x : ℝ => log ‖dedekindZeta K x�
     exact div_le_div_of_nonneg_right (Real.log_le_log (zero_lt_one.trans_le (lower K hg))
       (majorize K (by norm_num) (by simpa using hx.le))) (scale_pos hg).le
 
-
 theorem completed_majorant {s : ℂ} (hs : 1 < s.re) :
     ‖completedZeta K s‖ ≤ ‖completedZeta K s.re‖ := by
   let := Thesis.assemblyStepLTheory.{0}

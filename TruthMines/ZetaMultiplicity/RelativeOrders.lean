@@ -84,11 +84,6 @@ private theorem char_nonneg (χ : GalChar K) {s : ℂ} (hs : s ≠ 1) :
   rw [← WithTop.coe_nonneg, ← ordL_eq, Euler.complex_char _ χ.match_hecke]
   exact (χ.hecke.L_analyticAt ∅ (fun _ => hs)).meromorphicOrderAt_nonneg
 
-theorem order_nonneg (K : IntermediateField ℚ ℂ) [NumberField K] {s : ℂ} (hs : s ≠ 1) :
-    0 ≤ zetaOrder K s := by
-  rw [← ord_one K]
-  exact char_nonneg _ hs
-
 theorem quadratic (e : K ≤ L) (h : (GKrel K L).index = 2) {s : ℂ} (hs : s ≠ 1) :
     zetaOrder K s ≤ zetaOrder L s := by
   let χ : Bool → GalChar K := fun b => if b then sign h else 1

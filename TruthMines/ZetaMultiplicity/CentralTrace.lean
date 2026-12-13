@@ -1,9 +1,9 @@
 module
 
-public import TruthMines.ZetaMultiplicity.TraceExtraction
+public import TruthMines.ZetaMultiplicity.OddOrder
 public import TruthMines.ZetaMultiplicity.Gelfand
 import all TruthMines.ZetaMultiplicity.StronglyReal
-import all TruthMines.ZetaMultiplicity.TraceExtraction
+import all TruthMines.ZetaMultiplicity.OddOrder
 import Mathlib.LinearAlgebra.Matrix.CharP
 
 /-!

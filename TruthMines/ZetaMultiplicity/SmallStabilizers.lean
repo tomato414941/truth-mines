@@ -1,29 +1,45 @@
 module
 
-public import TruthMines.ZetaMultiplicity.SubfieldMaximal
-public import TruthMines.ZetaMultiplicity.EvenConstituent
-import Mathlib.FieldTheory.Finiteness
+public import TruthMines.ZetaMultiplicity.InvolutionModel
+public import TruthMines.ZetaMultiplicity.EvenFrobenius
+public import TruthMines.ZetaMultiplicity.RankTwo
 import Mathlib.Tactic.FieldSimp
 
-/-!
-# High multiplicities in primitive subfield actions
-
-Let the fields of constants have sizes a and q, with q a power of
-a of odd prime exponent. The stabilizer has order h = a³−a. Orders
-at least 1 + floor((q−1)/h) account for a positive fraction of the
-zeros of the corresponding nonnormal fixed field. The permutation
-character contains a constituent at least that many times.
--/
+/-! # The normalized multiplicity bound in characteristic two -/
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin Filter
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity.Split
 
 variable {F M : Type} [Field F] [Fintype F] [CharP F 2] [Field M] [NumberField M]
-    {H : Subgroup SL(2,F)} {n : ℕ}
+
+section
+variable (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
+
+omit [CharP F 2] in
+private theorem normalized (n : ℕ) :
+    (n : ℝ) * ((1 - 1 / (Nat.card (Odd.translations F) : ℝ)) / Nat.card (torus F)) +
+      1 / Nat.card SL(2,F) =
+      (n : ℝ) / Fintype.card F + 1 / Nat.card SL(2,F) := by
+  rw [card_torus, Odd.card_translations, card_field F]
+  have hu : (0 : ℝ) < Fintype.card Fˣ := by exact_mod_cast Fintype.card_pos
+  push_cast
+  field_simp
+  ring
+
+include hρ
+
+theorem fixed_certificate (H : Subgroup SL(2,F)) (n : ℕ) :
+    1 - Nat.card H * ((n : ℝ) / Fintype.card F + 1 / Nat.card SL(2,F)) ≤
+      certifiedDensity (subfield ρ H) (n+1) := by
+  rw [← normalized]
+  exact involutions.fixed_loss frobenius ρ hρ H n
+
+end
+
+variable {H : Subgroup SL(2,F)} {n : ℕ}
 
 omit [CharP F 2] in
 theorem fixed_gap (hn : 0 < n) (h : n * Nat.card H < Fintype.card F) :
@@ -66,39 +82,5 @@ theorem fixed_positive_certificate (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Functio
     (hn : 0 < n) (h : n * Nat.card H < Fintype.card F) :
     0 < certifiedDensity (subfield ρ H) (n+1) :=
   (fixed_positive hn h).trans_le (fixed_certificate ρ hρ H n)
-
-variable (k F : Type) [Field k] [Fintype k] [Field F] [Fintype F]
-    [CharP F 2] [Algebra k F]
-
-omit [CharP F 2] in
-theorem subfield_small (hd : 3 ≤ Module.finrank k F) :
-    Nat.card (subfieldGroup k F) < Fintype.card F := by
-  have he : Fintype.card F = Fintype.card k ^ Module.finrank k F := Module.card_eq_pow_finrank
-  rw [card_subfieldGroup, he]
-  apply lt_of_lt_of_le _ (Nat.pow_le_pow_right Fintype.card_pos hd)
-  rw [card_field k, Nat.add_sub_cancel]
-  have hp := Fintype.card_pos (α := kˣ)
-  nlinarith
-
-omit [CharP F 2] in
-theorem threshold_range (hd : 3 ≤ Module.finrank k F) :
-    let h := Nat.card (subfieldGroup k F)
-    let n := (Fintype.card F-1)/h
-    0 < n ∧ n*h < Fintype.card F := by
-  have hs := subfield_small k F hd
-  exact ⟨Nat.div_pos (by omega) Nat.card_pos, lt_of_le_of_lt (Nat.div_mul_le_self ..) (by omega)⟩
-
-theorem subfield_density (hd : 3 ≤ Module.finrank k F)
-    (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ) :
-    0 < liminf (proportion (subfield ρ (subfieldGroup k F))
-      ((Fintype.card F-1) / Nat.card (subfieldGroup k F) + 1)) atTop :=
-  (fixed_positive_certificate ρ hρ (threshold_range k F hd).1
-    (threshold_range k F hd).2).trans_le (certified_le _ _)
-
-theorem subfield_repeated [TopologicalSpace SL(2,F)] [DiscreteTopology SL(2,F)]
-    (hd : 3 ≤ Module.finrank k F) :
-    ∃ i : Irr ℂ SL(2,F), (Fintype.card F-1) / Nat.card (subfieldGroup k F) + 1 ≤
-      (cosetRep (subfieldGroup k F)).mult i :=
-  repeated_fixed _ (fixed_gap (threshold_range k F hd).1 (threshold_range k F hd).2)
 
 end TruthMines.ZetaMultiplicity.Split

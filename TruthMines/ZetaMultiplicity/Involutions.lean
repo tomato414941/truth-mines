@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.ReflectionCoset
-public import TruthMines.ZetaMultiplicity.MappedCosets
+public import TruthMines.ZetaMultiplicity.Cosets
 import Mathlib.Algebra.Group.Semiconj.Basic
 import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 

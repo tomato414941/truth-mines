@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.ConjugateSums
-public import TruthMines.ZetaMultiplicity.OddSubgroups
+public import TruthMines.ZetaMultiplicity.CentralSize
 
 /-!
 # Centralizers of semisimple elements in subgroups of SL₂

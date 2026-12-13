@@ -24,11 +24,6 @@ def site (a t : ℝ) : ℂ := ↑(a + 1/2) + ↑t * I
 @[simp] theorem site_re (a t : ℝ) : (site a t).re = a + 1/2 := by simp [site]
 @[simp] theorem site_im (a t : ℝ) : (site a t).im = t := by simp [site]
 
-theorem site_one (t : ℝ) : site 1 t = linePoint t := by
-  unfold site linePoint
-  push_cast
-  ring
-
 theorem site_add (a t : ℝ) : site (a+2) t = site a t + 2 := by
   unfold site
   push_cast

@@ -4,7 +4,7 @@ public import TruthMines.ZetaMultiplicity.Projection
 public import TruthMines.ZetaMultiplicity.SplitTorus
 import all TruthMines.ZetaMultiplicity.SplitTorus
 
-/-! # The translation, Borel, split torus and dihedral subgroups of PSL₂ -/
+/-! # Translations and the split torus in the projective special linear group -/
 
 @[expose] public noncomputable section
 
@@ -49,33 +49,12 @@ variable (F) in
 def U := (translations F).map (proj F)
 
 variable (F) in
-def B := (borel F).map (proj F)
-
-variable (F) in
 def T := (torus F).map (proj F)
-
-variable (F) in
-def D := (dihedral F).map (proj F)
 
 variable [Fintype F]
 
 theorem card_translations (F : Type*) [Field F] [Fintype F] :
     Nat.card (translations F) = Fintype.card F := by
   rw [← Nat.card_congr translationsEquiv, Nat.card_eq_fintype_card]
-
-theorem card_U (hq : Fintype.card F % 4 = 3) : Nat.card (U F) = Fintype.card F := by
-  unfold U
-  rw [proj_card, card_translations]
-  rintro ⟨b, hb⟩
-  have he := (upper_inj (hb.trans upper_neg_one.symm)).1
-  exact signs_ne hq (congrArg Units.val he.symm)
-
-theorem card_B (hq : Fintype.card F % 4 = 3) :
-    2 * Nat.card (B F) = Fintype.card Fˣ * Fintype.card F :=
-  (proj_card_double (signs_ne hq) (borel F) ⟨-1, 0, upper_neg_one⟩).trans (card_borel F)
-
-theorem card_D (hq : Fintype.card F % 4 = 3) : Nat.card (D F) = Fintype.card Fˣ := by
-  apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 2)
-  exact (proj_card_double (signs_ne hq) (dihedral F) (.inl ⟨-1, upper_neg_one⟩)).trans (card_dihedral F)
 
 end TruthMines.ZetaMultiplicity.Odd

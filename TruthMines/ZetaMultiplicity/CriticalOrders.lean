@@ -34,12 +34,6 @@ theorem onLine : OnLine := by
   have hn : z ≠ 1 := by rintro rfl; norm_num at hu
   exact hz ((ite_eq_left (And.intro hl hu)).trans ((order_zero_iff K hn).mpr he))
 
-/-- The order-square sum grows at most on the scale of the zero count. -/
-theorem order_squares :
-    ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop,
-      ∑ z ∈ zerosUpTo K T, (multiplicity K z : ℝ)^2 ≤ B * (T * log T) :=
-  multiplicity_second_moment K (onLine K)
-
 /-- A zero on the critical line with analytic order at least n. -/
 def CriticalZero (Z : ℂ → ℂ) (n : ℕ) (z : ℂ) : Prop :=
   z.re = 1/2 ∧ Z z = 0 ∧ ((n : ℤ) : WithTop ℤ) ≤ meromorphicOrderAt Z z

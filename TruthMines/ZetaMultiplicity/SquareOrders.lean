@@ -2,8 +2,8 @@ module
 
 public import TruthMines.ZetaMultiplicity.NonsplitFrame
 public import TruthMines.ZetaMultiplicity.Certified
-import TruthMines.ZetaMultiplicity.MassAlgebra
-import TruthMines.ZetaMultiplicity.InvolutionDensity
+import TruthMines.ZetaMultiplicity.Counting
+import TruthMines.ZetaMultiplicity.InvolutionOrders
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith

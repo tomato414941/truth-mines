@@ -83,4 +83,9 @@ theorem fixed_comap (π : Γ →* G) (hπ : Function.Surjective π) (x : Γ) (H 
   change (π (x*g) : G ⧸ H) = (π g : G ⧸ H) ↔ (π x * π g : G ⧸ H) = (π g : G ⧸ H)
   rw [map_mul]
 
+theorem transporters_one [Finite G] (x : G) : transporters x 1 = fixed x ⊥ := by
+  have h : ((default : (⊥ : Subgroup G)) : G) = 1 :=
+    (default : (⊥ : Subgroup G)).property
+  simpa [h] using sum_transporters x ⊥
+
 end TruthMines.ZetaMultiplicity

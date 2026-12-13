@@ -54,17 +54,17 @@ under the [Apache License 2.0](LICENSE-APACHE). The revision and license
 are identified in each adapted source file.
 
 These files include the arithmetic of local and global fields, Tate's
-thesis, the prime ideal theorem, class field theory, Artin formalism
-and the comparison between the Dedekind zeta function and finite-order
-L-functions. The arithmetic modules share the place and height library
-described above. Module paths and namespaces follow the subject tree in
-Truth Mines. Adaptations for Lean and Mathlib 4.35.0 include targeted
-imports, changes to valuation
-and topology proofs, and grouping interface definitions with their
-proofs. In particular the definitions concerning odd characters, upper
-norm bounds, reflection symmetry and L-function nonvanishing are now
-in `Arith/Artin/Galois`, `Arith/CFT/NormCharacter`, `Zeta/Uniqueness` and
-`LFunction/Orders`, respectively.
+thesis, the prime ideal theorem, class field theory, Artin formalism and
+the critical line for Dedekind zeta functions. The arithmetic modules
+share the place and height library described above. Module paths and
+namespaces follow the subject tree in Truth Mines. Adaptations for Lean
+and Mathlib 4.35.0 include targeted imports, changes to valuation and
+topology proofs, and grouping interface definitions with their proofs.
+The definitions concerning odd characters, upper norm bounds and
+reflection symmetry are now in `Arith/Artin/Galois`,
+`Arith/CFT/NormCharacter` and `Zeta/Uniqueness`, respectively. `Main`
+and `FormalConjectures` retain the Dedekind zeta statements, including
+the existence and uniqueness of the continuation off the pole.
 
 The critical-line proof includes the tensor and price estimates,
 prime labels, clocks, resonance, activation and reflection arguments

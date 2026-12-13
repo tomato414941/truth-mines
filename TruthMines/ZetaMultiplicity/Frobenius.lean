@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ZetaMultiplicity.MappedCosets
+public import TruthMines.ZetaMultiplicity.Cosets
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.GroupTheory.FixedPointFree
 import Mathlib.Tactic.Group

@@ -4,14 +4,7 @@ public import TruthMines.ZetaMultiplicity.Frobenius
 public import TruthMines.ZetaMultiplicity.ProjectiveSubgroups
 import all TruthMines.ZetaMultiplicity.SplitTorus
 
-/-!
-# A permutation identity for every subgroup of the split torus
-
-Adjoin translations to a subgroup C of the projective diagonal group.
-In each nonidentity coset of the translations every element is conjugate
-to its diagonal part. The identity coset gives the entire correction,
-independently of C.
--/
+/-! # The projective torus acts freely on nontrivial translations -/
 
 @[expose] public noncomputable section
 
@@ -80,8 +73,6 @@ def trEquiv (F : Type*) [Field F] : F ≃ U F :=
     · rintro ⟨_, _, ⟨x, rfl⟩, rfl⟩
       exact ⟨x, rfl⟩)
 
-def affine (C : Subgroup PSL(2,F)) : Subgroup PSL(2,F) := C ⊔ U F
-
 theorem diag_conjugate (a : Fˣ) (x : F) :
     diagHom F a * tr x * (diagHom F a)⁻¹ = tr ((a : F)^2 * x) := by
   change proj F (upper a 0) * proj F (upper 1 x) * (proj F (upper a 0))⁻¹ = _
@@ -125,11 +116,5 @@ variable [Fintype F]
 theorem card_translations_image (F : Type*) [Field F] [Fintype F] :
     Nat.card (U F) = Fintype.card F :=
   (Nat.card_congr (trEquiv F).symm).trans Nat.card_eq_fintype_card
-
-include hc in
-theorem affine_relation (x : PSL(2,F)) :
-    Nat.card C * fixed x C + fixed x (U F) =
-      1 * fixed x ⊥ + Nat.card C * fixed x (affine C) := by
-  exact (affine_pair hc).relation x
 
 end TruthMines.ZetaMultiplicity.Odd

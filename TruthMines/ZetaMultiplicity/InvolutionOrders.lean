@@ -2,18 +2,11 @@ module
 
 public import TruthMines.ZetaMultiplicity.Involutions
 public import TruthMines.ZetaMultiplicity.Rigidity
-public import TruthMines.ZetaMultiplicity.RefinedOrders
-public import TruthMines.ZetaMultiplicity.FrobeniusDensity
+public import TruthMines.ZetaMultiplicity.QuadraticOrders
+public import TruthMines.ZetaMultiplicity.FrobeniusOrders
 import Mathlib.Tactic.LinearCombination
 
-/-!
-# Low-order zeros in strongly real groups
-
-For a single conjugacy class of involutions, equality of upper and
-lower orders at the elementary abelian subgroup extends to every
-fixed field. A Frobenius complement supplies a uniform threshold
-up to which equality is automatic.
--/
+/-! # Propagating equality of orders via involutions -/
 
 @[expose] public noncomputable section
 
@@ -51,14 +44,22 @@ theorem propagate {s : ℂ} (ha : multiplicity (subfield ρ U) s = multiplicity 
     simpa only [Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one, one_mul, ha] using ht
   · simp [multiplicity, hs]
 
-theorem low_order (hc : FrobeniusPair C U) {s : ℂ}
-    (hm : multiplicity (subfield ρ ⊥) s < Nat.card C) (H : Subgroup G) :
-    multiplicity (subfield ρ H) s = multiplicity (subfield ρ ⊥) s := by
-  apply h.propagate ρ hρ _ H
-  apply (fixed_le_top ρ hρ U s).antisymm
-  by_contra! hlt
-  have hd := Int.le_of_dvd (sub_pos.mpr hlt) (hc.divides ρ hρ s)
-  have := multiplicity_nonneg (subfield ρ U) s
-  omega
-
 end TruthMines.ZetaMultiplicity.Involutions
+
+namespace TruthMines.ZetaMultiplicity
+
+variable {G M : Type} [Group G] [Finite G] [Field M] [NumberField M]
+    (ρ : G →* Gal(M/ℚ))
+
+omit [Finite G] in
+theorem subfield_bot_order : zetaOrder (subfield ρ ⊥) = zetaOrder M := by
+  apply zetaOrder_congr
+  rw [subfield, Subgroup.map_bot, IntermediateField.fixedField_bot]
+  exact (IntermediateField.topEquiv : (⊤ : IntermediateField ℚ M) ≃ₐ[ℚ] M).toRingEquiv
+
+omit [Finite G] in
+theorem subfield_bot_multiplicity : multiplicity (subfield ρ ⊥) = multiplicity M := by
+  unfold multiplicity
+  rw [subfield_bot_order]
+
+end TruthMines.ZetaMultiplicity

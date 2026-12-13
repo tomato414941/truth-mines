@@ -41,8 +41,6 @@ variable {N : ℕ} {T t u : ℝ}
 theorem Resolution.mesh_one (h : Resolution N T) : 1 ≤ mesh N :=
   le_trans (by norm_num) (mesh_le h.pos)
 
-theorem Resolution.log_pos (h : Resolution N T) : 0 < log T := (mesh_pos h.pos).trans_le h.lo
-
 theorem Resolution.span_le (h : Resolution N T) :
     (span N T : ℝ) ≤ 3 * T * mesh N := by
   have hp := mesh_pos h.pos

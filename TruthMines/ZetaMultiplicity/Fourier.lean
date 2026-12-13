@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ZetaMultiplicity.ArtinOrder
+public import TruthMines.ZetaMultiplicity.ArtinPairing
 import all TruthMines.ZetaMultiplicity.RelativeOrders
 
 /-!
@@ -26,10 +26,6 @@ def coeff [Fintype H] (v : H → qbar) (χ : H →* qbar) : qbar :=
 def Positive (v : G → qbar) : Prop :=
   ∀ {H : Type} [Group H] [Fintype H] (i : H →* G), Function.Injective i →
     ∀ χ : H →* qbar, ∃ n : ℕ, coeff (v ∘ i) χ = n
-
-theorem Positive.comp {v : G → qbar} (hv : Positive v)
-    (i : H →* G) (hi : Function.Injective i) : Positive (v ∘ i) :=
-  fun j hj => hv (i.comp j) (hi.comp hj)
 
 variable {E L : IntermediateField ℚ ℂ} [NumberField E] [NumberField L]
 

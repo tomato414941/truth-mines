@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.ZetaMultiplicity.LargeSubgroups
+public import TruthMines.ZetaMultiplicity.EvenFrobenius
+public import TruthMines.ZetaMultiplicity.CentralSize
+public import TruthMines.ZetaMultiplicity.ReflectionCoset
 import all TruthMines.ZetaMultiplicity.SplitTorus
 import all TruthMines.ZetaMultiplicity.StronglyReal
 import Mathlib.Tactic.LinearCombination

@@ -110,6 +110,10 @@ namespace HasMass
 
 variable {m a : ℂ → ℤ} {w v : ℝ}
 
+theorem add (hm : HasMass m w) (ha : HasMass a v) :
+    HasMass (fun z => m z + a z) (w+v) := by
+  simpa using hm.sub (zero.sub ha)
+
 theorem count (hm : HasMass m w) : GlobalCount m w := by
   induction hm with
   | zeta K => exact GlobalCount.zeta K

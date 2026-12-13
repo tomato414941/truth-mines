@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.AbelianOrders
-public import TruthMines.ZetaMultiplicity.FrobeniusDensity
+public import TruthMines.ZetaMultiplicity.FrobeniusOrders
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.Group
 

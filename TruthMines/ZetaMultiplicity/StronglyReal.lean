@@ -2,7 +2,7 @@ module
 
 public import TruthMines.ZetaMultiplicity.Involutions
 public import TruthMines.ZetaMultiplicity.Affine
-import all TruthMines.ZetaMultiplicity.Unipotent
+public import TruthMines.ZetaMultiplicity.Unipotent
 import all TruthMines.ZetaMultiplicity.SplitTorus
 
 /-!

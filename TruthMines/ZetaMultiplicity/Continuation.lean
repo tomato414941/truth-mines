@@ -44,16 +44,4 @@ theorem order_zero_iff {s : ℂ} (h : s ≠ 1) : zetaOrder M s = 0 ↔ zeta M s 
   rw [← (zeta_analytic M h).meromorphicNFAt.meromorphicOrderAt_eq_zero_iff, zeta_order,
     WithTop.coe_eq_zero]
 
-/-- Every meromorphic continuation has exactly these orders. -/
-theorem order_unique {Z : ℂ → ℂ} (h : MeromorphicOn Z univ)
-    (he : ∀ s : ℂ, 1 < s.re → Z s = dedekindZeta M s) (s : ℂ) :
-    meromorphicOrderAt Z s = (zetaOrder M s : WithTop ℤ) := by
-  let := Thesis.assemblyStepLTheory.{0}
-  rw [← zeta_order]
-  apply meromorphicOrderAt_congr
-  refine Thesis.mero_eq (x := 2) h ((1 : Hecke M).L_meromorphicOn ∅) ?_ s
-  apply EventuallyEq.filter_mono _ nhdsWithin_le_nhds
-  filter_upwards [eventually_one_lt_re] with t ht
-  exact (he t ht).trans (zeta_eq M ht).symm
-
 end TruthMines.ZetaMultiplicity

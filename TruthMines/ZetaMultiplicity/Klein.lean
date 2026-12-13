@@ -1,17 +1,12 @@
 module
 
+public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import Mathlib.Tactic.LinearCombination
 public import TruthMines.ZetaMultiplicity.Cosets
-public import TruthMines.ZetaMultiplicity.TraceZero
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
-/-!
-# An involution class in the projective special linear group
-
-The projective images of three trace-zero matrices form the three
-nonidentity elements of a Klein four subgroup. This gives an integral
-relation between the regular permutation character and the conjugacy
-class of an involution.
--/
+/-! # A character identity for a four group and the projective Weyl involution -/
 
 @[expose] public noncomputable section
 
@@ -83,6 +78,12 @@ theorem four_group {x y : G} (hx : x ≠ 1) (hs : x * x = 1)
 
 variable {F : Type*} [Field F]
 
+def form (a b c : F) (h : a^2 + b*c = -1) : SL(2, F) :=
+  ⟨!![a,b;c,-a], by simp only [det_fin_two_of]; linear_combination -h⟩
+
+variable (F) in
+def J : SL(2, F) := form 0 1 (-1) (by simp)
+
 variable (F) in
 def proj : SL(2, F) →* PSL(2, F) := QuotientGroup.mk' _
 
@@ -107,22 +108,5 @@ theorem proj_J_mul : proj F (J F) * proj F (J F) = 1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [J, form]
   rw [← map_mul, hs, proj_neg_one]
-
-theorem klein [Fintype F] (hq : Fintype.card F % 4 = 3) :
-    ∃ V : Subgroup PSL(2, F), ∀ g : PSL(2, F),
-      transporters g 1 + 3 * transporters g (proj F (J F)) = 4 * fixed g V := by
-  obtain ⟨a, b, hab⟩ := squares hq (-1)
-  have he : a^2 + b*b = -1 := by rwa [← sq]
-  have hw : b^2 + (-a)*(-a) = -1 := by rw [neg_mul_neg, ← sq, add_comm, hab]
-  have hh : J F * form a b b he = form b (-a) (-a) hw := by
-    apply Subtype.ext
-    change (J F).val * (form a b b he).val = (form b (-a) (-a) hw).val
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [J, form]
-  obtain ⟨V, _, _, hV⟩ := four_group proj_J_ne_one proj_J_mul
-    ((proj F).map_isConj (form_conj hq he)) (by
-      rw [← map_mul, hh]
-      exact (proj F).map_isConj (form_conj hq hw))
-  exact ⟨V, hV⟩
 
 end TruthMines.ZetaMultiplicity.Odd

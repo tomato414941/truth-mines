@@ -2,7 +2,7 @@ module
 
 public import TruthMines.ZetaMultiplicity.NonsplitSize
 public import TruthMines.ZetaMultiplicity.SplitDensity
-public import TruthMines.ZetaMultiplicity.EvenAll
+public import TruthMines.ZetaMultiplicity.SmallStabilizers
 
 /-!
 # Zeros of the full constituent multiplicity
@@ -46,6 +46,23 @@ private theorem small_degree (hq : Fintype.card F ≤ 2) (i : Irr ℂ SL(2,F)) :
   rw [hs,card_SL₂,show Fintype.card F = 2 from le_antisymm hq Fintype.one_lt_card] at ht
   nlinarith
 
+omit [CharP F 2] in
+private theorem small_stabilizer (hq : Fintype.card F ≤ 2) (H : Subgroup SL(2,F))
+    (i : Irr ℂ SL(2,F)) (hn : 2 ≤ (cosetRep H).mult i) : Nat.card H < Fintype.card F := by
+  have h := coset_antitone (show ⊥ ≤ H from bot_le) i
+  rw [regular_mult] at h
+  let := Fintype.ofFinite (Irr ℂ SL(2,F))
+  have hs := dim_decomp (cosetRep H) _ (Finset.subset_univ _)
+  have ht := Finset.single_le_sum (f := fun j : Irr ℂ SL(2,F) => (cosetRep H).mult j * j.rep.dim)
+    (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+  rw [← hs,cosetRep,dim_perm] at ht
+  have hl : 4 ≤ H.index := (Nat.mul_le_mul hn (hn.trans h)).trans ht
+  have hh := Nat.mul_le_mul_left (Nat.card H) hl
+  rw [H.card_mul_index,card_SL₂,show Fintype.card F = 2 from
+    le_antisymm hq Fintype.one_lt_card] at hh
+  have := Fintype.one_lt_card (α := F)
+  omega
+
 /-- Full multiplicity, for every stabilizer and every irreducible. -/
 theorem constituent_certificate (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)
     (H : Subgroup SL(2,F)) (i : Irr ℂ SL(2,F)) :
@@ -66,7 +83,8 @@ theorem constituent_certificate (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.I
       rw [regular_mult] at hle
       have := small_degree (le_of_not_gt hq) i
       rw [show (cosetRep H).mult i = 2 by omega]
-      exact not_reflected_certificate ρ hρ (repeated_iff_not_reflected.mp ⟨i,hn⟩)
+      exact fixed_positive_certificate ρ hρ (n := 1) Nat.one_pos
+        (by simpa using small_stabilizer (le_of_not_gt hq) H i hn)
   · exact small_threshold _ (by omega)
 
 theorem constituent_density (ρ : SL(2,F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ)

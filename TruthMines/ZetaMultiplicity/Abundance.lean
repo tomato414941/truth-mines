@@ -93,26 +93,4 @@ theorem many_of_density (line : ∀ z, multiplicity K z ≠ 0 → z.re = 1 / 2)
   rw [zeta_order, WithTop.coe_le_coe, ← hz']
   exact (mem_filter.mp (hU hz)).2.2
 
-/-- Uniform second-moment bound for all zeros. The finitely many low
-ordinates are put back after the high part has been estimated. -/
-theorem multiplicity_second_moment (line : ∀ z, multiplicity K z ≠ 0 → z.re = 1 / 2) :
-    ∃ B : ℝ, 0 < B ∧ ∀ᶠ T : ℝ in atTop,
-      ∑ z ∈ zerosUpTo K T, (multiplicity K z : ℝ)^2 ≤ B * (T * log T) := by
-  obtain ⟨b, hb, he⟩ := cell_square K line
-  obtain ⟨n₀, hn₀⟩ := eventually_atTop.1 he
-  refine ⟨b+1, by positivity, ?_⟩
-  filter_upwards [resolutions n₀, scale_top.eventually (eventually_ge_atTop
-    (∑ z ∈ zerosUpTo K 3, (multiplicity K z : ℝ)^2))] with T hr hc
-  obtain ⟨N, hn, hr⟩ := hr
-  let S := (zerosUpTo K T).filter fun z => 3 < |z.im|
-  have hs (z : ℂ) (hz : z ∈ S) : 3 < |z.im| ∧ |z.im| ≤ T ∧ multiplicity K z ≠ 0 :=
-    ⟨(mem_filter.mp hz).2, (mem_zerosUpTo K T z).mp (mem_filter.mp hz).1⟩
-  have hh := (square_le_cells K hr S fun z hz => (hs z hz).2.1).trans (hn₀ N hn T hr S hs)
-  rw [← sum_filter_add_sum_filter_not (p := fun z : ℂ => 3 < |z.im|), add_mul, one_mul]
-  refine add_le_add hh (le_trans ?_ hc)
-  apply sum_le_sum_of_subset_of_nonneg _ (fun _ _ _ => sq_nonneg _)
-  intro z hz
-  obtain ⟨hz, hlow⟩ := mem_filter.mp hz
-  exact (mem_zerosUpTo K 3 z).mpr ⟨le_of_not_gt hlow, ((mem_zerosUpTo K T z).mp hz).2⟩
-
 end TruthMines.ZetaMultiplicity

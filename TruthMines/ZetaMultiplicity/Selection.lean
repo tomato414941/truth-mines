@@ -59,14 +59,6 @@ private lemma choose_spaced (h : Resolution N T) (S : Finset ℂ) (hs : ∀ z �
 
 variable (K : Type) [Field K] [NumberField K]
 
-theorem square_le_cells (h : Resolution N T) (S : Finset ℂ) (hs : ∀ z ∈ S, |z.im| ≤ T) :
-    ∑ z ∈ S, (multiplicity K z : ℝ)^2 ≤
-      ∑ k ∈ range (span N T), cellMass K N T S k ^ 2 := by
-  rw [← sum_fiberwise_of_maps_to (g := fun z : ℂ => cell N T z.im)
-    (fun z hz => h.cell_mem (hs z hz))]
-  exact sum_le_sum fun k _ => sum_sq_le_sq_sum_of_nonneg fun z _ =>
-    by exact_mod_cast multiplicity_nonneg K z
-
 theorem select_cells (h : Resolution N T) (S : Finset ℂ) (hs : ∀ z ∈ S, |z.im| ≤ T) :
     ∃ U ⊆ S, Spaced T U ∧
       (∑ z ∈ S, (multiplicity K z : ℝ))^2 ≤

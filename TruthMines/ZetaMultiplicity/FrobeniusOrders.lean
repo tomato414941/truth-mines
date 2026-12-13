@@ -1,19 +1,12 @@
 module
 
-public import TruthMines.ZetaMultiplicity.SparseDensity
+public import TruthMines.ZetaMultiplicity.FixedAction
+public import TruthMines.ZetaMultiplicity.Orders
 public import TruthMines.ZetaMultiplicity.Frobenius
 
-/-!
-# A uniform multiplicity theorem for groups containing Frobenius subgroups
-
-Take a complement C of size t and kernel U of size q. The proportion
-bound applies for any stabilizer H in the ambient group. For example,
-when t = q - 1 it simplifies to 1 - |H|(n+1)/q at threshold n+1.
--/
+/-! # The divisibility of the loss for a Frobenius pair -/
 
 @[expose] public noncomputable section
-
-open Filter
 
 namespace TruthMines.ZetaMultiplicity.FrobeniusPair
 
@@ -38,10 +31,5 @@ theorem loss (s : ℂ) :
 theorem divides (s : ℂ) :
     (Nat.card C : ℤ) ∣ multiplicity (subfield ρ ⊥) s - multiplicity (subfield ρ U) s := by
   exact ⟨_,h.loss ρ hρ s⟩
-
-theorem density (H : Subgroup G) {n : ℕ} (hn : n ≤ Nat.card C) :
-    1 - Nat.card H * ((n : ℝ) * (Nat.card U - 1) + Nat.card C) /
-      ((Nat.card C : ℝ) * Nat.card U) ≤ liminf (proportion (subfield ρ H) (n+1)) atTop :=
-  sparse_density ρ hρ H U Nat.card_pos hn (h.divides ρ hρ)
 
 end TruthMines.ZetaMultiplicity.FrobeniusPair

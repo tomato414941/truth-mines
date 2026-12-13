@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.ProjectiveReflection
-public import TruthMines.ZetaMultiplicity.ProjectiveDensity
+public import TruthMines.ZetaMultiplicity.ProjectiveFrobenius
 import Mathlib.Tactic.LinearCombination
 
 /-!

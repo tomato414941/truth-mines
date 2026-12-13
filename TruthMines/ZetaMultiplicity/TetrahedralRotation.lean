@@ -2,7 +2,7 @@ module
 
 public import TruthMines.ZetaMultiplicity.CommutativeComplement
 public import TruthMines.ZetaMultiplicity.Tetrahedron
-public import TruthMines.ZetaMultiplicity.RefinedOrders
+public import TruthMines.ZetaMultiplicity.QuadraticOrders
 
 /-!
 # Propagation through the tetrahedral group

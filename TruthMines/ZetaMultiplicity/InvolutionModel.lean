@@ -1,21 +1,13 @@
 module
 
 public import TruthMines.ZetaMultiplicity.Certified
-public import TruthMines.ZetaMultiplicity.Distinct
-public import TruthMines.ZetaMultiplicity.InvolutionDensity
+public import TruthMines.ZetaMultiplicity.Counting
+public import TruthMines.ZetaMultiplicity.InvolutionOrders
 import Mathlib.Tactic.FieldSimp
 
-/-!
-# An integral majorant with the same support as the top zeta function
-
-The relative order for the Frobenius kernel is a multiple of the
-complement size. After division, it detects every zero except those
-whose full order descends to the base field.
--/
+/-! # The relative order and the loss in a fixed field -/
 
 @[expose] public noncomputable section
-
-open Filter
 
 namespace TruthMines.ZetaMultiplicity.Involutions
 
@@ -56,25 +48,6 @@ theorem relative_zero {s : ℂ} (he : relative ρ U C s = 0) (H : Subgroup G) :
   rw [he, mul_zero, eq_comm, sub_eq_zero] at hh
   rw [← subfield_bot_multiplicity ρ] at hh ⊢
   exact h.propagate ρ hρ hh.symm H
-
-theorem distinct :
-    limsup (distinctProportion M) atTop ≤
-      (1 - 1 / (Nat.card U : ℝ)) / Nat.card C + 1 / Nat.card G := by
-  have he := (relative_mass hc ρ hρ).add (HasMass.fixedField ρ hρ ⊤)
-  have hh := he.distinct M (fun s => add_nonneg (relative_nonneg hc ρ hρ s)
-    (multiplicity_nonneg _ _)) (by
-      intro s hs
-      have ha := relative_nonneg hc ρ hρ s
-      have hb := multiplicity_nonneg (subfield ρ ⊤) s
-      by_cases hz : relative ρ U C s = 0
-      · rw [h.relative_zero hc ρ hρ hz, hz, zero_add]
-        exact lt_of_le_of_ne (multiplicity_nonneg M s) (Ne.symm hs)
-      · omega)
-  rw [Subgroup.card_top] at hh
-  have hp : (0 : ℝ) < Module.finrank ℚ M := by exact_mod_cast Module.finrank_pos
-  refine hh.trans (le_of_eq ?_)
-  rw [add_div, div_right_comm, sub_div, div_self hp.ne', div_right_comm (_ : ℝ)
-    (Nat.card U : ℝ), div_self hp.ne', div_right_comm _ (Nat.card G : ℝ), div_self hp.ne']
 
 theorem fixed_loss (H : Subgroup G) (n : ℕ) :
     1 - Nat.card H * ((n : ℝ) * ((1 - 1 / (Nat.card U : ℝ)) / Nat.card C) + 1 / Nat.card G)

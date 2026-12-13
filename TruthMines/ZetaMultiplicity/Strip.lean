@@ -19,7 +19,6 @@ open Set Metric Filter Topology
 
 namespace TruthMines.ZetaMultiplicity
 
-
 structure StripFunction (f : ℂ → ℂ) (d : ℝ) : Prop extends Regular f where
   growth : SmallGrowth f
   strip : ∀ z, f z = 0 → 0 ≤ z.re ∧ z.re ≤ 1

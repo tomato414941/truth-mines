@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.ZetaMultiplicity.FixedDetection
+import all TruthMines.ZetaMultiplicity.StronglyReal
+import all TruthMines.ZetaMultiplicity.SplitTorus
 
 /-!
 # Full constituent multiplicities with two split parts
@@ -17,6 +19,16 @@ open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Art
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity.Split
+
+private theorem reflected_borel {F : Type} [Field F] [CharP F 2] : Reflected (borel F) := by
+  intro g
+  by_cases hc : g.val 1 0 = 0
+  · obtain ⟨a,ha⟩ := Odd.upper_of_zero hc
+    exact ⟨g⁻¹,(borel F).inv_mem ⟨a,_,ha.symm⟩,by simp⟩
+  let t := (g.val 0 0 + g.val 1 1) / g.val 1 0
+  refine ⟨upper 1 t,⟨1,t,rfl⟩,(involution_iff _).mpr ?_⟩
+  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [upper,t,mul_div_cancel₀ _ hc,add_assoc,CharTwo.add_self_eq_zero]
 
 variable {F M : Type} [Field F] [Fintype F] [CharP F 2] [Field M] [NumberField M]
     [TopologicalSpace SL(2,F)] [DiscreteTopology SL(2,F)]

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.ZetaMultiplicity.TraceExtraction
+public import TruthMines.ZetaMultiplicity.OddOrder
 public import Mathlib.Basic.Real.Basic
 import all TruthMines.ZetaMultiplicity.StronglyReal
 import all TruthMines.ZetaMultiplicity.SplitTorus

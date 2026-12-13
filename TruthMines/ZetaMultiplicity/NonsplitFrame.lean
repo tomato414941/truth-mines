@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.ProjectiveSums
-public import TruthMines.ZetaMultiplicity.Rotation
+public import TruthMines.ZetaMultiplicity.ProjectiveTorus
 import all TruthMines.ZetaMultiplicity.SplitTorus
 
 /-!

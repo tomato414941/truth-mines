@@ -3,7 +3,7 @@ module
 public import TruthMines.ZetaMultiplicity.ProjectiveOrders
 public import TruthMines.ZetaMultiplicity.TranslationFrame
 public import TruthMines.ZetaMultiplicity.Certified
-import TruthMines.ZetaMultiplicity.InvolutionDensity
+import TruthMines.ZetaMultiplicity.InvolutionOrders
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 

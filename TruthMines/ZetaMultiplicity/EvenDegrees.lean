@@ -1,15 +1,22 @@
 module
 
 public import TruthMines.ZetaMultiplicity.TranslationDegree
-public import TruthMines.ZetaMultiplicity.EvenCriterion
+public import TruthMines.ZetaMultiplicity.BorelParity
+public import TruthMines.ZetaMultiplicity.Gelfand
+public import TruthMines.ZetaMultiplicity.TranslationKernel
 public import TruthMines.ZetaMultiplicity.Permutation
-import all TruthMines.ZetaMultiplicity.EvenConstituent
+import all TruthMines.ZetaMultiplicity.StronglyReal
+import all TruthMines.ZetaMultiplicity.SplitTorus
+import TruthMines.ZetaMultiplicity.Elementary
 import Mathlib.Tactic.LinearCombination
 
 /-!
 # The irreducible degree bound for SL₂(q) in characteristic two
 
-The split dihedral coset representation is multiplicity-free. Twice its
+Every coset of the split dihedral subgroup contains an involution
+or the identity. Balance the diagonal entries by a square root when
+their product is nonzero, and switch columns otherwise. Thus the
+split dihedral coset representation is multiplicity-free. Twice its
 multiplicity is the sum of the translation and Borel multiplicities.
 This bounds the translation invariants by two dimensions.
 -/
@@ -24,25 +31,42 @@ namespace TruthMines.ZetaMultiplicity.Split
 variable {F : Type} [Field F] [Fintype F] [CharP F 2]
     [TopologicalSpace SL(2,F)] [DiscreteTopology SL(2,F)]
 
+omit [TopologicalSpace SL(2,F)] [DiscreteTopology SL(2,F)] in
+private theorem balance {x y : F} (h : x*y ≠ 0) :
+    ∃ a : Fˣ, x * a = y * (↑a⁻¹ : F) := by
+  have hs : Function.Surjective (fun z : F => z^2) := by
+    apply Finite.surjective_of_injective
+    intro u v he
+    exact (eq_or_eq_neg_of_sq_eq_sq u v he).elim id (fun e => e.trans (CharTwo.neg_eq _))
+  obtain ⟨z, hz⟩ := hs (y / x)
+  change z ^ 2 = y / x at hz
+  obtain ⟨hx,hy⟩ := mul_ne_zero_iff.mp h
+  have hn : z ≠ 0 := by
+    intro e
+    exact div_ne_zero hy hx (by rw [← hz, e, zero_pow (by decide : 2 ≠ 0)])
+  refine ⟨Units.mk0 z hn, ?_⟩
+  apply mul_right_cancel₀ hn
+  change x * z * z = y * (↑(Units.mk0 z hn)⁻¹ : F) * z
+  rw [mul_assoc, ← sq, hz, mul_div_cancel₀ _ hx, mul_assoc]
+  simp [hn]
+
 theorem dihedral_mult (i : Irr ℂ SL(2,F)) : (cosetRep (dihedral F)).mult i ≤ 1 := by
-  by_contra! h
-  have he := (repeated_iff (H := dihedral F)).mp ⟨i,h⟩
-  have hf := card_field F
-  have hp := Fintype.card_pos (α := Fˣ)
-  rcases he with he | ⟨e,hu,hb⟩
-  · rw [card_dihedral] at he
-    omega
-  have hd := Subgroup.card_dvd_of_le hu
-  have hl := Subgroup.card_lt_of_lt hb
-  rw [Subgroup.card_map_of_injective e.injective,card_dihedral,Odd.card_translations] at hd
-  rw [Subgroup.card_map_of_injective e.injective,card_dihedral,card_borel] at hl
-  have hq : 2 < Fintype.card F := by
-    rw [mul_comm] at hl
-    exact Nat.lt_of_mul_lt_mul_left hl
-  have hh : Fintype.card F ∣ 2 := by
-    have hh := Nat.dvd_sub (dvd_mul_left (Fintype.card F) 2) hd
-    rwa [show 2 * Fintype.card F - 2*Fintype.card Fˣ = 2 by omega] at hh
-  exact hq.not_ge (Nat.le_of_dvd (by decide) hh)
+  apply Reflected.mult _ i
+  intro g
+  by_cases hd : g 0 0 * g 1 1 = 0
+  · have hn : g 1 0 * g 0 1 ≠ 0 := by
+      intro he
+      have hh := Odd.det_entries g
+      rw [hd, mul_comm, he, sub_zero] at hh
+      exact zero_ne_one hh
+    obtain ⟨a, ha⟩ := balance hn
+    refine ⟨anti a, .inr ⟨a,rfl⟩, (involution_iff _).mpr ?_⟩
+    simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
+    simpa [anti, CharTwo.neg_eq] using ha.symm
+  obtain ⟨a, ha⟩ := balance hd
+  refine ⟨upper a 0, .inl ⟨a,rfl⟩, (involution_iff _).mpr ?_⟩
+  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  simpa [upper] using ha
 
 theorem twice_dihedral (i : Irr ℂ SL(2,F)) :
     2 * (cosetRep (dihedral F)).mult i =

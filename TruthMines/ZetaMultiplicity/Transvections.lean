@@ -6,13 +6,7 @@ import all TruthMines.ZetaMultiplicity.SplitTorus
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 
-/-!
-# Transvections over a prime field
-
-A single nonidentity translation generates the entire translation group.
-Adjoining any matrix moving infinity then generates SL₂. We prove the
-second assertion directly by prescribing the lower left entry.
--/
+/-! # Generating SL₂ from the translations and a matrix moving infinity -/
 
 @[expose] public noncomputable section
 
@@ -24,25 +18,6 @@ namespace TruthMines.ZetaMultiplicity.Odd
 open Split
 
 variable {F : Type*} [Field F] {K : Subgroup SL(2,F)}
-
-theorem all_translations [Fintype F] (hp : (Fintype.card F).Prime)
-    {b : F} (hb : b ≠ 0) (ht : upper 1 b ∈ K) : ∀ t : F, upper 1 t ∈ K := by
-  let V := translations F ⊓ K
-  have hd : Nat.card V ∣ Fintype.card F := by
-    rw [← card_translations]
-    exact card_dvd_of_le inf_le_left
-  have he : V = translations F := by
-    apply Subgroup.eq_of_le_of_card_ge inf_le_left
-    rw [card_translations]
-    rcases (Nat.dvd_prime hp).mp hd with hh | hh
-    · have h : V = ⊥ := Subgroup.eq_bot_of_card_eq V hh
-      have hm : upper 1 b ∈ V := ⟨⟨b, rfl⟩, ht⟩
-      rw [h, mem_bot, ← upper_one] at hm
-      exact False.elim (hb (upper_inj hm).2)
-    · exact hh.ge
-  intro t
-  have hh : upper 1 t ∈ V := by rw [he]; exact ⟨t, rfl⟩
-  exact hh.2
 
 private theorem anti_of_translations (ht : ∀ t : F, upper 1 t ∈ K)
     {g : SL(2,F)} (hg : g ∈ K) (hc : g 1 0 ≠ 0) (a : Fˣ) : anti a ∈ K := by

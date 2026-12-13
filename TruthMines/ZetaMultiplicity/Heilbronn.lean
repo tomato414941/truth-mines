@@ -56,13 +56,6 @@ theorem order_sum [(GKrel K L).Normal] (e : K ≤ L) (s : ℂ) :
   intro i hi
   rw [mult, pair_comm, pair_perm_of_le_ker _ _ ((mem_spectrum _).mp hi), nsmul_eq_mul]
 
-theorem theta_one [(GKrel K L).Normal] (e : K ≤ L) (s : ℂ) :
-    theta K L s 1 = (zetaOrder L s : qbar) := by
-  rw [order_sum e, theta, Int.cast_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [← Irr.character_rep, character_one, Int.cast_mul, Int.cast_natCast, mul_comm]
-
 end
 
 theorem restriction [(GKrel K L).Normal] [(GKrel E L).Normal] (e : K ≤ E) (l : E ≤ L)
