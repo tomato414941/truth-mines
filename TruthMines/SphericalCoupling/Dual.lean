@@ -38,11 +38,6 @@ def constant := 4096 * max EvenCase.price OddCase.price
 
 lemma constant_pos : 0 < constant := mul_pos (by norm_num) (lt_max_of_lt_left EvenCase.price_pos)
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-lemma diameter (x y : S) : dist x y ≤ 2 := by
-  rw [Subtype.dist_eq, dist_eq_norm]
-  exact (norm_sub_le ..).trans_eq (by rw [norm_eq_of_mem_sphere,norm_eq_of_mem_sphere]; norm_num)
-
 lemma axis_exists {m : ℕ} (hm : d = m+1) :
     ∃ (V : Submodule ℝ (Space d)) (e : Space d), Module.finrank ℝ V = m ∧ Axis V e := by
   have : NeZero d := ⟨by omega⟩
@@ -64,7 +59,7 @@ theorem dual (hm : 0 < m) (hd : d = m+1) (hE : Module.finrank ℝ E = m+2) :
   have : NeZero d := ⟨by omega⟩
   obtain ⟨V,e,hv,ax⟩ := axis_exists hd
   have hs := SphericalSlicing.sliced_nonneg μ ν
-  apply Profile.dual_of_positive μ ν diameter
+  apply Profile.dual_of_positive μ ν Chart.diameter
   intro B hB u v h
   rcases Nat.even_or_odd m with ⟨j,hj⟩|⟨n,rfl⟩
   · have hmj : m = 2*j := by omega

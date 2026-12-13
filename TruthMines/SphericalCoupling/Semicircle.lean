@@ -110,8 +110,8 @@ def probe (H : ℝ → ℝ) (k : Orth d) (x : S) :=
 
 lemma probe_eq (H : ℝ → ℝ) (k : Orth d) (x : S) :
     probe J e H k x = extendUnit (liftLine H) (slice (frame J e k) x) := by
-  rw [slice,lift_normalize,liftLine,real_part]
-  simp only [probe,scalar,ratio,imaginary_part,real_inner_smul_left,div_eq_inv_mul]
+  rw [slice,lift_normalize,liftLine,ratio_identity,real_part]
+  rfl
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
