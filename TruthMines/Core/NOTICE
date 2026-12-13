@@ -27,6 +27,12 @@ height-budget library (`Adelic/Defs.lean` and
 * `Place/Defs.lean` drops two obsolete local instances in proofs of positivity
   of the ramification index and inertia degree for Lean and Mathlib v4.35.0.
 
+The period comparison below uses these six modules directly. Its 55 other
+arithmetic modules follow the same namespace and header convention.
+They include the local Galois action, algebraic height estimates, and
+the `scl` tactic. Where the source relied on the enclosing namespace,
+the port explicitly opens the relevant `Transcendence` names.
+
 ## `TruthMines/Core/NumberTheory/ExplicitPrimeBounds/` (Apache-2.0)
 
 Adapted from [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/PrimeCounting)
@@ -43,6 +49,40 @@ $\theta$-difference identities (`ChebyshevEffective.lean`) under namespace
   Lean and Mathlib v4.35.0 under
   `TruthMines.Core.NumberTheory.ExplicitPrimeBounds` with a per-file SPDX
   header.
+
+## `TruthMines/Core/NumberTheory/ExtendedRiemannHypothesis/` and arithmetic foundations (Apache-2.0)
+
+The additional files under `NumberTheory/Arith/`,
+`NumberTheory/ExtendedRiemannHypothesis/` and `NumberTheory/Transcendence/`
+carrying the openai/math header are adapted from
+[OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)
+under the [Apache License 2.0](LICENSE-APACHE). The revision and license
+are identified in each adapted source file.
+
+These files include the arithmetic of local and global fields, Tate's
+thesis, the prime ideal theorem, class field theory, Artin formalism and
+the critical line for Dedekind zeta functions. The arithmetic modules
+share the place and height library described above. Module paths and
+namespaces follow the subject tree in Truth Mines. Adaptations for Lean
+and Mathlib 4.35.0 include targeted imports, changes to valuation and
+topology proofs, and grouping interface definitions with their proofs.
+The definitions concerning odd characters, upper norm bounds and
+reflection symmetry are now in `Arith/Artin/Galois`,
+`Arith/CFT/NormCharacter` and `Zeta/Uniqueness`, respectively. `Main`
+and `FormalConjectures` retain the Dedekind zeta statements, including
+the existence and uniqueness of the continuation off the pole.
+
+The critical-line proof includes the tensor and price estimates,
+prime labels, clocks, resonance, activation and reflection arguments
+used in `ExtendedRiemannHypothesis/FormalConjectures`. It reuses the
+transcendence library's tensor estimates and diagonal price bounds in
+`Transcendence/TensorRate`. The spectral comparison and sensor
+interfaces share the same definitions across both applications.
+Additional adaptations include replacing the aggregate Mathlib import
+with individual imports, updating finite generation and order proofs
+for Mathlib 4.35.0, and combining short definition and re-export
+modules with the results that use them. The Apache license and
+attribution above apply to all of these adaptations.
 
 ## `TruthMines/Core/NumberTheory/Sieve/` (Apache-2.0)
 
@@ -74,6 +114,43 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(find TruthMines/Core/NumberTheory/ExplicitPrimeBounds TruthMines/Core/NumberTheory/Sieve TruthMines/ErdosPrimePowerCofactorValues -name '*.lean' | sort)
 ```
 
+## Curve periods and algebraic independence of logarithms (Apache-2.0)
+
+The proof used in [MahlerPeriods](../MahlerPeriods/) is adapted from the
+[OpenAI Math transcendence library at 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
+under the [Apache License 2.0](LICENSE-APACHE). The attribution includes
+the imported auxiliaries in `NumberTheory/Arith/`,
+`NumberTheory/Approximation/` and `NumberTheory/Transcendence/`. The
+ported proof uses the shared arithmetic, tensor and curve foundations.
+Upstream license references in comments refer to [LICENSE-APACHE](LICENSE-APACHE).
+
+* The port changes import paths and namespaces by subject, adds SPDX
+  and adaptation notices, and updates scopes, proof scripts and Mathlib
+  API calls for Lean 4.35.0.
+* `Transcendence/Proofs/CurvePeriodSubspace.lean` assembles the steps
+  from `Proofs/LogarithmIndependence` and `Proofs/PolynomialApproximation`
+  through the integer subspace theorem. `Tensor/Dual/Assembly.lean`
+  supplies its multiplicity step, using the tensor argument from
+  `PadicLogarithms/Theorems` and `Proofs/LogarithmIndependence`.
+* The extraction retains loop capture in `Curves/Capture`, the embedding
+  basis and dual action in `Exponential/CM/Basis`, quotient descent in
+  `Deep/PBC/AIC` and the group image, coordinate and indexed sum lemmas
+  used in the proof. `CurvePeriods/RootI` uses Mathlib for the
+  algebraicity of the imaginary unit.
+* `Transcendence/Proofs/IndependentLogarithms.lean` assembles the steps
+  leading to `LogAI` in `Proofs/ExponentialAndLogarithmIndependence` and
+  `Proofs/ZetaAndExponentials`. The selection uses the logarithm part of
+  `Exponential/Kummer/Numerical`, with definitions from `Headline` and
+  `LogScaled` and descent from `Numerical/Descend`.
+* The scale definitions, tensor transfer specifications and exponential
+  interfaces are grouped with their proofs. The affected file headers
+  identify the combined sources. The prime window statement comes from
+  the existing `Exponential/Probe/Primes` module.
+* Interface declarations are grouped with proofs in `Shared/Einstein`
+  and the `Projective`, `Bridge`, `Swap` and `Loop` directories under
+  `CurvePeriods`. The curve path quotient uses explicit conversions
+  between paths and their representatives.
+
 ## `TruthMines/Core/NumberTheory/Transcendence/` (Apache-2.0)
 
 Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
@@ -98,12 +175,60 @@ adapted to Lean 4.35.0 as follows:
   parallel `Transcendence.TensorRate` implementation so only one copy of the
   price infrastructure is needed.
 
+### Curve periods and the Hoffman basis
+
+The comparison used by [DeligneEulerSums](../DeligneEulerSums/) and
+[GaussianPeriods](../GaussianPeriods/) comes from the same Apache-2.0
+revision. The import closure of `Proofs/HoffmanBasis.lean` comprises
+704 modules, counting private and meta imports. It shares the existing
+arithmetic, spectral and tensor modules above. It includes the proof of
+`LoopD.DQual.assembled`, which transports polynomial relations. The
+upstream release wrapper and the separate Dirichlet assembly are outside
+this closure.
+
+The same import, namespace and header changes apply throughout. Source
+references in the adapted files are relative to the upstream Lean module
+root linked above. References in upstream comments to its license refer
+to [LICENSE-APACHE](LICENSE-APACHE).
+
+* The Lean 4.35.0 port adjusts imports, scoping, tactics and renamed
+  Mathlib lemmas. In particular, `Curves/Localization/CarrierSpec.lean`
+  imports `Batteries.Data.Fin.Fold` from Mathlib's existing dependencies.
+* The measurement structure in `MumfordTate/L/Space.lean` and the
+  obstruction in `Tensor/Sensor/GateAPI.lean` are named `MeasurementCore`
+  and `MultiplicityObstruction` to avoid repeating the `Core` namespace.
+* Interface lemmas are grouped with their definitions in `Arith/`,
+  `Curves/`, `Geo/`, `Lefschetz/`, `MixedTate/` and `PadicLogarithms/`.
+  The final power comparison in `Tensor/Diagonal/BoundCore.lean` moves
+  to `Tensor/Diagonal/Bound.lean` with the tactic that uses it.
+* `MixedTate/Actor/Transfer.lean` retains both path displacements and
+  the common specialization of the auxiliary coordinates.
+  `MixedTate/Actor/Proof.lean` carries these coordinates through the
+  frame construction at an ordinary point over a number field.
+  `MixedTate/Actor/Reflection.lean` identifies the scaling character
+  with the cyclotomic character.
+* `MixedTate/Hoffman/Actor.lean`, `Action.lean` and `Orbit.lean` separate
+  the conjugation laws from the filtered action. The original assembly
+  still uses those laws. The construction over the Gaussian field uses
+  the action without requiring complex conjugation to fix that field.
+
+These modifications remain under Apache-2.0. The numerical results in
+`TruthMines/DeligneEulerSums/` and `TruthMines/GaussianPeriods/` use the
+repository MIT license.
+
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonWieferich.Main TruthMines.NumberFieldLucasNonWieferich.Main
+lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonWieferich.Main \
+  TruthMines.NumberFieldLucasNonWieferich.Main \
+  TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs \
+  TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs \
+  TruthMines.DeligneEulerSums.Results TruthMines.GaussianPeriods.Classical \
+  TruthMines.GaussianPeriods.Presentation
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/NumberTheory/Arith TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Arith TruthMines/Core/NumberTheory/Transcendence \
+    TruthMines/OddTensorRank TruthMines/DeligneEulerSums TruthMines/GaussianPeriods \
+    -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/NumberTheory/ABC/` (Apache-2.0)
@@ -159,9 +284,24 @@ Lean 4.34.1 solution, adapted to Lean and Mathlib 4.35.0 using the same
 namespace and header convention as the abc modules.
 
 * `Unbounded/LinearForms/Bounds.lean` retains the proof of
-  `uniformFormsBound`. The joint radical theorem and the global Vojta
-  statements are omitted. The exceptional equation and all the local
-  loss terms are those of the source theorem.
+  `uniformFormsBound`. The joint radical deduction from the same
+  source is in `Unbounded/Switch/RationalJacobianBound.lean` with
+  the proof of the rational Jacobian inequality. Its statement in
+  `Switch/GeneratedExpressions` includes `DominationCriterion` and
+  `Interpolation`. `Switch/AsymptoticBounds` includes `LocalInterpolation`
+  and the rational inequality from `Transfer/JacobianInequalities`,
+  using the existing field cost. The relative inequality is omitted.
+* `Geometry/Height/Center.lean` contains the valuation ring and
+  `PlaceBound` from `Height.WeilHeight`. `Geometry/ArithmeticLimit/Construction.lean`
+  contains the absolute logarithmic sum and the finite-place steps
+  from `ArithmeticLimit.Density`. These selections avoid importing the
+  global scheme and measure constructions. The auxiliary field,
+  differential and valuation results in `Transcendence/` have
+  the same provenance. `Transcendence/Deep/RZ/Extension.lean` extracts
+  the valuation maps and extension theorem from `Deep.RZ.Basic`, omitting
+  the topology of Riemann–Zariski spaces.
+  `Geometry/LogDifferential/Elimination.lean` supplies
+  the induction motive by name for Lean 4.35.0.
 * Files grouping definitions with proofs identify their source modules.
   `Unbounded/RamificationMean.lean` includes the normalized logarithmic
   discriminant from `Vojta.Statements`. The local step and penalty from
@@ -179,7 +319,95 @@ namespace and header convention as the abc modules.
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results
+lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  $(find TruthMines/Core/NumberTheory/Vojta TruthMines/AbcCounting TruthMines/SquarefreeBoxes \
+    -name '*.lean' | sort)
+```
+
+## `TruthMines/Core/NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+The namespace follows the mathematical subject under `TruthMines.Core`.
+The extraction ends with `exists_belyi`, the polynomial divisibility
+theorem used for the power-free value estimate. It omits the subsequent
+height refinement.
+
+## `TruthMines/Core/OperatorTheory/CoupledBlocks/` (Apache-2.0)
+
+Adapted from [Anthropic, *formal-math* (`isp-hilbert-spaces`), commit 6bb031d7ec](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces)
+(Copyright 2026 Anthropic, PBC) under the [Apache License 2.0](LICENSE-APACHE).
+
+Provides reusable Hilbert-space coupled-block infrastructure
+(`Blocks.lean`, `Slots.lean`, `Multipliers.lean`, `Step.lean`, and `Tower.lean`)
+under namespace `TruthMines.Core.OperatorTheory.CoupledBlocks`, used across
+`TruthMines/PowerTransitiveOperators/`:
+
+* Replaces broad `import Mathlib` with targeted Lean and Mathlib v4.35.0 module
+  imports and per-file SPDX headers under the mathematical subject path
+  `TruthMines/Core/OperatorTheory/CoupledBlocks/`.
+* Generalizes `Blocks.lean` from `X ^ 2` polynomial ideals to arbitrary
+  vanishing orders `AlgK m` (`X ^ m * ℂ[X]`) and `I1K m`.
+* Generalizes `Multipliers.lean` and `Step.lean` to both 2-root (`(-1, 1)`) and
+  3-root (`(ω₃, ω₃², 1)`) discrete-Fourier coupled-block splitting in `I1K 3`
+  with prescribed slot-count divisibility `M ∣ (d + 1)`, decoupled
+  post-dimension `ε` bounds, and quadratic/cubic boundary power-persistence
+  estimates (`step_two_root`, `step_three_root`).
+* Generalizes `Tower.lean` to `I1K 3` and proves joint `(T^2, T^3)`-transitivity
+  (`Tower.no_invariant_subspace_of_sq_and_cube`).
+* Retains all upstream Mathlib proof-tracking sub-attributions inline:
+  * `Slots.lean` (`le_of_sq_le`, tracking `Mathlib/Algebra/Order/Ring/Abs.lean`,
+    Copyright (c) 2016 Jeremy Avigad; Authors: Jeremy Avigad, Leonardo de Moura,
+    Mario Carneiro);
+  * `Multipliers.lean` (`descPochhammer_smeval_eq_prod`, tracking
+    `Mathlib/RingTheory/Polynomial/Pochhammer.lean`, Copyright (c) 2020
+    Kim Morrison, and `Mathlib/RingTheory/Binomial.lean`, Copyright (c) 2023
+    Scott Carnahan);
+  * `Step.lean` (`norm_mul_le_of_le`, tracking
+    `Mathlib/Analysis/Normed/Ring/Basic.lean`, Copyright (c) 2018
+    Patrick Massot; Authors: Patrick Massot, Johannes Hölzl);
+  * `Tower.lean` (`embed_e_orthonormal`, `embed_single`, `ℓ2_separable`, and
+    `ℓ2_not_finiteDimensional`, tracking
+    `Mathlib/Analysis/InnerProductSpace/l2Space.lean`, Copyright (c) 2022
+    Heather Macbeth).
+
+These adaptations under `TruthMines/Core/OperatorTheory/CoupledBlocks/` remain
+under Apache-2.0. The new modules in `TruthMines/PowerTransitiveOperators/` use
+the repository MIT license.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.PowerTransitiveOperators.Main
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
+  $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/PowerTransitiveOperators -name '*.lean' | sort)
+```
+
+## `TruthMines/Core/ProbabilisticPolynomials.lean` (MIT)
+
+Adapted from [Yuki Obuchi, *demorgan-probabilistic-degree*, commit a461720da1](https://github.com/ObuchiYuki/demorgan-probabilistic-degree/tree/a461720da1c8ad415c49ec25ed9221accd56c3a1/lean/DMF)
+(Copyright (c) 2026 Yuki Obuchi; Zenodo DOI `https://doi.org/10.5281/zenodo.24648575`)
+under the [MIT License](../../LICENSE).
+
+Distills the domain-general ring-universal probabilistic polynomial engine into
+`TruthMines.Core.ProbabilisticPolynomials` for Lean and Mathlib v4.35.0, used across
+`TruthMines/FullBasisFormulaDegree/`:
+
+* Uniform probabilistic polynomials over arbitrary commutative rings (`ProbPoly`, `RInd`),
+  weighted Hamming-ball Möbius interpolation over heterogeneous finite product alphabets
+  (`ballPoly`, `compose`), sub-Gaussian uniform product Hoeffding tail bounds (`hoeffding_count`),
+  ring-universal multilinear threshold and odd-majority amplification (`thr`, `amplify`), and
+  concave `ℓ_p` power-sum bounds (`sum_rpow_le`), replacing broad `import Mathlib` with targeted
+  `Mathlib` v4.35.0 imports.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.FullBasisFormulaDegree
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  TruthMines/Core/ProbabilisticPolynomials.lean \
+  TruthMines/FullBasisFormulaDegree.lean \
+  $(find TruthMines/FullBasisFormulaDegree -name '*.lean' | sort)
 ```

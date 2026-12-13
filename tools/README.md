@@ -1,6 +1,6 @@
 # Verification and problem-indexing tools
 
-These standalone Python scripts require only Python 3.10 or later.
+These standalone Python scripts use only the Python standard library (Python 3.11 or later for `verify_certificates.py`).
 
 ## Verify a Lean 4 file
 
@@ -22,6 +22,21 @@ python3 tools/verify_lean.py --compiled --jobs 4 --allow-no-theorems --json Trut
 ```
 
 To verify on a disposable remote compute host without storing repository state there, sync the checkout to a temporary directory on that host and run `python3 tools/verify_lean.py` remotely.
+
+## Verify declarative proof certificates
+
+`verify_certificates.py` audits `certificates/<family>/manifest.toml` manifests (stdlib-only, Python 3.11+). Every family directory under `certificates/` must carry a `manifest.toml` declaring:
+
+- `schema_version = 1`, `family`, and a non-empty `[[claims]]` list.
+- For each claim: `id`, `summary`, `tier` (`standard` or `heavy`), optional `lean_reduction` links to `TruthMines.*` modules, pinned `inputs` (`path` + `sha256`, or immutable `zenodo_doi` + `filename` + `sha256` for rare >50–100 MiB artifacts), optional isolated `[[claims.build]]` steps writing to `{build_dir}`, and non-empty `[[claims.checks]]` containing at least one `positive` check and at least one `negative` (tampered/refuted-input) check.
+
+The runner fails closed on missing manifests, stray top-level files, unknown keys, path traversal, SHA-256 mismatches, non-Zenodo external inputs, broken `lean_reduction` references, non-zero positive checks, zero-exit negative checks, missing required stdout/stderr substrings, and timeouts. Under `--tier standard`, `heavy` claims still undergo schema and input SHA-256 checks and are reported explicitly as `deferred_heavy` rather than silently passed; pass `--require-all-tiers` or `--tier all` to require execution of every tier.
+
+```sh
+python3 -E -B tools/verify_certificates.py --all --tier standard
+python3 -E -B tools/verify_certificates.py --diff origin/main --tier standard --json
+python3 -E -B tools/verify_certificates.py certificates/krzyz-eighth-exact --tier all
+```
 
 ## Index open problems from Formal Conjectures
 
@@ -67,14 +82,13 @@ a free key allows about 1,000 searches a day. The key is never written to the re
 
 ## Run the pre-merge submission gate
 
-`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs six checks:
+`check_submission.py` audits explicit file or directory targets, a git diff (`--diff BASE`, including untracked files), or both. It runs five checks:
 
 - Privacy scan across text files up to 2 MiB for personal home directory paths, private key headers, standard token prefixes, inline credential assignments, and raw non-documentation IPv4 addresses in SSH or URL contexts. Pass `--extra-deny-file PATH` or set `CHECK_SUBMISSION_DENY_PATTERNS` to enforce operator-local regex rules at runtime.
 - AST check for bare `assert` statements in non-test Python files under `experiments/`, because `python3 -E -B -O` skips bare assertions.
-- `search_keys` coverage on Lean `@[open_question]` declarations.
+- Unsound LRAT checker scan blocking `drat-trim` `lrat-check` / `c VERIFIED` in experiment scripts.
 - Static Lean hygiene check on in-scope `.lean` files outside `tools/`, blocking raw suppression directives (`warn.sorry`, `guard_msgs`, `skipKernelTC`) and comment-stripped broad imports, bare `sorry`, `native_decide`, and local `axiom` declarations.
 - Optional execution of discovered experiment verifiers (`verify*.py`, `independent*.py`, `check*.py`, excluding test files) under `python3 -E -B -O` when you pass `--run-verifiers`. Runs fail closed on missing Python dependencies, non-zero exit codes, or timeouts; install pinned third-party verifier packages from `tools/verifier-requirements.txt` before running verifiers that depend on them. Control the per-script limit with `--verifier-timeout SEC`.
-- Automatic `frontier/` verification (`audit_curated.py --strict` and `test_evidence.py`) whenever a target touches `frontier/` or you pass `--check-frontier`. Pass `--skip-frontier` to disable it.
 
 The command exits with code 0 when every check passes, code 1 when any check reports an error, and code 2 when arguments are invalid or no targets resolve. Pass `--json` for machine-readable output.
 
@@ -102,9 +116,9 @@ python3 tools/lean_targets.py --base origin/main --plan-out /tmp/lean_targets.js
 
 ### Shared Lean build cache
 
-On a push to `main`, CI checks for a snapshot of all local modules imported by another module. After static checks and successful or skipped Lean verification, a separate job seeds a missing snapshot, including on the first tooling-only push. It uses the same sequential package builds and warning checks. After 260 minutes of local builds it can checkpoint at a package boundary under a partial key, so the next push can resume within a fresh six-hour job. A single long package can still exceed the job limit. Failed builds never save.
+On a push to `main`, CI checks for a snapshot of local modules imported across top-level `TruthMines/` packages together with their transitive local dependencies. After static checks and successful or skipped Lean verification, a separate job seeds a missing snapshot, including on the first tooling-only push. It uses the same sequential package builds and warning checks. After 260 minutes of local builds it can checkpoint at a package boundary under a partial key, so the next push can resume within a fresh six-hour job. A single long package can still exceed the job limit. Failed builds never save.
 
-The key includes a format version, runner OS and architecture, the names and SHA-256 digests of the present `lean-toolchain`, `lakefile.lean`, `lakefile.toml` and `lake-manifest.json`, then a digest of imported source paths and contents. A leaf edit usually needs no new snapshot. Only the last digest can vary on fallback. CI bypasses caching if dependency setup changed the configuration. Bump the format version in `lean_cache.py` for incompatible artifact layouts.
+The key includes a format version, runner OS and architecture, the names and SHA-256 digests of the present `lean-toolchain`, `lakefile.lean`, `lakefile.toml` and `lake-manifest.json`, then a digest of cross-package shared source paths and contents. Edits confined to a single unshared package need no new snapshot. Only the last digest can vary on fallback. CI bypasses caching if dependency setup changed the configuration. Bump the format version in `lean_cache.py` for incompatible artifact layouts.
 
 PRs, including forks, use only the restore action. GitHub scopes PR writes to the merge ref and lets PRs read the base branch cache. A manual dispatch keeps the cache scope of its original ref even after checking out a PR. Dispatch with a PR number from a non-main branch. The workflow rejects that input on main before fetching PR code. The cache contains public build data only. See [GitHub cache access restrictions](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#restrictions-for-accessing-a-cache).
 
@@ -122,15 +136,11 @@ After disk reclamation and external dependencies, restoration requires 5 GiB fre
 python3 -m unittest discover -s tools -p 'test_*.py'
 ```
 
-## Open-question records
-
-`check_records.py` fails when any Lean proposition under `TruthMines/` marked `@[open_question]` omits `search_keys`. Every `@[open_question]` declaration carries `search_keys` so frontier tools can index and search for it externally.
-
 ## Clean weekly release audit and publication
 
 `weekly_release.py` audits a pinned `main` commit in a clean, cache-free temporary checkout and publishes a dated GitHub Release (`vYYYY.MM.DD`) only when every check passes:
 
-- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs Python unit tests (`tools/` and `frontier/`), `tools/check_records.py`, `frontier/audit_curated.py --strict`, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), `python3 -B -m frontier --lean`, and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
+- `audit` checks out `--sha` cleanly (no `.lake/build` reuse), runs `tools/` Python unit tests, `lake exe cache get`, full sequential per-package `lake build` (failing on any `sorry` warning), and `tools/verify_lean.py --compiled` across every tracked `.lean` file outside `lakefile.lean` and `tools/`, writing a SHA-stamped JSON audit report.
 - `publish` validates that the JSON report passed, matches the exact `commit_sha` and complete tracked `.lean` file set of a commit in `main`, checks tag/new-commit guards, creates and pushes an annotated tag at that exact SHA, and runs `gh release create --verify-tag` attaching `verify_report.json` (pass `--dry-run` to preview release notes and guards without tagging or publishing).
 
 Splitting `audit` and `publish` allows a credential-less build server to run Lean compilation and return `verify_report.json` while a separate host with GitHub credentials validates the report and publishes the release.
