@@ -217,6 +217,23 @@ all conjugate into $T$. Then $t=(q-1)/2$ and $k=7$. At
 $n=\lfloor q/24\rfloor$ the gap $d$ is six, which gives the first
 bound. At $n=\lfloor q/48\rfloor$ we have $b\le13d$.
 
+For prime $q$ with the additional condition $q\equiv2,3\pmod5$,
+[TetrahedralMaximal.lean](TetrahedralMaximal.lean) proves that $H$
+is maximal and that $L/M^G$ is primitive and non-Galois.
+For an overgroup of $H$ there are two possibilities.
+
+* If it contains a nonidentity unipotent, conjugate that element to
+  a translation. It generates all translations over a prime field.
+  The two involutions have no common eigenline, so at least one moves
+  infinity. This generates the whole group.
+* Otherwise let the overgroup act on trace-zero matrices of determinant
+  one or a fixed nonsquare. Every nonidentity element fixes exactly two
+  such matrices. No orbit can have fewer than three elements, since the
+  rotations of order three would fix it pointwise and so would both
+  involutions. [Exceptional.lean](Exceptional.lean) uses orbit counting
+  to show that the only possible orders are 12, 24 and 60.
+  The congruences exclude the last two by Lagrange's theorem.
+
 ## Distinct zeros at the mean spacing
 
 [Abundance.lean](Abundance.lean) gives a way to turn a positive lower
