@@ -1,6 +1,6 @@
 module
 
-public import OAI.NumberTheory.Transcendence.TensorRate.Rank
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Rank
 
 /-!
 # Ordinary tensor rank in coordinates

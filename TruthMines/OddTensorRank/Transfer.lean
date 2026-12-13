@@ -2,10 +2,10 @@ module
 
 public import TruthMines.OddTensorRank.Format
 public import TruthMines.OddTensorRank.Spread
-public import OAI.NumberTheory.Transcendence.TensorRate.PriceImage
-public import OAI.NumberTheory.Transcendence.TensorRate.Copy.Cost
-public import OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
-public import OAI.NumberTheory.Transcendence.TensorRate.Triangle
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.PriceImage
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Copy.Cost
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.FlatLaw
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Triangle
 
 /-!
 # From a geometric median to asymptotic tensor rank

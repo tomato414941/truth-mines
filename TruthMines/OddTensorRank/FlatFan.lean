@@ -1,6 +1,6 @@
 module
 
-public import OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.Schanuel.CAT.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Convex.Join
 

@@ -1,11 +1,11 @@
 module
 
 public import TruthMines.OddTensorRank.Ellipse
-public import OAI.NumberTheory.Transcendence.TensorRate.Convexity
-public import OAI.NumberTheory.Transcendence.TensorRate.BaseChange
-public import OAI.NumberTheory.Transcendence.TensorRate.Distance
-public import OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
-public import OAI.NumberTheory.Transcendence.TensorRate.Patch
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Convexity
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.BaseChange
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Distance
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.MeanWidth
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.TensorRate.Patch
 
 /-!
 # An ellipse at almost every point of a diameter
