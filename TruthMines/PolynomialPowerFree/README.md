@@ -38,12 +38,16 @@ inclusion-exclusion without cancellation in the errors.
 ## Comparison
 
 [Granville](https://dms.umontreal.ca/~andrew/PDF/polysq3.pdf) obtained the
-squarefree density assuming abc. [Pasten, Theorem 1.1](https://people.math.harvard.edu/~hpasten/preprints/SqfErrIJNT.pdf#page=1)
+squarefree density assuming abc. [Murty and Pasten, Theorem 1.1](https://people.math.harvard.edu/~hpasten/preprints/SqfErrIJNT.pdf#page=1)
 gave a logarithmic saving in the error under abc.
 [Family 020](https://github.com/openai/math/blob/main/preprints/Squarefree-values-of-quartics-and-power-free-values-of-polynomials-September-24-2026/manuscript.pdf)
 gives the squarefree density for irreducible quartics and the
 $(d-2)$-power-free density in degrees four through eight under the
-local condition. The estimate here applies to every degree and every
+local condition. [Tomar](https://aixiv.online/pdf/2612.03518#page=1)
+covers further ranges of $k$ relative to the degree. The repository's
+[quartic transfer result](../../experiments/quartic-squarefree-primes-in-progressions/README.md)
+also studies prime arguments. Here we count at integer arguments.
+The estimate applies to every degree and every
 $k\ge2$, including reducible separable polynomials.
 
 ## Proof
@@ -56,7 +60,7 @@ $k\ge2$, including reducible separable polynomials.
    [Projection](Projection.lean) and [Growth](Growth.lean) use the
    primitive reduction of $(P(n),D-P(n),-D)$. A large $Q(F(n))$
    forces the ratio of the product radical to the height to be
-   $\ll_F n/Q(F(n))$. The cover has bounded multiplicity.
+   $\ll_F (n+1)/Q(F(n))$ away from a fixed finite set. The cover has bounded multiplicity.
    Apply the [uniform signed count](../AbcCounting/Results.lean)
    to obtain [a bound uniform in $Y>0$](Tails.lean),
    $$

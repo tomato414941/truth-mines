@@ -24,10 +24,6 @@ lemma hit_nonneg (F : ℤ[X]) (k m n : ℕ) : 0 ≤ hit F k m n := by
 lemma actual_nonneg (F : ℤ[X]) (k N m : ℕ) : 0 ≤ actual F k N m :=
   sum_nonneg (fun _ _ => hit_nonneg ..)
 
-lemma actual_eq_card (F : ℤ[X]) (k N m : ℕ) :
-    actual F k N m = #((range N).filter (fun n => value F n ≠ 0 ∧ m^k ∣ value F n)) := by
-  simp [actual, hit]
-
 private lemma weighted_at {p : ℝ} (hp : 1 < p) {l : ℕ} (hl : 0 < l)
     (F : ℤ[X]) (n : ℕ) (s : Finset ℕ) :
     ∑ m ∈ s, (m : ℝ)^l * hit F (l+1) m n ≤ (weight F n)^p * series p := by

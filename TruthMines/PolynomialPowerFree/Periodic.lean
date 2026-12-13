@@ -31,13 +31,6 @@ theorem rho_eq_card (F : ℤ[X]) (q : ℕ) :
 
 lemma rho_nonneg (F : ℤ[X]) (q : ℕ) : 0 ≤ rho F q := by rw [rho_eq_card]; positivity
 
-lemma rho_le (F : ℤ[X]) (q : ℕ) : rho F q ≤ q := by
-  rw [rho_eq_card]
-  exact Nat.cast_le.mpr ((card_filter_le ..).trans_eq (card_range _))
-
-lemma frequency_nonneg (F : ℤ[X]) (k m : ℕ) : 0 ≤ frequency F k m :=
-  div_nonneg (rho_nonneg ..) (by positivity)
-
 lemma certifies (F : ℤ[X]) (q n : ℕ) :
     q ∣ value F n ↔ (F.map (Int.castRingHom (ZMod q))).eval (n : ZMod q) = 0 := by
   have he := eval_map_apply (p := F) (Int.castRingHom (ZMod q)) (n : ℤ)
