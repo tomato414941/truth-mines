@@ -1,17 +1,28 @@
 # Packing cross-polytopes by translation
 
-[CrossPacking.cross_polytope_packing](Packing.lean) gives constants $N,L_0$
-such that for $n\ge N$, $L\ge L_0$ and every finite $C\subset [0,L]^n$
-with $\|x-y\|_1\ge2$ for all distinct $x,y\in C$,
+[CrossPacking.cross_polytope_density](Density.lean) gives a dimension
+threshold $N$ such that for every $n\ge N$, every set $C\subset\mathbb R^n$
+with $\|p-q\|_1\ge2$ for all distinct $p,q\in C$, and every translated
+axis-parallel cube $Q$ of side $L\ge70000$,
 
 $$
-|C|\,\frac{2^n}{n!} \le (0.696 L)^n.
+\operatorname{vol}\left(Q\cap\bigcup_{p\in C}(p+B_1)\right)
+\le 0.696^n\operatorname{vol}(Q),
+\qquad B_1=\{x:\|x\|_1\le1\}.
 $$
 
-Here $2^n/n!$ is the volume of the unit cross-polytope. The finite-box
-formulation bounds the upper density in large cubes by $0.696^n$, with
-arbitrary centers and a common orientation. For balls meeting a cube,
-one can count centers in the cube with side length increased by two.
+This bounds the translative packing density of the cross-polytope.
+Centers are arbitrary and the orientation is common to all copies.
+The inequality holds for all large cubes at once, so it also bounds
+the upper limit of the covered fraction as $L\to\infty$ at fixed $n$.
+
+[CrossPacking.cross_polytope_packing](Packing.lean) gives the finite
+estimate for a constant $D>0$, all sufficiently large $n$, $nL\ge D$
+and every finite family of such centers in $[0,L]^n$,
+
+$$
+|C|\,\frac{2^n}{n!} \le (0.69598 L)^n.
+$$
 
 ## Comparison
 
@@ -118,9 +129,15 @@ has a pair at $\ell_1$ distance at most $2\cdot0.85172sn$.
 [Translate](Translate.lean) counts the images of pairs consisting of a
 center $p$ and a word $x$ under $(p,x)\mapsto\lfloor ap\rfloor+x$,
 where $a=(0.85172s+1)n$. The short-pair result bounds every fiber by
-$\exp(0.10250n)$ even after rounding. Taking $s\ge200000$ and $L\ge s^2+1$,
+$\exp(0.10250n)$ even after rounding. Taking $s\ge200000$ and $nL\ge s^2+1$,
 the number of possible outputs is at most $(0.85173snL)^n$.
-Finally $n!\ge(n/e)^n$ and $2\cdot0.85173\exp(1+0.10250-1.99762)<0.696$.
+Finally $n!\ge(n/e)^n$ and $2\cdot0.85173\exp(1+0.10250-1.99762)<0.69598$.
+
+Only centers in the cube with side increased by two contribute to the
+covered volume. Applying the estimate to all finite subsets of these
+centers proves finiteness. Mathlib gives the volume $2^n/n!$ of each closed
+unit ball. Subadditivity and $0.69598(L+2)\le 0.696L$ for $L\ge70000$
+give the stated volume theorem directly.
 
 ## Application to exceptional abc triples
 
