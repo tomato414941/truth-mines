@@ -7,7 +7,7 @@ The [definition](../Core/NumberTheory/Transcendence/Curves/PeriodDefs.lean)
 uses nested interval integrals. In particular $P$ contains $\pi$ and all
 logarithms of nonzero algebraic numbers.
 
-## Theorem
+## Linear disjointness
 
 Let $M$ be the field generated over $E$ by **all Mahler values**.
 Then $M$ and $P$ are linearly disjoint over $E$. In particular
@@ -28,13 +28,36 @@ points in the open unit disk where $f$ is analytic. One may mix bases
 and arguments freely. A coefficient can vanish at the point, and the
 orbit can pass through poles of $f$.
 
-The [linear disjointness theorem of Faverjon et al., §1.1](https://arxiv.org/pdf/2611.12396#page=3)
+The [linear disjointness theorem of Faverjon and Adamczewski, §1.1](https://arxiv.org/pdf/2611.12396#page=3)
 separates algebras of Mahler values for inequivalent base and argument
 pairs. Here one side can contain all pairs together. The other side
 is the field of curve periods. The argument does not require the
 classification of relations internal to the Mahler values.
 
-## Proof
+## Logarithms over the Mahler field
+
+[Logarithms.lean](Logarithms.lean) proves that a family of complex
+logarithms of algebraic numbers, linearly independent over $\mathbb Q$,
+is algebraically independent over $M$. The choice of branches is
+arbitrary. In particular
+
+$$
+\pi,\quad \log 2,\quad \log 3,\quad \log 5,\quad \log 7,\quad\ldots
+$$
+
+are jointly algebraically independent over the field of **all** Mahler
+values. Every nonzero logarithm of an algebraic number and $\pi$ are
+therefore transcendental over $M$.
+
+The [logarithm theorem](../Core/NumberTheory/Transcendence/Proofs/IndependentLogarithms.lean)
+from the OpenAI Math library gives algebraic independence over $E$.
+These logarithms belong to $P$ by the integral of $dx/x$. Symmetry of
+linear disjointness transfers independence of all their monomials to
+$M$. For the displayed family, the proof uses the rational independence
+of $2\pi i$ and the prime logarithms, then rescales the first coordinate
+by a nonzero algebraic number.
+
+## Proof of linear disjointness
 
 1. Sample rational sequences of at most exponential height along a
    free ultrafilter. Filter their $E$-algebra by total degree, allowing
@@ -67,7 +90,6 @@ classification of relations internal to the Mahler values.
    have logarithmic height $O(n)$ in a fixed number field. A trace-dual
    basis gives controlled rational coordinates. The Taylor expansions
    now have filtered degree cost at most one at every precision.
-
 6. [Companion.lean](Companion.lean) passes from a scalar equation
    starting at any iterate to a finite system. If the first term occurs
    at index $j$, start the orbit at a $q^j$-th root of the argument.

@@ -51,4 +51,9 @@ theorem mahlerField_algebraicIndependent {I : Type} {y : I → ℂ}
     AlgebraicIndependent Curves.periodField y :=
   period_algebraicIndependent (fun i => mahlerField_le (h i)) hy
 
+/-- The converse transfer, with coefficients in the whole Mahler field. -/
+theorem over_mahlerField {I : Type} {y : I → ℂ} (h : ∀ i, y i ∈ Curves.periodField)
+    (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent mahlerField y :=
+  algebraicIndependent_of_disjoint mahlerField_linearDisjoint.symm h hy
+
 end TruthMines.MahlerPeriods

@@ -74,7 +74,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(find TruthMines/Core/NumberTheory/ExplicitPrimeBounds TruthMines/Core/NumberTheory/Sieve TruthMines/ErdosPrimePowerCofactorValues -name '*.lean' | sort)
 ```
 
-## Curve-period subspace theorem (Apache-2.0)
+## Curve periods and algebraic independence of logarithms (Apache-2.0)
 
 The proof used in [MahlerPeriods](../MahlerPeriods/) is adapted from the
 [OpenAI Math transcendence library at 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
@@ -89,8 +89,16 @@ Upstream license references in comments refer to [LICENSE-APACHE](LICENSE-APACHE
   API calls for Lean 4.35.0.
 * `Transcendence/Proofs/CurvePeriodSubspace.lean` assembles the steps
   from `Proofs/LogarithmIndependence` and `Proofs/PolynomialApproximation`
-  through the integer subspace theorem. The logarithm-independence and
-  polynomial-approximation applications are outside this assembly.
+  through the integer subspace theorem.
+* `Transcendence/Proofs/IndependentLogarithms.lean` assembles the steps
+  leading to `LogAI` in `Proofs/ExponentialAndLogarithmIndependence` and
+  `Proofs/ZetaAndExponentials`. The selection uses the logarithm part of
+  `Exponential/Kummer/Numerical`, with definitions from `Headline` and
+  `LogScaled` and descent from `Numerical/Descend`.
+* The scale definitions, tensor transfer specifications and exponential
+  interfaces are grouped with their proofs. The affected file headers
+  identify the combined sources. The prime window statement comes from
+  the existing `Exponential/Probe/Primes` module.
 * Interface declarations are grouped with proofs in `Shared/Einstein`
   and the `Projective`, `Bridge`, `Swap` and `Loop` directories under
   `CurvePeriods`. The curve path quotient and coefficient calculations

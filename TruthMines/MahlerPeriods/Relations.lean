@@ -34,12 +34,26 @@ private theorem monomials_iff (K : Type) [Field K] [Algebra K ℂ] :
   exact ⟨fun h => b.linearIndependent.map' f (LinearMap.ker_eq_bot.mpr h),
     fun h => LinearMap.injective_of_linearIndependent b.span_eq h⟩
 
-theorem period_algebraicIndependent (h : ∀ i, y i ∈ approximationField)
-    (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent Curves.periodField y := by
+private theorem baseChange {A B : IntermediateField qbar ℂ} (hd : A.LinearDisjoint B)
+    (h : ∀ i, y i ∈ A) (hy : LinearIndependent qbar y) : LinearIndependent B y := by
+  let b (i : I) : A := ⟨y i, h i⟩
+  have hb : LinearIndependent qbar b := by
+    apply LinearIndependent.of_comp A.val.toLinearMap
+    exact hy
+  exact hd.linearIndependent_left hb
+
+/-- A linearly disjoint field extension preserves independent families
+of monomials, hence algebraic independence. -/
+theorem algebraicIndependent_of_disjoint {A B : IntermediateField qbar ℂ} (hd : A.LinearDisjoint B)
+    (h : ∀ i, y i ∈ A) (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent B y := by
   rw [monomials_iff] at hy ⊢
-  apply period_linearIndependent _ hy
+  apply baseChange hd _ hy
   intro a
-  exact approximationField.prod_mem (fun i _ => approximationField.pow_mem (h i) (a i))
+  exact A.prod_mem (fun i _ => A.pow_mem (h i) (a i))
+
+theorem period_algebraicIndependent (h : ∀ i, y i ∈ approximationField)
+    (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent Curves.periodField y :=
+  algebraicIndependent_of_disjoint approximationField_linearDisjoint h hy
 
 theorem period_transcendental {z : ℂ} (h : z ∈ approximationField)
     (hz : Transcendental qbar z) : Transcendental Curves.periodField z := by
