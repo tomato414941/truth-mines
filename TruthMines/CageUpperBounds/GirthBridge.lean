@@ -9,7 +9,7 @@ import Mathlib.Data.List.Sort
 
 This module formalizes canonical `(k, g)`-cage order upper bounds over `Mathlib`'s `SimpleGraph`,
 constructs symmetric finite Cayley graphs `cayleyGraph S`, proves `k`-regularity and
-left-translation automorphism invariance, and establishes a pure-kernel girth bridge theorem:
+left-translation automorphism invariance, and establishes a Cayley girth bridge theorem:
 
 * **Non-backtracking half-girth bridge (`le_egirth_of_nbWords_nodup`)**: If all non-backtracking
   words of length at most `d` over a symmetric generating list `S` have pairwise distinct group

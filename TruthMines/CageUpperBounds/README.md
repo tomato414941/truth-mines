@@ -6,17 +6,17 @@ For integers $k \ge 3$ and $g \ge 3$, a **`(k, g)`-graph** is a finite $k$-regul
 
 $$M(8, 9) = 1 + 8 \sum_{i = 0}^{3} 7^i = 1 + 8 + 56 + 392 + 2{,}744 = 3{,}201,$$
 
-strengthened to $n(8, 9) \ge 3{,}202$ by the Bannai–Ito (1973) and Damerell (1973) non-existence theorem for Moore graphs of diameter $d \ge 3$.
+strengthened to $n(8, 9) \ge 3{,}202$ by the Bannai–Ito (1973) and Damerell (1973) non-existence theorem for Moore graphs of diameter $d \ge 3$, and further to $n(8, 9) \ge 3{,}203$ by Bannai and Ito's (1981) non-existence theorem for regular graphs of excess one.
 
-In the cage surveys and censuses (Exoo and Jajcay, Dynamic Survey `#DS16`; House of Graphs cages meta-directory; Exoo, Goedgebeur, Jooken, Stubbe, and Van den Eede, `arXiv:2511.07247`), no dedicated $(8, 9)$-graph below the split Cayley generalized hexagon $H(7)$ of order $n(8, 12) = 2(1 + 7 + 7^2 + 7^3 + 7^4 + 7^5) = 39{,}216$ is recorded (apart from the trivial Sauer monotonicity / single-tree excision corollary $n(8, 9) < n(8, 10) < n(8, 11) < n(8, 12) = 39{,}216$, i.e. $n(8, 9) \le 39{,}213$, while the general algebraic upper bound of Lazebnik, Ustimenko, and Woldar gives $2 \cdot 8^{6} = 524{,}288$ and Sauer's bound gives $2 \cdot 7^{7} = 1{,}647{,}086$):
+Classical cage surveys and censuses (Exoo and Jajcay, Dynamic Survey `#DS16`; House of Graphs cages meta-directory; Exoo, Goedgebeur, Jooken, Stubbe, and Van den Eede, `arXiv:2511.07247`) leave the $(8, 9)$ entry open below the split Cayley generalized hexagon $H(7)$ of order $n(8, 12) = 2(1 + 7 + 7^2 + 7^3 + 7^4 + 7^5) = 39{,}216$ ($n(8, 9) \le 39{,}213$ via Sauer's strict girth monotonicity $n(k, g) < n(k, g + 1)$). More recent public record tables improve this classical benchmark in two steps: **Leaps in Bounds** (`cage-8-9`) records S. Taghiyev's verified $38{,}871$-vertex $(8, 9)$-graph ($n(8, 9) \le 38{,}871$), and **Quantavane** (November 2026) constructs an $8$-regular graph of exact girth $10$ on $(7^3 - 1)(2 \cdot 7^2 + 2 \cdot 7 + 1) = 38{,}646$ vertices by ideal-subhexagon excision from $H(7)$ ($n(8, 10) \le 38{,}646$), which implies $n(8, 9) \le 38{,}645$ by Sauer's girth monotonicity:
 
-| $(k, g)$ | Moore Lower Bound | Prior Best Upper Bound Benchmark | New Certified Upper Bound | Improvement vs. $H(7)$ |
+| $(k, g)$ | Known Lower Bound | Prior Best Upper Bounds | New Certified Upper Bound | Margin Over Prior Best |
 | :--- | :--- | :--- | :--- | :--- |
-| `(8, 9)` | `3,202` (Moore `3,201` + Bannai–Ito) | `39,216` ($H(7)$ generalized hexagon `n(8, 12) = 39,216`; `39,213` via Sauer monotonicity) | **`34,453`** | **`-4,763` vertices** (`-4,760` vs. Sauer corollary) |
+| `(8, 9)` | `3,203` (Moore `3,201` + Bannai–Ito 1973, 1981) | `38,645` (Sauer monotonicity from Quantavane `n(8, 10) ≤ 38,646`); `38,871` (Taghiyev `(8, 9)`-graph, Leaps in Bounds); `39,213` (Sauer monotonicity from $H(7)$ `n(8, 12) = 39,216`) | **`34,453`** | **`-4,192` vertices** vs. `38,645` (`-4,418` vs. Taghiyev `38,871`; `-4,760` vs. $H(7)$ excision `39,213`) |
 
 ## Main Formalized Results
 
-All definitions are grounded directly on Mathlib's `SimpleGraph`, `SimpleGraph.Connected`, `SimpleGraph.IsRegularOfDegree`, `SimpleGraph.egirth`, and `SimpleGraph.girth`, and verified in Lean 4's pure kernel (`decide +kernel`, zero `sorry`, zero `native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only):
+All definitions are grounded directly on Mathlib's `SimpleGraph`, `SimpleGraph.Connected`, `SimpleGraph.IsRegularOfDegree`, `SimpleGraph.egirth`, and `SimpleGraph.girth`, and checked in the Lean 4 kernel (`decide`, zero `sorry`, zero `native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only):
 
 1. **`cageOrder_8_9_le_34453` / `cageOrderBound8_9_proved`** (`Witness8_9.lean`, `Questions.lean`):
    $$n(8, 9) \le 34{,}453$$
@@ -41,15 +41,15 @@ have non-involutory $y$-coordinates ($\not\equiv 0 \pmod{131}$), yielding an $8$
 $$S = \{22{,}277,\ 1{,}565,\ 9{,}632,\ 27{,}048,\ 20{,}777,\ 4{,}506,\ 6{,}097,\ 29{,}797\}.$$
 
 * **Connectivity**: The commutator $c = g_1 g_2 g_1^{-1} g_2^{-1} = (189, 0)$ generates the normal subgroup $C_{263} \times \{0\}$ (since $231 \cdot 189 \equiv 1 \pmod{263}$), while $g_1 = (170, 7)$ surjects onto $\mathbb{Z}_{131}$ (since $75 \cdot 7 \equiv 1 \pmod{131}$), proving algebraically that every $g \in G$ is reachable from $1$.
-* **Girth $\ge 9$**: All $1 + 8 + 56 + 392 + 2{,}744 = 3{,}201$ non-backtracking words of length $\le 4$ over $S$ evaluate to $3{,}201$ pairwise distinct elements of $G$, certified in-kernel via bottom-up bounded-fuel mergesort and strict monotonicity verification (`fastNBProdsUpTo4_sorted_inc`).
-* **Exact Girth $= 9$**: The closed $9$-step word `[22277, 22277, 22277, 9632, 29797, 27048, 29797, 4506, 9632]` traverses $9$ pairwise distinct vertices before returning to $1$ (`witnessGraph_egirth_and_girth`), and the graph has diameter $7$.
+* **Girth $\ge 9$**: All $1 + 8 + 56 + 392 + 2{,}744 = 3{,}201$ non-backtracking words of length $\le 4$ over $S$ evaluate to $3{,}201$ pairwise distinct elements of $G$, certified in the Lean kernel via bottom-up bounded-fuel mergesort and strict monotonicity verification (`fastNBProdsUpTo4_sorted_inc`).
+* **Exact Girth $= 9$**: The closed $9$-step word `[22277, 22277, 22277, 9632, 29797, 27048, 29797, 4506, 9632]` traverses $9$ pairwise distinct vertices before returning to $1$ (`witnessGraph_egirth_and_girth`).
 
 ## Module Map
 
-* `TruthMines/CageUpperBounds/FrobCayley.lean`: Frobenius group `FrobElem` ($C_{263} \rtimes C_{131}$), O(1)-depth verified modular exponentiation `fastPow2`, `Group` and `Fintype` (`card = 34,453`) instances, and injective encoding `toNat`.
-* `TruthMines/CageUpperBounds/GirthBridge.lean`: `IsRegularGirthGraph`, `CageOrderUpperBound`, `CageOrderLowerBound`, `cayleyGraph`, `cayleyGraph_isRegular`, left-multiplication automorphisms and algebraic connectivity lemmas, bottom-up pure-kernel `fuelMergeSort`, `le_egirth_of_nbWords_nodup`, and `egirth_eq_and_girth_eq_of_cycleSteps`.
-* `TruthMines/CageUpperBounds/Witness8_9.lean`: Pure-`ℕ` mirror arithmetic (`fastMul`, `fastNBStates`), algebraic proof of `witnessGraph_connected`, pure-kernel `3,201`-word distinctness certificate `fastNBProdsUpTo4_sorted_inc`, explicit `9`-cycle proof `witnessGraph_egirth_and_girth`, and `cageOrder_8_9_le_34453`.
-* `TruthMines/CageUpperBounds/Questions.lean`: Exported proved bound theorem (`CageOrderBound8_9`, `cageOrderBound8_9_proved`) and `@[open_question]` optimality lower-bound frontier declaration (`CageOrderOptimality8_9`).
+* `TruthMines/CageUpperBounds/FrobCayley.lean`: Frobenius group `FrobElem` ($C_{263} \rtimes C_{131}$), unrolled 8-bit verified modular exponentiation `fastPow2`, `Group` and `Fintype` (`card = 34,453`) instances, and injective encoding `toNat`.
+* `TruthMines/CageUpperBounds/GirthBridge.lean`: `IsRegularGirthGraph`, `CageOrderUpperBound`, `CageOrderLowerBound`, `cayleyGraph`, `cayleyGraph_isRegular`, left-multiplication automorphisms and algebraic connectivity lemmas, bottom-up bounded-fuel `fuelMergeSort`, `le_egirth_of_nbWords_nodup`, and `egirth_eq_and_girth_eq_of_cycleSteps`.
+* `TruthMines/CageUpperBounds/Witness8_9.lean`: `ℕ`-encoded mirror arithmetic (`fastMul`, `fastNBStates`), algebraic proof of `witnessGraph_connected`, `3,201`-word distinctness certificate `fastNBProdsUpTo4_sorted_inc`, explicit `9`-cycle proof `witnessGraph_egirth_and_girth`, and `cageOrder_8_9_le_34453`.
+* `TruthMines/CageUpperBounds/Questions.lean`: Exported proved bound theorem (`CageOrderBound8_9`, `cageOrderBound8_9_proved`) and `@[open_question]` sharpness proposition (`CageOrderOptimality8_9`) for the remaining interval `3,203 ≤ n(8, 9) ≤ 34,453`.
 
 ## References
 
@@ -57,6 +57,9 @@ $$S = \{22{,}277,\ 1{,}565,\ 9{,}632,\ 27{,}048,\ 20{,}777,\ 4{,}506,\ 6{,}097,\
 * P. Erdős and H. Sachs, *"Reguläre Graphen gegebener Taillenweite mit minimaler Knotenzahl"*, Wiss. Z. Martin-Luther-Univ. Halle-Wittenberg Math.-Natur. Reihe 12 (1963), 251–257.
 * N. Sauer, *"Extremaleigenschaften regulärer Graphen gegebener Taillenweite, I & II"*, Sitzungsber. Österreich. Akad. Wiss. Math.-Natur. Kl. S.-B. II 176 (1967), 9–43.
 * E. Bannai and T. Ito, *"On finite Moore graphs"*, J. Fac. Sci. Univ. Tokyo Sect. IA Math. 20 (1973), 191–208.
+* E. Bannai and T. Ito, *"Regular graphs with excess one"*, Discrete Math. 37 (1981), 147–158.
 * G. Exoo and R. Jajcay, *"Dynamic cage survey"*, Electronic Journal of Combinatorics, Dynamic Survey `#DS16` (2013). https://www.combinatorics.org/ojs/index.php/eljc/article/view/DS16
 * G. Exoo, J. Goedgebeur, J. Jooken, L. Stubbe, and T. Van den Eede, *"New bounds and constructions for cages"*, `arXiv:2511.07247` (2026). https://arxiv.org/abs/2511.07247
 * House of Graphs, *"Cages meta-directory"* (accessed 2026-12-13). https://houseofgraphs.org/meta-directory/cages
+* Leaps in Bounds, *"Cage `(8, 9)` record table"* (recording S. Taghiyev's `38,871`-vertex `(8, 9)`-graph and the `3,203` Bannai–Ito lower bound, accessed 2026-12-13). https://leapsinbounds.org/constants/cage-8-9/
+* Quantavane, *"Verified records: girth-10 ideal-subhexagon excision construction (`n(8, 10) ≤ 38,646`)"* (accessed 2026-12-13). https://quantavane.com/results/

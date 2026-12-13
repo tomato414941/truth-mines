@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 
 This file defines the finite Frobenius group `FrobElem` of order `263 * 131 = 34,453`
 (`C_263 ⋊ C_131` with multiplier `2` of multiplicative order `131` modulo `263`), using an
-O(1)-depth unrolled binary modular exponentiation `fastPow2` verified equal to `(2 : ZMod 263) ^ n`
+unrolled 8-bit binary modular exponentiation `fastPow2` verified equal to `(2 : ZMod 263) ^ n`
 for all `n < 256`. It proves the `Group` axioms, establishes `Fintype.card FrobElem = 34453`, and
 provides an injective `ℕ` encoding `toNat` together with its decoder `ofNat`.
 -/

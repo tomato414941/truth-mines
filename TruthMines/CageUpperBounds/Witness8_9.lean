@@ -4,14 +4,17 @@ import TruthMines.CageUpperBounds.GirthBridge
 /-!
 # Explicit `34,453`-Vertex Connected `8`-Regular Graph of Girth `9` (`n(8, 9) ≤ 34,453`)
 
-Constructs and certifies in pure Lean 4 kernel (`0 sorry`, `0 native_decide`) an explicit
-connected `8`-regular simple Cayley graph on the Frobenius group `FrobElem` (`C_263 ⋊ C_131`,
-order `263 * 131 = 34,453`) of exact girth `9`, establishing the new world-record upper bound
+Constructs and certifies in Lean 4 (`0 sorry`, `0 native_decide`) an explicit connected
+`8`-regular simple Cayley graph on the Frobenius group `FrobElem` (`C_263 ⋊ C_131`, order
+`263 * 131 = 34,453`) of exact girth `9`, establishing the improved upper bound
 
 `n(8, 9) ≤ 34,453`,
 
-improving the generalized hexagon `H(7)` benchmark `n(8, 12) = 39,216` (and vertex-excision
-corollary `39,213`) by `4,763` vertices.
+which reduces the prior best bound `n(8, 9) ≤ 38,645` (implied via Sauer's strict girth
+monotonicity by Quantavane's `38,646`-vertex `(8, 10)`-graph) by `4,192` vertices and S. Taghiyev's
+dedicated `38,871`-vertex `(8, 9)`-graph (Leaps in Bounds) by `4,418` vertices (and lies `4,763`
+vertices below the split Cayley generalized hexagon `H(7)` order `n(8, 12) = 39,216`, or `4,760`
+below its Sauer monotonicity bound `39,213`).
 -/
 
 namespace TruthMines.CageUpperBounds
@@ -410,7 +413,7 @@ theorem witnessGraph_girth : witnessGraph.girth = 9 :=
 theorem witnessGraph_isRegularGirth : IsRegularGirthGraph witnessGraph 8 9 :=
   ⟨witnessGraph_connected, witnessGraph_isRegular, witnessGraph_girth⟩
 
-/-- Pure-kernel machine-checked world-record upper bound `n(8, 9) ≤ 34,453`. -/
+/-- Machine-checked upper bound `n(8, 9) ≤ 34,453`. -/
 theorem cageOrder_8_9_le_34453 : CageOrderUpperBound 8 9 34453 := by
   refine ⟨FrobElem, inferInstance, inferInstance, witnessGraph, inferInstance, ?_,
     witnessGraph_isRegularGirth⟩
