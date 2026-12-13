@@ -1,4 +1,4 @@
-# Mahler values and curve periods
+# Digit complexity, Mahler values and curve periods
 
 Write $E=\overline{\mathbb Q}$ and let $P$ be the field generated over
 $E$ by iterated integrals of regular differentials on smooth affine
@@ -7,7 +7,88 @@ The [definition](../Core/NumberTheory/Transcendence/Curves/PeriodDefs.lean)
 uses nested interval integrals. In particular $P$ contains $\pi$ and all
 logarithms of nonzero algebraic numbers.
 
+## Digit complexity
+
+Let $p_b(x,n)$ count the distinct length-$n$ blocks anywhere in
+the base-$b$ fractional digits of $x$. We use the expansion given
+by successive [floors](DigitBlocks.lean), with indices starting at zero.
+For every irrational real $x$ algebraic over $P$ and every integer $b\ge2$,
+
+$$
+\lim_{n\to\infty}\frac{p_b(x,n)}{n}=+\infty.
+$$
+
+In particular every irrational real with automatic digits is
+**transcendental over $P$**. See [ComplexityGrowth.lean](ComplexityGrowth.lean).
+The [finite-kernel proof](AutomaticWords.lean) works in any input
+base $q\ge 2$, even when $q\ne b$. If the $q$-kernel has size $D$,
+then an aligned block of length $q^k$ is determined by $D$ digits.
+A factor of length $n$ meets at most two such blocks for the first
+$q^k>n$, giving $p_b(x,n)\le q b^{2D}n$.
+
+[Adamczewski and Bugeaud](https://annals.math.princeton.edu/2007/165-2/p04)
+proved superlinear growth for irrational algebraic numbers.
+[Yu, Theorem 1.3](https://arxiv.org/pdf/2612.11441#page=3) gives a
+lower bound of two on the limsup for $\pi$.
+[Krisman, page 3](https://hexagonmath.org/pdf/2612.01588v1#page=3)
+points out that a repetition argument with the curve-period subspace
+theorem excludes membership in $P$ for irrational automatic numbers
+and leaves transcendence over $P$ open.
+
+Here is the distinction between the two steps of the proof.
+
+* For irrational $x\in P$, [repetitions](Repetitions.lean) of length
+  $n$ cannot begin twice in the first $Cn$ positions for any fixed $C$
+  and all sufficiently large $n$. After separating overlaps, apply
+  the subspace theorem to $b^j,b^i,\lfloor b^j x\rfloor-\lfloor b^i x\rfloor$
+  and use the finite places dividing $b$. Equal blocks make the form
+  with coefficients $x,-x,-1$ small. The gap between the positions
+  tends to infinity, so a fixed rational relation contradicts irrationality.
+* For $x$ algebraic over $P$, a linear bound along a subsequence
+  would put $x$ in an [approximation field](LinearComplexity.lean)
+  linearly disjoint from $P$ over $E$. Hence $x\in E\subset P$,
+  contradicting the first step. We need the bound only at lengths
+  $4n$ along one free ultrafilter. Monotonicity passes from an
+  arbitrary sequence of lengths to their roundings down to multiples
+  of four.
+
+### From bounded word counts to a fixed list of rational coordinates
+
+Assume $p_b(x,4n)\le Kn$. At some $2n\le m\le4n$ at most $K$
+length-$m$ words have two or more right extensions, by summing
+[successive increases of complexity](WordCount.lean). Mark occurrences
+of these words, the initial word, and one recurrent word. Each gap
+between consecutive marks is [forced](ForcedPaths.lean) by its
+initial word and the next digit. No interior word can repeat, so
+the gap has length at most $Kn+1$.
+
+From a marked position, go to the first mark at least $n$ steps
+ahead. Before its final gap this step has a short part of length
+less than $n$. For fixed initial and terminal marks of this short
+part, take the shortest such transition. All longer ones have this
+prefix. Their extra parts are prefixes of the same word and
+[commute under concatenation](Overlaps.lean) by overlap. Thus all
+nonempty extra parts, repeated periodically, have the same value.
+[Two rationals](ShortTransitions.lean) suffice for the short part,
+with variable powers of $b^{-1}$ for their positions.
+
+The [tables](CompressedSteps.lean) have at most
+$2(K+2)^2+b(K+2)$ entries of at most $(K+1)n$ digits each in the
+numerator and denominator. Reading $J$ [steps](ReadSteps.lean)
+costs no new table entries and leaves error at most $b^{-Jn}$.
+The variable positions are handled by the dimension argument below.
+
 ## Linear disjointness
+
+The [joint theorem](Subseries.lean) gives $L$ linearly disjoint
+from $P$ over $E$, where $L$ is generated over $E$ by all three classes
+together.
+
+* All Mahler values as specified below.
+* All subseries of $\sum_{n\ge0}a^{q^n}$ for $a\in E$ with
+  $|a|<1$ and any integer $q\ge2$.
+* All real numbers $x$ with $p_b(x,n)=O(n)$ in some integer base
+  $b\ge2$. Here one fixed free ultrafilter works for every generator.
 
 Let $M$ be the field generated over $E$ by **all Mahler values**.
 Then $M$ and $P$ are linearly disjoint over $E$. In particular
@@ -53,6 +134,13 @@ More generally, adjoining to $M$ all subseries $\sum_{n\in A}a^{q^n}$
 at **all** algebraic $|a|<1$, for all $q\ge 2$ and all $A$, still gives
 a field linearly disjoint from $P$ over $E$. See [Subseries.lean](Subseries.lean).
 This last statement allows arbitrary dependencies among the generators.
+
+For context, [Nishioka, Theorem 1](https://www.impan.pl/shop/publication/transaction/download/product/82567#page=1)
+studies algebraic independence over the algebraic numbers for
+Fredholm series in different bases. [Krisman, Theorem 1.4](https://hexagonmath.org/pdf/2612.01588v1#page=3)
+covers transcendence over $P$ for individual lacunary expansions
+including these singletons. The result here controls mixed relations
+even for many subseries in the same base.
 
 The proof has two parts.
 
@@ -129,8 +217,7 @@ See [AffineIdeal.lean](AffineIdeal.lean).
 
 [Logarithms.lean](Logarithms.lean) proves that a family of complex
 logarithms of algebraic numbers, linearly independent over $\mathbb Q$,
-is algebraically independent over the whole compositum $L$ of $M$ and
-the field of arbitrary subseries above. The choice of branches is
+is algebraically independent over the whole compositum $L$ above. The choice of branches is
 arbitrary. In particular
 
 $$
@@ -158,26 +245,36 @@ by a nonzero algebraic number.
    arbitrary powers of exponentially small linear combinations at
    zero degree cost. Work modulo errors of size $O(\exp(-wn))$ at
    precision $w$.
-2. Let $h(D)$ be the dimension over $\mathbb Q$ of the rational germs
-   in a box of partial degree $D$. At precision a sufficiently large
-   fixed multiple of $D$, the image of the box has dimension at least
-   $h(D)/2$ over $P$. Otherwise independent small linear forms, after
-   clearing denominators, contradict the
+2. At any requested precision allow finitely many variable shifts
+   $b^{-s(n)}$ in finitely many integer bases. For multiplicities from
+   zero to $r$, add up the positions in each base and [reduce them
+   modulo $2n$](ResidueBoxes.lean). The removed powers of $b^{-2n}$
+   cost zero degree. At fixed precision the quotient exponent is
+   either fixed on the ultrafilter or so large that the term vanishes.
+   All residues have common denominator dividing $\prod_b b^{2n}$,
+   regardless of $r$ or the number of shifts.
+3. Let $h(D,r)$ be the dimension over $\mathbb Q$ of the rational
+   germs of these residues times monomials of partial degrees at most
+   $D$. At precision a sufficiently large multiple of $D$, the image
+   has dimension at least $h(D,r)/2$ over $P$. Otherwise independent
+   small linear forms, after clearing denominators, contradict the
    [curve-period subspace theorem](../Core/NumberTheory/Transcendence/Proofs/CurvePeriodSubspace.lean).
    The ultrafilter selects one rational exceptional subspace.
-3. Suppose a finite $E$-independent family has a $P$-linear dependence
+4. Suppose a finite $E$-independent family has a $P$-linear dependence
    and admits approximations of bounded filtered degree at every
-   precision. Multiplication by the family sends one filtered space
-   into a space a fixed number of steps higher. The associated
+   precision. Multiplication raises filtered degree by a bounded amount
+   and increases the multiplicity cutoff by one. The associated
    [matrix pencil](Pencil.lean) is injective for every nonzero
    parameter over $E$. The Nullstellensatz preserves this property
    over $P$. The purported dependence therefore forces the dimension
-   over $E$ to grow by at least $h(D)/2$ per step.
-4. Even after linearly many steps, terms of sufficiently large small
-   parameter degree vanish at this precision. The remaining monomials
-   lie in a fixed dilation of the original box, whose dimension is
-   $O(h(D))$ by division of exponents with remainder. This contradicts
-   step 3. See [Transfer.lean](Transfer.lean) for the comparison.
+   over $E$ to grow by at least $h(D,r)/2$ per step. After $N$ steps
+   with $N$ proportional to $D$, truncate the small parameter degree
+   and cover the resulting box by a fixed number of translated boxes.
+   This bounds the final dimension by a constant times $h(D,r+N)$.
+   Choose $r$ **last**. For fixed $D,N$ and the finite list of shifts,
+   [polynomial growth](BoxRank.lean) in $r$ gives some
+   $h(D,r+N)\le2h(D,r)$. Taking $N$ larger than four times the covering
+   constant gives the [contradiction](Transfer.lean).
 5. For a Mahler orbit choose stages $s(n)$ with $q^{s(n)}$ comparable
    to $n$ and $|\alpha^{q^{s(n)}}|\le\exp(-n)$. The joint height of a
    row of the transition product increases additively. Its entries
