@@ -20,12 +20,14 @@ namespace TruthMines.MahlerPeriods
 
 open Filter Core.NumberTheory.Transcendence
 
+variable [Sampling]
+
 variable {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ}
 
 theorem avoids (hx : LinearIndependent ℚ (germ ∘ x)) (W : Submodule ℚ (ι → ℚ))
     (hW : W ≠ ⊤) : ∀ᶠ n in along, (fun i => x i n) ∉ W := by
   classical
-  apply (Ultrafilter.eventually_not (f := hyperfilter ℕ)).mpr
+  apply (Ultrafilter.eventually_not (f := Sampling.filter)).mpr
   intro h
   obtain ⟨f, hf, hker⟩ := W.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hW)
   let e := Pi.basisFun ℚ ι

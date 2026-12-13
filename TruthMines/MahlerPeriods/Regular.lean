@@ -41,7 +41,7 @@ theorem RationalOn.orbit {g : ℂ → ℂ} (hg : RationalOn U g) (hq : 1 < q)
 
 /-- Every component evaluated on a regular orbit belongs to the
 approximation algebra. -/
-theorem representable_of_system (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
+theorem representable_of_system [Sampling] (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
     (hf : ∀ i, AlgebraicTaylor (f i)) (hA : ∀ i j, RationalOn U (A i j))
     (hu : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
     (he : ∀ z ∈ U, ∀ i, f i z = ∑ j, A i j z * f j (z ^ q)) (i : I) :

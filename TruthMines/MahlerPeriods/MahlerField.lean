@@ -27,15 +27,16 @@ def MahlerValue (z : ℂ) : Prop :=
 def mahlerField : IntermediateField qbar ℂ :=
   IntermediateField.adjoin qbar {z | MahlerValue z}
 
-theorem mahlerField_le : mahlerField ≤ approximationField := by
+theorem mahlerField_le [Sampling] : mahlerField ≤ approximationField := by
   apply IntermediateField.adjoin_le_iff.mpr
   rintro _ ⟨q, f, a, h, ha, hf, rfl⟩
   exact h.value ha hf
 
 /-- The field of all Mahler values is linearly disjoint from the field
 of curve periods over the algebraic numbers. -/
-theorem mahlerField_linearDisjoint : mahlerField.LinearDisjoint Curves.periodField :=
-  approximationField_linearDisjoint.of_le_left mahlerField_le
+theorem mahlerField_linearDisjoint : mahlerField.LinearDisjoint Curves.periodField := by
+  let _ := standardSampling
+  exact approximationField_linearDisjoint.of_le_left mahlerField_le
 
 /-- The intersection consists of precisely the algebraic numbers. -/
 theorem mahlerField_inf_periodField : mahlerField ⊓ Curves.periodField = ⊥ :=
@@ -46,6 +47,6 @@ over the algebraic numbers stays so over the field of curve periods. -/
 theorem mahlerField_algebraicIndependent {I : Type} {y : I → ℂ}
     (h : ∀ i, y i ∈ mahlerField) (hy : AlgebraicIndependent qbar y) :
     AlgebraicIndependent Curves.periodField y :=
-  period_algebraicIndependent (fun i => mahlerField_le (h i)) hy
+  algebraicIndependent_of_disjoint mahlerField_linearDisjoint h hy
 
 end TruthMines.MahlerPeriods

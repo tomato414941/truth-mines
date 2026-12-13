@@ -18,7 +18,7 @@ open Core.NumberTheory.Transcendence Filter Topology Polynomial
 
 variable {I : Type} [Fintype I] {f : I → ℂ → ℂ} {q : ℕ} {a : qbar}
 
-theorem backward (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1)
+theorem backward [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1)
     (ht : ∀ i, QuotientOver approximationField.toSubfield ((a : ℂ) ^ q) (f i)) (i : I) :
     QuotientOver approximationField.toSubfield a (f i) := by
   obtain ⟨P, Q, hQ, he⟩ := h.equation
@@ -32,7 +32,7 @@ theorem backward (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1)
   rw [Finset.sum_apply]
   exact hz.symm
 
-theorem quotient (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (i : I) :
+theorem quotient [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (i : I) :
     QuotientOver approximationField.toSubfield a (f i) := by
   by_cases ha' : (a : ℂ) = 0
   · rw [ha']
@@ -57,7 +57,7 @@ theorem quotient (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (i : I) :
 
 /-- At every algebraic point in the disk where the chosen component is
 analytic, its value belongs to the field disjoint from curve periods. -/
-theorem value (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (i : I)
+theorem value [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (i : I)
     (hi : AnalyticAt ℂ (f i) a) : f i a ∈ approximationField :=
   (h.quotient ha i).value hi
 

@@ -9,10 +9,11 @@ import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodBasic
 import Mathlib.Analysis.Complex.IsIntegral
 
 /-!
-# Logarithms over Mahler values and arbitrary subseries
+# Logarithms over all three classes of values
 
 One side of the disjointness theorem can include every integer base
-and every algebraic argument at once, as well as arbitrary subseries.
+and every algebraic argument at once, arbitrary subseries, and all
+real numbers of linear digit complexity.
 The logarithms on the other side can be taken with arbitrary branches.
 -/
 
@@ -23,14 +24,14 @@ namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence
 
-local notation "M" => (mahlerField ⊔ lacunaryField : IntermediateField qbar ℂ)
+local notation "M" => combinedField
 
 /-- Rationally independent logarithms of algebraic numbers are
-algebraically independent over the compositum of both fields. -/
+algebraically independent over the compositum of all three fields. -/
 theorem logs_over_compositum {I : Type} {ℓ : I → ℂ}
     (hm : ∀ i, Complex.exp (ℓ i) ∈ qbar) (hi : LinearIndependent ℚ ℓ) :
     AlgebraicIndependent M ℓ :=
-  algebraicIndependent_of_disjoint mahler_lacunary_linearDisjoint.symm
+  algebraicIndependent_of_disjoint combinedField_linearDisjoint.symm
     (fun i => Curves.log_mem_periodField (hm i)) (Exponential.LogAI.assembled I ℓ hm hi)
 
 /-- Mixed independence splits into rational independence of the logarithms

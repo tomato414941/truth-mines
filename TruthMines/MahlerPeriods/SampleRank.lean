@@ -23,6 +23,8 @@ open Filter Module Core.NumberTheory.Transcendence
 variable {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ} {p : ℕ → ι → ℤ}
   {d : ℕ → ℤ} {H w : ℝ}
 
+variable [Sampling]
+
 /-- Uniform exponential bound on integer representatives. -/
 @[expose] def HeightBound (x : ι → ℕ → ℚ) (H : ℝ) : Prop :=
   ∃ (d : ℕ → ℤ) (p : ℕ → ι → ℤ), ∀ᶠ n in along,
@@ -37,6 +39,7 @@ theorem HeightBound.comp {κ : Type} (hx : HeightBound x H) (e : κ → ι) :
   filter_upwards [hp] with n hn
   exact ⟨hn.1, hn.2.1, fun i => hn.2.2 (e i)⟩
 
+omit [Sampling] in
 private theorem product_bound (hH : 0 < H) (n : ℕ) (s : Finset ι)
     (hs : 2 * s.card < Fintype.card ι) (u : ι → ℝ)
     (hu : ∀ i, 0 ≤ u i) (h : ∀ i ∈ s, u i ≤ scale H n)
@@ -57,6 +60,7 @@ private theorem product_bound (hH : 0 < H) (n : ℕ) (s : Finset ι)
   have he : (s.card : ℝ) + 1 ≤ (sᶜ.card : ℝ) := by exact_mod_cast hc
   nlinarith [mul_le_mul_of_nonneg_right he hH.le]
 
+omit [Sampling] in
 private theorem cast_norm (z : ℤ) : ‖(z : ℂ)‖ = ‖z‖ := by
   rw [Complex.norm_intCast, Int.norm_eq_abs]
 

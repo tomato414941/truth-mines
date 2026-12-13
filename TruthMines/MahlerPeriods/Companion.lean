@@ -62,7 +62,7 @@ theorem companion (h : IsMahler q f) :
       · simp
 
 /-- All well-defined Mahler values belong to the approximation field. -/
-theorem value (h : IsMahler q f) (ha : ‖(a : ℂ)‖ < 1)
+theorem value [Sampling] (h : IsMahler q f) (ha : ‖(a : ℂ)‖ < 1)
     (hf : AnalyticAt ℂ f a) : f a ∈ approximationField := by
   obtain ⟨n, m, hs⟩ := h.companion
   obtain ⟨b, hb⟩ := IsAlgClosed.exists_pow_nat_eq a (pow_pos (Nat.zero_lt_of_lt h.base) n)

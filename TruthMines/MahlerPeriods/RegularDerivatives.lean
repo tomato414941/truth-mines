@@ -72,7 +72,7 @@ theorem augment (h : RegularSystem q U f) (ho : IsOpen U) (hu : Set.MapsTo (· ^
     · rw [Fintype.sum_sum_type]
       exact h.differentiate ho hu hA he hz i
 
-theorem derivative_mem (h : RegularSystem q U f)
+theorem derivative_mem [Sampling] (h : RegularSystem q U f)
     (ho : IsOpen U) (hu : Set.MapsTo (· ^ q) U U)
     (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1) (hs : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
     (n : ℕ) (i : I) : iteratedDeriv n (f i) a ∈ approximationField := by
@@ -85,7 +85,7 @@ theorem derivative_mem (h : RegularSystem q U f)
     rw [iteratedDeriv_succ']
     exact ih (h.augment ho hu) (.inr i)
 
-theorem taylorOver (h : RegularSystem q U f)
+theorem taylorOver [Sampling] (h : RegularSystem q U f)
     (ho : IsOpen U) (hu : Set.MapsTo (· ^ q) U U)
     (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1) (hs : ∀ k : ℕ, (a : ℂ) ^ (q ^ k) ∈ U)
     (i : I) : TaylorOver approximationField.toSubfield a (f i) :=

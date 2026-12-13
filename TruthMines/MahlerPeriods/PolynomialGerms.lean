@@ -55,7 +55,7 @@ theorem taylorOver_power {K : Subfield ℂ} (hk : ∀ a : qbar, (a : ℂ) ∈ K)
   rw [e]
   exact taylorOver_polynomial hk _ a
 
-theorem quotientOver_ratio (P Q : Polynomial qbar) (hQ : Q ≠ 0) (a : qbar) :
+theorem quotientOver_ratio [Sampling] (P Q : Polynomial qbar) (hQ : Q ≠ 0) (a : qbar) :
     QuotientOver approximationField.toSubfield a (fun z => aeval z P / aeval z Q) := by
   have hk (b : qbar) : (b : ℂ) ∈ approximationField.toSubfield :=
     approximationField.algebraMap_mem b

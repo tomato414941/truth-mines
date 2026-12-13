@@ -36,7 +36,7 @@ private theorem tail_estimate (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (H :
   rw [norm_pow, ← pow_add]
   exact pow_le_pow_of_le_one (norm_nonneg _) ha.le (hm.add_le_nat i H)
 
-private theorem stable (A : Set ℕ) (s : ℕ → ℕ) :
+private theorem stable [Sampling] (A : Set ℕ) (s : ℕ → ℕ) :
     ∃ B : Set ℕ, ∀ j, ∀ᶠ n in along, s n + j ∈ A ↔ j ∈ B := by
   refine ⟨{j | ∀ᶠ n in along, s n + j ∈ A}, fun j => ?_⟩
   have he : (∀ᶠ n in along, s n + j ∈ A) ∨ ∀ᶠ n in along, s n + j ∉ A :=
@@ -49,10 +49,11 @@ private theorem stable (A : Set ℕ) (s : ℕ → ℕ) :
       exact h₁ h₂
     exact h.mono (fun _ hn => iff_of_false hn hh)
 
-private theorem approximate (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (s : ℕ → ℕ)
+private theorem approximate [Sampling] (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (s : ℕ → ℕ)
     (hu : (fun n => ∑ i ∈ range (s n), A.indicator (fun k => a ^ (q ^ k)) i) ∈ generators x)
     (ht : (fun n => a ^ (q ^ s n)) ∈ parameters x) :
-    Approximates x 1 (∑' i, A.indicator (fun k => a ^ (q ^ k)) i) := by
+    ShiftApprox ∅ x 1 (∑' i, A.indicator (fun k => a ^ (q ^ k)) i) := by
+  apply ShiftApprox.plain
   classical
   let t (n : ℕ) := a ^ (q ^ s n)
   let u (n : ℕ) := ∑ i ∈ range (s n), A.indicator (fun k => a ^ (q ^ k)) i
@@ -91,7 +92,7 @@ private theorem approximate (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (s : �
 
 /-- Cutting a Mahler orbit by an arbitrary set of indices still gives
 a representable sum, at every algebraic argument in the unit disk. -/
-theorem subseries_representable (hq : 1 < q) {z : qbar} (hz : ‖(z : ℂ)‖ < 1)
+theorem subseries_representable [Sampling] (hq : 1 < q) {z : qbar} (hz : ‖(z : ℂ)‖ < 1)
     (A : Set ℕ) :
     Representable (∑' i, A.indicator (fun k => (z : ℂ) ^ (q ^ k)) i) := by
   obtain ⟨s, L, hL, hs, hg⟩ := exists_stages hq hz
@@ -114,6 +115,6 @@ theorem subseries_representable (hq : 1 < q) {z : qbar} (hz : ‖(z : ℂ)‖ < 
     · exact hu
     · exact ht
   obtain ⟨ι, _, y, hy, hv'⟩ := Generated.together hv
-  exact ⟨ι, inferInstance, y, hy, 1, approximate hq hz A s (hv' false) ⟨hv' true, hg⟩⟩
+  exact ⟨ι, inferInstance, y, hy, ∅, 1, approximate hq hz A s (hv' false) ⟨hv' true, hg⟩⟩
 
 end TruthMines.MahlerPeriods.Gaps

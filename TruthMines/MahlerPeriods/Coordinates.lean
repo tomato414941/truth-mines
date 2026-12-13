@@ -66,6 +66,8 @@ private theorem bound_monomial {D : ℕ} (a : Box ι D) (p d : ι → ℤ) (m : 
     (pow_nonneg hm _)).trans_eq ?_
   rw [← pow_add, Nat.add_sub_of_le (Nat.le_of_lt_succ (a i).isLt)]
 
+variable [Sampling]
+
 theorem height_monomials (hx : ∀ i, Controlled (x i)) :
     ∃ H : ℝ, 0 < H ∧ ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H) := by
   choose B hB p d h using hx

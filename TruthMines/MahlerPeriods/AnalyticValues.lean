@@ -30,12 +30,13 @@ theorem Generated.together (h : ∀ i, Generated (u i)) :
   rintro _ ⟨j, rfl⟩
   exact ⟨⟨i, j⟩, rfl⟩
 
-private theorem approximate_sum {ι : Type} {x : ι → ℕ → ℚ} {H : ℝ}
+private theorem approximate_sum [Sampling] {ι : Type} {x : ι → ℕ → ℚ} {H : ℝ}
     (hx : generators x ≤ (growth H).restrictScalars qbar)
     (hu : ∀ i, u i ∈ generators x) (ht : t ∈ parameters x)
     (hf : ∀ i, AlgebraicTaylor (f i))
     (he : ∀ᶠ n in atTop, z = ∑ i, u i n * f i (t n)) :
-    Approximates x 1 z := by
+    ShiftApprox ∅ x 1 z := by
+  apply ShiftApprox.plain
   intro w
   choose v hv he' using fun i => (hf i).approx ht (H + w)
   refine ⟨∑ i, u i * v i, Submodule.sum_mem _ (fun i _ => ?_), ?_⟩
@@ -54,7 +55,7 @@ private theorem approximate_sum {ι : Type} {x : ι → ℕ → ℚ} {H : ℝ}
 /-- A fixed value obtained by evaluating analytic germs at an exponentially
 small algebraic parameter, with weights of at most exponential height,
 has bounded-degree approximations to every exponential precision. -/
-theorem representable_of_expansion
+theorem representable_of_expansion [Sampling]
     (hu : ∀ i, Generated (u i)) (ht : Generated t) (hs : t ∈ growth (-1))
     (hf : ∀ i, AlgebraicTaylor (f i))
     (he : ∀ᶠ n in atTop, z = ∑ i, u i n * f i (t n)) :
@@ -66,7 +67,7 @@ theorem representable_of_expansion
     · exact hu i
   obtain ⟨ι, _, x, hx, h⟩ := Generated.together hv
   obtain ⟨H, _, hb⟩ := height_monomials hx
-  exact ⟨ι, inferInstance, x, hx, 1, approximate_sum (generators_growth hb)
+  exact ⟨ι, inferInstance, x, hx, ∅, 1, approximate_sum (generators_growth hb)
     (u := u) (fun i => h (some i)) (t := t) ⟨h none, hs⟩ hf he⟩
 
 end TruthMines.MahlerPeriods

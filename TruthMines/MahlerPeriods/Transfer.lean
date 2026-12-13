@@ -6,16 +6,14 @@ import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodSubspace
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Integer
 
 /-!
-# Independence transfer to curve periods
+# Independence transfer with unrestricted digit positions
 
-Assume a dependence over the period field. Starting with a box of partial
-degree `D`, multiplication by the proposed independent scalars increases
-the ordinary degree budget by a fixed amount per step. At every step the
-matrix pencil argument adds at least half the rational dimension of the
-starting box to the dimension over the algebraic numbers. But even a
-fixed dilation of the box has only a bounded multiple of that dimension.
-We choose the number of steps first, and then choose the box large enough
-to accommodate all those steps at the same precision.
+A period dependence forces linear dimension growth over the algebraic
+numbers. We first choose the number of multiplication steps, then the
+ordinary degree and precision. This fixes finitely many positions. Only
+now do we choose the multiplicity cutoff on their residue box so that
+the extra dimensions cost at most a factor of two. This last choice
+does not increase the height or the required precision.
 -/
 
 public section
@@ -25,51 +23,46 @@ namespace TruthMines.MahlerPeriods
 
 open Module Core.NumberTheory.Transcendence
 
-variable {ι κ I : Type} [Fintype ι] [Fintype κ] [Fintype I] {x : ι → ℕ → ℚ}
-    {y : I → ℂ} {c : I → Curves.periodField} {d D : ℕ} {w H : ℝ}
+variable [Sampling] {ι κ I : Type} [Fintype ι] [Fintype κ] [Fintype I] {x : ι → ℕ → ℚ}
+    {B : Finset Radix} {f : κ → Positions} {y : I → ℂ} {c : I → Curves.periodField}
+    {d D : ℕ} {w H W : ℝ}
 
-private theorem lower_steps (hD : 0 < D) (hH : 0 < H) (hw : 3 * (D * H) ≤ w)
+private theorem lower_steps (hD : 0 < D) (hH : 0 < H)
+    (hw : 3 * (D * H + ∑ b ∈ B, b.cost) ≤ w)
     (hb : ∀ n : ℕ, HeightBound (fun a : Box ι n => monomial x a) (n * H))
-    (e : κ → Box ι D) (hi : LinearIndependent ℚ (fun j => germ (monomial x (e j))))
-    (ha : ∀ i, Approximates x d (y i)) (hy : LinearIndependent qbar y)
-    (hc : c ≠ 0) (he : ∑ i, c i • y i = 0) (m : ℕ) :
-    m * Fintype.card κ ≤ 2 * finrank qbar (observed x w (Fintype.card ι * D + m * d)) := by
+    (ht : ∀ b ∈ B, complexify b.clock ∈ parameters x)
+    (ha : ∀ i, ApproxAt B x f d (y i) W) (hy : LinearIndependent qbar y)
+    (hc : c ≠ 0) (he : ∑ i, c i • y i = 0) (r m : ℕ)
+    (hW : w + ((Fintype.card ι * D + m * d : ℕ) : ℝ) * H ≤ W) :
+    m * boxRank B x f D r ≤ 2 * finrank qbar
+      (observed B x f w (Fintype.card ι * D + m * d) (r + m)) := by
   induction m with
   | zero => simp
   | succ m ih =>
     let k := Fintype.card ι * D + m * d
+    rw [Nat.succ_mul, ← Nat.add_assoc] at hW
+    have hh : w + k * H ≤ W := by
+      exact (add_le_add_right
+        (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (Nat.le_add_right k d)) hH.le) w).trans hW
     have hg := generators_growth hb
-    have hu := observed_finite hg w k
-    have hv := observed_finite hg w (k + d)
-    have hinc := rank_increment hy hc he (observed x w k) (observed x w (k + d))
-      (fun i => (ha i).acts hg)
+    have hu := observed_finite hg B f w k (r + m)
+    have hv := observed_finite hg B f w (k + d) (r + m + 1)
+    have hinc := rank_increment hy hc he (observed B x f w k (r + m))
+      (observed B x f w (k + d) (r + m + 1)) (fun i => (ha i).acts hg ht hh)
     have hsub := CurvePeriods.IQComplex.assemblyStep CurvePeriods.IntegerTheorem.assembled
-    have hlo := observed_lower hsub hH hD hw
-      (show Fintype.card ι * D ≤ k + d by unfold k; omega) hb e hi
+    have hlo := observed_lower (f := f) hsub hH hD hw
+      (show Fintype.card ι * D ≤ k + d by unfold k; omega)
+      (show r ≤ r + m + 1 by omega) hb
+    have hil : m * boxRank B x f D r ≤ 2 * finrank qbar (observed B x f w k (r + m)) := ih hh
     rw [Nat.succ_mul m, Nat.succ_mul m d, ← Nat.add_assoc]
-    change m * Fintype.card κ + _ ≤ 2 * finrank qbar (observed x w (k + d))
-    change _ ≤ 2 * finrank qbar (observed x w k) at ih
+    change m * boxRank B x f D r + _ ≤
+      2 * finrank qbar (observed B x f w (k + d) (r + m + 1))
     omega
 
-omit [Fintype I] in
-private theorem basis_size_pos (x : ι → ℕ → ℚ) (e : κ → Box ι D)
-    (hg : Submodule.span ℚ (Set.range fun j => germ (monomial x (e j))) =
-      Submodule.span ℚ (Set.range fun a : Box ι D => germ (monomial x a))) :
-    0 < Fintype.card κ := by
-  by_contra! h
-  have : IsEmpty κ := Fintype.card_eq_zero_iff.mp (Nat.eq_zero_of_le_zero h)
-  have he : germ (monomial x (0 : Box ι D)) ∈
-      Submodule.span ℚ (Set.range fun j => germ (monomial x (e j))) := by
-    rw [hg]
-    exact Submodule.subset_span (Set.mem_range_self _)
-  rw [Set.range_eq_empty, Submodule.span_empty, Submodule.mem_bot, monomial_zero, map_one] at he
-  exact one_ne_zero he
-
-/-- Linear independence over the algebraic numbers persists over the
-field of iterated curve periods for any family admitting simultaneous
-approximations of bounded filtered degree. -/
-theorem independent_of_approximates (hx : ∀ i, Controlled (x i))
-    (ha : ∀ i, Approximates x d (y i)) (hy : LinearIndependent qbar y) :
+omit [Fintype κ] in
+private theorem transfer (hx : ∀ i, Controlled (x i))
+    (ht : ∀ b ∈ B, complexify b.clock ∈ parameters x)
+    (ha : ∀ i, ShiftApprox B x d (y i)) (hy : LinearIndependent qbar y) :
     LinearIndependent Curves.periodField y := by
   classical
   refine Fintype.linearIndependent_iff.mpr fun c he => ?_
@@ -77,35 +70,61 @@ theorem independent_of_approximates (hx : ∀ i, Controlled (x i))
   by_contra hc
   obtain ⟨H, hH, hb⟩ := height_monomials hx
   let M := Fintype.card ι + 1
-  obtain ⟨J, hJ⟩ := exists_nat_ge (M * H + 3 * H)
+  let R := ∑ b ∈ B, b.cost
+  obtain ⟨J, hJ⟩ := exists_nat_ge (M * H + 3 * (H + R))
   let L := M + J
-  let N := 2 * Fintype.card (Box ι L) + 1
+  let N := 4 * Fintype.card (Box ι L) + 1
   let D := N * d + 1
-  let w := 3 * (D * H)
+  let w := 3 * (D * H + R)
   let k := Fintype.card ι * D + N * d
   have hD : 0 < D := Nat.succ_pos _
-  obtain ⟨κ, e, hf, hg, hi⟩ :=
-    exists_linearIndependent' ℚ (fun a : Box ι D => germ (monomial x a))
-  let _ := Fintype.ofInjective e hf
-  have hp := basis_size_pos x e hg
-  have hl : N * Fintype.card κ ≤ 2 * finrank qbar (observed x w k) :=
-    lower_steps hD hH le_rfl hb e hi ha hy hc he N
+  obtain ⟨S, hS⟩ := common_positions ha (w + k * H)
+  let f (j : S) : Positions := j.val
+  obtain ⟨r, hr⟩ := boxRank_slow B x f D N
+  have hp := boxRank_pos B x f D r
+  have hl : N * boxRank B x f D r ≤ 2 * finrank qbar (observed B x f w k (r + N)) :=
+    lower_steps hD hH le_rfl hb ht hS hy hc he r N le_rfl
   have hk : k ≤ M * D := by
     unfold k M
     rw [Nat.succ_mul (Fintype.card ι) D]
     exact Nat.add_le_add_left (Nat.le_succ _) _
-  have ht : k * H + w ≤ ((J * D : ℕ) : ℝ) := by
+  have hj : k * H + w ≤ ((J * D : ℕ) : ℝ) := by
     have hkr : (k : ℝ) ≤ M * (D : ℝ) := by exact_mod_cast hk
+    have hd : (1 : ℝ) ≤ D := by exact_mod_cast hD
+    have hr' : 0 ≤ R := cost_nonneg B
     unfold w
     rw [Nat.cast_mul]
     nlinarith [mul_le_mul_of_nonneg_right hJ (Nat.cast_nonneg D),
-      mul_le_mul_of_nonneg_right hkr hH.le]
+      mul_le_mul_of_nonneg_right hkr hH.le, le_mul_of_one_le_right hr' hd]
   have hb' : k + J * D ≤ L * D := by
     rw [show L = M + J from rfl, Nat.add_mul]
     exact Nat.add_le_add_right hk _
-  have hu := observed_upper e hD hg (generators_growth hb) (J * D) L ht hb'
-  have h := hl.trans (Nat.mul_le_mul_left 2 hu)
-  rw [← Nat.mul_assoc] at h
-  exact (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self _) hp).not_ge h
+  have hu := observed_upper (B := B) (f := f) (m := r + N) hD (generators_growth hb)
+    (J * D) L hj hb'
+  have hle := hl.trans (Nat.mul_le_mul_left 2 (hu.trans (Nat.mul_le_mul_left _ hr)))
+  rw [show 2 * (Fintype.card (Box ι L) * (2 * boxRank B x f D r)) =
+    4 * Fintype.card (Box ι L) * boxRank B x f D r by ring] at hle
+  exact (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self _) hp).not_ge hle
+
+omit [Fintype κ] in
+/-- Linear independence over the algebraic numbers persists over the
+field of iterated curve periods for simultaneous approximations of bounded
+filtered degree with arbitrary shifts in finitely many bases. -/
+theorem independent_of_approximates (hx : ∀ i, Controlled (x i))
+    (ha : ∀ i, ShiftApprox B x d (y i)) (hy : LinearIndependent qbar y) :
+    LinearIndependent Curves.periodField y := by
+  classical
+  let z : ι ⊕ B → ℕ → ℚ := Sum.elim x (fun b => b.val.clock)
+  have hz : ∀ i, Controlled (z i) := by
+    rintro (i | b)
+    · exact hx i
+    · exact b.val.controlled
+  have ht (b : Radix) (hb : b ∈ B) : complexify b.clock ∈ parameters z :=
+    ⟨mem_generators z (.inr ⟨b, hb⟩), b.small⟩
+  apply transfer hz ht (d := d) _ hy
+  intro i
+  apply (ha i).mono (Finset.Subset.refl _) _ le_rfl
+  rintro _ ⟨j, rfl⟩
+  exact ⟨.inl j, rfl⟩
 
 end TruthMines.MahlerPeriods

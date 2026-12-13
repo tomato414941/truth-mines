@@ -46,7 +46,7 @@ theorem regular (h : MahlerSystem q f) :
       fun z hz => (hreg (hub hz).2 hz.2).2.2⟩
     exact ⟨P i j, Q i j, fun z hz => ⟨(hreg (hub hz).2 hz.2).2.1 i j, rfl⟩⟩
 
-theorem regular_tail (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (ha' : (a : ℂ) ≠ 0) :
+theorem regular_tail [Sampling] (h : MahlerSystem q f) (ha : ‖(a : ℂ)‖ < 1) (ha' : (a : ℂ) ≠ 0) :
     ∃ k : ℕ, ∀ i, TaylorOver approximationField.toSubfield ((a : ℂ) ^ (q ^ k)) (f i) := by
   obtain ⟨U, hu, ho, hm, hs⟩ := h.regular
   have ht : Tendsto (fun k : ℕ => (a : ℂ) ^ (q ^ k)) atTop (𝓝[≠] (0 : ℂ)) :=

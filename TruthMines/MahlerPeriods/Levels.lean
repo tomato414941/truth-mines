@@ -28,12 +28,12 @@ def generators (x : ι → ℕ → ℚ) : Submodule qbar (ℕ → ℂ) :=
   1 ⊔ Submodule.span qbar (Set.range (complexify ∘ x))
 
 /-- The exponentially small elements of the generating space. -/
-def parameters (x : ι → ℕ → ℚ) : Submodule qbar (ℕ → ℂ) :=
+def parameters [Sampling] (x : ι → ℕ → ℚ) : Submodule qbar (ℕ → ℂ) :=
   generators x ⊓ (growth (-1)).restrictScalars qbar
 
 /-- Polynomials of degree at most `k` in the generators, with arbitrary
 polynomial dependence on the small parameters. -/
-def level (x : ι → ℕ → ℚ) (k : ℕ) : Submodule qbar (ℕ → ℂ) :=
+def level [Sampling] (x : ι → ℕ → ℚ) (k : ℕ) : Submodule qbar (ℕ → ℂ) :=
   ⨆ j : ℕ, generators x ^ k * parameters x ^ j
 
 theorem one_le_generators : 1 ≤ generators x := le_sup_left
@@ -47,6 +47,8 @@ theorem generators_mono (h : Set.range x ⊆ Set.range y) : generators x ≤ gen
   apply Submodule.span_mono
   rw [Set.range_comp, Set.range_comp]
   exact Set.image_mono h
+
+variable [Sampling]
 
 theorem level_mono (h : k ≤ l) : level x k ≤ level x l :=
   iSup_mono fun _ => mul_le_mul' (pow_le_pow_right' one_le_generators h) le_rfl
@@ -96,22 +98,24 @@ theorem level_growth {H : ℝ} (hx : generators x ≤ (growth H).restrictScalars
 
 /-- At precision `w`, the level is already represented by polynomials of
 ordinary degree at most `k + J` once `J ≥ k H + w`. -/
-theorem truncate_level {H w : ℝ} {J : ℕ}
+theorem truncate_level {H w : ℝ} {J : ℕ} {R : Submodule qbar (ℕ → ℂ)}
+    (hr : R ≤ (growth 0).restrictScalars qbar)
     (hx : generators x ≤ (growth H).restrictScalars qbar) (hJ : k * H + w ≤ J) :
-    (level x k).map ((sample w).restrictScalars qbar) ≤
-      (generators x ^ (k + J)).map ((sample w).restrictScalars qbar) := by
-  rw [Submodule.map_le_iff_le_comap]
+    (level x k * R).map ((sample w).restrictScalars qbar) ≤
+      (generators x ^ (k + J) * R).map ((sample w).restrictScalars qbar) := by
+  rw [Submodule.map_le_iff_le_comap, level, Submodule.iSup_mul]
   refine iSup_le fun j => ?_
   by_cases hj : j ≤ J
   · have ht : parameters x ≤ generators x := inf_le_left
     have h := mul_le_mul' (le_refl (generators x ^ k))
       ((pow_le_pow_left' ht j).trans (pow_le_pow_right' one_le_generators hj))
     rw [← pow_add] at h
-    exact h.trans (Submodule.le_comap_map _ _)
+    exact (mul_le_mul' h le_rfl).trans (Submodule.le_comap_map _ _)
   · intro u hu
     have hsmall : u ∈ growth (-w) := by
       have hh : (J : ℝ) ≤ j := by exact_mod_cast le_of_not_ge hj
-      exact growth.mono (by linarith : k * H - (j : ℝ) ≤ -w) (level_term_growth hx k j hu)
+      exact growth.mono (by linarith : k * H - (j : ℝ) + 0 ≤ -w)
+        (growth_mul_le (level_term_growth hx k j) hr hu)
     rw [Submodule.mem_comap, LinearMap.restrictScalars_apply, sample_eq_zero.mpr hsmall]
     exact Submodule.zero_mem _
 

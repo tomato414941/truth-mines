@@ -42,7 +42,7 @@ private theorem propagate (v : ℕ → I → ℂ)
     rw [IntermediateField.coe_sum, Finset.sum_mul]
     exact Finset.sum_congr rfl fun l _ => by rw [IntermediateField.coe_mul, mul_assoc]
 
-theorem representable_of_orbit (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
+theorem representable_of_orbit [Sampling] (hq : 1 < q) (ha : ‖(a : ℂ)‖ < 1)
     (hf : ∀ i, AlgebraicTaylor (f i)) (hA : ∀ i j, OrbitBound q (fun k => A k i j))
     (he : ∀ k i, f i ((a : ℂ) ^ (q ^ k)) =
       ∑ j, (A k i j : ℂ) * f j ((a : ℂ) ^ (q ^ (k + 1)))) (i : I) :

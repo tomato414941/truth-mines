@@ -79,7 +79,7 @@ theorem boxSpan_le_pow : boxSpan x D ≤ generators x ^ (Fintype.card ι * D) :=
   rintro _ ⟨a, rfl⟩
   simpa [monomial, map_prod] using prod_generators_mem (x := x) a Finset.univ
 
-theorem generators_growth {H : ℝ}
+theorem generators_growth [Sampling] {H : ℝ}
     (h : ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H)) :
     generators x ≤ (growth H).restrictScalars qbar := by
   refine generators_le_boxSpan.trans (Submodule.span_le.mpr ?_)

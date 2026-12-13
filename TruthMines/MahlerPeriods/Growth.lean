@@ -9,7 +9,7 @@ public import Mathlib.Order.Filter.Germ.Basic
 /-!
 # Exponential approximation spaces
 
-We measure size along a fixed free ultrafilter. This lets a finite union of
+We measure size along an arbitrary free ultrafilter. This lets a finite union of
 exceptional rational subspaces yield an actual linear relation among germs.
 We also use coarser quotients of complex sequences, killing an exponentially
 small error. They are vector spaces: multiplication with a growing sequence
@@ -23,10 +23,17 @@ namespace TruthMines.MahlerPeriods
 
 open Filter
 
-/-- The filter used in all the spaces, independent of degree and precision. -/
-abbrev along := (hyperfilter ℕ).toFilter
+/-- A single free ultrafilter is used at every degree and precision.
+It can be chosen to concentrate on any prescribed infinite set of scales. -/
+class Sampling where
+  filter : Ultrafilter ℕ
+  free : filter.toFilter ≤ atTop
 
-theorem along_le : along ≤ atTop := Nat.hyperfilter_le_atTop
+abbrev standardSampling : Sampling := ⟨hyperfilter ℕ, Nat.hyperfilter_le_atTop⟩
+
+abbrev along [Sampling] := Sampling.filter.toFilter
+
+theorem along_le [Sampling] : along ≤ atTop := Sampling.free
 
 /-- Exponential scale with real exponent. -/
 def scale (a : ℝ) (n : ℕ) := Real.exp (a * n)
@@ -55,6 +62,8 @@ theorem absorb {a b : ℝ} (h : a < b) (c : ℝ) :
   filter_upwards [eventually_le_scale (sub_pos.mpr h) c] with n hn
   exact (mul_le_mul_of_nonneg_right hn (scale_pos _ n).le).trans_eq
     (by rw [← scale_add, sub_add_cancel])
+
+variable [Sampling]
 
 /-- Complex sequences of size at most a constant times `exp (a * n)`. -/
 def growth (a : ℝ) : Submodule ℂ (ℕ → ℂ) where
@@ -133,6 +142,7 @@ theorem germ_eq_zero {x : ℕ → ℚ} : germ x = 0 ↔ ∀ᶠ n in along, x n =
 def complexify : (ℕ → ℚ) →ₐ[ℚ] (ℕ → ℂ) :=
   (RingHom.pi (fun i => (algebraMap ℚ ℂ).comp (Pi.evalRingHom _ i))).toRatAlgHom
 
+omit [Sampling] in
 @[simp] theorem complexify_apply (x : ℕ → ℚ) (n : ℕ) : complexify x n = (x n : ℂ) := rfl
 
 theorem sample_of_germ_eq_zero {x : ℕ → ℚ} (w : ℝ) (h : germ x = 0) :

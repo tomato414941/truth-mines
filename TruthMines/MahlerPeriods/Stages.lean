@@ -20,7 +20,7 @@ namespace TruthMines.MahlerPeriods
 open Filter
 
 /-- Sample the orbit at exponents comparable to the index. -/
-theorem exists_stages {q : ℕ} (hq : 1 < q) {a : ℂ} (ha : ‖a‖ < 1) :
+theorem exists_stages [Sampling] {q : ℕ} (hq : 1 < q) {a : ℂ} (ha : ‖a‖ < 1) :
     ∃ (s : ℕ → ℕ) (L : ℝ), 0 ≤ L ∧
       (∀ᶠ n in atTop, (q : ℝ) ^ s n ≤ L * n) ∧
       (fun n => a ^ (q ^ s n)) ∈ growth (-1) := by

@@ -51,8 +51,15 @@ theorem algebraicIndependent_of_disjoint {A B : IntermediateField qbar ℂ} (hd 
   intro a
   exact A.prod_mem (fun i _ => A.pow_mem (h i) (a i))
 
+variable [Sampling]
+
 theorem period_algebraicIndependent (h : ∀ i, y i ∈ approximationField)
     (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent Curves.periodField y :=
   algebraicIndependent_of_disjoint approximationField_linearDisjoint h hy
+
+theorem period_transcendental {z : ℂ} (h : z ∈ approximationField)
+    (hz : Transcendental qbar z) : Transcendental Curves.periodField z := by
+  rw [← algebraicIndependent_unique_type_iff (x := fun _ : Unit => z)] at hz ⊢
+  exact period_algebraicIndependent (fun _ => h) hz
 
 end TruthMines.MahlerPeriods

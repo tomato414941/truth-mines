@@ -17,23 +17,27 @@ namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence
 
+variable [Sampling]
+
 /-- A number admits bounded-degree approximations in a finite system of
-rational coordinates of at most exponential height. -/
+rational coordinates of at most exponential height, allowing arbitrary
+shifts in a fixed finite set of bases. -/
 def Representable (a : ℂ) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
-    ∃ k, Approximates x k a
+    ∃ B k, ShiftApprox B x k a
 
 variable {a b : ℂ} {I : Type} [Fintype I] {y : I → ℂ}
 
 theorem Representable.algebraic (a : qbar) : Representable a :=
-  ⟨Empty, inferInstance, Empty.elim, fun i => i.elim, 0, Approximates.algebraic _ a⟩
+  ⟨Empty, inferInstance, Empty.elim, fun i => i.elim, ∅, 0, ShiftApprox.algebraic _ a⟩
 
 private theorem combine (ha : Representable a) (hb : Representable b) :
     ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
-      ∃ k l, Approximates x k a ∧ Approximates x l b := by
-  obtain ⟨ι, _, x, hx, k, hk⟩ := ha
-  obtain ⟨κ, _, z, hz, l, hl⟩ := hb
-  refine ⟨ι ⊕ κ, inferInstance, Sum.elim x z, ?_, k, l, hk.mono ?_ le_rfl, hl.mono ?_ le_rfl⟩
+      ∃ B k l, ShiftApprox B x k a ∧ ShiftApprox B x l b := by
+  obtain ⟨ι, _, x, hx, B, k, hk⟩ := ha
+  obtain ⟨κ, _, z, hz, C, l, hl⟩ := hb
+  refine ⟨ι ⊕ κ, inferInstance, Sum.elim x z, ?_, B ∪ C, k, l,
+    hk.mono Finset.subset_union_left ?_ le_rfl, hl.mono Finset.subset_union_right ?_ le_rfl⟩
   · rintro (i | j)
     · exact hx i
     · exact hz j
@@ -44,13 +48,13 @@ private theorem combine (ha : Representable a) (hb : Representable b) :
 
 theorem Representable.add (ha : Representable a) (hb : Representable b) :
     Representable (a + b) := by
-  obtain ⟨ι, fi, x, hx, k, l, hk, hl⟩ := combine ha hb
-  exact ⟨ι, fi, x, hx, max k l, hk.add hl⟩
+  obtain ⟨ι, fi, x, hx, B, k, l, hk, hl⟩ := combine ha hb
+  exact ⟨ι, fi, x, hx, B, max k l, hk.add hl⟩
 
 theorem Representable.mul (ha : Representable a) (hb : Representable b) :
     Representable (a * b) := by
-  obtain ⟨ι, fi, x, hx, k, l, hk, hl⟩ := combine ha hb
-  exact ⟨ι, fi, x, hx, k + l, hk.mul hl⟩
+  obtain ⟨ι, fi, x, hx, B, k, l, hk, hl⟩ := combine ha hb
+  exact ⟨ι, fi, x, hx, B, k + l, hk.mul hl⟩
 
 /-- All numbers obtainable by these approximations form an algebra. -/
 def represented : Subalgebra qbar ℂ where
@@ -64,12 +68,13 @@ def represented : Subalgebra qbar ℂ where
 theorem independent_of_representable (h : ∀ i, Representable (y i))
     (hy : LinearIndependent qbar y) : LinearIndependent Curves.periodField y := by
   unfold Representable at h
-  choose ι fi x hx k ha using h
+  choose ι fi x hx B k ha using h
   let _ : ∀ i, Fintype (ι i) := fi
   apply independent_of_approximates (x := fun p : Σ i, ι i => x p.1 p.2)
-    (d := Finset.univ.sup k) (fun p => hx p.1 p.2) _ hy
+    (B := Finset.univ.biUnion B) (d := Finset.univ.sup k) (fun p => hx p.1 p.2) _ hy
   intro i
-  apply (ha i).mono _ (Finset.le_sup (Finset.mem_univ _))
+  apply (ha i).mono (Finset.subset_biUnion_of_mem B (Finset.mem_univ _)) _
+    (Finset.le_sup (Finset.mem_univ _))
   rintro _ ⟨j, rfl⟩
   exact ⟨⟨i, j⟩, rfl⟩
 

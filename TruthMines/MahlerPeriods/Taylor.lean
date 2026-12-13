@@ -23,7 +23,7 @@ def AlgebraicTaylor (f : ℂ → ℂ) : Prop :=
 
 variable {ι : Type} {x : ι → ℕ → ℚ} {t : ℕ → ℂ} {f : ℂ → ℂ}
 
-theorem growth.tendsto_zero (ht : t ∈ growth (-1)) : Tendsto t along (𝓝 0) := by
+theorem growth.tendsto_zero [Sampling] (ht : t ∈ growth (-1)) : Tendsto t along (𝓝 0) := by
   obtain ⟨c, _, hc⟩ := ht
   have he : Tendsto (scale (-1)) atTop (𝓝 0) :=
     Real.tendsto_exp_atBot.comp (tendsto_natCast_atTop_atTop.const_mul_atTop_of_neg (by norm_num))
@@ -32,7 +32,7 @@ theorem growth.tendsto_zero (ht : t ∈ growth (-1)) : Tendsto t along (𝓝 0) 
     (by simpa using ((he.mono_left along_le).const_mul c))
     (Eventually.of_forall fun _ => norm_nonneg _) hc
 
-private theorem remainder_growth {p : FormalMultilinearSeries ℂ ℂ ℂ}
+private theorem remainder_growth [Sampling] {p : FormalMultilinearSeries ℂ ℂ ℂ}
     (hf : HasFPowerSeriesAt f p 0) (ht : t ∈ growth (-1)) (N : ℕ) :
     (fun n => f (t n) - p.partialSum N (t n)) ∈ growth (-(N : ℝ)) := by
   obtain ⟨b, hb, he⟩ := (hf.isBigO_sub_partialSum_pow N).exists_nonneg
@@ -45,7 +45,7 @@ private theorem remainder_growth {p : FormalMultilinearSeries ℂ ℂ ℂ}
   rw [mul_assoc]
   exact hn.trans (mul_le_mul_of_nonneg_left hm hb)
 
-private theorem partialSum_mem {p : FormalMultilinearSeries ℂ ℂ ℂ}
+private theorem partialSum_mem [Sampling] {p : FormalMultilinearSeries ℂ ℂ ℂ}
     (hp : ∀ n, p.coeff n ∈ qbar) (ht : t ∈ parameters x) (N : ℕ) :
     (fun n => p.partialSum N (t n)) ∈ level x 0 := by
   have eq : (fun n => p.partialSum N (t n)) =
@@ -61,7 +61,7 @@ private theorem partialSum_mem {p : FormalMultilinearSeries ℂ ℂ ℂ}
   rw [pow_zero, one_mul]
   exact Submodule.pow_mem_pow _ ht _
 
-theorem AlgebraicTaylor.approx (hf : AlgebraicTaylor f) (ht : t ∈ parameters x) (w : ℝ) :
+theorem AlgebraicTaylor.approx [Sampling] (hf : AlgebraicTaylor f) (ht : t ∈ parameters x) (w : ℝ) :
     ∃ v ∈ level x 0, (fun n => f (t n)) - v ∈ growth (-w) := by
   obtain ⟨p, hp, ha⟩ := hf
   obtain ⟨N, hN⟩ := exists_nat_ge w
