@@ -27,9 +27,6 @@ def MahlerValue (z : ℂ) : Prop :=
 def mahlerField : IntermediateField qbar ℂ :=
   IntermediateField.adjoin qbar {z | MahlerValue z}
 
-theorem MahlerValue.mem {z : ℂ} (h : MahlerValue z) : z ∈ mahlerField :=
-  IntermediateField.subset_adjoin qbar {z | MahlerValue z} h
-
 theorem mahlerField_le : mahlerField ≤ approximationField := by
   apply IntermediateField.adjoin_le_iff.mpr
   rintro _ ⟨q, f, a, h, ha, hf, rfl⟩
@@ -50,10 +47,5 @@ theorem mahlerField_algebraicIndependent {I : Type} {y : I → ℂ}
     (h : ∀ i, y i ∈ mahlerField) (hy : AlgebraicIndependent qbar y) :
     AlgebraicIndependent Curves.periodField y :=
   period_algebraicIndependent (fun i => mahlerField_le (h i)) hy
-
-/-- The converse transfer, with coefficients in the whole Mahler field. -/
-theorem over_mahlerField {I : Type} {y : I → ℂ} (h : ∀ i, y i ∈ Curves.periodField)
-    (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent mahlerField y :=
-  algebraicIndependent_of_disjoint mahlerField_linearDisjoint.symm h hy
 
 end TruthMines.MahlerPeriods

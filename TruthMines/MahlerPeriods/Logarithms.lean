@@ -1,18 +1,19 @@
 module
 
-public import TruthMines.MahlerPeriods.MahlerField
+public import TruthMines.MahlerPeriods.Subseries
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.IndependentLogarithms
 import TruthMines.Core.NumberTheory.Transcendence.Fields.Linear
+import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
 import TruthMines.Core.NumberTheory.Transcendence.Shared.PrimeLogs
 import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodBasic
 import Mathlib.Analysis.Complex.IsIntegral
 
 /-!
-# Logarithms over the field of Mahler values
+# Logarithms over Mahler values and arbitrary subseries
 
 One side of the disjointness theorem can include every integer base
-and every algebraic argument at once. The logarithms on the other
-side can be taken with arbitrary branches.
+and every algebraic argument at once, as well as arbitrary subseries.
+The logarithms on the other side can be taken with arbitrary branches.
 -/
 
 public section
@@ -22,37 +23,49 @@ namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence
 
-/-- Rationally independent logarithms of algebraic numbers are
-algebraically independent over the entire Mahler field. -/
-theorem logs_over_mahlerField {I : Type} {ℓ : I → ℂ}
-    (hm : ∀ i, Complex.exp (ℓ i) ∈ qbar) (hi : LinearIndependent ℚ ℓ) :
-    AlgebraicIndependent mahlerField ℓ :=
-  over_mahlerField (fun i => Curves.log_mem_periodField (hm i))
-    (Exponential.LogAI.assembled I ℓ hm hi)
+local notation "M" => (mahlerField ⊔ lacunaryField : IntermediateField qbar ℂ)
 
-theorem log_over_mahlerField {z : ℂ} (hz : Complex.exp z ∈ qbar) (hn : z ≠ 0) :
-    Transcendental mahlerField z := by
-  exact (logs_over_mahlerField (ℓ := fun _ : Unit => z) (fun _ => hz)
-    (linearIndependent_unique_iff.mpr hn)).transcendental ()
+/-- Rationally independent logarithms of algebraic numbers are
+algebraically independent over the compositum of both fields. -/
+theorem logs_over_compositum {I : Type} {ℓ : I → ℂ}
+    (hm : ∀ i, Complex.exp (ℓ i) ∈ qbar) (hi : LinearIndependent ℚ ℓ) :
+    AlgebraicIndependent M ℓ :=
+  algebraicIndependent_of_disjoint mahler_lacunary_linearDisjoint.symm
+    (fun i => Curves.log_mem_periodField (hm i)) (Exponential.LogAI.assembled I ℓ hm hi)
+
+/-- Mixed independence splits into rational independence of the logarithms
+and algebraic independence of the values. -/
+theorem logs_and_values {I J : Type} {ℓ : I → ℂ} {y : J → ℂ}
+    (hm : ∀ i, Complex.exp (ℓ i) ∈ qbar) (hy : ∀ j, y j ∈ M) :
+    AlgebraicIndependent qbar (Sum.elim ℓ y) ↔
+      LinearIndependent ℚ ℓ ∧ AlgebraicIndependent qbar y := by
+  constructor
+  · intro h
+    have hl := (IntermediateField.ai_sum_iff.mp h).1.linearIndependent
+    exact ⟨hl.restrict_scalars (smul_left_injective ℚ (one_ne_zero : (1 : qbar) ≠ 0)),
+      (AlgebraicIndependent.sumElim_iff.mp h).1⟩
+  · rintro ⟨hl, hv⟩
+    exact hv.sumElim_of_tower (S := M)
+      (by rintro _ ⟨j, rfl⟩; exact ⟨⟨y j, hy j⟩, rfl⟩) (logs_over_compositum hm hl)
 
 /-- π and the real logarithms of all primes, simultaneously. -/
-theorem pi_primeLogs_over_mahlerField :
-    AlgebraicIndependent mahlerField (fun i : Option Nat.Primes =>
+theorem pi_primeLogs_over_compositum :
+    AlgebraicIndependent M (fun i : Option Nat.Primes =>
       i.elim (Real.pi : ℂ) fun p => (Real.log (p.val : ℝ) : ℂ)) := by
   let l := fun i : Option Nat.Primes => i.elim tatePeriod primeLog
   have he : ∀ i, Complex.exp (l i) ∈ qbar := by
     rintro (_ | p)
     · simp [l]
     · exact primeLog_mem_logSpace p
-  have ha := logs_over_mahlerField he linearIndependent_tatePeriod_primeLog
+  have ha := logs_over_compositum he linearIndependent_tatePeriod_primeLog
   have hi : Complex.I ∈ qbar :=
     mem_algebraicClosure_iff.mpr (Complex.isIntegral_I ℚ).isAlgebraic
-  let c : mahlerField :=
-    ⟨(2 * Complex.I)⁻¹, mahlerField.inv_mem (mahlerField.mul_mem (by simp)
-      (mahlerField.algebraMap_mem (⟨Complex.I, hi⟩ : qbar)))⟩
+  let c : M :=
+    ⟨(2 * Complex.I)⁻¹, (M).inv_mem ((M).mul_mem (by simp)
+      ((M).algebraMap_mem (⟨Complex.I, hi⟩ : qbar)))⟩
   have hc : c ≠ 0 := by
     intro heq
-    have := congrArg (fun x : mahlerField => (x : ℂ)) heq
+    have := congrArg (fun x : M => (x : ℂ)) heq
     simp [c, Complex.I_ne_zero] at this
   let u := fun i : Option Nat.Primes => i.elim (Units.mk0 c hc) (fun _ => 1)
   have heq : (fun i : Option Nat.Primes =>
@@ -72,8 +85,5 @@ theorem pi_primeLogs_over_mahlerField :
   intro i
   rw [Pi.smul_apply', Units.smul_def]
   exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self _))
-
-theorem pi_over_mahlerField : Transcendental mahlerField (Real.pi : ℂ) :=
-  pi_primeLogs_over_mahlerField.transcendental none
 
 end TruthMines.MahlerPeriods

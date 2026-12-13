@@ -123,7 +123,14 @@ Upstream license references in comments refer to [LICENSE-APACHE](LICENSE-APACHE
   API calls for Lean 4.35.0.
 * `Transcendence/Proofs/CurvePeriodSubspace.lean` assembles the steps
   from `Proofs/LogarithmIndependence` and `Proofs/PolynomialApproximation`
-  through the integer subspace theorem.
+  through the integer subspace theorem. `Tensor/Dual/Assembly.lean`
+  supplies its multiplicity step, using the tensor argument from
+  `PadicLogarithms/Theorems` and `Proofs/LogarithmIndependence`.
+* The extraction retains loop capture in `Curves/Capture`, the embedding
+  basis and dual action in `Exponential/CM/Basis`, quotient descent in
+  `Deep/PBC/AIC` and the group image, coordinate and indexed sum lemmas
+  used in the proof. `CurvePeriods/RootI` uses Mathlib for the
+  algebraicity of the imaginary unit.
 * `Transcendence/Proofs/IndependentLogarithms.lean` assembles the steps
   leading to `LogAI` in `Proofs/ExponentialAndLogarithmIndependence` and
   `Proofs/ZetaAndExponentials`. The selection uses the logarithm part of
@@ -135,8 +142,8 @@ Upstream license references in comments refer to [LICENSE-APACHE](LICENSE-APACHE
   the existing `Exponential/Probe/Primes` module.
 * Interface declarations are grouped with proofs in `Shared/Einstein`
   and the `Projective`, `Bridge`, `Swap` and `Loop` directories under
-  `CurvePeriods`. The curve path quotient and coefficient calculations
-  use explicit conversions between paths and their representatives.
+  `CurvePeriods`. The curve path quotient uses explicit conversions
+  between paths and their representatives.
 
 ## `TruthMines/Core/NumberTheory/Transcendence/` (Apache-2.0)
 

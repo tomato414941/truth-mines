@@ -41,16 +41,6 @@ theorem regular_rationalOn_GL_iff (hs : DefinedOver K s) {f : s → ℂ} :
       ∃ p : MvPolynomial (Bool × n × n) K, ∀ x : s, aeval (glEntries x.val) p = f x :=
   (zInducing_glEntries.restrict s).regular_rationalOn_iff (equivariantOver_glEntries.restrict s) hs
 
-theorem DefinedOver.exists_coeff_family {ι : Type*} [Finite ι]
-    (hs : DefinedOver K s) {f : ι → s → ℂ}
-    (hf : ∀ i, Regular (f i)) (hr : ∀ i, RationalOn K (f i)) :
-    ∃ (e : TensorExpr) (u : e.idx n → K) (v : ι → e.idx n → K),
-      ∀ i (g : s), f i g =
-        (algebraMap K ℂ ∘ v i) ⬝ᵥ ((e.eval g.val).val *ᵥ (algebraMap K ℂ ∘ u)) := by
-  choose p hp using fun i => (regular_rationalOn_GL_iff hs).mp ⟨hf i, hr i⟩
-  obtain ⟨e, u, v, h⟩ := exists_coeff_poly_family p
-  exact ⟨e, u, v, fun i g => (hp i g).symm.trans (h i g.val)⟩
-
 /-! ## Zariski closure -/
 
 theorem mem_zClosureOver_iff_GLRelations :

@@ -108,15 +108,6 @@ theorem growth.pow (hu : u ∈ growth a) (k : ℕ) : u ^ k ∈ growth (k * a) :=
   | zero => simpa using growth.one
   | succ k ih => simpa [pow_succ, add_mul] using growth.mul ih hu
 
-theorem growth.prod {ι : Type*} (s : Finset ι) (x : ι → ℕ → ℂ) (r : ι → ℝ)
-    (hx : ∀ i ∈ s, x i ∈ growth (r i)) : ∏ i ∈ s, x i ∈ growth (∑ i ∈ s, r i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using growth.one
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi]
-    exact growth.mul (hx i (by simp)) (ih fun j hj => hx j (by simp [hj]))
-
 /-- Observations modulo exponentially small error of order `w`. -/
 abbrev Sample (w : ℝ) := (ℕ → ℂ) ⧸ growth (-w)
 

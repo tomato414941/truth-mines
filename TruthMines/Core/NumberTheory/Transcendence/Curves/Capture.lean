@@ -1,17 +1,13 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
--- Modified for Truth Mines. Adapt the module and namespace hierarchy to the shared arithmetic library.
+-- Modified for Truth Mines. Retain the loop capture argument through LoopCapture.assemblyStep.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Curves.Recognition
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.CaptureSpec
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Systems
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodGeneration
-public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.CurveDrive
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Coefficient.Compare
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Paths.Spread
 import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodBasic
-import TruthMines.Core.NumberTheory.Transcendence.Shared.DenseNF
 
 /-!
 # Capturing finite sets of curve periods in loop matrices
@@ -192,69 +188,4 @@ theorem assemblyStep [CurveComponents] [IteratedComparison] : LoopCapture where
 
 end LoopCapture
 
-open IntermediateField
-
-theorem assemblyStepNFLoop [LoopCapture] [CurveTopo] [Perfect] :
-    CurvePeriods.Coefficient.NFLoopField := by
-  intro M h
-  have : NumberField (⊥ : IntermediateField ℚ ℂ) := NumberField.of_module_finite ℚ _
-  refine LoopCapture.lower ⊥ M ?_
-  intro K _ _ _ L hL A hA α _ _ F he j _
-  have ex : F.xc = F.yc := by rw [PathFrame.xc, he]
-  obtain ⟨β,_,ω,hω,h⟩ := h K (algebraMap K ℂ) L hL A hA F.xc
-    (fun a => ⟨F.x a,rfl⟩) j
-  have hx (a) : F.xc a ∈ M := M.algebraMap_mem (inclQbar K (F.x a))
-  rw [F.matrixField_iff, ← ex]
-  exact fun γ => regularWord.mem_of_spanning M hx hx γ hω j (h γ)
-
-lemma Loops.ready [NumberField K] [Closure] (Q : Prop) [CoverReady Q]
-    {ι : Type} [DecidableEq ι] [Fintype ι] {V : Vertex K ι}
-    (h : Loops V) (hk : Dense (K : Set ℂ)) : V.Ready Q := by
-  induction h with
-  | frame _ A _ F _ j _ => exact CoverReady.ready hk A F j
-  | sum _ _ ih jh => exact ih.sum jh
-
-lemma Loops.continuous [NumberField K] [ProGalois]
-    {ι : Type} [DecidableEq ι] [Fintype ι] {V : Vertex K ι}
-    (h : Loops V) : Continuous V.gal := by
-  induction h with
-  | frame => exact PathFrame.continuous_gal ..
-  | sum _ _ ih jh => exact Vertex.continuous_gal_sum ih jh
-
-theorem assemblyStepCurveDrive [LoopCapture] [Closure] [CoverReadyQuant] [ProGalois] :
-    MixedTate.CurveDriveSpec := by
-  intro α _ x hx
-  have : NumberField (⊥ : IntermediateField ℚ ℂ) := NumberField.of_module_finite ℚ _
-  obtain ⟨K,_,_,hi,_,_,_,V,hv,h⟩ :=
-    LoopCapture.capture ⊥ (Set.finite_range x) (Set.range_subset_iff.mpr hx)
-  exact ⟨K, inferInstance, _, _, _, V, hv.ready True (dense_of_I_mem hi),
-    hv.continuous, Set.range_subset_iff.mp h⟩
-
 end TruthMines.Core.NumberTheory.Transcendence.Curves
-
-/-! ## Flexibility of generators (separated from Recognition) -/
-
-namespace TruthMines.Core.NumberTheory.Transcendence.Curves.Recognition
-
-theorem Strict.assemblyStep [CurveTopo] [CurveConn] [CurveComponents]
-    [IteratedComparison] : Strict := by
-  intro z
-  constructor
-  · intro hz
-    obtain ⟨_, -, B,hB,x,y,hx,hy,γ,w,rfl⟩ := exists_cover_of_period hz
-    obtain ⟨p,rfl,h,hp⟩ := smooth γ
-    obtain ⟨l,rfl⟩ : ∃ l, List.map (omegaExpr qbar) l = w := by
-      clear hz
-      induction w with
-      | nil => exact ⟨[],rfl⟩
-      | cons a w ih =>
-        obtain ⟨a,rfl⟩ := exists_omegaExpr a
-        obtain ⟨w,rfl⟩ := ih
-        exact ⟨a::w,rfl⟩
-    exact ⟨B, inferInstance, inferInstance, inferInstance, hB, p.extend, hp, h,
-      by simpa using hx, by simpa using hy, l,
-      IteratedComparison.word p hp (by simp) l⟩
-  · rintro ⟨A,_,_,_, -, c,hc,-,h⟩
-    exact ⟨A,_,_,inferInstance,c,hc,h⟩
-
-end TruthMines.Core.NumberTheory.Transcendence.Curves.Recognition

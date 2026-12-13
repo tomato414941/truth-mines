@@ -26,6 +26,7 @@ import TruthMines.Core.NumberTheory.Transcendence.Drive.Closure
 import TruthMines.Core.NumberTheory.Transcendence.Drive.Path
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodSubspace
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
+import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Assembly
 import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Transfer
 
 /-! # Algebraic independence of logarithms -/

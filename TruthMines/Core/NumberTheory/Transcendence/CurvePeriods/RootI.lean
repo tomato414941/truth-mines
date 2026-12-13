@@ -1,11 +1,11 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
--- Modified for Truth Mines. Update imports and proof scripts for Lean and Mathlib 4.35.0.
+-- Modified for Truth Mines. Use Mathlib directly for algebraicity of the imaginary unit.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Shared.QbarEmbedding
 public import TruthMines.Core.NumberTheory.Arith.Place.Infinity
-import TruthMines.Core.NumberTheory.Transcendence.Eff.ExternalDefs
+import Mathlib.Analysis.Complex.IsIntegral
 
 /-!
 # Archimedean embeddings over ℚ(i)
@@ -26,7 +26,7 @@ namespace TruthMines.Core.NumberTheory.Arith.RootI
 open NumberField TruthMines.Core.NumberTheory.Transcendence
 
 lemma I_mem_qbar : Complex.I ∈ qbar :=
-  Effective.I_mem_qbar
+  mem_algebraicClosure_iff.mpr (Complex.isIntegral_I ℚ).isAlgebraic
 
 def QI : qbar := ⟨Complex.I, I_mem_qbar⟩
 

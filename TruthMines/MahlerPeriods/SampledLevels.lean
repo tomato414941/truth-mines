@@ -22,9 +22,6 @@ variable {ι κ : Type} {x : ι → ℕ → ℚ} {w H : ℝ} {D k : ℕ}
 def observed (x : ι → ℕ → ℚ) (w : ℝ) (k : ℕ) : Submodule qbar (Sample w) :=
   (level x k).map ((sample w).restrictScalars qbar)
 
-theorem observed_mono {l : ℕ} (h : k ≤ l) : observed x w k ≤ observed x w l :=
-  Submodule.map_mono (level_mono h)
-
 variable [Fintype ι]
 
 theorem observed_finite (hx : generators x ≤ (growth H).restrictScalars qbar)

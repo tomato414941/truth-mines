@@ -29,8 +29,6 @@ import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Boost.Transfer
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Bridge.Assembly
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Descent.Main
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Frames.Proof
-import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.BoxCount
-import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Integral
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Proof
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Jets.Global
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Loop.Proof
@@ -43,8 +41,7 @@ import TruthMines.Core.NumberTheory.Transcendence.Curves.Connectivity
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecewise
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Paths.Affine
 import TruthMines.Core.NumberTheory.Transcendence.Curves.Shrink
-import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Theorems
-import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Multiplicity
+import TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Assembly
 import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
 
 /-! # Curve-period subspace theorem -/
@@ -60,13 +57,6 @@ theorem TruthMines.Core.NumberTheory.Transcendence.Curves.FreeCurve.assembled :
   @TruthMines.Core.NumberTheory.Transcendence.Curves.FreeCurve.assemblyStep
     (@TruthMines.Core.NumberTheory.Transcendence.Curves.CurveTopo.assembled)
     (@TruthMines.Core.NumberTheory.Transcendence.Curves.Shrinking.assembled)
-
-theorem TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Multiplicity.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Multiplicity :=
-  @TruthMines.Core.NumberTheory.Transcendence.Tensor.Dual.Multiplicity.assemblyStep
-    (@TruthMines.Core.NumberTheory.Arith.TransferLaws.assembled)
-    (@TruthMines.Core.NumberTheory.Transcendence.Tensor.RobustPrice.assembled)
-
 
 theorem TruthMines.Core.NumberTheory.Arith.Gauge.MinkowskiLaws.assembled.{«u», «v»} :
     TruthMines.Core.NumberTheory.Arith.Gauge.MinkowskiLaws.{«u», «v»} :=
@@ -92,27 +82,6 @@ theorem TruthMines.Core.NumberTheory.Transcendence.Curves.LoopCapture.assembled 
     (@TruthMines.Core.NumberTheory.Transcendence.Curves.Perfect.assembled)
     (@TruthMines.Core.NumberTheory.Transcendence.Curves.CurveComponents.assembled)
     (@TruthMines.Core.NumberTheory.Transcendence.Curves.IteratedComparison.assembled)
-
-theorem TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.PolygonTheorem.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.PolygonTheorem :=
-  @TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.PolygonTheorem.assemblyStep
-    (@TruthMines.Core.NumberTheory.Arith.Gauge.MinkowskiLaws.assembled.{0, 0})
-
-theorem TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.AdelicBoxTheorem.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.AdelicBoxTheorem :=
-  @TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.AdelicBoxTheorem.assemblyStep
-    (@TruthMines.Core.NumberTheory.Arith.Gauge.MinkowskiLaws.assembled.{0, 0})
-    (@TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.PolygonTheorem.assembled)
-
-theorem TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegerEquivalence.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegerEquivalence :=
-  @TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegerEquivalence.assemblyStep
-
-theorem TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegralBoxTheorem.assembled :
-    TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegralBoxTheorem :=
-  @TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegralBoxTheorem.assemblyStep
-    (@TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.AdelicBoxTheorem.assembled)
-    (@TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.IntegerEquivalence.assembled)
 
 theorem TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ArcPrimitivesGenerate.assembled :
     TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ArcPrimitivesGenerate :=

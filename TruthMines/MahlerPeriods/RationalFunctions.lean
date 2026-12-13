@@ -20,9 +20,6 @@ open Core.NumberTheory.Transcendence Polynomial Topology Filter
 
 variable {U : Set ℂ} {f g : ℂ → ℂ} {x : ℂ}
 
-theorem polynomial (P : Polynomial qbar) : RationalOn U (fun z => aeval z P) :=
-  ⟨P, 1, fun _ _ => by simp⟩
-
 theorem zero : RationalOn U 0 :=
   ⟨0, 1, fun _ _ => by simp⟩
 
