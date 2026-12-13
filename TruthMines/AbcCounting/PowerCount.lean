@@ -1,5 +1,5 @@
 import TruthMines.AbcCounting.Parameters
-import TruthMines.AbcSpectrum.Tail
+import TruthMines.AbcSpectrum.Height
 
 /-!
 # Counting by the exponent of the product radical
@@ -103,8 +103,8 @@ theorem box_lower {r ε : ℝ} (h : ∀ δ : ℝ, 0 < δ → SignedBound δ)
     exact_mod_cast count_image ha.le ha.le ha.le hr'
   exact lt_of_mul_lt_mul_left ((hg.trans hl).trans_le hu) (by norm_num)
 
-/-- At the transition `r = 1` we retain the lower bound on the number of
-new hits between `√X` and `X`, hence also on the cumulative count. -/
+/-- Cumulative lower bound at `r = 1` from the height-band construction.
+This counts triples, allowing repeated values of `c`. -/
 theorem hits_lower {k : ℝ} (hk : 0 < k) (hc : AbcSpectrum.coefficient * k^2 < 16) :
     ∀ᶠ X : ℝ in atTop, exp (k * (√(log X) / log (log X))) < ((box 1 X).ncard : ℝ) := by
   filter_upwards [tendsto_log_atTop.eventually (AbcSpectrum.height_count hk hc),
