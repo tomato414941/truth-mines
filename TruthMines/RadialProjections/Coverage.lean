@@ -62,11 +62,16 @@ lemma ladder_hit (hf : Detects (sweep S) r f p H) (ht : 0 < t)
 
 lemma ladder_miss {u : ℝ} (hf : Detects (sweep S) r f p H) (hr : 2*r < u)
     {y : Space (n+2)} (hy : avoids S u y) (ht : 0 < t) (ha : 0 ≤ a) (N : ℕ) :
-    ladder f p t N ((t*a) • y) = 0 := by
-  apply sum_eq_zero
-  intro i _
-  simp only [replica,Pi.smul_apply,smul_eq_mul,smul_smul]
-  exact mul_eq_zero_of_right _ (detector_miss hf hr hy (by have := radius_pos' i; positivity))
-
+    ladder f p t N =ᶠ[𝓝 ((t*a) • y)] fun _ => 0 := by
+  have he (i : ℕ) (_ : i ∈ range (N+1)) :
+      ∀ᶠ x in 𝓝 ((t*a) • y), replica f p (t*radius i) x = 0 := by
+    have hu := detector_miss hf hr hy
+      (show 0 ≤ (t*radius i)⁻¹*(t*a) by have := radius_pos' i; positivity)
+    rw [← smul_smul] at hu
+    have hc : Continuous (fun x : Space (n+2) => (t*radius i)⁻¹ • x) := by fun_prop
+    filter_upwards [hc.continuousAt.eventually hu] with x hx
+    exact mul_eq_zero_of_right _ hx
+  filter_upwards [((range (N+1)).eventually_all.mpr he)] with x hx
+  exact sum_eq_zero hx
 
 end TruthMines.RadialProjections

@@ -57,10 +57,9 @@ lemma detector_range (hS : ∀ x ∈ S, level x ∈ Set.Icc (1/2:ℝ) 2)
   have he := abs_le.mp ((level_lip ..).trans hd)
   constructor <;> linarith
 
-lemma detector_miss (hf : Detects (sweep S) r f p H) (hr : 2*r < a)
-    {y : Space (n+2)} (hy : avoids S a y) (ht : 0 ≤ t) : f (t • y) = 0 := by
-  by_contra hn
-  obtain ⟨_,⟨x,hx,u,hu,rfl⟩,hd⟩ := hf.near _ hn
+lemma sweep_away {y : Space (n+2)} (hy : avoids S a y) (ht : 0 ≤ t)
+    {z : Space (n+2)} (hz : z ∈ sweep S) : a ≤ dist (t • y) z := by
+  obtain ⟨x,hx,u,hu,rfl⟩ := hz
   have hu' := zero_lt_one.trans_le hu.1
   have he := hy x hx (t/u) (div_nonneg ht hu'.le)
   have he' : dist (t • y) (u • x) = u * dist x ((t/u) • y) := by
@@ -68,7 +67,18 @@ lemma detector_miss (hf : Detects (sweep S) r f p H) (hr : 2*r < a)
     rw [Real.norm_of_nonneg hu'.le,smul_sub,smul_smul,mul_div_cancel₀ _ hu'.ne'] at hN
     rw [dist_comm,dist_eq_norm,dist_eq_norm]
     exact hN
-  rw [he'] at hd
-  exact hr.not_ge (he.trans ((le_mul_of_one_le_left dist_nonneg hu.1).trans hd))
+  rw [he']
+  exact he.trans (le_mul_of_one_le_left dist_nonneg hu.1)
+
+lemma detector_miss (hf : Detects (sweep S) r f p H) (hr : 2*r < a)
+    {y : Space (n+2)} (hy : avoids S a y) (ht : 0 ≤ t) :
+    f =ᶠ[𝓝 (t • y)] fun _ => 0 := by
+  filter_upwards [ball_mem_nhds (t • y) (sub_pos.mpr hr)] with z hz
+  by_contra hn
+  obtain ⟨x,hx,hd⟩ := hf.near _ hn
+  have hb := (sweep_away hy ht hx).trans (dist_triangle _ z _)
+  rw [dist_comm _ z] at hb
+  have := mem_ball.mp hz
+  linarith
 
 end TruthMines.RadialProjections

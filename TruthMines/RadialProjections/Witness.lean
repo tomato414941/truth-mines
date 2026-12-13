@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.RadialProjections.Truncation
+public import TruthMines.RadialProjections.Flat
 
 /-!
 # The gap accumulated along the rays
@@ -35,6 +36,26 @@ open TruthMines.CramerWold.Sharp
 variable {n m k p N : ℕ} {f : Space (n+2) → ℝ} {a r h s t H : ℝ}
 variable [NeZero m]
 
+lemma Spacing.right_flat (hs : Spacing (steps (n+2) p) m h)
+    (hf : Detects (sweep (front n m (steps (n+2) p) h)) r f p H)
+    (hr : 2*r < collar (n+2) h) (ht : 0 < t) (hs' : 1 < s)
+    {c : ℝ} (hc : Smooth (c • ladder f p t N) p 1) :
+    Flat (sample n m p h s t false) (c • ladder f p t N) p := by
+  have := sample_prob (m := m) n p h t hs' false
+  apply flat_of hc
+  intro u hu hb hz
+  have hi : Integrable u (sample n m p h s t false) :=
+    Integrable.of_bound hu.aestronglyMeasurable 1 (ae_of_all _ fun y => by
+      rw [Real.norm_of_nonneg (hb y).1]; exact (hb y).2)
+  rw [sample,radiate_integral hs' hu hi]
+  apply integral_eq_zero_of_ae
+  filter_upwards [support hs'] with a ha
+  apply hs.target p (by fun_prop)
+  intro y hy
+  apply hz
+  filter_upwards [ladder_miss hf hr hy ht (zero_le_one.trans ha) N] with x hx
+  rw [Pi.smul_apply,hx,smul_zero]
+
 lemma Spacing.read_sample (hs : Spacing (steps (n+2) p) m h)
     (hf : Detects (sweep (front n m (steps (n+2) p) h)) r f p H)
     (hr : 2*r < collar (n+2) h) (ht : 0 < t) (hp : 0 < p) (hps : (p:ℝ) < s)
@@ -53,7 +74,7 @@ lemma Spacing.read_sample (hs : Spacing (steps (n+2) p) m h)
     apply integral_eq_zero_of_ae
     filter_upwards [support hs'] with a ha
     exact hs.target p (by fun_prop) (fun y hy =>
-      ladder_miss hf hr hy ht (zero_le_one.trans ha) N)
+      (ladder_miss hf hr hy ht (zero_le_one.trans ha) N).eq_of_nhds)
   have hi : Integrable (fun a => ∫ x, ladder f p t N ((t*a) • x) ∂pair n m k p h true)
       (law s) := by
     have hi' : Integrable (fun z : ℝ × Space (n+2) => ladder f p t N ((t*z.1) • z.2))

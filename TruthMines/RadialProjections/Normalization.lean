@@ -48,7 +48,8 @@ lemma proceeds_pos (d p : ℕ) (hH : 0 < H) : 0 < proceeds d p H := by
 lemma Spacing.witness (hs : Spacing (steps (n+2) p) m h)
     (ht : 0 < t) (hp : 0 < p) (hps : (p:ℝ) < s)
     (hH : 0 < H) (hb : Smooth (bell (n+2)) p H) :
-    ∃ g, Smooth g p 1 ∧ proceeds (n+2) p H * h^p * t^p * (s/(s-p)) ≤
+    ∃ g, Smooth g p 1 ∧ Flat (sample n m p h s t false) g p ∧
+      Integrable g (sample n m p h s t true) ∧ proceeds (n+2) p H * h^p * t^p * (s/(s-p)) ≤
       gap (sample n m p h s t true) (sample n m p h s t false) g := by
   let k := steps (n+2) p
   let S := front n m k h
@@ -67,8 +68,9 @@ lemma Spacing.witness (hs : Spacing (steps (n+2) p) m h)
   have hb' : 0 < b := by unfold b detectorCost; positivity
   let c := h^p / b
   have hc : 0 < c := by unfold c; positivity
-  refine ⟨c • ladder f p t N,⟨he.regular.const_smul c,fun x => ?_⟩,?_⟩
-  · rw [iteratedFDeriv_const_smul_apply (he.regular.of_le (by simp)).contDiffAt,
+  have hg : Smooth (c • ladder f p t N) p 1 := by
+    refine ⟨he.regular.const_smul c,fun x => ?_⟩
+    rw [iteratedFDeriv_const_smul_apply (he.regular.of_le (by simp)).contDiffAt,
       norm_smul,Real.norm_of_nonneg hc.le]
     refine (mul_le_mul_of_nonneg_left (he.bound x) hc.le).trans_eq ?_
     have hr' : 2*r = h / (16 * (1+√(n+2:ℕ))) := by
@@ -78,6 +80,9 @@ lemma Spacing.witness (hs : Spacing (steps (n+2) p) m h)
     rw [hr',div_pow]
     unfold c b detectorCost
     field_simp
+  have hs' := one_lt_shape hp hps
+  have := sample_prob (m := m) n p h t hs' true
+  refine ⟨_,hg,hs.right_flat hf hd ht hs' hg,(ladder_integrable hf ht N _).const_mul c,?_⟩
   have hv (μ ν : Measure (Space (n+2))) (u : Space (n+2) → ℝ) :
       gap μ ν (c • u) = c * gap μ ν u := by
     simp only [gap,Pi.smul_apply,smul_eq_mul,integral_const_mul,mul_sub]
