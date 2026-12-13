@@ -238,8 +238,15 @@ def pack_radix_slots(values: Sequence[int], slots_per_leaf: int, radix: int) -> 
 def unpack_radix_slot(
     leaves: Sequence[int], slots_per_leaf: int, radix: int, idx: int
 ) -> int:
-    """Inverse of `pack_radix_slots`, matching `ChunkTree.getSlot`."""
-    leaf = leaves[idx // slots_per_leaf]
+    """Inverse of `pack_radix_slots`, matching `ChunkTree.getSlot` (`0` out of range)."""
+    require(
+        slots_per_leaf >= 1 and radix >= 2 and idx >= 0,
+        "invalid unpack_radix_slot arguments",
+    )
+    leaf_idx = idx // slots_per_leaf
+    if leaf_idx >= len(leaves):
+        return 0
+    leaf = leaves[leaf_idx]
     return (leaf // (radix ** (idx % slots_per_leaf))) % radix
 
 

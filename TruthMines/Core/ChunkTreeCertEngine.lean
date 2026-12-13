@@ -12,7 +12,7 @@ certificate verifiers:
    together with sequential 16-word chunk streaming (`WordStream`, `initStream`, `popWord16`).
 2. **Pure-kernel `Nat` strict evaluation, arithmetic, and structural list batching**:
    `withStrictNat` (`withStrictNat_eq`), `minNat`, `natAbsDiff`, `rangeAsc`, and `checkBatch`
-   (`checkBatch_append`, `all_eq_of_checkBatch`).
+   (`checkBatch_eq_all`, `checkBatch_append`, `all_eq_of_checkBatch`).
 3. **1D contiguous, monotone-Pareto, and full-line interval chain checkers**:
    `checkContiguousChain` (`checkContiguousChain_append`), `checkMonotoneUpperChain`, and
    `checkFullLineChain` (supporting both overlapping closed covers and exact contiguous partitions
@@ -53,10 +53,12 @@ inductive ChunkTree where
   | leaf (packed : Nat) : ChunkTree
   | node (l r : ChunkTree) : ChunkTree
 
-/-- `O(log n)` even-odd binary radix lookup on a `ChunkTree`, forcing index arguments to
-canonical `Nat` literals at each level for kernel WHNF cache sharing. -/
+/-- `O(log n)` even-odd binary radix lookup on a `ChunkTree`, returning `0` when the remaining
+index exceeds the leaf depth and forcing index arguments to canonical `Nat` literals at each
+level for kernel WHNF cache sharing. -/
 def ChunkTree.get : ChunkTree → Nat → Nat
-  | .leaf c, _ => c
+  | .leaf c, 0 => c
+  | .leaf _, _ + 1 => 0
   | .node l _, 0 => l.get 0
   | .node l r, m + 1 =>
     let idx := Nat.succ m
@@ -120,6 +122,12 @@ def checkBatch {α : Type} (p : α → Bool) : List α → Bool
   | [] => true
   | x :: xs => p x && checkBatch p xs
 
+theorem checkBatch_eq_all {α : Type} (p : α → Bool) (xs : List α) :
+    checkBatch p xs = xs.all p := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => simp [checkBatch, List.all_cons, ih]
+
 theorem checkBatch_append {α : Type} (p : α → Bool) (xs ys : List α)
     (hx : checkBatch p xs = true) (hy : checkBatch p ys = true) :
     checkBatch p (xs ++ ys) = true := by
@@ -131,12 +139,8 @@ theorem checkBatch_append {α : Type} (p : α → Bool) (xs ys : List α)
 
 theorem all_eq_of_checkBatch {α : Type} (p : α → Bool) (xs : List α)
     (hx : checkBatch p xs = true) :
-    xs.all p = true := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih =>
-    simp only [checkBatch, List.all_cons, Bool.and_eq_true] at hx ⊢
-    exact ⟨hx.1, ih hx.2⟩
+    xs.all p = true :=
+  checkBatch_eq_all p xs ▸ hx
 
 /-! ### Contiguous, Monotone-Pareto, and Full-Line Interval Chain Verifiers -/
 

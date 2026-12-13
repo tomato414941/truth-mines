@@ -140,8 +140,7 @@ private lemma revForcePackedRows_eq :
     ∀ (vs acc : List PackedRowVec), ThreeAtomCert.revForcePackedRows vs acc = List.reverseAux vs acc
   | [], _acc => rfl
   | ⟨f, r, s⟩ :: vs, acc => by
-      simp only [ThreeAtomCert.revForcePackedRows, ThreeAtomCert.withStrictNat,
-        TruthMines.ChunkTreeCert.withStrictNat_eq]
+      simp only [ThreeAtomCert.revForcePackedRows, TruthMines.ChunkTreeCert.withStrictNat_eq]
       exact revForcePackedRows_eq vs (⟨f, r, s⟩ :: acc)
 
 private lemma withForcedPackedRows_eq {α : Type} (vs : List PackedRowVec)
@@ -980,7 +979,7 @@ private lemma checkThreeAtomSosPair_sound {cl : ThreeAtomSosClaim} {w : ThreeAto
       1 ≤ w.rankPlus ∧ w.rankPlus ≤ 15 ∧ 1 ≤ w.rankMinus ∧ w.rankMinus ≤ 15 ∧
         cl.uFirst + cl.uSecond + cl.uThird ≤ 1200
   · simp only [decide_eq_true hpre, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-      ThreeAtomCert.withStrictNat, TruthMines.ChunkTreeCert.withStrictNat_eq,
+      TruthMines.ChunkTreeCert.withStrictNat_eq,
       withForcedPackedRows_eq, withForcedIntMatrix_eq, withForcedIntList_eq,
       decide_eq_true_eq, Int.ofNat_eq_natCast] at h
     rcases hpre with ⟨hrp1, hrp15, hrm1, hrm15, husum⟩

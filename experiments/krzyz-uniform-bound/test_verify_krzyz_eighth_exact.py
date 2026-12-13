@@ -95,11 +95,83 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
             for i in range(m)
             for c in range(r)
         ]
-        packed = mod.compute_gram_flat_exact(q_flat, m, r)
+        packed_np = mod.compute_gram_flat_exact(q_flat, m, r, allow_numpy=True)
+        packed_py = mod.compute_gram_flat_exact(q_flat, m, r, allow_numpy=False)
         for i in range(m):
             for j in range(i, m):
                 naive = sum(q_flat[i * r + c] * q_flat[j * r + c] for c in range(r))
-                self.assertEqual(packed[i * m + j], naive)
+                self.assertEqual(packed_np[i * m + j], naive)
+                self.assertEqual(packed_py[i * m + j], naive)
+
+    def test_numpy_fast_path_matches_pure_python_on_bundle_leaves(self) -> None:
+        for t_entry in self.bundle_data["full_trees"]:
+            n_atoms = t_entry["n_atoms"]
+            idx = mod.ExactNIndex(n_atoms)
+            recs = mod.load_tree_sos_records(BUNDLE_PATH.parent, n_atoms, idx.m, t_entry)
+            self.assertGreater(len(recs), 0)
+            sample = recs[:4] + recs[-4:]
+            for u_tup, rp, rm, qf, q_shift in sample:
+                qf_py = [int(v) for v in qf]
+                ub_fast = idx.verify_sos_record(
+                    u_tup, rp, rm, qf, q_shift=q_shift, allow_numpy=True
+                )
+                ub_pure = idx.verify_sos_record(
+                    u_tup, rp, rm, qf_py, q_shift=q_shift, allow_numpy=False
+                )
+                self.assertEqual(ub_fast, ub_pure)
+
+    def test_large_n_bucket_sum_overflow_guard_falls_back_to_exact_int(self) -> None:
+        # N = 9 => m = C(12, 4) = 495, C(495, 2) = 122,265 off-diagonal pairs.
+        # With rp = rm = 1 and all Q entries equal to 2^23, each Gram entry is 2^46,
+        # while 2 * 122,265 * 2^47 > 2^63 - 1 overflows signed int64 if unguarded.
+        idx9 = mod.ExactNIndex(9)
+        self.assertEqual(idx9.m, 495)
+        u_zero = (0,) * 9
+        q_overflow = [1 << 23] * (2 * idx9.m)
+        ub_guarded = idx9.verify_sos_record(u_zero, 1, 1, q_overflow, allow_numpy=True)
+        ub_exact = idx9.verify_sos_record(u_zero, 1, 1, q_overflow, allow_numpy=False)
+        self.assertEqual(ub_guarded, ub_exact)
+
+        # Also test right inside the 4 * m^2 * max_abs <= 2^62 int64 fast-path threshold:
+        # 4 * 495^2 * 2,169,173^2 = 4,611,675,805,000,812,900 <= 2^62 = 4,611,686,018,427,387,904.
+        q_edge_val = 2_169_173
+        self.assertLessEqual(4 * idx9.m * idx9.m * (q_edge_val * q_edge_val), 1 << 62)
+        q_edge = [q_edge_val] * (2 * idx9.m)
+        ub_edge_fast = idx9.verify_sos_record(u_zero, 1, 1, q_edge, allow_numpy=True)
+        ub_edge_pure = idx9.verify_sos_record(u_zero, 1, 1, q_edge, allow_numpy=False)
+        self.assertEqual(ub_edge_fast, ub_edge_pure)
+
+    def test_radix_slot_and_chunk_tree_out_of_bounds_return_zero(self) -> None:
+        from bnb_certificates import build_chunk_tree, pack_radix_slots, unpack_radix_slot
+
+        def eval_tree(node: tuple[str, object], idx: int) -> int:
+            kind, payload = node
+            if kind == "leaf":
+                self.assertIsInstance(payload, int)
+                return int(payload) if idx == 0 else 0
+            left, right = payload  # type: ignore[misc]
+            if idx == 0:
+                return eval_tree(left, 0)
+            half, rem = divmod(idx, 2)
+            return eval_tree(left if rem == 0 else right, half)
+
+        # Power-of-two table (4096 entries, 64 slots/leaf, radix 1024) as in q3IdxTbl:
+        vals_4096 = [(i * 7 + 1) % 1024 for i in range(4096)]
+        leaves_64 = pack_radix_slots(vals_4096, 64, 1024)
+        tree_64 = build_chunk_tree(leaves_64)
+        for probe in (0, 1, 63, 64, 2047, 4095, 4096, 4097, 8192):
+            expected = vals_4096[probe] if probe < 4096 else 0
+            self.assertEqual(unpack_radix_slot(leaves_64, 64, 1024, probe), expected)
+            leaf_val = eval_tree(tree_64, probe // 64)
+            got = (leaf_val // (1024 ** (probe % 64))) % 1024
+            self.assertEqual(got, expected)
+
+        # Odd non-power-of-two table (371 entries, 1 slot/leaf) as in polyAscTbl:
+        vals_371 = [i + 5 for i in range(371)]
+        tree_371 = build_chunk_tree(vals_371)
+        for probe in (0, 1, 2, 3, 185, 370, 371, 372, 511, 512, 1000):
+            expected = vals_371[probe] if probe < 371 else 0
+            self.assertEqual(eval_tree(tree_371, probe), expected)
 
     def test_rejects_target_exceeding_two_div_e(self) -> None:
         # 2 / e = 0.7357588823..., so 735_800_000 / 10^9 > 2 / e must be rejected.

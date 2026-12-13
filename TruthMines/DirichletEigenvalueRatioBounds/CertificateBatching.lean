@@ -1462,6 +1462,18 @@ def checkCellBatch (I : IntervalSpec) (cps : List CellPairCert) : Bool :=
   match buildPreBaseBlocks I with
   | ⟨base⟩ => TruthMines.ChunkTreeCert.checkBatch (checkCellWithBaseB I base) cps
 
+lemma checkCellBatch_eq_all (I : IntervalSpec) (cps : List CellPairCert) :
+    checkCellBatch I cps =
+      cps.all (checkCellPairCert I.beta I.alpha I.gamma I.xLo I.tLo I.xHi I.tHi) := by
+  unfold checkCellBatch
+  cases hb : buildPreBaseBlocks I with
+  | mk base =>
+    dsimp only
+    rw [TruthMines.ChunkTreeCert.checkBatch_eq_all]
+    congr 1
+    funext cp
+    exact checkCellWithBaseB_eq I base hb.symm cp
+
 lemma checkCellBatch_append {I : IntervalSpec} {a b : List CellPairCert}
     (ha : checkCellBatch I a = true) (hb : checkCellBatch I b = true) :
     checkCellBatch I (a ++ b) = true := by
@@ -1475,17 +1487,11 @@ lemma hcells_of_checkCellBatch {I : IntervalSpec} {cps : List CellPairCert}
     (h : checkCellBatch I cps = true) :
     ∀ C ∈ cps.map CellPairCert.cell, ∃ cp : CellPairCert,
       cp.cell = C ∧ checkCellPairCert I.beta I.alpha I.gamma I.xLo I.tLo I.xHi I.tHi cp = true := by
-  unfold checkCellBatch at h
-  cases hb : buildPreBaseBlocks I with
-  | mk base =>
-    rw [hb] at h
-    have hall := List.all_eq_true.mp (TruthMines.ChunkTreeCert.all_eq_of_checkBatch _ _ h)
-    intro C hC
-    rw [List.mem_map] at hC
-    rcases hC with ⟨cp, hcp_mem, rfl⟩
-    refine ⟨cp, rfl, ?_⟩
-    rw [← checkCellWithBaseB_eq I base hb.symm cp]
-    exact hall cp hcp_mem
+  rw [checkCellBatch_eq_all, List.all_eq_true] at h
+  intro C hC
+  rw [List.mem_map] at hC
+  rcases hC with ⟨cp, hcp_mem, rfl⟩
+  exact ⟨cp, rfl, h cp hcp_mem⟩
 
 /-- Direct wrapper around `certified_interval_excludes_all_cells` using proof-free `Bool` checkers
 `checkIntervalSpecB`, `checkCoverTreeB`, and `checkCellBatch`. -/

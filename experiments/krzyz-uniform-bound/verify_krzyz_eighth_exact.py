@@ -503,9 +503,11 @@ def _gram_np_int64_exact(q_flat: Any, m: int, r: int) -> Any:
     return q_mat @ q_mat.T
 
 
-def compute_gram_flat_exact(q_flat: Sequence[int], m: int, r: int) -> list[int]:
+def compute_gram_flat_exact(
+    q_flat: Sequence[int], m: int, r: int, *, allow_numpy: bool = True
+) -> list[int]:
     """Compute flat `m * m` exact integer Gram matrix `Q @ Q^T` via 64-bit limb/int64 arithmetic."""
-    if np is not None:
+    if allow_numpy and np is not None:
         return _gram_np_int64_exact(q_flat, m, r).ravel().tolist()
     _require(m > 0 and r >= 0, f"Invalid matrix dimensions m={m}, r={r}")
     _require(len(q_flat) == m * r, f"Expected {m * r} entries in Q, got {len(q_flat)}")
@@ -513,6 +515,8 @@ def compute_gram_flat_exact(q_flat: Sequence[int], m: int, r: int) -> list[int]:
         return [0] * (m * m)
     _require(r <= GRAM_MAX_RANK, f"Rank r={r} exceeds 64-bit limb-safe bound {GRAM_MAX_RANK}")
 
+    for val in q_flat:
+        _require(type(val) is int, f"Expected exact int in Q, got {type(val).__name__}")
     bias = GRAM_LIMB_BIAS
     min_v = min(q_flat)
     max_v = max(q_flat)
@@ -692,6 +696,8 @@ class ExactNIndex:
         rm: int,
         qf: Sequence[int],
         q_shift: int = 0,
+        *,
+        allow_numpy: bool = True,
     ) -> int:
         _require(len(u_grid) == self.n_atoms, "u_grid length mismatch")
         rp = _as_exact_int(rp, "sos.rp")
@@ -718,14 +724,20 @@ class ExactNIndex:
 
         q_to_f = self.q_to_f << (2 * q_shift)
         used_np_fast = False
-        if np is not None:
+        pp_preload: list[int] | None = None
+        pm_preload: list[int] | None = None
+        if allow_numpy and np is not None:
             pp_mat = _gram_np_int64_exact(qf[:split], m, rp)
             pm_mat = _gram_np_int64_exact(qf[split:], m, rm)
             max_abs = max(
                 int(np.abs(pp_mat).max()) if m > 0 else 0,
                 int(np.abs(pm_mat).max()) if m > 0 else 0,
             )
-            if max_abs <= (1 << 46):
+            # Every int64 sum/reduction below (trace, p_plus/p_diff, weighted sum terms,
+            # diff-bucket sums, np.abs(b_sums).sum(), and psum_arr accumulation across the
+            # m x m matrix with weights 2 on the diagonal and 4 off-diagonal) has magnitude
+            # at most max(8, 4 * m * m) * max_abs = 4 * m * m * max_abs (N >= 2 => m >= 5).
+            if 4 * m * m * max_abs <= (1 << 62):
                 used_np_fast = True
                 r0_q = 2 * (int(np.trace(pp_mat)) + int(np.trace(pm_mat)))
                 p_plus = (pp_mat + pm_mat).ravel()
@@ -744,10 +756,21 @@ class ExactNIndex:
                 for s_idx in range(self.n_sum):
                     fval = multinom[s_idx] * tvals[leaves[s_idx]]
                     rs_abs_sum += abs(fval + q_to_f * psum_list[s_idx])
+            else:
+                pp_preload = pp_mat.ravel().tolist()
+                pm_preload = pm_mat.ravel().tolist()
 
         if not used_np_fast:
-            pp = compute_gram_flat_exact(qf[:split], m, rp)
-            pm = compute_gram_flat_exact(qf[split:], m, rm)
+            pp = (
+                pp_preload
+                if pp_preload is not None
+                else compute_gram_flat_exact(qf[:split], m, rp, allow_numpy=False)
+            )
+            pm = (
+                pm_preload
+                if pm_preload is not None
+                else compute_gram_flat_exact(qf[split:], m, rm, allow_numpy=False)
+            )
 
             r0_q = 0
             for i in range(m):

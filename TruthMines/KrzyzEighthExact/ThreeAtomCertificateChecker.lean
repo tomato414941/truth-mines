@@ -120,8 +120,7 @@ def checkB2MonotoneChain : List B2IntervalBound → Nat → Nat → Nat → Bool
   TruthMines.ChunkTreeCert.checkMonotoneUpperChain
     B2IntervalBound.ka B2IntervalBound.kb B2IntervalBound.ubMicro 951100
 
-abbrev withStrictNat {α : Type} (n : Nat) (k : Nat → α) : α :=
-  TruthMines.ChunkTreeCert.withStrictNat n k
+open TruthMines.ChunkTreeCert (withStrictNat)
 
 def revForceIntList : List Int → List Int → List Int
   | [], acc => acc
