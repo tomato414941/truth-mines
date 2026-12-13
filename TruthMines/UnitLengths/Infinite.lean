@@ -23,7 +23,8 @@ variable {E : IntermediateField ℚ ℂ} [Normal ℚ E] (hF : normalClosure ℚ 
 
 lemma magnitudes_fixed (u : (𝓞 F)ˣ) (i : Bool) (σ : F →+* ℂ) :
     magnitudes u (move hF (infinity E i) σ) = magnitudes u σ := by
-  cases i <;> simp [magnitudes,move_apply,logMag,infinity,reflection_apply]
+  change logMag (infinity E i (up hF σ (unitVal u)) : ℂ) = logMag (σ (unitVal u))
+  cases i <;> simp [logMag,infinity,reflection_apply]
 
 lemma magnitudes_move (g : E ≃ₐ[ℚ] E) (r : ℂ →ₗ[ℚ] ℂ)
     (hr : ∀ z : E, z ≠ 0 → r (logMag (z : ℂ)) = ∑ i, logMag (g (infinity E i z) : ℂ))

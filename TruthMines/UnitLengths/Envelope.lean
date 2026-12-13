@@ -46,9 +46,6 @@ def up (σ : F →+* K) : F →+* E :=
 def move (g : E ≃ₐ[ℚ] E) (σ : F →+* K) : F →+* K :=
   E.val.toRingHom.comp (g.toRingEquiv.toRingHom.comp (up hF σ))
 
-lemma move_apply (g : E ≃ₐ[ℚ] E) (σ : F →+* K) (x : F) :
-    move hF g σ x = (g (up hF σ x) : K) := rfl
-
 lemma move_mul (g k : E ≃ₐ[ℚ] E) (σ : F →+* K) :
     move hF (g*k) σ = move hF g (move hF k σ) := by
   ext x
