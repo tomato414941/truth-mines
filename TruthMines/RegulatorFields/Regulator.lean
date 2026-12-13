@@ -87,9 +87,10 @@ through single-column variations. -/
 def unitSpace : Submodule ℚ ℂ_[p] :=
   Submodule.span ℚ (Set.range fun t : (𝓞 F)ˣ × I => D.units t.1 t.2)
 
-lemma center_matrix :
-    ∃ ν : ℂ_[p] →ₗ[ℚ] cpAlg p, (∀ u i, ν (D.units u i) = 0) ∧
-      (D.base.map ν).det ≠ 0 := by
+lemma rationalCenter :
+    ∃ ν : ℂ_[p] →ₗ[ℚ] ℚ, (∀ x : F, x ≠ 0 → ∀ v : PPlace F p,
+      (ν (entry x v) : ℝ) * Real.log (p : ℝ) = NormLog.column x v) ∧
+      (∀ u i, ν (D.units u i) = 0) ∧ (D.base.map ν).det ≠ 0 := by
   obtain ⟨l,hl⟩ := centered F p
   let N := D.base.map l
   let C := Matrix.of fun i j => NormLog.column (D.gen j) (D.row i).val
@@ -104,15 +105,22 @@ lemma center_matrix :
     apply NormLog.det_column_ne Specialization.assembled _ _ _ D.row D.col D.principal
     change C.det = 0
     rw [hC, det_smul, ← RingHom.map_det, h, map_zero, mul_zero]
+  refine ⟨l, hl, fun u i => ?_, hn⟩
+  have hu := hl _ (unitVal_ne u) (D.row i).val
+  rw [column_unit] at hu
+  have hlog : Real.log (p : ℝ) ≠ 0 := (Real.log_pos
+    (by exact_mod_cast (Fact.out : p.Prime).one_lt)).ne'
+  exact Rat.cast_injective (α := ℝ)
+    ((mul_eq_zero.mp hu).resolve_right hlog |>.trans Rat.cast_zero.symm)
+
+lemma center_matrix :
+    ∃ ν : ℂ_[p] →ₗ[ℚ] cpAlg p, (∀ u i, ν (D.units u i) = 0) ∧
+      (D.base.map ν).det ≠ 0 := by
+  obtain ⟨l,_,hl,hn⟩ := D.rationalCenter
+  let N := D.base.map l
   let ρ := Algebra.linearMap ℚ (cpAlg p)
   refine ⟨ρ.comp l, fun u i => ?_, ?_⟩
-  · have hu := hl _ (unitVal_ne u) (D.row i).val
-    rw [column_unit] at hu
-    have hlog : Real.log (p : ℝ) ≠ 0 := (Real.log_pos
-      (by exact_mod_cast (Fact.out : p.Prime).one_lt)).ne'
-    have h : l (D.units u i) = 0 := Rat.cast_injective (α := ℝ)
-      ((mul_eq_zero.mp hu).resolve_right hlog |>.trans Rat.cast_zero.symm)
-    rw [LinearMap.comp_apply, h, map_zero]
+  · rw [LinearMap.comp_apply, hl, map_zero]
   · change ((algebraMap ℚ (cpAlg p)).mapMatrix N).det ≠ 0
     rw [← RingHom.map_det]
     exact (map_ne_zero _).mpr hn

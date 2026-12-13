@@ -73,7 +73,7 @@ lemma column_unit (u : (𝓞 F)ˣ) (v : PPlace F p) : NormLog.column (unitVal u)
   rcases (abs_eq (by norm_num : (0 : ℚ) ≤ 1)).mp hn with h | h <;> simp [h]
 
 omit hp in
-private lemma log_abv_rat (v : PPlace F p) {x : F} (hx : x ≠ 0) :
+lemma log_abv_rat (v : PPlace F p) {x : F} (hx : x ≠ 0) :
     ∃ r : ℚ, Real.log (v.val.abv x) = r • Real.log (p : ℝ) := by
   let z := (v.val.valuation F x).log
   have hs : (v.val.e : ℝ) * Real.log v.val.step = Real.log (p : ℝ) := by
@@ -85,7 +85,7 @@ private lemma log_abv_rat (v : PPlace F p) {x : F} (hx : x ≠ 0) :
   change (z : ℝ) * _ = _
   field_simp
 
-private lemma log_norm_rat (p : ℕ) [Fact p.Prime] (q : ℚ) :
+lemma log_norm_rat (p : ℕ) [Fact p.Prime] (q : ℚ) :
     ∃ r : ℚ, Real.log ‖algebraMap ℚ ℂ_[p] q‖ = r • Real.log (p : ℝ) := by
   rw [IsScalarTower.algebraMap_apply ℚ ℚ_[p] ℂ_[p], norm_algebraMap']
   by_cases h : algebraMap ℚ ℚ_[p] q = 0

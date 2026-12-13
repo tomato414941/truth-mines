@@ -1,0 +1,107 @@
+module
+
+public import TruthMines.RegulatorFields.Envelope
+import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Log.Basic
+import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Consequences.Centered
+
+/-!
+# Averaging the action on logarithms
+
+A rational relation between scalar logarithms persists after applying
+any automorphism to the algebraic arguments. Average over the local
+decomposition group to descend this operation to local norm logarithms.
+-/
+
+@[expose] public noncomputable section
+
+namespace TruthMines.RegulatorFields.Envelope
+
+open Core.NumberTheory.Arith Core.NumberTheory.Transcendence.PadicLogarithms
+open NumberField IntermediateField PadicComplex
+open scoped Classical
+
+variable {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]
+  {E : IntermediateField ℚ ℂ_[p]} (hE : normalClosure ℚ F ℂ_[p] ≤ E)
+
+private def permuteFiber (δ : decomp E) (v : PPlace F p) :
+    Equiv.Perm (NormLog.Fiber v) where
+  toFun σ := ⟨move hE δ.val σ.val, (move_decomp hE _ _).trans σ.property⟩
+  invFun σ := ⟨move hE (δ⁻¹).val σ.val, (move_decomp hE _ _).trans σ.property⟩
+  left_inv σ := by
+    refine Subtype.ext ?_
+    change move hE δ.val⁻¹ (move hE δ.val σ.val) = σ.val
+    rw [← move_mul, inv_mul_cancel]
+    rfl
+  right_inv σ := by
+    refine Subtype.ext ?_
+    change move hE δ.val (move hE δ.val⁻¹ σ.val) = σ.val
+    rw [← move_mul, mul_inv_cancel]
+    rfl
+
+variable [NumberField E] [Normal ℚ E]
+
+private lemma fiber_sum (x : F) (σ : F →+* ℂ_[p]) :
+    ∑ δ : decomp E, log (move hE δ.val σ x) =
+      Fintype.card (decomp E) * (entry x (PPlace.ofHom p σ) /
+        ((PPlace.ofHom p σ).val.deg : ℂ_[p])) := by
+  let v := PPlace.ofHom p σ
+  let S (τ : F →+* ℂ_[p]) := ∑ δ : decomp E, log (move hE δ.val τ x)
+  have hc (τ : NormLog.Fiber v) : S τ.val = S σ := by
+    obtain ⟨ε,hε⟩ := transitive hE τ.property.symm
+    rw [← hε]
+    refine (Finset.sum_congr rfl fun δ _ => congrArg log
+      (DFunLike.congr_fun (move_mul hE δ.val ε.val σ).symm x)).trans ?_
+    exact Equiv.sum_comp (Equiv.mulRight ε) (fun δ => log (move hE δ.val σ x))
+  have hs : (v.val.deg : ℂ_[p]) * S σ =
+      Fintype.card (decomp E) * entry x v := by
+    calc
+      _ = ∑ τ : NormLog.Fiber v, S τ.val := by
+        rw [← v.card_fiber ℂ_[p], Nat.card_eq_fintype_card]
+        simp only [hc, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, NormLog.Fiber]
+      _ = ∑ _ : decomp E, entry x v := by
+        unfold S
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun δ _ => ?_
+        rw [entry_fiber]
+        exact Equiv.sum_comp (permuteFiber hE δ v) (fun τ => log (τ.val x))
+      _ = _ := by rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  change S σ = _ * (entry x v / (v.val.deg : ℂ_[p]))
+  rw [← mul_div_assoc, eq_div_iff (Nat.cast_ne_zero.mpr v.val.deg_pos.ne'), mul_comm]
+  exact hs
+
+omit [Normal ℚ E] in
+private lemma conjugate (g : E ≃ₐ[ℚ] E) :
+    ∃ f : ℂ_[p] →ₗ[ℚ] ℂ_[p], ∀ x : E, x ≠ 0 →
+      f (log (x : ℂ_[p])) = log (g x : ℂ_[p]) := by
+  obtain ⟨φ,hφ⟩ := specialize_field Specialization.assembled E.val.toRingHom
+    (fun x => log (g x : ℂ_[p]))
+    (fun x y hx hy => by
+      rw [map_mul, IntermediateField.coe_mul, log_mul]
+      · exact_mod_cast (map_ne_zero g).mpr hx
+      · exact_mod_cast (map_ne_zero g).mpr hy)
+    (by simp [log_p])
+  let t : (logRing p ℚ).toSubmodule →ₗ[ℚ] ℂ_[p] := φ.toLinearMap
+  obtain ⟨f,hf⟩ := t.exists_extend
+  refine ⟨f, fun x hx => ?_⟩
+  let z := logElt _ (NormLog.alg E.val.toRingHom x)
+  exact (LinearMap.congr_fun hf z).trans (hφ _ hx _)
+
+/-- The same linear map works for every embedding and every element. -/
+lemma averaged (g : E ≃ₐ[ℚ] E) :
+    ∃ f : ℂ_[p] →ₗ[ℚ] ℂ_[p], ∀ (x : F), x ≠ 0 → ∀ σ : F →+* ℂ_[p],
+      f (log (σ x)) =
+        entry x (PPlace.ofHom p (move hE g σ)) /
+          ((PPlace.ofHom p (move hE g σ)).val.deg : ℂ_[p]) := by
+  choose L hL using fun δ : decomp E => conjugate (δ.val * g)
+  let d : ℂ_[p] := Fintype.card (decomp E)
+  have hd : d ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_pos.ne'
+  refine ⟨d⁻¹ • ∑ δ, L δ, fun x hx σ => ?_⟩
+  rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
+  apply mul_left_cancel₀ hd
+  rw [mul_inv_cancel_left₀ hd]
+  refine Eq.trans ?_ (fiber_sum hE x (move hE g σ))
+  refine Finset.sum_congr rfl fun δ _ => ?_
+  rw [← move_mul]
+  exact hL δ (up hE σ x) ((map_ne_zero _).mpr hx)
+
+end TruthMines.RegulatorFields.Envelope
