@@ -155,6 +155,95 @@ distinct and nonzero modulo $q-1$ by
 [BinaryPowers.lean](BinaryPowers.lean), so $S$ contains every
 faithful character.
 
+## Direct powers and wreath products
+
+Let $q$ be even. Suppose $G=\mathrm{SL}_2(\mathbf F_q)^r$ acts
+faithfully on $M$. Suppose also that permuting the $r$ entries of
+any $g\in G$ yields a conjugate automorphism of $M$. This holds, for
+instance, if $M$ admits the full wreath product with $S_r$.
+
+[WreathDensity.lean](WreathDensity.lean) gives
+
+$$
+\liminf_{X\to\infty}
+\frac{N_{M,\ge r! (q+1)^r}(X)}{N_M(X)}
+\ \ge\
+\left(\frac{q+1}{2q(q-1)}\right)^r
+\prod_{j=0}^{r-1}(q-2-2j)
+\qquad (2r\le q-2).
+$$
+
+For fixed $r$ the lower bound tends to $2^{-r}$. At $q=8$ and $r=2$
+it is $243/1568$ for zeros of order at least 162.
+The degree comparison in this application uses ordinary complex
+character theory. Restriction to $G$ gives the upper bound $r!(q+1)^r$
+on the degree of any irreducible representation of the wreath product,
+by inducing one constituent back up. Take a tensor product of $r$
+pairwise inequivalent principal series of degree $q+1$ from the
+$(q-2)/2$ available. Its conjugates under the $r!$ permutations are
+pairwise inequivalent, so induction gives an irreducible representation
+attaining this degree.
+
+[Slices.lean](Slices.lean) proves that taking a linear-character
+coefficient in one factor preserves the positivity needed in the other
+factors. [ProductCharacters.lean](ProductCharacters.lean) iterates
+the single-factor bound. Every element of $\mathrm{SL}_2(\mathbf F_q)$
+is conjugate to its inverse, so permuting and independently inverting
+coordinates does not change the order detected by a tuple of linear
+Borel characters. [SignedTuples.lean](SignedTuples.lean) counts the
+tuples with $2^r r!$ distinct images. Their weighted contribution yields
+the displayed formula. Neither the irreducibility argument nor any
+analytic properties of the induced higher-degree factors enter the
+Lean proof.
+
+## A bound for distinct zeros and primitive subfield actions
+
+For even $q$ and $G=\mathrm{SL}_2(\mathbf F_q)$ acting faithfully on $M$,
+[EvenDistinct.lean](EvenDistinct.lean) gives
+
+$$
+\limsup_{X\to\infty} \frac{N_M^{\mathrm{distinct}}(X)}{N_M(X)}
+\le \frac{q^2}{|G|},
+\qquad
+\liminf_{X\to\infty} \frac{N_{M^H,\ge n+1}(X)}{N_{M^H}(X)}
+\ge 1-|H|\left(\frac n q+\frac{1}{|G|}\right).
+$$
+
+The second estimate holds for every subgroup $H$ and has positive
+right hand side whenever $1\le n$ and $n|H|<q$.
+[EvenConstituent.lean](EvenConstituent.lean) and
+[SubfieldDensity.lean](SubfieldDensity.lean) show that
+the permutation representation on $G/H$ then has a constituent
+of multiplicity at least $n+1$.
+
+The proof uses the translation subgroup $U$ of order $q$. Write $m,a,b$
+for the orders at the same point for $M,M^U,M^G$. The quotient
+$w=(m-a)/(q-1)$ is a nonnegative integer. When it vanishes, all
+intermediate orders equal $m$. Thus $w+b$ counts every distinct zero
+at least once. Moreover $nw+b$ dominates the order for $M^H$ at every
+point where that order is at most $n$. Summing these inequalities
+gives both bounds.
+
+For $q=a^r$ with $r\ge 3$ consider $H=\mathrm{SL}_2(\mathbf F_a)$.
+Take $n=\lfloor(q-1)/(a^3-a)\rfloor$. For $r=3$ this gives
+multiple zeros of lower proportion at least $(aq-1)/(q^2-1)$,
+including $17/273$ at $a=4$. For $a=4$ and $r=5$ the order threshold
+is 18. If $a>2$ and $r$ is prime,
+[SubfieldMaximal.lean](SubfieldMaximal.lean) proves that $M^H/M^G$
+is primitive and nonnormal.
+
+The maximality proof recovers a field from the translations in an
+overgroup. For a matrix $g$ with lower left entry $c\ne0$,
+[TraceExtraction.lean](TraceExtraction.lean) first extracts the
+translation of parameter $\operatorname{tr}(g)/c$. After translating
+$g$ to trace zero, its product with the unit translation has odd
+order and its square belongs to the subgroup. This recovers the
+product itself. Scaling by a ground-field diagonal matrix separates
+the two diagonal entries in the trace quotient. Applying the result
+to lower translations gives inversion, and
+[TranslationField.lean](TranslationField.lean) obtains all the
+field operations.
+
 ## Multiple zeros in non-Galois extensions
 
 Now take $G=\mathrm{PSL}_2(\mathbf F_q)$ acting faithfully on $M$, with
