@@ -22,8 +22,6 @@ def block (P : Finset ℕ) (n : ℕ) (Y : ℝ) : Finset ℕ :=
 
 def weight (s : Finset ℕ) : ℝ := ∑ w ∈ s, 1 / (ABC.radical w:ℝ)
 
-lemma weight_nonneg (s : Finset ℕ) : 0 ≤ weight s := by unfold weight; positivity
-
 variable {P : Finset ℕ} {n p w j : ℕ} {Y H : ℝ}
 
 lemma mem_block : w ∈ block P n Y ↔ supported P w ∧ #w.primeFactors = n ∧ log w ≤ Y := by
