@@ -7,22 +7,22 @@ public import TruthMines.SumFreeSequenceReciprocalSum.LiftingAndRestrictedBounds
 # World-Record Upper Bounds on Erdős's Sum-Free Sequence Reciprocal Sum Constants
 
 Combines the pure-kernel sharded branch-and-bound certificates (`GlobalTreeCert`,
-`RestrictedTreeCert`), the difference-clique and centered `2A`-telescoping tail envelope
-(`CliqueAndChainBounds`, `BranchAndBoundSoundness`, `GlobalSliceSoundness`), and the infinite
-doubling tail completion (`LiftingAndRestrictedBounds`) to establish:
+`RestrictedTreeCert`), the prefix subset-sum difference-clique and centered telescoping tail
+envelopes (`CliqueAndChainBounds`, `BranchAndBoundSoundness`, `GlobalSliceSoundness`), and
+finite-to-infinite summability lifting (`LiftingAndRestrictedBounds`) to establish:
 
 * **Global Sum-Free Reciprocal Constant (`a₁ ≥ 1`)**:
   `sumFreeReciprocalConstant ≤ 67 / 25 = 2.68` (`finsetReciprocalSum F < 67 / 25` for every
-  finite positive sum-free set `F`), strictly improving Shi-Chun Yang
-  (*Bull. Aust. Math. Soc.* 91(3), 2015, `< 2.8570`) by `0.177`, J. D. Wu (2014, `< 2.909`),
-  Y.-G. Chen (2013, `< 3.007`), and E. Levine and J. O'Sullivan (1977, `< 4`).
+  finite positive sum-free set `F`, with universal summability `summable_and_setReciprocalSum_le`),
+  strictly improving Shi-Chun Yang (*Scientia Sinica Mathematica* 45(3), 2015, pp. 213–232,
+  `R < 2.8570`) by `0.177`, Y.-G. Chen (*Science China Mathematics* 56(5), 2013, pp. 951–966,
+  `R < 3.0752`), E. Levine and J. O'Sullivan (*Acta Arithmetica* 34(1), 1977, pp. 9–24,
+  `R < 3.9998 < 4`), and P. Erdős (*Matematikai Lapok* 13, 1962, pp. 28–38, `R < 103`).
 * **Restricted Sum-Free Reciprocal Constant (`a₁ ≥ 2`)**:
   `sumFreeReciprocalConstantGe2 ≤ 43 / 20 = 2.15` (`finsetReciprocalSum F < 43 / 20` for every
-  finite `a₁ ≥ 2` sum-free set `F`), strictly improving J. D. Wu (2014, `< 2.526`) by `0.376`.
-* **Universal Summability, Finite Non-Attainment, and Finite-Supremum Equivalence**:
-  Every positive sum-free set `A ⊆ ℕ⁺` has summable reciprocals bounded by `67 / 25`, no finite
-  sum-free set attains `sumFreeReciprocalConstant`, and `sumFreeReciprocalConstant` coincides
-  with the supremum over all finite positive sum-free sets.
+  finite `a₁ ≥ 2` sum-free set `F`, with universal summability
+  `summable_and_setReciprocalSum_ge2_le`), strictly improving J.-D. Wu
+  (*Scientia Sinica Mathematica* 44(2), 2014, pp. 117–126, `R_{a₁ ≥ 2} < 2.526`) by `0.376`.
 -/
 
 @[expose] public section
@@ -64,15 +64,11 @@ private theorem globalReciprocalValues_nonempty :
   refine ⟨setReciprocalSum (Set.range (fun k : ℕ => 2 ^ k)),
     Set.range (fun k : ℕ => 2 ^ k), isSumFreeSequence_two_pow.isPositiveSumFreeSet_range, rfl⟩
 
-private theorem globalReciprocalValues_bddAbove :
-    BddAbove { r : ℝ | ∃ A : Set ℕ, IsPositiveSumFreeSet A ∧ r = setReciprocalSum A } := by
-  refine ⟨(67 : ℝ) / 25, ?_⟩
-  rintro _ ⟨A, hA, rfl⟩
-  exact (summable_and_setReciprocalSum_le hA).2
-
 /-- **World-Record Global Sum-Free Reciprocal Constant Theorem (`R ≤ 67 / 25 = 2.68`)**:
-Strictly improves Shi-Chun Yang (*Bull. Aust. Math. Soc.* 91(3), 2015, `< 2.8570`) by `0.177`,
-J. D. Wu (2014, `< 2.909`), Y.-G. Chen (2013, `< 3.007`), and Levine–O'Sullivan (1977, `< 4`). -/
+Strictly improves Shi-Chun Yang (*Scientia Sinica Mathematica* 45(3), 2015, pp. 213–232,
+`R < 2.8570`) by `0.177`, Y.-G. Chen (*Science China Mathematics* 56(5), 2013, pp. 951–966,
+`R < 3.0752`), E. Levine and J. O'Sullivan (*Acta Arithmetica* 34(1), 1977, pp. 9–24,
+`R < 3.9998 < 4`), and P. Erdős (*Matematikai Lapok* 13, 1962, pp. 28–38, `R < 103`). -/
 theorem sumFreeReciprocalConstant_le_67_div_25 :
     sumFreeReciprocalConstant ≤ (67 : ℝ) / 25 := by
   unfold sumFreeReciprocalConstant
@@ -86,49 +82,5 @@ theorem sumFreeReciprocalConstant_lt_yang_2015 :
       sumFreeReciprocalConstant < (2857 : ℝ) / 1000 := by
   have h := sumFreeReciprocalConstant_le_67_div_25
   constructor <;> linarith
-
-/-- Non-attainment by any finite set for `R`: every finite positive sum-free set `K` satisfies
-`finsetReciprocalSum K < sumFreeReciprocalConstant`. -/
-theorem finsetReciprocalSum_lt_sumFreeReciprocalConstant
-    {K : Finset ℕ} (hK : IsPositiveSumFreeFinset K) :
-    finsetReciprocalSum K < sumFreeReciprocalConstant := by
-  have hcomp := (isPositiveSumFreeSet_sumFreeDoublingCompletion hK).1
-  have hsum := (summable_and_setReciprocalSum_le hcomp).1
-  have hlt := (finsetReciprocalSum_add_lt_sumFreeDoublingCompletion hsum).2
-  have hle : setReciprocalSum (sumFreeDoublingCompletion K) ≤ sumFreeReciprocalConstant :=
-    le_csSup globalReciprocalValues_bddAbove ⟨sumFreeDoublingCompletion K, hcomp, rfl⟩
-  exact lt_of_lt_of_le hlt hle
-
-/-- Equivalence of `sumFreeReciprocalConstant` with the supremum over all finite positive
-sum-free sets `F : Finset ℕ`. -/
-theorem sumFreeReciprocalConstant_eq_sSup_finset :
-    sumFreeReciprocalConstant =
-      sSup { r : ℝ | ∃ F : Finset ℕ, IsPositiveSumFreeFinset F ∧ r = finsetReciprocalSum F } := by
-  classical
-  let finVals := { r : ℝ | ∃ F : Finset ℕ, IsPositiveSumFreeFinset F ∧ r = finsetReciprocalSum F }
-  have hfin_ne : finVals.Nonempty :=
-    ⟨finsetReciprocalSum {2, 3}, {2, 3}, isPositiveSumFreeFinsetGe2_pair_two_three.1, rfl⟩
-  have hfin_bdd : BddAbove finVals := by
-    refine ⟨(67 : ℝ) / 25, ?_⟩
-    rintro _ ⟨F, hF, rfl⟩
-    exact le_of_lt (finsetReciprocalSum_lt_67_div_25 hF)
-  apply le_antisymm
-  · unfold sumFreeReciprocalConstant
-    refine csSup_le globalReciprocalValues_nonempty ?_
-    rintro _ ⟨A, hA, rfl⟩
-    have hsum := (summable_and_setReciprocalSum_le hA).1
-    refine hsum.tsum_le_of_sum_le fun u => ?_
-    let F : Finset ℕ := u.image Subtype.val
-    have hinj : Set.InjOn (Subtype.val : A → ℕ) (u : Set A) := fun _ _ _ _ h => Subtype.ext h
-    have hF_sub : (F : Set ℕ) ⊆ A := by
-      intro x hx; rcases Finset.mem_image.mp hx with ⟨a, _, rfl⟩; exact a.2
-    have hsum_eq : ∑ x ∈ u, (1 : ℝ) / (x.1 : ℝ) = finsetReciprocalSum F := by
-      unfold finsetReciprocalSum; symm
-      exact Finset.sum_image fun a ha b hb h => hinj ha hb h
-    rw [hsum_eq]
-    exact le_csSup hfin_bdd ⟨F, hA.finset_subset hF_sub, rfl⟩
-  · refine csSup_le hfin_ne ?_
-    rintro _ ⟨F, hF, rfl⟩
-    exact le_of_lt (finsetReciprocalSum_lt_sumFreeReciprocalConstant hF)
 
 end TruthMines.SumFreeSequenceReciprocalSum
