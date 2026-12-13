@@ -19,6 +19,7 @@ ROOTS = {
     "abc": ("ABC.Main", "ABC.Effective.Main"),
     "erh": ("ExtendedRiemannHypothesis.Main", "ExtendedRiemannHypothesis.FormalConjectures"),
     "hoffman": ("Transcendence.MixedTate.HoffmanBasis",),
+    "periods": ("Transcendence.Proofs.HoffmanBasis",),
     "vojta": ("Vojta.Main",),
 }
 
@@ -39,6 +40,9 @@ def walk(base: Path, entry_points: tuple[str, ...]) -> set[str]:
         for dep in header_imports(base / source(mod)):
             if dep.startswith("OAI."):
                 pending.append(dep)
+            elif dep == "Batteries.Data.Fin.Fold" and base == ROOT:
+                # The Fin.fold API used in CarrierSpec needs an explicit import on 4.35.
+                continue
             elif dep.split(".")[0] not in {"Mathlib", "Lean", "Init", "Std"}:
                 raise ValueError(f"{mod} has an unexpected dependency {dep}")
     return seen

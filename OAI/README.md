@@ -53,3 +53,40 @@ and `Quot.sound`. In the shared subset only four sources changed.
 `Arith.Place.Defs` and `Arith.Place.Value` track algebra API changes,
 `Shared.Batcher` adjusts a natural-number xor simplification, and
 `Tensor.Diagonal.HostCargo` imports the order lemmas it uses.
+
+## Periods and the two-path extension
+
+The entry point for the [level-two proofs](../TruthMines/DeligneEulerSums/)
+is `Transcendence.Proofs.HoffmanBasis`. In particular this supplies the
+proof of `LoopD.DQual.assembled`, which transports polynomial relations.
+Its upstream import closure including private imports has 704 modules,
+205,666 lines and manifest SHA-256
+`3d8e2947ae144c22cffdd00a89e088f2e512e5ca60bfb15f1c4e3dca096b8cf2`.
+This includes the shared 140. The public release wrapper
+`Transcendence.MixedTate.HoffmanBasis` is unnecessary here.
+
+```sh
+python3 -E -B OAI/closure.py "$OPENAI_MATH" --target periods --compare --list files > periods.files
+lake build OAI.NumberTheory.Transcendence.Proofs.HoffmanBasis
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems --jobs 2 --timeout 600 $(cat periods.files)
+```
+
+Of the 704 modules, 676 are byte-for-byte copies. The comparison lists
+the 28 changed files. Besides the four shared changes, the compatibility
+edits concern imports, scoping, tactic behavior and library lemmas.
+`Curves.Localization.CarrierSpec` now explicitly imports
+`Batteries.Data.Fin.Fold` from Mathlib's existing dependencies.
+
+Three files in `MixedTate/Actor/` also extend the mathematics of the
+comparison. These modifications remain under Apache-2.0.
+
+* `Transfer` retains both path displacements and the common specialization
+  of auxiliary entries. The old one-path conclusion follows by forgetting
+  the extra data.
+* `Reflection` identifies the scaling character with the cyclotomic one.
+* `Proof` carries the auxiliary entries through the frame argument and
+  constructs the comparison at an ordinary base point, retaining the
+  path to that point alongside the associator.
+
+The original assembly theorems are still compiled. The new numerical
+arguments and statements under `TruthMines/` use the repository MIT license.
