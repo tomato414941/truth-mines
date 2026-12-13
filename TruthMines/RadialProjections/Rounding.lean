@@ -72,5 +72,4 @@ lemma resolution (hp : 0 < p) (hK : 1 ≤ K) (hz : 0 < z) (hu : z ≤ 1) (d : �
       field_simp, Real.rpow_natCast] at hc
   exact hc
 
-
 end TruthMines.RadialProjections

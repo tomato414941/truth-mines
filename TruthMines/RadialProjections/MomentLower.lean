@@ -72,5 +72,4 @@ lemma strong_examples (hp : 0 < p) (hq : (p:ℝ) ≤ q) (hD : 0 < D)
     ((mul_le_mul_of_nonneg_right (scale_moment hp ha ht hq hj he)
       (div_pos (hq'.trans hs) (sub_pos.mpr hs)).le).trans hk)
 
-
 end TruthMines.RadialProjections

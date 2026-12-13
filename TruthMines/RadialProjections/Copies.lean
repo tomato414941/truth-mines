@@ -74,5 +74,4 @@ lemma overlap (ht : 0 < t) (v : ℝ) (N : ℕ) :
     nlinarith [mul_pos ht (radius_pos' i)]
   exact (Finset.card_le_card he).trans (by rw [Nat.card_Icc]; omega)
 
-
 end TruthMines.RadialProjections

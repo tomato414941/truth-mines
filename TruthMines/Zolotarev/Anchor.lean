@@ -64,7 +64,8 @@ lemma Smooth.induct_jets {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {
     have hh := step n hn T (f - P) hc (ih hc (by omega) he)
     simpa [P] using hh
 
-lemma Projected.anchor_aux (h : Projected μ ν p D) (hμ : Budget W p μ)
+lemma anchor_of_cancel
+    (cancel : ∀ i < p, ∀ T : Tensor i (Space d), gap μ ν (diagonal T) = 0) (hμ : Budget W p μ)
     (hν : Budget W p ν) (hn : n ≤ p) (hf : Smooth f p L)
     (hz : ∀ i, n ≤ i → i < p → iteratedFDeriv ℝ i f 0 = 0) :
     Integrable f μ ∧ Integrable f ν ∧
@@ -77,11 +78,18 @@ lemma Projected.anchor_aux (h : Projected μ ν p D) (hμ : Budget W p μ)
   have hT := hμ.diagonal_integrable hi.le T
   have hU := hν.diagonal_integrable hi.le T
   refine ⟨ha.add hT,hb.add hU,u,hu,?_⟩
-  have hc := h.cancel hμ hν hi T
+  have hc := cancel i hi T
   unfold gap at he hc ⊢
   simp only [Pi.add_apply]
   rw [integral_add ha hT, integral_add hb hU]
   linarith
+
+lemma Projected.anchor_aux (h : Projected μ ν p D) (hμ : Budget W p μ)
+    (hν : Budget W p ν) (hn : n ≤ p) (hf : Smooth f p L)
+    (hz : ∀ i, n ≤ i → i < p → iteratedFDeriv ℝ i f 0 = 0) :
+    Integrable f μ ∧ Integrable f ν ∧
+    ∃ g, Anchored g p L ∧ gap μ ν f = gap μ ν g :=
+  anchor_of_cancel (fun _ hi => h.cancel hμ hν hi) hμ hν hn hf hz
 
 theorem Projected.anchor (h : Projected μ ν p D) (hμ : Budget W p μ)
     (hν : Budget W p ν) (hf : Smooth f p L) :

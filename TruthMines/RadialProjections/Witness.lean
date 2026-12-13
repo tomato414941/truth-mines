@@ -90,5 +90,4 @@ lemma Spacing.read_sample (hs : Spacing (steps (n+2) p) m h)
   filter_upwards [ae_restrict_of_ae (support hs'),ae_restrict_mem measurableSet_Iic] with a ha hu
   exact hs.read_front hf ht hc ha hu
 
-
 end TruthMines.RadialProjections

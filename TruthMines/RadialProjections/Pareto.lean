@@ -85,7 +85,6 @@ lemma Growth.abs (h : Growth g p L) (hp : 0 < p) (hs : (p:ℝ) < s) (x : ℝ) :
     ((support (one_lt_shape hp hs)).mono (fun r hr => h.majorant x hr))).trans_eq ?_)
   rw [integral_const_mul,power_mean hp hs]
 
-
 lemma Growth.continuous (h : Growth g p L) (hp : 0 < p) (hs : (p:ℝ) < s) :
     Continuous (transform s g) := by
   have hc := h.cont

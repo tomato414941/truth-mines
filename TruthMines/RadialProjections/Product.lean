@@ -87,7 +87,6 @@ lemma radiate_moment (hμ : Inside μ A) (hs : 1 < s) (ht : 0 < t) (hA : 0 < A)
   obtain ⟨hi,hb⟩ := radiate_bound hμ hs ht hA hq hqs
   exact ⟨hi,hb.trans hc⟩
 
-
 variable {g : ℝ → ℝ} {θ : Space d}
 
 lemma Growth.projected_int (hg : Growth g p L) (hμ : Inside μ A) (hs : 1 < s) (ht : 0 < t)

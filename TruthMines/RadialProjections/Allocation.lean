@@ -78,5 +78,4 @@ lemma scale_moment (hp : 0 < p) (hA : 0 < A) (ht : 0 < t) (hq : (p:ℝ) ≤ q)
   rw [← hn,← Real.rpow_natCast]
   exact Real.rpow_le_rpow_of_exponent_ge (by positivity) hw hq
 
-
 end TruthMines.RadialProjections

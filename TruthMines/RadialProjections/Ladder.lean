@@ -75,5 +75,4 @@ lemma ladder_integrable (hf : Detects (sweep S) r f p H) (ht : 0 < t) (N : ℕ)
   exact sum_le_sum (fun i _ =>
     mul_le_mul_of_nonneg_left (hf.bound _) (pow_nonneg (mul_pos ht (radius_pos' i)).le _))
 
-
 end TruthMines.RadialProjections

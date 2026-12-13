@@ -69,5 +69,4 @@ lemma samples (hp : 0 < p) (hps : (p:ℝ) < s) (hH : 0 < H)
     g,coordinate_of_smooth hg,hg',hj,hT.trans ((return_le hm hH hb hps he hh).trans hc),
     fun _ _ h1 h2 => hz'.plan hg hp hg' (hi true) (hi false) h1 h2⟩
 
-
 end TruthMines.RadialProjections

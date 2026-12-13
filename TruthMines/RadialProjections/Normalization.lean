@@ -92,5 +92,4 @@ lemma Spacing.witness (hs : Spacing (steps (n+2) p) m h)
   rw [div_pow]
   exact le_of_eq (by ring)
 
-
 end TruthMines.RadialProjections

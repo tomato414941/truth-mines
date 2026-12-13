@@ -79,5 +79,4 @@ lemma return_le (hm : 0 < m) (hH : 0 < H) (hb : 0 < b) (hps : (p:ℝ) < s)
   field_simp
   exact hu
 
-
 end TruthMines.RadialProjections

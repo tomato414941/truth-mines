@@ -84,8 +84,6 @@ lemma weak_examples (hp : 0 < p) (hq : (p:ℝ) < q) (hD : 0 < D)
     le_of_not_gt (fun hl => hw.not_gt (one_lt_pow₀ hl hp.ne'))
   exact radiate_tail hm (one_lt_shape hp hq) ht he' hq'.le le_rfl
 
-
-
 /-- Witnesses for both moment classes. The same constant works for every
 error budget and every admissible moment, down to the endpoint for strong
 moments. In each case a single pair forces both lower bounds. -/
@@ -99,6 +97,5 @@ theorem lower (hd : 2 ≤ d) (hp : 0 < p) :
   obtain ⟨H,hH,hf⟩ := bell_bound (n+2) p
   refine ⟨reward (n+2) p H / 2,div_pos (reward_pos (n+2) p hH) (by norm_num),fun {_ _} hD => ?_⟩
   exact ⟨fun hq => strong_examples hp hq hD hH hf,fun hq => weak_examples hp hq hD hH hf⟩
-
 
 end TruthMines.RadialProjections

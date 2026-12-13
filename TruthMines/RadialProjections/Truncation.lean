@@ -62,5 +62,4 @@ lemma Spacing.read_front (hs : Spacing k m h)
   rw [integral_div,le_div_iff₀ (by positivity),← mul_assoc] at hi
   exact hi
 
-
 end TruthMines.RadialProjections

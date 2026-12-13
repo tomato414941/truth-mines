@@ -84,8 +84,6 @@ lemma Flat.plan (h : Flat ν f p) (hf : Smooth f p 1) (hp : 0 < p) (hi : Integra
   refine ⟨hj,integral_mono_ae (hi.comp_aemeasurable measurable_fst.aemeasurable) hj ?_⟩
   filter_upwards [ae_of_ae_map measurable_snd.aemeasurable (h.cost hf)] with z hz using hz z.1
 
-
-
 lemma flat_of [IsFiniteMeasure ν] (hf : Smooth f p D)
     (h : ∀ u : Space d → ℝ, Continuous u → (∀ y, 0 ≤ u y ∧ u y ≤ 1) →
       (∀ y, (f =ᶠ[𝓝 y] fun _ => 0) → u y = 0) → ∫ y, u y ∂ν = 0) :
@@ -114,6 +112,5 @@ lemma flat_of [IsFiniteMeasure ν] (hf : Smooth f p D)
     have : 0 < u y := lt_min zero_lt_one (norm_pos_iff.mpr he)
     exact this.ne' hy
   exact ae_of_all _ fun _ h' => (hi h').elim
-
 
 end TruthMines.RadialProjections

@@ -68,7 +68,6 @@ lemma masked (hn : n ≤ k) (hc : Continuous g) (c : ℝ) (hB : 0 ≤ B)
   rw [← heq]
   simpa only [zero_add] using signal_iterate 1 h 0 k hf hzero he t
 
-
 def steps (d p : ℕ) := p + (d+1)
 
 def price (d p : ℕ) :=
