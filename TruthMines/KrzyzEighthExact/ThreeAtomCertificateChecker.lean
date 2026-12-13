@@ -1,4 +1,4 @@
-import TruthMines.Core.ChunkTreeCertEngine
+import TruthMines.Core.IntervalChainEngine
 
 /-!
 # Mathlib-Free Integer Certificate Checker and `B_2` Interval Table for Three-Atom Support
@@ -117,10 +117,10 @@ def checkB2IntervalList : List B2IntervalBound → List B2IntervalWitness → Bo
   | _, _ => false
 
 def checkB2MonotoneChain : List B2IntervalBound → Nat → Nat → Nat → Bool :=
-  TruthMines.ChunkTreeCert.checkMonotoneUpperChain
+  TruthMines.IntervalChain.checkMonotoneUpperChain
     B2IntervalBound.ka B2IntervalBound.kb B2IntervalBound.ubMicro 951100
 
-open TruthMines.ChunkTreeCert (withStrictNat)
+open TruthMines.PureKernelStream (forceNatK)
 
 def revForceIntList : List Int → List Int → List Int
   | [], acc => acc
@@ -162,9 +162,9 @@ structure PackedRowVec where
 def revForcePackedRows : List PackedRowVec → List PackedRowVec → List PackedRowVec
   | [], acc => acc
   | v :: vs, acc =>
-      withStrictNat v.fwd fun f =>
-      withStrictNat v.rev fun r =>
-      withStrictNat v.sumU fun s =>
+      forceNatK [] v.fwd fun f =>
+      forceNatK [] v.rev fun r =>
+      forceNatK [] v.sumU fun s =>
       revForcePackedRows vs (⟨f, r, s⟩ :: acc)
 
 def withForcedPackedRows {α : Type} (vs : List PackedRowVec) (k : List PackedRowVec → α) : α :=
@@ -289,8 +289,8 @@ def checkThreeAtomSosPair (cl : ThreeAtomSosClaim) (w : ThreeAtomSosWitness) : B
   else
   let lp := unpackBiasedMatrix w.rankPlus 15 w.hexPlus
   let lm := unpackBiasedMatrix w.rankMinus 15 w.hexMinus
-  withStrictNat (Nat.pow kroneckerBase (w.rankPlus - 1)) fun spP =>
-  withStrictNat (Nat.pow kroneckerBase (w.rankMinus - 1)) fun spM =>
+  forceNatK false (Nat.pow kroneckerBase (w.rankPlus - 1)) fun spP =>
+  forceNatK false (Nat.pow kroneckerBase (w.rankMinus - 1)) fun spM =>
   withForcedPackedRows (lp.map packBiasedRow) fun vp =>
   withForcedPackedRows (lm.map packBiasedRow) fun vm =>
   withForcedIntMatrix (buildGramRows w.rankPlus spP vp) fun gp =>
@@ -317,10 +317,10 @@ def checkThreeAtomSosList : List ThreeAtomSosClaim → List ThreeAtomSosWitness 
   | c :: cs, w :: ws => checkThreeAtomSosPair c w && checkThreeAtomSosList cs ws
   | _, _ => false
 
-abbrev B2SearchTree := TruthMines.ChunkTreeCert.BalancedSearchTree B2IntervalBound
+abbrev B2SearchTree := TruthMines.IntervalChain.BalancedSearchTree B2IntervalBound
 
 def buildB2SearchTree : Nat → List B2IntervalBound → B2SearchTree :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.ofSortedList
+  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList
 
 def lookupB2Interval (t : B2SearchTree) (k0 : Nat) : Option B2IntervalBound :=
   t.lookupInterval B2IntervalBound.ka B2IntervalBound.kb k0
@@ -332,10 +332,10 @@ def evalB2Micro (b2t : B2SearchTree) (k0 : Nat) : Option Nat :=
     | some b => if decide (b.ka ≤ k0 ∧ k0 < b.kb) then some b.ubMicro else none
     | none => none
 
-abbrev CornerSearchTree := TruthMines.ChunkTreeCert.BalancedSearchTree ThreeAtomSosClaim
+abbrev CornerSearchTree := TruthMines.IntervalChain.BalancedSearchTree ThreeAtomSosClaim
 
 def buildCornerSearchTree : Nat → List ThreeAtomSosClaim → CornerSearchTree :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.ofSortedList
+  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList
 
 def cmpTriple (a0 a1 a2 b0 b1 b2 : Nat) : Ordering :=
   if a0 < b0 then .lt else if b0 < a0 then .gt

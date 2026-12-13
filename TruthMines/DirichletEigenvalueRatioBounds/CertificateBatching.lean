@@ -1,5 +1,4 @@
 import Mathlib.Data.Rat.Lemmas
-import TruthMines.Core.ChunkTreeCertEngine
 import TruthMines.DirichletEigenvalueRatioBounds.MomentCertificateEngine
 
 /-!
@@ -1248,16 +1247,16 @@ lemma checkMatrixSharingPeel_eq (n : Nat) (sLo : Int) (mLo : List (List Int))
 /-! ### Compact upper-triangular witnesses, proof-free tree/spec checkers, and batched checker -/
 
 def upperTriFlatIdx (n r c : Nat) : Nat :=
-  let i := TruthMines.ChunkTreeCert.minNat r c
-  (i * (2 * n + 1 - i)) / 2 + TruthMines.ChunkTreeCert.natAbsDiff r c
+  let i := min r c
+  let j := max r c
+  (i * (2 * n + 1 - i)) / 2 + (j - i)
 
 def compactPDWitness (n : Nat) (shift : Int) (upperM lowerL : List Int) : PDWitness :=
   { shift := shift
-    mRows := (TruthMines.ChunkTreeCert.rangeAsc 0 n).map (fun r =>
-      (TruthMines.ChunkTreeCert.rangeAsc 0 n).map (fun c =>
-        upperM.getD (upperTriFlatIdx n r c) (Int.ofNat 0)))
-    lRows := (TruthMines.ChunkTreeCert.rangeAsc 0 n).map (fun r =>
-      (TruthMines.ChunkTreeCert.rangeAsc 0 n).map (fun c =>
+    mRows := (List.range n).map (fun r =>
+      (List.range n).map (fun c => upperM.getD (upperTriFlatIdx n r c) (Int.ofNat 0)))
+    lRows := (List.range n).map (fun r =>
+      (List.range n).map (fun c =>
         if Nat.ble c r then lowerL.getD ((r * (r + 1)) / 2 + c) (Int.ofNat 0) else Int.ofNat 0)) }
 
 def checkIntervalSpecB (I : IntervalSpec) : Bool :=
@@ -1460,7 +1459,7 @@ lemma checkCellWithBaseB_eq (I : IntervalSpec) (b : PreBaseBlocks)
 the cell-independent `(num, den)` matrices once for the entire batch. -/
 def checkCellBatch (I : IntervalSpec) (cps : List CellPairCert) : Bool :=
   match buildPreBaseBlocks I with
-  | ⟨base⟩ => TruthMines.ChunkTreeCert.checkBatch (checkCellWithBaseB I base) cps
+  | ⟨base⟩ => cps.all (checkCellWithBaseB I base)
 
 lemma checkCellBatch_eq_all (I : IntervalSpec) (cps : List CellPairCert) :
     checkCellBatch I cps =
@@ -1469,7 +1468,6 @@ lemma checkCellBatch_eq_all (I : IntervalSpec) (cps : List CellPairCert) :
   cases hb : buildPreBaseBlocks I with
   | mk base =>
     dsimp only
-    rw [TruthMines.ChunkTreeCert.checkBatch_eq_all]
     congr 1
     funext cp
     exact checkCellWithBaseB_eq I base hb.symm cp
@@ -1477,11 +1475,9 @@ lemma checkCellBatch_eq_all (I : IntervalSpec) (cps : List CellPairCert) :
 lemma checkCellBatch_append {I : IntervalSpec} {a b : List CellPairCert}
     (ha : checkCellBatch I a = true) (hb : checkCellBatch I b = true) :
     checkCellBatch I (a ++ b) = true := by
-  unfold checkCellBatch at ha hb ⊢
-  cases hblk : buildPreBaseBlocks I with
-  | mk base =>
-    simp only [hblk] at ha hb ⊢
-    exact TruthMines.ChunkTreeCert.checkBatch_append _ a b ha hb
+  rw [checkCellBatch_eq_all] at ha hb ⊢
+  rw [List.all_append, Bool.and_eq_true]
+  exact ⟨ha, hb⟩
 
 lemma hcells_of_checkCellBatch {I : IntervalSpec} {cps : List CellPairCert}
     (h : checkCellBatch I cps = true) :

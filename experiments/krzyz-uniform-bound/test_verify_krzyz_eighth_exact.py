@@ -88,6 +88,14 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             mod.Verified1DTable().verify_point_certs(bad_pts_float)
 
+        if mod.np is not None:
+            with self.assertRaises(RuntimeError):
+                mod._as_exact_int(mod.np.bool_(True), "np_bool")
+            with self.assertRaises(RuntimeError):
+                mod._as_exact_int(mod.np.float64(3.0), "np_float")
+            self.assertIs(type(mod._as_exact_int(mod.np.int64(-17), "np_int64")), int)
+            self.assertEqual(mod._as_exact_int(mod.np.int64(-17), "np_int64"), -17)
+
     def test_limb_packed_gram_matches_naive_dot_product(self) -> None:
         m, r = 7, 5
         q_flat = [
@@ -111,14 +119,19 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
             self.assertGreater(len(recs), 0)
             sample = recs[:4] + recs[-4:]
             for u_tup, rp, rm, qf, q_shift in sample:
-                qf_py = [int(v) for v in qf]
                 ub_fast = idx.verify_sos_record(
                     u_tup, rp, rm, qf, q_shift=q_shift, allow_numpy=True
                 )
                 ub_pure = idx.verify_sos_record(
-                    u_tup, rp, rm, qf_py, q_shift=q_shift, allow_numpy=False
+                    u_tup, rp, rm, qf, q_shift=q_shift, allow_numpy=False
                 )
                 self.assertEqual(ub_fast, ub_pure)
+                split = idx.m * rp
+                g_np = mod.compute_gram_flat_exact(qf[:split], idx.m, rp, allow_numpy=True)
+                g_py = mod.compute_gram_flat_exact(qf[:split], idx.m, rp, allow_numpy=False)
+                for i in range(idx.m):
+                    for j in range(i, idx.m):
+                        self.assertEqual(g_np[i * idx.m + j], g_py[i * idx.m + j])
 
     def test_large_n_bucket_sum_overflow_guard_falls_back_to_exact_int(self) -> None:
         # N = 9 => m = C(12, 4) = 495, C(495, 2) = 122,265 off-diagonal pairs.

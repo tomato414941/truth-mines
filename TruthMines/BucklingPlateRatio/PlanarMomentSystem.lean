@@ -1,5 +1,5 @@
 
-import TruthMines.Core.ChunkTreeCertEngine
+import TruthMines.Core.IntervalChainEngine
 
 /-!
 # Exact integer moment algebra and SDP-Farkas certificate verifier for planar plates
@@ -762,7 +762,7 @@ def checkCellInt (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
 
 /-- Verify that `certs` form a closed interval cover of the entire real line `(-∞, +∞)`. -/
 def checkCoverInt : List CellCertificate → Bool :=
-  TruthMines.ChunkTreeCert.checkFullLineChain
+  TruthMines.IntervalChain.checkFullLineChain
     true CellCertificate.lowerEnd CellCertificate.upperEnd none
 
 /-- Full pure-integer verification of all cell certificates and line coverage for a problem. -/
@@ -788,22 +788,23 @@ def concatIntChunks : List (List Int) → List Int
   | c :: cs => c ++ concatIntChunks cs
 
 /-- Verify a batch of cell certificates against precomputed degree-1 and degree-2 models. -/
-def checkCellsBatch (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat) :
-    List CellCertificate → Bool :=
-  TruthMines.ChunkTreeCert.checkBatch (checkCellInt m1 m2 lam1 tNum tDen scaleBits)
+def checkCellsBatch (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
+    (cs : List CellCertificate) : Bool :=
+  cs.all (checkCellInt m1 m2 lam1 tNum tDen scaleBits)
 
 theorem checkCellsBatch_append (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
     (xs ys : List CellCertificate)
     (hx : checkCellsBatch m1 m2 lam1 tNum tDen scaleBits xs = true)
     (hy : checkCellsBatch m1 m2 lam1 tNum tDen scaleBits ys = true) :
-    checkCellsBatch m1 m2 lam1 tNum tDen scaleBits (xs ++ ys) = true :=
-  TruthMines.ChunkTreeCert.checkBatch_append _ xs ys hx hy
+    checkCellsBatch m1 m2 lam1 tNum tDen scaleBits (xs ++ ys) = true := by
+  simp only [checkCellsBatch, List.all_append, Bool.and_eq_true]
+  exact ⟨hx, hy⟩
 
 theorem all_eq_of_checkCellsBatch (m1 m2 : ModelSpec) (lam1 tNum tDen : Int) (scaleBits : Nat)
     (xs : List CellCertificate)
     (hx : checkCellsBatch m1 m2 lam1 tNum tDen scaleBits xs = true) :
     xs.all (checkCellInt m1 m2 lam1 tNum tDen scaleBits) = true :=
-  TruthMines.ChunkTreeCert.all_eq_of_checkBatch _ xs hx
+  hx
 
 theorem assemble_checkAllCellsInt (kind : ProblemKind) (lam1 tNum tDen : Int) (scaleBits : Nat)
     (certs : List CellCertificate)

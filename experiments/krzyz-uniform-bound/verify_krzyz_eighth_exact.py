@@ -74,8 +74,16 @@ from bnb_certificates import (  # noqa: E402
 
 
 def _as_exact_int(val: Any, label: str = "value") -> int:
-    _require(type(val) is int, f"Expected exact int for {label}, got {type(val).__name__}")
-    return val
+    if type(val) is int:
+        return val
+    if (
+        np is not None
+        and isinstance(val, np.integer)
+        and not isinstance(val, (bool, np.bool_))
+    ):
+        return int(val)
+    _require(False, f"Expected exact int for {label}, got {type(val).__name__}")
+    return 0
 
 
 def floor_div(num: int, den: int) -> int:
@@ -482,24 +490,27 @@ def _gram_np_int64_exact(q_flat: Any, m: int, r: int) -> Any:
         return np.zeros((m, m), dtype=np.int64)
     _require(r <= GRAM_MAX_RANK, f"Rank r={r} exceeds 64-bit limb-safe bound {GRAM_MAX_RANK}")
     bias = GRAM_LIMB_BIAS
-    if isinstance(q_flat, np.ndarray) and q_flat.dtype == np.int64:
-        min_v = int(q_flat.min())
-        max_v = int(q_flat.max())
+    if (
+        isinstance(q_flat, np.ndarray)
+        and q_flat.ndim == 1
+        and np.issubdtype(q_flat.dtype, np.signedinteger)
+    ):
+        q_mat = q_flat.astype(np.int64, copy=False).reshape((m, r))
+        min_v = int(q_mat.min())
+        max_v = int(q_mat.max())
         _require(
             -bias <= min_v and max_v < bias,
             f"Q entry ({min_v}..{max_v}) exceeds 64-bit limb-safe magnitude {bias}",
         )
-        q_mat = q_flat.reshape((m, r))
     else:
-        for val in q_flat:
-            _require(type(val) is int, f"Expected exact int in Q, got {type(val).__name__}")
-        min_v = min(q_flat)
-        max_v = max(q_flat)
+        q_ints = [_as_exact_int(val, "Q entry") for val in q_flat]
+        min_v = min(q_ints)
+        max_v = max(q_ints)
         _require(
             -bias <= min_v and max_v < bias,
             f"Q entry ({min_v}..{max_v}) exceeds 64-bit limb-safe magnitude {bias}",
         )
-        q_mat = np.array(q_flat, dtype=np.int64).reshape((m, r))
+        q_mat = np.array(q_ints, dtype=np.int64).reshape((m, r))
     return q_mat @ q_mat.T
 
 
@@ -515,18 +526,25 @@ def compute_gram_flat_exact(
         return [0] * (m * m)
     _require(r <= GRAM_MAX_RANK, f"Rank r={r} exceeds 64-bit limb-safe bound {GRAM_MAX_RANK}")
 
-    for val in q_flat:
-        _require(type(val) is int, f"Expected exact int in Q, got {type(val).__name__}")
+    if (
+        np is not None
+        and isinstance(q_flat, np.ndarray)
+        and q_flat.ndim == 1
+        and np.issubdtype(q_flat.dtype, np.signedinteger)
+    ):
+        q_ints: list[int] = q_flat.tolist()
+    else:
+        q_ints = [_as_exact_int(val, "Q entry") for val in q_flat]
     bias = GRAM_LIMB_BIAS
-    min_v = min(q_flat)
-    max_v = max(q_flat)
+    min_v = min(q_ints)
+    max_v = max(q_ints)
     _require(
         -bias <= min_v and max_v < bias,
         f"Q entry ({min_v}..{max_v}) exceeds 64-bit limb-safe magnitude {bias}",
     )
 
-    q_biased = [v + bias for v in q_flat]
-    row_sums = [sum(q_flat[i * r : (i + 1) * r]) for i in range(m)]
+    q_biased = [v + bias for v in q_ints]
+    row_sums = [sum(q_ints[i * r : (i + 1) * r]) for i in range(m)]
     packer = _STRUCT_CACHE.get(m)
     if packer is None:
         packer = struct.Struct(f"<{m}Q")

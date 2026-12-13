@@ -1,5 +1,5 @@
 import TruthMines.Core.PureKernelStreamSoundness
-import TruthMines.Core.ChunkTreeCertSoundness
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.LittlewoodConjecture.Step3CertificateData
 import TruthMines.LittlewoodConjecture.SternBrocotAndExactTwoFifthsSupremum
 import TruthMines.LittlewoodConjecture.MultiplicativeDirichletSpectrum
@@ -27,13 +27,14 @@ set_option autoImplicit false
 namespace TruthMines.LittlewoodConjecture
 
 open TruthMines.PureKernelStream (maxNat)
-open TruthMines.ChunkTreeCert (WordStream initStream minNat natAbsDiff rangeAsc)
+open TruthMines.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.IntervalChain (WordStream initStream)
 
 section PureKernelSoundnessHelpers
 
 private lemma natAbsDiff_cast (a b : ℕ) :
     ((natAbsDiff a b : ℕ) : ℝ) = |(a : ℝ) - (b : ℝ)| :=
-  TruthMines.ChunkTreeCert.natAbsDiff_cast a b
+  TruthMines.IntervalChain.natAbsDiff_cast a b
 
 private lemma maxNat_eq_max (a b : ℕ) :
     ((maxNat a b : ℕ) : ℝ) = max (a : ℝ) (b : ℝ) := by
@@ -41,7 +42,7 @@ private lemma maxNat_eq_max (a b : ℕ) :
 
 private lemma minNat_eq_min (a b : ℕ) :
     ((minNat a b : ℕ) : ℝ) = min (a : ℝ) (b : ℝ) := by
-  rw [TruthMines.ChunkTreeCert.minNat_eq_min, Nat.cast_min]
+  rw [TruthMines.IntervalChain.minNat_eq_min, Nat.cast_min]
 
 private lemma ble_true_le {a b : ℕ} (h : Nat.ble a b = true) : a ≤ b :=
   Nat.ble_eq.mp h
@@ -118,8 +119,14 @@ private lemma orderedSternBrocotBracket_coprime {N : ℕ} (hN : 2 ≤ N) (x : �
   · exact hcopR.symm
 
 private lemma mem_rangeAsc {s k x : ℕ} (hs : s ≤ x) (hx : x < s + k) :
-    x ∈ rangeAsc s k :=
-  TruthMines.ChunkTreeCert.mem_rangeAsc hs hx
+    x ∈ rangeAsc s k := by
+  induction k generalizing s with
+  | zero => omega
+  | succ k ih =>
+    simp only [rangeAsc, List.mem_cons]
+    by_cases hxs : x = s
+    · left; exact hxs
+    · right; exact ih (by omega) (by omega)
 
 private lemma has_nearestIntDist_shift (y : ℝ) :
     ∃ y0 : ℝ, 0 ≤ y0 ∧ y0 ≤ 1 / 2 ∧

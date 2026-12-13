@@ -3,15 +3,17 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.ChunkTreeCertEngine
+public import TruthMines.Core.KernelFixedPoint
+public import TruthMines.Core.IntervalChainEngine
 
 /-!
-# Mathematical Soundness of the Chunk-Tree, Interval-Chain, and Balanced-Search Engine
+# Mathematical Soundness of the Interval-Chain and Balanced-Search Engine
 
-Establishes Mathlib real-valued and list-membership soundness for
-`TruthMines.Core.ChunkTreeCertEngine`:
+Establishes Mathlib real-valued, order, and list-membership soundness for
+`TruthMines.Core.IntervalChainEngine` and `TruthMines.KernelFixedPoint.{minNat, natAbsDiff}`:
 
-1. **Arithmetic and range helpers**: `minNat_eq_min`, `natAbsDiff_cast`, and `mem_rangeAsc`.
+1. **`KernelFixedPoint` order and absolute-difference bridge lemmas**:
+   `minNat_eq_min` and `natAbsDiff_cast`.
 2. **1D contiguous, monotone-Pareto, and full-line interval covers**:
    `checkContiguousChain_cover_sound`, `checkMonotoneUpperChain_ray_sound`, and
    `checkFullLineChain_cover_sound`.
@@ -23,11 +25,13 @@ Establishes Mathlib real-valued and list-membership soundness for
 
 set_option autoImplicit false
 
-namespace TruthMines.ChunkTreeCert
+namespace TruthMines.IntervalChain
 
-/-! ### Pure `Nat` Order, Absolute Difference, and Range Soundness -/
+open TruthMines.KernelFixedPoint (minNat natAbsDiff)
 
-theorem minNat_eq_min (a b : ℕ) : minNat a b = min a b := by
+/-! ### `KernelFixedPoint` `minNat` and `natAbsDiff` Soundness -/
+
+@[simp] theorem minNat_eq_min (a b : ℕ) : minNat a b = min a b := by
   unfold minNat
   by_cases h : a ≤ b
   · simp [Nat.ble_eq.mpr h, Nat.min_eq_left h]
@@ -39,27 +43,13 @@ theorem minNat_eq_min (a b : ℕ) : minNat a b = min a b := by
 theorem natAbsDiff_cast (a b : ℕ) :
     ((natAbsDiff a b : ℕ) : ℝ) = |(a : ℝ) - (b : ℝ)| := by
   unfold natAbsDiff
-  by_cases h : a ≤ b
-  · rw [Nat.ble_eq.mpr h]
-    simp only [↓reduceIte, Nat.cast_sub h,
+  simp only [Nat.add_eq, Nat.sub_eq]
+  rcases le_total a b with h | h
+  · rw [Nat.sub_eq_zero_of_le h, zero_add, Nat.cast_sub h,
       abs_of_nonpos (sub_nonpos.mpr (Nat.cast_le.mpr h))]
     ring
-  · have hnb : Nat.ble a b = false :=
-      Bool.eq_false_iff.mpr fun hb => h (Nat.ble_eq.mp hb)
-    have hle : b ≤ a := Nat.le_of_not_ge h
-    rw [hnb]
-    simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_sub hle,
-      abs_of_nonneg (sub_nonneg.mpr (Nat.cast_le.mpr hle))]
-
-theorem mem_rangeAsc {s k x : ℕ} (hs : s ≤ x) (hx : x < s + k) :
-    x ∈ rangeAsc s k := by
-  induction k generalizing s with
-  | zero => omega
-  | succ k ih =>
-    simp only [rangeAsc, List.mem_cons]
-    by_cases hxs : x = s
-    · exact Or.inl hxs
-    · exact Or.inr (ih (by omega) (by omega))
+  · rw [Nat.sub_eq_zero_of_le h, add_zero, Nat.cast_sub h,
+      abs_of_nonneg (sub_nonneg.mpr (Nat.cast_le.mpr h))]
 
 /-! ### Contiguous, Monotone-Pareto, and Full-Line Interval Cover Soundness -/
 
@@ -264,4 +254,4 @@ theorem BalancedSearchTree.lookupBy_mem {α : Type} (cmp : α → Ordering) :
     | gt => simp only [hcmp] at h; exact BalancedSearchTree.lookupBy_mem cmp r xs v hr h
     | eq => simp only [hcmp, Option.some.injEq] at h; subst h; exact ha
 
-end TruthMines.ChunkTreeCert
+end TruthMines.IntervalChain

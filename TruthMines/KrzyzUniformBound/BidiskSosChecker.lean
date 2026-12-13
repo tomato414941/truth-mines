@@ -1,3 +1,5 @@
+import TruthMines.Core.PureKernelStreamEngine
+
 /-!
 # Mathlib-Free Integer Kernel Checker for Eighth-Coefficient Bidisk Harmonic SOS Certificates
 
@@ -85,17 +87,13 @@ structure PackedVec where
   rev : Nat
   sumU : Nat
 
-/-- Forces a `Nat` to a concrete kernel GMP literal once via `Nat.casesOn`. -/
-def withStrictNat {α : Type} (n : Nat) (k : Nat → α) : α :=
-  match n with
-  | 0 => k 0
-  | m + 1 => k (Nat.succ m)
+open TruthMines.PureKernelStream (forceNatK)
 
 /-- Forces all three `Nat` fields of a `PackedVec` once before passing to `k`. -/
-def withStrictPackedVec {α : Type} (v : PackedVec) (k : PackedVec → α) : α :=
-  withStrictNat v.fwd fun f =>
-    withStrictNat v.rev fun r =>
-      withStrictNat v.sumU fun s =>
+def withStrictPackedVec {α : Type} (d : α) (v : PackedVec) (k : PackedVec → α) : α :=
+  forceNatK d v.fwd fun f =>
+    forceNatK d v.rev fun r =>
+      forceNatK d v.sumU fun s =>
         k { fwd := f, rev := r, sumU := s }
 
 /-- Packs a list of biased `Nat` entries `[u_0, ..., u_{R-1}]` into `(fwd, rev, sumU)`. -/
@@ -110,19 +108,19 @@ def packBiasedVec (us : List Nat) : PackedVec :=
   { fwd := buildFwd us, rev := revVal, sumU := sumVal }
 
 /-- Forces a row of `PackedVec`s to concrete GMP literals once. -/
-def withStrictPackedRow {α : Type} : List PackedVec → (List PackedVec → α) → α
+def withStrictPackedRow {α : Type} (d : α) : List PackedVec → (List PackedVec → α) → α
   | [], k => k []
   | v :: vs, k =>
-      withStrictPackedVec v fun v' =>
-        withStrictPackedRow vs fun vs' =>
+      withStrictPackedVec d v fun v' =>
+        withStrictPackedRow d vs fun vs' =>
           k (v' :: vs')
 
 /-- Forces a 2D grid of `PackedVec`s to concrete GMP literals once. -/
-def withStrictPackedGrid {α : Type} : List (List PackedVec) → (List (List PackedVec) → α) → α
+def withStrictPackedGrid {α : Type} (d : α) : List (List PackedVec) → (List (List PackedVec) → α) → α
   | [], k => k []
   | r :: rs, k =>
-      withStrictPackedRow r fun r' =>
-        withStrictPackedGrid rs fun rs' =>
+      withStrictPackedRow d r fun r' =>
+        withStrictPackedGrid d rs fun rs' =>
           k (r' :: rs')
 
 /-- Unsigned dot-product and linear-sum accumulator `(dotAcc, sumAcc, pairCount)` across two aligned
@@ -237,8 +235,8 @@ def checkBidiskNode (c : BidiskNodeCert) : Bool :=
   if !checkBiasedGridShape c then false
   else
     let rawPacked : List (List PackedVec) := c.ugrid.map (fun row => row.map packBiasedVec)
-    withStrictNat (Nat.pow kroneckerBase (c.rank - 1)) fun shiftPow =>
-      withStrictPackedGrid rawPacked (checkPackedBidiskMajorant c shiftPow)
+    forceNatK false (Nat.pow kroneckerBase (c.rank - 1)) fun shiftPow =>
+      withStrictPackedGrid false rawPacked (checkPackedBidiskMajorant c shiftPow)
 
 /-- Summary tuple `(u, bNum, m2Num)` extracted from a verified `BidiskNodeCert`. -/
 def BidiskNodeCert.summary (c : BidiskNodeCert) : Nat × Nat × Nat :=

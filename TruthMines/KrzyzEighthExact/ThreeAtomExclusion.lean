@@ -1,4 +1,4 @@
-import TruthMines.Core.ChunkTreeCertSoundness
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.KrzyzEighthExact.LaurentSosAndInterpolation
 import TruthMines.KrzyzEighthExact.ThreeAtomSosOuterAndTree
 
@@ -140,7 +140,7 @@ private lemma revForcePackedRows_eq :
     ∀ (vs acc : List PackedRowVec), ThreeAtomCert.revForcePackedRows vs acc = List.reverseAux vs acc
   | [], _acc => rfl
   | ⟨f, r, s⟩ :: vs, acc => by
-      simp only [ThreeAtomCert.revForcePackedRows, TruthMines.ChunkTreeCert.withStrictNat_eq]
+      simp only [ThreeAtomCert.revForcePackedRows, TruthMines.PureKernelStream.forceNatK_eq]
       exact revForcePackedRows_eq vs (⟨f, r, s⟩ :: acc)
 
 private lemma withForcedPackedRows_eq {α : Type} (vs : List PackedRowVec)
@@ -305,7 +305,7 @@ private lemma allB2IntervalBounds_valid : ∀ b ∈ allB2IntervalBounds, B2Bound
 private lemma allB2IntervalBounds_ray :
     ∀ b ∈ allB2IntervalBounds, ∀ x : ℝ, (b.ka : ℝ) / 128 ≤ x →
       B2UpperAt x ((b.ubMicro : ℝ) / 1000000) := by
-  refine (TruthMines.ChunkTreeCert.checkMonotoneUpperChain_ray_sound
+  refine (TruthMines.IntervalChain.checkMonotoneUpperChain_ray_sound
     (xScale := 128) (uScale := 1000000) (by norm_num)
     (fun h hle => h.mono hle)
     allB2MonotoneChain_valid allB2IntervalBounds_valid ?_).2
@@ -313,16 +313,16 @@ private lemma allB2IntervalBounds_ray :
   exact b2UpperAt_of_ge_four (by linarith)
 
 private abbrev B2TreeNodesIn (xs : List B2IntervalBound) : B2SearchTree → Prop :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.NodesIn xs
+  TruthMines.IntervalChain.BalancedSearchTree.NodesIn xs
 
 private lemma buildB2SearchTree_nodesIn (fuel : ℕ) (ys xs : List B2IntervalBound)
     (hsub : ∀ b ∈ ys, b ∈ xs) : B2TreeNodesIn xs (buildB2SearchTree fuel ys) :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.ofSortedList_nodesIn fuel ys xs hsub
+  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList_nodesIn fuel ys xs hsub
 
 private lemma lookupB2Interval_mem (t : B2SearchTree) (xs : List B2IntervalBound)
     (k0 : ℕ) (b : B2IntervalBound)
     (ht : B2TreeNodesIn xs t) (h : lookupB2Interval t k0 = some b) : b ∈ xs :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.lookupInterval_mem
+  TruthMines.IntervalChain.BalancedSearchTree.lookupInterval_mem
     B2IntervalBound.ka B2IntervalBound.kb t xs k0 b ht h
 
 private lemma evalB2Micro_sound {b2s : List B2IntervalBound}
@@ -979,7 +979,7 @@ private lemma checkThreeAtomSosPair_sound {cl : ThreeAtomSosClaim} {w : ThreeAto
       1 ≤ w.rankPlus ∧ w.rankPlus ≤ 15 ∧ 1 ≤ w.rankMinus ∧ w.rankMinus ≤ 15 ∧
         cl.uFirst + cl.uSecond + cl.uThird ≤ 1200
   · simp only [decide_eq_true hpre, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-      TruthMines.ChunkTreeCert.withStrictNat_eq,
+      TruthMines.PureKernelStream.forceNatK_eq,
       withForcedPackedRows_eq, withForcedIntMatrix_eq, withForcedIntList_eq,
       decide_eq_true_eq, Int.ofNat_eq_natCast] at h
     rcases hpre with ⟨hrp1, hrp15, hrm1, hrm15, husum⟩
@@ -1408,16 +1408,16 @@ private lemma allThreeAtomSosClaims_valid :
     sosClaimsOuterFirstRegion_valid
 
 private abbrev CornerTreeNodesIn (xs : List ThreeAtomSosClaim) : CornerSearchTree → Prop :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.NodesIn xs
+  TruthMines.IntervalChain.BalancedSearchTree.NodesIn xs
 
 private lemma buildCornerSearchTree_nodesIn (fuel : ℕ) (ys xs : List ThreeAtomSosClaim)
     (hsub : ∀ cl ∈ ys, cl ∈ xs) : CornerTreeNodesIn xs (buildCornerSearchTree fuel ys) :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.ofSortedList_nodesIn fuel ys xs hsub
+  TruthMines.IntervalChain.BalancedSearchTree.ofSortedList_nodesIn fuel ys xs hsub
 
 private lemma lookupCornerClaim_mem (t : CornerSearchTree) (xs : List ThreeAtomSosClaim)
     (u0 u1 u2 : ℕ) (cl : ThreeAtomSosClaim)
     (ht : CornerTreeNodesIn xs t) (h : lookupCornerClaim t u0 u1 u2 = some cl) : cl ∈ xs :=
-  TruthMines.ChunkTreeCert.BalancedSearchTree.lookupBy_mem
+  TruthMines.IntervalChain.BalancedSearchTree.lookupBy_mem
     (fun (cl0 : ThreeAtomSosClaim) => cmpTriple u0 u1 u2 cl0.uFirst cl0.uSecond cl0.uThird)
     t xs cl ht h
 

@@ -695,7 +695,7 @@ theorem checkAllCellsNd_sound {kind : ProblemKind} {n : ℕ} {secondEig : ℝ}
   rcases hValid with ⟨⟨⟨⟨⟨_, htDen⟩, htGt⟩, hq⟩, hCov⟩, hAll⟩
   have hqR : (0 : ℝ) < (qCell : ℝ) := by exact_mod_cast hq
   obtain ⟨c, hcMem, hLo, hHi⟩ :=
-    TruthMines.ChunkTreeCert.checkFullLineChain_cover_sound hqR
+    TruthMines.IntervalChain.checkFullLineChain_cover_sound hqR
       (evalForm31 hm.mom (kappaFormNd kind)) certs hCov
   have hCell : checkCellNd kind (n : Int) tNum tDen qCell c = true :=
     (List.all_eq_true.mp hAll) c hcMem

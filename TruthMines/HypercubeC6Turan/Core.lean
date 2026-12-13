@@ -1,12 +1,12 @@
 import TruthMines.KroneckerSDP.Core
-import TruthMines.Core.ChunkTreeCertEngine
+import TruthMines.Core.IntervalChainEngine
 
 /-!
 # Zero-Import Pure-Kernel Core for the Clean-`Q₄` Hypercube `C₆` Turán Bound (`≤ 179/500`)
 
 This module imports only `TruthMines.KroneckerSDP.Core` and
-`TruthMines.Core.ChunkTreeCertEngine` so all downstream `decide +kernel` shards
-load minimal Lean 4 core and execute via pure GMP `Nat` arithmetic and `O(log n)` `ChunkTree`
+`TruthMines.Core.IntervalChainEngine` so all downstream `decide +kernel` shards
+load minimal Lean 4 core and execute via pure GMP `Nat` arithmetic and `O(log n)` `PTree Nat`
 table lookups.
 
 It defines:
@@ -14,7 +14,7 @@ It defines:
   and `c6Spec : TruthMines.KroneckerSDP.PackingSpec`.
 * Exact bitwise-free hypercube `Q₂`, `Q₃`, and `Q₄` face/edge incidence tables.
 * Clean-`Q₃` predicate, `Q₂ → Q₃` global row indexing, `Q₁ → Q₂` scoring, and `Q₃` upper-bound evaluators.
-* Pure-GMP `ChunkTree` table accessors and the unrolled 24-face `KroneckerSDP` leaf checker.
+* Pure-GMP `PTree Nat` (`ChunkTree`) table accessors and the unrolled 24-face `KroneckerSDP` leaf checker.
 * Table-consistency, symmetry, and branch-and-bound coverage checkers verified in `CertTablesCheck.lean`.
 -/
 
@@ -22,9 +22,10 @@ set_option autoImplicit false
 
 namespace TruthMines.HypercubeC6Turan
 
-open TruthMines.ChunkTreeCert (withStrictNat)
+open TruthMines.PureKernelStream (PTree forceNatK)
+open TruthMines.IntervalChain (ptreeGetNatD0 ptreeGetSlot)
 
-abbrev ChunkTree := TruthMines.ChunkTreeCert.ChunkTree
+abbrev ChunkTree := PTree Nat
 
 /-! ## Certificate and Kronecker Packing Constants -/
 
@@ -225,25 +226,25 @@ def q3FacesPacked (m : Nat) : Nat :=
 /-! ## Pure-GMP `ChunkTree` Accessors and Unrolled Clean-`Q₄` Checker -/
 
 def getPolyAsc (polyAscTbl : ChunkTree) (g : Nat) : Nat :=
-  polyAscTbl.get g
+  ptreeGetNatD0 polyAscTbl g
 
 def getPolyDesc (polyDescTbl : ChunkTree) (g : Nat) : Nat :=
-  polyDescTbl.get g
+  ptreeGetNatD0 polyDescTbl g
 
 def getSumBiased (sumBiasedTbl : ChunkTree) (g : Nat) : Nat :=
-  sumBiasedTbl.getSlot 32 SUM_BASE g
+  ptreeGetSlot sumBiasedTbl 32 SUM_BASE g
 
 def getQ3Idx (q3IdxTbl : ChunkTree) (m : Nat) : Nat :=
-  q3IdxTbl.getSlot 64 1024 m
+  ptreeGetSlot q3IdxTbl 64 1024 m
 
 def getQ3Ub (q3UbTbl : ChunkTree) (c : Nat) : Nat :=
-  q3UbTbl.getSlot 16 UB_BASE c
+  ptreeGetSlot q3UbTbl 16 UB_BASE c
 
 def getQ3Base (q3BaseTbl : ChunkTree) (c : Nat) : Nat :=
-  q3BaseTbl.getSlot 16 UB_BASE c
+  ptreeGetSlot q3BaseTbl 16 UB_BASE c
 
 def getQ3Faces (q3FacesTbl : ChunkTree) (c : Nat) : Nat :=
-  q3FacesTbl.getSlot 8 FACE_BASE c
+  ptreeGetSlot q3FacesTbl 8 FACE_BASE c
 
 /-- Inner canonicalized pure-GMP `KroneckerSDP` signed-parts evaluator; receives canonical `Nat`
 literals `ia, ib` from `kdotPartsFast` so the kernel WHNF cache shares every `(ia, ib)` inner
@@ -257,15 +258,15 @@ def kdotPartsCanon (polyAscTbl polyDescTbl sumBiasedTbl : ChunkTree) (ia ib : Na
     let sa := getSumBiased sumBiasedTbl ia
     let sb := getSumBiased sumBiasedTbl ib
     let parts := TruthMines.KroneckerSDP.kdotSignedParts c6Spec ⟨pa, 0, sa⟩ ⟨0, pd, sb⟩
-    withStrictNat parts.1 fun pv =>
-    withStrictNat parts.2 fun nv =>
+    forceNatK (0, 0) parts.1 fun pv =>
+    forceNatK (0, 0) parts.2 fun nv =>
     (pv, nv)
 
 /-- Fast pure-GMP `KroneckerSDP` signed-parts inner product with strict argument canonicalization
 and zero-row short-circuit (`ga = 0` or `gb = 0`). -/
 def kdotPartsFast (polyAscTbl polyDescTbl sumBiasedTbl : ChunkTree) (ga gb : Nat) : Nat × Nat :=
-  withStrictNat ga fun ia =>
-  withStrictNat gb fun ib =>
+  forceNatK (0, 0) ga fun ia =>
+  forceNatK (0, 0) gb fun ib =>
   kdotPartsCanon polyAscTbl polyDescTbl sumBiasedTbl ia ib
 
 /-- Exact unrolled 24-face Kronecker check for a tight clean `Q₄` leaf. -/
@@ -276,14 +277,14 @@ def checkTightLeaf (polyAscTbl polyDescTbl sumBiasedTbl q3BaseTbl q3FacesTbl : C
       (Nat.add (getQ3Base q3BaseTbl c2) (Nat.add (getQ3Base q3BaseTbl c3)
         (Nat.add (getQ3Base q3BaseTbl c4) (Nat.add (getQ3Base q3BaseTbl c5)
           (Nat.add (getQ3Base q3BaseTbl cLo) (getQ3Base q3BaseTbl cHi)))))))
-  withStrictNat (getQ3Faces q3FacesTbl c0) fun fl0 =>
-  withStrictNat (getQ3Faces q3FacesTbl c1) fun fl1 =>
-  withStrictNat (getQ3Faces q3FacesTbl c2) fun fl2 =>
-  withStrictNat (getQ3Faces q3FacesTbl c3) fun fl3 =>
-  withStrictNat (getQ3Faces q3FacesTbl c4) fun fl4 =>
-  withStrictNat (getQ3Faces q3FacesTbl c5) fun fl5 =>
-  withStrictNat (getQ3Faces q3FacesTbl cLo) fun flLo =>
-  withStrictNat (getQ3Faces q3FacesTbl cHi) fun flHi =>
+  forceNatK false (getQ3Faces q3FacesTbl c0) fun fl0 =>
+  forceNatK false (getQ3Faces q3FacesTbl c1) fun fl1 =>
+  forceNatK false (getQ3Faces q3FacesTbl c2) fun fl2 =>
+  forceNatK false (getQ3Faces q3FacesTbl c3) fun fl3 =>
+  forceNatK false (getQ3Faces q3FacesTbl c4) fun fl4 =>
+  forceNatK false (getQ3Faces q3FacesTbl c5) fun fl5 =>
+  forceNatK false (getQ3Faces q3FacesTbl cLo) fun flLo =>
+  forceNatK false (getQ3Faces q3FacesTbl cHi) fun flHi =>
   let (p0, n0) := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl (Nat.mod fl0 512) (Nat.mod fl2 512)
   let (p1, n1) := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl (Nat.mod (Nat.div fl0 512) 512) (Nat.mod fl3 512)
   let (p2, n2) := kdotPartsFast polyAscTbl polyDescTbl sumBiasedTbl (Nat.mod fl1 512) (Nat.mod (Nat.div fl2 512) 512)
@@ -337,41 +338,41 @@ structure PEntry where
 `ubLo`, or total `ub ≤ TARGET_NUM`; otherwise verify via `checkTightLeaf`. -/
 def checkOnePair (polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl : ChunkTree)
     (cLo ubLo : Nat) (pe : PEntry) (he : HiEntry) : Bool :=
-  withStrictNat (Nat.add pe.b0 he.h0) fun m0 =>
-  withStrictNat (getQ3Idx q3IdxTbl m0) fun c0 =>
+  forceNatK false (Nat.add pe.b0 he.h0) fun m0 =>
+  forceNatK false (getQ3Idx q3IdxTbl m0) fun c0 =>
   if Nat.ble CLEAN_Q3_COUNT c0 then true else
-  withStrictNat (getQ3Ub q3UbTbl c0) fun u0 =>
+  forceNatK false (getQ3Ub q3UbTbl c0) fun u0 =>
   if Nat.blt ubLo u0 then true else
-  withStrictNat (Nat.add pe.b1 he.h1) fun m1 =>
-  withStrictNat (getQ3Idx q3IdxTbl m1) fun c1 =>
+  forceNatK false (Nat.add pe.b1 he.h1) fun m1 =>
+  forceNatK false (getQ3Idx q3IdxTbl m1) fun c1 =>
   if Nat.ble CLEAN_Q3_COUNT c1 then true else
-  withStrictNat (getQ3Ub q3UbTbl c1) fun u1 =>
+  forceNatK false (getQ3Ub q3UbTbl c1) fun u1 =>
   if Nat.blt ubLo u1 then true else
-  withStrictNat (Nat.add pe.b2 he.h2) fun m2 =>
-  withStrictNat (getQ3Idx q3IdxTbl m2) fun c2 =>
+  forceNatK false (Nat.add pe.b2 he.h2) fun m2 =>
+  forceNatK false (getQ3Idx q3IdxTbl m2) fun c2 =>
   if Nat.ble CLEAN_Q3_COUNT c2 then true else
-  withStrictNat (getQ3Ub q3UbTbl c2) fun u2 =>
+  forceNatK false (getQ3Ub q3UbTbl c2) fun u2 =>
   if Nat.blt ubLo u2 then true else
-  withStrictNat (Nat.add pe.b3 he.h3) fun m3 =>
-  withStrictNat (getQ3Idx q3IdxTbl m3) fun c3 =>
+  forceNatK false (Nat.add pe.b3 he.h3) fun m3 =>
+  forceNatK false (getQ3Idx q3IdxTbl m3) fun c3 =>
   if Nat.ble CLEAN_Q3_COUNT c3 then true else
-  withStrictNat (getQ3Ub q3UbTbl c3) fun u3 =>
+  forceNatK false (getQ3Ub q3UbTbl c3) fun u3 =>
   if Nat.blt ubLo u3 then true else
-  withStrictNat (Nat.add pe.b4 he.h4) fun m4 =>
-  withStrictNat (getQ3Idx q3IdxTbl m4) fun c4 =>
+  forceNatK false (Nat.add pe.b4 he.h4) fun m4 =>
+  forceNatK false (getQ3Idx q3IdxTbl m4) fun c4 =>
   if Nat.ble CLEAN_Q3_COUNT c4 then true else
-  withStrictNat (getQ3Ub q3UbTbl c4) fun u4 =>
+  forceNatK false (getQ3Ub q3UbTbl c4) fun u4 =>
   if Nat.blt ubLo u4 then true else
-  withStrictNat (Nat.add pe.b5 he.h5) fun m5 =>
-  withStrictNat (getQ3Idx q3IdxTbl m5) fun c5 =>
+  forceNatK false (Nat.add pe.b5 he.h5) fun m5 =>
+  forceNatK false (getQ3Idx q3IdxTbl m5) fun c5 =>
   if Nat.ble CLEAN_Q3_COUNT c5 then true else
-  withStrictNat (getQ3Ub q3UbTbl c5) fun u5 =>
+  forceNatK false (getQ3Ub q3UbTbl c5) fun u5 =>
   if Nat.blt ubLo u5 then true else
   let totUb := Nat.add ubLo (Nat.add he.ubHi
     (Nat.add u0 (Nat.add u1 (Nat.add u2 (Nat.add u3 (Nat.add u4 u5))))))
   if Nat.ble totUb TARGET_NUM then true
   else
-    withStrictNat he.cHi fun cHi =>
+    forceNatK false he.cHi fun cHi =>
     checkTightLeaf polyAscTbl polyDescTbl sumBiasedTbl q3BaseTbl q3FacesTbl
       c0 c1 c2 c3 c4 c5 cLo cHi
 
@@ -386,8 +387,8 @@ def checkAllHi (polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q
     else false
 
 def checkAllP (polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl : ChunkTree)
-    (cLo ubLo : Nat) (his : List HiEntry) : List PEntry → Bool :=
-  TruthMines.ChunkTreeCert.checkBatch fun p =>
+    (cLo ubLo : Nat) (his : List HiEntry) (ps : List PEntry) : Bool :=
+  ps.all fun p =>
     checkAllHi polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
       cLo ubLo p his
 
@@ -399,8 +400,9 @@ theorem checkAllP_append
     (h2 : checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
       cLo ubLo his ps2 = true) :
     checkAllP polyAscTbl polyDescTbl sumBiasedTbl q3IdxTbl q3UbTbl q3BaseTbl q3FacesTbl
-      cLo ubLo his (ps1 ++ ps2) = true :=
-  TruthMines.ChunkTreeCert.checkBatch_append _ ps1 ps2 h1 h2
+      cLo ubLo his (ps1 ++ ps2) = true := by
+  simp only [checkAllP, List.all_append, Bool.and_eq_true]
+  exact ⟨h1, h2⟩
 
 /-! ## Table-Consistency, `KroneckerSDP` `u₂`, Invariance, and Coverage Checkers -/
 

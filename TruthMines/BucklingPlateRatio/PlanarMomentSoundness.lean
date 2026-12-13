@@ -6,7 +6,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
-import TruthMines.Core.ChunkTreeCertSoundness
+import TruthMines.Core.IntervalChainSoundness
 import TruthMines.BucklingPlateRatio.PlanarMomentSystem
 
 /-!
@@ -1213,7 +1213,7 @@ def inCell (κ : ℝ) (cert : CellCertificate) : Prop :=
 theorem checkCoverInt_sound (κ : ℝ) (certs : List CellCertificate)
     (hcov : checkCoverInt certs = true) :
     ∃ c ∈ certs, inCell κ c :=
-  TruthMines.ChunkTreeCert.checkFullLineChain_cover_sound
+  TruthMines.IntervalChain.checkFullLineChain_cover_sound
     (by norm_num : (0 : ℝ) < 200) κ certs hcov
 
 /-- Whether `cert` encodes a proper two-sided bounded interval `[loN / 200, hiN / 200]`. -/

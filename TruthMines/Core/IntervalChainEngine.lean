@@ -1,93 +1,69 @@
 module
 
+public import TruthMines.Core.PureKernelStreamEngine
+
 /-!
-# Pure-Kernel Chunk-Tree, Packed-Stream, Interval-Chain, and Balanced-Search Certificate Engine
+# Pure-Kernel Interval-Chain, Balanced-Search, and `PTree` Slot-Stream Engine
 
-Zero-Mathlib Lean 4 core (`Nat` / `Int` / `Bool` / `List` / `Option`, no external imports)
-foundation for `decide +kernel` and `rfl` branch-and-bound, interval-cover, and Pareto-chain
-certificate verifiers:
+Zero-Mathlib Lean 4 core foundation building on `TruthMines.Core.PureKernelStreamEngine`
+(`PTree`, `ptreeLookupFast`, `forceNatK`) for `decide +kernel` and `rfl` interval-cover,
+Pareto-chain, and packed-table certificate verifiers:
 
-1. **Packed binary chunk trees and radix-slot table lookup (`ChunkTree`)**: `ChunkTree.get` for
-   `O(log n)` even-odd leaf indexing and `ChunkTree.getSlot` for multi-slot fixed-radix unpacking,
-   together with sequential 16-word chunk streaming (`WordStream`, `initStream`, `popWord16`).
-2. **Pure-kernel `Nat` strict evaluation, arithmetic, and structural list batching**:
-   `withStrictNat` (`withStrictNat_eq`), `minNat`, `natAbsDiff`, `rangeAsc`, and `checkBatch`
-   (`checkBatch_eq_all`, `checkBatch_append`, `all_eq_of_checkBatch`).
-3. **1D contiguous, monotone-Pareto, and full-line interval chain checkers**:
+1. **Fixed-radix slot tables and sequential 16-word streams on `PTree Nat`**:
+   `ptreeGetNatD0`, `ptreeGetSlot`, `WordStream`, `initStream`, and `popWord16`, reusing
+   `TruthMines.PureKernelStream.PTree`, `ptreeLookupFast`, and `forceNatK`.
+2. **1D contiguous, monotone-Pareto, and full-line interval chain checkers**:
    `checkContiguousChain` (`checkContiguousChain_append`), `checkMonotoneUpperChain`, and
    `checkFullLineChain` (supporting both overlapping closed covers and exact contiguous partitions
    of `(-∞, +∞)`).
-4. **Generic balanced binary search trees (`BalancedSearchTree`)**: `ofSortedList`,
+3. **Generic balanced binary search trees (`BalancedSearchTree`)**: `ofSortedList`,
    half-open interval lookup `lookupInterval`, and custom comparator lookup `lookupBy`.
 
-Real-valued and membership soundness theorems live in `TruthMines.Core.ChunkTreeCertSoundness`.
+Real-valued, order, and membership soundness theorems live in
+`TruthMines.Core.IntervalChainSoundness`.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.ChunkTreeCert
+namespace TruthMines.IntervalChain
 
-/-! ### Strict Call-by-Value `Nat` Evaluation for `decide +kernel` -/
+open TruthMines.PureKernelStream (PTree ptreeLookupFast forceNatK)
 
-/-- Strict call-by-value `Nat` binder for `decide +kernel` evaluators: forces `n` to weak-head
-normal form (`0` or `Nat.succ m`) via `Nat.casesOn` before passing a canonical literal expression
-to `k`, preventing symbolic thunk accumulation in the kernel WHNF cache across deep table lookups
-and unrolled arithmetic chains. -/
-def withStrictNat {α : Type} (n : Nat) (k : Nat → α) : α :=
-  match n with
-  | 0 => k 0
-  | m + 1 => k (Nat.succ m)
+/-! ### Fixed-Radix Slot Unpacking and 16-Word Streams on `PTree Nat` -/
 
-@[simp] theorem withStrictNat_eq {α : Type} (n : Nat) (k : Nat → α) :
-    withStrictNat n k = k n := by
-  cases n <;> rfl
+/-- Total `O(log n)` even-odd radix lookup on `PTree Nat` via `ptreeLookupFast`, returning `0`
+when `idx` is out of range or hits `.empty`. -/
+def ptreeGetNatD0 (t : PTree Nat) (idx : Nat) : Nat :=
+  match ptreeLookupFast t idx with
+  | some v => v
+  | none => 0
 
-/-! ### Packed Binary Chunk Trees and Sequential 16-Word Streams -/
-
-/-- Balanced binary tree of packed `Nat` payload leaves, supporting both `O(log n)` even-odd radix
-random access (`ChunkTree.get`, `ChunkTree.getSlot`) and left-to-right sequential streaming
-(`WordStream`, `initStream`, `popWord16`). -/
-inductive ChunkTree where
-  | leaf (packed : Nat) : ChunkTree
-  | node (l r : ChunkTree) : ChunkTree
-
-/-- `O(log n)` even-odd binary radix lookup on a `ChunkTree`, returning `0` when the remaining
-index exceeds the leaf depth and forcing index arguments to canonical `Nat` literals at each
-level for kernel WHNF cache sharing. -/
-def ChunkTree.get : ChunkTree → Nat → Nat
-  | .leaf c, 0 => c
-  | .leaf _, _ + 1 => 0
-  | .node l _, 0 => l.get 0
-  | .node l r, m + 1 =>
-    let idx := Nat.succ m
-    withStrictNat (Nat.div idx 2) fun half =>
-    if Nat.beq (Nat.mod idx 2) 0 then l.get half
-    else r.get half
-
-/-- Unpacks slot `idx` from a `ChunkTree` whose leaves each pack `slotsPerLeaf` base-`radix`
-digits (`leaf_j = ∑_{s < slotsPerLeaf} val[j * slotsPerLeaf + s] * radix^s`). -/
-def ChunkTree.getSlot (t : ChunkTree) (slotsPerLeaf radix idx : Nat) : Nat :=
-  withStrictNat idx fun i =>
-  withStrictNat (Nat.div i slotsPerLeaf) fun leafIdx =>
-  let leaf := t.get leafIdx
+/-- Unpacks slot `idx` from a `PTree Nat` whose leaves each pack `slotsPerLeaf` base-`radix`
+digits (`leaf_j = ∑_{s < slotsPerLeaf} val[j * slotsPerLeaf + s] * radix^s`), forcing intermediate
+indices via `forceNatK` for kernel WHNF cache sharing. -/
+def ptreeGetSlot (t : PTree Nat) (slotsPerLeaf radix idx : Nat) : Nat :=
+  forceNatK (nat_lit 0) idx fun i =>
+  forceNatK (nat_lit 0) (Nat.div i slotsPerLeaf) fun leafIdx =>
+  let leaf := ptreeGetNatD0 t leafIdx
   Nat.mod (Nat.div leaf (Nat.pow radix (Nat.mod i slotsPerLeaf))) radix
 
-/-- Sequential traversal state over a `ChunkTree` whose leaves each pack `16` fixed-radix words. -/
+/-- Sequential traversal state over a `PTree Nat` whose leaves each pack `16` fixed-radix words. -/
 structure WordStream where
   cur : Nat
   rem : List Unit
-  stack : List ChunkTree
+  stack : List (PTree Nat)
 
 /-- Initializes a left-to-right `WordStream` over `t`. -/
-def initStream (t : ChunkTree) : WordStream :=
+def initStream (t : PTree Nat) : WordStream :=
   ⟨0, [], [t]⟩
 
-/-- Pops the next base-`radix` word from a `16`-words-per-leaf `WordStream` (returning `0` on
-underflow, structurally recursive with zero `WellFounded.fix`). -/
+/-- Pops the next base-`radix` word from a `16`-words-per-leaf `WordStream` over `PTree Nat`
+(returning `0` on underflow or `.empty` leaves, structurally recursive with zero `WellFounded.fix`). -/
 def popWord16 (radix : Nat) (ws : WordStream) : Nat × WordStream :=
-  let rec uncons : ChunkTree → List ChunkTree → Nat × List ChunkTree
+  let rec uncons : PTree Nat → List (PTree Nat) → Nat × List (PTree Nat)
+    | .empty, rest => (0, rest)
     | .leaf c, rest => (c, rest)
     | .node l r, rest => uncons l (r :: rest)
   match ws.rem with
@@ -100,47 +76,6 @@ def popWord16 (radix : Nat) (ws : WordStream) : Nat × WordStream :=
       let (c, stack') := uncons t rest
       (c % radix,
         ⟨c / radix, [(), (), (), (), (), (), (), (), (), (), (), (), (), (), ()], stack'⟩)
-
-/-! ### Pure `Nat` Order/Difference Helpers and Structural List Batching -/
-
-/-- Primitive minimum on `Nat` using `Nat.ble` (`maxNat` lives in `TruthMines.PureKernelStream`). -/
-def minNat (a b : Nat) : Nat :=
-  if Nat.ble a b then a else b
-
-/-- Exact unsigned distance `|a - b|` on `Nat` using `Nat.ble`. -/
-def natAbsDiff (a b : Nat) : Nat :=
-  if Nat.ble a b then b - a else a - b
-
-/-- Structural ascending list `[start, start + 1, ..., start + count - 1]`. -/
-def rangeAsc : Nat → Nat → List Nat
-  | _, 0 => []
-  | s, k + 1 => s :: rangeAsc (s + 1) k
-
-/-- Structural boolean batch verifier equivalent to `List.all`, optimized for shard composition
-via `checkBatch_append`. -/
-def checkBatch {α : Type} (p : α → Bool) : List α → Bool
-  | [] => true
-  | x :: xs => p x && checkBatch p xs
-
-theorem checkBatch_eq_all {α : Type} (p : α → Bool) (xs : List α) :
-    checkBatch p xs = xs.all p := by
-  induction xs with
-  | nil => rfl
-  | cons x xs ih => simp [checkBatch, List.all_cons, ih]
-
-theorem checkBatch_append {α : Type} (p : α → Bool) (xs ys : List α)
-    (hx : checkBatch p xs = true) (hy : checkBatch p ys = true) :
-    checkBatch p (xs ++ ys) = true := by
-  induction xs with
-  | nil => exact hy
-  | cons x xs ih =>
-    simp only [List.cons_append, checkBatch, Bool.and_eq_true] at hx ⊢
-    exact ⟨hx.1, ih hx.2⟩
-
-theorem all_eq_of_checkBatch {α : Type} (p : α → Bool) (xs : List α)
-    (hx : checkBatch p xs = true) :
-    xs.all p = true :=
-  checkBatch_eq_all p xs ▸ hx
 
 /-! ### Contiguous, Monotone-Pareto, and Full-Line Interval Chain Verifiers -/
 
@@ -246,4 +181,4 @@ def BalancedSearchTree.lookupBy {α : Type} (cmp : α → Ordering) :
     | .gt => r.lookupBy cmp
     | .eq => some a
 
-end TruthMines.ChunkTreeCert
+end TruthMines.IntervalChain

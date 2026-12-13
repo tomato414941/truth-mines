@@ -1,5 +1,6 @@
 import TruthMines.Core.PureKernelStreamEngine
-import TruthMines.Core.ChunkTreeCertEngine
+import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.IntervalChainEngine
 
 /-!
 # Mathlib-Free Pure-Kernel Packed-Stream Certificate Verifier for the `5 / 13` Uniform Littlewood Bound
@@ -33,11 +34,12 @@ def scaleY : Nat := 425984
 def halfY  : Nat := 212992
 def base32 : Nat := 4294967296
 
-open TruthMines.PureKernelStream (maxNat)
-open TruthMines.ChunkTreeCert (WordStream initStream popWord16 minNat natAbsDiff rangeAsc)
+open TruthMines.PureKernelStream (PTree maxNat)
+open TruthMines.KernelFixedPoint (minNat natAbsDiff)
+open TruthMines.IntervalChain (WordStream initStream popWord16)
 
 /-- Balanced binary tree of 512-bit (`16` × 32-bit word) packed chunks. -/
-abbrev ChunkTree := TruthMines.ChunkTreeCert.ChunkTree
+abbrev ChunkTree := PTree Nat
 
 def pop32 (ws : WordStream) : Nat × WordStream :=
   popWord16 base32 ws
@@ -119,6 +121,11 @@ def verify1DTree : List Unit → WordStream → Nat → Nat → Nat → Nat → 
       if okL then verify1DTree fs ws2 N q1 q2 ym yR else (false, ws2)
     else
       (check1DLeaf N q1 q2 yL yR w, ws1)
+
+/-- Structural ascending list `[start, start + 1, ..., start + count - 1]`. -/
+def rangeAsc : Nat → Nat → List Nat
+  | _, 0 => []
+  | s, k + 1 => s :: rangeAsc (s + 1) k
 
 def verifyQ2List (N q1 : Nat) : List Nat → WordStream → Bool × WordStream
   | [], ws => (true, ws)

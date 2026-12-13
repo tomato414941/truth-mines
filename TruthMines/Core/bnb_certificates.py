@@ -1,5 +1,5 @@
 """Shared pure-Python exact branch-and-bound, SDP-Farkas, interval-cover, Pareto-chain,
-and ChunkTree certificate primitives for `experiments/` verifiers and Lean 4 emitters.
+and PTree radix-tree certificate primitives for `experiments/` verifiers and Lean 4 emitters.
 
 Uses Python standard library only (`fractions`, `gzip`, `json`, `pathlib`, `re`, `typing`)
 and raises `Rejected` (a subclass of both `ValueError` and `RuntimeError`) on every failed
@@ -238,7 +238,7 @@ def pack_radix_slots(values: Sequence[int], slots_per_leaf: int, radix: int) -> 
 def unpack_radix_slot(
     leaves: Sequence[int], slots_per_leaf: int, radix: int, idx: int
 ) -> int:
-    """Inverse of `pack_radix_slots`, matching `ChunkTree.getSlot` (`0` out of range)."""
+    """Inverse of `pack_radix_slots`, matching `TruthMines.IntervalChain.ptreeGetSlot` (`0` out of range)."""
     require(
         slots_per_leaf >= 1 and radix >= 2 and idx >= 0,
         "invalid unpack_radix_slot arguments",
@@ -254,12 +254,12 @@ _ChunkTreeNode = Tuple[str, Any]
 
 
 def build_chunk_tree(leaves: Sequence[int]) -> _ChunkTreeNode:
-    """Build an even-odd balanced binary `ChunkTree` matching `ChunkTree.get`."""
+    """Build an even-odd balanced binary `PTree Nat` matching `PTree.lookup` / `ptreeGetNatD0`."""
     if not leaves:
         return ("leaf", 0)
     if len(leaves) == 1:
         val = int(leaves[0])
-        require(val >= 0, f"ChunkTree leaf must be non-negative, got {val}")
+        require(val >= 0, f"PTree leaf must be non-negative, got {val}")
         return ("leaf", val)
     return (
         "node",
