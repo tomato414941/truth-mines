@@ -6,7 +6,7 @@ set_option autoImplicit false
 # Negative Resolution of Finite Determination for Mixed Loneliness Parameter Spaces (`k ≥ 3`)
 
 Machine-checked negative resolution of Question 4 of Alathea Jensen, *Mixed thresholds in the
-Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 15:
+Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 21:
 
 * **Question 4 (Jensen, 2026)**: *"For fixed `k`, is `MLPS_k` determined by finitely many speed
   sets?"* (In dimension `k = 2`, Jensen's Theorem A showed that `MLPS_2` is completely determined
@@ -493,7 +493,7 @@ private lemma at_most_one_bad_sample {k M s : ℕ} (hk : 3 ≤ k) (hM : 3 ≤ M)
     linarith
 
 /-- **Negative Resolution of Finite Determination (`MLPS_k`, `k ≥ 3`)**
-(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 4, p. 15):
+(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 4, p. 21):
 For every dimension `k ≥ 3` and every finite collection `F` of `k`-tuples of speeds, there exists a
 valid threshold vector `d ∈ (0, 1 / 2]^k` that admits a simultaneous lonely time for every
 distinct-speed tuple `s ∈ F` yet satisfies `d ∉ mixedLonelinessParamSpace k`. In sharp contrast to

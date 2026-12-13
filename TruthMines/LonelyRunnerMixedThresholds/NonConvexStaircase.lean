@@ -7,7 +7,7 @@ set_option autoImplicit false
 # Non-Convexity and Failure of Finite Convex Decomposition for `MLPS_k` (`k ≥ 3`)
 
 Machine-checked negative resolution of Question 2 of Alathea Jensen, *Mixed thresholds in the
-Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 14:
+Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 20:
 
 * **`mlps_not_finite_union_of_convex`**: For every `k ≥ 3` and every finite family `F` of convex
   subsets of `ℝ^k`, `mixedLonelinessParamSpace k ≠ ⋃ C ∈ F, C`.
@@ -2335,10 +2335,10 @@ private lemma staircase_segment_not_mem_mlps {k m n : ℕ}
     · rw [abs_of_nonpos hnm] at hm_mid; nlinarith
     · rw [abs_of_pos hpm] at hm_mid; nlinarith
 
-/-! ### Public Headline Theorems (Jensen 2026, Section 5, Questions 2 and 5) -/
+/-! ### Public Headline Theorems (Jensen 2026, Section 5, Question 2) -/
 
 /-- **Failure of Finite Convex Decomposition for `MLPS_k` (`k ≥ 3`)**
-(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 2, part 2, p. 14):
+(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 2, part 2, p. 20):
 For every dimension `k ≥ 3` and every finite family `F` of convex subsets of `ℝ^k`,
 `mixedLonelinessParamSpace k` is not equal to `⋃ C ∈ F, C`. -/
 theorem mlps_not_finite_union_of_convex {k : ℕ} (hk : 3 ≤ k)
@@ -2392,7 +2392,7 @@ theorem mlps_not_finite_union_of_convex {k : ℕ} (hk : 3 ≤ k)
   · exact hrefute y x hgt hsame.symm
 
 /-- **Non-Convexity of `MLPS_k` (`k ≥ 3`)**
-(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 2, part 1, p. 14):
+(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 2, part 1, p. 20):
 For every dimension `k ≥ 3`, `mixedLonelinessParamSpace k` is not a convex set. -/
 theorem mlps_not_convex {k : ℕ} (hk : 3 ≤ k) :
     ¬ Convex ℝ (mixedLonelinessParamSpace k) := by

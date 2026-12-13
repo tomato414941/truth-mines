@@ -37,7 +37,7 @@ def mixedLonelinessParamSpace (k : ℕ) : Set (Fin k → ℝ) :=
   {d | IsValidThresholdVec d ∧ HoldsMixedLRC d}
 
 /-- **Coordinatewise upper boundary of `MLPS_k`**: `d ∈ MLPS_k` and increasing any single
-coordinate `d i` by any `ε > 0` leaves `MLPS_k` (Jensen, `arXiv:2605.27941v1`, Section 5, p. 15:
+coordinate `d i` by any `ε > 0` leaves `MLPS_k` (Jensen, `arXiv:2605.27941v1`, Section 5, p. 20:
 *"it is impossible to increase any of its coordinates without leaving the space"*). -/
 def IsCoordUpperBoundary {k : ℕ} (d : Fin k → ℝ) : Prop :=
   d ∈ mixedLonelinessParamSpace k ∧

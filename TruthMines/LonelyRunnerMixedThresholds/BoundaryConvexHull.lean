@@ -7,20 +7,19 @@ set_option autoImplicit false
 /-!
 # Affirmative Resolution of Boundary Convex-Hull Realization for `MLPS_3`
 
-Machine-checked affirmative resolution of Question 3 of Alathea Jensen, *Mixed thresholds in the
-Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 15:
+Machine-checked affirmative resolution of Question 3 at `k = 3` of Alathea Jensen, *Mixed
+thresholds in the Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 20:
 
 * **Question 3 (Jensen, 2026)**: *"Can the classical LRC point `(1 / (k + 1), …, 1 / (k + 1))` lie
   in the convex hull of other boundary points of `MLPS_k`?"*
 * **`classical_lrc_three_in_convexHull_other_boundary`**:
   In dimension `k = 3`, the three pairwise distinct permutations
   `b₁ = (13/36, 7/36, 7/36)`, `b₂ = (7/36, 13/36, 7/36)`, and `b₃ = (7/36, 7/36, 13/36)` all belong
-  to `MLPS_3`, lie both on the coordinatewise upper boundary (`IsCoordUpperBoundary`, so increasing
-  any single coordinate leaves `MLPS_3`) and on the topological boundary
-  (`frontier (mixedLonelinessParamSpace 3)`), are distinct from the classical diagonal point
-  `c₃ = (1/4, 1/4, 1/4)`, and satisfy `(1/3) • b₁ + (1/3) • b₂ + (1/3) • b₃ = c₃`, placing `c₃` in
-  `convexHull ℝ {b₁, b₂, b₃}` — whereas in dimension `k = 2`, the classical diagonal point
-  `c₂ = (1/3, 1/3)` does not lie in `convexHull ℝ (MLPS_2 \ {c₂})`.
+  to `MLPS_3` (proved across every distinct positive speed triple), lie both on the coordinatewise
+  upper boundary (`IsCoordUpperBoundary`, so increasing any single coordinate leaves `MLPS_3`) and
+  on the topological boundary (`frontier (mixedLonelinessParamSpace 3)`), are distinct from the
+  classical diagonal point `c₃ = (1/4, 1/4, 1/4)`, and satisfy
+  `(1/3) • b₁ + (1/3) • b₂ + (1/3) • b₃ = c₃`, placing `c₃` in `convexHull ℝ {b₁, b₂, b₃}`.
 -/
 
 namespace TruthMines.LonelyRunnerMixedThresholds
@@ -1365,86 +1364,17 @@ private lemma mem_frontier_of_coordUpperBoundary {k : ℕ} (hk : 0 < k) {d : Fin
       exact hr
   exact hb.2 i0 (r / 2) (by linarith) (hball hdist)
 
-private lemma mlps2_sum_bounds {d : Fin 2 → ℝ} (hd : d ∈ mixedLonelinessParamSpace 2) :
-    2 * d 0 + d 1 ≤ 1 ∧ d 0 + 2 * d 1 ≤ 1 := by
-  have hpair : ∀ (x y : ℝ),
-      (∃ t : ℝ, x ≤ distInt ((1 : ℝ) * t) ∧ y ≤ distInt ((2 : ℝ) * t)) →
-      2 * x + y ≤ 1 := by
-    rintro x y ⟨t, ht0, ht1⟩
-    rw [one_mul] at ht0
-    let n : ℤ := ⌊t⌋
-    let f : ℝ := Int.fract t
-    have htf : t = (n : ℝ) + f := (Int.floor_add_fract t).symm
-    have hflo : x ≤ f := le_trans ht0 (min_le_left _ _)
-    have hfhi : f ≤ 1 - x := by
-      have := le_trans ht0 (min_le_right _ _)
-      linarith
-    have h2 : y ≤ |(2 : ℝ) * t - ((2 * n + 1 : ℤ) : ℝ)| :=
-      (le_distInt_iff_forall_int.mp ht1) (2 * n + 1)
-    have h2f : |(2 : ℝ) * t - ((2 * n + 1 : ℤ) : ℝ)| = |2 * f - 1| := by
-      push_cast; rw [htf]; ring_nf
-    rw [h2f] at h2
-    rcases le_or_gt (2 * f - 1) 0 with hn | hp
-    · rw [abs_of_nonpos hn] at h2; linarith
-    · rw [abs_of_pos hp] at h2; linarith
-  refine ⟨?_, ?_⟩
-  · let s12 : Fin 2 → ℕ := ![1, 2]
-    have hs12 : IsDistinctPosSpeeds s12 := by
-      refine ⟨fun i => by fin_cases i <;> decide, fun i j hij => ?_⟩
-      fin_cases i <;> fin_cases j <;> simp [s12] at hij ⊢
-    rcases hd.2 s12 hs12 with ⟨t, ht⟩
-    exact hpair (d 0) (d 1) ⟨t, by simpa [s12] using ht 0, by simpa [s12] using ht 1⟩
-  · let s21 : Fin 2 → ℕ := ![2, 1]
-    have hs21 : IsDistinctPosSpeeds s21 := by
-      refine ⟨fun i => by fin_cases i <;> decide, fun i j hij => ?_⟩
-      fin_cases i <;> fin_cases j <;> simp [s21] at hij ⊢
-    rcases hd.2 s21 hs21 with ⟨t, ht⟩
-    have h := hpair (d 1) (d 0) ⟨t, by simpa [s21] using ht 1, by simpa [s21] using ht 0⟩
-    linarith
-
-private lemma c2_not_in_convexHull_other_mlps2 :
-    (fun _ : Fin 2 => (1 / 3 : ℝ)) ∉
-      convexHull ℝ (mixedLonelinessParamSpace 2 \ {(fun _ : Fin 2 => (1 / 3 : ℝ))}) := by
-  let H : Set (Fin 2 → ℝ) := {d | d 0 + d 1 < 2 / 3}
-  have hH_conv : Convex ℝ H := by
-    intro x hx y hy a b ha hb hab
-    simp only [H, Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hx hy ⊢
-    by_cases ha0 : a = 0
-    · subst ha0; have hb1 : b = 1 := by linarith
-      subst hb1; linarith
-    · have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-      nlinarith
-  have hsub : mixedLonelinessParamSpace 2 \ {(fun _ : Fin 2 => (1 / 3 : ℝ))} ⊆ H := by
-    rintro d ⟨hd_mlps, hd_ne⟩
-    rcases mlps2_sum_bounds hd_mlps with ⟨h1, h2⟩
-    simp only [H, Set.mem_ofPred_eq]
-    have hle : d 0 + d 1 ≤ 2 / 3 := by linarith
-    apply lt_of_le_of_ne hle
-    intro heq
-    apply hd_ne
-    simp only [Set.mem_singleton_iff]
-    ext i
-    fin_cases i <;> simp <;> linarith
-  intro hmem
-  have hH_mem : (fun _ : Fin 2 => (1 / 3 : ℝ)) ∈ H :=
-    convexHull_min hsub hH_conv hmem
-  simp only [H, Set.mem_ofPred_eq] at hH_mem
-  norm_num at hH_mem
-
 /-- **Affirmative Resolution of Boundary Convex-Hull Realization at `k = 3`**
-(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 3, p. 15):
+(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 3, p. 20):
 In dimension `k = 3`, there exist three pairwise distinct threshold vectors `b₁, b₂, b₃ ∈ MLPS_3`
 — specifically `(13/36, 7/36, 7/36)` and its coordinate permutations — each distinct from the
 classical diagonal Lonely Runner point `c₃ = (1/4, 1/4, 1/4)`, each lying both on the
 coordinatewise upper boundary (`IsCoordUpperBoundary`, so increasing any single coordinate leaves
 `MLPS_3`) and on the topological boundary (`frontier (mixedLonelinessParamSpace 3)`), whose
-equal-weight centroid is `c₃ = (1/3) • b₁ + (1/3) • b₂ + (1/3) • b₃ ∈ convexHull ℝ {b₁, b₂, b₃}`.
-By contrast, in dimension `k = 2`, the classical diagonal point `c₂ = (1/3, 1/3)` does not lie in
-`convexHull ℝ (MLPS_2 \ {c₂})`. -/
+equal-weight centroid is `c₃ = (1/3) • b₁ + (1/3) • b₂ + (1/3) • b₃ ∈ convexHull ℝ {b₁, b₂, b₃}`. -/
 theorem classical_lrc_three_in_convexHull_other_boundary :
     let c3 : Fin 3 → ℝ := fun _ => 1 / 4
-    let c2 : Fin 2 → ℝ := fun _ => 1 / 3
-    (∃ b1 b2 b3 : Fin 3 → ℝ,
+    ∃ b1 b2 b3 : Fin 3 → ℝ,
       b1 ≠ b2 ∧ b1 ≠ b3 ∧ b2 ≠ b3 ∧
       b1 ≠ c3 ∧ b2 ≠ c3 ∧ b3 ≠ c3 ∧
       IsCoordUpperBoundary b1 ∧ IsCoordUpperBoundary b2 ∧ IsCoordUpperBoundary b3 ∧
@@ -1452,10 +1382,9 @@ theorem classical_lrc_three_in_convexHull_other_boundary :
       b2 ∈ frontier (mixedLonelinessParamSpace 3) ∧
       b3 ∈ frontier (mixedLonelinessParamSpace 3) ∧
       (1 / 3 : ℝ) • b1 + (1 / 3 : ℝ) • b2 + (1 / 3 : ℝ) • b3 = c3 ∧
-      c3 ∈ convexHull ℝ ({b1, b2, b3} : Set (Fin 3 → ℝ))) ∧
-    c2 ∉ convexHull ℝ (mixedLonelinessParamSpace 2 \ {c2}) := by
+      c3 ∈ convexHull ℝ ({b1, b2, b3} : Set (Fin 3 → ℝ)) := by
   dsimp only
-  refine ⟨⟨b1Vec, b2Vec, b3Vec, ?_⟩, c2_not_in_convexHull_other_mlps2⟩
+  refine ⟨b1Vec, b2Vec, b3Vec, ?_⟩
   have hb2_eq : b2Vec = b1Vec ∘ Equiv.swap 0 1 := by
     ext i
     have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
