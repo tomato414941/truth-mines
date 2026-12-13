@@ -59,13 +59,14 @@ kernel-verified on the three standard axioms `[propext, Classical.choice, Quot.s
      proved the square (`m = r`) theorem for `r` pairwise disjoint bases of `r` (not necessarily
      identical) rank-`r` paving matroids; in that square case, circulant window indexing follows by
      re-indexing each row's permutation and infinite ground sets reduce to the finite union of the
-     input bases, so `paving_disjoint_rotas_basis` (`r × r`) is a formalized single-matroid
-     corollary of their theorem. The new advance of `multi_paving_circulant_band_rota` (and its
-     single-matroid all-rank specialization `paving_disjoint_circulant_band_rota`, `r ≥ 1`) is
-     realizing **prescribed length-`r` circulant window supports `{j, j - 1, …, j - (r - 1)} mod m`
-     across arbitrary non-square cyclic lengths `m = n + 1` (in particular `m > r`)** for pairwise
-     disjoint rows, supplying the exact `r_s × (n + 1)` circulant band decompositions needed for
-     common-flag gluing when `r_s < n + 1`.
+     input bases. The new advance of `multi_paving_circulant_band_rota` (and its single-matroid
+     all-rank specialization `paving_disjoint_circulant_band_rota`, `r ≥ 1`, used by
+     `CommonFlagPavingGluing.lean`) is realizing **prescribed length-`r` circulant window supports
+     `{j, j - 1, …, j - (r - 1)} mod m` across arbitrary non-square cyclic lengths `m = n + 1`**
+     for pairwise disjoint rows — yielding `m` distinct-row `r`-element transversals when `m > r`
+     (and injective `r`-element bases wrapping around repeated rows modulo `m` when `1 ≤ m < r`),
+     and supplying the exact `r_s × (n + 1)` circulant band decompositions needed for common-flag
+     gluing when `r_s < n + 1`.
 4. **Unbounded-Increment Offline Common-Flag Gluing and Hypothesis-Satisfiability Witnesses**
    (`CommonFlagPavingGluing.lean`):
    - `common_flag_paving_or_le3_rotas_basis`, `common_flag_paving_or_le3_disjoint_rotas_basis`:
@@ -76,13 +77,16 @@ kernel-verified on the three standard axioms `[propext, Classical.choice, Quot.s
      `extendedVamosFanoSumMatroid`, `vamosFano_nonPaving_commonFlag_witness`: machine-checks
      `IsPaving vamosMatroid` together with an explicit `4`-element base `{0, 2, 4, 6}` and
      `4`-element circuit `{0, 1, 2, 3}` on the classical rank-`4` Vámos sparse paving matroid `V_8`
-     (known in the literature to be non-representable over every field and strongly base-orderable),
-     and uses a concrete rank-`7` direct sum `extendedVamosFanoSumMatroid` satisfying
-     `¬IsPaving extendedVamosFanoSumMatroid` as a joint hypothesis-satisfiability witness for
-     `common_flag_paving_or_le3_disjoint_rotas_basis` at step increments `(4, 3)`.
-5. **Frontier Registration** (`Questions.lean`):
+     (known in the literature to be non-representable over every field while being strongly
+     base-orderable as a sparse paving matroid; J. E. Bonin and T. J. Savitsky, *Linear Algebra
+     Appl.* 488 (2016), 396–429, p. 398), and uses a concrete rank-`7` direct sum
+     `extendedVamosFanoSumMatroid` satisfying `¬IsPaving extendedVamosFanoSumMatroid` as a joint
+     hypothesis-satisfiability witness for `common_flag_paving_or_le3_disjoint_rotas_basis` at step
+     increments `(4, 3)`.
+5. **Named Questions** (`Questions.lean`):
    - Settled headlines `AllLengthCirculantRank3RotaDecomposition`,
      `OfflineCommonFlagRankIncrementLe3Rota`, `AllLengthMultiPavingCirculantBandRota`, and
-     `OfflineCommonFlagPavingOrLe3Rota`, alongside open frontier questions
+     `OfflineCommonFlagPavingOrLe3Rota`, alongside open conjectures
      `GeneralMatroidRotasBasisConjecture` (`n ≥ 4`), `Rank5LinearRotasBasisConjecture`
-     (`ringChar F ≠ 5`), and `CirculantRank4BandConjecture`.
+     (`ringChar F ≠ 5`), and `CirculantRank4BandConjecture` (which permits overlapping rows and
+     remains open even for paving matroids when rows overlap).

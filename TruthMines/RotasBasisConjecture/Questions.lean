@@ -161,7 +161,10 @@ def Rank5LinearRotasBasisConjecture : Prop :=
 
 /-- **Offline Common-Flag Circulant Rank-4 Band Conjecture**:
 Does the all-length circulant rectangular Rota decomposition `HasCirculantBandDecomposition Q 4 n`
-hold for every rank-4 matroid `Q` and every `n : ℕ`? -/
+hold for every rank-4 matroid `Q` and every `n : ℕ`? Note that `paving_disjoint_circulant_band_rota`
+settles the pairwise-disjoint-row paving case across all ranks `r ≥ 4`, whereas
+`HasCirculantBandDecomposition Q 4 n` permits overlapping rows and therefore remains open even when
+`Q` is paving with non-disjoint rows. -/
 @[open_question, search_keys "Rota's basis conjecture common flag" "circulant rectangular Rota" "rank 4 rectangular Rota"]
 def CirculantRank4BandConjecture : Prop :=
   ∀ (Q : Matroid ℕ) (n : ℕ), HasCirculantBandDecomposition Q 4 n

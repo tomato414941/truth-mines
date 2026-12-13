@@ -391,9 +391,10 @@ def vamosCircuits8 : List (List (Fin 8)) :=
 
 /-- **The Vámos Matroid `V_8`** (Vámos 1968; Oxley 1992): the rank-4 sparse paving matroid on
 `Fin 8` defined by the five `4`-element circuit-hyperplanes `vamosCircuits8`. (In the matroid
-literature, `V_8` is classically non-representable over every field, while being strongly
-base-orderable as a sparse paving matroid; here we formalize and machine-check its paving property
-and explicit base and circuit witnesses.) -/
+literature, `V_8` is classically non-representable over every field while being strongly
+base-orderable as a sparse paving matroid — see J. E. Bonin and T. J. Savitsky, *Linear Algebra
+Appl.* **488** (2016), 396–429, p. 398; here we formalize and machine-check only its paving
+property and explicit base and circuit witnesses.) -/
 def vamosMatroid : Matroid (Fin 8) :=
   sparsePavingOnUniv 4 vamosCircuits8 (by decide) (by decide) (by decide)
     [0, 2, 4, 6] (by decide) (by decide) (by decide)

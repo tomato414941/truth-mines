@@ -19,19 +19,20 @@ transversals `T_0, …, T_{r-1}` with `T_j` a base of `M_j`. In that square case
 window indexing reduces to transversal indexing by re-indexing each row's permutation, and arbitrary
 ground sets reduce to finite ground sets by restricting to `⋃ i, B_i`.
 
-When the cyclic number of rows `m = n + 1` differs from the rank `r` (in particular when `m > r`),
-a circulant `r`-band decomposition instead asks for `m` disjoint `r`-element transversals whose row
-supports are the prescribed length-`r` cyclic intervals `{j, j - 1, …, j - (r - 1)} mod m` rather
-than all `m` rows. Row re-indexing cannot deduce `m > r` circulant `r`-band decompositions from the
-square `r × r` theorem, and all-length `r_s × (n + 1)` circulant `r_s`-band decompositions are the
-exact building blocks required to glue a rank-`r_s` paving minor quotient inside an
-`(n + 1) × (n + 1)` common-flag Rota array whenever `r_s < n + 1`.
+When `m = n + 1 > r`, a circulant `r`-band decomposition instead asks for `m` `r`-element
+transversals whose row supports are the prescribed length-`r` cyclic intervals
+`{j, j - 1, …, j - (r - 1)} mod m` of `r` cyclically consecutive distinct rows rather than all `m`
+rows (while for `1 ≤ m < r`, each length-`r` cyclic window `{j, j - 1, …, j - (r - 1)} mod m` wraps
+around modulo `m` and draws multiple distinct elements from repeated rows so that its `r`-element
+image remains an injective base of `M_j`). Row re-indexing cannot deduce `m > r` circulant `r`-band
+decompositions from the square `r × r` theorem, and all-length `r_s × (n + 1)` circulant `r_s`-band
+decompositions are the exact building blocks required to glue a rank-`r_s` paving minor quotient
+inside an `(n + 1) × (n + 1)` common-flag Rota array whenever `r_s < n + 1`.
 
 This module establishes the **all-length circulant rectangular Rota decomposition theorem for
-pairwise disjoint bases of paving matroid families** (`multi_paving_circulant_band_rota`), together
-with its single-matroid all-rank specialization (`paving_disjoint_circulant_band_rota`) and the
-formalized square corollary recovering the single-matroid Geelen–Humphries theorem
-(`paving_disjoint_rotas_basis`):
+pairwise disjoint bases of paving matroid families** (`multi_paving_circulant_band_rota`) together
+with its single-matroid all-rank specialization (`paving_disjoint_circulant_band_rota`) used by
+`CommonFlagPavingGluing.lean`:
 
 1. **Textbook Paving Matroids & Minor Contraction Closure** (`IsPaving`,
    `isPaving_iff_indep_of_isBase`, `IsPaving.contract_singleton_restrict`): a matroid `M` is paving
@@ -47,12 +48,11 @@ formalized square corollary recovering the single-matroid Geelen–Humphries the
    `multi_paving_rank3_circulant`): combines `d = 2` daisy-chaining, a 2-SAT transition walk across
    rows `2, …, n`, and a direct 1-row twist on row `0` across all cyclic lengths `m = n + 1 ≥ 1` and
    `m` paving matroids `M_0, …, M_{m-1}`.
-4. **All-Rank Inductive Contraction & Single-Matroid Corollaries**
-   (`multi_paving_circulant_band_rota`, `paving_disjoint_circulant_band_rota`,
-   `paving_disjoint_rotas_basis`): in the inductive step from rank `r + 1` to rank `r`, applies
-   `paving_cyclic_daisy_chain` at shift `d = r` and contracts each window's `d = r` daisy-chain
-   element to reduce to rank `r`, yielding prescribed circulant `r`-band decompositions across all
-   `r ≥ 3` and all `m = n + 1 ≥ 1`.
+4. **All-Rank Inductive Contraction & Single-Matroid All-Rank Specialization**
+   (`multi_paving_circulant_band_rota`, `paving_disjoint_circulant_band_rota`): in the inductive
+   step from rank `r + 1` to rank `r`, applies `paving_cyclic_daisy_chain` at shift `d = r` and
+   contracts each window's `d = r` daisy-chain element to reduce to rank `r`, yielding prescribed
+   circulant `r`-band decompositions across all `r ≥ 3` and all `m = n + 1 ≥ 1`.
 -/
 
 set_option autoImplicit false
@@ -1640,55 +1640,5 @@ theorem paving_disjoint_circulant_band_rota {α : Type*} {M : Matroid α} (hP : 
   · exact circulant_rank_le3_rectangular_rota M hr1 hr3 n A hA
   · exact multi_paving_circulant_band_rota (by omega) n A (fun _ => M) hA (fun _ => hP)
       (fun _ l => (hA l).2.subset_ground) hDisj
-
-/-- **Rota's Basis Theorem for Disjoint Bases of Paving Matroids**
-(formalized corollary of `paving_disjoint_circulant_band_rota` at `m = r`, recovering the
-single-matroid case of Geelen & Humphries, *SIAM J. Discrete Math.* 20 (2006), 1042–1045,
-Theorem 1.1):
-Every paving matroid `M : Matroid α`, every rank `r`, and every `r` pairwise disjoint `r`-element
-bases `B : Fin r → Fin r → α` of `M` admit row permutations `σ : Fin r → Equiv.Perm (Fin r)`
-partitioning the `r²` elements into `r` transversal bases `i ↦ B i (σ i c)` of `M`. -/
-theorem paving_disjoint_rotas_basis {α : Type*} {M : Matroid α} (hP : IsPaving M)
-    (r : ℕ) (B : Fin r → Fin r → α)
-    (hB : ∀ i : Fin r, Function.Injective (B i) ∧ M.IsBase (Set.range (B i)))
-    (hDisj : Pairwise fun i₁ i₂ => Disjoint (Set.range (B i₁)) (Set.range (B i₂))) :
-    ∃ σ : Fin r → Equiv.Perm (Fin r),
-      ∀ c : Fin r,
-        Function.Injective (fun i : Fin r => B i (σ i c)) ∧
-        M.IsBase (Set.range (fun i : Fin r => B i (σ i c))) := by
-  cases r with
-  | zero =>
-    exact ⟨fun i => Fin.elim0 i, fun c => Fin.elim0 c⟩
-  | succ n =>
-    obtain ⟨π, hπ⟩ :=
-      paving_disjoint_circulant_band_rota hP (Nat.succ_pos n) n B hB hDisj
-    let σ : Fin (n + 1) → Equiv.Perm (Fin (n + 1)) := fun i => (cycDiffEquiv i).trans (π i)
-    refine ⟨σ, fun c => ?_⟩
-    let win : Fin (n + 1) → α := fun s => B (cycSub c s.1) (π (cycSub c s.1) s)
-    have hwin_eq : ∀ s : Fin (n + 1),
-        win s = B (cycSub c s.1) (σ (cycSub c s.1) c) := by
-      intro s
-      dsimp only [win, σ, Equiv.trans_apply]
-      rw [cycDiffEquiv_cycSub c s]
-    have hrange_eq :
-        Set.range (fun i : Fin (n + 1) => B i (σ i c)) = Set.range win := by
-      ext z
-      simp only [Set.mem_range]
-      constructor
-      · rintro ⟨i, rfl⟩
-        refine ⟨cycDiffEquiv i c, ?_⟩
-        rw [hwin_eq (cycDiffEquiv i c), cycSub_of_cycDiffEquiv i c]
-      · rintro ⟨s, rfl⟩
-        rw [hwin_eq s]
-        exact ⟨cycSub c s.1, rfl⟩
-    refine ⟨?_, hrange_eq ▸ (hπ c).2⟩
-    intro i₁ i₂ heq
-    have hw₁ : win (cycDiffEquiv i₁ c) = B i₁ (σ i₁ c) := by
-      rw [hwin_eq (cycDiffEquiv i₁ c), cycSub_of_cycDiffEquiv i₁ c]
-    have hw₂ : win (cycDiffEquiv i₂ c) = B i₂ (σ i₂ c) := by
-      rw [hwin_eq (cycDiffEquiv i₂ c), cycSub_of_cycDiffEquiv i₂ c]
-    have hd_eq : cycDiffEquiv i₁ c = cycDiffEquiv i₂ c :=
-      (hπ c).1 (hw₁.trans (heq.trans hw₂.symm))
-    rw [← cycSub_of_cycDiffEquiv i₁ c, hd_eq, cycSub_of_cycDiffEquiv i₂ c]
 
 end TruthMines.RotasBasisConjecture
