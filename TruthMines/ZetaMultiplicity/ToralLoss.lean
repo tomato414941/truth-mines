@@ -33,6 +33,25 @@ private theorem loss {t h k n m a l : ℤ} (ha : 0 ≤ a) (hh : 0 ≤ h) (hn : 0
   have hl' : m ≤ h*n + k*a := hb.trans (add_le_add_left (mul_le_mul_of_nonneg_left hl hh) _)
   linear_combination t * hl' + h*n * he
 
+theorem pointwise_loss {t h k n : ℕ} {m a : ℤ} {l : ℂ → ℤ} {s : ℂ}
+    (hk : 1 ≤ k) (ht : h * n < t) (ha : 0 ≤ a)
+    (hd : (t : ℤ) ∣ m - a) (hb : m ≤ (h : ℤ)*l s + (k : ℤ)*a) :
+    ((t - h*n : ℕ) : ℤ) * m - ((k*t - h*n : ℕ) : ℤ) * a ≤
+      ((t - h*n : ℕ) : ℤ) * h * large (n+1) l s := by
+  have ht' := ht.le.trans (le_mul_of_one_le_left (Nat.zero_le _) hk)
+  rw [Int.natCast_sub ht.le, Int.natCast_sub ht', Int.natCast_mul, Int.natCast_mul]
+  have hn := Int.natCast_nonneg n
+  have hh := Int.natCast_nonneg (h)
+  have hk' : (1 : ℤ) ≤ k := by exact_mod_cast hk
+  have ht'' : (h : ℤ) * n < t := by exact_mod_cast ht
+  unfold large
+  split
+  · have h₁ := mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr ht''.le)
+    have h₂ := mul_nonneg (mul_nonneg (sub_nonneg.mpr hk') (mul_nonneg hh hn)) ha
+    linear_combination h₁ + h₂
+  · rw [mul_zero, sub_nonpos]
+    exact loss ha hh hn hk' ht'' hd hb (by omega)
+
 variable {F : Type} [Field F] [Fintype F] {H : Subgroup PSL(2,F)} {k n : ℕ}
 
 theorem ToralPieces.pointwise (h : ToralPieces H k) (hk : 1 ≤ k)
@@ -43,21 +62,8 @@ theorem ToralPieces.pointwise (h : ToralPieces H k) (hk : 1 ≤ k)
       ((k * Nat.card (T F) - Nat.card H * n : ℕ) : ℤ) * multiplicity (subfield ρ (U F)) s ≤
       ((Nat.card (T F) - Nat.card H * n : ℕ) : ℤ) * Nat.card H *
         large (n+1) (multiplicity (subfield ρ H)) s := by
-  have ht' := ht.le.trans (le_mul_of_one_le_left (Nat.zero_le _) hk)
-  rw [Int.natCast_sub ht.le, Int.natCast_sub ht', Int.natCast_mul, Int.natCast_mul]
   obtain ⟨hd, hb⟩ := h.orders ρ hρ s
-  have ha := multiplicity_nonneg (subfield ρ (U F)) s
-  have hn := Int.natCast_nonneg n
-  have hh := Int.natCast_nonneg (Nat.card H)
-  have hk' : (1 : ℤ) ≤ k := by exact_mod_cast hk
-  have ht'' : (Nat.card H : ℤ) * n < Nat.card (T F) := by exact_mod_cast ht
-  unfold large
-  split
-  · have h₁ := mul_le_mul_of_nonneg_left hb (sub_nonneg.mpr ht''.le)
-    have h₂ := mul_nonneg (mul_nonneg (sub_nonneg.mpr hk') (mul_nonneg hh hn)) ha
-    linear_combination h₁ + h₂
-  · rw [mul_zero, sub_nonpos]
-    exact loss ha hh hn hk' ht'' hd hb (by omega)
+  exact pointwise_loss hk ht (multiplicity_nonneg _ _) hd hb
 
 theorem ToralPieces.repeated [TopologicalSpace PSL(2,F)] [DiscreteTopology PSL(2,F)]
     (h : ToralPieces H k) (hk : 1 ≤ k) (ht : Nat.card H * n < Nat.card (T F))

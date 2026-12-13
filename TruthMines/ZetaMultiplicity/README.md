@@ -234,6 +234,55 @@ For an overgroup of $H$ there are two possibilities.
   to show that the only possible orders are 12, 24 and 60.
   The congruences exclude the last two by Lagrange's theorem.
 
+## Doubling the threshold
+
+For $q\equiv1\pmod4$ let $C$ be the index-two subgroup of $T$, and
+let $V,W$ be the corresponding and full dihedral subgroups.
+All the reflections in both groups belong to a single conjugacy class.
+[TorusParity.lean](TorusParity.lean) cancels their contributions to give
+
+$$
+ 2P_V+P_T=2P_W+P_C.
+$$
+
+Put $e=m_{UC}-m_{UT}$. This is nonnegative because the two affine
+fixed fields form a quadratic extension. Combining the last identity
+with the two affine identities for $C$ and $T$ gives
+
+$$
+ m-a-te=2t(m_V-m_W-e).
+$$
+
+Thus the previous argument works with $m'=m-te$ and the doubled
+modulus $2t=q-1$. The sum of $te$ costs only $1/q$ of the total mass
+asymptotically. With $d=2t-hn>0$ and $b=2kt-hn$ the lower proportion
+in $M^H$ at order $n+1$ is now at least $1-(b+d)/(dq)$.
+[Counting.lean](Counting.lean) records main terms for signed sums
+of zero counts, and [RefinedDensity.lean](RefinedDensity.lean)
+proves the bound.
+
+* With $H=1$, $k=1$ and $n=q-2$, [OddRegular.lean](OddRegular.lean)
+  gives a lower proportion of $1-2/q$ at order $q-1$ in the top field.
+* For every $q\equiv1\pmod{12}$ the tetrahedral construction applies.
+  The two bounds in [TetrahedralRefined.lean](TetrahedralRefined.lean)
+  are
+  $$
+  \begin{aligned}
+  \liminf_{X\to\infty}
+  \frac{N_{L,\ge \lfloor q/12\rfloor}(X)}{N_L(X)}
+    &\ge \frac{q-3}{2q},\\
+  \liminf_{X\to\infty}
+  \frac{N_{L,\ge \lfloor q/24\rfloor+1}(X)}{N_L(X)}
+    &\ge 1-\frac{14}{q}.
+  \end{aligned}
+  $$
+  For instance $q=157$ gives $77/157$ at order thirteen and $143/157$
+  at order seven in a primitive non-Galois extension.
+  [RefinedConstituent.lean](RefinedConstituent.lean) also proves
+  that an irreducible occurs at least $\lfloor q/12\rfloor$ times
+  in $P_H$. Here $e$ is a difference of dimensions of invariant
+  spaces and the same proof works with degrees in place of counts.
+
 ## Distinct zeros at the mean spacing
 
 [Abundance.lean](Abundance.lean) gives a way to turn a positive lower
