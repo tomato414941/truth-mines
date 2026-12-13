@@ -53,10 +53,10 @@ theorem groupDet_prod_zmod_eq_prod_fourier {K : Type*} [Field K] [CharZero K]
   have hcard : (Fintype.card (ZMod N × ZMod M) : K) ≠ 0 := by
     rw [Fintype.card_prod, ZMod.card, ZMod.card]
     exact Nat.cast_ne_zero.mpr (mul_ne_zero (NeZero.ne N) (NeZero.ne M))
-  have hdet := P.det_groupConvMatrix_eq_prod_fourier hcard (fun g => (v g : K))
+  have hdet := P.det_circulant_eq_prod_fourier hcard (fun g => (v g : K))
   have hmap : ((groupDet v : ℤ) : K) =
-      (TruthMines.Core.groupConvMatrix (fun g => (v g : K))).det := by
-    change (Int.castRingHom K) (TruthMines.Core.groupConvMatrix v).det = _
+      (Matrix.circulant (fun g => (v g : K))).det := by
+    change (Int.castRingHom K) (Matrix.circulant v).det = _
     rw [RingHom.map_det]
     rfl
   rw [hmap, hdet]

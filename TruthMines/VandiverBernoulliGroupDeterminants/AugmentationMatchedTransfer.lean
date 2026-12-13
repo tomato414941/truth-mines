@@ -39,8 +39,8 @@ open Finset Matrix Polynomial
 /-! ## Integer group matrices, group determinants, and `AddEquiv` invariance -/
 
 /-- The `|G| × |G|` integer group matrix `M_G(v)_{g, h} = v(g - h)` of `v : G → ℤ`. -/
-abbrev groupMatrix {G : Type*} [AddGroup G] (v : G → ℤ) : Matrix G G ℤ :=
-  TruthMines.Core.groupConvMatrix v
+def groupMatrix {G : Type*} [AddGroup G] (v : G → ℤ) : Matrix G G ℤ :=
+  fun g h => v (g - h)
 
 /-- The integer group determinant `Θ_G(v) = det(v(g - h))_{g, h ∈ G}`. -/
 def groupDet {G : Type*} [AddGroup G] [Fintype G] [DecidableEq G] (v : G → ℤ) : ℤ :=
@@ -58,12 +58,12 @@ determinant. -/
 theorem groupDet_comp_addEquiv {G H : Type*} [AddGroup G] [Fintype G] [DecidableEq G]
     [AddGroup H] [Fintype H] [DecidableEq H] (e : G ≃+ H) (v : H → ℤ) :
     groupDet (v ∘ e) = groupDet v :=
-  TruthMines.Core.det_groupConvMatrix_comp_addEquiv e v
+  TruthMines.Core.det_circulant_comp_addEquiv e v
 
 /-- Every row of `groupMatrix v` has sum `∑ x : G, v x`. -/
 theorem groupMatrix_row_sum {G : Type*} [AddGroup G] [Fintype G] (v : G → ℤ) (g : G) :
     ∑ h : G, groupMatrix v g h = ∑ x : G, v x :=
-  TruthMines.Core.groupConvMatrix_row_sum v g
+  TruthMines.Core.circulant_row_sum v g
 
 /-! ## Rank-1 constant-shift determinant identity for constant-row-sum matrices -/
 
@@ -313,7 +313,7 @@ private theorem groupDet_transferVec_eq_over_field {K : Type*} [Field K] [CharZe
   have hB0 : (B 0).det = (k : K) * (p : K) * ((groupDet v₁ : ℤ) : K) := by
     have hB0_mat : B 0 = Matrix.of (fun g h => M₁_K g h + ((p : K) * (k : K) - 1)) := by
       ext g h
-      dsimp only [B, M₁_K, groupMatrix, TruthMines.Core.groupConvMatrix, Matrix.map_apply, Matrix.of_apply]
+      dsimp only [B, M₁_K, groupMatrix, Matrix.map_apply, Matrix.of_apply]
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (0 : ZMod p)),
         ← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨h01.symm, Finset.mem_univ (1 : ZMod p)⟩)]
       have hrest : ∑ d ∈ (Finset.univ.erase (0 : ZMod p)).erase (1 : ZMod p),

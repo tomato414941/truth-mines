@@ -6,6 +6,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Circulant
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.NumberTheory.Cyclotomic.Basic
 public import Mathlib.Tactic.Abel
@@ -15,11 +16,12 @@ public import Mathlib.Tactic.Ring
 # Finite Abelian Group Fourier Diagonalization and Rank-1 Shift Determinant Identities
 
 Reusable pure-kernel foundations for finite abelian group determinants and character-theoretic
-Fourier diagonalization over arbitrary commutative rings:
+Fourier diagonalization over arbitrary commutative rings, built directly on Mathlib's
+`Matrix.circulant`:
 
-* `groupConvMatrix`, `groupConvMatrix_row_sum`, `det_groupConvMatrix_comp_addEquiv`: group
-  matrices `M_G(v)_{g, h} = v (g - h)` on any finite `AddGroup G` over any `CommRing R` and
-  `AddEquiv` determinant invariance,
+* `circulant_row_sum`, `det_circulant_comp_addEquiv`: row sums and `AddEquiv` determinant
+  invariance for group circulant matrices `(Matrix.circulant v)_{g, h} = v (g - h)` on any finite
+  `AddGroup G` over any `CommRing R`,
 * `mul_det_add_const_of_row_sum` & `det_add_const_of_row_sum_eq_card`: universal rank-1
   constant-shift determinant identity `s * det(M + c • J) = (s + |G| * c) * det M` for any matrix
   with constant row sum `s`,
@@ -28,8 +30,8 @@ Fourier diagonalization over arbitrary commutative rings:
   product `∏_{j=1}^{N-1} (1 - ω^j) = N`, and 1D character orthogonality,
 * `OrthogonalCharacterPairing G R`: abstract orthogonal character pairing closed under cyclic
   primitive roots (`ofZModPrimitiveRoot`) and binary products (`prod`), yielding the
-  **fraction-free Dedekind–Frobenius determinant formulas** `det_groupConvMatrix_eq_prod_fourier`
-  (over domains) and `det_groupConvMatrix_eq_of_retraction` (over arbitrary commutative rings with
+  **fraction-free Dedekind–Frobenius determinant formulas** `det_circulant_eq_prod_fourier`
+  (over domains) and `det_circulant_eq_of_retraction` (over arbitrary commutative rings with
   an integer retraction).
 -/
 
@@ -40,34 +42,25 @@ namespace TruthMines.Core
 open scoped BigOperators
 open Finset Matrix Polynomial
 
-/-! ## Group Matrices and `AddEquiv` Determinant Invariance -/
+/-! ## Group Circulant Matrices (`Matrix.circulant`) and `AddEquiv` Determinant Invariance -/
 
-/-- The `|G| × |G|` group matrix `M_G(v)_{g, h} = v (g - h)`. -/
-def groupConvMatrix {G R : Type*} [AddGroup G] (v : G → R) : Matrix G G R :=
-  Matrix.of fun g h => v (g - h)
-
-@[simp]
-theorem groupConvMatrix_apply {G R : Type*} [AddGroup G] (v : G → R) (g h : G) :
-    groupConvMatrix v g h = v (g - h) := rfl
-
-theorem groupConvMatrix_row_sum {G R : Type*} [AddGroup G] [Fintype G] [CommRing R]
+theorem circulant_row_sum {G R : Type*} [AddGroup G] [Fintype G] [AddCommMonoid R]
     (v : G → R) (g : G) :
-    ∑ h : G, groupConvMatrix v g h = ∑ x : G, v x := by
-  unfold groupConvMatrix
-  refine Fintype.sum_equiv (Equiv.subLeft g) (fun h => v (g - h)) v (fun _ => rfl)
+    ∑ h : G, Matrix.circulant v g h = ∑ x : G, v x :=
+  Fintype.sum_equiv (Equiv.subLeft g) (fun h => v (g - h)) v (fun _ => rfl)
 
-private theorem groupConvMatrix_reindex_addEquiv {G H R : Type*} [AddGroup G] [AddGroup H]
+private theorem circulant_reindex_addEquiv {G H R : Type*} [AddGroup G] [AddGroup H]
     (e : G ≃+ H) (v : H → R) :
-    groupConvMatrix (v ∘ e) = Matrix.reindex e.toEquiv.symm e.toEquiv.symm (groupConvMatrix v) := by
+    Matrix.circulant (v ∘ e) = Matrix.reindex e.toEquiv.symm e.toEquiv.symm (Matrix.circulant v) := by
   ext g h
-  simp [groupConvMatrix, Function.comp_apply, map_sub]
+  simp [Matrix.circulant_apply, Function.comp_apply, map_sub]
 
-theorem det_groupConvMatrix_comp_addEquiv {G H R : Type*}
+theorem det_circulant_comp_addEquiv {G H R : Type*}
     [AddGroup G] [Fintype G] [DecidableEq G]
     [AddGroup H] [Fintype H] [DecidableEq H] [CommRing R]
     (e : G ≃+ H) (v : H → R) :
-    (groupConvMatrix (v ∘ e)).det = (groupConvMatrix v).det := by
-  rw [groupConvMatrix_reindex_addEquiv, Matrix.det_reindex_self]
+    (Matrix.circulant (v ∘ e)).det = (Matrix.circulant v).det := by
+  rw [circulant_reindex_addEquiv, Matrix.det_reindex_self]
 
 /-! ## Rank-1 Constant-Shift Determinant Identity for Constant-Row-Sum Matrices -/
 
@@ -144,206 +137,93 @@ theorem mul_det_add_const_of_row_sum {G R : Type*} [Zero G] [Fintype G] [Decidab
           · have hsub : g = h := Subtype.ext hgh
             subst hsub; simp [Q, e, zeroComplEquiv, g.2]
           · have hsub : g ≠ h := fun heq => hgh (congrArg Subtype.val heq)
-            simp [Q, e, zeroComplEquiv, g.2, h.2, Ne.symm hgh, Matrix.one_apply_ne hsub]
+            have hhg : h.1 ≠ g.1 := Ne.symm hgh
+            simp [Q, e, zeroComplEquiv, g.2, h.2, hhg, Matrix.one_apply_ne hsub]
     rw [hblk, Matrix.det_fromBlocks_zero₁₂, Matrix.det_one, Matrix.det_one, mul_one]
-  let A : Matrix G G R := Matrix.of fun g h => M g h + c
-  have hrowA : ∀ g : G, ∑ h : G, A g h = s + (Fintype.card G : R) * c := by
-    intro g
-    simp only [A, Matrix.of_apply, Finset.sum_add_distrib, hrow g, Finset.sum_const,
-      Finset.card_univ, nsmul_eq_mul]
-  let B : Matrix G G R := Q * M * P
-  let C : Matrix G G R := Q * A * P
-  have hB_eq : ∀ i j : G, B i j =
-      if j = 0 then (if i = 0 then s else 0)
-      else (if i = 0 then M 0 j else M i j - M 0 j) := by
-    intro i j
-    have hMP (x : G) : (M * P) x j = if j = 0 then s else M x j := by
-      rw [Matrix.mul_apply]
-      by_cases hj : j = 0
-      · subst hj
-        have : ∀ h : G, M x h * P h 0 = M x h := fun h => by simp [P]
-        simp_rw [this]
-        simpa using hrow x
-      · have : ∀ h : G, M x h * P h j = (if h = j then M x j else 0) := by
-          intro h
-          by_cases hhj : h = j
-          · subst hhj; simp [P, hj]
-          · simp [P, hj, hhj]
-        simp_rw [this]
-        simp [hj]
-    dsimp only [B]
-    rw [Matrix.mul_assoc, Matrix.mul_apply]
-    simp_rw [hMP]
-    by_cases hi : i = 0
-    · subst hi
-      have : ∀ x : G, Q 0 x * (if j = 0 then s else M x j) =
-          (if x = 0 then (if j = 0 then s else M 0 j) else 0) := by
-        intro x
-        by_cases hx : x = 0
-        · subst hx; simp [Q]
-        · simp [Q, hx]
-      simp_rw [this]
-      simp
-    · have : ∀ x : G, Q i x * (if j = 0 then s else M x j) =
-          (if x = i then (if j = 0 then s else M i j)
-           else if x = 0 then -(if j = 0 then s else M 0 j) else 0) := by
-        intro x
-        by_cases hxi : x = i
-        · subst hxi; simp [Q, hi]
-        · by_cases hx0 : x = 0
-          · subst hx0; simp [Q, hi, Ne.symm hi]; split_ifs <;> ring
-          · simp [Q, hi, hxi, hx0]
-      simp_rw [this]
-      have sum_split :
-          (∑ x : G, (if x = i then (if j = 0 then s else M i j)
-            else if x = 0 then -(if j = 0 then s else M 0 j) else 0)) =
-            (if j = 0 then s else M i j) + -(if j = 0 then s else M 0 j) := by
-        rw [← Finset.add_sum_erase (Finset.univ) (fun x : G =>
-            if x = i then (if j = 0 then s else M i j)
-            else if x = 0 then -(if j = 0 then s else M 0 j) else 0) (Finset.mem_univ i)]
-        have hi0 : (i : G) ≠ 0 := hi
-        simp only [↓reduceIte]
-        have herase :
-            (∑ x ∈ Finset.univ.erase i,
-              if x = i then (if j = 0 then s else M i j)
-              else if x = 0 then -(if j = 0 then s else M 0 j) else 0) =
-              -(if j = 0 then s else M 0 j) := by
-          rw [Finset.sum_eq_single 0]
-          · have h0i : (0 : G) ≠ i := Ne.symm hi0
-            simp [h0i]
-          · intro x hx hx0
-            have hxi : x ≠ i := (Finset.mem_erase.mp hx).1
-            simp [hxi, hx0]
-          · intro h0mem
-            exfalso
-            exact h0mem (Finset.mem_erase.mpr ⟨Ne.symm hi0, Finset.mem_univ 0⟩)
-        rw [herase]
-      rw [sum_split]
-      by_cases hj : j = 0
-      · subst hj; simp [hi]
-      · simp [hi, hj, sub_eq_add_neg]
-  have hC_eq : ∀ i j : G, C i j =
-      if j = 0 then (if i = 0 then s + (Fintype.card G : R) * c else 0)
-      else (if i = 0 then M 0 j + c else M i j - M 0 j) := by
-    intro i j
-    have hAP (x : G) : (A * P) x j = if j = 0 then s + (Fintype.card G : R) * c else A x j := by
-      rw [Matrix.mul_apply]
-      by_cases hj : j = 0
-      · subst hj
-        have : ∀ h : G, A x h * P h 0 = A x h := fun h => by simp [P]
-        simp_rw [this]
-        simpa using hrowA x
-      · have : ∀ h : G, A x h * P h j = (if h = j then A x j else 0) := by
-          intro h
-          by_cases hhj : h = j
-          · subst hhj; simp [P, hj]
-          · simp [P, hj, hhj]
-        simp_rw [this]
-        simp [hj]
-    dsimp only [C]
-    rw [Matrix.mul_assoc, Matrix.mul_apply]
-    simp_rw [hAP]
-    by_cases hi : i = 0
-    · subst hi
-      have : ∀ x : G, Q 0 x *
-          (if j = 0 then s + (Fintype.card G : R) * c else A x j) =
-          (if x = 0 then (if j = 0 then s + (Fintype.card G : R) * c else A 0 j) else 0) := by
-        intro x
-        by_cases hx : x = 0
-        · subst hx; simp [Q]
-        · simp [Q, hx]
-      simp_rw [this]
-      simp [A]
-    · have : ∀ x : G, Q i x *
-          (if j = 0 then s + (Fintype.card G : R) * c else A x j) =
-          (if x = i then (if j = 0 then s + (Fintype.card G : R) * c else A i j)
-           else if x = 0 then -(if j = 0 then s + (Fintype.card G : R) * c else A 0 j) else 0) := by
-        intro x
-        by_cases hxi : x = i
-        · subst hxi; simp [Q, hi]
-        · by_cases hx0 : x = 0
-          · subst hx0; simp [Q, hi, Ne.symm hi]; split_ifs <;> ring
-          · simp [Q, hi, hxi, hx0]
-      simp_rw [this]
-      have sum_split :
-          (∑ x : G, (if x = i then (if j = 0 then s + (Fintype.card G : R) * c else A i j)
-            else if x = 0 then -(if j = 0 then s + (Fintype.card G : R) * c else A 0 j) else 0)) =
-            (if j = 0 then s + (Fintype.card G : R) * c else A i j) +
-              -(if j = 0 then s + (Fintype.card G : R) * c else A 0 j) := by
-        rw [← Finset.add_sum_erase (Finset.univ) (fun x : G =>
-            if x = i then (if j = 0 then s + (Fintype.card G : R) * c else A i j)
-            else if x = 0 then -(if j = 0 then s + (Fintype.card G : R) * c else A 0 j) else 0)
-            (Finset.mem_univ i)]
-        have hi0 : (i : G) ≠ 0 := hi
-        simp only [↓reduceIte]
-        have herase :
-            (∑ x ∈ Finset.univ.erase i,
-              if x = i then (if j = 0 then s + (Fintype.card G : R) * c else A i j)
-              else if x = 0 then -(if j = 0 then s + (Fintype.card G : R) * c else A 0 j) else 0) =
-              -(if j = 0 then s + (Fintype.card G : R) * c else A 0 j) := by
-          rw [Finset.sum_eq_single 0]
-          · have h0i : (0 : G) ≠ i := Ne.symm hi0
-            simp [h0i]
-          · intro x hx hx0
-            have hxi : x ≠ i := (Finset.mem_erase.mp hx).1
-            simp [hxi, hx0]
-          · intro h0mem
-            exfalso
-            exact h0mem (Finset.mem_erase.mpr ⟨Ne.symm hi0, Finset.mem_univ 0⟩)
-        rw [herase]
-      rw [sum_split]
-      by_cases hj : j = 0
-      · subst hj; simp [hi]
-      · simp [hi, hj, A, sub_eq_add_neg]
-  let D : Matrix {g : G // g ≠ 0} {g : G // g ≠ 0} R :=
+  let Ac : R → Matrix G G R := fun b => Matrix.of fun g h => M g h + b
+  have hAc_row : ∀ (b : R) (g : G), ∑ h : G, Ac b g h = s + (Fintype.card G : R) * b := by
+    intro b g
+    simp [Ac, Finset.sum_add_distrib, hrow g]
+  have hAcP : ∀ (b : R) (g h : G),
+      (Ac b * P) g h = if h = 0 then s + (Fintype.card G : R) * b else M g h + b := by
+    intro b g h
+    rw [Matrix.mul_apply]
+    by_cases hh : h = 0
+    · subst hh
+      simp [P, hAc_row b g]
+    · simp only [hh, ↓reduceIte, P, Matrix.of_apply]
+      rw [Finset.sum_eq_single h]
+      · simp [Ac]
+      · intro x _ hxh; simp [hxh]
+      · intro hmem; exact False.elim (hmem (Finset.mem_univ h))
+  have hQAcP : ∀ (b : R) (g h : G),
+      (Q * (Ac b * P)) g h =
+        if g = 0 then (if h = 0 then s + (Fintype.card G : R) * b else M 0 h + b)
+        else (if h = 0 then 0 else M g h - M 0 h) := by
+    intro b g h
+    rw [Matrix.mul_apply]
+    by_cases hg : g = 0
+    · subst hg
+      rw [Finset.sum_eq_single 0]
+      · simp [Q, hAcP b 0 h]
+      · intro x _ hx0; simp [Q, hx0]
+      · intro hmem; exact False.elim (hmem (Finset.mem_univ 0))
+    · simp only [hg, ↓reduceIte]
+      have hsp1 := Finset.add_sum_erase (Finset.univ : Finset G)
+        (fun x => Q g x * (Ac b * P) x h) (Finset.mem_univ (0 : G))
+      have hsp2 := Finset.add_sum_erase ((Finset.univ : Finset G).erase 0)
+        (fun x => Q g x * (Ac b * P) x h) (Finset.mem_erase.mpr ⟨hg, Finset.mem_univ g⟩)
+      have hsplit : ∑ x : G, Q g x * (Ac b * P) x h =
+          Q g 0 * (Ac b * P) 0 h + Q g g * (Ac b * P) g h +
+            ∑ x ∈ (Finset.univ.erase 0).erase g, Q g x * (Ac b * P) x h := by
+        rw [← hsp1, ← hsp2, add_assoc]
+      rw [hsplit]
+      have hrest : ∑ x ∈ (Finset.univ.erase 0).erase g, Q g x * (Ac b * P) x h = 0 := by
+        refine Finset.sum_eq_zero fun x hx => ?_
+        have hxg : x ≠ g := (Finset.mem_erase.mp hx).1
+        have hx0 : x ≠ 0 := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
+        simp [Q, hg, hxg, hx0]
+      rw [hrest, add_zero]
+      have hQ0 : Q g 0 = -1 := by
+        have h0g : (0 : G) ≠ g := Ne.symm hg
+        simp [Q, hg, h0g]
+      have hQg : Q g g = 1 := by simp [Q, hg]
+      rw [hQ0, hQg, hAcP b 0 h, hAcP b g h]
+      by_cases hh : h = 0
+      · simp [hh]
+      · simp [hh]; ring
+  let Dsub : Matrix {g : G // g ≠ 0} {g : G // g ≠ 0} R :=
     Matrix.of fun g h => M g.1 h.1 - M 0 h.1
-  have hB_det : B.det = s * D.det := by
-    rw [← Matrix.det_reindex_self e.symm B]
-    have hblk : Matrix.reindex e.symm e.symm B =
-        Matrix.fromBlocks (Matrix.of fun (_ _ : Unit) => s)
-          (Matrix.of fun (_ : Unit) (h : {g : G // g ≠ 0}) => M 0 h.1)
-          (0 : Matrix {g : G // g ≠ 0} Unit R) D := by
+  have hdet_formula : ∀ b : R, (Ac b).det = (s + (Fintype.card G : R) * b) * Dsub.det := by
+    intro b
+    have hmul : (Q * (Ac b * P)).det = (Ac b).det := by
+      rw [Matrix.det_mul, Matrix.det_mul, hQ_det, hP_det, one_mul, mul_one]
+    rw [← hmul, ← Matrix.det_reindex_self e.symm (Q * (Ac b * P))]
+    have hblk : Matrix.reindex e.symm e.symm (Q * (Ac b * P)) =
+        Matrix.fromBlocks
+          (Matrix.of fun (_ _ : Unit) => s + (Fintype.card G : R) * b)
+          (Matrix.of fun (_ : Unit) (h : {g : G // g ≠ 0}) => M 0 h.1 + b)
+          (0 : Matrix {g : G // g ≠ 0} Unit R)
+          Dsub := by
       ext i j
       cases i with
       | inl u =>
         cases u; cases j with
-        | inl v => cases v; simp [e, zeroComplEquiv, hB_eq 0 0]
-        | inr h => simp [e, zeroComplEquiv, hB_eq 0 h.1, h.2]
+        | inl v => cases v; simp [e, zeroComplEquiv, hQAcP b 0 0]
+        | inr h => simp [e, zeroComplEquiv, hQAcP b 0 h.1, h.2]
       | inr g =>
         cases j with
-        | inl v => cases v; simp [e, zeroComplEquiv, hB_eq g.1 0, g.2]
-        | inr h => simp [e, zeroComplEquiv, hB_eq g.1 h.1, g.2, h.2, D]
-    rw [hblk, Matrix.det_fromBlocks_zero₂₁]
-    simp [Matrix.det_unique]
-  have hC_det : C.det = (s + (Fintype.card G : R) * c) * D.det := by
-    rw [← Matrix.det_reindex_self e.symm C]
-    have hblk : Matrix.reindex e.symm e.symm C =
-        Matrix.fromBlocks (Matrix.of fun (_ _ : Unit) => s + (Fintype.card G : R) * c)
-          (Matrix.of fun (_ : Unit) (h : {g : G // g ≠ 0}) => M 0 h.1 + c)
-          (0 : Matrix {g : G // g ≠ 0} Unit R) D := by
-      ext i j
-      cases i with
-      | inl u =>
-        cases u; cases j with
-        | inl v => cases v; simp [e, zeroComplEquiv, hC_eq 0 0]
-        | inr h => simp [e, zeroComplEquiv, hC_eq 0 h.1, h.2]
-      | inr g =>
-        cases j with
-        | inl v => cases v; simp [e, zeroComplEquiv, hC_eq g.1 0, g.2]
-        | inr h => simp [e, zeroComplEquiv, hC_eq g.1 h.1, g.2, h.2, D]
-    rw [hblk, Matrix.det_fromBlocks_zero₂₁]
-    simp [Matrix.det_unique]
-  have hB_eq_M : B.det = M.det := by
-    dsimp [B]
-    rw [Matrix.det_mul, Matrix.det_mul, hQ_det, hP_det, one_mul, mul_one]
-  have hC_eq_A : C.det = A.det := by
-    dsimp [C]
-    rw [Matrix.det_mul, Matrix.det_mul, hQ_det, hP_det, one_mul, mul_one]
-  calc
-    s * A.det = s * C.det := by rw [hC_eq_A]
-    _ = s * ((s + (Fintype.card G : R) * c) * D.det) := by rw [hC_det]
-    _ = (s + (Fintype.card G : R) * c) * (s * D.det) := by ring
-    _ = (s + (Fintype.card G : R) * c) * M.det := by rw [← hB_det, hB_eq_M]
+        | inl v => cases v; simp [e, zeroComplEquiv, hQAcP b g.1 0, g.2]
+        | inr h => simp [e, zeroComplEquiv, Dsub, hQAcP b g.1 h.1, g.2, h.2]
+    rw [hblk, Matrix.det_fromBlocks_zero₂₁, Matrix.det_unique]
+    rfl
+  have h0 : Ac 0 = M := by ext g h; simp [Ac]
+  have hdet_M : M.det = s * Dsub.det := by
+    have h := hdet_formula 0
+    rw [h0, mul_zero, add_zero] at h
+    exact h
+  rw [show (Matrix.of fun g h : G => M g h + c) = Ac c from rfl, hdet_formula c, hdet_M]
+  ring
 
 /-- When every row of `M : Matrix G G K` over an integral domain of characteristic zero sums to
 `|G|`, shifting every entry by `c` scales the determinant by `1 + c`. -/
@@ -562,12 +442,12 @@ private theorem conjCharMatrix_mul_charMatrix :
   · subst h; simp
   · simp [h]
 
-private theorem groupConvMatrix_mul_charMatrix (v : G → R) :
-    groupConvMatrix v * P.charMatrix =
+private theorem circulant_mul_charMatrix (v : G → R) :
+    Matrix.circulant v * P.charMatrix =
       P.charMatrix * Matrix.diagonal (fun ψ => P.fourierEval v (-ψ)) := by
   ext g ψ
   rw [Matrix.mul_diagonal]
-  simp only [Matrix.mul_apply, groupConvMatrix_apply, charMatrix, Matrix.of_apply]
+  simp only [Matrix.mul_apply, Matrix.circulant_apply, charMatrix, Matrix.of_apply]
   have hsum : (∑ h : G, v (g - h) * P.chi h ψ) =
       ∑ u : G, v u * P.chi (g - u) ψ := by
     refine Fintype.sum_equiv (Equiv.subLeft g)
@@ -583,14 +463,14 @@ private theorem groupConvMatrix_mul_charMatrix (v : G → R) :
   simp_rw [hfactor, ← Finset.mul_sum]
   rfl
 
-private theorem conjCharMatrix_mul_groupConvMatrix_mul_charMatrix (v : G → R) :
-    P.conjCharMatrix * groupConvMatrix v * P.charMatrix =
+private theorem conjCharMatrix_mul_circulant_mul_charMatrix (v : G → R) :
+    P.conjCharMatrix * Matrix.circulant v * P.charMatrix =
       Matrix.diagonal (fun ψ => (Fintype.card G : R) * P.fourierEval v (-ψ)) := by
   calc
-    P.conjCharMatrix * groupConvMatrix v * P.charMatrix
-        = P.conjCharMatrix * (groupConvMatrix v * P.charMatrix) := Matrix.mul_assoc _ _ _
+    P.conjCharMatrix * Matrix.circulant v * P.charMatrix
+        = P.conjCharMatrix * (Matrix.circulant v * P.charMatrix) := Matrix.mul_assoc _ _ _
     _ = P.conjCharMatrix * (P.charMatrix * Matrix.diagonal (fun ψ => P.fourierEval v (-ψ))) := by
-        rw [P.groupConvMatrix_mul_charMatrix]
+        rw [P.circulant_mul_charMatrix]
     _ = (P.conjCharMatrix * P.charMatrix) * Matrix.diagonal (fun ψ => P.fourierEval v (-ψ)) :=
         (Matrix.mul_assoc _ _ _).symm
     _ = ((Fintype.card G : R) • (1 : Matrix G G R)) *
@@ -603,23 +483,23 @@ private theorem conjCharMatrix_mul_groupConvMatrix_mul_charMatrix (v : G → R) 
         · subst h; simp
         · simp [h, Matrix.diagonal]
 
-private theorem pow_card_mul_det_groupConvMatrix (v : G → R) :
-    (Fintype.card G : R) ^ Fintype.card G * (groupConvMatrix v).det =
+private theorem pow_card_mul_det_circulant (v : G → R) :
+    (Fintype.card G : R) ^ Fintype.card G * (Matrix.circulant v).det =
       (Fintype.card G : R) ^ Fintype.card G * ∏ ψ : G, P.fourierEval v ψ := by
-  have hFull := congrArg Matrix.det (P.conjCharMatrix_mul_groupConvMatrix_mul_charMatrix v)
+  have hFull := congrArg Matrix.det (P.conjCharMatrix_mul_circulant_mul_charMatrix v)
   have hdet_lhs :
-      (P.conjCharMatrix * groupConvMatrix v * P.charMatrix).det =
-        (Fintype.card G : R) ^ Fintype.card G * (groupConvMatrix v).det := by
+      (P.conjCharMatrix * Matrix.circulant v * P.charMatrix).det =
+        (Fintype.card G : R) ^ Fintype.card G * (Matrix.circulant v).det := by
     calc
-      (P.conjCharMatrix * groupConvMatrix v * P.charMatrix).det
-          = P.conjCharMatrix.det * (groupConvMatrix v).det * P.charMatrix.det := by
+      (P.conjCharMatrix * Matrix.circulant v * P.charMatrix).det
+          = P.conjCharMatrix.det * (Matrix.circulant v).det * P.charMatrix.det := by
             rw [Matrix.det_mul, Matrix.det_mul]
-      _ = (P.conjCharMatrix.det * P.charMatrix.det) * (groupConvMatrix v).det := by ring
-      _ = (P.conjCharMatrix * P.charMatrix).det * (groupConvMatrix v).det := by
+      _ = (P.conjCharMatrix.det * P.charMatrix.det) * (Matrix.circulant v).det := by ring
+      _ = (P.conjCharMatrix * P.charMatrix).det * (Matrix.circulant v).det := by
             rw [Matrix.det_mul]
-      _ = ((Fintype.card G : R) • (1 : Matrix G G R)).det * (groupConvMatrix v).det := by
+      _ = ((Fintype.card G : R) • (1 : Matrix G G R)).det * (Matrix.circulant v).det := by
             rw [P.conjCharMatrix_mul_charMatrix]
-      _ = (Fintype.card G : R) ^ Fintype.card G * (groupConvMatrix v).det := by
+      _ = (Fintype.card G : R) ^ Fintype.card G * (Matrix.circulant v).det := by
             rw [Matrix.det_smul, Fintype.card_eq_nat_card]
             simp
   have hdet_rhs :
@@ -630,31 +510,33 @@ private theorem pow_card_mul_det_groupConvMatrix (v : G → R) :
     exact Equiv.prod_comp (Equiv.neg G) (fun ψ => P.fourierEval v ψ)
   rw [← hdet_lhs, hFull, hdet_rhs]
 
-/-- Dedekind–Frobenius determinant formula over a domain `R` where `(|G| : R) ≠ 0`. -/
-theorem det_groupConvMatrix_eq_prod_fourier [NoZeroDivisors R]
+/-- Dedekind–Frobenius determinant formula for `Matrix.circulant v` over a domain `R` where
+`(|G| : R) ≠ 0`. -/
+theorem det_circulant_eq_prod_fourier [NoZeroDivisors R]
     (hcard : (Fintype.card G : R) ≠ 0) (v : G → R) :
-    (groupConvMatrix v).det = ∏ ψ : G, P.fourierEval v ψ := by
+    (Matrix.circulant v).det = ∏ ψ : G, P.fourierEval v ψ := by
   have hpow : (Fintype.card G : R) ^ Fintype.card G ≠ 0 := pow_ne_zero _ hcard
-  exact mul_left_cancel₀ hpow (P.pow_card_mul_det_groupConvMatrix v)
+  exact mul_left_cancel₀ hpow (P.pow_card_mul_det_circulant v)
 
-/-- Integer-retraction Dedekind–Frobenius determinant formula for commutative rings `R` equipped
-with an additive retraction `π : R →+ ℤ` satisfying `π (|G|^{|G|} * x) = |G|^{|G|} * π x` and
-`π (d : R) = d` (recovering integer group determinants when `R` has zero divisors). -/
-theorem det_groupConvMatrix_eq_of_retraction
+/-- Integer-retraction Dedekind–Frobenius determinant formula for `Matrix.circulant v` over
+commutative rings `R` equipped with an additive retraction `π : R →+ ℤ` satisfying
+`π (|G|^{|G|} * x) = |G|^{|G|} * π x` and `π (d : R) = d` (recovering integer group determinants
+when `R` has zero divisors). -/
+theorem det_circulant_eq_of_retraction
     (π : R →+ ℤ)
     (hπ_int : ∀ z : ℤ, π (z : R) = z)
     (hπ_pow_mul : ∀ x : R,
       π ((Fintype.card G : R) ^ Fintype.card G * x) =
         (Fintype.card G : ℤ) ^ Fintype.card G * π x)
     (v : G → ℤ) :
-    (groupConvMatrix v).det =
+    (Matrix.circulant v).det =
       π (∏ ψ : G, P.fourierEval (fun g => (v g : R)) ψ) := by
-  have hmap : ((groupConvMatrix v).det : R) =
-      (groupConvMatrix (fun g => (v g : R))).det := by
-    change (Int.castRingHom R) (groupConvMatrix v).det = _
+  have hmap : ((Matrix.circulant v).det : R) =
+      (Matrix.circulant (fun g => (v g : R))).det := by
+    change (Int.castRingHom R) (Matrix.circulant v).det = _
     rw [RingHom.map_det]
     rfl
-  have heq := P.pow_card_mul_det_groupConvMatrix (fun g => (v g : R))
+  have heq := P.pow_card_mul_det_circulant (fun g => (v g : R))
   rw [← hmap] at heq
   have hretract := congrArg π heq
   rw [hπ_pow_mul, hπ_pow_mul, hπ_int] at hretract
@@ -722,4 +604,3 @@ def prod {G₁ G₂ R : Type*}
 end OrthogonalCharacterPairing
 
 end TruthMines.Core
-

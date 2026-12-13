@@ -280,7 +280,7 @@ theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [
         rw [hadd, zeta9Pow_add]
       orth := horth }
   let π : Cyc9 →+ ℤ := { toFun := Cyc9.c0, map_zero' := rfl, map_add' := fun _ _ => rfl }
-  have hdet := P.det_groupConvMatrix_eq_of_retraction π Cyc9.intCast_c0 (Cyc9.natCast_pow_c0_mul (Fintype.card G) (Fintype.card G)) v
+  have hdet := P.det_circulant_eq_of_retraction π Cyc9.intCast_c0 (Cyc9.natCast_pow_c0_mul (Fintype.card G) (Fintype.card G)) v
   have hfour : ∀ χ : G, P.fourierEval (fun g => (v g : Cyc9)) χ = cyc9Fourier pair v χ := by
     intro χ
     dsimp [TruthMines.Core.OrthogonalCharacterPairing.fourierEval, cyc9Fourier, P]

@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Core.CyclicCharactersAndCRT
+public import TruthMines.Core.ModPow
 public import TruthMines.VanDerWaerden17.Characters
 
 /-!
 # Primitive roots for the binary inputs
 
-Use modular exponentiation from `TruthMines.Core.CyclicCharactersAndCRT` for the order checks,
+Use modular exponentiation from `TruthMines.Core.ModPow` for the order checks,
 including the test at exponent 1,138,900,956.
 -/
 
