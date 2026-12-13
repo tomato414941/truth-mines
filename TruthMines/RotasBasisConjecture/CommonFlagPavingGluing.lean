@@ -24,15 +24,16 @@ Combining `paving_disjoint_circulant_band_rota` (`PavingCirculantBands.lean`) wi
 full bases `B i` are pairwise disjoint):
 
 1. **Unbounded-Increment Offline Common-Flag Rota Basis Theorems**
-   (`common_flag_paving_or_le3_rotas_basis`, `common_flag_paving_or_le3_disjoint_rotas_basis`).
-2. **Sparse Paving Matroid Constructor & Non-Vacuity Witnesses**
+   (`common_flag_paving_or_le3_rotas_basis`, `common_flag_paving_or_le3_disjoint_rotas_basis`),
+   assembled via the shared gluing lemma `common_flag_rotas_basis_of_step_circulant_bands`.
+2. **Sparse Paving Matroid Constructor & Hypothesis-Satisfiability Witnesses**
    (`sparsePavingOnUniv`, `vamosMatroid`, `extendedVamosMatroid`, `extendedFanoMatroid`,
    `extendedVamosFanoSumMatroid`, `vamosFano_nonPaving_commonFlag_witness`): constructs the
-   classical non-representable, non-base-orderable rank-4 Vámos matroid `V_8`, its 28-element
-   sparse-paving extension, and its rank-7 direct sum `M_wit` with the extended Fano matroid,
-   proving `¬IsPaving M_wit` while exhibiting `7` concrete pairwise disjoint `(4, 3)`-flag-adapted
-   bases whose Rota transversal basis decomposition is produced unconditionally by
-   `common_flag_paving_or_le3_disjoint_rotas_basis`.
+   rank-4 Vámos sparse paving matroid `V_8` (machine-checking `IsPaving vamosMatroid` together with
+   an explicit `4`-element base and `4`-element circuit) and a concrete rank-7 direct-sum witness
+   `extendedVamosFanoSumMatroid` satisfying `¬IsPaving extendedVamosFanoSumMatroid` with step
+   increments `(4, 3)`, certifying joint non-vacuity of the hypotheses of
+   `common_flag_paving_or_le3_disjoint_rotas_basis` beyond both `IsPaving` and increment-`≤ 3` flags.
 -/
 
 set_option autoImplicit false
@@ -75,83 +76,13 @@ theorem common_flag_paving_or_le3_rotas_basis {α : Type*} (M : Matroid α)
     ∃ σ : Fin (n + 1) → Equiv.Perm (Fin (n + 1)),
       ∀ j : Fin (n + 1),
         Function.Injective (fun i : Fin (n + 1) => B i (σ i j)) ∧
-        M.IsBase (Set.range (fun i : Fin (n + 1) => B i (σ i j))) := by
-  classical
-  let Q : Fin k → Matroid α := fun s => (M ↾ F s.succ) ／ F s.castSucc
-  have hBand : ∀ s : Fin k,
-      ∃ πs : Fin (n + 1) → Equiv.Perm (Fin (r s)),
-        ∀ j : Fin (n + 1),
-          Function.Injective (fun u : Fin (r s) =>
-            B (cycSub j u.1) (D.equiv ⟨s, πs (cycSub j u.1) u⟩)) ∧
-          (Q s).IsBase (Set.range (fun u : Fin (r s) =>
-            B (cycSub j u.1) (D.equiv ⟨s, πs (cycSub j u.1) u⟩))) := by
-    intro s
+        M.IsBase (Set.range (fun i : Fin (n + 1) => B i (σ i j))) :=
+  common_flag_rotas_basis_of_step_circulant_bands M D hF0 hF_mono B hB0 hB0_sub fun s => by
     rcases hStep s with hle3 | ⟨hPav, hDisj_s⟩
-    · exact circulant_rank_le3_rectangular_rota (Q s) (hr_pos s) hle3 n
-        (fun i u => B i (D.equiv ⟨s, u⟩)) (fun i => hAdapt i s)
+    · exact circulant_rank_le3_rectangular_rota ((M ↾ F s.succ) ／ F s.castSucc)
+        (hr_pos s) hle3 n (fun i u => B i (D.equiv ⟨s, u⟩)) (fun i => hAdapt i s)
     · exact paving_disjoint_circulant_band_rota hPav (hr_pos s) n
         (fun i u => B i (D.equiv ⟨s, u⟩)) (fun i => hAdapt i s) hDisj_s
-  choose π hπ using hBand
-  let σ : Fin (n + 1) → Equiv.Perm (Fin (n + 1)) := fun i =>
-    (cycDiffEquiv i).trans (D.equiv.symm.trans
-      ((Equiv.sigmaCongrRight (fun s => π s i)).trans D.equiv))
-  refine ⟨σ, fun j => ?_⟩
-  let win : ∀ s : Fin k, Fin (r s) → α := fun s u =>
-    let js := cycSub j (D.offset s)
-    B (cycSub js u.1) (D.equiv ⟨s, π s (cycSub js u.1) u⟩)
-  have hwin_eq : ∀ (s : Fin k) (u : Fin (r s)),
-      win s u = B (cycSub j (D.equiv ⟨s, u⟩).1) (σ (cycSub j (D.equiv ⟨s, u⟩).1) j) := by
-    intro s u
-    dsimp only [win, σ, Equiv.trans_apply]
-    have hrow : cycSub (cycSub j (D.offset s)) u.1 = cycSub j (D.equiv ⟨s, u⟩).1 := by
-      rw [cycSub_cycSub, D.val_equiv]
-    rw [hrow, cycDiffEquiv_cycSub j (D.equiv ⟨s, u⟩), Equiv.symm_apply_apply]
-    rfl
-  have ⟨hdj_slices, hBase_union⟩ :=
-    isBase_iUnion_of_quotient_bases hF0 hF_mono hB0 hB0_sub
-      (C := fun s => Set.range (win s))
-      (fun s => (hπ s (cycSub j (D.offset s))).2)
-  have hrange_eq :
-      Set.range (fun i : Fin (n + 1) => B i (σ i j)) = ⋃ s : Fin k, Set.range (win s) := by
-    ext x
-    simp only [Set.mem_range, Set.mem_iUnion]
-    constructor
-    · rintro ⟨i, rfl⟩
-      let p := D.equiv.symm (cycDiffEquiv i j)
-      have hp : D.equiv p = cycDiffEquiv i j := D.equiv.apply_symm_apply _
-      have hi : cycSub j (D.equiv p).1 = i := by
-        rw [hp]; exact cycSub_of_cycDiffEquiv i j
-      refine ⟨p.1, p.2, ?_⟩
-      rw [hwin_eq p.1 p.2, hi]
-    · rintro ⟨s, u, rfl⟩
-      rw [hwin_eq s u]
-      exact ⟨cycSub j (D.equiv ⟨s, u⟩).1, rfl⟩
-  refine ⟨?_, hrange_eq ▸ hBase_union⟩
-  intro i1 i2 h_eq
-  let p1 := D.equiv.symm (cycDiffEquiv i1 j)
-  let p2 := D.equiv.symm (cycDiffEquiv i2 j)
-  have hi1 : cycSub j (D.equiv p1).1 = i1 := by
-    rw [D.equiv.apply_symm_apply]; exact cycSub_of_cycDiffEquiv i1 j
-  have hi2 : cycSub j (D.equiv p2).1 = i2 := by
-    rw [D.equiv.apply_symm_apply]; exact cycSub_of_cycDiffEquiv i2 j
-  have hw1 : win p1.1 p1.2 = B i1 (σ i1 j) := by rw [hwin_eq p1.1 p1.2, hi1]
-  have hw2 : win p2.1 p2.2 = B i2 (σ i2 j) := by rw [hwin_eq p2.1 p2.2, hi2]
-  have hw_eq : win p1.1 p1.2 = win p2.1 p2.2 := hw1.trans (h_eq.trans hw2.symm)
-  have hs_eq : p1.1 = p2.1 := by
-    by_contra hs_ne
-    exact Set.disjoint_left.mp (hdj_slices p1.1 p2.1 hs_ne)
-      ⟨p1.2, rfl⟩ ⟨p2.2, hw_eq.symm⟩
-  have hp_eq : p1 = p2 := by
-    rcases p1 with ⟨s1, u1⟩
-    rcases p2 with ⟨s2, u2⟩
-    dsimp only at hs_eq
-    subst hs_eq
-    have hu_eq : u1 = u2 := (hπ s1 (cycSub j (D.offset s1))).1 hw_eq
-    subst hu_eq
-    rfl
-  have hd_eq : cycDiffEquiv i1 j = cycDiffEquiv i2 j :=
-    D.equiv.symm.injective hp_eq
-  rw [← cycSub_of_cycDiffEquiv i1 j, hd_eq, cycSub_of_cycDiffEquiv i2 j]
 
 /-- **Disjoint-Bases Common-Flag Rota's Basis Theorem for Paving and Rank-`≤ 3` Quotients**:
 For `n + 1` pairwise disjoint bases `B` of `M` adapted to a common `k`-step flag whose minor
@@ -458,15 +389,18 @@ theorem isCircuit_of_mem_sparsePavingOnUniv {α : Type*} [Fintype α] [Decidable
 def vamosCircuits8 : List (List (Fin 8)) :=
   [[0, 1, 2, 3], [0, 1, 4, 5], [2, 3, 4, 5], [0, 1, 6, 7], [2, 3, 6, 7]]
 
-/-- **The Vámos Matroid `V_8`** (Ingleton 1971; Oxley 1992): a rank-4 sparse paving matroid on
-`Fin 8` that is neither representable over any field nor base-orderable. -/
+/-- **The Vámos Matroid `V_8`** (Vámos 1968; Oxley 1992): the rank-4 sparse paving matroid on
+`Fin 8` defined by the five `4`-element circuit-hyperplanes `vamosCircuits8`. (In the matroid
+literature, `V_8` is classically non-representable over every field, while being strongly
+base-orderable as a sparse paving matroid; here we formalize and machine-check its paving property
+and explicit base and circuit witnesses.) -/
 def vamosMatroid : Matroid (Fin 8) :=
   sparsePavingOnUniv 4 vamosCircuits8 (by decide) (by decide) (by decide)
     [0, 2, 4, 6] (by decide) (by decide) (by decide)
 
-/-- Non-vacuity of `IsPaving` on `vamosMatroid`: `V_8` is a rank-4 paving matroid possessing both
-a `4`-element base `{0, 2, 4, 6}` and a `4`-element circuit `{0, 1, 2, 3}` (hence strictly
-non-uniform, non-representable, and non-base-orderable). -/
+/-- Machine-checked non-vacuity of `IsPaving` on `vamosMatroid`: `vamosMatroid` satisfies
+`IsPaving vamosMatroid` while possessing both the `4`-element base `{0, 2, 4, 6}` and the
+`4`-element circuit `{0, 1, 2, 3}` (so it is strictly non-uniform). -/
 theorem vamosMatroid_isPaving_and_nonUniform :
     IsPaving vamosMatroid ∧
       vamosMatroid.IsBase (([0, 2, 4, 6] : List (Fin 8)).toFinset : Set (Fin 8)) ∧
@@ -484,9 +418,8 @@ theorem vamosMatroid_isPaving_and_nonUniform :
 def vamosCircuits28 : List (List (Fin 28)) :=
   [[0, 1, 2, 3], [0, 1, 4, 5], [2, 3, 4, 5], [0, 1, 6, 7], [2, 3, 6, 7]]
 
-/-- **28-Element Sparse-Paving Extension of `V_8`**: rank-4 sparse paving matroid on `Fin 28`
-containing `V_8` as its restriction to `{0, …, 7}` while accommodating `7` pairwise disjoint
-`4`-element bases. -/
+/-- **28-Element Rank-4 Sparse Paving Matroid**: rank-4 sparse paving matroid on `Fin 28` with
+circuit-hyperplanes `vamosCircuits28`, accommodating `7` pairwise disjoint `4`-element bases. -/
 def extendedVamosMatroid : Matroid (Fin 28) :=
   sparsePavingOnUniv 4 vamosCircuits28 (by decide) (by decide) (by decide)
     [0, 7, 14, 21] (by decide) (by decide) (by decide)
@@ -495,8 +428,8 @@ def extendedVamosMatroid : Matroid (Fin 28) :=
 def fanoCircuits21 : List (List (Fin 21)) :=
   [[0, 1, 3], [1, 2, 4], [2, 3, 5], [3, 4, 6], [4, 5, 0], [5, 6, 1], [6, 0, 2]]
 
-/-- **21-Element Sparse-Paving Extension of the Fano Matroid `F_7`**: rank-3 sparse paving matroid
-on `Fin 21` accommodating `7` pairwise disjoint `3`-element bases. -/
+/-- **21-Element Rank-3 Sparse Paving Matroid**: rank-3 sparse paving matroid on `Fin 21` with
+circuit-hyperplanes `fanoCircuits21`, accommodating `7` pairwise disjoint `3`-element bases. -/
 def extendedFanoMatroid : Matroid (Fin 21) :=
   sparsePavingOnUniv 3 fanoCircuits21 (by decide) (by decide) (by decide)
     [0, 7, 14] (by decide) (by decide) (by decide)
@@ -626,12 +559,12 @@ theorem not_isPaving_extendedVamosFanoSumMatroid :
     (isPaving_iff_indep_of_isBase hB₀_base hB₀_fin hB₀_card).mp hPav hD_sub hD_fin (by omega)
   exact hD_not_ind hD_ind
 
-/-- **Unconditional Non-Vacuity Theorem Beyond Both `IsPaving` and Increment-`≤ 3` Flags**:
-`extendedVamosFanoSumMatroid` satisfies `¬IsPaving extendedVamosFanoSumMatroid` and has first flag
-increment `r 0 = 4 > 3`, yet its `7` pairwise disjoint `(4, 3)`-flag-adapted bases
-`vamosFanoDisjointBases` satisfy all hypotheses of
+/-- **Joint Hypothesis-Satisfiability Witness Beyond `IsPaving` and Increment-`≤ 3` Flags**:
+The direct-sum matroid `extendedVamosFanoSumMatroid` satisfies
+`¬IsPaving extendedVamosFanoSumMatroid` and has first flag increment `r 0 = 4 > 3`, while its `7`
+pairwise disjoint `(4, 3)`-flag-adapted bases `vamosFanoDisjointBases` satisfy all hypotheses of
 `common_flag_paving_or_le3_disjoint_rotas_basis` and admit a full `7 × 7` Rota transversal basis
-decomposition. -/
+decomposition (serving as a concrete non-vacuity check on the combined hypotheses). -/
 theorem vamosFano_nonPaving_commonFlag_witness :
     ¬IsPaving extendedVamosFanoSumMatroid ∧
       (∃ σ : Fin 7 → Equiv.Perm (Fin 7),

@@ -9,40 +9,50 @@ import Mathlib.Data.Set.Card
 import TruthMines.RotasBasisConjecture.CommonFlagCirculantBands
 
 /-!
-# Multi-Matroid and All-Length Circulant Rectangular Rota Decompositions for Paving Matroids
+# All-Length Circulant Rectangular Rota Decompositions for Paving Matroids
 
 Jim Geelen and Peter J. Humphries (*"Rota's basis conjecture for paving matroids"*, *SIAM J.
-Discrete Math.* **20**(4) (2006), 1042–1045, Theorem 1.1) proved the square (`r × r`) single-matroid
-Rota's Basis Conjecture for `r` disjoint bases of a rank-`r` paving matroid via circuit-hyperplane
-relaxation, without circulant band indexing. Independently, Vadim Ponomarenko (*"Reduction of jump
-systems"*, *Houston J. Math.* **30**(1) (2004), 27–33) established a non-cyclic rectangular `r × m`
-Rota theorem only for `m > C(r + 1, 2)`, leaving the quadratic rectangular regime
-`r < m ≤ C(r + 1, 2)` open for general rank `r ≥ 4`.
+Discrete Math.* **20**(4) (2006), 1042–1045, Theorem 1.1) proved the square (`r × r`) multi-paving
+theorem: given `r` pairwise disjoint bases `B_0, …, B_{r-1}` of `r` (not necessarily identical)
+rank-`r` paving matroids `M_0, …, M_{r-1}` on a common ground set, their union partitions into `r`
+transversals `T_0, …, T_{r-1}` with `T_j` a base of `M_j`. In that square case `m = r`, circulant
+window indexing reduces to transversal indexing by re-indexing each row's permutation, and arbitrary
+ground sets reduce to finite ground sets by restricting to `⋃ i, B_i`.
+
+When the cyclic number of rows `m = n + 1` differs from the rank `r` (in particular when `m > r`),
+a circulant `r`-band decomposition instead asks for `m` disjoint `r`-element transversals whose row
+supports are the prescribed length-`r` cyclic intervals `{j, j - 1, …, j - (r - 1)} mod m` rather
+than all `m` rows. Row re-indexing cannot deduce `m > r` circulant `r`-band decompositions from the
+square `r × r` theorem, and all-length `r_s × (n + 1)` circulant `r_s`-band decompositions are the
+exact building blocks required to glue a rank-`r_s` paving minor quotient inside an
+`(n + 1) × (n + 1)` common-flag Rota array whenever `r_s < n + 1`.
 
 This module establishes the **all-length circulant rectangular Rota decomposition theorem for
-families of paving matroids** (`multi_paving_circulant_band_rota`) and its single-matroid all-rank
-circulant and square consequences (`paving_disjoint_circulant_band_rota`,
-`paving_disjoint_rotas_basis`) on arbitrary (possibly infinite) ground sets:
+pairwise disjoint bases of paving matroid families** (`multi_paving_circulant_band_rota`), together
+with its single-matroid all-rank specialization (`paving_disjoint_circulant_band_rota`) and the
+formalized square corollary recovering the single-matroid Geelen–Humphries theorem
+(`paving_disjoint_rotas_basis`):
 
 1. **Textbook Paving Matroids & Minor Contraction Closure** (`IsPaving`,
    `isPaving_iff_indep_of_isBase`, `IsPaving.contract_singleton_restrict`): a matroid `M` is paving
    iff every circuit has `ℕ∞`-cardinality at least that of every base (`B.encard ≤ C.encard`),
    characterized on rank-`r` matroids by independence of all subsets of `M.E` of size `< r`.
 2. **Orbit-Decomposed Cyclic Paving Daisy-Chain Theorem** (`paving_update_isBase_or`,
-   `paving_cyclic_daisy_chain`): for any `r ≥ 3`, cyclic length `m = n + 1 ≥ 1`, shift `d : ℕ`,
+   `paving_cyclic_daisy_chain`): for any `r ≥ 3`, cyclic length `m = n + 1 ≥ 1`, shift `d : ℕ`, and
    pairwise disjoint `r`-element bases `A i` of rank-`r` paving matroids `M i`, decomposing
    `Fin (n + 1)` into cyclic shift orbits and double-counting bad transitions (`r * (r - 1) > r`)
    yields `k : Fin (n + 1) → Fin r` such that replacing `A j (k j)` by
    `A (cycSub j d) (k (cycSub j d))` gives a base of `M j` for every `j`.
 3. **Rank-3 Multi-Paving Circulant Band Theorem via 1-Row Twist** (`universal_one_row_twist`,
    `multi_paving_rank3_circulant`): combines `d = 2` daisy-chaining, a 2-SAT transition walk across
-   rows `2, …, n`, and an elementary 1-row twist on row `0` that bypasses circuit-hyperplane
-   relaxation and holds simultaneously across `m` distinct paving matroids `M_0, …, M_{m-1}`.
-4. **All-Rank Inductive Contraction & Single-Matroid Theorems** (`multi_paving_circulant_band_rota`,
-   `paving_disjoint_circulant_band_rota`, `paving_disjoint_rotas_basis`): contracts each window's
-   `d = r - 1` daisy-chain element to reduce rank `r + 1` to rank `r`, closing Ponomarenko's
-   rectangular gap `r < m ≤ C(r + 1, 2)` for paving matroids across all `r ≥ 3` and strengthening
-   Geelen–Humphries (2006) with exact circulant `r`-band structure across all `m = n + 1 ≥ 1`.
+   rows `2, …, n`, and a direct 1-row twist on row `0` across all cyclic lengths `m = n + 1 ≥ 1` and
+   `m` paving matroids `M_0, …, M_{m-1}`.
+4. **All-Rank Inductive Contraction & Single-Matroid Corollaries**
+   (`multi_paving_circulant_band_rota`, `paving_disjoint_circulant_band_rota`,
+   `paving_disjoint_rotas_basis`): in the inductive step from rank `r + 1` to rank `r`, applies
+   `paving_cyclic_daisy_chain` at shift `d = r` and contracts each window's `d = r` daisy-chain
+   element to reduce to rank `r`, yielding prescribed circulant `r`-band decompositions across all
+   `r ≥ 3` and all `m = n + 1 ≥ 1`.
 -/
 
 set_option autoImplicit false
@@ -1574,10 +1584,11 @@ and having `A i` as a base of `M i`), there exist row permutations
 `π : Fin (n + 1) → Equiv.Perm (Fin r)` such that for every `j : Fin (n + 1)`, the circulant
 diagonal `r`-window `s ↦ A (cycSub j s.1) (π (cycSub j s.1) s)` is an injective base of `M j`.
 
-This closes Ponomarenko's (*Houston J. Math.* 30 (2004), 27–33) rectangular gap
-`r < m ≤ C(r + 1, 2)` for paving matroids across all ranks `r ≥ 3` and strengthens Geelen and
-Humphries (*SIAM J. Discrete Math.* 20 (2006), 1042–1045, Theorem 1.1) simultaneously to all
-rectangular lengths `m ≥ 1`, circulant `r`-band indexing, and `m` distinct paving matroids. -/
+For `m = n + 1 = r`, this recovers Geelen and Humphries (*SIAM J. Discrete Math.* 20 (2006),
+1042–1045, Theorem 1.1) up to row permutation re-indexing and restriction to `⋃ i, Set.range (A i)`.
+Its new content lies in arbitrary non-square cyclic lengths `m = n + 1` (in particular `m > r`),
+realizing prescribed length-`r` circulant window supports `{j, j - 1, …, j - (r - 1)} mod m` across
+`m` pairwise disjoint rows. -/
 theorem multi_paving_circulant_band_rota {α : Type*} {r : ℕ} (hr : 3 ≤ r) (n : ℕ)
     (A : Fin (n + 1) → Fin r → α) (M : Fin (n + 1) → Matroid α)
     (hA : ∀ i : Fin (n + 1), Function.Injective (A i) ∧ (M i).IsBase (Set.range (A i)))
@@ -1614,9 +1625,9 @@ theorem multi_paving_circulant_band_rota {α : Type*} {r : ℕ} (hr : 3 ≤ r) (
   exact hMain (r - 3) A M hA hP hGround hDisj
 
 /-- **Single-Matroid All-Rank Disjoint Circulant Rectangular Rota Theorem for Paving Matroids**:
-For every paving matroid `M : Matroid α` (on an arbitrary, possibly infinite ground set `M.E`),
-every rank `r ≥ 1`, every `n : ℕ`, and every `n + 1` pairwise disjoint injective `r`-element bases
-`A : Fin (n + 1) → Fin r → α` of `M`, `A` admits a circulant `r`-band Rota decomposition in `M`. -/
+For every paving matroid `M : Matroid α`, every rank `r ≥ 1`, every `n : ℕ`, and every `n + 1`
+pairwise disjoint injective `r`-element bases `A : Fin (n + 1) → Fin r → α` of `M`, `A` admits a
+circulant `r`-band Rota decomposition in `M`. -/
 theorem paving_disjoint_circulant_band_rota {α : Type*} {M : Matroid α} (hP : IsPaving M)
     {r : ℕ} (hr1 : 1 ≤ r) (n : ℕ) (A : Fin (n + 1) → Fin r → α)
     (hA : ∀ i : Fin (n + 1), Function.Injective (A i) ∧ M.IsBase (Set.range (A i)))
@@ -1630,12 +1641,13 @@ theorem paving_disjoint_circulant_band_rota {α : Type*} {M : Matroid α} (hP : 
   · exact multi_paving_circulant_band_rota (by omega) n A (fun _ => M) hA (fun _ => hP)
       (fun _ l => (hA l).2.subset_ground) hDisj
 
-/-- **Rota's Basis Theorem for Disjoint Bases of Paving Matroids with Circulant Transversals**
-(strengthening Geelen & Humphries, *SIAM J. Discrete Math.* 20 (2006), 1042–1045, Theorem 1.1):
-Every paving matroid `M : Matroid α` (without ground-set finiteness assumptions), every rank `r`,
-and every `r` pairwise disjoint `r`-element bases `B : Fin r → Fin r → α` of `M` admit row
-permutations `σ : Fin r → Equiv.Perm (Fin r)` partitioning the `r²` elements into `r` transversal
-bases `i ↦ B i (σ i c)` of `M` (moreover realized by circulant diagonal bands when `r ≥ 1`). -/
+/-- **Rota's Basis Theorem for Disjoint Bases of Paving Matroids**
+(formalized corollary of `paving_disjoint_circulant_band_rota` at `m = r`, recovering the
+single-matroid case of Geelen & Humphries, *SIAM J. Discrete Math.* 20 (2006), 1042–1045,
+Theorem 1.1):
+Every paving matroid `M : Matroid α`, every rank `r`, and every `r` pairwise disjoint `r`-element
+bases `B : Fin r → Fin r → α` of `M` admit row permutations `σ : Fin r → Equiv.Perm (Fin r)`
+partitioning the `r²` elements into `r` transversal bases `i ↦ B i (σ i c)` of `M`. -/
 theorem paving_disjoint_rotas_basis {α : Type*} {M : Matroid α} (hP : IsPaving M)
     (r : ℕ) (B : Fin r → Fin r → α)
     (hB : ∀ i : Fin r, Function.Injective (B i) ∧ M.IsBase (Set.range (B i)))

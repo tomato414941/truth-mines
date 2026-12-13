@@ -11,10 +11,8 @@ This module registers our four unconditional pure-kernel matroid theorems on Rot
 * **Settled results**:
   - `AllLengthCirculantRank3RotaDecomposition` (`circulant_rank3_rectangular_rota`): every abstract
     matroid `M` and every cyclic length `m = n + 1` satisfy `HasCirculantBandDecomposition M 3 n`
-    via the local `2 × 2` splice `rank3_2x2_splice` from Chan's 1995 `m = 3` base case, settling
-    the nontrivial rectangular lengths `m ∈ {4, 5, 6}` below Ponomarenko's bound
-    `m > C(3 + 1, 2) = 6` (*Houston J. Math.* 30 (2004), 27–33) and establishing circulant `3`-band
-    indexing across all `m ≥ 3` (`m = 1, 2` being cyclic wrap-around base cases).
+    via the local `2 × 2` splice `rank3_2x2_splice` from Chan's 1995 `m = 3` base case, establishing
+    circulant `3`-band indexing across all `m ≥ 3` (`m = 1, 2` being cyclic wrap-around base cases).
   - `OfflineCommonFlagRankIncrementLe3Rota` (`common_flag_rank_increment_le3_rotas_basis`): whenever
     all `n + 1` bases of an arbitrary abstract matroid `M` are adapted to a common flag whose minor
     quotients `(M ↾ F_{s+1}) ／ F_s` have rank increments `r_s ∈ {1, 2, 3}`, offset-shifted
@@ -23,15 +21,16 @@ This module registers our four unconditional pure-kernel matroid theorems on Rot
     `r ≥ 3`, every cyclic length `m = n + 1 ≥ 1`, every `n + 1` pairwise disjoint `r`-element rows
     `A`, and every `(n + 1)`-tuple of rank-`r` paving matroids `M` containing all rows in their
     ground sets with `(M i).IsBase (Set.range (A i))`, there exist row permutations making every
-    circulant `r`-window an injective base of `M j` — closing Ponomarenko's rectangular gap
-    `r < m ≤ C(r + 1, 2)` for paving matroids across all `r ≥ 3` and strengthening Geelen and
-    Humphries (*SIAM J. Discrete Math.* 20 (2006), 1042–1045, Theorem 1.1) simultaneously to all
-    rectangular lengths `m ≥ 1`, circulant `r`-band structure, and `m` distinct paving matroids.
+    circulant `r`-window an injective base of `M j`. At `m = r` this recovers Geelen and Humphries
+    (*SIAM J. Discrete Math.* 20 (2006), 1042–1045, Theorem 1.1) up to row permutation re-indexing
+    and restriction to the union of the input rows, while extending their theorem to arbitrary
+    non-square cyclic lengths `m = n + 1` (in particular `m > r`) with prescribed circulant `r`-band
+    window supports.
   - `OfflineCommonFlagPavingOrLe3Rota` (`common_flag_paving_or_le3_rotas_basis`): lifts
     `OfflineCommonFlagRankIncrementLe3Rota` to arbitrary unbounded positive increments `r_s ≥ 1`
     whenever each step `s` with `r_s ≥ 4` has a paving minor quotient `(M ↾ F_{s+1}) ／ F_s` and
-    pairwise disjoint step-`s` row slices (certified non-vacuously beyond both paving matroids and
-    increment-`≤ 3` flags by `vamosFano_nonPaving_commonFlag_witness`).
+    pairwise disjoint step-`s` row slices (with joint hypothesis satisfiability beyond `IsPaving`
+    and increment-`≤ 3` flags checked by `vamosFano_nonPaving_commonFlag_witness`).
 * **Open frontier questions**:
   - `GeneralMatroidRotasBasisConjecture` (`MatroidRotasBasisProp M n` for all `n ≥ 4`),
   - `Rank5LinearRotasBasisConjecture` (`LinearRotasBasisProp F 5` for all fields `F` with
