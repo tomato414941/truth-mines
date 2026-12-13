@@ -1,4 +1,6 @@
-import TruthMines.HigherDerivativeSendovCodimensionTwo.PolarMultiplicityDisk
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Normed.Module.Convex
+import TruthMines.HigherDerivativeSendovAsymptotics.HigherDerivativeRadius
 
 /-!
 # Universal Codimension-2 Higher-Derivative Sendov Bound, Odd-Degree Resolution, and Extremal Rigidity
@@ -19,16 +21,17 @@ This module establishes:
    `∑ w_j = (n / 2)(1 + lam)` and `(∑ w_j)^2 - ∑ w_j^2 = n (n - 1) lam`, then any closed disk
    `D(c_w, R)` containing `{0} ∪ range w` satisfies `R ≥ (n + 1) / (2 (n - 1))`, with equality
    forcing `‖c_w‖ = R`, `lam = 1`, `c_w = R`, and `(p_t - w_j)^2 = -n / (n - 1)^2` for all `j`.
-2. **Universal Codimension-2 Upper Bound & First-Step Conjecture 5 Strict Degree Monotonicity**
+2. **Universal Codimension-2 Upper Bound & One-Step Codimension-2 vs. Codimension-1 Corollary**
    (`codimTwo_minHigherDerivDist_le`, `sendovNormalizedRadius_codimTwo_le`,
    `sendovNormalizedRadius_codimTwo_lt_codimOne`):
-   For all `n ≥ 3`, `ρ_{n, n - 2} ≤ 2 (n - 1) / (n + 1)`, and for every `s ≥ 2`,
-   `ρ_{s + 2, s} < 2 s / (s + 1) = ρ_{s + 1, s}` (proving the first strict step of Sendov's
-   Conjecture 5 for all `s ≥ 2`).
+   For all `n ≥ 3`, `ρ_{n, n - 2} ≤ 2 (n - 1) / (n + 1)`; combined with the classical
+   codimension-one value `ρ_{s + 1, s} = 2 s / (s + 1)` (`sendovNormalizedRadius_codimOne_eq`), this
+   gives `ρ_{s + 2, s} < ρ_{s + 1, s}` as a direct corollary for every `s ≥ 2`.
 3. **Complete Affirmative Resolution of Sendov's Odd-Degree Codimension-2 Conjecture with Full
    Extremal & Conjecture 4 Classification (`sendovNormalizedRadius_odd_codimTwo_eq`,
-   `odd_codimTwo_extremal_iff`)**:
-   For every odd degree `n = 2 m + 1` (`m ≥ 1`),
+   `odd_codimTwo_extremal_iff`, `odd_codimTwo_conjecture_four`)**:
+   For every odd degree `n = 2 m + 1` (`m ≥ 1`, proving Sendov's `n ≥ 5` conjecture for `m ≥ 2` and
+   recovering the classical cubic value `ρ_{3, 1} = 1` at `m = 1`),
    `sendovNormalizedRadius (2 * m + 1) (2 * m - 1) = 2 * m / (m + 1)`,
    and a degree-`(2 m + 1)` unit-disk polynomial `p` with root `a` attains `2 m / (m + 1)` if and
    only if `‖a‖ = 1` and
@@ -53,6 +56,25 @@ open Polynomial
 open TruthMines.HigherDerivativeSendovAsymptotics
 
 /-! ## Top three coefficients of monic linear-factor products and quadratic `(n - 2)`-nd derivative -/
+
+/-- Coefficient `k` of the `r`-th formal derivative `higherDeriv r P`. -/
+theorem coeff_higherDeriv (r : ℕ) (P : ℂ[X]) (k : ℕ) :
+    (higherDeriv r P).coeff k =
+      (((k + r).factorial : ℂ) / (k.factorial : ℂ)) * P.coeff (k + r) := by
+  induction r generalizing k with
+  | zero =>
+    have hk : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+    simp [div_self hk]
+  | succ r ih =>
+    rw [higherDeriv_succ, coeff_derivative, ih (k + 1)]
+    have hk_ne : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+    have hfac : ((k + 1).factorial : ℂ) = ((k : ℂ) + 1) * (k.factorial : ℂ) := by
+      rw [Nat.factorial_succ]
+      push_cast
+      ring
+    have hidx : k + 1 + r = k + (r + 1) := by omega
+    rw [hidx, hfac]
+    field_simp [hk_ne]
 
 private lemma coeff_mul_X_sub_C_succ (P : ℂ[X]) (c : ℂ) (k : ℕ) :
     (P * (X - C c)).coeff (k + 1) = P.coeff k - c * P.coeff (k + 1) := by
@@ -1413,14 +1435,99 @@ theorem sendovNormalizedRadius_codimOne_eq {s : ℕ} (hs1 : 1 ≤ s) :
               ≤ ‖(s : ℂ) * z i₀‖ + ‖∑ i ∈ Finset.univ.erase i₀, z i‖ := norm_sub_le _ _
           _ ≤ (s : ℝ) + (s : ℝ) := add_le_add h1 h2
           _ = 2 * (s : ℝ) := by ring
-  · -- Lower bound from meir_sharma_multiplicity_sharp at ν = 1
-    obtain ⟨hp_sh, _, hdist_sh⟩ := meir_sharma_multiplicity_sharp (s := s) (ν := 1) le_rfl hs1
+  · -- Direct lower bound via the witness Q(X) = (X - 1) (X + 1)^s
+    let Q : ℂ[X] := (X - C (1 : ℂ)) * (X - C (-1 : ℂ)) ^ s
+    have hP_deg : (X - C (1 : ℂ)).natDegree = 1 := natDegree_X_sub_C (1 : ℂ)
+    have hP_0 : (X - C (1 : ℂ)).coeff 1 = 1 := by
+      rw [coeff_sub, coeff_X_one, coeff_C]
+      simp
+    have hP_1 : (X - C (1 : ℂ)).coeff (1 - 1) = -(1 : ℂ) := by
+      rw [Nat.sub_self, coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
+    obtain ⟨hQ_deg0, hQ_c1, hQ_c0, _, _⟩ :=
+      top_coeffs_mul_pow_step (S₁ := (1 : ℂ)) (S₂ := (1 : ℂ)) (by omega : 1 ≤ 1) hP_deg hP_0 hP_1
+        (fun h => by omega) (fun _ => by norm_num) (-1 : ℂ) s
+    change Q.natDegree = 1 + s at hQ_deg0
+    change Q.coeff (1 + s) = 1 at hQ_c1
+    change Q.coeff (1 + s - 1) = -(1 + (s : ℂ) * (-1 : ℂ)) at hQ_c0
+    have hQ_deg : Q.natDegree = s + 1 := by omega
+    have hQ_ne : Q ≠ 0 := by
+      intro h0
+      rw [h0, natDegree_zero] at hQ_deg
+      omega
+    have hQ_unit : IsUnitDiskPoly (s + 1) Q := by
+      refine ⟨hQ_ne, hQ_deg, ?_⟩
+      intro z hz
+      dsimp [Q] at hz
+      rw [IsRoot.def, eval_mul, eval_pow, eval_sub, eval_sub, eval_X, eval_C, eval_C,
+        mul_eq_zero] at hz
+      rcases hz with h1 | h2
+      · rw [sub_eq_zero.mp h1]
+        simp
+      · have hz_neg1 : z = -1 := by
+          by_contra hne
+          exact pow_ne_zero s (sub_ne_zero.mpr hne) h2
+        rw [hz_neg1]
+        simp
+    have hQ_root1 : Q.IsRoot 1 := by simp [Q, IsRoot.def]
     apply le_trans _ (le_csSup (bddAbove_higherDerivSendovSet (s + 1) s (by omega))
-      ⟨(X - 1) ^ 1 * (X + 1) ^ (s + 1 - 1), 1, hp_sh, by simp [IsRoot.def], rfl⟩)
-    rw [hdist_sh]
-    norm_num
+      ⟨Q, 1, hQ_unit, hQ_root1, rfl⟩)
+    have hset_ne :
+        ({d : ℝ | ∃ ζ : ℂ, (higherDeriv s Q).IsRoot ζ ∧ d = ‖(1 : ℂ) - ζ‖}).Nonempty := by
+      obtain ⟨ζ, hζ⟩ := exists_root_higherDeriv (p := Q) (s := s) (by rw [hQ_deg]; omega)
+      exact ⟨‖(1 : ℂ) - ζ‖, ζ, hζ, rfl⟩
+    apply le_csInf hset_ne
+    rintro _ ⟨ζ, hζ, rfl⟩
+    have hQs_deg : (higherDeriv s Q).natDegree = 1 := by
+      rw [natDegree_higherDeriv hQ_ne (by omega), hQ_deg]
+      omega
+    have hQs_c1 : (higherDeriv s Q).coeff 1 = ((s + 1).factorial : ℂ) := by
+      rw [coeff_higherDeriv, hQ_c1, show 1 + s = s + 1 by omega]
+      simp
+    have hQs_c0 : (higherDeriv s Q).coeff 0 = (s.factorial : ℂ) * ((s : ℂ) - 1) := by
+      rw [coeff_higherDeriv, zero_add]
+      have hidx_s : 1 + s - 1 = s := by omega
+      rw [hidx_s] at hQ_c0
+      have hcs : Q.coeff s = (s : ℂ) - 1 := by
+        rw [hQ_c0]
+        ring
+      rw [hcs]
+      simp
+    have hlin_eq :
+        higherDeriv s Q =
+          C ((higherDeriv s Q).coeff 1) * X + C ((higherDeriv s Q).coeff 0) := by
+      ext k
+      rcases k with _ | _ | k
+      · simp
+      · simp
+      · have hk1 : 1 ≠ k + 2 := by omega
+        have hk0 : k + 2 ≠ 0 := by omega
+        simp only [coeff_add, coeff_C_mul, coeff_X, coeff_C, hk1, hk0, ↓reduceIte,
+          mul_zero, add_zero]
+        exact coeff_eq_zero_of_natDegree_lt (by rw [hQs_deg]; omega)
+    rw [IsRoot.def, hlin_eq, eval_add, eval_mul, eval_C, eval_X, eval_C, hQs_c1, hQs_c0] at hζ
+    have hs1_pos : (0 : ℝ) < (s : ℝ) + 1 := by positivity
+    have hs1c_ne : ((s : ℂ) + 1) ≠ 0 := by exact_mod_cast hs1_pos.ne'
+    have hsf_ne : (s.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero s)
+    have hfac_s1 : ((s + 1).factorial : ℂ) = ((s : ℂ) + 1) * (s.factorial : ℂ) := by
+      rw [Nat.factorial_succ]
+      push_cast
+      ring
+    rw [hfac_s1] at hζ
+    have hζ_val : ζ = (1 - (s : ℂ)) / ((s : ℂ) + 1) := by
+      have h0 : ((s : ℂ) + 1) * ζ + ((s : ℂ) - 1) = 0 := by
+        apply mul_left_cancel₀ hsf_ne
+        linear_combination hζ
+      apply (eq_div_iff hs1c_ne).mpr
+      linear_combination h0
+    have hdiff : (1 : ℂ) - ζ = (((2 * (s : ℝ)) / ((s : ℝ) + 1) : ℝ) : ℂ) := by
+      rw [hζ_val]
+      push_cast
+      field_simp [hs1c_ne]
+      ring
+    have hrhs_nn : 0 ≤ (2 * (s : ℝ)) / ((s : ℝ) + 1) := by positivity
+    rw [hdiff, Complex.norm_real, Real.norm_of_nonneg hrhs_nn]
 
-/-- **First-Step Strict Degree Monotonicity (Sendov's Conjecture 5)**:
+/-- **One-Step Codimension-2 vs. Codimension-1 Corollary (`ρ_{s + 2, s} < ρ_{s + 1, s}`)**:
 for every derivative order `s ≥ 2`, `sendovNormalizedRadius (s + 2) s < sendovNormalizedRadius (s + 1) s`. -/
 theorem sendovNormalizedRadius_codimTwo_lt_codimOne {s : ℕ} (hs2 : 2 ≤ s) :
     sendovNormalizedRadius (s + 2) s < sendovNormalizedRadius (s + 1) s := by

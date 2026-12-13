@@ -105,19 +105,3 @@ lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonW
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/NumberTheory/Arith TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
 ```
-
-## `TruthMines/Core/Analysis/Polynomial/` (Apache-2.0)
-
-Adapted from [Google DeepMind, *Formal Papers*, commit 6fbdced1](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/Analysis/Polynomial)
-under the [Apache License 2.0](LICENSE-APACHE).
-
-Modules are organized by mathematical subject under
-`TruthMines/Core/Analysis/Polynomial/` (`PolarDerivative.lean` and
-`GraceSzego.lean`) and used by
-`TruthMines/HigherDerivativeSendovCodimensionTwo/` for higher-derivative
-Sendov locus and codimension-two extremal bounds:
-
-* `PolarDerivative.lean` and `GraceSzego.lean` retain their `Polynomial` and
-  `Complex` root namespaces with per-file SPDX headers, rewriting the internal
-  import path from `PaperLib.Analysis.Polynomial.PolarDerivative` to
-  `TruthMines.Core.Analysis.Polynomial.PolarDerivative` for Lean 4.35.0.
