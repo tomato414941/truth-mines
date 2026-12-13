@@ -32,21 +32,26 @@ This module proves:
    are infinitely many Lucas non-Wieferich places of `K` (both in total and in the `k`-divisible-rank
    `Nm_K(𝔭) ≡ ±1 (mod k)` progression family) if and only if `Q ≠ 0`, `lucasDisc P Q ≠ 0`, and
    `(α : L) / (β : L)` is not a root of unity.
-4. **Wall–Sun–Sun / Fibonacci Specialization over Arbitrary Number Fields
-   (`numberField_wallSunSun_progression_lower_bound`)**:
-   Discharging all non-degeneracy hypotheses unconditionally for `(P, Q) = (1, -1)` via
-   `fibonacci_nondegenerate` and `exists_lucas_roots`, under `NumberFieldAbcConjecture` every
-   algebraic number field `K` and every `k ≥ 1` has `≫_{K, k} log x` Wall–Sun–Sun (Fibonacci)
-   non-Wieferich finite places `𝔭` with `Nm_K(𝔭) ≤ x`, `k ∣ ω_F(𝔭)`, and `Nm_K(𝔭) ≡ ±1 (mod k)`.
 
-Prior literature treated Lucas and Wall–Sun–Sun non-Wieferich primes only over `K = ℚ` — e.g.,
-qualitative infinitude of rational Fibonacci non-Wieferich primes under `abc` (`arXiv:1511.01210v1`),
-Fathima–Vijayalakshmi (`arXiv:2101.04901`, `≫ log x` for `p ≡ ±1 (mod k)` over `ℚ` assuming coprime
-`P, Q ∈ ℤ` and `|α| > |β|`), and Riasat (Nov 2026, `≫ log x` for rational Lucas non-Wieferich primes
-with prescribed rank divisibility under rational `abc`) — while number-field results treated only the
-pure power sequence `α ^ n - 1` (Bhakta `arXiv:2002.11941` for units; Graves–Weiss `arXiv:2503.19144`
-for Galois `K / ℚ`; Fellini–Murty *J. Number Theory* 278 (2026) without progressions; and
-`TruthMines.NumberFieldNonWieferich` for `α ^ n - 1` in progressions).
+The theorems are stated for any extension `L / K` containing integral roots `α, β ∈ 𝓞 L` of
+`X ^ 2 - P * X + Q`; the canonical choice minimizing `[L : ℚ]` is the splitting field `L = K(√Δ)`
+of degree `[L : K] ≤ 2` (`exists_lucas_roots`).
+
+Prior literature treated Lucas and Wall–Sun–Sun non-Wieferich primes only over `K = ℚ` — qualitative
+infinitude of rational Fibonacci non-Wieferich primes under `abc` (`arXiv:1511.01210v1`), K. Anitha,
+I. Mumtaj Fathima, and A. R. Vijayalakshmi (`arXiv:2101.04901v5`, 2022, `≫ log x` for
+`p ≡ ±1 (mod k)` over `ℚ` assuming coprime `P, Q ∈ ℤ`, `|α| > |β|`, and `abc` on `ℚ(√Δ)`), and
+S. Riasat (`arXiv:2611.20650v1`, Nov 2026, Corollary 1.2, `≫ log x` for rational Lucas non-Wieferich
+primes with prescribed rank divisibility under rational `abc`; note that for rational parameters
+such as the Fibonacci / Wall–Sun–Sun sequence `(P, Q) = (1, -1)`, lifting unramified rational primes
+`p ≤ x^(1/[K:ℚ])` to finite places of `K` already yields `≫_{K, k} log x` under rational `abc`) —
+while number-field results treated only the pure power sequence `α ^ n - 1` (Bhakta
+`arXiv:2002.11941v1` for units; Graves–Weiss `arXiv:2503.19144v1` for Galois `K / ℚ`;
+Fellini–Murty *J. Number Theory* 278 (2026) / `arXiv:2508.08472v2` without progressions; and
+`TruthMines.NumberFieldNonWieferich` for `α ^ n - 1` in progressions). Specializing `K = ℚ` here
+also recovers the rational progression bound without the coprimality or `|α| > |β|` hypotheses of
+Anitha–Fathima–Vijayalakshmi, while the general case handles genuinely non-rational pairs
+`(P, Q) ∈ (𝓞 K)²` over arbitrary number fields `K`.
 -/
 
 set_option autoImplicit false
@@ -541,44 +546,6 @@ theorem lucasNonWieferichPlaces_infinite_iff
     have hinf1 :=
       (lucasNonWieferichPlaces_progression_infinite_iff habc Nat.one_pos hsum hprod).mpr hnd
     exact hinf1.mono fun _ h => h.1
-
-/-- **Wall–Sun–Sun / Fibonacci Non-Wieferich Progression Lower Bound over Arbitrary Number Fields**:
-Assuming `NumberFieldAbcConjecture`, for **every** algebraic number field `K` and **every**
-modulus `k ≥ 1`, there exist `c > 0` and `C ≥ 0` such that for all `x > 0`,
-`c * log x - C ≤ Nat.card (lucasNonWieferichPlacesUpTo (1 : 𝓞 K) (-1 : 𝓞 K) k x)`.
-All three non-degeneracy hypotheses are discharged unconditionally via `exists_lucas_roots` and
-`fibonacci_nondegenerate`. -/
-theorem numberField_wallSunSun_progression_lower_bound
-    (habc : NumberFieldAbcConjecture)
-    (K : Type) [Field K] [NumberField K] {k : ℕ} (hk : 0 < k) :
-    ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧
-      ∀ x : ℝ, 0 < x →
-        c * Real.log x - C ≤
-          (Nat.card (lucasNonWieferichPlacesUpTo (1 : 𝓞 K) (-1 : 𝓞 K) k x) : ℝ) := by
-  obtain ⟨L, instF, instNF, instAlg, α, β, hsum, hprod⟩ :=
-    exists_lucas_roots (1 : 𝓞 K) (-1 : 𝓞 K)
-  let _ : Field L := instF
-  have : NumberField L := instNF
-  let _ : Algebra K L := instAlg
-  obtain ⟨hQ0, hΔ0, hord⟩ := fibonacci_nondegenerate hsum hprod
-  have habcL : NumberFieldAbcOn L := NumberFieldAbcOn.of_global L habc
-  obtain ⟨C, hC_nn, hbound⟩ :=
-    numberField_lucasNonWieferich_progression_lower_bound habcL hk hsum hprod hQ0 hΔ0 hord
-  have hQL_ne : algebraMap (𝓞 K) (𝓞 L) (-1 : 𝓞 K) ≠ 0 := fun h =>
-    hQ0 (FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L) (by rw [map_zero]; exact h))
-  have hαL : (α : L) ≠ 0 := fun h =>
-    hQL_ne (by rw [← hprod, show α = 0 from Subtype.ext h, zero_mul])
-  have hβL : (β : L) ≠ 0 := fun h =>
-    hQL_ne (by rw [← hprod, show β = 0 from Subtype.ext h, mul_zero])
-  have hden_pos :
-      0 < 2 * (k : ℝ) * (Module.finrank ℚ L : ℝ) * absoluteLogHeight ((α : L) / (β : L)) := by
-    have hh1 := logHeight₁_pos_of_ne_zero_of_not_isOfFinOrder (div_ne_zero hαL hβL) hord
-    rw [mul_assoc (2 * (k : ℝ)), ← logHeight₁_eq_finrank_mul_absoluteLogHeight]
-    positivity
-  refine ⟨(2 * (k : ℝ) * (Module.finrank ℚ L : ℝ) * absoluteLogHeight ((α : L) / (β : L)))⁻¹,
-    C, inv_pos.mpr hden_pos, hC_nn, fun x hx => ?_⟩
-  rw [inv_mul_eq_div]
-  exact hbound x hx
 
 end MainTheorems
 

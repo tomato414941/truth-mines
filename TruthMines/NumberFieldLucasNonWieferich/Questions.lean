@@ -2,29 +2,34 @@ import TruthMines.Frontier
 import TruthMines.NumberFieldLucasNonWieferich.Main
 
 /-!
-# Named Questions and Frontier for Lucas and Wall–Sun–Sun Non-Wieferich Places over Number Fields
+# Named Questions and Frontier for Lucas Non-Wieferich Places over Number Fields
 
 Let `K` be an arbitrary algebraic number field (`[Field K] [NumberField K]`, with **no** Galois or
 class-number-1 hypothesis), `k ≥ 1`, and `P, Q : 𝓞 K` (with **no** coprimality hypothesis on
 `(P, Q)` and **no** archimedean root-dominance `|α|_σ > |β|_σ` hypothesis). Let `U_n(P, Q)`
 (`lucasU P Q n`) be the Lucas sequence of the first kind with discriminant `Δ = P ^ 2 - 4 * Q`
 (`lucasDisc P Q`), and let `L / K` be any number field extension containing integral roots
-`α, β : 𝓞 L` of `X ^ 2 - P * X + Q` (`exists_lucas_roots`).
+`α, β : 𝓞 L` of `X ^ 2 - P * X + Q` (for instance the canonical splitting field `L = K(√Δ)` of
+degree `[L : K] ≤ 2`, constructed unconditionally in `exists_lucas_roots`).
 
 Prior literature under `abc`:
 * Over `K = ℚ`, qualitative infinitude of Fibonacci / Wall–Sun–Sun non-Wieferich primes was proved
   under rational `abc` (`arXiv:1511.01210v1`).
-* S. N. Fathima & V. Vijayalakshmi (*arXiv:2101.04901*, 2022) proved `≫ log x` for rational Lucas
-  non-Wieferich primes `p ≡ ±1 (mod k)` under `abc` for `ℚ(√Δ)`, assuming `P, Q ∈ ℤ` are coprime
-  and `|α| > |β|`.
-* Samin Riasat (Nov 2026) proved `≫ log x` for rational Lucas non-Wieferich primes with prescribed
-  rank divisibility under rational `abc`.
+* K. Anitha, I. Mumtaj Fathima, and A. R. Vijayalakshmi (*arXiv:2101.04901v5*, 2022) proved
+  `≫ log x` for rational Lucas non-Wieferich primes `p ≡ ±1 (mod k)` under `abc` for `ℚ(√Δ)`,
+  assuming `P, Q ∈ ℤ` are coprime and `|α| > |β|`.
+* S. Riasat (*arXiv:2611.20650v1*, Nov 2026, Corollary 1.2) proved `≫ log x` for rational Lucas
+  non-Wieferich primes with prescribed rank divisibility under rational `abc` (from which rational
+  specializations such as Fibonacci / Wall–Sun–Sun `(P, Q) = (1, -1)` also lift to unramified
+  places of `K` above `p ≤ x^(1/[K:ℚ])` under rational `abc`).
 * Over number fields `K ≠ ℚ`, prior work treated only the pure power sequence `α ^ n - 1`
-  (Bhakta `arXiv:2002.11941` for units; Graves–Weiss `arXiv:2503.19144` for Galois `K / ℚ`;
-  Fellini–Murty *J. Number Theory* 278 (2026) without progressions; and
+  (Bhakta `arXiv:2002.11941v1` for units; Graves–Weiss `arXiv:2503.19144v1` for Galois `K / ℚ`;
+  Fellini–Murty *J. Number Theory* 278 (2026) / `arXiv:2508.08472v2` without progressions; and
   `TruthMines.NumberFieldNonWieferich` for `α ^ n - 1` in progressions).
 
-This module registers our formally verified conditional theorems over **every** number field `K`:
+This module registers our formally verified conditional theorems over **every** number field `K`
+(removing coprimality and `|α| > |β|` at `K = ℚ` as well as extending to non-rational
+`(P, Q) ∈ (𝓞 K)²`):
 
 * `NumberFieldLucasNonWieferichProgressionBound` (`numberFieldLucasNonWieferichProgressionBound_proved`):
   under `NumberFieldAbcOn L`, `log x / (2 * k * [L : ℚ] * h_L(α / β)) - C ≤ #(lucasNonWieferichPlacesUpTo P Q k x)`.
@@ -32,9 +37,6 @@ This module registers our formally verified conditional theorems over **every** 
   the same `≫ log x` progression lower bound under `MasserNumberFieldAbcOn L`.
 * `NumberFieldLucasNonWieferichInfiniteIff` (`numberFieldLucasNonWieferichInfiniteIff_proved`):
   exact `iff` characterization `{𝔭 : IsProgressionLucasNonWieferichPlace P Q k 𝔭}.Infinite ↔ Q ≠ 0 ∧ lucasDisc P Q ≠ 0 ∧ ¬ IsOfFinOrder ((α : L) / (β : L))`.
-* `NumberFieldWallSunSunProgressionBound` (`numberFieldWallSunSunProgressionBound_proved`):
-  under `NumberFieldAbcConjecture`, `≫_{K, k} log x` Wall–Sun–Sun (Fibonacci, `(P, Q) = (1, -1)`)
-  non-Wieferich finite places in progressions over **every** algebraic number field `K`.
 
 together with the remaining unconditional open questions for `#frontier`:
 
@@ -60,7 +62,7 @@ For every number field extension `L / K` containing integral roots `α, β : �
 assuming `NumberFieldAbcOn L`, for every `k ≥ 1` and every non-degenerate Lucas pair `(P, Q) ∈ (𝓞 K)²`,
 there exists `C ≥ 0` such that for all `x > 0`,
 `Real.log x / (2 * (k : ℝ) * (Module.finrank ℚ L : ℝ) * absoluteLogHeight ((α : L) / (β : L))) - C ≤ (Nat.card (lucasNonWieferichPlacesUpTo P Q k x) : ℝ)`. -/
-@[open_question, search_keys "Lucas non-Wieferich" "Wall-Sun-Sun" "number field" "abc conjecture" "Fathima Vijayalakshmi" "rank of apparition"]
+@[open_question, search_keys "Lucas non-Wieferich" "Wall-Sun-Sun" "number field" "abc conjecture" "Anitha Fathima Vijayalakshmi" "Riasat 2611.20650" "rank of apparition"]
 def NumberFieldLucasNonWieferichProgressionBound : Prop :=
   ∀ (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L],
     NumberFieldAbcOn L →
@@ -135,27 +137,6 @@ theorem numberFieldLucasNonWieferichInfiniteIff_proved :
     NumberFieldLucasNonWieferichInfiniteIff := by
   intro K L _ _ _ _ _ habc k hk P Q α β hsum hprod
   exact lucasNonWieferichPlaces_progression_infinite_iff habc hk hsum hprod
-
-/-- **Wall–Sun–Sun / Fibonacci Non-Wieferich Progression Lower Bound over Arbitrary Number Fields**:
-Assuming `NumberFieldAbcConjecture`, for every algebraic number field `K : Type` and every `k ≥ 1`,
-there exist `c > 0` and `C ≥ 0` such that for all `x > 0`,
-`c * Real.log x - C ≤ (Nat.card (lucasNonWieferichPlacesUpTo (1 : 𝓞 K) (-1 : 𝓞 K) k x) : ℝ)`. -/
-@[open_question, search_keys "Wall-Sun-Sun primes" "Fibonacci non-Wieferich" "number field" "abc conjecture" "log x"]
-def NumberFieldWallSunSunProgressionBound : Prop :=
-  NumberFieldAbcConjecture →
-    ∀ (K : Type) [Field K] [NumberField K],
-      ∀ (k : ℕ), 0 < k →
-        ∃ c C : ℝ, 0 < c ∧ 0 ≤ C ∧
-          ∀ x : ℝ, 0 < x →
-            c * Real.log x - C ≤
-              (Nat.card (lucasNonWieferichPlacesUpTo (1 : 𝓞 K) (-1 : 𝓞 K) k x) : ℝ)
-
-/-- Proof of `NumberFieldWallSunSunProgressionBound` from
-`numberField_wallSunSun_progression_lower_bound`. -/
-theorem numberFieldWallSunSunProgressionBound_proved :
-    NumberFieldWallSunSunProgressionBound :=
-  fun habc K _ _ _ hk =>
-    numberField_wallSunSun_progression_lower_bound habc K hk
 
 /-! ## Open unconditional questions -/
 

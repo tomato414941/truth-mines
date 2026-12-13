@@ -28,8 +28,9 @@ This module establishes:
      and the classical Frobenius-index non-Wieferich property
      `lucasU P Q (Ideal.absNorm 𝔭.asIdeal ∓ 1) ∈ 𝔭.asIdeal \ 𝔭.asIdeal ^ 2`), and
    - `m ∣ Ideal.absNorm 𝔭.asIdeal - 1 ∨ m ∣ Ideal.absNorm 𝔭.asIdeal + 1`.
-4. **Degenerate finiteness (`finite_lucasNonWieferichPlaces_of_degenerate`)** and **unconditional
-   non-degeneracy of the Fibonacci / Wall–Sun–Sun pair `(1, -1)`** over every number field `K`.
+4. **Degenerate finiteness (`finite_lucasNonWieferichPlaces_of_degenerate`)**: if `Q = 0`,
+   `lucasDisc P Q = 0`, or `(α : L) / (β : L)` is a root of unity, only finitely many places of `K`
+   are Lucas non-Wieferich.
 -/
 
 set_option autoImplicit false
@@ -847,71 +848,6 @@ theorem finite_lucasNonWieferichPlaces_of_degenerate {K L : Type*} [Field K] [Nu
     change (Place.fin 𝔭).abv (lucasU P Q r : K) ≠ 1
     rw [Place.abv_fin]
     exact ((FinPlace.abv_lt_one_iff 𝔭 _).mpr hmem).ne
-
-/-- Unconditional positivity/non-vanishing of the Fibonacci sequence `lucasU (1 : 𝓞 K) (-1 : 𝓞 K) n`
-for all `n ≥ 1` over every number field `K`. -/
-lemma fibonacci_lucasU_ne_zero {K : Type*} [Field K] [NumberField K] {n : ℕ} (hn : 0 < n) :
-    lucasU (1 : 𝓞 K) (-1 : 𝓞 K) n ≠ 0 := by
-  have hnat : ∀ m : ℕ, ∃ c : ℕ, (0 < m → 0 < c) ∧ lucasU (1 : 𝓞 K) (-1 : 𝓞 K) m = (c : 𝓞 K) := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | h m ih =>
-      match m with
-      | 0 => exact ⟨0, fun h => False.elim (lt_irrefl 0 h), by simp⟩
-      | 1 => exact ⟨1, fun _ => Nat.one_pos, by simp⟩
-      | k + 2 =>
-        obtain ⟨c1, hc1_pos, hc1_eq⟩ := ih (k + 1) (by omega)
-        obtain ⟨c0, _, hc0_eq⟩ := ih k (by omega)
-        refine ⟨c1 + c0, fun _ => Nat.add_pos_left (hc1_pos (Nat.succ_pos k)) c0, ?_⟩
-        rw [lucasU_succ_succ, hc1_eq, hc0_eq]
-        push_cast
-        ring
-  obtain ⟨c, hc_pos, hc_eq⟩ := hnat n
-  rw [hc_eq]
-  exact_mod_cast (hc_pos hn).ne'
-
-/-- **Unconditional Non-Degeneracy of the Fibonacci / Wall–Sun–Sun Pair `(1, -1)`**:
-Over every algebraic number field `K` and any number field extension `L / K` containing roots
-`α, β : 𝓞 L` of `X ^ 2 - X - 1`, `(-1 : 𝓞 K) ≠ 0`, `lucasDisc (1 : 𝓞 K) (-1 : 𝓞 K) ≠ 0`, and
-`(α : L) / (β : L)` is not a root of unity. -/
-theorem fibonacci_nondegenerate {K L : Type*} [Field K] [NumberField K]
-    [Field L] [NumberField L] [Algebra K L] {α β : 𝓞 L}
-    (hsum : α + β = algebraMap (𝓞 K) (𝓞 L) (1 : 𝓞 K))
-    (hprod : α * β = algebraMap (𝓞 K) (𝓞 L) (-1 : 𝓞 K)) :
-    (-1 : 𝓞 K) ≠ 0 ∧
-      lucasDisc (1 : 𝓞 K) (-1 : 𝓞 K) ≠ 0 ∧
-      ¬ IsOfFinOrder ((α : L) / (β : L)) := by
-  have hQ_ne : (-1 : 𝓞 K) ≠ 0 := by norm_num
-  have hΔ_ne : lucasDisc (1 : 𝓞 K) (-1 : 𝓞 K) ≠ 0 := by
-    unfold lucasDisc
-    norm_num
-  refine ⟨hQ_ne, hΔ_ne, fun hord => ?_⟩
-  have hβL : (β : L) ≠ 0 := by
-    intro h0
-    have hQL : algebraMap (𝓞 K) (𝓞 L) (-1 : 𝓞 K) = 0 := by
-      rw [← hprod]
-      apply Subtype.ext
-      change (α : L) * (β : L) = 0
-      rw [h0, mul_zero]
-    exact hQ_ne (FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L) (by rw [map_zero]; exact hQL))
-  obtain ⟨d, hd_pos, hd_pow⟩ := isOfFinOrder_iff_pow_eq_one.mp hord
-  have hpow_eq : α ^ d = β ^ d := by
-    apply Subtype.ext
-    change (α : L) ^ d = (β : L) ^ d
-    rw [div_pow, div_eq_one_iff_eq (pow_ne_zero d hβL)] at hd_pow
-    exact hd_pow
-  have hbin : (α - β) * algebraMap (𝓞 K) (𝓞 L) (lucasU (1 : 𝓞 K) (-1 : 𝓞 K) d) = 0 := by
-    rw [binet_lucasU hsum hprod d, hpow_eq, sub_self]
-  have hdiff_ne : α - β ≠ 0 := by
-    intro h0
-    apply hΔ_ne
-    have h0' : algebraMap (𝓞 K) (𝓞 L) (lucasDisc (1 : 𝓞 K) (-1 : 𝓞 K)) = 0 := by
-      rw [← sq_sub_eq_lucasDisc hsum hprod, h0, zero_pow two_ne_zero]
-    exact FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L) (by simpa using h0')
-  have hmap0 : algebraMap (𝓞 K) (𝓞 L) (lucasU (1 : 𝓞 K) (-1 : 𝓞 K) d) = 0 :=
-    (mul_eq_zero.mp hbin).resolve_left hdiff_ne
-  exact fibonacci_lucasU_ne_zero hd_pos
-    (FaithfulSMul.algebraMap_injective (𝓞 K) (𝓞 L) (by simpa using hmap0))
 
 end ContractionAndOrder
 
