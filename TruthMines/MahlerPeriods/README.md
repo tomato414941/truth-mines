@@ -78,6 +78,47 @@ numerator and denominator. Reading $J$ [steps](ReadSteps.lean)
 costs no new table entries and leaves error at most $b^{-Jn}$.
 The variable positions are handled by the dimension argument below.
 
+### Distance to arbitrary finite words
+
+Fix $K\ge 1$. For a word $v$ of length $N$ in the base-$b$ alphabet,
+write $p_v(m)$ for the number of distinct factors of length $m$
+**contained in the word**. Let $H_N(x,v)$ count the discrepancies
+with the first $N$ fractional digits of $x$. For every irrational
+real $x$ algebraic over $P$, [PrefixErrors.lean](PrefixErrors.lean) gives
+
+$$
+\lim_{N\to\infty}
+\min_{v:\,p_v(m)\le Km\ (1\le m\le N)}
+\frac{H_N(x,v)}{\log N}=+\infty.
+$$
+
+The minimizer may change with $N$. For example, this works uniformly
+against prefixes of all automatic words with given input base and
+bounded kernel size. For $\pi$, [Yu, Corollary 1.5](https://arxiv.org/pdf/2612.11441#page=4)
+treats sequences with at most two aligned blocks at each scale $k^j$.
+Their length-$m$ factors number at most $4km$ by taking the smallest
+$k^j\ge m$ and recording the offset in a pair of aligned blocks.
+
+Here is how to handle $R\log N$ changes even if the errors concentrate
+in a small part of the word.
+
+1. Append zeros [after the prefix](FiniteWords.lean). This adds at most
+   $m$ factors of length $m$. Let $G(t)$ count errors before $t$.
+   [Maximizing](DyadicWindows.lean) $G(2^s)-8(R+1)s$ over a suitable
+   interval ending at $\lfloor\log_2 N\rfloor$ produces arbitrarily
+   large $n=2^s$ for which $[n,2^j n)$ contains at most $8(R+1)j$
+   errors simultaneously for $2^j\le n$.
+2. Keep the true prefix of length $n$ as a single coordinate.
+   [Read the comparison word](ErrorApproximation.lean) from position $n$
+   using the fixed tables. Each change contributes a digit difference
+   times a shift. At any fixed precision only a bounded number of
+   changes are needed. This puts $x$ in the approximation field.
+3. Disjointness would give $x\in E\subset P$. But all length-$n$
+   blocks of $x$ starting in $[n,(2^j-1)n)$ are then distinct for
+   fixed $j$ and large $n$. Each change affects at most $n$ blocks.
+   [Counting the surviving blocks](BlockLoss.lean) gives a contradiction
+   when $2^j-2>K+1+8(R+1)j$.
+
 ## Linear disjointness
 
 The [joint theorem](Subseries.lean) gives $L$ linearly disjoint
@@ -87,8 +128,18 @@ together.
 * All Mahler values as specified below.
 * All subseries of $\sum_{n\ge0}a^{q^n}$ for $a\in E$ with
   $|a|<1$ and any integer $q\ge2$.
-* All real numbers $x$ with $p_b(x,n)=O(n)$ in some integer base
-  $b\ge2$. Here one fixed free ultrafilter works for every generator.
+* All real numbers $x$ for which, in some integer base $b\ge2$,
+  every sufficiently long prefix of length $N$ is within $R\log N$
+  changes of a length-$N$ word with $p_v(m)\le Km$ at all lengths.
+  The constants $K,R$ may depend on $x$. This includes every number
+  with $p_b(x,n)=O(n)$.
+
+For the third class, take any finite family of generators and apply the
+[window argument](CommonWindows.lean) to the **sum** of their error
+counts. This gives one sampling filter for the whole family, even
+in different bases. The other two classes work with any filter.
+Since each relation involves only finitely many generators, this
+[proves disjointness](LogErrorsField.lean) for the full field.
 
 Let $M$ be the field generated over $E$ by **all Mahler values**.
 Then $M$ and $P$ are linearly disjoint over $E$. In particular
