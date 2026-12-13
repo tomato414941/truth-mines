@@ -31,15 +31,21 @@ def penalty (h : ℝ) (g : ℂ → ℝ) (z : ℂ) (x : Disk) :=
 def regularized (h : ℝ) (g : ℂ → ℝ) (x : Disk) :=
   ∫ y, g y * log (shift h ((x:ℂ)-y)) ∂patch
 
+private lemma pullback {f : ℂ → ℝ → ℝ} (hf : Continuous (Function.uncurry f)) :
+    Continuous (fun p : ℂ × Disk => f p.1 ⟪(p.2:ℂ),p.1⟫) :=
+  hf.comp (show Continuous (fun p : ℂ × Disk => (p.1, ⟪(p.2:ℂ),p.1⟫)) by fun_prop)
+
 lemma observed_continuous (hh : 0 < h) (hg : Bounded g) :
     Continuous (Function.uncurry (observed h g)) :=
-  (profile_continuous hh hg).comp (show Continuous
-    (fun p : ℂ × Disk => (p.1, ⟪(p.2:ℂ),p.1⟫)) by fun_prop)
+  pullback (profile_continuous hh hg)
 
 lemma penalty_continuous (hh : 0 < h) (hg : Bounded g) :
     Continuous (Function.uncurry (penalty h g)) :=
-  ((field_continuous hh hg).comp (show Continuous
-    (fun p : ℂ × Disk => (p.1, ⟪(p.2:ℂ),p.1⟫)) by fun_prop)).pow 2
+  (pullback (field_continuous hh hg)).pow 2
+
+private lemma segment_continuous {f : ℂ → ℝ → ℝ} (hf : Continuous (Function.uncurry f))
+    (z : ℂ) : Continuous (fun t : Segment => f z t) :=
+  hf.comp (show Continuous (fun x : Segment => (z,(x:ℝ))) by fun_prop)
 
 variable (μ ν : Measure Disk) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
@@ -51,10 +57,8 @@ private lemma section_int {f : ℂ → Disk → ℝ} (hf : Continuous (Function.
 lemma observed_test (hh : 0 < h) (hg : Bounded g) (hz : ‖z‖ = 1) :
     h * ((∫ x, observed h g z x ∂μ) - ∫ x, observed h g z x ∂ν) ≤
       lineCost * projected μ ν z + h^2 * ∫ x, penalty h g z x ∂ν := by
-  have hc : Continuous (fun t : Segment => profile h g z t) :=
-    (profile_continuous hh hg).comp (show Continuous (fun x : Segment => (z,(x:ℝ))) by fun_prop)
-  have he : Continuous (fun t : Segment => field h g z t) :=
-    (field_continuous hh hg).comp (show Continuous (fun x : Segment => (z,(x:ℝ))) by fun_prop)
+  have hc := segment_continuous (profile_continuous hh hg) z
+  have he := segment_continuous (field_continuous hh hg) z
   let p : Potentials Segment := {
     left := ⟨fun u => h * profile h g z u / lineCost, by fun_prop⟩
     right := ⟨fun v => (-h * profile h g z v - h^2 * field h g z v ^ 2) / lineCost,
