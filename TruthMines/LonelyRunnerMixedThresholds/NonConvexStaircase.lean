@@ -4,21 +4,14 @@ import TruthMines.LonelyRunnerMixedThresholds.Defs
 set_option autoImplicit false
 
 /-!
-# Non-Convexity, Infinite Non-Convex Staircase, and Shifted Mixed Loneliness Parameter Spaces
+# Non-Convexity and Failure of Finite Convex Decomposition for `MLPS_k` (`k ≥ 3`)
 
-Machine-checked resolutions of Questions 2 and 5 of Alathea Jensen, *Mixed thresholds in the
-Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, pp. 14–15:
+Machine-checked negative resolution of Question 2 of Alathea Jensen, *Mixed thresholds in the
+Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 14:
 
-* **Question 2 (Jensen, 2026)** — *Non-convexity and failure of finite convex decomposition*:
-  * **`mlps_not_finite_union_of_convex`**: For every `k ≥ 3` and every finite family `F` of convex
-    subsets of `ℝ^k`, `mixedLonelinessParamSpace k ≠ ⋃ C ∈ F, C`.
-  * **`mlps_not_convex`**: For every `k ≥ 3`, `mixedLonelinessParamSpace k` is not convex.
-* **Question 5 (Jensen, 2026)** — *Shifted mixed loneliness parameter spaces `SMLPS_k`*:
-  * **`smlps_two_eq_mlps_two`**: In dimension `k = 2`, arbitrary real phase shifts cause zero loss:
-    `shiftedMixedLonelinessParamSpace 2 = mixedLonelinessParamSpace 2`, and both coincide with the
-    exact polygon `{d ∈ (0, 1/2]^2 | 2 d_0 + d_1 ≤ 1 ∧ d_0 + 2 d_1 ≤ 1}`.
-  * **`smlps_strict_ssubset_mlps`**: For every `k ≥ 3`,
-    `shiftedMixedLonelinessParamSpace k ⊂ mixedLonelinessParamSpace k` strictly.
+* **`mlps_not_finite_union_of_convex`**: For every `k ≥ 3` and every finite family `F` of convex
+  subsets of `ℝ^k`, `mixedLonelinessParamSpace k ≠ ⋃ C ∈ F, C`.
+* **`mlps_not_convex`**: For every `k ≥ 3`, `mixedLonelinessParamSpace k` is not convex.
 -/
 
 namespace TruthMines.LonelyRunnerMixedThresholds
@@ -27,21 +20,6 @@ open scoped BigOperators
 open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
 
 /-! ### Private distance-to-nearest-integer and periodic subinterval measure helpers -/
-
-private lemma distInt_ge_of_Icc_sss {x d : ℝ} (m : ℤ)
-    (hlo : (m : ℝ) + d ≤ x) (hhi : x ≤ (m : ℝ) + 1 - d) :
-    d ≤ distInt x := by
-  rw [le_distInt_iff_forall_int]
-  intro z
-  by_cases hzm : z ≤ m
-  · have hzf : (z : ℝ) ≤ (m : ℝ) := by exact_mod_cast hzm
-    have hdiff : d ≤ x - (z : ℝ) := by linarith
-    exact le_trans hdiff (le_abs_self _)
-  · have hz1 : m + 1 ≤ z := by omega
-    have hzf : (m : ℝ) + 1 ≤ (z : ℝ) := by exact_mod_cast hz1
-    have hdiff : d ≤ (z : ℝ) - x := by linarith
-    rw [← abs_neg, neg_sub]
-    exact le_trans hdiff (le_abs_self _)
 
 private def subSeg (s i : ℕ) (u v : ℝ) : Set ℝ :=
   Set.Icc (((i : ℝ) + u) / (s : ℝ)) (((i : ℝ) + v) / (s : ℝ))
@@ -80,7 +58,7 @@ private lemma mem_subPeriodicUnion_safe {s : ℕ} {d t : ℝ}
     (hs : 0 < s) (hd_pos : 0 < d) (ht : t ∈ subPeriodicUnion s d (1 - d)) :
     t ∈ Set.Ico (0 : ℝ) 1 ∧ d ≤ distInt ((s : ℝ) * t) := by
   rcases mem_subPeriodicUnion_bounds hs hd_pos (by linarith) ht with ⟨hIco, i, _, hlo, hhi⟩
-  refine ⟨hIco, distInt_ge_of_Icc_sss (i : ℤ) ?_ ?_⟩
+  refine ⟨hIco, distInt_ge_of_Icc (i : ℤ) ?_ ?_⟩
   · push_cast; linarith
   · push_cast; linarith
 
@@ -126,12 +104,6 @@ private lemma volume_subPeriodicUnion {s : ℕ} {u v : ℝ}
   rw [← ENNReal.ofReal_nsmul, nsmul_eq_mul, mul_div_cancel₀ _ hs_pos.ne']
 
 /-! ### 1D interval overlap calculus and 2D coprime periodic convolution -/
-
-private def ovLen (A B C D : ℝ) : ℝ :=
-  max 0 (min B D - max A C)
-
-private lemma ovLen_nonneg (A B C D : ℝ) : 0 ≤ ovLen A B C D :=
-  le_max_left 0 _
 
 private lemma ovLen_le_right_width (A B C D : ℝ) (hCD : C ≤ D) :
     ovLen A B C D ≤ D - C := by
@@ -2011,13 +1983,13 @@ private lemma triple_safe_set_measure_ge_eta {m s0 s1 s2 : ℕ}
       rcases mem_subPeriodicUnion_bounds hs0 (by dsimp [u_lo]; linarith) (by dsimp [u_hi]; linarith) ht_sub
         with ⟨_, i, _, hlo_i, hhi_i⟩
       have ht0 : d1M m ≤ distInt ((s0 : ℝ) * t) := by
-        apply distInt_ge_of_Icc_sss (i : ℤ)
+        apply distInt_ge_of_Icc (i : ℤ)
         · dsimp [d1M]; dsimp [u_lo] at hlo_i; push_cast; linarith
         · dsimp [d1M]; dsimp [u_hi] at hhi_i; push_cast; linarith
       have ht_two : d_two ≤ distInt ((u_two : ℝ) * t) := by
         rw [hut_eq]
         push_cast
-        apply distInt_ge_of_Icc_sss (2 * (i : ℤ) + 1)
+        apply distInt_ge_of_Icc (2 * (i : ℤ) + 1)
         · dsimp [u_lo] at hlo_i; push_cast; linarith
         · dsimp [u_hi] at hhi_i; push_cast
           have hdt_9 : d_two ≤ 1 / 9 := le_trans hdt_b.2 h19
@@ -2431,265 +2403,5 @@ theorem mlps_not_convex {k : ℕ} (hk : 3 ≤ k) :
     rw [Finset.mem_singleton.mp hC]
     exact hconv
   · simp
-
-/-- **Exact Characterization and Shift Invariance of `SMLPS_2` (`k = 2`)**
-(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 5, p. 15):
-In dimension `k = 2`, the shifted mixed loneliness parameter space coincides with the unshifted
-space, and both equal the exact two-runner threshold polygon
-`{d ∈ (0, 1/2]^2 | 2 d_0 + d_1 ≤ 1 ∧ d_0 + 2 d_1 ≤ 1}`. -/
-theorem smlps_two_eq_mlps_two :
-    shiftedMixedLonelinessParamSpace 2 = mixedLonelinessParamSpace 2 ∧
-      mixedLonelinessParamSpace 2 =
-        {d : Fin 2 → ℝ | IsValidThresholdVec d ∧ 2 * d 0 + d 1 ≤ 1 ∧ d 0 + 2 * d 1 ≤ 1} := by
-  let poly : Set (Fin 2 → ℝ) :=
-    {d : Fin 2 → ℝ | IsValidThresholdVec d ∧ 2 * d 0 + d 1 ≤ 1 ∧ d 0 + 2 * d 1 ≤ 1}
-  have hsmlps_sub_mlps : shiftedMixedLonelinessParamSpace 2 ⊆ mixedLonelinessParamSpace 2 := by
-    rintro d ⟨hval, hsh⟩
-    refine ⟨hval, fun s hs => ?_⟩
-    rcases hsh s hs (fun _ => 0) with ⟨t, ht⟩
-    exact ⟨t, fun i => by simpa using ht i⟩
-  have hmlps_sub_poly : mixedLonelinessParamSpace 2 ⊆ poly := by
-    rintro d ⟨hval, hholds⟩
-    have hpair : ∀ x y : ℝ,
-        (∃ t : ℝ, x ≤ distInt ((1 : ℝ) * t) ∧ y ≤ distInt ((2 : ℝ) * t)) →
-        2 * x + y ≤ 1 := by
-      rintro x y ⟨t, ht0, ht1⟩
-      rw [one_mul] at ht0
-      let z : ℤ := ⌊t⌋
-      let f : ℝ := Int.fract t
-      have htf : t = (z : ℝ) + f := (Int.floor_add_fract t).symm
-      have hflo : x ≤ f := le_trans ht0 (min_le_left _ _)
-      have hfhi : f ≤ 1 - x := by
-        have := le_trans ht0 (min_le_right _ _)
-        linarith
-      have h2 : y ≤ |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht1) (2 * z + 1)
-      have h2f : |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| = |2 * f - 1| := by
-        push_cast; rw [htf]; ring_nf
-      rw [h2f] at h2
-      rcases le_or_gt (2 * f - 1) 0 with hn | hp
-      · rw [abs_of_nonpos hn] at h2; linarith
-      · rw [abs_of_pos hp] at h2; linarith
-    refine ⟨hval, ?_, ?_⟩
-    · let s12 : Fin 2 → ℕ := ![1, 2]
-      have hs12 : IsDistinctPosSpeeds s12 := by
-        refine ⟨fun i => by fin_cases i <;> decide, fun i j hij => ?_⟩
-        fin_cases i <;> fin_cases j <;> simp [s12] at hij ⊢
-      rcases hholds s12 hs12 with ⟨t, ht⟩
-      exact hpair (d 0) (d 1) ⟨t, by simpa [s12] using ht 0, by simpa [s12] using ht 1⟩
-    · let s21 : Fin 2 → ℕ := ![2, 1]
-      have hs21 : IsDistinctPosSpeeds s21 := by
-        refine ⟨fun i => by fin_cases i <;> decide, fun i j hij => ?_⟩
-        fin_cases i <;> fin_cases j <;> simp [s21] at hij ⊢
-      rcases hholds s21 hs21 with ⟨t, ht⟩
-      have h := hpair (d 1) (d 0) ⟨t, by simpa [s21] using ht 1, by simpa [s21] using ht 0⟩
-      linarith
-  have hpoly_sub_smlps : poly ⊆ shiftedMixedLonelinessParamSpace 2 := by
-    rintro d ⟨hval, hsum1, hsum2⟩
-    refine ⟨hval, fun s hs α => ?_⟩
-    have hd0_pos : 0 < d 0 := (hval 0).1
-    have hd0_hi : d 0 ≤ 1 / 2 := (hval 0).2
-    have hd1_pos : 0 < d 1 := (hval 1).1
-    have hd1_hi : d 1 ≤ 1 / 2 := (hval 1).2
-    have hs0 : 0 < s 0 := hs.1 0
-    have hs1 : 0 < s 1 := hs.1 1
-    have hs01_ne : s 0 ≠ s 1 := fun h => absurd (hs.2 h) (by decide)
-    let g : ℕ := Nat.gcd (s 0) (s 1)
-    have hg_pos : 0 < g := Nat.gcd_pos_of_pos_left _ hs0
-    let a : ℕ := s 0 / g
-    let b : ℕ := s 1 / g
-    have hs0_eq : g * a = s 0 := Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
-    have hs1_eq : g * b = s 1 := Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)
-    have ha_pos : 0 < a := by
-      rcases Nat.eq_zero_or_pos a with h0 | hp; · rw [h0, mul_zero] at hs0_eq; omega
-      · exact hp
-    have hb_pos : 0 < b := by
-      rcases Nat.eq_zero_or_pos b with h0 | hp; · rw [h0, mul_zero] at hs1_eq; omega
-      · exact hp
-    have hab_ne : a ≠ b := fun h => hs01_ne (by rw [← hs0_eq, ← hs1_eq, h])
-    have hcop : Nat.Coprime a b := Nat.coprime_div_gcd_div_gcd hg_pos
-    have hg_r : (0 : ℝ) < (g : ℝ) := by exact_mod_cast hg_pos
-    have ha_r : (0 : ℝ) < (a : ℝ) := by exact_mod_cast ha_pos
-    have hb_r : (0 : ℝ) < (b : ℝ) := by exact_mod_cast hb_pos
-    let W : ℝ := (a : ℝ) * (1 - 2 * d 1) + (b : ℝ) * (1 - 2 * d 0)
-    have hW_ge1 : 1 ≤ W := by
-      dsimp [W]
-      have ha1 : (1 : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha_pos
-      have hb1 : (1 : ℝ) ≤ (b : ℝ) := by exact_mod_cast hb_pos
-      by_cases ha2 : 2 ≤ a
-      · have ha2_r : (2 : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha2
-        nlinarith
-      · have hb2 : 2 ≤ b := by omega
-        have hb2_r : (2 : ℝ) ≤ (b : ℝ) := by exact_mod_cast hb2
-        nlinarith
-    have hW_pos : 0 < W := by linarith
-    let beta : ℝ := α 1 - ((b : ℝ) / (a : ℝ)) * α 0
-    let L : ℝ := (a : ℝ) * d 1 - (b : ℝ) * (1 - d 0)
-    let k : ℤ := ⌊(a : ℝ) * beta - L⌋
-    let y : ℝ := (a : ℝ) * beta - (k : ℝ)
-    have hy_lo : L ≤ y := by
-      dsimp [y, k]
-      have := Int.floor_le ((a : ℝ) * beta - L)
-      linarith
-    have hy_hi : y ≤ L + W := by
-      dsimp [y, k]
-      have := Int.lt_floor_add_one ((a : ℝ) * beta - L)
-      linarith
-    let lam : ℝ := (y - L) / W
-    have hlam0 : 0 ≤ lam := div_nonneg (by linarith) hW_pos.le
-    have hlam1 : lam ≤ 1 := (div_le_one hW_pos).mpr (by linarith)
-    let u0 : ℝ := (1 - lam) * (1 - d 0) + lam * d 0
-    let u1 : ℝ := (1 - lam) * d 1 + lam * (1 - d 1)
-    have hu0_lo : d 0 ≤ u0 := by dsimp [u0]; nlinarith
-    have hu0_hi : u0 ≤ 1 - d 0 := by dsimp [u0]; nlinarith
-    have hu1_lo : d 1 ≤ u1 := by dsimp [u1]; nlinarith
-    have hu1_hi : u1 ≤ 1 - d 1 := by dsimp [u1]; nlinarith
-    have hlin_rel : (a : ℝ) * u1 - (b : ℝ) * u0 = y := by
-      dsimp [u0, u1, lam]
-      have : (a : ℝ) * ((1 - (y - L) / W) * d 1 + ((y - L) / W) * (1 - d 1)) -
-          (b : ℝ) * ((1 - (y - L) / W) * (1 - d 0) + ((y - L) / W) * d 0) =
-          L + ((y - L) / W) * W := by
-        dsimp [L, W]; ring
-      rw [this, div_mul_cancel₀ _ hW_pos.ne']
-      ring
-    have hbez : (a : ℤ) * Nat.gcdA a b + (b : ℤ) * Nat.gcdB a b = 1 := by
-      have h := Nat.gcd_eq_gcd_ab a b
-      rw [hcop.gcd_eq_one] at h
-      simpa using h.symm
-    let m1 : ℤ := k * Nat.gcdA a b
-    let m0 : ℤ := -k * Nat.gcdB a b
-    have hm_rel : (a : ℤ) * m1 - (b : ℤ) * m0 = k := by
-      dsimp [m1, m0]
-      calc
-        (a : ℤ) * (k * Nat.gcdA a b) - (b : ℤ) * (-k * Nat.gcdB a b)
-            = k * ((a : ℤ) * Nat.gcdA a b + (b : ℤ) * Nat.gcdB a b) := by ring
-        _ = k * 1 := by rw [hbez]
-        _ = k := mul_one k
-    have hm_rel_r : (a : ℝ) * (m1 : ℝ) - (b : ℝ) * (m0 : ℝ) = (k : ℝ) := by
-      exact_mod_cast hm_rel
-    let t : ℝ := ((m0 : ℝ) + u0 - α 0) / ((g : ℝ) * (a : ℝ))
-    refine ⟨t, fun i => ?_⟩
-    have hi_cases : i = 0 ∨ i = 1 := by fin_cases i <;> simp
-    rcases hi_cases with rfl | rfl
-    · have hst0 : (s 0 : ℝ) * t + α 0 = (m0 : ℝ) + u0 := by
-        rw [← hs0_eq]; push_cast; dsimp [t]
-        field_simp [hg_r.ne', ha_r.ne']
-        ring
-      rw [hst0]
-      exact distInt_ge_of_Icc_sss m0 (by linarith) (by linarith)
-    · have hst1 : (s 1 : ℝ) * t + α 1 = (m1 : ℝ) + u1 := by
-        rw [← hs1_eq]; push_cast; dsimp [t]
-        have hab_beta : (a : ℝ) * beta = (a : ℝ) * α 1 - (b : ℝ) * α 0 := by
-          dsimp [beta]; field_simp [ha_r.ne']
-        have hy_def : y = (a : ℝ) * beta - (k : ℝ) := rfl
-        field_simp [hg_r.ne', ha_r.ne']
-        linarith
-      rw [hst1]
-      exact distInt_ge_of_Icc_sss m1 (by linarith) (by linarith)
-  exact ⟨Set.Subset.antisymm hsmlps_sub_mlps (le_trans hmlps_sub_poly hpoly_sub_smlps),
-    Set.Subset.antisymm hmlps_sub_poly (le_trans hpoly_sub_smlps hsmlps_sub_mlps)⟩
-
-/-- **Strict Separation of Shifted and Unshifted Mixed Loneliness Spaces (`k ≥ 3`)**
-(Alathea Jensen, `arXiv:2605.27941v1`, May 2026, Section 5, Question 5, p. 15):
-For every dimension `k ≥ 3`, `shiftedMixedLonelinessParamSpace k` is a strict subset of
-`mixedLonelinessParamSpace k`. -/
-theorem smlps_strict_ssubset_mlps {k : ℕ} (hk : 3 ≤ k) :
-    shiftedMixedLonelinessParamSpace k ⊂ mixedLonelinessParamSpace k := by
-  rw [Set.ssubset_iff_subset_ne]
-  refine ⟨?_, ?_⟩
-  · rintro d ⟨hval, hsh⟩
-    refine ⟨hval, fun s hs => ?_⟩
-    rcases hsh s hs (fun _ => 0) with ⟨t, ht⟩
-    exact ⟨t, fun i => by simpa using ht i⟩
-  · intro heq
-    let p : Fin k → ℝ := staircaseVec k 4
-    have hp_mlps : p ∈ mixedLonelinessParamSpace k := staircaseVec_mem_mlps hk (by decide)
-    rw [← heq] at hp_mlps
-    let s : Fin k → ℕ := fun i =>
-      if i.1 = 0 then 2
-      else if i.1 = 1 then 1
-      else i.1 + 1
-    have hs : IsDistinctPosSpeeds s := by
-      refine ⟨?_, ?_⟩
-      · intro i; dsimp [s]; split_ifs <;> omega
-      · intro i j hij
-        apply Fin.ext
-        dsimp [s] at hij
-        split_ifs at hij <;> omega
-    let α : Fin k → ℝ := fun i =>
-      if i.1 = 1 ∨ i.1 = 2 then 1 / 4 else 0
-    rcases hp_mlps.2 s hs α with ⟨t, ht⟩
-    let i0 : Fin k := ⟨0, by omega⟩
-    let i1 : Fin k := ⟨1, by omega⟩
-    let i2 : Fin k := ⟨2, by omega⟩
-    have hp0 : p i0 = 7167 / 16384 := by
-      dsimp [p, staircaseVec, i0, d1M, deltaM, etaM]
-      norm_num
-    have hp1 : p i1 = 1 / 16 := by
-      dsimp [p, staircaseVec, i1, d2M]
-      norm_num
-    have hp2 : p i2 = 59 / 576 := by
-      dsimp [p, staircaseVec, i2, d3M]
-      norm_num
-    have ht0 : (7167 : ℝ) / 16384 ≤ distInt ((2 : ℝ) * t) := by
-      have := ht i0
-      rw [hp0] at this
-      simpa [s, α, i0] using this
-    have ht1 : (1 : ℝ) / 16 ≤ distInt ((1 : ℝ) * t + 1 / 4) := by
-      have := ht i1
-      rw [hp1] at this
-      simpa [s, α, i1] using this
-    have ht2 : (59 : ℝ) / 576 ≤ distInt ((3 : ℝ) * t + 1 / 4) := by
-      have := ht i2
-      rw [hp2] at this
-      simpa [s, α, i2] using this
-    let z : ℤ := ⌊t⌋
-    let f : ℝ := Int.fract t
-    have htf : t = (z : ℝ) + f := (Int.floor_add_fract t).symm
-    have hf_nn : 0 ≤ f := Int.fract_nonneg t
-    have hf_lt1 : f < 1 := Int.fract_lt_one t
-    rcases lt_or_ge f (1 / 2) with hf_lo | hf_hi
-    · -- Lower half f ∈ [0, 1/2): ‖2 t‖ ≥ 1791/4096 forces f ∈ [1791/8192, 2305/8192], refuting ‖3 t + 1/4‖ ≥ 59/576!
-      have h2_0 : (7167 : ℝ) / 16384 ≤ |(2 : ℝ) * t - ((2 * z : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht0) (2 * z)
-      have h2_1 : (7167 : ℝ) / 16384 ≤ |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht0) (2 * z + 1)
-      have h2_0_eq : |(2 : ℝ) * t - ((2 * z : ℤ) : ℝ)| = 2 * f := by
-        have : (2 : ℝ) * t - ((2 * z : ℤ) : ℝ) = 2 * f := by push_cast; rw [htf]; ring
-        rw [this, abs_of_nonneg (by linarith)]
-      have h2_1_eq : |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| = 1 - 2 * f := by
-        have : (2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ) = -(1 - 2 * f) := by push_cast; rw [htf]; ring
-        rw [this, abs_neg, abs_of_pos (by linarith)]
-      rw [h2_0_eq] at h2_0
-      rw [h2_1_eq] at h2_1
-      have h3_1 : (59 : ℝ) / 576 ≤ |((3 : ℝ) * t + 1 / 4) - ((3 * z + 1 : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht2) (3 * z + 1)
-      have h3_eq : |((3 : ℝ) * t + 1 / 4) - ((3 * z + 1 : ℤ) : ℝ)| = |3 * f - 3 / 4| := by
-        push_cast; rw [htf]; ring_nf
-      rw [h3_eq] at h3_1
-      rcases le_or_gt (3 * f - 3 / 4) 0 with hn | hp_abs
-      · rw [abs_of_nonpos hn] at h3_1; linarith
-      · rw [abs_of_pos hp_abs] at h3_1; linarith
-    · -- Upper half f ∈ [1/2, 1): ‖2 t‖ ≥ 1791/4096 forces f ∈ [5887/8192, 6401/8192], refuting ‖t + 1/4‖ ≥ 1/16!
-      have h2_1 : (7167 : ℝ) / 16384 ≤ |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht0) (2 * z + 1)
-      have h2_2 : (7167 : ℝ) / 16384 ≤ |(2 : ℝ) * t - ((2 * z + 2 : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht0) (2 * z + 2)
-      have h2_1_eq : |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| = 2 * f - 1 := by
-        have : (2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ) = 2 * f - 1 := by push_cast; rw [htf]; ring
-        rw [this, abs_of_nonneg (by linarith)]
-      have h2_2_eq : |(2 : ℝ) * t - ((2 * z + 2 : ℤ) : ℝ)| = 2 - 2 * f := by
-        have : (2 : ℝ) * t - ((2 * z + 2 : ℤ) : ℝ) = -(2 - 2 * f) := by push_cast; rw [htf]; ring
-        rw [this, abs_neg, abs_of_pos (by linarith)]
-      rw [h2_1_eq] at h2_1
-      rw [h2_2_eq] at h2_2
-      have h1_1 : (1 : ℝ) / 16 ≤ |((1 : ℝ) * t + 1 / 4) - ((z + 1 : ℤ) : ℝ)| :=
-        (le_distInt_iff_forall_int.mp ht1) (z + 1)
-      have h1_eq : |((1 : ℝ) * t + 1 / 4) - ((z + 1 : ℤ) : ℝ)| = |f - 3 / 4| := by
-        push_cast; rw [htf]; ring_nf
-      rw [h1_eq] at h1_1
-      rcases le_or_gt (f - 3 / 4) 0 with hn | hp_abs
-      · rw [abs_of_nonpos hn] at h1_1; linarith
-      · rw [abs_of_pos hp_abs] at h1_1; linarith
 
 end TruthMines.LonelyRunnerMixedThresholds

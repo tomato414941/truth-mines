@@ -23,21 +23,6 @@ namespace TruthMines.LonelyRunnerMixedThresholds
 open scoped BigOperators
 open TruthMines.LonelyRunnerSpectralGap
 
-private lemma distInt_ge_of_Icc {x d : ℝ} (m : ℤ)
-    (hlo : (m : ℝ) + d ≤ x) (hhi : x ≤ (m : ℝ) + 1 - d) :
-    d ≤ distInt x := by
-  rw [le_distInt_iff_forall_int]
-  intro z
-  by_cases hzm : z ≤ m
-  · have hzf : (z : ℝ) ≤ (m : ℝ) := by exact_mod_cast hzm
-    have hdiff : d ≤ x - (z : ℝ) := by linarith
-    exact le_trans hdiff (le_abs_self _)
-  · have hz1 : m + 1 ≤ z := by omega
-    have hzf : (m : ℝ) + 1 ≤ (z : ℝ) := by exact_mod_cast hz1
-    have hdiff : d ≤ (z : ℝ) - x := by linarith
-    rw [← abs_neg, neg_sub]
-    exact le_trans hdiff (le_abs_self _)
-
 private lemma nondiv_mul_of_lt {M s : ℕ} (hM : 1 ≤ M) (hs_pos : 0 < s) (hs_le : s ≤ M) :
     ¬ ((2 * M + 1) ∣ s * M) := by
   have hcop : Nat.Coprime (2 * M + 1) M := by

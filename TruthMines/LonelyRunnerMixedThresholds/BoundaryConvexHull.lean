@@ -28,21 +28,6 @@ namespace TruthMines.LonelyRunnerMixedThresholds
 open scoped BigOperators
 open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
 
-private lemma distInt_ge_of_Icc_bch {x d : ℝ} (m : ℤ)
-    (hlo : (m : ℝ) + d ≤ x) (hhi : x ≤ (m : ℝ) + 1 - d) :
-    d ≤ distInt x := by
-  rw [le_distInt_iff_forall_int]
-  intro z
-  by_cases hzm : z ≤ m
-  · have hzf : (z : ℝ) ≤ (m : ℝ) := by exact_mod_cast hzm
-    have hdiff : d ≤ x - (z : ℝ) := by linarith
-    exact le_trans hdiff (le_abs_self _)
-  · have hz1 : m + 1 ≤ z := by omega
-    have hzf : (m : ℝ) + 1 ≤ (z : ℝ) := by exact_mod_cast hz1
-    have hdiff : d ≤ (z : ℝ) - x := by linarith
-    rw [← abs_neg, neg_sub]
-    exact le_trans hdiff (le_abs_self _)
-
 /-! ### Single-interval width lemma and periodic-grid Bézout lemma -/
 
 private lemma single_interval_avoids_bad {u v d : ℝ} {s : ℕ}
@@ -53,7 +38,7 @@ private lemma single_interval_avoids_bad {u v d : ℝ} {s : ℕ}
   have hm_le : (m : ℝ) ≤ (s : ℝ) * u + d := Int.floor_le _
   have hm_lt : (s : ℝ) * u + d < (m : ℝ) + 1 := Int.lt_floor_add_one _
   by_cases hleft : (m : ℝ) + d ≤ (s : ℝ) * u
-  · exact ⟨u, ⟨le_rfl, huv⟩, distInt_ge_of_Icc_bch m hleft (by linarith)⟩
+  · exact ⟨u, ⟨le_rfl, huv⟩, distInt_ge_of_Icc m hleft (by linarith)⟩
   · push Not at hleft
     let t : ℝ := ((m : ℝ) + d) / (s : ℝ)
     have hst : (s : ℝ) * t = (m : ℝ) + d := by
@@ -67,7 +52,7 @@ private lemma single_interval_avoids_bad {u v d : ℝ} {s : ℕ}
       linarith
     refine ⟨t, ⟨htu, htv⟩, ?_⟩
     rw [hst]
-    exact distInt_ge_of_Icc_bch m le_rfl (by linarith)
+    exact distInt_ge_of_Icc m le_rfl (by linarith)
 
 private lemma periodic_grid_bezout_witness {a0 b0 g s3 : ℕ} {d1 d2 d3 t0 : ℝ}
     (hg : 2 ≤ g) (hcop : Nat.Coprime s3 g) (hd3_le : d3 ≤ 1 / 4)
@@ -131,7 +116,7 @@ private lemma periodic_grid_bezout_witness {a0 b0 g s3 : ℕ} {d1 d2 d3 t0 : ℝ
       field_simp [hg_pos.ne']
       linarith
     rw [hst3]
-    apply distInt_ge_of_Icc_bch m
+    apply distInt_ge_of_Icc m
     · have : d3 ≤ ((s3 : ℝ) * t0 + (r : ℝ)) / (g : ℝ) := by
         rw [le_div_iff₀ hg_pos, mul_comm]
         linarith
@@ -177,7 +162,7 @@ private lemma mem_safePeriodicUnion_imp {s : ℕ} {d t : ℝ}
       have := (le_div_iff₀ hs_pos).mp hhi
       push_cast
       linarith
-    exact distInt_ge_of_Icc_bch (i : ℤ) hst_lo hst_hi
+    exact distInt_ge_of_Icc (i : ℤ) hst_lo hst_hi
 
 private lemma measurableSet_safePeriodicUnion (s : ℕ) (d : ℝ) :
     MeasurableSet (safePeriodicUnion s d) :=
@@ -219,12 +204,6 @@ private lemma volume_safePeriodicUnion {s : ℕ} {d : ℝ}
   rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range]
   have hnn : 0 ≤ (1 - 2 * d) / (s : ℝ) := div_nonneg (by linarith) hs_pos.le
   rw [← ENNReal.ofReal_nsmul, nsmul_eq_mul, mul_div_cancel₀ _ hs_pos.ne']
-
-private def ovLen (A B C D : ℝ) : ℝ :=
-  max 0 (min B D - max A C)
-
-private lemma ovLen_nonneg (A B C D : ℝ) : 0 ≤ ovLen A B C D :=
-  le_max_left 0 _
 
 private lemma ovLen_add_split {A B C M D : ℝ} (_hAB : A ≤ B) (hCM : C ≤ M) (hMD : M ≤ D) :
     ovLen A B C D = ovLen A B C M + ovLen A B M D := by
@@ -968,91 +947,91 @@ private lemma safe_pair_interval_witness {a0 b0 s3 : ℕ}
       have hsafe12 : ∀ t ∈ Set.Icc ((13 : ℝ) / 36) ((29 : ℝ) / 72),
           (13 : ℝ) / 36 ≤ distInt ((1 : ℝ) * t) ∧ (7 : ℝ) / 36 ≤ distInt ((2 : ℝ) * t) := by
         intro t ⟨h1, h2⟩
-        exact ⟨distInt_ge_of_Icc_bch 0 (by linarith) (by linarith),
-          distInt_ge_of_Icc_bch 0 (by linarith) (by linarith)⟩
+        exact ⟨distInt_ge_of_Icc 0 (by linarith) (by linarith),
+          distInt_ge_of_Icc 0 (by linarith) (by linarith)⟩
       rcases single_interval_avoids_bad hs3_pos (d := 7 / 36) (u := 13 / 36) (v := 29 / 72)
         (by norm_num) (by norm_num) (by linarith) with ⟨t, ht_mem, ht3⟩
       exact ⟨t, by push_cast; exact (hsafe12 t ht_mem).1, by push_cast; exact (hsafe12 t ht_mem).2, ht3⟩
     · have hs3_cases : s3 = 3 ∨ s3 = 4 ∨ s3 = 5 ∨ s3 = 6 ∨ s3 = 7 ∨ s3 = 8 ∨ s3 = 9 := by omega
       rcases hs3_cases with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact ⟨173 / 432, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num)⟩
-      · exact ⟨55 / 144, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num)⟩
-      · exact ⟨13 / 36, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num)⟩
-      · exact ⟨83 / 216, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 2 (by norm_num) (by norm_num)⟩
-      · exact ⟨8 / 21, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 2 (by norm_num) (by norm_num)⟩
-      · exact ⟨77 / 192, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 3 (by norm_num) (by norm_num)⟩
-      · exact ⟨55 / 144, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 3 (by norm_num) (by norm_num)⟩
+      · exact ⟨173 / 432, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num)⟩
+      · exact ⟨55 / 144, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num)⟩
+      · exact ⟨13 / 36, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num)⟩
+      · exact ⟨83 / 216, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 2 (by norm_num) (by norm_num)⟩
+      · exact ⟨8 / 21, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 2 (by norm_num) (by norm_num)⟩
+      · exact ⟨77 / 192, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 3 (by norm_num) (by norm_num)⟩
+      · exact ⟨55 / 144, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 3 (by norm_num) (by norm_num)⟩
   · by_cases hs3_ge : 4 ≤ s3
     · have hs3_r : (4 : ℝ) ≤ (s3 : ℝ) := by exact_mod_cast hs3_ge
       have hsafe15 : ∀ t ∈ Set.Icc ((79 : ℝ) / 180) ((101 : ℝ) / 180),
           (13 : ℝ) / 36 ≤ distInt ((1 : ℝ) * t) ∧ (7 : ℝ) / 36 ≤ distInt ((5 : ℝ) * t) := by
         intro t ⟨h1, h2⟩
-        exact ⟨distInt_ge_of_Icc_bch 0 (by linarith) (by linarith),
-          distInt_ge_of_Icc_bch 2 (by linarith) (by linarith)⟩
+        exact ⟨distInt_ge_of_Icc 0 (by linarith) (by linarith),
+          distInt_ge_of_Icc 2 (by linarith) (by linarith)⟩
       rcases single_interval_avoids_bad hs3_pos (d := 7 / 36) (u := 79 / 180) (v := 101 / 180)
         (by norm_num) (by norm_num) (by linarith) with ⟨t, ht_mem, ht3⟩
       exact ⟨t, by push_cast; exact (hsafe15 t ht_mem).1, by push_cast; exact (hsafe15 t ht_mem).2, ht3⟩
     · have hs3_cases : s3 = 2 ∨ s3 = 3 := by omega
       rcases hs3_cases with rfl | rfl
-      · exact ⟨13 / 36, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
-      · exact ⟨1 / 2, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 2 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num)⟩
+      · exact ⟨13 / 36, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
+      · exact ⟨1 / 2, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 2 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num)⟩
   · by_cases hs3_ge : 5 ≤ s3
     · have hs3_r : (5 : ℝ) ≤ (s3 : ℝ) := by exact_mod_cast hs3_ge
       have hsafe31 : ∀ t ∈ Set.Icc ((49 : ℝ) / 108) ((59 : ℝ) / 108),
           (13 : ℝ) / 36 ≤ distInt ((3 : ℝ) * t) ∧ (7 : ℝ) / 36 ≤ distInt ((1 : ℝ) * t) := by
         intro t ⟨h1, h2⟩
-        exact ⟨distInt_ge_of_Icc_bch 1 (by linarith) (by linarith),
-          distInt_ge_of_Icc_bch 0 (by linarith) (by linarith)⟩
+        exact ⟨distInt_ge_of_Icc 1 (by linarith) (by linarith),
+          distInt_ge_of_Icc 0 (by linarith) (by linarith)⟩
       rcases single_interval_avoids_bad hs3_pos (d := 7 / 36) (u := 49 / 108) (v := 59 / 108)
         (by norm_num) (by norm_num) (by linarith) with ⟨t, ht_mem, ht3⟩
       exact ⟨t, by push_cast; exact (hsafe31 t ht_mem).1, by push_cast; exact (hsafe31 t ht_mem).2, ht3⟩
     · have hs3_cases : s3 = 2 ∨ s3 = 4 := by omega
       rcases hs3_cases with rfl | rfl
-      · exact ⟨11 / 54, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
-      · exact ⟨19 / 96, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
+      · exact ⟨11 / 54, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
+      · exact ⟨19 / 96, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
   · by_cases hs3_ge : 6 ≤ s3
     · have hs3_r : (6 : ℝ) ≤ (s3 : ℝ) := by exact_mod_cast hs3_ge
       have hsafe41 : ∀ t ∈ Set.Icc ((49 : ℝ) / 144) ((59 : ℝ) / 144),
           (13 : ℝ) / 36 ≤ distInt ((4 : ℝ) * t) ∧ (7 : ℝ) / 36 ≤ distInt ((1 : ℝ) * t) := by
         intro t ⟨h1, h2⟩
-        exact ⟨distInt_ge_of_Icc_bch 1 (by linarith) (by linarith),
-          distInt_ge_of_Icc_bch 0 (by linarith) (by linarith)⟩
+        exact ⟨distInt_ge_of_Icc 1 (by linarith) (by linarith),
+          distInt_ge_of_Icc 0 (by linarith) (by linarith)⟩
       rcases single_interval_avoids_bad hs3_pos (d := 7 / 36) (u := 49 / 144) (v := 59 / 144)
         (by norm_num) (by norm_num) (by linarith) with ⟨t, ht_mem, ht3⟩
       exact ⟨t, by push_cast; exact (hsafe41 t ht_mem).1, by push_cast; exact (hsafe41 t ht_mem).2, ht3⟩
     · have hs3_cases : s3 = 2 ∨ s3 = 3 ∨ s3 = 5 := by omega
       rcases hs3_cases with rfl | rfl | rfl
-      · exact ⟨107 / 288, distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
-      · exact ⟨349 / 864, distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num)⟩
-      · exact ⟨101 / 288, distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-          distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num)⟩
+      · exact ⟨107 / 288, distInt_ge_of_Icc 1 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
+      · exact ⟨349 / 864, distInt_ge_of_Icc 1 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num)⟩
+      · exact ⟨101 / 288, distInt_ge_of_Icc 1 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+          distInt_ge_of_Icc 1 (by norm_num) (by norm_num)⟩
 
 private lemma primitive_triple_witness_13_7_7 {s1 s2 s3 : ℕ}
     (hs1 : 0 < s1) (hs2 : 0 < s2) (hs3 : 0 < s3)
@@ -1122,14 +1101,14 @@ private lemma primitive_triple_witness_13_7_7 {s1 s2 s3 : ℕ}
       have hex_t0 : ∃ t0 : ℝ,
           (13 : ℝ) / 36 ≤ distInt ((a : ℝ) * t0) ∧ (7 : ℝ) / 36 ≤ distInt ((b : ℝ) * t0) := by
         rcases h4 with ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩ | ⟨ha, hb⟩
-        · rw [ha, hb]; exact ⟨13 / 36, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-            distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
-        · rw [ha, hb]; exact ⟨1 / 2, distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num),
-            distInt_ge_of_Icc_bch 2 (by norm_num) (by norm_num)⟩
-        · rw [ha, hb]; exact ⟨1 / 2, distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num),
-            distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
-        · rw [ha, hb]; exact ⟨3 / 8, distInt_ge_of_Icc_bch 1 (by norm_num) (by norm_num),
-            distInt_ge_of_Icc_bch 0 (by norm_num) (by norm_num)⟩
+        · rw [ha, hb]; exact ⟨13 / 36, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+            distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
+        · rw [ha, hb]; exact ⟨1 / 2, distInt_ge_of_Icc 0 (by norm_num) (by norm_num),
+            distInt_ge_of_Icc 2 (by norm_num) (by norm_num)⟩
+        · rw [ha, hb]; exact ⟨1 / 2, distInt_ge_of_Icc 1 (by norm_num) (by norm_num),
+            distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
+        · rw [ha, hb]; exact ⟨3 / 8, distInt_ge_of_Icc 1 (by norm_num) (by norm_num),
+            distInt_ge_of_Icc 0 (by norm_num) (by norm_num)⟩
       rcases hex_t0 with ⟨t0, ht0_1, ht0_2⟩
       rcases periodic_grid_bezout_witness hg2 hcop_u3g (d3 := 7 / 36) (by norm_num) ht0_1 ht0_2
         with ⟨t, ht1, ht2, ht3⟩
