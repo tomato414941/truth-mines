@@ -20,7 +20,20 @@ generators of the Mordell–Weil group. The proof of finiteness modulo doubling
 uses [ideal classes and units](SquareClasses.lean), so it needs no assumption
 on the class number.
 
-The remaining steps are to express the height test by polynomial conditions,
-bound the indices in a pair of Pell equations, and control the number of
-lifts of each natural number. The finite-fold representation theorem is
-still a goal at this checkpoint.
+[PositiveForm](PositiveForm.lean) proves that a single positive definite
+diagonal form represents precisely the totally nonnegative integers, with
+finite fibers. Multiplication by a unit square balances the embeddings.
+A fixed cone of totally positive integers then contains every balanced
+element. Rounding the coefficients down gives only finitely many possible
+remainders. The four-square theorem absorbs the resulting nonnegative
+integer coefficients, and the inverse unit can be folded into each variable.
+
+[Representative](Representative.lean) bounds the local sizes of integral
+projective representatives in terms of height. [Chord](Chord.lean) encodes
+translations by polynomial equations above the heights of the finitely
+many test directions. [Primitive](Primitive.lean) supplies rational points
+with bounded Bézout certificates.
+
+The finite-fold representation theorem is still in progress. The remaining
+work joins the height test to a pair of Pell equations and controls the
+fibers of the complete polynomial definition.
