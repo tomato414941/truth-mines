@@ -6,34 +6,30 @@ public import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Ring
 
 /-!
-# Oriented Sub-Cell Mixed Flattening for `2^p`-Cell Hypercube Multigraphs
+# Oriented Sub-Cell Mixed Flattening for Multigraph Merge Ranks
 
-This module proves the **Oriented Sub-Cell Mixed Flattening Theorem** for arbitrary `2^p`-cell
-hypercube multigraph tensors under `p` simultaneous bipartition merges `S_m` (`m : Fin p`), with
-arbitrary internal cell spaces and **no restriction against over-full pieces**.
+This module develops the **Oriented Sub-Cell Mixed Flattening** machinery used by
+`RectangleContent.lean` to resolve the four-cell rectangle-content conjecture of Ruhollah Majdoddin
+(`arXiv:2610.41622v1`, §4.4, §4.8, and §5 Problem 3) with arbitrary finite nonempty internal cell
+spaces and **no restriction against over-full pieces**.
 
 Unlike cell-grouped 4-party flattenings, Song-Chen-Sun-Hu inequalities, or quantum functionals
-`F^θ`—which treat each cell `z ∈ {0, 1}^p` as an opaque atomic party and therefore fail whenever
-pieces are over-full across a merge cut—our mixed flattening splits the edge sub-legs *within*
-individual cells according to any chosen edge subset `S ⊆ E` and edge orientation `dir : E → Bool`,
+`F^θ`—which treat each cell `z ∈ {0, 1}^p` as an atomic party and therefore fail whenever pieces
+are over-full across a merge cut—our mixed flattening splits the edge sub-legs *within* individual
+cells according to a chosen active edge subset `S ⊆ E` and edge orientation `dir : E → Bool`,
 sending each active edge's `head` copy to the matrix row and its `tail` copy to the matrix column.
 
 Main results:
-* `hasRankLe_iff_matrix_rank_le`: Exact equivalence between outer-product sum rank `HasRankLe`
-  and standard Mathlib `Matrix.rank` over any field `F`.
-* `exists_piece_simultaneous_oriented_rank_bound`: For every decomposition
-  `α • f_G = ∑ i ∈ I, π i` (`α ≠ 0`) over any field `F`, any active edge set `S`, and any
-  orientation `dir`, there exists a **single piece** `i ∈ I` that simultaneously satisfies
-  `∏_{e ∈ forwardEdges m} |Ω e| ≤ #I * (∏_{e ∈ backwardEdges m} |Ω e|) * (mergeMatrix m (π i)).rank`
+* `hasRankLe_iff_matrix_rank_le`: Equivalence between outer-product sum rank `HasRankLe` and
+  standard Mathlib `Matrix.rank` over any field `F`.
+* `HasRankLe.cross_index_penalty`: Cross-index leakage bound for sub-cell mixed flattenings.
+* `exists_piece_uniform_polarized_rank_bound`: Polarized uniform bond-dimension `N` theorem proving
+  that for every decomposition `∀ cfg, ∑ i ∈ I, π i cfg = α * f_G cfg` (`α ≠ 0`) over any field `F`
+  (with finite nonempty internal cell spaces `Loc z` and arbitrary over-full pieces), any active
+  edge set `S`, any orientation `dir`, and any per-merge polarity `pol : Fin p → Bool`, there
+  exists a **single piece** `i ∈ I` simultaneously satisfying
+  `N ^ (#(forwardEdgesPol m) - #(backwardEdgesPol m)) ≤ #I * (mergeMatrix m (π i)).rank`
   for all `m : Fin p`.
-* `exists_piece_uniform_oriented_rank_bound`: Uniform bond-dimension `N` specialization giving
-  `N ^ (r_m^+ - r_m^-) ≤ #I * (mergeMatrix m (π i)).rank` simultaneously across all `p` merges.
-* `hypercube_monotone_no_trade`: Every coordinate-monotone `2^p`-cell configuration admits zero
-  rank trade across all `p` merges simultaneously, even with arbitrary over-full pieces.
-* `threeCube_fourSpaceDiagonals_half_floor`: On the four crossing space diagonals of `{0, 1}^3`
-  (`r_0 = r_1 = r_2 = 4`), every decomposition contains a single piece of rank at least `N^2 / #I`
-  simultaneously across all three merges (per-merge rate `≥ 1/2`, exceeding the `1/3` single-merge
-  pigeonhole floor).
 -/
 
 @[expose] public section
@@ -470,146 +466,6 @@ private theorem forward_wrongRow_wrongCol_prod_eq
   refine Finset.prod_congr rfl fun e _ => ?_
   cases (G.head dir e) m <;> cases (G.tail dir e) m <;> simp
 
-/-- **Master `2^p`-Cell Oriented Sub-Cell Mixed Flattening Theorem**:
-For any decomposition `∀ cfg, ∑ i ∈ I, π i cfg = α * G.graphTensor Loc F cfg` (`α ≠ 0`) over any
-field `F`, any active edge subset `S ⊆ E`, and any orientation `dir : E → Bool`, there exists a
-**single piece** `i ∈ I` that simultaneously satisfies
-`∏_{e ∈ forwardEdges m} |Ω e| ≤ #I * (∏_{e ∈ backwardEdges m} |Ω e|) * (mergeMatrix m (π i)).rank`
-for **all `p` merges `m : Fin p`**, with arbitrary internal cell spaces and arbitrary over-full
-pieces allowed. -/
-theorem exists_piece_simultaneous_oriented_rank_bound
-    {p : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {Ω : E → Type*}
-    [∀ e, Fintype (Ω e)] [∀ e, Nonempty (Ω e)] [∀ e, DecidableEq (Ω e)]
-    {Loc : Cell p → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
-    {F : Type*} [Field F] {ι : Type*}
-    (G : CellMultigraph p E Ω) (I : Finset ι) (π : ι → G.CellTensor Loc F)
-    {α : F} (hα : α ≠ 0)
-    (hsum : ∀ cfg, ∑ i ∈ I, π i cfg = α * G.graphTensor Loc F cfg)
-    (S : Finset E) (dir : E → Bool) :
-    ∃ i ∈ I, ∀ m : Fin p,
-      ∏ e ∈ G.forwardEdges S dir m, Fintype.card (Ω e) ≤
-        #I * (∏ e ∈ G.backwardEdges S dir m, Fintype.card (Ω e)) *
-          (G.mergeMatrix Loc m (π i)).rank := by
-  classical
-  let loc0 : (z : Cell p) → Loc z := fun z => Classical.arbitrary (Loc z)
-  let base : (e : E) → Ω e := fun e => Classical.arbitrary (Ω e)
-  let M : ι → Matrix (ActiveIdx Ω S) (ActiveIdx Ω S) F :=
-    fun i => mixedMatrix G Loc S dir loc0 base (π i)
-  have hMsum : ∑ i ∈ I, M i = α • (1 : Matrix (ActiveIdx Ω S) (ActiveIdx Ω S) F) := by
-    rw [← mixedMatrix_smul_graphTensor G Loc S dir loc0 base α]
-    ext row col
-    rw [Matrix.sum_apply]
-    simp only [M, mixedMatrix, Matrix.of_apply]
-    exact hsum (mixedCfg G Loc S dir loc0 base row col)
-  have hEach : ∀ i ∈ I, HasRankLe (M i) (M i).rank :=
-    fun i _ => (hasRankLe_iff_matrix_rank_le (M i) (M i).rank).2 le_rfl
-  have hTotal : HasRankLe (α • (1 : Matrix (ActiveIdx Ω S) (ActiveIdx Ω S) F))
-      (∑ i ∈ I, (M i).rank) := by
-    rw [← hMsum]
-    exact HasRankLe.sum I M (fun i => (M i).rank) hEach
-  have hCardLe : Fintype.card (ActiveIdx Ω S) ≤ ∑ i ∈ I, (M i).rank :=
-    card_le_of_hasRankLe_smul_one hα hTotal
-  rw [card_activeIdx Ω S] at hCardLe
-  have hPosS : 0 < ∏ e ∈ S, Fintype.card (Ω e) :=
-    Finset.prod_pos fun e _ => Fintype.card_pos
-  have hIne : I.Nonempty := by
-    by_contra hEmpty
-    rw [Finset.not_nonempty_iff_eq_empty.1 hEmpty, Finset.sum_empty] at hCardLe
-    exact Nat.not_lt.2 hCardLe hPosS
-  obtain ⟨i, hi, hMax⟩ : ∃ i ∈ I, ∏ e ∈ S, Fintype.card (Ω e) ≤ #I * (M i).rank := by
-    obtain ⟨i, hi, hmax_all⟩ := Finset.exists_max_image I (fun j => (M j).rank) hIne
-    refine ⟨i, hi, hCardLe.trans ?_⟩
-    simpa [smul_eq_mul] using Finset.sum_le_card_nsmul I (fun j => (M j).rank) (M i).rank hmax_all
-  refine ⟨i, hi, fun m => ?_⟩
-  have hMergeRank : HasRankLe (G.mergeMatrix Loc m (π i)) (G.mergeMatrix Loc m (π i)).rank :=
-    (hasRankLe_iff_matrix_rank_le _ _).2 le_rfl
-  have hMixedLe : (M i).rank ≤
-      (G.mergeMatrix Loc m (π i)).rank *
-        (∏ e ∈ wrongRowEdges G S dir m, Fintype.card (Ω e)) *
-        (∏ e ∈ wrongColEdges G S dir m, Fintype.card (Ω e)) :=
-    (hasRankLe_iff_matrix_rank_le (M i) _).1
-      (mixedMatrix_hasRankLe_of_mergeMatrix G Loc S dir loc0 base m (π i) hMergeRank)
-  have hMul :
-      (∏ e ∈ G.forwardEdges S dir m, Fintype.card (Ω e)) * (∏ e ∈ S, Fintype.card (Ω e)) ≤
-        (#I * (∏ e ∈ G.backwardEdges S dir m, Fintype.card (Ω e)) *
-          (G.mergeMatrix Loc m (π i)).rank) * (∏ e ∈ S, Fintype.card (Ω e)) := by
-    calc
-      (∏ e ∈ G.forwardEdges S dir m, Fintype.card (Ω e)) * (∏ e ∈ S, Fintype.card (Ω e)) ≤
-          (∏ e ∈ G.forwardEdges S dir m, Fintype.card (Ω e)) * (#I * (M i).rank) :=
-        Nat.mul_le_mul_left _ hMax
-      _ ≤ (∏ e ∈ G.forwardEdges S dir m, Fintype.card (Ω e)) *
-          (#I * ((G.mergeMatrix Loc m (π i)).rank *
-            (∏ e ∈ wrongRowEdges G S dir m, Fintype.card (Ω e)) *
-            (∏ e ∈ wrongColEdges G S dir m, Fintype.card (Ω e)))) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hMixedLe)
-      _ = #I * (G.mergeMatrix Loc m (π i)).rank *
-          ((∏ e ∈ G.forwardEdges S dir m, Fintype.card (Ω e)) *
-            ((∏ e ∈ wrongRowEdges G S dir m, Fintype.card (Ω e)) *
-              (∏ e ∈ wrongColEdges G S dir m, Fintype.card (Ω e)))) := by ring
-      _ = #I * (G.mergeMatrix Loc m (π i)).rank *
-          ((∏ e ∈ S, Fintype.card (Ω e)) *
-            (∏ e ∈ G.backwardEdges S dir m, Fintype.card (Ω e))) := by
-        rw [forward_wrongRow_wrongCol_prod_eq G S dir m]
-      _ = (#I * (∏ e ∈ G.backwardEdges S dir m, Fintype.card (Ω e)) *
-          (G.mergeMatrix Loc m (π i)).rank) * (∏ e ∈ S, Fintype.card (Ω e)) := by ring
-  exact Nat.le_of_mul_le_mul_right hMul hPosS
-
-/-- Uniform bond-dimension `N` corollary: for any active edge set `S` and orientation `dir`,
-there exists a **single piece** `i ∈ I` simultaneously satisfying
-`N ^ (#(forwardEdges m) - #(backwardEdges m)) ≤ #I * (mergeMatrix m (π i)).rank`
-across all `p` merges `m : Fin p`. -/
-theorem exists_piece_uniform_oriented_rank_bound
-    {p : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {Ω : E → Type*}
-    [∀ e, Fintype (Ω e)] [∀ e, DecidableEq (Ω e)]
-    {Loc : Cell p → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
-    {F : Type*} [Field F] {ι : Type*}
-    (G : CellMultigraph p E Ω) {N : ℕ} (hN : 1 ≤ N)
-    (hcard : ∀ e : E, Fintype.card (Ω e) = N)
-    (I : Finset ι) (π : ι → G.CellTensor Loc F)
-    {α : F} (hα : α ≠ 0)
-    (hsum : ∀ cfg, ∑ i ∈ I, π i cfg = α * G.graphTensor Loc F cfg)
-    (S : Finset E) (dir : E → Bool) :
-    ∃ i ∈ I, ∀ m : Fin p,
-      N ^ (#(G.forwardEdges S dir m) - #(G.backwardEdges S dir m)) ≤
-        #I * (G.mergeMatrix Loc m (π i)).rank := by
-  have hne : ∀ e, Nonempty (Ω e) := fun e =>
-    Fintype.card_pos_iff.1 (by rw [hcard e]; exact Nat.lt_of_lt_of_le Nat.zero_lt_one hN)
-  obtain ⟨i, hi, hbound⟩ :=
-    @exists_piece_simultaneous_oriented_rank_bound p E _ _ Ω _ hne _ Loc _ _ F _ ι
-      G I π α hα hsum S dir
-  refine ⟨i, hi, fun m => ?_⟩
-  have hm := hbound m
-  simp only [hcard, Finset.prod_const] at hm
-  by_cases hle : #(G.backwardEdges S dir m) ≤ #(G.forwardEdges S dir m)
-  · have hsplit :
-        N ^ #(G.forwardEdges S dir m) =
-          N ^ (#(G.forwardEdges S dir m) - #(G.backwardEdges S dir m)) *
-            N ^ #(G.backwardEdges S dir m) := by
-      rw [← pow_add, Nat.sub_add_cancel hle]
-    rw [hsplit] at hm
-    have hposB : 0 < N ^ #(G.backwardEdges S dir m) :=
-      Nat.pow_pos (Nat.lt_of_lt_of_le Nat.zero_lt_one hN)
-    have hm' :
-        N ^ (#(G.forwardEdges S dir m) - #(G.backwardEdges S dir m)) *
-          N ^ #(G.backwardEdges S dir m) ≤
-        (#I * (G.mergeMatrix Loc m (π i)).rank) * N ^ #(G.backwardEdges S dir m) := by
-      calc
-        N ^ (#(G.forwardEdges S dir m) - #(G.backwardEdges S dir m)) *
-            N ^ #(G.backwardEdges S dir m) ≤
-          #I * N ^ #(G.backwardEdges S dir m) * (G.mergeMatrix Loc m (π i)).rank := hm
-        _ = (#I * (G.mergeMatrix Loc m (π i)).rank) * N ^ #(G.backwardEdges S dir m) := by ring
-    exact Nat.le_of_mul_le_mul_right hm' hposB
-  · have hzero : #(G.forwardEdges S dir m) - #(G.backwardEdges S dir m) = 0 :=
-      Nat.sub_eq_zero_of_le (Nat.le_of_not_le hle)
-    rw [hzero, pow_zero]
-    have hIpos : 1 ≤ #I := Finset.one_le_card.2 ⟨i, hi⟩
-    have hRpos : 1 ≤ (G.mergeMatrix Loc m (π i)).rank := by
-      by_contra hR0
-      have h0 : (G.mergeMatrix Loc m (π i)).rank = 0 := by omega
-      rw [h0, mul_zero] at hm
-      exact Nat.not_lt.2 hm (Nat.pow_pos (Nat.lt_of_lt_of_le Nat.zero_lt_one hN))
-    exact Nat.mul_le_mul hIpos hRpos
-
 /-- Polarized forward edges across merge `m`: `head = pol ∧ tail = !pol`. -/
 def CellMultigraph.forwardEdgesPol {p : ℕ} {E : Type*} {Ω : E → Type*}
     (G : CellMultigraph p E Ω) (S : Finset E) (dir : E → Bool) (pol : Bool) (m : Fin p) :
@@ -894,134 +750,5 @@ theorem exists_piece_uniform_polarized_rank_bound
       rw [h0, mul_zero] at hm
       exact Nat.not_lt.2 hm (Nat.pow_pos hNpos)
     exact Nat.mul_le_mul hIpos hRpos
-
-/-! ## Multi-merge hypercube corollaries (`p` merges, `2^p` cells) -/
-
-/-- Edges of `G` that cross merge `m : Fin p`. -/
-def CellMultigraph.crossingEdges {p : ℕ} {E : Type*} [Fintype E] {Ω : E → Type*}
-    (G : CellMultigraph p E Ω) (m : Fin p) : Finset E :=
-  Finset.univ.filter fun e => (G.u e) m ≠ (G.v e) m
-
-/-- **Coordinate-Monotone `2^p`-Cell Zero-Trade Theorem** (resolving the monotone `2^p`-cell
-multi-merge barrier in Majdoddin, `arXiv:2610.41622v1`, §4.8 and §5 Open Problem 4):
-If every edge `e : E` of `G` connects coordinatewise comparable cells (either `u e ≤ v e` in all
-`p` coordinates or `v e ≤ u e` in all `p` coordinates), then **no cost can be traded among the `p`
-merges even when arbitrary over-full pieces are allowed**: every decomposition contains a **single
-piece** `i ∈ I` paying the full crossing rank `N ^ #(crossingEdges m) / #I` simultaneously across
-all `p` merges `m : Fin p`. -/
-theorem hypercube_monotone_no_trade
-    {p : ℕ} {E : Type*} [Fintype E] [DecidableEq E] {Ω : E → Type*}
-    [∀ e, Fintype (Ω e)] [∀ e, DecidableEq (Ω e)]
-    {Loc : Cell p → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
-    {F : Type*} [Field F] {ι : Type*}
-    (G : CellMultigraph p E Ω) {N : ℕ} (hN : 1 ≤ N)
-    (hcard : ∀ e : E, Fintype.card (Ω e) = N)
-    (hmono : ∀ e : E,
-      (∀ k : Fin p, (G.u e) k = true → (G.v e) k = true) ∨
-      (∀ k : Fin p, (G.v e) k = true → (G.u e) k = true))
-    (I : Finset ι) (π : ι → G.CellTensor Loc F)
-    {α : F} (hα : α ≠ 0)
-    (hsum : ∀ cfg, ∑ i ∈ I, π i cfg = α * G.graphTensor Loc F cfg) :
-    ∃ i ∈ I, ∀ m : Fin p,
-      N ^ #(G.crossingEdges m) ≤ #I * (G.mergeMatrix Loc m (π i)).rank := by
-  classical
-  let dir : E → Bool := fun e =>
-    if ∀ k : Fin p, (G.u e) k = true → (G.v e) k = true then false else true
-  obtain ⟨i, hi, hbound⟩ :=
-    exists_piece_uniform_oriented_rank_bound G hN hcard I π hα hsum Finset.univ dir
-  refine ⟨i, hi, fun m => ?_⟩
-  have hdir_pos : ∀ {e : E}, (∀ k : Fin p, (G.u e) k = true → (G.v e) k = true) →
-      dir e = false := by
-    intro e h1; simp only [dir]; split_ifs; rfl
-  have hdir_neg : ∀ {e : E}, ¬ (∀ k : Fin p, (G.u e) k = true → (G.v e) k = true) →
-      dir e = true := by
-    intro e h1; simp only [dir]; split_ifs; rfl
-  have hback : G.backwardEdges Finset.univ dir m = ∅ := by
-    ext e
-    simp only [CellMultigraph.backwardEdges, Finset.mem_filter, Finset.mem_univ, true_and,
-      Finset.notMem_empty, iff_false, not_and]
-    intro hhead htail
-    by_cases h1 : ∀ k : Fin p, (G.u e) k = true → (G.v e) k = true
-    · simp only [CellMultigraph.head, CellMultigraph.tail, hdir_pos h1, ↓reduceIte] at hhead htail
-      have := h1 m hhead
-      simp [htail] at this
-    · have h2 : ∀ k : Fin p, (G.v e) k = true → (G.u e) k = true := (hmono e).resolve_left h1
-      simp only [CellMultigraph.head, CellMultigraph.tail, hdir_neg h1, Bool.true_eq_false,
-        ↓reduceIte] at hhead htail
-      have := h2 m hhead
-      simp [htail] at this
-  have hfwd : G.forwardEdges Finset.univ dir m = G.crossingEdges m := by
-    ext e
-    simp only [CellMultigraph.forwardEdges, CellMultigraph.crossingEdges, Finset.mem_filter,
-      Finset.mem_univ, true_and]
-    by_cases h1 : ∀ k : Fin p, (G.u e) k = true → (G.v e) k = true
-    · simp only [CellMultigraph.head, CellMultigraph.tail, hdir_pos h1, ↓reduceIte]
-      cases hu : (G.u e) m <;> cases hv : (G.v e) m
-      · simp
-      · simp
-      · exfalso; have := h1 m hu; simp [hv] at this
-      · simp
-    · have h2 : ∀ k : Fin p, (G.v e) k = true → (G.u e) k = true := (hmono e).resolve_left h1
-      simp only [CellMultigraph.head, CellMultigraph.tail, hdir_neg h1, Bool.true_eq_false,
-        ↓reduceIte]
-      cases hu : (G.u e) m <;> cases hv : (G.v e) m
-      · simp
-      · exfalso; have := h2 m hv; simp [hu] at this
-      · simp
-      · simp
-  have hm := hbound m
-  rw [hfwd, hback, Finset.card_empty, Nat.sub_zero] at hm
-  exact hm
-
-/-- The 4 crossing space diagonals of the 3-cube `{0, 1}^3` (`p = 3` merges):
-`(000, 111)`, `(100, 011)`, `(010, 101)`, `(001, 110)`. -/
-def threeCubeSpaceDiagonals (A : Type*) : CellMultigraph 3 (Fin 4) (fun _ => A) where
-  u := fun d => match d with
-    | ⟨0, _⟩ => fun _ => false
-    | ⟨1, _⟩ => fun m => decide (m.1 = 0)
-    | ⟨2, _⟩ => fun m => decide (m.1 = 1)
-    | ⟨3, _⟩ => fun m => decide (m.1 = 2)
-  v := fun d => match d with
-    | ⟨0, _⟩ => fun _ => true
-    | ⟨1, _⟩ => fun m => decide (m.1 ≠ 0)
-    | ⟨2, _⟩ => fun m => decide (m.1 ≠ 1)
-    | ⟨3, _⟩ => fun m => decide (m.1 ≠ 2)
-
-private theorem threeCubeSpaceDiagonals_net_two (m : Fin 3) :
-    #(Finset.univ.filter fun d : Fin 4 =>
-        ((threeCubeSpaceDiagonals Unit).u d) m = false ∧
-          ((threeCubeSpaceDiagonals Unit).v d) m = true) -
-      #(Finset.univ.filter fun d : Fin 4 =>
-        ((threeCubeSpaceDiagonals Unit).u d) m = true ∧
-          ((threeCubeSpaceDiagonals Unit).v d) m = false) = 2 := by
-  revert m; decide
-
-/-- **Three-Merge Space-Diagonal `1/2`-Floor**:
-On the four crossing space diagonals of `{0, 1}^3` (`#(crossingEdges m) = 4` for each of the 3
-merges `m ∈ Fin 3`), every decomposition contains a **single piece** `i ∈ I` achieving
-`N^2 ≤ #I * (mergeMatrix m (π i)).rank` across **all three merges simultaneously**—establishing a
-simultaneous per-merge rate floor of `2 / 4 = 1 / 2` (strictly exceeding the naive `1 / 3`
-single-merge pigeonhole floor, even when arbitrary over-full pieces are allowed). -/
-theorem threeCube_fourSpaceDiagonals_half_floor
-    {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
-    {Loc : Cell 3 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
-    {F : Type*} [Field F] {ι : Type*}
-    (I : Finset ι) (π : ι → (threeCubeSpaceDiagonals A).CellTensor Loc F)
-    {α : F} (hα : α ≠ 0)
-    (hsum : ∀ cfg, ∑ i ∈ I, π i cfg = α * (threeCubeSpaceDiagonals A).graphTensor Loc F cfg) :
-    ∃ i ∈ I, ∀ m : Fin 3,
-      (Fintype.card A) ^ 2 ≤ #I * ((threeCubeSpaceDiagonals A).mergeMatrix Loc m (π i)).rank := by
-  have hN : 1 ≤ Fintype.card A := Fintype.card_pos
-  obtain ⟨i, hi, hbound⟩ :=
-    exists_piece_uniform_oriented_rank_bound (threeCubeSpaceDiagonals A) hN (fun _ => rfl)
-      I π hα hsum Finset.univ (fun _ => false)
-  refine ⟨i, hi, fun m => ?_⟩
-  have hdiff :
-      #((threeCubeSpaceDiagonals A).forwardEdges Finset.univ (fun _ => false) m) -
-        #((threeCubeSpaceDiagonals A).backwardEdges Finset.univ (fun _ => false) m) = 2 := by
-    simpa [CellMultigraph.forwardEdges, CellMultigraph.backwardEdges,
-      CellMultigraph.head, CellMultigraph.tail, threeCubeSpaceDiagonals]
-      using threeCubeSpaceDiagonals_net_two m
-  simpa [hdiff] using hbound m
 
 end TruthMines.FourCellRectangleContent

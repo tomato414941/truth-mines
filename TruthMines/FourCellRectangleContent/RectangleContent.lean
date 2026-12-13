@@ -10,31 +10,58 @@ import Mathlib.Tactic.Ring
 /-!
 # Resolution of the Four-Cell Rectangle-Content Conjecture
 
-This module resolves **Open Problem 3 ("The four-cell lemma / rectangle-content bound")** of
+This module resolves **Problem 3 ("The four-cell lemma / rectangle-content bound")** of
 Ruhollah Majdoddin (*Lowered crossover points of Anthropic's subexponential 3-SAT algorithm*,
-`arXiv:2610.41622v1`, §4.4, §4.8, and §5 Item 3) in the affirmative over every field `F`, with
-arbitrary internal cell spaces and **no restriction against over-full pieces**.
+`arXiv:2610.41622v1`, §4.4, §4.8, and §5 Problem 3) in the affirmative over every field `F`, with
+arbitrary finite nonempty internal cell spaces and **no restriction against over-full pieces**.
 
-For any four-cell multigraph configuration `C = (d, a, v1, v2, h1, h2)` on the cells
-`{00, 01, 10, 11}` of two merges `S_1 = {00, 01} | {10, 11}` (`r_1 = d + a + v1 + v2`) and
-`S_2 = {00, 10} | {01, 11}` (`r_2 = d + a + h1 + h2`), let `μ = min(d, a)` be its rectangle
-content and `|d - a| = max(d, a) - min(d, a)` its excess diagonal count:
+## Verbatim Problem Statement and Claim-to-Lean Parity
 
-* `fourCell_discrete_trade_spectrum`: For every integer `0 ≤ k ≤ 2 * min(d, a)` and every exact
-  identity `∑ i ∈ I, π i = α • f_C` (`α ≠ 0`) over any field `F`, there exists a **single piece**
-  `i ∈ I` that simultaneously satisfies
-  `N ^ (r_1 - k) ≤ #I * (merge1Matrix (π i)).rank` and
-  `N ^ (r_2 - (2 * min(d, a) - k)) ≤ #I * (merge2Matrix (π i)).rank`.
-* `fourCell_midpoint_simultaneous_bound`: Taking `k = min(d, a)`, a single piece simultaneously
-  pays at least `(r_1 - min(d, a))` and `(r_2 - min(d, a))` units of `log_N`-rank up to `#I`.
-* `fourCell_no_trade_of_rectContent_zero`: Whenever `min(d, a) = 0`, no cost can be traded between
-  the two merges even when pieces are over-full across `S_1` or `S_2`.
-* `k4MinusDiagonal_no_trade` and `fourCycle_no_trade_overfull`: Explicit machine-checked
-  resolutions of the two open benchmark configurations named in `arXiv:2610.41622v1` §4.4, §4.8,
-  and §5 Item 3 (`K_4` minus one diagonal and the 4-cycle with over-full pieces).
-* `fourCell_continuous_mixture_trade_bound`: Continuous one-for-one adversary mixture theorem across
-  blocks (`θ ∈ [0, 1]`), proving that `v`-, `h`-, and excess diagonal edges always pay in full and
-  at most `min(d, a)` rectangles trade cost one-for-one between Merge 1 and Merge 2.
+In Majdoddin's rewrite-and-merge model (`arXiv:2610.41622v1`, Definition 4.2):
+* **Block identities `(L2)`**: Each edge string has alphabet `A` of size `N = 2^m`, and a block
+  identity expresses `f_C` up to a nonzero scalar `α` as `∑ i ∈ I, π i` with `#I ≤ 2^{o(m)}`.
+* **Evaluation cost `(L4)`**: Under merge `k ∈ {1, 2}`, a piece `π i` pays its `log_2` flattening
+  rank `c_k(π i) = log_2 rank(π i; S_k)` across the merge bipartition `S_k`, modeled here by
+  `Real.logb 2 (C.merge1Matrix Loc (π i)).rank` and `Real.logb 2 (C.merge2Matrix Loc (π i)).rank`.
+* **Four-cell reduction (§4.3) and over-full pieces (§4.4)**: Under two merges, any configuration
+  meeting two groups of each merge reduces to a four-cell multigraph `C = (d, a, v1, v2, h1, h2)`
+  on `{00, 01, 10, 11}` ("times a factor internal to the cells", modeled by finite nonempty
+  `Loc : Cell 2 → Type*`), with `S_1 = {00, 01} | {10, 11}` (`r_1 = d + a + v1 + v2`) and
+  `S_2 = {00, 10} | {01, 11}` (`r_2 = d + a + h1 + h2`). Because `CellLeg` retains each cell's
+  endpoint copies of all incident edges (including `h1, h2` internal to `S_1` and `v1, v2` internal
+  to `S_2`), side `{00, 01}` of `S_1` has dimension `|A|^{v1 + v2 + 2*h1} * |Loc 00| * |Loc 01|`
+  (matching `2^{m(v + 2*h_1)}` on the 4-cycle when `Loc = Unit`), so unrestricted pieces `π i` can
+  be arbitrarily over-full across `S_1` or `S_2`.
+* **Verbatim conjecture**:
+  - §4.4: *"The conjectured general form (we call it the rectangle-content bound) would say that
+    only `min(d, a)` bits of a four-cell configuration can be traded between the two merges, one
+    for one, and that `v`-, `h`- and excess diagonal edges always pay in full; for `d = a = 1` it
+    is the floor `ρ ≥ 1/2` of Proposition 4.8."*
+  - §4.8: *"The rectangle-content bound of Section 4.4, that only `min(d, a)` bits of a four-cell
+    configuration can be traded, is open. Its smallest open case is `K_4` minus a diagonal; the
+    `4`-cycle is open when over-full pieces are allowed."*
+  - §5 Problem 3: *"3. The four-cell lemma. Does a configuration on all four cells of two merges
+    trade at most its rectangle content? The smallest open case is `K_4` minus one diagonal."*
+
+Writing `r_1 = (|d - a| + v1 + v2) + 2 * min(d, a)` and `r_2 = (|d - a| + h1 + h2) + 2 * min(d, a)`,
+the `min(d, a)` rectangles contain `2 * min(d, a)` crossing diagonal edges:
+* `fourCell_discrete_trade_spectrum`: For every integer `0 ≤ k ≤ 2 * min(d, a)`, a **single piece**
+  `i ∈ I` simultaneously satisfies `|A| ^ (r_1 - k) ≤ #I * (merge1Matrix (π i)).rank` and
+  `|A| ^ (r_2 - (2 * min(d, a) - k)) ≤ #I * (merge2Matrix (π i)).rank`.
+* `fourCell_midpoint_simultaneous_bound` & `fourCell_midpoint_log_rank_bound`: At `k = min(d, a)`,
+  a **single piece** `i ∈ I` simultaneously satisfies
+  `(r_1 - min(d, a)) * log_2 |A| - log_2 #I ≤ log_2 (merge1Matrix (π i)).rank` and
+  `(r_2 - min(d, a)) * log_2 |A| - log_2 #I ≤ log_2 (merge2Matrix (π i)).rank`
+  (improving Lemma 4.11's `- 2 * log_2 |I_C|` loss to `- log_2 #I`, so at most `min(d, a)` bits per
+  block string can be saved simultaneously under both merges; at `d = a = 1, v = h = 0` this yields
+  `(1, 1)`, i.e. `ρ ≥ 1/2`).
+* `fourCell_no_trade_of_rectContent_zero`, `k4MinusDiagonal_no_trade`, and
+  `fourCycle_no_trade_overfull`: Settle `min(d, a) = 0` and both named open cases (`K_4` minus one
+  diagonal and the 4-cycle with over-full pieces).
+* `fourCell_continuous_mixture_trade_bound`: Continuous Proposition 4.8 adversary mixture bound for
+  all `θ ∈ [0, 1]`, proving that `v`-, `h`-, and excess diagonal edges `|d - a|` always pay in full
+  while the `min(d, a)` rectangles trace the exact one-for-one trade line
+  `((r_1 - min(d, a)) + (2θ - 1) min(d, a), (r_2 - min(d, a)) - (2θ - 1) min(d, a))`.
 -/
 
 @[expose] public section
@@ -202,12 +229,12 @@ private theorem card_filter_fin_lt {n t : ℕ} (ht : t ≤ n) :
 /-! ## Main Four-Cell Rectangle-Content Theorems -/
 
 /-- **Full Discrete Trade Spectrum of the Four-Cell Rectangle-Content Bound**
-(resolving Majdoddin, `arXiv:2610.41622v1`, §4.4, §4.8, and §5 Open Problem 3):
-For every four-cell configuration `C = (d, a, v1, v2, h1, h2)`, every bond alphabet `A` of size
-`N = |A| ≥ 1`, every integer `k ≤ 2 * C.rectContent` (`C.rectContent = min d a`), and every
-decomposition `∀ cfg, ∑ i ∈ I, π i cfg = α * f_C cfg` (`α ≠ 0`) over any field `F` (with arbitrary
-internal cell spaces `Loc` and **arbitrary over-full pieces allowed**), there exists a **single
-piece** `i ∈ I` that simultaneously satisfies
+(resolving Majdoddin, `arXiv:2610.41622v1`, §4.4, §4.8, and §5 Problem 3):
+For every four-cell configuration `C = (d, a, v1, v2, h1, h2)`, every finite nonempty bond alphabet
+`A` of size `N = |A| ≥ 1`, every integer `k ≤ 2 * C.rectContent` (`C.rectContent = min d a`), and
+every decomposition `∀ cfg, ∑ i ∈ I, π i cfg = α * f_C cfg` (`α ≠ 0`) over any field `F` (with
+finite nonempty internal cell spaces `Loc` and **arbitrary over-full pieces allowed**), there exists
+a **single piece** `i ∈ I` that simultaneously satisfies
 `N ^ (C.r1 - k) ≤ #I * (C.merge1Matrix Loc (π i)).rank` and
 `N ^ (C.r2 - (2 * C.rectContent - k)) ≤ #I * (C.merge2Matrix Loc (π i)).rank`. -/
 theorem fourCell_discrete_trade_spectrum
@@ -463,10 +490,10 @@ theorem fourCell_no_trade_of_rectContent_zero
 def k4MinusDiagonalConfig : FourCellConfig := ⟨1, 0, 1, 1, 1, 1⟩
 
 /-- **Resolution of the `K_4` Minus One Diagonal Open Case**
-(Majdoddin, `arXiv:2610.41622v1`, §4.4, §4.8, and §5 Open Problem 3):
-No piece family (even over an arbitrary field `F` and with arbitrary over-full pieces) can save a
-bit under both merges on `K_4` minus a diagonal: every decomposition contains a single piece paying
-at least `N ^ 3 / #I` simultaneously across Merge 1 and Merge 2. -/
+(Majdoddin, `arXiv:2610.41622v1`, §4.4, §4.8, and §5 Problem 3):
+No piece family (over any field `F`, with finite nonempty internal cell spaces `Loc` and arbitrary
+over-full pieces) can save a bit under both merges on `K_4` minus a diagonal: every decomposition
+contains a single piece paying at least `|A| ^ 3 / #I` simultaneously across Merge 1 and Merge 2. -/
 theorem k4MinusDiagonal_no_trade
     {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
     {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
@@ -521,12 +548,36 @@ private theorem logb_two_pow_le_mul_rank {N M R : ℕ} (hN : 1 ≤ N) {e : ℕ}
   rw [Real.logb_pow, Real.logb_mul (ne_of_gt hMposR) (ne_of_gt hRposR)] at hlog
   linarith
 
+/-- **Single-Piece `(L4)` Bit-Cost Midpoint Bound**
+(direct four-cell generalization of Majdoddin's Lemma 4.11, `arXiv:2610.41622v1`, §4.4 and
+§5 Problem 3, improving the additive loss from `2 * log_2 |I|` to `log_2 #I`):
+Every block decomposition `∑ i ∈ I, π i = α • f_C` (`α ≠ 0`) over any field `F` (with finite
+nonempty internal cell spaces `Loc` and arbitrary over-full pieces) contains a **single piece**
+`i ∈ I` whose `(L4)` `log_2`-rank costs simultaneously satisfy
+`(r_1 - min(d, a)) * log_2 |A| - log_2 #I ≤ log_2 (merge1Matrix (π i)).rank` and
+`(r_2 - min(d, a)) * log_2 |A| - log_2 #I ≤ log_2 (merge2Matrix (π i)).rank`. -/
+theorem fourCell_midpoint_log_rank_bound
+    (C : FourCellConfig) {A : Type*} [Fintype A] [Nonempty A] [DecidableEq A]
+    {Loc : Cell 2 → Type*} [∀ z, Fintype (Loc z)] [∀ z, Nonempty (Loc z)]
+    {F : Type*} [Field F] {ι : Type*}
+    (I : Finset ι) (π : ι → (C.toMultigraph A).CellTensor Loc F)
+    {α : F} (hα : α ≠ 0)
+    (hsum : ∀ cfg, ∑ i ∈ I, π i cfg = α * (C.toMultigraph A).graphTensor Loc F cfg) :
+    ∃ i ∈ I,
+      ((C.r1 - C.rectContent : ℕ) : ℝ) * Real.logb 2 (Fintype.card A) - Real.logb 2 #I ≤
+        Real.logb 2 (C.merge1Matrix Loc (π i)).rank ∧
+      ((C.r2 - C.rectContent : ℕ) : ℝ) * Real.logb 2 (Fintype.card A) - Real.logb 2 #I ≤
+        Real.logb 2 (C.merge2Matrix Loc (π i)).rank := by
+  have hN : 1 ≤ Fintype.card A := Fintype.card_pos
+  obtain ⟨i, hi, h1, h2⟩ := fourCell_midpoint_simultaneous_bound C I π hα hsum
+  exact ⟨i, hi, logb_two_pow_le_mul_rank hN h1, logb_two_pow_le_mul_rank hN h2⟩
+
 /-- **Continuous One-for-One Rectangle-Content Mixture Theorem**
 (proving the full conjectured rectangle-content trade bound of Majdoddin, `arXiv:2610.41622v1`,
-§4.4, §4.8, and §5 Open Problem 3):
-In every block decomposition `∑ i ∈ I, π i = α • f_C` (`α ≠ 0`) over any field `F` (with arbitrary
-over-full pieces allowed), there exist two pieces `iL, iR ∈ I` such that for **every** mixture
-weight `θ ∈ [0, 1]`:
+§4.4, §4.8, and §5 Problem 3):
+In every block decomposition `∑ i ∈ I, π i = α • f_C` (`α ≠ 0`) over any field `F` (with finite
+nonempty internal cell spaces `Loc` and arbitrary over-full pieces allowed), there exist two pieces
+`iL, iR ∈ I` such that for **every** mixture weight `θ ∈ [0, 1]`:
 * the `θ`-weighted Merge 1 `log_2`-rank cost is at least
   `((|d - a| + v1 + v2) + 2 * θ * min(d, a)) * log_2 |A| - log_2 #I`, and
 * the `θ`-weighted Merge 2 `log_2`-rank cost is at least

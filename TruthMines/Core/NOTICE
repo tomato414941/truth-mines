@@ -36,26 +36,3 @@ lake build TruthMines.OddTensorRank.OddSpecialization
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
 ```
-
-## `TruthMines/Core/Combinatorics/CrossingPieces/` (Apache-2.0)
-
-Adapted from [Anthropic, *formal-math*, commit 6bb031d7](https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/eth/proof)
-under the [Apache License 2.0](LICENSE-APACHE).
-
-Modules are organized by mathematical subject under
-`TruthMines/Core/Combinatorics/CrossingPieces/` with matching
-`TruthMines.Core.Combinatorics.CrossingPieces` namespaces and per-file SPDX
-headers. Starting from the Lean 4.33.1 pure-Mathlib crossing-piece specification
-(`eth/proof/statements/PiecesStatement.lean` and
-`eth/proof/statements/EightSquareStatement.lean`) and Degen-Graves octonion
-eight-square decomposition (`eth/proof/networks/Eight/`), the subset used by
-`TruthMines/FourCellRectangleContent/` was adapted to Lean 4.35.0 with zero
-unused declarations.
-
-Audit command (pinned Lean 4.35.0 and Mathlib):
-
-```sh
-lake build TruthMines.FourCellRectangleContent.CrossingPiecesBounds
-python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/Combinatorics/CrossingPieces TruthMines/FourCellRectangleContent -name '*.lean' | sort)
-```
