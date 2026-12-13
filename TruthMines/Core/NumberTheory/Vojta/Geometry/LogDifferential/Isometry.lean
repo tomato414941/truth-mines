@@ -5,7 +5,7 @@ module
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.Basic
 import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.Elimination
 import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.UnitCriterion
-import TruthMines.Core.NumberTheory.Transcendence.Deep.RZ.Basic
+import TruthMines.Core.NumberTheory.Transcendence.Deep.RZ.Extension
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.RingTheory.LocalRing.ResidueField.Basic

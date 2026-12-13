@@ -206,7 +206,10 @@ namespace and header convention as the abc modules.
   from `ArithmeticLimit.Density`. These selections avoid importing the
   global scheme and measure constructions. The auxiliary field,
   differential and valuation results in `Transcendence/` have
-  the same provenance. `Geometry/LogDifferential/Elimination.lean` supplies
+  the same provenance. `Transcendence/Deep/RZ/Extension.lean` extracts
+  the valuation maps and extension theorem from `Deep.RZ.Basic`, omitting
+  the topology of Riemann–Zariski spaces.
+  `Geometry/LogDifferential/Elimination.lean` supplies
   the induction motive by name for Lean 4.35.0.
 * Files grouping definitions with proofs identify their source modules.
   `Unbounded/RamificationMean.lean` includes the normalized logarithmic

@@ -8,7 +8,7 @@ import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import all TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.Elimination
 import Mathlib.LinearAlgebra.Charpoly.Basic
 import Mathlib.RingTheory.AdjoinRoot
-import TruthMines.Core.NumberTheory.Transcendence.Deep.RZ.Basic
+import TruthMines.Core.NumberTheory.Transcendence.Deep.RZ.Extension
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 namespace TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.Critical
