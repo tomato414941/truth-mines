@@ -1,0 +1,84 @@
+# Third-party attributions under `TruthMines/Core/`
+
+Most of Truth Mines is licensed under the MIT license (see repository root
+[LICENSE](../../LICENSE)). External mathematical libraries adapted under
+`TruthMines/Core/` retain their upstream license as documented below and in
+per-file SPDX headers.
+
+## `TruthMines/Core/NumberTheory/Transcendence/` (Apache-2.0)
+
+Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI)
+under the [Apache License 2.0](LICENSE-APACHE).
+
+Modules are organized by mathematical subject under
+`TruthMines/Core/NumberTheory/` with matching `TruthMines.Core.NumberTheory.*`
+namespaces (dropping upstream vendor prefixes). Starting from the Lean 4.34.1
+pure-Mathlib solution tree, the arithmetic tensor geometry subset used by
+`TruthMines/OddTensorRank/` (price, entropy, comparison, and CAT(0) results; no
+dependency on the extended Riemann hypothesis or comparator challenges) was
+adapted to Lean 4.35.0 as follows:
+
+* All module imports and Lean namespaces were moved to
+  `TruthMines.Core.NumberTheory.Transcendence.*` with per-file SPDX headers.
+* `Arith/Place/Defs.lean` drops two obsolete local instances in proofs of
+  positivity of the ramification index and inertia degree.
+* `Schanuel/ExteriorCost/Sphere.lean` imports the analytic uniqueness API
+  explicitly.
+* `TensorRate/Entropy.lean` comes from
+  `OAI/NumberTheory/ExtendedRiemannHypothesis/TensorRate/` and uses the
+  parallel `Transcendence.TensorRate` implementation so only one copy of the
+  price infrastructure is needed.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.OddTensorRank.OddSpecialization
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
+```
+
+### Curve periods and the Hoffman basis
+
+The comparison used by [DeligneEulerSums](../DeligneEulerSums/) and
+[GaussianPeriods](../GaussianPeriods/) comes from the same Apache-2.0
+revision. The import closure of `Proofs/HoffmanBasis.lean` comprises
+704 modules, counting private and meta imports. It shares the existing
+arithmetic, spectral and tensor modules above. It includes the proof of
+`LoopD.DQual.assembled`, which transports polynomial relations. The
+upstream release wrapper and the separate Dirichlet assembly are outside
+this closure.
+
+The same import, namespace and header changes apply throughout. Source
+references in the adapted files are relative to the upstream Lean module
+root linked above. References in upstream comments to its license refer
+to [LICENSE-APACHE](LICENSE-APACHE).
+
+* The Lean 4.35.0 port adjusts imports, scoping, tactics and renamed
+  Mathlib lemmas. In particular, `Curves/Localization/CarrierSpec.lean`
+  imports `Batteries.Data.Fin.Fold` from Mathlib's existing dependencies.
+* Interface lemmas are grouped with their definitions in `Arith/`,
+  `Curves/`, `Geo/`, `Lefschetz/`, `MixedTate/` and `PadicLogarithms/`.
+  The final power comparison in `Tensor/Diagonal/BoundCore.lean` moves
+  to `Tensor/Diagonal/Bound.lean` with the tactic that uses it.
+* `MixedTate/Actor/Transfer.lean` retains both path displacements and
+  the common specialization of the auxiliary coordinates.
+  `MixedTate/Actor/Proof.lean` carries these coordinates through the
+  frame construction at an ordinary point over a number field.
+  `MixedTate/Actor/Reflection.lean` identifies the scaling character
+  with the cyclotomic character.
+* `MixedTate/Hoffman/Actor.lean`, `Action.lean` and `Orbit.lean` separate
+  the conjugation laws from the filtered action. The original assembly
+  still uses those laws. The construction over the Gaussian field uses
+  the action without requiring complex conjugation to fix that field.
+
+These modifications remain under Apache-2.0. The numerical results in
+`TruthMines/DeligneEulerSums/` and `TruthMines/GaussianPeriods/` use the
+repository MIT license.
+
+Audit command (pinned Lean 4.35.0 and Mathlib):
+
+```sh
+lake build TruthMines.DeligneEulerSums.Results TruthMines.GaussianPeriods.Classical TruthMines.GaussianPeriods.Presentation
+python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
+  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/DeligneEulerSums TruthMines/GaussianPeriods -name '*.lean' | sort)
+```

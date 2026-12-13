@@ -2,9 +2,9 @@ module
 
 public import TruthMines.DeligneEulerSums.RelativeGraph
 public import TruthMines.DeligneEulerSums.Kummer
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.Arith.Local.CycBridge
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.TopAuto
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Arith.Local.ModCyc
+public import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.CycBridge
+import TruthMines.Core.NumberTheory.Transcendence.Fields.TopAuto
+import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.ModCyc
 
 /-!
 # An odd Kummer translation at the prime above two
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence Curves Arith.Local PadicLogarithms
+open TruthMines.Core.NumberTheory.Transcendence Curves Arith.Local PadicLogarithms
 open MixedTate.Hoffman.Arithmetic IntermediateField
 open TruthMines.DeligneEulerSums
 

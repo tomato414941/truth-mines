@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Lead
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.Arith.Local.StdEmb
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Lead
+public import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.StdEmb
 import Mathlib.Tactic.Ring
 
 /-!
@@ -18,12 +18,12 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence.Curves Series
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Actor
+open TruthMines.Core.NumberTheory.Transcendence.Curves Series
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 abbrev Series₂ := Words ℂ Bool
 
-open OAI.NumberTheory.Transcendence.Arith.Local
+open TruthMines.Core.NumberTheory.Transcendence.Arith.Local
 
 abbrev dyadic := stdEmbInt 2
 

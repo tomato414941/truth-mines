@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence Curves PadicLogarithms
+open TruthMines.Core.NumberTheory.Transcendence Curves PadicLogarithms
 open MixedTate.Hoffman Actor Arithmetic
 
 def logTwo : LogData Q Unit where

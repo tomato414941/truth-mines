@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Distribution
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.Curves.Integrals.Straight
+public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Straight
 
 /-!
 # Evaluation of the path at a complex endpoint
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums.Expansion
 
-open OAI.NumberTheory.Transcendence Curves Tangent MixedTate.Hoffman
+open TruthMines.Core.NumberTheory.Transcendence Curves Tangent MixedTate.Hoffman
 open Filter Topology
 
 variable {b : Bool} {w : List Bool} {ξ : ℂˣ}

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Parameters
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Actor.Reflection
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Actor.Reflection
 
 /-!
 # Joint graph for a curve and finitely many logarithms
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence MixedTate.Hoffman.Arithmetic
+open TruthMines.Core.NumberTheory.Transcendence MixedTate.Hoffman.Arithmetic
 open Curves Groups Drive Matrix
 open scoped ComplexConjugate
 

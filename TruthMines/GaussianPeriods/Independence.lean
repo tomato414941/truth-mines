@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.GaussianPeriods.Lift
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.Core
+import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
 
 /-!
 # Numerical level-four multiple polylogarithms
@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence Curves Series
+open TruthMines.Core.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor
 open TruthMines.DeligneEulerSums IntermediateField
 

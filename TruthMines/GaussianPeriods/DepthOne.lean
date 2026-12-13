@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence Curves Series
+open TruthMines.Core.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor
 open TruthMines.DeligneEulerSums
 

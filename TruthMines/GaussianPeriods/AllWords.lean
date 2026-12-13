@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence Curves MixedTate.Hoffman
+open TruthMines.Core.NumberTheory.Transcendence Curves MixedTate.Hoffman
 open TruthMines.DeligneEulerSums
 
 def withTail (p : ℕ × Sequence) := pathWord p.2 ++ List.replicate p.1 false

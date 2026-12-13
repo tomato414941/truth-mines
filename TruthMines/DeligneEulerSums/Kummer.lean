@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.PadicLogarithms.LogData
+public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.LogData
 
 /-!
 # Kummer translations fixing the cyclotomic tower
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence PadicLogarithms
+open TruthMines.Core.NumberTheory.Transcendence PadicLogarithms
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K] {I : Type*} [Fintype I]
 

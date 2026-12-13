@@ -2,8 +2,8 @@ module
 
 public import TruthMines.DeligneEulerSums.PathExpansion
 public import TruthMines.DeligneEulerSums.Specialization
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.KZPath
-import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.KZPath
+import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
 
 /-!
 # An ordinary endpoint and its two paths
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence Curves Series
+open TruthMines.Core.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Arithmetic Tangent
 
 /-- A nonzero endpoint in the closed disk, with a choice of logarithm. -/

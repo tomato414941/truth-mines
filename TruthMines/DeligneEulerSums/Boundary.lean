@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums.Expansion
 
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Confluence
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Confluence
 open Filter Topology Finset
 
 variable {w : List Bool} {z : ℂ}

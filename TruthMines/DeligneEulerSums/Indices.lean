@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Transport
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogCoeff
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogCoeff
 
 /-!
 # Deligne indices
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman
 
 def word (s : List ℕ) : List Bool := code s.reverse
 
@@ -164,7 +164,7 @@ theorem LyndonList.factor (hs : LyndonList s) (hl : 2 ≤ s.length) :
   rw [word_append] at h'
   exact h'.not_gt (hv'.append_lt (hu.suffix ht') ht htv)
 
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Actor
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Actor
 
 /-- One displacement in each weight used in the index list suffices. -/
 theorem LyndonList.test {A : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]

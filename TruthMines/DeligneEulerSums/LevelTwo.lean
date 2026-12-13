@@ -2,7 +2,7 @@ module
 
 public import TruthMines.DeligneEulerSums.TransportPath
 public import TruthMines.DeligneEulerSums.Endpoint
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.Core
+import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
 
 /-!
 # Numerical coordinates at level two
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence MixedTate.Hoffman
+open TruthMines.Core.NumberTheory.Transcendence MixedTate.Hoffman
 open Filter Topology IntermediateField
 open scoped ComplexConjugate
 
@@ -89,6 +89,27 @@ def normalized : List ℕ → ℂ
 def classicalValues : Option Index → ℂ
   | none => Real.pi
   | some i => normalized i.val
+
+-- Check the order of the alphabet and the empty coordinate of the linear family.
+example : Deligne [3, 1] := by
+  have ho : AllOdd [3, 1] := by
+    intro n hn
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
+    rcases hn with rfl | rfl
+    · exact ⟨1, rfl⟩
+    · exact ⟨0, rfl⟩
+  refine ⟨⟨ho.positive, by decide, ?_⟩, ho⟩
+  intro v hv hne hs
+  have he : v = [1] := by simpa [List.suffix_cons_iff, hv, hne] using hs
+  subst v
+  decide
+
+example : ¬ LyndonList [1, 3] := by
+  intro h
+  exact (by decide : ¬ word [1, 3] < word [3])
+    (h.least [3] (by decide) (by decide) (List.suffix_cons 1 [3]))
+
+example : products (0, ⟨[], by simp [AllOdd]⟩) = 1 := by simp [products]
 
 theorem euler_mem_normalized (s : List ℕ) (hs : Positive s) :
     euler s ∈ qbar⟮normalized s⟯ := by

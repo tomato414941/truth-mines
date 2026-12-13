@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Indices
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogDeriv
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogDeriv
 import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums.Expansion
 
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Confluence
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Confluence
 open Filter Topology Finset Metric
 
 variable {b : Bool} {w : List Bool} {z : ℂ} {r : ℝ}

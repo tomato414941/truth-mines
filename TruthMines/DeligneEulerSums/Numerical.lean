@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Boundary
-import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Series
+import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Series
 
 /-!
 # Numerical multiple polylogarithms and level-two Euler sums
@@ -21,7 +21,7 @@ noncomputable section
 namespace TruthMines.DeligneEulerSums
 
 open Filter Topology Finset
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman
 
 /-- The strict multiple harmonic sum with upper bound `N`. -/
 def harmonic : List ℕ → ℕ → ℂ

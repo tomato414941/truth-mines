@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Primitive
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Independence
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Independence
 
 /-!
 # Odd generators for the path to the extra endpoint
@@ -17,8 +17,8 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence.Curves Series
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Actor
+open TruthMines.Core.NumberTheory.Transcendence.Curves Series
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 variable {A B : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
     {r : Actor A Γ} {n i : ℕ} {a : ℂ} {s : Γ}

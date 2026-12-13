@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence Curves MvPolynomial
+open TruthMines.Core.NumberTheory.Transcendence Curves MvPolynomial
 
 abbrev Polys := MvPolynomial (List Bool) qbar
 

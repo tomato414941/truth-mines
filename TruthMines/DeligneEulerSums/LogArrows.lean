@@ -2,8 +2,8 @@ module
 
 public import TruthMines.DeligneEulerSums.RelativeGraph
 public import TruthMines.DeligneEulerSums.Kummer
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.Curves.GM.Galois
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Arith.Local.CycBridge
+public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Galois
+import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.CycBridge
 
 /-!
 # Logarithm entries in the joint specialization
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence Curves Drive PadicLogarithms
+open TruthMines.Core.NumberTheory.Transcendence Curves Drive PadicLogarithms
 open Arith.Local (cycQ cycQ_toZModPow)
 open MixedTate.Hoffman Arithmetic Matrix
 

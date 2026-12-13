@@ -76,9 +76,11 @@ algebraic coefficients and all weights together. Replacing $\pi^p$ by
 $(2\pi i)^p$ only scales the entries by nonzero algebraic numbers.
 The general spanning assertion is outside this formalization.
 
-The [Family 382 Dirichlet theorem](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/CommonPeriodFields.lean#L403-L416)
-already treats opposite-parity values, including
-[the Catalan series](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MixedTate/Dirichlet/Index.lean#L128-L156).
+In the [pinned Family 382 sources](../Core/NOTICE),
+`MixedTate.DirichletOverOne.assembled` in `Proofs/CommonPeriodFields.lean`
+(lines 413–416) already treats opposite-parity values, including the
+Catalan series identified by `catalan_val_eq` in
+`MixedTate/Dirichlet/Index.lean` (lines 152–156).
 The new part is simultaneous independence with all the indicated
 higher-depth values and separation of arbitrary strings. Neither
 the Dirichlet theorem nor Deligne's conjecture enters the Lean proof.
@@ -121,11 +123,11 @@ the Dirichlet theorem nor Deligne's conjecture enters the Lean proof.
 
 ## Verification
 
-The [Apache-2.0 library](../Core/OAI/README.md) contains the period
+The [Apache-2.0 library](../Core/NOTICE) contains the period
 comparison. This directory and [DeligneEulerSums](../DeligneEulerSums/)
 contain the MIT proofs. From the repository root run
 
 ```sh
 lake build TruthMines.GaussianPeriods.{Classical,Presentation} TruthMines.DeligneEulerSums.Results
-python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems --jobs 2 --timeout 600 TruthMines/{GaussianPeriods,DeligneEulerSums}/*.lean
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/{GaussianPeriods,DeligneEulerSums}/*.lean
 ```

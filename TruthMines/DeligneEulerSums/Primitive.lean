@@ -15,8 +15,8 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence.Curves Series
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Actor
+open TruthMines.Core.NumberTheory.Transcendence.Curves Series
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 variable {A B f : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
     {reflFlag : Bool} {r : Actor A Γ reflFlag} {n i j : ℕ} {a : ℂ} {s : Γ}

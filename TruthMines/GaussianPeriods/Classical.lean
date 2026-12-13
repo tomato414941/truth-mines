@@ -3,7 +3,7 @@ module
 public import TruthMines.GaussianPeriods.Independence
 public import TruthMines.GaussianPeriods.Beta
 public import TruthMines.DeligneEulerSums.LevelTwo
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.Core
+import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
 
 /-!
 # Joint independence with the odd zeta and even beta values
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence MixedTate.Hoffman
+open TruthMines.Core.NumberTheory.Transcendence MixedTate.Hoffman
 open TruthMines.DeligneEulerSums IntermediateField
 
 def coordinate : List ℕ → ℂ

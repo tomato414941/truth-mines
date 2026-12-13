@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence Curves Series
+open TruthMines.Core.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor Arithmetic
 
 variable {A B : Series₂}

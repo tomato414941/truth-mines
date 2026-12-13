@@ -41,19 +41,29 @@ In the namespace `TruthMines.DeligneEulerSums`,
 $\mathbb G_m-\mu_N$, §7, Theorem 7.2](https://numdam.org/item/10.1007/s10240-010-0027-6.pdf#page=31)
 proves a spanning assertion for general level-two values. The numerical
 independence of the monomials (7.2.2) is there conditional on Conjecture 5.6.
-The algebraic theorem above gives the independence part directly, even
-with arbitrary powers of $\pi$ and algebraic coefficients. The Lean proof
-does not use Deligne's spanning result or assume a period conjecture.
-It does not formalize the spanning assertion for arbitrary sign patterns.
+The algebraic theorem proves that independence directly, allowing arbitrary
+powers of $\pi$ and algebraic coefficients. The linear theorem indexes
+individual sums by every odd string. For instance, $(3,1)$ is Lyndon
+and $(1,3)$ is not, yet $E(3,1)$ and $E(1,3)$ both occur in the linear
+family alongside $E(\varnothing)=1$. A product of Lyndon sums generally
+expands into several iterated integrals. To distinguish the individual
+strings, the proof uses ordered finite differences on the orbit.
+[LevelTwo.lean](LevelTwo.lean) checks both orders and the empty coordinate.
+The proof uses neither Deligne's spanning result nor a period conjecture.
+Spanning for arbitrary sign patterns lies outside these statements.
 
 ## Comparison with Family 382
 
-The upstream [Hoffman assembly](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean)
-treats ordinary multiple zeta values. The release also contains a
-[separate Dirichlet assembly](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Proofs/CommonPeriodFields.lean#L403-L416)
-for opposite-parity values, with [an explicit Catalan coordinate](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/MixedTate/Dirichlet/Index.lean).
-We treat those as prior claims. The advance here concerns higher-depth
-alternating sums. The Dirichlet assembly is outside the proof dependencies.
+The [Hoffman assembly](../Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean)
+treats ordinary multiple zeta values. In the [pinned upstream
+sources](../Core/NOTICE), the separate theorem
+`MixedTate.DirichletOverOne.assembled` in
+`Proofs/CommonPeriodFields.lean` (lines 413–416) covers opposite-parity
+Dirichlet values. The identity `catalan_val_eq` in
+`MixedTate/Dirichlet/Index.lean` (lines 152–156) identifies the Catalan
+coordinate. We treat both assemblies as prior work. The advance here
+concerns higher-depth alternating sums. The Dirichlet assembly is outside
+the proof dependencies.
 
 ## Proof map
 
@@ -63,13 +73,24 @@ alternating sums. The Dirichlet assembly is outside the proof dependencies.
    to the boundary. [TransportPath](TransportPath.lean) changes the tangent
    at zero without changing words ending in $Y$. The two paths to an
    ordinary point have the usual associator as their transition.
-2. [Arithmetic](Arithmetic.lean) invokes the verified comparison
-   `LoopD.DQual.assembled` on these paths together with logarithm entries.
-   [Kummer](Kummer.lean) and [LogArrows](LogArrows.lean) prescribe simultaneous
-   translations while fixing the Tate period. A relation with algebraic
-   coefficients uses only finitely many of them. [Parameters](Parameters.lean)
-   and [RelativeGraph](RelativeGraph.lean) retain their number field in the
-   specialization.
+2. The simultaneous specialization is `Joint` in
+   [Specialization](Specialization.lean#L51-L58). For each group element
+   a **single graph** contains the images of the Tate period, every
+   coefficient of the associator and the endpoint path, and every
+   auxiliary entry. [`Mark.motion`](Arithmetic.lean#L60-L103) obtains it
+   from [`Middle.ordinary_paths`](../Core/NumberTheory/Transcendence/MixedTate/Actor/Proof.lean#L413-L429),
+   [`LoopModel.Attached`](../Core/NumberTheory/Transcendence/MixedTate/Actor/Transfer.lean#L399-L412)
+   and [`joint_of_attached`](Specialization.lean#L161-L168).
+   [`log_arrows`](LogArrows.lean#L137-L149) supplies the logarithm and
+   the diagonal of the coefficient field in that same graph.
+   In [`levelTwo`](Results.lean#L23-L62) the logarithm is $\log 2$.
+   For a finite set of algebraic coefficients,
+   [`parameter_field`](Parameters.lean#L27-L43) chooses a number field
+   containing them and $i$. Its stabilizer fixes the coefficients,
+   and [`fixes_power`](Parameters.lean#L44-L51) brings a positive power
+   of each element of cyclotomic character one into the required subgroup.
+   [`EndpointData.linear`](Endpoint.lean#L49-L64) uses this restriction
+   when transporting a relation.
 3. [Distribution](Distribution.lean) and [Generators](Generators.lean)
    extract a new displacement in each odd weight. In odd weight $n\ge3$,
    the ordinary and alternating leading terms at $X^{n-1}Y$ have a common
@@ -89,10 +110,10 @@ alternating sums. The Dirichlet assembly is outside the proof dependencies.
 
 ## Verification
 
-The [Apache-2.0 comparison library](../Core/OAI/README.md) is separate
+The [Apache-2.0 comparison library](../Core/NOTICE) is separate
 from the MIT proofs in this directory. From the repository root run
 
 ```sh
 lake build TruthMines.DeligneEulerSums.Results
-python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems --jobs 2 --timeout 600 TruthMines/DeligneEulerSums/*.lean
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/DeligneEulerSums/*.lean
 ```

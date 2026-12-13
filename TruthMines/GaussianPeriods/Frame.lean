@@ -2,10 +2,10 @@ module
 
 public import TruthMines.GaussianPeriods.Cyclotomy
 public import TruthMines.DeligneEulerSums.Arithmetic
-import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Actor.Proof
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.ZetaAndExponentials
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.HoffmanBasis
+import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Actor.Proof
+import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
+import TruthMines.Core.NumberTheory.Transcendence.Proofs.ZetaAndExponentials
+import TruthMines.Core.NumberTheory.Transcendence.Proofs.HoffmanBasis
 
 /-!
 # A joint path frame over the Gaussian field
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.GaussianPeriods
 
-open OAI.NumberTheory.Transcendence Curves Drive PadicLogarithms
+open TruthMines.Core.NumberTheory.Transcendence Curves Drive PadicLogarithms
 open MixedTate.Hoffman Arithmetic Actor
 open TruthMines.DeligneEulerSums
 

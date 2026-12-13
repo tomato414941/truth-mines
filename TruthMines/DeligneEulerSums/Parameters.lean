@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.DeligneEulerSums.Constants
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.LoopD.Qual
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.Shared.DenseNF
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.LoopD.Qual
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.DenseNF
 
 /-!
 # Specializations preserving algebraic coefficients
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence MixedTate.Hoffman.Arithmetic
+open TruthMines.Core.NumberTheory.Transcendence MixedTate.Hoffman.Arithmetic
 open IntermediateField MvPolynomial
 
 variable {K : IntermediateField ℚ ℂ}

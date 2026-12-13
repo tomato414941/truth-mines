@@ -2,7 +2,7 @@ module
 
 public import TruthMines.DeligneEulerSums.Numerical
 public import TruthMines.DeligneEulerSums.Generators
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
 
 /-!
 # Doubling the cutoff
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Confluence
+open TruthMines.Core.NumberTheory.Transcendence.MixedTate.Hoffman Confluence
 open Filter Topology Finset
 
 variable {s : List ℕ} {k : ℕ} {A B : Series₂}

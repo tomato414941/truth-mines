@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.DeligneEulerSums.Generators
-public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Actor.Transfer
-import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.Core
+public import TruthMines.Core.NumberTheory.Transcendence.MixedTate.Actor.Transfer
+import TruthMines.Core.NumberTheory.Transcendence.Fields.Core
 
 /-!
 # Arithmetic specialization at an extra endpoint
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.DeligneEulerSums
 
-open OAI.NumberTheory.Transcendence Curves Series
+open TruthMines.Core.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor Arithmetic
 
 variable {A B : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
