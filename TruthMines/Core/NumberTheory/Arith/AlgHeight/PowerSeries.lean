@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to qualify the polynomial norm scope after the arithmetic namespace move.
 module
 
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Basic
@@ -30,7 +31,7 @@ open Finset
 namespace TruthMines.Core.NumberTheory.Arith
 
 open Real
-open scoped MvPolynomialNorm
+open scoped TruthMines.Core.NumberTheory.Transcendence.MvPolynomialNorm
 
 variable {ι κ K : Type*}
 
