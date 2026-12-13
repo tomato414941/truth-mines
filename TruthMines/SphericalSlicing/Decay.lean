@@ -56,14 +56,17 @@ private lemma decay_aux (k : ℕ) (u : ℝ) :
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
+lemma integrable_decay {k : ℕ} (hk : Module.finrank ℝ E < 2*k) :
+    Integrable (fun x : E => ((1+‖x‖^2)^k)⁻¹) := by
+  have ht : (Module.finrank ℝ E : ℝ) < 2*(k:ℝ) := by exact_mod_cast hk
+  refine (integrable_rpow_neg_one_add_norm_sq ht).congr (ae_of_all _ fun x => ?_)
+  dsimp only
+  rw [show -(2*(k:ℝ))/2 = -(k:ℝ) by ring, Real.rpow_neg (by positivity), Real.rpow_natCast]
+
 lemma profile_moments {k : ℕ} (hk : Module.finrank ℝ E < 2*k) :
     Integrable (fun x : E => profile k 0 ‖x‖) ∧
     Integrable (fun x : E => ‖x‖ * profile k 0 ‖x‖) := by
-  have hi : Integrable (fun x : E => ((1+‖x‖^2)^k)⁻¹) := by
-    have ht : (Module.finrank ℝ E : ℝ) < 2*(k:ℝ) := by exact_mod_cast hk
-    refine (integrable_rpow_neg_one_add_norm_sq ht).congr (ae_of_all _ fun x => ?_)
-    dsimp only
-    rw [show -(2*(k:ℝ))/2 = -(k:ℝ) by ring, Real.rpow_neg (by positivity), Real.rpow_natCast]
+  have hi := integrable_decay hk
   have hb := hi.const_mul ((∫ t, major k t) / √π)
   constructor
   · refine hb.mono' (by apply Measurable.aestronglyMeasurable; fun_prop) (ae_of_all _ fun x => ?_)
