@@ -2,7 +2,7 @@ module
 
 public import TruthMines.DeligneEulerSums.Numerical
 public import TruthMines.DeligneEulerSums.Generators
-public import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
 
 /-!
 # Doubling the cutoff

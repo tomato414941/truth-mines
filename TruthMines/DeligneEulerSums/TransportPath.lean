@@ -2,8 +2,8 @@ module
 
 public import TruthMines.DeligneEulerSums.PathExpansion
 public import TruthMines.DeligneEulerSums.Specialization
-public import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.KZPath
-import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.KZPath
+import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Spanning
 
 /-!
 # An ordinary endpoint and its two paths

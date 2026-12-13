@@ -89,7 +89,7 @@ alternating sums. The Dirichlet assembly is outside the proof dependencies.
 
 ## Verification
 
-The [Apache-2.0 comparison library](../../OAI/README.md) is separate
+The [Apache-2.0 comparison library](../Core/OAI/README.md) is separate
 from the MIT proofs in this directory. From the repository root run
 
 ```sh

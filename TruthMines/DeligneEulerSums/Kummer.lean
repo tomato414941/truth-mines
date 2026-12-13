@@ -1,6 +1,6 @@
 module
 
-public import OAI.NumberTheory.Transcendence.PadicLogarithms.LogData
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.PadicLogarithms.LogData
 
 /-!
 # Kummer translations fixing the cyclotomic tower

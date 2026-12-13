@@ -2,10 +2,10 @@ module
 
 public import TruthMines.DeligneEulerSums.TransportPath
 public import TruthMines.DeligneEulerSums.LogArrows
-import OAI.NumberTheory.Transcendence.MixedTate.Actor.Proof
-import OAI.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
-import OAI.NumberTheory.Transcendence.Proofs.ZetaAndExponentials
-import OAI.NumberTheory.Transcendence.Proofs.HoffmanBasis
+import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Actor.Proof
+import TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
+import TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.ZetaAndExponentials
+import TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.HoffmanBasis
 
 /-!
 # Arithmetic motion of the ordinary path

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Transport
-public import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogCoeff
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogCoeff
 
 /-!
 # Deligne indices

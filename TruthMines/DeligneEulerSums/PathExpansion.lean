@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Distribution
-public import OAI.NumberTheory.Transcendence.Curves.Integrals.Straight
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.Curves.Integrals.Straight
 
 /-!
 # Evaluation of the path at a complex endpoint

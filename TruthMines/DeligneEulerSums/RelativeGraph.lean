@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Parameters
-public import OAI.NumberTheory.Transcendence.MixedTate.Actor.Reflection
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Actor.Reflection
 
 /-!
 # Joint graph for a curve and finitely many logarithms

@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.DeligneEulerSums.Constants
-public import OAI.NumberTheory.Transcendence.MixedTate.LoopD.Qual
-public import OAI.NumberTheory.Transcendence.Shared.DenseNF
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.LoopD.Qual
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.Shared.DenseNF
 
 /-!
 # Specializations preserving algebraic coefficients

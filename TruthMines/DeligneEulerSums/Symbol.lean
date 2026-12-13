@@ -1,6 +1,6 @@
 module
 
-public import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Lead
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Lead
 import Mathlib.Tactic.Ring
 
 /-!

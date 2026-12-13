@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Boundary
-import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Series
+import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Series
 
 /-!
 # Numerical multiple polylogarithms and level-two Euler sums

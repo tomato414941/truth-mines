@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Primitive
-public import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Independence
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Independence
 
 /-!
 # Odd generators for the path to the extra endpoint

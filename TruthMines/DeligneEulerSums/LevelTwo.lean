@@ -2,7 +2,7 @@ module
 
 public import TruthMines.DeligneEulerSums.TransportPath
 public import TruthMines.DeligneEulerSums.Endpoint
-import OAI.NumberTheory.Transcendence.Fields.Core
+import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.Core
 
 /-!
 # Numerical coordinates at level two

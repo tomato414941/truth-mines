@@ -2,8 +2,8 @@ module
 
 public import TruthMines.DeligneEulerSums.RelativeGraph
 public import TruthMines.DeligneEulerSums.Kummer
-public import OAI.NumberTheory.Transcendence.Curves.GM.Galois
-import OAI.NumberTheory.Transcendence.Arith.Local.CycBridge
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.Curves.GM.Galois
+import TruthMines.Core.OAI.NumberTheory.Transcendence.Arith.Local.CycBridge
 
 /-!
 # Logarithm entries in the joint specialization

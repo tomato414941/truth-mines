@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.DeligneEulerSums.Indices
-public import OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogDeriv
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.PolylogDeriv
 import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!

@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.DeligneEulerSums.Generators
-public import OAI.NumberTheory.Transcendence.MixedTate.Actor.Transfer
-import OAI.NumberTheory.Transcendence.Fields.Core
+public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Actor.Transfer
+import TruthMines.Core.OAI.NumberTheory.Transcendence.Fields.Core
 
 /-!
 # Arithmetic specialization at an extra endpoint
