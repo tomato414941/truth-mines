@@ -85,4 +85,18 @@ theorem contrast_bound {u : ℂ → ℝ} {M R x : ℝ} (hM : 0 < M) (hx : 1 ≤ 
   rw [norm_mul, Complex.norm_of_nonneg x0.le]
   exact (mul_le_mul_of_nonneg_left h x0.le).trans_eq (by ring)
 
+theorem affine_bound {g : ℂ → ℂ} {M R : ℝ}
+    (hM : 0 < M) (hR : 0 < R) (hg : DifferentiableOn ℂ g (ball 0 (2 * R)))
+    (hb : MapsTo g (ball 0 (2 * R)) {z | z.re ≤ M}) (h0 : g 0 = 0)
+    {z : ℂ} (hz : z ∈ ball 0 R) :
+    ‖g z - z * deriv g 0‖ ≤ 4 * (M / R ^ 2) * ‖z‖ ^ 2 := by
+  by_cases hn : z = 0
+  · simp [hn, h0]
+  have h := dslope_diff hM hR hg hb h0 hz
+  have he : z * (dslope g 0 z - dslope g 0 0) = g z - z * deriv g 0 := by
+    rw [dslope_of_ne _ hn, slope_def_field, dslope_same, h0, sub_zero, sub_zero, mul_sub,
+      mul_div_cancel₀ _ hn]
+  rw [← he, norm_mul, ← dist_eq_norm_sub]
+  exact (mul_le_mul_of_nonneg_left h (norm_nonneg _)).trans_eq (by ring)
+
 end TruthMines.ZetaMultiplicity

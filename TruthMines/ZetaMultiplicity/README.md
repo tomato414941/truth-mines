@@ -152,3 +152,62 @@ and a double-coset calculation restrict all such products, including
 those for monomial matrices, to $0,-1,u,-1-u$. For the matrices
 $g\operatorname{diag}(x,x^{-1})g$, this product is $u(ax+d/x)^2$.
 Each value occurs at most four times, so $q-1\le16$, a contradiction.
+
+## Distinct zeros at the mean spacing
+
+[Abundance.lean](Abundance.lean) gives a way to turn a positive lower
+proportion **weighted by order** into a lower bound for **distinct**
+zeros. Suppose that all nontrivial zeros of $\zeta_K$ are on the
+critical line. Then, for fixed $n$, if the weighted lower proportion
+of zeros of order at least $n$ is positive, at every sufficiently large
+$T$ one can select at least $cT\log T$ such zeros up to absolute
+height $T$, with all ordinates separated by at least $1/\log T$.
+Here $c>0$ may depend on $K$ and $n$. The same argument bounds the
+sum of squared orders by $O_K(T\log T)$.
+
+Take $s=3/2+it$, and put $J_j(f,s)=(-1)^j(f'/f)^{(j)}(s)/j!$.
+For $u=\log|f|$ we use the additive functional
+[defined in Probe.lean](Probe.lean)
+
+$$
+100N\big(u(s+2)-u(s)+2u(-2)-2u(-1)\big)
++\operatorname{Re}\sum_{j=0}^{N-1}(N-j)
+  \big(J_j(f,s)-J_j(f,s+2)\big).
+$$
+
+It vanishes on exponentials of affine functions. Applied to the
+linear factor at $\rho=1/2+i\gamma$, it gives a nonnegative kernel
+which is at least $N^2/4$ if $N|t-\gamma|\le1/2$.
+[Kernel.lean](Kernel.lean) proves this by a triangular sum of powers
+of $(s-\rho)^{-1}$. On finite products these estimates add.
+[FlatLog.lean](FlatLog.lean) controls the zero-free remainder by
+Cauchy estimates after removal of the affine part of its logarithm.
+
+Write $M(t)$ for the total order in that short interval. Applying this
+to the completed zeta function with its poles accounted for, shifting
+the gamma factors by two, and truncating the logarithmic derivative
+series gives, for $|t|\ge2$,
+
+$$
+N^2 M(t) \ll_K N\log(3+|t|) +
+\left|\sum_{m\le e^{32N}} b_m m^{-it}\right|,
+\qquad
+b_m=\Lambda_K(m)(1-m^{-2})m^{-3/2}
+\sum_{j=0}^{N-1}\frac{(N-j)(\log m)^j}{j!}.
+$$
+
+Here $\Lambda_K$ groups prime ideal powers by norm. The last sum in
+$b_m$ is bounded by both $Nm$ and $N4^N m^{1/4}$. The latter pays
+for the tail and the former, together with the simple pole of the
+logarithmic derivative at one, gives $\sum b_m^2\ll_K N^4$.
+See [Taper.lean](Taper.lean) and [Truncate.lean](Truncate.lean).
+
+Take $N=\lfloor(\log T)/64\rfloor$ and sample at spacing $1/(64N)$.
+For distinct $m,n$ the difference of the logarithms is at least
+$e^{-32N}$ in absolute value, and at most $32N$. A geometric sum
+therefore bounds the off-diagonal terms without aliasing.
+[MeanSquare.lean](MeanSquare.lean) and [Energy.lean](Energy.lean)
+give an $O_K(T\log T)$ bound for the sum of the squared cell counts.
+Cauchy–Schwarz now forces $\gg_{K,n}T\log T$ occupied cells.
+[Selection.lean](Selection.lean) keeps one parity class of cells and
+one zero per retained cell, giving the claimed spacing.

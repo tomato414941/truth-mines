@@ -86,16 +86,17 @@ private theorem outer_bound (hf : Regular f) (hR : 0 < R)
     _ ≤ Real.exp M * ‖f (-1)‖ := hfM z hz
     _ = _ := by rw [he, norm_mul, mul_assoc]
 
-theorem finite_estimate (hf : Regular f) {x : ℝ} (hx : 1 ≤ x) (hR : x < R)
-    (h₂ : f (-2) ≠ 0) (h₃ : f (x - 1) ≠ 0)
-    (hM : 0 < M) (hfM : ∀ z ∈ sphere (-1 : ℂ) (4 * R), ‖f z‖ ≤ Real.exp M * ‖f (-1)‖)
+/-- Factor out the zeros in the inner disk. The log modulus of the residual
+function inherits the one-sided bound on the larger circle. -/
+theorem remove_bound (hf : Regular f) (r : 0 < R)
+    (hfM : ∀ z ∈ sphere (-1 : ℂ) (4 * R), ‖f z‖ ≤ Real.exp M * ‖f (-1)‖)
     (hS : ∀ w ∈ S, w ∈ closedBall (-1 : ℂ) (2 * R))
     (hzS : ∀ w ∈ closedBall (-1 : ℂ) (2 * R), vanish f w ≠ 0 → w ∈ S) :
-    |test f x - ∑ w ∈ S, (vanish f w : ℝ) * weight x w| ≤
-      4 * x * (x + 1) * (M / R ^ 2) := by
+    ∃ g : ℂ → ℂ, (∀ z, AnalyticAt ℂ g z) ∧
+      (∀ z ∈ ball (0 : ℂ) (2 * R), g (z - 1) ≠ 0) ∧
+      (∀ z ∈ ball (0 : ℂ) (2 * R), Real.log ‖g (z - 1)‖ - Real.log ‖g (0 - 1)‖ ≤ M) ∧
+      ∀ z, z ∉ S ∨ f z ≠ 0 → f z = g z * ∏ w ∈ S, (z - w) ^ vanish f w := by
   obtain ⟨g, hg, hn, he⟩ := hf.remove S
-  rw [test_remove he hf.base h₂ h₃]
-  have r : 0 < R := by linarith
   have hgn (z : ℂ) (hz : z ∈ ball (0 : ℂ) (2 * R)) : g (z - 1) ≠ 0 := by
     have hc : z - 1 ∈ closedBall (-1 : ℂ) (2 * R) := by
       simpa only [zero_sub, dist_zero_right, mem_closedBall, dist_sub_right] using
@@ -104,11 +105,7 @@ theorem finite_estimate (hf : Regular f) {x : ℝ} (hx : 1 ≤ x) (hR : x < R)
     · exact hn _ hw
     have hfz := (hf.vanish_iff _).mp (by by_contra ht; exact hw (hzS _ hc ht))
     exact left_ne_zero_of_mul ((he _ (.inl hw)) ▸ hfz)
-  refine contrast_bound hM hx hR ?_ ?_
-  · intro z hz
-    have h : AnalyticAt ℂ (fun w : ℂ => g (w - 1)) z :=
-      (hg _).comp (analyticAt_id.sub analyticAt_const)
-    exact h.harmonicAt_log_norm (hgn z hz)
+  refine ⟨g, hg, hgn, ?_, he⟩
   · intro z hz
     have b : ‖g (z - 1)‖ ≤ Real.exp M * ‖g (-1)‖ := by
       apply Complex.norm_le_of_forall_mem_frontier_norm_le
@@ -124,6 +121,21 @@ theorem finite_estimate (hf : Regular f) {x : ℝ} (hx : 1 ≤ x) (hR : x < R)
     have l := Real.log_le_log (norm_pos_iff.mpr (hgn z hz)) b
     rwa [Real.log_mul (Real.exp_pos _).ne' (norm_ne_zero_iff.mpr h0), Real.log_exp,
       ← sub_le_iff_le_add] at l
+
+theorem finite_estimate (hf : Regular f) {x : ℝ} (hx : 1 ≤ x) (hR : x < R)
+    (h₂ : f (-2) ≠ 0) (h₃ : f (x - 1) ≠ 0)
+    (hM : 0 < M) (hfM : ∀ z ∈ sphere (-1 : ℂ) (4 * R), ‖f z‖ ≤ Real.exp M * ‖f (-1)‖)
+    (hS : ∀ w ∈ S, w ∈ closedBall (-1 : ℂ) (2 * R))
+    (hzS : ∀ w ∈ closedBall (-1 : ℂ) (2 * R), vanish f w ≠ 0 → w ∈ S) :
+    |test f x - ∑ w ∈ S, (vanish f w : ℝ) * weight x w| ≤
+      4 * x * (x + 1) * (M / R ^ 2) := by
+  obtain ⟨g, hg, hgn, hb, he⟩ := hf.remove_bound (by linarith) hfM hS hzS
+  rw [test_remove he hf.base h₂ h₃]
+  refine contrast_bound hM hx hR ?_ hb
+  intro z hz
+  have h : AnalyticAt ℂ (fun w : ℂ => g (w - 1)) z :=
+    (hg _).comp (analyticAt_id.sub analyticAt_const)
+  exact h.harmonicAt_log_norm (hgn z hz)
 
 theorem product_estimate (hf : Regular f) (hg : SmallGrowth f) {x : ℝ} (hx : 1 ≤ x)
     (h₂ : f (-2) ≠ 0) (h₃ : f (x - 1) ≠ 0) :
