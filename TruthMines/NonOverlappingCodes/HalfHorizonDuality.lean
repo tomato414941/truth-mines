@@ -82,22 +82,6 @@ lemma halfHorizonWeight_succ (l r : ℕ → ℕ) (s : ℕ) :
     rcases Finset.mem_Icc.mp hd with ⟨hd1, _⟩
     rw [halfHorizonTable_eq_of_le l r (by omega)]
 
-lemma halfHorizonWeight_pos (l r : ℕ → ℕ) (hq : 1 ≤ l 1) :
-    ∀ u : ℕ, 1 ≤ halfHorizonWeight l r u
-  | 0 => le_refl 1
-  | s + 1 => by
-      rw [halfHorizonWeight_succ]
-      refine le_trans ?_ (Nat.le_max_right _ _)
-      unfold halfHorizonBranchR
-      have hmem : 1 ∈ Finset.Icc 1 (s + 1) := Finset.mem_Icc.mpr ⟨le_refl 1, by omega⟩
-      have hprev := halfHorizonWeight_pos l r hq s
-      have hterm : 1 ≤ halfHorizonWeight l r (s + 1 - 1) * l 1 := by
-        rw [Nat.add_sub_cancel]
-        simpa using Nat.mul_le_mul hprev hq
-      exact hterm.trans (Finset.single_le_sum
-        (f := fun d => halfHorizonWeight l r (s + 1 - d) * l d)
-        (fun _ _ => Nat.zero_le _) hmem)
-
 /-- Base convolution input at level `m > ⌊n / 2⌋` coming purely from pairs `(i, m - i)` with
 both `i ≤ ⌊n / 2⌋` and `m - i ≤ ⌊n / 2⌋`. -/
 def halfHorizonBase (n : ℕ) (l r : ℕ → ℕ) (m : ℕ) : ℕ :=

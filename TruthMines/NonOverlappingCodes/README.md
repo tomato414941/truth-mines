@@ -25,13 +25,17 @@ over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (
      (`maxNonOverlappingCard_gt_blackburnBound_of_le_sub_two`).
    - **Higher exceptional bands**: for every $n \ge 6$, $2 \le b \le \lfloor n / 2 \rfloor - 1$, and
      $b n - \lfloor n / 2 \rfloor \le q \le b(n - 1) - 1$, $S_n(q) > B_n(q)$
-     (`maxNonOverlappingCard_gt_blackburnBound_of_band`).
+     (`maxNonOverlappingCard_gt_blackburnBound_of_band`; note that while the upper endpoint
+     $b(n - 1) - 1$ meets the $b$-th plateau below, the general lower endpoint
+     $b n - \lfloor n / 2 \rfloor$ is a sufficient single-word-shift window rather than always
+     sharp, as seen at $b = 2$ where $q = 13$ for $n = 9$ and $q = 14$ for $n = 10$ are also
+     exceptional).
    - **Sub-threshold Blackburn-optimal plateaus**: for every $n \ge 6$,
      $1 \le b \le \lfloor n / 2 \rfloor - 2$, and
      $b(n - 1) \le q \le \min\bigl(b(n + 1), (b + 1)(n - 2) - 1\bigr)$, one has $q < q_0(n)$ and yet
-     $S_n(q) = B_n(q)$ (`maxNonOverlappingCard_eq_blackburnBound_of_plateau`; as the $b = 1$,
-     $q = n - 1$ specialization, the corollary `maxNonOverlappingCard_sub_one_eq_blackburnBound`
-     shows the initial exceptional band is sharp at $S_n(n - 1) = B_n(n - 1)$).
+     $S_n(q) = B_n(q)$ (`maxNonOverlappingCard_eq_blackburnBound_of_plateau`; in particular,
+     specializing to $b = 1$, $q = n - 1$ gives $S_n(n - 1) = B_n(n - 1)$, showing the initial
+     exceptional band $2 \le q \le n - 2$ is sharp).
    - **Two-sided quadratic sandwich**: the exceptional alphabet set
      $\mathcal{E}_n = \{q \ge 2 : S_n(q) > B_n(q)\}$ (`exceptionalAlphabets n`) satisfies
      $$(n - 3) + \frac{(\lfloor n / 2 \rfloor - 2)(\lfloor n / 2 \rfloor - 1)}{2}
@@ -54,19 +58,23 @@ over finite alphabets (`math.IT` / `math.CO`), organized into four main themes (
      $\mathcal{E}_{10} = \{2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35\}$
      (`exceptionalAlphabets_10_eq`).
 
-   *Supporting infrastructure (`HalfHorizonDuality.lean`)*: for any $n \ge 4$, the half-horizon
-   bilinear duality identity (`halfHorizon_duality_identity`) expresses the gap between
-   `FeasibleProfile.size` and `halfHorizonDP n F.l F.r` in terms of the first $\lfloor n / 2 \rfloor$
-   levels $(l_1, r_1), \dots, (l_{\lfloor n / 2 \rfloor}, r_{\lfloor n / 2 \rfloor})$, giving the
-   upper bound `profile_size_le_halfHorizonDP` together with the concave-quadratic maximizer
-   (`evalQuadInt`, `maxQuadRange`, `le_maxQuadRange`) used by the $n = 9, 10$ verifiers.
+   *Supporting infrastructure (`HalfHorizonDuality.lean`)*: for any $n \ge 4$, the dynamic-programming
+   upper bound `halfHorizonDP n F.l F.r` depends only on the first $\lfloor n / 2 \rfloor$ levels
+   $(l_1, r_1), \dots, (l_{\lfloor n / 2 \rfloor}, r_{\lfloor n / 2 \rfloor})$, while the half-horizon
+   bilinear duality identity (`halfHorizon_duality_identity`) expresses the gap
+   `halfHorizonDP n F.l F.r - F.size` as the sum of nonnegative post-horizon complementary-slackness
+   deficits across levels $\lfloor n / 2 \rfloor + 1 \le j \le n - 1$ (linear in the upper-half counts
+   `F.l j` and `F.r j`), yielding `profile_size_le_halfHorizonDP` together with the concave-quadratic
+   maximizer (`evalQuadInt`, `maxQuadRange`, `le_maxQuadRange`) used by the $n = 9, 10$ verifiers.
    In comparison with prior work, Stanovnik, Moškon, and Mraz (`arXiv:2307.12593`, Table 1)
-   tabulated exact $S_n(q)$ values only for small fixed alphabets $q \in \{2, 3, 4, 5, 6\}$ across
-   $n \in \{3, \dots, 16\}$ (and binary $q = 2$ up to $n = 29$), while Chee (`arXiv:2611.28776`)
-   proved $S_n(q) = B_n(q)$ for sufficiently large $q$, noted sub-threshold exceptions
-   $S_n(q) > B_n(q)$, and posed Open Problem 2 (*"determine all pairs $(q, n)$ with
-   $S_n(q) > B_n(q)$"*) without establishing general sub-threshold bands/plateaus or all-$q$
-   classifications for $n = 9, 10$.
+   previously tabulated exact $S_n(q)$ values computationally for small fixed alphabets
+   $q \in \{2, 3, 4, 5, 6\}$ across $n \in \{3, \dots, 16\}$ (and binary $q = 2$ up to $n = 29$);
+   for $n \in \{9, 10\}$, our formalization provides machine-checked confirmation at $2 \le q \le 6$
+   and newly determines $S_9(q)$ and $S_{10}(q)$ for all $q \ge 7$ (including all higher exceptional
+   bands and sub-threshold plateaus below $q_0(9) = 24$ and $q_0(10) = 36$), while Chee
+   (`arXiv:2611.28776`) settled $S_n(q) = B_n(q)$ for sufficiently large $q$ and posed Open Problem 2
+   (*"determine all pairs $(q, n)$ with $S_n(q) > B_n(q)$"*) without establishing general
+   sub-threshold bands/plateaus or all-$q$ classifications for $n = 9, 10$.
 
 4. **Boundary-Aware $K = 3$ Dyadic Tail Bound and Six Improved Binary Upper Bounds ($30 \le n \le 35$)**:
    Establishes the $K = 3$ boundary-aware dyadic tail lower bound

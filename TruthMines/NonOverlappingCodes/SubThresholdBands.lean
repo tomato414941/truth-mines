@@ -17,7 +17,11 @@ alternating multi-band phase structure governed by the skew transition threshold
    for every `n ≥ 5` and every `2 ≤ q ≤ n - 2`, `B_n(q) < S_n(q)`.
 2. **Universal Multi-Band Exceptional Windows (`maxNonOverlappingCard_gt_blackburnBound_of_band`)**:
    for every `n ≥ 6`, every band index `2 ≤ b ≤ n / 2 - 1`, and every alphabet size `q` in
-   `[b * n - n / 2, b * (n - 1) - 1]`, `B_n(q) < S_n(q)`.
+   `[b * n - n / 2, b * (n - 1) - 1]`, `B_n(q) < S_n(q)`. (While the upper endpoint
+   `b * (n - 1) - 1` meets the `b`-th plateau below, the lower endpoint `b * n - n / 2` is a
+   sufficient single-word-shift window rather than always sharp: for instance, `b = 2` gives
+   `[14, 15]` at `n = 9` and `[15, 17]` at `n = 10`, whereas `q = 13` and `q = 14` are also
+   exceptional at `n = 9` and `n = 10`, respectively.)
 3. **Universal Sub-Threshold Blackburn Plateaus (`maxNonOverlappingCard_eq_blackburnBound_of_plateau`)**:
    for every `n ≥ 6`, every `1 ≤ b ≤ n / 2 - 2`, and every alphabet size `q` in
    `[b * (n - 1), min (b * (n + 1)) ((b + 1) * (n - 2) - 1)]`, we have `q < q_0(n)` and yet
@@ -960,13 +964,6 @@ theorem maxNonOverlappingCard_eq_blackburnBound_of_plateau {q n b : ℕ}
       exact hm
     have hnat_lt : F.size < s ^ (n - 1) * (q - s) := by exact_mod_cast hF_lt
     exact (le_of_lt hnat_lt).trans (le_blackburnBound n q s hs1 hsq)
-
-/-- **Sharp Boundary at `q = n - 1`**: for every `n ≥ 6`, `S_n(n - 1) = B_n(n - 1) = (n - 2)^{n - 1}`,
-proving sharpness of the initial exceptional band `2 ≤ q ≤ n - 2`. -/
-theorem maxNonOverlappingCard_sub_one_eq_blackburnBound {n : ℕ} (hn : 6 ≤ n) :
-    maxNonOverlappingCard (n - 1) n = blackburnBound n (n - 1) := by
-  exact (maxNonOverlappingCard_eq_blackburnBound_of_plateau (q := n - 1) (n := n) (b := 1)
-    hn (le_refl 1) (by omega) (by omega) (by omega)).2
 
 /-! ### 4. Exceptional Alphabet Set `ℰ_n` and Two-Sided Quadratic Density Bounds -/
 

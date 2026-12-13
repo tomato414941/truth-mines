@@ -66,7 +66,9 @@ theorem cheeExactBlackburnAlphabetThreshold_proved :
 
 /-- **General All-`n` Sub-Threshold Multi-Band Dichotomy and Quadratic Bounds on `|ℰ_n|`
 (Chee Open Problem 2)**: for all `n ≥ 6`, `S_n(q) > B_n(q)` holds on the initial band
-`2 ≤ q ≤ n - 2` and on every band `[b n - ⌊n/2⌋, b(n - 1) - 1]` (`2 ≤ b ≤ ⌊n/2⌋ - 1`), whereas
+`2 ≤ q ≤ n - 2` and on every higher window `[b n - ⌊n/2⌋, b(n - 1) - 1]` (`2 ≤ b ≤ ⌊n/2⌋ - 1`;
+note that the lower endpoint `b n - ⌊n/2⌋` is a sufficient general bound rather than always sharp,
+e.g. `q = 13` at `n = 9` and `q = 14` at `n = 10` are also exceptional), whereas
 `q < q_0(n)` and `S_n(q) = B_n(q)` hold on every plateau
 `[b(n - 1), min(b(n + 1), (b + 1)(n - 2) - 1)]` (`1 ≤ b ≤ ⌊n/2⌋ - 2`), sandwiching `|ℰ_n|`
 quadratically between `(n - 3) + (⌊n/2⌋ - 2)(⌊n/2⌋ - 1) / 2` and
@@ -129,15 +131,19 @@ def CheeLength9And10AllAlphabetClassification : Prop :=
     maxNonOverlappingCard q 9 = exactMaxCard9 q ∧
     (blackburnBound 9 q < maxNonOverlappingCard q 9 ↔
       q ∈ ({2, 3, 4, 5, 6, 7, 13, 14, 15, 23} : Finset ℕ))) ∧
+  exceptionalAlphabets 9 = {2, 3, 4, 5, 6, 7, 13, 14, 15, 23} ∧
   (∀ q : ℕ, 2 ≤ q →
     maxNonOverlappingCard q 10 = exactMaxCard10 q ∧
     (blackburnBound 10 q < maxNonOverlappingCard q 10 ↔
-      q ∈ ({2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35} : Finset ℕ)))
+      q ∈ ({2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35} : Finset ℕ))) ∧
+  exceptionalAlphabets 10 = {2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35}
 
 theorem cheeLength9And10AllAlphabetClassification_proved :
     CheeLength9And10AllAlphabetClassification :=
   ⟨fun _ hq => ⟨maxNonOverlappingCard_9_eq hq, maxNonOverlappingCard_9_gt_blackburnBound_iff hq⟩,
-   fun _ hq => ⟨maxNonOverlappingCard_10_eq hq, maxNonOverlappingCard_10_gt_blackburnBound_iff hq⟩⟩
+   exceptionalAlphabets_9_eq,
+   fun _ hq => ⟨maxNonOverlappingCard_10_eq hq, maxNonOverlappingCard_10_gt_blackburnBound_iff hq⟩,
+   exceptionalAlphabets_10_eq⟩
 
 /-- **Six Improved Binary Non-Overlapping Code Upper Bounds (`30 ≤ n ≤ 35`)**:
 `S_{30}(2) ≤ 10,887,222`, `S_{31}(2) ≤ 21,060,859`, `S_{32}(2) ≤ 40,785,147`,
@@ -162,7 +168,7 @@ theorem binaryNonOverlappingLength30To35UpperBounds_proved :
    maxBinaryNonOverlapping_35_le⟩
 
 /-- **Asymptotic Quadratic Density of Exceptional Alphabets for Blackburn's Conjecture**
-(Chee Open Problem 2, `arXiv:2611.28776`, Section IV): `card_exceptionalAlphabets_bounds` proves
+(Chee Open Problem 2, `arXiv:2611.28776`, Section IV): `card_exceptionalAlphabets_bounds` implies
 `1/8 ≤ liminf |ℰ_n| / n^2` and `limsup |ℰ_n| / n^2 ≤ 7/24`, so any limit is already forced
 into `[1/8, 7/24]`; thus the open question is simply whether the limit `lim_{n → ∞} |ℰ_n| / n^2`
 exists. -/
