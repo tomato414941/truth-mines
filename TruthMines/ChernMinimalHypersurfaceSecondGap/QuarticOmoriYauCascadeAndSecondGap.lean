@@ -21,8 +21,7 @@ with the machine-checked rational dimension-band certificates and the general-or
      `gauss_codazzi_compact_second_gap_gt_50_div_27_dim_4`:
      for `n = 4`, `S > 4` implies `S > (50 / 27) * 4 = 200 / 27 ≈ 7.40741` (`1.85185… n`),
      improving our earlier `S > (7 / 4) * 4 = 7` (`1.75000 n`) and surpassing Cheng–Li–Wei
-     (`arXiv:2610.05276v1`, Theorem 1.2, `S > (50000 / 29609) n ≈ 1.68868 n`). Also exports
-     `second_gap_gt_37_div_20_dim_4` (`S > (37 / 20) * 4 = 37 / 5 = 7.4`).
+     (`arXiv:2610.05276v1`, Theorem 1.2, `S > (50000 / 29609) n ≈ 1.68868 n`).
 2. **Low- and Medium-Dimension Pinching Records (`4 ≤ n ≤ 20`)**:
    - `4 ≤ n ≤ 5`: `S > (25 / 14) n ≈ 1.78571 n` (`second_gap_gt_25_div_14_of_le_5`,
      `gauss_codazzi_second_gap_gt_25_div_14_of_le_5`, upgrading `(12 / 7) n ≈ 1.71429 n`);
@@ -92,19 +91,6 @@ theorem compact_second_gap_gt_50_div_27_dim_4 {S : ℝ}
     (M : CompactCSCMinimalHypersurfaceModel 4 S) (hnS : ((4 : ℕ) : ℝ) < S) :
     (50 / 27 : ℝ) * ((4 : ℕ) : ℝ) < S :=
   second_gap_gt_50_div_27_dim_4 M.toCompleteModel hnS
-
-/-- Four-dimensional decimal-clean corollary `S > (37 / 20) * 4 = 37 / 5 = 7.4` (`1.85000 n`). -/
-theorem second_gap_gt_37_div_20_dim_4 {S : ℝ}
-    (M : CompleteCSCMinimalHypersurfaceModel 4 S) (hnS : ((4 : ℕ) : ℝ) < S) :
-    (37 / 20 : ℝ) * ((4 : ℕ) : ℝ) < S := by
-  have h := second_gap_gt_50_div_27_dim_4 M hnS
-  norm_num at h ⊢; linarith
-
-/-- Closed 4-dimensional second pinching bound `S > (37 / 20) * 4 = 37 / 5 = 7.4`. -/
-theorem compact_second_gap_gt_37_div_20_dim_4 {S : ℝ}
-    (M : CompactCSCMinimalHypersurfaceModel 4 S) (hnS : ((4 : ℕ) : ℝ) < S) :
-    (37 / 20 : ℝ) * ((4 : ℕ) : ℝ) < S :=
-  second_gap_gt_37_div_20_dim_4 M.toCompleteModel hnS
 
 /-- **Dimensions `4 ≤ n ≤ 5` Second Pinching Bound (`S > (25 / 14) n ≈ 1.78571 n`)**. -/
 theorem second_gap_gt_25_div_14_of_le_5 {n : ℕ} {S : ℝ}
@@ -335,16 +321,6 @@ theorem gauss_codazzi_compact_second_gap_gt_50_div_27_dim_4 {S : ℝ}
     (M : GaussCodazziCompactModel 4 S) (hnS : ((4 : ℕ) : ℝ) < S) :
     (50 / 27 : ℝ) * ((4 : ℕ) : ℝ) < S :=
   compact_second_gap_gt_50_div_27_dim_4 M.toPrincipalCompactModel hnS
-
-theorem gauss_codazzi_second_gap_gt_37_div_20_dim_4 {S : ℝ}
-    (M : GaussCodazziCompleteModel 4 S) (hnS : ((4 : ℕ) : ℝ) < S) :
-    (37 / 20 : ℝ) * ((4 : ℕ) : ℝ) < S :=
-  second_gap_gt_37_div_20_dim_4 M.toPrincipalCompleteModel hnS
-
-theorem gauss_codazzi_compact_second_gap_gt_37_div_20_dim_4 {S : ℝ}
-    (M : GaussCodazziCompactModel 4 S) (hnS : ((4 : ℕ) : ℝ) < S) :
-    (37 / 20 : ℝ) * ((4 : ℕ) : ℝ) < S :=
-  compact_second_gap_gt_37_div_20_dim_4 M.toPrincipalCompactModel hnS
 
 /-- **General-Frame `4 ≤ n ≤ 5` Second Pinching Bound (`S > (25 / 14) n`)**. -/
 theorem gauss_codazzi_second_gap_gt_25_div_14_of_le_5 {n : ℕ} {S : ℝ}

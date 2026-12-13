@@ -27,11 +27,14 @@ upgrades:
    extends the pure-kernel `Frac` cascade engine to arbitrary-sign `μ₁ ∈ ℝ`, exact `(n + 4)`
    harmonic ratio intervals `τ = n / (n + 4)`, `u ∈ [0, 2]`, and optional 4D Cayley–Hamilton
    `(ũ, s, x)` pinning, powering upgraded pinching thresholds across all `n ≥ 4`:
-   - `n = 4`: `S > (50 / 27) n ≈ 1.85185 n` (and `S > (37 / 20) n = 1.85000 n`),
-   - `4 ≤ n ≤ 5`: `S > (9 / 5) n = 1.80000 n`,
-   - `4 ≤ n ≤ 7`: `S > (7 / 4) n = 1.75000 n`,
-   - `4 ≤ n ≤ 10`: `S > (12 / 7) n ≈ 1.71429 n`,
-   - all `n ≥ 4`: `S > (17 / 10) n = 1.70000 n`.
+   - `n = 4`: `S > (50 / 27) n = 200 / 27 ≈ 7.40741` (`1.85185… n`),
+   - `4 ≤ n ≤ 5`: `S > (25 / 14) n ≈ 1.78571 n`,
+   - `4 ≤ n ≤ 6`: `S > (7 / 4) n = 1.75000 n`,
+   - `4 ≤ n ≤ 7`: `S > (40 / 23) n ≈ 1.73913 n`,
+   - `4 ≤ n ≤ 8`: `S > (12 / 7) n ≈ 1.71429 n`,
+   - `4 ≤ n ≤ 10`: `S > (17 / 10) n = 1.70000 n`,
+   - `4 ≤ n ≤ 20`: `S > (5 / 3) n ≈ 1.66667 n`,
+   - all `n ≥ 4`: `S > (18 / 11) n ≈ 1.63636 n`.
 -/
 
 set_option autoImplicit false
@@ -5340,17 +5343,6 @@ theorem gt_50_div_27_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
     (ht : (⟨23, 50⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
     (50 / 27 : ℝ) * (n : ℝ) < S := by
   have hr : (23 / 50 : ℝ) < (S - (n : ℝ)) / S := by simpa [Frac.toReal] using ht
-  rw [lt_div_iff₀ hS] at hr
-  linarith
-
-theorem gt_37_div_20_of_t_gt {S : ℝ} (h : (50 / 27 : ℝ) * (4 : ℝ) < S) :
-    (37 / 20 : ℝ) * (4 : ℝ) < S := by
-  linarith
-
-theorem gt_9_div_5_of_t_gt {n : ℕ} {S : ℝ} (hS : 0 < S)
-    (ht : (⟨4, 9⟩ : Frac).toReal < (S - (n : ℝ)) / S) :
-    (9 / 5 : ℝ) * (n : ℝ) < S := by
-  have hr : (4 / 9 : ℝ) < (S - (n : ℝ)) / S := by simpa [Frac.toReal] using ht
   rw [lt_div_iff₀ hS] at hr
   linarith
 

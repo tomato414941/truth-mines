@@ -2322,7 +2322,9 @@ private theorem sum4_cyclic_mul_symm {n : ℕ}
       Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => by ring
   rw [hexp, hc1, hc2, hc3]; ring
 
-/-- Total symmetry of `tensorY` under adjacent index swaps. -/
+/-- Total symmetry of `tensorY` under adjacent index swaps.
+(Exported together with the fourth-order contraction and completed-square lemmas below for
+downstream reuse in `HarmonicFourthOrderAndCayleyHamilton.lean`.) -/
 theorem tensorY_symm_all {n : ℕ} {S : ℝ} (J : CSCMinimalHypersurfaceJet n S) :
     (∀ i j k l : Fin n, J.tensorY i j k l = J.tensorY j i k l) ∧
     (∀ i j k l : Fin n, J.tensorY i j k l = J.tensorY i k j l) ∧
