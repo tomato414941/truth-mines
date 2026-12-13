@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.ReciprocalCapacity.Comparison
+public import TruthMines.ReciprocalCapacity.ClusterCriterion
 
 /-!
 # A capacity characterization in every positive dimension
@@ -108,5 +109,16 @@ theorem reciprocal_iff_capacity :
 theorem reciprocal_iff_coverable :
     (∀ᵐ a : S ∂(V).toSphere, reciprocal μ (a : E) < ∞) ↔ Coverable d (shadow μ) :=
   (reciprocal_iff_capacity μ).trans (capacity_iff_coverable euclidean_regular)
+
+/-- A single compact partition of the superposition of orthogonal
+projections, with finite entropy and summable d-th powers of diameters. -/
+theorem reciprocal_iff_clustered :
+    (∀ᵐ a : S ∂(V).toSphere, reciprocal μ (a : E) < ∞) ↔
+      Clustered d (shadow μ) V := by
+  apply (reciprocal_iff_coverable μ).trans
+  apply coverable_iff_clustered Module.finrank_pos euclidean_regular
+    (A := V (ball 0 1)) measure_ball_lt_top
+  intro x b hb
+  rw [Measure.addHaar_ball_of_pos _ _ hb, ENNReal.ofReal_pow hb.le, mul_comm]
 
 end TruthMines.ReciprocalCapacity

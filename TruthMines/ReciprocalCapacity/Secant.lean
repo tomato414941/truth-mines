@@ -1,13 +1,13 @@
 module
 
-public import TruthMines.ReciprocalCapacity.Covers
+public import TruthMines.ReciprocalCapacity.ClusterCriterion
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Absolute secant integrals on the projective circle
 
-This answers Question 3 in Section 10 of Liu, arXiv:2609.00603.
+For the secant problem in Section 10 of Liu, arXiv:2609.00603.
 The angle variable lives on the circle of circumference π. The kernel
 uses the extended inverse so that a pole itself has value infinity.
 -/
@@ -114,5 +114,18 @@ arbitrarily short countable arc covers with finite mean covering depth. -/
 theorem secant_iff_coverable (μ : Measure Tπ) [IsFiniteMeasure μ] :
     (∀ᵐ φ ∂volume, (∫⁻ α, secant φ α ∂μ) < ∞) ↔ Coverable 1 μ :=
   (secant_iff_capacity μ).trans (capacity_iff_coverable circle_regular)
+
+/-- A structural characterization of absolute secant integrability.
+One partition into compact null pieces with summable diameters and
+finite entropy of the piece masses is necessary and sufficient. -/
+theorem secant_iff_clustered (μ : Measure Tπ) [IsFiniteMeasure μ] :
+    (∀ᵐ φ ∂volume, (∫⁻ α, secant φ α ∂μ) < ∞) ↔ Clustered 1 μ volume := by
+  apply (secant_iff_coverable μ).trans
+  apply coverable_iff_clustered one_pos circle_regular (A := 2) (by norm_num)
+  intro x b _
+  apply (measure_mono ball_subset_closedBall).trans
+  rw [AddCircle.volume_closedBall, pow_one]
+  simpa only [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ENNReal.ofReal_ofNat]
+    using ENNReal.ofReal_le_ofReal (min_le_right π (2*b))
 
 end TruthMines.ReciprocalCapacity

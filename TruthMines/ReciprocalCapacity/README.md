@@ -1,43 +1,119 @@
-# Geometric criteria for reciprocal integrability
+# A compact partition criterion for reciprocal integrability
 
 ## The circle problem
 
 Question 3 of [Tianle Liu, *Universal Beta Incidence Angles*,
-Section 10](https://arxiv.org/abs/2609.00603) asks for a characterization
-of singular circle measures satisfying the absolute secant condition (3.1).
+Section 10](https://arxiv.org/pdf/2609.00603#page=35) asks which singular
+circle measures satisfy the absolute secant condition (3.1).
 
-For **any** finite Borel measure $\mu$ on the circle of circumference
-$\pi$, the following are equivalent.
+**Theorem** ([`secant_iff_clustered`](Secant.lean)). Let $\mu$ be any
+finite Borel measure on the circle of circumference $\pi$. Then
 
-1. For Lebesgue almost every $\varphi$,
-   $\int |\cos(\varphi-\alpha)|^{-1}\,d\mu(\alpha)<\infty$.
-2. For every $\varepsilon>0$ there is a closed $F$ of complementary
-   length less than $\varepsilon$ such that
-   $\sum_{n\ge0}\mu(\{x:d(x,F)<2^{-n}\})<\infty$.
-3. For every $\varepsilon>0$ there is a countable family of arcs
-   $B(x_i,3\cdot 2^{-n_i})$, $n_i\ge0$, such that
-   $\sum_i 2^{-n_i}<\varepsilon$ and
-   $\sum_{j\ge0}\mu(\{x:x\text{ is missed by every arc with }n_i\le j\})<\infty$.
+$$
+\int |\cos(\varphi-\alpha)|^{-1}\,d\mu(\alpha)<\infty
+\qquad\text{for Lebesgue almost every }\varphi
+$$
 
-The last sum is the integral of the least covering depth. In particular
-the arcs cover almost all the mass. Their total length can be made
-arbitrarily small. The closed-set test counts the scales at which a
-point lies near $F$, equivalently the positive part of the logarithm
-of inverse distance up to rounding.
+if and only if $\mu$ admits **one countable partition**, up to a
+$\mu$-null set, into pairwise disjoint compact sets $K_i$ of length
+zero such that, writing $m_i=\mu(K_i)$,
 
-The geometric tests permit clustering at different scales and apply
-equally to atomic, continuous and mixed measures, even with full
-topological support. Liu's [Theorem 8.1 and Corollary 8.3](https://arxiv.org/pdf/2609.00603#page=26)
-test a series of local masses at each evaluation point. Here **one**
-choice of a closed set or countable cover works for all evaluation
-points at a given budget. Both tests concern the distribution of
-source mass and require no evaluation of the potential.
+$$
+\sum_i\operatorname{diam} K_i <\infty,\qquad
+\sum_i m_i\log^+(1/m_i)<\infty .
+$$
 
-See [Secant.lean](Secant.lean) for both equivalences and `secant_coe`,
-which checks the quotient-circle kernel against the formula on real
-representatives. The kernel takes the value infinity at a pole.
+At zero mass the entropy summand is zero. For a probability measure the
+second sum is the Shannon entropy of the index of the piece containing
+a random point. The two tests involve just the sizes and masses of
+the pieces of the source. There is no exceptional set to find in the
+space of evaluation points. Atoms and continuous parts are both allowed.
 
-## The capacity question in all dimensions
+### Relation to the known sufficient condition
+
+[Liu's Theorem 8.6](https://arxiv.org/pdf/2609.00603#page=29) proves
+sufficiency for an arrangement of compact clusters with null
+orthogonality shadows, summable radii $\rho_i$ and finite
+$\sum_i m_i\log(e/\rho_i)$, allowing one exceptional compact cluster.
+On the projective circle the shadow condition is exactly length zero,
+since orthogonality acts by a quarter turn on unit representatives.
+The new direction is **necessity of an entropy-controlled compact
+decomposition**. The partition can even be chosen disjoint. In
+particular, for a probability measure take radii
+$\rho_i=2\max(m_i,\operatorname{diam}K_i)$ for positive-mass pieces.
+These are summable, and $\rho_i\ge m_i$ bounds the logarithmic cost by
+one plus the entropy. The finitely many pieces with $\rho_i>1/4$ can
+be combined into the exceptional compact null set. Chordal distance
+is bounded by angular distance when lifting a small cluster around a
+fixed unit representative.
+
+This also clarifies the role of [Liu's Theorem 8.4](https://arxiv.org/pdf/2609.00603#page=27).
+For arbitrary placements of a prescribed sequence of point masses the
+entropy of the individual weights is decisive. For a *fixed* measure,
+there is freedom to group points. Even infinitely many atoms of infinite
+individual entropy on one compact null set require just one piece.
+
+### How to get one partition
+
+Liu's Theorem 8.1 and Corollary 8.3 give pointwise series tests.
+The first part of the proof passes through two equivalent geometric
+conditions, each using one choice independent of the evaluation point
+at a given budget.
+
+* For every $\varepsilon>0$ there is a closed $F$ of complementary
+  length less than $\varepsilon$ such that
+  $\sum_{n\ge0}\mu(\{x:d(x,F)<2^{-n}\})<\infty$.
+* For every $\varepsilon>0$ there is a countable family of arcs
+  $B(x_i,3\cdot 2^{-n_i})$, $n_i\ge0$, such that
+  $\sum_i 2^{-n_i}<\varepsilon$ and
+  $\sum_{j\ge0}\mu(\{x:x\text{ is missed by every arc with }n_i\le j\})<\infty$.
+
+The last sum is the integral of the least covering depth. These
+conditions do not give compact null pieces directly. An arc of a
+good cover can contain a dense set of atoms, and refining it into
+compact null sets can cost arbitrarily much entropy.
+
+Fix a sequence of covers with summable budgets. In each, assign a
+point to its first covering arc, breaking ties measurably. Let $D_k$
+denote the least depth for cover $k$. The measures
+$\tau_k=(1+D_k)\mu$ are finite, with no bound assumed on their growth.
+Work on a single measurable null carrier of $\mu$. At step $k$, within
+the remainder, take one compact subset of each assigned cell, losing
+less than $2^{-k}$ in total for **the next measure** $\tau_{k+1}$.
+This is possible by inner regularity. Consequently the selected pieces
+have summable diameters and finite total mass-weighted depth. This
+last inference uses the preceding step's control of the current
+measure, even when the new cover has enormous mean depth on the
+original measure. The coding inequality
+
+$$
+m\log^+(1/m)\le 2^{-dn} + (d\log 2)\,nm
+$$
+
+gives finite entropy, with $d=1$ here. The argument works in
+dimension $d$ with $d$-th powers of diameters.
+
+For the converse, each positive-mass compact piece gets a dyadic
+collar of width at most its mass, with depth at most
+$1+\log^+(1/m_i)/\log 2$. Zero-mass pieces get arbitrarily small
+collars of summable widths. The total volume of the collars is finite.
+Shrinking all widths by a common dyadic factor makes their total
+volume tend to zero by compactness, nullity and dominated convergence.
+For every such shrinkage the mean depth stays finite.
+
+* [Entropy.lean](Entropy.lean) defines `Clustered` and proves the
+  coding inequalities.
+* [Selection.lean](Selection.lean), [Layer.lean](Layer.lean) and
+  [Partition.lean](Partition.lean) construct the disjoint pieces.
+* [Gluing.lean](Gluing.lean) and [ClusterCriterion.lean](ClusterCriterion.lean)
+  prove the converse and the resulting equivalence for proper separable
+  metric spaces with the volume bounds below and an upper bound
+  $\sigma(B(x,r))\le A r^d$ for all $r>0$, $A<\infty$, $d\ge1$.
+* [Secant.lean](Secant.lean) includes `secant_coe`, which checks the
+  quotient-circle kernel against the formula on real representatives.
+  The kernel takes the value infinity at a pole.
+
+## A partition of projected volume in every dimension
 
 The first part of Liu's Question 1 asks for an intrinsic energy or
 capacity condition equivalent to almost everywhere convergence of the
@@ -61,19 +137,25 @@ and preserves the tests. The following are equivalent.
 
 1. $I_\mu(u)<\infty$ for almost every $u$ on the unit sphere with
    respect to surface measure.
-2. For every $\varepsilon>0$ there is a closed $F\subseteq E$ with
+2. There is one countable partition up to $\nu$-null sets into disjoint
+   compact $V$-null sets $K_i$ with
+   $\sum_i(\operatorname{diam} K_i)^d<\infty$ and
+   $\sum_i \nu(K_i)\log^+(1/\nu(K_i))<\infty$.
+3. For every $\varepsilon>0$ there is a closed $F\subseteq E$ with
    $V(F^c)<\varepsilon$ and
    $\sum_{n\ge0}\nu(\{x:d(x,F)<2^{-n}\})<\infty$.
-3. For every $\varepsilon>0$ there are countably many balls
+4. For every $\varepsilon>0$ there are countably many balls
    $B(x_i,3\cdot 2^{-n_i})$ in $E$, $n_i\ge0$, with
    $\sum_i 2^{-dn_i}<\varepsilon$ and finite $\nu$-integral of the
    least covering depth, with depth infinity at uncovered points.
 
-Thus one asks how economically a *fixed superposition of projected
-volumes* can be covered, allowing different scales on different parts.
-This answers the capacity part of Question 1. The separate request
-for a description in terms of pure unrectifiability and length is
-outside the scope of this result.
+This gives a geometric test relevant to the capacity part of
+Question 1. The partition in this result concerns projected
+volume in $E$. Pieces from different hyperplanes may be grouped
+together, and a single hyperplane may meet many pieces. The
+theorem makes no assertion about the existence of a partition of
+the original normals in higher dimensions, or the separate issue
+of purely unrectifiable carriers of positive finite length.
 
 ### Why project a bounded ball?
 
@@ -105,8 +187,9 @@ sets between sphere and ambient space.
   prove the ball and tube estimates.
 * [Shadow.lean](Shadow.lean) constructs $\nu$ and proves the support bound.
 * [Comparison.lean](Comparison.lean) proves both series comparisons.
-* [Sphere.lean](Sphere.lean) gives `reciprocal_iff_capacity` and
-  `reciprocal_iff_coverable` for all positive finite dimensions.
+* [Sphere.lean](Sphere.lean) gives `reciprocal_iff_clustered`,
+  `reciprocal_iff_capacity` and `reciprocal_iff_coverable` for all
+  positive finite dimensions.
 
 ## The estimates behind the criteria
 

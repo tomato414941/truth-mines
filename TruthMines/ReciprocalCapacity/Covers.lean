@@ -34,7 +34,7 @@ def Coverable (d : ℕ) (μ : Measure X) : Prop :=
     (∑' p : u, ENNReal.ofReal (radius p.val.2) ^ d) < ε ∧
     (∑' j, μ (missed u j)) < ∞
 
-private lemma radius_anti : Antitone radius := by
+lemma radius_anti : Antitone radius := by
   intro i j h
   unfold radius
   exact (inv_le_inv₀ (by positivity) (by positivity)).mpr
