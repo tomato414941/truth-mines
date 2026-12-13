@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.PhaseOverlap
 
-private lemma young (a b : ℝ≥0∞) : 2 * (a * b) ≤ a ^ 2 + b ^ 2 := by
+lemma young (a b : ℝ≥0∞) : 2 * (a * b) ≤ a ^ 2 + b ^ 2 := by
   by_cases ha : a = ∞
   · simp [ha]
   by_cases hb : b = ∞

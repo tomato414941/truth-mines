@@ -30,7 +30,7 @@ private lemma pi_inv : P * P⁻¹ = 1 :=
 private lemma inv_finite : P⁻¹ ≠ ∞ :=
   ENNReal.inv_ne_top.mpr (ENNReal.ofReal_pos.mpr pi_pos).ne'
 
-private lemma law_cauchy :
+lemma law_cauchy :
     cauchyMeasure 0 1 = volume.withDensity (fun t => P⁻¹ * weight t) := by
   rw [cauchyMeasure_of_scale_ne_zero _ one_ne_zero]
   apply withDensity_congr_ae
@@ -69,6 +69,22 @@ private lemma scaling (ρ : E × E → Measure ℝ) (F : (E × E) × ℝ → ℝ
   simp only [observe, lintegral_const_mul' _ _ inv_finite]
   rw [mul_left_comm, ← mul_assoc P, pi_inv, one_mul]
 
+lemma angular_scaling {n : ℕ} (hn : d = n+3)
+    (μ ν : Measure (sphere (0 : E) 1)) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (l r : Label (sphere (0 : E) 1)) :
+    P * (2 * (Frame.correction n * averageEnergy μ ν l r)) =
+      dimensionalFactor d * energy μ ν l r angularKernel := by
+    rw [hn, dimensionalFactor_eq, ← energy_eq, ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 2)]
+    norm_num
+    ring
+
+lemma cauchy_scaling {F : (E × E) × ℝ → ℝ≥0∞} (hf : Measurable F) :
+    P * (∫⁻ p, ∫⁻ t, weight t * (P⁻¹ * F (p,t))^2 ∂volume ∂L) =
+      ∫⁻ p, ∫⁻ t, F (p,t)^2 ∂cauchyMeasure 0 1 ∂L := by
+    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+    exact lintegral_congr fun p => cauchy_cost (f := fun t => F (p,t))
+      (hf.comp measurable_prodMk_left)
+
 /-- Joint quadratic dual bound, with sharp constant in every dimension d ≥ 3. -/
 theorem phase_tests (hd : 3 ≤ d) (μ ν : Measure (sphere (0 : E) 1)) [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] (l r : Label (sphere (0 : E) 1))
@@ -80,17 +96,7 @@ theorem phase_tests (hd : 3 ≤ d) (μ ν : Measure (sphere (0 : E) 1)) [IsFinit
   obtain ⟨n, hn⟩ : ∃ n : ℕ, d = n+3 := ⟨d-3, by omega⟩
   have hf' : Measurable (fun z => P⁻¹ * F z) := measurable_const.mul hf
   have h := mul_le_mul_right (Frame.two_charts hn μ ν l r hf') P
-  have he : P * (2 * (Frame.correction n * averageEnergy μ ν l r)) =
-      dimensionalFactor d * energy μ ν l r angularKernel := by
-    rw [hn, dimensionalFactor_eq, ← energy_eq, ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 2)]
-    norm_num
-    ring
-  have hc : P * (∫⁻ p, ∫⁻ t, weight t * (P⁻¹ * F (p,t))^2 ∂volume ∂L) =
-      ∫⁻ p, ∫⁻ t, F (p,t)^2 ∂cauchyMeasure 0 1 ∂L := by
-    rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-    exact lintegral_congr fun p => cauchy_cost (f := fun t => F (p,t))
-      (hf.comp measurable_prodMk_left)
-  rw [mul_add, mul_add, scaling, scaling, he, hc] at h
+  rw [mul_add, mul_add, scaling, scaling, angular_scaling hn, cauchy_scaling hf] at h
   exact h
 
 end TruthMines.PhaseOverlap

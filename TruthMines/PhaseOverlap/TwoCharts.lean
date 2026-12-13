@@ -23,18 +23,18 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 variable {F : (E × E) × ℝ → ℝ≥0∞}
 
-private def first (F : (E × E) × ℝ → ℝ≥0∞) (z : (E × E) × ℝ) :=
+def first (F : (E × E) × ℝ → ℝ≥0∞) (z : (E × E) × ℝ) :=
   weight z.2 * F z
 
-private def second (F : (E × E) × ℝ → ℝ≥0∞) (z : (E × E) × ℝ) :=
+def second (F : (E × E) × ℝ → ℝ≥0∞) (z : (E × E) × ℝ) :=
   weight z.2 * F (z.1.swap,z.2⁻¹)
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private lemma measurable_first (hf : Measurable F) : Measurable (first F) :=
+lemma measurable_first (hf : Measurable F) : Measurable (first F) :=
   (weight_measurable.comp measurable_snd).mul hf
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
-private lemma measurable_second (hf : Measurable F) : Measurable (second F) :=
+lemma measurable_second (hf : Measurable F) : Measurable (second F) :=
   (weight_measurable.comp measurable_snd).mul
     (hf.comp ((measurable_swap.comp measurable_fst).prodMk measurable_snd.inv))
 
@@ -59,7 +59,7 @@ private lemma observe_both (hf : Measurable F) {ρ : E × E → Measure ℝ}
   intro t
   simp only [first, second, Prod.swap_swap, inv_inv, ← add_mul, weight_add, one_mul]
 
-private lemma cost_both (hf : Measurable F) :
+lemma cost_both (hf : Measurable F) :
     (∫⁻ p, cost (first F) p ∂law E) + (∫⁻ p, cost (second F) p ∂law E) =
       ∫⁻ p, ∫⁻ t, weight t * F (p,t)^2 ∂volume ∂law E := by
   rw [← swap (n := n+1) hd (measurable_cost (measurable_second hf)),

@@ -37,7 +37,7 @@ instance (μ : Measure X) [IsFiniteMeasure μ] {P : Ω × X → T} (hP : Measura
   change μ.map (P ∘ Prod.mk p) univ ≤ _
   rw [Measure.map_apply (hP.comp measurable_prodMk_left) .univ, preimage_univ]
 
-private lemma inf_density {ζ : Measure T} {f g : T → ℝ≥0∞}
+lemma inf_density {ζ : Measure T} {f g : T → ℝ≥0∞}
     (hf : Measurable f) (hg : Measurable g) :
     ζ.withDensity f ⊓ ζ.withDensity g = ζ.withDensity (fun t => min (f t) (g t)) := by
   refine le_antisymm ?_ (le_inf (withDensity_mono (ae_of_all _ fun _ => min_le_left _ _))
@@ -57,14 +57,17 @@ private lemma inf_density {ζ : Measure T} {f g : T → ℝ≥0∞}
 
 variable [MeasurableSpace.CountableOrCountablyGenerated Ω T]
 
-private lemma density_rep {κ η : Kernel Ω T} [IsFiniteKernel κ] [IsFiniteKernel η] {p : Ω}
+lemma density_rep {κ η : Kernel Ω T} [IsFiniteKernel κ] [IsFiniteKernel η] {p : Ω}
     (h : κ p ≤ η p) : (η p).withDensity (κ.rnDeriv η p) = κ p := by
   rw [← Kernel.withDensity_apply _ (Kernel.measurable_rnDeriv κ η)]
   exact Kernel.withDensity_rnDeriv_eq (Measure.absolutelyContinuous_of_le h)
 
-lemma measurable_common (κ η : Kernel Ω T) [IsFiniteKernel κ] [IsFiniteKernel η]
-    {f : Ω × T → ℝ≥0∞} (hf : Measurable f) :
-    Measurable fun p => ∫⁻ t, f (p,t) ∂(κ p ⊓ η p) := by
+def meet (κ η : Kernel Ω T) [IsFiniteKernel κ] [IsFiniteKernel η] : Kernel Ω T :=
+  (κ + η).withDensity (fun p t =>
+    min (κ.rnDeriv (κ + η) p t) (η.rnDeriv (κ + η) p t))
+
+lemma meet_apply (κ η : Kernel Ω T) [IsFiniteKernel κ] [IsFiniteKernel η] (p : Ω) :
+    meet κ η p = κ p ⊓ η p := by
   let ζ := κ + η
   let g := κ.rnDeriv ζ
   let h := η.rnDeriv ζ
@@ -79,11 +82,20 @@ lemma measurable_common (κ η : Kernel Ω T) [IsFiniteKernel κ] [IsFiniteKerne
     have hg' : Measurable (g p) := hg.comp measurable_prodMk_left
     have hh' : Measurable (h p) := hh.comp measurable_prodMk_left
     rw [← inf_density hg' hh', density_rep h₁, density_rep h₂]
-  convert (hm.mul hf).lintegral_kernel_prod_right' (κ := ζ) using 1
-  funext p
-  have hm' : Measurable (fun t => min (g p t) (h p t)) := hm.comp measurable_prodMk_left
-  have hf' : Measurable (fun t => f (p, t)) := hf.comp measurable_prodMk_left
-  rw [he, lintegral_withDensity_eq_lintegral_mul _ hm' hf']
-  rfl
+  exact (Kernel.withDensity_apply ζ (f := fun p t => min (g p t) (h p t)) hm p).trans
+    (he p).symm
+
+instance (κ η : Kernel Ω T) [IsFiniteKernel κ] [IsFiniteKernel η] :
+    IsFiniteKernel (meet κ η) := by
+  obtain ⟨C, hC, hc⟩ := IsFiniteKernel.exists_univ_le (κ := κ)
+  refine ⟨C, hC, fun p => ?_⟩
+  rw [meet_apply]
+  exact ((inf_le_left : κ p ⊓ η p ≤ κ p) _).trans (hc p)
+
+lemma measurable_common (κ η : Kernel Ω T) [IsFiniteKernel κ] [IsFiniteKernel η]
+    {f : Ω × T → ℝ≥0∞} (hf : Measurable f) :
+    Measurable fun p => ∫⁻ t, f (p,t) ∂(κ p ⊓ η p) := by
+  simp_rw [← meet_apply]
+  exact hf.lintegral_kernel_prod_right'
 
 end TruthMines.PhaseOverlap
