@@ -15,15 +15,15 @@ for all `n ≥ 8` (**`ES(15) ≤ 4525662`**, **`ES(16) ≤ 17462674`**, ...).
 1. **Hereditary Cyclic Ferrers Convexity & Combined Dual LP Bounds: `ES(9) ≤ 1278` and `ES(10) ≤ 5144`**
    (`HereditaryCyclicCompression.lean`, `HereditaryNonagonBound.lean`, `HereditaryDecagonBound.lean`):
    - `cyclic_ccw_inConvexPosition`, `hereditary_cycle_missing_ge`,
-     `verifyBalancedCyclesQuarters_sound`, `verifyResidualCombinedQuarters_sound`: unifies balanced
+     `verifyBalancedCycleTree_sound`, `verifyResidualCombinedTree_sound`: unifies balanced
      (`antitoneProfiles (n - 3) (n - 3)`) and residual (`allowedResidualProfiles n`) two-sided
      row-width profile encodings under `AdmissibleProfileSystem`, proves that any pairwise-distinct
      profile cycle whose triples have forced counterclockwise orientation across all six
-     chronological permutations (adapting the hereditary cyclic Ferrers orientation test of
-     M. Schroeder, `10.5281/zenodo.22842891`, Sept 2026, from $n \le 8$ branch-and-bound trees to
-     pure integer-weighted dual LPs with zero `native_decide` and zero search trees) forces at least
-     $m - (n - 1)$ missing profiles, and merges cycle and `4`-cap block dual weights in a single
-     `PascalTrie` verifier.
+     chronological permutations (adapting the six-permutation cyclic Ferrers orientation test of
+     M. Schroeder, `10.5281/zenodo.22842891`, Sept 2026, while replacing $n \le 8$ branch-and-bound
+     search trees with pure integer-weighted dual LPs and `ChunkTree` `PascalTrie` certificates)
+     forces at least $m - (n - 1)$ missing profiles, and merges cycle and `4`-cap block dual weights
+     in a single `PascalTrie` verifier.
    - `balanced_9_le_787`, `residual_9_le_489`, `erdos_szekeres_9_le_1278`: certifies `C_9 ≤ 787`
      (`713` cycles, `sumDW = 1361231`, `maxCov = 10002`, `saving = 137`) and `D_9 ≤ 489` (`96`
      blocks + `398` cycles, `sumDW = 185101`, `maxCov = 2003`, `saving = 93`), proving
@@ -58,7 +58,7 @@ for all `n ≥ 8` (**`ES(15) ≤ 4525662`**, **`ES(16) ≤ 17462674`**, ...).
      disjoint `2`D block bound `erdos_szekeres_2d_block_compressed_upper_bound` for every integer
      $n \ge 11$, and giving **`ES(15) ≤ 4525662`**, **`ES(16) ≤ 17462674`**, ...).
 
-| $n$ | Mojarrad & Vlachos (2016) | Direct projective `4`-cap (`PR #299`) | Sharpened bound (this package) | Total gain vs. 2016 |
+| $n$ | Mojarrad & Vlachos (2016) | Baseline (`PR #299`) | Sharpened bound (this package) | Total gain vs. 2016 |
 | --- | --- | --- | --- | --- |
 | $9$ | $1{,}508$ | $1{,}384$ (`erdos_szekeres_9_le_1384`) | **$1{,}278$** (`erdos_szekeres_9_le_1278`) | **$-230$** |
 | $10$ | $5{,}645$ | $5{,}325$ (`erdos_szekeres_10_le_5325`) | **$5{,}144$** (`erdos_szekeres_10_le_5144`) | **$-501$** |
