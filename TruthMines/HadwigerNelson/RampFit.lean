@@ -18,7 +18,7 @@ namespace TruthMines.HadwigerNelson
 structure Inside (q : Ramp) (F : Forecast) (w t r : ℝ) : Prop where
   below : r < run t
   margin : 5 * q.margin ≤ 3 * (run (3/4-t) - (w-r))
-  slope : q.rate * run (w-r) ≤ 5/3
+  height : q.margin * q.rate * run (w-r) ≤ run (3/4-t) - (w-r)
   head : run t - r ≤ F.head * t
   rise : 1 ≤ F.rise * t
 
@@ -27,7 +27,7 @@ structure Outside (q : Ramp) (F : Forecast) (w t r : ℝ) : Prop where
   beyond : run (3/4-t) < w-r
   limit : w-r + q.margin ≤ run (t-1/4)
   margin : run t + q.margin ≤ r
-  slope : q.rate * t ≤ 1
+  height : q.margin * q.rate * t ≤ r - run t
   head : w-r - run (3/4-t) ≤ F.head * run (w-r + q.margin)
   rise : 1 ≤ F.rise * run (w-r + q.margin)
 
@@ -59,14 +59,15 @@ theorem inside_estimate (hq : q.Valid) (h : Fits false q F w t r)
     have h₂ : c < run (3/4-t) := by unfold c threshold; linarith [hc.margin]
     have hs := (run_slope (h₀.trans h₁) h₂.le (run_le_one _)).2
     rw [arccos_run (by linarith : 0 ≤ 3/4-t)] at hs
-    have hg := (mul_le_mul_of_nonneg_left (run_antitone h₀ h₁) hq.rate).trans hc.slope
-    have hp := ac_gt_as (by linarith : 0 ≤ 3/4-t) (by linarith) h₂
-    have he : 5 * (q.margin - u) ≤ 3 * ((arccos c - arcsin (3/4-t)) * run c) := by
-      have hh : c = w-r + 5*u/3 := by unfold c threshold; ring
-      linarith [hc.margin]
-    rw [Ramp.width_inside ⟨hu, hu'.le⟩, span, neg_sub]
-    linarith [mul_le_mul_of_nonneg_right he hq.rate,
-      mul_le_mul_of_nonneg_left hg (sub_nonneg.mpr hp.le)]
+    have hh : c = w-r + 5*u/3 := by unfold c threshold; ring
+    have hg := Ramp.line_le (a := q.rate * run (w-r)) (b := 5/3)
+      (m := run (3/4-t) - (w-r)) hu hu'.le (by rw [← mul_assoc]; exact hc.height)
+      (by linarith [hc.margin])
+    rw [span, neg_sub]
+    apply le_of_mul_le_mul_right _ (run_pos (h₀.trans h₁) (h₂.trans_le (run_le_one _)))
+    refine (mul_le_mul_of_nonneg_left (run_antitone h₀ h₁) (hq.width_nonneg u)).trans ?_
+    rw [Ramp.width_inside ⟨hu, hu'.le⟩]
+    linarith only [hh, hg, hs]
   · have hs := (run_slope (by linarith : 0 ≤ r-u) hx.le (run_le_one _)).1
     rw [arccos_run (by linarith : 0 ≤ t), run_run (by linarith : 0 ≤ t) (by linarith)] at hs
     have hm := run_antitone (by linarith : 0 ≤ r-u) hx.le
@@ -94,7 +95,9 @@ theorem outside_estimate (hf : F.Valid) (h : Fits true q F w t r)
     rw [arccos_run (by linarith : 0 ≤ t), run_run (by linarith : 0 ≤ t) (by linarith)] at hs
     rw [Ramp.width_inside ⟨hu, hu'.le⟩, span]
     apply le_of_mul_le_mul_right _ (by linarith : 0 < t)
-    linarith [hc.margin, mul_le_mul_of_nonneg_left hc.slope (sub_nonneg.mpr hu'.le)]
+    have hg := Ramp.line_le (a := q.rate*t) (b := 1) (m := r-run t) hu hu'.le
+      (by rw [← mul_assoc]; exact hc.height) (by linarith [hc.margin])
+    linarith
   · have hy' := hz.trans_le (run_le_one _)
     have ht₀ : 0 ≤ 3/4-t := by linarith
     have hs := (run_slope (run_nonneg _) hy.le hy'.le).1
@@ -118,7 +121,7 @@ def remaining (S : Finset ℝ) (wide : Bool) (p : Ramp) (w t r u : ℝ) : ℝ :=
 
 theorem remaining_le (S : Finset ℝ) (wide : Bool) (hp : p.Valid) (hn : p.Nested q)
     (w t r u : ℝ) : remaining S wide q w t r u ≤ remaining S wide p w t r u :=
-  max_le_max (sub_le_sub_left (cleared_mono _ _ _ (hp.width_nonneg u) (hn.width_le hp u)) _) le_rfl
+  max_le_max (sub_le_sub_left (cleared_mono _ _ _ (hp.width_nonneg u) (hn.width_le u)) _) le_rfl
 
 theorem Fits.clears (S : Finset ℝ) (hq : q.Valid) (hf : F.Valid) (h : Fits wide q F w t r)
     (hu : 0 ≤ u) (hu' : u < q.margin) :
@@ -154,12 +157,12 @@ theorem ribbon_le (S : Finset ℝ) (rev : Bool) {R : ℝ → ℝ}
   · obtain ⟨hl, hr⟩ := h.clears S hq hf hu hv
     let B := otherArc wide w (sideCoord rev (3/4) t) (sideCoord rev w (R t) - u)
     let D := separation (sideCoord rev (3/4) t)
-    have h₀ := cleared_mono (rays S wide) D B (hp.width_nonneg u) (hn.width_le hp u)
+    have h₀ := cleared_mono (rays S wide) D B (hp.width_nonneg u) (hn.width_le u)
     unfold increment budget remaining
     rw [max_eq_left (sub_nonneg.mpr (h₀.trans hl)), max_eq_left (sub_nonneg.mpr hl),
       sub_sub_sub_cancel_left, cleared, cleared, intervalIntegral.integral_interval_sub_left
         (ii_misses ..) (ii_misses ..)]
-    exact intervalIntegral.integral_mono_on (hn.width_le hp u) (ii_misses ..)
+    exact intervalIntegral.integral_mono_on (hn.width_le u) (ii_misses ..)
       (ii_misses ..) (fun _ _ => misses_anti _ hr _)
   · have hh := le_of_not_gt hv
     rw [ribbon, Ramp.width_zero hh, Ramp.width_zero (hn.margin.trans hh),

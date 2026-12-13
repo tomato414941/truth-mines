@@ -14,6 +14,13 @@ open Set Real
 
 namespace TruthMines.HadwigerNelson.Grid
 
+theorem product_le {a b d e : ℕ} (h : a * b ≤ d * e) : val a * val b ≤ val d * val e := by
+  unfold val
+  have hh : (a : ℝ) * b ≤ d * (e : ℝ) := by exact_mod_cast h
+  have h₀ := scale_real_pos
+  field_simp
+  exact hh
+
 structure Level where
   margin : ℕ
   rate : ℕ
@@ -25,7 +32,7 @@ def ramp (p : Level) : Ramp := ⟨val p.margin, val p.rate⟩
 def empty : Level := ⟨0, 0⟩
 
 def next (p q : Level) : Prop :=
-  p.margin ≤ q.margin ∧ p.rate ≤ q.rate ∧ q.margin ≤ 15625000000
+  p.margin ≤ q.margin ∧ p.margin * p.rate ≤ q.margin * q.rate ∧ q.margin ≤ 15625000000
 
 instance (p q : Level) : Decidable (p.next q) := by unfold next; infer_instance
 
@@ -36,7 +43,7 @@ def first (p : Level) := p.margin ^ 3 * p.rate
 variable {p q : Level}
 
 theorem nest (h : p.next q) : p.ramp.Nested q.ramp :=
-  ⟨val_mono h.1, val_mono h.2.1⟩
+  ⟨val_mono h.1, product_le h.2.1, val_nonneg _⟩
 
 theorem valid (h : p.next q) : q.ramp.Valid :=
   ⟨val_nonneg _, (val_mono h.2.2).trans_eq (by norm_num [val, scale, sweepDepth]), val_nonneg _⟩
@@ -44,7 +51,7 @@ theorem valid (h : p.next q) : q.ramp.Valid :=
 theorem area_difference (h : p.next q) :
     q.ramp.area - p.ramp.area = ((q.mass - p.mass : ℕ) : ℝ) / (2 * (scale : ℝ)^3) := by
   have hh : p.mass ≤ q.mass :=
-    Nat.mul_le_mul (Nat.pow_le_pow_left h.1 2) h.2.1
+    by simpa only [mass, sq, mul_assoc] using Nat.mul_le_mul h.1 h.2.1
   rw [Nat.cast_sub hh]
   simp only [Ramp.area, ramp, mass, val, Nat.cast_mul, Nat.cast_pow]
   have hs := scale_real_pos
@@ -53,7 +60,8 @@ theorem area_difference (h : p.next q) :
 theorem moment_difference (h : p.next q) :
     q.ramp.moment - p.ramp.moment = ((q.first - p.first : ℕ) : ℝ) / (6 * (scale : ℝ)^4) := by
   have hh : p.first ≤ q.first :=
-    Nat.mul_le_mul (Nat.pow_le_pow_left h.1 3) h.2.1
+    by simpa only [first, pow_succ, mul_assoc] using
+      Nat.mul_le_mul (Nat.pow_le_pow_left h.1 2) h.2.1
   rw [Nat.cast_sub hh]
   simp only [Ramp.moment, ramp, first, val, Nat.cast_mul, Nat.cast_pow]
   have hs := scale_real_pos
@@ -91,6 +99,9 @@ def gain (b : Patch) (p q : Level) (h : ℕ) :=
   (b.gross p q h - b.loss p q) * 1000 / (6 * 2188 * scale ^ 4)
 
 def credit (p q : Level) := (q.mass - p.mass) * 1000 / (2 * 2188 * scale ^ 2)
+
+def tailCredit (p q : Level) :=
+  (q.first - p.first) * 1000 / (6 * q.margin * 2188 * scale ^ 2)
 
 def mean (b : Patch) (p q : Level) :=
   b.head + b.loss p q / (3 * (q.mass - p.mass) * scale)
@@ -141,16 +152,42 @@ theorem credit_bounds (hn : p.next q) :
   dsimp only [m] at h₁ h₂
   constructor <;> field_simp <;> linarith
 
+theorem tail_bounds (hn : p.next q) :
+    val (tailCredit p q) ≤ endWeight p.ramp q.ramp ∧
+      endWeight p.ramp q.ramp ≤ val (tailCredit p q + 1) := by
+  rw [endWeight, Level.moment_difference hn]
+  by_cases hq : q.margin = 0
+  · simpa [tailCredit, Level.ramp, hq] using val_nonneg 1
+  let m := q.first - p.first
+  let d := 6 * q.margin * 2188 * scale ^ 2
+  have hh : 0 < d := by unfold d; have := scale_pos; positivity
+  have h₁ : (tailCredit p q : ℝ) * (6 * q.margin * 2188 * (scale : ℝ)^2) ≤ (m : ℝ) * 1000 := by
+    exact_mod_cast Nat.div_mul_le_self (m * 1000) d
+  have h₂ : (m : ℝ) * 1000 <
+      6 * q.margin * 2188 * (scale : ℝ)^2 * ((tailCredit p q + 1 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.lt_mul_div_succ (m * 1000) hh
+  have hs := scale_real_pos
+  simp only [Level.ramp, val]
+  dsimp only [m] at h₁ h₂
+  constructor <;> field_simp <;> linarith
+
 theorem half_bounds (hn : p.next q) :
     val (credit p q / 2) ≤ layerWeight p.ramp q.ramp / 2 ∧
       layerWeight p.ramp q.ramp / 2 ≤ val (credit p q / 2 + 1) ∧
-      layerWeight p.ramp q.ramp / 4 ≤ val (credit p q / 4 + 1) := by
+      (layerWeight p.ramp q.ramp - endWeight p.ramp q.ramp) / 2 ≤
+        val ((credit p q + 1 - tailCredit p q) / 2 + 1) ∧
+      endWeight p.ramp q.ramp / 2 ≤ val (tailCredit p q / 2 + 1) := by
   obtain ⟨hl, hh⟩ := credit_bounds hn
+  obtain ⟨ht, ht'⟩ := tail_bounds hn
   have h₀ := val_mono (Nat.mul_div_le (credit p q) 2)
-  have h₁ := val_mono (show credit p q + 1 ≤ 2 * (credit p q / 2 + 1) by omega)
-  have h₂ := val_mono (show credit p q + 1 ≤ 4 * (credit p q / 4 + 1) by omega)
-  rw [val_mul, Nat.cast_ofNat] at h₀ h₁ h₂
-  exact ⟨by linarith, by linarith, by linarith⟩
+  rw [val_mul, Nat.cast_ofNat] at h₀
+  have half (k : ℕ) := val_mono (show k + 1 ≤ 2 * (k / 2 + 1) by omega)
+  simp only [val_mul, Nat.cast_ofNat] at half
+  have h₁ := half (credit p q)
+  have h₂ := half (tailCredit p q)
+  have h₃ := (val_sub_le (credit p q + 1) (tailCredit p q)).trans
+    ((val_mono (Nat.le_succ _)).trans (half _))
+  exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 theorem mean_bound (b : Patch) (hn : p.next q) :
     MeanBound p.ramp q.ramp b.forecast (val (b.mean p q)) := by

@@ -14,12 +14,13 @@ open Set Real
 
 namespace TruthMines.HadwigerNelson.Grid
 
-theorem product_le {a b d e : ℕ} (h : a * b ≤ d * e) : val a * val b ≤ val d * val e := by
+theorem volume_le {a b c d : ℕ} (h : a * b * c ≤ d * scale * scale) :
+    val a * val b * val c ≤ val d := by
   unfold val
-  have hh : (a : ℝ) * b ≤ d * (e : ℝ) := by exact_mod_cast h
+  have hh : (a : ℝ) * b * c ≤ d * (scale : ℝ) * scale := by exact_mod_cast h
   have h₀ := scale_real_pos
   field_simp
-  exact hh
+  linarith only [hh]
 
 namespace Profile
 
@@ -46,14 +47,14 @@ namespace Patch
 
 def checkInside (b : Patch) (q : Level) (p s : Profile) : Bool :=
   decide (0 < p.inward ∧ 0 < s.inward ∧ 5 * q.margin ≤ 3 * s.inward ∧
-    (3 * q.rate) * chordHi (min s.x s.y) ≤ (5 * scale) * scale ∧
+    q.margin * q.rate * chordHi (min s.x s.y) ≤ s.inward * scale * scale ∧
     p.inwardHi * scale ≤ b.head * min p.a p.b ∧
     scale * scale ≤ b.rise * min p.a p.b)
 
 def checkOutside (b : Patch) (q : Level) (p s : Profile) : Bool :=
   let v := max s.x s.y + q.margin
   decide (max p.a p.b ≤ threeEighths ∧ 0 < s.tail 0 ∧ 0 < p.tail 0 ∧ q.margin ≤ p.tail 0 ∧
-    v ≤ chord (max p.a p.b - quarter) ∧ q.rate * max p.a p.b ≤ scale * scale ∧
+    v ≤ chord (max p.a p.b - quarter) ∧ q.margin * q.rate * max p.a p.b ≤ p.tail 0 * scale * scale ∧
     s.outwardHi * scale ≤ b.head * chord v ∧ scale * scale ≤ b.rise * chord v)
 
 def test (b : Patch) (wide : Bool) (q : Level) (p s : Profile) : Bool :=
@@ -71,10 +72,9 @@ theorem inside (h : b.checkInside q p s = true)
   have h₂ := Profile.inward_lo hs hu hh
   rw [ht, hr] at h₂
   have ha := val_mono hm
-  have h₃ := product_le hd
-  rw [val_mul, val_mul] at ha h₃
-  rw [val_scale] at h₃
-  norm_num at ha h₃
+  have h₃ := volume_le hd
+  rw [val_mul, val_mul] at ha
+  norm_num at ha
   have h₄ := product_le he
   rw [val_scale, mul_one] at h₄
   have h₅ := product_le hj
@@ -82,10 +82,10 @@ theorem inside (h : b.checkInside q p s = true)
   refine ⟨by linarith, ?_, ?_, ?_, ?_⟩
   · change 5 * val q.margin ≤ _
     linarith
-  · rw [← hr]
-    refine (mul_le_mul_of_nonneg_left ((run_antitone (val_nonneg _) (s.r_ends hu).1).trans
-      (chord_hi _)) (val_nonneg q.rate)).trans ?_
-    linarith
+  · refine (mul_le_mul_of_nonneg_left ?_
+      (mul_nonneg (val_nonneg q.margin) (val_nonneg q.rate))).trans (h₃.trans h₂)
+    rw [← hr]
+    exact (run_antitone (val_nonneg _) (s.r_ends hu).1).trans (chord_hi _)
   · exact ((Profile.inward_hi hp hu).trans h₄).trans
       (mul_le_mul_of_nonneg_left (p.t_ends hu).1 (val_nonneg _))
   · exact h₅.trans (mul_le_mul_of_nonneg_left (p.t_ends hu).1 (val_nonneg _))
@@ -97,8 +97,7 @@ theorem outside (h : b.checkOutside q p s = true)
   obtain ⟨htop, ha, hh, hm, hc, hd, he, hj⟩ := of_decide_eq_true h
   have h₁ := Profile.outward_lo hs hu ha
   have h₂ := Profile.outward_lo hp hu hh
-  have h₃ := product_le hd
-  rw [val_scale, one_mul] at h₃
+  have h₃ := volume_le hd
   have h₄ := product_le he
   rw [val_scale, mul_one] at h₄
   have h₅ := product_le hj
@@ -117,7 +116,8 @@ theorem outside (h : b.checkOutside q p s = true)
   · refine (hx.trans ((val_mono hc).trans (chord_lo _))).trans ?_
     apply run_antitone (by linarith)
     exact (sub_le_sub (p.t_ends hu).2 (le_of_eq val_quarter)).trans (val_sub_le ..)
-  · exact (mul_le_mul_of_nonneg_left (p.t_ends hu).2 (val_nonneg q.rate)).trans h₃
+  · exact (mul_le_mul_of_nonneg_left (p.t_ends hu).2
+      (mul_nonneg (val_nonneg q.margin) (val_nonneg q.rate))).trans (h₃.trans (by linarith))
   · exact ((Profile.outward_hi hs hu).trans h₄).trans (mul_le_mul_of_nonneg_left hv (val_nonneg _))
   · exact h₅.trans (mul_le_mul_of_nonneg_left hv (val_nonneg _))
 

@@ -41,7 +41,8 @@ structure Valid (p : Ramp) : Prop where
 
 structure Nested (p q : Ramp) : Prop where
   margin : p.margin ≤ q.margin
-  rate : p.rate ≤ q.rate
+  height : p.margin * p.rate ≤ q.margin * q.rate
+  rate : 0 ≤ q.rate
 
 variable {p q : Ramp}
 
@@ -52,8 +53,20 @@ theorem Valid.width_le (hp : p.Valid) (u : ℝ) : p.width u ≤ p.margin * p.rat
   mul_le_mul_of_nonneg_right
     (max_le (sub_le_self _ (le_max_right ..)) hp.start) hp.rate
 
-theorem Nested.width_le (h : p.Nested q) (hp : p.Valid) (u : ℝ) : p.width u ≤ q.width u :=
-  mul_le_mul (max_le_max (sub_le_sub h.margin le_rfl) le_rfl) h.rate hp.rate (le_max_right ..)
+/-- Compare the two straight sides by checking their endpoints. -/
+theorem line_le {s u a b m : ℝ} (hu : 0 ≤ u) (hu' : u ≤ s)
+    (ha : s*a ≤ m) (hb : s*b ≤ m) : (s-u)*a ≤ m-u*b := by
+  rcases le_total a b with h | h
+  · linarith only [mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hu'), hb]
+  · linarith only [mul_le_mul_of_nonneg_left h hu, ha]
+
+theorem Nested.width_le (h : p.Nested q) (u : ℝ) : p.width u ≤ q.width u := by
+  unfold width
+  rcases le_total (max u 0) p.margin with hu | hu
+  · rw [max_eq_left (sub_nonneg.mpr hu), max_eq_left (sub_nonneg.mpr (hu.trans h.margin)), sub_mul q.margin]
+    exact line_le (le_max_right ..) hu h.height (mul_le_mul_of_nonneg_right h.margin h.rate)
+  · rw [max_eq_right (sub_nonpos.mpr hu), zero_mul]
+    exact mul_nonneg (le_max_right ..) h.rate
 
 @[fun_prop] theorem continuous_width (p : Ramp) : Continuous p.width := by
   unfold width
@@ -139,12 +152,12 @@ theorem abs_ribbon (S : Finset ℝ) (rev : Bool) {p q : Ramp} (F : Forecast)
     (hp : p.Valid) (hq : q.Valid) (hn : p.Nested q) (t u : ℝ) :
     |ribbon S rev p q F t u| ≤ S.card * (q.margin * q.rate) := by
   refine (abs_interval (fun _ => abs_misses ..)).trans ?_
-  rw [abs_of_nonneg (sub_nonneg.mpr (hn.width_le hp u))]
+  rw [abs_of_nonneg (sub_nonneg.mpr (hn.width_le u))]
   exact mul_le_mul_of_nonneg_left ((sub_le_self _ (hp.width_nonneg u)).trans
     (hq.width_le u)) (Nat.cast_nonneg _)
 
 theorem ribbon_height (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
-    (hp : p.Valid) (hn : p.Nested q) {a b h u L : ℝ} (n : ℕ)
+    (hn : p.Nested q) {a b h u L : ℝ} (n : ℕ)
     (hB : 0 ≤ F.upper u) (hl : 0 ≤ L) (hfit : n = 0 ∨ F.upper u + (n+1:ℝ)*L ≤ h)
     (ha : 1/4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3/8)
     (hh : 0 ≤ h) (ht : h ≤ turn)
@@ -153,7 +166,7 @@ theorem ribbon_height (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
       (n+1:ℝ)*overlap S (F.upper u) + (overlap S ((n+1:ℝ)*L) - (n+1:ℝ)*overlap S L -
         n*overlap S (2*F.upper u)) / 2) / (2188/1000))
       ≤ ∫ t in a..b, ribbon S rev p q F t u := by
-  have hw := hn.width_le hp u
+  have hw := hn.width_le u
   unfold ribbon
   rw [swap_intervals hab hw (by fun_prop) (fun _ _ => abs_misses ..)]
   rw [← smul_eq_mul, ← intervalIntegral.integral_const]
@@ -174,16 +187,24 @@ def layerWeight (p q : Ramp) : ℝ :=
 def MeanBound (p q : Ramp) (F : Forecast) (c : ℝ) : Prop :=
   (q.area - p.area) * (c - F.head) ≤ (q.moment - p.moment) * F.rise
 
-/-- The mean depth between nested ramps is at most half the larger
-margin. This remains true when the slope increases between levels. -/
-theorem Ramp.Nested.moment_le {p q : Ramp} (hn : p.Nested q) (hp : p.Valid) :
-    2 * (q.moment - p.moment) ≤ (q.area - p.area) * q.margin := by
-  have he := mul_nonneg (pow_nonneg (hp.start.trans hn.margin) 3)
-    (sub_nonneg.mpr hn.rate)
-  have he' := mul_nonneg (mul_nonneg (sq_nonneg (q.margin - p.margin))
-    (add_nonneg (hp.start.trans hn.margin) (mul_nonneg (by norm_num : (0:ℝ) ≤ 2) hp.start))) hp.rate
-  unfold Ramp.area Ramp.moment
-  linarith only [he, he']
+/-- The weight at the far end of the secant is determined by the
+first moment of the difference of the two triangular regions. -/
+def endWeight (p q : Ramp) : ℝ :=
+  (q.moment - p.moment) / q.margin / (2188/1000)
+
+theorem Ramp.Nested.secant_weight {p q : Ramp} (hn : p.Nested q) (hp : p.Valid)
+    {η L : ℝ} (h : η * q.margin ≤ L) :
+    η * (q.moment - p.moment) ≤ (q.moment - p.moment) / q.margin * L := by
+  rcases (hp.start.trans hn.margin).eq_or_lt with he | hq
+  · have hs : p.margin = 0 := le_antisymm (hn.margin.trans he.ge) hp.start
+    simp [moment, hs, ← he]
+  have hm : p.moment ≤ q.moment := by
+    have hh := mul_le_mul (pow_le_pow_left₀ hp.start hn.margin 2) hn.height
+      (mul_nonneg hp.start hp.rate) (sq_nonneg _)
+    unfold moment
+    linarith only [hh]
+  rw [div_mul_eq_mul_div, le_div_iff₀ hq]
+  linarith only [mul_le_mul_of_nonneg_left h (sub_nonneg.mpr hm)]
 
 /-- Use a secant to bound the overlap cost at twice the forecast. -/
 theorem Forecast.secant (S : Finset ℝ) {F : Forecast} (hf : F.Valid)
@@ -214,7 +235,8 @@ def patchReward (S : Finset ℝ) (p q : Ramp) (F : Forecast) (h c L T : ℝ) (n 
     (layerWeight p q * (n+1:ℝ) * overlap S c +
       layerWeight p q / 2 * overlap S ((n+1:ℝ)*L)) -
     (layerWeight p q * overlap S h + layerWeight p q * (n+1:ℝ) / 2 * overlap S L +
-      layerWeight p q * n / 4 * (overlap S (2*F.head) + overlap S (2*T)))
+      (layerWeight p q - endWeight p q) * n / 2 * overlap S (2*F.head) +
+      endWeight p q * n / 2 * overlap S (2*T))
 
 set_option maxHeartbeats 800000 in
 theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
@@ -227,7 +249,7 @@ theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
     patchReward S p q F h c L T n ≤
       ∫ t in a..b, ∫ u in (0:ℝ)..sweepDepth, ribbon S rev p q F t u := by
   obtain ⟨γ, hg, _, hslope⟩ := overlap_support S c
-  obtain ⟨η, hη, hη', hline⟩ := Forecast.secant S hf hq.start hT
+  obtain ⟨η, _, hη', hline⟩ := Forecast.secant S hf hq.start hT
   let A := (S.card * (h - F.head) - overlap S h + (n+1:ℝ)*(overlap S c + γ * (F.head - c)) +
     (overlap S ((n+1:ℝ)*L) - (n+1:ℝ)*overlap S L - n*overlap S (2*F.head)) / 2) / (2188/1000)
   let B := ((S.card - (n+1:ℝ)*γ) * F.rise + n*η/2) / (2188/1000)
@@ -237,16 +259,11 @@ theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
     _ ≤ ∫ u in (0:ℝ)..sweepDepth, (q.width u * (A - B*u) - p.width u * (A - B*u)) := by
       rw [intervalIntegral.integral_sub ((he q).intervalIntegrable _ _)
         ((he p).intervalIntegrable _ _), hq.integral, hp.integral, patchReward, layerGain, layerWeight]
-      have hA : 0 ≤ q.area - p.area :=
-        sub_nonneg.mpr (div_le_div_of_nonneg_right
-          (mul_le_mul (pow_le_pow_left₀ hp.start hn.margin 2) hn.rate hp.rate (sq_nonneg _))
-          (by norm_num))
       have h₁ := mul_le_mul_of_nonneg_left hc (mul_nonneg (by positivity : 0 ≤ (n+1:ℝ)) hg)
-      have h₂ := mul_le_mul_of_nonneg_left (hn.moment_le hp)
-        (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hη)
-      have h₃ := mul_le_mul_of_nonneg_left hη' (mul_nonneg (Nat.cast_nonneg (α := ℝ) n) hA)
-      unfold A B
-      linarith only [h₁, h₂, h₃]
+      have h₂ := mul_le_mul_of_nonneg_left (hn.secant_weight hp hη')
+        (Nat.cast_nonneg (α := ℝ) n)
+      unfold A B endWeight
+      linarith only [h₁, h₂]
     _ ≤ _ := by
       apply intervalIntegral.integral_mono_on depth_pos.le (Continuous.intervalIntegrable
         (by fun_prop) _ _)
@@ -259,9 +276,9 @@ theorem ribbon_bound (S : Finset ℝ) (rev : Bool) {p q : Ramp} {F : Forecast}
           (add_le_add_right (mul_le_mul_of_nonneg_left hu' hf.rise) _).trans hT
         have hfit' : n = 0 ∨ F.upper u + (n+1:ℝ)*L ≤ h :=
           hfit.imp_right (fun h => le_trans (add_le_add_left hb' _) h)
-        refine le_trans ?_ (ribbon_height S rev hp hn n (hf.nonneg hu.1) hl hfit' ha hab hb hh ht hs)
+        refine le_trans ?_ (ribbon_height S rev hn n (hf.nonneg hu.1) hl hfit' ha hab hb hh ht hs)
         rw [← sub_mul]
-        apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr (hn.width_le hp u))
+        apply mul_le_mul_of_nonneg_left _ (sub_nonneg.mpr (hn.width_le u))
         have hi := mul_le_mul_of_nonneg_left (hslope (F.upper u) (hf.nonneg hu.1))
           (by positivity : 0 ≤ (n+1:ℝ))
         have hj := mul_le_mul_of_nonneg_left (hline u ⟨hu.1, hu'⟩) (Nat.cast_nonneg (α := ℝ) n)

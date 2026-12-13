@@ -69,29 +69,32 @@ def bonusCredit (b : Patch) (p q : Level) (h : ℕ) : List ArcWeight :=
 
 def bonusDebt (b : Patch) (p q : Level) (h : ℕ) : List ArcWeight :=
   if b.cuts = 0 then [] else
-    let u := b.cuts * (credit p q / 4 + 1)
-    [⟨b.piece q h, (b.cuts+1) * (credit p q / 2 + 1)⟩, ⟨2*b.head, u⟩, ⟨2*b.top q, u⟩]
+    let t := tailCredit p q
+    [⟨b.piece q h, (b.cuts+1) * (credit p q / 2 + 1)⟩,
+      ⟨2*b.head, b.cuts * ((credit p q + 1 - t) / 2 + 1)⟩,
+      ⟨2*b.top q, b.cuts * (t / 2 + 1)⟩]
 
 theorem bonus_le (S : Finset ℝ) (b : Patch) (h : ℕ) (hn : p.next q) :
     ArcWeight.value (overlap S) (b.bonusCredit p q h) -
       ArcWeight.value (overlap S) (b.bonusDebt p q h) ≤
     layerWeight p.ramp q.ramp / 2 * overlap S ((b.cuts+1:ℝ) * val (b.piece q h)) -
     (layerWeight p.ramp q.ramp * (b.cuts+1:ℝ) / 2 * overlap S (val (b.piece q h)) +
-      layerWeight p.ramp q.ramp * b.cuts / 4 *
-        (overlap S (2*b.forecast.head) + overlap S (2*val (b.top q)))) := by
+      (layerWeight p.ramp q.ramp - endWeight p.ramp q.ramp) * b.cuts / 2 * overlap S (2*b.forecast.head) +
+      endWeight p.ramp q.ramp * b.cuts / 2 * overlap S (2*val (b.top q))) := by
   by_cases hc : b.cuts = 0
   · simp [bonusCredit, bonusDebt, hc]
-  obtain ⟨h₁, h₂, h₃⟩ := half_bounds hn
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := half_bounds hn
   have he := mul_le_mul_of_nonneg_right h₁
     (overlap_nonneg S (val_nonneg ((b.cuts+1) * b.piece q h)))
   have hf := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₂
     (by positivity : 0 ≤ (b.cuts+1:ℝ))) (overlap_nonneg S (val_nonneg (b.piece q h)))
   have hg := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₃
-    (Nat.cast_nonneg (α := ℝ) b.cuts)) (add_nonneg
-      (overlap_nonneg S (val_nonneg (2*b.head))) (overlap_nonneg S (val_nonneg (2*b.top q))))
+    (Nat.cast_nonneg (α := ℝ) b.cuts)) (overlap_nonneg S (val_nonneg (2*b.head)))
+  have hh := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₄
+    (Nat.cast_nonneg (α := ℝ) b.cuts)) (overlap_nonneg S (val_nonneg (2*b.top q)))
   simp only [bonusCredit, bonusDebt, hc, ite_false, ArcWeight.value_cons, ArcWeight.value_nil,
-    add_zero, val_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, forecast] at he hf hg ⊢
-  linarith only [he, hf, hg]
+    add_zero, val_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, forecast] at he hf hg hh ⊢
+  linarith only [he, hf, hg, hh]
 
 def tally (b : Patch) (z : Mesh) (rev wide : Bool) (p q : Level) (i : ℕ) : Tally :=
   let h := b.angle z scale
