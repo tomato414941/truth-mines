@@ -23,18 +23,6 @@ namespace AbcCounting
 theorem local_count {ε : ℝ} (he : 0 < ε) : IntervalBound ε :=
   (boundedClusters_of_forms uniformFormsBound he).intervals he
 
-private theorem triple_pairwise {a b c : ℕ} (ht : Admissible (a,b,c)) :
-    ({a,b,c} : Set ℕ).Pairwise Nat.Coprime := by
-  have hb : a+b = c := ht.2.2.1
-  have h : Nat.Coprime a b := ht.2.2.2
-  have hac : Nat.Coprime a c := by rwa [← hb,Nat.coprime_self_add_right]
-  have hbc : Nat.Coprime b c := by rw [← hb, add_comm, Nat.coprime_self_add_right]; exact h.symm
-  intro i hi j hj hn
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hi hj
-  rcases hi with rfl | rfl | rfl <;> rcases hj with rfl | rfl | rfl <;>
-    first | exact h | exact h.symm | exact hac | exact hac.symm | exact hbc |
-      exact hbc.symm | exact (hn rfl).elim
-
 /-- For every positive ratio cap A and every X ≥ 1, the number of ordered
 primitive triples with c ≤ X and rad(abc) ≤ A c is at most C(ε) X^ε A. -/
 theorem ratio_count {ε : ℝ} (he : 0 < ε) : RatioBound ε := by
@@ -43,7 +31,7 @@ theorem ratio_count {ε : ℝ} (he : 0 < ε) : RatioBound ε := by
   apply FullBound.ratios
   refine ((local_count (half_pos (half_pos he))).global (half_pos he)).transfer hk ?_ he
   rintro ⟨a,b,c⟩ ht
-  have h := hK a b c ht.1 ht.2.1 (sum_pos ht) (triple_pairwise ht) ht.2.2.1
+  have h := hK a b c ht.1 ht.2.1 (sum_pos ht) (Admissible.pairwise ht) ht.2.2.1
   exact h.le.trans (mul_le_mul_of_nonneg_right
     ((le_abs_self K).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
 

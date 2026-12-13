@@ -136,12 +136,12 @@ Adaptations for Lean 4.35.0 and Truth Mines:
   specifications now in `Price/ProductFormula.lean`.
 * `ABC/Basic.lean` identifies the radical with Mathlib's natural number
   radical. `ABC/Count/Main.lean` imports the finite-dimensional kernel
-  lemmas explicitly. `ABC/Effective/Statement.lean` retains only
-  `RawTriple` and `Admissible`, the two definitions of the counting domain.
+  lemmas explicitly. `ABC/Effective/Statement.lean` retains the two domain
+  definitions `RawTriple` and `Admissible` and adds the pairwise coprimality
+  proof used to apply the abc theorem.
 * `Arith/Place/{Approx,Value}.lean`, `Arith/Scl/Rules.lean`,
   `Shared/{Batcher,Rank}.lean` and `Schanuel/TensorHeight/{FiniteGeneration,Weights}.lean`
-  update proofs for the
-  current Mathlib API and elaborator.
+  update proofs for the current Mathlib API and elaborator.
 * `Tensor/Diagonal/HostCargo.lean` imports finite-set maxima and
   lexicographic order explicitly. The lemma `two_lt` is in
   `Tensor/Diagonal/Bound.lean`.
