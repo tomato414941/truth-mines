@@ -7,16 +7,18 @@ public import TruthMines.FullBasisFormulaDegree.ProbabilisticDegree
 # Unconditional Super-Quadratic `B₂`-Formula Depth-3 (`SUM ∘ MOD₂ ∘ AND`) Reduction and Correlation Bounds
 
 Whereas De Morgan formulas enjoy shrinkage exponent `Γ = 2` (Håstad 1998; Tal 2014) and sublinear
-`ℝ`-approximate degree `O(√s)` (Reichardt 2011), full-binary-basis (`B₂`) formulas include
-linear-size `XOR` trees (`B2Formula.parityFormula`) with shrinkage exponent `Γ = 1` and linear
-`ℝ`-approximate degree `Θ(s)`, blocking both random-restriction arguments above `O(n² / log n)`
-(Nechiporuk 1966; Seto–Tamaki 2013 for `s ≤ n^(2-ε)`) and `ℝ`-polynomial top-formula reductions
-(Golovnev–Kulikov–Williams, *ITCS 2021*, Theorem 3.4).
+`ℝ`-approximate degree `O(√s)` (Reichardt 2011), full-binary-basis (`B₂`) formulas compute parity
+in linear leaf size and therefore have shrinkage exponent `Γ = 1` and linear `ℝ`-approximate degree
+`Θ(s)`, blocking both random-restriction arguments above Nechiporuk's `Ω(n² / log n)` (`n^(2-o(1))`)
+lower-bound barrier (Nechiporuk 1966; Seto–Tamaki 2013 for `s ≤ n^(2-ε)`) and Reichardt's
+`O(√s)` `ℝ`-polynomial top-formula reduction used for conditional super-cubic De Morgan depth
+reduction in Golovnev–Kulikov–Williams (*ITCS 2021*, Theorem 3.4).
 
-Combining our sublinear `𝔽₂`-probabilistic degree bound `D^{𝔽₂}_{1/8}(G) ≤ 2^(1/8) |G|^(79/80)`
-(`B2Formula.probDegree_one_eighth_le`) with heavy-cut decomposition (`cutB2_functions`),
-odd-majority amplification (`amplify`), Boolean Walsh–Fourier character expansion on `{0, 1}^K`,
-and finite-product Hoeffding derandomization (`hoeffding_count`), we establish:
+As a direct application of our sublinear `𝔽₂`-probabilistic degree bound
+`D^{𝔽₂}_{1/8}(G) ≤ 2^(1/8) |G|^(79/80)` (`B2Formula.probDegree_one_eighth_le`), combining heavy-cut
+decomposition (`cutB2_functions`), odd-majority amplification (`amplify`), Boolean Walsh–Fourier
+character expansion on `{0, 1}^K`, and finite-product Hoeffding derandomization (`hoeffding_count`),
+we establish:
 
 1. **Non-asymptotic depth-3 `SUM ∘ MOD₂ ∘ AND` reduction (`B2Formula.exists_paritySumApprox_of_cut`)**:
    for every `B₂`-formula `F` on `n` variables, every cut threshold `t > 1/2`, and every majority
@@ -32,14 +34,14 @@ and finite-product Hoeffding derandomization (`hoeffding_count`), we establish:
    criterion (`B2Formula.superquadratic_paritySumApprox`,
    `B2Formula.superquadratic_f2PolyCorrelation`,
    `B2Formula.superquadratic_size_gt_of_low_f2PolyCorrelation`)**: for **every** exponent
-   `α < 1 / 79` (including the super-quadratic regime `0 < α < 1 / 79`, e.g. `s ≤ n^(2.01)`),
-   with explicit sublinear saving `γ = (1 / 79 - α) / 200 > 0`, every sufficiently large `n` and
-   every `B₂`-formula `F` on `n` variables of size `|F| ≤ n^(2 + α)` has:
+   `0 ≤ α < 1 / 79` (including the super-quadratic regime `0 < α < 1 / 79`, e.g. `s ≤ n^(2.01)`),
+   with explicit sublinear saving `γ = (1 / 79 - α) / 200 > 0`, every `n ≥ superquadThreshold α`
+   and every `B₂`-formula `F` on `n` variables of size `|F| ≤ n^(2 + α)` has:
    - a uniform `±1/3` depth-3 `SUM ∘ MOD₂ ∘ AND` representation with at most `2^(n^(1-γ))` terms,
      `ℓ₁`-weight at most `2^(n^(1-γ))`, and `𝔽₂`-degree at most `n^(1-γ)`, and
    - Walsh correlation at least `2^(-n^(1-γ))` with some `𝔽₂`-polynomial of degree `≤ n^(1-γ)`
      (yielding super-quadratic `B₂`-formula size lower bounds `|F| > n^(2 + α)` from correlation
-     bounds, beyond Nechiporuk's `O(n² / log n)` barrier).
+     bounds, beyond Nechiporuk's `Ω(n² / log n)` lower-bound barrier).
 -/
 
 @[expose] public section

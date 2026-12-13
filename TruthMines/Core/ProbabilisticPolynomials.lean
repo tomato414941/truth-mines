@@ -54,9 +54,6 @@ Reusable pure-kernel machinery for probabilistic polynomials over arbitrary comm
 @[expose] public section
 
 set_option autoImplicit false
-set_option linter.unusedSectionVars false
-set_option linter.unusedSimpArgs false
-set_option linter.unusedVariables false
 
 namespace TruthMines.Core.ProbabilisticPolynomials
 
@@ -168,12 +165,14 @@ noncomputable def diff (c y : ∀ j, A j) : Finset J :=
 def Below (c z y : ∀ j, A j) : Prop :=
   ∀ j, z j ≠ c j → y j = z j
 
+omit [∀ j, Fintype (A j)] in
 lemma diff_subset_of_below {c z y : ∀ j, A j} (h : Below c z y) : diff c z ⊆ diff c y := by
   intro j hj
   simp only [diff, mem_filter, mem_univ, true_and] at hj ⊢
   rw [h j hj]
   exact hj
 
+omit [∀ j, Fintype (A j)] in
 lemma card_diff_lt {c z y : ∀ j, A j} (h : Below c z y) (hne : z ≠ y) :
     (diff c z).card < (diff c y).card := by
   apply Finset.card_lt_card
@@ -196,6 +195,7 @@ decreasing_by
   simp only [mem_filter, mem_univ, true_and] at hz
   exact card_diff_lt hz.1 hz.2
 
+omit [Fintype J] [∀ j, Fintype (A j)] in
 lemma below_refl (c y : ∀ j, A j) : Below c y y := fun _ _ => rfl
 
 lemma sum_mob_below (c : ∀ j, A j) (Φ : (∀ j, A j) → ℤ) (y : ∀ j, A j) :
@@ -220,6 +220,7 @@ lemma sum_mob_below (c : ∀ j, A j) (Φ : (∀ j, A j) → ℤ) (y : ∀ j, A j
 def inBall (w : J → ℝ) (D : ℝ) (c y : ∀ j, A j) : Prop :=
   ∑ j ∈ diff c y, w j ≤ D
 
+omit [∀ j, Fintype (A j)] in
 lemma inBall_of_below {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) {D : ℝ} {c z y : ∀ j, A j}
     (h : Below c z y) (hy : inBall w D c y) : inBall w D c z :=
   le_trans (Finset.sum_le_sum_of_subset_of_nonneg (diff_subset_of_below h)
@@ -233,7 +234,7 @@ noncomputable def ballPoly {K : Type} [CommRing K] (w : J → ℝ) (D : ℝ) (c 
 lemma map_ballPoly {K L : Type} [CommRing K] [CommRing L] (φ : K →+* L) (w : J → ℝ) (D : ℝ)
     (c : ∀ j, A j) (Φ : (∀ j, A j) → ℤ) (Y : ∀ j, A j → K) :
     φ (ballPoly w D c Φ Y) = ballPoly w D c Φ (fun j a => φ (Y j a)) := by
-  simp [ballPoly, map_sum, map_zsmul, map_prod]
+  simp [ballPoly, map_sum, map_prod]
 
 lemma ballPoly_eval {K : Type} [CommRing K] {w : J → ℝ} (hw : ∀ j, 0 ≤ w j) {D : ℝ}
     (c : ∀ j, A j) (Φ : (∀ j, A j) → ℤ) (y' : ∀ j, A j) (hy' : inBall w D c y')
@@ -638,7 +639,7 @@ lemma thr_zeros {K : Type} [CommRing K] :
       ring
 
 /-- Combinatorial union bound on `m`-tuples having at least `k` coordinates in `B`. -/
-lemma card_many_bad {Ω : Type} [Fintype Ω] (m k : ℕ) (hk : k ≤ m) (B : Finset Ω) :
+lemma card_many_bad {Ω : Type} [Fintype Ω] (m k : ℕ) (_hk : k ≤ m) (B : Finset Ω) :
     (univ.filter (fun ω : Fin m → Ω => k ≤ (univ.filter (fun i => ω i ∈ B)).card)).card ≤
       m.choose k * (B.card ^ k * Fintype.card Ω ^ (m - k)) := by
   have hsub : univ.filter (fun ω : Fin m → Ω => k ≤ (univ.filter (fun i => ω i ∈ B)).card) ⊆
@@ -682,7 +683,7 @@ lemma card_many_bad {Ω : Type} [Fintype Ω] (m k : ℕ) (hk : k ≤ m) (B : Fin
 
 /-- Odd-majority amplification of a probabilistic polynomial over any commutative ring `R`. -/
 theorem amplify {R : Type} [CommRing R] {n : ℕ}
-    (P : ProbPoly R n) (f : (Fin n → Bool) → Bool) (ε : ℝ) (hε : 0 ≤ ε)
+    (P : ProbPoly R n) (f : (Fin n → Bool) → Bool) (ε : ℝ) (_hε : 0 ≤ ε)
     (hP : P.Computes f ε) (t : ℕ) :
     ∃ Q : ProbPoly R n, Q.Computes f (2 ^ (2 * t + 1) * ε ^ (t + 1)) ∧
       Q.degree ≤ (2 * t + 1) * P.degree := by

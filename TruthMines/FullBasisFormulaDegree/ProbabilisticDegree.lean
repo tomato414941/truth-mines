@@ -7,10 +7,11 @@ public import TruthMines.FullBasisFormulaDegree.SpineFactorization
 /-!
 # Sublinear Probabilistic Degree of Full-Binary-Basis (`B₂`) Formulas Over Every Commutative Ring
 
-Resolves the full-binary-basis (`B₂`, all `16` binary Boolean gates including `XOR` and `XNOR`)
-probabilistic-degree problem (extending Golovnev–Kulikov–Williams, *ITCS 2021*, `arXiv:1811.04828`,
-Open Problem 5.2, beyond the monotone-spine De Morgan basis of Obuchi 2026) over **every**
-commutative ring `R`:
+Establishes sublinear probabilistic degree for Boolean formulas over the full binary basis (`B₂`,
+all `16` binary Boolean gates including `XOR` and `XNOR`) over **every** commutative ring `R`,
+strengthening and generalizing the De Morgan `𝔽₂` sublinear probabilistic-degree problem of
+Golovnev–Kulikov–Williams (*ITCS 2021*, `arXiv:1811.04828`, Open Problem 5.2) across the 4-letter
+non-monotone spine obstruction noted as outside the scope of Obuchi's De Morgan proof (2026):
 
 * `B2Formula.probDegree_one_eighth_le`: every `B₂`-formula `F` of leaf size `s ≥ 1` admits a
   probabilistic polynomial over `R` of worst-case error at most `1 / 8` and total degree at most

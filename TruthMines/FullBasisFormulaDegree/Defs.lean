@@ -17,11 +17,8 @@ low-degree `𝔽₂`-polynomial Walsh correlation (`f2PolyCorrelation`).
 * `B2Formula.size`: total number of leaves.
 * `B2Formula.neg`: leaf-preserving formula negation (`F.neg.size = F.size`,
   `F.neg.eval x = !(F.eval x)`).
-* `B2Formula.poly`: exact multilinear ring polynomial over any commutative ring `R` of degree
-  at most `F.size`.
-* `B2Formula.parityFormula`: explicit linear-size `B₂`-formula computing `n`-bit parity in leaf
-  size `n + 1` on `n + 1` variables (separating `B₂` from De Morgan formulas, which require
-  `Θ(n²)` leaves by Khrapchenko's theorem and have linear `ℝ`-approximate degree).
+* `B2Formula.poly`: exact ring polynomial representation over any commutative ring `R` of total
+  degree at most `F.size`.
 * `ParitySumApprox n`: deterministic depth-3 `SUM ∘ MOD₂ ∘ AND` representation
   `x ↦ ∑_k w_k (-1)^{q_k(x)}` where each `q_k ∈ (ZMod 2)[X₀, …, X_{n-1}]` has bounded total
   degree (bottom `AND` fan-in).
@@ -196,38 +193,6 @@ lemma eval_congr_leaves (F : B2Formula n) (x x' : Fin n → Bool)
     simp only [eval]
     rw [ihF (fun G' hG' => h G' (by simp [leaves, hG'])),
       ihG (fun G' hG' => h G' (by simp [leaves, hG']))]
-
-/-- Explicit linear-size `B₂`-formula computing the `(m + 1)`-variable parity `x₀ ⊕ ⋯ ⊕ x_m`. -/
-def parityPrefix : (k : ℕ) → (hk : k < n) → B2Formula n
-  | 0, hk => lit ⟨0, hk⟩ true
-  | k + 1, hk => gate xor (parityPrefix k (Nat.lt_of_succ_lt hk)) (lit ⟨k + 1, hk⟩ true)
-
-lemma parityPrefix_size : ∀ (k : ℕ) (hk : k < n), (parityPrefix k hk).size = k + 1
-  | 0, _ => rfl
-  | k + 1, hk => by
-    simp only [parityPrefix, size, parityPrefix_size k (Nat.lt_of_succ_lt hk)]
-
-lemma parityPrefix_eval : ∀ (k : ℕ) (hk : k < n) (x : Fin n → Bool),
-    (parityPrefix k hk).eval x =
-      Fin.foldl (k + 1) (fun acc j => xor acc (x ⟨j.1, Nat.lt_of_lt_of_le j.2 hk⟩)) false
-  | 0, hk, x => by simp [parityPrefix, eval, Fin.foldl_succ_last]
-  | k + 1, hk, x => by
-    rw [Fin.foldl_succ_last]
-    simp only [parityPrefix, eval, Fin.val_last, Fin.val_castSucc, ↓reduceIte]
-    rw [parityPrefix_eval k (Nat.lt_of_succ_lt hk) x]
-
-/-- Explicit linear-size `B₂`-formula for `(m + 1)`-bit parity `x₀ ⊕ ⋯ ⊕ x_m`, having leaf size
-exactly `m + 1` (witnessing the linear `B₂` size of parity vs. `Θ(m²)` De Morgan formula size). -/
-def parityFormula (m : ℕ) : B2Formula (m + 1) :=
-  parityPrefix m (Nat.lt_succ_self m)
-
-@[simp]
-lemma parityFormula_size (m : ℕ) : (parityFormula m).size = m + 1 :=
-  parityPrefix_size m (Nat.lt_succ_self m)
-
-lemma parityFormula_eval (m : ℕ) (x : Fin (m + 1) → Bool) :
-    (parityFormula m).eval x = Fin.foldl (m + 1) (fun acc j => xor acc (x j)) false :=
-  parityPrefix_eval m (Nat.lt_succ_self m) x
 
 end B2Formula
 

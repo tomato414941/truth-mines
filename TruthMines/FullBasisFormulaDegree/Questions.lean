@@ -12,24 +12,28 @@ questions:
   - `FullBasisFormulaSublinearProbabilisticDegree`
     (`fullBasisFormulaSublinearProbabilisticDegree_proved`): over **every** commutative ring `R`,
     every `B₂`-formula `F` of leaf size `s ≥ 1` has probabilistic degree
-    `D^R_{1/8}(F) ≤ 2^(1/8) · s^(79/80)` and `D^R_{1/3}(F) ≤ s^(99/100)`, resolving the
-    full-binary-basis extension of Golovnev, Kulikov, and Williams (*ITCS 2021*,
-    `arXiv:1811.04828`, Open Problem 5.2) across the 4-letter non-monotone spine obstruction noted
-    as uncovered in Obuchi (2026).
+    `D^R_{1/8}(F) ≤ 2^(1/8) · s^(79/80)` and `D^R_{1/3}(F) ≤ s^(99/100)`, strengthening and
+    generalizing the first half of Golovnev, Kulikov, and Williams (*ITCS 2021*,
+    `arXiv:1811.04828`, Open Problem 5.2, originally posed for De Morgan formulas over `𝔽₂`) to the
+    full binary basis `B₂` and arbitrary commutative rings across the 4-letter non-monotone spine
+    obstruction noted as uncovered in Obuchi (2026).
   - `SuperQuadraticFullBasisFormulaDepth3AndCorrelation`
-    (`superQuadraticFullBasisFormulaDepth3AndCorrelation_proved`): for every `0 ≤ α < 1 / 79`
-    (`γ = (1 / 79 - α) / 200 > 0`), every `n ≥ superquadThreshold α`, and every `B₂`-formula `F`
-    on `n` variables of super-quadratic leaf size `|F| ≤ n^(2 + α)`, `F` admits an explicit
-    uniform `±1/3` depth-3 `SUM ∘ MOD₂ ∘ AND` representation of size `≤ 2^(n^(1 - γ))`,
-    `ℓ₁`-weight `≤ 2^(n^(1 - γ))`, and `𝔽₂`-degree `≤ n^(1 - γ)`, and hence achieves Walsh
-    correlation `≥ 2^(-n^(1 - γ))` with some `𝔽₂`-polynomial of degree `≤ n^(1 - γ)` (extending
-    Golovnev–Kulikov–Williams Theorem 3.4 and Seto–Tamaki 2013 into the super-quadratic `B₂`
-    regime beyond Nechiporuk's 1966 `O(n² / log n)` barrier).
+    (`superQuadraticFullBasisFormulaDepth3AndCorrelation_proved`): as an unconditional
+    depth-reduction application of `FullBasisFormulaSublinearProbabilisticDegree` via Boolean
+    Walsh–Fourier top expansion, for every `0 ≤ α < 1 / 79` (`γ = (1 / 79 - α) / 200 > 0`), every
+    `n ≥ superquadThreshold α`, and every `B₂`-formula `F` on `n` variables of leaf size
+    `|F| ≤ n^(2 + α)`, `F` admits an explicit uniform `±1/3` depth-3 `SUM ∘ MOD₂ ∘ AND`
+    representation of size `≤ 2^(n^(1 - γ))`, `ℓ₁`-weight `≤ 2^(n^(1 - γ))`, and `𝔽₂`-degree
+    `≤ n^(1 - γ)`, and hence achieves Walsh correlation `≥ 2^(-n^(1 - γ))` with some
+    `𝔽₂`-polynomial of degree `≤ n^(1 - γ)` (extending Seto–Tamaki 2013 and the unconditional `B₂`
+    counterpart of Golovnev–Kulikov–Williams Theorem 3.4 into the super-quadratic `B₂` regime
+    beyond Nechiporuk's 1966 `Ω(n² / log n)` lower-bound barrier).
 * **Open frontier questions**:
   - `FullBasisFormulaHalfExponentProbabilisticDegree`: does `D^{𝔽₂}_{1/3}(F) ≤ s^(1/2 + ε)` hold
     for all `ε > 0` and sufficiently large `B₂`-formulas `F` of leaf size `s`?
-  - `CubicFullBasisFormulaDepth3Reduction`: does subexponential depth-3 `SUM ∘ MOD₂ ∘ AND`
-    uniform approximation with sublinear `𝔽₂`-degree extend up to `B₂`-formula size `n^(3 - ε)`?
+  - `NearCubicFullBasisFormulaDepth3Reduction`: does subexponential depth-3 `SUM ∘ MOD₂ ∘ AND`
+    uniform approximation with sublinear `𝔽₂`-degree extend up to `B₂`-formula size `n^(2 + α)` for
+    all `0 ≤ α < 1`?
 -/
 
 set_option autoImplicit false
@@ -99,7 +103,7 @@ def FullBasisFormulaHalfExponentProbabilisticDegree : Prop :=
       (P.degree : ℝ) ≤ (F.size : ℝ) ^ (1 / 2 + ε)
 
 /-- **Near-Cubic `B₂`-Formula Subexponential Depth-3 (`SUM ∘ MOD₂ ∘ AND`) Reduction Question**:
-for every `α < 1`, does there exist `γ > 0` and `N₀ : ℕ` such that every `n ≥ N₀` and every
+for every `0 ≤ α < 1`, does there exist `0 < γ < 1` and `N₀ : ℕ` such that every `n ≥ N₀` and every
 full-binary-basis (`B₂`) formula `F : B2Formula n` of leaf size `|F| ≤ n^(2 + α)` admits a
 uniform `±1/3` depth-3 `SUM ∘ MOD₂ ∘ AND` representation with `≤ 2^(n^(1 - γ))` terms and bottom
 `𝔽₂`-polynomial degree `≤ n^(1 - γ)`? -/
