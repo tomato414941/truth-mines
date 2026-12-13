@@ -64,11 +64,41 @@ theorem Mesh.Valid.node_stop (hz : z.Valid) (hi : i ≤ z.n) : val (z.node i) �
 
 namespace Patch
 
+def bonusCredit (b : Patch) (p q : Level) (h : ℕ) : List ArcWeight :=
+  if b.cuts = 0 then [] else [⟨(b.cuts+1) * b.piece q h, credit p q / 2⟩]
+
+def bonusDebt (b : Patch) (p q : Level) (h : ℕ) : List ArcWeight :=
+  if b.cuts = 0 then [] else
+    let u := b.cuts * (credit p q / 4 + 1)
+    [⟨b.piece q h, (b.cuts+1) * (credit p q / 2 + 1)⟩, ⟨2*b.head, u⟩, ⟨2*b.top q, u⟩]
+
+theorem bonus_le (S : Finset ℝ) (b : Patch) (h : ℕ) (hn : p.next q) :
+    ArcWeight.value (overlap S) (b.bonusCredit p q h) -
+      ArcWeight.value (overlap S) (b.bonusDebt p q h) ≤
+    layerWeight p.ramp q.ramp / 2 * overlap S ((b.cuts+1:ℝ) * val (b.piece q h)) -
+    (layerWeight p.ramp q.ramp * (b.cuts+1:ℝ) / 2 * overlap S (val (b.piece q h)) +
+      layerWeight p.ramp q.ramp * b.cuts / 4 *
+        (overlap S (2*b.forecast.head) + overlap S (2*val (b.top q)))) := by
+  by_cases hc : b.cuts = 0
+  · simp [bonusCredit, bonusDebt, hc]
+  obtain ⟨h₁, h₂, h₃⟩ := half_bounds hn
+  have he := mul_le_mul_of_nonneg_right h₁
+    (overlap_nonneg S (val_nonneg ((b.cuts+1) * b.piece q h)))
+  have hf := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₂
+    (by positivity : 0 ≤ (b.cuts+1:ℝ))) (overlap_nonneg S (val_nonneg (b.piece q h)))
+  have hg := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h₃
+    (Nat.cast_nonneg (α := ℝ) b.cuts)) (add_nonneg
+      (overlap_nonneg S (val_nonneg (2*b.head))) (overlap_nonneg S (val_nonneg (2*b.top q))))
+  simp only [bonusCredit, bonusDebt, hc, ite_false, ArcWeight.value_cons, ArcWeight.value_nil,
+    add_zero, val_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, forecast] at he hf hg ⊢
+  linarith only [he, hf, hg]
+
 def tally (b : Patch) (z : Mesh) (rev wide : Bool) (p q : Level) (i : ℕ) : Tally :=
   let h := b.angle z scale
   let ok := decide (i ≤ b.left ∧ b.left < b.right ∧ b.right ≤ z.n ∧
-    b.head ≤ h ∧ b.loss p q ≤ b.gross p q h) && b.cells rev wide q z (b.right - b.left)
-  ⟨ok, b.gain p q h, [⟨h, credit p q + 1⟩], [⟨b.mean p q, credit p q⟩]⟩
+    (b.cuts = 0 ∨ b.top q ≤ h) ∧ b.head ≤ h ∧ b.loss p q ≤ b.gross p q h) && b.cells rev wide q z (b.right - b.left)
+  ⟨ok, b.gain p q h, ⟨h, credit p q + 1⟩ :: b.bonusDebt p q h,
+    ⟨b.mean p q, (b.cuts+1) * credit p q⟩ :: b.bonusCredit p q h⟩
 
 theorem sound (S : Finset ℝ) {b : Patch} (hz : z.Valid) (hp : p.ramp.Valid)
     (hn : p.next q)
@@ -78,19 +108,25 @@ theorem sound (S : Finset ℝ) {b : Patch} (hz : z.Valid) (hp : p.ramp.Valid)
       (increment S rev wide p.ramp q.ramp (val z.w) z.interpolant))
       (Tally.amount S (b.tally z rev wide p q i)) := by
   simp only [tally, Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨⟨hi, ha, hb, hh, hf⟩, hc⟩ := hc
-  have he := earns_increment S rev hp (Level.valid hn) (Level.nest hn) b.forecast_valid (b.mean_bound hn)
+  obtain ⟨⟨hi, ha, hb, hfit, hh, hf⟩, hc⟩ := hc
+  have he := earns_increment S rev hp (Level.valid hn) (Level.nest hn) b.forecast_valid
+    b.cuts (val_nonneg _) (b.top_le q) (piece_le hfit) (b.mean_bound hn)
     (z.node_start b.left) (z.node_mono ha.le) (hz.node_stop hb) (val_nonneg (b.angle z scale))
     ((val_mono (min_le_left ..)).trans (by rw [val_scale, turn]; linarith [pi_gt_three]))
     (b.angle_le z scale ha.le)
     (wide := wide) (w := val z.w) (R := z.interpolant) (fun t h => by
       obtain ⟨j, hj, hj', u, hu, rfl⟩ := Mesh.between hz.positive ha h
       exact fits_cell hz (hj'.trans_le hb) hu (mem_cells hc hj (by omega)))
-  simp only [Tally.amount, tally, ArcWeight.value_cons, ArcWeight.value_nil, add_zero]
-  exact ⟨hi, ha, hb, he.mono (fun _ _ _ _ => le_rfl) (sub_le_sub
-    (add_le_add (mul_le_mul_of_nonneg_left (gain_le hn hh hf) (Nat.cast_nonneg _))
-      (mul_le_mul_of_nonneg_right (credit_bounds hn).1 (overlap_nonneg _ (val_nonneg _))))
-    (mul_le_mul_of_nonneg_right (credit_bounds hn).2 (overlap_nonneg _ (val_nonneg _))))⟩
+  refine ⟨hi, ha, hb, he.mono (fun _ _ _ _ => le_rfl) ?_⟩
+  let h := b.angle z scale
+  have h₁ := mul_le_mul_of_nonneg_left (gain_le hn hh hf) (Nat.cast_nonneg (α := ℝ) S.card)
+  have h₂ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (credit_bounds hn).1
+    (by positivity : 0 ≤ (b.cuts+1:ℝ))) (overlap_nonneg S (val_nonneg (b.mean p q)))
+  have h₃ := mul_le_mul_of_nonneg_right (credit_bounds hn).2 (overlap_nonneg S (val_nonneg h))
+  have h₄ := bonus_le S b h hn
+  simp only [Tally.amount, tally, ArcWeight.value_cons, patchReward, val_mul, Nat.cast_add, Nat.cast_one]
+  dsimp only [h] at h₃ h₄
+  linarith only [h₁, h₂, h₃, h₄]
 
 def combine (z : Mesh) (rev wide : Bool) (p q : Level) : ℕ → List Patch → Tally
   | _, [] => .empty

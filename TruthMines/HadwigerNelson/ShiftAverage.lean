@@ -1,4 +1,4 @@
-import TruthMines.HadwigerNelson.AngularSweep
+import TruthMines.HadwigerNelson.ConsecutiveTargets
 import TruthMines.HadwigerNelson.CircularEstimate
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
@@ -80,11 +80,13 @@ theorem sideCoord_mem (rev : Bool) {t : ℝ} (ht : 1/4 ≤ t) (ht' : t ≤ 3/8) 
   unfold sideCoord
   split <;> constructor <;> linarith
 
-private theorem integrate_misses (S : Finset ℝ) {a b h B : ℝ} (v : ℝ)
+private theorem integrate_misses (S : Finset ℝ) {a b h B L : ℝ} (v : ℝ)
+    (n : ℕ) (hB : 0 ≤ B) (hl : 0 ≤ L) (hfit : n = 0 ∨ B + (n+1:ℝ)*L ≤ h)
     (ha : 1 / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 1 / 2)
     (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
-    (S.card * (h-B) - overlap S h + overlap S B) / (2188 / 1000) ≤
+    (S.card * (h-B) - overlap S h + (n+1:ℝ)*overlap S B +
+      (overlap S ((n+1:ℝ)*L) - (n+1:ℝ)*overlap S L - n*overlap S (2*B)) / 2) / (2188 / 1000) ≤
       ∫ t in a..b, misses S B (v - separation t) := by
   have hd : h ≤ separation b - separation a := by
     rcases hab.eq_or_lt with he | he
@@ -102,7 +104,7 @@ private theorem integrate_misses (S : Finset ℝ) {a b h B : ℝ} (v : ℝ)
     (by linarith : v - separation b + h ≤ v - separation a)
     (Filter.Eventually.of_forall fun _ => misses_nonneg S B _) hi
   rw [div_le_iff₀ (by norm_num : (0:ℝ) < 2188 / 1000)]
-  refine ((misses_interval S _ hh ht).trans hx).trans ?_
+  refine ((misses_interval S _ n hh ht hB hl hfit).trans hx).trans ?_
   have hi' : IntervalIntegrable (fun t => misses S B (v - separation t)) volume a b :=
     ii_of_bound (by fun_prop) (fun _ => abs_misses ..) _ _
   have hk : ContinuousOn speed (uIcc a b) := by
@@ -127,17 +129,19 @@ private theorem integrate_misses (S : Finset ℝ) {a b h B : ℝ} (v : ℝ)
     (fun t ht => mul_le_mul_of_nonneg_left
       (speed_bounds (ha.trans ht.1) (ht.2.trans hb)).2 (misses_nonneg ..))
 
-theorem average_misses (S : Finset ℝ) (rev : Bool) {a b h B : ℝ} (v : ℝ)
+theorem average_misses (S : Finset ℝ) (rev : Bool) {a b h B L : ℝ} (v : ℝ)
+    (n : ℕ) (hB : 0 ≤ B) (hl : 0 ≤ L) (hfit : n = 0 ∨ B + (n+1:ℝ)*L ≤ h)
     (ha : 1 / 4 ≤ a) (hab : a ≤ b) (hb : b ≤ 3 / 8)
     (hh : 0 ≤ h) (ht : h ≤ turn)
     (hs : h ≤ 2157 / 1000 * (b-a)) :
-    (S.card * (h-B) - overlap S h + overlap S B) / (2188 / 1000) ≤
+    (S.card * (h-B) - overlap S h + (n+1:ℝ)*overlap S B +
+      (overlap S ((n+1:ℝ)*L) - (n+1:ℝ)*overlap S L - n*overlap S (2*B)) / 2) / (2188 / 1000) ≤
       ∫ t in a..b, misses S B (v - separation (sideCoord rev (3/4) t)) := by
   cases rev
-  · exact integrate_misses S v ha hab (by linarith) hh ht hs
+  · exact integrate_misses S v n hB hl hfit ha hab (by linarith) hh ht hs
   · simp only [sideCoord, ite_true]
     rw [intervalIntegral.integral_comp_sub_left (fun t => misses S B (v - separation t))]
-    exact integrate_misses S v (by linarith) (by linarith) (by linarith) hh ht
+    exact integrate_misses S v n hB hl hfit (by linarith) (by linarith) (by linarith) hh ht
       (by linarith)
 
 end TruthMines.HadwigerNelson

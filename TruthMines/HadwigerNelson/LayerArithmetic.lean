@@ -62,12 +62,14 @@ theorem moment_difference (h : p.next q) :
 end Level
 
 /-- Node indices in the sector, followed by intercept and slope of a
-bound on the angular width of the alternate obstruction. -/
+bound on the angular width of the alternate obstruction. The final
+field counts interior division points of the common interval. -/
 structure Patch where
   left : ℕ
   right : ℕ
   head : ℕ
   rise : ℕ
+  cuts : ℕ
 
 namespace Patch
 
@@ -75,6 +77,10 @@ def forecast (b : Patch) : Forecast := ⟨val b.head, val b.rise⟩
 
 def angle (b : Patch) (z : Mesh) (L : ℕ) :=
   min L (down 2157000000000 (z.node b.right - z.node b.left))
+
+def top (b : Patch) (q : Level) := b.head + up b.rise q.margin
+
+def piece (b : Patch) (q : Level) (h : ℕ) := (h - b.top q) / (b.cuts + 1)
 
 def gross (b : Patch) (p q : Level) (h : ℕ) :=
   3 * (q.mass - p.mass) * (h - b.head) * scale
@@ -93,6 +99,18 @@ variable {p q : Level} {h : ℕ} {b : Patch}
 
 theorem forecast_valid (b : Patch) : b.forecast.Valid :=
   ⟨val_nonneg _, val_nonneg _⟩
+
+theorem top_le (b : Patch) (q : Level) :
+    b.forecast.upper q.ramp.margin ≤ val (b.top q) := by
+  rw [top, val_add]
+  exact add_le_add_right (val_up ..) _
+
+theorem piece_le (hb : b.cuts = 0 ∨ b.top q ≤ h) :
+    b.cuts = 0 ∨ val (b.top q) + (b.cuts+1:ℝ) * val (b.piece q h) ≤ val h := by
+  refine hb.imp_right (fun ht => ?_)
+  have he := val_mono (Nat.mul_div_le (h - b.top q) (b.cuts+1))
+  rw [val_mul, val_sub ht, Nat.cast_add, Nat.cast_one] at he
+  exact le_sub_iff_add_le'.mp he
 
 theorem gain_le (hn : p.next q) (hb : b.head ≤ h) (hl : b.loss p q ≤ b.gross p q h) :
     val (b.gain p q h) ≤ layerGain p.ramp q.ramp b.forecast (val h) := by
@@ -122,6 +140,17 @@ theorem credit_bounds (hn : p.next q) :
   unfold val
   dsimp only [m] at h₁ h₂
   constructor <;> field_simp <;> linarith
+
+theorem half_bounds (hn : p.next q) :
+    val (credit p q / 2) ≤ layerWeight p.ramp q.ramp / 2 ∧
+      layerWeight p.ramp q.ramp / 2 ≤ val (credit p q / 2 + 1) ∧
+      layerWeight p.ramp q.ramp / 4 ≤ val (credit p q / 4 + 1) := by
+  obtain ⟨hl, hh⟩ := credit_bounds hn
+  have h₀ := val_mono (Nat.mul_div_le (credit p q) 2)
+  have h₁ := val_mono (show credit p q + 1 ≤ 2 * (credit p q / 2 + 1) by omega)
+  have h₂ := val_mono (show credit p q + 1 ≤ 4 * (credit p q / 4 + 1) by omega)
+  rw [val_mul, Nat.cast_ofNat] at h₀ h₁ h₂
+  exact ⟨by linarith, by linarith, by linarith⟩
 
 theorem mean_bound (b : Patch) (hn : p.next q) :
     MeanBound p.ramp q.ramp b.forecast (val (b.mean p q)) := by

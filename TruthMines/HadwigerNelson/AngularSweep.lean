@@ -102,7 +102,7 @@ private theorem sweep_hit_and (S : Finset ℝ) (a : ℝ) {q : ℝ → Prop} (hq 
     rw [he]
     exact (sweep_or (by fun_prop) ((hit_meas ..).and hq)).trans (add_le_add_right ih _)
 
-private theorem sweep_split {p q : ℝ → Prop} (hp : Measurable p) (hq : Measurable q) :
+theorem sweep_split {p q : ℝ → Prop} (hp : Measurable p) (hq : Measurable q) :
     sweep (fun θ => p θ ∧ q θ) + sweep (fun θ => p θ ∧ ¬ q θ) = sweep p := by
   unfold sweep
   rw [← intervalIntegral.integral_add (ii_flag (hp.and hq) _ _) (ii_flag (hp.and hq.not) _ _)]
@@ -144,20 +144,20 @@ theorem sweep_both (S : Finset ℝ) {a b c d : ℝ} (hab : a ≤ b) (ht : b - a 
         sweep_arc (sub_nonneg.mpr hab) (by rwa [sub_zero]), sub_zero]
     _ = _ := by simp [mul_sub]
 
-/-- Every length-`h` sweep of the starting point provides the same guarantee. -/
-theorem misses_interval (S : Finset ℝ) (r : ℝ) {h B : ℝ}
-    (hh : 0 ≤ h) (ht : h ≤ turn) :
-    S.card * (h - B) - overlap S h + overlap S B ≤ ∫ u in r..r+h, misses S B u := by
-  have he : cleared S (-r) B h = ∫ u in r..r+h, misses S B u := by
+/-- Ignore multiplicity in a window of first directions whose target is missed. -/
+theorem avoiding_le (S : Finset ℝ) (r B : ℝ) {a b : ℝ}
+    (hab : a ≤ b) (ht : b - a ≤ turn) :
+    sweep (fun θ => Hit S a b θ ∧ ¬ Hit S r (r+B) θ) ≤
+      ∫ u in (a-r)..(b-r), misses S B u := by
+  have hp : Periodic (fun θ => Hit S a b θ ∧ ¬ Hit S r (r+B) θ) turn :=
+    fun θ => by simp only [hit_periodic S a b θ, hit_periodic S r (r+B) θ]
+  have he : cleared S (r-a) B (b-a) = ∫ u in (a-r)..(b-r), misses S B u := by
     unfold cleared
-    rw [intervalIntegral.integral_comp_sub_right, zero_sub, neg_neg, sub_neg_eq_add, add_comm]
-  rw [← he, cleared_eq S _ _ hh ht]
-  refine le_trans ?_ (sweep_hit_and S h (hit_meas ..).not)
-  have hc := sweep_split (hit_meas S 0 h) (hit_meas S (-r) (-r+B))
-  have hu := sweep_mono ((hit_meas S 0 h).and (hit_meas S (-r) (-r+B)))
-    (hit_meas ..) (fun _ h => h.2)
-  rw [sweep_hit_eq S (-r) (-r+B), add_sub_cancel_left] at hu
-  unfold overlap
-  linarith
+    rw [intervalIntegral.integral_comp_sub_right, zero_sub, neg_sub,
+      show b-a-(r-a) = b-r by ring]
+  rw [← sweep_shift hp a, ← he, cleared_eq S _ _ (sub_nonneg.mpr hab) ht,
+    show r-a+B = r+B-a by ring]
+  simp_rw [hit_translate, sub_self]
+  exact sweep_hit_and S (b-a) (hit_meas ..).not
 
 end TruthMines.HadwigerNelson
