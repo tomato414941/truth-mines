@@ -4,9 +4,9 @@ import TruthMines.EuclideanRamseySimplices.MainBounds
 /-!
 # Named Questions and Frontier for Higher-Dimensional Euclidean Ramsey Simplex-Avoiding Sets
 
-Registers 13 settled unconditional bounds (9 density upper bounds on `α(ℝ^d, k)` and 4 measurable
-chromatic number lower bounds on `χ_m(ℝ^d, k)`) across `d ∈ {4, 8, 24}` and
-`k ∈ {3, 4, 5, 6, 7, 8, 9}`, alongside open follow-up questions in `#frontier`.
+Registers 12 settled unconditional bounds (8 density upper bounds on `α(ℝ^d, k)` and 4 measurable
+chromatic number lower bounds on `χ_m(ℝ^d, k)`) across `d ∈ {8, 24}` and
+`k ∈ {4, 5, 6, 7, 8, 9}`, alongside open follow-up questions in `#frontier`.
 -/
 
 set_option autoImplicit false
@@ -14,15 +14,6 @@ set_option autoImplicit false
 namespace TruthMines.EuclideanRamseySimplices
 
 /-! ## Settled questions -/
-
-/-- **Unconditional `2641 / 10000 = 0.2641` Upper Bound on `α(ℝ⁴, 3)`**. -/
-@[open_question, search_keys "simplex-avoiding sets R^4" "unit equilateral triangle density R^4" "2641/10000" "600-cell"]
-def EuclideanRamseySimplex4Dk3Bound2641Div10000 : Prop :=
-  unitSimplexSupremeDensity 4 3 ≤ 2641 / 10000
-
-theorem euclideanRamseySimplex4Dk3Bound2641Div10000_proved :
-    EuclideanRamseySimplex4Dk3Bound2641Div10000 :=
-  unitSimplexSupremeDensity_4D_k3_le
 
 /-- **Unconditional `791 / 5000 = 0.1582` Upper Bound on `α(ℝ⁸, 4)`**. -/
 @[open_question, search_keys "simplex-avoiding sets R^8" "regular tetrahedron avoiding density R^8" "791/5000" "E8 Gosset"]
@@ -143,12 +134,12 @@ whether measurable `2`-colorings of `ℝ⁸` can avoid monochromatic unit regula
 def EuclideanRamseySimplex8Dk9BelowOneHalf : Prop :=
   unitSimplexSupremeDensity 8 9 < 1 / 2
 
-/-- **Breaking the `1 / 4` Barrier for Unit Equilateral Triangles in `ℝ⁴` (`α(ℝ⁴, 3) < 1 / 4`)**:
-Our 600-cell link-sphere bound `α(ℝ⁴, 3) ≤ 2641 / 10000 = 0.2641` comes within `0.0141` of `1 / 4`;
-does every Lebesgue-measurable subset of `ℝ⁴` avoiding unit equilateral triangles have upper
-density strictly below `1 / 4` (implying `χ_m(ℝ⁴, 3) ≥ 5`)? -/
-@[open_question, search_keys "unit equilateral triangle avoiding density R^4 < 1/4" "chi_m(R^4, 3) >= 5" "4D Euclidean Ramsey triangle density"]
-def EuclideanRamseySimplex4Dk3BelowOneQuarter : Prop :=
-  unitSimplexSupremeDensity 4 3 < 1 / 4
+/-- **Breaking the `1 / 3` Barrier for Regular `6`-Simplices in `ℝ⁸` (`α(ℝ⁸, 6) < 1 / 3`)**:
+Our `E₈` link-sphere bound `α(ℝ⁸, 6) ≤ 141 / 400 = 0.3525` comes within `0.0192` of `1 / 3`; does
+every Lebesgue-measurable subset of `ℝ⁸` avoiding unit regular `6`-simplices have upper density
+strictly below `1 / 3` (implying `χ_m(ℝ⁸, 6) ≥ 4`)? -/
+@[open_question, search_keys "simplex-avoiding sets R^8 k=6 below 1/3" "chi_m(R^8, 6) >= 4" "8D regular 6-simplex avoiding density"]
+def EuclideanRamseySimplex8Dk6BelowOneThird : Prop :=
+  unitSimplexSupremeDensity 8 6 < 1 / 3
 
 end TruthMines.EuclideanRamseySimplices

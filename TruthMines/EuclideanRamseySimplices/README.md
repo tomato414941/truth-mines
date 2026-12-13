@@ -1,8 +1,8 @@
 # Higher-Dimensional Euclidean Ramsey Simplex-Avoiding Upper Densities and Measurable Chromatic Numbers (`TruthMines.EuclideanRamseySimplices`)
 
-Pure-kernel Lean 4 (`v4.35.0`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proofs of **9 unconditional upper bounds** on the supreme centered-cube upper density $\alpha(\mathbb{R}^d, k)$ (`unitSimplexSupremeDensity d k`) of Lebesgue-measurable subsets of $\mathbb{R}^d$ avoiding unit regular $k$-simplices, together with **4 unconditional lower bounds** on the measurable Euclidean Ramsey simplex chromatic number $\chi_m(\mathbb{R}^d, k)$ (`measurableSimplexChromaticNumber d k`), across $d \in \{4, 8, 24\}$ and $k \in \{3, 4, 5, 6, 7, 8, 9\}$.
+Pure-kernel Lean 4 (`v4.35.0`, `0 sorry`, `0 native_decide`, standard axioms `{propext, Classical.choice, Quot.sound}` only) proofs of **8 unconditional upper bounds** on the supreme centered-cube upper density $\alpha(\mathbb{R}^d, k)$ (`unitSimplexSupremeDensity d k`) of Lebesgue-measurable subsets of $\mathbb{R}^d$ avoiding unit regular $k$-simplices, together with **4 unconditional lower bounds** on the measurable Euclidean Ramsey simplex chromatic number $\chi_m(\mathbb{R}^d, k)$ (`measurableSimplexChromaticNumber d k`), across $d \in \{8, 24\}$ and $k \in \{4, 5, 6, 7, 8, 9\}$.
 
-* For $d \in \{4, 8\}$, every theorem strictly improves the corresponding published entry in **Table 1** (p. 3315) of Castro-Silva, de Oliveira Filho, Slot, and Vallentin (*Proc. Amer. Math. Soc.* **150** (2022), 3307–3322, `arXiv:2106.09360v2`), together with the measurable chromatic lower bounds $\lceil 1 / \vartheta(\mathbb{R}^d, k) \rceil$ implied by $\vartheta(\mathbb{R}^d, k)$ at $(8, 4)$ and $(8, 7)$.
+* For $d = 8$ ($k = 4..9$), every theorem strictly improves the corresponding published entry in **Table 1** (p. 3315) of Castro-Silva, de Oliveira Filho, Slot, and Vallentin (*Proc. Amer. Math. Soc.* **150** (2022), 3307–3322, `arXiv:2106.09360v2`), together with the measurable chromatic lower bounds $\lceil 1 / \vartheta(\mathbb{R}^8, k) \rceil$ implied by $\vartheta(\mathbb{R}^8, k)$ at $(8, 4)$ and $(8, 7)$.
 * For $d = 24$ ($k \in \{5, 6\}$), which lies beyond Table 1's $2 \le d \le 10$ range, every theorem strictly improves the exact evaluation of Castro-Silva et al.'s closed-form recursive Lovász theta formula (**Theorems 2.2 and 3.2**; explicit rational derivation given below) and the measurable chromatic lower bounds $\lceil 1 / \vartheta(\mathbb{R}^{24}, k) \rceil$ implied by it.
 
 ## Summary of Certified Bounds vs. Recursive Lovász Theta Benchmarks
@@ -11,11 +11,10 @@ For a unit-sphere code $W : \mathrm{Fin}\, N \to S^{d-1}$ whose unit-chord $(k -
 
 $$\alpha(\mathbb{R}^d, k) \le \frac{A / N - m_{\min}}{1 - m_{\min}}.$$
 
-Whereas Theorem 3.2 of Castro-Silva et al. (2022) bounds the link-sphere independence ratio via a single extremal Gegenbauer degree at each recursive dimension step ($\vartheta(S^{d-1}, k - 1, 1/2)$), our master bound replaces $\vartheta(S^{d-1}, k - 1, 1/2)$ with the finite clique-free code ratio $A / N$ of a high-symmetry kissing or polytope configuration on $S^{d-1}$—certified via an exact $2I$-orbit clique-cover tree on the 4D regular 600-cell and multi-degree Delsarte / Bachoc–Vallentin spherical-cap LPs over the finite inner-product spectra of $E_8$ and $\Lambda_{24}$. Pairs where $A / N$ does not improve on $\vartheta(S^{d-1}, k - 1, 1/2)$ (such as $(8, 3)$ and $(24, 4)$), or where the underlying spherical independence bound $A$ was already published in the literature (such as $(3, 3)$ via the spherical Moser spindle and $(24, 3)$ via Cohn, Jiao, Kumar, and Torquato's $A = 850$ Leech independence bound in *Geom. Topol.* **15** (2011), p. 2263), are omitted.
+Whereas Theorem 3.2 of Castro-Silva et al. (2022) bounds the link-sphere independence ratio via a single extremal Gegenbauer degree at each recursive dimension step ($\vartheta(S^{d-1}, k - 1, 1/2)$), our master bound replaces $\vartheta(S^{d-1}, k - 1, 1/2)$ with the finite clique-free code ratio $A / N$ of a high-symmetry kissing configuration on $S^{d-1}$—certified via multi-degree Delsarte / Bachoc–Vallentin spherical-cap LPs over the finite inner-product spectra of $E_8$ and $\Lambda_{24}$. Pairs where $A / N$ does not improve on $\vartheta(S^{d-1}, k - 1, 1/2)$ (such as $(8, 3)$ and $(24, 4)$), or where the underlying spherical independence bound $A$ was already published in the literature (such as $(3, 3)$ via the spherical Moser spindle, $(4, 3)$ via Bachoc, Passuello, and Thiery's $A = 20$ independence number of the 4D regular 600-cell in `arXiv:1401.6140`, §4.2, pp. 14–15, and $(24, 3)$ via Cohn, Jiao, Kumar, and Torquato's $A = 850$ Leech independence bound in *Geom. Topol.* **15** (2011), p. 2263), are omitted.
 
 | $(d, k)$ | Link-sphere code on $S^{d-1}$ | $(N, A)$ | Certified $m_{\min} \le \Omega_d$ | $\vartheta(\mathbb{R}^d, k)$ benchmark (and implied $\lceil 1 / \vartheta \rceil$) | **This formalization (`MainBounds.lean`)** | Measurable $\chi_m(\mathbb{R}^d, k)$ |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| $(4, 3)$ | 4D regular 600-cell ($2I \subset S^3$) | $(120, 20)$ | $-13229 / 10^5$ | $0.29346$ (Table 1) | **$\frac{2641}{10000} = 0.2641$** | $\ge 4$ |
 | $(8, 4)$ | $E_8$ minimal shell on $S^7$ | $(240, 32)$ | $-29485 / 10^6$ | $0.18405$ (Table 1; implies $\chi_m \ge 6$) | **$\frac{791}{5000} = 0.1582 < \frac{1}{6}$** | **$\chi_m(\mathbb{R}^8, 4) \ge 7$** |
 | $(8, 5)$ | $E_8$ minimal shell on $S^7$ | $(240, 56)$ | $-29485 / 10^6$ | $0.27471$ (Table 1) | **$\frac{2553}{10000} = 0.2553$** | $\ge 4$ |
 | $(8, 6)$ | $E_8$ minimal shell on $S^7$ | $(240, 80)$ | $-29485 / 10^6$ | $0.39559$ (Table 1) | **$\frac{141}{400} = 0.3525$** | $\ge 3$ |
@@ -25,7 +24,7 @@ Whereas Theorem 3.2 of Castro-Silva et al. (2022) bounds the link-sphere indepen
 | $(24, 5)$ | $\Lambda_{24}$ Leech minimal shell on $S^{23}$ | $(196560, 4977)$ | $-4755 / 10^7$ | $0.0320391$ (Thms. 2.2 & 3.2; implies $\chi_m \ge 32$) | **$\frac{2579}{100000} = 0.02579 < \frac{1}{38}$** | **$\chi_m(\mathbb{R}^{24}, 5) \ge 39$** |
 | $(24, 6)$ | $\Lambda_{24}$ Leech minimal shell on $S^{23}$ | $(196560, 8892)$ | $-4755 / 10^7$ | $0.0517624$ (Thms. 2.2 & 3.2; implies $\chi_m \ge 20$) | **$\frac{457}{10000} = 0.0457 < \frac{1}{21}$** | **$\chi_m(\mathbb{R}^{24}, 6) \ge 22$** |
 
-*(Notes: Castro-Silva et al. (2022) do not print a separate chromatic-number table; the parenthetical $\chi_m$ values in the benchmark column are the lower bounds $\lceil 1 / \vartheta(\mathbb{R}^d, k) \rceil$ directly implied by $\vartheta(\mathbb{R}^d, k)$ via $\chi_m(\mathbb{R}^d, k) \ge \lceil 1 / \alpha(\mathbb{R}^d, k) \rceil$. For combinatorial / non-measurable colorings via finite polytopes, Z. Patel's `mono-unit-triangles` repository establishes $\chi(\mathbb{R}^8, 4) \ge 5$, whereas our measurable spectral bound yields $\chi_m(\mathbb{R}^8, 4) \ge 7$; planar $(d=2, k=3)$ is treated separately by Czifra et al. (`arXiv:2611.23097`, Nov 2026) at $9 / 16 = 0.5625$.)*
+*(Notes: Castro-Silva et al. (2022) do not print a separate chromatic-number table; the parenthetical $\chi_m$ values in the benchmark column are the lower bounds $\lceil 1 / \vartheta(\mathbb{R}^d, k) \rceil$ directly implied by $\vartheta(\mathbb{R}^d, k)$ via $\chi_m(\mathbb{R}^d, k) \ge \lceil 1 / \alpha(\mathbb{R}^d, k) \rceil$. Planar $(d=2, k=3)$ is treated separately by Czifra et al. (`arXiv:2611.23097`, Nov 2026) at $9 / 16 = 0.5625$.)*
 
 ### Reproducible Closed-Form Derivation of $\vartheta(\mathbb{R}^{24}, 5)$ and $\vartheta(\mathbb{R}^{24}, 6)$
 
@@ -45,8 +44,6 @@ Substituting $m_{24} = \min_{u \ge 0} \Omega_{24}(u) \approx -0.000475353$ (atta
 
 ## Main Theorems (`MainBounds.lean`)
 
-* **4D unit equilateral triangles ($k = 3$)**:
-  * `unitSimplexSupremeDensity_4D_k3_le` : `unitSimplexSupremeDensity 4 3 ≤ 2641 / 10000`
 * **8D $E_8$ regular $k$-simplices ($k = 4..9$)**:
   * `unitSimplexSupremeDensity_8D_k4_le` : `unitSimplexSupremeDensity 8 4 ≤ 791 / 5000`
   * `measurableSimplexChromaticNumber_8D_k4_ge_7` : `7 ≤ measurableSimplexChromaticNumber 8 4`
@@ -63,7 +60,7 @@ Substituting $m_{24} = \min_{u \ge 0} \Omega_{24}(u) \approx -0.000475353$ (atta
   * `measurableSimplexChromaticNumber_24D_k6_ge_22` : `22 ≤ measurableSimplexChromaticNumber 24 6`
 * Measurable-set counterparts `upperCubeDensity_<d>D_k<k>_le` are proved for every $(d, k)$ pair above.
 
-## Architecture and Module Inventory (24 Low-Memory Lean Modules)
+## Architecture and Module Inventory (19 Low-Memory Lean Modules)
 
 All computational certificates (`decide +kernel`) are isolated in zero-Mathlib `module` files so that single-file compilation uses low peak memory suitable for 16 GB CI runners.
 
@@ -71,13 +68,12 @@ All computational certificates (`decide +kernel`) are isolated in zero-Mathlib `
    * Formalizes `IsUnitSimplex`, `IsUnitSimplexAvoiding`, `unitSimplexSupremeDensity`, `IsMeasurableUnitSimplexColoring`, `measurableSimplexChromaticNumber`, measurable coloring obstruction `measurableSimplexChromaticNumber_ge_of_supreme_le`, inner-regularity compact reduction, and torus unit-simplex lifting.
    * Constructs a $d$-fold Gram–Schmidt orthonormal frame `rotFrame` on $(B^d \setminus \{0\})^d$ (`IsotropicFrame.lean`) whose rotational average collapses every unit-sphere shift correlation onto `sphericalOmega d`, yielding the master link-sphere spectral bound (`SpectralDual.lean`).
 2. **Modular Spherical Bessel Global Minima (`BesselMinimaChecker.lean`, `BesselMinimaCertLowDim.lean`, `BesselMinimaCert24DBand1.lean`–`BesselMinimaCert24DBand4.lean`, `BesselMinimaTails.lean`, `BesselHornerBridge.lean`, `BesselMinima.lean`)**:
-   * Certifies global lower bounds on `sphericalOmega d` for $d \in \{4, 8, 24\}$ by combining `2^31`-scale dyadic midpoint Taylor enclosures (`evalSeriesUW`) across split certificate bands with algebraic Bessel recurrence tail bounds (`sq_mul_sphericalOmega_add_two`).
-3. **Link-Sphere Clique-Free Certificates (`LinkSphere4DChecker.lean`, `LinkSphere4DCert1.lean`, `LinkSphere4DCert2.lean`, `LinkSphere4DCertInj.lean`, `LinkSphere4D.lean`, `HarmonicCapBound.lean`, `LinkSphereE8.lean`, `GolayChecker.lean`, `GolayCert.lean`, `LinkSphereLeech.lean`)**:
-   * **4D regular 600-cell (`LinkSphere4D*.lean`)**: 120 unit-quaternion vertices over $\mathbb{Z}[\sqrt{5}]/4$ with 2-generator $2I$ left-multiplication words, 2-generator signed-cyclic stabilizer words, and a split witnessed clique-cover decision tree proving $\alpha = 20$.
+   * Certifies global lower bounds on `sphericalOmega d` for $d \in \{8, 24\}$ by combining `2^31`-scale dyadic midpoint Taylor enclosures (`evalSeriesUW`) across split certificate bands with algebraic Bessel recurrence tail bounds (`sq_mul_sphericalOmega_add_two`).
+3. **Link-Sphere Clique-Free Certificates (`HarmonicCapBound.lean`, `LinkSphereE8.lean`, `GolayChecker.lean`, `GolayCert.lean`, `LinkSphereLeech.lean`)**:
    * **Recursive spherical-cap harmonic LP (`HarmonicCapBound.lean`)**: integration-free recursive Delsarte / Bachoc–Vallentin cap-projection tower using `TruthMines.Core.HarmonicTensors` degree-$\le 5$ traceless tensor feature maps in ambient $\mathbb{R}^d$ and $(d - 1)$-dimensional Householder hyperplanes.
    * **8D $E_8$ shell (`LinkSphereE8.lean`) & 24D Leech shell (`Golay*.lean`, `LinkSphereLeech.lean`)**: explicit constructions of the 240-vertex $E_8$ shell on $S^7$ and the 196,560-vertex Leech minimal shell on $S^{23}$ via the extended binary Golay code $\mathcal{G}_{24}$ and the rootless even subgroup $L_{24} = \sqrt{8}\Lambda_{24} \subset \mathbb{Z}^{24}$, feeding `HarmonicCapBound` for $k = 4..9$ ($d = 8$) and $k \in \{5, 6\}$ ($d = 24$).
 4. **Top-Level Bounds & Frontier (`MainBounds.lean`, `Questions.lean`)**:
-   * Instantiates all 9 density upper bounds and 4 measurable chromatic lower bounds and registers the settled and open `#frontier` propositions.
+   * Instantiates all 8 density upper bounds and 4 measurable chromatic lower bounds and registers the settled and open `#frontier` propositions.
 
 ## Verification
 

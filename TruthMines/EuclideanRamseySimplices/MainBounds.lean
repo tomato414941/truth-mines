@@ -3,7 +3,6 @@ module
 public import TruthMines.EuclideanRamseySimplices.Defs
 
 import TruthMines.EuclideanRamseySimplices.BesselMinima
-import TruthMines.EuclideanRamseySimplices.LinkSphere4D
 import TruthMines.EuclideanRamseySimplices.LinkSphereE8
 import TruthMines.EuclideanRamseySimplices.LinkSphereLeech
 import TruthMines.EuclideanRamseySimplices.SpectralDual
@@ -14,15 +13,15 @@ import Mathlib.Tactic.NormNum
 
 Combines the isotropic `O(d)` rotational frame and spherical Bessel spectral dual master theorem
 (`SpectralDual`), certified global spherical Bessel minima (`BesselMinima`), and spherical
-clique-free certificates on the 4D regular 600-cell (`LinkSphere4D`), the 8D `E₈` Gosset shell
-(`LinkSphereE8`), and the 24D Leech minimal shell (`LinkSphereLeech`) to establish 9 unconditional
-density upper bounds on `unitSimplexSupremeDensity d k` (`α(ℝ^d, k)`) and 4 unconditional lower
-bounds on `measurableSimplexChromaticNumber d k` (`χ_m(ℝ^d, k)`):
+clique-free certificates on the 8D `E₈` Gosset shell (`LinkSphereE8`) and the 24D Leech minimal
+shell (`LinkSphereLeech`) to establish 8 unconditional density upper bounds on
+`unitSimplexSupremeDensity d k` (`α(ℝ^d, k)`) and 4 unconditional lower bounds on
+`measurableSimplexChromaticNumber d k` (`χ_m(ℝ^d, k)`):
 
-* For `d ∈ {4, 8}`, every bound strictly improves the corresponding published entry in Table 1
-  (p. 3315) of Castro-Silva, de Oliveira Filho, Slot, and Vallentin (*Proc. Amer. Math. Soc.*
-  **150** (2022), 3307–3322, `arXiv:2106.09360v2`), as well as the measurable chromatic lower
-  bounds `⌈1 / ϑ(ℝ^d, k)⌉` implied by `ϑ(ℝ^d, k)` at `(8, 4)` and `(8, 7)`.
+* For `d = 8` (`k = 4..9`), every bound strictly improves the corresponding published entry in
+  Table 1 (p. 3315) of Castro-Silva, de Oliveira Filho, Slot, and Vallentin (*Proc. Amer. Math.
+  Soc.* **150** (2022), 3307–3322, `arXiv:2106.09360v2`), as well as the measurable chromatic lower
+  bounds `⌈1 / ϑ(ℝ⁸, k)⌉` implied by `ϑ(ℝ⁸, k)` at `(8, 4)` and `(8, 7)`.
 * For `d = 24` (`k ∈ {5, 6}`), which lies beyond Table 1's `2 ≤ d ≤ 10` tabulation, every bound
   strictly improves the exact evaluation of Castro-Silva et al.'s closed-form recursive Lovász
   theta formula (`Theorem 2.2`, Eqs. `(6)`–`(7)` with `M₂₄(1/2) = -1/230`, `M₂₃(1/3) = -1/99`,
@@ -42,23 +41,7 @@ namespace TruthMines.EuclideanRamseySimplices
 open MeasureTheory
 open TruthMines.Core.EuclideanPeriodization
 
-/-! ## 1. Four-Dimensional Unit Equilateral Triangle Bounds (`d = 4, k = 3`) -/
-
-/-- **Unconditional Upper Bound `α(ℝ⁴, 3) ≤ 2641 / 10000 = 0.2641`**
-(improving `0.29346` in Castro-Silva et al. (2022), Table 1). -/
-theorem unitSimplexSupremeDensity_4D_k3_le :
-    unitSimplexSupremeDensity 4 3 ≤ 2641 / 10000 :=
-  unitSimplexSupremeDensity_le_of_sphericalCode_and_omegaMin (by norm_num) (by norm_num)
-    isSphericalCliqueFreeCode_cell600Sphere4D (by norm_num) sphericalOmega_four_ge (by norm_num)
-
-theorem upperCubeDensity_4D_k3_le {E : Set (Space 4)}
-    (hE_meas : NullMeasurableSet E volume) (hE_avoid : IsUnitSimplexAvoiding 3 E) :
-    upperCubeDensity E ≤ 2641 / 10000 :=
-  upperCubeDensity_simplex_le_of_sphericalCode_and_omegaMin (by norm_num) (by norm_num)
-    isSphericalCliqueFreeCode_cell600Sphere4D (by norm_num) sphericalOmega_four_ge (by norm_num)
-    hE_meas hE_avoid
-
-/-! ## 2. Eight-Dimensional `E₈` Regular `k`-Simplex Bounds (`d = 8, k = 4..9`) -/
+/-! ## 1. Eight-Dimensional `E₈` Regular `k`-Simplex Bounds (`d = 8, k = 4..9`) -/
 
 /-- **Unconditional Upper Bound `α(ℝ⁸, 4) ≤ 791 / 5000 = 0.1582 < 1 / 6`**
 (improving `0.18405` in Castro-Silva et al. (2022), Table 1). -/
@@ -159,7 +142,7 @@ theorem upperCubeDensity_8D_k9_le {E : Set (Space 8)}
     isSphericalCliqueFreeCode_e8_m8 (by norm_num) sphericalOmega_eight_ge (by norm_num)
     hE_meas hE_avoid
 
-/-! ## 3. Twenty-Four-Dimensional Leech Regular `k`-Simplex Bounds (`d = 24, k ∈ {5, 6}`) -/
+/-! ## 2. Twenty-Four-Dimensional Leech Regular `k`-Simplex Bounds (`d = 24, k ∈ {5, 6}`) -/
 
 /-- **Unconditional Upper Bound `α(ℝ²⁴, 5) ≤ 2579 / 100000 = 0.02579 < 1 / 38`**
 (improving `ϑ(ℝ²⁴, 5) = (3 / 95 - m₂₄) / (1 - m₂₄) ≈ 0.0320391` evaluated from Theorems 2.2 and

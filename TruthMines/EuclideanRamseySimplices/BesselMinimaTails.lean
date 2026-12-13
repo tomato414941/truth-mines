@@ -9,13 +9,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Algebraic Recurrence Asymptotic Tail Bounds for `sphericalOmega d` (`d ∈ {4, 8, 24}`)
+# Algebraic Recurrence Asymptotic Tail Bounds for `sphericalOmega d` (`d ∈ {8, 24}`)
 
 Proves lightweight, integration-free asymptotic tail bounds on `sphericalOmega d x` by iterating
 the three-term recurrence `x² * Ω_{d + 2}(x) = d * (d - 2) * (Ω_d(x) - Ω_{d - 2}(x))`
 (`sq_mul_sphericalOmega_add_two`) from `|Ω_2(x)| ≤ 1` and `|Ω_4(x)| ≤ 2 / x`:
 
-* `d = 4`, `x ≥ 16`: `-13229 / 100000 ≤ sphericalOmega 4 x`
 * `d = 8`, `x ≥ 14`: `-29485 / 1000000 ≤ sphericalOmega 8 x`
 * `d = 24`, `x ≥ 60`: `-4755 / 10000000 ≤ sphericalOmega 24 x`
 -/
@@ -114,14 +113,6 @@ private theorem abs_sphericalOmega_step_le {d : ℕ} (hd : 4 ≤ d) {T x A B C :
     _ ≤ (d : ℝ) * ((d - 2 : ℕ) : ℝ) * (B + A) / T ^ 2 :=
         div_le_div_of_nonneg_left (by positivity) (sq_pos_of_pos hT) hT2
     _ ≤ C := hC
-
-/-- 4D tail bound (`x ≥ 16`): `-13229 / 100000 ≤ sphericalOmega 4 x`. -/
-theorem sphericalOmega_four_tail {x : ℝ} (hx : 16 ≤ x) :
-    -(13229 : ℝ) / 100000 ≤ sphericalOmega 4 x := by
-  have hx_pos : 0 < x := by linarith
-  have hdiv := abs_sphericalOmega_four_le hx_pos
-  have hle8 : 2 / x ≤ (1 : ℝ) / 8 := by rw [div_le_iff₀ hx_pos]; linarith
-  linarith [(abs_le.mp (hdiv.trans hle8)).1]
 
 /-- 8D tail bound (`x ≥ 14`): `-29485 / 1000000 ≤ sphericalOmega 8 x`. -/
 theorem sphericalOmega_eight_tail {x : ℝ} (hx : 14 ≤ x) :

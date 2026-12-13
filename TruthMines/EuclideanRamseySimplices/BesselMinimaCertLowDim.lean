@@ -3,7 +3,7 @@ module
 public import TruthMines.EuclideanRamseySimplices.BesselMinimaChecker
 
 /-!
-# Zero-Mathlib Pure-Kernel Certificates for `d ∈ {4, 8}` and 24D Header Envelopes
+# Zero-Mathlib Pure-Kernel Certificates for `d = 8` and 24D Header Envelopes
 -/
 
 @[expose] public section
@@ -12,17 +12,9 @@ set_option autoImplicit false
 
 namespace TruthMines.EuclideanRamseySimplices
 
-def steps4D : List Nat :=
-  [105433, 34306, 15391, 7099, 3284, 1532, 751, 485, 486, 748, 1530, 3298,
-   7219, 16068, 37376, 82101, 53410, 53194, 65955, 34622]
-
 def steps8D : List Nat :=
   [143061, 51377, 25717, 13412, 7079, 3764, 2020, 1111, 665, 546, 546, 779,
    1353, 2476, 4589, 8497, 15560, 27509, 43384, 48709, 42813, 13785]
-
-theorem steps4D_fast_valid :
-    checkOmegaMinPrefixFast 4 16 22 13229 100000 steps4D = true := by
-  decide +kernel
 
 theorem steps8D_fast_valid :
     checkOmegaMinPrefixFast 8 14 20 29485 1000000 steps8D = true := by

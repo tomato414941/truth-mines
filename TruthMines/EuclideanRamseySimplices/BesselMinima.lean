@@ -17,13 +17,12 @@ import TruthMines.EuclideanRamseySimplices.BesselMinimaCert24DBand4
 import TruthMines.EuclideanRamseySimplices.BesselMinimaTails
 
 /-!
-# Soundness and Assembly of Global Lower Bounds on `sphericalOmega d` (`d ∈ {4, 8, 24}`)
+# Soundness and Assembly of Global Lower Bounds on `sphericalOmega d` (`d ∈ {8, 24}`)
 
 Pure `module`-system assembly connecting the zero-Mathlib modular pure-kernel certificates
 (`BesselMinimaCertLowDim` and `BesselMinimaCert24DBand1`–`BesselMinimaCert24DBand4`) with
 `BesselHornerBridge` and `BesselMinimaTails` to establish:
 
-* `sphericalOmega_four_ge : ∀ t : ℝ, -13229 / 100000 ≤ sphericalOmega 4 t`
 * `sphericalOmega_eight_ge : ∀ t : ℝ, -29485 / 1000000 ≤ sphericalOmega 8 t`
 * `sphericalOmega_twentyFour_ge : ∀ t : ℝ, -4755 / 10000000 ≤ sphericalOmega 24 t`
 -/
@@ -468,7 +467,7 @@ private theorem check24DBand_sound {bandStart bandEnd : Nat} {steps : List Nat}
     (by norm_num) (by norm_num) hev24 hod24 hev26 hod26 env24D_valid env26D_valid
     steps bandStart hchk hlo hhi
 
-/-! ## Section 3: Unconditional Global Spherical Bessel Lower Bounds (`d ∈ {4, 8, 24}`) -/
+/-! ## Section 3: Unconditional Global Spherical Bessel Lower Bounds (`d ∈ {8, 24}`) -/
 
 private theorem global_omega_ge_of_nonneg {d : ℕ} {m : ℝ}
     (hpos : ∀ {x : ℝ}, 0 ≤ x → m ≤ sphericalOmega d x) (t : ℝ) :
@@ -476,14 +475,6 @@ private theorem global_omega_ge_of_nonneg {d : ℕ} {m : ℝ}
   by_cases ht : 0 ≤ t
   · exact hpos ht
   · rw [← sphericalOmega_neg]; exact hpos (by linarith)
-
-/-- **Global 4D Spherical Bessel Lower Bound**: `∀ t : ℝ, -13229 / 100000 ≤ sphericalOmega 4 t`. -/
-theorem sphericalOmega_four_ge (t : ℝ) :
-    -(13229 : ℝ) / 100000 ≤ sphericalOmega 4 t := by
-  refine global_omega_ge_of_nonneg (fun {x} hx => ?_) t
-  by_cases hx16 : x ≤ 16
-  · simpa using checkOmegaMinPrefixFast_sound steps4D_fast_valid hx (by exact_mod_cast hx16)
-  · exact sphericalOmega_four_tail (by linarith)
 
 /-- **Global 8D Spherical Bessel Lower Bound**: `∀ t : ℝ, -29485 / 1000000 ≤ sphericalOmega 8 t`. -/
 theorem sphericalOmega_eight_ge (t : ℝ) :
