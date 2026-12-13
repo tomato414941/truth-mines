@@ -1,6 +1,6 @@
 import TruthMines.UniformSquarefree.First
 
-/-! # Affine polynomials and the fixed-divisor obstruction -/
+/-! # Polynomial data for a finite progression -/
 
 open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
 open scoped Classical
@@ -29,13 +29,5 @@ lemma affine_bounded (ha : (a : ℝ) ≤ H) (hq : (q : ℝ) ≤ H) : Bounded (af
   intro i
   simp only [affine,coeff_add,coeff_C_mul_X,coeff_C]
   split_ifs with h₁ h₂ <;> first | omega | simpa using ha | simpa using hq | simpa using hH
-
-lemma affine_admissible {k : ℕ} (h : Free k (a.gcd q)) :
-    Admissible (affine a q) k := by
-  intro p
-  by_contra! hfix
-  have h₀ : p.val^k ∣ a := by simpa [value_affine] using hfix 0
-  have h₁ : p.val^k ∣ a + q := by simpa [value_affine] using hfix 1
-  exact h p (Nat.dvd_gcd h₀ ((Nat.dvd_add_right h₀).mp h₁))
 
 end UniformSquarefree
