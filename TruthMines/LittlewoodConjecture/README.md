@@ -94,7 +94,8 @@ Dirichlet estimate `L(x, y) ≤ 1 / 2`.
    * Combines closed-form algebraic reductions with pure-kernel `ChunkTree` determinantal harmonic
      and arithmetic-mean ray-elimination certificates across finite scales `5 ≤ N ≤ 27` (`207`
      active coprime Stern–Brocot pairs) and 3D normalized boxes `(θ, u₀, ε)` for all `N ≥ 28`
-     (`1 ≤ a + b ≤ 27`, partitioned into four sub-regimes by `2 q₁ ≤ N` vs. `2 q₁ ≥ N + 1` and
+     (`1 ≤ a + b ≤ 27`, where `a, b` are the mediant numerators/denominators `aM + bM`, `aP + bP`
+     in `check3DLeaf`, partitioned into four sub-regimes by `2 q₁ ≤ N` vs. `2 q₁ ≥ N + 1` and
      `10 N < 9 (q₁ + q₂)` vs. `9 (q₁ + q₂) ≤ 10 N`) to prove that for **every** `Q ≥ 5` and
      **every** `(x, y) ∈ ℝ²`,
      $$F_Q(x, y) \le \frac{5}{13} \cdot \frac{Q}{\lfloor Q \rfloor + 1} < \frac{5}{13}$$

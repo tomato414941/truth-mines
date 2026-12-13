@@ -2,9 +2,9 @@
 # Mathlib-Free Pure-Kernel Packed-Stream Certificate Verifier for the `5 / 13` Uniform Littlewood Bound
 
 Defines pure Lean `Init` (`Nat`, `Bool`, `List`) data structures and structurally recursive
-(`List.rec`, zero `Nat.brecOn`, zero `WellFounded.fix`, zero bignums) verifiers over 32-bit
-word-packed `ChunkTree` streams certifying `(N + 1) · min_{1 ≤ q ≤ N} ‖q x‖ · ‖q y‖ ≤ 5 / 13`
-across all integer scales `N ≥ 5`:
+(`List.rec`, zero `Nat.brecOn`, zero `WellFounded.fix`) verifiers over packed `ChunkTree` streams
+(whose leaves are 512-bit `Nat` payloads holding `16 × 32-bit` words) certifying
+`(N + 1) · min_{1 ≤ q ≤ N} ‖q x‖ · ‖q y‖ ≤ 5 / 13` across all integer scales `N ≥ 5`:
 - 1D rational interval trees on `y₀ ∈ [0, 1 / 2]` for finite scales `5 ≤ N ≤ 27`, and
 - 3D rational box trees on `(θ, u₀, ε) ∈ [0, 1 / 2] × [0, 1 / 2] × [-1 / 2, 1 / 2]` for all
   scales `N ≥ 28` split into four sound sub-regimes:

@@ -144,7 +144,9 @@ def ClassicalLittlewoodConjecture : Prop :=
 golden-ratio constant `arXiv:2605.26188v1`, Theorem 1):
 `𝕊_UL = [0, 2 / (3 + √5)]`. Since `[0, 2 / (3 + √5)] ⊆ 𝕊_UL ⊆ [0, 5 / 13]` is settled by
 `MultiplicativeDirichletSpectrumGoldenInterval` and `UniformLittlewoodStep3AndSpectrumBound`,
-full equality reduces to excluding values in `(2 / (3 + √5), 5 / 13]`. -/
+full equality reduces to excluding values in `(2 / (3 + √5), 5 / 13]` (with each higher step
+`r ≥ 4` of the odd-Fibonacci staircase `F_{2r - 1} / F_{2r + 1} → (3 - √5) / 2` naturally
+shrinking this remaining gap). -/
 @[open_question, search_keys "multiplicative Dirichlet spectrum" "Schleischitz 2603.12611" "Problem 4" "2/(3+sqrt(5))"]
 def MultiplicativeDirichletSpectrumExactGoldenIntervalConjecture : Prop :=
   multiplicativeDirichletSpectrum = Set.Icc 0 goldenLittlewoodConstant

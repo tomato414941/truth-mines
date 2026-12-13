@@ -5,9 +5,9 @@ import TruthMines.LittlewoodConjecture.MultiplicativeDirichletSpectrum
 /-!
 # Odd-Fibonacci Step-3 (`5 / 13`) Uniform Littlewood Bound and Sharpened Dirichlet Spectrum
 
-This module establishes the step-3 (`r = 3`) global finite-scale uniform Littlewood bound and the
-resulting sharp upper endpoint `5 / 13` for the multiplicative Dirichlet spectrum `𝕊_UL`
-(Schleischitz, `arXiv:2603.12611v1`, Section 10.1, Problem 4):
+This module establishes the step-3 (`r = 3`) exact global finite-scale supremum `5 / 13` across
+`Q ≥ 5` and the resulting improved upper bound `[0, 5 / 13]` for the multiplicative Dirichlet
+spectrum `𝕊_UL` (Schleischitz, `arXiv:2603.12611v1`, Section 10.1, Problem 4):
 
 1. **Exact Global Finite-Scale Supremum Across `Q ≥ 5`**:
    For every `Q ≥ 5` and `(x, y) ∈ ℝ²`,
@@ -2117,9 +2117,10 @@ Spectrum Sandwich**:
 1. For every `Q ≥ 5` and `(x, y) ∈ ℝ²`,
    `Q · min_{1 ≤ q ≤ ⌊Q⌋} |q x - round (q x)| · |q y - round (q y)| < 5 / 13`,
    and for every `ε > 0` there exist `Q ≥ 5` and `(x, y) ∈ ℝ²` exceeding `5 / 13 - ε`.
-2. Globally, every `(x, y) ∈ ℝ²` has uniform Littlewood `limsup` in `[0, 5 / 13]`, while every
-   `c ∈ [0, 2 / (3 + √5)]` is attained on an injective Cantor subset of every open rectangle
-   `(a₁, b₁) × (a₂, b₂) ⊆ ℝ²` simultaneously satisfying Littlewood's `liminf = 0` criterion. -/
+2. Globally, every `(x, y) ∈ ℝ²` has uniform Littlewood `limsup` in `[0, 5 / 13]` (extending the
+   Cantor level-set attainment on `[0, 2 / (3 + √5)]` with simultaneous Littlewood condition in
+   `schleischitz_problem4_continuum_interval_mathlib_primitives` from
+   `MultiplicativeDirichletSpectrum.lean`). -/
 theorem schleischitz_problem4_step3_mathlib_primitives :
     (∀ Q : ℝ, 5 ≤ Q → ∀ x y : ℝ,
       (if hN : 1 ≤ ⌊Q⌋₊ then
