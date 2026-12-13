@@ -29,14 +29,6 @@ adapted to Lean 4.35.0 as follows:
   parallel `Transcendence.TensorRate` implementation so only one copy of the
   price infrastructure is needed.
 
-Audit command (pinned Lean 4.35.0 and Mathlib):
-
-```sh
-lake build TruthMines.OddTensorRank.OddSpecialization
-python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank -name '*.lean' | sort)
-```
-
 ### Curve periods and the Hoffman basis
 
 The comparison used by [DeligneEulerSums](../DeligneEulerSums/) and
@@ -81,7 +73,9 @@ repository MIT license.
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.DeligneEulerSums.Results TruthMines.GaussianPeriods.Classical TruthMines.GaussianPeriods.Presentation
+lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.DeligneEulerSums.Results \
+  TruthMines.GaussianPeriods.Classical TruthMines.GaussianPeriods.Presentation
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/DeligneEulerSums TruthMines/GaussianPeriods -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Transcendence TruthMines/OddTensorRank \
+    TruthMines/DeligneEulerSums TruthMines/GaussianPeriods -name '*.lean' | sort)
 ```
