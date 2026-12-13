@@ -46,51 +46,6 @@ theorem abs_flag (p : Prop) : |flag p| ≤ 1 := by
   rw [abs_of_nonneg (flag_nonneg _)]
   exact flag_le_one _
 
-theorem abs_cost (S : Finset ℝ) (w t x : ℝ) : |cost S w t x| ≤ turn := by
-  simpa only [one_mul, sub_zero, abs_of_pos turn_pos, cost, sweep] using
-    (abs_interval (a := 0) (b := turn) (f := fun θ => flag (locked S w t x θ))
-      (fun θ => abs_flag _))
-
-@[fun_prop] theorem measurable_cost {X : Type*} [MeasurableSpace X] (S : Finset ℝ)
-    {w t x : X → ℝ} (hw : Measurable w) (ht : Measurable t) (hx : Measurable x) :
-    Measurable fun i => cost S (w i) (t i) (x i) := by
-  unfold cost sweep
-  apply measurable_interval
-  fun_prop
-
-theorem ii_cost (S : Finset ℝ) (w t a b : ℝ) :
-    IntervalIntegrable (cost S w t) volume a b :=
-  ii_of_bound (measurable_cost S measurable_const measurable_const measurable_id)
-    (abs_cost S w t) _ _
-
-def row (S : Finset ℝ) (w t : ℝ) : ℝ := ∫ x in w - 1..1, cost S w t x
-
-def sector (S : Finset ℝ) (w : ℝ) : ℝ := ∫ t in (1 / 4 : ℝ)..3 / 8, row S w t
-
-theorem ii_row (S : Finset ℝ) (w a b : ℝ) :
-    IntervalIntegrable (row S w) volume a b := by
-  refine ii_of_bound ?_ (fun t => abs_interval (abs_cost S w t)) a b
-  apply measurable_interval
-  fun_prop
-
-theorem row_symm (S : Finset ℝ) (w t : ℝ) : row S w (3 / 4 - t) = row S w t := by
-  unfold row
-  have he := intervalIntegral.integral_comp_sub_left (a := w - 1) (b := 1)
-    (cost S w (3 / 4 - t)) w
-  rw [sub_sub_cancel] at he
-  rw [← he]
-  simp_rw [cost_symm]
-
-theorem row_fold (S : Finset ℝ) (w : ℝ) :
-    (∫ t in (1 / 4 : ℝ)..1 / 2, row S w t) = 2 * sector S w := by
-  have he := intervalIntegral.integral_comp_sub_left (a := 1 / 4) (b := 3 / 8)
-    (row S w) (3 / 4)
-  simp_rw [row_symm, show (3 / 4 : ℝ) - 3 / 8 = 3 / 8 by norm_num,
-    show (3 / 4 : ℝ) - 1 / 4 = 1 / 2 by norm_num] at he
-  rw [← intervalIntegral.integral_add_adjacent_intervals (ii_row S w _ (3 / 8))
-    (ii_row S w _ _), ← he, two_mul]
-  rfl
-
 /-- Remainder in a half-open interval of length `a`. -/
 def localCoord (a x : ℝ) : ℝ := x - ⌊x / a⌋ * a
 
@@ -128,20 +83,6 @@ def reflected (S : Finset ℝ) : Finset ℝ := S.image Neg.neg
 theorem card_reflected (S : Finset ℝ) : (reflected S).card = S.card :=
   Finset.card_image_of_injective S neg_injective
 
-/-- A vertex is only at risk inside the central strip. Reflect the lower
-half-row so that the two obstructions use the same test. -/
-def hazard (S : Finset ℝ) (w t x θ : ℝ) : Prop :=
-  (w - 1 ≤ x ∧ x ≤ 1) ∧
-  if 1 / 4 ≤ t then locked S w t x θ else locked (reflected S) w (1 / 2 - t) x (-θ)
-
-@[fun_prop] theorem measurable_hazard {X : Type*} [MeasurableSpace X] (S : Finset ℝ)
-    {w t x θ : X → ℝ} (hw : Measurable w) (ht : Measurable t)
-    (hx : Measurable x) (hθ : Measurable θ) :
-    Measurable fun i => hazard S (w i) (t i) (x i) (θ i) := by
-  unfold hazard
-  exact Measurable.and (by fun_prop)
-    (Measurable.ite (measurableSet_le measurable_const ht) (by fun_prop) (by fun_prop))
-
 theorem sweep_neg {p : ℝ → Prop} (hp : Periodic p turn) :
     sweep (fun θ => p (-θ)) = sweep p := by
   have he := sweep_shift hp (-turn)
@@ -150,129 +91,17 @@ theorem sweep_neg {p : ℝ → Prop} (hp : Periodic p turn) :
   rw [intervalIntegral.integral_comp_add_right (fun x => flag (p x)), zero_add, add_neg_cancel] at he
   rwa [neg_zero]
 
-def starRow (S : Finset ℝ) (w t : ℝ) : ℝ :=
-  ∫ x in (0 : ℝ)..w, sweep (hazard S w t x)
-
 theorem abs_sweep (p : ℝ → Prop) : |sweep p| ≤ turn := by
   simpa only [sweep, one_mul, sub_zero, abs_of_pos turn_pos] using
     (abs_interval (a := 0) (b := turn) (f := fun θ => flag (p θ)) (fun _ => abs_flag _))
-
-private theorem ii_hazard (S : Finset ℝ) (w t a b : ℝ) :
-    IntervalIntegrable (fun x => sweep (hazard S w t x)) volume a b := by
-  refine ii_of_bound ?_ (fun _ => abs_sweep _) a b
-  unfold sweep
-  apply measurable_interval
-  fun_prop
-
-theorem ii_starRow (S : Finset ℝ) (w a b : ℝ) : IntervalIntegrable (starRow S w) volume a b := by
-  unfold starRow
-  refine ii_of_bound ?_ (fun t => abs_interval (fun x => abs_sweep (hazard S w t x))) a b
-  apply measurable_interval
-  unfold sweep
-  apply measurable_interval
-  fun_prop
-
-theorem starRow_eq (S : Finset ℝ) {w : ℝ} (hw : 1 ≤ w) (hw' : w ≤ 2) (t : ℝ) :
-    starRow S w t = if 1 / 4 ≤ t then row S w t else row (reflected S) w (1 / 2 - t) := by
-  have hz : (∫ x in (0 : ℝ)..w - 1, sweep (hazard S w t x)) = 0 := by
-    refine Eq.trans ?_ (intervalIntegral.integral_zero (a := 0) (b := w - 1) (E := ℝ)
-      (μ := volume))
-    apply intervalIntegral.integral_congr_uIoo
-    rw [uIoo_of_le (by linarith : 0 ≤ w - 1)]
-    intro x hx
-    simp [sweep, hazard, not_le.mpr hx.2]
-  have hz' : (∫ x in (1 : ℝ)..w, sweep (hazard S w t x)) = 0 := by
-    rw [← intervalIntegral.integral_zero (a := 1) (b := w) (E := ℝ)]
-    apply intervalIntegral.integral_congr_uIoo
-    rw [uIoo_of_le hw]
-    intro x hx
-    simp [sweep, hazard, not_le.mpr hx.1]
-  unfold starRow
-  rw [← intervalIntegral.integral_add_adjacent_intervals (ii_hazard S w t _ (w - 1))
-    (ii_hazard S w t _ _), ← intervalIntegral.integral_add_adjacent_intervals
-    (ii_hazard S w t (w - 1) 1) (ii_hazard S w t _ _), hz, hz', zero_add, add_zero]
-  split
-  next ht =>
-    apply intervalIntegral.integral_congr
-    rw [uIcc_of_le (by linarith : w - 1 ≤ 1)]
-    intro x hx
-    apply congrArg sweep
-    funext θ
-    simp only [hazard, hx.1, hx.2, true_and, ite_eq_left ht]
-  next ht =>
-    apply intervalIntegral.integral_congr
-    rw [uIcc_of_le (by linarith : w - 1 ≤ 1)]
-    intro x hx
-    refine Eq.trans ?_ (sweep_neg (locked_periodic (reflected S) w (1 / 2 - t) x))
-    apply congrArg sweep
-    funext θ
-    simp only [hazard, hx.1, hx.2, true_and, ite_eq_right ht]
-
-theorem star_fold (S : Finset ℝ) {w : ℝ} (hw : 1 ≤ w) (hw' : w ≤ 2) :
-    (∫ t in (0 : ℝ)..1 / 2, starRow S w t) =
-      2 * sector (reflected S) w + 2 * sector S w := by
-  rw [← intervalIntegral.integral_add_adjacent_intervals (ii_starRow S w _ (1 / 4))
-    (ii_starRow S w _ _), ← row_fold, ← row_fold]
-  congr 1
-  · have he := intervalIntegral.integral_comp_sub_left (a := 0) (b := 1 / 4)
-      (row (reflected S) w) (1 / 2)
-    rw [show (1 / 2 : ℝ) - 1 / 4 = 1 / 4 by norm_num, sub_zero] at he
-    rw [← he]
-    apply intervalIntegral.integral_congr_uIoo
-    rw [uIoo_of_lt (by norm_num : (0 : ℝ) < 1 / 4)]
-    intro t ht
-    rw [starRow_eq S hw hw', ite_eq_right (not_le.mpr ht.2)]
-  · apply intervalIntegral.integral_congr
-    rw [uIcc_of_le (by norm_num : (1 / 4 : ℝ) ≤ 1 / 2)]
-    intro t ht
-    rw [starRow_eq S hw hw', ite_eq_left ht.1]
 
 /-- Height in a column before taking the half-unit remainder. -/
 def phase (w X Y : ℝ) : ℝ := Y - 3 / 4 * ⌊X / w⌋
 
 def localHeight (w X Y : ℝ) : ℝ := localCoord (1 / 2) (phase w X Y)
 
-/-- Event at the translated position of one vertex. -/
-def fault (S : Finset ℝ) (w X Y θ : ℝ) : Prop :=
-  hazard S w (localHeight w X Y) (localCoord w X) θ
-
-@[fun_prop] theorem measurable_fault {ι : Type*} [MeasurableSpace ι] (S : Finset ℝ) (w : ℝ)
-    {X Y θ : ι → ℝ} (hX : Measurable X) (hY : Measurable Y) (hθ : Measurable θ) :
-    Measurable fun i => fault S w (X i) (Y i) (θ i) := by
-  unfold fault localHeight phase
-  fun_prop
-
-theorem integral_fault (S : Finset ℝ) {w : ℝ} (hw : 0 < w) (a b θ : ℝ) :
-    (∫ u in (0 : ℝ)..w, ∫ y in (0 : ℝ)..1 / 2, flag (fault S w (u + a) (y + b) θ)) =
-    ∫ t in (0 : ℝ)..1 / 2, ∫ x in (0 : ℝ)..w, flag (hazard S w t x θ) := by
-  have he (u : ℝ) :
-      (∫ y in (0 : ℝ)..1 / 2, flag (fault S w (u + a) (y + b) θ)) =
-      ∫ t in (0 : ℝ)..1 / 2, flag (hazard S w t (localCoord w (u + a)) θ) := by
-    unfold fault localHeight phase
-    simp_rw [add_sub_assoc]
-    exact integral_localCoord (by norm_num : (0 : ℝ) < 1 / 2)
-      (fun t => flag (hazard S w t (localCoord w (u + a)) θ)) _
-  simp_rw [he]
-  rw [integral_localCoord hw
-    (fun x => ∫ t in (0 : ℝ)..1 / 2, flag (hazard S w t x θ))]
-  exact swap_intervals hw.le (by norm_num) (by fun_prop) (fun _ _ => abs_flag _)
-
 def mass (w : ℝ) (f : ℝ → ℝ → ℝ → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..turn, ∫ u in (0 : ℝ)..w, ∫ y in (0 : ℝ)..1 / 2, f θ u y
-
-theorem placement_mass (S : Finset ℝ) {w : ℝ} (hw : 1 ≤ w) (hw' : w ≤ 2) (a b : ℝ → ℝ) :
-    mass w (fun θ u y => flag (fault S w (u + a θ) (y + b θ) θ)) =
-      2 * sector (reflected S) w + 2 * sector S w := by
-  have hw₀ : 0 < w := by linarith
-  unfold mass
-  simp_rw [integral_fault S hw₀]
-  rw [swap_intervals (f := fun θ t => ∫ x in (0 : ℝ)..w, flag (hazard S w t x θ))
-    turn_pos.le (by norm_num : (0 : ℝ) ≤ 1 / 2)
-    (by apply measurable_interval; fun_prop)
-    (fun _ _ => abs_interval (fun _ => abs_flag _)), ← star_fold S hw hw']
-  apply intervalIntegral.integral_congr
-  intro t _
-  exact swap_intervals turn_pos.le hw₀.le (by fun_prop) (fun _ _ => abs_flag _)
 
 private theorem integral_cover {ι : Type*} (V : Finset ι) {a b k : ℝ} (hab : a ≤ b)
     (f : ι → ℝ → ℝ) (hi : ∀ i, IntervalIntegrable (f i) volume a b)

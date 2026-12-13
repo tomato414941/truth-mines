@@ -235,45 +235,6 @@ theorem radius {i : ℕ} (hi : i < z.n) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
   change Wave.extend _ _ _ = _
   rw [Wave.half_extend _ _ hl, ite_eq_left hh, interpolant_eq h.positive _ hu]
 
-theorem ii_bill_part (i : ℕ) :
-    IntervalIntegrable (fun u => h.wave.bill ((z.part i).t u)) volume 0 1 := by
-  have hc {f : ℝ → ℝ} (hf : Measurable f) :
-      IntervalIntegrable (fun u => h.wave.charge (f u)) volume 0 1 :=
-    ii_of_bound (h.wave.measurable_charge hf) (fun u => abs_interval (h.wave.fee_bound (f u))) _ _
-  have hm : Measurable (z.part i).t := (show Continuous _ by unfold Profile.t; fun_prop).measurable
-  exact (hc hm).add (hc (measurable_const.sub hm))
-
-theorem bill_part {i : ℕ} (hi : i < z.n) :
-    (∫ t in val (z.node i)..val (z.node (i+1)), h.wave.bill t) ≤
-      val z.step * (val ((z.part i).total z.w) / 2) := by
-  let p := z.part i
-  have ha := slab h.blocks hi
-  have he : val (z.node (i+1)) - val (z.node i) = val z.step := by
-    rw [val_next, add_sub_cancel_left]
-  rw [integral_mix_mul, he, Profile.total, val_add, ← integral_mix]
-  refine mul_le_mul_of_nonneg_left (intervalIntegral.integral_mono_on (zero_le_one' ℝ)
-    (h.ii_bill_part i) (Continuous.intervalIntegrable (by fun_prop) _ _) ?_) (val_nonneg _)
-  intro u hu
-  obtain ⟨hl, hh⟩ := ha.t_range hu
-  have hb := h.wave.bill_le hl hh
-  rw [h.radius hi hu] at hb
-  exact hb.trans (Profile.affine_bound ha hu)
-
-theorem bill_sum (m : ℕ) (hm : m ≤ z.n) :
-    (∫ t in (1 / 4 : ℝ)..val (z.node m), h.wave.bill t) ≤
-      val z.step * (val (z.total m) / 2) := by
-  induction m with
-  | zero => simp [total, val_node]
-  | succ m ih =>
-    rw [← intervalIntegral.integral_add_adjacent_intervals (h.wave.ii_bill (1/4) (val (z.node m)))
-      (h.wave.ii_bill _ _), total, val_add, add_div, mul_add]
-    exact add_le_add (ih (by omega)) (h.bill_part hm)
-
-theorem principal : h.wave.principal ≤ z.estimate := by
-  have hb := h.bill_sum z.n le_rfl
-  rw [h.stop, val_threeEighths] at hb
-  exact hb
-
 end Valid
 end Mesh
 end Grid

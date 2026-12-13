@@ -2,9 +2,9 @@ import TruthMines.HadwigerNelson.AnchorPrice
 import TruthMines.HadwigerNelson.ArcExcess
 
 /-!
-# Three angular windows at an anchor
+# Two angular windows at an anchor
 
-The two forward windows have sine separated by 7/20. The backward
+The forward window uses heights above three eighths. The backward
 window is aimed across a column boundary. A positive signed distance
 between the wave and the circle guarantees an arc of registrations for
 every anchor in a triangle.
@@ -18,7 +18,6 @@ open scoped Classical
 namespace TruthMines.HadwigerNelson
 
 inductive Zone
-  | low
   | high
   | across
   deriving DecidableEq
@@ -26,12 +25,10 @@ inductive Zone
 namespace Zone
 
 def angles : Zone → ℝ → Prop
-  | low => fun θ => 0 ≤ cos θ ∧ sin θ ≤ 7 / 20
-  | high => fun θ => 0 ≤ cos θ ∧ 7 / 20 < sin θ
+  | high => fun θ => 0 ≤ cos θ
   | across => fun θ => cos θ < 0
 
 def range : Zone → ℝ → Prop
-  | low => fun z => 1 / 5 ≤ z ∧ z ≤ 7 / 20
   | high => fun z => 2 / 5 ≤ z ∧ z < 1 / 2
   | across => fun z => 7 / 25 ≤ z ∧ z ≤ 19 / 40
 
@@ -42,13 +39,12 @@ theorem meas (Z : Zone) : Measurable Z.angles := by cases Z <;> unfold angles <;
 
 theorem periodic (Z : Zone) : Periodic Z.angles turn := by
   intro θ
-  cases Z <;> simp only [angles, turn, cos_add_two_pi, sin_add_two_pi]
+  cases Z <;> simp only [angles, turn, cos_add_two_pi]
 
 theorem near {Z : Zone} (h : Z ≠ across) {z : ℝ} (hz : Z.range z) :
-    1 / 5 ≤ z ∧ z < 1 / 2 := by
+    2 / 5 ≤ z ∧ z < 1 / 2 := by
   cases Z
-  · exact ⟨hz.1, by linarith [hz.2]⟩
-  · exact ⟨by linarith [hz.1], hz.2⟩
+  · exact hz
   · exact (h rfl).elim
 
 theorem range_bounds {Z : Zone} {z : ℝ} (hz : Z.range z) :
@@ -56,7 +52,7 @@ theorem range_bounds {Z : Zone} {z : ℝ} (hz : Z.range z) :
   by_cases h : Z = across
   · subst Z
     exact ⟨by linarith [hz.1], by linarith [hz.2]⟩
-  · exact ⟨(near h hz).1, (near h hz).2.le⟩
+  · exact ⟨by linarith [(near h hz).1], (near h hz).2.le⟩
 
 end Zone
 
@@ -110,20 +106,22 @@ theorem forward_hit {Z : Zone} (hZ : Z ≠ .across) (hz : Z.range z)
   rw [show v + sin θ - 3 / 4 * 0 = z by linarith,
       show 1 / 2 - v + -sin θ - 3 / 4 * 0 = 1 / 2 - z by linarith,
       coord_small (by linarith) hz₂, coord_small (by linarith : 0 ≤ 1 / 2 - z) (by linarith),
-      zero_mul, sub_zero, guard, guard, W.even z ⟨by linarith, hz₂.le⟩, risk_reflect]
+      zero_mul, sub_zero, guard, guard, W.even z ⟨by linarith, hz₂.le⟩, risk_reflect, transfer_mirror]
   have hr : Risk W.w z (x + cos θ) (-cos θ) (-sin θ) :=
     Or.inl ⟨by linarith [hx.1], by linarith, by linarith [hv.1], by linarith [hv.2]⟩
   have hg : W.w - 1 ≤ x + cos θ := by linarith [hx.1]
-  refine ⟨⟨hg, hu, hr⟩, ⟨hg, hu, hr⟩, ?_⟩
+  have hk : transfer W.w z (W.r z) (x + cos θ) (-cos θ) := by
+    rw [transfer, ite_eq_left (by linarith : -cos θ < 0)]
+    exact Or.inr (by linarith)
+  refine ⟨⟨hg, hu, hr, hk⟩, ⟨hg, hu, hr, hk⟩, ?_⟩
   cases Z
-  · exact ⟨by linarith, by linarith [hz.2, hv.1]⟩
-  · exact ⟨by linarith, by linarith [hz.1, hv.2]⟩
+  · exact show 0 ≤ cos θ by linarith
   · exact (hZ rfl).elim
 
 
 theorem backward_hit (hz : Zone.across.range z)
     (hx : x ∈ Icc (0 : ℝ) (1 / 40)) (hv : v ∈ Icc (0 : ℝ) (1 / 40))
-    (hclear : x + W.r (z - v) ≤ run z)
+    (hclear : 5*x/2 + W.r (z - v) ≤ run z)
     (hs : sin θ = -z) (hc : cos θ = -run z) :
     W.bearingHit x v θ ∧ W.bearingHit x (1/2 - v) (-θ) ∧ Zone.across.angles θ := by
   obtain ⟨hl, hh⟩ := hz
@@ -132,7 +130,7 @@ theorem backward_hit (hz : Zone.across.range z)
   have ht' : t < 1 / 2 := by unfold t; linarith [hv.2]
   have hu : x + cos θ + W.w ≤ W.r t := by
     rw [W.other (by linarith [hv.2] : 1 / 4 ≤ z - v) (by linarith [hv.1])]
-    linarith
+    linarith [hx.1]
   have hcos : cos θ ≤ -(866 / 1000) := by
     rw [hc]
     exact neg_le_neg (run_half (by linarith [hv.1]) (by linarith [hv.2]))
@@ -149,10 +147,14 @@ theorem backward_hit (hz : Zone.across.range z)
   rw [show v + sin θ - 3 / 4 * -1 = t by unfold t; linarith,
       show 1 / 2 - v + -sin θ - 3 / 4 * -1 = 1 / 2 - t + 3 * (1 / 2) by unfold t; linarith,
       coord_small ht.le ht', he, neg_one_mul, sub_neg_eq_add, guard, guard,
-      W.even t ⟨ht.le, ht'.le⟩, risk_reflect]
+      W.even t ⟨ht.le, ht'.le⟩, risk_reflect, transfer_mirror]
   have hr : Risk W.w t (x + cos θ + W.w) (-cos θ) (-sin θ) :=
     Or.inr ⟨by linarith [hx.1], Or.inl (by unfold t; linarith [hv.1])⟩
-  exact ⟨⟨h₀, hu, hr⟩, ⟨h₀, hu, hr⟩, by change cos θ < 0; linarith⟩
+  have hk : transfer W.w t (W.r t) (x + cos θ + W.w) (-cos θ) := by
+    rw [transfer, ite_eq_right (by linarith : ¬ -cos θ < 0)]
+    rw [W.other (by linarith [hv.2] : 1/4 ≤ z-v) (by linarith [hv.1])]
+    linarith
+  exact ⟨⟨h₀, hu, hr, hk⟩, ⟨h₀, hu, hr, hk⟩, by change cos θ < 0; linarith⟩
 
 end Wave
 
@@ -173,7 +175,7 @@ def base (p : Window) (Z : Zone) := (p.a + p.b) / 2 - if Z = .across then 0 else
 def Clear (p : Window) (W : Wave) (Z : Zone) :=
   ∀ z ∈ Icc p.a p.b, ∀ x v : ℝ, 0 ≤ x → v ∈ Icc (0 : ℝ) (1/40) →
     x + p.slope * v ≤ p.margin →
-    if Z = .across then x + W.r (z - v) ≤ run z else x + run (z - v) ≤ W.r z
+    if Z = .across then 5*x/2 + W.r (z - v) ≤ run z else x + run (z - v) ≤ W.r z
 
 structure Valid (p : Window) (W : Wave) (Z : Zone) : Prop where
   ordered : p.a ≤ p.b
@@ -314,22 +316,20 @@ theorem zone_periodic (W : Wave) (Z : Zone) (rev : Bool) (x v : ℝ) :
     exact congrArg (And _) h.symm
 
 theorem zone_total (W : Wave) (S : Finset ℝ) (rev : Bool) (x v : ℝ) :
-    excess S (zoneEvent W .low rev x v) + excess S (zoneEvent W .high rev x v) +
+    excess S (zoneEvent W .high rev x v) +
       excess S (zoneEvent W .across rev x v) ≤
         W.discount S x (if rev then 1/2 - v else v) := by
   let f (z : Zone) := zoneEvent W z rev x v
-  have he : (fun θ => (f .low θ ∨ f .high θ) ∨ f .across θ) =
+  have he : (fun θ => f .high θ ∨ f .across θ) =
       W.bearingHit x (if rev then 1/2 - v else v) := by
     ext θ
     unfold f zoneEvent
     simp only [Zone.angles]
     grind
   have hm (z : Zone) : Measurable (f z) := zone_meas ..
-  have h := excess_union S ((hm .low).or (hm .high)) (hm .across) (by
-    rintro θ (ha | ha) hb <;> exact not_lt.mpr ha.2.1 hb.2)
+  have h := excess_union S (hm .high) (hm .across) (fun _ ha hb => not_lt.mpr ha.2 hb.2)
   rw [he] at h
-  exact (add_le_add_left (excess_union S (hm .low) (hm .high)
-    (fun _ hl hh => not_lt.mpr hl.2.2 hh.2.2)) _).trans h
+  exact h
 
 theorem Window.earns {p : Window} {W : Wave} {Z : Zone} {x v : ℝ}
     (S : Finset ℝ) (rev : Bool) (hp : p.Valid W Z) (hx : x ∈ Icc (0 : ℝ) (1 / 40))

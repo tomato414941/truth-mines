@@ -62,50 +62,31 @@ theorem revenue_le (S : Finset ℝ) (hc : z.ordered Z l ps = true) :
 end Mesh
 
 structure Portfolio where
-  low : List Span
   high : List Span
   across : List Span
 
 namespace Portfolio
 
 def credits (p : Portfolio) (z : Mesh) :=
-  z.credits .low p.low ++ z.credits .high p.high ++ z.credits .across p.across
+  z.credits .high p.high ++ z.credits .across p.across
 
 def check (p : Portfolio) (z : Mesh) : Bool :=
-  z.gentle z.n && z.ordered .low 0 p.low && z.ordered .high 0 p.high && z.ordered .across 0 p.across
+  z.gentle z.n && z.ordered .high 0 p.high && z.ordered .across 0 p.across
 
 theorem anchor_bound {p : Portfolio} {z : Mesh} (S : Finset ℝ)
     (hz : z.Valid) (hp : p.check z = true) :
     hz.wave.anchor S ≤
-      2 * (S.card * z.estimate - ArcWeight.value (overlap S) (p.credits z)) := by
+      2 * (S.card * hz.wave.principal - ArcWeight.value (overlap S) (p.credits z)) := by
   simp only [check, Bool.and_eq_true] at hp
-  obtain ⟨⟨⟨hg, ha⟩, hb⟩, hc⟩ := hp
+  obtain ⟨⟨hg, hb⟩, hc⟩ := hp
   have h (Z : Zone) (ps : List Span) (hs : z.ordered Z 0 ps = true) :
       Window.Chain hz.wave Z 0 (z.windows Z ps) := by simpa using Mesh.chain hz hg hs
-  have hh := hz.wave.anchor_le S (h _ _ ha) (h _ _ hb) (h _ _ hc)
-  have ht := add_le_add (add_le_add (Mesh.revenue_le S ha) (Mesh.revenue_le S hb))
+  have hh := hz.wave.anchor_le S (h _ _ hb) (h _ _ hc)
+  have ht := add_le_add (Mesh.revenue_le S hb)
     (Mesh.revenue_le S hc)
   simp only [val_zero, overlap_zero, mul_zero, sub_zero] at ht
-  rw [credits, ArcWeight.value_append, ArcWeight.value_append]
-  exact hh.trans (mul_le_mul_of_nonneg_left (sub_le_sub
-    (mul_le_mul_of_nonneg_left hz.principal (Nat.cast_nonneg _)) ht) (by norm_num))
-
-def certifies (p : Portfolio) (z : Mesh) (budget : ℕ) : Bool :=
-  z.check && p.check z && decide (z.total z.n ≤ budget)
-
-/-- The output is one wave that works uniformly for every finite set of directions. -/
-theorem sound {p : Portfolio} {z : Mesh} {budget : ℕ} (hc : p.certifies z budget = true) :
-    ∃ W : Wave, W.w = val z.w ∧ ∀ S : Finset ℝ, W.anchor S ≤
-      2 * (S.card * (val z.step * val budget / 2) - ArcWeight.value (overlap S) (p.credits z)) := by
-  simp only [certifies, Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨⟨hz, hp⟩, hb⟩ := hc
-  refine ⟨(Mesh.of_check hz).wave, rfl, fun S => (anchor_bound S (Mesh.of_check hz) hp).trans ?_⟩
-  have he : z.estimate ≤ val z.step * val budget / 2 := by
-    unfold Mesh.estimate
-    rw [mul_div_assoc]
-    exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (val_mono hb) (by norm_num)) (val_nonneg _)
-  exact mul_le_mul_of_nonneg_left
-    (sub_le_sub (mul_le_mul_of_nonneg_left he (Nat.cast_nonneg _)) le_rfl) (by norm_num)
+  rw [credits, ArcWeight.value_append]
+  exact hh.trans (mul_le_mul_of_nonneg_left (sub_le_sub le_rfl ht) (by norm_num))
 
 end Portfolio
 end TruthMines.HadwigerNelson.Grid

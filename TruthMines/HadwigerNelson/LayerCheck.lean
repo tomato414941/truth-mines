@@ -45,14 +45,14 @@ end Profile
 namespace Patch
 
 def checkInside (b : Patch) (q : Level) (p s : Profile) : Bool :=
-  decide (0 < p.inward ∧ 0 < s.inward ∧ q.margin ≤ s.inward ∧
-    q.rate * chordHi (min s.x s.y) ≤ scale * scale ∧
+  decide (0 < p.inward ∧ 0 < s.inward ∧ 5 * q.margin ≤ 3 * s.inward ∧
+    (3 * q.rate) * chordHi (min s.x s.y) ≤ (5 * scale) * scale ∧
     p.inwardHi * scale ≤ b.head * min p.a p.b ∧
     scale * scale ≤ b.rise * min p.a p.b)
 
 def checkOutside (b : Patch) (q : Level) (p s : Profile) : Bool :=
   let v := max s.x s.y + q.margin
-  decide (0 < s.tail 0 ∧ 0 < p.tail 0 ∧ q.margin ≤ p.tail 0 ∧
+  decide (max p.a p.b ≤ threeEighths ∧ 0 < s.tail 0 ∧ 0 < p.tail 0 ∧ q.margin ≤ p.tail 0 ∧
     v ≤ chord (max p.a p.b - quarter) ∧ q.rate * max p.a p.b ≤ scale * scale ∧
     s.outwardHi * scale ≤ b.head * chord v ∧ scale * scale ≤ b.rise * chord v)
 
@@ -68,18 +68,24 @@ theorem inside (h : b.checkInside q p s = true)
     Inside q.ramp b.forecast (val w) (p.t u) (p.r u) := by
   obtain ⟨hl, hh, hm, hd, he, hj⟩ := of_decide_eq_true h
   have h₁ := (val_pos hl).trans_le (Profile.inward_lo hp hu hl)
-  have h₂ := (val_mono hm).trans (Profile.inward_lo hs hu hh)
+  have h₂ := Profile.inward_lo hs hu hh
   rw [ht, hr] at h₂
+  have ha := val_mono hm
   have h₃ := product_le hd
-  rw [val_scale, one_mul] at h₃
+  rw [val_mul, val_mul] at ha h₃
+  rw [val_scale] at h₃
+  norm_num at ha h₃
   have h₄ := product_le he
   rw [val_scale, mul_one] at h₄
   have h₅ := product_le hj
   rw [val_scale, one_mul] at h₅
-  refine ⟨by linarith, h₂, ?_, ?_, ?_⟩
+  refine ⟨by linarith, ?_, ?_, ?_, ?_⟩
+  · change 5 * val q.margin ≤ _
+    linarith
   · rw [← hr]
-    exact (mul_le_mul_of_nonneg_left ((run_antitone (val_nonneg _) (s.r_ends hu).1).trans
-      (chord_hi _)) (val_nonneg q.rate)).trans h₃
+    refine (mul_le_mul_of_nonneg_left ((run_antitone (val_nonneg _) (s.r_ends hu).1).trans
+      (chord_hi _)) (val_nonneg q.rate)).trans ?_
+    linarith
   · exact ((Profile.inward_hi hp hu).trans h₄).trans
       (mul_le_mul_of_nonneg_left (p.t_ends hu).1 (val_nonneg _))
   · exact h₅.trans (mul_le_mul_of_nonneg_left (p.t_ends hu).1 (val_nonneg _))
@@ -88,7 +94,7 @@ theorem outside (h : b.checkOutside q p s = true)
     (hp : p.Valid) (hs : s.Valid) (hu : u ∈ Icc (0:ℝ) 1)
     (hl : 1/4 ≤ p.t u) (ht : s.t u = 3/4 - p.t u) (hr : s.r u = val w - p.r u) :
     Outside q.ramp b.forecast (val w) (p.t u) (p.r u) := by
-  obtain ⟨ha, hh, hm, hc, hd, he, hj⟩ := of_decide_eq_true h
+  obtain ⟨htop, ha, hh, hm, hc, hd, he, hj⟩ := of_decide_eq_true h
   have h₁ := Profile.outward_lo hs hu ha
   have h₂ := Profile.outward_lo hp hu hh
   have h₃ := product_le hd
@@ -102,7 +108,9 @@ theorem outside (h : b.checkOutside q p s = true)
     exact add_le_add_left (s.r_ends hu).2 _
   have hv := (chord_lo _).trans (run_antitone
     (add_nonneg (Profile.r_mem hs hu).1 (val_nonneg _)) hx)
-  refine ⟨?_, ?_, (add_le_add_right (val_mono hm) _).trans h₂, ?_, ?_, ?_⟩
+  have hm' := (p.t_ends hu).2.trans (val_mono htop)
+  rw [val_threeEighths] at hm'
+  refine ⟨hm', ?_, ?_, (add_le_add_right (val_mono hm) _).trans h₂, ?_, ?_, ?_⟩
   all_goals try rw [← hr]
   all_goals try rw [← ht]
   · linarith [val_pos ha]

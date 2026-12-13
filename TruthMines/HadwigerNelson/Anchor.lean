@@ -1,3 +1,4 @@
+import TruthMines.HadwigerNelson.Allocation
 import TruthMines.HadwigerNelson.StarCriterion
 import TruthMines.HadwigerNelson.CircularEstimate
 
@@ -16,8 +17,6 @@ open MeasureTheory Set Real Function
 open scoped Classical
 
 namespace TruthMines.HadwigerNelson
-
-def offsetRow (t : ℝ) : ℝ := if 1 / 4 ≤ t then t - 1 / 4 else t + 1 / 4
 
 structure Wave where
   w : ℝ
@@ -44,18 +43,28 @@ theorem other {t : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2) :
     W.even _ ⟨by linarith, by linarith⟩, h]
 
 def guard (t x dx dy : ℝ) : Prop :=
-  W.w - 1 ≤ x ∧ x ≤ W.r t ∧ Risk W.w t x dx dy
+  W.w - 1 ≤ x ∧ x ≤ W.r t ∧ Risk W.w t x dx dy ∧ transfer W.w t (W.r t) x dx
 
 def far (X Y dx dy : ℝ) : Prop :=
   W.guard (localHeight W.w X Y) (localCoord W.w X) dx dy
 
-/-- Registration at the anchor for one direction. -/
-def incoming (X Y θ : ℝ) : Prop :=
-  W.far (X + cos θ) (Y + sin θ) (-cos θ) (-sin θ) ∨
-    W.far (-(X + cos θ)) (Y + sin θ) (cos θ) (-sin θ)
+def bearingHit (X Y θ : ℝ) : Prop :=
+  W.far (X + cos θ) (Y + sin θ) (-cos θ) (-sin θ)
+
+def registration (S : Finset ℝ) (X Y θ : ℝ) : Prop :=
+  ∃ φ ∈ S, W.bearingHit X Y (θ + φ)
+
+def localTest (S : Finset ℝ) (t x θ : ℝ) : Prop :=
+  W.w - 1 ≤ x ∧ x ≤ W.r t ∧ joint S W.w t (W.r t) x θ
+
+def focus (S : Finset ℝ) (X Y θ : ℝ) : Prop :=
+  W.localTest S (localHeight W.w X Y) (localCoord W.w X) θ
+
+def alarm (S : Finset ℝ) (X Y θ : ℝ) : Prop :=
+  W.registration S X Y θ ∨ W.focus S X Y θ
 
 def seen (S : Finset ℝ) (X Y θ : ℝ) : Prop :=
-  ∃ φ ∈ S, W.incoming X Y (θ + φ)
+  W.alarm S X Y θ ∨ W.alarm (reflected S) (-X) Y (π-θ)
 
 @[fun_prop] theorem measurable_guard {ι : Type*} [MeasurableSpace ι] {t x dx dy : ι → ℝ}
     (ht : Measurable t) (hx : Measurable x) (hdx : Measurable dx) (hdy : Measurable dy) :
@@ -70,18 +79,43 @@ def seen (S : Finset ℝ) (X Y θ : ℝ) : Prop :=
   unfold far localHeight phase
   fun_prop
 
-@[fun_prop] theorem measurable_incoming {ι : Type*} [MeasurableSpace ι] {X Y θ : ι → ℝ}
+@[fun_prop] theorem measurable_bearingHit {ι : Type*} [MeasurableSpace ι] {X Y θ : ι → ℝ}
     (hX : Measurable X) (hY : Measurable Y) (hθ : Measurable θ) :
-    Measurable (fun i => W.incoming (X i) (Y i) (θ i)) := by
-  unfold incoming
+    Measurable (fun i => W.bearingHit (X i) (Y i) (θ i)) := by
+  unfold bearingHit
+  fun_prop
+
+@[fun_prop] theorem measurable_registration {ι : Type*} [MeasurableSpace ι] (S : Finset ℝ)
+    {X Y θ : ι → ℝ} (hX : Measurable X) (hY : Measurable Y) (hθ : Measurable θ) :
+    Measurable (fun i => W.registration S (X i) (Y i) (θ i)) := by
+  unfold registration
+  apply measurable_any
+  intro i
+  fun_prop
+
+@[fun_prop] theorem measurable_localTest {ι : Type*} [MeasurableSpace ι] (S : Finset ℝ)
+    {t x θ : ι → ℝ} (ht : Measurable t) (hx : Measurable x) (hθ : Measurable θ) :
+    Measurable (fun i => W.localTest S (t i) (x i) (θ i)) := by
+  unfold localTest
+  have hm := W.meas
+  fun_prop
+
+@[fun_prop] theorem measurable_focus {ι : Type*} [MeasurableSpace ι] (S : Finset ℝ)
+    {X Y θ : ι → ℝ} (hX : Measurable X) (hY : Measurable Y) (hθ : Measurable θ) :
+    Measurable (fun i => W.focus S (X i) (Y i) (θ i)) := by
+  unfold focus localHeight phase
+  fun_prop
+
+@[fun_prop] theorem measurable_alarm {ι : Type*} [MeasurableSpace ι] (S : Finset ℝ)
+    {X Y θ : ι → ℝ} (hX : Measurable X) (hY : Measurable Y) (hθ : Measurable θ) :
+    Measurable (fun i => W.alarm S (X i) (Y i) (θ i)) := by
+  unfold alarm
   fun_prop
 
 @[fun_prop] theorem measurable_seen {ι : Type*} [MeasurableSpace ι] (S : Finset ℝ)
     {X Y θ : ι → ℝ} (hX : Measurable X) (hY : Measurable Y) (hθ : Measurable θ) :
     Measurable (fun i => W.seen S (X i) (Y i) (θ i)) := by
   unfold seen
-  apply measurable_any
-  intro i
   fun_prop
 
 theorem reflect_depth {X Y : ℝ} (hx : 0 < localCoord W.w X) :
@@ -122,30 +156,59 @@ theorem radius_choice (X Y : ℝ) :
     rw [W.balance t ⟨ht.1, ht.2.le⟩]
     linarith
 
+theorem other_height (X Y : ℝ) (b : Bool) :
+    height W.w X Y (!b) = offsetRow (height W.w X Y b) := by
+  cases b
+  · rw [height_left]
+    exact height_right _ _ _
+  · change height W.w X Y false = _
+    rw [height_left, height_right]
+    have h : localHeight W.w X Y ∈ Ico (0 : ℝ) (1/2) := localCoord_mem (by norm_num) _
+    unfold offsetRow
+    split <;> split <;> linarith [h.1,h.2]
+
 theorem forcing {S : Finset ℝ} {X Y θ : ℝ}
     (h : ¬∃ b, usable S W.w X Y θ b) :
+    (W.focus S X Y θ ∨ W.focus (reflected S) (-X) Y (π-θ)) ∨
     ∃ φ ∈ S, W.far X Y (cos (θ + φ)) (sin (θ + φ)) ∨
       W.far (-X) Y (-cos (θ + φ)) (sin (θ + φ)) := by
   obtain ⟨b, hb⟩ := W.radius_choice X Y
   have ht : height W.w X Y b ∈ Ico (0 : ℝ) (1 / 2) := localCoord_mem (by norm_num) _
-  have hn : ¬ (W.w - 1 ≤ depth W.w X b → ∀ φ ∈ S, ¬ Risk W.w (height W.w X Y b)
-      (depth W.w X b) (face b (cos (θ + φ))) (sin (θ + φ))) :=
-    fun hu => h ⟨b, hb.trans (W.side _ ⟨ht.1, ht.2.le⟩).2, hu⟩
-  push Not at hn
-  obtain ⟨hd, φ, hφ, hr⟩ := hn
-  refine ⟨φ, hφ, ?_⟩
+  have bad (c : Bool) (hc : depth W.w X c ≤ 1) :
+      W.w - 1 ≤ depth W.w X c ∧ ∃ φ ∈ S, Risk W.w (height W.w X Y c)
+        (depth W.w X c) (face c (cos (θ + φ))) (sin (θ + φ)) := by
+    have hn : ¬ (W.w - 1 ≤ depth W.w X c → ∀ φ ∈ S, ¬ Risk W.w (height W.w X Y c)
+        (depth W.w X c) (face c (cos (θ + φ))) (sin (θ + φ))) :=
+      fun hu => h ⟨c, hc, hu⟩
+    push Not at hn
+    exact hn
+  have hd' := hb.trans (W.side _ ⟨ht.1, ht.2.le⟩).2
+  obtain ⟨hd, φ, hφ, hr⟩ := bad b hd'
+  have he : depth W.w X (!b) = W.w - depth W.w X b := by cases b <;> simp [depth]
+  obtain ⟨_, ψ, hψ, hq⟩ := bad (!b) (by linarith)
+  rw [W.other_height, he] at hq
   cases b
-  · rw [height_left] at hb hr
-    exact Or.inl ⟨hd, hb, hr⟩
+  · rw [height_left] at hb hr hq
+    by_cases hk : transfer W.w (localHeight W.w X Y) (W.r (localHeight W.w X Y))
+        (localCoord W.w X) (cos (θ+φ))
+    · exact Or.inr ⟨φ,hφ,Or.inl ⟨hd,hb,hr,hk⟩⟩
+    · exact Or.inl (Or.inl ⟨hd,hb,⟨φ,hφ,hr,hk⟩,ψ,hψ,hq⟩)
   · have hx : 0 < localCoord W.w X := by
-      have h' := hb.trans (W.side _ ⟨ht.1, ht.2.le⟩).2
-      change W.w - localCoord W.w X ≤ 1 at h'
+      change W.w - localCoord W.w X ≤ 1 at hd'
       linarith [W.width]
-    right
-    unfold far
-    obtain ⟨h₁, h₂⟩ := W.reflect_depth (Y := Y) hx
-    rw [h₁, h₂]
-    exact ⟨hd, hb, hr⟩
+    obtain ⟨h₁,h₂⟩ := W.reflect_depth (Y := Y) hx
+    by_cases hk : transfer W.w (height W.w X Y true) (W.r (height W.w X Y true))
+        (depth W.w X true) (-cos (θ+φ))
+    · refine Or.inr ⟨φ,hφ,Or.inr ?_⟩
+      rw [far,h₁,h₂]
+      exact ⟨hd,hb,hr,hk⟩
+    · refine Or.inl (Or.inr ?_)
+      rw [focus,h₁,h₂]
+      refine ⟨hd,hb,⟨-φ,Finset.mem_image_of_mem _ hφ,?_⟩,-ψ,Finset.mem_image_of_mem _ hψ,?_⟩
+      · rw [← sub_eq_add_neg, sub_sub, cos_pi_sub, sin_pi_sub]
+        exact ⟨hr,hk⟩
+      · rw [← sub_eq_add_neg, sub_sub, cos_pi_sub, sin_pi_sub, neg_neg]
+        exact hq
 
 theorem cover {E : Finset (Plane × Plane)} (hE : ∀ e ∈ E, dist e.1 e.2 = 1)
     (hn : ¬∃ c : Plane → Fin 6, ∀ e ∈ E, c e.1 ≠ c e.2) (θ u y : ℝ) :
@@ -155,7 +218,9 @@ theorem cover {E : Finset (Plane × Plane)} (hE : ∀ e ∈ E, dist e.1 e.2 = 1)
     fun h => hn (colour_of_usable hE W.width W.width' h)
   push Not at hf
   obtain ⟨p, hp, hn'⟩ := hf
-  obtain ⟨φ, hφ, hg⟩ := W.forcing (not_exists.mpr hn')
+  rcases W.forcing (not_exists.mpr hn') with (hp' | hp') | ⟨φ, hφ, hg⟩
+  · exact ⟨p,hp,Or.inl (Or.inr hp')⟩
+  · exact ⟨p,hp,Or.inr (Or.inr hp')⟩
   obtain ⟨q, hq, hd, hqφ, he⟩ : ∃ q ∈ endpoints E, dist p q = 1 ∧
       bearing q p ∈ star E q ∧ φ = bearing p q := by
     rcases Finset.mem_union.mp hφ with h | h
@@ -167,10 +232,17 @@ theorem cover {E : Finset (Plane × Plane)} (hE : ∀ e ∈ E, dist e.1 e.2 = 1)
       exact ⟨_, (endpoints_of_mem hE').1, (dist_comm _ _).trans (hE _ hE'),
         (star_of_mem hE').1, he.symm⟩
   rw [he] at hg
-  refine ⟨q, hq, _, hqφ, ?_⟩
+  refine ⟨q, hq, ?_⟩
   obtain ⟨hx, hy⟩ := move_unit hd θ u y
   obtain ⟨hx', hy'⟩ := move_unit ((dist_comm q p).trans hd) θ u y
-  unfold incoming
+  suffices W.bearingHit (u + horizontal q θ) (y + vertical q θ) (θ + bearing q p) ∨
+      W.bearingHit (-(u + horizontal q θ)) (y + vertical q θ) (π - (θ + bearing q p)) by
+    rcases this with h | h
+    · exact Or.inl (Or.inl ⟨_,hqφ,h⟩)
+    · refine Or.inr (Or.inl ⟨-bearing q p,Finset.mem_image_of_mem _ hqφ,?_⟩)
+      rwa [← sub_eq_add_neg,sub_sub]
+  unfold bearingHit
+  rw [cos_pi_sub, sin_pi_sub, neg_neg, ← neg_add]
   rw [show u + horizontal q θ + cos (θ + bearing q p) = u + horizontal p θ by linarith,
       show y + vertical q θ + sin (θ + bearing q p) = y + vertical p θ by linarith,
       show cos (θ + bearing q p) = -cos (θ + bearing p q) by linarith,

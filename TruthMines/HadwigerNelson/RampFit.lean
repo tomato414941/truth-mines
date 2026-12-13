@@ -17,12 +17,13 @@ namespace TruthMines.HadwigerNelson
 
 structure Inside (q : Ramp) (F : Forecast) (w t r : ℝ) : Prop where
   below : r < run t
-  margin : q.margin ≤ run (3/4-t) - (w-r)
-  slope : q.rate * run (w-r) ≤ 1
+  margin : 5 * q.margin ≤ 3 * (run (3/4-t) - (w-r))
+  slope : q.rate * run (w-r) ≤ 5/3
   head : run t - r ≤ F.head * t
   rise : 1 ≤ F.rise * t
 
 structure Outside (q : Ramp) (F : Forecast) (w t r : ℝ) : Prop where
+  middle : t ≤ 3/8
   beyond : run (3/4-t) < w-r
   limit : w-r + q.margin ≤ run (t-1/4)
   margin : run t + q.margin ≤ r
@@ -42,7 +43,7 @@ variable {q p : Ramp} {F : Forecast} {w t r u : ℝ} {wide : Bool}
 
 theorem inside_estimate (hq : q.Valid) (h : Fits false q F w t r)
     (hu : 0 ≤ u) (hu' : u < q.margin) :
-    Narrow w t (r-u) ∧ q.width u ≤ -span (3/4-t) (w-(r-u)) ∧
+    Narrow w t (r-u) ∧ q.width u ≤ -span (3/4-t) (threshold w r (r-u)) ∧
       otherArc false w t (r-u) ≤ F.upper u := by
   have hc : Inside q F w t r := h.shape
   have ht := h.low
@@ -52,14 +53,19 @@ theorem inside_estimate (hq : q.Valid) (h : Fits false q F w t r)
   have hl : 867/1000 ≤ r-u := by linarith [h.left]
   have hr : 867/1000 ≤ w-(r-u) := by linarith [h.right]
   refine ⟨⟨ht, ht', hl, hr, hx, hy⟩, ?_, ?_⟩
-  · have hs := (run_slope (by linarith : 0 ≤ w-(r-u)) hy.le (run_le_one _)).2
+  · let c := threshold w r (r-u)
+    have h₀ : 0 ≤ w-r := by linarith [h.right]
+    have h₁ : w-r ≤ c := by unfold c threshold; linarith
+    have h₂ : c < run (3/4-t) := by unfold c threshold; linarith [hc.margin]
+    have hs := (run_slope (h₀.trans h₁) h₂.le (run_le_one _)).2
     rw [arccos_run (by linarith : 0 ≤ 3/4-t)] at hs
-    have hm := run_antitone (by linarith [h.right] : 0 ≤ w-r) (by linarith : w-r ≤ w-(r-u))
-    have hg := (mul_le_mul_of_nonneg_left hm hq.rate).trans hc.slope
-    have hp := ac_gt_as (by linarith : 0 ≤ 3/4-t) (by linarith) hy
+    have hg := (mul_le_mul_of_nonneg_left (run_antitone h₀ h₁) hq.rate).trans hc.slope
+    have hp := ac_gt_as (by linarith : 0 ≤ 3/4-t) (by linarith) h₂
+    have he : 5 * (q.margin - u) ≤ 3 * ((arccos c - arcsin (3/4-t)) * run c) := by
+      have hh : c = w-r + 5*u/3 := by unfold c threshold; ring
+      linarith [hc.margin]
     rw [Ramp.width_inside ⟨hu, hu'.le⟩, span, neg_sub]
-    linarith [mul_le_mul_of_nonneg_right (by linarith [hc.margin] :
-      q.margin - u ≤ (arccos (w-(r-u)) - arcsin (3/4-t)) * run (w-(r-u))) hq.rate,
+    linarith [mul_le_mul_of_nonneg_right he hq.rate,
       mul_le_mul_of_nonneg_left hg (sub_nonneg.mpr hp.le)]
   · have hs := (run_slope (by linarith : 0 ≤ r-u) hx.le (run_le_one _)).1
     rw [arccos_run (by linarith : 0 ≤ t), run_run (by linarith : 0 ≤ t) (by linarith)] at hs
@@ -104,7 +110,7 @@ theorem outside_estimate (hf : F.Valid) (h : Fits true q F w t r)
 
 /-- Which one of the two cases may use the savings at this height? -/
 def allowance (S : Finset ℝ) (wide : Bool) (w t r u : ℝ) : ℝ :=
-  if (wide = true ↔ run t < r) then saving S w t (r-u) else 0
+  if (wide = true ↔ run t < r) then saving S w t r (r-u) else 0
 
 def remaining (S : Finset ℝ) (wide : Bool) (p : Ramp) (w t r u : ℝ) : ℝ :=
   max (allowance S wide w t r u -
@@ -122,11 +128,12 @@ theorem Fits.clears (S : Finset ℝ) (hq : q.Valid) (hf : F.Valid) (h : Fits wid
   · obtain ⟨hn, hw, he⟩ := inside_estimate hq h hu hu'
     have hc : Inside q F w t r := h.shape
     simp only [allowance, Bool.false_eq_true, not_lt.mpr hc.below.le, iff_self, ite_true]
-    exact ⟨narrow_cleared S hn (hq.width_nonneg u) hw, he⟩
+    exact ⟨narrow_cleared S hn (by linarith) (hq.width_nonneg u) hw, he⟩
   · obtain ⟨hn, hw, he⟩ := outside_estimate hf h hu hu'
     have hb : run t < r := by linarith [hn.above]
     simp only [allowance, hb, iff_self, ite_true]
-    exact ⟨wide_cleared S hn (hq.width_nonneg u) hw, he⟩
+    have hc : Outside q F w t r := h.shape
+    exact ⟨wide_cleared S r hn hc.middle (hq.width_nonneg u) hw, he⟩
 
 
 def budget (S : Finset ℝ) (rev wide : Bool) (p : Ramp) (w : ℝ) (R : ℝ → ℝ) (t u : ℝ) : ℝ :=
@@ -183,7 +190,7 @@ def emptyRamp : Ramp := ⟨0, 0⟩
 theorem empty_valid : emptyRamp.Valid := ⟨le_rfl, depth_pos.le, le_rfl⟩
 
 def sideSaving (S : Finset ℝ) (rev : Bool) (w : ℝ) (R : ℝ → ℝ) (t u : ℝ) : ℝ :=
-  saving S w (sideCoord rev (3/4) t) (sideCoord rev w (R t) - u)
+  saving S w (sideCoord rev (3/4) t) (sideCoord rev w (R t)) (sideCoord rev w (R t) - u)
 
 theorem both_shapes (S : Finset ℝ) (rev : Bool) {R : ℝ → ℝ}
     (hr : ∀ t ∈ Icc (1/4:ℝ) (3/8), Cut w (R t))
@@ -197,7 +204,7 @@ theorem both_shapes (S : Finset ℝ) (rev : Bool) {R : ℝ → ℝ}
   have hj : 867/1000 ≤ w - (sideCoord rev w (R t) - u) := by
     unfold sideCoord
     split <;> linarith [hp.left, hp.right, hu.1]
-  have hs := saving_nonneg S hm.1 hm.2 hj
+  have hs := saving_nonneg S (sideCoord rev w (R t)) hm.1 hm.2 hj
   simp only [budget, remaining, Ramp.width_zero (p := emptyRamp) hu.1, cleared,
     intervalIntegral.integral_same, sub_zero, allowance, sideSaving]
   by_cases h : run (sideCoord rev (3/4) t) < sideCoord rev w (R t) <;>

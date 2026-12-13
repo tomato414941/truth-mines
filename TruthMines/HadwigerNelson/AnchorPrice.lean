@@ -45,51 +45,6 @@ theorem ii_fee (t a b : ℝ) : IntervalIntegrable (W.fee t) volume a b :=
 theorem ii_charge (a b : ℝ) : IntervalIntegrable W.charge volume a b :=
   ii_of_bound (W.measurable_charge measurable_id) (fun t => abs_interval (W.fee_bound t)) _ _
 
-theorem ii_bill (a b : ℝ) : IntervalIntegrable W.bill volume a b := by
-  have he := (W.ii_charge (3/4 - a) (3/4 - b)).comp_sub_left (3/4)
-  simp only [sub_sub_cancel] at he
-  exact (W.ii_charge a b).add he
-
-theorem charge_le {t : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
-    (hx : 867 / 1000 ≤ W.w - W.r t) :
-    W.charge t ≤ ∫ x in W.w - 1..W.r t, price W.w t x := by
-  obtain ⟨hl, hr⟩ := W.side t ⟨by linarith, ht'⟩
-  have hz : (∫ x in (0 : ℝ)..W.w - 1, W.fee t x) = 0 := by
-    refine Eq.trans ?_ (intervalIntegral.integral_zero (a := 0) (b := W.w - 1) (E := ℝ)
-      (μ := volume))
-    apply intervalIntegral.integral_congr_uIoo
-    rw [uIoo_of_le (by linarith [W.width] : 0 ≤ W.w - 1)]
-    intro x h
-    simp [fee, sweep, guard, not_le.mpr h.2]
-  have hz' : (∫ x in W.r t..W.w, W.fee t x) = 0 := by
-    rw [← intervalIntegral.integral_zero (a := W.r t) (b := W.w) (E := ℝ)]
-    apply intervalIntegral.integral_congr_uIoo
-    rw [uIoo_of_le (by linarith [W.width] : W.r t ≤ W.w)]
-    intro x h
-    simp [fee, sweep, guard, not_le.mpr h.1]
-  unfold charge
-  rw [← intervalIntegral.integral_add_adjacent_intervals (W.ii_fee t 0 (W.w - 1))
-    (W.ii_fee t _ _), ← intervalIntegral.integral_add_adjacent_intervals
-    (W.ii_fee t (W.w - 1) (W.r t)) (W.ii_fee t _ _), hz, hz', zero_add, add_zero]
-  apply intervalIntegral.integral_mono_on hl (W.ii_fee t _ _) ((continuous_price _ _).intervalIntegrable _ _)
-  intro x h
-  have hh : W.fee t x = sweep (blocked {0} W.w t x) := by
-    unfold fee
-    congr 1
-    ext θ
-    simp [blocked, guard, h.1, h.2]
-  rw [hh]
-  simpa using blocked_le (S := {0}) ht ht' (by linarith [h.2] : 867 / 1000 ≤ W.w - x)
-
-theorem bill_le {t : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 3 / 8) :
-    W.bill t ≤ baseline W.w t (W.r t) := by
-  have h := W.cut t ⟨ht, ht'⟩
-  have he := W.other ht (by linarith : t ≤ 1 / 2)
-  have hz := W.charge_le (by linarith : 1 / 4 ≤ 3 / 4 - t) (by linarith)
-    (by rw [he, sub_sub_cancel]; exact h.left)
-  rw [he] at hz
-  exact (add_le_add (W.charge_le ht (by linarith) h.right) hz).trans (integral_prices ht ht' h)
-
 theorem fee_mirror {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 2)) (x : ℝ) :
     W.fee (1 / 2 - t) x = W.fee t x := by
   have hp : Periodic (fun θ => W.guard (1 / 2 - t) x (cos θ) (sin θ)) turn := by
@@ -97,7 +52,7 @@ theorem fee_mirror {t : ℝ} (ht : t ∈ Icc (0 : ℝ) (1 / 2)) (x : ℝ) :
     simp only [turn, cos_add_two_pi, sin_add_two_pi]
   unfold fee
   rw [← sweep_neg hp]
-  simp only [cos_neg, sin_neg, guard, W.even t ht, risk_reflect]
+  simp only [cos_neg, sin_neg, guard, W.even t ht, risk_reflect, transfer_mirror]
 
 theorem charge_fold : (∫ t in (0 : ℝ)..1 / 2, W.charge t) = 2 * W.principal := by
   have he := intervalIntegral.integral_comp_sub_left (a := 0) (b := 1 / 4) W.charge (1 / 2)

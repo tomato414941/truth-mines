@@ -77,16 +77,6 @@ theorem locked_periodic (S : Finset ℝ) (w t x : ℝ) : Periodic (locked S w t 
   unfold locked
   rw [blocked_periodic S w t x θ, add_sub_right_comm, blocked_periodic S w _ _ (θ - π)]
 
-theorem sweep_locked_symm (S : Finset ℝ) (w t x : ℝ) :
-    sweep (locked S w (3 / 4 - t) (w - x)) = sweep (locked S w t x) := by
-  rw [← sweep_shift (locked_periodic S w (3 / 4 - t) (w - x)) (-π)]
-  apply congrArg sweep
-  funext θ
-  unfold locked
-  have h := blocked_periodic S w t x (θ - π - π)
-  rw [show θ - π - π + turn = θ by unfold turn; ring] at h
-  rw [← sub_eq_add_neg, sub_sub_cancel, sub_sub_cancel, ← h, and_comm]
-
 /-- Horizontal component of a unit vector with given vertical component. -/
 def run (t : ℝ) : ℝ := √(1 - t ^ 2)
 
@@ -108,7 +98,7 @@ theorem arccos_run {t : ℝ} (ht : 0 ≤ t) : arccos (run t) = arcsin t := by
   rw [run, ← cos_arcsin]
   exact arccos_cos (arcsin_nonneg.mpr ht) ((arcsin_le_pi_div_two _).trans (by linarith [pi_pos]))
 
-private theorem acute {θ : ℝ} (hx : 0 ≤ cos θ) (hy : 0 ≤ sin θ) :
+theorem acute {θ : ℝ} (hx : 0 ≤ cos θ) (hy : 0 ≤ sin θ) :
     ∃ k : ℤ, θ + k * turn = arccos (cos θ) ∧ θ + k * turn = arcsin (sin θ) := by
   have hc : cos (arcsin (sin θ)) = cos θ := by
     rw [cos_arcsin, ← cos_sq', Real.sqrt_sq hx]
@@ -192,12 +182,6 @@ def price (w t x : ℝ) : ℝ :=
   unfold price span
   fun_prop
 
-/-- Time occupied by the joint obstruction at fixed local coordinates. -/
-def cost (S : Finset ℝ) (w t x : ℝ) : ℝ := sweep (locked S w t x)
-
-theorem cost_symm (S : Finset ℝ) (w t x : ℝ) :
-    cost S w (3 / 4 - t) (w - x) = cost S w t x := sweep_locked_symm S w t x
-
 theorem blocked_three {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
     (hx : 867 / 1000 ≤ w - x) :
     sweep (blocked S w t x) ≤ sweep (Hit S (π + arccos x) (π + arcsin t)) +
@@ -222,15 +206,6 @@ theorem blocked_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t �
   · rw [neg_sub]
     exact sweep_hit_le ..
 
-theorem cost_blocked (S : Finset ℝ) (w t x : ℝ) :
-    cost S w t x ≤ sweep (blocked S w t x) :=
-  sweep_mono (locked_meas S w t x) (by fun_prop) (fun _ h => h.1)
-
-theorem cost_le {S : Finset ℝ} {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
-    (hx : 867 / 1000 ≤ w - x) :
-    cost S w t x ≤ S.card * price w t x := by
-  exact (cost_blocked S w t x).trans (blocked_le ht ht' hx)
-
 /-- Both same-column arcs disappear before their circular thresholds. -/
 theorem locked_short {S : Finset ℝ} {w t x θ : ℝ}
     (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
@@ -244,13 +219,6 @@ theorem locked_short {S : Finset ℝ} {w t x θ : ℝ}
   rw [sub_sub_cancel, sub_sub_cancel, sub_eq_add_neg θ, hit_translate, sub_neg_eq_add,
     sub_neg_eq_add, add_comm _ π, add_comm _ π] at h₂
   exact h₂
-
-/-- The gap between the single-choice estimate and the joint obstruction. -/
-def saving (S : Finset ℝ) (w t x : ℝ) : ℝ := S.card * price w t x - cost S w t x
-
-theorem saving_nonneg (S : Finset ℝ) {w t x : ℝ} (ht : 1 / 4 ≤ t) (ht' : t ≤ 1 / 2)
-    (hx : 867 / 1000 ≤ w - x) : 0 ≤ saving S w t x :=
-  sub_nonneg.mpr (cost_le ht ht' hx)
 
 /-- In this range each choice has only one possible arc. -/
 structure Narrow (w t x : ℝ) : Prop where

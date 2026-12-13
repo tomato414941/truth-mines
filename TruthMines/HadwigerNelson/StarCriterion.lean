@@ -91,9 +91,6 @@ theorem total_directions (E : Finset (Plane × Plane)) :
   rw [Finset.sum_add_distrib, h Prod.fst (fun _ he => (endpoints_of_mem he).1),
     h Prod.snd (fun _ he => (endpoints_of_mem he).2), two_mul]
 
-def marked (E : Finset (Plane × Plane)) (w : ℝ) (p : Plane) (θ u y : ℝ) : Prop :=
-  fault (star E p) w (u + horizontal p θ) (y + vertical p θ) θ
-
 theorem colour_of_usable {E : Finset (Plane × Plane)}
     (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w θ u y : ℝ}
     (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20)
@@ -114,23 +111,5 @@ theorem colour_of_usable {E : Finset (Plane × Plane)}
   obtain ⟨hx, hy⟩ := move_unit (hE e he) θ u y
   obtain ⟨hx', hy'⟩ := move_unit ((dist_comm e.2 e.1).trans (hE e he)) θ u y
   exact encode.injective.ne (choices_differ hw hw' (hb e.1 hp) (hb e.2 hq) hf hx hy hg hx' hy')
-
-theorem colour_of_unmarked {E : Finset (Plane × Plane)}
-    (hE : ∀ e ∈ E, dist e.1 e.2 = 1) {w θ u y : ℝ}
-    (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20) (h : ∀ p ∈ endpoints E, ¬marked E w p θ u y) :
-    ∃ c : Plane → Fin 6, ∀ e ∈ E, c e.1 ≠ c e.2 := by
-  exact colour_of_usable hE hw hw' (θ := θ) (u := u) (y := y)
-    (fun p hp => exists_usable (by linarith) (h p hp))
-
-theorem marked_mass (E : Finset (Plane × Plane)) {w : ℝ}
-    (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20) (p : Plane) :
-    mass w (fun θ u y => flag (marked E w p θ u y)) =
-    2 * sector (reflected (star E p)) w + 2 * sector (star E p) w :=
-  placement_mass _ (by linarith) (by linarith) (horizontal p) (vertical p)
-
-theorem marked_meas (E : Finset (Plane × Plane)) (w : ℝ) (p : Plane) :
-    Measurable fun z : ℝ × ℝ × ℝ => marked E w p z.1 z.2.1 z.2.2 := by
-  unfold marked horizontal vertical
-  fun_prop
 
 end TruthMines.HadwigerNelson

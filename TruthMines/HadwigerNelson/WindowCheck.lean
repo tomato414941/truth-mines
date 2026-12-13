@@ -29,7 +29,6 @@ def b (p : Span) (z : Mesh) := z.level p.right
 
 def inside (p : Span) (z : Mesh) (Z : Zone) : Bool :=
   match Z with
-  | .low => decide (200000000000 ≤ p.a z ∧ p.b z ≤ 350000000000)
   | .high => decide (400000000000 ≤ p.a z ∧ p.b z < half)
   | .across => decide (280000000000 ≤ p.a z ∧ p.b z ≤ 475000000000)
 
@@ -44,12 +43,22 @@ def slope (p : Span) (z : Mesh) (Z : Zone) :=
 def length (p : Span) (z : Mesh) (Z : Zone) :=
   quotient (p.b z - p.a z) (chordHi (p.base z Z))
 
+def share (Z : Zone) := if Z = .across then 400000000000 else scale
+
+theorem share_pos (Z : Zone) : 0 < val (share Z) := by
+  apply val_pos
+  cases Z <;> decide
+
+theorem share_le (Z : Zone) : val (share Z) ≤ 1 := by
+  cases Z <;> norm_num [share, val, scale]
+
 def weight (p : Span) (z : Mesh) (Z : Zone) :=
   let m := p.margin z Z
-  quotient (down m m) (2 * p.slope z Z)
+  down (share Z) (quotient (down m m) (2 * p.slope z Z))
 
 def window (p : Span) (z : Mesh) (Z : Zone) : Window :=
-  ⟨val (p.a z), val (p.b z), val (p.margin z Z), val (p.slope z Z), val (p.length z Z)⟩
+  ⟨val (p.a z), val (p.b z), val (share Z) * val (p.margin z Z),
+    val (share Z) * val (p.slope z Z), val (p.length z Z)⟩
 
 def check (p : Span) (z : Mesh) (Z : Zone) : Bool :=
   p.inside z Z && decide (z.n ≤ p.left ∧ p.left < p.right ∧ p.right ≤ 4 * z.n ∧
@@ -62,9 +71,6 @@ variable {z : Mesh} {Z : Zone} {p : Span}
 theorem inside_range (h : p.inside z Z = true) {t : ℝ} (ht : t ∈ Icc (val (p.a z)) (val (p.b z))) :
     Z.range t := by
   cases Z
-  · obtain ⟨hl, hh⟩ := of_decide_eq_true h
-    exact ⟨le_trans (by norm_num [val, scale] : (1/5 : ℝ) ≤ val 200000000000)
-      ((val_mono hl).trans ht.1), (ht.2.trans (val_mono hh)).trans (by norm_num [val, scale])⟩
   · obtain ⟨hl, hh⟩ := of_decide_eq_true h
     exact ⟨le_trans (by norm_num [val, scale] : (2/5 : ℝ) ≤ val 400000000000)
       ((val_mono hl).trans ht.1), (ht.2.trans_lt (val_strict hh)).trans_eq val_half⟩
@@ -93,32 +99,36 @@ theorem good (hz : z.Valid) (hs : z.gentle z.n = true) (h : p.check z Z = true) 
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨hi, ha, hab, hb, hr, hc, hm, hx, hv⟩ := h
   have ho : p.a z ≤ p.b z := Nat.mul_le_mul_right _ hab.le
-  refine ⟨⟨val_mono ho, val_nonneg _, val_pos (slope_pos ..), ?_,
-    fun _ ht => inside_range hi ht, ?_⟩, val_nonneg _, (val_mono hx).trans_eq val_reach, ?_⟩
+  refine ⟨⟨val_mono ho, val_nonneg _, mul_pos (share_pos _) (val_pos (slope_pos ..)), ?_,
+    fun _ ht => inside_range hi ht, ?_⟩,
+    mul_nonneg (share_pos _).le (val_nonneg _), ?_, ?_⟩
   · have hh := (run_antitone (val_nonneg _) (base_le (Z := Z) hr)).trans (chord_hi _)
     exact (mul_le_mul_of_nonneg_left hh (val_nonneg (p.length z Z))).trans
       ((val_quotient _ _).trans_eq (val_sub ho))
   · intro t ht x v hx₀ hv₀ htri
-    change x + val (p.slope z Z) * v ≤ val (p.margin z Z) at htri
+    change x + val (share Z) * val (p.slope z Z) * v ≤ val (share Z) * val (p.margin z Z) at htri
     have hh := inside_range hi ht
     split
     next h =>
       subst Z
       have hd := hz.minimum_le ha hb hab hm ht
       change val (p.margin z .across) ≤ run t - hz.wave.r t at hd
-      rw [slope, ite_eq_left rfl] at htri
+      rw [slope, ite_eq_left rfl, show val (share .across) = 2/5 by norm_num [val, share, scale]] at htri
       have htg := hz.shift hs (by linarith [hh.1, hv₀.2] : 1/4 ≤ t - v)
         (by linarith [hv₀.1] : t - v ≤ t) (by linarith [hh.2])
       linarith
     next h =>
+      rw [share, ite_eq_right h, val_scale, one_mul, one_mul] at htri
       refine hz.forward h ha hb hab hm ht hh hx₀ hv₀ (val_pos (slope_pos ..)) htri ?_
       rw [slope, ite_eq_right h]
       exact val_ceiling _ (hc.resolve_left h)
+  · exact (mul_le_of_le_one_left (val_nonneg _) (share_le _)).trans ((val_mono hx).trans_eq val_reach)
   · have hh := val_mono hv
     rw [val_mul] at hh
     push_cast at hh
-    change val (p.margin z Z) ≤ val (p.slope z Z) / 40
-    linarith
+    change val (share Z) * val (p.margin z Z) ≤ val (share Z) * val (p.slope z Z) / 40
+    rw [mul_div_assoc]
+    exact mul_le_mul_of_nonneg_left (by linarith) (share_pos _).le
 
 theorem weight_le (p : Span) (z : Mesh) (Z : Zone) :
     val (p.weight z Z) ≤ (p.window z Z).area := by
@@ -126,8 +136,14 @@ theorem weight_le (p : Span) (z : Mesh) (Z : Zone) :
     (show 0 < 2 * p.slope z Z from Nat.mul_pos (by decide) (p.slope_pos _ _))
   rw [val_mul] at he
   push_cast at he
-  exact he.trans (div_le_div_of_nonneg_right ((val_down _ _).trans_eq (sq _).symm)
+  have hh := he.trans (div_le_div_of_nonneg_right ((val_down _ _).trans_eq (sq _).symm)
     (mul_nonneg (by norm_num) (val_nonneg _)))
+  refine (val_down _ _).trans ((mul_le_mul_of_nonneg_left hh (share_pos Z).le).trans_eq ?_)
+  unfold Window.area window
+  have hs := share_pos Z
+  have hp := val_pos (p.slope_pos z Z)
+  dsimp only
+  field_simp
 
 end Span
 end TruthMines.HadwigerNelson.Grid

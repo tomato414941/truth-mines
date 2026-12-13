@@ -55,18 +55,6 @@ theorem value_linear (f g : ℝ → ℝ) (c : ℝ) (us : List ArcWeight) :
   | nil => simp
   | cons w us ih => rw [value_cons, value_cons, value_cons, ih]; ring
 
-def scaled (a : ℕ) (us : List ArcWeight) :=
-  us.map (fun w => ⟨w.angle, down a w.weight⟩ : ArcWeight → ArcWeight)
-
-theorem value_scaled (S : Finset ℝ) (a : ℕ) (us : List ArcWeight) :
-    value (overlap S) (scaled a us) ≤ val a * value (overlap S) us := by
-  induction us with
-  | nil => simp [scaled]
-  | cons w us ih =>
-    simp only [scaled, List.map_cons, value_cons, mul_add, ← mul_assoc] at ih ⊢
-    exact add_le_add
-      (mul_le_mul_of_nonneg_right (val_down _ _) (overlap_nonneg _ (val_nonneg _))) ih
-
 def charge (a : ℕ) : List ArcWeight → ℕ
   | [] => 0
   | w :: ws => w.weight * (w.angle - a) + charge a ws

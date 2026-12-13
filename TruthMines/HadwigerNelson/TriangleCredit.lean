@@ -202,15 +202,15 @@ theorem ii_lines (S : Finset ℝ) :
   apply measurable_interval
   fun_prop
 
-variable {A B C : List Window}
+variable {B C : List Window}
 
-/-- At fixed horizontal coordinate, use all three disjoint angular regions. -/
-theorem vertical_le (S : Finset ℝ) (ha : Chain W .low 0 A) (hb : Chain W .high 0 B)
+/-- At fixed horizontal coordinate, use both disjoint angular regions. -/
+theorem vertical_le (S : Finset ℝ) (hb : Chain W .high 0 B)
     (hc : Chain W .across 0 C) {x : ℝ} (hx : 0 ≤ x) :
-    2 * (line S 0 A x + line S 0 B x + line S 0 C x) ≤
+    2 * (line S 0 B x + line S 0 C x) ≤
       ∫ v in (0 : ℝ)..1 / 2, W.discount S x v := by
   have he (rev : Bool) :
-      line S 0 A x + line S 0 B x + line S 0 C x ≤
+      line S 0 B x + line S 0 C x ≤
         ∫ v in (0 : ℝ)..1 / 4, W.discount S x (if rev then 1 / 2 - v else v) := by
     have hi : IntervalIntegrable (fun v => W.discount S x (if rev then 1/2 - v else v))
         volume 0 (1/4) := by
@@ -218,13 +218,12 @@ theorem vertical_le (S : Finset ℝ) (ha : Chain W .low 0 A) (hb : Chain W .high
       · exact W.ii_discount _ _ _ _
       · exact ii_of_bound (f := fun v => W.discount S x (1/2 - v)) (by fun_prop)
           (fun _ => W.abs_discount _ _ _) _ _
-    have hj := (ii_reward S 0 A x 0 (1/4)).add (ii_reward S 0 B x 0 (1/4))
-    rw [← ha.vertical S hx, ← hb.vertical S hx, ← hc.vertical S hx,
-      ← intervalIntegral.integral_add (ii_reward _ _ _ _ _ _) (ii_reward _ _ _ _ _ _),
+    have hj := ii_reward S 0 B x 0 (1/4)
+    rw [← hb.vertical S hx, ← hc.vertical S hx,
       ← intervalIntegral.integral_add hj (ii_reward _ _ _ _ _ _)]
     refine intervalIntegral.integral_mono_on (by norm_num) (hj.add (ii_reward _ _ _ _ _ _)) hi ?_
     intro v hv
-    exact (add_le_add (add_le_add (ha.start S rev hx hv.1) (hb.start S rev hx hv.1))
+    exact (add_le_add (hb.start S rev hx hv.1)
       (hc.start S rev hx hv.1)).trans (zone_total W S rev x v)
   have hr := he true
   simp only [ite_true] at hr
@@ -235,16 +234,16 @@ theorem vertical_le (S : Finset ℝ) (ha : Chain W .low 0 A) (hb : Chain W .high
 
 /-- Count a registration only once at an anchor, however many incident
 segments would have registered there. -/
-theorem anchor_le (S : Finset ℝ) (ha : Chain W .low 0 A) (hb : Chain W .high 0 B)
+theorem anchor_le (S : Finset ℝ) (hb : Chain W .high 0 B)
     (hc : Chain W .across 0 C) :
     W.anchor S ≤ 2 * (S.card * W.principal -
-      (revenue S 0 A + revenue S 0 B + revenue S 0 C)) := by
+      (revenue S 0 B + revenue S 0 C)) := by
   have hi (ps : List Window) := (continuous_line S 0 ps).intervalIntegrable (μ := volume) 0 W.w
   have hm := intervalIntegral.integral_mono_on W.pos.le
-    ((((hi A).add (hi B)).add (hi C)).const_mul 2) (W.ii_lines S)
-    (fun x hx => W.vertical_le S ha hb hc hx.1)
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add ((hi A).add (hi B)) (hi C),
-    intervalIntegral.integral_add (hi A) (hi B), ha.horizontal, hb.horizontal, hc.horizontal] at hm
+    (((hi B).add (hi C)).const_mul 2) (W.ii_lines S)
+    (fun x hx => W.vertical_le S hb hc hx.1)
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add (hi B) (hi C),
+    hb.horizontal, hc.horizontal] at hm
   change _ ≤ box W.w (W.discount S) at hm
   rw [W.discount_eq] at hm
   linarith

@@ -160,44 +160,38 @@ theorem affine_bound (h : p.Slab w) (hu : u ∈ Icc (0 : ℝ) 1) :
   ring
 
 /-- Slack in the affine estimate, before integrating over the height. -/
-def slack (p : Profile) (w : ℕ) (S : Finset ℝ) (u : ℝ) : ℝ :=
-  S.card * mix (val (p.initial w)) (val (p.finalCost w)) u - row S (val w) (p.t u)
+def slack (p : Profile) (w : ℕ) (W : Wave) (S : Finset ℝ) (u : ℝ) : ℝ :=
+  S.card * mix (val (p.initial w)) (val (p.finalCost w)) u - W.row S (p.t u)
 
-def reserve (p : Profile) (w : ℕ) (S : Finset ℝ) : ℝ :=
-  ∫ u in (0 : ℝ)..1, p.slack w S u
+def reserve (p : Profile) (w : ℕ) (W : Wave) (S : Finset ℝ) : ℝ :=
+  ∫ u in (0 : ℝ)..1, p.slack w W S u
 
-theorem slack_ge (S : Finset ℝ) (h : p.Slab w) (hu : u ∈ Icc (0 : ℝ) 1) :
+theorem slack_ge (W : Wave) (S : Finset ℝ) (h : p.Slab w) (hu : u ∈ Icc (0 : ℝ) 1)
+    (hw : W.w = val w) (hr : W.r (p.t u) = p.r u) :
     saved S (val w) (p.t u) (p.r u) +
-    saved S (val w) (3 / 4 - p.t u) (val w - p.r u) ≤ p.slack w S u := by
-  obtain ⟨hl, hr⟩ := h.t_range hu
-  have hf := (row_estimate S hl hr (h.cut hu)).trans (mul_le_mul_of_nonneg_left
+    saved S (val w) (3 / 4 - p.t u) (val w - p.r u) ≤ p.slack w W S u := by
+  obtain ⟨hl, hh⟩ := h.t_range hu
+  have hs := row_estimate W S hl hh
+  rw [hr,hw] at hs
+  have hf := hs.trans (mul_le_mul_of_nonneg_left
     (affine_bound h hu) (Nat.cast_nonneg (α := ℝ) S.card))
   unfold slack
   linarith
 
-theorem ii_row_t (S : Finset ℝ) (p : Profile) (w : ℕ) :
-    IntervalIntegrable (fun u => row S (val w) (p.t u)) volume 0 1 := by
-  unfold row
-  refine ii_of_bound ?_ (fun _ => abs_interval (abs_cost S _ _)) _ _
-  apply measurable_interval
-  unfold t
-  exact measurable_cost S measurable_const
-    ((continuous_mix continuous_const continuous_const continuous_fst).measurable) measurable_snd
+theorem ii_slack (W : Wave) (S : Finset ℝ) (p : Profile) (w : ℕ) :
+    IntervalIntegrable (p.slack w W S) volume 0 1 :=
+  (Continuous.intervalIntegrable (by fun_prop) _ _).sub (W.ii_row S (f := p.t) (by unfold t; fun_prop) _ _)
 
-theorem ii_slack (S : Finset ℝ) (p : Profile) (w : ℕ) :
-    IntervalIntegrable (p.slack w S) volume 0 1 :=
-  (Continuous.intervalIntegrable (by fun_prop) _ _).sub (ii_row_t S p w)
-
-theorem reserve_eq (S : Finset ℝ) (p : Profile) (w : ℕ) :
-    p.reserve w S = S.card * (val (p.total w) / 2) -
-      ∫ u in (0 : ℝ)..1, row S (val w) (p.t u) := by
+theorem reserve_eq (W : Wave) (S : Finset ℝ) (p : Profile) (w : ℕ) :
+    p.reserve w W S = S.card * (val (p.total w) / 2) -
+      ∫ u in (0 : ℝ)..1, W.row S (p.t u) := by
   unfold reserve slack
   rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
-    (ii_row_t S p w), intervalIntegral.integral_const_mul, integral_mix, total, val_add]
+    (W.ii_row S (f := p.t) (by unfold t; fun_prop) _ _), intervalIntegral.integral_const_mul, integral_mix, total, val_add]
 
-theorem area_eq (S : Finset ℝ) (p : Profile) (w : ℕ) :
-    (∫ y in val p.a..val p.b, row S (val w) y) = (val p.b - val p.a) *
-      (S.card * (val (p.total w) / 2) - p.reserve w S) := by
+theorem area_eq (W : Wave) (S : Finset ℝ) (p : Profile) (w : ℕ) :
+    (∫ y in val p.a..val p.b, W.row S y) = (val p.b - val p.a) *
+      (S.card * (val (p.total w) / 2) - p.reserve w W S) := by
   rw [reserve_eq, sub_sub_cancel]
   exact integral_mix_mul _ _ _
 

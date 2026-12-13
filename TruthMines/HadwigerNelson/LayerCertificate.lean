@@ -236,20 +236,19 @@ def totals (s : Sweep) (z : Mesh) (C G : ℕ) : Bool :=
   let x := s.tally z
   z.check && decide (z.total z.n ≤ C ∧ G ≤ x.gain)
 
-theorem sound {s : Sweep} {C G : ℕ} (hc : s.totals z C G = true)
+theorem sound {s : Sweep} {C G : ℕ} (hv : z.Valid) (hc : s.totals z C G = true)
     (ho : (Layer.tally z false true .empty s.left.outside).good = true)
     (hi : (Layer.tally z false false .empty s.left.inside).good = true)
     (hr : (Layer.tally z true true .empty s.right.outside).good = true)
     (hs : (Layer.tally z true false .empty s.right.inside).good = true)
     (S : Finset ℝ) :
-    sector S (val z.w) ≤
+    hv.wave.sector S ≤
       S.card * (val z.step * val C / 2 - val G) + ArcWeight.value (overlap S) (s.tally z).debt -
       ArcWeight.value (overlap S) (s.tally z).credit := by
   simp only [totals, Bool.and_eq_true, decide_eq_true_eq] at hc
-  obtain ⟨hz, hc, hg⟩ := hc
+  obtain ⟨_, hc, hg⟩ := hc
   have hh : (s.tally z).good = true := by
     simp only [tally, Tally.add, Side.tally, ho, hi, hr, hs, Bool.and_true]
-  have hv := Mesh.of_check hz
   obtain ⟨ha, hb⟩ := Tally.good_add hh
   have he := Mesh.sector_with hv (Side.sound S hv ha) (Side.sound S hv hb)
   rw [← Tally.amount_add] at he

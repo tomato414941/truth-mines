@@ -77,51 +77,6 @@ theorem height_right (w X Y : ℝ) :
     push_cast
     ring
 
-theorem exists_usable {S : Finset ℝ} {w X Y θ : ℝ} (hw : w ≤ 2) (h : ¬fault S w X Y θ) :
-    ∃ b, usable S w X Y θ b := by
-  let x := localCoord w X
-  let t := localHeight w X Y
-  by_cases hx : w - 1 ≤ x
-  · by_cases hx' : x ≤ 1
-    · by_contra! hnone
-      have ha := hnone false
-      have hb := hnone true
-      unfold usable at ha hb
-      rw [height_left] at ha
-      rw [height_right] at hb
-      simp only [depth, face, Bool.false_eq_true, ite_false, ite_true] at ha hb
-      have ha' : ¬ ∀ φ ∈ S, ¬Risk w t x (cos (θ + φ)) (sin (θ + φ)) :=
-        fun g => ha ⟨hx', fun _ => g⟩
-      have hb' : ¬ ∀ φ ∈ S, ¬Risk w (if 1 / 4 ≤ t then t - 1 / 4 else t + 1 / 4)
-          (w - x) (-cos (θ + φ)) (sin (θ + φ)) :=
-        fun g => hb ⟨by change w - x ≤ 1; linarith, fun _ => g⟩
-      push Not at ha' hb'
-      obtain ⟨φ, hφ, hA⟩ := ha'
-      obtain ⟨ψ, hψ, hB⟩ := hb'
-      apply h
-      refine ⟨⟨hx, hx'⟩, ?_⟩
-      by_cases ht : 1 / 4 ≤ t
-      · rw [ite_eq_left ht] at hB ⊢
-        refine ⟨⟨φ, hφ, hA⟩, ψ, hψ, ?_⟩
-        rw [sub_add_eq_add_sub, cos_sub_pi, sin_sub_pi]
-        change Risk w (3 / 4 - t) (w - x) _ _
-        rwa [show 3 / 4 - t = 1 / 2 - (t - 1 / 4) by ring, risk_reflect]
-      · rw [ite_eq_right ht] at hB ⊢
-        constructor
-        · refine ⟨-φ, Finset.mem_image_of_mem _ hφ, ?_⟩
-          rw [← neg_add, cos_neg, sin_neg, risk_reflect]
-          exact hA
-        · refine ⟨-ψ, Finset.mem_image_of_mem _ hψ, ?_⟩
-          rw [sub_add_eq_add_sub, cos_sub_pi, sin_sub_pi, ← neg_add, cos_neg, sin_neg, neg_neg]
-          change Risk w (3 / 4 - (1 / 2 - t)) (w - x) _ _
-          rwa [show 3 / 4 - (1 / 2 - t) = t + 1 / 4 by ring]
-    · exact ⟨true, by
-        change w - x ≤ 1 ∧ (w - 1 ≤ w - x → _)
-        exact ⟨by linarith, by intro h'; linarith⟩⟩
-  · exact ⟨false, by
-      change x ≤ 1 ∧ (w - 1 ≤ x → _)
-      exact ⟨by linarith, by intro h'; linarith⟩⟩
-
 private theorem collision {w t t' x x' dx dy : ℝ} (k n : ℤ)
     (hw : 9 / 5 ≤ w) (hw' : w ≤ 37 / 20) (hx : x ≤ 1) (hx' : 0 ≤ x') (hxx' : x' ≤ x)
     (ht : t ∈ Ico (0 : ℝ) (1 / 2)) (ht' : t' ∈ Ico (0 : ℝ) (1 / 2))
