@@ -23,9 +23,9 @@ alternating multi-band phase structure governed by the skew transition threshold
    `[b * (n - 1), min (b * (n + 1)) ((b + 1) * (n - 2) - 1)]`, we have `q < q_0(n)` and yet
    `S_n(q) = B_n(q)` holds (including `q = n - 1, n, n + 1` at `b = 1`, proving sharpness of the
    initial exceptional band `[2, n - 2]`).
-4. **Two-Sided Quadratic Density Bounds (`card_exceptionalAlphabets_bounds`)**:
-   both the exceptional set `ℰ_n = {q ≥ 2 : S_n(q) > B_n(q)}` and the sub-threshold
-   Blackburn-optimal set `[2, q_0(n) - 1] \ ℰ_n` have positive quadratic cardinality `Θ(n^2)`.
+4. **Two-Sided Quadratic Cardinality Bounds (`card_exceptionalAlphabets_bounds`)**:
+   the exceptional set `ℰ_n = {q ≥ 2 : S_n(q) > B_n(q)}` satisfies explicit lower and upper
+   inequalities of quadratic order: `n^2 / 8 + O(n) ≤ |ℰ_n| ≤ 7 n^2 / 24 + O(n)`.
 -/
 
 namespace TruthMines.NonOverlappingCodes
@@ -228,8 +228,6 @@ theorem maxNonOverlappingCard_gt_blackburnBound_of_le_sub_two {q n : ℕ}
     have hnaZ : (a : ℤ) + 3 ≤ (n : ℤ) := by exact_mod_cast hna
     have hdecomp : (a : ℤ) * ((n : ℤ) - 2 - (a : ℤ)) - ((n : ℤ) - 3) =
         ((a : ℤ) - 1) * ((n : ℤ) - (a : ℤ) - 3) := by ring
-    -- Wait: check `(a - 1) * (n - a - 3)`!
-    -- Wait: `(a - 1)*(n - a - 3) = a*n - a^2 - 3*a - n + a + 3 = a*(n - 2 - a) - (n - 3)`!!
     rw [hdecomp]
     exact mul_nonneg (by linarith) (by linarith)
   have hterm_nn : (0 : ℤ) ≤
@@ -1002,7 +1000,6 @@ private lemma sum_Icc_two_sub_triangle (M : ℕ) (hM : 2 ≤ M) :
     have hsplit : Finset.Icc 2 (m + 1 + 2 - 1) =
         insert 2 (Finset.Icc 3 (m + 2)) := by
       ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
-    -- Easier: reindex `b ↦ (m + 3) - j` or induct via `Icc 2 (m + 2)` inserting `2` vs shifting!
     have hbij : ∑ b ∈ Finset.Icc 2 (m + 1 + 2 - 1), (m + 1 + 2 - b) =
         (m + 1) + ∑ b ∈ Finset.Icc 2 (m + 2 - 1), (m + 2 - b) := by
       have h1 : Finset.Icc 2 (m + 1 + 2 - 1) = insert 2 (Finset.Icc 3 (m + 2)) := hsplit

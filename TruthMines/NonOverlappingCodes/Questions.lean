@@ -37,7 +37,8 @@ with three open frontier questions on non-overlapping codes:
   `S_{35}(2) ≤ 297,921,980` via the boundary-aware `K = 3` dyadic tail bound
   `T(ρ) ≥ (19/32) ρ (m ρ^n - b)`.
 * `CheeExceptionalAlphabetDensityQuestion` (open): whether the quadratic density
-  `lim_{n → ∞} |ℰ_n| / n^2` of Chee's Open Problem 2 exceptional set exists in `[1/8, 7/24]`.
+  `lim_{n → ∞} |ℰ_n| / n^2` of Chee's Open Problem 2 exceptional set exists (the proved bounds
+  already force any limit into `[1/8, 7/24]`).
 * `BinaryNonOverlapping30ExactQuestion` (open): whether the Stanovnik–Moškon–Mraz construction
   of size `7,555,935` is optimal at the smallest unsettled binary block length `n = 30`.
 * `BinaryNonOverlappingScaledLimitQuestion` (open): Blackburn's question (`arXiv:2611.21913`)
@@ -162,8 +163,9 @@ theorem binaryNonOverlappingLength30To35UpperBounds_proved :
 
 /-- **Asymptotic Quadratic Density of Exceptional Alphabets for Blackburn's Conjecture**
 (Chee Open Problem 2, `arXiv:2611.28776`, Section IV): `card_exceptionalAlphabets_bounds` proves
-`1/8 ≤ liminf |ℰ_n| / n^2` and `limsup |ℰ_n| / n^2 ≤ 7/24`; whether `|ℰ_n| / n^2` converges to a
-definite constant `c ∈ [1/8, 7/24]` as `n → ∞` remains open. -/
+`1/8 ≤ liminf |ℰ_n| / n^2` and `limsup |ℰ_n| / n^2 ≤ 7/24`, so any limit is already forced
+into `[1/8, 7/24]`; thus the open question is simply whether the limit `lim_{n → ∞} |ℰ_n| / n^2`
+exists. -/
 @[open_question, search_keys "non-overlapping codes" "Blackburn's conjecture"
   "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabet density"]
 def CheeExceptionalAlphabetDensityQuestion : Prop :=

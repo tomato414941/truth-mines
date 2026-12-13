@@ -1,6 +1,6 @@
 # Non-Overlapping Codes (`TruthMines.NonOverlappingCodes`)
 
-Pure-kernel Lean 4 formalization of five advances on **non-overlapping (cross-bifix-free) codes**
+Pure-kernel Lean 4 formalization of four advances on **non-overlapping (cross-bifix-free) codes**
 over finite alphabets (`math.IT` / `math.CO`):
 
 1. **Exact Least Alphabet Threshold $q_0(n)$ for Blackburn's Conjecture (Chee Open Problem 1)**:
@@ -38,14 +38,7 @@ over finite alphabets (`math.IT` / `math.CO`):
      for all $n \ge 6$ (`card_exceptionalAlphabets_bounds`), establishing
      $\frac{1}{8} n^2 + O(n) \le |\mathcal{E}_n| \le \frac{7}{24} n^2 + O(n)$.
 
-3. **Exact Half-Horizon Bilinear Duality and Backward Dynamic Programming ($n \ge 4$)**:
-   Proves an exact algebraic duality identity (`halfHorizon_duality_identity` in
-   `HalfHorizonDuality.lean`) reducing `FeasibleProfile.size` for any $n \ge 4$ to the first
-   $\lfloor n / 2 \rfloor$ levels $(l_1, r_1), \dots, (l_{\lfloor n / 2 \rfloor},
-   r_{\lfloor n / 2 \rfloor})$, yielding both a tight upper bound `profile_size_le_halfHorizonDP`
-   and an exact greedy profile completion `exists_profile_eq_halfHorizonDP`.
-
-4. **Complete All-Alphabet Classifications of $S_7(q)$, $S_8(q)$, $S_9(q)$, and $S_{10}(q)$
+3. **Complete All-Alphabet Classifications of $S_7(q)$, $S_8(q)$, $S_9(q)$, and $S_{10}(q)$
    (Chee Open Problem 2 for $n \le 10$)**:
    Determines $S_n(q)$ for every alphabet size $q \ge 2$ at $n \in \{7, 8, 9, 10\}$
    (`maxNonOverlappingCard_7_eq`, `maxNonOverlappingCard_8_eq`, `maxNonOverlappingCard_9_eq`,
@@ -59,7 +52,19 @@ over finite alphabets (`math.IT` / `math.CO`):
      $\mathcal{E}_{10} = \{2, 3, 4, 5, 6, 7, 8, 14, 15, 16, 17, 25, 26, 35\}$
      (`exceptionalAlphabets_10_eq`).
 
-5. **Boundary-Aware $K = 3$ Dyadic Tail Bound and Six Improved Binary Upper Bounds ($30 \le n \le 35$)**:
+   *Supporting infrastructure (`HalfHorizonDuality.lean`)*: for any $n \ge 4$, the exact
+   algebraic duality identity (`halfHorizon_duality_identity`) reduces `FeasibleProfile.size`
+   to the first $\lfloor n / 2 \rfloor$ levels $(l_1, r_1), \dots, (l_{\lfloor n / 2 \rfloor},
+   r_{\lfloor n / 2 \rfloor})$, yielding both a tight upper bound `profile_size_le_halfHorizonDP`
+   and an exact greedy upper-half completion `exists_profile_eq_halfHorizonDP` (extending the
+   upper-half greedy construction of Stanovnik, Moškon, and Mraz, `arXiv:2307.12593`,
+   Theorem 15 and Algorithms 2–4, by proving its exact optimality via backward DP weights).
+   Whereas Stanovnik–Moškon–Mraz (2024) computed exact $S_n(q)$ values only for small $q$ and
+   $n \le 10$ (and Chee `arXiv:2611.28776` noted $S_n(q) > B_n(q)$ at small lengths), our
+   results classify $S_9(q)$ and $S_{10}(q)$ uniformly for all $q \ge 2$ and establish the
+   all-$n$ sub-threshold multi-band dichotomy above.
+
+4. **Boundary-Aware $K = 3$ Dyadic Tail Bound and Six Improved Binary Upper Bounds ($30 \le n \le 35$)**:
    Establishes the $K = 3$ boundary-aware dyadic tail lower bound
    $$T(\rho) \ge \frac{19}{32}\,\rho\,(m \rho^n - b) \qquad (n \ge 10,\ \rho \ge 1/2)$$
    (`tail_ge_nineteen_thirtyseconds`), sharpening Lemma 11 of Simon R. Blackburn (*"An upper bound
@@ -102,16 +107,17 @@ over finite alphabets (`math.IT` / `math.CO`):
   `maxNonOverlappingCard_gt_blackburnBound_of_band`,
   `maxNonOverlappingCard_eq_blackburnBound_of_plateau`,
   `card_exceptionalAlphabets_bounds`).
-- `HalfHorizonDuality.lean`: Exact half-horizon bilinear duality identity
-  `halfHorizon_duality_identity`, backward DP bound `profile_size_le_halfHorizonDP`, and greedy
-  completion `exists_profile_eq_halfHorizonDP` for all $n \ge 4$.
+- `HalfHorizonDuality.lean`: Supporting half-horizon bilinear duality infrastructure
+  (`halfHorizon_duality_identity`, `profile_size_le_halfHorizonDP`,
+  `exists_profile_eq_halfHorizonDP`) and shared concave-quadratic maximizer (`evalQuadInt`,
+  `maxQuadRange`, `le_maxQuadRange`) for `n = 9, 10`.
 - `Length9Classifications.lean`: Strict pure-`ℕ` concave-quadratic bisection verifier and complete
   all-alphabet classification of $S_9(q)$ (`maxNonOverlappingCard_9_eq`,
   `maxNonOverlappingCard_9_gt_blackburnBound_iff`, `exceptionalAlphabets_9_eq`).
 - `Length10Classifications.lean`: Separable 1D-quadratic slope-cancelled 3D bisection verifier and
   complete all-alphabet classification of $S_{10}(q)$ (`maxNonOverlappingCard_10_eq`,
   `maxNonOverlappingCard_10_gt_blackburnBound_iff`, `exceptionalAlphabets_10_eq`).
-- `Questions.lean`: `@[open_question]` records for the five settled theorems and three open frontier
+- `Questions.lean`: `@[open_question]` records for the four settled theorems and three open frontier
   questions on $|\mathcal{E}_n| / n^2$, $S_{30}(2)$, and the scaled binary asymptotic constant.
 
 ## References
