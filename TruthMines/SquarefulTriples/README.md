@@ -17,7 +17,7 @@ They record the previous upper bound
 $N(B)\ll_\eta B^{3/5-\eta}$ for $\eta<3/1555$ due to
 [Heath-Brown](https://arxiv.org/abs/2601.07817).
 
-## The coefficient and a stronger statement
+## Decomposing the main term
 
 Every positive squareful integer has a unique representation
 $d x^2=d^3u^2$ with $d$ squarefree and $x=du$. Label the three entries
@@ -26,28 +26,8 @@ count for that label. [`label_limit`](Asymptotic.lean) identifies
 $C_d$ with the limit of $N_d(B)/\sqrt B$. The explicit definition uses
 [a finite sum of primitive lattice densities](ConicMain.lean) for a
 rational parametrization of the conic. We prove that $C=\sum_d C_d$,
-that the moments $\sum_d T^\sigma C_d$ converge for
-$0\le\sigma<1/2$, and, more strongly, that
-
-$$
-\frac{3}{8\pi}\frac{B^{5/12+\sigma/6}}{\log B}
-\le E_\sigma(B):=\sum_d T^\sigma\left|N_d(B)-C_d\sqrt B\right|
-\ll_{\varepsilon,\sigma} B^{5/12+\sigma/6+\varepsilon}
-$$
-
-for all sufficiently large $B$. The [lower](LowerVariation.lean) and
-[upper](SharpVariation.lean) bounds give the exact exponent
-[`error_exponent`](ErrorExponent.lean),
-
-$$
-\lim_{B\to\infty}\frac{\log E_\sigma(B)}{\log B}=\frac5{12}+\frac{\sigma}{6}.
-$$
-
-The upper bound allows a height-dependent selection of labels. The
-lower bound alone leaves open cancellation in the signed error. The
-secondary term above shows that the exponent $5/12$ survives summation
-at $\sigma=0$. Labels with non-squarefree or non-coprime parts
-contribute zero. The triple $9+16=25$ witnesses positive mass.
+with positive mass witnessed by $9+16=25$. Labels with non-squarefree
+or non-coprime parts contribute zero.
 
 ## The constant in Conjecture 1
 
@@ -137,7 +117,7 @@ divided by $T^3$ is integral and unimodular.
   to vanish in the exceptional case. For even $T$ the four unit square
   roots of one modulo eight combine with the parity factor $1/2$.
 
-## The optimal exponent in total variation
+## Bounding the error away from the axes
 
 * **Uniform lattice estimate.** At radius $X=B^{1/4}$, first count
   all points of any finite-index subgroup of the slope plane.
@@ -157,31 +137,11 @@ divided by $T^3$ is integral and unimodular.
   known limiting density and remove the axes to obtain
   [a uniform estimate](FiberError.lean)
   $$|N_d(X^4)-C_d X^2|\ll_\varepsilon T^\varepsilon X^{1+\varepsilon}/R.$$
-* **Balance.** Take $R=1$. Below $D=B^{1/6}$ the
-  [number of labels](LabelGrowth.lean) is $O_\varepsilon(D^{1+\varepsilon})$.
-  Above $D$, apply the first estimate with weight just below $1/2$,
-  gaining a factor $D^{\sigma-1/2+\varepsilon}$.
-  [Both bounds](WeightedCut.lean) give the claimed exponent.
-* **Lower bound.** For odd primes $2B^{1/6}<p\le 4B^{1/6}$ the label
-  $(p,1,1)$ has [no positive points](PrimeGap.lean). Indeed $p^3$
-  divides one of $z-y,z+y$, and both are at most $2\sqrt B$.
-  Yet [its coefficient](PrimeMass.lean) is at least $1/(2\pi p^{3/2})$.
-  Summing these missing terms by the prime number theorem proves the
-  lower bound.
 
-## The exact exponent away from the axes
-
-Remove the two families of labels $(a,1,1)$ and $(1,b,1)$. Write
-$E_\sigma^\circ(B)$ for the sum of absolute errors over the remaining
-labels, again weighted by $T^\sigma$. For $0\le\sigma<1/2$ we prove
-$$
-\frac{B^{1/3+\sigma/3}}{(\log B)^4}
- \ll E_\sigma^\circ(B)
- \ll_{\sigma,\varepsilon} B^{1/3+\sigma/3+\varepsilon}.
-$$
-[The limit of the logarithmic exponent](OffAxisExponent.lean) is therefore
-$1/3+\sigma/3$. In particular any secondary term of order $B^{5/12}$
-in the total signed count can only come from the two excluded families.
+For labels other than $(a,1,1)$ and $(1,b,1)$, the sum of absolute
+errors $|N_d(B)-C_d\sqrt B|$ is
+[$O_\varepsilon(B^{1/3+\varepsilon})$](OffAxisUpper.lean). Only those
+two families can contribute at scale $B^{5/12}$.
 
 * **Small integral points.** Away from the axes any solution of the
   diagonal conic with $z>0$ has $xy\ne0$. Let $G$ be the common divisor
@@ -200,17 +160,10 @@ in the total signed count can only come from the two excluded families.
   of height below $R^4$ when $1\le R\le D^{3/4}$. At the endpoint
   the estimate agrees with the trivial count of all labels.
   [Summing inverse minima](MinimumSum.lean) in the uniform conic
-  estimate gives $O_\varepsilon(D^{1/4+\sigma+\varepsilon}X^{1+\varepsilon})$
+  estimate gives $O_\varepsilon(D^{1/4+\varepsilon}X^{1+\varepsilon})$
   for $B=X^4$. [Balance with the tail](OffAxisVariation.lean) at
   $D=B^{1/3}$.
-* **Discreteness.** Put $B=X^{12}$. Colour an edge between primes
-  $2X<p\le4X$ and $4X<q\le8X$ by $p\bmod4$ and the Legendre symbols
-  in both directions. Two common-neighbour counts produce
-  $\gg(X/\log X)^4$ [monochromatic rectangles](FourPrimes.lean).
-  Each gives a distinct label $(p_1p_2,q_1q_2,1)$. Its
-  [local signs](RectangleSigns.lean) are all positive, and the
-  expected count lies [between](IntegralGap.lean) $1/(262144\pi)$
-  and $1/2$. Integrality forces an error at least this large.
+  The [tail estimate](WeightedCut.lean) uses weights just below $1/2$.
 
 ## Why the first correction is negative
 

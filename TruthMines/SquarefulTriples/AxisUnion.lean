@@ -1,5 +1,5 @@
 import TruthMines.SquarefulTriples.AxisExpansion
-import TruthMines.SquarefulTriples.OffAxisLower
+import TruthMines.SquarefulTriples.OffAxisUpper
 
 /-!
 # Inclusion-exclusion for the two axes of labels
