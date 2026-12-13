@@ -90,6 +90,71 @@ The two fixed fields have degrees $[M:\mathbf Q]/(2(q-1))$ and
 $[M:\mathbf Q]/(q(q-1))$ for $D$ and $B$ respectively. Taking the
 difference of their main terms gives the stated lower bound.
 
+## Semilinear extensions
+
+The largest-degree conclusion extends to **every**
+$\mathrm{PSL}_2(2^f)\le G\le\mathrm{Aut}(\mathrm{PSL}_2(2^f))$
+with $f\ge3$. Write $q=2^f$ and $d=[G:\mathrm{PSL}_2(q)]$.
+By [White, Theorem A](https://www.math.kent.edu/~white/papers/autpsl2.pdf),
+the largest irreducible degree is $d(q+1)$.
+[FieldActions.lean](FieldActions.lean) gives
+
+$$
+\liminf_{X\to\infty}
+\frac{N_{M,\ge d(q+1)}(X)}{N_M(X)}
+\ \ge\ \frac{(q+1)\varphi(q-1)}{2q(q-1)}.
+$$
+
+Here $\varphi$ is Euler's totient. The Lean hypothesis is slightly
+weaker than the group description. For every $a\in\mathbf F_q^\times$
+the determinant-one diagonal matrices with first entries $a$ and
+$a^{2^{f/d}}$ must act by conjugate automorphisms of $M$.
+The conjugating element can depend on $a$. The identification of
+the largest character degree is a comparison with White's theorem,
+external to the zero-counting proof.
+
+There is a shorter argument for the full semilinear group when $f$
+is an odd prime. Write $m,b,c,d_0$ for the orders belonging to
+$M$ and the fixed fields of $B,T,D$. The field automorphism acts
+freely on $T\setminus\{1\}$. Thus $f\mid m-c$ by the Frobenius
+subgroup identity below. The class sum gives
+
+$$2(d_0-b)=m-c+(q-2)(b-c).$$
+
+Fermat's theorem gives $f\mid q-2$, hence $f\mid d_0-b$.
+Positive excess now forces a multiplicity of at least $f(q+1)$ upstairs.
+[Semilinear.lean](Semilinear.lean) proves the stronger bound
+$(q+1)(q-2)/(2q(q-1))$ at this threshold. For $q=8$ this is
+$27/56$ at multiplicity at least $27$.
+
+For arbitrary $f$, attach to each character $\chi$ of the split
+torus the order $w_\chi$ of the corresponding linear Artin factor
+over $M^B$, using inflation to $B$. Three facts suffice.
+
+* [Fourier.lean](Fourier.lean) and
+  [FiniteCharacter.lean](FiniteCharacter.lean) express $w_\chi$
+  as a coefficient of the local Heilbronn character and prove
+  $w_\chi\in\mathbb Z_{\ge0}$ in the open strip.
+* [PrincipalBound.lean](PrincipalBound.lean) expands twice the
+  regular character as a positive sum of induced linear characters.
+  In particular $2m\ge(q+1)\sum_{\chi\ne1}w_\chi$.
+* [CharacterMass.lean](CharacterMass.lean) proves that a set $S$
+  of characters closed under replacing a character by another
+  generator of the same cyclic subgroup contributes
+  $|S|[M:\mathbb Q]/|B|$ to the coefficient of $X\log X/\pi$.
+  Indeed for a subgroup sum, orthogonality leaves just a fixed-field
+  order. Subtraction over the subgroup lattice isolates generators.
+
+Take $S$ to consist of those $\chi$ with $2d$ distinct nontrivial
+powers $\chi^{\pm2^{j f/d}}$, $0\le j<d$. Conjugation preserves their
+orders since every upper triangular element with distinct diagonal
+entries is conjugate to its diagonal part. Thus $w_\chi>0$ for any
+$\chi\in S$ forces $m\ge d(q+1)$. Counting only $S$ gives the bound
+with $|S|$ in place of $\varphi(q-1)$. The signed exponents are
+distinct and nonzero modulo $q-1$ by
+[BinaryPowers.lean](BinaryPowers.lean), so $S$ contains every
+faithful character.
+
 ## Multiple zeros in non-Galois extensions
 
 Now take $G=\mathrm{PSL}_2(\mathbf F_q)$ acting faithfully on $M$, with
