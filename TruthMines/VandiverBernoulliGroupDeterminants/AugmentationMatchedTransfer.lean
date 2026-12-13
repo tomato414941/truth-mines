@@ -83,15 +83,8 @@ theorem mul_det_add_const_of_row_sum {G R : Type*} [Zero G] [Fintype G] [Decidab
 theorem det_add_const_of_row_sum_eq_card {G K : Type*} [Zero G] [Fintype G] [DecidableEq G]
     [CommRing K] [IsDomain K] [CharZero K] (M : Matrix G G K) (c : K)
     (hrow : ∀ g : G, ∑ h : G, M g h = (Fintype.card G : K)) :
-    (Matrix.of (fun g h : G => M g h + c)).det = (1 + c) * M.det := by
-  have hcard_pos : 0 < Fintype.card G := Fintype.card_pos_iff.mpr ⟨0⟩
-  have hcard_ne : (Fintype.card G : K) ≠ 0 := Nat.cast_ne_zero.mpr hcard_pos.ne'
-  apply mul_left_cancel₀ hcard_ne
-  have h := mul_det_add_const_of_row_sum M (Fintype.card G : K) c hrow
-  calc
-    (Fintype.card G : K) * (Matrix.of (fun g h : G => M g h + c)).det
-      = ((Fintype.card G : K) + (Fintype.card G : K) * c) * M.det := h
-    _ = (Fintype.card G : K) * ((1 + c) * M.det) := by ring
+    (Matrix.of (fun g h : G => M g h + c)).det = (1 + c) * M.det :=
+  TruthMines.Core.det_add_const_of_row_sum_eq_card M c hrow
 
 end ConstantRowSumShift
 

@@ -32,24 +32,11 @@ open Finset Matrix Polynomial TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## General Cyclotomic Root Identities for Arbitrary Order `N ≥ 1` -/
 
-/-- Existence of a characteristic-zero field extension of `ℚ` containing a primitive `N`-th root
-of unity for any `N > 0`. -/
-theorem exists_charZero_primitiveRoot_pos (N : ℕ) (hN : 0 < N) :
-    ∃ ω : (Polynomial.cyclotomic N ℚ).SplittingField, IsPrimitiveRoot ω N :=
-  TruthMines.Core.exists_charZero_primitiveRoot_pos N hN
-
-/-- For any `N > 0` and any primitive `N`-th root of unity `ω` in a field `K`,
-`∏_{j ∈ (range N).erase 0} (1 - ω^j) = N`. -/
-theorem prod_one_sub_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} (hN : 0 < N)
-    {ω : K} (hω : IsPrimitiveRoot ω N) :
-    (∏ j ∈ (Finset.range N).erase 0, (1 - ω ^ j)) = (N : K) :=
-  TruthMines.Core.prod_one_sub_pow_isPrimitiveRoot hN hω
-
-/-- 1D character orthogonality on `ZMod N` for any `N > 0` and primitive `N`-th root `ω`. -/
-theorem sum_zmod_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
-    {ω : K} (hω : IsPrimitiveRoot ω N) (δ : ZMod N) :
-    (∑ x : ZMod N, ω ^ (δ * x).val) = if δ = 0 then (N : K) else 0 :=
-  TruthMines.Core.sum_zmod_pow_isPrimitiveRoot hω δ
+export TruthMines.Core (
+  exists_charZero_primitiveRoot_pos
+  prod_one_sub_pow_isPrimitiveRoot
+  sum_zmod_pow_isPrimitiveRoot
+)
 
 /-- 2D Fourier determinant diagonalization on `ZMod N × ZMod M` over any characteristic-zero field
 containing primitive `N`-th and `M`-th roots of unity `ω` and `ζ`. -/

@@ -3,7 +3,6 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -13,25 +12,25 @@ public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.Ring
 
 /-!
-# Finite Abelian Group Fourier Diagonalization, Circulant Matrices, and Rank-1 Shift Identities
+# Finite Abelian Group Fourier Diagonalization and Rank-1 Shift Determinant Identities
 
-Reusable pure-kernel foundations for finite abelian group determinants, circulant matrices,
-and character-theoretic Fourier analysis over arbitrary commutative rings:
+Reusable pure-kernel foundations for finite abelian group determinants and character-theoretic
+Fourier diagonalization over arbitrary commutative rings:
 
-* `groupConv`, `groupConvOne`, `groupConvMatrix`, `circulantMatrix`: convolution and group-matrix
-  algebra on any finite `AddCommGroup G` over any `CommRing R`, including `AddEquiv` determinant
-  invariance (`det_groupConvMatrix_comp_addEquiv`),
-* `mul_det_add_const_of_row_sum` & `det_add_const_of_row_sum_eq_card`: universal rank-1 constant-shift
-  determinant identity `s * det(M + c • J) = (s + |G| * c) * det M` for any matrix with constant
-  row sum `s`,
+* `groupConvMatrix`, `groupConvMatrix_row_sum`, `det_groupConvMatrix_comp_addEquiv`: group
+  matrices `M_G(v)_{g, h} = v (g - h)` on any finite `AddGroup G` over any `CommRing R` and
+  `AddEquiv` determinant invariance,
+* `mul_det_add_const_of_row_sum` & `det_add_const_of_row_sum_eq_card`: universal rank-1
+  constant-shift determinant identity `s * det(M + c • J) = (s + |G| * c) * det M` for any matrix
+  with constant row sum `s`,
 * `exists_charZero_primitiveRoot_pos`, `prod_one_sub_pow_isPrimitiveRoot`,
   `sum_zmod_pow_isPrimitiveRoot`: general `N > 0` cyclotomic primitive-root existence, norm
   product `∏_{j=1}^{N-1} (1 - ω^j) = N`, and 1D character orthogonality,
 * `OrthogonalCharacterPairing G R`: abstract orthogonal character pairing closed under cyclic
-  primitive roots (`ofZModPrimitiveRoot`), binary products (`prod`), and finite indexed products
-  (`pi`), yielding Fourier evaluation, convolution-to-product, inversion, Parseval, and the
-  **fraction-free Dedekind–Frobenius determinant theorem** `pow_card_mul_det_groupConvMatrix`
-  together with `NoZeroDivisors` and integer-retraction corollaries.
+  primitive roots (`ofZModPrimitiveRoot`) and binary products (`prod`), yielding the
+  **fraction-free Dedekind–Frobenius determinant formulas** `det_groupConvMatrix_eq_prod_fourier`
+  (over domains) and `det_groupConvMatrix_eq_of_retraction` (over arbitrary commutative rings with
+  an integer retraction).
 -/
 
 @[expose] public section
@@ -41,46 +40,15 @@ namespace TruthMines.Core
 open scoped BigOperators
 open Finset Matrix Polynomial
 
-/-! ## Group Convolution, Group Matrices, and `AddEquiv` Determinant Invariance -/
-
-/-- Convolution `(u * v)(t) = ∑ x : G, u x * v (t - x)` on a finite additive abelian group. -/
-def groupConv {G R : Type*} [AddCommGroup G] [Fintype G] [CommRing R] (u v : G → R) (t : G) : R :=
-  ∑ x : G, u x * v (t - x)
-
-/-- Convolution identity `1₀(g) = if g = 0 then 1 else 0`. -/
-def groupConvOne {G R : Type*} [Zero G] [DecidableEq G] [Zero R] [One R] (g : G) : R :=
-  if g = 0 then 1 else 0
+/-! ## Group Matrices and `AddEquiv` Determinant Invariance -/
 
 /-- The `|G| × |G|` group matrix `M_G(v)_{g, h} = v (g - h)`. -/
 def groupConvMatrix {G R : Type*} [AddGroup G] (v : G → R) : Matrix G G R :=
   Matrix.of fun g h => v (g - h)
 
-/-- Circulant matrix on `ZMod N` induced by `v : ZMod N → R`. -/
-abbrev circulantMatrix {N : ℕ} {R : Type*} (v : ZMod N → R) : Matrix (ZMod N) (ZMod N) R :=
-  groupConvMatrix v
-
 @[simp]
 theorem groupConvMatrix_apply {G R : Type*} [AddGroup G] (v : G → R) (g h : G) :
     groupConvMatrix v g h = v (g - h) := rfl
-
-theorem groupConv_comm {G R : Type*} [AddCommGroup G] [Fintype G] [CommRing R]
-    (u v : G → R) : groupConv u v = groupConv v u := by
-  funext t
-  unfold groupConv
-  refine Fintype.sum_equiv (Equiv.subLeft t)
-    (fun x => u x * v (t - x)) (fun y => v y * u (t - y)) fun x => ?_
-  simp only [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
-
-theorem groupConvMatrix_mul {G R : Type*} [AddCommGroup G] [Fintype G] [CommRing R]
-    (u v : G → R) :
-    groupConvMatrix u * groupConvMatrix v = groupConvMatrix (groupConv u v) := by
-  ext g h
-  simp only [Matrix.mul_apply, groupConvMatrix_apply, groupConv]
-  refine Fintype.sum_equiv (Equiv.subLeft g)
-    (fun k => u (g - k) * v (k - h)) (fun x => u x * v (g - h - x)) fun k => ?_
-  simp only [Equiv.subLeft_apply]
-  congr 2
-  abel
 
 theorem groupConvMatrix_row_sum {G R : Type*} [AddGroup G] [Fintype G] [CommRing R]
     (v : G → R) (g : G) :
@@ -88,13 +56,7 @@ theorem groupConvMatrix_row_sum {G R : Type*} [AddGroup G] [Fintype G] [CommRing
   unfold groupConvMatrix
   refine Fintype.sum_equiv (Equiv.subLeft g) (fun h => v (g - h)) v (fun _ => rfl)
 
-theorem groupConvMatrix_col_sum {G R : Type*} [AddGroup G] [Fintype G] [CommRing R]
-    (v : G → R) (h : G) :
-    ∑ g : G, groupConvMatrix v g h = ∑ x : G, v x := by
-  unfold groupConvMatrix
-  refine Fintype.sum_equiv (Equiv.subRight h) (fun g => v (g - h)) v (fun _ => rfl)
-
-theorem groupConvMatrix_reindex_addEquiv {G H R : Type*} [AddGroup G] [AddGroup H]
+private theorem groupConvMatrix_reindex_addEquiv {G H R : Type*} [AddGroup G] [AddGroup H]
     (e : G ≃+ H) (v : H → R) :
     groupConvMatrix (v ∘ e) = Matrix.reindex e.toEquiv.symm e.toEquiv.symm (groupConvMatrix v) := by
   ext g h
@@ -383,18 +345,20 @@ theorem mul_det_add_const_of_row_sum {G R : Type*} [Zero G] [Fintype G] [Decidab
     _ = (s + (Fintype.card G : R) * c) * (s * D.det) := by ring
     _ = (s + (Fintype.card G : R) * c) * M.det := by rw [← hB_det, hB_eq_M]
 
-/-- When a matrix `M : Matrix G G R` has constant row sum `|G|`, adding `c` to every entry scales
-its determinant by `(1 + c)` (provided `(|G| : R)` is non-zero-divisor, e.g. `ℤ`). -/
-theorem det_add_const_of_row_sum_eq_card {G : Type*} [Zero G] [Fintype G] [Nonempty G]
-    [DecidableEq G] (M : Matrix G G ℤ) (c : ℤ)
-    (hrow : ∀ g : G, ∑ h : G, M g h = (Fintype.card G : ℤ)) :
+/-- When every row of `M : Matrix G G K` over an integral domain of characteristic zero sums to
+`|G|`, shifting every entry by `c` scales the determinant by `1 + c`. -/
+theorem det_add_const_of_row_sum_eq_card {G K : Type*} [Zero G] [Fintype G] [DecidableEq G]
+    [CommRing K] [IsDomain K] [CharZero K] (M : Matrix G G K) (c : K)
+    (hrow : ∀ g : G, ∑ h : G, M g h = (Fintype.card G : K)) :
     (Matrix.of (fun g h : G => M g h + c)).det = (1 + c) * M.det := by
-  have hmul := mul_det_add_const_of_row_sum M (Fintype.card G : ℤ) c hrow
-  have hcard_ne : (Fintype.card G : ℤ) ≠ 0 := by positivity
-  have hmul' : (Fintype.card G : ℤ) * (Matrix.of (fun g h : G => M g h + c)).det =
-      (Fintype.card G : ℤ) * ((1 + c) * M.det) := by
-    rw [hmul]; ring
-  exact mul_left_cancel₀ hcard_ne hmul'
+  have hcard_pos : 0 < Fintype.card G := Fintype.card_pos_iff.mpr ⟨0⟩
+  have hcard_ne : (Fintype.card G : K) ≠ 0 := Nat.cast_ne_zero.mpr hcard_pos.ne'
+  apply mul_left_cancel₀ hcard_ne
+  have h := mul_det_add_const_of_row_sum M (Fintype.card G : K) c hrow
+  calc
+    (Fintype.card G : K) * (Matrix.of (fun g h : G => M g h + c)).det
+      = ((Fintype.card G : K) + (Fintype.card G : K) * c) * M.det := h
+    _ = (Fintype.card G : K) * ((1 + c) * M.det) := by ring
 
 end ConstantRowSumShift
 
@@ -528,10 +492,10 @@ theorem sum_zmod_pow_isPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
     apply mul_right_cancel₀ hξ_ne
     rw [geom_sum_mul, hξ_pow, sub_self, zero_mul]
 
-/-! ## General `OrthogonalCharacterPairing`, Fourier Inversion, and Dedekind–Frobenius -/
+/-! ## General `OrthogonalCharacterPairing` and Dedekind–Frobenius Diagonalization -/
 
-/-- A symmetric/bicharacter orthogonal pairing `χ : G → G → R` on a finite additive abelian
-group `G` with values in a commutative ring `R`, closed under products and finite pi types. -/
+/-- A bicharacter orthogonal pairing `χ : G → G → R` on a finite additive abelian group `G`
+with values in a commutative ring `R`, closed under binary products. -/
 structure OrthogonalCharacterPairing (G R : Type*)
     [AddCommGroup G] [Fintype G] [DecidableEq G] [CommRing R] where
   chi : G → G → R
@@ -540,7 +504,6 @@ structure OrthogonalCharacterPairing (G R : Type*)
   chi_add_left : ∀ g₁ g₂ ψ : G, chi (g₁ + g₂) ψ = chi g₁ ψ * chi g₂ ψ
   chi_add_right : ∀ g ψ₁ ψ₂ : G, chi g (ψ₁ + ψ₂) = chi g ψ₁ * chi g ψ₂
   orth : ∀ δ : G, (∑ g : G, chi g δ) = if δ = 0 then (Fintype.card G : R) else 0
-  orth_left : ∀ g : G, (∑ ψ : G, chi g ψ) = if g = 0 then (Fintype.card G : R) else 0
 
 namespace OrthogonalCharacterPairing
 
@@ -549,36 +512,26 @@ section Basic
 variable {G R : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G] [CommRing R]
 variable (P : OrthogonalCharacterPairing G R)
 
-@[simp]
-theorem chi_neg_mul_chi_left (g ψ : G) : P.chi (-g) ψ * P.chi g ψ = 1 := by
+private theorem chi_neg_mul_chi_left (g ψ : G) : P.chi (-g) ψ * P.chi g ψ = 1 := by
   rw [← P.chi_add_left, neg_add_cancel, P.chi_zero_left]
 
-@[simp]
-theorem chi_mul_chi_neg_left (g ψ : G) : P.chi g ψ * P.chi (-g) ψ = 1 := by
-  rw [← P.chi_add_left, add_neg_cancel, P.chi_zero_left]
-
-@[simp]
-theorem chi_neg_mul_chi_right (g ψ : G) : P.chi g (-ψ) * P.chi g ψ = 1 := by
-  rw [← P.chi_add_right, neg_add_cancel, P.chi_zero_right]
-
-@[simp]
-theorem chi_mul_chi_neg_right (g ψ : G) : P.chi g ψ * P.chi g (-ψ) = 1 := by
+private theorem chi_mul_chi_neg_right (g ψ : G) : P.chi g ψ * P.chi g (-ψ) = 1 := by
   rw [← P.chi_add_right, add_neg_cancel, P.chi_zero_right]
 
-theorem chi_neg_eq_chi_neg (g ψ : G) : P.chi (-g) ψ = P.chi g (-ψ) := by
+private theorem chi_neg_eq_chi_neg (g ψ : G) : P.chi (-g) ψ = P.chi g (-ψ) := by
   calc
     P.chi (-g) ψ = P.chi (-g) ψ * (P.chi g ψ * P.chi g (-ψ)) := by
       rw [P.chi_mul_chi_neg_right, mul_one]
     _ = (P.chi (-g) ψ * P.chi g ψ) * P.chi g (-ψ) := by ring
     _ = P.chi g (-ψ) := by rw [P.chi_neg_mul_chi_left, one_mul]
 
-theorem chi_sub_left (g₁ g₂ ψ : G) : P.chi (g₁ - g₂) ψ = P.chi g₁ ψ * P.chi (-g₂) ψ := by
+private theorem chi_sub_left (g₁ g₂ ψ : G) : P.chi (g₁ - g₂) ψ = P.chi g₁ ψ * P.chi (-g₂) ψ := by
   rw [sub_eq_add_neg, P.chi_add_left]
 
-theorem chi_sub_right (g ψ₁ ψ₂ : G) : P.chi g (ψ₁ - ψ₂) = P.chi g ψ₁ * P.chi g (-ψ₂) := by
+private theorem chi_sub_right (g ψ₁ ψ₂ : G) : P.chi g (ψ₁ - ψ₂) = P.chi g ψ₁ * P.chi g (-ψ₂) := by
   rw [sub_eq_add_neg, P.chi_add_right]
 
-theorem orth_sub_right (ψ χ : G) :
+private theorem orth_sub_right (ψ χ : G) :
     (∑ g : G, P.chi (-g) ψ * P.chi g χ) = if ψ = χ then (Fintype.card G : R) else 0 := by
   have hstep : ∀ g : G, P.chi (-g) ψ * P.chi g χ = P.chi g (χ - ψ) := by
     intro g
@@ -589,122 +542,19 @@ theorem orth_sub_right (ψ χ : G) :
   · have hne : χ - ψ ≠ 0 := sub_ne_zero.mpr (Ne.symm h)
     simp [h, hne]
 
-theorem orth_sub_left (g h : G) :
-    (∑ ψ : G, P.chi g ψ * P.chi (-h) ψ) = if g = h then (Fintype.card G : R) else 0 := by
-  have hstep : ∀ ψ : G, P.chi g ψ * P.chi (-h) ψ = P.chi (g - h) ψ := by
-    intro ψ
-    rw [P.chi_sub_left]
-  simp_rw [hstep, P.orth_left (g - h)]
-  by_cases heq : g = h
-  · subst heq; simp
-  · have hne : g - h ≠ 0 := sub_ne_zero.mpr heq
-    simp [heq, hne]
-
-/-! ### Fourier Evaluation, Convolution, Inversion, and Parseval -/
-
 /-- The Fourier evaluation `v̂(ψ) = ∑ g : G, v g * P.chi g ψ`. -/
 def fourierEval (v : G → R) (ψ : G) : R :=
   ∑ g : G, v g * P.chi g ψ
 
-@[simp]
-theorem fourierEval_zero_right (v : G → R) :
-    P.fourierEval v 0 = ∑ g : G, v g := by
-  simp [fourierEval, P.chi_zero_right]
-
-@[simp]
-theorem fourierEval_one (ψ : G) :
-    P.fourierEval (groupConvOne (G := G) (R := R)) ψ = 1 := by
-  simp [fourierEval, groupConvOne, P.chi_zero_left]
-
-@[simp]
-theorem fourierEval_add (u v : G → R) (ψ : G) :
-    P.fourierEval (fun g => u g + v g) ψ = P.fourierEval u ψ + P.fourierEval v ψ := by
-  simp [fourierEval, add_mul, Finset.sum_add_distrib]
-
-@[simp]
-theorem fourierEval_smul (c : R) (v : G → R) (ψ : G) :
-    P.fourierEval (fun g => c * v g) ψ = c * P.fourierEval v ψ := by
-  simp [fourierEval, mul_assoc, Finset.mul_sum]
-
-theorem fourierEval_conv (u v : G → R) (ψ : G) :
-    P.fourierEval (groupConv u v) ψ = P.fourierEval u ψ * P.fourierEval v ψ := by
-  unfold fourierEval groupConv
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  have hterm : ∀ x : G, (∑ t : G, u x * v (t - x) * P.chi t ψ) =
-      u x * P.chi x ψ * ∑ y : G, v y * P.chi y ψ := by
-    intro x
-    refine (Fintype.sum_equiv (Equiv.subRight x)
-      (fun t => u x * v (t - x) * P.chi t ψ)
-      (fun y => u x * P.chi x ψ * (v y * P.chi y ψ)) ?_).trans ?_
-    · intro t
-      simp only [Equiv.subRight_apply]
-      have hchi : P.chi t ψ = P.chi x ψ * P.chi (t - x) ψ := by
-        rw [← P.chi_add_left, add_sub_cancel]
-      rw [hchi]
-      ring
-    · rw [← Finset.mul_sum]
-  simp_rw [hterm]
-
-/-- Fourier inversion on any finite abelian group over any `CommRing R`. -/
-theorem fourier_inversion (v : G → R) (g : G) :
-    (Fintype.card G : R) * v g = ∑ ψ : G, P.fourierEval v ψ * P.chi (-g) ψ := by
-  unfold fourierEval
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  have hterm : ∀ x : G, (∑ ψ : G, v x * P.chi x ψ * P.chi (-g) ψ) =
-      if x = g then (Fintype.card G : R) * v g else 0 := by
-    intro x
-    have hmul : ∀ ψ : G, v x * P.chi x ψ * P.chi (-g) ψ = v x * (P.chi x ψ * P.chi (-g) ψ) :=
-      fun ψ => by ring
-    simp_rw [hmul, ← Finset.mul_sum, P.orth_sub_left x g]
-    by_cases hxg : x = g
-    · subst hxg; simp [mul_comm]
-    · simp [hxg]
-  simp_rw [hterm]
-  simp
-
-/-- Parseval / Plancherel autocorrelation identity over any `CommRing R`. -/
-theorem parseval_sum_mul (u v : G → R) :
-    (Fintype.card G : R) * ∑ g : G, u g * v (-g) =
-      ∑ ψ : G, P.fourierEval u ψ * P.fourierEval v ψ := by
-  unfold fourierEval
-  simp_rw [Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  have hstep : ∀ x : G, (∑ ψ : G, ∑ y : G, u x * P.chi x ψ * (v y * P.chi y ψ)) =
-      (Fintype.card G : R) * (u x * v (-x)) := by
-    intro x
-    rw [Finset.sum_comm]
-    have hinner : ∀ y : G, (∑ ψ : G, u x * P.chi x ψ * (v y * P.chi y ψ)) =
-        if y = -x then (Fintype.card G : R) * (u x * v (-x)) else 0 := by
-      intro y
-      have hmul : ∀ ψ : G, u x * P.chi x ψ * (v y * P.chi y ψ) =
-          u x * v y * P.chi (x + y) ψ := by
-        intro ψ
-        rw [P.chi_add_left]
-        ring
-      simp_rw [hmul, ← Finset.mul_sum, P.orth_left (x + y)]
-      by_cases hy : y = -x
-      · subst hy; simp [mul_comm]
-      · have hne : x + y ≠ 0 := by
-          intro h0
-          exact hy (eq_neg_of_add_eq_zero_right h0)
-        simp [hy, hne]
-    simp_rw [hinner]
-    simp
-  simp_rw [hstep]
-
 /-! ### Character Matrices and Fraction-Free Dedekind–Frobenius Diagonalization -/
 
-/-- Character matrix `F_{h, ψ} = P.chi h ψ`. -/
-def charMatrix : Matrix G G R :=
+private def charMatrix : Matrix G G R :=
   Matrix.of fun h ψ => P.chi h ψ
 
-/-- Conjugate character matrix `F^*_{ψ, g} = P.chi (-g) ψ`. -/
-def conjCharMatrix : Matrix G G R :=
+private def conjCharMatrix : Matrix G G R :=
   Matrix.of fun ψ g => P.chi (-g) ψ
 
-theorem conjCharMatrix_mul_charMatrix :
+private theorem conjCharMatrix_mul_charMatrix :
     P.conjCharMatrix * P.charMatrix = (Fintype.card G : R) • (1 : Matrix G G R) := by
   ext ψ χ
   simp only [Matrix.mul_apply, conjCharMatrix, charMatrix, Matrix.of_apply, P.orth_sub_right ψ χ]
@@ -712,7 +562,7 @@ theorem conjCharMatrix_mul_charMatrix :
   · subst h; simp
   · simp [h]
 
-theorem groupConvMatrix_mul_charMatrix (v : G → R) :
+private theorem groupConvMatrix_mul_charMatrix (v : G → R) :
     groupConvMatrix v * P.charMatrix =
       P.charMatrix * Matrix.diagonal (fun ψ => P.fourierEval v (-ψ)) := by
   ext g ψ
@@ -733,7 +583,7 @@ theorem groupConvMatrix_mul_charMatrix (v : G → R) :
   simp_rw [hfactor, ← Finset.mul_sum]
   rfl
 
-theorem conjCharMatrix_mul_groupConvMatrix_mul_charMatrix (v : G → R) :
+private theorem conjCharMatrix_mul_groupConvMatrix_mul_charMatrix (v : G → R) :
     P.conjCharMatrix * groupConvMatrix v * P.charMatrix =
       Matrix.diagonal (fun ψ => (Fintype.card G : R) * P.fourierEval v (-ψ)) := by
   calc
@@ -753,9 +603,7 @@ theorem conjCharMatrix_mul_groupConvMatrix_mul_charMatrix (v : G → R) :
         · subst h; simp
         · simp [h, Matrix.diagonal]
 
-/-- **Fraction-Free Dedekind–Frobenius Determinant Theorem** over any `CommRing R`:
-`|G|^{|G|} * det(M_G(v)) = |G|^{|G|} * ∏ ψ, v̂(ψ)`. -/
-theorem pow_card_mul_det_groupConvMatrix (v : G → R) :
+private theorem pow_card_mul_det_groupConvMatrix (v : G → R) :
     (Fintype.card G : R) ^ Fintype.card G * (groupConvMatrix v).det =
       (Fintype.card G : R) ^ Fintype.card G * ∏ ψ : G, P.fourierEval v ψ := by
   have hFull := congrArg Matrix.det (P.conjCharMatrix_mul_groupConvMatrix_mul_charMatrix v)
@@ -789,10 +637,10 @@ theorem det_groupConvMatrix_eq_prod_fourier [NoZeroDivisors R]
   have hpow : (Fintype.card G : R) ^ Fintype.card G ≠ 0 := pow_ne_zero _ hcard
   exact mul_left_cancel₀ hpow (P.pow_card_mul_det_groupConvMatrix v)
 
-/-- Integer-retraction Dedekind–Frobenius determinant formula for rings `R` with an additive
-retraction `π : R →+ ℤ` (such as `Cyc9.c0`) satisfying `π (|G|^{|G|} * x) = |G|^{|G|} * π x`
-and `π (d : R) = d`. -/
-theorem det_groupConvMatrix_eq_of_retraction [Nonempty G]
+/-- Integer-retraction Dedekind–Frobenius determinant formula for commutative rings `R` equipped
+with an additive retraction `π : R →+ ℤ` satisfying `π (|G|^{|G|} * x) = |G|^{|G|} * π x` and
+`π (d : R) = d` (recovering integer group determinants when `R` has zero divisors). -/
+theorem det_groupConvMatrix_eq_of_retraction
     (π : R →+ ℤ)
     (hπ_int : ∀ z : ℤ, π (z : R) = z)
     (hπ_pow_mul : ∀ x : R,
@@ -810,13 +658,15 @@ theorem det_groupConvMatrix_eq_of_retraction [Nonempty G]
   rw [← hmap] at heq
   have hretract := congrArg π heq
   rw [hπ_pow_mul, hπ_pow_mul, hπ_int] at hretract
-  have hcard_ne : (Fintype.card G : ℤ) ^ Fintype.card G ≠ 0 :=
-    pow_ne_zero _ (Nat.cast_ne_zero.mpr (Fintype.card_ne_zero))
+  have hcard_ne : (Fintype.card G : ℤ) ^ Fintype.card G ≠ 0 := by
+    cases Fintype.card G with
+    | zero => simp
+    | succ k => positivity
   exact mul_left_cancel₀ hcard_ne hretract
 
 end Basic
 
-/-! ### Constructors: `ZMod N`, Binary Products, and Finite Indexed Products -/
+/-! ### Constructors: `ZMod N` and Binary Products -/
 
 /-- Orthogonal character pairing on `ZMod N` from any primitive `N`-th root of unity `ω`
 in a field `K`. -/
@@ -841,8 +691,6 @@ def ofZModPrimitiveRoot {K : Type*} [Field K] {N : ℕ} [NeZero N]
       refine Finset.sum_congr rfl fun x _ => ?_
       rw [mul_comm]
     rw [hsum, sum_zmod_pow_isPrimitiveRoot hω δ, ZMod.card]
-  orth_left g := by
-    rw [sum_zmod_pow_isPrimitiveRoot hω g, ZMod.card]
 
 /-- Binary product of orthogonal character pairings on `G₁ × G₂`. -/
 def prod {G₁ G₂ R : Type*}
@@ -870,99 +718,6 @@ def prod {G₁ G₂ R : Type*}
     simp_rw [h1, ← Finset.sum_mul, P₁.orth δ.1]
     by_cases h10 : δ.1 = 0 <;> by_cases h20 : δ.2 = 0 <;>
       simp [Prod.ext_iff, h10, h20, Fintype.card_prod, Nat.cast_mul]
-  orth_left g := by
-    rw [Fintype.sum_prod_type]
-    have h1 : ∀ ψ₁ : G₁, (∑ ψ₂ : G₂, P₁.chi g.1 ψ₁ * P₂.chi g.2 ψ₂) =
-        P₁.chi g.1 ψ₁ * (if g.2 = 0 then (Fintype.card G₂ : R) else 0) := by
-      intro ψ₁
-      rw [← Finset.mul_sum, P₂.orth_left g.2]
-    simp_rw [h1, ← Finset.sum_mul, P₁.orth_left g.1]
-    by_cases h10 : g.1 = 0 <;> by_cases h20 : g.2 = 0 <;>
-      simp [Prod.ext_iff, h10, h20, Fintype.card_prod, Nat.cast_mul]
-
-/-- Finite indexed product of orthogonal character pairings on `∀ i : ι, G i`
-(including elementary abelian `p`-groups `Fin n → ZMod p`). -/
-def pi {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {G : ι → Type*} [∀ i, AddCommGroup (G i)] [∀ i, Fintype (G i)] [∀ i, DecidableEq (G i)]
-    {R : Type*} [CommRing R]
-    (P : ∀ i, OrthogonalCharacterPairing (G i) R) :
-    OrthogonalCharacterPairing (∀ i, G i) R where
-  chi g ψ := ∏ i : ι, (P i).chi (g i) (ψ i)
-  chi_zero_left ψ := by simp [fun i => (P i).chi_zero_left (ψ i)]
-  chi_zero_right g := by simp [fun i => (P i).chi_zero_right (g i)]
-  chi_add_left g₁ g₂ ψ := by
-    simp only [Pi.add_apply, (P _).chi_add_left, Finset.prod_mul_distrib]
-  chi_add_right g ψ₁ ψ₂ := by
-    simp only [Pi.add_apply, (P _).chi_add_right, Finset.prod_mul_distrib]
-  orth δ := by
-    rw [← Fintype.prod_sum (fun i x => (P i).chi x (δ i))]
-    have hterm : ∀ i : ι, (∑ x : G i, (P i).chi x (δ i)) =
-        if δ i = 0 then (Fintype.card (G i) : R) else 0 := fun i => (P i).orth (δ i)
-    simp_rw [hterm]
-    by_cases hδ : δ = 0
-    · subst hδ
-      simp [Fintype.card_pi, Nat.cast_prod]
-    · have hex : ∃ i : ι, δ i ≠ 0 := by
-        by_contra hall
-        push Not at hall
-        exact hδ (funext hall)
-      obtain ⟨i₀, hi₀⟩ := hex
-      have hprod0 : (∏ i : ι, if δ i = 0 then (Fintype.card (G i) : R) else 0) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ i₀) (by simp [hi₀])
-      simp [hδ, hprod0]
-  orth_left g := by
-    rw [← Fintype.prod_sum (fun i x => (P i).chi (g i) x)]
-    have hterm : ∀ i : ι, (∑ x : G i, (P i).chi (g i) x) =
-        if g i = 0 then (Fintype.card (G i) : R) else 0 := fun i => (P i).orth_left (g i)
-    simp_rw [hterm]
-    by_cases hg : g = 0
-    · subst hg
-      simp [Fintype.card_pi, Nat.cast_prod]
-    · have hex : ∃ i : ι, g i ≠ 0 := by
-        by_contra hall
-        push Not at hall
-        exact hg (funext hall)
-      obtain ⟨i₀, hi₀⟩ := hex
-      have hprod0 : (∏ i : ι, if g i = 0 then (Fintype.card (G i) : R) else 0) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_univ i₀) (by simp [hi₀])
-      simp [hg, hprod0]
-
-/-! ### Quotient Pullback Spectral Lemma -/
-
-/-- If `π : G →+ Q` is a surjective homomorphism with constant fiber cardinality `k`
-and character `ψ : G` factors through `π` as `P.chi g ψ = P_Q.chi (π g) φ`, then
-the Fourier transform of the pullback `F ∘ π` at `ψ` equals `k * P_Q.fourierEval F φ`. -/
-theorem fourierEval_comp_surjective
-    {G Q R : Type*}
-    [AddCommGroup G] [Fintype G] [DecidableEq G]
-    [AddCommGroup Q] [Fintype Q] [DecidableEq Q]
-    [CommRing R]
-    (P : OrthogonalCharacterPairing G R)
-    (P_Q : OrthogonalCharacterPairing Q R)
-    (π : G →+ Q) (k : ℕ)
-    (hfiber : ∀ q : Q, (Finset.univ.filter fun g : G => π g = q).card = k)
-    (ψ : G) (φ : Q)
-    (hchi : ∀ g : G, P.chi g ψ = P_Q.chi (π g) φ)
-    (F : Q → R) :
-    P.fourierEval (fun g => F (π g)) ψ = (k : R) * P_Q.fourierEval F φ := by
-  unfold fourierEval
-  simp_rw [hchi]
-  have hpart : (∑ g : G, F (π g) * P_Q.chi (π g) φ) =
-      ∑ q : Q, ∑ g ∈ Finset.univ.filter (fun g : G => π g = q), F (π g) * P_Q.chi (π g) φ := by
-    rw [← Finset.sum_fiberwise Finset.univ π (fun g => F (π g) * P_Q.chi (π g) φ)]
-  rw [hpart]
-  have hfib : ∀ q : Q,
-      (∑ g ∈ Finset.univ.filter (fun g : G => π g = q), F (π g) * P_Q.chi (π g) φ) =
-        (k : R) * (F q * P_Q.chi q φ) := by
-    intro q
-    have hcongr :
-        (∑ g ∈ Finset.univ.filter (fun g : G => π g = q), F (π g) * P_Q.chi (π g) φ) =
-          ∑ _g ∈ Finset.univ.filter (fun g : G => π g = q), F q * P_Q.chi q φ := by
-      refine Finset.sum_congr rfl fun g hg => ?_
-      have hpg : π g = q := (Finset.mem_filter.mp hg).2
-      rw [hpg]
-    rw [hcongr, Finset.sum_const, hfiber q, nsmul_eq_mul]
-  simp_rw [hfib, ← Finset.mul_sum]
 
 end OrthogonalCharacterPairing
 

@@ -6,14 +6,14 @@ import Mathlib.Tactic.Linarith
 # Prime-order multiplier
 
 For a difference set of prime order `n = k - l`, with `l < n`, the classical multiplier
-argument is particularly short. Compute the mixed difference counts in the group
-algebra of characteristic `n` (`TruthMines.Core.AbelianGroupRing G (ZMod n)`), then use their
-average to detect a translate.
+argument is particularly short. Compute the mixed difference counts in Mathlib's group
+algebra `AddMonoidAlgebra (ZMod n) G` of characteristic `n`, then use their average to
+detect a translate.
 -/
 
 namespace TruthMines.CyclicDifferenceSets
 
-open Finset TruthMines.Core
+open Finset AddMonoidAlgebra TruthMines.Core
 variable {G : Type*} [AddCommGroup G] [DecidableEq G] {D : Finset G} {k l n : ℕ}
 
 /-- The number of ordered pairs `(x,y)` of elements of `D` with `f x - y = t`.
@@ -41,43 +41,34 @@ private lemma total [Fintype G] (D : Finset G) (f : G → G) :
     simp
   simp only [h, sum_const, smul_eq_mul, sq]
 
-private lemma mixed_mod [Fintype G] [Fact n.Prime] (hd : IsDifferenceSet D k l)
+private lemma mixed_mod [Fact n.Prime] (hd : IsDifferenceSet D k l)
     (hk : k = n + l) (t : G) :
     (mixed D (fun x => n • x) t : ZMod n) = (l : ZMod n) := by
-  let A : AbelianGroupRing G (ZMod n) := ∑ x ∈ D, AbelianGroupRing.single x (1 : ZMod n)
-  let B : AbelianGroupRing G (ZMod n) := ∑ y ∈ D, AbelianGroupRing.single (-y) (1 : ZMod n)
-  have hc (j : ℕ) (u : G) : (A ^ (j + 1) * B).fn u = (l : ZMod n) ^ (j + 1) := by
+  let A := ∑ x ∈ D, single x (1 : ZMod n)
+  let B := ∑ y ∈ D, single (-y) (1 : ZMod n)
+  have hc (j : ℕ) (u : G) : (A ^ (j + 1) * B).coeff u = (l : ZMod n) ^ (j + 1) := by
     induction j generalizing u with
     | zero =>
       rw [pow_one, pow_one]
-      have hmul := AbelianGroupRing.sum_single_mul_sum_single_neg_fn (R := ZMod n) D id u
-      change (A * B).fn u = _
-      dsimp only [A, B]
-      change ((∑ x ∈ D, AbelianGroupRing.single (id x) (1 : ZMod n)) *
-        (∑ y ∈ D, AbelianGroupRing.single (-y) (1 : ZMod n))).fn u = _
-      rw [hmul]
+      change ((∑ x ∈ D, single (id x) (1 : ZMod n)) * B).coeff u = _
+      unfold B
+      rw [addMonoidAlgebra_sum_single_mul_neg_coeff]
       change (mixed D id u : ZMod n) = _
-      rw [hd.count u]
+      rw [hd.count]
       split <;> simp [hk]
     | succ j ih =>
       rw [pow_succ' A, mul_assoc]
-      have step (X : AbelianGroupRing G (ZMod n)) :
-          (A * X).fn u = ∑ x ∈ D, X.fn (u - x) := by
-        dsimp only [A]
-        rw [Finset.sum_mul, AbelianGroupRing.sum_fn]
-        refine Finset.sum_congr rfl fun x _ => ?_
-        simp only [AbelianGroupRing.mul_fn, TruthMines.Core.groupConv,
-          AbelianGroupRing.single_fn, ite_mul, one_mul, zero_mul]
-        simp
+      have step (X : AddMonoidAlgebra (ZMod n) G) :
+          (A * X).coeff u = ∑ x ∈ D, X.coeff (u - x) :=
+        addMonoidAlgebra_sum_single_one_mul_coeff D X u
       simp only [step, ih, sum_const, nsmul_eq_mul, hd.card, hk, Nat.cast_add, ZMod.natCast_self,
         zero_add]
       rw [pow_succ' _ (j + 1)]
   have hn : n - 1 + 1 = n := Nat.sub_add_cancel (Nat.Prime.pos Fact.out)
   have he := hc (n - 1) t
   rw [hn, ZMod.pow_card] at he
-  dsimp only [A, B] at he
-  rw [AbelianGroupRing.sum_single_pow_charP (R := ZMod n) D,
-    AbelianGroupRing.sum_single_mul_sum_single_neg_fn] at he
+  unfold A B at he
+  rw [addMonoidAlgebra_sum_single_pow_charP n D, addMonoidAlgebra_sum_single_mul_neg_coeff] at he
   exact he
 
 /-- The first multiplier argument for prime order, in any finite abelian group. -/

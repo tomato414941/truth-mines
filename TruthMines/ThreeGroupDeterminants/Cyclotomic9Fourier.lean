@@ -248,15 +248,12 @@ def cyc9Fourier {G : Type*} [Fintype G] (pair : G → G → ZMod 9) (v : G → �
 For any finite `AddCommGroup G` equipped with a bilinear orthogonal `ZMod 9`-valued character
 pairing, `groupDet v` equals the `c0` coordinate of the product of its `Cyc9` Fourier eigenvalues. -/
 theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
-    [Nonempty G]
     (pair : G → G → ZMod 9)
     (hsub_left : ∀ g₁ g₂ χ : G, pair (g₁ - g₂) χ = pair g₁ χ - pair g₂ χ)
     (hsub_right : ∀ g χ₁ χ₂ : G, pair g (χ₁ - χ₂) = pair g χ₁ - pair g χ₂)
     (hneg_right : ∀ g χ : G, pair g (-χ) = -pair g χ)
     (horth : ∀ χ : G,
       (∑ g : G, zeta9Pow (pair g χ)) = if χ = 0 then (Fintype.card G : Cyc9) else 0)
-    (horth_left : ∀ g : G,
-      (∑ χ : G, zeta9Pow (pair g χ)) = if g = 0 then (Fintype.card G : Cyc9) else 0)
     (v : G → ℤ) :
     groupDet v = (∏ χ : G, cyc9Fourier pair v χ).c0 := by
   let P : TruthMines.Core.OrthogonalCharacterPairing G Cyc9 :=
@@ -281,8 +278,7 @@ theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [
           have := hsub_right g ψ₁ (-ψ₂)
           simpa [sub_neg_eq_add, hneg_right, sub_eq_add_neg] using this
         rw [hadd, zeta9Pow_add]
-      orth := horth
-      orth_left := horth_left }
+      orth := horth }
   let π : Cyc9 →+ ℤ := { toFun := Cyc9.c0, map_zero' := rfl, map_add' := fun _ _ => rfl }
   have hdet := P.det_groupConvMatrix_eq_of_retraction π Cyc9.intCast_c0 (Cyc9.natCast_pow_c0_mul (Fintype.card G) (Fintype.card G)) v
   have hfour : ∀ χ : G, P.fourierEval (fun g => (v g : Cyc9)) χ = cyc9Fourier pair v χ := by
@@ -293,21 +289,6 @@ theorem groupDet_eq_prod_fourier_cyc9 {G : Type*} [AddCommGroup G] [Fintype G] [
   simp_rw [hfour] at hdet
   exact hdet
 
-/-- Specialization of `groupDet_eq_prod_fourier_cyc9` when `pair` is symmetric. -/
-private theorem groupDet_eq_prod_fourier_cyc9_symm {G : Type*} [AddCommGroup G] [Fintype G]
-    [DecidableEq G] [Nonempty G]
-    (pair : G → G → ZMod 9)
-    (hsymm : ∀ g χ : G, pair g χ = pair χ g)
-    (hsub_left : ∀ g₁ g₂ χ : G, pair (g₁ - g₂) χ = pair g₁ χ - pair g₂ χ)
-    (hsub_right : ∀ g χ₁ χ₂ : G, pair g (χ₁ - χ₂) = pair g χ₁ - pair g χ₂)
-    (hneg_right : ∀ g χ : G, pair g (-χ) = -pair g χ)
-    (horth : ∀ χ : G,
-      (∑ g : G, zeta9Pow (pair g χ)) = if χ = 0 then (Fintype.card G : Cyc9) else 0)
-    (v : G → ℤ) :
-    groupDet v = (∏ χ : G, cyc9Fourier pair v χ).c0 :=
-  groupDet_eq_prod_fourier_cyc9 pair hsub_left hsub_right hneg_right horth
-    (fun g => by simpa [hsymm] using horth g) v
-
 /-! ## Pairings for `ElemAbelianGroup 3 3`, `ZMod 9 × ZMod 3`, and `ZMod 9 × ZMod 9` -/
 
 /-- Orthogonal character pairing on `ElemAbelianGroup 3 3 = (Fin 3 → ZMod 3)`. -/
@@ -316,7 +297,7 @@ def pairZ3Cube (g χ : ElemAbelianGroup 3 3) : ZMod 9 :=
 
 theorem groupDet_z3Cube_eq_prod_fourier (v : ElemAbelianGroup 3 3 → ℤ) :
     groupDet v = (∏ χ : ElemAbelianGroup 3 3, cyc9Fourier pairZ3Cube v χ).c0 := by
-  refine groupDet_eq_prod_fourier_cyc9_symm pairZ3Cube (fun g χ => by simp [pairZ3Cube, mul_comm]) ?_ ?_ ?_ ?_ v
+  refine groupDet_eq_prod_fourier_cyc9 pairZ3Cube ?_ ?_ ?_ ?_ v
   · intro g₁ g₂ χ
     dsimp [pairZ3Cube]
     have h : (g₁ 0 - g₂ 0) * χ 0 + (g₁ 1 - g₂ 1) * χ 1 + (g₁ 2 - g₂ 2) * χ 2 =
@@ -371,7 +352,7 @@ def pairZ9Z3 (g χ : ZMod 9 × ZMod 3) : ZMod 9 :=
 
 theorem groupDet_z9Z3_eq_prod_fourier (v : ZMod 9 × ZMod 3 → ℤ) :
     groupDet v = (∏ χ : ZMod 9 × ZMod 3, cyc9Fourier pairZ9Z3 v χ).c0 := by
-  refine groupDet_eq_prod_fourier_cyc9_symm pairZ9Z3 (fun g χ => by simp [pairZ9Z3, mul_comm]) ?_ ?_ ?_ ?_ v
+  refine groupDet_eq_prod_fourier_cyc9 pairZ9Z3 ?_ ?_ ?_ ?_ v
   · intro g₁ g₂ χ
     dsimp [pairZ9Z3]
     have h2 : (g₁.2 - g₂.2) * χ.2 = g₁.2 * χ.2 - g₂.2 * χ.2 := sub_mul _ _ _
@@ -404,7 +385,7 @@ def pairZ9Sq (g χ : ZMod 9 × ZMod 9) : ZMod 9 :=
 
 theorem groupDet_z9Sq_eq_prod_fourier (v : ZMod 9 × ZMod 9 → ℤ) :
     groupDet v = (∏ χ : ZMod 9 × ZMod 9, cyc9Fourier pairZ9Sq v χ).c0 := by
-  refine groupDet_eq_prod_fourier_cyc9_symm pairZ9Sq (fun g χ => by simp [pairZ9Sq, mul_comm]) ?_ ?_ ?_ ?_ v
+  refine groupDet_eq_prod_fourier_cyc9 pairZ9Sq ?_ ?_ ?_ ?_ v
   · intro g₁ g₂ χ; dsimp [pairZ9Sq]; ring
   · intro g χ₁ χ₂; dsimp [pairZ9Sq]; ring
   · intro g χ; dsimp [pairZ9Sq]; ring
