@@ -82,8 +82,9 @@ Its numerical evaluation is outside the result.
   $(2D)^{144}$. The single-conic estimate now applies to the whole
   block, while the ratio estimate controls the counts at both heights.
   Summing [the weighted estimates](Weighted.lean) over dyadic blocks
-  gives [a first estimate](Variation.lean) of order $B^{1/2-\delta}$
-  whenever $\sigma+144\delta<1/2$ and $\delta>0$.
+  gives [a first estimate](Variation.lean) for the sum of absolute errors
+  with weights $T^\sigma$, of order $B^{1/2-\delta}$
+  whenever $\sigma\ge 0$, $\sigma+144\delta<1/2$ and $\delta>0$.
 
 ## Evaluating the conic densities
 
