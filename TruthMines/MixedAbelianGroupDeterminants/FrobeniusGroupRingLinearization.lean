@@ -1,3 +1,4 @@
+import TruthMines.Core.GroupRingFrobenius
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Data.Nat.Choose.Lucas
 import TruthMines.MixedAbelianGroupDeterminants.MixedQuotientFourierReduction
@@ -51,21 +52,14 @@ open Finset Polynomial PowerSeries TruthMines.VandiverBernoulliGroupDeterminants
 
 /-- Wrapper equipping `(ZMod p → ℤ)` with its `CommRing` structure under cyclic convolution
 `cycMul` and identity `cycOne`. -/
-structure CycGroupRing (p : ℕ) where
-  fn : ZMod p → ℤ
+abbrev CycGroupRing (p : ℕ) : Type :=
+  TruthMines.Core.AbelianGroupRing (ZMod p) ℤ
 
 namespace CycGroupRing
 
 @[ext]
-theorem ext {p : ℕ} {a b : CycGroupRing p} (h : ∀ z : ZMod p, a.fn z = b.fn z) : a = b := by
-  cases a; cases b; simp only [mk.injEq]; funext z; exact h z
-
-instance {p : ℕ} : Zero (CycGroupRing p) := ⟨⟨fun _ => 0⟩⟩
-instance {p : ℕ} [NeZero p] : One (CycGroupRing p) := ⟨⟨cycOne⟩⟩
-instance {p : ℕ} : Add (CycGroupRing p) := ⟨fun a b => ⟨fun z => a.fn z + b.fn z⟩⟩
-instance {p : ℕ} : Neg (CycGroupRing p) := ⟨fun a => ⟨fun z => -a.fn z⟩⟩
-instance {p : ℕ} : Sub (CycGroupRing p) := ⟨fun a b => ⟨fun z => a.fn z - b.fn z⟩⟩
-instance {p : ℕ} [NeZero p] : Mul (CycGroupRing p) := ⟨fun a b => ⟨cycMul a.fn b.fn⟩⟩
+theorem ext {p : ℕ} {a b : CycGroupRing p} (h : ∀ z : ZMod p, a.fn z = b.fn z) : a = b :=
+  TruthMines.Core.AbelianGroupRing.ext h
 
 @[simp] theorem zero_fn {p : ℕ} (z : ZMod p) : (0 : CycGroupRing p).fn z = 0 := rfl
 @[simp] theorem one_fn {p : ℕ} [NeZero p] (z : ZMod p) :
@@ -79,45 +73,6 @@ instance {p : ℕ} [NeZero p] : Mul (CycGroupRing p) := ⟨fun a b => ⟨cycMul 
 @[simp] theorem mul_fn {p : ℕ} [NeZero p] (a b : CycGroupRing p) (z : ZMod p) :
     (a * b).fn z = cycMul a.fn b.fn z := rfl
 
-private theorem cycMul_comm {p : ℕ} [NeZero p] (u v : ZMod p → ℤ) :
-    cycMul u v = cycMul v u := by
-  funext t
-  unfold cycMul
-  refine Fintype.sum_equiv (Equiv.subLeft t)
-    (fun x => u x * v (t - x)) (fun y => v y * u (t - y)) fun x => ?_
-  simp only [Equiv.subLeft_apply, sub_sub_cancel, mul_comm]
-
-instance {p : ℕ} [NeZero p] : CommRing (CycGroupRing p) where
-  add_assoc a b c := by ext z; simp [add_assoc]
-  zero_add a := by ext z; simp
-  add_zero a := by ext z; simp
-  nsmul := nsmulRec
-  sub_eq_add_neg a b := by ext z; simp [sub_eq_add_neg]
-  zsmul := zsmulRec
-  neg_add_cancel a := by ext z; simp
-  add_comm a b := by ext z; simp [add_comm]
-  left_distrib a b c := by
-    ext t
-    simp only [mul_fn, add_fn, cycMul, mul_add, Finset.sum_add_distrib]
-  right_distrib a b c := by
-    ext t
-    simp only [mul_fn, add_fn, cycMul, add_mul, Finset.sum_add_distrib]
-  zero_mul a := by ext t; simp [cycMul]
-  mul_zero a := by ext t; simp [cycMul]
-  mul_assoc a b c := by
-    ext t
-    change cycMul (cycMul a.fn b.fn) c.fn t = cycMul a.fn (cycMul b.fn c.fn) t
-    rw [cycMul_assoc]
-  one_mul a := by
-    ext t
-    rw [mul_fn, show (1 : CycGroupRing p).fn = cycOne from rfl, cycMul_comm, cycMul_one]
-  mul_one a := by
-    ext t
-    rw [mul_fn, show (1 : CycGroupRing p).fn = cycOne from rfl, cycMul_one]
-  mul_comm a b := by
-    ext t
-    simp only [mul_fn, cycMul_comm]
-
 @[simp]
 theorem pow_fn {p : ℕ} [NeZero p] (a : CycGroupRing p) :
     ∀ m : ℕ, (a ^ m).fn = cycPow a.fn m
@@ -130,30 +85,22 @@ theorem pow_fn {p : ℕ} [NeZero p] (a : CycGroupRing p) :
 @[simp]
 theorem sum_fn {p : ℕ} [NeZero p] {ι : Type*} (s : Finset ι) (f : ι → CycGroupRing p)
     (z : ZMod p) :
-    (∑ i ∈ s, f i).fn z = ∑ i ∈ s, (f i).fn z := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => rfl
-  | @insert i s hi ih => simp [Finset.sum_insert hi, ih]
+    (∑ i ∈ s, f i).fn z = ∑ i ∈ s, (f i).fn z :=
+  TruthMines.Core.AbelianGroupRing.sum_fn s f z
 
 @[simp]
-theorem natCast_fn {p : ℕ} [NeZero p] :
-    ∀ (n : ℕ) (z : ZMod p), ((n : CycGroupRing p)).fn z = (n : ℤ) * cycOne z
-  | 0, _ => by simp
-  | n + 1, z => by
-    rw [Nat.cast_succ, add_fn, natCast_fn n z, one_fn, Nat.cast_succ]
-    ring
+theorem natCast_fn {p : ℕ} [NeZero p] (n : ℕ) (z : ZMod p) :
+    ((n : CycGroupRing p)).fn z = (n : ℤ) * cycOne z := by
+  rw [TruthMines.Core.AbelianGroupRing.natCast_fn]
+  dsimp [cycOne]
+  split_ifs <;> ring
 
 @[simp]
 theorem intCast_fn {p : ℕ} [NeZero p] (n : ℤ) (z : ZMod p) :
     ((n : CycGroupRing p)).fn z = n * cycOne z := by
-  cases n with
-  | ofNat k =>
-    simp
-  | negSucc k =>
-    rw [Int.cast_negSucc, neg_fn, natCast_fn (k + 1) z, Int.negSucc_eq]
-    push_cast
-    ring
+  rw [TruthMines.Core.AbelianGroupRing.intCast_fn]
+  dsimp [cycOne]
+  split_ifs <;> ring
 
 @[simp]
 theorem intCast_mul_fn {p : ℕ} [NeZero p] (n : ℤ) (a : CycGroupRing p) (z : ZMod p) :
@@ -161,9 +108,9 @@ theorem intCast_mul_fn {p : ℕ} [NeZero p] (n : ℤ) (a : CycGroupRing p) (z : 
   rw [mul_fn]
   unfold cycMul
   rw [Finset.sum_eq_single (0 : ZMod p)]
-  · simp [intCast_fn, cycOne]
+  · simp
   · intro x _ hx0
-    simp [intCast_fn, cycOne, hx0]
+    simp [hx0]
   · intro hmem; exact False.elim (hmem (Finset.mem_univ 0))
 
 /-- Frobenius `p`-th power congruence step in `CycGroupRing p`: for any odd prime `p ≥ 3` and
@@ -174,99 +121,7 @@ theorem frobenius_pow_step {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p
       (1 + (((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ p =
         1 + (((p : ℤ) ^ (m + 1) : ℤ) : CycGroupRing p) * d' ∧
       ∀ z : ZMod p, (d'.fn z : ZMod p) = (d.fn z : ZMod p) := by
-  have hexp : (1 + (((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ p =
-      ∑ k ∈ Finset.range (p + 1),
-        (((p.choose k : ℕ) : ℤ) : CycGroupRing p) *
-          ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k := by
-    rw [add_comm, add_pow]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    simp [one_pow, mul_one, mul_comm]
-  have hsplit_range : Finset.range (p + 1) =
-      insert 0 (insert 1 (Finset.Ico 2 (p + 1))) := by
-    ext k
-    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
-    omega
-  rw [hsplit_range, Finset.sum_insert (by simp), Finset.sum_insert (by simp)] at hexp
-  have hk0 : (((p.choose 0 : ℕ) : ℤ) : CycGroupRing p) *
-      ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ 0 = 1 := by simp
-  have hk1 : (((p.choose 1 : ℕ) : ℤ) : CycGroupRing p) *
-      ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ 1 =
-      (((p : ℤ) ^ (m + 1) : ℤ) : CycGroupRing p) * d := by
-    rw [Nat.choose_one_right, pow_one, ← mul_assoc, ← Int.cast_mul, pow_succ']
-  have htail : ∀ k ∈ Finset.Ico 2 (p + 1), ∃ rk : CycGroupRing p,
-      (((p.choose k : ℕ) : ℤ) : CycGroupRing p) *
-        ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k =
-        (((p : ℤ) ^ (m + 2) : ℤ) : CycGroupRing p) * rk := by
-    intro k hk
-    have hk_in := Finset.mem_Ico.mp hk
-    have hpow_term : ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k =
-        (((p : ℤ) ^ (m * k) : ℤ) : CycGroupRing p) * d ^ k := by
-      rw [mul_pow, ← Int.cast_pow, ← pow_mul]
-    rw [hpow_term]
-    by_cases hkp : k = p
-    · rw [hkp]
-      have hge : m + 2 ≤ m * p := by
-        have h1 : 2 ≤ (p - 1) * m := by
-          calc
-            2 = 2 * 1 := by ring
-            _ ≤ (p - 1) * m := Nat.mul_le_mul (by omega) hm
-        have h2 : m + (p - 1) * m = m * p := by
-          calc
-            m + (p - 1) * m = (1 + (p - 1)) * m := by ring
-            _ = p * m := by rw [show 1 + (p - 1) = p by omega]
-            _ = m * p := mul_comm p m
-        omega
-      refine ⟨(((p : ℤ) ^ (m * p - (m + 2)) : ℤ) : CycGroupRing p) * d ^ p, ?_⟩
-      rw [Nat.choose_self, Nat.cast_one, Int.cast_one, one_mul, ← mul_assoc, ← Int.cast_mul,
-        ← pow_add, Nat.add_sub_of_le hge]
-    · have hk_lt : k < p := by omega
-      obtain ⟨c, hc⟩ := Nat.Prime.dvd_choose_self hp (by omega) hk_lt
-      have hge : m + 2 ≤ 1 + m * k := by
-        have h2m : 2 * m ≤ m * k := by
-          rw [mul_comm 2 m]
-          exact Nat.mul_le_mul_left m (by omega)
-        omega
-      refine ⟨((c : ℤ) : CycGroupRing p) *
-        ((((p : ℤ) ^ (1 + m * k - (m + 2)) : ℤ) : CycGroupRing p) * d ^ k), ?_⟩
-      have hcoeff : (((p.choose k : ℕ) : ℤ) * (p : ℤ) ^ (m * k)) =
-          (p : ℤ) ^ (m + 2) * ((c : ℤ) * (p : ℤ) ^ (1 + m * k - (m + 2))) := by
-        rw [hc, Nat.cast_mul]
-        calc
-          ((p : ℤ) * (c : ℤ)) * (p : ℤ) ^ (m * k)
-            = ((p : ℤ) ^ 1 * (p : ℤ) ^ (m * k)) * (c : ℤ) := by rw [pow_one]; ring
-          _ = (p : ℤ) ^ (1 + m * k) * (c : ℤ) := by rw [← pow_add]
-          _ = ((p : ℤ) ^ (m + 2) * (p : ℤ) ^ (1 + m * k - (m + 2))) * (c : ℤ) := by
-              rw [← pow_add, Nat.add_sub_of_le hge]
-          _ = (p : ℤ) ^ (m + 2) * ((c : ℤ) * (p : ℤ) ^ (1 + m * k - (m + 2))) := by ring
-      rw [← mul_assoc, ← Int.cast_mul, hcoeff, Int.cast_mul, Int.cast_mul]
-      ring
-  choose r_fn hr_fn using htail
-  let R_sum : CycGroupRing p :=
-    ∑ k ∈ Finset.Ico 2 (p + 1),
-      if hk : k ∈ Finset.Ico 2 (p + 1) then r_fn k hk else 0
-  have hsum_eq : (∑ k ∈ Finset.Ico 2 (p + 1),
-      (((p.choose k : ℕ) : ℤ) : CycGroupRing p) *
-        ((((p : ℤ) ^ m : ℤ) : CycGroupRing p) * d) ^ k) =
-      (((p : ℤ) ^ (m + 2) : ℤ) : CycGroupRing p) * R_sum := by
-    dsimp only [R_sum]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    simp only [hk, ↓reduceDIte]
-    exact hr_fn k hk
-  let d' : CycGroupRing p := d + ((p : ℤ) : CycGroupRing p) * R_sum
-  refine ⟨d', ?_, ?_⟩
-  · rw [hk0, hk1, hsum_eq] at hexp
-    rw [hexp]
-    dsimp only [d']
-    have hp_split : (((p : ℤ) ^ (m + 2) : ℤ) : CycGroupRing p) =
-        (((p : ℤ) ^ (m + 1) : ℤ) : CycGroupRing p) * ((p : ℤ) : CycGroupRing p) := by
-      rw [← Int.cast_mul, pow_succ]
-    rw [hp_split]
-    ring
-  · intro z
-    dsimp only [d']
-    rw [add_fn, intCast_mul_fn, Int.cast_add, Int.cast_mul, Int.cast_natCast,
-      ZMod.natCast_self, zero_mul, add_zero]
+  simpa using TruthMines.Core.AbelianGroupRing.frobenius_pow_step hp hp_odd hm d
 
 /-- Iterating `frobenius_pow_step` `s` times from `1 + p * d₀`. -/
 theorem frobenius_pow_iter {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p)
@@ -275,12 +130,8 @@ theorem frobenius_pow_iter {p : ℕ} [NeZero p] (hp : p.Prime) (hp_odd : 3 ≤ p
       (1 + ((p : ℤ) : CycGroupRing p) * d₀) ^ (p ^ s) =
         1 + (((p : ℤ) ^ (s + 1) : ℤ) : CycGroupRing p) * ds ∧
       ∀ z : ZMod p, (ds.fn z : ZMod p) = (d₀.fn z : ZMod p)
-  | 0 => ⟨d₀, by simp, fun _ => rfl⟩
-  | s + 1 => by
-    obtain ⟨ds, hds_eq, hds_mod⟩ := frobenius_pow_iter hp hp_odd d₀ s
-    obtain ⟨ds', hds'_eq, hds'_mod⟩ := frobenius_pow_step hp hp_odd (Nat.succ_pos s) ds
-    refine ⟨ds', ?_, fun z => (hds'_mod z).trans (hds_mod z)⟩
-    rw [pow_succ, pow_mul, hds_eq, hds'_eq]
+  | s => by
+    simpa using TruthMines.Core.AbelianGroupRing.frobenius_pow_iter hp hp_odd s d₀
 
 /-- Linearization of `(1 + p^{t - 1} * d)^e` for `t ≥ 2`. -/
 theorem linearize_pow_exp {p : ℕ} [NeZero p] {t : ℕ} (ht : 2 ≤ t)
