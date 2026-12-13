@@ -9,11 +9,9 @@ with the explicit `700`-coordinate independent word set `S : Finset (Fin 700 →
 state `0` of root shape `SevenHundredRoot` (global shape `59` of the cross-decomposition grammar),
 establishing purely inside Lean's kernel:
 
-1. `flatWordSet_reparenthesization_eq`: associative re-parenthesization `(A · B) · C = A · (B · C)`
-   preserves the exact concatenated flat word set in `Finset (Fin d → Fin 7)`.
-2. `exists_sevenCycle_sevenHundred_indepSet`: existence of a finite independent set in
+1. `exists_sevenCycle_sevenHundred_indepSet`: existence of a finite independent set in
    `strongPower (SimpleGraph.cycleGraph 7) 700` of exact `360`-digit cardinality `M`.
-3. `shannonCapacity_sevenCycle_gt_crossDecomposition`:
+2. `shannonCapacity_sevenCycle_gt_crossDecomposition`:
    `3258840783182449645800016987965 / 10^30 < shannonCapacity (SimpleGraph.cycleGraph 7)`.
 -/
 
@@ -34,33 +32,7 @@ def crossDecompositionLowerNumerator : ℕ :=
 def crossDecompositionDecimalScale : ℕ :=
   10 ^ 30
 
-/-- Associative re-parenthesization `(A · B) · C = A · (B · C)` preserves the exact flat
-concatenated word set in `Finset (Fin d → Fin 7)` (such as `(35 + 5) + 5 = 35 + (5 + 5) = 55`
-in `U55` and `(10 + 5) + 5 = 10 + (5 + 5) = 20` in `U80`). -/
-theorem flatWordSet_reparenthesization_eq {d₁ d₂ d₃ d₁₂ d₂₃ d : ℕ}
-    (h₁₂ : d₁ + d₂ = d₁₂) (h₂₃ : d₂ + d₃ = d₂₃)
-    (hL : d₁₂ + d₃ = d) (hR : d₁ + d₂₃ = d)
-    (A : Finset (Fin d₁ → Fin 7)) (B : Finset (Fin d₂ → Fin 7))
-    (C : Finset (Fin d₃ → Fin 7)) :
-    (((A ×ˢ B).map ⟨fun uv => castWord h₁₂ (concatWords uv.1 uv.2),
-        (castWord_injective h₁₂).comp concatWords_injective⟩) ×ˢ C).map
-      ⟨fun uw => castWord hL (concatWords uw.1 uw.2),
-        (castWord_injective hL).comp concatWords_injective⟩ =
-    (A ×ˢ ((B ×ˢ C).map ⟨fun vw => castWord h₂₃ (concatWords vw.1 vw.2),
-        (castWord_injective h₂₃).comp concatWords_injective⟩)).map
-      ⟨fun uvw => castWord hR (concatWords uvw.1 uvw.2),
-        (castWord_injective hR).comp concatWords_injective⟩ := by
-  ext x
-  simp only [Finset.mem_map, Finset.mem_product, Function.Embedding.coeFn_mk]
-  constructor
-  · rintro ⟨⟨_, w⟩, ⟨⟨⟨u, v⟩, ⟨hu, hv⟩, rfl⟩, hw⟩, rfl⟩
-    exact ⟨⟨u, _⟩, ⟨hu, ⟨v, w⟩, ⟨hv, hw⟩, rfl⟩,
-      (castWord_concatWords_assoc h₁₂ h₂₃ hL hR u v w).symm⟩
-  · rintro ⟨⟨u, _⟩, ⟨hu, ⟨⟨v, w⟩, ⟨hv, hw⟩, rfl⟩⟩, rfl⟩
-    exact ⟨⟨_, w⟩, ⟨⟨⟨u, v⟩, ⟨hu, hv⟩, rfl⟩, hw⟩,
-      castWord_concatWords_assoc h₁₂ h₂₃ hL hR u v w⟩
-
-theorem sevenHundredRoot_stateZero_size :
+private theorem sevenHundredRoot_stateZero_size :
     sevenHundredRootSizes.getD 0 0 = crossDecompositionCodeCardinality := by
   decide +kernel
 
@@ -76,21 +48,9 @@ theorem exists_sevenCycle_sevenHundred_indepSet :
     isIndepSet_strongPower_of_pairwise_separated (hIntra 0 (by decide)), ?_⟩
   rw [hCard 0 (by decide), sevenHundredRoot_stateZero_size]
 
-theorem sevenCycle_sevenHundred_indepNum_ge :
-    crossDecompositionCodeCardinality ≤
-      (strongPower (SimpleGraph.cycleGraph 7) 700).indepNum := by
-  rcases exists_sevenCycle_sevenHundred_indepSet with ⟨S, hInd, hCard⟩
-  rw [← hCard]
-  exact hInd.card_le_indepNum
-
-theorem crossDecomposition_lower_pow_lt :
+private theorem crossDecomposition_lower_pow_lt :
     crossDecompositionLowerNumerator ^ 700 <
       crossDecompositionDecimalScale ^ 700 * crossDecompositionCodeCardinality := by
-  decide +kernel
-
-theorem crossDecomposition_upper_pow_gt :
-    crossDecompositionDecimalScale ^ 700 * crossDecompositionCodeCardinality <
-      (crossDecompositionLowerNumerator + 1) ^ 700 := by
   decide +kernel
 
 /-- **Main Theorem**: The Shannon capacity of the seven-cycle `C₇` strictly exceeds
@@ -111,25 +71,5 @@ theorem shannonCapacity_sevenCycle_gt_crossDecomposition :
       (by decide) crossDecomposition_lower_pow_lt
   simpa only [crossDecompositionLowerNumerator, crossDecompositionDecimalScale,
     Nat.cast_pow, Nat.cast_ofNat] using hCap
-
-/-- Strict improvement over the earlier rectangle-repacking `30`-decimal lower endpoint. -/
-theorem shannonCapacity_sevenCycle_gt_rectangleRepackingRecord :
-    (3258840763059353409471577589461 : ℝ) / (10 : ℝ) ^ 30 <
-      shannonCapacity (SimpleGraph.cycleGraph 7) := by
-  have hStep :
-      (3258840763059353409471577589461 : ℝ) / (10 : ℝ) ^ 30 <
-        (3258840783182449645800016987965 : ℝ) / (10 : ℝ) ^ 30 := by
-    norm_num
-  exact lt_trans hStep shannonCapacity_sevenCycle_gt_crossDecomposition
-
-/-- Strict improvement over Ahmed's `700`-coordinate `30`-decimal lower endpoint. -/
-theorem shannonCapacity_sevenCycle_gt_ahmedRecord :
-    (3258840749111019675776102925275 : ℝ) / (10 : ℝ) ^ 30 <
-      shannonCapacity (SimpleGraph.cycleGraph 7) := by
-  have hStep :
-      (3258840749111019675776102925275 : ℝ) / (10 : ℝ) ^ 30 <
-        (3258840783182449645800016987965 : ℝ) / (10 : ℝ) ^ 30 := by
-    norm_num
-  exact lt_trans hStep shannonCapacity_sevenCycle_gt_crossDecomposition
 
 end TruthMines.ShannonCapacitySevenCycle

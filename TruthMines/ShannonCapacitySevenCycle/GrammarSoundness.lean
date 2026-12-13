@@ -10,10 +10,8 @@ finite independent word sets (`Finset (Fin d → Fin 7)`) in `strongPower (Simpl
    `words u : Finset (Fin d → Fin 7)` of pairwise `WordSeparated (cycleGraph 7)` words with exact
    cardinality `(words u).card = sizes.getD 0 u`, and every `1`-bit `sepBit sepByA u v = true`
    certifies pairwise `WordSeparated (cycleGraph 7)` separation between `words u` and `words v`.
-2. Coordinate re-indexing `castWord (h : d₁ = d₂)` and strict associativity of `Fin.addCases`
-   word concatenation (`castWord_concatWords_assoc`), establishing that re-parenthesized binary
-   product decompositions of equal total width (such as the width-`55` and width-`80`
-   re-parenthesizations) denote identical flat word sets in `Fin d → Fin 7`.
+2. Coordinate re-indexing `castWord (h : d₁ = d₂)` and finite term unions `unionTerms` preserving
+   pairwise separation and summing term cardinalities over disjoint independent word sets.
 3. Closed soundness theorems for all grammar rules (`validShape_of_letter`, `validShape_of_mixed`,
    `validShape_of_directProduct`, `validShape_of_tiledProduct`, `validShape_of_singleBatchProduct`)
    and the root capacity bridge `shannonCapacity_sevenCycle_gt_of_validShape`.
@@ -27,7 +25,7 @@ noncomputable section
 
 open SimpleGraph
 
-/-! ## 1. Coordinate Re-Indexing, Associativity of `concatWords`, and Finite Term Unions -/
+/-! ## 1. Coordinate Re-Indexing and Finite Term Unions -/
 
 /-- Re-index a `d₁`-letter word along an equality `h : d₁ = d₂` into `Fin d₂ → α`. -/
 def castWord {α : Type*} {d₁ d₂ : ℕ} (h : d₁ = d₂) (w : Fin d₁ → α) : Fin d₂ → α :=
@@ -47,54 +45,6 @@ theorem wordSeparated_castWord {α : Type*} {G : SimpleGraph α} {d₁ d₂ : �
   refine ⟨Fin.cast h i, ?_, ?_⟩
   · simpa [castWord] using hne
   · simpa [castWord] using hnadj
-
-theorem concatWords_apply_lt {α : Type*} {d₁ d₂ : ℕ} (u : Fin d₁ → α) (v : Fin d₂ → α)
-    (i : Fin (d₁ + d₂)) (hi : i.val < d₁) :
-    concatWords u v i = u ⟨i.val, hi⟩ := by
-  trans concatWords u v (Fin.castAdd d₂ ⟨i.val, hi⟩)
-  · congr 1
-  · exact concatWords_castAdd u v ⟨i.val, hi⟩
-
-theorem concatWords_apply_ge {α : Type*} {d₁ d₂ : ℕ} (u : Fin d₁ → α) (v : Fin d₂ → α)
-    (i : Fin (d₁ + d₂)) (hi : d₁ ≤ i.val) :
-    concatWords u v i = v ⟨i.val - d₁, by omega⟩ := by
-  trans concatWords u v (Fin.natAdd d₁ ⟨i.val - d₁, by omega⟩)
-  · congr 1; ext; simp; omega
-  · exact concatWords_natAdd u v ⟨i.val - d₁, by omega⟩
-
-/-- Word concatenation via `Fin.addCases` is strictly associative on flat `Fin d → α` tuples:
-left-associated `(u ++ v) ++ w` and right-associated `u ++ (v ++ w)` produce the exact same
-`Fin d → α` word. -/
-theorem castWord_concatWords_assoc {α : Type*} {d₁ d₂ d₃ d₁₂ d₂₃ d : ℕ}
-    (h₁₂ : d₁ + d₂ = d₁₂) (h₂₃ : d₂ + d₃ = d₂₃)
-    (hL : d₁₂ + d₃ = d) (hR : d₁ + d₂₃ = d)
-    (u : Fin d₁ → α) (v : Fin d₂ → α) (w : Fin d₃ → α) :
-    castWord hL (concatWords (castWord h₁₂ (concatWords u v)) w) =
-      castWord hR (concatWords u (castWord h₂₃ (concatWords v w))) := by
-  funext i
-  dsimp only [castWord]
-  by_cases h1 : i.val < d₁
-  · rw [concatWords_apply_lt _ _ _ (by simp; omega)]
-    dsimp only [castWord]
-    rw [concatWords_apply_lt _ _ _ (by simp; omega),
-        concatWords_apply_lt _ _ _ (by simp; omega)]
-    rfl
-  · by_cases h2 : i.val < d₁ + d₂
-    · rw [concatWords_apply_lt _ _ _ (by simp; omega)]
-      dsimp only [castWord]
-      rw [concatWords_apply_ge _ _ _ (by simp; omega),
-          concatWords_apply_ge _ _ _ (by simp; omega)]
-      dsimp only [castWord]
-      rw [concatWords_apply_lt _ _ _ (by simp; omega)]
-      rfl
-    · rw [concatWords_apply_ge _ _ _ (by simp; omega),
-          concatWords_apply_ge _ _ _ (by simp; omega)]
-      dsimp only [castWord]
-      rw [concatWords_apply_ge _ _ _ (by simp; omega)]
-      congr 1
-      ext
-      simp
-      omega
 
 /-- Disjoint/general finite union of term word sets across a list of term descriptors. -/
 def unionTerms {α τ : Type*} [DecidableEq α] (F : τ → Finset α) : List τ → Finset α
