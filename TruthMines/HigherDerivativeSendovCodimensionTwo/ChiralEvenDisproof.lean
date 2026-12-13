@@ -15,13 +15,14 @@ This module refutes Sendov's even-degree codimension-two conjecture across **eve
 `n = 2 m + 2 ≥ 6` (`m ≥ 2`):
 
 * **Chiral Three-Point Unit-Circle Family (`chiralEvenPoly m`)**:
-  For every `m ≥ 1` (`n = 2 m + 2`, `s_rad = √(2 m)`), placing pairwise distinct multiplicities
-  `(1, m, m + 1)` at `1`, `chiralOmega1 m`, and `chiralOmega2 m` on the unit circle `‖z‖ = 1`
-  produces a polynomial `chiralEvenPoly m ∈ P_{2m + 2}` whose minimal enclosing zero disk is
-  strictly `D(0, 1)` (`((2m + 1)/(4(m + 1))) * 1 + ((m + 2)/(4(m + 1))) * ω₁ + (1/4) * ω₂ = 0`),
-  whose `(2 m)`-th derivative collapses to a double root at `chiralZeta0 m`, and whose Sendov
-  deviation at root `1` equals
-  `minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 = 2 * √((m : ℝ) / (m + 2)) = √(2(n - 2)/(n + 2))`
+  For every `m ≥ 1` (`n = 2 m + 2`, `s_rad = √(2 m)`), placing multiplicities `(1, m, m + 1)`
+  (pairwise distinct for `m ≥ 2`, and `(1, 1, 2)` at `m = 1`) at `1`, `chiralOmega1 m`, and
+  `chiralOmega2 m` on the unit circle `‖z‖ = 1` produces a polynomial
+  `chiralEvenPoly m ∈ P_{2m + 2}` whose minimal enclosing zero disk is strictly `D(0, 1)`
+  (`((2m + 1)/(4(m + 1))) * 1 + ((m + 2)/(4(m + 1))) * ω₁ + (1/4) * ω₂ = 0`), whose `(2 m)`-th
+  derivative collapses to a double root at `chiralZeta0 m`, and whose Sendov deviation at root `1`
+  equals
+  `minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 = 2 * √((m : ℝ) / (m + 2)) = √(4 * (n - 2) / (n + 2))`
   (recovering Sendov's quartic `2 / √3` at `m = 1, n = 4` up to unit-circle rotation).
 * **Universal Even-Degree Disproof & Two-Sided Sandwich
   (`sendov_even_codimTwo_conjecture_false_for_all_ge_six`,

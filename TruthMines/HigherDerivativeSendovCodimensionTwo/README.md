@@ -37,7 +37,7 @@ using Szegő binomial composition and Laguerre polar-derivative multiplicity dis
   and a degree-$(2m + 1)$ unit-disk polynomial $p$ with root $a$ attains $\frac{2m}{m + 1}$ if and
   only if $|a| = 1$ and
   $$p(z) \;=\; c\,(z - a)\!\left(z^2 + \frac{2m}{m + 1}\,a z + a^2\right)^m \qquad (c \ne 0),$$
-  whose $(2m - 1)$-st derivative collapses to $\frac{(2m + 1)!}{2}\bigl(z + \frac{m - 1}{m + 1} a\bigr)^2$
+  whose $(2m - 1)$-st derivative collapses to $c\,\frac{(2m + 1)!}{2}\bigl(z + \frac{m - 1}{m + 1} a\bigr)^2$
   (confirming Sendov's Conjecture 4 across all odd codimension-two pairs).
 * **Complete Disproof of Sendov's Even-Degree Codimension-2 Conjecture for All Even $n \ge 6$**
   (`ChiralEvenDisproof.lean`, `isSendovMinimalDiskPoly_chiralEvenPoly`,
@@ -49,7 +49,7 @@ using Szegő binomial composition and Laguerre polar-derivative multiplicity dis
   $$p_{2m+2}(z) \;=\; (z - 1)\bigl(z - \omega_1(m)\bigr)^m \bigl(z - \omega_2(m)\bigr)^{m + 1} \in P_{2m + 2}$$
   yields a collapsed $(2m)$-th derivative at $\zeta_0(m)$ and strict inequality for **every** even
   $n = 2m + 2 \ge 6$ ($m \ge 2$):
-  $$1 + \sqrt{\frac{(n - 2)(n - 4)}{n(n + 2)}} \;<\; 2\sqrt{\frac{m}{m + 2}} \;=\; \sqrt{\frac{2(n - 2)}{n + 2}} \;\le\; \rho_{2m + 2, 2m} \;<\; \frac{2(2m + 1)}{2m + 3}.$$
+  $$1 + \sqrt{\frac{(n - 2)(n - 4)}{n(n + 2)}} \;<\; 2\sqrt{\frac{m}{m + 2}} \;=\; \sqrt{\frac{4(n - 2)}{n + 2}} \;\le\; \rho_{2m + 2, 2m} \;<\; \frac{2(2m + 1)}{2m + 3}.$$
 * **Universal Codimension-2 Upper Bound & First-Step Conjecture 5 Strict Degree Monotonicity**
   (`CodimensionTwoUpperBound.lean`, `sendovNormalizedRadius_codimTwo_le`,
   `sendovNormalizedRadius_codimTwo_lt_codimOne`):
@@ -59,13 +59,14 @@ using Szegő binomial composition and Laguerre polar-derivative multiplicity dis
 
 To control the higher-multiplicity peripheral zeros $\omega_1(m)$ (multiplicity $m$) and
 $\omega_2(m)$ (multiplicity $m + 1$) of `chiralEvenPoly m` without brute-force root-distance
-algebra (`chiralEvenPoly_all_roots_deviation`) and to supply the codimension-one sharpness witness in
-`sendovNormalizedRadius_codimOne_eq`, `PolarMultiplicityDisk.lean` combines Szegő binomial
+algebra (`chiralEvenPoly_all_roots_deviation`) and to supply the codimension-one lower-bound
+sharpness witness in `sendovNormalizedRadius_codimOne_eq` (via the $\nu = 1, n = s + 1$ case of
+`meir_sharma_multiplicity_sharp`), `PolarMultiplicityDisk.lean` combines Szegő binomial
 composition (`GraceSzego.lean`) with $\nu$-fold Laguerre polar-derivative reciprocal duality
 (`PolarDerivative.lean`) to show that for all $1 \le \nu \le s < n$, any peripheral zero $a$
 ($|a| = 1$) of multiplicity $\ge \nu$ of a degree-$n$ unit-disk polynomial $p$ has a zero of
 $p^{(s)}$ in $\overline{D}\!\left(\frac{\nu}{s + 1} a,\, 1 - \frac{\nu}{s + 1}\right)$
-(distance $\le \frac{2(s + 1 - \nu)}{s + 1}$).
+(distance $\le \frac{2(s + 1 - \nu)}{s + 1}$, attained across all $1 \le \nu \le s < n$).
 
 ## Module Structure
 
