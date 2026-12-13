@@ -34,6 +34,14 @@ translations by polynomial equations above the heights of the finitely
 many test directions. [Primitive](Primitive.lean) supplies rational points
 with bounded Bézout certificates.
 
-The finite-fold representation theorem is still in progress. The remaining
-work joins the height test to a pair of Pell equations and controls the
-fibers of the complete polynomial definition.
+The [height test](Window.lean) gives a relation between two algebraic
+integers $J,H$. If every conjugate of $J$ is at most $L$ with $L\ge 1$,
+every conjugate of $H$ lies between 1 and $\exp(B(1+\log L)^2)$.
+If $J$ is at least $\exp(B(n+1))$ everywhere then some such $H$ is
+at least $\exp(a n^2)$ everywhere. Here $B\ge1$ and $a>0$ depend only on
+the field. [WindowPolynomial](WindowPolynomial.lean) proves that the
+relation has a finite-fold definition by a single polynomial.
+
+The remaining task at this checkpoint is to couple the height test to
+Pell equations and prove that the complete natural-number predicate
+has finite fibers.
