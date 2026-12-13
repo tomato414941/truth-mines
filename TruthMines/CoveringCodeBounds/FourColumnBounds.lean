@@ -2,7 +2,7 @@ import TruthMines.CoveringCodeBounds.RoundedEquality
 import TruthMines.CoveringCodeBounds.OrderSixSearch
 
 /-!
-# Exact values at alphabet sizes sixteen and twenty
+# Exact values at alphabet sizes 16 and 20
 
 At length four, equality in the rounded partition bound for either
 alphabet requires a pair of orthogonal Latin squares of order six.
@@ -51,7 +51,7 @@ private theorem pair_array_seven : HasPairArray 4 7 49 := by
   decide +kernel
 
 /-- K₁₆(4,2) = 87, using groups of sizes 5, 5 and 6. -/
-theorem covering_number_sixteen_four_two :
+theorem covering_number_16_4_2 :
     HasCoveringBound 16 4 2 87 ∧ ¬ HasCoveringBound 16 4 2 86 := by
   refine ⟨covering_bound_of_pair_arrays (b := 2) (p := 1) rfl rfl pair_array_five
     (fun _ => pair_array_six), fun h => ?_⟩
@@ -59,24 +59,24 @@ theorem covering_number_sixteen_four_two :
     (n := 4) (q := 16) (by decide) (by decide) rfl (by decide) rfl h).2 (by decide))
 
 /-- K₂₀(4,2) = 135, using groups of sizes 6, 7 and 7. -/
-theorem covering_number_twenty_four_two :
+theorem covering_number_20_4_2 :
     HasCoveringBound 20 4 2 135 ∧ ¬ HasCoveringBound 20 4 2 134 := by
   refine ⟨covering_bound_of_pair_arrays (b := 1) (p := 2) rfl rfl pair_array_six
     (fun _ => pair_array_seven), fun h => ?_⟩
   exact no_order_six (arrays_of_rounded_bound (a := 6) (b := 1) (p := 2)
     (n := 4) (q := 20) (by decide) (by decide) rfl (by decide) rfl h).1
 
-theorem lower_seventeen_four_two : ¬ HasCoveringBound 17 4 2 97 := by
+theorem lower_17_4_2 : ¬ HasCoveringBound 17 4 2 97 := by
   intro h
   exact no_order_six ((arrays_of_rounded_bound (a := 5) (b := 1) (p := 2)
     (n := 4) (q := 17) (by decide) (by decide) rfl (by decide) rfl h).2 (by decide))
 
-theorem lower_nineteen_four_two : ¬ HasCoveringBound 19 4 2 121 := by
+theorem lower_19_4_2 : ¬ HasCoveringBound 19 4 2 121 := by
   intro h
   exact no_order_six (arrays_of_rounded_bound (a := 6) (b := 2) (p := 1)
     (n := 4) (q := 19) (by decide) (by decide) rfl (by decide) rfl h).1
 
-theorem lower_twenty_one_five_three : ¬ HasCoveringBound 21 5 3 111 := by
+theorem lower_21_5_3 : ¬ HasCoveringBound 21 5 3 111 := by
   intro h
   obtain ⟨F,hF⟩ := (arrays_of_rounded_bound (a := 5) (b := 3) (p := 1)
     (n := 5) (q := 21) (by decide) (by decide) rfl (by decide) rfl h).2 (by decide)

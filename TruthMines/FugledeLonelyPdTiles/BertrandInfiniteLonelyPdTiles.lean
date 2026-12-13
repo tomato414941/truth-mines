@@ -146,7 +146,7 @@ lemma oddDoubledEmbed_sub_oddDoubledEmbed (modulus : ℕ) [NeZero modulus]
   unfold evenDoubledEmbed oddDoubledEmbed
   simpa [Nat.cast_add, Nat.cast_mul] using hEqCast
 
-lemma val_evenDoubledEmbed_sub_oddDoubledEmbed_mod_two (modulus : ℕ) [NeZero modulus]
+lemma val_evenDoubledEmbed_sub_oddDoubledEmbed_mod_2 (modulus : ℕ) [NeZero modulus]
     (leftElem rightElem : ZMod modulus) :
     (evenDoubledEmbed modulus leftElem - oddDoubledEmbed modulus rightElem).val % 2 = 1 := by
   have : NeZero (2 * modulus) := neZero_double modulus
@@ -164,7 +164,7 @@ lemma val_evenDoubledEmbed_sub_oddDoubledEmbed_mod_two (modulus : ℕ) [NeZero m
     linarith
   omega
 
-lemma val_oddDoubledEmbed_sub_evenDoubledEmbed_mod_two (modulus : ℕ) [NeZero modulus]
+lemma val_oddDoubledEmbed_sub_evenDoubledEmbed_mod_2 (modulus : ℕ) [NeZero modulus]
     (leftElem rightElem : ZMod modulus) :
     (oddDoubledEmbed modulus leftElem - evenDoubledEmbed modulus rightElem).val % 2 = 1 := by
   have : NeZero (2 * modulus) := neZero_double modulus
@@ -293,7 +293,7 @@ theorem interleavedWeight_isWeakComplement (modulus : ℕ) [NeZero modulus]
         refine Finset.sum_eq_zero fun elem _ => ?_
         unfold interleavedWeight
         have hOddDiff :=
-          val_evenDoubledEmbed_sub_oddDoubledEmbed_mod_two modulus halfShift elem
+          val_evenDoubledEmbed_sub_oddDoubledEmbed_mod_2 modulus halfShift elem
         simp [hOddDiff]
       rw [hFirstSum, hSecondSum, add_zero]
       exact hFirst.2.2 halfShift
@@ -308,7 +308,7 @@ theorem interleavedWeight_isWeakComplement (modulus : ℕ) [NeZero modulus]
         refine Finset.sum_eq_zero fun elem _ => ?_
         unfold interleavedWeight
         have hOddDiff :=
-          val_oddDoubledEmbed_sub_evenDoubledEmbed_mod_two modulus halfShift elem
+          val_oddDoubledEmbed_sub_evenDoubledEmbed_mod_2 modulus halfShift elem
         simp [hOddDiff]
       have hSecondSum :
           (∑ elem ∈ secondSet,
@@ -401,7 +401,7 @@ structure BertrandOddPrimePair where
   r : ℕ
   hq : Nat.Prime q
   hr : Nat.Prime r
-  hThreeLe : 3 ≤ q
+  h3Le : 3 ≤ q
   hLt : q < r
   hLtDouble : r < 2 * q
 
@@ -413,7 +413,7 @@ def BertrandOddPrimePair.toPrimeTriple (P : BertrandOddPrimePair) : PrimeTriple 
   hp := Nat.prime_two
   hq := P.hq
   hr := P.hr
-  hpq := by have := P.hThreeLe; omega
+  hpq := by have := P.h3Le; omega
   hqr := P.hLt
 
 /-- Cyclic ambient order `8 q² r² = 2 * tripleMod (2, q, r)`. -/
@@ -456,19 +456,19 @@ theorem bertrandLonelyTile_isPdWeakTile (P : BertrandOddPrimePair) :
 
 /-! ## Section 3: Complete `{0, 1, 2, 5} ⊂ ZMod 8` Difference Cover and Non-Spectrality -/
 
-lemma odd_prime_mod_two {prime : ℕ} (hPrime : Nat.Prime prime) (hThreeLe : 3 ≤ prime) :
+lemma odd_prime_mod_2 {prime : ℕ} (hPrime : Nat.Prime prime) (h3Le : 3 ≤ prime) :
     prime % 2 = 1 := by
   rcases hPrime.eq_two_or_odd with rfl | hOdd
   · omega
   · exact hOdd
 
-lemma BertrandOddPrimePair.q_mod_two (P : BertrandOddPrimePair) : P.q % 2 = 1 :=
-  odd_prime_mod_two P.hq P.hThreeLe
+lemma BertrandOddPrimePair.q_mod_2 (P : BertrandOddPrimePair) : P.q % 2 = 1 :=
+  odd_prime_mod_2 P.hq P.h3Le
 
-lemma BertrandOddPrimePair.r_mod_two (P : BertrandOddPrimePair) : P.r % 2 = 1 :=
-  odd_prime_mod_two P.hr (by have := P.hThreeLe; have := P.hLt; omega)
+lemma BertrandOddPrimePair.r_mod_2 (P : BertrandOddPrimePair) : P.r % 2 = 1 :=
+  odd_prime_mod_2 P.hr (by have := P.h3Le; have := P.hLt; omega)
 
-lemma odd_sq_mod_eight {num : ℕ} (hOdd : num % 2 = 1) : num ^ 2 % 8 = 1 := by
+lemma odd_sq_mod_8 {num : ℕ} (hOdd : num % 2 = 1) : num ^ 2 % 8 = 1 := by
   set halfNum := num / 2
   have hNum : num = 2 * halfNum + 1 := by omega
   rcases Nat.mod_two_eq_zero_or_one halfNum with hEvenHalf | hOddHalf
@@ -483,32 +483,32 @@ lemma odd_sq_mod_eight {num : ℕ} (hOdd : num % 2 = 1) : num ^ 2 % 8 = 1 := by
       rw [hNum, hHalf]; ring
     omega
 
-lemma oddPrimeSqProd_mod_eight (P : BertrandOddPrimePair) :
+lemma oddPrimeSqProd_mod_8 (P : BertrandOddPrimePair) :
     (P.q ^ 2 * P.r ^ 2) % 8 = 1 := by
-  rw [Nat.mul_mod, odd_sq_mod_eight P.q_mod_two, odd_sq_mod_eight P.r_mod_two]
+  rw [Nat.mul_mod, odd_sq_mod_8 P.q_mod_2, odd_sq_mod_8 P.r_mod_2]
 
 lemma eq_in_bertrandModulus_of_crt_dvd (P : BertrandOddPrimePair) (leftInt rightInt : ℤ)
-    (hEight : (8 : ℤ) ∣ leftInt - rightInt)
+    (h8 : (8 : ℤ) ∣ leftInt - rightInt)
     (hQ : ((P.q ^ 2 : ℕ) : ℤ) ∣ leftInt - rightInt)
     (hR : ((P.r ^ 2 : ℕ) : ℤ) ∣ leftInt - rightInt) :
     (leftInt : ZMod (bertrandModulus P)) = (rightInt : ZMod (bertrandModulus P)) := by
   have hCopQR : Nat.Coprime (P.q ^ 2) (P.r ^ 2) :=
     ((Nat.coprime_primes P.hq P.hr).mpr (ne_of_lt P.hLt)).pow 2 2
-  have hCopEightQ : Nat.Coprime 8 (P.q ^ 2) := by
+  have hCop8Q : Nat.Coprime 8 (P.q ^ 2) := by
     change Nat.Coprime (2 ^ 3) (P.q ^ 2)
-    exact ((Nat.coprime_primes Nat.prime_two P.hq).mpr (by have := P.hThreeLe; omega)).pow 3 2
-  have hCopEightR : Nat.Coprime 8 (P.r ^ 2) := by
+    exact ((Nat.coprime_primes Nat.prime_two P.hq).mpr (by have := P.h3Le; omega)).pow 3 2
+  have hCop8R : Nat.Coprime 8 (P.r ^ 2) := by
     change Nat.Coprime (2 ^ 3) (P.r ^ 2)
     exact ((Nat.coprime_primes Nat.prime_two P.hr).mpr
-      (by have := P.hThreeLe; have := P.hLt; omega)).pow 3 2
+      (by have := P.h3Le; have := P.hLt; omega)).pow 3 2
   have hQR : ((P.q ^ 2 * P.r ^ 2 : ℕ) : ℤ) ∣ leftInt - rightInt := by
     have hCopZ : IsCoprime ((P.q ^ 2 : ℕ) : ℤ) ((P.r ^ 2 : ℕ) : ℤ) :=
       Nat.isCoprime_iff_coprime.mpr hCopQR
     simpa [Nat.cast_mul] using hCopZ.mul_dvd hQ hR
   have hAll : ((8 * (P.q ^ 2 * P.r ^ 2) : ℕ) : ℤ) ∣ leftInt - rightInt := by
-    have hCopEightQR : IsCoprime (8 : ℤ) ((P.q ^ 2 * P.r ^ 2 : ℕ) : ℤ) := by
-      exact_mod_cast (hCopEightQ.mul_right hCopEightR)
-    simpa [Nat.cast_mul] using hCopEightQR.mul_dvd hEight hQR
+    have hCop8QR : IsCoprime (8 : ℤ) ((P.q ^ 2 * P.r ^ 2 : ℕ) : ℤ) := by
+      exact_mod_cast (hCop8Q.mul_right hCop8R)
+    simpa [Nat.cast_mul] using hCop8QR.mul_dvd h8 hQR
   have hModEq : bertrandModulus P = 8 * (P.q ^ 2 * P.r ^ 2) := by
     rw [bertrandModulus_eq]; ring
   rw [← hModEq] at hAll
@@ -568,7 +568,7 @@ lemma tripleProj_crt_congr (T : PrimeTriple) (elem : ZMod (tripleMod T)) :
 
 /-- **Single-Fiber `{0, 1, 2, 5}` Witness Lemma**:
 In the single mod-`(q² r²)` CRT fiber `((q + 1) mod q², r mod r²)`, `bertrandLonelyTile P`
-contains four elements `zZero, zOne, zTwo, zFive` with mod-`8` residues `0, 1, 2, 5`, whose
+contains four elements `z0, z1, z2, z5` with mod-`8` residues `0, 1, 2, 5`, whose
 pairwise differences realize every nonzero multiple `1 · octStep P, ..., 7 · octStep P`. -/
 theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePair) :
     ∀ mult : ℕ, 0 < mult → mult < 8 →
@@ -582,38 +582,38 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
   let halfQplus : ℕ := (P.q + 1) / 2
   let halfRminus : ℕ := (P.r - 1) / 2
   let halfRplus : ℕ := (P.r + 1) / 2
-  have hQodd := P.q_mod_two
-  have hRodd := P.r_mod_two
-  have hThreeLe := P.hThreeLe
+  have hQodd := P.q_mod_2
+  have hRodd := P.r_mod_2
+  have h3Le := P.h3Le
   have hQRlt := P.hLt
   have hHalfQplus_lt : halfQplus < P.q := by dsimp [halfQplus]; omega
   have hHalfQplus_pos : 0 < halfQplus := by dsimp [halfQplus]; omega
   have hHalfRminus_lt : halfRminus < P.r := by dsimp [halfRminus]; omega
   have hHalfRplus_lt : halfRplus < P.r := by dsimp [halfRplus]; omega
   have hHalfRplus_pos : 0 < halfRplus := by dsimp [halfRplus]; omega
-  have hTwoHalfQplus : 2 * halfQplus = P.q + 1 := by dsimp [halfQplus]; omega
-  have hTwoHalfRminus : 2 * halfRminus + 1 = P.r := by dsimp [halfRminus]; omega
-  have hTwoHalfRplus : 2 * halfRplus = P.r + 1 := by dsimp [halfRplus]; omega
+  have h2HalfQplus : 2 * halfQplus = P.q + 1 := by dsimp [halfQplus]; omega
+  have h2HalfRminus : 2 * halfRminus + 1 = P.r := by dsimp [halfRminus]; omega
+  have h2HalfRplus : 2 * halfRplus = P.r + 1 := by dsimp [halfRplus]; omega
   -- Surjectivity of `tripleProj T` constructs the four base elements on `ZMod (4 q² r²)`:
   rcases (tripleProj_bijective T).2
       ((0 : ZMod 4), ((halfQplus : ℕ) : ZMod (P.q ^ 2)),
-        ((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))) with ⟨aZero, haZero⟩
+        ((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))) with ⟨a0, ha0⟩
   rcases (tripleProj_bijective T).2
       ((1 : ZMod 4), ((halfQplus : ℕ) : ZMod (P.q ^ 2)),
-        ((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))) with ⟨aTwo, haTwo⟩
+        ((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))) with ⟨a2, ha2⟩
   rcases (tripleProj_bijective T).2
       ((0 : ZMod 4), ((P.q * halfQplus : ℕ) : ZMod (P.q ^ 2)),
-        ((halfRminus : ℕ) : ZMod (P.r ^ 2))) with ⟨bOne, hbOne⟩
+        ((halfRminus : ℕ) : ZMod (P.r ^ 2))) with ⟨b1, hb1Spec⟩
   rcases (tripleProj_bijective T).2
       (((2 : ℕ) : ZMod 4), ((P.q * halfQplus : ℕ) : ZMod (P.q ^ 2)),
-        ((halfRminus : ℕ) : ZMod (P.r ^ 2))) with ⟨bFive, hbFive⟩
-  have hMemIntervalTwoZero : (0 : ZMod 4) ∈ primeIntervalTile 2 :=
+        ((halfRminus : ℕ) : ZMod (P.r ^ 2))) with ⟨b5, hb5Spec⟩
+  have hMemInterval2_0 : (0 : ZMod 4) ∈ primeIntervalTile 2 :=
     Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by decide), by simp⟩
-  have hMemIntervalTwoOne : (1 : ZMod 4) ∈ primeIntervalTile 2 :=
+  have hMemInterval2_1 : (1 : ZMod 4) ∈ primeIntervalTile 2 :=
     Finset.mem_image.mpr ⟨1, Finset.mem_range.mpr (by decide), by simp⟩
-  have hMemSubgroupTwoZero : (0 : ZMod 4) ∈ primeSubgroupTile 2 :=
+  have hMemSubgroup2_0 : (0 : ZMod 4) ∈ primeSubgroupTile 2 :=
     Finset.mem_image.mpr ⟨0, Finset.mem_range.mpr (by decide), by simp⟩
-  have hMemSubgroupTwoTwo : ((2 : ℕ) : ZMod 4) ∈ primeSubgroupTile 2 :=
+  have hMemSubgroup2_2 : ((2 : ℕ) : ZMod 4) ∈ primeSubgroupTile 2 :=
     Finset.mem_image.mpr ⟨1, Finset.mem_range.mpr (by decide), by simp⟩
   have hMemIntervalQ : ((halfQplus : ℕ) : ZMod (P.q ^ 2)) ∈ primeIntervalTile P.q :=
     Finset.mem_image.mpr ⟨halfQplus, Finset.mem_range.mpr hHalfQplus_lt, rfl⟩
@@ -623,43 +623,43 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
     Finset.mem_image.mpr ⟨halfRminus, Finset.mem_range.mpr hHalfRminus_lt, rfl⟩
   have hMemSubgroupR : ((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2)) ∈ primeSubgroupTile P.r :=
     Finset.mem_image.mpr ⟨halfRplus, Finset.mem_range.mpr hHalfRplus_lt, rfl⟩
-  have haZeroMem : aZero ∈ firstBranchTile T := by
+  have ha0Mem : a0 ∈ firstBranchTile T := by
     unfold firstBranchTile
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
-    rw [haZero]
-    exact ⟨hMemIntervalTwoZero, hMemIntervalQ, hMemSubgroupR⟩
-  have haTwoMem : aTwo ∈ firstBranchTile T := by
+    rw [ha0]
+    exact ⟨hMemInterval2_0, hMemIntervalQ, hMemSubgroupR⟩
+  have ha2Mem : a2 ∈ firstBranchTile T := by
     unfold firstBranchTile
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
-    rw [haTwo]
-    exact ⟨hMemIntervalTwoOne, hMemIntervalQ, hMemSubgroupR⟩
-  have hbOneMem : bOne ∈ secondBranchTile T := by
+    rw [ha2]
+    exact ⟨hMemInterval2_1, hMemIntervalQ, hMemSubgroupR⟩
+  have hb1Mem : b1 ∈ secondBranchTile T := by
     unfold secondBranchTile
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
-    rw [hbOne]
-    exact ⟨hMemSubgroupTwoZero, hMemSubgroupQ, hMemIntervalR⟩
-  have hbFiveMem : bFive ∈ secondBranchTile T := by
+    rw [hb1Spec]
+    exact ⟨hMemSubgroup2_0, hMemSubgroupQ, hMemIntervalR⟩
+  have hb5Mem : b5 ∈ secondBranchTile T := by
     unfold secondBranchTile
     rw [Finset.mem_filter]
     refine ⟨Finset.mem_univ _, ?_⟩
-    rw [hbFive]
-    exact ⟨hMemSubgroupTwoTwo, hMemSubgroupQ, hMemIntervalR⟩
-  let zZero : ZMod (bertrandModulus P) := evenDoubledEmbed (tripleMod T) aZero
-  let zTwo : ZMod (bertrandModulus P) := evenDoubledEmbed (tripleMod T) aTwo
-  let zOne : ZMod (bertrandModulus P) := oddDoubledEmbed (tripleMod T) bOne
-  let zFive : ZMod (bertrandModulus P) := oddDoubledEmbed (tripleMod T) bFive
-  have hzZeroMem : zZero ∈ bertrandLonelyTile P :=
-    Finset.mem_union_left _ (Finset.mem_image.mpr ⟨aZero, haZeroMem, rfl⟩)
-  have hzTwoMem : zTwo ∈ bertrandLonelyTile P :=
-    Finset.mem_union_left _ (Finset.mem_image.mpr ⟨aTwo, haTwoMem, rfl⟩)
-  have hzOneMem : zOne ∈ bertrandLonelyTile P :=
-    Finset.mem_union_right _ (Finset.mem_image.mpr ⟨bOne, hbOneMem, rfl⟩)
-  have hzFiveMem : zFive ∈ bertrandLonelyTile P :=
-    Finset.mem_union_right _ (Finset.mem_image.mpr ⟨bFive, hbFiveMem, rfl⟩)
-  -- Establish uniform CRT congruences for `(z.val : ℤ)` against `(resEight, q + 1, r)`:
+    rw [hb5Spec]
+    exact ⟨hMemSubgroup2_2, hMemSubgroupQ, hMemIntervalR⟩
+  let z0 : ZMod (bertrandModulus P) := evenDoubledEmbed (tripleMod T) a0
+  let z2 : ZMod (bertrandModulus P) := evenDoubledEmbed (tripleMod T) a2
+  let z1 : ZMod (bertrandModulus P) := oddDoubledEmbed (tripleMod T) b1
+  let z5 : ZMod (bertrandModulus P) := oddDoubledEmbed (tripleMod T) b5
+  have hz0Mem : z0 ∈ bertrandLonelyTile P :=
+    Finset.mem_union_left _ (Finset.mem_image.mpr ⟨a0, ha0Mem, rfl⟩)
+  have hz2Mem : z2 ∈ bertrandLonelyTile P :=
+    Finset.mem_union_left _ (Finset.mem_image.mpr ⟨a2, ha2Mem, rfl⟩)
+  have hz1Mem : z1 ∈ bertrandLonelyTile P :=
+    Finset.mem_union_right _ (Finset.mem_image.mpr ⟨b1, hb1Mem, rfl⟩)
+  have hz5Mem : z5 ∈ bertrandLonelyTile P :=
+    Finset.mem_union_right _ (Finset.mem_image.mpr ⟨b5, hb5Mem, rfl⟩)
+  -- Establish uniform CRT congruences for `(z.val : ℤ)` against `(res8, q + 1, r)`:
   have hValHalfQ : (((halfQplus : ℕ) : ZMod (P.q ^ 2))).val = halfQplus :=
     ZMod.val_natCast_of_lt (by nlinarith)
   have hValSubQ : (((P.q * halfQplus : ℕ) : ZMod (P.q ^ 2))).val = P.q * halfQplus :=
@@ -668,18 +668,18 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
     ZMod.val_natCast_of_lt (by nlinarith)
   have hValSubR : (((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))).val = P.r * halfRplus :=
     ZMod.val_natCast_of_lt (by nlinarith)
-  have hCongrEven : ∀ (elem : ZMod (tripleMod T)) (resFour : ℕ),
-      resFour < 4 →
+  have hCongrEven : ∀ (elem : ZMod (tripleMod T)) (res4 : ℕ),
+      res4 < 4 →
       tripleProj T elem =
-        (((resFour : ℕ) : ZMod 4), ((halfQplus : ℕ) : ZMod (P.q ^ 2)),
+        (((res4 : ℕ) : ZMod 4), ((halfQplus : ℕ) : ZMod (P.q ^ 2)),
           ((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))) →
-      (8 : ℤ) ∣ ((evenDoubledEmbed (tripleMod T) elem).val : ℤ) - (2 * resFour : ℤ) ∧
+      (8 : ℤ) ∣ ((evenDoubledEmbed (tripleMod T) elem).val : ℤ) - (2 * res4 : ℤ) ∧
         ((P.q ^ 2 : ℕ) : ℤ) ∣ ((evenDoubledEmbed (tripleMod T) elem).val : ℤ) - ((P.q + 1 : ℕ) : ℤ) ∧
         ((P.r ^ 2 : ℕ) : ℤ) ∣ ((evenDoubledEmbed (tripleMod T) elem).val : ℤ) - (P.r : ℤ) := by
-    intro elem resFour hResLt hProj
+    intro elem res4 hResLt hProj
     rcases tripleProj_crt_congr T elem with ⟨hdP, hdQ, hdR⟩
     rw [hProj] at hdP hdQ hdR
-    change ((4 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((resFour : ℕ) : ZMod 4)).val : ℤ) at hdP
+    change ((4 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((res4 : ℕ) : ZMod 4)).val : ℤ) at hdP
     change ((P.q ^ 2 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((halfQplus : ℕ) : ZMod (P.q ^ 2))).val : ℤ) at hdQ
     change ((P.r ^ 2 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((P.r * halfRplus : ℕ) : ZMod (P.r ^ 2))).val : ℤ) at hdR
     rw [ZMod.val_natCast_of_lt hResLt] at hdP
@@ -691,31 +691,31 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
       exact ⟨c, by push_cast at hc ⊢; linear_combination 2 * hc⟩
     · rcases hdQ with ⟨c, hc⟩
       refine ⟨2 * c, ?_⟩
-      have hTwoZ : (2 : ℤ) * (halfQplus : ℤ) = (P.q : ℤ) + 1 := by exact_mod_cast hTwoHalfQplus
+      have h2Z : (2 : ℤ) * (halfQplus : ℤ) = (P.q : ℤ) + 1 := by exact_mod_cast h2HalfQplus
       push_cast at hc ⊢
-      linear_combination 2 * hc + hTwoZ
+      linear_combination 2 * hc + h2Z
     · rcases hdR with ⟨c, hc⟩
       refine ⟨2 * c + 1, ?_⟩
-      have hTwoZ : (2 : ℤ) * (P.r : ℤ) * (halfRplus : ℤ) = (P.r : ℤ) ^ 2 + (P.r : ℤ) := by
+      have h2Z : (2 : ℤ) * (P.r : ℤ) * (halfRplus : ℤ) = (P.r : ℤ) ^ 2 + (P.r : ℤ) := by
         have h2 : 2 * P.r * halfRplus = P.r ^ 2 + P.r := by
           calc 2 * P.r * halfRplus = P.r * (2 * halfRplus) := by ring
-            _ = P.r * (P.r + 1) := by rw [hTwoHalfRplus]
+            _ = P.r * (P.r + 1) := by rw [h2HalfRplus]
             _ = P.r ^ 2 + P.r := by ring
         exact_mod_cast h2
       push_cast at hc ⊢
-      linear_combination 2 * hc + hTwoZ
-  have hCongrOdd : ∀ (elem : ZMod (tripleMod T)) (resFour : ℕ),
-      resFour < 4 →
+      linear_combination 2 * hc + h2Z
+  have hCongrOdd : ∀ (elem : ZMod (tripleMod T)) (res4 : ℕ),
+      res4 < 4 →
       tripleProj T elem =
-        (((resFour : ℕ) : ZMod 4), ((P.q * halfQplus : ℕ) : ZMod (P.q ^ 2)),
+        (((res4 : ℕ) : ZMod 4), ((P.q * halfQplus : ℕ) : ZMod (P.q ^ 2)),
           ((halfRminus : ℕ) : ZMod (P.r ^ 2))) →
-      (8 : ℤ) ∣ ((oddDoubledEmbed (tripleMod T) elem).val : ℤ) - (2 * resFour + 1 : ℤ) ∧
+      (8 : ℤ) ∣ ((oddDoubledEmbed (tripleMod T) elem).val : ℤ) - (2 * res4 + 1 : ℤ) ∧
         ((P.q ^ 2 : ℕ) : ℤ) ∣ ((oddDoubledEmbed (tripleMod T) elem).val : ℤ) - ((P.q + 1 : ℕ) : ℤ) ∧
         ((P.r ^ 2 : ℕ) : ℤ) ∣ ((oddDoubledEmbed (tripleMod T) elem).val : ℤ) - (P.r : ℤ) := by
-    intro elem resFour hResLt hProj
+    intro elem res4 hResLt hProj
     rcases tripleProj_crt_congr T elem with ⟨hdP, hdQ, hdR⟩
     rw [hProj] at hdP hdQ hdR
-    change ((4 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((resFour : ℕ) : ZMod 4)).val : ℤ) at hdP
+    change ((4 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((res4 : ℕ) : ZMod 4)).val : ℤ) at hdP
     change ((P.q ^ 2 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((P.q * halfQplus : ℕ) : ZMod (P.q ^ 2))).val : ℤ) at hdQ
     change ((P.r ^ 2 : ℕ) : ℤ) ∣ (elem.val : ℤ) - ((((halfRminus : ℕ) : ZMod (P.r ^ 2))).val : ℤ) at hdR
     rw [ZMod.val_natCast_of_lt hResLt] at hdP
@@ -727,25 +727,25 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
       exact ⟨c, by push_cast at hc ⊢; linear_combination 2 * hc⟩
     · rcases hdQ with ⟨c, hc⟩
       refine ⟨2 * c + 1, ?_⟩
-      have hTwoZ : (2 : ℤ) * (P.q : ℤ) * (halfQplus : ℤ) + 1 = (P.q : ℤ) ^ 2 + (P.q : ℤ) + 1 := by
+      have h2Z : (2 : ℤ) * (P.q : ℤ) * (halfQplus : ℤ) + 1 = (P.q : ℤ) ^ 2 + (P.q : ℤ) + 1 := by
         have h2 : 2 * P.q * halfQplus + 1 = P.q ^ 2 + P.q + 1 := by
           calc 2 * P.q * halfQplus + 1 = P.q * (2 * halfQplus) + 1 := by ring
-            _ = P.q * (P.q + 1) + 1 := by rw [hTwoHalfQplus]
+            _ = P.q * (P.q + 1) + 1 := by rw [h2HalfQplus]
             _ = P.q ^ 2 + P.q + 1 := by ring
         exact_mod_cast h2
       push_cast at hc ⊢
-      linear_combination 2 * hc + hTwoZ
+      linear_combination 2 * hc + h2Z
     · rcases hdR with ⟨c, hc⟩
       refine ⟨2 * c, ?_⟩
-      have hTwoZ : (2 : ℤ) * (halfRminus : ℤ) + 1 = (P.r : ℤ) := by exact_mod_cast hTwoHalfRminus
+      have h2Z : (2 : ℤ) * (halfRminus : ℤ) + 1 = (P.r : ℤ) := by exact_mod_cast h2HalfRminus
       push_cast at hc ⊢
-      linear_combination 2 * hc + hTwoZ
-  rcases hCongrEven aZero 0 (by decide) haZero with ⟨hZeroE, hZeroQ, hZeroR⟩
-  rcases hCongrEven aTwo 1 (by decide) haTwo with ⟨hTwoE, hTwoQ, hTwoR⟩
-  rcases hCongrOdd bOne 0 (by decide) hbOne with ⟨hOneE, hOneQ, hOneR⟩
-  rcases hCongrOdd bFive 2 (by decide) hbFive with ⟨hFiveE, hFiveQ, hFiveR⟩
-  have hOctModEight : (8 : ℤ) ∣ ((P.q ^ 2 * P.r ^ 2 : ℕ) : ℤ) - 1 := by
-    have hMod := oddPrimeSqProd_mod_eight P
+      linear_combination 2 * hc + h2Z
+  rcases hCongrEven a0 0 (by decide) ha0 with ⟨h0E, h0Q, h0R⟩
+  rcases hCongrEven a2 1 (by decide) ha2 with ⟨h2E, h2Q, h2R⟩
+  rcases hCongrOdd b1 0 (by decide) hb1Spec with ⟨h1E, h1Q, h1R⟩
+  rcases hCongrOdd b5 2 (by decide) hb5Spec with ⟨h5E, h5Q, h5R⟩
+  have hOctMod8 : (8 : ℤ) ∣ ((P.q ^ 2 * P.r ^ 2 : ℕ) : ℤ) - 1 := by
+    have hMod := oddPrimeSqProd_mod_8 P
     refine ⟨(((P.q ^ 2 * P.r ^ 2) / 8 : ℕ) : ℤ), ?_⟩
     have hDiv := Nat.mod_add_div (P.q ^ 2 * P.r ^ 2) 8
     rw [hMod] at hDiv
@@ -770,7 +770,7 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
       · rcases huE with ⟨cu, hcu⟩
         rcases hvE with ⟨cv, hcv⟩
         rcases hResE with ⟨cr, hcr⟩
-        rcases hOctModEight with ⟨co, hco⟩
+        rcases hOctMod8 with ⟨co, hco⟩
         exact ⟨cu - cv + cr - mult * co, by linear_combination hcu - hcv + hcr - mult * hco⟩
       · rcases huQ with ⟨cu, hcu⟩
         rcases hvQ with ⟨cv, hcv⟩
@@ -791,27 +791,27 @@ theorem bertrandLonelyTile_all_nonzero_octSteps_in_diff (P : BertrandOddPrimePai
     rw [hSame, sub_self] at hEq
     exact mul_octStep_ne_zero P hPos hLt hEq.symm
   interval_cases mult
-  · have hEq : zOne - zZero = ((1 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zOne zZero 1 0 1 hOneE hZeroE hOneQ hZeroQ hOneR hZeroR ⟨0, by ring⟩
-    exact ⟨zOne, hzOneMem, zZero, hzZeroMem, hNeFromEq hEq, hEq⟩
-  · have hEq : zTwo - zZero = ((2 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zTwo zZero 2 0 2 hTwoE hZeroE hTwoQ hZeroQ hTwoR hZeroR ⟨0, by ring⟩
-    exact ⟨zTwo, hzTwoMem, zZero, hzZeroMem, hNeFromEq hEq, hEq⟩
-  · have hEq : zFive - zTwo = ((3 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zFive zTwo 5 2 3 hFiveE hTwoE hFiveQ hTwoQ hFiveR hTwoR ⟨0, by ring⟩
-    exact ⟨zFive, hzFiveMem, zTwo, hzTwoMem, hNeFromEq hEq, hEq⟩
-  · have hEq : zFive - zOne = ((4 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zFive zOne 5 1 4 hFiveE hOneE hFiveQ hOneQ hFiveR hOneR ⟨0, by ring⟩
-    exact ⟨zFive, hzFiveMem, zOne, hzOneMem, hNeFromEq hEq, hEq⟩
-  · have hEq : zTwo - zFive = ((5 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zTwo zFive 2 5 5 hTwoE hFiveE hTwoQ hFiveQ hTwoR hFiveR ⟨-1, by ring⟩
-    exact ⟨zTwo, hzTwoMem, zFive, hzFiveMem, hNeFromEq hEq, hEq⟩
-  · have hEq : zZero - zTwo = ((6 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zZero zTwo 0 2 6 hZeroE hTwoE hZeroQ hTwoQ hZeroR hTwoR ⟨-1, by ring⟩
-    exact ⟨zZero, hzZeroMem, zTwo, hzTwoMem, hNeFromEq hEq, hEq⟩
-  · have hEq : zZero - zOne = ((7 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
-      simpa using hDiffStep zZero zOne 0 1 7 hZeroE hOneE hZeroQ hOneQ hZeroR hOneR ⟨-1, by ring⟩
-    exact ⟨zZero, hzZeroMem, zOne, hzOneMem, hNeFromEq hEq, hEq⟩
+  · have hEq : z1 - z0 = ((1 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z1 z0 1 0 1 h1E h0E h1Q h0Q h1R h0R ⟨0, by ring⟩
+    exact ⟨z1, hz1Mem, z0, hz0Mem, hNeFromEq hEq, hEq⟩
+  · have hEq : z2 - z0 = ((2 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z2 z0 2 0 2 h2E h0E h2Q h0Q h2R h0R ⟨0, by ring⟩
+    exact ⟨z2, hz2Mem, z0, hz0Mem, hNeFromEq hEq, hEq⟩
+  · have hEq : z5 - z2 = ((3 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z5 z2 5 2 3 h5E h2E h5Q h2Q h5R h2R ⟨0, by ring⟩
+    exact ⟨z5, hz5Mem, z2, hz2Mem, hNeFromEq hEq, hEq⟩
+  · have hEq : z5 - z1 = ((4 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z5 z1 5 1 4 h5E h1E h5Q h1Q h5R h1R ⟨0, by ring⟩
+    exact ⟨z5, hz5Mem, z1, hz1Mem, hNeFromEq hEq, hEq⟩
+  · have hEq : z2 - z5 = ((5 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z2 z5 2 5 5 h2E h5E h2Q h5Q h2R h5R ⟨-1, by ring⟩
+    exact ⟨z2, hz2Mem, z5, hz5Mem, hNeFromEq hEq, hEq⟩
+  · have hEq : z0 - z2 = ((6 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z0 z2 0 2 6 h0E h2E h0Q h2Q h0R h2R ⟨-1, by ring⟩
+    exact ⟨z0, hz0Mem, z2, hz2Mem, hNeFromEq hEq, hEq⟩
+  · have hEq : z0 - z1 = ((7 : ℕ) : ZMod (bertrandModulus P)) * octStep P := by
+      simpa using hDiffStep z0 z1 0 1 7 h0E h1E h0Q h1Q h0R h1R ⟨-1, by ring⟩
+    exact ⟨z0, hz0Mem, z1, hz1Mem, hNeFromEq hEq, hEq⟩
 
 lemma cyclicChar_mul_octStep (P : BertrandOddPrimePair)
     (freq : ZMod (bertrandModulus P)) {mult : ℕ} (hLt : mult < 8) :
@@ -844,12 +844,12 @@ lemma cyclicChar_mul_octStep (P : BertrandOddPrimePair)
   push_cast at hDivMod ⊢
   linear_combination -(mult : ℤ) * hDivMod
 
-lemma sum_range_eight_cyclicChar (freqEight : ZMod 8) :
-    (∑ mult ∈ Finset.range 8, cyclicChar 8 freqEight (mult : ZMod 8)) =
-      if freqEight = 0 then (8 : ℂ) else 0 := by
+lemma sum_range_8_cyclicChar (freq8 : ZMod 8) :
+    (∑ mult ∈ Finset.range 8, cyclicChar 8 freq8 (mult : ZMod 8)) =
+      if freq8 = 0 then (8 : ℂ) else 0 := by
   have hBij :
-      (∑ mult ∈ Finset.range 8, cyclicChar 8 freqEight (mult : ZMod 8)) =
-        ∑ elem : ZMod 8, cyclicChar 8 freqEight elem := by
+      (∑ mult ∈ Finset.range 8, cyclicChar 8 freq8 (mult : ZMod 8)) =
+        ∑ elem : ZMod 8, cyclicChar 8 freq8 elem := by
     refine Finset.sum_bij (fun mult _ => (mult : ZMod 8)) ?_ ?_ ?_ ?_
     · intro mult _; exact Finset.mem_univ _
     · intro leftIdx hLeft rightIdx hRight hEq
@@ -914,7 +914,7 @@ theorem bertrandLonelyTile_not_isCyclicSpectral (P : BertrandOddPrimePair) :
       refine Finset.sum_congr rfl fun freq _ => ?_
       exact cyclicChar_mul_octStep P freq hMult
     rw [hRewriteInner, Finset.sum_comm]
-    simp_rw [sum_range_eight_cyclicChar]
+    simp_rw [sum_range_8_cyclicChar]
     rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const]
     push_cast
     ring
@@ -922,8 +922,8 @@ theorem bertrandLonelyTile_not_isCyclicSpectral (P : BertrandOddPrimePair) :
       8 * (spectrum.filter (fun freq => (freq.val : ZMod 8) = 0)).card = 4 * P.q * P.r :=
     Nat.cast_injective (R := ℂ) (hSumSwapped.symm.trans hSumOuter)
   have hOddProd : (P.q * P.r) % 2 = 1 := by
-    rw [Nat.mul_mod, P.q_mod_two, P.r_mod_two]
-  have hFourMod : (4 * (P.q * P.r)) % 8 = 4 := by omega
+    rw [Nat.mul_mod, P.q_mod_2, P.r_mod_2]
+  have h4Mod : (4 * (P.q * P.r)) % 8 = 4 := by omega
   have hMulAssoc : 4 * P.q * P.r = 4 * (P.q * P.r) := by ring
   rw [hMulAssoc] at hNatEq
   omega
@@ -938,41 +938,41 @@ lemma cyclicPhase_natMul (modulus : ℕ) (step : ℤ) :
         push_cast; ring
       rw [hStep, cyclicPhase_add, cyclicPhase_natMul modulus step mult, pow_succ]
 
-lemma cyclicPhase_eight_four : cyclicPhase 8 4 = -1 := by
+lemma cyclicPhase_8_4 : cyclicPhase 8 4 = -1 := by
   unfold cyclicPhase
   have hArg : (2 : ℂ) * (Real.pi : ℂ) * Complex.I * ((4 : ℤ) : ℂ) / ((8 : ℕ) : ℂ) =
       (Real.pi : ℂ) * Complex.I := by
     push_cast; ring
   rw [hArg, Complex.exp_pi_mul_I]
 
-lemma cyclicPhase_eight_neg_four : cyclicPhase 8 (-4) = -1 := by
+lemma cyclicPhase_8_neg_4 : cyclicPhase 8 (-4) = -1 := by
   have hCongr : cyclicPhase 8 (-4) = cyclicPhase 8 4 :=
     cyclicPhase_congr_mod (by decide : (-4 : ℤ) ≡ 4 [ZMOD (8 : ℤ)])
-  rw [hCongr, cyclicPhase_eight_four]
+  rw [hCongr, cyclicPhase_8_4]
 
 /-- Pure algebraic root-of-unity nonvanishing: for every `k ∈ {1, 2, 3, 5, 6, 7}`,
 `1 + ζ + ζ² + ζ⁵ ≠ 0` at `ζ = exp(-2πi k / 8)`. -/
 lemma octResidueSum_ne_zero {mult : ℕ} (hLt : mult < 8) (hNeZero : mult ≠ 0)
-    (hNeFour : mult ≠ 4) :
+    (hNe4 : mult ≠ 4) :
     cyclicPhase 8 0 + cyclicPhase 8 (-(mult : ℤ)) +
         cyclicPhase 8 (-((2 * mult : ℕ) : ℤ)) +
         cyclicPhase 8 (-((5 * mult : ℕ) : ℤ)) ≠ 0 := by
   set zeta : ℂ := cyclicPhase 8 (-(mult : ℤ))
-  have hTwo : cyclicPhase 8 (-((2 * mult : ℕ) : ℤ)) = zeta ^ 2 := by
+  have hPhase2 : cyclicPhase 8 (-((2 * mult : ℕ) : ℤ)) = zeta ^ 2 := by
     have hEq : -((2 * mult : ℕ) : ℤ) = ((2 : ℕ) : ℤ) * (-(mult : ℤ)) := by push_cast; ring
     rw [hEq]; exact cyclicPhase_natMul 8 (-(mult : ℤ)) 2
-  have hFive : cyclicPhase 8 (-((5 * mult : ℕ) : ℤ)) = zeta ^ 5 := by
+  have hPhase5 : cyclicPhase 8 (-((5 * mult : ℕ) : ℤ)) = zeta ^ 5 := by
     have hEq : -((5 * mult : ℕ) : ℤ) = ((5 : ℕ) : ℤ) * (-(mult : ℤ)) := by push_cast; ring
     rw [hEq]; exact cyclicPhase_natMul 8 (-(mult : ℤ)) 5
-  have hFour : zeta ^ 4 = cyclicPhase 8 (-(4 * (mult : ℤ))) := by
+  have h4 : zeta ^ 4 = cyclicPhase 8 (-(4 * (mult : ℤ))) := by
     have hEq : -(4 * (mult : ℤ)) = ((4 : ℕ) : ℤ) * (-(mult : ℤ)) := by push_cast; ring
     rw [hEq]; exact (cyclicPhase_natMul 8 (-(mult : ℤ)) 4).symm
-  rw [cyclicPhase_zero, hTwo, hFive]
+  rw [cyclicPhase_zero, hPhase2, hPhase5]
   interval_cases mult
   · exact (hNeZero rfl).elim
   · -- mult = 1: zeta ^ 4 = -1
     have hz4 : zeta ^ 4 = -1 := by
-      rw [hFour]; simpa using cyclicPhase_eight_neg_four
+      rw [h4]; simpa using cyclicPhase_8_neg_4
     intro hSum
     have hSq : zeta ^ 2 = -1 := by linear_combination hSum - zeta * hz4
     have hSqSq : zeta ^ 4 = 1 := by
@@ -983,7 +983,7 @@ lemma octResidueSum_ne_zero {mult : ℕ} (hLt : mult < 8) (hNeZero : mult ≠ 0)
     norm_num at hSqSq
   · -- mult = 2: zeta ^ 2 = -1, zeta ^ 4 = 1
     have hz2 : zeta ^ 2 = -1 := by
-      rw [← hTwo]; simpa using cyclicPhase_eight_neg_four
+      rw [← hPhase2]; simpa using cyclicPhase_8_neg_4
     have hz4 : zeta ^ 4 = 1 := by
       calc zeta ^ 4 = (zeta ^ 2) ^ 2 := by ring
         _ = (-1) ^ 2 := by rw [hz2]
@@ -993,12 +993,12 @@ lemma octResidueSum_ne_zero {mult : ℕ} (hLt : mult < 8) (hNeZero : mult ≠ 0)
       rw [hz0] at hz4
       norm_num at hz4
     intro hSum
-    have hTwoZeta : 2 * zeta = 0 := by linear_combination hSum - hz2 - zeta * hz4
-    exact mul_ne_zero two_ne_zero hZetaNe hTwoZeta
+    have h2Zeta : 2 * zeta = 0 := by linear_combination hSum - hz2 - zeta * hz4
+    exact mul_ne_zero two_ne_zero hZetaNe h2Zeta
   · -- mult = 3: zeta ^ 4 = -1
     have hz4 : zeta ^ 4 = -1 := by
-      rw [hFour, cyclicPhase_congr_mod (by decide : (-(4 * ((3 : ℕ) : ℤ))) ≡ -4 [ZMOD (8 : ℤ)])]
-      exact cyclicPhase_eight_neg_four
+      rw [h4, cyclicPhase_congr_mod (by decide : (-(4 * ((3 : ℕ) : ℤ))) ≡ -4 [ZMOD (8 : ℤ)])]
+      exact cyclicPhase_8_neg_4
     intro hSum
     have hSq : zeta ^ 2 = -1 := by linear_combination hSum - zeta * hz4
     have hSqSq : zeta ^ 4 = 1 := by
@@ -1007,11 +1007,11 @@ lemma octResidueSum_ne_zero {mult : ℕ} (hLt : mult < 8) (hNeZero : mult ≠ 0)
         _ = 1 := by norm_num
     rw [hz4] at hSqSq
     norm_num at hSqSq
-  · exact (hNeFour rfl).elim
+  · exact (hNe4 rfl).elim
   · -- mult = 5: zeta ^ 4 = -1
     have hz4 : zeta ^ 4 = -1 := by
-      rw [hFour, cyclicPhase_congr_mod (by decide : (-(4 * ((5 : ℕ) : ℤ))) ≡ -4 [ZMOD (8 : ℤ)])]
-      exact cyclicPhase_eight_neg_four
+      rw [h4, cyclicPhase_congr_mod (by decide : (-(4 * ((5 : ℕ) : ℤ))) ≡ -4 [ZMOD (8 : ℤ)])]
+      exact cyclicPhase_8_neg_4
     intro hSum
     have hSq : zeta ^ 2 = -1 := by linear_combination hSum - zeta * hz4
     have hSqSq : zeta ^ 4 = 1 := by
@@ -1022,8 +1022,8 @@ lemma octResidueSum_ne_zero {mult : ℕ} (hLt : mult < 8) (hNeZero : mult ≠ 0)
     norm_num at hSqSq
   · -- mult = 6: zeta ^ 2 = -1, zeta ^ 4 = 1
     have hz2 : zeta ^ 2 = -1 := by
-      rw [← hTwo, cyclicPhase_congr_mod (by decide : (-((2 * 6 : ℕ) : ℤ)) ≡ -4 [ZMOD (8 : ℤ)])]
-      exact cyclicPhase_eight_neg_four
+      rw [← hPhase2, cyclicPhase_congr_mod (by decide : (-((2 * 6 : ℕ) : ℤ)) ≡ -4 [ZMOD (8 : ℤ)])]
+      exact cyclicPhase_8_neg_4
     have hz4 : zeta ^ 4 = 1 := by
       calc zeta ^ 4 = (zeta ^ 2) ^ 2 := by ring
         _ = (-1) ^ 2 := by rw [hz2]
@@ -1033,12 +1033,12 @@ lemma octResidueSum_ne_zero {mult : ℕ} (hLt : mult < 8) (hNeZero : mult ≠ 0)
       rw [hz0] at hz4
       norm_num at hz4
     intro hSum
-    have hTwoZeta : 2 * zeta = 0 := by linear_combination hSum - hz2 - zeta * hz4
-    exact mul_ne_zero two_ne_zero hZetaNe hTwoZeta
+    have h2Zeta : 2 * zeta = 0 := by linear_combination hSum - hz2 - zeta * hz4
+    exact mul_ne_zero two_ne_zero hZetaNe h2Zeta
   · -- mult = 7: zeta ^ 4 = -1
     have hz4 : zeta ^ 4 = -1 := by
-      rw [hFour, cyclicPhase_congr_mod (by decide : (-(4 * ((7 : ℕ) : ℤ))) ≡ -4 [ZMOD (8 : ℤ)])]
-      exact cyclicPhase_eight_neg_four
+      rw [h4, cyclicPhase_congr_mod (by decide : (-(4 * ((7 : ℕ) : ℤ))) ≡ -4 [ZMOD (8 : ℤ)])]
+      exact cyclicPhase_8_neg_4
     intro hSum
     have hSq : zeta ^ 2 = -1 := by linear_combination hSum - zeta * hz4
     have hSqSq : zeta ^ 4 = 1 := by
@@ -1165,8 +1165,8 @@ lemma cyclicSetFourier_bertrandLonelyTile_octStep (P : BertrandOddPrimePair)
     simp_rw [hFactorP, ← Finset.sum_mul, Finset.sum_ite, Finset.sum_const_zero, add_zero,
       Finset.filter_mem_eq_inter, Finset.univ_inter]
     dsimp [T, BertrandOddPrimePair.toPrimeTriple, primeIntervalTile]
-    have hRangeTwo : Finset.range 2 = {0, 1} := rfl
-    rw [hRangeTwo, Finset.image_insert, Finset.image_singleton,
+    have hRange2 : Finset.range 2 = {0, 1} := rfl
+    rw [hRange2, Finset.image_insert, Finset.image_singleton,
       Finset.sum_pair (by decide : ((0 : ℕ) : ZMod 4) ≠ ((1 : ℕ) : ZMod 4))]
     have hv0 : (((0 : ℕ) : ZMod 4)).val = 0 := rfl
     have hv1 : (((1 : ℕ) : ZMod 4)).val = 1 := rfl
@@ -1256,8 +1256,8 @@ lemma cyclicSetFourier_bertrandLonelyTile_octStep (P : BertrandOddPrimePair)
     simp_rw [hFactorP, ← Finset.sum_mul, Finset.sum_ite, Finset.sum_const_zero, add_zero,
       Finset.filter_mem_eq_inter, Finset.univ_inter]
     dsimp [T, BertrandOddPrimePair.toPrimeTriple, primeSubgroupTile]
-    have hRangeTwo : Finset.range 2 = {0, 1} := rfl
-    rw [hRangeTwo, Finset.image_insert, Finset.image_singleton,
+    have hRange2 : Finset.range 2 = {0, 1} := rfl
+    rw [hRange2, Finset.image_insert, Finset.image_singleton,
       Finset.sum_pair (by decide : ((2 * 0 : ℕ) : ZMod 4) ≠ ((2 * 1 : ℕ) : ZMod 4))]
     have hv0 : (((2 * 0 : ℕ) : ZMod 4)).val = 0 := rfl
     have hv2 : (((2 * 1 : ℕ) : ZMod 4)).val = 2 := rfl
@@ -1282,7 +1282,7 @@ theorem bertrandLonelyTile_not_isCyclicTile (P : BertrandOddPrimePair) :
   have hCardComp : complement.card = 2 * P.q * P.r := by
     nlinarith
   -- Evaluate `∑ mult ∈ range 8, (1 + cyclicPhase 8 mult) * cyclicSetFourier N B (mult * octStep P)`:
-  have hFourTerm : ∀ mult ∈ Finset.range 8,
+  have hFourierTerm : ∀ mult ∈ Finset.range 8,
       (1 + cyclicPhase 8 (mult : ℤ)) *
         cyclicSetFourier (bertrandModulus P) complement
           (((mult : ℕ) : ZMod (bertrandModulus P)) * octStep P) =
@@ -1293,36 +1293,36 @@ theorem bertrandLonelyTile_not_isCyclicTile (P : BertrandOddPrimePair) :
     · subst hZero
       simp [cyclicSetFourier_zero, hCardComp]
       ring
-    · by_cases hFour : mult = 4
-      · subst hFour
+    · by_cases h4 : mult = 4
+      · subst h4
         have hKill : (1 : ℂ) + cyclicPhase 8 ((4 : ℕ) : ℤ) = 0 := by
           change (1 : ℂ) + cyclicPhase 8 4 = 0
-          rw [cyclicPhase_eight_four]; ring
+          rw [cyclicPhase_8_4]; ring
         rw [hKill, zero_mul]
         simp
       · have hPos : 0 < mult := Nat.pos_of_ne_zero hZero
         have hFreqNe : ((mult : ℕ) : ZMod (bertrandModulus P)) * octStep P ≠ 0 :=
           mul_octStep_ne_zero P hPos hMult
-        have hFourANe :
+        have hFourierANe :
             cyclicSetFourier (bertrandModulus P) (bertrandLonelyTile P)
               (((mult : ℕ) : ZMod (bertrandModulus P)) * octStep P) ≠ 0 := by
           rw [cyclicSetFourier_bertrandLonelyTile_octStep P hMult]
           exact mul_ne_zero
             (Nat.cast_ne_zero.mpr (mul_ne_zero P.hq.ne_zero P.hr.ne_zero))
-            (octResidueSum_ne_zero hMult hZero hFour)
+            (octResidueSum_ne_zero hMult hZero h4)
         have hProdZero := hTile.fourier_mul_eq_zero hFreqNe
-        have hFourBZero :
+        have hFourierBZero :
             cyclicSetFourier (bertrandModulus P) complement
               (((mult : ℕ) : ZMod (bertrandModulus P)) * octStep P) = 0 :=
-          (mul_eq_zero.mp hProdZero).resolve_left hFourANe
-        simp [hZero, hFourBZero]
+          (mul_eq_zero.mp hProdZero).resolve_left hFourierANe
+        simp [hZero, hFourierBZero]
   have hSumLHS :
       (∑ mult ∈ Finset.range 8,
         (1 + cyclicPhase 8 (mult : ℤ)) *
           cyclicSetFourier (bertrandModulus P) complement
             (((mult : ℕ) : ZMod (bertrandModulus P)) * octStep P)) =
       ((4 * P.q * P.r : ℕ) : ℂ) := by
-    rw [Finset.sum_congr rfl hFourTerm]
+    rw [Finset.sum_congr rfl hFourierTerm]
     simp
   -- Swap sums to count `b ∈ complement` with `b.val % 8 ∈ {0, 1}`:
   let countZero : ℕ := (complement.filter (fun b => (b.val : ZMod 8) = 0)).card
@@ -1375,7 +1375,7 @@ theorem bertrandLonelyTile_not_isCyclicTile (P : BertrandOddPrimePair) :
           rw [Int.modEq_iff_dvd]
           exact ⟨(mult : ℤ) * c, by push_cast at hc ⊢; linear_combination (mult : ℤ) * hc⟩
       rw [Finset.sum_congr rfl hTermEq, Finset.sum_add_distrib,
-        sum_range_eight_cyclicChar, sum_range_eight_cyclicChar]
+        sum_range_8_cyclicChar, sum_range_8_cyclicChar]
     rw [Finset.sum_congr rfl hPerElem, Finset.sum_add_distrib]
     simp only [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const]
     dsimp [countZero, countOne]
@@ -1383,7 +1383,7 @@ theorem bertrandLonelyTile_not_isCyclicTile (P : BertrandOddPrimePair) :
   have hNatEq : 8 * (countZero + countOne) = 4 * P.q * P.r :=
     Nat.cast_injective (R := ℂ) (hSumRHS.symm.trans hSumLHS)
   have hOddProd : (P.q * P.r) % 2 = 1 := by
-    rw [Nat.mul_mod, P.q_mod_two, P.r_mod_two]
+    rw [Nat.mul_mod, P.q_mod_2, P.r_mod_2]
   have hMulAssoc : 4 * P.q * P.r = 4 * (P.q * P.r) := by ring
   rw [hMulAssoc] at hNatEq
   omega
@@ -1401,13 +1401,13 @@ theorem bertrandLonelyTile_isLonelyPdTile (P : BertrandOddPrimePair) :
 
 /-- By Bertrand's postulate (`Nat.exists_prime_lt_and_le_two_mul`), every prime `q ≥ 3` initiates
 a valid `BertrandOddPrimePair` `(q, r)` with `q < r < 2 * q`. -/
-theorem exists_bertrandOddPrimePair_of_prime {q : ℕ} (hq : Nat.Prime q) (hThreeLe : 3 ≤ q) :
+theorem exists_bertrandOddPrimePair_of_prime {q : ℕ} (hq : Nat.Prime q) (h3Le : 3 ≤ q) :
     ∃ P : BertrandOddPrimePair, P.q = q := by
   rcases Nat.exists_prime_lt_and_le_two_mul q hq.ne_zero with ⟨r, hr, hLt, hLe⟩
   have hNeDouble : r ≠ 2 * q := by
     intro hEq
     rw [hEq] at hr
-    rcases (Nat.dvd_prime hr).mp ⟨q, rfl⟩ with hTwoOne | hTwoEq
+    rcases (Nat.dvd_prime hr).mp ⟨q, rfl⟩ with h2_1 | h2Eq
     · omega
     · omega
   exact ⟨{
@@ -1415,7 +1415,7 @@ theorem exists_bertrandOddPrimePair_of_prime {q : ℕ} (hq : Nat.Prime q) (hThre
     r := r
     hq := hq
     hr := hr
-    hThreeLe := hThreeLe
+    h3Le := h3Le
     hLt := hLt
     hLtDouble := Nat.lt_of_le_of_ne hLe hNeDouble
   }, rfl⟩
@@ -1429,9 +1429,9 @@ theorem infinite_lonelyPdTiles :
         bound < modulus ∧ bound < tile.card ∧ IsLonelyPdTile modulus tile := by
   intro bound
   rcases Nat.exists_infinite_primes (max 3 (bound + 1)) with ⟨q, hGe, hq⟩
-  have hThreeLe : 3 ≤ q := le_trans (le_max_left 3 (bound + 1)) hGe
+  have h3Le : 3 ≤ q := le_trans (le_max_left 3 (bound + 1)) hGe
   have hGtBound : bound < q := Nat.lt_of_succ_le (le_trans (le_max_right 3 (bound + 1)) hGe)
-  rcases exists_bertrandOddPrimePair_of_prime hq hThreeLe with ⟨P, rfl⟩
+  rcases exists_bertrandOddPrimePair_of_prime hq h3Le with ⟨P, rfl⟩
   refine ⟨bertrandModulus P, inferInstance, bertrandLonelyTile P, ?_, ?_,
     bertrandLonelyTile_isLonelyPdTile P⟩
   · rw [bertrandModulus_eq]
@@ -1450,7 +1450,7 @@ def minimalBertrandPair : BertrandOddPrimePair where
   r := 5
   hq := by decide
   hr := by decide
-  hThreeLe := by decide
+  h3Le := by decide
   hLt := by decide
   hLtDouble := by decide
 

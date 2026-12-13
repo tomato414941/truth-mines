@@ -307,7 +307,7 @@ private lemma frameCoords_inBalls {x : E} (hx : InEquilateralHull x) (k : Fin 3)
   rw [frameCoords_eq_zero_rot]
   exact frameCoords_zero_inBalls (inEquilateralHull_rotFirstPlane (-k) hx) θ
 
-private lemma scoreR4_eq_ten_mul_score (k : Fin 3) (θ : ℝ) (x : E) (j : Fin 5) :
+private lemma scoreR4_eq_10_mul_score (k : Fin 3) (θ : ℝ) (x : E) (j : Fin 5) :
     scoreR4 j (frameCoords k θ x) = 10 * score k θ x j := by
   fin_cases j <;> (simp [scoreR4, row, score, dotR, HalfspaceZ.normalR]; try ring)
 
@@ -315,7 +315,7 @@ private lemma mem_cell_imp_scoreR4 {k : Fin 3} {θ : ℝ} {j : Fin 5} {x : E}
     (hx : x ∈ cell k θ j) :
     ∀ j', scoreR4 j' (frameCoords k θ x) ≤ scoreR4 j (frameCoords k θ x) := by
   intro j'
-  rw [scoreR4_eq_ten_mul_score, scoreR4_eq_ten_mul_score]
+  rw [scoreR4_eq_10_mul_score, scoreR4_eq_10_mul_score]
   have h := hx j'
   linarith
 

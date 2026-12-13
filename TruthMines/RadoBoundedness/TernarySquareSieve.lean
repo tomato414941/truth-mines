@@ -121,7 +121,7 @@ end TernarySquareSieve
 open TernarySquareSieve
 
 /-- Unit coefficients and nonvanishing subset sums modulo nine admit eleven colours. -/
-theorem minColours_le_eleven_of_units_mod_nine (a : Fin 3 → ℤ)
+theorem minColours_le_11_of_units_mod_nine (a : Fin 3 → ℤ)
     (hu : ∀ i, IsUnit (a i : ZMod 9))
     (h01 : (a 0 : ZMod 9)+a 1 ≠ 0) (h02 : (a 0 : ZMod 9)+a 2 ≠ 0)
     (h12 : (a 1 : ZMod 9)+a 2 ≠ 0) (ht : (a 0 : ZMod 9)+a 1+a 2 ≠ 0) :

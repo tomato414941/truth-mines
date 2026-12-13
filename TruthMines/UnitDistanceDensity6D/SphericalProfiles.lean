@@ -245,7 +245,7 @@ theorem abs_omega6_le_one (x : ℝ) : |omega6 x| ≤ 1 := by
 
 /-! ## Section 3: Exact Bessel Identities & Radial Scale-Derivative Ladder -/
 
-theorem sq_mul_omega6_eq_eight_besselJ_two (x : ℝ) :
+theorem sq_mul_omega6_eq_8_besselJ_2 (x : ℝ) :
     x ^ 2 * omega6 x = 8 * besselJ 2 x := by
   have r0 := mul_besselJ_add_eq 0 x
   have r1 := mul_besselJ_add_eq 1 x
@@ -257,10 +257,10 @@ theorem sq_mul_omega6_eq_eight_besselJ_two (x : ℝ) :
   unfold omega6
   linarith
 
-theorem abs_besselJ_two_le_sq_div_eight (x : ℝ) :
+theorem abs_besselJ_2_le_sq_div_8 (x : ℝ) :
     |besselJ 2 x| ≤ x ^ 2 / 8 := by
   have heq : besselJ 2 x = (x ^ 2 / 8) * omega6 x := by
-    linarith [sq_mul_omega6_eq_eight_besselJ_two x]
+    linarith [sq_mul_omega6_eq_8_besselJ_2 x]
   rw [heq, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ x ^ 2 / 8)]
   exact mul_le_of_le_one_right (by positivity) (abs_omega6_le_one x)
 
@@ -485,7 +485,7 @@ theorem abs_omega6_sub_one_le (x : ℝ) : |omega6 x - 1| ≤ x ^ 2 / 12 := by
       x ^ 2 / 12 := by norm_num [Nat.factorial]; ring
   rwa [hser, hrem] at h
 
-theorem one_sub_sq_div_twelve_le_omega6 (x : ℝ) :
+theorem one_sub_sq_div_12_le_omega6 (x : ℝ) :
     1 - x ^ 2 / 12 ≤ omega6 x := by
   have h := abs_le.mp (abs_omega6_sub_one_le x)
   linarith
@@ -516,13 +516,13 @@ theorem omega6_quadratic_quartic_bounds (x : ℝ) :
 
 /-! ## Section 5: Pohlke `[4, ∞)` Tail Envelopes and Hankel `M = 3` `[16, ∞)` Bound -/
 
-theorem abs_omega6_le_eight_div_sq_sqrt {x : ℝ} (hx : 4 ≤ x) :
+theorem abs_omega6_le_8_div_sq_sqrt {x : ℝ} (hx : 4 ≤ x) :
     |omega6 x| ≤ 8 / (x ^ 2 * Real.sqrt x) := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hsq_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx_pos
   have heq : omega6 x = 8 * besselJ 2 x / x ^ 2 := by
-    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_eight_besselJ_two]
+    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_8_besselJ_2]
   rw [heq, abs_div, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 8), abs_of_pos hx2_pos]
   calc 8 * |besselJ 2 x| / x ^ 2
     _ ≤ 8 * (1 / Real.sqrt x) / x ^ 2 :=
@@ -533,14 +533,14 @@ theorem abs_omega6_le_eight_div_sq_sqrt {x : ℝ} (hx : 4 ≤ x) :
 
 /-- **Hankel `M = 3` WKB Bound for `Ω₆` on `[16, ∞)`**:
 `|Ω₆(x) - 8 * hankelH2 x / (x² √x)| ≤ 8 / (5000000 * x² * √x)`. -/
-theorem abs_omega6_sub_eight_hankelH2_div_le {x : ℝ} (hx : 16 ≤ x) :
+theorem abs_omega6_sub_8_hankelH2_div_le {x : ℝ} (hx : 16 ≤ x) :
     |omega6 x - 8 * hankelH2 x / (x ^ 2 * Real.sqrt x)| ≤
       8 / (5000000 * x ^ 2 * Real.sqrt x) := by
   have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx
   have hx2_pos : 0 < x ^ 2 := sq_pos_of_pos hx_pos
   have hsq_pos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hx_pos
   have heq : omega6 x = 8 * besselJ 2 x / x ^ 2 := by
-    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_eight_besselJ_two]
+    rw [eq_div_iff hx2_pos.ne', mul_comm, sq_mul_omega6_eq_8_besselJ_2]
   have hrew : omega6 x - 8 * hankelH2 x / (x ^ 2 * Real.sqrt x) =
       8 * (Real.sqrt x * besselJ 2 x - hankelH2 x) / (x ^ 2 * Real.sqrt x) := by
     rw [heq]
@@ -583,7 +583,7 @@ theorem abs_omega6Deriv2_le_decay {x : ℝ} (hx : 4 ≤ x) :
     calc 2 / (x * Real.sqrt x) ≤ 2 / 8 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 4 := by norm_num
   have hom6 : |omega6 x| ≤ 1 / 4 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx).trans ?_
     have hx2_ge : (16 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (32 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 32 :=
@@ -614,7 +614,7 @@ theorem abs_omega6Deriv2_le_decay_large {x : ℝ} (hx : 16 ≤ x) :
     calc 2 / (x * Real.sqrt x) ≤ 2 / 64 := div_le_div_of_nonneg_left (by norm_num) (by norm_num) this
       _ = 1 / 32 := by norm_num
   have hom6 : |omega6 x| ≤ 1 / 128 := by
-    refine (abs_omega6_le_eight_div_sq_sqrt hx4).trans ?_
+    refine (abs_omega6_le_8_div_sq_sqrt hx4).trans ?_
     have hx2_ge : (256 : ℝ) ≤ x ^ 2 := by nlinarith
     have : (1024 : ℝ) ≤ x ^ 2 * Real.sqrt x := by nlinarith
     calc 8 / (x ^ 2 * Real.sqrt x) ≤ 8 / 1024 :=

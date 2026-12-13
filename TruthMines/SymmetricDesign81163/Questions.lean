@@ -3,7 +3,7 @@ Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import TruthMines.Frontier
-import TruthMines.SymmetricDesign81163.OrderThirteenExclusion
+import TruthMines.SymmetricDesign81163.Order13Exclusion
 
 set_option autoImplicit false
 
@@ -22,13 +22,13 @@ namespace TruthMines.SymmetricDesign81163
 (equivalently, `13 ∤ |Aut(D)|`). -/
 @[open_question, search_keys "symmetric (81, 16, 3) design" "order 13 automorphism"
   "Abdollahi Maimani Torabi" "Triplane81163"]
-def SymmetricDesign81163OrderThirteenExclusion : Prop :=
+def SymmetricDesign81163Order13Exclusion : Prop :=
   ∀ (D : Triplane81163 (Fin 81) (Fin 81)),
     ¬ 13 ∣ Fintype.card (DesignAutomorphism D)
 
-theorem symmetricDesign81163OrderThirteenExclusion_proved :
-    SymmetricDesign81163OrderThirteenExclusion :=
-  fun D => not_thirteen_dvd_card_aut D
+theorem symmetricDesign81163Order13Exclusion_proved :
+    SymmetricDesign81163Order13Exclusion :=
+  fun D => not_13_dvd_card_aut D
 
 /-- For every symmetric `2-(81, 16, 3)` design `D`, the automorphism group order satisfies
 `|Aut(D)| = 2^α · 3^β · 5^γ` with `γ ≤ 1`. -/
@@ -41,7 +41,7 @@ def SymmetricDesign81163AutomorphismOrderSpectrum : Prop :=
 
 theorem symmetricDesign81163AutomorphismOrderSpectrum_proved :
     SymmetricDesign81163AutomorphismOrderSpectrum :=
-  fun D => card_aut_eq_two_pow_mul_three_pow_mul_five_pow D
+  fun D => card_aut_eq_2_pow_mul_3_pow_mul_5_pow D
 
 /-- Open existence question for a symmetric `2-(81, 16, 3)` design (a triplane of order
 `k - λ = 13`), compatible with the Bruck–Ryser–Chowla theorem since `13 = 2^2 + 3^2`. -/
@@ -54,7 +54,7 @@ def SymmetricDesign81163Existence : Prop :=
 order `5` (which must fix uniquely one point and uniquely one block). -/
 @[open_question, search_keys "symmetric (81, 16, 3) design" "automorphism of order 5"
   "Abdollahi Maimani Torabi" "Triplane81163"]
-def SymmetricDesign81163OrderFiveAutomorphismExistence : Prop :=
+def SymmetricDesign81163Order5AutomorphismExistence : Prop :=
   ∃ (D : Triplane81163 (Fin 81) (Fin 81)) (α : DesignAutomorphism D),
     orderOf α = 5
 

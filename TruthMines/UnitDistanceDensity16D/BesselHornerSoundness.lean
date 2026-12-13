@@ -12,6 +12,15 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity16D
 
+open TruthMines.UnitDistanceDensity10D (omega6 omega8 omega10)
+open TruthMines.UnitDistanceDensity12D (omega12)
+open TruthMines.UnitDistanceDensity14D (omega14)
+open TruthMines.UnitDistanceDensity10D (small_om6_sound small_om8_sound small_om10_sound)
+open TruthMines.UnitDistanceDensity12D (small_om12_sound)
+open TruthMines.UnitDistanceDensity14D (small_om14_sound)
+open TruthMines.Core.BesselIntervalSoundness
+  (small_j0_sound small_om4_sound small_j1_of_om4 small_j2_of_om4_j0)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 
@@ -112,73 +121,11 @@ theorem evalUnitBessel16D_sound {t0Num : Nat} {ok_u : Bool}
     have hom12 := small_om12_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
     have hom14 := small_om14_sound (n := t0Num) (dy := T_GRID) (by unfold T_GRID; omega) hlt
     dsimp only at hj0 hom4 hom6 hom8 hom10 hom12 hom14
-    generalize evalSeriesUW 1 j0EvenDens j0OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = j0_s at hj0 ⊢
-    generalize evalSeriesUW 2 om4EvenDens om4OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om4_s at hom4 ⊢
-    generalize evalSeriesUW 3 om6EvenDens om6OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om6_s at hom6 ⊢
-    generalize evalSeriesUW 4 om8EvenDens om8OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om8_s at hom8 ⊢
-    generalize evalSeriesUW 5 om10EvenDens om10OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om10_s at hom10 ⊢
-    generalize evalSeriesUW 6 om12EvenDens om12OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om12_s at hom12 ⊢
-    generalize evalSeriesUW 7 om14EvenDens om14OddDens
-      ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))
-      ((((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID))) *
-        ((B_SER * (t0Num * t0Num)) / (4 * (T_GRID * T_GRID)))) / B_SER) = om14_s at hom14 ⊢
-    rw [hTG] at hj0 hom4 hom6 hom8 hom10 hom12 hom14 ⊢
-    have hj1_id : besselJ 1 ((t0Num : ℝ) / 16384) =
-        ((t0Num : ℝ) / 32768) * omega4 ((t0Num : ℝ) / 16384) := by
-      have h := mul_omega4_eq_two_besselJ_one ((t0Num : ℝ) / 16384)
-      linarith
-    have hj1 :
-        |(sTdivNat (sMulNat om4_s t0Num) (2 * 16384)).toReal -
-          (B_LO : ℝ) * besselJ 1 ((t0Num : ℝ) / 16384)| ≤ 100 := by
-      have ht := abs_sTdivNat_sub_div_le (sMulNat om4_s t0Num) (by omega : 1 ≤ 2 * 16384)
-      rw [sMulNat_toReal] at ht
-      have hltR : (t0Num : ℝ) < 262144 := by rw [hTG] at hlt; exact_mod_cast hlt
-      have ht0_half : (t0Num : ℝ) / 32768 ≤ 8 := by linarith
-      have hq :
-          |(om4_s.toReal * (t0Num : ℝ)) / ((2 * 16384 : Nat) : ℝ) -
-            (B_LO : ℝ) * besselJ 1 ((t0Num : ℝ) / 16384)| ≤ 16 := by
-        rw [hj1_id]
-        have hrew :
-            (om4_s.toReal * (t0Num : ℝ)) / ((2 * 16384 : Nat) : ℝ) -
-              (B_LO : ℝ) * (((t0Num : ℝ) / 32768) * omega4 ((t0Num : ℝ) / 16384)) =
-            ((t0Num : ℝ) / 32768) * (om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 16384)) := by
-          push_cast; ring
-        rw [hrew, abs_mul, abs_of_nonneg (by positivity)]
-        calc ((t0Num : ℝ) / 32768) * |om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 16384)|
-          _ ≤ 8 * 2 := mul_le_mul ht0_half hom4 (abs_nonneg _) (by norm_num)
-          _ = 16 := by norm_num
-      exact ((abs_sub_le _ _ _).trans (add_le_add ht hq)).trans (by norm_num)
-    have hj2_id : besselJ 2 ((t0Num : ℝ) / 16384) =
-        omega4 ((t0Num : ℝ) / 16384) - besselJ 0 ((t0Num : ℝ) / 16384) := by
-      linarith [omega4_eq_besselJ_zero_add_two ((t0Num : ℝ) / 16384)]
-    have hj2 : |(sAdd om4_s (sNeg j0_s)).toReal - (B_LO : ℝ) * besselJ 2 ((t0Num : ℝ) / 16384)| ≤ 200 := by
-      rw [sAdd_toReal, sNeg_toReal, hj2_id]
-      have hrew : (om4_s.toReal + -j0_s.toReal) - (B_LO : ℝ) * (omega4 ((t0Num : ℝ) / 16384) -
-            besselJ 0 ((t0Num : ℝ) / 16384)) =
-          (om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 16384)) -
-          (j0_s.toReal - (B_LO : ℝ) * besselJ 0 ((t0Num : ℝ) / 16384)) := by ring
-      rw [hrew]
-      linarith [abs_sub (om4_s.toReal - (B_LO : ℝ) * omega4 ((t0Num : ℝ) / 16384))
-                        (j0_s.toReal - (B_LO : ℝ) * besselJ 0 ((t0Num : ℝ) / 16384))]
-    exact ⟨hj1, hj2, hom4.trans (by norm_num), hom6.trans (by norm_num),
+    have hj1 := small_j1_of_om4 (by unfold T_GRID; omega : 1 ≤ T_GRID) hlt hom4
+    have hj2 := small_j2_of_om4_j0 hom4 hj0
+    rw [hTG] at hj1 hj2 hom4 hom6 hom8 hom10 hom12 hom14 ⊢
+    exact ⟨hj1.trans (by norm_num), hj2.trans (by norm_num),
+           hom4.trans (by norm_num), hom6.trans (by norm_num),
            hom8.trans (by norm_num), hom10.trans (by norm_num), hom12.trans (by norm_num),
            hom14.trans (by norm_num)⟩
 

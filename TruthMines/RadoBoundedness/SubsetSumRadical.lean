@@ -151,7 +151,7 @@ theorem primorial_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) :
     exact (Finset.mem_filter.mp hp).2.prime
   · intro p hp
     obtain ⟨h,pp⟩ := Finset.mem_filter.mp hp
-    have d := dvd_subset_sum_product_of_prime_le_forty_one pp (Nat.le_of_lt_succ (Finset.mem_range.mp h)) hno
+    have d := dvd_subset_sum_product_of_prime_le_41 pp (Nat.le_of_lt_succ (Finset.mem_range.mp h)) hno
     have D := Int.natCast_dvd.mp d
     simpa only [Int.natAbs_mul,Nat.mul_assoc] using D
 
@@ -159,9 +159,9 @@ end SubsetSumRadical
 
 /-- Eleven colours suffice for every non-Rado integer triple of height at most
 ten to the thirtieth power, including triples with shared coefficient primes. -/
-theorem minColours_le_eleven_of_height_le_ten_pow_thirty (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_height_le_10_pow_30 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : ∀ i, (a i).natAbs ≤ 10^30) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_ordered_height _ a hn h
+  apply minColours_le_11_of_ordered_height _ a hn h
   intro x y z hx hxy hz hN hg _ Y Z
   by_contra hno
   have P := SubsetSumRadical.primorial_dvd hno

@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Circulant Graphs, Step-Bijection Colourings, and the Twisted-Torus Isomorphism
 
-This module defines circulant graphs `circulantGraph`, `circulantFourZ`, and `circulantFour`,
+This module defines circulant graphs `circulantGraph`, `circulant4Z`, and `circulant4`,
 proves their basic symmetries, regularity, and the isomorphism `C_5(1, 2) ≃g K_5`, establishes
 the step-bijection local 4-tuple criterion for 3-ecd colourings (and its circulant and
 twisted-torus specializations), and proves the graph isomorphism between a connected 4-regular
@@ -33,35 +33,35 @@ instance instDecidableRelCirculantGraph (n : ℕ) (S : Finset (ZMod n)) :
   fun u v => inferInstanceAs (Decidable (u ≠ v ∧ (v - u ∈ S ∨ u - v ∈ S)))
 
 /-- The 4-regular-type circulant graph on `ZMod n` with generators `a, b : ZMod n`. -/
-def circulantFourZ (n : ℕ) (a b : ZMod n) : SimpleGraph (ZMod n) :=
+def circulant4Z (n : ℕ) (a b : ZMod n) : SimpleGraph (ZMod n) :=
   circulantGraph n {a, b}
 
-instance instDecidableRelCirculantFourZ (n : ℕ) (a b : ZMod n) :
-    DecidableRel (circulantFourZ n a b).Adj :=
+instance instDecidableRelCirculant4Z (n : ℕ) (a b : ZMod n) :
+    DecidableRel (circulant4Z n a b).Adj :=
   instDecidableRelCirculantGraph n {a, b}
 
 /-- The circulant graph `C_n(a, b)` on `ZMod n` with natural-number generators `a, b`. -/
-def circulantFour (n a b : ℕ) : SimpleGraph (ZMod n) :=
-  circulantFourZ n (a : ZMod n) (b : ZMod n)
+def circulant4 (n a b : ℕ) : SimpleGraph (ZMod n) :=
+  circulant4Z n (a : ZMod n) (b : ZMod n)
 
-instance instDecidableRelCirculantFour (n a b : ℕ) :
-    DecidableRel (circulantFour n a b).Adj :=
-  instDecidableRelCirculantFourZ n (a : ZMod n) (b : ZMod n)
+instance instDecidableRelCirculant4 (n a b : ℕ) :
+    DecidableRel (circulant4 n a b).Adj :=
+  instDecidableRelCirculant4Z n (a : ZMod n) (b : ZMod n)
 
 /-! ### Symmetries and regularity of circulant graphs -/
 
-theorem circulantFourZ_symm (n : ℕ) (a b : ZMod n) :
-    circulantFourZ n a b = circulantFourZ n b a := by
-  simp [circulantFourZ, Finset.pair_comm]
+theorem circulant4Z_symm (n : ℕ) (a b : ZMod n) :
+    circulant4Z n a b = circulant4Z n b a := by
+  simp [circulant4Z, Finset.pair_comm]
 
-theorem circulantFour_symm (n a b : ℕ) :
-    circulantFour n a b = circulantFour n b a :=
-  circulantFourZ_symm n (a : ZMod n) (b : ZMod n)
+theorem circulant4_symm (n a b : ℕ) :
+    circulant4 n a b = circulant4 n b a :=
+  circulant4Z_symm n (a : ZMod n) (b : ZMod n)
 
-theorem circulantFourZ_neg_right (n : ℕ) (a b : ZMod n) :
-    circulantFourZ n a (-b) = circulantFourZ n a b := by
+theorem circulant4Z_neg_right (n : ℕ) (a b : ZMod n) :
+    circulant4Z n a (-b) = circulant4Z n a b := by
   ext u v
-  simp only [circulantFourZ, circulantGraph, Finset.mem_insert, Finset.mem_singleton]
+  simp only [circulant4Z, circulantGraph, Finset.mem_insert, Finset.mem_singleton]
   have h1 : v - u = -b ↔ u - v = b := by
     constructor
     · intro h; calc u - v = -(v - u) := by ring
@@ -78,18 +78,18 @@ theorem circulantFourZ_neg_right (n : ℕ) (a b : ZMod n) :
         _ = -b := by rw [h]
   tauto
 
-theorem circulantFour_neg_right {n a b : ℕ} (hb : b ≤ n) :
-    circulantFour n a (n - b) = circulantFour n a b := by
-  unfold circulantFour
+theorem circulant4_neg_right {n a b : ℕ} (hb : b ≤ n) :
+    circulant4 n a (n - b) = circulant4 n a b := by
+  unfold circulant4
   have hcast : ((n - b : ℕ) : ZMod n) = -(b : ZMod n) := by
     rw [Nat.cast_sub hb, ZMod.natCast_self, zero_sub]
   rw [hcast]
-  exact circulantFourZ_neg_right n (a : ZMod n) (b : ZMod n)
+  exact circulant4Z_neg_right n (a : ZMod n) (b : ZMod n)
 
 /-- Multiplying vertices by a unit `u : (ZMod n)ˣ` induces an isomorphism
 `C_n(a, b) ≃g C_n(u * a, u * b)`. -/
-def circulantFourZ_mul_unit {n : ℕ} (a b : ZMod n) (u : (ZMod n)ˣ) :
-    circulantFourZ n a b ≃g circulantFourZ n (u * a) (u * b) where
+def circulant4Z_mul_unit {n : ℕ} (a b : ZMod n) (u : (ZMod n)ˣ) :
+    circulant4Z n a b ≃g circulant4Z n (u * a) (u * b) where
   toEquiv :=
     { toFun := fun x => (u : ZMod n) * x
       invFun := fun x => ((u⁻¹ : (ZMod n)ˣ) : ZMod n) * x
@@ -97,7 +97,7 @@ def circulantFourZ_mul_unit {n : ℕ} (a b : ZMod n) (u : (ZMod n)ˣ) :
       right_inv := fun x => by dsimp only; rw [← mul_assoc, Units.mul_inv, one_mul] }
   map_rel_iff' := by
     intro x y
-    simp only [Equiv.coe_fn_mk, circulantFourZ, circulantGraph,
+    simp only [Equiv.coe_fn_mk, circulant4Z, circulantGraph,
       Finset.mem_insert, Finset.mem_singleton]
     have hmul_eq : ∀ p q : ZMod n, (u : ZMod n) * p = (u : ZMod n) * q ↔ p = q :=
       fun p q => Units.mul_right_inj u
@@ -153,10 +153,10 @@ theorem circulantGraph_regular {n : ℕ} [NeZero n] {S : Finset (ZMod n)}
     Finset.card_image_of_injective S hinj1, Finset.card_image_of_injective S hinj2]
   omega
 
-theorem circulantFourZ_regular {n : ℕ} [NeZero n] {a b : ZMod n}
+theorem circulant4Z_regular {n : ℕ} [NeZero n] {a b : ZMod n}
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha2 : a ≠ -a) (hb2 : b ≠ -b)
     (hab : a ≠ b) (hab' : a ≠ -b) :
-    ∀ v : ZMod n, ((circulantFourZ n a b).neighborFinset v).card = 4 := by
+    ∀ v : ZMod n, ((circulant4Z n a b).neighborFinset v).card = 4 := by
   intro v
   have h0 : (0 : ZMod n) ∉ ({a, b} : Finset (ZMod n)) := by
     simp [ha0.symm, hb0.symm]
@@ -188,12 +188,12 @@ private lemma natCast_ne_neg_of_add_lt {n j k : ℕ} [NeZero n]
     rw [Nat.cast_add, h, neg_add_cancel]
   exact natCast_ne_zero_of_lt hpos hlt hsum
 
-theorem circulantFour_regular {n a b : ℕ} [NeZero n]
+theorem circulant4_regular {n a b : ℕ} [NeZero n]
     (ha : 0 < a) (hab : a < b) (hb : 2 * b < n) :
-    ∀ v : ZMod n, ((circulantFour n a b).neighborFinset v).card = 4 := by
+    ∀ v : ZMod n, ((circulant4 n a b).neighborFinset v).card = 4 := by
   have han : a < n := by omega
   have hbn : b < n := by omega
-  refine circulantFourZ_regular
+  refine circulant4Z_regular
     (natCast_ne_zero_of_lt ha han)
     (natCast_ne_zero_of_lt (by omega) hbn)
     (natCast_ne_neg_of_add_lt (by omega) (by omega))
@@ -206,7 +206,7 @@ theorem circulantFour_regular {n a b : ℕ} [NeZero n]
   omega
 
 /-- `C_5(1, 2)` is isomorphic to the complete graph `K_5`. -/
-def circulantFour_five_iso_top : circulantFour 5 1 2 ≃g (⊤ : SimpleGraph (Fin 5)) where
+def circulant4_5_iso_top : circulant4 5 1 2 ≃g (⊤ : SimpleGraph (Fin 5)) where
   toEquiv := Equiv.refl (Fin 5)
   map_rel_iff' := by
     intro a b
@@ -216,31 +216,31 @@ def circulantFour_five_iso_top : circulantFour 5 1 2 ≃g (⊤ : SimpleGraph (Fi
       decide
     exact hiff a b
 
-theorem circulantFour_five_not_hasEcd : ¬ HasEcd (circulantFour 5 1 2) :=
-  fun h => k5_not_hasEcd (hasEcd_of_iso circulantFour_five_iso_top h)
+theorem circulant4_5_not_hasEcd : ¬ HasEcd (circulant4 5 1 2) :=
+  fun h => k5_not_hasEcd (hasEcd_of_iso circulant4_5_iso_top h)
 
-theorem circulantFour_five_ecdIndex_eq_top : ecdIndex (circulantFour 5 1 2) = ⊤ :=
-  ecdIndex_eq_top_of_not_hasEcd circulantFour_five_not_hasEcd
+theorem circulant4_5_ecdIndex_eq_top : ecdIndex (circulant4 5 1 2) = ⊤ :=
+  ecdIndex_eq_top_of_not_hasEcd circulant4_5_not_hasEcd
 
 /-! ### Step-bijection local 4-tuple criterion -/
 
 /-- A 4-tuple of colours in `Fin 6` is valid for a 3-ecd colouring at a degree-4 vertex if
 all four colours are distinct and every colour class `i ∈ {0, 1, 2}` that appears at all
 appears with both `2 * i` and `2 * i + 1`. -/
-def ValidFourTuple (c₁ c₂ c₃ c₄ : Fin 6) : Prop :=
+def Valid4Tuple (c₁ c₂ c₃ c₄ : Fin 6) : Prop :=
   (c₁ ≠ c₂ ∧ c₁ ≠ c₃ ∧ c₁ ≠ c₄ ∧ c₂ ≠ c₃ ∧ c₂ ≠ c₄ ∧ c₃ ≠ c₄) ∧
   ∀ i : Fin 3,
     (c₁.val / 2 = i.val ∨ c₂.val / 2 = i.val ∨ c₃.val / 2 = i.val ∨ c₄.val / 2 = i.val) →
     (c₁.val = 2 * i.val ∨ c₂.val = 2 * i.val ∨ c₃.val = 2 * i.val ∨ c₄.val = 2 * i.val) ∧
     (c₁.val = 2 * i.val + 1 ∨ c₂.val = 2 * i.val + 1 ∨ c₃.val = 2 * i.val + 1 ∨ c₄.val = 2 * i.val + 1)
 
-theorem validFourTuple_of_even_odd {c₁ c₂ c₃ c₄ : Fin 6}
+theorem valid4Tuple_of_even_odd {c₁ c₂ c₃ c₄ : Fin 6}
     (h1 : c₁.val % 2 = 0) (h2 : c₂.val % 2 = 0)
     (h3 : c₃.val % 2 = 1) (h4 : c₄.val % 2 = 1)
     (h12 : c₁ ≠ c₂)
     (hpair : (c₁.val / 2 = c₃.val / 2 ∧ c₂.val / 2 = c₄.val / 2) ∨
              (c₁.val / 2 = c₄.val / 2 ∧ c₂.val / 2 = c₃.val / 2)) :
-    ValidFourTuple c₁ c₂ c₃ c₄ := by
+    Valid4Tuple c₁ c₂ c₃ c₄ := by
   have h12val : c₁.val ≠ c₂.val := fun h => h12 (Fin.ext h)
   refine ⟨⟨h12, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro h; exact absurd (congrArg Fin.val h) (by omega)
@@ -263,7 +263,7 @@ theorem validFourTuple_of_even_odd {c₁ c₂ c₃ c₄ : Fin 6}
       · exact ⟨Or.inr (Or.inl (by omega)), Or.inr (Or.inr (Or.inl (by omega)))⟩
       · exact ⟨Or.inl (by omega), Or.inr (Or.inr (Or.inr (by omega)))⟩
 
-theorem exists_isKEcdColoring_three_of_stepBijs {V : Type*} [Fintype V]
+theorem exists_isKEcdColoring_3_of_stepBijs {V : Type*} [Fintype V]
     {G : SimpleGraph V}
     (step₁ step₂ : V ≃ V)
     (hadj : ∀ u v, G.Adj u v ↔
@@ -273,7 +273,7 @@ theorem exists_isKEcdColoring_three_of_stepBijs {V : Type*} [Fintype V]
       step₁ v ≠ step₂ v ∧ step₁ v ≠ step₂.symm v ∧
       step₁.symm v ≠ step₂ v ∧ step₁.symm v ≠ step₂.symm v)
     (f₁ f₂ : V → Fin 6)
-    (hvalid : ∀ v, ValidFourTuple
+    (hvalid : ∀ v, Valid4Tuple
       (f₁ (step₁.symm v)) (f₁ v) (f₂ (step₂.symm v)) (f₂ v)) :
     ∃ F : Sym2 V → Fin 6, IsKEcdColoring G 3 F ∧
       ∀ v, v ∈ classSupport G F (⟨2, by omega⟩ : Fin 3) ↔
@@ -409,15 +409,15 @@ theorem exists_isKEcdColoring_three_of_stepBijs {V : Type*} [Fintype V]
       · exact ⟨step₂ v, (hadj v _).mpr (Or.inr (Or.inr (Or.inl rfl))),
           by rw [hF2]; exact (hdiv2 _).mpr h⟩
 
-theorem exists_isKEcdColoring_three_circulantFour {n : ℕ} [NeZero n]
+theorem exists_isKEcdColoring_3_circulant4 {n : ℕ} [NeZero n]
     {a b : ZMod n}
     (ha0 : a ≠ 0) (hb0 : b ≠ 0) (ha2 : a ≠ -a) (hb2 : b ≠ -b)
     (hab : a ≠ b) (hab' : a ≠ -b)
     (f₁ f₂ : ZMod n → Fin 6)
-    (hvalid : ∀ v : ZMod n, ValidFourTuple (f₁ (v - a)) (f₁ v) (f₂ (v - b)) (f₂ v)) :
+    (hvalid : ∀ v : ZMod n, Valid4Tuple (f₁ (v - a)) (f₁ v) (f₂ (v - b)) (f₂ v)) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFourZ n a b) 3 F ∧
-      ∀ v : ZMod n, v ∈ classSupport (circulantFourZ n a b) F (⟨2, by omega⟩ : Fin 3) ↔
+      IsKEcdColoring (circulant4Z n a b) 3 F ∧
+      ∀ v : ZMod n, v ∈ classSupport (circulant4Z n a b) F (⟨2, by omega⟩ : Fin 3) ↔
         (f₁ (v - a)).val ≥ 4 ∨ (f₁ v).val ≥ 4 ∨
         (f₂ (v - b)).val ≥ 4 ∨ (f₂ v).val ≥ 4 := by
   let step₁ : ZMod n ≃ ZMod n := Equiv.addRight a
@@ -426,10 +426,10 @@ theorem exists_isKEcdColoring_three_circulantFour {n : ℕ} [NeZero n]
   have hstep2 : ∀ v : ZMod n, step₂ v = v + b := fun _ => rfl
   have hsym1 : ∀ v : ZMod n, step₁.symm v = v - a := fun v => (sub_eq_add_neg v a).symm
   have hsym2 : ∀ v : ZMod n, step₂.symm v = v - b := fun v => (sub_eq_add_neg v b).symm
-  have hadj : ∀ u v : ZMod n, (circulantFourZ n a b).Adj u v ↔
+  have hadj : ∀ u v : ZMod n, (circulant4Z n a b).Adj u v ↔
       v = step₁ u ∨ v = step₁.symm u ∨ v = step₂ u ∨ v = step₂.symm u := by
     intro u v
-    simp only [circulantFourZ, circulantGraph, Finset.mem_insert, Finset.mem_singleton,
+    simp only [circulant4Z, circulantGraph, Finset.mem_insert, Finset.mem_singleton,
       hstep1, hstep2, hsym1, hsym2]
     constructor
     · rintro ⟨_, (h | h) | (h | h)⟩
@@ -490,11 +490,11 @@ theorem exists_isKEcdColoring_three_circulantFour {n : ℕ} [NeZero n]
         _ = v - (v - b) := by rw [h]
         _ = b := by ring)
   have hvalid' : ∀ v : ZMod n,
-      ValidFourTuple (f₁ (step₁.symm v)) (f₁ v) (f₂ (step₂.symm v)) (f₂ v) := by
+      Valid4Tuple (f₁ (step₁.symm v)) (f₁ v) (f₂ (step₂.symm v)) (f₂ v) := by
     intro v
     rw [hsym1, hsym2]
     exact hvalid v
-  rcases exists_isKEcdColoring_three_of_stepBijs step₁ step₂ hadj hdist f₁ f₂ hvalid' with
+  rcases exists_isKEcdColoring_3_of_stepBijs step₁ step₂ hadj hdist f₁ f₂ hvalid' with
     ⟨F, hcol, hsupp⟩
   refine ⟨F, hcol, fun v => ?_⟩
   simpa only [hsym1, hsym2] using hsupp v
@@ -506,18 +506,18 @@ private lemma zmod_sub_natCast_val {n k : ℕ} [NeZero n] (hk0 : 0 < k) (hkn : k
   rw [sub_eq_add_neg, hneg, ZMod.val_add, ZMod.val_natCast,
     Nat.mod_eq_of_lt (by omega : n - k < n), Nat.add_sub_assoc (le_of_lt hkn)]
 
-theorem exists_isKEcdColoring_three_circulantOneS {n S : ℕ} [NeZero n]
+theorem exists_isKEcdColoring_3_circulant1S {n S : ℕ} [NeZero n]
     (hS : 2 ≤ S) (h2S : 2 * S < n)
     (f₁ fS : Fin n → Fin 6)
     (hvalid : ∀ v : Fin n,
-      ValidFourTuple
+      Valid4Tuple
         (f₁ ⟨(v.val + n - 1) % n, Nat.mod_lt _ (NeZero.pos n)⟩)
         (f₁ v)
         (fS ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩)
         (fS v)) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n 1 S) 3 F ∧
-      ∀ v : ZMod n, v ∈ classSupport (circulantFour n 1 S) F (⟨2, by omega⟩ : Fin 3) ↔
+      IsKEcdColoring (circulant4 n 1 S) 3 F ∧
+      ∀ v : ZMod n, v ∈ classSupport (circulant4 n 1 S) F (⟨2, by omega⟩ : Fin 3) ↔
         (f₁ ⟨(v.val + n - 1) % n, Nat.mod_lt _ (NeZero.pos n)⟩).val ≥ 4 ∨
         (f₁ ⟨v.val, v.val_lt⟩).val ≥ 4 ∨
         (fS ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩).val ≥ 4 ∨
@@ -548,12 +548,12 @@ theorem exists_isKEcdColoring_three_circulantOneS {n S : ℕ} [NeZero n]
       ⟨(v.val + n - S) % n, Nat.mod_lt _ (NeZero.pos n)⟩ := fun v =>
     Fin.ext (zmod_sub_natCast_val (by omega) hSn v)
   have hvalidZ : ∀ v : ZMod n,
-      ValidFourTuple (g₁ (v - ((1 : ℕ) : ZMod n))) (g₁ v) (gS (v - (S : ZMod n))) (gS v) := by
+      Valid4Tuple (g₁ (v - ((1 : ℕ) : ZMod n))) (g₁ v) (gS (v - (S : ZMod n))) (gS v) := by
     intro v
     dsimp only [g₁, gS]
     rw [hsub1 v, hsubS v]
     exact hvalid ⟨v.val, v.val_lt⟩
-  rcases exists_isKEcdColoring_three_circulantFour ha0 hb0 ha2 hb2 hab hab' g₁ gS hvalidZ with
+  rcases exists_isKEcdColoring_3_circulant4 ha0 hb0 ha2 hb2 hab hab' g₁ gS hvalidZ with
     ⟨F, hcol, hsupp⟩
   refine ⟨F, hcol, fun v => ?_⟩
   have hv := hsupp v
@@ -698,10 +698,10 @@ def twistedTorusGraph (L d s : ℕ) [NeZero L] [NeZero d] :
     · exact Or.inr (Or.inr (Or.inl (Equiv.apply_symm_apply _ _).symm))⟩
   loopless := ⟨fun _ ⟨hne, _⟩ => hne rfl⟩
 
-theorem exists_isKEcdColoring_three_twistedTorus {L d s : ℕ} [NeZero L] [NeZero d]
+theorem exists_isKEcdColoring_3_twistedTorus {L d s : ℕ} [NeZero L] [NeZero d]
     (hL : 3 ≤ L) (hd : 3 ≤ d) (_hs : s < L)
     (fH fV : Fin L × Fin d → Fin 6)
-    (hvalid : ∀ p, ValidFourTuple
+    (hvalid : ∀ p, Valid4Tuple
       (fH ((horizStep L d).symm p)) (fH p)
       (fV ((vertStep L d s).symm p)) (fV p)) :
     ∃ F, IsKEcdColoring (twistedTorusGraph L d s) 3 F := by
@@ -775,7 +775,7 @@ theorem exists_isKEcdColoring_three_twistedTorus {L d s : ℕ} [NeZero L] [NeZer
     · exact (hdist p).1 ((congrArg (horizStep L d) h).trans (Equiv.apply_symm_apply _ _))
     · exact (hdist p).2.1 h.symm
     · exact (hdist p).2.1 ((congrArg (vertStep L d s) h).trans (Equiv.apply_symm_apply _ _))
-  exact (exists_isKEcdColoring_three_of_stepBijs (horizStep L d) (vertStep L d s)
+  exact (exists_isKEcdColoring_3_of_stepBijs (horizStep L d) (vertStep L d s)
     hadj hdist fH fV hvalid).imp fun _ h => h.1
 
 private lemma coprime_of_gcd_gcd_eq_one {n a b : ℕ}
@@ -847,14 +847,14 @@ theorem exists_twist_param {n a b : ℕ}
 
 /-- Graph isomorphism between a connected 4-regular circulant `C_n(a, b)` and the twisted
 torus `twistedTorusGraph (n / gcd a n) (gcd a n) s` when `(gcd a n * b) % n = (s * a) % n`. -/
-noncomputable def circulantFourEquivTwistedTorus {n a b s : ℕ}
+noncomputable def circulant4EquivTwistedTorus {n a b s : ℕ}
     [NeZero n] [NeZero (n / Nat.gcd a n)] [NeZero (Nat.gcd a n)]
     (_hodd : Odd n) (ha0 : 0 < a) (_han : a < n) (_hb0 : 0 < b) (_hbn : b < n)
     (_hab : (a : ZMod n) ≠ (b : ZMod n)) (_hab' : (a : ZMod n) ≠ -(b : ZMod n))
     (hconn : Nat.gcd n (Nat.gcd a b) = 1)
     (_hd : 3 ≤ Nat.gcd a n) (_hL : 3 ≤ n / Nat.gcd a n)
     (_hs : s < n / Nat.gcd a n) (htwist : (Nat.gcd a n * b) % n = (s * a) % n) :
-    circulantFour n a b ≃g twistedTorusGraph (n / Nat.gcd a n) (Nat.gcd a n) s := by
+    circulant4 n a b ≃g twistedTorusGraph (n / Nat.gcd a n) (Nat.gcd a n) s := by
   let d := Nat.gcd a n
   let L := n / d
   let a₀ := a / d
@@ -983,11 +983,11 @@ noncomputable def circulantFourEquivTwistedTorus {n a b s : ℕ}
     rw [(vertStep L d s).apply_symm_apply] at h
     calc φ ((vertStep L d s).symm p) = φ ((vertStep L d s).symm p) + (b : ZMod n) - (b : ZMod n) := by ring
       _ = φ p - (b : ZMod n) := by rw [← h]
-  let ψ : twistedTorusGraph L d s ≃g circulantFour n a b :=
+  let ψ : twistedTorusGraph L d s ≃g circulant4 n a b :=
     { toEquiv := e
       map_rel_iff' := by
         intro p q
-        simp only [e, Equiv.ofBijective_apply, circulantFour, circulantFourZ, circulantGraph,
+        simp only [e, Equiv.ofBijective_apply, circulant4, circulant4Z, circulantGraph,
           twistedTorusGraph, Finset.mem_insert, Finset.mem_singleton]
         have hne : φ p ≠ φ q ↔ p ≠ q := hφ_inj.ne_iff
         have e1 : φ q - φ p = (a : ZMod n) ↔ q = horizStep L d p := by

@@ -66,8 +66,8 @@ def brute_force_valid_sets(order: int, degree: int, target_dim: int = 6) -> tupl
 
 
 class OddNearMdsPglVerifierTest(unittest.TestCase):
-    def test_field_nine_axioms_and_arithmetic(self) -> None:
-        field = mod.FieldNine()
+    def test_field_9_axioms_and_arithmetic(self) -> None:
+        field = mod.Field9()
         field.verify_axioms()
 
         # i^2 = -1 = 2, i^(-1) = 2i = 6.
@@ -138,13 +138,13 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
 
         # Check explicit obstruction cases and full [7, 1000] classification.
         obs = mod.verify_obstruction_cases()
-        self.assertTrue(obs.prime_seven_two_fails_maximality)
-        self.assertTrue(obs.prime_seven_four_fails_maximality)
-        self.assertTrue(obs.nine_degree_two_fails_maximality)
-        self.assertEqual(obs.twentyfive_degree_six_missing_image, 4)
-        self.assertEqual(obs.twentyseven_degree_four_high_fixed_point, 15)
-        self.assertEqual(obs.twentyseven_degree_four_high_downset, (0, 3, 6, 9, 12, 15))
-        self.assertEqual(obs.twentyseven_degree_four_union_size, 8)
+        self.assertTrue(obs.q7_degree_2_fails_maximality)
+        self.assertTrue(obs.q7_degree_4_fails_maximality)
+        self.assertTrue(obs.q9_degree_2_fails_maximality)
+        self.assertEqual(obs.q25_degree_6_missing_image, 4)
+        self.assertEqual(obs.q27_degree_4_high_fixed_point, 15)
+        self.assertEqual(obs.q27_degree_4_high_downset, (0, 3, 6, 9, 12, 15))
+        self.assertEqual(obs.q27_degree_4_union_size, 8)
 
         classification = mod.classify_odd_prime_powers(max_order=1000)
         self.assertEqual(classification.checked_prime_powers, 182)
@@ -153,15 +153,15 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
     def test_rref_duality_and_span_membership(self) -> None:
         code_basis = mod.build_monomial_basis(mod.CODE_EXPONENTS)
         dual_basis = mod.build_monomial_basis(mod.DUAL_EXPONENTS)
-        code_rref, code_pivots = mod.rref_field_nine(code_basis)
-        dual_rref, dual_pivots = mod.rref_field_nine(dual_basis)
+        code_rref, code_pivots = mod.rref_field_9(code_basis)
+        dual_rref, dual_pivots = mod.rref_field_9(dual_basis)
 
         self.assertEqual(len(code_pivots), 6)
         self.assertEqual(len(dual_pivots), 4)
         for code_vec in code_basis:
             self.assertTrue(mod.vector_in_row_span(code_vec, code_rref, code_pivots))
             for dual_vec in dual_basis:
-                self.assertEqual(mod.dot_product_field_nine(code_vec, dual_vec), 0)
+                self.assertEqual(mod.dot_product_field_9(code_vec, dual_vec), 0)
 
         # Excluded monomials m_5 and m_7 lie outside C_9; m_2 and m_6 lie outside C_9^perp.
         for missing_exp in (5, 7):
@@ -201,31 +201,31 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         # Tampering check: replacing exponent 6 by 5 breaks both PGL(2, 9) and Frobenius invariance.
         tampered_exps = (0, 1, 2, 3, 4, 5)
         tampered_basis = mod.build_monomial_basis(tampered_exps)
-        tampered_rref, tampered_pivots = mod.rref_field_nine(tampered_basis)
+        tampered_rref, tampered_pivots = mod.rref_field_9(tampered_basis)
         swap_mat = ((0, 1), (1, 0))
         shift_mat = ((1, 1), (0, 1))
-        vec_five = mod.build_monomial_vector(5)
+        vec_5 = mod.build_monomial_vector(5)
         self.assertFalse(
             mod.vector_in_row_span(
-                mod.apply_gl_action(swap_mat, vec_five), tampered_rref, tampered_pivots
+                mod.apply_gl_action(swap_mat, vec_5), tampered_rref, tampered_pivots
             )
         )
         self.assertFalse(
             mod.vector_in_row_span(
-                mod.apply_gl_action(shift_mat, vec_five), tampered_rref, tampered_pivots
+                mod.apply_gl_action(shift_mat, vec_5), tampered_rref, tampered_pivots
             )
         )
         self.assertFalse(
             mod.vector_in_row_span(
-                mod.apply_frobenius_vector(vec_five), tampered_rref, tampered_pivots
+                mod.apply_frobenius_vector(vec_5), tampered_rref, tampered_pivots
             )
         )
 
         # Tampering one coordinate of m_6 breaks orthogonality against C_9^perp.
         tampered_vec = list(mod.build_monomial_vector(6))
-        tampered_vec[0] = mod.FIELD_NINE.add(tampered_vec[0], mod.FIELD_NINE.ONE)
+        tampered_vec[0] = mod.FIELD_9.add(tampered_vec[0], mod.FIELD_9.ONE)
         dual_const = mod.build_monomial_vector(0)
-        self.assertNotEqual(mod.dot_product_field_nine(tampered_vec, dual_const), 0)
+        self.assertNotEqual(mod.dot_product_field_9(tampered_vec, dual_const), 0)
 
     def test_small_subcode_enumeration_matches_direct_scan(self) -> None:
         sub_basis = mod.build_monomial_basis((0, 4))
@@ -236,16 +236,16 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         # Direct brute-force scan of all 80 nonzero codewords in span{m_0, m_4}.
         all_weights: dict[int, int] = {}
         all_supports: dict[int, set[int]] = {}
-        vec_zero, vec_four = sub_basis
+        vec_zero, vec_4 = sub_basis
         for left_c in range(mod.FIELD_ORDER):
             for right_c in range(mod.FIELD_ORDER):
                 if left_c == 0 and right_c == 0:
                     continue
                 mask = 0
                 for pos in range(mod.LINE_LENGTH):
-                    val = mod.FIELD_NINE.add(
-                        mod.FIELD_NINE.mul(left_c, vec_zero[pos]),
-                        mod.FIELD_NINE.mul(right_c, vec_four[pos]),
+                    val = mod.FIELD_9.add(
+                        mod.FIELD_9.mul(left_c, vec_zero[pos]),
+                        mod.FIELD_9.mul(right_c, vec_4[pos]),
                     )
                     if val != 0:
                         mask |= 1 << pos
@@ -269,19 +269,19 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         self.assertNotIn(7, des.dual_report.support_counts_by_weight)
 
         # Exact 4-set incidence counts and 3-design parameters.
-        self.assertEqual((des.code_weight_four_baer, des.code_weight_four_nonbaer), (1, 0))
-        self.assertTrue(des.code_weight_four_is_three_design)
-        self.assertEqual(des.code_weight_four_three_design_lambda, 1)
+        self.assertEqual((des.code_weight_4_baer, des.code_weight_4_nonbaer), (1, 0))
+        self.assertTrue(des.code_weight_4_is_3_design)
+        self.assertEqual(des.code_weight_4_3_design_lambda, 1)
 
-        self.assertEqual((des.code_weight_five_baer, des.code_weight_five_nonbaer), (0, 2))
-        self.assertTrue(des.code_weight_five_is_three_design)
-        self.assertEqual(des.code_weight_five_three_design_lambda, 6)
+        self.assertEqual((des.code_weight_5_baer, des.code_weight_5_nonbaer), (0, 2))
+        self.assertTrue(des.code_weight_5_is_3_design)
+        self.assertEqual(des.code_weight_5_3_design_lambda, 6)
 
-        self.assertEqual((des.dual_weight_six_baer, des.dual_weight_six_nonbaer), (3, 2))
-        self.assertTrue(des.dual_weight_six_is_three_design)
-        self.assertEqual(des.dual_weight_six_three_design_lambda, 5)
-        self.assertTrue(des.dual_weight_six_equals_baer_complements)
-        self.assertEqual(des.nontrivial_four_design_count, 0)
+        self.assertEqual((des.dual_weight_6_baer, des.dual_weight_6_nonbaer), (3, 2))
+        self.assertTrue(des.dual_weight_6_is_3_design)
+        self.assertEqual(des.dual_weight_6_3_design_lambda, 5)
+        self.assertTrue(des.dual_weight_6_equals_baer_complements)
+        self.assertEqual(des.nontrivial_4_design_count, 0)
 
         # MacWilliams identity passes on true reports, returns False on a
         # consistent non-dual weight distribution, and raises on inconsistent totals
@@ -328,16 +328,16 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         # Tampering check: removing one Baer block breaks the 3-(10, 4, 1) design.
         baer_blocks = set(des.code_report.supports_by_weight[4])
         baer_blocks.pop()
-        self.assertEqual(mod.check_three_design(frozenset(baer_blocks), 4), (False, -1))
+        self.assertEqual(mod.check_3_design(frozenset(baer_blocks), 4), (False, -1))
 
         # Independent recomputation of the explicit weight-5 witness codeword.
-        witness = des.weight_five_witness
+        witness = des.weight_5_witness
         basis = mod.build_monomial_basis(witness.exponents)
         recomputed = [0] * mod.LINE_LENGTH
         for coeff, basis_vec in zip(witness.coefficients, basis):
             for pos in range(mod.LINE_LENGTH):
-                recomputed[pos] = mod.FIELD_NINE.add(
-                    recomputed[pos], mod.FIELD_NINE.mul(coeff, basis_vec[pos])
+                recomputed[pos] = mod.FIELD_9.add(
+                    recomputed[pos], mod.FIELD_9.mul(coeff, basis_vec[pos])
                 )
         self.assertEqual(tuple(recomputed), witness.codeword)
         nonzero_positions = tuple(pos for pos, val in enumerate(witness.codeword) if val != 0)
@@ -348,7 +348,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
 
         # No weight-5 codeword of C_9 contains the Baer quad {0, 1, 2, inf}.
         with self.assertRaises(ValueError):
-            mod.find_weight_five_witness(mod.CODE_EXPONENTS, mod.BAER_QUAD)
+            mod.find_weight_5_witness(mod.CODE_EXPONENTS, mod.BAER_QUAD)
 
         # Exactly 2 weight-5 supports of C_9 contain {0, 1, i, inf}, and the witness is one of them.
         nonbaer_mask = mod.subset_to_mask(mod.NONBAER_QUAD)
@@ -364,7 +364,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         summary = mod.verify_all()
         self.assertEqual(summary.classification.valid_triples, ((9, 4, mod.CODE_EXPONENTS),))
         self.assertEqual(summary.group_structure.pgl_group_order, 720)
-        self.assertEqual(summary.design_refutation.nontrivial_four_design_count, 0)
+        self.assertEqual(summary.design_refutation.nontrivial_4_design_count, 0)
 
     def test_adversarial_input_validation(self) -> None:
         # Reject bool wherever int is expected.
@@ -376,7 +376,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.odd_prime_power_decomposition(bad_int)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                mod.FIELD_NINE.add(bad_int, 1)  # type: ignore[arg-type]
+                mod.FIELD_9.add(bad_int, 1)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
                 mod.build_monomial_vector(bad_int)  # type: ignore[arg-type]
 
@@ -416,7 +416,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 mod.count_subset_incidences(bad_masks, mod.BAER_QUAD)  # type: ignore[arg-type]
             with self.assertRaises(ValueError):
-                mod.check_three_design(bad_masks, 4)  # type: ignore[arg-type]
+                mod.check_3_design(bad_masks, 4)  # type: ignore[arg-type]
 
         # Reject prime/order/degree/bounds violations.
         with self.assertRaises(ValueError):
@@ -454,7 +454,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.subset_to_mask((0, 1, 1, 2))  # duplicate coordinates
         with self.assertRaises(ValueError):
-            mod.check_three_design(frozenset({0b1111}), 5)  # mask weight mismatch
+            mod.check_3_design(frozenset({0b1111}), 5)  # mask weight mismatch
         with self.assertRaises(ValueError):
             mod.format_witness_expression("not a witness")  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
@@ -474,15 +474,15 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.classify_odd_prime_powers(max_order=5, min_order=7)
         with self.assertRaises(ValueError):
-            mod.FIELD_NINE.mul(-1, 1)
+            mod.FIELD_9.mul(-1, 1)
         with self.assertRaises(ValueError):
-            mod.FIELD_NINE.format_element(9)
+            mod.FIELD_9.format_element(9)
         with self.assertRaises(ValueError):
-            mod.rref_field_nine([])
+            mod.rref_field_9([])
         with self.assertRaises(ValueError):
-            mod.rref_field_nine(((1, 2), (1,)))
+            mod.rref_field_9(((1, 2), (1,)))
         with self.assertRaises(ValueError):
-            mod.dot_product_field_nine((1, 2), (1,))
+            mod.dot_product_field_9((1, 2), (1,))
         with self.assertRaises(ValueError):
             mod.validate_gl_matrix(((1, 0, 0), (0, 1, 0)))
         with self.assertRaises(ValueError):
@@ -494,7 +494,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.mask_to_indices(True)
         with self.assertRaises(ValueError):
-            mod.find_weight_five_witness(mod.CODE_EXPONENTS, (0, 1, 2))
+            mod.find_weight_5_witness(mod.CODE_EXPONENTS, (0, 1, 2))
 
         class CustomInt(int):
             pass
@@ -523,7 +523,7 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             mod.verify_macwilliams_identity(bad_report, ok_dual)
-        bad_witness = mod.WeightFiveWitness(
+        bad_witness = mod.Weight5Witness(
             exponents=(0, 1),
             coefficients=(1,),
             codeword=(1,) * 10,
@@ -563,21 +563,21 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             mod.format_witness_expression(
                 replace(
-                    valid_design.weight_five_witness,
+                    valid_design.weight_5_witness,
                     codeword="bad",  # type: ignore[arg-type]
                 )
             )
         with self.assertRaises(ValueError):
             mod.format_witness_expression(
                 replace(
-                    valid_design.weight_five_witness,
+                    valid_design.weight_5_witness,
                     support_indices=None,  # type: ignore[arg-type]
                 )
             )
         with self.assertRaises(ValueError):
             mod.format_witness_expression(
                 replace(
-                    valid_design.weight_five_witness,
+                    valid_design.weight_5_witness,
                     support_labels=b"bad",  # type: ignore[arg-type]
                 )
             )
@@ -589,14 +589,14 @@ class OddNearMdsPglVerifierTest(unittest.TestCase):
             mod.validate_int_sequence((), "x", minimum=True)  # type: ignore[arg-type]
         with self.assertRaises(ValueError):
             mod.validate_int_sequence((), "x", maximum=False)  # type: ignore[arg-type]
-        zero_rref, zero_pivots = mod.rref_field_nine(((0, 0, 0), (0, 0, 0)))
+        zero_rref, zero_pivots = mod.rref_field_9(((0, 0, 0), (0, 0, 0)))
         self.assertEqual((zero_rref, zero_pivots), ((), ()))
         self.assertTrue(mod.vector_in_row_span((0, 0, 0), zero_rref, zero_pivots))
         self.assertFalse(mod.vector_in_row_span((1, 0, 0), zero_rref, zero_pivots))
         with self.assertRaises(ValueError):
             mod.vector_in_row_span((), zero_rref, zero_pivots)
         with self.assertRaises(ValueError):
-            mod.find_weight_five_witness((0, 0, 1))
+            mod.find_weight_5_witness((0, 0, 1))
 
 
 if __name__ == "__main__":

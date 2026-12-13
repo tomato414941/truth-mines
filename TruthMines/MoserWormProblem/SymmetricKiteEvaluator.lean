@@ -222,19 +222,19 @@ private lemma strict_mono_of_adj {K : ℕ} (f : ℕ → ℝ)
     · exact hadj i hk1
     · exact lt_trans (ih hlt (by omega)) (hadj k hk1)
 
-lemma symKiteContact_zero : symKiteContact ⟨0, by omega⟩ = pt 0 (-1) := by
+lemma symKiteContact_0 : symKiteContact ⟨0, by omega⟩ = pt 0 (-1) := by
   have h := symKiteContacts_valid
   simp only [checkContacts, Bool.and_eq_true, decide_eq_true_eq] at h
   have h0 : symKiteContactTrie.find? 0 = some (0, -1, 1) := h.1.1.1.1.1.1
   dsimp [symKiteContact, contactVec]; rw [h0]; norm_num
 
-lemma symKiteContact_one : symKiteContact ⟨1, by omega⟩ = pt 0 (-1) := by
+lemma symKiteContact_1 : symKiteContact ⟨1, by omega⟩ = pt 0 (-1) := by
   have h := symKiteContacts_valid
   simp only [checkContacts, Bool.and_eq_true, decide_eq_true_eq] at h
   have h1 : symKiteContactTrie.find? 1 = some (0, -1, 1) := h.1.1.1.1.1.2
   dsimp [symKiteContact, contactVec]; rw [h1]; norm_num
 
-lemma symKiteContact_two : symKiteContact ⟨2, by omega⟩ = pt 0 1 := by
+lemma symKiteContact_2 : symKiteContact ⟨2, by omega⟩ = pt 0 1 := by
   have h := symKiteContacts_valid
   simp only [checkContacts, Bool.and_eq_true, decide_eq_true_eq] at h
   have h2 : symKiteContactTrie.find? 2 = some (0, 1, 1) := h.1.1.1.1.2
@@ -1526,7 +1526,7 @@ theorem symKite_congruentCovers_of_root_branches
   by_contra huncov
   obtain ⟨m, hm, Q, τ, p, q, hlen, hQ_uncov, hp_kR, hq_kL, hsupp, _hx_ord, hpref_decomp⟩ :=
     normal_form_contact_reduction symKite hK_closed hK_bdd hK_conv hK_seg hw huncov
-      symKiteContact symKiteContact_zero symKiteContact_one symKiteContact_two
+      symKiteContact symKiteContact_0 symKiteContact_1 symKiteContact_2
       symKiteContact_right_x symKiteContact_right_unit symKiteContact_right_mono
       symKiteContact_left_x symKiteContact_left_unit symKiteContact_left_anti
   have hroot : checkTree symKiteSpecTrie symKiteRowTrie

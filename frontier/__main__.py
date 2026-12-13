@@ -78,19 +78,12 @@ def read_plan(path: Path) -> tuple[list[Investigation], list[str]]:
 def _format_notes_report(
     notes: tuple[FrontierNote, ...],
     *,
-    show_all: bool = False,
-    status_filter: str | None = None,
+    selected: list[FrontierNote],
+    default_view: bool,
 ) -> str:
     counts = {status: 0 for status in VALID_NOTE_STATUSES}
     for note in notes:
         counts[note.status] = counts.get(note.status, 0) + 1
-
-    if status_filter is not None:
-        selected = [note for note in notes if note.status == status_filter]
-    elif show_all:
-        selected = list(notes)
-    else:
-        selected = [note for note in notes if note.status in ACTIVE_NOTE_STATUSES]
 
     lines = [
         "# Truth Mines Frontier Notes",
@@ -122,15 +115,18 @@ def _format_notes_report(
             lines.append(f"- `{note.path}` — {title}{rel}")
             if note.summary:
                 lines.append(f"  {note.summary}")
+            for condition in note.restart_conditions:
+                lines.append(f"  - Restart condition: {condition}")
 
     if not selected:
         lines.extend(["", "No notes match the requested filter."])
 
-    if not show_all and status_filter is None:
+    if default_view:
         lines.extend(
             [
                 "",
                 "Run `python3 -B -m frontier --all` for all notes, "
+                "`python3 -B -m frontier --restart` for restart conditions, "
                 "`python3 -B frontier/preflight.py <slug>` before starting work, "
                 "or `python3 -B -m frontier --lean` for checked Lean `@[open_question]` claims.",
             ]
@@ -211,6 +207,7 @@ def main() -> int:
         action="store_true",
         help="Print only open Lean claims and their outside mentions (--lean/--plan).",
     )
+    parser.add_argument("--restart", action="store_true", help="Show only notes with restart conditions across statuses.")
     parser.add_argument("--all", action="store_true", dest="show_all", help="Include obstructed and settled notes.")
     parser.add_argument("--status", choices=VALID_NOTE_STATUSES, help="Filter frontier notes by status.")
     parser.add_argument("--json", action="store_true", dest="as_json", help="Emit frontier notes as JSON.")
@@ -229,22 +226,22 @@ def main() -> int:
     if args.open_only and not (args.lean or args.plan is not None):
         parser.error("--open-only requires --lean or --plan")
     if lean_mode:
-        if args.show_all or args.status or args.as_json:
-            parser.error("--all, --status, and --json apply to frontier notes mode, not --lean/--plan/--prior-art")
+        if args.show_all or args.status or args.as_json or args.restart:
+            parser.error("--all, --status, --restart, and --json apply to frontier notes mode, not --lean/--plan/--prior-art")
         return _run_lean_mode(args, parser)
 
     notes = load_notes(NOTES_DIR, repo_root=REPO_ROOT)
+    default_view = not (args.show_all or args.status or args.restart)
+    selected = [
+        note for note in notes
+        if (not args.status or note.status == args.status)
+        and (not args.restart or note.restart_conditions)
+        and (not default_view or note.status in ACTIVE_NOTE_STATUSES)
+    ]
     if args.as_json:
-        if args.status is not None:
-            selected = [note for note in notes if note.status == args.status]
-        elif args.show_all:
-            selected = list(notes)
-        else:
-            selected = [note for note in notes if note.status in ACTIVE_NOTE_STATUSES]
         print(json.dumps([asdict(note) for note in selected], indent=2, ensure_ascii=False))
-        return 0
-
-    print(_format_notes_report(notes, show_all=args.show_all, status_filter=args.status))
+    else:
+        print(_format_notes_report(notes, selected=selected, default_view=default_view))
     return 0
 
 

@@ -543,7 +543,7 @@ theorem avoidsThree_of_three_adic_gap {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0
   rw [hA, hB, hC]
   exact avoids_of_check (checked b' hbi c' hci) hperiod ht hbc.symm hcc.symm
 
-theorem minColours_le_eleven_of_three_adic_gap {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
+theorem minColours_le_11_of_three_adic_gap {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
     (hc : c ≠ 0) (hab : a+b ≠ 0) (hv : vp 3 a = vp 3 b)
     (hgap : vp 3 (a+b) = vp 3 a + 2) (hperiod : vp 3 a % 4 = (vp 3 c + 1) % 4) :
     minColours ![a,b,c] ≤ 11 :=

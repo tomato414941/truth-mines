@@ -94,15 +94,15 @@ theorem first_bounds :
        1770782720, 3949133824, 8841986048, 19830931456, 41725263872, 91855257600] := by
   decide +kernel
 
-theorem cap_twentyOne : HasCap 21 15171584 := triple_section.slice
+theorem cap_21 : HasCap 21 15171584 := triple_section.slice
 
-theorem cap_twentyTwo : HasCap 22 34250752 := double_section.step.slice
+theorem cap_22 : HasCap 22 34250752 := double_section.step.slice
 
 /-- Two other starting sections give further improvements in dimensions 32 and 37. -/
-theorem cap_thirtyTwo : HasCap 32 91884617728 ∧ bound 32 < 91884617728 :=
+theorem cap_32 : HasCap 32 91884617728 ∧ bound 32 < 91884617728 :=
   ⟨quadruple_section.step.slice, by decide +kernel⟩
 
-theorem cap_thirtySeven : HasCap 37 4813098057728 ∧ bound 37 < 4813098057728 :=
+theorem cap_37 : HasCap 37 4813098057728 ∧ bound 37 < 4813098057728 :=
   ⟨quintuple_section.step.slice, by decide +kernel⟩
 
 /-- Test a proposed exponential lower bound on two consecutive periods, then

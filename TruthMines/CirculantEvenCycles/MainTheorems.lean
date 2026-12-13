@@ -53,9 +53,9 @@ private lemma circulantGraph_reach_add_mul {n g : ℕ} [NeZero n] {S : Finset (Z
     rw [heq] at hstep
     exact ih.trans hstep
 
-private lemma circulantFour_walk_castHom {n a b g : ℕ} [NeZero n]
+private lemma circulant4_walk_castHom {n a b g : ℕ} [NeZero n]
     (hgn : g ∣ n) (hga : g ∣ a) (hgb : g ∣ b) :
-    ∀ {u v : ZMod n}, (circulantFour n a b).Walk u v →
+    ∀ {u v : ZMod n}, (circulant4 n a b).Walk u v →
       ZMod.castHom hgn (ZMod g) u = ZMod.castHom hgn (ZMod g) v
   | _, _, .nil => rfl
   | u, _, .cons (v := w) hadj p' => by
@@ -82,13 +82,13 @@ private lemma circulantFour_walk_castHom {n a b g : ℕ} [NeZero n]
       · have hr := congrArg red h
         rw [map_sub, map_natCast, hb0] at hr
         exact sub_eq_zero.mp hr
-    exact hstep.trans (circulantFour_walk_castHom hgn hga hgb p')
+    exact hstep.trans (circulant4_walk_castHom hgn hga hgb p')
 
 /-- A 4-regular simple circulant graph `C_n(a, b)` with `0 < a < b` and `2 * b < n` is connected
 if and only if `Nat.gcd n (Nat.gcd a b) = 1`. -/
-theorem circulantFour_connected_iff_gcd_eq_one {n a b : ℕ} [NeZero n]
+theorem circulant4_connected_iff_gcd_eq_one {n a b : ℕ} [NeZero n]
     (ha : 0 < a) (hab : a < b) (hb : 2 * b < n) :
-    (circulantFour n a b).Connected ↔ Nat.gcd n (Nat.gcd a b) = 1 := by
+    (circulant4 n a b).Connected ↔ Nat.gcd n (Nat.gcd a b) = 1 := by
   constructor
   · intro hconn
     set g := Nat.gcd n (Nat.gcd a b)
@@ -98,7 +98,7 @@ theorem circulantFour_connected_iff_gcd_eq_one {n a b : ℕ} [NeZero n]
     have hg_pos : 0 < g := Nat.gcd_pos_of_pos_left _ (NeZero.pos n)
     have : NeZero g := ⟨by omega⟩
     rcases hconn (0 : ZMod n) (1 : ZMod n) with ⟨p⟩
-    have h01 := circulantFour_walk_castHom hgn hga hgb p
+    have h01 := circulant4_walk_castHom hgn hga hgb p
     rw [map_zero, map_one] at h01
     by_contra hne
     have hg1 : 1 < g := by omega
@@ -136,14 +136,14 @@ theorem circulantFour_connected_iff_gcd_eq_one {n a b : ℕ} [NeZero n]
           = ((a : ZMod n) * (Nat.gcdA a b : ZMod n) + (b : ZMod n) * (Nat.gcdB a b : ZMod n)) *
               (Nat.gcdB n (Nat.gcd a b) : ZMod n) := by ring
         _ = 1 := hcast.symm
-    have hreach0 : ∀ v : ZMod n, (circulantFour n a b).Reachable 0 v := by
+    have hreach0 : ∀ v : ZMod n, (circulant4 n a b).Reachable 0 v := by
       intro v
       let kA : ℕ := (v * zA).val
       let kB : ℕ := (v * zB).val
-      have h1 : (circulantFour n a b).Reachable 0 (0 + (kA : ZMod n) * (a : ZMod n)) :=
+      have h1 : (circulant4 n a b).Reachable 0 (0 + (kA : ZMod n) * (a : ZMod n)) :=
         circulantGraph_reach_add_mul (Finset.mem_insert_self _ _) ha0 0 kA
       have h2 :
-          (circulantFour n a b).Reachable
+          (circulant4 n a b).Reachable
             (0 + (kA : ZMod n) * (a : ZMod n))
             (0 + (kA : ZMod n) * (a : ZMod n) + (kB : ZMod n) * (b : ZMod n)) :=
         circulantGraph_reach_add_mul
@@ -163,46 +163,46 @@ theorem circulantFour_connected_iff_gcd_eq_one {n a b : ℕ} [NeZero n]
 
 /-- Every connected simple 4-regular circulant graph `C_n(a, b)` of odd order `n ≥ 7`
 admits a 3-ecd. -/
-theorem circulantFour_odd_hasThreeEcd {n a b : ℕ} [NeZero n]
+theorem circulant4_odd_has3Ecd {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1) :
-    HasKEcd (circulantFour n a b) 3 := by
+    HasKEcd (circulant4 n a b) 3 := by
   by_cases hinv : Nat.Coprime a n ∧ Nat.Coprime b n
-  · exact circulantFour_invertible_hasThreeEcd hodd hn ha hab hb hinv.1 hinv.2
-  · exact circulantFour_noninvertible_hasThreeEcd hodd ha hab hb hconn hinv
+  · exact circulant4_invertible_has3Ecd hodd hn ha hab hb hinv.1 hinv.2
+  · exact circulant4_noninvertible_has3Ecd hodd ha hab hb hconn hinv
 
 /-- Every connected simple 4-regular circulant graph `C_n(a, b)` of odd order `n ≥ 7`
 has ecd index `3`. -/
-theorem circulantFour_odd_ecdIndex_eq_three {n a b : ℕ} [NeZero n]
+theorem circulant4_odd_ecdIndex_eq_3 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1) :
-    ecdIndex (circulantFour n a b) = (3 : ℕ) := by
-  have hub : ecdIndex (circulantFour n a b) ≤ (3 : ℕ) :=
-    ecdIndex_le_of_hasKEcd (circulantFour_odd_hasThreeEcd hodd hn ha hab hb hconn)
+    ecdIndex (circulant4 n a b) = (3 : ℕ) := by
+  have hub : ecdIndex (circulant4 n a b) ≤ (3 : ℕ) :=
+    ecdIndex_le_of_hasKEcd (circulant4_odd_has3Ecd hodd hn ha hab hb hconn)
   have hodd_card : Odd (Fintype.card (ZMod n)) := by
     rw [ZMod.card]
     exact hodd
-  have hlb : ((3 : ℕ) : ℕ∞) ≤ ecdIndex (circulantFour n a b) :=
-    odd_order_two_k_regular_ecdIndex_ge (k := 2) (by omega) hodd_card
-      (circulantFour_regular ha hab hb)
+  have hlb : ((3 : ℕ) : ℕ∞) ≤ ecdIndex (circulant4 n a b) :=
+    odd_order_2k_regular_ecdIndex_ge (k := 2) (by omega) hodd_card
+      (circulant4_regular ha hab hb)
   exact le_antisymm hub hlb
 
-/-- Graph-connectivity form of `circulantFour_odd_ecdIndex_eq_three`. -/
-theorem circulantFour_odd_connected_ecdIndex_eq_three {n a b : ℕ} [NeZero n]
+/-- Graph-connectivity form of `circulant4_odd_ecdIndex_eq_3`. -/
+theorem circulant4_odd_connected_ecdIndex_eq_3 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (hn : 7 ≤ n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
-    (hconn : (circulantFour n a b).Connected) :
-    ecdIndex (circulantFour n a b) = (3 : ℕ) :=
-  circulantFour_odd_ecdIndex_eq_three hodd hn ha hab hb
-    ((circulantFour_connected_iff_gcd_eq_one ha hab hb).mp hconn)
+    (hconn : (circulant4 n a b).Connected) :
+    ecdIndex (circulant4 n a b) = (3 : ℕ) :=
+  circulant4_odd_ecdIndex_eq_3 hodd hn ha hab hb
+    ((circulant4_connected_iff_gcd_eq_one ha hab hb).mp hconn)
 
 /-- Complete `r = 1` classification for Conjecture 5 of Diko and Mazák (`arXiv:2611.41240v1`):
 every connected simple 4-regular circulant graph `C_n(a, b)` of odd order is either `C_5(1, 2)`
 (isomorphic to `K_5`, which has no ecd and ecd index `⊤`) or has `n ≥ 7` and ecd index `3`. -/
-theorem circulantFour_odd_complete_classification {n a b : ℕ} [NeZero n]
+theorem circulant4_odd_complete_classification {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
-    (hconn : (circulantFour n a b).Connected) :
-    (n = 5 ∧ a = 1 ∧ b = 2 ∧ ecdIndex (circulantFour n a b) = ⊤) ∨
-    (7 ≤ n ∧ ecdIndex (circulantFour n a b) = (3 : ℕ)) := by
+    (hconn : (circulant4 n a b).Connected) :
+    (n = 5 ∧ a = 1 ∧ b = 2 ∧ ecdIndex (circulant4 n a b) = ⊤) ∨
+    (7 ≤ n ∧ ecdIndex (circulant4 n a b) = (3 : ℕ)) := by
   rcases hodd with ⟨k, hk⟩
   by_cases hn5 : n = 5
   · left
@@ -211,10 +211,10 @@ theorem circulantFour_odd_complete_classification {n a b : ℕ} [NeZero n]
     subst hn5
     subst ha1
     subst hb2
-    exact ⟨rfl, rfl, rfl, circulantFour_five_ecdIndex_eq_top⟩
+    exact ⟨rfl, rfl, rfl, circulant4_5_ecdIndex_eq_top⟩
   · right
     have hn7 : 7 ≤ n := by omega
-    exact ⟨hn7, circulantFour_odd_connected_ecdIndex_eq_three ⟨k, hk⟩ hn7 ha hab hb hconn⟩
+    exact ⟨hn7, circulant4_odd_connected_ecdIndex_eq_3 ⟨k, hk⟩ hn7 ha hab hb hconn⟩
 
 /-! ### Odd-order parity obstructions (Proposition 18 of `arXiv:2611.41240v1`) -/
 
@@ -257,7 +257,7 @@ private lemma circulantGraph_natImage_regular {n : ℕ} [NeZero n]
 
 /-- Every simple `(4r + 2)`-regular circulant graph of odd order has an odd number of edges
 and therefore admits no even cycle decomposition (Proposition 18 of `arXiv:2611.41240v1`). -/
-theorem circulant_odd_four_r_plus_two_not_hasEcd {n r : ℕ} [NeZero n]
+theorem circulant_odd_4r_plus_2_not_hasEcd {n r : ℕ} [NeZero n]
     (hodd : Odd n) (S : Finset ℕ) (hcard : S.card = 2 * r + 1)
     (hbounds : ∀ x ∈ S, 0 < x ∧ 2 * x < n) :
     ¬ HasEcd (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) := by
@@ -270,11 +270,11 @@ theorem circulant_odd_four_r_plus_two_not_hasEcd {n r : ℕ} [NeZero n]
     intro v
     rw [circulantGraph_natImage_regular S hbounds v, hcard]
     omega
-  exact odd_order_four_r_plus_two_not_hasEcd hodd_card hreg
+  exact odd_order_4r_plus_2_not_hasEcd hodd_card hreg
 
 /-- Every simple `4r`-regular circulant graph of odd order has ecd index at least `2r + 1`
 (Proposition 4 and Proposition 18 of `arXiv:2611.41240v1`). -/
-theorem circulant_odd_four_r_ecdIndex_ge {n r : ℕ} [NeZero n]
+theorem circulant_odd_4r_ecdIndex_ge {n r : ℕ} [NeZero n]
     (hr : 1 ≤ r) (hodd : Odd n) (S : Finset ℕ) (hcard : S.card = 2 * r)
     (hbounds : ∀ x ∈ S, 0 < x ∧ 2 * x < n) :
     ((2 * r + 1 : ℕ) : ℕ∞) ≤
@@ -287,34 +287,34 @@ theorem circulant_odd_four_r_ecdIndex_ge {n r : ℕ} [NeZero n]
         2 * (2 * r) := by
     intro v
     rw [circulantGraph_natImage_regular S hbounds v, hcard]
-  exact odd_order_two_k_regular_ecdIndex_ge (k := 2 * r) (by omega) hodd_card hreg
+  exact odd_order_2k_regular_ecdIndex_ge (k := 2 * r) (by omega) hodd_card hreg
 
 /-! ### `4r`-regular invertible and prime-order rotation-merging theorems -/
 
 /-- Every simple `4r`-regular circulant graph of odd order `n ≥ 7` with `64 * (r - 1) < n`
 whose `2r` generators are all invertible modulo `n` has ecd index `2r + 1`. -/
-theorem circulant_four_r_invertible_large_ecdIndex {n r : ℕ} [NeZero n]
+theorem circulant_4r_invertible_large_ecdIndex {n r : ℕ} [NeZero n]
     (hr : 1 ≤ r) (hodd : Odd n) (hn : 7 ≤ n) (hnr : 64 * (r - 1) < n)
     (S : Finset ℕ) (hcard : S.card = 2 * r)
     (hbounds : ∀ x ∈ S, 0 < x ∧ 2 * x < n ∧ Nat.Coprime x n) :
     ecdIndex (circulantGraph n (S.image (fun x : ℕ => (x : ZMod n)))) =
       ((2 * r + 1 : ℕ) : ℕ∞) := by
-  refine circulant_four_r_finset_ecdIndex (B := 8) hr hodd (by omega : 8 * 8 * (r - 1) < n)
+  refine circulant_4r_finset_ecdIndex (B := 8) hr hodd (by omega : 8 * 8 * (r - 1) < n)
     S hcard (fun x hx => ⟨(hbounds x hx).1, (hbounds x hx).2.1⟩) ?_
   intro a ha b hb hab
-  exact circulantFour_invertible_hasThreeEcd_support_le_eight hodd hn
+  exact circulant4_invertible_has3Ecd_support_le_8 hodd hn
     (hbounds a ha).1 hab (hbounds b hb).2.1 (hbounds a ha).2.2 (hbounds b hb).2.2
 
 /-- Every simple `4r`-regular circulant graph of prime order `p ≥ 7` with `64 * (r - 1) < p`
 has ecd index `2r + 1`. -/
-theorem circulant_four_r_prime_large_ecdIndex {p r : ℕ} [NeZero p]
+theorem circulant_4r_prime_large_ecdIndex {p r : ℕ} [NeZero p]
     (hr : 1 ≤ r) (hp : Nat.Prime p) (hp7 : 7 ≤ p) (hpr : 64 * (r - 1) < p)
     (S : Finset ℕ) (hcard : S.card = 2 * r)
     (hbounds : ∀ x ∈ S, 0 < x ∧ 2 * x < p) :
     ecdIndex (circulantGraph p (S.image (fun x : ℕ => (x : ZMod p)))) =
       ((2 * r + 1 : ℕ) : ℕ∞) := by
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  refine circulant_four_r_invertible_large_ecdIndex hr hodd hp7 hpr S hcard ?_
+  refine circulant_4r_invertible_large_ecdIndex hr hodd hp7 hpr S hcard ?_
   intro x hx
   have hxb := hbounds x hx
   refine ⟨hxb.1, hxb.2, ?_⟩

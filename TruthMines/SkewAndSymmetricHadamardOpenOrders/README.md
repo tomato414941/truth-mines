@@ -30,7 +30,7 @@ and `146` for symmetric conference matrices).
   **`arXiv:2612.12658` Theorem 13** (from Kiyasu 1988 and Yamada 1989): constructs a real symmetric
   Hadamard matrix of order `4(2n + 1) = 4(q + 2)` from any Yamada symmetric commuting pair `(M, N)`
   of order `n = (q + 1)/2` and any skew-Hadamard matrix of half-order `n + 1 = (q + 3)/2`, with a
-  kernel-checked order-`28` realization (`yamadaKiyasu_order_twenty_eight_exists`, `q = 5`). In
+  kernel-checked order-`28` realization (`yamadaKiyasu_order_28_exists`, `q = 5`). In
   `arXiv:2612.12658` (Table 1 & Appendix A entry `1711`, code `B`), Russo and Vincent's skew-Hadamard
   matrix of order `856` settles `6844 = 4(1709 + 2)`, leaving `{7516, 8860, 9436, 9532, 9564}` open
   among `q ≡ 5 (mod 8)` orders `4(q + 2) ≤ 10,000`.
@@ -38,7 +38,7 @@ and `146` for symmetric conference matrices).
   1. `even_cycle_count_of_comm_sq_zmod`: any `c × c` matrix `A` over `ZMod ℓ` (`ℓ` odd prime,
      `(d / ℓ) = -1`) with `A * A = d • 1` has `Even c`.
   2. Kernel-checked `ZMod ℓ` nonresidue tables for `d = 145` (`conferenceWitnesses`, `29` primes),
-     `d = -403` (`skewFourHundredFourWitnesses`, `72` primes), and `d = 428` (`symWitnesses`, `72`
+     `d = -403` (`skew404Witnesses`, `72` primes), and `d = 428` (`symWitnesses`, `72`
      primes), paired with the constrained `f ≤ c` arithmetic split enumeration
      `isAdmissiblePrimeSplit` (note: `f > c` splits such as `(q, c, f) = (19, 20, 48)` at `n = 428`
      lie outside the `f ≤ c` predicate, and bridging matrix automorphisms to `A² = d I_c` is not
@@ -49,8 +49,8 @@ and `146` for symmetric conference matrices).
      `ℓ = 53` at `q = 107` in `normalizer_unit_forced_prime`).
 - `Questions.lean`: `#frontier` registration of `NoSymmetricOneOneDesignTheorem` and the three
   December 2026 smallest open benchmark existence questions
-  (`SkewHadamardOrderFourHundredFourExists`, `SymmetricHadamardOrderFourTwentyEightExists`,
-  `SymmetricConferenceOrderOneFortySixExists`).
+  (`SkewHadamardOrder404Exists`, `SymmetricHadamardOrder428Exists`,
+  `SymmetricConferenceOrder146Exists`).
 
 ## References
 

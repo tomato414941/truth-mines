@@ -12,7 +12,7 @@ In a triple covering, use the set of blocks containing a point as its
 support. Give a support its multiplicity as weight. Any one, two or three
 points can be extended to a triple for $3\le k\le v$, so at most thirteen
 blocks would give $11v<21k$. Combining this with the
-[affine fourteen-block construction](../../TruthMines/ThirteenBlockTripleCoverings/AffineAttainment.lean)
+[affine fourteen-block construction](../../TruthMines/TripleCoverings13Blocks/AffineAttainment.lean)
 gives
 
 $$
@@ -39,10 +39,10 @@ of finitely many families has a compact feasible polytope at unit capacity.
 
 ## Normalization and incidence budgets
 
-[SupportLinks.lean](../../TruthMines/ThirteenBlockTripleCoverings/SupportLinks.lean)
+[SupportLinks.lean](../../TruthMines/TripleCoverings13Blocks/SupportLinks.lean)
 defines the exact instance `Compressed`. By `reduction`, if the strict
 bound fails we can scale to mass **exactly 21** with capacity 11, and
-[compress](../../TruthMines/ThirteenBlockTripleCoverings/PositiveWeighting.lean)
+[compress](../../TruthMines/TripleCoverings13Blocks/PositiveWeighting.lean)
 to at most thirteen distinct supports of positive weight. We call these
 rows, their sizes degrees and the labels columns. The proof below excludes
 this instance even at equality.
@@ -273,7 +273,7 @@ in later steps.
 | 5 | 8 | Yes | 12 | 21,321 | 0 |
 
 Lean proves the reduction, inequalities and consequences conditional on
-excluding `Compressed` (`density_of_exclusion`, `fourteen_of_exclusion`
+excluding `Compressed` (`density_of_exclusion`, `coveringNumber3_eq_14_of_exclusion`
 and `offset_of_exclusion`). The finite exclusion is external to the kernel.
 It uses exhaustive generation with checked integer price certificates.
 The trusted code includes generation, symmetry, filters, inequality
@@ -290,8 +290,8 @@ caps, rejected prices and explicit triple checks on all four new
 offset-three examples.
 
 ```sh
-lake build TruthMines.ThirteenBlockTripleCoverings.SupportLinks
-python3 -B tools/verify_lean.py --compiled TruthMines/ThirteenBlockTripleCoverings/SupportLinks.lean
+lake build TruthMines.TripleCoverings13Blocks.SupportLinks
+python3 -B tools/verify_lean.py --compiled TruthMines/TripleCoverings13Blocks/SupportLinks.lean
 cd experiments/thirteen-block-triple-coverings
 python3 -E -B -O verify_regular_heavies.py
 python3 -E -B -O verify_exceptional_heavies.py

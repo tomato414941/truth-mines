@@ -108,7 +108,7 @@ theorem cube_sections_five : CubeSections 5 := by
 
 /-- Eleven colours suffice at singleton cubes over two or five when the sum
 of the other two coefficients has valuation two. -/
-theorem minColours_le_eleven_of_singleton_cube_small_prime {p : ℕ} (hp : p=2 ∨ p=5)
+theorem minColours_le_11_of_singleton_cube_small_prime {p : ℕ} (hp : p=2 ∨ p=5)
     {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a+b ≠ 0)
     (hva : vp p a = 0) (hvb : vp p b = 0) (hvc : vp p c = 3) (hsum : vp p (a+b) = 2) :
     minColours ![a,b,c] ≤ 11 := by

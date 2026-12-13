@@ -94,7 +94,7 @@ def corankCoeff (t : BinaryTree) (k : ℕ) : ℕ :=
   let (n, h) := states t
   coeff (add n (0 :: h)) k
 
-theorem corankCoeff_two_leaves (t : BinaryTree) (k : ℕ) :
+theorem corankCoeff_extend_2 (t : BinaryTree) (k : ℕ) :
     corankCoeff (.unary (.unary t)) k =
       corankCoeff (.unary t) k + 2 * corankCoeff t k := by
   unfold corankCoeff
@@ -126,7 +126,7 @@ private theorem corankCoeff_extend (n : ℕ) (t : BinaryTree) (k : ℕ) :
   induction n generalizing t with
   | zero => simp [extend, pathWeights]
   | succ n ih =>
-    rw [extend, ih, corankCoeff_two_leaves]
+    rw [extend, ih, corankCoeff_extend_2]
     cases h : pathWeights n
     simp only [pathWeights, h]
     ring

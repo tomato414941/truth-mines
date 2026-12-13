@@ -12,6 +12,15 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity20D
 
+open TruthMines.UnitDistanceDensity10D (omega6 omega8 omega10)
+open TruthMines.UnitDistanceDensity12D (omega12)
+open TruthMines.UnitDistanceDensity14D (omega14)
+open TruthMines.UnitDistanceDensity16D (omega16)
+open TruthMines.UnitDistanceDensity18D (omega18)
+open TruthMines.UnitDistanceDensity18D
+  (small_j0_sound small_om4_sound small_om6_sound small_om8_sound small_om10_sound
+   small_om12_sound small_om14_sound small_om16_sound small_om18_sound)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 

@@ -81,10 +81,10 @@ theorem commonProduct_dvd {a b c : ℤ} (hn : NonRadoThree a b c)
     · simpa only [vp,add_comm,add_left_comm,add_assoc] using other_pair hp hn.h₁₃ hn.h₂
         (show a+c+b≠0 by have := hn.h₁₂₃; omega)
     · exact other_pair hp hn.h₁₂ hn.h₃ hn.h₁₂₃
-    · exact shared_valuation_bounds_of_not_avoids_eleven hp hn hno
-    · exact shared_valuation_bounds_of_not_avoids_eleven hp (nonRadoThree_swap₂₃ hn)
+    · exact shared_valuation_bounds_of_not_avoids_11 hp hn hno
+    · exact shared_valuation_bounds_of_not_avoids_11 hp (nonRadoThree_swap₂₃ hn)
         (fun H => hno (avoidsThree_swap₂₃ H))
-    · exact shared_valuation_bounds_of_not_avoids_eleven hp
+    · exact shared_valuation_bounds_of_not_avoids_11 hp
         (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn))
         (fun H => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ H)))
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]

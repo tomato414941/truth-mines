@@ -1,6 +1,6 @@
 import TruthMines.FrobergSixVariableQuartics.ArtinianMinorEngine
-import TruthMines.FrobergSixVariableQuartics.SevenAndEightQuarticCertificates
-import TruthMines.FrobergSixVariableQuartics.NineToFourteenQuarticCertificates
+import TruthMines.FrobergSixVariableQuartics.Quartic7And8Certificates
+import TruthMines.FrobergSixVariableQuartics.Quartic9To14Certificates
 import TruthMines.FrobergSixVariableQuartics.HighCountQuarticCertificates
 
 /-!
@@ -12,20 +12,22 @@ This module combines:
 2. The Artinian monomial quotient reduction, 24-bit packed `GF(2)` certificate soundness, and
    universal Macaulay principal-Zariski-openness (`ArtinianMinorEngine.lean`), and
 3. The 19 pure-kernel `decide`-verified `GF(2)` left-inverse certificates on the single nested
-   120-form `{0, 1}` quartic sequence `sixQuarticWitnessForms`
-   (`SevenAndEightQuarticCertificates.lean`, `NineToFourteenQuarticCertificates.lean`,
+   120-form `{0, 1}` quartic sequence `quarticWitnessForms6Vars`
+   (`Quartic7And8Certificates.lean`, `Quartic9To14Certificates.lean`,
    `HighCountQuarticCertificates.lean`),
 
 to prove Fröberg's Conjecture for equal-degree quartics in six variables (`n = 6, d = 4`) for
 **every** generator count `r : ℕ` over every field `K` with `CharZero K ∨ ringChar K = 2`,
 including simultaneous attainment by **every `r`-prefix** of one universal `{0, 1}` quartic flag
-`universalSixQuarticFlag K : ℕ → MvPolynomial (Fin 6) K` and nonempty principal Zariski-open loci
+`universalQuarticFlag6Vars K : ℕ → MvPolynomial (Fin 6) K` and nonempty principal Zariski-open loci
 `D(P_r) ⊆ 𝔸^{126r}_K` for all `r ≥ 7`.
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.FrobergSixVariableQuartics
+
+open TruthMines.Core.ArtinianMinorEngine
 
 open MvPolynomial Module
 
@@ -207,152 +209,152 @@ theorem artinianWitnessForms_eq_froberg_of_endpoint_block {K : Type*} [Field K]
   exact quotientHilbertFunc_le_predicted_of_inj_cert hchar hforms hs_hi hq4 hq7 hm_inj hcap_strict
     hinj hj4 hjq
 
-/-! ## Section 2: Exact Attainment on `sixQuarticWitnessForms` for Every `s ≥ 1` -/
+/-! ## Section 2: Exact Attainment on `quarticWitnessForms6Vars` for Every `s ≥ 1` -/
 
-/-- Attainment on `sixQuarticWitnessForms` for `r = 7` (`s = 1`, `q = 10`). -/
-theorem artinianWitnessForms_seven {K : Type*} [Field K]
+/-- Attainment on `quarticWitnessForms6Vars` for `r = 7` (`s = 1`, `q = 10`). -/
+theorem artinianWitnessForms_7 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms 1) j =
+      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 1) j =
         frobergPredictedHilbert 6 4 7 j := by
-  have hF := artinianWitnessForms_isHomogeneous K sixQuarticWitnessForms 1
-    sixQuarticWitnessForms_valid
+  have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 1
+    quarticWitnessForms6Vars_valid
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 10) (by decide)
-    (artinianWitnessForms K sixQuarticWitnessForms 1) hF (by decide)
-    (quotientHilbertFunc_eq_zero_of_surj_cert hchar sixQuarticWitnessForms_valid
-      (le_refl 1) (by decide) sevenQuarticsDegElevenSurjCert_ok) ?_
+    (artinianWitnessForms K quarticWitnessForms6Vars 1) hF (by decide)
+    (quotientHilbertFunc_eq_zero_of_surj_cert hchar quarticWitnessForms6Vars_valid
+      (le_refl 1) (by decide) quartics7Deg11SurjCert_ok) ?_
   intro j hj4 hj10
   by_cases hj7 : j ≤ 7
-  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar sixQuarticWitnessForms_valid
+  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar quarticWitnessForms6Vars_valid
       (by decide : 1 ≤ 8) (by decide) (by decide) (by decide) (by decide)
-      fourteenQuarticsDegSevenInjCert_ok hj4 hj7
+      quartics14Deg7InjCert_ok hj4 hj7
   · have hcases : j = 8 ∨ j = 9 ∨ j = 10 := by omega
     rcases hcases with rfl | rfl | rfl
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-        sevenQuarticsDegEightCert_ok (by decide)
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-        sevenQuarticsDegNineCert_ok (by decide)
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-        sevenQuarticsDegTenCert_ok (by decide)
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+        quartics7Deg8Cert_ok (by decide)
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+        quartics7Deg9Cert_ok (by decide)
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+        quartics7Deg10Cert_ok (by decide)
 
-/-- Attainment on `sixQuarticWitnessForms` for `r = 8` (`s = 2`, `q = 9`). -/
-theorem artinianWitnessForms_eight {K : Type*} [Field K]
+/-- Attainment on `quarticWitnessForms6Vars` for `r = 8` (`s = 2`, `q = 9`). -/
+theorem artinianWitnessForms_8 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms 2) j =
+      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 2) j =
         frobergPredictedHilbert 6 4 8 j := by
-  have hF := artinianWitnessForms_isHomogeneous K sixQuarticWitnessForms 2
-    sixQuarticWitnessForms_valid
+  have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 2
+    quarticWitnessForms6Vars_valid
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 9) (by decide)
-    (artinianWitnessForms K sixQuarticWitnessForms 2) hF (by decide)
-    (quotientHilbertFunc_eq_zero_of_surj_cert hchar sixQuarticWitnessForms_valid
-      (le_refl 2) (by decide) eightQuarticsDegTenSurjCert_ok) ?_
+    (artinianWitnessForms K quarticWitnessForms6Vars 2) hF (by decide)
+    (quotientHilbertFunc_eq_zero_of_surj_cert hchar quarticWitnessForms6Vars_valid
+      (le_refl 2) (by decide) quartics8Deg10SurjCert_ok) ?_
   intro j hj4 hj9
   by_cases hj7 : j ≤ 7
-  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar sixQuarticWitnessForms_valid
+  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar quarticWitnessForms6Vars_valid
       (by decide : 2 ≤ 8) (by decide) (by decide) (by decide) (by decide)
-      fourteenQuarticsDegSevenInjCert_ok hj4 hj7
+      quartics14Deg7InjCert_ok hj4 hj7
   · have hcases : j = 8 ∨ j = 9 := by omega
     rcases hcases with rfl | rfl
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-        eightQuarticsDegEightCert_ok (by decide)
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-        eightQuarticsDegNineCert_ok (by decide)
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+        quartics8Deg8Cert_ok (by decide)
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+        quartics8Deg9Cert_ok (by decide)
 
-/-- Attainment on `sixQuarticWitnessForms` for `r = 9` (`s = 3`, `q = 8`). -/
-theorem artinianWitnessForms_nine {K : Type*} [Field K]
+/-- Attainment on `quarticWitnessForms6Vars` for `r = 9` (`s = 3`, `q = 8`). -/
+theorem artinianWitnessForms_9 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms 3) j =
+      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 3) j =
         frobergPredictedHilbert 6 4 9 j := by
-  have hF := artinianWitnessForms_isHomogeneous K sixQuarticWitnessForms 3
-    sixQuarticWitnessForms_valid
+  have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 3
+    quarticWitnessForms6Vars_valid
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 8) (by decide)
-    (artinianWitnessForms K sixQuarticWitnessForms 3) hF (by decide)
-    (quotientHilbertFunc_eq_zero_of_surj_cert hchar sixQuarticWitnessForms_valid
-      (le_refl 3) (by decide) nineQuarticsDegNineSurjCert_ok) ?_
+    (artinianWitnessForms K quarticWitnessForms6Vars 3) hF (by decide)
+    (quotientHilbertFunc_eq_zero_of_surj_cert hchar quarticWitnessForms6Vars_valid
+      (le_refl 3) (by decide) quartics9Deg9SurjCert_ok) ?_
   intro j hj4 hj8
   by_cases hj7 : j ≤ 7
-  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar sixQuarticWitnessForms_valid
+  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar quarticWitnessForms6Vars_valid
       (by decide : 3 ≤ 8) (by decide) (by decide) (by decide) (by decide)
-      fourteenQuarticsDegSevenInjCert_ok hj4 hj7
+      quartics14Deg7InjCert_ok hj4 hj7
   · have hj_eq : j = 8 := by omega
     subst hj_eq
-    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-      nineQuarticsDegEightCert_ok (by decide)
+    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+      quartics9Deg8Cert_ok (by decide)
 
-/-- Attainment on `sixQuarticWitnessForms` for `r = 10` (`s = 4`, `q = 8`). -/
-theorem artinianWitnessForms_ten {K : Type*} [Field K]
+/-- Attainment on `quarticWitnessForms6Vars` for `r = 10` (`s = 4`, `q = 8`). -/
+theorem artinianWitnessForms_10 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms 4) j =
+      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars 4) j =
         frobergPredictedHilbert 6 4 10 j := by
-  have hF := artinianWitnessForms_isHomogeneous K sixQuarticWitnessForms 4
-    sixQuarticWitnessForms_valid
+  have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars 4
+    quarticWitnessForms6Vars_valid
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 8) (by decide)
-    (artinianWitnessForms K sixQuarticWitnessForms 4) hF (by decide)
-    (quotientHilbertFunc_eq_zero_of_surj_cert hchar sixQuarticWitnessForms_valid
-      (by decide : 3 ≤ 4) (by decide) nineQuarticsDegNineSurjCert_ok) ?_
+    (artinianWitnessForms K quarticWitnessForms6Vars 4) hF (by decide)
+    (quotientHilbertFunc_eq_zero_of_surj_cert hchar quarticWitnessForms6Vars_valid
+      (by decide : 3 ≤ 4) (by decide) quartics9Deg9SurjCert_ok) ?_
   intro j hj4 hj8
   by_cases hj7 : j ≤ 7
-  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar sixQuarticWitnessForms_valid
+  · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar quarticWitnessForms6Vars_valid
       (by decide : 4 ≤ 8) (by decide) (by decide) (by decide) (by decide)
-      fourteenQuarticsDegSevenInjCert_ok hj4 hj7
+      quartics14Deg7InjCert_ok hj4 hj7
   · have hj_eq : j = 8 := by omega
     subst hj_eq
-    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuarticWitnessForms_valid
-      tenQuarticsDegEightCert_ok (by decide)
+    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quarticWitnessForms6Vars_valid
+      quartics10Deg8Cert_ok (by decide)
 
-/-- Attainment on `sixQuarticWitnessForms` for `11 ≤ r ≤ 125` (`5 ≤ s ≤ 119`) across the four
+/-- Attainment on `quarticWitnessForms6Vars` for `11 ≤ r ≤ 125` (`5 ≤ s ≤ 119`) across the four
 Koszul-free endpoint blocks. -/
-theorem artinianWitnessForms_eleven_to_125 {K : Type*} [Field K]
+theorem artinianWitnessForms_11_to_125 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) {s : ℕ} (hs5 : 5 ≤ s) (hs119 : s ≤ 119) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms s) j =
+      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) j =
         frobergPredictedHilbert 6 4 (6 + s) j := by
   by_cases hs8 : s ≤ 8
   · have hnp : frobergUntruncatedCoeff 6 4 (6 + s) 8 ≤ 0 := by
       have hc : s = 5 ∨ s = 6 ∨ s = 7 ∨ s = 8 := by omega
       rcases hc with rfl | rfl | rfl | rfl <;> decide
-    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar sixQuarticWitnessForms_valid
+    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar quarticWitnessForms6Vars_valid
       (by decide) hs5 hs8 (by decide) (by decide) (by decide) (by decide)
-      fourteenQuarticsDegSevenInjCert_ok (by decide) elevenQuarticsDegEightSurjCert_ok hnp
+      quartics14Deg7InjCert_ok (by decide) quartics11Deg8SurjCert_ok hnp
   by_cases hs15 : s ≤ 15
   · have hlo : 9 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 6 4 (6 + s) 7 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_six_mono_r (Nat.add_le_add_left hlo 6)
         (by decide) (by decide)) (by decide)
-    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar sixQuarticWitnessForms_valid
+    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar quarticWitnessForms6Vars_valid
       (by decide) hlo hs15 (by decide) (by decide) (by decide) (by decide)
-      twentyOneQuarticsDegSixInjCert_ok (by decide) fifteenQuarticsDegSevenSurjCert_ok hnp
+      quartics21Deg6InjCert_ok (by decide) quartics15Deg7SurjCert_ok hnp
   by_cases hs35 : s ≤ 35
   · have hlo : 16 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 6 4 (6 + s) 6 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_six_mono_r (Nat.add_le_add_left hlo 6)
         (by decide) (by decide)) (by decide)
-    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar sixQuarticWitnessForms_valid
+    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar quarticWitnessForms6Vars_valid
       (by decide) hlo hs35 (by decide) (by decide) (by decide) (by decide)
-      fortyOneQuarticsDegFiveInjCert_ok (by decide) twentyTwoQuarticsDegSixSurjCert_ok hnp
+      quartics41Deg5InjCert_ok (by decide) quartics22Deg6SurjCert_ok hnp
   · have hlo : 36 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 6 4 (6 + s) 5 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_six_mono_r (Nat.add_le_add_left hlo 6)
         (by decide) (by decide)) (by decide)
-    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar sixQuarticWitnessForms_valid
+    exact artinianWitnessForms_eq_froberg_of_endpoint_block hchar quarticWitnessForms6Vars_valid
       (by decide) hlo hs119 (by decide) (by decide) (by decide) (by decide)
-      oneTwentyFiveQuarticsDegFourInjCert_ok (by decide) fortyTwoQuarticsDegFiveSurjCert_ok hnp
+      quartics125Deg4InjCert_ok (by decide) quartics42Deg5SurjCert_ok hnp
 
-/-- Attainment on `sixQuarticWitnessForms` for `r ≥ 126` (`120 ≤ s`) via the full-`A_4`
-surjective certificate `oneTwentySixQuarticsDegFourSurjCert_ok`. -/
+/-- Attainment on `quarticWitnessForms6Vars` for `r ≥ 126` (`120 ≤ s`) via the full-`A_4`
+surjective certificate `quartics126Deg4SurjCert_ok`. -/
 theorem artinianWitnessForms_ge_126 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) {s : ℕ} (hs120 : 120 ≤ s) :
     ∀ j : ℕ,
-      quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms s) j =
+      quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) j =
         frobergPredictedHilbert 6 4 (6 + s) j := by
-  have hF := artinianWitnessForms_isHomogeneous K sixQuarticWitnessForms s
-    sixQuarticWitnessForms_valid
-  have hq4 : quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms s) 4 = 0 :=
-    quotientHilbertFunc_eq_zero_of_surj_cert hchar sixQuarticWitnessForms_valid hs120 (by decide)
-      oneTwentySixQuarticsDegFourSurjCert_ok
+  have hF := artinianWitnessForms_isHomogeneous K quarticWitnessForms6Vars s
+    quarticWitnessForms6Vars_valid
+  have hq4 : quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) 4 = 0 :=
+    quotientHilbertFunc_eq_zero_of_surj_cert hchar quarticWitnessForms6Vars_valid hs120 (by decide)
+      quartics126Deg4SurjCert_ok
   intro j
   by_cases hj4 : j < 4
   · rw [quotientHilbertFunc_of_lt_four _ hF hj4, frobergPredictedHilbert_of_lt_four (6 + s) hj4]
@@ -374,56 +376,56 @@ theorem artinianWitnessForms_ge_126 {K : Type*} [Field K]
 /-! ## Section 3: Universal Nested `{0, 1}` Quartic Flag, All-Count Attainment, and Zariski Openness -/
 
 /-- Universal sequence of `{0, 1}` homogeneous quartics in `MvPolynomial (Fin 6) K`:
-`X_0^4, ..., X_5^4` followed by the 120 sparse `{0, 1}` quartics of `sixQuarticWitnessForms`
+`X_0^4, ..., X_5^4` followed by the 120 sparse `{0, 1}` quartics of `quarticWitnessForms6Vars`
 (and `0` for indices `k ≥ 126`). -/
-noncomputable def universalSixQuarticFlag (K : Type*) [Field K] (k : ℕ) :
+noncomputable def universalQuarticFlag6Vars (K : Type*) [Field K] (k : ℕ) :
     MvPolynomial (Fin 6) K :=
   if h : k < 6 then
     (MvPolynomial.X (⟨k, h⟩ : Fin 6)) ^ 4
   else
-    formOfMonList K (sixQuarticWitnessForms.getD [] (k - 6))
+    formOfMonList K (quarticWitnessForms6Vars.getD [] (k - 6))
 
-theorem universalSixQuarticFlag_isHomogeneous (K : Type*) [Field K] (k : ℕ) :
-    (universalSixQuarticFlag K k).IsHomogeneous 4 := by
-  unfold universalSixQuarticFlag
+theorem universalQuarticFlag6Vars_isHomogeneous (K : Type*) [Field K] (k : ℕ) :
+    (universalQuarticFlag6Vars K k).IsHomogeneous 4 := by
+  unfold universalQuarticFlag6Vars
   split_ifs with h
   · exact MvPolynomial.isHomogeneous_X_pow (⟨k, h⟩ : Fin 6) 4
   · exact formOfMonList_isHomogeneous K
-      (BTree.all_getD _ [] rfl sixQuarticWitnessForms sixQuarticWitnessForms_valid (k - 6))
+      (BTree.all_getD _ [] rfl quarticWitnessForms6Vars quarticWitnessForms6Vars_valid (k - 6))
 
 /-- **Universal Nested Flag Fröberg Theorem for Six-Variable Quartics
 (`CharZero K ∨ ringChar K = 2`)**:
 over every field `K` of characteristic `0` or `2`, **every** `r`-prefix
-`fun i : Fin r => universalSixQuarticFlag K i.1` (`r : ℕ`) of the single `{0, 1}` quartic sequence
-`universalSixQuarticFlag K` simultaneously attains `frobergPredictedHilbert 6 4 r` in every degree
+`fun i : Fin r => universalQuarticFlag6Vars K i.1` (`r : ℕ`) of the single `{0, 1}` quartic sequence
+`universalQuarticFlag6Vars K` simultaneously attains `frobergPredictedHilbert 6 4 r` in every degree
 `j : ℕ`. -/
-theorem universalSixQuarticFlag_quotientHilbertFunc {K : Type*} [Field K]
+theorem universalQuarticFlag6Vars_quotientHilbertFunc {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) (r j : ℕ) :
-    quotientHilbertFunc (fun i : Fin r => universalSixQuarticFlag K i.1) j =
+    quotientHilbertFunc (fun i : Fin r => universalQuarticFlag6Vars K i.1) j =
       frobergPredictedHilbert 6 4 r j := by
   by_cases hr6 : r ≤ 6
-  · have hpre : (fun i : Fin r => universalSixQuarticFlag K i.1) = pureFourthForms K r hr6 := by
+  · have hpre : (fun i : Fin r => universalQuarticFlag6Vars K i.1) = pureFourthForms K r hr6 := by
       funext i
       have hlt : i.1 < 6 := lt_of_lt_of_le i.2 hr6
-      simp [universalSixQuarticFlag, hlt, pureFourthForms]
+      simp [universalQuarticFlag6Vars, hlt, pureFourthForms]
     rw [hpre, quotientHilbertFunc_pureFourthForms K hr6 j,
       card_partialArtinianExponents6_eq_predicted hr6 j]
   · let s := r - 6
     have hadd : 6 + s = r := by omega
     have hwit_s : ∀ m : ℕ,
-        quotientHilbertFunc (artinianWitnessForms K sixQuarticWitnessForms s) m =
+        quotientHilbertFunc (artinianWitnessForms K quarticWitnessForms6Vars s) m =
           frobergPredictedHilbert 6 4 (6 + s) m := by
       by_cases hs120 : 120 ≤ s
       · exact artinianWitnessForms_ge_126 hchar hs120
       · have hs_cases : s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 ∨ (5 ≤ s ∧ s ≤ 119) := by omega
         rcases hs_cases with h1 | h2 | h3 | h4 | ⟨h5, h119⟩
-        · rw [h1]; exact artinianWitnessForms_seven hchar
-        · rw [h2]; exact artinianWitnessForms_eight hchar
-        · rw [h3]; exact artinianWitnessForms_nine hchar
-        · rw [h4]; exact artinianWitnessForms_ten hchar
-        · exact artinianWitnessForms_eleven_to_125 hchar h5 h119
-    let F₀ := artinianWitnessForms K sixQuarticWitnessForms s
-    have hcast : (fun i : Fin r => universalSixQuarticFlag K i.1) = F₀ ∘ Fin.cast hadd.symm := by
+        · rw [h1]; exact artinianWitnessForms_7 hchar
+        · rw [h2]; exact artinianWitnessForms_8 hchar
+        · rw [h3]; exact artinianWitnessForms_9 hchar
+        · rw [h4]; exact artinianWitnessForms_10 hchar
+        · exact artinianWitnessForms_11_to_125 hchar h5 h119
+    let F₀ := artinianWitnessForms K quarticWitnessForms6Vars s
+    have hcast : (fun i : Fin r => universalQuarticFlag6Vars K i.1) = F₀ ∘ Fin.cast hadd.symm := by
       funext i
       rfl
     have hrange : Set.range (F₀ ∘ Fin.cast hadd.symm) = Set.range F₀ := by
@@ -451,9 +453,9 @@ theorem exists_six_variable_quartic_froberg_witness {K : Type*} [Field K]
     ∃ F : Fin r → MvPolynomial (Fin 6) K,
       (∀ i, (F i).IsHomogeneous 4) ∧
       ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 6 4 r j :=
-  ⟨fun i => universalSixQuarticFlag K i.1,
-   fun i => universalSixQuarticFlag_isHomogeneous K i.1,
-   universalSixQuarticFlag_quotientHilbertFunc hchar r⟩
+  ⟨fun i => universalQuarticFlag6Vars K i.1,
+   fun i => universalQuarticFlag6Vars_isHomogeneous K i.1,
+   universalQuarticFlag6Vars_quotientHilbertFunc hchar r⟩
 
 /-- **Principal Zariski-Open Fröberg Theorem for Six-Variable Quartics (`r ≥ 7`)**:
 over every field `K` of characteristic `0` or `2` and for every `r ≥ 7`, there exists a nonzero

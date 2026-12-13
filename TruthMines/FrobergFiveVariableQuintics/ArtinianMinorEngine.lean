@@ -1,17 +1,10 @@
 import TruthMines.FrobergFiveVariableQuintics.GradedPolynomialHilbert
 import TruthMines.FrobergFiveVariableQuintics.MinorCertChecker
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.CharP.Basic
 
 /-!
 # Artinian Monomial Quotient Engine, `GF(2)` Minor Soundness, and Zariski Openness
 
-This module bridges the dependency-free `GF(2)` binary-search-tree certificate checker
+This module bridges the `GF(2)` binary-search-tree certificate checker
 (`MinorCertChecker.lean`) with the graded Hilbert-function framework on `MvPolynomial (Fin 5) K`
 (`GradedPolynomialHilbert.lean`):
 
@@ -34,6 +27,8 @@ This module bridges the dependency-free `GF(2)` binary-search-tree certificate c
 set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
+
+open TruthMines.Core.ArtinianMinorEngine
 
 open MvPolynomial Module
 open scoped BigOperators Matrix
@@ -308,24 +303,6 @@ theorem RowBST.validRange_spec (t : RowBST) (j lo hi : ℕ) (upper lower : Optio
         have hne : q ≠ idx := by omega
         have hnotlt : ¬ q < idx := by omega
         exact ⟨by omega, hq2, by simp [RowBST.atIdx, hne, hnotlt, hqk]⟩
-
-theorem BTree.all_getD {α : Type} (p : α → Bool) (dflt : α) (hdflt : p dflt = true)
-    (t : BTree α) (hall : t.all p = true) (idx : ℕ) :
-    p (t.getD dflt idx) = true := by
-  induction t generalizing idx with
-  | empty => simpa [BTree.getD] using hdflt
-  | leaf v =>
-    simp only [BTree.all] at hall
-    unfold BTree.getD
-    split_ifs
-    · exact hall
-    · exact hdflt
-  | node leftSz l r ihl ihr =>
-    simp only [BTree.all, Bool.and_eq_true] at hall
-    unfold BTree.getD
-    split_ifs
-    · exact ihl hall.1 idx
-    · exact ihr hall.2 (idx - leftSz)
 
 /-- Flattens a `ColTree` into its in-order list of `(formIdx, multMon)` pairs. -/
 def ColTree.toList : ColTree → List (ℕ × Mon5)
@@ -716,7 +693,7 @@ theorem card_partialArtinianExponents5_eq_predicted {r : ℕ} (hr : r ≤ 5) (j 
 
 /-- **Complete-Intersection Attainment (`0 ≤ r ≤ 5`)**: over any field `K` of arbitrary
 characteristic, `(X_0^5, ..., X_{r-1}^5)` attains `frobergPredictedHilbert 5 5 r` in every degree. -/
-theorem exists_quintic_witness_of_le_five (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 5) :
+theorem exists_quintic_witness_of_le_5 (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 5) :
     ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
       ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j :=
@@ -864,11 +841,6 @@ theorem artinianWitnessForms_castLE (K : Type*) [Field K]
   funext i
   simp only [artinianWitnessForms, Fin.val_castLE]
 
-private theorem zmod2_indicator_xor (p q : Bool) :
-    (if p then (1 : ZMod 2) else 0) + (if q then (1 : ZMod 2) else 0) =
-      if xor p q then (1 : ZMod 2) else 0 := by
-  cases p <;> cases q <;> decide
-
 private theorem xorFormTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (bst : RowBST)
     (j : ℕ) (hbst : bst.validRange j 0 m none none = true)
     (i : Fin m) (u : Mon5) (ts : List Mon5) (acc : ℕ) :
@@ -947,22 +919,6 @@ private theorem xorFormTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (bst : RowB
     | none => simp
     | some idx =>
       rw [Nat.testBit_xor, ← zmod2_indicator_xor]
-
-private theorem intCast_ne_zero_of_zmod2_ne_zero {K : Type*} [Field K]
-    (hchar : CharZero K ∨ ringChar K = 2) {z : ℤ} (hz : (z : ZMod 2) ≠ 0) :
-    (z : K) ≠ 0 := by
-  have hnot_dvd : ¬ (2 : ℤ) ∣ z := by
-    intro hdvd
-    exact hz ((CharP.intCast_eq_zero_iff (ZMod 2) 2 z).mpr hdvd)
-  rcases hchar with h0 | h2
-  · have : CharZero K := h0
-    have hzne : z ≠ 0 := fun h => hnot_dvd (h ▸ dvd_zero 2)
-    exact Int.cast_ne_zero.mpr hzne
-  · intro hk0
-    have hdvd_rc : (ringChar K : ℤ) ∣ z :=
-      (CharP.intCast_eq_zero_iff K (ringChar K) z).mp hk0
-    rw [h2] at hdvd_rc
-    exact hnot_dvd hdvd_rc
 
 /-- **Soundness of `verifyMinorCert`**: over any field `K` of characteristic `0` or `2`, a
 certified `m × m` minor bounds `quotientHilbertFunc (artinianWitnessForms K forms s) j` above by
@@ -1184,82 +1140,6 @@ theorem quinticTupleOfCoeffs_coeffs {R : Type*} [CommSemiring R] {r : ℕ}
     have hne : m.1 ≠ d := fun h => hd (h ▸ hm5)
     exact ite_eq_right_of_eq_false _ _ (eq_false hne)
 
-/-- Every `Rows × Fin k` matrix over a field with linearly independent columns admits a `k × k`
-row selection with nonzero determinant, proved by Schur-complement induction on `k`. -/
-theorem exists_row_submatrix_det_ne_zero {K : Type*} [Field K] :
-    ∀ (k : ℕ) {Rows : Type*} [Fintype Rows] (M : Matrix Rows (Fin k) K),
-      LinearIndependent K (fun p : Fin k => fun d : Rows => M d p) →
-      ∃ rowSel : Fin k → Rows, (M.submatrix rowSel id).det ≠ 0
-  | 0, Rows, _, M, _ =>
-    ⟨Fin.elim0, by simp [Matrix.det_fin_zero]⟩
-  | k + 1, Rows, _, M, hli => by
-    classical
-    let eSum : Fin k ⊕ Unit ≃ Fin (k + 1) :=
-      (Equiv.sumCongr (Equiv.refl (Fin k)) (finOneEquiv.symm)).trans finSumFinEquiv
-    let M₀ : Matrix Rows (Fin k) K := fun d p => M d (eSum (Sum.inl p))
-    have hli₀ : LinearIndependent K (fun p : Fin k => fun d : Rows => M₀ d p) :=
-      hli.comp (fun p => eSum (Sum.inl p)) (fun a b h => Sum.inl_injective (eSum.injective h))
-    obtain ⟨rowSel₀, hdet₀⟩ := exists_row_submatrix_det_ne_zero k M₀ hli₀
-    let A : Matrix (Fin k) (Fin k) K := M₀.submatrix rowSel₀ id
-    have hUnitA : IsUnit A := (Matrix.isUnit_iff_isUnit_det A).mpr (IsUnit.mk0 A.det hdet₀)
-    let _instInvA : Invertible A := hUnitA.invertible
-    let bCol : Matrix (Fin k) Unit K := fun i _ => M (rowSel₀ i) (eSum (Sum.inr ()))
-    let w : Fin k → K := fun p => (⅟A * bCol) p ()
-    let v : Rows → K := fun d =>
-      M d (eSum (Sum.inr ())) - ∑ p : Fin k, w p * M₀ d p
-    have hv_ne : v ≠ 0 := by
-      intro hv0
-      let coeff : Fin (k + 1) → K := fun q =>
-        match eSum.symm q with
-        | Sum.inl p => - w p
-        | Sum.inr () => 1
-      have hcomb : ∑ q : Fin (k + 1), coeff q • (fun d : Rows => M d q) = 0 := by
-        rw [← eSum.sum_comp]
-        simp only [Fintype.sum_sum_type, Finset.univ_unique, PUnit.default_eq_unit,
-          Finset.sum_singleton]
-        funext d
-        have h1 : coeff (eSum (Sum.inr ())) = 1 := by simp [coeff]
-        have h2 : ∀ p : Fin k, coeff (eSum (Sum.inl p)) = - w p := fun p => by simp [coeff]
-        simp only [Finset.sum_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul, h1, h2, one_mul,
-          neg_mul, Finset.sum_neg_distrib, Pi.zero_apply]
-        have hvd : v d = 0 := congrFun hv0 d
-        unfold v M₀ at hvd
-        rw [sub_eq_zero] at hvd
-        rw [hvd]
-        abel
-      have hcoeff0 := Fintype.linearIndependent_iff.mp hli coeff hcomb (eSum (Sum.inr ()))
-      simp [coeff] at hcoeff0
-    obtain ⟨dLast, hdLast⟩ : ∃ d : Rows, v d ≠ 0 := by
-      by_contra hall
-      apply hv_ne
-      funext d
-      by_contra hne
-      exact hall ⟨d, hne⟩
-    let rowSum : Fin k ⊕ Unit → Rows := Sum.elim rowSel₀ (fun _ => dLast)
-    let rowSel : Fin (k + 1) → Rows := rowSum ∘ eSum.symm
-    refine ⟨rowSel, ?_⟩
-    let Bsum : Matrix (Fin k ⊕ Unit) (Fin k ⊕ Unit) K := M.submatrix rowSum eSum
-    have hB_eq : (M.submatrix rowSel id).submatrix eSum eSum = Bsum := by
-      ext x y
-      simp [Bsum, rowSel]
-    have hdet_eq : (M.submatrix rowSel id).det = Bsum.det := by
-      have hsub_det := Matrix.det_submatrix_equiv_self eSum (M.submatrix rowSel id)
-      rw [hB_eq] at hsub_det
-      exact hsub_det.symm
-    rw [hdet_eq]
-    let cRow : Matrix Unit (Fin k) K := fun _ p => M₀ dLast p
-    let dBot : Matrix Unit Unit K := fun _ _ => M dLast (eSum (Sum.inr ()))
-    have hBlocks : Bsum = Matrix.fromBlocks A bCol cRow dBot := by
-      ext (i | u) (p | u') <;> rfl
-    rw [hBlocks, Matrix.det_fromBlocks₁₁, Matrix.det_unique (dBot - cRow * ⅟A * bCol)]
-    have hschur : (dBot - cRow * ⅟A * bCol) default default = v dLast := by
-      rw [Matrix.sub_apply, Matrix.mul_assoc, Matrix.mul_apply]
-      dsimp only [dBot, cRow, v, w, PUnit.default_eq_unit]
-      congr 1
-      refine Finset.sum_congr rfl fun p _ => mul_comm _ _
-    rw [hschur]
-    exact mul_ne_zero hdet₀ hdLast
-
 /-- Explicit Macaulay matrix entry over `R` in degree `j ≥ 5`, indexed by `homogExponents5`. -/
 def macaulayEntry {R : Type*} [CommRing R] {r : ℕ}
     (c : Fin r × QuinticMonomial → R) (j : ℕ)
@@ -1291,173 +1171,10 @@ theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
             fun d : ↥(homogExponents5 j) => macaulayEntry c j d col)) := by
   let F := quinticTupleOfCoeffs c
   have hF := quinticTupleOfCoeffs_isHomogeneous c
-  let coordMap : HomogSpace K j →ₗ[K] (↥(homogExponents5 j) → K) :=
-    { toFun := fun p d => (p : MvPolynomial (Fin 5) K).coeff d.1
-      map_add' := fun p₁ p₂ => by
-        funext d
-        exact map_add (MvPolynomial.coeffAddMonoidHom d.1)
-          (p₁ : MvPolynomial (Fin 5) K) (p₂ : MvPolynomial (Fin 5) K)
-      map_smul' := fun _ _ => by funext d; simp }
-  have hcoord_inj : Function.Injective coordMap := by
-    intro p₁ p₂ h
-    ext1
-    ext d
-    by_cases hd : d.degree = j
-    · exact congrFun h ⟨d, (mem_homogExponents5 d).mpr hd⟩
-    · rw [(p₁.2).coeff_eq_zero hd, (p₂.2).coeff_eq_zero hd]
-  let targetSpan := Submodule.span K
-    (Set.range fun col : Fin r × ↥(homogExponents5 (j - 5)) =>
-      fun d : ↥(homogExponents5 j) => macaulayEntry c j d col)
-  have hspan_eq : (idealHomogSubmodule F j).map coordMap = targetSpan := by
-    apply le_antisymm
-    · rintro _ ⟨p, hp, rfl⟩
-      rw [idealHomogSubmodule_eq_range_macaulayMap F hF j hj] at hp
-      rcases LinearMap.mem_range.mp hp with ⟨g, rfl⟩
-      have hg_expand : ∀ i : Fin r,
-          (g i : MvPolynomial (Fin 5) K) =
-            ∑ u ∈ (homogExponents5 (j - 5)).attach,
-              ((g i : MvPolynomial (Fin 5) K).coeff u.1) •
-                MvPolynomial.monomial u.1 (1 : K) := by
-        intro i
-        have hgi : (g i : MvPolynomial (Fin 5) K).IsHomogeneous (j - 5) := (g i).2
-        ext d
-        simp only [MvPolynomial.coeff_sum, MvPolynomial.smul_monomial, smul_eq_mul, mul_one,
-          MvPolynomial.coeff_monomial]
-        by_cases hd : d.degree = j - 5
-        · let u₀ : ↥(homogExponents5 (j - 5)) := ⟨d, (mem_homogExponents5 d).mpr hd⟩
-          have hite : ∀ u ∈ (homogExponents5 (j - 5)).attach,
-              (if u.1 = d then (g i : MvPolynomial (Fin 5) K).coeff u.1 else 0) =
-                if u = u₀ then (g i : MvPolynomial (Fin 5) K).coeff d else 0 := by
-            intro u _
-            by_cases hu : u = u₀
-            · subst hu; simp [u₀]
-            · have hne : u.1 ≠ d := fun h => hu (Subtype.ext h)
-              simp [hu, hne]
-          rw [Finset.sum_congr rfl hite, Finset.sum_ite_eq' _ u₀]
-          have hmem : u₀ ∈ (homogExponents5 (j - 5)).attach := Finset.mem_attach _ u₀
-          exact (ite_eq_left_of_eq_true _ _ (eq_true hmem)).symm
-        · rw [hgi.coeff_eq_zero hd]
-          symm
-          refine Finset.sum_eq_zero fun u _ => ?_
-          have hu_deg : u.1.degree = j - 5 := (mem_homogExponents5 u.1).mp u.2
-          have hne : u.1 ≠ d := fun h => hd (h ▸ hu_deg)
-          exact ite_eq_right_of_eq_false _ _ (eq_false hne)
-      have hexpr :
-          coordMap (macaulayMap F hF j hj g) =
-            ∑ col : Fin r × ↥(homogExponents5 (j - 5)),
-              ((g col.1 : MvPolynomial (Fin 5) K).coeff col.2.1) •
-                (fun d : ↥(homogExponents5 j) => macaulayEntry c j d col) := by
-        funext d
-        simp only [coordMap, macaulayMap, LinearMap.coe_mk, AddHom.coe_mk,
-          MvPolynomial.coeff_sum, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-          Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        conv_lhs => rw [hg_expand i]
-        rw [Finset.sum_mul, MvPolynomial.coeff_sum, Finset.attach_eq_univ]
-        refine Finset.sum_congr rfl fun u _ => ?_
-        rw [Algebra.smul_mul_assoc, MvPolynomial.coeff_smul, smul_eq_mul,
-          macaulayEntry_eq_coeff]
-      rw [hexpr]
-      refine Submodule.sum_mem _ fun col _ =>
-        Submodule.smul_mem _ _ (Submodule.subset_span ⟨col, rfl⟩)
-    · rw [Submodule.span_le]
-      rintro _ ⟨col, rfl⟩
-      let pCol : HomogSpace K j :=
-        ⟨MvPolynomial.monomial col.2.1 (1 : K) * F col.1, by
-          rw [MvPolynomial.mem_homogeneousSubmodule]
-          have hu : (MvPolynomial.monomial col.2.1 (1 : K)).IsHomogeneous (j - 5) :=
-            MvPolynomial.isHomogeneous_monomial 1 ((mem_homogExponents5 col.2.1).mp col.2.2)
-          simpa [show (j - 5) + 5 = j by omega] using hu.mul (hF col.1)⟩
-      have hp_mem : pCol ∈ idealHomogSubmodule F j := by
-        rw [mem_idealHomogSubmodule]
-        exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨col.1, rfl⟩)
-      refine ⟨pCol, hp_mem, ?_⟩
-      funext d
-      exact (macaulayEntry_eq_coeff c j d col).symm
-  let eSub : ↥(idealHomogSubmodule F j) ≃ₗ[K] ↥((idealHomogSubmodule F j).map coordMap) :=
-    LinearEquiv.ofBijective
-      { toFun := fun x => ⟨coordMap x.1, Submodule.mem_map_of_mem x.2⟩
-        map_add' := fun x y => Subtype.ext (map_add coordMap x.1 y.1)
-        map_smul' := fun r x => Subtype.ext (map_smul coordMap r x.1) }
-      ⟨fun x y h => Subtype.ext (hcoord_inj (congrArg Subtype.val h)),
-       fun y => by
-         rcases y.2 with ⟨p, hp, hpeq⟩
-         exact ⟨⟨p, hp⟩, Subtype.ext hpeq⟩⟩
-  change Module.finrank K ↥(idealHomogSubmodule F j) = Module.finrank K ↥targetSpan
-  rw [← hspan_eq]
-  exact eSub.finrank_eq
-
-private theorem exists_nonsingular_submatrix_of_span_finrank
-    {K : Type*} [Field K] {RowIdx ColIdx : Type*} [Fintype RowIdx] [Fintype ColIdx]
-    (M : RowIdx → ColIdx → K) (k : ℕ)
-    (hdim : Module.finrank K (Submodule.span K (Set.range fun col d => M d col)) = k) :
-    ∃ (rowSel : Fin k → RowIdx) (colSel : Fin k → ColIdx),
-      ((Matrix.of M).submatrix rowSel colSel).det ≠ 0 := by
-  obtain ⟨bSet, hb_sub, hb_span, hli_b⟩ :=
-    exists_linearIndependent K (Set.range fun col d => M d col)
-  rcases ((Set.finite_range (fun col d => M d col)).subset hb_sub).nonempty_fintype with ⟨_⟩
-  have hrange_b : Set.range ((↑) : bSet → (RowIdx → K)) = bSet := Subtype.range_coe
-  let bBasis : Module.Basis bSet K ↥(Submodule.span K (Set.range fun col d => M d col)) :=
-    (Module.Basis.span hli_b).map (LinearEquiv.ofEq _ _ (by rw [hrange_b, hb_span]))
-  have hcard_b : Fintype.card bSet = k := (Module.finrank_eq_card_basis bBasis).symm.trans hdim
-  let eb : Fin k ≃ bSet := (Fintype.equivFinOfCardEq hcard_b).symm
-  let colSel : Fin k → ColIdx := fun p => Classical.choose (hb_sub (eb p).2)
-  have hcolSel_eq : ∀ p : Fin k, (fun d => M d (colSel p)) = (eb p).1 :=
-    fun p => Classical.choose_spec (hb_sub (eb p).2)
-  have hli_fin : LinearIndependent K (fun p : Fin k => fun d : RowIdx => M d (colSel p)) := by
-    have hcomp :
-        (fun p : Fin k => fun d : RowIdx => M d (colSel p)) =
-          ((↑) : bSet → (RowIdx → K)) ∘ eb := by
-      funext p
-      exact hcolSel_eq p
-    rw [hcomp]
-    exact hli_b.comp eb eb.injective
-  obtain ⟨rowSel, hdet₀⟩ := exists_row_submatrix_det_ne_zero k
-    (Matrix.of fun d p => M d (colSel p)) hli_fin
-  exact ⟨rowSel, colSel, hdet₀⟩
-
-private theorem le_span_finrank_of_submatrix_det_ne_zero
-    {K : Type*} [Field K] {RowIdx ColIdx : Type*} [Fintype RowIdx] [Fintype ColIdx]
-    (M : RowIdx → ColIdx → K) {k : ℕ}
-    (rowSel : Fin k → RowIdx) (colSel : Fin k → ColIdx)
-    (hdet : ((Matrix.of M).submatrix rowSel colSel).det ≠ 0) :
-    k ≤ Module.finrank K (Submodule.span K (Set.range fun col d => M d col)) := by
-  have hli_c : LinearIndependent K (fun p : Fin k => fun d : RowIdx => M d (colSel p)) := by
-    rw [Fintype.linearIndependent_iff]
-    intro v hv
-    have hmul : ((Matrix.of M).submatrix rowSel colSel) *ᵥ v = 0 := by
-      funext i
-      have hi := congrFun hv (rowSel i)
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hi
-      rw [Matrix.mulVec, dotProduct]
-      simpa [Matrix.submatrix_apply, Matrix.of_apply, mul_comm] using hi
-    exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet hmul)
-  let S_c := Submodule.span K (Set.range fun col : ColIdx => fun d : RowIdx => M d col)
-  let w_c : Fin k → S_c := fun p =>
-    ⟨fun d => M d (colSel p), Submodule.subset_span ⟨colSel p, rfl⟩⟩
-  have hli_wc : LinearIndependent K w_c := by
-    rw [Fintype.linearIndependent_iff]
-    intro v hv
-    apply Fintype.linearIndependent_iff.mp hli_c v
-    have hv' : S_c.subtype (∑ i : Fin k, v i • w_c i) = 0 := by rw [hv, map_zero]
-    simpa only [map_sum, map_smul, Submodule.coe_subtype] using hv'
-  simpa using hli_wc.fintype_card_le_finrank
-
-private theorem eval_det_univMacaulaySubmatrix {K : Type*} [Field K] {r j k : ℕ}
-    (rowSel : Fin k → ↥(homogExponents5 j))
-    (colSel : Fin k → Fin r × ↥(homogExponents5 (j - 5)))
-    (c : Fin r × QuinticMonomial → K) :
-    MvPolynomial.eval c (((univMacaulayMatrix K r j).submatrix rowSel colSel).det) =
-      ((Matrix.of (macaulayEntry c j)).submatrix rowSel colSel).det := by
-  rw [RingHom.map_det (MvPolynomial.eval c)]
-  congr 1
-  ext x y
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.submatrix_apply,
-    univMacaulayMatrix, Matrix.of_apply, macaulayEntry, map_sum]
-  refine Finset.sum_congr rfl fun m _ => ?_
-  split_ifs
-  · exact MvPolynomial.eval_X _
-  · exact map_zero _
+  refine finrank_eq_span_of_macaulayMap hj F hF homogExponents5 mem_homogExponents5
+    _ (macaulayMap F hF j hj) (idealHomogSubmodule_eq_range_macaulayMap F hF j hj)
+    (mem_idealHomogSubmodule F j) (fun _ => rfl) (macaulayEntry c j) ?_
+  exact macaulayEntry_eq_coeff c j
 
 /-- **One-Example-to-Principal-Zariski-Open Theorem (`r ≥ 6`)**: from any single witness `r`-tuple
 `F₀` attaining `frobergPredictedHilbert 5 5 r`, constructs a nonzero universal polynomial
@@ -1495,20 +1212,19 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
     have hk_sum : frobergPredictedHilbert 5 5 r j + k = Nat.choose (j + 4) 4 := by
       have hq := quotientHilbertFunc_add_finrank (quinticTupleOfCoeffs c₀) j
       rwa [hk_def, hc₀_eq, hwit j] at hq
-    obtain ⟨rowSel, colSel, hdet₀⟩ :=
-      exists_nonsingular_submatrix_of_span_finrank (macaulayEntry c₀ j) k
-        ((finrank_ideal_eq_span_macaulayCols c₀ j hj5).symm.trans hk_def)
-    let Δ : MvPolynomial (Fin r × QuinticMonomial) K :=
-      ((univMacaulayMatrix K r j).submatrix rowSel colSel).det
-    have heval_det : ∀ c : Fin r × QuinticMonomial → K,
-        MvPolynomial.eval c Δ =
-          ((Matrix.of (macaulayEntry c j)).submatrix rowSel colSel).det :=
-      eval_det_univMacaulaySubmatrix rowSel colSel
-    refine ⟨Δ, by rw [heval_det c₀]; exact hdet₀, fun c hc_ne => ?_⟩
-    rw [heval_det c] at hc_ne
+    obtain ⟨Δ, hΔ, hbound⟩ := exists_minor_of_specialization
+      (univMacaulayMatrix K r j) (fun c => macaulayEntry c j) (by
+        intro c x y
+        simp only [univMacaulayMatrix, Matrix.of_apply, macaulayEntry, map_sum]
+        refine Finset.sum_congr rfl fun m _ => ?_
+        split_ifs
+        · exact MvPolynomial.eval_X _
+        · exact map_zero _) c₀ k
+      ((finrank_ideal_eq_span_macaulayCols c₀ j hj5).symm.trans hk_def)
+    refine ⟨Δ, hΔ, fun c hc_ne => ?_⟩
     have hk_le : k ≤ Module.finrank K (idealHomogSubmodule (quinticTupleOfCoeffs c) j) := by
       rw [finrank_ideal_eq_span_macaulayCols c j hj5]
-      exact le_span_finrank_of_submatrix_det_ne_zero (macaulayEntry c j) rowSel colSel hc_ne
+      exact hbound c hc_ne
     have hqc := quotientHilbertFunc_add_finrank (quinticTupleOfCoeffs c) j
     omega
   choose Δ hΔ₀ hΔ_ub using fun j : {j : ℕ // j ∈ Finset.Icc 5 13} =>

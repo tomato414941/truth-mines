@@ -507,7 +507,7 @@ theorem classSupport_of_iso {V W : Type*} [Fintype V] [Fintype W]
 /-! ### General lower bounds and odd-order obstructions -/
 
 open Classical in
-theorem isEvenCycle_four_le_card {V : Type*} [Fintype V] {C : SimpleGraph V}
+theorem isEvenCycle_card_ge_4 {V : Type*} [Fintype V] {C : SimpleGraph V}
     (hC : IsEvenCycle C) :
     4 ≤ (Finset.univ.filter (fun v => v ∈ activeVerts C)).card := by
   rcases hC with ⟨⟨v, hv⟩, heven, hdeg, _⟩
@@ -604,7 +604,7 @@ private lemma even_sum_of_forall_even {ι : Type*} (s : Finset ι) (f : ι → �
     exact (h a (Finset.mem_insert_self a s)).add
       (ih (fun i hi => h i (Finset.mem_insert_of_mem hi)))
 
-theorem odd_order_four_r_plus_two_not_hasEcd {V : Type*} [Fintype V]
+theorem odd_order_4r_plus_2_not_hasEcd {V : Type*} [Fintype V]
     {G : SimpleGraph V} [∀ v, Fintype (G.neighborSet v)] {r : ℕ}
     (hodd : Odd (Fintype.card V))
     (hreg : ∀ v : V, (G.neighborFinset v).card = 4 * r + 2) :
@@ -637,7 +637,7 @@ theorem odd_order_four_r_plus_two_not_hasEcd {V : Type*} [Fintype V]
     exact (hC j).2.2.1
   exact (Nat.not_odd_iff_even.mpr hedge_even) hedge_odd
 
-theorem odd_order_two_k_regular_not_hasKEcd {V : Type*} [Fintype V]
+theorem odd_order_2k_regular_not_hasKEcd {V : Type*} [Fintype V]
     {G : SimpleGraph V} [∀ v, Fintype (G.neighborSet v)] {k : ℕ}
     (hk : 1 ≤ k)
     (hodd : Odd (Fintype.card V))
@@ -746,14 +746,14 @@ theorem odd_order_two_k_regular_not_hasKEcd {V : Type*} [Fintype V]
     exact (hC j).2.2.1
   exact (Nat.not_odd_iff_even.mpr heven_V) hodd
 
-theorem odd_order_two_k_regular_ecdIndex_ge {V : Type*} [Fintype V]
+theorem odd_order_2k_regular_ecdIndex_ge {V : Type*} [Fintype V]
     {G : SimpleGraph V} [∀ v, Fintype (G.neighborSet v)] {k : ℕ}
     (hk : 1 ≤ k)
     (hodd : Odd (Fintype.card V))
     (hreg : ∀ v : V, (G.neighborFinset v).card = 2 * k) :
     ((k + 1 : ℕ) : ℕ∞) ≤ ecdIndex G := by
   refine ecdIndex_ge_of_forall_not_hasKEcd fun n hn hkn => ?_
-  exact odd_order_two_k_regular_not_hasKEcd hk hodd hreg
+  exact odd_order_2k_regular_not_hasKEcd hk hodd hreg
     (hasKEcd_mono hkn (Nat.lt_succ_iff.mp hn))
 
 theorem k5_not_hasEcd : ¬ HasEcd (⊤ : SimpleGraph (Fin 5)) := by
@@ -780,7 +780,7 @@ theorem k5_not_hasEcd : ¬ HasEcd (⊤ : SimpleGraph (Fin 5)) := by
     intro j
     rw [isEvenCycle_edge_card_eq_active_card (hC j).2]
     have hge4 : 4 ≤ (Finset.univ.filter (fun v : Fin 5 => v ∈ activeVerts (C j))).card :=
-      isEvenCycle_four_le_card (hC j).2
+      isEvenCycle_card_ge_4 (hC j).2
     have hle5 : (Finset.univ.filter (fun v : Fin 5 => v ∈ activeVerts (C j))).card ≤ 5 := by
       calc (Finset.univ.filter (fun v : Fin 5 => v ∈ activeVerts (C j))).card
           ≤ (Finset.univ : Finset (Fin 5)).card := Finset.card_filter_le _ _

@@ -23,7 +23,7 @@ namespace TruthMines.MultipartiteQuadrilateralRamsey
 def unpackColor {k : ℕ} (hk : 0 < k) (rowBits colIdx : ℕ) : Fin k :=
   ⟨((rowBits >>> (3 * colIdx)) &&& 7) % k, Nat.mod_lt _ hk⟩
 
-private def witnessMatrix_two_two_four (a b : Fin (2 * 4)) : Fin 2 :=
+private def witnessMatrix_2_2_4 (a b : Fin (2 * 4)) : Fin 2 :=
   let rowBits : ℕ :=
     if a.1 ≤ 3 then
       if a.1 ≤ 1 then
@@ -50,10 +50,10 @@ private def witnessMatrix_two_two_four (a b : Fin (2 * 4)) : Fin 2 :=
   unpackColor (by decide : 0 < 2) rowBits b.1
 
 /-- Explicit `2`-coloring of `K_{4}^{2}` with no monochromatic quadrilateral (`r_{2}(C_4, 2) ≥ 5`). -/
-theorem not_upper_two_two_four : ¬ MultipartiteQuadrilateralRamseyUpper 2 2 4 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_two_two_four (by decide)
+theorem not_upper_2_2_4 : ¬ MultipartiteQuadrilateralRamseyUpper 2 2 4 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_2_2_4 (by decide)
 
-private def witnessMatrix_three_two_two (a b : Fin (3 * 2)) : Fin 2 :=
+private def witnessMatrix_3_2_2 (a b : Fin (3 * 2)) : Fin 2 :=
   let rowBits : ℕ :=
     if a.1 ≤ 2 then
       if a.1 ≤ 1 then
@@ -74,10 +74,10 @@ private def witnessMatrix_three_two_two (a b : Fin (3 * 2)) : Fin 2 :=
   unpackColor (by decide : 0 < 2) rowBits b.1
 
 /-- Explicit `2`-coloring of `K_{2}^{3}` with no monochromatic quadrilateral (`r_{3}(C_4, 2) ≥ 3`). -/
-theorem not_upper_three_two_two : ¬ MultipartiteQuadrilateralRamseyUpper 3 2 2 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_three_two_two (by decide)
+theorem not_upper_3_2_2 : ¬ MultipartiteQuadrilateralRamseyUpper 3 2 2 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_3_2_2 (by decide)
 
-private def witnessMatrix_two_three_ten (a b : Fin (2 * 10)) : Fin 3 :=
+private def witnessMatrix_2_3_10 (a b : Fin (2 * 10)) : Fin 3 :=
   let rowBits : ℕ :=
     if a.1 ≤ 9 then
       if a.1 ≤ 4 then
@@ -140,10 +140,10 @@ private def witnessMatrix_two_three_ten (a b : Fin (2 * 10)) : Fin 3 :=
   unpackColor (by decide : 0 < 3) rowBits b.1
 
 /-- Explicit `3`-coloring of `K_{10}^{2}` with no monochromatic quadrilateral (`r_{2}(C_4, 3) ≥ 11`). -/
-theorem not_upper_two_three_ten : ¬ MultipartiteQuadrilateralRamseyUpper 2 3 10 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_two_three_ten (by decide)
+theorem not_upper_2_3_10 : ¬ MultipartiteQuadrilateralRamseyUpper 2 3 10 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_2_3_10 (by decide)
 
-private def witnessMatrix_three_three_six (a b : Fin (3 * 6)) : Fin 3 :=
+private def witnessMatrix_3_3_6 (a b : Fin (3 * 6)) : Fin 3 :=
   let rowBits : ℕ :=
     if a.1 ≤ 8 then
       if a.1 ≤ 4 then
@@ -200,10 +200,10 @@ private def witnessMatrix_three_three_six (a b : Fin (3 * 6)) : Fin 3 :=
   unpackColor (by decide : 0 < 3) rowBits b.1
 
 /-- Explicit `3`-coloring of `K_{6}^{3}` with no monochromatic quadrilateral (`r_{3}(C_4, 3) ≥ 7`). -/
-theorem not_upper_three_three_six : ¬ MultipartiteQuadrilateralRamseyUpper 3 3 6 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_three_three_six (by decide)
+theorem not_upper_3_3_6 : ¬ MultipartiteQuadrilateralRamseyUpper 3 3 6 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_3_3_6 (by decide)
 
-private def witnessMatrix_five_three_three (a b : Fin (5 * 3)) : Fin 3 :=
+private def witnessMatrix_5_3_3 (a b : Fin (5 * 3)) : Fin 3 :=
   let rowBits : ℕ :=
     if a.1 ≤ 7 then
       if a.1 ≤ 3 then
@@ -251,10 +251,10 @@ private def witnessMatrix_five_three_three (a b : Fin (5 * 3)) : Fin 3 :=
   unpackColor (by decide : 0 < 3) rowBits b.1
 
 /-- Explicit `3`-coloring of `K_{3}^{5}` with no monochromatic quadrilateral (`r_{5}(C_4, 3) ≥ 4`). -/
-theorem not_upper_five_three_three : ¬ MultipartiteQuadrilateralRamseyUpper 5 3 3 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_five_three_three (by decide)
+theorem not_upper_5_3_3 : ¬ MultipartiteQuadrilateralRamseyUpper 5 3 3 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_5_3_3 (by decide)
 
-private def witnessMatrix_six_three_two (a b : Fin (6 * 2)) : Fin 3 :=
+private def witnessMatrix_6_3_2 (a b : Fin (6 * 2)) : Fin 3 :=
   let rowBits : ℕ :=
     if a.1 ≤ 5 then
       if a.1 ≤ 2 then
@@ -293,10 +293,10 @@ private def witnessMatrix_six_three_two (a b : Fin (6 * 2)) : Fin 3 :=
   unpackColor (by decide : 0 < 3) rowBits b.1
 
 /-- Explicit `3`-coloring of `K_{2}^{6}` with no monochromatic quadrilateral (`r_{6}(C_4, 3) ≥ 3`). -/
-theorem not_upper_six_three_two : ¬ MultipartiteQuadrilateralRamseyUpper 6 3 2 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_six_three_two (by decide)
+theorem not_upper_6_3_2 : ¬ MultipartiteQuadrilateralRamseyUpper 6 3 2 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_6_3_2 (by decide)
 
-private def witnessMatrix_three_four_ten (a b : Fin (3 * 10)) : Fin 4 :=
+private def witnessMatrix_3_4_10 (a b : Fin (3 * 10)) : Fin 4 :=
   let rowBits : ℕ :=
     if a.1 ≤ 14 then
       if a.1 ≤ 7 then
@@ -389,10 +389,10 @@ private def witnessMatrix_three_four_ten (a b : Fin (3 * 10)) : Fin 4 :=
   unpackColor (by decide : 0 < 4) rowBits b.1
 
 /-- Explicit `4`-coloring of `K_{10}^{3}` with no monochromatic quadrilateral (`r_{3}(C_4, 4) ≥ 11`). -/
-theorem not_upper_three_four_ten : ¬ MultipartiteQuadrilateralRamseyUpper 3 4 10 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_three_four_ten (by decide)
+theorem not_upper_3_4_10 : ¬ MultipartiteQuadrilateralRamseyUpper 3 4 10 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_3_4_10 (by decide)
 
-private def witnessMatrix_four_four_six (a b : Fin (4 * 6)) : Fin 4 :=
+private def witnessMatrix_4_4_6 (a b : Fin (4 * 6)) : Fin 4 :=
   let rowBits : ℕ :=
     if a.1 ≤ 11 then
       if a.1 ≤ 5 then
@@ -467,10 +467,10 @@ private def witnessMatrix_four_four_six (a b : Fin (4 * 6)) : Fin 4 :=
   unpackColor (by decide : 0 < 4) rowBits b.1
 
 /-- Explicit `4`-coloring of `K_{6}^{4}` with no monochromatic quadrilateral (`r_{4}(C_4, 4) ≥ 7`). -/
-theorem not_upper_four_four_six : ¬ MultipartiteQuadrilateralRamseyUpper 4 4 6 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_four_four_six (by decide)
+theorem not_upper_4_4_6 : ¬ MultipartiteQuadrilateralRamseyUpper 4 4 6 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_4_4_6 (by decide)
 
-private def witnessMatrix_five_four_four (a b : Fin (5 * 4)) : Fin 4 :=
+private def witnessMatrix_5_4_4 (a b : Fin (5 * 4)) : Fin 4 :=
   let rowBits : ℕ :=
     if a.1 ≤ 9 then
       if a.1 ≤ 4 then
@@ -533,10 +533,10 @@ private def witnessMatrix_five_four_four (a b : Fin (5 * 4)) : Fin 4 :=
   unpackColor (by decide : 0 < 4) rowBits b.1
 
 /-- Explicit `4`-coloring of `K_{4}^{5}` with no monochromatic quadrilateral (`r_{5}(C_4, 4) ≥ 5`). -/
-theorem not_upper_five_four_four : ¬ MultipartiteQuadrilateralRamseyUpper 5 4 4 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_five_four_four (by decide)
+theorem not_upper_5_4_4 : ¬ MultipartiteQuadrilateralRamseyUpper 5 4 4 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_5_4_4 (by decide)
 
-private def witnessMatrix_six_four_three (a b : Fin (6 * 3)) : Fin 4 :=
+private def witnessMatrix_6_4_3 (a b : Fin (6 * 3)) : Fin 4 :=
   let rowBits : ℕ :=
     if a.1 ≤ 8 then
       if a.1 ≤ 4 then
@@ -593,10 +593,10 @@ private def witnessMatrix_six_four_three (a b : Fin (6 * 3)) : Fin 4 :=
   unpackColor (by decide : 0 < 4) rowBits b.1
 
 /-- Explicit `4`-coloring of `K_{3}^{6}` with no monochromatic quadrilateral (`r_{6}(C_4, 4) ≥ 4`). -/
-theorem not_upper_six_four_three : ¬ MultipartiteQuadrilateralRamseyUpper 6 4 3 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_six_four_three (by decide)
+theorem not_upper_6_4_3 : ¬ MultipartiteQuadrilateralRamseyUpper 6 4 3 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_6_4_3 (by decide)
 
-private def witnessMatrix_nine_four_two (a b : Fin (9 * 2)) : Fin 4 :=
+private def witnessMatrix_9_4_2 (a b : Fin (9 * 2)) : Fin 4 :=
   let rowBits : ℕ :=
     if a.1 ≤ 8 then
       if a.1 ≤ 4 then
@@ -653,10 +653,10 @@ private def witnessMatrix_nine_four_two (a b : Fin (9 * 2)) : Fin 4 :=
   unpackColor (by decide : 0 < 4) rowBits b.1
 
 /-- Explicit `4`-coloring of `K_{2}^{9}` with no monochromatic quadrilateral (`r_{9}(C_4, 4) ≥ 3`). -/
-theorem not_upper_nine_four_two : ¬ MultipartiteQuadrilateralRamseyUpper 9 4 2 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_nine_four_two (by decide)
+theorem not_upper_9_4_2 : ¬ MultipartiteQuadrilateralRamseyUpper 9 4 2 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_9_4_2 (by decide)
 
-private def witnessMatrix_seven_five_four (a b : Fin (7 * 4)) : Fin 5 :=
+private def witnessMatrix_7_5_4 (a b : Fin (7 * 4)) : Fin 5 :=
   let rowBits : ℕ :=
     if a.1 ≤ 13 then
       if a.1 ≤ 6 then
@@ -743,10 +743,10 @@ private def witnessMatrix_seven_five_four (a b : Fin (7 * 4)) : Fin 5 :=
   unpackColor (by decide : 0 < 5) rowBits b.1
 
 /-- Explicit `5`-coloring of `K_{4}^{7}` with no monochromatic quadrilateral (`r_{7}(C_4, 5) ≥ 5`). -/
-theorem not_upper_seven_five_four : ¬ MultipartiteQuadrilateralRamseyUpper 7 5 4 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_seven_five_four (by decide)
+theorem not_upper_7_5_4 : ¬ MultipartiteQuadrilateralRamseyUpper 7 5 4 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_7_5_4 (by decide)
 
-private def witnessMatrix_eight_five_three (a b : Fin (8 * 3)) : Fin 5 :=
+private def witnessMatrix_8_5_3 (a b : Fin (8 * 3)) : Fin 5 :=
   let rowBits : ℕ :=
     if a.1 ≤ 11 then
       if a.1 ≤ 5 then
@@ -821,10 +821,10 @@ private def witnessMatrix_eight_five_three (a b : Fin (8 * 3)) : Fin 5 :=
   unpackColor (by decide : 0 < 5) rowBits b.1
 
 /-- Explicit `5`-coloring of `K_{3}^{8}` with no monochromatic quadrilateral (`r_{8}(C_4, 5) ≥ 4`). -/
-theorem not_upper_eight_five_three : ¬ MultipartiteQuadrilateralRamseyUpper 8 5 3 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_eight_five_three (by decide)
+theorem not_upper_8_5_3 : ¬ MultipartiteQuadrilateralRamseyUpper 8 5 3 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_8_5_3 (by decide)
 
-private def witnessMatrix_twelve_five_two (a b : Fin (12 * 2)) : Fin 5 :=
+private def witnessMatrix_12_5_2 (a b : Fin (12 * 2)) : Fin 5 :=
   let rowBits : ℕ :=
     if a.1 ≤ 11 then
       if a.1 ≤ 5 then
@@ -899,7 +899,7 @@ private def witnessMatrix_twelve_five_two (a b : Fin (12 * 2)) : Fin 5 :=
   unpackColor (by decide : 0 < 5) rowBits b.1
 
 /-- Explicit `5`-coloring of `K_{2}^{12}` with no monochromatic quadrilateral (`r_{12}(C_4, 5) ≥ 3`). -/
-theorem not_upper_twelve_five_two : ¬ MultipartiteQuadrilateralRamseyUpper 12 5 2 :=
-  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_twelve_five_two (by decide)
+theorem not_upper_12_5_2 : ¬ MultipartiteQuadrilateralRamseyUpper 12 5 2 :=
+  not_multipartiteQuadrilateralRamseyUpper_of_validMatrix (by decide) witnessMatrix_12_5_2 (by decide)
 
 end TruthMines.MultipartiteQuadrilateralRamsey

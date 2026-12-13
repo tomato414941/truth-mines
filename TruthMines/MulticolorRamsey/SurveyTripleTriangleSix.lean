@@ -63,76 +63,76 @@ private theorem pubTripleTriangleSixProfilesOk :
     (90 + 90 + 90 + 317 - (564 - 1)) = true
   decide
 
-private def pubTripleTriangleSixRepsPartA : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩]
+private def pubTripleTriangleSixRepsPart1 : List RawPat := [⟨0, 0, 0, 1, 1, 2⟩, ⟨0, 0, 0, 1, 1, 3⟩, ⟨0, 0, 0, 1, 2, 3⟩, ⟨0, 0, 0, 1, 3, 3⟩, ⟨0, 0, 0, 3, 3, 3⟩, ⟨0, 0, 1, 1, 0, 0⟩]
 
-private def pubTripleTriangleSixRepsPartB : List RawPat := [⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩]
+private def pubTripleTriangleSixRepsPart2 : List RawPat := [⟨0, 0, 1, 1, 0, 1⟩, ⟨0, 0, 1, 1, 0, 2⟩, ⟨0, 0, 1, 1, 0, 3⟩, ⟨0, 0, 1, 1, 1, 2⟩, ⟨0, 0, 1, 1, 1, 3⟩, ⟨0, 0, 1, 1, 2, 2⟩]
 
-private def pubTripleTriangleSixRepsPartC : List RawPat := [⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩]
+private def pubTripleTriangleSixRepsPart3 : List RawPat := [⟨0, 0, 1, 1, 2, 3⟩, ⟨0, 0, 1, 1, 3, 3⟩, ⟨0, 0, 1, 2, 0, 0⟩, ⟨0, 0, 1, 2, 0, 3⟩, ⟨0, 0, 1, 2, 1, 2⟩, ⟨0, 0, 1, 2, 1, 3⟩]
 
-private def pubTripleTriangleSixRepsPartD : List RawPat := [⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩]
+private def pubTripleTriangleSixRepsPart4 : List RawPat := [⟨0, 0, 1, 2, 2, 3⟩, ⟨0, 0, 1, 2, 3, 3⟩, ⟨0, 0, 1, 3, 0, 0⟩, ⟨0, 0, 1, 3, 0, 2⟩, ⟨0, 0, 1, 3, 0, 3⟩, ⟨0, 0, 1, 3, 1, 3⟩]
 
-private def pubTripleTriangleSixRepsPartE : List RawPat := [⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩]
+private def pubTripleTriangleSixRepsPart5 : List RawPat := [⟨0, 0, 1, 3, 2, 2⟩, ⟨0, 0, 1, 3, 2, 3⟩, ⟨0, 0, 1, 3, 3, 3⟩, ⟨0, 0, 3, 1, 2, 2⟩, ⟨0, 0, 3, 1, 2, 3⟩, ⟨0, 0, 3, 1, 3, 3⟩]
 
-private def pubTripleTriangleSixRepsPartF : List RawPat := [⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩]
+private def pubTripleTriangleSixRepsPart6 : List RawPat := [⟨0, 0, 3, 3, 0, 0⟩, ⟨0, 0, 3, 3, 0, 1⟩, ⟨0, 0, 3, 3, 0, 3⟩, ⟨0, 0, 3, 3, 1, 1⟩, ⟨0, 0, 3, 3, 1, 2⟩, ⟨0, 0, 3, 3, 1, 3⟩]
 
-private def pubTripleTriangleSixRepsPartG : List RawPat := [⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩]
+private def pubTripleTriangleSixRepsPart7 : List RawPat := [⟨0, 0, 3, 3, 3, 3⟩, ⟨0, 1, 2, 2, 1, 0⟩, ⟨0, 1, 2, 2, 1, 3⟩, ⟨0, 1, 2, 2, 3, 3⟩, ⟨0, 1, 2, 3, 3, 3⟩, ⟨0, 1, 3, 2, 3, 3⟩]
 
-private def pubTripleTriangleSixRepsPartH : List RawPat := [⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩]
+private def pubTripleTriangleSixRepsPart8 : List RawPat := [⟨0, 1, 3, 3, 1, 0⟩, ⟨0, 1, 3, 3, 1, 2⟩, ⟨0, 1, 3, 3, 1, 3⟩, ⟨0, 1, 3, 3, 2, 3⟩, ⟨0, 1, 3, 3, 3, 3⟩, ⟨0, 3, 3, 3, 3, 0⟩]
 
-private def pubTripleTriangleSixRepsPartI : List RawPat := [⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
+private def pubTripleTriangleSixRepsPart9 : List RawPat := [⟨0, 3, 3, 3, 3, 1⟩, ⟨0, 3, 3, 3, 3, 3⟩, ⟨3, 3, 3, 3, 3, 3⟩]
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartAOk :
+private theorem pubTripleTriangleSixOrbitsPart1Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartA = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart1 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartBOk :
+private theorem pubTripleTriangleSixOrbitsPart2Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartB = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart2 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartCOk :
+private theorem pubTripleTriangleSixOrbitsPart3Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartC = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart3 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartDOk :
+private theorem pubTripleTriangleSixOrbitsPart4Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartD = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart4 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartEOk :
+private theorem pubTripleTriangleSixOrbitsPart5Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartE = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart5 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartFOk :
+private theorem pubTripleTriangleSixOrbitsPart6Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartF = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart6 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartGOk :
+private theorem pubTripleTriangleSixOrbitsPart7Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartG = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart7 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartHOk :
+private theorem pubTripleTriangleSixOrbitsPart8Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartH = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart8 = true := by
   decide
 
 set_option maxHeartbeats 400000 in
-private theorem pubTripleTriangleSixOrbitsPartIOk :
+private theorem pubTripleTriangleSixOrbitsPart9Ok :
     checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
-      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPartI = true := by
+      pubTripleTriangleSixCols allRawVps pubTripleTriangleSixRepsPart9 = true := by
   decide
 
 private theorem pubTripleTriangleSixOrbitsOk :
@@ -140,9 +140,9 @@ private theorem pubTripleTriangleSixOrbitsOk :
       pubTripleTriangleSixCert.cols allRawVps pubTripleTriangleSixCert.reps = true := by
   change checkOrbitsFast (564 - 3) pubTripleTriangleSixSPos pubTripleTriangleSixSNeg pubTripleTriangleSixCaps pubTripleTriangleSixSqs
     pubTripleTriangleSixCols allRawVps pubTripleTriangleSixReps = true
-  have hSplit : pubTripleTriangleSixReps = ((((((((pubTripleTriangleSixRepsPartA ++ pubTripleTriangleSixRepsPartB) ++ pubTripleTriangleSixRepsPartC) ++ pubTripleTriangleSixRepsPartD) ++ pubTripleTriangleSixRepsPartE) ++ pubTripleTriangleSixRepsPartF) ++ pubTripleTriangleSixRepsPartG) ++ pubTripleTriangleSixRepsPartH) ++ pubTripleTriangleSixRepsPartI) := rfl
+  have hSplit : pubTripleTriangleSixReps = ((((((((pubTripleTriangleSixRepsPart1 ++ pubTripleTriangleSixRepsPart2) ++ pubTripleTriangleSixRepsPart3) ++ pubTripleTriangleSixRepsPart4) ++ pubTripleTriangleSixRepsPart5) ++ pubTripleTriangleSixRepsPart6) ++ pubTripleTriangleSixRepsPart7) ++ pubTripleTriangleSixRepsPart8) ++ pubTripleTriangleSixRepsPart9) := rfl
   rw [hSplit]
-  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append pubTripleTriangleSixOrbitsPartAOk pubTripleTriangleSixOrbitsPartBOk) pubTripleTriangleSixOrbitsPartCOk) pubTripleTriangleSixOrbitsPartDOk) pubTripleTriangleSixOrbitsPartEOk) pubTripleTriangleSixOrbitsPartFOk) pubTripleTriangleSixOrbitsPartGOk) pubTripleTriangleSixOrbitsPartHOk) pubTripleTriangleSixOrbitsPartIOk)
+  exact (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append (checkOrbitsFast_append pubTripleTriangleSixOrbitsPart1Ok pubTripleTriangleSixOrbitsPart2Ok) pubTripleTriangleSixOrbitsPart3Ok) pubTripleTriangleSixOrbitsPart4Ok) pubTripleTriangleSixOrbitsPart5Ok) pubTripleTriangleSixOrbitsPart6Ok) pubTripleTriangleSixOrbitsPart7Ok) pubTripleTriangleSixOrbitsPart8Ok) pubTripleTriangleSixOrbitsPart9Ok)
 
 set_option maxHeartbeats 1200000 in
 private theorem pubTripleTriangleSixWitnessOk :
@@ -164,17 +164,17 @@ theorem ramsey_three_triangles_six_clique_survey (hSurvey : SurveyRamseyHypothes
     90 90 90 317 (Or.inr ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩)
     pubTripleTriangleSixMetaOk pubTripleTriangleSixProfilesOk pubTripleTriangleSixOrbitsOk pubTripleTriangleSixWitnessOk
   · intro col; fin_cases col
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hSurvey.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hSurvey.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hSurvey.threeColorThreeThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_five_survey hSurvey.threeColorThreeThreeFive (ramsey_triple_triangle_four_survey hSurvey.threeColorThreeThreeFour hSurvey.fourColorAllTriangles))
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hSurvey.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, (some 1), (some 2)] (by decide) hSurvey.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), none, (some 2)] (by decide) hSurvey.threeColor3_3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_five_survey hSurvey.threeColor3_3_5 (ramsey_triple_triangle_four_survey hSurvey.threeColor3_3_4 hSurvey.fourColorAllTriangles))
   · intro j; fin_cases j
-    · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) hSurvey.twoColorThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, none, (some 1)] (by decide) hSurvey.twoColorThreeSix
+    · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) hSurvey.twoColor3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), none, none, (some 1)] (by decide) hSurvey.twoColor3_6
     · exact ramseyUpperBound_of_colorCollapse ![none, none, none, (some 0)] (by decide) (ramseyUpperBound_mono_order (by decide : 6 ≤ 6) (ramseyUpperBound_single_color 6))
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), none, (some 1)] (by decide) hSurvey.twoColorThreeSix
-    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_four_survey hSurvey.threeColorThreeThreeFour hSurvey.fourColorAllTriangles)
-    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hSurvey.threeColorThreeThreeFour
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), none, (some 1)] (by decide) hSurvey.twoColor3_6
+    · exact ramseyUpperBound_of_colorCollapse ![(some 0), (some 1), (some 2), (some 3)] (by decide) (ramsey_triple_triangle_four_survey hSurvey.threeColor3_3_4 hSurvey.fourColorAllTriangles)
+    · exact ramseyUpperBound_of_colorCollapse ![none, (some 0), (some 1), (some 2)] (by decide) hSurvey.threeColor3_3_4
     · exact ramseyUpperBound_of_colorCollapse ![none, none, (some 0), (some 1)] (by decide) ramsey_triangle_five_clique
 
 end TruthMines.MulticolorRamsey

@@ -60,7 +60,7 @@ theorem NoCompletion.upper (h : NoCompletion (b+1) t d n r) (hr : r < n)
   have hs := split_size w 0
   omega
 
-def sixBitsSixTrits : Fin 18 → Word 6 6 := ![
+def bits6Trits6 : Fin 18 → Word 6 6 := ![
   (![0, 0, 0, 0, 0, 0], ![0, 0, 0, 0, 0, 0]),
   (![0, 0, 1, 1, 1, 1], ![0, 0, 0, 1, 1, 1]),
   (![0, 1, 0, 1, 1, 1], ![0, 1, 1, 0, 0, 2]),
@@ -80,12 +80,12 @@ def sixBitsSixTrits : Fin 18 → Word 6 6 := ![
   (![1, 1, 0, 1, 0, 1], ![2, 0, 0, 1, 2, 2]),
   (![1, 0, 1, 0, 0, 0], ![0, 2, 2, 1, 1, 2])]
 
-theorem sixBitsSixTrits_exists : HasCode 6 6 7 18 := by
-  refine ⟨sixBitsSixTrits, ?_⟩
+theorem bits6Trits6_exists : HasCode 6 6 7 18 := by
+  refine ⟨bits6Trits6, ?_⟩
   unfold Separated
   decide +kernel
 
-def tenBitsThreeTrits : Fin 16 → Word 10 3 := ![
+def bits10Trits3 : Fin 16 → Word 10 3 := ![
   (![0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ![0, 0, 0]),
   (![0, 0, 0, 0, 0, 1, 1, 1, 1, 1], ![0, 1, 1]),
   (![0, 0, 0, 1, 1, 0, 0, 1, 1, 1], ![1, 0, 2]),
@@ -103,12 +103,12 @@ def tenBitsThreeTrits : Fin 16 → Word 10 3 := ![
   (![0, 0, 1, 1, 0, 0, 1, 1, 0, 0], ![2, 1, 2]),
   (![1, 1, 1, 0, 0, 1, 1, 0, 0, 0], ![0, 2, 2])]
 
-theorem tenBitsThreeTrits_exists : HasCode 10 3 7 16 := by
-  refine ⟨tenBitsThreeTrits, ?_⟩
+theorem bits10Trits3_exists : HasCode 10 3 7 16 := by
+  refine ⟨bits10Trits3, ?_⟩
   unfold Separated
   decide +kernel
 
-def twelveBitsTwoTrits : Fin 20 → Word 12 2 := ![
+def bits12Trits2 : Fin 20 → Word 12 2 := ![
   (![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ![0, 0]),
   (![0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], ![0, 1]),
   (![0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1], ![1, 2]),
@@ -130,12 +130,12 @@ def twelveBitsTwoTrits : Fin 20 → Word 12 2 := ![
   (![1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1], ![1, 1]),
   (![1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0], ![1, 1])]
 
-theorem twelveBitsTwoTrits_exists : HasCode 12 2 7 20 := by
-  refine ⟨twelveBitsTwoTrits, ?_⟩
+theorem bits12Trits2_exists : HasCode 12 2 7 20 := by
+  refine ⟨bits12Trits2, ?_⟩
   unfold Separated
   decide +kernel
 
-def thirteenBitsOneTrit : Fin 16 → Word 13 1 := ![
+def bits13Trit1 : Fin 16 → Word 13 1 := ![
   (![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ![0]),
   (![0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1], ![1]),
   (![0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1], ![2]),
@@ -153,12 +153,12 @@ def thirteenBitsOneTrit : Fin 16 → Word 13 1 := ![
   (![0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1], ![2]),
   (![1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 1], ![2])]
 
-theorem thirteenBitsOneTrit_exists : HasCode 13 1 7 16 := by
-  refine ⟨thirteenBitsOneTrit, ?_⟩
+theorem bits13Trit1_exists : HasCode 13 1 7 16 := by
+  refine ⟨bits13Trit1, ?_⟩
   unfold Separated
   decide +kernel
 
-def eightBitsSixTrits : Fin 20 → Word 8 6 := ![
+def bits8Trits6 : Fin 20 → Word 8 6 := ![
   (![0, 0, 0, 0, 0, 0, 0, 0], ![0, 0, 0, 0, 0, 0]),
   (![0, 0, 0, 1, 1, 1, 1, 1], ![0, 0, 0, 1, 1, 1]),
   (![0, 1, 1, 0, 0, 1, 1, 1], ![0, 1, 1, 0, 0, 1]),
@@ -180,16 +180,16 @@ def eightBitsSixTrits : Fin 20 → Word 8 6 := ![
   (![1, 0, 1, 1, 0, 1, 0, 1], ![0, 2, 0, 2, 0, 2]),
   (![1, 1, 1, 1, 1, 1, 1, 1], ![2, 1, 2, 1, 2, 2])]
 
-theorem eightBitsSixTrits_exists : HasCode 8 6 8 20 := by
-  refine ⟨eightBitsSixTrits, ?_⟩
+theorem bits8Trits6_exists : HasCode 8 6 8 20 := by
+  refine ⟨bits8Trits6, ?_⟩
   unfold Separated
   decide +kernel
 
-theorem sixBitsSixTrits_optimal (h : NoCompletion 6 6 7 10 8) :
+theorem bits6Trits6_optimal (h : NoCompletion 6 6 7 10 8) :
     Optimal 6 6 7 18 :=
-  ⟨sixBitsSixTrits_exists, h.upper (by decide)⟩
+  ⟨bits6Trits6_exists, h.upper (by decide)⟩
 
-theorem sixBitsSixTrits_balanced (h : NoCompletion 6 6 7 10 8)
+theorem bits6Trits6_balanced (h : NoCompletion 6 6 7 10 8)
     {w : Fin 18 → Word 6 6} (hw : Separated 7 w) (k : Fin 6) :
     size w k 0 = 9 ∧ size w k 1 = 9 := by
   have h₀ := h.limit hw (by decide) k 0
@@ -197,28 +197,28 @@ theorem sixBitsSixTrits_balanced (h : NoCompletion 6 6 7 10 8)
   have hs := split_size w k
   omega
 
-theorem sevenBitsSixTrits_upper (h : NoCompletion 6 6 7 10 8) :
+theorem bits7Trits6_upper (h : NoCompletion 6 6 7 10 8) :
     ∀ m, HasCode 7 6 7 m → m ≤ 36 :=
-  shorten (sixBitsSixTrits_optimal h).2
+  shorten (bits6Trits6_optimal h).2
 
-theorem eightBitsSixTrits_optimal (h : NoCompletion 8 6 8 11 10) :
+theorem bits8Trits6_optimal (h : NoCompletion 8 6 8 11 10) :
     Optimal 8 6 8 20 :=
-  ⟨eightBitsSixTrits_exists, h.upper (by decide)⟩
+  ⟨bits8Trits6_exists, h.upper (by decide)⟩
 
-theorem eightBitsSixTrits_distanceSeven_upper (h : NoCompletion 6 6 7 10 8) :
+theorem bits8Trits6_distance7_upper (h : NoCompletion 6 6 7 10 8) :
     ∀ m, HasCode 8 6 7 m → m ≤ 72 :=
-  shorten (sevenBitsSixTrits_upper h)
+  shorten (bits7Trits6_upper h)
 
-theorem tenBitsThreeTrits_optimal (h : NoCompletion 10 3 7 9 8) :
+theorem bits10Trits3_optimal (h : NoCompletion 10 3 7 9 8) :
     Optimal 10 3 7 16 :=
-  ⟨tenBitsThreeTrits_exists, h.upper (by decide)⟩
+  ⟨bits10Trits3_exists, h.upper (by decide)⟩
 
-theorem twelveBitsTwoTrits_optimal (h : NoCompletion 12 2 7 11 10) :
+theorem bits12Trits2_optimal (h : NoCompletion 12 2 7 11 10) :
     Optimal 12 2 7 20 :=
-  ⟨twelveBitsTwoTrits_exists, h.upper (by decide)⟩
+  ⟨bits12Trits2_exists, h.upper (by decide)⟩
 
-theorem thirteenBitsOneTrit_optimal (h : NoCompletion 13 1 7 9 8) :
+theorem bits13Trit1_optimal (h : NoCompletion 13 1 7 9 8) :
     Optimal 13 1 7 16 :=
-  ⟨thirteenBitsOneTrit_exists, h.upper (by decide)⟩
+  ⟨bits13Trit1_exists, h.upper (by decide)⟩
 
 end TruthMines.MixedHammingCodes.BinarySections

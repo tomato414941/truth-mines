@@ -38,7 +38,7 @@ private theorem shared {p : ℕ} (hp : p.Prime) {a b c : ℤ}
     vp p a=vp p b ∧
     base p + weight p + 8*vp p a ≤ cost p + 3*vp p (a+b) ∧
     (¬Supported a b → base p + 9*vp p a ≤ cost p + 3*vp p (a+b)) := by
-  obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn hno ha hb hc
+  obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn hno ha hb hc
   have strict (none : ¬Supported a b) : 3*vp p a ≤ vp p (a+b) :=
     le_of_not_gt (fun h => none ⟨p,hp,by omega,eq,H,h⟩)
   by_cases two : p=2
@@ -81,7 +81,7 @@ private theorem divisor {a b c : ℤ} (hn : NonRadoThree a b c)
   have qp := hq.pos
   have rp := hr.pos
   have d30 : 30 ∣ (a.natAbs*b.natAbs*c.natAbs)*((a+b).natAbs*(a+c).natAbs*(b+c).natAbs*(a+b+c).natAbs) :=
-    (show 30 ∣ primorial 79 by decide).trans (QuadraticAbc.primorial_seventy_nine_dvd hno)
+    (show 30 ∣ primorial 79 by decide).trans (QuadraticAbc.primorial_79_dvd hno)
   have old := SubsetSumRadical.terminal_divisor_budget hn hg hno (show Squarefree 30 from (show primorial 5=30 by decide) ▸ squarefree_primorial 5) d30
   apply (Nat.factorization_le_iff_dvd (by positivity) (by positivity)).mp
   intro p
@@ -158,7 +158,7 @@ private theorem ordered {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     (lt_min (Nat.gcd_pos_of_pos_left _ A) (Nat.gcd_pos_of_pos_left _ B))
   have large : 272*172^4*(3^11*5^5)^4 < 2*primorial 97*2940^3 := by decide
   have hd := SubsetSumRadical.terminal_divisor_budget hn (by simpa using hg) hno
-    (squarefree_primorial 97) (SharedCancellationHeight.primorial_ninety_seven_dvd hno)
+    (squarefree_primorial 97) (SharedCancellationHeight.primorial_97_dvd hno)
   simp only [Int.natAbs_neg,←sub_eq_add_neg] at hd
   change 2*primorial 97*Z^4 ∣ K*S^3 at hd
   have main := Nat.le_of_dvd (Nat.mul_pos kpos (pow_pos spos 3)) hd
@@ -241,7 +241,7 @@ end StrictSharedPairs
 
 /-- Eleven colours suffice if any single pair gcd of the primitive coefficients
 is fourth-power-free. The other pair gcds have unrestricted prime exponents. -/
-theorem minColours_le_eleven_of_one_fourth_power_free_pair (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_one_fourth_power_free_pair (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : let g := ((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs
          let b := fun i => a i / (g:ℤ)
          let free := fun (x y : ℤ) => ∀ p : ℕ, p.Prime → ¬p^4 ∣ x.natAbs.gcd y.natAbs

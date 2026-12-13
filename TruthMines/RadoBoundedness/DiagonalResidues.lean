@@ -212,7 +212,7 @@ theorem difference_gcd_dvd_six_of_not_avoids_eight {a b c : ℤ}
 
 /-- Every primitive eleven-colour obstruction satisfies the difference gcd
 condition. -/
-theorem difference_gcd_dvd_six_of_not_avoids_eleven {a b c : ℤ}
+theorem difference_gcd_dvd_six_of_not_avoids_11 {a b c : ℤ}
     (hg : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hno : ¬ AvoidsThree a b c 11) :
     Nat.gcd (a-b).natAbs (a-c).natAbs ∣ 6 :=

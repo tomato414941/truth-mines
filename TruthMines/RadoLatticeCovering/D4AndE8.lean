@@ -48,15 +48,15 @@ open TruthMines.RadoBallCovering
 
 /-! ## Exact unit-ball volumes in dimensions 3, 4, 7, 8 -/
 
-theorem unitBallVol_three : unitBallVol 3 = 4 / 3 * Real.pi := by
+theorem unitBallVol_3 : unitBallVol 3 = 4 / 3 * Real.pi := by
   unfold unitBallVol
   rw [volume_closedBall_three_one, ENNReal.toReal_ofReal (by positivity)]
 
-theorem unitBallVol_four : unitBallVol 4 = Real.pi ^ 2 / 2 := by
+theorem unitBallVol_4 : unitBallVol 4 = Real.pi ^ 2 / 2 := by
   unfold unitBallVol
   rw [volume_closedBall_four_one, ENNReal.toReal_ofReal (by positivity)]
 
-theorem unitBallVol_seven : unitBallVol 7 = 16 / 105 * Real.pi ^ 3 := by
+theorem unitBallVol_7 : unitBallVol 7 = 16 / 105 * Real.pi ^ 3 := by
   unfold unitBallVol
   have hvol := InnerProductSpace.volume_closedBall_of_dim_odd (E := EuclideanSpace ℝ (Fin 7))
     (k := 3) (by simp) 0 1
@@ -70,7 +70,7 @@ theorem unitBallVol_seven : unitBallVol 7 = 16 / 105 * Real.pi ^ 3 := by
   rw [ENNReal.toReal_ofReal (by positivity)]
   ring
 
-theorem unitBallVol_eight : unitBallVol 8 = Real.pi ^ 4 / 24 := by
+theorem unitBallVol_8 : unitBallVol 8 = Real.pi ^ 4 / 24 := by
   unfold unitBallVol
   have hvol := InnerProductSpace.volume_closedBall_of_dim_even (E := EuclideanSpace ℝ (Fin 8))
     (k := 4) (by simp) 0 1
@@ -524,12 +524,12 @@ theorem unitBallCoveringRatio_4_413_10000 : UnitBallCoveringRatio 4 (413 / 10000
     (fun z hz hle => d4_close_step_mem_kissing24 hs3 hz hle)
     (fun u hu => norm_d4Equiv_kissing24 (39 / 10) hs0 hu)
   refine unitBallCoveringRatio_mono ?_ hcov
-  rw [card_d4Kissing24, abs_det_d4Equiv (39 / 10) hs0, unitBallVol_four]
+  rw [card_d4Kissing24, abs_det_d4Equiv (39 / 10) hs0, unitBallVol_4]
   -- Bound `closedShellPenalty 3 (39 / 10)` using explicit rational sqrt bounds and `π > 3.1415`.
   have hpi_lo : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
   have hpi_pos : 0 < Real.pi := Real.pi_pos
   have hvol_ratio : unitBallVol 3 / unitBallVol 4 = 8 / (3 * Real.pi) := by
-    rw [unitBallVol_three, unitBallVol_four]
+    rw [unitBallVol_3, unitBallVol_4]
     field_simp [hpi_pos.ne']
     ring
   have hslope : capSlope (39 / 10 : ℝ) = 100 / 117 := by unfold capSlope; norm_num
@@ -1109,11 +1109,11 @@ theorem unitBallCoveringRatio_8_126_100000 : UnitBallCoveringRatio 8 (126 / 1000
     (fun z hz hle => e8_close_step_mem_kissing240 hs3 hz hle)
     (fun u hu => norm_e8Equiv_kissing240 (27 / 7) hs0 hu)
   refine unitBallCoveringRatio_mono ?_ hcov
-  rw [card_e8Kissing240, abs_det_e8Equiv (27 / 7) hs0, unitBallVol_eight]
+  rw [card_e8Kissing240, abs_det_e8Equiv (27 / 7) hs0, unitBallVol_8]
   have hpi_lo : (3.1415 : ℝ) < Real.pi := Real.pi_gt_d4
   have hpi_pos : 0 < Real.pi := Real.pi_pos
   have hvol_ratio : unitBallVol 7 / unitBallVol 8 = 128 / (35 * Real.pi) := by
-    rw [unitBallVol_seven, unitBallVol_eight]
+    rw [unitBallVol_7, unitBallVol_8]
     field_simp [hpi_pos.ne']
     ring
   have hslope : capSlope (27 / 7 : ℝ) = 49 / 54 := by unfold capSlope; norm_num

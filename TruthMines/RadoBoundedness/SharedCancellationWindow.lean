@@ -22,7 +22,7 @@ private theorem shared_gain {p : ℕ} (hp : p.Prime) {a b c : ℤ}
     (hn : NonRadoThree a b c) (hno : ¬AvoidsThree a b c 11) (sep : ¬InNarrowBand p a b)
     (ha : vp p a≠0) (hb : vp p b≠0) (hc : vp p c=0) :
     vp p a=vp p b ∧ 229*vp p a + 8 + (if p=2 then 48 else 0) ≤ 84*vp p (a+b) := by
-  obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn hno ha hb hc
+  obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn hno ha hb hc
   refine ⟨eq,?_⟩
   have hi : 30*vp p a < 11*vp p (a+b) :=
     lt_of_not_ge (fun le => sep ⟨Nat.pos_of_ne_zero ha,eq,H,le⟩)

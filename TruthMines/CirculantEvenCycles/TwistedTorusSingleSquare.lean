@@ -6,7 +6,7 @@ import TruthMines.CirculantEvenCycles.PathColoring
 This module proves that every twisted torus `twistedTorusGraph L d s` of odd width `L ≥ 3`,
 odd depth `d ≥ 3`, and twist `s < L` admits a local 3-ecd colouring whose third colour class
 is supported on the single `1 × 1` square `{(0, 0), (1, 0), (0, 1), (1, 1)}` (vertex support
-of cardinality at most `4`). Transporting across `circulantFourEquivTwistedTorus` establishes
+of cardinality at most `4`). Transporting across `circulant4EquivTwistedTorus` establishes
 the sharp universal support-`4` bound for every connected simple non-invertible 4-regular
 circulant graph `C_n(a, b)` of odd order `n ≥ 7`.
 -/
@@ -19,11 +19,11 @@ open SimpleGraph
 
 /-! ### Step-bijection criterion on twisted tori with third-class support tracking -/
 
-theorem exists_isKEcdColoring_three_twistedTorus_with_support
+theorem exists_isKEcdColoring_3_twistedTorus_with_support
     {L d s : ℕ} [NeZero L] [NeZero d]
     (hL : 3 ≤ L) (hd : 3 ≤ d) (_hs : s < L)
     (fH fV : Fin L × Fin d → Fin 6)
-    (hvalid : ∀ p, ValidFourTuple
+    (hvalid : ∀ p, Valid4Tuple
       (fH ((horizStep L d).symm p)) (fH p)
       (fV ((vertStep L d s).symm p)) (fV p)) :
     ∃ F : Sym2 (Fin L × Fin d) → Fin 6,
@@ -79,10 +79,10 @@ theorem exists_isKEcdColoring_three_twistedTorus_with_support
     · exact (hdist p).1 ((congrArg (horizStep L d) h).trans (Equiv.apply_symm_apply _ _))
     · exact (hdist p).2.1 h.symm
     · exact (hdist p).2.1 ((congrArg (vertStep L d s) h).trans (Equiv.apply_symm_apply _ _))
-  exact exists_isKEcdColoring_three_of_stepBijs (horizStep L d) (vertStep L d s)
+  exact exists_isKEcdColoring_3_of_stepBijs (horizStep L d) (vertStep L d s)
     hadj hdist fH fV hvalid
 
-theorem exists_threeEcdColoring_support_le_of_iso {V W : Type*} [Fintype V] [Fintype W]
+theorem exists_3EcdColoring_support_le_of_iso {V W : Type*} [Fintype V] [Fintype W]
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) {B : ℕ}
     (h : ∃ F : Sym2 V → Fin 6, IsKEcdColoring G 3 F ∧
       (classSupport G F (⟨2, by omega⟩ : Fin 3)).card ≤ B) :
@@ -191,10 +191,10 @@ def twistedTorusNegTwistIso {L d s : ℕ} [NeZero L] [NeZero d]
 
 /-! ### Local concrete 4-tuple and unit-square support helpers -/
 
-private lemma validFourTuple_decide {c₁ c₂ c₃ c₄ : Fin 6} (a₁ a₂ a₃ a₄ : Fin 6)
+private lemma valid4Tuple_decide {c₁ c₂ c₃ c₄ : Fin 6} (a₁ a₂ a₃ a₄ : Fin 6)
     (h₁ : c₁ = a₁) (h₂ : c₂ = a₂) (h₃ : c₃ = a₃) (h₄ : c₄ = a₄)
-    (hv : ValidFourTuple a₁ a₂ a₃ a₄ := by unfold ValidFourTuple; decide) :
-    ValidFourTuple c₁ c₂ c₃ c₄ := by
+    (hv : Valid4Tuple a₁ a₂ a₃ a₄ := by unfold Valid4Tuple; decide) :
+    Valid4Tuple c₁ c₂ c₃ c₄ := by
   rwa [h₁, h₂, h₃, h₄]
 
 private lemma torusSubOneMod {L x : ℕ} (hL : 2 ≤ L) (hx : x < L) :
@@ -204,7 +204,7 @@ private lemma torusSubOneMod {L x : ℕ} (hL : 2 ≤ L) (hx : x < L) :
   · rw [show x + (L - 1) = (x - 1) + L by omega, Nat.add_mod_right,
       Nat.mod_eq_of_lt (by omega)]
 
-private lemma torusUnitSquare_support_card_le_four {L d s : ℕ} [NeZero L] [NeZero d]
+private lemma torusUnitSquare_support_card_le_4 {L d s : ℕ} [NeZero L] [NeZero d]
     (hL : 3 ≤ L) (hd : 3 ≤ d)
     (fH fV : Fin L × Fin d → Fin 6)
     (F : Sym2 (Fin L × Fin d) → Fin 6)
@@ -262,34 +262,34 @@ private lemma torusUnitSquare_support_card_le_four {L d s : ℕ} [NeZero L] [NeZ
 
 /-! ### Construction A: Unit twist `s = 1` for arbitrary odd `L ≥ 3` and odd `d ≥ 3` -/
 
-private def torusRowZeroFH (x : ℕ) : Fin 6 :=
+private def torusRow0FH (x : ℕ) : Fin 6 :=
   if x = 0 then 4 else if x % 2 = 1 then 0 else 2
 
-private def torusRowZeroFV (x : ℕ) : Fin 6 :=
+private def torusRow0FV (x : ℕ) : Fin 6 :=
   if x = 0 ∨ x = 1 then 5 else 1
 
 private def torusUnitTwistFH {L d : ℕ} (p : Fin L × Fin d) : Fin 6 :=
-  if p.2.val = 0 then torusRowZeroFH p.1.val
+  if p.2.val = 0 then torusRow0FH p.1.val
   else if p.2.val = 1 then
     if p.1.val = 0 then 4 else if p.1.val % 2 = 1 then 3 else 2
   else
     if p.1.val = 0 then 0 else if p.1.val % 2 = 1 then 1 else 2
 
 private def torusUnitTwistFV {L d : ℕ} (p : Fin L × Fin d) : Fin 6 :=
-  if p.2.val = 0 then torusRowZeroFV p.1.val
+  if p.2.val = 0 then torusRow0FV p.1.val
   else if p.2.val % 2 = 1 then
     if p.1.val = 0 then 3 else if p.1.val = 1 then 2 else 0
   else
     if p.1.val = 0 then 1 else 3
 
-theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_unitTwist_has3Ecd_support_le_4 {L d : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 3 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d) :
     ∃ F : Sym2 (Fin L × Fin d) → Fin 6,
       IsKEcdColoring (twistedTorusGraph L d 1) 3 F ∧
       (classSupport (twistedTorusGraph L d 1) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   rcases hoddL with ⟨kL, hkL⟩
   rcases hoddD with ⟨kD, hkD⟩
-  have hvalid : ∀ p : Fin L × Fin d, ValidFourTuple
+  have hvalid : ∀ p : Fin L × Fin d, Valid4Tuple
       (torusUnitTwistFH ((horizStep L d).symm p)) (torusUnitTwistFH p)
       (torusUnitTwistFV ((vertStep L d 1).symm p)) (torusUnitTwistFV p) := by
     rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
@@ -298,79 +298,79 @@ theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L
     · subst hy0
       by_cases hx0 : x = 0
       · subst hx0
-        refine validFourTuple_decide 2 4 3 5 ?_ ?_ ?_ ?_
-        · simp [torusUnitTwistFH, torusRowZeroFH, horizStep_symm_apply,
+        refine valid4Tuple_decide 2 4 3 5 ?_ ?_ ?_ ?_
+        · simp [torusUnitTwistFH, torusRow0FH, horizStep_symm_apply,
             Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
             show (L - 1) % 2 = 0 by omega]
-        · simp [torusUnitTwistFH, torusRowZeroFH]
+        · simp [torusUnitTwistFH, torusRow0FH]
         · simp [torusUnitTwistFV, vertStep_symm_apply, h1mod,
             Nat.mod_eq_of_lt (by omega : L - 1 < L),
             show d - 1 ≠ 0 by omega, show (d - 1) % 2 = 0 by omega, show L - 1 ≠ 0 by omega]
-        · simp [torusUnitTwistFV, torusRowZeroFV]
+        · simp [torusUnitTwistFV, torusRow0FV]
       · by_cases hx1 : x = 1
         · subst hx1
-          refine validFourTuple_decide 4 0 1 5 ?_ ?_ ?_ ?_
-          · simp [torusUnitTwistFH, torusRowZeroFH, horizStep_symm_apply,
+          refine valid4Tuple_decide 4 0 1 5 ?_ ?_ ?_ ?_
+          · simp [torusUnitTwistFH, torusRow0FH, horizStep_symm_apply,
               show 1 + (L - 1) = L by omega]
-          · simp [torusUnitTwistFH, torusRowZeroFH]
+          · simp [torusUnitTwistFH, torusRow0FH]
           · simp [torusUnitTwistFV, vertStep_symm_apply, h1mod,
               show 1 + (L - 1) = L by omega, show d - 1 ≠ 0 by omega,
               show (d - 1) % 2 = 0 by omega]
-          · simp [torusUnitTwistFV, torusRowZeroFV]
+          · simp [torusUnitTwistFV, torusRow0FV]
         · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-          · refine validFourTuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
-            · simp [torusUnitTwistFH, torusRowZeroFH, horizStep_symm_apply,
+          · refine valid4Tuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
+            · simp [torusUnitTwistFH, torusRow0FH, horizStep_symm_apply,
                 torusSubOneMod (by omega) hx, hx0, show x - 1 ≠ 0 by omega,
                 show (x - 1) % 2 = 1 by omega]
-            · simp [torusUnitTwistFH, torusRowZeroFH, hx0, hxev]
+            · simp [torusUnitTwistFH, torusRow0FH, hx0, hxev]
             · simp [torusUnitTwistFV, vertStep_symm_apply, h1mod,
                 torusSubOneMod (by omega) hx, hx0, show d - 1 ≠ 0 by omega,
                 show (d - 1) % 2 = 0 by omega, show x - 1 ≠ 0 by omega]
-            · simp [torusUnitTwistFV, torusRowZeroFV, hx0, hx1]
-          · refine validFourTuple_decide 2 0 3 1 ?_ ?_ ?_ ?_
-            · simp [torusUnitTwistFH, torusRowZeroFH, horizStep_symm_apply,
+            · simp [torusUnitTwistFV, torusRow0FV, hx0, hx1]
+          · refine valid4Tuple_decide 2 0 3 1 ?_ ?_ ?_ ?_
+            · simp [torusUnitTwistFH, torusRow0FH, horizStep_symm_apply,
                 torusSubOneMod (by omega) hx, hx0, show x - 1 ≠ 0 by omega,
                 show (x - 1) % 2 = 0 by omega]
-            · simp [torusUnitTwistFH, torusRowZeroFH, hx0, hxod]
+            · simp [torusUnitTwistFH, torusRow0FH, hx0, hxod]
             · simp [torusUnitTwistFV, vertStep_symm_apply, h1mod,
                 torusSubOneMod (by omega) hx, hx0, show d - 1 ≠ 0 by omega,
                 show (d - 1) % 2 = 0 by omega, show x - 1 ≠ 0 by omega]
-            · simp [torusUnitTwistFV, torusRowZeroFV, hx0, hx1]
+            · simp [torusUnitTwistFV, torusRow0FV, hx0, hx1]
     · by_cases hy1 : y = 1
       · subst hy1
         by_cases hx0 : x = 0
         · subst hx0
-          refine validFourTuple_decide 2 4 5 3 ?_ ?_ ?_ ?_
+          refine valid4Tuple_decide 2 4 5 3 ?_ ?_ ?_ ?_
           · simp [torusUnitTwistFH, horizStep_symm_apply,
               Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
               show (L - 1) % 2 = 0 by omega]
           · simp [torusUnitTwistFH]
-          · simp [torusUnitTwistFV, torusRowZeroFV, vertStep_symm_apply]
+          · simp [torusUnitTwistFV, torusRow0FV, vertStep_symm_apply]
           · simp [torusUnitTwistFV]
         · by_cases hx1 : x = 1
           · subst hx1
-            refine validFourTuple_decide 4 3 5 2 ?_ ?_ ?_ ?_
+            refine valid4Tuple_decide 4 3 5 2 ?_ ?_ ?_ ?_
             · simp [torusUnitTwistFH, horizStep_symm_apply, show 1 + (L - 1) = L by omega]
             · simp [torusUnitTwistFH]
-            · simp [torusUnitTwistFV, torusRowZeroFV, vertStep_symm_apply]
+            · simp [torusUnitTwistFV, torusRow0FV, vertStep_symm_apply]
             · simp [torusUnitTwistFV]
           · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-            · refine validFourTuple_decide 3 2 1 0 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 3 2 1 0 ?_ ?_ ?_ ?_
               · simp [torusUnitTwistFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hx0, show x - 1 ≠ 0 by omega, show (x - 1) % 2 = 1 by omega]
               · simp [torusUnitTwistFH, hx0, hxev]
-              · simp [torusUnitTwistFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+              · simp [torusUnitTwistFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
               · simp [torusUnitTwistFV, hx0, hx1]
-            · refine validFourTuple_decide 2 3 1 0 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 2 3 1 0 ?_ ?_ ?_ ?_
               · simp [torusUnitTwistFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hx0, show x - 1 ≠ 0 by omega, show (x - 1) % 2 = 0 by omega]
               · simp [torusUnitTwistFH, hx0, hxod]
-              · simp [torusUnitTwistFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+              · simp [torusUnitTwistFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
               · simp [torusUnitTwistFV, hx0, hx1]
       · rcases (by omega : y % 2 = 0 ∨ y % 2 = 1) with hyev | hyod
         · by_cases hx0 : x = 0
           · subst hx0
-            refine validFourTuple_decide 2 0 3 1 ?_ ?_ ?_ ?_
+            refine valid4Tuple_decide 2 0 3 1 ?_ ?_ ?_ ?_
             · simp [torusUnitTwistFH, horizStep_symm_apply, hy0, hy1,
                 Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
                 show (L - 1) % 2 = 0 by omega]
@@ -380,7 +380,7 @@ theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L
             · simp [torusUnitTwistFV, hy0, hyev]
           · by_cases hx1 : x = 1
             · subst hx1
-              refine validFourTuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
+              refine valid4Tuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
               · simp [torusUnitTwistFH, horizStep_symm_apply, hy0, hy1,
                   show 1 + (L - 1) = L by omega]
               · simp [torusUnitTwistFH, hy0, hy1]
@@ -388,14 +388,14 @@ theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L
                   show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega]
               · simp [torusUnitTwistFV, hy0, hyev]
             · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-              · refine validFourTuple_decide 1 2 0 3 ?_ ?_ ?_ ?_
+              · refine valid4Tuple_decide 1 2 0 3 ?_ ?_ ?_ ?_
                 · simp [torusUnitTwistFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                     hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show (x - 1) % 2 = 1 by omega]
                 · simp [torusUnitTwistFH, hy0, hy1, hx0, hxev]
                 · simp [torusUnitTwistFV, vertStep_symm_apply, show 0 < y by omega,
                     show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hx0, hx1]
                 · simp [torusUnitTwistFV, hy0, hyev, hx0]
-              · refine validFourTuple_decide 2 1 0 3 ?_ ?_ ?_ ?_
+              · refine valid4Tuple_decide 2 1 0 3 ?_ ?_ ?_ ?_
                 · simp [torusUnitTwistFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                     hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show (x - 1) % 2 = 0 by omega]
                 · simp [torusUnitTwistFH, hy0, hy1, hx0, hxod]
@@ -404,7 +404,7 @@ theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L
                 · simp [torusUnitTwistFV, hy0, hyev, hx0]
         · by_cases hx0 : x = 0
           · subst hx0
-            refine validFourTuple_decide 2 0 1 3 ?_ ?_ ?_ ?_
+            refine valid4Tuple_decide 2 0 1 3 ?_ ?_ ?_ ?_
             · simp [torusUnitTwistFH, horizStep_symm_apply, hy0, hy1,
                 Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
                 show (L - 1) % 2 = 0 by omega]
@@ -414,7 +414,7 @@ theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L
             · simp [torusUnitTwistFV, hy0, hyod]
           · by_cases hx1 : x = 1
             · subst hx1
-              refine validFourTuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
+              refine valid4Tuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
               · simp [torusUnitTwistFH, horizStep_symm_apply, hy0, hy1,
                   show 1 + (L - 1) = L by omega]
               · simp [torusUnitTwistFH, hy0, hy1]
@@ -422,35 +422,35 @@ theorem twistedTorus_unitTwist_hasThreeEcd_support_le_four {L d : ℕ} [NeZero L
                   show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega]
               · simp [torusUnitTwistFV, hy0, hyod]
             · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-              · refine validFourTuple_decide 1 2 3 0 ?_ ?_ ?_ ?_
+              · refine valid4Tuple_decide 1 2 3 0 ?_ ?_ ?_ ?_
                 · simp [torusUnitTwistFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                     hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show (x - 1) % 2 = 1 by omega]
                 · simp [torusUnitTwistFH, hy0, hy1, hx0, hxev]
                 · simp [torusUnitTwistFV, vertStep_symm_apply, show 0 < y by omega,
                     show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hx0]
                 · simp [torusUnitTwistFV, hy0, hyod, hx0, hx1]
-              · refine validFourTuple_decide 2 1 3 0 ?_ ?_ ?_ ?_
+              · refine valid4Tuple_decide 2 1 3 0 ?_ ?_ ?_ ?_
                 · simp [torusUnitTwistFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                     hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show (x - 1) % 2 = 0 by omega]
                 · simp [torusUnitTwistFH, hy0, hy1, hx0, hxod]
                 · simp [torusUnitTwistFV, vertStep_symm_apply, show 0 < y by omega,
                     show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hx0]
                 · simp [torusUnitTwistFV, hy0, hyod, hx0, hx1]
-  rcases exists_isKEcdColoring_three_twistedTorus_with_support hL hd (by omega)
+  rcases exists_isKEcdColoring_3_twistedTorus_with_support hL hd (by omega)
       torusUnitTwistFH torusUnitTwistFV hvalid with ⟨F, hcol, hsupp⟩
-  refine ⟨F, hcol, torusUnitSquare_support_card_le_four hL hd
+  refine ⟨F, hcol, torusUnitSquare_support_card_le_4 hL hd
     torusUnitTwistFH torusUnitTwistFV F hsupp ?_ ?_⟩
   · rintro ⟨⟨x, _⟩, ⟨y, _⟩⟩ hge
-    unfold torusUnitTwistFH torusRowZeroFH at hge
+    unfold torusUnitTwistFH torusRow0FH at hge
     split_ifs at hge <;> simp_all
   · rintro ⟨⟨x, _⟩, ⟨y, _⟩⟩ hge
-    unfold torusUnitTwistFV torusRowZeroFV at hge
+    unfold torusUnitTwistFV torusRow0FV at hge
     split_ifs at hge <;> simp_all
 
 /-! ### Construction B: Odd defect `z = 1` (`s = 0`) or `z = L + 1 - s` (odd `3 ≤ s < L`) -/
 
 private def torusOddDefectFH {L d : ℕ} (z : ℕ) (p : Fin L × Fin d) : Fin 6 :=
-  if p.2.val = 0 then torusRowZeroFH p.1.val
+  if p.2.val = 0 then torusRow0FH p.1.val
   else if p.2.val = 1 then
     if p.1.val = 0 then 4
     else if p.1.val < z then (if p.1.val % 2 = 1 then 3 else 0)
@@ -463,7 +463,7 @@ private def torusOddDefectFH {L d : ℕ} (z : ℕ) (p : Fin L × Fin d) : Fin 6 
     else if p.1.val % 2 = 1 then 0 else 1
 
 private def torusOddDefectFV {L d : ℕ} (z : ℕ) (p : Fin L × Fin d) : Fin 6 :=
-  if p.2.val = 0 then torusRowZeroFV p.1.val
+  if p.2.val = 0 then torusRow0FV p.1.val
   else if p.2.val % 2 = 1 then
     if p.1.val < z then 2
     else if p.1.val = z then 3
@@ -491,13 +491,13 @@ private lemma torusWrapDefectEq_iff {L s x : ℕ}
       rw [show 1 + (L - s) = L + 1 - s by omega]
       exact Nat.mod_eq_of_lt (by omega)
 
-private lemma torusOddDefect_valid_rowZero {L d s z x : ℕ} [NeZero L] [NeZero d]
+private lemma torusOddDefect_valid_row0 {L d s z x : ℕ} [NeZero L] [NeZero d]
     (hL : 3 ≤ L) (hLeven : (L - 1) % 2 = 0)
     (hd : 3 ≤ d) (hdeven : (d - 1) % 2 = 0)
     (hx : x < L) (hy : 0 < d)
     (hwrap : (x + (L - s % L)) % L = z ↔ x = 1) :
     let p : Fin L × Fin d := (⟨x, hx⟩, ⟨0, hy⟩)
-    ValidFourTuple
+    Valid4Tuple
       (torusOddDefectFH z ((horizStep L d).symm p)) (torusOddDefectFH z p)
       (torusOddDefectFV z ((vertStep L d s).symm p)) (torusOddDefectFV z p) := by
   intro p
@@ -505,111 +505,111 @@ private lemma torusOddDefect_valid_rowZero {L d s z x : ℕ} [NeZero L] [NeZero 
   · subst hx0
     have hnw : (L - s % L) % L ≠ z := by
       intro h; have hw := hwrap.mp (by simpa only [zero_add] using h); omega
-    refine validFourTuple_decide 2 4 3 5 ?_ ?_ ?_ ?_
-    · simp [p, torusOddDefectFH, torusRowZeroFH, horizStep_symm_apply,
+    refine valid4Tuple_decide 2 4 3 5 ?_ ?_ ?_ ?_
+    · simp [p, torusOddDefectFH, torusRow0FH, horizStep_symm_apply,
         Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega, hLeven]
-    · simp [p, torusOddDefectFH, torusRowZeroFH]
+    · simp [p, torusOddDefectFH, torusRow0FH]
     · simp [p, torusOddDefectFV, vertStep_symm_apply, show d - 1 ≠ 0 by omega, hdeven, hnw]
-    · simp [p, torusOddDefectFV, torusRowZeroFV]
+    · simp [p, torusOddDefectFV, torusRow0FV]
   · by_cases hx1 : x = 1
     · subst hx1
       have hw : (1 + (L - s % L)) % L = z := hwrap.mpr rfl
-      refine validFourTuple_decide 4 0 1 5 ?_ ?_ ?_ ?_
-      · simp [p, torusOddDefectFH, torusRowZeroFH, horizStep_symm_apply,
+      refine valid4Tuple_decide 4 0 1 5 ?_ ?_ ?_ ?_
+      · simp [p, torusOddDefectFH, torusRow0FH, horizStep_symm_apply,
           show 1 + (L - 1) = L by omega]
-      · simp [p, torusOddDefectFH, torusRowZeroFH]
+      · simp [p, torusOddDefectFH, torusRow0FH]
       · simp [p, torusOddDefectFV, vertStep_symm_apply, show d - 1 ≠ 0 by omega, hdeven, hw]
-      · simp [p, torusOddDefectFV, torusRowZeroFV]
+      · simp [p, torusOddDefectFV, torusRow0FV]
     · have hnw : (x + (L - s % L)) % L ≠ z := fun h => hx1 (hwrap.mp h)
       rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-      · refine validFourTuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
-        · simp [p, torusOddDefectFH, torusRowZeroFH, horizStep_symm_apply,
+      · refine valid4Tuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
+        · simp [p, torusOddDefectFH, torusRow0FH, horizStep_symm_apply,
             torusSubOneMod (by omega) hx, hx0, show x - 1 ≠ 0 by omega,
             show (x - 1) % 2 = 1 by omega]
-        · simp [p, torusOddDefectFH, torusRowZeroFH, hx0, hxev]
+        · simp [p, torusOddDefectFH, torusRow0FH, hx0, hxev]
         · simp [p, torusOddDefectFV, vertStep_symm_apply, show d - 1 ≠ 0 by omega, hdeven, hnw]
-        · simp [p, torusOddDefectFV, torusRowZeroFV, hx0, hx1]
-      · refine validFourTuple_decide 2 0 3 1 ?_ ?_ ?_ ?_
-        · simp [p, torusOddDefectFH, torusRowZeroFH, horizStep_symm_apply,
+        · simp [p, torusOddDefectFV, torusRow0FV, hx0, hx1]
+      · refine valid4Tuple_decide 2 0 3 1 ?_ ?_ ?_ ?_
+        · simp [p, torusOddDefectFH, torusRow0FH, horizStep_symm_apply,
             torusSubOneMod (by omega) hx, hx0, show x - 1 ≠ 0 by omega,
             show (x - 1) % 2 = 0 by omega]
-        · simp [p, torusOddDefectFH, torusRowZeroFH, hx0, hxod]
+        · simp [p, torusOddDefectFH, torusRow0FH, hx0, hxod]
         · simp [p, torusOddDefectFV, vertStep_symm_apply, show d - 1 ≠ 0 by omega, hdeven, hnw]
-        · simp [p, torusOddDefectFV, torusRowZeroFV, hx0, hx1]
+        · simp [p, torusOddDefectFV, torusRow0FV, hx0, hx1]
 
-private lemma torusOddDefect_valid_rowOne {L d s z x : ℕ} [NeZero L] [NeZero d]
+private lemma torusOddDefect_valid_row1 {L d s z x : ℕ} [NeZero L] [NeZero d]
     (hL : 3 ≤ L) (hLeven : (L - 1) % 2 = 0)
     (hz1 : 1 ≤ z) (hzL : z ≤ L - 2) (hzod : z % 2 = 1)
     (hx : x < L) (hy : 1 < d) :
     let p : Fin L × Fin d := (⟨x, hx⟩, ⟨1, hy⟩)
-    ValidFourTuple
+    Valid4Tuple
       (torusOddDefectFH z ((horizStep L d).symm p)) (torusOddDefectFH z p)
       (torusOddDefectFV z ((vertStep L d s).symm p)) (torusOddDefectFV z p) := by
   intro p
   by_cases hx0 : x = 0
   · subst hx0
-    refine validFourTuple_decide 3 4 5 2 ?_ ?_ ?_ ?_
+    refine valid4Tuple_decide 3 4 5 2 ?_ ?_ ?_ ?_
     · simp [p, torusOddDefectFH, horizStep_symm_apply,
         Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
         show ¬ (L - 1 < z) by omega, show L - 1 ≠ z by omega, hLeven]
     · simp [p, torusOddDefectFH]
-    · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply]
+    · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply]
     · simp [p, torusOddDefectFV, show 0 < z by omega]
   · by_cases hx1 : x = 1
     · subst hx1
       by_cases hzeq1 : z = 1
-      · refine validFourTuple_decide 4 2 5 3 ?_ ?_ ?_ ?_
+      · refine valid4Tuple_decide 4 2 5 3 ?_ ?_ ?_ ?_
         · simp [p, torusOddDefectFH, horizStep_symm_apply, show 1 + (L - 1) = L by omega]
         · simp [p, torusOddDefectFH, hzeq1]
-        · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply]
+        · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply]
         · simp [p, torusOddDefectFV, hzeq1]
-      · refine validFourTuple_decide 4 3 5 2 ?_ ?_ ?_ ?_
+      · refine valid4Tuple_decide 4 3 5 2 ?_ ?_ ?_ ?_
         · simp [p, torusOddDefectFH, horizStep_symm_apply, show 1 + (L - 1) = L by omega]
         · simp [p, torusOddDefectFH, show 1 < z by omega]
-        · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply]
+        · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply]
         · simp [p, torusOddDefectFV, show 1 < z by omega]
     · by_cases hxz_lt : x < z
       · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-        · refine validFourTuple_decide 3 0 1 2 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 3 0 1 2 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega, show (x - 1) % 2 = 1 by omega]
           · simp [p, torusOddDefectFH, hx0, hxz_lt, hxev]
-          · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+          · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
           · simp [p, torusOddDefectFV, hxz_lt]
-        · refine validFourTuple_decide 0 3 1 2 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 0 3 1 2 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega, show (x - 1) % 2 = 0 by omega]
           · simp [p, torusOddDefectFH, hx0, hxz_lt, hxod]
-          · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+          · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
           · simp [p, torusOddDefectFV, hxz_lt]
       · by_cases hxz_eq : x = z
-        · refine validFourTuple_decide 0 2 1 3 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 0 2 1 3 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega, show (x - 1) % 2 = 0 by omega]
           · simp [p, torusOddDefectFH, hxz_eq, show z ≠ 0 by omega]
-          · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+          · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
           · simp [p, torusOddDefectFV, hxz_eq]
         · by_cases hxz1 : x = z + 1
-          · refine validFourTuple_decide 2 3 1 0 ?_ ?_ ?_ ?_
+          · refine valid4Tuple_decide 2 3 1 0 ?_ ?_ ?_ ?_
             · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                 hx0, show x - 1 = z by omega, show z ≠ 0 by omega]
             · simp [p, torusOddDefectFH, hx0, hxz_lt, hxz_eq, show x % 2 = 0 by omega]
-            · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+            · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
             · simp [p, torusOddDefectFV, hxz1]
           · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-            · refine validFourTuple_decide 0 3 1 2 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 0 3 1 2 ?_ ?_ ?_ ?_
               · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hx0, show x - 1 ≠ 0 by omega, show ¬ (x - 1 < z) by omega,
                   show x - 1 ≠ z by omega, show (x - 1) % 2 = 1 by omega]
               · simp [p, torusOddDefectFH, hx0, hxz_lt, hxz_eq, hxev]
-              · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+              · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
               · simp [p, torusOddDefectFV, hxz_lt, hxz_eq, hxz1]
-            · refine validFourTuple_decide 3 0 1 2 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 3 0 1 2 ?_ ?_ ?_ ?_
               · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hx0, show x - 1 ≠ 0 by omega, show ¬ (x - 1 < z) by omega,
                   show x - 1 ≠ z by omega, show (x - 1) % 2 = 0 by omega]
               · simp [p, torusOddDefectFH, hx0, hxz_lt, hxz_eq, hxod]
-              · simp [p, torusOddDefectFV, torusRowZeroFV, vertStep_symm_apply, hx0, hx1]
+              · simp [p, torusOddDefectFV, torusRow0FV, vertStep_symm_apply, hx0, hx1]
               · simp [p, torusOddDefectFV, hxz_lt, hxz_eq, hxz1]
 
 private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZero d]
@@ -617,7 +617,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
     (hz1 : 1 ≤ z) (hzL : z ≤ L - 2) (hzod : z % 2 = 1)
     (hx : x < L) (hy : y < d) (hy2 : 2 ≤ y) (hyev : y % 2 = 0) :
     let p : Fin L × Fin d := (⟨x, hx⟩, ⟨y, hy⟩)
-    ValidFourTuple
+    Valid4Tuple
       (torusOddDefectFH z ((horizStep L d).symm p)) (torusOddDefectFH z p)
       (torusOddDefectFV z ((vertStep L d s).symm p)) (torusOddDefectFV z p) := by
   intro p
@@ -625,7 +625,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
   have hy1 : y ≠ 1 := by omega
   by_cases hx0 : x = 0
   · subst hx0
-    refine validFourTuple_decide 1 0 2 3 ?_ ?_ ?_ ?_
+    refine valid4Tuple_decide 1 0 2 3 ?_ ?_ ?_ ?_
     · simp [p, torusOddDefectFH, horizStep_symm_apply, hy0, hy1,
         Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
         show ¬ (L - 1 < z) by omega, show L - 1 ≠ z by omega, hLeven]
@@ -636,14 +636,14 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
   · by_cases hx1 : x = 1
     · subst hx1
       by_cases hzeq1 : z = 1
-      · refine validFourTuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
+      · refine valid4Tuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
         · simp [p, torusOddDefectFH, horizStep_symm_apply, hy0, hy1,
             show 1 + (L - 1) = L by omega]
         · simp [p, torusOddDefectFH, hy0, hy1, hzeq1]
         · simp [p, torusOddDefectFV, vertStep_symm_apply, show 0 < y by omega,
             show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hzeq1]
         · simp [p, torusOddDefectFV, hy0, hyev, hzeq1]
-      · refine validFourTuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
+      · refine valid4Tuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
         · simp [p, torusOddDefectFH, horizStep_symm_apply, hy0, hy1,
             show 1 + (L - 1) = L by omega]
         · simp [p, torusOddDefectFH, hy0, hy1, show 1 < z by omega]
@@ -652,7 +652,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
         · simp [p, torusOddDefectFV, hy0, hyev, show 1 ≠ z by omega]
     · by_cases hxz_lt : x < z
       · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-        · refine validFourTuple_decide 1 0 2 3 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 1 0 2 3 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega,
               show (x - 1) % 2 = 1 by omega]
@@ -660,7 +660,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
           · simp [p, torusOddDefectFV, vertStep_symm_apply, show 0 < y by omega,
               show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hxz_lt]
           · simp [p, torusOddDefectFV, hy0, hyev, show x ≠ z by omega]
-        · refine validFourTuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega,
               show (x - 1) % 2 = 0 by omega]
@@ -669,7 +669,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
               show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hxz_lt]
           · simp [p, torusOddDefectFV, hy0, hyev, show x ≠ z by omega]
       · by_cases hxz_eq : x = z
-        · refine validFourTuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 0 2 3 1 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega,
               show (x - 1) % 2 = 0 by omega]
@@ -678,7 +678,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
               show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hxz_eq]
           · simp [p, torusOddDefectFV, hy0, hyev, hxz_eq]
         · by_cases hxz1 : x = z + 1
-          · refine validFourTuple_decide 2 1 0 3 ?_ ?_ ?_ ?_
+          · refine valid4Tuple_decide 2 1 0 3 ?_ ?_ ?_ ?_
             · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                 hy0, hy1, hx0, show x - 1 = z by omega, show z ≠ 0 by omega]
             · simp [p, torusOddDefectFH, hy0, hy1, hx0, hxz_lt, hxz_eq, show x % 2 = 0 by omega]
@@ -686,7 +686,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
                 show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hxz1]
             · simp [p, torusOddDefectFV, hy0, hyev, hxz_eq]
           · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-            · refine validFourTuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 0 1 2 3 ?_ ?_ ?_ ?_
               · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show ¬ (x - 1 < z) by omega,
                   show x - 1 ≠ z by omega, show (x - 1) % 2 = 1 by omega]
@@ -694,7 +694,7 @@ private lemma torusOddDefect_valid_evenRow {L d s z x y : ℕ} [NeZero L] [NeZer
               · simp [p, torusOddDefectFV, vertStep_symm_apply, show 0 < y by omega,
                   show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 1 by omega, hxz_lt, hxz_eq, hxz1]
               · simp [p, torusOddDefectFV, hy0, hyev, hxz_eq]
-            · refine validFourTuple_decide 1 0 2 3 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 1 0 2 3 ?_ ?_ ?_ ?_
               · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show ¬ (x - 1 < z) by omega,
                   show x - 1 ≠ z by omega, show (x - 1) % 2 = 0 by omega]
@@ -708,7 +708,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
     (hz1 : 1 ≤ z) (hzL : z ≤ L - 2) (hzod : z % 2 = 1)
     (hx : x < L) (hy : y < d) (hy2 : 2 ≤ y) (hyod : y % 2 = 1) :
     let p : Fin L × Fin d := (⟨x, hx⟩, ⟨y, hy⟩)
-    ValidFourTuple
+    Valid4Tuple
       (torusOddDefectFH z ((horizStep L d).symm p)) (torusOddDefectFH z p)
       (torusOddDefectFV z ((vertStep L d s).symm p)) (torusOddDefectFV z p) := by
   intro p
@@ -716,7 +716,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
   have hy1 : y ≠ 1 := by omega
   by_cases hx0 : x = 0
   · subst hx0
-    refine validFourTuple_decide 1 0 3 2 ?_ ?_ ?_ ?_
+    refine valid4Tuple_decide 1 0 3 2 ?_ ?_ ?_ ?_
     · simp [p, torusOddDefectFH, horizStep_symm_apply, hy0, hy1,
         Nat.mod_eq_of_lt (by omega : L - 1 < L), show L - 1 ≠ 0 by omega,
         show ¬ (L - 1 < z) by omega, show L - 1 ≠ z by omega, hLeven]
@@ -727,14 +727,14 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
   · by_cases hx1 : x = 1
     · subst hx1
       by_cases hzeq1 : z = 1
-      · refine validFourTuple_decide 0 2 1 3 ?_ ?_ ?_ ?_
+      · refine valid4Tuple_decide 0 2 1 3 ?_ ?_ ?_ ?_
         · simp [p, torusOddDefectFH, horizStep_symm_apply, hy0, hy1,
             show 1 + (L - 1) = L by omega]
         · simp [p, torusOddDefectFH, hy0, hy1, hzeq1]
         · simp [p, torusOddDefectFV, vertStep_symm_apply, show 0 < y by omega,
             show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hzeq1]
         · simp [p, torusOddDefectFV, hy0, hyod, hzeq1]
-      · refine validFourTuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
+      · refine valid4Tuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
         · simp [p, torusOddDefectFH, horizStep_symm_apply, hy0, hy1,
             show 1 + (L - 1) = L by omega]
         · simp [p, torusOddDefectFH, hy0, hy1, show 1 < z by omega]
@@ -743,7 +743,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
         · simp [p, torusOddDefectFV, hy0, hyod, show 1 < z by omega]
     · by_cases hxz_lt : x < z
       · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-        · refine validFourTuple_decide 1 0 3 2 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 1 0 3 2 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega,
               show (x - 1) % 2 = 1 by omega]
@@ -751,7 +751,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
           · simp [p, torusOddDefectFV, vertStep_symm_apply, show 0 < y by omega,
               show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, show x ≠ z by omega]
           · simp [p, torusOddDefectFV, hy0, hyod, hxz_lt]
-        · refine validFourTuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega,
               show (x - 1) % 2 = 0 by omega]
@@ -760,7 +760,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
               show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, show x ≠ z by omega]
           · simp [p, torusOddDefectFV, hy0, hyod, hxz_lt]
       · by_cases hxz_eq : x = z
-        · refine validFourTuple_decide 0 2 1 3 ?_ ?_ ?_ ?_
+        · refine valid4Tuple_decide 0 2 1 3 ?_ ?_ ?_ ?_
           · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
               hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show x - 1 < z by omega,
               show (x - 1) % 2 = 0 by omega]
@@ -769,7 +769,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
               show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hxz_eq]
           · simp [p, torusOddDefectFV, hy0, hyod, hxz_eq]
         · by_cases hxz1 : x = z + 1
-          · refine validFourTuple_decide 2 1 3 0 ?_ ?_ ?_ ?_
+          · refine valid4Tuple_decide 2 1 3 0 ?_ ?_ ?_ ?_
             · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                 hy0, hy1, hx0, show x - 1 = z by omega, show z ≠ 0 by omega]
             · simp [p, torusOddDefectFH, hy0, hy1, hx0, hxz_lt, hxz_eq, show x % 2 = 0 by omega]
@@ -777,7 +777,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
                 show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hxz_eq]
             · simp [p, torusOddDefectFV, hy0, hyod, hxz1]
           · rcases (by omega : x % 2 = 0 ∨ x % 2 = 1) with hxev | hxod
-            · refine validFourTuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 0 1 3 2 ?_ ?_ ?_ ?_
               · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show ¬ (x - 1 < z) by omega,
                   show x - 1 ≠ z by omega, show (x - 1) % 2 = 1 by omega]
@@ -785,7 +785,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
               · simp [p, torusOddDefectFV, vertStep_symm_apply, show 0 < y by omega,
                   show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hxz_eq]
               · simp [p, torusOddDefectFV, hy0, hyod, hxz_lt, hxz_eq, hxz1]
-            · refine validFourTuple_decide 1 0 3 2 ?_ ?_ ?_ ?_
+            · refine valid4Tuple_decide 1 0 3 2 ?_ ?_ ?_ ?_
               · simp [p, torusOddDefectFH, horizStep_symm_apply, torusSubOneMod (by omega) hx,
                   hy0, hy1, hx0, show x - 1 ≠ 0 by omega, show ¬ (x - 1 < z) by omega,
                   show x - 1 ≠ z by omega, show (x - 1) % 2 = 0 by omega]
@@ -794,7 +794,7 @@ private lemma torusOddDefect_valid_oddRow {L d s z x y : ℕ} [NeZero L] [NeZero
                   show y - 1 ≠ 0 by omega, show (y - 1) % 2 = 0 by omega, hxz_eq]
               · simp [p, torusOddDefectFV, hy0, hyod, hxz_lt, hxz_eq, hxz1]
 
-theorem twistedTorus_oddDefect_hasThreeEcd_support_le_four {L d s : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_oddDefect_has3Ecd_support_le_4 {L d s : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 3 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d)
     (hs_lt : s < L) (hs : s = 0 ∨ (3 ≤ s ∧ s % 2 = 1)) :
     ∃ F : Sym2 (Fin L × Fin d) → Fin 6,
@@ -822,26 +822,26 @@ theorem twistedTorus_oddDefect_hasThreeEcd_support_le_four {L d s : ℕ} [NeZero
     rcases hs with rfl | ⟨hs3, _⟩
     · exact Or.inl rfl
     · exact Or.inr ⟨hs3, hs_lt⟩
-  have hvalid : ∀ p : Fin L × Fin d, ValidFourTuple
+  have hvalid : ∀ p : Fin L × Fin d, Valid4Tuple
       (torusOddDefectFH z ((horizStep L d).symm p)) (torusOddDefectFH z p)
       (torusOddDefectFV z ((vertStep L d s).symm p)) (torusOddDefectFV z p) := by
     rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
     by_cases hy0 : y = 0
     · subst hy0
-      exact torusOddDefect_valid_rowZero hL (by omega) hd (by omega) hx hy
+      exact torusOddDefect_valid_row0 hL (by omega) hd (by omega) hx hy
         (torusWrapDefectEq_iff hx hs_cases)
     · by_cases hy1 : y = 1
       · subst hy1
-        exact torusOddDefect_valid_rowOne hL (by omega) hz1 hzL hzod hx hy
+        exact torusOddDefect_valid_row1 hL (by omega) hz1 hzL hzod hx hy
       · rcases (by omega : y % 2 = 0 ∨ y % 2 = 1) with hyev | hyod
         · exact torusOddDefect_valid_evenRow hL (by omega) hz1 hzL hzod hx hy (by omega) hyev
         · exact torusOddDefect_valid_oddRow hL (by omega) hz1 hzL hzod hx hy (by omega) hyod
-  rcases exists_isKEcdColoring_three_twistedTorus_with_support hL hd hs_lt
+  rcases exists_isKEcdColoring_3_twistedTorus_with_support hL hd hs_lt
       (torusOddDefectFH z) (torusOddDefectFV z) hvalid with ⟨F, hcol, hsupp⟩
-  refine ⟨F, hcol, torusUnitSquare_support_card_le_four hL hd
+  refine ⟨F, hcol, torusUnitSquare_support_card_le_4 hL hd
     (torusOddDefectFH z) (torusOddDefectFV z) F hsupp ?_ ?_⟩
   · rintro ⟨⟨x, _⟩, ⟨y, _⟩⟩ hge
-    dsimp only [torusOddDefectFH, torusRowZeroFH] at hge
+    dsimp only [torusOddDefectFH, torusRow0FH] at hge
     by_cases hy0 : y = 0
     · simp only [hy0, ↓reduceIte] at hge
       by_cases hx0 : x = 0
@@ -854,7 +854,7 @@ theorem twistedTorus_oddDefect_hasThreeEcd_support_le_four {L d s : ℕ} [NeZero
         · simp only [hx0, ↓reduceIte] at hge; split_ifs at hge <;> exfalso <;> omega
       · simp only [hy0, hy1, ↓reduceIte] at hge; split_ifs at hge <;> exfalso <;> omega
   · rintro ⟨⟨x, _⟩, ⟨y, _⟩⟩ hge
-    dsimp only [torusOddDefectFV, torusRowZeroFV] at hge
+    dsimp only [torusOddDefectFV, torusRow0FV] at hge
     by_cases hy0 : y = 0
     · simp only [hy0, ↓reduceIte] at hge
       by_cases hx01 : x = 0 ∨ x = 1
@@ -864,19 +864,19 @@ theorem twistedTorus_oddDefect_hasThreeEcd_support_le_four {L d s : ℕ} [NeZero
 
 /-! ### Universal support-`4` theorem for odd-order twisted tori and non-invertible circulants -/
 
-theorem twistedTorus_odd_hasThreeEcd_support_le_four {L d s : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_odd_has3Ecd_support_le_4 {L d s : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 3 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d) (hs_lt : s < L) :
     ∃ F : Sym2 (Fin L × Fin d) → Fin 6,
       IsKEcdColoring (twistedTorusGraph L d s) 3 F ∧
       (classSupport (twistedTorusGraph L d s) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   by_cases hs0 : s = 0
   · subst hs0
-    exact twistedTorus_oddDefect_hasThreeEcd_support_le_four hoddL hL hoddD hd hs_lt (Or.inl rfl)
+    exact twistedTorus_oddDefect_has3Ecd_support_le_4 hoddL hL hoddD hd hs_lt (Or.inl rfl)
   · by_cases hs1 : s = 1
     · subst hs1
-      exact twistedTorus_unitTwist_hasThreeEcd_support_le_four hoddL hL hoddD hd
+      exact twistedTorus_unitTwist_has3Ecd_support_le_4 hoddL hL hoddD hd
     · rcases (by omega : s % 2 = 1 ∨ s % 2 = 0) with hsod | hsev
-      · exact twistedTorus_oddDefect_hasThreeEcd_support_le_four hoddL hL hoddD hd hs_lt
+      · exact twistedTorus_oddDefect_has3Ecd_support_le_4 hoddL hL hoddD hd hs_lt
           (Or.inr ⟨by omega, hsod⟩)
       · rcases hoddL with ⟨kL, hkL⟩
         have hs'_lt : L - s < L := by omega
@@ -886,10 +886,10 @@ theorem twistedTorus_odd_hasThreeEcd_support_le_four {L d s : ℕ} [NeZero L] [N
               (classSupport (twistedTorusGraph L d (L - s)) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
           by_cases hs'1 : L - s = 1
           · rw [hs'1]
-            exact twistedTorus_unitTwist_hasThreeEcd_support_le_four ⟨kL, hkL⟩ hL hoddD hd
-          · exact twistedTorus_oddDefect_hasThreeEcd_support_le_four ⟨kL, hkL⟩ hL hoddD hd hs'_lt
+            exact twistedTorus_unitTwist_has3Ecd_support_le_4 ⟨kL, hkL⟩ hL hoddD hd
+          · exact twistedTorus_oddDefect_has3Ecd_support_le_4 ⟨kL, hkL⟩ hL hoddD hd hs'_lt
               (Or.inr ⟨by omega, by omega⟩)
-        exact exists_threeEcdColoring_support_le_of_iso
+        exact exists_3EcdColoring_support_le_of_iso
           (twistedTorusNegTwistIso (by omega) (by omega) hs_lt) hres'
 
 private lemma odd_of_dvd_odd_nat {d n : ℕ} (hd : d ∣ n) (hodd : Odd n) : Odd d := by
@@ -904,14 +904,14 @@ private lemma odd_of_dvd_odd_nat {d n : ℕ} (hd : d ∣ n) (hodd : Odd n) : Odd
         _ = 2 * m + 1 := hm
     omega
 
-private lemma circulantFour_noninvertible_first_hasThreeEcd_support_le_four
+private lemma circulant4_noninvertible_first_has3Ecd_support_le_4
     {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (ha0 : 0 < a) (h2a : 2 * a < n)
     (hb0 : 0 < b) (h2b : 2 * b < n) (hab_ne : a ≠ b)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1) (hnotcop : ¬ Nat.Coprime a n) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   set d := Nat.gcd a n
   set L := n / d
   have hd_dvd_a : d ∣ a := Nat.gcd_dvd_left a n
@@ -951,28 +951,28 @@ private lemma circulantFour_noninvertible_first_hasThreeEcd_support_le_four
   rcases exists_twist_param hodd ha0 (by omega) hb0 (by omega) hconn with
     ⟨s, hs_lt, htwist, _⟩
   change s < L at hs_lt
-  have iso := circulantFourEquivTwistedTorus (n := n) (a := a) (b := b) (s := s)
+  have iso := circulant4EquivTwistedTorus (n := n) (a := a) (b := b) (s := s)
     hodd ha0 (by omega) hb0 (by omega) hab_zmod hab_neg_zmod hconn hd3 hL3 hs_lt htwist
-  exact exists_threeEcdColoring_support_le_of_iso iso.symm
-    (twistedTorus_odd_hasThreeEcd_support_le_four hoddL hL3 hoddD hd3 hs_lt)
+  exact exists_3EcdColoring_support_le_of_iso iso.symm
+    (twistedTorus_odd_has3Ecd_support_le_4 hoddL hL3 hoddD hd3 hs_lt)
 
 /-- Every connected simple non-invertible 4-regular circulant graph `C_n(a, b)` of odd order
 admits a local 3-ecd colouring whose third colour class has vertex support of cardinality at
 most `4`. -/
-theorem circulantFour_noninvertible_hasThreeEcd_support_le_four {n a b : ℕ} [NeZero n]
+theorem circulant4_noninvertible_has3Ecd_support_le_4 {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1)
     (hnoninv : ¬ (Nat.Coprime a n ∧ Nat.Coprime b n)) :
     ∃ F : Sym2 (ZMod n) → Fin 6,
-      IsKEcdColoring (circulantFour n a b) 3 F ∧
-      (classSupport (circulantFour n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
+      IsKEcdColoring (circulant4 n a b) 3 F ∧
+      (classSupport (circulant4 n a b) F (⟨2, by omega⟩ : Fin 3)).card ≤ 4 := by
   by_cases hca : Nat.Coprime a n
   · have hnotcb : ¬ Nat.Coprime b n := fun hcb => hnoninv ⟨hca, hcb⟩
-    rw [circulantFour_symm n a b]
+    rw [circulant4_symm n a b]
     have hconn' : Nat.gcd n (Nat.gcd b a) = 1 := by rw [Nat.gcd_comm b a]; exact hconn
-    exact circulantFour_noninvertible_first_hasThreeEcd_support_le_four hodd
+    exact circulant4_noninvertible_first_has3Ecd_support_le_4 hodd
       (by omega) hb ha (by omega) (by omega) hconn' hnotcb
-  · exact circulantFour_noninvertible_first_hasThreeEcd_support_le_four hodd
+  · exact circulant4_noninvertible_first_has3Ecd_support_le_4 hodd
       ha (by omega) (by omega) hb (by omega) hconn hca
 
 end TruthMines.CirculantEvenCycles

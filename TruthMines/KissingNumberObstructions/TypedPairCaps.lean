@@ -161,7 +161,7 @@ theorem antipodal_closure_of_unpaired_clique {d : ℕ} {X S : Finset (Fin d → 
       exact hX.2 u (hSX huS) v (hSX hvS) fun h => hne (congrArg (fun z => -z) h)
   exact ⟨Y, ⟨hunit_Y, hpair_Y⟩, hant_Y, hcard_Y⟩
 
-private lemma exists_two_of_card_ge_two {α : Type*} {T : Finset α} (hT : 2 ≤ T.card) :
+private lemma exists_pair_of_card_ge_2 {α : Type*} {T : Finset α} (hT : 2 ≤ T.card) :
     ∃ a ∈ T, ∃ b ∈ T, a ≠ b := by
   rcases Finset.card_pos.mp (by omega : 0 < T.card) with ⟨a, ha⟩
   have h1 : 0 < (T.erase a).card := by
@@ -170,23 +170,23 @@ private lemma exists_two_of_card_ge_two {α : Type*} {T : Finset α} (hT : 2 ≤
   rcases Finset.card_pos.mp h1 with ⟨b, hb⟩
   exact ⟨a, ha, b, Finset.mem_of_mem_erase hb, (Finset.ne_of_mem_erase hb).symm⟩
 
-private lemma exists_three_of_card_ge_three {α : Type*} {T : Finset α} (hT : 3 ≤ T.card) :
+private lemma exists_triple_of_card_ge_3 {α : Type*} {T : Finset α} (hT : 3 ≤ T.card) :
     ∃ a ∈ T, ∃ b ∈ T, ∃ c ∈ T, a ≠ b ∧ a ≠ c ∧ b ≠ c := by
   rcases Finset.card_pos.mp (by omega : 0 < T.card) with ⟨a, ha⟩
   have h2 : 2 ≤ (T.erase a).card := by
     rw [Finset.card_erase_of_mem ha]
     omega
-  rcases exists_two_of_card_ge_two h2 with ⟨b, hb, c, hc, hbc⟩
+  rcases exists_pair_of_card_ge_2 h2 with ⟨b, hb, c, hc, hbc⟩
   exact ⟨a, ha, b, Finset.mem_of_mem_erase hb, c, Finset.mem_of_mem_erase hc,
     (Finset.ne_of_mem_erase hb).symm, (Finset.ne_of_mem_erase hc).symm, hbc⟩
 
 /-- Among any `3`-element subset `T` of unit vectors, at least one `2`-element subset `S ⊆ T` has
 pairwise inner product `≥ -1 / 2`. -/
-theorem exists_pair_ge_neg_half_of_card_ge_three {d : ℕ} {U : Finset (Fin d → ℝ)}
+theorem exists_pair_ge_neg_half_of_card_ge_3 {d : ℕ} {U : Finset (Fin d → ℝ)}
     (hunit : ∀ u ∈ U, euclidDot u u = 1) (hcard : 3 ≤ U.card) :
     ∃ S : Finset (Fin d → ℝ), S ⊆ U ∧ S.card = 2 ∧
       ∀ u ∈ S, ∀ v ∈ S, u ≠ v → -1 / 2 ≤ euclidDot u v := by
-  rcases exists_three_of_card_ge_three hcard with ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩
+  rcases exists_triple_of_card_ge_3 hcard with ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩
   have hpair_set : ∀ x ∈ U, ∀ y ∈ U, x ≠ y → -1 / 2 ≤ euclidDot x y →
       ∃ S : Finset (Fin d → ℝ), S ⊆ U ∧ S.card = 2 ∧
         ∀ u ∈ S, ∀ v ∈ S, u ≠ v → -1 / 2 ≤ euclidDot u v := by
@@ -218,7 +218,7 @@ theorem exists_pair_ge_neg_half_of_card_ge_three {d : ℕ} {U : Finset (Fin d �
 /-- **Unit-vector Ramsey `R(3, 3) = 6` theorem**: among any `6` or more unit vectors `U ⊂ S^(d-1)`,
 there exists a `3`-element subset `S ⊆ U` whose pairwise inner products all satisfy
 `⟨u, v⟩ ≥ -1 / 2`. -/
-theorem exists_triple_ge_neg_half_of_card_ge_six {d : ℕ} {U : Finset (Fin d → ℝ)}
+theorem exists_triple_ge_neg_half_of_card_ge_6 {d : ℕ} {U : Finset (Fin d → ℝ)}
     (hunit : ∀ u ∈ U, euclidDot u u = 1) (hcard : 6 ≤ U.card) :
     ∃ S : Finset (Fin d → ℝ), S ⊆ U ∧ S.card = 3 ∧
       ∀ u ∈ S, ∀ v ∈ S, u ≠ v → -1 / 2 ≤ euclidDot u v := by
@@ -269,7 +269,7 @@ theorem exists_triple_ge_neg_half_of_card_ge_six {d : ℕ} {U : Finset (Fin d �
   have hsum : Bad.card + Good.card = R.card :=
     Finset.card_filter_add_card_filter_not _
   by_cases hBad : 3 ≤ Bad.card
-  · rcases exists_three_of_card_ge_three hBad with ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩
+  · rcases exists_triple_of_card_ge_3 hBad with ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩
     have haU : a ∈ U := Finset.mem_of_mem_erase (Finset.mem_of_mem_filter a ha)
     have hbU : b ∈ U := Finset.mem_of_mem_erase (Finset.mem_of_mem_filter b hb)
     have hcU : c ∈ U := Finset.mem_of_mem_erase (Finset.mem_of_mem_filter c hc)
@@ -290,7 +290,7 @@ theorem exists_triple_ge_neg_half_of_card_ge_six {d : ℕ} {U : Finset (Fin d �
         hblt hclt (lt_of_not_ge hlt)
     exact build_triple a haU b hbU c hcU hab hac hbc gab gac gbc
   · have hGood : 3 ≤ Good.card := by omega
-    rcases exists_three_of_card_ge_three hGood with ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩
+    rcases exists_triple_of_card_ge_3 hGood with ⟨a, ha, b, hb, c, hc, hab, hac, hbc⟩
     have haR : a ∈ R := Finset.mem_of_mem_filter a ha
     have hbR : b ∈ R := Finset.mem_of_mem_filter b hb
     have hcR : c ∈ R := Finset.mem_of_mem_filter c hc
@@ -336,7 +336,7 @@ theorem kissing_dim5_card_41_antipodalPart_le_36 {X : Finset (Fin 5 → ℝ)}
   by_cases hk19 : k = 19
   · have hp38 : (antipodalPart X).card = 38 := by omega
     have hu3 : 3 ≤ (unpairedPart X).card := by omega
-    rcases exists_pair_ge_neg_half_of_card_ge_three
+    rcases exists_pair_ge_neg_half_of_card_ge_3
       (fun u hu => hX.1 u (unpairedPart_subset X hu)) hu3 with ⟨S, hSU, hScard, hcl⟩
     rcases antipodal_closure_of_unpaired_clique hX hSU hcl with ⟨Y, hY, hantY, hYcard⟩
     have hY40 := antipodal_kissing_dim5_card_le_40 hY hantY
@@ -365,7 +365,7 @@ theorem kissing_dim5_card_42_antipodalPart_le_34 {X : Finset (Fin 5 → ℝ)}
   have hp_eq36 : (antipodalPart X).card = 36 := by omega
   have hpart := card_antipodalPart_add_unpairedPart X
   have hu6 : 6 ≤ (unpairedPart X).card := by omega
-  rcases exists_triple_ge_neg_half_of_card_ge_six
+  rcases exists_triple_ge_neg_half_of_card_ge_6
     (fun u hu => hX.1 u (unpairedPart_subset X hu)) hu6 with ⟨S, hSU, hScard, hcl⟩
   rcases antipodal_closure_of_unpaired_clique hX hSU hcl with ⟨Y, hY, hantY, hYcard⟩
   have hY40 := antipodal_kissing_dim5_card_le_40 hY hantY

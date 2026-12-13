@@ -27,16 +27,16 @@ from two explicit tables.
   $7$-dimensional pairwise-cap triple `(calderbankTripleZero, calderbankTripleOne, calderbankTripleTwo)`
   of sizes $(172, 64, 64)$.
 - `ReflectionAndExtendedProducts.lean`: general codimension-$2$ reflection lift
-  `reflectionLift_isCapSet`, FunSearch's $512$-cap `funsearchCapEight`, Holden's $1,104$-cap
-  `holdenCapNine`, the general three-piece product union `threeProductSet_isCapSet`, and Edel's
-  $2,432$-cap `edelCapTen` with its $1,068$-point tangent-ovoid noncentral section.
-- `NoncentralSubstitutionRecords.lean`: Holden's $5,744$-cap (`exists_holdenCapEleven`, section
-  $2,304$), Edel's $12,928$-cap `edelCapTwelve` (orthogonal sections $5,232$, $5,184$, $2,097$),
+  `reflectionLift_isCapSet`, FunSearch's $512$-cap `funsearchCap8`, Holden's $1,104$-cap
+  `holdenCap9`, the general three-piece product union `threeProductSet_isCapSet`, and Edel's
+  $2,432$-cap `edelCap10` with its $1,068$-point tangent-ovoid noncentral section.
+- `NoncentralSubstitutionRecords.lean`: Holden's $5,744$-cap (`exists_holdenCap11`, section
+  $2,304$), Edel's $12,928$-cap `edelCap12` (orthogonal sections $5,232$, $5,184$, $2,097$),
   the earlier cap-set lower bounds in $\mathrm{AG}(13, 3)$ through $\mathrm{AG}(22, 3)$
-  (`exists_capThirteenRecord` through `exists_capTwentyTwoRecord`, including central symmetry and
+  (`exists_cap13Record` through `exists_cap22Record`, including central symmetry and
   origin-avoidance in dimension $14$ giving a $29,952$-cap in $\mathrm{PG}(13, 3)$), and the
   affine-centroid reflection-lift obstruction theorem
-  `hillCap_affine_reflectionLift_le_fiveHundredTwelve`.
+  `hillCap_affine_reflectionLift_le_512`.
 - `Questions.lean`: frontier registry declarations for the ten earlier bounds, the reflection-lift
   obstruction, and open thresholds in dimensions $7$ and $10$.
 
@@ -44,16 +44,16 @@ from two explicit tables.
 
 | Dimension $d$ | Product benchmark | Certified size | Gain | Main Theorem |
 |---:|---:|---:|---:|:---|
-| $13$ | $26,432$ | **$27,200$** | $+768$ | `capSetThirteenLowerBound_proved` |
-| $14$ | $57,344$ | **$59,904$** | $+2,560$ | `capSetFourteenLowerBound_proved` |
-| $15$ | $124,928$ | **$129,088$** | $+4,160$ | `capSetFifteenLowerBound_proved` |
-| $16$ | $274,432$ | **$294,400$** | $+19,968$ | `capSetSixteenLowerBound_proved` |
-| $17$ | $643,328$ | **$664,832$** | $+21,504$ | `capSetSeventeenLowerBound_proved` |
-| $18$ | $1,447,936$ | **$1,490,944$** | $+43,008$ | `capSetEighteenLowerBound_proved` |
-| $19$ | $3,051,008$ | **$3,137,024$** | $+86,016$ | `capSetNineteenLowerBound_proved` |
-| $20$ | $6,619,136$ | **$6,905,856$** | $+286,720$ | `capSetTwentyLowerBound_proved` |
-| $21$ | $14,272,512$ | **$15,051,776$** | $+779,264$ | `capSetTwentyOneLowerBound_proved` |
-| $22$ | $32,993,536$ | **$34,068,736$** | $+1,075,200$ | `capSetTwentyTwoLowerBound_proved` |
+| $13$ | $26,432$ | **$27,200$** | $+768$ | `capSet13LowerBound_proved` |
+| $14$ | $57,344$ | **$59,904$** | $+2,560$ | `capSet14LowerBound_proved` |
+| $15$ | $124,928$ | **$129,088$** | $+4,160$ | `capSet15LowerBound_proved` |
+| $16$ | $274,432$ | **$294,400$** | $+19,968$ | `capSet16LowerBound_proved` |
+| $17$ | $643,328$ | **$664,832$** | $+21,504$ | `capSet17LowerBound_proved` |
+| $18$ | $1,447,936$ | **$1,490,944$** | $+43,008$ | `capSet18LowerBound_proved` |
+| $19$ | $3,051,008$ | **$3,137,024$** | $+86,016$ | `capSet19LowerBound_proved` |
+| $20$ | $6,619,136$ | **$6,905,856$** | $+286,720$ | `capSet20LowerBound_proved` |
+| $21$ | $14,272,512$ | **$15,051,776$** | $+779,264$ | `capSet21LowerBound_proved` |
+| $22$ | $32,993,536$ | **$34,068,736$** | $+1,075,200$ | `capSet22LowerBound_proved` |
 
 ## Primary References
 

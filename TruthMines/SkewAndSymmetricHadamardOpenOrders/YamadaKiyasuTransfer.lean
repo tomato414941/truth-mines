@@ -787,7 +787,7 @@ theorem paleySkewOrderFour_isSkew : IsSkewHadamard 4 paleySkewOrderFour := by
   refine ⟨⟨?_, by decide⟩, by decide⟩
   intro i j; fin_cases i <;> fin_cases j <;> simp [paleySkewOrderFour]
 
-theorem yamadaKiyasu_order_twenty_eight_exists :
+theorem yamadaKiyasu_order_28_exists :
     ∃ H : Matrix (Fin 28) (Fin 28) ℤ, IsSymmetricHadamard 28 H :=
   yamadaKiyasu_symmetric_transfer yamadaPairFive_valid paleySkewOrderFour_isSkew
 

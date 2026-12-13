@@ -18,7 +18,7 @@ Caccetta–Häggkvist general girth development:
   cycles, and upper bounds on directed girth.
 * `Digraph.exists_isCycle_le_of_closedWalk`: every nonempty closed directed walk contains a simple
   directed cycle of no greater length.
-* `Digraph.IsThreeFree` and `Digraph.isThreeFree_iff`: equivalence between absence of directed
+* `Digraph.Is3Free` and `Digraph.is3Free_iff`: equivalence between absence of directed
   cycles of length at most `3` and absence of digons and directed triangles.
 * `Digraph.IsAcyclic` and `Digraph.exists_outDegree_eq_zero_of_isAcyclic`: existence of a sink in
   every nonempty finite acyclic digraph.
@@ -193,10 +193,10 @@ theorem HasCycleAtMost.mono {D : Digraph V} {L₁ L₂ : ℕ}
 
 /-- `D` is `3`-free if it has no directed cycle of length at most `3` (equivalently, neither digons
 nor directed triangles). -/
-def IsThreeFree (D : Digraph V) : Prop :=
+def Is3Free (D : Digraph V) : Prop :=
   ¬ D.HasCycleAtMost 3
 
-theorem IsThreeFree.not_adj_symm {D : Digraph V} (h : D.IsThreeFree) {u v : V}
+theorem Is3Free.not_adj_symm {D : Digraph V} (h : D.Is3Free) {u v : V}
     (huv : D.Adj u v) : ¬ D.Adj v u := by
   intro hvu
   have hne : u ≠ v := fun heq => D.loopless u (heq ▸ huv)
@@ -204,15 +204,15 @@ theorem IsThreeFree.not_adj_symm {D : Digraph V} (h : D.IsThreeFree) {u v : V}
   refine ⟨[u, v], ?_, by simp⟩
   exact ⟨by simp [hne], huv, hvu, rfl⟩
 
-theorem IsThreeFree.not_triangle {D : Digraph V} (h : D.IsThreeFree) {u v w : V}
+theorem Is3Free.not_triangle {D : Digraph V} (h : D.Is3Free) {u v w : V}
     (huv : D.Adj u v) (hvw : D.Adj v w) : ¬ D.Adj w u := by
   intro hwu
   have hw : D.IsWalk u u [v, w, u] := ⟨huv, hvw, hwu, rfl⟩
   obtain ⟨c, hc, hlen⟩ := exists_isCycle_le_of_closedWalk (n := 3) rfl (by simp) hw
   exact h ⟨c, hc, hlen⟩
 
-theorem isThreeFree_iff {D : Digraph V} :
-    D.IsThreeFree ↔
+theorem is3Free_iff {D : Digraph V} :
+    D.Is3Free ↔
       (∀ u v, D.Adj u v → ¬ D.Adj v u) ∧
       (∀ u v w, D.Adj u v → D.Adj v w → ¬ D.Adj w u) := by
   constructor
@@ -242,9 +242,9 @@ def induce (D : Digraph V) (P : V → Prop) : Digraph {v : V // P v} where
   Adj u v := D.Adj u.1 v.1
   loopless v := D.loopless v.1
 
-theorem IsThreeFree.induce {D : Digraph V} (h : D.IsThreeFree) (P : V → Prop) :
-    (D.induce P).IsThreeFree := by
-  rw [isThreeFree_iff]
+theorem Is3Free.induce {D : Digraph V} (h : D.Is3Free) (P : V → Prop) :
+    (D.induce P).Is3Free := by
+  rw [is3Free_iff]
   exact ⟨fun u v huv => h.not_adj_symm huv, fun u v w huv hvw => h.not_triangle huv hvw⟩
 
 theorem hasCycleAtMost_of_induce {D : Digraph V} {P : V → Prop} {L : ℕ}

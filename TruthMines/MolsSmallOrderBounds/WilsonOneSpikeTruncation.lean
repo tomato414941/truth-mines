@@ -2082,7 +2082,7 @@ noncomputable def oa54 : OrthogonalArray (Fin 12 × Vec5F3) 54 11 := by
     exact (symEquiv.prodCongr symEquiv).bijective.comp hbij_ji
 
 /-- Self-contained proof of `9 ≤ maxMOLS 54` (Rosin 2026). -/
-theorem nine_le_maxMOLS_54 : 9 ≤ maxMOLS 54 :=
+theorem maxMOLS_54_ge_9 : 9 ≤ maxMOLS 54 :=
   oa54.le_maxMOLS (k := 9) (by decide)
 
 /-! ## Section 4: New World-Record Lower Bound `7 ≤ maxMOLS 478` -/
@@ -2094,7 +2094,7 @@ noncomputable def oa54Width9Zero : OrthogonalArray (Fin 12 × Vec5F3) 54 9 :=
 /-- New world-record lower bound `7 ≤ maxMOLS 478` via Wilson's one-spike truncated transversal
 design (`478 = 53 * 9 + 1`), improving `6` in both Miller–Abel–Valkov–Fraser (2024) and
 Rosin (`arXiv:2611.16299`, November 2026). -/
-theorem seven_le_maxMOLS_478 : 7 ≤ maxMOLS 478 :=
+theorem maxMOLS_478_ge_7 : 7 ≤ maxMOLS 478 :=
   le_maxMOLS_of_wilsonOneSpike (q := 9) (m := 53) (k := 7) (by decide) (by decide)
     holeGF9 oa53 oa54Width9Zero ((0 : Fin 12), (0, 0, 0, 0, 0))
     (OrthogonalArray.normalizeZeroRow_at_base

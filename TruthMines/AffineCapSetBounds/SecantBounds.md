@@ -3,22 +3,22 @@
 A cap in $\mathbb F_3^d$ contains no three distinct points on a line.
 Equivalently, every zero-sum triple in it is constant.
 [SecantBounds.lean](SecantBounds.lean) gives larger caps in ten dimensions.
-The first comparison is with `edelCapTwelve` and the others are with the
+The first comparison is with `edelCap12` and the others are with the
 exact affine sizes in [NoncentralSubstitutionRecords.lean](NoncentralSubstitutionRecords.lean).
 The theorem names are in `TruthMines.AffineCapSetBounds.SecantExtension`.
 
 | Dimension | Earlier size | Certified size | Gain | Construction | Theorem |
 |---:|---:|---:|---:|:---|:---|
-| 12 | 12,928 | **13,048** | 120 | Hill colouring | `twelve` |
-| 14 | 59,904 | **60,704** | 800 | Hill colouring after reflection | `fourteen` |
-| 15 | 129,088 | **129,792** | 704 | Three layers | `fifteen` |
-| 16 | 294,400 | **296,192** | 1,792 | Two ovoid colourings | `sixteen` |
-| 17 | 664,832 | **671,552** | 6,720 | Substitution in dimension 12 | `seventeen` |
-| 18 | 1,490,944 | **1,520,272** | 29,328 | Two Hill colourings | `eighteen` |
-| 19 | 3,137,024 | **3,261,440** | 124,416 | Three layers | `nineteen` |
-| 20 | 6,905,856 | **7,073,216** | 167,360 | Two Hill colourings after reflection | `twenty` |
-| 21 | 15,051,776 | **15,698,944** | 647,168 | Substitution in dimension 16 | `twentyOne` |
-| 22 | 34,068,736 | **35,840,000** | 1,771,264 | Two ovoid colourings | `twentyTwo` |
+| 12 | 12,928 | **13,048** | 120 | Hill colouring | `cap12` |
+| 14 | 59,904 | **60,704** | 800 | Hill colouring after reflection | `cap14` |
+| 15 | 129,088 | **129,792** | 704 | Three layers | `cap15` |
+| 16 | 294,400 | **296,192** | 1,792 | Two ovoid colourings | `cap16` |
+| 17 | 664,832 | **671,552** | 6,720 | Substitution in dimension 12 | `cap17` |
+| 18 | 1,490,944 | **1,520,272** | 29,328 | Two Hill colourings | `cap18` |
+| 19 | 3,137,024 | **3,261,440** | 124,416 | Three layers | `cap19` |
+| 20 | 6,905,856 | **7,073,216** | 167,360 | Two Hill colourings after reflection | `cap20` |
+| 21 | 15,051,776 | **15,698,944** | 647,168 | Substitution in dimension 16 | `cap21` |
+| 22 | 34,068,736 | **35,840,000** | 1,771,264 | Two ovoid colourings | `cap22` |
 
 The dimension-14 comparison concerns affine size only. The earlier theorem
 also proves central symmetry for its own witness. The new witnesses in
@@ -27,8 +27,8 @@ dimensions 16 and 22 are centrally symmetric and exclude zero.
 each pair $\{x,-x\}$ and proves the homogeneous-coordinate cap condition.
 It rules out opposite representatives and any dependence with three
 nonzero coefficients on three distinct representatives. This gives
-**148,096** points in $\mathrm{PG}(15,3)$ (`projectiveFifteen`) and
-**17,920,000** in $\mathrm{PG}(21,3)$ (`projectiveTwentyOne`).
+**148,096** points in $\mathrm{PG}(15,3)$ (`projective15`) and
+**17,920,000** in $\mathrm{PG}(21,3)$ (`projective21`).
 
 The results concern finite-dimensional lower bounds. We make no claim of
 optimality, completeness, or improvement to the asymptotic cap-set capacity.
@@ -112,7 +112,7 @@ size $F$ yields $32N+48F$ points in five more dimensions. The section of
 the dimension-12 cap where the first six coordinates sum to 1 has
 $45\cdot112+6\cdot42=5,292$ points. For the dimension-16 cap take the final four
 coordinates $y$ with $y_0+2y_1+2y_2+2y_3=2$. The ovoid address counts
-become $(9,6,6,4)$, giving $F=129,600$. The theorems `twelve_section`
+become $(9,6,6,4)$, giving $F=129,600$. The theorems `cap12_section`
 and `Ovoid.section_card` verify the counts.
 
 ## External comparisons and verification

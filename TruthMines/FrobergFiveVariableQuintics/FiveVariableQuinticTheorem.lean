@@ -1,6 +1,6 @@
 import TruthMines.FrobergFiveVariableQuintics.ArtinianMinorEngine
-import TruthMines.FrobergFiveVariableQuintics.SixToEightQuinticCertificates
-import TruthMines.FrobergFiveVariableQuintics.NineToFourteenQuinticCertificates
+import TruthMines.FrobergFiveVariableQuintics.Quintic6To8Certificates
+import TruthMines.FrobergFiveVariableQuintics.Quintic9To14Certificates
 import TruthMines.FrobergFiveVariableQuintics.HighCountQuinticCertificates
 
 /-!
@@ -12,8 +12,8 @@ This module combines:
 2. The Artinian monomial quotient reduction, odd-determinant `GF(2)` certificate soundness, and
    universal Macaulay principal-Zariski-openness (`ArtinianMinorEngine.lean`), and
 3. The 19 pure-kernel `decide`-verified `GF(2)` left-inverse certificates across the seven
-   intermediate generator blocks `6 ≤ r ≤ 125` (`SixToEightQuinticCertificates.lean`,
-   `NineToFourteenQuinticCertificates.lean`, `HighCountQuinticCertificates.lean`),
+   intermediate generator blocks `6 ≤ r ≤ 125` (`Quintic6To8Certificates.lean`,
+   `Quintic9To14Certificates.lean`, `HighCountQuinticCertificates.lean`),
 
 to prove Fröberg's Conjecture for equal-degree quintics in five variables (`n = 5, d = 5`) for
 **every** generator count `r : ℕ` over every field `K` with `CharZero K ∨ ringChar K = 2`.
@@ -22,6 +22,8 @@ to prove Fröberg's Conjecture for equal-degree quintics in five variables (`n =
 set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
+
+open TruthMines.Core.ArtinianMinorEngine
 
 open MvPolynomial Module
 
@@ -220,74 +222,74 @@ theorem witness_attainment_of_endpoint_block {K : Type*} [Field K]
 /-! ## Section 2: Attainment Across the Seven Certified Intermediate Blocks (`6 ≤ r ≤ 125`) -/
 
 /-- Attainment for `r = 6` (`s = 1`, `q = 12`). -/
-theorem exists_quintic_witness_six {K : Type*} [Field K]
+theorem exists_quintic_witness_6 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∃ F : Fin 6 → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
       ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 6 j := by
-  have hforms := forms_homog_of_verifyMinorCert sixQuinticsDegNineCert_ok
-  have hF := artinianWitnessForms_isHomogeneous K sixQuinticsForms 1 hforms
-  refine ⟨artinianWitnessForms K sixQuinticsForms 1, hF, ?_⟩
+  have hforms := forms_homog_of_verifyMinorCert quintics6Deg9Cert_ok
+  have hF := artinianWitnessForms_isHomogeneous K quintics6Forms 1 hforms
+  refine ⟨artinianWitnessForms K quintics6Forms 1, hF, ?_⟩
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 12) (by decide)
-    (artinianWitnessForms K sixQuinticsForms 1) hF (by decide)
+    (artinianWitnessForms K quintics6Forms 1) hF (by decide)
     (quotientHilbertFunc_eq_zero_of_surj_cert hchar (le_refl 1) (by decide)
-      sixQuinticsDegThirteenSurjCert_ok) ?_
+      quintics6Deg13SurjCert_ok) ?_
   intro j hj5 hj12
   by_cases hj9 : j ≤ 9
   · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar (le_refl 1)
-      (by decide) (by decide) (by decide) (by decide) sixQuinticsDegNineCert_ok hj5 hj9
+      (by decide) (by decide) (by decide) (by decide) quintics6Deg9Cert_ok hj5 hj9
   · have hcases : j = 10 ∨ j = 11 ∨ j = 12 := by omega
     rcases hcases with rfl | rfl | rfl
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuinticsDegTenCert_ok (by decide)
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuinticsDegElevenCert_ok
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quintics6Deg10Cert_ok (by decide)
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quintics6Deg11Cert_ok
         (by decide)
-    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sixQuinticsDegTwelveCert_ok
+    · exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quintics6Deg12Cert_ok
         (by decide)
 
 /-- Attainment for `r = 7` (`s = 2`, `q = 10`). -/
-theorem exists_quintic_witness_seven {K : Type*} [Field K]
+theorem exists_quintic_witness_7 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∃ F : Fin 7 → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
       ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 7 j := by
-  have hforms := forms_homog_of_verifyMinorCert eightQuinticsDegNineInjCert_ok
-  have hF := artinianWitnessForms_isHomogeneous K sevenEightQuinticsForms 2 hforms
-  refine ⟨artinianWitnessForms K sevenEightQuinticsForms 2, hF, ?_⟩
+  have hforms := forms_homog_of_verifyMinorCert quintics8Deg9InjCert_ok
+  have hF := artinianWitnessForms_isHomogeneous K quintics7To8Forms 2 hforms
+  refine ⟨artinianWitnessForms K quintics7To8Forms 2, hF, ?_⟩
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 10) (by decide)
-    (artinianWitnessForms K sevenEightQuinticsForms 2) hF (by decide)
+    (artinianWitnessForms K quintics7To8Forms 2) hF (by decide)
     (quotientHilbertFunc_eq_zero_of_surj_cert hchar (le_refl 2) (by decide)
-      sevenQuinticsDegElevenSurjCert_ok) ?_
+      quintics7Deg11SurjCert_ok) ?_
   intro j hj5 hj10
   by_cases hj9 : j ≤ 9
   · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar (by decide : 2 ≤ 3)
-      (by decide) (by decide) (by decide) (by decide) eightQuinticsDegNineInjCert_ok hj5 hj9
+      (by decide) (by decide) (by decide) (by decide) quintics8Deg9InjCert_ok hj5 hj9
   · have hj_eq : j = 10 := by omega
     subst hj_eq
-    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar sevenQuinticsDegTenCert_ok (by decide)
+    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quintics7Deg10Cert_ok (by decide)
 
 /-- Attainment for `r = 8` (`s = 3`, `q = 10`). -/
-theorem exists_quintic_witness_eight {K : Type*} [Field K]
+theorem exists_quintic_witness_8 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∃ F : Fin 8 → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
       ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 8 j := by
-  have hforms := forms_homog_of_verifyMinorCert eightQuinticsDegNineInjCert_ok
-  have hF := artinianWitnessForms_isHomogeneous K sevenEightQuinticsForms 3 hforms
-  refine ⟨artinianWitnessForms K sevenEightQuinticsForms 3, hF, ?_⟩
+  have hforms := forms_homog_of_verifyMinorCert quintics8Deg9InjCert_ok
+  have hF := artinianWitnessForms_isHomogeneous K quintics7To8Forms 3 hforms
+  refine ⟨artinianWitnessForms K quintics7To8Forms 3, hF, ?_⟩
   refine quotientHilbertFunc_eq_froberg_of_upper_bounds (q := 10) (by decide)
-    (artinianWitnessForms K sevenEightQuinticsForms 3) hF (by decide)
+    (artinianWitnessForms K quintics7To8Forms 3) hF (by decide)
     (quotientHilbertFunc_eq_zero_of_surj_cert hchar (by decide : 2 ≤ 3) (by decide)
-      sevenQuinticsDegElevenSurjCert_ok) ?_
+      quintics7Deg11SurjCert_ok) ?_
   intro j hj5 hj10
   by_cases hj9 : j ≤ 9
   · exact quotientHilbertFunc_le_predicted_of_inj_cert hchar (le_refl 3)
-      (by decide) (by decide) (by decide) (by decide) eightQuinticsDegNineInjCert_ok hj5 hj9
+      (by decide) (by decide) (by decide) (by decide) quintics8Deg9InjCert_ok hj5 hj9
   · have hj_eq : j = 10 := by omega
     subst hj_eq
-    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar eightQuinticsDegTenCert_ok (by decide)
+    exact quotientHilbertFunc_le_predicted_of_deg_cert hchar quintics8Deg10Cert_ok (by decide)
 
 /-- Attainment for `9 ≤ r ≤ 125` (`4 ≤ s ≤ 120`) across the five Koszul-free endpoint blocks. -/
-theorem exists_quintic_witness_nine_to_125 {K : Type*} [Field K]
+theorem exists_quintic_witness_9_to_125 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) {s : ℕ} (hs4 : 4 ≤ s) (hs120 : s ≤ 120) :
     ∃ F : Fin (5 + s) → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
@@ -297,39 +299,39 @@ theorem exists_quintic_witness_nine_to_125 {K : Type*} [Field K]
       have hc : s = 4 ∨ s = 5 := by omega
       rcases hc with rfl | rfl <;> decide
     exact witness_attainment_of_endpoint_block hchar (by decide) hs4 hs5
-      (by decide) (by decide) (by decide) (by decide) tenQuinticsDegNineInjCert_ok
-      (by decide) nineQuinticsDegTenSurjCert_ok hnp
+      (by decide) (by decide) (by decide) (by decide) quintics10Deg9InjCert_ok
+      (by decide) quintics9Deg10SurjCert_ok hnp
   by_cases hs9 : s ≤ 9
   · have hlo : 6 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 5 5 (5 + s) 9 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_five_mono_r (Nat.add_le_add_left hlo 5)
         (by decide) (by decide)) (by decide)
     exact witness_attainment_of_endpoint_block hchar (by decide) hlo hs9
-      (by decide) (by decide) (by decide) (by decide) fourteenQuinticsDegEightInjCert_ok
-      (by decide) elevenQuinticsDegNineSurjCert_ok hnp
+      (by decide) (by decide) (by decide) (by decide) quintics14Deg8InjCert_ok
+      (by decide) quintics11Deg9SurjCert_ok hnp
   by_cases hs16 : s ≤ 16
   · have hlo : 10 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 5 5 (5 + s) 8 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_five_mono_r (Nat.add_le_add_left hlo 5)
         (by decide) (by decide)) (by decide)
     exact witness_attainment_of_endpoint_block hchar (by decide) hlo hs16
-      (by decide) (by decide) (by decide) (by decide) twentyOneQuinticsDegSevenInjCert_ok
-      (by decide) fifteenQuinticsDegEightSurjCert_ok hnp
+      (by decide) (by decide) (by decide) (by decide) quintics21Deg7InjCert_ok
+      (by decide) quintics15Deg8SurjCert_ok hnp
   by_cases hs36 : s ≤ 36
   · have hlo : 17 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 5 5 (5 + s) 7 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_five_mono_r (Nat.add_le_add_left hlo 5)
         (by decide) (by decide)) (by decide)
     exact witness_attainment_of_endpoint_block hchar (by decide) hlo hs36
-      (by decide) (by decide) (by decide) (by decide) fortyOneQuinticsDegSixInjCert_ok
-      (by decide) twentyTwoQuinticsDegSevenSurjCert_ok hnp
+      (by decide) (by decide) (by decide) (by decide) quintics41Deg6InjCert_ok
+      (by decide) quintics22Deg7SurjCert_ok hnp
   · have hlo : 37 ≤ s := by omega
     have hnp : frobergUntruncatedCoeff 5 5 (5 + s) 6 ≤ 0 :=
       le_trans (frobergUntruncatedCoeff_five_mono_r (Nat.add_le_add_left hlo 5)
         (by decide) (by decide)) (by decide)
     exact witness_attainment_of_endpoint_block hchar (by decide) hlo hs120
-      (by decide) (by decide) (by decide) (by decide) oneTwentyFiveQuinticsDegFiveInjCert_ok
-      (by decide) fortyTwoQuinticsDegSixSurjCert_ok hnp
+      (by decide) (by decide) (by decide) (by decide) quintics125Deg5InjCert_ok
+      (by decide) quintics42Deg6SurjCert_ok hnp
 
 /-! ## Section 3: Main Theorems for All Generator Counts `r : ℕ` -/
 
@@ -343,16 +345,16 @@ theorem exists_five_variable_quintic_froberg_witness {K : Type*} [Field K]
       (∀ i, (F i).IsHomogeneous 5) ∧
       ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j := by
   by_cases hr5 : r ≤ 5
-  · exact exists_quintic_witness_of_le_five K hr5
+  · exact exists_quintic_witness_of_le_5 K hr5
   by_cases hr126 : 126 ≤ r
   · exact exists_quintic_witness_of_ge_126 K hr126
   have hr_cases : r = 6 ∨ r = 7 ∨ r = 8 ∨ (9 ≤ r ∧ r ≤ 125) := by omega
   rcases hr_cases with rfl | rfl | rfl | ⟨hr9, hr125⟩
-  · exact exists_quintic_witness_six hchar
-  · exact exists_quintic_witness_seven hchar
-  · exact exists_quintic_witness_eight hchar
+  · exact exists_quintic_witness_6 hchar
+  · exact exists_quintic_witness_7 hchar
+  · exact exists_quintic_witness_8 hchar
   · have hadd : 5 + (r - 5) = r := by omega
-    obtain ⟨F₀, hF₀, hwit₀⟩ := exists_quintic_witness_nine_to_125 (K := K) hchar
+    obtain ⟨F₀, hF₀, hwit₀⟩ := exists_quintic_witness_9_to_125 (K := K) hchar
       (s := r - 5) (by omega) (by omega)
     refine ⟨F₀ ∘ Fin.cast hadd.symm, fun i => hF₀ (Fin.cast hadd.symm i), fun j => ?_⟩
     have hrange : Set.range (F₀ ∘ Fin.cast hadd.symm) = Set.range F₀ := by

@@ -12,6 +12,17 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity20D
 
+open TruthMines.UnitDistanceDensity10D (omega6 omega8 omega10)
+open TruthMines.UnitDistanceDensity12D (omega12)
+open TruthMines.UnitDistanceDensity14D (omega14)
+open TruthMines.UnitDistanceDensity16D (omega16)
+open TruthMines.UnitDistanceDensity18D (omega18)
+open TruthMines.UnitDistanceDensity18D
+  (inv_powers_sound hankelPQ_sInt_sound hankelH1_sInt_sound hankelH2_sInt_sound
+   hankelOut_j1_sound hankelOut_j2_sound hankelOut_om4_sound hankelOut_om6_sound
+   hankelOut_om8_sound hankelOut_om10_sound hankelOut_om12_sound hankelOut_om14_sound
+   hankelOut_om16_sound hankelOut_om18_sound)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 

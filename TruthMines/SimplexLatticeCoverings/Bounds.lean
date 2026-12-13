@@ -1,7 +1,7 @@
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FieldSimp
 import TruthMines.SimplexLatticeCoverings.FiniteGroups
-import TruthMines.SimplexLatticeCoverings.Four
+import TruthMines.SimplexLatticeCoverings.Dimension4
 
 /-!
 # Density bounds for lattice coverings of a simplex
@@ -23,20 +23,20 @@ noncomputable def density (L : AddSubgroup (Grid d)) (R : ℤ) : ℝ :=
 noncomputable def centroidDensity (d : ℕ) : ℝ :=
   ((d : ℝ) + 1) * (d : ℝ) ^ d / (2 ^ d * (d.factorial : ℝ))
 
-theorem four_bound :
+theorem bound_dim_4 :
     ∃ L : AddSubgroup (Grid 4), L.index = 2255 ∧ GridCover L 16 ∧ SimplexCover L 20 ∧
       density L 20 = 4000 / 1353 ∧ density L 20 < 3 ∧ density L 20 < centroidDensity 4 := by
   obtain ⟨hi, hg, hr⟩ := pentagonal_cover
   exact ⟨_, hi, hg, hr, by norm_num [density, hi, centroidDensity, Nat.factorial]⟩
 
-theorem five_bound :
+theorem bound_dim_5 :
     ∃ L : AddSubgroup (Grid 5), L.index = 9072 ∧ GridCover L 16 ∧ SimplexCover L 21 ∧
       density L 21 = 2401 / 640 := by
   obtain ⟨L, hi, hg, hr⟩ := one_correction_cover (d := 5) (by decide)
   change L.index = 9072 at hi
   exact ⟨L, hi, hg, hr, by norm_num [density, hi, Nat.factorial]⟩
 
-theorem six_bound :
+theorem bound_dim_6 :
     ∃ L : AddSubgroup (Grid 6), L.index = 134456 ∧ GridCover L 22 ∧ SimplexCover L 28 ∧
       density L 28 = 224 / 45 := by
   obtain ⟨L, hi, hg, hr⟩ := one_correction_cover (d := 6) (by decide)

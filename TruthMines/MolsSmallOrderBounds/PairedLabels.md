@@ -1,4 +1,4 @@
-# Sixteen mutually orthogonal Latin squares from paired labels
+# 16 mutually orthogonal Latin squares from paired labels
 
 [PairedLabels.lean](PairedLabels.lean) raises two lower bounds from 15 to 16.
 Here $N(n)$ is the [maximum size](Defs.lean) of a pairwise orthogonal family
@@ -6,8 +6,8 @@ of Latin squares of order $n$.
 
 | $q$ | $n=16q+1$ | Handbook | Here | Theorem in `TruthMines.MolsSmallOrderBounds.Paired` |
 | ---: | ---: | ---: | ---: | --- |
-| 461 | 7377 | 15 | 16 | `sixteen_le_maxMOLS_7377` |
-| 521 | 8337 | 15 | 16 | `sixteen_le_maxMOLS_8337` |
+| 461 | 7377 | 15 | 16 | `maxMOLS_7377_ge_16` |
+| 521 | 8337 | 15 | 16 | `maxMOLS_8337_ge_16` |
 
 The baseline is Table III.3.87 in the second edition of the *Handbook of
 Combinatorial Designs*, as transcribed in

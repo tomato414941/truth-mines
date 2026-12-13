@@ -50,10 +50,10 @@ $3 - \sqrt{5} \approx 0.7639320225$ down to $C^* \approx 0.7618195944$):
    - First explicit finite-degree breach of $3 - \sqrt{5}$: $D^*(34, 152)$ proves
      $c_{342} \le 261$ (`seymourNumber_342_le`), giving $261 / 342 = 29 / 38 \approx 0.7631579 < 3 - \sqrt{5}$
      (since $(3 \cdot 38 - 29)^2 = 85^2 = 7225 > 7220 = 5 \cdot 38^2$) and the all-$r$ inequality
-     `38 * seymourNumber r ≤ 29 * r + 9889` (`thirtyeight_mul_seymourNumber_le`).
+     `38 * seymourNumber r ≤ 29 * r + 9889` (`seymourNumber_bound_29_div_38`).
    - High-precision ray witness $D^*(162018, 720080)$: proves $c_{1600180} \le 1219049$
      (`seymourNumber_1600180_le`) and the unconditional all-$r$ inequality
-     `50000 * seymourNumber r ≤ 38091 * r + 60952450000` (`fiftythousand_mul_seymourNumber_le`,
+     `50000 * seymourNumber r ≤ 38091 * r + 60952450000` (`seymourNumber_bound_38091_div_50000`,
      slope $38091 / 50000 = 0.76182 < 3 - \sqrt{5}$).
 
 3. **Sharp Quartic Asymptotic Constant $C^*$ and Family Optimality (`QuarticAsymptoticBound.lean`)**:

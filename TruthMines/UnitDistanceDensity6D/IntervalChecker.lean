@@ -1,9 +1,10 @@
+import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
 import TruthMines.Core.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Bessel-Hankel Interval Checker for `ℝ⁶`
 
-Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.KernelFixedPoint`, using pure
+Zero-Mathlib Lean 4 verifier (using pure
 `Nat` / `Bool` / `List` primitives) for the 6D unit-distance-avoiding dual certificate:
 
 1. Exact rational planar coordinates `(x_i, y_i) / coordDen ∈ ℚ²` and exact rational pairwise
@@ -31,7 +32,7 @@ export TruthMines.KernelFixedPoint (
   SinCosVal evalFromU evalFromQ evalSinCosNat
 )
 
-/-- Common denominator `10^12` for rational dual multipliers `(B, cSix, cFour, cBesselTwo, w_C)`. -/
+/-- Common denominator `10^12` for rational dual multipliers `(B, c6, c4, cJ2, w_C)`. -/
 def W_DEN : Nat := 1000000000000
 
 /-- Doubled denominator `2 * 10^12` clearing the `1 / 2` factor in `Q_{i,j} = b_i b_j / 2`. -/
@@ -47,21 +48,10 @@ def T_GRID : Nat := 1024
 def T_TAIL_MAX : Nat := 2048
 def T_TAIL_MAX_NUM : Nat := 2097152
 
-/-- High-precision internal scale `2^60` for positive even/odd Bessel series evaluation on `[0, 16)`. -/
-def B_SER : Nat := 1152921504606846976
-
-/-- Scale ratio `B_SER / B_LO = 2^29`. -/
-def SER_TO_LO : Nat := 536870912
-
-/-- Exact `2^48`-scaled Hankel amplitude numerator (`hankelAmp = HANKEL_AMP_HI / B_HI`). -/
-def HANKEL_AMP_HI : Nat := 158805249889499
-
-def j0EvenDens : List Nat := [4, 144, 900, 3136, 8100, 17424, 33124, 57600, 93636, 144400, 213444, 304704, 422500, 571536]
-def j0OddDens  : List Nat := [36, 400, 1764, 5184, 12100, 24336, 44100, 73984, 116964, 176400, 256036, 360000, 492804, 659344]
-def om4EvenDens : List Nat := [12, 240, 1260, 4032, 9900, 20592, 38220, 65280, 104652, 159600, 233772, 331200, 456300, 613872]
-def om4OddDens  : List Nat := [72, 600, 2352, 6480, 14520, 28392, 50400, 83232, 129960, 194040, 279312, 390000, 530712, 706440]
-def om6EvenDens : List Nat := [24, 360, 1680, 5040, 11880, 24024, 43680, 73440, 116280, 175560, 255024, 358800, 491400, 657720]
-def om6OddDens  : List Nat := [120, 840, 3024, 7920, 17160, 32760, 57120, 93024, 143640, 212520, 303600, 421200, 570024, 755160]
+export TruthMines.BesselFixedPoint (
+  B_SER SER_TO_LO HANKEL_AMP_HI evalPosHorner evalSeriesUW
+  j0EvenDens j0OddDens om4EvenDens om4OddDens om6EvenDens om6OddDens
+)
 
 /-! ### Certificate Data Structures -/
 
@@ -88,9 +78,9 @@ structure RationalRadius where
 /-- Complete global dual certificate parameters for `m₁(ℝ⁶) ≤ bBoundNum / W_DEN`. -/
 structure GlobalCert6D where
   bBoundNum : Nat
-  cSix : SInt
-  cFour : SInt
-  cBesselTwo : SInt
+  c6 : SInt
+  c4 : SInt
+  cJ2 : SInt
   zZeroScaled : Nat
   mQuadUb : Nat
   errG : Nat
@@ -184,13 +174,13 @@ def allCutsSumAt (targetIdx : Nat) : List RawPlanarCut → SInt
     sAdd (cutMatSum c.weightNum c.bs targetIdx 0 c.bs c.distIdxMat)
          (allCutsSumAt targetIdx cs)
 
-def checkRadiiAggregation (cSixScaled : SInt) (cuts : List RawPlanarCut) :
+def checkRadiiAggregation (c6Scaled : SInt) (cuts : List RawPlanarCut) :
     Nat → List RationalRadius → Bool
   | _, [] => true
   | idx, r :: rs =>
-    let base := if Nat.beq r.rNum r.rDen then cSixScaled else sZero
+    let base := if Nat.beq r.rNum r.rDen then c6Scaled else sZero
     sEq (sAdd base (allCutsSumAt (Nat.add idx 1) cuts)) r.alpha &&
-    checkRadiiAggregation cSixScaled cuts (Nat.add idx 1) rs
+    checkRadiiAggregation c6Scaled cuts (Nat.add idx 1) rs
 
 def sumAlpha : List RationalRadius → SInt
   | [] => sZero
@@ -235,45 +225,31 @@ def calcTailUb6D (cJ2Mag c4Mag sTail : Nat) (rads : List RationalRadius) : Nat :
 
 /-- Master one-time check of the 6D rational planar hypermetric certificate. -/
 def checkGlobalCert6D (cert : GlobalCert6D) : Bool :=
-  let cSixScaled := sMulNat cert.cSix 2
-  let cFourScaled := sMulNat cert.cFour 2
-  let cJ2Scaled := sMulNat cert.cBesselTwo 2
+  let c6Scaled := sMulNat cert.c6 2
+  let c4Scaled := sMulNat cert.c4 2
+  let cJ2Scaled := sMulNat cert.cJ2 2
   let tTail := Nat.mul cert.sTail cert.sTail
   let okTailRange := Nat.ble 4 cert.sTail && Nat.ble tTail T_TAIL_MAX
   let okRads := checkAllRadii cert.rads && Nat.beq (countUnitRadii cert.rads) 1
   let okCuts := checkAllPlanarCuts cert.rads cert.cuts
   let okZ0 := sEq (sAdd (sOfNat (Nat.mul 2 cert.bBoundNum)) (allCutsSumAt 0 cert.cuts))
                   (sOfNat cert.zZeroScaled)
-  let okAgg := checkRadiiAggregation cSixScaled cert.cuts 0 cert.rads
+  let okAgg := checkRadiiAggregation c6Scaled cert.cuts 0 cert.rads
   let g0 := sAdd (sOfNat cert.zZeroScaled)
-              (sAdd cFourScaled (sumAlpha cert.rads))
+              (sAdd c4Scaled (sumAlpha cert.rads))
   let okH0 := sGeNat g0 W2_DEN
-  let okQuad := Nat.ble (calcMQuadUb6D cJ2Scaled.mag cFourScaled.mag cert.rads) cert.mQuadUb &&
+  let okQuad := Nat.ble (calcMQuadUb6D cJ2Scaled.mag c4Scaled.mag cert.rads) cert.mQuadUb &&
                 Nat.ble cert.mQuadUb W2_DEN
   let sumAMag := sumAlphaMag cert.rads
   let okErrG := Nat.ble (Nat.add (Nat.mul 200 cJ2Scaled.mag)
-                  (Nat.add (Nat.mul 60 cFourScaled.mag) (Nat.mul 35 sumAMag))) cert.errG
+                  (Nat.add (Nat.mul 60 c4Scaled.mag) (Nat.mul 35 sumAMag))) cert.errG
   let okErrL := Nat.ble (Nat.add (Nat.mul 206000 cJ2Scaled.mag)
-                  (Nat.add (Nat.mul 400 cFourScaled.mag) (Nat.mul 380 sumAMag))) cert.errL
-  let okTail := Nat.ble (calcTailUb6D cJ2Scaled.mag cFourScaled.mag cert.sTail cert.rads) cert.zZeroScaled
+                  (Nat.add (Nat.mul 400 c4Scaled.mag) (Nat.mul 380 sumAMag))) cert.errL
+  let okTail := Nat.ble (calcTailUb6D cJ2Scaled.mag c4Scaled.mag cert.sTail cert.rads) cert.zZeroScaled
   okTailRange && okRads && okCuts && okZ0 && okAgg && okH0 &&
     okQuad && okErrG && okErrL && okTail
 
 /-! ### Fixed-Point Positive Even/Odd Bessel Horner & Hankel `M = 3` Evaluators -/
-
-/-- Positive nested-ratio Horner evaluator at scale `B_SER = 2^60` (zero `Nat.sub`). -/
-def evalPosHorner (w : Nat) : List Nat → Nat
-  | [] => B_SER
-  | d :: ds =>
-    let acc := evalPosHorner w ds
-    Nat.add B_SER (Nat.div (Nat.mul w acc) (Nat.mul d B_SER))
-
-/-- Evaluates `⌊2^31 * (even - z/(ν+1) * odd)⌋` from `u = ⌊2^60 * z⌋` and `w = ⌊u² / 2^60⌋`. -/
-def evalSeriesUW (nuPlus1 : Nat) (evenDens oddDens : List Nat) (u w : Nat) : SInt :=
-  let ev := evalPosHorner w evenDens
-  let od := Nat.div (Nat.mul u (evalPosHorner w oddDens)) (Nat.mul nuPlus1 B_SER)
-  if Nat.ble od ev then sOfNat (Nat.div (Nat.sub ev od) SER_TO_LO)
-  else ⟨true, Nat.div (Nat.sub od ev) SER_TO_LO⟩
 
 /-- Hankel `M = 3` `2^31`-scale evaluation of `(J₁(y), J₂(y), Ω₄(y), Ω₆(y))` for `y = n / dy ≥ 16`. -/
 def evalHankelLarge6D (rHi t0Num n dy : Nat) : Bool × SInt × SInt × SInt × SInt :=
@@ -362,20 +338,20 @@ def checkMidpointAt6D (cert : GlobalCert6D) (t0Num hNum : Nat) : Bool :=
     let sLo := Nat.sqrt (Nat.div tLoNum T_GRID)
     let (uOk, j1Val, j2Val, om4Val) := evalUnitBessel6D t0Num
     if !uOk then false else
-    let cJ2Scaled := sMulNat cert.cBesselTwo 2
-    let cFourScaled := sMulNat cert.cFour 2
+    let cJ2Scaled := sMulNat cert.cJ2 2
+    let c4Scaled := sMulNat cert.c4 2
     let gInit := sAdd (sOfNat (Nat.mul cert.zZeroScaled B_LO))
-                   (sAdd (sMul cJ2Scaled j2Val) (sMul cFourScaled om4Val))
+                   (sAdd (sMul cJ2Scaled j2Val) (sMul c4Scaled om4Val))
     let tj1 := sTdivNat (sMulNat j1Val t0Num) T_GRID
     let lJ2 := sAdd tj1 (sNeg (sMulNat j2Val 2))
     let lInit := sAdd (sMul cJ2Scaled lJ2)
-                   (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
+                   (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
     let j2Curv := cdivNat cJ2Scaled.mag 2
     let om4Curv :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-        cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+        cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
                 (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-      else cdivNat cFourScaled.mag 8
+      else cdivNat c4Scaled.mag 8
     let (radsOk, gApp, lApp, constCurv, decayCurv) :=
       accumRadiiMidpoint6D t0Num tLoNum cert.rads gInit lInit j2Curv 0
     if !radsOk || gApp.neg then false else

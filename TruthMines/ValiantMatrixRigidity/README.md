@@ -12,10 +12,10 @@ $$\delta_* = \frac{2 - \sqrt{3}}{3} \approx 0.089316.$$
 
 | Corruption Fraction $\delta$ | Prior Best Known Over $\mathbb{F}_3$ | New Pure-Kernel Verified Bound | Theorem Identifier |
 | :--- | :--- | :--- | :--- |
-| $\delta = 1/100$ ($1\%$) | $\lfloor n^2 / 80 \rfloor$ for $n \ge 2000$ (Alman 2026) | $\lfloor n^2 / 16 \rfloor$ for **all** $n \ge 14$ | `walshHadamard_ternary_rigidity_onePercent_div_sixteen` |
-| $\delta = 1/100$ ($1\%$) | $\lfloor n^2 / 80 \rfloor$ for $n \ge 2000$ (Alman 2026) | $\lfloor n^2 / 15 \rfloor$ for **all** $n \ge 22$ | `walshHadamard_ternary_rigidity_onePercent_div_fifteen` |
-| $\delta = 1/20$ ($5\%$) | Not stated explicitly | $\lfloor n^2 / 32 \rfloor$ for **all** $n \ge 23$ | `walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo` |
-| $\delta = 2/25$ ($8\%$) | Not stated explicitly | $\lfloor n^2 / 135 \rfloor$ for **all** $n \ge 527$ | `walshHadamard_ternary_rigidity_eightPercent_div_hundredThirtyFive` |
+| $\delta = 1/100$ ($1\%$) | $\lfloor n^2 / 80 \rfloor$ for $n \ge 2000$ (Alman 2026) | $\lfloor n^2 / 16 \rfloor$ for **all** $n \ge 14$ | `walshHadamard_ternary_rigidity_1pct_div_16` |
+| $\delta = 1/100$ ($1\%$) | $\lfloor n^2 / 80 \rfloor$ for $n \ge 2000$ (Alman 2026) | $\lfloor n^2 / 15 \rfloor$ for **all** $n \ge 22$ | `walshHadamard_ternary_rigidity_1pct_div_15` |
+| $\delta = 1/20$ ($5\%$) | Not stated explicitly | $\lfloor n^2 / 32 \rfloor$ for **all** $n \ge 23$ | `walshHadamard_ternary_rigidity_5pct_div_32` |
+| $\delta = 2/25$ ($8\%$) | Not stated explicitly | $\lfloor n^2 / 135 \rfloor$ for **all** $n \ge 527$ | `walshHadamard_ternary_rigidity_8pct_div_135` |
 | Every $\delta \in (0, \frac{2 - \sqrt{3}}{3})$ | Mentioned qualitatively for small $\delta$ | $\exists c(\delta) > 0, N_{\min},\; \lfloor c(\delta) n^2 \rfloor$ for $n \ge N_{\min}$ | `walshHadamard_ternary_quadratic_rigidity_below_critical_threshold` |
 | Every $\delta \in [\frac{2 - \sqrt{3}}{3}, \frac{2}{3}]$ | Open whether signed-column method extends | Unrelaxed Lemma 2 $TT^*$ bound $< 2^n$ ($r < (\log_3 2) n$) for **all** $1 \le k \le n$, **all** $s \in \mathbb{N}$ | `signed_column_phase_method_collapses_at_critical_threshold` |
 
@@ -49,7 +49,7 @@ $$\mathbb{E}_{\beta \in \Omega}\!\left[\lvert\langle p_\alpha, p_\beta\rangle\rv
   - `rank_le_iff_hasFactorRankLe`, `card_image_mulVec_le_pow`, and `dvirLiu_product_matrixRigidity_le`: equivalence between `Matrix.rank L ≤ r` over any field and outer-product factorization through `Fin r`, finite-field image cardinality bound $\lvert\{L v\}\rvert \le \lvert F\rvert^r$, and Dvir–Liu row-sparse product non-rigidity.
   - `exists_bitCut_wires_le`, `valiant_linearCircuit_rigidity_bound`, and `valiant_circuit_lower_bound_of_matrixRigidity`: Valiant's MFCS 1977 bit-projection wire-cut separator for fan-in-$\Delta$, depth-$2^L$ acyclic linear circuits and the resulting circuit size-depth lower bound reduction.
 - [`WalshHadamardPolynomialNonRigidity.lean`](WalshHadamardPolynomialNonRigidity.lean)
-  - `walshHadamard_mul_self`, `walshHadamard_rank_eq_two_pow`, and `walshHadamard_charTwo_matrixRigidity_one`: full rank $2^n$ of $H_n$ when $\operatorname{char}(F) \ne 2$ and rank-$1$ collapse when $\operatorname{char}(F) = 2$.
+  - `walshHadamard_mul_self`, `walshHadamard_rank_eq_two_pow`, and `walshHadamard_char2_matrixRigidity_one`: full rank $2^n$ of $H_n$ when $\operatorname{char}(F) \ne 2$ and rank-$1$ collapse when $\operatorname{char}(F) = 2$.
   - `sliceApproxMatrix_eq_walshHadamard_on_band`, `almanWilliams_walshHadamard_combinatorial_bound`, and `almanWilliams_walshHadamard_sublinear_nonrigidity`: division-free integer binomial slice approximation and the full Alman–Williams sublinear-rank, row-sparse non-rigidity theorem over every field $F$.
 - [`TernaryPhaseOverlapEngine.lean`](TernaryPhaseOverlapEngine.lean)
   - `cInner_cauchy_schwarz` and `fewOutputs_even_moment_bound`: algebraic Lagrange Cauchy–Schwarz over $\mathbb{C}$ and the square-root-free higher-even-moment Hermitian $TT^*$ organizing inequality.
@@ -57,7 +57,7 @@ $$\mathbb{E}_{\beta \in \Omega}\!\left[\lvert\langle p_\alpha, p_\beta\rangle\rv
   - `card_indepCubeTuples`, `nonIndep_tuples_card_le`, and `grassmann_intersection_tail_le`: exact basis-extension counting in $\mathbb{F}_2^n$ and the Grassmannian subspace-intersection tail bound.
 - [`SuperlogRigidityRecordAndBarrier.lean`](SuperlogRigidityRecordAndBarrier.lean)
   - `nontrivial_ternary_character_re_im_locked`, `probe_signal_real_expectation_ge`, `phaseEncode_walshHadamard_probeVec_eq`, `cInner_probe_target_eq`, `probe_overlap_even_moment_sum_le`, and `lt_walshHadamard_ternary_rigidity_of_even_moment`: complete ternary root-of-unity Plancherel engine and master even-moment rigidity criterion.
-  - `lt_rigidity_of_checkEvenMomentWindow`, `lt_rigidity_of_asymptotic_rational_cert`, `walshHadamard_ternary_rigidity_onePercent_div_sixteen`, `walshHadamard_ternary_rigidity_onePercent_div_fifteen`, `walshHadamard_ternary_rigidity_fivePercent_div_thirtyTwo`, `walshHadamard_ternary_rigidity_eightPercent_div_hundredThirtyFive`, and `walshHadamard_ternary_quadratic_rigidity_below_critical_threshold`: improved quadratic-logarithmic rigidity bounds across $(0, \frac{2 - \sqrt{3}}{3})$.
+  - `lt_rigidity_of_checkEvenMomentWindow`, `lt_rigidity_of_asymptotic_rational_cert`, `walshHadamard_ternary_rigidity_1pct_div_16`, `walshHadamard_ternary_rigidity_1pct_div_15`, `walshHadamard_ternary_rigidity_5pct_div_32`, `walshHadamard_ternary_rigidity_8pct_div_135`, and `walshHadamard_ternary_quadratic_rigidity_below_critical_threshold`: improved quadratic-logarithmic rigidity bounds across $(0, \frac{2 - \sqrt{3}}{3})$.
   - `card_indepCubeTuples_topModeFiber`, `diagonal_fourier_overlap_moment_ge`, and `signed_column_phase_method_collapses_at_critical_threshold`: universal top-mode overlap lower bound and exact critical collapse on $[\frac{2 - \sqrt{3}}{3}, \frac{2}{3}]$.
 - [`Questions.lean`](Questions.lean)
   - Registers the settled propositions `ValiantLinearCircuitRigidityReduction`, `AlmanWilliamsWalshHadamardSublinearNonRigidity`, `ImprovedWalshHadamardTernaryQuadraticRigidity`, and `SignedColumnPhaseMethodCriticalCollapse` alongside the open frontier questions `ValiantMatrixRigidityConjectureOverTernaryField`, `WalshHadamardSuperquadraticLogRankRigidity`, and `WalshHadamardSupercriticalTernaryQuadraticRigidity`.

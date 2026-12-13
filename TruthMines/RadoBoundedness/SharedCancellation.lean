@@ -48,7 +48,7 @@ private theorem strong {p : ℕ} (hp : p.Prime) {a b c : ℤ}
     (hn : NonRadoThree a b c) (hno : ¬AvoidsThree a b c 11) (sep : ¬InBand p a b)
     (ha : vp p a≠0) (hb : vp p b≠0) (hc : vp p c=0) :
     vp p a=vp p b ∧ 11*vp p a < 4*vp p (a+b) := by
-  obtain ⟨eq,h⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn hno ha hb hc
+  obtain ⟨eq,h⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn hno ha hb hc
   exact ⟨eq,lt_of_not_ge (fun le => sep ⟨Nat.pos_of_ne_zero ha,eq,h,le⟩)⟩
 
 private theorem divisor {a b c : ℤ} (hn : NonRadoThree a b c)
@@ -210,7 +210,7 @@ theorem exists_prime_in_band {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     (hno : ¬AvoidsThree a b (-c) 11) :
     ∃ p : ℕ, p.Prime ∧ (InBand p a b ∨ InBand p a (-c) ∨ InBand p b (-c)) := by
   apply ordered ha hab hc hn hg hno (squarefree_primorial 79)
-    (QuadraticAbc.primorial_seventy_nine_dvd hno)
+    (QuadraticAbc.primorial_79_dvd hno)
   rw [primorial_value]
   decide
 
@@ -255,7 +255,7 @@ open SharedCancellation
 
 /-- Eleven colours suffice unless two primitive coefficients have equal
 positive prime orders and their signed sum has order in `(8d/3,11d/4]`. -/
-theorem minColours_le_eleven_of_no_shared_cancellation (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_no_shared_cancellation (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : let g := ((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs
          ∀ p : ℕ, p.Prime → ∀ i j : Fin 3, i ≠ j →
            ¬InBand p (a i / (g:ℤ)) (a j / (g:ℤ))) : minColours a ≤ 11 := by
@@ -275,11 +275,11 @@ theorem minColours_le_eleven_of_no_shared_cancellation (a : Fin 3 → ℤ) (hn :
 
 /-- When every pair gcd of normalized coefficients is fourth-power-free,
 eleven colours suffice. Singleton prime powers have unrestricted order. -/
-theorem minColours_le_eleven_of_fourth_power_free_pair_gcds (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_fourth_power_free_pair_gcds (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : let g := ((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs
          ∀ p : ℕ, p.Prime → ∀ i j : Fin 3, i ≠ j →
            ¬p^4 ∣ (a i / (g:ℤ)).natAbs.gcd (a j / (g:ℤ)).natAbs) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_no_shared_cancellation a hn
+  apply minColours_le_11_of_no_shared_cancellation a hn
   intro g p hp i j ne band
   obtain ⟨pos,eq,lo,hi⟩ := band
   have four : 4 ≤ vp p (a i/(g:ℤ)) := by omega

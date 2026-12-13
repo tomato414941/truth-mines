@@ -67,7 +67,7 @@ private lemma divided_difference (hx : row a u c x = row b v d x)
   apply mul_left_cancel₀ (sub_ne_zero.mpr hxy)
   linear_combination -he
 
-private lemma three (ha : a ≠ 0) (hab : ¬IsSquare (a * (a - 4 * b)))
+private lemma eq_of_3_agreements (ha : a ≠ 0) (hab : ¬IsSquare (a * (a - 4 * b)))
     (hba : ¬IsSquare (b * (b - 4 * a)))
     (hx : row a u c x = row b v d x) (hy : row a u c y = row b v d y)
     (hz : row a u c z = row b v d z) (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
@@ -132,7 +132,7 @@ theorem of_multipliers [Fintype F] (S : Finset F) {q : ℕ} (hF : Fintype.card F
   have bound {i j : S × F × F} (h : i ≠ j) : #{t | code i t = code j t} ≤ 2 := by
     by_contra! hlt
     obtain ⟨x, y, z, hx, hy, hz, hxy, hxz, hyz⟩ := two_lt_card_iff.mp hlt
-    have hh := three (nz i.1) (good i.1 i.1.property j.1 j.1.property)
+    have hh := eq_of_3_agreements (nz i.1) (good i.1 i.1.property j.1 j.1.property)
       (good j.1 j.1.property i.1 i.1.property) (u := i.2.1) (v := j.2.1)
       (c := i.2.2) (d := j.2.2) (x := e.symm x) (y := e.symm y) (z := e.symm z)
       (e.injective (mem_filter.mp hx).2) (e.injective (mem_filter.mp hy).2)

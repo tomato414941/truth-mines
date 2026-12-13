@@ -40,12 +40,12 @@ theorem paritySeparatedOddBiasAndrews_proved : ParitySeparatedOddBiasAndrews :=
 
 /-- **Conjecture 10.3 (first part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 In Convention (A), `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every even `n ≥ 2`. -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "even_andrews_five_mul_q_od_eu_lt_q_eu_od"]
+@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "even_andrews_5_mul_q_od_eu_lt_q_eu_od"]
 def ParitySeparatedRatioFiveEvenAndrews : Prop :=
   ∀ n : ℕ, Even n → 2 ≤ n → 5 * q_od_eu .andrews n < q_eu_od .andrews n
 
 theorem paritySeparatedRatioFiveEvenAndrews_proved : ParitySeparatedRatioFiveEvenAndrews :=
-  fun _ heven hn => even_andrews_five_mul_q_od_eu_lt_q_eu_od heven hn
+  fun _ heven hn => even_andrews_5_mul_q_od_eu_lt_q_eu_od heven hn
 
 /-- **Conjecture 10.3 (second part) of Alanazi–Kalita–Mahanta–Saikia** (`arXiv:2611.38934v1`):
 In the Ballantine–Welch convention, `2 * p_ed_ou .bw n < p_ou_ed .bw n` for `n = 23`
@@ -68,17 +68,17 @@ def ParitySeparatedUpperHalfBoundBW : Prop :=
 theorem paritySeparatedUpperHalfBoundBW_proved : ParitySeparatedUpperHalfBoundBW :=
   fun _ hn => q_ed_ou_bw_le_partCount_half hn
 
-/-- **Odd-`n` Ratio-Five Threshold in Convention (A)**
+/-- **Odd-`n` Ratio-5 Threshold in Convention (A)**
 (Remark 10.6 of `arXiv:2611.38934v1`, observed there for odd `61 ≤ n ≤ 400` with failures
 for odd `n ≤ 59`, and proved unconditionally in `OddRatioFive.lean` together with complete
 reversal `q_eu_od .andrews n ≤ 5 * q_od_eu .andrews n` for every odd `n < 61`):
 `5 * q_od_eu .andrews n < q_eu_od .andrews n` for every odd `n ≥ 61`. -/
-@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "odd_andrews_five_mul_q_od_eu_lt_q_eu_od"]
+@[open_question, search_keys "2611.38934" "partitions with parts separated by parity" "odd_andrews_5_mul_q_od_eu_lt_q_eu_od"]
 def ParitySeparatedRatioFiveOddAndrews : Prop :=
   ∀ n : ℕ, Odd n → 61 ≤ n → 5 * q_od_eu .andrews n < q_eu_od .andrews n
 
 theorem paritySeparatedRatioFiveOddAndrews_proved : ParitySeparatedRatioFiveOddAndrews :=
-  fun _ hodd hn => odd_andrews_five_mul_q_od_eu_lt_q_eu_od hodd hn
+  fun _ hodd hn => odd_andrews_5_mul_q_od_eu_lt_q_eu_od hodd hn
 
 /-- **Even-`n` Comparison in Convention (A)**
 (Remark 10.2 of `arXiv:2611.38934v1`, observed there for even `n ≤ 400`, and proved

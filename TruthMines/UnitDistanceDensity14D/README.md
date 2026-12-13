@@ -20,7 +20,7 @@ $$m_1(\mathbb{R}^{14}) \le \frac{19}{250000} = 0.000076 < \frac{1}{13157} \appro
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
    Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 14$, including the explicit $8^{14}$-color proper Borel grid coloring (`boxColorCoord 4`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{14}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
-2. **Fourteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`SphericalProfiles.lean`, `SphericalTwelveProfile.lean`, `SphericalFourteenProfile.lean`, `RotationalAverage.lean`)**:
+2. **Fourteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical14DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_{14}(x) = J_0(x) + \frac{12}{7} J_2(x) + \frac{15}{14} J_4(x) + \frac{10}{21} J_6(x) + \frac{1}{7} J_8(x) + \frac{2}{77} J_{10}(x) + \frac{1}{462} J_{12}(x) = \frac{1024}{231\pi} \int_0^\pi \cos(x \cos\theta) \sin^{12}\theta\,d\theta = \frac{46080 J_6(x)}{x^6},$$
    establishes its alternating power series remainder, pure rational sextic decay $|\Omega_{14}(x)| \le 46080 / x^6$, exact Bessel recurrence $x^2 \Omega_{14}(x) = 120(\Omega_{12}(x) - \Omega_{10}(x))$, global and $[16, \infty)$ decaying second-derivative Taylor bounds ($|\Omega_{14}''(x)| \le 1/2$ globally and $|\Omega_{14}''(x)| \le 4 / x^2$ on $[16, \infty)$), and proves $O(14)$ two-plane rotational averaging on `rotDomain` via Householder reflections on $S^{13}$.

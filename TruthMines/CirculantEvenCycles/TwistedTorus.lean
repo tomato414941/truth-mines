@@ -7,14 +7,14 @@ import Mathlib.Tactic.Ring
 # Twisted-Torus 3-ECD Colourings and Non-Invertible 4-Regular Circulants
 
 This module proves that every connected simple non-invertible 4-regular circulant graph
-`C_n(a, b)` of odd order `n ≥ 7` admits a `3`-ecd (`HasKEcd (circulantFour n a b) 3`).
+`C_n(a, b)` of odd order `n ≥ 7` admits a `3`-ecd (`HasKEcd (circulant4 n a b) 3`).
 
 Using the twisted-torus isomorphism from `TruthMines.CirculantEvenCycles.PathColoring`,
 every such circulant is isomorphic to `twistedTorusGraph L d s` with odd `L, d ≥ 3` and
 `0 ≤ s < L`. We establish explicit closed-form `3`-ecd colourings covering all twisted-torus
 regimes:
 - unit-predecessor twist (`s = L - 1`),
-- width-five twist (`L = 5, s = 2`),
+- width-5 twist (`L = 5, s = 2`),
 - coprime twist (`L ≥ 7, 2 ≤ s < L / 2, Nat.Coprime s L`),
 - untwisted grid (`s = 0, d > L`), and
 - composite twist (`d > gcd s L ≥ 3, 0 < s < L / 2`).
@@ -53,8 +53,8 @@ private abbrev ValidClassQuad (h1 h2 v1 v2 : ℕ) : Prop :=
 
 /-- Class-level reduction for `3`-ecd colourings of `twistedTorusGraph L d s`.
 Horizontal edges receive even colours `2 * cH x y` and vertical edges receive odd colours
-`2 * cV x y + 1`, so `ValidFourTuple` reduces to `ValidClassQuad` at every grid vertex. -/
-private theorem hasThreeEcd_twistedTorus_of_classes {L d s : ℕ} [NeZero L] [NeZero d]
+`2 * cV x y + 1`, so `Valid4Tuple` reduces to `ValidClassQuad` at every grid vertex. -/
+private theorem has3Ecd_twistedTorus_of_classes {L d s : ℕ} [NeZero L] [NeZero d]
     (hL : 3 ≤ L) (hd : 3 ≤ d) (hs : s < L)
     (cH cV : ℕ → ℕ → ℕ)
     (hcH : ∀ x < L, ∀ y < d, cH x y < 3)
@@ -71,7 +71,7 @@ private theorem hasThreeEcd_twistedTorus_of_classes {L d s : ℕ} [NeZero L] [Ne
   let fV : Fin L × Fin d → Fin 6 := fun p =>
     ⟨2 * cV p.1.val p.2.val + 1, by have := hcV p.1.val p.1.isLt p.2.val p.2.isLt; omega⟩
   have hvalid4 : ∀ p : Fin L × Fin d,
-      ValidFourTuple
+      Valid4Tuple
         (fH ((horizStep L d).symm p)) (fH p)
         (fV ((vertStep L d s).symm p)) (fV p) := by
     rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
@@ -81,7 +81,7 @@ private theorem hasThreeEcd_twistedTorus_of_classes {L d s : ℕ} [NeZero L] [Ne
       · rw [show x + (L - 1) = (x - 1) + L by omega, Nat.add_mod_right,
           Nat.mod_eq_of_lt (by omega)]
     have hv := hvalid x hx y hy
-    refine validFourTuple_of_even_odd ?_ ?_ ?_ ?_ ?_ ?_
+    refine valid4Tuple_of_even_odd ?_ ?_ ?_ ?_ ?_ ?_
     · dsimp only [fH]; omega
     · dsimp only [fH]; omega
     · dsimp only [fV]; omega
@@ -102,7 +102,7 @@ private theorem hasThreeEcd_twistedTorus_of_classes {L d s : ℕ} [NeZero L] [Ne
         rcases hv.2 with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · left; constructor <;> omega
         · right; constructor <;> omega
-  rcases exists_isKEcdColoring_three_twistedTorus hL hd hs fH fV hvalid4 with ⟨F, hF⟩
+  rcases exists_isKEcdColoring_3_twistedTorus hL hd hs fH fV hvalid4 with ⟨F, hF⟩
   exact isKEcdColoring_imp_hasKEcd hF
 
 /-! ### Reusable horizontal-row parity patterns -/
@@ -346,12 +346,12 @@ private lemma unitPredVertClass_of_ge_two {L d x y : ℕ} (hd2 : d % 2 = 1) (hx 
   rw [if_neg (by omega), if_neg (by omega), add_mul_odd_mod_two _ _ _ d hd2]
 
 /-- Every twisted torus `T(L, d, L - 1)` with odd `L, d ≥ 3` admits a `3`-ecd. -/
-theorem twistedTorus_unitPred_hasThreeEcd {L d : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_unitPred_has3Ecd {L d : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 3 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d) :
     HasKEcd (twistedTorusGraph L d (L - 1)) 3 := by
   have hL2 : L % 2 = 1 := odd_mod_two hoddL
   have hd2 : d % 2 = 1 := odd_mod_two hoddD
-  refine hasThreeEcd_twistedTorus_of_classes hL hd (by omega)
+  refine has3Ecd_twistedTorus_of_classes hL hd (by omega)
     (fun x _ => zeroCutRow x) (unitPredVertClass L d) ?_ ?_ ?_
   · intro x _ y _; exact zeroCutRow_lt x
   · intro x _ y _; unfold unitPredVertClass; split_ifs <;> omega
@@ -425,52 +425,52 @@ theorem twistedTorus_unitPred_hasThreeEcd {L d : ℕ} [NeZero L] [NeZero d]
               unfold unitPredVertClass; rw [if_pos rfl, if_neg (by omega)]
             rw [hv1]; unfold ValidClassQuad; omega
 
-/-! ### Width-five twist (`L = 5, s = 2`) -/
+/-! ### Width-5 twist (`L = 5, s = 2`) -/
 
-private def widthFiveHorizClass (x y : ℕ) : ℕ :=
+private def width5HorizClass (x y : ℕ) : ℕ :=
   let x0 := if y < 3 then y else 3
   if x = x0 then 2 else (1 + (x + 5 - (x0 + 1)) % 5) % 2
 
-private def widthFiveVertClass (x y : ℕ) : ℕ :=
+private def width5VertClass (x y : ℕ) : ℕ :=
   if x = 0 then y % 2
   else if x = 1 then (if y = 0 then 2 else (y + 1) % 2)
   else if x = 2 then (if y = 1 then 2 else if y = 0 then 1 else y % 2)
   else if x = 3 then (if y = 2 then 2 else if y < 2 then y % 2 else if y % 2 = 0 then 2 else 0)
   else (if y < 3 then (y + 1) % 2 else if y % 2 = 1 then 2 else 1)
 
-private lemma widthFiveVertClass_wrap {d : ℕ} (hd : 3 ≤ d) (hd2 : d % 2 = 1) :
-    widthFiveVertClass 0 (d - 1) = 0 ∧
-    widthFiveVertClass 1 (d - 1) = 1 ∧
-    widthFiveVertClass 2 (d - 1) = 0 ∧
-    widthFiveVertClass 3 (d - 1) = 2 ∧
-    widthFiveVertClass 4 (d - 1) = 1 := by
+private lemma width5VertClass_wrap {d : ℕ} (hd : 3 ≤ d) (hd2 : d % 2 = 1) :
+    width5VertClass 0 (d - 1) = 0 ∧
+    width5VertClass 1 (d - 1) = 1 ∧
+    width5VertClass 2 (d - 1) = 0 ∧
+    width5VertClass 3 (d - 1) = 2 ∧
+    width5VertClass 4 (d - 1) = 1 := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · unfold widthFiveVertClass; rw [if_pos rfl]; omega
-  · unfold widthFiveVertClass; rw [if_neg (by omega), if_pos rfl, if_neg (by omega)]; omega
-  · unfold widthFiveVertClass
+  · unfold width5VertClass; rw [if_pos rfl]; omega
+  · unfold width5VertClass; rw [if_neg (by omega), if_pos rfl, if_neg (by omega)]; omega
+  · unfold width5VertClass
     rw [if_neg (by omega), if_neg (by omega), if_pos rfl, if_neg (by omega), if_neg (by omega)]
     omega
-  · unfold widthFiveVertClass
+  · unfold width5VertClass
     rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl]
     by_cases h2 : d - 1 = 2
     · rw [if_pos h2]
     · rw [if_neg h2, if_neg (by omega), if_pos (by omega)]
-  · unfold widthFiveVertClass
+  · unfold width5VertClass
     rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
     by_cases h3 : d - 1 < 3
     · rw [if_pos h3]; omega
     · rw [if_neg h3, if_neg (by omega)]
 
 /-- Every twisted torus `T(5, d, 2)` with odd `d ≥ 3` admits a `3`-ecd. -/
-theorem twistedTorus_widthFive_hasThreeEcd {d : ℕ} [NeZero d]
+theorem twistedTorus_width5_has3Ecd {d : ℕ} [NeZero d]
     (hoddD : Odd d) (hd : 3 ≤ d) :
     HasKEcd (twistedTorusGraph 5 d 2) 3 := by
   have hd2 : d % 2 = 1 := odd_mod_two hoddD
-  have ⟨hw0, hw1, hw2, hw3, hw4⟩ := widthFiveVertClass_wrap hd hd2
-  refine hasThreeEcd_twistedTorus_of_classes (by omega) hd (by omega)
-    widthFiveHorizClass widthFiveVertClass ?_ ?_ ?_
-  · intro x _ y _; unfold widthFiveHorizClass; dsimp only; split_ifs <;> omega
-  · intro x _ y _; unfold widthFiveVertClass; split_ifs <;> omega
+  have ⟨hw0, hw1, hw2, hw3, hw4⟩ := width5VertClass_wrap hd hd2
+  refine has3Ecd_twistedTorus_of_classes (by omega) hd (by omega)
+    width5HorizClass width5VertClass ?_ ?_ ?_
+  · intro x _ y _; unfold width5HorizClass; dsimp only; split_ifs <;> omega
+  · intro x _ y _; unfold width5VertClass; split_ifs <;> omega
   · intro x hx y hy
     rcases (show y = 0 ∨ y = 1 ∨ y = 2 ∨ y = 3 ∨ 4 ≤ y by omega) with
       rfl | rfl | rfl | rfl | hy4
@@ -501,70 +501,70 @@ theorem twistedTorus_widthFive_hasThreeEcd {d : ℕ} [NeZero d]
       have hy1n3 : ¬ (y - 1 < 3) := by omega
       rcases (show x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 by omega) with
         rfl | rfl | rfl | rfl | rfl
-      · have hh1 : widthFiveHorizClass 4 y = 1 := by simp [widthFiveHorizClass, hyn3]
-        have hh2 : widthFiveHorizClass 0 y = 0 := by simp [widthFiveHorizClass, hyn3]
-        have hv1 : widthFiveVertClass 0 (y - 1) = (y - 1) % 2 := rfl
-        have hv2 : widthFiveVertClass 0 y = y % 2 := rfl
+      · have hh1 : width5HorizClass 4 y = 1 := by simp [width5HorizClass, hyn3]
+        have hh2 : width5HorizClass 0 y = 0 := by simp [width5HorizClass, hyn3]
+        have hv1 : width5VertClass 0 (y - 1) = (y - 1) % 2 := rfl
+        have hv2 : width5VertClass 0 y = y % 2 := rfl
         rw [if_pos rfl, if_pos hy0, hh1, hh2, hv1, hv2]; unfold ValidClassQuad; omega
-      · have hh1 : widthFiveHorizClass 0 y = 0 := by simp [widthFiveHorizClass, hyn3]
-        have hh2 : widthFiveHorizClass 1 y = 1 := by simp [widthFiveHorizClass, hyn3]
-        have hv1 : widthFiveVertClass 1 (y - 1) = (y - 1 + 1) % 2 := by
-          unfold widthFiveVertClass; rw [if_neg (by omega), if_pos rfl, if_neg (by omega)]
-        have hv2 : widthFiveVertClass 1 y = (y + 1) % 2 := by
-          unfold widthFiveVertClass; rw [if_neg (by omega), if_pos rfl, if_neg (by omega)]
+      · have hh1 : width5HorizClass 0 y = 0 := by simp [width5HorizClass, hyn3]
+        have hh2 : width5HorizClass 1 y = 1 := by simp [width5HorizClass, hyn3]
+        have hv1 : width5VertClass 1 (y - 1) = (y - 1 + 1) % 2 := by
+          unfold width5VertClass; rw [if_neg (by omega), if_pos rfl, if_neg (by omega)]
+        have hv2 : width5VertClass 1 y = (y + 1) % 2 := by
+          unfold width5VertClass; rw [if_neg (by omega), if_pos rfl, if_neg (by omega)]
         rw [if_neg (by omega), if_pos hy0, hh1, hh2, hv1, hv2]; unfold ValidClassQuad; omega
-      · have hh1 : widthFiveHorizClass 1 y = 1 := by simp [widthFiveHorizClass, hyn3]
-        have hh2 : widthFiveHorizClass 2 y = 0 := by simp [widthFiveHorizClass, hyn3]
-        have hv1 : widthFiveVertClass 2 (y - 1) = (y - 1) % 2 := by
-          unfold widthFiveVertClass
+      · have hh1 : width5HorizClass 1 y = 1 := by simp [width5HorizClass, hyn3]
+        have hh2 : width5HorizClass 2 y = 0 := by simp [width5HorizClass, hyn3]
+        have hv1 : width5VertClass 2 (y - 1) = (y - 1) % 2 := by
+          unfold width5VertClass
           rw [if_neg (by omega), if_neg (by omega), if_pos rfl, if_neg (by omega),
             if_neg (by omega)]
-        have hv2 : widthFiveVertClass 2 y = y % 2 := by
-          unfold widthFiveVertClass
+        have hv2 : width5VertClass 2 y = y % 2 := by
+          unfold width5VertClass
           rw [if_neg (by omega), if_neg (by omega), if_pos rfl, if_neg (by omega),
             if_neg (by omega)]
         rw [if_neg (by omega), if_pos hy0, hh1, hh2, hv1, hv2]; unfold ValidClassQuad; omega
-      · have hh1 : widthFiveHorizClass 2 y = 0 := by simp [widthFiveHorizClass, hyn3]
-        have hh2 : widthFiveHorizClass 3 y = 2 := by simp [widthFiveHorizClass, hyn3]
+      · have hh1 : width5HorizClass 2 y = 0 := by simp [width5HorizClass, hyn3]
+        have hh2 : width5HorizClass 3 y = 2 := by simp [width5HorizClass, hyn3]
         rw [if_neg (by omega), if_pos hy0, hh1, hh2]
         by_cases hp : y % 2 = 0
-        · have hv1 : widthFiveVertClass 3 (y - 1) = 0 := by
-            unfold widthFiveVertClass
+        · have hv1 : width5VertClass 3 (y - 1) = 0 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl,
               if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-          have hv2 : widthFiveVertClass 3 y = 2 := by
-            unfold widthFiveVertClass
+          have hv2 : width5VertClass 3 y = 2 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl,
               if_neg (by omega), if_neg (by omega), if_pos hp]
           rw [hv1, hv2]; unfold ValidClassQuad; omega
-        · have hv1 : widthFiveVertClass 3 (y - 1) = 2 := by
-            unfold widthFiveVertClass
+        · have hv1 : width5VertClass 3 (y - 1) = 2 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl,
               if_neg (by omega), if_neg (by omega), if_pos (by omega)]
-          have hv2 : widthFiveVertClass 3 y = 0 := by
-            unfold widthFiveVertClass
+          have hv2 : width5VertClass 3 y = 0 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_pos rfl,
               if_neg (by omega), if_neg (by omega), if_neg hp]
           rw [hv1, hv2]; unfold ValidClassQuad; omega
-      · have hh1 : widthFiveHorizClass 3 y = 2 := by simp [widthFiveHorizClass, hyn3]
-        have hh2 : widthFiveHorizClass 4 y = 1 := by simp [widthFiveHorizClass, hyn3]
+      · have hh1 : width5HorizClass 3 y = 2 := by simp [width5HorizClass, hyn3]
+        have hh2 : width5HorizClass 4 y = 1 := by simp [width5HorizClass, hyn3]
         rw [if_neg (by omega), if_pos hy0, hh1, hh2]
         by_cases hp : y % 2 = 1
-        · have hv1 : widthFiveVertClass 4 (y - 1) = 1 := by
-            unfold widthFiveVertClass
+        · have hv1 : width5VertClass 4 (y - 1) = 1 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
               if_neg hy1n3, if_neg (by omega)]
-          have hv2 : widthFiveVertClass 4 y = 2 := by
-            unfold widthFiveVertClass
+          have hv2 : width5VertClass 4 y = 2 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
               if_neg hyn3, if_pos hp]
           rw [hv1, hv2]; unfold ValidClassQuad; omega
-        · have hv1 : widthFiveVertClass 4 (y - 1) = 2 := by
-            unfold widthFiveVertClass
+        · have hv1 : width5VertClass 4 (y - 1) = 2 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
               if_neg hy1n3, if_pos (by omega)]
-          have hv2 : widthFiveVertClass 4 y = 1 := by
-            unfold widthFiveVertClass
+          have hv2 : width5VertClass 4 y = 1 := by
+            unfold width5VertClass
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
               if_neg hyn3, if_neg hp]
           rw [hv1, hv2]; unfold ValidClassQuad; omega
@@ -646,13 +646,13 @@ private lemma untwistedVertClass_of_ge_two {L d x y : ℕ} (hLd : L < d) (hx : 2
     cyclic_shift_eq hy (by omega : x ≤ d)]
 
 /-- Every untwisted torus `T(L, d, 0)` with odd `3 ≤ L < d` admits a `3`-ecd. -/
-theorem twistedTorus_untwisted_hasThreeEcd {L d : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_untwisted_has3Ecd {L d : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 3 ≤ L) (hoddD : Odd d) (hLd : L < d) :
     HasKEcd (twistedTorusGraph L d 0) 3 := by
   have hL2 : L % 2 = 1 := odd_mod_two hoddL
   have hd2 : d % 2 = 1 := odd_mod_two hoddD
   have hd : 3 ≤ d := by omega
-  refine hasThreeEcd_twistedTorus_of_classes hL hd (by omega)
+  refine has3Ecd_twistedTorus_of_classes hL hd (by omega)
     (untwistedHorizClass L) (untwistedVertClass L d) ?_ ?_ ?_
   · intro x _ y _
     unfold untwistedHorizClass
@@ -912,7 +912,7 @@ private lemma coprimeShiftKVal_step_y (L s t a k y : ℕ) (hy : 0 < y) :
     coprimeShiftKVal L s t a k (y - 1) ≠ coprimeShiftKVal L s t a k y := by
   unfold coprimeShiftKVal; dsimp only; split_ifs <;> omega
 
-private lemma coprimeShift_valid_rowZero_generic {L d s t a x : ℕ}
+private lemma coprimeShift_valid_row0_generic {L d s t a x : ℕ}
     (hL : 7 ≤ L) (hd : 3 ≤ d) (hd2 : d % 2 = 1)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L)
     (ht2 : 2 ≤ t) (_htL : t ≤ L - 2) (hst : (s * t) % L = 1)
@@ -1031,7 +1031,7 @@ private lemma coprimeShift_valid_rowZero_generic {L d s t a x : ℕ}
           · rw [if_neg (by omega), if_neg (by omega), if_neg (by omega),
               if_neg (by omega), if_neg (by omega), if_neg (by omega)]; omega
 
-private lemma coprimeShift_valid_rowZero {L d s t a x : ℕ}
+private lemma coprimeShift_valid_row0 {L d s t a x : ℕ}
     (hL : 7 ≤ L) (hL2 : L % 2 = 1) (hd : 3 ≤ d) (hd2 : d % 2 = 1)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L)
     (ht2 : 2 ≤ t) (htL : t ≤ L - 2) (hst : (s * t) % L = 1)
@@ -1157,12 +1157,12 @@ private lemma coprimeShift_valid_rowZero {L d s t a x : ℕ}
             rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]; omega
           rw [hv1, hv2]; unfold ValidClassQuad; omega
         · rcases hH.2.2.2.2 hx0 hx1 hxr0 hxr1 with ⟨hh1_lt, hh2_lt, hh_ne⟩
-          have ⟨hv1_lt, hv2_lt, hv_ne⟩ := coprimeShift_valid_rowZero_generic hL hd hd2 hs2 h2s
+          have ⟨hv1_lt, hv2_lt, hv_ne⟩ := coprimeShift_valid_row0_generic hL hd hd2 hs2 h2s
             ht2 htL hst ha_lt hta_lt hxm hr0_lo hr0_hi hx hx0 hx1 hxr0 hxr1
           dsimp only [x']
           unfold ValidClassQuad; omega
 
-private theorem twistedTorus_coprimeShift_hasThreeEcd {L d s t a : ℕ} [NeZero L] [NeZero d]
+private theorem twistedTorus_coprimeShift_has3Ecd {L d s t a : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 7 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L)
     (ht2 : 2 ≤ t) (htL : t ≤ L - 2) (hst : (s * t) % L = 1)
@@ -1195,7 +1195,7 @@ private theorem twistedTorus_coprimeShift_hasThreeEcd {L d s t a : ℕ} [NeZero 
     intro u y hu hnot
     unfold coprimeShiftVertClass; dsimp only
     rw [if_neg hnot, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  refine hasThreeEcd_twistedTorus_of_classes (by omega) hd (by omega)
+  refine has3Ecd_twistedTorus_of_classes (by omega) hd (by omega)
     (coprimeShiftHorizClass L d s a) (coprimeShiftVertClass L d s t a) ?_ ?_ ?_
   · intro x _ y _
     unfold coprimeShiftHorizClass
@@ -1223,7 +1223,7 @@ private theorem twistedTorus_coprimeShift_hasThreeEcd {L d s t a : ℕ} [NeZero 
     by_cases hy0 : y = 0
     · subst hy0
       rw [if_neg (by omega : ¬ (0 < (0 : ℕ)))]
-      exact coprimeShift_valid_rowZero hL hL2 hd hd2 hs2 h2s ht2 htL hst ha_lt hta_lt
+      exact coprimeShift_valid_row0 hL hL2 hd hd2 hs2 h2s ht2 htL hst ha_lt hta_lt
         hxm hr0_lo hr0_hi hpar hx
     · -- `0 < y < d`
       rw [if_pos (by omega : 0 < y)]
@@ -1396,7 +1396,7 @@ private lemma coprimeHalfShiftKVal_step_y (L k y : ℕ) (hy : 0 < y) :
     coprimeHalfShiftKVal L k (y - 1) ≠ coprimeHalfShiftKVal L k y := by
   unfold coprimeHalfShiftKVal; split_ifs <;> omega
 
-private lemma coprimeHalfShift_valid_rowZero {L d s x : ℕ}
+private lemma coprimeHalfShift_valid_row0 {L d s x : ℕ}
     (hL : 7 ≤ L) (hL2 : L % 2 = 1) (hd : 3 ≤ d) (hd2 : d % 2 = 1)
     (hs_even : s % 2 = 0) (h2s : 2 * s = L - 1) (hx : x < L) :
     ValidClassQuad
@@ -1588,7 +1588,7 @@ private lemma coprimeHalfShift_valid_rowZero {L d s x : ℕ}
                 omega
           unfold ValidClassQuad; omega
 
-private theorem twistedTorus_coprimeHalfShift_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
+private theorem twistedTorus_coprimeHalfShift_has3Ecd {L d s : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 7 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d)
     (hs_even : s % 2 = 0) (h2s : 2 * s = L - 1) :
     HasKEcd (twistedTorusGraph L d s) 3 := by
@@ -1609,7 +1609,7 @@ private theorem twistedTorus_coprimeHalfShift_hasThreeEcd {L d s : ℕ} [NeZero 
     intro u y hu hnot
     unfold coprimeHalfShiftVertClass
     rw [if_neg hnot, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  refine hasThreeEcd_twistedTorus_of_classes (by omega) hd (by omega)
+  refine has3Ecd_twistedTorus_of_classes (by omega) hd (by omega)
     (coprimeHalfShiftHorizClass L d s) (coprimeHalfShiftVertClass L d) ?_ ?_ ?_
   · intro x _ y _
     unfold coprimeHalfShiftHorizClass
@@ -1637,7 +1637,7 @@ private theorem twistedTorus_coprimeHalfShift_hasThreeEcd {L d s : ℕ} [NeZero 
     by_cases hy0 : y = 0
     · subst hy0
       rw [if_neg (by omega : ¬ (0 < (0 : ℕ)))]
-      exact coprimeHalfShift_valid_rowZero hL hL2 hd hd2 hs_even h2s hx
+      exact coprimeHalfShift_valid_row0 hL hL2 hd hd2 hs_even h2s hx
     · -- `0 < y < d`
       rw [if_pos (by omega : 0 < y)]
       by_cases hyd : y < d - 1
@@ -1766,7 +1766,7 @@ private lemma coprimeUnitShiftKVal_step_y (t k y : ℕ) (hy : 0 < y) :
     coprimeUnitShiftKVal t k (y - 1) ≠ coprimeUnitShiftKVal t k y := by
   unfold coprimeUnitShiftKVal; split_ifs <;> omega
 
-private lemma coprimeUnitShift_valid_rowZero {L d s t x : ℕ}
+private lemma coprimeUnitShift_valid_row0 {L d s t x : ℕ}
     (hL : 7 ≤ L) (hL2 : L % 2 = 1) (hd : 3 ≤ d) (hd2 : d % 2 = 1)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L) (hs_odd : s % 2 = 1) (ht_even : t % 2 = 0)
     (hst_eq : s * t = L + 1) (hx : x < L) :
@@ -1954,7 +1954,7 @@ private lemma coprimeUnitShift_valid_rowZero {L d s t x : ℕ}
                     if_neg (by omega), if_neg (by omega)]; omega
           unfold ValidClassQuad; omega
 
-private theorem twistedTorus_coprimeUnitShift_hasThreeEcd {L d s t : ℕ} [NeZero L] [NeZero d]
+private theorem twistedTorus_coprimeUnitShift_has3Ecd {L d s t : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 7 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L) (hs_odd : s % 2 = 1) (ht_even : t % 2 = 0)
     (hst_eq : s * t = L + 1) :
@@ -1976,7 +1976,7 @@ private theorem twistedTorus_coprimeUnitShift_hasThreeEcd {L d s t : ℕ} [NeZer
     intro u y hu hnot
     unfold coprimeUnitShiftVertClass
     rw [if_neg hnot, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  refine hasThreeEcd_twistedTorus_of_classes (by omega) hd (by omega)
+  refine has3Ecd_twistedTorus_of_classes (by omega) hd (by omega)
     (coprimeUnitShiftHorizClass L d s) (coprimeUnitShiftVertClass L d t) ?_ ?_ ?_
   · intro x _ y _
     unfold coprimeUnitShiftHorizClass
@@ -2004,7 +2004,7 @@ private theorem twistedTorus_coprimeUnitShift_hasThreeEcd {L d s t : ℕ} [NeZer
     by_cases hy0 : y = 0
     · subst hy0
       rw [if_neg (by omega : ¬ (0 < (0 : ℕ)))]
-      exact coprimeUnitShift_valid_rowZero hL hL2 hd hd2 hs2 h2s hs_odd ht_even hst_eq hx
+      exact coprimeUnitShift_valid_row0 hL hL2 hd hd2 hs2 h2s hs_odd ht_even hst_eq hx
     · -- `0 < y < d`
       rw [if_pos (by omega : 0 < y)]
       by_cases hyd : y < d - 1
@@ -2115,7 +2115,7 @@ private theorem twistedTorus_coprimeUnitShift_hasThreeEcd {L d s t : ℕ} [NeZer
 
 /-- Every coprime twisted torus `T(L, d, s)` with odd `L ≥ 7`, odd `d ≥ 3`, `2 ≤ s < L / 2`,
 and `Nat.Coprime s L` admits a `3`-ecd. -/
-theorem twistedTorus_coprime_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_coprime_has3Ecd {L d s : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 7 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L) (hcop : Nat.Coprime s L) :
     HasKEcd (twistedTorusGraph L d s) 3 := by
@@ -2140,7 +2140,7 @@ theorem twistedTorus_coprime_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
   by_cases hpar_st : s % 2 = t % 2
   · have hr0 : ((0 + 1) * s) % L = s := by
       rw [show (0 + 1) * s = s by omega, Nat.mod_eq_of_lt (by omega)]
-    exact twistedTorus_coprimeShift_hasThreeEcd hoddL hL hoddD hd hs2 h2s ht2 htL hst
+    exact twistedTorus_coprimeShift_has3Ecd hoddL hL hoddD hd hs2 h2s ht2 htL hst
       (a := 0) (by omega) (by omega) (Or.inl rfl)
       (by rw [hr0]; omega) (by rw [hr0]; omega) (by rw [hr0]; omega)
   · by_cases hs_even : s % 2 = 0
@@ -2161,15 +2161,15 @@ theorem twistedTorus_coprime_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
         have hxm1 : (1 * s) % L = s := by rw [one_mul, Nat.mod_eq_of_lt (by omega)]
         have hr01 : ((1 + 1) * s) % L = 2 * s := by
           rw [show (1 + 1) * s = 2 * s by ring, Nat.mod_eq_of_lt (by omega)]
-        exact twistedTorus_coprimeShift_hasThreeEcd hoddL hL hoddD hd hs2 h2s ht2 htL hst
+        exact twistedTorus_coprimeShift_has3Ecd hoddL hL hoddD hd hs2 h2s ht2 htL hst
           (a := 1) (by omega) (by omega)
           (Or.inr ⟨by rw [hxm1]; omega, by rw [hxm1]; omega⟩)
           (by rw [hr01]; omega) (by rw [hr01]; omega) (by rw [hr01]; omega)
-      · exact twistedTorus_coprimeHalfShift_hasThreeEcd hoddL hL hoddD hd hs_even (by omega)
+      · exact twistedTorus_coprimeHalfShift_has3Ecd hoddL hL hoddD hd hs_even (by omega)
     · have hs_odd : s % 2 = 1 := by omega
       have ht_even : t % 2 = 0 := by omega
       by_cases hst_eq : s * t = L + 1
-      · exact twistedTorus_coprimeUnitShift_hasThreeEcd hoddL hL hoddD hd hs2 h2s
+      · exact twistedTorus_coprimeUnitShift_has3Ecd hoddL hL hoddD hd hs2 h2s
           hs_odd ht_even hst_eq
       · -- `a = L / s`
         set a := L / s
@@ -2301,7 +2301,7 @@ theorem twistedTorus_coprime_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
         have h2_le_as : 2 ≤ a * s := by
           calc 2 ≤ 2 * 2 := by omega
             _ ≤ a * s := Nat.mul_le_mul ha_ge2 hs2
-        exact twistedTorus_coprimeShift_hasThreeEcd hoddL hL hoddD hd hs2 h2s ht2 htL hst
+        exact twistedTorus_coprimeShift_has3Ecd hoddL hL hoddD hd hs2 h2s ht2 htL hst
           ha_lt_t hta1 (Or.inr ⟨by rw [hxm_eq]; exact h2_le_as, by rw [hxm_eq]; exact hxm_hi⟩)
           hr0_lo hr0_hi hpar
 
@@ -2377,7 +2377,7 @@ private def compositeHorizClass (L s tp d₂ x y : ℕ) : ℕ :=
 private def compositeRemStart (s tp d₂ r : ℕ) : ℕ :=
   if r = d₂ - 1 then (s + tp) % 2 else (if r % 2 = 0 then 1 else 0)
 
-private def compositeVertNonTwo (d s d₂ q tp x y : ℕ) : ℕ :=
+private def compositeVertNon2 (d s d₂ q tp x y : ℕ) : ℕ :=
   let r := x % d₂
   let u := x / d₂
   let k := (tp * u) % q
@@ -2402,18 +2402,18 @@ private def compositeVertClass (d s d₂ q tp x y : ℕ) : ℕ :=
   else if y < d - 1 ∧ y % 2 = 0 ∧
       ((y = 0 ∨ d₂ + 1 ≤ y) ∧ (x = 0 ∨ x = 1) ∨
        (¬ (y = 0 ∨ d₂ + 1 ≤ y) ∧ (x = y ∨ x = y + 1))) then 2
-  else compositeVertNonTwo d s d₂ q tp x y
+  else compositeVertNon2 d s d₂ q tp x y
 
-private lemma compositeVertNonTwo_lt_two (d s d₂ q tp x y : ℕ) :
-    compositeVertNonTwo d s d₂ q tp x y < 2 := by
-  unfold compositeVertNonTwo; dsimp only; split_ifs <;> omega
+private lemma compositeVertNon2_lt_two (d s d₂ q tp x y : ℕ) :
+    compositeVertNon2 d s d₂ q tp x y < 2 := by
+  unfold compositeVertNon2; dsimp only; split_ifs <;> omega
 
-private lemma compositeVertClass_eq_nonTwo_of_not_pivot {d s d₂ q tp x y : ℕ}
+private lemma compositeVertClass_eq_non2_of_not_pivot {d s d₂ q tp x y : ℕ}
     (_hd₂ : 3 ≤ d₂) (hd₂_odd : d₂ % 2 = 1) (hd : d₂ + 2 ≤ d)
     (hy_pos : 1 ≤ y) (hy_lt : y < d)
     (hne0 : x ≠ compositePivotCol d₂ y) (hne1 : x ≠ compositePivotCol d₂ y + 1) :
-    compositeVertClass d s d₂ q tp x (y - 1) = compositeVertNonTwo d s d₂ q tp x (y - 1) ∧
-    compositeVertClass d s d₂ q tp x y = compositeVertNonTwo d s d₂ q tp x y := by
+    compositeVertClass d s d₂ q tp x (y - 1) = compositeVertNon2 d s d₂ q tp x (y - 1) ∧
+    compositeVertClass d s d₂ q tp x y = compositeVertNon2 d s d₂ q tp x y := by
   have hpiv : compositePivotCol d₂ y = if y = 1 ∨ d₂ + 1 ≤ y then 0 else 2 * (y / 2) := rfl
   constructor
   · unfold compositeVertClass
@@ -2442,19 +2442,19 @@ private lemma compositeVertClass_eq_nonTwo_of_not_pivot {d s d₂ q tp x y : ℕ
       rw [hpiv, if_pos (by omega : y = 1 ∨ d₂ + 1 ≤ y)] at hne0 hne1
       rcases hx01 with rfl | rfl <;> omega
 
-private lemma compositeVertNonTwo_step_y {L d s d₂ q sp tp x y : ℕ}
+private lemma compositeVertNon2_step_y {L d s d₂ q sp tp x y : ℕ}
     (hd₂ : 3 ≤ d₂) (hd₂_odd : d₂ % 2 = 1) (_hd : d₂ + 2 ≤ d)
     (_hq : 3 ≤ q) (hL : d₂ * q = L)
     (_hsp : 1 ≤ sp) (_hsp_lt : sp < q) (hsptp : (sp * tp) % q = 1)
     (hx : x < L) (hy_pos : 1 ≤ y) (hy_lt : y < d)
     (hne0 : x ≠ compositePivotCol d₂ y) (hne1 : x ≠ compositePivotCol d₂ y + 1) :
-    compositeVertNonTwo d s d₂ q tp x (y - 1) ≠ compositeVertNonTwo d s d₂ q tp x y := by
+    compositeVertNon2 d s d₂ q tp x (y - 1) ≠ compositeVertNon2 d s d₂ q tp x y := by
   have hpiv : compositePivotCol d₂ y = if y = 1 ∨ d₂ + 1 ≤ y then 0 else 2 * (y / 2) := rfl
   have hu_lt : x / d₂ < q := by
     rw [Nat.div_lt_iff_lt_mul (by omega)]; rw [mul_comm, hL]; exact hx
   have hr_lt : x % d₂ < d₂ := Nat.mod_lt x (by omega)
   have hdiv_mod : d₂ * (x / d₂) + x % d₂ = x := Nat.div_add_mod x d₂
-  unfold compositeVertNonTwo; dsimp only
+  unfold compositeVertNon2; dsimp only
   by_cases hr0 : x % d₂ = 0
   · rw [if_pos hr0, if_pos hr0]
     by_cases hu0 : x / d₂ = 0
@@ -2525,7 +2525,7 @@ private lemma compositeVertNonTwo_step_y {L d s d₂ q sp tp x y : ℕ}
           if_neg (fun h => hu0 h.1), if_neg (fun h => hu0 h.1)]
         omega
 
-private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
+private lemma composite_valid_row0 {L d s d₂ q sp tp x : ℕ}
     (hL2 : L % 2 = 1) (hd₂ : 3 ≤ d₂) (hd₂_odd : d₂ % 2 = 1)
     (hd_odd : d % 2 = 1) (hd : d₂ + 2 ≤ d)
     (hq : 3 ≤ q) (hq_odd : q % 2 = 1)
@@ -2582,11 +2582,11 @@ private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
     · intro h; rw [h, mul_zero, Nat.zero_mod]
     · intro h; simpa using (hkeq (x' / d₂) hu'_lt 0 (by omega)).mp h
   have hV_top_ge2 : ∀ w, 2 ≤ w →
-      compositeVertClass d s d₂ q tp w (d - 1) = compositeVertNonTwo d s d₂ q tp w (d - 1) := by
+      compositeVertClass d s d₂ q tp w (d - 1) = compositeVertNon2 d s d₂ q tp w (d - 1) := by
     intro w hw; unfold compositeVertClass
     rw [if_neg (fun h => by omega), if_neg (fun h => by have := h.1; omega)]
   have hV_bot_ge2 : ∀ w, 2 ≤ w →
-      compositeVertClass d s d₂ q tp w 0 = compositeVertNonTwo d s d₂ q tp w 0 := by
+      compositeVertClass d s d₂ q tp w 0 = compositeVertNon2 d s d₂ q tp w 0 := by
     intro w hw; unfold compositeVertClass
     rw [if_neg (fun h => by have := h.1; omega), if_neg]
     rintro ⟨_, _, ⟨_, hx01⟩ | ⟨hmid, _⟩⟩
@@ -2608,7 +2608,7 @@ private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
       omega
     have hv1 : compositeVertClass d s d₂ q tp x' (d - 1) = (1 + s + 1) % 2 := by
       rw [hV_top_ge2 x' hx'ge2]
-      unfold compositeVertNonTwo; dsimp only
+      unfold compositeVertNon2; dsimp only
       rw [if_pos hr0, if_neg hu'_ne0, hk'val,
         if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.1; omega),
         if_neg (fun h => by have := h.2; omega)]
@@ -2634,7 +2634,7 @@ private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
         omega
       have hv1 : compositeVertClass d s d₂ q tp x' (d - 1) = 0 := by
         rw [hV_top_ge2 x' hx'ge2]
-        unfold compositeVertNonTwo; dsimp only
+        unfold compositeVertNon2; dsimp only
         rw [if_neg (by omega), if_pos hr1, if_neg hu'_ne0, hk'val]; omega
       have hv2 : compositeVertClass d s d₂ q tp 1 0 = 2 := by
         unfold compositeVertClass
@@ -2657,7 +2657,7 @@ private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
           rw [hx'0]; unfold compositeVertClass; rw [if_pos ⟨rfl, Or.inl rfl⟩]
         have hv2 : compositeVertClass d s d₂ q tp s 0 = s % 2 := by
           rw [hV_bot_ge2 s (by omega)]
-          unfold compositeVertNonTwo; dsimp only
+          unfold compositeVertNon2; dsimp only
           rw [if_pos hr0, if_neg (by omega), hk1]
           by_cases htp1 : tp = 1
           · rw [if_neg (fun h => by have := h.2; omega), if_pos ⟨htp1.symm, by omega⟩]; omega
@@ -2682,7 +2682,7 @@ private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
             rw [hx'1]; unfold compositeVertClass; rw [if_pos ⟨rfl, Or.inr rfl⟩]
           have hv2 : compositeVertClass d s d₂ q tp (s + 1) 0 = 1 := by
             rw [hV_bot_ge2 (s + 1) (by omega)]
-            unfold compositeVertNonTwo; dsimp only
+            unfold compositeVertNon2; dsimp only
             rw [if_neg (by omega), if_pos hr1, if_neg (by omega), hk1]
           rw [hv1, hv2]; unfold ValidClassQuad; omega
         · -- Generic `x ∉ {0, 1, s, s + 1}` at `y = 0`
@@ -2712,11 +2712,11 @@ private lemma composite_valid_rowZero {L d s d₂ q sp tp x : ℕ}
               rw [hu_sp, hs, hr1] at hdiv_mod
               exact hxs1 hdiv_mod.symm
           rw [hV_top_ge2 x' hx'ge2, hV_bot_ge2 x (by omega)]
-          have hv1_lt := compositeVertNonTwo_lt_two d s d₂ q tp x' (d - 1)
-          have hv2_lt := compositeVertNonTwo_lt_two d s d₂ q tp x 0
-          have hv_ne : compositeVertNonTwo d s d₂ q tp x' (d - 1) ≠
-              compositeVertNonTwo d s d₂ q tp x 0 := by
-            unfold compositeVertNonTwo; dsimp only
+          have hv1_lt := compositeVertNon2_lt_two d s d₂ q tp x' (d - 1)
+          have hv2_lt := compositeVertNon2_lt_two d s d₂ q tp x 0
+          have hv_ne : compositeVertNon2 d s d₂ q tp x' (d - 1) ≠
+              compositeVertNon2 d s d₂ q tp x 0 := by
+            unfold compositeVertNon2; dsimp only
             rw [hr'_eq]
             by_cases hr0 : x % d₂ = 0
             · have hu_ne0 : x / d₂ ≠ 0 := by
@@ -2845,7 +2845,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
       have hv2 : compositeVertClass d s d₂ q tp 0 1 = 0 := by
         unfold compositeVertClass
         rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-        unfold compositeVertNonTwo; dsimp only
+        unfold compositeVertNon2; dsimp only
         rw [if_pos (by simp), if_pos (by simp), if_pos ⟨le_rfl, by omega⟩]
       rw [hv1, hv2]; unfold ValidClassQuad; omega
     · by_cases hyd2p1 : d₂ + 1 ≤ y
@@ -2862,7 +2862,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
           have hv1 : compositeVertClass d s d₂ q tp 0 (y - 1) = 0 := by
             unfold compositeVertClass
             rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-            unfold compositeVertNonTwo; dsimp only
+            unfold compositeVertNon2; dsimp only
             rw [if_pos (by simp), if_pos (by simp)]
             by_cases hle : y - 1 ≤ d₂
             · rw [if_pos ⟨by omega, hle⟩]; omega
@@ -2875,7 +2875,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
           have hv2 : compositeVertClass d s d₂ q tp 0 y = 0 := by
             unfold compositeVertClass
             rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-            unfold compositeVertNonTwo; dsimp only
+            unfold compositeVertNon2; dsimp only
             rw [if_pos (by simp), if_pos (by simp), if_neg (fun h => by have := h.2; omega)]
           rw [hv1, hv2]; unfold ValidClassQuad; omega
       · -- `2 ≤ y ≤ d₂`
@@ -2893,7 +2893,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
           have hv1 : compositeVertClass d s d₂ q tp x0 (y - 1) = (c0 + 1) % 2 := by
             unfold compositeVertClass
             rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-            unfold compositeVertNonTwo compositeRemStart; dsimp only
+            unfold compositeVertNon2 compositeRemStart; dsimp only
             rw [hr_eq, hu_eq, if_neg (by omega), if_neg (by omega), hy0_eq,
               if_neg (fun h => by have := h.2; omega), if_pos ⟨rfl, by omega⟩]
             by_cases hyd2m1 : y = d₂ - 1
@@ -2914,7 +2914,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
           have hv2 : compositeVertClass d s d₂ q tp x0 y = (c0 + 1) % 2 := by
             unfold compositeVertClass
             rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-            unfold compositeVertNonTwo compositeRemStart; dsimp only
+            unfold compositeVertNon2 compositeRemStart; dsimp only
             rw [hr_eq, hu_eq, if_neg (by omega), if_neg (by omega), hy0_eq,
               if_pos ⟨rfl, by omega⟩]
             by_cases hyd2 : y = d₂
@@ -2943,7 +2943,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
         have hv2 : compositeVertClass d s d₂ q tp 1 1 = 1 := by
           unfold compositeVertClass
           rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-          unfold compositeVertNonTwo; dsimp only
+          unfold compositeVertNon2; dsimp only
           rw [if_neg (by rw [Nat.mod_eq_of_lt (by omega)]; omega),
             if_pos (Nat.mod_eq_of_lt (by omega)),
             if_pos (Nat.div_eq_of_lt (by omega)), if_pos ⟨le_rfl, by omega⟩]
@@ -2962,7 +2962,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
             have hv1 : compositeVertClass d s d₂ q tp 1 (y - 1) = 1 := by
               unfold compositeVertClass
               rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-              unfold compositeVertNonTwo; dsimp only
+              unfold compositeVertNon2; dsimp only
               rw [if_neg (by rw [Nat.mod_eq_of_lt (by omega)]; omega),
                 if_pos (Nat.mod_eq_of_lt (by omega)),
                 if_pos (Nat.div_eq_of_lt (by omega))]
@@ -2977,7 +2977,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
             have hv2 : compositeVertClass d s d₂ q tp 1 y = 1 := by
               unfold compositeVertClass
               rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-              unfold compositeVertNonTwo; dsimp only
+              unfold compositeVertNon2; dsimp only
               rw [if_neg (by rw [Nat.mod_eq_of_lt (by omega)]; omega),
                 if_pos (Nat.mod_eq_of_lt (by omega)),
                 if_pos (Nat.div_eq_of_lt (by omega)), if_neg (fun h => by have := h.2; omega)]
@@ -2998,7 +2998,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
             have hv1 : compositeVertClass d s d₂ q tp d₂ (y - 1) = (s + tp) % 2 := by
               unfold compositeVertClass
               rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-              unfold compositeVertNonTwo; dsimp only
+              unfold compositeVertNon2; dsimp only
               rw [Nat.mod_self, Nat.div_self (by omega), mul_one, Nat.mod_eq_of_lt htp_lt,
                 if_pos rfl, if_neg (by omega), if_neg (fun h => by have := h.2; omega),
                 if_pos ⟨rfl, by omega⟩]
@@ -3017,7 +3017,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
               have hv2 : compositeVertClass d s d₂ q tp d₂ y = (s + tp + 1) % 2 := by
                 unfold compositeVertClass
                 rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-                unfold compositeVertNonTwo; dsimp only
+                unfold compositeVertNon2; dsimp only
                 rw [Nat.mod_self, Nat.div_self (by omega), mul_one, Nat.mod_eq_of_lt htp_lt,
                   if_pos rfl, if_neg (by omega), if_pos ⟨rfl, by omega⟩]
                 omega
@@ -3039,7 +3039,7 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
                 have hv1 : compositeVertClass d s d₂ q tp (x0 + 1) (y - 1) = 1 := by
                   unfold compositeVertClass
                   rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-                  unfold compositeVertNonTwo compositeRemStart; dsimp only
+                  unfold compositeVertNon2 compositeRemStart; dsimp only
                   rw [hr_eq, hu_eq, if_neg (by omega), if_neg (by omega), hy0_eq,
                     if_neg (fun h => by have := h.2; omega), if_pos ⟨rfl, by omega⟩,
                     if_neg (by omega), if_neg (by omega)]
@@ -3053,26 +3053,26 @@ private lemma composite_valid_posRow {L d s d₂ q sp tp x y : ℕ}
                 have hv2 : compositeVertClass d s d₂ q tp (x0 + 1) y = 0 := by
                   unfold compositeVertClass
                   rw [if_neg (fun h => by have := h.1; omega), if_neg (fun h => by have := h.2.1; omega)]
-                  unfold compositeVertNonTwo compositeRemStart; dsimp only
+                  unfold compositeVertNon2 compositeRemStart; dsimp only
                   rw [hr_eq, hu_eq, if_neg (by omega), if_neg (by omega), hy0_eq,
                     if_pos ⟨rfl, by omega⟩, if_neg (by omega), if_neg (by omega)]
                   omega
                 rw [hv1, hv2]; unfold ValidClassQuad; omega
     · -- Generic `x ≠ x0, x ≠ x0 + 1` at `1 ≤ y < d`
       rcases hH.2.2 hxx0 hxx1 with ⟨hh1_lt, hh2_lt, hh_ne⟩
-      have ⟨hv1_eq, hv2_eq⟩ := compositeVertClass_eq_nonTwo_of_not_pivot
+      have ⟨hv1_eq, hv2_eq⟩ := compositeVertClass_eq_non2_of_not_pivot
         (d := d) (s := s) (d₂ := d₂) (q := q) (tp := tp)
         hd₂ hd₂_odd hd hy_pos hy_lt hxx0 hxx1
       rw [hv1_eq, hv2_eq]
-      have hv1_lt := compositeVertNonTwo_lt_two d s d₂ q tp x (y - 1)
-      have hv2_lt := compositeVertNonTwo_lt_two d s d₂ q tp x y
-      have hv_ne := compositeVertNonTwo_step_y (s := s) hd₂ hd₂_odd hd hq hL hsp hsp_lt hsptp
+      have hv1_lt := compositeVertNon2_lt_two d s d₂ q tp x (y - 1)
+      have hv2_lt := compositeVertNon2_lt_two d s d₂ q tp x y
+      have hv_ne := compositeVertNon2_step_y (s := s) hd₂ hd₂_odd hd hq hL hsp hsp_lt hsptp
         hx hy_pos hy_lt hxx0 hxx1
       unfold ValidClassQuad; omega
 
 /-- Every composite-twist torus `T(L, d, s)` with odd `L, d`, `3 ≤ gcd s L < d`, `0 < s`,
 and `2 * s < L` admits a `3`-ecd. -/
-theorem twistedTorus_composite_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
+theorem twistedTorus_composite_has3Ecd {L d s : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hoddD : Odd d)
     (hd2_ge : 3 ≤ Nat.gcd s L) (hd2_lt : Nat.gcd s L < d)
     (hs_pos : 0 < s) (h2s : 2 * s < L) :
@@ -3114,7 +3114,7 @@ theorem twistedTorus_composite_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
     rw [Nat.add_mod, ← htp_eq, hsptp, Nat.mod_eq_of_lt (by omega : sp < q),
       Nat.mod_eq_of_lt (by omega : 1 + sp < q)] at h1
     omega
-  refine hasThreeEcd_twistedTorus_of_classes (by omega) (by omega) (by omega)
+  refine has3Ecd_twistedTorus_of_classes (by omega) (by omega) (by omega)
     (compositeHorizClass L s tp d₂) (compositeVertClass d s d₂ q tp) ?_ ?_ ?_
   · intro x _ y _
     unfold compositeHorizClass
@@ -3126,12 +3126,12 @@ theorem twistedTorus_composite_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
     split_ifs
     · omega
     · omega
-    · have := compositeVertNonTwo_lt_two d s d₂ q tp x y; omega
+    · have := compositeVertNon2_lt_two d s d₂ q tp x y; omega
   · intro x hx y hy
     by_cases hy0 : y = 0
     · subst hy0
       rw [if_neg (by omega : ¬ (0 < (0 : ℕ)))]
-      exact composite_valid_rowZero hL2 hd2_ge hd₂_odd hd_odd hd_ge hq3 hq_odd
+      exact composite_valid_row0 hL2 hd2_ge hd₂_odd hd_odd hd_ge hq3 hq_odd
         hd₂q hd₂sp hsp_pos h2sp htp_pos htp_le hsptp hx
     · rw [if_pos (by omega : 0 < y)]
       exact composite_valid_posRow hL2 hd2_ge hd₂_odd hd_odd hd_ge hq3 hd₂q
@@ -3148,7 +3148,7 @@ private lemma gcd_sub_right {n b : ℕ} (hb : b ≤ n) : Nat.gcd n (n - b) = Nat
   · exact Nat.dvd_gcd (Nat.gcd_dvd_left _ _)
       (Nat.dvd_sub (Nat.gcd_dvd_left _ _) (Nat.gcd_dvd_right _ _))
 
-private theorem twistedTorus_halfRange_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZero d]
+private theorem twistedTorus_halfRange_has3Ecd {L d s : ℕ} [NeZero L] [NeZero d]
     (hoddL : Odd L) (hL : 3 ≤ L) (hoddD : Odd d) (hd : 3 ≤ d)
     (hs2 : 2 ≤ s) (h2s : 2 * s < L) (hgcd_lt : Nat.gcd s L < d) :
     HasKEcd (twistedTorusGraph L d s) 3 := by
@@ -3157,23 +3157,23 @@ private theorem twistedTorus_halfRange_hasThreeEcd {L d s : ℕ} [NeZero L] [NeZ
     · subst hL5
       have hs_eq : s = 2 := by omega
       subst hs_eq
-      exact twistedTorus_widthFive_hasThreeEcd hoddD hd
+      exact twistedTorus_width5_has3Ecd hoddD hd
     · have hL7 : 7 ≤ L := by
         have hL2 : L % 2 = 1 := odd_mod_two hoddL
         omega
-      exact twistedTorus_coprime_hasThreeEcd hoddL hL7 hoddD hd hs2 h2s hcop
+      exact twistedTorus_coprime_has3Ecd hoddL hL7 hoddD hd hs2 h2s hcop
   · have hd2_dvd : Nat.gcd s L ∣ L := Nat.gcd_dvd_right s L
     have hd2_odd : (Nat.gcd s L) % 2 = 1 := odd_mod_two (odd_of_dvd_odd hd2_dvd hoddL)
     have hd2_ge3 : 3 ≤ Nat.gcd s L := by
       have hpos : 0 < Nat.gcd s L := Nat.gcd_pos_of_pos_left L (by omega)
       omega
-    exact twistedTorus_composite_hasThreeEcd hoddL hoddD hd2_ge3 hgcd_lt (by omega) h2s
+    exact twistedTorus_composite_has3Ecd hoddL hoddD hd2_ge3 hgcd_lt (by omega) h2s
 
-private theorem circulantFour_noninvertible_ordered_hasThreeEcd {n a b : ℕ} [NeZero n]
+private theorem circulant4_noninvertible_ordered_has3Ecd {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (ha0 : 0 < a) (h2a : 2 * a < n) (hb0 : 0 < b) (h2b : 2 * b < n)
     (hne : a ≠ b) (hconn : Nat.gcd n (Nat.gcd a b) = 1)
     (hle : Nat.gcd b n ≤ Nat.gcd a n) (hnotcop : ¬ Nat.Coprime a n) :
-    HasKEcd (circulantFour n a b) 3 := by
+    HasKEcd (circulant4 n a b) 3 := by
   set d := Nat.gcd a n
   set L := n / d
   have hd_dvd_a : d ∣ a := Nat.gcd_dvd_left a n
@@ -3230,7 +3230,7 @@ private theorem circulantFour_noninvertible_ordered_hasThreeEcd {n a b : ℕ} [N
   have hL2 : L % 2 = 1 := odd_mod_two hoddL
   -- Helper for flipping `b ↦ n - b` and `s ↦ L - s` when `0 < s < L`.
   have hflip : ∀ (_hs_pos : 0 < s),
-      HasKEcd (twistedTorusGraph L d (L - s)) 3 → HasKEcd (circulantFour n a b) 3 := by
+      HasKEcd (twistedTorusGraph L d (L - s)) 3 → HasKEcd (circulant4 n a b) 3 := by
     intro hs_pos htor
     have hconn' : Nat.gcd n (Nat.gcd a (n - b)) = 1 := by
       calc Nat.gcd n (Nat.gcd a (n - b))
@@ -3266,44 +3266,44 @@ private theorem circulantFour_noninvertible_ordered_hasThreeEcd {n a b : ℕ} [N
       have hval := congrArg ZMod.val hfz
       rw [ZMod.val_natCast, ZMod.val_natCast] at hval
       exact hval
-    have iso := circulantFourEquivTwistedTorus (n := n) (a := a) (b := n - b) (s := L - s)
+    have iso := circulant4EquivTwistedTorus (n := n) (a := a) (b := n - b) (s := L - s)
       hodd ha0 (by omega) (by omega) (by omega) hab1' hab2' hconn' hd3 hL3
       (show L - s < n / Nat.gcd a n by change L - s < L; omega) htwist'
-    have hres : HasKEcd (circulantFour n a (n - b)) 3 := hasKEcd_of_iso iso.symm htor
-    rwa [circulantFour_neg_right (by omega)] at hres
+    have hres : HasKEcd (circulant4 n a (n - b)) 3 := hasKEcd_of_iso iso.symm htor
+    rwa [circulant4_neg_right (by omega)] at hres
   by_cases hs0 : s = 0
   · subst hs0
     have hLd : L < d := by rw [Nat.gcd_zero_left] at hgcd_sL; omega
-    have iso := circulantFourEquivTwistedTorus (n := n) (a := a) (b := b) (s := 0)
+    have iso := circulant4EquivTwistedTorus (n := n) (a := a) (b := b) (s := 0)
       hodd ha0 (by omega) hb0 (by omega) hab_zmod hab_neg_zmod hconn hd3 hL3 hs_lt htwist
-    exact hasKEcd_of_iso iso.symm (twistedTorus_untwisted_hasThreeEcd hoddL hL3 hoddD hLd)
+    exact hasKEcd_of_iso iso.symm (twistedTorus_untwisted_has3Ecd hoddL hL3 hoddD hLd)
   · by_cases hs1 : s = 1
     · subst hs1
-      exact hflip (by omega) (twistedTorus_unitPred_hasThreeEcd hoddL hL3 hoddD hd3)
+      exact hflip (by omega) (twistedTorus_unitPred_has3Ecd hoddL hL3 hoddD hd3)
     · by_cases hslast : s = L - 1
       · subst hslast
-        have iso := circulantFourEquivTwistedTorus (n := n) (a := a) (b := b) (s := L - 1)
+        have iso := circulant4EquivTwistedTorus (n := n) (a := a) (b := b) (s := L - 1)
           hodd ha0 (by omega) hb0 (by omega) hab_zmod hab_neg_zmod hconn hd3 hL3 hs_lt htwist
-        exact hasKEcd_of_iso iso.symm (twistedTorus_unitPred_hasThreeEcd hoddL hL3 hoddD hd3)
+        exact hasKEcd_of_iso iso.symm (twistedTorus_unitPred_has3Ecd hoddL hL3 hoddD hd3)
       · by_cases hhalf : 2 * s < L
-        · have iso := circulantFourEquivTwistedTorus (n := n) (a := a) (b := b) (s := s)
+        · have iso := circulant4EquivTwistedTorus (n := n) (a := a) (b := b) (s := s)
             hodd ha0 (by omega) hb0 (by omega) hab_zmod hab_neg_zmod hconn hd3 hL3 hs_lt htwist
           exact hasKEcd_of_iso iso.symm
-            (twistedTorus_halfRange_hasThreeEcd hoddL hL3 hoddD hd3 (by omega) hhalf
+            (twistedTorus_halfRange_has3Ecd hoddL hL3 hoddD hd3 (by omega) hhalf
               (by rw [hgcd_sL]; exact hgcd_bn_lt))
         · have hgcd_flip : Nat.gcd (L - s) L = Nat.gcd s L := by
             rw [Nat.gcd_comm (L - s) L, gcd_sub_right (le_of_lt hs_lt), Nat.gcd_comm]
           exact hflip (by omega)
-            (twistedTorus_halfRange_hasThreeEcd hoddL hL3 hoddD hd3 (by omega) (by omega)
+            (twistedTorus_halfRange_has3Ecd hoddL hL3 hoddD hd3 (by omega) (by omega)
               (by rw [hgcd_flip, hgcd_sL]; exact hgcd_bn_lt))
 
 /-- Every connected simple non-invertible 4-regular circulant graph `C_n(a, b)` of odd order
 `n ≥ 7` admits a `3`-ecd. -/
-theorem circulantFour_noninvertible_hasThreeEcd {n a b : ℕ} [NeZero n]
+theorem circulant4_noninvertible_has3Ecd {n a b : ℕ} [NeZero n]
     (hodd : Odd n) (ha : 0 < a) (hab : a < b) (hb : 2 * b < n)
     (hconn : Nat.gcd n (Nat.gcd a b) = 1)
     (hnoninv : ¬ (Nat.Coprime a n ∧ Nat.Coprime b n)) :
-    HasKEcd (circulantFour n a b) 3 := by
+    HasKEcd (circulant4 n a b) 3 := by
   by_cases hle : Nat.gcd b n ≤ Nat.gcd a n
   · have hnotcop : ¬ Nat.Coprime a n := by
       intro hcop
@@ -3313,16 +3313,16 @@ theorem circulantFour_noninvertible_hasThreeEcd {n a b : ℕ} [NeZero n]
       have hb_pos : 0 < Nat.gcd b n := Nat.gcd_pos_of_pos_left n (by omega)
       change Nat.gcd b n = 1
       omega
-    exact circulantFour_noninvertible_ordered_hasThreeEcd hodd ha (by omega) (by omega) hb
+    exact circulant4_noninvertible_ordered_has3Ecd hodd ha (by omega) (by omega) hb
       (by omega) hconn hle hnotcop
-  · rw [circulantFour_symm]
+  · rw [circulant4_symm]
     have hconn' : Nat.gcd n (Nat.gcd b a) = 1 := by rw [Nat.gcd_comm b a]; exact hconn
     have hnotcop : ¬ Nat.Coprime b n := by
       intro hcop
       have hb1 : Nat.gcd b n = 1 := hcop
       have ha_pos : 0 < Nat.gcd a n := Nat.gcd_pos_of_pos_left n ha
       omega
-    exact circulantFour_noninvertible_ordered_hasThreeEcd hodd (by omega) hb ha (by omega)
+    exact circulant4_noninvertible_ordered_has3Ecd hodd (by omega) hb ha (by omega)
       (by omega) hconn' (by omega) hnotcop
 
 end TruthMines.CirculantEvenCycles

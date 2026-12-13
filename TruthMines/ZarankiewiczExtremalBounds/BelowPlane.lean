@@ -201,7 +201,7 @@ private theorem compare_sides (hk : 12 ≤ k) (hn : n+3 = k^2+k) (he : E+3*k = k
   rw [hez] at hu ht
   linarith only [hc, hu, ht, hk]
 
-theorem upper_of_twelve_le (hk : 12 ≤ k) (hn : n+3 = k^2+k) (he : E+3*k = k^2+3) :
+theorem upper_of_12_le (hk : 12 ≤ k) (hn : n+3 = k^2+k) (he : E+3*k = k^2+3) :
     ZarankiewiczRectangleFreeUpper n (k*n + E - 1) := by
   intro M hM
   by_contra! h
@@ -215,7 +215,7 @@ end BelowPlane
 
 /-- The upper bound from Dybizbański, Dzido and Radziszowski, Conjecture 5,
 including non-prime-power orders. The prime-power lower bound is their Theorem 2. -/
-theorem zarankiewicz_four_below_plane (k : ℕ) (hk : 2 ≤ k) :
+theorem zarankiewicz_4_below_plane (k : ℕ) (hk : 2 ≤ k) :
     ZarankiewiczRectangleFreeUpper (k^2+k-3) (k^3+2*k^2-6*k+2) := by
   by_cases hlarge : 12 ≤ k
   · have hn : k^2+k-3+3 = k^2+k := Nat.sub_add_cancel (by omega)
@@ -226,7 +226,7 @@ theorem zarankiewicz_four_below_plane (k : ℕ) (hk : 2 ≤ k) :
       have : 6*k ≤ k^3+2*k^2 := by nlinarith [Nat.zero_le (k^3)]
       omega
     rw [ht]
-    exact BelowPlane.upper_of_twelve_le hlarge hn he
+    exact BelowPlane.upper_of_12_le hlarge hn he
   have hc : k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨ k = 8 ∨ k = 9 ∨
       k = 10 ∨ k = 11 := by omega
   rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -256,7 +256,7 @@ theorem zarankiewicz_four_below_plane (k : ℕ) (hk : 2 ≤ k) :
        ⟨4, 2, 1, 6, 6, 4, 0, 72⟩,
        ⟨4, 1, 1, 6, 3, 2, 0, 23⟩,
        ⟨5, 1, 1, 9, 3, 3, 0, 3⟩] rfl
-  · exact zarankiewicz_thirtyNine_incidence
+  · exact zarankiewicz_39_incidence
   · exact IncidenceCut.upper (n := 53) (k := 7) (E := 31) (by decide) (by decide)
       [⟨2, 0, 1, 2, 0, 0, 0, 0⟩,
        ⟨6, 0, 1, 12, 0, 0, 0, 0⟩,

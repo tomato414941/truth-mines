@@ -203,7 +203,7 @@ def checkMersenneBlocks (k r B chunk : ℕ) : ℕ → ℕ → Bool
       else checkMersenneChunk k r d (natMin chunk (B + 1 - d)) &&
         checkMersenneBlocks k r B chunk (d + chunk) outer
 
-def checkMersenneThreeHundred (k r : ℕ) : Bool :=
+def checkMersenne300 (k r : ℕ) : Bool :=
   Nat.ble 1 r && checkMersenneBlocks k r 300 20 1 15
 
 theorem coprime_of_checkMersenneChunk {k r : ℕ} :
@@ -272,10 +272,10 @@ theorem exists_prime_multOrderTwo_gt_of_mersenne_coprime {k r B : ℕ} {S : Fins
   rw [hcop d hd_pos hd_le] at hgcd
   exact hp.not_dvd_one hgcd
 
-theorem exists_prime_multOrderTwo_gt_three_hundred_of_check {k r : ℕ} {S : Finset ℕ}
-    (hcov : IsPrimeCoveringSet k S) (hchk : checkMersenneThreeHundred k r = true) :
+theorem exists_prime_multOrderTwo_gt_300_of_check {k r : ℕ} {S : Finset ℕ}
+    (hcov : IsPrimeCoveringSet k S) (hchk : checkMersenne300 k r = true) :
     ∃ p ∈ S, 300 < multOrderTwo p := by
-  unfold checkMersenneThreeHundred at hchk
+  unfold checkMersenne300 at hchk
   rcases Bool.and_eq_true_iff.mp hchk with ⟨hr_b, hblk⟩
   refine exists_prime_multOrderTwo_gt_of_mersenne_coprime hcov (Nat.le_of_ble_eq_true hr_b) ?_
   intro d hd1 hd300
@@ -284,17 +284,17 @@ theorem exists_prime_multOrderTwo_gt_three_hundred_of_check {k r : ℕ} {S : Fin
 /-- Every prime covering set for any of the six historical/current PrimeGrid Selfridge candidates
 `k ∈ {10223, 21181, 22699, 24737, 55459, 67607}` must contain a prime of multiplicative order
 `multOrderTwo p > 300` (exceeding Selfridge's `78557` period `36` by more than `8.3×`). -/
-theorem exists_prime_multOrderTwo_gt_three_hundred_all_candidates {k : ℕ} {S : Finset ℕ}
+theorem exists_prime_multOrderTwo_gt_300_all_candidates {k : ℕ} {S : Finset ℕ}
     (hk : k = 10223 ∨ k = 21181 ∨ k = 22699 ∨ k = 24737 ∨ k = 55459 ∨ k = 67607)
     (hcov : IsPrimeCoveringSet k S) :
     ∃ p ∈ S, 300 < multOrderTwo p := by
   rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact exists_prime_multOrderTwo_gt_three_hundred_of_check (r := 18849605) hcov (by decide)
-  · exact exists_prime_multOrderTwo_gt_three_hundred_of_check (r := 20) hcov (by decide)
-  · exact exists_prime_multOrderTwo_gt_three_hundred_of_check (r := 910) hcov (by decide)
-  · exact exists_prime_multOrderTwo_gt_three_hundred_of_check (r := 7) hcov (by decide)
-  · exact exists_prime_multOrderTwo_gt_three_hundred_of_check (r := 2570446) hcov (by decide)
-  · exact exists_prime_multOrderTwo_gt_three_hundred_of_check (r := 27) hcov (by decide)
+  · exact exists_prime_multOrderTwo_gt_300_of_check (r := 18849605) hcov (by decide)
+  · exact exists_prime_multOrderTwo_gt_300_of_check (r := 20) hcov (by decide)
+  · exact exists_prime_multOrderTwo_gt_300_of_check (r := 910) hcov (by decide)
+  · exact exists_prime_multOrderTwo_gt_300_of_check (r := 7) hcov (by decide)
+  · exact exists_prime_multOrderTwo_gt_300_of_check (r := 2570446) hcov (by decide)
+  · exact exists_prime_multOrderTwo_gt_300_of_check (r := 27) hcov (by decide)
 
 theorem prime_factor_67607_left : Nat.Prime 198017 :=
   prime_of_checkPrattSmall (g := 6) (ps := [2, 2, 2, 2, 2, 2, 2, 7, 13, 17]) (by decide)
@@ -387,7 +387,7 @@ theorem pos_and_pairwise_of_checkPairwiseCoprime {k : ℕ} :
 
 /-- Explicit pairwise-coprime certificate proving every prime covering set `S` for `67607`
 contains at least `10` distinct primes. -/
-theorem card_ge_ten_covering_67607 {S : Finset ℕ} (hcov : IsPrimeCoveringSet 67607 S) :
+theorem card_ge_10_covering_67607 {S : Finset ℕ} (hcov : IsPrimeCoveringSet 67607 S) :
     10 ≤ S.card := by
   have hchk : checkPairwiseCoprime 67607 [1, 2, 3, 7, 11, 27, 35, 51, 59, 131] = true := by decide
   obtain ⟨hpos, hpair⟩ := pos_and_pairwise_of_checkPairwiseCoprime hchk

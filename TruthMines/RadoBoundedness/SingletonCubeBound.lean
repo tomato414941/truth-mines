@@ -1,4 +1,4 @@
-import TruthMines.RadoBoundedness.ElevenColours
+import TruthMines.RadoBoundedness.Colours11
 import TruthMines.RadoBoundedness.SignedUnitSection
 import TruthMines.RadoBoundedness.SingletonTransversalTables
 import TruthMines.RadoBoundedness.TernarySignatureTables
@@ -75,13 +75,13 @@ private theorem covered_valuation {a b c : ℤ} {p : ℕ} (hp : p.Prime)
     by_cases hc : vp p c = 0
     · have := singleton_covered hp hnacb hacb ha hc (sb ha hc)
       omega
-    obtain ⟨h1,h2⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hnbca hbca hb hc ha
+    obtain ⟨h1,h2⟩ := shared_valuation_bounds_of_not_avoids_11 hp hnbca hbca hb hc ha
     omega
   by_cases hb : vp p b = 0
   · by_cases hc : vp p c = 0
     · have := singleton_covered hp hnbca hbca hb hc (sa hb hc)
       omega
-    obtain ⟨h1,h2⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hnacb hacb ha hc hb
+    obtain ⟨h1,h2⟩ := shared_valuation_bounds_of_not_avoids_11 hp hnacb hacb ha hc hb
     omega
   have dvd {x : ℤ} (hx : x ≠ 0) (hv : vp p x ≠ 0) : p ∣ x.natAbs := by
     simpa using (hp.pow_dvd_iff_le_factorization (Int.natAbs_ne_zero.mpr hx)).mpr
@@ -89,12 +89,12 @@ private theorem covered_valuation {a b c : ℤ} {p : ℕ} (hp : p.Prime)
   have hc : vp p c = 0 := by
     by_contra hh
     exact hp.not_dvd_one (hg ▸ Nat.dvd_gcd (Nat.dvd_gcd (dvd hn.h₁ ha) (dvd hn.h₂ hb)) (dvd hn.h₃ hh))
-  obtain ⟨h1,h2⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn hno ha hb hc
+  obtain ⟨h1,h2⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn hno ha hb hc
   omega
 
 /-- Eleven colours suffice if every singleton prime of exponent at least four
 divides the opposite pair sum to at least the same exponent. -/
-theorem minColours_le_eleven_of_large_singletons_divide_opposite
+theorem minColours_le_11_of_large_singletons_divide_opposite
     (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hd : LargeSingletonsDivideOpposite (a 0) (a 1) (a 2)) : minColours a ≤ 11 := by
@@ -102,7 +102,7 @@ theorem minColours_le_eleven_of_large_singletons_divide_opposite
   have hno : ¬ AvoidsThree (a 0) (a 1) (a 2) 11 :=
     fun h₁ => h (minColours_le_of_avoids (avoidsColoring_of_avoidsThree h₁))
   have hNR := nonRadoThree_of_not_radoCondition hn
-  apply h (minColours_le_eleven_of_product_dvd_pair_sums a hn hg ?_)
+  apply h (minColours_le_11_of_product_dvd_pair_sums a hn hg ?_)
   have h0 := Int.natAbs_pos.mpr hNR.h₁
   have h1 := Int.natAbs_pos.mpr hNR.h₂
   have h2 := Int.natAbs_pos.mpr hNR.h₃
@@ -116,14 +116,14 @@ theorem minColours_le_eleven_of_large_singletons_divide_opposite
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 
 /-- The singleton exponents are at most three. Shared prime powers are arbitrary. -/
-theorem minColours_le_eleven_of_fourth_power_free_singletons
+theorem minColours_le_11_of_fourth_power_free_singletons
     (a : Fin 3 → ℤ) (hn : ¬ RadoCondition a)
     (hg : Nat.gcd ((a 0).natAbs.gcd (a 1).natAbs) (a 2).natAbs = 1)
     (hs : ∀ p : ℕ, p.Prime →
       (vp p (a 1) = 0 → vp p (a 2) = 0 → vp p (a 0) ≤ 3) ∧
       (vp p (a 0) = 0 → vp p (a 2) = 0 → vp p (a 1) ≤ 3) ∧
       (vp p (a 0) = 0 → vp p (a 1) = 0 → vp p (a 2) ≤ 3)) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_large_singletons_divide_opposite a hn hg
+  apply minColours_le_11_of_large_singletons_divide_opposite a hn hg
   intro p hp
   obtain ⟨ha,hb,hc⟩ := hs p hp
   exact ⟨fun x y => by have := ha x y; omega, fun x y => by have := hb x y; omega,

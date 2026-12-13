@@ -36,13 +36,13 @@ matching Chase–Hunter–Tao's `δ n` threshold up to the constant factor:
    sequence `a : ℕ → ℕ` and every `m : ℕ`,
    `a m ≤ gilbreathEntry a m 0 + (rightDiag a m).sum`.
 2. **Exact `𝔽₂` Right-Diagonal Bijection & Complement Half-Space Bound
-   (`rightDiagBinEquiv`, `card_low_rightDiag_mul_two_ge`)**: `a ↦ rightDiag a m` restricts to an
+   (`rightDiagBinEquiv`, `card_lowRightDiagFinset_mul_2_ge`)**: `a ↦ rightDiag a m` restricts to an
    exact bijection `(Fin m → Fin 2) ≃ (Fin m → Fin 2)` on binary inputs, and output complementation
    `w_k ↦ 1 - w_k` pairs right-diagonal sums `s` and `m - s`, proving that at least half (`2^{m-1}`
    of `2^m`) of all binary vectors of length `m` have right-diagonal sum `≤ m / 2`.
 3. **Measure-Theoretic Independent Process Breaking Gilbreath at Slope `1/2 + o(1)`
    (`chase_hunter_tao_linear_threshold_sharpness`)**: for every `0 < ε < 1/2` (which we also prove
-   in `two_separated_eps_le_half` is the maximal feasible anti-concentration range), constructs an
+   in `eps_of_2_separated_le_half` is the maximal feasible anti-concentration range), constructs an
    explicit product probability measure `μ = Measure.infinitePi ...` on `Ω = ℕ → Fin 3` and
    independent random variables `X : ℕ → Ω → ℕ` satisfying:
    - `ProbabilityTheory.iIndepFun X μ`;
@@ -301,7 +301,7 @@ def lowRightDiagFinset (m : ℕ) : Finset (Fin m → Fin 2) :=
 /-- **Complement Half-Space Lower Bound**: for every `m : ℕ`, at least half of all `2^m` binary
 vectors `v : Fin m → Fin 2` have Gilbreath right-diagonal sum at most `m / 2`:
 `2 ^ m ≤ 2 * (lowRightDiagFinset m).card`. -/
-theorem card_lowRightDiagFinset_mul_two_ge (m : ℕ) :
+theorem card_lowRightDiagFinset_mul_2_ge (m : ℕ) :
     2 ^ m ≤ 2 * (lowRightDiagFinset m).card := by
   let flipVec : (Fin m → Fin 2) → (Fin m → Fin 2) := fun v =>
     (rightDiagBinEquiv m).symm (fun k => ⟨1 - (rightDiagBinEquiv m v k).1, by
@@ -371,11 +371,11 @@ theorem linearCeiling_mono : Monotone linearCeiling := by
   have h2 : Nat.sqrt a ≤ Nat.sqrt b := Nat.sqrt_le_sqrt hab
   omega
 
-theorem three_le_linearCeiling (n : ℕ) : 3 ≤ linearCeiling n := by
+theorem linearCeiling_ge_3 (n : ℕ) : 3 ≤ linearCeiling n := by
   dsimp [linearCeiling]; omega
 
 /-- For all `L ≥ 16`, `linearCeiling L ≤ 2 * L`. -/
-theorem linearCeiling_le_two_mul {L : ℕ} (hL : 16 ≤ L) : linearCeiling L ≤ 2 * L := by
+theorem linearCeiling_le_2_mul {L : ℕ} (hL : 16 ≤ L) : linearCeiling L ≤ 2 * L := by
   have hsq4 : 4 ≤ Nat.sqrt L := by
     have h4 : 4 = Nat.sqrt (4 * 4) := (Nat.sqrt_eq 4).symm
     rw [h4]
@@ -392,7 +392,7 @@ def spikeLen : ℕ → ℕ
   | 0 => 16
   | r + 1 => (spikeLen r) ^ 4
 
-theorem spikeLen_ge_sixteen (r : ℕ) : 16 ≤ spikeLen r := by
+theorem spikeLen_ge_16 (r : ℕ) : 16 ≤ spikeLen r := by
   induction r with
   | zero => decide
   | succ r ih =>
@@ -402,7 +402,7 @@ theorem spikeLen_ge_sixteen (r : ℕ) : 16 ≤ spikeLen r := by
       _ ≤ (spikeLen r) ^ 4 := Nat.pow_le_pow_left ih 4
 
 theorem spikeLen_lt_succ (r : ℕ) : spikeLen r + 2 ≤ spikeLen (r + 1) := by
-  have h16 := spikeLen_ge_sixteen r
+  have h16 := spikeLen_ge_16 r
   dsimp [spikeLen]
   have hcube : 16 ≤ spikeLen r * spikeLen r * spikeLen r := by
     calc
@@ -443,8 +443,8 @@ theorem not_isSpikeCoord_of_mem_mid (r j : ℕ)
     (hj_lo : spikeLen r ≤ j) (hj_hi : j < spikeLen (r + 1) - 1) :
     ¬ IsSpikeCoord j := by
   rintro ⟨s, rfl⟩
-  have hs16 := spikeLen_ge_sixteen (s + 1)
-  have hr16 := spikeLen_ge_sixteen (r + 1)
+  have hs16 := spikeLen_ge_16 (s + 1)
+  have hr16 := spikeLen_ge_16 (r + 1)
   rcases lt_trichotomy (s + 1) (r + 1) with hlt | heq | hgt
   · have hle : spikeLen (s + 1) ≤ spikeLen r :=
       spikeLen_strictMono.monotone (Nat.le_of_lt_succ hlt)
@@ -459,16 +459,16 @@ theorem not_isSpikeCoord_of_mem_mid (r j : ℕ)
 /-! ## 4. Measure-theoretic probability space and almost-sure Gilbreath breakdown -/
 
 /-- Maximal feasible anti-concentration range: no probability measure `ν` on `ℕ` can satisfy
-`∀ A, IsTwoSeparated A → (ν A).toReal ≤ 1 - ε` when `ε > 1/2`, because the even and odd natural
+`∀ A, Is2Separated A → (ν A).toReal ≤ 1 - ε` when `ε > 1/2`, because the even and odd natural
 numbers partition `ℕ` into two `2`-separated sets. -/
-theorem two_separated_eps_le_half (ν : Measure ℕ) [IsProbabilityMeasure ν]
-    {ε : ℝ} (hsep : ∀ A : Set ℕ, IsTwoSeparated A → (ν A).toReal ≤ 1 - ε) :
+theorem eps_of_2_separated_le_half (ν : Measure ℕ) [IsProbabilityMeasure ν]
+    {ε : ℝ} (hsep : ∀ A : Set ℕ, Is2Separated A → (ν A).toReal ≤ 1 - ε) :
     ε ≤ 1 / 2 := by
   let E : Set ℕ := {x : ℕ | x % 2 = 0}
   let O : Set ℕ := {x : ℕ | x % 2 = 1}
-  have hE_sep : IsTwoSeparated E := by
+  have hE_sep : Is2Separated E := by
     intro x hx y hy hne; dsimp [E, absDiff] at *; omega
-  have hO_sep : IsTwoSeparated O := by
+  have hO_sep : Is2Separated O := by
     intro x hx y hy hne; dsimp [O, absDiff] at *; omega
   have hunion : E ∪ O = Set.univ := by
     ext x; simp only [E, O, Set.mem_union, Set.mem_ofPred, Set.mem_univ, iff_true]; omega
@@ -501,7 +501,7 @@ theorem spikeValMap_le_linearCeiling (i : ℕ) (z : Fin 3) :
     spikeValMap i z ≤ linearCeiling (i + 1) := by
   classical
   dsimp [spikeValMap]
-  have h3 := three_le_linearCeiling (i + 1)
+  have h3 := linearCeiling_ge_3 (i + 1)
   split_ifs <;> omega
 
 theorem spikeValMap_nonSpike_le_one {i : ℕ} (hns : ¬ IsSpikeCoord i) (z : Fin 3) :
@@ -517,7 +517,7 @@ theorem spikeValMap_nonSpike_bit {i : ℕ} (hns : ¬ IsSpikeCoord i) (b : Fin 2)
   have hb := b.2
   split_ifs <;> omega
 
-theorem spikeValMap_spike_two {i : ℕ} (hs : IsSpikeCoord i) :
+theorem spikeValMap_spike_2 {i : ℕ} (hs : IsSpikeCoord i) :
     spikeValMap i 2 = linearCeiling (i + 1) := by
   classical
   dsimp [spikeValMap]
@@ -570,8 +570,8 @@ noncomputable def gilbreathLinearMeasure {ε : ℝ} (hε_pos : 0 < ε) (hε_lt :
   Measure.infinitePi (fun i => (gilbreathCoordPMF hε_pos hε_lt i).toMeasure)
 
 /-- Single-coordinate marginal `2`-separated bound `(P_i {z | spikeValMap i z ∈ A}) ≤ ofReal (1 - ε)`. -/
-private theorem coordPMF_twoSeparated_le {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1 / 2)
-    (i : ℕ) {A : Set ℕ} (hA : IsTwoSeparated A) :
+private theorem coordPMF_2Separated_le {ε : ℝ} (hε_pos : 0 < ε) (hε_lt : ε < 1 / 2)
+    (i : ℕ) {A : Set ℕ} (hA : Is2Separated A) :
     (gilbreathCoordPMF hε_pos hε_lt i).toMeasure {z : Fin 3 | spikeValMap i z ∈ A} ≤
       ENNReal.ofReal (1 - ε) := by
   classical
@@ -707,7 +707,7 @@ theorem measurableSet_blockBreakEvent (r : ℕ) : MeasurableSet (blockBreakEvent
   Finset.measurableSet_biUnion _ (fun v _ => measurableSet_blockCylinder r v)
 
 /-- Every `ω ∈ blockBreakEvent r` forces `3 ≤ gilbreathEntry (fun k => spikeValMap k (ω k)) (spikeLen (r + 1) - 1) 0`. -/
-theorem three_le_gilbreathEntry_of_mem_blockBreakEvent {r : ℕ} {ω : ℕ → Fin 3}
+theorem gilbreathEntry_ge_3_of_mem_blockBreakEvent {r : ℕ} {ω : ℕ → Fin 3}
     (hω : ω ∈ blockBreakEvent r) :
     3 ≤ gilbreathEntry (fun k => spikeValMap k (ω k)) (spikeLen (r + 1) - 1) 0 := by
   simp only [blockBreakEvent, Set.mem_iUnion] at hω
@@ -729,7 +729,7 @@ theorem three_le_gilbreathEntry_of_mem_blockBreakEvent {r : ℕ} {ω : ℕ → F
     simpa [hnot] using hm
   have ha_spike : a (N - 1) = linearCeiling N := by
     dsimp [a]
-    rw [hω_spike, spikeValMap_spike_two ⟨r, rfl⟩]
+    rw [hω_spike, spikeValMap_spike_2 ⟨r, rfl⟩]
     have hN1 : N - 1 + 1 = N := by dsimp [N]; omega
     rw [hN1]
   -- 2. Prefix bound `a j ≤ linearCeiling L` for all `j < L + m`.
@@ -740,7 +740,7 @@ theorem three_le_gilbreathEntry_of_mem_blockBreakEvent {r : ℕ} {ω : ℕ → F
     · have hns : ¬ IsSpikeCoord j :=
         not_isSpikeCoord_of_mem_mid r j hj_ge (by dsimp [L, m, midBlockLen] at hj; omega)
       have h1 := spikeValMap_nonSpike_le_one hns (ω j)
-      have h3 := three_le_linearCeiling L
+      have h3 := linearCeiling_ge_3 L
       dsimp [a]
       omega
   -- 3. Interior right diagonal `(fun j => a (L + j))` agrees on `j < m` with `extendBinVec v`.
@@ -765,8 +765,8 @@ theorem three_le_gilbreathEntry_of_mem_blockBreakEvent {r : ℕ} {ω : ℕ → F
     rw [hmid_diag, rightDiag_extendBinVec_sum]
     exact hv_sum
   -- 4. Combine top/bottom sum bound with `linearCeiling L ≤ 2 * L` and `sqrt N = L ^ 2`.
-  have hL16 : 16 ≤ L := spikeLen_ge_sixteen r
-  have hLC : linearCeiling L ≤ 2 * L := linearCeiling_le_two_mul hL16
+  have hL16 : 16 ≤ L := spikeLen_ge_16 r
+  have hLC : linearCeiling L ≤ 2 * L := linearCeiling_le_2_mul hL16
   have hLB : L * linearCeiling L ≤ 2 * Nat.sqrt N := by
     rw [show N = spikeLen (r + 1) from rfl, sqrt_spikeLen_succ r]
     calc
@@ -852,7 +852,7 @@ private theorem measure_blockBreakEvent_ge {ε : ℝ} (hε_pos : 0 < ε) (hε_lt
   rw [measure_biUnion_finset hdisj (fun v _ => measurableSet_blockCylinder r v)]
   simp_rw [measure_blockCylinder hε_pos hε_lt r]
   rw [Finset.sum_const, nsmul_eq_mul]
-  have hcard := card_lowRightDiagFinset_mul_two_ge (midBlockLen r)
+  have hcard := card_lowRightDiagFinset_mul_2_ge (midBlockLen r)
   have hcard_real : ((2 : ℝ) ^ (midBlockLen r)) / 2 ≤
       ((lowRightDiagFinset (midBlockLen r)).card : ℝ) := by
     have hnat : (2 ^ (midBlockLen r) : ℝ) ≤
@@ -1012,7 +1012,7 @@ theorem chase_hunter_tao_linear_threshold_sharpness {ε : ℝ}
     IsProbabilityMeasure μ ∧
     ProbabilityTheory.iIndepFun X μ ∧
     (∀ (i : ℕ) (ω : ℕ → Fin 3), X i ω ≤ (i + 1) / 2 + 2 * Nat.sqrt (i + 1) + 3) ∧
-    (∀ (i : ℕ) (A : Set ℕ), IsTwoSeparated A → (μ {ω | X i ω ∈ A}).toReal ≤ 1 - ε) ∧
+    (∀ (i : ℕ) (A : Set ℕ), Is2Separated A → (μ {ω | X i ω ∈ A}).toReal ≤ 1 - ε) ∧
     μ {ω | ∀ N : ℕ, ∃ n ≥ N, 3 ≤ gilbreathEntry (fun k => X k ω) n 0} = 1 := by
   intro μ X
   have hprob_coord : ∀ i : ℕ, IsProbabilityMeasure (gilbreathCoordPMF hε_pos hε_lt i).toMeasure :=
@@ -1034,7 +1034,7 @@ theorem chase_hunter_tao_linear_threshold_sharpness {ε : ℝ}
       rw [hcyl]
       dsimp [μ, gilbreathLinearMeasure]
       rw [Measure.infinitePi_pi _ (fun _ _ => MeasurableSet.of_discrete), Finset.prod_singleton]
-      exact coordPMF_twoSeparated_le hε_pos hε_lt i hA
+      exact coordPMF_2Separated_le hε_pos hε_lt i hA
     exact ENNReal.toReal_le_of_le_ofReal (by linarith) hmeas_le
   · -- 4. Almost-sure infinite Gilbreath breakdown via the Second Borel–Cantelli Lemma
     have hsum_top : ∑' r : ℕ, μ (blockBreakEvent r) = ⊤ := by
@@ -1074,7 +1074,7 @@ theorem chase_hunter_tao_linear_threshold_sharpness {ε : ℝ}
       intro ω hω N
       simp only [Set.iInf_eq_iInter, Set.iSup_eq_iUnion, Set.mem_iInter, Set.mem_iUnion] at hω
       obtain ⟨r, hrN, hω_r⟩ := hω N
-      refine ⟨spikeLen (r + 1) - 1, ?_, three_le_gilbreathEntry_of_mem_blockBreakEvent hω_r⟩
+      refine ⟨spikeLen (r + 1) - 1, ?_, gilbreathEntry_ge_3_of_mem_blockBreakEvent hω_r⟩
       have hge := spikeLen_ge_id (r + 1)
       omega
     have hle1 : μ {ω | ∀ N : ℕ, ∃ n ≥ N, 3 ≤ gilbreathEntry (fun k => X k ω) n 0} ≤ 1 := by

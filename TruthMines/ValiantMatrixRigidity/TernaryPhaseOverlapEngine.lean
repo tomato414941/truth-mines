@@ -622,19 +622,19 @@ theorem isXorSubspace_inter {n : ℕ} {U V : Finset (BoolCube n)}
   exact ⟨hU.2 x hx.1 y hy.1, hV.2 x hx.2 y hy.2⟩
 
 /-- Product probability mass function of `Bernoulli(3 / 4) ^ k` on `BoolCube k`. -/
-noncomputable def bernoulliThreeQuartersPMF {k : ℕ} (u : BoolCube k) : ℝ :=
+noncomputable def bernoulliPMF3Div4 {k : ℕ} (u : BoolCube k) : ℝ :=
   ∏ j : Fin k, (if u j then (3 : ℝ) / 4 else (1 : ℝ) / 4)
 
-theorem bernoulliThreeQuartersPMF_nonneg {k : ℕ} (u : BoolCube k) :
-    0 ≤ bernoulliThreeQuartersPMF u := by
-  unfold bernoulliThreeQuartersPMF
+theorem bernoulliPMF3Div4_nonneg {k : ℕ} (u : BoolCube k) :
+    0 ≤ bernoulliPMF3Div4 u := by
+  unfold bernoulliPMF3Div4
   refine Finset.prod_nonneg ?_
   intro j _
   cases u j <;> norm_num
 
-theorem sum_univ_bernoulliThreeQuartersPMF (k : ℕ) :
-    ∑ u : BoolCube k, bernoulliThreeQuartersPMF u = 1 := by
-  unfold bernoulliThreeQuartersPMF
+theorem sum_univ_bernoulliPMF3Div4 (k : ℕ) :
+    ∑ u : BoolCube k, bernoulliPMF3Div4 u = 1 := by
+  unfold bernoulliPMF3Div4
   have hps := (Fintype.prod_sum (fun (_ : Fin k) (b : Bool) =>
     if b then (3 : ℝ) / 4 else (1 : ℝ) / 4)).symm
   rw [hps]
@@ -782,9 +782,9 @@ theorem exists_card_eq_two_pow_of_threeXorClosed :
         rw [hsum, hf, Finset.card_empty, zero_add, hcard]
 
 theorem sum_sliceLastBit_bernoulliPMF {k : ℕ} (D : Finset (BoolCube (k + 1))) :
-    ∑ w ∈ D, bernoulliThreeQuartersPMF w =
-      ((1 : ℝ) / 4) * (∑ u ∈ sliceLastBit D false, bernoulliThreeQuartersPMF u) +
-        ((3 : ℝ) / 4) * (∑ u ∈ sliceLastBit D true, bernoulliThreeQuartersPMF u) := by
+    ∑ w ∈ D, bernoulliPMF3Div4 w =
+      ((1 : ℝ) / 4) * (∑ u ∈ sliceLastBit D false, bernoulliPMF3Div4 u) +
+        ((3 : ℝ) / 4) * (∑ u ∈ sliceLastBit D true, bernoulliPMF3Div4 u) := by
   let Dfalse := D.filter (fun w => w (Fin.last k) = false)
   let Dtrue := D.filter (fun w => w (Fin.last k) = true)
   have hpart : D = Dfalse ∪ Dtrue := by
@@ -799,9 +799,9 @@ theorem sum_sliceLastBit_bernoulliPMF {k : ℕ} (D : Finset (BoolCube (k + 1))) 
     rw [hf] at ht
     cases ht
   have hslice : ∀ b : Bool,
-      ∑ w ∈ D.filter (fun w => w (Fin.last k) = b), bernoulliThreeQuartersPMF w =
+      ∑ w ∈ D.filter (fun w => w (Fin.last k) = b), bernoulliPMF3Div4 w =
         (if b then (3 : ℝ) / 4 else (1 : ℝ) / 4) *
-          ∑ u ∈ sliceLastBit D b, bernoulliThreeQuartersPMF u := by
+          ∑ u ∈ sliceLastBit D b, bernoulliPMF3Div4 u := by
     intro b
     rw [Finset.mul_sum]
     refine Finset.sum_bij (fun w _ => Fin.init w) ?hmem ?hinj ?hsurj ?hval
@@ -819,7 +819,7 @@ theorem sum_sliceLastBit_bernoulliPMF {k : ℕ} (D : Finset (BoolCube (k + 1))) 
       exact ⟨Fin.snoc u b, Finset.mem_filter.mpr ⟨huD, by simp⟩, by simp⟩
     · intro w hw
       have hwb : w (Fin.last k) = b := (Finset.mem_filter.mp hw).2
-      unfold bernoulliThreeQuartersPMF
+      unfold bernoulliPMF3Div4
       rw [Fin.prod_univ_castSucc, hwb, mul_comm]
       rfl
   conv_lhs => rw [hpart]
@@ -828,26 +828,26 @@ theorem sum_sliceLastBit_bernoulliPMF {k : ℕ} (D : Finset (BoolCube (k + 1))) 
 
 /-- **Alman Lemma 4 (Coordinate-Induction Form)**: for every three-XOR-closed subset
 `D ⊆ BoolCube k` of cardinality `D.card ≤ 2 ^ t`, its `Bernoulli(3 / 4) ^ k` mass satisfies
-`∑ u ∈ D, bernoulliThreeQuartersPMF u ≤ (3 / 4) ^ (k - t)`. -/
+`∑ u ∈ D, bernoulliPMF3Div4 u ≤ (3 / 4) ^ (k - t)`. -/
 theorem threeXorClosed_bernoulliWeight_le :
     ∀ (k t : ℕ) (D : Finset (BoolCube k)),
       IsThreeXorClosed D → D.card ≤ 2 ^ t →
-      ∑ u ∈ D, bernoulliThreeQuartersPMF u ≤ ((3 : ℝ) / 4) ^ (k - t)
+      ∑ u ∈ D, bernoulliPMF3Div4 u ≤ ((3 : ℝ) / 4) ^ (k - t)
   | 0, t, D, _, _ => by
       simp only [Nat.zero_sub, pow_zero]
       calc
-        ∑ u ∈ D, bernoulliThreeQuartersPMF u
-          ≤ ∑ u : BoolCube 0, bernoulliThreeQuartersPMF u :=
-            Finset.sum_le_univ_sum_of_nonneg bernoulliThreeQuartersPMF_nonneg
-        _ = 1 := sum_univ_bernoulliThreeQuartersPMF 0
+        ∑ u ∈ D, bernoulliPMF3Div4 u
+          ≤ ∑ u : BoolCube 0, bernoulliPMF3Div4 u :=
+            Finset.sum_le_univ_sum_of_nonneg bernoulliPMF3Div4_nonneg
+        _ = 1 := sum_univ_bernoulliPMF3Div4 0
   | k + 1, t, D, hD, hcard => by
       by_cases htk : k + 1 ≤ t
       · rw [Nat.sub_eq_zero_of_le htk, pow_zero]
         calc
-          ∑ u ∈ D, bernoulliThreeQuartersPMF u
-            ≤ ∑ u : BoolCube (k + 1), bernoulliThreeQuartersPMF u :=
-              Finset.sum_le_univ_sum_of_nonneg bernoulliThreeQuartersPMF_nonneg
-          _ = 1 := sum_univ_bernoulliThreeQuartersPMF (k + 1)
+          ∑ u ∈ D, bernoulliPMF3Div4 u
+            ≤ ∑ u : BoolCube (k + 1), bernoulliPMF3Div4 u :=
+              Finset.sum_le_univ_sum_of_nonneg bernoulliPMF3Div4_nonneg
+          _ = 1 := sum_univ_bernoulliPMF3Div4 (k + 1)
       · have htle : t ≤ k := by omega
         have hexp : k + 1 - t = (k - t) + 1 := by omega
         rw [sum_sliceLastBit_bernoulliPMF D]
@@ -880,8 +880,8 @@ theorem threeXorClosed_bernoulliWeight_le :
             have ih_f := threeXorClosed_bernoulliWeight_le k t (sliceLastBit D false)
               (sliceLastBit_threeXorClosed hD false) hcf
             rw [ht, Finset.sum_empty, mul_zero, add_zero, hexp, pow_succ']
-            have hnn : 0 ≤ ∑ u ∈ sliceLastBit D false, bernoulliThreeQuartersPMF u :=
-              Finset.sum_nonneg (fun u _ => bernoulliThreeQuartersPMF_nonneg u)
+            have hnn : 0 ≤ ∑ u ∈ sliceLastBit D false, bernoulliPMF3Div4 u :=
+              Finset.sum_nonneg (fun u _ => bernoulliPMF3Div4_nonneg u)
             linarith only [ih_f, hnn]
         · rw [Finset.not_nonempty_iff_eq_empty] at hf
           have hct : (sliceLastBit D true).card ≤ 2 ^ t := by

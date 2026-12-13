@@ -92,7 +92,7 @@ private theorem singleton {p : ℕ} (hp : p.Prime) {a b c : ℤ}
 private theorem shares {p : ℕ} (hp : p.Prime) {a b c : ℤ}
     (hn : NonRadoThree a b c) (hno : ¬AvoidsThree a b c 11)
     (ha : vp p a≠0) (hb : vp p b≠0) (hc : vp p c=0) : balance p a b c := by
-  obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hn hno ha hb hc
+  obtain ⟨eq,H⟩ := shared_valuation_bounds_of_not_avoids_11 hp hn hno ha hb hc
   constructor
   swap
   · unfold coeff sums
@@ -239,7 +239,7 @@ private theorem bounded_balance {p : ℕ} (hp : p.Prime) {a b c : ℤ} (hn : Non
     bonus p + 4*coeff p a b c ≤ 3*sums p a b c + tax p := by
   by_cases Q : selected p
   · have div : (p : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c) :=
-      Classical.byContradiction (fun H => hno (avoidsThree_eleven_of_auxiliary_prime Q H))
+      Classical.byContradiction (fun H => hno (avoidsThree_11_of_auxiliary_prime Q H))
     have hlarge : 7≤p := by rcases Q with H|H|H|H|H <;> omega
     have H := prime_divisor_surplus hp hlarge hn hg hno div
     simp only [bonus,Q,show p≠2 by omega,ite_true,ite_false,coeff,sums]
@@ -337,7 +337,7 @@ end SubsetSumDivisibility
 open SubsetSumDivisibility in
 /-- It suffices to construct the colouring for primitive, positive ordered equations
 of the same coefficient height. -/
-theorem minColours_le_eleven_of_ordered_height {M : ℕ}
+theorem minColours_le_11_of_ordered_height {M : ℕ}
     (ordered : ∀ {x y z : ℤ}, 0 < x → x ≤ y → 0 < z → NonRadoThree x y (-z) →
       (x.natAbs.gcd y.natAbs).gcd z.natAbs=1 →
       x.natAbs≤M → y.natAbs≤M → z.natAbs≤M → AvoidsThree x y (-z) 11)
@@ -370,15 +370,15 @@ theorem minColours_le_eleven_of_ordered_height {M : ℕ}
 open SubsetSumDivisibility in
 /-- Eleven colours suffice for every non-Rado triple of integer coefficients
 with absolute values at most one billion. -/
-theorem minColours_le_eleven_of_height_le_billion (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_height_le_10_pow_9 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : ∀ i, (a i).natAbs ≤ 10^9) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_ordered_height _ a hn h
+  apply minColours_le_11_of_ordered_height _ a hn h
   intro x y z hx hxy hz hN gc X Y Z
   by_contra hno
   have g : (x.natAbs.gcd y.natAbs).gcd (-z).natAbs=1 := by simpa only [Int.natAbs_neg] using gc
   have h7 : 7≤x := by
     by_contra! hh
-    exact hno (avoidsThree_eleven_of_min_le_six hx hxy hz hN gc (by omega))
+    exact hno (avoidsThree_11_of_min_le_six hx hxy hz hN gc (by omega))
   have d := bounded_subset_sum_divisor hN g hno X Y (by simpa only [Int.natAbs_neg] using Z)
   simp only [Int.natAbs_neg,←sub_eq_add_neg] at d
   have h₁ := Int.natAbs_pos.mpr hN.h₁; have h₂ := Int.natAbs_pos.mpr hN.h₂

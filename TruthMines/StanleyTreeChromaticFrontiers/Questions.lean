@@ -177,9 +177,9 @@ def SporadicTruncatedForestLayerJumpsAboveHalfOrder : Prop :=
 /-- Proof of `SporadicTruncatedForestLayerJumpsAboveHalfOrder`. -/
 theorem sporadicTruncatedForestLayerJumpsAboveHalfOrder_proved :
     SporadicTruncatedForestLayerJumpsAboveHalfOrder :=
-  ⟨exists_nonisomorphic_ten_trees_matching_half_order_layers,
-   exists_nonisomorphic_eleven_trees_matching_half_order_layers,
-   exists_nonisomorphic_thirteen_trees_matching_half_order_layers⟩
+  ⟨exists_nonisomorphic_10_vertex_trees_matching_half_order_layers,
+   exists_nonisomorphic_11_vertex_trees_matching_half_order_layers,
+   exists_nonisomorphic_13_vertex_trees_matching_half_order_layers⟩
 
 /-! ## Open questions -/
 

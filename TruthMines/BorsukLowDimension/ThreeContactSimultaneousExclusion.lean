@@ -28,7 +28,7 @@ Consequently:
   No unit chord in `cell k θ j` with `j ∈ {0, 1, 4}` can block all three contacts at
   angle `θ`, explaining why two-contact bisector-ray blockers (`TwoContactFrameBlocker`)
   cannot extend to the third contact and why discrete grid blockers
-  (`EighteenFrameBlocker`, `WeierstrassNineFrameBlocker`) are forced to use narrow
+  (`Frame18Blocker`, `WeierstrassNineFrameBlocker`) are forced to use narrow
   cell-`2`/`3` pinhole windows.
 - **Three-angle pigeonhole impossibility (`no_single_chord_blocks_three_contacts_at_three_separated_angles`):**
   Combining `three_contact_chord_eq_second_plane_diagonal` with
@@ -62,13 +62,13 @@ private def InBalls (z : R4) : Prop :=
   ∀ m : Fin 4, ballValue z (site m).normalR ≤ (site m).d
 
 /-- Scaled ten-times score of contact `k` and cell `j` in `z = frameCoords 0 θ x` coordinates. -/
-private def scoreTenR (k : Fin 3) (j : Fin 5) (z : R4) : ℝ :=
-  dotR (scoreTenRow k j).normalR z + (scoreTenRow k j).d
+private def score10R (k : Fin 3) (j : Fin 5) (z : R4) : ℝ :=
+  dotR (score10Row k j).normalR z + (score10Row k j).d
 
 private def InTriple (j₀ j₁ j₂ : Fin 5) (z : R4) : Prop :=
-  (∀ j : Fin 5, scoreTenR 0 j z ≤ scoreTenR 0 j₀ z) ∧
-  (∀ j : Fin 5, scoreTenR 1 j z ≤ scoreTenR 1 j₁ z) ∧
-  (∀ j : Fin 5, scoreTenR 2 j z ≤ scoreTenR 2 j₂ z)
+  (∀ j : Fin 5, score10R 0 j z ≤ score10R 0 j₀ z) ∧
+  (∀ j : Fin 5, score10R 1 j z ≤ score10R 1 j₁ z) ∧
+  (∀ j : Fin 5, score10R 2 j z ≤ score10R 2 j₂ z)
 
 private def TripleBound (j₀ j₁ j₂ : Fin 5) : Prop :=
   ∀ {z w : R4}, InBalls z → InBalls w → InTriple j₀ j₁ j₂ z → InTriple j₀ j₁ j₂ w →
@@ -104,7 +104,7 @@ private lemma rawTripleWall_holds {j₀ j₁ j₂ : Fin 5} {z : R4}
   rcases ht with ⟨h0, h1, h2⟩
   fin_cases k
   · have hk := h0 jo
-    unfold scoreTenR at hk
+    unfold score10R at hk
     unfold rawTripleWall
     dsimp only
     unfold HalfspaceZ.holds
@@ -112,7 +112,7 @@ private lemma rawTripleWall_holds {j₀ j₁ j₂ : Fin 5} {z : R4}
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hk ⊢
     push_cast; linarith
   · have hk := h1 jo
-    unfold scoreTenR at hk
+    unfold score10R at hk
     unfold rawTripleWall
     dsimp only
     unfold HalfspaceZ.holds
@@ -120,7 +120,7 @@ private lemma rawTripleWall_holds {j₀ j₁ j₂ : Fin 5} {z : R4}
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hk ⊢
     push_cast; linarith
   · have hk := h2 jo
-    unfold scoreTenR at hk
+    unfold score10R at hk
     unfold rawTripleWall
     dsimp only
     unfold HalfspaceZ.holds
@@ -209,8 +209,8 @@ private lemma dist_sq_eq_metricFull (θ : ℝ) (x y : E) :
   ring_nf; rw [root_sq]
   linear_combination -(((x 2 - y 2) ^ 2 + (x 3 - y 3) ^ 2)) * hsc
 
-private lemma scoreTenR_eq_ten_mul_score (k : Fin 3) (θ : ℝ) (x : E) (j : Fin 5) :
-    scoreTenR k j (frameCoords 0 θ x) = 10 * score k θ x j := by
+private lemma score10R_eq_10_mul_score (k : Fin 3) (θ : ℝ) (x : E) (j : Fin 5) :
+    score10R k j (frameCoords 0 θ x) = 10 * score k θ x j := by
   have hc1 : Real.cos (Real.pi * (2 / 3)) = -1 / 2 := by
     rw [show Real.pi * (2 / 3) = Real.pi - Real.pi / 3 by ring,
       Real.cos_pi_sub, Real.cos_pi_div_three]; ring
@@ -225,21 +225,21 @@ private lemma scoreTenR_eq_ten_mul_score (k : Fin 3) (θ : ℝ) (x : E) (j : Fin
       Real.sin_add_pi, Real.sin_pi_div_three]
   fin_cases k
   · fin_cases j <;>
-      (simp [scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR, score, frameCoords]; ring)
+      (simp [score10R, score10Row, dotR, HalfspaceZ.normalR, score, frameCoords]; ring)
   · fin_cases j <;>
-      (simp [scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR, score, frameCoords];
+      (simp [score10R, score10Row, dotR, HalfspaceZ.normalR, score, frameCoords];
        ring_nf; rw [hc1, hs1]; ring_nf; rw [root_sq]; ring)
   · fin_cases j <;>
-      (simp [scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR, score, frameCoords];
+      (simp [score10R, score10Row, dotR, HalfspaceZ.normalR, score, frameCoords];
        ring_nf; rw [hc2, hs2]; ring_nf; rw [root_sq]; ring)
 
 private lemma inTriple_of_mem_cells {θ : ℝ} {j₀ j₁ j₂ : Fin 5} {x : E}
     (h0 : x ∈ cell 0 θ j₀) (h1 : x ∈ cell 1 θ j₁) (h2 : x ∈ cell 2 θ j₂) :
     InTriple j₀ j₁ j₂ (frameCoords 0 θ x) := by
   refine ⟨fun j => ?_, fun j => ?_, fun j => ?_⟩
-  · rw [scoreTenR_eq_ten_mul_score, scoreTenR_eq_ten_mul_score]; linarith [h0 j]
-  · rw [scoreTenR_eq_ten_mul_score, scoreTenR_eq_ten_mul_score]; linarith [h1 j]
-  · rw [scoreTenR_eq_ten_mul_score, scoreTenR_eq_ten_mul_score]; linarith [h2 j]
+  · rw [score10R_eq_10_mul_score, score10R_eq_10_mul_score]; linarith [h0 j]
+  · rw [score10R_eq_10_mul_score, score10R_eq_10_mul_score]; linarith [h1 j]
+  · rw [score10R_eq_10_mul_score, score10R_eq_10_mul_score]; linarith [h2 j]
 
 /-! ## `D₃ × ℤ₂` coordinate symmetries and empty `(2, 3, 4)` orbit -/
 
@@ -268,12 +268,12 @@ private lemma rotCoord_distSqG (z w : R4) :
 
 private lemma rotCoord_inTriple {j₀ j₁ j₂ : Fin 5} {z : R4} (ht : InTriple j₀ j₁ j₂ z) :
     InTriple j₁ j₂ j₀ (rotCoord z) := by
-  have hsc0 : ∀ j : Fin 5, scoreTenR 0 j (rotCoord z) = scoreTenR 1 j z := fun j => by
-    fin_cases j <;> simp [rotCoord, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR] <;> ring
-  have hsc1 : ∀ j : Fin 5, scoreTenR 1 j (rotCoord z) = scoreTenR 2 j z := fun j => by
-    fin_cases j <;> simp [rotCoord, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR] <;> ring
-  have hsc2 : ∀ j : Fin 5, scoreTenR 2 j (rotCoord z) = scoreTenR 0 j z := fun j => by
-    fin_cases j <;> simp [rotCoord, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR] <;> ring
+  have hsc0 : ∀ j : Fin 5, score10R 0 j (rotCoord z) = score10R 1 j z := fun j => by
+    fin_cases j <;> simp [rotCoord, score10R, score10Row, dotR, HalfspaceZ.normalR] <;> ring
+  have hsc1 : ∀ j : Fin 5, score10R 1 j (rotCoord z) = score10R 2 j z := fun j => by
+    fin_cases j <;> simp [rotCoord, score10R, score10Row, dotR, HalfspaceZ.normalR] <;> ring
+  have hsc2 : ∀ j : Fin 5, score10R 2 j (rotCoord z) = score10R 0 j z := fun j => by
+    fin_cases j <;> simp [rotCoord, score10R, score10Row, dotR, HalfspaceZ.normalR] <;> ring
   rcases ht with ⟨h0, h1, h2⟩
   refine ⟨fun j => ?_, fun j => ?_, fun j => ?_⟩
   · rw [hsc0 j, hsc0 j₁]; exact h1 j
@@ -301,12 +301,12 @@ private lemma flipFirst_distSqG (z w : R4) :
 private lemma flipFirst_inTriple {j₀ j₁ j₂ : Fin 5} {z : R4} (ht : InTriple j₀ j₁ j₂ z) :
     InTriple (swap01 j₀) (swap01 j₂) (swap01 j₁) (flipFirst z) := by
   have hinv : ∀ j : Fin 5, swap01 (swap01 j) = j := fun j => by fin_cases j <;> rfl
-  have hsc0 : ∀ j : Fin 5, scoreTenR 0 j (flipFirst z) = scoreTenR 0 (swap01 j) z := fun j => by
-    fin_cases j <;> simp [flipFirst, swap01, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR]
-  have hsc1 : ∀ j : Fin 5, scoreTenR 1 j (flipFirst z) = scoreTenR 2 (swap01 j) z := fun j => by
-    fin_cases j <;> simp [flipFirst, swap01, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR]
-  have hsc2 : ∀ j : Fin 5, scoreTenR 2 j (flipFirst z) = scoreTenR 1 (swap01 j) z := fun j => by
-    fin_cases j <;> simp [flipFirst, swap01, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR]
+  have hsc0 : ∀ j : Fin 5, score10R 0 j (flipFirst z) = score10R 0 (swap01 j) z := fun j => by
+    fin_cases j <;> simp [flipFirst, swap01, score10R, score10Row, dotR, HalfspaceZ.normalR]
+  have hsc1 : ∀ j : Fin 5, score10R 1 j (flipFirst z) = score10R 2 (swap01 j) z := fun j => by
+    fin_cases j <;> simp [flipFirst, swap01, score10R, score10Row, dotR, HalfspaceZ.normalR]
+  have hsc2 : ∀ j : Fin 5, score10R 2 j (flipFirst z) = score10R 1 (swap01 j) z := fun j => by
+    fin_cases j <;> simp [flipFirst, swap01, score10R, score10Row, dotR, HalfspaceZ.normalR]
   rcases ht with ⟨h0, h1, h2⟩
   refine ⟨fun j => ?_, fun j => ?_, fun j => ?_⟩
   · rw [hsc0 j, hsc0 (swap01 j₀), hinv]; exact h0 (swap01 j)
@@ -336,9 +336,9 @@ private lemma flipFourth_inTriple {j₀ j₁ j₂ : Fin 5} {z : R4} (ht : InTrip
     InTriple (swap23 j₀) (swap23 j₁) (swap23 j₂) (flipFourth z) := by
   have hinv : ∀ j : Fin 5, swap23 (swap23 j) = j := fun j => by fin_cases j <;> rfl
   have hsc : ∀ (k : Fin 3) (j : Fin 5),
-      scoreTenR k j (flipFourth z) = scoreTenR k (swap23 j) z := fun k j => by
+      score10R k j (flipFourth z) = score10R k (swap23 j) z := fun k j => by
     fin_cases k <;> fin_cases j <;>
-      simp [flipFourth, swap23, scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR]
+      simp [flipFourth, swap23, score10R, score10Row, dotR, HalfspaceZ.normalR]
   rcases ht with ⟨h0, h1, h2⟩
   refine ⟨fun j => ?_, fun j => ?_, fun j => ?_⟩
   · rw [hsc 0 j, hsc 0 (swap23 j₀), hinv]; exact h0 (swap23 j)
@@ -360,7 +360,7 @@ private lemma not_inTriple_opp_second_middle (z : R4) : ¬ InTriple 2 3 4 z := b
   have h00 := h0 0; have h01 := h0 1; have h03 := h0 3
   have h10 := h1 0; have h11 := h1 1; have h12 := h1 2
   have h20 := h2 0; have h21 := h2 1; have h22 := h2 2
-  simp [scoreTenR, scoreTenRow, dotR, HalfspaceZ.normalR] at h00 h01 h03 h10 h11 h12 h20 h21 h22
+  simp [score10R, score10Row, dotR, HalfspaceZ.normalR] at h00 h01 h03 h10 h11 h12 h20 h21 h22
   linarith
 
 /-- Across all of `ℝ⁴`, `cell 0 θ 2 ∩ cell 1 θ 3 ∩ cell 2 θ 4` is empty for every `θ ∈ ℝ`. -/

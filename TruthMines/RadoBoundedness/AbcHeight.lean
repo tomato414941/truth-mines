@@ -1,4 +1,4 @@
-import TruthMines.RadoBoundedness.TwoScaleEleven
+import TruthMines.RadoBoundedness.TwoScale11
 import TruthMines.RadoBoundedness.CoefficientHeight
 
 /-!
@@ -119,7 +119,7 @@ theorem abc_arch_height {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
   have hab' : (a:ℝ) ≤ b := by exact_mod_cast hab
   have hac : a ≠ c := by have := hn.h₁₃; omega
   have hbc : b ≠ c := by have := hn.h₂₃; omega
-  have hcap := arch_weight_cap_sum_of_not_avoids_eleven ha (ha.trans_le hab) hc hac hbc hno
+  have hcap := arch_weight_cap_sum_of_not_avoids_11 ha (ha.trans_le hab) hc hac hbc hno
   obtain ⟨hac2,hcb4,hsmall,hlarge⟩ := ratios ha0 hab' hc0 hcap
   let H := max (b:ℝ) c
   let D := ((a:ℝ)+b) * |(a:ℝ)-c| * |(b:ℝ)-c|
@@ -142,7 +142,7 @@ theorem abc_arch_height {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
   by_cases hs : 16*a ≤ c
   · have hs' : 16*(a:ℝ) ≤ c := by exact_mod_cast hs
     have hh := hsmall hs'
-    have hgap := small_source_gap_of_not_avoids_eleven ha (ha.trans_le hab) hc hs
+    have hgap := small_source_gap_of_not_avoids_11 ha (ha.trans_le hab) hc hs
       (by exact_mod_cast hcb4) (by exact_mod_cast hh) hno
     let g := max (a:ℝ) |(b:ℝ)-c|
     have hga : (a:ℝ) ≤ g := le_max_left _ _
@@ -175,7 +175,7 @@ theorem abc_arch_height {a b c : ℤ} (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c)
   · have hl' : 4*(c:ℝ) ≤ b := by exact_mod_cast hl
     have hca := hlarge hl'
     have hgap : |(a:ℝ)-c|^3*(b:ℝ)^5 < 8*(max (a:ℝ) c)^3*(c:ℝ)^5 := by
-      exact_mod_cast (lt_of_not_ge fun h => hno (avoidsThree_eleven_of_mixed_gap ha hc hab
+      exact_mod_cast (lt_of_not_ge fun h => hno (avoidsThree_11_of_mixed_gap ha hc hab
         (by exact_mod_cast hca) (by omega) h))
     have hgap' : |(a:ℝ)-c|^3*(b:ℝ)^5 ≤ 64*(c:ℝ)^8 := calc
       _ ≤ _ := hgap.le

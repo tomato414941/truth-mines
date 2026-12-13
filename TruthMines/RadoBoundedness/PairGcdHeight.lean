@@ -81,7 +81,7 @@ private theorem gcd_bound {H : ℝ} {u v w : ℤ} (hn : NonRadoThree u v w)
   have h₁₃ := Int.natAbs_pos.mpr hn.h₁₃
   have h₁₂₃ := Int.natAbs_pos.mpr hn.h₁₂₃
   have hgc := Nat.gcd_pos_of_pos_left w.natAbs h₂
-  have dvd := Nat.le_of_dvd (by positivity) (pair_gcd_dvd_of_not_avoids_eleven hn hg hno)
+  have dvd := Nat.le_of_dvd (by positivity) (pair_gcd_dvd_of_not_avoids_11 hn hg hno)
   let G := v.natAbs.gcd w.natAbs
   let N := |(u:ℝ)|^3*(|(v:ℝ)| * |(w:ℝ)|)^5
   let D := (|(u:ℝ)+v| * |(u:ℝ)+w|)^3* |(u:ℝ)+v+w|^5
@@ -118,7 +118,7 @@ theorem height_le {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
   have x0 : 0<x := div_pos (by exact_mod_cast ha) cp
   have w0 : 0<w := div_pos (by exact_mod_cast ha.trans_le hab) cp
   have xw : x≤w := div_le_div_of_nonneg_right (by exact_mod_cast hab) cp.le
-  have asp := QuadraticAbc.aspect_ratio_of_not_avoids_eleven ha hab hc hn hg hno
+  have asp := QuadraticAbc.aspect_ratio_of_not_avoids_11 ha hab hc hn hg hno
   have small : x ≤ 1/8 := by
     apply (div_le_iff₀ cp).mpr
     have sm : 8*a ≤ c := by omega
@@ -190,7 +190,7 @@ open PairGcdHeight
 
 /-- Eleven colours suffice when one pair gcd is at most ten to the
 twenty-fourth power times the gcd of all three coefficients. -/
-theorem minColours_le_eleven_of_small_pair_gcd (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_small_pair_gcd (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : ∃ i j : Fin 3, i ≠ j ∧ (a i).natAbs.gcd (a j).natAbs ≤
       10^24 * (((a 0).natAbs.gcd (a 1).natAbs).gcd (a 2).natAbs)) : minColours a ≤ 11 := by
   apply minColours_le_of_avoids

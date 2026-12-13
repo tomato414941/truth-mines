@@ -1106,14 +1106,14 @@ lemma fiveRadiiWeights_moment_nonneg (k : ℕ) :
   | 0 =>
       have : (∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j ^ 0) =
           ∑ j : Fin 5, fiveRadiiWeights j := by simp
-      rw [this, fiveRadiiWeights_sum_zero_pow]; norm_num
+      rw [this, fiveRadiiWeights_moment_0]; norm_num
   | 1 =>
       have : (∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j ^ 1) =
           ∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j := by simp
-      rw [this, fiveRadiiWeights_moment_one]
-  | 2 => rw [fiveRadiiWeights_moment_two]
-  | 3 => rw [fiveRadiiWeights_moment_three]
-  | 4 => rw [fiveRadiiWeights_moment_four]
+      rw [this, fiveRadiiWeights_moment_1]
+  | 2 => rw [fiveRadiiWeights_moment_2]
+  | 3 => rw [fiveRadiiWeights_moment_3]
+  | 4 => rw [fiveRadiiWeights_moment_4]
   | m + 5 =>
       rw [← (hSeq_closed_forms m).2.2.2]
       have hprod : 0 ≤ ∏ j : Fin 5, fiveRadiiNodes j := by
@@ -2126,9 +2126,9 @@ private lemma fiveRadii_poly_moment_eq (A₁ B₁ A₂ B₂ e : ℝ) (M : ℕ) :
     Finset.sum_add_distrib, Finset.sum_add_distrib]
   rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum,
     ← Finset.mul_sum]
-  rw [fiveRadiiWeights_sum_zero_pow, fiveRadiiWeights_moment_one,
-    fiveRadiiWeights_moment_two, fiveRadiiWeights_moment_three,
-    fiveRadiiWeights_moment_four, Finset.sum_comm]
+  rw [fiveRadiiWeights_moment_0, fiveRadiiWeights_moment_1,
+    fiveRadiiWeights_moment_2, fiveRadiiWeights_moment_3,
+    fiveRadiiWeights_moment_4, Finset.sum_comm]
   have hpull_tail :
       (∑ x ∈ Finset.range (M + 1),
         ∑ y : Fin 5,
@@ -2272,8 +2272,8 @@ private lemma fiveRadii_geom_tail_le {A₁ B₁ A₂ B₂ e : ℝ}
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
       Finset.sum_add_distrib] at hsum_j
     rw [← Finset.mul_sum, ← Finset.mul_sum,
-      fiveRadiiWeights_sum_zero_pow, fiveRadiiWeights_moment_two,
-      fiveRadiiWeights_moment_four, Finset.sum_comm] at hsum_j
+      fiveRadiiWeights_moment_0, fiveRadiiWeights_moment_2,
+      fiveRadiiWeights_moment_4, Finset.sum_comm] at hsum_j
     have hpull_e :
         (∑ x ∈ Finset.range (M + 1),
           ∑ y : Fin 5, e ^ (2 * x + 6) * (fiveRadiiWeights y * fiveRadiiNodes y ^ (2 * x + 6))) =
@@ -2374,7 +2374,7 @@ theorem LocalSlot.fiveRadii_wedge_abs_le (S : LocalSlot)
           rw [← he_zero] at h2; exact abs_nonpos_iff.mp h2
         rw [ha1, ha2]
         simp only [mul_zero, ballFraction_openWedge_zero hpair, ← Finset.sum_mul,
-          fiveRadiiWeights_sum_zero_pow, one_mul, sub_self, abs_zero]
+          fiveRadiiWeights_moment_0, one_mul, sub_self, abs_zero]
         unfold fiveRadiiMomentError
         rw [← he_zero]
         norm_num

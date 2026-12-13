@@ -37,7 +37,7 @@ def SelfridgeCandidatesHighOrderCoveringBarrier : Prop :=
 /-- Proof of `SelfridgeCandidatesHighOrderCoveringBarrier`. -/
 theorem selfridgeCandidatesHighOrderCoveringBarrier_proved :
     SelfridgeCandidatesHighOrderCoveringBarrier :=
-  ⟨fun _ _ hk hcov => exists_prime_multOrderTwo_gt_three_hundred_all_candidates hk hcov,
+  ⟨fun _ _ hk hcov => exists_prime_multOrderTwo_gt_300_all_candidates hk hcov,
    fun _ _ hk hcov => four_selfridge_candidates_order_ge_99008 hk hcov,
    fun _ _ hk hcov => zero_loop_polignac_candidates_card_ge_7574 hk hcov⟩
 

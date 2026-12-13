@@ -2,21 +2,23 @@ name: CI
 run-name: "${{ github.event_name == 'workflow_dispatch' && inputs.pr_number != '' && format('CI (PR #{0})', inputs.pr_number) || 'CI' }}"
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
     inputs:
       pr_number:
-        description: "Optional open PR number to verify (for empirical testing against an existing PR)"
+        description: "Optional open PR number (dispatch from a non-main branch)"
         required: false
         type: string
 
 permissions: {}
 
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('dispatch-{0}', inputs.pr_number || github.run_id) }}
-  cancel-in-progress: true
+  group: ci-${{ (github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number)) || (github.event_name == 'push' && format('push-{0}', github.sha)) || format('dispatch-{0}', inputs.pr_number || github.run_id) }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   static-checks:
@@ -27,6 +29,7 @@ jobs:
     permissions:
       contents: read
     outputs:
+      warm_hit: ${{ steps.lookup.outputs.cache-hit }}
       base_sha: ${{ steps.resolve.outputs.base_sha }}
       head_sha: ${{ steps.resolve.outputs.head_sha }}
       checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
@@ -34,7 +37,8 @@ jobs:
       run_real_lean_tool_tests: ${{ steps.classify.outputs.run_real_lean_tool_tests }}
       lean_config_changed: ${{ steps.classify.outputs.lean_config_changed }}
     steps:
-      - name: Checkout repository
+      - &checkout
+        name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -44,6 +48,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: tools/verifier-requirements.txt
 
       - name: Resolve target ref and base commit
         id: resolve
@@ -51,16 +57,29 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
           INPUT_PR_NUMBER: ${{ inputs.pr_number }}
         run: |
           set -euo pipefail
           default_base="$(git rev-parse --verify -q origin/main || git rev-parse HEAD)"
           pr_number="$(printf '%s' "$INPUT_PR_NUMBER" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+          # A manual run retains the dispatch ref's cache write scope after checkout.
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$pr_number" ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            echo "ERROR: Dispatch PR verification from a non-main branch to isolate cache writes."
+            exit 1
+          fi
           if [ "$EVENT_NAME" = "pull_request" ]; then
             if [ -n "$PR_HEAD_SHA" ] && [ "$(git rev-parse --verify -q HEAD^2 || true)" = "$PR_HEAD_SHA" ]; then
               base_sha="$(git rev-parse HEAD^1)"; checkout_ref="pull_request/merge"
             else
               base_sha="$(git merge-base "$PR_BASE_SHA" HEAD)"; checkout_ref="pull_request/head"
+            fi
+          elif [ "$EVENT_NAME" = "push" ]; then
+            checkout_ref="push/main"
+            if [ -n "$PUSH_BEFORE_SHA" ] && [ "$PUSH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${PUSH_BEFORE_SHA}^{commit}" 2>/dev/null; then
+              base_sha="$(git rev-parse "${PUSH_BEFORE_SHA}^{commit}")"
+            else
+              base_sha="$(git rev-parse HEAD~1)"
             fi
           elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$pr_number" ]; then
             [[ "$pr_number" =~ ^[1-9][0-9]*$ ]] || { echo "ERROR: pr_number must be a positive integer."; exit 1; }
@@ -93,35 +112,12 @@ jobs:
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
-          import os, pathlib, re, subprocess, sys
+          import os, subprocess, sys
 
           base_sha = os.environ["BASE_SHA"]
-          IMPORT_RE = re.compile(r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?([A-Za-z0-9_.']+)")
-          TOP_TOK, BLK_TOK = re.compile(r"/-|--"), re.compile(r"/-|-/")
 
           def git_paths(*args: str) -> list[str]:
               return [p for p in subprocess.check_output(["git", *args], text=True).split("\0") if p]
-
-          def extract_imports(path: pathlib.Path) -> list[str]:
-              imports, depth = [], 0
-              with path.open(encoding="utf-8", errors="replace") as fh:
-                  for raw in fh:
-                      out, pos = [], 0
-                      while m := (TOP_TOK if depth == 0 else BLK_TOK).search(raw, pos):
-                          if depth == 0:
-                              out.append(raw[pos:m.start()])
-                              if m.group() == "--": pos = len(raw); break
-                              depth = 1
-                          else:
-                              depth += 1 if m.group() == "/-" else -1
-                              if depth == 0: out.append(" ")
-                          pos = m.end()
-                      if depth == 0: out.append(raw[pos:])
-                      line = "".join(out).strip()
-                      if not line or line in {"module", "prelude"}: continue
-                      if not (m := IMPORT_RE.match(line)): break
-                      imports.append(m.group(1))
-              return imports
 
           if git_paths("ls-files", "-z", "--", ".lake"):
               sys.exit("ERROR: tracked files found under .lake/; build artifacts must not be committed.")
@@ -130,24 +126,12 @@ jobs:
           acmr_paths = git_paths("diff", "-z", "--name-only", "--diff-filter=ACMR", base_sha, "HEAD")
           deleted_paths = git_paths("diff", "-z", "--name-only", "--no-renames", "--diff-filter=D", base_sha, "HEAD")
 
-          deleted_tm = {
-              ".".join(p.with_suffix("").parts) for p in map(pathlib.Path, deleted_paths)
-              if p.suffix == ".lean" and len(p.parts) >= 2 and p.parts[0] == "TruthMines"
-          }
-          if deleted_tm:
-              dangling = [
-                  f"  - {lf.as_posix()} imports {imp}"
-                  for lf in sorted(pathlib.Path("TruthMines").rglob("*.lean"))
-                  for imp in extract_imports(lf) if imp in deleted_tm
-              ]
-              if dangling:
-                  sys.exit("ERROR: remaining TruthMines files import deleted/renamed modules:\n" + "\n".join(dangling))
-
           lean_configs = {"lean-toolchain", "lakefile.toml", "lakefile.lean", "lake-manifest.json"}
           lean_tools = {"tools/verify_lean.py", "tools/audit_env.lean", "tools/test_tools.py"}
           changed_lean = [p for p in acmr_paths if p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p)]
           flags = {
               "has_acmr": bool(acmr_paths),
+              "install_verifier_deps": any(p.startswith("experiments/") or p == "tools/verifier-requirements.txt" for p in acmr_paths),
               "run_tools_tests": any(p.startswith("tools/") for p in all_paths),
               # frontier/notes/*.md is already checked by audit_curated.py --strict inside check_submission.py.
               "run_frontier_tests": any(p.startswith("frontier/") and not (p.startswith("frontier/notes/") and p.endswith(".md")) for p in all_paths),
@@ -160,6 +144,23 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
               fh.writelines(f"{k}={str(v).lower()}\n" for k, v in flags.items())
           PY
+
+      # Fails early when a changed or downstream file imports a local module that has no file,
+      # including modules the diff deletes or renames; the Lean job reruns this selection.
+      - name: Select Lean targets (changed modules and downstream dependents)
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          LEAN_CONFIG_CHANGED: ${{ steps.classify.outputs.lean_config_changed }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE_SHA")
+          if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
+          python3 -E -B tools/lean_targets.py "${args[@]}"
+
+      - name: Install Python verifier dependencies
+        if: steps.classify.outputs.install_verifier_deps == 'true'
+        run: |
+          python3 -m pip install --no-deps --only-binary=:all: --disable-pip-version-check -r tools/verifier-requirements.txt
 
       - name: Run submission gate on changed files
         if: steps.classify.outputs.has_acmr == 'true'
@@ -177,6 +178,21 @@ jobs:
       - name: Run frontier unit tests
         if: steps.classify.outputs.run_frontier_tests == 'true'
         run: python3 -B -m unittest discover -s frontier -p 'test_*.py' -v
+
+      # Leaf-only edits and non-Lean pushes need no new snapshot.
+      - name: Identify shared sources on main
+        id: shared
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python3 -E -B tools/lean_cache.py key --platform "${{ runner.os }}-${{ runner.arch }}" >> "$GITHUB_OUTPUT"
+
+      - name: Check for an existing snapshot
+        id: lookup
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/lean-cache
+          key: ${{ steps.shared.outputs.key }}
+          lookup-only: true
 
   lean-verify:
     name: Lean 4 verification (changed modules)
@@ -226,7 +242,21 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Reclaim runner disk space if needed
+      # Changed Lean files plus every TruthMines module that transitively imports a changed,
+      # deleted, or renamed module; see tools/lean_targets.py.
+      - name: Select Lean targets
+        id: select
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+          LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+        run: |
+          set -euo pipefail
+          args=(--base "$BASE_SHA" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
+          if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
+          python3 -E -B tools/lean_targets.py "${args[@]}"
+
+      - &reclaim
+        name: Reclaim runner disk space if needed
         run: |
           set -euo pipefail
           avail_gb() { df -BG --output=avail / | tail -n 1 | tr -dc '0-9'; }
@@ -235,7 +265,8 @@ jobs:
           [ "$(avail_gb)" -lt 25 ] && sudo rm -rf /usr/local/lib/android || true
           df -h /
 
-      - name: Install elan and Lean toolchain
+      - &install
+        name: Install elan and Lean toolchain
         run: |
           set -euo pipefail
           toolchain="$(tr -d '[:space:]' < lean-toolchain)"
@@ -245,105 +276,19 @@ jobs:
           "$HOME/.elan/bin/lake" --version
           df -h /
 
-      - name: Build changed Lean modules
-        id: build
-        env:
-          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
-          LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+      - &dependencies
+        name: Fetch Mathlib and build external dependencies
+        if: steps.select.outputs.has_targets == 'true'
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
-          import collections, os, pathlib, re, shutil, subprocess, sys
+          import json, os, pathlib, shutil, subprocess
 
-          base_sha = os.environ["BASE_SHA"]
-          lean_config_changed = os.environ["LEAN_CONFIG_CHANGED"] == "true"
-          HEADER_KW_RE = re.compile(r"^(?:module|prelude)(?=\s|$)")
-          IMPORT_RE = re.compile(r"^(?:(?:public|private|meta)\s+)*import\s+(?:all\s+)?(\S+)")
-          TOP_TOK, BLK_TOK = re.compile(r"/-|--"), re.compile(r"/-|-/")
-          MATHLIB_CACHE_ROOTS = {
-              "Mathlib", "Batteries", "BatteriesRecycling", "Aesop", "Cli", "ImportGraph", "LeanSearchClient",
-              "Plausible", "Qq", "ProofWidgets", "Archive", "Counterexamples", "Wanted", "MathlibTest",
-              "Requests", "OpenAIClient", "Reap", "Canonical", "Duper", "Auto", "PremiseSelection", "Hammer",
-          }
-
-          def extract_imports(path: pathlib.Path) -> list[str]:
-              imports, depth = [], 0
-              with path.open(encoding="utf-8", errors="replace") as fh:
-                  for raw in fh:
-                      out, pos = [], 0
-                      while m := (TOP_TOK if depth == 0 else BLK_TOK).search(raw, pos):
-                          if depth == 0:
-                              out.append(raw[pos:m.start()])
-                              if m.group() == "--": pos = len(raw); break
-                              depth = 1
-                          else:
-                              depth += 1 if m.group() == "/-" else -1
-                              if depth == 0: out.append(" ")
-                          pos = m.end()
-                      if depth == 0: out.append(raw[pos:])
-                      rest = "".join(out).strip()
-                      while rest:
-                          if m := HEADER_KW_RE.match(rest):
-                              rest = rest[m.end():].lstrip()
-                          elif m := IMPORT_RE.match(rest):
-                              imports.append(m.group(1))
-                              rest = rest[m.end():].lstrip()
-                          else:
-                              return imports
-              return imports
-
-          raw = subprocess.check_output(["git", "diff", "-z", "--name-only", "--diff-filter=ACMR", base_sha, "HEAD"], text=True)
-          changed_lean = sorted(p for p in raw.split("\0") if p and p.endswith(".lean") and p != "lakefile.lean" and not p.startswith("tools/") and os.path.isfile(p))
-          smoke_only = not changed_lean and lean_config_changed and os.path.isfile("TruthMines/Frontier.lean")
-          if smoke_only:
-              changed_lean = ["TruthMines/Frontier.lean"]
-
-          (pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_files.txt").write_text("\n".join(changed_lean), encoding="utf-8")
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
-              fh.write(f"has_lean_files={str(bool(changed_lean)).lower()}\n")
-          if not changed_lean:
-              print("No changed verifiable Lean files to build.")
-              sys.exit(0)
-
-          groups: dict[str, list[str]] = collections.defaultdict(list)
-          for p in map(pathlib.Path, changed_lean):
-              if len(p.parts) >= 2 and p.parts[0] == "TruthMines":
-                  grp = "__frontier__" if p == pathlib.Path("TruthMines/Frontier.lean") else ("__root__" if len(p.parts) == 2 else p.parts[1])
-                  groups[grp].append(".".join(p.with_suffix("").parts))
-          build_groups = (
-              ([("TruthMines.Frontier", groups.pop("__frontier__"))] if "__frontier__" in groups else [])
-              + [(f"TruthMines/{k}", groups[k]) for k in sorted(k for k in groups if k != "__root__")]
-              + ([("TruthMines (root)", groups["__root__"])] if "__root__" in groups else [])
-          )
-
-          queue, visited, cache_mods, missing_local, needs_six_vs_seven = collections.deque(map(pathlib.Path, changed_lean)), set(), set(), [], False
-          while queue:
-              cur = queue.popleft()
-              if (key := cur.as_posix()) in visited or not cur.is_file(): continue
-              visited.add(key)
-              for mod in extract_imports(cur):
-                  parts = mod.split(".")
-                  root = parts[0]
-                  if root == "TruthMines":
-                      if any(not part or part in {".", ".."} or "/" in part or "\\" in part for part in parts):
-                          missing_local.append(f"  {key}: malformed local import `{mod}`")
-                          continue
-                      dep = pathlib.Path(*parts).with_suffix(".lean")
-                      if not dep.is_file():
-                          missing_local.append(f"  {key}: missing local import `{mod}` (expected `{dep.as_posix()}`)")
-                      elif dep.as_posix() not in visited:
-                          queue.append(dep)
-                  elif root == "SixVsSeven": needs_six_vs_seven = True
-                  elif root in MATHLIB_CACHE_ROOTS: cache_mods.add(mod)
-          if missing_local:
-              sys.exit("ERROR: missing local TruthMines imports:\n" + "\n".join(sorted(set(missing_local))))
-          if smoke_only and not cache_mods:
-              cache_mods.add("Mathlib.Init")
-
+          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
+          cache_mods, needs_six_vs_seven = plan["cache_imports"], plan["needs_six_vs_seven"]
           lakefile_text = "".join(p.read_text(encoding="utf-8", errors="replace").lower() for p in (pathlib.Path("lakefile.toml"), pathlib.Path("lakefile.lean")) if p.is_file())
-          print(f"Building {len(changed_lean)} Lean file(s) (smoke_only={smoke_only}, transitive_local={len(visited)}, cache_imports={len(cache_mods)}, six_vs_seven={needs_six_vs_seven})", flush=True)
           if "mathlib" in lakefile_text and (needs_six_vs_seven or cache_mods):
-              cmd = ["lake", "exe", "cache", "get"] if needs_six_vs_seven else ["lake", "exe", "cache", "get", *sorted(cache_mods)]
+              cmd = ["lake", "exe", "cache", "get"] if needs_six_vs_seven else ["lake", "exe", "cache", "get", *cache_mods]
               subprocess.run(cmd, check=True)
               shutil.rmtree(pathlib.Path.home() / ".cache" / "mathlib", ignore_errors=True)
               subprocess.run(["df", "-h", "/"], check=False)
@@ -351,29 +296,75 @@ jobs:
           if needs_six_vs_seven and "six-vs-seven" in lakefile_text:
               for idx in range(4):
                   subprocess.run(["lake", "build", f"SixVsSeven.Check{idx}"], check=True)
+          PY
 
+      - &cache_key
+        name: Identify compatible Lean build cache
+        id: cache_key
+        if: steps.select.outputs.has_targets == 'true'
+        run: |
+          # Lake can regenerate the manifest during dependency setup. Only cache committed inputs.
+          if [ -z "$(git status --porcelain -- lean-toolchain lakefile.lean lakefile.toml lake-manifest.json)" ]; then
+            python3 -E -B tools/lean_cache.py key --platform "${{ runner.os }}-${{ runner.arch }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - &restore
+        name: Restore main Lean build cache
+        id: restore
+        if: steps.cache_key.outputs.space == 'true'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/lean-cache
+          key: ${{ steps.cache_key.outputs.key }}
+          restore-keys: ${{ steps.cache_key.outputs.prefix }}
+
+      - &build
+        name: Build selected Lean modules
+        id: build
+        if: steps.select.outputs.has_targets == 'true'
+        run: |
+          set -euo pipefail
+          python3 -E -B tools/lean_cache.py restore ${WARM_FLAG:+"$WARM_FLAG"} < "$RUNNER_TEMP/lean_targets.json"
+          python3 -B - <<'PY'
+          import json, os, pathlib, subprocess, sys, time
+
+          deadline = time.monotonic() + 260 * 60
+          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
           sorry_lines: list[str] = []
-          for idx, (label, mods) in enumerate(build_groups, start=1):
-              print(f"=== [{idx}/{len(build_groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
+          groups = plan["build_groups"]
+          for idx, group in enumerate(groups, start=1):
+              if os.environ.get("WARM_FLAG") and time.monotonic() >= deadline:
+                  # Resume a cold seed on the next push under a non-exact key.
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                      print("partial=true", file=output)
+                  break
+              label, mods = group["label"], group["modules"]
+              print(f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
               proc = subprocess.Popen(["lake", "build", *mods], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
               for line in proc.stdout or ():
                   sys.stdout.write(line); sys.stdout.flush()
                   if "uses 'sorry'" in line or "uses `sorry`" in line: sorry_lines.append(line.rstrip("\n"))
-              if (rc := proc.wait()) != 0: sys.exit(rc)
+              if (rc := proc.wait()) != 0:
+                  if label.startswith("downstream "):
+                      print(f"ERROR: {label} no longer builds. These modules are unchanged, but they import a module that this diff changes, deletes, or renames.", flush=True)
+                  sys.exit(rc)
 
           subprocess.run(["df", "-h", "/"], check=False)
           if sorry_lines:
               sys.exit("ERROR: lake build emitted a sorry warning (including unnamed examples):\n" + "\n".join(f"  {s}" for s in sorry_lines))
           PY
 
-      - name: Verify changed Lean files
-        if: steps.build.outputs.has_lean_files == 'true'
+      # Downstream modules are audited too: a changed module's macros, elaborators, and tactics run
+      # while Lean elaborates its importers and can add sorryAx or other axioms to them.
+      - name: Verify changed and downstream Lean files
+        if: steps.select.outputs.has_targets == 'true'
         run: |
           set -euo pipefail
           python3 -B - <<'PY'
           import json, os, pathlib, subprocess, sys
 
-          lean_files = [l for l in (pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_files.txt").read_text(encoding="utf-8").splitlines() if l]
+          plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
+          lean_files = plan["changed"] + plan["downstream"]
           tm_files = [f for f in lean_files if len(pathlib.Path(f).parts) >= 2 and pathlib.Path(f).parts[0] == "TruthMines"]
           tm_set = set(tm_files)
           other_files = [f for f in lean_files if f not in tm_set]
@@ -406,7 +397,7 @@ jobs:
                   non_compiled.append((item["file"], item["mode"]))
 
           theorems = sum(len(item["theorems"]) for item in results)
-          print(f"Verified {theorems} theorem(s) across {len(results)} file(s) ({', '.join(f'{k}={v}' for k, v in sorted(modes.items()))}).")
+          print(f"Verified {theorems} theorem(s) across {len(results)} file(s): {len(plan['changed'])} changed, {len(plan['downstream'])} downstream ({', '.join(f'{k}={v}' for k, v in sorted(modes.items()))}).")
           if non_compiled:
               sys.exit(f"ERROR: expected TruthMines files to verify in lake-compiled mode, got: {non_compiled}")
           PY
@@ -414,3 +405,43 @@ jobs:
       - name: Run real-Lean verifier unit tests
         if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true'
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
+
+  warm-lean:
+    name: Warm shared Lean dependencies
+    needs: [static-checks, lean-verify]
+    if: >-
+      always() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.static-checks.result == 'success' && needs.static-checks.outputs.warm_hit != 'true' &&
+      (needs.lean-verify.result == 'success' || needs.lean-verify.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    concurrency:
+      group: warm-lean-main
+      cancel-in-progress: false
+    env:
+      WARM_FLAG: --warm
+    steps:
+      - *checkout
+      - name: Select imported TruthMines modules
+        id: select
+        run: |
+          python3 -E -B tools/lean_cache.py plan > "$RUNNER_TEMP/lean_targets.json"
+          echo "has_targets=true" >> "$GITHUB_OUTPUT"
+      - *reclaim
+      - *install
+      - *dependencies
+      - *cache_key
+      - *restore
+      - *build
+      - name: Stage bounded Lean build cache
+        id: stage
+        if: steps.cache_key.outputs.key != '' && steps.restore.outputs.cache-hit != 'true'
+        run: python3 -E -B tools/lean_cache.py stage >> "$GITHUB_OUTPUT"
+      - name: Save main Lean build cache
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.stage.outputs.ready == 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .lake/lean-cache
+          key: ${{ steps.build.outputs.partial == 'true' && format('{0}partial-{1}-{2}', steps.cache_key.outputs.prefix, github.run_id, github.run_attempt) || steps.cache_key.outputs.key }}

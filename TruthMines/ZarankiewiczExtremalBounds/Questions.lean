@@ -16,59 +16,59 @@ obstructions for `z(29; 3)`, and open exact-value frontier questions on `z(35; 2
 
 namespace TruthMines.ZarankiewiczExtremalBounds
 
-/-- **Order-Thirty-Three Zarankiewicz Two-Sided Bracket (`195 ≤ z(33; 2) ≤ 199`)**:
+/-- **Order-33 Zarankiewicz Two-Sided Bracket (`195 ≤ z(33; 2) ≤ 199`)**:
 strictly improves the prior best upper bound `202` (Roman `203`) by `3`. -/
 @[open_question, search_keys "Zarankiewicz problem" "z(33; 2)" "rectangle-free matrix" "OEIS A072567" "199" "202"]
-def ZarankiewiczThirtyThreeBracket : Prop :=
+def Zarankiewicz33Bracket : Prop :=
   ZarankiewiczRectangleFreeLower 33 195 ∧ ZarankiewiczRectangleFreeUpper 33 199
 
-theorem zarankiewiczThirtyThreeBracket_proved : ZarankiewiczThirtyThreeBracket :=
-  zarankiewicz_thirtyThree_two_sided_bracket
+theorem zarankiewicz33Bracket_proved : Zarankiewicz33Bracket :=
+  zarankiewicz_33_two_sided_bracket
 
-/-- **Order-Thirty-Four Zarankiewicz Two-Sided Bracket (`204 ≤ z(34; 2) ≤ 208`)**:
+/-- **Order-34 Zarankiewicz Two-Sided Bracket (`204 ≤ z(34; 2) ≤ 208`)**:
 strictly improves the prior best upper bound `211` (Roman `212`) by `3`. -/
 @[open_question, search_keys "Zarankiewicz problem" "z(34; 2)" "rectangle-free matrix" "OEIS A072567" "208" "211"]
-def ZarankiewiczThirtyFourBracket : Prop :=
+def Zarankiewicz34Bracket : Prop :=
   ZarankiewiczRectangleFreeLower 34 204 ∧ ZarankiewiczRectangleFreeUpper 34 208
 
-theorem zarankiewiczThirtyFourBracket_proved : ZarankiewiczThirtyFourBracket :=
-  zarankiewicz_thirtyFour_two_sided_bracket
+theorem zarankiewicz34Bracket_proved : Zarankiewicz34Bracket :=
+  zarankiewicz_34_two_sided_bracket
 
-/-- **Order-Thirty-Five Zarankiewicz Two-Sided Bracket (`213 ≤ z(35; 2) ≤ 216`)**:
+/-- **Order-35 Zarankiewicz Two-Sided Bracket (`213 ≤ z(35; 2) ≤ 216`)**:
 strictly improves the prior best upper bound `221` (Roman `221`) by `5`. -/
 @[open_question, search_keys "Zarankiewicz problem" "z(35; 2)" "rectangle-free matrix" "OEIS A072567" "216" "221"]
-def ZarankiewiczThirtyFiveBracket : Prop :=
+def Zarankiewicz35Bracket : Prop :=
   ZarankiewiczRectangleFreeLower 35 213 ∧ ZarankiewiczRectangleFreeUpper 35 216
 
-theorem zarankiewiczThirtyFiveBracket_proved : ZarankiewiczThirtyFiveBracket :=
-  zarankiewicz_thirtyFive_two_sided_bracket
+theorem zarankiewicz35Bracket_proved : Zarankiewicz35Bracket :=
+  zarankiewicz_35_two_sided_bracket
 
-/-- **Order-Thirty-Six Zarankiewicz Two-Sided Bracket (`221 ≤ z(36; 2) ≤ 225`)**:
+/-- **Order-36 Zarankiewicz Two-Sided Bracket (`221 ≤ z(36; 2) ≤ 225`)**:
 strictly improves the prior best upper bound `230` (Roman `230`) by `5`. -/
 @[open_question, search_keys "Zarankiewicz problem" "z(36; 2)" "rectangle-free matrix" "OEIS A072567" "225" "230"]
-def ZarankiewiczThirtySixBracket : Prop :=
+def Zarankiewicz36Bracket : Prop :=
   ZarankiewiczRectangleFreeLower 36 221 ∧ ZarankiewiczRectangleFreeUpper 36 225
 
-theorem zarankiewiczThirtySixBracket_proved : ZarankiewiczThirtySixBracket :=
-  zarankiewicz_thirtySix_two_sided_bracket
+theorem zarankiewicz36Bracket_proved : Zarankiewicz36Bracket :=
+  zarankiewicz_36_two_sided_bracket
 
-/-- **Order-Thirty-Seven Zarankiewicz Two-Sided Bracket (`228 ≤ z(37; 2) ≤ 235`)**:
+/-- **Order-37 Zarankiewicz Two-Sided Bracket (`228 ≤ z(37; 2) ≤ 235`)**:
 strictly improves the prior best upper bound `239` (Roman `240`) by `4`. -/
 @[open_question, search_keys "Zarankiewicz problem" "z(37; 2)" "rectangle-free matrix" "OEIS A072567" "235" "239"]
-def ZarankiewiczThirtySevenBracket : Prop :=
+def Zarankiewicz37Bracket : Prop :=
   ZarankiewiczRectangleFreeLower 37 228 ∧ ZarankiewiczRectangleFreeUpper 37 235
 
-theorem zarankiewiczThirtySevenBracket_proved : ZarankiewiczThirtySevenBracket :=
-  zarankiewicz_thirtySeven_two_sided_bracket
+theorem zarankiewicz37Bracket_proved : Zarankiewicz37Bracket :=
+  zarankiewicz_37_two_sided_bracket
 
-/-- **Order-Thirty-Eight Zarankiewicz Two-Sided Bracket (`238 ≤ z(38; 2) ≤ 246`)**:
+/-- **Order-38 Zarankiewicz Two-Sided Bracket (`238 ≤ z(38; 2) ≤ 246`)**:
 strictly improves the prior best upper bound `247` (Roman `249`) by `1`. -/
 @[open_question, search_keys "Zarankiewicz problem" "z(38; 2)" "rectangle-free matrix" "OEIS A072567" "246" "247"]
-def ZarankiewiczThirtyEightBracket : Prop :=
+def Zarankiewicz38Bracket : Prop :=
   ZarankiewiczRectangleFreeLower 38 238 ∧ ZarankiewiczRectangleFreeUpper 38 246
 
-theorem zarankiewiczThirtyEightBracket_proved : ZarankiewiczThirtyEightBracket :=
-  zarankiewicz_thirtyEight_two_sided_bracket
+theorem zarankiewicz38Bracket_proved : Zarankiewicz38Bracket :=
+  zarankiewicz_38_two_sided_bracket
 
 /-- **Unstratified Coupled Neighborhood-Load LP Hierarchy Separation Barrier (`33 ≤ n ≤ 38`)**:
 at every order `n ∈ {33, 34, 35, 36, 37, 38}`, the unstratified degree-distribution and two-sided
@@ -91,42 +91,42 @@ def ZarankiewiczUnstratifiedHierarchyBarrier : Prop :=
 
 theorem zarankiewiczUnstratifiedHierarchyBarrier_proved :
     ZarankiewiczUnstratifiedHierarchyBarrier :=
-  ⟨⟨_, _, unstratified_barrier_thirtyThree⟩,
-   ⟨_, _, unstratified_barrier_thirtyFour⟩,
-   ⟨_, _, unstratified_barrier_thirtyFive⟩,
-   ⟨_, _, unstratified_barrier_thirtySix⟩,
-   ⟨_, _, unstratified_barrier_thirtySeven⟩,
-   ⟨_, _, unstratified_barrier_thirtyEight⟩⟩
+  ⟨⟨_, _, unstratified_barrier_33⟩,
+   ⟨_, _, unstratified_barrier_34⟩,
+   ⟨_, _, unstratified_barrier_35⟩,
+   ⟨_, _, unstratified_barrier_36⟩,
+   ⟨_, _, unstratified_barrier_37⟩,
+   ⟨_, _, unstratified_barrier_38⟩⟩
 
 /-- **Prime-Order Circulant Obstructions for `z(29; 3)`**:
 every `K_{3,3}`-free circulant `29 × 29` matrix has weight at most `319`, and every
 reflection-symmetric or Hankel `K_{3,3}`-free circulant `29 × 29` matrix has weight at most `290`
 (`28` ones below the best known non-circulant construction of weight `318`). -/
 @[open_question, search_keys "Zarankiewicz problem" "z(29; 3)" "circulant matrix" "K3,3-free" "318" "290"]
-def ZarankiewiczTwentyNineCirculantObstruction : Prop :=
-  (∀ S : Finset (ZMod 29), ThreeByThreeFree (circulantMatrix 29 S) →
+def Zarankiewicz29CirculantObstruction : Prop :=
+  (∀ S : Finset (ZMod 29), K3_3Free (circulantMatrix 29 S) →
     totalOnes (circulantMatrix 29 S) ≤ 319) ∧
   (∀ S : Finset (ZMod 29), IsReflectionInvariant S →
-    ThreeByThreeFree (circulantMatrix 29 S) →
+    K3_3Free (circulantMatrix 29 S) →
     totalOnes (circulantMatrix 29 S) ≤ 290)
 
-theorem zarankiewiczTwentyNineCirculantObstruction_proved :
-    ZarankiewiczTwentyNineCirculantObstruction :=
-  ⟨fun _ h => circulant_twentyNine_threeByThreeFree_weight_le h,
-   fun _ hr hf => reflectionSymmetric_circulant_twentyNine_weight_le hr hf⟩
+theorem zarankiewicz29CirculantObstruction_proved :
+    Zarankiewicz29CirculantObstruction :=
+  ⟨fun _ h => circulant_29_k3_3Free_weight_le h,
+   fun _ hr hf => reflectionSymmetric_circulant_29_weight_le hr hf⟩
 
 /-- **Open Exact-Value Problem for `z(35; 2)` (`z(35; 2) ≤ 213`)**:
 determine whether every `35 × 35` rectangle-free binary matrix has at most `213` ones
 (matching the certified lower-bound witness inside `213 ≤ z(35; 2) ≤ 216`). -/
 @[open_question, search_keys "Zarankiewicz problem" "z(35; 2)" "213" "216" "OEIS A072567"]
-def ZarankiewiczThirtyFiveExactValue : Prop :=
+def Zarankiewicz35ExactValue : Prop :=
   ZarankiewiczRectangleFreeUpper 35 213
 
 /-- **Open Upper-Bound Problem for `z(29; 3)` (`z(29; 3) ≤ 318`)**:
 determine whether every `29 × 29` `K_{3,3}`-free binary matrix has at most `318` ones
 (matching the best known non-circulant construction). -/
 @[open_question, search_keys "Zarankiewicz problem" "z(29; 3)" "318" "K3,3-free" "bipartite Turan"]
-def ZarankiewiczTwentyNineThreeByThreeExact : Prop :=
-  ∀ M : BinaryMatrix 29, ThreeByThreeFree M → totalOnes M ≤ 318
+def Zarankiewicz29K3_3Exact : Prop :=
+  ∀ M : BinaryMatrix 29, K3_3Free M → totalOnes M ≤ 318
 
 end TruthMines.ZarankiewiczExtremalBounds

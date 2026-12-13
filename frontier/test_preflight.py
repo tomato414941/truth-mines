@@ -446,6 +446,82 @@ class CliAndGateTests(unittest.TestCase):
             code = main(argv)
         return code, buf.getvalue()
 
+    def test_static_package_discovery_without_catalog_refresh(self) -> None:
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("socket.create_connection", side_effect=AssertionError("network")),
+            patch("subprocess.run", side_effect=AssertionError("external command")),
+        ):
+            root = Path(tmp)
+            package = root / "TruthMines" / "NewPackage"
+            package.mkdir(parents=True)
+            (package / "README.md").write_text(
+                "# Unexpected title\n\nA spectral estimate\nfor odd cycles.\n\nDetails.\n", encoding="utf-8"
+            )
+            (package / "Questions.lean").write_text(
+                "namespace Different\n"
+                "-- @[open_question] def Spurious : Prop := True\n"
+                '@[open_question, search_keys "rare puzzle"] def Unresolved : Prop := True\n'
+                "theorem attempt : Unresolved := by sorry\n"
+                "@[open_question] def LowerBound : Prop := True\n"
+                "@[open_question] def UpperBound : Prop := False\n"
+                "end Different\n", encoding="utf-8"
+            )
+            (package / "Proofs.lean").write_text(
+                "import TruthMines.NewPackage.Questions\nnamespace Different\n"
+                "theorem lower_witness : LowerBound := by trivial\n"
+                "theorem reject_upper : ¬ UpperBound := by simp [UpperBound]\nend Different\n",
+                encoding="utf-8",
+            )
+            curated = root / "curated.csv"
+            problems = root / "problems.csv"
+            _write_csv(curated, CURATED_HEADER, [_curated_row(id="other-id")])
+            _write_csv(problems, PROBLEMS_HEADER, [
+                {"id": "other-id", "truth_mines_path": "TruthMines/NewPackage/Questions.lean"}
+            ])
+            args = ["--repo-root", tmp, "--curated", str(curated), "--problems", str(problems),
+                    "--evidence", str(root / "missing.jsonl"), "--fail-on-settled"]
+            for query in ("rare puzzle", "Different.Unresolved", "lower_witness", "spectral estimate",
+                          "unexpected title", "NewPackage", "other-id"):
+                with self.subTest(query=query):
+                    code, output = self._run_cli([query, "--json", *args])
+                    self.assertEqual(code, 0)
+                    self.assertNotIn(tmp, output)
+                    data = json.loads(output)
+                    art, = data["local_artifacts"]
+                    self.assertEqual(art["path"], "TruthMines/NewPackage")
+                    self.assertEqual(art["summary"], "A spectral estimate for odd cycles.")
+                    questions = art["static_questions"]
+                    self.assertEqual([q["status"] for q in questions], ["proved", "open", "refuted"])
+                    self.assertEqual(questions[0]["theorem"], "Different.lower_witness")
+                    self.assertEqual(questions[1]["path"], "TruthMines/NewPackage/Questions.lean")
+                    self.assertEqual(questions[1]["search_keys"], ["rare puzzle"])
+                    if query == "other-id":
+                        self.assertEqual(data["matches"][0]["local_artifacts"], [art])
+                        self.assertEqual(data["matches"][0]["checked_results"], [])
+            for query in ("rare puzzle", "other-id"):
+                _, output = self._run_cli([query, *args])
+                self.assertIn("Static scan (unchecked)", output)
+                self.assertIn("open `Different.Unresolved`", output)
+                self.assertIn("refuted `Different.UpperBound` by `Different.reject_upper`", output)
+            notes = root / "frontier" / "notes"
+            notes.mkdir(parents=True)
+            (notes / "paused.md").write_text(
+                "# Paused\n## Restart conditions\n- Wait for `lower_witness`.\n", encoding="utf-8"
+            )
+            _, output = self._run_cli(["lower_witness", "--json", *args])
+            artifacts = {art["kind"]: art for art in json.loads(output)["local_artifacts"]}
+            self.assertEqual(artifacts["note"]["matched_by"], "restart_condition")
+            self.assertEqual(artifacts["note"]["restart_conditions"], ["Wait for `lower_witness`."])
+            self.assertEqual(artifacts["lean"]["matched_by"], "lean_question")
+            _write_csv(curated, CURATED_HEADER, [_curated_row(id="fresh-id", aliases="TruthMines.NewPackage.X")])
+            _, output = self._run_cli(["--id", "fresh-id", "--json", *args])
+            self.assertEqual(json.loads(output)["matches"][0]["local_artifacts"][0]["path"], "TruthMines/NewPackage")
+            (package / "README.md").unlink()
+            (package / "Questions.lean").unlink()
+            _, output = self._run_cli(["NewPackage", "--json", *args])
+            self.assertEqual(json.loads(output)["local_artifacts"][0]["static_questions"], [])
+
     def test_fail_on_settled_exit_codes_and_markdown_json_rendering(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

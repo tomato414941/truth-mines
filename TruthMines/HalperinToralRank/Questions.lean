@@ -27,12 +27,12 @@ def AmesCaglieroCruzMultigradingDeficit : Prop :=
 
 theorem amesCaglieroCruzMultigradingDeficit_proved :
     AmesCaglieroCruzMultigradingDeficit := by
-  refine ⟨HalperinLie.nilpotencyLength_eq_three (by decide) (by decide),
+  refine ⟨HalperinLie.nilpotencyLength_eq_3 (by decide) (by decide),
     HalperinLie.indecomposable (by decide) (by decide),
     naturalGrading_isLieMultigrading 5 15,
     fun _ h => naturalGrading_pos h,
-    finrank_center_five_fifteen,
-    fun _ G hG => lieMultigrading_deficit_five_fifteen G hG⟩
+    finrank_center_5_15,
+    fun _ G hG => lieMultigrading_deficit_5_15 G hG⟩
 
 /-- Uniform infinite-family exponential deficit for positively graded, indecomposable 3-step
 nilpotent rational Lie algebras `HalperinLie (h ^ 2) (4 * h ^ 3 - h ^ 2)` (`h ≥ 3`): across *all*
@@ -56,7 +56,7 @@ theorem halperinLieInfiniteFamilyExponentialDeficit_proved :
     HalperinLieInfiniteFamilyExponentialDeficit := by
   intro h hh
   have hhyp := family_hypotheses (show 2 ≤ h by omega)
-  refine ⟨HalperinLie.nilpotencyLength_eq_three hhyp.1 hhyp.2,
+  refine ⟨HalperinLie.nilpotencyLength_eq_3 hhyp.1 hhyp.2,
     HalperinLie.indecomposable hhyp.1 hhyp.2,
     naturalGrading_isLieMultigrading _ _,
     fun _ hne => naturalGrading_pos hne,
@@ -113,8 +113,8 @@ theorem halperinSullivanCDGAMultigradingObstruction_proved :
       fun hx => poincarePairing_nondegenerate s m hx,
       naturalCDGAGrading_isCDGAMultigrading s m,
       fun _ G_C hG => cdgaEulerPoly_norm_le_finrank_cohomology G_C hG⟩,
-    ⟨odd_formalDim_sub_center_five_fifteen.2,
-      fun _ G_C hG => cdgaMultigrading_deficit_five_fifteen G_C hG⟩,
+    ⟨odd_formalDim_sub_center_5_15.2,
+      fun _ G_C hG => cdgaMultigrading_deficit_5_15 G_C hG⟩,
     fun h hh => ⟨fun hodd => odd_formalDim_sub_center_infinite_family hh hodd,
       fun _ G_C hG => infinite_family_cdgaMultigrading_exponential_deficit hh G_C hG⟩⟩
 

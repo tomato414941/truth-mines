@@ -61,7 +61,7 @@ outside that support and gives no numerical four-colour Rado number here.
 The Lean formalization reconstructs every used clause as an ordinary proof and
 checks the positive-integer transfer. The final theorem states
 `5 ≤ minColours ![1, 14, -2]`.
-[FourteenLower/Bound.lean](../../../TruthMines/RadoBoundedness/FourteenLower/Bound.lean)
+[Lower14/Bound.lean](../../../TruthMines/RadoBoundedness/Lower14/Bound.lean)
 
 ## Five consecutive blue terms
 
@@ -71,7 +71,7 @@ the $i$th weight times $n$ is red, giving priority to the first index.
 A monochromatic solution would scale by one weight to a red solution.
 The dilation-limit theorem therefore supplies a colouring avoiding augmented
 solutions, and its first colour still meets every five-term progression.
-[Transfer of the covering condition](../../../TruthMines/RadoBoundedness/FourteenLower/WindowModel.lean)
+[Transfer of the covering condition](../../../TruthMines/RadoBoundedness/Lower14/WindowModel.lean)
 
 The certificate `five-window.rup` rules out this augmented red set. Its
 16,154 negative clauses are genuine equation instances. Its 432 positive
@@ -79,6 +79,6 @@ clauses require at least one red vertex in a five-term progression. The
 34,696 derived clauses end with the empty clause. Lean verifies the arithmetic
 of each input and reconstructs every propagation step. The SHA-256 digest is
 `7599b15e1957a591517bd1663543d86952d8f999309b601bfb2c5d7d1e2de752`.
-Rebuild the proof with `lake build TruthMines.RadoBoundedness.FourteenLower.Window`.
-[Certificate reader](../../../TruthMines/RadoBoundedness/FourteenLower/WindowReplay.lean) ·
-[Theorem and six-term example](../../../TruthMines/RadoBoundedness/FourteenLower/Window.lean)
+Rebuild the proof with `lake build TruthMines.RadoBoundedness.Lower14.Window`.
+[Certificate reader](../../../TruthMines/RadoBoundedness/Lower14/WindowReplay.lean) ·
+[Theorem and six-term example](../../../TruthMines/RadoBoundedness/Lower14/Window.lean)

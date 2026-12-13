@@ -17,18 +17,18 @@ global `2-(7, 3, 1)_2` consequences:
    non-TI), and maps the `5` inner blocks via explicit `Sp(4, 2)` and Pattern-`t_2` automorphisms
    onto `canonicalM4InnerPlanes` or `canonicalM5InnerPlanes`.
 2. **Unified Primal Shadow-Defect Double Counting & Non-Spanning Theorem**
-   (`card_nonFocalPoints_ge_forty_five_of_span_ne_top`,
-   `card_betaFlats_le_eighteen_of_span_ne_top`):
+   (`card_nonFocalPoints_ge_45_of_span_ne_top`,
+   `card_betaFlats_le_18_of_span_ne_top`):
    double counting missed quotient pairs across the `32` outer points `H \ F` establishes the
    master inequality `64 ≤ ∑_{u=1}^{15} |HF \ (shadow(2u) ∪ shadow(2u ⊕ 1))| + 8|tr_{L_5}| +
-   4|tr_{rad}| + 4|tr_{NTI}|`, refuting `m = 4` via `no_patternT2_subset_ge_nineteen` and `m = 5`
-   via `no_betaFlat_profile_le_twelve`.
+   4|tr_{rad}| + 4|tr_{NTI}|`, refuting `m = 4` via `no_patternT2_subset_ge_19` and `m = 5`
+   via `no_betaFlat_profile_le_12`.
 3. **Unconditional Section Bounds & Global `2-(7, 3, 1)_2` Bounds (Kurz 2026 Problems 8.1 & 8.2)**
-   (`card_nonFocalPoints_ge_forty_four`, `card_betaFlats_le_nineteen`,
-   `card_nonBetaFlats_ge_forty_four`, `max_betaFlats_bracket_fifteen_nineteen`,
-   `card_nonAlphaPoints_inter_hyperplane_ge_forty_four`,
-   `card_alphaPoints_inter_hyperplane_le_nineteen`, `card_nonAlphaPoints_ge_ninety_two`,
-   `card_alphaPoints_le_thirty_five`, `card_nonDesignBetaFlats_ge_1863`,
+   (`card_nonFocalPoints_ge_44`, `card_betaFlats_le_19`,
+   `card_nonBetaFlats_ge_44`, `max_betaFlats_bracket_15_19`,
+   `card_nonAlphaPoints_inter_hyperplane_ge_44`,
+   `card_alphaPoints_inter_hyperplane_le_19`, `card_nonAlphaPoints_ge_92`,
+   `card_alphaPoints_le_35`, `card_nonDesignBetaFlats_ge_1863`,
    `card_designBetaFlats_le_804`).
 -/
 
@@ -612,7 +612,7 @@ private lemma card_outerBlock_diff_F {H : Type*} [AddCommGroup H] [Module (ZMod 
 
 /-- Every `β`-flat `G ≠ F` (`finrank F = 5`, `finrank G = 5` in `6`-dim `H`) contains `16` points
 outside `F`. -/
-private lemma card_five_subspace_diff_F {H : Type*} [AddCommGroup H] [Module (ZMod 2) H]
+private lemma card_dim5_subspace_diff_F {H : Type*} [AddCommGroup H] [Module (ZMod 2) H]
     [Fintype H] [DecidableEq H] (hH6 : Module.finrank (ZMod 2) H = 6)
     {F G : Submodule (ZMod 2) H} (hF5 : Module.finrank (ZMod 2) F = 5)
     (hG5 : Module.finrank (ZMod 2) G = 5) (hne : G ≠ F) :
@@ -719,7 +719,7 @@ private lemma focal_ne_radical_mem_some_innerBlock {H : Type*} [AddCommGroup H]
   let G := betaFlatOfFocus 𝒦 hq
   have hG5 : Module.finrank (ZMod 2) G = 5 := (betaFlatOfFocus_spec 𝒦 hq).1
   have hHFG : (HF.filter (· ∈ G)).card = 16 :=
-    card_five_subspace_diff_F 𝒦.dim_eq_six hF5 hG5 hGF_ne
+    card_dim5_subspace_diff_F 𝒦.dim_eq_6 hF5 hG5 hGF_ne
   have hsub_G : OBq.biUnion (fun B => HF.filter (· ∈ B)) ⊆ HF.filter (· ∈ G) := by
     intro a ha
     obtain ⟨B, hB_obq, haB_hf⟩ := Finset.mem_biUnion.mp ha
@@ -1021,7 +1021,7 @@ private theorem exists_canonical_m4_or_m5_coords {H : Type*} [AddCommGroup H]
   let F := Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H)
   have h63 := card_nonFocalPoints_add_card_focalPoints 𝒦
   have hfoc19 : 19 ≤ (focalPoints 𝒦).card := by omega
-  obtain ⟨hF5, ωF, r, hr0, hrad, horth⟩ := exists_rank_four_polarity_on_focal_span 𝒦 hns hle44
+  obtain ⟨hF5, ωF, r, hr0, hrad, horth⟩ := exists_rank4_polarity_on_focal_span 𝒦 hns hle44
   refine ⟨hF5, ?_⟩
   obtain ⟨ψ₀, hψ₀r, hψ₀ω⟩ := equiv_fin5_sympBit5 ωF hF5 hr0 hrad
   let IB := innerBlocks 𝒦 F
@@ -2799,7 +2799,7 @@ private lemma five_disjoint_pg42_lines_miss_bound (T : Finset (Nat × Nat × Nat
         · rw [← hl5_iff, hL5_f] at hsp; cases hsp
       have hge2 := checkFiveOutsideLinesExcess_sound outsideSpreadTILines 5 [] Q
         outsideSpreadTILines_nodup List.nodup_nil (by simp) hQ_out hQ5
-        w2FiveOutsideSpreadExcessGeTwo (by simpa using hQ_deg2)
+        w2FiveOutsideSpreadExcessGe2 (by simpa using hQ_deg2)
       simp only [List.toFinset_nil, Finset.empty_union] at hge2
       have hge2' : 2 ≤ D2.card := hge2
       omega
@@ -3201,7 +3201,7 @@ private lemma caseC_nonfocal_point_trace_weight
     rw [Finset.sum_congr rfl h2, Finset.sum_const, (hdeg_eq p hp_231).1, smul_eq_mul, Nat.mul_comm]
   omega
 
-private lemma unified_trace_sum_ge_sixty_four
+private lemma unified_trace_sum_ge_64
     (AF : Finset Nat) (trSet : Finset (Nat × Nat × Nat))
     (htrSet_sub42 : trSet ⊆ allLinesPG42.toFinset)
     (shadowCard : Nat → Nat)
@@ -3314,7 +3314,7 @@ private lemma contradiction_of_canonical_m4_regime
   have hdeg4_sum7 : ∀ u ∈ Finset.Icc 1 15, 7 ≤ deg4 (2 * u) + deg4 ((2 * u) ^^^ 1) :=
     fun _ hu => (fiber_u_meta_props hu).2.2.1
   have h64_u := h_master_unified deg4 hdeg4_2_31 hdeg4_sum7
-  refine no_patternT2_subset_ge_nineteen AF hAF_sub_elig hAF19 trSet htr_sub_t2 hdeg_m4 htr_foc_TI ?_
+  refine no_patternT2_subset_ge_19 AF hAF_sub_elig hAF19 trSet htr_sub_t2 hdeg_m4 htr_foc_TI ?_
   intro aMask htb
   have ha_iff : ∀ q : Nat,
       (((aMask >>> q) &&& 1) != 0) = decide (q ∈ AF) ∧
@@ -3808,12 +3808,12 @@ private lemma contradiction_of_canonical_m5_regime
       rw [huCnt_eq_NTI]
       dsimp [tr_NTI] at h64_m5 ⊢
       omega
-  exact no_betaFlat_profile_le_twelve cap hfeas
+  exact no_betaFlat_profile_le_12 cap hfeas
 
 /-- **Non-Spanning Hyperplane-Section Lower Bound (`45 ≤ |𝒳_H|`)**:
 every hyperplane section `𝒦` in `PG(5, 2)` whose focal points do not span `H` has at least `45`
 non-focal points, improving Kurz (`arXiv:2611.30333v1`, Proposition 6.9) from `41` to `45`. -/
-theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGroup H]
+theorem card_nonFocalPoints_ge_45_of_span_ne_top {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H)
     (hns : Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H) ≠ ⊤) :
@@ -3835,7 +3835,7 @@ theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGro
   have hAF19 : 19 ≤ AF.card := by omega
   have hHF32 : HF.card = 32 := by
     have hH64 : (Finset.univ : Finset H).card = 64 := by
-      rw [Finset.card_univ, card_eq_two_pow_finrank H, 𝒦.dim_eq_six]; rfl
+      rw [Finset.card_univ, card_eq_two_pow_finrank H, 𝒦.dim_eq_6]; rfl
     have hF32 : (Finset.univ.filter (fun a : H => a ∈ F)).card = 32 := by
       have h31 := card_submodule_nonzero F
       rw [hF5] at h31
@@ -4149,7 +4149,7 @@ theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGro
         · exact ⟨haHF, B, Finset.mem_filter.mpr ⟨hBk, fun hBF => ha_notF (hBF haB)⟩, hpB, haB⟩
     refine ⟨hGF_ne, hEq, ?_⟩
     rw [hEq]
-    exact card_five_subspace_diff_F 𝒦.dim_eq_six hF5 (betaFlatOfFocus_spec 𝒦 hpFoc).1 hGF_ne
+    exact card_dim5_subspace_diff_F 𝒦.dim_eq_6 hF5 (betaFlatOfFocus_spec 𝒦 hpFoc).1 hGF_ne
   have hm4_tf_nd := canonicalM4_tf_nodup
   have hm5_tf_nd := canonicalM5_tf_nodup
     -- Part C: Unified Fiber Upper Bound!
@@ -4276,9 +4276,9 @@ theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGro
             rcases h1_bs with h | h | h <;> omega
           have hnot_BG : ¬ B ≤ G := fun hBG =>
             hp'_not_B ((betaFlatOfFocus_spec 𝒦 hp'Foc).2.2.2 B hBk hBG)
-          have hsup : B ⊔ G = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_six hG5 hnot_BG
+          have hsup : B ⊔ G = ⊤ := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_6 hG5 hnot_BG
           have hgr := Submodule.finrank_sup_add_finrank_inf_eq B G
-          rw [hsup, finrank_top, 𝒦.dim_eq_six, 𝒦.block_finrank B hBk, hG5] at hgr
+          rw [hsup, finrank_top, 𝒦.dim_eq_6, 𝒦.block_finrank B hBk, hG5] at hgr
           have hBG_3 : ((Finset.univ.erase (0 : H)).filter (· ∈ (B ⊓ G : Submodule (ZMod 2) H))).card = 3 := by
             rw [card_submodule_nonzero (B ⊓ G : Submodule (ZMod 2) H),
               show Module.finrank (ZMod 2) (B ⊓ G : Submodule (ZMod 2) H) = 2 by omega]; rfl
@@ -4569,14 +4569,14 @@ theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGro
               hsym_p12 q hq32]
         have hG1F_4 : Module.finrank (ZMod 2) (G1 ⊓ F : Submodule (ZMod 2) H) = 4 := by
           have hnot_le : ¬ G1 ≤ F := fun hle => hG1_neF (Submodule.eq_of_le_of_finrank_eq hle (by rw [hG15, hF5]))
-          have hsup := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_six hF5 hnot_le
+          have hsup := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_6 hF5 hnot_le
           have hgr := Submodule.finrank_sup_add_finrank_inf_eq G1 F
-          rw [hsup, finrank_top, 𝒦.dim_eq_six, hG15, hF5] at hgr; omega
+          rw [hsup, finrank_top, 𝒦.dim_eq_6, hG15, hF5] at hgr; omega
         have hG12_4 : Module.finrank (ZMod 2) (G1 ⊓ G2 : Submodule (ZMod 2) H) = 4 := by
           have hnot_le : ¬ G1 ≤ G2 := fun hle => hG12_ne (Submodule.eq_of_le_of_finrank_eq hle (by rw [hG15, hG25]))
-          have hsup := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_six hG25 hnot_le
+          have hsup := sup_eq_top_of_not_le_of_finrank_codim_one 𝒦.dim_eq_6 hG25 hnot_le
           have hgr := Submodule.finrank_sup_add_finrank_inf_eq G1 G2
-          rw [hsup, finrank_top, 𝒦.dim_eq_six, hG15, hG25] at hgr; omega
+          rw [hsup, finrank_top, 𝒦.dim_eq_6, hG15, hG25] at hgr; omega
         have hG12_le_F : (G1 ⊓ G2 : Submodule (ZMod 2) H) ≤ F := by
           have hle : (G1 ⊓ F : Submodule (ZMod 2) H) ≤ G1 ⊓ G2 :=
             le_inf inf_le_left (by rw [hG1F_eq_G2F]; exact inf_le_left)
@@ -5051,7 +5051,7 @@ theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGro
       64 ≤ (∑ u ∈ Finset.Icc 1 15, unifiedConstFib AF deg u) +
            (∑ t ∈ trSet, unifiedTraceWt AF deg t) :=
     fun deg hdeg_eq hdeg_sum7 =>
-      unified_trace_sum_ge_sixty_four AF trSet htrSet_sub42
+      unified_trace_sum_ge_64 AF trSet htrSet_sub42
         (fun u => (HF \ (shadowHF (2 * u) ∪ shadowHF ((2 * u) ^^^ 1))).card)
         h64_shadow_sum deg (h_unified_fiber deg hdeg_eq hdeg_sum7)
   have h_canon_bridge : ∀ (canonPlanes : List (List Nat)),
@@ -5323,12 +5323,12 @@ theorem card_nonFocalPoints_ge_forty_five_of_span_ne_top {H : Type*} [AddCommGro
       hdeg_m5_raw hcand_m5_raw htr_foc_TI h_master_unified h_missing_TI_avoids_AF
 
 /-- **Non-Spanning Hyperplane-Section `β`-Flat Upper Bound (`|β_H| ≤ 18`)**. -/
-theorem card_betaFlats_le_eighteen_of_span_ne_top {H : Type*} [AddCommGroup H]
+theorem card_betaFlats_le_18_of_span_ne_top {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H)
     (hns : Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H) ≠ ⊤) :
     (betaFlats 𝒦).card ≤ 18 := by
-  have h45 := card_nonFocalPoints_ge_forty_five_of_span_ne_top 𝒦 hns
+  have h45 := card_nonFocalPoints_ge_45_of_span_ne_top 𝒦 hns
   have hsum := card_nonFocalPoints_add_card_betaFlats 𝒦
   omega
 
@@ -5337,7 +5337,7 @@ theorem card_betaFlats_le_eighteen_of_span_ne_top {H : Type*} [AddCommGroup H]
 /-- General hyperplane-section combine step: given the `45` non-focal bound in the non-spanning
 regime, every `HyperplaneSection H` has `44 ≤ (nonFocalPoints 𝒦).card` and
 `(betaFlats 𝒦).card ≤ 19`. -/
-theorem section_bounds_of_nonspanning_forty_five {H : Type*} [AddCommGroup H]
+theorem section_bounds_of_nonspanning_45 {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (h_nonspan : ∀ 𝒦' : HyperplaneSection H,
       Submodule.span (ZMod 2) (focalPoints 𝒦' : Set H) ≠ ⊤ → 45 ≤ (nonFocalPoints 𝒦').card)
@@ -5347,7 +5347,7 @@ theorem section_bounds_of_nonspanning_forty_five {H : Type*} [AddCommGroup H]
     44 ≤ (nonBetaFlats 𝒦).card := by
   have h44 : 44 ≤ (nonFocalPoints 𝒦).card := by
     by_cases htop : Submodule.span (ZMod 2) (focalPoints 𝒦 : Set H) = ⊤
-    · exact card_nonFocalPoints_ge_forty_four_of_span_top 𝒦 htop
+    · exact card_nonFocalPoints_ge_44_of_span_top 𝒦 htop
     · exact Nat.le_of_succ_le (h_nonspan 𝒦 htop)
   have hsum := card_nonFocalPoints_add_card_betaFlats 𝒦
   have hnb := card_nonBetaFlats_eq_card_nonFocalPoints 𝒦
@@ -5355,7 +5355,7 @@ theorem section_bounds_of_nonspanning_forty_five {H : Type*} [AddCommGroup H]
 
 /-- Total number of `5`-subspaces in a `7`-dimensional `(ZMod 2)`-vector space is `2667`
 (`127 · 63 / 3`). -/
-lemma card_five_subspaces_dim_seven {V₇ : Type*} [AddCommGroup V₇]
+lemma card_dim5_subspaces_dim7 {V₇ : Type*} [AddCommGroup V₇]
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (hV7 : Module.finrank (ZMod 2) V₇ = 7) :
     (Finset.univ.filter (fun F : Submodule (ZMod 2) V₇ => Module.finrank (ZMod 2) F = 5)).card =
@@ -5477,7 +5477,7 @@ theorem global_alpha_bounds_of_inter_bound {V₇ : Type*} [AddCommGroup V₇]
     griesmerThreshold7 t ≤ (nonAlphaPoints 𝒟).card ∧
     (alphaPoints 𝒟).card ≤ 127 - griesmerThreshold7 t := by
   obtain ⟨e⟩ : Nonempty (V₇ ≃ₗ[ZMod 2] (Fin 7 → ZMod 2)) :=
-    ⟨(Module.finBasisOfFinrankEq (ZMod 2) V₇ 𝒟.dim_eq_seven).equivFun⟩
+    ⟨(Module.finBasisOfFinrankEq (ZMod 2) V₇ 𝒟.dim_eq_7).equivFun⟩
   let 𝒩7 : Finset (Fin 7 → ZMod 2) := (nonAlphaPoints 𝒟).image e
   have h𝒩7_card : 𝒩7.card = (nonAlphaPoints 𝒟).card :=
     Finset.card_image_of_injective _ e.injective
@@ -5515,7 +5515,7 @@ theorem global_alpha_bounds_of_inter_bound {V₇ : Type*} [AddCommGroup V₇]
       exact Module.finrank_self (ZMod 2)
     have hHu6 : Module.finrank (ZMod 2) (LinearMap.ker φu) = 6 := by
       have hrn := LinearMap.finrank_range_add_finrank_ker φu
-      rw [hrng1, 𝒟.dim_eq_seven] at hrn
+      rw [hrng1, 𝒟.dim_eq_7] at hrn
       omega
     have hcard_eq : (𝒩7.filter (fun y => ∑ i : Fin 7, u i * y i = 0)).card =
         ((nonAlphaPoints 𝒟).filter (· ∈ LinearMap.ker φu)).card := by
@@ -5537,7 +5537,7 @@ theorem global_alpha_bounds_of_inter_bound {V₇ : Type*} [AddCommGroup V₇]
     have hsub_α : alphaPoints 𝒟 ⊆ Finset.univ.erase 0 := Finset.filter_subset _ _
     rw [nonAlphaPoints, Finset.card_sdiff_add_card_eq_card hsub_α]
     have hc := card_eq_two_pow_finrank V₇
-    rw [𝒟.dim_eq_seven] at hc
+    rw [𝒟.dim_eq_7] at hc
     rw [Finset.card_erase_of_mem (Finset.mem_univ (0 : V₇)), Finset.card_univ, hc]
     rfl
   exact ⟨hgries, by omega⟩
@@ -5573,7 +5573,7 @@ theorem global_qfano_bounds_of_section_bound {V₇ : Type*} [AddCommGroup V₇]
     Module.finrank (ZMod 2) F = 5 ∧ ¬ IsDesignBetaFlat 𝒟 F)
   let Beta5 := Finset.univ.filter (fun F : Submodule (ZMod 2) V₇ => IsDesignBetaFlat 𝒟 F)
   have hHyps127 : Hyps.card = 127 := by
-    simpa [Hyps] using card_hyperplanes_zmod2 𝒟.dim_eq_seven
+    simpa [Hyps] using card_hyperplanes_zmod2 𝒟.dim_eq_7
   have h_nb_per_H : ∀ H ∈ Hyps, t ≤ (NonBeta5.filter (fun F => F ≤ H)).card := by
     intro H hH
     have hH6 : Module.finrank (ZMod 2) H = 6 := (Finset.mem_filter.mp hH).2
@@ -5601,8 +5601,8 @@ theorem global_qfano_bounds_of_section_bound {V₇ : Type*} [AddCommGroup V₇]
   have h_le3_per_F : ∀ F ∈ NonBeta5, (Hyps.filter (fun H => F ≤ H)).card ≤ 3 := by
     intro F hF
     have hF5 : Module.finrank (ZMod 2) F = 5 := (Finset.mem_filter.mp hF).2.1
-    have hle := card_hyperplanes_containing_le 𝒟.dim_eq_seven F
-    rw [𝒟.dim_eq_seven, hF5] at hle
+    have hle := card_hyperplanes_containing_le 𝒟.dim_eq_7 F
+    rw [𝒟.dim_eq_7, hF5] at hle
     dsimp [Hyps]
     rw [Finset.filter_filter]
     exact hle
@@ -5636,14 +5636,14 @@ theorem global_qfano_bounds_of_section_bound {V₇ : Type*} [AddCommGroup V₇]
     have hdisj : Disjoint NonBeta5 Beta5 :=
       Finset.disjoint_left.mpr (fun F h1 h2 => (Finset.mem_filter.mp h1).2.2 (Finset.mem_filter.mp h2).2)
     rw [← Finset.card_union_of_disjoint hdisj, hunion]
-    exact card_five_subspaces_dim_seven 𝒟.dim_eq_seven
+    exact card_dim5_subspaces_dim7 𝒟.dim_eq_7
   have hbeta : Beta5.card ≤ 2667 - (127 * t + 2) / 3 := by omega
   exact ⟨hH_bounds, hgries, halpha, hnonBeta, hbeta⟩
 
 /-- Global `2-(7, 3, 1)_2` transfer from a `44` hyperplane-section lower bound to all six global
 consequences (`44` non-`α` in `H`, `19` `α` in `H`, `92 ≤ |𝒩|`, `|𝒜| ≤ 35`, `≥ 1863` non-`β`-flats,
 `≤ 804` design `β`-flats). -/
-theorem global_qfano_bounds_of_section_forty_four {V₇ : Type*} [AddCommGroup V₇]
+theorem global_qfano_bounds_of_section_44 {V₇ : Type*} [AddCommGroup V₇]
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (𝒟 : BinaryQFanoDesign V₇)
     (hsec44 : ∀ (H : Submodule (ZMod 2) V₇) (hH : Module.finrank (ZMod 2) H = 6),
@@ -5666,69 +5666,69 @@ theorem global_qfano_bounds_of_section_forty_four {V₇ : Type*} [AddCommGroup V
   exact h
 
 /-- **Unconditional Hyperplane-Section Non-Focal Lower Bound (`44 ≤ |𝒳_H|`, Kurz Problem 8.1)**. -/
-theorem card_nonFocalPoints_ge_forty_four {H : Type*} [AddCommGroup H]
+theorem card_nonFocalPoints_ge_44 {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H) :
     44 ≤ (nonFocalPoints 𝒦).card :=
-  (section_bounds_of_nonspanning_forty_five
-    (fun 𝒦' hns => card_nonFocalPoints_ge_forty_five_of_span_ne_top 𝒦' hns) 𝒦).1
+  (section_bounds_of_nonspanning_45
+    (fun 𝒦' hns => card_nonFocalPoints_ge_45_of_span_ne_top 𝒦' hns) 𝒦).1
 
 /-- **Unconditional Hyperplane-Section `β`-Flat Upper Bound (`|β_H| ≤ 19`, Kurz Problem 8.2)**. -/
-theorem card_betaFlats_le_nineteen {H : Type*} [AddCommGroup H]
+theorem card_betaFlats_le_19 {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H) :
     (betaFlats 𝒦).card ≤ 19 :=
-  (section_bounds_of_nonspanning_forty_five
-    (fun 𝒦' hns => card_nonFocalPoints_ge_forty_five_of_span_ne_top 𝒦' hns) 𝒦).2.1
+  (section_bounds_of_nonspanning_45
+    (fun 𝒦' hns => card_nonFocalPoints_ge_45_of_span_ne_top 𝒦' hns) 𝒦).2.1
 
 /-- **Unconditional Hyperplane-Section Non-`β`-Flat Lower Bound (`44 ≤ |nonBetaFlats 𝒦|`)**. -/
-theorem card_nonBetaFlats_ge_forty_four {H : Type*} [AddCommGroup H]
+theorem card_nonBetaFlats_ge_44 {H : Type*} [AddCommGroup H]
     [Module (ZMod 2) H] [Fintype H] [DecidableEq H]
     (𝒦 : HyperplaneSection H) :
     44 ≤ (nonBetaFlats 𝒦).card :=
-  (section_bounds_of_nonspanning_forty_five
-    (fun 𝒦' hns => card_nonFocalPoints_ge_forty_five_of_span_ne_top 𝒦' hns) 𝒦).2.2
+  (section_bounds_of_nonspanning_45
+    (fun 𝒦' hns => card_nonFocalPoints_ge_45_of_span_ne_top 𝒦' hns) 𝒦).2.2
 
 /-- **Maximum `β`-Flat Bracket `[15, 19]` on `Fin 6 → ZMod 2` (Kurz Problem 8.2)**. -/
-theorem max_betaFlats_bracket_fifteen_nineteen :
+theorem max_betaFlats_bracket_15_19 :
     (∃ 𝒦 : HyperplaneSection (Fin 6 → ZMod 2), (betaFlats 𝒦).card = 15) ∧
     (∀ 𝒦 : HyperplaneSection (Fin 6 → ZMod 2), (betaFlats 𝒦).card ≤ 19) :=
-  ⟨⟨fortyEightHyperplaneSection, fortyEightHyperplaneSection_betaFlats_and_nonFocalPoints.1⟩,
-   card_betaFlats_le_nineteen⟩
+  ⟨⟨witness48HyperplaneSection, witness48HyperplaneSection_betaFlats_and_nonFocalPoints.1⟩,
+   card_betaFlats_le_19⟩
 
 /-- **Hyperplane Non-`α`-Point Lower Bound (`44 ≤ |𝒩 ∩ H|`)** for any `2-(7, 3, 1)_2` design `𝒟`. -/
-theorem card_nonAlphaPoints_inter_hyperplane_ge_forty_four {V₇ : Type*} [AddCommGroup V₇]
+theorem card_nonAlphaPoints_inter_hyperplane_ge_44 {V₇ : Type*} [AddCommGroup V₇]
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (𝒟 : BinaryQFanoDesign V₇) {H : Submodule (ZMod 2) V₇}
     (hH : Module.finrank (ZMod 2) H = 6) :
     44 ≤ ((nonAlphaPoints 𝒟).filter (· ∈ H)).card :=
-  ((global_qfano_bounds_of_section_forty_four 𝒟
-    (fun H' hH' => card_nonFocalPoints_ge_forty_four (𝒟.restrictToHyperplane H' hH'))).1 H hH).1
+  ((global_qfano_bounds_of_section_44 𝒟
+    (fun H' hH' => card_nonFocalPoints_ge_44 (𝒟.restrictToHyperplane H' hH'))).1 H hH).1
 
 /-- **Hyperplane `α`-Point Upper Bound (`|𝒜 ∩ H| ≤ 19`)** for any `2-(7, 3, 1)_2` design `𝒟`. -/
-theorem card_alphaPoints_inter_hyperplane_le_nineteen {V₇ : Type*} [AddCommGroup V₇]
+theorem card_alphaPoints_inter_hyperplane_le_19 {V₇ : Type*} [AddCommGroup V₇]
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (𝒟 : BinaryQFanoDesign V₇) {H : Submodule (ZMod 2) V₇}
     (hH : Module.finrank (ZMod 2) H = 6) :
     ((alphaPoints 𝒟).filter (· ∈ H)).card ≤ 19 :=
-  ((global_qfano_bounds_of_section_forty_four 𝒟
-    (fun H' hH' => card_nonFocalPoints_ge_forty_four (𝒟.restrictToHyperplane H' hH'))).1 H hH).2
+  ((global_qfano_bounds_of_section_44 𝒟
+    (fun H' hH' => card_nonFocalPoints_ge_44 (𝒟.restrictToHyperplane H' hH'))).1 H hH).2
 
 /-- **Global Non-`α`-Point Lower Bound (`92 ≤ |𝒩|`)** for any `2-(7, 3, 1)_2` design `𝒟`. -/
-theorem card_nonAlphaPoints_ge_ninety_two {V₇ : Type*} [AddCommGroup V₇]
+theorem card_nonAlphaPoints_ge_92 {V₇ : Type*} [AddCommGroup V₇]
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (𝒟 : BinaryQFanoDesign V₇) :
     92 ≤ (nonAlphaPoints 𝒟).card :=
-  (global_qfano_bounds_of_section_forty_four 𝒟
-    (fun H' hH' => card_nonFocalPoints_ge_forty_four (𝒟.restrictToHyperplane H' hH'))).2.1
+  (global_qfano_bounds_of_section_44 𝒟
+    (fun H' hH' => card_nonFocalPoints_ge_44 (𝒟.restrictToHyperplane H' hH'))).2.1
 
 /-- **Global `α`-Point Upper Bound (`|𝒜| ≤ 35`)** for any `2-(7, 3, 1)_2` design `𝒟`. -/
-theorem card_alphaPoints_le_thirty_five {V₇ : Type*} [AddCommGroup V₇]
+theorem card_alphaPoints_le_35 {V₇ : Type*} [AddCommGroup V₇]
     [Module (ZMod 2) V₇] [Fintype V₇] [DecidableEq V₇]
     (𝒟 : BinaryQFanoDesign V₇) :
     (alphaPoints 𝒟).card ≤ 35 :=
-  (global_qfano_bounds_of_section_forty_four 𝒟
-    (fun H' hH' => card_nonFocalPoints_ge_forty_four (𝒟.restrictToHyperplane H' hH'))).2.2.1
+  (global_qfano_bounds_of_section_44 𝒟
+    (fun H' hH' => card_nonFocalPoints_ge_44 (𝒟.restrictToHyperplane H' hH'))).2.2.1
 
 /-- **Global Non-`β`-Flat Lower Bound (`1863` Five-Subspaces)** for any `2-(7, 3, 1)_2` design `𝒟`. -/
 theorem card_nonDesignBetaFlats_ge_1863 {V₇ : Type*} [AddCommGroup V₇]
@@ -5736,8 +5736,8 @@ theorem card_nonDesignBetaFlats_ge_1863 {V₇ : Type*} [AddCommGroup V₇]
     (𝒟 : BinaryQFanoDesign V₇) :
     1863 ≤ (Finset.univ.filter (fun F : Submodule (ZMod 2) V₇ =>
       Module.finrank (ZMod 2) F = 5 ∧ ¬ IsDesignBetaFlat 𝒟 F)).card :=
-  (global_qfano_bounds_of_section_forty_four 𝒟
-    (fun H' hH' => card_nonFocalPoints_ge_forty_four (𝒟.restrictToHyperplane H' hH'))).2.2.2.1
+  (global_qfano_bounds_of_section_44 𝒟
+    (fun H' hH' => card_nonFocalPoints_ge_44 (𝒟.restrictToHyperplane H' hH'))).2.2.2.1
 
 /-- **Global Design `β`-Flat Upper Bound (`≤ 804` Five-Subspaces)** for any `2-(7, 3, 1)_2` design `𝒟`. -/
 theorem card_designBetaFlats_le_804 {V₇ : Type*} [AddCommGroup V₇]
@@ -5745,7 +5745,7 @@ theorem card_designBetaFlats_le_804 {V₇ : Type*} [AddCommGroup V₇]
     (𝒟 : BinaryQFanoDesign V₇) :
     (Finset.univ.filter (fun F : Submodule (ZMod 2) V₇ =>
       IsDesignBetaFlat 𝒟 F)).card ≤ 804 :=
-  (global_qfano_bounds_of_section_forty_four 𝒟
-    (fun H' hH' => card_nonFocalPoints_ge_forty_four (𝒟.restrictToHyperplane H' hH'))).2.2.2.2
+  (global_qfano_bounds_of_section_44 𝒟
+    (fun H' hH' => card_nonFocalPoints_ge_44 (𝒟.restrictToHyperplane H' hH'))).2.2.2.2
 
 end TruthMines.BinaryQFanoAlphaBounds

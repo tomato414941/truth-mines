@@ -16,8 +16,8 @@ continuations of the prime prefix `(2, 3, 5, 7, 11, ...)`:
 1. **Incremental Right-Diagonal Automaton (`stepRightDiag`, `rightDiag`)**: proves that appending a
    new term `a_n` updates the right diagonal `[a_{(0, n-1)}, a_{(1, n-2)}, ..., a_{(n-1, 0)}]` by
    the single-pass recurrence `stepRightDiag`, whose final entry is the apex `gilbreathEntry a n 0`.
-2. **Unconditional `G = 6` Absorbing-Wall Theorem (`croft_gap_six_absorbing_wall`,
-   `croft_gap_six_from_first_five_primes`)**: proves that every right diagonal of the form
+2. **Unconditional `G = 6` Absorbing-Wall Theorem (`croft_gap_6_absorbing_wall`,
+   `croft_gap_6_from_first_5_primes`)**: proves that every right diagonal of the form
    `E ++ (1 :: B)` with `E ∈ {0, 2}*` and `B ∈ {0, 1}*` (`HasAbsorbingOneWall`) is preserved under
    appending *any* normalized gap `x ∈ {0, 1, 2}` (raw odd gap `2x + 2 ∈ {2, 4, 6}`). Consequently,
    every strictly increasing odd continuation of `(2, 3, 5, ...)` with gaps `≤ 6` in which at least
@@ -25,11 +25,11 @@ continuations of the prime prefix `(2, 3, 5, 7, 11, ...)`:
    continuation of the first five primes `(2, 3, 5, 7, 11)` — satisfies
    `gilbreathEntry p r 0 = 1` for **all** `r ≥ 1`.
 3. **Sharp `G = 8` Eventual-Gap-`2` Periodic Counterexample
-   (`croft_gap_eight_eventual_two_counterexample`)**: exhibits `croftGapEightSeq`, which agrees with
+   (`croft_gap_8_eventual_2_counterexample`)**: exhibits `croftGap8Seq`, which agrees with
    the first five primes `(2, 3, 5, 7, 11)`, takes a single gap of `8` to `19`, and thereafter has
    constant minimal even gap `2` forever (`19, 21, 23, 25, ...`), proving that row `8` equals row
    `4` identically (`[1, 0, 0, 4, 6, 0, 0, ...]`) and hence
-   `gilbreathEntry croftGapEightSeq (4 * m + 7) 0 = 3 ≠ 1` for **every** `m : ℕ`.
+   `gilbreathEntry croftGap8Seq (4 * m + 7) 0 = 3 ≠ 1` for **every** `m : ℕ`.
 -/
 
 set_option autoImplicit false
@@ -167,7 +167,7 @@ def HasAbsorbingOneWall (R : List ℕ) : Prop :=
 
 /-- Feeding `x = 1` into `E ++ (1 :: B)` (`E ∈ {0, 2}*`, `B ∈ {0, 1}*`) collapses the `{0, 2}`
 prefix to `1`s and produces `1 :: B'` with `B' ∈ {0, 1}*`. -/
-private theorem stepRightDiag_wall_at_one :
+private theorem stepRightDiag_wall_at_1 :
     ∀ (E B : List ℕ),
       (∀ e ∈ E, e = 0 ∨ e = 2) →
       (∀ b ∈ B, b ≤ 1) →
@@ -181,7 +181,7 @@ private theorem stepRightDiag_wall_at_one :
     have hdiff : absDiff e 1 = 1 := by
       rcases he with rfl | rfl <;> rfl
     obtain ⟨B', hB'_eq, hB'_le⟩ :=
-      stepRightDiag_wall_at_one es B (fun u hu => hE u (by simp [hu])) hB
+      stepRightDiag_wall_at_1 es B (fun u hu => hE u (by simp [hu])) hB
     refine ⟨1 :: B', ?_, ?_⟩
     · simp [List.cons_append, hdiff, hB'_eq]
     · intro b' hb'
@@ -192,7 +192,7 @@ private theorem stepRightDiag_wall_at_one :
 
 /-- Feeding `x ∈ {0, 2}` into `E ++ (1 :: B)` preserves `HasAbsorbingOneWall` by advancing the
 `1`-wall one step down the right diagonal. -/
-private theorem stepRightDiag_wall_at_zero_two :
+private theorem stepRightDiag_wall_at_0_2 :
     ∀ (E B : List ℕ) {x : ℕ},
       (∀ e ∈ E, e = 0 ∨ e = 2) →
       (∀ b ∈ B, b ≤ 1) →
@@ -220,7 +220,7 @@ private theorem stepRightDiag_wall_at_zero_two :
     have hdx : absDiff e x = 0 ∨ absDiff e x = 2 := by
       rcases he with rfl | rfl <;> rcases hx with rfl | rfl <;> simp [absDiff]
     obtain ⟨E', B', hEq, hE', hB'⟩ :=
-      stepRightDiag_wall_at_zero_two es B
+      stepRightDiag_wall_at_0_2 es B
         (fun u hu => hE u (by simp [hu])) hB hdx
     refine ⟨x :: E', B', ?_, ?_, hB'⟩
     · simp [List.cons_append, hEq]
@@ -238,9 +238,9 @@ theorem hasAbsorbingOneWall_step {R : List ℕ} {x : ℕ}
   obtain ⟨E, B, rfl, hE, hB⟩ := hR
   have hcases : x = 1 ∨ (x = 0 ∨ x = 2) := by omega
   rcases hcases with rfl | hx02
-  · obtain ⟨B', hEq, hB'⟩ := stepRightDiag_wall_at_one E B hE hB
+  · obtain ⟨B', hEq, hB'⟩ := stepRightDiag_wall_at_1 E B hE hB
     exact ⟨[], B', by simpa using hEq, fun _ h => by simp at h, hB'⟩
-  · exact stepRightDiag_wall_at_zero_two E B hE hB hx02
+  · exact stepRightDiag_wall_at_0_2 E B hE hB hx02
 
 /-- Every right diagonal satisfying `HasAbsorbingOneWall` ends in `{0, 1}`. -/
 theorem hasAbsorbingOneWall_getLast_le_one {R : List ℕ}
@@ -259,7 +259,7 @@ theorem hasAbsorbingOneWall_getLast_le_one {R : List ℕ}
 /-- Normalized-gap `G = 6` theorem: if `g : ℕ → ℕ` takes values in `{0, 1, 2}` and hits `1` at
 some index `k₀` before any `2` occurs, then every left-diagonal entry `gilbreathEntry g i 0` lies
 in `{0, 1}`. -/
-theorem normalized_gaps_le_two_gilbreath_le_one {g : ℕ → ℕ}
+theorem normalized_gaps_le_2_gilbreath_le_one {g : ℕ → ℕ}
     (hbound : ∀ k : ℕ, g k ≤ 2)
     (hwall : ∃ k₀ : ℕ, g k₀ = 1 ∧ ∀ j : ℕ, j < k₀ → g j ≤ 1) :
     ∀ i : ℕ, gilbreathEntry g i 0 ≤ 1 := by
@@ -305,11 +305,11 @@ Let `p : ℕ → ℕ` be a strictly increasing sequence starting with `p 0 = 2, 
 subsequent terms are odd integers with consecutive gaps `p (k + 2) - p (k + 1) ∈ {2, 4, 6}`, and
 suppose at least one gap of `4` precedes any gap of `6`. Then `gilbreathEntry p r 0 = 1` for
 **every** row `r ≥ 1`. -/
-theorem croft_gap_six_absorbing_wall {p : ℕ → ℕ}
+theorem croft_gap_6_absorbing_wall {p : ℕ → ℕ}
     (hp0 : p 0 = 2) (hp1 : p 1 = 3) (hp2 : p 2 = 5)
     (hodd_inc : ∀ k : ℕ,
       p (k + 2) = p (k + 1) + 2 ∨ p (k + 2) = p (k + 1) + 4 ∨ p (k + 2) = p (k + 1) + 6)
-    (hfour_before_six : ∃ k₀ : ℕ,
+    (h4_before_6 : ∃ k₀ : ℕ,
       p (k₀ + 2) = p (k₀ + 1) + 4 ∧
       ∀ j : ℕ, j < k₀ → p (j + 2) ≤ p (j + 1) + 4) :
     ∀ r : ℕ, 1 ≤ r → gilbreathEntry p r 0 = 1 := by
@@ -324,7 +324,7 @@ theorem croft_gap_six_absorbing_wall {p : ℕ → ℕ}
     rcases hodd_inc k with h2 | h4 | h6 <;> omega
   have hg0 : g 0 = 0 := by
     dsimp [g]; omega
-  obtain ⟨k₀, hk₀, hpre⟩ := hfour_before_six
+  obtain ⟨k₀, hk₀, hpre⟩ := h4_before_6
   have hwall : ∃ k₀ : ℕ, g k₀ = 1 ∧ ∀ j : ℕ, j < k₀ → g j ≤ 1 := by
     refine ⟨k₀, ?_, ?_⟩
     · dsimp [g]; omega
@@ -333,18 +333,18 @@ theorem croft_gap_six_absorbing_wall {p : ℕ → ℕ}
       have hle := hpre j hj
       dsimp [g]; omega
   rw [gilbreath_odd_seq_iff_normalized_gaps hp0 hp1 hgap]
-  exact ⟨hg0, normalized_gaps_le_two_gilbreath_le_one hg_le hwall⟩
+  exact ⟨hg0, normalized_gaps_le_2_gilbreath_le_one hg_le hwall⟩
 
 /-- **Corollary for Continuations of the First Five Primes `(2, 3, 5, 7, 11)`**:
 Every infinite strictly increasing odd continuation of `(2, 3, 5, 7, 11)` with consecutive gaps at
 most `6` (`p (k + 1) - p k ∈ {2, 4, 6}` for all `k ≥ 1`) satisfies Gilbreath's Conjecture
 `gilbreathEntry p r 0 = 1` for all `r ≥ 1`. -/
-theorem croft_gap_six_from_first_five_primes {p : ℕ → ℕ}
+theorem croft_gap_6_from_first_5_primes {p : ℕ → ℕ}
     (hp0 : p 0 = 2) (hp1 : p 1 = 3) (hp2 : p 2 = 5) (hp3 : p 3 = 7) (hp4 : p 4 = 11)
-    (hodd_le_six : ∀ k : ℕ,
+    (hodd_le_6 : ∀ k : ℕ,
       p (k + 2) = p (k + 1) + 2 ∨ p (k + 2) = p (k + 1) + 4 ∨ p (k + 2) = p (k + 1) + 6) :
     ∀ r : ℕ, 1 ≤ r → gilbreathEntry p r 0 = 1 := by
-  refine croft_gap_six_absorbing_wall hp0 hp1 hp2 hodd_le_six ⟨2, by simp [hp3, hp4], ?_⟩
+  refine croft_gap_6_absorbing_wall hp0 hp1 hp2 hodd_le_6 ⟨2, by simp [hp3, hp4], ?_⟩
   intro j hj
   rcases j with _ | _ | j
   · simp [hp1, hp2]
@@ -356,7 +356,7 @@ theorem croft_gap_six_from_first_five_primes {p : ℕ → ℕ}
 /-- Explicit strictly increasing odd sequence starting with the first five primes
 `2, 3, 5, 7, 11`, taking a single gap of `8` to `19`, and continuing with constant minimal even
 gap `2` (`19, 21, 23, 25, ...`). -/
-def croftGapEightSeq : ℕ → ℕ
+def croftGap8Seq : ℕ → ℕ
   | 0 => 2
   | 1 => 3
   | 2 => 5
@@ -364,48 +364,48 @@ def croftGapEightSeq : ℕ → ℕ
   | 4 => 11
   | k + 5 => 19 + 2 * k
 
-theorem croftGapEightSeq_first_five_primes :
-    croftGapEightSeq 0 = 2 ∧ (croftGapEightSeq 0).Prime ∧
-    croftGapEightSeq 1 = 3 ∧ (croftGapEightSeq 1).Prime ∧
-    croftGapEightSeq 2 = 5 ∧ (croftGapEightSeq 2).Prime ∧
-    croftGapEightSeq 3 = 7 ∧ (croftGapEightSeq 3).Prime ∧
-    croftGapEightSeq 4 = 11 ∧ (croftGapEightSeq 4).Prime := by
-  dsimp [croftGapEightSeq]
+theorem croftGap8Seq_first_5_primes :
+    croftGap8Seq 0 = 2 ∧ (croftGap8Seq 0).Prime ∧
+    croftGap8Seq 1 = 3 ∧ (croftGap8Seq 1).Prime ∧
+    croftGap8Seq 2 = 5 ∧ (croftGap8Seq 2).Prime ∧
+    croftGap8Seq 3 = 7 ∧ (croftGap8Seq 3).Prime ∧
+    croftGap8Seq 4 = 11 ∧ (croftGap8Seq 4).Prime := by
+  dsimp [croftGap8Seq]
   norm_num
 
-theorem croftGapEightSeq_strictMono_and_gaps :
-    StrictMono croftGapEightSeq ∧
-    (∀ k : ℕ, 1 ≤ k → croftGapEightSeq k % 2 = 1) ∧
+theorem croftGap8Seq_strictMono_and_gaps :
+    StrictMono croftGap8Seq ∧
+    (∀ k : ℕ, 1 ≤ k → croftGap8Seq k % 2 = 1) ∧
     (∀ k : ℕ, 1 ≤ k →
-      croftGapEightSeq (k + 1) - croftGapEightSeq k ∈ ({2, 4, 8} : Set ℕ)) ∧
-    (∀ k : ℕ, 5 ≤ k → croftGapEightSeq (k + 1) - croftGapEightSeq k = 2) := by
+      croftGap8Seq (k + 1) - croftGap8Seq k ∈ ({2, 4, 8} : Set ℕ)) ∧
+    (∀ k : ℕ, 5 ≤ k → croftGap8Seq (k + 1) - croftGap8Seq k = 2) := by
   refine ⟨strictMono_nat_of_lt_succ (fun k => ?_), fun k hk => ?_, fun k hk => ?_, fun k hk => ?_⟩
   · rcases k with _ | _ | _ | _ | _ | k
     · decide
     · decide
     · decide
     · decide
-    · simp [croftGapEightSeq]
-    · simp [croftGapEightSeq]
+    · simp [croftGap8Seq]
+    · simp [croftGap8Seq]
   · rcases k with _ | _ | _ | _ | _ | k
     · omega
     · rfl
     · rfl
     · rfl
     · rfl
-    · simp [croftGapEightSeq]
+    · simp [croftGap8Seq]
   · rcases k with _ | _ | _ | _ | _ | k
     · omega
-    · simp [croftGapEightSeq]
-    · simp [croftGapEightSeq]
-    · simp [croftGapEightSeq]
-    · simp [croftGapEightSeq]
-    · simp [croftGapEightSeq]; omega
+    · simp [croftGap8Seq]
+    · simp [croftGap8Seq]
+    · simp [croftGap8Seq]
+    · simp [croftGap8Seq]
+    · simp [croftGap8Seq]; omega
   · obtain ⟨m, rfl⟩ : ∃ m : ℕ, k = m + 5 := ⟨k - 5, by omega⟩
-    simp [croftGapEightSeq]; omega
+    simp [croftGap8Seq]; omega
 
-/-- Explicit row-`4` closed form `[1, 0, 0, 4, 6, 0, 0, ...]` of `croftGapEightSeq`. -/
-private def rowFourPattern : ℕ → ℕ
+/-- Explicit row-`4` closed form `[1, 0, 0, 4, 6, 0, 0, ...]` of `croftGap8Seq`. -/
+private def row4Pattern : ℕ → ℕ
   | 0 => 1
   | 1 => 0
   | 2 => 0
@@ -413,11 +413,11 @@ private def rowFourPattern : ℕ → ℕ
   | 4 => 6
   | _ + 5 => 0
 
-private theorem croftGapEightSeq_row_two (j : ℕ) :
-    gilbreathEntry croftGapEightSeq 2 j =
+private theorem croftGap8Seq_row_2 (j : ℕ) :
+    gilbreathEntry croftGap8Seq 2 j =
       match j with
       | 0 => 1 | 1 => 0 | 2 => 2 | 3 => 4 | 4 => 6 | _ + 5 => 0 := by
-  have hrow1 : ∀ m : ℕ, gilbreathEntry croftGapEightSeq 1 m =
+  have hrow1 : ∀ m : ℕ, gilbreathEntry croftGap8Seq 1 m =
       match m with
       | 0 => 1 | 1 => 2 | 2 | 5 => 2 | 3 => 4 | 4 => 8 | _ + 6 => 2 := by
     intro m
@@ -431,95 +431,95 @@ private theorem croftGapEightSeq_row_two (j : ℕ) :
       · rfl
       · change absDiff (19 + 2 * (m + 1)) (19 + 2 * (m + 2)) = 2
         dsimp [absDiff]; omega
-  have hrow1' : ∀ m : ℕ, gilbreathEntry croftGapEightSeq 1 m =
+  have hrow1' : ∀ m : ℕ, gilbreathEntry croftGap8Seq 1 m =
       match m with
       | 0 => 1 | 1 => 2 | 2 => 2 | 3 => 4 | 4 => 8 | _ + 5 => 2 := by
     intro m
     rcases m with _ | _ | _ | _ | _ | _ | m <;> simpa using hrow1 _
   rcases j with _ | _ | _ | _ | _ | j
-  · change absDiff (gilbreathEntry croftGapEightSeq 1 0) (gilbreathEntry croftGapEightSeq 1 1) = 1
+  · change absDiff (gilbreathEntry croftGap8Seq 1 0) (gilbreathEntry croftGap8Seq 1 1) = 1
     rw [hrow1' 0, hrow1' 1]; rfl
-  · change absDiff (gilbreathEntry croftGapEightSeq 1 1) (gilbreathEntry croftGapEightSeq 1 2) = 0
+  · change absDiff (gilbreathEntry croftGap8Seq 1 1) (gilbreathEntry croftGap8Seq 1 2) = 0
     rw [hrow1' 1, hrow1' 2]; rfl
-  · change absDiff (gilbreathEntry croftGapEightSeq 1 2) (gilbreathEntry croftGapEightSeq 1 3) = 2
+  · change absDiff (gilbreathEntry croftGap8Seq 1 2) (gilbreathEntry croftGap8Seq 1 3) = 2
     rw [hrow1' 2, hrow1' 3]; rfl
-  · change absDiff (gilbreathEntry croftGapEightSeq 1 3) (gilbreathEntry croftGapEightSeq 1 4) = 4
+  · change absDiff (gilbreathEntry croftGap8Seq 1 3) (gilbreathEntry croftGap8Seq 1 4) = 4
     rw [hrow1' 3, hrow1' 4]; rfl
-  · change absDiff (gilbreathEntry croftGapEightSeq 1 4) (gilbreathEntry croftGapEightSeq 1 5) = 6
+  · change absDiff (gilbreathEntry croftGap8Seq 1 4) (gilbreathEntry croftGap8Seq 1 5) = 6
     rw [hrow1' 4, hrow1' 5]; rfl
-  · change absDiff (gilbreathEntry croftGapEightSeq 1 (j + 5))
-      (gilbreathEntry croftGapEightSeq 1 (j + 6)) = 0
+  · change absDiff (gilbreathEntry croftGap8Seq 1 (j + 5))
+      (gilbreathEntry croftGap8Seq 1 (j + 6)) = 0
     rw [hrow1' (j + 5), hrow1' (j + 1 + 5)]; rfl
 
-private theorem croftGapEightSeq_row_four (j : ℕ) :
-    gilbreathEntry croftGapEightSeq 4 j = rowFourPattern j := by
-  have hrow3 : ∀ m : ℕ, gilbreathEntry croftGapEightSeq 3 m =
+private theorem croftGap8Seq_row_4 (j : ℕ) :
+    gilbreathEntry croftGap8Seq 4 j = row4Pattern j := by
+  have hrow3 : ∀ m : ℕ, gilbreathEntry croftGap8Seq 3 m =
       match m with
       | 0 => 1 | 1 => 2 | 2 => 2 | 3 => 2 | 4 => 6 | _ + 5 => 0 := by
     intro m
     rcases m with _ | _ | _ | _ | _ | m <;>
-      change absDiff (gilbreathEntry croftGapEightSeq 2 _)
-        (gilbreathEntry croftGapEightSeq 2 _) = _ <;>
-      simp only [croftGapEightSeq_row_two] <;> rfl
+      change absDiff (gilbreathEntry croftGap8Seq 2 _)
+        (gilbreathEntry croftGap8Seq 2 _) = _ <;>
+      simp only [croftGap8Seq_row_2] <;> rfl
   rcases j with _ | _ | _ | _ | _ | j <;>
-    change absDiff (gilbreathEntry croftGapEightSeq 3 _)
-      (gilbreathEntry croftGapEightSeq 3 _) = _ <;>
-    simp only [hrow3, rowFourPattern] <;> rfl
+    change absDiff (gilbreathEntry croftGap8Seq 3 _)
+      (gilbreathEntry croftGap8Seq 3 _) = _ <;>
+    simp only [hrow3, row4Pattern] <;> rfl
 
-private theorem rowFourPattern_period_four (j : ℕ) :
-    gilbreathEntry rowFourPattern 4 j = rowFourPattern j := by
-  have h1 : ∀ m : ℕ, gilbreathEntry rowFourPattern 1 m =
+private theorem row4Pattern_period_4 (j : ℕ) :
+    gilbreathEntry row4Pattern 4 j = row4Pattern j := by
+  have h1 : ∀ m : ℕ, gilbreathEntry row4Pattern 1 m =
       match m with
       | 0 => 1 | 1 => 0 | 2 => 4 | 3 => 2 | 4 => 6 | _ + 5 => 0 := by
     intro m
     rcases m with _ | _ | _ | _ | _ | m <;> rfl
-  have h2 : ∀ m : ℕ, gilbreathEntry rowFourPattern 2 m =
+  have h2 : ∀ m : ℕ, gilbreathEntry row4Pattern 2 m =
       match m with
       | 0 => 1 | 1 => 4 | 2 => 2 | 3 => 4 | 4 => 6 | _ + 5 => 0 := by
     intro m
     rcases m with _ | _ | _ | _ | _ | m <;>
-      change absDiff (gilbreathEntry rowFourPattern 1 _)
-        (gilbreathEntry rowFourPattern 1 _) = _ <;>
+      change absDiff (gilbreathEntry row4Pattern 1 _)
+        (gilbreathEntry row4Pattern 1 _) = _ <;>
       simp only [h1] <;> rfl
-  have h3 : ∀ m : ℕ, gilbreathEntry rowFourPattern 3 m =
+  have h3 : ∀ m : ℕ, gilbreathEntry row4Pattern 3 m =
       match m with
       | 0 => 3 | 1 => 2 | 2 => 2 | 3 => 2 | 4 => 6 | _ + 5 => 0 := by
     intro m
     rcases m with _ | _ | _ | _ | _ | m <;>
-      change absDiff (gilbreathEntry rowFourPattern 2 _)
-        (gilbreathEntry rowFourPattern 2 _) = _ <;>
+      change absDiff (gilbreathEntry row4Pattern 2 _)
+        (gilbreathEntry row4Pattern 2 _) = _ <;>
       simp only [h2] <;> rfl
   rcases j with _ | _ | _ | _ | _ | j <;>
-    change absDiff (gilbreathEntry rowFourPattern 3 _)
-      (gilbreathEntry rowFourPattern 3 _) = _ <;>
-    simp only [h3, rowFourPattern] <;> rfl
+    change absDiff (gilbreathEntry row4Pattern 3 _)
+      (gilbreathEntry row4Pattern 3 _) = _ <;>
+    simp only [h3, row4Pattern] <;> rfl
 
-/-- **Sharp `G = 8` Counterexample Theorem**: `croftGapEightSeq` begins with the first five primes
+/-- **Sharp `G = 8` Counterexample Theorem**: `croftGap8Seq` begins with the first five primes
 `(2, 3, 5, 7, 11)`, is strictly increasing with odd terms, has maximum gap `8` and eventual constant
-gap `2`, yet satisfies `gilbreathEntry croftGapEightSeq (4 * m + 7) 0 = 3 ≠ 1` for **every** `m : ℕ`. -/
-theorem croft_gap_eight_eventual_two_counterexample :
-    (∀ m : ℕ, gilbreathEntry croftGapEightSeq (4 * m + 7) 0 = 3) ∧
-    (∀ N : ℕ, ∃ r ≥ N, gilbreathEntry croftGapEightSeq r 0 ≠ 1) := by
+gap `2`, yet satisfies `gilbreathEntry croftGap8Seq (4 * m + 7) 0 = 3 ≠ 1` for **every** `m : ℕ`. -/
+theorem croft_gap_8_eventual_2_counterexample :
+    (∀ m : ℕ, gilbreathEntry croftGap8Seq (4 * m + 7) 0 = 3) ∧
+    (∀ N : ℕ, ∃ r ≥ N, gilbreathEntry croftGap8Seq r 0 ≠ 1) := by
   have hrow_period : ∀ (m j : ℕ),
-      gilbreathEntry croftGapEightSeq (4 * m + 4) j = rowFourPattern j := by
+      gilbreathEntry croftGap8Seq (4 * m + 4) j = row4Pattern j := by
     intro m
     induction m with
-    | zero => exact croftGapEightSeq_row_four
+    | zero => exact croftGap8Seq_row_4
     | succ m ih =>
       intro j
       have hidx : 4 * (m + 1) + 4 = (4 * m + 4) + 4 := by omega
       rw [hidx, gilbreathEntry_add]
-      have hcongr : gilbreathEntry (gilbreathEntry croftGapEightSeq (4 * m + 4)) 4 j =
-          gilbreathEntry rowFourPattern 4 j :=
+      have hcongr : gilbreathEntry (gilbreathEntry croftGap8Seq (4 * m + 4)) 4 j =
+          gilbreathEntry row4Pattern 4 j :=
         gilbreathEntry_congr (fun k _ _ => ih k)
-      rw [hcongr, rowFourPattern_period_four]
-  have hval3 : gilbreathEntry rowFourPattern 3 0 = 3 := rfl
-  have hmain : ∀ m : ℕ, gilbreathEntry croftGapEightSeq (4 * m + 7) 0 = 3 := by
+      rw [hcongr, row4Pattern_period_4]
+  have hval3 : gilbreathEntry row4Pattern 3 0 = 3 := rfl
+  have hmain : ∀ m : ℕ, gilbreathEntry croftGap8Seq (4 * m + 7) 0 = 3 := by
     intro m
     have hidx : 4 * m + 7 = (4 * m + 4) + 3 := by omega
     rw [hidx, gilbreathEntry_add]
-    have hcongr : gilbreathEntry (gilbreathEntry croftGapEightSeq (4 * m + 4)) 3 0 =
-        gilbreathEntry rowFourPattern 3 0 :=
+    have hcongr : gilbreathEntry (gilbreathEntry croftGap8Seq (4 * m + 4)) 3 0 =
+        gilbreathEntry row4Pattern 3 0 :=
       gilbreathEntry_congr (fun k _ _ => hrow_period m k)
     rw [hcongr, hval3]
   refine ⟨hmain, fun N => ⟨4 * N + 7, by omega, ?_⟩⟩

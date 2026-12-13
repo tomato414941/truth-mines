@@ -265,7 +265,7 @@ lemma exp_sub_one_sub_gt_quad {v : ℝ} (hv : 0 < v) :
   dsimp [q0] at hq0
   linarith
 
-lemma two_thirds_lt_log_two : (2 : ℝ) / 3 < Real.log 2 := by
+lemma log_2_gt_2_div_3 : (2 : ℝ) / 3 < Real.log 2 := by
   have h1 : (14 : ℝ) / 15 ≤ Real.exp (-(1 : ℝ) / 15) := by
     have := Real.add_one_le_exp (-(1 : ℝ) / 15)
     linarith
@@ -395,7 +395,7 @@ lemma strictAntiOn_logMeanRecipDeriv : StrictAntiOn logMeanRecipDeriv (Ioo 0 1) 
   rw [(hasDerivAt_logMeanRecipDeriv hz.1 hz.2).deriv]
   exact logMeanRecipDeriv2_neg hz.1 hz.2
 
-lemma logMeanRecipDeriv_gt_eleven_eighteenths {w : ℝ} (hw0 : 0 < w) (hw_half : w ≤ 1 / 2) :
+lemma logMeanRecipDeriv_gt_11_div_18 {w : ℝ} (hw0 : 0 < w) (hw_half : w ≤ 1 / 2) :
     (11 : ℝ) / 18 < logMeanRecipDeriv w := by
   set v : ℝ := -Real.log w
   have hw1 : w < 1 := by linarith
@@ -406,7 +406,7 @@ lemma logMeanRecipDeriv_gt_eleven_eighteenths {w : ℝ} (hw0 : 0 < w) (hw_half :
     have hlog_half : Real.log ((1 : ℝ) / 2) = -Real.log 2 := by
       rw [one_div, Real.log_inv]
     linarith
-  have hv_gt : (2 : ℝ) / 3 < v := lt_of_lt_of_le two_thirds_lt_log_two hv_ge
+  have hv_gt : (2 : ℝ) / 3 < v := lt_of_lt_of_le log_2_gt_2_div_3 hv_ge
   have hexpv : Real.exp v = w⁻¹ := by dsimp [v]; rw [Real.exp_neg, Real.exp_log hw0]
   have hw_eq : w = (Real.exp v)⁻¹ := by rw [hexpv, inv_inv]
   have hlogw : Real.log w = -v := by dsimp [v]; ring
@@ -676,7 +676,7 @@ lemma strictMonoOn_derivLogRatio_half :
       linarith
     -- Part 2: `B''(u) < -1 / 3`.
     have hfw1 : (11 : ℝ) / 18 < logMeanRecipDeriv w :=
-      logMeanRecipDeriv_gt_eleven_eighteenths hw0 hw_half
+      logMeanRecipDeriv_gt_11_div_18 hw0 hw_half
     have hfw2 : logMeanRecipDeriv2 w < -(1 : ℝ) / 3 := by
       have hgt := neg_logMeanRecipDeriv2_gt hw0 (by dsimp [w]; linarith)
       have hw_inv : (1 : ℝ) / 3 ≤ 1 / (6 * w) := by

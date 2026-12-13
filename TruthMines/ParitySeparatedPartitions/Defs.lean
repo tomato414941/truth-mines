@@ -19,7 +19,7 @@ Alanazi–Kalita–Mahanta–Saikia (`arXiv:2611.38934v1`).
 * `separatedPred`, `separatedFinset`, `separatedCount`: unified parameterized definitions.
 * Named finsets and counts `Q_od_eu`/`q_od_eu`, `Q_ed_ou`/`q_ed_ou`, `Q_eu_od`/`q_eu_od`,
   `P_ou_ed`/`p_ou_ed`, `P_ed_ou`/`p_ed_ou`, plus classical counts `partCount`,
-  `oddPartCount`, `oddPartGeThreeCount`, `noOnePartCount`.
+  `oddPartCount`, `oddPartGe3Count`, `noOnePartCount`.
 * `evenPartsEquiv`: exact doubling/halving equivalence between `Nat.Partition m` and
   all-even partitions of `2 * m`.
 -/
@@ -202,11 +202,11 @@ def partCount (n : ℕ) : ℕ := Fintype.card (Nat.Partition n)
 def oddPartCount (n : ℕ) : ℕ := (Nat.Partition.odds n).card
 
 /-- Finset of partitions of `n` into odd parts `≥ 3` (equivalently, odd parts without `1`). -/
-def oddPartGeThree (n : ℕ) : Finset (Nat.Partition n) :=
+def oddPartGe3 (n : ℕ) : Finset (Nat.Partition n) :=
   (Nat.Partition.odds n).filter (fun p => 1 ∉ p.parts)
 
 /-- Number of partitions of `n` into odd parts `≥ 3`. -/
-def oddPartGeThreeCount (n : ℕ) : ℕ := (oddPartGeThree n).card
+def oddPartGe3Count (n : ℕ) : ℕ := (oddPartGe3 n).card
 
 /-- Finset of partitions of `n` containing no part equal to `1`. -/
 def noOneParts (n : ℕ) : Finset (Nat.Partition n) :=
@@ -410,9 +410,9 @@ theorem q_od_eu_bw_ge_partCount_succ {m : ℕ} (hm : 4 ≤ m) :
 
 /-- For `n ≥ 1`, `Q_ed_ou .bw n` splits into `Q_ed_ou .andrews n` plus partitions into odd parts
 at least `3`. -/
-theorem q_ed_ou_bw_eq_andrews_add_oddGeThree {n : ℕ} (_hn : 1 ≤ n) :
-    q_ed_ou .bw n = q_ed_ou .andrews n + oddPartGeThreeCount n := by
-  unfold q_ed_ou oddPartGeThreeCount
+theorem q_ed_ou_bw_eq_andrews_add_oddGe3 {n : ℕ} (_hn : 1 ≤ n) :
+    q_ed_ou .bw n = q_ed_ou .andrews n + oddPartGe3Count n := by
+  unfold q_ed_ou oddPartGe3Count
   have hsplit := Finset.card_filter_add_card_filter_not
     (s := Q_ed_ou .bw n) (p := fun p => partsOfParity .even p ≠ 0)
   rw [← hsplit]
@@ -427,7 +427,7 @@ theorem q_ed_ou_bw_eq_andrews_add_oddGeThree {n : ℕ} (_hn : 1 ≤ n) :
     ext p
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_not, Q_ed_ou, separatedFinset,
       separatedPred, Parity.flip_even, satisfiesMult_unrestricted, satisfiesMult_distinct,
-      forall_const, reduceCtorEq, false_implies, and_true, oddPartGeThree]
+      forall_const, reduceCtorEq, false_implies, and_true, oddPartGe3]
     constructor
     · rintro ⟨⟨_, _, hno1⟩, hL0⟩
       exact ⟨(partsOfParity_even_eq_zero_iff p).mp hL0, hno1⟩
@@ -470,9 +470,9 @@ theorem p_ed_ou_bw_eq_andrews_add_odd {n : ℕ} (_hn : 1 ≤ n) :
 
 /-- For `n ≥ 1`, odd partitions split into those without `1` and those containing `1`
 (which biject with odd partitions of `n - 1`). -/
-theorem oddPartGeThreeCount_add_oddPartCount_pred {n : ℕ} (hn : 1 ≤ n) :
-    oddPartGeThreeCount n + oddPartCount (n - 1) = oddPartCount n := by
-  unfold oddPartGeThreeCount oddPartCount oddPartGeThree
+theorem oddPartGe3Count_add_oddPartCount_pred {n : ℕ} (hn : 1 ≤ n) :
+    oddPartGe3Count n + oddPartCount (n - 1) = oddPartCount n := by
+  unfold oddPartGe3Count oddPartCount oddPartGe3
   have hsplit := Finset.card_filter_add_card_filter_not
     (s := Nat.Partition.odds n) (p := fun p => 1 ∉ p.parts)
   rw [← hsplit]

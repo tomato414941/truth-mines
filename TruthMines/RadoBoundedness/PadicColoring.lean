@@ -712,7 +712,7 @@ private lemma vp_sum_three_ge_of_one_pos {p : ℕ} (hp : p.Prime)
   · rw [min_eq_left hle] at hmin; omega
   · rw [min_eq_right hge] at hmin; omega
 
-private lemma prime_valuation_bounds_twelve {a₁ a₂ a₃ : ℤ}
+private lemma prime_valuation_bounds_12 {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1)
     (hno : ¬ AvoidsThree a₁ a₂ a₃ 12)
@@ -835,7 +835,7 @@ private lemma prime_valuation_bounds_twelve {a₁ a₂ a₃ : ℤ}
 
 /-- Three exact integer product inequalities forced when a coprime non-Rado triple
 `(a₁, a₂, a₃)` has no 12-colouring. -/
-theorem three_inequalities_of_not_avoids_twelve {a₁ a₂ a₃ : ℤ}
+theorem three_inequalities_of_not_avoids_12 {a₁ a₂ a₃ : ℤ}
     (hNR : NonRadoThree a₁ a₂ a₃)
     (hgcd : Nat.gcd (Nat.gcd a₁.natAbs a₂.natAbs) a₃.natAbs = 1)
     (hno : ¬ AvoidsThree a₁ a₂ a₃ 12) :
@@ -869,7 +869,7 @@ theorem three_inequalities_of_not_avoids_twelve {a₁ a₂ a₃ : ℤ}
   refine ⟨?_, ?_, ?_⟩
   · apply hle_of_fac (by positivity) (by positivity)
     intro p hp
-    have hb := (prime_valuation_bounds_twelve hNR hgcd hno hp).1
+    have hb := (prime_valuation_bounds_12 hNR hgcd hno hp).1
     have hL : (A₁ ^ 6 * A₂ ^ 6 * A₃ ^ 6).factorization p =
         6 * A₁.factorization p + 6 * A₂.factorization p + 6 * A₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
@@ -888,7 +888,7 @@ theorem three_inequalities_of_not_avoids_twelve {a₁ a₂ a₃ : ℤ}
     simpa [vp, A₁, A₂, A₃, S₁₂, S₁₃, S₂₃, S₁₂₃] using hb
   · apply hle_of_fac (by positivity) (by positivity)
     intro p hp
-    have hb := (prime_valuation_bounds_twelve hNR hgcd hno hp).2.1
+    have hb := (prime_valuation_bounds_12 hNR hgcd hno hp).2.1
     have hL : (A₁ ^ 14 * A₂ ^ 14 * A₃ ^ 16).factorization p =
         14 * A₁.factorization p + 14 * A₂.factorization p + 16 * A₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),
@@ -907,7 +907,7 @@ theorem three_inequalities_of_not_avoids_twelve {a₁ a₂ a₃ : ℤ}
     simpa [vp, A₁, A₂, A₃, S₁₂, S₁₃, S₂₃, S₁₂₃] using hb
   · apply hle_of_fac (by positivity) (by positivity)
     intro p hp
-    have hb := (prime_valuation_bounds_twelve hNR hgcd hno hp).2.2
+    have hb := (prime_valuation_bounds_12 hNR hgcd hno hp).2.2
     have hL : (A₁ ^ 9 * A₂ ^ 12 * A₃ ^ 12).factorization p =
         9 * A₁.factorization p + 12 * A₂.factorization p + 12 * A₃.factorization p := by
       rw [Nat.factorization_mul (by positivity) (by positivity),

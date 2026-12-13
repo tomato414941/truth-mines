@@ -17,18 +17,18 @@ namespace TruthMines.MulticolorRamsey
 open StarProfiles
 
 /-- The three degree bounds for the diagonal five-clique target are identical. -/
-theorem ramsey_five_five_five_mixed (h : ThreeColorCliqueHypotheses) :
+theorem ramsey_5_5_5_mixed (h : ThreeColorCliqueHypotheses) :
     RamseyUpperBound ![5, 5, 5] 3590 := by
   refine ramseyUpperBound_recurrence (by decide : 1 ≤ 3) (t := ![5, 5, 5])
     (B := ![1197, 1197, 1197]) ?_ (by decide)
-  have hbase := ramsey_four_five_five_mixed h
+  have hbase := ramsey_4_5_5_mixed h
   intro i
   fin_cases i
   · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide) hbase
   · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide) hbase
   · exact ramseyUpperBound_of_colorCollapse ![some 1, some 2, some 0] (by decide) hbase
 
-namespace FourSixSix
+namespace Ramsey4_6_6
 
 private def subs : Fin 11 → (Fin 3 → ℕ) × ℕ
   | ⟨0, _⟩ => (![2, 5, 6], 85)
@@ -199,47 +199,47 @@ private theorem coverage :
     checkAllPatsQuad ![4, 6, 6] 35 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
   decide +kernel
 
-end FourSixSix
+end Ramsey4_6_6
 
-open FourSixSix in
+open Ramsey4_6_6 in
 /-- `R(4, 6, 6) ≤ 6507` under the three-color hypotheses. -/
-theorem ramsey_four_six_six_mixed (h : ThreeColorCliqueHypotheses) :
+theorem ramsey_4_6_6_mixed (h : ThreeColorCliqueHypotheses) :
     RamseyUpperBound ![4, 6, 6] 6507 := by
   refine ramseyUpperBound_of_mixedCert (u := 1313) (v := 2683) (w := 2683) (by decide)
     ?_ (subs := subs) ?_ cert metadata (by decide) (by decide) stars orbits coverage
   · intro i
     fin_cases i
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_three_six_six_mixed h)
+        (ramsey_3_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
   · intro j
     fin_cases j
     · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1] (by decide)
-        (ramsey_five_six_mixed h)
-    · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1] (by decide) h.twoColorSixSix
+        (ramsey_5_6_mixed h)
+    · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1] (by decide) h.twoColor6_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFourSix
+        h.threeColor3_4_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFiveFive
+        h.threeColor3_5_5
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFiveSix
+        h.threeColor3_5_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        h.threeColorThreeFiveSix
+        h.threeColor3_5_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_three_six_six_mixed h)
+        (ramsey_3_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        h.threeColorThreeFourSix
+        h.threeColor3_4_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_four_six_mixed h)
+        (ramsey_4_4_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        h.threeColorFourFourFive
+        h.threeColor4_4_5
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        (ramsey_four_four_six_mixed h)
+        (ramsey_4_4_6_mixed h)
 
-namespace FiveFiveSix
+namespace Ramsey5_5_6
 
 private def subs : Fin 11 → (Fin 3 → ℕ) × ℕ
   | ⟨0, _⟩ => (![2, 5, 6], 85)
@@ -411,48 +411,48 @@ private theorem coverage :
     checkAllPatsQuad ![5, 5, 6] 36 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
   decide +kernel
 
-end FiveFiveSix
+end Ramsey5_5_6
 
-open FiveFiveSix in
+open Ramsey5_5_6 in
 /-- `R(5, 5, 6) ≤ 8824` under the three-color hypotheses. -/
-theorem ramsey_five_five_six_mixed (h : ThreeColorCliqueHypotheses) :
+theorem ramsey_5_5_6_mixed (h : ThreeColorCliqueHypotheses) :
     RamseyUpperBound ![5, 5, 6] 8824 := by
   refine ramseyUpperBound_of_mixedCert (u := 2683) (v := 2683) (w := 3589) (by decide)
     ?_ (subs := subs) ?_ cert metadata (by decide) (by decide) stars orbits coverage
   · intro i
     fin_cases i
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_five_five_five_mixed h)
+        (ramsey_5_5_5_mixed h)
   · intro j
     fin_cases j
     · exact ramseyUpperBound_of_colorCollapse ![none, some 0, some 1] (by decide)
-        (ramsey_five_six_mixed h)
+        (ramsey_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFourSix
+        h.threeColor3_4_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFiveFive
+        h.threeColor3_5_5
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFiveSix
+        h.threeColor3_5_6
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        h.threeColorThreeFourSix
+        h.threeColor3_4_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorFourFourFive
+        h.threeColor4_4_5
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_four_six_mixed h)
+        (ramsey_4_4_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        h.threeColorFourFourFive
+        h.threeColor4_4_5
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_five_five_mixed h)
+        (ramsey_4_5_5_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        h.threeColorThreeFiveSix
+        h.threeColor3_5_6
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 2, some 0] (by decide)
-        (ramsey_four_five_five_mixed h)
+        (ramsey_4_5_5_mixed h)
 
-namespace FiveSixSix
+namespace Ramsey5_6_6
 
 private def subs : Fin 8 → (Fin 3 → ℕ) × ℕ
   | ⟨0, _⟩ => (![3, 5, 6], 619)
@@ -620,42 +620,42 @@ private theorem coverage :
     checkAllPatsQuad ![5, 6, 6] 36 2 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
   decide +kernel
 
-end FiveSixSix
+end Ramsey5_6_6
 
-open FiveSixSix in
+open Ramsey5_6_6 in
 /-- `R(5, 6, 6) ≤ 23834` under the three-color hypotheses. -/
-theorem ramsey_five_six_six_mixed (h : ThreeColorCliqueHypotheses) :
+theorem ramsey_5_6_6_mixed (h : ThreeColorCliqueHypotheses) :
     RamseyUpperBound ![5, 6, 6] 23834 := by
   refine ramseyUpperBound_of_mixedCert (u := 6506) (v := 8823) (w := 8823) (by decide)
     ?_ (subs := subs) ?_ cert metadata (by decide) (by decide) stars orbits coverage
   · intro i
     fin_cases i
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_six_six_mixed h)
+        (ramsey_4_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_five_five_six_mixed h)
+        (ramsey_5_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        (ramsey_five_five_six_mixed h)
+        (ramsey_5_5_6_mixed h)
   · intro j
     fin_cases j
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        h.threeColorThreeFiveSix
+        h.threeColor3_5_6
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_three_six_six_mixed h)
+        (ramsey_3_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_four_six_mixed h)
+        (ramsey_4_4_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_five_five_mixed h)
+        (ramsey_4_5_5_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 2, some 1] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 2, some 0] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
 
-namespace SixSixSix
+namespace Ramsey6_6_6
 
 private def subs : Fin 5 → (Fin 3 → ℕ) × ℕ
   | ⟨0, _⟩ => (![4, 5, 6], 2684)
@@ -801,33 +801,33 @@ private theorem coverage :
     checkAllPatsQuad ![6, 6, 6] 15 6 cert.repsTree cert.colsTree allRawVpsTree witnesses = true := by
   decide +kernel
 
-end SixSixSix
+end Ramsey6_6_6
 
-open SixSixSix in
+open Ramsey6_6_6 in
 /-- `R(6, 6, 6) ≤ 70885` under the three-color hypotheses. -/
-theorem ramsey_six_six_six_mixed (h : ThreeColorCliqueHypotheses) :
+theorem ramsey_6_6_6_mixed (h : ThreeColorCliqueHypotheses) :
     RamseyUpperBound ![6, 6, 6] 70885 := by
   refine ramseyUpperBound_of_mixedCert (u := 23833) (v := 23833) (w := 23833) (by decide)
     ?_ (subs := subs) ?_ cert metadata (by decide) (by decide) stars orbits coverage
   · intro i
     fin_cases i
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_five_six_six_mixed h)
+        (ramsey_5_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        (ramsey_five_six_six_mixed h)
+        (ramsey_5_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 2, some 0] (by decide)
-        (ramsey_five_six_six_mixed h)
+        (ramsey_5_6_6_mixed h)
   · intro j
     fin_cases j
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_four_five_six_mixed h)
+        (ramsey_4_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_five_five_five_mixed h)
+        (ramsey_5_5_5_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_five_five_six_mixed h)
+        (ramsey_5_5_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 0, some 1, some 2] (by decide)
-        (ramsey_five_six_six_mixed h)
+        (ramsey_5_6_6_mixed h)
     · exact ramseyUpperBound_of_colorCollapse ![some 1, some 0, some 2] (by decide)
-        (ramsey_four_six_six_mixed h)
+        (ramsey_4_6_6_mixed h)
 
 end TruthMines.MulticolorRamsey

@@ -29,6 +29,7 @@ class FrontierNote:
     obstructions: tuple[str, ...] = ()
     hypotheses: tuple[str, ...] = ()
     has_frontmatter: bool = False
+    restart_conditions: tuple[str, ...] = ()
 
 
 def _fold_heading(text: str) -> str:
@@ -104,7 +105,7 @@ def _split_frontmatter(lines: list[str], *, path: Path, strict: bool) -> tuple[d
     return meta, lines[end_idx + 1 :], True
 
 
-def _extract_summary(body_lines: list[str]) -> str:
+def extract_summary(body_lines: list[str]) -> str:
     paragraph: list[str] = []
     for line in body_lines:
         stripped = line.strip()
@@ -124,7 +125,7 @@ def _extract_summary(body_lines: list[str]) -> str:
 
 
 def parse_note(path: Path, *, repo_root: Path | None = None, strict: bool = False) -> FrontierNote:
-    """Parse one frontier note's frontmatter, title, obstructions, and surviving hypotheses."""
+    """Parse one frontier note's frontmatter, title, and optional research lists."""
     text = path.read_text(encoding="utf-8", errors="replace")
     lines = text.splitlines()
     meta, body_lines, has_frontmatter = _split_frontmatter(lines, path=path, strict=strict)
@@ -154,9 +155,10 @@ def parse_note(path: Path, *, repo_root: Path | None = None, strict: bool = Fals
                 related_list.append(item)
 
     title = ""
-    section: str | None = None
+    target: list[list[str]] | None = None
     obstruction_bullets: list[list[str]] = []
     hypothesis_bullets: list[list[str]] = []
+    restart_bullets: list[list[str]] = []
 
     for line in body_lines:
         stripped = line.strip()
@@ -165,20 +167,21 @@ def parse_note(path: Path, *, repo_root: Path | None = None, strict: bool = Fals
         if stripped.startswith("## "):
             heading = _fold_heading(stripped[3:].strip())
             if heading.startswith(("verified obstructions", "obstructions")):
-                section = "obstructions"
+                target = obstruction_bullets
             elif heading.startswith(
                 ("open hypotheses", "surviving leads", "surviving hypotheses", "hypothesis", "open leads")
             ):
-                section = "hypotheses"
+                target = hypothesis_bullets
+            elif heading in {"restart conditions", "what would change this"}:
+                target = restart_bullets
             else:
-                section = None
+                target = None
             continue
         if stripped.startswith("# "):
-            section = None
+            target = None
             continue
-        if section is None:
+        if target is None:
             continue
-        target = obstruction_bullets if section == "obstructions" else hypothesis_bullets
         ordered = _ORDERED_ITEM_RE.match(line)
         if line.startswith(("- ", "* ")):
             target.append([line[2:].strip()])
@@ -190,7 +193,7 @@ def parse_note(path: Path, *, repo_root: Path | None = None, strict: bool = Fals
     if strict and not title:
         raise ValueError(f"{path}: missing level-1 `# Title` heading")
 
-    summary = str(meta.get("summary") or "").strip() or _extract_summary(body_lines)
+    summary = str(meta.get("summary") or "").strip() or extract_summary(body_lines)
     if repo_root is not None:
         try:
             rel_path = path.resolve().relative_to(repo_root.resolve()).as_posix()
@@ -208,6 +211,7 @@ def parse_note(path: Path, *, repo_root: Path | None = None, strict: bool = Fals
         summary=summary,
         obstructions=tuple(" ".join(parts) for parts in obstruction_bullets if any(parts)),
         hypotheses=tuple(" ".join(parts) for parts in hypothesis_bullets if any(parts)),
+        restart_conditions=tuple(" ".join(parts) for parts in restart_bullets if any(parts)),
         has_frontmatter=has_frontmatter,
     )
 

@@ -45,15 +45,15 @@ def pValFloor (p v n : ℕ) : ℤ :=
 
 /-! ### Elementary values of `signedRootCount` -/
 
-theorem signedRootCount_zero (k : ℕ) : signedRootCount k 0 = 1 := by
+theorem signedRootCount_0 (k : ℕ) : signedRootCount k 0 = 1 := by
   unfold signedRootCount
   simp
 
-theorem signedRootCount_one (k : ℕ) : signedRootCount k 1 = 1 := by
+theorem signedRootCount_1 (k : ℕ) : signedRootCount k 1 = 1 := by
   unfold signedRootCount
   simp
 
-theorem signedRootCount_two {k : ℕ} (hk : Even k) : signedRootCount k 2 = 0 := by
+theorem signedRootCount_2 {k : ℕ} (hk : Even k) : signedRootCount k 2 = 0 := by
   rcases hk with ⟨m, rfl⟩
   unfold signedRootCount
   have hcard : Fintype.card (Equiv.Perm (Fin 2)) = 2 := by
@@ -75,7 +75,7 @@ theorem signedRootCount_two {k : ℕ} (hk : Even k) : signedRootCount k 2 = 0 :=
   rw [huniv, Finset.sum_pair hτ_ne.symm]
   simp [hτ_pow, τ]
 
-theorem signedRootCount_two_of_odd {k : ℕ} (hk : Odd k) : signedRootCount k 2 = 1 := by
+theorem signedRootCount_2_of_odd {k : ℕ} (hk : Odd k) : signedRootCount k 2 = 1 := by
   rcases hk with ⟨m, rfl⟩
   unfold signedRootCount
   have hcard : Fintype.card (Equiv.Perm (Fin 2)) = 2 := by
@@ -129,7 +129,7 @@ theorem coeff_signedRootEGF (k c : ℕ) :
 
 theorem constantCoeff_signedRootEGF (k : ℕ) :
     PowerSeries.constantCoeff (signedRootEGF k) = 1 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_signedRootEGF, signedRootCount_zero]
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff, coeff_signedRootEGF, signedRootCount_0]
   simp
 
 theorem coeff_signedRootLogPoly (k n : ℕ) :

@@ -19,11 +19,11 @@ putative symmetric `2-(81, 16, 3)` design `D`:
 
 * `perm_card_mod_prime_eq_card_fixed`: for any permutation `σ` with `σ ^ p = 1` (`p` prime) and
   `σ`-invariant `S : Finset X`, `S.card % p = (S.filter (fun x => σ x = x)).card % p`.
-* `no_prime_ge_seventeen_automorphism`, `no_order_eleven_automorphism`,
-  `no_order_seven_automorphism`: eliminate every prime `p ∉ {2, 3, 5, 13}` from `Aut(D)`.
-* `card_fixedPoints_eq_one_of_order_five` and `not_twentyfive_dvd_card_aut`: prove every order-`5`
+* `no_prime_ge_17_automorphism`, `no_order_11_automorphism`,
+  `no_order_7_automorphism`: eliminate every prime `p ∉ {2, 3, 5, 13}` from `Aut(D)`.
+* `card_fixedPoints_eq_1_of_order_5` and `not_25_dvd_card_aut`: prove every order-`5`
   automorphism fixes uniquely one point and uniquely one block, and deduce `25 ∤ |Aut(D)|`.
-* `card_fixedPoints_eq_three_of_order_thirteen`: prove every order-`13` automorphism fixes exactly
+* `card_fixedPoints_eq_3_of_order_13`: prove every order-`13` automorphism fixes exactly
   `3` points and `3` blocks, with every fixed block containing all `3` fixed points.
 -/
 
@@ -246,7 +246,7 @@ theorem fixedPoints_card_mod_prime {D : Triplane81163 V B} {α : DesignAutomorph
   rw [Finset.card_univ, D.card_points] at h
   exact h.symm
 
-theorem fixedPoints_card_pos_of_prime_gt_three {D : Triplane81163 V B} {α : DesignAutomorphism D}
+theorem fixedPoints_card_pos_of_prime_gt_3 {D : Triplane81163 V B} {α : DesignAutomorphism D}
     {p : Nat} (hp : Nat.Prime p) (h3 : 3 < p) (hord : orderOf α = p) :
     0 < α.fixedPoints.card := by
   have hmod := fixedPoints_card_mod_prime hp hord
@@ -351,7 +351,7 @@ theorem inter_fixedBlocks_subset_fixedPoints {D : Triplane81163 V B} {α : Desig
     DesignAutomorphism.mem_fixedBlocks] at hxf
   exact (α.mem_fixedPoints x).2 hxf
 
-theorem fixedPoint_blocksThrough_inter_fixedBlocks_lt_sixteen
+theorem fixedPoint_blocksThrough_inter_fixedBlocks_lt_16
     {D : Triplane81163 V B} {α : DesignAutomorphism D}
     {p : Nat} (hp : Nat.Prime p) (h3 : 3 < p) (hord : orderOf α = p)
     {q : V} (hq : q ∈ α.fixedPoints) :
@@ -359,12 +359,12 @@ theorem fixedPoint_blocksThrough_inter_fixedBlocks_lt_sixteen
   have hle : (D.blocksThrough q ∩ α.fixedBlocks).card ≤ 16 := by
     calc (D.blocksThrough q ∩ α.fixedBlocks).card ≤ (D.blocksThrough q).card :=
           Finset.card_le_card Finset.inter_subset_left
-      _ = 16 := D.point_degree_sixteen q
+      _ = 16 := D.point_degree_16 q
   by_contra hnot
   have heq16 : (D.blocksThrough q ∩ α.fixedBlocks).card = 16 := by omega
   have hall : D.blocksThrough q ⊆ α.fixedBlocks := by
     have heq := Finset.eq_of_subset_of_card_le Finset.inter_subset_left
-      (by rw [D.point_degree_sixteen q, heq16])
+      (by rw [D.point_degree_16 q, heq16])
     intro b hb
     rw [← heq] at hb
     exact (Finset.mem_inter.1 hb).2
@@ -384,7 +384,7 @@ theorem fixedPoint_blocksThrough_inter_fixedBlocks_lt_sixteen
     inter_fixedBlocks_subset_fixedPoints hp h3 hord hfb₁ hfb₂ hne (Finset.mem_inter.2 ⟨hx₁, hx₂⟩)
   exact hx_not hx_fix
 
-theorem fixedBlock_inter_fixedPoints_lt_sixteen
+theorem fixedBlock_inter_fixedPoints_lt_16
     {D : Triplane81163 V B} {α : DesignAutomorphism D}
     {p : Nat} (hp : Nat.Prime p) (h3 : 3 < p) (hord : orderOf α = p)
     {b : B} (hb : b ∈ α.fixedBlocks) :
@@ -395,7 +395,7 @@ theorem fixedBlock_inter_fixedPoints_lt_sixteen
     simp only [α', DesignAutomorphism.dualHom81, MonoidHom.coe_mk, OneHom.coe_mk,
       DesignAutomorphism.mem_fixedPoints]
     exact (α.mem_fixedBlocks b).1 hb
-  have h := fixedPoint_blocksThrough_inter_fixedBlocks_lt_sixteen hp h3 hord' hb'
+  have h := fixedPoint_blocksThrough_inter_fixedBlocks_lt_16 hp h3 hord' hb'
   have hflt : D.dual81.blocksThrough b ∩ α'.fixedBlocks = D.inc b ∩ α.fixedPoints := by
     ext x
     simp only [Finset.mem_inter, SymmetricDesign.mem_blocksThrough,
@@ -511,14 +511,14 @@ theorem disjoint_nonfixed_tails_sum_le {D : Triplane81163 V B} {α : DesignAutom
   rwa [Finset.sum_congr rfl hterm] at hcard_le
 
 /-- No symmetric `2-(81, 16, 3)` design admits an automorphism of prime order `p ≥ 17`. -/
-theorem no_prime_ge_seventeen_automorphism (D : Triplane81163 V B) (α : DesignAutomorphism D)
+theorem no_prime_ge_17_automorphism (D : Triplane81163 V B) (α : DesignAutomorphism D)
     {p : Nat} (hp : Nat.Prime p) (hp17 : 17 ≤ p) : orderOf α ≠ p := by
   intro hord
   have hf_pos : 0 < α.fixedBlocks.card := by
     rw [← α.card_fixedPoints_eq_card_fixedBlocks81]
-    exact fixedPoints_card_pos_of_prime_gt_three hp (by omega) hord
+    exact fixedPoints_card_pos_of_prime_gt_3 hp (by omega) hord
   obtain ⟨b, hb⟩ := Finset.card_pos.1 hf_pos
-  have hk_lt := fixedBlock_inter_fixedPoints_lt_sixteen hp (by omega) hord hb
+  have hk_lt := fixedBlock_inter_fixedPoints_lt_16 hp (by omega) hord hb
   have hk_mod := fixedBlock_inter_fixedPoints_mod_prime hp hord hb
   have h16 : 16 % p = 16 := Nat.mod_eq_of_lt (by omega)
   have hk : (D.inc b ∩ α.fixedPoints).card % p = (D.inc b ∩ α.fixedPoints).card :=
@@ -526,17 +526,17 @@ theorem no_prime_ge_seventeen_automorphism (D : Triplane81163 V B) (α : DesignA
   omega
 
 /-- No symmetric `2-(81, 16, 3)` design admits an automorphism of order `11`. -/
-theorem no_order_eleven_automorphism (D : Triplane81163 V B) (α : DesignAutomorphism D) :
+theorem no_order_11_automorphism (D : Triplane81163 V B) (α : DesignAutomorphism D) :
     orderOf α ≠ 11 := by
   intro hord
   have hp11 : Nat.Prime 11 := by decide
   have hf_pos : 0 < α.fixedPoints.card :=
-    fixedPoints_card_pos_of_prime_gt_three hp11 (by decide) hord
+    fixedPoints_card_pos_of_prime_gt_3 hp11 (by decide) hord
   have hpair := fixed_pair_double_count hp11 (by decide) hord
   have hk5 : ∀ b ∈ α.fixedBlocks,
       (D.inc b ∩ α.fixedPoints).card * ((D.inc b ∩ α.fixedPoints).card - 1) = 20 := by
     intro b hb
-    have hlt := fixedBlock_inter_fixedPoints_lt_sixteen hp11 (by decide) hord hb
+    have hlt := fixedBlock_inter_fixedPoints_lt_16 hp11 (by decide) hord hb
     have hmod := fixedBlock_inter_fixedPoints_mod_prime hp11 hord hb
     have hk : (D.inc b ∩ α.fixedPoints).card = 5 := by omega
     rw [hk]
@@ -550,7 +550,7 @@ theorem no_order_eleven_automorphism (D : Triplane81163 V B) (α : DesignAutomor
   omega
 
 /-- No symmetric `2-(81, 16, 3)` design admits an automorphism of order `7`. -/
-theorem no_order_seven_automorphism (D : Triplane81163 V B) (α : DesignAutomorphism D) :
+theorem no_order_7_automorphism (D : Triplane81163 V B) (α : DesignAutomorphism D) :
     orderOf α ≠ 7 := by
   intro hord
   have hp7 : Nat.Prime 7 := by decide
@@ -567,7 +567,7 @@ theorem no_order_seven_automorphism (D : Triplane81163 V B) (α : DesignAutomorp
         Finset.subset_inter Finset.inter_subset_left hsub
       calc 3 = (D.inc b ∩ D.inc b').card := (D.inter_card b b' hne.symm).symm
         _ ≤ (D.inc b ∩ α.fixedPoints).card := Finset.card_le_card hsub2
-    have hlt := fixedBlock_inter_fixedPoints_lt_sixteen hp7 (by decide) hord hb
+    have hlt := fixedBlock_inter_fixedPoints_lt_16 hp7 (by decide) hord hb
     have hmod := fixedBlock_inter_fixedPoints_mod_prime hp7 hord hb
     omega
   have hpair := fixed_pair_double_count hp7 (by decide) hord
@@ -591,7 +591,7 @@ theorem no_order_seven_automorphism (D : Triplane81163 V B) (α : DesignAutomorp
 
 /-- Every order-`5` automorphism of a symmetric `2-(81, 16, 3)` design fixes uniquely one point
 and uniquely one block. -/
-theorem card_fixedPoints_eq_one_of_order_five (D : Triplane81163 V B) (α : DesignAutomorphism D)
+theorem card_fixedPoints_eq_1_of_order_5 (D : Triplane81163 V B) (α : DesignAutomorphism D)
     (hord : orderOf α = 5) :
     α.fixedPoints.card = 1 ∧ α.fixedBlocks.card = 1 := by
   have hp5 : Nat.Prime 5 := by decide
@@ -611,7 +611,7 @@ theorem card_fixedPoints_eq_one_of_order_five (D : Triplane81163 V B) (α : Desi
         calc 3 = (D.inc b ∩ D.inc b').card := (D.inter_card b b' hne.symm).symm
           _ ≤ (D.inc b ∩ α.fixedPoints).card :=
               Finset.card_le_card (Finset.subset_inter Finset.inter_subset_left hsub)
-      have hlt := fixedBlock_inter_fixedPoints_lt_sixteen hp5 (by decide) hord hb
+      have hlt := fixedBlock_inter_fixedPoints_lt_16 hp5 (by decide) hord hb
       have hmod := fixedBlock_inter_fixedPoints_mod_prime hp5 hord hb
       omega
     let B11 := α.fixedBlocks.filter (fun b => (D.inc b ∩ α.fixedPoints).card = 11)
@@ -678,7 +678,7 @@ theorem card_fixedPoints_eq_one_of_order_five (D : Triplane81163 V B) (α : Desi
   exact ⟨hf_eq1, α.card_fixedPoints_eq_card_fixedBlocks81.symm.trans hf_eq1⟩
 
 /-- `25` does not divide `|Aut(D)|` for any symmetric `2-(81, 16, 3)` design `D`. -/
-theorem not_twentyfive_dvd_card_aut (D : Triplane81163 V B) :
+theorem not_25_dvd_card_aut (D : Triplane81163 V B) :
     ¬ 25 ∣ Fintype.card (DesignAutomorphism D) := by
   intro hdvd25
   have : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -695,7 +695,7 @@ theorem not_twentyfive_dvd_card_aut (D : Triplane81163 V B) :
   obtain ⟨β, hβ_ord⟩ := exists_prime_orderOf_dvd_card (G := K) 5 hdvd5
   have hβG_ord : orderOf (β : DesignAutomorphism D) = 5 := by
     rw [Subgroup.orderOf_coe, hβ_ord]
-  have hβ_fix1 := (card_fixedPoints_eq_one_of_order_five D β.1 hβG_ord).1
+  have hβ_fix1 := (card_fixedPoints_eq_1_of_order_5 D β.1 hβG_ord).1
   obtain ⟨p₀, hp₀_eq⟩ := Finset.card_eq_one.1 hβ_fix1
   have hp₀_mem : p₀ ∈ β.1.fixedPoints := by rw [hp₀_eq]; exact Finset.mem_singleton_self p₀
   have hK_fixes_p₀ : ∀ g : K, g.1.pointPerm p₀ = p₀ := by
@@ -735,7 +735,7 @@ theorem not_twentyfive_dvd_card_aut (D : Triplane81163 V B) :
           exact perm_pow_mul_apply_of_fix (b := 1) (by simpa using hgx) 5
     rcases hex_ord5 with ⟨h, hh_ord, hhx⟩
     have hhG_ord : orderOf h.1 = 5 := by rw [Subgroup.orderOf_coe, hh_ord]
-    have hh_fix1 := (card_fixedPoints_eq_one_of_order_five D h.1 hhG_ord).1
+    have hh_fix1 := (card_fixedPoints_eq_1_of_order_5 D h.1 hhG_ord).1
     have hp₀_h : p₀ ∈ h.1.fixedPoints := (h.1.mem_fixedPoints p₀).2 (hK_fixes_p₀ h)
     have hx_h : x ∈ h.1.fixedPoints := (h.1.mem_fixedPoints x).2 hhx
     have hgt1 : 1 < h.1.fixedPoints.card :=
@@ -817,15 +817,15 @@ theorem not_twentyfive_dvd_card_aut (D : Triplane81163 V B) :
 
 /-- Every order-`13` automorphism of a symmetric `2-(81, 16, 3)` design fixes exactly `3` points
 and `3` blocks, and every fixed block contains all `3` fixed points. -/
-theorem card_fixedPoints_eq_three_of_order_thirteen
+theorem card_fixedPoints_eq_3_of_order_13
     (D : Triplane81163 V B) (α : DesignAutomorphism D) (hord : orderOf α = 13) :
     α.fixedPoints.card = 3 ∧ α.fixedBlocks.card = 3 ∧
       (∀ b ∈ α.fixedBlocks, α.fixedPoints ⊆ D.inc b) := by
   have hp13 : Nat.Prime 13 := by decide
-  have hf_pos := fixedPoints_card_pos_of_prime_gt_three hp13 (by decide) hord
+  have hf_pos := fixedPoints_card_pos_of_prime_gt_3 hp13 (by decide) hord
   have hk3 : ∀ b ∈ α.fixedBlocks, (D.inc b ∩ α.fixedPoints).card = 3 := by
     intro b hb
-    have hlt := fixedBlock_inter_fixedPoints_lt_sixteen hp13 (by decide) hord hb
+    have hlt := fixedBlock_inter_fixedPoints_lt_16 hp13 (by decide) hord hb
     have hmod := fixedBlock_inter_fixedPoints_mod_prime hp13 hord hb
     omega
   have hpair := fixed_pair_double_count hp13 (by decide) hord

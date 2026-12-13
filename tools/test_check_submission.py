@@ -584,32 +584,60 @@ class GitDiffAndCliTest(unittest.TestCase):
         self.assertEqual(code_missing, 2)
 
 
-class OptionalVerifierDependencyTest(unittest.TestCase):
-    def test_optional_missing_package_warns_while_broken_local_import_errors(self) -> None:
+class ExternalVerifierDependencyTest(unittest.TestCase):
+    def test_missing_verifier_dependencies_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            exp = root / "experiments" / "sample-opt"
+            exp = root / "experiments" / "sample-dep"
             exp.mkdir(parents=True)
             (exp / "README.md").write_text("# Sample\n", encoding="utf-8")
             verifier = exp / "verify_sample.py"
-            verifier.write_text("import flint\n", encoding="utf-8")
 
-            code_opt, out_opt, err_opt = run_cli(
-                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-opt"]
+            # Force ModuleNotFoundError for a scientific package even when installed in this environment.
+            verifier.write_text("import sys\nsys.meta_path.clear()\nimport flint\n", encoding="utf-8")
+            code_ext, out_ext, err_ext = run_cli(
+                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-dep"]
             )
-            self.assertEqual(code_opt, 0, err_opt + out_opt)
-            payload_opt = json.loads(out_opt)
-            self.assertEqual(payload_opt["error_count"], 0)
-            self.assertEqual(payload_opt["warning_count"], 1)
-            self.assertEqual(payload_opt["findings"][0]["check"], "python_verifiers")
+            self.assertEqual(code_ext, 1, err_ext + out_ext)
+            payload_ext = json.loads(out_ext)
+            self.assertEqual(payload_ext["error_count"], 1)
+            self.assertEqual(payload_ext["warning_count"], 0)
+            self.assertEqual(payload_ext["findings"][0]["check"], "python_verifiers")
+            self.assertEqual(payload_ext["findings"][0]["severity"], "error")
+            self.assertIn("flint", payload_ext["findings"][0]["message"])
+            self.assertIn("tools/verifier-requirements.txt", payload_ext["findings"][0]["message"])
 
             verifier.write_text("import nonexistent_local_helper_xyz\n", encoding="utf-8")
-            code_bad, out_bad, _ = run_cli(
-                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-opt"]
+            code_bad, out_bad, err_bad = run_cli(
+                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-dep"]
             )
-            self.assertEqual(code_bad, 1)
+            self.assertEqual(code_bad, 1, err_bad + out_bad)
             payload_bad = json.loads(out_bad)
             self.assertEqual(payload_bad["error_count"], 1)
+            self.assertEqual(payload_bad["warning_count"], 0)
+            self.assertEqual(payload_bad["findings"][0]["severity"], "error")
+            self.assertIn("nonexistent_local_helper_xyz", payload_bad["findings"][0]["message"])
+
+    def test_verifier_passes_when_dependencies_are_available(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exp = root / "experiments" / "sample-ok"
+            exp.mkdir(parents=True)
+            (exp / "README.md").write_text("# Sample\n", encoding="utf-8")
+            (exp / "helper_pkg.py").write_text("VALUE = 42\n", encoding="utf-8")
+            (exp / "verify_sample.py").write_text(
+                "import helper_pkg\nif helper_pkg.VALUE != 42:\n    raise SystemExit(1)\n",
+                encoding="utf-8",
+            )
+
+            code_ok, out_ok, err_ok = run_cli(
+                ["--root", str(root), "--run-verifiers", "--json", "experiments/sample-ok"]
+            )
+            self.assertEqual(code_ok, 0, err_ok + out_ok)
+            payload_ok = json.loads(out_ok)
+            self.assertEqual(payload_ok["error_count"], 0)
+            self.assertEqual(payload_ok["warning_count"], 0)
+            self.assertIn("python_verifiers", payload_ok["checks_run"])
 
 
 if __name__ == "__main__":

@@ -133,18 +133,18 @@ private theorem product_moment {n : ℕ} {T : Finset (ℕ × ℕ)}
     ← sum_image (f := fun z => if 0 = z then correction k (anti k) else 0) ha,
     sum_ite_eq, sum_ite_eq]
 
--- Read off the universal correction from the already evaluated thirteen-block product.
+-- Read off the universal correction from the already evaluated 13-block product.
 private theorem total_correction (q : ℕ) :
     let k := 6 * q + 1
     3 * (correction k diff + correction k (anti k)) = 2 * ((k : ℤ) ^ 2 - 1) := by
   intro k
-  have h := three_mul_queensLinfMoment_polyaThirteen q
-  have hd : 0 ∈ concentricThirteenTemplate.image diff :=
+  have h := three_mul_queensLinfMoment_polya13 q
+  have hd : 0 ∈ concentric13Template.image diff :=
     mem_image.mpr ⟨(0, 0), by decide, by decide⟩
-  have ha : 0 ∈ concentricThirteenTemplate.image (anti 13) :=
+  have ha : 0 ∈ concentric13Template.image (anti 13) :=
     mem_image.mpr ⟨(1, 11), by decide, by decide⟩
-  have hbase : queensLinfMoment 13 concentricThirteenTemplate = 106 := by decide
-  rw [product_moment isFullQueensConfig_concentricThirteenTemplate.1 q,
+  have hbase : queensLinfMoment 13 concentric13Template = 106 := by decide
+  rw [product_moment isFullQueensConfig_concentric13Template.1 q,
     ite_eq_left hd, ite_eq_left ha, hbase] at h
   dsimp only [k]
   linarith

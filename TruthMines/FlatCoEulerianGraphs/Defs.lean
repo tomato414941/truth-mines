@@ -37,7 +37,7 @@ namespace FlatCoEulerianGraphs
 open SimpleGraph
 open scoped Matrix
 
-section ZModTwoHelpers
+section ZMod2Helpers
 
 lemma zmod2_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
   fin_cases a
@@ -67,7 +67,7 @@ lemma odd_iff_natCast_zmod2_eq_one (n : ℕ) : Odd n ↔ (n : ZMod 2) = 1 := by
   rw [hmod]
   rcases Nat.mod_two_eq_zero_or_one n with h | h <;> rw [h] <;> decide
 
-end ZModTwoHelpers
+end ZMod2Helpers
 
 section GraphPredicates
 

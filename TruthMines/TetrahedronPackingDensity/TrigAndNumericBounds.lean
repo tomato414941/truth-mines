@@ -64,26 +64,26 @@ noncomputable def fiveRadiiMomentError (e : ℝ) : ℝ :=
 
 /-! ## Exact Moment Identities for `fiveRadiiNodes` and `fiveRadiiWeights` -/
 
-lemma fiveRadiiWeights_sum_zero_pow : (∑ j : Fin 5, fiveRadiiWeights j) = 1 := by
+lemma fiveRadiiWeights_moment_0 : (∑ j : Fin 5, fiveRadiiWeights j) = 1 := by
   simp [Fin.sum_univ_five, fiveRadiiWeights]
   norm_num
 
-lemma fiveRadiiWeights_moment_one :
+lemma fiveRadiiWeights_moment_1 :
     (∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j) = 0 := by
   simp [Fin.sum_univ_five, fiveRadiiWeights, fiveRadiiNodes]
   norm_num
 
-lemma fiveRadiiWeights_moment_two :
+lemma fiveRadiiWeights_moment_2 :
     (∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j ^ 2) = 0 := by
   simp [Fin.sum_univ_five, fiveRadiiWeights, fiveRadiiNodes]
   norm_num
 
-lemma fiveRadiiWeights_moment_three :
+lemma fiveRadiiWeights_moment_3 :
     (∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j ^ 3) = 0 := by
   simp [Fin.sum_univ_five, fiveRadiiWeights, fiveRadiiNodes]
   norm_num
 
-lemma fiveRadiiWeights_moment_four :
+lemma fiveRadiiWeights_moment_4 :
     (∑ j : Fin 5, fiveRadiiWeights j * fiveRadiiNodes j ^ 4) = 0 := by
   simp [Fin.sum_univ_five, fiveRadiiWeights, fiveRadiiNodes]
   norm_num
@@ -1211,7 +1211,7 @@ lemma localBoundVal_c2_1_ge (c : ℕ) : (37513 / 250000 : ℝ) ≤ localBoundVal
 
 /-! ## Numerical Transition Certificates for All Ten Local States -/
 
-lemma cert_two_radii_1_2 (e : Fin 1 → ℝ)
+lemma cert_2_radii_1_2 (e : Fin 1 → ℝ)
     (he0 : ∀ k, 0 ≤ e k)
     (heT : ∀ k : Fin 1, min (e k) 1 ^ 3 * localBoundVal (2 - k.val) (k.val + 1) ≤ localBoundVal 1 2) :
     (∀ k, (6 / 5 : ℝ) * e k < 1) ∧
@@ -1232,7 +1232,7 @@ lemma cert_two_radii_1_2 (e : Fin 1 → ℝ)
     have ha := dihedralAlpha_le_rat
     linarith
 
-lemma cert_two_radii_0_3 (e : Fin 2 → ℝ)
+lemma cert_2_radii_0_3 (e : Fin 2 → ℝ)
     (he0 : ∀ k, 0 ≤ e k)
     (heT : ∀ k : Fin 2, min (e k) 1 ^ 3 * localBoundVal (2 - k.val) (k.val + 1) ≤ localBoundVal 0 3) :
     (∀ k, (26 / 25 : ℝ) * e k < 1) ∧
@@ -1628,7 +1628,7 @@ lemma cert_surface_1_3 (isCap : Fin 3 → Bool) (d : Fin 3 → ℝ)
       simp only [hb0, hb1, hb2]; decide
     rw [hcard_val]; norm_num
 
-lemma cert_five_radii_0_4 (e : Fin 3 → ℝ)
+lemma cert_5_radii_0_4 (e : Fin 3 → ℝ)
     (he0 : ∀ k, 0 ≤ e k)
     (heT : ∀ k : Fin 3, min (e k) 1 ^ 3 * localBoundVal (3 - k.val) (k.val + 1) ≤ localBoundVal 0 4) :
     (∀ k : Fin 3, ∀ j : Fin 5, e k * fiveRadiiNodes j < 1) ∧
@@ -2761,7 +2761,7 @@ lemma cert_surface_1_4 (isCap : Fin 4 → Bool) (d : Fin 4 → ℝ)
       simp only [hb0, hb1, hb2, hb3]; decide
     rw [hcard_val]; norm_num
 
-lemma cert_five_radii_0_5 (e : Fin 4 → ℝ)
+lemma cert_5_radii_0_5 (e : Fin 4 → ℝ)
     (he0 : ∀ k, 0 ≤ e k)
     (heT : ∀ k : Fin 4, min (e k) 1 ^ 3 * localBoundVal (4 - k.val) (k.val + 1) ≤ localBoundVal 0 5) :
     (∀ k : Fin 4, ∀ j : Fin 5, e k * fiveRadiiNodes j < 1) ∧

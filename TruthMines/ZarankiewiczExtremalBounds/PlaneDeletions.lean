@@ -42,7 +42,7 @@ end
 end PlaneDeletion
 
 /-- The deletion formula five below the projective-plane order. -/
-theorem zarankiewicz_five_below_plane_exact {q : ℕ} (hq : IsPrimePow q) (hl : 25 ≤ q) :
+theorem zarankiewicz_5_below_plane_exact {q : ℕ} (hq : IsPrimePow q) (hl : 25 ≤ q) :
     ZarankiewiczRectangleFreeLower (q^2+q+1-5) ((q+1)*(q^2+q+1-10)+12) ∧
     ZarankiewiczRectangleFreeUpper (q^2+q+1-5) ((q+1)*(q^2+q+1-10)+12) := by
   refine ⟨?_, zarankiewicz_below_plane (t := 5) (m := 1) (by decide) hl
@@ -54,7 +54,7 @@ theorem zarankiewicz_five_below_plane_exact {q : ℕ} (hq : IsPrimePow q) (hl : 
     (Fintype.card_eq_nat_card.trans (GaloisField.card p k hk.ne')) (by omega)
 
 /-- The deletion formula six below the projective-plane order. -/
-theorem zarankiewicz_six_below_plane_exact {q : ℕ} (hq : IsPrimePow q) (hl : 36 ≤ q) :
+theorem zarankiewicz_6_below_plane_exact {q : ℕ} (hq : IsPrimePow q) (hl : 36 ≤ q) :
     ZarankiewiczRectangleFreeLower (q^2+q+1-6) ((q+1)*(q^2+q+1-12)+16) ∧
     ZarankiewiczRectangleFreeUpper (q^2+q+1-6) ((q+1)*(q^2+q+1-12)+16) := by
   refine ⟨?_, zarankiewicz_below_plane (t := 6) (m := 1) (by decide) hl

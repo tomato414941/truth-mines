@@ -717,12 +717,12 @@ private theorem allPow2_sound (f : ℕ → Bool) :
     · exact allPow2_sound f d lo i h.1 hlo hlt
     · exact allPow2_sound f d (lo + 2 ^ d) i h.2 (by omega) (by omega)
 
-private def checkAllKUpToTen : Bool :=
+private def checkAllKUpTo10 : Bool :=
   allPow2 (fun k =>
     if !(1 ≤ k && k ≤ 10) then true
     else allPow2 (fun j => checkCandidatePair k (2 ^ (k + 1) - 1 + 2 + 2 * j)) k 0) 4 1
 
-private theorem checkAllKUpToTen_true : checkAllKUpToTen = true := by decide
+private theorem checkAllKUpTo10_true : checkAllKUpTo10 = true := by decide
 
 private theorem isSemiperfect_of_three_term_rep
     {k p q c₁ c_p c_q : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
@@ -796,7 +796,7 @@ private theorem isSemiperfect_of_three_term_rep
 
 /-- For `1 ≤ k ≤ 10` and odd primes `3 ≤ p < q`, `2^k * p * q^2` is primitive weird only at
 `(k, p, q) = (10, 4091, 4099)`. -/
-theorem primitiveWeird_two_pow_prime_prime_sq_k_le_ten
+theorem primitiveWeird_two_pow_prime_prime_sq_k_le_10
     {k p q : ℕ} (hk1 : 1 ≤ k) (hk10 : k ≤ 10)
     (hp : Nat.Prime p) (hq : Nat.Prime q) (hp3 : 3 ≤ p) (hpq : p < q)
     (hpw : IsPrimitiveWeird (2 ^ k * p * q ^ 2)) :
@@ -815,7 +815,7 @@ theorem primitiveWeird_two_pow_prime_prime_sq_k_le_ten
     (fun k' =>
       if !(1 ≤ k' && k' ≤ 10) then true
       else allPow2 (fun j => checkCandidatePair k' (2 ^ (k' + 1) - 1 + 2 + 2 * j)) k' 0)
-    4 1 k checkAllKUpToTen_true hk1 (by norm_num; omega)
+    4 1 k checkAllKUpTo10_true hk1 (by norm_num; omega)
   have hk_guard : (!(decide (1 ≤ k) && decide (k ≤ 10))) = false := by simp [hk1, hk10]
   simp only [hk_guard, Bool.false_eq_true, ↓reduceIte] at hk_row
   have hp_mod : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two (by omega))
@@ -911,7 +911,7 @@ theorem sharp_threshold_two_pow_prime_prime_pow
   subst he2
   by_cases hk10 : k ≤ 10
   · obtain ⟨rfl, rfl, rfl⟩ :=
-      primitiveWeird_two_pow_prime_prime_sq_k_le_ten hk hk10 hp hq hp3 hpq hpw
+      primitiveWeird_two_pow_prime_prime_sq_k_le_10 hk hk10 hp hq hp3 hpq hpw
     rw [omegaCount_two_pow_prime_prime_sq 10 hp hq]
     refine ⟨rfl, by decide, by decide, ?_⟩
     norm_num

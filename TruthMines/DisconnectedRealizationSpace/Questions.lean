@@ -42,11 +42,11 @@ agreement, the 13 lines / 16 zero brackets, factorization and non-vanishing of t
 invariant, disconnectedness, distinct connected components, and path-separation of `R(χ)`, `R⁺(χ)`,
 and the unquotiented realization sets, triviality of signed automorphisms, and disconnectedness of
 the relabeling quotient. -/
-def TwelvePointDisconnectedRealizationSpaceStatement : Prop :=
+def DisconnectedRealizationSpace12Statement : Prop :=
   -- Explicit integer realizations X1, X2 realize the same rank-3 chirotope chi12 with 13 lines / 16 zeros
   (matrixChirotope matX1 = chi12 ∧
    matrixChirotope matX2 = chi12 ∧
-   thirteenLines.card = 13 ∧
+   lines13.card = 13 ∧
    lineTriples.card = 16 ∧
    ∀ i j k : Fin 12, i ≠ j → i ≠ k → j ≠ k →
      (chi12 i j k = 0 ↔ ({i, j, k} : Finset (Fin 12)) ∈ lineTriples)) ∧
@@ -99,11 +99,11 @@ def TwelvePointDisconnectedRealizationSpaceStatement : Prop :=
     ¬ Joined relabelClassX1 relabelClassX2 ∧
     IsEmpty (Path relabelClassX1 relabelClassX2)))
 
-/-- Bundled proof of `TwelvePointDisconnectedRealizationSpaceStatement`. -/
-theorem twelve_point_disconnected_realization_space :
-    TwelvePointDisconnectedRealizationSpaceStatement := by
+/-- Bundled proof of `DisconnectedRealizationSpace12Statement`. -/
+theorem disconnected_realization_space_12_points :
+    DisconnectedRealizationSpace12Statement := by
   refine ⟨?_, ?_, ?_, ?_⟩
-  · exact ⟨matrixChirotope_matX1, matrixChirotope_matX2, thirteenLines_card, lineTriples_card,
+  · exact ⟨matrixChirotope_matX1, matrixChirotope_matX2, lines13_card, lineTriples_card,
       fun i j k hij hik hjk ↦ chi12_eq_zero_iff_lineTriple hij hik hjk⟩
   · exact ⟨det3_paramVec_1_10_11, continuous_sepOnSpace, sepOnSpace_ne_zero,
       sepOnSpace_classX1, sepOnSpace_classX2⟩
@@ -120,7 +120,7 @@ theorem twelve_point_disconnected_realization_space :
 (realized by a rank-3 matrix with a nonzero `3 × 3` bracket) whose Tsukamoto realization space,
 positive quotient realization space, and relabeling quotient are all nonempty and not preconnected
 (hence disconnected), with trivial signed automorphism group. -/
-theorem exists_twelve_point_disconnected_realization_space :
+theorem exists_disconnected_realization_space_12_points :
     ∃ χ : Chirotope 12,
       (∃ i j k : Fin 12, χ i j k ≠ 0) ∧
       Nonempty (RealizationSpace χ) ∧
@@ -148,16 +148,16 @@ Tsukamoto 2013 and not formalized here): explicit integer realizations `X1, X2` 
 chirotope `chi12` with 13 lines (16 vanishing brackets), have trivial signed automorphism group,
 and lie in distinct connected components (with no joining continuous path) of Tsukamoto's quotient
 realization space `R(chi12)`, the positive quotient `R⁺(chi12)`, the unquotiented realization sets,
-and the relabeling quotient. Settled by `twelve_point_disconnected_realization_space` (does not
+and the relabeling quotient. Settled by `disconnected_realization_space_12_points` (does not
 settle connectedness on 9, 10, or 11 elements). -/
 @[open_question, search_keys "oriented matroid" "realization space" "disconnected" "Ringel isotopy" "Tsukamoto" "chirotope" "12 points"]
 def TwelvePointDisconnectedRealizationSpace : Prop :=
-  TwelvePointDisconnectedRealizationSpaceStatement
+  DisconnectedRealizationSpace12Statement
 
 /-- Proof of `TwelvePointDisconnectedRealizationSpace` from
-`twelve_point_disconnected_realization_space`. -/
-theorem twelvePointDisconnectedRealizationSpace_proved :
+`disconnected_realization_space_12_points`. -/
+theorem disconnectedRealizationSpace12_proved :
     TwelvePointDisconnectedRealizationSpace :=
-  twelve_point_disconnected_realization_space
+  disconnected_realization_space_12_points
 
 end TruthMines.DisconnectedRealizationSpace

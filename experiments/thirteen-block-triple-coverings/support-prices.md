@@ -15,8 +15,8 @@ C(v,k,3)=14 \quad (23k<12v,\ v\le 2k-2),\qquad
 C(2k-c,k,3)=14 \quad (c\ge2,\ k>12c).
 $$
 
-The [point encoding](../../TruthMines/ThirteenBlockTripleCoverings/Defs.lean)
-and [affine construction](../../TruthMines/ThirteenBlockTripleCoverings/AffineAttainment.lean)
+The [point encoding](../../TruthMines/TripleCoverings13Blocks/Defs.lean)
+and [affine construction](../../TruthMines/TripleCoverings13Blocks/AffineAttainment.lean)
 are already proved in Lean. In particular $C(71,37,3)$, $C(73,38,3)$ and
 $C(75,39,3)$ all equal **14**.
 
@@ -24,7 +24,7 @@ $C(75,39,3)$ all equal **14**.
 
 [Gardiner's Theorem 1 and §8](https://github.com/renidrag/covering/blob/26628d5f9a21b4262aa6b540163e37c87041d97f/coverings/2k-minus-c-k-3/proof.md)
 give $k\ge25c$ in general, $k\ge59$ at offset three, and the construction.
-The [previous bound in this repository](../../TruthMines/ThirteenBlockTripleCoverings/DensityBound.lean)
+The [previous bound in this repository](../../TruthMines/TripleCoverings13Blocks/DensityBound.lean)
 gives $k>13c$. The interval added here is $12c<k\le13c$ for each $c\ge3$.
 [Separate results at offsets one and two](sources.md) are stronger there.
 A search on 12 December 2026 for the three exact parameters above, the
@@ -34,15 +34,15 @@ leaves the sharp fractional maximum in $[17/9,23/12]$.
 
 ## Reduction to five profiles
 
-[SupportPrices.lean](../../TruthMines/ThirteenBlockTripleCoverings/SupportPrices.lean)
+[SupportPrices.lean](../../TruthMines/TripleCoverings13Blocks/SupportPrices.lean)
 proves the reduction, including the seven-heavy intersection bound and the
 arithmetic behind the dual certificates. Suppose the bound fails. Scale to
 capacity twelve and total $M>23$. The rank argument in
-[SupportCompression.lean](../../TruthMines/ThirteenBlockTripleCoverings/SupportCompression.lean)
+[SupportCompression.lean](../../TruthMines/TripleCoverings13Blocks/SupportCompression.lean)
 retains at most thirteen positive weights. Call their supports rows, the
 labels columns and the size of a row its degree.
 
-By [WeightProfile.lean](../../TruthMines/ThirteenBlockTripleCoverings/WeightProfile.lean)
+By [WeightProfile.lean](../../TruthMines/TripleCoverings13Blocks/WeightProfile.lean)
 every row has degree at least six. Distinct rows whose weights sum to more than
 one have intersection size at least three. In particular every heavy row
 (weight above one) meets every row at least three times and has degree at
@@ -185,8 +185,8 @@ cases and inequalities and the arithmetic check in `check_prices`.
 Run from the repository root with Python 3.10 or later.
 
 ```sh
-lake build TruthMines.ThirteenBlockTripleCoverings.SupportPrices
-python3 -B tools/verify_lean.py --compiled TruthMines/ThirteenBlockTripleCoverings/SupportPrices.lean
+lake build TruthMines.TripleCoverings13Blocks.SupportPrices
+python3 -B tools/verify_lean.py --compiled TruthMines/TripleCoverings13Blocks/SupportPrices.lean
 cd experiments/thirteen-block-triple-coverings
 python3 -E -B -O verify_support_prices.py
 python3 -E -B -O -m unittest -v test_support_prices

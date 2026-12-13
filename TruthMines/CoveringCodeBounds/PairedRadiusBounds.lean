@@ -1,7 +1,7 @@
 import TruthMines.CoveringCodeBounds.IdentityColumns
 
 /-!
-# Radius four and five over six and ten symbols
+# Radius four and five over 6 and 10 symbols
 
 Each pair of check matrices defines a code as the kernel of
 `splitSyndromeHom`. The binary matrix starts with an identity block.
@@ -78,14 +78,14 @@ theorem denaryRadiusFour : HasExactCoveringCode 10 8 4 1000 :=
 theorem denaryRadiusFive : HasCoveringBound 10 9 5 1000 :=
   hasCoveringBound_succLengthRadius (by decide) denaryRadiusFour.hasCoveringBound
 
-def denaryLengthTenBinary : Columns 2 7 10 :=
+def denaryLength10Binary : Columns 2 7 10 :=
   ⟨#v[64, 32, 16, 8, 4, 2, 1, 60, 79, 55].get⟩
 
-def denaryLengthTenQuinary : Columns 5 6 10 :=
+def denaryLength10Quinary : Columns 5 6 10 :=
   ⟨#v[1530, 4736, 12216, 13638, 1, 5, 25, 125, 625, 3125].get⟩
 
 /-- These 136 of the 252 possible supports suffice for the bitmap. -/
-def denaryLengthTenSupports : List (List (Fin 10)) :=
+def denaryLength10Supports : List (List (Fin 10)) :=
   [[0,1,2,4,5], [0,1,2,4,6], [0,1,2,4,7], [0,1,2,5,6], [0,1,2,5,7], [0,1,2,7,8],
    [0,1,3,5,6], [0,1,3,5,8], [0,1,3,5,9], [0,1,3,6,8], [0,1,3,6,9], [0,1,3,8,9],
    [0,1,4,5,7], [0,1,4,5,8], [0,1,4,6,7], [0,1,4,6,8], [0,1,4,7,8], [0,1,4,7,9],
@@ -110,9 +110,9 @@ def denaryLengthTenSupports : List (List (Fin 10)) :=
    [3,4,5,7,8], [3,4,5,8,9], [3,4,6,7,8], [3,4,6,8,9], [3,4,7,8,9], [3,5,6,8,9],
    [3,6,7,8,9], [4,5,6,7,8], [4,5,6,8,9], [4,6,7,8,9]]
 
-theorem denaryLengthTen : HasExactCoveringCode 10 10 5 5000 :=
-  hasExactCoveringCode_of_rows denaryLengthTenBinary denaryLengthTenQuinary
+theorem denaryLength10 : HasExactCoveringCode 10 10 5 5000 :=
+  hasExactCoveringCode_of_rows denaryLength10Binary denaryLength10Quinary
     (by decide) (by decide) (by decide) (by decide) 5
-    denaryLengthTenSupports (by decide) (by decide +kernel)
+    denaryLength10Supports (by decide) (by decide +kernel)
 
 end TruthMines.CoveringCodeBounds.Paired

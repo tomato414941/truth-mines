@@ -15,7 +15,7 @@ from verify_flat_coeulerian import (
     verify_all,
     verify_bowtie_triple_subset_bound,
     verify_disjoint_triangles_obstruction,
-    verify_f2_five_orthonormal_obstruction,
+    verify_f2_pow_5_orthonormal_obstruction,
     verify_small_local_components,
 )
 
@@ -25,9 +25,9 @@ class TestFlatCoEulerianVerifier(unittest.TestCase):
         summary = verify_all()
         self.assertEqual(summary["positive_flat_count"], 11)
         self.assertEqual(summary["negative_odd_controls"], 3)
-        self.assertEqual(summary["f2_five_bases"], 6)
-        self.assertEqual(summary["f2_five_nonstd"], 5)
-        self.assertEqual(summary["f2_five_max_edge_sum"], 31)
+        self.assertEqual(summary["f2_pow_5_bases"], 6)
+        self.assertEqual(summary["f2_pow_5_nonstd"], 5)
+        self.assertEqual(summary["f2_pow_5_max_edge_sum"], 31)
         self.assertEqual(summary["bowtie_max_valid_w3"], 4)
 
     def test_known_graph_invariants(self) -> None:
@@ -54,9 +54,9 @@ class TestFlatCoEulerianVerifier(unittest.TestCase):
         comps = verify_small_local_components()
         self.assertEqual(comps["nonbipartite_3"], {(2, 2, 2): 1})
         self.assertEqual(comps["nonbipartite_5"], {(2, 2, 2, 2, 4): 15, (4, 4, 4, 4, 4): 1})
-        self.assertEqual(comps["bipartite_three_by_three"], {(2, 2, 2): 6})
+        self.assertEqual(comps["bipartite_3_by_3"], {(2, 2, 2): 6})
 
-        self.assertEqual(verify_f2_five_orthonormal_obstruction(), (6, 5, 31))
+        self.assertEqual(verify_f2_pow_5_orthonormal_obstruction(), (6, 5, 31))
         self.assertEqual(verify_bowtie_triple_subset_bound(), 4)
         verify_disjoint_triangles_obstruction()
 

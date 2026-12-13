@@ -91,11 +91,11 @@ Each row is a theorem in [FourColumnBounds](FourColumnBounds.lean).
 
 | Parameter | Table interval | Proved here | Lean theorem |
 |---|---:|---:|---|
-| $K_{16}(4,2)$ | 86–87 | **87** | `covering_number_sixteen_four_two` |
-| $K_{17}(4,2)$ | 97–99 | $\ge 98$ | `lower_seventeen_four_two` |
-| $K_{19}(4,2)$ | 121–123 | $\ge 122$ | `lower_nineteen_four_two` |
-| $K_{20}(4,2)$ | 134–135 | **135** | `covering_number_twenty_four_two` |
-| $K_{21}(5,3)$ | 111–114 | $\ge 112$ | `lower_twenty_one_five_three` |
+| $K_{16}(4,2)$ | 86–87 | **87** | `covering_number_16_4_2` |
+| $K_{17}(4,2)$ | 97–99 | $\ge 98$ | `lower_17_4_2` |
+| $K_{19}(4,2)$ | 121–123 | $\ge 122$ | `lower_19_4_2` |
+| $K_{20}(4,2)$ | 134–135 | **135** | `covering_number_20_4_2` |
+| $K_{21}(5,3)$ | 111–114 | $\ge 112$ | `lower_21_5_3` |
 
 For 16 symbols, groups of sizes $5,5,6$ give $25+25+37=87$ rows.
 For 20 symbols, groups of sizes $6,7,7$ give $37+49+49=135$ rows.

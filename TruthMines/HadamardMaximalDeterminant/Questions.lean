@@ -1,10 +1,10 @@
 import TruthMines.Frontier
 import TruthMines.HadamardMaximalDeterminant.MultiplierOrbits
 import TruthMines.HadamardMaximalDeterminant.PafObstructions
-import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredTwentyThree
-import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredThirtyFive
-import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredThirtyNine
-import TruthMines.HadamardMaximalDeterminant.WitnessOrderOneHundredFortyThree
+import TruthMines.HadamardMaximalDeterminant.WitnessOrder123
+import TruthMines.HadamardMaximalDeterminant.WitnessOrder135
+import TruthMines.HadamardMaximalDeterminant.WitnessOrder139
+import TruthMines.HadamardMaximalDeterminant.WitnessOrder143
 
 /-!
 # Named Frontier Questions for the Hadamard Maximal Determinant Problem (`n ≡ 3 mod 4`)
@@ -24,86 +24,86 @@ namespace TruthMines.HadamardMaximalDeterminant
 
 /-- Pure-kernel certified Ehlich-admissible (`±2`-PAF) length-`61` bordered bicirculant at order `123`
 exceeding `0.691432 · Ehlich(123)`. -/
-theorem ehlichAdmissibleBicirculant_oneHundredTwentyThree_summary :
-    HadamardMaxDetLowerBound 123 recordBoundOneHundredTwentyThree ∧
+theorem ehlichAdmissibleBicirculant_123_summary :
+    HadamardMaxDetLowerBound 123 recordBound123 ∧
     (∃ a b : Fin 61 → ℤ,
       (∀ j, a j = 1 ∨ a j = -1) ∧ (∀ j, b j = 1 ∨ b j = -1) ∧ EhlichAdmissible a b) ∧
     691432 ^ 2 * ehlichSquaredNumerator 123 <
-      1000000 ^ 2 * ehlichSquaredDenominator * recordBoundOneHundredTwentyThree ^ 2 :=
-  ⟨hadamardMaxDetLowerBound_oneHundredTwentyThree,
-   ⟨signVecOfBools 61 aBoolsOneHundredTwentyThree,
-    signVecOfBools 61 bBoolsOneHundredTwentyThree,
-    signVecOfBools_isSign 61 aBoolsOneHundredTwentyThree,
-    signVecOfBools_isSign 61 bBoolsOneHundredTwentyThree,
-    ehlichAdmissible_oneHundredTwentyThree⟩,
-   ehlichRatioLowerBound_oneHundredTwentyThree⟩
+      1000000 ^ 2 * ehlichSquaredDenominator * recordBound123 ^ 2 :=
+  ⟨hadamardMaxDetLowerBound_123,
+   ⟨signVecOfBools 61 aBools123,
+    signVecOfBools 61 bBools123,
+    signVecOfBools_isSign 61 aBools123,
+    signVecOfBools_isSign 61 bBools123,
+    ehlichAdmissible_123⟩,
+   ehlichRatioLowerBound_123⟩
 
 /-- Supporting bordered-bicirculant summary at order `143` (`> 0.517802 · Ehlich(143)`). -/
-theorem borderedBicirculant_oneHundredFortyThree_summary :
-    HadamardMaxDetLowerBound 143 certifiedBoundOneHundredFortyThree ∧
+theorem borderedBicirculant_143_summary :
+    HadamardMaxDetLowerBound 143 certifiedBound143 ∧
     517802 ^ 2 * ehlichSquaredNumerator 143 <
-      1000000 ^ 2 * ehlichSquaredDenominator * certifiedBoundOneHundredFortyThree ^ 2 ∧
-    (144 ^ 71 < certifiedBoundOneHundredFortyThree ∧
-      16 * 140 ^ 143 < 27 * certifiedBoundOneHundredFortyThree ^ 2) :=
-  ⟨hadamardMaxDetLowerBound_oneHundredFortyThree,
-   ehlichRatioLowerBound_oneHundredFortyThree,
-   strictlyBeatsPriorGeneralBounds_oneHundredFortyThree⟩
+      1000000 ^ 2 * ehlichSquaredDenominator * certifiedBound143 ^ 2 ∧
+    (144 ^ 71 < certifiedBound143 ∧
+      16 * 140 ^ 143 < 27 * certifiedBound143 ^ 2) :=
+  ⟨hadamardMaxDetLowerBound_143,
+   ehlichRatioLowerBound_143,
+   strictlyBeatsPriorGeneralBounds_143⟩
 
 /-- Existence of an `EhlichAdmissible` `{±1}` pair of length `67`, witnessed by the quadratic
 character modulo `67` (`a = b = χ_67` with value `+1` at `0`, yielding `pafSum a b s = -2` at all
 nonzero shifts). -/
-theorem ehlichAdmissiblePairLengthSixtySeven_paley :
+theorem ehlichAdmissiblePairLength67_paley :
     ∃ a b : Fin 67 → ℤ,
       (∀ j, a j = 1 ∨ a j = -1) ∧ (∀ j, b j = 1 ∨ b j = -1) ∧ EhlichAdmissible a b :=
-  ⟨signVecOfBools 67 paleyBoolsSixtySeven,
-   signVecOfBools 67 paleyBoolsSixtySeven,
-   signVecOfBools_isSign 67 paleyBoolsSixtySeven,
-   signVecOfBools_isSign 67 paleyBoolsSixtySeven,
-   ehlichAdmissible_paleySixtySeven⟩
+  ⟨signVecOfBools 67 paleyBools67,
+   signVecOfBools 67 paleyBools67,
+   signVecOfBools_isSign 67 paleyBools67,
+   signVecOfBools_isSign 67 paleyBools67,
+   ehlichAdmissible_paley67⟩
 
 /-! ## Earlier Lower Bounds -/
 
 /-- **Order-`135` Hadamard Maximal Determinant Record:**
-There exists a `135 × 135` sign matrix with `|det M| ≥ recordBoundOneHundredThirtyFive >
+There exists a `135 × 135` sign matrix with `|det M| ≥ recordBound135 >
 0.526327 · Ehlich(135)`, strictly exceeding both the `136`-Hadamard minor bound `136 ^ 67` and
 the `132`-Hadamard augmentation envelope `(4 / √27) · 132 ^ (135 / 2)`. -/
 @[open_question, search_keys "Hadamard maximal determinant problem" "order 135" "Ehlich bound" "bordered bicirculant" "2104.06756" "2608.22518"]
-def HadamardMaxDetRecordOrderOneHundredThirtyFive : Prop :=
-  HadamardMaxDetLowerBound 135 recordBoundOneHundredThirtyFive ∧
+def HadamardMaxDetRecordOrder135 : Prop :=
+  HadamardMaxDetLowerBound 135 recordBound135 ∧
   526327 ^ 2 * ehlichSquaredNumerator 135 <
-    1000000 ^ 2 * ehlichSquaredDenominator * recordBoundOneHundredThirtyFive ^ 2 ∧
-  (136 ^ 67 < recordBoundOneHundredThirtyFive ∧
-    16 * 132 ^ 135 < 27 * recordBoundOneHundredThirtyFive ^ 2)
+    1000000 ^ 2 * ehlichSquaredDenominator * recordBound135 ^ 2 ∧
+  (136 ^ 67 < recordBound135 ∧
+    16 * 132 ^ 135 < 27 * recordBound135 ^ 2)
 
-/-- Unconditional pure-kernel proof of `HadamardMaxDetRecordOrderOneHundredThirtyFive`. -/
-theorem hadamardMaxDetRecordOrderOneHundredThirtyFive_proved :
-    HadamardMaxDetRecordOrderOneHundredThirtyFive :=
-  ⟨hadamardMaxDetLowerBound_oneHundredThirtyFive,
-   ehlichRatioLowerBound_oneHundredThirtyFive,
-   strictlyBeatsPriorGeneralBounds_oneHundredThirtyFive⟩
+/-- Unconditional pure-kernel proof of `HadamardMaxDetRecordOrder135`. -/
+theorem hadamardMaxDetRecordOrder135_proved :
+    HadamardMaxDetRecordOrder135 :=
+  ⟨hadamardMaxDetLowerBound_135,
+   ehlichRatioLowerBound_135,
+   strictlyBeatsPriorGeneralBounds_135⟩
 
 /-- **Order-`139` Hadamard Maximal Determinant Record:**
-There exists a `139 × 139` sign matrix with `|det M| ≥ recordBoundOneHundredThirtyNine >
+There exists a `139 × 139` sign matrix with `|det M| ≥ recordBound139 >
 0.556077 · Ehlich(139)`, strictly exceeding the Đoković–Kotsireas `(69, 31, 27, 24)` SDS +
 Browne–Egan–Hegarty–Ó Catháin Proposition 30 (`M_2`, `r = -15`) bound `2344 · 136 ^ 68`
 (`≈ 0.477008 · Ehlich(139)`), the `140`-Hadamard minor bound `140 ^ 69`, and the `136`-Hadamard
 augmentation envelope `(4 / √27) · 136 ^ (139 / 2)`. -/
 @[open_question, search_keys "Hadamard maximal determinant problem" "order 139" "Ehlich bound" "bordered bicirculant" "1408.6116" "2104.06756" "2608.22518"]
-def HadamardMaxDetRecordOrderOneHundredThirtyNine : Prop :=
-  HadamardMaxDetLowerBound 139 recordBoundOneHundredThirtyNine ∧
+def HadamardMaxDetRecordOrder139 : Prop :=
+  HadamardMaxDetLowerBound 139 recordBound139 ∧
   556077 ^ 2 * ehlichSquaredNumerator 139 <
-    1000000 ^ 2 * ehlichSquaredDenominator * recordBoundOneHundredThirtyNine ^ 2 ∧
-  2344 * 136 ^ 68 < recordBoundOneHundredThirtyNine ∧
-  (140 ^ 69 < recordBoundOneHundredThirtyNine ∧
-    16 * 136 ^ 139 < 27 * recordBoundOneHundredThirtyNine ^ 2)
+    1000000 ^ 2 * ehlichSquaredDenominator * recordBound139 ^ 2 ∧
+  2344 * 136 ^ 68 < recordBound139 ∧
+  (140 ^ 69 < recordBound139 ∧
+    16 * 136 ^ 139 < 27 * recordBound139 ^ 2)
 
-/-- Unconditional pure-kernel proof of `HadamardMaxDetRecordOrderOneHundredThirtyNine`. -/
-theorem hadamardMaxDetRecordOrderOneHundredThirtyNine_proved :
-    HadamardMaxDetRecordOrderOneHundredThirtyNine :=
-  ⟨hadamardMaxDetLowerBound_oneHundredThirtyNine,
-   ehlichRatioLowerBound_oneHundredThirtyNine,
-   strictlyBeatsDjokovicKotsireasBound_oneHundredThirtyNine,
-   strictlyBeatsPriorGeneralBounds_oneHundredThirtyNine⟩
+/-- Unconditional pure-kernel proof of `HadamardMaxDetRecordOrder139`. -/
+theorem hadamardMaxDetRecordOrder139_proved :
+    HadamardMaxDetRecordOrder139 :=
+  ⟨hadamardMaxDetLowerBound_139,
+   ehlichRatioLowerBound_139,
+   strictlyBeatsDjokovicKotsireasBound_139,
+   strictlyBeatsPriorGeneralBounds_139⟩
 
 /-! ## Four Fifths of the Ehlich Bound -/
 
@@ -112,14 +112,14 @@ Does there exist a `123 × 123` `{±1}` matrix `M` satisfying `|det M| ≥ (4 / 
 (i.e. `16 · Ehlich(123)^2 ≤ 25 · |det M|^2`), exceeding the `~0.691–0.694 · Ehlich(123)`
 bordered-bicirculant regime? -/
 @[open_question, search_keys "Hadamard maximal determinant problem" "order 123" "Ehlich upper bound" "0.8 Ehlich"]
-def HadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich : Prop :=
+def HadamardMaxDetOrder123FourFifthsEhlich : Prop :=
   ∃ M : Matrix (Fin 123) (Fin 123) ℤ,
     IsSignMatrix M ∧
     16 * ehlichSquaredNumerator 123 ≤ 25 * ehlichSquaredDenominator * M.det.natAbs ^ 2
 
 /-- The order-123 multiplier construction attains more than four fifths of E(123). -/
-theorem hadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich_proved :
-    HadamardMaxDetOrderOneHundredTwentyThreeFourFifthsEhlich := by
+theorem hadamardMaxDetOrder123FourFifthsEhlich_proved :
+    HadamardMaxDetOrder123FourFifthsEhlich := by
   refine ⟨order123.matrix, order123.isSign, ?_⟩
   have h := ehlichRatio_of_check (n := 123) (ratioNum := 4) (ratioDen := 5)
     (bound := order123.determinant) rfl rfl
@@ -143,13 +143,13 @@ theorem order131_factorization :
 
 /-- Improvement by over 50% on the previous certified order-135 bound. -/
 theorem order135_beats_interval_bound :
-    3 * recordBoundOneHundredThirtyFive < 2 * order135.matrix.det.natAbs := by
+    3 * recordBound135 < 2 * order135.matrix.det.natAbs := by
   refine lt_of_lt_of_eq ?_ (congrArg (2 * ·) order135_certified.1.symm)
   decide +kernel
 
 /-- Improvement by over 25% on the previous certified order-139 bound. -/
 theorem order139_beats_interval_bound :
-    5 * recordBoundOneHundredThirtyNine < 4 * order139.matrix.det.natAbs := by
+    5 * recordBound139 < 4 * order139.matrix.det.natAbs := by
   refine lt_of_lt_of_eq ?_ (congrArg (4 * ·) order139_certified.1.symm)
   decide +kernel
 

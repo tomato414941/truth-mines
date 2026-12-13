@@ -18,8 +18,8 @@ for bounded subsets `S ⊆ ℝ⁴` of Euclidean diameter at most `1`:
 2. **General `m`-Contact Jung–Gram Identity (`jung_gram_identity`)**:
    `2 R² = (m - 1) / m - ∑ᵢ (λᵢ - 1 / m)² - ∑_{i ≠ j} λᵢ λⱼ (1 - ‖pᵢ - pⱼ‖²)`,
    yielding `2 R² ≤ (m - 1) / m` (`jung_rad_sq_le_of_contacts`), the elimination of all
-   `m ≤ 3` contact simplices on `R² > 1 / 3` (`no_three_contact_of_rad_sq_gt_one_third`),
-   and the four-contact ceiling `R² ≤ 3 / 8` (`four_contact_rad_sq_le_three_eighths`).
+   `m ≤ 3` contact simplices on `R² > 1 / 3` (`no_three_contact_of_rad_sq_gt_1_over_3`),
+   and the four-contact ceiling `R² ≤ 3 / 8` (`four_contact_rad_sq_le_3_over_8`).
 
 3. **Sharp Four-Contact Balance, Total-Deficit, Centroid-Shift, and Rigidity Bounds**:
    For `m = 4`, setting `εᵢⱼ := 1 - ‖pᵢ - pⱼ‖² ≥ 0`:
@@ -29,7 +29,7 @@ for bounded subsets `S ⊆ ℝ⁴` of Euclidean diameter at most `1`:
      (`four_contact_total_deficit_le`, sharp at both `R² = 1 / 3` and `R² = 3 / 8`),
    - `‖∑_{i=0}^3 (pᵢ - c₀)‖² ≤ (3 - 8 R²)² / (4 R² - 1)` for `R² > 1 / 4`
      (`four_contact_centroid_norm_sq_le`),
-   - unit-regular-tetrahedron rigidity at `R² = 3 / 8` (`four_contact_rigidity_three_eighths`).
+   - unit-regular-tetrahedron rigidity at `R² = 3 / 8` (`four_contact_rigidity_3_over_8`).
 
 4. **Ordered Hadamard–Gram–Schmidt Orthonormal Isometry (`four_contact_exists_ordered_hadamard_frame`)**:
    Whenever `11 / 32 < R²`, permuting the four contacts via `S₄ = V₄ ⋊ S₃` orders the three
@@ -665,7 +665,7 @@ theorem jung_rad_sq_le_of_contacts {m : ℕ} (hm : 1 ≤ m) {c0 : E4} {R : ℝ}
 
 /-- **Elimination of `≤ 3`-Contact Circumballs Above `R² = 1 / 3`**:
 Whenever a contact simplex has radius `R² > 1 / 3`, its contact cardinality satisfies `m ≥ 4`. -/
-theorem no_three_contact_of_rad_sq_gt_one_third {S : Set E4} {c0 : E4} {R : ℝ} {m : ℕ}
+theorem no_three_contact_of_rad_sq_gt_1_over_3 {S : Set E4} {c0 : E4} {R : ℝ} {m : ℕ}
     (hm : 1 ≤ m) {p : Fin m → E4} {lam : Fin m → ℝ}
     (hcs : IsContactSimplex S c0 R m p lam) (hR : 1 / 3 < R ^ 2) :
     4 ≤ m := by
@@ -681,7 +681,7 @@ theorem no_three_contact_of_rad_sq_gt_one_third {S : Set E4} {c0 : E4} {R : ℝ}
   linarith
 
 /-- Every four-contact configuration satisfies `R² ≤ 3 / 8 = 0.375`. -/
-theorem four_contact_rad_sq_le_three_eighths {S : Set E4} {c0 : E4} {R : ℝ}
+theorem four_contact_rad_sq_le_3_over_8 {S : Set E4} {c0 : E4} {R : ℝ}
     {p : Fin 4 → E4} {lam : Fin 4 → ℝ}
     (hcfg : IsFourContactConfig S c0 R p lam) :
     R ^ 2 ≤ 3 / 8 := by
@@ -693,7 +693,7 @@ theorem four_contact_rad_sq_le_three_eighths {S : Set E4} {c0 : E4} {R : ℝ}
 /-- **Four-Dimensional Jung Ceiling (`R² ≤ 2 / 5`)**:
 Every minimal circumball of a nonempty set `S ⊆ ℝ⁴` of diameter at most `1` satisfies
 `R² ≤ 2 / 5`. -/
-theorem jung_four_dim_rad_sq_le_two_fifths {S : Set E4} (hne : S.Nonempty)
+theorem jung_four_dim_rad_sq_le_2_over_5 {S : Set E4} (hne : S.Nonempty)
     (hdiam : ∀ x ∈ S, ∀ y ∈ S, ‖x - y‖ ≤ 1)
     {c0 : E4} {R : ℝ} (hmin : IsMinimalCircumball S c0 R) :
     R ^ 2 ≤ 2 / 5 := by
@@ -887,7 +887,7 @@ theorem four_contact_centroid_norm_sq_le {S : Set E4} {c0 : E4} {R : ℝ}
 /-- **Unit Regular-Tetrahedron Rigidity at `R² = 3 / 8`**:
 At `R² = 3 / 8`, every four-contact configuration has uniform barycentric weights `λᵢ = 1 / 4`,
 unit pairwise edge lengths `‖pᵢ - pⱼ‖ = 1` (`i ≠ j`), and centered centroid `∑ᵢ (pᵢ - c₀) = 0`. -/
-theorem four_contact_rigidity_three_eighths {S : Set E4} {c0 : E4} {R : ℝ}
+theorem four_contact_rigidity_3_over_8 {S : Set E4} {c0 : E4} {R : ℝ}
     {p : Fin 4 → E4} {lam : Fin 4 → ℝ}
     (hcfg : IsFourContactConfig S c0 R p lam) (hR : R ^ 2 = 3 / 8) :
     (∀ i, lam i = 1 / 4) ∧

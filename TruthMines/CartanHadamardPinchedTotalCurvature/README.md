@@ -1,6 +1,4 @@
-# Pinched Total Curvature, Singer-Thorpe Pfaffian Bounds, and Six-Dimensional Geroch Barriers
-
-Pure-kernel Lean 4 formalization (`TruthMines.CartanHadamardPinchedTotalCurvature`) advancing the **Willmore-Saleemi Total Curvature Conjecture** (1966) under negative sectional-curvature pinching, building on M. Ghomi, *Total curvature and isoperimetric inequalities in pinched negatively curved manifolds* ([arXiv:2608.12020](https://arxiv.org/abs/2608.12020), August 2026), M. Ghomi, *Isoperimetric and total curvature inequalities in Cartan-Hadamard manifolds with nullity* ([arXiv:2605.24638](https://arxiv.org/abs/2605.24638), October 2026), M. Ville (*Bull. Soc. Math. France* 115, 1987), and R. Geroch (*Proc. Amer. Math. Soc.* 54, 1976). Note that in dimension five, Chen, Ghomi, and Wang ([arXiv:2609.11005](https://arxiv.org/abs/2609.11005)) already established the unpinched Cartan-Hadamard isoperimetric inequality, whereas the unpinched five-dimensional Willmore-Saleemi total Gauss-Kronecker curvature inequality remains open.
+# Pinched total curvature and the four-dimensional Pfaffian
 
 ## Main Contributions
 
@@ -27,16 +25,7 @@ Pure-kernel Lean 4 formalization (`TruthMines.CartanHadamardPinchedTotalCurvatur
   $$\lambda_5^\star = \frac{\sqrt{5} - 2 + \sqrt{73 + 12\sqrt{5}}}{2(4 + \sqrt{5})} < \frac{410023}{500000} = 0.820046 < \frac{1 + \sqrt{113}}{14}$$
   (`fiveDim_total_curvature_pinched_theorem`, `fiveDim_strict_excess_below_ghomi_threshold`).
 
-### 4. Conullity-Four Sharpness, Six-Dimensional Geroch SOS Certificates, and Algebraic Profile Comparisons (`ConullityFourAndSixDimGerochBarriers.lean`)
-- **Conullity-four sharpness (`arXiv:2605.24638v2`)**: Proves that $R_{\mathbb{H}^4(-c^2) \times \mathbb{R}^k}$ ($n = 4 + k$) has $-c^2 \le K \le 0$ and exact nullspace $\{z \mid \pi_4(z) = 0\}$ of dimension $k = n - 4$, while its 4D hyperbolic-slice pullback satisfies $\mathrm{Pf}_4 = (c^2 - \varepsilon^2)^2 > \varepsilon^4 = GK$ for $0 < \varepsilon < c / \sqrt{2}$ (`conullityFour_fourSlice_pfaffian_exceeds_gaussKronecker`), establishing full intrinsic 4D hypersurface Pfaffian sharpness at $n = 5, \mu = 1$ of Ghomi's threshold $\mu \ge n - 3$ (`conullityFour_fiveDim_pointwise_pfaffian_exceeds_gaussKronecker`), alongside the algebraic positive-product comparison $\varepsilon^4 \prod_r \kappa_r < (c^2 - \varepsilon^2)^2 \prod_r \kappa_r$ (`conullityFour_allDim_positive_product_comparison`).
-- **Negative bivector-operator barrier vs. explicit $SO(3)$-invariant 6D Geroch SOS certificate**:
-  - Proves via spectral triple-wedge factorization (`sixDimOperatorPfaffian_conj_diagonal`) that every symmetric operator $M \preceq -\lambda I_{15}$ on $\Lambda^2(\mathbb{R}^6)$ ($\lambda \ge 0$) satisfies $\mathrm{Pf}_6(M) \le -\lambda^3 \le 0$ (`sixDim_negative_operator_pfaffian_bound`).
-  - Constructs an explicit 33-term $SO(3)$-invariant algebraic curvature tensor `gerochPinchedSixTensor` $\in \mathcal{R}_6$ certified by closed-form degree-four polynomial sum-of-squares identities to satisfy $-1 \le K_R \le -1/61 < 0$ across all two-planes in $\mathbb{R}^6$ while having strictly **positive** six-dimensional Gauss-Bonnet Pfaffian $\mathrm{Pf}_6(R) = 471 / 226981 > 0$ (`sixDim_geroch_pinched_positive_pfaffian_theorem`), together with an explicit Plucker 4-form modification flipping $\mathrm{Pf}_6$ from $\le -1 < 0$ to $+471 > 0$ without altering any sectional curvature (`sixDim_plucker_modification_pfaffian_sign_flip`).
-- **Six-dimensional algebraic curvature-and-measure profile comparisons**: Proves that on free positive scalar-and-curvature-tuple profiles `(vol, area, kap)` (motivated by Ghomi `arXiv:2608.12020`, Note 7.3, without claiming geometric domain realization), the ratio $(\mathrm{area} \cdot \sigma_1(\mathrm{kap})) / (\mathrm{vol} + \mathrm{area} \cdot \sigma_3(\mathrm{kap}))$ is unbounded above (`sixDim_note_algebraic_profile_ratio_unbounded`), whereas assuming a direct ratio bound `Mone ≤ Λ * vol` in the Note 7.3 defect expression forces `0 ≤ defect` for $\lambda \ge 1 - \frac{15}{8 C_6 (1 + \Lambda)}$ (`sixDim_bounded_mean_curvature_ratio_pinching_rescue`).
-
-## Module Layout
-
-- `AlgebraicCurvatureAndPinchedPfaffian.lean` — Algebraic curvature tensors, constructive Berger-Karcher polarization bounds, Hodge-quaternion Singer-Thorpe decomposition, and sharp pinched 4D Pfaffian theorem.
-- `NewtonTransformsAndFiveDimPinching.lean` — Orthonormal completeness, quaternion hyperplane frame extension, $2 \times 2$ pinched curvature discriminant, domain-restricted `SurfaceIntegral` (`SurfaceIntegral.ofFiniteMeasure`), pointwise 4D Gauss-Pfaffian decomposition, and conditional 5D total-curvature pinching threshold $\lambda_5^\star < 410023 / 500000$.
-- `ConullityFourAndSixDimGerochBarriers.lean` — Conullity-four nullspace and 4D-slice/5D-hypersurface Pfaffian sharpness on $\mathbb{H}^4(-c^2) \times \mathbb{R}^k$, Kulkarni-Kostant-Kashiwada 6D operator Pfaffian barrier, $SO(3)$-invariant 6D Geroch pinched positive-Pfaffian SOS certificate, Plucker sign-flip theorem, and 6D algebraic profile comparisons.
-- `Questions.lean` — Frontier registration (`@[open_question, search_keys ...]`) of open and settled propositions.
+The integral conclusion uses the Gauss–Bonnet identity and both Hsiung–Minkowski
+inequalities as hypotheses in `FiveDimConvexHypersurfaceModel`. The pointwise bound
+and the comparison of thresholds are unconditional. The model inequality at 4/5
+remains open in `Questions.lean`.

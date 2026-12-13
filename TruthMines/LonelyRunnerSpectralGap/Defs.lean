@@ -20,7 +20,7 @@ positive integer speed tuples `0 < v₀ < v₁ < ⋯ < v_{k-1}`:
 * `fastest_runner_spectral_gap`: for `0 < v₀ < ⋯ < v_m` (`m ≥ 1`), every linear combination
   `∑_{j < m} ε_j v_j + r v_m` with `|ε_j| ≤ 1` and `|r| ≥ m` is strictly nonzero, creating a
   universal frequency gap on the fastest coordinate without extra hypotheses on `v`.
-* `signed_relation_even_card_ge_four`: for distinct positive speeds without odd signed relations,
+* `signed_relation_even_card_ge_4`: for distinct positive speeds without odd signed relations,
   every nonzero `{-1, 0, 1}`-relation has even support of size at least `4`.
 -/
 
@@ -133,7 +133,7 @@ lemma cos_sq_pi_eq_cos_sq_pi_distInt (x : ℝ) :
     linear_combination Real.sin_sq_add_cos_sq (Real.pi * distInt x)
   rw [h1, h2, sin_sq_pi_eq_sin_sq_pi_distInt]
 
-lemma cos_two_pi_eq_cos_two_pi_distInt (x : ℝ) :
+lemma cos_2_pi_eq_cos_2_pi_distInt (x : ℝ) :
     Real.cos (2 * Real.pi * x) = Real.cos (2 * Real.pi * distInt x) := by
   have h1 : Real.cos (2 * Real.pi * x) = 1 - 2 * Real.sin (Real.pi * x) ^ 2 := by
     have harg : 2 * Real.pi * x = 2 * (Real.pi * x) := by ring
@@ -191,9 +191,9 @@ lemma sin_sq_le_tan_sq_mul_cos_sq_of_distInt_le {x δ : ℝ}
     _ = Real.sin (Real.pi * δ) ^ 2 / Real.cos (Real.pi * δ) ^ 2 *
         Real.cos (Real.pi * distInt x) ^ 2 := by ring
 
-lemma cos_two_pi_le_of_distInt_le {x δ : ℝ} (hδ : δ ≤ 1 / 2) (hx : distInt x ≤ δ) :
+lemma cos_2_pi_le_of_distInt_le {x δ : ℝ} (hδ : δ ≤ 1 / 2) (hx : distInt x ≤ δ) :
     Real.cos (2 * Real.pi * δ) ≤ Real.cos (2 * Real.pi * x) := by
-  rw [cos_two_pi_eq_cos_two_pi_distInt x]
+  rw [cos_2_pi_eq_cos_2_pi_distInt x]
   apply Real.cos_le_cos_of_nonneg_of_le_pi
   · nlinarith [Real.pi_pos, distInt_nonneg x]
   · nlinarith [Real.pi_pos]
@@ -345,7 +345,7 @@ theorem fastest_runner_spectral_gap {m : ℕ} (hm : 1 ≤ m) {v : Fin (m + 1) �
 
 /-- For distinct positive speeds without odd signed relations, every nonzero signed relation has
 even support of cardinality at least `4` (excluding `|S| = 2`). -/
-theorem signed_relation_even_card_ge_four {k : ℕ} {v m : Fin k → ℤ}
+theorem signed_relation_even_card_ge_4 {k : ℕ} {v m : Fin k → ℤ}
     (hv : IsPositiveStrictMono v) (hno : NoOddSignedRelation v) (hrel : IsSignedRelation v m) :
     Even (signedSupport m).card ∧ 4 ≤ (signedSupport m).card := by
   have heven : Even (signedSupport m).card := by

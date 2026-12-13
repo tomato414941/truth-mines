@@ -47,7 +47,7 @@ theorem surveyFiveColorThreeTrianglesTwoFoursBound_proved :
 def SurveyThreeColorFourFiveFiveBound : Prop :=
   SurveyRamseyHypotheses → RamseyUpperBound ![4, 5, 5] 1321
 
-theorem surveyThreeColorFourFiveFiveBound_proved :
+theorem surveyThreeColor4_5_5Bound_proved :
     SurveyThreeColorFourFiveFiveBound :=
   ramsey_four_clique_two_five_cliques_survey
 
@@ -56,7 +56,7 @@ theorem surveyThreeColorFourFiveFiveBound_proved :
 def SurveyThreeColorThreeSixSixBound : Prop :=
   SurveyRamseyHypotheses → RamseyUpperBound ![3, 6, 6] 1456
 
-theorem surveyThreeColorThreeSixSixBound_proved :
+theorem surveyThreeColor3_6_6Bound_proved :
     SurveyThreeColorThreeSixSixBound :=
   ramsey_triangle_two_six_cliques_survey
 
@@ -65,7 +65,7 @@ theorem surveyThreeColorThreeSixSixBound_proved :
 def SurveyFourColorTwoTrianglesFourSixBound : Prop :=
   SurveyRamseyHypotheses → RamseyUpperBound ![3, 3, 4, 6] 2131
 
-theorem surveyFourColorTwoTrianglesFourSixBound_proved :
+theorem surveyFourColorTwoTriangles4_6Bound_proved :
     SurveyFourColorTwoTrianglesFourSixBound :=
   ramsey_two_triangles_four_clique_six_clique_survey
 
@@ -83,7 +83,7 @@ theorem surveyFourColorTriangleTwoFoursFiveBound_proved :
 def FrontierThreeColorFourFiveFiveBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![4, 5, 5] 1201
 
-theorem frontierThreeColorFourFiveFiveBound_proved :
+theorem frontierThreeColor4_5_5Bound_proved :
     FrontierThreeColorFourFiveFiveBound :=
   ramsey_four_clique_two_five_cliques_frontier
 
@@ -92,7 +92,7 @@ theorem frontierThreeColorFourFiveFiveBound_proved :
 def FrontierThreeColorThreeSixSixBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![3, 6, 6] 1330
 
-theorem frontierThreeColorThreeSixSixBound_proved :
+theorem frontierThreeColor3_6_6Bound_proved :
     FrontierThreeColorThreeSixSixBound :=
   ramsey_triangle_two_six_cliques_frontier
 
@@ -110,7 +110,7 @@ theorem frontierFourColorTriangleTwoFoursFiveBound_proved :
 def FrontierFourColorTwoTrianglesFourSixBound : Prop :=
   FrontierRamseyHypotheses → RamseyUpperBound ![3, 3, 4, 6] 2037
 
-theorem frontierFourColorTwoTrianglesFourSixBound_proved :
+theorem frontierFourColorTwoTriangles4_6Bound_proved :
     FrontierFourColorTwoTrianglesFourSixBound :=
   ramsey_two_triangles_four_clique_six_clique_frontier
 
@@ -121,7 +121,7 @@ def FiveColorThreeTrianglesTwoFoursBound : Prop :=
     RamseyUpperBound ![3, 3, 3, 4, 4] 3047
 
 theorem fiveColorThreeTrianglesTwoFoursBound_proved : FiveColorThreeTrianglesTwoFoursBound :=
-  ramsey_three_triangles_two_four_cliques_of_thirty_sixty
+  ramsey_three_triangles_two_four_cliques_of_30_60
 
 /-! ## Open thresholds -/
 

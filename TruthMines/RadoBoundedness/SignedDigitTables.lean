@@ -100,7 +100,7 @@ theorem digitRules_of_small_prime {p : ℕ} (hp : p=11 ∨ p=13 ∨ p=17 ∨ p=1
 
 /-- Eleven colours suffice for every singleton exponent at these four primes
 whenever three times the pair-sum valuation is at most twice that exponent. -/
-theorem minColours_le_eleven_of_singleton_two_thirds {p : ℕ} (hp : p=11 ∨ p=13 ∨ p=17 ∨ p=19)
+theorem minColours_le_11_of_singleton_two_thirds {p : ℕ} (hp : p=11 ∨ p=13 ∨ p=17 ∨ p=19)
     {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0) (hab : a+b ≠ 0)
     (hva : vp p a = 0) (hvb : vp p b = 0) (hvc : 0 < vp p c)
     (hscale : 3 * vp p (a+b) ≤ 2 * vp p c) : minColours ![a,b,c] ≤ 11 := by

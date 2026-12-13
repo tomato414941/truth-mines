@@ -75,7 +75,7 @@ theorem chebyshev_disk_radius_le_inv_sqrt_three {K : Set E} (hK : Admissible K)
     rho ≤ 1 / Real.sqrt 3 :=
   hcheb.2 0 0 _ (admissible_zero_enclosing_disk hK)
 
-theorem chebyshev_disk_radius_sq_le_one_third {K : Set E} (hK : Admissible K)
+theorem chebyshev_disk_radius_sq_le_1_over_3 {K : Set E} (hK : Admissible K)
     {c2 c3 rho : ℝ} (hcheb : IsPlane2ChebyshevDisk K c2 c3 rho) :
     rho ^ 2 ≤ 1 / 3 := by
   have htop := chebyshev_disk_radius_le_inv_sqrt_three hK hcheb
@@ -550,7 +550,7 @@ theorem chebyshev_disk_nonempty_acute_three_witnesses {K : Set E} (hK : Admissib
   have hrho_pos : 0 < rho := by linarith
   have hrho_ne : rho ≠ 0 := ne_of_gt hrho_pos
   have hrho2_gt : 1 / 4 < rho ^ 2 := by nlinarith
-  have hrho2_le : rho ^ 2 ≤ 1 / 3 := chebyshev_disk_radius_sq_le_one_third hK hcheb
+  have hrho2_le : rho ^ 2 ≤ 1 / 3 := chebyshev_disk_radius_sq_le_1_over_3 hK hcheb
   set cStar : ℝ := 1 / (2 * rho ^ 2) - 1
   have hc_lo : 1 / 2 ≤ cStar := by
     dsimp [cStar]

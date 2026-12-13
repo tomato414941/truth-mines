@@ -126,7 +126,7 @@ theorem avoidsThree_of_dyadic_coset {m : ℕ} (hm : 0 < m) {a b c : ℤ}
   · tauto
 
 /-- The common-coset criterion modulo (32) uses ten colours. -/
-theorem minColours_le_ten_of_dyadic_coset (a : Fin 3 → ℤ) (A : Fin 3 → (ZMod 32)ˣ)
+theorem minColours_le_10_of_dyadic_coset (a : Fin 3 → ℤ) (A : Fin 3 → (ZMod 32)ˣ)
     (ha : ∀ i, (A i : ZMod 32) = a i) (R : Subgroup (ZMod 32)ˣ)
     (hn : (-1 : (ZMod 32)ˣ) ∉ R) (hB : A 1 / A 0 ∈ R) (hC : A 2 / A 0 ∈ R) :
     minColours a ≤ 10 :=
@@ -136,7 +136,7 @@ theorem minColours_le_ten_of_dyadic_coset (a : Fin 3 → ℤ) (A : Fin 3 → (ZM
 
 /-- Two equal odd residues and a third odd residue distinct from their negative
 modulo 32 give an avoiding colouring with ten colours. -/
-theorem minColours_le_ten_of_dyadic_equal (a : Fin 3 → ℤ)
+theorem minColours_le_10_of_dyadic_equal (a : Fin 3 → ℤ)
     (ha : IsUnit (a 0 : ZMod 32)) (hc : IsUnit (a 2 : ZMod 32))
     (hab : (a 0 : ZMod 32) = a 1) (hac : (a 2 : ZMod 32) ≠ -a 0) :
     minColours a ≤ 10 := by

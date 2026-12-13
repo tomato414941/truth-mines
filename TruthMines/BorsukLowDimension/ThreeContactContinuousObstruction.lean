@@ -20,7 +20,7 @@ and the cylindrical, shifted-Jung, Chebyshev–Jung staircase, polar acute cap, 
    `DoubleTriangleSectors.contact false i`.
 2. `antipodal_same_cell_chords_ne`: for any `Admissible K`, no unordered unit chord `{p, q}`
    in `K` can witness failure of `FrameSplits` in the same cell `j` at `(k, θ)` and `(k, θ + π)`.
-3. `admissible_connected_cell_arc_lt_eight_arctan_inv_three` and
+3. `admissible_connected_cell_arc_lt_8_arctan_inv_3` and
    `not_admissible_two_chords_cover_circle_by_connected_arcs`: every connected single-cell
    blocked interval on `Admissible K` has length `< 8 arctan(1/3) < 5π/6`, so no two unit
    chords in `K` can block all angles of `[θ₀, θ₀ + 2π]` via connected single-cell arcs.
@@ -51,7 +51,7 @@ open PolarCapAdaptiveSplit (unconditional_chebyshev_7_50_five_cover
 open ThreeContactAdaptiveFrames (cell Admissible FrameSplits not_frameSplits_iff_exists_unit_chord)
 open ThreeContactCellBounds (admissible_subset_inEquilateralHull)
 open ThreeContactAngularSpan (no_unit_chord_blocks_antipodal_cell second_plane_cell_cos_sub_gt)
-open ThreeContactConnectedArc (connected_cell_arc_lt_eight_arctan_inv_three
+open ThreeContactConnectedArc (connected_cell_arc_lt_8_arctan_inv_3
   not_two_chords_cover_circle_by_connected_arcs)
 open ThreeContactSimultaneousExclusion (three_contact_chord_eq_second_plane_diagonal)
 
@@ -99,14 +99,14 @@ theorem antipodal_same_cell_chords_ne {K : Set E} (hK : Admissible K)
 /-- Every connected single-cell interval `Set.Icc θ₁ θ₂` blocked by a unit chord `(p, q)` of an
 admissible body `K` (`Admissible K`) has length strictly less than `8 * Real.arctan (1 / 3)`
 (`≈ 147.48° < 5π/6`). -/
-theorem admissible_connected_cell_arc_lt_eight_arctan_inv_three {K : Set E} (hK : Admissible K)
+theorem admissible_connected_cell_arc_lt_8_arctan_inv_3 {K : Set E} (hK : Admissible K)
     (k : Fin 3) (j : Fin 5) {θ₁ θ₂ : ℝ} {p q : E}
     (hp : p ∈ K) (hq : q ∈ K)
     (harc : ∀ θ ∈ Icc θ₁ θ₂, p ∈ cell k θ j ∧ q ∈ cell k θ j)
     (hd : dist p q = 1) :
     θ₂ - θ₁ < 8 * Real.arctan (1 / 3) := by
   have hhull := admissible_subset_inEquilateralHull hK
-  exact connected_cell_arc_lt_eight_arctan_inv_three k j (hhull p hp) (hhull q hq) harc hd
+  exact connected_cell_arc_lt_8_arctan_inv_3 k j (hhull p hp) (hhull q hq) harc hd
 
 /-- No two unit chords `(p₁, q₁), (p₂, q₂)` of an admissible body `K` (`Admissible K`) can cover
 `Set.Icc θ₀ (θ₀ + 2π)` via two connected single-cell arcs `Set.Icc a₁ a₂` and `Set.Icc b₁ b₂`. -/

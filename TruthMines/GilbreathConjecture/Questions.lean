@@ -18,7 +18,7 @@ conjectures in `TruthMines.GilbreathConjecture` (without tagging classical prior
    2026, §1.2, Remark 1.5, Remark 4.5), collapsing their breakdown upper bound from `2^{n+1}` down
    to `(1/2 + o(1)) n` (`⌊n/2⌋ + 2⌊√n⌋ + 3`) across the entire maximal non-degenerate `2`-separated
    anti-concentration range `ε ∈ (0, 1/2)`.
-2. **`CroftBoundedGapSixEightPhaseTransition`** (*settled*): establishes the exact constant-gap
+2. **`CroftBoundedGap6And8PhaseTransition`** (*settled*): establishes the exact constant-gap
    phase transition `G = 6` vs. `G = 8` for Hallard Croft's bounded-gap Gilbreath problem (Gardner
    1980; Eppstein 2011) on strictly increasing odd continuations of `(2, 3, 5, 7, 11, ...)`:
    every gap-`≤ 6` continuation satisfies `gilbreathEntry p r 0 = 1` for all `r ≥ 1`, whereas a
@@ -58,18 +58,18 @@ and for every `ε ∈ (0, 1/2)` there exists an explicit product probability mea
   "Chase Hunter Tao" "Remark 4.5" "linear threshold"]
 def ChaseHunterTaoLinearThresholdSharpness : Prop :=
   (∀ (ν : Measure ℕ), IsProbabilityMeasure ν → ∀ ε : ℝ,
-    (∀ A : Set ℕ, IsTwoSeparated A → (ν A).toReal ≤ 1 - ε) → ε ≤ 1 / 2) ∧
+    (∀ A : Set ℕ, Is2Separated A → (ν A).toReal ≤ 1 - ε) → ε ≤ 1 / 2) ∧
   (∀ ε : ℝ, 0 < ε → ε < 1 / 2 →
     ∃ (μ : Measure (ℕ → Fin 3)) (X : ℕ → (ℕ → Fin 3) → ℕ),
       IsProbabilityMeasure μ ∧
       ProbabilityTheory.iIndepFun X μ ∧
       (∀ (i : ℕ) (ω : ℕ → Fin 3), X i ω ≤ (i + 1) / 2 + 2 * Nat.sqrt (i + 1) + 3) ∧
-      (∀ (i : ℕ) (A : Set ℕ), IsTwoSeparated A → (μ {ω | X i ω ∈ A}).toReal ≤ 1 - ε) ∧
+      (∀ (i : ℕ) (A : Set ℕ), Is2Separated A → (μ {ω | X i ω ∈ A}).toReal ≤ 1 - ε) ∧
       μ {ω | ∀ N : ℕ, ∃ n ≥ N, 3 ≤ gilbreathEntry (fun k => X k ω) n 0} = 1)
 
 theorem chaseHunterTaoLinearThresholdSharpness_proved :
     ChaseHunterTaoLinearThresholdSharpness := by
-  refine ⟨fun ν hν ε hsep => @two_separated_eps_le_half ν hν ε hsep, ?_⟩
+  refine ⟨fun ν hν ε hsep => @eps_of_2_separated_le_half ν hν ε hsep, ?_⟩
   intro ε hε_pos hε_lt
   refine ⟨gilbreathLinearMeasure hε_pos hε_lt, fun i ω => spikeValMap i (ω i), ?_⟩
   exact chase_hunter_tao_linear_threshold_sharpness hε_pos hε_lt
@@ -86,7 +86,7 @@ theorem chaseHunterTaoLinearThresholdSharpness_proved :
    `gilbreathEntry p (4 * m + 7) 0 = 3 ≠ 1` for every `m : ℕ`. -/
 @[open_question, search_keys "Gilbreath's conjecture" "Hallard Croft"
   "Anti-Gilbreath sequences" "bounded gaps" "2607.08712"]
-def CroftBoundedGapSixEightPhaseTransition : Prop :=
+def CroftBoundedGap6And8PhaseTransition : Prop :=
   (∀ (p : ℕ → ℕ), p 0 = 2 → p 1 = 3 → p 2 = 5 →
     (∀ k : ℕ, p (k + 2) = p (k + 1) + 2 ∨ p (k + 2) = p (k + 1) + 4 ∨ p (k + 2) = p (k + 1) + 6) →
     (∃ k₀ : ℕ, p (k₀ + 2) = p (k₀ + 1) + 4 ∧ ∀ j < k₀, p (j + 2) ≤ p (j + 1) + 4) →
@@ -103,27 +103,27 @@ def CroftBoundedGapSixEightPhaseTransition : Prop :=
     (∀ k ≥ 5, p (k + 1) - p k = 2) ∧
     (∀ m : ℕ, gilbreathEntry p (4 * m + 7) 0 = 3))
 
-theorem croftBoundedGapSixEightPhaseTransition_proved :
-    CroftBoundedGapSixEightPhaseTransition := by
-  refine ⟨fun _ hp0 hp1 hp2 hodd hfour =>
-      croft_gap_six_absorbing_wall hp0 hp1 hp2 hodd hfour,
+theorem croftBoundedGap6And8PhaseTransition_proved :
+    CroftBoundedGap6And8PhaseTransition := by
+  refine ⟨fun _ hp0 hp1 hp2 hodd hGap4 =>
+      croft_gap_6_absorbing_wall hp0 hp1 hp2 hodd hGap4,
     fun _ hp0 hp1 hp2 hp3 hp4 hodd =>
-      croft_gap_six_from_first_five_primes hp0 hp1 hp2 hp3 hp4 hodd,
-    ⟨croftGapEightSeq,
-      croftGapEightSeq_strictMono_and_gaps.1,
+      croft_gap_6_from_first_5_primes hp0 hp1 hp2 hp3 hp4 hodd,
+    ⟨croftGap8Seq,
+      croftGap8Seq_strictMono_and_gaps.1,
       rfl, rfl, rfl, rfl, rfl,
       ?_,
-      croftGapEightSeq_strictMono_and_gaps.2.1,
-      croftGapEightSeq_strictMono_and_gaps.2.2.1,
-      croftGapEightSeq_strictMono_and_gaps.2.2.2,
-      croft_gap_eight_eventual_two_counterexample.1⟩⟩
+      croftGap8Seq_strictMono_and_gaps.2.1,
+      croftGap8Seq_strictMono_and_gaps.2.2.1,
+      croftGap8Seq_strictMono_and_gaps.2.2.2,
+      croft_gap_8_eventual_2_counterexample.1⟩⟩
   intro k hk
   interval_cases k
-  · exact croftGapEightSeq_first_five_primes.2.1
-  · exact croftGapEightSeq_first_five_primes.2.2.2.1
-  · exact croftGapEightSeq_first_five_primes.2.2.2.2.2.1
-  · exact croftGapEightSeq_first_five_primes.2.2.2.2.2.2.2.1
-  · exact croftGapEightSeq_first_five_primes.2.2.2.2.2.2.2.2.2
+  · exact croftGap8Seq_first_5_primes.2.1
+  · exact croftGap8Seq_first_5_primes.2.2.2.1
+  · exact croftGap8Seq_first_5_primes.2.2.2.2.2.1
+  · exact croftGap8Seq_first_5_primes.2.2.2.2.2.2.2.1
+  · exact croftGap8Seq_first_5_primes.2.2.2.2.2.2.2.2.2
 
 /-- **Sharpening of Chase–Hunter–Tao's Spatial-Tower Entropy and Failure Bound**
 (strictly improving Lemma 4.4 and Proposition 4.1 of `arXiv:2607.08712v1`; putting `m = k - 1`,
@@ -151,7 +151,7 @@ def ImprovedGilbreathTowerEntropyAndFailureBound : Prop :=
       (∀ i, ∑ x : Fin (D + 1), p i x = 1) →
       ∀ (ρ : Fin n → ℝ),
         (∀ i, 0 ≤ ρ i) → (∀ i, ρ i ≤ 1) →
-        (∀ (i : Fin n) (A : Set ℕ), IsTwoSeparated A →
+        (∀ (i : Fin n) (A : Set ℕ), Is2Separated A →
           (∑ x : Fin (D + 1), if x.1 ∈ A then p i x else 0) ≤ ρ i) →
         (prodEventProb p (fun a => 2 ≤ gilbreathEntry (extendBoundedAssign a) (n - 1) 0)) ^ (2 : ℕ) ≤
           (improvedTowerPrefactor n D : ℝ) ^ (2 : ℕ) * ∏ i : Fin n, ρ i)
@@ -159,7 +159,7 @@ def ImprovedGilbreathTowerEntropyAndFailureBound : Prop :=
 theorem improvedGilbreathTowerEntropyAndFailureBound_proved :
     ImprovedGilbreathTowerEntropyAndFailureBound :=
   ⟨fun {n k} hk2 hkn =>
-    ⟨spatialTowers_card_le_choose_two_mul (by omega) (by omega),
+    ⟨spatialTowers_card_le_choose_2_mul (by omega) (by omega),
      (spatialTowers_card_lt_chase_hunter_tao hk2 hkn).1,
      (spatialTowers_card_lt_chase_hunter_tao hk2 hkn).2⟩,
    fun hn2 hD3 => improvedTowerPrefactor_lt_chaseHunterTao hn2 hD3,

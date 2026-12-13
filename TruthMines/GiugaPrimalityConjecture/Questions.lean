@@ -1,14 +1,11 @@
 import TruthMines.Frontier
+import TruthMines.GiugaPrimalityConjecture.ReciprocalSumAndWitnesses
 import TruthMines.GiugaPrimalityConjecture.AdamsAndSvininClasses
 
 /-!
-# Named Questions and Frontier for Giuga's Primality Conjecture and Svinin's Bernoulli Classes
+# Giuga's Primality Conjecture and Svinin's Bernoulli Classes
 
-This module registers for `#frontier` our settled results, unconditional resolution of Svinin's
-October 2026 conjecture (`arXiv:2607.18607v2`, §§3–4), lower bounds, and method barriers on
-**Giuga's Primality Conjecture** (G. Giuga, 1950):
-
-* `SvininBernoulliClassTenConjectureAndObstruction` (**settled — resolves Svinin's October 2026
+* `SvininBernoulliClass10ConjectureAndObstruction` (**settled — resolves Svinin's October 2026
   conjecture**): establishes Adams's Theorem (1878) on Bernoulli numerators, Svinin's unified
   Giuga–Bernoulli integrality theorem (`(svininChi n).den = 1 ↔ n.Prime ∨ IsGiugaCounterexample n`
   for all odd `n ≥ 3`), our new Adams–von Staudt–Clausen closure obstruction for `SvininPrimeClass μ`,
@@ -23,13 +20,6 @@ October 2026 conjecture (`arXiv:2607.18607v2`, §§3–4), lower bounds, and met
 * `GiugaWeakAndCarmichaelWitnessSeparation` (**settled**): `30, 858, 1722` are weak Giuga
   numbers failing the Carmichael condition, whereas `561, 1105, 1729` are Carmichael numbers
   failing the weak Giuga condition.
-* `GiugaTwentySevenPrimeLowerBound` (**settled**): every Giuga counterexample has at least `27`
-  distinct odd prime factors (`27 ≤ n.primeFactors.card`).
-* `GiugaReciprocalBarrierAndParityLaw` (**settled**): the `27`-prime set
-  `{5, 7, ..., 109}` of the first `27` primes `≥ 5` exceeds reciprocal sum `1` (sharp ceiling
-  of the relaxed two-branch estimate where the `3 ∉ S` branch retains no pairwise normality
-  exclusions among primes `≥ 5`), two-prime Giuga completions reduce to divisors of
-  `P^2 - u`, and any odd Giuga product satisfies `(S.card : ZMod 4) - (v : ZMod 4) = 1`.
 * `GiugaSumPrimalityConjecture` (**open**): every integer `n ≥ 2` satisfying
   `1 + ∑_{i=1}^{n-1} i^{n-1} ≡ 0 (mod n)` is prime.
 -/
@@ -49,7 +39,7 @@ Adams's Theorem (1878), and Infinite Empty-Class Obstruction**:
    every prime `q ≥ 5` with `q % 12 ≠ 11`, and `SvininPrimeClass μ = ∅` for every odd `μ` and all
    nine excluded even values `μ ∈ {10, 14, 26, 28, 30, 34, 38, 44, 50}` up to `50`. -/
 @[open_question, search_keys "arXiv:2607.18607" "Svinin Bernoulli Giuga" "P_10 empty Bernoulli" "Adams theorem Bernoulli"]
-def SvininBernoulliClassTenConjectureAndObstruction : Prop :=
+def SvininBernoulliClass10ConjectureAndObstruction : Prop :=
   (∀ q k : ℕ, q.Prime → 1 ≤ k → ¬ ((q - 1) ∣ 2 * k) →
     ¬ q ∣ (bernoulli (2 * k) / (2 * k : ℚ)).den ∧
     ∀ e : ℕ, q ^ e ∣ 2 * k → q ^ e ∣ (bernoulli (2 * k)).num.natAbs) ∧
@@ -62,15 +52,15 @@ def SvininBernoulliClassTenConjectureAndObstruction : Prop :=
     SvininPrimeClass 28 = ∅ ∧ SvininPrimeClass 30 = ∅ ∧ SvininPrimeClass 34 = ∅ ∧
     SvininPrimeClass 38 = ∅ ∧ SvininPrimeClass 44 = ∅ ∧ SvininPrimeClass 50 = ∅)
 
-/-- Proof of `SvininBernoulliClassTenConjectureAndObstruction`. -/
-theorem svininBernoulliClassTenConjectureAndObstruction_proved :
-    SvininBernoulliClassTenConjectureAndObstruction :=
+/-- Proof of `SvininBernoulliClass10ConjectureAndObstruction`. -/
+theorem svininBernoulliClass10ConjectureAndObstruction_proved :
+    SvininBernoulliClass10ConjectureAndObstruction :=
   ⟨fun _ _ hq hk hnot => ⟨(adams_bernoulli_theorem hq hk hnot).2.1,
      fun e hdvd => ((adams_bernoulli_theorem hq hk hnot).2.2 e hdvd).2⟩,
    fun _ hn3 hodd => svininChi_int_iff_prime_or_giugaCounterexample hn3 hodd,
-   svininPrimeClass_ten_empty,
-   fun _ hq hq5 hmod => svininPrimeClass_two_mul_prime_empty hq hq5 hmod,
-   svininPrimeClass_empty_even_le_fifty⟩
+   svininPrimeClass_10_empty,
+   fun _ hq hq5 hmod => svininPrimeClass_2_mul_prime_empty hq hq5 hmod,
+   svininPrimeClass_empty_even_le_50⟩
 
 /-- **Giuga's 1950 Characterization, Oddness, and Normality**: every prime satisfies `IsGiugaSum`,
 a composite `n ≥ 2` satisfies `IsGiugaSum n` iff `IsWeakGiuga n ∧ IsCarmichael n`, and every
@@ -107,40 +97,6 @@ def GiugaWeakAndCarmichaelWitnessSeparation : Prop :=
 theorem giugaWeakAndCarmichaelWitnessSeparation_proved :
     GiugaWeakAndCarmichaelWitnessSeparation :=
   ⟨weakGiuga_witnesses, carmichael_witnesses⟩
-
-/-- **Unconditional 27-Prime Lower Bound**: every Giuga counterexample `n` has at least `27`
-distinct odd prime factors (`27 ≤ n.primeFactors.card`). -/
-@[open_question, search_keys "Giuga conjecture 27 prime factors" "Borwein Maitland Skerritt Giuga"]
-def GiugaTwentySevenPrimeLowerBound : Prop :=
-  ∀ n : ℕ, IsGiugaCounterexample n → 27 ≤ n.primeFactors.card
-
-/-- Proof of `GiugaTwentySevenPrimeLowerBound`. -/
-theorem giugaTwentySevenPrimeLowerBound_proved :
-    GiugaTwentySevenPrimeLowerBound :=
-  fun _ hn => isGiugaCounterexample_primeFactors_card_ge_27 hn
-
-/-- **Reciprocal-Sum Barrier at 27, Two-Prime Completion, and Mod-4 Parity Law**:
-the `27`-prime set `{5, 7, ..., 109}` exceeds reciprocal sum `1`, two-prime Giuga completions
-reduce to divisors of `P^2 - u`, and odd Giuga sequences satisfy `(S.card : ZMod 4) - v = 1`. -/
-@[open_question, search_keys "Giuga reciprocal sum barrier" "Giuga two-prime completion" "Giuga mod 4 parity"]
-def GiugaReciprocalBarrierAndParityLaw : Prop :=
-  (barrierTwentySevenPrimes.card = 27 ∧
-    (∀ p ∈ barrierTwentySevenPrimes, p.Prime ∧ 5 ≤ p) ∧
-    (∏ p ∈ barrierTwentySevenPrimes, p) <
-      ∑ p ∈ barrierTwentySevenPrimes, ∏ q ∈ barrierTwentySevenPrimes.erase p, q) ∧
-  (∀ u P x y : ℤ, u ≠ 0 →
-    (u * x * y = P * (x + y) - 1 ↔ (u * x - P) * (u * y - P) = P ^ 2 - u)) ∧
-  (∀ (S : Finset ℕ) (v : ℕ),
-    (∀ q ∈ S, q % 2 = 1) →
-    ∑ q ∈ S, (∏ r ∈ S, r) / q = v * (∏ r ∈ S, r) + 1 →
-    (S.card : ZMod 4) - (v : ZMod 4) = 1)
-
-/-- Proof of `GiugaReciprocalBarrierAndParityLaw`. -/
-theorem giugaReciprocalBarrierAndParityLaw_proved :
-    GiugaReciprocalBarrierAndParityLaw :=
-  ⟨reciprocal_normality_two_branch_barrier_at_27,
-   two_prime_giuga_completion_iff,
-   fun _ _ hodd hsum => odd_giuga_mod_four_parity_law hodd hsum⟩
 
 /-! ## Open question -/
 

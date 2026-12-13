@@ -44,7 +44,7 @@ private theorem check_sums {A : Finset ℕ} {w g : ℕ} (hw : ∀ a ∈ A, a < w
       omega
 
 set_option maxHeartbeats 800000 in
-theorem template_twelve :
+theorem template_12 :
     ∃ A : Finset ℕ, A.card = 26 ∧ (∀ x ∈ A, x < 46) ∧ (∀ s, reps A A s ≤ 12) ∧
       (size 12)^2 * 46 < A.card^2 * width 12 := by
   let A : Finset ℕ := {0,1,2,4,5,14,15,16,17,18,21,26,30,32,33,34,35,36,37,38,39,40,41,43,44,45}
@@ -52,7 +52,7 @@ theorem template_twelve :
   exact ⟨A, by decide +kernel, hw, check_sums hw (by decide +kernel), by decide +kernel⟩
 
 set_option maxHeartbeats 800000 in
-theorem template_fourteen :
+theorem template_14 :
     ∃ A : Finset ℕ, A.card = 29 ∧ (∀ x ∈ A, x < 49) ∧ (∀ s, reps A A s ≤ 14) ∧
       (size 14)^2 * 49 < A.card^2 * width 14 := by
   let A : Finset ℕ := {0,1,2,5,7,9,10,11,12,13,15,16,18,19,20,21,22,24,25,27,
@@ -61,7 +61,7 @@ theorem template_fourteen :
   exact ⟨A, by decide +kernel, hw, check_sums hw (by decide +kernel), by decide +kernel⟩
 
 set_option maxHeartbeats 800000 in
-theorem template_sixteen :
+theorem template_16 :
     ∃ A : Finset ℕ, A.card = 32 ∧ (∀ x ∈ A, x < 52) ∧ (∀ s, reps A A s ≤ 16) ∧
       (size 16)^2 * 52 < A.card^2 * width 16 := by
   let A : Finset ℕ := {0,1,2,4,6,7,9,10,11,13,14,16,17,18,19,20,21,22,23,24,25,
@@ -74,11 +74,11 @@ theorem even_template {g : ℕ} (hg : 12 ≤ g) (he : g % 2 = 0) :
     ∃ w : ℕ, 0 < w ∧ ∃ A : Finset ℕ, (∀ a ∈ A, a < w) ∧ (∀ s, reps A A s ≤ g) ∧
       169 * g * w ≤ 138 * A.card^2 := by
   rcases (show g = 12 ∨ g = 14 ∨ g = 16 ∨ 18 ≤ g by omega) with rfl | rfl | rfl | h
-  · obtain ⟨A,ha,hw,hr,_⟩ := template_twelve
+  · obtain ⟨A,ha,hw,hr,_⟩ := template_12
     exact ⟨46, by decide, A, hw, hr, by rw [ha]; decide⟩
-  · obtain ⟨A,ha,hw,hr,_⟩ := template_fourteen
+  · obtain ⟨A,ha,hw,hr,_⟩ := template_14
     exact ⟨49, by decide, A, hw, hr, by rw [ha]; decide⟩
-  · obtain ⟨A,ha,hw,hr,_⟩ := template_sixteen
+  · obtain ⟨A,ha,hw,hr,_⟩ := template_16
     exact ⟨52, by decide, A, hw, hr, by rw [ha]; decide⟩
   · obtain ⟨A,ha,hw,hr⟩ := template g (by omega)
     have hpos : 0 < width g := by unfold width; split_ifs <;> omega

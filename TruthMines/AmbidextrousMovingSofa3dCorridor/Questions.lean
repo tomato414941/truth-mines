@@ -1,5 +1,5 @@
 import TruthMines.Frontier
-import TruthMines.AmbidextrousMovingSofa3dCorridor.TwoAngleUpperBound
+import TruthMines.AmbidextrousMovingSofa3dCorridor.UpperBound2Angles
 
 /-!
 # Named Questions and Frontier for the 3D Snaky-Corridor Moving Sofa Problem
@@ -50,7 +50,7 @@ def LongSnakyCorridorUpperBoundFourteenFifths : Prop :=
 theorem longSnakyCorridorUpperBoundFourteenFifths_proved :
     LongSnakyCorridorUpperBoundFourteenFifths :=
   fun _ hM _ _ _ hB hC hRc htc hSO3 h0 h1 hc =>
-    corridorKM_volume_le_fourteen_fifths hM hB hC hRc htc hSO3 h0 h1 hc
+    corridorKM_volume_le_14_div_5 hM hB hC hRc htc hSO3 h0 h1 hc
 
 /-- **Strict Improvement Below `2√2` for Long 3D Snaky Corridors (`M > 2 + √2`)**:
 Does there exist an explicit constant `c < 2√2` bounding the volume of every bounded connected body
@@ -61,7 +61,7 @@ def LongSnakyCorridorBeatsTwoSqrtTwo : Prop :=
 
 theorem longSnakyCorridorBeatsTwoSqrtTwo_proved :
     LongSnakyCorridorBeatsTwoSqrtTwo :=
-  ⟨14 / 5, fourteen_fifths_lt_two_mul_sqrt_two, longSnakyCorridorUpperBoundFourteenFifths_proved⟩
+  ⟨14 / 5, bound_14_div_5_lt_2_mul_sqrt_2, longSnakyCorridorUpperBoundFourteenFifths_proved⟩
 
 /-- **`557 / 200` (`2.785`) Upper Bound for Problem 6.64 (`CorridorK4`, `M = 4`)**:
 Every bounded connected body transiting `CorridorK4` by continuous `SO(3)` rigid motions from

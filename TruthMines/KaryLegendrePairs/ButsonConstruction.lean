@@ -23,7 +23,7 @@ normalization of `(A, B)`:
   - `exists_scale_borderEven_of_roots`
   - `exists_scale_borderEven_of_zero_one_add_I`
   - `not_borderOdd_of_zero_left`
-  - `not_borderEven_of_zero_left_of_not_dvd_four`
+  - `not_borderEven_of_zero_left_of_not_dvd_4`
   - `borderEven_of_zero_left_iff`
 -/
 
@@ -245,7 +245,7 @@ private lemma borderMatrix_mul_conjTranspose {k ℓ : ℕ} [NeZero ℓ] (hk : 0 
   have hzw :
       borderOddZ (seqSum A) (seqSum B) * star (borderOddZ (seqSum A) (seqSum B)) +
         borderOddW ζ (seqSum A) (seqSum B) * star (borderOddW ζ (seqSum A) (seqSum B)) = 2 := by
-    rw [borderOdd_normSq ζ _ _ hζ, hLP.sum_normSq_eq_two hk]
+    rw [borderOdd_normSq ζ _ _ hζ, hLP.sum_normSq_eq_2 hk]
   ext r c
   rcases r with (false | true) | (u | u) <;> rcases c with (false | true) | (v | v)
   · -- (rowFirst, rowFirst)
@@ -403,7 +403,7 @@ theorem exists_butsonHadamard_even_of_border {k ℓ : ℕ} [NeZero ℓ] (hk : 0 
 
 /-! ## Algebraic characterization of border conditions under normalization -/
 
-private lemma exists_scale_to_pm_one_of_pow_two_mul {k : ℕ} (hk : 0 < k) (hodd : Odd k)
+private lemma exists_scale_to_pm_one_of_pow_2_mul {k : ℕ} (hk : 0 < k) (hodd : Odd k)
     {a : ℂ} (ha : a ^ (2 * k) = 1) :
     ∃ u : ℂ, u ^ k = 1 ∧ (u * a = 1 ∨ u * a = -1) := by
   have hsq : (a ^ k) ^ 2 = 1 := by
@@ -430,8 +430,8 @@ theorem exists_scale_borderOdd_of_roots {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k) 
       borderOddZ (seqSum (fun j => u * A j)) (seqSum (fun j => v * B j)) ^ (2 * k) = 1 ∧
       borderOddW (primRoot (2 * k))
         (seqSum (fun j => u * A j)) (seqSum (fun j => v * B j)) ^ (2 * k) = 1 := by
-  rcases exists_scale_to_pm_one_of_pow_two_mul hk hodd hα with ⟨u, hu, huα⟩
-  rcases exists_scale_to_pm_one_of_pow_two_mul hk hodd hβ with ⟨v, hv, hvβ⟩
+  rcases exists_scale_to_pm_one_of_pow_2_mul hk hodd hα with ⟨u, hu, huα⟩
+  rcases exists_scale_to_pm_one_of_pow_2_mul hk hodd hβ with ⟨v, hv, hvβ⟩
   refine ⟨u, v, hu, hv, ?_, ?_⟩
   · rw [seqSum_scale, seqSum_scale]
     have hstarα : star (u * seqSum A) = u * seqSum A := by
@@ -494,7 +494,7 @@ theorem exists_scale_borderEven_of_roots {k ℓ : ℕ} [NeZero ℓ] (hk : 0 < k)
     rw [hval]
     exact heven.neg_one_pow
 
-private lemma pow_eq_one_of_pow_four_eq_one {k : ℕ} (h4 : 4 ∣ k) {c : ℂ} (hc : c ^ 4 = 1) :
+private lemma pow_eq_one_of_pow_4_eq_one {k : ℕ} (h4 : 4 ∣ k) {c : ℂ} (hc : c ^ 4 = 1) :
     c ^ k = 1 := by
   rcases h4 with ⟨m, rfl⟩
   rw [pow_mul, hc, one_pow]
@@ -538,10 +538,10 @@ theorem exists_scale_borderEven_of_zero_one_add_I {k ℓ : ℕ} [NeZero ℓ] (hk
   refine ⟨1, star w, one_pow k, star_pow_eq_one hw, ?_, ?_⟩
   · rw [seqSum_scale, seqSum_scale, hα, mul_zero, hscaled, borderEvenX_zero_left]
     simp only [Complex.add_re, Complex.one_re, Complex.I_re, add_zero, Complex.ofReal_one]
-    exact pow_eq_one_of_pow_four_eq_one h4 (by norm_num)
+    exact pow_eq_one_of_pow_4_eq_one h4 (by norm_num)
   · rw [seqSum_scale, seqSum_scale, hα, mul_zero, hscaled, borderEvenY_zero_left]
     simp only [Complex.add_im, Complex.one_im, Complex.I_im, zero_add, Complex.ofReal_one, mul_one]
-    exact pow_eq_one_of_pow_four_eq_one h4 (by simp [pow_succ])
+    exact pow_eq_one_of_pow_4_eq_one h4 (by simp [pow_succ])
 
 /-- For odd `k > 0` and any `β : ℂ`, when `α = 0`, the odd border coordinates of Theorem 5 (I) can
 never both be `(2k)`-th roots of unity. -/
@@ -569,37 +569,37 @@ theorem not_borderOdd_of_zero_left {k : ℕ} (hk : 0 < k) (hodd : Odd k) (β : �
       _ = 1 := hprodPow
   norm_num at hnegOne
 
-private lemma dvd_four_of_pm_I_pow_eq_one {k : ℕ} {c : ℂ}
+private lemma dvd_4_of_pm_I_pow_eq_one {k : ℕ} {c : ℂ}
     (hc : c = Complex.I ∨ c = -Complex.I) (hck : c ^ k = 1) : 4 ∣ k := by
-  have hcFourth : c ^ 4 = 1 := by
+  have hcPow4 : c ^ 4 = 1 := by
     rcases hc with rfl | rfl <;> simp [pow_succ]
   have hmod : c ^ (k % 4) = 1 := by
     have hdiv : 4 * (k / 4) + k % 4 = k := Nat.div_add_mod k 4
     calc
-      c ^ (k % 4) = (c ^ 4) ^ (k / 4) * c ^ (k % 4) := by rw [hcFourth, one_pow, one_mul]
+      c ^ (k % 4) = (c ^ 4) ^ (k / 4) * c ^ (k % 4) := by rw [hcPow4, one_pow, one_mul]
       _ = c ^ (4 * (k / 4) + k % 4) := by rw [← pow_mul, ← pow_add]
       _ = c ^ k := by rw [hdiv]
       _ = 1 := hck
   have hlt : k % 4 < 4 := Nat.mod_lt k (by norm_num)
   have hcases : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
-  rcases hcases with hremZero | hremOne | hremTwo | hremThree
+  rcases hcases with hremZero | hremOne | hrem2 | hrem3
   · exact Nat.dvd_of_mod_eq_zero hremZero
   · rw [hremOne, pow_one] at hmod
     have him := congrArg Complex.im hmod
     rcases hc with rfl | rfl <;> norm_num at him
-  · rw [hremTwo] at hmod
+  · rw [hrem2] at hmod
     rcases hc with rfl | rfl
     · simp [Complex.I_sq] at hmod
       norm_num at hmod
     · simp [sq, Complex.I_mul_I] at hmod
       norm_num at hmod
-  · rw [hremThree] at hmod
+  · rw [hrem3] at hmod
     have him := congrArg Complex.im hmod
     rcases hc with rfl | rfl <;> simp [pow_succ] at him
 
 /-- When `4 ∤ k`, for any `β : ℂ`, the even border coordinates of `(0, β)` in Theorem 5 (II) can
 never both be `k`-th roots of unity. -/
-theorem not_borderEven_of_zero_left_of_not_dvd_four {k : ℕ} (hk : 0 < k) (h4 : ¬ 4 ∣ k) (β : ℂ) :
+theorem not_borderEven_of_zero_left_of_not_dvd_4 {k : ℕ} (hk : 0 < k) (h4 : ¬ 4 ∣ k) (β : ℂ) :
     ¬ (borderEvenX 0 β ^ k = 1 ∧ borderEvenY 0 β ^ k = 1) := by
   rintro ⟨_, hy⟩
   rw [borderEvenY_zero_left] at hy
@@ -610,7 +610,7 @@ theorem not_borderEven_of_zero_left_of_not_dvd_four {k : ℕ} (hk : 0 < k) (h4 :
     rcases (abs_eq zero_le_one).mp habs with h | h
     · left; simp [h]
     · right; simp [h]
-  exact h4 (dvd_four_of_pm_I_pow_eq_one hpm hy)
+  exact h4 (dvd_4_of_pm_I_pow_eq_one hpm hy)
 
 /-- Exact characterization of the `α = 0` case when `4 ∣ k`: for any `β : ℂ`, there exists a `k`-th
 root of unity `v` making both even border coordinates of `(0, v * β)` into `k`-th roots of unity if
@@ -642,7 +642,7 @@ theorem borderEven_of_zero_left_iff {k : ℕ} (hk : 0 < k) (h4 : 4 ∣ k) (β : 
         apply Complex.ext <;> simp [hre, him]
     rcases hdecomp with ⟨c, hc4, hvc⟩
     refine ⟨star v * c, ?_, ?_⟩
-    · rw [mul_pow, star_pow_eq_one hv, pow_eq_one_of_pow_four_eq_one h4 hc4, one_mul]
+    · rw [mul_pow, star_pow_eq_one hv, pow_eq_one_of_pow_4_eq_one h4 hc4, one_mul]
     · calc
         β = (star v * v) * β := by rw [star_mul_eq_one_of_pow_eq_one hk hv, one_mul]
         _ = star v * (v * β) := by ring
@@ -656,9 +656,9 @@ theorem borderEven_of_zero_left_iff {k : ℕ} (hk : 0 < k) (h4 : 4 ∣ k) (β : 
     refine ⟨star w, star_pow_eq_one hw, ?_, ?_⟩
     · rw [hscaled, borderEvenX_zero_left]
       simp only [Complex.add_re, Complex.one_re, Complex.I_re, add_zero, Complex.ofReal_one]
-      exact pow_eq_one_of_pow_four_eq_one h4 (by norm_num)
+      exact pow_eq_one_of_pow_4_eq_one h4 (by norm_num)
     · rw [hscaled, borderEvenY_zero_left]
       simp only [Complex.add_im, Complex.one_im, Complex.I_im, zero_add, Complex.ofReal_one, mul_one]
-      exact pow_eq_one_of_pow_four_eq_one h4 (by simp [pow_succ])
+      exact pow_eq_one_of_pow_4_eq_one h4 (by simp [pow_succ])
 
 end TruthMines.KaryLegendrePairs

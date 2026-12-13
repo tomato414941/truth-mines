@@ -177,7 +177,7 @@ private theorem minimum_sq_bound {a b c : ℤ} {E : ℕ}
     (hd : (a.natAbs * b.natAbs * (-c).natAbs)^4 ∣
       ((a+b).natAbs * (a + -c).natAbs * (b + -c).natAbs)^3 * (a+b + -c).natAbs * E^4) :
     (min a c)^2 ≤ 48*(E:ℤ)^4 := by
-  have hcap := arch_weight_cap_sum_of_not_avoids_eleven ha (ha.trans_le hab) hc
+  have hcap := arch_weight_cap_sum_of_not_avoids_11 ha (ha.trans_le hab) hc
     (by have := hNR.h₁₃; omega) (by have := hNR.h₂₃; omega) hno
   have hbound := arch_product_bound (Int.cast_pos.mpr ha) (by exact_mod_cast hab)
     (Int.cast_pos.mpr hc) (by exact_mod_cast (show a ≠ c by have := hNR.h₁₃; omega))
@@ -211,7 +211,7 @@ theorem minimum_le_six_of_cubefree_singletons {a b c : ℤ}
     (hgcd : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hsmall : CubefreeSingletons a b (-c)) (hno : ¬ AvoidsThree a b (-c) 11) :
     min a c ≤ 6 := by
-  have hd := cubefree_singleton_dvd_of_not_avoids_eleven hNR (by simpa using hgcd) hsmall hno
+  have hd := cubefree_singleton_dvd_of_not_avoids_11 hNR (by simpa using hgcd) hsmall hno
   have hm := minimum_sq_bound (E := 1) ha hab hc hNR hno (by decide) (by simpa using hd)
   norm_num at hm
   by_contra! hn
@@ -219,7 +219,7 @@ theorem minimum_le_six_of_cubefree_singletons {a b c : ℤ}
 
 /-- The reduced denominator of the product of the pair sums divided by
 the coefficient product bounds the minimum of every eleven-colour obstruction. -/
-theorem minimum_sq_le_denominator_of_not_avoids_eleven {a b c : ℤ}
+theorem minimum_sq_le_denominator_of_not_avoids_11 {a b c : ℤ}
     (ha : 0 < a) (hab : a ≤ b) (hc : 0 < c) (hNR : NonRadoThree a b (-c))
     (hgcd : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hno : ¬ AvoidsThree a b (-c) 11) :
@@ -241,7 +241,7 @@ theorem minimum_sq_le_denominator_of_not_avoids_eleven {a b c : ℤ}
               _ = (Nat.gcd Z D * E)*k := Nat.mul_right_comm _ _ _
               _ = Z*k := by rw [hfactor]⟩
   apply minimum_sq_bound ha hab hc hNR hno hE
-  apply pair_sum_denominator_dvd_of_not_avoids_eleven hNR (by simpa using hgcd) hE hno
+  apply pair_sum_denominator_dvd_of_not_avoids_11 hNR (by simpa using hgcd) hE hno
   simpa [Z, D, sub_eq_add_neg] using hcover
 
 end TruthMines.RadoBoundedness

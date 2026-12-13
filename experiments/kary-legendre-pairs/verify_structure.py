@@ -48,14 +48,15 @@ def is_odd_prime_power(k: int) -> bool:
     return is_prime(k)
 
 
-def is_two_power(k: int) -> bool:
+def is_power_of_2(k: int) -> bool:
     return k >= 2 and (k & (k - 1)) == 0
 
 
-def neg_one_in_two_subgroup(m: int) -> bool:
+def neg_one_in_2_subgroup(m: int) -> bool:
     if m == 1:
         return True
-    assert m % 2 == 1
+    if m % 2 != 1:
+        raise RuntimeError("Expected an odd modulus")
     cur = 1 % m
     seen = set()
     while cur not in seen:
@@ -105,25 +106,29 @@ def is_zero_mod_cyclotomic(a: list[int], k: int) -> bool:
     return all(x == 0 for x in rem)
 
 
-def verify_nonstandard_norm_two() -> None:
+def verify_nonstandard_norm_2() -> None:
     # beta_7 = xi_7 + xi_7^2 + xi_7^4 in Z[X]/(X^7 - 1)
     b7 = [0, 1, 1, 0, 1, 0, 0]
     b7_conj = poly_conj_mod_x_pow_sub_one(b7, 7)
     prod7 = poly_mul_mod_x_pow_sub_one(b7, b7_conj, 7)
     diff7 = list(prod7)
     diff7[0] -= 2
-    assert is_zero_mod_cyclotomic(diff7, 7), f"beta_7 norm check failed: {prod7}"
+    if not is_zero_mod_cyclotomic(diff7, 7):
+        raise RuntimeError(f"beta_7 norm check failed: {prod7}")
 
     # Check beta_7^2 + beta_7 + 2 = 0 and beta_7^4 + conj(beta_7)^4 = trace4_7 mod Phi_7.
     sq7 = poly_mul_mod_x_pow_sub_one(b7, b7, 7)
     quad7 = [sq7[i] + b7[i] + (2 if i == 0 else 0) for i in range(7)]
-    assert is_zero_mod_cyclotomic(quad7, 7), "beta_7 quadratic equation failed"
+    if not is_zero_mod_cyclotomic(quad7, 7):
+        raise RuntimeError("beta_7 quadratic equation failed")
     p4_7 = poly_mul_mod_x_pow_sub_one(sq7, sq7, 7)
     p4_7_conj = poly_conj_mod_x_pow_sub_one(p4_7, 7)
     trace4_7 = 1
     sum4_7 = [p4_7[i] + p4_7_conj[i] - (trace4_7 if i == 0 else 0) for i in range(7)]
-    assert is_zero_mod_cyclotomic(sum4_7, 7), "beta_7 fourth-power trace failed"
-    assert trace4_7 % 4 != 0
+    if not is_zero_mod_cyclotomic(sum4_7, 7):
+        raise RuntimeError("beta_7 fourth-power trace failed")
+    if trace4_7 % 4 == 0:
+        raise RuntimeError("beta_7 fourth-power trace is divisible by 4")
 
     # beta_15 = 1 + xi_3^2 + xi_5^2 + xi_5^3 = 1 + xi_15^10 + xi_15^6 + xi_15^9
     b15 = [0] * 15
@@ -133,7 +138,8 @@ def verify_nonstandard_norm_two() -> None:
     prod15 = poly_mul_mod_x_pow_sub_one(b15, b15_conj, 15)
     diff15 = list(prod15)
     diff15[0] -= 2
-    assert is_zero_mod_cyclotomic(diff15, 15), f"beta_15 norm check failed: {prod15}"
+    if not is_zero_mod_cyclotomic(diff15, 15):
+        raise RuntimeError(f"beta_15 norm check failed: {prod15}")
 
     # Check beta_15^4 + conj(beta_15)^4 = trace4_15 mod Phi_15.
     sq15 = poly_mul_mod_x_pow_sub_one(b15, b15, 15)
@@ -141,11 +147,13 @@ def verify_nonstandard_norm_two() -> None:
     p4_15_conj = poly_conj_mod_x_pow_sub_one(p4_15, 15)
     trace4_15 = -7
     sum4_15 = [p4_15[i] + p4_15_conj[i] - (trace4_15 if i == 0 else 0) for i in range(15)]
-    assert is_zero_mod_cyclotomic(sum4_15, 15), "beta_15 fourth-power trace failed"
+    if not is_zero_mod_cyclotomic(sum4_15, 15):
+        raise RuntimeError("beta_15 fourth-power trace failed")
     # Since (1 + i)^4 = (1 - i)^4 = -4, writing beta = (1 + i) w with w a root of unity forces
     # w^4 + conj(w)^4 = trace4 / (-4), which is a non-integer rational whenever 4 does not divide
     # trace4, contradicting integrality of w^4 + conj(w)^4 over Z.
-    assert trace4_15 % 4 != 0
+    if trace4_15 % 4 == 0:
+        raise RuntimeError("beta_15 fourth-power trace is divisible by 4")
 
 
 def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[list[complex]]:
@@ -158,23 +166,28 @@ def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[li
     for s in range(1, L):
         pa = sum(A[j] * A[(j + s) % L].conjugate() for j in range(L))
         pb = sum(B[j] * B[(j + s) % L].conjugate() for j in range(L))
-        assert abs(pa + pb + 2) < 1e-10, f"Not a LP at k={k}, L={L}, s={s}: {pa+pb}"
+        if not abs(pa + pb + 2) < 1e-10:
+            raise RuntimeError(f"Not a Legendre pair at k={k}, L={L}, s={s}: {pa+pb}")
 
     alpha = sum(A)
     beta = sum(B)
     if abs(alpha) < 1e-10:
         # Case (0, 2): normalize beta to 1 + i (for 4 | k)
-        assert k % 4 == 0
+        if k % 4 != 0:
+            raise RuntimeError("Normalization requires k divisible by 4")
         v = (1 + 1j) / beta
-        assert abs(v**k - 1) < 1e-10
+        if not abs(v**k - 1) < 1e-10:
+            raise RuntimeError("Scale is not a k-th root of unity")
         B = [v * b for b in B]
         beta = sum(B)
     elif abs(beta) < 1e-10:
         A, B = B, A
         alpha, beta = beta, alpha
-        assert k % 4 == 0
+        if k % 4 != 0:
+            raise RuntimeError("Normalization requires k divisible by 4")
         v = (1 + 1j) / beta
-        assert abs(v**k - 1) < 1e-10
+        if not abs(v**k - 1) < 1e-10:
+            raise RuntimeError("Scale is not a k-th root of unity")
         B = [v * b for b in B]
         beta = sum(B)
     else:
@@ -185,7 +198,8 @@ def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[li
         else:
             u = alpha.conjugate() if abs(alpha**k - 1) < 1e-9 else -alpha.conjugate()
             v = beta.conjugate() if abs(beta**k - 1) < 1e-9 else -beta.conjugate()
-        assert abs(u**k - 1) < 1e-10 and abs(v**k - 1) < 1e-10
+        if not (abs(u**k - 1) < 1e-10 and abs(v**k - 1) < 1e-10):
+            raise RuntimeError("Invalid k-th root scaling factors")
         A = [u * a for a in A]
         B = [v * b for b in B]
         alpha, beta = sum(A), sum(B)
@@ -194,7 +208,8 @@ def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[li
     zeta = cmath.exp(2j * math.pi / (2 * k)) if k % 2 == 1 else 1.0 + 0j
     z = (alpha - beta - alpha.conjugate() - beta.conjugate()) / 2
     w = zeta.conjugate() * (beta - alpha - alpha.conjugate() - beta.conjugate()) / 2
-    assert abs(z**m - 1) < 1e-10 and abs(w**m - 1) < 1e-10
+    if not (abs(z**m - 1) < 1e-10 and abs(w**m - 1) < 1e-10):
+        raise RuntimeError("Invalid m-th roots in the border")
 
     n = 2 * L + 2
     H: list[list[complex]] = [[0j] * n for _ in range(n)]
@@ -221,12 +236,14 @@ def build_theorem5_matrix(k: int, A_exp: list[int], B_exp: list[int]) -> list[li
     # Verify entries are m-th roots of unity and H * H^* = n * I
     for i in range(n):
         for j in range(n):
-            assert abs(H[i][j] ** m - 1) < 1e-9, f"Entry ({i},{j}) not {m}-th root of unity"
+            if not abs(H[i][j] ** m - 1) < 1e-9:
+                raise RuntimeError(f"Entry ({i},{j}) not {m}-th root of unity")
     for i in range(n):
         for j in range(n):
             ip = sum(H[i][c] * H[j][c].conjugate() for c in range(n))
             expected = float(n) if i == j else 0.0
-            assert abs(ip - expected) < 1e-8, f"Inner product ({i},{j})={ip}, expected {expected}"
+            if not abs(ip - expected) < 1e-8:
+                raise RuntimeError(f"Inner product ({i},{j})={ip}, expected {expected}")
     return H
 
 
@@ -236,21 +253,25 @@ def main() -> int:
     uncovered = []
     for k in range(2, 61):
         m = odd_part(k)
-        ok = is_odd_prime_power(k) or neg_one_in_two_subgroup(m)
+        ok = is_odd_prime_power(k) or neg_one_in_2_subgroup(m)
         if ok:
             covered.append(k)
         else:
             uncovered.append(k)
 
-    assert len(covered) == 45 and len(uncovered) == 14, (
-        f"Expected 45 covered / 14 uncovered in [2, 60], got {len(covered)}/{len(uncovered)}"
-    )
-    assert all(k in covered for k in range(2, 14)), "Every k < 14 must be covered"
-    assert uncovered[0] == 14, f"Smallest uncovered k should be 14, got {uncovered[0]}"
-    assert 49 in covered, "Odd prime power 49 = 7^2 must be covered"
+    if not (len(covered) == 45 and len(uncovered) == 14):
+        raise RuntimeError(
+            f"Expected 45 covered / 14 uncovered in [2, 60], got {len(covered)}/{len(uncovered)}"
+        )
+    if not all(k in covered for k in range(2, 14)):
+        raise RuntimeError("Every k < 14 must be covered")
+    if uncovered[0] != 14:
+        raise RuntimeError(f"Smallest uncovered k should be 14, got {uncovered[0]}")
+    if 49 not in covered:
+        raise RuntimeError("Odd prime power 49 = 7^2 must be covered")
 
     # 2. Verify exact norm-2 witnesses
-    verify_nonstandard_norm_two()
+    verify_nonstandard_norm_2()
 
     # 3. Verify explicit Theorem 5 Butson Hadamard matrices on composite k
     examples = [

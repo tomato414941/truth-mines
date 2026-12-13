@@ -14,7 +14,7 @@ gives $2+\lfloor(\lfloor\log_2 q\rfloor-15)/6\rfloor$ blocks of $q^2$
 rows each. This gives an $\Omega(q^2\log q)$ lower bound throughout the
 congruence class of prime powers, including primes.
 
-For $q=5^{2n+1}$ with $n\ge 0$, [`power_of_five_bound`](ReciprocalBounds.lean)
+For $q=5^{2n+1}$ with $n\ge 0$, [`power_of_5_bound`](ReciprocalBounds.lean)
 improves the threshold to
 
 $$

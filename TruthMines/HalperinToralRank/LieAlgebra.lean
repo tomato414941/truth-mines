@@ -717,7 +717,7 @@ def idealF2 (s m : ℕ) : LieIdeal ℚ (HalperinLie s m) where
     change y.v = 0 ∧ y.w = 0 at hy
     exact ⟨rfl, by simp [hy.1]⟩
 
-theorem lowerCentralSeries_one {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m) :
+theorem lowerCentralSeries_1 {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m) :
     LieModule.lowerCentralSeries ℚ (HalperinLie s m) (HalperinLie s m) 1 = idealF1 s m := by
   apply le_antisymm
   · rw [LieModule.lowerCentralSeries_succ, LieModule.lowerCentralSeries_zero,
@@ -765,10 +765,10 @@ theorem lowerCentralSeries_one {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m)
         exact LieSubmodule.lie_mem_lie (LieSubmodule.mem_top _) (LieSubmodule.mem_top _)
       exact hspan x.u hu_mem
 
-theorem lowerCentralSeries_two {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m) :
+theorem lowerCentralSeries_2 {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m) :
     LieModule.lowerCentralSeries ℚ (HalperinLie s m) (HalperinLie s m) 2 = idealF2 s m := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, LieModule.lowerCentralSeries_succ,
-    lowerCentralSeries_one hs hm]
+    lowerCentralSeries_1 hs hm]
   apply le_antisymm
   · rw [LieSubmodule.lieIdeal_oper_eq_span, LieSubmodule.lieSpan_le]
     rintro _ ⟨x, y, rfl⟩
@@ -792,7 +792,7 @@ theorem lowerCentralSeries_two {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m)
     rw [← hbr]
     exact LieSubmodule.lie_mem_lie (LieSubmodule.mem_top _) (show (inlW s m w).v = 0 from rfl)
 
-theorem lowerCentralSeries_two_le_idealF2 (s m : ℕ) :
+theorem lowerCentralSeries_2_le_idealF2 (s m : ℕ) :
     LieModule.lowerCentralSeries ℚ (HalperinLie s m) (HalperinLie s m) 2 ≤ idealF2 s m := by
   have h1 : LieModule.lowerCentralSeries ℚ (HalperinLie s m) (HalperinLie s m) 1 ≤ idealF1 s m := by
     rw [LieModule.lowerCentralSeries_succ, LieModule.lowerCentralSeries_zero,
@@ -810,7 +810,7 @@ theorem lowerCentralSeries_two_le_idealF2 (s m : ℕ) :
   have hyv : (y : HalperinLie s m).v = 0 := y.2
   exact ⟨rfl, by simp [hyv]⟩
 
-theorem lowerCentralSeries_three (s m : ℕ) :
+theorem lowerCentralSeries_3 (s m : ℕ) :
     LieModule.lowerCentralSeries ℚ (HalperinLie s m) (HalperinLie s m) 3 = ⊥ := by
   rw [eq_bot_iff]
   have hmono :
@@ -818,7 +818,7 @@ theorem lowerCentralSeries_three (s m : ℕ) :
         ⁅(⊤ : LieIdeal ℚ (HalperinLie s m)), (idealF2 s m : LieSubmodule ℚ (HalperinLie s m) (HalperinLie s m))⁆ := by
     rw [show (3 : ℕ) = 2 + 1 from rfl, LieModule.lowerCentralSeries_succ]
     exact LieSubmodule.mono_lie_right (⊤ : LieIdeal ℚ (HalperinLie s m))
-      (lowerCentralSeries_two_le_idealF2 s m)
+      (lowerCentralSeries_2_le_idealF2 s m)
   refine hmono.trans ?_
   rw [LieSubmodule.lieIdeal_oper_eq_span, LieSubmodule.lieSpan_le]
   rintro _ ⟨x, y, rfl⟩
@@ -828,10 +828,10 @@ theorem lowerCentralSeries_three (s m : ℕ) :
 
 instance (s m : ℕ) : LieRing.IsNilpotent (HalperinLie s m) :=
   (LieModule.isNilpotent_iff ℚ (HalperinLie s m) (HalperinLie s m)).mpr
-    ⟨3, lowerCentralSeries_three s m⟩
+    ⟨3, lowerCentralSeries_3 s m⟩
 
 /-- Exact nilpotency length (class) `3` whenever `2 ≤ s` and `2 * s + 3 ≤ m`. -/
-theorem nilpotencyLength_eq_three {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m) :
+theorem nilpotencyLength_eq_3 {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤ m) :
     LieModule.nilpotencyLength (HalperinLie s m) (HalperinLie s m) = 3 := by
   have hlcs_int_iff : ∀ k : ℕ,
       LieModule.lowerCentralSeries ℤ (HalperinLie s m) (HalperinLie s m) k = ⊥ ↔
@@ -854,7 +854,7 @@ theorem nilpotencyLength_eq_three {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤
       exact hx'
   have h2_ne_bot :
       LieModule.lowerCentralSeries ℚ (HalperinLie s m) (HalperinLie s m) 2 ≠ ⊥ := by
-    rw [lowerCentralSeries_two hs hm]
+    rw [lowerCentralSeries_2 hs hm]
     intro hbot
     let u₀ : IdxU s m := Sum.inr (Sum.inl ⟨0, by omega⟩, 0)
     let x₀ : HalperinLie s m := ⟨0, 0, Pi.single (M := fun _ => ℚ) u₀ 1⟩
@@ -867,7 +867,7 @@ theorem nilpotencyLength_eq_three {s m : ℕ} (hs : 2 ≤ s) (hm : 2 * s + 3 ≤
   unfold LieModule.nilpotencyLength
   have h3_mem : 3 ∈ { k : ℕ |
       LieModule.lowerCentralSeries ℤ (HalperinLie s m) (HalperinLie s m) k = ⊥ } :=
-    (hlcs_int_iff 3).mpr (lowerCentralSeries_three s m)
+    (hlcs_int_iff 3).mpr (lowerCentralSeries_3 s m)
   apply le_antisymm
   · exact Nat.sInf_le h3_mem
   · refine le_csInf ⟨3, h3_mem⟩ fun k hk => ?_

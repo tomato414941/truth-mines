@@ -441,13 +441,13 @@ def find_valid_exponent_sets(
 
 @dataclass(frozen=True)
 class ObstructionDiagnostics:
-    prime_seven_two_fails_maximality: bool
-    prime_seven_four_fails_maximality: bool
-    nine_degree_two_fails_maximality: bool
-    twentyfive_degree_six_missing_image: int
-    twentyseven_degree_four_high_fixed_point: int
-    twentyseven_degree_four_high_downset: Tuple[int, ...]
-    twentyseven_degree_four_union_size: int
+    q7_degree_2_fails_maximality: bool
+    q7_degree_4_fails_maximality: bool
+    q9_degree_2_fails_maximality: bool
+    q25_degree_6_missing_image: int
+    q27_degree_4_high_fixed_point: int
+    q27_degree_4_high_downset: Tuple[int, ...]
+    q27_degree_4_union_size: int
 
 
 @dataclass(frozen=True)
@@ -463,29 +463,29 @@ def verify_obstruction_cases() -> ObstructionDiagnostics:
     """Explicitly verify the four key small-q combinatorial obstructions."""
     # q = 7: the unique downward-closed 6-subset is {0, 1, 2, 3, 4, 5}.
     # For d = 2, 2 <=_7 4 violates maximality; for d = 4, 4 <=_7 5 violates maximality.
-    seven_two_violates = digitwise_leq(2, 4, 7)
-    seven_four_violates = digitwise_leq(4, 5, 7)
-    if not seven_two_violates or not seven_four_violates:
+    q7_degree_2_violates = digitwise_leq(2, 4, 7)
+    q7_degree_4_violates = digitwise_leq(4, 5, 7)
+    if not q7_degree_2_violates or not q7_degree_4_violates:
         raise ValueError("Expected maximality violations at q = 7 for d in {2, 4}")
     for deg in (0, 2, 4):
         if find_valid_exponent_sets(7, deg):
             raise ValueError(f"Unexpected valid set at q = 7, d = {deg}")
 
     # q = 9, d = 2: fixed points of c_2 are z_low = 1 and z_high = 5, with 2 <=_3 5.
-    nine_two_violates = (
+    q9_degree_2_violates = (
         involution_image(1, 2, 9) == 1
         and involution_image(5, 2, 9) == 5
         and digitwise_leq(1, 2, 3)
         and digitwise_leq(2, 5, 3)
     )
-    if not nine_two_violates or find_valid_exponent_sets(9, 2):
+    if not q9_degree_2_violates or find_valid_exponent_sets(9, 2):
         raise ValueError("Expected q = 9, d = 2 obstruction via 2 <=_3 5")
 
     # q = 25, d = 6: S = {0, 1, 2, 3, 5, 6} is downward-closed with d = 6 maximal,
     # yet c_6(2) = 4 not in S.
-    candidate_twentyfive = (0, 1, 2, 3, 5, 6)
-    cand_set = frozenset(candidate_twentyfive)
-    for item in candidate_twentyfive:
+    candidate_25 = (0, 1, 2, 3, 5, 6)
+    cand_set = frozenset(candidate_25)
+    for item in candidate_25:
         if not downset_base_p(item, 5, 2).issubset(cand_set):
             raise ValueError("Expected {0, 1, 2, 3, 5, 6} to be downward-closed at p = 5")
         if item != 6 and digitwise_leq(6, item, 5):
@@ -493,7 +493,7 @@ def verify_obstruction_cases() -> ObstructionDiagnostics:
     missing_image = involution_image(2, 6, 25)
     if missing_image != 4 or missing_image in cand_set:
         raise ValueError("Expected c_6(2) = 4 not in {0, 1, 2, 3, 5, 6} at q = 25")
-    if is_valid_exponent_set(25, 6, candidate_twentyfive) or find_valid_exponent_sets(25, 6):
+    if is_valid_exponent_set(25, 6, candidate_25) or find_valid_exponent_sets(25, 6):
         raise ValueError("Unexpected valid set at q = 25, d = 6")
 
     # q = 27, d = 4: z_high = 2 + 13 = 15 has downset {0, 3, 6, 9, 12, 15} of size 6,
@@ -510,13 +510,13 @@ def verify_obstruction_cases() -> ObstructionDiagnostics:
         raise ValueError("Unexpected valid set at q = 27, d = 4")
 
     return ObstructionDiagnostics(
-        prime_seven_two_fails_maximality=seven_two_violates,
-        prime_seven_four_fails_maximality=seven_four_violates,
-        nine_degree_two_fails_maximality=nine_two_violates,
-        twentyfive_degree_six_missing_image=missing_image,
-        twentyseven_degree_four_high_fixed_point=high_fixed,
-        twentyseven_degree_four_high_downset=tuple(sorted(high_downset)),
-        twentyseven_degree_four_union_size=union_size,
+        q7_degree_2_fails_maximality=q7_degree_2_violates,
+        q7_degree_4_fails_maximality=q7_degree_4_violates,
+        q9_degree_2_fails_maximality=q9_degree_2_violates,
+        q25_degree_6_missing_image=missing_image,
+        q27_degree_4_high_fixed_point=high_fixed,
+        q27_degree_4_high_downset=tuple(sorted(high_downset)),
+        q27_degree_4_union_size=union_size,
     )
 
 
@@ -548,7 +548,7 @@ def classify_odd_prime_powers(
     )
 
 
-class FieldNine:
+class Field9:
     """Exact arithmetic for F_9 = F_3[i]/(i^2 + 1) encoded as real_part + 3 * imag_part."""
 
     ZERO = 0
@@ -710,7 +710,7 @@ class FieldNine:
             raise ValueError("Primitive root candidate failed to generate F_9^x")
 
 
-FIELD_NINE = FieldNine()
+FIELD_9 = Field9()
 
 
 def build_monomial_vector(
@@ -726,8 +726,8 @@ def build_monomial_vector(
     checked_deg = validate_int(degree, "degree", minimum=0, maximum=FIELD_ORDER - 2)
     if checked_deg % 2 != 0:
         raise ValueError(f"degree must be even, got {checked_deg}")
-    entries = [FIELD_NINE.power(point, checked_exp) for point in range(FIELD_ORDER)]
-    entries.append(FIELD_NINE.ONE if checked_exp == checked_deg else FIELD_NINE.ZERO)
+    entries = [FIELD_9.power(point, checked_exp) for point in range(FIELD_ORDER)]
+    entries.append(FIELD_9.ONE if checked_exp == checked_deg else FIELD_9.ZERO)
     return tuple(entries)
 
 
@@ -768,7 +768,7 @@ def _validate_matrix_over_field(
     return tuple(parsed)
 
 
-def rref_field_nine(
+def rref_field_9(
     rows: Sequence[Sequence[int]],
 ) -> Tuple[Tuple[Tuple[int, ...], ...], Tuple[int, ...]]:
     """Compute exact reduced row echelon form over F_9, returning (rref_rows, pivot_cols)."""
@@ -776,9 +776,9 @@ def rref_field_nine(
     num_rows = len(parsed)
     num_cols = len(parsed[0])
     work = [list(row) for row in parsed]
-    mul_table = FIELD_NINE.mul_table
-    sub_table = FIELD_NINE.sub_table
-    inv_table = FIELD_NINE.inv_table
+    mul_table = FIELD_9.mul_table
+    sub_table = FIELD_9.sub_table
+    inv_table = FIELD_9.inv_table
 
     pivot_row = 0
     pivot_cols: List[int] = []
@@ -795,7 +795,7 @@ def rref_field_nine(
         if found_row != pivot_row:
             work[pivot_row], work[found_row] = work[found_row], work[pivot_row]
         inv_pivot = inv_table[work[pivot_row][col_idx]]
-        if inv_pivot != FIELD_NINE.ONE:
+        if inv_pivot != FIELD_9.ONE:
             row_ref = work[pivot_row]
             for inner_col in range(col_idx, num_cols):
                 row_ref[inner_col] = mul_table[row_ref[inner_col]][inv_pivot]
@@ -832,7 +832,7 @@ def vector_in_row_span(
         )
         if not parsed_vec:
             raise ValueError("vector must be nonempty")
-        return all(entry == FIELD_NINE.ZERO for entry in parsed_vec)
+        return all(entry == FIELD_9.ZERO for entry in parsed_vec)
     parsed_rref = _validate_matrix_over_field(raw_rref, "rref_rows")
     width = len(parsed_rref[0])
     parsed_vec = validate_int_sequence(
@@ -849,13 +849,13 @@ def vector_in_row_span(
         raise ValueError("pivot_cols must not contain duplicate columns")
     for row_idx, row in enumerate(parsed_rref):
         for piv_idx, pivot_col in enumerate(parsed_pivots):
-            expected_entry = FIELD_NINE.ONE if row_idx == piv_idx else FIELD_NINE.ZERO
+            expected_entry = FIELD_9.ONE if row_idx == piv_idx else FIELD_9.ZERO
             if row[pivot_col] != expected_entry:
                 raise ValueError(
                     f"rref_rows fails RREF pivot invariant at row {row_idx}, col {pivot_col}"
                 )
-    mul_table = FIELD_NINE.mul_table
-    sub_table = FIELD_NINE.sub_table
+    mul_table = FIELD_9.mul_table
+    sub_table = FIELD_9.sub_table
     residual = list(parsed_vec)
     for row, pivot_col in zip(parsed_rref, parsed_pivots):
         coeff = residual[pivot_col]
@@ -866,7 +866,7 @@ def vector_in_row_span(
     return all(entry == 0 for entry in residual)
 
 
-def dot_product_field_nine(left_vec: Sequence[int], right_vec: Sequence[int]) -> int:
+def dot_product_field_9(left_vec: Sequence[int], right_vec: Sequence[int]) -> int:
     """Return the exact Euclidean inner product of two equal-length F_9 vectors."""
     left_parsed = validate_int_sequence(
         left_vec, "left_vec", minimum=0, maximum=FIELD_ORDER - 1
@@ -878,9 +878,9 @@ def dot_product_field_nine(left_vec: Sequence[int], right_vec: Sequence[int]) ->
         maximum=FIELD_ORDER - 1,
         exact_length=len(left_parsed),
     )
-    add_table = FIELD_NINE.add_table
-    mul_table = FIELD_NINE.mul_table
-    acc = FIELD_NINE.ZERO
+    add_table = FIELD_9.add_table
+    mul_table = FIELD_9.mul_table
+    acc = FIELD_9.ZERO
     for left_val, right_val in zip(left_parsed, right_parsed):
         acc = add_table[acc][mul_table[left_val][right_val]]
     return acc
@@ -893,11 +893,11 @@ def validate_gl_matrix(matrix: Sequence[Sequence[int]]) -> Tuple[Tuple[int, int]
         raise ValueError(f"matrix must be 2x2, got {len(parsed)} rows")
     entry_a, entry_b = parsed[0]
     entry_c, entry_d = parsed[1]
-    det = FIELD_NINE.sub(
-        FIELD_NINE.mul(entry_a, entry_d),
-        FIELD_NINE.mul(entry_b, entry_c),
+    det = FIELD_9.sub(
+        FIELD_9.mul(entry_a, entry_d),
+        FIELD_9.mul(entry_b, entry_c),
     )
-    if det == FIELD_NINE.ZERO:
+    if det == FIELD_9.ZERO:
         raise ValueError("matrix must be invertible over F_9 (determinant is 0)")
     return ((entry_a, entry_b), (entry_c, entry_d), det)
 
@@ -909,8 +909,8 @@ def matmul_gl(
     """Multiply two invertible 2x2 matrices over F_9."""
     (la, lb), (lc, ld), _ = validate_gl_matrix(left_mat)
     (ra, rb), (rc, rd), _ = validate_gl_matrix(right_mat)
-    add_t = FIELD_NINE.add_table
-    mul_t = FIELD_NINE.mul_table
+    add_t = FIELD_9.add_table
+    mul_t = FIELD_9.mul_table
     top_left = add_t[mul_t[la][ra]][mul_t[lb][rc]]
     top_right = add_t[mul_t[la][rb]][mul_t[lb][rd]]
     bot_left = add_t[mul_t[lc][ra]][mul_t[ld][rc]]
@@ -940,23 +940,23 @@ def apply_gl_action(
         raise ValueError(f"degree must be even for PGL(2, 9) descent, got {checked_deg}")
     half_deg = checked_deg // 2
 
-    inv_det = FIELD_NINE.inv(det)
+    inv_det = FIELD_9.inv(det)
     # g^(-1) = inv_det * [[d, -b], [-c, a]]
-    inv_a = FIELD_NINE.mul(inv_det, entry_d)
-    inv_b = FIELD_NINE.mul(inv_det, FIELD_NINE.neg(entry_b))
-    inv_c = FIELD_NINE.mul(inv_det, FIELD_NINE.neg(entry_c))
-    inv_d = FIELD_NINE.mul(inv_det, entry_a)
-    det_twist = FIELD_NINE.power(det, half_deg)
+    inv_a = FIELD_9.mul(inv_det, entry_d)
+    inv_b = FIELD_9.mul(inv_det, FIELD_9.neg(entry_b))
+    inv_c = FIELD_9.mul(inv_det, FIELD_9.neg(entry_c))
+    inv_d = FIELD_9.mul(inv_det, entry_a)
+    det_twist = FIELD_9.power(det, half_deg)
 
-    add_t = FIELD_NINE.add_table
-    mul_t = FIELD_NINE.mul_table
+    add_t = FIELD_9.add_table
+    mul_t = FIELD_9.mul_table
 
     def eval_homogeneous(coord_x: int, coord_y: int) -> int:
-        if coord_y != FIELD_NINE.ZERO:
-            ratio = FIELD_NINE.div(coord_x, coord_y)
-            scale = FIELD_NINE.power(coord_y, checked_deg)
+        if coord_y != FIELD_9.ZERO:
+            ratio = FIELD_9.div(coord_x, coord_y)
+            scale = FIELD_9.power(coord_y, checked_deg)
             return mul_t[scale][parsed_vec[ratio]]
-        scale = FIELD_NINE.power(coord_x, checked_deg)
+        scale = FIELD_9.power(coord_x, checked_deg)
         return mul_t[scale][parsed_vec[INFINITY_INDEX]]
 
     out: List[int] = []
@@ -973,14 +973,14 @@ def apply_gl_action(
 def apply_gl_point_permutation(matrix: Sequence[Sequence[int]]) -> Tuple[int, ...]:
     """Return the permutation of P^1(F_9) induced by left Möbius action g(X:Y)."""
     (entry_a, entry_b), (entry_c, entry_d), _ = validate_gl_matrix(matrix)
-    add_t = FIELD_NINE.add_table
-    mul_t = FIELD_NINE.mul_table
+    add_t = FIELD_9.add_table
+    mul_t = FIELD_9.mul_table
     perm: List[int] = []
     for point in range(FIELD_ORDER):
         num = add_t[mul_t[entry_a][point]][entry_b]
         den = add_t[mul_t[entry_c][point]][entry_d]
-        perm.append(INFINITY_INDEX if den == FIELD_NINE.ZERO else FIELD_NINE.div(num, den))
-    perm.append(INFINITY_INDEX if entry_c == FIELD_NINE.ZERO else FIELD_NINE.div(entry_a, entry_c))
+        perm.append(INFINITY_INDEX if den == FIELD_9.ZERO else FIELD_9.div(num, den))
+    perm.append(INFINITY_INDEX if entry_c == FIELD_9.ZERO else FIELD_9.div(entry_a, entry_c))
     return tuple(perm)
 
 
@@ -989,7 +989,7 @@ def apply_frobenius_vector(vector: Sequence[int]) -> Tuple[int, ...]:
     parsed_vec = validate_int_sequence(
         vector, "vector", minimum=0, maximum=FIELD_ORDER - 1
     )
-    frob_t = FIELD_NINE.frob_table
+    frob_t = FIELD_9.frob_table
     return tuple(frob_t[entry] for entry in parsed_vec)
 
 
@@ -1009,13 +1009,13 @@ class GroupStructureReport:
 
 def verify_linear_and_group_structure() -> GroupStructureReport:
     """Verify F_9 axioms, C_9 / C_9^perp duality, PGL(2, 9) invariance, and Frobenius symmetry."""
-    FIELD_NINE.verify_axioms()
+    FIELD_9.verify_axioms()
 
     code_basis = build_monomial_basis(CODE_EXPONENTS, degree=DEFAULT_DEGREE)
     dual_basis = build_monomial_basis(DUAL_EXPONENTS, degree=DEFAULT_DEGREE)
 
-    code_rref, code_pivots = rref_field_nine(code_basis)
-    dual_rref, dual_pivots = rref_field_nine(dual_basis)
+    code_rref, code_pivots = rref_field_9(code_basis)
+    dual_rref, dual_pivots = rref_field_9(dual_basis)
     if len(code_pivots) != len(CODE_EXPONENTS):
         raise ValueError(f"Expected dim(C_9) = 6, got {len(code_pivots)}")
     if len(dual_pivots) != len(DUAL_EXPONENTS):
@@ -1025,7 +1025,7 @@ def verify_linear_and_group_structure() -> GroupStructureReport:
     orthogonal_pairs = 0
     for code_vec in code_basis:
         for dual_vec in dual_basis:
-            if dot_product_field_nine(code_vec, dual_vec) != FIELD_NINE.ZERO:
+            if dot_product_field_9(code_vec, dual_vec) != FIELD_9.ZERO:
                 raise ValueError("C_9 and C_9^perp failed orthogonality")
             orthogonal_pairs += 1
 
@@ -1059,9 +1059,9 @@ def verify_linear_and_group_structure() -> GroupStructureReport:
 
     # Verify left group-action law on representative generator pairs.
     rep_gens = (
-        ((FIELD_NINE.PRIMITIVE, 0), (0, 1)),
+        ((FIELD_9.PRIMITIVE, 0), (0, 1)),
         ((1, 1), (0, 1)),
-        ((1, FIELD_NINE.IMAG), (0, 1)),
+        ((1, FIELD_9.IMAG), (0, 1)),
         swap_mat,
     )
     for left_gen in rep_gens:
@@ -1147,15 +1147,15 @@ class CodeWeightReport:
 def enumerate_projective_code(basis: Sequence[Sequence[int]]) -> CodeWeightReport:
     """Exhaustively enumerate all projective nonzero codewords of an F_9 linear code of length 10."""
     parsed_basis = _validate_matrix_over_field(basis, "basis", expected_cols=LINE_LENGTH)
-    rref_rows, pivot_cols = rref_field_nine(parsed_basis)
+    rref_rows, pivot_cols = rref_field_9(parsed_basis)
     dim = len(pivot_cols)
     if dim != len(parsed_basis):
         raise ValueError(
             f"basis rows must be linearly independent (got {len(parsed_basis)} rows, rank {dim})"
         )
 
-    add_t = FIELD_NINE.add_table
-    mul_t = FIELD_NINE.mul_table
+    add_t = FIELD_9.add_table
+    mul_t = FIELD_9.mul_table
 
     # Precompute scalar multiples for every basis vector.
     scaled_basis: Tuple[Tuple[Tuple[int, ...], ...], ...] = tuple(
@@ -1192,31 +1192,31 @@ def enumerate_projective_code(basis: Sequence[Sequence[int]]) -> CodeWeightRepor
             row_multiples = scaled_basis[row_idx]
             next_partials: List[Tuple[int, ...]] = []
             for base_vec in partials:
-                p_zero, p_one, p_two, p_imag, p_oi, p_ti, p_twoi, p_otwoi, p_ttwoi, p_inf = (
+                p_0, p_1, p_2, p_i, p_1_plus_i, p_2_plus_i, p_2i, p_1_plus_2i, p_2_plus_2i, p_inf = (
                     base_vec
                 )
-                a_zero = add_t[p_zero]
-                a_one = add_t[p_one]
-                a_two = add_t[p_two]
-                a_imag = add_t[p_imag]
-                a_oi = add_t[p_oi]
-                a_ti = add_t[p_ti]
-                a_twoi = add_t[p_twoi]
-                a_otwoi = add_t[p_otwoi]
-                a_ttwoi = add_t[p_ttwoi]
+                a_0 = add_t[p_0]
+                a_1 = add_t[p_1]
+                a_2 = add_t[p_2]
+                a_i = add_t[p_i]
+                a_1_plus_i = add_t[p_1_plus_i]
+                a_2_plus_i = add_t[p_2_plus_i]
+                a_2i = add_t[p_2i]
+                a_1_plus_2i = add_t[p_1_plus_2i]
+                a_2_plus_2i = add_t[p_2_plus_2i]
                 a_inf = add_t[p_inf]
                 for add_vec in row_multiples:
                     next_partials.append(
                         (
-                            a_zero[add_vec[0]],
-                            a_one[add_vec[1]],
-                            a_two[add_vec[2]],
-                            a_imag[add_vec[3]],
-                            a_oi[add_vec[4]],
-                            a_ti[add_vec[5]],
-                            a_twoi[add_vec[6]],
-                            a_otwoi[add_vec[7]],
-                            a_ttwoi[add_vec[8]],
+                            a_0[add_vec[0]],
+                            a_1[add_vec[1]],
+                            a_2[add_vec[2]],
+                            a_i[add_vec[3]],
+                            a_1_plus_i[add_vec[4]],
+                            a_2_plus_i[add_vec[5]],
+                            a_2i[add_vec[6]],
+                            a_1_plus_2i[add_vec[7]],
+                            a_2_plus_2i[add_vec[8]],
                             a_inf[add_vec[9]],
                         )
                     )
@@ -1225,36 +1225,36 @@ def enumerate_projective_code(basis: Sequence[Sequence[int]]) -> CodeWeightRepor
         # Innermost loop over the final basis row.
         last_multiples = scaled_basis[dim - 1]
         for base_vec in partials:
-            p_zero, p_one, p_two, p_imag, p_oi, p_ti, p_twoi, p_otwoi, p_ttwoi, p_inf = base_vec
-            a_zero = add_t[p_zero]
-            a_one = add_t[p_one]
-            a_two = add_t[p_two]
-            a_imag = add_t[p_imag]
-            a_oi = add_t[p_oi]
-            a_ti = add_t[p_ti]
-            a_twoi = add_t[p_twoi]
-            a_otwoi = add_t[p_otwoi]
-            a_ttwoi = add_t[p_ttwoi]
+            p_0, p_1, p_2, p_i, p_1_plus_i, p_2_plus_i, p_2i, p_1_plus_2i, p_2_plus_2i, p_inf = base_vec
+            a_0 = add_t[p_0]
+            a_1 = add_t[p_1]
+            a_2 = add_t[p_2]
+            a_i = add_t[p_i]
+            a_1_plus_i = add_t[p_1_plus_i]
+            a_2_plus_i = add_t[p_2_plus_i]
+            a_2i = add_t[p_2i]
+            a_1_plus_2i = add_t[p_1_plus_2i]
+            a_2_plus_2i = add_t[p_2_plus_2i]
             a_inf = add_t[p_inf]
             for add_vec in last_multiples:
                 mask = 0
-                if a_zero[add_vec[0]]:
+                if a_0[add_vec[0]]:
                     mask |= 1
-                if a_one[add_vec[1]]:
+                if a_1[add_vec[1]]:
                     mask |= 2
-                if a_two[add_vec[2]]:
+                if a_2[add_vec[2]]:
                     mask |= 4
-                if a_imag[add_vec[3]]:
+                if a_i[add_vec[3]]:
                     mask |= 8
-                if a_oi[add_vec[4]]:
+                if a_1_plus_i[add_vec[4]]:
                     mask |= 16
-                if a_ti[add_vec[5]]:
+                if a_2_plus_i[add_vec[5]]:
                     mask |= 32
-                if a_twoi[add_vec[6]]:
+                if a_2i[add_vec[6]]:
                     mask |= 64
-                if a_otwoi[add_vec[7]]:
+                if a_1_plus_2i[add_vec[7]]:
                     mask |= 128
-                if a_ttwoi[add_vec[8]]:
+                if a_2_plus_2i[add_vec[8]]:
                     mask |= 256
                 if a_inf[add_vec[9]]:
                     mask |= 512
@@ -1329,7 +1329,7 @@ def count_subset_incidences(support_masks: FrozenSet[int], subset: Sequence[int]
     return sum(1 for mask in validated_masks if (mask & target_mask) == target_mask)
 
 
-def check_three_design(support_masks: FrozenSet[int], block_size: int) -> Tuple[bool, int]:
+def check_3_design(support_masks: FrozenSet[int], block_size: int) -> Tuple[bool, int]:
     """Exhaustively check whether support_masks forms a 3-(10, block_size, lambda) design."""
     validated_masks = _validate_mask_set(support_masks, "support_masks")
     checked_size = validate_int(block_size, "block_size", minimum=3, maximum=LINE_LENGTH)
@@ -1485,7 +1485,7 @@ def verify_macwilliams_identity(
 
 
 @dataclass(frozen=True)
-class WeightFiveWitness:
+class Weight5Witness:
     exponents: Tuple[int, ...]
     coefficients: Tuple[int, ...]
     codeword: Tuple[int, ...]
@@ -1493,10 +1493,10 @@ class WeightFiveWitness:
     support_labels: Tuple[str, ...]
 
 
-def find_weight_five_witness(
+def find_weight_5_witness(
     exponents: Sequence[int] = CODE_EXPONENTS,
     target_quad: Sequence[int] = NONBAER_QUAD,
-) -> WeightFiveWitness:
+) -> Weight5Witness:
     """Find an explicit projective weight-5 codeword in the F_9 monomial code spanned by exponents (defaulting to C_9) whose support contains target_quad."""
     checked_exps = validate_int_sequence(
         exponents, "exponents", minimum=0, maximum=FIELD_ORDER - 2
@@ -1511,15 +1511,15 @@ def find_weight_five_witness(
         raise ValueError("target_quad must contain 4 distinct points of P^1(F_9)")
 
     dim = len(basis)
-    add_t = FIELD_NINE.add_table
-    mul_t = FIELD_NINE.mul_table
+    add_t = FIELD_9.add_table
+    mul_t = FIELD_9.mul_table
 
     # Search projective coefficient tuples in canonical order for a weight-5 witness.
     for lead_idx in range(dim):
         tail_ranges = [range(FIELD_ORDER) for _ in range(dim - 1 - lead_idx)]
         for tail_coeffs in itertools.product(*tail_ranges):
-            coeffs = (0,) * lead_idx + (FIELD_NINE.ONE,) + tail_coeffs
-            vec: List[int] = [FIELD_NINE.ZERO] * LINE_LENGTH
+            coeffs = (0,) * lead_idx + (FIELD_9.ONE,) + tail_coeffs
+            vec: List[int] = [FIELD_9.ZERO] * LINE_LENGTH
             for coeff, basis_vec in zip(coeffs, basis):
                 if coeff == 0:
                     continue
@@ -1531,7 +1531,7 @@ def find_weight_five_witness(
                     mask |= 1 << pos
             if mask.bit_count() == 5 and (mask & target_mask) == target_mask:
                 support_indices = mask_to_indices(mask)
-                return WeightFiveWitness(
+                return Weight5Witness(
                     exponents=checked_exps,
                     coefficients=coeffs,
                     codeword=tuple(vec),
@@ -1546,21 +1546,21 @@ class DesignRefutationReport:
     code_report: CodeWeightReport
     dual_report: CodeWeightReport
     is_near_mds: bool
-    code_weight_four_baer: int
-    code_weight_four_nonbaer: int
-    code_weight_four_is_three_design: bool
-    code_weight_four_three_design_lambda: int
-    code_weight_five_baer: int
-    code_weight_five_nonbaer: int
-    code_weight_five_is_three_design: bool
-    code_weight_five_three_design_lambda: int
-    dual_weight_six_baer: int
-    dual_weight_six_nonbaer: int
-    dual_weight_six_is_three_design: bool
-    dual_weight_six_three_design_lambda: int
-    dual_weight_six_equals_baer_complements: bool
-    weight_five_witness: WeightFiveWitness
-    nontrivial_four_design_count: int
+    code_weight_4_baer: int
+    code_weight_4_nonbaer: int
+    code_weight_4_is_3_design: bool
+    code_weight_4_3_design_lambda: int
+    code_weight_5_baer: int
+    code_weight_5_nonbaer: int
+    code_weight_5_is_3_design: bool
+    code_weight_5_3_design_lambda: int
+    dual_weight_6_baer: int
+    dual_weight_6_nonbaer: int
+    dual_weight_6_is_3_design: bool
+    dual_weight_6_3_design_lambda: int
+    dual_weight_6_equals_baer_complements: bool
+    weight_5_witness: Weight5Witness
+    nontrivial_4_design_count: int
 
 
 def verify_weight_shells_and_designs() -> DesignRefutationReport:
@@ -1604,52 +1604,52 @@ def verify_weight_shells_and_designs() -> DesignRefutationReport:
             raise ValueError(f"Expected complete C_9^perp shell at weight {weight}")
 
     # Exact 4-set incidence splits and 3-design checks on every non-complete nonempty shell.
-    code_wt_four_shells = code_report.supports_by_weight[4]
-    code_wt_five_shells = code_report.supports_by_weight[5]
-    dual_wt_six_shells = dual_report.supports_by_weight[6]
+    code_wt_4_shells = code_report.supports_by_weight[4]
+    code_wt_5_shells = code_report.supports_by_weight[5]
+    dual_wt_6_shells = dual_report.supports_by_weight[6]
 
-    c_four_baer = count_subset_incidences(code_wt_four_shells, BAER_QUAD)
-    c_four_nonbaer = count_subset_incidences(code_wt_four_shells, NONBAER_QUAD)
-    c_four_three_ok, c_four_three_lam = check_three_design(code_wt_four_shells, 4)
+    c_4_baer = count_subset_incidences(code_wt_4_shells, BAER_QUAD)
+    c_4_nonbaer = count_subset_incidences(code_wt_4_shells, NONBAER_QUAD)
+    c_4_3_ok, c_4_3_lam = check_3_design(code_wt_4_shells, 4)
 
-    c_five_baer = count_subset_incidences(code_wt_five_shells, BAER_QUAD)
-    c_five_nonbaer = count_subset_incidences(code_wt_five_shells, NONBAER_QUAD)
-    c_five_three_ok, c_five_three_lam = check_three_design(code_wt_five_shells, 5)
+    c_5_baer = count_subset_incidences(code_wt_5_shells, BAER_QUAD)
+    c_5_nonbaer = count_subset_incidences(code_wt_5_shells, NONBAER_QUAD)
+    c_5_3_ok, c_5_3_lam = check_3_design(code_wt_5_shells, 5)
 
-    d_six_baer = count_subset_incidences(dual_wt_six_shells, BAER_QUAD)
-    d_six_nonbaer = count_subset_incidences(dual_wt_six_shells, NONBAER_QUAD)
-    d_six_three_ok, d_six_three_lam = check_three_design(dual_wt_six_shells, 6)
+    d_6_baer = count_subset_incidences(dual_wt_6_shells, BAER_QUAD)
+    d_6_nonbaer = count_subset_incidences(dual_wt_6_shells, NONBAER_QUAD)
+    d_6_3_ok, d_6_3_lam = check_3_design(dual_wt_6_shells, 6)
 
-    if (c_four_baer, c_four_nonbaer) != (1, 0):
-        raise ValueError(f"Expected C_9 w=4 incidences (1, 0), got {(c_four_baer, c_four_nonbaer)}")
-    if not c_four_three_ok or c_four_three_lam != 1:
-        raise ValueError(f"Expected C_9 w=4 to be a 3-(10, 4, 1) design, got {(c_four_three_ok, c_four_three_lam)}")
+    if (c_4_baer, c_4_nonbaer) != (1, 0):
+        raise ValueError(f"Expected C_9 w=4 incidences (1, 0), got {(c_4_baer, c_4_nonbaer)}")
+    if not c_4_3_ok or c_4_3_lam != 1:
+        raise ValueError(f"Expected C_9 w=4 to be a 3-(10, 4, 1) design, got {(c_4_3_ok, c_4_3_lam)}")
 
-    if (c_five_baer, c_five_nonbaer) != (0, 2):
-        raise ValueError(f"Expected C_9 w=5 incidences (0, 2), got {(c_five_baer, c_five_nonbaer)}")
-    if not c_five_three_ok or c_five_three_lam != 6:
-        raise ValueError(f"Expected C_9 w=5 to be a 3-(10, 5, 6) design, got {(c_five_three_ok, c_five_three_lam)}")
+    if (c_5_baer, c_5_nonbaer) != (0, 2):
+        raise ValueError(f"Expected C_9 w=5 incidences (0, 2), got {(c_5_baer, c_5_nonbaer)}")
+    if not c_5_3_ok or c_5_3_lam != 6:
+        raise ValueError(f"Expected C_9 w=5 to be a 3-(10, 5, 6) design, got {(c_5_3_ok, c_5_3_lam)}")
 
-    if (d_six_baer, d_six_nonbaer) != (3, 2):
-        raise ValueError(f"Expected C_9^perp w=6 incidences (3, 2), got {(d_six_baer, d_six_nonbaer)}")
-    if not d_six_three_ok or d_six_three_lam != 5:
-        raise ValueError(f"Expected C_9^perp w=6 to be a 3-(10, 6, 5) design, got {(d_six_three_ok, d_six_three_lam)}")
+    if (d_6_baer, d_6_nonbaer) != (3, 2):
+        raise ValueError(f"Expected C_9^perp w=6 incidences (3, 2), got {(d_6_baer, d_6_nonbaer)}")
+    if not d_6_3_ok or d_6_3_lam != 5:
+        raise ValueError(f"Expected C_9^perp w=6 to be a 3-(10, 6, 5) design, got {(d_6_3_ok, d_6_3_lam)}")
 
     full_mask = (1 << LINE_LENGTH) - 1
-    baer_complements = frozenset(full_mask ^ mask for mask in code_wt_four_shells)
-    dual_six_is_complements = dual_wt_six_shells == baer_complements
-    if not dual_six_is_complements:
+    baer_complements = frozenset(full_mask ^ mask for mask in code_wt_4_shells)
+    dual_6_is_complements = dual_wt_6_shells == baer_complements
+    if not dual_6_is_complements:
         raise ValueError("Expected C_9^perp w=6 supports to equal Baer-subline complements")
 
-    witness = find_weight_five_witness(CODE_EXPONENTS, NONBAER_QUAD)
+    witness = find_weight_5_witness(CODE_EXPONENTS, NONBAER_QUAD)
     # Double-check witness independently against C_9^perp and weight/support claims.
     for dual_vec in dual_basis:
-        if dot_product_field_nine(witness.codeword, dual_vec) != FIELD_NINE.ZERO:
+        if dot_product_field_9(witness.codeword, dual_vec) != FIELD_9.ZERO:
             raise ValueError("Weight-5 witness failed orthogonality against C_9^perp")
     if len(witness.support_indices) != 5 or not set(NONBAER_QUAD).issubset(set(witness.support_indices)):
         raise ValueError("Weight-5 witness does not have weight 5 containing {0, 1, i, inf}")
 
-    nontrivial_four_designs = 0
+    nontrivial_4_designs = 0
     for shell_report in (code_report, dual_report):
         for weight, masks in shell_report.supports_by_weight.items():
             if len(masks) == math.comb(LINE_LENGTH, weight):
@@ -1657,29 +1657,29 @@ def verify_weight_shells_and_designs() -> DesignRefutationReport:
             baer_hits = count_subset_incidences(masks, BAER_QUAD)
             nonbaer_hits = count_subset_incidences(masks, NONBAER_QUAD)
             if baer_hits == nonbaer_hits:
-                nontrivial_four_designs += 1
-    if nontrivial_four_designs != 0:
-        raise ValueError(f"Unexpected nontrivial 4-design count: {nontrivial_four_designs}")
+                nontrivial_4_designs += 1
+    if nontrivial_4_designs != 0:
+        raise ValueError(f"Unexpected nontrivial 4-design count: {nontrivial_4_designs}")
 
     return DesignRefutationReport(
         code_report=code_report,
         dual_report=dual_report,
         is_near_mds=is_near_mds,
-        code_weight_four_baer=c_four_baer,
-        code_weight_four_nonbaer=c_four_nonbaer,
-        code_weight_four_is_three_design=c_four_three_ok,
-        code_weight_four_three_design_lambda=c_four_three_lam,
-        code_weight_five_baer=c_five_baer,
-        code_weight_five_nonbaer=c_five_nonbaer,
-        code_weight_five_is_three_design=c_five_three_ok,
-        code_weight_five_three_design_lambda=c_five_three_lam,
-        dual_weight_six_baer=d_six_baer,
-        dual_weight_six_nonbaer=d_six_nonbaer,
-        dual_weight_six_is_three_design=d_six_three_ok,
-        dual_weight_six_three_design_lambda=d_six_three_lam,
-        dual_weight_six_equals_baer_complements=dual_six_is_complements,
-        weight_five_witness=witness,
-        nontrivial_four_design_count=nontrivial_four_designs,
+        code_weight_4_baer=c_4_baer,
+        code_weight_4_nonbaer=c_4_nonbaer,
+        code_weight_4_is_3_design=c_4_3_ok,
+        code_weight_4_3_design_lambda=c_4_3_lam,
+        code_weight_5_baer=c_5_baer,
+        code_weight_5_nonbaer=c_5_nonbaer,
+        code_weight_5_is_3_design=c_5_3_ok,
+        code_weight_5_3_design_lambda=c_5_3_lam,
+        dual_weight_6_baer=d_6_baer,
+        dual_weight_6_nonbaer=d_6_nonbaer,
+        dual_weight_6_is_3_design=d_6_3_ok,
+        dual_weight_6_3_design_lambda=d_6_3_lam,
+        dual_weight_6_equals_baer_complements=dual_6_is_complements,
+        weight_5_witness=witness,
+        nontrivial_4_design_count=nontrivial_4_designs,
     )
 
 
@@ -1708,10 +1708,10 @@ def verify_all(max_order: int = DEFAULT_MAX_ORDER) -> VerificationSummary:
     )
 
 
-def format_witness_expression(witness: WeightFiveWitness) -> str:
+def format_witness_expression(witness: Weight5Witness) -> str:
     """Format a validated weight-5 witness as an explicit polynomial combination over F_9."""
-    if type(witness) is not WeightFiveWitness:
-        raise ValueError("witness must be a WeightFiveWitness instance")
+    if type(witness) is not Weight5Witness:
+        raise ValueError("witness must be a Weight5Witness instance")
     exponents = validate_int_sequence(
         witness.exponents, "witness.exponents", minimum=0, maximum=FIELD_ORDER - 2
     )
@@ -1745,17 +1745,17 @@ def format_witness_expression(witness: WeightFiveWitness) -> str:
         raise ValueError("witness.support_labels must be a 5-element sequence of strings")
 
     basis = build_monomial_basis(exponents, degree=DEFAULT_DEGREE)
-    expected_vec = [FIELD_NINE.ZERO] * LINE_LENGTH
+    expected_vec = [FIELD_9.ZERO] * LINE_LENGTH
     for coeff, basis_vec in zip(coefficients, basis):
         if coeff == 0:
             continue
         for pos in range(LINE_LENGTH):
-            expected_vec[pos] = FIELD_NINE.add_table[expected_vec[pos]][
-                FIELD_NINE.mul_table[coeff][basis_vec[pos]]
+            expected_vec[pos] = FIELD_9.add_table[expected_vec[pos]][
+                FIELD_9.mul_table[coeff][basis_vec[pos]]
             ]
     if tuple(expected_vec) != codeword:
         raise ValueError("witness.codeword does not match exponents and coefficients")
-    actual_support = tuple(pos for pos, val in enumerate(codeword) if val != FIELD_NINE.ZERO)
+    actual_support = tuple(pos for pos, val in enumerate(codeword) if val != FIELD_9.ZERO)
     if actual_support != support_indices:
         raise ValueError("witness.support_indices does not match codeword support")
     expected_labels = tuple(POINT_LABELS[idx] for idx in actual_support)
@@ -1764,12 +1764,12 @@ def format_witness_expression(witness: WeightFiveWitness) -> str:
 
     terms: List[str] = []
     for exp, coeff in zip(exponents, coefficients):
-        if coeff == FIELD_NINE.ZERO:
+        if coeff == FIELD_9.ZERO:
             continue
-        label = FIELD_NINE.format_element(coeff)
+        label = FIELD_9.format_element(coeff)
         if exp == 0:
             terms.append(label)
-        elif coeff == FIELD_NINE.ONE:
+        elif coeff == FIELD_9.ONE:
             terms.append(f"m_{exp}")
         else:
             terms.append(f"({label})*m_{exp}")
@@ -1781,7 +1781,7 @@ def main() -> None:
     cls = summary.classification
     grp = summary.group_structure
     des = summary.design_refutation
-    witness = des.weight_five_witness
+    witness = des.weight_5_witness
 
     print("=== 1. Exhaustive base-p combinatorial classification ===")
     print(
@@ -1791,12 +1791,12 @@ def main() -> None:
     print(f"Unique valid triple (q, d, S): {cls.valid_triples[0]}")
     print(
         "Obstructions verified: "
-        f"q=7 d=2 (2<=_7 4: {cls.obstructions.prime_seven_two_fails_maximality}), "
-        f"q=7 d=4 (4<=_7 5: {cls.obstructions.prime_seven_four_fails_maximality}), "
-        f"q=9 d=2 (2<=_3 5: {cls.obstructions.nine_degree_two_fails_maximality}), "
-        f"q=25 d=6 (c_6(2)={cls.obstructions.twentyfive_degree_six_missing_image} not in S), "
-        f"q=27 d=4 (z_high={cls.obstructions.twentyseven_degree_four_high_fixed_point}, "
-        f"|D(z_high) u D(4)|={cls.obstructions.twentyseven_degree_four_union_size} > 6)."
+        f"q=7 d=2 (2<=_7 4: {cls.obstructions.q7_degree_2_fails_maximality}), "
+        f"q=7 d=4 (4<=_7 5: {cls.obstructions.q7_degree_4_fails_maximality}), "
+        f"q=9 d=2 (2<=_3 5: {cls.obstructions.q9_degree_2_fails_maximality}), "
+        f"q=25 d=6 (c_6(2)={cls.obstructions.q25_degree_6_missing_image} not in S), "
+        f"q=27 d=4 (z_high={cls.obstructions.q27_degree_4_high_fixed_point}, "
+        f"|D(z_high) u D(4)|={cls.obstructions.q27_degree_4_union_size} > 6)."
     )
 
     print("\n=== 2. Exact F_9 linear algebra, PGL(2, 9) invariance, and Frobenius symmetry ===")
@@ -1837,31 +1837,31 @@ def main() -> None:
     print(f"Both C_9 ([10, 6, 4]) and C_9^perp ([10, 4, 6]) are near-MDS: {des.is_near_mds}.")
     print(
         f"C_9 w=4 incidences (Baer vs non-Baer): "
-        f"{des.code_weight_four_baer} vs {des.code_weight_four_nonbaer}; "
-        f"3-(10, 4, {des.code_weight_four_three_design_lambda}) design: "
-        f"{des.code_weight_four_is_three_design}."
+        f"{des.code_weight_4_baer} vs {des.code_weight_4_nonbaer}; "
+        f"3-(10, 4, {des.code_weight_4_3_design_lambda}) design: "
+        f"{des.code_weight_4_is_3_design}."
     )
     print(
         f"C_9 w=5 incidences (Baer vs non-Baer): "
-        f"{des.code_weight_five_baer} vs {des.code_weight_five_nonbaer}; "
-        f"3-(10, 5, {des.code_weight_five_three_design_lambda}) design: "
-        f"{des.code_weight_five_is_three_design}."
+        f"{des.code_weight_5_baer} vs {des.code_weight_5_nonbaer}; "
+        f"3-(10, 5, {des.code_weight_5_3_design_lambda}) design: "
+        f"{des.code_weight_5_is_3_design}."
     )
     print(
         f"C_9^perp w=6 incidences (Baer vs non-Baer): "
-        f"{des.dual_weight_six_baer} vs {des.dual_weight_six_nonbaer}; "
-        f"3-(10, 6, {des.dual_weight_six_three_design_lambda}) design: "
-        f"{des.dual_weight_six_is_three_design}; "
-        f"complements of Baer sublines: {des.dual_weight_six_equals_baer_complements}."
+        f"{des.dual_weight_6_baer} vs {des.dual_weight_6_nonbaer}; "
+        f"3-(10, 6, {des.dual_weight_6_3_design_lambda}) design: "
+        f"{des.dual_weight_6_is_3_design}; "
+        f"complements of Baer sublines: {des.dual_weight_6_equals_baer_complements}."
     )
-    formatted_vec = tuple(FIELD_NINE.format_element(val) for val in witness.codeword)
+    formatted_vec = tuple(FIELD_9.format_element(val) for val in witness.codeword)
     print(
         "Explicit C_9 weight-5 witness containing {0, 1, i, inf}: "
         f"{format_witness_expression(witness)}"
     )
     print(f"  Evaluation on P^1(F_9) {POINT_LABELS}: {formatted_vec}")
     print(f"  Support: {witness.support_labels} (indices {witness.support_indices})")
-    print(f"Nontrivial 4-designs across all weight shells of C_9 and C_9^perp: {des.nontrivial_four_design_count}")
+    print(f"Nontrivial 4-designs across all weight shells of C_9 and C_9^perp: {des.nontrivial_4_design_count}")
     print("\nALL CHECKS PASSED.")
 
 

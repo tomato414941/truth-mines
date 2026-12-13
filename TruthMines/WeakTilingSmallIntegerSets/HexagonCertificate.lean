@@ -10,7 +10,7 @@ open Polynomial
 /-! ## 15. Section 5: Proof of Theorem 1 for `|A| ≤ 6` -/
 
 /-- If `|A| ≥ 2` and `A` weakly tiles `ZMod N`, then `S_N(A)` is nonempty. -/
-lemma cyclotomicDivisors_nonempty_of_card_ge_two {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
+lemma cyclotomicDivisors_nonempty_of_card_ge_2 {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
     (hw : WeaklyTiles N A) (hge2 : 2 ≤ A.card) :
     (cyclotomicDivisors N A).Nonempty := by
   by_contra hempty
@@ -73,7 +73,7 @@ lemma tiles_of_prime_card_and_prime_pow_mem_S {N p e : ℕ} [NeZero N] {A : Fins
   exact tiles_of_satisfies_coven_meyerowitz hT1 hT2
 
 /-- Helper extracting a classified minimal block partition of `A` (`|A| ≤ 7`) at `s ∈ S_N(A)`. -/
-lemma exists_classified_partition_le_seven {N s : ℕ} {A : Finset (ZMod N)}
+lemma exists_classified_partition_le_7 {N s : ℕ} {A : Finset (ZMod N)}
     (hcard : A.card ≤ 7) (hs : s ∈ cyclotomicDivisors N A) :
     ∃ P : Finset (Finset (ZMod N)),
       (P : Set (Finset (ZMod N))).PairwiseDisjoint id ∧
@@ -104,7 +104,7 @@ lemma exists_classified_partition_le_seven {N s : ℕ} {A : Finset (ZMod N)}
     intro x hx
     rw [← hP_union]
     exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
-  exact classify_minVanishing_le_seven hs_gt1 ((Finset.card_le_card hB_sub).trans hcard) (hP_min B hB)
+  exact classify_minVanishing_le_7 hs_gt1 ((Finset.card_le_card hB_sub).trans hcard) (hP_min B hB)
 
 /-- Cardinality of any classified minimal block (`2, 3, 5, 6, or 7`). -/
 lemma classified_block_card {N s : ℕ} {B : Finset (ZMod N)}
@@ -152,7 +152,7 @@ lemma prime_pow_mem_cyclotomicDivisors_of_rp_blocks {N s p : ℕ} [NeZero N] {A 
   exact ⟨hp, hp_s, cyclotomicDivisors_of_all_rp_blocks hs_dvd P hdisj hunion hall hpe_dvd hpe_gt1 hvp⟩
 
 /-- **Cases `2 ≤ |A| ≤ 4`**: Every `s ∈ S_N(A)` is anchored by Lemma 4.1, and `|A|` is a prime power. -/
-lemma tiles_of_weaklyTiles_card_two_to_four {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
+lemma tiles_of_weaklyTiles_card_2_to_4 {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
     (hw : WeaklyTiles N A) (h2 : 2 ≤ A.card) (h4 : A.card ≤ 4) :
     Tiles N A := by
   have hA_ne : A.Nonempty := weaklyTiles_nonempty hw
@@ -160,7 +160,7 @@ lemma tiles_of_weaklyTiles_card_two_to_four {N : ℕ} [NeZero N] {A : Finset (ZM
       ∃ p : ℕ, p.Prime ∧ p ∣ s ∧ p ^ (s.factorization p) ∈ cyclotomicDivisors N A := by
     intro s hs
     obtain ⟨P, hdisj, hunion, hsum_card, hcls⟩ :=
-      exists_classified_partition_le_seven (by omega) hs
+      exists_classified_partition_le_7 (by omega) hs
     have hB_leA : ∀ B ∈ P, B.card ≤ A.card := fun B hB =>
       Finset.card_le_card (fun x hx => by rw [← hunion]; exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩)
     have hcases : A.card = 2 ∨ A.card = 3 ∨ A.card = 4 := by omega
@@ -239,7 +239,7 @@ lemma tiles_of_weaklyTiles_card_two_to_four {N : ℕ} [NeZero N] {A : Finset (ZM
 
 /-- **Case `|A| = 5`**: Either an `R_5` divisor anchors `5^e ∈ S_N(A)`, or all divisors split as
 `R_2 + R_3` with a common `3`-adic valuation `j`, contradicted by fibre cover `J = {(3, j)}`. -/
-lemma tiles_of_weaklyTiles_card_five {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
+lemma tiles_of_weaklyTiles_card_5 {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
     (hw : WeaklyTiles N A) (hA5 : A.card = 5) :
     Tiles N A := by
   have hA_ne : A.Nonempty := weaklyTiles_nonempty hw
@@ -251,7 +251,7 @@ lemma tiles_of_weaklyTiles_card_five {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
         IsRpBlock 2 s ZMod.val P2 ∧ IsRpBlock 3 s ZMod.val T3) := by
     intro s hs
     obtain ⟨P, hdisj, hunion, hsum_card, hcls⟩ :=
-      exists_classified_partition_le_seven (by omega) hs
+      exists_classified_partition_le_7 (by omega) hs
     have hB_subA : ∀ B ∈ P, B ⊆ A := fun B hB x hx => by
       rw [← hunion]; exact Finset.mem_biUnion.mpr ⟨B, hB, hx⟩
     by_cases hex5 : ∃ B ∈ P, B.card = 5
@@ -379,7 +379,7 @@ lemma tiles_of_weaklyTiles_card_five {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
       have haT : a ∈ T_s := (Finset.mem_sdiff.mp ha).1
       have hbT : b ∈ T_s := (Finset.mem_sdiff.mp hb).1
       exact hTs_disagree a haT b hbT hab (hPs'_modj a (hsdiff_sub_Ps' ha) b (hsdiff_sub_Ps' hb))
-    rcases cyclotomicDivisors_nonempty_of_card_ge_two hw (by omega) with ⟨s₀, hs₀⟩
+    rcases cyclotomicDivisors_nonempty_of_card_ge_2 hw (by omega) with ⟨s₀, hs₀⟩
     let j₀ := s₀.factorization 3
     obtain ⟨_, T₀, -, -, -, hT₀⟩ := hall_23 s₀ hs₀
     have hs₀_dvd : s₀ ∣ N := (Nat.mem_divisors.mp (Finset.mem_filter.mp hs₀).1).1
@@ -568,7 +568,7 @@ lemma hexagon_certificate_contradiction {N K : ℕ} [NeZero N] {A : Finset (ZMod
 
 /-- **Case `|A| = 6` (reduced modulus `N = lcm S_N(A)`)**: Complete proof via Claims A & B,
 fibre covers for `(T1)`, and the Hexagon Certificate for `(T2)`. -/
-lemma tiles_of_weaklyTiles_card_six_lcm {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
+lemma tiles_of_weaklyTiles_card_6_lcm {N : ℕ} [NeZero N] {A : Finset (ZMod N)}
     (hN_pos : 0 < N) (hw : WeaklyTiles N A) (hA6 : A.card = 6)
     (hN_lcm : (cyclotomicDivisors N A).lcm id = N) :
     Tiles N A := by
@@ -584,7 +584,7 @@ lemma tiles_of_weaklyTiles_card_six_lcm {N : ℕ} [NeZero N] {A : Finset (ZMod N
       IsTemplate30Block templateR53 s ZMod.val A := by
     intro s hs
     obtain ⟨P, hdisj, hunion, hsum_card, hcls⟩ :=
-      exists_classified_partition_le_seven (by omega) hs
+      exists_classified_partition_le_7 (by omega) hs
     by_cases hex6 : ∃ B ∈ P, B.card = 6
     · right; right
       rcases hex6 with ⟨B, hBP, hB6⟩
@@ -736,12 +736,12 @@ lemma tiles_of_weaklyTiles_card_six_lcm {N : ℕ} [NeZero N] {A : Finset (ZMod N
           have heq_j : s.factorization 3 = j :=
             hpp_unique_pow 3 (s.factorization 3) j (by decide) he1 hj_ge1 hanc3.2.2 hj_inS
           exact ⟨3, by simp [heq_j]⟩
-        · exact False.elim (pow_three_not_mem_cyclotomicDivisors_of_templateR53 hγ hj_inS)
+        · exact False.elim (pow_3_not_mem_cyclotomicDivisors_of_templateR53 hγ hj_inS)
       have hbound := fibre_cover_card_le hw hJ_valid hcov
       rw [hA6, Finset.prod_singleton] at hbound; dsimp at hbound; omega
     · -- Neither `2^i` nor `3^j` in `S`: all `s ∈ S` have Type γ, sharing `v_5(s)` -> `6 ≤ 5`!
       push Not at hex_pow3
-      rcases cyclotomicDivisors_nonempty_of_card_ge_two hw (by omega) with ⟨s₀, hs₀⟩
+      rcases cyclotomicDivisors_nonempty_of_card_ge_2 hw (by omega) with ⟨s₀, hs₀⟩
       have hall_gamma : ∀ s ∈ cyclotomicDivisors N A, IsTemplate30Block templateR53 s ZMod.val A := by
         intro s hs
         rcases htype6 s hs with hα | ⟨P, hdisj, hunion, hall3⟩ | hγ
@@ -959,7 +959,7 @@ lemma tiles_of_weaklyTiles_card_six_lcm {N : ℕ} [NeZero N] {A : Finset (ZMod N
               (by decide : Nat.Prime 3).factorization_pow, Finsupp.single_eq_same,
               zero_add, hv3]
         exact hnot_23 (cyclotomicDivisors_of_all_rp_blocks hs_dvd P hdisj hunion hall3 hs'_dvd hs'_gt1 hvp3)
-      · exact False.elim (pow_three_not_mem_cyclotomicDivisors_of_templateR53 hγ hj_inS)
+      · exact False.elim (pow_3_not_mem_cyclotomicDivisors_of_templateR53 hγ hj_inS)
     -- Deduce `N.factorization 2 = i` and `N.factorization 3 = j` from `N = S.lcm id`!
     have hN_v2 : N.factorization 2 = i := by
       have hi_le : i ≤ N.factorization 2 :=
@@ -1126,15 +1126,15 @@ lemma tiles_of_weaklyTiles_card_six_lcm {N : ℕ} [NeZero N] {A : Finset (ZMod N
     exact h23_inS
   exact tiles_of_satisfies_coven_meyerowitz hT1 hT2
 
-/-- **Case `|A| = 6`**: Complete proof via `(F5)` descent and `tiles_of_weaklyTiles_card_six_lcm`. -/
-lemma tiles_of_weaklyTiles_card_six {N₀ : ℕ} [NeZero N₀] {A₀ : Finset (ZMod N₀)}
+/-- **Case `|A| = 6`**: Complete proof via `(F5)` descent and `tiles_of_weaklyTiles_card_6_lcm`. -/
+lemma tiles_of_weaklyTiles_card_6 {N₀ : ℕ} [NeZero N₀] {A₀ : Finset (ZMod N₀)}
     (hw₀ : WeaklyTiles N₀ A₀) (hA₀6 : A₀.card = 6) :
     Tiles N₀ A₀ := by
   obtain ⟨hN_dvd, hN_pos, hinj_π, hw, hS_eq, hlift⟩ := weaklyTiles_descent_lcm hw₀
   apply hlift
   have hA6 : (A₀.image (ZMod.castHom hN_dvd (ZMod ((cyclotomicDivisors N₀ A₀).lcm id)))).card = 6 := by
     rw [Finset.card_image_of_injOn hinj_π, hA₀6]
-  exact @tiles_of_weaklyTiles_card_six_lcm ((cyclotomicDivisors N₀ A₀).lcm id) ⟨hN_pos.ne'⟩ _
+  exact @tiles_of_weaklyTiles_card_6_lcm ((cyclotomicDivisors N₀ A₀).lcm id) ⟨hN_pos.ne'⟩ _
     hN_pos hw hA6 (congrArg (fun S => S.lcm id) hS_eq)
 
 end TruthMines.WeakTilingSmallIntegerSets

@@ -12,7 +12,7 @@ An [independent improvement](https://isitsolved.com/journal/2611.00173/the-41-bo
 gave 42 non-focal points. The existing [Lean development](../../TruthMines/BinaryQFanoAlphaBounds/)
 gave 44, or an upper bound of 19 β-flats.
 
-There are exactly **eight** extremal sections up to $\mathrm{GL}(6,2)$.
+There are exactly **8** extremal sections up to $\mathrm{GL}(6,2)$.
 
 | Dimension of focal span | Rank of its alternating form | Automorphism group orders, with multiplicity |
 | --- | --- | --- |
@@ -37,12 +37,13 @@ python3 -B tools/verify_lean.py --compiled TruthMines/BinaryQFanoAlphaBounds/{An
 [AnchoredStars.lean](../../TruthMines/BinaryQFanoAlphaBounds/AnchoredStars.lean)
 reduces the upper bounds to the explicit finite proposition `StarBounds`.
 [ExtremalSections.lean](../../TruthMines/BinaryQFanoAlphaBounds/ExtremalSections.lean)
-uses it to exclude the registered sixteen-flat question and transfer the
-bounds to designs. Both developments keep the finite check as a hypothesis.
-The existing fifteen-flat witness is already checked by the Lean kernel.
+uses `no_16_beta_flats_of_starBounds` to rule out 16 β-flats and
+`global_bounds_of_starBounds` to transfer the bounds to designs. Both
+theorems assume `StarBounds`. The Lean kernel independently checks the
+15-flat witness in `witness48HyperplaneSection_betaFlats_and_nonFocalPoints`.
 
 [verify_sections.py](verify_sections.py) checks that hypothesis by independent
-exhaustion. It also checks the orbit classification and the eleven-focus
+exhaustion. It also checks the orbit classification and the 11-focus
 spanning witness. This part is outside Lean. Kernel evaluation of the direct
 section predicate would involve $\binom{1395}{45}$ candidates. Even the reduced
 search uses graphs with up to 3,528 vertices, repeated intersections of
@@ -54,7 +55,7 @@ claims on trust.
 In [classes.txt](classes.txt), each row gives the focal dimension, the
 automorphism order and 45 comma-separated triples of basis vectors, one
 triple per plane. [spanning.txt](spanning.txt) gives just the 45 triples for
-a section with eleven spanning foci. Integers are six-bit vectors, addition
+a section with 11 spanning foci. Integers are six-bit vectors, addition
 is XOR and the point set of a plane consists of all seven nonempty subset
 sums. All representatives are checked directly. The search for upper bounds
 does not use these representatives.
@@ -72,7 +73,7 @@ on all five planes, by the line condition.
 
 Write $G(x)=\ker f_x$ for the unique nonzero binary linear form with this
 kernel. Distinct foci have distinct rows $f_x$. For any set $A$ of at
-least twelve marked foci, $f_x(y)=f_y(x)$ on $A$ because vanishing means
+least 12 marked foci, $f_x(y)=f_y(x)$ on $A$ because vanishing means
 that the points coincide or share a plane. The diagonal is zero. On
 $F=\langle A\rangle$ these rows give an alternating form $\omega$.
 Indeed, extend the rows from a basis in $A$ linearly. Symmetry with the
@@ -98,11 +99,11 @@ in the dual space cannot supply the required number of foci.
 ## Exhaustion
 
 The precise check for `StarBounds` is that every such $A$ has size at
-most 15 and has proper span. If $F=H$, seek twelve marked points spanning
-$H$. Otherwise only $|A|\ge15$ needs checking, and we seek fifteen marked
+most 15 and has proper span. If $F=H$, seek 12 marked points spanning
+$H$. Otherwise only $|A|\ge15$ needs checking, and we seek 15 marked
 points spanning $F$. In either search the two marked points can be kept.
 Extend them to a basis using points of $A$ and then fill to the requested
-size from $A$. In particular, a section with sixteen or more foci cannot
+size from $A$. In particular, a section with 16 or more foci cannot
 escape the test by having extra, unmarked foci.
 
 * For each label $(x,f)$, `stars` partitions the 30 other points of
@@ -133,9 +134,9 @@ escape the test by having extra, unmarked foci.
   every legal new plane on the first point of deficient degree. Some
   such plane is forced in any completion, and 45 planes with all degrees
   at most five have every degree exactly five. There is no completion
-  with twelve spanning foci. For every other completion `section_data`
+  with 12 spanning foci. For every other completion `section_data`
   checks all 63 hyperplanes by both the inner-plane and star definitions
-  and finds exactly fifteen foci.
+  and finds exactly 15 foci.
 
 | $\dim F$ | Rank on $F$ | Marked points | Pair orbits before weight pruning | Distinct sections after normalization |
 | --- | --- | --- | --- | --- |
@@ -166,7 +167,7 @@ most 15 per hyperplane. If there are more than 15 globally, choose a
 hyperplane maximizing the intersection with the α-points. They must span
 it. Otherwise their span has dimension at most five, so adjoining one
 outside α-point still fits in some hyperplane, contradicting maximality.
-The spanning bound now gives at most eleven α-points in every hyperplane.
+The spanning bound now gives at most 11 α-points in every hyperplane.
 The binary Griesmer transfer with $63-11=52$ gives at least **108**
 non-α-points and at most **19** α-points globally.
 

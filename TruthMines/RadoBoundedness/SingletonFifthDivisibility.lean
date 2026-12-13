@@ -83,7 +83,7 @@ private theorem budget_of_unit {p d s : ℕ} {a b c : ℤ}
     rw [add_right_comm a c b] at H'
     omega
   · simp [support, ha, hb, hc] at hd he
-    have H := shared_valuation_bounds_of_not_avoids_eleven hp
+    have H := shared_valuation_bounds_of_not_avoids_11 hp
       (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn))
       (fun h => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h))) hb hc ha
     omega

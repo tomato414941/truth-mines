@@ -29,7 +29,7 @@ private theorem prime_dvd {p : ℕ} (hp : p.Prime) (hle : p ≤ 79)
     {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) :
     (p : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c) := by
   by_cases hsmall : p ≤ 41
-  · exact dvd_subset_sum_product_of_prime_le_forty_one hp hsmall hno
+  · exact dvd_subset_sum_product_of_prime_le_41 hp hsmall hno
   by_contra bad
   apply hno
   have classify : ∀ q : Fin 80, 41 < q.val → q.val.Prime →
@@ -37,19 +37,19 @@ private theorem prime_dvd {p : ℕ} (hp : p.Prime) (hle : p ≤ 79)
   have primes : p=43 ∨ p=47 ∨ p=53 ∨ p=59 ∨ p=61 ∨ p=67 ∨ p=71 ∨ p=73 ∨ p=79 :=
     classify ⟨p,by omega⟩ (by exact Nat.lt_of_not_ge hsmall) hp
   rcases primes with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact avoids_eleven_of_auxiliary_43 bad
-  · exact avoids_eleven_of_auxiliary_47 bad
-  · exact avoids_eleven_of_auxiliary_53 bad
-  · exact avoids_eleven_of_auxiliary_59 bad
-  · exact avoids_eleven_of_auxiliary_61 bad
-  · exact avoids_eleven_of_auxiliary_67 bad
-  · exact avoids_eleven_of_auxiliary_71 bad
-  · exact avoids_eleven_of_auxiliary_73 bad
-  · exact avoids_eleven_of_auxiliary_79 bad
+  · exact avoids_11_of_auxiliary_43 bad
+  · exact avoids_11_of_auxiliary_47 bad
+  · exact avoids_11_of_auxiliary_53 bad
+  · exact avoids_11_of_auxiliary_59 bad
+  · exact avoids_11_of_auxiliary_61 bad
+  · exact avoids_11_of_auxiliary_67 bad
+  · exact avoids_11_of_auxiliary_71 bad
+  · exact avoids_11_of_auxiliary_73 bad
+  · exact avoids_11_of_auxiliary_79 bad
 
 /-- Every prime up to 79 divides the product of the seven subset sums
 of an eleven-colour obstruction. -/
-theorem primorial_seventy_nine_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) :
+theorem primorial_79_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) :
     primorial 79 ∣ (a.natAbs*b.natAbs*c.natAbs)*
       ((a+b).natAbs*(a+c).natAbs*(b+c).natAbs*(a+b+c).natAbs) := by
   unfold primorial
@@ -63,7 +63,7 @@ theorem primorial_seventy_nine_dvd {a b c : ℤ} (hno : ¬AvoidsThree a b c 11) 
 
 private theorem primorial_value : primorial 79 = 3217644767340672907899084554130 := by decide
 
-private theorem quality_seventeen_ninths {r K H : ℕ} (hH : 10^70<H)
+private theorem quality_17_div_9 {r K H : ℕ} (hH : 10^70<H)
     (hk : H^10 ≤ 4^15*K^12) (hr : (32*r^5)^4 ≤ 15^4*172^20*2^8*H^8) :
     r^17 < K^9 := by
   have hpos : 0<H := by omega
@@ -88,7 +88,7 @@ private theorem quality_seventeen_ninths {r K H : ℕ} (hH : 10^70<H)
 private theorem height_gt {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
     (hn : NonRadoThree a b (-c)) (hg : (a.natAbs.gcd b.natAbs).gcd c.natAbs=1)
     (hno : ¬AvoidsThree a b (-c) 11) : 10^70 < max b.natAbs c.natAbs := by
-  have P := primorial_seventy_nine_dvd hno
+  have P := primorial_79_dvd hno
   simp only [Int.natAbs_neg,←sub_eq_add_neg] at P
   have L := SubsetSumRadical.squarefree_height ha hab hc hn hg hno (squarefree_primorial 79) P
   rw [primorial_value] at L
@@ -98,17 +98,17 @@ private theorem height_gt {a b c : ℤ} (ha : 0<a) (hab : a≤b) (hc : 0<c)
 
 /-- An eleven-colour obstruction of any signs, gcd or height gives a positive
 coprime abc sum of quality strictly greater than seventeen ninths. -/
-theorem exists_abc_quality_gt_seventeen_ninths (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem exists_abc_quality_gt_17_div_9 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (hcol : 11 < minColours a) :
     ∃ x y : ℕ, 0<x ∧ 0<y ∧ x.Coprime y ∧ radical (x*y*(x+y))^17 < (x+y)^9 := by
   by_contra h
   apply (not_lt_of_ge ?_) hcol
   let M := max (a 0).natAbs (max (a 1).natAbs (a 2).natAbs)
-  refine minColours_le_eleven_of_ordered_height (M := M) ?_ a hn ?_
+  refine minColours_le_11_of_ordered_height (M := M) ?_ a hn ?_
   · intro u v w hu huv hw hN hg _ _ _
     by_contra hno
     obtain ⟨x,y,hx,hy,hcop,hH,hr⟩ := exists_abc_of_ordered hu huv hw hN hg hno
-    exact h ⟨x,y,hx,hy,hcop,quality_seventeen_ninths (height_gt hu huv hw hN hg hno) hH hr⟩
+    exact h ⟨x,y,hx,hy,hcop,quality_17_div_9 (height_gt hu huv hw hN hg hno) hH hr⟩
   · intro i
     fin_cases i <;> simp [M]
 
@@ -116,17 +116,17 @@ end QuadraticAbc
 
 /-- The explicit seventeen-ninths abc inequality for all positive coprime
 sums implies the uniform eleven-colour bound. -/
-theorem minColours_le_eleven_of_abc_seventeen_ninths
+theorem minColours_le_11_of_abc_17_div_9
     (habc : ∀ x y : ℕ, 0<x → 0<y → x.Coprime y → (x+y)^9 ≤ radical (x*y*(x+y))^17)
     (a : Fin 3 → ℤ) (hn : ¬RadoCondition a) : minColours a ≤ 11 := by
   by_contra! h
-  obtain ⟨x,y,hx,hy,hcop,hr⟩ := QuadraticAbc.exists_abc_quality_gt_seventeen_ninths a hn h
+  obtain ⟨x,y,hx,hy,hcop,hr⟩ := QuadraticAbc.exists_abc_quality_gt_17_div_9 a hn h
   exact (not_lt_of_ge (habc x y hx hy hcop)) hr
 
 /-- Eleven colours suffice up to coefficient height ten to the seventieth power. -/
-theorem minColours_le_eleven_of_height_le_ten_pow_seventy (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
+theorem minColours_le_11_of_height_le_10_pow_70 (a : Fin 3 → ℤ) (hn : ¬RadoCondition a)
     (h : ∀ i, (a i).natAbs ≤ 10^70) : minColours a ≤ 11 := by
-  apply minColours_le_eleven_of_ordered_height _ a hn h
+  apply minColours_le_11_of_ordered_height _ a hn h
   intro x y z hx hxy hz hN hg _ Y Z
   by_contra hno
   exact (not_lt_of_ge (max_le Y Z)) (QuadraticAbc.height_gt hx hxy hz hN hg hno)

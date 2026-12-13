@@ -24,7 +24,7 @@ private theorem singleton_prime_bounds {a b c : ℤ} {p e : ℕ} (hp : p.Prime)
 
 /-- A prime dividing two coefficients in an eleven-colour obstruction divides them
 to the same order, and divides their sum to more than eight thirds of that order. -/
-theorem shared_valuation_bounds_of_not_avoids_eleven {a b c : ℤ} {p : ℕ} (hp : p.Prime)
+theorem shared_valuation_bounds_of_not_avoids_11 {a b c : ℤ} {p : ℕ} (hp : p.Prime)
     (hNR : NonRadoThree a b c) (hno : ¬ AvoidsThree a b c 11)
     (ha : vp p a ≠ 0) (hb : vp p b ≠ 0) (hc : vp p c = 0) :
     vp p a = vp p b ∧ 8 * vp p a < 3 * vp p (a + b) := by
@@ -78,11 +78,11 @@ private theorem pair_valuation_bound {a b c : ℤ} {p : ℕ} (hp : p.Prime)
     have hd := Nat.dvd_gcd (Nat.dvd_gcd (dvd_of_pos hNR.h₁ ha) (dvd_of_pos hNR.h₂ hb))
       (dvd_of_pos hNR.h₃ hc)
     exact hp.not_dvd_one (hgcd ▸ hd)
-  obtain ⟨heq, hs⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hNR hno ha hb hc
+  obtain ⟨heq, hs⟩ := shared_valuation_bounds_of_not_avoids_11 hp hNR hno ha hb hc
   omega
 
 /-- The pair-product divisibility forced by failure of an eleven-colouring. -/
-theorem pair_dvd_of_not_avoids_eleven {a b c : ℤ} (hNR : NonRadoThree a b c)
+theorem pair_dvd_of_not_avoids_11 {a b c : ℤ} (hNR : NonRadoThree a b c)
     (hgcd : Nat.gcd (Nat.gcd a.natAbs b.natAbs) c.natAbs = 1)
     (hno : ¬ AvoidsThree a b c 11) :
     (a.natAbs * b.natAbs) ^ 20 ∣ c.natAbs ^ 20 * (a + b + c).natAbs ^ 32 *
@@ -114,12 +114,12 @@ private theorem coprime_pair_unit_bound {a b c : ℤ} {p e : ℕ} (hp : p.Prime)
       (fun h => hno (avoidsThree_swap₂₃ h)) ha hc he (by omega)
     rw [show a + c + b = a + b + c by ring] at ht
     omega
-  obtain ⟨heq, hs⟩ := shared_valuation_bounds_of_not_avoids_eleven hp hNR hno ha hb hc
+  obtain ⟨heq, hs⟩ := shared_valuation_bounds_of_not_avoids_11 hp hNR hno ha hb hc
   omega
 
 /-- The tenth power of the pair gcd accounts for all primes shared by the
 second and third coefficients in the degree-thirteen pair estimate. -/
-theorem pair_gcd_dvd_of_not_avoids_eleven {a b c : ℤ} (hn : NonRadoThree a b c)
+theorem pair_gcd_dvd_of_not_avoids_11 {a b c : ℤ} (hn : NonRadoThree a b c)
     (hg : (a.natAbs.gcd b.natAbs).gcd c.natAbs = 1) (hno : ¬AvoidsThree a b c 11) :
     a.natAbs^3 * (b.natAbs*c.natAbs)^5 ∣
       (b.natAbs.gcd c.natAbs)^10 * (((a+b).natAbs*(a+c).natAbs)^3 * (a+b+c).natAbs^5) := by
@@ -147,7 +147,7 @@ theorem pair_gcd_dvd_of_not_avoids_eleven {a b c : ℤ} (hn : NonRadoThree a b c
       have low := congrArg (fun k : ℕ => k.factorization p) hg
       simp (disch := positivity) [Nat.factorization_gcd,Finsupp.inf_apply] at low
       have ha0 : vp p a = 0 := by unfold vp at *; omega
-      have balance := (shared_valuation_bounds_of_not_avoids_eleven hp
+      have balance := (shared_valuation_bounds_of_not_avoids_11 hp
         (nonRadoThree_swap₂₃ (nonRadoThree_swap₁₂ hn))
         (fun h => hno (avoidsThree_swap₁₂ (avoidsThree_swap₂₃ h))) hb0 hc0 ha0).1
       omega
@@ -192,14 +192,14 @@ private theorem coprime_pair_dvd_with_bonus {a b c : ℤ} {d : ℕ}
 
 /-- If the second and third coefficients are coprime, an eleven-colour
 obstruction forces a degree-thirteen product to divide a degree-eleven product. -/
-theorem coprime_pair_dvd_of_not_avoids_eleven {a b c : ℤ} (hNR : NonRadoThree a b c)
+theorem coprime_pair_dvd_of_not_avoids_11 {a b c : ℤ} (hNR : NonRadoThree a b c)
     (hcop : b.natAbs.Coprime c.natAbs) (hno : ¬ AvoidsThree a b c 11) :
     a.natAbs ^ 3 * (b.natAbs * c.natAbs) ^ 5 ∣
       ((a + b).natAbs * (a + c).natAbs) ^ 3 * (a + b + c).natAbs ^ 5 := by
   simpa using coprime_pair_dvd_with_bonus (d := 1) hNR hcop hno (one_dvd _) (by simp)
 
 /-- The local surplus gives one additional factor of any coefficient prime. -/
-theorem prime_mul_coprime_pair_dvd_of_not_avoids_eleven {a b c : ℤ} {p : ℕ}
+theorem prime_mul_coprime_pair_dvd_of_not_avoids_11 {a b c : ℤ} {p : ℕ}
     (hNR : NonRadoThree a b c) (hcop : b.natAbs.Coprime c.natAbs)
     (hno : ¬ AvoidsThree a b c 11) (hp : p.Prime) (hd : p ∣ a.natAbs * b.natAbs * c.natAbs) :
     p * (a.natAbs ^ 3 * (b.natAbs * c.natAbs) ^ 5) ∣

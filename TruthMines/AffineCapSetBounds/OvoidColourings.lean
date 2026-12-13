@@ -3,7 +3,7 @@ import TruthMines.AffineCapSetBounds.TwoColourings
 /-!
 # Two simultaneous colourings of the ternary ovoid
 
-The address space has dimension four. Each of the 20 ovoid vectors has
+The address space has dimension 4. Each of the 20 ovoid vectors has
 a pair of colours, one for each extendable triple. There are also 16
 addresses with the first colour replaced by 0, 16 with the second replaced
 by 0, and 16 with **both** replaced. The last class is the gain over
@@ -41,16 +41,16 @@ set_option maxHeartbeats 3000000 in
 private theorem compatibility : ∀ i j r : Fin 9, i ≤ j → j ≤ r → i ≠ r →
     blocked (row i) (row j) (row r) = true ∨
     blocked (col i) (col j) (col r) = true ∨
-    checkAvoidSumFour (pred i) (pred j) (pred r) = true := by decide +kernel
+    checkAvoidSum4 (pred i) (pred j) (pred r) = true := by decide +kernel
 
 def pattern : Pattern 4 where
-  addr i := liftFour (pred i)
+  addr i := lift4 (pred i)
   addr_cap := by
-    have check : ∀ i, checkCapPredFour (pred i) = true := by decide +kernel
-    exact fun i => liftFour_isCapSet (check i)
+    have check : ∀ i, checkCapPred4 (pred i) = true := by decide +kernel
+    exact fun i => lift4_isCapSet (check i)
   compatible := by
     intro i j r hij hjr hir
-    exact (compatibility i j r hij hjr hir).imp_right (Or.imp_right liftFour_avoid_zero_sum)
+    exact (compatibility i j r hij hjr hir).imp_right (Or.imp_right lift4_avoid_zero_sum)
 
 /-- Ignoring both extensions recovers the standard ovoid. -/
 theorem original_addresses :
@@ -58,8 +58,8 @@ theorem original_addresses :
       ovoidSetOne ∪ ovoidSetTwo := by
   have check : ∀ c, (pred 4 c || pred 5 c || pred 7 c || pred 8 c) =
       (predOvoidOne c || predOvoidTwo c) := by decide +kernel
-  simp only [pattern, ovoidSetOne, ovoidSetTwo, union_liftFour]
-  exact congrArg liftFour (funext check)
+  simp only [pattern, ovoidSetOne, ovoidSetTwo, union_lift4]
+  exact congrArg lift4 (funext check)
 
 variable (T : ExtendableTriple d a b) (U : ExtendableTriple n k l)
 
@@ -67,7 +67,7 @@ theorem card : (pattern.cap T U).card = a * k * 20 + (b * k + a * l + b * l) * 1
   have count : ∀ i, ((List.finRange 81).filter (pred i)).length = (addresses i).length :=
     by decide +kernel
   rw [Pattern.card]
-  simp only [pattern, card_liftFour, count]
+  simp only [pattern, card_lift4, count]
   simp only [Fin.sum_univ_succ, Finset.univ_eq_empty, Finset.sum_empty, add_zero]
   change b*l*16 + (b*k*8 + (b*k*8 + (a*l*8 + (a*k*8 + (a*k*4 +
     (a*l*8 + (a*k*4 + a*k*4))))))) = _
@@ -82,19 +82,19 @@ theorem zero_notMem : 0 ∉ pattern.cap T U := by
     rw [← rightProj_concatVec (m := d+n) (r := 4) _ y, h]
     rfl
   subst y
-  have hp := mem_liftFour.mp hy
+  have hp := mem_lift4.mp hy
   exact Bool.false_ne_true ((check i).symm.trans hp)
 
 theorem symmetric (hT : T.Symmetric) (hU : U.Symmetric) : NegClosed (pattern.cap T U) := by
   have check : ∀ i, ((List.finRange 81).filter (pred i)).all
-    (fun c => pred i (negSumFour c 0)) = true := by decide +kernel
+    (fun c => pred i (negSum4 c 0)) = true := by decide +kernel
   refine ⟨fun x hx => ?_⟩
   obtain ⟨i, hi, hx⟩ := Finset.mem_biUnion.mp hx
-  have ha : NegClosed (liftFour (pred i)) := by
+  have ha : NegClosed (lift4 (pred i)) := by
     refine ⟨fun y hy => ?_⟩
-    rw [mem_liftFour, encodeFour_neg]
+    rw [mem_lift4, encode4_neg]
     exact List.all_eq_true.mp (check i) _ (List.mem_filter.mpr
-      ⟨List.mem_finRange _, mem_liftFour.mp hy⟩)
+      ⟨List.mem_finRange _, mem_lift4.mp hy⟩)
   exact Finset.mem_biUnion.mpr ⟨i, hi, (negClosed_concat
     (negClosed_concat (hT.part (row i)) (hU.part (col i))) ha).mem_neg x hx⟩
 

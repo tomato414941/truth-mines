@@ -64,7 +64,7 @@ theorem parameter_pair_identity : (81 - 1) * 3 = 16 * (16 - 1) := by
   decide
 
 /-- Design order `n = k - λ = 13` for `2-(81, 16, 3)`. -/
-theorem design_order_eq_thirteen : 16 - 3 = 13 := by
+theorem design_order_eq_13 : 16 - 3 = 13 := by
   decide
 
 namespace SymmetricDesign
@@ -133,7 +133,7 @@ theorem point_degree_eq (D : SymmetricDesign V B v k lam)
   exact Nat.eq_of_mul_eq_mul_right (by omega) hmul
 
 /-- Every point of a `Triplane81163` lies in `16` blocks. -/
-theorem point_degree_sixteen (D : Triplane81163 V B) (x : V) :
+theorem point_degree_16 (D : Triplane81163 V B) (x : V) :
     (D.blocksThrough x).card = 16 :=
   D.point_degree_eq (by decide) parameter_pair_identity x
 

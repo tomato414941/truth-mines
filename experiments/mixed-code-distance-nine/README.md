@@ -1,4 +1,4 @@
-# Four binary and ten ternary coordinates at distance nine
+# Four binary and 10 ternary coordinates at distance 9
 
 We prove $N(4,10,9)\le 19$ for unrestricted codes in the Hamming metric.
 [Brouwer's mixed-code table](https://aeb.win.tue.nl/codes/23codes.html#d9)
@@ -7,15 +7,15 @@ lists 18–20 at distance 9, row 4, column 10. The new upper bound leaves
 [Brouwer, Hämäläinen, Östergård and Sloane tables](https://neilsloane.com/doc/Me226.pdf)
 cover lengths through 13. The distance-nine improvement in
 [Litjens, Table 1](https://arxiv.org/pdf/1606.06930#page=11)
-concerns one binary and thirteen ternary coordinates.
+concerns one binary and 13 ternary coordinates.
 
 ## Equality inside each binary half
 
-[DistanceNine.lean](../../TruthMines/MixedHammingCodes/DistanceNine.lean)
+[Distance9.lean](../../TruthMines/MixedHammingCodes/Distance9.lean)
 reduces the bound to the finite proposition `NoBalancedArray`. Restrict
-a putative counterexample to twenty words. Call the rows sharing one
+a putative counterexample to 20 words. Call the rows sharing one
 specified value of a specified bit a *half*. Within a half only three
-binary and ten ternary positions contribute to distances.
+binary and 10 ternary positions contribute to distances.
 
 For $m$ rows, a column with symbol counts $n_a$ contributes
 $\sum_a n_a(m-n_a)$ to the ordered distance sum. The two cases give
@@ -25,7 +25,7 @@ $\sum_a n_a(m-n_a)$ to the ordered distance sum. The two cases give
 | 11 | $11\cdot10\cdot9=990$ | $3\cdot60+10\cdot80=980$ |
 | 10 | $10\cdot9\cdot9=810$ | $3\cdot50+10\cdot66=810$ |
 
-No half contains eleven rows, so each has ten. Equality forces all
+No half contains 11 rows, so each has ten. Equality forces all
 remaining bits to split each half five to five and each ternary column
 to have counts 4, 3, 3 there. Every two distinct rows sharing any bit
 have distance exactly nine. These are precisely the conditions used by
@@ -41,7 +41,7 @@ search over $3^{20}$ assignments for even one labelled ternary column.
 A binary table $n$ counts the rows with each four-bit pattern, indexed
 from 0 to 15. The first two bits have table $(5,5,5,5)$. For each new
 bit, split each old entry into its two nonnegative parts in every way
-that puts ten rows on each side and five in each cell with any previous
+that puts 10 rows on each side and five in each cell with any previous
 bit. The checker verifies that all 96 tables are covered by three
 representatives under coordinate permutations and bit flips.
 
@@ -96,8 +96,8 @@ Run from the repository root with the project toolchain and Python 3.10
 or later. The certificate and tests use only the standard library.
 
 ```sh
-lake build TruthMines.MixedHammingCodes.DistanceNine
-python3 -E -B tools/verify_lean.py --compiled TruthMines/MixedHammingCodes/DistanceNine.lean
+lake build TruthMines.MixedHammingCodes.Distance9
+python3 -E -B tools/verify_lean.py --compiled TruthMines/MixedHammingCodes/Distance9.lean
 python3 -E -B -O experiments/mixed-code-distance-nine/verify_columns.py
 python3 -E -B -O experiments/mixed-code-distance-nine/test_columns.py
 ```

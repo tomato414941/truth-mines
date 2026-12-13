@@ -942,7 +942,7 @@ theorem least_preimage_prime_pred {p : Nat} (hp : IsPrime p) (hp5 : 5 ≤ p) :
     _ ≤ x := hqsq
 
 /-- `4` is the least `x ≥ 2` with `adjacentDivisorRatio x = 1`. -/
-theorem least_preimage_one :
+theorem least_preimage_1 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 1) 4 := by
   refine ⟨⟨by decide, by decide⟩, ?_⟩
   rintro x ⟨hx2, hax⟩
@@ -2731,102 +2731,102 @@ private theorem least_preimage_of_certs {m T uLast nextSmooth : Nat} {qsFull qs 
 /-! ## Composite least preimages (Theorems 7–10) -/
 
 /-- `2431 = 11 * 13 * 17` is the least `x ≥ 2` with `adjacentDivisorRatio x = 9`. -/
-theorem least_preimage_nine :
+theorem least_preimage_9 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 9) 2431 :=
   least_preimage_of_certs (qsFull := [11, 13, 17]) (qs := [11, 13])
     (U0 := [1, 11, 13]) (uLast := 13) (nextSmooth := 121)
     (by decide) (by decide)
 
 /-- `7429 = 17 * 19 * 23` is the least `x ≥ 2` with `adjacentDivisorRatio x = 15`. -/
-theorem least_preimage_fifteen :
+theorem least_preimage_15 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 15) 7429 :=
   least_preimage_of_certs (qsFull := [17, 19, 23]) (qs := [17, 19])
     (U0 := [1, 17, 19]) (uLast := 19) (nextSmooth := 289)
     (by decide) (by decide)
 
 /-- `6678671 = 17 * 19 * 23 * 29 * 31` is the least `x ≥ 2` with `adjacentDivisorRatio x = 14`. -/
-theorem least_preimage_fourteen :
+theorem least_preimage_14 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 14) 6678671 :=
   least_preimage_of_certs (qsFull := [17, 19, 23, 29, 31]) (qs := [17, 19, 23, 29])
     (U0 := [1, 17, 19, 23, 29]) (uLast := 29) (nextSmooth := 289)
     (by decide) (by decide)
 
 set_option maxRecDepth 2000 in
-private theorem target_cert_eight :
+private theorem target_cert_8 :
     checkTargetCert [11, 13, 17, 19, 23, 29, 31, 37] 35336848261 8 = true := by
   decide
 
 /-- `35336848261 = 11 * 13 * 17 * 19 * 23 * 29 * 31 * 37` is the least `x ≥ 2`
 with `adjacentDivisorRatio x = 8`. -/
-theorem least_preimage_eight :
+theorem least_preimage_8 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 8) 35336848261 :=
   least_preimage_of_certs
     (qsFull := [11, 13, 17, 19, 23, 29, 31, 37])
     (qs := [11, 13, 17, 19, 23, 29, 31])
     (U0 := [1, 11, 13, 17, 19, 23, 29, 31, 121, 143])
     (uLast := 143) (nextSmooth := 169)
-    target_cert_eight (by decide)
+    target_cert_8 (by decide)
 
 /-- `20677 = 23 * 29 * 31` is the least `x ≥ 2` with `adjacentDivisorRatio x = 21`. -/
-theorem least_preimage_twenty_one :
+theorem least_preimage_21 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 21) 20677 :=
   least_preimage_of_certs (qsFull := [23, 29, 31]) (qs := [23, 29])
     (U0 := [1, 23, 29]) (uLast := 29) (nextSmooth := 529)
     (by decide) (by decide)
 
 /-- `31367009 = 23 * 29 * 31 * 37 * 41` is the least `x ≥ 2` with `adjacentDivisorRatio x = 20`. -/
-theorem least_preimage_twenty :
+theorem least_preimage_20 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 20) 31367009 :=
   least_preimage_of_certs (qsFull := [23, 29, 31, 37, 41]) (qs := [23, 29, 31, 37])
     (U0 := [1, 23, 29, 31, 37]) (uLast := 37) (nextSmooth := 529)
     (by decide) (by decide)
 
 /-- `33263 = 29 * 31 * 37` is the least `x ≥ 2` with `adjacentDivisorRatio x = 27`. -/
-theorem least_preimage_twenty_seven :
+theorem least_preimage_27 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 27) 33263 :=
   least_preimage_of_certs (qsFull := [29, 31, 37]) (qs := [29, 31])
     (U0 := [1, 29, 31]) (uLast := 31) (nextSmooth := 841)
     (by decide) (by decide)
 
 /-- `1363783 = 29 * 31 * 37 * 41` is the least `x ≥ 2` with `adjacentDivisorRatio x = 26`. -/
-theorem least_preimage_twenty_six :
+theorem least_preimage_26 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 26) 1363783 :=
   least_preimage_of_certs (qsFull := [29, 31, 37, 41]) (qs := [29, 31, 37])
     (U0 := [1, 29, 31, 37]) (uLast := 37) (nextSmooth := 841)
     (by decide) (by decide)
 
 set_option maxRecDepth 2000 in
-private theorem target_cert_twenty_five :
+private theorem target_cert_25 :
     checkTargetCert [29, 31, 37, 41, 43, 47, 53] 146078888479 25 = true := by
   decide
 
 /-- `146078888479 = 29 * 31 * 37 * 41 * 43 * 47 * 53` is the least `x ≥ 2`
 with `adjacentDivisorRatio x = 25`. -/
-theorem least_preimage_twenty_five :
+theorem least_preimage_25 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 25) 146078888479 :=
   least_preimage_of_certs
     (qsFull := [29, 31, 37, 41, 43, 47, 53])
     (qs := [29, 31, 37, 41, 43, 47])
     (U0 := [1, 29, 31, 37, 41, 43, 47])
     (uLast := 47) (nextSmooth := 841)
-    target_cert_twenty_five (by decide)
+    target_cert_25 (by decide)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
-private theorem target_cert_twenty_four :
+private theorem target_cert_24 :
     checkTargetCert [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79]
       14422893781144475428099 24 = true := by
   decide
 
 /-- `14422893781144475428099 = 29 * 31 * 37 * 41 * 43 * 47 * 53 * 59 * 61 * 67 * 71 * 73 * 79`
 is the least `x ≥ 2` with `adjacentDivisorRatio x = 24`. -/
-theorem least_preimage_twenty_four :
+theorem least_preimage_24 :
     IsLeastNat (fun x => 2 ≤ x ∧ adjacentDivisorRatio x = 24) 14422893781144475428099 :=
   least_preimage_of_certs
     (qsFull := [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79])
     (qs := [29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73])
     (U0 := [1, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73])
     (uLast := 73) (nextSmooth := 841)
-    target_cert_twenty_four (by decide)
+    target_cert_24 (by decide)
 
 end TruthMines.AdjacentDivisors

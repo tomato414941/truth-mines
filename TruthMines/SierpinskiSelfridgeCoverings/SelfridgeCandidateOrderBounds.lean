@@ -164,7 +164,7 @@ theorem card_primes_sq_order_covering_24737 {S : Finset ℕ}
 
 /-- Explicit pairwise-coprime certificate proving every prime covering set `S` for `22699`
 contains at least `6` distinct primes, together with `multOrderTwo p > 300`. -/
-theorem card_ge_six_covering_22699 {S : Finset ℕ} (hcov : IsPrimeCoveringSet 22699 S) :
+theorem card_ge_6_covering_22699 {S : Finset ℕ} (hcov : IsPrimeCoveringSet 22699 S) :
     6 ≤ S.card := by
   have hchk : checkPairwiseCoprime 22699 [1, 2, 4, 6, 70, 118] = true := by decide
   obtain ⟨hpos, hpair⟩ := pos_and_pairwise_of_checkPairwiseCoprime hchk

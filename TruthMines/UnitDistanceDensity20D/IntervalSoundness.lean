@@ -21,6 +21,34 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity20D
 
+open TruthMines.UnitDistanceDensity10D
+  (omega6 omega6Deriv omega8 omega8Deriv omega6_zero omega8_zero mul_omega6Deriv_eq
+   mul_omega8Deriv_eq abs_omega6_le_8_div_sq_sqrt abs_omega8_le_24_div_cube
+   abs_taylor_first_of_deriv2_le abs_omega4_taylor_first_sub_le abs_omega6_taylor_first_sub_le
+   abs_omega8_taylor_first_sub_le abs_omega6_taylor_first_sub_le_decay_large
+   abs_omega8_taylor_first_sub_le_decay_large omega10 omega10Deriv omega10_zero
+   abs_besselJ_2_le_sq_div_8 mul_besselJDeriv_two_eq mul_omega10Deriv_eq abs_omega4_sub_one_le
+   abs_omega6_sub_one_le abs_omega8_sub_one_le abs_omega10_sub_one_le abs_omega10_le_div_pow_4
+   abs_besselJ_two_taylor_first_sub_le abs_besselJ_two_taylor_first_sub_le_decay
+   abs_omega10_taylor_first_sub_le abs_omega10_taylor_first_sub_le_decay_large)
+open TruthMines.UnitDistanceDensity12D
+  (omega12 omega12Deriv omega12_zero mul_omega12Deriv_eq abs_omega12_sub_one_le
+   abs_omega12_le_div_pow_5 abs_omega12_taylor_first_sub_le
+   abs_omega12_taylor_first_sub_le_decay_large)
+open TruthMines.UnitDistanceDensity14D
+  (omega14 omega14Deriv omega14_zero mul_omega14Deriv_eq abs_omega14_sub_one_le
+   abs_omega14_le_div_pow_6 abs_omega14_taylor_first_sub_le
+   abs_omega14_taylor_first_sub_le_decay_large)
+open TruthMines.UnitDistanceDensity16D
+  (omega16 omega16Deriv omega16_zero mul_omega16Deriv_eq abs_omega16_sub_one_le
+   abs_omega16_le_div_pow_7 abs_omega16_taylor_first_sub_le
+   abs_omega16_taylor_first_sub_le_decay_large)
+open TruthMines.UnitDistanceDensity18D
+  (omega18 omega18Deriv omega18_zero mul_omega18Deriv_eq abs_omega18_sub_one_le
+   abs_omega18_le_div_pow_8 abs_omega18_taylor_first_sub_le
+   abs_omega18_taylor_first_sub_le_decay_large)
+open TruthMines.Core.BesselIntervalSoundness (listNthNat_zero le_minNat_of_le)
+
 open TruthMines.UnitDistanceDensity4D
 open TruthMines.KernelFixedPoint
 
@@ -35,23 +63,6 @@ private theorem listLenNat_eq {α : Type} (xs : List α) (acc : Nat) :
   | cons _ rest ih =>
     simp only [listLenNat, ih, List.length_cons, nat_add_def]
     omega
-
-private theorem listNthNat_eq_getElem? {α : Type} (xs : List α) (cur target : Nat) (hle : cur ≤ target) :
-    listNthNat xs cur target = xs[target - cur]? := by
-  induction xs generalizing cur with
-  | nil => simp [listNthNat]
-  | cons x rest ih =>
-    unfold listNthNat
-    by_cases hct : cur = target
-    · subst hct; simp
-    · have hbeq : Nat.beq cur target = false := by simp [nat_beq_def, hct]
-      have hsub : target - cur = (target - (cur + 1)) + 1 := by omega
-      simp only [hbeq, Bool.false_eq_true, ↓reduceIte, nat_add_def]
-      rw [ih (cur + 1) (by omega), hsub, List.getElem?_cons_succ]
-
-private theorem listNthNat_zero {α : Type} (xs : List α) (i : Nat) :
-    listNthNat xs 0 i = xs[i]? := by
-  simpa using listNthNat_eq_getElem? xs 0 i (Nat.zero_le i)
 
 /-- Real value `rNum / rDen` of a rational radius record. -/
 def radToReal (r : RationalRadius) : ℝ :=
@@ -87,15 +98,15 @@ def toPlanarCut20D (c : RawPlanarCut) : PlanarHypermetricCut where
 def GlobalCert20D.toDualProfile (cert : GlobalCert20D) (t : ℝ) : ℝ :=
   dualProfile
     ((cert.bBoundNum : ℝ) / (W_DEN : ℝ))
-    (cert.cTwenty.toReal / (W_DEN : ℝ))
-    (cert.cEighteen.toReal / (W_DEN : ℝ))
-    (cert.cSixteen.toReal / (W_DEN : ℝ))
-    (cert.cFourteen.toReal / (W_DEN : ℝ))
-    (cert.cTwelve.toReal / (W_DEN : ℝ))
-    (cert.cTen.toReal / (W_DEN : ℝ))
-    (cert.cEight.toReal / (W_DEN : ℝ))
-    (cert.cSix.toReal / (W_DEN : ℝ))
-    (cert.cFour.toReal / (W_DEN : ℝ))
+    (cert.c20.toReal / (W_DEN : ℝ))
+    (cert.c18.toReal / (W_DEN : ℝ))
+    (cert.c16.toReal / (W_DEN : ℝ))
+    (cert.c14.toReal / (W_DEN : ℝ))
+    (cert.c12.toReal / (W_DEN : ℝ))
+    (cert.c10.toReal / (W_DEN : ℝ))
+    (cert.c8.toReal / (W_DEN : ℝ))
+    (cert.c6.toReal / (W_DEN : ℝ))
+    (cert.c4.toReal / (W_DEN : ℝ))
     (cert.cBesselTwo.toReal / (W_DEN : ℝ))
     (cert.cuts.map toPlanarCut20D)
     t
@@ -104,27 +115,27 @@ def GlobalCert20D.toDualProfile (cert : GlobalCert20D) (t : ℝ) : ℝ :=
 def GlobalCert20D.scaledRadial (cert : GlobalCert20D) (t : ℝ) : ℝ :=
   (cert.zZeroScaled : ℝ) +
   (2 * cert.cBesselTwo.toReal) * besselJ 2 t +
-  (2 * cert.cFour.toReal) * omega4 t +
-  (2 * cert.cSix.toReal) * omega6 t +
-  (2 * cert.cEight.toReal) * omega8 t +
-  (2 * cert.cTen.toReal) * omega10 t +
-  (2 * cert.cTwelve.toReal) * omega12 t +
-  (2 * cert.cFourteen.toReal) * omega14 t +
-  (2 * cert.cSixteen.toReal) * omega16 t +
-  (2 * cert.cEighteen.toReal) * omega18 t +
+  (2 * cert.c4.toReal) * omega4 t +
+  (2 * cert.c6.toReal) * omega6 t +
+  (2 * cert.c8.toReal) * omega8 t +
+  (2 * cert.c10.toReal) * omega10 t +
+  (2 * cert.c12.toReal) * omega12 t +
+  (2 * cert.c14.toReal) * omega14 t +
+  (2 * cert.c16.toReal) * omega16 t +
+  (2 * cert.c18.toReal) * omega18 t +
   (cert.rads.map fun r => r.alpha.toReal * omega20 (radToReal r * t)).sum
 
 /-- Scaled radial slope `L(t₀) = t₀ * G'(t₀)`. -/
 def GlobalCert20D.scaledRadialSlope (cert : GlobalCert20D) (t₀ : ℝ) : ℝ :=
   (2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-  2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
-  4 * (2 * cert.cSix.toReal) * (omega4 t₀ - omega6 t₀) +
-  6 * (2 * cert.cEight.toReal) * (omega6 t₀ - omega8 t₀) +
-  8 * (2 * cert.cTen.toReal) * (omega8 t₀ - omega10 t₀) +
-  10 * (2 * cert.cTwelve.toReal) * (omega10 t₀ - omega12 t₀) +
-  12 * (2 * cert.cFourteen.toReal) * (omega12 t₀ - omega14 t₀) +
-  14 * (2 * cert.cSixteen.toReal) * (omega14 t₀ - omega16 t₀) +
-  16 * (2 * cert.cEighteen.toReal) * (omega16 t₀ - omega18 t₀) +
+  2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
+  4 * (2 * cert.c6.toReal) * (omega4 t₀ - omega6 t₀) +
+  6 * (2 * cert.c8.toReal) * (omega6 t₀ - omega8 t₀) +
+  8 * (2 * cert.c10.toReal) * (omega8 t₀ - omega10 t₀) +
+  10 * (2 * cert.c12.toReal) * (omega10 t₀ - omega12 t₀) +
+  12 * (2 * cert.c14.toReal) * (omega12 t₀ - omega14 t₀) +
+  14 * (2 * cert.c16.toReal) * (omega14 t₀ - omega16 t₀) +
+  16 * (2 * cert.c18.toReal) * (omega16 t₀ - omega18 t₀) +
   (cert.rads.map fun r => 18 * r.alpha.toReal * (omega18 (radToReal r * t₀) - omega20 (radToReal r * t₀))).sum
 
 /-! ### Radius Table and Planar Cut Geometry Soundness -/
@@ -453,12 +464,12 @@ private theorem allCutsSumAt_weighted_sum20D {rads : List RationalRadius}
     simp only [List.map_cons, List.sum_cons]
     ring
 
-private theorem checkRadiiAggregation_sum_eq20D (cTwentyScaled : SInt) (cuts : List RawPlanarCut) (t : ℝ) :
+private theorem checkRadiiAggregation_sum_eq20D (c20Scaled : SInt) (cuts : List RawPlanarCut) (t : ℝ) :
     ∀ (startIdx : Nat) (rs : List RationalRadius),
       checkAllRadii rs = true →
-      checkRadiiAggregation cTwentyScaled cuts startIdx rs = true →
+      checkRadiiAggregation c20Scaled cuts startIdx rs = true →
       (rs.map fun r => r.alpha.toReal * omega20 (radToReal r * t)).sum =
-        (countUnitRadii rs : ℝ) * (cTwentyScaled.toReal * omega20 t) +
+        (countUnitRadii rs : ℝ) * (c20Scaled.toReal * omega20 t) +
         ∑ k ∈ Finset.range rs.length,
           (allCutsSumAt (startIdx + k + 1) cuts).toReal *
             omega20 (radToReal (rs.getD k defaultRadius20D) * t) := by
@@ -505,35 +516,35 @@ theorem checkGlobalCert20D_unpack {cert : GlobalCert20D} (h : checkGlobalCert20D
     checkAllRadii cert.rads = true ∧ countUnitRadii cert.rads = 1 ∧
     checkAllPlanarCuts cert.rads cert.cuts = true ∧
     (2 * (cert.bBoundNum : ℝ)) + (allCutsSumAt 0 cert.cuts).toReal = (cert.zZeroScaled : ℝ) ∧
-    checkRadiiAggregation (sMulNat cert.cTwenty 2) cert.cuts 0 cert.rads = true ∧
+    checkRadiiAggregation (sMulNat cert.c20 2) cert.cuts 0 cert.rads = true ∧
     (W2_DEN : ℝ) ≤ (sAdd (sOfNat cert.zZeroScaled)
-      (sAdd (sMulNat cert.cEighteen 2)
-        (sAdd (sMulNat cert.cSixteen 2)
-          (sAdd (sMulNat cert.cFourteen 2)
-            (sAdd (sMulNat cert.cTwelve 2)
-              (sAdd (sMulNat cert.cTen 2)
-                (sAdd (sMulNat cert.cEight 2)
-                  (sAdd (sMulNat cert.cSix 2)
-                    (sAdd (sMulNat cert.cFour 2) (sumAlpha cert.rads)))))))))).toReal ∧
-    calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-      (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-      (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-      (sMulNat cert.cEighteen 2).mag cert.rads ≤ cert.mQuadUb ∧
+      (sAdd (sMulNat cert.c18 2)
+        (sAdd (sMulNat cert.c16 2)
+          (sAdd (sMulNat cert.c14 2)
+            (sAdd (sMulNat cert.c12 2)
+              (sAdd (sMulNat cert.c10 2)
+                (sAdd (sMulNat cert.c8 2)
+                  (sAdd (sMulNat cert.c6 2)
+                    (sAdd (sMulNat cert.c4 2) (sumAlpha cert.rads)))))))))).toReal ∧
+    calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+      (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+      (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+      (sMulNat cert.c18 2).mag cert.rads ≤ cert.mQuadUb ∧
     cert.mQuadUb ≤ W2_DEN ∧
-    56000 * (sMulNat cert.cBesselTwo 2).mag + 680 * (sMulNat cert.cFour 2).mag +
-      250 * (sMulNat cert.cSix 2).mag + 100 * (sMulNat cert.cEight 2).mag +
-      80 * (sMulNat cert.cTen 2).mag + 70 * (sMulNat cert.cTwelve 2).mag +
-      80 * (sMulNat cert.cFourteen 2).mag + 100 * (sMulNat cert.cSixteen 2).mag +
-      132 * (sMulNat cert.cEighteen 2).mag + 250 * sumAlphaMag cert.rads ≤ cert.errG ∧
-    43200000 * (sMulNat cert.cBesselTwo 2).mag + 112000 * (sMulNat cert.cFour 2).mag +
-      3720 * (sMulNat cert.cSix 2).mag + 2100 * (sMulNat cert.cEight 2).mag +
-      1440 * (sMulNat cert.cTen 2).mag + 1500 * (sMulNat cert.cTwelve 2).mag +
-      1800 * (sMulNat cert.cFourteen 2).mag + 2520 * (sMulNat cert.cSixteen 2).mag +
-      3712 * (sMulNat cert.cEighteen 2).mag + 6876 * sumAlphaMag cert.rads ≤ cert.errL ∧
-    calcTailUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-      (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-      (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-      (sMulNat cert.cEighteen 2).mag cert.sTail cert.rads ≤ cert.zZeroScaled := by
+    56000 * (sMulNat cert.cBesselTwo 2).mag + 680 * (sMulNat cert.c4 2).mag +
+      250 * (sMulNat cert.c6 2).mag + 100 * (sMulNat cert.c8 2).mag +
+      80 * (sMulNat cert.c10 2).mag + 70 * (sMulNat cert.c12 2).mag +
+      80 * (sMulNat cert.c14 2).mag + 100 * (sMulNat cert.c16 2).mag +
+      132 * (sMulNat cert.c18 2).mag + 250 * sumAlphaMag cert.rads ≤ cert.errG ∧
+    43200000 * (sMulNat cert.cBesselTwo 2).mag + 112000 * (sMulNat cert.c4 2).mag +
+      3720 * (sMulNat cert.c6 2).mag + 2100 * (sMulNat cert.c8 2).mag +
+      1440 * (sMulNat cert.c10 2).mag + 1500 * (sMulNat cert.c12 2).mag +
+      1800 * (sMulNat cert.c14 2).mag + 2520 * (sMulNat cert.c16 2).mag +
+      3712 * (sMulNat cert.c18 2).mag + 6876 * sumAlphaMag cert.rads ≤ cert.errL ∧
+    calcTailUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+      (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+      (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+      (sMulNat cert.c18 2).mag cert.sTail cert.rads ≤ cert.zZeroScaled := by
   unfold checkGlobalCert20D at h
   simp only [Bool.and_eq_true, Nat.ble_eq, nat_beq_def, beq_iff_eq, nat_mul_def,
     nat_add_def, and_assoc] at h
@@ -551,7 +562,7 @@ theorem scaledRadial_eq_mul_toDualProfile {cert : GlobalCert20D}
     cert.scaledRadial t = (W2_DEN : ℝ) * cert.toDualProfile t := by
   rcases checkGlobalCert20D_unpack h with
     ⟨_, _, hrads, hunit1, hcuts, hz0_eq, hagg, _, _, _, _, _, _⟩
-  have hrad_sum := checkRadiiAggregation_sum_eq20D (sMulNat cert.cTwenty 2) cert.cuts t 0 cert.rads hrads hagg
+  have hrad_sum := checkRadiiAggregation_sum_eq20D (sMulNat cert.c20 2) cert.cuts t 0 cert.rads hrads hagg
   rw [hunit1, Nat.cast_one, one_mul, sMulNat_toReal] at hrad_sum
   simp only [Nat.zero_add, Nat.cast_ofNat] at hrad_sum
   have hall_sum := allCutsSumAt_weighted_sum20D hrads hcuts t
@@ -596,14 +607,14 @@ theorem toDualProfile_zero_ge_one {cert : GlobalCert20D} (h : checkGlobalCert20D
   have hj2_zero : besselJ 2 0 = 0 := besselJ_succ_at_zero 1
   have hg0 : cert.scaledRadial 0 =
       (sAdd (sOfNat cert.zZeroScaled)
-        (sAdd (sMulNat cert.cEighteen 2)
-          (sAdd (sMulNat cert.cSixteen 2)
-            (sAdd (sMulNat cert.cFourteen 2)
-              (sAdd (sMulNat cert.cTwelve 2)
-                (sAdd (sMulNat cert.cTen 2)
-                  (sAdd (sMulNat cert.cEight 2)
-                    (sAdd (sMulNat cert.cSix 2)
-                      (sAdd (sMulNat cert.cFour 2) (sumAlpha cert.rads)))))))))).toReal := by
+        (sAdd (sMulNat cert.c18 2)
+          (sAdd (sMulNat cert.c16 2)
+            (sAdd (sMulNat cert.c14 2)
+              (sAdd (sMulNat cert.c12 2)
+                (sAdd (sMulNat cert.c10 2)
+                  (sAdd (sMulNat cert.c8 2)
+                    (sAdd (sMulNat cert.c6 2)
+                      (sAdd (sMulNat cert.c4 2) (sumAlpha cert.rads)))))))))).toReal := by
     unfold GlobalCert20D.scaledRadial
     simp only [hj2_zero, omega4_zero, omega6_zero, omega8_zero, omega10_zero, omega12_zero,
       omega14_zero, omega16_zero, omega18_zero, omega20_zero, mul_zero, mul_one, sAdd_toReal, sOfNat_toReal,
@@ -662,14 +673,14 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert20D}
   have hdiff_eq :
       cert.scaledRadial t - cert.scaledRadial 0 =
         (2 * cert.cBesselTwo.toReal) * besselJ 2 t +
-        ((2 * cert.cFour.toReal) * (omega4 t - 1) +
-          ((2 * cert.cSix.toReal) * (omega6 t - 1) +
-            ((2 * cert.cEight.toReal) * (omega8 t - 1) +
-              ((2 * cert.cTen.toReal) * (omega10 t - 1) +
-                ((2 * cert.cTwelve.toReal) * (omega12 t - 1) +
-                  ((2 * cert.cFourteen.toReal) * (omega14 t - 1) +
-                    ((2 * cert.cSixteen.toReal) * (omega16 t - 1) +
-                      ((2 * cert.cEighteen.toReal) * (omega18 t - 1) +
+        ((2 * cert.c4.toReal) * (omega4 t - 1) +
+          ((2 * cert.c6.toReal) * (omega6 t - 1) +
+            ((2 * cert.c8.toReal) * (omega8 t - 1) +
+              ((2 * cert.c10.toReal) * (omega10 t - 1) +
+                ((2 * cert.c12.toReal) * (omega12 t - 1) +
+                  ((2 * cert.c14.toReal) * (omega14 t - 1) +
+                    ((2 * cert.c16.toReal) * (omega16 t - 1) +
+                      ((2 * cert.c18.toReal) * (omega18 t - 1) +
                         (cert.rads.map fun r => r.alpha.toReal * (omega20 (radToReal r * t) - 1)).sum)))))))) := by
     unfold GlobalCert20D.scaledRadial
     simp only [hj2_zero, omega4_zero, omega6_zero, omega8_zero, omega10_zero, omega12_zero,
@@ -677,150 +688,150 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert20D}
     linarith [hlist]
   have hcJ2_mag : |2 * cert.cBesselTwo.toReal| = ((sMulNat cert.cBesselTwo 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc4_mag : |2 * cert.cFour.toReal| = ((sMulNat cert.cFour 2).mag : ℝ) := by
+  have hc4_mag : |2 * cert.c4.toReal| = ((sMulNat cert.c4 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc6_mag : |2 * cert.cSix.toReal| = ((sMulNat cert.cSix 2).mag : ℝ) := by
+  have hc6_mag : |2 * cert.c6.toReal| = ((sMulNat cert.c6 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc8_mag : |2 * cert.cEight.toReal| = ((sMulNat cert.cEight 2).mag : ℝ) := by
+  have hc8_mag : |2 * cert.c8.toReal| = ((sMulNat cert.c8 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc10_mag : |2 * cert.cTen.toReal| = ((sMulNat cert.cTen 2).mag : ℝ) := by
+  have hc10_mag : |2 * cert.c10.toReal| = ((sMulNat cert.c10 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc12_mag : |2 * cert.cTwelve.toReal| = ((sMulNat cert.cTwelve 2).mag : ℝ) := by
+  have hc12_mag : |2 * cert.c12.toReal| = ((sMulNat cert.c12 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc14_mag : |2 * cert.cFourteen.toReal| = ((sMulNat cert.cFourteen 2).mag : ℝ) := by
+  have hc14_mag : |2 * cert.c14.toReal| = ((sMulNat cert.c14 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc16_mag : |2 * cert.cSixteen.toReal| = ((sMulNat cert.cSixteen 2).mag : ℝ) := by
+  have hc16_mag : |2 * cert.c16.toReal| = ((sMulNat cert.c16 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc18_mag : |2 * cert.cEighteen.toReal| = ((sMulNat cert.cEighteen 2).mag : ℝ) := by
+  have hc18_mag : |2 * cert.c18.toReal| = ((sMulNat cert.c18 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
   have hbJ2 : |(2 * cert.cBesselTwo.toReal) * besselJ 2 t| ≤
       (cdivNat (sMulNat cert.cBesselTwo 2).mag 8 : ℝ) * t ^ 2 := by
     rw [abs_mul, hcJ2_mag]
     calc ((sMulNat cert.cBesselTwo 2).mag : ℝ) * |besselJ 2 t|
       _ ≤ ((sMulNat cert.cBesselTwo 2).mag : ℝ) * (t ^ 2 / 8) :=
-          mul_le_mul_of_nonneg_left (abs_besselJ_two_le_sq_div_eight t) (Nat.cast_nonneg _)
+          mul_le_mul_of_nonneg_left (abs_besselJ_2_le_sq_div_8 t) (Nat.cast_nonneg _)
       _ = (((sMulNat cert.cBesselTwo 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
       _ ≤ (cdivNat (sMulNat cert.cBesselTwo 2).mag 8 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg t)
-  have hb4 : |(2 * cert.cFour.toReal) * (omega4 t - 1)| ≤
-      (cdivNat (sMulNat cert.cFour 2).mag 8 : ℝ) * t ^ 2 := by
+  have hb4 : |(2 * cert.c4.toReal) * (omega4 t - 1)| ≤
+      (cdivNat (sMulNat cert.c4 2).mag 8 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc4_mag]
-    calc ((sMulNat cert.cFour 2).mag : ℝ) * |omega4 t - 1|
-      _ ≤ ((sMulNat cert.cFour 2).mag : ℝ) * (t ^ 2 / 8) :=
+    calc ((sMulNat cert.c4 2).mag : ℝ) * |omega4 t - 1|
+      _ ≤ ((sMulNat cert.c4 2).mag : ℝ) * (t ^ 2 / 8) :=
           mul_le_mul_of_nonneg_left (abs_omega4_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cFour 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cFour 2).mag 8 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c4 2).mag : ℝ) / (8 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c4 2).mag 8 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg t)
-  have hb6 : |(2 * cert.cSix.toReal) * (omega6 t - 1)| ≤
-      (cdivNat (sMulNat cert.cSix 2).mag 12 : ℝ) * t ^ 2 := by
+  have hb6 : |(2 * cert.c6.toReal) * (omega6 t - 1)| ≤
+      (cdivNat (sMulNat cert.c6 2).mag 12 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc6_mag]
-    calc ((sMulNat cert.cSix 2).mag : ℝ) * |omega6 t - 1|
-      _ ≤ ((sMulNat cert.cSix 2).mag : ℝ) * (t ^ 2 / 12) :=
+    calc ((sMulNat cert.c6 2).mag : ℝ) * |omega6 t - 1|
+      _ ≤ ((sMulNat cert.c6 2).mag : ℝ) * (t ^ 2 / 12) :=
           mul_le_mul_of_nonneg_left (abs_omega6_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cSix 2).mag : ℝ) / (12 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cSix 2).mag 12 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c6 2).mag : ℝ) / (12 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c6 2).mag 12 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 12 (by omega)) (sq_nonneg t)
-  have hb8 : |(2 * cert.cEight.toReal) * (omega8 t - 1)| ≤
-      (cdivNat (sMulNat cert.cEight 2).mag 16 : ℝ) * t ^ 2 := by
+  have hb8 : |(2 * cert.c8.toReal) * (omega8 t - 1)| ≤
+      (cdivNat (sMulNat cert.c8 2).mag 16 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc8_mag]
-    calc ((sMulNat cert.cEight 2).mag : ℝ) * |omega8 t - 1|
-      _ ≤ ((sMulNat cert.cEight 2).mag : ℝ) * (t ^ 2 / 16) :=
+    calc ((sMulNat cert.c8 2).mag : ℝ) * |omega8 t - 1|
+      _ ≤ ((sMulNat cert.c8 2).mag : ℝ) * (t ^ 2 / 16) :=
           mul_le_mul_of_nonneg_left (abs_omega8_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cEight 2).mag : ℝ) / (16 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cEight 2).mag 16 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c8 2).mag : ℝ) / (16 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c8 2).mag 16 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 16 (by omega)) (sq_nonneg t)
-  have hb10 : |(2 * cert.cTen.toReal) * (omega10 t - 1)| ≤
-      (cdivNat (sMulNat cert.cTen 2).mag 20 : ℝ) * t ^ 2 := by
+  have hb10 : |(2 * cert.c10.toReal) * (omega10 t - 1)| ≤
+      (cdivNat (sMulNat cert.c10 2).mag 20 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc10_mag]
-    calc ((sMulNat cert.cTen 2).mag : ℝ) * |omega10 t - 1|
-      _ ≤ ((sMulNat cert.cTen 2).mag : ℝ) * (t ^ 2 / 20) :=
+    calc ((sMulNat cert.c10 2).mag : ℝ) * |omega10 t - 1|
+      _ ≤ ((sMulNat cert.c10 2).mag : ℝ) * (t ^ 2 / 20) :=
           mul_le_mul_of_nonneg_left (abs_omega10_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cTen 2).mag : ℝ) / (20 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cTen 2).mag 20 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c10 2).mag : ℝ) / (20 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c10 2).mag 20 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 20 (by omega)) (sq_nonneg t)
-  have hb12 : |(2 * cert.cTwelve.toReal) * (omega12 t - 1)| ≤
-      (cdivNat (sMulNat cert.cTwelve 2).mag 24 : ℝ) * t ^ 2 := by
+  have hb12 : |(2 * cert.c12.toReal) * (omega12 t - 1)| ≤
+      (cdivNat (sMulNat cert.c12 2).mag 24 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc12_mag]
-    calc ((sMulNat cert.cTwelve 2).mag : ℝ) * |omega12 t - 1|
-      _ ≤ ((sMulNat cert.cTwelve 2).mag : ℝ) * (t ^ 2 / 24) :=
+    calc ((sMulNat cert.c12 2).mag : ℝ) * |omega12 t - 1|
+      _ ≤ ((sMulNat cert.c12 2).mag : ℝ) * (t ^ 2 / 24) :=
           mul_le_mul_of_nonneg_left (abs_omega12_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cTwelve 2).mag : ℝ) / (24 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cTwelve 2).mag 24 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c12 2).mag : ℝ) / (24 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c12 2).mag 24 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 24 (by omega)) (sq_nonneg t)
-  have hb14 : |(2 * cert.cFourteen.toReal) * (omega14 t - 1)| ≤
-      (cdivNat (sMulNat cert.cFourteen 2).mag 28 : ℝ) * t ^ 2 := by
+  have hb14 : |(2 * cert.c14.toReal) * (omega14 t - 1)| ≤
+      (cdivNat (sMulNat cert.c14 2).mag 28 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc14_mag]
-    calc ((sMulNat cert.cFourteen 2).mag : ℝ) * |omega14 t - 1|
-      _ ≤ ((sMulNat cert.cFourteen 2).mag : ℝ) * (t ^ 2 / 28) :=
+    calc ((sMulNat cert.c14 2).mag : ℝ) * |omega14 t - 1|
+      _ ≤ ((sMulNat cert.c14 2).mag : ℝ) * (t ^ 2 / 28) :=
           mul_le_mul_of_nonneg_left (abs_omega14_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cFourteen 2).mag : ℝ) / (28 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cFourteen 2).mag 28 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c14 2).mag : ℝ) / (28 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c14 2).mag 28 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 28 (by omega)) (sq_nonneg t)
-  have hb16 : |(2 * cert.cSixteen.toReal) * (omega16 t - 1)| ≤
-      (cdivNat (sMulNat cert.cSixteen 2).mag 32 : ℝ) * t ^ 2 := by
+  have hb16 : |(2 * cert.c16.toReal) * (omega16 t - 1)| ≤
+      (cdivNat (sMulNat cert.c16 2).mag 32 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc16_mag]
-    calc ((sMulNat cert.cSixteen 2).mag : ℝ) * |omega16 t - 1|
-      _ ≤ ((sMulNat cert.cSixteen 2).mag : ℝ) * (t ^ 2 / 32) :=
+    calc ((sMulNat cert.c16 2).mag : ℝ) * |omega16 t - 1|
+      _ ≤ ((sMulNat cert.c16 2).mag : ℝ) * (t ^ 2 / 32) :=
           mul_le_mul_of_nonneg_left (abs_omega16_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cSixteen 2).mag : ℝ) / (32 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cSixteen 2).mag 32 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c16 2).mag : ℝ) / (32 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c16 2).mag 32 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 32 (by omega)) (sq_nonneg t)
-  have hb18 : |(2 * cert.cEighteen.toReal) * (omega18 t - 1)| ≤
-      (cdivNat (sMulNat cert.cEighteen 2).mag 36 : ℝ) * t ^ 2 := by
+  have hb18 : |(2 * cert.c18.toReal) * (omega18 t - 1)| ≤
+      (cdivNat (sMulNat cert.c18 2).mag 36 : ℝ) * t ^ 2 := by
     rw [abs_mul, hc18_mag]
-    calc ((sMulNat cert.cEighteen 2).mag : ℝ) * |omega18 t - 1|
-      _ ≤ ((sMulNat cert.cEighteen 2).mag : ℝ) * (t ^ 2 / 36) :=
+    calc ((sMulNat cert.c18 2).mag : ℝ) * |omega18 t - 1|
+      _ ≤ ((sMulNat cert.c18 2).mag : ℝ) * (t ^ 2 / 36) :=
           mul_le_mul_of_nonneg_left (abs_omega18_sub_one_le t) (Nat.cast_nonneg _)
-      _ = (((sMulNat cert.cEighteen 2).mag : ℝ) / (36 : Nat)) * t ^ 2 := by norm_num; ring
-      _ ≤ (cdivNat (sMulNat cert.cEighteen 2).mag 36 : ℝ) * t ^ 2 :=
+      _ = (((sMulNat cert.c18 2).mag : ℝ) / (36 : Nat)) * t ^ 2 := by norm_num; ring
+      _ ≤ (cdivNat (sMulNat cert.c18 2).mag 36 : ℝ) * t ^ 2 :=
           mul_le_mul_of_nonneg_right (div_le_cdivNat _ 36 (by omega)) (sq_nonneg t)
   have hb20 := sumRadiiQuadUb20D_bound cert.rads hrads t
   have hdiff_abs : |cert.scaledRadial t - cert.scaledRadial 0| ≤
-      (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-        (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-        (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-        (sMulNat cert.cEighteen 2).mag cert.rads : ℝ) * t ^ 2 := by
+      (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+        (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+        (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+        (sMulNat cert.c18 2).mag cert.rads : ℝ) * t ^ 2 := by
     rw [hdiff_eq]
     unfold calcMQuadUb20D
     simp only [nat_add_def, Nat.cast_add]
-    have h16_20 := (abs_add_le ((2 * cert.cSixteen.toReal) * (omega16 t - 1))
-      ((2 * cert.cEighteen.toReal) * (omega18 t - 1) +
+    have h16_20 := (abs_add_le ((2 * cert.c16.toReal) * (omega16 t - 1))
+      ((2 * cert.c18.toReal) * (omega18 t - 1) +
         (cert.rads.map fun r => r.alpha.toReal * (omega20 (radToReal r * t) - 1)).sum)).trans
       (add_le_add hb16 ((abs_add_le _ _).trans (add_le_add hb18 hb20)))
-    have h141618 := (abs_add_le ((2 * cert.cFourteen.toReal) * (omega14 t - 1)) _).trans
+    have h141618 := (abs_add_le ((2 * cert.c14.toReal) * (omega14 t - 1)) _).trans
       (add_le_add hb14 h16_20)
-    have h12_18 := (abs_add_le ((2 * cert.cTwelve.toReal) * (omega12 t - 1)) _).trans
+    have h12_18 := (abs_add_le ((2 * cert.c12.toReal) * (omega12 t - 1)) _).trans
       (add_le_add hb12 h141618)
-    have h10_18 := (abs_add_le ((2 * cert.cTen.toReal) * (omega10 t - 1)) _).trans
+    have h10_18 := (abs_add_le ((2 * cert.c10.toReal) * (omega10 t - 1)) _).trans
       (add_le_add hb10 h12_18)
-    have h8_18 := (abs_add_le ((2 * cert.cEight.toReal) * (omega8 t - 1)) _).trans
+    have h8_18 := (abs_add_le ((2 * cert.c8.toReal) * (omega8 t - 1)) _).trans
       (add_le_add hb8 h10_18)
-    have h6_18 := (abs_add_le ((2 * cert.cSix.toReal) * (omega6 t - 1)) _).trans
+    have h6_18 := (abs_add_le ((2 * cert.c6.toReal) * (omega6 t - 1)) _).trans
       (add_le_add hb6 h8_18)
-    have h4_18 := (abs_add_le ((2 * cert.cFour.toReal) * (omega4 t - 1)) _).trans
+    have h4_18 := (abs_add_le ((2 * cert.c4.toReal) * (omega4 t - 1)) _).trans
       (add_le_add hb4 h6_18)
     have hsum := (abs_add_le ((2 * cert.cBesselTwo.toReal) * besselJ 2 t) _).trans
       (add_le_add hbJ2 h4_18)
     exact hsum.trans_eq (by ring)
   have ht2_le_one : t ^ 2 ≤ 1 := by nlinarith only [ht0, ht1]
   have hm_le :
-      (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-        (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-        (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-        (sMulNat cert.cEighteen 2).mag cert.rads : ℝ) * t ^ 2 ≤ (W2_DEN : ℝ) := by
-    have hleW : (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-        (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-        (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-        (sMulNat cert.cEighteen 2).mag cert.rads : ℝ) ≤ (W2_DEN : ℝ) := by
+      (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+        (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+        (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+        (sMulNat cert.c18 2).mag cert.rads : ℝ) * t ^ 2 ≤ (W2_DEN : ℝ) := by
+    have hleW : (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+        (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+        (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+        (sMulNat cert.c18 2).mag cert.rads : ℝ) ≤ (W2_DEN : ℝ) := by
       exact_mod_cast (hqLo.trans hqHi)
-    calc (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-            (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-            (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-            (sMulNat cert.cEighteen 2).mag cert.rads : ℝ) * t ^ 2
-      _ ≤ (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-            (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-            (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-            (sMulNat cert.cEighteen 2).mag cert.rads : ℝ) * 1 :=
+    calc (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+            (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+            (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+            (sMulNat cert.c18 2).mag cert.rads : ℝ) * t ^ 2
+      _ ≤ (calcMQuadUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+            (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+            (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+            (sMulNat cert.c18 2).mag cert.rads : ℝ) * 1 :=
           mul_le_mul_of_nonneg_left ht2_le_one (Nat.cast_nonneg _)
       _ ≤ (W2_DEN : ℝ) := by linarith only [hleW]
   have hsc_nn : 0 ≤ cert.scaledRadial t := by
@@ -828,11 +839,6 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert20D}
     linarith only [hlo, hg0_ge]
   rw [hsc_t] at hsc_nn
   exact nonneg_of_mul_nonneg_right hsc_nn (by unfold W2_DEN; positivity)
-
-private theorem le_minNat_of_le {x : ℝ} {a b : Nat} (ha : x ≤ (a : ℝ)) (hb : x ≤ (b : ℝ)) :
-    x ≤ (minNat a b : ℝ) := by
-  unfold minNat
-  split_ifs <;> assumption
 
 private theorem sumRadiiTailUb20D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
     {t : ℝ} (ht : (tTail : ℝ) ≤ t)
@@ -869,7 +875,7 @@ private theorem sumRadiiTailUb20D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
         pow_le_pow_left₀ (by linarith) hrt_mono 9
       have hom20_tail : |omega20 (radToReal r * t)| ≤
           185794560 / (radToReal r * (tTail : ℝ)) ^ 9 :=
-        (abs_omega20_le_div_pow_nine hrt4).trans
+        (abs_omega20_le_div_pow_9 hrt4).trans
           (div_le_div_of_nonneg_left (by norm_num) (pow_pos (by linarith) 9) hpow9_mono)
       have hpt_nat : 1 ≤ pt := Nat.mul_pos hrNum htTail
       have hptR_pos : (0 : ℝ) < (pt : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hpt_nat)
@@ -957,21 +963,21 @@ theorem toDualProfile_nonneg_tail {cert : GlobalCert20D}
     exact pow_le_pow_left₀ (sq_nonneg _) hs2_le_t 8
   have hcJ2_mag : |2 * cert.cBesselTwo.toReal| = ((sMulNat cert.cBesselTwo 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc4_mag : |2 * cert.cFour.toReal| = ((sMulNat cert.cFour 2).mag : ℝ) := by
+  have hc4_mag : |2 * cert.c4.toReal| = ((sMulNat cert.c4 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc6_mag : |2 * cert.cSix.toReal| = ((sMulNat cert.cSix 2).mag : ℝ) := by
+  have hc6_mag : |2 * cert.c6.toReal| = ((sMulNat cert.c6 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc8_mag : |2 * cert.cEight.toReal| = ((sMulNat cert.cEight 2).mag : ℝ) := by
+  have hc8_mag : |2 * cert.c8.toReal| = ((sMulNat cert.c8 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc10_mag : |2 * cert.cTen.toReal| = ((sMulNat cert.cTen 2).mag : ℝ) := by
+  have hc10_mag : |2 * cert.c10.toReal| = ((sMulNat cert.c10 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc12_mag : |2 * cert.cTwelve.toReal| = ((sMulNat cert.cTwelve 2).mag : ℝ) := by
+  have hc12_mag : |2 * cert.c12.toReal| = ((sMulNat cert.c12 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc14_mag : |2 * cert.cFourteen.toReal| = ((sMulNat cert.cFourteen 2).mag : ℝ) := by
+  have hc14_mag : |2 * cert.c14.toReal| = ((sMulNat cert.c14 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc16_mag : |2 * cert.cSixteen.toReal| = ((sMulNat cert.cSixteen 2).mag : ℝ) := by
+  have hc16_mag : |2 * cert.c16.toReal| = ((sMulNat cert.c16 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
-  have hc18_mag : |2 * cert.cEighteen.toReal| = ((sMulNat cert.cEighteen 2).mag : ℝ) := by
+  have hc18_mag : |2 * cert.c18.toReal| = ((sMulNat cert.c18 2).mag : ℝ) := by
     rw [← abs_sInt_toReal, sMulNat_toReal, Nat.cast_ofNat, mul_comm]
   have ht2_nat : 1 ≤ cert.sTail * cert.sTail := Nat.mul_pos hs_nat hs_nat
   have hs3_nat : 1 ≤ (cert.sTail * cert.sTail) * cert.sTail := Nat.mul_pos ht2_nat hs_nat
@@ -1005,129 +1011,129 @@ theorem toDualProfile_nonneg_tail {cert : GlobalCert20D}
           mul_le_mul_of_nonneg_left hj2 (Nat.cast_nonneg _)
       _ = ((sMulNat cert.cBesselTwo 2).mag : ℝ) / (cert.sTail : ℝ) := by ring
       _ ≤ _ := div_le_cdivNat _ _ hs_nat
-  have hb4 : |(2 * cert.cFour.toReal) * omega4 t| ≤
-      (cdivNat (2 * (sMulNat cert.cFour 2).mag) ((cert.sTail * cert.sTail) * cert.sTail) : ℝ) := by
+  have hb4 : |(2 * cert.c4.toReal) * omega4 t| ≤
+      (cdivNat (2 * (sMulNat cert.c4 2).mag) ((cert.sTail * cert.sTail) * cert.sTail) : ℝ) := by
     rw [abs_mul, hc4_mag]
     have hom4 : |omega4 t| ≤ 2 / (cert.sTail : ℝ) ^ 3 :=
       (abs_omega4_le_two_div_x_sqrt ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 3) hs3_le)
-    calc ((sMulNat cert.cFour 2).mag : ℝ) * |omega4 t|
-      _ ≤ ((sMulNat cert.cFour 2).mag : ℝ) * (2 / (cert.sTail : ℝ) ^ 3) :=
+    calc ((sMulNat cert.c4 2).mag : ℝ) * |omega4 t|
+      _ ≤ ((sMulNat cert.c4 2).mag : ℝ) * (2 / (cert.sTail : ℝ) ^ 3) :=
           mul_le_mul_of_nonneg_left hom4 (Nat.cast_nonneg _)
-      _ = ((2 * (sMulNat cert.cFour 2).mag : Nat) : ℝ) /
+      _ = ((2 * (sMulNat cert.c4 2).mag : Nat) : ℝ) /
             (((cert.sTail * cert.sTail) * cert.sTail : Nat) : ℝ) := by push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ hs3_nat
-  have hb6 : |(2 * cert.cSix.toReal) * omega6 t| ≤
-      (cdivNat (8 * (sMulNat cert.cSix 2).mag)
+  have hb6 : |(2 * cert.c6.toReal) * omega6 t| ≤
+      (cdivNat (8 * (sMulNat cert.c6 2).mag)
         (((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * cert.sTail) : ℝ) := by
     rw [abs_mul, hc6_mag]
     have hom6 : |omega6 t| ≤ 8 / (cert.sTail : ℝ) ^ 5 :=
-      (abs_omega6_le_eight_div_sq_sqrt ht4).trans
+      (abs_omega6_le_8_div_sq_sqrt ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 5) hs5_le)
-    calc ((sMulNat cert.cSix 2).mag : ℝ) * |omega6 t|
-      _ ≤ ((sMulNat cert.cSix 2).mag : ℝ) * (8 / (cert.sTail : ℝ) ^ 5) :=
+    calc ((sMulNat cert.c6 2).mag : ℝ) * |omega6 t|
+      _ ≤ ((sMulNat cert.c6 2).mag : ℝ) * (8 / (cert.sTail : ℝ) ^ 5) :=
           mul_le_mul_of_nonneg_left hom6 (Nat.cast_nonneg _)
-      _ = ((8 * (sMulNat cert.cSix 2).mag : Nat) : ℝ) /
+      _ = ((8 * (sMulNat cert.c6 2).mag : Nat) : ℝ) /
             ((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * cert.sTail : Nat) : ℝ) := by
           push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ hs5_nat
-  have hb8 : |(2 * cert.cEight.toReal) * omega8 t| ≤
-      (cdivNat (24 * (sMulNat cert.cEight 2).mag)
+  have hb8 : |(2 * cert.c8.toReal) * omega8 t| ≤
+      (cdivNat (24 * (sMulNat cert.c8 2).mag)
         (((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc8_mag]
     have hom8 : |omega8 t| ≤ 24 / (cert.sTail : ℝ) ^ 6 :=
-      (abs_omega8_le_twentyfour_div_cube ht4).trans
+      (abs_omega8_le_24_div_cube ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 6) hs6_le)
-    calc ((sMulNat cert.cEight 2).mag : ℝ) * |omega8 t|
-      _ ≤ ((sMulNat cert.cEight 2).mag : ℝ) * (24 / (cert.sTail : ℝ) ^ 6) :=
+    calc ((sMulNat cert.c8 2).mag : ℝ) * |omega8 t|
+      _ ≤ ((sMulNat cert.c8 2).mag : ℝ) * (24 / (cert.sTail : ℝ) ^ 6) :=
           mul_le_mul_of_nonneg_left hom8 (Nat.cast_nonneg _)
-      _ = ((24 * (sMulNat cert.cEight 2).mag : Nat) : ℝ) /
+      _ = ((24 * (sMulNat cert.c8 2).mag : Nat) : ℝ) /
             ((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail) : Nat) : ℝ) := by
           push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ ht3_nat
-  have hb10 : |(2 * cert.cTen.toReal) * omega10 t| ≤
-      (cdivNat (384 * (sMulNat cert.cTen 2).mag)
+  have hb10 : |(2 * cert.c10.toReal) * omega10 t| ≤
+      (cdivNat (384 * (sMulNat cert.c10 2).mag)
         ((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc10_mag]
     have hom10 : |omega10 t| ≤ 384 / (cert.sTail : ℝ) ^ 8 :=
-      (abs_omega10_le_div_pow_four ht4).trans
+      (abs_omega10_le_div_pow_4 ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 8) hs8_le)
-    calc ((sMulNat cert.cTen 2).mag : ℝ) * |omega10 t|
-      _ ≤ ((sMulNat cert.cTen 2).mag : ℝ) * (384 / (cert.sTail : ℝ) ^ 8) :=
+    calc ((sMulNat cert.c10 2).mag : ℝ) * |omega10 t|
+      _ ≤ ((sMulNat cert.c10 2).mag : ℝ) * (384 / (cert.sTail : ℝ) ^ 8) :=
           mul_le_mul_of_nonneg_left hom10 (Nat.cast_nonneg _)
-      _ = ((384 * (sMulNat cert.cTen 2).mag : Nat) : ℝ) /
+      _ = ((384 * (sMulNat cert.c10 2).mag : Nat) : ℝ) /
             (((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail) : Nat) : ℝ) := by
           push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ ht4_nat
-  have hb12 : |(2 * cert.cTwelve.toReal) * omega12 t| ≤
-      (cdivNat (3840 * (sMulNat cert.cTwelve 2).mag)
+  have hb12 : |(2 * cert.c12.toReal) * omega12 t| ≤
+      (cdivNat (3840 * (sMulNat cert.c12 2).mag)
         (((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc12_mag]
     have hom12 : |omega12 t| ≤ 3840 / (cert.sTail : ℝ) ^ 10 :=
-      (abs_omega12_le_div_pow_five ht4).trans
+      (abs_omega12_le_div_pow_5 ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 10) hs10_le)
-    calc ((sMulNat cert.cTwelve 2).mag : ℝ) * |omega12 t|
-      _ ≤ ((sMulNat cert.cTwelve 2).mag : ℝ) * (3840 / (cert.sTail : ℝ) ^ 10) :=
+    calc ((sMulNat cert.c12 2).mag : ℝ) * |omega12 t|
+      _ ≤ ((sMulNat cert.c12 2).mag : ℝ) * (3840 / (cert.sTail : ℝ) ^ 10) :=
           mul_le_mul_of_nonneg_left hom12 (Nat.cast_nonneg _)
-      _ = ((3840 * (sMulNat cert.cTwelve 2).mag : Nat) : ℝ) /
+      _ = ((3840 * (sMulNat cert.c12 2).mag : Nat) : ℝ) /
             ((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail) : Nat) : ℝ) := by
           push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ ht5_nat
-  have hb14 : |(2 * cert.cFourteen.toReal) * omega14 t| ≤
-      (cdivNat (46080 * (sMulNat cert.cFourteen 2).mag)
+  have hb14 : |(2 * cert.c14.toReal) * omega14 t| ≤
+      (cdivNat (46080 * (sMulNat cert.c14 2).mag)
         ((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc14_mag]
     have hom14 : |omega14 t| ≤ 46080 / (cert.sTail : ℝ) ^ 12 :=
-      (abs_omega14_le_div_pow_six ht4).trans
+      (abs_omega14_le_div_pow_6 ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 12) hs12_le)
-    calc ((sMulNat cert.cFourteen 2).mag : ℝ) * |omega14 t|
-      _ ≤ ((sMulNat cert.cFourteen 2).mag : ℝ) * (46080 / (cert.sTail : ℝ) ^ 12) :=
+    calc ((sMulNat cert.c14 2).mag : ℝ) * |omega14 t|
+      _ ≤ ((sMulNat cert.c14 2).mag : ℝ) * (46080 / (cert.sTail : ℝ) ^ 12) :=
           mul_le_mul_of_nonneg_left hom14 (Nat.cast_nonneg _)
-      _ = ((46080 * (sMulNat cert.cFourteen 2).mag : Nat) : ℝ) /
+      _ = ((46080 * (sMulNat cert.c14 2).mag : Nat) : ℝ) /
             (((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail) : Nat) : ℝ) := by
           push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ ht6_nat
-  have hb16 : |(2 * cert.cSixteen.toReal) * omega16 t| ≤
-      (cdivNat (645120 * (sMulNat cert.cSixteen 2).mag)
+  have hb16 : |(2 * cert.c16.toReal) * omega16 t| ≤
+      (cdivNat (645120 * (sMulNat cert.c16 2).mag)
         (((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc16_mag]
     have hom16 : |omega16 t| ≤ 645120 / (cert.sTail : ℝ) ^ 14 :=
-      (abs_omega16_le_div_pow_seven ht4).trans
+      (abs_omega16_le_div_pow_7 ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 14) hs14_le)
-    calc ((sMulNat cert.cSixteen 2).mag : ℝ) * |omega16 t|
-      _ ≤ ((sMulNat cert.cSixteen 2).mag : ℝ) * (645120 / (cert.sTail : ℝ) ^ 14) :=
+    calc ((sMulNat cert.c16 2).mag : ℝ) * |omega16 t|
+      _ ≤ ((sMulNat cert.c16 2).mag : ℝ) * (645120 / (cert.sTail : ℝ) ^ 14) :=
           mul_le_mul_of_nonneg_left hom16 (Nat.cast_nonneg _)
-      _ = ((645120 * (sMulNat cert.cSixteen 2).mag : Nat) : ℝ) /
+      _ = ((645120 * (sMulNat cert.c16 2).mag : Nat) : ℝ) /
             ((((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail) : Nat) : ℝ) := by
           push_cast; ring
       _ ≤ _ := div_le_cdivNat _ _ ht7_nat
-  have hb18 : |(2 * cert.cEighteen.toReal) * omega18 t| ≤
-      (cdivNat (10321920 * (sMulNat cert.cEighteen 2).mag)
+  have hb18 : |(2 * cert.c18.toReal) * omega18 t| ≤
+      (cdivNat (10321920 * (sMulNat cert.c18 2).mag)
         ((((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
           (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) : ℝ) := by
     rw [abs_mul, hc18_mag]
     have hom18 : |omega18 t| ≤ 10321920 / (cert.sTail : ℝ) ^ 16 :=
-      (abs_omega18_le_div_pow_eight ht4).trans
+      (abs_omega18_le_div_pow_8 ht4).trans
         (div_le_div_of_nonneg_left (by norm_num) (pow_pos hs_pos 16) hs16_le)
-    calc ((sMulNat cert.cEighteen 2).mag : ℝ) * |omega18 t|
-      _ ≤ ((sMulNat cert.cEighteen 2).mag : ℝ) * (10321920 / (cert.sTail : ℝ) ^ 16) :=
+    calc ((sMulNat cert.c18 2).mag : ℝ) * |omega18 t|
+      _ ≤ ((sMulNat cert.c18 2).mag : ℝ) * (10321920 / (cert.sTail : ℝ) ^ 16) :=
           mul_le_mul_of_nonneg_left hom18 (Nat.cast_nonneg _)
-      _ = ((10321920 * (sMulNat cert.cEighteen 2).mag : Nat) : ℝ) /
+      _ = ((10321920 * (sMulNat cert.c18 2).mag : Nat) : ℝ) /
             (((((((((cert.sTail * cert.sTail) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
               (cert.sTail * cert.sTail)) * (cert.sTail * cert.sTail)) *
@@ -1137,39 +1143,39 @@ theorem toDualProfile_nonneg_tail {cert : GlobalCert20D}
   have hb20 := sumRadiiTailUb20D_bound ht2_nat ht cert.rads hrads
   have hrem_le :
       |(2 * cert.cBesselTwo.toReal) * besselJ 2 t +
-        ((2 * cert.cFour.toReal) * omega4 t +
-          ((2 * cert.cSix.toReal) * omega6 t +
-            ((2 * cert.cEight.toReal) * omega8 t +
-              ((2 * cert.cTen.toReal) * omega10 t +
-                ((2 * cert.cTwelve.toReal) * omega12 t +
-                  ((2 * cert.cFourteen.toReal) * omega14 t +
-                    ((2 * cert.cSixteen.toReal) * omega16 t +
-                      ((2 * cert.cEighteen.toReal) * omega18 t +
+        ((2 * cert.c4.toReal) * omega4 t +
+          ((2 * cert.c6.toReal) * omega6 t +
+            ((2 * cert.c8.toReal) * omega8 t +
+              ((2 * cert.c10.toReal) * omega10 t +
+                ((2 * cert.c12.toReal) * omega12 t +
+                  ((2 * cert.c14.toReal) * omega14 t +
+                    ((2 * cert.c16.toReal) * omega16 t +
+                      ((2 * cert.c18.toReal) * omega18 t +
                         (cert.rads.map fun r => r.alpha.toReal * omega20 (radToReal r * t)).sum))))))))| ≤
       (cert.zZeroScaled : ℝ) := by
-    have h16_20 := (abs_add_le ((2 * cert.cSixteen.toReal) * omega16 t)
-      ((2 * cert.cEighteen.toReal) * omega18 t +
+    have h16_20 := (abs_add_le ((2 * cert.c16.toReal) * omega16 t)
+      ((2 * cert.c18.toReal) * omega18 t +
         (cert.rads.map fun r => r.alpha.toReal * omega20 (radToReal r * t)).sum)).trans
       (add_le_add hb16 ((abs_add_le _ _).trans (add_le_add hb18 hb20)))
-    have h141618 := (abs_add_le ((2 * cert.cFourteen.toReal) * omega14 t) _).trans
+    have h141618 := (abs_add_le ((2 * cert.c14.toReal) * omega14 t) _).trans
       (add_le_add hb14 h16_20)
-    have h12_18 := (abs_add_le ((2 * cert.cTwelve.toReal) * omega12 t) _).trans
+    have h12_18 := (abs_add_le ((2 * cert.c12.toReal) * omega12 t) _).trans
       (add_le_add hb12 h141618)
-    have h10_18 := (abs_add_le ((2 * cert.cTen.toReal) * omega10 t) _).trans
+    have h10_18 := (abs_add_le ((2 * cert.c10.toReal) * omega10 t) _).trans
       (add_le_add hb10 h12_18)
-    have h8_18 := (abs_add_le ((2 * cert.cEight.toReal) * omega8 t) _).trans
+    have h8_18 := (abs_add_le ((2 * cert.c8.toReal) * omega8 t) _).trans
       (add_le_add hb8 h10_18)
-    have h6_18 := (abs_add_le ((2 * cert.cSix.toReal) * omega6 t) _).trans
+    have h6_18 := (abs_add_le ((2 * cert.c6.toReal) * omega6 t) _).trans
       (add_le_add hb6 h8_18)
-    have h4_18 := (abs_add_le ((2 * cert.cFour.toReal) * omega4 t) _).trans
+    have h4_18 := (abs_add_le ((2 * cert.c4.toReal) * omega4 t) _).trans
       (add_le_add hb4 h6_18)
     have htri := (abs_add_le ((2 * cert.cBesselTwo.toReal) * besselJ 2 t) _).trans
       (add_le_add hbJ2 h4_18)
     have htailR :
-        (calcTailUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.cFour 2).mag
-          (sMulNat cert.cSix 2).mag (sMulNat cert.cEight 2).mag (sMulNat cert.cTen 2).mag
-          (sMulNat cert.cTwelve 2).mag (sMulNat cert.cFourteen 2).mag (sMulNat cert.cSixteen 2).mag
-          (sMulNat cert.cEighteen 2).mag cert.sTail cert.rads : ℝ) ≤
+        (calcTailUb20D (sMulNat cert.cBesselTwo 2).mag (sMulNat cert.c4 2).mag
+          (sMulNat cert.c6 2).mag (sMulNat cert.c8 2).mag (sMulNat cert.c10 2).mag
+          (sMulNat cert.c12 2).mag (sMulNat cert.c14 2).mag (sMulNat cert.c16 2).mag
+          (sMulNat cert.c18 2).mag cert.sTail cert.rads : ℝ) ≤
           (cert.zZeroScaled : ℝ) := by
       exact_mod_cast htail
     unfold calcTailUb20D at htailR
@@ -1439,148 +1445,148 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
     (hom18_err : |om18Val.toReal - (B_EVAL : ℝ) * omega18 ((t0Num : ℝ) / 65536)| ≤ 132) :
     let t₀ : ℝ := (t0Num : ℝ) / 65536
     let cJ2Scaled : SInt := sMulNat cert.cBesselTwo 2
-    let cFourScaled : SInt := sMulNat cert.cFour 2
-    let cSixScaled : SInt := sMulNat cert.cSix 2
-    let cEightScaled : SInt := sMulNat cert.cEight 2
-    let cTenScaled : SInt := sMulNat cert.cTen 2
-    let cTwelveScaled : SInt := sMulNat cert.cTwelve 2
-    let cFourteenScaled : SInt := sMulNat cert.cFourteen 2
-    let cSixteenScaled : SInt := sMulNat cert.cSixteen 2
-    let cEighteenScaled : SInt := sMulNat cert.cEighteen 2
+    let c4Scaled : SInt := sMulNat cert.c4 2
+    let c6Scaled : SInt := sMulNat cert.c6 2
+    let c8Scaled : SInt := sMulNat cert.c8 2
+    let c10Scaled : SInt := sMulNat cert.c10 2
+    let c12Scaled : SInt := sMulNat cert.c12 2
+    let c14Scaled : SInt := sMulNat cert.c14 2
+    let c16Scaled : SInt := sMulNat cert.c16 2
+    let c18Scaled : SInt := sMulNat cert.c18 2
     let gInit : SInt :=
       sAdd (sOfNat (Nat.mul cert.zZeroScaled B_EVAL))
         (sAdd (sMul cJ2Scaled j2Val)
-          (sAdd (sMul cFourScaled om4Val)
-            (sAdd (sMul cSixScaled om6Val)
-              (sAdd (sMul cEightScaled om8Val)
-                (sAdd (sMul cTenScaled om10Val)
-                  (sAdd (sMul cTwelveScaled om12Val)
-                    (sAdd (sMul cFourteenScaled om14Val)
-                      (sAdd (sMul cSixteenScaled om16Val) (sMul cEighteenScaled om18Val)))))))))
+          (sAdd (sMul c4Scaled om4Val)
+            (sAdd (sMul c6Scaled om6Val)
+              (sAdd (sMul c8Scaled om8Val)
+                (sAdd (sMul c10Scaled om10Val)
+                  (sAdd (sMul c12Scaled om12Val)
+                    (sAdd (sMul c14Scaled om14Val)
+                      (sAdd (sMul c16Scaled om16Val) (sMul c18Scaled om18Val)))))))))
     let tj1 : SInt := sTdivNat (sMulNat j1Val t0Num) T_GRID
     let lJ2 : SInt := sAdd tj1 (sNeg (sMulNat j2Val 2))
     let lInit : SInt :=
       sAdd (sMul cJ2Scaled lJ2)
-        (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-          (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4Val (sNeg om6Val)))
-            (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6Val (sNeg om8Val)))
-              (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8Val (sNeg om10Val)))
-                (sAdd (sMul (sMulNat cTwelveScaled 10) (sAdd om10Val (sNeg om12Val)))
-                  (sAdd (sMul (sMulNat cFourteenScaled 12) (sAdd om12Val (sNeg om14Val)))
-                        (sAdd (sMul (sMulNat cSixteenScaled 14) (sAdd om14Val (sNeg om16Val)))
-                              (sMul (sMulNat cEighteenScaled 16) (sAdd om16Val (sNeg om18Val))))))))))
+        (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+          (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4Val (sNeg om6Val)))
+            (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6Val (sNeg om8Val)))
+              (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8Val (sNeg om10Val)))
+                (sAdd (sMul (sMulNat c12Scaled 10) (sAdd om10Val (sNeg om12Val)))
+                  (sAdd (sMul (sMulNat c14Scaled 12) (sAdd om12Val (sNeg om14Val)))
+                        (sAdd (sMul (sMulNat c16Scaled 14) (sAdd om14Val (sNeg om16Val)))
+                              (sMul (sMulNat c18Scaled 16) (sAdd om16Val (sNeg om18Val))))))))))
     let gBase0 : ℝ :=
       (cert.zZeroScaled : ℝ) +
       (2 * cert.cBesselTwo.toReal) * besselJ 2 t₀ +
-      (2 * cert.cFour.toReal) * omega4 t₀ +
-      (2 * cert.cSix.toReal) * omega6 t₀ +
-      (2 * cert.cEight.toReal) * omega8 t₀ +
-      (2 * cert.cTen.toReal) * omega10 t₀ +
-      (2 * cert.cTwelve.toReal) * omega12 t₀ +
-      (2 * cert.cFourteen.toReal) * omega14 t₀ +
-      (2 * cert.cSixteen.toReal) * omega16 t₀ +
-      (2 * cert.cEighteen.toReal) * omega18 t₀
+      (2 * cert.c4.toReal) * omega4 t₀ +
+      (2 * cert.c6.toReal) * omega6 t₀ +
+      (2 * cert.c8.toReal) * omega8 t₀ +
+      (2 * cert.c10.toReal) * omega10 t₀ +
+      (2 * cert.c12.toReal) * omega12 t₀ +
+      (2 * cert.c14.toReal) * omega14 t₀ +
+      (2 * cert.c16.toReal) * omega16 t₀ +
+      (2 * cert.c18.toReal) * omega18 t₀
     let lBase0 : ℝ :=
       (2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-      2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
-      4 * (2 * cert.cSix.toReal) * (omega4 t₀ - omega6 t₀) +
-      6 * (2 * cert.cEight.toReal) * (omega6 t₀ - omega8 t₀) +
-      8 * (2 * cert.cTen.toReal) * (omega8 t₀ - omega10 t₀) +
-      10 * (2 * cert.cTwelve.toReal) * (omega10 t₀ - omega12 t₀) +
-      12 * (2 * cert.cFourteen.toReal) * (omega12 t₀ - omega14 t₀) +
-      14 * (2 * cert.cSixteen.toReal) * (omega14 t₀ - omega16 t₀) +
-      16 * (2 * cert.cEighteen.toReal) * (omega16 t₀ - omega18 t₀)
+      2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
+      4 * (2 * cert.c6.toReal) * (omega4 t₀ - omega6 t₀) +
+      6 * (2 * cert.c8.toReal) * (omega6 t₀ - omega8 t₀) +
+      8 * (2 * cert.c10.toReal) * (omega8 t₀ - omega10 t₀) +
+      10 * (2 * cert.c12.toReal) * (omega10 t₀ - omega12 t₀) +
+      12 * (2 * cert.c14.toReal) * (omega12 t₀ - omega14 t₀) +
+      14 * (2 * cert.c16.toReal) * (omega14 t₀ - omega16 t₀) +
+      16 * (2 * cert.c18.toReal) * (omega16 t₀ - omega18 t₀)
     |gInit.toReal - (B_EVAL : ℝ) * gBase0| ≤
-      56000 * (cJ2Scaled.mag : ℝ) + 680 * (cFourScaled.mag : ℝ) +
-        250 * (cSixScaled.mag : ℝ) + 100 * (cEightScaled.mag : ℝ) +
-        80 * (cTenScaled.mag : ℝ) + 70 * (cTwelveScaled.mag : ℝ) +
-        80 * (cFourteenScaled.mag : ℝ) + 100 * (cSixteenScaled.mag : ℝ) +
-        132 * (cEighteenScaled.mag : ℝ) ∧
+      56000 * (cJ2Scaled.mag : ℝ) + 680 * (c4Scaled.mag : ℝ) +
+        250 * (c6Scaled.mag : ℝ) + 100 * (c8Scaled.mag : ℝ) +
+        80 * (c10Scaled.mag : ℝ) + 70 * (c12Scaled.mag : ℝ) +
+        80 * (c14Scaled.mag : ℝ) + 100 * (c16Scaled.mag : ℝ) +
+        132 * (c18Scaled.mag : ℝ) ∧
     |lInit.toReal - (B_EVAL : ℝ) * lBase0| ≤
-      43200000 * (cJ2Scaled.mag : ℝ) + 112000 * (cFourScaled.mag : ℝ) +
-        3720 * (cSixScaled.mag : ℝ) + 2100 * (cEightScaled.mag : ℝ) +
-        1440 * (cTenScaled.mag : ℝ) + 1500 * (cTwelveScaled.mag : ℝ) +
-        1800 * (cFourteenScaled.mag : ℝ) + 2520 * (cSixteenScaled.mag : ℝ) +
-        3712 * (cEighteenScaled.mag : ℝ) := by
+      43200000 * (cJ2Scaled.mag : ℝ) + 112000 * (c4Scaled.mag : ℝ) +
+        3720 * (c6Scaled.mag : ℝ) + 2100 * (c8Scaled.mag : ℝ) +
+        1440 * (c10Scaled.mag : ℝ) + 1500 * (c12Scaled.mag : ℝ) +
+        1800 * (c14Scaled.mag : ℝ) + 2520 * (c16Scaled.mag : ℝ) +
+        3712 * (c18Scaled.mag : ℝ) := by
   dsimp only
   set t₀ : ℝ := (t0Num : ℝ) / 65536
   set cJ2Scaled : SInt := sMulNat cert.cBesselTwo 2
-  set cFourScaled : SInt := sMulNat cert.cFour 2
-  set cSixScaled : SInt := sMulNat cert.cSix 2
-  set cEightScaled : SInt := sMulNat cert.cEight 2
-  set cTenScaled : SInt := sMulNat cert.cTen 2
-  set cTwelveScaled : SInt := sMulNat cert.cTwelve 2
-  set cFourteenScaled : SInt := sMulNat cert.cFourteen 2
-  set cSixteenScaled : SInt := sMulNat cert.cSixteen 2
-  set cEighteenScaled : SInt := sMulNat cert.cEighteen 2
+  set c4Scaled : SInt := sMulNat cert.c4 2
+  set c6Scaled : SInt := sMulNat cert.c6 2
+  set c8Scaled : SInt := sMulNat cert.c8 2
+  set c10Scaled : SInt := sMulNat cert.c10 2
+  set c12Scaled : SInt := sMulNat cert.c12 2
+  set c14Scaled : SInt := sMulNat cert.c14 2
+  set c16Scaled : SInt := sMulNat cert.c16 2
+  set c18Scaled : SInt := sMulNat cert.c18 2
   set gInit : SInt :=
     sAdd (sOfNat (Nat.mul cert.zZeroScaled B_EVAL))
       (sAdd (sMul cJ2Scaled j2Val)
-        (sAdd (sMul cFourScaled om4Val)
-          (sAdd (sMul cSixScaled om6Val)
-            (sAdd (sMul cEightScaled om8Val)
-              (sAdd (sMul cTenScaled om10Val)
-                (sAdd (sMul cTwelveScaled om12Val)
-                  (sAdd (sMul cFourteenScaled om14Val)
-                      (sAdd (sMul cSixteenScaled om16Val) (sMul cEighteenScaled om18Val)))))))))
+        (sAdd (sMul c4Scaled om4Val)
+          (sAdd (sMul c6Scaled om6Val)
+            (sAdd (sMul c8Scaled om8Val)
+              (sAdd (sMul c10Scaled om10Val)
+                (sAdd (sMul c12Scaled om12Val)
+                  (sAdd (sMul c14Scaled om14Val)
+                      (sAdd (sMul c16Scaled om16Val) (sMul c18Scaled om18Val)))))))))
   set tj1 : SInt := sTdivNat (sMulNat j1Val t0Num) T_GRID
   set lJ2 : SInt := sAdd tj1 (sNeg (sMulNat j2Val 2))
   set lInit : SInt :=
     sAdd (sMul cJ2Scaled lJ2)
-      (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-        (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4Val (sNeg om6Val)))
-          (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6Val (sNeg om8Val)))
-            (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8Val (sNeg om10Val)))
-              (sAdd (sMul (sMulNat cTwelveScaled 10) (sAdd om10Val (sNeg om12Val)))
-                (sAdd (sMul (sMulNat cFourteenScaled 12) (sAdd om12Val (sNeg om14Val)))
-                      (sAdd (sMul (sMulNat cSixteenScaled 14) (sAdd om14Val (sNeg om16Val)))
-                              (sMul (sMulNat cEighteenScaled 16) (sAdd om16Val (sNeg om18Val))))))))))
+      (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+        (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4Val (sNeg om6Val)))
+          (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6Val (sNeg om8Val)))
+            (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8Val (sNeg om10Val)))
+              (sAdd (sMul (sMulNat c12Scaled 10) (sAdd om10Val (sNeg om12Val)))
+                (sAdd (sMul (sMulNat c14Scaled 12) (sAdd om12Val (sNeg om14Val)))
+                      (sAdd (sMul (sMulNat c16Scaled 14) (sAdd om14Val (sNeg om16Val)))
+                              (sMul (sMulNat c18Scaled 16) (sAdd om16Val (sNeg om18Val))))))))))
   set gBase0 : ℝ :=
     (cert.zZeroScaled : ℝ) +
     (2 * cert.cBesselTwo.toReal) * besselJ 2 t₀ +
-    (2 * cert.cFour.toReal) * omega4 t₀ +
-    (2 * cert.cSix.toReal) * omega6 t₀ +
-    (2 * cert.cEight.toReal) * omega8 t₀ +
-    (2 * cert.cTen.toReal) * omega10 t₀ +
-    (2 * cert.cTwelve.toReal) * omega12 t₀ +
-    (2 * cert.cFourteen.toReal) * omega14 t₀ +
-    (2 * cert.cSixteen.toReal) * omega16 t₀ +
-      (2 * cert.cEighteen.toReal) * omega18 t₀
+    (2 * cert.c4.toReal) * omega4 t₀ +
+    (2 * cert.c6.toReal) * omega6 t₀ +
+    (2 * cert.c8.toReal) * omega8 t₀ +
+    (2 * cert.c10.toReal) * omega10 t₀ +
+    (2 * cert.c12.toReal) * omega12 t₀ +
+    (2 * cert.c14.toReal) * omega14 t₀ +
+    (2 * cert.c16.toReal) * omega16 t₀ +
+      (2 * cert.c18.toReal) * omega18 t₀
   set lBase0 : ℝ :=
     (2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-    2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
-    4 * (2 * cert.cSix.toReal) * (omega4 t₀ - omega6 t₀) +
-    6 * (2 * cert.cEight.toReal) * (omega6 t₀ - omega8 t₀) +
-    8 * (2 * cert.cTen.toReal) * (omega8 t₀ - omega10 t₀) +
-    10 * (2 * cert.cTwelve.toReal) * (omega10 t₀ - omega12 t₀) +
-    12 * (2 * cert.cFourteen.toReal) * (omega12 t₀ - omega14 t₀) +
-    14 * (2 * cert.cSixteen.toReal) * (omega14 t₀ - omega16 t₀) +
-      16 * (2 * cert.cEighteen.toReal) * (omega16 t₀ - omega18 t₀)
+    2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
+    4 * (2 * cert.c6.toReal) * (omega4 t₀ - omega6 t₀) +
+    6 * (2 * cert.c8.toReal) * (omega6 t₀ - omega8 t₀) +
+    8 * (2 * cert.c10.toReal) * (omega8 t₀ - omega10 t₀) +
+    10 * (2 * cert.c12.toReal) * (omega10 t₀ - omega12 t₀) +
+    12 * (2 * cert.c14.toReal) * (omega12 t₀ - omega14 t₀) +
+    14 * (2 * cert.c16.toReal) * (omega14 t₀ - omega16 t₀) +
+      16 * (2 * cert.c18.toReal) * (omega16 t₀ - omega18 t₀)
   have hcJ2_toReal : cJ2Scaled.toReal = 2 * cert.cBesselTwo.toReal := by
     dsimp only [cJ2Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc4_toReal : cFourScaled.toReal = 2 * cert.cFour.toReal := by
-    dsimp only [cFourScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc6_toReal : cSixScaled.toReal = 2 * cert.cSix.toReal := by
-    dsimp only [cSixScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc8_toReal : cEightScaled.toReal = 2 * cert.cEight.toReal := by
-    dsimp only [cEightScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc10_toReal : cTenScaled.toReal = 2 * cert.cTen.toReal := by
-    dsimp only [cTenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc12_toReal : cTwelveScaled.toReal = 2 * cert.cTwelve.toReal := by
-    dsimp only [cTwelveScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc14_toReal : cFourteenScaled.toReal = 2 * cert.cFourteen.toReal := by
-    dsimp only [cFourteenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc16_toReal : cSixteenScaled.toReal = 2 * cert.cSixteen.toReal := by
-    dsimp only [cSixteenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc18_toReal : cEighteenScaled.toReal = 2 * cert.cEighteen.toReal := by
-    dsimp only [cEighteenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc4_toReal : c4Scaled.toReal = 2 * cert.c4.toReal := by
+    dsimp only [c4Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc6_toReal : c6Scaled.toReal = 2 * cert.c6.toReal := by
+    dsimp only [c6Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc8_toReal : c8Scaled.toReal = 2 * cert.c8.toReal := by
+    dsimp only [c8Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc10_toReal : c10Scaled.toReal = 2 * cert.c10.toReal := by
+    dsimp only [c10Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc12_toReal : c12Scaled.toReal = 2 * cert.c12.toReal := by
+    dsimp only [c12Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc14_toReal : c14Scaled.toReal = 2 * cert.c14.toReal := by
+    dsimp only [c14Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc16_toReal : c16Scaled.toReal = 2 * cert.c16.toReal := by
+    dsimp only [c16Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc18_toReal : c18Scaled.toReal = 2 * cert.c18.toReal := by
+    dsimp only [c18Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
   have hgInit_err :
       |gInit.toReal - (B_EVAL : ℝ) * gBase0| ≤
-        56000 * (cJ2Scaled.mag : ℝ) + 680 * (cFourScaled.mag : ℝ) +
-          250 * (cSixScaled.mag : ℝ) + 100 * (cEightScaled.mag : ℝ) +
-          80 * (cTenScaled.mag : ℝ) + 70 * (cTwelveScaled.mag : ℝ) +
-          80 * (cFourteenScaled.mag : ℝ) + 100 * (cSixteenScaled.mag : ℝ) +
-        132 * (cEighteenScaled.mag : ℝ) := by
+        56000 * (cJ2Scaled.mag : ℝ) + 680 * (c4Scaled.mag : ℝ) +
+          250 * (c6Scaled.mag : ℝ) + 100 * (c8Scaled.mag : ℝ) +
+          80 * (c10Scaled.mag : ℝ) + 70 * (c12Scaled.mag : ℝ) +
+          80 * (c14Scaled.mag : ℝ) + 100 * (c16Scaled.mag : ℝ) +
+        132 * (c18Scaled.mag : ℝ) := by
     dsimp only [gInit, gBase0]
     simp only [sAdd_toReal, sOfNat_toReal, sMul_toReal, nat_mul_def, Nat.cast_mul,
       hcJ2_toReal, hc4_toReal, hc6_toReal, hc8_toReal, hc10_toReal, hc12_toReal,
@@ -1588,67 +1594,67 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
     have hrew :
         ((cert.zZeroScaled : ℝ) * (B_EVAL : ℝ) +
           ((2 * cert.cBesselTwo.toReal) * j2Val.toReal +
-            ((2 * cert.cFour.toReal) * om4Val.toReal +
-              ((2 * cert.cSix.toReal) * om6Val.toReal +
-                ((2 * cert.cEight.toReal) * om8Val.toReal +
-                  ((2 * cert.cTen.toReal) * om10Val.toReal +
-                    ((2 * cert.cTwelve.toReal) * om12Val.toReal +
-                      ((2 * cert.cFourteen.toReal) * om14Val.toReal +
-                        ((2 * cert.cSixteen.toReal) * om16Val.toReal + (2 * cert.cEighteen.toReal) * om18Val.toReal))))))))) -
+            ((2 * cert.c4.toReal) * om4Val.toReal +
+              ((2 * cert.c6.toReal) * om6Val.toReal +
+                ((2 * cert.c8.toReal) * om8Val.toReal +
+                  ((2 * cert.c10.toReal) * om10Val.toReal +
+                    ((2 * cert.c12.toReal) * om12Val.toReal +
+                      ((2 * cert.c14.toReal) * om14Val.toReal +
+                        ((2 * cert.c16.toReal) * om16Val.toReal + (2 * cert.c18.toReal) * om18Val.toReal))))))))) -
           (B_EVAL : ℝ) * ((cert.zZeroScaled : ℝ) +
             (2 * cert.cBesselTwo.toReal) * besselJ 2 t₀ +
-            (2 * cert.cFour.toReal) * omega4 t₀ +
-            (2 * cert.cSix.toReal) * omega6 t₀ +
-            (2 * cert.cEight.toReal) * omega8 t₀ +
-            (2 * cert.cTen.toReal) * omega10 t₀ +
-            (2 * cert.cTwelve.toReal) * omega12 t₀ +
-            (2 * cert.cFourteen.toReal) * omega14 t₀ +
-            (2 * cert.cSixteen.toReal) * omega16 t₀ +
-      (2 * cert.cEighteen.toReal) * omega18 t₀) =
+            (2 * cert.c4.toReal) * omega4 t₀ +
+            (2 * cert.c6.toReal) * omega6 t₀ +
+            (2 * cert.c8.toReal) * omega8 t₀ +
+            (2 * cert.c10.toReal) * omega10 t₀ +
+            (2 * cert.c12.toReal) * omega12 t₀ +
+            (2 * cert.c14.toReal) * omega14 t₀ +
+            (2 * cert.c16.toReal) * omega16 t₀ +
+      (2 * cert.c18.toReal) * omega18 t₀) =
         (2 * cert.cBesselTwo.toReal) * (j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀) +
-          ((2 * cert.cFour.toReal) * (om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀) +
-            ((2 * cert.cSix.toReal) * (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀) +
-              ((2 * cert.cEight.toReal) * (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀) +
-                ((2 * cert.cTen.toReal) * (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀) +
-                  ((2 * cert.cTwelve.toReal) * (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀) +
-                    ((2 * cert.cFourteen.toReal) * (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀) +
-                      ((2 * cert.cSixteen.toReal) * (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀) +
-                        (2 * cert.cEighteen.toReal) * (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)))))))) := by ring
+          ((2 * cert.c4.toReal) * (om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀) +
+            ((2 * cert.c6.toReal) * (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀) +
+              ((2 * cert.c8.toReal) * (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀) +
+                ((2 * cert.c10.toReal) * (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀) +
+                  ((2 * cert.c12.toReal) * (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀) +
+                    ((2 * cert.c14.toReal) * (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀) +
+                      ((2 * cert.c16.toReal) * (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀) +
+                        (2 * cert.c18.toReal) * (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)))))))) := by ring
     rw [hrew]
     have h1 : |(2 * cert.cBesselTwo.toReal) * (j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀)| ≤
         56000 * (cJ2Scaled.mag : ℝ) := by
       rw [abs_mul, ← hcJ2_toReal, abs_sInt_toReal, mul_comm 56000]
       exact mul_le_mul_of_nonneg_left hj2_err (Nat.cast_nonneg _)
-    have h2 : |(2 * cert.cFour.toReal) * (om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀)| ≤
-        680 * (cFourScaled.mag : ℝ) := by
+    have h2 : |(2 * cert.c4.toReal) * (om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀)| ≤
+        680 * (c4Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc4_toReal, abs_sInt_toReal, mul_comm 680]
       exact mul_le_mul_of_nonneg_left hom4_err (Nat.cast_nonneg _)
-    have h3 : |(2 * cert.cSix.toReal) * (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)| ≤
-        250 * (cSixScaled.mag : ℝ) := by
+    have h3 : |(2 * cert.c6.toReal) * (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)| ≤
+        250 * (c6Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc6_toReal, abs_sInt_toReal, mul_comm 250]
       exact mul_le_mul_of_nonneg_left hom6_err (Nat.cast_nonneg _)
-    have h4 : |(2 * cert.cEight.toReal) * (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)| ≤
-        100 * (cEightScaled.mag : ℝ) := by
+    have h4 : |(2 * cert.c8.toReal) * (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)| ≤
+        100 * (c8Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc8_toReal, abs_sInt_toReal, mul_comm 100]
       exact mul_le_mul_of_nonneg_left hom8_err (Nat.cast_nonneg _)
-    have h5 : |(2 * cert.cTen.toReal) * (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)| ≤
-        80 * (cTenScaled.mag : ℝ) := by
+    have h5 : |(2 * cert.c10.toReal) * (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)| ≤
+        80 * (c10Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc10_toReal, abs_sInt_toReal, mul_comm 80]
       exact mul_le_mul_of_nonneg_left hom10_err (Nat.cast_nonneg _)
-    have h6 : |(2 * cert.cTwelve.toReal) * (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)| ≤
-        70 * (cTwelveScaled.mag : ℝ) := by
+    have h6 : |(2 * cert.c12.toReal) * (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)| ≤
+        70 * (c12Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc12_toReal, abs_sInt_toReal, mul_comm 70]
       exact mul_le_mul_of_nonneg_left hom12_err (Nat.cast_nonneg _)
-    have h7 : |(2 * cert.cFourteen.toReal) * (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)| ≤
-        80 * (cFourteenScaled.mag : ℝ) := by
+    have h7 : |(2 * cert.c14.toReal) * (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)| ≤
+        80 * (c14Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc14_toReal, abs_sInt_toReal, mul_comm 80]
       exact mul_le_mul_of_nonneg_left hom14_err (Nat.cast_nonneg _)
-    have h8 : |(2 * cert.cSixteen.toReal) * (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)| ≤
-        100 * (cSixteenScaled.mag : ℝ) := by
+    have h8 : |(2 * cert.c16.toReal) * (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)| ≤
+        100 * (c16Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc16_toReal, abs_sInt_toReal, mul_comm 100]
       exact mul_le_mul_of_nonneg_left hom16_err (Nat.cast_nonneg _)
-    have h9 : |(2 * cert.cEighteen.toReal) * (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)| ≤
-        132 * (cEighteenScaled.mag : ℝ) := by
+    have h9 : |(2 * cert.c18.toReal) * (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)| ≤
+        132 * (c18Scaled.mag : ℝ) := by
       rw [abs_mul, ← hc18_toReal, abs_sInt_toReal, mul_comm 132]
       exact mul_le_mul_of_nonneg_left hom18_err (Nat.cast_nonneg _)
     have hsum := (abs_add_le _ _).trans (add_le_add h1
@@ -1694,57 +1700,57 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
     linarith
   have hlInit_err :
       |lInit.toReal - (B_EVAL : ℝ) * lBase0| ≤
-        43200000 * (cJ2Scaled.mag : ℝ) + 112000 * (cFourScaled.mag : ℝ) +
-          3720 * (cSixScaled.mag : ℝ) + 2100 * (cEightScaled.mag : ℝ) +
-          1440 * (cTenScaled.mag : ℝ) + 1500 * (cTwelveScaled.mag : ℝ) +
-          1800 * (cFourteenScaled.mag : ℝ) + 2520 * (cSixteenScaled.mag : ℝ) +
-        3712 * (cEighteenScaled.mag : ℝ) := by
+        43200000 * (cJ2Scaled.mag : ℝ) + 112000 * (c4Scaled.mag : ℝ) +
+          3720 * (c6Scaled.mag : ℝ) + 2100 * (c8Scaled.mag : ℝ) +
+          1440 * (c10Scaled.mag : ℝ) + 1500 * (c12Scaled.mag : ℝ) +
+          1800 * (c14Scaled.mag : ℝ) + 2520 * (c16Scaled.mag : ℝ) +
+        3712 * (c18Scaled.mag : ℝ) := by
     dsimp only [lInit, lBase0]
     simp only [sAdd_toReal, sMul_toReal, sNeg_toReal, sMulNat_toReal, Nat.cast_ofNat,
       hcJ2_toReal, hc4_toReal, hc6_toReal, hc8_toReal, hc10_toReal, hc12_toReal,
       hc14_toReal, hc16_toReal, hc18_toReal]
     have hrew :
         ((2 * cert.cBesselTwo.toReal) * lJ2.toReal +
-          (-((2 * cert.cFour.toReal) * 2) * j2Val.toReal +
-            (((2 * cert.cSix.toReal) * 4) * (om4Val.toReal + -om6Val.toReal) +
-              (((2 * cert.cEight.toReal) * 6) * (om6Val.toReal + -om8Val.toReal) +
-                (((2 * cert.cTen.toReal) * 8) * (om8Val.toReal + -om10Val.toReal) +
-                  (((2 * cert.cTwelve.toReal) * 10) * (om10Val.toReal + -om12Val.toReal) +
-                    (((2 * cert.cFourteen.toReal) * 12) * (om12Val.toReal + -om14Val.toReal) +
-                      (((2 * cert.cSixteen.toReal) * 14) * (om14Val.toReal + -om16Val.toReal) +
-                        ((2 * cert.cEighteen.toReal) * 16) * (om16Val.toReal + -om18Val.toReal))))))))) -
+          (-((2 * cert.c4.toReal) * 2) * j2Val.toReal +
+            (((2 * cert.c6.toReal) * 4) * (om4Val.toReal + -om6Val.toReal) +
+              (((2 * cert.c8.toReal) * 6) * (om6Val.toReal + -om8Val.toReal) +
+                (((2 * cert.c10.toReal) * 8) * (om8Val.toReal + -om10Val.toReal) +
+                  (((2 * cert.c12.toReal) * 10) * (om10Val.toReal + -om12Val.toReal) +
+                    (((2 * cert.c14.toReal) * 12) * (om12Val.toReal + -om14Val.toReal) +
+                      (((2 * cert.c16.toReal) * 14) * (om14Val.toReal + -om16Val.toReal) +
+                        ((2 * cert.c18.toReal) * 16) * (om16Val.toReal + -om18Val.toReal))))))))) -
           (B_EVAL : ℝ) *
             ((2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-              2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
-              4 * (2 * cert.cSix.toReal) * (omega4 t₀ - omega6 t₀) +
-              6 * (2 * cert.cEight.toReal) * (omega6 t₀ - omega8 t₀) +
-              8 * (2 * cert.cTen.toReal) * (omega8 t₀ - omega10 t₀) +
-              10 * (2 * cert.cTwelve.toReal) * (omega10 t₀ - omega12 t₀) +
-              12 * (2 * cert.cFourteen.toReal) * (omega12 t₀ - omega14 t₀) +
-              14 * (2 * cert.cSixteen.toReal) * (omega14 t₀ - omega16 t₀) +
-      16 * (2 * cert.cEighteen.toReal) * (omega16 t₀ - omega18 t₀)) =
+              2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
+              4 * (2 * cert.c6.toReal) * (omega4 t₀ - omega6 t₀) +
+              6 * (2 * cert.c8.toReal) * (omega6 t₀ - omega8 t₀) +
+              8 * (2 * cert.c10.toReal) * (omega8 t₀ - omega10 t₀) +
+              10 * (2 * cert.c12.toReal) * (omega10 t₀ - omega12 t₀) +
+              12 * (2 * cert.c14.toReal) * (omega12 t₀ - omega14 t₀) +
+              14 * (2 * cert.c16.toReal) * (omega14 t₀ - omega16 t₀) +
+      16 * (2 * cert.c18.toReal) * (omega16 t₀ - omega18 t₀)) =
         (2 * cert.cBesselTwo.toReal) *
             (lJ2.toReal - (B_EVAL : ℝ) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀)) +
-          ((-2 * (2 * cert.cFour.toReal)) * (j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀) +
-            ((4 * (2 * cert.cSix.toReal)) *
+          ((-2 * (2 * cert.c4.toReal)) * (j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀) +
+            ((4 * (2 * cert.c6.toReal)) *
                 ((om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀) -
                   (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)) +
-              ((6 * (2 * cert.cEight.toReal)) *
+              ((6 * (2 * cert.c8.toReal)) *
                   ((om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀) -
                     (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)) +
-                ((8 * (2 * cert.cTen.toReal)) *
+                ((8 * (2 * cert.c10.toReal)) *
                     ((om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀) -
                       (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)) +
-                  ((10 * (2 * cert.cTwelve.toReal)) *
+                  ((10 * (2 * cert.c12.toReal)) *
                       ((om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀) -
                         (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)) +
-                    ((12 * (2 * cert.cFourteen.toReal)) *
+                    ((12 * (2 * cert.c14.toReal)) *
                         ((om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀) -
                           (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)) +
-                      ((14 * (2 * cert.cSixteen.toReal)) *
+                      ((14 * (2 * cert.c16.toReal)) *
                         ((om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀) -
                           (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)) +
-                       (16 * (2 * cert.cEighteen.toReal)) *
+                       (16 * (2 * cert.c18.toReal)) *
                         ((om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀) -
                           (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀))))))))) := by ring
     rw [hrew]
@@ -1753,18 +1759,18 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
         43200000 * (cJ2Scaled.mag : ℝ) := by
       rw [abs_mul, ← hcJ2_toReal, abs_sInt_toReal, mul_comm 43200000]
       exact mul_le_mul_of_nonneg_left hlJ2_err (Nat.cast_nonneg _)
-    have h2 : |(-2 * (2 * cert.cFour.toReal)) * (j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀)| ≤
-        112000 * (cFourScaled.mag : ℝ) := by
+    have h2 : |(-2 * (2 * cert.c4.toReal)) * (j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀)| ≤
+        112000 * (c4Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_neg (by norm_num : (-2 : ℝ) < 0), ← hc4_toReal,
         abs_sInt_toReal, neg_neg]
-      calc 2 * (cFourScaled.mag : ℝ) * |j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀|
-        _ ≤ 2 * (cFourScaled.mag : ℝ) * 56000 :=
+      calc 2 * (c4Scaled.mag : ℝ) * |j2Val.toReal - (B_EVAL : ℝ) * besselJ 2 t₀|
+        _ ≤ 2 * (c4Scaled.mag : ℝ) * 56000 :=
             mul_le_mul_of_nonneg_left hj2_err (by positivity)
-        _ = 112000 * (cFourScaled.mag : ℝ) := by ring
-    have h3 : |(4 * (2 * cert.cSix.toReal)) *
+        _ = 112000 * (c4Scaled.mag : ℝ) := by ring
+    have h3 : |(4 * (2 * cert.c6.toReal)) *
         ((om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀) -
           (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀))| ≤
-        3720 * (cSixScaled.mag : ℝ) := by
+        3720 * (c6Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), ← hc6_toReal,
         abs_sInt_toReal]
       have hsub930 :
@@ -1772,16 +1778,16 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)| ≤ 930 := by
         linarith [abs_sub (om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀)
                           (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)]
-      calc 4 * (cSixScaled.mag : ℝ) *
+      calc 4 * (c6Scaled.mag : ℝ) *
             |(om4Val.toReal - (B_EVAL : ℝ) * omega4 t₀) -
               (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)|
-        _ ≤ 4 * (cSixScaled.mag : ℝ) * 930 :=
+        _ ≤ 4 * (c6Scaled.mag : ℝ) * 930 :=
             mul_le_mul_of_nonneg_left hsub930 (by positivity)
-        _ = 3720 * (cSixScaled.mag : ℝ) := by ring
-    have h4 : |(6 * (2 * cert.cEight.toReal)) *
+        _ = 3720 * (c6Scaled.mag : ℝ) := by ring
+    have h4 : |(6 * (2 * cert.c8.toReal)) *
         ((om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀) -
           (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀))| ≤
-        2100 * (cEightScaled.mag : ℝ) := by
+        2100 * (c8Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 6), ← hc8_toReal,
         abs_sInt_toReal]
       have hsub350 :
@@ -1789,16 +1795,16 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)| ≤ 350 := by
         linarith [abs_sub (om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀)
                           (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)]
-      calc 6 * (cEightScaled.mag : ℝ) *
+      calc 6 * (c8Scaled.mag : ℝ) *
             |(om6Val.toReal - (B_EVAL : ℝ) * omega6 t₀) -
               (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)|
-        _ ≤ 6 * (cEightScaled.mag : ℝ) * 350 :=
+        _ ≤ 6 * (c8Scaled.mag : ℝ) * 350 :=
             mul_le_mul_of_nonneg_left hsub350 (by positivity)
-        _ = 2100 * (cEightScaled.mag : ℝ) := by ring
-    have h5 : |(8 * (2 * cert.cTen.toReal)) *
+        _ = 2100 * (c8Scaled.mag : ℝ) := by ring
+    have h5 : |(8 * (2 * cert.c10.toReal)) *
         ((om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀) -
           (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀))| ≤
-        1440 * (cTenScaled.mag : ℝ) := by
+        1440 * (c10Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 8), ← hc10_toReal,
         abs_sInt_toReal]
       have hsub180 :
@@ -1806,16 +1812,16 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)| ≤ 180 := by
         linarith [abs_sub (om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀)
                           (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)]
-      calc 8 * (cTenScaled.mag : ℝ) *
+      calc 8 * (c10Scaled.mag : ℝ) *
             |(om8Val.toReal - (B_EVAL : ℝ) * omega8 t₀) -
               (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)|
-        _ ≤ 8 * (cTenScaled.mag : ℝ) * 180 :=
+        _ ≤ 8 * (c10Scaled.mag : ℝ) * 180 :=
             mul_le_mul_of_nonneg_left hsub180 (by positivity)
-        _ = 1440 * (cTenScaled.mag : ℝ) := by ring
-    have h6 : |(10 * (2 * cert.cTwelve.toReal)) *
+        _ = 1440 * (c10Scaled.mag : ℝ) := by ring
+    have h6 : |(10 * (2 * cert.c12.toReal)) *
         ((om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀) -
           (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀))| ≤
-        1500 * (cTwelveScaled.mag : ℝ) := by
+        1500 * (c12Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 10), ← hc12_toReal,
         abs_sInt_toReal]
       have hsub150 :
@@ -1823,16 +1829,16 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)| ≤ 150 := by
         linarith [abs_sub (om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀)
                           (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)]
-      calc 10 * (cTwelveScaled.mag : ℝ) *
+      calc 10 * (c12Scaled.mag : ℝ) *
             |(om10Val.toReal - (B_EVAL : ℝ) * omega10 t₀) -
               (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)|
-        _ ≤ 10 * (cTwelveScaled.mag : ℝ) * 150 :=
+        _ ≤ 10 * (c12Scaled.mag : ℝ) * 150 :=
             mul_le_mul_of_nonneg_left hsub150 (by positivity)
-        _ = 1500 * (cTwelveScaled.mag : ℝ) := by ring
-    have h7 : |(12 * (2 * cert.cFourteen.toReal)) *
+        _ = 1500 * (c12Scaled.mag : ℝ) := by ring
+    have h7 : |(12 * (2 * cert.c14.toReal)) *
         ((om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀) -
           (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀))| ≤
-        1800 * (cFourteenScaled.mag : ℝ) := by
+        1800 * (c14Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 12), ← hc14_toReal,
         abs_sInt_toReal]
       have hsub150 :
@@ -1840,16 +1846,16 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)| ≤ 150 := by
         linarith [abs_sub (om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀)
                           (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)]
-      calc 12 * (cFourteenScaled.mag : ℝ) *
+      calc 12 * (c14Scaled.mag : ℝ) *
             |(om12Val.toReal - (B_EVAL : ℝ) * omega12 t₀) -
               (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)|
-        _ ≤ 12 * (cFourteenScaled.mag : ℝ) * 150 :=
+        _ ≤ 12 * (c14Scaled.mag : ℝ) * 150 :=
             mul_le_mul_of_nonneg_left hsub150 (by positivity)
-        _ = 1800 * (cFourteenScaled.mag : ℝ) := by ring
-    have h8 : |(14 * (2 * cert.cSixteen.toReal)) *
+        _ = 1800 * (c14Scaled.mag : ℝ) := by ring
+    have h8 : |(14 * (2 * cert.c16.toReal)) *
         ((om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀) -
           (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀))| ≤
-        2520 * (cSixteenScaled.mag : ℝ) := by
+        2520 * (c16Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 14), ← hc16_toReal,
         abs_sInt_toReal]
       have hsub180 :
@@ -1857,16 +1863,16 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)| ≤ 180 := by
         linarith [abs_sub (om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀)
                           (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)]
-      calc 14 * (cSixteenScaled.mag : ℝ) *
+      calc 14 * (c16Scaled.mag : ℝ) *
             |(om14Val.toReal - (B_EVAL : ℝ) * omega14 t₀) -
               (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)|
-        _ ≤ 14 * (cSixteenScaled.mag : ℝ) * 180 :=
+        _ ≤ 14 * (c16Scaled.mag : ℝ) * 180 :=
             mul_le_mul_of_nonneg_left hsub180 (by positivity)
-        _ = 2520 * (cSixteenScaled.mag : ℝ) := by ring
-    have h9 : |(16 * (2 * cert.cEighteen.toReal)) *
+        _ = 2520 * (c16Scaled.mag : ℝ) := by ring
+    have h9 : |(16 * (2 * cert.c18.toReal)) *
         ((om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀) -
           (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀))| ≤
-        3712 * (cEighteenScaled.mag : ℝ) := by
+        3712 * (c18Scaled.mag : ℝ) := by
       rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 16), ← hc18_toReal,
         abs_sInt_toReal]
       have hsub232 :
@@ -1874,12 +1880,12 @@ private theorem unitInit_err20D (cert : GlobalCert20D) (t0Num : Nat)
             (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)| ≤ 232 := by
         linarith [abs_sub (om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀)
                           (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)]
-      calc 16 * (cEighteenScaled.mag : ℝ) *
+      calc 16 * (c18Scaled.mag : ℝ) *
             |(om16Val.toReal - (B_EVAL : ℝ) * omega16 t₀) -
               (om18Val.toReal - (B_EVAL : ℝ) * omega18 t₀)|
-        _ ≤ 16 * (cEighteenScaled.mag : ℝ) * 232 :=
+        _ ≤ 16 * (c18Scaled.mag : ℝ) * 232 :=
             mul_le_mul_of_nonneg_left hsub232 (by positivity)
-        _ = 3712 * (cEighteenScaled.mag : ℝ) := by ring
+        _ = 3712 * (c18Scaled.mag : ℝ) := by ring
     have hsum := (abs_add_le _ _).trans (add_le_add h1
       ((abs_add_le _ _).trans (add_le_add h2
         ((abs_add_le _ _).trans (add_le_add h3
@@ -1899,58 +1905,58 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
     let t_lo : ℝ := (tLoNum : ℝ) / 65536
     let sLo : Nat := Nat.sqrt (Nat.div tLoNum T_GRID)
     let cJ2Scaled : SInt := sMulNat cert.cBesselTwo 2
-    let cFourScaled : SInt := sMulNat cert.cFour 2
-    let cSixScaled : SInt := sMulNat cert.cSix 2
-    let cEightScaled : SInt := sMulNat cert.cEight 2
-    let cTenScaled : SInt := sMulNat cert.cTen 2
-    let cTwelveScaled : SInt := sMulNat cert.cTwelve 2
-    let cFourteenScaled : SInt := sMulNat cert.cFourteen 2
-    let cSixteenScaled : SInt := sMulNat cert.cSixteen 2
-    let cEighteenScaled : SInt := sMulNat cert.cEighteen 2
+    let c4Scaled : SInt := sMulNat cert.c4 2
+    let c6Scaled : SInt := sMulNat cert.c6 2
+    let c8Scaled : SInt := sMulNat cert.c8 2
+    let c10Scaled : SInt := sMulNat cert.c10 2
+    let c12Scaled : SInt := sMulNat cert.c12 2
+    let c14Scaled : SInt := sMulNat cert.c14 2
+    let c16Scaled : SInt := sMulNat cert.c16 2
+    let c18Scaled : SInt := sMulNat cert.c18 2
     let j2Curv : Nat :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
         cdivNat (Nat.mul 5 cJ2Scaled.mag) (Nat.mul 8 sLo)
       else cdivNat cJ2Scaled.mag 2
     let om4Curv : Nat :=
       if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-        cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+        cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
                 (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-      else cdivNat cFourScaled.mag 8
+      else cdivNat c4Scaled.mag 8
     let initConst : Nat :=
       Nat.add j2Curv
         (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0
-         else Nat.add (cdivNat cSixScaled.mag 4)
-                (Nat.add (cdivNat cEightScaled.mag 4)
-                  (Nat.add (cdivNat cTenScaled.mag 4)
-                    (Nat.add (cdivNat cTwelveScaled.mag 4)
-                      (Nat.add (cdivNat cFourteenScaled.mag 4)
-                               (Nat.add (cdivNat cSixteenScaled.mag 4) (cdivNat cEighteenScaled.mag 4)))))))
+         else Nat.add (cdivNat c6Scaled.mag 4)
+                (Nat.add (cdivNat c8Scaled.mag 4)
+                  (Nat.add (cdivNat c10Scaled.mag 4)
+                    (Nat.add (cdivNat c12Scaled.mag 4)
+                      (Nat.add (cdivNat c14Scaled.mag 4)
+                               (Nat.add (cdivNat c16Scaled.mag 4) (cdivNat c18Scaled.mag 4)))))))
     let initDecay : Nat :=
       if Nat.ble (Nat.mul 16 T_GRID) tLoNum then
-        Nat.add (Nat.mul 2 cSixScaled.mag)
-          (Nat.add cEightScaled.mag
-            (Nat.add cTenScaled.mag
-              (Nat.add cTwelveScaled.mag
-                (Nat.add (Nat.mul 2 cFourteenScaled.mag)
-                         (Nat.add (Nat.mul 2 cSixteenScaled.mag) (Nat.mul 2 cEighteenScaled.mag))))))
+        Nat.add (Nat.mul 2 c6Scaled.mag)
+          (Nat.add c8Scaled.mag
+            (Nat.add c10Scaled.mag
+              (Nat.add c12Scaled.mag
+                (Nat.add (Nat.mul 2 c14Scaled.mag)
+                         (Nat.add (Nat.mul 2 c16Scaled.mag) (Nat.mul 2 c18Scaled.mag))))))
       else 0
     let remJ2 : ℝ := (2 * cert.cBesselTwo.toReal) *
       (besselJ 2 t - (besselJ 2 t₀ + ((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-    let rem4 : ℝ := (2 * cert.cFour.toReal) *
+    let rem4 : ℝ := (2 * cert.c4.toReal) *
       (omega4 t - (omega4 t₀ + ((-2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-    let rem6 : ℝ := (2 * cert.cSix.toReal) *
+    let rem6 : ℝ := (2 * cert.c6.toReal) *
       (omega6 t - (omega6 t₀ + (4 * (omega4 t₀ - omega6 t₀) / t₀) * (t - t₀)))
-    let rem8 : ℝ := (2 * cert.cEight.toReal) *
+    let rem8 : ℝ := (2 * cert.c8.toReal) *
       (omega8 t - (omega8 t₀ + (6 * (omega6 t₀ - omega8 t₀) / t₀) * (t - t₀)))
-    let rem10 : ℝ := (2 * cert.cTen.toReal) *
+    let rem10 : ℝ := (2 * cert.c10.toReal) *
       (omega10 t - (omega10 t₀ + (8 * (omega8 t₀ - omega10 t₀) / t₀) * (t - t₀)))
-    let rem12 : ℝ := (2 * cert.cTwelve.toReal) *
+    let rem12 : ℝ := (2 * cert.c12.toReal) *
       (omega12 t - (omega12 t₀ + (10 * (omega10 t₀ - omega12 t₀) / t₀) * (t - t₀)))
-    let rem14 : ℝ := (2 * cert.cFourteen.toReal) *
+    let rem14 : ℝ := (2 * cert.c14.toReal) *
       (omega14 t - (omega14 t₀ + (12 * (omega12 t₀ - omega14 t₀) / t₀) * (t - t₀)))
-    let rem16 : ℝ := (2 * cert.cSixteen.toReal) *
+    let rem16 : ℝ := (2 * cert.c16.toReal) *
       (omega16 t - (omega16 t₀ + (14 * (omega14 t₀ - omega16 t₀) / t₀) * (t - t₀)))
-    let rem18 : ℝ := (2 * cert.cEighteen.toReal) *
+    let rem18 : ℝ := (2 * cert.c18.toReal) *
       (omega18 t - (omega18 t₀ + (16 * (omega16 t₀ - omega18 t₀) / t₀) * (t - t₀)))
     |rem4| ≤ (om4Curv : ℝ) * (t - t₀) ^ 2 ∧
     |remJ2 + rem6 + rem8 + rem10 + rem12 + rem14 + rem16 + rem18| ≤
@@ -1965,32 +1971,32 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
   have ht₀_pos : 0 < t₀ := lt_of_lt_of_le ht_lo_pos ht0_lo
   set sLo : Nat := Nat.sqrt (Nat.div tLoNum T_GRID)
   set cJ2Scaled : SInt := sMulNat cert.cBesselTwo 2
-  set cFourScaled : SInt := sMulNat cert.cFour 2
-  set cSixScaled : SInt := sMulNat cert.cSix 2
-  set cEightScaled : SInt := sMulNat cert.cEight 2
-  set cTenScaled : SInt := sMulNat cert.cTen 2
-  set cTwelveScaled : SInt := sMulNat cert.cTwelve 2
-  set cFourteenScaled : SInt := sMulNat cert.cFourteen 2
-  set cSixteenScaled : SInt := sMulNat cert.cSixteen 2
-  set cEighteenScaled : SInt := sMulNat cert.cEighteen 2
+  set c4Scaled : SInt := sMulNat cert.c4 2
+  set c6Scaled : SInt := sMulNat cert.c6 2
+  set c8Scaled : SInt := sMulNat cert.c8 2
+  set c10Scaled : SInt := sMulNat cert.c10 2
+  set c12Scaled : SInt := sMulNat cert.c12 2
+  set c14Scaled : SInt := sMulNat cert.c14 2
+  set c16Scaled : SInt := sMulNat cert.c16 2
+  set c18Scaled : SInt := sMulNat cert.c18 2
   have hcJ2_toReal : cJ2Scaled.toReal = 2 * cert.cBesselTwo.toReal := by
     dsimp only [cJ2Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc4_toReal : cFourScaled.toReal = 2 * cert.cFour.toReal := by
-    dsimp only [cFourScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc6_toReal : cSixScaled.toReal = 2 * cert.cSix.toReal := by
-    dsimp only [cSixScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc8_toReal : cEightScaled.toReal = 2 * cert.cEight.toReal := by
-    dsimp only [cEightScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc10_toReal : cTenScaled.toReal = 2 * cert.cTen.toReal := by
-    dsimp only [cTenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc12_toReal : cTwelveScaled.toReal = 2 * cert.cTwelve.toReal := by
-    dsimp only [cTwelveScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc14_toReal : cFourteenScaled.toReal = 2 * cert.cFourteen.toReal := by
-    dsimp only [cFourteenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc16_toReal : cSixteenScaled.toReal = 2 * cert.cSixteen.toReal := by
-    dsimp only [cSixteenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
-  have hc18_toReal : cEighteenScaled.toReal = 2 * cert.cEighteen.toReal := by
-    dsimp only [cEighteenScaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc4_toReal : c4Scaled.toReal = 2 * cert.c4.toReal := by
+    dsimp only [c4Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc6_toReal : c6Scaled.toReal = 2 * cert.c6.toReal := by
+    dsimp only [c6Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc8_toReal : c8Scaled.toReal = 2 * cert.c8.toReal := by
+    dsimp only [c8Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc10_toReal : c10Scaled.toReal = 2 * cert.c10.toReal := by
+    dsimp only [c10Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc12_toReal : c12Scaled.toReal = 2 * cert.c12.toReal := by
+    dsimp only [c12Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc14_toReal : c14Scaled.toReal = 2 * cert.c14.toReal := by
+    dsimp only [c14Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc16_toReal : c16Scaled.toReal = 2 * cert.c16.toReal := by
+    dsimp only [c16Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
+  have hc18_toReal : c18Scaled.toReal = 2 * cert.c18.toReal := by
+    dsimp only [c18Scaled]; rw [sMulNat_toReal, Nat.cast_ofNat]; ring
   have hsLo1 : 1 ≤ sLo := by
     dsimp only [sLo]
     have hq1 : 1 ≤ Nat.div tLoNum T_GRID := by
@@ -2020,44 +2026,44 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
     else cdivNat cJ2Scaled.mag 2
   set om4Curv : Nat :=
     if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-      cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+      cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
               (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-    else cdivNat cFourScaled.mag 8
+    else cdivNat c4Scaled.mag 8
   set initConst : Nat :=
     Nat.add j2Curv
       (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0
-       else Nat.add (cdivNat cSixScaled.mag 4)
-              (Nat.add (cdivNat cEightScaled.mag 4)
-                (Nat.add (cdivNat cTenScaled.mag 4)
-                  (Nat.add (cdivNat cTwelveScaled.mag 4)
-                    (Nat.add (cdivNat cFourteenScaled.mag 4)
-                             (Nat.add (cdivNat cSixteenScaled.mag 4) (cdivNat cEighteenScaled.mag 4)))))))
+       else Nat.add (cdivNat c6Scaled.mag 4)
+              (Nat.add (cdivNat c8Scaled.mag 4)
+                (Nat.add (cdivNat c10Scaled.mag 4)
+                  (Nat.add (cdivNat c12Scaled.mag 4)
+                    (Nat.add (cdivNat c14Scaled.mag 4)
+                             (Nat.add (cdivNat c16Scaled.mag 4) (cdivNat c18Scaled.mag 4)))))))
   set initDecay : Nat :=
     if Nat.ble (Nat.mul 16 T_GRID) tLoNum then
-      Nat.add (Nat.mul 2 cSixScaled.mag)
-        (Nat.add cEightScaled.mag
-          (Nat.add cTenScaled.mag
-            (Nat.add cTwelveScaled.mag
-              (Nat.add (Nat.mul 2 cFourteenScaled.mag)
-                       (Nat.add (Nat.mul 2 cSixteenScaled.mag) (Nat.mul 2 cEighteenScaled.mag))))))
+      Nat.add (Nat.mul 2 c6Scaled.mag)
+        (Nat.add c8Scaled.mag
+          (Nat.add c10Scaled.mag
+            (Nat.add c12Scaled.mag
+              (Nat.add (Nat.mul 2 c14Scaled.mag)
+                       (Nat.add (Nat.mul 2 c16Scaled.mag) (Nat.mul 2 c18Scaled.mag))))))
     else 0
   set remJ2 : ℝ := (2 * cert.cBesselTwo.toReal) *
     (besselJ 2 t - (besselJ 2 t₀ + ((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-  set rem4 : ℝ := (2 * cert.cFour.toReal) *
+  set rem4 : ℝ := (2 * cert.c4.toReal) *
     (omega4 t - (omega4 t₀ + ((-2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-  set rem6 : ℝ := (2 * cert.cSix.toReal) *
+  set rem6 : ℝ := (2 * cert.c6.toReal) *
     (omega6 t - (omega6 t₀ + (4 * (omega4 t₀ - omega6 t₀) / t₀) * (t - t₀)))
-  set rem8 : ℝ := (2 * cert.cEight.toReal) *
+  set rem8 : ℝ := (2 * cert.c8.toReal) *
     (omega8 t - (omega8 t₀ + (6 * (omega6 t₀ - omega8 t₀) / t₀) * (t - t₀)))
-  set rem10 : ℝ := (2 * cert.cTen.toReal) *
+  set rem10 : ℝ := (2 * cert.c10.toReal) *
     (omega10 t - (omega10 t₀ + (8 * (omega8 t₀ - omega10 t₀) / t₀) * (t - t₀)))
-  set rem12 : ℝ := (2 * cert.cTwelve.toReal) *
+  set rem12 : ℝ := (2 * cert.c12.toReal) *
     (omega12 t - (omega12 t₀ + (10 * (omega10 t₀ - omega12 t₀) / t₀) * (t - t₀)))
-  set rem14 : ℝ := (2 * cert.cFourteen.toReal) *
+  set rem14 : ℝ := (2 * cert.c14.toReal) *
     (omega14 t - (omega14 t₀ + (12 * (omega12 t₀ - omega14 t₀) / t₀) * (t - t₀)))
-  set rem16 : ℝ := (2 * cert.cSixteen.toReal) *
+  set rem16 : ℝ := (2 * cert.c16.toReal) *
     (omega16 t - (omega16 t₀ + (14 * (omega14 t₀ - omega16 t₀) / t₀) * (t - t₀)))
-  set rem18 : ℝ := (2 * cert.cEighteen.toReal) *
+  set rem18 : ℝ := (2 * cert.c18.toReal) *
     (omega18 t - (omega18 t₀ + (16 * (omega16 t₀ - omega18 t₀) / t₀) * (t - t₀)))
   have hremJ2_eq : remJ2 = (2 * cert.cBesselTwo.toReal) *
       (besselJ 2 t - (besselJ 2 t₀ + besselJDeriv 2 t₀ * (t - t₀))) := by
@@ -2066,53 +2072,53 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_besselJDeriv_two_eq t₀
     rw [hdJ2]
-  have hrem4_eq : rem4 = (2 * cert.cFour.toReal) *
+  have hrem4_eq : rem4 = (2 * cert.c4.toReal) *
       (omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))) := by
     dsimp only [rem4]
     rw [omega4Deriv_eq_neg_two_besselJ_two_div ht₀_pos.ne']
-  have hrem6_eq : rem6 = (2 * cert.cSix.toReal) *
+  have hrem6_eq : rem6 = (2 * cert.c6.toReal) *
       (omega6 t - (omega6 t₀ + omega6Deriv t₀ * (t - t₀))) := by
     dsimp only [rem6]
     have hd6 : omega6Deriv t₀ = 4 * (omega4 t₀ - omega6 t₀) / t₀ := by
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_omega6Deriv_eq t₀
     rw [hd6]
-  have hrem8_eq : rem8 = (2 * cert.cEight.toReal) *
+  have hrem8_eq : rem8 = (2 * cert.c8.toReal) *
       (omega8 t - (omega8 t₀ + omega8Deriv t₀ * (t - t₀))) := by
     dsimp only [rem8]
     have hd8 : omega8Deriv t₀ = 6 * (omega6 t₀ - omega8 t₀) / t₀ := by
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_omega8Deriv_eq t₀
     rw [hd8]
-  have hrem10_eq : rem10 = (2 * cert.cTen.toReal) *
+  have hrem10_eq : rem10 = (2 * cert.c10.toReal) *
       (omega10 t - (omega10 t₀ + omega10Deriv t₀ * (t - t₀))) := by
     dsimp only [rem10]
     have hd10 : omega10Deriv t₀ = 8 * (omega8 t₀ - omega10 t₀) / t₀ := by
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_omega10Deriv_eq t₀
     rw [hd10]
-  have hrem12_eq : rem12 = (2 * cert.cTwelve.toReal) *
+  have hrem12_eq : rem12 = (2 * cert.c12.toReal) *
       (omega12 t - (omega12 t₀ + omega12Deriv t₀ * (t - t₀))) := by
     dsimp only [rem12]
     have hd12 : omega12Deriv t₀ = 10 * (omega10 t₀ - omega12 t₀) / t₀ := by
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_omega12Deriv_eq t₀
     rw [hd12]
-  have hrem14_eq : rem14 = (2 * cert.cFourteen.toReal) *
+  have hrem14_eq : rem14 = (2 * cert.c14.toReal) *
       (omega14 t - (omega14 t₀ + omega14Deriv t₀ * (t - t₀))) := by
     dsimp only [rem14]
     have hd14 : omega14Deriv t₀ = 12 * (omega12 t₀ - omega14 t₀) / t₀ := by
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_omega14Deriv_eq t₀
     rw [hd14]
-  have hrem16_eq : rem16 = (2 * cert.cSixteen.toReal) *
+  have hrem16_eq : rem16 = (2 * cert.c16.toReal) *
       (omega16 t - (omega16 t₀ + omega16Deriv t₀ * (t - t₀))) := by
     dsimp only [rem16]
     have hd16 : omega16Deriv t₀ = 14 * (omega14 t₀ - omega16 t₀) / t₀ := by
       rw [eq_div_iff ht₀_pos.ne', mul_comm]
       exact mul_omega16Deriv_eq t₀
     rw [hd16]
-  have hrem18_eq : rem18 = (2 * cert.cEighteen.toReal) *
+  have hrem18_eq : rem18 = (2 * cert.c18.toReal) *
       (omega18 t - (omega18 t₀ + omega18Deriv t₀ * (t - t₀))) := by
     dsimp only [rem18]
     have hd18 : omega18Deriv t₀ = 16 * (omega16 t₀ - omega18 t₀) / t₀ := by
@@ -2203,10 +2209,10 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
       have htLoNum_pos : (0 : ℝ) < (tLoNum : ℝ) := by
         have : 1 ≤ tLoNum := by omega
         exact_mod_cast (Nat.succ_le_iff.mp this)
-      calc (cFourScaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
-        _ ≤ (cFourScaled.mag : ℝ) * (((t_lo + 3) / ((sLo : ℝ) * t_lo ^ 2)) * (t - t₀) ^ 2) :=
+      calc (c4Scaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
+        _ ≤ (c4Scaled.mag : ℝ) * (((t_lo + 3) / ((sLo : ℝ) * t_lo ^ 2)) * (t - t₀) ^ 2) :=
             mul_le_mul_of_nonneg_left htay4 (Nat.cast_nonneg _)
-        _ = (((Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)) : Nat) : ℝ) /
+        _ = (((Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)) : Nat) : ℝ) /
               ((Nat.mul sLo (Nat.mul tLoNum tLoNum) : Nat) : ℝ)) * (t - t₀) ^ 2 := by
             dsimp only [t_lo]
             unfold T_GRID
@@ -2222,11 +2228,11 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
         Bool.eq_false_iff.mpr fun h => h4 (Nat.ble_eq.mp h)
       rw [hble4]
       simp only [Bool.false_eq_true, ↓reduceIte]
-      calc (cFourScaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
-        _ ≤ (cFourScaled.mag : ℝ) * ((1 / 8 : ℝ) * (t - t₀) ^ 2) :=
+      calc (c4Scaled.mag : ℝ) * |omega4 t - (omega4 t₀ + omega4Deriv t₀ * (t - t₀))|
+        _ ≤ (c4Scaled.mag : ℝ) * ((1 / 8 : ℝ) * (t - t₀) ^ 2) :=
             mul_le_mul_of_nonneg_left (abs_omega4_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-        _ = (((cFourScaled.mag : ℝ) / (8 : Nat))) * (t - t₀) ^ 2 := by norm_num; ring
-        _ ≤ (cdivNat cFourScaled.mag 8 : ℝ) * (t - t₀) ^ 2 :=
+        _ = (((c4Scaled.mag : ℝ) / (8 : Nat))) * (t - t₀) ^ 2 := by norm_num; ring
+        _ ≤ (cdivNat c4Scaled.mag 8 : ℝ) * (t - t₀) ^ 2 :=
             mul_le_mul_of_nonneg_right (div_le_cdivNat _ 8 (by omega)) (sq_nonneg _)
   have hremInit_bound :
       |remJ2 + rem6 + rem8 + rem10 + rem12 + rem14 + rem16 + rem18| ≤
@@ -2242,62 +2248,62 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
         unfold T_GRID at h16; simp only [nat_mul_def] at h16
         rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 65536)]
         exact_mod_cast h16
-      have hrem6_d : |rem6| ≤ (2 * (cSixScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+      have hrem6_d : |rem6| ≤ (2 * (c6Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem6_eq, abs_mul, ← hc6_toReal, abs_sInt_toReal]
-        calc (cSixScaled.mag : ℝ) * |omega6 t - (omega6 t₀ + omega6Deriv t₀ * (t - t₀))|
-          _ ≤ (cSixScaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c6Scaled.mag : ℝ) * |omega6 t - (omega6 t₀ + omega6Deriv t₀ * (t - t₀))|
+          _ ≤ (c6Scaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega6_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = (2 * (cSixScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
-      have hrem8_d : |rem8| ≤ ((cEightScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+          _ = (2 * (c6Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+      have hrem8_d : |rem8| ≤ ((c8Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem8_eq, abs_mul, ← hc8_toReal, abs_sInt_toReal]
-        calc (cEightScaled.mag : ℝ) * |omega8 t - (omega8 t₀ + omega8Deriv t₀ * (t - t₀))|
-          _ ≤ (cEightScaled.mag : ℝ) * ((1 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c8Scaled.mag : ℝ) * |omega8 t - (omega8 t₀ + omega8Deriv t₀ * (t - t₀))|
+          _ ≤ (c8Scaled.mag : ℝ) * ((1 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega8_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = ((cEightScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
-      have hrem10_d : |rem10| ≤ ((cTenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+          _ = ((c8Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+      have hrem10_d : |rem10| ≤ ((c10Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem10_eq, abs_mul, ← hc10_toReal, abs_sInt_toReal]
-        calc (cTenScaled.mag : ℝ) * |omega10 t - (omega10 t₀ + omega10Deriv t₀ * (t - t₀))|
-          _ ≤ (cTenScaled.mag : ℝ) * ((1 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c10Scaled.mag : ℝ) * |omega10 t - (omega10 t₀ + omega10Deriv t₀ * (t - t₀))|
+          _ ≤ (c10Scaled.mag : ℝ) * ((1 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega10_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = ((cTenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
-      have hrem12_d : |rem12| ≤ ((cTwelveScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+          _ = ((c10Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+      have hrem12_d : |rem12| ≤ ((c12Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem12_eq, abs_mul, ← hc12_toReal, abs_sInt_toReal]
-        calc (cTwelveScaled.mag : ℝ) * |omega12 t - (omega12 t₀ + omega12Deriv t₀ * (t - t₀))|
-          _ ≤ (cTwelveScaled.mag : ℝ) * ((1 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c12Scaled.mag : ℝ) * |omega12 t - (omega12 t₀ + omega12Deriv t₀ * (t - t₀))|
+          _ ≤ (c12Scaled.mag : ℝ) * ((1 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega12_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = ((cTwelveScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
-      have hrem14_d : |rem14| ≤ (2 * (cFourteenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+          _ = ((c12Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+      have hrem14_d : |rem14| ≤ (2 * (c14Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem14_eq, abs_mul, ← hc14_toReal, abs_sInt_toReal]
-        calc (cFourteenScaled.mag : ℝ) * |omega14 t - (omega14 t₀ + omega14Deriv t₀ * (t - t₀))|
-          _ ≤ (cFourteenScaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c14Scaled.mag : ℝ) * |omega14 t - (omega14 t₀ + omega14Deriv t₀ * (t - t₀))|
+          _ ≤ (c14Scaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega14_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = (2 * (cFourteenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
-      have hrem16_d : |rem16| ≤ (2 * (cSixteenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+          _ = (2 * (c14Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+      have hrem16_d : |rem16| ≤ (2 * (c16Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem16_eq, abs_mul, ← hc16_toReal, abs_sInt_toReal]
-        calc (cSixteenScaled.mag : ℝ) * |omega16 t - (omega16 t₀ + omega16Deriv t₀ * (t - t₀))|
-          _ ≤ (cSixteenScaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c16Scaled.mag : ℝ) * |omega16 t - (omega16 t₀ + omega16Deriv t₀ * (t - t₀))|
+          _ ≤ (c16Scaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega16_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = (2 * (cSixteenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
-      have hrem18_d : |rem18| ≤ (2 * (cEighteenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
+          _ = (2 * (c16Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+      have hrem18_d : |rem18| ≤ (2 * (c18Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by
         rw [hrem18_eq, abs_mul, ← hc18_toReal, abs_sInt_toReal]
-        calc (cEighteenScaled.mag : ℝ) * |omega18 t - (omega18 t₀ + omega18Deriv t₀ * (t - t₀))|
-          _ ≤ (cEighteenScaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
+        calc (c18Scaled.mag : ℝ) * |omega18 t - (omega18 t₀ + omega18Deriv t₀ * (t - t₀))|
+          _ ≤ (c18Scaled.mag : ℝ) * ((2 / t_lo ^ 2) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left
                 (abs_omega18_taylor_first_sub_le_decay_large ht_lo16 ht0_lo ht_lo')
                 (Nat.cast_nonneg _)
-          _ = (2 * (cEighteenScaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
+          _ = (2 * (c18Scaled.mag : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 := by ring
       have hsum_d0 := (abs_add_le (remJ2 + rem6 + rem8 + rem10 + rem12 + rem14) rem16).trans
         (add_le_add
           ((abs_add_le (remJ2 + rem6 + rem8 + rem10 + rem12) rem14).trans
@@ -2322,61 +2328,61 @@ private theorem unitTaylor_rem_bound20D (cert : GlobalCert20D) (t0Num tLoNum : N
       rw [hble16]
       simp only [Bool.false_eq_true, ↓reduceIte, nat_add_def, Nat.cast_add,
         Nat.cast_zero, zero_div, add_zero]
-      have hrem6_c : |rem6| ≤ (cdivNat cSixScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem6_c : |rem6| ≤ (cdivNat c6Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem6_eq, abs_mul, ← hc6_toReal, abs_sInt_toReal]
-        calc (cSixScaled.mag : ℝ) * |omega6 t - (omega6 t₀ + omega6Deriv t₀ * (t - t₀))|
-          _ ≤ (cSixScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c6Scaled.mag : ℝ) * |omega6 t - (omega6 t₀ + omega6Deriv t₀ * (t - t₀))|
+          _ ≤ (c6Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega6_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cSixScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cSixScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c6Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c6Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
-      have hrem8_c : |rem8| ≤ (cdivNat cEightScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem8_c : |rem8| ≤ (cdivNat c8Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem8_eq, abs_mul, ← hc8_toReal, abs_sInt_toReal]
-        calc (cEightScaled.mag : ℝ) * |omega8 t - (omega8 t₀ + omega8Deriv t₀ * (t - t₀))|
-          _ ≤ (cEightScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c8Scaled.mag : ℝ) * |omega8 t - (omega8 t₀ + omega8Deriv t₀ * (t - t₀))|
+          _ ≤ (c8Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega8_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cEightScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cEightScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c8Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c8Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
-      have hrem10_c : |rem10| ≤ (cdivNat cTenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem10_c : |rem10| ≤ (cdivNat c10Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem10_eq, abs_mul, ← hc10_toReal, abs_sInt_toReal]
-        calc (cTenScaled.mag : ℝ) * |omega10 t - (omega10 t₀ + omega10Deriv t₀ * (t - t₀))|
-          _ ≤ (cTenScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c10Scaled.mag : ℝ) * |omega10 t - (omega10 t₀ + omega10Deriv t₀ * (t - t₀))|
+          _ ≤ (c10Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega10_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cTenScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cTenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c10Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c10Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
-      have hrem12_c : |rem12| ≤ (cdivNat cTwelveScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem12_c : |rem12| ≤ (cdivNat c12Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem12_eq, abs_mul, ← hc12_toReal, abs_sInt_toReal]
-        calc (cTwelveScaled.mag : ℝ) * |omega12 t - (omega12 t₀ + omega12Deriv t₀ * (t - t₀))|
-          _ ≤ (cTwelveScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c12Scaled.mag : ℝ) * |omega12 t - (omega12 t₀ + omega12Deriv t₀ * (t - t₀))|
+          _ ≤ (c12Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega12_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cTwelveScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cTwelveScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c12Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c12Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
-      have hrem14_c : |rem14| ≤ (cdivNat cFourteenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem14_c : |rem14| ≤ (cdivNat c14Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem14_eq, abs_mul, ← hc14_toReal, abs_sInt_toReal]
-        calc (cFourteenScaled.mag : ℝ) * |omega14 t - (omega14 t₀ + omega14Deriv t₀ * (t - t₀))|
-          _ ≤ (cFourteenScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c14Scaled.mag : ℝ) * |omega14 t - (omega14 t₀ + omega14Deriv t₀ * (t - t₀))|
+          _ ≤ (c14Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega14_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cFourteenScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cFourteenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c14Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c14Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
-      have hrem16_c : |rem16| ≤ (cdivNat cSixteenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem16_c : |rem16| ≤ (cdivNat c16Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem16_eq, abs_mul, ← hc16_toReal, abs_sInt_toReal]
-        calc (cSixteenScaled.mag : ℝ) * |omega16 t - (omega16 t₀ + omega16Deriv t₀ * (t - t₀))|
-          _ ≤ (cSixteenScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c16Scaled.mag : ℝ) * |omega16 t - (omega16 t₀ + omega16Deriv t₀ * (t - t₀))|
+          _ ≤ (c16Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega16_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cSixteenScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cSixteenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c16Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c16Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
-      have hrem18_c : |rem18| ≤ (cdivNat cEighteenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
+      have hrem18_c : |rem18| ≤ (cdivNat c18Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 := by
         rw [hrem18_eq, abs_mul, ← hc18_toReal, abs_sInt_toReal]
-        calc (cEighteenScaled.mag : ℝ) * |omega18 t - (omega18 t₀ + omega18Deriv t₀ * (t - t₀))|
-          _ ≤ (cEighteenScaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
+        calc (c18Scaled.mag : ℝ) * |omega18 t - (omega18 t₀ + omega18Deriv t₀ * (t - t₀))|
+          _ ≤ (c18Scaled.mag : ℝ) * ((1 / 4 : ℝ) * (t - t₀) ^ 2) :=
               mul_le_mul_of_nonneg_left (abs_omega18_taylor_first_sub_le t₀ t) (Nat.cast_nonneg _)
-          _ = ((cEighteenScaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
-          _ ≤ (cdivNat cEighteenScaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
+          _ = ((c18Scaled.mag : ℝ) / (4 : Nat)) * (t - t₀) ^ 2 := by norm_num; ring
+          _ ≤ (cdivNat c18Scaled.mag 4 : ℝ) * (t - t₀) ^ 2 :=
               mul_le_mul_of_nonneg_right (div_le_cdivNat _ 4 (by omega)) (sq_nonneg _)
       have hsum_c0 := (abs_add_le (remJ2 + rem6 + rem8 + rem10 + rem12 + rem14) rem16).trans
         (add_le_add
@@ -2479,112 +2485,112 @@ theorem checkMidpointAt20D_sound {cert : GlobalCert20D}
         ⟨hrem4_bound, hremInit_bound⟩
       set sLo : Nat := Nat.sqrt (Nat.div tLoNum T_GRID)
       set cJ2Scaled : SInt := sMulNat cert.cBesselTwo 2
-      set cFourScaled : SInt := sMulNat cert.cFour 2
-      set cSixScaled : SInt := sMulNat cert.cSix 2
-      set cEightScaled : SInt := sMulNat cert.cEight 2
-      set cTenScaled : SInt := sMulNat cert.cTen 2
-      set cTwelveScaled : SInt := sMulNat cert.cTwelve 2
-      set cFourteenScaled : SInt := sMulNat cert.cFourteen 2
-      set cSixteenScaled : SInt := sMulNat cert.cSixteen 2
-      set cEighteenScaled : SInt := sMulNat cert.cEighteen 2
+      set c4Scaled : SInt := sMulNat cert.c4 2
+      set c6Scaled : SInt := sMulNat cert.c6 2
+      set c8Scaled : SInt := sMulNat cert.c8 2
+      set c10Scaled : SInt := sMulNat cert.c10 2
+      set c12Scaled : SInt := sMulNat cert.c12 2
+      set c14Scaled : SInt := sMulNat cert.c14 2
+      set c16Scaled : SInt := sMulNat cert.c16 2
+      set c18Scaled : SInt := sMulNat cert.c18 2
       set gInit : SInt :=
         sAdd (sOfNat (Nat.mul cert.zZeroScaled B_EVAL))
           (sAdd (sMul cJ2Scaled j2Val)
-            (sAdd (sMul cFourScaled om4Val)
-              (sAdd (sMul cSixScaled om6Val)
-                (sAdd (sMul cEightScaled om8Val)
-                  (sAdd (sMul cTenScaled om10Val)
-                    (sAdd (sMul cTwelveScaled om12Val)
-                      (sAdd (sMul cFourteenScaled om14Val)
-                        (sAdd (sMul cSixteenScaled om16Val) (sMul cEighteenScaled om18Val)))))))))
+            (sAdd (sMul c4Scaled om4Val)
+              (sAdd (sMul c6Scaled om6Val)
+                (sAdd (sMul c8Scaled om8Val)
+                  (sAdd (sMul c10Scaled om10Val)
+                    (sAdd (sMul c12Scaled om12Val)
+                      (sAdd (sMul c14Scaled om14Val)
+                        (sAdd (sMul c16Scaled om16Val) (sMul c18Scaled om18Val)))))))))
       set tj1 : SInt := sTdivNat (sMulNat j1Val t0Num) T_GRID
       set lJ2 : SInt := sAdd tj1 (sNeg (sMulNat j2Val 2))
       set lInit : SInt :=
         sAdd (sMul cJ2Scaled lJ2)
-          (sAdd (sMul (sNeg (sMulNat cFourScaled 2)) j2Val)
-            (sAdd (sMul (sMulNat cSixScaled 4) (sAdd om4Val (sNeg om6Val)))
-              (sAdd (sMul (sMulNat cEightScaled 6) (sAdd om6Val (sNeg om8Val)))
-                (sAdd (sMul (sMulNat cTenScaled 8) (sAdd om8Val (sNeg om10Val)))
-                  (sAdd (sMul (sMulNat cTwelveScaled 10) (sAdd om10Val (sNeg om12Val)))
-                    (sAdd (sMul (sMulNat cFourteenScaled 12) (sAdd om12Val (sNeg om14Val)))
-                          (sAdd (sMul (sMulNat cSixteenScaled 14) (sAdd om14Val (sNeg om16Val)))
-                                (sMul (sMulNat cEighteenScaled 16) (sAdd om16Val (sNeg om18Val))))))))))
+          (sAdd (sMul (sNeg (sMulNat c4Scaled 2)) j2Val)
+            (sAdd (sMul (sMulNat c6Scaled 4) (sAdd om4Val (sNeg om6Val)))
+              (sAdd (sMul (sMulNat c8Scaled 6) (sAdd om6Val (sNeg om8Val)))
+                (sAdd (sMul (sMulNat c10Scaled 8) (sAdd om8Val (sNeg om10Val)))
+                  (sAdd (sMul (sMulNat c12Scaled 10) (sAdd om10Val (sNeg om12Val)))
+                    (sAdd (sMul (sMulNat c14Scaled 12) (sAdd om12Val (sNeg om14Val)))
+                          (sAdd (sMul (sMulNat c16Scaled 14) (sAdd om14Val (sNeg om16Val)))
+                                (sMul (sMulNat c18Scaled 16) (sAdd om16Val (sNeg om18Val))))))))))
       set gBase0 : ℝ :=
         (cert.zZeroScaled : ℝ) +
         (2 * cert.cBesselTwo.toReal) * besselJ 2 t₀ +
-        (2 * cert.cFour.toReal) * omega4 t₀ +
-        (2 * cert.cSix.toReal) * omega6 t₀ +
-        (2 * cert.cEight.toReal) * omega8 t₀ +
-        (2 * cert.cTen.toReal) * omega10 t₀ +
-        (2 * cert.cTwelve.toReal) * omega12 t₀ +
-        (2 * cert.cFourteen.toReal) * omega14 t₀ +
-        (2 * cert.cSixteen.toReal) * omega16 t₀ +
-        (2 * cert.cEighteen.toReal) * omega18 t₀
+        (2 * cert.c4.toReal) * omega4 t₀ +
+        (2 * cert.c6.toReal) * omega6 t₀ +
+        (2 * cert.c8.toReal) * omega8 t₀ +
+        (2 * cert.c10.toReal) * omega10 t₀ +
+        (2 * cert.c12.toReal) * omega12 t₀ +
+        (2 * cert.c14.toReal) * omega14 t₀ +
+        (2 * cert.c16.toReal) * omega16 t₀ +
+        (2 * cert.c18.toReal) * omega18 t₀
       set lBase0 : ℝ :=
         (2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-        2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
-        4 * (2 * cert.cSix.toReal) * (omega4 t₀ - omega6 t₀) +
-        6 * (2 * cert.cEight.toReal) * (omega6 t₀ - omega8 t₀) +
-        8 * (2 * cert.cTen.toReal) * (omega8 t₀ - omega10 t₀) +
-        10 * (2 * cert.cTwelve.toReal) * (omega10 t₀ - omega12 t₀) +
-        12 * (2 * cert.cFourteen.toReal) * (omega12 t₀ - omega14 t₀) +
-        14 * (2 * cert.cSixteen.toReal) * (omega14 t₀ - omega16 t₀) +
-        16 * (2 * cert.cEighteen.toReal) * (omega16 t₀ - omega18 t₀)
+        2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
+        4 * (2 * cert.c6.toReal) * (omega4 t₀ - omega6 t₀) +
+        6 * (2 * cert.c8.toReal) * (omega6 t₀ - omega8 t₀) +
+        8 * (2 * cert.c10.toReal) * (omega8 t₀ - omega10 t₀) +
+        10 * (2 * cert.c12.toReal) * (omega10 t₀ - omega12 t₀) +
+        12 * (2 * cert.c14.toReal) * (omega12 t₀ - omega14 t₀) +
+        14 * (2 * cert.c16.toReal) * (omega14 t₀ - omega16 t₀) +
+        16 * (2 * cert.c18.toReal) * (omega16 t₀ - omega18 t₀)
       set j2Curv : Nat :=
         if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
           cdivNat (Nat.mul 5 cJ2Scaled.mag) (Nat.mul 8 sLo)
         else cdivNat cJ2Scaled.mag 2
       set om4Curv : Nat :=
         if Nat.ble (Nat.mul 4 T_GRID) tLoNum then
-          cdivNat (Nat.mul (Nat.mul T_GRID cFourScaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
+          cdivNat (Nat.mul (Nat.mul T_GRID c4Scaled.mag) (Nat.add tLoNum (Nat.mul 3 T_GRID)))
                   (Nat.mul sLo (Nat.mul tLoNum tLoNum))
-        else cdivNat cFourScaled.mag 8
+        else cdivNat c4Scaled.mag 8
       set initConst : Nat :=
         Nat.add j2Curv
           (if Nat.ble (Nat.mul 16 T_GRID) tLoNum then 0
-           else Nat.add (cdivNat cSixScaled.mag 4)
-                  (Nat.add (cdivNat cEightScaled.mag 4)
-                    (Nat.add (cdivNat cTenScaled.mag 4)
-                      (Nat.add (cdivNat cTwelveScaled.mag 4)
-                        (Nat.add (cdivNat cFourteenScaled.mag 4)
-                                 (Nat.add (cdivNat cSixteenScaled.mag 4) (cdivNat cEighteenScaled.mag 4)))))))
+           else Nat.add (cdivNat c6Scaled.mag 4)
+                  (Nat.add (cdivNat c8Scaled.mag 4)
+                    (Nat.add (cdivNat c10Scaled.mag 4)
+                      (Nat.add (cdivNat c12Scaled.mag 4)
+                        (Nat.add (cdivNat c14Scaled.mag 4)
+                                 (Nat.add (cdivNat c16Scaled.mag 4) (cdivNat c18Scaled.mag 4)))))))
       set initDecay : Nat :=
         if Nat.ble (Nat.mul 16 T_GRID) tLoNum then
-          Nat.add (Nat.mul 2 cSixScaled.mag)
-            (Nat.add cEightScaled.mag
-              (Nat.add cTenScaled.mag
-                (Nat.add cTwelveScaled.mag
-                  (Nat.add (Nat.mul 2 cFourteenScaled.mag)
-                           (Nat.add (Nat.mul 2 cSixteenScaled.mag) (Nat.mul 2 cEighteenScaled.mag))))))
+          Nat.add (Nat.mul 2 c6Scaled.mag)
+            (Nat.add c8Scaled.mag
+              (Nat.add c10Scaled.mag
+                (Nat.add c12Scaled.mag
+                  (Nat.add (Nat.mul 2 c14Scaled.mag)
+                           (Nat.add (Nat.mul 2 c16Scaled.mag) (Nat.mul 2 c18Scaled.mag))))))
         else 0
       set remJ2 : ℝ := (2 * cert.cBesselTwo.toReal) *
         (besselJ 2 t - (besselJ 2 t₀ + ((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-      set rem4 : ℝ := (2 * cert.cFour.toReal) *
+      set rem4 : ℝ := (2 * cert.c4.toReal) *
         (omega4 t - (omega4 t₀ + ((-2 * besselJ 2 t₀) / t₀) * (t - t₀)))
-      set rem6 : ℝ := (2 * cert.cSix.toReal) *
+      set rem6 : ℝ := (2 * cert.c6.toReal) *
         (omega6 t - (omega6 t₀ + (4 * (omega4 t₀ - omega6 t₀) / t₀) * (t - t₀)))
-      set rem8 : ℝ := (2 * cert.cEight.toReal) *
+      set rem8 : ℝ := (2 * cert.c8.toReal) *
         (omega8 t - (omega8 t₀ + (6 * (omega6 t₀ - omega8 t₀) / t₀) * (t - t₀)))
-      set rem10 : ℝ := (2 * cert.cTen.toReal) *
+      set rem10 : ℝ := (2 * cert.c10.toReal) *
         (omega10 t - (omega10 t₀ + (8 * (omega8 t₀ - omega10 t₀) / t₀) * (t - t₀)))
-      set rem12 : ℝ := (2 * cert.cTwelve.toReal) *
+      set rem12 : ℝ := (2 * cert.c12.toReal) *
         (omega12 t - (omega12 t₀ + (10 * (omega10 t₀ - omega12 t₀) / t₀) * (t - t₀)))
-      set rem14 : ℝ := (2 * cert.cFourteen.toReal) *
+      set rem14 : ℝ := (2 * cert.c14.toReal) *
         (omega14 t - (omega14 t₀ + (12 * (omega12 t₀ - omega14 t₀) / t₀) * (t - t₀)))
-      set rem16 : ℝ := (2 * cert.cSixteen.toReal) *
+      set rem16 : ℝ := (2 * cert.c16.toReal) *
         (omega16 t - (omega16 t₀ + (14 * (omega14 t₀ - omega16 t₀) / t₀) * (t - t₀)))
-      set rem18 : ℝ := (2 * cert.cEighteen.toReal) *
+      set rem18 : ℝ := (2 * cert.c18.toReal) *
         (omega18 t - (omega18 t₀ + (16 * (omega16 t₀ - omega18 t₀) / t₀) * (t - t₀)))
       have hacc := accumRadiiMidpoint20D_induct ht0_max htLoGrid ht_lo' ht0_lo
         cert.rads gInit lInit initConst initDecay gBase0 lBase0
-        (56000 * (cJ2Scaled.mag : ℝ) + 680 * (cFourScaled.mag : ℝ) +
-          250 * (cSixScaled.mag : ℝ) + 100 * (cEightScaled.mag : ℝ) +
-          80 * (cTenScaled.mag : ℝ) + 70 * (cTwelveScaled.mag : ℝ) +
-          80 * (cFourteenScaled.mag : ℝ) + 100 * (cSixteenScaled.mag : ℝ) + 132 * (cEighteenScaled.mag : ℝ))
-        (43200000 * (cJ2Scaled.mag : ℝ) + 112000 * (cFourScaled.mag : ℝ) +
-          3720 * (cSixScaled.mag : ℝ) + 2100 * (cEightScaled.mag : ℝ) +
-          1440 * (cTenScaled.mag : ℝ) + 1500 * (cTwelveScaled.mag : ℝ) +
-          1800 * (cFourteenScaled.mag : ℝ) + 2520 * (cSixteenScaled.mag : ℝ) + 3712 * (cEighteenScaled.mag : ℝ))
+        (56000 * (cJ2Scaled.mag : ℝ) + 680 * (c4Scaled.mag : ℝ) +
+          250 * (c6Scaled.mag : ℝ) + 100 * (c8Scaled.mag : ℝ) +
+          80 * (c10Scaled.mag : ℝ) + 70 * (c12Scaled.mag : ℝ) +
+          80 * (c14Scaled.mag : ℝ) + 100 * (c16Scaled.mag : ℝ) + 132 * (c18Scaled.mag : ℝ))
+        (43200000 * (cJ2Scaled.mag : ℝ) + 112000 * (c4Scaled.mag : ℝ) +
+          3720 * (c6Scaled.mag : ℝ) + 2100 * (c8Scaled.mag : ℝ) +
+          1440 * (c10Scaled.mag : ℝ) + 1500 * (c12Scaled.mag : ℝ) +
+          1800 * (c14Scaled.mag : ℝ) + 2520 * (c16Scaled.mag : ℝ) + 3712 * (c18Scaled.mag : ℝ))
         (remJ2 + rem6 + rem8 + rem10 + rem12 + rem14 + rem16 + rem18) hrads hgInit_err hlInit_err hremInit_bound
       dsimp only at hacc
       generalize accumRadiiMidpoint20D t0Num tLoNum cert.rads gInit lInit initConst initDecay =
@@ -2652,26 +2658,26 @@ theorem checkMidpointAt20D_sound {cert : GlobalCert20D}
           dsimp only [remJ2, rem4, rem6, rem8, rem10, rem12, rem14, rem16, rem18]
           have hlin :
               (((2 * cert.cBesselTwo.toReal) * (t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) -
-                2 * (2 * cert.cFour.toReal) * besselJ 2 t₀ +
-                4 * (2 * cert.cSix.toReal) * (omega4 t₀ - omega6 t₀) +
-                6 * (2 * cert.cEight.toReal) * (omega6 t₀ - omega8 t₀) +
-                8 * (2 * cert.cTen.toReal) * (omega8 t₀ - omega10 t₀) +
-                10 * (2 * cert.cTwelve.toReal) * (omega10 t₀ - omega12 t₀) +
-                12 * (2 * cert.cFourteen.toReal) * (omega12 t₀ - omega14 t₀) +
-                14 * (2 * cert.cSixteen.toReal) * (omega14 t₀ - omega16 t₀) +
-        16 * (2 * cert.cEighteen.toReal) * (omega16 t₀ - omega18 t₀) +
+                2 * (2 * cert.c4.toReal) * besselJ 2 t₀ +
+                4 * (2 * cert.c6.toReal) * (omega4 t₀ - omega6 t₀) +
+                6 * (2 * cert.c8.toReal) * (omega6 t₀ - omega8 t₀) +
+                8 * (2 * cert.c10.toReal) * (omega8 t₀ - omega10 t₀) +
+                10 * (2 * cert.c12.toReal) * (omega10 t₀ - omega12 t₀) +
+                12 * (2 * cert.c14.toReal) * (omega12 t₀ - omega14 t₀) +
+                14 * (2 * cert.c16.toReal) * (omega14 t₀ - omega16 t₀) +
+        16 * (2 * cert.c18.toReal) * (omega16 t₀ - omega18 t₀) +
                 (cert.rads.map fun r =>
                   18 * r.alpha.toReal * (omega18 (radToReal r * t₀) - omega20 (radToReal r * t₀))).sum) /
                 t₀) * (t - t₀) =
               (2 * cert.cBesselTwo.toReal) * (((t₀ * besselJ 1 t₀ - 2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cFour.toReal) * (((-2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cSix.toReal) * ((4 * (omega4 t₀ - omega6 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cEight.toReal) * ((6 * (omega6 t₀ - omega8 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cTen.toReal) * ((8 * (omega8 t₀ - omega10 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cTwelve.toReal) * ((10 * (omega10 t₀ - omega12 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cFourteen.toReal) * ((12 * (omega12 t₀ - omega14 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cSixteen.toReal) * ((14 * (omega14 t₀ - omega16 t₀) / t₀) * (t - t₀)) +
-              (2 * cert.cEighteen.toReal) * ((16 * (omega16 t₀ - omega18 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c4.toReal) * (((-2 * besselJ 2 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c6.toReal) * ((4 * (omega4 t₀ - omega6 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c8.toReal) * ((6 * (omega6 t₀ - omega8 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c10.toReal) * ((8 * (omega8 t₀ - omega10 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c12.toReal) * ((10 * (omega10 t₀ - omega12 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c14.toReal) * ((12 * (omega12 t₀ - omega14 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c16.toReal) * ((14 * (omega14 t₀ - omega16 t₀) / t₀) * (t - t₀)) +
+              (2 * cert.c18.toReal) * ((16 * (omega16 t₀ - omega18 t₀) / t₀) * (t - t₀)) +
               ((cert.rads.map fun r =>
                 18 * r.alpha.toReal * (omega18 (radToReal r * t₀) - omega20 (radToReal r * t₀))).sum /
                 t₀) * (t - t₀) := by
@@ -2819,11 +2825,8 @@ theorem checkBandChain20D_sound {cert : GlobalCert20D}
 theorem glue_band_nonneg {P : ℝ → Prop} {a b c : Nat}
     (hFirst : ∀ {t : ℝ}, (a : ℝ) / 65536 ≤ t → t < (b : ℝ) / 65536 → P t)
     (hSecond : ∀ {t : ℝ}, (b : ℝ) / 65536 ≤ t → t < (c : ℝ) / 65536 → P t) :
-    ∀ {t : ℝ}, (a : ℝ) / 65536 ≤ t → t < (c : ℝ) / 65536 → P t := by
-  intro t ha hc
-  rcases lt_or_ge t ((b : ℝ) / 65536) with htb | htb
-  · exact hFirst ha htb
-  · exact hSecond htb hc
+    ∀ {t : ℝ}, (a : ℝ) / 65536 ≤ t → t < (c : ℝ) / 65536 → P t :=
+  TruthMines.Core.BesselIntervalSoundness.glue_band_nonneg 65536 hFirst hSecond
 
 /-- **Master Covered-Interval Certificate Soundness Theorem in `ℝ²⁰`**:
 Given `checkGlobalCert20D cert = true` and certified nonnegativity of `cert.toDualProfile` across
@@ -2838,15 +2841,15 @@ theorem unitDistanceSupremeDensity_le_of_covered {cert : GlobalCert20D}
     unitDistanceSupremeDensity ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by
   have hB_nn : 0 ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by unfold W_DEN; positivity
   refine unitDistanceSupremeDensity_le_of_dualProfile hB_nn
-    (cert.cTwenty.toReal / (W_DEN : ℝ))
-    (cert.cEighteen.toReal / (W_DEN : ℝ))
-    (cert.cSixteen.toReal / (W_DEN : ℝ))
-    (cert.cFourteen.toReal / (W_DEN : ℝ))
-    (cert.cTwelve.toReal / (W_DEN : ℝ))
-    (cert.cTen.toReal / (W_DEN : ℝ))
-    (cert.cEight.toReal / (W_DEN : ℝ))
-    (cert.cSix.toReal / (W_DEN : ℝ))
-    (cert.cFour.toReal / (W_DEN : ℝ))
+    (cert.c20.toReal / (W_DEN : ℝ))
+    (cert.c18.toReal / (W_DEN : ℝ))
+    (cert.c16.toReal / (W_DEN : ℝ))
+    (cert.c14.toReal / (W_DEN : ℝ))
+    (cert.c12.toReal / (W_DEN : ℝ))
+    (cert.c10.toReal / (W_DEN : ℝ))
+    (cert.c8.toReal / (W_DEN : ℝ))
+    (cert.c6.toReal / (W_DEN : ℝ))
+    (cert.c4.toReal / (W_DEN : ℝ))
     (cert.cBesselTwo.toReal / (W_DEN : ℝ))
     (cert.cuts.map toPlanarCut20D)
     (toDualProfile_zero_ge_one hg) ?_
@@ -2872,15 +2875,15 @@ theorem upperCubeDensity_le_of_covered {cert : GlobalCert20D}
     upperCubeDensity A ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by
   have hB_nn : 0 ≤ (cert.bBoundNum : ℝ) / (W_DEN : ℝ) := by unfold W_DEN; positivity
   refine upperCubeDensity_le_of_dualProfile hB_nn
-    (cert.cTwenty.toReal / (W_DEN : ℝ))
-    (cert.cEighteen.toReal / (W_DEN : ℝ))
-    (cert.cSixteen.toReal / (W_DEN : ℝ))
-    (cert.cFourteen.toReal / (W_DEN : ℝ))
-    (cert.cTwelve.toReal / (W_DEN : ℝ))
-    (cert.cTen.toReal / (W_DEN : ℝ))
-    (cert.cEight.toReal / (W_DEN : ℝ))
-    (cert.cSix.toReal / (W_DEN : ℝ))
-    (cert.cFour.toReal / (W_DEN : ℝ))
+    (cert.c20.toReal / (W_DEN : ℝ))
+    (cert.c18.toReal / (W_DEN : ℝ))
+    (cert.c16.toReal / (W_DEN : ℝ))
+    (cert.c14.toReal / (W_DEN : ℝ))
+    (cert.c12.toReal / (W_DEN : ℝ))
+    (cert.c10.toReal / (W_DEN : ℝ))
+    (cert.c8.toReal / (W_DEN : ℝ))
+    (cert.c6.toReal / (W_DEN : ℝ))
+    (cert.c4.toReal / (W_DEN : ℝ))
     (cert.cBesselTwo.toReal / (W_DEN : ℝ))
     (cert.cuts.map toPlanarCut20D)
     (toDualProfile_zero_ge_one hg) ?_ hA_meas hA_avoid
