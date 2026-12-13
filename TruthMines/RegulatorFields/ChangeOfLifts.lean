@@ -69,6 +69,16 @@ lemma span_mulVec_mem {C : Matrix I I K} (hc : ∀ u i, (C *ᵥ b u) i ∈ L)
     rw [mulVec_smul, Pi.smul_apply, Rat.smul_def]
     exact L.mul_mem (SubfieldClass.ratCast_mem L a) hx
 
+lemma translation_mem {C D : Matrix I I K} (hc : C.det ≠ 0)
+    (hs : ∀ j, (C - D).col j ∈ Submodule.span ℚ (Set.range b))
+    (hm : ∀ u i, coord C b u i ∈ L) : ∀ i j, (C⁻¹ * D) i j ∈ L := by
+  intro i j
+  have ht := span_mulVec_mem L (C := C⁻¹) hm (hs j) i
+  change (C⁻¹ * (C - D)) i j ∈ L at ht
+  rw [Matrix.mul_sub, nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hc), Matrix.sub_apply] at ht
+  have ho : (1 : Matrix I I K) i j ∈ L := by simp [one_apply]; split <;> simp
+  simpa using L.sub_mem ho ht
+
 /-- Translating the chosen lifts by rational combinations of units does
 not change which coefficient fields contain the coordinate matrix. -/
 theorem coord_translate_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
@@ -77,13 +87,7 @@ theorem coord_translate_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
   have step {C D : Matrix I I K} (hc : C.det ≠ 0) (hd : D.det ≠ 0)
       (hs : ∀ j, (C - D).col j ∈ Submodule.span ℚ (Set.range b))
       (hm : ∀ u i, coord C b u i ∈ L) : ∀ u i, coord D b u i ∈ L := by
-    refine (coord_transport L b hc hd ?_).mp hm
-    intro i j
-    have ht := span_mulVec_mem L (C := C⁻¹) hm (hs j) i
-    change (C⁻¹ * (C - D)) i j ∈ L at ht
-    rw [Matrix.mul_sub, nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hc), Matrix.sub_apply] at ht
-    have ho : (1 : Matrix I I K) i j ∈ L := by simp [one_apply]; split <;> simp
-    simpa using L.sub_mem ho ht
+    exact (coord_transport L b hc hd (translation_mem L hc hs hm)).mp hm
   refine ⟨step ha hb h, step hb ha (fun j => ?_)⟩
   rw [← neg_sub]
   exact Submodule.neg_mem _ (h j)
@@ -103,5 +107,31 @@ theorem coord_change_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
   unfold C
   rw [nonsing_inv_mul_cancel_left _ _ (isUnit_iff_ne_zero.mpr hb)]
   exact SubfieldClass.ratCast_mem L (N i j)
+
+/-- The factor relating the determinants lies in the coordinate field.
+This also controls the full field of translated determinants. -/
+theorem det_change_iff (ha : A.det ≠ 0) (hb : B.det ≠ 0)
+    {N : Matrix I I ℚ} (hn : N.det ≠ 0)
+    (h : ∀ j, (A - B * (algebraMap ℚ K).mapMatrix N).col j ∈
+      Submodule.span ℚ (Set.range b)) (hm : ∀ u i, coord A b u i ∈ L) :
+    A.det ∈ L ↔ B.det ∈ L := by
+  let C := B * (algebraMap ℚ K).mapMatrix N
+  let P := A⁻¹ * C
+  have hp := det_mem L P (translation_mem L ha h hm)
+  have he : A.det * P.det = B.det * (N.det : K) := by
+    change A.det * (A⁻¹ * C).det = _
+    rw [← det_mul, mul_nonsing_inv_cancel_left _ _ (isUnit_iff_ne_zero.mpr ha)]
+    unfold C
+    rw [det_mul, ← RingHom.map_det, eq_ratCast]
+  have hn' : (N.det : K) ≠ 0 := Rat.cast_ne_zero.mpr hn
+  have hN := SubfieldClass.ratCast_mem L N.det
+  constructor
+  · intro hm
+    have hu := L.div_mem (L.mul_mem hm hp) hN
+    rwa [he, mul_div_cancel_right₀ _ hn'] at hu
+  · intro hm
+    have hp' : P.det ≠ 0 := right_ne_zero_of_mul (he ▸ mul_ne_zero hb hn')
+    have hu := L.div_mem (L.mul_mem hm hN) hp
+    rwa [← he, mul_div_cancel_right₀ _ hp'] at hu
 
 end TruthMines.RegulatorFields

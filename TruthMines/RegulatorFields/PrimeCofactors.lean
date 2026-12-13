@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RegulatorFields.Rationality
+public import TruthMines.RegulatorFields.CoordinateFields
 public import TruthMines.Core.NumberTheory.Transcendence.PadicLogarithms.Regulators
 
 /-!
@@ -132,30 +132,13 @@ lemma value_eq : d.value a = (d.data hn ha).base.det := by
   rw [Equiv.apply_symm_apply] at he
   exact he
 
-variable [Nonempty I]
+/-- The projective field of the same family. -/
+def ratios (n : I → ℕ) : IntermediateField (cpAlg p) ℂ_[p] :=
+  let V := d.value '' d.generators n
+  adjoin (cpAlg p) (Set.image2 (· / ·) V V)
 
-/-- Every admissible set of positive exponents gives a purely transcendental
-field. Any one chosen cofactor can serve as the first rational generator. -/
-theorem rational (hn : ∀ j, 0 < n j) (ha : a ∈ d.generators n) :
-    ∃ χ : ℂ_[p] →ₗ[ℚ] ℂ_[p], ∀ {ι : Type} (b : Module.Basis ι ℚ (unitLogs F p)),
-      let t := fun j : Option ι => j.elim (d.value a) (fun i => χ (b i))
-      AlgebraicIndependent (cpAlg p) t ∧ d.field n = adjoin (cpAlg p) (Set.range t) := by
-  let D := d.data hn ha
-  rw [← D.unitSpace_eq, d.value_eq hn ha, d.field_eq hn ha]
-  obtain ⟨χ,hχ⟩ := D.rational
-  refine ⟨χ, fun {ι} b => ?_⟩
-  have he : (fun j : Option ι => j.elim D.base.det (fun i => χ (b i))) = D.parameters χ b :=
-    funext fun j => by cases j <;> rfl
-  change AlgebraicIndependent (cpAlg p) (fun j : Option ι => j.elim D.base.det (fun i => χ (b i))) ∧
-    D.field = adjoin (cpAlg p) (Set.range (fun j : Option ι => j.elim D.base.det (fun i => χ (b i))))
-  rw [he]
-  exact hχ b
-
-/-- Count the parameters using all places, with no choice of base generators. -/
-theorem trdeg (hn : ∀ j, 0 < n j) (h : (d.generators n).Nonempty) :
-    Algebra.trdeg (cpAlg p) (d.field n) = Module.rank ℚ (unitLogs F p) + 1 := by
-  obtain ⟨a,ha⟩ := h
-  rw [d.field_eq hn ha, Data.trdeg, Data.unitSpace_eq]
+lemma ratios_eq : d.ratios n = (d.data hn ha).ratios := by
+  simp only [ratios, d.all_values hn ha, Data.ratios]
 
 end Deletion
 end TruthMines.RegulatorFields

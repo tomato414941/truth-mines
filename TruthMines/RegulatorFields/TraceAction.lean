@@ -88,14 +88,16 @@ private lemma conjugate (g : E ≃ₐ[ℚ] E) :
 
 /-- The same linear map works for every embedding and every element. -/
 lemma averaged (g : E ≃ₐ[ℚ] E) :
-    ∃ f : ℂ_[p] →ₗ[ℚ] ℂ_[p], ∀ (x : F), x ≠ 0 → ∀ σ : F →+* ℂ_[p],
+    ∃ f : ℂ_[p] →ₗ[ℚ] ℂ_[p], ∀ {F : Type} [Field F] [NumberField F]
+      (hE : normalClosure ℚ F ℂ_[p] ≤ E) (x : F), x ≠ 0 → ∀ σ : F →+* ℂ_[p],
       f (log (σ x)) =
         entry x (PPlace.ofHom p (move hE g σ)) /
           ((PPlace.ofHom p (move hE g σ)).val.deg : ℂ_[p]) := by
   choose L hL using fun δ : decomp E => conjugate (δ.val * g)
   let d : ℂ_[p] := Fintype.card (decomp E)
   have hd : d ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_pos.ne'
-  refine ⟨d⁻¹ • ∑ δ, L δ, fun x hx σ => ?_⟩
+  refine ⟨d⁻¹ • ∑ δ, L δ, ?_⟩
+  intro F _ _ hE x hx σ
   rw [LinearMap.smul_apply, LinearMap.sum_apply, smul_eq_mul]
   apply mul_left_cancel₀ hd
   rw [mul_inv_cancel_left₀ hd]

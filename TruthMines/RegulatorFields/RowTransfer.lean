@@ -2,7 +2,7 @@ module
 
 public import TruthMines.RegulatorFields.TraceAction
 public import TruthMines.RegulatorFields.Regulator
-public import TruthMines.RegulatorFields.ScalarAction
+public import Mathlib.Algebra.Algebra.Rat
 
 /-!
 # Compressing permutations of embeddings to the retained rows
@@ -83,17 +83,6 @@ lemma transfer_sum {K : Type*} [Field K] [CharZero K]
   simp only [mul_smul, ← Finset.smul_sum, D.extendRow_apply x hx]
   simp only [Rat.smul_def,
     Rat.cast_inv, Rat.cast_natCast, div_eq_inv_mul]
-
-variable [NumberField E] [Normal ℚ E]
-
-lemma transfer_units (g : E ≃ₐ[ℚ] E) :
-    (algebraMap ℚ ℂ_[p]).mapMatrix (D.transfer hE g) ∈ scalarActions D.units := by
-  obtain ⟨f,hf⟩ := averaged hE g
-  refine ⟨f, fun u i => ?_⟩
-  rw [rational_mulVec]
-  unfold units
-  rw [D.transfer_sum hE g (entry (unitVal u)) (sum_units u p), entry_fiber, map_sum]
-  exact Finset.sum_congr rfl fun σ _ => (hf _ (unitVal_ne u) σ.val).symm
 
 end Data
 end TruthMines.RegulatorFields

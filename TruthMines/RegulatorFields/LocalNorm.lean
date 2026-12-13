@@ -104,19 +104,28 @@ private lemma column_rat {x : F} (hx : x ≠ 0) (v : PPlace F p) :
   ring
 
 /-- A single rational functional specializing every nonzero local norm
-logarithm of F to its centered valuation, normalized by log p. -/
-theorem centered (F : Type) [Field F] [NumberField F] (p : ℕ) [hp : Fact p.Prime] :
-    ∃ ν : ℂ_[p] →ₗ[ℚ] ℚ, ∀ x : F, x ≠ 0 → ∀ v : PPlace F p,
+logarithm in every number field to its centered valuation, normalized by log p. -/
+theorem centered (p : ℕ) [hp : Fact p.Prime] :
+    ∃ ν : ℂ_[p] →ₗ[ℚ] ℚ, ∀ {F : Type} [Field F] [NumberField F], ∀ x : F, x ≠ 0 →
+      ∀ v : PPlace F p,
       (ν (entry x v) : ℝ) * Real.log (p : ℝ) = NormLog.column x v := by
-  obtain ⟨φ,hφ⟩ := NormLog.specialize Specialization.assembled F p
+  obtain ⟨φ,hφ⟩ := specialize_centered Specialization.assembled
+    (algebraicClosure ℚ ℂ_[p]).val.toRingHom
   have hl : 0 < Real.log (p : ℝ) := Real.log_pos (by exact_mod_cast hp.out.one_lt)
   obtain ⟨f,hf⟩ := Module.Projective.exists_dual_eq_one ℚ hl.ne'
   let t : (logRing p ℚ).toSubmodule →ₗ[ℚ] ℚ := f.comp φ.toLinearMap
   obtain ⟨ν,hν⟩ := t.exists_extend
-  refine ⟨ν, fun x hx v => ?_⟩
+  refine ⟨ν, ?_⟩
+  intro F _ _ x hx v
+  have hc : φ (NormLog.elt x v) = NormLog.column x v := by
+    rw [← NormLog.sum_centered, NormLog.elt, map_sum]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    let z : algebraicClosure ℚ ℂ_[p] := ⟨σ.val x, mem_algebraicClosure_iff.mpr (NormLog.alg _ _)⟩
+    have hz : z ≠ 0 := fun h => (map_ne_zero σ.val).mpr hx (congrArg Subtype.val h)
+    exact hφ z hz _
   have he := LinearMap.congr_fun hν (NormLog.elt x v)
   change ν (NormLog.elt x v).val = f (φ (NormLog.elt x v)) at he
-  rw [NormLog.val_elt, hφ _ hx] at he
+  rw [NormLog.val_elt, hc] at he
   obtain ⟨r,hr⟩ := column_rat hx v
   rw [entry, he, hr, map_smul, hf, smul_eq_mul, mul_one, Rat.smul_def]
 

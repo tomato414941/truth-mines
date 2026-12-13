@@ -23,14 +23,6 @@ open scoped Classical
 
 variable {F : Type} [Field F] [NumberField F] {p : ℕ} [Fact p.Prime]
 
-lemma exists_envelope (F : Type) [Field F] [NumberField F] (p : ℕ) [Fact p.Prime] :
-    ∃ E : IntermediateField ℚ ℂ_[p], NumberField E ∧ Normal ℚ E ∧
-      normalClosure ℚ F ℂ_[p] ≤ E := by
-  let E := normalClosure ℚ F ℂ_[p]
-  have h : IsNormalClosure ℚ F E :=
-    Algebra.IsAlgebraic.isNormalClosure_normalClosure (fun x => IsAlgClosed.splits _)
-  exact ⟨E, NumberField.of_module_finite ℚ E, h.normal, le_rfl⟩
-
 namespace Envelope
 
 variable {E : IntermediateField ℚ ℂ_[p]} (hE : normalClosure ℚ F ℂ_[p] ≤ E)

@@ -34,16 +34,6 @@ structure Data (F : Type) [Field F] [NumberField F] (p : ℕ) [Fact p.Prime] (I 
 
 namespace Data
 
-/-- A cofactor exists for any pair of deletions. -/
-def choose (r c : PPlace F p) : Data F p {v // v ≠ r} := by
-  let e : {v // v ≠ r} ≃ {v // v ≠ c} :=
-    (Equiv.swap r c).subtypeEquiv (fun v => by
-      change v ≠ r ↔ Equiv.swap r c v ≠ c
-      have h : Equiv.swap r c v ≠ Equiv.swap r c r ↔ v ≠ r := (Equiv.swap r c).injective.ne_iff
-      simpa only [Equiv.swap_apply_left] using h.symm)
-  exact ⟨r,c,Equiv.refl _,e,fun j => (NormLog.exists_principal (e j).val).choose,
-    fun j => (NormLog.exists_principal (e j).val).choose_spec⟩
-
 variable (D : Data F p I)
 
 /-- Base cofactor matrix. -/
@@ -87,11 +77,9 @@ through single-column variations. -/
 def unitSpace : Submodule ℚ ℂ_[p] :=
   Submodule.span ℚ (Set.range fun t : (𝓞 F)ˣ × I => D.units t.1 t.2)
 
-lemma rationalCenter :
-    ∃ ν : ℂ_[p] →ₗ[ℚ] ℚ, (∀ x : F, x ≠ 0 → ∀ v : PPlace F p,
-      (ν (entry x v) : ℝ) * Real.log (p : ℝ) = NormLog.column x v) ∧
-      (∀ u i, ν (D.units u i) = 0) ∧ (D.base.map ν).det ≠ 0 := by
-  obtain ⟨l,hl⟩ := centered F p
+lemma centered_base {l : ℂ_[p] →ₗ[ℚ] ℚ} (hl : ∀ x : F, x ≠ 0 → ∀ v : PPlace F p,
+    (l (entry x v) : ℝ) * Real.log (p : ℝ) = NormLog.column x v) :
+    (∀ u i, l (D.units u i) = 0) ∧ (D.base.map l).det ≠ 0 := by
   let N := D.base.map l
   let C := Matrix.of fun i j => NormLog.column (D.gen j) (D.row i).val
   have hC : C = Real.log (p : ℝ) • (algebraMap ℚ ℝ).mapMatrix N := by
@@ -105,25 +93,13 @@ lemma rationalCenter :
     apply NormLog.det_column_ne Specialization.assembled _ _ _ D.row D.col D.principal
     change C.det = 0
     rw [hC, det_smul, ← RingHom.map_det, h, map_zero, mul_zero]
-  refine ⟨l, hl, fun u i => ?_, hn⟩
+  refine ⟨fun u i => ?_, hn⟩
   have hu := hl _ (unitVal_ne u) (D.row i).val
   rw [column_unit] at hu
   have hlog : Real.log (p : ℝ) ≠ 0 := (Real.log_pos
     (by exact_mod_cast (Fact.out : p.Prime).one_lt)).ne'
   exact Rat.cast_injective (α := ℝ)
     ((mul_eq_zero.mp hu).resolve_right hlog |>.trans Rat.cast_zero.symm)
-
-lemma center_matrix :
-    ∃ ν : ℂ_[p] →ₗ[ℚ] cpAlg p, (∀ u i, ν (D.units u i) = 0) ∧
-      (D.base.map ν).det ≠ 0 := by
-  obtain ⟨l,_,hl,hn⟩ := D.rationalCenter
-  let N := D.base.map l
-  let ρ := Algebra.linearMap ℚ (cpAlg p)
-  refine ⟨ρ.comp l, fun u i => ?_, ?_⟩
-  · rw [LinearMap.comp_apply, hl, map_zero]
-  · change ((algebraMap ℚ (cpAlg p)).mapMatrix N).det ≠ 0
-    rw [← RingHom.map_det]
-    exact (map_ne_zero _).mpr hn
 
 end Data
 end TruthMines.RegulatorFields
