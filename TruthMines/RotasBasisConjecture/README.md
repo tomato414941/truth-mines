@@ -1,7 +1,7 @@
 # Rota's Basis Conjecture (`TruthMines.RotasBasisConjecture`)
 
-Pure-kernel Lean 4 formalization of all-length circulant rank-`3` rectangular Rota decompositions
-and offline increment-`≤ 3` common-flag Rota basis theorems for arbitrary abstract matroids
+Pure-kernel Lean 4 formalization of all-length circulant rectangular Rota decompositions and
+offline common-flag Rota basis theorems for arbitrary abstract matroids and paving matroid families
 (`Matroid α`, without field-representability or ground-set finiteness assumptions). All proofs are
 kernel-verified on the three standard axioms `[propext, Classical.choice, Quot.sound]` (`0 sorry`,
 `0 native_decide`).
@@ -47,8 +47,40 @@ kernel-verified on the three standard axioms `[propext, Classical.choice, Quot.s
      `rank5_flag_3_2_rotas_basis` (`5 = 3 + 2`), `rank7_flag_3_2_2_rotas_basis` (`7 = 3 + 2 + 2`),
      `rank7_flag_3_3_1_rotas_basis` (`7 = 3 + 3 + 1`), and `rank9_flag_3_3_3_rotas_basis`
      (`9 = 3 + 3 + 3`).
-3. **Frontier Registration** (`Questions.lean`):
-   - Settled headlines `AllLengthCirculantRank3RotaDecomposition` and
-     `OfflineCommonFlagRankIncrementLe3Rota`, alongside open frontier questions
+3. **Multi-Matroid and All-Length Circulant Rectangular Rota Decompositions for Paving Matroids**
+   (`PavingCirculantBands.lean`):
+   - `IsPaving`, `isPaving_iff_indep_of_isBase`, `IsPaving.contract_singleton_restrict`,
+     `paving_cyclic_daisy_chain`, `universal_one_row_twist`, `multi_paving_rank3_circulant`.
+   - `multi_paving_circulant_band_rota`: for every rank `r ≥ 3`, every cyclic length `m = n + 1 ≥ 1`,
+     every `n + 1` pairwise disjoint `r`-element rows `A`, and every `(n + 1)`-tuple of rank-`r`
+     paving matroids `M : Fin (n + 1) → Matroid α` containing all rows in their ground sets with
+     `(M i).IsBase (Set.range (A i))`, there exist row permutations `π` making every circulant
+     `r`-window `s ↦ A (cycSub j s.1) (π (cycSub j s.1) s)` an injective base of `M j`.
+   - **Comparison with Geelen–Humphries (2006) and Ponomarenko (2004)**:
+     Jim Geelen and Peter J. Humphries (*SIAM J. Discrete Math.* 20 (2006), 1042–1045, Theorem 1.1)
+     proved the square (`m = r`) single-matroid Rota's Basis Conjecture for disjoint bases of a
+     paving matroid via circuit-hyperplane relaxation without circulant band indexing, while
+     Ponomarenko (*Houston J. Math.* 30 (2004), 27–33) left the rectangular regime
+     `r < m ≤ C(r + 1, 2)` open for `r ≥ 4`. `multi_paving_circulant_band_rota` closes Ponomarenko's
+     `r < m ≤ C(r + 1, 2)` gap for paving matroids across all `r ≥ 3`, bypasses circuit-hyperplane
+     relaxation via `universal_one_row_twist`, and yields the single-matroid all-rank theorems
+     `paving_disjoint_circulant_band_rota` (`r ≥ 1`, all `m ≥ 1`) and `paving_disjoint_rotas_basis`
+     (`r × r`, arbitrary possibly infinite ground sets).
+4. **Unbounded-Increment Offline Common-Flag Gluing and Non-Paving Vámos–Fano Witnesses**
+   (`CommonFlagPavingGluing.lean`):
+   - `common_flag_paving_or_le3_rotas_basis`, `common_flag_paving_or_le3_disjoint_rotas_basis`:
+     lifts `common_flag_rank_increment_le3_rotas_basis` to arbitrary unbounded positive increments
+     `r_s ≥ 1` whenever every step `s` with `r_s ≥ 4` has a paving minor quotient
+     `IsPaving ((M ↾ F_{s+1}) ／ F_s)` and pairwise disjoint step-`s` row slices.
+   - `sparsePavingOnUniv`, `vamosMatroid`, `vamosMatroid_isPaving_and_nonUniform`,
+     `extendedVamosFanoSumMatroid`, `vamosFano_nonPaving_commonFlag_witness`: certifies non-vacuity
+     on the classical non-representable, non-base-orderable rank-`4` Vámos matroid `V_8` and on a
+     rank-`7` direct sum `extendedVamosFanoSumMatroid` proved to satisfy
+     `¬IsPaving extendedVamosFanoSumMatroid` while decomposing `7` concrete pairwise disjoint
+     `(4, 3)`-flag-adapted bases via `common_flag_paving_or_le3_disjoint_rotas_basis`.
+5. **Frontier Registration** (`Questions.lean`):
+   - Settled headlines `AllLengthCirculantRank3RotaDecomposition`,
+     `OfflineCommonFlagRankIncrementLe3Rota`, `AllLengthMultiPavingCirculantBandRota`, and
+     `OfflineCommonFlagPavingOrLe3Rota`, alongside open frontier questions
      `GeneralMatroidRotasBasisConjecture` (`n ≥ 4`), `Rank5LinearRotasBasisConjecture`
      (`ringChar F ≠ 5`), and `CirculantRank4BandConjecture`.
