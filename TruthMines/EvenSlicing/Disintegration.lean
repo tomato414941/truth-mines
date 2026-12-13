@@ -54,7 +54,7 @@ lemma retained_mem (V : Submodule ℝ (Space d)) (k : Orth d) :
   exact ⟨sq_nonneg _, pow_le_one₀ (norm_nonneg _) h⟩
 
 omit [NeZero d] in
-private lemma translate_plane (V : Submodule ℝ (Space d)) (u : Space d) (F : Space d → ℝ) :
+lemma translate_plane (V : Submodule ℝ (Space d)) (u : Space d) (F : Space d → ℝ) :
     (∫ z : V, F ((z:Space d)+u)) = ∫ z : V, F ((z:Space d)+Vᗮ.starProjection u) := by
   rw [← integral_add_right_eq_self (μ := (volume : Measure V))
     (fun z : V => F ((z:Space d)+Vᗮ.starProjection u)) (V.orthogonalProjectionOnto u)]
