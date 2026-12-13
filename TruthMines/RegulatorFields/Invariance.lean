@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.RegulatorFields.Single
-public import TruthMines.RegulatorFields.Products
 
 /-!
 # Invariance under changes of all auxiliary choices
