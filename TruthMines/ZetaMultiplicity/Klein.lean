@@ -22,10 +22,10 @@ namespace TruthMines.ZetaMultiplicity.Odd
 
 variable {G : Type*} [Group G] [Finite G]
 
-private lemma four {x y : G} (hx : x ≠ 1) (hs : x * x = 1)
+theorem four_group {x y : G} (hx : x ≠ 1) (hs : x * x = 1)
     (hy : IsConj x y) (hz : IsConj x (x*y)) :
-    ∃ V : Subgroup G, ∀ g : G,
-      transporters g 1 + 3 * transporters g x = 4 * fixed g V := by
+    ∃ V : Subgroup G, (∀ a, a ∈ V ↔ a = 1 ∨ a = x ∨ a = y ∨ a = x*y) ∧
+      Nat.card V = 4 ∧ ∀ g : G, transporters g 1 + 3 * transporters g x = 4 * fixed g V := by
   have inv {a : G} (h : IsConj x a) : a⁻¹ = a := by
     have hh := IsConj.pow 2 h
     rw [sq, sq, hs, isConj_one_right] at hh
@@ -73,7 +73,7 @@ private lemma four {x y : G} (hx : x ≠ 1) (hs : x * x = 1)
           · exact ⟨2, rfl⟩
           · exact ⟨3, rfl⟩)
   let : Fintype V := Fintype.ofFinite V
-  refine ⟨V, fun g => ?_⟩
+  refine ⟨V, fun a => Iff.rfl, (Nat.card_congr e.symm).trans (Nat.card_fin 4), fun g => ?_⟩
   have hh := sum_transporters g V
   rw [← Nat.card_congr e, Nat.card_fin, ← Equiv.sum_comp e, Fin.sum_univ_four] at hh
   change transporters g 1 + transporters g x + transporters g y + transporters g (x*y) = _ at hh
@@ -119,8 +119,10 @@ theorem klein [Fintype F] (hq : Fintype.card F % 4 = 3) :
     change (J F).val * (form a b b he).val = (form b (-a) (-a) hw).val
     ext i j
     fin_cases i <;> fin_cases j <;> simp [J, form]
-  apply four proj_J_ne_one proj_J_mul ((proj F).map_isConj (form_conj hq he))
-  rw [← map_mul, hh]
-  exact (proj F).map_isConj (form_conj hq hw)
+  obtain ⟨V, _, _, hV⟩ := four_group proj_J_ne_one proj_J_mul
+    ((proj F).map_isConj (form_conj hq he)) (by
+      rw [← map_mul, hh]
+      exact (proj F).map_isConj (form_conj hq hw))
+  exact ⟨V, hV⟩
 
 end TruthMines.ZetaMultiplicity.Odd

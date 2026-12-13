@@ -40,13 +40,13 @@ theorem proj_card (H : Subgroup SL(2,F)) (hn : -1 ∉ H) :
   rwa [Subgroup.ker_subgroupMap, Subgroup.subgroupOf_eq_bot.mpr hd,
     Subgroup.card_bot, one_mul] at he
 
-theorem proj_card_double [Fintype F] (hq : Fintype.card F % 4 = 3)
+theorem proj_card_double (hq : (-1 : F) ≠ 1)
     (H : Subgroup SL(2,F)) (hn : -1 ∈ H) :
     2 * Nat.card (H.map (proj F)) = Nat.card H := by
   have hne : (-1 : SL(2, F)) ≠ 1 := by
     intro he
     have := congrArg (fun x : SL(2, F) => x 0 0) he
-    exact signs_ne hq (by simpa using this)
+    exact hq (by simpa using this)
   have hk : (proj F).ker ≤ H := by
     intro x hx
     rcases proj_ker.mp hx with rfl | rfl
