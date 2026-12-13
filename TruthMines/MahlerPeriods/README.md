@@ -57,6 +57,52 @@ $M$. For the displayed family, the proof uses the rational independence
 of $2\pi i$ and the prime logarithms, then rescales the first coordinate
 by a nonzero algebraic number.
 
+## Arbitrary subseries
+
+Fix integers $q,b\ge 2$. For any pairwise disjoint family of infinite
+subsets $A_i\subseteq\mathbb N$, the numbers
+
+$$
+x_i=\sum_{n\in A_i} b^{-q^n}
+$$
+
+are algebraically independent over $P$. There is no restriction on
+how fast the successive elements of $A_i$ grow. In particular the
+full series is a [Mahler value transcendental over $P$](Fredholm.lean).
+Its analytic realization $F(z)=\sum_{n\ge0}z^{q^n}$ satisfies
+$F(z)=z+F(z^q)$ in the open unit disk.
+
+More generally, adjoining to $M$ all subseries $\sum_{n\in A}a^{q^n}$
+at **all** algebraic $|a|<1$, for all $q\ge 2$ and all $A$, still gives
+a field linearly disjoint from $P$ over $E$. See [Subseries.lean](Subseries.lean).
+This last statement allows arbitrary dependencies among the generators.
+
+The proof has two parts.
+
+* For [approximation](SparseApproximation.lean), use the partial sum
+  before index $s(n)$ and the small parameter $t=a^{q^{s(n)}}$ with
+  $q^{s(n)}$ comparable to $n$. The partial sums have logarithmic
+  height $O(n)$ in a fixed number field. For each fixed $J$ the
+  ultrafilter fixes the next $J$ membership decisions, so the next
+  block is a fixed polynomial in $t$. The tail is $O(|t|^{q^J})$.
+  This puts all these values in the same approximation field as $M$.
+* For [independence over $E$](SparseIndependence.lean), expand a
+  nonzero integer polynomial in the truncated series. Pick a monomial
+  of maximal degree $d$ and widely separated indices $n_j$ from its
+  designated sets. The exponent $S=\sum_j q^{n_j}$ is
+  [isolated](Isolated.lean) among all sums of at most $d$ powers.
+  To see this, reduce modulo $q^{n_j+1}$ for every $j$. Every nearby
+  sum must have a summand in each of $d$ disjoint windows. This uses
+  all its summands and forces equality up to permutation. Disjointness
+  of the sets identifies the monomial. Each exponent has a
+  [bounded number of representations](CountPowers.lean) depending only
+  on the degree. Consequently one can choose the gap $R$ so large
+  that, after multiplication by $b^S$, earlier terms are multiples
+  of $b^R$, the central contribution is nonzero of magnitude below
+  $b^R$, and the remaining tail has magnitude below $1/2$. This works
+  uniformly for all sufficiently long truncations. Passing to the
+  limit and applying linear disjointness gives the result over $P$.
+
 ## Proof of linear disjointness
 
 1. Sample rational sequences of at most exponential height along a
