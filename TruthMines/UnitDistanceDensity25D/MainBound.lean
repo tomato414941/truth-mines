@@ -27,11 +27,11 @@ at grid resolution `1 / 65536`) to prove unconditionally:
 * `upperCubeDensity A ≤ 99 / 2000000000` for every Lebesgue-measurable unit-distance-avoiding set
   `A ⊆ ℝ²⁵`,
 * strict improvements over the 24D hyperplane-slicing bounds from James Davies's October 8, 2026
-  record `9339698 / 100000000000000 = 9.339698 × 10⁻⁸` (`arXiv:2610.12301`, Table 1) and
+  record `95102091 / 1000000000000000 = 9.5102091 × 10⁻⁸` (`arXiv:2610.12301`, Table 1) and
   `TruthMines.UnitDistanceDensity24D` (`23 / 250000000 = 9.2 × 10⁻⁸`), and
 * `20202021 ≤ measurableChromaticNumber` (`χ_m(ℝ²⁵) ≥ 20202021`, raising the measurable chromatic
-  number lower bound in dimension 25 by `+9495036` colors over Davies's 24D slicing bound
-  `≥ 10706985` and by `+9332455` colors over `χ_m(ℝ²⁴) ≥ 10869566`).
+  number lower bound in dimension 25 by `+9687005` colors over Davies's 24D slicing bound
+  `≥ 10515016` and by `+9332455` colors over `χ_m(ℝ²⁴) ≥ 10869566`).
 -/
 
 set_option autoImplicit false
@@ -110,9 +110,9 @@ theorem unitDistanceSupremeDensity_lt_one_div_20202020 :
     unitDistanceSupremeDensity < (1 : ℝ) / 20202020 :=
   lt_of_le_of_lt unitDistanceSupremeDensity_le_99_div_2000000000 (by norm_num)
 
-/-- **Strict Improvement over James Davies's October 8, 2026 24D Slicing Bound (`9.339698 × 10⁻⁸`)**. -/
+/-- **Strict Improvement over James Davies's October 8, 2026 24D Slicing Bound (`9.5102091 × 10⁻⁸`)**. -/
 theorem unitDistanceSupremeDensity_lt_davies_24d :
-    unitDistanceSupremeDensity < (9339698 : ℝ) / 100000000000000 :=
+    unitDistanceSupremeDensity < (95102091 : ℝ) / 1000000000000000 :=
   lt_of_le_of_lt unitDistanceSupremeDensity_le_99_div_2000000000 (by norm_num)
 
 /-- **Strict Improvement over the 24D Record `23 / 250000000 = 9.2 × 10⁻⁸`**. -/

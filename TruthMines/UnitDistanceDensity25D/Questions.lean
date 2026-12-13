@@ -6,9 +6,13 @@ import TruthMines.UnitDistanceDensity25D.MainBound
 
 Registers the settled unconditional upper bounds `m₁(ℝ²⁵) ≤ 99 / 2000000000`
 (`= 4.95 × 10⁻⁸ < 1 / 20202020`) and `upperCubeDensity A ≤ 99 / 2000000000` together with the
-measurable chromatic lower bound `20202021 ≤ measurableChromaticNumber` (`χ_m(ℝ²⁵) ≥ 20202021`),
-alongside open follow-up questions in `#frontier` (`m₁(ℝ²⁵) < 1 / 20202021` for `χ_m(ℝ²⁵) ≥ 20202022`,
-and `m₁(ℝ²⁵) ≤ 1 / 1000000000` toward the laminated lattice `Λ₂₅` sphere-packing lower bound
+measurable chromatic lower bound `20202021 ≤ measurableChromaticNumber` (`χ_m(ℝ²⁵) ≥ 20202021`,
+strictly improving the 24D hyperplane-slicing bounds of Davies, `arXiv:2610.12301`, Table 1,
+`9.5102091 × 10⁻⁸` / `χ_m ≥ 10,515,016`, by `+9,687,005` colors and
+`TruthMines.UnitDistanceDensity24D`, `23 / 250000000 = 9.2 × 10⁻⁸` / `χ_m ≥ 10,869,566`, by
+`+9,332,455` colors), alongside open follow-up questions in `#frontier`
+(`m₁(ℝ²⁵) < 1 / 20202021` for `χ_m(ℝ²⁵) ≥ 20202022`, and `m₁(ℝ²⁵) ≤ 1 / 1000000000` toward the
+laminated lattice `Λ₂₅` sphere-packing lower bound
 `2⁻²⁵ Δ₂₅(Λ₂₅) = √2 π¹² / (2¹³ · 7905853580625) ≈ 2.0182491 × 10⁻¹¹`).
 -/
 
