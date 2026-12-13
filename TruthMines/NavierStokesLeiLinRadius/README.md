@@ -7,30 +7,30 @@ $\mathcal{X}^1(\mathbb{T}^3)$ initial data of the 3D incompressible Navier–Sto
 $$\partial_t u - \mu \Delta u + \mathbb{P}[(u \cdot \nabla) u] = 0, \qquad \nabla \cdot u = 0$$
 
 in the critical Fourier-$L^1$ scale $\mathcal{X}^s$ introduced by Lei and Lin
-(*Comm. Pure Appl. Math.* 64 (2011), 1297–1304) on $\mathbb{R}^3$ and studied on
+(*Comm. Pure Appl. Math.* 64 (2011), 1297–1304) on $\mathbb{R}^3$, adapted to
 $\mathbb{T}^3 = (\mathbb{R} / 2\pi\mathbb{Z})^3$ by Ambrose, Lopes Filho, and Nussenzveig Lopes
-(`arXiv:2205.12383`), and on $\mathbb{R}^3$ by Dascaliuc, Pham, and Thomann (*Trans. Amer. Math.
-Soc.* 377 (2024), 2335–2365) and Zhang and Liu (`arXiv:2612.05338v1`).
+(`arXiv:2205.12383`), and sharpened on $\mathbb{R}^3$ by Dascaliuc, Pham, and Thomann (*Trans. Amer.
+Math. Soc.* 377 (2024), 2335–2365) and Zhang and Liu (`arXiv:2612.05338v1`).
 
 ## Literature Progression and Scope Comparison
 
 Under unit-normalized Fourier convolution $(\hat{u} * \hat{u})(\xi) = \int_{\mathbb{R}^3} \hat{u}(\eta) \otimes \hat{u}(\xi - \eta)\,d\eta$
 on $\mathbb{R}^3$ and Fourier series $u(x) = \sum_{k \in \mathbb{Z}^3} \hat{u}_k e^{i k \cdot x}$
 on $\mathbb{T}^3 = (\mathbb{R} / 2\pi\mathbb{Z})^3$ (note that conventions with a $(2\pi)^{-3}$
-prefactor in the continuous inverse Fourier transform scale the $\mathbb{R}^3$ norm threshold by
+prefactor in the continuous Fourier transform scale the $\mathbb{R}^3$ norm threshold by
 $(2\pi)^3$):
 
 | Reference | Domain & Initial-Data Space | Bilinear Constant $C$ | Unit-Normalized $\mathcal{X}^{-1}$ Threshold $R_\mu$ |
 |---|---|---|---|
 | Lei & Lin (2011) | $\mathbb{R}^3$, $u_0 \in \mathcal{X}^{-1}(\mathbb{R}^3)$ | $1$ | $\mu$ |
-| Ambrose et al. (`arXiv:2205.12383`) | $\mathbb{T}^3$, $u_0 \in \mathcal{X}^{-1}(\mathbb{T}^3)$ | $1$ | $\mu$ |
+| Ambrose, Lopes Filho & Nussenzveig Lopes (`arXiv:2205.12383`, Thm. 1) | $\mathbb{T}^3$, $u_0 \in \mathcal{X}^{-1}(\mathbb{T}^3)$ | Unspecified $C > 0$ (Bae space-time contraction) | Unspecified sufficiently small $\varepsilon_0 > 0$ (direct transfer of Lei–Lin $C = 1$ gives $\mu$) |
 | Dascaliuc, Pham & Thomann (2024) | $\mathbb{R}^3$, $u_0 \in \mathcal{X}^{-1}(\mathbb{R}^3)$ | $\frac{1}{2} = 0.5$ | $2\,\mu$ |
 | Zhang & Liu (`arXiv:2612.05338v1`, Dec 2026) | $\mathbb{R}^3$, $u_0 \in \mathcal{X}^{-1}(\mathbb{R}^3)$ | $\frac{2}{3\sqrt{3}} \approx 0.384900$ | $\frac{3\sqrt{3}}{2}\,\mu \approx 2.598076\,\mu$ |
-| **This package (`SolenoidalTensorDuality`, `GlobalMildRegularity`)** | Bilinear bound on **$\mathbb{R}^3$ & $\mathbb{T}^3$**; lower bound & PDE mild regularity on **$\mathbb{T}^3$, $u_0 \in \mathcal{X}^1(\mathbb{T}^3)$** | **$\frac{11}{32} = 0.34375$** ($C_{\mathrm{opt}}(\mathbb{T}^3) \ge \frac{3}{25} + \frac{18}{25\sqrt{13}} > 0.31969$) | **$\frac{32}{11}\,\mu \approx 2.909091\,\mu$** on $\mathbb{T}^3$ for $u_0 \in \mathcal{X}^1(\mathbb{T}^3)$ |
+| **This package (`SolenoidalTensorDuality`, `LacunaryTwoArcLowerBound`, `GlobalMildRegularity`)** | Bilinear upper bound on **$\mathbb{R}^3$ & $\mathbb{T}^3$**; lacunary lower bound & PDE mild regularity on **$\mathbb{T}^3$, $u_0 \in \mathcal{X}^1(\mathbb{T}^3)$** | **$\frac{11}{32} = 0.34375$** ($C_{\mathrm{opt}}(\mathbb{T}^3) \ge \frac{3}{25} + \frac{18}{25\sqrt{13}} > 0.31969$) | **$\frac{32}{11}\,\mu \approx 2.909091\,\mu$** on $\mathbb{T}^3$ for smoother data $u_0 \in \mathcal{X}^1(\mathbb{T}^3)$ |
 
 ## Main Results and Checked Scopes
 
-1. **Negative Resolution of Zhang & Liu's `2 / (3 √3)` Integrated Optimality Question via
+1. **Negative Answer to Zhang & Liu's `2 / (3 √3)` Integrated-Ratio Question via
    Solenoidal Tensor Duality** (`SolenoidalCertificateEngine.lean`, `SolenoidalCertificatePart1.lean`,
    `SolenoidalCertificatePart2.lean`, `SolenoidalCertificateSoundness.lean`,
    `SolenoidalTensorDuality.lean`):
@@ -58,31 +58,43 @@ $(2\pi)^3$):
      nonnegative Frobenius square $\sum_{i,j} (\dots)^2 \ge 0$ and establishes the improved
      `11 / 32` critical Lei–Lin bilinear inequality — including strong measurability and
      $\mathcal{X}^{-1}(\mathbb{R}^3)$ Bochner integrability of $\mathcal{N}_{\mathbb{R}^3}(\hat{u})$
-     as well as $\mathcal{X}^{-1}(\mathbb{T}^3)$ summability of $\mathcal{N}_{\mathbb{T}^3}(u)$ — on
-     both $\mathbb{R}^3$ (`r3_navierStokes_leiLin_bilinear_bound_11_32`) and $\mathbb{T}^3$
-     (`torus_tsum_navierStokes_leiLin_bilinear_bound_11_32`), answering Zhang & Liu's open
-     optimality question negatively (`eleven_div_32_lt_zhang_liu_constant`).
+     for measurable pointwise divergence-free, Hermitian reality-symmetric
+     $\hat{u} \in \mathcal{X}^{-1}(\mathbb{R}^3) \cap \mathcal{X}^1(\mathbb{R}^3)$
+     (`r3_navierStokes_leiLin_bilinear_bound_11_32`), as well as $\mathcal{X}^{-1}(\mathbb{T}^3)$
+     summability of $\mathcal{N}_{\mathbb{T}^3}(u)$ for mean-zero, divergence-free, Hermitian
+     reality-symmetric $u \in \mathcal{X}^1(\mathbb{T}^3)$
+     (`torus_tsum_navierStokes_leiLin_bilinear_bound_11_32`). This answers Zhang & Liu's open
+     integrated-ratio question negatively (`eleven_div_32_lt_zhang_liu_constant`), while leaving
+     the exact optimal integrated constants $C_{\mathrm{opt}}(\mathbb{R}^3) \le 11/32$ and
+     $C_{\mathrm{opt}}(\mathbb{T}^3) \le 11/32$ open.
 
 2. **Collision-Free Orthogonal Two-Arc Lacunary Lower Bound on $\mathbb{T}^3$**
    (`LacunaryTwoArcLowerBound.lean`, `two_arc_lacunary_lower_bound`):
-   - Constructs an explicit finite-support, mean-zero, divergence-free, Hermitian
+   - As an independent periodic ($\mathbb{T}^3$) lower-bound construction complementing the
+     $11/32 = 0.34375$ upper bound (note that Zhang & Liu's integrated-ratio question was posed on
+     $\mathbb{R}^3$), constructs an explicit finite-support, mean-zero, divergence-free, Hermitian
      reality-symmetric velocity family $u_{N, L}$ on $\mathbb{T}^3$ supported on two orthogonal
      base-4 lacunary lattice arcs $p_m = (3L, 4^m, 4^m)$ and $q_n = (4^{N+n}, 2L, 4^{N+n})$
      ($L = N \cdot 4^{2N}$) whose output modes $\pm p_m \pm q_n$, $p_{m'} - p_m$, and $q_{n'} - q_n$
      have zero additive collisions, proving
      $$C_{\mathrm{opt}}(\mathbb{T}^3) \ge \frac{3}{25} + \frac{18}{25\sqrt{13}} > \frac{31969}{100000}$$
-     and pinning the optimal periodic constant inside
-     $C_{\mathrm{opt}}(\mathbb{T}^3) \in \left[\frac{3}{25} + \frac{18}{25\sqrt{13}}, \frac{11}{32}\right] \subset (0.31969, 0.34375]$.
+     (`twoArcLacunaryConstant ≈ 0.31969207 < 1/3`) and bracketing the optimal periodic constant
+     inside $C_{\mathrm{opt}}(\mathbb{T}^3) \in \left[\frac{3}{25} + \frac{18}{25\sqrt{13}}, \frac{11}{32}\right] \subset (0.31969, 0.34375]$
+     with a remaining gap of approximately $0.02406$.
 
 3. **Global Mild Regularity and $\mathcal{X}^1(\mathbb{T}^3)$ Persistence Below
    $R_\mu = \frac{32}{11}\mu$ on $\mathbb{T}^3$ with Explicit Supercritical-to-Zhang–Liu Witness**
    (`GlobalMildRegularity.lean`):
-   - For every mean-zero, divergence-free, Hermitian reality-symmetric initial velocity field
-     $u_0 \in \mathcal{X}^1(\mathbb{T}^3)$ (`TorusSummableXOne u₀`) satisfying
+   - For every mean-zero, divergence-free, Hermitian reality-symmetric initial velocity field in
+     the smoother space $u_0 \in \mathcal{X}^1(\mathbb{T}^3)$ (`TorusSummableXOne u₀` — a smaller
+     initial-data class than the rough space $\mathcal{X}^{-1}$ treated by Lei–Lin, Ambrose et al.,
+     Dascaliuc–Pham–Thomann, and Zhang–Liu) satisfying the critical smallness bound
      $\|u_0\|_{\mathcal{X}^{-1}(\mathbb{T}^3)} < \frac{32}{11}\mu$, proves global-in-time mild
-     existence on $[0, \infty)$, uniqueness in $C([0, \infty); \mathcal{X}^0(\mathbb{T}^3))$
-     (`torus_navierStokes_mild_unique`), persistence $u \in C([0, \infty); \mathcal{X}^1(\mathbb{T}^3))$,
-     monotonic $\mathcal{X}^{-1}(\mathbb{T}^3)$ Lyapunov decay
+     existence on $[0, \infty)$, uniqueness among all mean-zero, divergence-free, Hermitian
+     reality-symmetric Duhamel mild solutions in $C([0, \infty); \mathcal{X}^0(\mathbb{T}^3))$
+     (`IsTorusNavierStokesMildSolution μ u₀ v`, `torus_navierStokes_mild_unique`), persistence
+     $u \in C([0, \infty); \mathcal{X}^1(\mathbb{T}^3))$, monotonic $\mathcal{X}^{-1}(\mathbb{T}^3)$
+     Lyapunov decay
      $\|u(t_2)\|_{\mathcal{X}^{-1}} + (\mu - \frac{11}{32}\|u_0\|_{\mathcal{X}^{-1}}) \int_{t_1}^{t_2} \|u(s)\|_{\mathcal{X}^1}\,ds \le \|u(t_1)\|_{\mathcal{X}^{-1}}$,
      global $L^1(0, \infty; \mathcal{X}^1(\mathbb{T}^3))$ viscous dissipation, and uniform global
      $\mathcal{X}^0(\mathbb{T}^3)$ bounds (`torus_navierStokes_global_mild_existence_32_11`).

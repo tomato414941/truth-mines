@@ -28,8 +28,10 @@ approaches
 
 `twoArcLacunaryConstant = 3 / 25 + 18 / (25 √13) ≈ 0.3196920706 > 31969 / 100000`,
 
-pinning the optimal periodic 3D Navier–Stokes critical Lei–Lin bilinear constant `C_opt(𝕋³)` on `𝕋³`
-inside `[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]`.
+providing an independent periodic (`𝕋³`) lower bound complementing the `11 / 32` upper bound
+(note that Zhang & Liu's integrated-ratio question was posed on `ℝ³`) and bracketing the optimal
+periodic 3D Navier–Stokes critical Lei–Lin bilinear constant `C_opt(𝕋³)` inside
+`[3 / 25 + 18 / (25 √13), 11 / 32] ⊂ (0.31969, 0.34375]` (leaving a gap of `≈ 0.02406`).
 -/
 
 @[expose] public section

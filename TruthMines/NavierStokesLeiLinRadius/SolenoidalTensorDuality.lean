@@ -29,9 +29,12 @@ bilinear estimate in the critical Lei–Lin space `𝒳⁻¹` for the physical 3
 Navier–Stokes convective nonlinearity `𝒩(u) = -ℙ div(u ⊗ u)` on both the periodic torus
 `𝕋³ = (ℝ / 2πℤ)³` and whole space `ℝ³`:
 
-1. **Refutation of `C_opt = 2 / (3 √3)`** (`eleven_div_32_lt_zhang_liu_constant`):
-   `11 / 32 = 0.34375 < 2 / (3 √3) ≈ 0.38490018`, negatively resolving the open optimality
-   question of Zhang & Liu (`arXiv:2612.05338v1`, §2 Remark & §3 Conclusion).
+1. **Negative Answer to the `2 / (3 √3)` Integrated-Ratio Question**
+   (`eleven_div_32_lt_zhang_liu_constant`):
+   `11 / 32 = 0.34375 < 2 / (3 √3) ≈ 0.38490018`, answering negatively Zhang & Liu's open question
+   (`arXiv:2612.05338v1`, §2 Remark & §3 Conclusion) of whether the integrated bilinear ratio can
+   approach `C_* = 2 / (3 √3)` (while leaving the exact optimal integrated constant
+   `C_opt ≤ 11 / 32` open).
 2. **Pointwise 3D Solenoidal Tensor Duality** (`pointwise_solenoidal_duality_bound_11_32`):
    For all nonzero wavevectors `p, q ∈ ℝ³ \ {0}` and all divergence-free complex Fourier
    amplitudes `a, b ∈ ℂ³` (`p · a = 0`, `q · b = 0`),
@@ -2438,11 +2441,16 @@ theorem torus_finset_navierStokes_leiLin_bilinear_bound_11_32
 /-- Three-dimensional continuous-frequency Fourier velocity field `û : ℝ³ → ℂ³` on `ℝ³`. -/
 abbrev R3FourierVelocity : Type := Vec3R → Vec3C
 
-/-- Exact Fourier incompressibility `ξ · û(ξ) = 0` for all `ξ ∈ ℝ³`. -/
+/-- Pointwise Fourier incompressibility `ξ · û(ξ) = 0` for all `ξ ∈ ℝ³` (stated for a pointwise
+representative `û : ℝ³ → ℂ³`; any a.e.-solenoidal equivalence class admits a pointwise solenoidal
+representative agreeing a.e. with identical `𝒳^{±1}(ℝ³)` norms and convolution integral). -/
 def IsR3DivergenceFree (u : R3FourierVelocity) : Prop :=
   ∀ ξ : Vec3R, realComplexDot ξ (u ξ) = 0
 
-/-- Hermitian reality symmetry `û(-ξ) = conj(û(ξ))` for all `ξ ∈ ℝ³`. -/
+/-- Pointwise Hermitian reality symmetry `û(-ξ) = conj(û(ξ))` for all `ξ ∈ ℝ³` (stated for a
+pointwise representative `û : ℝ³ → ℂ³`; any a.e.-Hermitian, a.e.-solenoidal equivalence class admits
+the canonical pointwise solenoidal Hermitian representative
+`ξ ↦ (1/2) ℙ_ξ (û(ξ) + conj(û(-ξ)))` for `ξ ≠ 0` and `0` at `ξ = 0`). -/
 def IsR3RealitySymmetric (u : R3FourierVelocity) : Prop :=
   ∀ ξ : Vec3R, u (-ξ) = conjVec (u ξ)
 

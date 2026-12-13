@@ -31,14 +31,18 @@ critical Lei–Lin smallness condition
 
 `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ ≈ 2.9090909 μ`.
 
-On `𝕋³`, Ambrose, Lopes Filho, and Nussenzveig Lopes (`arXiv:2205.12383`) established the
-baseline radius `R_μ = μ`; on `ℝ³` (for general `u₀ ∈ 𝒳⁻¹(ℝ³)`, up to the `(2π)^{-3}` continuous
+On `𝕋³`, Ambrose, Lopes Filho, and Nussenzveig Lopes (`arXiv:2205.12383`, Theorem 1) proved
+global mild well-posedness for rough data `u₀ ∈ 𝒳⁻¹(𝕋³)` below an unspecified sufficiently small
+threshold `ε₀ > 0`; on `ℝ³` (for general rough data `u₀ ∈ 𝒳⁻¹(ℝ³)`, up to the `(2π)^{-3}` continuous
 Fourier normalization factor), Lei & Lin (2011), Dascaliuc–Pham–Thomann (2024), and Zhang & Liu
-(`arXiv:2612.05338v1`, Theorem 1) obtained `μ`, `2 μ`, and `(3 √3 / 2) μ ≈ 2.5980762 μ`. Using the
-`11 / 32` solenoidal tensor-duality bilinear bound on `𝕋³`, this module raises the `𝒳⁻¹(𝕋³)`
-global regularity threshold for `𝒳¹(𝕋³)` data to `(32 / 11) μ` and exhibits an explicit
-divergence-free 3D initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` with nonvanishing convective nonlinearity
-`𝒩_{𝕋³}(u₀) ≠ 0` inside `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`.
+(`arXiv:2612.05338v1`, Theorem 1) obtained explicit thresholds corresponding in unit-normalized
+conventions to `μ`, `2 μ`, and `(3 √3 / 2) μ ≈ 2.5980762 μ`. Using the `11 / 32` solenoidal
+tensor-duality bilinear bound on `𝕋³`, this module establishes the explicit `𝒳⁻¹(𝕋³)` global
+regularity threshold `(32 / 11) μ` for the smoother periodic initial-data class `u₀ ∈ 𝒳¹(𝕋³)`
+(`TorusSummableXOne u₀`), with uniqueness among all mean-zero, divergence-free, Hermitian
+reality-symmetric Duhamel mild solutions in `C([0, ∞); 𝒳⁰(𝕋³))` (`IsTorusNavierStokesMildSolution`),
+and exhibits an explicit divergence-free 3D initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` with nonvanishing
+convective nonlinearity `𝒩_{𝕋³}(u₀) ≠ 0` inside `(3 √3 / 2) μ < ‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`.
 -/
 
 @[expose] public section
@@ -4078,9 +4082,10 @@ private theorem glue_mild_solutions_xOne {μ T₁ δ : ℝ} (_hμ : 0 < μ) (hT�
 /-- **Global Mild Regularity and `𝒳¹(𝕋³)` Persistence Below `R_μ = (32 / 11) μ` on `𝕋³`**:
 For every viscosity `μ > 0` and every mean-zero, divergence-free, Hermitian reality-symmetric
 initial velocity field `u₀ ∈ 𝒳¹(𝕋³)` (`TorusSummableXOne u₀`) satisfying the critical Lei–Lin
-smallness condition `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`, there exists a unique global-in-time
-infinite-dimensional mild Navier–Stokes solution `u ∈ C([0, ∞); 𝒳⁰(𝕋³))`, and `u` additionally
-satisfies:
+smallness condition `‖u₀‖_{𝒳⁻¹(𝕋³)} < (32 / 11) μ`, there exists a global-in-time
+infinite-dimensional mild Navier–Stokes solution `u` unique among all mean-zero, divergence-free,
+Hermitian reality-symmetric Duhamel mild solutions in `C([0, ∞); 𝒳⁰(𝕋³))`
+(`IsTorusNavierStokesMildSolution μ u₀ v`), and `u` additionally satisfies:
 1. global persistence of `𝒳¹(𝕋³)` regularity and continuity `u ∈ C([0, ∞); 𝒳¹(𝕋³))`;
 2. monotonic `𝒳⁻¹(𝕋³)` Lyapunov decay and strict viscous dissipation
    `‖u(t₂)‖_{𝒳⁻¹} + (μ - (11 / 32) ‖u₀‖_{𝒳⁻¹}) ∫_{t₁}^{t₂} ‖u(s)‖_{𝒳¹} ds ≤ ‖u(t₁)‖_{𝒳⁻¹}`
