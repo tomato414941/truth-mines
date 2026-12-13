@@ -89,3 +89,49 @@ nontrivial count.
 The two fixed fields have degrees $[M:\mathbf Q]/(2(q-1))$ and
 $[M:\mathbf Q]/(q(q-1))$ for $D$ and $B$ respectively. Taking the
 difference of their main terms gives the stated lower bound.
+
+## Multiple zeros in non-Galois extensions
+
+Now take $G=\mathrm{PSL}_2(\mathbf F_q)$ acting faithfully on $M$, with
+$q\equiv7\pmod8$. Use the projective images of $B,T,D$ above, let $U$
+be the translation subgroup, and put $L=M^D$. Then
+[OddDensity.lean](OddDensity.lean) gives
+
+$$
+\liminf_{X\to\infty}\frac{N_{L,\ge 2}(X)}{N_L(X)}
+\ \ge\ \frac{q-1}{2q}.
+$$
+
+In this action $D$ stabilizes an unordered pair on the projective line.
+For $q\ge23$ it is maximal, so $L/M^G$ has no intermediate fields
+apart from its endpoints. This is the primitive setting singled out
+in the discussion of Conjecture 6.1 of Hu et al. For the classical
+maximality statement see [Giudici, Theorem 2.2](https://arxiv.org/abs/math/0703685).
+The density estimate itself includes $q=7$ and does not use maximality.
+
+Write $t=(q-1)/2$ and let $V$ be a Klein four subgroup.
+[OddCharacters.lean](OddCharacters.lean) proves
+
+$$
+2P_1+2tP_B=2P_U+2tP_T,\qquad
+6P_D+P_1=3P_T+4P_V.
+$$
+
+For the first identity one cancels the upper triangular matrices with
+distinct eigenvalues. For the second, the three involutions in $V$ are
+conjugate to each element of $D\setminus T$ by [the trace-zero
+calculation](TraceZero.lean). [FixedAction.lean](FixedAction.lean)
+transports these identities to the zeta orders of the given fixed fields.
+
+Eliminating $m_1$ gives
+
+$$
+3(2m_D-m_U-m_B)=4(m_V-m_U)+(3-t)(m_T-m_B).
+$$
+
+Since $t\equiv3\pmod4$, this forces $4\mid 2m_D-m_U-m_B$.
+At a simple zero of $\zeta_L$ in the open strip we therefore have
+$m_U+m_B\ge2$. The total contribution from such zeros is at most
+$(N_{M^U}(X)+N_{M^B}(X))/2$. The ratio of this upper bound to $N_L(X)$
+tends to $(q+1)/(2q)$ by the field degrees. This proves the claimed
+lower bound on the complementary count.

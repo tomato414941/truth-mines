@@ -72,7 +72,7 @@ theorem excess (ρ : SL(2, F) →* Gal(M/ℚ)) (hρ : Function.Injective ρ) :
   let := classFieldTheory
   let := Thesis.assemblyStepLTheory.{0}
   let := Artin.Euler.theory
-  obtain ⟨K, L, iK, iL, π, e, hπ, hk, ⟨a⟩⟩ := field_quotient ρ hρ
+  obtain ⟨K, L, iK, iL, π, e, hπ, hk, a, _⟩ := field_quotient ρ hρ
   obtain ⟨B, D, iB, iD, hb, hd, he⟩ := comparison e π hπ hk
   have hs : Module.finrank ℚ L = Module.finrank ℚ M := a.toRatAlgEquiv.toLinearEquiv.finrank_eq
   refine ⟨B, D, iB, iD, hb.trans hs, hd.trans hs, fun x => ?_⟩

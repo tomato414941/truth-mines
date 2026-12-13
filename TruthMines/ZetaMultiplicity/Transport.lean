@@ -38,7 +38,8 @@ theorem zetaOrder_congr (e : L ≃+* M) : zetaOrder L = zetaOrder M := by
 theorem field_quotient {G : Type} [Group G] (ρ : G →* Gal(M/ℚ)) (hρ : Function.Injective ρ) :
     ∃ (K L : IntermediateField ℚ ℂ) (_ : NumberField K) (_ : NumberField L)
       (π : GK K →* G), K ≤ L ∧ Function.Surjective π ∧ π.ker = GKrel K L ∧
-        Nonempty (L ≃+* M) := by
+        ∃ a : L ≃+* M, ∀ (g : GK K) (x : L),
+          (g : GQ) (inclAlg L x) = inclAlg L x ↔ ρ (π g) (a x) = a x := by
   let F := IntermediateField.fixedField ρ.range
   let a : G ≃* Gal(M/F) := (MonoidHom.ofInjective hρ).trans
     (IntermediateField.subgroupEquivAlgEquiv ρ.range)
@@ -51,9 +52,16 @@ theorem field_quotient {G : Type} [Group G] (ρ : G →* Gal(M/ℚ)) (hρ : Func
   let := incAlg e
   have : (GKrel K L).Normal := (normal_GKrel_iff e).mpr hg
   let c := b.gal.trans a.symm
-  exact ⟨K, L, iK, iL, c.toMonoidHom.comp (restrictRel e), e,
+  refine ⟨K, L, iK, iL, c.toMonoidHom.comp (restrictRel e), e,
     c.surjective.comp (restrictRel_surjective e),
     (MonoidHom.ker_comp_of_injective _ _ c.injective).trans (ker_restrictRel e),
-    ⟨b.top⟩⟩
+    b.top, fun g x => ?_⟩
+  have he (u : Gal(M/F)) : ρ (a.symm u) (b.top x) = u (b.top x) := by
+    change a (a.symm u) (b.top x) = _
+    rw [MulEquiv.apply_symm_apply]
+  change (g : GQ) (inclAlg L x) = inclAlg L x ↔
+    ρ (a.symm (b.gal (restrictRel e g))) (b.top x) = b.top x
+  rw [he, Square.gal_apply_top, b.top.injective.eq_iff, ← inclAlg_restrictRel e,
+    (inclAlg L).injective.eq_iff]
 
 end TruthMines.ZetaMultiplicity

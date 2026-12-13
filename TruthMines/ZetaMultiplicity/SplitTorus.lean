@@ -5,7 +5,7 @@ public import Mathlib.Algebra.GroupWithZero.Units.Fintype
 public import Mathlib.Algebra.CharP.Two
 
 /-!
-# A permutation character relation in even characteristic
+# The split torus, its normalizer and a class sum in even characteristic
 
 Write B for the upper triangular subgroup, T for the diagonal subgroup and D
 for T together with its other Weyl coset in SL₂. We compare class sums by
@@ -66,24 +66,22 @@ def torus : Subgroup SL(2, F) where
     rintro _ ⟨a, rfl⟩
     exact ⟨a⁻¹, by rw [upper_inv, neg_zero]⟩
 
-variable [CharP F 2]
-
 def anti (a : Fˣ) : SL(2, F) :=
-  ⟨!![0, (a : F); (↑a⁻¹ : F), 0], by simp [CharTwo.neg_eq]⟩
+  ⟨!![0, (a : F); -(↑a⁻¹ : F), 0], by simp⟩
 
-private lemma anti_mul (a c : Fˣ) : anti a * anti c = upper (a*c⁻¹) 0 := by
+private lemma anti_mul (a c : Fˣ) : anti a * anti c = upper (-(a*c⁻¹)) 0 := by
   apply Subtype.ext
-  change (!![0, (a : F); (↑a⁻¹ : F), 0] * !![0, (c : F); (↑c⁻¹ : F), 0]) = _
+  change (!![0, (a : F); -(↑a⁻¹ : F), 0] * !![0, (c : F); -(↑c⁻¹ : F), 0]) = _
   simp [upper, mul_comm]
 
 private lemma upper_anti (a c : Fˣ) : upper a 0 * anti c = anti (a*c) := by
   apply Subtype.ext
-  change (!![(a : F), 0; 0, (↑a⁻¹ : F)] * !![0, (c : F); (↑c⁻¹ : F), 0]) = _
+  change (!![(a : F), 0; 0, (↑a⁻¹ : F)] * !![0, (c : F); -(↑c⁻¹ : F), 0]) = _
   simp [anti, mul_comm]
 
 private lemma anti_upper (a c : Fˣ) : anti a * upper c 0 = anti (a*c⁻¹) := by
   apply Subtype.ext
-  change (!![0, (a : F); (↑a⁻¹ : F), 0] * !![(c : F), 0; 0, (↑c⁻¹ : F)]) = _
+  change (!![0, (a : F); -(↑a⁻¹ : F), 0] * !![(c : F), 0; 0, (↑c⁻¹ : F)]) = _
   simp [anti, mul_comm]
 
 variable (F) in
@@ -99,9 +97,9 @@ def dihedral : Subgroup SL(2, F) where
   inv_mem' := by
     rintro _ (⟨a, rfl⟩ | ⟨a, rfl⟩)
     · exact .inl ⟨a⁻¹, by rw [upper_inv, neg_zero]⟩
-    · exact .inr ⟨a, (inv_eq_of_mul_eq_one_right (by rw [anti_mul, mul_inv_cancel, upper_one])).symm⟩
+    · exact .inr ⟨-a, (inv_eq_of_mul_eq_one_right (by simp [anti_mul, upper_one])).symm⟩
 
-theorem torus_le_dihedral (F : Type*) [Field F] [CharP F 2] : torus F ≤ dihedral F :=
+theorem torus_le_dihedral (F : Type*) [Field F] : torus F ≤ dihedral F :=
   fun _ h => .inl h
 
 private def borelEquiv : Fˣ × F ≃ borel F :=
@@ -136,22 +134,25 @@ private def dihedralEquiv : Fˣ ⊕ Fˣ ≃ dihedral F :=
       · exact ⟨.inl a, rfl⟩
       · exact ⟨.inr a, rfl⟩)
 
+variable [CharP F 2]
+
 private lemma conj_anti (a : Fˣ) : IsConj (upper (1 : Fˣ) (a : F)) (anti a) := by
   let g : SL(2, F) := ⟨!![1, 0; (↑a⁻¹ : F), 1], by simp⟩
   refine ⟨toUnits g, ?_⟩
   change g * upper (1 : Fˣ) (a : F) = anti a * g
   apply Subtype.ext
   change (g.val * (upper 1 (a : F)).val) = (anti a).val * g.val
-  simp [g, upper, anti, CharTwo.add_self_eq_zero]
+  simp [g, upper, anti, CharTwo.neg_eq, CharTwo.add_self_eq_zero]
 
-private lemma conj_upper (a : Fˣ) (ha : a ≠ 1) (b : F) : IsConj (upper a b) (upper a 0) := by
+omit [CharP F 2] in
+private lemma conj_upper (a : Fˣ) (ha : a ≠ 1) (hn : a ≠ -1) (b : F) : IsConj (upper a b) (upper a 0) := by
   have hn : (a : F) - ↑a⁻¹ ≠ 0 := by
     intro h
     have hs : (a : F)^2 = (1 : F)^2 := by
       rw [one_pow, sq, ← Units.mul_inv a, ← sub_eq_zero.mp h]
     rcases eq_or_eq_neg_of_sq_eq_sq _ _ hs with e | e
     · exact ha (Units.ext e)
-    · exact ha (Units.ext (e.trans (CharTwo.neg_eq _)))
+    · exact hn (Units.ext e)
   let x := b / ((a : F) - ↑a⁻¹)
   refine ⟨toUnits (upper 1 x), ?_⟩
   change upper 1 x * upper a b = upper a 0 * upper 1 x
@@ -173,7 +174,7 @@ theorem card_torus (F : Type*) [Field F] [Fintype F] :
     Nat.card (torus F) = Fintype.card Fˣ := by
   rw [← Nat.card_congr torusEquiv, Nat.card_eq_fintype_card]
 
-theorem card_dihedral (F : Type*) [Field F] [CharP F 2] [Fintype F] :
+theorem card_dihedral (F : Type*) [Field F] [Fintype F] :
     Nat.card (dihedral F) = 2 * Fintype.card Fˣ := by
   rw [← Nat.card_congr dihedralEquiv, Nat.card_eq_fintype_card, Fintype.card_sum, two_mul]
 
@@ -203,7 +204,7 @@ private lemma discrepancy :
     push_cast
     ring
   · intro a _ ha
-    simp [fun b => hf (conj_upper a ha b)]
+    simp [fun b => hf (conj_upper a ha (by rw [show -(1 : Fˣ) = 1 from Units.ext (CharTwo.neg_eq _)]; exact ha) b)]
 
 include hf in
 /-- The integrally scaled class sum identity underlying the zeta relation. -/
