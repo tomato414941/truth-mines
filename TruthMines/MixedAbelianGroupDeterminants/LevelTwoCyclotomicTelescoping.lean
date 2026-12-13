@@ -17,10 +17,12 @@ level-2 mixed abelian `p`-group determinant bounds for `p = 3` (`ℤ_{3^t} × �
    (`groupDet_mixedLevelPullbackVec_eq`).
 2. **Universal Two-Level Fourier Telescoping Formula on `ℤ_{p^2} × ℤ_p`**:
    Defines `twoLevelNumerator p U Q₁ Q₂ : ZMod (p ^ 2) × ZMod p → ℤ` coupling a vertical profile
-   `U : ZMod p → ℤ`, `p` level-1 line profiles `Q₁ : ZMod p → CycGroupRing p` (`∑ Q₁ b = 0`), and
-   `p` level-2 line profiles `Q₂ : ZMod p → CycGroupRing (p ^ 2)` via telescoping subtraction of
-   their `ℤ_p`-projections `projLevel2RingHom p (Q₂ b)`, and proves `fourier_twoLevelNumerator`
-   giving the exact 2D character evaluation across all four character strata of `ℤ_{p^2} × ℤ_p`.
+   `U : ZMod p → ℤ`, `p` level-1 line profiles `Q₁ : ZMod p → CycGroupRing p` each having
+   augmentation sum zero (`∀ b : ZMod p, ∑ z : ZMod p, (Q₁ b).fn z = 0`, i.e., coefficient sum zero
+   in `ℤ[ℤ_p]` for each `b` individually), and `p` level-2 line profiles
+   `Q₂ : ZMod p → CycGroupRing (p ^ 2)` via telescoping subtraction of their `ℤ_p`-projections
+   `projLevel2RingHom p (Q₂ b)`, and proves `fourier_twoLevelNumerator` giving the exact 2D
+   character evaluation across all four character strata of `ℤ_{p^2} × ℤ_p`.
 3. **Functorial Group-Ring Homomorphisms on `CycGroupRing N`**:
    Constructs `CycGroupRing.evalRingHom` (`ℤ[ℤ_N] →+* R` at any `N`-th root of unity) and
    `CycGroupRing.mapAddMonoidHom` (`ℤ[ℤ_N] →+* ℤ[ℤ_M]` along any `φ : ZMod N →+ ZMod M`),

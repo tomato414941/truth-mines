@@ -2,9 +2,9 @@
 
 Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms
 `[propext, Classical.choice, Quot.sound]` only) improving the full-tail upper bounds on integer
-group determinant sets $S(G)$ of mixed abelian $p$-groups $\mathbb{Z}_{p^t} \times \mathbb{Z}_p$,
-$\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s}$ ($2 \le s \le t$), and
-$\mathbb{Z}_{p^t} \times \mathbb{Z}_p^{n - 1}$ ($p \ge 3$) from:
+group determinant sets $S(G)$ of mixed abelian $p$-groups $\mathbb{Z}_{p^t} \times \mathbb{Z}_p$
+($p \ge 3$), $\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s}$ ($p \ge 5,\ 2 \le s \le t$), and
+$\mathbb{Z}_{p^t} \times \mathbb{Z}_p^{n - 1}$ ($p \ge 5$) from:
 
 - **Michael J. Mossinghoff and Christopher Pinner**, *The integer group determinants for
   $\mathbb{Z}_p^n$*, `arXiv:2609.21224v1` (September 18, 2026), `https://arxiv.org/abs/2609.21224`
@@ -23,16 +23,12 @@ $p^e \mathbb{Z} \subseteq S_0(G)$.
 | :--- | :--- | :--- | :--- |
 | $\mathbb{Z}_{3^t} \times \mathbb{Z}_3$ ($t \ge 3$) | $3^{6 t + 2}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{3^t} \times \mathbb{Z}_3)$ (**Thm 3.2(i)**, $p = 3, t \ge 3$) | $3^{6 t - 1}\mathbb{Z} \subseteq S(\mathbb{Z}_{3^t} \times \mathbb{Z}_3)$ (`zmod_pow_prod_zmod_full_tail_three`; `zmod27_prod_zmod3_full_tail` at $t = 3$) | $3$ ($17 < 20$ on $\mathbb{Z}_{27} \times \mathbb{Z}_3$, $23 < 26$ on $\mathbb{Z}_{81} \times \mathbb{Z}_3$; settles `ZMod27ProdZ3FullTailImprovementQuestion`) |
 | $\mathbb{Z}_{25} \times \mathbb{Z}_5$ ($p = 5, t = 2$) | $5^{22}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{25} \times \mathbb{Z}_5)$ (**Thm 3.2(i)**; level-1 bound $5^{19}\mathbb{Z}$) | $5^{16}\mathbb{Z} \subseteq S(\mathbb{Z}_{25} \times \mathbb{Z}_5)$ (`zmod25_prod_zmod5_full_tail_sixteen`) | $6$ over Thm 3.2(i) and $3$ over level-1 ($16 < 19 < 22$; settles `ZMod25ProdZ5FullTailImprovementQuestion`) |
-| $\mathbb{Z}_{5^t} \times \mathbb{Z}_5$ ($t \ge 2$) | $5^{10 t + 2}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{5^t} \times \mathbb{Z}_5)$ (**Thm 3.2(i)**, $p = 5$) | $5^{10 t - 1}\mathbb{Z} \subseteq S(\mathbb{Z}_{5^t} \times \mathbb{Z}_5)$ (`zmod_pow_prod_zmod_full_tail_five`) | $3$ for all $t \ge 3$ ($29 < 32$ at $t = 3$; superseded at $t = 2$ by $5^{16}\mathbb{Z}$) |
+| $\mathbb{Z}_{5^t} \times \mathbb{Z}_5$ ($t \ge 2$) | $5^{10 t + 2}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{5^t} \times \mathbb{Z}_5)$ (**Thm 3.2(i)**, $p = 5$) | $5^{10 t - 1}\mathbb{Z} \subseteq S(\mathbb{Z}_{5^t} \times \mathbb{Z}_5)$ (`zmod_pow_prod_zmod_full_tail_five`) | $3$ for all $t \ge 3$ ($29 < 32$ at $t = 3$; sharpened at $t = 2$ to $5^{16}\mathbb{Z}$ above) |
 | $\mathbb{Z}_{p^t} \times \mathbb{Z}_p$ (all primes $p \ge 7$, $t \ge 2$) | $p^{2 t p + 2}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{p^t} \times \mathbb{Z}_p)$ (**Thm 3.2(i)**) | $p^{2 t p - p + 5}\mathbb{Z} \subseteq S(\mathbb{Z}_{p^t} \times \mathbb{Z}_p)$ (`zmod_pow_prod_zmod_full_tail_ge_7`) | $p - 3 \ge 4$, regular & irregular ($26 < 30$ at $p = 7$, $38 < 46$ at $p = 11$, $116 < 150$ at irregular $p = 37$) |
-| $\mathbb{Z}_{3^t} \times \mathbb{Z}_9$ ($t \ge 3$, $s = 2 < t$) | $3^{18 t + 4}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{3^t} \times \mathbb{Z}_9)$ (**Thm 3.3 / Eq. (14)**, $p = 3, s = 2$) | $3^{18 t + 2}\mathbb{Z} \subseteq S(\mathbb{Z}_{3^t} \times \mathbb{Z}_9)$ (`zmod_pow_prod_zmod9_full_tail_three`) | $2$ ($56 < 58$ on $\mathbb{Z}_{27} \times \mathbb{Z}_9$, $74 < 76$ on $\mathbb{Z}_{81} \times \mathbb{Z}_9$) |
-| $\mathbb{Z}_{25} \times \mathbb{Z}_{25}$ ($p = 5, t = s = 2$) | $5^{104}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{25} \times \mathbb{Z}_{25})$ (**Thm 3.3 / Eq. (14)**; level-1 transfer $5^{102}\mathbb{Z}$) | $5^{82}\mathbb{Z} \subseteq S(\mathbb{Z}_{25} \times \mathbb{Z}_{25})$ (`zmod25_sq_full_tail_eighty_two`) | $22$ over Eq. (14) and $20$ over level-1 ($82 < 102 < 104$, $18$ below Eq. (14)'s isolated $5^{100}$) |
-| $\mathbb{Z}_{5^t} \times \mathbb{Z}_{25}$ ($t \ge 2$, $s = 2 \le t$) | $5^{50 t + 4}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{5^t} \times \mathbb{Z}_{25})$ (**Thm 3.3 / Eq. (14)**, $p = 5, s = 2$) | $5^{50 t + 2}\mathbb{Z} \subseteq S(\mathbb{Z}_{5^t} \times \mathbb{Z}_{25})$ (`zmod_pow_prod_zmod25_full_tail_five`) | $2$ for all $t \ge 3$ ($152 < 154$ at $t = 3$; superseded at $t = 2$ by $5^{82}\mathbb{Z}$) |
 | $\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s}$ (all primes $p \ge 7$, $2 \le s \le t$) | $p^{2 t p^s + 2 s}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s})$ (**Thm 3.3 / Eq. (14)**) | $p^{p^{s - 1}(2 t p - p + 5) + 2(p^{s - 1} - 1)/(p - 1)}\mathbb{Z} \subseteq S(\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s})$ (`zmod_pow_prod_zmod_pow_full_tail_ge_7`) | $> p^{s - 1} + 2 s$ (below the single-point exponent $2 t p^s$: $184 < 200$ on $\mathbb{Z}_{49}^2$, $420 < 488$ on $\mathbb{Z}_{121}^2$) |
-| $\mathbb{Z}_{3^t} \times \mathbb{Z}_3^{n - 1}$ ($t \ge 3, n \ge 3$) | $3^{6 t \cdot 3^{n - 2} + e(\mathbb{Z}_3^{n - 1})}\mathbb{Z}$ (**Eq. (22)**; $e(\mathbb{Z}_3^2) = 6$ at $n = 3$, $e(\mathbb{Z}_3^3) = 20$ at $n = 4$, $e(\mathbb{Z}_3^{n - 1}) \ge 2 \cdot 3^{n - 2}$ by Thm 2.2) | $3^{(6 t + 1) \cdot 3^{n - 2} - 1}\mathbb{Z} \subseteq S(\mathbb{Z}_{3^t} \times \mathbb{Z}_3^{n - 1})$ (`zmod_pow_prod_elemAbelian_full_tail_three`) | $4$ at $n = 3$ ($56 < 60$ on $\mathbb{Z}_{27} \times \mathbb{Z}_3^2$), $12$ at $n = 4$ ($170 < 182$ on $\mathbb{Z}_{27} \times \mathbb{Z}_3^3$), $\ge 3^{n - 2} + 1$ for all $n \ge 3$ |
-| $\mathbb{Z}_{25} \times \mathbb{Z}_5^{n - 1}$ ($n \ge 3$) | $5^{20 \cdot 5^{n - 2} + e(\mathbb{Z}_5^{n - 1})}\mathbb{Z}$ (**Eq. (22)** at $t = 2$; level-1 transfer $20 \cdot 5^{n - 2} + 2(5^{n - 2} - 1)/4$) | $5^{16 \cdot 5^{n - 2} + 2(5^{n - 2} - 1)/4}\mathbb{Z} \subseteq S(\mathbb{Z}_{25} \times \mathbb{Z}_5^{n - 1})$ (`zmod25_prod_elemAbelian_full_tail_sixteen`) | $4 \cdot 5^{n - 2} \ge 20$ over level-1 and $\ge 26$ over Eq. (22) ($82 < 102 < 108$ at $n = 3$, $412 < 512 < 538$ at $n = 4$) |
-| $\mathbb{Z}_{5^t} \times \mathbb{Z}_5^{n - 1}$ ($t \ge 2, n \ge 3$) | $5^{10 t \cdot 5^{n - 2} + e(\mathbb{Z}_5^{n - 1})}\mathbb{Z}$ (**Eq. (22)**; $e(\mathbb{Z}_5^2) = 8$ at $n = 3$ by Thm 2.1(i), $e(\mathbb{Z}_5^{n - 1}) \ge 5^{n - 2} + 2 \cdot 5^{n - 3} + 3$ for $n \ge 4$ by Thm 2.1(ii)) | $5^{10 t \cdot 5^{n - 2} + 2(5^{n - 2} - 1)/4}\mathbb{Z} \subseteq S(\mathbb{Z}_{5^t} \times \mathbb{Z}_5^{n - 1})$ (`zmod_pow_prod_elemAbelian_full_tail_five`) | $6$ at $n = 3$ and $\ge 26$ for $n \ge 4$ across $t \ge 3$ (superseded at $t = 2$ by `zmod25_prod_elemAbelian_full_tail_sixteen`) |
+| $\mathbb{Z}_{5^t} \times \mathbb{Z}_{25}$ ($t \ge 2$, $s = 2 \le t$) | $5^{50 t + 4}\mathbb{Z} \subseteq S_0(\mathbb{Z}_{5^t} \times \mathbb{Z}_{25})$ (**Thm 3.3 / Eq. (14)**, $p = 5, s = 2$) | $5^{50 t + 2}\mathbb{Z} \subseteq S(\mathbb{Z}_{5^t} \times \mathbb{Z}_{25})$ (`zmod_pow_prod_zmod25_full_tail_five`) | $2$ ($102 < 104$ on $\mathbb{Z}_{25}^2$, $152 < 154$ at $t = 3$) |
 | $\mathbb{Z}_{p^t} \times \mathbb{Z}_p^{n - 1}$ ($p \ge 7, t \ge 2, n \ge 3$) | $p^{2 t p^{n - 1} + e_{\mathrm{sub}}}\mathbb{Z}$ (**Eq. (22)**, including with `VandiverBernoulliGroupDeterminants` bounds on $e_{\mathrm{sub}}$) | $p^{p^{n - 2}(2 t p - p + 5) + 2(p^{n - 2} - 1)/(p - 1)}\mathbb{Z} \subseteq S(\mathbb{Z}_{p^t} \times \mathbb{Z}_p^{n - 1})$ (`zmod_pow_prod_elemAbelian_full_tail_ge_7`) | $> p^{n - 2} + e_{\mathrm{sub}}$ for every $e_{\mathrm{sub}} \ge 0$ |
+| $\mathbb{Z}_{5^t} \times \mathbb{Z}_5^{n - 1}$ ($t \ge 2, n \ge 3$) | $5^{10 t \cdot 5^{n - 2} + e(\mathbb{Z}_5^{n - 1})}\mathbb{Z}$ (**Eq. (22)**; $e(\mathbb{Z}_5^2) = 8$ at $n = 3$ by Thm 2.1(i), $e(\mathbb{Z}_5^{n - 1}) \ge 5^{n - 2} + 2 \cdot 5^{n - 3} + 3$ for $n \ge 4$ by Thm 2.1(ii)) | $5^{10 t \cdot 5^{n - 2} + 2(5^{n - 2} - 1)/4}\mathbb{Z} \subseteq S(\mathbb{Z}_{5^t} \times \mathbb{Z}_5^{n - 1})$ (`zmod_pow_prod_elemAbelian_full_tail_five`) | $6$ at $n = 3$; $(5^{n - 2} + 1)/2 + 2 \cdot 5^{n - 3} + 3 \ge 26$ for $n \ge 4$ |
 
 ## Module Architecture
 
@@ -75,26 +71,30 @@ $p^e \mathbb{Z} \subseteq S_0(G)$.
 
 4. **`LevelTwoCyclotomicTelescoping.lean`** — *Level-$s$ Quotient Pullback and Universal Two-Level
    Cyclotomic Fourier Telescoping on $\mathbb{Z}_{p^2} \times \mathbb{Z}_p$*:
+   - Constructs functorial ring homomorphisms `CycGroupRing.evalRingHom`,
+     `CycGroupRing.mapAddMonoidHom`, `projLevel2RingHom p : CycGroupRing (p^2) →+* CycGroupRing p`,
+     and Galois endomorphisms `CycGroupRing.galoisConj`.
    - Generalizes `MixedQuotientFourierReduction.lean` to arbitrary intermediate quotient levels
      $1 \le s \le t$ (`mixedLevelPullbackVec`, `mixedLevelCompanionVec`, `sum_mixedLevelPullbackVec`,
      `groupDet_mixedLevelPullbackVec_eq`:
      $\Theta(\mathrm{mixedLevelPullbackVec}\ p\ t\ s\ F) = p^{(t - s)p} \Theta(\mathrm{mixedLevelCompanionVec}\ p\ t\ s\ F)$).
    - Proves the universal two-level Fourier telescoping formula `fourier_twoLevelNumerator` and
      augmentation identity `sum_twoLevelNumerator` on $\mathbb{Z}_{p^2} \times \mathbb{Z}_p$ for
-     `twoLevelNumerator p U Q₁ Q₂`, decoupling the order-$p^2$ character strata
-     $\{\alpha \not\equiv 0 \pmod p\}$ (`Q₂`), the intermediate order-$p$ horizontal strata
-     $\{(p c, \beta) : c \ne 0\}$ (`Q₁`, with exact cancellation of $\pi_{p^2 \to p}(Q_2)$), and the
-     vertical stratum $\{(0, \beta)\}$ (`U`).
-   - Formalizes the level-2 cyclotomic circular unit
+     `twoLevelNumerator p U Q₁ Q₂` under the per-$b$ coefficient-sum condition
+     $\forall b \in \mathbb{Z}_p,\ \sum_{z \in \mathbb{Z}_p} (Q_1\,b).\mathrm{fn}\,z = 0$, decoupling
+     the order-$p^2$ character strata $\{\alpha \not\equiv 0 \pmod p\}$ (`Q₂`), the intermediate
+     order-$p$ horizontal strata $\{(p c, \beta) : c \ne 0\}$ (`Q₁`, with exact cancellation of
+     $\pi_{p^2 \to p}(Q_2)$), and the vertical stratum $\{(0, \beta)\}$ (`U`).
+
+5. **`PrimeThreeAndZMod25Telescoping.lean`** — *Prime-$3$ All-$t$ Level-2 Frobenius Linearization
+   and $\mathbb{Z}_{25} \times \mathbb{Z}_5$ Two-Level Cyclotomic Telescoping*:
+   - **Prime $3$ ($t \ge 3$)**: Defines the level-2 cyclotomic circular unit
      $G_9 = 1 + X^3 - X^4 + X^5 - X^6 + X^7 - X^8 \in \mathbb{Z}[\mathbb{Z}_9]$ (`baseUnit9`),
      proving $\pi_{9 \to 3}(G_9) = 1$ (`projLevel2RingHom_baseUnit9`),
      $\prod_{u \in (\mathbb{Z}/9\mathbb{Z})^\times} \sigma_u(G_9) = 1$ in $\mathbb{Z}[\mathbb{Z}_9]$
      (`prod_galoisConj_baseUnit9_eq_one`, `prod_evalRingHom_baseUnit9_eq_one`), and the exact cube
-     linearization $G_9^3 = 1 + 3 \cdot \mathrm{baseDeriv9}$ (`baseUnit9_cubed_eq`).
-
-5. **`PrimeThreeAndZMod25Telescoping.lean`** — *Prime-$3$ All-$t$ Level-2 Frobenius Linearization
-   and $\mathbb{Z}_{25} \times \mathbb{Z}_5$ Two-Level Cyclotomic Telescoping*:
-   - **Prime $3$ ($t \ge 3$)**: Bridges `CycGroupRing 9` to `AddMonoidAlgebra ℤ (ZMod 9)` and applies
+     linearization $G_9^3 = 1 + 3 \cdot \mathrm{baseDeriv9}$ (`baseUnit9_cubed_eq`). Bridges
+     `CycGroupRing 9` to `AddMonoidAlgebra ℤ (ZMod 9)` and applies
      `TruthMines.Core.addMonoidAlgebra_frobenius_pow_iter` ($3^{t - 3}$-Frobenius linearization) to
      $G_9^{3 b \cdot 3^{t - 3}} = 1 + 3^{t - 2} d_{t, b}$ with $\pi_{9 \to 3}(d_{t, b}) = 0$,
      proving `exists_mixed_zmod3_vec` ($\sum v = 3^t k$ and $\Theta(v) = 3^{6 t - 1} k$ on
@@ -110,29 +110,28 @@ $p^e \mathbb{Z} \subseteq S_0(G)$.
 6. **`MixedAbelianFullTailBounds.lean`** — *Sub-Mossinghoff–Pinner Full-Tail Theorems*:
    - Rank-$2$ mixed bounds: `zmod_pow_prod_zmod_full_tail_three`, `zmod27_prod_zmod3_full_tail`,
      `zmod25_prod_zmod5_full_tail_sixteen`, `zmod_pow_prod_zmod_full_tail_five`,
-     `zmod_pow_prod_zmod_full_tail_ge_7`, and their augmentation-matched witnesses.
-   - Two-factor $\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s}$ ($2 \le s \le t$) bounds:
-     `zmod_pow_prod_zmod9_full_tail_three` ($3^{18 t + 2}\mathbb{Z}$ for $t \ge 3$),
-     `zmod25_sq_full_tail_eighty_two` ($5^{82}\mathbb{Z}$ on $\mathbb{Z}_{25}^2$),
-     `zmod_pow_prod_zmod25_full_tail_five` ($5^{50 t + 2}\mathbb{Z}$ for $t \ge 2$), and
-     `zmod_pow_prod_zmod_pow_full_tail_ge_7`.
-   - Higher-rank $\mathbb{Z}_{p^t} \times \mathbb{Z}_p^{n - 1}$ ($n \ge 3$) bounds:
-     `zmod_pow_prod_elemAbelian_full_tail_three` ($3^{(6 t + 1) \cdot 3^{n - 2} - 1}\mathbb{Z}$ for
-     $t \ge 3, n \ge 3$), `zmod25_prod_elemAbelian_full_tail_sixteen`
-     ($5^{16 \cdot 5^{n - 2} + 2(5^{n - 2} - 1)/4}\mathbb{Z}$ for $n \ge 3$),
-     `zmod_pow_prod_elemAbelian_full_tail_five`, and `zmod_pow_prod_elemAbelian_full_tail_ge_7`.
+     `exists_zmod_pow_prod_zmod_witness_five`, `zmod_pow_prod_zmod_full_tail_ge_7`, and
+     `exists_zmod_pow_prod_zmod_witness_ge_7`.
+   - Two-factor $\mathbb{Z}_{p^t} \times \mathbb{Z}_{p^s}$ ($p \ge 5,\ 2 \le s \le t$) bounds:
+     `zmod_pow_prod_zmod_pow_full_tail_ge_7`, `twoFactorExponent_ge7_lt_mossinghoffPinner`, and
+     `zmod_pow_prod_zmod25_full_tail_five`.
+   - Higher-rank $\mathbb{Z}_{p^t} \times \mathbb{Z}_p^{n - 1}$ ($p \ge 5,\ n \ge 3$) bounds:
+     `zmodPowProdElemAbelianSplitAddEquiv`, `zmod_pow_prod_elemAbelian_full_tail_ge_7`,
+     `mixedElemAbelianGe7Exponent_lt_eq22`, `zmod_pow_prod_elemAbelian_full_tail_five`,
+     `elemAbelian5FullTailFloor`, `mixedElemAbelian5Exponent_n3_lt_eq22`,
+     `mixedElemAbelian5Exponent_ge4_lt_eq22`, and `mixedElemAbelian5Exponent_lt_eq22`.
 
 7. **`Questions.lean`** — *Settled & Open Frontier Questions (`#frontier`)*:
-   - Settled previously open questions: `ZMod25ProdZ5FullTailImprovementQuestion`
+   - Settled pre-existing questions: `ZMod25ProdZ5FullTailImprovementQuestion`
      (`zmod25ProdZ5FullTailImprovementQuestion_proved`, $e = 16 < 19$) and
      `ZMod27ProdZ3FullTailImprovementQuestion`
-     (`zmod27ProdZ3FullTailImprovementQuestion_proved`, $e = 17 < 20$), together with settled
-     records `PrimeThreeAllTMixedRank2FullTailBound`, `PrimeThreeAllTMixedZMod9FullTailBound`,
-     `PrimeThreeAllTHigherRankMixedFullTailBound`, `ZMod25SqFullTailBound82`, and
-     `ZMod25HigherRankElemAbelian5FullTailBound`.
+     (`zmod27ProdZ3FullTailImprovementQuestion_proved`, $e = 17 < 20$).
    - Open questions: `LinearSlopeMixedAbelianFullTailQuestion`,
-     `ZMod25ProdZ5BelowSixteenFullTailQuestion` ($e < 16$, vs. lower bound $14$), and
-     `ZMod27ProdZ3BelowSeventeenFullTailQuestion` ($e < 17$, vs. lower bound $13$).
+     `ZMod25ProdZ5BelowSixteenFullTailQuestion` ($e < 16$; externally, Mossinghoff–Pinner Theorem
+     3.2(ii), proved under $t \ge 2$ for $p \ge 5$ and $t \ge 3$ for $p = 3$ and not formalized
+     here, shows $5^{13} \notin S_0(\mathbb{Z}_{25} \times \mathbb{Z}_5)$, so $e \ge 14$), and
+     `ZMod27ProdZ3BelowSeventeenFullTailQuestion` ($e < 17$; externally, Theorem 3.2(ii) at
+     $p = 3, t = 3$ shows $3^{12} \notin S_0(\mathbb{Z}_{27} \times \mathbb{Z}_3)$, so $e \ge 13$).
 
 ## Verification
 

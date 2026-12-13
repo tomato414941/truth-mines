@@ -1,7 +1,7 @@
 import TruthMines.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 import TruthMines.MixedAbelianGroupDeterminants.FrobeniusGroupRingLinearization
 import TruthMines.MixedAbelianGroupDeterminants.PrimeThreeAndZMod25Telescoping
-import TruthMines.ThreeGroupDeterminants.HigherRankThreeGroupBounds
+import TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier
 
 /-!
 # Sub-Mossinghoff–Pinner Full-Tail Group Determinant Bounds for Mixed Abelian `p`-Groups
@@ -11,61 +11,49 @@ Combining single-generator level-1 Frobenius group-ring linearization on `ℤ_{p
 Frobenius linearization (`LevelTwoCyclotomicTelescoping.lean`,
 `PrimeThreeAndZMod25Telescoping.lean`), index-`p` cyclic-power extension transfer
 (`CyclicPowerExtensionTransfer.lean`), and general-base elementary abelian transfer
-(`TruthMines.ThreeGroupDeterminants.HigherRankThreeGroupBounds`), this module proves improved
-full-tail integer group determinant bounds advancing Theorems 3.2(i) and 3.3 (Equations (14) and
-(22)) of Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants for
-`ℤ_p^n`* (`arXiv:2609.21224v1`, September 2026):
+(`TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier`), this module proves improved full-tail
+integer group determinant bounds advancing Theorems 3.2(i) and 3.3 (Equations (14) and (22)) of
+Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants for `ℤ_p^n`*
+(`arXiv:2609.21224v1`, September 2026):
 
 1. **Rank-2 Mixed Groups `ℤ_{p^t} × ℤ_p` (improving Theorem 3.2(i)'s `p^{2 t p + 2} ℤ`)**:
    * For `p = 3` and all `t ≥ 3`: `3^{6 t - 1} ℤ ⊆ S(ℤ_{3^t} × ℤ_3)`
      (`zmod_pow_prod_zmod_full_tail_three`, saving `3` powers of `3` over Theorem 3.2(i)'s
-     `3^{6 t + 2} ℤ`, e.g. `3^{17} ℤ ⊆ S(ℤ_{27} × ℤ_3)` in `zmod27_prod_zmod3_full_tail`).
+     `3^{6 t + 2} ℤ`, and settling `ZMod27ProdZ3FullTailImprovementQuestion` at `t = 3` via
+     `zmod27_prod_zmod3_full_tail`: `3^{17} ℤ ⊆ S(ℤ_{27} × ℤ_3)`).
    * For `p = 5`: `5^{16} ℤ ⊆ S(ℤ_{25} × ℤ_5)` at `t = 2` via two-level cyclotomic telescoping
      (`zmod25_prod_zmod5_full_tail_sixteen`, saving `6` powers of `5` over Theorem 3.2(i)'s
-     `5^{22} ℤ` and `3` powers of `5` over level-1 linearization's `5^{19} ℤ`), and
-     `5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)` for all `t ≥ 2` (`zmod_pow_prod_zmod_full_tail_five`,
-     saving `3` powers of `5` for every `t ≥ 3`, e.g. `5^{29} < 5^{32}` at `t = 3`).
+     `5^{22} ℤ`, saving `3` powers of `5` over level-1 linearization's `5^{19} ℤ`, and settling
+     `ZMod25ProdZ5FullTailImprovementQuestion`), together with `5^{10 t - 1} ℤ ⊆ S(ℤ_{5^t} × ℤ_5)`
+     for all `t ≥ 2` (`zmod_pow_prod_zmod_full_tail_five`, saving `3` powers of `5` for every
+     `t ≥ 3`, e.g. `5^{29} < 5^{32}` at `t = 3`, with augmentation-matched witness
+     `exists_zmod_pow_prod_zmod_witness_five`).
    * For every prime `p ≥ 7` (both regular and irregular) and all `t ≥ 2`:
      `p^{2 t p - p + 5} ℤ ⊆ S(ℤ_{p^t} × ℤ_p)` (`zmod_pow_prod_zmod_full_tail_ge_7`), saving
      `p - 3 ≥ 4` powers of `p` (`7^{26} < 7^{30}`, `11^{38} < 11^{46}`, `37^{116} < 37^{150}` at
      irregular prime `p = 37`), together with an augmentation-matched witness
      (`exists_zmod_pow_prod_zmod_witness_ge_7`).
-2. **Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`2 ≤ s ≤ t`, improving Theorem 3.3 / Equation (14)'s
-   `p^{2 t p^s + 2 s} ℤ`)**:
-   * For `p = 3` and all `t ≥ 3` (`s = 2 < t`): `3^{18 t + 2} ℤ ⊆ S(ℤ_{3^t} × ℤ_9)`
-     (`zmod_pow_prod_zmod9_full_tail_three`), improving Equation (14)'s `3^{18 t + 4} ℤ` by `2`
-     powers of `3` (`3^{56} < 3^{58}` on `ℤ_{27} × ℤ_9`, `3^{74} < 3^{76}` on `ℤ_{81} × ℤ_9`).
-   * For `p = 5`: `5^{82} ℤ ⊆ S(ℤ_{25} × ℤ_{25})` at `t = s = 2`
-     (`zmod25_sq_full_tail_eighty_two`, improving Equation (14)'s `5^{104} ℤ` by `22` powers of `5`
-     and level-1 transfer's `5^{102} ℤ` by `20` powers of `5`), and
-     `5^{50 t + 2} ℤ ⊆ S(ℤ_{5^t} × ℤ_{25})` across all `t ≥ 2`
-     (`zmod_pow_prod_zmod25_full_tail_five`, providing the `t ≥ 3` bound saving `2` powers of `5`
-     over Equation (14)'s `5^{50 t + 4} ℤ`).
+2. **Two-Factor Groups `ℤ_{p^t} × ℤ_{p^s}` (`p ≥ 5, 2 ≤ s ≤ t`, improving Theorem 3.3 /
+   Equation (14)'s `p^{2 t p^s + 2 s} ℤ`)**:
    * For every prime `p ≥ 7` and all `2 ≤ s ≤ t`:
      `p^{p^{s - 1} (2 t p - p + 5) + 2 (p^{s - 1} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_{p^s})`
      (`zmod_pow_prod_zmod_pow_full_tail_ge_7`), whose exponent lies below the single-point
      exponent `2 t p^s` by more than `p^{s - 1}` and below Equation (14)'s `2 t p^s + 2 s` by more
      than `p^{s - 1} + 2 s` (`twoFactorExponent_ge7_lt_mossinghoffPinner`; e.g., `7^{184} < 7^{200}`
      on `ℤ_{49}^2` and `11^{420} < 11^{488}` on `ℤ_{121}^2`).
-3. **Higher-Rank Mixed Abelian `p`-Groups `ℤ_{p^t} × ℤ_p^{n - 1}` (`n ≥ 3`, improving
-   Equation (22)'s `p^{2 t p^{n - 1} + e(ℤ_p^{n - 1})} ℤ`)**:
-   * For `p = 3` and all `t ≥ 3, n ≥ 3`:
-     `3^{(6 t + 1) · 3^{n - 2} - 1} ℤ ⊆ S(ℤ_{3^t} × ℤ_3^{n - 1})`
-     (`zmod_pow_prod_elemAbelian_full_tail_three`), beating Equation (22) paired with Theorem 2.2's
-     divisibility floor `e(ℤ_3^{n - 1}) ≥ 2 · 3^{n - 2}` (`6 t · 3^{n - 2} + e(ℤ_3^{n - 1}) ≥
-     (6 t + 2) · 3^{n - 2}`) by at least `3^{n - 2} + 1` powers of `3` (`4` at `n = 3` where
-     `e(ℤ_3^2) = 6`, e.g. `3^{56} < 3^{60}` on `ℤ_{27} × ℤ_3^2`; `12` at `n = 4` where
-     `e(ℤ_3^3) = 20`, e.g. `3^{170} < 3^{182}` on `ℤ_{27} × ℤ_3^3`).
-   * For `p = 5`: at `t = 2` and all `n ≥ 3`,
-     `5^{16 · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{25} × ℤ_5^{n - 1})`
-     (`zmod25_prod_elemAbelian_full_tail_sixteen`), improving `zmod_pow_prod_elemAbelian_full_tail_five`
-     at `t = 2` by `4 · 5^{n - 2} ≥ 20` powers of `5` (`5^{82} < 5^{102} < 5^{108}` at `n = 3`,
-     `5^{412} < 5^{512} < 5^{538}` at `n = 4`); and for general `t ≥ 2, n ≥ 3`,
-     `5^{10 t · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{5^t} × ℤ_5^{n - 1})`
-     (`zmod_pow_prod_elemAbelian_full_tail_five`).
+   * For `p = 5` and all `t ≥ 2` (`s = 2 ≤ t`): `5^{50 t + 2} ℤ ⊆ S(ℤ_{5^t} × ℤ_{25})`
+     (`zmod_pow_prod_zmod25_full_tail_five`), improving Equation (14)'s `5^{50 t + 4} ℤ` by `2`
+     powers of `5` (`5^{102} < 5^{104}` on `ℤ_{25} × ℤ_{25}`).
+3. **Higher-Rank Mixed Abelian `p`-Groups `ℤ_{p^t} × ℤ_p^{n - 1}` (`n ≥ 3, t ≥ 2, p ≥ 5`)**:
    * For all `p ≥ 7, t ≥ 2, n ≥ 3`:
      `p^{p^{n - 2} (2 t p - p + 5) + 2 (p^{n - 2} - 1) / (p - 1)} ℤ ⊆ S(ℤ_{p^t} × ℤ_p^{n - 1})`
-     (`zmod_pow_prod_elemAbelian_full_tail_ge_7`).
+     (`zmod_pow_prod_elemAbelian_full_tail_ge_7`), whose exponent is smaller than `2 t p^{n - 1}`
+     by more than `p^{n - 2}` and therefore beats Equation (22)'s `2 t p^{n - 1} + e(ℤ_p^{n - 1})`
+     for every `e(ℤ_p^{n - 1}) ≥ 0` (`mixedElemAbelianGe7Exponent_lt_eq22`).
+   * For `p = 5, t ≥ 2, n ≥ 3`:
+     `5^{10 t · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{5^t} × ℤ_5^{n - 1})`
+     (`zmod_pow_prod_elemAbelian_full_tail_five`), improving Equation (22) paired with Theorem 2.1's
+     known floor `elemAbelian5FullTailFloor n`.
 -/
 
 set_option autoImplicit false
@@ -368,7 +356,7 @@ theorem mixedElemAbelian5Exponent_lt_eq22 {t n : ℕ} (ht : 2 ≤ t) (hn : 3 ≤
   · have h := mixedElemAbelian5Exponent_ge4_lt_eq22 (t := t) (n := n) ht (by omega)
     omega
 
-/-! ## Level-2 Cyclotomic Telescoping Bounds for `p = 3` (`t ≥ 3`) and `ℤ_{25} × ℤ_5` Families -/
+/-! ## Level-2 Cyclotomic Telescoping Rank-2 Bounds for `ℤ_{3^t} × ℤ_3` (`t ≥ 3`) and `ℤ_{25} × ℤ_5` -/
 
 private def zmodFirstCongrAddEquiv {m n : ℕ} (h : m = n) (H : Type*) [AddGroup H] :
     ZMod m × H ≃+ ZMod n × H :=
@@ -391,58 +379,6 @@ theorem zmod27_prod_zmod3_full_tail (k : ℤ) :
   let e := zmodFirstCongrAddEquiv (show 27 = 3 ^ 3 by decide) (ZMod 3)
   exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w, hw]⟩
 
-private theorem exists_zmod_pow_prod_zmod_witness_three {t : ℕ} (ht : 3 ≤ t) :
-    ∃ v : ZMod (3 ^ t) × ZMod 3 → ℤ,
-      (∑ u : ZMod (3 ^ t) × ZMod 3, v u =
-        (Fintype.card (ZMod (3 ^ t) × ZMod 3) : ℤ)) ∧
-      groupDet v = (3 : ℤ) ^ (6 * t) := by
-  obtain ⟨v, hsum, hdet⟩ := exists_mixed_zmod3_vec ht 3
-  refine ⟨v, ?_, ?_⟩
-  · rw [hsum, Fintype.card_prod, ZMod.card, ZMod.card, Nat.cast_mul, Nat.cast_pow]
-    norm_num
-  · rw [hdet]
-    conv_rhs => rw [show 6 * t = (6 * t - 1) + 1 by omega, pow_succ]
-
-/-- Full-tail bound for `ℤ_{3^t} × ℤ_9` (`t ≥ 3`, i.e., `2 = s < t`):
-`3^{18 t + 2} ℤ ⊆ S(ℤ_{3^t} × ℤ_9)`, improving Mossinghoff–Pinner Theorem 3.3 / Equation (14)'s
-`3^{18 t + 4} ℤ` (`arXiv:2609.21224v1`) by `2` powers of `3` for every `t ≥ 3` (e.g.,
-`3^{56} ℤ ⊆ S(ℤ_{27} × ℤ_9)` versus `3^{58} ℤ`). -/
-theorem zmod_pow_prod_zmod9_full_tail_three {t : ℕ} (ht : 3 ≤ t) (k : ℤ) :
-    ((3 : ℤ) ^ (18 * t + 2) * k) ∈ groupDetSet (ZMod (3 ^ t) × ZMod 9) := by
-  obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_three ht
-  obtain ⟨w, hw⟩ :=
-    full_tail_prod_zmod_pow_of_witness Nat.prime_three le_rfl v₁ hsum₁ hdet₁ (s := 2) le_rfl k
-  let e := prodZModCongrAddEquiv (ZMod (3 ^ t)) (show 9 = 3 ^ 2 by decide)
-  refine ⟨w ∘ e, ?_⟩
-  rw [groupDet_comp_addEquiv e w, hw]
-  have hexp : higherRankTransferExponent 3 (6 * t) (2 - 1) = 18 * t + 2 := by
-    unfold higherRankTransferExponent
-    omega
-  simp only [Nat.cast_ofNat, hexp]
-
-/-- Higher-rank mixed `3`-group full-tail bound (`t ≥ 3, n ≥ 3`):
-`3^{(6 t + 1) · 3^{n - 2} - 1} ℤ ⊆ S(ℤ_{3^t} × ℤ_3^{n - 1})`, improving Mossinghoff–Pinner
-Equation (22)'s `3^{6 t · 3^{n - 2} + e(ℤ_3^{n - 1})} ℤ` (`arXiv:2609.21224v1`) across all
-`t ≥ 3, n ≥ 3` (saving `4` at `n = 3` where `e(ℤ_3^2) = 6`, `12` at `n = 4` where `e(ℤ_3^3) = 20`,
-and at least `3^{n - 2} + 1` in general by Theorem 2.2's divisibility floor
-`e(ℤ_3^{n - 1}) ≥ 2 · 3^{n - 2}`). -/
-theorem zmod_pow_prod_elemAbelian_full_tail_three {t n : ℕ}
-    (ht : 3 ≤ t) (hn : 3 ≤ n) (k : ℤ) :
-    ((3 : ℤ) ^ ((6 * t + 1) * 3 ^ (n - 2) - 1) * k) ∈
-      groupDetSet (ZMod (3 ^ t) × ElemAbelianGroup 3 (n - 1)) := by
-  obtain ⟨m, hm_eq⟩ : ∃ m, n - 1 = m + 1 := ⟨n - 2, by omega⟩
-  have hm_pos : 1 ≤ m := by omega
-  have hm_n2 : n - 2 = m := by omega
-  obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_three ht
-  obtain ⟨w, hw⟩ :=
-    full_tail_prod_elemAbelian_of_witness Nat.prime_three le_rfl v₁ hsum₁ hdet₁ hm_pos k
-  rw [hm_n2, hm_eq]
-  let e := zmodPowProdElemAbelianSplitAddEquiv 3 t m
-  refine ⟨w ∘ e, ?_⟩
-  rw [groupDet_comp_addEquiv e w]
-  rw [higherRankTransferExponent_three (6 * t) m] at hw
-  simpa using hw
-
 /-- Two-level cyclotomic telescoping full-tail bound on `ℤ_{25} × ℤ_5`:
 `5^{16} ℤ ⊆ S(ℤ_{25} × ℤ_5)`, improving `zmod_pow_prod_zmod_full_tail_five` at `t = 2` (`5^{19} ℤ`)
 by `3` powers of `5`, improving Mossinghoff–Pinner Theorem 3.2(i)'s `5^{22} ℤ`
@@ -452,56 +388,5 @@ theorem zmod25_prod_zmod5_full_tail_sixteen (k : ℤ) :
     ((5 : ℤ) ^ 16 * k) ∈ groupDetSet (ZMod 25 × ZMod 5) := by
   obtain ⟨v, _, hdet⟩ := exists_zmod25_prod_zmod5_telescoping_vec k
   exact ⟨v, hdet⟩
-
-private theorem exists_zmod25_prod_zmod5_witness_sixteen :
-    ∃ v : ZMod 25 × ZMod 5 → ℤ,
-      (∑ u : ZMod 25 × ZMod 5, v u = (Fintype.card (ZMod 25 × ZMod 5) : ℤ)) ∧
-      groupDet v = (5 : ℤ) ^ 16 := by
-  obtain ⟨v, hsum, hdet⟩ := exists_zmod25_prod_zmod5_telescoping_vec 1
-  refine ⟨v, ?_, by simpa using hdet⟩
-  rw [hsum, mul_one, Fintype.card_prod, ZMod.card, ZMod.card]
-  norm_num
-
-/-- Homocyclic `ℤ_{25} × ℤ_{25}` full-tail bound: `5^{82} ℤ ⊆ S(ℤ_{25} × ℤ_{25})`, improving
-`zmod_pow_prod_zmod25_full_tail_five` at `t = 2` (`5^{102} ℤ`) by `20` powers of `5` and improving
-Mossinghoff–Pinner Theorem 3.3 / Equation (14)'s `5^{104} ℤ` (`arXiv:2609.21224v1`, where `5^{100}`
-was the smallest single-point prime power constructed) by `22` powers of `5`. -/
-theorem zmod25_sq_full_tail_eighty_two (k : ℤ) :
-    ((5 : ℤ) ^ 82 * k) ∈ groupDetSet (ZMod 25 × ZMod 25) := by
-  have hp5 : Nat.Prime 5 := by decide
-  obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod25_prod_zmod5_witness_sixteen
-  obtain ⟨w, hw⟩ :=
-    full_tail_prod_zmod_pow_of_witness hp5 (by decide) v₁ hsum₁ hdet₁ (s := 2) le_rfl k
-  let e := prodZModCongrAddEquiv (ZMod 25) (show 25 = 5 ^ 2 by decide)
-  refine ⟨w ∘ e, ?_⟩
-  rw [groupDet_comp_addEquiv e w]
-  have hexp : higherRankTransferExponent 5 16 (2 - 1) = 82 := by
-    unfold higherRankTransferExponent
-    decide
-  rw [hexp] at hw
-  simpa using hw
-
-/-- Higher-rank mixed `5`-group full-tail bound on `ℤ_{25} × ℤ_5^{n - 1}` (`n ≥ 3`):
-`5^{16 · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4} ℤ ⊆ S(ℤ_{25} × ℤ_5^{n - 1})`, improving
-`zmod_pow_prod_elemAbelian_full_tail_five` at `t = 2` (`20 · 5^{n - 2} + 2 (5^{n - 2} - 1) / 4`) by
-`4 · 5^{n - 2} ≥ 20` powers of `5` for every `n ≥ 3` (`5^{82} < 5^{102} < 5^{108}` at `n = 3`,
-`5^{412} < 5^{512} < 5^{538}` at `n = 4`). -/
-theorem zmod25_prod_elemAbelian_full_tail_sixteen {n : ℕ} (hn : 3 ≤ n) (k : ℤ) :
-    ((5 : ℤ) ^ higherRankTransferExponent 5 16 (n - 2) * k) ∈
-      groupDetSet (ZMod 25 × ElemAbelianGroup 5 (n - 1)) := by
-  have hp5 : Nat.Prime 5 := by decide
-  obtain ⟨m, hm_eq⟩ : ∃ m, n - 1 = m + 1 := ⟨n - 2, by omega⟩
-  have hm_pos : 1 ≤ m := by omega
-  have hm_n2 : n - 2 = m := by omega
-  obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod25_prod_zmod5_witness_sixteen
-  obtain ⟨w, hw⟩ :=
-    full_tail_prod_elemAbelian_of_witness hp5 (by decide) v₁ hsum₁ hdet₁ hm_pos k
-  rw [hm_n2, hm_eq]
-  let e₁ := zmodFirstCongrAddEquiv (show 25 = 5 ^ 2 by decide) (ElemAbelianGroup 5 (m + 1))
-  let e₂ := zmodPowProdElemAbelianSplitAddEquiv 5 2 m
-  let e₃ := (zmodFirstCongrAddEquiv (show 5 ^ 2 = 25 by decide) (ZMod 5)).prodCongr
-    (AddEquiv.refl (ElemAbelianGroup 5 m))
-  let e := e₁.trans (e₂.trans e₃)
-  exact ⟨w ∘ e, by rw [groupDet_comp_addEquiv e w]; simpa using hw⟩
 
 end TruthMines.MixedAbelianGroupDeterminants
