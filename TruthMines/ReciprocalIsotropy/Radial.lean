@@ -87,19 +87,22 @@ private def radial (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   ∫ r : Set.Ioi (0 : ℝ), exp (-(1 / 2) * (r : ℝ) ^ 2) * (r : ℝ) ^ n
     ∂Measure.volumeIoiPow (Module.finrank ℝ E - 1)
 
-private lemma polar [Nontrivial E] {n : ℕ} {f : E → ℝ} (hf : Measurable f)
-    (hh : ∀ x : E, ∀ r : ℝ, 0 < r → f (r • x) = r ^ n * f x) :
-    (∫ x : E, bell x) * (∫ x, f x ∂γ) = (∫ x, f x ∂surface E) * radial E n := by
+private def shell (f : E → ℝ)
+    (z : ↑(Metric.sphere (0 : E) 1) × ↑(Set.Ioi (0 : ℝ))) :=
+  f ((z.2 : ℝ) • (z.1 : E)) * exp (-(1 / 2) * (z.2 : ℝ) ^ 2)
+
+private lemma polar_general [Nontrivial E] (f : E → ℝ) :
+    (∫ x : E, bell x) * (∫ x, f x ∂γ) = ∫ z, shell f z
+      ∂(volume : Measure E).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ E - 1)) := by
   let e := homeomorphUnitSphereProd E
   let m := (volume : Measure E)
-  let g := fun z : ↑(Metric.sphere (0 : E) 1) × ↑(Set.Ioi (0 : ℝ)) =>
-    f z.1 * (exp (-(1 / 2) * (z.2 : ℝ) ^ 2) * (z.2 : ℝ) ^ n)
+  let g := shell f
   have hm : Measurable (fun x : E => ENNReal.ofReal (bell x)) := by unfold bell; fun_prop
   have he (z) : g z = bell (e.symm z).1 * f (e.symm z).1 := by
     have hu : ‖(z.1 : E)‖ = 1 := by simp
     have hr : 0 < (z.2 : ℝ) := z.2.2
-    dsimp only [g, e, bell]
-    rw [homeomorphUnitSphereProd_symm_apply_coe, hh _ _ hr, norm_smul, Real.norm_eq_abs,
+    dsimp only [g, e, shell, bell]
+    rw [homeomorphUnitSphereProd_symm_apply_coe, norm_smul, Real.norm_eq_abs,
       abs_of_pos hr, hu, mul_one]
     ring
   have h₀ : (∫ x : E, bell x) * (∫ x, f x ∂γ) = ∫ x : E, bell x * f x := by
@@ -109,7 +112,7 @@ private lemma polar [Nontrivial E] {n : ℕ} {f : E → ℝ} (hf : Measurable f)
       integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ fun _ => ENNReal.ofReal_lt_top),
       ENNReal.toReal_ofReal (hbell _)] at h
     exact h.symm
-  rw [h₀, surface, integral_map (by fun_prop) hf.aestronglyMeasurable, radial, ← integral_prod_mul]
+  rw [h₀]
   change _ = ∫ z, g z ∂m.toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ E - 1))
   rw [← m.measurePreserving_homeomorphUnitSphereProd.integral_comp e.measurableEmbedding g]
   have hcomp (x : ({(0 : E)}ᶜ : Set E)) : g (e x) = bell x.1 * f x.1 := by
@@ -118,6 +121,35 @@ private lemma polar [Nontrivial E] {n : ℕ} {f : E → ℝ} (hf : Measurable f)
   simp_rw [hcomp]
   rw [integral_subtype_comap (measurableSet_singleton _).compl (fun x => bell x * f x),
     restrict_compl_singleton]
+
+private lemma polar [Nontrivial E] {n : ℕ} {f : E → ℝ} (hf : Measurable f)
+    (hh : ∀ x : E, ∀ r : ℝ, 0 < r → f (r • x) = r ^ n * f x) :
+    (∫ x : E, bell x) * (∫ x, f x ∂γ) = (∫ x, f x ∂surface E) * radial E n := by
+  rw [polar_general, surface, integral_map (by fun_prop) hf.aestronglyMeasurable,
+    radial, ← integral_prod_mul]
+  apply integral_congr_ae
+  refine ae_of_all _ fun z => ?_
+  rw [shell, hh _ _ z.2.2]
+  ring
+
+/-- A function averaging to zero on every sphere centered at the origin
+also averages to zero against a centered standard Gaussian. -/
+theorem gaussian_zero_of_shells {u : E} (hu : u ≠ 0) {f : E → ℝ} (hf : Measurable f)
+    (hz : ∀ r : ℝ, 0 < r → (∫ x, f (r • x) ∂surface E) = 0) :
+    (∫ x, f x ∂γ) = 0 := by
+  have := nontrivial_of_ne u (0 : E) hu
+  apply mul_left_cancel₀ (bell_pos (E := E)).ne'
+  rw [polar_general, mul_zero]
+  by_cases hi : Integrable (shell f)
+      ((volume : Measure E).toSphere.prod (Measure.volumeIoiPow (Module.finrank ℝ E - 1)))
+  swap; · exact integral_undef hi
+  rw [integral_prod_symm _ hi]
+  apply integral_eq_zero_of_ae
+  refine ae_of_all _ fun r => ?_
+  have h := hz r r.2
+  rw [surface, integral_map (by fun_prop)
+    (show Measurable (fun x : E => f ((r : ℝ) • x)) by fun_prop).aestronglyMeasurable] at h
+  simp only [shell, integral_mul_const, h, zero_mul, Pi.zero_apply]
 
 lemma integrable_norm_power (n : ℕ) : Integrable (fun x : E => ‖x‖ ^ n) γ := by
   by_cases hn : n = 0

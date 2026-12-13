@@ -51,6 +51,40 @@ private lemma support {φ : ℝ → ℝ} (hJ : Ioi 0 ⊆ J) (hc : ConcaveOn ℝ 
       (le_div_iff₀ (sub_pos.mpr h)).mp (csSup_le (hn x) (hb _ _ hy h hx))
     linarith
 
+/-- On intervals with a fixed positive left endpoint, a concave
+function is bounded in absolute value by the absolute value at the
+right endpoint plus a constant independent of that endpoint. -/
+lemma concave_range {φ : ℝ → ℝ} (hc : ConcaveOn ℝ (Ioi 0) φ)
+    {a : ℝ} (ha : 0 < a) : ∃ K : ℝ, ∀ x y, a ≤ x → x ≤ y → |φ x| ≤ K + |φ y| := by
+  obtain ⟨b, -, hb⟩ := support (Subset.refl _) hc
+  have lower (x y : ℝ) (hx : a ≤ x) (hy : x ≤ y) : -(|φ a| + |φ y|) ≤ φ x := by
+    rcases le_total 0 (b x) with h | h
+    · have he := (hb x a (ha.trans_le hx) ha).trans
+        (mul_nonpos_of_nonneg_of_nonpos h (sub_nonpos.mpr hx))
+      linarith [neg_le_abs (φ a), abs_nonneg (φ y)]
+    · have he := (hb x y (ha.trans_le hx) (ha.trans_le (hx.trans hy))).trans
+        (mul_nonpos_of_nonpos_of_nonneg h (sub_nonneg.mpr hy))
+      linarith [neg_le_abs (φ y), abs_nonneg (φ a)]
+  by_cases hn : ∀ t, a ≤ t → 0 ≤ b t
+  · refine ⟨|φ a|, fun x y hx hy => abs_le.mpr ⟨lower x y hx hy, ?_⟩⟩
+    have he := (hb y x (ha.trans_le (hx.trans hy)) (ha.trans_le hx)).trans
+      (mul_nonpos_of_nonneg_of_nonpos (hn _ (hx.trans hy)) (sub_nonpos.mpr hy))
+    linarith [le_abs_self (φ y), abs_nonneg (φ a)]
+  push Not at hn
+  obtain ⟨t, ht, hbt⟩ := hn
+  let K := max |φ a| (max (φ t) (φ a + |b a| * (t - a)))
+  have hb₁ : |φ a| ≤ K := le_max_left _ _
+  refine ⟨K, fun x y hx hy => abs_le.mpr ⟨by linarith [lower x y hx hy], ?_⟩⟩
+  apply le_add_of_le_of_nonneg _ (abs_nonneg _)
+  rcases le_total t x with h | h
+  · have he := (hb t x (ha.trans_le ht) (ha.trans_le hx)).trans
+      (mul_nonpos_of_nonpos_of_nonneg hbt.le (sub_nonneg.mpr h))
+    exact (sub_nonpos.mp he).trans ((le_max_left _ _).trans (le_max_right _ _))
+  · have he := (hb a x ha (ha.trans_le hx)).trans
+      (mul_le_mul (le_abs_self (b a)) (sub_le_sub_right h a)
+        (sub_nonneg.mpr hx) (abs_nonneg _))
+    exact (sub_le_iff_le_add'.mp he).trans ((le_max_right _ _).trans (le_max_right _ _))
+
 private lemma contact {φ b : ℝ → ℝ} (hJ : Ioi 0 ⊆ J) (hc : StrictConcaveOn ℝ J φ)
     (hb : ∀ x y, 0 < x → y ∈ J → φ y - φ x ≤ b x * (y - x))
     {x y : ℝ} (hx : 0 < x) (hy : y ∈ J) (h : φ y - φ x = b x * (y - x)) : x = y := by
