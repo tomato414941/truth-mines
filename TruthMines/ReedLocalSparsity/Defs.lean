@@ -18,8 +18,9 @@ Foundational definitions and exact dominance inequalities for the `ReedLocalSpar
   `(1 - σ) * Δ(G) * (Δ(G) - 1) / 2` edges).
 * `hjkSaving σ = σ / 2 - σ^(3/2) / 6`: the chromatic saving coefficient of Hurley,
   de Joannis de Verclos, and Kang (`arXiv:2007.07874`, Theorem 1.2).
-* `cherrySaving σ = (1 - (1 - σ)^(3/2)) / 3`: the second-order local-sparsity chromatic saving
-  obtained by induced-cherry cancellation and the Loomis–Whitney spectral trace bound.
+* `cherrySaving σ = (1 - (1 - σ)^(3/2)) / 3`: the `O(σ²)`-error local-sparsity chromatic saving
+  (`σ / 2 - σ² / 8 + O(σ³)`), eliminating the `O(σ^(3/2))` deficit of `hjkSaving σ` relative to
+  the first-order baseline `σ / 2`.
 * `hjkSaving_lt_cherrySaving`: strict inequality `hjkSaving σ < cherrySaving σ` for every
   `0 < σ < 1`, proved via the exact algebraic factorization
   `((1 - u²)³ / 4) - ((1 - u)⁴ (u + 1/2)²) = (1 - u)³ u² (3 + 5 u) / 4 > 0` for `u = √(1 - σ)`.
@@ -50,8 +51,8 @@ de Joannis de Verclos, and Kang (`arXiv:2007.07874`). -/
 noncomputable def hjkSaving (σ : ℝ) : ℝ :=
   σ / 2 - σ ^ ((3 : ℝ) / 2) / 6
 
-/-- The sharp second-order chromatic saving function `ε_new(σ) = (1 - (1 - σ)^(3/2)) / 3` derived
-from cubic induced-cherry cancellation and Loomis–Whitney triangle bounding. -/
+/-- The `O(σ²)`-accurate chromatic saving function `ε_new(σ) = (1 - (1 - σ)^(3/2)) / 3`
+(`= σ / 2 - σ² / 8 + O(σ³)`), which eliminates the `-σ^(3/2) / 6` error term of `hjkSaving`. -/
 noncomputable def cherrySaving (σ : ℝ) : ℝ :=
   (1 - (1 - σ) ^ ((3 : ℝ) / 2)) / 3
 

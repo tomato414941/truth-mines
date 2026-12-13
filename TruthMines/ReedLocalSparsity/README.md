@@ -1,39 +1,54 @@
-# Sharp Second-Order Local-Sparsity Coloring and Reed's $\omega, \Delta, \chi$ Conjecture
+# Locally Sparse Graph Coloring and Breaking the `1/8` Barrier on Reed's Conjecture
 
-This package develops a self-contained Lean 4 proof of two quantitative graph-coloring advances
-over Hurley, de Joannis de Verclos, and Kang (`arXiv:2007.07874`, Theorems 1.2 and 1.7; cited as
-the current locally sparse coloring and Reed-conjecture records in Davey et al.,
-`arXiv:2607.17421`, Theorem 2.1, July 2026, and Kawarabayashi–Picasarri-Arrieta,
-`arXiv:2407.05827v5` / `arXiv:2607.06928v1`, 2026):
+This package develops a self-contained formalization of improved chromatic bounds for locally
+`σ`-sparse graphs and finite simple graphs in the high-degree regime of Reed's Conjecture (1998),
+building on the finite-product probabilistic combinatorics foundation in
+`TruthMines/Core/ProbabilisticCombinatorics/`.
 
-1. **Second-Order Local-Sparsity Chromatic Bound**:
-   Replacing Kruskal–Katona / Rivin independent-triple worst-case bounding in the iterated
-   random-priority nibble by an exact induced-cherry cancellation identity paired with the
-   Loomis–Whitney trace inequality $\operatorname{tr}(B^3) \le \|B\|_F^3$ upgrades the chromatic
-   saving function from
-   $$\varepsilon_{\mathrm{HJK}}(\sigma) = \frac{\sigma}{2} - \frac{\sigma^{3/2}}{6}$$
-   to
-   $$\varepsilon_{\mathrm{new}}(\sigma) = \frac{1 - (1 - \sigma)^{3/2}}{3},$$
-   strictly improving $\varepsilon_{\mathrm{HJK}}(\sigma)$ for every $\sigma \in (0, 1)$ and
-   closing the $O(\sigma^{3/2})$ asymptotic gap against the clique-plus-pendants lower-bound family
-   $1 - \sqrt{1 - \sigma} = \frac{\sigma}{2} + O(\sigma^2)$ as $\sigma \to 0^+$.
-2. **Breaking the $1/8$ Barrier on Reed's Conjecture**:
-   Combining $\varepsilon_{\mathrm{new}}(\sigma)$ with self-contained proofs of the
-   Delcourt–Postle critical-graph local sparsity bound
-   $(1 - \alpha/2 - \varepsilon)(\alpha - 2\varepsilon)$ and King's maximum-clique hitting-set
-   theorem for $\omega(G) > \frac{2}{3}(\Delta(G) + 1)$ yields an unconditional threshold
-   $\Delta_0 \in \mathbb{N}$ such that every finite simple graph $G$ with $\Delta(G) \ge \Delta_0$
-   satisfies
-   $$\chi(G) \le \left\lceil \frac{8719}{10000}\bigl(\Delta(G) + 1\bigr) + \frac{1281}{10000}\,\omega(G) \right\rceil$$
-   (in particular $\chi(G) \le \lceil \frac{7}{8}(\Delta(G) + 1) + \frac{1}{8}\omega(G) \rceil$).
+## Target Results and Literature Baseline
 
-## Campaign Module Status
+1. **Improved Local-Sparsity Chromatic Saving (Eliminating the `O(σ^(3/2))` Deficit)**:
+   Hurley, de Joannis de Verclos, and Kang (*Advances in Combinatorics*, 2022; `arXiv:2007.07874`,
+   Theorem 1.2 — cited unchanged as the best known local-sparsity chromatic bound in Davey,
+   Hurley, Kang (`arXiv:2607.17421`, Theorem 2.1, July 2026)) proved that locally `σ`-sparse graphs
+   of sufficiently large maximum degree `Δ` satisfy
+   `χ(G) ≤ ⌈(1 - ε_HJK(σ) + ι) Δ⌉` with `ε_HJK(σ) = σ / 2 - σ^(3/2) / 6`.
+   Our priority-sampling analysis eliminates the `O(σ^(3/2))` deficit (`σ / 2 + O(σ²)` as
+   `σ → 0⁺`, strictly improving `ε_HJK(σ)` for every `σ ∈ (0, 1)`) with a maximum-degree threshold
+   `Δ₀(ι)` uniform across `σ ∈ [0, 1]`.
 
-- `Defs.lean` (compiled, verified): standard `SimpleGraph` local-sparsity predicate
-  `IsLocallySparse`, saving functions `hjkSaving` and `cherrySaving`, strict dominance theorem
-  `hjkSaving_lt_cherrySaving` on $(0, 1)$, and uniform margin verification
-  `reed_ratio_strict_margin_on_third_to_one` at $\zeta = 1281 / 10000 > 1 / 8$ across
-  $\alpha \in [1/3, 1]$.
-- Planned next modules: `TruthMines/Core/ProbabilisticCombinatorics/{LovaszLocalLemma,Talagrand}.lean`,
-  `CriticalSparsity.lean`, `PrioritySampler.lean`, `IteratedNibble.lean`, `ReedBound.lean`, and
-  `Questions.lean`.
+2. **Breaking the `1/8` Barrier on Reed's Conjecture**:
+   Combining uniform local-sparsity coloring on `σ ∈ [0.196, 0.297]` with the Delcourt–Postle
+   `K_n - M` critical-graph sparsity bound (`arXiv:1911.02672`, Section 4), King's maximum-clique
+   hitting-set theorem (`ω(G) > (2/3)(Δ(G) + 1)`), and fixed-deficit near-clique coloring
+   (`ω(G) > Δ(G) - 2 Δ_sparse`) improves the 2022/2026 record
+   `χ(G) ≤ ⌈0.881(Δ(G) + 1) + 0.119 ω(G)⌉` (`arXiv:2007.07874`, Theorem 1.7) past the `1/8 = 0.125`
+   convex-combination threshold.
+
+## Module Architecture & Status
+
+- `TruthMines/Core/ProbabilisticCombinatorics/LovaszLocalLemma.lean` (**Verified**):
+  Finite uniform product spaces (`unifExpect`, `unifProb`), coordinate-support independence
+  (`piSplitEquiv`, `unifProb_and_eq_mul_of_disjoint`), and the Variable-Model Asymmetric &
+  Symmetric Lovász Local Lemma (`exists_avoiding_of_symmetric_lll`).
+- `TruthMines/Core/ProbabilisticCombinatorics/Talagrand.lean` (**Verified**):
+  Talagrand's convex-distance MGF inequality (`𝔼[exp(f_A² / 4)] ≤ 1 / ℙ(A)`) proved by coordinate
+  induction via the convex-hull minimum `quadCoordDiscrepancy`, together with the Bruhn–Joos
+  upward `(s, c)`-certificate concentration inequality
+  (`unifProb_abs_sub_expect_ge_le_of_upwardCertificates`).
+- `TruthMines/ReedLocalSparsity/Defs.lean` (**Verified**):
+  `IsLocallySparse`, `hjkSaving`, `cherrySaving`, `criticalSparsity`, strict dominance
+  `hjkSaving_lt_cherrySaving`, and `reed_ratio_strict_margin_on_third_to_one`.
+- `TruthMines/ReedLocalSparsity/PrioritySampler.lean` (**Next**):
+  Discrete finite-product priority sampler on `Π v, Fin k × Fin Q`, exact bijective outside-`P₃`
+  coupling reduction, corrected finite-parameter pair/triple integral bounds (fixing the swapped
+  integration domain in Claim 2.4 and signed exponent in Claim 2.5 of `arXiv:2007.07874`),
+  the universal `Δ₈` triple-to-pair separation (`c₁ = 5/6` and `(c₁, c₂) = (4/5, 3/5)`),
+  priority-conditioned coordinate-disjoint telescoping, and Ahlswede–Katona cherry majorization.
+- `TruthMines/ReedLocalSparsity/IteratedNibble.lean` (**Planned**):
+  Initial `Δ`-regular locally `σ`-sparse supergraph embedding, colour-regular `(N / k)`-blowup,
+  one-nibble LLL + Talagrand step with polynomial deviations `Δ^(3/4)` and multiplicity threshold
+  `⌈Δ^(1/8)⌉`, quasirandom sparsity maintenance, and uniform-in-`σ` iterated nibble.
+- `TruthMines/ReedLocalSparsity/CriticalSparsity.lean` & `ReedBound.lean` (**Planned**):
+  `K_n - M` Hall list-coloring, Delcourt–Postle `(m - s)(n - m - s)` critical-graph sparsity,
+  King's theorem, fixed-deficit near-clique reduction, and the unconditional Reed chromatic bound.
