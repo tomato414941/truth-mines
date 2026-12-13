@@ -1919,6 +1919,31 @@ theorem odd_codimTwo_extremal_iff {m : ℕ} (hm1 : 1 ≤ m) {p : ℂ[X]} {a : �
     unfold minHigherDerivDist at hdist0 ⊢
     rwa [hset_eq]
 
+/-- **Sendov's Conjecture 4 for All Odd Codimension-2 Pairs `(n, s) = (2 m + 1, 2 m - 1)`**:
+any degree-`(2 m + 1)` unit-disk (in particular, minimal-disk) polynomial `p` and root `a` of `p`
+attaining `minHigherDerivDist (2 * m - 1) p a = sendovNormalizedRadius (2 * m + 1) (2 * m - 1)`
+has `(2 m - 1)`-st derivative collapsed to a single double root
+`C c * (X - C ζ₀) ^ ((2 * m + 1) - (2 * m - 1))` (`c ≠ 0`), confirming the `(2 m + 1, 2 m - 1)`
+specialization of `SendovConjectureFourExtremalCollapsedDerivative`. -/
+theorem odd_codimTwo_conjecture_four {m : ℕ} (hm1 : 1 ≤ m) {p : ℂ[X]} {a : ℂ}
+    (hp : IsUnitDiskPoly (2 * m + 1) p) (ha : p.IsRoot a)
+    (hext : minHigherDerivDist (2 * m - 1) p a =
+      sendovNormalizedRadius (2 * m + 1) (2 * m - 1)) :
+    ∃ c ζ₀ : ℂ, c ≠ 0 ∧
+      higherDeriv (2 * m - 1) p = C c * (X - C ζ₀) ^ ((2 * m + 1) - (2 * m - 1)) := by
+  rw [sendovNormalizedRadius_odd_codimTwo_eq hm1] at hext
+  obtain ⟨ha_norm, hp_eq⟩ := (odd_codimTwo_extremal_iff hm1 hp ha).mp hext
+  obtain ⟨_, _, hderiv, _⟩ := sendovOddExtremalPoly_properties hm1 ha_norm
+  refine ⟨p.leadingCoeff * (((2 * m + 1).factorial : ℂ) / 2),
+    -(((((m : ℝ) - 1) / ((m : ℝ) + 1) : ℝ) : ℂ) * a), ?_, ?_⟩
+  · refine mul_ne_zero (leadingCoeff_ne_zero.mpr hp.1) ?_
+    exact div_ne_zero (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)) (by norm_num)
+  · rw [show (2 * m + 1) - (2 * m - 1) = 2 by omega]
+    conv_lhs => rw [hp_eq]
+    rw [higherDeriv_C_mul, hderiv]
+    simp only [map_mul, map_neg, sub_neg_eq_add]
+    ring
+
 /-! ## Branch-cut-free quadratic root modulus, compact attainment, and strict even-degree gap -/
 
 private lemma quadratic_min_norm_closed_form (u₁ u₂ : ℂ) :

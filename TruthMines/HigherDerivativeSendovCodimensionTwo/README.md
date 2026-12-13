@@ -23,22 +23,26 @@ Building on the Apache-2.0 Laguerre polar-derivative and Grace–Szegő apolarit
 `TruthMines/Core/Analysis/Polynomial/{PolarDerivative,GraceSzego}.lean` (from
 `google-deepmind/formal-papers`, commit `6fbdced1`), this package **affirmatively resolves Sendov's
 odd-degree codimension-two conjecture for all odd $n = 2m + 1 \ge 3$ with complete extremal
-classification**, **proves the first strict degree-monotonicity step $\rho_{s+2, s} < \rho_{s+1, s}$
-of Conjecture 5 for all $s \ge 2$**, **disproves Sendov's even-degree codimension-two conjecture
-for every even degree $n = 2m + 2 \ge 6$** via a closed-form chiral three-point unit-circle family,
-using Szegő binomial composition and Laguerre polar-derivative multiplicity disks to certify full root-by-root deviation maxima.
+classification** (and derives the universal codimension-two upper bound
+$\rho_{n, n - 2} \le \frac{2(n - 1)}{n + 1}$ for all $n \ge 3$, yielding the first strict
+degree-monotonicity step $\rho_{s+2, s} < \rho_{s+1, s}$ of Conjecture 5 as a corollary for all
+$s \ge 2$), and **disproves Sendov's even-degree codimension-two conjecture for every even degree
+$n = 2m + 2 \ge 6$** via a closed-form chiral three-point unit-circle family, using Szegő binomial
+composition and Laguerre polar-derivative multiplicity disks to certify full root-by-root deviation maxima.
 
 ## Main Verified Results
 
 * **Affirmative Resolution of Sendov's Odd-Degree Codimension-2 Conjecture & Full Extremal Classification**
-  (`CodimensionTwoUpperBound.lean`, `sendovNormalizedRadius_odd_codimTwo_eq`, `odd_codimTwo_extremal_iff`):
+  (`CodimensionTwoUpperBound.lean`, `sendovNormalizedRadius_odd_codimTwo_eq`,
+  `odd_codimTwo_extremal_iff`, `odd_codimTwo_conjecture_four`):
   For every $m \ge 1$ ($n = 2m + 1 \ge 3$),
   $$\rho_{2m + 1, 2m - 1} \;=\; \frac{2m}{m + 1} \;=\; \frac{2(n - 1)}{n + 1},$$
   and a degree-$(2m + 1)$ unit-disk polynomial $p$ with root $a$ attains $\frac{2m}{m + 1}$ if and
   only if $|a| = 1$ and
   $$p(z) \;=\; c\,(z - a)\!\left(z^2 + \frac{2m}{m + 1}\,a z + a^2\right)^m \qquad (c \ne 0),$$
   whose $(2m - 1)$-st derivative collapses to $c\,\frac{(2m + 1)!}{2}\bigl(z + \frac{m - 1}{m + 1} a\bigr)^2$
-  (confirming Sendov's Conjecture 4 across all odd codimension-two pairs).
+  (`odd_codimTwo_conjecture_four`, confirming the odd codimension-two specialization of Sendov's
+  Conjecture 4).
 * **Complete Disproof of Sendov's Even-Degree Codimension-2 Conjecture for All Even $n \ge 6$**
   (`ChiralEvenDisproof.lean`, `isSendovMinimalDiskPoly_chiralEvenPoly`,
   `chiralEvenPoly_collapsed_deriv_and_dist`, `sendov_even_codimTwo_conjecture_false_for_all_ge_six`,
@@ -50,10 +54,13 @@ using Szegő binomial composition and Laguerre polar-derivative multiplicity dis
   yields a collapsed $(2m)$-th derivative at $\zeta_0(m)$ and strict inequality for **every** even
   $n = 2m + 2 \ge 6$ ($m \ge 2$):
   $$1 + \sqrt{\frac{(n - 2)(n - 4)}{n(n + 2)}} \;<\; 2\sqrt{\frac{m}{m + 2}} \;=\; \sqrt{\frac{4(n - 2)}{n + 2}} \;\le\; \rho_{2m + 2, 2m} \;<\; \frac{2(2m + 1)}{2m + 3}.$$
-* **Universal Codimension-2 Upper Bound & First-Step Conjecture 5 Strict Degree Monotonicity**
+* **Universal Codimension-2 Upper Bound & First-Step Conjecture 5 Corollary**
   (`CodimensionTwoUpperBound.lean`, `sendovNormalizedRadius_codimTwo_le`,
   `sendovNormalizedRadius_codimTwo_lt_codimOne`):
-  For every $n \ge 3$, $\rho_{n, n - 2} \le \frac{2(n - 1)}{n + 1}$, and for every $s \ge 2$,
+  For every $n \ge 3$, $\rho_{n, n - 2} \le \frac{2(n - 1)}{n + 1}$. Combined with the classical
+  codimension-one value $\rho_{s + 1, s} = \frac{2s}{s + 1}$ (`sendovNormalizedRadius_codimOne_eq`),
+  this immediately gives the first strict degree-monotonicity step of Sendov's Conjecture 5 for
+  every $s \ge 2$:
   $$\rho_{s + 2, s} \;\le\; \frac{2(s + 1)}{s + 3} \;<\; \frac{2s}{s + 1} \;=\; \rho_{s + 1, s}.$$
 ## Supporting Machinery (`PolarMultiplicityDisk.lean`)
 
@@ -66,13 +73,14 @@ composition (`GraceSzego.lean`) with $\nu$-fold Laguerre polar-derivative recipr
 (`PolarDerivative.lean`) to show that for all $1 \le \nu \le s < n$, any peripheral zero $a$
 ($|a| = 1$) of multiplicity $\ge \nu$ of a degree-$n$ unit-disk polynomial $p$ has a zero of
 $p^{(s)}$ in $\overline{D}\!\left(\frac{\nu}{s + 1} a,\, 1 - \frac{\nu}{s + 1}\right)$
-(distance $\le \frac{2(s + 1 - \nu)}{s + 1}$, attained across all $1 \le \nu \le s < n$).
+(distance $\le \frac{2(s + 1 - \nu)}{s + 1}$, attained at degree $n = s + 1$ for every
+$1 \le \nu \le s$ by $p(z) = (z - 1)^\nu (z + 1)^{s + 1 - \nu}$ in `meir_sharma_multiplicity_sharp`).
 
 ## Module Structure
 
 * `PolarMultiplicityDisk.lean` — Szegő binomial composition and Laguerre polar-derivative reciprocal
   duality for $(X^\nu G)^{(s)}$, arbitrary-multiplicity Meir–Sharma peripheral-zero disk theorem,
-  and sharpness witnesses.
+  and sharpness witnesses at degree $n = s + 1$.
 * `CodimensionTwoUpperBound.lean` — Top-three power-sum coefficient formulas, universal
   enclosing-radius theorem and equality rigidity for
   all $n \ge 3$, affirmative resolution and extremal classification for all odd $n = 2m + 1$,

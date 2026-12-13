@@ -18,12 +18,13 @@ sharp even-degree open conjecture:
 
 * **Settled (Affirmative)**:
   - `SendovOddCodimensionTwoConjecture`: `ρ_{2m+1, 2m-1} = 2 m / (m + 1)` for all `m ≥ 1`, with
-    complete extremal polynomial classification (confirming Sendov's Conjecture 4 collapsed
-    derivative for all odd codimension-two pairs).
+    complete extremal polynomial classification (`odd_codimTwo_extremal_iff`, confirming the odd
+    codimension-two specialization `odd_codimTwo_conjecture_four` of Sendov's Conjecture 4).
+* **Settled (Two-Sided Even-Degree Bounds & First-Step Degree Monotonicity)**:
   - `HigherDerivativeSendovCodimensionTwoStructure`: universal even-degree chiral disproof
     `1 + √(((n - 2)(n - 4))/(n(n + 2))) < 2 √(m / (m + 2)) ≤ ρ_{2m+2, 2m} < 2(2m + 1)/(2m + 3)`
     for all `m ≥ 2` (with exact root-by-root maximum `2 √(m / (m + 2))` uniquely attained at `z = 1`
-    on `chiralEvenPoly m ∈ P_{2m + 2}`) and first-step strict degree monotonicity
+    on `chiralEvenPoly m ∈ P_{2m + 2}`) and the first-step strict degree-monotonicity corollary
     `ρ_{s+2, s} < ρ_{s+1, s}` of Sendov's Conjecture 5 for all `s ≥ 2`.
 * **Disproved**:
   - `SendovEvenCodimensionTwoConjecture` (`sendovEvenCodimensionTwoConjecture_disproved`):
