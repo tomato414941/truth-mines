@@ -87,7 +87,7 @@ lemma weight_witness {N i : ℕ} (hi : i ≤ N) {x : Space d} (h : A.weight E N 
     A.smooth (scale (i+2)) (gate E N (i+1)) x ≠ 0 ∧
     A.smooth (scale i) (gate E N i) x ≠ 1 := by
   rw [weight, ContinuousMap.sub_apply, sub_ne_zero] at h
-  rcases A.weight_cases E hi x with e|e <;> rw [e] at h ⊢ 
+  rcases A.weight_cases E hi x with e|e <;> rw [e] at h ⊢
   · exact ⟨h, zero_ne_one⟩
   · exact ⟨one_ne_zero,h.symm⟩
 
