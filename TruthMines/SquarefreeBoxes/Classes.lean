@@ -26,12 +26,14 @@ variable {τ : Type} {p : Poly τ} {t : τ → ℕ} {H Z ε C : ℝ}
 
 theorem ClassBound.modulus (h : ClassBound p t H ε C)
     (hZ : 0 < Z) (hZH : Z ≤ H) {b : ℕ} (hb : 0 < b)
+    {r : ℤ[X]} (hr : ∀ (b n : ℕ), (b : ℤ)^2 ∣ (fibre p t).eval (n : ℤ) →
+      b ∣ PolynomialPowerFree.value r n)
     (s : Finset ℕ) (hs : ∀ i ∈ s, 0 < i ∧ (i : ℝ) ≤ H)
     (hc : ∀ i ∈ s, Candidate (fibre p t) Z b i) :
-    Z * #s ≤ PolynomialPowerFree.rho (fibre p t) b * (C * H ^ (1 + ε)) := by
-  let f := fibre p t
+    Z * #s ≤ PolynomialPowerFree.rho r b * (C * H ^ (1 + ε)) := by
+  let f := r
   let u := (range b).filter (fun i => b ∣ PolynomialPowerFree.value f i)
-  have he : PolynomialPowerFree.rho (fibre p t) b * (C * H ^ (1 + ε)) =
+  have he : PolynomialPowerFree.rho r b * (C * H ^ (1 + ε)) =
       ∑ _j ∈ u, C * H ^ (1 + ε) := by
     rw [PolynomialPowerFree.rho_eq_card, sum_const, nsmul_eq_mul]
   rw [he]
@@ -39,7 +41,7 @@ theorem ClassBound.modulus (h : ClassBound p t H ε C)
   · intro i hi
     have hh := Nat.mod_modEq i b
     exact ⟨i%b, mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt i hb),
-      (PolynomialPowerFree.same_residue f hh).mpr (hc i hi).1⟩, hh.symm⟩
+      (PolynomialPowerFree.same_residue f hh).mpr (hr _ _ (hc i hi).1)⟩, hh.symm⟩
   · intro j _ r hr heq
     refine h b Z hb hZ hZH r (fun i hi => hs i (hr hi)) ?_
       (fun hbZ i hi => (hc i (hr hi)).2 hbZ)
@@ -54,13 +56,13 @@ lemma mem_sfDivisors {b n : ℕ} (hn : 0 < n) :
 
 theorem ClassBound.total (h : ClassBound p t H ε C) (hC : 0 < C) (hZ : 0 < Z)
     (hZH : Z ≤ H) {D : ℤ} (hne : D ≠ 0) (hd : Resultant (fibre p t) D)
-    {a : ℕ} {B : ℝ} (ha : (fibre p t).coeff a ≠ 0)
-    (hB : ((max (fibre p t).natDegree ((fibre p t).coeff a).natAbs : ℕ) : ℝ) ≤ B)
+    {B : ℕ} (hB : Reduction (fibre p t) B)
     (s : Finset ℕ) (hs : ∀ i ∈ s, 0 < i ∧ (i : ℝ) ≤ H) (hl : ∀ i ∈ s, Large (fibre p t) Z i) :
-    Z * #s ≤ (∑ b ∈ sfDivisors D.natAbs, B ^ #b.primeFactors) * (C * H ^ (1 + ε)) := by
+    Z * #s ≤ (∑ b ∈ sfDivisors D.natAbs, (B : ℝ) ^ #b.primeFactors) * (C * H ^ (1 + ε)) := by
+  obtain ⟨f,ha,hf⟩ := hB
   have hz := Int.natAbs_pos.mpr hne
   rw [sum_mul]
-  refine count_by s (sfDivisors D.natAbs) Z (fun b => B ^ #b.primeFactors * (C * H ^ (1 + ε)))
+  refine count_by s (sfDivisors D.natAbs) Z (fun b => (B : ℝ) ^ #b.primeFactors * (C * H ^ (1 + ε)))
     (fun i b => Candidate (fibre p t) Z b i) ?_ ?_
   · intro i hi
     obtain ⟨b,hb,hb',hc⟩ := (hl i hi).candidate hd
@@ -68,9 +70,8 @@ theorem ClassBound.total (h : ClassBound p t H ε C) (hC : 0 < C) (hZ : 0 < Z)
   · intro b hb r hr hc
     have hsf := ((mem_sfDivisors hz).mp hb).2
     have hh := hZ.trans_le hZH
-    refine (h.modulus hZ hZH (Nat.pos_of_ne_zero hsf.ne_zero) r
+    refine (h.modulus hZ hZH (Nat.pos_of_ne_zero hsf.ne_zero) hf r
       (fun i hi => hs i (hr hi)) hc).trans ?_
-    exact mul_le_mul_of_nonneg_right ((rho_bound ha hsf).trans
-      (pow_le_pow_left₀ (Nat.cast_nonneg _) hB _)) (by positivity)
+    exact mul_le_mul_of_nonneg_right (rho_bound ha hsf) (by positivity)
 
 end SquarefreeBoxes

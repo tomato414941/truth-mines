@@ -18,7 +18,7 @@ def Large (f : ℤ[X]) (Z : ℝ) (n : ℕ) : Prop :=
   f.eval (n : ℤ) ≠ 0 ∧ ∃ m : ℕ, Squarefree m ∧ Z < m ∧ (m : ℤ) ^ 2 ∣ f.eval (n : ℤ)
 
 def Candidate (f : ℤ[X]) (Z : ℝ) (b n : ℕ) : Prop :=
-  b ∣ PolynomialPowerFree.value f n ∧
+  (b : ℤ)^2 ∣ f.eval (n : ℤ) ∧
   ((b : ℝ) ≤ Z → ∃ g : ℕ, Hit f b g n ∧ Z < (b : ℝ) * g)
 
 lemma split_modulus {m : ℕ} (hm : Squarefree m) (D : ℕ) :
@@ -52,13 +52,13 @@ theorem Large.candidate {f : ℤ[X]} {D : ℤ} {Z : ℝ} {n : ℕ}
   obtain ⟨b,g,rfl,hb,hb',hc,hg⟩ := split_modulus hm D.natAbs
   rw [Nat.cast_mul] at hZ hv
   have hh := (dvd_pow_self ((b : ℤ) * g) (show (2 : ℕ) ≠ 0 by decide)).trans hv
-  refine ⟨b,hb,hb', Int.natCast_dvd.mp ((dvd_mul_right ..).trans hh), ?_⟩
+  rw [mul_pow] at hv
+  refine ⟨b,hb,hb', (dvd_mul_right ..).trans hv, ?_⟩
   intro hbZ
   have hlarge : 1 < g := by
     by_contra! hle
     exact hZ.not_ge ((mul_le_of_le_one_right (Nat.cast_nonneg _)
       (Nat.cast_le_one.mpr hle)).trans hbZ)
-  rw [mul_pow] at hv
   exact ⟨g, ⟨hlarge,hc,hne,(dvd_mul_left ..).trans hv, hd.slope hg ((dvd_mul_left ..).trans hh)⟩, hZ⟩
 
 end SquarefreeBoxes

@@ -52,9 +52,6 @@ end
 lemma int_le (v : FinPlace ℚ) (m : ℤ) : v.abv m ≤ 1 :=
   IsNonarchimedean.apply_intCast_le_one (by simp) (map_one _) (fun x => by simp) v.isNonarchimedean
 
-lemma ord_nonneg (v : FinPlace ℚ) (m : ℤ) : 0 ≤ ord v.place m :=
-  neg_nonneg.mpr (log_nonpos (v.abv.nonneg _) (int_le v m))
-
 lemma ord_nat (v : FinPlace ℚ) (m : ℕ) : 0 ≤ ord v.place m :=
   neg_nonneg.mpr (log_nonpos (v.abv.nonneg _) (AbcCounting.nat_le v m))
 
