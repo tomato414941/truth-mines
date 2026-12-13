@@ -12,7 +12,7 @@ public import TruthMines.SeparatedSubsetSumsHarperBound.CascadeProfiles
 /-!
 # Resolution of Esther Notik's Conjecture on Separated Subset Sums at the Harper Bound
 
-This module resolves **Esther Notik's Conjecture** (`arXiv:2611.17360v1`, Section 7, Item 3) in
+This module resolves **Esther Notik's Conjecture** (`arXiv:2611.17360v1`, Section 7, Item 4) in
 full generality for every dimension `n ≥ 6`:
 
 * **Real `1`-separated threshold (`notik_conjecture_real` / `notik_conjecture_realSeparatedThreshold`)**:
@@ -1480,7 +1480,7 @@ private theorem shift_invariant_five_pair_contradiction {a b c d e δ : ℝ}
   linarith
 
 set_option maxHeartbeats 400000 in
-/-- **Esther Notik's Conjecture (`arXiv:2611.17360v1`, Section 7, Item 3)**:
+/-- **Esther Notik's Conjecture (`arXiv:2611.17360v1`, Section 7, Item 4)**:
 For every `n ≥ 6` and every positive real `n`-tuple `x : Fin n → ℝ` with `1`-separated subset sums,
 at least one coordinate satisfies `(harperH n + 1 : ℝ) ≤ x i`. -/
 theorem notik_conjecture_real {n : ℕ} (hn : 6 ≤ n) {x : Fin n → ℝ}
