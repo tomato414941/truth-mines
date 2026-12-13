@@ -23,7 +23,7 @@ variable {k K V ι ι' : Type} [Field k] [Field K] [CharZero K] [Algebra k K]
   [AddCommGroup V] [Module ℚ V] {Λ : Submodule ℤ V} {W : Submodule ℚ K}
   (C : Parameters k Λ W)
 
-private lemma extend_assignment {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
+lemma extend_assignment {K V W : Type*} [Field K] [AddCommGroup V] [Module K V]
     [AddCommGroup W] [Module K W] {x : ι → V}
     (hx : LinearIndependent K x) (y : ι → W) :
     ∃ ψ : V →ₗ[K] W, ∀ i, ψ (x i) = y i := by
