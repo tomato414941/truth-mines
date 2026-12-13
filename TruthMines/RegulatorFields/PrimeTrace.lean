@@ -31,7 +31,7 @@ def primeMatrix : Matrix (PPlace F p) (PPlace F p) ℚ :=
 
 def primeTrace : ℚ := (primeMatrix hE g).trace - 1
 
-private def permutation : Equiv.Perm (F →+* ℂ_[p]) where
+def moveEquiv : Equiv.Perm (F →+* ℂ_[p]) where
   toFun := move hE g
   invFun := move hE g⁻¹
   left_inv σ := by rw [← move_mul, inv_mul_cancel]; ext; rfl
@@ -42,7 +42,7 @@ lemma sum_primeMatrix (w : PPlace F p) : ∑ v, primeMatrix hE g v w = 1 := by
   calc
     _ = ∑ σ, f (move hE g σ) :=
       Fintype.sum_fiberwise (PPlace.ofHom p) (f ∘ move hE g)
-    _ = ∑ σ, f σ := Equiv.sum_comp (permutation hE g) f
+    _ = ∑ σ, f σ := Equiv.sum_comp (moveEquiv hE g) f
     _ = ∑ _ : NormLog.Fiber w, (w.val.deg : ℚ)⁻¹ := by
       unfold f
       rw [← Finset.sum_filter]
