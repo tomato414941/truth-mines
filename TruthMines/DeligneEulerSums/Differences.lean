@@ -20,7 +20,7 @@ open OAI.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor
 
 variable {A B f g : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {k : Shift r} {s : Γ} {u v : List Bool} {a b : ℂ}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {k : Shift r} {s : Γ} {u v : List Bool} {a b : ℂ}
     {n : ℕ} {H : Subgroup Γ}
 
 theorem Pivot.unit (hf : aug f = 1) : Pivot [] 1 f where
@@ -115,20 +115,20 @@ theorem append_pivot (h : Test k u a s) (hs : s ∈ H)
     ∃ c : ℂ, c ≠ 0 ∧ ∃ g ∈ k.orbitSpan H, Pivot (u ++ v) c g :=
   ⟨_, mul_ne_zero h.nz hb, _, k.difference_mem hs hf, difference_pivot h p⟩
 
-theorem odd_pivots (tests : ∀ i, Odd i → ∃ a s, s ∈ H ∧ Test k (word [i]) a s)
-    (w : List ℕ) (hw : AllOdd w) :
+theorem list_pivots {P : ℕ → Prop} (tests : ∀ i, P i → ∃ a s, s ∈ H ∧ Test k (word [i]) a s)
+    (w : List ℕ) (hw : ∀ i ∈ w, P i) :
     ∃ c : ℂ, c ≠ 0 ∧ ∃ g ∈ k.orbitSpan H, Pivot (word w) c g := by
   induction w with
   | nil => exact ⟨1, one_ne_zero, 1, k.unit_mem H, .unit (by simp)⟩
   | cons i w ih =>
     obtain ⟨a,s,hs,h⟩ := tests i (hw i (by simp))
-    obtain ⟨b,hb,f,hf,p⟩ := ih (hw.suffix (List.suffix_cons ..))
+    obtain ⟨b,hb,f,hf,p⟩ := ih (fun j hj => hw j (List.mem_cons_of_mem _ hj))
     rw [show i::w = [i] ++ w by rfl, word_append]
     exact append_pivot h hs hf p hb
 
 end Shift
 
-theorem Generators.restricted (h : Generators k B)
+theorem Generators.restricted {r : Actor A Γ} {k : Shift r} (h : Generators k B)
     (hp : ∀ s, r.χ s = 1 → ∃ n : ℕ, 0 < n ∧ s^n ∈ H)
     (i) (hi : Odd i) : ∃ a s, s ∈ H ∧ Test k (word [i]) a s := by
   obtain ⟨a,s,t⟩ := h.tests ⟨[i], Deligne.single hi⟩

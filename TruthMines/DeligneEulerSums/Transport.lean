@@ -20,10 +20,10 @@ open OAI.NumberTheory.Transcendence.Curves Series
 open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 variable {A : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {n m d e : ℕ} {a b : ℂ} {s t : Γ}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {n m d e : ℕ} {a b : ℂ} {s t : Γ}
 
 /-- The embedded Magnus series of a displacement, with constant term removed. -/
-structure Shift (r : Actor A Γ) where
+structure Shift (r : Actor A Γ reflFlag) where
   D : Γ → Series₂
   aug_zero (s : Γ) : aug (D s) = 0
   identity : D 1 = 0
@@ -32,7 +32,7 @@ structure Shift (r : Actor A Γ) where
 namespace Shift
 
 /-- The displacement of the ordinary associator. -/
-def ordinaryShift (r : Actor A Γ) : Shift r where
+def ordinaryShift (r : Actor A Γ reflFlag) : Shift r where
   D := r.Δ r.ι
   aug_zero := r.aug_Δ _
   identity := r.Δ_one _

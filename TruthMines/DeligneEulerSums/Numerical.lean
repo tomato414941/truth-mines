@@ -38,12 +38,7 @@ def multipleLi (z : ℂ) (s : List ℕ) : ℂ := limUnder atTop (partialLi z s)
 /-- Alternating only on the largest summation variable. -/
 def euler (s : List ℕ) := multipleLi (-1) s
 
-def Positive (s : List ℕ) := ∀ n ∈ s, 0 < n
-
 variable {s : List ℕ} {z : ℂ}
-
-theorem AllOdd.positive (hs : AllOdd s) : Positive s :=
-  fun i hi => pos_of_odd (hs i hi)
 
 theorem Positive.tail {k : ℕ} (h : Positive (k::s)) : Positive s :=
   fun i hi => h i (List.mem_cons_of_mem k hi)

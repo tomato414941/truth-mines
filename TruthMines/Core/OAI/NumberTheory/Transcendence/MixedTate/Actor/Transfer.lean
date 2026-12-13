@@ -399,8 +399,8 @@ open scoped ComplexConjugate
 its first tangent and an auxiliary family of numbers. -/
 def Attached {Γ : Type} [Group Γ] [TopologicalSpace Γ]
     (e : ℤ_[2] →+* ℂ) (χ : Γ →* ℤ_[2])
-    {I : Type} (u v : Γ → I → ℂ) : Prop :=
-  ∃ a : Actor m.A.val Γ, a.ι = e ∧ a.χ = χ ∧
+    {I : Type} (u v : Γ → I → ℂ) (reflection : Bool := true) : Prop :=
+  ∃ a : Actor m.A.val Γ reflection, a.ι = e ∧ a.χ = χ ∧
   ∃ d : Γ → PowS ℤ_[2],
     (∀ s, aug (d s) = 1) ∧ d 1 = 1 ∧
     (∀ s t, d (s*t) = d s * a.φ s (d t)) ∧
@@ -411,19 +411,19 @@ def Attached {Γ : Type} [Group Γ] [TopologicalSpace Γ]
       ∀ i, G.edge (u s i) (v s i)
 
 /-- Keep both recovered transports when constructing the actor. -/
-theorem actor_paths
+theorem actor_paths_over (reflection : Bool)
     (period_m : m.t = period) (kz : IsKZ m.A.val)
     (real : ∀ w, conj (m.A.val w) = m.A.val w)
     {Γ : Type} [Group Γ] [TopologicalSpace Γ] [CompactSpace Γ]
     (e : ℤ_[2] →+* ℂ) (χ : Γ →* ℤ_[2]) (hχ : Continuous χ)
-    (c g : Γ) (hc : χ c = -1) (hg : χ g = 5)
+    (c g : Γ) (hc : reflection = true → χ c = -1) (hg : χ g = 5)
     (z : Γ → Bool → U ℤ_[2]) (cont : Continuous z)
     (zone : z 1 = x)
     (zmul : ∀ s t, z (s*t) = fun i => runU (z s) (z t i))
     {I : Type} (u v : Γ → I → ℂ)
     (hswitch : ∀ s, ∃ G : Graph,
-      m.Switch e G (χ s) (z s) ∧ (s = c → G.Conjugates) ∧ ∀ i, G.edge (u s i) (v s i)) :
-    m.Attached e χ u v := by
+      m.Switch e G (χ s) (z s) ∧ (reflection = true → s = c → G.Conjugates) ∧ ∀ i, G.edge (u s i) (v s i)) :
+    m.Attached e χ u v reflection := by
   choose G hs hconj aux using hswitch
   choose d hd ht hb using fun s => (hs s).displacement_paths
   have hu s := (hs s).diag_unit
@@ -432,10 +432,10 @@ theorem actor_paths
   have dmul (s t) : d (s*t) = fun i => runU (z s) (d t i) * d s i :=
     (hd _).unique (by rw [zmul]; exact (hd s).comp (hd t)) (hu (s*t))
   let h (s) := (d s true)⁻¹ * d s false
-  have hc' : h c = 1 := by
+  have hc' (hr : reflection = true) : h c = 1 := by
     have eq : (G c).Twin m.A m.A := by
       intro w
-      simpa [real] using hconj c rfl (m.A.val w)
+      simpa [real] using hconj c hr rfl (m.A.val w)
     apply carry_inj (hs c).inj
     rw [map_one]
     exact m.psiU_eq_one _ (mul_eq_left.mp ((ht c).uniq eq))
@@ -454,12 +454,12 @@ theorem actor_paths
     apply mul_left_cancel (a := d s true)
     rw [←mul_assoc (d s true) (dia _ _), (hd s).inter]
     simp [mul_assoc]
-  have fc i : f c (x i) = (x i)⁻¹ := by
+  have fc (hr : reflection = true) i : f c (x i) = (x i)⁻¹ := by
     have fdiag : f c (x i) = dia (z c) i := by
       cases i
       · exact ff c
-      · simpa [hc'] using ft c
-    rw [fdiag, (hs c).diag_int (-1) (by simpa), zpow_neg, zpow_one]
+      · simpa [hc' hr] using ft c
+    rw [fdiag, (hs c).diag_int (-1) (by simpa using hc hr), zpow_neg, zpow_one]
   have p s (n : ℕ) (hn : χ s = n) :
       φ s (1 + X false) = (1 + X false)^n ∧
         (h s).val * φ s (1 + X true) = (1 + X true)^n * (h s).val := by
@@ -470,7 +470,7 @@ theorem actor_paths
       rfl
     · rw [← x_val, fval]
       exact congrArg Subtype.val ((ft s).trans (by rw [e']))
-  let a : Actor m.A.val Γ := by
+  let a : Actor m.A.val Γ reflection := by
     refine {
       kz := kz
       compact := inferInstance
@@ -479,14 +479,14 @@ theorem actor_paths
       χ := χ
       c := c
       g := g
-      χ_c := hc
+      χ_c_if := hc
       χ_g := hg
       continuous_χ := hχ
       h := fun s => (h s).val
       φ := φ
       aug_h := fun s => aug_principal _
       h_one := by simp [h, done]
-      h_c := by rw [hc']; rfl
+      h_c_if := fun hr => by rw [hc' hr]; rfl
       aug_φ := by simp [φ]
       ψ := m.psi
       aug_ψ := m.aug_psi
@@ -498,8 +498,8 @@ theorem actor_paths
         exact congrArg Subtype.val m.psiU_true
       φ_ker := fun {s} ks => by simpa using p s 1 (by simpa)
       φ_g := p g 5 (by simpa)
-      φ_c := fun i => by
-        rw [← x_val, fval, fc]
+      φ_c_if := fun hr i => by
+        rw [← x_val, fval, fc hr]
         exact congrArg Subtype.val (mul_inv_cancel (x i))
       continuous_h := ?_
       h_mul := ?_
@@ -542,6 +542,25 @@ theorem actor_paths
         (((m.B false).val * m.psi (Series.map e (d s false).val)) w)
       rw [← val_carry, ← val_psiU]
       exact hb s w
+
+theorem actor_paths
+    (period_m : m.t = period) (kz : IsKZ m.A.val)
+    (real : ∀ w, conj (m.A.val w) = m.A.val w)
+    {Γ : Type} [Group Γ] [TopologicalSpace Γ] [CompactSpace Γ]
+    (e : ℤ_[2] →+* ℂ) (χ : Γ →* ℤ_[2]) (hχ : Continuous χ)
+    (c g : Γ) (hc : χ c = -1) (hg : χ g = 5)
+    (z : Γ → Bool → U ℤ_[2]) (cont : Continuous z)
+    (zone : z 1 = x)
+    (zmul : ∀ s t, z (s*t) = fun i => runU (z s) (z t i))
+    {I : Type} (u v : Γ → I → ℂ)
+    (hswitch : ∀ s, ∃ G : Graph,
+      m.Switch e G (χ s) (z s) ∧ (s = c → G.Conjugates) ∧ ∀ i, G.edge (u s i) (v s i)) :
+    m.Attached e χ u v := by
+  refine m.actor_paths_over true period_m kz real e χ hχ c g (fun _ => hc) hg
+    z cont zone zmul u v ?_
+  intro s
+  obtain ⟨G,hs,hb,ha⟩ := hswitch s
+  exact ⟨G,hs,fun _ => hb,ha⟩
 
 /-- Produce the arithmetic Hoffman input from transfer on loops. -/
 theorem actor

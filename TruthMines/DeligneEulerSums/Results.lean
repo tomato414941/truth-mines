@@ -37,17 +37,6 @@ theorem two_free : ∀ a : Unit → ℤ, ∏ i, logTwo.alpha i ^ a i = 1 → a =
   have he : (2:ℝ) ^ a () = 1 := by simpa [norm_zpow] using congrArg norm ee
   exact (zpow_eq_one_iff_right₀ (by norm_num : (0:ℝ) ≤ 2) (by norm_num)).mp he
 
-/-- The arithmetic subgroup fixes both the roots of 2-power order
-and the specified number field. -/
-def stabilizer (r : Actor associator Gamma) (K : IntermediateField ℚ ℂ) : Subgroup Gamma where
-  carrier := { s | r.χ s = 1 ∧ s.val ∈ GK K }
-  one_mem' := ⟨map_one _, (GK K).one_mem⟩
-  mul_mem' {s t} hs ht := ⟨by rw [map_mul,hs.1,ht.1,mul_one], (GK K).mul_mem hs.2 ht.2⟩
-  inv_mem' {s} hs := by
-    have e := congrArg r.χ (inv_mul_cancel s)
-    rw [map_mul,hs.1,mul_one,map_one] at e
-    exact ⟨e,(GK K).inv_mem hs.2⟩
-
 theorem levelTwo : EndpointData associator minusOne.path.val where
   shuffle := minusOne.traverse.shuffle
   distribution := minusOne_distribution

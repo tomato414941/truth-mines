@@ -47,6 +47,19 @@ theorem fixes_power (K : IntermediateField ℚ ℂ) [NumberField K] (s : GQ) :
     (Subgroup.FiniteIndex.index_ne_zero (H := GK K)) s
   exact ⟨n,hn,he⟩
 
+/-- The arithmetic subgroup fixes both the roots of 2-power order
+and the specified number field. -/
+def stabilizer {A : Series₂} {F : IntermediateField ℚ ℂ} {flag : Bool}
+    (r : MixedTate.Hoffman.Actor A ↥(GK F) flag) (K : IntermediateField ℚ ℂ) :
+    Subgroup (GK F) where
+  carrier := { s | r.χ s = 1 ∧ s.val ∈ GK K }
+  one_mem' := ⟨map_one _, (GK K).one_mem⟩
+  mul_mem' {s t} hs ht := ⟨by rw [map_mul,hs.1,ht.1,mul_one], (GK K).mul_mem hs.2 ht.2⟩
+  inv_mem' {s} hs := by
+    have e := congrArg r.χ (inv_mul_cancel s)
+    rw [map_mul,hs.1,mul_one,map_one] at e
+    exact ⟨e,(GK K).inv_mem hs.2⟩
+
 theorem graph_over {ι : Type} (x y : ι → ℂ)
     (h : ∀ p : MvPolynomial ι K, aeval x p = 0 → aeval y p = 0) :
     ∃ G : Graph, (∀ i, G.edge (x i) (y i)) ∧ ∀ z : K, G.edge z.val z.val := by

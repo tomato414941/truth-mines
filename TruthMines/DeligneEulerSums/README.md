@@ -78,7 +78,7 @@ alternating sums. The Dirichlet assembly is outside the proof dependencies.
    action. Weight one comes from the translation of a logarithm of 2.
 4. [Transport](Transport.lean) iterates commutators along a Lyndon
    factorization. [Rows](Rows.lean) proves the resulting matrices have
-   full rank by reduction of normalized integer entries modulo 2.
+   full rank by reduction of normalized 2-adic integer entries modulo 2.
    [Density](Density.lean) eliminates successive groups of variables of
    a polynomial vanishing on the orbit.
 5. For linear relations, [Differences](Differences.lean) builds ordered

@@ -39,9 +39,10 @@ namespace Mark
 
 variable (m : Mark)
 
-theorem rational_poles (hq : (m.ξ : ℂ) ∈ Q) :
-    ∃ P : Bool ↪ Q, poleMap P (algebraMap Q ℂ) = m.p := by
-  let a : Q := ⟨_,hq⟩
+theorem poles_over {F : IntermediateField ℚ ℂ} (hq : (m.ξ : ℂ) ∈ F) :
+    ∃ P : Bool ↪ F, poleMap P (algebraMap F ℂ) = m.p := by
+  let inc := algebraMap F ℂ
+  let a : F := ⟨_,hq⟩
   have ha : a ≠ 0 := by
     intro e
     have := congrArg inc e
@@ -52,6 +53,9 @@ theorem rational_poles (hq : (m.ξ : ℂ) ∈ Q) :
   cases i
   · exact map_zero inc
   · exact map_inv₀ inc a
+
+theorem rational_poles (hq : (m.ξ : ℂ) ∈ Q) :
+    ∃ P : Bool ↪ Q, poleMap P (algebraMap Q ℂ) = m.p := m.poles_over hq
 
 theorem motion [NumberField K] [Fintype I] [Nonempty I]
     (hq : (m.ξ : ℂ) ∈ Q) (hK : Complex.I ∈ K) (L : LogData Q I)

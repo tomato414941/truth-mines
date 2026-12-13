@@ -102,7 +102,7 @@ theorem substitution {F : Change ℂ} (hF : Aug F)
   · rw [eq]; exact (ht _).integral _ hw hd
 
 variable {A : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {s : Γ}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {s : Γ}
 
 theorem inertia (hs : r.χ s = 1) (h : Layer n d a (r.Δ r.ι s))
     (hn : 0 < n) (hf : Layer m e b f) :

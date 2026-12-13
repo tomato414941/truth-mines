@@ -1,4 +1,5 @@
 -- Modified for Truth Mines to use the TruthMines.Core.OAI import prefix.
+-- Modified for Truth Mines to separate conjugation from the filtered action.
 module
 
 public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.KZ
@@ -39,8 +40,11 @@ def tuple (A : Words ℂ Bool) (z : ℂ) : Option (List Bool) → ℂ
 
 local notation "R" => ℤ_[2]
 
-/-- Cocycle with transport property. -/
-structure Actor (A : Words ℂ Bool) (Γ : Type*) [Group Γ] [TopologicalSpace Γ] where
+/-- Cocycle with transport property. The flag records whether complex
+conjugation belongs to the group acting on the paths. Over an imaginary
+number field we only need the clauses independent of conjugation. -/
+structure Actor (A : Words ℂ Bool) (Γ : Type*) [Group Γ] [TopologicalSpace Γ]
+    (reflection : Bool := true) where
   kz : IsKZ A
   compact : CompactSpace Γ
   ι : R →+* ℂ
@@ -51,7 +55,7 @@ structure Actor (A : Words ℂ Bool) (Γ : Type*) [Group Γ] [TopologicalSpace �
   /-- Complex conjugation -/
   c : Γ
   g : Γ
-  χ_c : χ c = -1
+  χ_c_if : reflection = true → χ c = -1
   χ_g : χ g = 5
   continuous_χ : Continuous χ
 
@@ -61,7 +65,7 @@ structure Actor (A : Words ℂ Bool) (Γ : Type*) [Group Γ] [TopologicalSpace �
   aug_h (s : Γ) : aug (h s) = 1
   h_one : h 1 = 1
   h_mul (s t : Γ) : h (s * t) = h s * φ s (h t)
-  h_c : h c = 1
+  h_c_if : reflection = true → h c = 1
 
   aug_φ (s : Γ) (a) : aug (φ s a) = aug a
   φ_ker {s : Γ} (hs : χ s = 1) :
@@ -70,7 +74,7 @@ structure Actor (A : Words ℂ Bool) (Γ : Type*) [Group Γ] [TopologicalSpace �
   φ_g :
     φ g (1 + X false) = (1 + X false) ^ 5 ∧
     h g * φ g (1 + X true) = (1 + X true) ^ 5 * h g
-  φ_c (b : Bool) : (1 + X b) * φ c (1 + X b) = 1
+  φ_c_if : reflection = true → ∀ b : Bool, (1 + X b) * φ c (1 + X b) = 1
 
   /-- From loops to their iterated-integral series -/
   ψ : Words ℂ Bool →ₐ[ℂ] Words ℂ Bool
@@ -81,6 +85,16 @@ structure Actor (A : Words ℂ Bool) (Γ : Type*) [Group Γ] [TopologicalSpace �
   transfer (s : Γ) (p : MvPolynomial (Option (List Bool)) ℚ) :
     MvPolynomial.aeval (tuple A period) p = 0 →
     MvPolynomial.aeval (tuple (A * ψ (Series.map ι (h s))) (ι (χ s) * period)) p = 0
+
+namespace Actor
+
+variable {A : Words ℂ Bool} {Γ : Type*} [Group Γ] [TopologicalSpace Γ] (a : Actor A Γ)
+
+theorem χ_c : a.χ a.c = -1 := a.χ_c_if rfl
+theorem h_c : a.h a.c = 1 := a.h_c_if rfl
+theorem φ_c (b : Bool) : (1 + X b) * a.φ a.c (1 + X b) = 1 := a.φ_c_if rfl b
+
+end Actor
 
 /-- Assembly node: existence of the cocycle with the required properties. -/
 def ActorAssembly : Prop :=

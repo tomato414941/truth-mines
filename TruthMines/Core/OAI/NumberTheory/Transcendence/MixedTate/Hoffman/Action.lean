@@ -1,4 +1,5 @@
 -- Modified for Truth Mines to use the TruthMines.Core.OAI import prefix.
+-- Modified for Truth Mines to support the filtered action over imaginary fields.
 module
 
 public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Actor
@@ -27,7 +28,7 @@ open OAI.NumberTheory.Transcendence.MixedTate.Hoffman
 namespace Actor
 
 variable {A : Words ℂ Bool} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-variable (a : Actor A Γ)
+variable {reflFlag : Bool} (a : Actor A Γ reflFlag)
 variable {m n d e : ℕ} {s t : Γ}
 
 variable {R : Type*} [CommRing R]
@@ -196,7 +197,7 @@ theorem map_h (s) : Series.map ρ (a.h s) = 1 + a.Δ ρ s := by simp [Δ]
 
 @[simp] theorem Δ_one : a.Δ ρ 1 = 0 := by simp [Δ,a.h_one]
 
-@[simp] theorem Δ_c : a.Δ ρ a.c = 0 := by simp [Δ,a.h_c]
+@[simp] theorem Δ_c (a : Actor A Γ) : a.Δ ρ a.c = 0 := by simp [Δ,a.h_c]
 
 @[simp] theorem map_delta (s) : Series.map ρ (a.delta s) = a.Δ ρ s := by
   simp [delta,Δ]
@@ -223,7 +224,7 @@ theorem extend_right (s t) :
   rw [map_add,map_one,mul_add,mul_one,add_assoc,add_right_inj] at h
   rw [h]; abel
 
-theorem act_c (i) : (1 + X i) * a.act ρ a.c (1 + X i) = 1 := by
+theorem act_c (a : Actor A Γ) (i) : (1 + X i) * a.act ρ a.c (1 + X i) = 1 := by
   have h := congrArg (Series.map ρ) (a.φ_c i)
   rw [map_mul,map_φ,map_add,map_one,map_X] at h
   exact h
@@ -324,7 +325,7 @@ theorem reflect_top (h : a.χ s = a.χ t)
     (a.Δ ρ s - a.Δ ρ t - a.Δ ρ (s/t)).OrderGE (d+1) := by
   simpa using translate_top (χ_div h) hd t
 
-theorem χ_swap (a : Actor A Γ) (s t) : a.χ (s*t) = a.χ (t*s) := by
+theorem χ_swap (a : Actor A Γ reflFlag) (s t) : a.χ (s*t) = a.χ (t*s) := by
   simp [mul_comm]
 
 end change
@@ -491,7 +492,7 @@ theorem act_g_leading (ρ : ℤ_[2] →+* R) (i) :
     exact (high_iff.mp (commY_high (a.order_one ρ a.g))).smul _
 
 /-- Weight separation step: a twisted commutator raises the IA level. -/
-theorem IA.raise {a : Actor A Γ} (hs : a.IA d s) :
+theorem IA.raise {a : Actor A Γ reflFlag} (hs : a.IA d s) :
     a.IA (d+1) ((a.g*s) / (s^(5^d) * a.g)) := by
   let t := s^(5^d)
   have ht : a.IA d t := hs.pow _

@@ -21,7 +21,7 @@ open OAI.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor Arithmetic
 
 variable {A B : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {I : Type*} {k : Shift r}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {I : Type*} {k : Shift r}
 
 theorem shuffle_specialize (G : Graph) (h : ∀ w, G.edge (A w) (B w)) (ha : IsShuffle A) :
     IsShuffle B where
@@ -59,7 +59,7 @@ def Joint (k : Shift r) (B : Series₂) (u v : Γ → I → ℂ) : Prop :=
 
 variable {u v : Γ → I → ℂ}
 
-theorem Joint.generators (h : Joint k B u v) (hb : IsShuffle B)
+theorem Joint.generators {r : Actor A Γ} {k : Shift r} (h : Joint k B u v) (hb : IsShuffle B)
     (hd : Distribution A B) (hx : ∃ q : ℚ, B [false] = q * period)
     (hy : ∃ s i, r.χ s = 1 ∧ u s i = B [true] ∧ v s i ≠ u s i) :
     Generators k B where
@@ -118,16 +118,16 @@ def indexWord (x : Index) := word x.val
 
 theorem indexWord_injective : Function.Injective indexWord := by
   intro x y he
-  exact Subtype.ext (word_injective x.property.odd y.property.odd he)
+  exact Subtype.ext (word_injective x.property.positive y.property.positive he)
 
-theorem Joint.deligne (h : Joint k B u v) (hb : IsShuffle B)
+theorem Joint.deligne {r : Actor A Γ} {k : Shift r} (h : Joint k B u v) (hb : IsShuffle B)
     (hd : Distribution A B) (hx : ∃ q : ℚ, B [false] = q * period)
     (hy : ∃ s i, r.χ s = 1 ∧ u s i = B [true] ∧ v s i ≠ u s i) :
     AlgebraicIndependent qbar (values B indexWord period) :=
   h.independent hb.nil _ indexWord_injective (h.generators hb hd hx hy).tests
 
 /-- Subtract the constant term of the Betti cocycle. -/
-def shiftOfCocycle (r : Actor A Γ) (d : Γ → Words ℤ_[2] Bool)
+def shiftOfCocycle (r : Actor A Γ reflFlag) (d : Γ → Words ℤ_[2] Bool)
     (ha : ∀ s, aug (d s) = 1) (hi : d 1 = 1)
     (hm : ∀ s t, d (s*t) = d s * r.φ s (d t)) : Shift r where
   D s := Series.map r.ι (d s) - 1
@@ -137,18 +137,33 @@ def shiftOfCocycle (r : Actor A Γ) (d : Γ → Words ℤ_[2] Bool)
     rw [hm, map_mul, r.map_φ, map_sub, map_one, add_sub_cancel, mul_sub, mul_one]
     abel
 
-theorem joint_of_attached {I : Type} {Γ : Type} [Group Γ] [TopologicalSpace Γ]
+theorem joint_integral_of_attached {reflFlag : Bool} {I : Type} {Γ : Type} [Group Γ] [TopologicalSpace Γ]
     {m : LoopModel} {e : ℤ_[2] →+* ℂ} {χ : Γ →* ℤ_[2]} {u v : Γ → I → ℂ}
-    (h : m.Attached e χ u v) :
-    ∃ r : Actor m.A.val Γ, r.ι = e ∧ r.χ = χ ∧
-      ∃ k : Shift r, Joint k (m.B false).val u v := by
+    (h : m.Attached e χ u v reflFlag) :
+    ∃ r : Actor m.A.val Γ reflFlag, r.ι = e ∧ r.χ = χ ∧
+      ∃ k : Shift r, Joint k (m.B false).val u v ∧
+        ∀ s w, ∃ z : ℤ_[2], k.D s w = r.ι z := by
   obtain ⟨r, hr, hc, d, ha, hi, hm, hj⟩ := h
-  refine ⟨r, hr, hc, shiftOfCocycle r d ha hi hm, fun s => ?_⟩
+  refine ⟨r, hr, hc, shiftOfCocycle r d ha hi hm, ?_, ?_⟩
+  case refine_2 =>
+    intro s w
+    refine ⟨(d s - 1) w, ?_⟩
+    change (Series.map r.ι (d s) - 1) w = (Series.map r.ι (d s - 1)) w
+    rw [map_sub, map_one]
+  intro s
   obtain ⟨G, ht, hA, hB, hu⟩ := hj s
   refine ⟨G, ht, ?_, ?_, hu⟩
   · rw [Z, ← map_h]
     exact hA
   · simp only [Shift.point, shiftOfCocycle, add_sub_cancel]
     exact hB
+
+theorem joint_of_attached {I : Type} {Γ : Type} [Group Γ] [TopologicalSpace Γ]
+    {m : LoopModel} {e : ℤ_[2] →+* ℂ} {χ : Γ →* ℤ_[2]} {u v : Γ → I → ℂ}
+    (h : m.Attached e χ u v) :
+    ∃ r : Actor m.A.val Γ, r.ι = e ∧ r.χ = χ ∧
+      ∃ k : Shift r, Joint k (m.B false).val u v := by
+  obtain ⟨r, he, hc, k, joint, _⟩ := joint_integral_of_attached h
+  exact ⟨r, he, hc, k, joint⟩
 
 end TruthMines.DeligneEulerSums

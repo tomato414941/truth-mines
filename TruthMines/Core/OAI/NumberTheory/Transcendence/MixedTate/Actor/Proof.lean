@@ -1,5 +1,5 @@
 -- Modified for Truth Mines to use the TruthMines.Core.OAI import prefix.
--- Modified for Truth Mines. Expose charts and preserve auxiliary period coordinates.
+-- Modified for Truth Mines. Generalize charts to number fields and preserve auxiliary period coordinates.
 module
 
 public import TruthMines.Core.OAI.NumberTheory.Transcendence.Curves.Integrals.Line
@@ -30,19 +30,19 @@ local notation "R" => ℤ_[2]
 
 abbrev inc := algebraMap Q ℂ
 
-structure Chart (A : Type) [CommRing A] [Algebra Q A] where
-  point : Sol (RingHom.id Q) A
-  b : PathBasis (Sol inc A) Bool
-  ω : Bool → KaehlerDifferential Q A
+structure Chart (K : IntermediateField ℚ ℂ) (A : Type) [CommRing A] [Algebra K A] where
+  point : Sol (RingHom.id K) A
+  b : PathBasis (Sol (algebraMap K ℂ) A) Bool
+  ω : Bool → KaehlerDifferential K A
   basis : IsFormBasis ω
 
 namespace Chart
 
-variable {A : Type} [CommRing A] [Algebra Q A] (F : Chart A)
+variable {K : IntermediateField ℚ ℂ} {A : Type} [CommRing A] [Algebra K A] (F : Chart K A)
 
-abbrev o := F.point.extend inc
+abbrev o := F.point.extend (algebraMap K ℂ)
 
-def frame : PathFrame Q A Bool := ⟨F.point, F.point, F.b, F.ω, F.basis⟩
+def frame : PathFrame K A Bool := ⟨F.point, F.point, F.b, F.ω, F.basis⟩
 
 abbrev Ω := ProPath F.o F.o
 
@@ -113,7 +113,7 @@ theorem normalize (ell : Bool → F.Ω)
   change runU a (e (e.symm _)) = _
   rw [e.apply_symm_apply, ha]
 
-variable [SmoothCurve Q A] [CurveTopo]
+variable [SmoothCurve K A] [CurveTopo]
 
 def hol (p : πpath F.o F.o) : U ℂ :=
   ⟨regularHolonomy F.ω .top p, by simp⟩
@@ -122,7 +122,7 @@ def C : Bool → U ℂ := fun i => F.hol (F.b.gen F.o i)
 
 theorem trunc_compare (f : U ℂ) (n) :
     trunc (bound (n := n)) (runU F.C f).val =
-    F.b.comparison n (oneForm inc ∘ F.ω) F.o F.o (trunc bound f.val) := by
+    F.b.comparison n (oneForm (algebraMap K ℂ) ∘ F.ω) F.o F.o (trunc bound f.val) := by
   rw [val_runU, send, trunc_subst, PathBasis.comparison, PathBasis.lift_self]
   simp [C, hol, regularHolonomy, PathBasis.liftLoop]
 
@@ -159,13 +159,13 @@ theorem realize_coeff (n : ℕ) (p : F.Ω) :
   change _ = (F.b.compGL F.ω n F.o F.o).val *ᵥ _
   rw [F.b.compGL_val F.basis, toMatrix_mulVec]
 
-variable [ProGalois]
+variable [ProGalois] [NumberField K]
 
-abbrev gal (s : Gamma) : F.Ω ≃ₜ F.Ω :=
+abbrev gal (s : GK K) : F.Ω ≃ₜ F.Ω :=
   ProPath.galK F.point F.point s
 
 omit [Curves.Perfect] [CurveTopo] in
-theorem gal_vector (n : ℕ) (p : πpath F.o F.o) (s : Gamma) :
+theorem gal_vector (n : ℕ) (p : πpath F.o F.o) (s : GK K) :
     (Series.map emb (F.b.proBetti R n (F.gal s (.of p)))).coeff =
       ((F.frame.vertex n).galC two s).val *ᵥ (F.b.betti ℂ n p).coeff := by
   have h := F.b.map_gal_proBetti n F.point F.point (ZHat.continuous_proj two) s (.of p)
@@ -179,7 +179,7 @@ theorem gal_vector (n : ℕ) (p : πpath F.o F.o) (s : Gamma) :
   erw [← h, RingHom.map_mulVec]
   rfl
 
-theorem arrows_loop (n : ℕ) (p : πpath F.o F.o) (s : Gamma)
+theorem arrows_loop (n : ℕ) (p : πpath F.o F.o) (s : GK K)
     (G : Graph) (h : Arrows (F.frame.vertex n) s G)
     (w : List Bool) (hw : w.length ≤ n) :
     G.edge ((F.hol p).val w) ((F.realize (F.gal s (.of p))).val w) := by
@@ -197,18 +197,19 @@ theorem arrows_loop (n : ℕ) (p : πpath F.o F.o) (s : Gamma)
 open scoped ComplexConjugate
 open Filter
 
-theorem actor_paths (m : LoopModel) (period_m : m.t = period)
+theorem actor_paths_over (reflection : Bool) (m : LoopModel) (period_m : m.t = period)
     (kz : IsKZ m.A.val)
     (real : ∀ w, conj (m.A.val w) = m.A.val w)
     (ell : Bool → πpath F.o F.o)
     (he : ∀ i, F.hol (ell i) = m.L i)
     (hl : Leading F.C m.t)
-    (T : Scaling)
-    {I : Type} (src dst : Gamma → I → ℂ)
+    (χ : ↥(GK K) →* ℤ_[2]) (hχ : Continuous χ)
+    (c g : GK K) (hc : reflection = true → χ c = -1) (hg : χ g = 5)
+    {I : Type} (src dst : ↥(GK K) → I → ℂ)
     (hspecial : ∀ n s, ∃ G : Graph, Arrows (F.frame.vertex n) s G ∧
-      G.edge period (emb (T.char s) * period) ∧ (s = bar → G.Conjugates) ∧
+      G.edge period (emb (χ s) * period) ∧ (reflection = true → s = c → G.Conjugates) ∧
       ∀ i, G.edge (src s i) (dst s i)) :
-    m.Attached emb T.char src dst := by
+    m.Attached emb χ src dst reflection := by
   let p : Bool → F.Ω := fun i => .of (ell i)
   obtain ⟨u, cont, norm, xu, univ⟩ :=
     F.normalize p (F.change_bijective m ell he hl)
@@ -217,8 +218,7 @@ theorem actor_paths (m : LoopModel) (period_m : m.t = period)
     congr 2
     funext i
     rw [← he, ← realize_of]; rfl
-  obtain ⟨g, hg⟩ := T.five
-  refine m.actor_paths period_m kz real emb T.char T.cont bar g T.neg hg
+  refine m.actor_paths_over reflection period_m kz real emb χ hχ c g hc hg
     (fun s i => u (F.gal s (p i))) ?_ ?_ ?_ src dst ?_
   · exact continuous_pi fun i => cont.comp
       (ProPath.continuous_galK _ _ continuous_id continuous_const)
@@ -232,18 +232,39 @@ theorem actor_paths (m : LoopModel) (period_m : m.t = period)
   intro s
   choose G arrows t barG aux using fun n => hspecial n s
   let H := Graph.eventual G
-  have ht : H.edge m.t (emb (T.char s) * m.t) := period_m.symm ▸ Eventually.of_forall t
-  have unit : IsUnit (T.char s) := (Group.isUnit s).map T.char
+  have ht : H.edge m.t (emb (χ s) * m.t) := period_m.symm ▸ Eventually.of_forall t
+  have unit : IsUnit (χ s) := (Group.isUnit s).map χ
   refine ⟨H.frac, ⟨emb_injective, unit, H.to_frac ht,
     H.inv_frac ht m.nz (mul_ne_zero (unit.map emb).ne_zero m.nz), ?_⟩,
-    fun hs z => H.to_frac (Eventually.of_forall fun n => barG n hs z),
+    fun hr hs z => H.to_frac (Eventually.of_forall fun n => barG n hr hs z),
     fun i => H.to_frac (Eventually.of_forall fun n => aux n i)⟩
   intro i
   rw [eq, ← he]
   exact fun w => H.to_frac <| (eventually_ge_atTop w.length).mono fun n hw =>
     F.arrows_loop n (ell i) s _ (arrows n) w hw
 
-theorem actor (m : LoopModel) (period_m : m.t = period)
+theorem actor_paths {A : Type} [CommRing A] [Algebra Q A] [SmoothCurve Q A]
+    (F : Chart Q A) (m : LoopModel) (period_m : m.t = period)
+    (kz : IsKZ m.A.val)
+    (real : ∀ w, conj (m.A.val w) = m.A.val w)
+    (ell : Bool → πpath F.o F.o)
+    (he : ∀ i, F.hol (ell i) = m.L i)
+    (hl : Leading F.C m.t)
+    (T : Scaling)
+    {I : Type} (src dst : Gamma → I → ℂ)
+    (hspecial : ∀ n s, ∃ G : Graph, Arrows (F.frame.vertex n) s G ∧
+      G.edge period (emb (T.char s) * period) ∧ (s = bar → G.Conjugates) ∧
+      ∀ i, G.edge (src s i) (dst s i)) :
+    m.Attached emb T.char src dst := by
+  obtain ⟨g, hg⟩ := T.five
+  refine F.actor_paths_over true m period_m kz real ell he hl T.char T.cont bar g
+    (fun _ => T.neg) hg src dst ?_
+  intro n s
+  obtain ⟨G, arr, t, hbar, aux⟩ := hspecial n s
+  exact ⟨G, arr, t, fun _ => hbar, aux⟩
+
+theorem actor {A : Type} [CommRing A] [Algebra Q A] [SmoothCurve Q A]
+    (F : Chart Q A) (m : LoopModel) (period_m : m.t = period)
     (kz : IsKZ m.A.val)
     (real : ∀ w, conj (m.A.val w) = m.A.val w)
     (ell : Bool → πpath F.o F.o)
@@ -351,6 +372,40 @@ theorem poles_ok : poleMap poles inc = liPole 1 := by
 variable [CurveTopo] [Curves.Perfect] [FreeLine] [ProGalois]
     [Drive.Closure] [CoverReady False]
 
+omit [Drive.Closure] [CoverReady False] in
+/-- Use a simultaneous specialization of ordinary path frames over the base field.
+The involution is optional, so this also applies to non-real endpoints. -/
+theorem ordinary_paths_of_frames {K : IntermediateField ℚ ℂ} [NumberField K]
+    (reflection : Bool) (P : Bool ↪ K) (z : poleDomain (poleMap P (algebraMap K ℂ)))
+    (hz : (z : ℂ) ∈ Set.range (algebraMap K ℂ)) (m : LoopModel) (ht : m.t = period)
+    (hA : m.A.val = associator)
+    (loop : ∀ i, ∃ γ : πpath z z, poleHolonomy (poleMap P (algebraMap K ℂ)) .top γ = (m.L i).val)
+    (χ : ↥(GK K) →* ℤ_[2]) (hχ : Continuous χ)
+    (c g : GK K) (hc : reflection = true → χ c = -1) (hg : χ g = 5)
+    {I : Type} (src dst : ↥(GK K) → I → ℂ)
+    (hs : ∀ (F : PathFrame K (poleLine P).R Bool) n s, ∃ G : Graph,
+      Arrows (F.vertex n) s G ∧ G.edge period (emb (χ s) * period) ∧
+        (reflection = true → s = c → G.Conjugates) ∧ ∀ i, G.edge (src s i) (dst s i)) :
+    m.Attached emb χ src dst reflection := by
+  obtain ⟨b, hb⟩ := poleLine_normal P (algebraMap K ℂ)
+  obtain ⟨point, hpoint⟩ := exists_polePt P hz
+  let F : Chart K (poleLine P).R := ⟨point, b, poleDlog P, poleDlog_basis P (algebraMap K ℂ)⟩
+  have he (i) : ∃ p : πpath F.o F.o, F.hol p = m.L i := by
+    have e : poleEquiv P (algebraMap K ℂ) F.o = z := hpoint
+    have hl := loop i
+    rw [← e] at hl
+    obtain ⟨γ, hγ⟩ := hl
+    obtain ⟨p, rfl⟩ := (PathBasis.viaHomeo (poleEquiv P (algebraMap K ℂ)) F.o F.o).surjective γ
+    exact ⟨p, Subtype.ext ((poleHolonomy_map P p .top).symm.trans hγ)⟩
+  choose ell hell using he
+  refine F.actor_paths_over reflection m ht (hA.symm ▸ associator_kz) (hA.symm ▸ real)
+    ell hell ?_ χ hχ c g hc hg src dst (hs F.frame)
+  intro i j
+  change regularHolonomy (poleDlog P) .top (b.gen F.o i) [j] = _
+  rw [regularHolonomy_apply _ _ (by trivial), ht]
+  simp only [@eq_comm _ i j]
+  exact hb F.o j i
+
 omit [Drive.Closure] in
 /-- Ordinary base point on a rational two-pole line, with auxiliary
 coordinates specialized jointly with all the periods of the frame. -/
@@ -364,24 +419,12 @@ theorem ordinary_paths (P : Bool ↪ Q) (z : poleDomain (poleMap P inc))
         G.edge period (emb (T.char s) * period) ∧ (s = bar → G.Conjugates) ∧
         ∀ i, G.edge (src s i) (dst s i)) :
     m.Attached emb T.char src dst := by
-  obtain ⟨b, hb⟩ := poleLine_normal P inc
-  obtain ⟨point, hpoint⟩ := exists_polePt P hz
-  let F : Chart (poleLine P).R := ⟨point, b, poleDlog P, poleDlog_basis P inc⟩
-  have he (i) : ∃ p : πpath F.o F.o, F.hol p = m.L i := by
-    have e : poleEquiv P inc F.o = z := hpoint
-    have hl := loop i
-    rw [← e] at hl
-    obtain ⟨γ, hγ⟩ := hl
-    obtain ⟨p, rfl⟩ := (PathBasis.viaHomeo (poleEquiv P inc) F.o F.o).surjective γ
-    exact ⟨p, Subtype.ext ((poleHolonomy_map P p .top).symm.trans hγ)⟩
-  choose ell hell using he
-  refine F.actor_paths m ht (hA.symm ▸ associator_kz) (hA.symm ▸ real)
-    ell hell ?_ T src dst (fun n => hs _ (primed_cover (Cover.unit (poleLine P)) F.frame n))
-  intro i j
-  change regularHolonomy (poleDlog P) .top (b.gen F.o i) [j] = _
-  rw [regularHolonomy_apply _ _ (by trivial), ht]
-  simp only [@eq_comm _ i j]
-  exact hb F.o j i
+  obtain ⟨g,hg⟩ := T.five
+  refine ordinary_paths_of_frames true P z hz m ht hA loop T.char T.cont bar g
+    (fun _ => T.neg) hg src dst ?_
+  intro F n s
+  obtain ⟨G,a,t,con,aux⟩ := hs _ (primed_cover (Cover.unit (poleLine P)) F n) s
+  exact ⟨G,a,t,fun _ => con,aux⟩
 
 theorem build (d : LoopD.DQual) : ActorAssembly := by
   obtain ⟨T⟩ := scaling d

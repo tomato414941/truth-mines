@@ -1,4 +1,5 @@
 -- Modified for Truth Mines to use the TruthMines.Core.OAI import prefix.
+-- Modified for Truth Mines to support the filtered action over imaginary fields.
 module
 
 public import TruthMines.Core.OAI.NumberTheory.Transcendence.MixedTate.Hoffman.Action
@@ -26,7 +27,7 @@ open OAI.NumberTheory.Transcendence.MixedTate.Hoffman
 namespace Actor
 
 variable {A : Words ℂ Bool} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-variable (a : Actor A Γ)
+variable {reflFlag : Bool} (a : Actor A Γ reflFlag)
 variable {m n d e : ℕ} {s t : Γ}
 
 
@@ -44,9 +45,9 @@ theorem transfer_zero {w : List Bool} (h : A w = 0) (s : Γ) : a.Z s w = 0 := by
 
 @[simp] theorem Z_one : a.Z 1 = A := by simp [Z]
 
-@[simp] theorem Z_c : a.Z a.c = A := by simp [Z]
+@[simp] theorem Z_c (a : Actor A Γ) : a.Z a.c = A := by simp [Z]
 
-@[simp] theorem Z_mul_c (s : Γ) : a.Z (s*a.c) = a.Z s := by
+@[simp] theorem Z_mul_c (a : Actor A Γ) (s : Γ) : a.Z (s*a.c) = a.Z s := by
   rw [Z,cocycle]; simp [Z]
 
 include a in
@@ -101,7 +102,7 @@ theorem delta_zero (hs : (a.delta s).OrderGE d)
   apply a.injective; rw [map_zero]
   exact (mul_eq_zero.mp e.symm).resolve_left (pow_ne_zero _ period_ne)
 
-theorem IA.translate_Z {a : Actor A Γ} (hs : a.IA d s) (t)
+theorem IA.translate_Z {a : Actor A Γ reflFlag} (hs : a.IA d s) (t)
     {w : List Bool} (hw : w.length ≤ d) :
     a.Z (s*t) w = a.Z t w + period ^ w.length * a.ι (a.delta s w) := by
   rw [add_comm,← sub_eq_iff_eq_add,← Series.sub_apply,Z_diff,
@@ -109,7 +110,7 @@ theorem IA.translate_Z {a : Actor A Γ} (hs : a.IA d s) (t)
       a.aug_assoc hw,
     agree (translate_top hs.ker (hs.map _) _) (by omega), Δ_apply]
 
-theorem IA.fixed {a : Actor A Γ} (hs : a.IA d s) (t)
+theorem IA.fixed {a : Actor A Γ reflFlag} (hs : a.IA d s) (t)
     {w : List Bool} (hw : w.length < d) :
     a.Z (s*t) w = a.Z t w := by
   rw [hs.translate_Z t hw.le, hs.ord w hw]; simp
@@ -310,7 +311,7 @@ theorem loop_inv (i) :
   rw [neg_one_mul,neg_smul,← exp_add ((Commute.refl (period • X i : NC ℂ)).neg_left)]
   simp
 
-theorem acts_c : a.Acts a.c (-1) where
+theorem acts_c (a : Actor A Γ) : a.Acts a.c (-1) where
   augFn := a.aug_comp a.c
   one := a.aug_Z a.c
   dep := a.Z_depth a.c
@@ -345,7 +346,7 @@ theorem Acts.compare {k : ℂ} (h : a.Acts s k) (t : Γ) :
 section displacement
 
 /-- Displacement function. -/
-def move (a : Actor A Γ) (w : List Bool) (s : Γ) := a.Z s w - A w
+def move (a : Actor A Γ reflFlag) (w : List Bool) (s : Γ) := a.Z s w - A w
 
 variable {w : List Bool} (hw : w.count true = 1)
 include hw
@@ -379,7 +380,7 @@ theorem move_comm (hs : a.χ s = 1) (ht : a.χ t = 1) :
 /-- For odd weight, if the displacement is nontrivial it is already
 nontrivial on the IA step of corresponding weight. First use c, then
 repeatedly use g and the resonance-free weight shift. -/
-theorem exists_move_ia (ho : Odd w.length) (h : ∃ s, a.move w s ≠ 0) :
+theorem exists_move_ia {a : Actor A Γ} (ho : Odd w.length) (h : ∃ s, a.move w s ≠ 0) :
     ∃ s, a.IA w.length s ∧ a.move w s ≠ 0 := by
   suffices ∀ d ≤ w.length, ∃ s, a.IA d s ∧ a.move w s ≠ 0 from this _ le_rfl
   intro d hd

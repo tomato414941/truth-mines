@@ -22,7 +22,7 @@ open OAI.NumberTheory.Transcendence.Curves Series MvPolynomial
 open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 variable {A : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {I : Type*}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {I : Type*}
 
 def values (B : Series₂) (w : I → List Bool) (z : ℂ) : Option I → ℂ
   | none => z

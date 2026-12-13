@@ -19,7 +19,7 @@ open OAI.NumberTheory.Transcendence Curves Series
 open MixedTate.Hoffman Actor
 
 variable {A B : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {k : Shift r} {H : Subgroup Γ}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {k : Shift r} {H : Subgroup Γ}
     {I : Type*} {w : I → List Bool} {S : Finset I} {l : I → ℂ}
 
 namespace Shift
@@ -109,14 +109,14 @@ def oddWord (x : OddIndex) := word x.val
 
 theorem oddWord_injective : Function.Injective oddWord := by
   intro x y he
-  exact Subtype.ext (word_injective x.property y.property he)
+  exact Subtype.ext (word_injective x.property.positive y.property.positive he)
 
-theorem Generators.separate (g : Generators k B)
+theorem Generators.separate {r : Actor A Γ} {k : Shift r} (g : Generators k B)
     (hp : ∀ s, r.χ s = 1 → ∃ n : ℕ, 0 < n ∧ s^n ∈ H)
     {S : Finset OddIndex} {l : OddIndex → ℂ}
     (h : ∀ s ∈ H, ∑ i ∈ S, l i * k.point B s (oddWord i) = 0) :
     ∀ i ∈ S, l i = 0 :=
   Shift.separate g.shuffle.nil oddWord_injective
-    (fun i => Shift.odd_pivots (g.restricted hp) i.val i.property) h
+    (fun i => Shift.list_pivots (g.restricted hp) i.val i.property) h
 
 end TruthMines.DeligneEulerSums

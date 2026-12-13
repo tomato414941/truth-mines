@@ -124,8 +124,8 @@ theorem higher (hn : 2 ≤ n) (ho : Odd n) : ∃ a s, Test k (word [n]) a s := b
     have f := mul_left_cancel₀ nz e
     rw [f]; ring
   have even : Multiple (2*a) (2^(n-1) * a) := by
-    refine ⟨(2:ℤ)^(n-2), ?_⟩
-    push_cast
+    refine ⟨(2:ℤ_[2])^(n-2), ?_⟩
+    rw [map_pow, map_ofNat]
     rw [show n-1 = n-2+1 by omega, pow_succ]
     ring
   have hw := singleton_weight (n := n) (by omega)

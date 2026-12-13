@@ -19,7 +19,7 @@ open OAI.NumberTheory.Transcendence.Curves Series
 open OAI.NumberTheory.Transcendence.MixedTate.Hoffman Actor
 
 variable {A B f : Series₂} {Γ : Type*} [Group Γ] [TopologicalSpace Γ]
-    {r : Actor A Γ} {n i j : ℕ} {a : ℂ} {s : Γ}
+    {reflFlag : Bool} {r : Actor A Γ reflFlag} {n i j : ℕ} {a : ℂ} {s : Γ}
 
 structure Primitive (n : ℕ) (f : Series₂) : Prop where
   ord : f.OrderGE n
@@ -126,9 +126,9 @@ theorem Primitive.layer (h : Primitive n f) (hn : 0 < n) (h1 : n = 1 → f [fals
   integral w hw hd := by
     obtain ⟨i,j,e,rfl⟩ := only_y hw hd
     obtain ⟨k, hk⟩ := hm
-    refine ⟨(-1:ℤ)^j * (i+j).choose j * k, ?_⟩
+    refine ⟨(-1:ℤ_[2])^j * (i+j).choose j * k, ?_⟩
     rw [h.value e, hk]
-    push_cast
+    simp only [map_mul, map_pow, map_neg, map_one, map_natCast]
     ring
 
 theorem Primitive.pivot (h : Primitive n f) (hn : 0 < n) (h1 : n = 1 → f [false] = 0)

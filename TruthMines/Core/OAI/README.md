@@ -59,7 +59,8 @@ and `Quot.sound`. In the shared subset only four sources changed beyond the impo
 
 ## Periods and the two-path extension
 
-The entry point for the [level-two proofs](../../DeligneEulerSums/)
+The entry point for the [level-two](../../DeligneEulerSums/) and
+[level-four](../../GaussianPeriods/) proofs
 is `Transcendence.Proofs.HoffmanBasis`. In particular this supplies the
 proof of `LoopD.DQual.assembled`, which transports polynomial relations.
 Its upstream import closure including private imports has 704 modules,
@@ -74,8 +75,8 @@ lake build TruthMines.Core.OAI.NumberTheory.Transcendence.Proofs.HoffmanBasis
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems --jobs 2 --timeout 600 $(cat periods.files)
 ```
 
-Of the 704 modules, 676 agree byte-for-byte after applying only the
-deterministic relocation. The comparison lists the other 28 files. Besides the four shared changes, the compatibility
+Of the 704 modules, 673 agree byte-for-byte after applying only the
+deterministic relocation. The comparison lists the other 31 files. Besides the four shared changes, the compatibility
 edits concern imports, scoping, tactic behavior and library lemmas.
 `Curves.Localization.CarrierSpec` now explicitly imports
 `Batteries.Data.Fin.Fold` from Mathlib's existing dependencies.
@@ -89,7 +90,14 @@ comparison. These modifications remain under Apache-2.0.
 * `Reflection` identifies the scaling character with the cyclotomic one.
 * `Proof` carries the auxiliary entries through the frame argument and
   constructs the comparison at an ordinary base point, retaining the
-  path to that point alongside the associator.
+  path to that point alongside the associator. The chart and transfer
+  also work over a number field without requiring complex conjugation
+  to fix the field.
+
+Three files in `MixedTate/Hoffman/` support this change. `Actor` makes
+the conjugation laws conditional with the original case as the default.
+`Action` and `Orbit` keep the default where required and generalize the
+remaining operations. These changes remain under Apache-2.0.
 
 The original assembly theorems are still compiled. The new numerical
 arguments and statements under `TruthMines/` use the repository MIT license.
