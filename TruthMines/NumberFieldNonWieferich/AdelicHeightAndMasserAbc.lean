@@ -29,7 +29,7 @@ place/product-formula/height-budget core (`FinPlace.abv`, `FinPlace.abv_eq_step`
    places of `K` are ramified (`{v : FinPlace K | 1 < v.e}.Finite`), and deduces that
    Oesterlé–Masser–Vojta's unramified-radical `abc` conjecture on `K` (`NumberFieldAbcOn K`) is
    equivalent to Masser's ramified-support homogeneous `abc` conjecture on `K`
-   (`MasserNumberFieldAbcOn K`, used verbatim in Fellini–Murty, *J. Number Theory* 285 (2026)).
+   (`MasserNumberFieldAbcOn K`, used verbatim in Fellini–Murty, *J. Number Theory* 278 (2026)).
 4. **Siegel-Free Cyclotomic Unitary Mass Lower Bound (`sum_unitary_cyclotomicEval_ge`)**:
    Under `NumberFieldAbcOn K`, proves for every nonzero non-root-of-unity `α : 𝓞 K` and every
    `ε ∈ (0, 1)` an explicit uniform lower bound
@@ -409,7 +409,7 @@ lemma NumberFieldAbcOn.of_global (K : Type) [Field K] [NumberField K]
   fun ε hε => h K ε hε
 
 /-- Masser's ramified support `𝒬_K(a, b, c) = ∏_{𝔭 : not all ‖a‖_𝔭, ‖b‖_𝔭, ‖c‖_𝔭 equal} N(𝔭)^{e_𝔭}`
-of a nonzero triple `(a, b, c) ∈ (Kˣ)³` (Masser 2002; Fellini–Murty, *J. Number Theory* 285 (2026),
+of a nonzero triple `(a, b, c) ∈ (Kˣ)³` (Masser 2002; Fellini–Murty, *J. Number Theory* 278 (2026),
 §3). -/
 noncomputable def masserRamifiedSupport {K : Type*} [Field K] [NumberField K]
     (a b c : K) : ℝ :=

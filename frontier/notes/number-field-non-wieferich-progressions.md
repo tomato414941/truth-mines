@@ -3,16 +3,17 @@ status: active
 related:
   - wieferich-and-non-wieferich-primes
   - abc-conjecture
-summary: Pure-kernel Lean 4 formalization proving the conditional (under NumberFieldAbcOn K or MasserNumberFieldAbcOn K) log x / (2 k [K : Q] h_K(alpha)) - C progression lower bound for base-alpha non-Wieferich places over every number field K, removing the Galois, archimedean |sigma(a)| >= 2, Siegel, and Baker hypotheses of Graves-Weiss (2025) and upgrading Fellini-Murty (2026) from log x / log log x to log x in progressions.
+summary: Pure-kernel Lean 4 formalization proving the conditional (under NumberFieldAbcOn K or MasserNumberFieldAbcOn K) log x / (2 k [K : Q] h_K(alpha)) - C progression lower bound for base-alpha non-Wieferich places over every number field K, removing the Galois, unit, and archimedean |sigma(a)| >= 2 restrictions of Graves-Weiss (2025) and Bhakta (2020) and upgrading Fellini-Murty (2026) from log x / log log x to log x in progressions.
 ---
 
 # Non-Wieferich Places in Progressions over Arbitrary Number Fields under `abc`
 
 For an algebraic number field $K$, modulus $k \ge 1$, and algebraic integer $\alpha \in \mathcal{O}_K$, a finite place $\mathfrak{p}$ coprime to $\alpha$ is **base-$\alpha$ non-Wieferich** if $\alpha^{\operatorname{Nm}(\mathfrak{p}) - 1} \not\equiv 1 \pmod{\mathfrak{p}^2}$.
 
-Prior conditional results under the $abc$ conjecture over number fields faced two complementary gaps:
-- **Graves & Weiss (2025)** (`arXiv:2503.19144v1`) proved a $\gg \log x$ lower bound in progressions $\operatorname{Nm}(\mathfrak{p}) \equiv 1 \pmod k$, but required $K/\mathbb{Q}$ to be Galois, $|\sigma(\alpha)| \ge 2$ at every archimedean embedding $\sigma$, Siegel's theorem on integral points, and Baker's linear forms in logarithms.
-- **Fellini & Murty (2026)** (*J. Number Theory* 285) dropped the Galois hypothesis under Masser's $abc$ conjecture on $K$, but obtained only $\gg \log x / \log\log x$ without arithmetic progressions.
+Prior conditional results under the $abc$ conjecture over number fields faced complementary restrictions:
+- **Bhakta (2020)** (`arXiv:2002.11941v1`, Theorem 1.0.3) proved $\gg \log x$ in progressions $\operatorname{Nm}(\mathfrak{p}) \equiv 1 \pmod k$ over arbitrary number fields $K$, restricted to units $\eta \in \mathcal{O}_K^\times$.
+- **Graves & Weiss (2025)** (`arXiv:2503.19144v1`) proved $\gg \log x / \log\log x$ for any non-root-of-unity in Galois $K/\mathbb{Q}$ (Theorem 1), $\gg \log x$ in progressions $\operatorname{Nm}(\mathfrak{p}) \equiv 1 \pmod k$ assuming $K/\mathbb{Q}$ is Galois and $|\sigma(\alpha)| \ge 2$ at every archimedean embedding $\sigma$ (Theorem 2), and $\gg \log x$ in imaginary quadratic fields with 31 explicit exceptions (Theorem 3).
+- **Fellini & Murty (2026)** (*J. Number Theory* 278 (2026), 109883; `arXiv:2508.08472v2`) dropped the Galois and unit hypotheses under Masser's $abc$ conjecture on $K$ (and also under finiteness of super-Wieferich places), obtaining $\gg \log x / \log\log x$ without arithmetic progressions.
 
 In `TruthMines/NumberFieldNonWieferich/`, we prove in pure-kernel Lean 4 (`v4.35.0`, zero `sorry`, standard axioms only):
 

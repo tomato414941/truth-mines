@@ -10,11 +10,10 @@ import TruthMines.NumberFieldNonWieferich.AdelicHeightAndMasserAbc
 Assuming `NumberFieldAbcOn K` (or equivalently `MasserNumberFieldAbcOn K`), this module proves
 our main theorem: for **every** algebraic number field `K` (without assuming `K / ℚ` is Galois),
 every `k ≥ 1`, and every nonzero non-root-of-unity `α : 𝓞 K`,
-`#{𝔭 : Nm(𝔭) ≤ x, Nm(𝔭) ≡ 1 [MOD k], α ^ (Nm(𝔭) - 1) ≢ 1 (mod 𝔭²)} ≥
-  log x / (2 * k * [K : ℚ] * h_K(α)) - C_{K, α, k}`
-(and hence `≥ log x / (2 * k^2 * [K : ℚ] * h_K(α)) - C_{K, α, k}`),
-avoiding Siegel's theorem and Baker's linear forms in logarithms, and yielding the exact
-`iff` characterization of infinitude (`α ≠ 0 ∧ ¬ IsOfFinOrder α`).
+`#{𝔭 : Nm(𝔭) ≤ x, Nm(𝔭) ≡ 1 [MOD k], α ∉ 𝔭, α ^ (Nm(𝔭) - 1) ≢ 1 (mod 𝔭²)} ≥
+  log x / (2 * k * [K : ℚ] * h_K(α)) - C_{K, α, k}`,
+without Galois or `|σ(α)| ≥ 2` hypotheses and without Siegel's theorem or Baker's linear forms
+in logarithms, and yielding the exact `iff` characterization of infinitude (`α ≠ 0 ∧ ¬ IsOfFinOrder α`).
 -/
 
 set_option autoImplicit false
@@ -556,9 +555,10 @@ lemma nonWieferichPlacesUpTo_finite {K : Type*} [Field K] [NumberField K]
 For **every** algebraic number field `K` (no Galois hypothesis), every `k ≥ 1`, and every nonzero
 non-root-of-unity `α : 𝓞 K`, there exists `C : ℝ` (with `0 ≤ C`) such that for all `x > 0`,
 `log x / (2 * k * [K : ℚ] * absoluteLogHeight (α : K)) - C ≤ Nat.card (nonWieferichPlacesUpTo α k x)`.
-This improves Fellini–Murty (2026) from `≫ log x / log log x` without progressions to `≫ log x` in
-every progression `Nm(𝔭) ≡ 1 [MOD k]`, and drops Graves–Weiss's (2025) Galois and `|σ(a)| ≥ 2`
-hypotheses, without using Siegel's theorem or Baker's linear forms in logarithms. -/
+This improves Fellini–Murty (*J. Number Theory* 278 (2026), `arXiv:2508.08472v2`, `≫ log x / log log x`
+without progressions), Bhakta (*arXiv:2002.11941* Theorem 1.0.3, `≫ log x` in progressions restricted to
+units), and Graves–Weiss (*arXiv:2503.19144v1* Theorem 2, `≫ log x` in progressions for Galois `K / ℚ`
+and `|σ(a)| ≥ 2`, and Theorem 1, `≫ log x / log log x` in Galois `K / ℚ`). -/
 theorem numberField_nonWieferich_progression_lower_bound {K : Type*} [Field K] [NumberField K]
     (habc : NumberFieldAbcOn K) {k : ℕ} (hk : 0 < k)
     {α : 𝓞 K} (hα0 : α ≠ 0) (hord : ¬ IsOfFinOrder α) :
@@ -846,63 +846,9 @@ theorem numberField_nonWieferich_progression_lower_bound {K : Type*} [Field K] [
       linarith
     linarith
 
-/-- Corollary with `2 * k^2` in the denominator:
-`log x / (2 * k^2 * [K : ℚ] * h_K(α)) - C ≤ Nat.card (nonWieferichPlacesUpTo α k x)`. -/
-theorem numberField_nonWieferich_progression_lower_bound_k_sq {K : Type*} [Field K] [NumberField K]
-    (habc : NumberFieldAbcOn K) {k : ℕ} (hk : 0 < k)
-    {α : 𝓞 K} (hα0 : α ≠ 0) (hord : ¬ IsOfFinOrder α) :
-    ∃ C : ℝ, 0 ≤ C ∧
-      ∀ x : ℝ, 0 < x →
-        Real.log x / (2 * (k : ℝ) ^ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K)) - C ≤
-          (Nat.card (nonWieferichPlacesUpTo α k x) : ℝ) := by
-  obtain ⟨C, hC_nn, hbound⟩ := numberField_nonWieferich_progression_lower_bound habc hk hα0 hord
-  refine ⟨C, hC_nn, fun x hx => ?_⟩
-  have h1 := hbound x hx
-  have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-  have hh_pos : 0 < (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K) := by
-    rw [← logHeight₁_eq_finrank_mul_absoluteLogHeight]
-    have ha0 : (α : K) ≠ 0 := fun h =>
-      hα0 (FaithfulSMul.algebraMap_injective (𝓞 K) K (by simpa using h))
-    have ha_ord : ¬ IsOfFinOrder (α : K) := by
-      intro hfin
-      obtain ⟨m, hm, hpow⟩ := isOfFinOrder_iff_pow_eq_one.mp hfin
-      apply hord
-      refine isOfFinOrder_iff_pow_eq_one.mpr ⟨m, hm, ?_⟩
-      apply FaithfulSMul.algebraMap_injective (𝓞 K) K
-      simpa [← RingOfIntegers.coe_eq_algebraMap] using hpow
-    exact logHeight₁_pos_of_ne_zero_of_not_isOfFinOrder ha0 ha_ord
-  by_cases hx1 : 1 ≤ x
-  · have hlog_nn : 0 ≤ Real.log x := Real.log_nonneg hx1
-    have hden_le :
-        2 * (k : ℝ) * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K) ≤
-          2 * (k : ℝ) ^ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K) := by
-      have hk_sq : (k : ℝ) ≤ (k : ℝ) ^ 2 := by nlinarith
-      have h2 : 0 ≤ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K) := by
-        rw [mul_assoc]; positivity
-      nlinarith
-    have hden_pos :
-        0 < 2 * (k : ℝ) * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K) := by
-      rw [mul_assoc (2 * (k : ℝ))]; positivity
-    have hdiv_le :
-        Real.log x / (2 * (k : ℝ) ^ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K)) ≤
-          Real.log x / (2 * (k : ℝ) * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K)) :=
-      div_le_div_of_nonneg_left hlog_nn hden_pos hden_le
-    linarith
-  · have hlog_neg : Real.log x < 0 := Real.log_neg hx (not_le.mp hx1)
-    have hden_pos :
-        0 < 2 * (k : ℝ) ^ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K) := by
-      rw [mul_assoc (2 * (k : ℝ) ^ 2)]; positivity
-    have hlhs_neg :
-        Real.log x / (2 * (k : ℝ) ^ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K)) - C ≤ 0 := by
-      have : Real.log x / (2 * (k : ℝ) ^ 2 * (Module.finrank ℚ K : ℝ) * absoluteLogHeight (α : K)) < 0 :=
-        div_neg_of_neg_of_pos hlog_neg hden_pos
-      linarith
-    exact hlhs_neg.trans (by positivity)
-
 /-- **Masser-`abc` Version of the Main Quantitative Progression Lower Bound**:
 Assuming `MasserNumberFieldAbcOn K` (matching Fellini–Murty 2026), the same `≫ log x` progression
-lower bound holds without Galois or archimedean lower-bound hypotheses and without Siegel's
-theorem. -/
+lower bound holds without Galois, unit, or archimedean lower-bound hypotheses. -/
 theorem numberField_nonWieferich_progression_lower_bound_of_masserAbc {K : Type*} [Field K]
     [NumberField K] (hmasser : MasserNumberFieldAbcOn K) {k : ℕ} (hk : 0 < k)
     {α : 𝓞 K} (hα0 : α ≠ 0) (hord : ¬ IsOfFinOrder α) :

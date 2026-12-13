@@ -9,11 +9,15 @@ hypothesis), `k ≥ 1`, and `α : 𝓞 K`. A finite place `𝔭 : FinPlace K` is
 (`IsNonWieferichPlace α 𝔭`) if `α ∉ 𝔭.asIdeal` and `α ^ (Ideal.absNorm 𝔭.asIdeal - 1) - 1 ∉ 𝔭.asIdeal ^ 2`.
 
 Prior literature under `abc` over number fields:
-* Hester Graves & Benjamin Weiss (*arXiv:2503.19144v1*, 2025) proved `≫ log x` in progressions
-  `Nm(𝔭) ≡ 1 [MOD k]` assuming `K / ℚ` is Galois, `|σ(a)| ≥ 2` at all archimedean embeddings,
-  Siegel's theorem, and Baker's linear forms in logarithms.
-* Fellini & Murty (*J. Number Theory* 285 (2026)) dropped the Galois hypothesis under Masser's
-  `abc` conjecture on `K`, obtaining `≫ log x / log log x` without progressions.
+* Subham Bhakta (*arXiv:2002.11941v1*, 2020, Theorem 1.0.3) proved `≫ log x` in progressions
+  `Nm(𝔭) ≡ 1 [MOD k]` over arbitrary number fields `K`, restricted to units `η ∈ 𝒪_Kˣ`.
+* Hester Graves & Benjamin Weiss (*arXiv:2503.19144v1*, 2025) proved `≫ log x / log log x` for any
+  non-root-of-unity in Galois `K / ℚ` (Theorem 1), `≫ log x` in progressions `Nm(𝔭) ≡ 1 [MOD k]`
+  assuming `K / ℚ` is Galois and `|σ(a)| ≥ 2` at all archimedean embeddings (Theorem 2), and
+  `≫ log x` in imaginary quadratic fields with 31 explicit exceptions (Theorem 3).
+* Nic Fellini & M. Ram Murty (*J. Number Theory* 278 (2026), `arXiv:2508.08472v2`) dropped the
+  Galois and unit hypotheses under Masser's `abc` conjecture on `K` (and also under finiteness of
+  super-Wieferich places), obtaining `≫ log x / log log x` without arithmetic progressions.
 
 This module registers our formally verified conditional theorems over **every** number field `K`:
 
