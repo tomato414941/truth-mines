@@ -4,7 +4,8 @@ import TruthMines.SuperellipticAndMordellBounds.HyperellipticCurveUniformBounds
 # Curve- and Field-Uniform Sub-Exponential Bounds for General Superelliptic and Mordell Equations
 
 This module proves the main uniform theorems of the package `TruthMines.SuperellipticAndMordellBounds`
-in pure-kernel Lean 4 (zero `sorry`, zero axioms):
+in pure-kernel Lean 4 (zero `sorry`, zero `native_decide`, standard axioms
+`[propext, Classical.choice, Quot.sound]` only):
 
 1. **General Superelliptic Curve- and Field-Uniform Bound** (`superelliptic_equation_curve_field_uniform_subexponential`):
    For every degree bound `d_max : ℕ`, every exponent `m ≥ 3`, every polynomial degree `r ≥ 3`, and
@@ -16,14 +17,20 @@ in pure-kernel Lean 4 (zero `sorry`, zero axioms):
    `h_K(x) ≤ C_0 * H(f) + C_0 * |D_K|^{n_{m,r} + ε} * rad_K(f, b)^{n_{m,r} - 1 + ε} * exp(C_1 * subexpPsi(max (r_K(S)) 16))`.
 
 2. **Mordell Equation Curve- and Field-Uniform Bound** (`mordell_equation_curve_field_uniform_subexponential`):
-   Specializing to `y^2 = x^3 + k` (`k ∈ K \ {0}`, `[K : ℚ] ≤ d_max`, `IsSIntegral S x`) and
-   bounding `curveRadicalNorm (X^3 + C k) 1 ≤ 3^{2 d_max} * paramRadicalNorm k` via
-   `discr (X^3 + C k) = -27 k^2`, we obtain
-   `h_K(x) ≤ C_0 * h_K(k) + C_0 * |D_K|^{24 + ε} * paramRadicalNorm(k)^{23 + ε} * exp(C_1 * subexpPsi(max (r_K(S)) 16))`,
-   improving the `K = ℚ`-only bounds of von Känel–Matschke (2023) to arbitrary bounded-degree
-   number fields and sharpening the discriminant and radical exponents of Bérczes et al. (2025,
-   `Forum Math.` 37(1), Theorem 2.1(ii): `|D_K|^{216}`, `N_S(k)^{432}`) to `|D_K|^{24 + ε}` and
-   `rad_K(k)^{23 + ε}`.
+   Specializing to `y^2 = x^3 + k` (`k ∈ K \ {0}`, `[K : ℚ] ≤ d_max`, `IsSIntegral S x`) via
+   `f(X) = X^3 + k`, `b = 1` and bounding `curveRadicalNorm (X^3 + C k) 1 ≤ 3^{2 d_max} * paramRadicalNorm k`
+   from `discr (X^3 + C k) = -27 k^2`, we obtain
+   `h_K(x) ≤ C_0 * h_K(k) + C_0 * |D_K|^{24 + ε} * paramRadicalNorm(k)^{23 + ε} * exp(C_1 * subexpPsi(max (r_K(S)) 16))`.
+   This complements the modularity-based `K = ℚ` bounds of von Känel–Matschke (2023) across
+   arbitrary bounded-degree number fields `[K : ℚ] ≤ d_max`. Compared against specializing
+   Bérczes et al. (2025, `Forum Math.` 37(1), 135–158, Theorem 2.1(i), Eq. (2.8)) to `m = 2`,
+   `r = 3`, `f(X) = X^3 + k` (`k ∈ O_S \ {0}`), and `b = 1` (where `N_S(b)^{16 r^3} = N_S(1)^{432} = 1`
+   and `k` enters through the multiplicative polynomial height `H(f^*)^{50 d r^4} = exp(4050 d h_K(k))`
+   alongside `(432 |S|)^{6480 |S|} |D_K|^{216} Q_S^{540}`), combining the uniform Kummer-tower
+   reduction with `linear_discriminant_uniform_abc_bound` replaces the exponential height factor
+   `exp(4050 d h_K(k))` by linear `C_0 h_K(k)` plus the squarefree radical `paramRadicalNorm(k)^{23 + ε}`,
+   lowers `|D_K|^{216}` to `|D_K|^{24 + ε}`, eliminates `(432 |S|)^{6480 |S|}`, and lowers
+   `Q_S^{540}` to `exp(C_1 * subexpPsi(max (r_K(S)) 16))`.
 
 3. **Non-Vacuity Witnesses**:
    Explicitly instantiates both theorems over `ℚ` (`(2, 1)` on `X^3 - X = 6 y^3` and `(2, 3)` on

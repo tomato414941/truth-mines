@@ -26,10 +26,14 @@ bounded-degree number fields.
 
 ## Open Next Question in the Vein
 
-* `SuperellipticEffectivePolynomialConductorConjecture`:
-  Asks whether the sub-exponential conductor factor `exp(C_1 * subexpPsi(max (siegelLogConductor S) 16))`
-  in `f(x) = b y^m` can be sharpened unconditionally to a polynomial power of `∏_{v ∈ S} N(v)` with
-  degree-independent exponents.
+* `SuperellipticEffectiveLogarithmicConductorConjecture`:
+  Asks whether the polynomial-times-sub-exponential factor
+  `|discr K|^{n_{m,r} + ε} * curveRadicalNorm(f, b)^{n_{m,r} - 1 + ε} * exp(C_1 * subexpPsi(max (siegelLogConductor S) 16))`
+  bounding the **logarithmic** Weil height `h_K(x)` in `f(x) = b y^m` can be sharpened
+  unconditionally to an `abc` / Vojta-strength **linear** bound in the normalized logarithmic
+  conductor `(log |discr K| + log (curveRadicalNorm f b)) / [K : ℚ] + siegelLogConductor S`
+  (equivalently, polynomial multiplicative Weil height `H_K(x) = exp(h_K(x))`) with exponent `A`
+  depending only on `(m, r)` and independent of `d_max` and `|S|`.
 -/
 
 set_option autoImplicit false
@@ -128,25 +132,32 @@ theorem mordellEquationCurveFieldUniformSubexponential_proved :
 
 /-! ## Open next question -/
 
-/-- **Unconditional Polynomial-in-Conductor Uniform Bound for General Superelliptic Equations**:
-Asks whether for fixed `d_max, m ≥ 3, r ≥ 3`, the sub-exponential conductor factor
-`exp(C_1 * subexpPsi (max (siegelLogConductor S) 16))` in `f(x) = b y^m` can be replaced
-unconditionally by a polynomial power `(∏ v ∈ S, N(v)) ^ A` with `A` independent of `d_max, |S|`. -/
-@[open_question, search_keys "superelliptic equation" "effective abc" "polynomial conductor" "Hall conjecture" "number field"]
-def SuperellipticEffectivePolynomialConductorConjecture : Prop :=
-  ∀ (d_max m r : ℕ), 3 ≤ m → 3 ≤ r →
-    ∃ (A C_0 : ℝ), 0 < A ∧ 0 < C_0 ∧
-      ∀ (K : Type) [Field K] [NumberField K],
-        Module.finrank ℚ K ≤ d_max →
-        ∀ (f : K[X]), f.Separable → f.natDegree = r →
-        ∀ (b : K), b ≠ 0 →
-        ∀ (S : Finset (FinitePlace K)) (x y : K),
-          IsSIntegral S x →
-          f.eval x = b * y ^ m →
-          absoluteLogHeight x ≤
-            C_0 * (∑ j ∈ Finset.range (r + 1), absoluteLogHeight (f.coeff j)) +
-              C_0 * |(NumberField.discr K : ℝ)| ^ A *
-                (curveRadicalNorm f b) ^ A *
-                (∏ v ∈ S, (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)) ^ A
+/-- **Unconditional `abc` / Vojta-Strength Logarithmic-Conductor Conjecture for Superelliptic Equations**:
+Asks whether for every `m ≥ 3` and `r ≥ 3`, there exists a universal exponent `A > 0` depending
+**only on `(m, r)`** (independent of `d_max` and `|S|`) such that for every degree bound
+`d_max : ℕ`, there exists `C_0 > 0` with
+`h_K(x) ≤ C_0 (1 + ∑ h_K(f.coeff j)) + A ((log |discr K| + log rad_K(f, b)) / [K : ℚ] + r_K(S))`
+for all `[K : ℚ] ≤ d_max`, separable `f : K[X]` of degree `r`, `b ∈ K \ {0}`, and `S`-integral
+`x ∈ K` solving `f(x) = b y^m` (equivalently, bounding the **multiplicative** Weil height
+`exp(h_K(x))` polynomially in `(|discr K| * rad_K(f, b) * ∏_{v ∈ S} N(v))^{1 / [K : ℚ]}`). -/
+@[open_question, search_keys "superelliptic equation" "effective abc" "Vojta conjecture" "logarithmic conductor" "Hall conjecture" "number field"]
+def SuperellipticEffectiveLogarithmicConductorConjecture : Prop :=
+  ∀ (m r : ℕ), 3 ≤ m → 3 ≤ r →
+    ∃ (A : ℝ), 0 < A ∧
+      ∀ (d_max : ℕ),
+        ∃ (C_0 : ℝ), 0 < C_0 ∧
+          ∀ (K : Type) [Field K] [NumberField K],
+            Module.finrank ℚ K ≤ d_max →
+            ∀ (f : K[X]), f.Separable → f.natDegree = r →
+            ∀ (b : K), b ≠ 0 →
+            ∀ (S : Finset (FinitePlace K)) (x y : K),
+              IsSIntegral S x →
+              f.eval x = b * y ^ m →
+              absoluteLogHeight x ≤
+                C_0 * (1 + ∑ j ∈ Finset.range (r + 1), absoluteLogHeight (f.coeff j)) +
+                  A * ((Real.log |(NumberField.discr K : ℝ)| +
+                      Real.log (curveRadicalNorm f b)) /
+                    (Module.finrank ℚ K : ℝ) +
+                    siegelLogConductor S)
 
 end TruthMines.SuperellipticAndMordellBounds

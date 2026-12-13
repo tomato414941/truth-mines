@@ -26,8 +26,9 @@ bounds of `TruthMines.SuperellipticAndMordellBounds` for general hyperelliptic e
      of `f.leadingCoeff`, `b`, `f.discr` fails to be a `v`-adic unit (completely independent of the
      `S`-integral place set `S`).
    - `curveRadicalNorm f b`: squarefree product `∏ v ∈ curveBadPlaces f b, N(v)`.
-   - `exp_subexpPsi_conductor_decouple`: decouples `exp (C_exp * subexpPsi (max ([K : ℚ] * r_K(S ∪ T) + C_add) 16))`
-     into `C_dec * (∏ v ∈ T, N(v))^ε * exp (4 * C_exp * d_max * subexpPsi (max (r_K(S)) 16))`.
+   - `exp_subexpPsi_conductor_decouple`: yields constants `C_dec, C_S > 0` (depending only on
+     `C_exp, C_add, d_max, ε`) such that whenever `R ≤ d_max * r_K + log P_T + C_add` (`0 ≤ r_K`,
+     `1 ≤ P_T`), `exp (C_exp * subexpPsi (max R 16)) ≤ C_dec * P_T ^ ε * exp (C_S * subexpPsi (max r_K 16))`.
 2. **Root Height Bound & General Non-Monic Root-Difference Product**:
    - `root_absoluteLogHeight_le_sum_coeff`: bounds `h_L(α)` for any root `α ∈ L` of `f : K[X]`
      (`1 ≤ f.natDegree`) by `log (f.natDegree) + ∑ j ∈ Finset.range (f.natDegree + 1), h_K(f.coeff j)`.
@@ -231,7 +232,7 @@ private lemma log_le_sqrt_of_one_le_real {u : ℝ} (hu : 1 ≤ u) :
   nlinarith [hlog_q, hlog_u, hquad, hq_sq]
 
 /-- **Sub-Exponential Conductor Decoupling Lemma**:
-For every `C_exp > 0`, `C_add ≥ 0`, `d_max : ℕ`, and `ε > 0`, there exists constants
+For every `C_exp > 0`, `C_add ≥ 0`, `d_max : ℕ`, and `ε > 0`, there exist constants
 `C_dec > 0` and `C_S > 0` (depending only on `C_exp, C_add, d_max, ε`) such that whenever
 `R ≤ (d_max : ℝ) * r_K + Real.log P_T + C_add` with `0 ≤ r_K` and `1 ≤ P_T`,
 `Real.exp (C_exp * subexpPsi (max R 16)) ≤ C_dec * P_T ^ ε * Real.exp (C_S * subexpPsi (max r_K 16))`. -/

@@ -32,11 +32,14 @@ across all algebraic number fields `K` of degree `[K : ℚ] ≤ d_max`.
    `(S ∪ curveBadPlaces f b ∪ supp(2))_{M_x}`-units (with poles when `w ∣ (x - α₃)` cancelling
    identically in numerator and denominator!) satisfying
    `ρ₁ = (2 - z₁ - z₂)/(z₂ - z₁)` and `x = (ρ₁^2 α₃ - α₁)/(ρ₁^2 - 1)` (independent of `b`).
-   Compared against the published state of the art of Bérczes–Bugeaud–Győry–Mello–Ostafe–Sha
-   (*Forum Mathematicum* **37**(1), 2025, Theorem 2.1(i), Eq. (2.8)):
+   Compared against the published bound of Bérczes–Bugeaud–Győry–Mello–Ostafe–Sha
+   (*Forum Mathematicum* **37**(1), 2025, 135–158, Theorem 2.1(i), Eq. (2.8)):
    `h(x) ≤ (16 r^3 s)^{80 r^4 s} |D_K|^{8 r^3} H(f^*)^{50 d r^4} Q_S^{20 r^3} N_S(b)^{16 r^3}`,
-   our bound:
-   - completely eliminates the combinatorial `(16 r^3 |S|)^{80 r^4 |S|}` factor,
+   combining this module's curve- and field-uniform unramified Kummer-tower and projective
+   cross-ratio reduction with the repository's field-uniform sub-exponential `abc` theorem
+   (`linear_discriminant_uniform_abc_bound` in
+   `TruthMines.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc`):
+   - eliminates the combinatorial `(16 r^3 |S|)^{80 r^4 |S|}` factor,
    - lowers `Q_S^{20 r^3}` to sub-exponential `exp(C_1 ψ(max(r_K(S), 16)))`,
    - lowers `|D_K|^{8 r^3}` to `|D_K|^{4 r(r - 1)(r - 2) + ε}` (`24 + ε` vs `216` for `r = 3`),
    - replaces `N_S(b)^{16 r^3}` and `H(f^*)^{50 d r^4}` by linear `C_0 ∑ h_K(f.coeff j)` plus
