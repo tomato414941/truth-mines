@@ -38,10 +38,6 @@ lemma square_volume : volume square = 1 := by
 /-- A line is represented by (horizontal intercept, horizontal velocity). -/
 def eval (l : Plane) (y : ℝ) := l.1 + y * l.2
 
-@[fun_prop] lemma eval_continuous : Continuous (Function.uncurry eval) := by
-  unfold Function.uncurry eval
-  fun_prop
-
 def param (z : Plane → ℝ) (p : Plane) : Plane := (p.1 - p.2*z p, z p)
 
 def ray (z : Plane → ℝ) (p : Plane) (t : ℝ) : Plane := (p.1+t*z p,p.2+t)
@@ -69,11 +65,6 @@ def weighted (z : Plane → ℝ) (ε δ : ℝ) :=
 lemma area_mono (z : Plane → ℝ) (ε : ℝ) {δ η : ℝ} (h : δ ≤ η) :
     area z ε δ ≤ area z ε η := measure_mono (thickening_mono h _)
 
-lemma truncated_mono (z : Plane → ℝ) {a b : ℝ} (h : a ≤ b) :
-    truncated z b ⊆ truncated z a := by
-  rintro q ⟨p,hp,t,ht,rfl⟩
-  exact ⟨p,hp,t,⟨h.trans ht.1,ht.2⟩,rfl⟩
-
 lemma abs_fst {p q : Plane} {r : ℝ} (h : dist p q < r) : |p.1 - q.1| < r := by
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq] at h
   exact h.1
@@ -84,5 +75,22 @@ lemma abs_snd {p q : Plane} {r : ℝ} (h : dist p q < r) : |p.2 - q.2| < r := by
 
 lemma by_sections (S : Set Plane) (hS : MeasurableSet S) :
     volume S = ∫⁻ y : ℝ, volume {x : ℝ | (x,y) ∈ S} := Measure.prod_apply_symm hS
+
+/-- Width times height, allowing the horizontal location to vary arbitrarily. -/
+lemma area_by_width {S : Set Plane} (hm : MeasurableSet S) {a b C : ℝ} (hab : a ≤ b)
+    (hy : ∀ q ∈ S, q.2 ∈ Icc a b)
+    (hw : ∀ y : ℝ, volume {x : ℝ | (x,y) ∈ S} ≤ ENNReal.ofReal C) :
+    volume S ≤ ENNReal.ofReal (C * (b-a)) := by
+  rw [by_sections S hm]
+  apply le_trans (b := ∫⁻ y : ℝ, (Icc a b).indicator (fun _ => ENNReal.ofReal C) y)
+  · apply lintegral_mono
+    intro y
+    by_cases h : y ∈ Icc a b
+    · simpa only [indicator_of_mem h] using hw y
+    have H : {x : ℝ | (x,y) ∈ S} = ∅ :=
+      eq_empty_of_forall_notMem fun x hx => h (hy (x,y) hx)
+    simp [H]
+  rw [lintegral_indicator measurableSet_Icc, lintegral_const, Measure.restrict_apply_univ,
+    Real.volume_Icc, ENNReal.ofReal_mul' (sub_nonneg.mpr hab)]
 
 end TruthMines.NikodymNeighborhoods

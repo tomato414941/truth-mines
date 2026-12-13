@@ -15,26 +15,6 @@ noncomputable section
 
 namespace TruthMines.NikodymNeighborhoods
 
-/-- Width times height, allowing the horizontal location to vary arbitrarily. -/
-lemma area_by_width {S : Set Plane} (hm : MeasurableSet S) {a b C : ℝ} (hab : a ≤ b)
-    (hy : ∀ q ∈ S, q.2 ∈ Icc a b)
-    (hw : ∀ y : ℝ, volume {x : ℝ | (x,y) ∈ S} ≤ ENNReal.ofReal C) :
-    volume S ≤ ENNReal.ofReal (C * (b-a)) := by
-  rw [by_sections S hm]
-  apply le_trans (b := ∫⁻ y : ℝ, (Icc a b).indicator (fun _ => ENNReal.ofReal C) y)
-  · apply lintegral_mono
-    intro y
-    by_cases h : y ∈ Icc a b
-    · simpa only [indicator_of_mem h] using hw y
-    have H : {x : ℝ | (x,y) ∈ S} = ∅ :=
-      eq_empty_of_forall_notMem fun x hx => h (hy (x,y) hx)
-    simp [H]
-  rw [lintegral_indicator measurableSet_Icc, lintegral_const, Measure.restrict_apply_univ,
-    Real.volume_Icc, ENNReal.ofReal_mul' (sub_nonneg.mpr hab)]
-
-lemma log_dyad (n : ℕ) : log (1/dyad n) = n * log 2 := by
-  simp [dyad, Real.log_pow]
-
 namespace Stage
 
 variable {k n : ℕ} (s : Stage k) {z : Plane → ℝ} {ε : ℝ}

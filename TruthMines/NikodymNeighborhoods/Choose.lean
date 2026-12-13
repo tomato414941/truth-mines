@@ -15,10 +15,6 @@ noncomputable section
 
 namespace TruthMines.NikodymNeighborhoods
 
-theorem dyad_tendsto : Tendsto dyad atTop (𝓝[>] 0) := by
-  refine tendsto_nhdsWithin_iff.mpr ⟨?_, Eventually.of_forall dyad_pos⟩
-  exact (tendsto_pow_atTop_atTop_of_one_lt (show (1:ℝ)<2 by norm_num)).inv_tendsto_atTop
-
 lemma dyad_mesh {n : ℕ} (hn : 0 < n) : dyad (2*n) ≤ dyad n / n := by
   have H : (n:ℝ) < (2:ℝ)^n := by exact_mod_cast (Nat.lt_two_pow_self (n := n))
   rw [two_mul, dyad_add, div_eq_mul_inv]
