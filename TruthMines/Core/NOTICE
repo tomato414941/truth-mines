@@ -206,7 +206,8 @@ namespace and header convention as the abc modules.
   from `ArithmeticLimit.Density`. These selections avoid importing the
   global scheme and measure constructions. The auxiliary field,
   differential and valuation results in `Transcendence/` have
-  the same provenance.
+  the same provenance. `Geometry/LogDifferential/Elimination.lean` supplies
+  the induction motive by name for Lean 4.35.0.
 * Files grouping definitions with proofs identify their source modules.
   `Unbounded/RamificationMean.lean` includes the normalized logarithmic
   discriminant from `Vojta.Statements`. The local step and penalty from
@@ -224,7 +225,7 @@ namespace and header convention as the abc modules.
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results
+lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(git diff --name-only --diff-filter=AM upstream/main -- '*.lean')
 ```

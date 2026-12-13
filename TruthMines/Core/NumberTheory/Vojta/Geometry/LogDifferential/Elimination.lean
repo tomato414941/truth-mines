@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines. Name the induction motive explicitly for Lean 4.35.0.
 module
 
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.FieldTower
