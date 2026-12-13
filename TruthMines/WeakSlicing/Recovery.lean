@@ -27,7 +27,7 @@ variable {d n : ℕ} (A : Slab d n)
 variable [NeZero d]
 
 theorem formula (i : ℕ) {f : Test d} (hf : vanishes f 4) (x : Disk d) :
-    radialFactor A.Wide (n+1) (scale i) * A.smooth i f x.val =
+    radialFactor A.Wide (n+1) (scale i) * A.smooth (scale i) f x.val =
       ∑ k ∈ range (n+1+1), signBin (n+1) k *
         ∫ a : ℝ, A.shifted f (k * step (n+1) (scale i) + a^2) x := by
   rw [A.smooth_sum i (by norm_num) hf, radialSum]
@@ -49,7 +49,7 @@ theorem formula (i : ℕ) {f : Test d} (hf : vanishes f 4) (x : Disk d) :
 variable (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
 
 private lemma integrate (i : ℕ) {f : Test d} (hf : vanishes f 4) :
-    radialFactor A.Wide (n+1) (scale i) * (∫ x, A.smooth i f x.val ∂μ) =
+    radialFactor A.Wide (n+1) (scale i) * (∫ x, A.smooth (scale i) f x.val ∂μ) =
       ∑ k ∈ range (n+1+1), signBin (n+1) k *
         ∫ a : ℝ, ∫ x, A.shifted f (k * step (n+1) (scale i) + a^2) x ∂μ := by
   let G (k : ℕ) (x : Disk d) (a : ℝ) :=
@@ -72,7 +72,7 @@ private lemma integrate (i : ℕ) {f : Test d} (hf : vanishes f 4) :
   refine congrArg _ (integral_integral_swap (f := G k) (hi k))
 
 theorem recover (i : ℕ) {f : Test d} (hf : vanishes f 4) :
-    radialFactor A.Wide (n+1) (scale i) * delta μ ν (A.smooth i f) =
+    radialFactor A.Wide (n+1) (scale i) * delta μ ν (A.smooth (scale i) f) =
       ∑ k ∈ range (n+1+1), signBin (n+1) k *
         ∫ a : ℝ, A.response μ ν f (k * step (n+1) (scale i) + a^2) := by
   rw [delta_apply, mul_sub,A.integrate μ i hf,A.integrate ν i hf,← Finset.sum_sub_distrib]
@@ -93,7 +93,7 @@ theorem recover (i : ℕ) {f : Test d} (hf : vanishes f 4) :
 
 theorem basic (i : ℕ) {f : Test d} (hf : vanishes f 4) {L : ℝ} (hL : 0 < L)
     (h : ∀ x y, |f x - f y| ≤ L * dist x y) :
-    |radialFactor A.Wide (n+1) (scale i) * delta μ ν (A.smooth i f)| ≤
+    |radialFactor A.Wide (n+1) (scale i) * delta μ ν (A.smooth (scale i) f)| ≤
       2^n * (4 * √(step (n+1) (scale i)) *
         (5^(2*n+1) * unitVolume A.V * L * sliced μ ν A.V)) := by
   rw [A.recover μ ν i hf]

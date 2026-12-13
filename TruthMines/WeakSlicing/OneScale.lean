@@ -74,7 +74,7 @@ variable [NeZero d] (μ ν : Measure (Disk d)) [IsProbabilityMeasure μ] [IsProb
 
 theorem one_scale (i : ℕ) {f : Test d} (hf : vanishes f 4) {L : ℝ} (hL : 0 < L)
     (h : ∀ x y, |f x - f y| ≤ L * dist x y) :
-    scale i^(2*n+1) * |delta μ ν (A.smooth i f)| ≤
+    scale i^(2*n+1) * |delta μ ν (A.smooth (scale i) f)| ≤
       64^(2*n+1+1) * L * sliced μ ν A.V := by
   have hp := radialFactor_pos A.Wide (by omega : 0 < n+1) (scale_pos i)
   have he := A.basic μ ν i hf hL h

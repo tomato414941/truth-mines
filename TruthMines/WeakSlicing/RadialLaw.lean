@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.WeakSlicing.Representation
+public import TruthMines.Core.TransportPlans
+public import TruthMines.EvenSlicing.Comparison
 
 /-!
 # A probability law for the local radial differences
@@ -17,7 +18,7 @@ namespace TruthMines.WeakSlicing
 
 open TruthMines.EvenSlicing TruthMines.Core.OrthogonalHaar
 
-open Finset
+open Finset TruthMines.Core.TransportDual
 
 abbrev Band (r : ℝ) := ↥(Icc (0:ℝ) (r^2))
 
