@@ -46,8 +46,9 @@ under the [Apache License 2.0](LICENSE-APACHE). The revision and license
 are identified in each adapted source file.
 
 These files include the arithmetic of local and global fields, Tate's
-thesis, class field theory, Artin formalism and the comparison between
-the Dedekind zeta function and finite-order L-functions. Module paths
+thesis, the prime ideal theorem, class field theory, Artin formalism
+and the comparison between the Dedekind zeta function and finite-order
+L-functions. Module paths
 and namespaces follow the subject tree in Truth Mines. Adaptations for
 Lean and Mathlib 4.35.0 include targeted imports, changes to valuation
 and topology proofs, and grouping interface definitions with their

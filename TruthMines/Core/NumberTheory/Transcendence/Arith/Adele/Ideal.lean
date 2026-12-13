@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines. Adapt imports and proofs to Lean and Mathlib v4.35.0.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Arith.Adele.Norm
@@ -212,7 +213,7 @@ lemma exists_unitBall {x : Idele K} (hx : x ∈ level ∅) :
     | inf w =>
       rw [Units.isOpenEmbedding_val.isEmbedding.isInducing.continuous_iff]
       simp only [Function.comp_def, radial, Units.coe_map, Units.val_mk0,
-        RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe]
+        RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
       fun_prop
   have h0 : f 0 = 1 := by
     apply ext; intro v

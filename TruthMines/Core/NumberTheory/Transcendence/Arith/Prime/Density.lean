@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines. Adapt imports and proofs to Lean and Mathlib v4.35.0.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.L
 import TruthMines.Core.NumberTheory.Transcendence.Arith.CFT.HeckeFinite
 import TruthMines.Core.NumberTheory.Transcendence.Arith.Prime.Summable
-import Mathlib.Topology.Separation.Lemmas
+import Mathlib.Topology.Separation.CompletelyRegular
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 

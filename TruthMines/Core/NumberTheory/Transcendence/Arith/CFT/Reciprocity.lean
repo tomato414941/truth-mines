@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines. Adapt imports and proofs to Lean and Mathlib v4.35.0.
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Arith.CFT.Descent
@@ -114,7 +115,7 @@ lemma mem_image_iff [IsTopologicalGroup G] (χ : Char G) (hf : χ.ker.FiniteInde
   have he : Set.range (χ.restrict S) = χ '' (S : Set G) := Set.range_domRestrict ..
   have : (χ.restrict S).ker.FiniteIndex := finiteIndex_comap hf S.subtype
   rw [← he, mem_range_iff _ this]
-  simp only [restrict_apply, SetLike.le_def,mem_ker,pow_apply,Subtype.forall]
+  simp only [restrict_apply, IsConcreteLE.le_iff, mem_ker,pow_apply,Subtype.forall]
 
 end Char
 
