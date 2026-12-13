@@ -492,7 +492,7 @@ theorem edist_le_of_fullProd_dvd {n : ℕ} (G : SimpleGraph (Fin n)) (ps : List 
 establishes `DegreeDiameterLowerBound Δ D n` for any degree `Δ`, diameter `D ≥ 1`, order `n`, and
 pairwise-coprime vertex-weight list `weights`. Any multi-slice verification reduces to this theorem
 via `verifyAdjSliceFast_combine` and `verifyDiamMulSliceWithWeightsFast_combine`. -/
-theorem degreeDiameterLowerBound_of_oneSlice (d Δ D n : ℕ) (weights : List ℕ)
+private theorem degreeDiameterLowerBound_of_oneSlice (d Δ D n : ℕ) (weights : List ℕ)
     (adjList : List (List ℕ))
     (hlen : listLen adjList 0 = n)
     (hadj : verifyAdjSliceFast d Δ adjList 0 n = true)
@@ -623,7 +623,7 @@ theorem degreeDiameterLowerBound_of_oneSlice (d Δ D n : ℕ) (weights : List �
 /-- **Two-Slice Arbitrary-Diameter Custom-Weight Pure-Kernel Soundness Theorem**:
 combines two pure-kernel adjacency slices, custom pairwise-coprime vertex weights `weights`, and two
 pure-kernel diameter-`D` product slices into `DegreeDiameterLowerBound Δ D n`. -/
-theorem degreeDiameterLowerBound_of_twoSlices_withWeights (d Δ D n mid : ℕ) (weights : List ℕ)
+private theorem degreeDiameterLowerBound_of_twoSlices_withWeights (d Δ D n mid : ℕ) (weights : List ℕ)
     (adjList : List (List ℕ))
     (hlen : listLen adjList 0 = n)
     (hmid : mid ≤ n)
@@ -652,7 +652,7 @@ theorem degreeDiameterLowerBound_of_twoSlices_withWeights (d Δ D n mid : ℕ) (
   exact degreeDiameterLowerBound_of_oneSlice d Δ D n weights adjList hlen hadj hwts hdiam
 
 /-- **Two-Slice Arbitrary-Diameter Pure-Kernel Soundness Theorem** (using `primes2909`). -/
-theorem degreeDiameterLowerBound_of_twoSlices_anyDiam (d Δ D n mid : ℕ)
+private theorem degreeDiameterLowerBound_of_twoSlices_anyDiam (d Δ D n mid : ℕ)
     (adjList : List (List ℕ))
     (hlen : listLen adjList 0 = n)
     (hmid : mid ≤ n)

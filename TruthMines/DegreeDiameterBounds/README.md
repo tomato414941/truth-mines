@@ -34,7 +34,7 @@ Starting from algebraic generalized-quadrangle incidence constructions at diamet
 ## Module Map
 
 * `TruthMines/DegreeDiameterBounds/PureKernelCert.lean`: Re-exports the shared zero-Mathlib pure-`Init` radix lookup tree (`PTree`, `ptreeLookupFast`) from `TruthMines/Core/PureKernelStreamEngine.lean` and the simple-graph adjacency, pairwise-coprime weight, and diameter-`D` product-divisibility slice verifiers (`verifyAdjSliceFast`, `verifyWeightsFast`, `verifyDiam3MulSliceFast`) from `TruthMines/Core/PureKernelGraphCert.lean`.
-* `TruthMines/DegreeDiameterBounds/DiameterThreeCertificate.lean`: Re-exports `IsDegreeDiameterGraph`, `DegreeDiameterLowerBound`, `DegreeDiameterUpperBound`, and the multi-slice pure-kernel soundness theorems (`degreeDiameterLowerBound_of_twoSlices`, `degreeDiameterLowerBound_of_twoSlices_anyDiam`) from `TruthMines/Core/DegreeDiameterCertificate.lean`.
+* `TruthMines/DegreeDiameterBounds/DiameterThreeCertificate.lean`: Re-exports `IsDegreeDiameterGraph`, `DegreeDiameterLowerBound`, `DegreeDiameterUpperBound`, `degreeDiameterLowerBound_of_twoSlices`, and compatibility aliases from `TruthMines/Core/DegreeDiameterCertificate.lean`.
 * `TruthMines/DegreeDiameterBounds/DataDeg19Diam3.lean`: `nat_lit` adjacency table for the `2,814`-vertex, `26,239`-edge `(19, 3)` graph.
 * `TruthMines/DegreeDiameterBounds/WitnessDeg19Diam3.lean`: Pure-kernel certificate slice proofs for `adjDeg19Diam3`.
 * `TruthMines/DegreeDiameterBounds/DataDeg20Diam3.lean`: `nat_lit` adjacency table for the `2,909`-vertex, `27,885`-edge `(20, 3)` graph.

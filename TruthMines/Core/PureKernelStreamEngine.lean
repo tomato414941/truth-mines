@@ -1,31 +1,22 @@
 module
 
 /-!
-# Pure-Kernel Certificate Stream, Radix-Tree, Bitmask, and Zero-Bignum Interval Engine
+# Pure-Kernel WHNF Forcing, Radix-Tree, and Bitmask Engine
 
-Zero-Mathlib Lean 4 core (`Nat` / `Int` / `Bool` / `List`, no external imports) foundation for
-high-throughput `decide +kernel` and `rfl` certificate verification across combinatorics, graph
-theory, number theory, and real analysis:
+Zero-Mathlib Lean 4 core (`Nat` / `Bool` / `List`, no external imports) foundation for
+high-throughput `decide +kernel` and `rfl` certificate verification across combinatorics and graph
+theory:
 
-1. **Strict WHNF forcing combinators and structural fuels**: `forceNatK`, `withNat`, `withVal`,
-   `forceInt`, `forceBool`, and preallocated `List Unit` fuels (`words15`, `fuel8` .. `fuel256`)
-   eliminating lazy expression-DAG retention and `Nat.brecOn` overhead in kernel loops.
-2. **Pure `Nat` order, ceiling reciprocal, and strict list helpers**: `natLt`, `maxNat`, `minNatK`,
-   `ceilDiv`, `recipUpperScale`, `listLen`, `listGetOpt`, `memSorted`, and `strictListNat`.
-3. **Packed binary `ChunkTree` and amortized `O(1)` `WordStream`**: balanced trees of 512-bit
-   (`16 × 32`-bit word) packed `Nat` chunks supporting both `O(log n)` indexed lookup
-   (`ChunkTree.ofList`, `ChunkTree.get`) and amortized `O(1)` sequential 32-bit word streaming
-   (`WordStream`, `initStream`, `pop32`, `ChunkTree.toWords32`).
-4. **Even-odd binary radix lookup and coverage tree (`PTree`)**: `PTree.lookup`, two-level
+1. **Strict WHNF forcing combinators**: `forceNatK`, `withNat`, `withVal` eliminating lazy
+   expression-DAG retention in kernel loops.
+2. **Pure `Nat` order, ceiling reciprocal, and strict list helpers**: `natLt`, `maxNat`,
+   `recipUpperScale`, `listLen`, `memSorted`, and `strictListNat`.
+3. **Even-odd binary radix lookup and coverage tree (`PTree`)**: `PTree.lookup`, two-level
    unrolled strict lookup `ptreeLookupFast`, `splitEO`, `PTree.ofList`, bottom-up normalizers
    `strictPTreeList` and `strictPTreeNat`, and `O(log n)` duplicate/coverage tracking
    (`PTree.mapFalse`, `PTree.markTrue`).
-5. **Pure-kernel bitmask range and difference-sieve primitives**: `bitIsSet`, `allBitsSet`,
+4. **Pure-kernel bitmask range and difference-sieve primitives**: `bitIsSet`, `allBitsSet`,
    `skipOnes`, `addNewDiffs`, and `shiftOrList`.
-6. **Zero-bignum biased-`Nat` arithmetic, block-exponentiation ratio verifiers, and contiguous
-   midpoint-quadratic interval band-chain checkers**: `intToBiased`, `biasedToInt`,
-   `checkBlockPowRatio` (`pow33Ratio1024`, `checkPow33_32`), and `MidpointQuadStep` /
-   `checkMidpointQuadStep` / `checkContiguousQuadChain` / `checkContiguousQuadChainFast`.
 
 Mathematical soundness proofs live in `TruthMines.Core.PureKernelStreamSoundness`.
 -/
@@ -62,42 +53,6 @@ def withVal (x : Nat) (f : Nat → Nat) : Nat :=
 
 theorem withVal_eq (x : Nat) (f : Nat → Nat) : withVal x f = f x := rfl
 
-/-- Strict `Int` forcing combinator normalizing the underlying `Nat` magnitude before continuing. -/
-def forceInt {α : Type} (d : α) (x : Int) (f : Int → α) : α :=
-  match x with
-  | .ofNat n => forceNatK d n (fun n' => f (.ofNat n'))
-  | .negSucc n => forceNatK d n (fun n' => f (.negSucc n'))
-
-theorem forceInt_eq {α : Type} (d : α) (x : Int) (f : Int → α) :
-    forceInt d x f = f x :=
-  Int.casesOn x (fun _ => rfl) (fun _ => rfl)
-
-/-- Strict `Bool` forcing combinator eliminating lazy boolean branches before continuing. -/
-def forceBool {α : Type} (b : Bool) (f : Bool → α) : α :=
-  Bool.casesOn b (f false) (f true)
-
-theorem forceBool_eq {α : Type} (b : Bool) (f : Bool → α) :
-    forceBool b f = f b :=
-  Bool.casesOn b rfl rfl
-
-/-- `15`-step fuel matching the remaining `15` words of a 16-word (512-bit) chunk after popping
-its low 32-bit word. -/
-def words15 : List Unit :=
-  [(), (), (), (), (), (), (), (), (), (), (), (), (), (), ()]
-
-/-- Preallocated `List Unit` fuels for structural `List.rec` loops without `Nat.brecOn`. -/
-def fuel8 : List Unit := [(), (), (), (), (), (), (), ()]
-
-def fuel16 : List Unit := fuel8 ++ fuel8
-
-def fuel32 : List Unit := fuel16 ++ fuel16
-
-def fuel64 : List Unit := fuel32 ++ fuel32
-
-def fuel128 : List Unit := fuel64 ++ fuel64
-
-def fuel256 : List Unit := fuel128 ++ fuel128
-
 /-! ### Pure `Nat` Order, Ceiling Reciprocal, and Strict List Helpers -/
 
 /-- Strict boolean `<` on `Nat` via kernel `Nat.ble` (direct `Bool.not`, zero typeclass dispatch). -/
@@ -108,14 +63,6 @@ def fuel256 : List Unit := fuel128 ++ fuel128
 def maxNat (a b : Nat) : Nat :=
   if Nat.ble a b then b else a
 
-/-- Primitive minimum on `Nat` using `Nat.ble`. -/
-def minNatK (a b : Nat) : Nat :=
-  if Nat.ble a b then a else b
-
-/-- Ceiling integer division `⌈a / b⌉` for `b > 0`. -/
-def ceilDiv (a b : Nat) : Nat :=
-  (a + b - 1) / b
-
 /-- Ceiling fixed-point reciprocal `⌈scale / x⌉` for `x > 0`. -/
 def recipUpperScale (scale x : Nat) : Nat :=
   (scale + x - 1) / x
@@ -125,12 +72,6 @@ def listLen {α : Type} : List α → Nat → Nat
   | [], acc => acc
   | _ :: xs, acc =>
     forceNatK (nat_lit 0) (Nat.add acc (nat_lit 1)) fun acc1 => listLen xs acc1
-
-/-- Structural `List` indexing without `Fin` bounds synthesis. -/
-def listGetOpt {α : Type} : List α → Nat → Option α
-  | [], _ => none
-  | x :: _, 0 => some x
-  | _ :: xs, i + 1 => listGetOpt xs i
 
 /-- Membership test on a sorted `List Nat` using primitive `Bool.casesOn`. -/
 def memSorted : List Nat → Nat → Bool
@@ -149,89 +90,14 @@ def strictListNat : List Nat → Option (List Nat)
       | some xs1 => some (x1 :: xs1)
       | none => none
 
-/-! ### Packed Binary `ChunkTree` and Amortized `O(1)` 32-Bit `WordStream` -/
+/-! ### Even-Odd Binary Radix Lookup and Coverage Tree (`PTree`) -/
 
-/-- 16-bit word mask `2^16 - 1`. -/
-def mask16 : Nat := 0xFFFF
-
-/-- 32-bit word mask `2^32 - 1`. -/
-def mask32 : Nat := 0xFFFFFFFF
-
-/-- Balanced binary tree of packed `Nat` chunks (512-bit `16 × 32`-bit leaves for `WordStream`, or
-general `Nat` leaves for `O(log n)` radix indexing via `ChunkTree.get`). -/
-inductive ChunkTree where
-  | leaf (packed16 : Nat) : ChunkTree
-  | node (l r : ChunkTree) : ChunkTree
-
-/-- Even-odd list splitter for balanced `ChunkTree` and `PTree` construction (`List.rec` only). -/
+/-- Even-odd list splitter for balanced `PTree` construction (`List.rec` only). -/
 def splitEO {α : Type} : List α → List α × List α
   | [] => ([], [])
   | a :: rest =>
     match splitEO rest with
     | (ev, od) => (a :: od, ev)
-
-/-- Builds a balanced `ChunkTree` of depth at most `fuel` from a list of `Nat` chunks, padding
-empty subtrees with `0`. -/
-def ChunkTree.ofList : Nat → List Nat → ChunkTree
-  | _, [] => .leaf 0
-  | _, [c] => .leaf c
-  | 0, c :: _ => .leaf c
-  | fuel + 1, a :: b :: rest =>
-    match splitEO (a :: b :: rest) with
-    | (ev, od) => .node (ChunkTree.ofList fuel ev) (ChunkTree.ofList fuel od)
-
-/-- `O(log n)` least-significant-bit radix lookup in a `ChunkTree` (returns `0` out of range). -/
-def ChunkTree.get : ChunkTree → Nat → Nat
-  | .leaf c, 0 => c
-  | .leaf _, _ + 1 => 0
-  | .node l r, idx =>
-    Bool.casesOn (Nat.beq (Nat.mod idx (nat_lit 2)) (nat_lit 0))
-      (r.get (Nat.div idx (nat_lit 2)))
-      (l.get (Nat.div idx (nat_lit 2)))
-
-/-- Amortized `O(1)` 32-bit word stream cursor over a `ChunkTree` of 512-bit (`16 × 32`-bit)
-packed leaves. -/
-structure WordStream where
-  cur : Nat
-  rem : List Unit
-  stack : List ChunkTree
-
-/-- Leftmost leaf extraction pushing right subtrees onto `rest`. -/
-def unconsChunk : ChunkTree → List ChunkTree → Nat × List ChunkTree
-  | .leaf c, rest => (c, rest)
-  | .node l r, rest => unconsChunk l (r :: rest)
-
-/-- Initializes a `WordStream` positioned at the first 32-bit word of `t`. -/
-def initStream (t : ChunkTree) : WordStream :=
-  ⟨0, [], [t]⟩
-
-/-- Pops one 32-bit unsigned word in `O(1)` amortized 512-bit bit-operations. -/
-def pop32 (ws : WordStream) : Nat × WordStream :=
-  match ws.rem with
-  | _ :: more =>
-    (Nat.land ws.cur mask32, ⟨Nat.shiftRight ws.cur 32, more, ws.stack⟩)
-  | [] =>
-    match ws.stack with
-    | [] => (0, ⟨0, [], []⟩)
-    | t :: rest =>
-      let (c, stack') := unconsChunk t rest
-      (Nat.land c mask32, ⟨Nat.shiftRight c 32, words15, stack'⟩)
-
-/-- Extracts `(rem.length)` additional 32-bit words from `cur` after the current low word. -/
-def wordsFromCur : List Unit → Nat → List Nat
-  | [], _ => []
-  | _ :: more, c => Nat.land c mask32 :: wordsFromCur more (Nat.shiftRight c 32)
-
-/-- Unpacks all `16` 32-bit words from a single 512-bit leaf `c`. -/
-def unpackChunk16 (c : Nat) : List Nat :=
-  Nat.land c mask32 :: wordsFromCur words15 (Nat.shiftRight c 32)
-
-/-- Canonical specification list of all 32-bit words stored left-to-right in a `ChunkTree`. -/
-def ChunkTree.toWords32 : ChunkTree → List Nat
-  | .leaf c => unpackChunk16 c
-  | .node l r => l.toWords32 ++ r.toWords32
-
-/-! ### Even-Odd Binary Radix Lookup and Coverage Tree (`PTree`) -/
 
 /-- Even-odd binary radix lookup and coverage tree for `O(log n)` pure-kernel indexing. -/
 inductive PTree (α : Type) where
@@ -356,76 +222,5 @@ def addNewDiffs (cand : Nat) : List Nat → Nat → Nat
 def shiftOrList (mask : Nat) : List Nat → Nat → Nat
   | [], acc => acc
   | s :: ss, acc => shiftOrList mask ss (Nat.lor acc (Nat.shiftLeft mask s))
-
-/-! ### Biased-`Nat` Arithmetic, Zero-Bignum Ratio Checkers, and Contiguous Band Chains -/
-
-/-- Encodes a signed integer `x ≥ -bias` as an unsigned `Nat` `u = x + bias` to eliminate signed
-`Int` case-splitting in hot pure-kernel loops. -/
-def intToBiased (bias : Nat) : Int → Nat
-  | .ofNat n => Nat.add bias n
-  | .negSucc n => Nat.sub bias (Nat.add n (nat_lit 1))
-
-/-- Decodes a biased `Nat` `u` back to `Int` (`(u : Int) - (bias : Int)`). -/
-def biasedToInt (bias u : Nat) : Int :=
-  if Nat.ble bias u then Int.ofNat (Nat.sub u bias)
-  else Int.negOfNat (Nat.sub bias u)
-
-/-- Generic zero-bignum exponential ratio check certifying `num * p^L ≤ den * q^L` via Euclidean
-division `L = blockLen * k + r` whenever `2 * p^blockLen ≤ q^blockLen` and
-`ratioTable r * p^r ≤ scale * q^r`, replacing multi-thousand-bit `Nat.pow` bignums by a single
-bit-shift `den <<< k`. -/
-def checkBlockPowRatio (scale blockLen : Nat) (ratioTable : Nat → Nat) (num den L : Nat) : Bool :=
-  let k := L / blockLen
-  let r := L % blockLen
-  Nat.ble (scale * num) (ratioTable r * Nat.shiftLeft den k)
-
-/-- Certified floor table `⌊1024 * (33 / 32)^r⌋` for `0 ≤ r ≤ 22`. -/
-def pow33Ratio1024 : Nat → Nat
-  | 0 => 1024 | 1 => 1056 | 2 => 1089 | 3 => 1123 | 4 => 1158 | 5 => 1194
-  | 6 => 1231 | 7 => 1270 | 8 => 1309 | 9 => 1350 | 10 => 1392 | 11 => 1436
-  | 12 => 1481 | 13 => 1527 | 14 => 1575 | 15 => 1624 | 16 => 1675 | 17 => 1727
-  | 18 => 1781 | 19 => 1837 | 20 => 1894 | 21 => 1953 | _ => 2014
-
-/-- Zero-bignum power check certifying `num * 32^L ≤ den * 33^L` via `L = 23 * k + r`
-(`2 * 32^23 ≤ 33^23` and `pow33Ratio1024 r * 32^r ≤ 1024 * 33^r`). -/
-def checkPow33_32 (num den L : Nat) : Bool :=
-  checkBlockPowRatio 1024 23 pow33Ratio1024 num den L
-
-/-- Certificate step for 1D midpoint-quadratic positivity across `[a / grid, b / grid]`, with
-certified midpoint value lower bound `f((a + b) / (2 * grid)) ≥ fLo / valScale` and first-derivative
-magnitude upper bound `|f'((a + b) / (2 * grid))| ≤ d1AbsHi / valScale`. -/
-structure MidpointQuadStep where
-  a : Nat
-  b : Nat
-  fLo : Nat
-  d1AbsHi : Nat
-
-/-- Exact denominator-free `Nat` positivity check
-`4 * grid * (b - a) * d1AbsHi + (b - a)^2 * d2Max < 8 * grid^2 * fLo` on `[a / grid, b / grid]`. -/
-def checkMidpointQuadStep (grid d2Max : Nat) (st : MidpointQuadStep) : Bool :=
-  Bool.casesOn (Nat.ble st.a st.b) false
-    (let w := Nat.sub st.b st.a
-     let lhs := Nat.add (Nat.mul (Nat.mul (Nat.mul (nat_lit 4) grid) w) st.d1AbsHi)
-                        (Nat.mul (Nat.mul w w) d2Max)
-     let rhs := Nat.mul (Nat.mul (Nat.mul (nat_lit 8) grid) grid) st.fLo
-     natLt lhs rhs)
-
-/-- Verifies a contiguous chain of `MidpointQuadStep` intervals covering `[cur / grid, tEnd / grid]`. -/
-def checkContiguousQuadChain (grid d2Max : Nat) : Nat → Nat → List MidpointQuadStep → Bool
-  | cur, tEnd, [] => Nat.beq cur tEnd
-  | cur, tEnd, st :: rest =>
-    Bool.casesOn (Nat.beq st.a cur) false
-      (Bool.casesOn (checkMidpointQuadStep grid d2Max st) false
-        (checkContiguousQuadChain grid d2Max st.b tEnd rest))
-
-/-- Strict-WHNF version of `checkContiguousQuadChain` forcing `st.b` at every step so multi-thousand
-interval slices evaluate in `O(1)` heap space under `decide +kernel`. -/
-def checkContiguousQuadChainFast (grid d2Max : Nat) : Nat → Nat → List MidpointQuadStep → Bool
-  | cur, tEnd, [] => Nat.beq cur tEnd
-  | cur, tEnd, st :: rest =>
-    Bool.casesOn (Nat.beq st.a cur) false
-      (Bool.casesOn (checkMidpointQuadStep grid d2Max st) false
-        (forceNatK false st.b fun nextCur =>
-          checkContiguousQuadChainFast grid d2Max nextCur tEnd rest))
 
 end TruthMines.PureKernelStream

@@ -37,8 +37,8 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 
 | Module | Role |
 | --- | --- |
-| [Core/PureKernelStreamEngine.lean](Core/PureKernelStreamEngine.lean) | Zero-Mathlib strict WHNF forcing combinators, packed binary `ChunkTree` and amortized `O(1)` 32-bit `WordStream`, even-odd binary radix lookup/coverage trees (`PTree`), `O(1)` bitmask range/sieve primitives, biased-`Nat` arithmetic, zero-bignum block-exponentiation ratio verifiers, and contiguous midpoint-quadratic interval band-chain checkers |
-| [Core/PureKernelStreamSoundness.lean](Core/PureKernelStreamSoundness.lean) | Mathematical soundness proofs for `PureKernelStreamEngine` covering `ChunkTree`/`WordStream` decoding invariants, `PTree` indexing and duplicate-free coverage, `Nat.testBit` bitmask operations, scaled ceiling reciprocals, zero-bignum ratio inequalities, and real interval band-chain positivity |
+| [Core/PureKernelStreamEngine.lean](Core/PureKernelStreamEngine.lean) | Zero-Mathlib strict WHNF forcing combinators, pure `Nat` order/reciprocal/list helpers, even-odd binary radix lookup/coverage trees (`PTree`), and `O(1)` bitmask range/sieve primitives |
+| [Core/PureKernelStreamSoundness.lean](Core/PureKernelStreamSoundness.lean) | Mathematical soundness proofs for `PureKernelStreamEngine` covering `PTree` indexing and duplicate-free coverage, `Nat.testBit` bitmask operations, and scaled ceiling reciprocals |
 | [Core/KernelFixedPoint.lean](Core/KernelFixedPoint.lean) | Zero-Mathlib sign-magnitude fixed-point arithmetic (`SInt`), interval predicates, and range-reduced `2^31`-scale `(sin, cos)` Horner evaluator for fast kernel reduction (`decide +kernel`) |
 | [Core/TrigHornerSoundness.lean](Core/TrigHornerSoundness.lean) | Real-analytic proofs for `KernelFixedPoint` covering `SInt` semantics, Lagrange Taylor remainders, and certified `evalSinCosNat` Horner enclosures |
 | [KroneckerSDP](KroneckerSDP/README.md) | Rational Kronecker-product PSD certificate engine |
