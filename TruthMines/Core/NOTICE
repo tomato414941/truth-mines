@@ -78,6 +78,16 @@ for Mathlib 4.35.0, and combining short definition and re-export
 modules with the results that use them. The Apache license and
 attribution above apply to all of these adaptations.
 
+## `TruthMines/Core/NumberTheory/Transcendence/PadicLogarithms/` (Apache-2.0)
+
+The logarithm specialization and Gross–Kuz'min modules and their supporting
+files under `NumberTheory/Arith/` and `NumberTheory/Transcendence/` are
+adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence)
+under the [Apache License 2.0](LICENSE-APACHE). The port reorganizes imports
+and namespaces by mathematical subject, groups interface lemmas with their
+definitions, adds file headers, and adapts proofs for Lean and Mathlib
+v4.35.0. The regulator field results use this shared library.
+
 ## `TruthMines/Core/NumberTheory/Sieve/` (Apache-2.0)
 
 Adapted from [Alex Kontorovich et al., *PrimeNumberTheoremAnd*, commit 471f10c816](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd/tree/471f10c8164d59ed782680c5cd5d884e632e43c9/PrimeNumberTheoremAnd/Mathlib/NumberTheory/Sieve)
