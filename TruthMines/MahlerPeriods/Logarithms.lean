@@ -13,7 +13,7 @@ import Mathlib.Analysis.Complex.IsIntegral
 
 One side of the disjointness theorem can include every integer base
 and every algebraic argument at once, arbitrary subseries, and all
-real numbers of linear digit complexity.
+real numbers at logarithmic prefix distance from linear complexity.
 The logarithms on the other side can be taken with arbitrary branches.
 -/
 

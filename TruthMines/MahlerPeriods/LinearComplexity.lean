@@ -62,24 +62,6 @@ theorem mem_of_few_words [Sampling] (hb : 1 < b)
 def LinearBound (b : ℕ) (x : ℝ) (K : ℕ) : Prop :=
   ∀ n : ℕ, 0 < n → complexity b x n ≤ K * n
 
-theorem LinearBound.mem [Sampling] (h : LinearBound b x K) (hb : 1 < b) :
-    (x : ℂ) ∈ approximationField := by
-  apply mem_of_few_words (K := K * 4) hb
-  filter_upwards [(eventually_gt_atTop 0).filter_mono along_le] with n hn
-  rw [mul_assoc]
-  exact h _ (by omega)
-
 end Digits
-
-/-- All base expansions of linear complexity, allowing independent
-choices of the integer base for every generator. -/
-def linearComplexityField : IntermediateField qbar ℂ :=
-  IntermediateField.adjoin qbar {z | ∃ (b K : ℕ) (x : ℝ),
-    1 < b ∧ Digits.LinearBound b x K ∧ (x : ℂ) = z}
-
-theorem linearComplexityField_le [Sampling] : linearComplexityField ≤ approximationField := by
-  apply IntermediateField.adjoin_le_iff.mpr
-  rintro _ ⟨b, K, x, hb, h, rfl⟩
-  exact h.mem hb
 
 end TruthMines.MahlerPeriods
