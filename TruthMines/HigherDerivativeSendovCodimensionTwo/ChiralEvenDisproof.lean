@@ -1,21 +1,22 @@
 import TruthMines.HigherDerivativeSendovCodimensionTwo.CodimensionTwoUpperBound
 
 /-!
-# Complete Disproof of Sendov's 2002 Even-Degree Codimension-2 Conjecture via Chiral Unit-Circle Polynomials
+# Disproof of Sendov's 2002 Even-Degree Codimension-2 Conjecture via Chiral Unit-Circle Polynomials
 
 In §3.2.4 (*"Deviation of `A(p)` from `A(p^{(n-2)})`"*, Lemma 7 & display below, p. 299) of his
 2002 survey (Blagovest Sendov, *"Generalization of a Conjecture in the Geometry of Polynomials"*,
-*Serdica Math. J.* **28** (2002), 283–304; see also Rumen Uluchev, *Constructive Theory of
-Functions, Varna 2002* (2003), p. 441 eq. (2)), Sendov constructed the real-symmetric polynomial
-`(z^2 - 1)(z^2 + 2 √((m^2 - 1)/(m(m + 2))) z + 1)^m` of even degree `n = 2 m + 2 ≥ 6` and
-explicitly conjectured that for every even `n = 2 m + 2 ≥ 6`,
+*Serdica Math. J.* **28** (2002), 283–304; restated in Rumen Uluchev, *Constructive Theory of
+Functions, Varna 2002* (2003), p. 441, eq. (2), where numerical random-perturbation experiments
+were reported for `n ≤ 7` without upper-bound proofs or chiral counterexamples), Sendov constructed
+the real-symmetric polynomial `(z^2 - 1)(z^2 + 2 √((m^2 - 1)/(m(m + 2))) z + 1)^m` of even degree
+`n = 2 m + 2 ≥ 6` and conjectured that for every even `n = 2 m + 2 ≥ 6`,
 `ρ_{n, n - 2} = 1 + √(((n - 2)(n - 4)) / (n(n + 2))) = 1 + √((m(m - 1)) / ((m + 1)(m + 2)))`.
 
-This module refutes Sendov's even-degree codimension-two conjecture across **every** even degree
+This module refutes Sendov's even-degree codimension-two conjecture across every even degree
 `n = 2 m + 2 ≥ 6` (`m ≥ 2`):
 
 * **Chiral Three-Point Unit-Circle Family (`chiralEvenPoly m`)**:
-  For every `m ≥ 1` (`n = 2 m + 2`, `s_rad = √(2 m)`), placing multiplicities `(1, m, m + 1)`
+  For every `m ≥ 1` (`n = 2 m + 2`), placing multiplicities `(1, m, m + 1)`
   (pairwise distinct for `m ≥ 2`, and `(1, 1, 2)` at `m = 1`) at `1`, `chiralOmega1 m`, and
   `chiralOmega2 m` on the unit circle `‖z‖ = 1` produces a polynomial
   `chiralEvenPoly m ∈ P_{2m + 2}` whose minimal enclosing zero disk is strictly `D(0, 1)`
@@ -23,14 +24,15 @@ This module refutes Sendov's even-degree codimension-two conjecture across **eve
   derivative collapses to a double root at `chiralZeta0 m`, and whose Sendov deviation at root `1`
   equals
   `minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 = 2 * √((m : ℝ) / (m + 2)) = √(4 * (n - 2) / (n + 2))`
-  (recovering Sendov's quartic `2 / √3` at `m = 1, n = 4` up to unit-circle rotation).
-* **Universal Even-Degree Disproof & Two-Sided Sandwich
-  (`sendov_even_codimTwo_conjecture_false_for_all_ge_six`,
-  `sendovNormalizedRadius_even_codimTwo_sandwich`)**:
+  (matching the quartic value `2 / √3` of Ismoilov–Li–Rakhimov–Tan Theorem B at `m = 1, n = 4` up
+  to unit-circle rotation).
+* **Even-Degree Disproof for All `n = 2 m + 2 ≥ 6`
+  (`chiral_le_sendovNormalizedRadius_even`,
+  `sendov_even_codimTwo_conjecture_false_for_all_ge_six`)**:
   For every `m ≥ 2` (`n = 2 m + 2 ≥ 6`), the exact algebraic gap identity
   `(4m/(m + 2) - 1 - m(m - 1)/((m + 1)(m + 2)))^2 - 4m(m - 1)/((m + 1)(m + 2)) = 4/((m + 1)^2(m + 2)^2) > 0`
   yields
-  `1 + √(((n - 2)(n - 4))/(n(n + 2))) < 2 * √(m / (m + 2)) ≤ sendovNormalizedRadius (2m + 2) (2m) < 2(2m + 1)/(2m + 3)`.
+  `1 + √(((n - 2)(n - 4))/(n(n + 2))) < 2 * √(m / (m + 2)) ≤ sendovNormalizedRadius (2m + 2) (2m)`.
 -/
 
 set_option autoImplicit false
@@ -364,7 +366,7 @@ theorem chiral_le_sendovNormalizedRadius_even {m : ℕ} (hm1 : 1 ≤ m) :
   · simp [chiralEvenPoly, IsRoot.def]
   · exact (chiralEvenPoly_collapsed_deriv_and_dist hm1).2.symm
 
-/-- **Complete Disproof of Sendov's 2002 Even-Degree Codimension-2 Conjecture (`n = 2 m + 2 ≥ 6`)**:
+/-- **Disproof of Sendov's 2002 Even-Degree Codimension-2 Conjecture (`n = 2 m + 2 ≥ 6`)**:
 for every `m ≥ 2` (`n = 2 m + 2 ≥ 6`), Sendov's conjectured value
 `1 + √(((n - 2)(n - 4)) / (n(n + 2)))` is strictly smaller than `2 * √(m / (m + 2))`, and hence
 strictly smaller than `sendovNormalizedRadius (2 * m + 2) (2 * m)`. -/
@@ -441,13 +443,5 @@ theorem sendov_even_codimTwo_conjecture_false_for_all_ge_six {m : ℕ} (hm2 : 2 
   have hsub : n - 2 = 2 * m := by dsimp [n]; omega
   rw [hsub]
   exact lt_of_lt_of_le hstrict (chiral_le_sendovNormalizedRadius_even (by omega))
-
-/-- **Tight Two-Sided Sandwich for Even-Degree Codimension-2 Sendov Radii (`m ≥ 1`)**:
-`2 * √(m / (m + 2)) ≤ sendovNormalizedRadius (2 * m + 2) (2 * m) < 2 * (2 * m + 1) / (2 * m + 3)`. -/
-theorem sendovNormalizedRadius_even_codimTwo_sandwich {m : ℕ} (hm1 : 1 ≤ m) :
-    2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2)) ≤ sendovNormalizedRadius (2 * m + 2) (2 * m) ∧
-      sendovNormalizedRadius (2 * m + 2) (2 * m) <
-        (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3) :=
-  ⟨chiral_le_sendovNormalizedRadius_even hm1, sendovNormalizedRadius_even_codimTwo_lt hm1⟩
 
 end TruthMines.HigherDerivativeSendovCodimensionTwo

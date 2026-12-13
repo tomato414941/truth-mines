@@ -3,46 +3,38 @@ import Mathlib.Analysis.Normed.Module.Convex
 import TruthMines.HigherDerivativeSendovAsymptotics.HigherDerivativeRadius
 
 /-!
-# Universal Codimension-2 Higher-Derivative Sendov Bound, Odd-Degree Resolution, and Extremal Rigidity
+# Universal Codimension-2 Higher-Derivative Sendov Bound and Odd-Degree Resolution
 
 In §3.2.4 (*"Deviation of `A(p)` from `A(p^{(n-2)})`"*, p. 299) of his 2002 survey
 (Blagovest Sendov, *"Generalization of a Conjecture in the Geometry of Polynomials"*,
-*Serdica Math. J.* **28** (2002), 283–304; see also Rumen Uluchev, *Constructive Theory of
-Functions, Varna 2002* (2003), pp. 440–445), Sendov conjectured the exact codimension-two extremal
-deviations `ρ_{n, n-2}` for all `n ≥ 5`, and in Conjecture 4 (p. 287) and Conjecture 5 (p. 288)
-conjectured collapsed-derivative extremality and degree monotonicity `ρ_{n+1, s} ≤ ρ_{n, s}`.
+*Serdica Math. J.* **28** (2002), 283–304; restated in Rumen Uluchev, *Constructive Theory of
+Functions, Varna 2002* (2003), p. 441, eqs. (1)–(2)), Sendov conjectured exact formulas for the
+codimension-two extremal deviations `ρ_{n, n-2}` for all `n ≥ 5`, alongside Conjecture 4 (p. 287,
+collapsed-derivative extremals).
 
 This module establishes:
 
-1. **Universal Minimal-Radius Theorem & Rigidity (`codimTwo_enclosing_radius_ge`,
+1. **Universal Minimal-Radius Theorem and Equality Rigidity (`codimTwo_enclosing_radius_ge`,
    `codimTwo_enclosing_radius_eq_rigidity`)**:
    Generalizing Ismoilov–Li–Rakhimov–Tan Theorem 1.4 (`arXiv:2611.23039`) to arbitrary degree
    `n ≥ 3`, if `1 ≤ ‖lam‖` and `w : Fin (n - 1) → ℂ` satisfies
    `∑ w_j = (n / 2)(1 + lam)` and `(∑ w_j)^2 - ∑ w_j^2 = n (n - 1) lam`, then any closed disk
    `D(c_w, R)` containing `{0} ∪ range w` satisfies `R ≥ (n + 1) / (2 (n - 1))`, with equality
    forcing `‖c_w‖ = R`, `lam = 1`, `c_w = R`, and `(p_t - w_j)^2 = -n / (n - 1)^2` for all `j`.
-2. **Universal Codimension-2 Upper Bound & One-Step Codimension-2 vs. Codimension-1 Corollary**
-   (`codimTwo_minHigherDerivDist_le`, `sendovNormalizedRadius_codimTwo_le`,
-   `sendovNormalizedRadius_codimTwo_lt_codimOne`):
-   For all `n ≥ 3`, `ρ_{n, n - 2} ≤ 2 (n - 1) / (n + 1)`; combined with the classical
-   codimension-one value `ρ_{s + 1, s} = 2 s / (s + 1)` (`sendovNormalizedRadius_codimOne_eq`), this
-   gives `ρ_{s + 2, s} < ρ_{s + 1, s}` as a direct corollary for every `s ≥ 2`.
-3. **Complete Affirmative Resolution of Sendov's Odd-Degree Codimension-2 Conjecture with Full
-   Extremal & Conjecture 4 Classification (`sendovNormalizedRadius_odd_codimTwo_eq`,
-   `odd_codimTwo_extremal_iff`, `odd_codimTwo_conjecture_four`)**:
+2. **Universal Codimension-2 Upper Bound (`codimTwo_minHigherDerivDist_le`,
+   `sendovNormalizedRadius_codimTwo_le`)**:
+   For all `n ≥ 3`, `ρ_{n, n - 2} ≤ 2 (n - 1) / (n + 1)`.
+3. **Resolution of Sendov's Odd-Degree Codimension-2 Conjecture and Extremal Classification
+   (`sendovNormalizedRadius_odd_codimTwo_eq`, `odd_codimTwo_extremal_iff`,
+   `odd_codimTwo_conjecture_four`)**:
    For every odd degree `n = 2 m + 1` (`m ≥ 1`, proving Sendov's `n ≥ 5` conjecture for `m ≥ 2` and
    recovering the classical cubic value `ρ_{3, 1} = 1` at `m = 1`),
    `sendovNormalizedRadius (2 * m + 1) (2 * m - 1) = 2 * m / (m + 1)`,
    and a degree-`(2 m + 1)` unit-disk polynomial `p` with root `a` attains `2 m / (m + 1)` if and
    only if `‖a‖ = 1` and
    `p = C p.leadingCoeff * (X - C a) * (X ^ 2 + C ((2 * m / (m + 1)) * a) * X + C (a ^ 2)) ^ m`
-   (whose `(2 m - 1)`-st derivative collapses to a double root at `-((m - 1) / (m + 1)) a`).
-4. **Compact Attainment & Strict Even-Degree Upper Inequality**
-   (`exists_codimTwo_extremal_unitDiskPoly`, `sendovNormalizedRadius_even_codimTwo_lt`):
-   Via a branch-cut-free closed-form expression for the minimum modulus of roots of a quadratic
-   polynomial, `higherDerivSendovRadius n (n - 2)` is attained on `(Metric.closedBall 0 1)^n`;
-   parity obstruction `∑_{j=1}^{2m+1} (±1) ≠ 0` therefore yields strict inequality
-   `sendovNormalizedRadius (2 * m + 2) (2 * m) < 2 * (2 * m + 1) / (2 * m + 3)` for every `m ≥ 1`.
+   (whose `(2 m - 1)`-st derivative collapses to a double root at `-((m - 1) / (m + 1)) a`,
+   confirming the odd codimension-two specialization of Sendov's Conjecture 4).
 -/
 
 set_option autoImplicit false
@@ -1084,7 +1076,7 @@ theorem codimTwo_enclosing_radius_eq_rigidity {n : ℕ} (hn3 : 3 ≤ n) {lam c_w
   exact ⟨hcw_eq, hlam1, hcw_val,
     codimTwo_rigidity_pointwise_coords hn3 w ht_sq1 hcw_val hw_ball hsum_eq hnorm_eq⟩
 
-/-! ## Codimension-2 upper bound, first-step Conjecture 5 monotonicity, and odd-degree classification -/
+/-! ## Universal codimension-2 upper bound and odd-degree classification -/
 
 /-- Auxiliary reduction from any degree-`n` polynomial `p` (`n ≥ 3`) and root `a` with
 `minHigherDerivDist (n - 2) p a > 0` to the centered configuration `(lam, w)` of Theorem 1.4. -/
@@ -1329,219 +1321,6 @@ theorem sendovNormalizedRadius_codimTwo_le {n : ℕ} (hn3 : 3 ≤ n) :
   rintro _ ⟨p, a, hp, ha, rfl⟩
   exact codimTwo_minHigherDerivDist_le hn3 hp ha
 
-/-- Exact codimension-1 Sendov extremal radius `sendovNormalizedRadius (s + 1) s = 2 s / (s + 1)`
-for all `s ≥ 1`. -/
-theorem sendovNormalizedRadius_codimOne_eq {s : ℕ} (hs1 : 1 ≤ s) :
-    sendovNormalizedRadius (s + 1) s = (2 * (s : ℝ)) / ((s : ℝ) + 1) := by
-  rw [sendovNormalizedRadius_eq_higherDerivSendovRadius hs1 (by omega)]
-  apply le_antisymm
-  · have hne : ({d : ℝ | ∃ (p : ℂ[X]) (a : ℂ),
-        IsUnitDiskPoly (s + 1) p ∧ p.IsRoot a ∧ d = minHigherDerivDist s p a}).Nonempty :=
-      ⟨minHigherDerivDist s (X ^ (s + 1) - 1) 1, X ^ (s + 1) - 1, 1,
-        (isSendovMinimalDiskPoly_X_pow_sub_one (by omega)).1, by simp [IsRoot.def], rfl⟩
-    apply csSup_le hne
-    rintro _ ⟨p, a, hp, ha, rfl⟩
-    -- Factor p = C c * ∏ i : Fin (s + 1), (X - C (z i)); unique root of p^{(s)} is the centroid!
-    obtain ⟨z, hp_fac⟩ := exists_fin_roots_of_natDegree (s + 1) hp.1 hp.2.1
-    have hlc_ne : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1
-    have ha_idx : ∃ i₀ : Fin (s + 1), a = z i₀ := by
-      conv at ha => rw [hp_fac]
-      exact (isRoot_C_mul_prod_X_sub_C_iff hlc_ne z a).mp ha
-    obtain ⟨i₀, rfl⟩ := ha_idx
-    obtain ⟨hP0, hP1, _⟩ := top_coeffs_prod_X_sub_C (s + 1) z
-    set P : ℂ[X] := ∏ i : Fin (s + 1), (X - C (z i))
-    -- Unique root of higherDeriv s p is ζ = (∑ i, z i) / (s + 1)
-    let ζ : ℂ := (∑ i : Fin (s + 1), z i) / ((s + 1 : ℕ) : ℂ)
-    have hps_root : (higherDeriv s p).IsRoot ζ := by
-      have hps_deg : (higherDeriv s p).natDegree = 1 := by
-        have hp_deg := hp.2.1
-        rw [natDegree_higherDeriv hp.1 (by omega), hp_deg]
-        omega
-      have hc1 : (higherDeriv s p).coeff 1 = ((s + 1).factorial : ℂ) * p.leadingCoeff := by
-        have h : (higherDeriv s P).coeff 1 = ((s + 1).factorial : ℂ) := by
-          rw [coeff_higherDeriv s P 1, show 1 + s = s + 1 by omega, hP0]
-          simp
-        conv_lhs => rw [hp_fac]
-        rw [higherDeriv_C_mul, coeff_C_mul, h, mul_comm]
-      have hc0 :
-          (higherDeriv s p).coeff 0 =
-            -(s.factorial : ℂ) * p.leadingCoeff * ∑ i : Fin (s + 1), z i := by
-        have h0 : (higherDeriv s P).coeff 0 = -(s.factorial : ℂ) * ∑ i : Fin (s + 1), z i := by
-          rw [coeff_higherDeriv s P 0, zero_add]
-          have h1 := hP1 (by omega)
-          rw [Nat.add_sub_cancel] at h1
-          rw [h1]
-          simp
-        conv_lhs => rw [hp_fac]
-        rw [higherDeriv_C_mul, coeff_C_mul, h0]
-        ring
-      have hlin :
-          higherDeriv s p =
-            C ((higherDeriv s p).coeff 1) * X + C ((higherDeriv s p).coeff 0) := by
-        ext k
-        rcases k with _ | _ | k
-        · simp
-        · simp
-        · have hk1 : 1 ≠ k + 2 := by omega
-          have hk0 : k + 2 ≠ 0 := by omega
-          simp only [coeff_add, coeff_C_mul, coeff_X, coeff_C, hk1, hk0, ↓reduceIte,
-            mul_zero, add_zero]
-          exact coeff_eq_zero_of_natDegree_lt (by rw [hps_deg]; omega)
-      rw [IsRoot.def, hlin, eval_add, eval_mul, eval_C, eval_X, eval_C, hc1, hc0]
-      dsimp [ζ]
-      have hs1_ne : ((s + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      have hfac_s : ((s + 1).factorial : ℂ) = ((s + 1 : ℕ) : ℂ) * (s.factorial : ℂ) := by
-        exact_mod_cast Nat.factorial_succ s
-      rw [hfac_s]
-      field_simp [hs1_ne]
-      ring
-    calc
-      minHigherDerivDist s p (z i₀) ≤ ‖z i₀ - ζ‖ := minHigherDerivDist_le_of_isRoot hps_root
-      _ ≤ (2 * (s : ℝ)) / ((s : ℝ) + 1) := by
-        have hs1_pos : (0 : ℝ) < (s : ℝ) + 1 := by positivity
-        have hs1_ne : ((s + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-        have hsplit_sum :
-            ∑ i : Fin (s + 1), z i = z i₀ + ∑ i ∈ Finset.univ.erase i₀, z i :=
-          (Finset.add_sum_erase Finset.univ z (Finset.mem_univ i₀)).symm
-        have hdiff :
-            z i₀ - ζ =
-              (((s : ℂ) * z i₀ - ∑ i ∈ Finset.univ.erase i₀, z i)) / ((s + 1 : ℕ) : ℂ) := by
-          dsimp [ζ]
-          rw [hsplit_sum]
-          push_cast
-          field_simp [hs1_ne]
-          ring
-        rw [hdiff, norm_div, Complex.norm_natCast, Nat.cast_add, Nat.cast_one]
-        apply (div_le_div_iff_of_pos_right hs1_pos).mpr
-        have hz_le1 : ∀ i : Fin (s + 1), ‖z i‖ ≤ 1 := by
-          intro i
-          apply hp.2.2 (z i)
-          conv_lhs => rw [hp_fac]
-          rw [isRoot_C_mul_prod_X_sub_C_iff hlc_ne]
-          exact ⟨i, rfl⟩
-        have h1 : ‖(s : ℂ) * z i₀‖ ≤ (s : ℝ) := by
-          rw [norm_mul, Complex.norm_natCast]
-          exact mul_le_of_le_one_right (Nat.cast_nonneg s) (hz_le1 i₀)
-        have h2 : ‖∑ i ∈ Finset.univ.erase i₀, z i‖ ≤ (s : ℝ) := by
-          calc
-            ‖∑ i ∈ Finset.univ.erase i₀, z i‖ ≤ ∑ i ∈ Finset.univ.erase i₀, ‖z i‖ :=
-              norm_sum_le _ _
-            _ ≤ ∑ _i ∈ Finset.univ.erase i₀, (1 : ℝ) :=
-              Finset.sum_le_sum (fun i _ => hz_le1 i)
-            _ = (s : ℝ) := by
-              simp [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i₀)]
-        calc
-          ‖(s : ℂ) * z i₀ - ∑ i ∈ Finset.univ.erase i₀, z i‖
-              ≤ ‖(s : ℂ) * z i₀‖ + ‖∑ i ∈ Finset.univ.erase i₀, z i‖ := norm_sub_le _ _
-          _ ≤ (s : ℝ) + (s : ℝ) := add_le_add h1 h2
-          _ = 2 * (s : ℝ) := by ring
-  · -- Direct lower bound via the witness Q(X) = (X - 1) (X + 1)^s
-    let Q : ℂ[X] := (X - C (1 : ℂ)) * (X - C (-1 : ℂ)) ^ s
-    have hP_deg : (X - C (1 : ℂ)).natDegree = 1 := natDegree_X_sub_C (1 : ℂ)
-    have hP_0 : (X - C (1 : ℂ)).coeff 1 = 1 := by
-      rw [coeff_sub, coeff_X_one, coeff_C]
-      simp
-    have hP_1 : (X - C (1 : ℂ)).coeff (1 - 1) = -(1 : ℂ) := by
-      rw [Nat.sub_self, coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub]
-    obtain ⟨hQ_deg0, hQ_c1, hQ_c0, _, _⟩ :=
-      top_coeffs_mul_pow_step (S₁ := (1 : ℂ)) (S₂ := (1 : ℂ)) (by omega : 1 ≤ 1) hP_deg hP_0 hP_1
-        (fun h => by omega) (fun _ => by norm_num) (-1 : ℂ) s
-    change Q.natDegree = 1 + s at hQ_deg0
-    change Q.coeff (1 + s) = 1 at hQ_c1
-    change Q.coeff (1 + s - 1) = -(1 + (s : ℂ) * (-1 : ℂ)) at hQ_c0
-    have hQ_deg : Q.natDegree = s + 1 := by omega
-    have hQ_ne : Q ≠ 0 := by
-      intro h0
-      rw [h0, natDegree_zero] at hQ_deg
-      omega
-    have hQ_unit : IsUnitDiskPoly (s + 1) Q := by
-      refine ⟨hQ_ne, hQ_deg, ?_⟩
-      intro z hz
-      dsimp [Q] at hz
-      rw [IsRoot.def, eval_mul, eval_pow, eval_sub, eval_sub, eval_X, eval_C, eval_C,
-        mul_eq_zero] at hz
-      rcases hz with h1 | h2
-      · rw [sub_eq_zero.mp h1]
-        simp
-      · have hz_neg1 : z = -1 := by
-          by_contra hne
-          exact pow_ne_zero s (sub_ne_zero.mpr hne) h2
-        rw [hz_neg1]
-        simp
-    have hQ_root1 : Q.IsRoot 1 := by simp [Q, IsRoot.def]
-    apply le_trans _ (le_csSup (bddAbove_higherDerivSendovSet (s + 1) s (by omega))
-      ⟨Q, 1, hQ_unit, hQ_root1, rfl⟩)
-    have hset_ne :
-        ({d : ℝ | ∃ ζ : ℂ, (higherDeriv s Q).IsRoot ζ ∧ d = ‖(1 : ℂ) - ζ‖}).Nonempty := by
-      obtain ⟨ζ, hζ⟩ := exists_root_higherDeriv (p := Q) (s := s) (by rw [hQ_deg]; omega)
-      exact ⟨‖(1 : ℂ) - ζ‖, ζ, hζ, rfl⟩
-    apply le_csInf hset_ne
-    rintro _ ⟨ζ, hζ, rfl⟩
-    have hQs_deg : (higherDeriv s Q).natDegree = 1 := by
-      rw [natDegree_higherDeriv hQ_ne (by omega), hQ_deg]
-      omega
-    have hQs_c1 : (higherDeriv s Q).coeff 1 = ((s + 1).factorial : ℂ) := by
-      rw [coeff_higherDeriv, hQ_c1, show 1 + s = s + 1 by omega]
-      simp
-    have hQs_c0 : (higherDeriv s Q).coeff 0 = (s.factorial : ℂ) * ((s : ℂ) - 1) := by
-      rw [coeff_higherDeriv, zero_add]
-      have hidx_s : 1 + s - 1 = s := by omega
-      rw [hidx_s] at hQ_c0
-      have hcs : Q.coeff s = (s : ℂ) - 1 := by
-        rw [hQ_c0]
-        ring
-      rw [hcs]
-      simp
-    have hlin_eq :
-        higherDeriv s Q =
-          C ((higherDeriv s Q).coeff 1) * X + C ((higherDeriv s Q).coeff 0) := by
-      ext k
-      rcases k with _ | _ | k
-      · simp
-      · simp
-      · have hk1 : 1 ≠ k + 2 := by omega
-        have hk0 : k + 2 ≠ 0 := by omega
-        simp only [coeff_add, coeff_C_mul, coeff_X, coeff_C, hk1, hk0, ↓reduceIte,
-          mul_zero, add_zero]
-        exact coeff_eq_zero_of_natDegree_lt (by rw [hQs_deg]; omega)
-    rw [IsRoot.def, hlin_eq, eval_add, eval_mul, eval_C, eval_X, eval_C, hQs_c1, hQs_c0] at hζ
-    have hs1_pos : (0 : ℝ) < (s : ℝ) + 1 := by positivity
-    have hs1c_ne : ((s : ℂ) + 1) ≠ 0 := by exact_mod_cast hs1_pos.ne'
-    have hsf_ne : (s.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero s)
-    have hfac_s1 : ((s + 1).factorial : ℂ) = ((s : ℂ) + 1) * (s.factorial : ℂ) := by
-      rw [Nat.factorial_succ]
-      push_cast
-      ring
-    rw [hfac_s1] at hζ
-    have hζ_val : ζ = (1 - (s : ℂ)) / ((s : ℂ) + 1) := by
-      have h0 : ((s : ℂ) + 1) * ζ + ((s : ℂ) - 1) = 0 := by
-        apply mul_left_cancel₀ hsf_ne
-        linear_combination hζ
-      apply (eq_div_iff hs1c_ne).mpr
-      linear_combination h0
-    have hdiff : (1 : ℂ) - ζ = (((2 * (s : ℝ)) / ((s : ℝ) + 1) : ℝ) : ℂ) := by
-      rw [hζ_val]
-      push_cast
-      field_simp [hs1c_ne]
-      ring
-    have hrhs_nn : 0 ≤ (2 * (s : ℝ)) / ((s : ℝ) + 1) := by positivity
-    rw [hdiff, Complex.norm_real, Real.norm_of_nonneg hrhs_nn]
-
-/-- **One-Step Codimension-2 vs. Codimension-1 Corollary (`ρ_{s + 2, s} < ρ_{s + 1, s}`)**:
-for every derivative order `s ≥ 2`, `sendovNormalizedRadius (s + 2) s < sendovNormalizedRadius (s + 1) s`. -/
-theorem sendovNormalizedRadius_codimTwo_lt_codimOne {s : ℕ} (hs2 : 2 ≤ s) :
-    sendovNormalizedRadius (s + 2) s < sendovNormalizedRadius (s + 1) s := by
-  have hub := sendovNormalizedRadius_codimTwo_le (n := s + 2) (by omega)
-  rw [show s + 2 - 2 = s by omega] at hub
-  rw [sendovNormalizedRadius_codimOne_eq (by omega)]
-  have hs_real : (2 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs2
-  have hlt :
-      2 * (((s + 2 : ℕ) : ℝ) - 1) / (((s + 2 : ℕ) : ℝ) + 1) < (2 * (s : ℝ)) / ((s : ℝ) + 1) := by
-    push_cast
-    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
-    nlinarith
-  exact lt_of_le_of_lt hub hlt
-
 /-- Sendov's odd-degree extremal polynomial
 `p_{2m+1, a}(X) = (X - C a) * (X^2 + C ((2m / (m + 1)) a) X + C (a^2))^m` (`m ≥ 1`, `‖a‖ = 1`). -/
 def sendovOddExtremalPoly (m : ℕ) (a : ℂ) : ℂ[X] :=
@@ -1763,7 +1542,7 @@ theorem sendovOddExtremalPoly_properties {m : ℕ} (hm1 : 1 ≤ m) {a : ℂ} (ha
   unfold minHigherDerivDist
   rw [hset, csInf_singleton]
 
-/-- **Affirmative Resolution of Sendov's 2002 Odd-Degree Codimension-2 Conjecture**:
+/-- **Resolution of Sendov's 2002 Odd-Degree Codimension-2 Conjecture**:
 for every `m ≥ 1` (`n = 2 m + 1 ≥ 3`),
 `sendovNormalizedRadius (2 * m + 1) (2 * m - 1) = 2 * m / (m + 1)`. -/
 theorem sendovNormalizedRadius_odd_codimTwo_eq {m : ℕ} (hm1 : 1 ≤ m) :
@@ -1785,7 +1564,7 @@ theorem sendovNormalizedRadius_odd_codimTwo_eq {m : ℕ} (hm1 : 1 ≤ m) :
     apply le_csSup (bddAbove_higherDerivSendovSet (2 * m + 1) (2 * m - 1) (by omega))
     exact ⟨sendovOddExtremalPoly m 1, 1, hp_u, ha_r, hdist.symm⟩
 
-/-- **Complete Classification of Odd-Degree Codimension-2 Extremal Polynomials (and Conjecture 4)**:
+/-- **Classification of Odd-Degree Codimension-2 Extremal Polynomials (and Conjecture 4)**:
 for `m ≥ 1`, a degree-`(2 m + 1)` unit-disk polynomial `p` and root `a` of `p` satisfy
 `minHigherDerivDist (2 * m - 1) p a = 2 * m / (m + 1)` if and only if `‖a‖ = 1` and
 `p = C p.leadingCoeff * sendovOddExtremalPoly m a` (in particular, `p^{(2m - 1)}` collapses to a
@@ -2050,379 +1829,5 @@ theorem odd_codimTwo_conjecture_four {m : ℕ} (hm1 : 1 ≤ m) {p : ℂ[X]} {a :
     rw [higherDeriv_C_mul, hderiv]
     simp only [map_mul, map_neg, sub_neg_eq_add]
     ring
-
-/-! ## Branch-cut-free quadratic root modulus, compact attainment, and strict even-degree gap -/
-
-private lemma quadratic_min_norm_closed_form (u₁ u₂ : ℂ) :
-    let B : ℂ := u₁ + u₂
-    let C₀ : ℂ := u₁ * u₂
-    let S : ℝ := (‖B‖ ^ 2 + ‖B ^ 2 - 4 * C₀‖) / 2
-    min ‖u₁‖ ‖u₂‖ = (Real.sqrt (S + 2 * ‖C₀‖) - Real.sqrt (S - 2 * ‖C₀‖)) / 2 := by
-  intro B C₀ S
-  have hdiff_sq : B ^ 2 - 4 * C₀ = (u₁ - u₂) ^ 2 := by dsimp [B, C₀]; ring
-  have hpara : ‖u₁ + u₂‖ ^ 2 + ‖u₁ - u₂‖ ^ 2 = 2 * (‖u₁‖ ^ 2 + ‖u₂‖ ^ 2) := by
-    rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq (u₁ - u₂),
-      ← Complex.normSq_eq_norm_sq u₁, ← Complex.normSq_eq_norm_sq u₂]
-    simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.sub_re,
-      Complex.sub_im]
-    ring
-  have hS_val : S = ‖u₁‖ ^ 2 + ‖u₂‖ ^ 2 := by
-    dsimp [S]
-    rw [hdiff_sq, norm_pow]
-    dsimp [B]
-    linarith
-  have hC_val : ‖C₀‖ = ‖u₁‖ * ‖u₂‖ := norm_mul u₁ u₂
-  have hplus : S + 2 * ‖C₀‖ = (‖u₁‖ + ‖u₂‖) ^ 2 := by rw [hS_val, hC_val]; ring
-  have hminus : S - 2 * ‖C₀‖ = (‖u₁‖ - ‖u₂‖) ^ 2 := by rw [hS_val, hC_val]; ring
-  rw [hplus, hminus, Real.sqrt_sq (by positivity), Real.sqrt_sq_eq_abs]
-  rcases le_total ‖u₁‖ ‖u₂‖ with hle | hle
-  · rw [min_eq_left hle, abs_of_nonpos (by linarith)]
-    ring
-  · rw [min_eq_right hle, abs_of_nonneg (by linarith)]
-    ring
-
-/-- **Compact Attainment of `higherDerivSendovRadius n (n - 2)` (`n ≥ 3`)**:
-there exist a degree-`n` unit-disk polynomial `p` and a root `a` of `p` attaining
-`minHigherDerivDist (n - 2) p a = higherDerivSendovRadius n (n - 2)`. -/
-theorem exists_codimTwo_extremal_unitDiskPoly {n : ℕ} (hn3 : 3 ≤ n) :
-    ∃ (p : ℂ[X]) (a : ℂ),
-      IsUnitDiskPoly n p ∧ p.IsRoot a ∧
-        minHigherDerivDist (n - 2) p a = higherDerivSendovRadius n (n - 2) := by
-  -- Parametrize monic degree-n unit-disk polynomials with root z 0 by K = {z : Fin n → ℂ | ∀ i, ‖z i‖ ≤ 1}
-  let K : Set (Fin n → ℂ) := Set.univ.pi (fun _ => Metric.closedBall (0 : ℂ) 1)
-  have hK_comp : IsCompact K := isCompact_univ_pi (fun _ => isCompact_closedBall (0 : ℂ) 1)
-  have hK_ne : K.Nonempty := ⟨fun _ => 0, fun _ _ => by simp⟩
-  -- Continuous branch-cut-free objective Φ(z) = minHigherDerivDist (n - 2) (∏ i, (X - C (z i))) (z 0)
-  let i₀ : Fin n := ⟨0, by omega⟩
-  let B_fn : (Fin n → ℂ) → ℂ := fun z =>
-    ((2 / (n : ℂ)) * ∑ i : Fin n, z i) - 2 * z i₀
-  let C_fn : (Fin n → ℂ) → ℂ := fun z =>
-    (z i₀) ^ 2 - ((2 / (n : ℂ)) * ∑ i : Fin n, z i) * z i₀ +
-      (((∑ i : Fin n, z i) ^ 2 - ∑ i : Fin n, (z i) ^ 2) / ((n : ℂ) * ((n : ℂ) - 1)))
-  let Φ : (Fin n → ℂ) → ℝ := fun z =>
-    let B := B_fn z
-    let C₀ := C_fn z
-    let S := (‖B‖ ^ 2 + ‖B ^ 2 - 4 * C₀‖) / 2
-    (Real.sqrt (S + 2 * ‖C₀‖) - Real.sqrt (S - 2 * ‖C₀‖)) / 2
-  have hB_cont : Continuous B_fn := by
-    dsimp [B_fn]
-    fun_prop
-  have hC_cont : Continuous C_fn := by
-    dsimp [C_fn]
-    fun_prop
-  have hΦ_cont : Continuous Φ := by
-    dsimp [Φ]
-    have hS_c : Continuous (fun z : Fin n → ℂ =>
-        (‖B_fn z‖ ^ 2 + ‖(B_fn z) ^ 2 - 4 * C_fn z‖) / 2) := by
-      fun_prop
-    fun_prop
-  -- Check Φ z = minHigherDerivDist (n - 2) (∏ i, (X - C (z i))) (z i₀) for EVERY z : Fin n → ℂ!
-  have hΦ_eq : ∀ z : Fin n → ℂ,
-      Φ z = minHigherDerivDist (n - 2) (∏ i : Fin n, (X - C (z i))) (z i₀) := by
-    intro z
-    set P : ℂ[X] := ∏ i : Fin n, (X - C (z i))
-    have hP_mon : P.Monic := monic_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)
-    have hP_deg : P.natDegree = n := by
-      dsimp [P]
-      rw [natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)]
-      simp
-    obtain ⟨hPc0, hPc1, hPc2⟩ := top_coeffs_prod_X_sub_C n z
-    change P.coeff n = 1 at hPc0
-    have hQ_deg : (higherDeriv (n - 2) P).natDegree = 2 := by
-      rw [natDegree_higherDeriv hP_mon.ne_zero (by omega), hP_deg]
-      omega
-    have hQ_ne : higherDeriv (n - 2) P ≠ 0 := higherDeriv_ne_zero hP_mon.ne_zero (by omega)
-    obtain ⟨ζ, hQ_fac⟩ := exists_fin_roots_of_natDegree 2 hQ_ne hQ_deg
-    have hQ_lc : (higherDeriv (n - 2) P).leadingCoeff = (n.factorial : ℂ) / 2 := by
-      rw [leadingCoeff, hQ_deg, higherDeriv_sub_two_eq_quadratic (by omega) (le_of_eq hP_deg),
-        hPc0, mul_one]
-      simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
-      norm_num
-    -- Let ζ₀ = ζ 0, ζ₁ = ζ 1, u₁ = ζ₀ - z i₀, u₂ = ζ₁ - z i₀
-    let ζ₀ : ℂ := ζ 0
-    let ζ₁ : ℂ := ζ 1
-    let u₁ : ℂ := ζ₀ - z i₀
-    let u₂ : ℂ := ζ₁ - z i₀
-    have hQ_quad :
-        higherDeriv (n - 2) P =
-          C ((n.factorial : ℂ) / 2) * ((X - C ζ₀) * (X - C ζ₁)) := by
-      conv_lhs => rw [hQ_fac]
-      rw [hQ_lc, Fin.prod_univ_two]
-    have hnc_ne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hnm1_ne : (n : ℂ) - 1 ≠ 0 := by
-      have h : ((n - 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      rwa [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one] at h
-    have hnf_ne : (n.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-    have hnm2f_ne : ((n - 2).factorial : ℂ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hfac_n : (n.factorial : ℂ) = (n : ℂ) * ((n - 1).factorial : ℂ) := by
-      exact_mod_cast (Nat.mul_factorial_pred (by omega : n ≠ 0)).symm
-    have hfac_nm1 : ((n - 1).factorial : ℂ) = ((n : ℂ) - 1) * ((n - 2).factorial : ℂ) := by
-      have hsub : n - 1 - 1 = n - 2 := by omega
-      have h1 := Nat.mul_factorial_pred (by omega : n - 1 ≠ 0)
-      rw [hsub] at h1
-      have h2 : ((n - 1).factorial : ℂ) = ((n - 1 : ℕ) : ℂ) * ((n - 2).factorial : ℂ) := by
-        exact_mod_cast h1.symm
-      rwa [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one] at h2
-    -- Match coeff 1 and coeff 0 of higherDeriv (n - 2) P to get ζ₀ + ζ₁ and ζ₀ * ζ₁
-    have hquad_exp := higherDeriv_sub_two_eq_quadratic (by omega : 2 ≤ n) (le_of_eq hP_deg)
-    rw [hPc0, mul_one, hPc1 (by omega)] at hquad_exp
-    have hsum_ζ : ζ₀ + ζ₁ = (2 / (n : ℂ)) * ∑ i : Fin n, z i := by
-      have hc1_a : (higherDeriv (n - 2) P).coeff 1 =
-          -((n.factorial : ℂ) / 2) * (ζ₀ + ζ₁) := by
-        rw [hQ_quad]
-        have hexp : (X - C ζ₀) * (X - C ζ₁) = C (ζ₀ * ζ₁) + C (-(ζ₀ + ζ₁)) * X + X ^ 2 := by
-          simp only [map_add, map_mul, map_neg]; ring
-        rw [hexp, coeff_C_mul]
-        simp only [coeff_add, coeff_C_mul, coeff_X, coeff_X_pow, coeff_C]
-        norm_num
-        ring
-      have hc1_b : (higherDeriv (n - 2) P).coeff 1 =
-          ((n - 1).factorial : ℂ) * (-∑ i : Fin n, z i) := by
-        rw [hquad_exp]
-        simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C]
-        norm_num
-      have heq1 := hc1_a.symm.trans hc1_b
-      rw [hfac_n] at heq1
-      have hnm1f_ne : ((n - 1).factorial : ℂ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-      have heq1' : -((n : ℂ) / 2) * (ζ₀ + ζ₁) = -∑ i : Fin n, z i := by
-        apply mul_left_cancel₀ hnm1f_ne
-        linear_combination heq1
-      apply mul_left_cancel₀ hnc_ne
-      field_simp [hnc_ne]
-      linear_combination -2 * heq1'
-    have hprod_ζ :
-        ζ₀ * ζ₁ =
-          ((∑ i : Fin n, z i) ^ 2 - ∑ i : Fin n, (z i) ^ 2) / ((n : ℂ) * ((n : ℂ) - 1)) := by
-      have hc0_a : (higherDeriv (n - 2) P).coeff 0 = ((n.factorial : ℂ) / 2) * (ζ₀ * ζ₁) := by
-        rw [hQ_quad]
-        simp
-      have hc0_b : (higherDeriv (n - 2) P).coeff 0 =
-          ((n - 2).factorial : ℂ) * P.coeff (n - 2) := by
-        rw [hquad_exp]
-        simp
-      have heq0 := hc0_a.symm.trans hc0_b
-      have h2 := hPc2 (by omega)
-      change 2 * P.coeff (n - 2) = _ at h2
-      apply mul_left_cancel₀ hnf_ne
-      rw [hfac_n, hfac_nm1]
-      have hcancel :
-          (n : ℂ) * (((n : ℂ) - 1) * ((n - 2).factorial : ℂ)) *
-              (((∑ i : Fin n, z i) ^ 2 - ∑ i : Fin n, (z i) ^ 2) / ((n : ℂ) * ((n : ℂ) - 1))) =
-            ((n - 2).factorial : ℂ) * ((∑ i : Fin n, z i) ^ 2 - ∑ i : Fin n, (z i) ^ 2) := by
-        field_simp [hnc_ne, hnm1_ne]
-      rw [hcancel, ← h2]
-      rw [hfac_n, hfac_nm1] at heq0
-      linear_combination 2 * heq0
-    have hB_eq : u₁ + u₂ = B_fn z := by
-      dsimp [u₁, u₂, B_fn]
-      rw [← hsum_ζ]
-      ring
-    have hC_eq : u₁ * u₂ = C_fn z := by
-      dsimp [u₁, u₂, C_fn]
-      rw [← hsum_ζ, ← hprod_ζ]
-      ring
-    have hclosed := quadratic_min_norm_closed_form u₁ u₂
-    dsimp only at hclosed
-    rw [hB_eq, hC_eq] at hclosed
-    change min ‖u₁‖ ‖u₂‖ = Φ z at hclosed
-    rw [← hclosed]
-    -- Show minHigherDerivDist (n - 2) P (z i₀) = min ‖u₁‖ ‖u₂‖
-    have hroot_iff : ∀ w : ℂ, (higherDeriv (n - 2) P).IsRoot w ↔ w = ζ₀ ∨ w = ζ₁ := by
-      intro w
-      rw [hQ_quad, IsRoot.def, eval_mul, eval_C, eval_mul, eval_sub, eval_sub, eval_X, eval_C,
-        eval_C, mul_eq_zero, or_iff_right (div_ne_zero hnf_ne two_ne_zero), mul_eq_zero,
-        sub_eq_zero, sub_eq_zero]
-    have hnorm1 : ‖z i₀ - ζ₀‖ = ‖u₁‖ := norm_sub_rev (z i₀) ζ₀
-    have hnorm2 : ‖z i₀ - ζ₁‖ = ‖u₂‖ := norm_sub_rev (z i₀) ζ₁
-    apply le_antisymm
-    · have hset_ne :
-          ({d : ℝ | ∃ w : ℂ, (higherDeriv (n - 2) P).IsRoot w ∧ d = ‖z i₀ - w‖}).Nonempty :=
-        ⟨‖z i₀ - ζ₀‖, ζ₀, (hroot_iff ζ₀).mpr (Or.inl rfl), rfl⟩
-      apply le_csInf hset_ne
-      rintro _ ⟨w, hw, rfl⟩
-      rcases (hroot_iff w).mp hw with rfl | rfl
-      · rw [hnorm1]; exact min_le_left _ _
-      · rw [hnorm2]; exact min_le_right _ _
-    · rcases min_cases ‖u₁‖ ‖u₂‖ with ⟨hmin, _⟩ | ⟨hmin, _⟩
-      · rw [hmin, ← hnorm1]
-        exact minHigherDerivDist_le_of_isRoot ((hroot_iff ζ₀).mpr (Or.inl rfl))
-      · rw [hmin, ← hnorm2]
-        exact minHigherDerivDist_le_of_isRoot ((hroot_iff ζ₁).mpr (Or.inr rfl))
-  -- Maximize Φ on the compact set K
-  obtain ⟨z_max, hz_mem, hz_max⟩ := hK_comp.exists_isMaxOn hK_ne hΦ_cont.continuousOn
-  let P_max : ℂ[X] := ∏ i : Fin n, (X - C (z_max i))
-  have hP_mon : P_max.Monic := monic_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)
-  have hP_deg : P_max.natDegree = n := by
-    dsimp [P_max]
-    rw [natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)]
-    simp
-  have hP_unit : IsUnitDiskPoly n P_max := by
-    refine ⟨hP_mon.ne_zero, hP_deg, ?_⟩
-    intro w hw
-    have hw_idx : ∃ i : Fin n, w = z_max i := by
-      have h1 : P_max = C 1 * ∏ i : Fin n, (X - C (z_max i)) := by simp [P_max]
-      rw [h1, isRoot_C_mul_prod_X_sub_C_iff one_ne_zero] at hw
-      exact hw
-    obtain ⟨i, rfl⟩ := hw_idx
-    have hi := hz_mem i (Set.mem_univ i)
-    simpa [Metric.mem_closedBall] using hi
-  have ha_root : P_max.IsRoot (z_max i₀) := by
-    have h1 : P_max = C 1 * ∏ i : Fin n, (X - C (z_max i)) := by simp [P_max]
-    rw [h1, isRoot_C_mul_prod_X_sub_C_iff one_ne_zero]
-    exact ⟨i₀, rfl⟩
-  refine ⟨P_max, z_max i₀, hP_unit, ha_root, ?_⟩
-  apply le_antisymm
-  · exact le_csSup (bddAbove_higherDerivSendovSet n (n - 2) (by omega))
-      ⟨P_max, z_max i₀, hP_unit, ha_root, rfl⟩
-  · have hne : ({d : ℝ | ∃ (p : ℂ[X]) (a : ℂ),
-        IsUnitDiskPoly n p ∧ p.IsRoot a ∧ d = minHigherDerivDist (n - 2) p a}).Nonempty :=
-      ⟨minHigherDerivDist (n - 2) P_max (z_max i₀), P_max, z_max i₀, hP_unit, ha_root, rfl⟩
-    apply csSup_le hne
-    rintro _ ⟨p, a, hp, ha, rfl⟩
-    -- Re-index the n roots of p so root 0 equals a
-    obtain ⟨z, hp_fac⟩ := exists_fin_roots_of_natDegree n hp.1 hp.2.1
-    have hlc_ne : p.leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hp.1
-    have ha_idx : ∃ k₀ : Fin n, a = z k₀ := by
-      conv at ha => rw [hp_fac]
-      exact (isRoot_C_mul_prod_X_sub_C_iff hlc_ne z a).mp ha
-    obtain ⟨k₀, rfl⟩ := ha_idx
-    let σ : Fin n ≃ Fin n := Equiv.swap i₀ k₀
-    let z' : Fin n → ℂ := fun i => z (σ i)
-    have hz'_i0 : z' i₀ = z k₀ := by simp [z', σ]
-    have hz'_mem : z' ∈ K := by
-      intro i _
-      simp only [Metric.mem_closedBall, dist_zero_right]
-      apply hp.2.2 (z' i)
-      conv_lhs => rw [hp_fac]
-      rw [isRoot_C_mul_prod_X_sub_C_iff hlc_ne]
-      exact ⟨σ i, rfl⟩
-    have hprod_swap : (∏ i : Fin n, (X - C (z' i))) = ∏ i : Fin n, (X - C (z i)) :=
-      Equiv.prod_comp σ (fun i => X - C (z i))
-    have hdist_scale :
-        minHigherDerivDist (n - 2) p (z k₀) =
-          minHigherDerivDist (n - 2) (∏ i : Fin n, (X - C (z' i))) (z' i₀) := by
-      rw [hz'_i0, hprod_swap]
-      unfold minHigherDerivDist
-      have hr_iff : ∀ ζ : ℂ,
-          (higherDeriv (n - 2) p).IsRoot ζ ↔
-            (higherDeriv (n - 2) (∏ i : Fin n, (X - C (z i)))).IsRoot ζ := by
-        intro ζ
-        conv_lhs => rw [hp_fac]
-        rw [higherDeriv_C_mul, IsRoot.def, eval_mul, eval_C, mul_eq_zero, or_iff_right hlc_ne,
-          IsRoot.def]
-      congr 1
-      ext d
-      change (∃ ζ : ℂ, (higherDeriv (n - 2) p).IsRoot ζ ∧ d = ‖z k₀ - ζ‖) ↔
-        (∃ ζ : ℂ, (higherDeriv (n - 2) (∏ i : Fin n, (X - C (z i)))).IsRoot ζ ∧ d = ‖z k₀ - ζ‖)
-      exact exists_congr (fun ζ => and_congr_left (fun _ => hr_iff ζ))
-    rw [hdist_scale, ← hΦ_eq z', ← hΦ_eq z_max]
-    exact hz_max hz'_mem
-
-/-- **Strict Even-Degree Codimension-2 Upper Inequality (`n = 2 m + 2`, `m ≥ 1`)**:
-by parity obstruction `∑_{j=1}^{2m+1} (±1) ≠ 0` in the rigidity theorem paired with compact
-attainment, `sendovNormalizedRadius (2 * m + 2) (2 * m) < 2 * (2 * m + 1) / (2 * m + 3)` for every
-`m ≥ 1`. -/
-theorem sendovNormalizedRadius_even_codimTwo_lt {m : ℕ} (hm1 : 1 ≤ m) :
-    sendovNormalizedRadius (2 * m + 2) (2 * m) <
-      (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3) := by
-  have hub := sendovNormalizedRadius_codimTwo_le (n := 2 * m + 2) (by omega)
-  have hsub2 : 2 * m + 2 - 2 = 2 * m := by omega
-  have _hsub1 : 2 * m + 2 - 1 = 2 * m + 1 := by omega
-  rw [hsub2] at hub
-  have hrew :
-      2 * (((2 * m + 2 : ℕ) : ℝ) - 1) / (((2 * m + 2 : ℕ) : ℝ) + 1) =
-        (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3) := by
-    push_cast
-    ring
-  rw [hrew] at hub
-  apply lt_of_le_of_ne hub
-  intro heq
-  rw [sendovNormalizedRadius_eq_higherDerivSendovRadius (by omega) (by omega)] at heq
-  obtain ⟨p, a, hp, ha, hmax⟩ :=
-    exists_codimTwo_extremal_unitDiskPoly (n := 2 * m + 2) (by omega)
-  rw [hsub2] at hmax
-  have hdist_eq :
-      minHigherDerivDist (2 * m) p a = (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3) :=
-    hmax.trans heq
-  have hpos_val : (0 : ℝ) < (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3) := by positivity
-  have hs_lt : 2 * m < p.natDegree := by rw [hp.2.1]; omega
-  obtain ⟨ζ₁, hζ₁_root, hζ₁_min⟩ := exists_isRoot_dist_eq_minHigherDerivDist a hs_lt
-  have hζ₁_val : ‖a - ζ₁‖ = (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3) :=
-    hζ₁_min.trans hdist_eq
-  have hpos : 0 < ‖a - ζ₁‖ := by linarith
-  obtain ⟨lam, w, hlam, _, _, hS₁, hS₂, hcw_norm, hw_ball⟩ :=
-    codimTwo_rescale_to_monic (n := 2 * m + 2) (by omega) hp ha
-      (by rwa [hsub2]) (by rwa [hsub2]) hpos
-  set R₀ : ℝ := (((2 * m + 2 : ℕ) : ℝ) + 1) / (2 * (((2 * m + 2 : ℕ) : ℝ) - 1))
-  have hR₀_inv : 1 / ‖a - ζ₁‖ = R₀ := by
-    rw [hζ₁_val, one_div_div]
-    dsimp [R₀]
-    push_cast
-    ring
-  have h0_ball : ‖-a / (ζ₁ - a)‖ ≤ R₀ := by
-    rw [hcw_norm, ← hR₀_inv]
-    exact div_le_div_of_nonneg_right (hp.2.2 a ha) hpos.le
-  have hw_ball' : ∀ j : Fin (2 * m + 2 - 1), ‖w j - (-a / (ζ₁ - a))‖ ≤ R₀ := by
-    intro j; rw [← hR₀_inv]; exact hw_ball j
-  obtain ⟨_, hlam1, _, ht_props⟩ :=
-    codimTwo_enclosing_radius_eq_rigidity (n := 2 * m + 2) (by omega) hlam w hS₁ hS₂
-      h0_ball hw_ball'
-  set p_t0 : ℂ := ((2 * m + 2 : ℕ) : ℂ) / ((2 * m + 2 - 1 : ℕ) : ℂ)
-  set η : ℝ := Real.sqrt (((2 * m + 2 : ℕ) : ℝ)) / (((2 * m + 2 : ℕ) : ℝ) - 1)
-  have hη_pos : 0 < η := by
-    dsimp [η]
-    apply div_pos (Real.sqrt_pos.mpr (by positivity))
-    push_cast
-    linarith
-  have hη_sq : η ^ 2 = ((2 * m + 2 : ℕ) : ℝ) / (((2 * m + 2 : ℕ) : ℝ) - 1) ^ 2 := by
-    dsimp [η]
-    rw [div_pow, Real.sq_sqrt (by positivity)]
-  let S_plus : Finset (Fin (2 * m + 2 - 1)) :=
-    Finset.univ.filter (fun j => (p_t0 - w j).im = η)
-  let S_minus : Finset (Fin (2 * m + 2 - 1)) :=
-    Finset.univ.filter (fun j => (p_t0 - w j).im = -η)
-  have hdisj_pm : Disjoint S_plus S_minus := by
-    rw [Finset.disjoint_left]
-    intro j hp_m hm_m
-    simp only [S_plus, S_minus, Finset.mem_filter] at hp_m hm_m
-    linarith
-  have hunion_pm : S_plus ∪ S_minus = Finset.univ := by
-    ext j
-    simp only [Finset.mem_union, S_plus, S_minus, Finset.mem_filter, Finset.mem_univ,
-      true_and, iff_true]
-    have him2 := (ht_props j).2
-    rw [← hη_sq] at him2
-    exact sq_eq_sq_iff_eq_or_eq_neg.mp him2
-  have hcard_sum : S_plus.card + S_minus.card = 2 * m + 1 := by
-    have h1 : (S_plus ∪ S_minus).card = 2 * m + 2 - 1 := by rw [hunion_pm, Finset.card_fin]
-    rw [Finset.card_union_of_disjoint hdisj_pm] at h1
-    omega
-  have ht_sum_im0 : ∑ j : Fin (2 * m + 2 - 1), (p_t0 - w j).im = 0 := by
-    have hsum0 : ∑ j : Fin (2 * m + 2 - 1), (p_t0 - w j) = 0 := by
-      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_fin, nsmul_eq_mul, hS₁, hlam1]
-      dsimp [p_t0]
-      have hNc : (2 * (m : ℂ) + 1) ≠ 0 := by
-        exact_mod_cast (by omega : 2 * m + 1 ≠ 0)
-      push_cast
-      field_simp [hNc]
-      ring
-    rw [← Complex.im_sum, hsum0, Complex.zero_im]
-  rw [← hunion_pm, Finset.sum_union hdisj_pm] at ht_sum_im0
-  have hsp : ∑ j ∈ S_plus, (p_t0 - w j).im = (S_plus.card : ℝ) * η := by
-    have hc : ∑ j ∈ S_plus, (p_t0 - w j).im = ∑ _j ∈ S_plus, η :=
-      Finset.sum_congr rfl (fun j hj => (Finset.mem_filter.mp hj).2)
-    rw [hc, Finset.sum_const, nsmul_eq_mul]
-  have hsm : ∑ j ∈ S_minus, (p_t0 - w j).im = -(S_minus.card : ℝ) * η := by
-    have hc : ∑ j ∈ S_minus, (p_t0 - w j).im = ∑ _j ∈ S_minus, (-η) :=
-      Finset.sum_congr rfl (fun j hj => (Finset.mem_filter.mp hj).2)
-    rw [hc, Finset.sum_const, nsmul_eq_mul]
-    ring
-  rw [hsp, hsm] at ht_sum_im0
-  have hdiff0 : ((S_plus.card : ℝ) - (S_minus.card : ℝ)) * η = 0 := by linarith
-  have hcards_nat : S_plus.card = S_minus.card :=
-    Nat.cast_injective (sub_eq_zero.mp ((mul_eq_zero.mp hdiff0).resolve_right hη_pos.ne'))
-  omega
 
 end TruthMines.HigherDerivativeSendovCodimensionTwo

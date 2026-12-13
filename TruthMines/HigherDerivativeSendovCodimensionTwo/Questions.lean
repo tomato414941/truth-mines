@@ -6,32 +6,26 @@ import TruthMines.HigherDerivativeSendovCodimensionTwo.ChiralEvenDisproof
 
 In §3.2.4 (*"Deviation of `A(p)` from `A(p^{(n-2)})`"*, p. 299) of his 2002 survey
 (Blagovest Sendov, *"Generalization of a Conjecture in the Geometry of Polynomials"*,
-*Serdica Math. J.* **28** (2002), 283–304; see also Rumen Uluchev, *Constructive Theory of
-Functions, Varna 2002* (2003), pp. 440–445), Sendov conjectured exact formulas for the
+*Serdica Math. J.* **28** (2002), 283–304; restated in Rumen Uluchev, *Constructive Theory of
+Functions, Varna 2002* (2003), p. 441, eqs. (1)–(2)), Sendov conjectured exact formulas for the
 codimension-two higher-derivative Sendov extremal radius `ρ_{n, n-2}` (`sendovNormalizedRadius n (n - 2)`)
 for all `n ≥ 5`, separating odd degrees `n = 2 m + 1` from even degrees `n = 2 m + 2`, alongside
-Conjecture 4 (p. 287, collapsed-derivative extremals) and Conjecture 5 (p. 288, degree monotonicity
-`ρ_{n+1, s} ≤ ρ_{n, s}`).
+Conjecture 4 (p. 287, collapsed-derivative extremals).
 
 This module registers the resolved and disproved external conjectures together with the remaining
-sharp even-degree open conjecture:
+sharp even-degree open question:
 
 * **Settled (Affirmative)**:
   - `SendovOddCodimensionTwoConjecture`: `ρ_{2m+1, 2m-1} = 2 m / (m + 1)` for all `m ≥ 1`
     (resolving Sendov's `n ≥ 5` odd-degree conjecture for `m ≥ 2` and including the classical cubic
-    value `ρ_{3, 1} = 1` at `m = 1`), with complete extremal polynomial classification
+    value `ρ_{3, 1} = 1` at `m = 1`), with extremal polynomial classification
     (`odd_codimTwo_extremal_iff`) and collapsed-derivative specialization
     (`odd_codimTwo_conjecture_four`, confirming Sendov's Conjecture 4 for all odd codimension-two pairs).
-* **Settled (Two-Sided Even-Degree Bounds & One-Step Codimension-2 vs. Codimension-1 Corollary)**:
-  - `HigherDerivativeSendovCodimensionTwoStructure`: universal even-degree chiral disproof
-    `1 + √(((n - 2)(n - 4))/(n(n + 2))) < 2 √(m / (m + 2)) ≤ ρ_{2m+2, 2m} < 2(2m + 1)/(2m + 3)`
-    for all `m ≥ 2` via `chiralEvenPoly m ∈ P_{2m + 2}` attaining
-    `minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 = 2 √(m / (m + 2))` at its simple root `1`,
-    together with the one-step corollary `ρ_{s+2, s} < ρ_{s+1, s}` for all `s ≥ 2`.
 * **Disproved**:
-  - `SendovEvenCodimensionTwoConjecture` (`sendovEvenCodimensionTwoConjecture_disproved`):
+  - `SendovEvenCodimensionTwoConjecture` (`sendovEvenCodimensionTwoConjecture_disproved`, together
+    with the all-degree chiral refutation `sendovEvenCodimensionTwoConjecture_false_for_all_ge_six`):
     Sendov's 2002 even-degree conjecture `ρ_{n, n-2} = 1 + √(((n - 2)(n - 4))/(n(n + 2)))` (`n ≥ 6`
-    even) fails for **every** even degree `n = 2 m + 2 ≥ 6`.
+    even) fails for every even degree `n = 2 m + 2 ≥ 6` via `chiralEvenPoly m ∈ P_{2m + 2}`.
 * **Open**:
   - `ChiralEvenCodimensionTwoExactnessConjecture`: whether `ρ_{2m+2, 2m} = 2 √(m / (m + 2))` holds
     with equality for all `m ≥ 2` (extending Ismoilov–Li–Rakhimov–Tan Theorem B at `m = 1, n = 4`).
@@ -47,7 +41,7 @@ open TruthMines.HigherDerivativeSendovAsymptotics
 
 /-! ## Settled questions -/
 
-/-- **Sendov's Odd-Degree Codimension-2 Conjecture & Extremal Classification**
+/-- **Sendov's Odd-Degree Codimension-2 Conjecture and Extremal Classification**
 (*Serdica Math. J.* **28** (2002), p. 299 & Conjecture 4, p. 287):
 for every `m ≥ 1` (`n = 2 m + 1 ≥ 3`), `sendovNormalizedRadius (2 * m + 1) (2 * m - 1) = 2 * m / (m + 1)`,
 a degree-`(2 m + 1)` unit-disk polynomial `p` with root `a` attains `2 * m / (m + 1)` if and
@@ -82,48 +76,38 @@ def SendovEvenCodimensionTwoConjecture : Prop :=
     sendovNormalizedRadius n (n - 2) =
       1 + Real.sqrt ((((n : ℝ) - 2) * ((n : ℝ) - 4)) / ((n : ℝ) * ((n : ℝ) + 2)))
 
-/-- Disproof of `SendovEvenCodimensionTwoConjecture` (in fact, it fails for every `m ≥ 2`). -/
+/-- All-degree chiral refutation of Sendov's 2002 even-degree codimension-two formula: for every
+`m ≥ 2` (`n = 2 m + 2 ≥ 6`), `chiralEvenPoly m` belongs to `IsSendovMinimalDiskPoly (2 * m + 2)`,
+attains `minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 = 2 * √(m / (m + 2))` at its simple root
+`1`, and strictly exceeds Sendov's conjectured value
+`1 + √(((n - 2)(n - 4)) / (n(n + 2))) < 2 * √(m / (m + 2)) ≤ sendovNormalizedRadius n (n - 2)`. -/
+theorem sendovEvenCodimensionTwoConjecture_false_for_all_ge_six (m : ℕ) (hm2 : 2 ≤ m) :
+    let n : ℕ := 2 * m + 2
+    IsSendovMinimalDiskPoly n (chiralEvenPoly m) ∧
+    (chiralEvenPoly m).IsRoot 1 ∧
+    minHigherDerivDist (n - 2) (chiralEvenPoly m) 1 =
+      2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2)) ∧
+    1 + Real.sqrt ((((n : ℝ) - 2) * ((n : ℝ) - 4)) / ((n : ℝ) * ((n : ℝ) + 2))) <
+      2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2)) ∧
+    2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2)) ≤ sendovNormalizedRadius n (n - 2) := by
+  intro n
+  have hsub : n - 2 = 2 * m := by dsimp [n]; omega
+  refine ⟨isSendovMinimalDiskPoly_chiralEvenPoly (by omega),
+    by simp [chiralEvenPoly, IsRoot.def], ?_,
+    (sendov_even_codimTwo_conjecture_false_for_all_ge_six hm2).1, ?_⟩
+  · rw [hsub]
+    exact (chiralEvenPoly_collapsed_deriv_and_dist (by omega)).2
+  · rw [hsub]
+    exact chiral_le_sendovNormalizedRadius_even (by omega)
+
+/-- Disproof of `SendovEvenCodimensionTwoConjecture`. -/
 theorem sendovEvenCodimensionTwoConjecture_disproved : ¬ SendovEvenCodimensionTwoConjecture := by
   intro hconj
   have h2 := hconj 2 (by omega)
-  have hfalse := (sendov_even_codimTwo_conjecture_false_for_all_ge_six (m := 2) (by omega)).2
-  dsimp only at h2 hfalse
+  have ⟨_, _, _, hlt, hle⟩ :=
+    sendovEvenCodimensionTwoConjecture_false_for_all_ge_six 2 (by omega)
+  dsimp only at h2 hlt hle
   linarith
-
-/-- **Universal Even-Degree Chiral Disproof, Two-Sided Codimension-2 Sandwich & One-Step Monotonicity Corollary**:
-for every `m ≥ 2` (`n = 2 m + 2 ≥ 6`), `chiralEvenPoly m ∈ P_{2m + 2}` satisfies
-`IsSendovMinimalDiskPoly (2 * m + 2) (chiralEvenPoly m)` and attains
-`minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 = 2 * √(m / (m + 2))` at its simple root `1`,
-giving
-`1 + √(((n - 2)(n - 4))/(n(n + 2))) < 2 √(m / (m + 2)) ≤ ρ_{2m+2, 2m} < 2(2m + 1)/(2m + 3)`;
-as a corollary of the universal codimension-two upper bound and the classical codimension-one value,
-`ρ_{s + 2, s} < ρ_{s + 1, s}` holds for every `s ≥ 2`. -/
-@[open_question, search_keys "Sendov Conjecture 5" "degree monotonicity" "chiral polynomial" "codimension two sandwich"]
-def HigherDerivativeSendovCodimensionTwoStructure : Prop :=
-  (∀ m : ℕ, 2 ≤ m →
-    let n : ℕ := 2 * m + 2
-    IsSendovMinimalDiskPoly (2 * m + 2) (chiralEvenPoly m) ∧
-    1 + Real.sqrt ((((n : ℝ) - 2) * ((n : ℝ) - 4)) / ((n : ℝ) * ((n : ℝ) + 2))) <
-      2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2)) ∧
-    ((chiralEvenPoly m).IsRoot 1 ∧
-      minHigherDerivDist (2 * m) (chiralEvenPoly m) 1 =
-        2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2))) ∧
-    2 * Real.sqrt ((m : ℝ) / ((m : ℝ) + 2)) ≤ sendovNormalizedRadius (2 * m + 2) (2 * m) ∧
-    sendovNormalizedRadius (2 * m + 2) (2 * m) <
-      (2 * (2 * (m : ℝ) + 1)) / (2 * (m : ℝ) + 3)) ∧
-  (∀ s : ℕ, 2 ≤ s → sendovNormalizedRadius (s + 2) s < sendovNormalizedRadius (s + 1) s)
-
-/-- Proof of `HigherDerivativeSendovCodimensionTwoStructure`. -/
-theorem higherDerivativeSendovCodimensionTwoStructure_proved :
-    HigherDerivativeSendovCodimensionTwoStructure :=
-  ⟨fun _ hm2 =>
-    ⟨isSendovMinimalDiskPoly_chiralEvenPoly (by omega),
-     (sendov_even_codimTwo_conjecture_false_for_all_ge_six hm2).1,
-     ⟨by simp [chiralEvenPoly, IsRoot.def],
-      (chiralEvenPoly_collapsed_deriv_and_dist (by omega)).2⟩,
-     (sendovNormalizedRadius_even_codimTwo_sandwich (by omega)).1,
-     (sendovNormalizedRadius_even_codimTwo_sandwich (by omega)).2⟩,
-   fun _ hs2 => sendovNormalizedRadius_codimTwo_lt_codimOne hs2⟩
 
 /-! ## Open questions -/
 
