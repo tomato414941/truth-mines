@@ -349,6 +349,83 @@ Summing gives the claimed bound in
 [FrobeniusConstituent.lean](FrobeniusConstituent.lean) makes the
 parallel argument with dimensions of invariant subspaces.
 
+## Rigidity and Artin holomorphy at low orders
+
+In even characteristic, let $G=\mathrm{SL}_2(\mathbf F_q)$ act
+faithfully on $M$. If $0<\operatorname{Re}s<1$ and
+$m=\operatorname{ord}_s\zeta_M<q-1$, then
+
+$$
+ \operatorname{ord}_s\zeta_{M^H}=m\qquad(H\le G).
+$$
+
+For a Galois extension $M/K$ with this group, any complex representation
+$\rho$ of $G$ and any finite set $S$ of omitted primes, this gives the
+exact order
+
+$$
+ \operatorname{ord}_s L^S(s,\rho)=m\dim V^G.
+$$
+
+In particular every Artin factor is holomorphic there, and every
+factor with no invariants is nonzero. The criterion applies on the
+critical line, including the central point. It gives no assertion
+of holomorphy at orders $m\ge q-1$.
+
+The proof uses the classical local Heilbronn character
+$\theta_s=\sum_\chi \operatorname{ord}_s L(s,\chi)\,\chi$.
+For background on low-order criteria see
+[Wong](https://www.math.nsysu.edu.tw/~pjwong/stuff/LowOrderZero.pdf).
+For the group-theoretic perspective on kernels of restrictions see
+[Ginsberg](https://doi.org/10.1017/S0013091512000168).
+Here is a direct proof that avoids any classification of minimal
+counterexamples.
+
+* Write $a=\operatorname{ord}_s\zeta_{M^U}$ for the translations $U$.
+  The affine relation gives $(q-1)\mid m-a$ and $0\le a\le m$.
+  Thus $a=m$ under the low-order hypothesis.
+* Every element of $G$ is contained in some $D$ with a subgroup $C$
+  of index two whose outside coset consists of involutions. In
+  [StronglyReal.lean](StronglyReal.lean), an upper or lower translation
+  reverses a nondiagonal matrix, and the Weyl element reverses a
+  diagonal matrix. All involutions are conjugate. For $c,d$ the orders
+  belonging to $C,D$, counting this conjugacy class gives
+  $2(q-1)d+m=(q-1)c+qa$. Since $d\le c\le m$, the equality $a=m$
+  forces $d=m$.
+* The average of $\theta_s$ on $D$ is $d$ and each value has norm at
+  most $m$. Therefore $\theta_s=m$ throughout $D$. These subgroups
+  cover $G$, so all subgroup averages equal $m$. Pairing the constant
+  character with $\rho$ gives the asserted order. See
+  [Rigidity.lean](Rigidity.lean) and [ArtinOrder.lean](ArtinOrder.lean).
+* [ArtinLocal.lean](ArtinLocal.lean) gives existence for the complex
+  Euler factors and proves the formula for any meromorphic continuation
+  in normal form whenever the base and top zeta orders coincide.
+  [EvenArtin.lean](EvenArtin.lean) supplies the equality in this family
+  and states the critical-line obstruction using any meromorphic
+  continuation of the Dedekind zeta function.
+
+The weighted zero count below $q-1$ in $M$ is bounded above by the
+entire count in $M^G$. Thus [EvenOrders.lean](EvenOrders.lean) gives
+
+$$
+ \liminf_{X\to\infty} \frac{N_{M,\ge q-1}(X)}{N_M(X)}
+ \ \ge\ 1-\frac1{|G|}.
+$$
+
+For example, at $q=4$ the bound is $59/60$ at order three, in addition
+to $5/12$ at order five. More generally
+[InvolutionDensity.lean](InvolutionDensity.lean) gives a lower
+proportion of $1-h\big(n+(q-1-n)/|G|\big)/(q-1)$ for $M^H$ at order
+at least $n+1$ for $n\le q-1$.
+
+The basic arbitrary-stabilizer bounds also hold when the projective
+group embeds into a larger group acting faithfully on $M$, with $H$
+any subgroup of the larger group. See
+[ProjectiveDensity.lean](ProjectiveDensity.lean). For $q\equiv1\pmod4$
+the index-two correction improves that bound to
+$1-h\big(n/(q-1)+1/q\big)$ at order at least $n+1$ for $n<q$.
+See [SparseRefined.lean](SparseRefined.lean).
+
 ## Distinct zeros at the mean spacing
 
 [Abundance.lean](Abundance.lean) gives a way to turn a positive lower

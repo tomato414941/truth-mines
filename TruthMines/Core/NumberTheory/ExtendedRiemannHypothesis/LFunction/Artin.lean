@@ -1,10 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
--- Modified for Truth Mines. Import the consolidated definitions.
+-- Modified for Truth Mines. Import the consolidated definitions and retain
+-- the quotient map, extension and invariant dimension in the Euler model.
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Orders
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.EulerFactors
+public import TruthMines.Core.NumberTheory.Transcendence.Arith.Relative
 import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ArtinScalars
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Galois
@@ -53,8 +55,11 @@ private lemma eulerWith_comp {G H : Type} [Group G] [TopologicalSpace G]
 
 /-- Transport to the absolute representation framework, preserving Euler polynomials. -/
 private theorem exists_abs [ComplexTheory] (A : Artin qbar Gal(L/K)) :
-    ∃ (k : IntermediateField ℚ ℂ) (_ : NumberField k) (B : Artin qbar (GK k))
-        (t : FinPlace K ≃ FinPlace k),
+    ∃ (k l : IntermediateField ℚ ℂ) (_ : NumberField k) (_ : NumberField l)
+        (B : Artin qbar (GK k)) (t : FinPlace K ≃ FinPlace k) (f : GK k →* Gal(L/K)),
+      k ≤ l ∧ Nonempty (k ≃+* K) ∧ Nonempty (l ≃+* L) ∧
+      Function.Surjective f ∧ GKrel k l = f.ker ∧
+      GKrel k l ≤ B.ρ.ker ∧ Module.finrank qbar B.ρ.invariants = Module.finrank qbar A.ρ.invariants ∧
       (∀ v, (t v).asIdeal.absNorm = v.asIdeal.absNorm) ∧
       ∀ (v : FinPlace K) (w : FinPlace L), w.asIdeal.LiesOver v.asIdeal →
         ∀ g : Gal(L/K), IsArithFrobAt (𝓞 K) g w.asIdeal →
@@ -66,7 +71,16 @@ private theorem exists_abs [ComplexTheory] (A : Artin qbar Gal(L/K)) :
   let f := e.gal.toMonoidHom.comp (restrictRel h)
   have hf : Continuous f :=
     (continuous_of_discreteTopology : Continuous e.gal).comp (continuous_restrictRel h)
-  refine ⟨k, inferInstance, A.comp f hf, finPlaceEquiv e.bot, absNorm_finPlaceEquiv _, ?_⟩
+  have hsurj : Function.Surjective f := e.gal.surjective.comp (restrictRel_surjective h)
+  have hk : f.ker = GKrel k l :=
+    (MonoidHom.ker_comp_of_injective _ _ e.gal.injective).trans (ker_restrictRel h)
+  refine ⟨k, l, inferInstance, inferInstance, A.comp f hf, finPlaceEquiv e.bot, f,
+    h, ⟨e.bot⟩, ⟨e.top⟩, hsurj, hk.symm, ?_, ?_, absNorm_finPlaceEquiv _, ?_⟩
+  · intro g hg
+    change A.ρ (f g) = 1
+    rw [show f g = 1 from (show g ∈ f.ker by rwa [hk]), map_one]
+  · rw [← pair_triv, ← pair_triv, ← pair_comp _ _ f hf hsurj]
+    exact pair_congr_left _ (by ext; simp)
   intro v w hw g hg
   -- Match both primes by a single p-adic embedding.
   obtain ⟨p, hp, ι, hl⟩ : ∃ (p : ℕ) (_ : Fact p.Prime) (ι : qbar →+* Qpbar p),
@@ -99,13 +113,20 @@ private theorem eval_reverse_charpoly {V : Type} [AddCommGroup V] [Module ℂ V]
   simp
   exact mul_comm _ _
 
-private theorem match_euler [ComplexTheory] (V : Artin ℂ Gal(L/K)) :
-    ∃ (k : IntermediateField ℚ ℂ) (_ : NumberField k) (B : Artin qbar (GK k))
-        (t : FinPlace K ≃ FinPlace k),
+/-- Realize a complex Artin representation by an absolute representation with
+matching Euler factors. Keep the extension and the dimension of invariants. -/
+public theorem artinEulerModel [ComplexTheory] (V : Artin ℂ Gal(L/K)) :
+    ∃ (k l : IntermediateField ℚ ℂ) (_ : NumberField k) (_ : NumberField l)
+        (B : Artin qbar (GK k)) (t : FinPlace K ≃ FinPlace k) (f : GK k →* Gal(L/K)),
+      k ≤ l ∧ Nonempty (k ≃+* K) ∧ Nonempty (l ≃+* L) ∧
+      Function.Surjective f ∧ GKrel k l = f.ker ∧
+      GKrel k l ≤ B.ρ.ker ∧ Module.finrank qbar B.ρ.invariants = Module.finrank ℂ V.ρ.invariants ∧
       HasArtinEulerFactors V.ρ (fun v => B.eulerDen (t v)) := by
   obtain ⟨A, h⟩ := exists_character_model qbar V
-  obtain ⟨k, _, B, t, hn, hp⟩ := exists_abs A
-  refine ⟨k, inferInstance, B, t, ?_, ?_, ?_⟩
+  obtain ⟨k, l, _, _, B, t, f, e, ha, hl, hf, hk, hb, hd, hn, hp⟩ := exists_abs A
+  refine ⟨k, l, inferInstance, inferInstance, B, t, f, e, ha, hl, hf, hk, hb, ?_, ?_, ?_, ?_⟩
+  · rw [hd, ← invariants_baseChange A ℂ, ← pair_triv, ← pair_triv]
+    exact pair_congr_right _ h
   · intro v
     obtain ⟨w, hw⟩ := FinPlace.comap_surjective (algebraMap K L) v
     exact ⟨w, FinPlace.liesOver_iff.mpr hw⟩
@@ -130,7 +151,7 @@ public theorem artinCriticalStrip_of_nonvanishing [ComplexTheory]
     { V := V
       ρ := ρ
       isOpen_ker := isOpen_discrete _ }
-  obtain ⟨k, _, B, t, hB⟩ := match_euler A
+  obtain ⟨k, _, _, _, B, t, _, _, _, _, _, _, _, _, hB⟩ := artinEulerModel A
   refine ⟨_, hB, fun S => ?_⟩
   let S' := S.map t.toEmbedding
   have hs := ((ComplexTheory.atField k).spec B S' _).mpr rfl
