@@ -1,60 +1,53 @@
 import TruthMines.Frontier
-import TruthMines.YauMinimalHypersurfaceEigenvalue.AsymmetricSpectralPinchingAndCliffordRigidity
-import TruthMines.YauMinimalHypersurfaceEigenvalue.QuarticFKMMinimalHypersurface14
+import TruthMines.YauMinimalHypersurfaceEigenvalue.QuarticFKMInfiniteFamilySpectrum
 
 /-!
-# Named Questions and Frontier for Yau's First Eigenvalue Conjecture on Minimal Hypersurfaces
+# Named Questions and Frontier for Yau's First Eigenvalue Conjecture and Quartic FKM Minimal Hypersurface Spectra
 
 Registers the general open **Yau First Eigenvalue Conjecture** (S.-T. Yau 1982, Problem 100:
 `λ₁(Σ^m) = m` for every closed connected embedded minimal hypersurface `Σ^m ⊂ S^{m+1}`) as the sole
-`@[open_question]` declaration, together with the settled pure-kernel theorem
-`ConditionalAsymmetricBochnerWeingartenYauPinching` in relation to J. Simons (*Ann. of Math.* 88,
-1968), S.-S. Chern, M. do Carmo, and S. Kobayashi (1970), H. B. Lawson (*Ann. of Math.* 89, 1969),
-D. Ferus, H. Karcher, and H.-F. Münzner (*Math. Ann.* 257, 1981), B. Solomon (*Math. Ann.* 293,
-1992), H. I. Choi and A. N. Wang (*J. Diff. Geom.* 18, 1983), Z. Tang and W. Yan (*J. Diff. Geom.*
-94, 2013), and Ruihan Chen (`arXiv:2611.26893v2`, December 2026):
+`@[open_question]` declaration, together with the unconditional pure-kernel theorem
+`QuarticFKMInfiniteFamilyYauAndSolomonSpectrum` establishing the low Laplace–Beltrami spectrum
+(`λ₁ = n = 2k + 2`, exact first eigenspace `ker(Δ + (2k + 2)) = V_X`, and second distinct positive
+eigenvalue `λ_next = 2n = 4(k + 1)`) for the entire infinite `(1, k)` quartic
+Ferus–Karcher–Münzner minimal hypersurface family `M_{1,k}^{2k+2} ⊂ S^{2k+3}` for all `k ≥ 1`:
 
 * **Open frontier conjecture (`@[open_question]`)**:
   - `YauMinimalHypersurfaceFirstEigenvalueConjecture`: Yau's 1982 First Eigenvalue Conjecture
     `λ₁(Σ^m) = m` across **general** (variable-`|A|`) closed connected embedded `C²` minimal
     hypersurfaces `Σ^m ⊂ S^{m+1}`.
-    (*Literature note*: Ruihan Chen `arXiv:2611.26893v2` proves `λ₁(Σ^m) = m` under constant scalar
-    curvature / constant `|A|²` in Theorem 1.1 and under symmetric operator-norm pinching
-    `2 max_Σ ‖A‖_op² ≤ m` in Section 7 Proposition 7.1.)
-* **Settled pure-kernel advance (`ConditionalAsymmetricBochnerWeingartenYauPinching`)**:
-  1. **Unconditional `C²` coarea Riemannian surface measure & variational first eigenvalue**:
+    (*Literature note*: Z. Tang and W. Yan, *J. Diff. Geom.* 94 (2013), 521–540 resolved `λ₁ = n`
+    for `g = 4` minimal isoparametric hypersurfaces only when `min(m₁, m₂) ≥ 2`, leaving the
+    `(1, k)` family open; Ruihan Chen, `arXiv:2611.26893v2` (December 2026), Theorem 1.1 proves
+    `λ₁(Σ^m) = m` under constant scalar curvature / constant `|A|²` via elliptic PDE methods.)
+* **Settled unconditional pure-kernel advance (`QuarticFKMInfiniteFamilyYauAndSolomonSpectrum`)**:
+  1. **Unconditional `C²` coarea Riemannian surface measure & variational Rayleigh–Ritz spectrum**:
      constructs `minimalSurfaceRiemannianIntegral S : SurfaceIntegralFunctional S.carrier` via the
      `δ → 0⁺` tubular coarea limit over `sphereRiemannianIntegral m` on **every** `C²`
-     `S : EmbeddedMinimalSphereHypersurface m` (`0 < ∫_S 1 dσ_S`, faithfulness
+     `S : EmbeddedMinimalSphereHypersurface m` (`0 < Vol(S)`, faithfulness
      `g ≥ 0 ∧ ∫_S g dσ_S = 0 ⟹ g ≡ 0`, tangential Stokes `∫_S div_S W dσ_S = 0`, and
      `0 ≤ trueFirstEigenvalue S ≤ m` for `trueFirstEigenvalue S = sInf (rayleighQuotientSet S)`).
-  2. **Strict asymmetric gain over Chen Prop. 7.1 & attainment-free higher-eigenvalue pinching**:
-     `asymmetricRWBound m lam km kp < 2 * max(km², kp²)` whenever `km ≠ kp` (`0 < lam`, `0 ≤ km`,
-     `0 ≤ kp`), and under `trueFirstEigenvalue S = m` on a `C³`-defined `S` (requiring **zero**
-     first-eigenfunction attainment hypothesis, matching the `"If λ₁ = n"` premise of Chen Prop. 7.1
-     Part 1), every non-zero `C³` eigenfunction `f3 ⊥ V_X` with `0 < lam` satisfies
-     `2 * m + 2 - asymmetricRWBound m lam km kp ≤ lam`.
-  3. **Conditional Choi-Wang-free first-eigenvalue pinching & pointwise multiplicity rigidity**:
-     on any `S : EmbeddedMinimalSphereHypersurface m` admitting a `C³` ambient defining extension
-     `Phi3` (`Phi3.toTwiceDiffAmbientFunction = S.Phi`), under signed principal-curvature bounds
-     `[-km, kp]` satisfying `intrinsicSpectralExcludes m km kp` (with **zero** external Choi-Wang
-     hypothesis), explicit positivity `0 < trueFirstEigenvalue S` and `C³` first-eigenfunction
-     attainment imply `trueFirstEigenvalue S = m`, and `trueFirstEigenvalue S = m` implies
-     **pointwise** vanishing `∀ p : S.carrier, f(p) = 0` for every `C³` eigenfunction `f` at
-     eigenvalue `m` orthogonal to `V_X` under `minimalSurfaceRiemannianIntegral S`.
-  4. **Non-Clifford / non-Simons / non-Chen quartic FKM witness `fkmMinimalHypersurface14` (`M¹⁴ ⊂ S¹⁵`)
-     & supercritical regime expansion (`m ≥ 3`)**:
-     - for every `m ≥ 3`, the asymmetric minimal-cone family `km = √((2 m - 1) / 3)`,
-       `kp = √(2 / m)` (`0 < kp < km < (m - 1) kp`) satisfies `2 * max(km², kp²) > m`,
-       `m km kp > m`, and `intrinsicSpectralExcludes m km kp`;
-     - `fkmMinimalHypersurface14 : EmbeddedMinimalSphereHypersurface 14` is an explicit closed
-       connected embedded quartic Ferus-Karcher-Münzner minimal hypersurface in `S¹⁵` that strictly
-       violates both Simons' Frobenius threshold (`14 < |A|_F²(x₀)`) and Ruihan Chen Prop. 7.1's
-       symmetric threshold (`14 < 2 ⟨u₀, A_{x₀} u₀⟩²`), satisfies global asymmetric bounds
-       `[-27 / 10, 23 / 10]` inside `intrinsicSpectralExcludes 14 (27 / 10) (23 / 10)`, and under
-       `trueFirstEigenvalue fkmMinimalHypersurface14 = 14` (zero attainment hypothesis) satisfies
-       `(173 / 10 : ℝ) ≤ lam` for every non-zero `C³` eigenfunction `f3 ⊥ V_X`, strictly exceeding
-       Chen Prop. 7.1 Eq. `(7.1)`'s `2 * (14 + 1 - ⟨u₀, A_{x₀} u₀⟩²) < 173 / 10`.
+  2. **Unconditional Yau first eigenvalue, first-eigenspace rigidity, and resolution of Ge's Open
+     Problem 2 (2019) / Solomon's second eigenvalue (`λ_next = 2n = 4(k + 1)`) for the infinite
+     quartic `(1, k)` Ferus–Karcher–Münzner minimal hypersurface family (`∀ k ≥ 1`)**:
+     on `quarticFKM1k k hk : EmbeddedMinimalSphereHypersurface (2 * k + 2)` (`M_{1,k}^{2k+2} ⊂ S^{2k+3}`,
+     `g = 4`, `(m₁, m₂) = (1, k)`, `|A|² = 3(2k + 2)`):
+     - `trueFirstEigenvalue (quarticFKM1k k hk) = 2k + 2` (`quarticFKM1k_trueFirstEigenvalue`);
+     - `ker(Δ_{M_{1,k}} + (2k + 2)) = V_X` with unique ambient linear coefficients
+       `∃! c : Fin (2 * k + 4) → ℝ` (`quarticFKM1k_first_eigenspace_eq_coord_span`, certifying
+       exact multiplicity `2k + 4 = n + 2`);
+     - `secondDistinctEigenvalue (quarticFKM1k k hk) = 4(k + 1) = 2n`
+       (`quarticFKM1k_secondDistinctEigenvalue`), attained by the non-zero Clifford quadratic forms
+       `fkmQ0 k` and `fkmQ1 k` solving `Δ_{M_{1,k}} Q + 4(k + 1) Q = 0` everywhere on `M_{1,k}^{2k+2}`
+       (`quarticFKM1k_clifford_quadratics_eigenfunctions`), unconditionally resolving **J. Ge's
+       Open Problem 2** (`arXiv:1910.12229v1`, 2019; cf. B. Solomon, *Math. Ann.* 293, 1992,
+       387–398) for the infinite `(1, k)` quartic FKM family (previously known only for `k = 1` via
+       G. Ball, J. Madnick, and U. Semmelmann, `arXiv:2310.19404v3`, 2023, and completely open in
+       the literature for all `k ≥ 2`, where Ruihan Chen `arXiv:2611.26893v2` Prop. 7.1 gives no
+       `2n` bound);
+     - complete `C²` PDE eigenvalue spectrum gap trichotomy: every non-zero `C²` eigenfunction
+       `Δ_{M_{1,k}} f + λ f = 0` on `M_{1,k}^{2k+2}` satisfies
+       `λ = 0 ∨ λ = 2k + 2 ∨ 4(k + 1) ≤ λ` (`quarticFKM1k_eigenvalue_spectrum_gap`).
 -/
 
 set_option autoImplicit false
@@ -70,7 +63,7 @@ For every dimension `m ≥ 2` and every general (variable-`|A|`) closed connecte
 hypersurface `Σ^m ⊂ S^{m+1}` (`S : EmbeddedMinimalSphereHypersurface m`), every nonconstant `C²`
 eigenfunction `f` on `Σ^m` (`Δ_Σ f + λ f = 0` on `Σ^m` with `λ > 0`) satisfies `(m : ℝ) ≤ λ`
 (so that together with `takahashi_coordinate_eigenvalue_identity`, `λ₁(Σ^m) = m`). -/
-@[open_question, search_keys "Yau first eigenvalue conjecture" "embedded minimal hypersurface unit sphere" "2611.26893" "Choi Wang minimal hypersurface" "asymmetric curvature pinching"]
+@[open_question, search_keys "Yau first eigenvalue conjecture" "embedded minimal hypersurface unit sphere" "Ferus Karcher Munzner isoparametric spectrum" "Solomon second eigenvalue 2n" "Ge Open Problem 2 isoparametric"]
 def YauMinimalHypersurfaceFirstEigenvalueConjecture : Prop :=
   ∀ (m : ℕ) (S : EmbeddedMinimalSphereHypersurface m)
     (f : TwiceDiffAmbientFunction (m + 2)) (lam : ℝ),
@@ -83,27 +76,26 @@ def YauMinimalHypersurfaceFirstEigenvalueConjecture : Prop :=
       minimalSurfaceLaplaceBeltrami S.Phi f x + lam * f.val x = 0) →
     (m : ℝ) ≤ lam
 
-/-! ## Section 2: Settled Pure-Kernel Advance -/
+/-! ## Section 2: Settled Unconditional Pure-Kernel Advance -/
 
-/-- **Coarea Riemannian Surface Measure, Conditional Choi-Wang-Free Asymmetric Bochner-Weingarten
-Yau Pinching, Attainment-Free Higher-Eigenvalue Bounds, and Quartic FKM Minimal Hypersurface
-Witness (`fkmMinimalHypersurface14`)**:
+/-- **Unconditional Coarea Riemannian Surface Measure and Complete Low Laplace–Beltrami Spectrum
+(`λ₁ = 2k + 2`, `ker(Δ + (2k + 2)) = V_X`, `λ_next = 4(k + 1) = 2n`) of the Infinite Quartic
+`(1, k)` Ferus–Karcher–Münzner Minimal Hypersurface Family (`M_{1,k}^{2k+2} ⊂ S^{2k+3}`, `∀ k ≥ 1`)**:
 1. Unconditional `C²` coarea Riemannian surface measure `minimalSurfaceRiemannianIntegral S` on
    every `S : EmbeddedMinimalSphereHypersurface m` (`0 < Vol(S)`, faithfulness, and
    `0 ≤ trueFirstEigenvalue S ≤ m`).
-2. Strict asymmetric domination `asymmetricRWBound m lam km kp < 2 * max(km², kp²)` (`km ≠ kp`) and
-   attainment-free higher-eigenvalue lower bound `2 * m + 2 - asymmetricRWBound m lam km kp ≤ lam`
-   under `trueFirstEigenvalue S = m` on any `C³`-defined `S`.
-3. Conditional Choi-Wang-free first-eigenvalue pinching (`trueFirstEigenvalue S = m` under explicit
-   `0 < trueFirstEigenvalue S` and `C³` first-eigenfunction attainment on a `C³`-defined `S`) and
-   pointwise first-eigenspace multiplicity rigidity (`∀ p : S.carrier, f(p) = 0` on `V_X^⊥`) under
-   `intrinsicSpectralExcludes m km kp`.
-4. Supercritical asymmetric regime `intrinsicSpectralExcludes m km kp` for all `m ≥ 3` beyond both
-   Chen Prop. 7.1 and Simons, together with the explicit non-Clifford / non-Simons / non-Chen
-   `14`-dimensional quartic FKM closed minimal hypersurface `fkmMinimalHypersurface14` satisfying
-   `[-27 / 10, 23 / 10] ⊂ intrinsicSpectralExcludes 14` and the attainment-free higher-eigenvalue
-   bound `173 / 10 ≤ lam` strictly exceeding Chen Prop. 7.1 Eq. `(7.1)`. -/
-def ConditionalAsymmetricBochnerWeingartenYauPinching : Prop :=
+2. For every `k ≥ 1`, on `quarticFKM1k k hk : EmbeddedMinimalSphereHypersurface (2 * k + 2)`:
+   - exact variational first positive eigenvalue `trueFirstEigenvalue (quarticFKM1k k hk) = 2k + 2`;
+   - complete `C²` first-eigenspace characterization `ker(Δ_{M_{1,k}} + (2k + 2)) = V_X` with
+     unique coordinate coefficients `∃! c : Fin (2 * k + 4) → ℝ` (exact multiplicity `2k + 4`);
+   - exact variational second distinct positive eigenvalue
+     `secondDistinctEigenvalue (quarticFKM1k k hk) = 4(k + 1) = 2n`, attained by the non-zero
+     Clifford quadratic eigenfunctions `fkmQ0 k` and `fkmQ1 k` solving
+     `Δ_{M_{1,k}} Q + 4(k + 1) Q = 0` everywhere on `M_{1,k}^{2k+2}`;
+   - complete `C²` PDE eigenvalue spectrum gap trichotomy
+     `λ = 0 ∨ λ = 2k + 2 ∨ 4(k + 1) ≤ λ` for every non-zero `C²` eigenfunction on
+     `M_{1,k}^{2k+2}`. -/
+def QuarticFKMInfiniteFamilyYauAndSolomonSpectrum : Prop :=
   (∀ (m : ℕ) (S : EmbeddedMinimalSphereHypersurface m),
     0 < (minimalSurfaceRiemannianIntegral S).eval (fun _ => 1) (pcont_const 1) ∧
     (∀ (g : S.carrier → ℝ) (hg : Continuous g),
@@ -112,103 +104,44 @@ def ConditionalAsymmetricBochnerWeingartenYauPinching : Prop :=
       ∀ p : S.carrier, g p = 0) ∧
     0 ≤ trueFirstEigenvalue S ∧
     trueFirstEigenvalue S ≤ (m : ℝ)) ∧
-  (∀ m : ℕ,
-    (∀ (lam k : ℝ), 0 ≤ k → asymmetricRWBound m lam k k = 2 * k ^ 2) ∧
-    (∀ (lam km kp : ℝ), 0 < lam → 0 ≤ km → 0 ≤ kp → km ≠ kp →
-      asymmetricRWBound m lam km kp < 2 * max (km ^ 2) (kp ^ 2))) ∧
-  (∀ (m : ℕ) (S : EmbeddedMinimalSphereHypersurface m)
-     (Phi3 : ThriceDiffAmbientFunction (m + 2))
-     (_hPhi3 : Phi3.toTwiceDiffAmbientFunction = S.Phi) (km kp : ℝ),
-    0 ≤ km → 0 ≤ kp →
-    intrinsicSpectralExcludes m km kp →
-    (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → S.Phi.val x = 0 →
-      ∀ u : Fin (m + 2) → ℝ,
-        -km * vecNormSq (fun i => ∑ j : Fin (m + 2),
-          tangentialProjectorEntry S.Phi x i j * u j) ≤
-        ∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
-          u i * shapeOperatorEntry S.Phi x i j * u j) →
-    (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → S.Phi.val x = 0 →
-      ∀ u : Fin (m + 2) → ℝ,
-        (∑ i : Fin (m + 2), ∑ j : Fin (m + 2),
-          u i * shapeOperatorEntry S.Phi x i j * u j) ≤
-        kp * vecNormSq (fun i => ∑ j : Fin (m + 2),
-          tangentialProjectorEntry S.Phi x i j * u j)) →
-    ((0 < trueFirstEigenvalue S ∧
-      ∃ f1 : ThriceDiffAmbientFunction (m + 2),
-        (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → S.Phi.val x = 0 →
-          minimalSurfaceLaplaceBeltrami S.Phi f1.toTwiceDiffAmbientFunction x +
-            trueFirstEigenvalue S * f1.toTwiceDiffAmbientFunction.val x = 0) ∧
-        (∃ p : S.carrier, f1.toTwiceDiffAmbientFunction.val p.1 ≠ 0)) →
-      trueFirstEigenvalue S = (m : ℝ)) ∧
-    (trueFirstEigenvalue S = (m : ℝ) →
-      ∀ f : ThriceDiffAmbientFunction (m + 2),
-        (∀ x : Fin (m + 2) → ℝ, vecNormSq x = 1 → S.Phi.val x = 0 →
-          minimalSurfaceLaplaceBeltrami S.Phi f.toTwiceDiffAmbientFunction x +
-            (m : ℝ) * f.toTwiceDiffAmbientFunction.val x = 0) →
-        (∀ i : Fin (m + 2),
-          (minimalSurfaceRiemannianIntegral S).eval
-            (fun p : S.carrier => f.toTwiceDiffAmbientFunction.val p.1 * p.1 i)
-            (cont_mul (cont_carrier_val S f.toTwiceDiffAmbientFunction)
-              (cont_carrier_coord S i)) = 0) →
-        ∀ p : S.carrier, f.toTwiceDiffAmbientFunction.val p.1 = 0)) ∧
-  ((∀ m : ℕ, 3 ≤ m →
-    let km : ℝ := Real.sqrt ((2 * (m : ℝ) - 1) / 3)
-    let kp : ℝ := Real.sqrt (2 / (m : ℝ))
-    0 < kp ∧
-    kp < km ∧
-    km < ((m : ℝ) - 1) * kp ∧
-    (m : ℝ) < 2 * max (km ^ 2) (kp ^ 2) ∧
-    (m : ℝ) < (m : ℝ) * km * kp ∧
-    intrinsicSpectralExcludes m km kp) ∧
-   (vecNormSq fkmBasepoint14 = 1 ∧
-    fkmMinimalHypersurface14.Phi.val fkmBasepoint14 = 0 ∧
-    (14 : ℝ) < shapeOperatorFrobSq fkmMinimalHypersurface14.Phi fkmBasepoint14 ∧
-    (14 : ℝ) < 2 * (-(2 + Real.sqrt 7) / Real.sqrt 3) ^ 2 ∧
-    intrinsicSpectralExcludes 14 (27 / 10 : ℝ) (23 / 10 : ℝ) ∧
-    (∀ x : Fin 16 → ℝ, vecNormSq x = 1 → fkmMinimalHypersurface14.Phi.val x = 0 →
-      ∀ u : Fin 16 → ℝ,
-        -(27 / 10 : ℝ) * vecNormSq (fun i => ∑ j : Fin 16,
-            tangentialProjectorEntry fkmMinimalHypersurface14.Phi x i j * u j) ≤
-          (∑ i : Fin 16, ∑ j : Fin 16,
-            u i * shapeOperatorEntry fkmMinimalHypersurface14.Phi x i j * u j) ∧
-        (∑ i : Fin 16, ∑ j : Fin 16,
-          u i * shapeOperatorEntry fkmMinimalHypersurface14.Phi x i j * u j) ≤
-          (23 / 10 : ℝ) * vecNormSq (fun i => ∑ j : Fin 16,
-            tangentialProjectorEntry fkmMinimalHypersurface14.Phi x i j * u j)) ∧
-    (∀ (_hYau : trueFirstEigenvalue fkmMinimalHypersurface14 = (14 : ℝ))
-       (f3 : ThriceDiffAmbientFunction 16) (lam : ℝ),
-      0 < lam →
-      (∀ x : Fin 16 → ℝ, vecNormSq x = 1 → fkmMinimalHypersurface14.Phi.val x = 0 →
-        minimalSurfaceLaplaceBeltrami fkmMinimalHypersurface14.Phi f3.toTwiceDiffAmbientFunction x +
-          lam * f3.toTwiceDiffAmbientFunction.val x = 0) →
-      (∃ p : fkmMinimalHypersurface14.carrier, f3.toTwiceDiffAmbientFunction.val p.1 ≠ 0) →
-      (∀ i : Fin 16,
-        (minimalSurfaceRiemannianIntegral fkmMinimalHypersurface14).eval
-          (fun p : fkmMinimalHypersurface14.carrier => f3.toTwiceDiffAmbientFunction.val p.1 * p.1 i)
-          (cont_mul (cont_carrier_val fkmMinimalHypersurface14 f3.toTwiceDiffAmbientFunction)
-            (cont_carrier_coord fkmMinimalHypersurface14 i)) = 0) →
-      (173 / 10 : ℝ) ≤ lam ∧
-      2 * ((14 : ℝ) + 1 - (-(2 + Real.sqrt 7) / Real.sqrt 3) ^ 2) < (173 / 10 : ℝ))))
+  (∀ (k : ℕ) (hk : 1 ≤ k),
+    trueFirstEigenvalue (quarticFKM1k k hk) = ((2 * k + 2 : ℕ) : ℝ) ∧
+    ((∀ f : TwiceDiffAmbientFunction (2 * k + 4),
+        (∀ p : (quarticFKM1k k hk).carrier,
+          minimalSurfaceLaplaceBeltrami (quarticFKM1k k hk).Phi f p.1 +
+            ((2 * k + 2 : ℕ) : ℝ) * f.val p.1 = 0) →
+        ∃! c : Fin (2 * k + 4) → ℝ,
+          ∀ p : (quarticFKM1k k hk).carrier, f.val p.1 = ∑ a : Fin (2 * k + 4), c a * p.1 a) ∧
+     (∀ (c : Fin (2 * k + 4) → ℝ) (p : (quarticFKM1k k hk).carrier),
+        minimalSurfaceLaplaceBeltrami (quarticFKM1k k hk).Phi (ambientLinearFunction c) p.1 +
+          ((2 * k + 2 : ℕ) : ℝ) * (ambientLinearFunction c).val p.1 = 0)) ∧
+    secondDistinctEigenvalue (quarticFKM1k k hk) = 4 * ((k : ℝ) + 1) ∧
+    ((∀ x : Fin (2 * k + 4) → ℝ, vecNormSq x = 1 → (quarticFKM1k k hk).Phi.val x = 0 →
+        minimalSurfaceLaplaceBeltrami (quarticFKM1k k hk).Phi (fkmQ0 k) x +
+          (4 * ((k : ℝ) + 1)) * (fkmQ0 k).val x = 0) ∧
+     (∀ x : Fin (2 * k + 4) → ℝ, vecNormSq x = 1 → (quarticFKM1k k hk).Phi.val x = 0 →
+        minimalSurfaceLaplaceBeltrami (quarticFKM1k k hk).Phi (fkmQ1 k) x +
+          (4 * ((k : ℝ) + 1)) * (fkmQ1 k).val x = 0) ∧
+     (∃ p : (quarticFKM1k k hk).carrier, (fkmQ0 k).val p.1 ≠ 0) ∧
+     (∃ p : (quarticFKM1k k hk).carrier, (fkmQ1 k).val p.1 ≠ 0)) ∧
+    (∀ (f : TwiceDiffAmbientFunction (2 * k + 4)) (lam : ℝ),
+      (∃ p : (quarticFKM1k k hk).carrier, f.val p.1 ≠ 0) →
+      (∀ p : (quarticFKM1k k hk).carrier,
+        minimalSurfaceLaplaceBeltrami (quarticFKM1k k hk).Phi f p.1 + lam * f.val p.1 = 0) →
+      lam = 0 ∨ lam = ((2 * k + 2 : ℕ) : ℝ) ∨ 4 * ((k : ℝ) + 1) ≤ lam))
 
-theorem conditionalAsymmetricBochnerWeingartenYauPinching_proved :
-    ConditionalAsymmetricBochnerWeingartenYauPinching :=
+theorem quarticFKMInfiniteFamilyYauAndSolomonSpectrum_proved :
+    QuarticFKMInfiniteFamilyYauAndSolomonSpectrum :=
   ⟨fun _ S =>
     ⟨minimalSurfaceRiemannianIntegral_vol_pos S,
      minimalSurfaceRiemannianIntegral_faithful S,
      trueFirstEigenvalue_nonneg S,
      trueFirstEigenvalue_le_dim S⟩,
-   fun m =>
-    let ⟨h1, h2⟩ := asymmetricRWBound_strict_domination_over_chen m
-    ⟨fun _ _ hk => h1 hk, fun _ _ _ hlam hkm hkp hne => h2 hlam hkm hkp hne⟩,
-   fun _ S Phi3 hPhi3 _ _ hkm hkp hExcl hlo hhi =>
-    conditional_intrinsic_asymmetric_yau_pinching S Phi3 hPhi3 hkm hkp hExcl hlo hhi,
-   ⟨fun _ hm => super_chen_regime_inside_intrinsic_pinching hm,
-    let ⟨hx1, hx0, _, hAq1, hgt7, hfrob⟩ := fkm14_violates_simons_and_chen_pinching
-    ⟨hx1, hx0, hfrob,
-     by rwa [hAq1] at hgt7,
-     fkm14_regime_intrinsicSpectralExcludes.2.2,
-     fun _ hx1' hx0' u => fkm14_asymmetric_principal_curvature_bounds hx1' hx0' u,
-     fun hYau f3 _ hlam hEigen hNe hOrthX =>
-       fkm14_higher_eigenvalue_improves_chen hYau f3 hlam hEigen hNe hOrthX⟩⟩⟩
+   fun k hk =>
+    ⟨quarticFKM1k_trueFirstEigenvalue k hk,
+     quarticFKM1k_first_eigenspace_eq_coord_span k hk,
+     quarticFKM1k_secondDistinctEigenvalue k hk,
+     quarticFKM1k_clifford_quadratics_eigenfunctions k hk,
+     fun f lam hne heig => quarticFKM1k_eigenvalue_spectrum_gap k hk f lam hne heig⟩⟩
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue

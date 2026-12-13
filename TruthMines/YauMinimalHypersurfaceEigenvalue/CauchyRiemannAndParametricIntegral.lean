@@ -1,4 +1,4 @@
-import TruthMines.YauMinimalHypersurfaceEigenvalue.WeingartenTrialAndPinchingTheorems
+import TruthMines.YauMinimalHypersurfaceEigenvalue.MinimalHypersurfaceCalculus
 import Mathlib.Topology.UniformSpace.HeineCantor
 import Mathlib.Topology.MetricSpace.Cauchy
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse

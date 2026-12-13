@@ -1,5 +1,5 @@
 import TruthMines.YauMinimalHypersurfaceEigenvalue.CoareaSurfaceMeasureAndFirstEigenvalue
-import TruthMines.YauMinimalHypersurfaceEigenvalue.WeingartenTrialAndPinchingTheorems
+import TruthMines.YauMinimalHypersurfaceEigenvalue.MinimalHypersurfaceCalculus
 import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
@@ -2356,5 +2356,6 @@ theorem trueFirstEigenvalue_rayleigh_ritz {m : ℕ} (S : EmbeddedMinimalSphereHy
     have hle : trueFirstEigenvalue S ≤ Dir / L2 :=
       csInf_le (bddBelow_rayleighQuotientSet S) hmem
     exact (le_div_iff₀ hL2_pos).mp hle
+
 
 end TruthMines.YauMinimalHypersurfaceEigenvalue
