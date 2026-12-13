@@ -58,8 +58,8 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 
 | Module | Role |
 | --- | --- |
-| [Core/PureKernelGraphCert.lean](Core/PureKernelGraphCert.lean) | Zero-Mathlib pure-kernel simple-graph degree/symmetry slice verifier, pairwise-coprime vertex-weight checker, and arbitrary-diameter $D \ge 1$ product-divisibility reachability evaluator |
-| [Core/DegreeDiameterCertificate.lean](Core/DegreeDiameterCertificate.lean) | Multi-slice `SimpleGraph` soundness bridge (`G.Connected`, `G.degree v ≤ Δ`, `G.edist u v ≤ D`, `G.dist u v ≤ D`) for arbitrary degree $\Delta$, diameter $D \ge 1$, and custom pairwise-coprime weight tables |
+| [Core/PureKernelGraphCert.lean](Core/PureKernelGraphCert.lean) | Zero-Mathlib pure-kernel simple-graph degree/symmetry slice verifier, pairwise-coprime vertex-weight checker, and product-divisibility reachability slice evaluator |
+| [Core/DegreeDiameterCertificate.lean](Core/DegreeDiameterCertificate.lean) | Multi-slice `SimpleGraph` soundness bridge (`G.Connected`, `G.degree v ≤ Δ`, `G.edist u v ≤ D`, `G.dist u v ≤ D`) and diameter-3 two-slice soundness theorem `degreeDiameterLowerBound_of_twoSlices` |
 | [Core/BipartiteListColoring.lean](Core/BipartiteListColoring.lean) | König edge coloring and Galvin list edge coloring for finite bipartite multigraphs |
 | [Core/ChvatalHanson.lean](Core/ChvatalHanson.lean) | Edge bound for a graph with bounded maximum degree and matching number |
 | [Core/AntipodalShattering.lean](Core/AntipodalShattering.lean) | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |

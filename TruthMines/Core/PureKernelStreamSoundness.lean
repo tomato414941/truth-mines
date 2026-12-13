@@ -30,14 +30,6 @@ namespace TruthMines.PureKernelStream
 
 /-! ### Pure `Nat` Order, Ceiling Reciprocal, and Strict List Soundness -/
 
-private theorem bool_casesOn_false_eq_and (b c : Bool) :
-    Bool.casesOn b false c = (b && c) := by
-  cases b <;> rfl
-
-private theorem bool_rec_false_eq_and (b c : Bool) :
-    @Bool.rec (fun _ => Bool) false c b = (b && c) := by
-  cases b <;> rfl
-
 private theorem nat_mod_eq (a b : ℕ) : a.mod b = a % b := rfl
 private theorem nat_div_eq (a b : ℕ) : a.div b = a / b := rfl
 
@@ -48,6 +40,7 @@ theorem natLt_eq_true {a b : ℕ} : natLt a b = true ↔ a < b := by
   · have hle : b ≤ a := Nat.ble_eq.mp h
     simp [natLt, h]; omega
 
+/-- Compatibility alias for `natLt_eq_true` preserved for `TruthMines.DegreeDiameterBounds`. -/
 theorem natLt_iff {a b : ℕ} : natLt a b = true ↔ a < b :=
   natLt_eq_true
 

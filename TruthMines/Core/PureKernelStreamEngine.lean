@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace TruthMines.PureKernelStream
 
-/-! ### Strict WHNF Forcing Combinators and Structural `List Unit` Fuels -/
+/-! ### Strict WHNF Forcing Combinators -/
 
 /-- Strict `Nat` forcing primitive: reduces `n` to a flat `nat_lit` via kernel `Nat.add` before
 passing it to `f`, while remaining definitionally equal (`rfl`) to `f n`. -/
