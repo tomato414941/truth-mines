@@ -135,3 +135,20 @@ $m_U+m_B\ge2$. The total contribution from such zeros is at most
 $(N_{M^U}(X)+N_{M^B}(X))/2$. The ratio of this upper bound to $N_L(X)$
 tends to $(q+1)/(2q)$ by the field degrees. This proves the claimed
 lower bound on the complementary count.
+
+[Constituents.lean](Constituents.lean) checks the representation-theoretic
+hypothesis of Conjecture 6.1 in the same family. Apply the congruence to
+the multiplicity of each complex irreducible constituent in place of
+the order of a zero. The degree of $2P_D-P_U-P_B$ is positive, so
+some irreducible occurs in this virtual character with coefficient at
+least four. Its multiplicity in $P_D$ is at least two.
+
+[Maximal.lean](Maximal.lean) and [NonGalois.lean](NonGalois.lean) give
+a direct proof of primitivity for $q\ge23$. In the inverse image of
+a putative proper overgroup of $D$, take a matrix $g$ outside the
+monomial subgroup. Write $a,d$ for its diagonal entries and $u$ for
+the product of its off-diagonal entries. An elementary-matrix argument
+and a double-coset calculation restrict all such products, including
+those for monomial matrices, to $0,-1,u,-1-u$. For the matrices
+$g\operatorname{diag}(x,x^{-1})g$, this product is $u(ax+d/x)^2$.
+Each value occurs at most four times, so $q-1\le16$, a contradiction.
