@@ -14,6 +14,67 @@ On the sphere $H$ is the squared cosine between $x$ and $U$, since
 $\langle x,U\rangle=1$. The normals can be linearly dependent and need
 not span the space.
 
+## Exact fourth moments and variance
+
+Write $\eta_i=Z_i/\sqrt{w_i}$. Let $Q$ be **any** symmetric array with
+zero diagonal, and consider
+
+$$
+D_Q=\sum_{i,j}w_iw_j Q_{ij}\eta_i\eta_j .
+$$
+
+This has mean zero even conditionally on $H$. For each distinct plane
+spanned by a pair of normals, let $B$ be the set of all indices in that
+plane and $m_B=\sum_{i\in B}w_i$. Define
+
+$$
+d_{ij}=\frac{v_j-\langle v_i,v_j\rangle v_i}{1-\langle v_i,v_j\rangle^2}
+\quad (i\ne j),\qquad
+F_{iB}=\sum_{j\in B\setminus\{i\}}w_j Q_{ij} d_{ij},\qquad
+\Lambda_Q=\sum_B \frac{\sum_{i\in B} w_i\|F_{iB}\|^2}{m_B}.
+$$
+
+For either sampling measure and every integer $n\ge0$,
+
+$$
+\boxed{\displaystyle \int D_Q^2 H^n =
+  \frac{2(2n+1)}{n+1}\Lambda_Q \int H^n .}
+$$
+
+In particular the variance is exactly $2\Lambda_Q$ under probability
+normalization. For $Q_{ij}=\langle v_i,v_j\rangle$ off the diagonal
+we have $D_Q=1-PH$. In an oriented plane the corresponding vector
+$F_{iB}$ points along the perpendicular to $v_i$ with scalar coefficient
+a weighted cotangent sum. Thus the formula resolves the mean square
+polarization defect into the separate contributions of all planes.
+
+See [Variance.lean](Variance.lean) for the integral laws and
+[Forces.lean](Forces.lean) for the geometric quantities. The more
+detailed pair formula in [Pairing.lean](Pairing.lean) also shows that
+the fourth moment for two off-diagonal pairs is zero unless they have
+a common index and lie in a common plane.
+
+### How the fourth moment is determined
+
+1. A weighted common rotation gives vanishing for **four independent**
+   projections. The product of two cotangent differences has zero
+   angular average at every level of the score. Two invariant oriented
+   areas cancel the numerators. A translation argument controls the
+   four singular factors before averaging.
+2. Varying one weight and differentiating the conditional second
+   moments gives the projection of each vector contraction
+   $\sum_l w_l v_l \int\eta_i\eta_j\eta_k\eta_l H^n$ on each of the
+   three normals. For an independent triple these projections vanish
+   and the contraction lies in the span of the triple.
+3. [Localization.lean](Localization.lean) turns this vector identity
+   into individual vanishing whenever **three** normals are independent.
+   Expand the fourth vector using a three-dimensional alternating
+   bracket. A cyclic sum of the resulting identities is a sum of squares,
+   with all cross terms zero by the contractions.
+4. Only two-dimensional spans remain. Partial fractions there give the
+   pair formula. Contracting twice with the array gives the sum of force
+   squares, without any generic-position assumption.
+
 ## Conditional matrix identity
 
 For either measure, $H$ has the law of $\langle u,x\rangle^2$ for every

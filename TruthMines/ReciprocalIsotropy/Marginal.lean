@@ -68,7 +68,7 @@ private lemma decode_integral {f : ℝ → ℝ} (hf : Measurable f) :
   filter_upwards [A.ae_regular] with x hx
   rw [A.decode, mul_div_cancel₀ _ (damp_pos (A.height_pos hx)).ne']
 
-private lemma height_distrib [Nonempty ι] [Nonempty κ] (B : Arrangement κ E) :
+lemma height_distrib [Nonempty ι] [Nonempty κ] (B : Arrangement κ E) :
     (stdGaussian E).map A.height = (stdGaussian E).map B.height := by
   apply ext_of_forall_integral_eq_of_IsFiniteMeasure
   intro f

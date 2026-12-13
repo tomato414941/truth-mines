@@ -63,6 +63,14 @@ private lemma bell_dist :
     congr 2
     ring
 
+lemma integrable_gaussian_iff {f : E → ℝ} : Integrable f γ ↔
+    Integrable (fun x => exp (-(1 / 2) * ‖x‖ ^ 2) * f x) := by
+  have hm : Measurable (fun x : E => ENNReal.ofReal (bell x)) := by unfold bell; fun_prop
+  rw [← integrable_smul_measure (ENNReal.ofReal_pos.mpr (bell_pos (E := E))).ne'
+    ENNReal.ofReal_ne_top, ← bell_dist, integrable_withDensity_iff_integrable_smul'
+    hm (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+  simp only [bell, ENNReal.toReal_ofReal (exp_pos _).le, smul_eq_mul]
+
 /-- Ordinary surface measure, regarded as a measure on the ambient space. -/
 def surface (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] : Measure E :=

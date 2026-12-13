@@ -70,13 +70,10 @@ def halfInv (x : ℝ) : ℝ := (√|x|)⁻¹
 lemma sq_halfInv (x : ℝ) : halfInv x ^ 2 = |x⁻¹| := by
   rw [halfInv, inv_pow, sq_sqrt (abs_nonneg x), abs_inv]
 
-private lemma integrable_halfInv_real {v : NNReal} (hv : v ≠ 0) :
-    Integrable halfInv (gaussianReal 0 v) := by
-  have hv' : (0 : ℝ) < v := by exact_mod_cast (pos_iff_ne_zero.mpr hv)
-  let b := 1 / (2 * (v : ℝ))
-  have hb : 0 < b := by unfold b; positivity
-  have hi := integrable_rpow_mul_exp_neg_mul_sq hb (s := -(1 / 2)) (by norm_num)
-  let f := fun t : ℝ => t ^ (-(1 / 2) : ℝ) * exp (-b * t ^ 2)
+lemma integrable_abs_rpow_bell {s b : ℝ} (hb : 0 < b) (hs : -1 < s) :
+    Integrable (fun t : ℝ => |t| ^ s * exp (-b * |t| ^ 2)) := by
+  have hi := integrable_rpow_mul_exp_neg_mul_sq hb hs
+  let f := fun t : ℝ => t ^ s * exp (-b * t ^ 2)
   have hi' : Integrable (fun t => f |t|) := by
     refine (hi.abs.add hi.comp_neg.abs).mono' (by
       apply Measurable.aestronglyMeasurable
@@ -86,13 +83,21 @@ private lemma integrable_halfInv_real {v : NNReal} (hv : v ≠ 0) :
     rcases le_total 0 t with hp|hn
     · rw [abs_of_nonneg hp]; exact le_add_of_nonneg_right (abs_nonneg _)
     · rw [abs_of_nonpos hn]; exact le_add_of_nonneg_left (abs_nonneg _)
+  exact hi'
+
+private lemma integrable_halfInv_real {v : NNReal} (hv : v ≠ 0) :
+    Integrable halfInv (gaussianReal 0 v) := by
+  have hv' : (0 : ℝ) < v := by exact_mod_cast (pos_iff_ne_zero.mpr hv)
+  let b := 1 / (2 * (v : ℝ))
+  have hb : 0 < b := by unfold b; positivity
+  have hi' := integrable_abs_rpow_bell hb (s := -(1/2)) (by norm_num)
   rw [gaussianReal_of_var_ne_zero _ hv,
     integrable_withDensity_iff_integrable_smul' (measurable_gaussianPDF _ _)
       (ae_of_all _ fun _ => gaussianPDF_lt_top)]
   refine (hi'.const_mul (√(2 * π * v))⁻¹).congr (ae_of_all _ fun t => ?_)
   dsimp only
   rw [toReal_gaussianPDF, smul_eq_mul]
-  simp only [gaussianPDFReal, sub_zero, f, sq_abs, halfInv, sqrt_eq_rpow,
+  simp only [gaussianPDFReal, sub_zero, sq_abs, halfInv, sqrt_eq_rpow,
     Real.rpow_neg (abs_nonneg _), b]
   rw [show -(1 / (2 * (v : ℝ))) * t ^ 2 = -t ^ 2 / (2 * v) by ring]
   ring

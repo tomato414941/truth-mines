@@ -149,6 +149,16 @@ theorem regression (i j : ι) {g : ℝ → ℝ} (hg : Measurable g)
   simp only [hd', A.score_rot hz.1, A.ratio_rot hz.1, intervalIntegral.integral_const_mul,
     angle_regression A.pos hz.2, mul_zero, Pi.zero_apply]
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nonempty ι] in
+lemma reciprocal_area {z : E × E} (hz : A.Regular z.1 ∧ Function.Injective (A.ratio z))
+    {i j : ι} (hij : i ≠ j) :
+    ⟪A.v i, z.1⟫⁻¹ * ⟪A.v j, z.1⟫⁻¹ =
+      (A.area i j z)⁻¹ * (A.ratio z i - A.ratio z j) := by
+  have h := sub_ne_zero.mpr (hz.2.ne hij)
+  rw [A.area_ratio hz.1] at h ⊢
+  have h₀ : A.area i j z ≠ 0 := left_ne_zero_of_mul (by rwa [← div_eq_mul_inv])
+  rw [div_eq_mul_inv, ← mul_assoc, inv_mul_cancel₀ h₀, one_mul, mul_inv]
+
 theorem cross_average {i j : ι} (hij : i ≠ j) {g : ℝ → ℝ} (hg : Measurable g)
     (hi : Integrable (fun z : E × E =>
       ⟪A.v i, z.1⟫⁻¹ * ⟪A.v j, z.1⟫⁻¹ * g (A.score z)) ν) :
@@ -156,10 +166,7 @@ theorem cross_average {i j : ι} (hij : i ≠ j) {g : ℝ → ℝ} (hg : Measura
   have he : (fun z : E × E => ⟪A.v i, z.1⟫⁻¹ * ⟪A.v j, z.1⟫⁻¹ * g (A.score z))
       =ᵐ[ν] fun z => (A.area i j z)⁻¹ * ((A.ratio z i - A.ratio z j) * g (A.score z)) := by
     filter_upwards [A.ae_regular_pair] with z hz
-    have h := sub_ne_zero.mpr (hz.2.ne hij)
-    rw [A.area_ratio hz.1] at h ⊢
-    have h₀ : A.area i j z ≠ 0 := left_ne_zero_of_mul (by rwa [← div_eq_mul_inv])
-    rw [← mul_assoc, div_eq_mul_inv, ← mul_assoc, inv_mul_cancel₀ h₀, one_mul, mul_inv]
+    rw [A.reciprocal_area hz hij, mul_assoc]
   rw [integral_congr_ae he]
   exact A.regression i j hg (A.measurable_area i j).inv
     (fun z θ => congrArg Inv.inv (A.area_rot i j z θ)) (hi.congr he)
