@@ -111,6 +111,8 @@ private lemma exactMaxCard9_le_maxNonOverlappingCard {q : ℕ} (_hq : 2 ≤ q) :
 
 /-! ### 2. Strict Pure-`ℕ` Concave-Quadratic & Tree Bisection Primitives -/
 
+namespace VerifierPrimitives
+
 /-- Strict CPS `ℕ`-binder forcing `x` to a single GMP `NatVal` literal in WHNF. -/
 def strictNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   Nat.casesOn (Nat.add 1 x) (k 0) k
@@ -267,6 +269,10 @@ lemma le_maxQuadNat {K A1p A1n A0p A0n lo hi : ℕ} {x : ℤ}
     have hfac_nn : 0 ≤ (x - (lo : ℤ)) * ((K : ℤ) * (x + (lo : ℤ)) + ((A1n : ℤ) - (A1p : ℤ))) :=
       mul_nonneg (by linarith) (add_nonneg (mul_nonneg hK_nn (by linarith)) hA1_nn)
     linarith
+
+end VerifierPrimitives
+
+open VerifierPrimitives
 
 /-! ### 3. Pure-`ℕ` `n = 9` Box Upper Bound and Tree Verifier -/
 

@@ -17,6 +17,7 @@ the multi-band exceptional alphabet set `ℰ_{10} = {q ≥ 2 : S_{10}(q) > B_{10
 namespace TruthMines.NonOverlappingCodes
 
 open scoped BigOperators
+open VerifierPrimitives
 
 /-- Exact maximum non-overlapping code size `S_{10}(q)` for every alphabet size `q ≥ 2`. -/
 def exactMaxCard10 (q : ℕ) : ℕ :=

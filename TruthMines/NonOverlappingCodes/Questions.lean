@@ -169,7 +169,7 @@ exists. -/
 @[open_question, search_keys "non-overlapping codes" "Blackburn's conjecture"
   "Yeow Meng Chee" "2611.28776" "Open Problem 2" "exceptional alphabet density"]
 def CheeExceptionalAlphabetDensityQuestion : Prop :=
-  ∃ c : ℝ, (1 : ℝ) / 8 ≤ c ∧ c ≤ (7 : ℝ) / 24 ∧
+  ∃ c : ℝ,
     Filter.Tendsto
       (fun n : ℕ => ((exceptionalAlphabets n).card : ℝ) / (n : ℝ) ^ 2)
       Filter.atTop (nhds c)
