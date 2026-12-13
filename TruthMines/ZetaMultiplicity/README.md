@@ -34,6 +34,15 @@ be larger. [Continuation.lean](Continuation.lean) identifies the orders
 in the proof with those of any meromorphic continuation of the
 ideal-counting series.
 
+More generally, [AllMultiplicities.lean](AllMultiplicities.lean) treats
+**every intermediate field** $M^H$ and every complex irreducible $V$
+of this group. A positive lower proportion of the zeros of $\zeta_{M^H}$
+have order at least $\dim V^H$. This is the multiplicity of $V$ in the
+permutation representation on $G/H$. In particular this proves the
+prediction of Conjecture 6.1 of the same paper in this family, even
+when $M^H$ has no nontrivial automorphisms. The proof for all $H$ is
+[outlined below](#full-multiplicity-in-every-intermediate-field).
+
 ## Fixed fields
 
 Write $B,T,D$ for the upper triangular, diagonal and monomial subgroups
@@ -703,3 +712,95 @@ give an $O_K(T\log T)$ bound for the sum of the squared cell counts.
 Cauchy–Schwarz now forces $\gg_{K,n}T\log T$ occupied cells.
 [Selection.lean](Selection.lean) keeps one parity class of cells and
 one zero per retained cell, giving the claimed spacing.
+
+## Irreducible degrees and the Gelfand model
+
+[EvenMaximum.lean](EvenMaximum.lean) gives the statement with an
+arbitrary complex irreducible of the even group as input. For $q>2$
+the maximum degree is exactly $q+1$. The Lean proof also computes
+the degree sum appearing in the distinct-zero estimate.
+
+Write $d$ for the degree, $a$ for the dimension of translation
+invariants, and $z$ for that of group invariants. Averaging the
+alternating part of the tensor square in [Indicator.lean](Indicator.lean)
+gives the Frobenius–Schur upper bound. Outside the $q^2$ solutions of
+$g^2=1$ the square map permutes the elements, by odd order.
+[SquareSum.lean](SquareSum.lean) then evaluates the indicator as
+$z+(d-a)/(q-1)$. The Frobenius relation gives integrality, and the
+translations normally generate the whole group. It follows that
+
+$$
+d+(q-1)z=q-1+a.
+$$
+
+Thus every irreducible occurs once in the Gelfand model given by the
+difference of the regular and translation coset representations divided
+by $q-1$, plus the trivial representation. In particular the degree sum
+is $q^2$. Twice the dimension of dihedral invariants equals $a$ plus
+the dimension of Borel invariants. The dihedral subgroup is
+multiplicity-free, so $a\le2$. For $q>2$ the larger index of the
+dihedral subgroup forces a constituent with $a=2$ and no Borel
+invariants. This attains $d=q+1$.
+
+## Full multiplicity in every intermediate field
+
+[AllMultiplicities.lean](AllMultiplicities.lean) proves
+`Split.constituent_density`. For every $H\le G=\mathrm{SL}_2(\mathbf F_q)$
+in even characteristic and every complex irreducible $V$, write
+$n=\dim V^H$. Then
+
+$$
+\liminf_{X\to\infty}
+\frac{N_{M^H,\ge n}(X)}{N_{M^H}(X)}>0.
+$$
+
+This recovers the Galois threshold by taking $H=1$ and gives the full
+permutation multiplicity in the non-Galois case, even when it grows
+with $q$. The proof uses no location hypothesis on the zeros.
+
+Here is the argument for $n\ge2$ and $q>2$. Put $h=|H|$ and let $j$
+count the involutions in $H$. For a class function $v$ let $a_J$ denote
+its average on $J$, and put $w=(v(1)-a_U)/(q-1)$. The two applications
+are the character of $V$ and the local Heilbronn character at a zero.
+In the latter case $a_J$ is the order for $M^J$.
+
+[TwoTori.lean](TwoTori.lean) partitions the nonidentity semisimple
+elements of $H$ using their centralizers in $H$. Each such centralizer
+$C$ of order $c$ is abelian, and its normalizer has order $c$ or $2c$.
+Its conjugates account for $(c-1)/|N_H(C)|$ of the group. Distinct
+orbits account for disjoint sets. Since $c\ge3$ and the identity is
+left over, one can list the representatives as $C,D$, counting an
+orbit twice if its normalizer equals the centralizer, and filling an
+empty position with the trivial group. Writing $d=|D|$, this gives
+
+$$
+h(1/c+1/d)=2(1+j),\qquad
+2h a_H=h(a_C+a_D)-2jqw .
+$$
+
+For the character of $V$ we have $w=1$. If $C$ lies in a split torus,
+it yields an affine subgroup $U\le K\le B$ with
+$a_C=(q-1)w/c+a_K$ in both applications. If both tori split, write $K,J$
+for their affine subgroups. The two affine multiplicities for $V$ are
+at most two and have equal parity. When their sum is at most two,
+the difference of the orders for $M^B$ and $M^G$ detects enough zeros.
+Otherwise both multiplicities are two. Then $K$ and $J$ each fix all
+of $V^U$, and their join $L$ is proper in $B$. The difference of the
+orders for $M^L$ and $M^B$ works by parity. In both cases the difference,
+when positive, forces order at least $n$ and is bounded above by that
+order. See [SplitDensity.lean](SplitDensity.lean).
+
+If $C$ does not split, [NonsplitMultiplicity.lean](NonsplitMultiplicity.lean)
+proves $c\dim V^C\le q+1$. Apply the same partition to the whole
+group and the squared absolute character. The split and nonsplit
+maximal tori have orders $q-1$ and $q+1$. The sum of the two squared
+restriction norms is $2(\dim V+\dim V^U)$. The split torus contributes
+at least $\dim V+2\dim V^U$ by $r^2\ge3r-2$ on integer multiplicities.
+Thus restriction to the nonsplit torus is multiplicity-free.
+
+When only $D$ splits, [MixedSizes.lean](MixedSizes.lean) proves $d<c$
+by counting involutions over their fixed points. Substitution then gives
+$h(n-1)\le q+(h/2)(1/c-1/d)<q$. When neither splits, the bound is
+$h(n-1)\le q+1+j-h<q$. The fixed-field estimate applies in either
+case. For $q=2$ the sum of squares of the irreducible degrees is six,
+so the result at threshold two already suffices.

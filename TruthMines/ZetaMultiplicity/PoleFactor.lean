@@ -13,7 +13,7 @@ same counting theorem with degree zero makes their total negligible.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis Idele NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis Idele NumberField
 open Filter Real Topology
 
 namespace TruthMines.ZetaMultiplicity

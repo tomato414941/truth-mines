@@ -1,5 +1,6 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the shared number-field arithmetic API.
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Rational
@@ -9,8 +10,8 @@ import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFie
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Hecke
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Artin
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 
 /-!
 # Corollary 1.2 from Theorem 1.1

@@ -3,8 +3,8 @@ module
 public import TruthMines.ZetaMultiplicity.RelativeOrders
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Galois
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticDedekind
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 
 /-!
 # Transport from an action by field automorphisms
@@ -16,7 +16,7 @@ identify the zeta orders of the top fields.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Artin NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Artin NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open Filter Set Topology
 

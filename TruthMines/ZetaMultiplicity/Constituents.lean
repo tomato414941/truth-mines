@@ -14,7 +14,7 @@ In particular one need not consult the character table of PSL₂.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity

@@ -14,7 +14,7 @@ any estimates of the gamma function in the vertical direction.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
 open Complex Finset
 
 namespace TruthMines.ZetaMultiplicity

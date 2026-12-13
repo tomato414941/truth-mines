@@ -1,11 +1,12 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the shared number-field arithmetic API.
 module
 
 public import Mathlib.FieldTheory.Galois.IsGaloisGroup
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.FinitePlace
 public import Mathlib.RingTheory.Frobenius
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Relative
+public import TruthMines.Core.NumberTheory.Arith.Relative
 
 /-! # Finite Galois extension transport
 
@@ -20,7 +21,7 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 
 open NumberField
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 
 variable (k l K L : Type) [Field k] [Field l] [Field K] [Field L]
   [Algebra k l] [Algebra K L]

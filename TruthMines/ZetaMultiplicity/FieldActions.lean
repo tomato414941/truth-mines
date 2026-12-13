@@ -16,7 +16,7 @@ the corresponding conjugacies of diagonal matrices.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Filter
 open scoped MatrixGroups Classical
 

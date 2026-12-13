@@ -3,16 +3,16 @@ module
 public import TruthMines.ZetaMultiplicity.Continuation
 public import TruthMines.ZetaMultiplicity.Probe
 import all TruthMines.ZetaMultiplicity.Series
-import all TruthMines.Core.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
-import all TruthMines.Core.NumberTheory.Transcendence.Arith.Prime.Summable
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
+import all TruthMines.Core.NumberTheory.Arith.Prime.PrimeIdeal
+import all TruthMines.Core.NumberTheory.Arith.Prime.Summable
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 import Mathlib.Tactic.Linarith
 
 /-! # Uniform bounds away from the pole by the Euler product -/
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
 open Arith.Prime.PIT.Analytic Filter
 
 namespace TruthMines.ZetaMultiplicity

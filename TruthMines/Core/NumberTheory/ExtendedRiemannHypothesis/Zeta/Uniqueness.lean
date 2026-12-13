@@ -5,7 +5,7 @@ module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
 public import Mathlib.Analysis.Meromorphic.NormalForm
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.Mero
+import TruthMines.Core.NumberTheory.Arith.Thesis.Mero
 
 @[expose] public section
 
@@ -47,7 +47,7 @@ punctured germs as this continuation everywhere, hence also the same orders. -/
 theorem meromorphic_unique (hf : MeromorphicOn f Set.univ)
     (hf' : ∀ z : ℂ, 1 < z.re → f z = dedekindZeta K z) (s : ℂ) :
     meromorphicZeta g =ᶠ[𝓝[≠] s] f := by
-  apply TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.mero_eq hg.meromorphicOn hf (x := 2)
+  apply TruthMines.Core.NumberTheory.Arith.Thesis.mero_eq hg.meromorphicOn hf (x := 2)
   refine EventuallyEq.filter_mono ?_ nhdsWithin_le_nhds
   filter_upwards [eventually_one_lt_re] with z hz
   rw [hg.meromorphicZeta_eq hz, hf' z hz]

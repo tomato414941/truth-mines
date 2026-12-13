@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the shared number-field arithmetic API.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.RelativeLemmas
+public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 
 /-! # Transport finite places along isomorphisms -/
 
@@ -11,7 +12,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 
-open TruthMines.Core.NumberTheory.Transcendence.Arith
+open TruthMines.Core.NumberTheory.Arith
 
 variable {K L : Type*} [Field K] [Field L] [NumberField K] [NumberField L]
 

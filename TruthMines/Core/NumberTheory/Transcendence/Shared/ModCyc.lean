@@ -2,7 +2,7 @@
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Galois
+public import TruthMines.Core.NumberTheory.Arith.Galois
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
 public import Mathlib.Topology.LocallyConstant.Basic

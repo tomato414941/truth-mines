@@ -1,9 +1,9 @@
 module
 
 public import TruthMines.ZetaMultiplicity.RelativeOrders
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.Decompose
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.Line
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.ScalarAction
+public import TruthMines.Core.NumberTheory.Arith.Artin.Decompose
+public import TruthMines.Core.NumberTheory.Arith.Artin.Line
+import TruthMines.Core.NumberTheory.Arith.Artin.ScalarAction
 
 /-!
 # The local Heilbronn character
@@ -17,7 +17,7 @@ construction over that field.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity.Heilbronn

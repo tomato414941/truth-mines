@@ -13,7 +13,7 @@ of the principal-series degrees, allowing for inversion in each factor.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Finset
 open scoped MatrixGroups Classical
 

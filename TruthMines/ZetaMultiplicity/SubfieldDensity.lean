@@ -17,7 +17,7 @@ character contains a constituent at least that many times.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin Filter
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin Filter
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity.Split

@@ -13,7 +13,7 @@ counted with multiplicity. We use only abelian holomorphy.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity

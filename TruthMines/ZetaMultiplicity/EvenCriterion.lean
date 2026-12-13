@@ -13,7 +13,7 @@ Equivalently some coset contains no solution of x² = 1.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity

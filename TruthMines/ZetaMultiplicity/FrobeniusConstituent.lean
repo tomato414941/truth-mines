@@ -13,7 +13,7 @@ representation as the multiplicity threshold in the zero count.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity.FrobeniusPair

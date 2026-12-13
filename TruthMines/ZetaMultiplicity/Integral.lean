@@ -12,7 +12,7 @@ integrable functions suffice to dominate it.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis Idele NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis Idele NumberField
 open Filter Set MeasureTheory Topology
 
 namespace TruthMines.ZetaMultiplicity

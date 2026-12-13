@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.Continuation
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Continuation
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Topology.Algebra.InfiniteSum.Field
@@ -17,7 +17,7 @@ function of the real part.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis Place Infinity NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis Place Infinity NumberField
 open Filter Set
 open scoped FourierTransform ComplexConjugate Topology Classical
 

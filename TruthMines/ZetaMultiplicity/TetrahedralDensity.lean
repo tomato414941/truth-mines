@@ -61,7 +61,7 @@ variable (hq : Fintype.card F % 24 = 13)
 include hq
 
 theorem repeated [TopologicalSpace PSL(2,F)] [DiscreteTopology PSL(2,F)] :
-    ∃ i : TruthMines.Core.NumberTheory.Transcendence.Artin.Irr ℂ PSL(2,F),
+    ∃ i : TruthMines.Core.NumberTheory.Artin.Irr ℂ PSL(2,F),
       Fintype.card F / 24 + 1 ≤ (cosetRep H).mult i := by
   have hh := h.card
   have ht := card_T (F := F) (by omega)

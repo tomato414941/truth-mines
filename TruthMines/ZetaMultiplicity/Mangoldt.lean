@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Below
+public import TruthMines.Core.NumberTheory.Arith.Place.Below
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Tactic.Linarith
@@ -14,7 +14,7 @@ each place above its prime. The cardinality bound suffices here.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith NumberField
+open TruthMines.Core.NumberTheory Arith NumberField
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity

@@ -2,13 +2,13 @@ module
 
 public import TruthMines.ZetaMultiplicity.RelativeOrders
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 
 /-! # Interpreting the integer order as the order of the analytic continuation -/
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open Filter Set Topology
 

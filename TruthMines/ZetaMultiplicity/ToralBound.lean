@@ -5,8 +5,8 @@ public import TruthMines.ZetaMultiplicity.Constituents
 import all TruthMines.ZetaMultiplicity.FixedAction
 import all TruthMines.ZetaMultiplicity.FixedFields
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 
 /-!
 # Congruences and bounds from toral pieces
@@ -18,7 +18,7 @@ the full torus order. The second controls loss under passage to H.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin Arith CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin Arith CFT NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped MatrixGroups Classical
 

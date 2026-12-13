@@ -9,7 +9,7 @@ import Mathlib.Tactic.FieldSimp
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT NumberField
 open Filter Real Topology
 
 namespace TruthMines.ZetaMultiplicity

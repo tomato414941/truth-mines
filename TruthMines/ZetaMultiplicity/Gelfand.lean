@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ZetaMultiplicity.CosetCharacters
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.BaseChange
+import TruthMines.Core.NumberTheory.Arith.Artin.BaseChange
 
 /-!
 # An involution criterion for multiplicity one
@@ -13,7 +13,7 @@ This makes the endomorphism algebra commutative.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin
+open TruthMines.Core.NumberTheory Artin
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity

@@ -17,7 +17,7 @@ identity by testing against an arbitrary class function.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Finset
 open scoped MatrixGroups Classical
 

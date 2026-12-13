@@ -6,17 +6,17 @@ module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Orders
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.EulerFactors
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Relative
+public import TruthMines.Core.NumberTheory.Arith.Relative
 import Mathlib.LinearAlgebra.FreeModule.IdealQuotient
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ArtinScalars
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Galois
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Local.FiniteLevel
+import TruthMines.Core.NumberTheory.Arith.Local.FiniteLevel
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 
 /-! # Transport for Artin L-functions
 
 Identify Euler factors of an external finite-Galois representation
-with those in `TruthMines.Core.NumberTheory.Transcendence.Artin`. We pass to an algebraic model
+with those in `TruthMines.Core.NumberTheory.Artin`. We pass to an algebraic model
 (`ArtinScalars`) and transport the Galois extension to subfields of ℂ
 (`LFunction.Galois`). We match *all* finite primes and choices of
 arithmetic Frobenius by choosing appropriate absolute Frobenius lifts
@@ -30,7 +30,7 @@ for Artin representations over ℚ.
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 
 open NumberField
-open TruthMines.Core.NumberTheory.Transcendence TruthMines.Core.NumberTheory.Transcendence.Artin TruthMines.Core.NumberTheory.Transcendence.Arith Local
+open TruthMines.Core.NumberTheory.Transcendence TruthMines.Core.NumberTheory.Artin TruthMines.Core.NumberTheory.Arith Local
 
 open scoped Classical
 

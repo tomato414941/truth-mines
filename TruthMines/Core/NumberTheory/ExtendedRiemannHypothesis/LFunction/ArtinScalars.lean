@@ -1,8 +1,9 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the shared number-field arithmetic API.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.Rank
+public import TruthMines.Core.NumberTheory.Arith.Artin.Rank
 import Mathlib.LinearAlgebra.Charpoly.BaseChange
 import Mathlib.RingTheory.Flat.Basic
 
@@ -17,7 +18,7 @@ public section
 
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 
-open TruthMines.Core.NumberTheory.Transcendence TruthMines.Core.NumberTheory.Transcendence.Artin
+open TruthMines.Core.NumberTheory.Transcendence TruthMines.Core.NumberTheory.Artin
 open Polynomial
 
 variable {k K G : Type} [Field k] [Field K] [Algebra k K]

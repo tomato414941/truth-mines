@@ -15,7 +15,7 @@ automorphism group of the number field.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Finset Filter
 open scoped MatrixGroups Classical
 

@@ -7,7 +7,7 @@ public import TruthMines.ZetaMultiplicity.Entire
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis NumberField
 open Filter Set Topology
 
 namespace TruthMines.ZetaMultiplicity

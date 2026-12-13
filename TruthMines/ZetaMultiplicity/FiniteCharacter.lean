@@ -3,8 +3,8 @@ module
 public import TruthMines.ZetaMultiplicity.Fourier
 import all TruthMines.ZetaMultiplicity.FixedAction
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 
 /-!
 # The local character on a finite group of automorphisms
@@ -16,7 +16,7 @@ every subgroup.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped Classical
 

@@ -3,8 +3,8 @@ module
 public import TruthMines.ZetaMultiplicity.Mangoldt
 public import TruthMines.ZetaMultiplicity.EulerBound
 public import Mathlib.NumberTheory.LSeries.Deriv
-import all TruthMines.Core.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
+import all TruthMines.Core.NumberTheory.Arith.Prime.PrimeIdeal
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -17,7 +17,7 @@ logarithmic derivative at the real part of the argument.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT
 open Arith.Prime.PIT.Analytic Filter Complex LSeries
 
 namespace TruthMines.ZetaMultiplicity

@@ -2,14 +2,14 @@ module
 
 public import TruthMines.ZetaMultiplicity.MainTerm
 import TruthMines.ZetaMultiplicity.Reflection
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import all TruthMines.Core.NumberTheory.Transcendence.Arith.Prime.PrimeIdeal
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import all TruthMines.Core.NumberTheory.Arith.Prime.PrimeIdeal
 
 /-! # The leading term in the Riemann–von Mangoldt formula for a number field -/
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis NumberField
 open Filter Real Topology
 
 namespace TruthMines.ZetaMultiplicity

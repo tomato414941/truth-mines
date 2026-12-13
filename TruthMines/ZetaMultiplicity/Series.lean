@@ -2,15 +2,15 @@ module
 
 public import TruthMines.ZetaMultiplicity.Archimedean
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticDedekind
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 import Mathlib.Tactic.Linarith
 
 /-! # The completed zeta function to the right of the pole -/
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Artin NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Artin NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open Filter Real Topology
 

@@ -1,9 +1,10 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the shared number-field arithmetic API.
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.EulerFactors
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.Mero
+import TruthMines.Core.NumberTheory.Arith.Thesis.Mero
 
 /-!
 # Euler denominators and L-functions in Corollary 1.2 are uniquely specified
@@ -38,7 +39,7 @@ open scoped Topology
 
 theorem IsLFunction.unique {S : Finset (FinitePrime K)} {L L' : ℂ → ℂ}
     (h : IsLFunction D S L) (h' : IsLFunction D S L') : L = L' := by
-  apply TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.meroNF_ext (x := 2) h.nf h'.nf
+  apply TruthMines.Core.NumberTheory.Arith.Thesis.meroNF_ext (x := 2) h.nf h'.nf
   have hr : ∀ᶠ s : ℂ in 𝓝[≠] 2, 1 < s.re :=
     eventually_nhdsWithin_of_eventually_nhds
       (Complex.continuous_re.continuousAt.eventually (lt_mem_nhds (by norm_num)))

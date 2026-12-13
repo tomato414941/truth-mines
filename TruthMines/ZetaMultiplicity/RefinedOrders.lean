@@ -4,8 +4,8 @@ public import TruthMines.ZetaMultiplicity.TorusParity
 public import TruthMines.ZetaMultiplicity.Affine
 import all TruthMines.ZetaMultiplicity.FixedAction
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 
 /-!
 # The exceptional quadratic factor
@@ -19,7 +19,7 @@ by 2t.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped MatrixGroups Classical
 

@@ -3,11 +3,11 @@
 -- Modified for Truth Mines. Include the definitions from LFunction.Nonvanishing.
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.Complex
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.L
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.CFT.Spec
-import TruthMines.Core.NumberTheory.Transcendence.Arith.CFT.Field
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticLead
+public import TruthMines.Core.NumberTheory.Arith.Artin.Complex
+public import TruthMines.Core.NumberTheory.Arith.Thesis.L
+public import TruthMines.Core.NumberTheory.Arith.CFT.Spec
+import TruthMines.Core.NumberTheory.Arith.CFT.Field
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticLead
 
 /-! ## Internal nonvanishing statements for the two kinds of L-functions -/
 

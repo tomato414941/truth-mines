@@ -7,7 +7,7 @@ import Mathlib.Tactic.Linarith
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Thesis NumberField
 open Filter Set Real Topology
 
 namespace TruthMines.ZetaMultiplicity

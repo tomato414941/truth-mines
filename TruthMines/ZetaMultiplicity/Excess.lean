@@ -4,15 +4,15 @@ public import TruthMines.ZetaMultiplicity.HeightCount
 public import TruthMines.ZetaMultiplicity.FixedFields
 import TruthMines.ZetaMultiplicity.Transport
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 import Mathlib.Tactic.Linarith
 
 /-! # A pointwise and a summed lower bound for large multiplicities -/
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith CFT Artin NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith CFT Artin NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped MatrixGroups Classical
 

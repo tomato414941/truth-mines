@@ -6,13 +6,13 @@ module
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Orders
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.EulerFactors
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
-import TruthMines.Core.NumberTheory.Transcendence.Arith.CFT.HeckeNorm
+import TruthMines.Core.NumberTheory.Arith.CFT.HeckeNorm
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.FinitePlace
 
 /-!
 # Transporting the Hecke critical-line assertion
 
-We compare the place-indexed idèles of `Transcendence.Arith` with
+We compare the place-indexed idèles of `Arith` with
 the units of Mathlib's adèle ring. Pullback along the comparison map
 preserves the Euler factors of finite-order Hecke characters.
 Invariance of those factors under field isomorphisms lets us

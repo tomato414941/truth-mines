@@ -15,7 +15,7 @@ with the whole representation forces the action to be trivial.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity.Split

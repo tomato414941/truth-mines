@@ -5,8 +5,8 @@ public import TruthMines.ZetaMultiplicity.FixedAction
 import all TruthMines.ZetaMultiplicity.FixedAction
 public import TruthMines.ZetaMultiplicity.Orders
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 
 /-!
 # Aramata–Brauer for the orders of Dedekind zeta functions
@@ -19,7 +19,7 @@ bound coming from its cyclic restrictions.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped Classical
 

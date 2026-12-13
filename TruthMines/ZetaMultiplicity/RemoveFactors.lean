@@ -2,7 +2,7 @@ module
 
 public import TruthMines.ZetaMultiplicity.RelativeOrders
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Orders
-import all TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.Continuation
+import all TruthMines.Core.NumberTheory.Arith.Thesis.Continuation
 
 /-!
 # Omitting finite Euler factors
@@ -14,7 +14,7 @@ by Brauer induction from the Hecke Euler denominators.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity

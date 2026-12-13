@@ -1,8 +1,8 @@
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticLead
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.GaloisAPI
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.CFT.Field
+public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticLead
+public import TruthMines.Core.NumberTheory.Arith.Artin.GaloisAPI
+public import TruthMines.Core.NumberTheory.Arith.CFT.Field
 
 /-!
 # Zeta orders of intermediate fields
@@ -14,7 +14,7 @@ order of a single Hecke L-function.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity

@@ -12,7 +12,7 @@ order is just the zeta order times the dimension of invariants.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity.Heilbronn

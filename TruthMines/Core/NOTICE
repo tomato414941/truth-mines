@@ -61,8 +61,9 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theo
 
 ## Zeta functions and their arithmetic foundations (Apache-2.0)
 
-The additional files under `NumberTheory/ExtendedRiemannHypothesis/` and
-`NumberTheory/Transcendence/` carrying the openai/math header are adapted from
+The additional files under `NumberTheory/Arith/`,
+`NumberTheory/ExtendedRiemannHypothesis/` and `NumberTheory/Transcendence/`
+carrying the openai/math header are adapted from
 [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean)
 under the [Apache License 2.0](LICENSE-APACHE). The revision and license
 are identified in each adapted source file.
@@ -70,8 +71,9 @@ are identified in each adapted source file.
 These files include the arithmetic of local and global fields, Tate's
 thesis, the prime ideal theorem, class field theory, Artin formalism
 and the comparison between the Dedekind zeta function and finite-order
-L-functions. Module paths
-and namespaces follow the subject tree in Truth Mines. Adaptations for
+L-functions. The arithmetic modules share the place and height library
+described above. Module paths and namespaces follow the subject tree in
+Truth Mines. Adaptations for
 Lean and Mathlib 4.35.0 include targeted imports, changes to valuation
 and topology proofs, and grouping interface definitions with their
 proofs. In particular the definitions concerning odd characters, upper

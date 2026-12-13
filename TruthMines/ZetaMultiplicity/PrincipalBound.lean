@@ -14,7 +14,7 @@ a bound that is compatible with taking products of groups.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence
 open Finset
 open scoped MatrixGroups Classical
 

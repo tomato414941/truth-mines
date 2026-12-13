@@ -14,7 +14,7 @@ the ordinate and weighting each zero by its order. It is unconditional.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin Filter
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Artin Filter
 open scoped MatrixGroups Classical
 
 namespace TruthMines.ZetaMultiplicity

@@ -5,8 +5,8 @@ public import TruthMines.ZetaMultiplicity.RemoveFactors
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Artin
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.Uniqueness
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticContinuation
+import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticContinuation
 
 /-!
 # A criterion for regularity of complex Artin L-functions
@@ -19,7 +19,7 @@ finite set of Euler factors omitted.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
+open TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.Transcendence Arith Artin CFT NumberField
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 open scoped Classical
 

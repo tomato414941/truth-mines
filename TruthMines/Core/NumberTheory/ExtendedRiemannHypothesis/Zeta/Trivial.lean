@@ -1,20 +1,21 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Adapted from openai/math (commit 0a7d702b) for TruthMines.Core.
+-- Modified for Truth Mines to use the shared number-field arithmetic API.
 module
 
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Uniqueness
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.L
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.AnalyticDedekind
-import TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.Mero
+public import TruthMines.Core.NumberTheory.Arith.Thesis.L
+import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
+import TruthMines.Core.NumberTheory.Arith.Thesis.Mero
 
 /-!
 # Trivial Hecke character
 
 We specialize Hecke L-function theory to Dedekind zeta via equality of
 Euler factors. We use the Hecke theory interface
-`TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.LTheory` (discharged in `Continuation`).
+`TruthMines.Core.NumberTheory.Arith.Thesis.LTheory` (discharged in `Continuation`).
 
-For conventions see `TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.L`: meromorphic continuation in
+For conventions see `TruthMines.Core.NumberTheory.Arith.Thesis.L`: meromorphic continuation in
 `MeromorphicNFOn` normal form; in particular both sides of
 `IsContinuation.meromorphicZeta_eq_L` use value zero at the pole.
 -/
@@ -22,13 +23,13 @@ For conventions see `TruthMines.Core.NumberTheory.Transcendence.Arith.Thesis.L`:
 public section
 
 open NumberField
-open TruthMines.Core.NumberTheory.Transcendence.Arith TruthMines.Core.NumberTheory.Transcendence.Arith.CFT
+open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Arith.CFT
 
 namespace TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
 
 variable [Thesis.LTheory.{0}] (K : Type) [Field K] [NumberField K]
 
-open TruthMines.Core.NumberTheory.Transcendence.Artin in
+open TruthMines.Core.NumberTheory.Artin in
 /-- Right of the pole, the trivial Hecke L-function equals the ideal-counting series. -/
 theorem trivialL_eq_dedekindZeta {s : ℂ} (hs : 1 < s.re) :
     (1 : Hecke K).L ∅ s = dedekindZeta K s := by

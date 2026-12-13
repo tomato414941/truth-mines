@@ -2,8 +2,8 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import TruthMines.ZetaMultiplicity.Cosets
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.Decompose
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Artin.Open
+public import TruthMines.Core.NumberTheory.Arith.Artin.Decompose
+public import TruthMines.Core.NumberTheory.Arith.Artin.Open
 
 /-!
 # Multiplicities in permutation representations
@@ -14,7 +14,7 @@ to realize the multiplicity as a dimension of invariants.
 
 @[expose] public noncomputable section
 
-open TruthMines.Core.NumberTheory.Transcendence Artin
+open TruthMines.Core.NumberTheory Artin
 open scoped Classical
 
 namespace TruthMines.ZetaMultiplicity
