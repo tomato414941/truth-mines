@@ -28,16 +28,17 @@ def Degrees (G : SimpleGraph ι) (X S : Finset ι) (p : ℝ) : Prop :=
 theorem Degrees.mono (h : Degrees G X S p) {T : Finset ι} (ht : T ⊆ X) :
     Degrees G T S p := fun i hi ↦ h i (ht hi)
 
-/-- A bound for sets with a positive fraction of their degrees in a prescribed range. -/
+/-- A fixed saving `L` in the common additive constant when a positive fraction
+of the vertices fall in a given degree range. -/
 def Band (Γ : Set (ℝ × ℝ)) (p q U V : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ C : ℝ in atTop, ∀ {n : ℕ} (G : SimpleGraph (Fin n)), Fits Γ G C →
+  ∀ ε : ℝ, 0 < ε → ∀ L : ℝ, ∀ᶠ C : ℝ in atTop, ∀ {n : ℕ} (G : SimpleGraph (Fin n)), Fits Γ G C →
     ∀ (X S : Finset (Fin n)) (k m : ℕ), Avoid G S k → Avoid Gᶜ S m → X ⊆ S →
       ε * S.card ≤ X.card → Degrees G X S p → Degrees Gᶜ X S q →
-        (S.card : ℝ) ≤ exp (U * k + V * m + C)
+        (S.card : ℝ) ≤ exp (U * k + V * m + (C - L))
 
 theorem Band.swap (hb : Band Γ p q U V) : Band Γ q p V U := by
-  intro ε he
-  filter_upwards [hb ε he] with C hC
+  intro ε he L
+  filter_upwards [hb ε he L] with C hC
   intro n G hf X S k m hk hm hs hx hp hq
   rw [add_comm (V * k)]
   exact hC Gᶜ hf.swap X S m k hm (by simpa using hk) hs hx hq (by simpa using hp)
@@ -68,14 +69,14 @@ private theorem split_degrees {ε : ℝ} (hs : X ⊆ S) (hx : ε * S.card ≤ X.
 /-- Divide at an intermediate red degree. The strict overlap absorbs the diagonal. -/
 theorem Band.join (ha : Band Γ r q U V) (hb : Band Γ p t U V)
     (hu : 0 ≤ U) (hv : 0 ≤ V) (hrt : r + t < 1) : Band Γ p q U V := by
-  intro ε he
+  intro ε he L
   have he' : 0 < ε / 2 := by positivity
-  filter_upwards [ha _ he', hb _ he', eventually_ge_atTop (1 / (1 - r - t))] with C h₁ h₂ hC
+  filter_upwards [ha _ he' L, hb _ he' L, eventually_ge_atTop (1 / (1 - r - t) + L)] with C h₁ h₂ hC
   intro n G hf X S k m hk hm hs hx hp hq
   rcases le_total (S.card : ℝ) (1 / (1 - r - t)) with h | h
-  · refine (h.trans hC).trans ?_
+  · refine (h.trans (le_sub_iff_add_le.mpr hC)).trans ?_
     have hn : 0 ≤ U * k + V * m := by positivity
-    linarith only [hn, add_one_le_exp (U * k + V * m + C)]
+    linarith only [hn, add_one_le_exp (U * k + V * m + (C - L))]
   have hn := (div_le_iff₀ (by linarith : 0 < 1 - r - t)).mp h
   rw [mul_comm] at hn
   rcases split_degrees (G := G) hs hx hn with ⟨T, ht, hc, hr⟩ | ⟨T, ht, hc, ht'⟩
@@ -99,41 +100,40 @@ private theorem force_degree {C : ℝ} (hU : 0 ≤ U) (hV : 0 ≤ V)
   linarith only [hm, hl, mul_le_mul_of_nonneg_right hN.le (exp_pos (-V)).le, degree_pair G hi]
 
 /-- Outside the middle range one neighbourhood step suffices. -/
-theorem Band.plane (h : Band Γ p q U V) (hu : 0 ≤ U) (hv : 0 ≤ V)
+theorem Band.improves (h : Band Γ p q U V) (hu : 0 ≤ U) (hv : 0 ≤ V)
     (hr : exp (-U) < 1 - q) (ht : exp (-V) < 1 - p) :
-    ∀ᶠ C : ℝ in atTop, ∀ {n : ℕ} (G : SimpleGraph (Fin n)), Fits Γ G C → Plane G C U V := by
-  filter_upwards [h 1 one_pos, eventually_ge_atTop (1 / (1 - p - exp (-V))),
-    eventually_ge_atTop (1 / (1 - q - exp (-U)))] with C hC hp hq
+    Improves Γ U V := by
+  filter_upwards with L
+  filter_upwards [h 1 one_pos L, eventually_ge_atTop (1 / (1 - p - exp (-V)) + L),
+    eventually_ge_atTop (1 / (1 - q - exp (-U)) + L)] with C hC hp hq
   intro n G hf S k m hk hm
   generalize he : k + m = N
   induction N using Nat.strong_induction_on generalizing k m S with
   | h N ih =>
     by_contra! hn
     have ha : Degrees G S S p := by
-      refine force_degree hu hv ht hp hn ?_
+      refine force_degree hu hv ht (le_sub_iff_add_le.mpr hp) hn ?_
       intro i hi
       cases m with
       | zero => exact (Nat.not_lt_zero _ hm.pos).elim
       | succ m =>
-        rw [show U * k + V * ↑(m + 1) + C - V = U * k + V * m + C by push_cast; ring]
+        rw [show U * k + V * ↑(m + 1) + (C - L) - V = U * k + V * m + (C - L) by push_cast; ring]
         exact ih (k + m) (by omega) _ _ _ (hk.mono nb_sub) (hm.step hi) rfl
     have hb : Degrees Gᶜ S S q := by
       rw [add_comm (U * k)] at hn
-      refine force_degree hv hu hr hq hn ?_
+      refine force_degree hv hu hr (le_sub_iff_add_le.mpr hq) hn ?_
       intro i hi
       cases k with
       | zero => exact (Nat.not_lt_zero _ hk.pos).elim
       | succ k =>
-        rw [compl_compl, show V * m + U * ↑(k + 1) + C - U = U * k + V * m + C by push_cast; ring]
+        rw [compl_compl, show V * m + U * ↑(k + 1) + (C - L) - U = U * k + V * m + (C - L) by push_cast; ring]
         exact ih (k + m) (by omega) _ _ _ (hk.step hi) (hm.mono nb_sub) rfl
     exact (hC G hf S S k m hk hm Subset.rfl (by simp) ha hb).not_gt hn
 
-/-- A closed external family supplies the terminal bounds for the two sets of columns. -/
-theorem Band.finish (h : Band Γ p p U U) (hc : ClosedFamily Γ) (hu : 0 ≤ U)
-    (ht : exp (-U) < 1 - p) {B : ℝ} (hB : 0 < B) (hr : U + U < log B) :
-    EventualUpper B := by
-  obtain ⟨C, hC, hfit, hh⟩ := ((eventually_ge_atTop (0 : ℝ)).and
-    (hc.uniform.and (h.plane hu hu ht ht))).exists
+/-- A diagonal line of a closed family yields the desired bound after rounding. -/
+theorem finish (h : ClosedFamily Γ) (hs : Supported Γ U U) (hu : 0 ≤ U)
+    {B : ℝ} (hB : 0 < B) (hr : U + U < log B) : EventualUpper B := by
+  obtain ⟨C, hC, hfit⟩ := ((eventually_ge_atTop (0 : ℝ)).and h.uniform).exists
   have hgap := sub_pos.mpr hr
   obtain ⟨K, hK⟩ := exists_nat_gt ((C + log 2) / (log B - (U + U)))
   refine ⟨K, ?_⟩
@@ -141,7 +141,7 @@ theorem Band.finish (h : Band Γ p p U U) (hc : ClosedFamily Γ) (hu : 0 ≤ U)
   by_contra! he
   have h₁ : Avoid G univ k := fun S _ ↦ (he S).1
   have h₂ : Avoid Gᶜ univ k := fun S _ ↦ (he S).2
-  have ht' : (n : ℝ) ≤ exp (U * k + U * k + C) := by simpa using hh G (hfit G) _ _ _ h₁ h₂
+  have ht' : (n : ℝ) ≤ exp (U * k + U * k + C) := by simpa using hs C G (hfit G) _ _ _ h₁ h₂
   have hu' : 1 ≤ exp (U * k + U * k + C) := Real.one_le_exp_iff.mpr (by positivity)
   have hk' : (C + log 2) / (log B - (U + U)) < (k : ℝ) := hK.trans_le (by exact_mod_cast hk)
   have hpow : 2 * exp (U * k + U * k + C) ≤ B ^ k := by

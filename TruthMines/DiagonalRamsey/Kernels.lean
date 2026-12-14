@@ -7,8 +7,8 @@ public import TruthMines.DiagonalRamsey.Powers
 # Gram kernels for two simultaneous sets of columns
 
 The red and blue common-neighbour matrices are Gram matrices. Their
-entrywise products have nonnegative quadratic forms. We use both mixed
-cubic products after bringing each layer to a common row scale.
+entrywise products have nonnegative quadratic forms. We use mixed products
+up to degree four after bringing each layer to a common row scale.
 -/
 
 @[expose] public section
@@ -58,9 +58,10 @@ theorem Kernel.scale {K : ι → ι → ℝ} (h : Kernel S K) {c : ℝ} (hc : 0 
   simp only [sum_mul]
   exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
 
-/-- All five monomials have nonnegative mean for a pair of Gram kernels. -/
+/-- All seven monomials have nonnegative mean for a pair of Gram kernels. -/
 def poly (x y : ℝ) : ℝ :=
-  0.58962 * (x + y) + 0.7462 * (x * y) + 0.13052 * (x ^ 2 * y + y ^ 2 * x)
+  0.570855 * (x + y) + 0.71058 * (x * y) + 0.14385 * (x ^ 2 * y + y ^ 2 * x) +
+    0.0044 * (x ^ 3 * y + y ^ 3 * x)
 
 theorem poly_swap (x y : ℝ) : poly x y = poly y x := by unfold poly; ring
 
@@ -69,9 +70,12 @@ theorem poly_mean {R B : ι → ι → ℝ} (hR : Kernel S R) (hB : Kernel S B) 
   have h₀ := add_nonneg (hR.positive μ) (hB.positive μ)
   have h₁ := hR.schur hB.positive μ
   have h₂ := add_nonneg (hR.schur (hR.schur hB.positive) μ) (hB.schur (hB.schur hR.positive) μ)
-  refine (add_nonneg (add_nonneg (mul_nonneg (show (0 : ℝ) ≤ 0.58962 by norm_num) h₀)
-    (mul_nonneg (show (0 : ℝ) ≤ 0.7462 by norm_num) h₁))
-    (mul_nonneg (show (0 : ℝ) ≤ 0.13052 by norm_num) h₂)).trans_eq ?_
+  have h₃ := add_nonneg (hR.schur (hR.schur (hR.schur hB.positive)) μ)
+    (hB.schur (hB.schur (hB.schur hR.positive)) μ)
+  refine (add_nonneg (add_nonneg (add_nonneg (mul_nonneg (show (0 : ℝ) ≤ 0.570855 by norm_num) h₀)
+    (mul_nonneg (show (0 : ℝ) ≤ 0.71058 by norm_num) h₁))
+    (mul_nonneg (show (0 : ℝ) ≤ 0.14385 by norm_num) h₂))
+    (mul_nonneg (show (0 : ℝ) ≤ 0.0044 by norm_num) h₃)).trans_eq ?_
   simp only [mul_sum, ← sum_add_distrib]
   exact sum_congr rfl fun v _ ↦ sum_congr rfl fun i _ ↦ by unfold poly; ring
 

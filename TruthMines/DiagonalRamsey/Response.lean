@@ -6,7 +6,7 @@ public import TruthMines.DiagonalRamsey.Enclosure
 # The finite-power response of a row
 
 The compact comparison is uniform for large powers. Outside the box one
-of the four perturbations dominates a cubic in the larger coordinate.
+of the four perturbations dominates a quartic in the larger coordinate.
 -/
 
 @[expose] public section
@@ -57,7 +57,7 @@ theorem response_sq {H : ℕ} (h : 2 ≤ (H : ℝ)) {x : ℝ} (hx : 0 ≤ x) :
       simp only [response, max_eq_left (show 0 ≤ 1 + x / H by positivity)]
 
 private lemma response_compact {H : ℕ} (h : 1e36 ≤ (H : ℝ))
-    {x : ℝ} (hx : |x| ≤ 65) : 0.999999 * exp x ≤ response H x := by
+    {x : ℝ} (hx : |x| ≤ 129) : 0.999999 * exp x ≤ response H x := by
   have hp : (0 : ℝ) < H := by linarith
   obtain ⟨hl, hr⟩ := abs_le.mp hx
   have hx' : 0 < (H : ℝ) + x := by linarith
@@ -80,18 +80,18 @@ private lemma response_compact {H : ℕ} (h : 1e36 ≤ (H : ℝ))
       exact pow_le_pow_left₀ (exp_pos _).le (hb.trans (le_max_left ..)) _
 
 private lemma response_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
-    {m : ℝ} (hm : 64 ≤ m) : 100000 * m ^ 3 ≤ response H (0.39 * m) := by
+    {m : ℝ} (hm : 128 ≤ m) : 1000000 * m ^ 4 ≤ response H (0.37 * m) := by
   have hp : (0 : ℝ) < H := by linarith
-  have hq : 0 < (H : ℝ) + 24.96 := by positivity
-  let t := (0.39 * m - 24.96) / (H + 24.96)
+  have hq : 0 < (H : ℝ) + 47.36 := by positivity
+  let t := (0.37 * m - 47.36) / (H + 47.36)
   have ht : 0 ≤ t := div_nonneg (by linarith) hq.le
-  have hr : m / 64 ≤ (1 + t) ^ ((H : ℝ) / 3) := by
+  have hr : m / 128 ≤ (1 + t) ^ ((H : ℝ) / 4) := by
     refine le_trans ?_ (one_add_mul_self_le_rpow_one_add (by linarith) (by linarith))
     unfold t
     rw [← mul_div_assoc, ← sub_le_iff_le_add', le_div_iff₀ hq]
     nlinarith
-  have hc : 100000 * (64 : ℝ) ^ 3 ≤ response H 24.96 := by
-    have hc := Cert.plus_sound (n := 30000000000) (d := 1) (x := 2496000000000)
+  have hc : 1000000 * (128 : ℝ) ^ 4 ≤ response H 47.36 := by
+    have hc := Cert.plus_sound (n := 1000000000000000) (d := 1) (x := 4736000000000)
       (by decide +kernel) (by decide)
     norm_num [Cert.val, Cert.scale] at hc
     refine le_trans ?_ (response_compact h (by norm_num))
@@ -99,11 +99,11 @@ private lemma response_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
     linarith
   have hm' : 0 ≤ m := by linarith
   calc
-    _ = (100000 * (64 : ℝ) ^ 3) * (m / 64) ^ 3 := by ring
-    _ ≤ response H 24.96 * ((1 + t) ^ ((H : ℝ) / 3)) ^ 3 :=
+    _ = (1000000 * (128 : ℝ) ^ 4) * (m / 128) ^ 4 := by ring
+    _ ≤ response H 47.36 * ((1 + t) ^ ((H : ℝ) / 4)) ^ 4 :=
       mul_le_mul hc (pow_le_pow_left₀ (by positivity) hr _) (by positivity) (response_nn ..)
     _ = _ := by
-      rw [← Real.rpow_mul_natCast (by positivity), show (H : ℝ) / 3 * ↑(3 : ℕ) = H by
+      rw [← Real.rpow_mul_natCast (by positivity), show (H : ℝ) / 4 * ↑(4 : ℕ) = H by
         push_cast; ring, Real.rpow_natCast]
       unfold response
       rw [max_eq_left (by positivity), max_eq_left (by positivity), ← mul_pow]
@@ -112,19 +112,21 @@ private lemma response_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
       field_simp
       ring
 
-private lemma poly_tail {x y m : ℝ} (hm : 64 ≤ m) (hx : |x| ≤ m) (hy : |y| ≤ m) :
-    0.9005 + poly x y ≤ m ^ 3 := by
+private lemma poly_tail {x y m : ℝ} (hm : 128 ≤ m) (hx : |x| ≤ m) (hy : |y| ≤ m) :
+    0.89065 + poly x y ≤ m ^ 4 := by
   have hc : 0 ≤ m := by linarith
   have hav {a b k : ℝ} (ha : |a| ≤ k) (hb : |b| ≤ m) : a * b ≤ k * m := by
     refine le_trans (le_abs_self _) ?_
     rw [abs_mul]
     exact mul_le_mul ha hb (abs_nonneg _) ((abs_nonneg a).trans ha)
   have hs {z : ℝ} (hz : |z| ≤ m) : |z ^ 2| ≤ m ^ 2 := by rw [abs_pow]; gcongr
+  have ht {z : ℝ} (hz : |z| ≤ m) : |z ^ 3| ≤ m ^ 3 := by rw [abs_pow]; gcongr
   have h₁ := hav (hs hx) hy
   have h₂ := hav (hs hy) hx
   unfold poly
-  linarith only [h₁, h₂, hav hx hy, (abs_le.mp hx).2, (abs_le.mp hy).2, hm,
-    mul_le_mul_of_nonneg_right hm hc, mul_le_mul_of_nonneg_right hm (sq_nonneg m)]
+  linarith only [h₁, h₂, hav (ht hx) hy, hav (ht hy) hx, hav hx hy, (abs_le.mp hx).2, (abs_le.mp hy).2, hm,
+    mul_le_mul_of_nonneg_right hm hc, mul_le_mul_of_nonneg_right hm (sq_nonneg m),
+    mul_le_mul_of_nonneg_right hm (pow_nonneg hc 3)]
 
 /-- Product of the responses from the two sets of columns. -/
 def both (H : ℕ) (x y : ℝ) := response H x * response H y
@@ -133,8 +135,8 @@ theorem both_nn (H : ℕ) (x y : ℝ) : 0 ≤ both H x y :=
   mul_nonneg (response_nn ..) (response_nn ..)
 
 private lemma both_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
-    {x y m : ℝ} (hm : 64 ≤ m) (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hm' : 0.39 * m ≤ max x y) : 100000 * m ^ 3 ≤ both H x y := by
+    {x y m : ℝ} (hm : 128 ≤ m) (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (hm' : 0.37 * m ≤ max x y) : 1000000 * m ^ 4 ≤ both H x y := by
   refine (response_large h hm).trans ?_
   rcases le_max_iff.mp hm' with hl | hr
   · have hs : 1 ≤ response H y := by simpa using response_mono H hy
@@ -144,28 +146,28 @@ private lemma both_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
 
 private lemma response_tail {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x y t u : ℝ}
     (hx : |t - x| ≤ 1e-9 * |x|) (hy : |u - y| ≤ 1e-9 * |y|)
-    (hm : 64 ≤ max |x| |y|) :
-    0.9005 + poly x y ≤ combine (both H) t u := by
+    (hm : 128 ≤ max |x| |y|) :
+    0.89065 + poly x y ≤ combine (both H) t u := by
   let m := max |x| |y|
   refine (poly_tail hm (le_max_left ..) (le_max_right ..)).trans ?_
-  have step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (ha' : 0.39 * |x| ≤ a)
-      (hb' : 0.39 * |y| ≤ b) : 100000 * m ^ 3 ≤ both H a b := by
+  have step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (ha' : 0.37 * |x| ≤ a)
+      (hb' : 0.37 * |y| ≤ b) : 1000000 * m ^ 4 ≤ both H a b := by
     apply both_large h hm ha hb
-    rw [mul_max_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 0.39)]
+    rw [mul_max_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 0.37)]
     exact max_le_max ha' hb'
-  have ht : 0.39 * |x| ≤ 0.4 * |t| := by
+  have ht : 0.37 * |x| ≤ 0.38 * |t| := by
     linarith only [abs_abs_sub_abs_le_abs_sub t x, neg_le_abs (|t| - |x|), hx, abs_nonneg x]
-  have hu : 0.39 * |y| ≤ 0.4 * |u| := by
+  have hu : 0.37 * |y| ≤ 0.38 * |u| := by
     linarith only [abs_abs_sub_abs_le_abs_sub u y, neg_le_abs (|u| - |y|), hy, abs_nonneg y]
   unfold combine
-  have h₀ := both_nn H t (0.4 * u)
+  have h₀ := both_nn H t (0.38 * u)
   have h₁ := both_nn H t (-0.75 * u)
   have h₂ := both_nn H (-0.75 * t) u
   have h₃ := both_nn H (-0.75 * t) (-0.75 * u)
   rcases le_total 0 t with ht' | ht' <;> rcases le_total 0 u with hu' | hu'
   · rw [abs_of_nonneg ht'] at ht
     rw [abs_of_nonneg hu'] at hu
-    have z := step ht' (b := 0.4 * u) (by linarith) (by linarith) hu
+    have z := step ht' (b := 0.38 * u) (by linarith) (by linarith) hu
     linarith only [z, h₀, h₁, h₂, h₃]
   · rw [abs_of_nonneg ht'] at ht
     rw [abs_of_nonpos hu'] at hu
@@ -182,10 +184,10 @@ private lemma response_tail {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x y t u : ℝ}
   linarith only [z, h₀, h₁, h₂, h₃]
 
 private lemma compact_near {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x t : ℝ}
-    (hx : |t - x| ≤ 1e-9 * |x|) (hu : |x| ≤ 64) {a : ℝ} (ha : |a| ≤ 1) :
+    (hx : |t - x| ≤ 1e-9 * |x|) (hu : |x| ≤ 128) {a : ℝ} (ha : |a| ≤ 1) :
     0.999996 * exp (a * x) ≤ response H (a * t) := by
-  have ht : |t| ≤ 65 := by linarith only [hx, hu, abs_sub_abs_le_abs_sub t x]
-  have he : |a * t| ≤ 65 := by
+  have ht : |t| ≤ 129 := by linarith only [hx, hu, abs_sub_abs_le_abs_sub t x]
+  have he : |a * t| ≤ 129 := by
     rw [abs_mul]
     exact (mul_le_of_le_one_left (abs_nonneg _) ha).trans ht
   have hg : |a * t - a * x| ≤ 0.000001 := by
@@ -206,8 +208,8 @@ private lemma compact_near {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x t : ℝ}
 reference scales and the response uses the true scales in each row. -/
 theorem response_bound {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x y t u : ℝ}
     (hx : |t - x| ≤ 1e-9 * |x|) (hy : |u - y| ≤ 1e-9 * |y|) :
-    0.9005 + poly x y ≤ combine (both H) t u := by
-  rcases le_total 64 (max |x| |y|) with hm | hm
+    0.89065 + poly x y ≤ combine (both H) t u := by
+  rcases le_total 128 (max |x| |y|) with hm | hm
   · exact response_tail h hx hy hm
   obtain ⟨hl, hr⟩ := max_le_iff.mp hm
   refine (compact_envelope hl hr).trans ?_
@@ -217,7 +219,7 @@ theorem response_bound {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x y t u : ℝ}
     refine le_trans ?_ (mul_le_mul (compact_near h hx hl ha) (compact_near h hy hr hb)
       (by positivity) (response_nn ..))
     linarith only [mul_nonneg (exp_pos (a * x)).le (exp_pos (b * y)).le]
-  have h₁ := hh (a := 1) (b := 0.4) (by norm_num) (by norm_num)
+  have h₁ := hh (a := 1) (b := 0.38) (by norm_num) (by norm_num)
   have h₂ := hh (a := 1) (b := -0.75) (by norm_num) (by norm_num)
   have h₃ := hh (a := -0.75) (b := 1) (by norm_num) (by norm_num)
   have h₄ := hh (a := -0.75) (b := -0.75) (by norm_num) (by norm_num)

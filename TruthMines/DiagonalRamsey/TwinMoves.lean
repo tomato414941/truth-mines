@@ -20,10 +20,10 @@ open Finset Real Filter Topology
 /-- Bounds for the costs of both clique moves together and the auxiliary tests. -/
 structure Prices (p q J K u v : ℝ) : Prop where
   moves : exp (-u + full p J + partialCost q K) + exp (-v + full q K + partialCost p J) ≤
-    0.8975
-  first : exp (full p J + (K * log 1.75 + 0.000001)) ≤ 7
-  second : exp ((J * log 1.75 + 0.000001) + full q K) ≤ 7
-  last : exp ((J + K) * log 1.75 + 0.000002) ≤ 6
+    0.89055
+  first : exp (full p J + (K * log 1.75 + 0.000001)) ≤ 10
+  second : exp ((J * log 1.75 + 0.000001) + full q K) ≤ 10
+  last : exp ((J + K) * log 1.75 + 0.000002) ≤ 8
 
 variable {ι : Type} {h h' D J K a b u z p q δ γ : ℝ} {H : ℕ} {X S T U : Finset ι}
     {A : Layer ι h} {B : Layer ι h'} {v : ι}
@@ -73,10 +73,10 @@ theorem main_test (ha : Ready H h J a p) (hb : Ready H h' K b q)
     (ga : A.Good H p v) (gb : B.Good H q v) (hd : 0 ≤ D)
     (ht : A.SupportedOn T (A.tilt v 1))
     (hj : Joint H S (A.onSet T) B (value H X A B * (D * exp (-u)))) :
-    ∑ i ∈ S, rows H X A B i * both H (A.corr H v i) (0.4 * B.corr H v i) ≤
+    ∑ i ∈ S, rows H X A B i * both H (A.corr H v i) (0.38 * B.corr H v i) ≤
       D * exp (-u + full p J + partialCost q K) := by
   have he := o.test ha hb ga gb (by norm_num) le_rfl (by norm_num) (by norm_num)
-    ht (B.all (B.tilt v 0.4)) hj
+    ht (B.all (B.tilt v 0.38)) hj
   simp only [one_mul] at he
   refine he.trans ?_
   rw [exp_add, exp_add, ← mul_assoc, ← mul_assoc]
@@ -88,7 +88,7 @@ theorem main_test (ha : Ready H h J a p) (hb : Ready H h' K b q)
 theorem move (ha : Ready H h J a p) (hb : Ready H h' K b q)
     (ga : A.Good H p v) (gb : B.Good H q v) (hS : S ⊆ X)
     (hj : Joint H (nb A.G X v) (A.onSet (nb A.G A.Y v)) B (value H X A B * exp (-u))) :
-    ∑ i ∈ nb A.G S v, rows H X A B i * both H (A.corr H v i) (0.4 * B.corr H v i) ≤
+    ∑ i ∈ nb A.G S v, rows H X A B i * both H (A.corr H v i) (0.38 * B.corr H v i) ≤
       exp (-u + full p J + partialCost q K) := by
   have he := o.main_test (S := nb A.G X v) (D := 1) (u := u) ha hb ga gb zero_le_one (A.restrict_nb v)
     (by rw [one_mul]; exact hj)

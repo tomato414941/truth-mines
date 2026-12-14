@@ -28,10 +28,10 @@ def orient (G : SimpleGraph ι) (v i : ι) (f : ℝ → ℝ → ℝ) (x y : ℝ)
 
 private lemma main_sum (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
     (t u : ι → ℝ) (μ : ι → ℝ) :
-    ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.4 * y)) (t i) (u i) =
-      ∑ i ∈ nb G S v, μ i * both H (t i) (0.4 * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.4 * t i) +
-      μ v * both H (u v) (0.4 * t v) := by
+    ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.38 * y)) (t i) (u i) =
+      ∑ i ∈ nb G S v, μ i * both H (t i) (0.38 * u i) +
+      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.38 * t i) +
+      μ v * both H (u v) (0.38 * t v) := by
   rw [← sum_nb G hv]
   congr 1
   · congr 1
@@ -44,9 +44,9 @@ private lemma main_sum (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
 
 private lemma orient_combine (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : ℝ) :
     orient G v i (combine (both H)) x y =
-      orient G v i (fun a b ↦ both H a (0.4 * b)) x y +
-        0.000205 * (both H x (-0.75 * y) + both H (-0.75 * x) y) +
-        0.00001 * both H (-0.75 * x) (-0.75 * y) := by
+      orient G v i (fun a b ↦ both H a (0.38 * b)) x y +
+        0.000002 * (both H x (-0.75 * y) + both H (-0.75 * x) y) +
+        0.000002 * both H (-0.75 * x) (-0.75 * y) := by
   unfold orient
   split
   · rfl
@@ -56,12 +56,12 @@ private lemma orient_combine (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : �
 large subset at both ends of each edge. -/
 structure Tests (G : SimpleGraph ι) (H : ℕ) (S : Finset ι) (μ : ι → ℝ)
     (v : ι) (t u : ι → ℝ) : Prop where
-  moves : ∑ i ∈ nb G S v, μ i * both H (t i) (0.4 * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.4 * t i) ≤ 0.8975
-  atom : μ v * both H (u v) (0.4 * t v) ≤ 0.00001
-  first : ∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) ≤ 7
-  second : ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i) ≤ 7
-  last : ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) ≤ 6
+  moves : ∑ i ∈ nb G S v, μ i * both H (t i) (0.38 * u i) +
+      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.38 * t i) ≤ 0.89055
+  atom : μ v * both H (u v) (0.38 * t v) ≤ 0.00001
+  first : ∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) ≤ 10
+  second : ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i) ≤ 10
+  last : ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) ≤ 8
 
 private theorem Tests.strict {G : SimpleGraph ι} {t u : ι → ℝ}
     (h : 1e36 ≤ (H : ℝ)) {v : ι} (hv : v ∈ S)
@@ -69,14 +69,14 @@ private theorem Tests.strict {G : SimpleGraph ι} {t u : ι → ℝ}
     (ht : Tests G H S μ v t u) {x y : ι → ℝ}
     (hx : ∀ i ∈ S, |t i - x i| ≤ 1e-9 * |x i|) (hy : ∀ i ∈ S, |u i - y i| ≤ 1e-9 * |y i|) :
     ∑ i ∈ S, μ i * poly (x i) (y i) < 0 := by
-  have he : (∑ i ∈ S, μ i) * 0.9005 + (∑ i ∈ S, μ i * poly (x i) (y i)) ≤
-      ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.4 * y)) (t i) (u i) +
-      0.000205 * (∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) +
+  have he : (∑ i ∈ S, μ i) * 0.89065 + (∑ i ∈ S, μ i * poly (x i) (y i)) ≤
+      ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.38 * y)) (t i) (u i) +
+      0.000002 * (∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) +
         ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i)) +
-      0.00001 * ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) := by
+      0.000002 * ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) := by
     simp only [sum_mul, mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun i hi ↦ ?_
-    have hp : 0.9005 + poly (x i) (y i) ≤
+    have hp : 0.89065 + poly (x i) (y i) ≤
         orient G v i (combine (both H)) (t i) (u i) := by
       unfold orient
       split

@@ -6,10 +6,11 @@ public import TruthMines.DiagonalRamsey.Fixed
 /-!
 # Enclosing the two-colour correlation test
 
-On each rectangle we use the tangent to each square at the midpoint of
-its interval when the coefficient is negative. This gives a separately
-convex upper bound for the polynomial. Compare it at the four corners
-with an affine lower bound for the exponential sum.
+Write each cube as the difference of the cubes of the positive and
+negative parts. On each rectangle replace any convex component with
+negative coefficient by its tangent at the midpoint. This gives a
+separately convex upper bound for the polynomial. Compare it at the
+four corners with an affine lower bound for the exponential sum.
 -/
 
 @[expose] public section
@@ -23,17 +24,45 @@ open TruthMines.DiagonalRamsey.Cert
 
 /-- The main move and three unrestricted perturbations. -/
 def combine (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
-  f x (0.4 * y) + 0.000205 * (f x (-0.75 * y) + f (-0.75 * x) y) +
-    0.00001 * f (-0.75 * x) (-0.75 * y)
+  f x (0.38 * y) + 0.000002 * (f x (-0.75 * y) + f (-0.75 * x) y) +
+    0.000002 * f (-0.75 * x) (-0.75 * y)
 
 def envelope (x y : ℝ) : ℝ :=
   0.99999 * combine (fun a b ↦ exp (a + b)) x y
 
 private def sqTest (c x y : ℝ) := if 0 ≤ y then x ^ 2 else 2 * c * x - c ^ 2
 
+private def cube (x : ℝ) := max x 0 ^ 3
+
+private def slope (c x : ℝ) := 3 * max c 0 ^ 2 * x - 2 * max c 0 ^ 3
+
+private lemma slope_le (c x : ℝ) : slope c x ≤ cube x := by
+  let d := max c 0
+  let u := max x 0
+  have hd : 0 ≤ d := le_max_right ..
+  have hu : 0 ≤ u := le_max_right ..
+  change 3 * d ^ 2 * x - 2 * d ^ 3 ≤ u ^ 3
+  linarith only [mul_nonneg (sq_nonneg (u - d)) (show 0 ≤ u + 2 * d by positivity),
+    mul_le_mul_of_nonneg_left (show x ≤ u from le_max_left ..) (sq_nonneg d)]
+
+private def cbTest (c x y : ℝ) :=
+  if 0 ≤ y then cube x - slope (-c) (-x) else slope c x - cube (-x)
+
+private lemma cube_range (c x : ℝ) :
+    slope c x - cube (-x) ≤ x ^ 3 ∧ x ^ 3 ≤ cube x - slope (-c) (-x) := by
+  have h : cube x - cube (-x) = x ^ 3 := by
+    unfold cube
+    rcases le_total 0 x with hx | hx
+    · rw [max_eq_left hx, max_eq_right (neg_nonpos.mpr hx)]
+      ring
+    rw [max_eq_right hx, max_eq_left (neg_nonneg.mpr hx)]
+    ring
+  constructor <;> linarith only [h, slope_le c x, slope_le (-c) (-x)]
+
 private def upper (c g x y : ℝ) :=
-  0.58962 * (x + y) + 0.7462 * (x * y) +
-    0.13052 * (sqTest c x y * y + sqTest g y x * x)
+  0.570855 * (x + y) + 0.71058 * (x * y) +
+    0.14385 * (sqTest c x y * y + sqTest g y x * x) +
+    0.0044 * (cbTest c x y * y + cbTest g y x * x)
 
 private lemma poly_le (c g x y : ℝ) : poly x y ≤ upper c g x y := by
   have he (a b t : ℝ) : a ^ 2 * b ≤ sqTest t a b * b := by
@@ -41,8 +70,13 @@ private lemma poly_le (c g x y : ℝ) : poly x y ≤ upper c g x y := by
     split
     · exact le_rfl
     exact mul_le_mul_of_nonpos_right (by nlinarith [sq_nonneg (a - t)]) (by linarith)
+  have hc (a b t : ℝ) : a ^ 3 * b ≤ cbTest t a b * b := by
+    unfold cbTest
+    split
+    · exact mul_le_mul_of_nonneg_right (cube_range t a).2 (by assumption)
+    exact mul_le_mul_of_nonpos_right (cube_range t a).1 (by linarith)
   unfold poly upper
-  linarith only [he x y c, he y x g]
+  linarith only [he x y c, he y x g, hc x y c, hc y x g]
 
 private def mix (t a b : ℝ) := t * a + (1 - t) * b
 
@@ -72,21 +106,66 @@ private lemma mix_other (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) (y : ℝ)
     (mul_le_mul_of_nonneg_left (hh b) (sub_nonneg.mpr ht'))
   simpa only [mix, mul_add, mul_left_comm] using h
 
+private lemma cube_chord (t a b : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
+    cube (mix t a b) ≤ mix t (cube a) (cube b) := by
+  set x := mix t a b
+  have h : slope x x = cube x := by
+    unfold slope cube
+    rcases le_total 0 x with hx | hx
+    · rw [max_eq_left hx]; ring
+    rw [max_eq_right hx]; ring
+  rw [← h]
+  refine le_trans (le_of_eq ?_) (add_le_add (mul_le_mul_of_nonneg_left (slope_le x a) ht)
+    (mul_le_mul_of_nonneg_left (slope_le x b) (sub_nonneg.mpr ht')))
+  unfold slope
+  dsimp [x, mix]
+  ring
+
+private lemma cb_chord (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) (y : ℝ) :
+    cbTest c (mix t a b) y * y ≤ mix t (cbTest c a y * y) (cbTest c b y * y) := by
+  by_cases hy : 0 ≤ y
+  · have h := mul_le_mul_of_nonneg_right (cube_chord t a b ht ht') hy
+    simp only [cbTest, hy, ↓reduceIte, mix, slope] at h ⊢
+    linarith only [h]
+  have h := mul_le_mul_of_nonpos_right (cube_chord t (-a) (-b) ht ht') (le_of_not_ge hy)
+  rw [show mix t (-a) (-b) = -mix t a b by unfold mix; ring] at h
+  simp only [cbTest, hy, ↓reduceIte, mix, slope] at h ⊢
+  linarith only [h]
+
+private lemma cb_other (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) (y : ℝ) :
+    cbTest c y (mix t a b) * mix t a b ≤
+      mix t (cbTest c y a * a) (cbTest c y b * b) := by
+  have hh (u : ℝ) : cbTest c y (mix t a b) * u ≤ cbTest c y u * u := by
+    have hu := (cube_range c y).1.trans (cube_range c y).2
+    unfold cbTest
+    split <;> split
+    · exact le_rfl
+    · exact mul_le_mul_of_nonpos_right hu (by linarith)
+    · exact mul_le_mul_of_nonneg_right hu (by assumption)
+    · exact le_rfl
+  have h := add_le_add (mul_le_mul_of_nonneg_left (hh a) ht)
+    (mul_le_mul_of_nonneg_left (hh b) (sub_nonneg.mpr ht'))
+  simpa only [mix, mul_add, mul_left_comm] using h
+
 private theorem poly_first (c g t a b y : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
     upper c g (mix t a b) y ≤ mix t (upper c g a y) (upper c g b y) := by
   have h₁ := mix_chord t a b c ht ht' y
   have h₂ := mix_other t a b g ht ht' y
-  unfold mix at h₁ h₂
+  have h₃ := cb_chord t a b c ht ht' y
+  have h₄ := cb_other t a b g ht ht' y
+  unfold mix at h₁ h₂ h₃ h₄
   unfold upper mix
-  linarith only [h₁, h₂]
+  linarith only [h₁, h₂, h₃, h₄]
 
 private theorem poly_last (c g t a b x : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
     upper c g x (mix t a b) ≤ mix t (upper c g x a) (upper c g x b) := by
   have h₁ := mix_chord t a b g ht ht' x
   have h₂ := mix_other t a b c ht ht' x
-  unfold mix at h₁ h₂
+  have h₃ := cb_chord t a b g ht ht' x
+  have h₄ := cb_other t a b c ht ht' x
+  unfold mix at h₁ h₂ h₃ h₄
   unfold upper mix
-  linarith only [h₁, h₂]
+  linarith only [h₁, h₂, h₃, h₄]
 
 private theorem mix_of_between {x a b : ℝ} (ha : a ≤ x) (hb : x ≤ b) :
     ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ x = mix t a b := by
@@ -113,13 +192,13 @@ private def Sheet.atQ (f : Sheet) (x y : ℚ) : ℚ :=
 
 private lemma between (f : Sheet) {a b d e c g x y : ℝ}
     (hx : a ≤ x) (hx' : x ≤ b) (hy : d ≤ y) (hy' : y ≤ e)
-    (h₁ : 0.9005 + upper c g a d ≤ f.atR a d) (h₂ : 0.9005 + upper c g b d ≤ f.atR b d)
-    (h₃ : 0.9005 + upper c g a e ≤ f.atR a e) (h₄ : 0.9005 + upper c g b e ≤ f.atR b e) :
-    0.9005 + upper c g x y ≤ f.atR x y := by
+    (h₁ : 0.89065 + upper c g a d ≤ f.atR a d) (h₂ : 0.89065 + upper c g b d ≤ f.atR b d)
+    (h₃ : 0.89065 + upper c g a e ≤ f.atR a e) (h₄ : 0.89065 + upper c g b e ≤ f.atR b e) :
+    0.89065 + upper c g x y ≤ f.atR x y := by
   obtain ⟨u, hu, hu', rfl⟩ := mix_of_between hx hx'
   obtain ⟨v, hv, hv', rfl⟩ := mix_of_between hy hy'
-  have row (z : ℝ) (l : 0.9005 + upper c g a z ≤ f.atR a z) (r : 0.9005 + upper c g b z ≤ f.atR b z) :
-      0.9005 + upper c g (mix u a b) z ≤ f.atR (mix u a b) z := by
+  have row (z : ℝ) (l : 0.89065 + upper c g a z ≤ f.atR a z) (r : 0.89065 + upper c g b z ≤ f.atR b z) :
+      0.89065 + upper c g (mix u a b) z ≤ f.atR (mix u a b) z := by
     have hc := poly_first c g u a b z hu hu'
     unfold mix at hc
     unfold Sheet.atR at l r ⊢
@@ -180,7 +259,7 @@ private theorem lower_le (a b t : ℚ) (x y : ℝ) :
 
 private def addSheets (l₀ l₁ l₂ l₃ : Sheet) : Sheet :=
   let f (z : Sheet → ℚ) :=
-    0.99999 * (z l₀ + 0.000205 * (z l₁ + z l₂) + 0.00001 * z l₃)
+    0.99999 * (z l₀ + 0.000002 * (z l₁ + z l₂) + 0.000002 * z l₃)
   ⟨f Sheet.x, f Sheet.y, f Sheet.c⟩
 
 private def sheet (a b d e : ℚ) : Sheet :=
@@ -188,7 +267,7 @@ private def sheet (a b d e : ℚ) : Sheet :=
     min ((r * (a + b) + s * (d + e)) / 2)
       (min (r * a) (r * b) + min (s * d) (s * e) + 1/2)
   let f (r s : ℚ) := lower r s (t r s)
-  addSheets (f 1 0.4) (f 1 (-0.75)) (f (-0.75) 1) (f (-0.75) (-0.75))
+  addSheets (f 1 0.38) (f 1 (-0.75)) (f (-0.75) 1) (f (-0.75) (-0.75))
 
 private theorem sheet_le (a b d e : ℚ) (x y : ℝ) :
     (sheet a b d e).atR x y ≤ envelope x y := by
@@ -197,14 +276,14 @@ private theorem sheet_le (a b d e : ℚ) (x y : ℝ) :
       (min (r * a) (r * b) + min (s * d) (s * e) + 1/2)
   let f (r s : ℚ) := lower r s (t r s)
   have he (m n k l : Sheet) : (addSheets m n k l).atR x y =
-      0.99999 * (m.atR x y + 0.000205 * (n.atR x y + k.atR x y) + 0.00001 * l.atR x y) := by
+      0.99999 * (m.atR x y + 0.000002 * (n.atR x y + k.atR x y) + 0.000002 * l.atR x y) := by
     norm_num [Sheet.atR, addSheets]
     ring
-  change (addSheets (f 1 0.4) (f 1 (-0.75)) (f (-0.75) 1) (f (-0.75) (-0.75))).atR x y ≤ _
+  change (addSheets (f 1 0.38) (f 1 (-0.75)) (f (-0.75) 1) (f (-0.75) (-0.75))).atR x y ≤ _
   rw [he]
   have h (r s : ℚ) : (f r s).atR x y ≤ exp (r * x + s * y) :=
     lower_le _ _ _ _ _
-  have hm := h 1 0.4
+  have hm := h 1 0.38
   have hn := h 1 (-0.75)
   have hk := h (-0.75) 1
   have hl := h (-0.75) (-0.75)
@@ -214,16 +293,22 @@ private theorem sheet_le (a b d e : ℚ) (x y : ℝ) :
 
 private def sqQ (c x y : ℚ) := if 0 ≤ y then x ^ 2 else 2 * c * x - c ^ 2
 
+private def slopeQ (c x : ℚ) := 3 * max c 0 ^ 2 * x - 2 * max c 0 ^ 3
+
+private def cbQ (c x y : ℚ) :=
+  if 0 ≤ y then max x 0 ^ 3 - slopeQ (-c) (-x) else slopeQ c x - max (-x) 0 ^ 3
+
 private def corner (f : Sheet) (c g x y : ℚ) : Bool :=
-  decide (0.9005 + (0.58962 * (x + y) + 0.7462 * (x * y) +
-    0.13052 * (sqQ c x y * y + sqQ g y x * x)) ≤ f.atQ x y)
+  decide (0.89065 + (0.570855 * (x + y) + 0.71058 * (x * y) +
+    0.14385 * (sqQ c x y * y + sqQ g y x * x) + 0.0044 * (cbQ c x y * y + cbQ g y x * x)) ≤ f.atQ x y)
 
 private theorem corner_le {f : Sheet} {a b c g : ℚ} (h : corner f c g a b) :
-    0.9005 + upper c g a b ≤ f.atR a b := by
+    0.89065 + upper c g a b ≤ f.atR a b := by
   have ht := (Rat.cast_le (K := ℝ)).mpr (of_decide_eq_true h)
   simpa only [Sheet.atQ, Sheet.atR, upper, sqQ, sqTest, apply_ite Rat.cast, Rat.cast_mul, Rat.cast_add,
     Rat.cast_sub, Rat.cast_ofScientific, Rat.cast_pow, Rat.cast_ofNat,
-    Rat.cast_nonneg] using ht
+    Rat.cast_nonneg, cbQ, cbTest, cube, slopeQ, slope, Rat.cast_max, Rat.cast_neg,
+    Rat.cast_zero] using ht
 
 private def patch (a b d e : ℚ) : Bool :=
   let f := sheet a b d e
@@ -241,7 +326,7 @@ private def grid (a b d e : ℚ) : ℕ → Bool
 
 private lemma grid_le {x y : ℝ} {a b d e : ℚ} {n : ℕ} (h : grid a b d e n)
     (hx : a ≤ x) (hx' : x ≤ b) (hy : d ≤ y) (hy' : y ≤ e) :
-    0.9005 + poly x y ≤ envelope x y := by
+    0.89065 + poly x y ≤ envelope x y := by
   induction n generalizing a b d e
   all_goals
     by_cases hp : patch a b d e
@@ -262,9 +347,9 @@ private lemma grid_le {x y : ℝ} {a b d e : ℚ} {n : ℕ} (h : grid a b d e n)
 
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 8192 in
-theorem compact_envelope {x y : ℝ} (hx : |x| ≤ 64) (hy : |y| ≤ 64) :
-    0.9005 + poly x y ≤ envelope x y := by
-  have hc : grid (-64) 64 (-64) 64 12 := by decide +kernel
+theorem compact_envelope {x y : ℝ} (hx : |x| ≤ 128) (hy : |y| ≤ 128) :
+    0.89065 + poly x y ≤ envelope x y := by
+  have hc : grid (-128) 128 (-128) 128 14 := by decide +kernel
   obtain ⟨hl, hr⟩ := abs_le.mp hx
   obtain ⟨hb, ht⟩ := abs_le.mp hy
   exact grid_le hc (by simpa) (by simpa) (by simpa) (by simpa)

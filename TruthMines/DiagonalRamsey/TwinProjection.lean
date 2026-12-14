@@ -48,15 +48,15 @@ private theorem band_lower (hx : ε * S.card ≤ X.card)
   refine sum_le_sum fun i hi ↦ ?_
   exact mul_le_mul (lower hi hd hr h H) (lower hi hd' ht h' H) (by positivity) (Layer.part_nn ..)
 
-private theorem projected {N : ℝ} (hN : 0 < N) (he : 0 < ε) (hr : p < r) (ht : q < t)
+private theorem projected {N L : ℝ} (hN : 0 < N) (he : 0 < ε) (hr : p < r) (ht : q < t)
     (hτ : 0 < τ) (hσ : 0 < σ)
     (hu : u + σ * d ≤ (1 + τ + σ) * U) (hz : z + τ * c ≤ (1 + τ + σ) * V)
     (ha : (1 - h) * H = τ + η) (hb : (1 - h') * H = σ + ξ)
-    (hc : z - log 0.00001 - log ε - (H : ℝ) * (log (r - p) + log (t - q)) ≤ C)
+    (hc : z - log 0.00001 - log ε - (H : ℝ) * (log (r - p) + log (t - q)) + (1 + τ + σ) * L ≤ C)
     (h₀ : ε * N * (((r - p) * N) ^ H * ((t - q) * N) ^ H) ≤
       exp (u * k + z * m + (τ * (c * m + C) + σ * (d * k + C) + z - log 0.00001)) *
         N ^ η * N ^ ξ * (N ^ h) ^ H * (N ^ h') ^ H) :
-    N ≤ exp (U * k + V * m + C) := by
+    N ≤ exp (U * k + V * m + (C - L)) := by
   have hp := sub_pos.mpr hr
   have hq := sub_pos.mpr ht
   have hlog := log_le_log (by positivity) h₀
@@ -117,7 +117,7 @@ theorem joint_band (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
     (eventually_ready (add_pos hσ hξ) hb₀ hb₁ hq hq')).exists
   have he : 2 * a * (τ + η) = η := by unfold a; field_simp
   have hf : 2 * b * (σ + ξ) = ξ := by unfold b; field_simp
-  intro ε hε
+  intro ε hε L
   let δ := min ((r - p) / 2) 1
   let γ := min ((t - q) / 2) 1
   have hδ : 0 < δ := lt_min (by linarith) zero_lt_one
@@ -127,7 +127,7 @@ theorem joint_band (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
   let W := (δ * γ) ^ H
   have hw : 0 < W := by unfold W; positivity
   filter_upwards [eventually_ge_atTop (z - log 0.00001 - log (ε * W) -
-    (H : ℝ) * (log (r - (p + δ)) + log (t - (q + γ))))] with C hC
+    (H : ℝ) * (log (r - (p + δ)) + log (t - (q + γ))) + (1 + τ + σ) * L)] with C hC
   intro n G hfit X S k m hk hm hs hx hd hd'
   rcases eq_or_ne S ∅ with h | h
   · rw [h, card_empty, Nat.cast_zero]; exact (exp_pos _).le

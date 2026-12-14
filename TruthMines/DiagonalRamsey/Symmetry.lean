@@ -21,29 +21,29 @@ open Finset Real Filter Topology
 variable {p q r s x y a b J K u z U V τ σ η ξ c d : ℝ} {Γ : Set (ℝ × ℝ)}
 
 private def minorant (p d : ℝ) :=
-  (p + (1 - p) * 0.4) * (log d + 1) - p * d +
-    (1 - p) * (1 - 0.4) * log (1 - 0.4)
+  (p + (1 - p) * 0.38) * (log d + 1) - p * d +
+    (1 - p) * (1 - 0.38) * log (1 - 0.38)
 
 private lemma minorant_le (hp : 0 < p) {d : ℝ} (hd : 0 < d) :
-    minorant p d ≤ charge p 0.4 := by
-  have hb := boost_pos hp (by norm_num : (0 : ℝ) ≤ 0.4) (by norm_num)
-  have he : p * boost p 0.4 = p + (1 - p) * 0.4 := by unfold boost; field_simp; ring
+    minorant p d ≤ charge p 0.38 := by
+  have hb := boost_pos hp (by norm_num : (0 : ℝ) ≤ 0.38) (by norm_num)
+  have he : p * boost p 0.38 = p + (1 - p) * 0.38 := by unfold boost; field_simp; ring
   have hl := log_le_sub_one_of_pos (div_pos hd hb)
   rw [log_div hd.ne' hb.ne'] at hl
   have hh := mul_le_mul_of_nonneg_left hl (mul_pos hp hb).le
-  rw [mul_sub, mul_sub, mul_assoc p (boost p 0.4) (d / _), mul_div_cancel₀ _ hb.ne'] at hh
+  rw [mul_sub, mul_sub, mul_assoc p (boost p 0.38) (d / _), mul_div_cancel₀ _ hb.ne'] at hh
   unfold minorant charge
   rw [← he]
   linarith only [hh]
 
 theorem charge_convex (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hs : a + b = 1) (hx : x = a * p + b * q) (hx' : 0 < x) :
-    charge x 0.4 ≤ a * charge p 0.4 + b * charge q 0.4 := by
-  have hd := boost_pos hx' (by norm_num : (0 : ℝ) ≤ 0.4) (by norm_num)
+    charge x 0.38 ≤ a * charge p 0.38 + b * charge q 0.38 := by
+  have hd := boost_pos hx' (by norm_num : (0 : ℝ) ≤ 0.38) (by norm_num)
   refine le_trans ?_ (add_le_add (mul_le_mul_of_nonneg_left (minorant_le hp hd) ha)
     (mul_le_mul_of_nonneg_left (minorant_le hq hd) hb))
-  have he : x * boost x 0.4 = x + (1 - x) * 0.4 := by unfold boost; field_simp; ring
-  have hc : charge x 0.4 = minorant x (boost x 0.4) := by
+  have he : x * boost x 0.38 = x + (1 - x) * 0.38 := by unfold boost; field_simp; ring
+  have hc : charge x 0.38 = minorant x (boost x 0.38) := by
     unfold charge minorant
     rw [he]; ring
   rw [hc]

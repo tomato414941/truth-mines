@@ -3,7 +3,7 @@
 [The last theorem in Certificate.lean](Certificate.lean) proves that, for every
 sufficiently large integer $k$,
 
-$$R(k,k)\le \left\lfloor (319/100)^k\right\rfloor.$$
+$$R(k,k)\le \left\lfloor (316/100)^k\right\rfloor.$$
 
 [Question.lean](Question.lean) states the threshold directly for simple
 graphs on $n$ vertices. It uses $b^k<n+1$, equivalent to $\lfloor b^k\rfloor\le n$.
@@ -27,7 +27,7 @@ a joint functional, each pivot gives two clique moves and several
 inequalities for the common-neighbour correlations. A positive semidefinite
 argument combines these inequalities. Optimizing the two density thresholds
 keeps the row factors nearly constant on a large set of pivots. This
-allows the Gram argument to use all terms of a symmetric cubic. See
+allows the Gram argument to use seven monomials of a symmetric quartic. See
 [Two simultaneous neighbourhoods](#two-simultaneous-neighbourhoods).
 
 The terminal bounds for the two sets of common neighbours come from a
@@ -46,7 +46,10 @@ $$\log |S|\le A k+B\ell+C,\qquad (A,B)\in\Gamma,$$
 
 for nonempty induced sets avoiding a red $K_k$ and a blue $K_\ell$.
 We impose all of them, in both colour orientations, with the same $C$.
-The proof first works on any host satisfying those bounds.
+The proof first works on any host satisfying those bounds. In particular,
+include the diagonal pair $(U,U)$, $U=0.57528$, so the one-colour induction
+can use that pair too. We prove that each bound improves on such hosts.
+The proof of improvement for $(U,U)$ uses the two-colour argument below.
 
 A density estimate $(p,u,v)$ gives $\log |S|\le uk+v\ell+C-L$ for sets
 whose number of **ordered blue edges** is at most $(1-p)|S|^2$.
@@ -169,14 +172,14 @@ give the density estimate $(p,a/(1+w),(b+c)/(1+w))$. The fixed saving
 absorbs the density slack, and the missing diagonal costs at most $|S|$
 in the unweighted sum.
 
-[Closure.lean](Closure.lean) improves each proposed global bound by a fixed
+[Closure.lean](Closure.lean) improves each proposed off-diagonal bound by a fixed
 positive amount in $C$. At high red density, interpolate the density estimate
 with a global line, giving the density estimate a strictly positive share.
 At low red density use a blue neighbourhood of size greater than
 $(1-p)|S|$ when $e^{-B}<1-p$. The old global bound on that neighbourhood
 uses blue order $\ell-1$.
 
-Finiteness gives a common decrement and a common lower threshold for $C$.
+Once the diagonal bound also improves, finiteness gives a common decrement and a common lower threshold for $C$.
 For any host start at a trivially large constant and iterate down to a
 uniform constant. This discharges the assumptions on the entire family.
 
@@ -198,8 +201,16 @@ $X,Z$, leaves $Y$ alone and decreases $m$. See [Descent.lean](Descent.lean).
 The proof allows different parameters on the two sides. Write $A,B$ for
 the red and blue indicators on $X\times Y,X\times Z$ respectively.
 
-Take $\tau=1.5$, $\sigma=1.2$, $\eta=10^{-6}$, $J=\tau+\eta$,
-$K=\sigma+\eta$, and a sufficiently large integer $H$. Set
+We use two sets of parameters according to the range of $p$, with
+$p+q=0.99999$. The columns $a,b$ of the table specify $u=\tau a$,
+$z=\sigma b$ in the bound below.
+
+| Range of $p$ | $\tau$ | $\sigma$ | $a$ | $b$ | $c$ | $c'$ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| $[0.499995,0.516]$ | $1.63$ | $1.54$ | $1.2555$ | $1.3015$ | $0.24206589763$ | $0.22885397009$ |
+| $[0.516,0.563]$ | $1.84$ | $1.38$ | $1.1665$ | $1.3985$ | $0.27047543197$ | $0.20377065127$ |
+
+Take $\eta=10^{-6}$, $J=\tau+\eta$, $K=\sigma+\eta$ and a sufficiently large integer $H$. Set
 $h=1-J/H$, $h'=1-K/H$. For probability weights $\nu,\omega$ on $Y,Z$
 and thresholds $d=p+\delta$, $e=q+\gamma$, $0<\delta,\gamma\le 1$, write
 
@@ -211,8 +222,7 @@ $$
 \end{aligned}
 $$
 
-With $u=\tau\cdot1.28$, $z=\sigma\cdot1.4835$, $c=0.24352280934$
-and $c'=0.18812910973$ we prove
+We prove
 
 $$
  (\delta\gamma)^H S\le |Y|^\eta |Z|^\eta
@@ -317,12 +327,12 @@ $$ |r_i-r|\le 10^{-9}r,\qquad |s_i-s|\le 10^{-9}s,\qquad s=1+e/\gamma. $$
 ### Combining the two clique moves
 
 Fix $v\in F$. Use tilt $w=1$ in the colour of the clique move and
-$w=0.4$ in the other colour. The full tilt is supported on neighbours
+$w=0.38$ in the other colour. The full tilt is supported on neighbours
 of the appropriate colour. [TiltCosts.lean](TiltCosts.lean) bounds the
 logarithmic costs for these tests by
 
 $$
- L(p,J)=-J\log p+10^{-6},\qquad D_*(p,J)=J D(p,0.4)+2\cdot10^{-6}.
+ L(p,J)=-J\log p+10^{-6},\qquad D_*(p,J)=J D(p,0.38)+2\cdot10^{-6}.
 $$
 
 For $w=-0.75$ nonnegativity follows from $p\ge3/7$ and the cost is
@@ -330,21 +340,21 @@ at most $J\log(1.75)+10^{-6}$. The blue tests use $q,K$.
 The endpoint checks in [FinalPrices.lean](FinalPrices.lean) ensure
 
 $$
- e^{-u+L(p,J)+D_*(q,K)}+e^{-z+L(q,K)+D_*(p,J)}\le0.8975.
+ e^{-u+L(p,J)+D_*(q,K)}+e^{-z+L(q,K)+D_*(p,J)}\le0.89055.
 $$
 
 Put $(t,u')=(T_{vi},U_{vi})$ on a red edge and reverse the arguments
 otherwise, including on the diagonal. Set $B_H(a,b)=E_H(a) E_H(b)$.
-The total of $\mu_i B_H(t,0.4u')$ for $i\in F$ is at most
-$0.8975+10^{-5}$. Here $10^{-5}$ accounts for $i=v$ using the terminal
+The total of $\mu_i B_H(t,0.38u')$ for $i\in F$ is at most
+$0.89055+10^{-5}$. Here $10^{-5}$ accounts for $i=v$ using the terminal
 bound. Three unrestricted tests give the following bounds on weighted
 sums, without swapping the arguments according to colour.
 
 | Pair of arguments | Upper bound |
 | --- | ---: |
-| $(T,-0.75U)$ | $7$ |
-| $(-0.75T,U)$ | $7$ |
-| $(-0.75T,-0.75U)$ | $6$ |
+| $(T,-0.75U)$ | $10$ |
+| $(-0.75T,U)$ | $10$ |
+| $(-0.75T,-0.75U)$ | $8$ |
 
 ### A positive semidefinite bound
 
@@ -354,29 +364,30 @@ The pointwise inequality in [Response.lean](Response.lean) is
 
 $$
 \begin{aligned}
- &0.9005 + 0.58962(x+y) + 0.7462xy +0.13052(x^2y+y^2x)\\
- &\quad\le B_H(t,0.4u')+0.000205\big(B_H(t,-0.75u')+B_H(-0.75t,u')\big)
- +0.00001 B_H(-0.75t,-0.75u').
+ &0.89065 + 0.570855(x+y) + 0.71058xy +0.14385(x^2y+y^2x) +0.0044(x^3y+y^3x)\\
+ &\quad\le B_H(t,0.38u')+0.000002\big(B_H(t,-0.75u')+B_H(-0.75t,u')\big)
+ +0.000002 B_H(-0.75t,-0.75u').
 \end{aligned}
 $$
 
-On $[-64,64]^2$, replace each $B_H$ on the right by $0.99999$ times
+On $[-128,128]^2$, replace each $B_H$ on the right by $0.99999$ times
 the corresponding exponential using $x,y$ in place of $t,u'$.
 [Enclosure.lean](Enclosure.lean) bounds this exponential sum from
 below by an affine function on each rectangle of a recursive subdivision.
-When the coefficient of a square on the left is negative, use the tangent
-to that square at the midpoint of the interval. This gives a separately
+Write $x^3=(x_+)^3-((-x)_+)^3$ and similarly for $y$. Whenever a
+square or a cubed positive part has a negative coefficient, replace it
+by its tangent at the midpoint of its interval. This gives a separately
 convex upper bound for the left side, so four corner comparisons suffice.
 The comparisons use rational arithmetic. Outside the square one of the
-tests dominates the cubic growth directly.
+tests dominates the quartic growth directly.
 
 Sum the inequality on $F\times F$ with weights $\mu_v\mu_i$. The
 polynomial is symmetric, so the colour of the edge does not affect it.
-After removing the constant, all five monomials have nonnegative mean by
+After removing the constant, all seven monomials have nonnegative mean by
 the Schur product theorem. [Kernels.lean](Kernels.lean) gives the Gram
 argument directly. Divide both sides by $\sum_{v\in F}\mu_v>0$. The left
-side is at least $0.9005(1-10^{-10})$. The right side is at most
-$0.8975+10^{-5}+0.00041\cdot7+0.00001\cdot6$, a contradiction.
+side is at least $0.89065(1-10^{-10})$. The right side is at most
+$0.89055+10^{-5}+0.000002(10+10+8)$, a contradiction.
 
 ### Returning to ordinary degrees
 
@@ -386,20 +397,24 @@ Suppose at least $\varepsilon N$ rows have red and blue degrees at least
 $vN,wN$ respectively, with $p<v$ and $q<w$. Choose positive increments
 so $d<v$ and $e<w$. Use these rows as $X$.
 Then $S\ge\varepsilon N^{1+J+K}((v-d)(w-e))^H$. The bound for $S$
-gives $\log N\le U(k+m)+C$ for all sufficiently large $C$, since
+gives $\log N\le U(k+m)+C-L$ for any fixed $L$ and all sufficiently large $C$, since
 
 $$u+\sigma c'\le (1+\tau+\sigma)U,\qquad z+\tau c\le (1+\tau+\sigma)U,
-\qquad U=0.58.$$
+\qquad U=0.57528.$$
 
-[Symmetry.lean](Symmetry.lean) uses convexity of $D(p,0.4)$ and $-\log p$
-to cover $p+q=0.99999$ between $p=0.499995$ and $p=0.56$ by checking
-the two endpoints. Interchanging the colours gives the other half.
+[Symmetry.lean](Symmetry.lean) uses convexity of $D(p,0.38)$ and $-\log p$
+to cover $p+q=0.99999$ between $p=0.499995$ and $p=0.563$ by checking
+the endpoints in each row of the parameter table. Interchanging the colours gives the other half.
 A finite subdivision covers all vertices of both degrees at least
-$0.439991N$, with slack to absorb the missing diagonal. At each split
+$0.436991N$, with slack to absorb the missing diagonal. At each split
 retain at least half the rows. Outside that range use a single
-neighbourhood step and induction, since $e^{-U}<1-0.439991$.
+neighbourhood step and induction, since $e^{-U}<1-0.436991$.
 See [Bands.lean](Bands.lean).
-Finally $2U<\log(319/100)$ absorbs the constant and rounding.
+Thus the diagonal pair improves on every host satisfying the proposed
+bounds. It can participate in the common decrease of $C$ alongside all
+the off-diagonal pairs. This justifies using the diagonal pair inside
+their proofs, with no numerical assumption about Ramsey numbers.
+Finally $2U<\log(316/100)$ absorbs the constant and rounding.
 
 ## Checking the certificate
 
@@ -411,7 +426,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Diag
 ```
 
 [Checker.lean](Checker.lean) proves the rules used by [Witnesses.lean](Witnesses.lean).
-The 74 global lines use 222 local claims and 398 tests of the tradeoff.
+The 64 off-diagonal lines use 159 local claims and 275 tests of the tradeoff.
 Global references have the colour orientation in the low bit.
 Each local block lists its conclusion followed by its dependencies in
 reverse order. The first term uses a global interpolation as its anchor.

@@ -19,7 +19,7 @@ open Finset Real Filter Topology
 
 /-- Costs in the logarithm for a clique step and a partial tilt. -/
 def full (p J : ℝ) := -J * log p + 0.000001
-def partialCost (p J : ℝ) := J * charge p 0.4 + 0.000002
+def partialCost (p J : ℝ) := J * charge p 0.38 + 0.000002
 
 /-- Conditions on the common finite row power. -/
 structure Ready (H : ℕ) (h J a p : ℝ) : Prop where
@@ -31,7 +31,7 @@ structure Ready (H : ℕ) (h J a p : ℝ) : Prop where
   match_pow : (1 - h) * H = J
   lower : 3 / 7 ≤ p
   upper : p ≤ 1
-  partial_bound : DiagonalRamsey.tilt p 0.4 h ≤ exp ((J * charge p 0.4 + 0.000001) / H)
+  partial_bound : DiagonalRamsey.tilt p 0.38 h ≤ exp ((J * charge p 0.38 + 0.000001) / H)
   correct_bound : exp ((H : ℝ) * (15 * (2 * (1 - h) / a) ^ 2)) ≤ 1 + 1e-36
 
 variable {ι : Type} {h p J a : ℝ} {μ : ι → ℝ} {X : Finset ι} {H : ℕ}
@@ -157,25 +157,25 @@ theorem cost_negative : A.cost (A.tilt v (-0.75)) ^ H ≤ exp (J * log 1.75 + 0.
   unfold tilt centered
   linarith only [div_nonneg (link_nonneg A.G v i) (g.mpos b).le]
 
-theorem cost_partial : A.cost (A.tilt v 0.4) ^ H ≤ exp (partialCost p J) := by
+theorem cost_partial : A.cost (A.tilt v 0.38) ^ H ≤ exp (partialCost p J) := by
   have hm := g.mpos b
   have hh := b.hpos
   have hH := b.pos
   have hle := b.hlt.le
-  let c := boost (A.mass v) 0.4 ^ h⁻¹
-  let d := (1 - 0.4 : ℝ) ^ h⁻¹
+  let c := boost (A.mass v) 0.38 ^ h⁻¹
+  let d := (1 - 0.38 : ℝ) ^ h⁻¹
   let t := 1 + 0.000001 / (H : ℝ)
-  let Z := DiagonalRamsey.tilt p 0.4 h
+  let Z := DiagonalRamsey.tilt p 0.38 h
   have hd : 0 ≤ d := by unfold d; positivity
   have hcd : d ≤ c := Real.rpow_le_rpow (by norm_num)
     (le_add_of_nonneg_right (by positivity)) (by positivity)
-  have he : ∑ j ∈ A.Y, A.ν j * (A.tilt v 0.4 j) ^ h⁻¹ =
+  have he : ∑ j ∈ A.Y, A.ν j * (A.tilt v 0.38 j) ^ h⁻¹ =
       d + A.prob v * (c - d) := by
     calc
       _ = ∑ j ∈ A.Y, (A.ν j * d + A.ν j * link A.G v j * (c - d)) := by
         refine sum_congr rfl fun j _ ↦ ?_
         by_cases hj : A.G.Adj v j
-        · have hz : A.tilt v 0.4 j = boost (A.mass v) 0.4 := by
+        · have hz : A.tilt v 0.38 j = boost (A.mass v) 0.38 := by
             simp only [tilt, centered, link, hj, ↓reduceIte, boost]
             ring
           simp only [hz, c, link, hj, ↓reduceIte]; ring
@@ -186,12 +186,12 @@ theorem cost_partial : A.cost (A.tilt v 0.4) ^ H ≤ exp (partialCost p J) := by
   have hZ : 1 ≤ Z := tilt_ge b.ppos b.upper (by norm_num) (by norm_num) hh hle
   have hu : d + A.prob v * (c - d) ≤ t * Z := by
     have hc := mul_le_mul_of_nonneg_right (g.tbound b) (sub_nonneg.mpr hcd)
-    have h₁ := tilt_le b.ppos g.high (z := 0.4) (by norm_num) (by norm_num) hh hle
+    have h₁ := tilt_le b.ppos g.high (z := 0.38) (by norm_num) (by norm_num) hh hle
     have h₂ : A.mass v * c + (1 - A.mass v) * d ≤ Z := h₁
     have h₃ : A.prob v * (c - d) ≤ t * A.mass v * (c - d) := hc
     linarith only [h₃, mul_le_mul_of_nonneg_left h₂ (zero_le_one.trans ht),
       mul_le_mul_of_nonneg_right ht hd]
-  have hb : A.cost (A.tilt v 0.4) ≤ t * Z := by
+  have hb : A.cost (A.tilt v 0.38) ≤ t * Z := by
     unfold cost
     refine le_trans (Real.rpow_le_rpow (sum_nonneg fun j _ ↦ mul_nonneg (g.nonneg j)
       (Real.rpow_nonneg (g.nonnegative b (by norm_num) (by norm_num) j) _))
@@ -218,10 +218,10 @@ target slopes, but all subsequent estimates are uniform over graph sizes. -/
 theorem eventually_ready (hj : 0 < J) (ha : 0 < a) (ha' : a ≤ 1) (hp : 3 / 7 ≤ p)
     (hp' : p ≤ 1) : ∀ᶠ H : ℕ in atTop, Ready H (1 - (H : ℝ)⁻¹ * J) J a p := by
   have hp0 : 0 < p := by linarith
-  let L := J * charge p 0.4 + 0.000001
-  have he : HasDerivAt (fun e ↦ tilt p 0.4 (1 - e * J) - exp (e * L))
-      (J * charge p 0.4 - L) 0 := by
-    have hu := tilt_deriv hp0 (by norm_num : (0 : ℝ) ≤ 0.4) (by norm_num) J
+  let L := J * charge p 0.38 + 0.000001
+  have he : HasDerivAt (fun e ↦ tilt p 0.38 (1 - e * J) - exp (e * L))
+      (J * charge p 0.38 - L) 0 := by
+    have hu := tilt_deriv hp0 (by norm_num : (0 : ℝ) ≤ 0.38) (by norm_num) J
     have hv := (((hasDerivAt_id' (0 : ℝ)).mul_const L).exp)
     simpa only [zero_mul, exp_zero, one_mul, Pi.sub_def] using hu.sub hv
   have hl := decreases he (by unfold L; linarith)
@@ -239,7 +239,7 @@ theorem eventually_ready (hj : 0 < J) (ha : 0 < a) (ha' : a ≤ 1) (hp : 3 / 7 �
   have hpos : (0 : ℝ) < H := by linarith
   refine ⟨hH, ha, ha', by rw [sub_sub_cancel]; positivity,
     by rw [sub_sub_cancel]; exact hv.le, by rw [sub_sub_cancel]; field_simp, hp, hp', ?_, ?_⟩
-  · have hid : tilt p 0.4 1 = 1 := by simpa [tilt] using boost_id hp0 0.4
+  · have hid : tilt p 0.38 1 = 1 := by simpa [tilt] using boost_id hp0 0.38
     simp only [zero_mul, sub_zero, hid, exp_zero, sub_self] at ht
     rw [div_eq_inv_mul]
     exact (sub_neg.mp ht).le
