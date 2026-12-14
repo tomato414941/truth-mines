@@ -3552,8 +3552,8 @@ lemma isLocallySparse_zero {V : Type*} [Fintype V] [DecidableEq V]
   intro v
   let H := G.induce (G.neighborSet v)
   have hcard_N : Fintype.card (G.neighborSet v) = G.degree v := by
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_def]
-    exact Fintype.card_coe _
+    rw [← Set.toFinset_card, ← SimpleGraph.neighborFinset_def,
+      SimpleGraph.card_neighborFinset_eq_degree]
   have hdeg_v : G.degree v ≤ G.maxDegree := G.degree_le_maxDegree v
   have h2e : 2 * H.edgeFinset.card ≤ Fintype.card (G.neighborSet v) *
       (Fintype.card (G.neighborSet v) - 1) := by
@@ -3571,10 +3571,11 @@ lemma isLocallySparse_zero {V : Type*} [Fintype V] [DecidableEq V]
   have hcast : (2 : ℝ) * (H.edgeFinset.card : ℝ) ≤
       (G.maxDegree : ℝ) * ((G.maxDegree : ℝ) - 1) := by
     rcases Nat.eq_zero_or_pos G.maxDegree with h0 | hpos
-    · have : H.edgeFinset.card = 0 := by omega
+    · rw [h0] at hnat
+      have : H.edgeFinset.card = 0 := by omega
       simp [h0, this]
-    · have hsub : ((G.maxDegree - 1 : ℕ) : ℝ) = (G.maxDegree : ℝ) - 1 :=
-        Nat.cast_sub hpos
+    · have hsub : ((G.maxDegree - 1 : ℕ) : ℝ) = (G.maxDegree : ℝ) - 1 := by
+        rw [Nat.cast_sub hpos, Nat.cast_one]
       have hr : ((2 * H.edgeFinset.card : ℕ) : ℝ) ≤
           ((G.maxDegree * (G.maxDegree - 1) : ℕ) : ℝ) := Nat.cast_le.mpr hnat
       push_cast [hsub] at hr
@@ -3585,7 +3586,7 @@ lemma isLocallySparse_zero {V : Type*} [Fintype V] [DecidableEq V]
 `IsLocallySparse` at shifted parameter `max 0 (σ - 1 / (Δ - 1))` for `Δ ≥ 2`. -/
 lemma IsLocallySparseSq.toIsLocallySparse_shift {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {σ : ℝ}
-    (hΔ : 2 ≤ G.maxDegree) (hσ1 : σ ≤ 1) (hG : IsLocallySparseSq G σ) :
+    (hΔ : 2 ≤ G.maxDegree) (_hσ1 : σ ≤ 1) (hG : IsLocallySparseSq G σ) :
     IsLocallySparse G (max 0 (σ - 1 / ((G.maxDegree : ℝ) - 1))) := by
   rcases le_or_gt (σ - 1 / ((G.maxDegree : ℝ) - 1)) 0 with hle0 | hgt0
   · rw [max_eq_left hle0]
@@ -3593,8 +3594,9 @@ lemma IsLocallySparseSq.toIsLocallySparse_shift {V : Type*} [Fintype V] [Decidab
   · rw [max_eq_right (le_of_lt hgt0)]
     intro v
     refine le_trans (hG v) ?_
+    have hD_ge2_raw : (2 : ℝ) ≤ (G.maxDegree : ℝ) := by exact_mod_cast hΔ
     set D : ℝ := (G.maxDegree : ℝ)
-    have hD_ge2 : (2 : ℝ) ≤ D := by exact_mod_cast hΔ
+    have hD_ge2 : (2 : ℝ) ≤ D := hD_ge2_raw
     have hDm1_pos : 0 < D - 1 := by linarith
     have hDm1_ne : D - 1 ≠ 0 := ne_of_gt hDm1_pos
     have hid :
@@ -3659,10 +3661,11 @@ theorem colorable_of_isLocallySparseSq {ι : ℝ} (hι : 0 < ι) :
   have hdeg₁ : Δ₁ ≤ G.maxDegree := le_trans (le_max_left _ _) hdeg
   have hdeg₂ : Nat.ceil (2 / ι) + 2 ≤ G.maxDegree := le_trans (le_max_right _ _) hdeg
   have hΔ_ge2 : 2 ≤ G.maxDegree := by omega
+  have h1_raw : (Nat.ceil (2 / ι) : ℝ) + 2 ≤ (G.maxDegree : ℝ) := by exact_mod_cast hdeg₂
   set D : ℝ := (G.maxDegree : ℝ)
   set σ' : ℝ := max 0 (σ - 1 / (D - 1))
   have hDm1_ge : 2 / ι ≤ D - 1 := by
-    have h1 : (Nat.ceil (2 / ι) : ℝ) + 2 ≤ D := by exact_mod_cast hdeg₂
+    have h1 : (Nat.ceil (2 / ι) : ℝ) + 2 ≤ D := h1_raw
     have h2 : 2 / ι ≤ (Nat.ceil (2 / ι) : ℝ) := Nat.le_ceil _
     linarith
   have hDm1_pos : 0 < D - 1 := lt_of_lt_of_le (div_pos (by norm_num) hι) hDm1_ge
