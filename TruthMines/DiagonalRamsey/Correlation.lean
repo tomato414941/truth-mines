@@ -17,7 +17,6 @@ namespace TruthMines.DiagonalRamsey.Twin
 
 open Finset Real Filter Topology
 
-
 namespace Layer
 
 variable {ι : Type} {h : ℝ} {μ : ι → ℝ} {X : Finset ι} {H : ℕ}
@@ -70,10 +69,6 @@ theorem mass_le (hn : ∀ j, 0 ≤ A.ν j) (ht : 0 < A.total) (i : ι) :
   rw [mass, div_le_one ht]
   exact sum_le_sum fun j _ ↦ mul_le_of_le_one_right
     (Real.rpow_nonneg (hn j) _) (link_le ..)
-
-theorem prob_le (hn : ∀ j, 0 ≤ A.ν j) (hw : ∑ j ∈ A.Y, A.ν j = 1) (i : ι) :
-    A.prob i ≤ 1 :=
-  (sum_le_sum fun j _ ↦ mul_le_of_le_one_right (hn j) (link_le A.G i j)).trans_eq hw
 
 theorem factor_ge (ht : 0 < A.total) (hd : 0 ≤ A.d) {i : ι} (hi : 0 < A.base i) :
     1 ≤ A.factor i := by
@@ -146,16 +141,6 @@ theorem Maximal.mean (o : A.Maximal H X μ) {t f : ι → ℝ}
   rw [ht i hi hp]
   field_simp
   ring
-
-theorem Maximal.corr_mean (o : A.Maximal H X μ) (hd : 0 ≤ A.d) {v : ι}
-    (hv : 0 < A.mass v) : ∑ i ∈ X, μ i * A.corr H v i = A.diff H v := by
-  have hh : 0 < (H : ℝ) := by exact_mod_cast o.pow_pos
-  have he (j : ι) : A.tilt v 1 j = link A.G v j / A.mass v := by unfold tilt centered; ring
-  rw [o.mean (f := A.tilt v 1) (fun i hi hp ↦ by
-    rw [A.ratio_tilt o.total hh hv (o.high hd hi hp) (o.active i hi hp), one_mul])]
-  simp_rw [he, ← mul_div_assoc, ← sum_div]
-  rw [diff, prob]
-  field_simp
 
 theorem Maximal.center (o : A.Maximal H X μ) (hd : 0 ≤ A.d) (hh : 2 ≤ (H : ℝ))
     (hc : A.cost (correct A.ν A.Y h) ^ H ≤ 1 + 1e-36) :

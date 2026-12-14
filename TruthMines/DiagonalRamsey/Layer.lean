@@ -16,7 +16,6 @@ namespace TruthMines.DiagonalRamsey.Twin
 
 open Finset Real Filter Topology
 
-
 variable {ι : Type} {h : ℝ} {μ : ι → ℝ} {X : Finset ι} {H : ℕ}
 
 open scoped Classical
@@ -46,8 +45,6 @@ def gain (H : ℕ) (i : ι) (f : ι → ℝ) := max (A.ratio i f) 0 ^ H
 def cost (f : ι → ℝ) := (∑ j ∈ A.Y, A.ν j * (f j) ^ h⁻¹) ^ h
 
 theorem part_nn (H : ℕ) (i : ι) : 0 ≤ A.part H i := pow_nonneg (le_max_right ..) _
-theorem gain_nn (H : ℕ) (i : ι) (f : ι → ℝ) : 0 ≤ A.gain H i f :=
-  pow_nonneg (le_max_right ..) _
 
 theorem cost_nn (hn : ∀ i, 0 ≤ A.ν i) {f : ι → ℝ} (hf : ∀ i, 0 ≤ f i) :
     0 ≤ A.cost f :=

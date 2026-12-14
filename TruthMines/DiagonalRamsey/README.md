@@ -45,6 +45,33 @@ requires both edges to be red. Applying the same argument to this
 rectangle improves the terminal estimates inside any putative large
 counterexample. See [the final step](#keeping-the-original-graph-as-an-extra-set-of-columns).
 
+### Why keep the other colour?
+
+In a red step a pivot can leave very few active rows. The number of
+columns it leaves in the red common neighbourhood matters too. At a
+maximizer we can test the remaining rows against the red columns of
+that pivot. This test is especially strong when the red neighbourhoods
+of the surviving rows overlap heavily with the pivot's. The edge colour,
+however, could always select the test with the smaller overlap.
+
+The free choice of weights in the *other* neighbourhood helps here.
+Tilt the blue columns partway towards the blue neighbours of the same
+pivot, even on a red step. Think of $x,y$ as the scaled red and blue
+covariances of two rows. In the limit the two tests respond like
+$e^{x+\theta y}$ and $e^{y+\theta x}$. A large positive covariance now
+helps in both tests. We need a lower bound for the average of their
+minimum. A polynomial below both responses gives this bound, because
+the two covariance matrices are positive semidefinite. The proof below
+works at finite powers and controls the errors with three additional
+tests in which no clique is extended.
+
+For a sense of the numbers, at balanced degrees the last step uses
+$\tau\approx3.385$, $\sigma\approx3.422$ and $\theta=0.28$. The two
+move bounds are about $0.4124$ and $0.4072$, against a lower bound near
+$0.82017$ for their sum. The two terminal estimates then give a rate of
+about $1.13887$ before allowing for the range of degrees. The interval
+checks in the proof include those margins.
+
 ## Simultaneous estimates
 
 Use natural logarithms. A finite list $\Gamma$ proposes bounds
@@ -279,7 +306,7 @@ $$
  D_i(f)&=1+w T_{vi}/H, &
  T_{vi}&=R_{vi} r_i,\\
  R_{vi}&=\frac{H\,\mathrm{Cov}_\lambda(A_v,A_i)}{m_v m_i}, &
- \mathbb E_{\mu,i} T_{vi}&=\frac{H(t_v-m_v)}{m_v}=:\Delta_v .
+ \Delta_v&=\frac{H(t_v-m_v)}{m_v}.
 \end{aligned}
 $$
 
@@ -607,3 +634,31 @@ the logarithm and exponential bounds used to check the move prices.
 use the same arithmetic for 18 rectangular intervals and three final
 intervals. The last dense case uses one additional row of the first
 checker. No numerical optimizer or external data file is required.
+
+### Independent replay
+
+After the build, the Lean toolchain also provides the following checks.
+The first replays the modules. The second exports just the final theorem
+and its dependencies for Nanoda to type-check independently. It prints
+the statement and the definition of `EventualUpper` and rejects any
+axiom outside the three listed below.
+
+```sh
+lake env leanchecker-paranoid -v TruthMines.DiagonalRamsey
+lake env leanexport TruthMines.DiagonalRamsey.Certificate -- \
+  TruthMines.DiagonalRamsey.diagonal_ramsey > .lake/ramsey.export
+cat > .lake/ramsey.json <<'JSON'
+{
+  "export_file_path": ".lake/ramsey.export",
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "unpermitted_axiom_hard_error": true,
+  "nat_extension": true,
+  "string_extension": true,
+  "pp_declars": ["TruthMines.DiagonalRamsey.diagonal_ramsey",
+                 "TruthMines.DiagonalRamsey.EventualUpper"],
+  "pp_to_stdout": true,
+  "print_success_message": true
+}
+JSON
+lake env nanoda_bin .lake/ramsey.json
+```

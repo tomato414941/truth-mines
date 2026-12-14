@@ -58,7 +58,6 @@ theorem Kernel.scale {K : ι → ι → ℝ} (h : Kernel S K) {c : ℝ} (hc : 0 
   simp only [sum_mul]
   exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
 
-
 theorem Kernel.add {K R : ι → ι → ℝ} (h : Kernel S K) (hr : Kernel S R) :
     Kernel S (fun v i ↦ K v i + R v i) := by
   constructor
@@ -105,8 +104,8 @@ theorem poly_mean (P : Profile) (ha : (0 : ℝ) ≤ P.A) (hb : (0 : ℝ) ≤ P.B
   refine hh.trans_eq ?_
   simp only [← sum_add_distrib, mul_sum]
   refine sum_congr rfl fun v _ ↦ sum_congr rfl fun i _ ↦ ?_
-  simp only [poly, factor, mul_add]
-  ring
+  rw [← mul_add, poly, factor, mul_comm _ (P.w : ℝ), mul_comm _ (P.B : ℝ),
+    mul_comm _ (P.A : ℝ), mul_assoc (μ v)]
 
 end Profile
 
