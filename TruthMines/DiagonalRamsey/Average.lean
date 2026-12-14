@@ -26,12 +26,12 @@ open scoped Classical
 def orient (G : SimpleGraph ι) (v i : ι) (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
   if G.Adj v i then f x y else f y x
 
-private lemma main_sum (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
+private lemma main_sum (θ : ℝ) (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
     (t u : ι → ℝ) (μ : ι → ℝ) :
-    ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.38 * y)) (t i) (u i) =
-      ∑ i ∈ nb G S v, μ i * both H (t i) (0.38 * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.38 * t i) +
-      μ v * both H (u v) (0.38 * t v) := by
+    ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (θ * y)) (t i) (u i) =
+      ∑ i ∈ nb G S v, μ i * both H (t i) (θ * u i) +
+      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (θ * t i) +
+      μ v * both H (u v) (θ * t v) := by
   rw [← sum_nb G hv]
   congr 1
   · congr 1
@@ -42,11 +42,11 @@ private lemma main_sum (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
         simp [orient, ha.2]
   · simp [orient]
 
-private lemma orient_combine (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : ℝ) :
-    orient G v i (combine (both H)) x y =
-      orient G v i (fun a b ↦ both H a (0.38 * b)) x y +
-        0.000002 * (both H x (-0.75 * y) + both H (-0.75 * x) y) +
-        0.000002 * both H (-0.75 * x) (-0.75 * y) := by
+private lemma orient_combine (θ : ℝ) (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : ℝ) :
+    orient G v i (combine θ (both H)) x y =
+      orient G v i (fun a b ↦ both H a (θ * b)) x y +
+        1e-11 * (both H x (-0.19 * y) + both H (-0.19 * x) y) +
+        1e-11 * both H (-0.19 * x) (-0.19 * y) := by
   unfold orient
   split
   · rfl
@@ -54,53 +54,57 @@ private lemma orient_combine (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : �
 
 /-- All tests that occur at one pivot. They have been restricted to the same
 large subset at both ends of each edge. -/
-structure Tests (G : SimpleGraph ι) (H : ℕ) (S : Finset ι) (μ : ι → ℝ)
+structure Tests (θ L : ℝ) (G : SimpleGraph ι) (H : ℕ) (S : Finset ι) (μ : ι → ℝ)
     (v : ι) (t u : ι → ℝ) : Prop where
-  moves : ∑ i ∈ nb G S v, μ i * both H (t i) (0.38 * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.38 * t i) ≤ 0.89055
-  atom : μ v * both H (u v) (0.38 * t v) ≤ 0.00001
-  first : ∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) ≤ 10
-  second : ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i) ≤ 10
-  last : ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) ≤ 8
+  moves : ∑ i ∈ nb G S v, μ i * both H (t i) (θ * u i) +
+      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (θ * t i) ≤ L
+  atom : μ v * both H (u v) (θ * t v) ≤ 0.00001
+  first : ∑ i ∈ S, μ i * both H (t i) (-0.19 * u i) ≤ 100000
+  second : ∑ i ∈ S, μ i * both H (-0.19 * t i) (u i) ≤ 100000
+  last : ∑ i ∈ S, μ i * both H (-0.19 * t i) (-0.19 * u i) ≤ 100000
 
-private theorem Tests.strict {G : SimpleGraph ι} {t u : ι → ℝ}
+private theorem Tests.strict {θ L : ℝ} {G : SimpleGraph ι} {t u : ι → ℝ}
     (h : 1e36 ≤ (H : ℝ)) {v : ι} (hv : v ∈ S)
     (hn : ∀ i, 0 ≤ μ i) (hs : 0.9999999999 ≤ ∑ i ∈ S, μ i)
-    (ht : Tests G H S μ v t u) {x y : ι → ℝ}
+    (ht : Tests θ L G H S μ v t u) {x y : ι → ℝ}
+    {P : Profile} (hp : P.Valid) (hz : (P.z : ℝ) = θ) (hl : L + 0.00002 ≤ P.C)
     (hx : ∀ i ∈ S, |t i - x i| ≤ 1e-9 * |x i|) (hy : ∀ i ∈ S, |u i - y i| ≤ 1e-9 * |y i|) :
-    ∑ i ∈ S, μ i * poly (x i) (y i) < 0 := by
-  have he : (∑ i ∈ S, μ i) * 0.89065 + (∑ i ∈ S, μ i * poly (x i) (y i)) ≤
-      ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.38 * y)) (t i) (u i) +
-      0.000002 * (∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) +
-        ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i)) +
-      0.000002 * ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) := by
+    ∑ i ∈ S, μ i * P.poly (x i) (y i) < 0 := by
+  have he : (∑ i ∈ S, μ i) * (P.C : ℝ) + (∑ i ∈ S, μ i * P.poly (x i) (y i)) ≤
+      ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (θ * y)) (t i) (u i) +
+      1e-11 * (∑ i ∈ S, μ i * both H (t i) (-0.19 * u i) +
+        ∑ i ∈ S, μ i * both H (-0.19 * t i) (u i)) +
+      1e-11 * ∑ i ∈ S, μ i * both H (-0.19 * t i) (-0.19 * u i) := by
     simp only [sum_mul, mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun i hi ↦ ?_
-    have hp : 0.89065 + poly (x i) (y i) ≤
-        orient G v i (combine (both H)) (t i) (u i) := by
+    have hp : (P.C : ℝ) + P.poly (x i) (y i) ≤
+        orient G v i (combine θ (both H)) (t i) (u i) := by
+      rw [← hz]
       unfold orient
       split
-      · exact response_bound h (hx i hi) (hy i hi)
-      rw [poly_swap]
-      exact response_bound h (hy i hi) (hx i hi)
+      · exact response_bound hp h (hx i hi) (hy i hi)
+      rw [P.poly_swap]
+      exact response_bound hp h (hy i hi) (hx i hi)
     rw [orient_combine] at hp
     linarith only [mul_le_mul_of_nonneg_left hp (hn i)]
-  rw [main_sum G H hv] at he
-  linarith only [he, hs, ht.moves, ht.atom,
+  rw [main_sum θ G H hv] at he
+  linarith only [he, mul_le_mul_of_nonneg_right hs hp.clo, hl, hp.chi, ht.moves, ht.atom,
     ht.first, ht.second, ht.last]
 
 /-- At least one row of two scaled Gram matrices must violate the tests. -/
-theorem tests_impossible {G : SimpleGraph ι} {R B : ι → ι → ℝ} {r s : ι → ℝ}
+theorem tests_impossible {θ L : ℝ} (hz : Admissible θ L)
+    {G : SimpleGraph ι} {R B : ι → ι → ℝ} {r s : ι → ℝ}
     (h : 1e36 ≤ (H : ℝ)) (hR : Kernel S R) (hB : Kernel S B)
     (hn : ∀ i, 0 ≤ μ i) (hp : ∀ i ∈ S, 0 < μ i) (hs : 0.9999999999 ≤ ∑ i ∈ S, μ i)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hr : ∀ i ∈ S, |r i - a| ≤ 1e-9 * a) (hu : ∀ i ∈ S, |s i - b| ≤ 1e-9 * b)
-    (ht : ∀ v ∈ S, Tests G H S μ v (fun i ↦ R v i * r i) (fun i ↦ B v i * s i)) :
+    (ht : ∀ v ∈ S, Tests θ L G H S μ v (fun i ↦ R v i * r i) (fun i ↦ B v i * s i)) :
     False := by
   have hne : S.Nonempty := by
     obtain ⟨i, hi, _⟩ := exists_ne_zero_of_sum_ne_zero (show (∑ i ∈ S, μ i) ≠ 0 by linarith)
     exact ⟨i, hi⟩
-  have hc := poly_mean (hR.scale ha.le) (hB.scale hb.le) μ
+  obtain ⟨P,hP,hz,hl⟩ := hz
+  have hc := P.poly_mean hP.alo hP.blo hP.wlo (hR.scale ha.le) (hB.scale hb.le) μ
   have he {t c : ℝ} (hc : 0 < c) (hd : |t - c| ≤ 1e-9 * c) (u : ℝ) :
       |u * t - u * c| ≤ 1e-9 * |u * c| := by
     rw [← mul_sub, abs_mul, abs_mul, abs_of_pos hc, mul_left_comm (1e-9 : ℝ)]
@@ -108,7 +112,7 @@ theorem tests_impossible {G : SimpleGraph ι} {R B : ι → ι → ℝ} {r s : �
   apply not_lt_of_ge hc
   refine sum_neg ?_ hne
   intro v hv
-  exact mul_neg_of_pos_of_neg (hp v hv) ((ht v hv).strict h hv hn hs
+  exact mul_neg_of_pos_of_neg (hp v hv) ((ht v hv).strict h hv hn hs hP hz hl
     (fun i hi ↦ he ha (hr i hi) _) (fun i hi ↦ he hb (hu i hi) _))
 
 /-- Small excess over the tangent forces a small first absolute moment. -/

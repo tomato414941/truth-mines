@@ -18,14 +18,14 @@ open Finset Real Filter Topology
 
 
 /-- Bounds for the costs of both clique moves together and the auxiliary tests. -/
-structure Prices (p q J K u v : ℝ) : Prop where
-  moves : exp (-u + full p J + partialCost q K) + exp (-v + full q K + partialCost p J) ≤
-    0.89055
-  first : exp (full p J + (K * log 1.75 + 0.000001)) ≤ 10
-  second : exp ((J * log 1.75 + 0.000001) + full q K) ≤ 10
-  last : exp ((J + K) * log 1.75 + 0.000002) ≤ 8
+structure Prices (θ L p q J K u v : ℝ) : Prop where
+  valid : Admissible θ L
+  moves : exp (-u + full p J + partialCost q K θ) + exp (-v + full q K + partialCost p J θ) ≤ L
+  first : exp (full p J + (K * log 1.19 + 0.000001)) ≤ 100000
+  second : exp ((J * log 1.19 + 0.000001) + full q K) ≤ 100000
+  last : exp ((J + K) * log 1.19 + 0.000002) ≤ 100000
 
-variable {ι : Type} {h h' D J K a b u z p q δ γ : ℝ} {H : ℕ} {X S T U : Finset ι}
+variable {ι : Type} {θ L h h' D J K a b u z p q δ γ : ℝ} {H : ℕ} {X S T U : Finset ι}
     {A : Layer ι h} {B : Layer ι h'} {v : ι}
 
 namespace Winner
@@ -37,9 +37,9 @@ theorem measure (i : ι) (hi : 0 < rows H X A B i) (hd : 0 ≤ A.d) : 0 < A.mass
   hd.trans_lt (A.mass_gt o.maximal.total (o.active hi))
 
 /-- The responses at an arbitrary pair of nonnegative tilts. -/
-theorem test {x y : ℝ} (ha : Ready H h J a p) (hb : Ready H h' K b q)
+theorem test {x y : ℝ} (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
     (ga : A.Good H p v) (gb : B.Good H q v)
-    (hx : -0.75 ≤ x) (hx' : x ≤ 1) (hy : -0.75 ≤ y) (hy' : y ≤ 1)
+    (hx : -0.19 ≤ x) (hx' : x ≤ 1) (hy : -0.19 ≤ y) (hy' : y ≤ 1)
     (hf : A.SupportedOn T (A.tilt v x)) (hg : B.SupportedOn U (B.tilt v y))
     (hj : Joint H S (A.onSet T) (B.onSet U) (value H X A B * D)) :
     ∑ i ∈ S, rows H X A B i * both H (x * A.corr H v i) (y * B.corr H v i) ≤
@@ -55,9 +55,9 @@ theorem test {x y : ℝ} (ha : Ready H h J a p) (hb : Ready H h' K b q)
       (o.swap.measure i hi' (hb.ppos.le.trans gb.base)) (o.swap.active hi')]
   rfl
 
-theorem unrestricted {x y r s : ℝ} (ha : Ready H h J a p) (hb : Ready H h' K b q)
+theorem unrestricted {x y r s : ℝ} (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
     (ga : A.Good H p v) (gb : B.Good H q v)
-    (hx : -0.75 ≤ x) (hx' : x ≤ 1) (hy : -0.75 ≤ y) (hy' : y ≤ 1)
+    (hx : -0.19 ≤ x) (hx' : x ≤ 1) (hy : -0.19 ≤ y) (hy' : y ≤ 1)
     (hr : A.cost (A.tilt v x) ^ H ≤ exp r) (hs : B.cost (B.tilt v y) ^ H ≤ exp s)
     (hS : S ⊆ X) :
     ∑ i ∈ S, rows H X A B i * both H (x * A.corr H v i) (y * B.corr H v i) ≤
@@ -69,27 +69,27 @@ theorem unrestricted {x y r s : ℝ} (ha : Ready H h J a p) (hb : Ready H h' K b
   rw [exp_add]
   exact mul_le_mul hr hs (pow_nonneg (B.cost_nn o.swap.nn (gb.nonnegative hb hy hy')) _) (exp_pos _).le
 
-theorem main_test (ha : Ready H h J a p) (hb : Ready H h' K b q)
+theorem main_test (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
     (ga : A.Good H p v) (gb : B.Good H q v) (hd : 0 ≤ D)
     (ht : A.SupportedOn T (A.tilt v 1))
     (hj : Joint H S (A.onSet T) B (value H X A B * (D * exp (-u)))) :
-    ∑ i ∈ S, rows H X A B i * both H (A.corr H v i) (0.38 * B.corr H v i) ≤
-      D * exp (-u + full p J + partialCost q K) := by
-  have he := o.test ha hb ga gb (by norm_num) le_rfl (by norm_num) (by norm_num)
-    ht (B.all (B.tilt v 0.38)) hj
+    ∑ i ∈ S, rows H X A B i * both H (A.corr H v i) (θ * B.corr H v i) ≤
+      D * exp (-u + full p J + partialCost q K θ) := by
+  have he := o.test ha hb ga gb (by norm_num) le_rfl (by linarith [hb.positive]) hb.lt_one.le
+    ht (B.all (B.tilt v θ)) hj
   simp only [one_mul] at he
   refine he.trans ?_
   rw [exp_add, exp_add, ← mul_assoc, ← mul_assoc]
   exact mul_le_mul (mul_le_mul_of_nonneg_left (ga.cost_full ha) (mul_nonneg hd (exp_pos _).le))
     (gb.cost_partial hb)
-    (pow_nonneg (B.cost_nn o.swap.nn (gb.nonnegative hb (by norm_num) (by norm_num))) _)
+    (pow_nonneg (B.cost_nn o.swap.nn (gb.nonnegative hb (by linarith [hb.positive]) hb.lt_one.le)) _)
     (by positivity)
 
-theorem move (ha : Ready H h J a p) (hb : Ready H h' K b q)
+theorem move (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
     (ga : A.Good H p v) (gb : B.Good H q v) (hS : S ⊆ X)
     (hj : Joint H (nb A.G X v) (A.onSet (nb A.G A.Y v)) B (value H X A B * exp (-u))) :
-    ∑ i ∈ nb A.G S v, rows H X A B i * both H (A.corr H v i) (0.38 * B.corr H v i) ≤
-      exp (-u + full p J + partialCost q K) := by
+    ∑ i ∈ nb A.G S v, rows H X A B i * both H (A.corr H v i) (θ * B.corr H v i) ≤
+      exp (-u + full p J + partialCost q K θ) := by
   have he := o.main_test (S := nb A.G X v) (D := 1) (u := u) ha hb ga gb zero_le_one (A.restrict_nb v)
     (by rw [one_mul]; exact hj)
   rw [one_mul] at he
@@ -97,10 +97,10 @@ theorem move (ha : Ready H h J a p) (hb : Ready H h' K b q)
   intro i hi
   exact mem_nb.mpr ⟨hS (mem_nb.mp hi).1, (mem_nb.mp hi).2⟩
 
-theorem defeats (ha : Ready H h J a p) (hb : Ready H h' K b q)
+theorem defeats (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
     (hpa : p ≤ A.d) (hqb : q ≤ B.d) (hδ : 0 < δ) (hγ : 0 < γ)
     (la : Locked H X A B δ) (lb : Locked H X B A γ)
-    (hp : Prices p q J K u z) (hg : B.G = A.Gᶜ)
+    (hp : Prices θ L p q J K u z) (hg : B.G = A.Gᶜ)
     (sa : Spread A.ν A.Y a) (sb : Spread B.ν B.Y b)
     (hatom : (A.Y.card : ℝ) ^ ((1 - h) * H) * (B.Y.card : ℝ) ^ ((1 - h') * H) ≤
       value H X A B * (0.00001 * exp (-z)))
@@ -120,7 +120,7 @@ theorem defeats (ha : Ready H h J a p) (hb : Ready H h' K b q)
     A.regular ha.large o.maximal.total hd hδ (o.active (hs i hi).1) (hs i hi).2.1
   have ht (i : ι) (hi : i ∈ S) :=
     B.regular hb.large o.swap.maximal.total he hγ (o.swap.active (hvb i hi)) (hs i hi).2.2
-  refine tests_impossible (G := A.G) ha.large (A.kernel o.nn H S) (B.kernel o.swap.nn H S)
+  refine tests_impossible (G := A.G) hp.valid ha.large (A.kernel o.nn H S) (B.kernel o.swap.nn H S)
     o.row_nn (fun i hi ↦ (hs i hi).1) hm (Layer.reference_pos hd hδ) (Layer.reference_pos he hγ)
     (fun i hi ↦ (hr i hi).2) (fun i hi ↦ (ht i hi).2) ?_
   intro v hv
@@ -129,7 +129,7 @@ theorem defeats (ha : Ready H h J a p) (hb : Ready H h' K b q)
   have gb : B.Good H q v :=
     ⟨o.swap.nn, o.swap.unit, hqb.trans (B.mass_gt o.swap.maximal.total (o.swap.active (hvb v hv))).le,
       hqb, (ht v hv).1⟩
-  change Tests A.G H S (rows H X A B) v (A.corr H v) (B.corr H v)
+  change Tests θ L A.G H S (rows H X A B) v (A.corr H v) (B.corr H v)
   constructor
   · have hred := o.move ha hb ga gb hS (ra v (hS hv))
     have hblue := o.swap.move hb ha gb ga hS (u := z)
@@ -142,7 +142,8 @@ theorem defeats (ha : Ready H h J a p) (hb : Ready H h' K b q)
       (by norm_num) (B.all _) (by rw [value_swap H X B A]; exact hj.swap)
     rw [sum_singleton, rows_swap H X B A] at hu
     refine hu.trans (mul_le_of_le_one_right (by norm_num) ?_)
-    linarith only [hp.moves, exp_pos (-u + full p J + partialCost q K)]
+    obtain ⟨P,hP,_,hL⟩ := hp.valid
+    linarith only [hp.moves, hL, hP.chi, exp_pos (-u + full p J + partialCost q K θ)]
   · have he := o.unrestricted ha hb ga gb (by norm_num) le_rfl le_rfl (by norm_num)
       (ga.cost_full ha) (gb.cost_negative hb) hS
     simp only [one_mul] at he
@@ -160,7 +161,7 @@ theorem defeats (ha : Ready H h J a p) (hb : Ready H h' K b q)
 end Winner
 
 /-- Deleting a proper subset of the columns is an induction step. -/
-theorem Winner.spread (o : Winner H X A B) (ha : Ready H h J a p)
+theorem Winner.spread (o : Winner H X A B) (ha : Ready H h J a p θ)
     {η : ℝ} (he : 2 * a * J = η)
     (cut : ∀ T ⊂ A.Y, Joint H X (A.onSet T) B
       (value H X A B * ((T.card : ℝ) ^ η / (A.Y.card : ℝ) ^ η))) : Spread A.ν A.Y a := by

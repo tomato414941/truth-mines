@@ -31,7 +31,7 @@ def Sweep (H : ℕ) (X : Finset ι) (A : Layer ι h) (B : Layer ι h') (D : ℝ)
 
 /-- Moving just one threshold, keeping its column weights fixed. -/
 def Locked (H : ℕ) (X : Finset ι) (A : Layer ι h) (B : Layer ι h') (δ : ℝ) : Prop :=
-  ∀ t : ℝ, -0.25 ≤ t → t ≤ 0.25 →
+  ∀ t : ℝ, -0.125 ≤ t → t ≤ 0.125 →
     (1 + t) ^ H * value H X (A.shift (t * δ)) B ≤ value H X A B
 
 theorem Winner.below (o : Winner H X A B) : A.d < 1 := by
@@ -41,8 +41,8 @@ theorem Winner.below (o : Winner H X A B) : A.d < 1 := by
   exact (A.mass_gt o.maximal.total he).trans_le (A.mass_le o.nn o.maximal.total i)
 
 /-- The interval of permitted changes is uniform since every threshold
-starts at or above 3/7. -/
-private theorem locked_of_max (hd : 3 / 7 ≤ A.d) (hδ : 0 < δ) (hγ : 0 < γ)
+starts at or above 0.16. -/
+private theorem locked_of_max (hd : 0.16 ≤ A.d) (hδ : 0 < δ) (hγ : 0 < γ)
     (o : Winner H X (A.shift δ) B)
     (hm : ∀ a ∈ Set.Icc (0 : ℝ) 1, (a * γ) ^ H * value H X (A.shift a) B ≤
       (δ * γ) ^ H * value H X (A.shift δ) B) :
@@ -59,7 +59,7 @@ private theorem locked_of_max (hd : 3 / 7 ≤ A.d) (hδ : 0 < δ) (hγ : 0 < γ)
   exact le_of_mul_le_mul_left hc (by positivity)
 
 theorem failed_sweep [Fintype ι] (hH : 0 < H) (ha : 0 < h) (hb : 0 < h')
-    (hd : 0 ≤ D) (hp : 3 / 7 ≤ A.d) (hq : 3 / 7 ≤ B.d)
+    (hd : 0 ≤ D) (hp : 0.16 ≤ A.d) (hq : 0.16 ≤ B.d)
     (hf : ¬ Sweep H X A B D) :
     A.Y.Nonempty ∧ B.Y.Nonempty ∧ ∃ (δ γ : ℝ) (α β : ι → ℝ),
       0 < δ ∧ 0 < γ ∧ δ ≤ 1 ∧ γ ≤ 1 ∧
@@ -127,7 +127,7 @@ def change (H : ℕ) (t y : ℝ) := max ((1 + t) * (1 - t * y)) 0 ^ H
 private lemma change_nn (H : ℕ) (t y : ℝ) : 0 ≤ change H t y :=
   pow_nonneg (le_max_right ..) _
 
-private lemma Layer.change_id (A : Layer ι h) {t : ℝ} (ht : -0.25 ≤ t)
+private lemma Layer.change_id (A : Layer ι h) {t : ℝ} (ht : -0.125 ≤ t)
     {i : ι} (hi : 0 < A.base i) :
     A.part H i * change H t (A.sensitivity δ i) =
       (1 + t) ^ H * (A.shift (t * δ)).part H i := by
@@ -141,7 +141,7 @@ private lemma Layer.change_id (A : Layer ι h) {t : ℝ} (ht : -0.25 ≤ t)
   field_simp
 
 theorem Locked.test (o : Winner H X A B) (hl : Locked H X A B δ)
-    {t : ℝ} (ht : -0.25 ≤ t) (ht' : t ≤ 0.25) :
+    {t : ℝ} (ht : -0.125 ≤ t) (ht' : t ≤ 0.125) :
     ∑ i ∈ X, rows H X A B i * change H t (A.sensitivity δ i) ≤ 1 := by
   apply le_of_mul_le_mul_left _ o.pos
   rw [mul_one]

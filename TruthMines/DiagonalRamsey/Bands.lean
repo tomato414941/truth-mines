@@ -36,12 +36,19 @@ def Band (Γ : Set (ℝ × ℝ)) (p q U V : ℝ) : Prop :=
       ε * S.card ≤ X.card → Degrees G X S p → Degrees Gᶜ X S q →
         (S.card : ℝ) ≤ exp (U * k + V * m + (C - L))
 
-theorem Band.swap (hb : Band Γ p q U V) : Band Γ q p V U := by
+/-- An estimate on a degree interval can be mixed with any global line.
+The saving can be arbitrarily large, so any positive share suffices. -/
+theorem Band.mix {a b θ u v : ℝ} (hd : Band Γ p q u v) (hs : Supported Γ a b)
+    (hθ : 0 < θ) (hθ' : θ ≤ 1) (ha : θ * u + (1 - θ) * a ≤ U)
+    (hb : θ * v + (1 - θ) * b ≤ V) : Band Γ p q U V := by
   intro ε he L
-  filter_upwards [hb ε he L] with C hC
-  intro n G hf X S k m hk hm hs hx hp hq
-  rw [add_comm (V * k)]
-  exact hC Gᶜ hf.swap X S m k hm (by simpa using hk) hs hx hq (by simpa using hp)
+  filter_upwards [hd ε he (L / θ)] with C hC
+  intro n G hf X S k m hk hm hx hX h hp
+  rw [← add_sub_assoc]
+  have hc := hC G hf X S k m hk hm hx hX h hp
+  rw [← add_sub_assoc] at hc
+  exact mix_exp (t := 0) hθ.le hθ' ha hb hc
+    (by simpa using hs C G hf S k m hk hm) (by simp [mul_div_cancel₀ _ hθ.ne'])
 
 theorem degree_pair (G : SimpleGraph ι) {i : ι} (hi : i ∈ S) :
     ((nb G S i).card : ℝ) + (nb Gᶜ S i).card + 1 = S.card := by

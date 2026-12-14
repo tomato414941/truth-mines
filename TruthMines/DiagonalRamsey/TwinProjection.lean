@@ -100,11 +100,11 @@ private theorem terminal {n : ℕ} {F : SimpleGraph (Fin n)} {X Y Z : Finset (Fi
   linarith only [congrArg (fun x ↦ x * (Y.card : ℝ) ^ η * (Z.card : ℝ) ^ ξ) he]
 
 /-- Application of the simultaneous descent, with independent column slopes. -/
-theorem joint_band (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
-    (hp : 3 / 7 ≤ p) (hp' : p ≤ 1) (hq : 3 / 7 ≤ q) (hq' : q ≤ 1)
+theorem joint_band {θ L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
+    (hp : 0.16 ≤ p) (hp' : p ≤ 1) (hq : 0.16 ≤ q) (hq' : q ≤ 1)
     (hr : p < r) (ht : q < t)
     (ha : Supported Γ (u / τ) c) (hb : Supported Γ (z / σ) d)
-    (prices : Prices p q (τ + η) (σ + ξ) u z)
+    (prices : Prices θ L₀ p q (τ + η) (σ + ξ) u z)
     (hu : u + σ * d ≤ (1 + τ + σ) * U) (hz : z + τ * c ≤ (1 + τ + σ) * V) :
     Band Γ r t U V := by
   let a := η / (2 * (τ + η))
@@ -113,8 +113,10 @@ theorem joint_band (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
   have hb₀ : 0 < b := by unfold b; positivity
   have ha₁ : a ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
   have hb₁ : b ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
-  obtain ⟨H, e₁, e₂⟩ := ((eventually_ready (add_pos hτ hη) ha₀ ha₁ hp hp').and
-    (eventually_ready (add_pos hσ hξ) hb₀ hb₁ hq hq')).exists
+  have hθ : 0 ≤ θ := by linarith [prices.valid.bounds.1]
+  have hθ' := prices.valid.bounds.2
+  obtain ⟨H, e₁, e₂⟩ := ((eventually_ready (add_pos hτ hη) ha₀ ha₁ hp hp' hθ hθ').and
+    (eventually_ready (add_pos hσ hξ) hb₀ hb₁ hq hq' hθ hθ')).exists
   have he : 2 * a * (τ + η) = η := by unfold a; field_simp
   have hf : 2 * b * (σ + ξ) = ξ := by unfold b; field_simp
   intro ε hε L

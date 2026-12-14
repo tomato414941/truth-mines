@@ -27,7 +27,7 @@ theorem Supported.swap (h : Supported Γ a b) : Supported Γ b a := by
   have ht := h C Gᶜ hf.swap S l k hl (by simpa using hk)
   rwa [add_comm (a * l)] at ht
 
-private theorem mix_exp {N r t C L : ℝ} {k l : ℕ}
+theorem mix_exp {N r t C L : ℝ} {k l : ℕ}
     (hθ : 0 ≤ θ) (hθ' : θ ≤ 1) (ha : θ * u + (1 - θ) * a ≤ A)
     (hb : θ * v + (1 - θ) * b ≤ B)
     (h₁ : N ≤ exp (u * k + v * l + C - r)) (h₂ : N ≤ exp (a * k + b * l + C - t))

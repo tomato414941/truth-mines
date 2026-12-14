@@ -6,11 +6,10 @@ public import TruthMines.DiagonalRamsey.Fixed
 /-!
 # Enclosing the two-colour correlation test
 
-Write each cube as the difference of the cubes of the positive and
-negative parts. On each rectangle replace any convex component with
-negative coefficient by its tangent at the midpoint. This gives a
-separately convex upper bound for the polynomial. Compare it at the
-four corners with an affine lower bound for the exponential sum.
+For s = x + y, bound the factor of xy on a short interval in s.
+Use a tangent to the exponential. The residual is quadratic in x - y,
+concave in s at fixed factor and affine in the factor at fixed s.
+Thus four rational discriminant tests suffice per interval.
 -/
 
 @[expose] public section
@@ -20,152 +19,18 @@ namespace TruthMines.DiagonalRamsey.Twin
 
 open Finset Real Filter Topology
 
+
 open TruthMines.DiagonalRamsey.Cert
 
 /-- The main move and three unrestricted perturbations. -/
-def combine (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
-  f x (0.38 * y) + 0.000002 * (f x (-0.75 * y) + f (-0.75 * x) y) +
-    0.000002 * f (-0.75 * x) (-0.75 * y)
+def combine (z : ℝ) (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+  f x (z * y) + 1e-11 * (f x (-0.19 * y) + f (-0.19 * x) y) +
+    1e-11 * f (-0.19 * x) (-0.19 * y)
 
-def envelope (x y : ℝ) : ℝ :=
-  0.99999 * combine (fun a b ↦ exp (a + b)) x y
-
-private def sqTest (c x y : ℝ) := if 0 ≤ y then x ^ 2 else 2 * c * x - c ^ 2
-
-private def cube (x : ℝ) := max x 0 ^ 3
-
-private def slope (c x : ℝ) := 3 * max c 0 ^ 2 * x - 2 * max c 0 ^ 3
-
-private lemma slope_le (c x : ℝ) : slope c x ≤ cube x := by
-  let d := max c 0
-  let u := max x 0
-  have hd : 0 ≤ d := le_max_right ..
-  have hu : 0 ≤ u := le_max_right ..
-  change 3 * d ^ 2 * x - 2 * d ^ 3 ≤ u ^ 3
-  linarith only [mul_nonneg (sq_nonneg (u - d)) (show 0 ≤ u + 2 * d by positivity),
-    mul_le_mul_of_nonneg_left (show x ≤ u from le_max_left ..) (sq_nonneg d)]
-
-private def cbTest (c x y : ℝ) :=
-  if 0 ≤ y then cube x - slope (-c) (-x) else slope c x - cube (-x)
-
-private lemma cube_range (c x : ℝ) :
-    slope c x - cube (-x) ≤ x ^ 3 ∧ x ^ 3 ≤ cube x - slope (-c) (-x) := by
-  have h : cube x - cube (-x) = x ^ 3 := by
-    unfold cube
-    rcases le_total 0 x with hx | hx
-    · rw [max_eq_left hx, max_eq_right (neg_nonpos.mpr hx)]
-      ring
-    rw [max_eq_right hx, max_eq_left (neg_nonneg.mpr hx)]
-    ring
-  constructor <;> linarith only [h, slope_le c x, slope_le (-c) (-x)]
-
-private def upper (c g x y : ℝ) :=
-  0.570855 * (x + y) + 0.71058 * (x * y) +
-    0.14385 * (sqTest c x y * y + sqTest g y x * x) +
-    0.0044 * (cbTest c x y * y + cbTest g y x * x)
-
-private lemma poly_le (c g x y : ℝ) : poly x y ≤ upper c g x y := by
-  have he (a b t : ℝ) : a ^ 2 * b ≤ sqTest t a b * b := by
-    unfold sqTest
-    split
-    · exact le_rfl
-    exact mul_le_mul_of_nonpos_right (by nlinarith [sq_nonneg (a - t)]) (by linarith)
-  have hc (a b t : ℝ) : a ^ 3 * b ≤ cbTest t a b * b := by
-    unfold cbTest
-    split
-    · exact mul_le_mul_of_nonneg_right (cube_range t a).2 (by assumption)
-    exact mul_le_mul_of_nonpos_right (cube_range t a).1 (by linarith)
-  unfold poly upper
-  linarith only [he x y c, he y x g, hc x y c, hc y x g]
+def envelope (z x y : ℝ) : ℝ :=
+  0.99999 * (exp (x + z * y) + 1e-11 * exp (-0.19 * (x + y)))
 
 private def mix (t a b : ℝ) := t * a + (1 - t) * b
-
-private lemma mix_chord (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1)
-    (y : ℝ) :
-    sqTest c (mix t a b) y * y ≤ mix t (sqTest c a y * y) (sqTest c b y * y) := by
-  by_cases hy : 0 ≤ y
-  · simp only [sqTest, hy, ↓reduceIte, mix]
-    linarith only [mul_nonneg (mul_nonneg (mul_nonneg ht (sub_nonneg.mpr ht'))
-      (sq_nonneg (a - b))) hy]
-  simp only [sqTest, hy, ↓reduceIte]
-  unfold mix
-  exact le_of_eq (by ring)
-
-private lemma mix_other (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) (y : ℝ) :
-    sqTest c y (mix t a b) * mix t a b ≤
-      mix t (sqTest c y a * a) (sqTest c y b * b) := by
-  have hh (u : ℝ) : sqTest c y (mix t a b) * u ≤ sqTest c y u * u := by
-    have hu : 2 * c * y - c ^ 2 ≤ y ^ 2 := by nlinarith [sq_nonneg (y - c)]
-    unfold sqTest
-    split <;> split
-    · exact le_rfl
-    · exact mul_le_mul_of_nonpos_right hu (by linarith)
-    · exact mul_le_mul_of_nonneg_right hu (by assumption)
-    · exact le_rfl
-  have h := add_le_add (mul_le_mul_of_nonneg_left (hh a) ht)
-    (mul_le_mul_of_nonneg_left (hh b) (sub_nonneg.mpr ht'))
-  simpa only [mix, mul_add, mul_left_comm] using h
-
-private lemma cube_chord (t a b : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    cube (mix t a b) ≤ mix t (cube a) (cube b) := by
-  set x := mix t a b
-  have h : slope x x = cube x := by
-    unfold slope cube
-    rcases le_total 0 x with hx | hx
-    · rw [max_eq_left hx]; ring
-    rw [max_eq_right hx]; ring
-  rw [← h]
-  refine le_trans (le_of_eq ?_) (add_le_add (mul_le_mul_of_nonneg_left (slope_le x a) ht)
-    (mul_le_mul_of_nonneg_left (slope_le x b) (sub_nonneg.mpr ht')))
-  unfold slope
-  dsimp [x, mix]
-  ring
-
-private lemma cb_chord (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) (y : ℝ) :
-    cbTest c (mix t a b) y * y ≤ mix t (cbTest c a y * y) (cbTest c b y * y) := by
-  by_cases hy : 0 ≤ y
-  · have h := mul_le_mul_of_nonneg_right (cube_chord t a b ht ht') hy
-    simp only [cbTest, hy, ↓reduceIte, mix, slope] at h ⊢
-    linarith only [h]
-  have h := mul_le_mul_of_nonpos_right (cube_chord t (-a) (-b) ht ht') (le_of_not_ge hy)
-  rw [show mix t (-a) (-b) = -mix t a b by unfold mix; ring] at h
-  simp only [cbTest, hy, ↓reduceIte, mix, slope] at h ⊢
-  linarith only [h]
-
-private lemma cb_other (t a b c : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) (y : ℝ) :
-    cbTest c y (mix t a b) * mix t a b ≤
-      mix t (cbTest c y a * a) (cbTest c y b * b) := by
-  have hh (u : ℝ) : cbTest c y (mix t a b) * u ≤ cbTest c y u * u := by
-    have hu := (cube_range c y).1.trans (cube_range c y).2
-    unfold cbTest
-    split <;> split
-    · exact le_rfl
-    · exact mul_le_mul_of_nonpos_right hu (by linarith)
-    · exact mul_le_mul_of_nonneg_right hu (by assumption)
-    · exact le_rfl
-  have h := add_le_add (mul_le_mul_of_nonneg_left (hh a) ht)
-    (mul_le_mul_of_nonneg_left (hh b) (sub_nonneg.mpr ht'))
-  simpa only [mix, mul_add, mul_left_comm] using h
-
-private theorem poly_first (c g t a b y : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    upper c g (mix t a b) y ≤ mix t (upper c g a y) (upper c g b y) := by
-  have h₁ := mix_chord t a b c ht ht' y
-  have h₂ := mix_other t a b g ht ht' y
-  have h₃ := cb_chord t a b c ht ht' y
-  have h₄ := cb_other t a b g ht ht' y
-  unfold mix at h₁ h₂ h₃ h₄
-  unfold upper mix
-  linarith only [h₁, h₂, h₃, h₄]
-
-private theorem poly_last (c g t a b x : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    upper c g x (mix t a b) ≤ mix t (upper c g x a) (upper c g x b) := by
-  have h₁ := mix_chord t a b g ht ht' x
-  have h₂ := mix_other t a b c ht ht' x
-  have h₃ := cb_chord t a b g ht ht' x
-  have h₄ := cb_other t a b c ht ht' x
-  unfold mix at h₁ h₂ h₃ h₄
-  unfold upper mix
-  linarith only [h₁, h₂, h₃, h₄]
 
 private theorem mix_of_between {x a b : ℝ} (ha : a ≤ x) (hb : x ≤ b) :
     ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ x = mix t a b := by
@@ -178,43 +43,7 @@ private theorem mix_of_between {x a b : ℝ} (ha : a ≤ x) (hb : x ≤ b) :
   field_simp
   ring
 
-/-- Rational affine lower estimate. -/
-private structure Sheet where
-  x : ℚ
-  y : ℚ
-  c : ℚ
-
-private def Sheet.atR (f : Sheet) (x y : ℝ) : ℝ :=
-  f.x * x + f.y * y + f.c
-
-private def Sheet.atQ (f : Sheet) (x y : ℚ) : ℚ :=
-  f.x * x + f.y * y + f.c
-
-private lemma between (f : Sheet) {a b d e c g x y : ℝ}
-    (hx : a ≤ x) (hx' : x ≤ b) (hy : d ≤ y) (hy' : y ≤ e)
-    (h₁ : 0.89065 + upper c g a d ≤ f.atR a d) (h₂ : 0.89065 + upper c g b d ≤ f.atR b d)
-    (h₃ : 0.89065 + upper c g a e ≤ f.atR a e) (h₄ : 0.89065 + upper c g b e ≤ f.atR b e) :
-    0.89065 + upper c g x y ≤ f.atR x y := by
-  obtain ⟨u, hu, hu', rfl⟩ := mix_of_between hx hx'
-  obtain ⟨v, hv, hv', rfl⟩ := mix_of_between hy hy'
-  have row (z : ℝ) (l : 0.89065 + upper c g a z ≤ f.atR a z) (r : 0.89065 + upper c g b z ≤ f.atR b z) :
-      0.89065 + upper c g (mix u a b) z ≤ f.atR (mix u a b) z := by
-    have hc := poly_first c g u a b z hu hu'
-    unfold mix at hc
-    unfold Sheet.atR at l r ⊢
-    unfold mix
-    linarith only [hc, mul_le_mul_of_nonneg_left l hu,
-      mul_le_mul_of_nonneg_left r (sub_nonneg.mpr hu')]
-  have hc := poly_last c g v d e (mix u a b) hv hv'
-  have l := row d h₁ h₂
-  have r := row e h₃ h₄
-  unfold mix at hc
-  unfold Sheet.atR at l r ⊢
-  unfold mix at l r ⊢
-  linarith only [hc, mul_le_mul_of_nonneg_left l hv,
-    mul_le_mul_of_nonneg_left r (sub_nonneg.mpr hv')]
-
-private def expQ (t : ℚ) : ℚ :=
+def expQ (t : ℚ) : ℚ :=
   power ⌊(prec : ℚ) + t * scale⌋.toNat 11 / (prec : ℚ)
 
 private theorem expQ_le (t : ℚ) : (expQ t : ℝ) ≤ exp t := by
@@ -239,119 +68,222 @@ private theorem expQ_le (t : ℚ) : (expQ t : ℝ) ≤ exp t := by
   rw [he0, show power 0 11 = 0 by decide +kernel, Nat.cast_zero, zero_div]
   exact (exp_pos _).le
 
-private def lower (a b t : ℚ) : Sheet :=
-  let w := expQ t
-  ⟨w * a, w * b, w * (1 - t)⟩
+namespace Profile
 
-private theorem lower_le (a b t : ℚ) (x y : ℝ) :
-    (lower a b t).atR x y ≤ exp (a * x + b * y) := by
-  let z : ℝ := a * x + b * y - (t : ℝ)
-  have h : (0 : ℝ) ≤ expQ t := by
-    unfold expQ
-    positivity
-  calc
-    _ = (expQ t : ℝ) * (z + 1) := by
-      simp only [Sheet.atR, lower, Rat.cast_mul, Rat.cast_sub, Rat.cast_one, z]
-      ring
-    _ ≤ (expQ t : ℝ) * exp z := mul_le_mul_of_nonneg_left (add_one_le_exp _) h
-    _ ≤ exp t * exp z := mul_le_mul_of_nonneg_right (expQ_le _) (exp_pos _).le
-    _ = _ := by rw [← exp_add]; congr 1; unfold z; ring
+private def slack (P : Profile) (c t y s k d : ℝ) : ℝ :=
+  c * (1 - t + (1 + P.z) * s / 2) + y - P.C - P.A * s - k * s ^ 2 / 4 +
+    c * (1 - P.z) * d / 2 + k * d ^ 2 / 4
 
-private def addSheets (l₀ l₁ l₂ l₃ : Sheet) : Sheet :=
-  let f (z : Sheet → ℚ) :=
-    0.99999 * (z l₀ + 0.000002 * (z l₁ + z l₂) + 0.000002 * z l₃)
-  ⟨f Sheet.x, f Sheet.y, f Sheet.c⟩
-
-private def sheet (a b d e : ℚ) : Sheet :=
-  let t (r s : ℚ) :=
-    min ((r * (a + b) + s * (d + e)) / 2)
-      (min (r * a) (r * b) + min (s * d) (s * e) + 1/2)
-  let f (r s : ℚ) := lower r s (t r s)
-  addSheets (f 1 0.38) (f 1 (-0.75)) (f (-0.75) 1) (f (-0.75) (-0.75))
-
-private theorem sheet_le (a b d e : ℚ) (x y : ℝ) :
-    (sheet a b d e).atR x y ≤ envelope x y := by
-  let t (r s : ℚ) :=
-    min ((r * (a + b) + s * (d + e)) / 2)
-      (min (r * a) (r * b) + min (s * d) (s * e) + 1/2)
-  let f (r s : ℚ) := lower r s (t r s)
-  have he (m n k l : Sheet) : (addSheets m n k l).atR x y =
-      0.99999 * (m.atR x y + 0.000002 * (n.atR x y + k.atR x y) + 0.000002 * l.atR x y) := by
-    norm_num [Sheet.atR, addSheets]
+private theorem between {P : Profile} {c t y a b r u s k d : ℝ}
+    (hs : a ≤ s) (hs' : s ≤ b) (hk : r ≤ k) (hk' : k ≤ u) (hp : 0 ≤ k)
+    (h₁ : 0 ≤ P.slack c t y a r d) (h₂ : 0 ≤ P.slack c t y a u d)
+    (h₃ : 0 ≤ P.slack c t y b r d) (h₄ : 0 ≤ P.slack c t y b u d) :
+    0 ≤ P.slack c t y s k d := by
+  obtain ⟨v,hv,hv',he⟩ := mix_of_between hk hk'
+  have step (x : ℝ) (h : 0 ≤ P.slack c t y x r d) (h' : 0 ≤ P.slack c t y x u d) :
+      0 ≤ P.slack c t y x k d := by
+    rw [he]
+    refine (add_nonneg (mul_nonneg hv h) (mul_nonneg (sub_nonneg.mpr hv') h')).trans_eq ?_
+    unfold slack mix
     ring
-  change (addSheets (f 1 0.38) (f 1 (-0.75)) (f (-0.75) 1) (f (-0.75) (-0.75))).atR x y ≤ _
-  rw [he]
-  have h (r s : ℚ) : (f r s).atR x y ≤ exp (r * x + s * y) :=
-    lower_le _ _ _ _ _
-  have hm := h 1 0.38
-  have hn := h 1 (-0.75)
-  have hk := h (-0.75) 1
-  have hl := h (-0.75) (-0.75)
-  simp only [Rat.cast_one, Rat.cast_neg, Rat.cast_ofScientific, one_mul] at hm hn hk hl
-  unfold envelope combine
-  gcongr
+  obtain ⟨w,hw,hw',hs⟩ := mix_of_between hs hs'
+  rw [hs]
+  have hi := add_nonneg (mul_nonneg hw (step a h₁ h₂))
+    (mul_nonneg (sub_nonneg.mpr hw') (step b h₃ h₄))
+  refine hi.trans ?_
+  unfold slack mix
+  linarith only [mul_nonneg (mul_nonneg (mul_nonneg hw (sub_nonneg.mpr hw')) hp)
+    (sq_nonneg (a - b))]
 
-private def sqQ (c x y : ℚ) := if 0 ≤ y then x ^ 2 else 2 * c * x - c ^ 2
+def corner (P : Profile) (c t y s k : ℚ) : Bool :=
+  let u := c * (1 - t + (1 + P.z) * s / 2) + y - P.C - P.A * s - k * s ^ 2 / 4
+  decide (0 ≤ k ∧ 0 ≤ u ∧ c ^ 2 * (1 - P.z) ^ 2 ≤ 4 * k * u)
 
-private def slopeQ (c x : ℚ) := 3 * max c 0 ^ 2 * x - 2 * max c 0 ^ 3
+private theorem quadratic {u k b : ℝ} (hk : 0 ≤ k) (hu : 0 ≤ u)
+    (he : b ^ 2 ≤ 4 * k * u) (d : ℝ) : 0 ≤ u + b * d / 2 + k * d ^ 2 / 4 := by
+  rcases hk.eq_or_lt with h | h
+  · have hb : b = 0 := by rw [← h] at he; nlinarith
+    simpa [← h, hb] using hu
+  apply nonneg_of_mul_nonneg_right _ (show 0 < 4 * k by positivity)
+  linarith only [he, sq_nonneg (k * d + b)]
 
-private def cbQ (c x y : ℚ) :=
-  if 0 ≤ y then max x 0 ^ 3 - slopeQ (-c) (-x) else slopeQ c x - max (-x) 0 ^ 3
+private theorem corner_le {P : Profile} {c t y s k : ℚ} (h : P.corner c t y s k) (d : ℝ) :
+    0 ≤ P.slack c t y s k d := by
+  obtain ⟨hk,hu,he⟩ := of_decide_eq_true h
+  have hh := (Rat.cast_le (K := ℝ)).mpr he
+  have hp := (Rat.cast_le (K := ℝ)).mpr hu
+  simp only [Rat.cast_zero, Rat.cast_one, Rat.cast_ofNat, Rat.cast_mul, Rat.cast_add,
+    Rat.cast_sub, Rat.cast_div, Rat.cast_pow] at hh hp
+  rw [← mul_pow] at hh
+  exact quadratic (Rat.cast_nonneg.mpr hk) hp hh d
 
-private def corner (f : Sheet) (c g x y : ℚ) : Bool :=
-  decide (0.89065 + (0.570855 * (x + y) + 0.71058 * (x * y) +
-    0.14385 * (sqQ c x y * y + sqQ g y x * x) + 0.0044 * (cbQ c x y * y + cbQ g y x * x)) ≤ f.atQ x y)
+def factorQ (P : Profile) (s : ℚ) : ℚ := P.B * (1 + P.w * s) ^ 16
 
-private theorem corner_le {f : Sheet} {a b c g : ℚ} (h : corner f c g a b) :
-    0.89065 + upper c g a b ≤ f.atR a b := by
-  have ht := (Rat.cast_le (K := ℝ)).mpr (of_decide_eq_true h)
-  simpa only [Sheet.atQ, Sheet.atR, upper, sqQ, sqTest, apply_ite Rat.cast, Rat.cast_mul, Rat.cast_add,
-    Rat.cast_sub, Rat.cast_ofScientific, Rat.cast_pow, Rat.cast_ofNat,
-    Rat.cast_nonneg, cbQ, cbTest, cube, slopeQ, slope, Rat.cast_max, Rat.cast_neg,
-    Rat.cast_zero] using ht
+def low (P : Profile) (a : ℚ) : ℚ :=
+  if 0 ≤ 1 + P.w * a then P.factorQ a else 0
 
-private def patch (a b d e : ℚ) : Bool :=
-  let f := sheet a b d e
-  let c := (a + b) / 2
-  let g := (d + e) / 2
-  corner f c g a d && corner f c g b d && corner f c g a e && corner f c g b e
+def high (P : Profile) (a b : ℚ) : ℚ := max (P.factorQ a) (P.factorQ b)
 
-private def grid (a b d e : ℚ) : ℕ → Bool
-  | 0 => patch a b d e
+private lemma factor_cast (P : Profile) (s : ℚ) : (P.factorQ s : ℝ) = P.factor s := by
+  simp [factorQ, factor]
+
+private lemma factor_range {P : Profile} {a b : ℚ} {s : ℝ}
+    (hb : (0 : ℝ) ≤ P.B) (hw : (0 : ℝ) ≤ P.w) (hs : a ≤ s) (hs' : s ≤ b) :
+    (P.low a : ℝ) ≤ P.factor s ∧ P.factor s ≤ P.high a b ∧ 0 ≤ P.factor s := by
+  have hu : 0 ≤ P.factor s := mul_nonneg hb (Even.pow_nonneg (by decide : Even 16) _)
+  have he (x : ℝ) : P.factor x = (P.B : ℝ) * |1 + P.w * x| ^ 16 := by
+    rw [factor, (show Even (16 : ℕ) by decide).pow_abs]
+  have hl := add_le_add_right (mul_le_mul_of_nonneg_left hs hw) (1 : ℝ)
+  have hr := add_le_add_right (mul_le_mul_of_nonneg_left hs' hw) (1 : ℝ)
+  refine ⟨?_, ?_, hu⟩
+  · unfold low
+    split
+    · rename_i h
+      rw [factor_cast, factor, factor]
+      have h' := (Rat.cast_nonneg (K := ℝ)).mpr h
+      push_cast at h'
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ h' hl _) hb
+    simpa using hu
+  · rw [high, Rat.cast_max, factor_cast, factor_cast, he, he, he]
+    rcases le_total 0 (1 + P.w * s) with h | h
+    · apply le_max_of_le_right
+      exact mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (abs_nonneg _) ((abs_of_nonneg h).le.trans (hr.trans (le_abs_self _))) _) hb
+    · apply le_max_of_le_left
+      exact mul_le_mul_of_nonneg_left
+        (pow_le_pow_left₀ (abs_nonneg _) ((abs_of_nonpos h).le.trans
+          ((neg_le_neg hl).trans (neg_le_abs _))) _) hb
+
+
+/-- Search for a tangent near the minimizer at the midpoint. The proof
+only needs the four corner tests to pass, irrespective of how t is chosen. -/
+def search (P : Profile) (m a b : ℚ) : ℕ → ℚ
+  | 0 => (a + b) / 2
   | n + 1 =>
-    patch a b d e ||
-      (let x := (a + b) / 2
-       let y := (d + e) / 2
-       grid a x d y n && grid x b d y n && grid a x y e n && grid x b y e n)
+    let t := (a + b) / 2
+    if (t - (1 + P.z) * m / 2) * P.factorQ m + 0.99999 * (1 - P.z) ^ 2 * expQ t / 2 < 0
+    then P.search m t b n else P.search m a t n
 
-private lemma grid_le {x y : ℝ} {a b d e : ℚ} {n : ℕ} (h : grid a b d e n)
-    (hx : a ≤ x) (hx' : x ≤ b) (hy : d ≤ y) (hy' : y ≤ e) :
-    0.89065 + poly x y ≤ envelope x y := by
-  induction n generalizing a b d e
-  all_goals
-    by_cases hp : patch a b d e
-    · simp only [patch, Bool.and_eq_true] at hp
-      obtain ⟨⟨⟨h₁,h₂⟩,h₃⟩,h₄⟩ := hp
-      have hu := between _ hx hx' hy hy' (corner_le h₁) (corner_le h₂) (corner_le h₃) (corner_le h₄)
-      exact (add_le_add_right (poly_le _ _ x y) _).trans (hu.trans (sheet_le _ _ _ _ _ _))
-    simp only [grid, hp, Bool.false_or, Bool.and_eq_true, Bool.false_eq_true] at h
-  rename_i n ih
+/-- A quadratic approximation avoids repeated exponential searches in the
+densely subdivided central interval. Only the corner tests have to be exact. -/
+def contact (P : Profile) (m : ℚ) : ℚ :=
+  if m < -5 then 0
+  else if m ≤ 5 then -0.364694 + 0.512325 * m - 0.01669 * m ^ 2
+  else P.search m 0 65 8
+
+def slope (m t : ℚ) := if m < -5 then 0 else 0.99999 * expQ t
+
+def error (b : ℚ) := 0.99999 * 1e-11 * expQ (-0.19 * b)
+
+def patch (P : Profile) (a b : ℚ) : Bool :=
+  let m := (a + b) / 2
+  let t := P.contact m
+  let test := P.corner (slope m t) t (error b)
+  test a (P.low a) && test a (P.high a b) && test b (P.low a) && test b (P.high a b)
+
+private theorem tangent (m t : ℚ) (x : ℝ) :
+    (slope m t : ℝ) * (1 - t + x) ≤ 0.99999 * exp x := by
+  unfold slope
+  split
+  · rw [Rat.cast_zero, zero_mul]
+    positivity
+  have hp : (0 : ℝ) ≤ expQ t := by unfold expQ; positivity
+  rw [Rat.cast_mul, Rat.cast_ofScientific, mul_assoc]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  calc
+    _ ≤ (expQ t : ℝ) * exp (x - t) := by
+      exact mul_le_mul_of_nonneg_left (by linarith only [add_one_le_exp (x - t)]) hp
+    _ ≤ exp t * exp (x - t) := mul_le_mul_of_nonneg_right (expQ_le _) (exp_pos _).le
+    _ = _ := by rw [← exp_add, add_sub_cancel]
+
+private theorem error_le {b : ℚ} {s : ℝ} (h : s ≤ b) :
+    (error b : ℝ) ≤ 0.99999 * 1e-11 * exp (-0.19 * s) := by
+  simp only [error, Rat.cast_mul, Rat.cast_ofScientific]
+  refine mul_le_mul_of_nonneg_left ((expQ_le _).trans ?_) (by norm_num)
+  rw [exp_le_exp, Rat.cast_mul, Rat.cast_neg, Rat.cast_ofScientific]
+  linarith
+
+private theorem patch_le {P : Profile} {x y : ℝ} {a b : ℚ}
+    (hb : (0 : ℝ) ≤ P.B) (hw : (0 : ℝ) ≤ P.w) (h : P.patch a b)
+    (hx : a ≤ x + y) (hy : x + y ≤ b) :
+    P.C + P.poly x y ≤ envelope P.z x y := by
+  simp only [patch, Bool.and_eq_true] at h
   obtain ⟨⟨⟨h₁,h₂⟩,h₃⟩,h₄⟩ := h
-  rcases le_total x (((a + b) / 2 : ℚ) : ℝ) with h₅ | h₅ <;>
-    rcases le_total y (((d + e) / 2 : ℚ) : ℝ) with h₆ | h₆
-  · exact ih h₁ hx h₅ hy h₆
-  · exact ih h₃ hx h₅ h₆ hy'
-  · exact ih h₂ h₅ hx' hy h₆
-  · exact ih h₄ h₅ hx' h₆ hy'
+  obtain ⟨hk,hk',hp⟩ := factor_range hb hw hx hy
+  have hu := between hx hy hk hk' hp (corner_le h₁ (x - y)) (corner_le h₂ _)
+    (corner_le h₃ _) (corner_le h₄ _)
+  let m := (a + b) / 2
+  let t := P.contact m
+  change 0 ≤ P.slack (slope m t) t (error b) (x + y) _ (x - y) at hu
+  unfold poly envelope
+  unfold slack at hu
+  linarith only [hu, tangent m t (x + P.z * y), error_le hy]
 
+def grid (P : Profile) (a b : ℚ) : ℕ → Bool
+  | 0 => P.patch a b
+  | n + 1 =>
+    P.patch a b || (P.grid a ((a + b) / 2) n && P.grid ((a + b) / 2) b n)
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 8192 in
-theorem compact_envelope {x y : ℝ} (hx : |x| ≤ 128) (hy : |y| ≤ 128) :
-    0.89065 + poly x y ≤ envelope x y := by
-  have hc : grid (-128) 128 (-128) 128 14 := by decide +kernel
-  obtain ⟨hl, hr⟩ := abs_le.mp hx
-  obtain ⟨hb, ht⟩ := abs_le.mp hy
-  exact grid_le hc (by simpa) (by simpa) (by simpa) (by simpa)
+private lemma grid_le {P : Profile} {x y : ℝ} {a b : ℚ} {n : ℕ}
+    (hb : (0 : ℝ) ≤ P.B) (hw : (0 : ℝ) ≤ P.w) (h : P.grid a b n)
+    (hx : a ≤ x + y) (hy : x + y ≤ b) :
+    P.C + P.poly x y ≤ envelope P.z x y := by
+  induction n generalizing a b
+  · exact patch_le hb hw h hx hy
+  rename_i n ih
+  simp only [grid, Bool.or_eq_true, Bool.and_eq_true] at h
+  rcases h with hp | ⟨hl,hr⟩
+  · exact patch_le hb hw hp hx hy
+  rcases le_total (x + y) (((a + b) / 2 : ℚ) : ℝ) with h' | h'
+  · exact ih hl hx h'
+  · exact ih hr h' hy
+
+/-- Conditions for the compact comparison and elementary growth bounds. -/
+structure Valid (P : Profile) : Prop where
+  zlo : (0.2 : ℝ) ≤ P.z
+  zhi : (P.z : ℝ) < 1
+  clo : (0 : ℝ) ≤ P.C
+  chi : (P.C : ℝ) ≤ 1
+  alo : (0 : ℝ) ≤ P.A
+  ahi : (P.A : ℝ) ≤ 1
+  blo : (0 : ℝ) ≤ P.B
+  bhi : (P.B : ℝ) ≤ 1
+  wlo : (0 : ℝ) ≤ P.w
+  whi : (P.w : ℝ) ≤ 0.25
+  compact : ∀ {x y : ℝ}, |x| ≤ 1024 → |y| ≤ 1024 →
+    P.C + P.poly x y ≤ envelope P.z x y
+
+def check (P : Profile) : Bool :=
+  decide (0.2 ≤ P.z ∧ P.z < 1 ∧ 0 ≤ P.C ∧ P.C ≤ 1 ∧ 0 ≤ P.A ∧ P.A ≤ 1 ∧
+    0 ≤ P.B ∧ P.B ≤ 1 ∧ 0 ≤ P.w ∧ P.w ≤ 0.25) && P.grid (-2048) 2048 22
+
+theorem check_sound {P : Profile} (h : P.check) : P.Valid := by
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hz,hz',hc,hc',ha,ha',hb,hb',hw,hw'⟩,ht⟩ := h
+  have hb₀ : (0 : ℝ) ≤ P.B := by exact_mod_cast hb
+  have hw₀ : (0 : ℝ) ≤ P.w := by exact_mod_cast hw
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hb₀, ?_, hw₀, ?_, ?_⟩
+  · simpa using (Rat.cast_le (K := ℝ)).mpr hz
+  · exact_mod_cast hz'
+  · exact_mod_cast hc
+  · exact_mod_cast hc'
+  · exact_mod_cast ha
+  · exact_mod_cast ha'
+  · exact_mod_cast hb'
+  · simpa using (Rat.cast_le (K := ℝ)).mpr hw'
+  · intro x y hx hy
+    obtain ⟨hl,hr⟩ := abs_le.mp hx
+    obtain ⟨hd,hu⟩ := abs_le.mp hy
+    apply grid_le hb₀ hw₀ ht <;> push_cast <;> linarith
+
+end Profile
+
+/-- A choice of the partial tilt and a certified budget for the two moves. -/
+def Admissible (z L : ℝ) : Prop :=
+  ∃ P : Profile, P.Valid ∧ (P.z : ℝ) = z ∧ L + 0.00002 ≤ P.C
+
+theorem Admissible.bounds {z L : ℝ} (h : Admissible z L) : 0.2 ≤ z ∧ z < 1 := by
+  obtain ⟨P,hP,rfl,_⟩ := h
+  exact ⟨hP.zlo,hP.zhi⟩
 
 end TruthMines.DiagonalRamsey.Twin

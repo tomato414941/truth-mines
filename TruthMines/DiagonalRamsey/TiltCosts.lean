@@ -19,26 +19,28 @@ open Finset Real Filter Topology
 
 /-- Costs in the logarithm for a clique step and a partial tilt. -/
 def full (p J : ℝ) := -J * log p + 0.000001
-def partialCost (p J : ℝ) := J * charge p 0.38 + 0.000002
+def partialCost (p J θ : ℝ) := J * charge p θ + 0.000002
 
 /-- Conditions on the common finite row power. -/
-structure Ready (H : ℕ) (h J a p : ℝ) : Prop where
+structure Ready (H : ℕ) (h J a p θ : ℝ) : Prop where
   large : 1e36 ≤ (H : ℝ)
   index : 0 < a
   index' : a ≤ 1
   loss : 0 < 1 - h
   loss' : 2 * (1 - h) ≤ a
   match_pow : (1 - h) * H = J
-  lower : 3 / 7 ≤ p
+  lower : 0.16 ≤ p
   upper : p ≤ 1
-  partial_bound : DiagonalRamsey.tilt p 0.38 h ≤ exp ((J * charge p 0.38 + 0.000001) / H)
+  positive : 0 ≤ θ
+  lt_one : θ < 1
+  partial_bound : DiagonalRamsey.tilt p θ h ≤ exp ((J * charge p θ + 0.000001) / H)
   correct_bound : exp ((H : ℝ) * (15 * (2 * (1 - h) / a) ^ 2)) ≤ 1 + 1e-36
 
-variable {ι : Type} {h p J a : ℝ} {μ : ι → ℝ} {X : Finset ι} {H : ℕ}
+variable {ι : Type} {h p J a θ : ℝ} {μ : ι → ℝ} {X : Finset ι} {H : ℕ}
 
 namespace Ready
 
-variable (b : Ready H h J a p)
+variable (b : Ready H h J a p θ)
 
 include b
 
@@ -77,7 +79,7 @@ structure Good (A : Layer ι h) (H : ℕ) (p : ℝ) (v : ι) : Prop where
 
 namespace Good
 
-variable (g : A.Good H p v) (b : Ready H h J a p)
+variable (g : A.Good H p v) (b : Ready H h J a p θ)
 
 include g b
 
@@ -89,12 +91,12 @@ theorem tbound : A.prob v ≤ (1 + 0.000001 / H) * A.mass v := by
   field_simp
   linarith
 
-theorem nonnegative {u : ℝ} (hl : -0.75 ≤ u) (hr : u ≤ 1) (j : ι) :
+theorem nonnegative {u : ℝ} (hl : -0.19 ≤ u) (hr : u ≤ 1) (j : ι) :
     0 ≤ A.tilt v u j := by
   have hm := g.mpos b
   have ha := b.lower.trans g.high
   have hx := div_nonneg (link_nonneg A.G v j) hm.le
-  have hy : link A.G v j / A.mass v ≤ 7 / 3 :=
+  have hy : link A.G v j / A.mass v ≤ 25 / 4 :=
     (div_le_iff₀ hm).mpr (by linarith [link_le A.G v j])
   unfold tilt centered
   rcases le_total 0 u with hu | hu <;> nlinarith
@@ -151,50 +153,51 @@ theorem cost_full : A.cost (A.tilt v 1) ^ H ≤ exp (full p J) := by
     (g.nonnegative b (by norm_num) le_rfl) (inv_pos.mpr hp) h
   rwa [Real.log_inv, mul_neg, ← neg_mul] at hh
 
-theorem cost_negative : A.cost (A.tilt v (-0.75)) ^ H ≤ exp (J * log 1.75 + 0.000001) := by
+theorem cost_negative : A.cost (A.tilt v (-0.19)) ^ H ≤ exp (J * log 1.19 + 0.000001) := by
   refine g.cap b (by norm_num) (g.nonnegative b le_rfl (by norm_num)) (by norm_num) ?_
   intro i
   unfold tilt centered
   linarith only [div_nonneg (link_nonneg A.G v i) (g.mpos b).le]
 
-theorem cost_partial : A.cost (A.tilt v 0.38) ^ H ≤ exp (partialCost p J) := by
+theorem cost_partial : A.cost (A.tilt v θ) ^ H ≤ exp (partialCost p J θ) := by
   have hm := g.mpos b
   have hh := b.hpos
   have hH := b.pos
   have hle := b.hlt.le
-  let c := boost (A.mass v) 0.38 ^ h⁻¹
-  let d := (1 - 0.38 : ℝ) ^ h⁻¹
+  let c := boost (A.mass v) θ ^ h⁻¹
+  let d := (1 - θ : ℝ) ^ h⁻¹
   let t := 1 + 0.000001 / (H : ℝ)
-  let Z := DiagonalRamsey.tilt p 0.38 h
-  have hd : 0 ≤ d := by unfold d; positivity
-  have hcd : d ≤ c := Real.rpow_le_rpow (by norm_num)
+  let Z := DiagonalRamsey.tilt p θ h
+  have hθ := b.positive
+  have htθ := b.lt_one
+  have hd : 0 ≤ d := Real.rpow_nonneg (by linarith) _
+  have hcd : d ≤ c := Real.rpow_le_rpow (sub_nonneg.mpr htθ.le)
     (le_add_of_nonneg_right (by positivity)) (by positivity)
-  have he : ∑ j ∈ A.Y, A.ν j * (A.tilt v 0.38 j) ^ h⁻¹ =
+  have he : ∑ j ∈ A.Y, A.ν j * (A.tilt v θ j) ^ h⁻¹ =
       d + A.prob v * (c - d) := by
     calc
       _ = ∑ j ∈ A.Y, (A.ν j * d + A.ν j * link A.G v j * (c - d)) := by
         refine sum_congr rfl fun j _ ↦ ?_
         by_cases hj : A.G.Adj v j
-        · have hz : A.tilt v 0.38 j = boost (A.mass v) 0.38 := by
+        · have hz : A.tilt v θ j = boost (A.mass v) θ := by
             simp only [tilt, centered, link, hj, ↓reduceIte, boost]
             ring
           simp only [hz, c, link, hj, ↓reduceIte]; ring
-        simp [tilt, centered, link, hj, d]
-        norm_num
+        simp [tilt, centered, link, hj, d, sub_eq_add_neg]
       _ = _ := by rw [sum_add_distrib, ← sum_mul, ← sum_mul, g.unit, one_mul, prob]
   have ht : 1 ≤ t := le_add_of_nonneg_right (by positivity)
-  have hZ : 1 ≤ Z := tilt_ge b.ppos b.upper (by norm_num) (by norm_num) hh hle
+  have hZ : 1 ≤ Z := tilt_ge b.ppos b.upper hθ htθ hh hle
   have hu : d + A.prob v * (c - d) ≤ t * Z := by
     have hc := mul_le_mul_of_nonneg_right (g.tbound b) (sub_nonneg.mpr hcd)
-    have h₁ := tilt_le b.ppos g.high (z := 0.38) (by norm_num) (by norm_num) hh hle
+    have h₁ := tilt_le b.ppos g.high (z := θ) hθ htθ hh hle
     have h₂ : A.mass v * c + (1 - A.mass v) * d ≤ Z := h₁
     have h₃ : A.prob v * (c - d) ≤ t * A.mass v * (c - d) := hc
     linarith only [h₃, mul_le_mul_of_nonneg_left h₂ (zero_le_one.trans ht),
       mul_le_mul_of_nonneg_right ht hd]
-  have hb : A.cost (A.tilt v 0.38) ≤ t * Z := by
+  have hb : A.cost (A.tilt v θ) ≤ t * Z := by
     unfold cost
     refine le_trans (Real.rpow_le_rpow (sum_nonneg fun j _ ↦ mul_nonneg (g.nonneg j)
-      (Real.rpow_nonneg (g.nonnegative b (by norm_num) (by norm_num) j) _))
+      (Real.rpow_nonneg (g.nonnegative b (by linarith) htθ.le j) _))
       (he.trans_le hu) hh.le) ?_
     exact Real.rpow_le_self_of_one_le (one_le_mul_of_one_le_of_one_le ht hZ) hle
   have ht' : t ≤ exp (0.000001 / H) := by
@@ -202,7 +205,7 @@ theorem cost_partial : A.cost (A.tilt v 0.38) ^ H ≤ exp (partialCost p J) := b
     rw [add_comm]
     exact add_one_le_exp _
   have hx := hb.trans (mul_le_mul ht' b.partial_bound (zero_le_one.trans hZ) (exp_pos _).le)
-  refine (pow_le_pow_left₀ (A.cost_nn g.nonneg (g.nonnegative b (by norm_num) (by norm_num)))
+  refine (pow_le_pow_left₀ (A.cost_nn g.nonneg (g.nonnegative b (by linarith) htθ.le))
     hx H).trans_eq ?_
   rw [← exp_add, ← exp_nat_mul]
   congr 1
@@ -215,13 +218,13 @@ end Layer
 
 /-- The order of quantifiers matters. The row power may depend on the
 target slopes, but all subsequent estimates are uniform over graph sizes. -/
-theorem eventually_ready (hj : 0 < J) (ha : 0 < a) (ha' : a ≤ 1) (hp : 3 / 7 ≤ p)
-    (hp' : p ≤ 1) : ∀ᶠ H : ℕ in atTop, Ready H (1 - (H : ℝ)⁻¹ * J) J a p := by
+theorem eventually_ready (hj : 0 < J) (ha : 0 < a) (ha' : a ≤ 1) (hp : 0.16 ≤ p)
+    (hp' : p ≤ 1) (hθ : 0 ≤ θ) (hθ' : θ < 1) : ∀ᶠ H : ℕ in atTop, Ready H (1 - (H : ℝ)⁻¹ * J) J a p θ := by
   have hp0 : 0 < p := by linarith
-  let L := J * charge p 0.38 + 0.000001
-  have he : HasDerivAt (fun e ↦ tilt p 0.38 (1 - e * J) - exp (e * L))
-      (J * charge p 0.38 - L) 0 := by
-    have hu := tilt_deriv hp0 (by norm_num : (0 : ℝ) ≤ 0.38) (by norm_num) J
+  let L := J * charge p θ + 0.000001
+  have he : HasDerivAt (fun e ↦ tilt p θ (1 - e * J) - exp (e * L))
+      (J * charge p θ - L) 0 := by
+    have hu := tilt_deriv hp0 hθ hθ' J
     have hv := (((hasDerivAt_id' (0 : ℝ)).mul_const L).exp)
     simpa only [zero_mul, exp_zero, one_mul, Pi.sub_def] using hu.sub hv
   have hl := decreases he (by unfold L; linarith)
@@ -238,8 +241,8 @@ theorem eventually_ready (hj : 0 < J) (ha : 0 < a) (ha' : a ≤ 1) (hp : 3 / 7 �
     with H ht hu hv hH
   have hpos : (0 : ℝ) < H := by linarith
   refine ⟨hH, ha, ha', by rw [sub_sub_cancel]; positivity,
-    by rw [sub_sub_cancel]; exact hv.le, by rw [sub_sub_cancel]; field_simp, hp, hp', ?_, ?_⟩
-  · have hid : tilt p 0.38 1 = 1 := by simpa [tilt] using boost_id hp0 0.38
+    by rw [sub_sub_cancel]; exact hv.le, by rw [sub_sub_cancel]; field_simp, hp, hp', hθ, hθ', ?_, ?_⟩
+  · have hid : tilt p θ 1 = 1 := by simpa [tilt] using boost_id hp0 θ
     simp only [zero_mul, sub_zero, hid, exp_zero, sub_self] at ht
     rw [div_eq_inv_mul]
     exact (sub_neg.mp ht).le

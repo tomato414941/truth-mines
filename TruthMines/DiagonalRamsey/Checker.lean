@@ -38,7 +38,7 @@ def ref (xs : List Line) (i : ℕ) : Line :=
   let x := xs.getD (i / 2) ⟨0,0⟩
   if i % 2 = 0 then x else ⟨x.b,x.a⟩
 
-private theorem ref_sound {xs : List Line} {i : ℕ} (h : i / 2 < xs.length) :
+theorem ref_sound {xs : List Line} {i : ℕ} (h : i / 2 < xs.length) :
     Supported (family xs) (val (ref xs i).a) (val (ref xs i).b) := by
   have ht := supported_of_mem (mem_family (get_mem h ⟨0,0⟩))
   unfold ref
@@ -46,7 +46,7 @@ private theorem ref_sound {xs : List Line} {i : ℕ} (h : i / 2 < xs.length) :
   · exact ht
   · exact ht.swap
 
-private theorem mix_le {θ x y z : ℕ} (ht : θ ≤ scale)
+theorem mix_le {θ x y z : ℕ} (ht : θ ≤ scale)
     (h : θ * x + (scale - θ) * y ≤ scale * z) :
     val θ * val x + (1 - val θ) * val y ≤ val z := by
   have hh := Nat.cast_le (α := ℝ) |>.mpr h

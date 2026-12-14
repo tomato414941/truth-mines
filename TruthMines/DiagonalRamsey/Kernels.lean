@@ -8,7 +8,7 @@ public import TruthMines.DiagonalRamsey.Powers
 
 The red and blue common-neighbour matrices are Gram matrices. Their
 entrywise products have nonnegative quadratic forms. We use mixed products
-up to degree four after bringing each layer to a common row scale.
+of all orders after bringing each layer to a common row scale.
 -/
 
 @[expose] public section
@@ -58,25 +58,56 @@ theorem Kernel.scale {K : ι → ι → ℝ} (h : Kernel S K) {c : ℝ} (hc : 0 
   simp only [sum_mul]
   exact sum_congr rfl fun _ _ ↦ sum_congr rfl fun _ _ ↦ by ring
 
-/-- All seven monomials have nonnegative mean for a pair of Gram kernels. -/
-def poly (x y : ℝ) : ℝ :=
-  0.570855 * (x + y) + 0.71058 * (x * y) + 0.14385 * (x ^ 2 * y + y ^ 2 * x) +
-    0.0044 * (x ^ 3 * y + y ^ 3 * x)
 
-theorem poly_swap (x y : ℝ) : poly x y = poly y x := by unfold poly; ring
+theorem Kernel.add {K R : ι → ι → ℝ} (h : Kernel S K) (hr : Kernel S R) :
+    Kernel S (fun v i ↦ K v i + R v i) := by
+  constructor
+  intro A hA f
+  simpa only [add_mul, mul_add, sum_add_distrib] using add_nonneg (h.schur hA f) (hr.schur hA f)
 
-theorem poly_mean {R B : ι → ι → ℝ} (hR : Kernel S R) (hB : Kernel S B) (μ : ι → ℝ) :
-    0 ≤ ∑ v ∈ S, μ v * ∑ i ∈ S, μ i * poly (R v i) (B v i) := by
-  have h₀ := add_nonneg (hR.positive μ) (hB.positive μ)
-  have h₁ := hR.schur hB.positive μ
-  have h₂ := add_nonneg (hR.schur (hR.schur hB.positive) μ) (hB.schur (hB.schur hR.positive) μ)
-  have h₃ := add_nonneg (hR.schur (hR.schur (hR.schur hB.positive)) μ)
-    (hB.schur (hB.schur (hB.schur hR.positive)) μ)
-  refine (add_nonneg (add_nonneg (add_nonneg (mul_nonneg (show (0 : ℝ) ≤ 0.570855 by norm_num) h₀)
-    (mul_nonneg (show (0 : ℝ) ≤ 0.71058 by norm_num) h₁))
-    (mul_nonneg (show (0 : ℝ) ≤ 0.14385 by norm_num) h₂))
-    (mul_nonneg (show (0 : ℝ) ≤ 0.0044 by norm_num) h₃)).trans_eq ?_
-  simp only [mul_sum, ← sum_add_distrib]
-  exact sum_congr rfl fun v _ ↦ sum_congr rfl fun i _ ↦ by unfold poly; ring
+theorem Kernel.pow {K : ι → ι → ℝ} (h : Kernel S K) (n : ℕ) :
+    Kernel S (fun v i ↦ K v i ^ n) := by
+  induction n with
+  | zero =>
+    constructor
+    intro A hA
+    simpa only [pow_zero, one_mul] using hA
+  | succ n ih =>
+    constructor
+    intro A hA
+    simpa only [pow_succ, mul_assoc] using ih.schur (h.schur hA)
+
+/-- Coefficients of the polynomial used to compare one pair of moves. -/
+structure Profile where
+  z : ℚ
+  C : ℚ
+  A : ℚ
+  B : ℚ
+  w : ℚ
+
+namespace Profile
+
+def factor (P : Profile) (s : ℝ) : ℝ := P.B * (1 + P.w * s) ^ 16
+
+def poly (P : Profile) (x y : ℝ) : ℝ := P.A * (x + y) + P.factor (x + y) * (x * y)
+
+theorem poly_swap (P : Profile) (x y : ℝ) : P.poly x y = P.poly y x := by
+  rw [poly, poly, add_comm x y, mul_comm x y]
+
+/-- Every monomial has nonnegative mean by Schur positivity. -/
+theorem poly_mean (P : Profile) (ha : (0 : ℝ) ≤ P.A) (hb : (0 : ℝ) ≤ P.B) (hw : (0 : ℝ) ≤ P.w)
+    {R B : ι → ι → ℝ} (hR : Kernel S R) (hB : Kernel S B) (μ : ι → ℝ) :
+    0 ≤ ∑ v ∈ S, μ v * ∑ i ∈ S, μ i * P.poly (R v i) (B v i) := by
+  have one : Kernel S (fun _ _ ↦ 1) := by simpa only [pow_zero] using hR.pow 0
+  have plus := hR.add hB
+  have term := ((one.add (plus.scale hw)).pow 16).scale hb
+  have hh := add_nonneg ((plus.scale ha).positive μ) (term.schur (hR.schur hB.positive) μ)
+  refine hh.trans_eq ?_
+  simp only [← sum_add_distrib, mul_sum]
+  refine sum_congr rfl fun v _ ↦ sum_congr rfl fun i _ ↦ ?_
+  simp only [poly, factor, mul_add]
+  ring
+
+end Profile
 
 end TruthMines.DiagonalRamsey.Twin

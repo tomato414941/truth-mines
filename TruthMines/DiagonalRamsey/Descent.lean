@@ -94,8 +94,8 @@ def side (G : SimpleGraph ι) (p h : ℝ) (Y : Finset ι) : Layer ι h := ⟨G, 
 
 /-- The terminal comparison comes from ordinary Ramsey bounds on each
 column set. This statement has no assumptions on other intermediate states. -/
-theorem descent [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p) (hb : Ready H h' K b q)
-    (hp : Prices p q J K u z) (he : 2 * a * J = η) (hf : 2 * b * K = ξ)
+theorem descent {θ L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
+    (hp : Prices θ L₀ p q J K u z) (he : 2 * a * J = η) (hf : 2 * b * K = ξ)
     (hη : 0 < η) (hξ : 0 < ξ)
     (terminal : ∀ (X Y Z : Finset ι) (k m : ℕ), Arena G X Y Z k m l n →
       (Y.card : ℝ) ^ J * (Z.card : ℝ) ^ K ≤ cap u z L η ξ k m Y Z * (0.00001 * exp (-z)))
