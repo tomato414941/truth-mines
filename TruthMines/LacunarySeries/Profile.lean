@@ -120,7 +120,7 @@ theorem Hadamard.enumerate (hu : Hadamard u ρ) {a b : ℝ} (ha : 0 < a)
     (ha' : a ∉ profile u s) (hb' : b ∉ profile u s)
     {A : Finset ℝ} (hA : ∀ r, r ∈ A ↔ r ∈ profile u s ∩ Set.Icc a b) :
     ∀ᶠ n in s.along, Set.InjOn (fun r => index u s r n) A ∧
-      ∀ k, (a * s.t n ≤ u k ∧ (u k : ℝ) ≤ b * s.t n) ↔
+      ∀ k, (a * s.t n < u k ∧ (u k : ℝ) ≤ b * s.t n) ↔
         ∃ r ∈ A, index u s r n = k := by
   have hi : ∀ᶠ n in s.along, Set.InjOn (fun r => index u s r n) A := by
     have hh : ∀ᶠ n in s.along, ∀ r ∈ A, ∀ r' ∈ A,
@@ -132,10 +132,10 @@ theorem Hadamard.enumerate (hu : Hadamard u ρ) {a b : ℝ} (ha : 0 < a)
       exact (hn (congrArg u he)).elim
     exact hh.mono fun _ hn _ hr _ hr' => hn _ hr _ hr'
   have hin : ∀ᶠ n in s.along, ∀ r ∈ A,
-      (exponent u s r n : ℝ) / s.t n ∈ Set.Icc a b := by
+      (exponent u s r n : ℝ) / s.t n ∈ Set.Ioc a b := by
     refine (eventually_all_finset A).mpr fun r hr => ?_
     obtain ⟨hm,h₁,h₂⟩ := (hA r).mp hr
-    exact (normalized hm).eventually (Icc_mem_nhds
+    exact (normalized hm).eventually (Ioc_mem_nhds
       (h₁.lt_of_ne (fun he => ha' (he.symm ▸ hm))) (h₂.lt_of_ne fun he => hb' (he ▸ hm)))
   have hout : ∀ᶠ n in s.along, ∀ k, (u k : ℝ) / s.t n ∈ Set.Icc a b →
       ∃ r ∈ A, index u s r n = k := by
@@ -152,7 +152,7 @@ theorem Hadamard.enumerate (hu : Hadamard u ρ) {a b : ℝ} (ha : 0 < a)
     exact hn.2 ⟨r, (hA r).mpr hr, hne⟩
   filter_upwards [s.positive, hi, hin, hout] with n ht hi' hin' hout'
   refine ⟨hi', fun k => ?_⟩
-  rw [← le_div_iff₀ ht, ← div_le_iff₀ ht]
-  exact ⟨hout' k, fun ⟨r,hr,he⟩ => he ▸ hin' r hr⟩
+  rw [← lt_div_iff₀ ht, ← div_le_iff₀ ht]
+  exact ⟨fun h => hout' k ⟨h.1.le, h.2⟩, fun ⟨r,hr,he⟩ => he ▸ hin' r hr⟩
 
 end TruthMines.LacunarySeries
