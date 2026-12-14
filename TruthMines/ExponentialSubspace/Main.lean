@@ -107,4 +107,29 @@ theorem exp_rat_mem (q : ℚ) : Complex.exp (q : ℂ) ∈ exponentialField := by
   · simpa only [one_mul, sum_singleton, Finset.attach_eq_univ] using
       (sum_attach ({(q : ℂ)} : Finset ℂ) Complex.exp).symm
 
+
+/-- The rationality test also admits nonrational conjugate frequencies,
+for instance the pairs giving cos(1) and cosh(√2). -/
+theorem symmetric_pair_mem {z : ℂ} {q : ℚ} (hz : z^2 = (q : ℂ)) :
+    (Complex.exp z + Complex.exp (-z)) / 2 ∈ exponentialField := by
+  by_cases he : z = -z
+  · have h : z = 0 := by linear_combination he / 2
+    rw [h, neg_zero, Complex.exp_zero, one_add_one_eq_two, div_self (by norm_num : (2 : ℂ) ≠ 0)]
+    exact exponentialField.one_mem
+  apply exponentialField.div_mem _ (by exact_mod_cast exponentialField.natCast_mem 2)
+  apply IntermediateField.subset_adjoin
+  refine ⟨{z,-z}, fun _ => 1, fun n => ?_, ?_⟩
+  · rw [← Finset.attach_eq_univ]
+    simp only [one_mul, sum_attach _ (fun x : ℂ => x^n), sum_insert (by simpa using he : z ∉ ({-z} : Finset ℂ)),
+      sum_singleton]
+    rcases Nat.even_or_odd n with (⟨k, rfl⟩ | ⟨k, rfl⟩)
+    · refine ⟨q^k + q^k, ?_⟩
+      rw [← two_mul k, pow_mul, pow_mul, neg_sq, hz, Rat.cast_add, Rat.cast_pow]
+    · refine ⟨0, ?_⟩
+      rw [pow_succ, pow_succ (-z), pow_mul, pow_mul, neg_sq]
+      push_cast
+      ring
+  · simpa only [one_mul, sum_insert (by simpa using he : z ∉ ({-z} : Finset ℂ)), sum_singleton,
+      Finset.attach_eq_univ] using (sum_attach ({z,-z} : Finset ℂ) Complex.exp).symm
+
 end TruthMines.ExponentialSubspace

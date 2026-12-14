@@ -13,7 +13,8 @@ The rationality condition says precisely that the corresponding sum of
 exponentials in $z$ has rational Taylor coefficients at zero. It applies
 to each **generator**, before taking quotients. For instance $e^q$ belongs
 to $E$ for all rational $q$ by [`exp_rat_mem`](Main.lean). Taking frequencies
-$i,-i$ and coefficients $1/2,1/2$ gives $\cos(1)$.
+$i,-i$ and coefficients $1/2,1/2$ gives $\cos(1)$ by
+[`symmetric_pair_mem`](Main.lean).
 
 [**`subspace_theorem`**](Main.lean) proves the following. Let $d\ge 2$ and let
 $L_1,\ldots,L_d$ be independent linear forms in $d$ variables with coefficients
