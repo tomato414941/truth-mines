@@ -41,7 +41,7 @@ theorem score_partition {v : ι} (hv : v ∈ X) :
 def simplex (X : Finset ι) : Set (ι → ℝ) :=
   Set.Icc (fun _ ↦ 0) (fun _ ↦ 1) ∩ {μ | ∑ i ∈ X, μ i = 1}
 
-private theorem simplex_nonempty (hX : X.Nonempty) : (simplex X).Nonempty := by
+theorem simplex_nonempty (hX : X.Nonempty) : (simplex X).Nonempty := by
   classical
   obtain ⟨i, hi⟩ := hX
   refine ⟨fun j ↦ if i = j then 1 else 0, ⟨?_, ?_⟩, ?_⟩
@@ -50,13 +50,13 @@ private theorem simplex_nonempty (hX : X.Nonempty) : (simplex X).Nonempty := by
   · change (∑ j ∈ X, if i = j then (1 : ℝ) else 0) = 1
     simp [hi]
 
-private theorem simplex_compact [Fintype ι] (X : Finset ι) : IsCompact (simplex X) := by
+theorem simplex_compact [Fintype ι] (X : Finset ι) : IsCompact (simplex X) := by
   unfold simplex
   exact isCompact_Icc.inter_right (isClosed_eq (continuous_finsetSum X
     (fun i _ ↦ continuous_apply i)) continuous_const)
 
 /-- Normalization including zero total mass. -/
-private theorem normalize (hX : X.Nonempty) (hm : ∀ i, 0 ≤ μ i) :
+theorem normalize (hX : X.Nonempty) (hm : ∀ i, 0 ≤ μ i) :
     ∃ α ∈ simplex X, ∀ i ∈ X, μ i = (∑ j ∈ X, μ j) * α i := by
   classical
   rcases (sum_nonneg (s := X) fun i _ ↦ hm i).eq_or_lt with hz | hp

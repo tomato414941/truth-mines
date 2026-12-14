@@ -66,7 +66,7 @@ private theorem round_le (x : ℕ) :
   rw [div_pow, div_le_div_iff₀ hp (by positivity)]
   simpa only [pow_succ, mul_assoc] using mul_le_mul_of_nonneg_right h hp.le
 
-private theorem power_le {x : ℕ} {y : ℝ} (h : (x : ℝ) / prec ≤ 1 + y) (n : ℕ) :
+theorem power_le {x : ℕ} {y : ℝ} (h : (x : ℝ) / prec ≤ 1 + y) (n : ℕ) :
     (power x n : ℝ) / prec ≤ exp ((16 : ℝ) ^ n * y) := by
   induction n with
   | zero =>

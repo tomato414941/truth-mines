@@ -5,8 +5,8 @@ public import TruthMines.DiagonalRamsey.Projection
 /-!
 # Closing finitely many affine Ramsey bounds simultaneously
 
-Interpolate a density estimate with a proposed global line. In the other
-colour, use either a single greedy step or a second interpolated estimate.
+Interpolate a density estimate with a proposed global line. At lower
+density, use one greedy step in the other colour.
 This reduces the common additive constant by a uniform positive amount.
 -/
 
@@ -97,20 +97,6 @@ theorem Density.improves (hd : Density Γ p A B) (hmem : (A,B) ∈ Γ)
     exact hC G hf S k l hk hl he
   · exact greedy ((hf _ hmem).1) hδ.le hk hl he
 
-/-- Near the diagonal we can use full density estimates in both colours.
-They may have quite different proofs. -/
-theorem Density.pair (hr : Density Γ p A B) (hb : Density Γ (1 - p) B A) :
-    Improves Γ A B := by
-  apply Eventually.of_forall
-  intro δ
-  filter_upwards [hr δ, hb δ] with C hC hC'
-  intro n G hf S k l hk hl
-  rw [← add_sub_assoc]
-  rcases dense_or G S p with he | he
-  · exact hC G hf S k l hk hl he
-  · rw [add_comm (A * k)]
-    exact hC' Gᶜ hf.swap S l k hl (by simpa using hk) he
-
 /-- Hypotheses verified for the finite collection of candidate lines. -/
 structure ClosedFamily (Γ : Set (ℝ × ℝ)) : Prop where
   finite : Γ.Finite
@@ -152,33 +138,5 @@ theorem ClosedFamily.uniform (h : ClosedFamily Γ) :
   apply fits_large h G
   have he := (div_lt_iff₀ hδ).mp hm
   linarith [Real.add_one_le_exp (C + m * δ)]
-
-/-- A diagonal density estimate and a closed family give the specified
-eventual bound, including the integer part of the threshold. -/
-theorem ClosedFamily.eventual (hf : ClosedFamily Γ) (hd : Density Γ (1 / 2) a b)
-    (ha : 0 ≤ a) (hb : 0 ≤ b) {B : ℝ} (hB : 0 < B) (hr : a + b < log B) :
-    EventualUpper B := by
-  obtain ⟨C, hC, hfit, hden⟩ := ((eventually_ge_atTop (0 : ℝ)).and
-    (hf.uniform.and (hd 0))).exists
-  have hgap := sub_pos.mpr hr
-  obtain ⟨K, hK⟩ := exists_nat_gt ((C + log 2) / (log B - (a + b)))
-  refine ⟨K, ?_⟩
-  intro k n hk hn G
-  by_contra! h
-  have h₁ : Avoid G univ k := fun S _ ↦ (h S).1
-  have h₂ : Avoid Gᶜ univ k := fun S _ ↦ (h S).2
-  have ht : (n : ℝ) ≤ exp (a * k + b * k + C) := by
-    rcases dense_or G univ (1 / 2) with hred | hblue
-    · simpa using hden G (hfit G) univ k k h₁ h₂ hred
-    · rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] at hblue
-      simpa using hden Gᶜ (hfit Gᶜ) univ k k h₂ (by simpa using h₁) hblue
-  have he : 1 ≤ exp (a * k + b * k + C) := Real.one_le_exp_iff.mpr (by positivity)
-  have hk' : (C + log 2) / (log B - (a + b)) < (k : ℝ) :=
-    hK.trans_le (by exact_mod_cast hk)
-  have hpow : 2 * exp (a * k + b * k + C) ≤ B ^ k := by
-    rw [← exp_log (by norm_num : (0 : ℝ) < 2), ← exp_add, ← Real.rpow_natCast,
-      Real.rpow_def_of_pos hB, exp_le_exp]
-    linarith only [(div_lt_iff₀ hgap).mp hk']
-  linarith
 
 end TruthMines.DiagonalRamsey

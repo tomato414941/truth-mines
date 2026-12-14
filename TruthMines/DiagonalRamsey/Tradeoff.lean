@@ -31,7 +31,7 @@ def charge (p z : ℝ) :=
 theorem boost_pos {p z : ℝ} (hp : 0 < p) (hz : 0 ≤ z) (hz' : z < 1) :
     0 < boost p z := add_pos_of_pos_of_nonneg (by linarith) (div_nonneg hz hp.le)
 
-private theorem boost_id {p : ℝ} (hp : 0 < p) (z : ℝ) :
+theorem boost_id {p : ℝ} (hp : 0 < p) (z : ℝ) :
     p * boost p z + (1 - p) * (1 - z) = 1 := by
   unfold boost
   field_simp
@@ -62,7 +62,7 @@ theorem tilt_le {p m z h : ℝ} (hp : 0 < p) (hm : p ≤ m) (hz : 0 ≤ z) (hz' 
   field_simp
   ring
 
-private theorem tilt_deriv {p z : ℝ} (hp : 0 < p) (hz : 0 ≤ z) (hz' : z < 1) (j : ℝ) :
+theorem tilt_deriv {p z : ℝ} (hp : 0 < p) (hz : 0 ≤ z) (hz' : z < 1) (j : ℝ) :
     HasDerivAt (fun e ↦ tilt p z (1 - e * j)) (j * charge p z) 0 := by
   have dh := (((hasDerivAt_id' (0 : ℝ)).mul_const j).const_sub 1).fun_inv (by simp)
   have d := ((dh.const_rpow (boost_pos hp hz hz')).const_mul p).add

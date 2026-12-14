@@ -101,13 +101,6 @@ the case of a repeated vertex. -/
 def Dense (G : SimpleGraph ι) (X : Finset ι) (p : ℝ) : Prop :=
   edges Gᶜ X ≤ (1 - p) * (X.card : ℝ) ^ 2
 
-theorem dense_or (G : SimpleGraph ι) (X : Finset ι) (p : ℝ) :
-    Dense G X p ∨ Dense Gᶜ X (1 - p) := by
-  simp only [Dense, compl_compl]
-  have hx : 0 ≤ (X.card : ℝ) := by positivity
-  by_contra! h
-  linarith [edges_add G X]
-
 theorem blue_large {p : ℝ} (h : ¬ Dense G X p) :
     ∃ v ∈ X, (1 - p) * X.card < ((nb Gᶜ X v).card : ℝ) := by
   unfold Dense at h

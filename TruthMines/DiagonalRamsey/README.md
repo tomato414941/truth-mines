@@ -1,9 +1,9 @@
-# Varying the row weight in a Ramsey bound
+# Two simultaneous neighbourhoods in diagonal Ramsey bounds
 
 [The last theorem in Certificate.lean](Certificate.lean) proves that, for every
 sufficiently large integer $k$,
 
-$$R(k,k)\le \left\lfloor (137/40)^k\right\rfloor.$$
+$$R(k,k)\le \left\lfloor (81/25)^k\right\rfloor.$$
 
 [Question.lean](Question.lean) states the threshold directly for simple
 graphs on $n$ vertices. It uses $b^k<n+1$, equivalent to $\lfloor b^k\rfloor\le n$.
@@ -21,7 +21,16 @@ give $R(k,k)\le\lceil C e^{1.236948 k}\rceil$, hence the eventual base
 $3.4451$. Their Claim 2.4 uses an initial run of blue choices before the
 fixed-weight argument of Claim 2.2.
 
-The key change here is [Weighted.raise](Weights.lean). It allows the density
+This proof builds two cliques at once. There is one set of active vertices
+and a separate set of common neighbours for each colour. At a maximizer of
+a joint functional, each pivot gives two clique moves and several
+inequalities for the common-neighbour correlations. A positive semidefinite
+argument combines these inequalities. It uses both the symmetry of the
+edges and centering estimates for weighted incidence matrices. See
+[Two simultaneous neighbourhoods](#two-simultaneous-neighbourhoods).
+
+The terminal bounds for the two sets of common neighbours come from a
+second idea. The new rule [Weighted.raise](Weights.lean). It allows the density
 inside the first set to help **throughout** the induction, even after red
 choices have changed the second set. A bound for the same pair of sets with
 a smaller row weight controls concentration at the new weight. This gives
@@ -45,7 +54,7 @@ over hosts and clique orders. The density convention in [Graph.lean](Graph.lean)
 counts the missing diagonal in our favour. At least one of the two colours
 meets its threshold for any complementary pair $p,1-p$.
 
-## The weighted induction
+## The one-colour weighted induction
 
 Let $X,Y$ be two sets, possibly overlapping. Forbid a red $K_k$ in their
 union, a blue $K_m$ in $X$ and a blue $K_\ell$ in $Y$. Write $A_{iy}$ for the
@@ -152,7 +161,7 @@ Thus $F(Q)<0$ and $F(1)<0$ suffice. Continuity and then differentiation
 at the two endpoints give the required uniform gap. The first weight
 uses $Q=0$. Every later weight can use the cutoff proved above.
 
-## From the induction to the diagonal
+## Closing the terminal estimates
 
 [Projection.lean](Projection.lean) sets $X=Y=S$ and $m=\ell$. Unit weights
 give the density estimate $(p,a/(1+w),(b+c)/(1+w))$. The fixed saving
@@ -162,17 +171,228 @@ in the unweighted sum.
 [Closure.lean](Closure.lean) improves each proposed global bound by a fixed
 positive amount in $C$. At high red density, interpolate the density estimate
 with a global line, giving the density estimate a strictly positive share.
-At low red density either use the analogous argument in blue at $1-p$, or
-use a blue neighbourhood of size greater than $(1-p)|S|$ when
-$e^{-B}<1-p$. In the latter case the old global bound on that neighbourhood
+At low red density use a blue neighbourhood of size greater than
+$(1-p)|S|$ when $e^{-B}<1-p$. The old global bound on that neighbourhood
 uses blue order $\ell-1$.
 
 Finiteness gives a common decrement and a common lower threshold for $C$.
 For any host start at a trivially large constant and iterate down to a
 uniform constant. This discharges the assumptions on the entire family.
-Apply one more estimate at $p=1/2$ in the denser colour. Its two costs
-sum to strictly less than $\log(137/40)$, so the gap absorbs the common
-constant and integer rounding for all sufficiently large $k$.
+
+## Two simultaneous neighbourhoods
+
+The main induction uses terminal estimates on $Y$ and $Z$ from the
+family above. The sets $X,Y,Z$ may overlap. The forbidden cliques are
+
+| Vertex set | Colour | Order |
+| --- | --- | --- |
+| $X\cup Y$ | red | $k$ |
+| $X\cup Z$ | blue | $m$ |
+| $Y$ | blue | $\ell$ |
+| $Z$ | red | $n$ |
+
+At a pivot in $X$, a red step takes red neighbours in both $X,Y$, leaves
+$Z$ alone and decreases $k$. A blue step takes blue neighbours in both
+$X,Z$, leaves $Y$ alone and decreases $m$. See [Descent.lean](Descent.lean).
+The proof allows different parameters on the two sides. Here they agree,
+except for the density thresholds $p,q$. Write $A,B$ for the red and blue
+indicators on $X\times Y,X\times Z$ respectively.
+
+Take $\tau=1.25$, $\eta=10^{-6}$, $J=\tau+\eta$, and a sufficiently large
+integer $H$. Set $h=1-J/H$. For probability weights $\nu,\omega$ on $Y,Z$
+write
+
+$$
+\begin{aligned}
+ a_i &= \sum_{y\in Y}\nu_y^h(A_{iy}-p), &
+ b_i &= \sum_{z\in Z}\omega_z^h(B_{iz}-q),\\
+ S &= \sum_{i\in X}(a_i)_+^H(b_i)_+^H .
+\end{aligned}
+$$
+
+With $u=\tau\cdot1.4482$ and $c=0.19651737002$ we prove
+
+$$
+ S\le |Y|^\eta |Z|^\eta
+ \exp\big(u(k+m)+\tau(c\ell+C)+\tau(cn+C)+u-\log(10^{-5})\big).
+$$
+
+For arbitrary nonnegative weights multiply this bound by the two total
+masses each raised to $hH$. The terminal estimate $(u/\tau,c)$ applied
+to $Y$ and in reverse colours to $Z$ shows that $|Y|^J|Z|^J$ is at
+most $10^{-5}e^{-u}$ times the displayed bound. This pays for a single
+row, even after tilting its columns.
+
+Induct on $k+m+|Y|+|Z|$. In a failure, maximize $S$ over the two
+probability simplices. Give the rows probabilities
+$\mu_i=(a_i)_+^H(b_i)_+^H/S$. All formulas with row denominators
+are used only on the support of $\mu$.
+
+### Column tests and centering
+
+Replace $\nu$ by $\nu f^{1/h}$ and $\omega$ by $\omega g^{1/h}$ for
+nonnegative functions $f,g$. Write
+$D_i(f)=\sum_y \nu_y^h(A_{iy}-p)f_y/a_i$ and similarly $D'_i(g)$ for
+the blue columns. Maximality yields
+
+$$
+ \mathbb E_\mu (D_i(f))_+^H (D'_i(g))_+^H
+ \le (\mathbb E_\nu f^{1/h})^{hH}(\mathbb E_\omega g^{1/h})^{hH}.
+$$
+
+With $f$ supported on red neighbours of the pivot in $Y$, restricting
+the expectation to red neighbours in $X$ gains a factor $e^{-u}$ on
+the right, by induction. The expectation is taken without renormalizing.
+The blue step is analogous. Restricting $f$ to a proper subset $T$ of
+$Y$ also gives a deletion test with factor $(|T|/|Y|)^\eta$ and all
+rows retained. See [Joint.lean](Joint.lean) and [Perturb.lean](Perturb.lean).
+
+Applying the unrestricted test with $g=1$ and using the power mean
+inequality, then differentiating at $f=1$, gives the marginal identity
+$\mathbb E_\mu D_i(f)=\mathbb E_\nu f$. The deletion test with
+$f=1_T$ then implies $\nu(T)\le (|T|/|Y|)^{\eta/J}$.
+
+Put $M=\sum_y\nu_y^h$, $\lambda_y=\nu_y^h/M$, $m_i=\mathbb E_\lambda A_i>p$,
+$t_i=\mathbb E_\nu A_i$, $r_i=m_i/(m_i-p)$.
+For pivot $v$ and tilt $f=1+w(A_v/m_v-1)$,
+
+$$
+\begin{aligned}
+ D_i(f)&=1+w T_{vi}/H, &
+ T_{vi}&=R_{vi} r_i,\\
+ R_{vi}&=\frac{H\,\mathrm{Cov}_\lambda(A_v,A_i)}{m_v m_i}, &
+ \mathbb E_{\mu,i} T_{vi}&=\frac{H(t_v-m_v)}{m_v}=:\Delta_v .
+\end{aligned}
+$$
+
+Analogously write $U_{vi}=P_{vi}s_i$ for the blue response. Both $R,P$
+are Gram matrices. It is important to control the difference between
+the two column measures at scale $1/H$.
+
+Use the additional test $f_*=M\nu^{1-h}$. Then
+$\mathbb E_\lambda f_*=1$, $\mathbb E_\nu f_*\ge1$ by Cauchy–Schwarz,
+and $D_i(f_*)=1+r_i\Delta_i/H$. The deletion bound implies
+$\mathbb E_\nu x^\alpha\le3$ and $\mathbb E_\nu x^{-\alpha}\le2$ for
+$x=|Y|\nu$ and $\alpha=\eta/(2J)$. These moments give the uniform estimate
+
+$$
+ (\mathbb E_\nu f_*^{1/h})^{hH}\le
+ \exp\big(15H(2(1-h)/\alpha)^2\big).
+$$
+
+The exponent tends to zero as $H$ grows. Indeed,
+$\mathbb E_\nu f_*^2=(\mathbb E_\nu x^{h-1})^2\mathbb E_\nu x^{2(1-h)}$.
+Bounding the logarithm with $\log t\le t-1$ cancels the first-order
+terms in $1-h$. [Moments.lean](Moments.lean) proves this with explicit
+inequalities. Write $E_H(t)=(1+t/H)_+^H$. We have
+$\mathbb E_\mu r_i\Delta_i\ge0$, so $E_H(t)\ge 1+t$ for all $t$ and
+$E_H(t)\ge(1+t/2)^2$ for $t\ge0$ force the mean absolute value of
+$\Delta_i$ to be small. Apply this to both colours. We obtain a set
+$F$ of active rows of mass at least $1-10^{-10}$ with both errors at
+most $10^{-6}$ in absolute value. See [Correlation.lean](Correlation.lean)
+and [Average.lean](Average.lean).
+
+### Combining the two clique moves
+
+Fix $v\in F$. Use tilt $w=1$ in the colour of the clique move and
+$w=0.4$ in the other colour. The full tilt is supported on neighbours
+of the appropriate colour. [TiltCosts.lean](TiltCosts.lean) bounds the
+logarithmic costs for these tests by
+
+$$
+ L(p)=-J\log p+10^{-6},\qquad D_*(p)=J D(p,0.4)+2\cdot10^{-6}.
+$$
+
+For $w=-0.75$ nonnegativity follows from $p\ge3/7$ and the cost is
+at most $N=J\log(1.75)+10^{-6}$. The endpoint checks in
+[FinalPrices.lean](FinalPrices.lean) ensure
+
+$$
+ e^{-u+L(p)+D_*(q)}+e^{-u+L(q)+D_*(p)}\le0.8775.
+$$
+
+Put $(x,y)=(T_{vi},U_{vi})$ on a red edge and reverse the arguments
+otherwise, including on the diagonal. Set $B_H(a,b)=E_H(a) E_H(b)$.
+The total of $\mu_i B_H(x,0.4y)$ for $i\in F$ is at most
+$0.8775+10^{-5}$. Here $10^{-5}$ accounts for $i=v$ using the terminal
+bound. Three unrestricted tests give the following bounds on weighted
+sums, without swapping the arguments according to colour.
+
+| Pair of arguments | Upper bound |
+| --- | ---: |
+| $(T,-0.75U)$ | $5.82$ |
+| $(-0.75T,U)$ | $5.82$ |
+| $(-0.75T,-0.75U)$ | $4.06$ |
+
+Moreover $\sum_{i\in F}\mu_i T_{vi}\ge-0.00008$ and similarly for $U$.
+The test $(T,0)$ costs at most $3$ before taking logarithms, so the loss
+from omitting rows outside $F$ is small by the quadratic lower bound on
+$E_H$. See [TwinMoves.lean](TwinMoves.lean).
+
+### A positive semidefinite bound with unequal row factors
+
+Define $\psi_c(x,y)$ to be $x^2$ if $y\ge0$ and $2c|x|-c^2$ otherwise.
+The pointwise inequality used in [Response.lean](Response.lean), valid for
+all real $x,y$ and $H\ge 11\,000\,000$, is
+
+$$
+\begin{aligned}
+ &0.886 + 0.596(x+y) + 0.674xy
+ +0.126\big(\psi_{1.5}(x,y)y+\psi_{0.5}(y,x)x\big)\\
+ &\quad\le B_H(x,0.4y)+0.0005\big(B_H(x,-0.75y)+B_H(-0.75x,y)\big)
+ +0.000575 B_H(-0.75x,-0.75y).
+\end{aligned}
+$$
+
+On $[-64,64]^2$, replace $B_H(a,b)$ on the right by $0.999 e^{a+b}$.
+[Enclosure.lean](Enclosure.lean) bounds the exponential sum from below
+by an affine function on each rectangle of a recursive subdivision.
+The left side is separately convex within each quadrant, so it suffices
+to compare at the four corners. All comparisons use rational arithmetic.
+Outside the square one of the tests dominates the cubic growth directly.
+
+Sum the inequality on $F\times F$ with weights
+$\mu_v r_v s_v\mu_i$. The $xy$ term is nonnegative in total by
+the Schur product theorem applied to $R,P$. The two cubic terms need
+extra care because $r_v$ need not equal $r_i$. For $a,b>0$,
+
+$$
+ a\psi_c(bx,y)y+b\psi_c(ax,y)y\ge 2(ab)^{3/2} x^2 y.
+$$
+
+For $y\ge0$ this is AM–GM. For $y<0$ use
+$(\sqrt{ab}|x|-c)^2\ge0$ and $a+b\ge2\sqrt{ab}$.
+Pair $(v,i)$ with $(i,v)$, using $a=r_v,b=r_i$ and the same $c$
+in both orientations since the edge has the same colour. The resulting
+lower bound sums to the quadratic form for $R\circ R\circ P$ with
+vector $\mu_i s_i r_i^{3/2}$. The other cubic uses $P\circ P\circ R$.
+Both are nonnegative. [Kernels.lean](Kernels.lean) gives the Gram
+argument directly.
+
+Dividing by $\sum_{v\in F}\mu_v r_v s_v>0$, the left side is at least
+$0.886(1-10^{-10})-0.596\cdot0.00016$. The right side is at most
+$0.8775+10^{-5}+0.001\cdot5.82+0.000575\cdot4.06$.
+This is a contradiction.
+
+### Returning to ordinary degrees
+
+In [TwinProjection.lean](TwinProjection.lean) take $Y=Z$ equal to the
+entire induced set of order $N$ and use uniform column probabilities.
+Suppose at least $\varepsilon N$ rows have red and blue degrees at least
+$rN,tN$ respectively, with $p<r$ and $q<t$. Use these rows as $X$.
+Then $S\ge\varepsilon N^{1+2J}((r-p)(t-q))^H$. The bound for $S$
+gives $\log N\le U(k+m)+C$ for all sufficiently large $C$, since
+
+$$u+\tau c\le (1+2\tau)U,\qquad U=0.5875.$$
+
+[Symmetry.lean](Symmetry.lean) uses convexity of $D(p,0.4)$ and $-\log p$
+to cover $p+q=0.99999$ between $p=0.444$ and $p=0.55599$ by checking
+one endpoint and interchanging the colours. A finite subdivision covers
+all vertices of both degrees at least $0.444001N$, with slack to absorb
+the missing diagonal. At each split retain at least half the rows.
+Outside that range use a single neighbourhood step and induction, since
+$e^{-U}<1-0.444001$. See [Bands.lean](Bands.lean).
+Finally $2U<\log(81/25)$ absorbs the constant and rounding.
 
 ## Checking the certificate
 
@@ -184,6 +404,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Diag
 ```
 
 [Checker.lean](Checker.lean) proves the rules used by [Witnesses.lean](Witnesses.lean).
+The 74 global lines use 222 local claims and 398 tests of the tradeoff.
 Global references have the colour orientation in the low bit.
 Each local block lists its conclusion followed by its dependencies in
 reverse order. The first term uses a global interpolation as its anchor.
