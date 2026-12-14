@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.CommonTwoQueue.Pack
+public import TruthMines.CommonTwoQueue.Effective.Driver
 public import TruthMines.CommonTwoQueue.Transfer
-public import TruthMines.CommonTwoQueue.Implementation
 
 /-!
 # An exact wait-free FIFO queue from registers and test-and-set
@@ -20,6 +19,8 @@ a request, and the replies to its own earlier actions in this call.
 See 'Correct' for the quantification over schedules, 'Execution.Linearizable'
 and 'Queue.FIFO' for the ordinary linearizability specification, and
 'Execution.WaitFree' for individual progress under arbitrary interference.
+'Effective.ActionRule' requires a primitive recursive transition function
+on standard finite-data encodings, even on arbitrary reply sequences.
 -/
 
 @[expose] public section
@@ -35,6 +36,10 @@ def layout (n : ℕ) : Layout (Log.Address n) Log.Bit :=
 def binary (n : ℕ) : Driver n Raw RawReply :=
   Wire.compile (layout n) (implementation n)
 
+open scoped Effective in
+theorem binary_effective (n : ℕ) : Effective.ActionRule (binary n) :=
+  Effective.compile (c := layout n) Effective.location Effective.index Effective.implementation
+
 theorem binary_correct {n : ℕ} (hn : 0 < n) :
     Correct RAM.hardware (binary n) :=
   Wire.correct (layout n) (implementation_correct hn)
@@ -42,9 +47,11 @@ theorem binary_correct {n : ℕ} (hn : 0 < n) :
 end Queue
 
 /-- For every finite process count at least two there is a deterministic
-wait-free linearizable FIFO implementation from registers and test-and-set. -/
+wait-free linearizable FIFO implementation from registers and test-and-set
+with a primitive recursive next-action rule. -/
 theorem waitFreeExactFIFO (n : ℕ) (hn : 2 ≤ n) :
-    ∃ d : Driver n (RAM.Op ℕ ℕ Bits) (Bits × Bool), Correct RAM.hardware d :=
-  ⟨Queue.binary n, Queue.binary_correct (by omega)⟩
+    ∃ d : Driver n (RAM.Op ℕ ℕ Bits) (Bits × Bool),
+      Effective.ActionRule d ∧ Correct RAM.hardware d :=
+  ⟨Queue.binary n, Queue.binary_effective n, Queue.binary_correct (by omega)⟩
 
 end TruthMines.CommonTwoQueue
