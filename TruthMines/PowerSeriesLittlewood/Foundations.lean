@@ -144,10 +144,6 @@ lemma laurentNorm_eq_zero_iff (F : LaurentSeries k) :
   · simp [hF]
   · simp [hF, (laurentNorm_pos_of_ne_zero hF).ne']
 
-lemma laurentNorm_pos_iff (F : LaurentSeries k) :
-    0 < laurentNorm F ↔ F ≠ 0 :=
-  ⟨fun h h0 => by simp [h0] at h, laurentNorm_pos_of_ne_zero⟩
-
 @[simp]
 lemma laurentNorm_one : laurentNorm (1 : LaurentSeries k) = 1 := by
   have h1 : (1 : LaurentSeries k) ≠ 0 := one_ne_zero
@@ -213,11 +209,6 @@ lemma laurentNorm_add_eq_left {F G : LaurentSeries k} (h : laurentNorm G < laure
     calc laurentNorm F = laurentNorm ((F + G) - G) := by rw [← hsplit]
       _ ≤ max (laurentNorm (F + G)) (laurentNorm G) := laurentNorm_sub_le (F + G) G
   rcases max_cases (laurentNorm (F + G)) (laurentNorm G) with ⟨hmax, _⟩ | ⟨hmax, _⟩ <;> linarith
-
-lemma laurentNorm_add_eq_right {F G : LaurentSeries k} (h : laurentNorm F < laurentNorm G) :
-    laurentNorm (F + G) = laurentNorm G := by
-  rw [add_comm]
-  exact laurentNorm_add_eq_left h
 
 lemma laurentNorm_polyToLaurent {P : Polynomial k} (hP : P ≠ 0) :
     laurentNorm (polyToLaurent P) = (2 : ℝ) ^ P.natDegree := by
@@ -385,10 +376,6 @@ lemma distToPoly_eq_norm_fracPart (F : LaurentSeries k) :
 lemma distToPoly_nonneg (F : LaurentSeries k) : 0 ≤ distToPoly F := by
   rw [distToPoly_eq_norm_fracPart]
   exact laurentNorm_nonneg _
-
-lemma distToPoly_le_norm (F : LaurentSeries k) : distToPoly F ≤ laurentNorm F := by
-  rw [distToPoly_eq_norm_fracPart]
-  simpa using laurentNorm_fracPart_le_sub_poly F 0
 
 lemma distToPoly_eq_norm_of_lt_one {R : LaurentSeries k} (hR : laurentNorm R < 1) :
     distToPoly R = laurentNorm R := by
@@ -772,50 +759,6 @@ lemma wordDen_ne_zero {W : List (Polynomial k)} (hW : ∀ a ∈ W, 1 ≤ a.natDe
 lemma natDegree_wordDen {W : List (Polynomial k)} (hW : ∀ a ∈ W, 1 ≤ a.natDegree) :
     (wordDen W).natDegree = (W.map Polynomial.natDegree).sum :=
   (polyWordMat_deg_props W hW).2.1
-
-lemma natDegree_wordMat_01_lt {W : List (Polynomial k)} (hW : ∀ a ∈ W, 1 ≤ a.natDegree)
-    (hne : W ≠ []) :
-    (polyWordMat W 0 1).natDegree < (wordDen W).natDegree := by
-  rcases (polyWordMat_deg_props W hW).2.2 with h0 | hlt
-  · rw [h0, Polynomial.natDegree_zero, natDegree_wordDen hW]
-    cases W with
-    | nil => exact absurd rfl hne
-    | cons a tl =>
-      simp only [List.map_cons, List.sum_cons]
-      have := hW a (by simp)
-      omega
-  · exact hlt
-
-lemma sum_natDegree_eq_length {W : List (Polynomial k)} (hnorm : ∀ a ∈ W, a.natDegree = 1) :
-    (W.map Polynomial.natDegree).sum = W.length := by
-  induction W with
-  | nil => simp
-  | cons a tl ih =>
-    simp only [List.map_cons, List.sum_cons, List.length_cons]
-    rw [hnorm a (by simp), ih (fun x hx => hnorm x (List.mem_cons_of_mem a hx))]
-    omega
-
-lemma natDegree_wordMat_01_normal :
-    ∀ (W : List (Polynomial k)), W ≠ [] → (∀ a ∈ W, a.natDegree = 1) →
-      polyWordMat W 0 1 ≠ 0 ∧ (polyWordMat W 0 1).natDegree + 1 = W.length := by
-  intro W
-  induction W using List.reverseRecOn with
-  | nil =>
-    intro hne
-    exact absurd rfl hne
-  | append_singleton W a _ =>
-    intro _ hnorm
-    have hW_norm : ∀ x ∈ W, x.natDegree = 1 := fun x hx =>
-      hnorm x (List.mem_append_left _ hx)
-    have hW_pos : ∀ x ∈ W, 1 ≤ x.natDegree := fun x hx => by
-      rw [hW_norm x hx]
-    rw [polyWordMat_snoc]
-    have hm01 : (polyWordMat W * polyCFMat a) 0 1 = wordDen W := by
-      simp [wordDen, polyCFMat, Matrix.mul_apply, Fin.sum_univ_two]
-    rw [hm01]
-    refine ⟨wordDen_ne_zero hW_pos, ?_⟩
-    rw [natDegree_wordDen hW_pos, sum_natDegree_eq_length hW_norm,
-      List.length_append, List.length_singleton]
 
 /-- Prefix `[b₀, …, b_{n-1}]` of an infinite partial-quotient sequence `b : ℕ → k[X]`. -/
 def prefixWord (b : ℕ → Polynomial k) : ℕ → List (Polynomial k)

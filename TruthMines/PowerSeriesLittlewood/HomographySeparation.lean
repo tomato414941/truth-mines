@@ -366,10 +366,12 @@ lemma xi1_quad_eq :
     (polyToLaurent_eq_zero_iff _).not.mpr Polynomial.X_ne_zero
   exact (mul_eq_zero.mp hpoly).resolve_left hX_ne
 
+lemma xi0_isBadlyApprox : IsBadlyApproxSeries (xi0 k) :=
+  (isBadlyApproxSeries_evalPolyCF (M := 1) (xi0Seq_deg_pos (k := k))
+    (fun _ => by simp [xi0Seq])).2
+
 lemma xi0_irrational : IsIrrationalSeries (xi0 k) :=
-  isIrrationalSeries_of_isBadlyApprox
-    (isBadlyApproxSeries_evalPolyCF (M := 1) (xi0Seq_deg_pos (k := k))
-      (fun _ => by simp [xi0Seq])).2
+  isIrrationalSeries_of_isBadlyApprox xi0_isBadlyApprox
 
 lemma xi0_linear_indep (P Q : Polynomial k)
     (h : polyToLaurent P * xi0 k + polyToLaurent Q = 0) : P = 0 ∧ Q = 0 := by
