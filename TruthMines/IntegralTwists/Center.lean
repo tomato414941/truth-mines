@@ -1,5 +1,4 @@
 import TruthMines.PolynomialPowerFree.Count
-import Mathlib.Algebra.Polynomial.Taylor
 
 /-!
 # The centred coordinate
