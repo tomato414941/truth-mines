@@ -61,9 +61,9 @@ works at finite powers and controls the errors with three additional
 tests in which no clique is extended.
 
 For example, the last diagonal interval covering red threshold $p=0.5$
-uses $\tau\approx3.292$, $\sigma\approx3.130$, $\lambda=1$ and
+uses $\tau\approx3.1805$, $\sigma\approx3.1408$, $\lambda=1$ and
 $\theta=\phi=0.28$. At this threshold the two move bounds are about
-$0.41528$ and $0.40447$, against a lower bound near $0.82017$ for their
+$0.41134$ and $0.40874$, against a lower bound near $0.82017$ for their
 sum. The proof checks the full interval and accounts for the errors in
 using finite powers.
 
@@ -78,8 +78,8 @@ We impose all of them, in both colour orientations, with the same $C$.
 The proof first works on any host satisfying those bounds. In particular,
 include the diagonal pair $(U,U)$, $U=0.568108$, so the one-colour induction
 can use that pair too. We prove that each bound improves on such hosts.
-For 50 of the proposed pairs we use one common neighbourhood. For the
-other 63, including $(U,U)$, we use two.
+For 39 of the proposed pairs we use one common neighbourhood. For the
+other 27, including $(U,U)$, we use two.
 
 A density estimate $(p,u,v)$ gives $\log |S|\le uk+v\ell+C-L$ for sets
 whose number of **ordered blue edges** is at most $(1-p)|S|^2$.
@@ -417,15 +417,36 @@ $$
 \end{aligned}
 $$
 
-There is a useful way to guess the coefficients. In the first row, ignore
-the small error terms and look for a common linear lower bound on both
-axes for $\exp(x+\theta y)$. The two tangencies give the same intercept
-when the slope is $\exp(l)$ with $l=1+\log(\theta)/(1-\theta)$. The
-intercept is $\exp(l)(1-l)$. The second row allows different slopes on the
-two axes. The term involving $xy$ must vanish on the axes, and its coefficient
-can depend on $x+y$ to fit the transverse derivatives near the contacts.
+Here is one way to find the coefficients, separate from their verification.
+Ignore the small error terms and look on the two coordinate axes for
+straight lines below both $e^{x+\theta y}$ and $\lambda e^{y+\phi x}$.
+For the first row the lines have the same slope $e^l$. The tangencies
+have a common intercept when $l=1+\log(\theta)/(1-\theta)$. The
+intercept is $e^l(1-l)$.
+
+For the second row, place the negative contacts at $(-a,0)$ and $(0,-b)$.
+Tangency to the first exponential at the former and to the second at the
+latter gives slopes $e^{-a},\lambda e^{-b}$ and requires
+$C=e^{-a}(1+a)=\lambda e^{-b}(1+b)$. For $t>0$ let $h(t)\in(0,1)$ satisfy
+$e^{h(t)}(1-h(t))=e^{-t}(1+t)$. The two positive contacts, with the
+opposite exponentials, give
+
+$$
+ \phi=e^{-a-h(b)}/\lambda,\qquad \theta=\lambda e^{-b-h(a)} .
+$$
+
+Taking $a=0.54$ and $b=1.22$ gives the unequal tilts and multiplier in the
+table up to rounding. These four contacts give an ideal intercept near
+$0.89743$. We allow a little loss in the intercept and adjust both slopes
+to make the inequality hold away from the axes too.
+
+The term involving $xy$ vanishes on the axes. Varying its coefficient
+with $x+y$ helps fit the transverse derivatives near the contacts.
 A positive multiple of an even power of $1+w(x+y)$ with $w>0$ has
 nonnegative coefficients and stays nonnegative on the whole real axis.
+For fixed $w$, each point in the plane gives two linear constraints on
+$C_0,A_0,A_1,B_0,D_0$. One can propose coefficients by linear programming,
+adding points of small slack as needed.
 
 For the proof on $[-1024,1024]^2$ we bound the right side from below by
 
@@ -501,10 +522,73 @@ All these global lines improve on every host satisfying the proposed
 bounds. They participate in the common decrease of $C$ alongside the
 one-colour estimates. In particular we may use the diagonal pair
 inside their proofs, with no numerical assumption about Ramsey numbers.
-In particular the diagonal estimate gives
+The diagonal estimate gives
 $\log |S|\le 2Uk+C$ for an absolute $C$. Since
 $2U=1.136216<\log(623/200)$, for large $k$ even $|S|+1$ is less
 than $(623/200)^k$.
+
+### Finding the global lines
+
+Here is a search method for the two-colour part of the certificate.
+Given the current list of estimates, take the lower convex hull of all
+coefficient pairs in both orientations. For each trial $a$ take the least
+$c$ supported by the hull, using interpolation between adjacent vertices.
+Do the same for $b,c'$. To reach the next line $(A,B)$ after $(A',B')$,
+with $A>A'$ and $B<B'$, set $x=(B'-B)/(A-A')$. Search for a projection
+onto $(U_1,V_1)=(A+t/x,B-t)$ with $t\ge0$. This choice ensures that
+$(A,B)$ lies between the projection and $(A',B')$.
+
+For given $a,b,t$, imposing equality in the two projection inequalities
+leaves a linear system
+
+$$
+ \begin{pmatrix}a-U_1 & c'-U_1 \\ c-V_1 & b-V_1\end{pmatrix}
+ \begin{pmatrix}\tau\\ \sigma\end{pmatrix}
+ =\begin{pmatrix}U_1\\ V_1\end{pmatrix}.
+$$
+
+Keep positive solutions and minimize the larger of the two endpoint
+prices, divided by the price limit, over $a,b,t$ and the two choices
+of tilts. This lets one find the next right endpoint by bisection.
+The outside cutoffs require covering slightly more than
+$[1-e^{-B},e^{-A}]$. To find a suitable family, vary $A$ at each $B$
+and repeat with the new hull. Neither optimality nor convergence of this
+search is needed. The final list is a self-contained witness.
+
+For the one-colour part, a useful starting point for the search at
+$Q=0$ comes from setting $F(0)=F(1)=0$ and making $F(y)$ stationary
+in $z$ with $a,b,w,y$ held fixed. This gives
+
+$$
+\begin{aligned}
+ w&=\frac{z\,\partial_z D(p,z)}{(1-y)(1-z)},\\
+ a&=-\log p-w\log(1-y)+w y(1-z)/z,\\
+ b&=D(p,z)-w\log y-w(1-y)(1-z).
+\end{aligned}
+$$
+
+With $c$ read from the hull at $a$, vary $y,z$ to minimize
+$(ax+b+c)/(1+w)$ at a trial ratio $x$ of clique orders.
+For each subsequent increase of weight, try $y=Q$ with $Q$ just below
+one minus the density threshold of the row being cited. Vary the
+increase while maintaining both endpoint tests. For example, an interior
+minimum of $F(Q)$ in $z$ satisfies
+$\partial_z D(p,z)=(1-Q)(a+\log p+w\log(1-Q))/Q$.
+The actual witnesses leave strict slack in both tests.
+
+For the exponential comparison, a useful tangent parameter at the
+midpoint $s$ of a proposed interval comes from minimizing the difference
+between exponential and polynomial in $d_0=x-y$. For $k_0=K_0(s)>0$,
+solve the increasing equation
+
+$$
+ k_0 d_0+\rho r_0(1-\alpha)
+ \exp\left(\frac{(1+\alpha)s+(1-\alpha)d_0}{2}\right)=A_0-A_1 .
+$$
+
+Use the exponent as a trial $t_0$ and adjust the interval width until
+the four corner tests succeed. On the far negative tail the term
+$10^{-11}e^{-0.19s}$ alone suffices on suitable intervals.
 
 ## Checking the certificate
 
@@ -516,7 +600,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Diag
 ```
 
 [Checker.lean](Checker.lean) proves the rules used by [Witnesses.lean](Witnesses.lean).
-The 50 one-colour lines use 257 local density claims and 672 tests of the tradeoff.
+The 39 one-colour lines use 156 local density claims and 390 tests of the tradeoff.
 Global references have the colour orientation in the low bit.
 Each local block lists its conclusion followed by its dependencies in
 reverse order. The first term uses a global interpolation as its anchor.
@@ -531,7 +615,7 @@ $-\log(1-z)$. The scale is $10^{11}$. [Fixed.lean](Fixed.lean) checks
 each exponential comparison by starting with the tangent at zero on an
 argument divided by $16^{11}$, then raising to the sixteenth power eleven
 times, rounding down. All witness checks use Lean kernel reduction.
-The 63 two-colour lines use 211 intervals. Each segment supplies the right
+The 27 two-colour lines use 96 intervals. Each segment supplies the right
 endpoint, one of the two sets of tilt and price parameters (including
 bounds for $-\log(1-\theta)$ and $-\log(1-\phi)$),
 the two column parameters $\tau,\sigma$, the costs $a,b$, the two

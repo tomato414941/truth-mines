@@ -92,8 +92,8 @@ private lemma cap_second (hz : Z.Nonempty) (U : Finset ι) :
 /-- Zero is a placeholder for the weights quantified over in `Joint`. -/
 def side (G : SimpleGraph ι) (p h : ℝ) (Y : Finset ι) : Layer ι h := ⟨G, p, Y, 0⟩
 
-/-- A state predicate preserved by the moves of the induction. Using a
-predicate here also allows columns indexed by *pairs* of original vertices. -/
+/-- A position must have positive orders and stay admissible under deletion
+of columns and under either clique move. -/
 structure Stable (G : SimpleGraph ι) (D : Finset ι → Finset ι → Finset ι → ℕ → ℕ → Prop) : Prop where
   pos : ∀ {X Y Z k m}, D X Y Z k m → 0 < k ∧ 0 < m
   shrink : ∀ {X Y Z k m T U}, D X Y Z k m → T ⊆ Y → U ⊆ Z → D X T U k m
