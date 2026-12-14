@@ -23,7 +23,7 @@ open scoped NumberField
 
 /-- A complex sequence in a generating space of controlled coordinates. -/
 def Generated (v : ℕ → ℂ) : Prop :=
-  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧ v ∈ generators x
+  ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧ v ∈ generators qbar x
 
 /-- At most linear growth of absolute logarithmic height. -/
 def LinearHeight {K : Type} [Field K] [CharZero K] (u : ℕ → K) : Prop :=
@@ -42,7 +42,7 @@ theorem LinearHeight.controlled {u : ℕ → ℚ} (h : LinearHeight u) : Control
 
 variable {K : Type} [Field K] [NumberField K] {u : ℕ → K}
 
-private theorem trace_bound (x : K) :
+theorem trace_bound (x : K) :
     height (Algebra.trace ℚ K x) ≤ Real.log (Fintype.card (K →ₐ[ℚ] qbar)) +
       Fintype.card (K →ₐ[ℚ] qbar) * height x := by
   rw [← height_map (algebraMap ℚ qbar), trace_eq_sum_embeddings]

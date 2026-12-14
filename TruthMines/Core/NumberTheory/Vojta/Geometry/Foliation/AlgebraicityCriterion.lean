@@ -6,7 +6,8 @@ module
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.Foliation.Wronskian
 public import TruthMines.Core.NumberTheory.Vojta.Geometry.Foliation.UnitBall
 import TruthMines.Core.NumberTheory.Transcendence.Shared.FieldDerivation
-import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
+import TruthMines.Core.NumberTheory.Transcendence.Fields.Kaehler
+import TruthMines.Core.FieldTheory.LinearDisjointOver
 
 /-!
 # A slope criterion for algebraicity
@@ -93,7 +94,7 @@ private lemma independent_pow {I : Type} [Fintype I] {x : I → K}
   let f (e : I → Fin d) := Finsupp.equivFunOnFinite.symm (fun i ↦ (e i).val)
   have hf : Injective f :=
     fun _ _ h ↦ funext fun i ↦ Fin.ext (congrFun (Finsupp.equivFunOnFinite.symm.injective h) i)
-  have := (IntermediateField.ai_iff_li_monomials.mp hx).comp f hf
+  have := (TruthMines.Core.FieldTheory.algebraicIndependent_iff_monomials.mp hx).comp f hf
   convert! this using 1
   ext e
   simp [f, Finsupp.prod_fintype]
