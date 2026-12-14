@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.BetaDistance.Orbit
-public import TruthMines.BetaDistance.Signal
+public import TruthMines.BetaDistance.Recurrence
+public import TruthMines.BetaDistance.Coding
 public import TruthMines.ContinuedFractions.Disjoint
 
 /-!
@@ -46,7 +47,7 @@ private theorem distance_of_product {E : IntermediateField qbar ℂ} (hE : Produ
     (response_bound hβ hx S q) (response_algebraic ha hz S q) a h
   exact hp (periodic_of_response hβ hq hij (congrArg Subtype.val he') hr)
 
-/-- For every integer filter Q with Q(β) nonzero, every comparison
+/-- For every nonzero integer filter Q, every comparison
 word with at most Bm distinct factors of each length m has more than
 C log N discrepancies against the first N filtered digits, eventually
 and uniformly in the word. Take Q = 1 to compare the raw digits. -/
@@ -54,12 +55,25 @@ theorem distance_growth (ha : IsAlgebraic ℚ β) (hβ : 1 < β)
     (hx : x ∈ Set.Icc (0 : ℝ) 1)
     (hz : IsAlgebraic Curves.periodField (x : ℂ) ∨ IsAlgebraic EFunctions.eExtension (x : ℂ))
     (hp : ¬ HasPeriodicTail (greedy β x))
-    (hq : ∑ k ∈ S, (q k : ℝ) * β^k ≠ 0) (B : ℕ) (C : ℝ) :
+    (hq : ∃ k ∈ S, q k ≠ 0) (B : ℕ) (C : ℝ) :
     ∀ᶠ N in atTop, ∀ w, PrefixBound w N B →
       C * log N < (distance (signal S q (greedy β x)) w N : ℝ) := by
+  obtain ⟨M,P,W,f,hP,h⟩ := recover (greedy_finite hβ hx) hq
+  apply distance_of_code f _ B C
+  have hlt : M < M+P := Nat.lt_add_of_pos_right hP
+  let a (k : ℕ) : ℤ := if k = M then 1 else -1
+  have he : (fun i => f (block (signal S q (greedy β x)) W i)) =
+      signal {M,M+P} a (greedy β x) := by
+    funext i
+    rw [h,signal,sum_pair hlt.ne]
+    simp [a,hP.ne',sub_eq_add_neg]
+  have ha' : ∑ k ∈ ({M,M+P} : Finset ℕ), (a k : ℝ) * β^k ≠ 0 := by
+    rw [sum_pair hlt.ne]
+    simpa [a,hP.ne',sub_eq_add_neg] using sub_ne_zero.mpr (pow_lt_pow_right₀ hβ hlt).ne
+  rw [he]
   rcases hz with hz | hz
-  · exact distance_of_product ContinuedFractions.curve_product ha hβ hx hz hp hq B C
-  · exact distance_of_product EFunctions.product_field ha hβ hx hz hp hq B C
+  · exact distance_of_product ContinuedFractions.curve_product ha hβ hx hz hp ha'
+  · exact distance_of_product EFunctions.product_field ha hβ hx hz hp ha'
 
 /-- Adjacent unequal pairs wholly inside the first N digits. -/
 def changes (d : ℕ → ℤ) (N : ℕ) := #{i ∈ range (N-1) | d i ≠ d (i+1)}
@@ -93,9 +107,7 @@ theorem changes_growth (ha : IsAlgebraic ℚ β) (hβ : 1 < β) (hx : x ∈ Set.
     (hp : ¬ HasPeriodicTail (greedy β x)) :
     Tendsto (fun N : ℕ => (changes (greedy β x) N : ℝ) / log N) atTop atTop := by
   let q (k : ℕ) : ℤ := if k = 0 then 1 else -1
-  have hq : ∑ k ∈ ({0,1} : Finset ℕ), (q k : ℝ) * β^k ≠ 0 := by
-    simp [q]
-    linarith
+  have hq : ∃ k ∈ ({0,1} : Finset ℕ), q k ≠ 0 := ⟨0,by simp,by simp [q]⟩
   refine tendsto_atTop.mpr fun C => ?_
   have hl : Tendsto (fun n : ℕ => log n) atTop atTop :=
     tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
