@@ -68,7 +68,6 @@ theorem Expansion.joint [IsGalois ℚ K] [Fintype ι]
     (fun j => hv (f j)) hR univ
   exact ((Acts.level (pow_le_level (k := 1) (by rw [pow_one]; exact hg))).add ha).approx he
 
-
 theorem Expands.galois [IsGalois ℚ K] (he : Expands σ α z) (hα : ∀ i, ‖σ (α i)‖ < 1) :
     HasAction z := by
   obtain ⟨L,hL,hα'⟩ := uniform_power σ α hα (exp_pos (-1))
