@@ -20,7 +20,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 variable {ι : Type} {z : ι → ℂ} {u : ι → ℕ → ℕ} {D : ι → ℕ}
 
 /-- The log size of a power, measured positively in the open unit disk. -/

@@ -19,7 +19,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 abbrev Weight := Polynomial PeriodComplex
 
 variable {s : Scale} {e : ℕ → ℕ} {r : ℝ}

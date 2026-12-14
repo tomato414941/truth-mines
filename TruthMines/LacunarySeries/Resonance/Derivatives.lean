@@ -22,7 +22,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 variable {z : ℂ} {u : ℕ → ℕ} {ρ : ℝ} {b : ℕ → PeriodComplex}
 
 /-- The weight for order `l` when `s` is the reciprocal of the point. -/

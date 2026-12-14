@@ -19,7 +19,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 open TruthMines.Core.NumberTheory.Arith
 
 variable {K : Type} [Field K] [NumberField K]

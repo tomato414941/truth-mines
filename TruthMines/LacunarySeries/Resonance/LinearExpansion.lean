@@ -19,7 +19,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real
 open scoped Classical Topology
 
-
 open MvPolynomial
 
 variable {K : Type} [Field K] [NumberField K] {S : Marks K} {s : Scale}

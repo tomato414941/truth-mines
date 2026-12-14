@@ -20,7 +20,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real
 open scoped Classical Topology
 
-
 variable {ι : Type} {z w : ℂ}
 
 /-- A change of point without any rounding in the exponents. -/

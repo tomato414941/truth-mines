@@ -20,7 +20,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 variable {ι : Type} {s : Scale} {z : ℂ} {e : ι → ℕ → ℕ} {a : ι → ℂ}
   {q : ι → Weight} {I : Finset ι}
 
@@ -94,7 +93,6 @@ theorem remove (hzP : z ∈ PeriodComplex) (ha : ∑ j ∈ I, (B.weight hzP j : 
   rw [testSum,testSum,← Finset.sum_sub_distrib, Finset.sum_congr rfl hn, ← Finset.mul_sum,ha,mul_zero]
 
 end Block
-
 
 /-- Every residual relation lifts to exact identities. One may transfer
 the coefficients through any implication on period-linear relations,

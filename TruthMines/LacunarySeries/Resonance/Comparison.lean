@@ -19,7 +19,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 variable {ι : Type} {s : Scale} {z : ℂ} {b : ℝ} {e f : ℕ → ℕ} {k l D E : ℕ}
 
 /-- The log magnitude of the model monomial at scale `s.t`. -/

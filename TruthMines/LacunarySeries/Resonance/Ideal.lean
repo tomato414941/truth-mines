@@ -20,7 +20,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real
 open scoped Classical Topology
 
-
 open MvPolynomial
 
 variable {ι : Type} {z : ι → ℂ} {u : ι → ℕ → ℕ} {ρ : ι → ℝ}

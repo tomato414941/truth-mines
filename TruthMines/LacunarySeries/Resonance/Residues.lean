@@ -19,7 +19,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 variable {ι : Type} {s : Scale} {z : ℂ} {r : ℝ} {e : ι → ℕ → ℕ} {a : ι → ℂ}
   {q p : ι → Weight} {I : Finset ι}
 

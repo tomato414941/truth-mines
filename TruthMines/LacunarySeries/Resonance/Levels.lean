@@ -21,7 +21,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real
 open scoped Classical Topology
 
-
 open MvPolynomial
 
 variable {ι κ K : Type} {z : ι → ℂ} {u : ι → ℕ → ℕ} {ρ : ι → ℝ}
@@ -112,7 +111,6 @@ private theorem no_least [Fintype ι] [Nonempty ι] (σ : K →+* ℂ)
   exact (mem_support_iff.mp hm) (top_zero (ι := I) (q := fun i => q i) (L := l) (fun i j => hL i j)
     (hl.comp (g := fun i : I => i.val) Subtype.val_injective) t
     (fun i => ht i (Finset.mem_univ _)) he)
-
 
 /-- Independence on each level suffices at normalized points. -/
 theorem Independent.normalized (hl : Independent G z u q L)

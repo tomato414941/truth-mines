@@ -21,7 +21,6 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods
 open Filter Real Polynomial
 open scoped Classical Topology
 
-
 namespace Dilation
 
 variable {z w : ℂ} (d : Dilation z w) {u : ℕ → ℕ} {q : ℕ → Weight}
