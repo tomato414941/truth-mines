@@ -54,20 +54,6 @@ theorem Balanced.stabilizes (h : Balanced z u c) (hu : ∀ i, Hadamard (u i) (ρ
   exact tendsto_nhds_unique (tendsto_const_nhds.congr' (.of_forall hy'))
     ((truncation_tendsto hu hz c).comp hlim)
 
-theorem Stabilizes.sum (h : Stabilizes hu z c w) (hz : ‖z‖ < 1) :
-    ∑ i, gapValue z (u i) * (c i : ℂ) = w := by
-  obtain ⟨D,hD,he⟩ := h
-  obtain ⟨L,_,hclear⟩ := clear_cuts hu hD
-  have hx (n : ℕ) : ∃ x : ℝ, n ≤ x ∧ truncation hu z c x = w := by
-    obtain ⟨T,hT⟩ := eventually_atTop.mp he
-    obtain ⟨_,⟨ht,ht'⟩,x,⟨hx,_⟩,hc⟩ :=
-      (((eventually_ge_atTop (n : ℝ)).and (eventually_ge_atTop T)).and hclear).exists
-    exact ⟨x,ht.trans hx,hT x (ht'.trans hx) hc⟩
-  choose x hx he' using hx
-  have hlim : Tendsto x atTop atTop := tendsto_atTop_mono hx tendsto_natCast_atTop_atTop
-  exact tendsto_nhds_unique ((truncation_tendsto hu hz c).comp hlim)
-    (tendsto_const_nhds.congr' (.of_forall fun n => (he' n).symm))
-
 theorem Stabilizes.mem (h : Stabilizes hu z c w) (hz : z ∈ PeriodComplex) : w ∈ PeriodComplex := by
   obtain ⟨D,hD,he⟩ := h
   obtain ⟨L,_,hclear⟩ := clear_cuts hu hD

@@ -28,11 +28,11 @@ open scoped Classical Topology
 variable {K ι : Type} [Field K] [NumberField K] {S : Marks K} {s : Scale}
   {f : Frame S s} {σ : K →+* ℂ}
 
-theorem point_mem (σ : K →+* ℂ) (β : K) : σ β ∈ PeriodComplex := by
-  have ha : σ β ∈ Transcendence.qbar :=
-    mem_algebraicClosure_iff.mpr (IsAlgebraic.algHom σ.toRatAlgHom
-      (Algebra.IsAlgebraic.isAlgebraic β))
-  exact Transcendence.Curves.periodField.algebraMap_mem ⟨_,ha⟩
+theorem algebraic_period {z : ℂ} (ha : IsAlgebraic ℚ z) : z ∈ PeriodComplex :=
+  Transcendence.Curves.periodField.algebraMap_mem ⟨_,mem_algebraicClosure_iff.mpr ha⟩
+
+theorem point_mem (σ : K →+* ℂ) (β : K) : σ β ∈ PeriodComplex :=
+  algebraic_period (IsAlgebraic.algHom σ.toRatAlgHom (Algebra.IsAlgebraic.isAlgebraic β))
 
 variable [Fintype ι] {α : ι → K} {β : K} {u : ι → ℕ → ℕ} {ρ : ι → ℝ}
   {y : ι → ℂ} {p : MvPolynomial ι PeriodComplex}
@@ -68,7 +68,7 @@ private theorem gradient_test (hp : LeastRelation y p) (hβ : σ β ≠ 0)
     (h : ‖σ β‖ < 1) {r : ℝ}
     (hv : response s.fromPeriods (fun i => algebraMap ℂ s.Residue (y i))
       (direction s σ α β u) p {r} = 0) (m : ι →₀ ℕ)
-    (M : ℕ → ℕ → ℂ) (hM : ShiftStable s u M) :
+    (M : ℕ → ℕ → ℂ) (hM : ShiftStable s (fun i : {i // α i = β} => u i) M) :
     ∀ᶠ n in s.along, ∑ i ∈ active s α β u r,
       σ β ^ exponent (u i) s r n * ((pderiv i p).coeff m : ℂ) * M n (exponent (u i) s r n) = 0 := by
   have hh : eval₂Hom s.fromPeriods (fun i => algebraMap ℂ s.Residue (y i)) =
@@ -77,7 +77,7 @@ private theorem gradient_test (hp : LeastRelation y p) (hβ : σ β ≠ 0)
   rw [response_singleton, component_sum, hh] at hv
   exact rigidity (a := fun i => aeval y (pderiv i p)) hβ h (point_mem σ β)
     (fun i hi => normalized (Finset.mem_filter.mp hi).2.2) hv (fun w h => hp.coefficients w h m)
-    M (fun i _ k => (hM i k).mono fun _ hn => hn _)
+    M (fun i hi k => (hM ⟨i,(Finset.mem_filter.mp hi).2.1⟩ k).mono fun _ hn => hn _)
 
 theorem balanced_of_exposed (hu : ∀ i, Hadamard (u i) (ρ i))
     (hα : ∀ i, Supported S (α i)) (h : ∀ i, ‖σ (α i)‖ < 1)
@@ -86,9 +86,13 @@ theorem balanced_of_exposed (hu : ∀ i, Hadamard (u i) (ρ i))
     {C : ℝ} (hC : 0 ≤ C)
     (hcone : ∀ i, α i ≠ α j → ‖vector S (α i)‖ ≤ C * F (vector S (α i)))
     (m : ι →₀ ℕ) :
-    Balanced (σ (α j)) u (fun i => if α i = α j then (pderiv i p).coeff m else 0) := by
+    Balanced (σ (α j)) (fun i : {i // α i = α j} => u i)
+      (fun i => (pderiv i.val p).coeff m) := by
   let β := α j
   intro s r hr M hM
+  have hr' : r ∈ labels u s := by
+    obtain ⟨i,hi⟩ := Set.mem_iUnion.mp hr
+    exact Set.mem_iUnion.mpr ⟨i.val,hi⟩
   let y (i : ι) := gapValue (σ (α i)) (u i)
   have hz : σ β ≠ 0 := (map_ne_zero_iff σ σ.injective).mpr (hα j).ne
   have hn : vector S β ≠ 0 := by
@@ -122,11 +126,14 @@ theorem balanced_of_exposed (hu : ∀ i, Hadamard (u i) (ρ i))
     rw [component_sum]
     exact residual_relation (a := fun i => ((pderiv i p).coeff l : ℂ)) hz
       (fun i hi => normalized (Finset.mem_filter.mp hi).2.2) (by
-        simpa using gradient_test hp hz (h j) ht l (fun _ _ => 1) (fun _ _ => .of_forall fun _ _ => rfl))) r hr
+        simpa using gradient_test hp hz (h j) ht l (fun _ _ => 1) (fun _ _ => .of_forall fun _ _ => rfl))) r hr'
   filter_upwards [gradient_test hp hz (h j) hv m M hM] with n he
-  rw [active, Finset.sum_filter] at he
-  refine (Finset.sum_congr rfl ?_).trans he
-  intro i _
-  by_cases hi : α i = α j <;> simp [β,hi]
+  let I := Finset.univ.filter fun i => α i = α j
+  have hi (i : ι) : i ∈ I ↔ α i = α j := by simp [I]
+  have hi' : active s α β u r = I.filter (fun i => r ∈ profile (u i) s) := by
+    ext i
+    simp [active,I,β]
+  rw [hi', Finset.sum_filter, Finset.sum_subtype I hi] at he
+  exact he
 
 end TruthMines.LacunarySeries

@@ -11,7 +11,6 @@ magnitude at the target. All slightly larger sums of labels disappear
 under reduction. A left gap excludes smaller sums.
 -/
 
-
 @[expose] public section
 noncomputable section
 
@@ -23,7 +22,6 @@ open Filter Real
 open scoped Classical Topology
 
 variable {K : Type} [Field K] [NumberField K] {S : Marks K} {d : Type} [Fintype d]
-
 
 open MvPolynomial
 
