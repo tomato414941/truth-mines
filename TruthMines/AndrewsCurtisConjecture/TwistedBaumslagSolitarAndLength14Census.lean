@@ -32,10 +32,13 @@ frontier:
      automorphism group `MulAut (FreeGroup (Fin 2))`.
    - `collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
      `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
-     Upgrades Gaur's `Out(F₂)` *triviality* joins across all four `X1` blocks (22 presentations),
-     both `X3` blocks (16 presentations), and both `X4` blocks (8 presentations) to unconditional
-     **literal `ACEquiv` equivalences**, collapsing 46 of the 50 undecided length-14 presentations
-     into 3 `Aut(F₂)`-invariant literal `ACEquiv` classes (`X1`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`).
+     Upgrades Gaur's `Out(F₂)` *triviality* joins across the four `X1` block representatives,
+     both `X3` block representatives, and both `X4` block representatives to unconditional
+     **literal `ACEquiv` equivalences**, collapsing the 9 undecided length-14 block representatives
+     to **at most 4** literal `ACEquiv` classes (`X1`, `X2`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`) —
+     and, conditional on Gaur's intra-block literal-AC census partition (`10.5281/zenodo.24035724`),
+     grouping the 46 non-`X2` presentations into at most 3 `Aut(F₂)`-invariant literal `ACEquiv`
+     classes.
 -/
 
 set_option autoImplicit false

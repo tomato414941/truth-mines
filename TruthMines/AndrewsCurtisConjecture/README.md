@@ -1,13 +1,14 @@
-# Automorphism Invariance and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
+# Automorphism Invariance, Rank-2 vs. Stabilized Obstructions, and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
 
-This package establishes seven novel machine-checked theorem families (built on a first-principles
+This package establishes ten novel machine-checked theorem families (built on a first-principles
 formalization of Nielsen's 1924 `Aut(F₂)` generation theorem) in two-generator and stabilized
 Andrews–Curtis theory (`FreeGroup (Fin r)` under elementary moves `AC1` inversion, `AC2` right
 multiplication, and single-generator `AC3` conjugation), advancing the automorphism-invariance,
-stabilized vs. rank-2 obstruction, and equivalence-class reduction problems studied by
-Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.00325*, 2016), Lackenby (*arXiv:2606.06122*,
-June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras
-(*arXiv:2607.23611*, July 2026), and Gaur (*Zenodo* `10.5281/zenodo.24035724`, November 2026).
+rank-2 vs. 1-stabilized obstruction, cyclic-peak valley threshold, and equivalence-class reduction
+problems studied by Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.00325*, 2016), Lackenby
+(*arXiv:2606.06122*, June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*,
+*arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, July 2026), and Gaur (*Zenodo*
+`10.5281/zenodo.24035724`, November 2026).
 
 ## Main Results
 
@@ -104,43 +105,60 @@ June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.216
      `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
      Proves unconditional full `MulAut (FreeGroup (Fin 2))`-invariance of the length-14 block
      representative `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩` (`~_{AC} T(2, 1; 3, 1)`) and proves
-     explicit literal `ACEquiv` equivalences (for every `φ : MulAut (FreeGroup (Fin 2))`) collapsing
+     explicit literal `ACEquiv` equivalences (for every `φ : MulAut (FreeGroup (Fin 2))`) reducing
      all **9 undecided literal-AC block representatives** of Gaur's census
      (`10.5281/zenodo.24035724`: `X1`, `X1_block2`, `X1_block3`, `X1_block4`; `X2`; `14_1`,
-     `X3_block2`; `14_2`, `X4_block2`) into **4 literal `ACEquiv` classes** (`X1`, `X2`, `14_1`,
-     `14_2`), with `X1`, `14_1`, and `14_2` each unconditionally `Aut(F₂)`-invariant (and directly
-     replayed via 163,309 atomic moves in `certificates/andrews-curtis-conjecture/`). Combined with
-     Gaur's intra-block literal-AC census partition of the 50 undecided length-14 presentations,
-     46 of the 50 presentations collapse into the 3 `Aut(F₂)`-invariant literal `ACEquiv` classes
-     `X1` (22), `14_1` (16), and `14_2` (8), leaving only `X2`'s 4-presentation block (at most
-     `[GL₂(ℤ) : D₆] = 4` outer cosets).
+     `X3_block2`; `14_2`, `X4_block2`) to **at most 4 literal `ACEquiv` classes** (`X1`, `X2`,
+     `14_1`, `14_2`), with `X1`, `14_1`, and `14_2` each unconditionally `Aut(F₂)`-invariant (and
+     directly replayed via 163,309 atomic moves in `certificates/andrews-curtis-conjecture/`).
+     In Gaur's 9-block / 50-presentation census partition — `X1` (`22` presentations across
+     `AAAABBB,ABABBAb`, `AABAbab,ABaBAbb`, `AABaB,ABBBBBAbb`, `AABabaB,ABaBAbb`), `X2` (`4` in
+     `AAAABaB,ABBBAbb`), `X3` (`16` across `AAABaaB,ABBBabb` [`14_1`] and `AABBaab,ABABabb`), and
+     `X4` (`8` across `AAABaab,ABBBabb` [`14_2`] and `AABAAbb,ABBAbab`) — conditional on Gaur's
+     intra-block literal-AC partition, the 46 non-`X2` presentations fall into at most 3
+     `Aut(F₂)`-invariant literal `ACEquiv` classes (`X1`, `14_1`, `14_2`). Note that because
+     `GL₂(ℤ)` is infinite (`[GL₂(ℤ) : D₆] = ∞`, e.g., transvections `[[1, k], [0, 1]]` yield
+     infinitely many `D₆`-cosets), `X2`'s full unstabilized `Out(F₂) ≅ GL₂(ℤ)` orbit is infinite;
+     the `4` enumerated length-14 presentations in Gaur's `AAAABaB,ABBBAbb` block form the finite
+     signed-permutation `B₂ = ⟨autInvertX, autInvertY, autSwap⟩` orbit of size
+     `[B₂ : B₂ ∩ D₆] = 8 / 2 = 4` (`{X2, autInvertX X2, autSwap X2, (autInvertX * autSwap) X2}`
+     modulo `B₂ ∩ D₆ = ⟨autInvertBoth⟩`).
 
 7. **1-Stabilized Universal `Aut(F₂)`-Invariance of Trivial-Group Presentations, Infinite 2D
-   Icosahedral Non-Trivializability Sublattice, and Complete Infinite `ACTrivial` Crosses of
-   `T(a, b; 3, 1)` and `SBM(m, n)` (`StabilizationAndTowerClassification.lean`)**:
+   Icosahedral `A₅` Quotient Filter, and Complete Infinite `ACTrivial` Crosses of `T(a, b; 3, 1)`
+   and `SBM(m, n)` (`StabilizationAndTowerClassification.lean`,
+   `RankTwoWhiteheadAndPeakObstructions.lean`)**:
    - `normalClosure_eq_of_acEquiv`, `normalClosure_eq_top_of_acTrivial_stabilizeIter`,
-     `not_acTrivial_stabilizeIter_twistedBSTower_mod5_mod3`,
-     `not_acTrivial_twistedBSTower_mod5_mod3`:
+     `icosaHom_range_eq_alternatingGroup`,
+     `quotient_twistedBSTower_mod5_mod3_surjects_alternatingGroup`,
+     `not_acTrivial_stabilizeIter_twistedBSTower_mod5_mod3`:
      Proves normal-closure invariance under `ACEquiv` and arbitrary `s`-fold stabilization
-     `stabilizeIter s`, and constructs an explicit `Equiv.Perm (Fin 5)` homomorphism
-     (`x ↦ (0 1 2 3 4)`, `y ↦ (1 2 4)`) certifying that the infinite two-parameter sublattice
-     `T(5k + 1, 3m + 1; 3, 1)` (`k m : ℤ`) — despite having unimodular trivial abelianization
-     (`det [[3, 2], [2, 1]] = -1`) — surjects onto `A₅` and satisfies
-     `¬ ACTrivial (stabilizeIter s (twistedBSTower (5*k + 1) (3*m + 1) 3 1))` for every `s : ℕ`.
+     `stabilizeIter s`, constructs `icosaHom : FreeGroup (Fin 2) →* Equiv.Perm (Fin 5)`
+     (`x ↦ (0 1 2 3 4)`, `y ↦ (1 2 4)`), and machine-checks that `icosaHom.range =
+     alternatingGroup (Fin 5)` (`A₅` of order 60). Thus every presentation in the two-parameter
+     sublattice `T(5k + 1, 3m + 1; 3, 1)` (`k m : ℤ`) surjects onto `A₅` and does **not** present
+     the trivial group (`¬ ACTrivial (stabilizeIter s ...)` for all `s : ℕ`). Because every
+     presentation in `T(a, b; 3, 1)` is perfect (`det [[3, 2], [2, 1]] = -1`, `H₁ = 0`), this `A₅`
+     quotient filter rules out perfect non-trivial lattice points such as length-10 `T(1, 1; 3, 1)`
+     and isolates `X2 = T(1, 2; 3, 1)` and `X1 ~_{AC} T(2, 1; 3, 1)` of length 14 as the minimal
+     trivial-group frontier points of `T(a, b; 3, 1)`.
    - `acEquiv_stabilizePresentation_applyAut_of_normalClosure_eq_top`,
-     `normalClosure_akbulutKirby_eq_top`, `acEquiv_stabilizePresentation_applyAut_akbulutKirby`,
      `normalClosure_length14CensusX2_eq_top`,
-     `acEquiv_stabilizePresentation_applyAut_length14CensusX2`:
-     Proves that **every** rank-2 presentation `P` of the trivial group (`presentationNormalClosure P = ⊤`)
-     becomes unconditionally invariant under the full `MulAut (FreeGroup (Fin 2))` action in
-     `BalancedPresentation 3` after **a single stabilization** `stabilizePresentation P` (without
-     generator renaming). Certifies algebraically that `akbulutKirby n` (`∀ n : ℤ`, including
-     `AK(3) = 13_1`) presents the trivial group, and certifies via pure-kernel `checkNCDagBothGens`
-     (an 82-step normal-closure DAG, zero `native_decide`) that `X2 = T(1, 2; 3, 1)` presents the
-     trivial group — collapsing all 4 `Aut(F₂)`-orbit presentations of Gaur's remaining length-14
-     `X2` block into a single `AC₃` class after one stabilization, and proving that any invariant
-     separating `X2` from `autInvertX X2` or `autSwap X2` is strictly a **rank-2 phenomenon** that
-     vanishes under 1-stabilization.
+     `acEquiv_stabilizePresentation_applyAut_length14CensusX2`,
+     `normalClosure_akbulutKirby_eq_top`, `acEquiv_stabilizePresentation_applyAut_akbulutKirby`:
+     Proves that **every** rank-2 presentation `P` of the trivial group
+     (`presentationNormalClosure P = ⊤`) becomes unconditionally invariant under the full
+     `MulAut (FreeGroup (Fin 2))` action in `BalancedPresentation 3` after **a single
+     stabilization** `stabilizePresentation P` (without generator renaming). Certifies via
+     pure-kernel `checkNCDagBothGens` (an 82-step normal-closure DAG, zero `native_decide`) that
+     `X2 = T(1, 2; 3, 1)` presents the trivial group — collapsing `X2`'s entire `Aut(F₂)` orbit
+     (including all 4 signed-permutation `B₂ / (B₂ ∩ D₆)` presentations of Gaur's `X2` block) into
+     a single `AC₃` class after one stabilization, and proving that any invariant separating `X2`
+     from `autInvertX X2` or `autSwap X2` is strictly a **rank-2 phenomenon** that vanishes under
+     1-stabilization. (For `AK(n)`, where unstabilized `Aut(F₂)`-invariance was already shown by
+     Panteleev–Ushakov `arXiv:1609.00325` Proposition 3.7 for `n > 2` and is recovered for all
+     `n : ℤ` in Result 8 below, 1-stabilized invariance follows as an immediate recovered
+     corollary of `normalClosure_akbulutKirby_eq_top`.)
    - `acEquiv_twistedBSTower_zero_left_step_two`, `acTrivial_twistedBSTower_zero_left`,
      `acTrivial_twistedBSTower_neg_three_left`, `acEquiv_twistedBSTower_neg_one_left_const`,
      `acTrivial_twistedBSTower_neg_one_left`, `acTrivial_twistedBSTower_neg_two_left`,
@@ -198,30 +216,72 @@ June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.216
      sublattice with 1-stabilized full `Aut(F₂)` collapse at the adjacent trivial-group frontier
      point `X2 = T(1, 2; 3, 1)`.
 
+9. **Rank-2 Non-Primitivity, Two-Slot `AC2` Complexity Lower Bounds, and Complete-`K₄` Whitehead
+   Multigraph Obstructions Vanishing Under 1-Stabilization
+   (`RankTwoWhiteheadAndPeakObstructions.lean`)**:
+   - `not_isPrimitiveWord_two_of_noncomm_ker`, `not_isPrimitiveWord_length14CensusX2`,
+     `not_isPrimitiveWord_akbulutKirby_rel1`, `not_isPrimitiveWord_akbulutKirby_six_mul_add_three`,
+     `not_isPrimitiveWord_akbulutKirby_three`, `not_isPrimitiveWord_length14_frontier`,
+     `not_acEquivFixedSlot_applyAut_trivialPresentation`, `isPrimitiveWord_embed_mul_gZ3`:
+     Proves an algebraic `F₂` non-primitivity criterion via finite non-abelian quotients: neither
+     relator of `X2`, `AK(3)` (nor `AK(6m + 3)` for any `m : ℤ`, nor slot `1` of `AK(n)` for any
+     `n : ℤ`), `14_1`, `14_2`, or `X1` is a primitive element of `FreeGroup (Fin 2)`. Consequently,
+     **no** one-slot-fixed `ACEquivFixedSlot` path in `FreeGroup (Fin 2)` can reach any free-group
+     basis `applyAut φ (trivialPresentation 2) ∘ σ` (every rank-2 trivialization must apply `AC2`
+     to **both** slots), whereas after 1-stabilization to `FreeGroup (Fin 3)` a single `AC2`
+     multiplication by the stabilizing generator `z` makes `embedStabilize 2 w * z` primitive for
+     **every** `w : FreeGroup (Fin 2)`.
+   - `isCyclicRot_cycCore_conj`, `whiteheadPresentationEdges_invert`,
+     `whiteheadPresentationEdges_conj`, `whiteheadPresentationEdges_perm`,
+     `whitehead_completeK4_length14CensusX2`, `whitehead_completeK4_akbulutKirby_three`,
+     `whitehead_completeK4_length14_frontier`, `whitehead_trivialPresentation_two_disconnected`,
+     `whiteheadPresentationEdges_stabilizePresentation_cross`:
+     Formalizes the canonical cyclically reduced core `cycCore` and the rank-`r` `2r`-vertex
+     Whitehead multigraph, proves exact invariance under `AC1`, arbitrary free-group conjugation
+     `AC3`, and slot permutations, and certifies that `X2`, `AK(3)`, `14_1`, and `14_2` each have
+     complete-`K₄` Whitehead edge weight `≥ 2` on all 6 off-diagonal vertex pairs (`≥ 1` on `X1`),
+     whereas `trivialPresentation 2` has `0` cross-generator edges and **every** 1-stabilized
+     presentation `stabilizePresentation P` immediately becomes disconnected (`0` Whitehead edges
+     between `(z, ±)` and `(x_i, ±)`).
+
+10. **Unbounded-Conjugation Shell-Dichotomy Closed-Valley & Atomic Cyclic-Peak Verification Engine
+    (`RankTwoWhiteheadAndPeakObstructions.lean`)**:
+    - `shell_dichotomy_word`, `valley_closed_step`, `not_acEquivBoundedCyclic_of_closedValley`,
+      `not_acEquivBoundedCyclic_of_valleyCert`, `acEquivBoundedCyclic_of_checkAtomicCyclicReplay`:
+      Proves the **Free-Group Conjugated-Product Shell Dichotomy Theorem** in `FreeGroup α`: for
+      non-empty cyclically reduced words `U, V` and **any** conjugator `z : FreeGroup α` of
+      arbitrary unbounded length, either `cycCore (U * z V z⁻¹)` is a cyclic rotation of
+      `cycCore (U' * V')` for cyclic rotations `U', V'` of `U, V`, or
+      `|cycCore (U * z V z⁻¹)| ≥ |U| + |V| + 2` (yielding total cyclic length
+      `≥ |U| + 2|V| + 2`). Establishes complete pure-kernel soundness of GMP-keyed closed-valley
+      certificates (`checkClosedCyclicValley`, zero `native_decide`) and atomic cyclic-peak replays
+      (`checkAtomicCyclicReplay`) for `ACEquivBoundedCyclic` and `ACEquivBoundedRaw`.
+
 ## Comparison with Prior Art
 
 - **Classical Foundations (`NielsenAutF2Generation.lean`, `MS(1, w)`, `a = 1` `AK(n)` slice)**:
   We formalize Nielsen (*Math. Ann.* 91, 1924) `⟨autTransvectionX, autSwap, Inn(F₂)⟩ = Aut(F₂)`
   and Miller–Schupp (1999) `MS(1, w)` triviality (`expSumX w = 0`) as self-contained supporting
-  foundations, and recover Myasnikov et al. (2002) / Panteleev–Ushakov (*arXiv:1609.00325*, 2016)
-  on `AK(n)` as the `a = 1` slice of our two-parameter Hybrid Tower `H(a, n)`.
+  foundations, and recover Myasnikov et al. (2002) / Panteleev–Ushakov (*arXiv:1609.00325*, 2016,
+  Proposition 3.7) on `AK(n)` as the `a = 1` slice of our two-parameter Hybrid Tower `H(a, n)`
+  (and as a recovered special case of 1-stabilized trivial-group invariance).
 - **Vs. Carreras (`arXiv:2607.23611`, July 2026)**: Carreras gave finite move certificates only at
   `n = 2` for `P₁(2) ~_{AC} P₆(2)` (Theorem 1) and `P₂(2) ~_{AC} P₅(2)` (Theorem 2), establishing
   only single-reflection `σ_y`-invariance on `14_2` and `14_1` via 2-letter/slot-swap macro certificates.
   We prove (a) universal `BS(n, n + 1)` transvection invariance `psiAutX a b` for all `n a b : ℤ`
   and arbitrary second relators `W`, (b) closed-form inductive equivalences `P₁(n) ~_{AC} P₆(n)`
   and `P₂(n) ~_{AC} P₅(n)` for **every integer `n : ℤ`**, (c) a pure-kernel 137-elementary-move
-  single-generator peak-27 swap replay on `14_1`, and (d) unconditional **full `Aut(F₂)`-invariance**
-  on `14_1`, `14_2`, `P₂(n)`, `P₅(n)`, `H(a, n)` (`∀ a n : ℤ`), `SBM(n, n)`, `SBM(2, n)`, `SBM(n, 2)`,
-  and `X1`.
+  single-generator peak-27 swap replay on `14_1` and (d) unconditional **full `Aut(F₂)`-invariance** on `14_1`, `14_2`, `P₂(n)`, `P₅(n)`,
+  `H(a, n)` (`∀ a n : ℤ`), `SBM(n, n)`, `SBM(2, n)`, `SBM(n, 2)`, and `X1`.
 - **Vs. Fagan, Tarquini, Shehper, Gukov et al. (`arXiv:2606.21611`, ICML 2026)**: Their RL/BFS census
   partitioned 550 unsolved `MS(n, w)` presentations (`1 ≤ n ≤ 7`, `|w| ≤ 7`) into 261 Table-3 classes
-  under a length cap; our high-peak parametric transvection and `P₁`/`P₂` ladders merge 26 pairs of
-  those 261 Table-3 minimal representatives (`261 → 235`).
+  under a raw length cap; our high-peak parametric transvection and `P₁`/`P₂` ladders merge 26 pairs
+  of those 261 Table-3 minimal representatives (`261 → 235`), and our `shell_dichotomy_word` closed-valley engine reduces unbounded-conjugation cyclic & raw peak lower bounds to finite pure-kernel valley certificates.
 - **Vs. Gaur (`10.5281/zenodo.24035724`, November 2026) & Lackenby (`arXiv:2606.06122`, June 2026)**:
   Gaur partitioned the 50 undecided length-14 presentations into 9 literal-AC blocks and merged them
   into 4 classes (`X1..X4`) only modulo outer `Aut(F₂)` *triviality equivalence*; we prove literal
-  `ACEquiv` collapse of all 9 block representatives into 4 classes (`X1`, `X2`, `14_1`, `14_2`),
-  full unstabilized `Aut(F₂)`-invariance of `X1`, `D₆`-invariance and 1-stabilized full
-  `Aut(F₂)`-invariance of `X2 = T(1, 2; 3, 1)` (and `AK(n)`), and complete the `ACTrivial` crosses
-  and `A₅` non-trivializability sublattice of `T(a, b; 3, 1)` and `SBM(m, n)`.
+  `ACEquiv` collapse of all 9 block representatives to **at most 4 literal `ACEquiv` classes**
+  (`X1`, `X2`, `14_1`, `14_2`), full unstabilized `Aut(F₂)`-invariance of `X1`, `D₆`-invariance and
+  1-stabilized full `Aut(F₂)`-invariance of `X2 = T(1, 2; 3, 1)` contrasted against rank-2 complete-`K₄` Whitehead and non-primitivity obstructions that vanish under 1-stabilization, and complete
+  the `ACTrivial` crosses and `A₅`-surjective perfect non-trivial filter of `T(a, b; 3, 1)` and
+  `SBM(m, n)`.

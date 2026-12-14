@@ -40,5 +40,11 @@ length-14 presentations / 9 literal-AC blocks of Gaur's complete length-14 censu
    - Replays 163,309 atomic `AC1`/`AC2`/`AC3` moves directly flattening Gaur's secondary block
      representatives `X1_block2 → X1` (393 moves), `X1_block3 → X1` (307 moves), `X1_block4 → X1`
      (443 moves), `X3_block2 → 14_1` (160,861 moves), and `X4_block2 → 14_2` (1,305 moves),
-     collapsing all 9 undecided literal-AC block representatives of `10.5281/zenodo.24035724` into
-     4 literal `ACEquiv` classes (`X1`, `X2`, `14_1`, `14_2`).
+     reducing all 9 undecided literal-AC block representatives of Gaur's census
+     (`10.5281/zenodo.24035724`) to **at most 4 literal `ACEquiv` classes** (`X1`, `X2`, `14_1`,
+     `14_2`). In Gaur's 9-block / 50-presentation census partition — `X1` (`22` presentations across
+     `AAAABBB,ABABBAb`, `AABAbab,ABaBAbb`, `AABaB,ABBBBBAbb`, `AABabaB,ABaBAbb`), `X2` (`4` in
+     `AAAABaB,ABBBAbb`), `X3` (`16` across `AAABaaB,ABBBabb` [`14_1`] and `AABBaab,ABABabb`), and
+     `X4` (`8` across `AAABaab,ABBBabb` [`14_2`] and `AABAAbb,ABBAbab`) — extending these
+     representative merges to all 46 non-`X2` presentations is conditional on Gaur's intra-block
+     literal-AC classification.
