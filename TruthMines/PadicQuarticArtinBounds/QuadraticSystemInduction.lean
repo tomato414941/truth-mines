@@ -305,37 +305,6 @@ theorem quadraticSystemBound_of_single {K : Type*} [Field K]
     refine quadraticSystemBound_mono hstep ?_
     linarith
 
-/-- Closed-form Martin bound `v₂(2t) ≤ 8t²` (`= 2r²` for `r = 2t`) derived purely from
-`v₂(2) ≤ 8`. -/
-theorem quadraticSystemBound_martin_even {K : Type*} [Field K]
-    (h2 : QuadraticSystemBound K 2 8) :
-    ∀ t : ℕ, QuadraticSystemBound K (2 * t) (8 * t ^ 2)
-  | 0 => quadraticSystemBound_zero K
-  | t + 1 => by
-    have ih := quadraticSystemBound_martin_even h2 t
-    have hstep : QuadraticSystemBound K (2 * t + 2) ((2 * t + 1) * 8 + 8 * t ^ 2) :=
-      quadraticSystemBound_add ih h2
-    have heq : 2 * (t + 1) = 2 * t + 2 := by ring
-    rw [heq]
-    refine quadraticSystemBound_mono hstep ?_
-    linarith
-
-/-- Closed-form Martin bound `v₂(2t + 1) ≤ 8t(t + 1) + 4` (`= 2r² + 2` for `r = 2t + 1`) derived
-purely from `v₂(1) ≤ 4` and `v₂(2) ≤ 8`. -/
-theorem quadraticSystemBound_martin_odd {K : Type*} [Field K]
-    (h1 : QuadraticSystemBound K 1 4) (h2 : QuadraticSystemBound K 2 8) :
-    ∀ t : ℕ, QuadraticSystemBound K (2 * t + 1) (8 * t * (t + 1) + 4)
-  | 0 => by simpa using h1
-  | t + 1 => by
-    have ih := quadraticSystemBound_martin_odd h1 h2 t
-    have hstep :
-        QuadraticSystemBound K ((2 * t + 1) + 2) (((2 * t + 1) + 1) * 8 + (8 * t * (t + 1) + 4)) :=
-      quadraticSystemBound_add ih h2
-    have heq : 2 * (t + 1) + 1 = (2 * t + 1) + 2 := by ring
-    rw [heq]
-    refine quadraticSystemBound_mono hstep ?_
-    linarith
-
 end QuadraticSystems
 
 end TruthMines.PadicQuarticArtinBounds
