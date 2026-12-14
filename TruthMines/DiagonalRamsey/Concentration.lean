@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Game
+module
+
+public import TruthMines.DiagonalRamsey.Game
 
 /-!
 # Changing the row exponent during clique descent
@@ -8,6 +10,8 @@ with row probabilities raised to the ratio of the two exponents. The marginal
 identity turns the result into a mass bound. This comparison is available on
 every pair of sets occurring in the induction.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

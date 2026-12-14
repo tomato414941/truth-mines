@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Exponential growth of the two-colour diagonal Ramsey numbers
@@ -7,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 A host has red graph `G` and blue graph `Gᶜ`. The bound below asks for a red
 or a blue clique of exactly `k` vertices in every host above the threshold.
 -/
+
+@[expose] public section
 
 namespace TruthMines.DiagonalRamsey
 

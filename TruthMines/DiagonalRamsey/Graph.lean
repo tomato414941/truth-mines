@@ -1,7 +1,9 @@
-import TruthMines.DiagonalRamsey.Question
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import TruthMines.DiagonalRamsey.Question
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Weighted pivots and ordinary induced subgraphs
@@ -10,6 +12,8 @@ The row weights used later need not be comparable. If every pivot has small blue
 mass, grow a set by adding vertices whose blue degree into it is small. This
 works until the set has substantial mass, even when the weights are uneven.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

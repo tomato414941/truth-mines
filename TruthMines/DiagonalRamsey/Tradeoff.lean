@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Powers
+module
+
+public import TruthMines.DiagonalRamsey.Powers
 
 /-!
 # Certifying the red and blue restrictions
@@ -8,6 +10,8 @@ a red edge to them. The cost of this test has a relative entropy as its first
 derivative. Two power tangents then give an affine majorant on the whole
 interval of possible blue masses. Only its two endpoints need checking.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

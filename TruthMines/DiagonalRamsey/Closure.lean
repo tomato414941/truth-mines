@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Projection
+module
+
+public import TruthMines.DiagonalRamsey.Projection
 
 /-!
 # Closing finitely many affine Ramsey bounds simultaneously
@@ -7,6 +9,8 @@ Interpolate a density estimate with a proposed global line. In the other
 colour, use either a single greedy step or a second interpolated estimate.
 This reduces the common additive constant by a uniform positive amount.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

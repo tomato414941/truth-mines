@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Moves
+module
+
+public import TruthMines.DiagonalRamsey.Moves
 
 /-!
 # The two-set induction
@@ -7,6 +9,8 @@ The red target is common to the two sets. The blue targets are separate.
 Besides the two changes of clique order, deletion of columns is available
 without changing either target.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

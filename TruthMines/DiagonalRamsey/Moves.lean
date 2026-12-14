@@ -1,5 +1,7 @@
-import TruthMines.DiagonalRamsey.Columns
-import TruthMines.DiagonalRamsey.Tradeoff
+module
+
+public import TruthMines.DiagonalRamsey.Columns
+public import TruthMines.DiagonalRamsey.Tradeoff
 
 /-!
 # The red and blue restrictions at a pivot
@@ -7,6 +9,8 @@ import TruthMines.DiagonalRamsey.Tradeoff
 For a fixed exponent we induct with a bound for *all* weights. The test on the
 blue restriction changes the weights in the column neighbourhood of the pivot.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Weights
+module
+
+public import TruthMines.DiagonalRamsey.Weights
 
 /-!
 # Passing back to ordinary edge density
@@ -7,6 +9,8 @@ Use the same vertex set on both sides of the incidence matrix and test the
 homogeneous bound with unit weights. The missing diagonal costs one linear
 term, absorbed once the set is large enough.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

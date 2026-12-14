@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Closure
+module
+
+public import TruthMines.DiagonalRamsey.Closure
 
 /-!
 # Integer tests for exponentials
@@ -8,6 +10,8 @@ bound on `exp x`, start with the tangent at zero evaluated at `x / 16^11`,
 then take eleven sixteenth powers rounding down after each. The integer
 comparison certifies a strict inequality without any floating-point premise.
 -/
+
+@[expose] public section
 
 namespace TruthMines.DiagonalRamsey.Cert
 

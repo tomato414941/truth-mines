@@ -1,6 +1,10 @@
-import TruthMines.DiagonalRamsey.Fixed
+module
+
+public import TruthMines.DiagonalRamsey.Fixed
 
 /-! # Exact tests for the two endpoints of the affine majorant -/
+
+@[expose] public section
 
 namespace TruthMines.DiagonalRamsey.Cert
 

@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Concentration
+module
+
+public import TruthMines.DiagonalRamsey.Concentration
 
 /-!
 # Chaining different row weights
@@ -9,6 +11,8 @@ We work on any host satisfying those bounds with common additive constant
 from that constant as `C` tends to infinity. This convention makes all
 the estimates uniform over hosts and over clique orders.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

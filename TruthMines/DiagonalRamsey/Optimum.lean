@@ -1,5 +1,7 @@
-import TruthMines.DiagonalRamsey.Graph
-import TruthMines.DiagonalRamsey.Powers
+module
+
+public import TruthMines.DiagonalRamsey.Graph
+public import TruthMines.DiagonalRamsey.Powers
 
 /-!
 # Maximizing a signed incidence functional
@@ -7,6 +9,8 @@ import TruthMines.DiagonalRamsey.Powers
 The two vertex sets may overlap. Only the row and column sums of a maximizing
 matrix are asserted to be positive on the corresponding supports.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey

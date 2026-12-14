@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Rates
+module
+
+public import TruthMines.DiagonalRamsey.Rates
 
 /-!
 # Checking a finite proof of affine Ramsey estimates
@@ -8,6 +10,8 @@ a sequence of increases in row weight, and projects onto one vertex set.
 An increase may cite only an earlier density claim. The global lines may
 depend on one another via the uniform constant argument in `Closure`.
 -/
+
+@[expose] public section
 
 namespace TruthMines.DiagonalRamsey.Cert
 

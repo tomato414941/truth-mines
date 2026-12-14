@@ -1,4 +1,6 @@
-import TruthMines.DiagonalRamsey.Optimum
+module
+
+public import TruthMines.DiagonalRamsey.Optimum
 
 /-!
 # From a positive row to many red columns
@@ -7,6 +9,8 @@ Maximality under deletion of columns controls the total mass on small sets.
 This lets us compare a row average with respect to the powered weights to the
 ordinary probability of its red neighbourhood.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.DiagonalRamsey
