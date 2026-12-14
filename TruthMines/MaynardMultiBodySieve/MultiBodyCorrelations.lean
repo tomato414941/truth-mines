@@ -17,8 +17,8 @@ Maynard–Tao sieve asymptotics:
    Formalizes linear combinations of collar-weighted rational products multiplied by arbitrary
    products of Newton power sums `channelPowerSum A m t = ∑_j (1 + A t_j)^{-m}` of the rational
    channels `u_j = (1 + A t_j)^{-1}` (spanning all symmetric 1-body, 2-body, 3-body, and higher
-   multi-body correlations beyond rank-1 separable families), proving coordinate symmetry and
-   square-integrability on `R_{k+1}`.
+   multi-body correlations beyond single-channel polynomial-collar rational families), proving
+   coordinate symmetry and square-integrability on `R_{k+1}`.
 3. **Exact One-Dimensional Fiber Decomposition and Algebraic Recurrence (`rationalCollarKernel`)**:
    Proves the exact fiber splitting of `rationalChannelProd` and `channelPowerSum` under
    `Fin.insertNth` and establishes the integration-by-parts-free algebraic recurrence and closed
@@ -173,7 +173,7 @@ structure MultiBodyTerm where
   /-- Exponent `d` on the simplex collar slack `(1 - ∑ t_j)^d`. -/
   collarDeg : ℕ
   /-- Multiset (represented as a list) of power-sum degrees `[m_1, …, m_r]` forming the `r`-body
-  correlation factor `∏_{m ∈ modes} P_m(A, t)`. Empty list `[]` recovers a rank-1 separable term. -/
+  correlation factor `∏_{m ∈ modes} P_m(A, t)`. Empty list `[]` recovers a single-channel polynomial-collar rational term. -/
   modes : List ℕ
   /-- Real linear-combination weight. -/
   coeff : ℝ

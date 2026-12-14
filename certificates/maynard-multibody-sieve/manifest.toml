@@ -1,0 +1,123 @@
+schema_version = 1
+family = "maynard-multibody-sieve"
+description = "Outward-rounded interval and dual-contour Bromwich certificates for the 53-tuple Maynard-Tao variational constant M_53 (strict subsimplex-defect upper bound below Polymath8b Corollary 6.4 and 4-body correlation lower bound M_53 > 39968/10000)."
+
+[[claims]]
+id = "subsimplex-defect-53"
+summary = "Certifies the pointwise 2D dual-weight positivity and defect inequality Subsimplex52PointwiseCert (gamma = 1/10000) on standardSimplex 2, discharging standardMaynardConstant 52 <= (53/52) * log 53 - 1/10000."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.MaynardMultiBodySieve.SubsimplexDefect.standardMaynardConstant_le_of_subsimplexDualWeights",
+  "TruthMines.MaynardMultiBodySieve.Subsimplex53Reduction.standardMaynardConstant_52_le_of_pointwiseCert",
+]
+
+[[claims.inputs]]
+path = "witness_subsimplex53.json"
+sha256 = "9a62e33277528ab8be5b44775d9f21dec78cf013d7bfa7e8690b5f42619940bb"
+
+[[claims.inputs]]
+path = "verify_subsimplex53.cpp"
+sha256 = "d14e159afb8045d6898142a4546889a82959ba94f012b2ec1c58718aeee5b09e"
+
+[[claims.inputs]]
+path = "independent_verify53.py"
+sha256 = "2fe37dd45fbc741920b886970ea6cf92690f293ab458c04883e67f319761a795"
+
+[[claims.build]]
+name = "compile-verify-subsimplex53"
+argv = ["g++", "-std=c++20", "-O3", "-frounding-math", "{family_dir}/verify_subsimplex53.cpp", "-o", "{build_dir}/verify_subsimplex53"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "cpp-certify-subsimplex53"
+kind = "positive"
+argv = ["{build_dir}/verify_subsimplex53", "{family_dir}/witness_subsimplex53.json"]
+timeout_seconds = 60
+expect_stdout_contains = ["CPP CERTIFIED: SubsimplexDefect(N=52, m=1) >= 1/10000"]
+
+[[claims.checks]]
+name = "python-certify-subsimplex53"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify53.py", "{family_dir}/witness_subsimplex53.json"]
+timeout_seconds = 120
+expect_stdout_contains = ["INDEPENDENT PYTHON CERTIFIED: SubsimplexDefect(N=52, m=1) >= 1/10000"]
+
+[[claims.checks]]
+name = "cpp-reject-excess-gamma"
+kind = "negative"
+argv = ["{build_dir}/verify_subsimplex53", "{family_dir}/witness_subsimplex53.json", "--override-gamma", "1", "10"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["FAIL:"]
+
+[[claims.checks]]
+name = "python-reject-tampered-witness"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_verify53.py", "{family_dir}/witness_subsimplex53.json", "--tamper-first-num", "-5000000"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["FAIL:"]
+
+[[claims]]
+id = "multibody-lower-53"
+summary = "Certifies I_53(F) > 0 and 53 * J_0(F) > (39968/10000) * I_53(F) for the concrete 57-term 4-body trial witness (A = 175) across two independent Bromwich contours (sigma = 4.6 and sigma = 5.1), discharging standardMaynardConstant 52 > 39968/10000."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.MaynardMultiBodySieve.MultiBodyCorrelations.standardMaynardConstant_ge_multiBodyTrial",
+  "TruthMines.MaynardMultiBodySieve.MultiBodyLowerBounds.standardMaynardConstant_52_gt_39968_div_10000",
+]
+
+[[claims.inputs]]
+path = "witness_multibody53.json"
+sha256 = "5e0e3b74894c1671185bc1511e5597541281e9404347086c45a36aeb99936571"
+
+[[claims.inputs]]
+path = "verify_multibody53.cpp"
+sha256 = "0f913617b3fd053375f35b57facae27492d53314dd649b609afabfac8786fc83"
+
+[[claims.inputs]]
+path = "independent_multibody53.py"
+sha256 = "0aa58d45f79165b826205043423c5ffa8bc2eb9f04eb2648e19bd58eed75e0f0"
+
+[[claims.build]]
+name = "compile-verify-multibody53"
+argv = ["g++", "-std=c++20", "-O3", "-frounding-math", "{family_dir}/verify_multibody53.cpp", "-o", "{build_dir}/verify_multibody53"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "cpp-certify-multibody53"
+kind = "positive"
+argv = ["{build_dir}/verify_multibody53", "{family_dir}/witness_multibody53.json"]
+timeout_seconds = 180
+expect_stdout_contains = ["CPP MULTIBODY CERTIFIED: M_53 > 39968/10000"]
+
+[[claims.checks]]
+name = "python-certify-algebra-and-k2"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_multibody53.py", "{family_dir}/witness_multibody53.json", "--verify-algebra-and-k2"]
+timeout_seconds = 120
+expect_stdout_contains = ["PY ALGEBRA+K2 CERTIFIED:"]
+
+[[claims.checks]]
+name = "cpp-reject-single-channel-control"
+kind = "negative"
+argv = ["{build_dir}/verify_multibody53", "{family_dir}/witness_multibody53.json", "--use-single-channel-control"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["FAIL:"]
+
+[[claims.checks]]
+name = "cpp-reject-overstated-target-4"
+kind = "negative"
+argv = ["{build_dir}/verify_multibody53", "{family_dir}/witness_multibody53.json", "--override-target", "40000", "10000"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["FAIL:"]
+
+[[claims.checks]]
+name = "python-reject-tampered-expansion"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/independent_multibody53.py", "{family_dir}/witness_multibody53.json", "--tamper-algebra"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["FAIL: exact integer centered-to-raw mismatch"]

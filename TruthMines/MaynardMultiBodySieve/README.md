@@ -1,47 +1,29 @@
-# Multi-Body Maynard–Tao Sieve and Sub-Simplex Defect Hierarchy
+# Maynard–Tao Multi-Body Sieve Variational Theory (`TruthMines.MaynardMultiBodySieve`)
 
-## External Problem & Campaign Scope
+This directory develops general infinite-dimensional dual upper-bound reductions, pure-kernel small-dimension bounds, and multi-body correlation lower-bound reductions for the Maynard–Tao $k$-tuple sieve constant `standardMaynardConstant N` ($M_k$ with $k = N + 1$ on `standardSimplex (N + 1)`), building on `TruthMines.TwinPrimeActiveTubeBounds`.
 
-In D. H. J. Polymath (*Variants of the Selberg sieve, and bounded intervals containing many primes*, *Res. Math. Sci.* **1**:12, 2014; `arXiv:1407.4897`), the standard-simplex Maynard–Tao variational constant
+## Context and Prior Art
 
-$$M_k \;=\; \sup_{F \in L^2(R_k) \setminus \{0\}} \frac{\sum_{i=1}^k J_i(F)}{I_k(F)}, \qquad R_k = \Bigl\{t \in [0,\infty)^k : \sum_{i=1}^k t_i \le 1\Bigr\},$$
+- **D. H. J. Polymath (Polymath8b, 2014)**, *Variants of the Selberg sieve, and bounded intervals containing many primes*, Res. Math. Sci. **1**:12 ([arXiv:1407.4897](https://arxiv.org/pdf/1407.4897)):
+  - Corollary 6.4 proves the general upper bound $M_k \le \frac{k}{k-1}\log k$ (giving $2\log 2 \approx 1.386294$ at $k = 2$ and $\frac{53}{52}\log 53 \approx 4.046644$ at $k = 53$).
+  - Table 3 (p. 60) establishes symmetric polynomial lower bounds $M_2 \ge 1.38593$, $M_3 \ge 1.64644$, $M_{53} \ge 3.98621$, and $M_{54} \ge 4.00223$ (giving the unconditional bounded-gap threshold $m = 1$ at $k = 54$, $H_1 \le 246$), while Footnote 2 notes that whether $M_{53}$ exceeds $4$ remains open.
+- **Paweł Lewulis (2026)**, *Clusters of primes revisited* ([arXiv:2610.41113](https://arxiv.org/abs/2610.41113)):
+  - Introduces a single-channel polynomial-collar rational family $(1 - P_1(t)) / \prod_{i=1}^k (1 + A t_i)$ (`modes = []` in our parameterization), obtaining $M_{53} \ge 3.99017$ and $M_{54} \ge 4.00723$ at collar degree $\le 4$ (Table 1, p. 3), and $M_k \ge \log k - 0.273572 + o(1)$ at degree $\le 20$ (Theorem 3, p. 4).
 
-governs multi-prime bounded gaps $H_m$ under the classical Elliott–Halberstam conjecture $\mathrm{EH}$ via the threshold $M_k > 2m$ (Theorem 1.4(vii)). Polymath8b proved $M_{54} \ge 4.00723 > 4$ (giving $H_2 \le H(54) = 270$ under $\mathrm{EH}$) and established the general dual Cauchy–Schwarz upper bound
+## Modules and Main Results
 
-$$M_k \;\le\; \frac{k}{k - 1}\log k \qquad (\text{Polymath8b Corollary 6.4}),$$
-
-which evaluates at $k = 53$ to $\frac{53}{52}\log 53 \approx 4.04664368$. On the lower-bound side, Polymath8b Table 2 obtained $M_{53} \ge 3.99017$, Maynard's degree-23 symmetric polynomial calculation reached $M_{53} \ge 3.99342$, and 2026 rank-1 rational channel analyses (`arXiv:2609.30296`, `arXiv:2610.41113`) remain capped at the separable rational ceiling $\approx 3.99023$. Whether $M_{53} > 4$ (which Polymath8b Footnote 2 explicitly notes would lower the conditional $H_2$ bound under $\mathrm{EH}$ from $270$ to $H(53) = 264$) or $M_{53} < 4$ has remained open, as has any general improvement over Polymath8b Corollary 6.4 as $k \to \infty$.
-
-This package (`TruthMines.MaynardMultiBodySieve`) establishes the two-sided machine-checked reduction backbone for resolving $M_{53} < 4$, strictly sharpening Polymath8b Corollary 6.4 across dimensions, and surpassing all rank-1 separable lower bounds via non-separable multi-body rational correlations.
-
-## Proved Theorems in This Campaign Backbone
-
-### 1. Telescoping Sub-Simplex Defect Hierarchy (`SubsimplexDefect.lean`)
-
-* **Multiplication-Form 1D Fiber Inequality & All-Dimension Polymath8b Corollary 6.4**
-  (`oneDim_polymath_fiber_le`, `subsimplexDefect_self_nonneg`, `standardMaynardConstant_le_polymath`):
-  Eliminating division at the boundary $1 - \sum_{j \ne i} t_j = 0$, we define the homogeneous sub-simplex defect functional on $R_{k+1}$ (`k ≤ N`):
-  $$\mathcal{D}_{k+1, N+1}(f) \;=\; \int_{R_{k+1}} \log(N + 1)\,\frac{(k + 1) + (N - k)\sum_{j=0}^k x_j}{N}\,f(x)^2\,dx \;-\; \sum_{i=0}^k J_i(f).$$
-  At $k = N$, $\mathcal{D}_{N+1, N+1}(F) \ge 0$ holds unconditionally for every admissible $F \in L^2(R_{N+1})$, proving $M_{N+1} \le \frac{N+1}{N}\log(N+1)$ (`standardMaynardConstant_le_polymath`) for all $N \ge 1$.
-* **Exact One-Coordinate Sub-Simplex Telescoping Identity** (`subsimplexDefect_step_eq`):
-  For every $N \ge 1$, every $k \in \mathbb{N}$, and every continuous $f$ on $R_{k+2}$,
-  $$\mathcal{D}_{k+2, N+1}(f) \;=\; \frac{1}{k + 1}\sum_{\ell=0}^{k+1} \int_0^1 (1 - w)^{k + 2}\,\mathcal{D}_{k+1, N+1}(\mathrm{subsimplexSlice}\;\ell\;w\;f)\,dw.$$
-* **Full $L^2$ Coercivity Transfer Theorem** (`subsimplexDefect_coercivity_step`, `totalStandardMarginalEnergy_le_of_subsimplexDefect`, `standardMaynardConstant_le_of_subsimplexDefect`):
-  Because the rescaled slice energies average with strictly favorable collar factor $\frac{1}{k+1}\sum_{\ell=0}^{k+1}(1 - y_\ell) = 1 + \frac{1 - \sum y_\ell}{k+1} \ge 1$ on $R_{k+2}$ (`collar_average_ge_one`), any lower-dimensional coercivity bound $\mathcal{D}_{m+1, N+1}(g) \ge \gamma\,I_{m+1}(g)$ ($0 \le \gamma$, $m \le N$) on continuous $g \in C(R_{m+1})$ propagates monotonically to $C(R_{N+1})$ and extends via $C_c(\mathbb{R}^{N+1}) \subset L^2(R_{N+1})$ density (`exists_continuous_sq_sub_le`) and $L^2$-boundedness of the marginal fiber operators to the full $L^2(R_{N+1})$ supremum:
-  $$M_{N+1} \;\le\; \frac{N + 1}{N}\log(N + 1) \;-\; \gamma.$$
-
-### 2. Non-Separable Multi-Body Rational Correlation Family (`MultiBodyCorrelations.lean`)
-
-* **Pointwise Coordinate-Symmetric Marginal Reduction** (`marginalFiberIntegral_eq_zero_of_coordSymmetric`, `totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric`, `standardMaynardConstant_ge_of_coordSymmetric`):
-  Every coordinate-symmetric admissible test function $F$ on $R_{k+1}$ satisfies $J_i(F) = J_0(F)$ for all $i$ and $M_{k+1} \ge \frac{(k + 1) J_0(F)}{I_{k+1}(F)}$.
-* **Multi-Body Rational Power-Sum Trial Architecture** (`multiBodyTrial`, `isCoordSymmetric_multiBodyTrial`, `continuousOn_multiBodyTrial_dilatedSimplex`, `standardMaynardConstant_ge_multiBodyTrial`):
-  Linear combinations of $(1 - \sum t_j)^d \bigl(\prod_{j=0}^k (1 + A t_j)^{-1}\bigr) \prod_{m \in \text{modes}} P_m(A, t)$ with $P_m(A, t) = \sum_{j=0}^k (1 + A t_j)^{-m}$ span arbitrary symmetric multi-body correlations among the rational channels $u_j = (1 + A t_j)^{-1}$.
-* **Exact Fiber Splitting & Integration-by-Parts-Free Collar Recurrence** (`rationalChannelProd_insertNth`, `channelPowerSum_insertNth`, `rationalCollarKernel_zero_right`, `rationalCollarKernel_zero_one`, `rationalCollarKernel_zero_add_two`, `rationalCollarKernel_succ_succ`):
-  Along any fiber `i.insertNth u s`, `rationalChannelProd` factors multiplicatively and `channelPowerSum` splits additively as $(1 + A u)^{-m} + P_m(A, s)$, reducing all 1D marginal fiber integrals algebraically to closed-form rational-logarithmic kernels $\mathcal{K}_{d, q}(A, L)$.
-
-## Campaign Roadmap to Ready Promotion
-
-1. **Sub-Simplex Coercivity Certificate ($M_{53} < 4$ and All-Dimension Strictly Positive $\gamma_2(N) > 0$)**:
-   Instantiate `standardMaynardConstant_le_of_subsimplexDefect` with a certified lower-dimensional sub-simplex defect lower bound $\gamma > \frac{53}{52}\log 53 - 4 \approx 0.04664369$ at $N = 52$ (numerical sub-simplex spectral coercivity crosses $\frac{53}{52}\log 53 - \gamma_m(53) < 4$ at $m + 1 = 40$, reaching $3.99965 < 4$), resolving Polymath8b's $M_{53} \gtrless 4$ threshold question in the negative ($M_{53} < 4$).
-2. **Certified Multi-Body Lower Bound ($M_{53} > 3.9968$, beating Maynard's $3.99342$) & Asymptotic Multi-Body Gain**:
-   Instantiate `standardMaynardConstant_ge_multiBodyTrial` (and exact rational/interval Laplace certificate in `certificates/`) on the 4-body correlated rational trial witness at $k = 53$ ($M_{53} \ge 3.99685 > 3.99342$), together with asymptotic $k \to \infty$ multi-body correlation gains strictly surpassing the rank-1 separable constant $C^* \approx 0.27357$.
+- `SubsimplexDefect.lean`:
+  - Formalizes `polymathWeight`, `subsimplexDefect`, and the general $(N + 1)$-dimensional proof `standardMaynardConstant_le_polymath` of Polymath8b Corollary 6.4 ($M_k \le \frac{k}{k-1}\log k$ for all $k \ge 2$).
+  - Proves the exact slice-averaging telescoping identity `subsimplexDefect_step_eq` and coercivity propagation `standardMaynardConstant_le_of_subsimplexDefect` from any $(m + 1)$-dimensional face ($m \le N$) up to full dimension $N + 1$.
+  - Proves the infinite-dimensional pointwise dual-weight theorems `subsimplexDefect_ge_of_dualWeights` and `standardMaynardConstant_le_of_subsimplexDualWeights`: any strictly positive continuous dual weight profile $G_i > 0$ on $R_{m+1}$ with marginal upper bounds $\int G_i \le M_i$ and $\sum_i M_i(s_i)/G_i(x) \le W_{N,m}(x) - \gamma$ certifies $M_{N+1} \le \frac{N+1}{N}\log(N+1) - \gamma$ over the full infinite-dimensional admissible $L^2$ class (eliminating any finite-basis Rayleigh–Ritz truncation gap).
+- `PolymathUpperBoundK2.lean`:
+  - Pure Lean 4 kernel proof (no external certificate) of `standardMaynardConstant_one_le_693_div_500` and `standardMaynardConstant_one_lt_polymath_bound`:
+    $$M_2 \le \frac{693}{500} = 1.386 < 2 \log 2,$$
+    strictly improving on Polymath8b Corollary 6.4 at $k = 2$ via a positive degree-4 Bernstein dual profile and an exact degree-10 rational Padé lower bound on $\log 2$.
+- `Subsimplex53Reduction.lean`:
+  - Embeds the concrete 29-term 2D rational/polynomial dual profile `subsimplex53DualG` and proves its exact closed-form 1D marginal fiber integral `marginalFiberIntegral_subsimplex53DualG`, reducing $M_{53} \le \frac{53}{52}\log 53 - \frac{1}{10000}$ (`standardMaynardConstant_52_le_of_pointwiseCert`) to the finite 2D pointwise inequality `Subsimplex52PointwiseCert` discharged by `certificates/maynard-multibody-sieve` (`subsimplex-defect-53`).
+- `MultiBodyCorrelations.lean`:
+  - Formalizes the $R$-body rational power-sum sieve family `multiBodyTrial`, pairing polynomial collar powers $(1 - \sum t_i)^d$ with products of power-sum moments $S_m(t) = \sum_{i=1}^k (1 + A t_i)^{-m}$ over the base product weight $\prod_{i=1}^k (1 + A t_i)^{-1}$ (reducing to the single-channel polynomial-collar rational family when `modes = []`), along with admissibility (`standardMaynardConstant_ge_multiBodyTrial`) and exact closed-form 1D rational collar integration recurrences (`rationalCollarKernel_*`).
+- `MultiBodyLowerBounds.lean`:
+  - Proves the exact quadratic Rayleigh expansion lemmas `standardSimplexEnergy_add_smul` and `standardMarginalEnergy_zero_add_smul` and the general first-variation strict improvement theorem `standardMaynardConstant_gt_of_firstVariation`: whenever a symmetric continuous perturbation $H$ (such as a multi-body rational power-sum mode) has non-vanishing first variation $(k+1)\langle F, H\rangle_{J_0} - \lambda_0 \langle F, H\rangle_{I_{k+1}} \ne 0$ at a base trial $F$, $M_{k+1} > \lambda_0$.
+  - Embeds the concrete $k = 53$ ($N = 52$, $A = 175$) 4-body rational trial `multiBody53Trial` verbatim in Lean and proves `standardMaynardConstant_52_gt_39968_div_10000` ($M_{53} > 3.9968$, improving on $3.98621$ in Polymath8b Table 3 and $3.99017$ in Lewulis Table 1) from `MultiBody53EnergyCert`, discharged by `certificates/maynard-multibody-sieve` (`multibody-lower-53`).

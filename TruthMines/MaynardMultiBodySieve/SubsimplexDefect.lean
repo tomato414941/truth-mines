@@ -1279,4 +1279,212 @@ theorem standardMaynardConstant_le_of_subsimplexDefect {N m : ℕ} (hN : 1 ≤ N
   have hd := hfor_delta δ hδ_pos
   linarith
 
+/-! ## Section 5: Infinite-Dimensional Pointwise Dual-Weight Sub-Simplex Coercivity Engine -/
+
+/-- Pointwise Cauchy–Schwarz dual-weight upper bound with an arbitrary continuous target weight
+`W` on `standardSimplex (k + 1)`: if `G_i > 0` on `R_{k+1}`,
+`∫_0^{1 - ∑ s} G_i(insertNth i u s) du ≤ M_i(s)` on `R_k`, and
+`∑_i M_i(t_{-i}) / G_i(t) ≤ W(t)` on `R_{k+1}`, then every square-integrable and integrable `F`
+on `R_{k+1}` satisfies `totalStandardMarginalEnergy F ≤ ∫_{R_{k+1}} W(t) F(t)^2 dt`. -/
+theorem totalStandardMarginalEnergy_le_weighted {k : ℕ}
+    {W : (Fin (k + 1) → ℝ) → ℝ}
+    (G : Fin (k + 1) → (Fin (k + 1) → ℝ) → ℝ)
+    (M : Fin (k + 1) → (Fin k → ℝ) → ℝ)
+    (hW_cont : ContinuousOn W (standardSimplex (k + 1)))
+    (hG_cont : ∀ i : Fin (k + 1), ContinuousOn (G i) (standardSimplex (k + 1)))
+    (hG_pos : ∀ i : Fin (k + 1), ∀ t ∈ standardSimplex (k + 1), 0 < G i t)
+    (hM_cont : ∀ i : Fin (k + 1), ContinuousOn (M i) (standardSimplex k))
+    (hM_fiber : ∀ i : Fin (k + 1), ∀ s ∈ standardSimplex k,
+      marginalFiberIntegral 1 i (G i) s ≤ M i s)
+    (hpointwise : ∀ t ∈ standardSimplex (k + 1),
+      ∑ i : Fin (k + 1), M i (deletedCoord i t) / G i t ≤ W t)
+    {F : (Fin (k + 1) → ℝ) → ℝ}
+    (hF2 : IntegrableOn (fun t => (F t) ^ 2) (standardSimplex (k + 1)) volume)
+    (hF1 : IntegrableOn F (standardSimplex (k + 1)) volume) :
+    totalStandardMarginalEnergy F ≤
+      ∫ t in standardSimplex (k + 1), W t * (F t) ^ 2 := by
+  unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy truncatedMarginalEnergy
+    standardSimplex at *
+  simp only [sub_zero, add_zero]
+  have hK1 := isCompact_dilatedSimplex (k + 1) zero_le_one
+  have hdel_maps : ∀ (i : Fin (k + 1)) {t : Fin (k + 1) → ℝ},
+      t ∈ dilatedSimplex (k + 1) 1 → deletedCoord i t ∈ dilatedSimplex k 1 := by
+    intro i t ht
+    refine ⟨fun j => ht.1 (i.succAbove j), ?_⟩
+    have hsum := ht.2
+    have hti := ht.1 i
+    rw [sum_eq_add_deletedSum i t] at hsum
+    unfold deletedSum at hsum
+    linarith
+  have hMG_int : ∀ i : Fin (k + 1),
+      IntegrableOn (fun t => (M i (deletedCoord i t) / G i t) * (F t) ^ 2)
+        (dilatedSimplex (k + 1) 1) volume := by
+    intro i
+    have hdel_cont : Continuous (deletedCoord i) :=
+      continuous_pi (fun j => continuous_apply (i.succAbove j))
+    have hMc : ContinuousOn (fun t => M i (deletedCoord i t)) (dilatedSimplex (k + 1) 1) :=
+      (hM_cont i).comp hdel_cont.continuousOn (fun t ht => hdel_maps i ht)
+    have hM_comp_cont : ContinuousOn (fun t => M i (deletedCoord i t) / G i t)
+        (dilatedSimplex (k + 1) 1) :=
+      hMc.div (hG_cont i) (fun t ht => (hG_pos i t ht).ne')
+    exact hF2.continuousOn_mul hM_comp_cont hK1
+  have hterm_le : ∀ i : Fin (k + 1),
+      (∫ s in dilatedSimplex k 1, (marginalFiberIntegral 1 i F s) ^ 2) ≤
+        ∫ t in dilatedSimplex (k + 1) 1,
+          (M i (deletedCoord i t) / G i t) * (F t) ^ 2 := by
+    intro i
+    have htube_eq : activeTubeSet 1 1 i = dilatedSimplex (k + 1) 1 := by
+      ext t
+      simp only [activeTubeSet, Set.mem_sep_iff, and_iff_left_iff_imp]
+      exact fun ht => (hdel_maps i ht).2
+    have hG_inv_cont : ContinuousOn (fun t => (G i t)⁻¹) (dilatedSimplex (k + 1) 1) :=
+      (hG_cont i).inv₀ (fun t ht => (hG_pos i t ht).ne')
+    have hF2_div_int : IntegrableOn (fun t => (F t) ^ 2 / G i t)
+        (dilatedSimplex (k + 1) 1) volume := by
+      have : (fun t => (F t) ^ 2 / G i t) = fun t => (G i t)⁻¹ * (F t) ^ 2 := by
+        ext t; ring
+      rw [this]
+      exact hF2.continuousOn_mul hG_inv_cont hK1
+    rw [setIntegral_dilatedSimplex_eq_iterated 1 i _ (hMG_int i)]
+    have hF_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i (G := F)
+      (by rwa [htube_eq])
+    have hFG_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i
+      (G := fun t => (F t) ^ 2 / G i t) (by rwa [htube_eq])
+    have hMG_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i
+      (G := fun t => (M i (deletedCoord i t) / G i t) * (F t) ^ 2)
+      (by rw [htube_eq]; exact hMG_int i)
+    have hae_bound : ∀ᵐ s ∂(volume.restrict (dilatedSimplex k 1)),
+        (marginalFiberIntegral 1 i F s) ^ 2 ≤
+          ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j),
+            (M i (deletedCoord i (i.insertNth u s)) / G i (i.insertNth u s)) *
+              (F (i.insertNth u s)) ^ 2 := by
+      have hae_F := hF_fub.1
+      have hae_FG := hFG_fub.1
+      rw [ae_restrict_iff' (measurableSet_dilatedSimplex k 1)] at hae_F hae_FG ⊢
+      filter_upwards [hae_F, hae_FG] with s hFi hFGi hs
+      have hb : 0 ≤ 1 - ∑ j : Fin k, s j := by have := hs.2; linarith
+      have hins_cont : Continuous (fun u : ℝ => i.insertNth (α := fun _ => ℝ) u s) :=
+        continuous_insertNth_left i s
+      have hGi_cont : ContinuousOn (fun u => G i (i.insertNth u s))
+          (Set.Icc (0 : ℝ) (1 - ∑ j : Fin k, s j)) :=
+        (hG_cont i).comp hins_cont.continuousOn (fun u hu => by
+          rw [insertNth_mem_dilatedSimplex_iff]
+          exact ⟨⟨hu.1, hs.1⟩, by linarith [hu.2]⟩)
+      have hGi_int : IntervalIntegrable (fun u => G i (i.insertNth u s))
+          volume 0 (1 - ∑ j : Fin k, s j) :=
+        hGi_cont.intervalIntegrable_of_Icc hb
+      have hGi_pos : ∀ u ∈ Set.Icc (0 : ℝ) (1 - ∑ j : Fin k, s j),
+          0 < G i (i.insertNth u s) := fun u hu =>
+        hG_pos i _ (by
+          rw [insertNth_mem_dilatedSimplex_iff]
+          exact ⟨⟨hu.1, hs.1⟩, by linarith [hu.2]⟩)
+      have hcs := sq_intervalIntegral_le_mul_intervalIntegral_div hb (hFi hs) hGi_int (hFGi hs) hGi_pos
+      have hD_nonneg : 0 ≤ ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j),
+          (F (i.insertNth u s)) ^ 2 / G i (i.insertNth u s) :=
+        intervalIntegral.integral_nonneg hb (fun u hu =>
+          div_nonneg (sq_nonneg _) (hGi_pos u hu).le)
+      have hle_M := mul_le_mul_of_nonneg_right (hM_fiber i s hs) hD_nonneg
+      have hrw : M i s * (∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j),
+            (F (i.insertNth u s)) ^ 2 / G i (i.insertNth u s)) =
+          ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j),
+            (M i (deletedCoord i (i.insertNth u s)) / G i (i.insertNth u s)) *
+              (F (i.insertNth u s)) ^ 2 := by
+        rw [← intervalIntegral.integral_const_mul]
+        refine intervalIntegral.integral_congr (fun u _ => ?_)
+        rw [deletedCoord_insertNth]; ring
+      unfold marginalFiberIntegral at hle_M ⊢
+      linarith
+    have hF_sq_meas : AEStronglyMeasurable (fun s => (marginalFiberIntegral 1 i F s) ^ 2)
+        (volume.restrict (dilatedSimplex k 1)) :=
+      (continuous_pow 2).comp_aestronglyMeasurable hF_fub.2.aestronglyMeasurable
+    have hF_sq_int : IntegrableOn (fun s => (marginalFiberIntegral 1 i F s) ^ 2)
+        (dilatedSimplex k 1) volume := by
+      refine Integrable.mono' hMG_fub.2 hF_sq_meas ?_
+      filter_upwards [hae_bound] with s hs_le
+      rw [Real.norm_of_nonneg (sq_nonneg _)]
+      exact hs_le
+    exact integral_mono_ae hF_sq_int hMG_fub.2 hae_bound
+  have hW_int : IntegrableOn (fun t => W t * (F t) ^ 2) (dilatedSimplex (k + 1) 1) volume :=
+    hF2.continuousOn_mul hW_cont hK1
+  calc ∑ i : Fin (k + 1), ∫ s in dilatedSimplex k 1, (marginalFiberIntegral 1 i F s) ^ 2
+      ≤ ∑ i : Fin (k + 1), ∫ t in dilatedSimplex (k + 1) 1,
+          (M i (deletedCoord i t) / G i t) * (F t) ^ 2 :=
+        Finset.sum_le_sum (fun i _ => hterm_le i)
+    _ = ∫ t in dilatedSimplex (k + 1) 1,
+          ∑ i : Fin (k + 1), (M i (deletedCoord i t) / G i t) * (F t) ^ 2 := by
+        rw [← integral_finsetSum]
+        exact fun i _ => hMG_int i
+    _ ≤ ∫ t in dilatedSimplex (k + 1) 1, W t * (F t) ^ 2 := by
+        refine setIntegral_mono_on
+          (integrable_finsetSum Finset.univ (fun i _ => hMG_int i))
+          hW_int
+          (measurableSet_dilatedSimplex (k + 1) 1) (fun t ht => ?_)
+        rw [← Finset.sum_mul]
+        exact mul_le_mul_of_nonneg_right (hpointwise t ht) (sq_nonneg _)
+
+/-- **Infinite-Dimensional Dual-Weight Sub-Simplex Coercivity (Zero Out-of-Basis Error)**:
+If positive dual weights `G_i` and fiber bounds `M_i` satisfy
+`∑_{i=0}^m M_i(x_{-i}) / G_i(x) ≤ polymathWeight N m x - γ` pointwise on `R_{m+1}`, then
+`γ · I_{m+1}(g) ≤ subsimplexDefect N m g` holds unconditionally for **every** square-integrable
+and integrable `g` on `R_{m+1}`. -/
+theorem subsimplexDefect_ge_of_dualWeights {N m : ℕ} {γ : ℝ}
+    (G : Fin (m + 1) → (Fin (m + 1) → ℝ) → ℝ)
+    (M : Fin (m + 1) → (Fin m → ℝ) → ℝ)
+    (hG_cont : ∀ i : Fin (m + 1), ContinuousOn (G i) (standardSimplex (m + 1)))
+    (hG_pos : ∀ i : Fin (m + 1), ∀ x ∈ standardSimplex (m + 1), 0 < G i x)
+    (hM_cont : ∀ i : Fin (m + 1), ContinuousOn (M i) (standardSimplex m))
+    (hM_fiber : ∀ i : Fin (m + 1), ∀ s ∈ standardSimplex m,
+      marginalFiberIntegral 1 i (G i) s ≤ M i s)
+    (hpointwise : ∀ x ∈ standardSimplex (m + 1),
+      ∑ i : Fin (m + 1), M i (deletedCoord i x) / G i x ≤ polymathWeight N m x - γ)
+    {g : (Fin (m + 1) → ℝ) → ℝ}
+    (hg2 : IntegrableOn (fun x => (g x) ^ 2) (standardSimplex (m + 1)) volume)
+    (hg1 : IntegrableOn g (standardSimplex (m + 1)) volume) :
+    γ * standardSimplexEnergy (m + 1) g ≤ subsimplexDefect N m g := by
+  have hK := isCompact_standardSimplex (m + 1)
+  have hW_cont : ContinuousOn (fun x => polymathWeight N m x - γ) (standardSimplex (m + 1)) :=
+    ((continuous_polymathWeight N m).sub continuous_const).continuousOn
+  have hle := totalStandardMarginalEnergy_le_weighted G M hW_cont hG_cont hG_pos hM_cont
+    hM_fiber hpointwise hg2 hg1
+  have hp_int : IntegrableOn (fun x => polymathWeight N m x * (g x) ^ 2)
+      (standardSimplex (m + 1)) volume :=
+    hg2.continuousOn_mul (continuous_polymathWeight N m).continuousOn hK
+  have hc_int : IntegrableOn (fun x => γ * (g x) ^ 2) (standardSimplex (m + 1)) volume :=
+    hg2.const_mul γ
+  have hsplit : (∫ x in standardSimplex (m + 1), (polymathWeight N m x - γ) * (g x) ^ 2) =
+      (∫ x in standardSimplex (m + 1), polymathWeight N m x * (g x) ^ 2) -
+        γ * standardSimplexEnergy (m + 1) g := by
+    have hfn : (fun x => (polymathWeight N m x - γ) * (g x) ^ 2) =
+        fun x => polymathWeight N m x * (g x) ^ 2 - γ * (g x) ^ 2 := by
+      ext x; ring
+    rw [hfn, integral_sub hp_int hc_int, integral_const_mul]
+    rfl
+  rw [hsplit] at hle
+  unfold subsimplexDefect
+  linarith
+
+/-- **End-to-End Sub-Simplex Dual-Weight Upper Bound on `M_{N+1}`**:
+Pointwise dual weights on a lower-dimensional simplex `R_{m+1}` (`m ≤ N`) satisfying
+`∑_{i=0}^m M_i(x_{-i}) / G_i(x) ≤ polymathWeight N m x - γ` (`0 ≤ γ`) transfer without any
+finite-basis truncation gap to the full `L^2(R_{N+1})` supremum:
+$$M_{N+1} \;\le\; \frac{N + 1}{N}\log(N + 1) \;-\; \gamma.$$ -/
+theorem standardMaynardConstant_le_of_subsimplexDualWeights {N m : ℕ}
+    (hN : 1 ≤ N) (hm : m ≤ N) {γ : ℝ} (hγ : 0 ≤ γ)
+    (G : Fin (m + 1) → (Fin (m + 1) → ℝ) → ℝ)
+    (M : Fin (m + 1) → (Fin m → ℝ) → ℝ)
+    (hG_cont : ∀ i : Fin (m + 1), ContinuousOn (G i) (standardSimplex (m + 1)))
+    (hG_pos : ∀ i : Fin (m + 1), ∀ x ∈ standardSimplex (m + 1), 0 < G i x)
+    (hM_cont : ∀ i : Fin (m + 1), ContinuousOn (M i) (standardSimplex m))
+    (hM_fiber : ∀ i : Fin (m + 1), ∀ s ∈ standardSimplex m,
+      marginalFiberIntegral 1 i (G i) s ≤ M i s)
+    (hpointwise : ∀ x ∈ standardSimplex (m + 1),
+      ∑ i : Fin (m + 1), M i (deletedCoord i x) / G i x ≤ polymathWeight N m x - γ) :
+    standardMaynardConstant N ≤
+      (((N : ℝ) + 1) / (N : ℝ)) * Real.log ((N : ℝ) + 1) - γ := by
+  have hK := isCompact_standardSimplex (m + 1)
+  refine standardMaynardConstant_le_of_subsimplexDefect hN hm hγ (fun g hg => ?_)
+  exact subsimplexDefect_ge_of_dualWeights G M hG_cont hG_pos hM_cont hM_fiber hpointwise
+    ((hg.pow 2).continuousOn.integrableOn_compact hK)
+    (hg.continuousOn.integrableOn_compact hK)
+
 end TruthMines.MaynardMultiBodySieve
