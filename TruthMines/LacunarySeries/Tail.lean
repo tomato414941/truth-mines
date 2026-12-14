@@ -30,20 +30,18 @@ structure Geometric (u : ℕ → ℕ) (z : ℕ → ℂ) (b : ℝ) : Prop where
   pos : 0 < b
   bound : ∀ᶠ n in atTop, ‖z n‖ ≤ exp (-b * u n)
 
-theorem Small.geometric (hc : Small u c) (hu : Hadamard u ρ) (hα : α ≠ 0)
-    (h : ‖σ α‖ < 1) :
-    ∃ b : ℝ, Geometric u (fun n => σ (c n * α ^ u n)) b := by
+theorem Small.geometric_at (σ : K →+* ℂ) (hc : Small u c) (hu : Hadamard u ρ)
+    {z : ℂ} (hn : 0 < ‖z‖) (h : ‖z‖ < 1) :
+    ∃ b : ℝ, Geometric u (fun n => σ (c n) * z ^ u n) b := by
   let S : Marks K := ⟨∅⟩
   let v := evaluation S σ
   have hw := v.val.weight_pos
-  have hn : 0 < ‖σ α‖ := norm_pos_iff.mpr (map_ne_zero_of_mem_nonZeroDivisors σ σ.injective
-    (mem_nonZeroDivisors_of_ne_zero hα))
-  let b := -log ‖σ α‖ / 2
+  let b := -log ‖z‖ / 2
   have hb : 0 < b := half_pos (neg_pos.mpr (log_neg hn h))
   refine ⟨b, hb, ?_⟩
   filter_upwards [(show Tendsto _ _ _ from hc).eventually_lt_const
     (mul_pos hw hb)] with n he
-  rw [map_mul, map_pow, norm_mul, norm_pow]
+  rw [norm_mul, norm_pow]
   by_cases hz : σ (c n) = 0
   · rw [hz, norm_zero, zero_mul]
     exact (exp_pos _).le
@@ -55,6 +53,13 @@ theorem Small.geometric (hc : Small u c) (hu : Hadamard u ρ) (hα : α ≠ 0)
     log_mul (norm_pos_iff.mpr hz).ne' (pow_pos hn _).ne', log_pow]
   unfold b at *
   linarith
+
+theorem Small.geometric (hc : Small u c) (hu : Hadamard u ρ) (hα : α ≠ 0)
+    (h : ‖σ α‖ < 1) :
+    ∃ b : ℝ, Geometric u (fun n => σ (c n * α ^ u n)) b := by
+  have hn : 0 < ‖σ α‖ := norm_pos_iff.mpr (map_ne_zero_of_mem_nonZeroDivisors σ σ.injective
+    (mem_nonZeroDivisors_of_ne_zero hα))
+  simpa only [map_mul, map_pow] using hc.geometric_at σ hu hn h
 
 namespace Geometric
 
