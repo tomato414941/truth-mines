@@ -70,13 +70,17 @@ private theorem remove_offsets {i : ι} {J : Finset ι} {d : ι → ℕ}
     rw [← mul_assoc, ← pow_add, ← hdn j hj, Nat.add_sub_of_le (hn j (hsub hj))]
 
 /-- Every fixed complex linear relation in the residue field is built
-from exact relations in blocks of bounded offsets. -/
+from exact relations in blocks of bounded offsets. In particular, we
+can weight the powers by any multiplier that is eventually constant
+on each such block. -/
 theorem rigidity [Fintype ι] (hz : z ≠ 0) (hz' : ‖z‖ < 1) (hzP : z ∈ PeriodComplex)
     (he : ∀ i ∈ I, Tendsto (fun n => (e i n : ℝ) / s.t n) s.along (𝓝 r))
     (ha : ∑ i ∈ I, s.red (residualPower s z r (e i)) * algebraMap ℂ s.Residue (a i) = 0)
     {c : ι → ℂ}
-    (hc : ∀ w : ι → PeriodComplex, ∑ i, (w i : ℂ) * a i = 0 → ∑ i, (w i : ℂ) * c i = 0) :
-    ∀ᶠ n in s.along, ∑ j ∈ I, z ^ e j n * c j = 0 := by
+    (hc : ∀ w : ι → PeriodComplex, ∑ i, (w i : ℂ) * a i = 0 → ∑ i, (w i : ℂ) * c i = 0)
+    (M : ℕ → ℕ → ℂ)
+    (hs : ∀ i ∈ I, ∀ k, ∀ᶠ n in s.along, M n (e i n + k) = M n (e i n)) :
+    ∀ᶠ n in s.along, ∑ j ∈ I, z ^ e j n * c j * M n (e j n) = 0 := by
   induction I using Finset.strongInductionOn with
   | _ I ih =>
     rcases I.eq_empty_or_nonempty with rfl | hn
@@ -108,7 +112,14 @@ theorem rigidity [Fintype ι] (hz : z ≠ 0) (hz' : ‖z‖ < 1) (hzP : z ∈ Pe
         ⟨i,hi,fun hi' => (Finset.mem_sdiff.mp hi').2 hiJ⟩
     have hrest := ih (I \ J) hlt (fun j hj => he j (Finset.sdiff_subset hj))
       (by rw [Finset.sum_sdiff_eq_sub hsub, ha, hres, sub_zero])
-    filter_upwards [hrest, remove_offsets hmin hsub hd hcw] with n h₁ h₂
-    rw [← Finset.sum_sdiff hsub, h₁, h₂, zero_add]
+      (fun j hj => hs j (Finset.sdiff_subset hj))
+    have hM : ∀ᶠ n in s.along, ∀ j ∈ J, M n (e j n) = M n (e i n) := by
+      refine (eventually_all_finset J).mpr fun j hj => ?_
+      filter_upwards [hmin, hd, hs i hi (d j)] with n h₁ h₂ h₃
+      rwa [← h₂ j hj, Nat.add_sub_of_le (h₁ j (hsub hj))] at h₃
+    filter_upwards [hrest, remove_offsets hmin hsub hd hcw, hM] with n h₁ h₂ h₃
+    rw [← Finset.sum_sdiff hsub, h₁, zero_add]
+    rw [← zero_mul (M n (e i n)), ← h₂, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j hj => by rw [h₃ j hj]
 
 end TruthMines.LacunarySeries
