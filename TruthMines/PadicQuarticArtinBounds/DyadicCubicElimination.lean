@@ -465,6 +465,522 @@ theorem cubicQuadLinBound_padic_two :
 
 end DumkeCubicElimination
 
+section ZahidSingleCubicElimination
+
+/-- Symmetrized degree-1-in-`v` trilinear shift functional `(x, y) ↦ (v ↦ ∑_{perm} T(x, y, v))`. -/
+def cubicLinSym {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
+    (T : TrilinearForm K V) (x y : V) : V →ₗ[K] K :=
+  cubicLin T x y + cubicLin T y x
+
+@[simp]
+lemma cubicLinSym_apply {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
+    (T : TrilinearForm K V) (x y v : V) :
+    cubicLinSym T x y v = cubicLin T x y v + cubicLin T y x v := rfl
+
+lemma cubicEval_ternary_semi_diag {K V : Type*} [CommRing K] [AddCommGroup V] [Module K V]
+    (T : TrilinearForm K V) {g₀ g₁ g₂ : V}
+    (h01 : cubicLin T g₀ g₀ g₁ = 0)
+    (h02 : cubicLin T g₀ g₀ g₂ = 0)
+    (h12 : cubicLin T g₁ g₁ g₂ = 0)
+    (h012 : cubicLinSym T g₀ g₁ g₂ = 0)
+    (x y z : K) :
+    cubicEval T (x • g₀ + y • g₁ + z • g₂) =
+      cubicEval T g₀ * x ^ 3 + cubicQuad T g₀ g₁ * (x * y ^ 2) + cubicEval T g₁ * y ^ 3 +
+        (cubicQuad T g₀ g₂ * x + cubicQuad T g₁ g₂ * y) * z ^ 2 + cubicEval T g₂ * z ^ 3 := by
+  simp only [cubicEval, cubicLinSym_apply, cubicLin_apply, cubicQuad_apply,
+    map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul] at h01 h02 h12 h012 ⊢
+  linear_combination x ^ 2 * y * h01 + x ^ 2 * z * h02 + y ^ 2 * z * h12 + x * y * z * h012
+
+lemma linearIndependent_triple_of_cubicLin_zero {K V : Type*} [Field K]
+    [AddCommGroup V] [Module K V] (T : TrilinearForm K V) (h3 : (3 : K) ≠ 0)
+    {g₀ g₁ g₂ : V}
+    (hc₀ : cubicEval T g₀ ≠ 0) (hc₁ : cubicEval T g₁ ≠ 0) (hc₂ : cubicEval T g₂ ≠ 0)
+    (h01 : cubicLin T g₀ g₀ g₁ = 0)
+    (h02 : cubicLin T g₀ g₀ g₂ = 0)
+    (h12 : cubicLin T g₁ g₁ g₂ = 0)
+    {x y z : K} (hcomb : x • g₀ + y • g₁ + z • g₂ = 0) :
+    x = 0 ∧ y = 0 ∧ z = 0 := by
+  have happ : cubicLin T g₀ g₀ (x • g₀ + y • g₁ + z • g₂) = 0 := by
+    rw [hcomb, map_zero]
+  have hself : cubicLin T g₀ g₀ g₀ = 3 * cubicEval T g₀ := by
+    dsimp [cubicLin, cubicEval]; ring
+  rw [map_add, map_add, map_smul, map_smul, map_smul,
+    smul_eq_mul, smul_eq_mul, smul_eq_mul, h01, h02, hself] at happ
+  simp only [mul_zero, add_zero] at happ
+  have hx : x = 0 := (mul_eq_zero.mp happ).resolve_right (mul_ne_zero h3 hc₀)
+  subst hx
+  simp only [zero_smul, zero_add] at hcomb
+  have hg₂_ne : g₂ ≠ 0 := fun h => hc₂ (by simp [h])
+  have hyz := linearIndependent_pair_of_cubicLin_zero T h3 hc₁ hg₂_ne h12 hcomb
+  exact ⟨rfl, hyz.1, hyz.2⟩
+
+private lemma exists_dyadic_skew_binary_unit_zero (u₀ u₁ : ℤ_[2])
+    (hu₀ : ‖u₀‖ = 1) (hu₁ : ‖u₁‖ = 1) (b : ℚ_[2]) (hb : 1 < ‖b‖ ∨ ‖b‖ < 1) :
+    ∃ X Y : ℚ_[2], Y ≠ 0 ∧ (u₀ : ℚ_[2]) * X ^ 3 + b * X * Y ^ 2 + (u₁ : ℚ_[2]) * Y ^ 3 = 0 := by
+  have h3_norm : ‖(3 : ℤ_[2])‖ = 1 :=
+    (PadicInt.norm_natCast_eq_one_iff (p := 2) (n := 3)).mpr (by decide)
+  rcases hb with hgt | hlt
+  · have hb_ne : b ≠ 0 := fun h => by simp [h] at hgt; linarith
+    let v : ℤ := b.valuation
+    have h2_ne : (2 : ℚ_[2]) ≠ 0 := by norm_num
+    have h2_norm : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := by simpa using (Padic.norm_p (p := 2))
+    have hb_norm : ‖b‖ = (2 : ℝ) ^ (-v) := by
+      simpa using (Padic.norm_eq_zpow_neg_valuation (p := 2) hb_ne)
+    have hv_neg : v < 0 := by
+      by_contra hge
+      have hge' : 0 ≤ v := le_of_not_gt hge
+      have hle : (2 : ℝ) ^ (-v) ≤ (2 : ℝ) ^ (0 : ℤ) :=
+        zpow_le_zpow_right₀ (by norm_num) (by omega)
+      rw [← hb_norm, zpow_zero] at hle
+      linarith
+    let s : ℕ := (-v).toNat
+    have hs_pos : 1 ≤ s := by dsimp [s]; omega
+    have hs_eq : (s : ℤ) = -v := by dsimp [s]; omega
+    let ub_q : ℚ_[2] := (2 : ℚ_[2]) ^ (-v) * b
+    have hub_q_norm : ‖ub_q‖ = 1 := by
+      rw [norm_mul, norm_zpow, h2_norm, hb_norm, inv_zpow,
+        inv_mul_cancel₀ (zpow_ne_zero _ (by norm_num))]
+    let ub : ℤ_[2] := ⟨ub_q, le_of_eq hub_q_norm⟩
+    have hub_norm : ‖ub‖ = 1 := by rw [← PadicInt.norm_coe]; exact hub_q_norm
+    let c₃ : ℤ_[2] := (2 : ℤ_[2]) ^ (3 * s) * u₀
+    have hc₃_lt : ‖c₃‖ < 1 := by
+      have h2z : ‖(2 : ℤ_[2])‖ = (1 / 2 : ℝ) := by simpa using (PadicInt.norm_p (p := 2))
+      rw [norm_mul, norm_pow, h2z, hu₀, mul_one]
+      have hpow_le : (1 / 2 : ℝ) ^ (3 * s) ≤ (1 / 2 : ℝ) ^ 1 :=
+        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+      linarith
+    let P : Polynomial ℤ_[2] := Polynomial.C c₃ * Polynomial.X ^ 3 + Polynomial.C ub * Polynomial.X +
+      Polynomial.C u₁
+    have hP_eval : ‖P.eval 1‖ < 1 := by
+      have he : P.eval 1 = c₃ + (ub + u₁) := by simp [P]; ring
+      rw [he]
+      have hsum : ‖ub + u₁‖ < 1 :=
+        lt_of_le_of_lt (dyadic_unit_add_unit_norm_le_half ub u₁ hub_norm hu₁) (by norm_num)
+      exact lt_of_le_of_lt (PadicInt.nonarchimedean _ _) (max_lt hc₃_lt hsum)
+    have hP_deriv : ‖P.derivative.eval 1‖ = 1 := by
+      have hd : P.derivative.eval 1 = ub + (3 : ℤ_[2]) * c₃ := by simp [P]; ring
+      have h3c : ‖(3 : ℤ_[2]) * c₃‖ < ‖ub‖ := by
+        rw [norm_mul, h3_norm, one_mul, hub_norm]; exact hc₃_lt
+      rw [hd, PadicInt.norm_add_eq_max_of_ne (ne_of_gt h3c), max_eq_left (le_of_lt h3c), hub_norm]
+    have hhensel : ‖P.eval 1‖ < ‖P.derivative.eval 1‖ ^ 2 := by rw [hP_deriv]; linarith
+    obtain ⟨z, hz, _⟩ := dumke_hensel_lemma P 1 (Or.inl hhensel)
+    have hz_eq : c₃ * z ^ 3 + ub * z + u₁ = 0 := by simpa [P] using hz
+    refine ⟨(2 : ℚ_[2]) ^ s * (z : ℚ_[2]), 1, one_ne_zero, ?_⟩
+    have hpow_s : (2 : ℚ_[2]) ^ s = (2 : ℚ_[2]) ^ (-v) := by
+      rw [← hs_eq, zpow_natCast]
+    have hub_coe : (ub : ℚ_[2]) = (2 : ℚ_[2]) ^ s * b := by
+      change (2 : ℚ_[2]) ^ (-v) * b = (2 : ℚ_[2]) ^ s * b
+      rw [hpow_s]
+    have hc₃_coe : (c₃ : ℚ_[2]) = ((2 : ℚ_[2]) ^ s) ^ 3 * (u₀ : ℚ_[2]) := by
+      dsimp [c₃]; rw [mul_comm 3 s, pow_mul]; norm_cast
+    have hcoe0 : ((c₃ * z ^ 3 + ub * z + u₁ : ℤ_[2]) : ℚ_[2]) = 0 := by
+      rw [hz_eq, PadicInt.coe_zero]
+    push_cast at hcoe0
+    rw [hc₃_coe, hub_coe] at hcoe0
+    linear_combination hcoe0
+  · let bz : ℤ_[2] := ⟨b, le_of_lt hlt⟩
+    have hbz_lt : ‖bz‖ < 1 := by rw [← PadicInt.norm_coe]; exact hlt
+    let P : Polynomial ℤ_[2] :=
+      Polynomial.C u₀ * Polynomial.X ^ 3 + Polynomial.C bz * Polynomial.X + Polynomial.C u₁
+    have hP_eval : ‖P.eval 1‖ < 1 := by
+      have he : P.eval 1 = (u₀ + u₁) + bz := by simp [P]; ring
+      rw [he]
+      have hsum : ‖u₀ + u₁‖ < 1 :=
+        lt_of_le_of_lt (dyadic_unit_add_unit_norm_le_half u₀ u₁ hu₀ hu₁) (by norm_num)
+      exact lt_of_le_of_lt (PadicInt.nonarchimedean _ _) (max_lt hsum hbz_lt)
+    have hP_deriv : ‖P.derivative.eval 1‖ = 1 := by
+      have hd : P.derivative.eval 1 = (3 : ℤ_[2]) * u₀ + bz := by simp [P]; ring
+      have h3u : ‖(3 : ℤ_[2]) * u₀‖ = 1 := by rw [norm_mul, h3_norm, hu₀, mul_one]
+      have hlt' : ‖bz‖ < ‖(3 : ℤ_[2]) * u₀‖ := by rw [h3u]; exact hbz_lt
+      rw [hd, PadicInt.norm_add_eq_max_of_ne (ne_of_gt hlt'), max_eq_left (le_of_lt hlt'), h3u]
+    have hhensel : ‖P.eval 1‖ < ‖P.derivative.eval 1‖ ^ 2 := by rw [hP_deriv]; linarith
+    obtain ⟨z, hz, _⟩ := dumke_hensel_lemma P 1 (Or.inl hhensel)
+    have hz_eq : u₀ * z ^ 3 + bz * z + u₁ = 0 := by simpa [P] using hz
+    refine ⟨(z : ℚ_[2]), 1, one_ne_zero, ?_⟩
+    have hcoe0 : ((u₀ * z ^ 3 + bz * z + u₁ : ℤ_[2]) : ℚ_[2]) = 0 := by
+      rw [hz_eq, PadicInt.coe_zero]
+    push_cast at hcoe0
+    change (u₀ : ℚ_[2]) * (z : ℚ_[2]) ^ 3 + (bz : ℚ_[2]) * (z : ℚ_[2]) * 1 ^ 2 +
+      (u₁ : ℚ_[2]) * 1 ^ 3 = 0
+    linear_combination hcoe0
+
+/-- Every semi-diagonal ternary dyadic cubic form with equal mod-3 diagonal valuations has a
+nontrivial zero over `ℚ_[2]` (Heath-Brown 2010, Section 4 over `ℚ_[2]`). -/
+theorem exists_dyadic_ternary_semi_diag_zero {c₀ c₁ c₂ d₀₁ d₀₂ d₁₂ : ℚ_[2]}
+    (hc₀ : c₀ ≠ 0) (hc₁ : c₁ ≠ 0) (hc₂ : c₂ ≠ 0)
+    (hmod01 : c₀.valuation % 3 = c₁.valuation % 3)
+    (hmod12 : c₁.valuation % 3 = c₂.valuation % 3) :
+    ∃ x y z : ℚ_[2], (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) ∧
+      c₀ * x ^ 3 + d₀₁ * (x * y ^ 2) + c₁ * y ^ 3 +
+        (d₀₂ * x + d₁₂ * y) * z ^ 2 + c₂ * z ^ 3 = 0 := by
+  have h2_ne : (2 : ℚ_[2]) ≠ 0 := by norm_num
+  have h2_norm : ‖(2 : ℚ_[2])‖ = (2 : ℝ)⁻¹ := by simpa using (Padic.norm_p (p := 2))
+  let r : ℤ := c₀.valuation % 3
+  have hdecomp : ∀ c : ℚ_[2], c ≠ 0 → c.valuation % 3 = r →
+      ∃ (k : ℤ) (u : ℤ_[2]), ‖u‖ = 1 ∧ (2 : ℚ_[2]) ^ (-k) ≠ 0 ∧
+        c * ((2 : ℚ_[2]) ^ (-k)) ^ 3 = (2 : ℚ_[2]) ^ r * (u : ℚ_[2]) := by
+    intro c hc hcr
+    let v := c.valuation
+    let uq : ℚ_[2] := (2 : ℚ_[2]) ^ (-v) * c
+    have huq : ‖uq‖ = 1 := by
+      have hcn : ‖c‖ = (2 : ℝ) ^ (-v) := by
+        simpa using (Padic.norm_eq_zpow_neg_valuation (p := 2) hc)
+      rw [norm_mul, norm_zpow, h2_norm, hcn, inv_zpow,
+        inv_mul_cancel₀ (zpow_ne_zero _ (by norm_num))]
+    let u : ℤ_[2] := ⟨uq, le_of_eq huq⟩
+    have hu : ‖u‖ = 1 := by rw [← PadicInt.norm_coe]; exact huq
+    have hc_eq : c = (2 : ℚ_[2]) ^ v * (u : ℚ_[2]) := by
+      change c = (2 : ℚ_[2]) ^ v * ((2 : ℚ_[2]) ^ (-v) * c)
+      rw [← mul_assoc, ← zpow_add₀ h2_ne, add_neg_cancel, zpow_zero, one_mul]
+    let k : ℤ := v / 3
+    have hv_split : v + (-k + (-k + -k)) = r := by dsimp [k]; omega
+    refine ⟨k, u, hu, zpow_ne_zero (-k) h2_ne, ?_⟩
+    have hc3 : ((2 : ℚ_[2]) ^ (-k)) ^ 3 =
+        (2 : ℚ_[2]) ^ (-k) * ((2 : ℚ_[2]) ^ (-k) * (2 : ℚ_[2]) ^ (-k)) := by ring
+    rw [hc_eq, mul_right_comm, hc3, ← zpow_add₀ h2_ne, ← zpow_add₀ h2_ne, ← zpow_add₀ h2_ne,
+      hv_split]
+  obtain ⟨k₀, u₀, hu₀, hs₀, heq₀⟩ := hdecomp c₀ hc₀ rfl
+  obtain ⟨k₁, u₁, hu₁, hs₁, heq₁⟩ := hdecomp c₁ hc₁ hmod01.symm
+  obtain ⟨k₂, u₂, hu₂, hs₂, heq₂⟩ := hdecomp c₂ hc₂ (hmod01.trans hmod12).symm
+  let s₀ : ℚ_[2] := (2 : ℚ_[2]) ^ (-k₀)
+  let s₁ : ℚ_[2] := (2 : ℚ_[2]) ^ (-k₁)
+  let s₂ : ℚ_[2] := (2 : ℚ_[2]) ^ (-k₂)
+  let b₀₁ : ℚ_[2] := (2 : ℚ_[2]) ^ (-r) * d₀₁ * s₀ * s₁ ^ 2
+  let b₀₂ : ℚ_[2] := (2 : ℚ_[2]) ^ (-r) * d₀₂ * s₀ * s₂ ^ 2
+  let b₁₂ : ℚ_[2] := (2 : ℚ_[2]) ^ (-r) * d₁₂ * s₁ * s₂ ^ 2
+  have hlift :
+      (∃ X Y Z : ℚ_[2], (X ≠ 0 ∨ Y ≠ 0 ∨ Z ≠ 0) ∧
+        (u₀ : ℚ_[2]) * X ^ 3 + b₀₁ * (X * Y ^ 2) + (u₁ : ℚ_[2]) * Y ^ 3 +
+          (b₀₂ * X + b₁₂ * Y) * Z ^ 2 + (u₂ : ℚ_[2]) * Z ^ 3 = 0) →
+      ∃ x y z : ℚ_[2], (x ≠ 0 ∨ y ≠ 0 ∨ z ≠ 0) ∧
+        c₀ * x ^ 3 + d₀₁ * (x * y ^ 2) + c₁ * y ^ 3 +
+          (d₀₂ * x + d₁₂ * y) * z ^ 2 + c₂ * z ^ 3 = 0 := by
+    rintro ⟨X, Y, Z, hnz, hzero⟩
+    refine ⟨s₀ * X, s₁ * Y, s₂ * Z, ?_, ?_⟩
+    · rcases hnz with hX | hY | hZ
+      · exact Or.inl (mul_ne_zero hs₀ hX)
+      · exact Or.inr (Or.inl (mul_ne_zero hs₁ hY))
+      · exact Or.inr (Or.inr (mul_ne_zero hs₂ hZ))
+    · have hr_cancel : (2 : ℚ_[2]) ^ r * (2 : ℚ_[2]) ^ (-r) = 1 := by
+        rw [← zpow_add₀ h2_ne, add_neg_cancel, zpow_zero]
+      calc c₀ * (s₀ * X) ^ 3 + d₀₁ * ((s₀ * X) * (s₁ * Y) ^ 2) + c₁ * (s₁ * Y) ^ 3 +
+            (d₀₂ * (s₀ * X) + d₁₂ * (s₁ * Y)) * (s₂ * Z) ^ 2 + c₂ * (s₂ * Z) ^ 3
+          = (c₀ * s₀ ^ 3) * X ^ 3 + ((2 : ℚ_[2]) ^ r * (2 : ℚ_[2]) ^ (-r)) * d₀₁ * s₀ * s₁ ^ 2 *
+              (X * Y ^ 2) + (c₁ * s₁ ^ 3) * Y ^ 3 +
+            (((2 : ℚ_[2]) ^ r * (2 : ℚ_[2]) ^ (-r)) * d₀₂ * s₀ * s₂ ^ 2 * X +
+              ((2 : ℚ_[2]) ^ r * (2 : ℚ_[2]) ^ (-r)) * d₁₂ * s₁ * s₂ ^ 2 * Y) * Z ^ 2 +
+            (c₂ * s₂ ^ 3) * Z ^ 3 := by
+              rw [hr_cancel]; ring
+        _ = (2 : ℚ_[2]) ^ r * ((u₀ : ℚ_[2]) * X ^ 3 + b₀₁ * (X * Y ^ 2) + (u₁ : ℚ_[2]) * Y ^ 3 +
+              (b₀₂ * X + b₁₂ * Y) * Z ^ 2 + (u₂ : ℚ_[2]) * Z ^ 3) := by
+              dsimp [s₀, s₁, s₂, b₀₁, b₀₂, b₁₂] at heq₀ heq₁ heq₂ ⊢
+              rw [heq₀, heq₁, heq₂]; ring
+        _ = 0 := by rw [hzero, mul_zero]
+  apply hlift
+  rcases lt_trichotomy ‖b₀₁‖ 1 with hlt01 | heq01 | hgt01
+  · obtain ⟨X, Y, hY, h0⟩ := exists_dyadic_skew_binary_unit_zero u₀ u₁ hu₀ hu₁ b₀₁ (Or.inr hlt01)
+    exact ⟨X, Y, 0, Or.inr (Or.inl hY), by linear_combination h0⟩
+  · rcases lt_trichotomy ‖b₀₂‖ 1 with hlt02 | heq02 | hgt02
+    · obtain ⟨X, Z, hZ, h0⟩ := exists_dyadic_skew_binary_unit_zero u₀ u₂ hu₀ hu₂ b₀₂ (Or.inr hlt02)
+      exact ⟨X, 0, Z, Or.inr (Or.inr hZ), by linear_combination h0⟩
+    · rcases lt_trichotomy ‖b₁₂‖ 1 with hlt12 | heq12 | hgt12
+      · obtain ⟨Y, Z, hZ, h0⟩ :=
+          exists_dyadic_skew_binary_unit_zero u₁ u₂ hu₁ hu₂ b₁₂ (Or.inr hlt12)
+        exact ⟨0, Y, Z, Or.inr (Or.inr hZ), by linear_combination h0⟩
+      · let z₀₁ : ℤ_[2] := ⟨b₀₁, le_of_eq heq01⟩
+        let z₀₂ : ℤ_[2] := ⟨b₀₂, le_of_eq heq02⟩
+        let z₁₂ : ℤ_[2] := ⟨b₁₂, le_of_eq heq12⟩
+        have hz₀₁ : ‖z₀₁‖ = 1 := by rw [← PadicInt.norm_coe]; exact heq01
+        have hz₀₂ : ‖z₀₂‖ = 1 := by rw [← PadicInt.norm_coe]; exact heq02
+        have hz₁₂ : ‖z₁₂‖ = 1 := by rw [← PadicInt.norm_coe]; exact heq12
+        let P : Polynomial ℤ_[2] :=
+          Polynomial.C u₀ * Polynomial.X ^ 3 + Polynomial.C (z₀₁ + z₀₂) * Polynomial.X +
+            Polynomial.C (u₁ + z₁₂ + u₂)
+        have hP_eval : ‖P.eval 1‖ < 1 := by
+          have he : P.eval 1 = ((u₀ + u₁) + (z₀₁ + z₀₂)) + (z₁₂ + u₂) := by simp [P]; ring
+          rw [he]
+          have h1 : ‖u₀ + u₁‖ < 1 :=
+            lt_of_le_of_lt (dyadic_unit_add_unit_norm_le_half u₀ u₁ hu₀ hu₁) (by norm_num)
+          have h2 : ‖z₀₁ + z₀₂‖ < 1 :=
+            lt_of_le_of_lt (dyadic_unit_add_unit_norm_le_half z₀₁ z₀₂ hz₀₁ hz₀₂) (by norm_num)
+          have h3 : ‖z₁₂ + u₂‖ < 1 :=
+            lt_of_le_of_lt (dyadic_unit_add_unit_norm_le_half z₁₂ u₂ hz₁₂ hu₂) (by norm_num)
+          have h12 : ‖(u₀ + u₁) + (z₀₁ + z₀₂)‖ < 1 :=
+            lt_of_le_of_lt (PadicInt.nonarchimedean _ _) (max_lt h1 h2)
+          exact lt_of_le_of_lt (PadicInt.nonarchimedean _ _) (max_lt h12 h3)
+        have hP_deriv : ‖P.derivative.eval 1‖ = 1 := by
+          have hd : P.derivative.eval 1 = (3 : ℤ_[2]) * u₀ + (z₀₁ + z₀₂) := by simp [P]; ring
+          have h3_norm : ‖(3 : ℤ_[2])‖ = 1 :=
+            (PadicInt.norm_natCast_eq_one_iff (p := 2) (n := 3)).mpr (by decide)
+          have h3u : ‖(3 : ℤ_[2]) * u₀‖ = 1 := by rw [norm_mul, h3_norm, hu₀, mul_one]
+          have hsum : ‖z₀₁ + z₀₂‖ < ‖(3 : ℤ_[2]) * u₀‖ := by
+            rw [h3u]
+            exact lt_of_le_of_lt (dyadic_unit_add_unit_norm_le_half z₀₁ z₀₂ hz₀₁ hz₀₂) (by norm_num)
+          rw [hd, PadicInt.norm_add_eq_max_of_ne (ne_of_gt hsum), max_eq_left (le_of_lt hsum), h3u]
+        have hhensel : ‖P.eval 1‖ < ‖P.derivative.eval 1‖ ^ 2 := by rw [hP_deriv]; linarith
+        obtain ⟨z, hz, _⟩ := dumke_hensel_lemma P 1 (Or.inl hhensel)
+        have hz_eq : u₀ * z ^ 3 + (z₀₁ + z₀₂) * z + (u₁ + z₁₂ + u₂) = 0 := by simpa [P] using hz
+        refine ⟨(z : ℚ_[2]), 1, 1, Or.inr (Or.inl one_ne_zero), ?_⟩
+        have hcoe0 : ((u₀ * z ^ 3 + (z₀₁ + z₀₂) * z + (u₁ + z₁₂ + u₂) : ℤ_[2]) : ℚ_[2]) = 0 := by
+          rw [hz_eq, PadicInt.coe_zero]
+        push_cast at hcoe0
+        change (u₀ : ℚ_[2]) * (z : ℚ_[2]) ^ 3 + (z₀₁ : ℚ_[2]) * ((z : ℚ_[2]) * 1 ^ 2) +
+          (u₁ : ℚ_[2]) * 1 ^ 3 + ((z₀₂ : ℚ_[2]) * (z : ℚ_[2]) + (z₁₂ : ℚ_[2]) * 1) * 1 ^ 2 +
+          (u₂ : ℚ_[2]) * 1 ^ 3 = 0
+        linear_combination hcoe0
+      · obtain ⟨Y, Z, hZ, h0⟩ :=
+          exists_dyadic_skew_binary_unit_zero u₁ u₂ hu₁ hu₂ b₁₂ (Or.inl hgt12)
+        exact ⟨0, Y, Z, Or.inr (Or.inr hZ), by linear_combination h0⟩
+    · obtain ⟨X, Z, hZ, h0⟩ := exists_dyadic_skew_binary_unit_zero u₀ u₂ hu₀ hu₂ b₀₂ (Or.inl hgt02)
+      exact ⟨X, 0, Z, Or.inr (Or.inr hZ), by linear_combination h0⟩
+  · obtain ⟨X, Y, hY, h0⟩ := exists_dyadic_skew_binary_unit_zero u₀ u₁ hu₀ hu₁ b₀₁ (Or.inl hgt01)
+    exact ⟨X, Y, 0, Or.inr (Or.inl hY), by linear_combination h0⟩
+
+private noncomputable def bucketCubLins {V : Type*} [AddCommGroup V] [Module ℚ_[2] V]
+    (T : TrilinearForm ℚ_[2] V) : List V → List (V →ₗ[ℚ_[2]] ℚ_[2])
+  | [] => []
+  | [g₀] => [cubicLin T g₀ g₀]
+  | g₀ :: g₁ :: _ => [cubicLin T g₀ g₀, cubicLin T g₁ g₁, cubicLinSym T g₀ g₁]
+
+private lemma bucketCubLins_length_le {V : Type*} [AddCommGroup V] [Module ℚ_[2] V]
+    (T : TrilinearForm ℚ_[2] V) : ∀ B : List V, (bucketCubLins T B).length ≤ 3
+  | [] => by simp [bucketCubLins]
+  | [_] => by simp [bucketCubLins]
+  | _ :: _ :: _ => by simp [bucketCubLins]
+
+private structure CubicBucketInv {n r₂ : ℕ}
+    (T : TrilinearForm ℚ_[2] (Fin n → ℚ_[2]))
+    (Q : Fin r₂ → PolarizedQuadForm ℚ_[2] (Fin n → ℚ_[2]))
+    (L : List ((Fin n → ℚ_[2]) →ₗ[ℚ_[2]] ℚ_[2]))
+    (m : ℤ) (B : List (Fin n → ℚ_[2])) : Prop where
+  len_le : B.length ≤ 2
+  nz : ∀ g ∈ B, cubicEval T g ≠ 0
+  val_mod : ∀ g ∈ B, (cubicEval T g).valuation % 3 = m
+  quad_zero : ∀ g ∈ B, ∀ q : Fin r₂, Q q g = 0
+  lin_zero : ∀ g ∈ B, ∀ φ ∈ L, φ g = 0
+  pair_orth : ∀ g₀ g₁, B = [g₀, g₁] →
+    cubicLin T g₀ g₀ g₁ = 0 ∧ ∀ q : Fin r₂, (Q q).polar g₀ g₁ = 0
+
+/-- **Zahid's Single-Cubic Elimination Lemma over `ℚ_[2]`** (Zahid 2009 / Dumke 2014 Lemma 2 at
+`r₃ = 1`): `V₃(1, r₂, r₁; 2) ≤ 2 r₂ (r₂ + 1) + 9 + 6 r₂ + r₁`. -/
+theorem cubicQuadLinBound_one_padic_two (r₂ r₁ : ℕ) :
+    CubicQuadLinBound ℚ_[2] 1 r₂ r₁ (2 * r₂ * (r₂ + 1) + 9 + 6 * r₂ + r₁) := by
+  intro n hn C Q L hL
+  let V := Fin n → ℚ_[2]
+  let T : TrilinearForm ℚ_[2] V := C 0
+  have h3_ne : (3 : ℚ_[2]) ≠ 0 := by norm_num
+  have finish_bucket :
+      ∀ (m : ℤ) (B : List V) (v : V),
+        CubicBucketInv T Q L m B →
+        B.length = 2 →
+        cubicEval T v ≠ 0 →
+        (cubicEval T v).valuation % 3 = m →
+        (∀ q : Fin r₂, Q q v = 0) →
+        (∀ φ ∈ L, φ v = 0) →
+        (∀ φ ∈ bucketCubLins T B, φ v = 0) →
+        (∀ g ∈ B, ∀ q : Fin r₂, (Q q).polar g v = 0) →
+        ∃ x : V, x ≠ 0 ∧ (∀ j : Fin 1, cubicEval (C j) x = 0) ∧
+          (∀ q : Fin r₂, Q q x = 0) ∧ (∀ φ ∈ L, φ x = 0) := by
+    intro m B v hInv hlen hTv hvm hvQ hvL hvCub hvPol
+    rcases B with _ | ⟨g₀, _ | ⟨g₁, _ | _⟩⟩
+    · simp at hlen
+    · simp at hlen
+    · obtain ⟨h01, hpol01⟩ := hInv.pair_orth g₀ g₁ rfl
+      have hc₀ : cubicEval T g₀ ≠ 0 := hInv.nz g₀ (by simp)
+      have hc₁ : cubicEval T g₁ ≠ 0 := hInv.nz g₁ (by simp)
+      have hm₀ : (cubicEval T g₀).valuation % 3 = m := hInv.val_mod g₀ (by simp)
+      have hm₁ : (cubicEval T g₁).valuation % 3 = m := hInv.val_mod g₁ (by simp)
+      have h02 : cubicLin T g₀ g₀ v = 0 := hvCub _ (by simp [bucketCubLins])
+      have h12 : cubicLin T g₁ g₁ v = 0 := hvCub _ (by simp [bucketCubLins])
+      have h012 : cubicLinSym T g₀ g₁ v = 0 := hvCub _ (by simp [bucketCubLins])
+      obtain ⟨a, b, c, hnz, hcub0⟩ :=
+        exists_dyadic_ternary_semi_diag_zero
+          (d₀₁ := cubicQuad T g₀ g₁) (d₀₂ := cubicQuad T g₀ v) (d₁₂ := cubicQuad T g₁ v)
+          hc₀ hc₁ hTv (hm₀.trans hm₁.symm) (hm₁.trans hvm.symm)
+      let w : V := a • g₀ + b • g₁ + c • v
+      refine ⟨w, ?_, ?_, ?_, ?_⟩
+      · intro hw0
+        have h0 := linearIndependent_triple_of_cubicLin_zero T h3_ne hc₀ hc₁ hTv h01 h02 h12 hw0
+        rcases hnz with ha | hb | hc
+        · exact ha h0.1
+        · exact hb h0.2.1
+        · exact hc h0.2.2
+      · intro j
+        fin_cases j
+        change cubicEval T w = 0
+        dsimp [w]
+        rw [cubicEval_ternary_semi_diag T h01 h02 h12 h012 a b c]
+        exact hcub0
+      · intro q
+        dsimp [w]
+        have hq0 : Q q g₀ = 0 := hInv.quad_zero g₀ (by simp) q
+        have hq1 : Q q g₁ = 0 := hInv.quad_zero g₁ (by simp) q
+        have hp02 : (Q q).polar g₀ v = 0 := hvPol g₀ (by simp) q
+        have hp12 : (Q q).polar g₁ v = 0 := hvPol g₁ (by simp) q
+        rw [(Q q).map_add_polar, (Q q).map_add_polar]
+        simp only [(Q q).map_smul_sq, hq0, hq1, hvQ q, mul_zero, add_zero,
+          map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul,
+          hpol01 q, hp02, hp12]
+      · intro φ hφ
+        dsimp [w]
+        rw [map_add, map_add, map_smul, map_smul, map_smul,
+          smul_eq_mul, smul_eq_mul, smul_eq_mul,
+          hInv.lin_zero g₀ (by simp) φ hφ, hInv.lin_zero g₁ (by simp) φ hφ, hvL φ hφ]
+        ring
+    · simp at hlen
+  have hAppendInv :
+      ∀ (m : ℤ) (B : List V) (v : V),
+        CubicBucketInv T Q L m B →
+        B.length < 2 →
+        cubicEval T v ≠ 0 →
+        (cubicEval T v).valuation % 3 = m →
+        (∀ q : Fin r₂, Q q v = 0) →
+        (∀ φ ∈ L, φ v = 0) →
+        (∀ φ ∈ bucketCubLins T B, φ v = 0) →
+        (∀ g ∈ B, ∀ q : Fin r₂, (Q q).polar g v = 0) →
+        CubicBucketInv T Q L m (B ++ [v]) := by
+    intro m B v hInv hlt hTv hvm hvQ hvL hvCub hvPol
+    refine
+      { len_le := by simp; omega
+        nz := fun g hg => by
+          rcases List.mem_append.mp hg with hgB | hgv
+          · exact hInv.nz g hgB
+          · simp only [List.mem_singleton] at hgv; subst hgv; exact hTv
+        val_mod := fun g hg => by
+          rcases List.mem_append.mp hg with hgB | hgv
+          · exact hInv.val_mod g hgB
+          · simp only [List.mem_singleton] at hgv; subst hgv; exact hvm
+        quad_zero := fun g hg q => by
+          rcases List.mem_append.mp hg with hgB | hgv
+          · exact hInv.quad_zero g hgB q
+          · simp only [List.mem_singleton] at hgv; subst hgv; exact hvQ q
+        lin_zero := fun g hg φ hφ => by
+          rcases List.mem_append.mp hg with hgB | hgv
+          · exact hInv.lin_zero g hgB φ hφ
+          · simp only [List.mem_singleton] at hgv; subst hgv; exact hvL φ hφ
+        pair_orth := ?_ }
+    intro g₀ g₁ heq
+    rcases B with _ | ⟨b₀, _ | _⟩
+    · simp at heq
+    · simp only [List.cons_append, List.nil_append, List.cons.injEq] at heq
+      obtain ⟨rfl, rfl, _⟩ := heq
+      exact ⟨hvCub _ (by simp [bucketCubLins]), fun q => hvPol b₀ (by simp) q⟩
+    · simp at hlt
+  have hloop :
+      ∀ (fuel : ℕ) (B₀ B₁ B₂ : List V),
+        B₀.length + B₁.length + B₂.length + fuel = 7 →
+        CubicBucketInv T Q L 0 B₀ →
+        CubicBucketInv T Q L 1 B₁ →
+        CubicBucketInv T Q L 2 B₂ →
+        ∃ x : V, x ≠ 0 ∧ (∀ j : Fin 1, cubicEval (C j) x = 0) ∧
+          (∀ q : Fin r₂, Q q x = 0) ∧ (∀ φ ∈ L, φ x = 0) := by
+    intro fuel
+    induction fuel with
+    | zero =>
+      intro B₀ B₁ B₂ hsum h0 h1 h2
+      exfalso
+      have := h0.len_le; have := h1.len_le; have := h2.len_le
+      omega
+    | succ fuel ih =>
+      intro B₀ B₁ B₂ hsum h0 h1 h2
+      let allB : List V := B₀ ++ B₁ ++ B₂
+      let L_cub : List (V →ₗ[ℚ_[2]] ℚ_[2]) :=
+        bucketCubLins T B₀ ++ bucketCubLins T B₁ ++ bucketCubLins T B₂
+      let L_pol : List (V →ₗ[ℚ_[2]] ℚ_[2]) :=
+        allB.flatMap fun g => (List.finRange r₂).map fun q => (Q q).polar g
+      let L_all : List (V →ₗ[ℚ_[2]] ℚ_[2]) := L ++ L_cub ++ L_pol
+      have hallB_len : allB.length ≤ 6 := by
+        simp only [allB, List.length_append]
+        have := h0.len_le; have := h1.len_le; have := h2.len_le
+        omega
+      have hL_all_len : L_all.length ≤ 9 + 6 * r₂ + r₁ := by
+        have hcub_le : L_cub.length ≤ 9 := by
+          simp only [L_cub, List.length_append]
+          have a0 := bucketCubLins_length_le T B₀
+          have a1 := bucketCubLins_length_le T B₁
+          have a2 := bucketCubLins_length_le T B₂
+          omega
+        have hpol_eq : L_pol.length = allB.length * r₂ := by
+          simp [L_pol, List.length_flatMap]
+        have hpol_le : L_pol.length ≤ 6 * r₂ := by
+          rw [hpol_eq]; exact Nat.mul_le_mul_right r₂ hallB_len
+        simp only [L_all, List.length_append]
+        omega
+      have hdim : 2 * r₂ * (r₂ + 1) + L_all.length < finrank ℚ_[2] V := by
+        rw [Module.finrank_fin_fun]; omega
+      obtain ⟨v, hv0, hvQ, hvL_all⟩ :=
+        quadratic_linear_system_exists_zero (quadraticSystemBound_padic_two r₂) Q L_all hdim
+      have hvL : ∀ φ ∈ L, φ v = 0 := fun φ hφ => hvL_all φ (by simp [L_all, hφ])
+      have hvCub0 : ∀ φ ∈ bucketCubLins T B₀, φ v = 0 :=
+        fun φ hφ => hvL_all φ (by simp [L_all, L_cub, hφ])
+      have hvCub1 : ∀ φ ∈ bucketCubLins T B₁, φ v = 0 :=
+        fun φ hφ => hvL_all φ (by simp [L_all, L_cub, hφ])
+      have hvCub2 : ∀ φ ∈ bucketCubLins T B₂, φ v = 0 :=
+        fun φ hφ => hvL_all φ (by simp [L_all, L_cub, hφ])
+      have hvPol_all : ∀ g ∈ allB, ∀ q : Fin r₂, (Q q).polar g v = 0 := by
+        intro g hg q
+        apply hvL_all ((Q q).polar g)
+        have hmem : (Q q).polar g ∈ L_pol := by
+          simp only [L_pol, List.mem_flatMap, List.mem_map, List.mem_finRange, true_and]
+          exact ⟨g, hg, q, rfl⟩
+        simp [L_all, hmem]
+      by_cases hTv : cubicEval T v = 0
+      · exact ⟨v, hv0, fun j => by fin_cases j; exact hTv, hvQ, hvL⟩
+      · let m := (cubicEval T v).valuation % 3
+        have hm0 : 0 ≤ m := Int.emod_nonneg _ (by norm_num)
+        have hm3 : m < 3 := Int.emod_lt_of_pos _ (by norm_num)
+        have hm_cases : m = 0 ∨ m = 1 ∨ m = 2 := by omega
+        rcases hm_cases with hm | hm | hm
+        · by_cases hlen : B₀.length = 2
+          · exact finish_bucket 0 B₀ v h0 hlen hTv hm hvQ hvL hvCub0
+              (fun g hg => hvPol_all g (by simp [allB, hg]))
+          · have hlt : B₀.length < 2 := by have := h0.len_le; omega
+            exact ih (B₀ ++ [v]) B₁ B₂ (by simp; omega)
+              (hAppendInv 0 B₀ v h0 hlt hTv hm hvQ hvL hvCub0
+                (fun g hg => hvPol_all g (by simp [allB, hg]))) h1 h2
+        · by_cases hlen : B₁.length = 2
+          · exact finish_bucket 1 B₁ v h1 hlen hTv hm hvQ hvL hvCub1
+              (fun g hg => hvPol_all g (by simp [allB, hg]))
+          · have hlt : B₁.length < 2 := by have := h1.len_le; omega
+            exact ih B₀ (B₁ ++ [v]) B₂ (by simp; omega) h0
+              (hAppendInv 1 B₁ v h1 hlt hTv hm hvQ hvL hvCub1
+                (fun g hg => hvPol_all g (by simp [allB, hg]))) h2
+        · by_cases hlen : B₂.length = 2
+          · exact finish_bucket 2 B₂ v h2 hlen hTv hm hvQ hvL hvCub2
+              (fun g hg => hvPol_all g (by simp [allB, hg]))
+          · have hlt : B₂.length < 2 := by have := h2.len_le; omega
+            exact ih B₀ B₁ (B₂ ++ [v]) (by simp; omega) h0 h1
+              (hAppendInv 2 B₂ v h2 hlt hTv hm hvQ hvL hvCub2
+                (fun g hg => hvPol_all g (by simp [allB, hg])))
+  have hempty : ∀ m : ℤ, CubicBucketInv T Q L m [] := fun m =>
+    { len_le := by simp
+      nz := by simp
+      val_mod := by simp
+      quad_zero := by simp
+      lin_zero := by simp
+      pair_orth := by simp }
+  exact hloop 7 [] [] [] rfl (hempty 0) (hempty 1) (hempty 2)
+
+/-- Improved dyadic cubic-quadratic-linear variable threshold combining Dumke's Lemma 6 down to
+`r₃ = 1` with Zahid's single-cubic elimination (`cubicQuadLinBound_one_padic_two`).
+In particular, `dyadicCQLBound 3 15 35 = 2216`. -/
+def dyadicCQLBound : ℕ → ℕ → ℕ → ℕ
+  | 0, r₂, r₁ => 2 * r₂ * (r₂ + 1) + r₁
+  | 1, r₂, r₁ => 2 * r₂ * (r₂ + 1) + 9 + 6 * r₂ + r₁
+  | r₃ + 2, r₂, r₁ =>
+      dyadicCQLBound (r₃ + 1) (3 * (r₃ + 2) + r₂) (3 * (r₃ + 2) + 3 * r₂ + r₁)
+
+theorem cubicQuadLinBound_improved_padic_two :
+    ∀ (r₃ r₂ r₁ : ℕ), CubicQuadLinBound ℚ_[2] r₃ r₂ r₁ (dyadicCQLBound r₃ r₂ r₁)
+  | 0, r₂, r₁ => cubicQuadLinBound_zero_padic_two r₂ r₁
+  | 1, r₂, r₁ => cubicQuadLinBound_one_padic_two r₂ r₁
+  | r₃ + 2, r₂, r₁ =>
+      cubicQuadLinBound_step_padic_two
+        (cubicQuadLinBound_improved_padic_two (r₃ + 1)
+          (3 * (r₃ + 2) + r₂) (3 * (r₃ + 2) + 3 * r₂ + r₁))
+
+end ZahidSingleCubicElimination
+
 section QuadrilinearForms
 
 /-- A `K`-quadrilinear form `V →ₗ[K] V →ₗ[K] V →ₗ[K] V →ₗ[K] K`, representing the homogeneous
