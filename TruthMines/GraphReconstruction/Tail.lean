@@ -51,9 +51,9 @@ the conditioning event has positive mass. -/
 def BoundedOdds (w : SimpleGraph V → ℝ) (q : ℕ) : Prop :=
   (∀ G, 0 ≤ w G) ∧ ∀ a b, a ≠ b → ∀ G, w G ≤ q * w (toggle a b G)
 
-private def decay (q : ℕ) : ℝ := (4 * q : ℝ) / (4 * q + 1)
+def decay (q : ℕ) : ℝ := (4 * q : ℝ) / (4 * q + 1)
 
-private theorem decay_nonneg (q : ℕ) : 0 ≤ decay q := by unfold decay; positivity
+theorem decay_nonneg (q : ℕ) : 0 ≤ decay q := by unfold decay; positivity
 
 private theorem decay_pow (hq : 1 ≤ q) {k N : ℕ} (h : 4 * q * k ≤ N) :
     (2 : ℝ) ^ k * decay q ^ N ≤ 1 := by
@@ -159,9 +159,11 @@ private theorem penalty_sum (hw : BoundedOdds w q) (hq : 1 ≤ q) (hp : Disjoint
     rw [card_insert_of_notMem ht, pow_succ', mul_assoc]
     exact mul_le_mul_of_nonneg_left (ih hsub) (decay_nonneg _)
 
-private theorem scaled_penalty {G : SimpleGraph V} {d : ℕ} (h : (mismatches x y G).card ≤ d) :
-    1 ≤ (2 : ℝ) ^ d * ∏ t ∈ grid x y, penalty x y t G := by
-  have he : (∏ t ∈ grid x y, penalty x y t G) = ((1 : ℝ) / 2) ^ (mismatches x y G).card := by
+variable {W : Finset (Sym2 V)}
+
+private theorem scaled_penalty {G : SimpleGraph V} {d : ℕ} (h : (mismatches x y W G).card ≤ d) :
+    1 ≤ (2 : ℝ) ^ d * ∏ t ∈ live (grid x y) (testEdges x y) W, penalty x y t G := by
+  have he : (∏ t ∈ live (grid x y) (testEdges x y) W, penalty x y t G) = ((1 : ℝ) / 2) ^ (mismatches x y W G).card := by
     unfold penalty
     rw [← prod_filter, prod_const]
     rfl
@@ -170,13 +172,13 @@ private theorem scaled_penalty {G : SimpleGraph V} {d : ℕ} (h : (mismatches x 
     (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) h) (by positivity))
   rw [← mul_pow, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_pow]
 
-/-- For a fixed list of disjoint pairs, at most a fraction 2^(-k) of
-the mass can have d or fewer mismatches when 4q(k+d) tests are available. -/
-theorem mismatch_tail (hw : BoundedOdds w q) (hq : 1 ≤ q) (hp : DisjointPairs x y)
-    {k d : ℕ} (hsize : 4 * q * (k + d) ≤ (grid x y).card) :
-    (2 : ℝ) ^ k * (∑ G with (mismatches x y G).card ≤ d, w G) ≤ ∑ G, w G := by
-  let F (G : SimpleGraph V) := w G * ∏ t ∈ grid x y, penalty x y t G
-  have hle : (∑ G with (mismatches x y G).card ≤ d, w G) ≤ 2 ^ d * ∑ G, F G := by
+private theorem fixed_mask_tail (hw : BoundedOdds w q) (hq : 1 ≤ q) (hp : DisjointPairs x y)
+    (W : Finset (Sym2 V)) (d : ℕ) :
+    (∑ G with (mismatches x y W G).card ≤ d, w G) ≤
+      2 ^ d * (decay q ^ (live (grid x y) (testEdges x y) W).card * ∑ G, w G) := by
+  let T := live (grid x y) (testEdges x y) W
+  let F (G : SimpleGraph V) := w G * ∏ t ∈ T, penalty x y t G
+  have hle : (∑ G with (mismatches x y W G).card ≤ d, w G) ≤ 2 ^ d * ∑ G, F G := by
     rw [sum_filter, mul_sum]
     refine sum_le_sum fun G _ => ?_
     unfold F
@@ -187,13 +189,34 @@ theorem mismatch_tail (hw : BoundedOdds w q) (hq : 1 ≤ q) (hp : DisjointPairs 
     next =>
       exact mul_nonneg (by positivity) (mul_nonneg (hw.1 _)
         (prod_nonneg fun _ _ => penalty_nonneg _ _ _ _))
+  have hs : T ⊆ grid x y := fun _ h => (mem_live.mp h).1
+  exact hle.trans (mul_le_mul_of_nonneg_left (penalty_sum hw hq hp T hs) (by positivity))
+
+/-- Lower tail for a fixed list of disjoint pairs, allowing the adversary
+to overwrite the random set of locations W for free. The hypothesis on W
+bounds the mean of a power of its number of surviving comparisons. -/
+theorem mismatch_tail {Ω : Type*} [Fintype Ω] (W : Ω → Finset (Sym2 V))
+    (hw : BoundedOdds w q) (hq : 1 ≤ q) (hp : DisjointPairs x y) {Q k d : ℕ}
+    (hQ : 1 ≤ Q) (hsize : 4 * Q * (k + d) ≤ (grid x y).card)
+    (hmask : (∑ z, decay q ^ (live (grid x y) (testEdges x y) (W z)).card) ≤
+      Fintype.card Ω * decay Q ^ (grid x y).card) :
+    (2 : ℝ) ^ k * (∑ a : Ω × SimpleGraph V with (mismatches x y (W a.1) a.2).card ≤ d, w a.2)
+      ≤ ∑ a : Ω × SimpleGraph V, w a.2 := by
+  have hmass : 0 ≤ ∑ G, w G := sum_nonneg fun _ _ => hw.1 _
+  rw [sum_filter, Fintype.sum_prod_type, Fintype.sum_prod_type]
+  simp only [← sum_filter]
+  rw [sum_const, nsmul_eq_mul, card_univ]
   calc
-    _ ≤ (2 : ℝ) ^ k * (2 ^ d * ∑ G, F G) := mul_le_mul_of_nonneg_left hle (by positivity)
-    _ = (2 : ℝ) ^ (k + d) * ∑ G, F G := by rw [pow_add, mul_assoc]
-    _ ≤ 2 ^ (k + d) * (decay q ^ (grid x y).card * ∑ G, w G) :=
-      mul_le_mul_of_nonneg_left (penalty_sum hw hq hp _ (Subset.refl _)) (by positivity)
-    _ ≤ _ := by
-      rw [← mul_assoc]
-      exact mul_le_of_le_one_left (sum_nonneg fun _ _ => hw.1 _) (decay_pow hq hsize)
+    _ ≤ (2 : ℝ) ^ k * ∑ z, 2 ^ d *
+          (decay q ^ (live (grid x y) (testEdges x y) (W z)).card * ∑ G, w G) :=
+      mul_le_mul_of_nonneg_left (sum_le_sum fun z _ =>
+        fixed_mask_tail hw hq hp (W z) d) (by positivity)
+    _ = (2 : ℝ) ^ (k + d) *
+          ((∑ z, decay q ^ (live (grid x y) (testEdges x y) (W z)).card) * ∑ G, w G) := by
+      rw [← mul_sum, ← sum_mul, pow_add, mul_assoc]
+    _ ≤ 2 ^ (k + d) * (Fintype.card Ω * decay Q ^ (grid x y).card * ∑ G, w G) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hmask hmass) (by positivity)
+    _ = (2 ^ (k + d) * decay Q ^ (grid x y).card) * (Fintype.card Ω * ∑ G, w G) := by ring
+    _ ≤ _ := mul_le_of_le_one_left (by positivity) (decay_pow hQ hsize)
 
 end GraphReconstruction

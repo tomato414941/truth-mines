@@ -69,24 +69,29 @@ private theorem test_budget {n q m e : ℕ} (hn : 4096 ≤ n)
 
 variable {V : Type*} [Fintype V] {q : ℕ} {w : SimpleGraph V → ℝ}
 
-/-- Let every conditional edge probability be in [1/(q+1), q/(q+1)].
-The total mass of graphs admitting any bad edit of size at most r is at
-most 2^(-r) times the total mass, where r = floor(n²/(262144q)). -/
-theorem reconstruction_resilience (hw : BoundedOdds w q) (hq : 1 ≤ q)
-    (hsize : 262144 * q * bits (Fintype.card V) ^ 2 ≤ Fintype.card V) :
-    (2 : ℝ) ^ radius (Fintype.card V) q *
-      (∑ G with vulnerable G (radius (Fintype.card V) q), w G) ≤ ∑ G, w G := by
+/-- The adversary can overwrite a random set of locations and make further
+arbitrary edits. The loss from the random overwrites is expressed through
+the generating function of the number of surviving comparisons. -/
+theorem masked_resilience {Ω : Type*} [Fintype Ω] (W : Ω → Finset (Sym2 V))
+    (hw : BoundedOdds w q) (hq : 1 ≤ q) {Q : ℕ} (hQ : 1 ≤ Q)
+    (hsize : 262144 * Q * bits (Fintype.card V) ^ 2 ≤ Fintype.card V)
+    (hmask : ∀ x y : Fin (Fintype.card V / 2048) → V, DisjointPairs x y →
+      (∑ z, decay q ^ (live (grid x y) (testEdges x y) (W z)).card) ≤
+        Fintype.card Ω * decay Q ^ (grid x y).card) :
+    (2 : ℝ) ^ radius (Fintype.card V) Q *
+      (∑ a : Ω × SimpleGraph V with exposed a.2 (W a.1) (radius (Fintype.card V) Q), w a.2)
+      ≤ ∑ a : Ω × SimpleGraph V, w a.2 := by
   let n := Fintype.card V
   let m := n / 2048
-  let d := radius n q + m * (8192 * bits n ^ 2)
+  let d := radius n Q + m * (8192 * bits n ^ 2)
   have hn : 4096 ≤ n := by
-    have h := Nat.le_mul_of_pos_right (262144 * q) (Nat.pow_pos (bits_pos n) (n := 2))
-    exact (show 4096 ≤ 262144 * q by omega).trans (h.trans hsize)
-  let Q (p : (Fin m → V) × (Fin m → V)) (G : SimpleGraph V) :=
-    DisjointPairs p.1 p.2 ∧ (mismatches p.1 p.2 G).card ≤ d
-  refine union_bound hw.1 _ Q ?_ (k := 2 * m * bits n) ?_ ?_
+    have h := Nat.le_mul_of_pos_right (262144 * Q) (Nat.pow_pos (bits_pos n) (n := 2))
+    exact (show 4096 ≤ 262144 * Q by omega).trans (h.trans hsize)
+  let bad (p : (Fin m → V) × (Fin m → V)) (a : Ω × SimpleGraph V) :=
+    DisjointPairs p.1 p.2 ∧ (mismatches p.1 p.2 (W a.1) a.2).card ≤ d
+  refine union_bound (w := fun a => w a.2) (fun _ => hw.1 _) _ bad ?_ (k := 2 * m * bits n) ?_ ?_
   · intro G hg
-    obtain ⟨x, y, hp⟩ := vulnerable.mismatches_le hg hn
+    obtain ⟨x, y, hp⟩ := exposed.mismatches_le hg hn
     exact ⟨(x, y), hp⟩
   · rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, ← pow_add,
       two_mul, Nat.mul_comm (m + m), pow_mul]
@@ -95,8 +100,24 @@ theorem reconstruction_resilience (hw : BoundedOdds w q) (hq : 1 ≤ q)
     by_cases hp : DisjointPairs x y
     · have hsize' := test_budget hn hsize (show m = n / 2048 from rfl) (endpoints_card x y)
       rw [← grid_card] at hsize'
-      simpa only [Q, hp, true_and, d] using mismatch_tail hw hq hp hsize'
-    · simpa [Q, hp] using (sum_nonneg (s := univ) (fun G _ => hw.1 G))
+      simpa only [bad, hp, true_and, d] using mismatch_tail W hw hq hp hQ hsize' (hmask x y hp)
+    · simpa [bad, hp] using (sum_nonneg (s := univ) (fun (a : Ω × SimpleGraph V) _ => hw.1 a.2))
+
+/-- Let every conditional edge probability be in [1/(q+1), q/(q+1)].
+The total mass of graphs admitting any bad edit of size at most r is at
+most 2^(-r) times the total mass, where r = floor(n²/(262144q)). -/
+theorem reconstruction_resilience (hw : BoundedOdds w q) (hq : 1 ≤ q)
+    (hsize : 262144 * q * bits (Fintype.card V) ^ 2 ≤ Fintype.card V) :
+    (2 : ℝ) ^ radius (Fintype.card V) q *
+      (∑ G with vulnerable G (radius (Fintype.card V) q), w G) ≤ ∑ G, w G := by
+  have ht := masked_resilience (Ω := Unit) (fun _ => ∅) hw hq hq hsize
+    (by intro x y _; simp [live])
+  have hempty (G : SimpleGraph V) (r : ℕ) : exposed G ∅ r ↔ vulnerable G r := by
+    simp only [exposed, charged, sdiff_empty, vulnerable, editDistance]
+  rw [sum_filter, Fintype.sum_prod_type, Fintype.sum_prod_type] at ht
+  simp only [Fintype.sum_unique, hempty] at ht
+  rw [sum_filter]
+  exact ht
 
 private theorem uniform_size {n : ℕ} (hn : 2 ^ 32 ≤ n) : 262144 * 1 * bits n ^ 2 ≤ n := by
   have he (t : ℕ) (ht : 32 ≤ t) : 262144 * (t + 1) ^ 2 ≤ 2 ^ t := by
