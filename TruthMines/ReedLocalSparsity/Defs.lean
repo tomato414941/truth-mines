@@ -22,15 +22,13 @@ Foundational definitions and exact dominance inequalities for locally sparse gra
   cherry-density envelope on `[0, 1]`.
 * `prioSaving σ`: the explicit closed-form local-sparsity chromatic saving function obtained by
   combining exact priority-sampling pair/triple cancellation on `Δ₈` with the Ahlswede–Katona
-  cherry envelope and Refined Loomis–Whitney non-edge codegree deficit:
+  cherry envelope and non-edge codegree deficit:
   - `prioSaving_ge_half_sub_431_1512_sq_on_half`:
     `σ / 2 - (431 / 1512) * σ² - (1 / 24) * σ³ ≤ prioSaving σ` for all `σ ∈ [0, 1/2]`,
-    achieving quadratic second-order error `O(σ²)` as `σ → 0⁺` with asymptotic coefficient
-    `431 / 1512 < 2 / 7`;
+    improving the small-`σ` second-order error from `O(σ^(3/2))` to `O(σ²)` as `σ → 0⁺` with
+    coefficient `431 / 1512 < 2 / 7`;
   - `prioSaving_ge_half_sub_quadratic`: `σ / 2 - (1 / 3) * σ² ≤ prioSaving σ` for all
-    `σ ∈ [0, 1]`, eliminating the `O(σ^(3/2))` small-`σ` deficit of `hjkSaving σ`;
-  - `hjkSaving_lt_prioSaving`: strict inequality `hjkSaving σ < prioSaving σ` for every
-    `0 < σ < 1`;
+    `σ ∈ [0, 1]`, giving a global quadratic error bound across `[0, 1]`;
   - `prioSaving_mono` and `prioSaving_lipschitz`: monotonicity and uniform `1`-Lipschitz
     continuity on `[0, 1]`, ensuring a `σ`-uniform maximum-degree threshold `Δ₀(ι)`.
 -/
@@ -98,22 +96,22 @@ lemma IsLocallySparse.toIsLocallySparseSq {V : Type*} [Fintype V] [DecidableEq V
 noncomputable def akDensityEnv (σ : ℝ) : ℝ :=
   max (σ ^ ((3 : ℝ) / 2)) (2 * σ - 1 + (1 - σ) ^ ((3 : ℝ) / 2))
 
-/-- First branch of `prioSaving`: exact cancellation of induced cherries via
+/-- First branch of `prioSaving`: cancellation of induced cherries via
 `F(τ, ℓ) ≥ (1 / 3) * ℓ - (121 / 378) * τ²`, giving `(1 - (1 - σ)^(3/2)) / 3 - (121 / 756) * σ²`
-for `σ ≤ 1 / 2` and eliminating the `O(σ^(3/2))` error term as `σ → 0⁺`. -/
+for `σ ≤ 1 / 2` and improving the small-`σ` second-order error to `O(σ²)` as `σ → 0⁺`. -/
 noncomputable def cherryCancelBranch (σ : ℝ) : ℝ :=
   (2 * σ - akDensityEnv σ) / 3 - (121 / 756 : ℝ) * σ ^ 2
 
 /-- Second branch of `prioSaving`: closed-form parabolic lower bound from the rational quadratic
-`Q_R(τ, ℓ) = (-13 + 138 * τ + 575 * ℓ - 371 * τ²) / 2000` and Refined Loomis–Whitney non-edge
-codegree deficit, breaking the `1 / 8` barrier on Reed's conjecture. -/
+`Q_R(τ, ℓ) = (-13 + 138 * τ + 575 * ℓ - 371 * τ²) / 2000` and non-edge codegree deficit on
+intermediate values of `σ`. -/
 noncomputable def reedBarrierBranch (σ : ℝ) : ℝ :=
   (1281 / 2000 : ℝ) * σ - (371 / 4000 : ℝ) * σ ^ 2 -
     (3311 / 12000 : ℝ) * akDensityEnv σ - (19321 / 53424000 : ℝ) * (1 - σ)
 
 /-- Third branch of `prioSaving`: Cauchy–Schwarz cherry boost over `hjkSaving σ` via
-`F(τ, ℓ) ≥ (7 / 18) * ℓ²`, ensuring strict dominance `hjkSaving σ < prioSaving σ` all the way to
-`σ → 1⁻`. -/
+`F(τ, ℓ) ≥ (7 / 18) * ℓ²`, sustaining monotonicity and `σ / 2 - (1 / 3) * σ² ≤ prioSaving σ`
+across `[1 / 2, 1]`. -/
 noncomputable def hjkPlusBranch (σ : ℝ) : ℝ :=
   hjkSaving σ + (7 / 144 : ℝ) * (max 0 (σ - 2 * akDensityEnv σ + σ ^ ((3 : ℝ) / 2))) ^ 2
 
@@ -399,8 +397,9 @@ theorem prioSaving_bounds {σ : ℝ} (h0 : 0 ≤ σ) (h1 : σ ≤ 1) :
       have hrpow_nn : 0 ≤ σ ^ ((3 : ℝ) / 2) := Real.rpow_nonneg h0 _
       linarith
 
-/-- Quadratic lower bound `σ / 2 - (1 / 3) * σ² ≤ prioSaving σ` across `[0, 1]`, eliminating the
-`O(σ^(3/2))` error term of `hjkSaving σ = σ / 2 - σ^(3/2) / 6`. -/
+/-- Global quadratic lower bound `σ / 2 - (1 / 3) * σ² ≤ prioSaving σ` across `[0, 1]`,
+improving the small-`σ` second-order error from `O(σ^(3/2))` in `hjkSaving σ = σ / 2 - σ^(3/2) / 6`
+to `O(σ²)`. -/
 theorem prioSaving_ge_half_sub_quadratic {σ : ℝ} (h0 : 0 ≤ σ) (h1 : σ ≤ 1) :
     σ / 2 - (1 / 3 : ℝ) * σ ^ 2 ≤ prioSaving σ := by
   rcases le_total σ (1 / 2) with hhalf | hhalf
@@ -439,88 +438,6 @@ theorem prioSaving_ge_half_sub_quadratic {σ : ℝ} (h0 : 0 ≤ σ) (h1 : σ ≤
           _ = σ ^ 2 := by rw [Real.sq_sqrt h0]; ring
       linarith
     linarith
-
-/-- Strict dominance `hjkSaving σ < prioSaving σ` across the entire open interval `0 < σ < 1`. -/
-theorem hjkSaving_lt_prioSaving {σ : ℝ} (hσ0 : 0 < σ) (hσ1 : σ < 1) :
-    hjkSaving σ < prioSaving σ := by
-  have h0 : 0 ≤ σ := le_of_lt hσ0
-  rcases le_total σ (1 / 4) with hquarter | hquarter
-  · -- On `(0, 1/4]`, `cherryCancelBranch σ > hjkSaving σ`:
-    refine lt_of_lt_of_le ?_ (le_max_left _ _)
-    unfold cherryCancelBranch hjkSaving
-    rw [akDensityEnv_eq_compl_of_le_half h0 (by linarith), rpow_three_halves_eq_mul_sqrt h0]
-    have h1m : 0 ≤ 1 - σ := by linarith
-    rw [rpow_three_halves_eq_mul_sqrt h1m]
-    set u : ℝ := Real.sqrt (1 - σ)
-    have hσ_u : σ = 1 - u ^ 2 := by linarith [Real.sq_sqrt h1m]
-    have hfac :
-        (2 * σ - (2 * σ - 1 + (1 - σ) * u)) / 3 - (σ / 2 - (1 / 6 : ℝ) * σ ^ 2) =
-          u ^ 2 * (1 - u) ^ 2 / 6 := by
-      rw [hσ_u]; ring
-    have hfac_nn : 0 ≤ u ^ 2 * (1 - u) ^ 2 / 6 := by positivity
-    set s : ℝ := Real.sqrt σ
-    have hs_pos : 0 < s := Real.sqrt_pos.mpr hσ0
-    have hs_le : s ≤ 1 / 2 := by
-      have hsq : s ^ 2 ≤ (1 / 2 : ℝ) ^ 2 := by rw [Real.sq_sqrt h0]; linarith
-      exact le_of_sq_le_sq_nonneg (by norm_num) hsq
-    have hσ_s : σ ^ 2 = σ * s * s := by
-      calc σ ^ 2 = σ * s ^ 2 := by rw [Real.sq_sqrt h0]; ring
-        _ = σ * s * s := by ring
-    have hdiff_pos : 0 < (σ * s) / 6 - (247 / 756 : ℝ) * σ ^ 2 := by
-      rw [hσ_s]
-      have : (σ * s) / 6 - (247 / 756 : ℝ) * (σ * s * s) =
-          (σ * s / 756) * (126 - 247 * s) := by ring
-      rw [this]
-      exact mul_pos (by positivity) (by linarith)
-    linarith
-  · -- On `[1/4, 1)`, `hjkPlusBranch σ > hjkSaving σ` because `σ - 2 * akDensityEnv σ + σ^(3/2) > 0`:
-    refine lt_of_lt_of_le ?_ (le_trans (le_max_right _ _) (le_max_right _ _))
-    unfold hjkPlusBranch
-    suffices hgap_pos : 0 < σ - 2 * akDensityEnv σ + σ ^ ((3 : ℝ) / 2) by
-      have hmax_pos : 0 < max 0 (σ - 2 * akDensityEnv σ + σ ^ ((3 : ℝ) / 2)) :=
-        lt_of_lt_of_le hgap_pos (le_max_right _ _)
-      have : 0 < (7 / 144 : ℝ) * (max 0 (σ - 2 * akDensityEnv σ + σ ^ ((3 : ℝ) / 2))) ^ 2 := by
-        positivity
-      linarith
-    rcases le_total (1 / 2) σ with hhalf | hhalf
-    · rw [akDensityEnv_eq_rpow_of_half_le hhalf (le_of_lt hσ1), rpow_three_halves_eq_mul_sqrt h0]
-      have hs_lt : Real.sqrt σ < 1 := by
-        by_contra hnot
-        have hge : 1 ≤ Real.sqrt σ := le_of_not_gt hnot
-        have : 1 ^ 2 ≤ (Real.sqrt σ) ^ 2 := sq_le_sq_of_nonneg (by norm_num) hge
-        rw [Real.sq_sqrt h0] at this
-        linarith
-      have : σ * Real.sqrt σ < σ * 1 := mul_lt_mul_of_pos_left hs_lt hσ0
-      linarith
-    · rw [akDensityEnv_eq_compl_of_le_half h0 hhalf, rpow_three_halves_eq_mul_sqrt h0]
-      have h1m : 0 ≤ 1 - σ := by linarith
-      rw [rpow_three_halves_eq_mul_sqrt h1m]
-      have hs_ge : (1 / 2 : ℝ) ≤ Real.sqrt σ := by
-        have : (1 / 2 : ℝ) ^ 2 ≤ σ := by linarith
-        exact le_of_sq_le_sq_nonneg (Real.sqrt_nonneg _) (by rwa [Real.sq_sqrt h0])
-      have hrpow_ge : σ / 2 ≤ σ * Real.sqrt σ := by
-        have := mul_le_mul_of_nonneg_left hs_ge h0
-        linarith
-      -- Show `2 * (1 - σ) * √(1 - σ) < 2 - (5 / 2) * σ`:
-      have hrhs_pos : 0 < 2 - (5 / 2 : ℝ) * σ := by linarith
-      have hsq_lt : (2 * ((1 - σ) * Real.sqrt (1 - σ))) ^ 2 < (2 - (5 / 2 : ℝ) * σ) ^ 2 := by
-        have hlhs_sq : (2 * ((1 - σ) * Real.sqrt (1 - σ))) ^ 2 = 4 * (1 - σ) ^ 3 := by
-          calc (2 * ((1 - σ) * Real.sqrt (1 - σ))) ^ 2
-              = 4 * (1 - σ) ^ 2 * (Real.sqrt (1 - σ)) ^ 2 := by ring
-            _ = 4 * (1 - σ) ^ 3 := by rw [Real.sq_sqrt h1m]; ring
-        rw [hlhs_sq]
-        have hid : (2 - (5 / 2 : ℝ) * σ) ^ 2 - 4 * (1 - σ) ^ 3 =
-            (σ / 4) * ((1 / 2 - σ) * (15 - 16 * σ) + 1 / 2) := by ring
-        have hpos : 0 < (σ / 4) * ((1 / 2 - σ) * (15 - 16 * σ) + 1 / 2) := by
-          have : 0 ≤ (1 / 2 - σ) * (15 - 16 * σ) := mul_nonneg (by linarith) (by linarith)
-          positivity
-        linarith
-      have hlt : 2 * ((1 - σ) * Real.sqrt (1 - σ)) < 2 - (5 / 2 : ℝ) * σ := by
-        by_contra hnot
-        have hge := le_of_not_gt hnot
-        have := sq_le_sq_of_nonneg (le_of_lt hrhs_pos) hge
-        linarith
-      linarith
 
 /-- Monotonicity of `prioSaving` on `[0, 1]`: for `0 ≤ σ₁ ≤ σ₂ ≤ 1`,
 `prioSaving σ₁ ≤ prioSaving σ₂`. -/
@@ -759,9 +676,9 @@ theorem prioSaving_zero : prioSaving 0 = 0 := by
   rw [hak0, rpow_three_halves_eq_mul_sqrt (le_refl 0)]
   norm_num
 
-/-- Sharp small-`σ` Taylor lower bound on `[0, 1/2]`:
-`σ / 2 - (431 / 1512) * σ² - (1 / 24) * σ³ ≤ prioSaving σ`, establishing quadratic second-order
-error `O(σ²)` as `σ → 0⁺` with asymptotic coefficient `431 / 1512 < 2 / 7`. -/
+/-- Refined small-`σ` Taylor lower bound on `[0, 1/2]`:
+`σ / 2 - (431 / 1512) * σ² - (1 / 24) * σ³ ≤ prioSaving σ`, improving the small-`σ` second-order
+error to `O(σ²)` as `σ → 0⁺` with quadratic coefficient `431 / 1512 < 2 / 7`. -/
 theorem prioSaving_ge_half_sub_431_1512_sq_on_half {σ : ℝ}
     (h0 : 0 ≤ σ) (hhalf : σ ≤ 1 / 2) :
     σ / 2 - (431 / 1512 : ℝ) * σ ^ 2 - (1 / 24 : ℝ) * σ ^ 3 ≤ prioSaving σ := by

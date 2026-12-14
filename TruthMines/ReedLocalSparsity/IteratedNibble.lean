@@ -35,8 +35,9 @@ public import TruthMines.ReedLocalSparsity.PrioritySampler
 
 Complete formalization of the multi-stage color-reservoir iterated priority nibble, establishing
 an unconditional upper bound on the chromatic number of locally `σ`-sparse graphs with our
-improved saving function `prioSaving σ` (strictly dominating `hjkSaving σ = σ / 2 - σ^(3/2) / 6`
-from Hurley, de Joannis de Verclos, and Kang, `arXiv:2007.07874`, Theorem 1.2):
+3-branch priority saving function `prioSaving σ` (improving the `O(σ^(3/2))` small-`σ` error of
+`hjkSaving σ = σ / 2 - σ^(3/2) / 6` from Hurley, de Joannis de Verclos, and Kang,
+`arXiv:2007.07874`, Theorem 1.2, to `O(σ²)`):
 
 * `IsLocallySparseAt G D σ`: scale-explicit local `σ`-sparsity (`∀ v, G.degree v ≤ D` and every
   open neighborhood induces at most `(1 - σ) * D * (D - 1) / 2` edges).

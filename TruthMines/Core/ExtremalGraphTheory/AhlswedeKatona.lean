@@ -18,19 +18,16 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# Ahlswede–Katona Cherry Theorem and Refined Loomis–Whitney Triangle Inequalities
+# Ahlswede–Katona Cherry and Degree-Square Envelope Theorem
 
-Self-contained extremal graph theory inequalities for degree-square sums (cherries), triangle
-counts, and induced-cherry deficits on finite simple graphs:
+Self-contained extremal graph theory inequalities for degree-square sums (cherries) and
+induced-cherry deficits on finite simple graphs:
 
 * `ahlswedeKatonaBound n E`: the exact Ahlswede–Katona (1978) continuous envelope
   `max (E^(3/2)) (2 n E - n³ + (n² - E)^(3/2))` for `E = 2 |E(G)|`.
 * `sum_degree_sq_le_ahlswedeKatona`: for every finite simple graph `G` on `n` vertices with `m`
   edges (`E = 2 m`), `∑ v, (d_G(v))² ≤ ahlswedeKatonaBound n E`, proved by finite 1-edge degree-
   majorization switching to graphs with an isolated or universal vertex and exact duality induction.
-* `refined_loomis_whitney_kernel`: Loomis–Whitney triangle/kernel upper bound
-  `t₃² ≤ ρ * (ρ² - sl₂)` on any symmetric `[0, 1]`-valued kernel with the explicit non-edge
-  codegree square deficit subtracted.
 -/
 
 @[expose] public section
@@ -752,135 +749,5 @@ theorem sum_degree_sq_le_ahlswedeKatona.{u} {V : Type u} [Fintype V] [DecidableE
 
 end GraphSwitchAndInduction
 
-section MatrixIdentities
-
-/-- For any symmetric `[0, 1]`-valued kernel `K : V → V → ℝ` on a nonempty finite type `V` with
-row averages `d u = (∑ v, K u v) / |V|`, total density `ρ = (∑ u, ∑ v, K u v) / |V|²`, and
-codegree density `c u v = (∑ q, K u q * K v q) / |V|`, we have the Refined Loomis–Whitney bound:
-`((∑ u, ∑ v, K u v * c u v) / |V|²)² ≤ ρ * (ρ² - (∑ u, ∑ v, (1 - K u v) * (c u v)²) / |V|²)`. -/
-theorem refined_loomis_whitney_kernel {V : Type*} [Fintype V] [Nonempty V]
-    (K : V → V → ℝ)
-    (hK0 : ∀ u v, 0 ≤ K u v) (hK1 : ∀ u v, K u v ≤ 1)
-    (hKsymm : ∀ u v, K u v = K v u) :
-    let n : ℝ := (Fintype.card V : ℝ)
-    let ρ : ℝ := (∑ u : V, ∑ v : V, K u v) / n ^ 2
-    let c : V → V → ℝ := fun u v => (∑ q : V, K u q * K v q) / n
-    let t3 : ℝ := (∑ u : V, ∑ v : V, K u v * c u v) / n ^ 2
-    let sl2 : ℝ := (∑ u : V, ∑ v : V, (1 - K u v) * (c u v) ^ 2) / n ^ 2
-    t3 ^ 2 ≤ ρ * (ρ ^ 2 - sl2) := by
-  intro n ρ c t3 sl2
-  have hn_pos : 0 < n := Nat.cast_pos.mpr Fintype.card_pos
-  have hn2_pos : 0 < n ^ 2 := by positivity
-  -- Step 1: Cauchy–Schwarz on `(u, v) : V × V` with `a = √(K u v)` and `b = √(K u v) * c u v`:
-  -- Avoid square roots directly via `(∑_x w_x f_x)² ≤ (∑_x w_x) (∑_x w_x f_x²)` for `w_x ≥ 0`:
-  have hcs_weighted :
-      (∑ p : V × V, K p.1 p.2 * c p.1 p.2) ^ 2 ≤
-        (∑ p : V × V, K p.1 p.2) * (∑ p : V × V, K p.1 p.2 * (c p.1 p.2) ^ 2) := by
-    let S := (Finset.univ : Finset (V × V))
-    have h1 : ∀ p ∈ S, 0 ≤ K p.1 p.2 := fun p _ => hK0 p.1 p.2
-    -- Standard Lagrange identity `0 ≤ ∑ p, ∑ q, K p * K q * (c p - c q)²`:
-    have hlag : 0 ≤ ∑ p ∈ S, ∑ q ∈ S,
-        K p.1 p.2 * K q.1 q.2 * (c p.1 p.2 - c q.1 q.2) ^ 2 :=
-      Finset.sum_nonneg fun p hp => Finset.sum_nonneg fun q hq =>
-        mul_nonneg (mul_nonneg (h1 p hp) (h1 q hq)) (sq_nonneg _)
-    have hexp : (∑ p ∈ S, ∑ q ∈ S,
-        K p.1 p.2 * K q.1 q.2 * (c p.1 p.2 - c q.1 q.2) ^ 2) =
-        2 * ((∑ p ∈ S, K p.1 p.2) * (∑ q ∈ S, K q.1 q.2 * (c q.1 q.2) ^ 2) -
-          (∑ p ∈ S, K p.1 p.2 * c p.1 p.2) ^ 2) := by
-      have hterm : ∀ p q : V × V,
-          K p.1 p.2 * K q.1 q.2 * (c p.1 p.2 - c q.1 q.2) ^ 2 =
-            (K p.1 p.2 * (c p.1 p.2) ^ 2) * K q.1 q.2 +
-            K p.1 p.2 * (K q.1 q.2 * (c q.1 q.2) ^ 2) -
-            2 * ((K p.1 p.2 * c p.1 p.2) * (K q.1 q.2 * c q.1 q.2)) := fun _ _ => by ring
-      simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum,
-        ← Finset.sum_mul]
-      ring
-    linarith
-  have hprod_sum : ∀ f : V → V → ℝ,
-      (∑ p : V × V, f p.1 p.2) = ∑ u : V, ∑ v : V, f u v := fun f => Fintype.sum_prod_type _
-  rw [hprod_sum (fun u v => K u v * c u v), hprod_sum (fun u v => K u v),
-    hprod_sum (fun u v => K u v * (c u v) ^ 2)] at hcs_weighted
-  -- Step 2: Bound `∑ u, ∑ v, (c u v)² ≤ n² * ρ²` using `c u v ≤ d u` and `c u v ≤ d v`:
-  -- Specifically, since `0 ≤ K u q ≤ 1` and `0 ≤ K v q ≤ 1`:
-  -- `(∑ u, ∑ v, (c u v)²) = (1 / n²) ∑ q₁, ∑ q₂, (∑ u, K u q₁ * K u q₂) * (∑ v, K v q₁ * K v q₂)`
-  -- and `∑ u, K u q₁ * K u q₂ ≤ ∑ u, K u q₁` and `∑ v, K v q₁ * K v q₂ ≤ ∑ v, K v q₂`!
-  have hsum_c_sq : (∑ u : V, ∑ v : V, (c u v) ^ 2) ≤ n ^ 2 * ρ ^ 2 := by
-    have hc_le : ∀ u v : V, (c u v) ^ 2 ≤
-        ((∑ q₁ : V, K u q₁) / n) * ((∑ q₂ : V, K v q₂) / n) := by
-      -- Wait: `c u v ≤ (∑ q, K u q) / n` AND `c u v ≤ (∑ q, K v q) / n` since `0 ≤ K ≤ 1`!
-      intro u v
-      have hcu : c u v ≤ (∑ q : V, K u q) / n := by
-        apply div_le_div_of_nonneg_right _ (le_of_lt hn_pos)
-        refine Finset.sum_le_sum fun q _ => ?_
-        calc
-          K u q * K v q ≤ K u q * 1 := mul_le_mul_of_nonneg_left (hK1 v q) (hK0 u q)
-          _ = K u q := mul_one _
-      have hcv : c u v ≤ (∑ q : V, K v q) / n := by
-        apply div_le_div_of_nonneg_right _ (le_of_lt hn_pos)
-        refine Finset.sum_le_sum fun q _ => ?_
-        calc
-          K u q * K v q ≤ 1 * K v q := mul_le_mul_of_nonneg_right (hK1 u q) (hK0 v q)
-          _ = K v q := one_mul _
-      have hc_nn : 0 ≤ c u v := div_nonneg
-        (Finset.sum_nonneg fun q _ => mul_nonneg (hK0 u q) (hK0 v q)) (le_of_lt hn_pos)
-      calc
-        (c u v) ^ 2 = c u v * c u v := sq _
-        _ ≤ ((∑ q : V, K u q) / n) * ((∑ q : V, K v q) / n) :=
-            mul_le_mul hcu hcv hc_nn (div_nonneg (Finset.sum_nonneg fun q _ => hK0 u q) (le_of_lt hn_pos))
-    calc
-      (∑ u : V, ∑ v : V, (c u v) ^ 2)
-          ≤ ∑ u : V, ∑ v : V, ((∑ q₁ : V, K u q₁) / n) * ((∑ q₂ : V, K v q₂) / n) :=
-            Finset.sum_le_sum fun u _ => Finset.sum_le_sum fun v _ => hc_le u v
-      _ = (∑ u : V, ((∑ q₁ : V, K u q₁) / n)) * (∑ v : V, ((∑ q₂ : V, K v q₂) / n)) := by
-            simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-      _ = ((∑ u : V, ∑ q₁ : V, K u q₁) / n) * ((∑ v : V, ∑ q₂ : V, K v q₂) / n) := by
-            simp_rw [div_eq_mul_inv, ← Finset.sum_mul]
-      _ = n ^ 2 * ρ ^ 2 := by
-            unfold ρ
-            have hne : n ≠ 0 := ne_of_gt hn_pos
-            field_simp [hne]
-  -- Note `hKsymm` isn't even needed for `hc_le`, suppress unused warning cleanly:
-  have _ := hKsymm
-  -- Step 3: Split `(c u v)² = K u v * (c u v)² + (1 - K u v) * (c u v)²`:
-  have hsplit_c :
-      (∑ u : V, ∑ v : V, K u v * (c u v) ^ 2) =
-        (∑ u : V, ∑ v : V, (c u v) ^ 2) - n ^ 2 * sl2 := by
-    have hnsl2 : n ^ 2 * sl2 = ∑ u : V, ∑ v : V, (1 - K u v) * (c u v) ^ 2 := by
-      unfold sl2
-      exact mul_div_cancel₀ _ (ne_of_gt hn2_pos)
-    rw [hnsl2]
-    have hsum_add :
-        (∑ u : V, ∑ v : V, K u v * (c u v) ^ 2) +
-          (∑ u : V, ∑ v : V, (1 - K u v) * (c u v) ^ 2) =
-        ∑ u : V, ∑ v : V, (c u v) ^ 2 := by
-      simp_rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => by ring
-    linarith
-  have hρ_nn : 0 ≤ ρ := div_nonneg
-    (Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun v _ => hK0 u v) (le_of_lt hn2_pos)
-  have ht3_sq : n ^ 4 * t3 ^ 2 ≤ (n ^ 2 * ρ) * (n ^ 2 * ρ ^ 2 - n ^ 2 * sl2) := by
-    have h1 : n ^ 4 * t3 ^ 2 = (∑ u : V, ∑ v : V, K u v * c u v) ^ 2 := by
-      unfold t3
-      have hne : n ^ 2 ≠ 0 := ne_of_gt hn2_pos
-      field_simp [hne]
-    have h2 : n ^ 2 * ρ = ∑ u : V, ∑ v : V, K u v := by
-      unfold ρ
-      exact mul_div_cancel₀ _ (ne_of_gt hn2_pos)
-    rw [h1, h2]
-    calc
-      (∑ u : V, ∑ v : V, K u v * c u v) ^ 2
-          ≤ (∑ u : V, ∑ v : V, K u v) * (∑ u : V, ∑ v : V, K u v * (c u v) ^ 2) := hcs_weighted
-      _ = (∑ u : V, ∑ v : V, K u v) * ((∑ u : V, ∑ v : V, (c u v) ^ 2) - n ^ 2 * sl2) := by
-            rw [hsplit_c]
-      _ ≤ (∑ u : V, ∑ v : V, K u v) * (n ^ 2 * ρ ^ 2 - n ^ 2 * sl2) := by
-            apply mul_le_mul_of_nonneg_left (by linarith)
-            exact Finset.sum_nonneg fun u _ => Finset.sum_nonneg fun v _ => hK0 u v
-  have hn4_pos : 0 < n ^ 4 := by positivity
-  have hmul_eq : (n ^ 2 * ρ) * (n ^ 2 * ρ ^ 2 - n ^ 2 * sl2) = n ^ 4 * (ρ * (ρ ^ 2 - sl2)) := by
-    ring
-  rw [hmul_eq] at ht3_sq
-  exact le_of_mul_le_mul_left ht3_sq hn4_pos
-
-end MatrixIdentities
 
 end TruthMines.Core.ExtremalGraphTheory

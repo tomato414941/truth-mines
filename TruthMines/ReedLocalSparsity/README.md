@@ -5,24 +5,25 @@ every vertex neighborhood induces at most $(1 - \sigma)\binom{\Delta}{2} = \frac
 edges (`IsLocallySparse G σ`), or under the slightly looser convention of Hurley,
 de Joannis de Verclos, and Kang (2022), at most $\frac{1}{2}(1 - \sigma)\Delta^2$ edges
 (`IsLocallySparseSq G σ`). Bounding the chromatic number $\chi(G)$ as a function of $\sigma \in [0, 1]$
-interpolates smoothly between Brooks' $\Delta + 1$ bound ($\sigma = 0$) and Johansson–Molloy
-triangle-free coloring ($\sigma = 1$), and has been studied by Molloy and Reed (1997),
-Alon, Krivelevich, and Sudakov (1999), Bruhn and Joos (2015), Davies, Kang, Pirot, and Sereni
-(2020), Bonamy, Perrett, and Postle (2022), Hurley, de Joannis de Verclos, and Kang (2022), and
-Uyar (2026).
+interpolates between Brooks' $\Delta + 1$ bound ($\sigma = 0$) and Johansson–Molloy triangle-free
+coloring ($\sigma = 1$, where Molloy 2019 established $(1 + o(1))\Delta / \ln \Delta$), and has
+been studied by Molloy and Reed (1997), Alon, Krivelevich, and Sudakov (1999), Bruhn and Joos
+(2015), Davies, Kang, Pirot, and Sereni (2020), Bonamy, Perrett, and Postle (2022), Hurley,
+de Joannis de Verclos, and Kang (2022), and Uyar (2026).
 
 Using a priority-ordered coupon-collector nibble, Hurley, de Joannis de Verclos, and Kang (2022)
 established the optimal first-order slope $1 / 2$ as $\sigma \to 0^+$ via the saving curve
 
 $$s_{\mathrm{HJK}}(\sigma) = \frac{\sigma}{2} - \frac{\sigma^{3/2}}{6},$$
 
-giving $\chi(G) \le \lceil (1 - \frac{\sigma}{2} + \frac{1}{6}\sigma^{3/2} + \iota)\Delta(G) \rceil$
-with a fractional-power $O(\sigma^{3/2})$ second-order error term that persists in one-step
-weighted list-pairing refinements.
+giving $\chi(G) \le \lceil (1 - \frac{\sigma}{2} + \frac{1}{6}\sigma^{3/2} + \iota)\Delta(G) \rceil$.
+Uyar (December 2026) subsequently improved the saving curve across all $\sigma \in (0, 1)$ (achieving
+stronger constants at moderate and large $\sigma$), while retaining the fractional-power small-$\sigma$
+expansion $\frac{\sigma}{2} - \frac{1}{6}\sigma^{3/2} + O(\sigma^2)$ as $\sigma \to 0^+$.
 
-This module family establishes a self-contained, axiom-clean formalization in Lean 4 that
-**eliminates the $O(\sigma^{3/2})$ small-$\sigma$ error term** and replaces it with a **quadratic
-$O(\sigma^2)$ second-order bound** across both local-sparsity conventions:
+This module family provides a self-contained, axiom-clean formalization in Lean 4 that
+**improves the small-$\sigma$ second-order error from $O(\sigma^{3/2})$ to $O(\sigma^2)$** across
+both local-sparsity conventions:
 
 1. **General reusable probabilistic-combinatorics and extremal-graph-theory foundations** under
    `TruthMines/Core/`:
@@ -30,18 +31,15 @@ $O(\sigma^2)$ second-order bound** across both local-sparsity conventions:
      (`LovaszLocalLemma.lean`),
    - Talagrand's product-space convex-distance moment generating function and asymmetric
      upward-certificate concentration inequalities (`Talagrand.lean`), and
-   - the Ahlswede–Katona star–clique extremal degree-square envelope and Refined Loomis–Whitney
-     non-edge codegree kernel inequality (`AhlswedeKatona.lean`).
+   - the Ahlswede–Katona star–clique extremal degree-square envelope (`AhlswedeKatona.lean`).
 2. **A 3-branch priority-sampled semi-random nibble** (`Defs.lean`, `PrioritySampler.lean`,
    `IteratedNibble.lean`) whose closed-form saving curve `prioSaving σ` cancels the induced-cherry
-   $(1 - \sigma)^{3/2}$ loss against the Ahlswede–Katona complement branch $2\sigma - 1 + (1 - \sigma)^{3/2}$
-   for $\sigma \le 1 / 2$:
+   $(1 - \sigma)^{3/2}$ loss against the Ahlswede–Katona complement branch
+   $2\sigma - 1 + (1 - \sigma)^{3/2}$ for $\sigma \le 1 / 2$:
    - `prioSaving_ge_half_sub_431_1512_sq_on_half`: for all $\sigma \in [0, 1 / 2]$,
      $$\mathrm{prioSaving}(\sigma) \ge \frac{\sigma}{2} - \frac{431}{1512}\sigma^2 - \frac{1}{24}\sigma^3,$$
    - `prioSaving_ge_half_sub_quadratic`: for all $\sigma \in [0, 1]$,
      $$\mathrm{prioSaving}(\sigma) \ge \frac{\sigma}{2} - \frac{1}{3}\sigma^2,$$
-   - `hjkSaving_lt_prioSaving`: strict inequality $s_{\mathrm{HJK}}(\sigma) < \mathrm{prioSaving}(\sigma)$
-     across the entire open interval $0 < \sigma < 1$, and
    - **$\sigma$-uniform coloring bounds under both local-sparsity conventions**
      (`colorable_of_isLocallySparse`, `chromaticNumber_le_of_isLocallySparse`,
      `chromaticNumber_le_quadratic_of_isLocallySparse`, `colorable_of_isLocallySparseSq`,
@@ -68,20 +66,18 @@ $O(\sigma^2)$ second-order bound** across both local-sparsity conventions:
   `unifProb_abs_sub_expect_ge_le_of_upwardCertificates`).
 - `TruthMines/Core/ExtremalGraphTheory/AhlswedeKatona.lean`:
   the Ahlswede–Katona (1978) piecewise convex degree-square upper bound
-  `sum_degree_sq_le_ahlswedeKatona` ($\sum_{v \in V} d_G(v)^2 \le \max(E^{3/2}, 2 n E - n^3 + (n^2 - E)^{3/2})$
-  for $n = |V|$ and $E = 2|E(G)|$, proved by 1-edge degree-majorization switching and exact duality
-  induction) and the Refined Loomis–Whitney symmetric kernel inequality
-  `refined_loomis_whitney_kernel`.
+  `sum_degree_sq_le_ahlswedeKatona`
+  ($\sum_{v \in V} d_G(v)^2 \le \max(E^{3/2}, 2 n E - n^3 + (n^2 - E)^{3/2})$ for $n = |V|$ and
+  $E = 2|E(G)|$, proved by 1-edge degree-majorization switching and exact duality induction).
 
 ### Project Modules (`TruthMines/ReedLocalSparsity/`)
 
 - `Defs.lean`:
   both local-sparsity predicates `IsLocallySparse G σ` ($\le \frac{1}{2}(1 - \sigma)\Delta(\Delta - 1)$)
-  and `IsLocallySparseSq G σ` ($\le \frac{1}{2}(1 - \sigma)\Delta^2$), the HJK benchmark curve
+  and `IsLocallySparseSq G σ` ($\le \frac{1}{2}(1 - \sigma)\Delta^2$), the HJK reference curve
   `hjkSaving`, the Ahlswede–Katona density envelope `akDensityEnv`, the 3-branch priority saving
-  function `prioSaving` (`cherryCancelBranch`, `reedBarrierBranch`, `hjkPlusBranch`), strict
-  dominance `hjkSaving_lt_prioSaving` on $(0, 1)$, quadratic lower bounds
-  `prioSaving_ge_half_sub_quadratic` and `prioSaving_ge_half_sub_431_1512_sq_on_half`,
+  function `prioSaving` (`cherryCancelBranch`, `reedBarrierBranch`, `hjkPlusBranch`), quadratic
+  lower bounds `prioSaving_ge_half_sub_quadratic` and `prioSaving_ge_half_sub_431_1512_sq_on_half`,
   monotonicity `prioSaving_mono`, and global $1$-Lipschitz continuity `prioSaving_lipschitz` on
   $[0, 1]$.
 - `PrioritySampler.lean`:
@@ -100,10 +96,9 @@ $O(\sigma^2)$ second-order bound** across both local-sparsity conventions:
   `chromaticNumber_le_quadratic_of_isLocallySparse`, `colorable_of_isLocallySparseSq`,
   `chromaticNumber_le_of_isLocallySparseSq`).
 - `Questions.lean`:
-  registers the settled advances (`LocalSparsityQuadraticSecondOrder`,
-  `LocalSparsityStrictBeyondHJK`) and open frontier questions
-  (`LocalSparsityOneEighthQuadraticCoefficient`, `TriangleFreeMolloyAsymptoticBound`) with
-  `@[open_question]`.
+  registers the settled quadratic second-order advance (`LocalSparsityQuadraticSecondOrder`,
+  `localSparsityQuadraticSecondOrder_proved`) and the open positive-small-$\sigma$ second-order
+  coefficient question (`LocalSparsityOneEighthQuadraticCoefficient`) with `@[open_question]`.
 
 ## References
 
@@ -121,4 +116,5 @@ $O(\sigma^2)$ second-order bound** across both local-sparsity conventions:
   Ser. B **134** (2019), 264–284.
 - M. Talagrand, *Concentration of measure and isoperimetric inequalities in product spaces*,
   Publ. Math. Inst. Hautes Études Sci. **81** (1995), 73–205.
-- A. Uyar, *A universal Reed colouring coefficient of $41/250$*, December 2026.
+- A. Uyar, *A universal Reed colouring coefficient of $41/250$*, Zenodo `10.5281/zenodo.24852161`,
+  December 2026.
