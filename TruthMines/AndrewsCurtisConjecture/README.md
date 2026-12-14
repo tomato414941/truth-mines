@@ -1,6 +1,6 @@
 # Automorphism Invariance, Rank-2 vs. Stabilized Obstructions, Exact Cyclic-Peak Valleys, and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
 
-This package establishes sixteen machine-checked theorem families (built on a first-principles
+This package establishes seventeen machine-checked theorem families (built on a first-principles
 formalization of Nielsen's 1924 `Aut(F₂)` generation theorem) in two-generator and stabilized
 Andrews–Curtis theory (`FreeGroup (Fin r)` under elementary moves `AC1` inversion, `AC2` right
 multiplication, and single-generator `AC3` conjugation), advancing the infinite-family
@@ -330,6 +330,10 @@ Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, Ju
 16. **Augmentation Determinant Invariance, Crowell–Fox Remainder Identities, and Four-Parameter `T(a, b; c, d)` Non-Unimodular Obstruction (`FoxAugmentationAndCrowellFoxIdentity.lean`)**:
     - Proves the arbitrary-rank abelianized Fox Fundamental Identity (`ab_fox_fundamental_identity`) and the rank-2 Crowell–Fox remainder laws (`crowell_fox_genX_sub_one_mul_foxDetAb`, `crowell_fox_genY_sub_one_mul_foxDetAb`).
     - Proves that `|(augHom r (foxDetAb P))|` is invariant under **all** Andrews–Curtis moves (`AC1`, `AC2`, and `AC3`, i.e. full `ACEquiv`) and arbitrary `s`-fold stabilization (`natAbs_augHom_foxDetAb_acEquiv`, `natAbs_augHom_foxDetAb_stabilizeIter`), and evaluates `augHom 2 (foxDetAb (twistedBSTower a b c d)) = c * d - 4` (`∀ a b c d : ℤ`), proving `s`-stabilized `ACEquiv` non-trivializability across `T(a, b; c, d)` whenever `(c * d - 4).natAbs ≠ 1` (`not_acEquiv_stabilizeIter_twistedBSTower_of_det_ne_one`).
+
+17. **Two-Parameter Hybrid Tower `H(a + 1, n + 1)` Fox Law, Negative-Exponent Reflection Quadrants, and Four-Vertex `X2` Orbit (`FoxHybridTowerParametricBounds.lean`, `FoxNegativeReflectionQuadrants.lean`)**:
+    - **`FoxHybridTowerParametricBounds.lean`**: Introduces the non-negative disjoint-support augmentation `L¹` theorem (`support_and_l1Norm_sub_of_nonneg_disjoint`) and proves `l1Norm (foxDetAb (hybridTower (a + 1) (n + 1))) = 2 * a + 2 * n + 5` with Newton spans `(a + 2, n + 3)` (`∀ a n : ℕ`), contrasting unconditional rank-2 full-`Aut(F₂)` invariance against arbitrary-`s` stabilized `TwoSidedNielsenEquiv` separation whenever `a ≠ n + 1` (`rankTwo_autF2_vs_stabilized_nielsen_separation_hybridTower_pos`), unbounded `peak × AC3` work (`≥ a + 2`) on the rank-2 `ACTrivial` slice `H(a + 1, 1)`, and `s`-stabilized Nielsen separation between the rank-2 `ACEquiv` pair `AK(n + 1) ~_{AC} H(1, n + 1)`.
+    - **`FoxNegativeReflectionQuadrants.lean`**: Proves `l1Norm (foxDetAb (akbulutKirby (-(n + 2)))) = 2 * n + 5` with chiral spans `(n + 3, n + 2)` (`akbulutKirby_reflection_fox_asymmetry`, separating `AK(-(n + 2)) ~_{AC} AK(n + 1)` under `s`-stabilized `TwoSidedNielsenEquiv` for all `n, s : ℕ`) and establishes the uniform `-4` reflection `L¹` drop `2a + 2b + 9 → 2a + 2b + 5` with exact chiral span preservation `(a + 5, b + 2)` across `T(-(a + 4), b; 3, 1) ~_{AC} T(a + 1, b; 3, 1)` (`∀ a b : ℕ`), plus all 6 pairwise monomial-orbit separations `(6, 10, 12, 4, 8, 6)` across the 4-vertex `X2` reflection orbit `{T(1, 2; 3, 1), T(-4, 2; 3, 1), T(1, -3; 3, 1), T(-4, -3; 3, 1)}` (`four_vertex_reflection_orbit_length14CensusX2`).
 
 ## Comparison with Prior Art
 
