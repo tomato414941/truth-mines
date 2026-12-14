@@ -54,7 +54,8 @@ theorem over_other_bases (hK : ProductField K) (ha : ∀ i, 1 < a i)
     (hi : Pairwise fun i j => Independent (a i) (a j)) (hx : ∀ i, Irrational (x i))
     (hn : ∀ i, ¬ Liouville (x i)) (hw : ∀ i, ∃ k, LinearBound (a i) (x i) k) :
     AlgebraicIndependent (generated K (otherBases a)) (fun i => (x i : ℂ)) := by
-  obtain ⟨σ,_⟩ := sampling_of_frequently (p := fun _ => True) (Eventually.of_forall fun _ => trivial).frequently
+  obtain ⟨σ,_⟩ := sampling_of_frequently (p := fun _ => True)
+    (Eventually.of_forall fun _ => trivial).frequently
   apply family hK ha hi hx hn hw
   rintro i y ⟨b,hb,h,k,hk⟩
   exact ⟨b,hb,h i,sampled hk⟩

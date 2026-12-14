@@ -6,8 +6,8 @@ public import TruthMines.DigitIndependence.Slices
 # Separation of two directions
 
 For a finite family of limits along one line, independence over finite
-sums on that line persists over all limits in the half-plane above the
-slope threshold. Extract one common transverse slice and divide by a shift.
+sums on that line persists over limits below a translated line of
+larger slope. Extract one common transverse slice and divide by a shift.
 -/
 
 @[expose] public section

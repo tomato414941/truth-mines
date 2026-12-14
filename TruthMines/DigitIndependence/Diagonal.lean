@@ -59,12 +59,4 @@ theorem complete {u : ℕ → Limit}
   filter_upwards [hj i] with k hk
   simpa only [sub_sub_sub_cancel_left] using hu.sub (hk.mono hlt.le)
 
-theorem coherent_limit {f : ℕ → ℕ → ℚ} (hm : ∀ j, Moderate (f j))
-    (h : coherent realPlace f) : ∃ x, Converges (fun j => value (f j)) x := by
-  refine complete fun r => ?_
-  filter_upwards [h r] with j hj
-  filter_upwards [hj] with k hk
-  rw [← value_sub (hm j) (hm k),value_small (moderate_sub (hm j) (hm k))]
-  exact hk
-
 end TruthMines.DigitIndependence

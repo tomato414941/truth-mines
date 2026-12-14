@@ -28,13 +28,6 @@ theorem Converges.add (h : Converges u x) (h' : Converges t y) :
   rw [add_sub_add_comm]
   exact hj.add hj'
 
-theorem Converges.sub (h : Converges u x) (h' : Converges t y) :
-    Converges (fun j => u j - t j) (x-y) := by
-  intro r
-  filter_upwards [h r,h' r] with j hj hj'
-  rw [sub_sub_sub_comm]
-  exact hj.sub hj'
-
 theorem Converges.mul (h : Converges u x) (h' : Converges t y) :
     Converges (fun j => u j * t j) (x*y) := by
   obtain ⟨a,ha⟩ := bounded x
@@ -74,24 +67,5 @@ theorem Converges.cauchy (h : Converges u x) :
   filter_upwards [h r] with j hj
   filter_upwards [h r] with k hk
   simpa only [sub_sub_sub_cancel_right] using hj.sub hk
-
-theorem converges_coherent {f : ℕ → ℕ → ℚ} (hm : ∀ j, Moderate (f j))
-    (h : Converges (fun j => value (f j)) x) : coherent realPlace f := by
-  intro r
-  filter_upwards [h.cauchy r] with j hj
-  filter_upwards [hj] with k hk
-  rw [← value_small (moderate_sub (hm j) (hm k)),value_sub (hm j) (hm k)]
-  exact hk
-
-theorem converges_real {f : ℕ → ℕ → ℚ} {z : ℝ} (hm : ∀ j, Moderate (f j))
-    (h : approximates (algebraMap ℚ ℝ) z f) : Converges (fun j => value (f j)) (real z) := by
-  intro r
-  filter_upwards [h (r-1)] with j hj
-  rw [value_def (hm j),real,RingHom.comp_apply,← map_sub]
-  exact ⟨_,r-1,rfl,by linarith,by simp only [eq_ratCast] at hj; exact hj⟩
-
-theorem converges_zero {f : ℕ → ℕ → ℚ} (hm : ∀ j, Moderate (f j)) :
-    Converges (fun j => value (f j)) 0 ↔ negligible realPlace f := by
-  simp only [Converges,sub_zero,value_small (hm _),negligible]
 
 end TruthMines.DigitIndependence
