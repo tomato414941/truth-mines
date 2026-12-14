@@ -1,0 +1,55 @@
+schema_version = 1
+family = "andrews-curtis-conjecture"
+description = "Atomic AC1/AC2/AC3 replay certificates and Table-2/Table-3 benchmark audit for 22 Miller-Schupp equivalence-class collapses (261 -> 239 open classes) and full Nielsen Aut(F_2) generator invariance on both open length-14 classes 14_1 and 14_2."
+
+[[claims]]
+id = "miller-schupp-22-class-collapses-and-length-14-aut-f2"
+summary = "Audits all 550 unsolved Miller-Schupp presentations across 261 Table-3 classes in Fagan et al. (arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 22 independent cross-class merges (261 -> 239 classes), 2 direct Table-3 Solitar-tower merges (22_3 -> 22_2, 24_3 -> 24_2), and {autTransvectionX, autSwap} generator ledgers on open length-14 classes 14_1 and 14_2."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.AndrewsCurtisConjecture.BaumslagSolitarTransvections",
+  "TruthMines.AndrewsCurtisConjecture.SolitarBurnsMacedonskaTower",
+  "TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses",
+]
+
+[[claims.inputs]]
+path = "collapses.json"
+sha256 = "6a77c0bff74e0cf48feb15398e0ac997e22957097bec6761be5e191797cece32"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "437b041eaf097dab1bc226ee61810a87d00d31b1133e7acca07d6a64799a95e8"
+
+[[claims.checks]]
+name = "verify-collapses-and-length14-ledgers"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 60
+expect_stdout_contains = [
+  "Verified 550 unsolved benchmark presentations across 261 Table-3 classes",
+  "22 independent cross-class AC collapses (31910 atomic AC1/AC2/AC3 moves) reducing 261 -> 239 open classes",
+]
+
+[[claims.checks]]
+name = "tamper-move-opcode"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "move"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: collapses_22[0]"]
+
+[[claims.checks]]
+name = "tamper-aut-endpoint"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "endpoint"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: length14_aut_f2_generators[3]"]
+
+[[claims.checks]]
+name = "tamper-duplicate-merge"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "duplicate-merge"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["redundant merge between already-connected classes"]
