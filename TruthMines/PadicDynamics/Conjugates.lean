@@ -23,24 +23,32 @@ open scoped Classical
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}
   {r t : ℤ → K} {d : ℕ → ℤ} {y : ℕ → K}
 
+theorem Orbit.height_growth (H : Orbit v r t d y) :
+    ∃ C : ℝ, 0 < C ∧ ∀ i m, height (y (i+m)) ≤ height (y i) + C*m := by
+  obtain ⟨B,hB,hb⟩ := BetaExpansions.letter_bound H.finite
+    (fun j => height (t j) + height (r j))
+  have hl : 0 < log 2 := log_pos (by norm_num)
+  refine ⟨log 2 + B, by positivity, fun i m => ?_⟩
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have he : y (i+m+1) = (y (i+m) - t (d (i+m))) / r (d (i+m)) := by
+      rw [eq_div_iff (H.nonzero _),mul_comm]
+      exact eq_sub_iff_add_eq'.mpr (H.step _).symm
+    rw [← Nat.add_assoc,he,Nat.cast_succ]
+    apply (height_div_le ..).trans
+    linarith only [ih,hb (i+m),height_sub_le (y (i+m)) (t (d (i+m)))]
+
 theorem Orbit.moderate [Sampling] (H : Orbit v r t d y) {i : ℕ → ℕ} {L : ℕ}
     (hi : ∀ᶠ n in along, i n ≤ L*n) : Moderate (y ∘ i) := by
-  obtain ⟨C,hC,-,hb⟩ := H.budget
-  refine ⟨2*C*L + 1,by positivity,?_⟩
-  filter_upwards [hi,scale_tendsto.eventually (eventually_ge_atTop (log 2 + height (y 0)))]
+  obtain ⟨C,hC,hb⟩ := H.height_growth
+  refine ⟨C*L + 1,by positivity,?_⟩
+  filter_upwards [hi,scale_tendsto.eventually (eventually_ge_atTop (height (y 0)))]
     with n hn hn'
-  have he : y (i n) = (y 0 - part r t d 0 (i n)) / ratio r d 0 (i n) := by
-    have hz : ratio r d 0 (i n) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr fun _ _ => H.nonzero _
-    rw [eq_div_iff hz,mul_comm]
-    simpa only [zero_add] using (eq_sub_iff_add_eq.mpr
-      (by rw [add_comm]; exact (H.read 0 (i n)).symm) :
-        ratio r d 0 (i n) * y (0+i n) = y 0 - part r t d 0 (i n))
-  rw [Function.comp_apply,he]
-  apply (height_div_le ..).trans
   have hh : C * i n ≤ C * (L * (n : ℝ)) :=
-    mul_le_mul_of_nonneg_left (by exact_mod_cast hn) hC
-  linarith only [hn',hh,(hb 0 (i n)).1,(hb 0 (i n)).2,height_sub_le (y 0) (part r t d 0 (i n))]
+    mul_le_mul_of_nonneg_left (by exact_mod_cast hn) hC.le
+  rw [Function.comp_apply,← Nat.zero_add (i n)]
+  exact (hb 0 (i n)).trans (by linarith only [hn',hh])
 
 def Escaping (w : Place K) (y : ℕ → K) : Prop :=
   ∃ a : ℝ, 0 < a ∧ ∀ᶠ n : ℕ in atTop, exp (a * n) ≤ w.abv (y n)
