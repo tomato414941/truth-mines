@@ -5,7 +5,7 @@ MultiBody53EnergyCert -> standardMaynardConstant 52 > 39968 / 10000 (M_53 > 3.99
 Zero floating-point arithmetic is used anywhere in the proof: every interval endpoint,
 transcendental series (pi, log, exp, sin, cos), Filon moment, complex Euclidean disk power,
 and self-certified 16-point Gauss-Legendre Cauchy-disk remainder is computed in exact Python
-big-integer fixed-point arithmetic (SCALE = 2^64) with explicit outward floor/ceil rounding.
+big-integer fixed-point arithmetic (SCALE = 2^80) with explicit outward floor/ceil rounding.
 Compatible with `python3 -E -B -O` (no `assert`, no third-party packages).
 """
 
@@ -210,7 +210,7 @@ def iv_log_1p_fp(ax_fp: int) -> tuple[int, int]:
         return (0, 0)
     z = SCALE + ax_fp
     k = 0
-    thresh = int(1.41421356237 * SCALE)
+    thresh = (141421356237 * SCALE) // 100000000000
     tmp = z
     while tmp > thresh:
         tmp >>= 1
@@ -316,7 +316,7 @@ def cdisk_pow(base: tuple[int, int, int], exp: int) -> tuple[int, int, int]:
     return res
 
 
-P_T = 15
+P_T = 16
 
 
 def tjet_zero():
@@ -397,33 +397,29 @@ def tjet_integrate_from_left(f, ht_fp: int, val_left):
 
 
 def filon_moments_fp(theta_fp: int):
-    thresh = (450 * SCALE) // 100
+    thresh = (350 * SCALE) // 100
     if abs(theta_fp) <= thresh:
-        G_SH = 24
-        cur = SCALE << G_SH
-        th_p = [cur] * 45
-        for n in range(1, 45):
-            cur = (cur * theta_fp) // (n * SCALE)
-            th_p[n] = cur
-        rem_b = (2 * abs(th_p[44]) >> G_SH) + 16
+        th_iv = (theta_fp, theta_fp)
+        th_pf = [(SCALE, SCALE)] * 39
+        for n in range(1, 39):
+            th_pf[n] = iv_div(iv_mul(th_pf[n - 1], th_iv), iv_int(n))
+        rem_b = 2 * iv_abs_hi(th_pf[38])
         M = []
         for p in range(P_T):
-            re_m = 0
-            im_m = 0
-            for n in range(p & 1, 44, 2):
-                term = (2 * th_p[n]) // (p + n + 1)
+            re = (0, 0)
+            im = (0, 0)
+            for n in range(p & 1, 38, 2):
+                term = iv_mul(th_pf[n], iv_rat(2, p + n + 1))
                 mod = n & 3
                 if mod == 0:
-                    re_m += term
+                    re = iv_add(re, term)
                 elif mod == 1:
-                    im_m -= term
+                    im = iv_sub(im, term)
                 elif mod == 2:
-                    re_m -= term
+                    re = iv_sub(re, term)
                 else:
-                    im_m += term
-            re_s = re_m >> G_SH
-            im_s = im_m >> G_SH
-            M.append(((re_s - rem_b, re_s + rem_b), (im_s - rem_b, im_s + rem_b)))
+                    im = iv_add(im, term)
+            M.append((iv_add(re, iv_ball(rem_b)), iv_add(im, iv_ball(rem_b))))
         return M
     s_th, c_th = iv_sincos_fp(theta_fp)
     inv_th = iv_div((SCALE, SCALE), (theta_fp, theta_fp))
@@ -483,6 +479,9 @@ def enclose_bromwich_fp(
     A_iv = iv_int(A_int)
     T_max_int = 22
     T_max_fp = T_max_int << SHIFT
+    for mv in mu_map.values():
+        if mv < 0 or mv > k:
+            fail("mu_map entry outside [0, k]")
     Y_max_int = 445 if k >= 20 else 160
 
     max_d = max(t[0] for t in cterms)
@@ -766,8 +765,8 @@ def enclose_bromwich_fp(
             Ka_by_d[a][d] += -((-ca) // (d + 1))
             dKa_by_d[a][d] += ca
     M_deg = 2 * max_d + 2
-    if M_deg > 10:
-        fail("M_deg > 10")
+    if M_deg > 10 or T_max_int < M_deg:
+        fail("M_deg > 10 or T_max < M_deg")
     e_minus_M_hi = iv_exp_fp(-(M_deg << SHIFT))[1]
     max_LM_ehalf = ((2 * M_deg) ** M_deg) * e_minus_M_hi
     smin_m_half = sigma_min_fp - (SCALE >> 1)
@@ -854,8 +853,8 @@ def enclose_bromwich_fp(
 
     block_l1 = [sum(iv_abs_hi(c) for _, c in poly) for poly in block_u_poly]
 
-    PRUNE_PHI = 1 << (SHIFT - 34)
-    PRUNE_WMC = 1 << (SHIFT - 28)
+    PRUNE_PHI = 1 << (SHIFT - 52)
+    PRUNE_WMC = 1 << (SHIFT - 46)
     sparse_funcs = []
     for fid in range(n_funcs):
         thresh = PRUNE_PHI if fid < n_phi else PRUNE_WMC
@@ -979,6 +978,8 @@ def enclose_bromwich_fp(
         panel_J0 = (0, 0)
 
         for g in range(N_GAUSS):
+            if ((hy_fp * XG_FP[g]) & MASK_ROUND) != 0:
+                fail("non-exact dyadic yg_fp")
             yg_fp = y0_fp + ((hy_fp * XG_FP[g]) >> SHIFT)
             max_fr_rad = 0
             max_fi_rad = 0
@@ -1043,6 +1044,8 @@ def enclose_bromwich_fp(
                 cabs_sum = abs(cre) + abs(cim)
                 fm_rm, fm_im, fm_mrad, fm_mabs = fm_entry
                 panel_rad = mul_up(cabs_sum, fm_mrad) + mul_up(crad, fm_mabs) + 2
+                if panel_rad > ht_fp:
+                    fail("panel_rad > ht_fp")
                 if panel_rad > max_fr_rad:
                     max_fr_rad = panel_rad
                 if panel_rad > max_fi_rad:
@@ -1339,6 +1342,7 @@ def main() -> None:
     if lhs <= rhs:
         fail(f"target {t_num}/{t_den} not met: certified ratio(4.75) in [{ratio_lo:.7f}, {ratio_hi:.7f}]")
 
+    print(f"PY_SCALED_13_106_ENCLOSURE_4.75: I=[{I_iv[0]/SCALE:.8e}, {I_iv[1]/SCALE:.8e}] J0=[{J_iv[0]/SCALE:.8e}, {J_iv[1]/SCALE:.8e}]")
     print(
         f"PY MULTIBODY CERTIFIED: M_{k} > {t_num}/{t_den} | "
         f"ratio_4.75=[{ratio_lo:.7f}, {ratio_hi:.7f}] terms={len(cterms)}"

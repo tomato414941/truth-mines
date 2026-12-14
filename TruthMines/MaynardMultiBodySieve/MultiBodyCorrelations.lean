@@ -1,12 +1,16 @@
-import TruthMines.MaynardMultiBodySieve.SubsimplexDefect
+import TruthMines.TwinPrimeActiveTubeBounds.ActiveTubeReduction
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Non-Separable Multi-Body Rational Correlation Family for the Maynard–Tao Functional
 
-This module develops the primal variational lower-bound machinery complementary to
-`TruthMines.MaynardMultiBodySieve.SubsimplexDefect` for our campaign on Polymath8b's
-`M_{53} ≷ 4` threshold problem (`arXiv:1407.4897`, Footnote 2 and Table 2) and multi-body
-Maynard–Tao sieve asymptotics:
+This module develops the primal variational lower-bound machinery for the 53-tuple
+Maynard–Tao sieve constant `M_{53}` (`standardMaynardConstant 52`), advancing beyond
+Polymath8b Table 3 (`arXiv:1407.4897`, `M_{53} ≥ 3.98621`) and Lewulis Table 1
+(`arXiv:2610.41113`, `M_{53} ≥ 3.99017`):
 
 1. **Exact Coordinate-Symmetric Rayleigh Reduction (`standardMaynardConstant_ge_of_coordSymmetric`)**:
    Using `insertNth_comp_swapInsertPerm`, any coordinate-symmetric test function `F` on `R_{k+1}`
@@ -16,13 +20,16 @@ Maynard–Tao sieve asymptotics:
 2. **Non-Separable Multi-Body Rational Correlation Family (`multiBodyTrial`)**:
    Formalizes linear combinations of collar-weighted rational products multiplied by arbitrary
    products of Newton power sums `channelPowerSum A m t = ∑_j (1 + A t_j)^{-m}` of the rational
-   channels `u_j = (1 + A t_j)^{-1}` (spanning all symmetric 1-body, 2-body, 3-body, and higher
-   multi-body correlations beyond single-channel polynomial-collar rational families), proving
-   coordinate symmetry and square-integrability on `R_{k+1}`.
-3. **Exact One-Dimensional Fiber Decomposition and Algebraic Recurrence (`rationalCollarKernel`)**:
+   channels `u_j = (1 + A t_j)^{-1}` (spanning symmetric 1-body through 4-body correlations),
+   proving coordinate symmetry, continuity, and admissibility on `R_{k+1}`
+   (`standardMaynardConstant_ge_multiBodyTrial`).
+3. **Exact Marginal Fiber Splitting and Algebraic 1D Collar-Channel Recurrence (`rationalCollarKernel`)**:
    Proves the exact fiber splitting of `rationalChannelProd` and `channelPowerSum` under
-   `Fin.insertNth` and establishes the integration-by-parts-free algebraic recurrence and closed
-   forms for `∫_0^L (L - u)^d (1 + A u)^{-q} du` for all `(d, q) ∈ ℕ × ℕ`.
+   `Fin.insertNth` and establishes the integration-by-parts-free recurrence and closed forms
+   for `K_{d, q}(A, L) = ∫_0^L (L - u)^d (1 + A u)^{-q} du` (`rationalCollarKernel_zero_right`,
+   `rationalCollarKernel_zero_one`, `rationalCollarKernel_zero_add_two`,
+   `rationalCollarKernel_succ_succ`) evaluated directly by the Laplace–Bromwich verifiers in
+   `certificates/maynard-multibody-sieve/`.
 -/
 
 set_option autoImplicit false
@@ -73,46 +80,52 @@ theorem totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric {k : ℕ}
   push_cast
   rfl
 
-/-- One-dimensional base case `M_1 ≤ 1`: for `k = 0`, every admissible test function on `R_1 = [0, 1]`
-satisfies `totalStandardMarginalEnergy F ≤ standardSimplexEnergy 1 F`. -/
-lemma totalStandardMarginalEnergy_zero_le {F : (Fin 1 → ℝ) → ℝ}
-    (hF2 : IntegrableOn (fun t => (F t) ^ 2) (dilatedSimplex 1 1) volume)
-    (hF1 : IntegrableOn F (dilatedSimplex 1 1) volume) :
-    totalStandardMarginalEnergy F ≤ standardSimplexEnergy 1 F := by
-  unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy truncatedMarginalEnergy
-    standardSimplexEnergy simplexEnergy
-  rw [Fin.sum_univ_one]
+/-- Unweighted Cauchy–Schwarz bound `J_i(F) ≤ I_{k+1}(F)` for each coordinate `i : Fin (k + 1)`. -/
+private lemma truncatedMarginalEnergy_zero_le_simplexEnergy {k : ℕ} (i : Fin (k + 1))
+    {F : (Fin (k + 1) → ℝ) → ℝ}
+    (hF2 : IntegrableOn (fun t => (F t) ^ 2) (dilatedSimplex (k + 1) 1) volume)
+    (hF1 : IntegrableOn F (dilatedSimplex (k + 1) 1) volume) :
+    truncatedMarginalEnergy 0 i F ≤ standardSimplexEnergy (k + 1) F := by
+  unfold truncatedMarginalEnergy standardSimplexEnergy simplexEnergy
   simp only [sub_zero, add_zero]
-  have htube_eq : activeTubeSet 1 1 (0 : Fin 1) = dilatedSimplex 1 1 := by
+  have htube_eq : activeTubeSet 1 1 i = dilatedSimplex (k + 1) 1 := by
     ext t
-    simp [activeTubeSet, deletedSum]
-  have hF_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) (0 : Fin 1) (G := F)
+    simp only [activeTubeSet, dilatedSimplex, Set.mem_ofPred_eq, and_iff_left_iff_imp]
+    rintro ⟨ht0, htsum⟩
+    have hti : 0 ≤ t i := ht0 i
+    have hsplit := sum_eq_add_deletedSum i t
+    linarith
+  have hF_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i (G := F)
     (by rwa [htube_eq])
-  have hF2_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) (0 : Fin 1)
+  have hF2_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i
     (G := fun t => (F t) ^ 2) (by rwa [htube_eq])
-  rw [setIntegral_dilatedSimplex_eq_iterated 1 (0 : Fin 1) (fun t => (F t) ^ 2) hF2]
+  rw [setIntegral_dilatedSimplex_eq_iterated 1 i (fun t => (F t) ^ 2) hF2]
   have hae1 := hF_fub.1
   have hae2 := hF2_fub.1
-  rw [ae_restrict_iff' (measurableSet_dilatedSimplex 0 1)] at hae1 hae2
-  have hae_le : ∀ᵐ s ∂(volume.restrict (dilatedSimplex 0 1)),
-      (marginalFiberIntegral 1 (0 : Fin 1) F s) ^ 2 ≤
-        ∫ u in (0 : ℝ)..(1 - ∑ j : Fin 0, s j), (F ((0 : Fin 1).insertNth u s)) ^ 2 := by
-    rw [ae_restrict_iff' (measurableSet_dilatedSimplex 0 1)]
+  rw [ae_restrict_iff' (measurableSet_dilatedSimplex k 1)] at hae1 hae2
+  have hae_le : ∀ᵐ s ∂(volume.restrict (dilatedSimplex k 1)),
+      (marginalFiberIntegral 1 i F s) ^ 2 ≤
+        ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j), (F (i.insertNth u s)) ^ 2 := by
+    rw [ae_restrict_iff' (measurableSet_dilatedSimplex k 1)]
     filter_upwards [hae1, hae2] with s hFi hF2i hs
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, sub_zero] at hFi hF2i ⊢
-    unfold marginalFiberIntegral
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, sub_zero]
-    have h1_int : IntervalIntegrable (fun _ : ℝ => (1 : ℝ)) volume 0 1 :=
-      continuous_const.intervalIntegrable 0 1
-    have hdiv_eq : (fun u : ℝ => (F ((0 : Fin 1).insertNth u s)) ^ 2 / (1 : ℝ)) =
-        fun u => (F ((0 : Fin 1).insertNth u s)) ^ 2 := by
+    have hb0 : 0 ≤ 1 - ∑ j : Fin k, s j := by linarith [hs.2]
+    have hsum_nn : 0 ≤ ∑ j : Fin k, s j := Finset.sum_nonneg (fun j _ => hs.1 j)
+    have hb1 : 1 - ∑ j : Fin k, s j ≤ 1 := by linarith
+    have h1_int : IntervalIntegrable (fun _ : ℝ => (1 : ℝ)) volume 0 (1 - ∑ j : Fin k, s j) :=
+      continuous_const.intervalIntegrable 0 _
+    have hdiv_eq : (fun u : ℝ => (F (i.insertNth u s)) ^ 2 / (1 : ℝ)) =
+        fun u => (F (i.insertNth u s)) ^ 2 := by
       ext u; exact div_one _
-    have hcs := sq_intervalIntegral_le_mul_intervalIntegral_div zero_le_one (hFi hs) h1_int
+    have hcs := sq_intervalIntegral_le_mul_intervalIntegral_div hb0 (hFi hs) h1_int
       (by rw [hdiv_eq]; exact hF2i hs) (fun _ _ => zero_lt_one)
     rw [hdiv_eq] at hcs
-    simpa using hcs
-  have hsq_int : IntegrableOn (fun s => (marginalFiberIntegral 1 (0 : Fin 1) F s) ^ 2)
-      (dilatedSimplex 0 1) volume := by
+    simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one] at hcs
+    have hint_nn : 0 ≤ ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j), (F (i.insertNth u s)) ^ 2 :=
+      intervalIntegral.integral_nonneg hb0 (fun _ _ => sq_nonneg _)
+    unfold marginalFiberIntegral
+    nlinarith
+  have hsq_int : IntegrableOn (fun s => (marginalFiberIntegral 1 i F s) ^ 2)
+      (dilatedSimplex k 1) volume := by
     refine Integrable.mono' hF2_fub.2
       ((continuous_pow 2).comp_aestronglyMeasurable hF_fub.2.aestronglyMeasurable) ?_
     filter_upwards [hae_le] with s hs_le
@@ -120,26 +133,24 @@ lemma totalStandardMarginalEnergy_zero_le {F : (Fin 1 → ℝ) → ℝ}
     exact hs_le
   exact integral_mono_ae hsq_int hF2_fub.2 hae_le
 
-/-- The set of Maynard–Tao Rayleigh quotients on `R_{k+1}` is bounded above for every `k : ℕ`. -/
+/-- The set of Maynard–Tao Rayleigh quotients on `R_{k+1}` is bounded above (by `k + 1`) for every `k : ℕ`. -/
 lemma bddAbove_standardMaynardSet (k : ℕ) :
     BddAbove {r : ℝ | ∃ F : (Fin (k + 1) → ℝ) → ℝ,
       IsAdmissibleSimplexTest (k + 1) 1 F ∧
         r = totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F} := by
-  cases k with
-  | zero =>
-      refine ⟨1, ?_⟩
-      rintro r ⟨F, ⟨hF2, hF1, hFpos⟩, rfl⟩
-      have hFpos' : 0 < standardSimplexEnergy 1 F := hFpos
-      rw [div_le_one hFpos']
-      exact totalStandardMarginalEnergy_zero_le hF2 hF1
-  | succ N =>
-      refine ⟨(((N + 1 : ℕ) : ℝ) + 1) / ((N + 1 : ℕ) : ℝ) * Real.log (((N + 1 : ℕ) : ℝ) + 1), ?_⟩
-      rintro r ⟨F, ⟨hF2, hF1, hFpos⟩, rfl⟩
-      have hFpos' : 0 < standardSimplexEnergy (N + 2) F := hFpos
-      rw [div_le_iff₀ hFpos']
-      have hdef := subsimplexDefect_self_nonneg (N := N + 1) (by omega) hF2 hF1
-      rw [subsimplexDefect_self_eq (N := N + 1) (by omega) F] at hdef
-      linarith
+  refine ⟨(k : ℝ) + 1, ?_⟩
+  rintro r ⟨F, ⟨hF2, hF1, hFpos⟩, rfl⟩
+  have hFpos' : 0 < standardSimplexEnergy (k + 1) F := hFpos
+  rw [div_le_iff₀ hFpos']
+  unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy
+  calc
+    ∑ i : Fin (k + 1), truncatedMarginalEnergy 0 i F
+        ≤ ∑ _i : Fin (k + 1), standardSimplexEnergy (k + 1) F :=
+      Finset.sum_le_sum (fun i _ => truncatedMarginalEnergy_zero_le_simplexEnergy i hF2 hF1)
+    _ = ((k : ℝ) + 1) * standardSimplexEnergy (k + 1) F := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      push_cast
+      rfl
 
 /-- **Coordinate-Symmetric Standard-Simplex Rayleigh Lower Bound**:
 Every coordinate-symmetric admissible test function `F` on `R_{k+1}` satisfies
