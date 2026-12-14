@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.ExponentialDigits.Monomials
-public import TruthMines.MahlerPeriods.FiniteCoefficients
+public import TruthMines.ExponentialDigits.Disjoint
 public import TruthMines.MahlerPeriods.ComplexityGrowth
 public import TruthMines.MahlerPeriods.PrefixErrors
 
@@ -20,19 +19,18 @@ noncomputable section
 namespace TruthMines.ExponentialDigits
 
 open Core.NumberTheory.Transcendence MahlerPeriods MahlerPeriods.Digits
-  Filter ExponentialSubspace
+  Filter
 
-theorem product_bound [Sampling] : ProductBound exponentialField :=
-  productBound_of_integer integerProduct (fun z => z.property)
-
+/-- The two algebraic closures meet only in algebraic numbers. -/
 theorem algebraic_of_approximation [Sampling] {z : ℂ} (ha : IsAlgebraic exponentialExtension z)
     (h : z ∈ finiteApproximationField) : z ∈ qbar := by
-  suffices IsAlgebraic qbar z from mem_algebraicClosure_iff.mpr (this.restrictScalars ℚ)
-  by_contra ht
-  have hi : AlgebraicIndependent qbar (fun _ : Unit => z) :=
-    algebraicIndependent_unique_type_iff.mpr ht
-  exact (finite_algebraicIndependent product_bound (fun _ => h) hi).transcendental ()
-    (algebraic_of_extension ha)
+  have hd := closures_disjoint (M := finiteApproximationField)
+    (fun _ _ _ h => ⟨inferInstance, h⟩)
+  have hz : z ∈ finiteApproximationField.acl ⊓ exponentialExtension.acl :=
+    ⟨(IntermediateField.le_acl _) h, IntermediateField.mem_acl.mpr ha⟩
+  rw [hd.inf_eq_bot] at hz
+  obtain ⟨z, rfl⟩ := IntermediateField.mem_bot.mp hz
+  exact z.property
 
 private theorem algebraic_of_digits [Sampling] {z : ℂ} (ha : IsAlgebraic exponentialExtension z)
     (h : Representable z ⊥) : z ∈ qbar :=
@@ -74,9 +72,7 @@ theorem e_complexity_growth (hb : 1 < b) :
     exact isAlgebraic_ratCast qbar q
   · rw [Complex.ofReal_exp, Complex.ofReal_one]
     have hm : Complex.exp 1 ∈ exponentialExtension := by
-      apply (show IntermediateField.adjoin ℚ (Set.range fun a : qbar => Complex.exp (a : ℂ)) ≤
-        exponentialExtension from le_sup_right)
-      exact IntermediateField.subset_adjoin _ _ ⟨1, rfl⟩
+      exact exp_mem 1
     exact isAlgebraic_algebraMap (⟨_, hm⟩ : exponentialExtension)
 
 end TruthMines.ExponentialDigits

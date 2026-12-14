@@ -457,3 +457,6 @@ extracts finite orbit and norm arguments from Shared/ConjugateSiegel.
 [LindemannWeierstrass](NumberTheory/Transcendence/Exponential/LindemannWeierstrass.lean)
 adapt the interpolation and symmetrization in Exponential/ME/Lindemann,
 using a factorial limit for exact linear relations.
+[Disjoint](NumberTheory/Transcendence/Fields/Disjoint.lean)
+extracts the passage from algebraic to linear disjointness and stability
+under relative algebraic closure from Fields/Disjoint.

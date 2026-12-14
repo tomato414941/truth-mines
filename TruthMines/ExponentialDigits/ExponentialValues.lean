@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.ExponentialSubspace.Main
+public import TruthMines.Core.NumberTheory.Transcendence.Fields.Disjoint
 public import TruthMines.Core.NumberTheory.Transcendence.Exponential.LindemannWeierstrass
 
 /-!
@@ -19,8 +20,8 @@ namespace TruthMines.ExponentialDigits
 open Finset Core.NumberTheory.Transcendence ExponentialSubspace
 
 /-- Adjoin all exponentials of algebraic numbers to the algebraic numbers. -/
-def exponentialExtension : IntermediateField ℚ ℂ :=
-  qbar ⊔ IntermediateField.adjoin ℚ (Set.range fun a : qbar => Complex.exp (a : ℂ))
+def exponentialExtension : IntermediateField qbar ℂ :=
+  IntermediateField.adjoin qbar (Set.range fun a : qbar => Complex.exp (a : ℂ))
 
 private lemma rational_moments (a : qbar) (k : ℕ) :
     ∃ r : ℚ, (r : ℂ) = ∑ z ∈ (Shared.finite_galois_range a).toFinset, (z : ℂ)^k := by
@@ -96,20 +97,10 @@ theorem exp_algebraic (a : qbar) : IsAlgebraic exponentialField (Complex.exp a) 
   rwa [mul_div_cancel_left₀ _ hp, mem_algebraicClosure_iff] at hd
 
 theorem extension_le :
-    exponentialExtension ≤ (algebraicClosure exponentialField ℂ).restrictScalars ℚ := by
+    exponentialExtension.restrictScalars ℚ ≤ exponentialField.acl := by
+  rw [exponentialExtension, IntermediateField.restrictScalars_adjoin_eq_sup]
   refine sup_le (fun z hz => base_mem ⟨z, hz⟩) (IntermediateField.adjoin_le_iff.mpr ?_)
   rintro _ ⟨a, rfl⟩
   exact mem_algebraicClosure_iff.mpr (exp_algebraic a)
-
-/-- Algebraicity over the field of all exponential values already
-implies algebraicity over the rational-moment field. -/
-theorem algebraic_of_extension {x : ℂ} (hx : IsAlgebraic exponentialExtension x) :
-    IsAlgebraic exponentialField x := by
-  have h : IsAlgebraic (algebraicClosure exponentialField ℂ) x :=
-    IsAlgebraic.tower_top_of_subalgebra_le
-      (A := exponentialExtension.toSubalgebra)
-      (B := ((algebraicClosure exponentialField ℂ).restrictScalars ℚ).toSubalgebra)
-      extension_le hx
-  exact h.restrictScalars exponentialField
 
 end TruthMines.ExponentialDigits
