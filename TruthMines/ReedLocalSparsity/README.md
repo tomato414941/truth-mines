@@ -16,8 +16,9 @@ obtained the saving curve
 
 $$s_{\mathrm{HJK}}(\sigma) = \frac{\sigma}{2} - \frac{\sigma^{3/2}}{6},$$
 
-which reaches $\zeta \to 1 / 8 = 0.125$ asymptotically from below and faces a structural $1 / 8$
-barrier at $\alpha \to 1$.
+yielding $\chi(G) \le \lceil 0.881(\Delta(G) + 1) + 0.119\,\omega(G) \rceil$ ($\zeta = 0.119 < 1 / 8$;
+$0.113$ via Kelly–Postle 2020) when combined with Delcourt–Postle critical sparsity and Reed's
+1998 high-clique theorem.
 
 This module family establishes a self-contained, axiom-clean formalization in Lean 4 of:
 
