@@ -3,10 +3,9 @@ import TruthMines.DiagonalRamsey.Projection
 /-!
 # Closing finitely many affine Ramsey bounds simultaneously
 
-With low red density we can take a blue step directly. With high red density
-we combine the density estimate with one of the proposed affine bounds. If
-every line admits this argument then, above a fixed threshold, we can reduce
-their common constant by a uniform positive amount.
+Interpolate a density estimate with a proposed global line. In the other
+colour, use either a single greedy step or a second interpolated estimate.
+This reduces the common additive constant by a uniform positive amount.
 -/
 
 noncomputable section
@@ -70,22 +69,43 @@ private theorem greedy {n : ℕ} {G : SimpleGraph (Fin n)} {S : Finset (Fin n)}
 
 /-- A positive share of the high-density estimate suffices. No restriction
 on the ratio of the clique orders is needed. -/
-theorem Density.improves (hd : Density Γ p u v) (hs : Supported Γ a b)
-    (hmem : (A,B) ∈ Γ) (hp : exp (-B) < 1 - p)
+theorem Density.mix (hd : Density Γ p u v) (hs : Supported Γ a b)
     (hθ : 0 < θ) (hθ' : θ ≤ 1) (ha : θ * u + (1 - θ) * a ≤ A)
-    (hb : θ * v + (1 - θ) * b ≤ B) : Improves Γ A B := by
+    (hb : θ * v + (1 - θ) * b ≤ B) : Density Γ p A B := by
+  intro L
+  filter_upwards [hd (L / θ)] with C hC
+  intro n G hf S k l hk hl he
+  exact mix_exp (t := 0) hθ.le hθ' ha hb (hC G hf S k l hk hl he)
+    (by simpa using hs C G hf S k l hk hl) (by simp [mul_div_cancel₀ _ hθ.ne'])
+
+/-- Away from the diagonal, a single blue choice may suffice when red
+density is low. -/
+theorem Density.improves (hd : Density Γ p A B) (hmem : (A,B) ∈ Γ)
+    (hp : exp (-B) < 1 - p) : Improves Γ A B := by
   have ht : ∀ᶠ δ in 𝓝[>] (0 : ℝ), exp (δ - B) < 1 - p :=
     ((continuous_id'.sub continuous_const).rexp.continuousWithinAt).eventually
       (gt_mem_nhds (by simpa using hp))
-  filter_upwards [ht, mem_nhdsWithin_of_mem_nhds (gt_mem_nhds hθ)] with δ hδ hδ'
-  change δ < θ at hδ'
-  filter_upwards [hd 1] with C hC
+  filter_upwards [ht] with δ hδ
+  filter_upwards [hd δ] with C hC
   intro n G hf S k l hk hl
   by_cases he : Dense G S p
   · rw [← add_sub_assoc]
-    exact mix_exp (t := 0) hθ.le hθ' ha hb (hC G hf S k l hk hl he)
-      (by simpa using hs C G hf S k l hk hl) (by simpa using hδ'.le)
+    exact hC G hf S k l hk hl he
   · exact greedy ((hf _ hmem).1) hδ.le hk hl he
+
+/-- Near the diagonal we can use full density estimates in both colours.
+They may have quite different proofs. -/
+theorem Density.pair (hr : Density Γ p A B) (hb : Density Γ (1 - p) B A) :
+    Improves Γ A B := by
+  apply Eventually.of_forall
+  intro δ
+  filter_upwards [hr δ, hb δ] with C hC hC'
+  intro n G hf S k l hk hl
+  rw [← add_sub_assoc]
+  rcases dense_or G S p with he | he
+  · exact hC G hf S k l hk hl he
+  · rw [add_comm (A * k)]
+    exact hC' Gᶜ hf.swap S l k hl (by simpa using hk) he
 
 /-- Hypotheses verified for the finite collection of candidate lines. -/
 structure ClosedFamily (Γ : Set (ℝ × ℝ)) : Prop where
@@ -144,9 +164,10 @@ theorem ClosedFamily.eventual (hf : ClosedFamily Γ) (hd : Density Γ (1 / 2) a 
   have h₁ : Avoid G univ k := fun S _ ↦ (h S).1
   have h₂ : Avoid Gᶜ univ k := fun S _ ↦ (h S).2
   have ht : (n : ℝ) ≤ exp (a * k + b * k + C) := by
-    rcases dense_or G univ with hred | hblue
+    rcases dense_or G univ (1 / 2) with hred | hblue
     · simpa using hden G (hfit G) univ k k h₁ h₂ hred
-    · simpa using hden Gᶜ (hfit Gᶜ) univ k k h₂ (by simpa using h₁) hblue
+    · rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num] at hblue
+      simpa using hden Gᶜ (hfit Gᶜ) univ k k h₂ (by simpa using h₁) hblue
   have he : 1 ≤ exp (a * k + b * k + C) := Real.one_le_exp_iff.mpr (by positivity)
   have hk' : (C + log 2) / (log B - (a + b)) < (k : ℝ) :=
     hK.trans_le (by exact_mod_cast hk)

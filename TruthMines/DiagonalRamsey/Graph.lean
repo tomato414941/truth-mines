@@ -97,8 +97,8 @@ the case of a repeated vertex. -/
 def Dense (G : SimpleGraph ι) (X : Finset ι) (p : ℝ) : Prop :=
   edges Gᶜ X ≤ (1 - p) * (X.card : ℝ) ^ 2
 
-theorem dense_or (G : SimpleGraph ι) (X : Finset ι) :
-    Dense G X (1/2) ∨ Dense Gᶜ X (1/2) := by
+theorem dense_or (G : SimpleGraph ι) (X : Finset ι) (p : ℝ) :
+    Dense G X p ∨ Dense Gᶜ X (1 - p) := by
   simp only [Dense, compl_compl]
   have hx : 0 ≤ (X.card : ℝ) := by positivity
   by_contra! h

@@ -203,26 +203,49 @@ def Block.check (xs : List Line) (b : Block) : Bool := rows xs (b.top :: b.deps)
 theorem Block.sound {xs : List Line} {b : Block} (h : b.check xs) : b.top.out.Valid xs :=
   rows_sound h _ List.mem_cons_self
 
-/-- The density estimate and the additional global line used in a greedy step. -/
-structure Cover where
+/-- A density bound interpolated with an existing line of the family. -/
+structure Blend where
   i : ℕ
   θ : ℕ
   block : Block
 
-def Cover.check (xs : List Line) (x : Line) (z : Cover) : Bool :=
+def Blend.p (z : Blend) := z.block.top.out.p
+
+def Blend.check (xs : List Line) (x : Line) (z : Blend) : Bool :=
   let d := z.block.top.out
   let y := ref xs z.i
-  decide (z.i / 2 < xs.length ∧ 0 < z.θ ∧ z.θ ≤ scale ∧ d.p < scale ∧
+  decide (z.i / 2 < xs.length ∧ 0 < z.θ ∧ z.θ ≤ scale ∧
     z.θ * d.u + (scale - z.θ) * y.a ≤ scale * x.a ∧
-    z.θ * d.v + (scale - z.θ) * y.b ≤ scale * x.b) &&
-  plus scale (scale - d.p) x.b && z.block.check xs
+    z.θ * d.v + (scale - z.θ) * y.b ≤ scale * x.b) && z.block.check xs
+
+theorem Blend.sound {xs : List Line} {x : Line} {z : Blend} (h : z.check xs x) :
+    Density (family xs) (val z.p) (val x.a) (val x.b) := by
+  simp only [Blend.check, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hi, ht, ht', ha, hb⟩, hc⟩ := h
+  exact Density.mix (Block.sound hc) (ref_sound hi) (val_pos ht)
+    (val_le_one ht') (mix_le ht' ha) (mix_le ht' hb)
+
+/-- With low red density either use a second estimate with the colours
+reversed, or certify the cost of a single blue choice. -/
+structure Cover where
+  red : Blend
+  blue : Option Blend
+
+def Cover.check (xs : List Line) (x : Line) (z : Cover) : Bool :=
+  z.red.check xs x && match z.blue with
+    | none => decide (z.red.p < scale) && plus scale (scale - z.red.p) x.b
+    | some t => decide (z.red.p + t.p = scale) && t.check xs ⟨x.b,x.a⟩
 
 theorem Cover.sound {xs : List Line} {x : Line} {z : Cover} (hx : x ∈ xs)
     (h : z.check xs x) : Improves (family xs) (val x.a) (val x.b) := by
-  simp only [Cover.check, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨hi, ht, ht', hp, ha, hb⟩, hg⟩, hc⟩ := h
-  exact Density.improves (Block.sound hc) (ref_sound hi) (mem_family hx) (greedy_log hg hp)
-    (val_pos ht) (val_le_one ht') (mix_le ht' ha) (mix_le ht' hb)
+  rcases z with ⟨r, _ | t⟩
+  · simp only [Cover.check, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact (Blend.sound h.1).improves (mem_family hx) (greedy_log h.2.2 h.2.1)
+  · simp only [Cover.check, Bool.and_eq_true, decide_eq_true_eq] at h
+    have hc : val r.p + val t.p = 1 := by rw [← val_add, h.2.1, val_scale]
+    apply (Blend.sound h.1).pair
+    rw [show 1 - val r.p = val t.p by linarith]
+    exact Blend.sound (xs := xs) (z := t) (x := ⟨x.b,x.a⟩) h.2.2
 
 /-- Separate chunks can be checked independently and concatenated. -/
 def covers (xs : List Line) : List Line → List Cover → Bool
