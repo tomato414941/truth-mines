@@ -1,0 +1,3 @@
+import TruthMines.PadicQuarticArtinBounds.QuadraticSystemInduction
+import TruthMines.PadicQuarticArtinBounds.PadicHenselNewton
+import TruthMines.PadicQuarticArtinBounds.DyadicSingleQuadratic
