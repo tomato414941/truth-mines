@@ -28,14 +28,14 @@ def total := 99999990000
 /-- A slack smaller than a third of the gap between the sum and one. -/
 def pad := 1000
 
-private lemma pad_pos : 0 < val pad := val_pos (by decide)
+lemma pad_pos : 0 < val pad := val_pos (by decide)
 
 private lemma sum_small : val total + 3 * val pad < 1 := by norm_num [val, total, pad, scale]
 
 private lemma pairSum {p : ℕ} (h : p ≤ total) : val p + val (total - p) = val total := by
   rw [← val_add, Nat.add_sub_of_le h]
 
-private lemma costs {j k a d u : ℕ} (h : j * a + k * d ≤ (scale + j + k) * u) :
+lemma costs {j k a d u : ℕ} (h : j * a + k * d ≤ (scale + j + k) * u) :
     val j * val a + val k * val d ≤ (1 + val j + val k) * val u := by
   have hh := (Nat.cast_le (α := ℝ)).mpr h
   simp only [Nat.cast_add, Nat.cast_mul] at hh

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.DiagonalRamsey.Witnesses
+public import TruthMines.DiagonalRamsey.RectWitnesses
 
 /-!
 # An upper bound for diagonal Ramsey numbers
@@ -26,9 +26,8 @@ private theorem parameters : Verified menu := by
 
 /-- For every sufficiently large `k`, every graph on at least the floor of
 this exponential has a clique or an independent set of order `k`. -/
-theorem diagonal_ramsey : EventualUpper (3135 / 1000) := by
-  apply Twin.finish (covered parameters).close diagonal_supported (val_nn _) (by norm_num)
-  rw [← val_add]
+theorem diagonal_ramsey : EventualUpper (25 / 8) := by
+  apply Twin.finish (covered parameters).close (RectCheck.diagonal_ceiling parameters) (val_nn _) (by norm_num)
   exact diagonal_log (by decide +kernel) (by decide) (by decide)
 
 end TruthMines.DiagonalRamsey

@@ -4238,8 +4238,4 @@ theorem covered (h : Verified menu) : Covered candidates candidates :=
     (covers12 h).append (
     (covers13 h))))))))))))))
 
-theorem diagonal_supported : Supported (family candidates) (val 57130600000) (val 57130600000) :=
-  Anchor.sound (xs := candidates) (a := 57130600000)
-    (s := ⟨210, 210, 0, 57130600000⟩) (by decide +kernel)
-
 end TruthMines.DiagonalRamsey.Cert

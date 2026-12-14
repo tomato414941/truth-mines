@@ -92,14 +92,30 @@ private lemma cap_second (hz : Z.Nonempty) (U : Finset ι) :
 /-- Zero is a placeholder for the weights quantified over in `Joint`. -/
 def side (G : SimpleGraph ι) (p h : ℝ) (Y : Finset ι) : Layer ι h := ⟨G, p, Y, 0⟩
 
-/-- The terminal comparison comes from ordinary Ramsey bounds on each
-column set. This statement has no assumptions on other intermediate states. -/
+/-- A state predicate preserved by the moves of the induction. Using a
+predicate here also allows columns indexed by *pairs* of original vertices. -/
+structure Stable (G : SimpleGraph ι) (D : Finset ι → Finset ι → Finset ι → ℕ → ℕ → Prop) : Prop where
+  pos : ∀ {X Y Z k m}, D X Y Z k m → 0 < k ∧ 0 < m
+  shrink : ∀ {X Y Z k m T U}, D X Y Z k m → T ⊆ Y → U ⊆ Z → D X T U k m
+  left : ∀ {X Y Z k m v}, D X Y Z (k + 1) m → v ∈ X → D (nb G X v) (nb G Y v) Z k m
+  right : ∀ {X Y Z k m v}, D X Y Z k (m + 1) → v ∈ X → D (nb Gᶜ X v) Y (nb Gᶜ Z v) k m
+
+theorem arena_stable [DecidableEq ι] (G : SimpleGraph ι) (l n : ℕ) :
+    Stable G (fun X Y Z k m ↦ Arena G X Y Z k m l n) where
+  pos g := ⟨g.red.pos, g.blue.pos⟩
+  shrink := Arena.shrink
+  left g h := g.left h
+  right g h := g.right h
+
+/-- All terminal and combinatorial information is supplied by the state
+predicate. No lower bound on column sizes is required along the descent. -/
 theorem descent {θ L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
     (hp : Prices θ L₀ p q J K u z) (he : 2 * a * J = η) (hf : 2 * b * K = ξ)
     (hη : 0 < η) (hξ : 0 < ξ)
-    (terminal : ∀ (X Y Z : Finset ι) (k m : ℕ), Arena G X Y Z k m l n →
+    {D : Finset ι → Finset ι → Finset ι → ℕ → ℕ → Prop} (d : Stable G D)
+    (terminal : ∀ (X Y Z : Finset ι) (k m : ℕ), D X Y Z k m →
       (Y.card : ℝ) ^ J * (Z.card : ℝ) ^ K ≤ cap u z L η ξ k m Y Z * (0.00001 * exp (-z)))
-    (g : Arena G X Y Z k m l n) :
+    (g : D X Y Z k m) :
     Sweep H X (side G p h Y) (side Gᶜ q h' Z) (cap u z L η ξ k m Y Z) := by
   generalize heq : k + m + Y.card + Z.card = N
   induction N using Nat.strong_induction_on generalizing k m X Y Z with
@@ -126,7 +142,7 @@ theorem descent {θ L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J 
       change T ⊂ Y at hT
       have hcard := card_lt_card hT
       have hsmall := ih (k + m + T.card + Z.card) (by omega)
-        (g.shrink hT.1 Subset.rfl) rfl δ γ hδ hγ hδ' hγ'
+        (d.shrink g hT.1 Subset.rfl) rfl δ γ hδ hγ hδ' hγ'
       refine hsmall.mono ?_
       rw [cap_first hy, ← div_mul_eq_mul_div]
       exact mul_le_mul_of_nonneg_right hfail.le (by positivity)
@@ -136,7 +152,7 @@ theorem descent {θ L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J 
       change U ⊂ Z at hU
       have hcard := card_lt_card hU
       have hsmall := ih (k + m + Y.card + U.card) (by omega)
-        (g.shrink Subset.rfl hU.1) rfl δ γ hδ hγ hδ' hγ'
+        (d.shrink g Subset.rfl hU.1) rfl δ γ hδ hγ hδ' hγ'
       refine hsmall.swap.mono ?_
       rw [cap_second hz, ← div_mul_eq_mul_div]
       exact mul_le_mul_of_nonneg_right hfail'.le (by positivity)
@@ -147,20 +163,20 @@ theorem descent {θ L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J 
       exact (terminal X Y Z k m g).trans (mul_le_mul_of_nonneg_right hm (by positivity))
     · intro v hv
       cases k with
-      | zero => exact (Nat.not_lt_zero _ g.red.pos).elim
+      | zero => exact (Nat.not_lt_zero _ (d.pos g).1).elim
       | succ k =>
         have hc := card_le_card (nb_sub (G := G) (X := Y) (v := v))
-        have hsmall := ih (k + m + (nb G Y v).card + Z.card) (by omega) (g.left hv) rfl
+        have hsmall := ih (k + m + (nb G Y v).card + Z.card) (by omega) (d.left g hv) rfl
         refine (hsmall δ γ hδ hγ hδ' hγ').mono ?_
         refine (div_le_div_of_nonneg_right (cap_left hη nb_sub) hw.le).trans ?_
         rw [← div_mul_eq_mul_div]
         exact mul_le_mul_of_nonneg_right hfail.le (exp_pos _).le
     · intro v hv
       cases m with
-      | zero => exact (Nat.not_lt_zero _ g.blue.pos).elim
+      | zero => exact (Nat.not_lt_zero _ (d.pos g).2).elim
       | succ m =>
         have hc := card_le_card (nb_sub (G := Gᶜ) (X := Z) (v := v))
-        have hsmall := ih (k + m + Y.card + (nb Gᶜ Z v).card) (by omega) (g.right hv) rfl
+        have hsmall := ih (k + m + Y.card + (nb Gᶜ Z v).card) (by omega) (d.right g hv) rfl
         refine (hsmall δ γ hδ hγ hδ' hγ').swap.mono ?_
         refine (div_le_div_of_nonneg_right (cap_right hξ nb_sub) hw.le).trans ?_
         rw [← div_mul_eq_mul_div]

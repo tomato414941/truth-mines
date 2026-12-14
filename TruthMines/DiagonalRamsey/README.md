@@ -3,7 +3,7 @@
 [The last theorem in Certificate.lean](Certificate.lean) proves that, for every
 sufficiently large integer $k$,
 
-$$R(k,k)\le \left\lfloor (3135/1000)^k\right\rfloor.$$
+$$R(k,k)\le \left\lfloor (25/8)^k\right\rfloor.$$
 
 [Question.lean](Question.lean) states the threshold directly for simple
 graphs on $n$ vertices. It uses $b^k<n+1$, equivalent to $\lfloor b^k\rfloor\le n$.
@@ -38,6 +38,12 @@ choices have changed the second set. A bound for the same pair of sets with
 a smaller row weight controls concentration at the new weight. This gives
 a lower bound on the blue mass of an available pivot. We can repeat the
 argument, using different internal density estimates at successive weights.
+
+Finally a column can consist of **pairs** of vertices, one in the
+current subset and one in the original host. Red adjacency to a pair
+requires both edges to be red. Applying the same argument to this
+rectangle improves the terminal estimates inside any putative large
+counterexample. See [the final step](#keeping-the-original-graph-as-an-extra-set-of-columns).
 
 ## Simultaneous estimates
 
@@ -204,7 +210,7 @@ $X,Z$, leaves $Y$ alone and decreases $m$. See [Descent.lean](Descent.lean).
 The proof allows different parameters on the two sides. Write $A,B$ for
 the red and blue indicators on $X\times Y,X\times Z$ respectively.
 
-Fix lower thresholds $p,q\ge 0.16$ with $p+q=0.9999999$.
+For the global estimates fix lower thresholds $p,q\ge 0.16$ with $p+q=0.9999999$.
 Choose positive $\tau,\sigma$ and two global lines $(a,c),(b,c')$,
 possibly interpolated. Put $u=\tau a$ and $z=\sigma b$.
 These choices can vary by interval of degrees and by target line.
@@ -453,7 +459,118 @@ All these global lines improve on every host satisfying the proposed
 bounds. They participate in the common decrease of $C$ alongside the
 one-colour estimates. In particular we may use the diagonal pair
 inside their proofs, with no numerical assumption about Ramsey numbers.
-Finally $2U=1.142612<\log(3135/1000)$ absorbs the constant and rounding.
+This gives unconditional estimates including $2U=1.142612$ on the
+diagonal. A last use of the two-colour argument gives a smaller rate.
+
+## Keeping the original graph as an extra set of columns
+
+Set $R=1.13942$. Suppose $W$ avoids both colours of order $N$ and
+$\log|W|>RN+C$. Suppose further that every vertex has red degree at
+least $r|W|$ in $W$. We can improve the estimates for subsets of $W$
+by using the host degree condition at the same time as the degrees
+in each subset.
+
+First, the previous induction needs only a state preserved by the moves
+and terminal bounds on the two column sets at every state. If these
+bounds are $\log |Y|\le ak+c_0$, $\log |Z|\le bm+d_0$, where $c_0,d_0$
+are fixed during descent, [joint_log](TwinProjection.lean) gives
+
+$$
+ \log M+\tau\log |Y|+\sigma\log|Z|
+ \le \tau(ak+c_0)+\sigma(bm+d_0)+O(1).
+$$
+
+Here $|X|\ge\varepsilon M$ and all rows have relative degrees strictly
+above the two thresholds by fixed margins. The additive loss depends
+only on the parameters and margins, including $\varepsilon$.
+
+### A rectangular column
+
+Let $T\subseteq W$ avoid a red $K_k$ and a blue $K_m$, with $k\le N$.
+Take $M=|T|$, $X\subseteq T$, $Y=T\times W$ and $Z=T$. A row is red
+adjacent to a pair if it is red adjacent to both entries. Thus an
+internal red degree fraction $p$ gives at least $pr$ into the rectangle.
+A red choice restricts **both** coordinates, with only one move.
+After any number of column deletions, the surviving pairs are still
+contained in the product of the two common neighbourhoods.
+[Rectangles.lean](Rectangles.lean) realizes this as a simple graph
+on ordinary vertices and ordered pairs.
+
+Use global lines $(a,c)$ and $(f,g)$ on the first and second coordinates,
+and $(b,d)$ in reverse colours on the blue columns. If the remaining
+orders are $i,j$, the red order on the external coordinate is $i+N-k$.
+The terminal bounds are therefore
+
+$$
+\begin{aligned}
+ \log |Y|&\le (a+f)i+cm+f(N-k)+gN+2C,\\
+ \log |Z|&\le bj+dk+C.
+\end{aligned}
+$$
+
+The move prices use thresholds $pr,q$ and costs $\tau(a+f),\sigma b$.
+At the start the term $\tau\log|W|$ on the left of the joint estimate
+pays at least $\tau(RN+C)$. With $J_0=1+\tau+\sigma$ this yields
+
+$$
+ J_0\log|T|\le (\tau a+\sigma d)k+(\tau c+\sigma b)m
+   +\tau(f+g-R)N+(\tau+\sigma)C+O(1).
+$$
+
+For $U_0=0.23$ and $E=0.995$, aim at
+
+$$\log|T|\le U_0k+Em+(V-U_0)N+C.$$
+
+Since $k\le N$, it suffices to check
+
+$$
+ J_0U_0\le \tau a+\sigma d,\quad \tau c+\sigma b\le J_0E,\quad
+ \tau(a+f+g)+\sigma d\le J_0V+\tau R.
+$$
+
+The first inequality permits replacing $k$ by $N$ in the excess over the
+target coefficient. The fixed loss is absorbed in $C$. As before,
+convexity and the degree split cover the middle range. Now $p+q=0.99999$,
+and $pr$ varies affinely in $p$. One step covers either end outside
+the middle range. [Exterior.lean](Exterior.lean) sets $k=N$ to obtain
+$\log |T|\le Em+VN+C$ for these external red degrees.
+
+| $r$ | $V$ | Internal blue thresholds |
+| ---: | ---: | ---: |
+| 0.49499 | 0.312516 | 0.205 to 0.371 |
+| 0.499995 | 0.309822 | 0.205 to 0.371 |
+| 0.505 | 0.307212 | 0.205 to 0.371 |
+
+### Returning to the diagonal
+
+[Return.lean](Return.lean) uses $X=Y=Z=W$. An estimate with an external
+**blue** degree condition controls the red column, whose red order
+decreases during descent. The estimate with an external red condition
+controls the blue column. Write the two terminal bounds as
+$ai+cN+C$ and $bj+dN+C$. If
+
+$$\tau(a+c)+\sigma(b+d)\le (1+\tau+\sigma)R,$$
+
+the joint estimate contradicts $\log |W|>RN+C$ for large $C$. Both
+colours use rectangular estimates on the red threshold interval
+$[0.499995,0.505]$. On $[0.505,0.52]$ only the blue column needs one.
+On $[0.52,0.61]$ two ordinary estimates suffice. Beyond that point
+a single one-colour density estimate suffices.
+
+Finally, [Regular.lean](Regular.lean) selects the denser colour as red.
+Among nonempty induced subgraphs maximize
+
+$$10^{14}\,\frac{2e_{\rm red}(S)}{|S|^2}+\log |S|.$$
+
+Deleting one vertex shows that each red degree fraction is at least
+the red density minus $10^{-14}$ once $|S|\ge 10^{14}$. Discard vertices
+above the density by more than $10^{-6}$, losing at most a $10^{-8}$
+fraction. The resulting set has red degree fraction at least $0.499996$
+and the two minimum degree fractions sum to at least $0.999994$. This
+is enough for the final sweep, including the $10^{-8}$ margins. The
+whole extraction costs at most $2\cdot 10^{14}$ in the logarithm of
+the order for large graphs. Since $1.13942<\log(25/8)$, this fixed
+loss, $C$ and the rounding are absorbed for sufficiently large $N$.
 
 ## Checking the certificate
 
@@ -486,4 +603,7 @@ the two column parameters $\tau,\sigma$, the costs $a,b$, the two
 terminal interpolations, the projected slopes, a global reference and
 a mixing fraction, and the two endpoint tests. The last tests contain
 the logarithm and exponential bounds used to check the move prices.
-No numerical optimizer or external data file is required.
+[RectCheck.lean](RectCheck.lean) and [RectWitnesses.lean](RectWitnesses.lean)
+use the same arithmetic for 18 rectangular intervals and three final
+intervals. The last dense case uses one additional row of the first
+checker. No numerical optimizer or external data file is required.

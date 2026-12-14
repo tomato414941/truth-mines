@@ -71,11 +71,17 @@ private theorem move_convex (ht : 0 ≤ θ) (ht' : θ < 1) (hp : 0 < p) (hq : 0 
 private theorem full_le (hp : 0 < p) (hx : p ≤ x) (hj : 0 < J) : full x J ≤ full p J :=
   add_le_add_left (mul_le_mul_of_nonpos_left (log_le_log hp hx) (neg_nonpos.mpr hj.le)) _
 
-/-- Two endpoint checks cover the entire segment. -/
-theorem Prices.between (h₀ : Prices θ L p q J K u z) (h₁ : Prices θ L r s J K u z)
-    (hp : 0 < p) (hs : 0 < s) (hpr : p < r) (hj : 0 < J) (hk : 0 < K)
-    (heq : p + q = r + s) (hx : p ≤ x) (hy : s ≤ y) (hsum : x + y = p + q) :
+/-- Both degree coordinates can vary affinely. In a product column the
+red degree is scaled by the density into the external set. -/
+theorem Prices.segment (h₀ : Prices θ L p q J K u z) (h₁ : Prices θ L r s J K u z)
+    (hp : 0 < p) (hs : 0 < s) (hpr : p < r) (hsq : s < q) (hj : 0 < J) (hk : 0 < K)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (he : a + b = 1)
+    (hx₀ : x = a * p + b * r) (hy₀ : y = a * q + b * s) :
     Prices θ L x y J K u z := by
+  have hx : p ≤ x := by
+    linarith only [hx₀, congrArg (fun w ↦ w * p) he, mul_le_mul_of_nonneg_left hpr.le hb]
+  have hy : s ≤ y := by
+    linarith only [hy₀, congrArg (fun w ↦ w * s) he, mul_le_mul_of_nonneg_left hsq.le ha]
   have hx' := hp.trans_le hx
   have hy' := hs.trans_le hy
   have hr := hp.trans hpr
@@ -84,6 +90,19 @@ theorem Prices.between (h₀ : Prices θ L p q J K u z) (h₁ : Prices θ L r s 
   have hh := full_le hs hy hk
   refine ⟨h₀.valid, ?_, (exp_le_exp.mpr (add_le_add_left hl _)).trans h₀.first,
     (exp_le_exp.mpr (add_le_add_right hh _)).trans h₁.second, h₀.last⟩
+  have ht : 0 ≤ θ := by linarith [h₀.valid.bounds.1]
+  have ht' := h₀.valid.bounds.2
+  have hm := move_convex ht ht' hp hq hr hs ha hb he hx₀ hy₀ hy' hj hk u
+  have hn := move_convex ht ht' hq hp hs hr ha hb he hy₀ hx₀ hx' hk hj z
+  linarith only [hm, hn, congrArg (fun w ↦ w * L) he, mul_le_mul_of_nonneg_left h₀.moves ha,
+    mul_le_mul_of_nonneg_left h₁.moves hb]
+
+/-- Interpolation with a fixed factor on the first degree coordinate. -/
+theorem Prices.scaled {d : ℝ}
+    (h₀ : Prices θ L (p * d) q J K u z) (h₁ : Prices θ L (r * d) s J K u z)
+    (hp : 0 < p) (hs : 0 < s) (hd : 0 < d) (hpr : p < r) (hj : 0 < J) (hk : 0 < K)
+    (heq : p + q = r + s) (hx : p ≤ x) (hy : s ≤ y) (hsum : x + y = p + q) :
+    Prices θ L (x * d) y J K u z := by
   let a := (r - x) / (r - p)
   let b := (x - p) / (r - p)
   have hden := sub_pos.mpr hpr
@@ -93,30 +112,20 @@ theorem Prices.between (h₀ : Prices θ L p q J K u z) (h₁ : Prices θ L r s 
   have hx₀ : x = a * p + b * r := by unfold a b; field_simp; ring
   have hy₀ : y = a * q + b * s := by
     linarith only [hsum, hx₀, congrArg (fun w ↦ w * (p + q)) he, congrArg (fun w ↦ b * w) heq]
-  have ht : 0 ≤ θ := by linarith [h₀.valid.bounds.1]
-  have ht' := h₀.valid.bounds.2
-  have hm := move_convex ht ht' hp hq hr hs ha hb he hx₀ hy₀ hy' hj hk u
-  have hn := move_convex ht ht' hq hp hs hr ha hb he hy₀ hx₀ hx' hk hj z
-  linarith only [hm, hn, congrArg (fun w ↦ w * L) he, mul_le_mul_of_nonneg_left h₀.moves ha,
-    mul_le_mul_of_nonneg_left h₁.moves hb]
+  apply h₀.segment h₁ (mul_pos hp hd) hs (mul_lt_mul_of_pos_right hpr hd) (by linarith)
+    hj hk ha hb he _ hy₀
+  rw [hx₀]; ring
 
-/-- Sweep the range of red degrees from `p` to `r` in steps of size `e`. -/
-theorem wide {e : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ) (he : 0 < e)
-    (hp : 0.16 ≤ p) (hs : 0.16 ≤ s) (hpr : p < r)
-    (heq : p + q = r + s) (hgap : p + q + 3 * e < 1)
-    (h₀ : Prices θ L p q (τ + η) (σ + ξ) u z) (h₁ : Prices θ L r s (τ + η) (σ + ξ) u z)
-    (ha : Supported Γ (u / τ) c) (hb : Supported Γ (z / σ) d)
-    (hu : 0 ≤ U) (hv : 0 ≤ V)
-    (hcost : u + σ * d ≤ (1 + τ + σ) * U) (hcost' : z + τ * c ≤ (1 + τ + σ) * V) :
-    Band Γ (p + e) (s + e) U V := by
-  have one : ∀ x y v w : ℝ, p ≤ x → s ≤ y → x + y = p + q → x < v → y < w →
-      Band Γ v w U V := by
-    intro x y v w hx hy hh hr ht
-    exact joint_band hτ hσ hη hξ (hp.trans hx) (by linarith) (hs.trans hy) (by linarith)
-      hr ht ha hb (h₀.between h₁ (by linarith) (by linarith) hpr (add_pos hτ hη)
-        (add_pos hσ hξ) heq hx hy hh) hcost hcost'
+/-- Sweep a degree interval, allowing a fixed slack e at both ends.
+The interval is subdivided into finitely many parts before any limiting
+arguments in the target predicate P. -/
+theorem sweep_interval {P : ℝ → ℝ → Prop} {e : ℝ} (he : 0 < e) (hpr : p < r)
+    (heq : p + q = r + s)
+    (one : ∀ x y v w : ℝ, p ≤ x → s ≤ y → x + y = p + q → x < v → y < w → P v w)
+    (merge : ∀ {i j v w}, P i j → P v w → i + w ≤ p + q + 3 * e → P v j) :
+    P (p + e) (s + e) := by
   obtain ⟨m, hm⟩ := exists_nat_gt ((r - p) / e)
-  suffices ∀ x : ℝ, p ≤ x → x ≤ r → r - x ≤ m * e → Band Γ (x + e) (s + e) U V from
+  suffices ∀ x : ℝ, p ≤ x → x ≤ r → r - x ≤ m * e → P (x + e) (s + e) from
     this p le_rfl hpr.le ((div_lt_iff₀ he).mp hm).le
   clear hm
   induction m with
@@ -129,8 +138,27 @@ theorem wide {e : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < �
     rcases lt_or_ge (r - x) e with hl | hl
     · exact one r s _ _ hpr.le le_rfl heq.symm (by linarith) (by linarith)
     push_cast at h
-    exact (ih (x + e) (by linarith) (by linarith) (by linarith)).join
+    exact merge (ih (x + e) (by linarith) (by linarith) (by linarith))
       (one x (p + q - x) _ (p + q - x + e) hx (by linarith) (by ring)
-        (by linarith) (by linarith)) hu hv (by linarith)
+        (by linarith) (by linarith)) (by linarith)
+
+/-- Sweep the range of red degrees from `p` to `r` in steps of size `e`. -/
+theorem wide {e : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ) (he : 0 < e)
+    (hp : 0.16 ≤ p) (hs : 0.16 ≤ s) (hpr : p < r)
+    (heq : p + q = r + s) (hgap : p + q + 3 * e < 1)
+    (h₀ : Prices θ L p q (τ + η) (σ + ξ) u z) (h₁ : Prices θ L r s (τ + η) (σ + ξ) u z)
+    (ha : Supported Γ (u / τ) c) (hb : Supported Γ (z / σ) d)
+    (hu : 0 ≤ U) (hv : 0 ≤ V)
+    (hcost : u + σ * d ≤ (1 + τ + σ) * U) (hcost' : z + τ * c ≤ (1 + τ + σ) * V) :
+    Band Γ (p + e) (s + e) U V := by
+  refine sweep_interval (P := fun i j ↦ Band Γ i j U V) he hpr heq ?_
+    (fun h₀ h₁ h ↦ h₀.join h₁ hu hv (h.trans_lt hgap))
+  intro x y v w hx hy hh hr ht
+  have h : Prices θ L x y (τ + η) (σ + ξ) u z := by
+    simpa using Prices.scaled (d := 1) (by simpa using h₀) (by simpa using h₁)
+      (by linarith : 0 < p) (by linarith : 0 < s) one_pos hpr (add_pos hτ hη)
+      (add_pos hσ hξ) heq hx hy hh
+  exact joint_band hτ hσ hη hξ (hp.trans hx) (by linarith) (hs.trans hy) (by linarith)
+    hr ht ha hb h hcost hcost'
 
 end TruthMines.DiagonalRamsey.Twin
