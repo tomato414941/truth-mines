@@ -1,5 +1,4 @@
 import TruthMines.SquarefreeBoxes.Results
-import Mathlib.Algebra.MvPolynomial.Division
 
 /-!
 # A positive proportion of squarefree products

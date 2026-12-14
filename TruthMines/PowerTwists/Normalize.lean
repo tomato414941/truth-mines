@@ -1,5 +1,4 @@
 import TruthMines.PowerTwists.Labels
-import Mathlib.RingTheory.Polynomial.IntegralNormalization
 
 /-!
 # Reduction to a monic polynomial
