@@ -8,25 +8,28 @@ import TruthMines.ReedLocalSparsity.ReedBound
 /-!
 # Named Questions and Open Frontier for Reed's Conjecture and Locally Sparse Coloring
 
-This module registers our formally proved advances on Reed's 1998 Conjecture and locally sparse
-graph coloring together with the central open conjectures in the field using `@[open_question]`:
+This module registers our formally proved advances beyond Hurley, de Joannis de Verclos, and Kang
+(2022) on locally sparse graph coloring and Reed's 1998 Conjecture together with the central open
+conjectures in the area using `@[open_question]`:
 
-- **Settled propositions**:
-  - `ReedConjectureEpsilon` (`reedConjectureEpsilon_proved`): Reed's 1998 `ε`-theorem for all
-    finite simple graphs (`∃ ε₀ > 0, ∀ G, χ(G) ≤ ⌈(1 - ε₀)(Δ(G) + 1) + ε₀ ω(G)⌉`).
-  - `ReedBoundBeyondOneEighth` (`reedBoundBeyondOneEighth_proved`): zero-additive-constant bound
-    `χ(G) ≤ ⌈(1 - ζ)(Δ(G) + 1) + ζ ω(G)⌉` with `ζ = 5001 / 40000 > 1 / 8` for sufficiently large
-    `Δ(G) - ω(G)`, surpassing the `1 / 8` priority-sampling barrier of
-    Hurley–de Joannis de Verclos–Kang (2021/2022).
-  - `ReedBoundBeyondOneEighthCliqueRatio` (`reedBoundBeyondOneEighthCliqueRatio_proved`):
-    clique-ratio form of the `ζ > 1 / 8` bound for `(G.cliqueNum : ℝ) ≤ (1 - η)(Δ(G) + 1)`.
+- **Settled advances**:
   - `LocalSparsityStrictBeyondHJK` (`localSparsityStrictBeyondHJK_proved`): strict improvement over
-    the Hurley–de Joannis de Verclos–Kang local-sparsity saving curve `hjkSaving σ = σ/2 - σ^(3/2)/6`
-    across the entire open interval `0 < σ < 1`.
+    the Hurley–de Joannis de Verclos–Kang local-sparsity saving curve
+    `hjkSaving σ = σ / 2 - σ ^ (3 / 2) / 6` across the entire open interval `0 < σ < 1`.
+  - `ReedBoundBeyondOneEighth` (`reedBoundBeyondOneEighth_proved`): zero-additive-constant bound
+    `χ(G) ≤ ⌈(1 - ζ)(Δ(G) + 1) + ζ ω(G)⌉` with `ζ = 5001 / 40000 > 1 / 8` whenever
+    `ω(G) + g₀ ≤ Δ(G)`, surpassing the `0.119 < 1 / 8` coefficient of
+    Hurley–de Joannis de Verclos–Kang (2022).
+  - `ReedBoundBeyondOneEighthCliqueRatio` (`reedBoundBeyondOneEighthCliqueRatio_proved`):
+    zero-additive-constant `ζ = 5001 / 40000 > 1 / 8` bound across every linear clique-ratio
+    regime `ω(G) ≤ (1 - η)(Δ(G) + 1)` (`η > 0`, `Δ(G) ≥ Δ₀(η)`).
 
 - **Open frontier conjectures**:
   - `ReedConjecture`: Bruce Reed's full 1998 conjecture `χ(G) ≤ ⌈(Δ(G) + 1 + ω(G)) / 2⌉`.
   - `ReedConjectureAsymptotic`: large-maximum-degree Reed's conjecture.
+  - `ReedBoundBeyondOneEighthLargeDegree`: extending `ζ > 1 / 8` to all graphs of sufficiently
+    large maximum degree `Δ(G) ≥ Δ₀` without a bounded `Δ - ω` gap hypothesis (via the
+    high-clique cluster regime `ω(G) ≥ (1 - ε_R) Δ(G)`).
   - `ReedConjectureOneQuarterGap`: zero-additive-constant `ζ = 1 / 4` threshold for large `Δ - ω`.
   - `ReedConjectureTwoThirdsCliqueThreshold`: Reed's conjecture in the super-two-thirds clique
     regime `2 * (Δ(G) + 1) < 3 * ω(G)`.
@@ -36,24 +39,31 @@ set_option autoImplicit false
 
 namespace TruthMines.ReedLocalSparsity
 
-/-! ## Settled Questions -/
+/-! ## Settled Advances -/
 
-/-- **Reed's 1998 `ε`-Theorem**:
-There exists a universal constant `ε₀ > 0` such that every finite simple graph `G` satisfies
-`χ(G) ≤ ⌈(1 - ε₀) * (Δ(G) + 1) + ε₀ * ω(G)⌉`. -/
-@[open_question, search_keys "Reed 1998 theorem" "omega Delta chi" "Reed's conjecture epsilon"
-  "chromatic number convex combination"]
-def ReedConjectureEpsilon : Prop :=
-  ∃ ε₀ : ℝ, 0 < ε₀ ∧
-    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-      G.chromaticNumber ≤ (Nat.ceil ((1 - ε₀) * ((G.maxDegree : ℝ) + 1) +
-        ε₀ * (G.cliqueNum : ℝ)) : ℕ∞)
+/-- **Strictly Improving the Hurley–de Joannis de Verclos–Kang Local-Sparsity Saving Curve**:
+For every `σ ∈ (0, 1)` and `ι > 0`, there exists a constant `c < 1 - (σ / 2 - σ ^ (3 / 2) / 6)`
+such that every `σ`-locally sparse graph `G` of sufficiently large maximum degree `Δ` satisfies
+`χ(G) ≤ ⌈(c + ι) * Δ⌉`. -/
+@[open_question, search_keys "locally sparse graphs chromatic number"
+  "Hurley de Joannis de Verclos Kang" "priority sampling nibble" "Ahlswede Katona"]
+def LocalSparsityStrictBeyondHJK : Prop :=
+  ∀ σ ι : ℝ, 0 < σ → σ < 1 → 0 < ι →
+    ∃ (c : ℝ) (Δ₀ : ℕ),
+      c < 1 - hjkSaving σ ∧
+      ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+        Δ₀ ≤ G.maxDegree →
+        IsLocallySparse G σ →
+        G.chromaticNumber ≤ (Nat.ceil ((c + ι) * (G.maxDegree : ℝ)) : ℕ∞)
 
-theorem reedConjectureEpsilon_proved : ReedConjectureEpsilon := by
-  rcases reed_conjecture_epsilon_all_graphs.{0} with ⟨ε₀, hpos, _, hbound⟩
-  exact ⟨ε₀, hpos, fun _ G _ => hbound G⟩
+theorem localSparsityStrictBeyondHJK_proved : LocalSparsityStrictBeyondHJK := by
+  intro σ ι hσ0 hσ1 hι
+  rcases chromaticNumber_le_of_isLocallySparse.{0} hι with ⟨Δ₀, _, hcol⟩
+  refine ⟨1 - prioSaving σ, Δ₀, ?_, fun _ G _ hΔ hsp => ?_⟩
+  · linarith [hjkSaving_lt_prioSaving hσ0 hσ1]
+  · exact hcol G hΔ (le_of_lt hσ0) (le_of_lt hσ1) hsp
 
-/-- **Surpassing the `1 / 8` Priority-Sampling Barrier on Reed's Conjecture**:
+/-- **Surpassing `1 / 8` on Reed's Conjecture for Large `Δ - ω`**:
 There exist `ζ > 1 / 8` and `g₀ : ℕ` such that every finite simple graph `G` with
 `ω(G) + g₀ ≤ Δ(G)` satisfies `χ(G) ≤ ⌈(1 - ζ) * (Δ(G) + 1) + ζ * ω(G)⌉`. -/
 @[open_question, search_keys "Reed's conjecture 1/8" "Hurley Verclos Kang 2022"
@@ -95,28 +105,6 @@ theorem reedBoundBeyondOneEighthCliqueRatio_proved : ReedBoundBeyondOneEighthCli
   rw [hcoef]
   exact hbound G hΔ hω
 
-/-- **Strictly Improving the Hurley–de Joannis de Verclos–Kang Local-Sparsity Saving Curve**:
-For every `σ ∈ (0, 1)` and `ι > 0`, there exists a constant `c < 1 - (σ / 2 - σ ^ (3 / 2) / 6)`
-such that every `σ`-locally sparse graph `G` of sufficiently large maximum degree `Δ` satisfies
-`χ(G) ≤ ⌈(c + ι) * Δ⌉`. -/
-@[open_question, search_keys "locally sparse graphs chromatic number"
-  "Hurley de Joannis de Verclos Kang" "priority sampling nibble" "Ahlswede Katona"]
-def LocalSparsityStrictBeyondHJK : Prop :=
-  ∀ σ ι : ℝ, 0 < σ → σ < 1 → 0 < ι →
-    ∃ (c : ℝ) (Δ₀ : ℕ),
-      c < 1 - hjkSaving σ ∧
-      ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
-        Δ₀ ≤ G.maxDegree →
-        IsLocallySparse G σ →
-        G.chromaticNumber ≤ (Nat.ceil ((c + ι) * (G.maxDegree : ℝ)) : ℕ∞)
-
-theorem localSparsityStrictBeyondHJK_proved : LocalSparsityStrictBeyondHJK := by
-  intro σ ι hσ0 hσ1 hι
-  rcases chromaticNumber_le_of_isLocallySparse.{0} hι with ⟨Δ₀, _, hcol⟩
-  refine ⟨1 - prioSaving σ, Δ₀, ?_, fun _ G _ hΔ hsp => ?_⟩
-  · linarith [hjkSaving_lt_prioSaving hσ0 hσ1]
-  · exact hcol G hΔ (le_of_lt hσ0) (le_of_lt hσ1) hsp
-
 /-! ## Open Frontier Conjectures -/
 
 /-- **Reed's Conjecture (1998)**:
@@ -131,16 +119,29 @@ def ReedConjecture : Prop :=
 There exists `Δ₀ : ℕ` such that every finite simple graph `G` with `Δ₀ ≤ Δ(G)` satisfies
 `χ(G) ≤ ⌈(Δ(G) + 1 + ω(G)) / 2⌉`. -/
 @[open_question, search_keys "asymptotic Reed's conjecture" "large maximum degree Reed conjecture"
-  "Delcourt Postle" "Bourquin Postle"]
+  "Delcourt Postle" "Hurley Verclos Kang"]
 def ReedConjectureAsymptotic : Prop :=
   ∃ Δ₀ : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     Δ₀ ≤ G.maxDegree →
     G.chromaticNumber ≤ (Nat.ceil (((G.maxDegree : ℝ) + 1 + (G.cliqueNum : ℝ)) / 2) : ℕ∞)
 
+/-- **Uniform Large-Degree `ζ > 1 / 8` Bound Across All Clique Sizes**:
+There exist `ζ > 1 / 8` and `Δ₀ : ℕ` such that every finite simple graph `G` with
+`Δ₀ ≤ Δ(G)` (including the near-clique regime `Δ(G) - g₀ < ω(G) ≤ Δ(G)`) satisfies
+`χ(G) ≤ ⌈(1 - ζ) * (Δ(G) + 1) + ζ * ω(G)⌉`. -/
+@[open_question, search_keys "Reed's conjecture large degree beyond 1/8"
+  "Reed 1998 high clique" "Rabern dense clusters"]
+def ReedBoundBeyondOneEighthLargeDegree : Prop :=
+  ∃ (ζ : ℝ) (Δ₀ : ℕ), (1 : ℝ) / 8 < ζ ∧
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+      Δ₀ ≤ G.maxDegree →
+      G.chromaticNumber ≤ (Nat.ceil ((1 - ζ) * ((G.maxDegree : ℝ) + 1) +
+        ζ * (G.cliqueNum : ℝ)) : ℕ∞)
+
 /-- **Zero-Additive-Constant `ζ = 1 / 4` Threshold on Reed's Conjecture**:
 There exists `g₀ : ℕ` such that every finite simple graph `G` with `ω(G) + g₀ ≤ Δ(G)` satisfies
 `χ(G) ≤ ⌈(3 / 4) * (Δ(G) + 1) + (1 / 4) * ω(G)⌉`. -/
-@[open_question, search_keys "Reed's conjecture 1/4" "Bourquin Postle" "local sparsity coloring"]
+@[open_question, search_keys "Reed's conjecture 1/4" "local sparsity coloring"]
 def ReedConjectureOneQuarterGap : Prop :=
   ∃ g₀ : ℕ, ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
     G.cliqueNum + g₀ ≤ G.maxDegree →
