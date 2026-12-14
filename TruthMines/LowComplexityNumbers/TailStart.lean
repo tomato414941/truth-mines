@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.LowComplexityNumbers.Separation
-public import TruthMines.DigitIndependence.Written
 public import TruthMines.IndependentBases.Rescale
 
 /-!
