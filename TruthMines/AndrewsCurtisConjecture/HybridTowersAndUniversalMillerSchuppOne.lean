@@ -198,7 +198,10 @@ theorem acEquiv_autTwistedReflectY_twistedBS_slot1 (a c : ℤ) (W : FreeGroup (F
     (ACEquiv.trans (acEquiv_autTwistedReflectY_twistedBS a c W) hSwap0.symm)
 
 /-- The two-parameter **Hybrid Baumslag–Solitar / Twisted-BS Tower**
-`H(a, n) = ⟨x, y | x⁻¹ * y^n * x * (y^(n + 1))⁻¹, x^(a + 1) * y * (x^a)⁻¹ * y⟩` (`a n : ℤ`). -/
+`H(a, n) = ⟨x, y | x⁻¹ * y^n * x * (y^(n + 1))⁻¹, x^(a + 1) * y * (x^a)⁻¹ * y⟩` (`a n : ℤ`).
+Note that up to first-relator inversion and cyclic permutation, `H(3, 2)` recovers the specific
+length-16 presentation `(x y³ x⁻¹ y⁻², x⁴ y x⁻³ y)` studied in Panteleev–Ushakov
+(`arXiv:1609.00325`, §6.3 Table 3), while `H(1, n)` and `H(2, n)` recover `AK(n)` and `P₂(n)`. -/
 def hybridTower (a n : ℤ) : BalancedPresentation 2 :=
   ![baumslagSolitarRelator n, twistedBSRelator a 1]
 

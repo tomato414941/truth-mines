@@ -16,6 +16,11 @@ lean_reduction = [
   "TruthMines.AndrewsCurtisConjecture.StabilizationAndTowerClassification",
   "TruthMines.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne",
   "TruthMines.AndrewsCurtisConjecture.RankTwoWhiteheadAndPeakObstructions",
+  "TruthMines.AndrewsCurtisConjecture.ExactPeakLength14X1",
+  "TruthMines.AndrewsCurtisConjecture.ValleyMillerSchuppP2Two",
+  "TruthMines.AndrewsCurtisConjecture.ExactPeakSolitarBurnsMacedonskaTwo",
+  "TruthMines.AndrewsCurtisConjecture.ValleyAkbulutKirbyThree",
+  "TruthMines.AndrewsCurtisConjecture.ChiralValleyTwistedBSX2",
 ]
 
 [[claims.inputs]]

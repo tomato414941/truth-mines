@@ -1,14 +1,14 @@
-# Automorphism Invariance, Rank-2 vs. Stabilized Obstructions, and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
+# Automorphism Invariance, Rank-2 vs. Stabilized Obstructions, Exact Cyclic-Peak Valleys, and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
 
-This package establishes ten novel machine-checked theorem families (built on a first-principles
+This package establishes eleven machine-checked theorem families (built on a first-principles
 formalization of Nielsen's 1924 `Aut(F₂)` generation theorem) in two-generator and stabilized
 Andrews–Curtis theory (`FreeGroup (Fin r)` under elementary moves `AC1` inversion, `AC2` right
-multiplication, and single-generator `AC3` conjugation), advancing the automorphism-invariance,
-rank-2 vs. 1-stabilized obstruction, cyclic-peak valley threshold, and equivalence-class reduction
-problems studied by Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.00325*, 2016), Lackenby
-(*arXiv:2606.06122*, June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*,
-*arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, July 2026), and Gaur (*Zenodo*
-`10.5281/zenodo.24035724`, November 2026).
+multiplication, and single-generator `AC3` conjugation), advancing the infinite-family
+automorphism-invariance, rank-2 vs. 1-stabilized obstruction, exact cyclic-peak valley threshold,
+and equivalence-class reduction problems studied by Miller–Schupp (1999), Panteleev–Ushakov
+(*arXiv:1609.00325*, 2016), Lackenby (*arXiv:2606.06122*, June 2026), Fagan, Tarquini, Shehper,
+Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, July 2026), and Gaur
+(*Zenodo* `10.5281/zenodo.24035724`, November 2026).
 
 ## Main Results
 
@@ -111,18 +111,24 @@ problems studied by Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.003
      `X3_block2`; `14_2`, `X4_block2`) to **at most 4 literal `ACEquiv` classes** (`X1`, `X2`,
      `14_1`, `14_2`), with `X1`, `14_1`, and `14_2` each unconditionally `Aut(F₂)`-invariant (and
      directly replayed via 163,309 atomic moves in `certificates/andrews-curtis-conjecture/`).
-     In Gaur's 9-block / 50-presentation census partition — `X1` (`22` presentations across
-     `AAAABBB,ABABBAb`, `AABAbab,ABaBAbb`, `AABaB,ABBBBBAbb`, `AABabaB,ABaBAbb`), `X2` (`4` in
-     `AAAABaB,ABBBAbb`), `X3` (`16` across `AAABaaB,ABBBabb` [`14_1`] and `AABBaab,ABABabb`), and
-     `X4` (`8` across `AAABaab,ABBBabb` [`14_2`] and `AABAAbb,ABBAbab`) — conditional on Gaur's
-     intra-block literal-AC partition, the 46 non-`X2` presentations fall into at most 3
-     `Aut(F₂)`-invariant literal `ACEquiv` classes (`X1`, `14_1`, `14_2`). Note that because
-     `GL₂(ℤ)` is infinite (`[GL₂(ℤ) : D₆] = ∞`, e.g., transvections `[[1, k], [0, 1]]` yield
-     infinitely many `D₆`-cosets), `X2`'s full unstabilized `Out(F₂) ≅ GL₂(ℤ)` orbit is infinite;
-     the `4` enumerated length-14 presentations in Gaur's `AAAABaB,ABBBAbb` block form the finite
-     signed-permutation `B₂ = ⟨autInvertX, autInvertY, autSwap⟩` orbit of size
-     `[B₂ : B₂ ∩ D₆] = 8 / 2 = 4` (`{X2, autInvertX X2, autSwap X2, (autInvertX * autSwap) X2}`
-     modulo `B₂ ∩ D₆ = ⟨autInvertBoth⟩`).
+     (Gaur `10.5281/zenodo.24035724` reports 50 undecided length-14 presentations partitioned into
+     those 9 blocks — `22` in `X1`, `4` in `X2`, `16` in `X3`, and `8` in `X4`; our Lean theorems
+     directly define and merge the 9 explicit block representative pairs without relying on external
+     re-enumeration of the 50 strings.)
+     For `X2 = T(1, 2; 3, 1)`, our theorems distinguish three levels cleanly:
+     (i) **Proven rank-2 subgroup invariance**: `TwistedDihedralAutF2 3 1` (`D₆` of order 12 in
+     `GL₂(ℤ)`) is contained in the `ACEquiv`-stabilizer of `X2`, reducing the 8 signed-permutation
+     presentations `B₂ · X2` (`B₂ = ⟨autInvertX, autInvertY, autSwap⟩`) to **4 length-14 coset
+     representatives** `{X2, autInvertX X2, autSwap X2, (autInvertX * autSwap) X2}` modulo
+     `B₂ ∩ D₆ = ⟨autInvertBoth⟩`; because `D₆` is only a lower bound on the true `ACEquiv`
+     stabilizer, the **unbounded** rank-2 `ACEquiv`-orbit size of `X2` under `Aut(F₂)` (including
+     whether those 4 coset representatives represent 4 distinct unbounded `ACEquiv` classes)
+     **remains open**;
+     (ii) **Bounded rank-2 valley separation (`cap = 22`)**: up to cyclic total length `22`
+     (Result 11 below), `X2` is strictly separated in `FreeGroup (Fin 2)` from `trivialPresentation 2`
+     and from all 3 other `B₂ / (B₂ ∩ D₆)` representatives; and
+     (iii) **1-stabilized full `Aut(F₂)`-invariance**: after one stabilization to
+     `FreeGroup (Fin 3)` (Result 7 below), all `φ ∈ Aut(F₂)` collapse `X2` into one `AC₃` class.
 
 7. **1-Stabilized Universal `Aut(F₂)`-Invariance of Trivial-Group Presentations, Infinite 2D
    Icosahedral `A₅` Quotient Filter, and Complete Infinite `ACTrivial` Crosses of `T(a, b; 3, 1)`
@@ -137,11 +143,15 @@ problems studied by Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.003
      (`x ↦ (0 1 2 3 4)`, `y ↦ (1 2 4)`), and machine-checks that `icosaHom.range =
      alternatingGroup (Fin 5)` (`A₅` of order 60). Thus every presentation in the two-parameter
      sublattice `T(5k + 1, 3m + 1; 3, 1)` (`k m : ℤ`) surjects onto `A₅` and does **not** present
-     the trivial group (`¬ ACTrivial (stabilizeIter s ...)` for all `s : ℕ`). Because every
-     presentation in `T(a, b; 3, 1)` is perfect (`det [[3, 2], [2, 1]] = -1`, `H₁ = 0`), this `A₅`
-     quotient filter rules out perfect non-trivial lattice points such as length-10 `T(1, 1; 3, 1)`
-     and isolates `X2 = T(1, 2; 3, 1)` and `X1 ~_{AC} T(2, 1; 3, 1)` of length 14 as the minimal
-     trivial-group frontier points of `T(a, b; 3, 1)`.
+     the trivial group (`¬ ACTrivial (stabilizeIter s ...)` for all `s : ℕ`). Role in the tower
+     classification: because every presentation in `T(a, b; 3, 1)` has trivial abelianization
+     (`det [[3, 2], [2, 1]] = -1`, `H₁ = 0`), abelian invariants cannot tell which lattice points
+     present the trivial group; this `A₅` quotient filter rules out non-trivial perfect lattice
+     points such as the length-12 presentation `T(1, 1; 3, 1)` (`|x⁴ y x⁻¹ y| + |y² x y⁻¹ x| =
+     7 + 5 = 12`) and isolates `X2 = T(1, 2; 3, 1)` and `X1 ~_{AC} T(2, 1; 3, 1)` of length 14 as
+     the shortest positive-parameter (`a, b ≥ 1`) trivial-group candidates in `T(a, b; 3, 1)`
+     (non-trivial quotient separation applies only to non-trivial groups, whereas `X2` itself
+     presents the trivial group as certified below).
    - `acEquiv_stabilizePresentation_applyAut_of_normalClosure_eq_top`,
      `normalClosure_length14CensusX2_eq_top`,
      `acEquiv_stabilizePresentation_applyAut_length14CensusX2`,
@@ -187,7 +197,9 @@ problems studied by Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.003
      both parameter reflection dualities `a ↔ -a - 1` and `n ↔ -n - 1`. At `a = 2`, this upgrades
      `P₂(n)` and `P₅(n)` (`14_1, 16_2, 18_1, 20_1, 22_1, 24_1, ...`) to unconditional **full
      `Aut(F₂)`-invariance for every integer `n : ℤ`** and generalizes `P₂(n) ~_{AC} P₅(n)` to
-     `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC} MS(n, y xᵃ y x⁻ᵃ)` (`∀ a n : ℤ`).
+     `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC} MS(n, y xᵃ y x⁻ᵃ)` (`∀ a n : ℤ`), while at `(a, n) = (3, 2)`
+     it recovers and generalizes the isolated length-16 presentation `(x y³ x⁻¹ y⁻², x⁴ y x⁻³ y)`
+     of Panteleev–Ushakov (`arXiv:1609.00325`, §6.3 Table 3) to the full `ℤ × ℤ` lattice.
    - `akbulutKirby_acEquiv_hybridTower_one`, `acEquiv_autF2_akbulutKirby`,
      `acEquiv_akbulutKirby_reflect`:
      Proves by integer induction on `n : ℤ` that `akbulutKirby n ~_{AC} hybridTower 1 n`, yielding a
@@ -257,31 +269,81 @@ problems studied by Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.003
       certificates (`checkClosedCyclicValley`, zero `native_decide`) and atomic cyclic-peak replays
       (`checkAtomicCyclicReplay`) for `ACEquivBoundedCyclic` and `ACEquivBoundedRaw`.
 
+11. **Concrete Pure-Kernel Exact Minimal Cyclic-Peak Thresholds and Closed-Valley Separations on
+    `X1`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`, `AK(3)`, and `X2 = T(1, 2; 3, 1)`
+    (`ExactPeakLength14X1.lean`, `ValleyMillerSchuppP2Two*.lean`,
+    `ExactPeakSolitarBurnsMacedonskaTwo.lean` / `ExactPeakSBMTwo*.lean`,
+    `ValleyAkbulutKirbyThree*.lean`, `ChiralValleyTwistedBSX2*.lean`)**:
+    - **Exact minimal cyclic peak `= 18` on `X1`** (`exact_minimal_cyclicPeak_length14CensusX1_autSwap`,
+      `exact_minimal_cyclicPeak_length14CensusX1_block2`,
+      `not_acEquivBoundedCyclic_17_length14CensusX1_trivial`): Certifies the `223`-state `cap = 17`
+      closed cyclic valley on `X1` together with `383`-move and `320`-move `cap = 18` atomic replays,
+      determining the exact minimal cyclic total-length peak `18` (`+4` above `14`) for both
+      `X1 ↔ applyAut autSwap X1` and `X1 ↔ length14CensusX1Block2` (and cyclic peak `≥ 18` to
+      `trivialPresentation 2`).
+    - **Exact minimal cyclic peak `= 21` on `14_2 = SBM(2, 2)`**
+      (`exact_minimal_cyclicPeak_solitarBurnsMacedonska_two_autInvertY`,
+      `not_acEquivBoundedCyclic_20_solitarBurnsMacedonska_two_trivial`): Certifies the `945`-state
+      `cap = 20` closed cyclic valley together with a `168`-move `cap = 21` atomic replay,
+      determining the exact minimal cyclic peak `21` (`+7` above `14`) for
+      `SBM(2, 2) ↔ applyAut autInvertY (SBM(2, 2))` (and cyclic peak `≥ 21` to
+      `trivialPresentation 2`).
+    - **Cyclic & raw peak sandwich `21 ≤ min_cyc_peak ≤ 27` on `14_1 = P₂(2)`**
+      (`not_acEquivBoundedCyclic_20_millerSchuppP2_two` + Result 4's `137`-move `cap = 27` replay):
+      Certifies the `521`-state `cap = 20` closed cyclic valley separating `P₂(2)` from both
+      `applyAut autSwap (P₂(2))` and `trivialPresentation 2`.
+    - **Closed cyclic valley barrier `≥ 18` on `AK(3)` (`13_1`)**
+      (`not_acEquivBoundedCyclic_14_akbulutKirby_three_trivial`,
+      `not_acEquivBoundedCyclic_17_akbulutKirby_three`): Certifies the `1`-state `cap = 14`
+      singleton `+2` cliff and the `1,000`-state `cap = 17` closed cyclic valley on `AK(3)`,
+      proving every unrestricted rank-2 trivialization must reach cyclic (and raw) total length
+      `≥ 18`.
+    - **Chiral `1,244`-state `cap = 22` valley barrier (`≥ 23`) across all 4 `B₂ / (B₂ ∩ D₆)`
+      cosets vs. 1-stabilized collapse on `X2 = T(1, 2; 3, 1)`**
+      (`not_acEquivBoundedCyclic_16_length14CensusX2_autSwap`,
+      `rankTwo_chiral_valley_vs_stabilized_collapse_length14CensusX2`): Certifies the `1`-state
+      `cap = 16` `+3` cliff and the `1,244`-state `cap = 22` closed cyclic valley separating `X2`
+      in rank 2 from `trivialPresentation 2` and from all three other signed-permutation coset
+      representatives `autInvertX X2`, `autSwap X2`, and `(autInvertX * autSwap) X2`, contrasted
+      with unconditional 1-stabilized equivalence across all `φ ∈ Aut(F₂)` in `FreeGroup (Fin 3)`.
+
 ## Comparison with Prior Art
 
-- **Classical Foundations (`NielsenAutF2Generation.lean`, `MS(1, w)`, `a = 1` `AK(n)` slice)**:
+- **Classical Foundations & Panteleev–Ushakov (`arXiv:1609.00325`, 2016)**:
   We formalize Nielsen (*Math. Ann.* 91, 1924) `⟨autTransvectionX, autSwap, Inn(F₂)⟩ = Aut(F₂)`
-  and Miller–Schupp (1999) `MS(1, w)` triviality (`expSumX w = 0`) as self-contained supporting
-  foundations, and recover Myasnikov et al. (2002) / Panteleev–Ushakov (*arXiv:1609.00325*, 2016,
-  Proposition 3.7) on `AK(n)` as the `a = 1` slice of our two-parameter Hybrid Tower `H(a, n)`
-  (and as a recovered special case of 1-stabilized trivial-group invariance).
+  and Miller–Schupp (1999) `MS(1, w)` / `MS(-2, w)` triviality (`expSumX w = 0`) from first
+  principles. Compared with Panteleev–Ushakov (`arXiv:1609.00325`, Proposition 3.7 on `AK(n)` for
+  `n > 2` and the isolated length-16 instance `(x y³ x⁻¹ y⁻², x⁴ y x⁻³ y)` in §6.3 Table 3, p. 18,
+  which matches `H(3, 2)` up to first-relator inversion and cyclic shift), our two-parameter Hybrid
+  Tower `H(a, n)` extends full `Aut(F₂)`-invariance, reflection dualities `a ↔ -a - 1` and
+  `n ↔ -n - 1`, and universal equivalence `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC} MS(n, y xᵃ y x⁻ᵃ)` across
+  **all integers `a, n ∈ ℤ`**, unifying `AK(n) ~_{AC} H(1, n)` (`∀ n : ℤ`), `P₂(n) = H(2, n)`
+  (`∀ n : ℤ`), and `H(3, 2)` in a single parametric theorem.
 - **Vs. Carreras (`arXiv:2607.23611`, July 2026)**: Carreras gave finite move certificates only at
   `n = 2` for `P₁(2) ~_{AC} P₆(2)` (Theorem 1) and `P₂(2) ~_{AC} P₅(2)` (Theorem 2), establishing
   only single-reflection `σ_y`-invariance on `14_2` and `14_1` via 2-letter/slot-swap macro certificates.
   We prove (a) universal `BS(n, n + 1)` transvection invariance `psiAutX a b` for all `n a b : ℤ`
   and arbitrary second relators `W`, (b) closed-form inductive equivalences `P₁(n) ~_{AC} P₆(n)`
   and `P₂(n) ~_{AC} P₅(n)` for **every integer `n : ℤ`**, (c) a pure-kernel 137-elementary-move
-  single-generator peak-27 swap replay on `14_1` and (d) unconditional **full `Aut(F₂)`-invariance** on `14_1`, `14_2`, `P₂(n)`, `P₅(n)`,
-  `H(a, n)` (`∀ a n : ℤ`), `SBM(n, n)`, `SBM(2, n)`, `SBM(n, 2)`, and `X1`.
+  single-generator peak-27 swap replay on `14_1` plus the **exact** minimal cyclic peak `21` for
+  `σ_y` on `14_2 = SBM(2, 2)`, and (d) unconditional **full `Aut(F₂)`-invariance** on `14_1`,
+  `14_2`, `P₁(n)`, `P₂(n)`, `P₅(n)`, `P₆(n)`, `H(a, n)` (`∀ a n : ℤ`), `SBM(n, n)`, `SBM(2, n)`,
+  `SBM(n, 2)`, and `X1`.
 - **Vs. Fagan, Tarquini, Shehper, Gukov et al. (`arXiv:2606.21611`, ICML 2026)**: Their RL/BFS census
   partitioned 550 unsolved `MS(n, w)` presentations (`1 ≤ n ≤ 7`, `|w| ≤ 7`) into 261 Table-3 classes
-  under a raw length cap; our high-peak parametric transvection and `P₁`/`P₂` ladders merge 26 pairs
-  of those 261 Table-3 minimal representatives (`261 → 235`), and our `shell_dichotomy_word` closed-valley engine reduces unbounded-conjugation cyclic & raw peak lower bounds to finite pure-kernel valley certificates.
+  under a raw length cap; our high-peak parametric transvection and `P₁`/`P₂` ladders merge 26
+  independent pairs of those 261 Table-3 minimal representatives (reducing the upper bound on
+  open Table-3 classes from 261 to **at most 235**), while our `shell_dichotomy_word` closed-valley
+  certificates establish rigorous unbounded-conjugation cyclic & raw peak lower bounds (`≥ 18` on
+  `AK(3)` and `X1`, `≥ 21` on `14_1` and `14_2`, `≥ 23` on `X2`).
 - **Vs. Gaur (`10.5281/zenodo.24035724`, November 2026) & Lackenby (`arXiv:2606.06122`, June 2026)**:
-  Gaur partitioned the 50 undecided length-14 presentations into 9 literal-AC blocks and merged them
-  into 4 classes (`X1..X4`) only modulo outer `Aut(F₂)` *triviality equivalence*; we prove literal
-  `ACEquiv` collapse of all 9 block representatives to **at most 4 literal `ACEquiv` classes**
-  (`X1`, `X2`, `14_1`, `14_2`), full unstabilized `Aut(F₂)`-invariance of `X1`, `D₆`-invariance and
-  1-stabilized full `Aut(F₂)`-invariance of `X2 = T(1, 2; 3, 1)` contrasted against rank-2 complete-`K₄` Whitehead and non-primitivity obstructions that vanish under 1-stabilization, and complete
-  the `ACTrivial` crosses and `A₅`-surjective perfect non-trivial filter of `T(a, b; 3, 1)` and
-  `SBM(m, n)`.
+  Gaur listed 9 literal-AC block representatives and grouped them into 4 classes (`X1..X4`) only
+  modulo outer `Aut(F₂)` *triviality equivalence*; we prove literal `ACEquiv` collapse of all 9
+  explicit block representatives to **at most 4 literal `ACEquiv` classes** (`X1`, `X2`, `14_1`,
+  `14_2`), exact minimal cyclic peak `18` on `X1 ↔ X1_block2` and `X1 ↔ autSwap X1`, full
+  unstabilized `Aut(F₂)`-invariance of `X1`, `D₆`-invariance plus `cap = 22` rank-2 valley
+  separation of the 4 `B₂ / (B₂ ∩ D₆)` coset representatives of `X2 = T(1, 2; 3, 1)` contrasted
+  with 1-stabilized full `Aut(F₂)`-invariance (leaving unbounded rank-2 `ACEquiv` among the 4 coset
+  representatives open), rank-2 non-primitivity and complete-`K₄` Whitehead structure vanishing
+  under 1-stabilization, and complete `ACTrivial` crosses and `A₅` non-trivial group filtering on
+  `T(a, b; 3, 1)` and `SBM(m, n)`.

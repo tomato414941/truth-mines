@@ -2,12 +2,13 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating
 import TruthMines.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne
 
 /-!
-# Rank-2 Whitehead Multigraph Obstructions, Non-Primitivity, and Exact Cyclic-Peak Theorems
+# Rank-2 Whitehead Multigraph Obstructions, Non-Primitivity, and Cyclic-Peak Shell Dichotomy
 
-This module establishes rank-2-specific Andrews–Curtis obstructions and exact minimal cyclic-peak /
-valley-separation theorems on `FreeGroup (Fin 2)` that **vanish upon a single stabilization** to
-`FreeGroup (Fin 3)`, focusing on the minimal open counterexample candidates `X2 = T(1, 2; 3, 1)`
-and `AK(3)` (`13_1`) alongside the length-14 frontier points `14_1`, `14_2`, and `X1`:
+This module establishes rank-2-specific Andrews–Curtis obstructions and the unrestricted
+cyclic-peak shell-dichotomy / closed-valley verification engine on `FreeGroup (Fin 2)` that
+**vanish upon a single stabilization** to `FreeGroup (Fin 3)`, focusing on the minimal open
+counterexample candidates `X2 = T(1, 2; 3, 1)` and `AK(3)` (`13_1`) alongside the length-14
+frontier points `14_1`, `14_2`, and `X1`:
 
 1. **Exact Surjection of `icosaHom` onto `alternatingGroup (Fin 5)` (`A₅` of Order 60)**:
    - `icosaHom_range_eq_alternatingGroup`, `quotient_twistedBSTower_mod5_mod3_surjects_alternatingGroup`:
@@ -15,8 +16,9 @@ and `AK(3)` (`13_1`) alongside the length-14 frontier points `14_1`, `14_2`, and
      `y ↦ (1 2 4)`) has exact range `alternatingGroup (Fin 5)`. Consequently, every unimodular
      presentation `T(5k + 1, 3m + 1; 3, 1)` (`k m : ℤ`) — despite having trivial abelianization
      (`det [[3, 2], [2, 1]] = -1`) — defines a perfect group surjecting onto the simple icosahedral
-     group `A₅`, filtering out the length-10 point `T(1, 1; 3, 1)` and isolating `X2 = T(1, 2; 3, 1)`
-     and `X1 ~_{AC} T(2, 1; 3, 1)` of length 14 as the minimal trivial-group frontier points of
+     group `A₅`, ruling out the length-12 point `T(1, 1; 3, 1)` (`7 + 5 = 12`) as a non-trivial
+     group presentation and isolating `X2 = T(1, 2; 3, 1)` and `X1 ~_{AC} T(2, 1; 3, 1)` of
+     length 14 as the shortest positive-parameter (`a, b ≥ 1`) trivial-group points of
      `T(a, b; 3, 1)`.
 
 2. **Rank-2 Relator Non-Primitivity & Two-Slot `AC2` Lower Bound vs. 1-Stabilized Instant Primitivity**:
@@ -40,14 +42,14 @@ and `AK(3)` (`13_1`) alongside the length-14 frontier points `14_1`, `14_2`, and
      `stabilizePresentation P` disconnects the Whitehead graph (`0` edges between `{z, z⁻¹}` and
      `{x, x⁻¹, y, y⁻¹}`).
 
-4. **Unrestricted Cyclic-AC Shell Dichotomy & Exact Minimal Cyclic-Peak / Valley-Separation Theorems**:
-   - Proves the **Unrestricted Cyclic-AC Shell Dichotomy Theorem** in `FreeGroup (Fin 2)` (allowing
-     arbitrary unbounded non-cyclically-reduced intermediate conjugations) and certifies in pure
-     kernel `Bool` arithmetic (`0 native_decide`) the `+9` chiral/trivialization valley barrier
-     (`≥ 23`) on `X2`, the valley barrier (`≥ 18`) on `AK(3)`, the **exact minimal cyclic peaks**
-     `18` on `X1 ↔ applyAut autSwap X1` & `X1 ↔ length14CensusX1Block2` and `21` on
-     `14_2 ↔ applyAut autInvertY 14_2`, and the two-sided sandwich `21 ≤ min_cyc_peak ≤ 27` on
-     `14_1 ↔ applyAut autSwap 14_1`.
+4. **Unrestricted Cyclic-AC Shell Dichotomy & Pure-Kernel Closed-Valley / Cyclic-Peak Engine**:
+   - Proves the **Unrestricted Cyclic-AC Shell Dichotomy Theorem** (`shell_dichotomy_word`) in
+     `FreeGroup (Fin 2)` (allowing arbitrary unbounded non-cyclically-reduced intermediate
+     conjugations) and builds the pure-kernel GMP-keyed closed-valley and atomic cyclic-peak
+     verification theorems (`not_acEquivBoundedCyclic_of_valleyCert`,
+     `acEquivBoundedCyclic_of_checkAtomicCyclicReplay`), instantiated on concrete certificates in
+     `ExactPeakLength14X1`, `ValleyMillerSchuppP2Two`, `ExactPeakSolitarBurnsMacedonskaTwo`,
+     `ValleyAkbulutKirbyThree`, and `ChiralValleyTwistedBSX2`.
 -/
 
 set_option autoImplicit false
