@@ -49,7 +49,7 @@ noncomputable section
 /-! ### Smoothness and differential identities for `besselReducedSeries` and `realBesselJ` -/
 
 /-- `besselReducedSeries m` is smooth (`C^∞`) on `ℝ`. -/
-theorem contDiff_besselReducedSeries (m : ℕ) : ContDiff ℝ ⊤ (besselReducedSeries m) := by
+theorem contDiff_besselReducedSeries (m : ℕ) : ContDiff ℝ (⊤ : ℕ∞) (besselReducedSeries m) := by
   have heq : besselReducedSeries m =
       fun y : ℝ => (Complex.regularizedHGFun 0 {((m : ℂ) + 1)} (-(y : ℂ))).re := by
     ext y
@@ -60,11 +60,13 @@ theorem contDiff_besselReducedSeries (m : ℕ) : ContDiff ℝ ⊤ (besselReduced
     Complex.analyticOnNhd_regularizedHGFun_zero.contDiff
   have hreal : ContDiff ℝ ⊤ (Complex.regularizedHGFun 0 {((m : ℂ) + 1)}) :=
     han.restrict_scalars ℝ
-  exact Complex.reCLM.contDiff.comp (hreal.comp Complex.ofRealCLM.contDiff.neg)
+  exact (Complex.reCLM.contDiff.comp (hreal.comp Complex.ofRealCLM.contDiff.neg)).of_le le_top
 
-/-- Termwise derivative identity `S₀'(u) = -S₁(u)`. -/
-lemma contDiff_top_deriv {f : ℝ → ℝ} (hf : ContDiff ℝ ⊤ f) : ContDiff ℝ ⊤ (deriv f) :=
-  contDiff_infty.mpr (fun n => (hf.of_le le_top : ContDiff ℝ (n + 1) f).deriv')
+/-- Smoothness (`C^∞`) is preserved by `deriv`. -/
+lemma contDiff_top_deriv {f : ℝ → ℝ} (hf : ContDiff ℝ (⊤ : ℕ∞) f) :
+    ContDiff ℝ (⊤ : ℕ∞) (deriv f) :=
+  contDiff_infty.mpr (fun n =>
+    (hf.of_le (WithTop.coe_le_coe.mpr le_top) : ContDiff ℝ (n + 1) f).deriv')
 
 theorem hasDerivAt_besselReducedSeries_zero (u : ℝ) :
     HasDerivAt (besselReducedSeries 0) (-besselReducedSeries 1 u) u := by
@@ -177,10 +179,9 @@ theorem hasDerivAt_mul_besselReducedSeries_one (u : ℝ) :
       exact_mod_cast Nat.factorial_succ k
     have hfk : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
     have hk1 : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    simp only [Nat.add_sub_cancel]
+    simp only [Nat.add_sub_cancel, add_zero]
     rw [hfac, neg_eq_neg_one_mul z, mul_pow]
     field_simp [hfk, hk1]
-    ring
   have hg_bound : ∀ k : ℕ, ∀ z ∈ Ioo (-R) R, ‖g' k z‖ ≤ dom k := by
     intro k z hz
     have hzr : |z| ≤ R := (abs_lt.mpr hz).le
@@ -496,12 +497,12 @@ def abProfileDeriv (t : ℝ) : ℝ :=
   else
     -abLimitGamma / (2 * t * Real.sqrt t)
 
-lemma contDiff_abNum : ContDiff ℝ ⊤ abNum := by
+lemma contDiff_abNum : ContDiff ℝ (⊤ : ℕ∞) abNum := by
   unfold abNum
   exact contDiff_const.mul
     ((contDiff_besselReducedSeries 1).comp (contDiff_const.mul contDiff_id))
 
-lemma contDiff_abDen : ContDiff ℝ ⊤ abDen := by
+lemma contDiff_abDen : ContDiff ℝ (⊤ : ℕ∞) abDen := by
   unfold abDen
   exact (contDiff_besselReducedSeries 0).comp (contDiff_const.mul contDiff_id)
 
@@ -690,7 +691,7 @@ lemma second_deriv_abNum_one :
   have hfn : deriv abNum = fun t : ℝ =>
       ((firstZeroBesselJ1 / 2) * (firstZeroBesselJ1 / 2) ^ 2) *
         deriv (besselReducedSeries 1) ((firstZeroBesselJ1 / 2) ^ 2 * t) := by
-    ext t; rw [deriv_abNum_eq]; ring
+    ext t; rw [deriv_abNum_eq]
   have hd : HasDerivAt (deriv abNum)
       (((firstZeroBesselJ1 / 2) * (firstZeroBesselJ1 / 2) ^ 2) *
         (deriv (deriv (besselReducedSeries 1)) ((firstZeroBesselJ1 / 2) ^ 2 * 1) *
