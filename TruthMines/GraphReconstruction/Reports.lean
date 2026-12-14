@@ -41,17 +41,8 @@ theorem MatchesReport.on_labels (h : MatchesReport G D t) :
       ∀ a, a ≠ x → ∀ b, b ≠ x → (G.Adj a b ↔ (D (e x)).Adj (f a) (f b)) := by
     by_cases hx : x ∈ S
     · obtain ⟨i⟩ := hi x hx
-      let c : {a : V // a ≠ x} ≃ {b : V // b ≠ e x} := i.toEquiv
-      let d : {a : V // a = x} ≃ {b : V // b = e x} :=
-        ⟨fun _ => ⟨e x, rfl⟩, fun _ => ⟨x, rfl⟩,
-          fun a => Subtype.ext a.property.symm, fun b => Subtype.ext b.property.symm⟩
-      let f := (Equiv.sumCompl (· = x)).symm.trans <|
-        (d.sumCongr c).trans (Equiv.sumCompl (· = e x))
-      have hf (a : V) (ha : a ≠ x) : f a = (c ⟨a, ha⟩).val := by
-        simp [f, Equiv.sumCompl_symm_apply_of_neg (p := (· = x)) ha]
-      refine ⟨f, fun _ => ⟨by simp [f, d], fun a ha b hb => ?_⟩⟩
-      rw [hf a ha, hf b hb]
-      exact (i.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)).symm
+      obtain ⟨f, hfx, hf⟩ := extend_card i
+      exact ⟨f, fun _ => ⟨hfx, hf⟩⟩
     · exact ⟨Equiv.refl _, fun h' => (hx h').elim⟩
   choose f hf using lift
   refine ⟨S, hS, f, ?_, fun x hx => ?_⟩
