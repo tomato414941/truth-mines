@@ -3,25 +3,27 @@ import TruthMines.PowerSeriesLittlewood.PrefixPolynomialZaremba
 import TruthMines.PowerSeriesLittlewood.HomographySeparation
 
 /-!
-# Affirmative Resolution of Adamczewski–Bugeaud (2006) Power-Series Question 2
+# Affirmative Resolution of Adamczewski–Bugeaud (2007) Power-Series Question 2 over Infinite Fields
 
 Given an arbitrary infinite field `k` (of characteristic `0` or `p > 0`) and **any**
-badly approximable formal Laurent series `Θ ∈ Bad(k((X⁻¹)))`, we construct a
-Cantor-indexed family `Φ : (ℕ → Bool) → LaurentSeries k` of continuum-many witnesses
-in `Bad(k((X⁻¹)))` such that:
+badly approximable formal Laurent series `Θ ∈ Bad(k((X⁻¹)))`, we establish the existence of a
+noncomputable Cantor-indexed family `Φ : (ℕ → Bool) → LaurentSeries k` (via classical selection
+from non-empty Zariski-open Padé loci) of continuum-many witnesses in `Bad(k((X⁻¹)))` such that:
 
 1. For every `η : ℕ → Bool`, `1, Θ, Φ η` are linearly independent over `k[X]`.
 2. For every `η : ℕ → Bool`, `(Θ, Φ η)` satisfies the quadratic Littlewood bound
-   `liminf_{deg q → ∞} |q|² · ‖q Θ‖ · ‖q (Φ η)‖ < +∞` (with explicit constant `1 / 4`),
-   and hence the function-field Littlewood conjecture `inf_{q ≠ 0} |q| · ‖q Θ‖ · ‖q (Φ η)‖ = 0`.
-3. Every `Φ η` lies outside the `PGL₂(k(X))` rational-homography orbit of `Θ`, and for all
-   `η₁ ≠ η₂`, `Φ η₁` and `Φ η₂` lie in distinct `PGL₂(k(X))` orbits, yielding
+   `liminf_{deg q → ∞} |q|² · ‖q Θ‖ · ‖q (Φ η)‖ < +∞` (with constant `1 / 4`),
+   and hence the power-series Littlewood property `inf_{q ≠ 0} |q| · ‖q Θ‖ · ‖q (Φ η)‖ = 0`.
+3. Strengthening Question 2, every `Φ η` lies outside the `PGL₂(k(X))` rational-homography orbit of
+   `Θ`, and for all `η₁ ≠ η₂`, `Φ η₁` and `Φ η₂` lie in distinct `PGL₂(k(X))` orbits, yielding
    `Cardinal.continuum` pairwise non-homographic classes in `Quotient (polyHomographySetoid k)`.
 
 This resolves **Question 2** of Boris Adamczewski and Yann Bugeaud,
-*On the Littlewood conjecture in fields of power series*, Probab. Math. Statist. **26**
-(2006), 265–276 (`arXiv:math/0511680`, p. 3), unconditionally in the affirmative across
-all characteristics and without any recurrence or algebraicity restriction on `Θ`.
+*On the Littlewood conjecture in fields of power series*, in *Probability and Number Theory —
+Kanazawa 2005*, Adv. Stud. Pure Math. **49**, Math. Soc. Japan, Tokyo, 2007, pp. 1–20
+(`doi:10.2969/aspm/04910001`, `arXiv:math/0511680`, §2, eq. (2.2)), in the affirmative for every
+**infinite** base field `k` of arbitrary characteristic (the finite-field case of Question 2
+remains open).
 -/
 
 namespace TruthMines.PowerSeriesLittlewood
@@ -833,12 +835,13 @@ private lemma embedHalf_ne_across (η₀ η₁ : ℕ → Bool) :
   have h0 := congr_fun heq 0
   simp [embedHalf] at h0
 
-/-- Unconditional continuum-witness resolution of **Adamczewski–Bugeaud (2006) Question 2**
-in fields of formal power series: for every infinite field `k` (of arbitrary characteristic)
-and every badly approximable Laurent series `Θ ∈ Bad(k((X⁻¹)))`, there exists an explicit
-Cantor-indexed family `Φ : (ℕ → Bool) → LaurentSeries k` of `2 ^ ℵ₀` badly approximable
-series, pairwise inequivalent under `PGL₂(k(X))` rational homographies and all outside the
-`PGL₂(k(X))` orbit of `Θ`, such that `1, Θ, Φ η` are `k[X]`-linearly independent and
+/-- Continuum-witness strengthening of the affirmative resolution of **Adamczewski–Bugeaud (2007)
+Question 2** over infinite fields (`Adv. Stud. Pure Math.` **49** (2007), 1–20, §2, eq. (2.2)):
+for every infinite field `k` (of arbitrary characteristic) and every badly approximable Laurent
+series `Θ ∈ Bad(k((X⁻¹)))`, there exists a Cantor-indexed family `Φ : (ℕ → Bool) → LaurentSeries k`
+(constructed noncomputably via classical selection from Zariski-open Padé loci) of `2 ^ ℵ₀` badly
+approximable series, pairwise inequivalent under `PGL₂(k(X))` rational homographies and all outside
+the `PGL₂(k(X))` orbit of `Θ`, such that `1, Θ, Φ η` are `k[X]`-linearly independent and
 `liminf_{deg q → ∞} |q|² · ‖q Θ‖ · ‖q (Φ η)‖ < +∞` for every `η`. -/
 theorem question2_powerSeries_continuum_nonhomographic
     {Θ : LaurentSeries k} (hΘ : IsBadlyApproxSeries Θ) :
@@ -895,11 +898,11 @@ theorem question2_powerSeries_continuum_nonhomographic
     hcard⟩
 
 /-- Affirmative resolution of **Question 2** of Adamczewski and Bugeaud
-(*Probab. Math. Statist.* **26** (2006), 265–276, p. 3): over every infinite field `k`
-and for every badly approximable power series `Θ ∈ Bad(k((X⁻¹)))`, there exists
-`Φ ∈ Bad(k((X⁻¹)))` outside the `PGL₂(k(X))` orbit of `Θ` such that `1, Θ, Φ` are
-linearly independent over `k[X]` and `liminf_{deg q → ∞} |q|² · ‖q Θ‖ · ‖q Φ‖ < +∞`
-(hence `inf_{q ≠ 0} |q| · ‖q Θ‖ · ‖q Φ‖ = 0`). -/
+(*Adv. Stud. Pure Math.* **49** (2007), 1–20, `arXiv:math/0511680`, §2, eq. (2.2)) over infinite
+fields: for every infinite field `k` (of arbitrary characteristic) and every badly approximable
+power series `Θ ∈ Bad(k((X⁻¹)))`, there exists `Φ ∈ Bad(k((X⁻¹)))` (additionally outside the
+`PGL₂(k(X))` orbit of `Θ`) such that `1, Θ, Φ` are linearly independent over `k[X]` and
+`liminf_{deg q → ∞} |q|² · ‖q Θ‖ · ‖q Φ‖ < +∞` (hence `inf_{q ≠ 0} |q| · ‖q Θ‖ · ‖q Φ‖ = 0`). -/
 theorem question2_powerSeries_affirmative
     {Θ : LaurentSeries k} (hΘ : IsBadlyApproxSeries Θ) :
     ∃ Φ : LaurentSeries k,

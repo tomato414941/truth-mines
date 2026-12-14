@@ -14,8 +14,8 @@ import Mathlib.SetTheory.Cardinal.Continuum
 
 This module sets up the exact function-field Diophantine approximation model on
 `k((X⁻¹))` following Boris Adamczewski and Yann Bugeaud, *On the Littlewood
-conjecture in fields of power series*, Probab. Math. Statist. **26** (2006),
-265–276 (`arXiv:math/0511680`).
+conjecture in fields of power series*, in *Probability and Number Theory — Kanazawa 2005*, Adv. Stud. Pure Math. **49** (2007),
+1–20 (`doi:10.2969/aspm/04910001`, `arXiv:math/0511680`).
 
 Under the uniformizer identification `T = X⁻¹`, `LaurentSeries k = HahnSeries ℤ k`
 models `k((X⁻¹))`:
@@ -115,7 +115,7 @@ lemma order_polyToLaurent {P : Polynomial k} (hP : P ≠ 0) :
     omega
 
 /-- Non-Archimedean degree norm `|F| = 2 ^ (-F.order)` on `k((X⁻¹))`
-(Adamczewski–Bugeaud 2006, §1). -/
+(Adamczewski–Bugeaud 2007, §1). -/
 def laurentNorm (F : LaurentSeries k) : ℝ :=
   if F = 0 then 0 else (2 : ℝ) ^ (-F.order)
 
@@ -435,7 +435,7 @@ def IsIrrationalSeries (Θ : LaurentSeries k) : Prop :=
   ¬ IsRationalSeries Θ
 
 /-- The set `Bad` of badly approximable formal power series in `k((X⁻¹))`
-(Adamczewski–Bugeaud 2006, §1): `inf_{q ∈ k[X] \ {0}} |q| · ‖q Θ‖ > 0`. -/
+(Adamczewski–Bugeaud 2007, §1): `inf_{q ∈ k[X] \ {0}} |q| · ‖q Θ‖ > 0`. -/
 def IsBadlyApproxSeries (Θ : LaurentSeries k) : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ q : Polynomial k, q ≠ 0 →
     c ≤ laurentNorm (polyToLaurent q) * distToPoly (polyToLaurent q * Θ)
@@ -452,7 +452,7 @@ lemma isIrrationalSeries_of_isBadlyApprox {Θ : LaurentSeries k}
   linarith
 
 /-- Linear independence of `1, Θ, Φ` over `k[X]` (non-triviality condition in
-Adamczewski–Bugeaud 2006, §1–2). -/
+Adamczewski–Bugeaud 2007, §1–2). -/
 def ArePolyLinearlyIndependent (Θ Φ : LaurentSeries k) : Prop :=
   ∀ A B C : Polynomial k,
     polyToLaurent A * Θ + polyToLaurent B * Φ + polyToLaurent C = 0 →
@@ -466,7 +466,7 @@ def SatisfiesLittlewoodSeries (Θ Φ : LaurentSeries k) : Prop :=
       distToPoly (polyToLaurent q * Θ) *
       distToPoly (polyToLaurent q * Φ) < ε
 
-/-- The quadratic Littlewood property of Adamczewski–Bugeaud (2006) Question 2 (eq. 2.2):
+/-- The quadratic Littlewood property of Adamczewski–Bugeaud (2007) Question 2 (eq. 2.2):
 `liminf_{deg q → +∞} |q|² · ‖q Θ‖ · ‖q Φ‖ < +∞`. -/
 def QuadraticLittlewoodSeriesBounded (Θ Φ : LaurentSeries k) : Prop :=
   ∃ C : ℝ, 0 < C ∧ ∀ D : ℕ, ∃ q : Polynomial k, q ≠ 0 ∧ D ≤ q.natDegree ∧

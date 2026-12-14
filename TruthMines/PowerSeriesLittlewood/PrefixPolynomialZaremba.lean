@@ -7,8 +7,10 @@ import Mathlib.Algebra.MvPolynomial.Funext
 
 Proves the prefix-constrained linear-quotient extension theorem (`prefix_constrained_linear_quotients`)
 for polynomial continued fractions over any infinite field `k` of arbitrary characteristic
-(combining Blackburn 1998 orthogonal polynomial determinant non-vanishing with Friesen 2007 prefix
-subspace parameterization):
+(extending Simon R. Blackburn's 1998 Padé-determinant characterization of unconstrained normal
+polynomial continued fractions, *J. Number Theory* **68** (1998), 99–111, to an arbitrary prescribed
+prefix word `U` via an affine Bézout fiber parameterization and monomial-ray determinant
+non-vanishing):
 
 Given any non-empty prefix word `U : List (Polynomial k)` of positive-degree polynomials with
 convergent denominator `Q = wordDen U` of degree `d ≥ 1`, and any target polynomial `f : Polynomial k`
@@ -1102,7 +1104,7 @@ theorem prefix_constrained_linear_quotients [Infinite k]
     rw [Finset.mem_Icc] at hr_mem
     rcases hr_mem with ⟨hr1, hrM⟩
     by_cases hrd : r ≤ d
-    · -- Case 1 (`1 ≤ r ≤ d`): Friesen prefix witness `U' = U ++ replicate r X`
+    · -- Case 1 (`1 ≤ r ≤ d`): explicit prefix extension witness `U' = U ++ replicate r X`
       let Wr := List.replicate r (Polynomial.X : Polynomial k)
       let U' := U ++ Wr
       have hU'_ne : U' ≠ [] := by simp [U', hU_ne]
