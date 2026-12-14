@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
-"""Standalone verifier for the Andrews-Curtis length-14 Aut(F_2) and 22-class collapse certificates.
+"""Standalone verifier for the Andrews-Curtis 26-class collapse and length-14 Aut(F_2) certificates.
 
 Replays every atomic Andrews-Curtis move (AC1 inversion, AC2 right multiplication, single-generator
 AC3 conjugation) from scratch in `FreeGroup (Fin 2)` using only the Python standard library, and
 audits the 550-entry unsolved Miller-Schupp Table-2 / 261-class Table-3 partition of Fagan,
-Tarquini, Shehper, Gukov et al. (ICML 2026, arXiv:2606.21611) to verify the reduction from 261 to
-at most 239 equivalence classes.
+Tarquini, Shehper, Gukov et al. (ICML 2026, arXiv:2606.21611) to verify:
+  1. 26 independent Table-2 `MS(n, w)` cross-class collapses reducing 261 -> 235 classes;
+  2. 26 independent DIRECT Table-3 minimal-representative `(r1, r2)` collapses reducing 261 -> 235
+     classes without relying on unpublished Table-2-to-Table-3 reductions;
+  3. The 137-move atomic single-generator peak-27 certificate (`max_single <= 14`, `max_total <= 27`
+     at every atomic step); and
+  4. Hardcoded `{autTransvectionX, autSwap}` `Aut(F_2)` generator ledgers on open length-14 classes
+     `14_1` and `14_2`.
 
 Safe under `python3 -E -B -O` (no `assert` statements).
 """
@@ -21,14 +27,31 @@ VALID_LETTERS = frozenset({"x", "X", "y", "Y"})
 DEC_AC3_SLOT0 = {"x": "x", "X": "X", "y": "y", "Y": "Y"}
 DEC_AC3_SLOT1 = {"a": "x", "A": "X", "b": "y", "B": "Y"}
 
+EXPECTED_L14_PRESENTATIONS: dict[str, tuple[str, str]] = {
+    "14_1": ("XyyxYYY", "XXXYxxY"),
+    "14_2": ("XyyxYYY", "YxxyXXX"),
+}
+EXPECTED_AUT_GENERATORS: dict[str, tuple[str, str]] = {
+    "autTransvectionX": ("xy", "y"),
+    "autSwap": ("y", "x"),
+}
+EXPECTED_PEAK27_ENDPOINTS = (
+    ("xxxYXXY", "xyyXYYY"),
+    ("xyyxYYY", "xxxyXXY"),
+)
+
 
 def fail(msg: str) -> None:
     sys.stderr.write(f"VERIFICATION FAILED: {msg}\n")
     raise SystemExit(1)
 
 
+INV_MAP = {"x": "X", "X": "x", "y": "Y", "Y": "y"}
+INV_TRANS = str.maketrans("xXyY", "XxYy")
+
+
 def inv_c(ch: str) -> str:
-    return ch.swapcase()
+    return INV_MAP[ch]
 
 
 def free_red(word: str) -> str:
@@ -44,7 +67,33 @@ def free_red(word: str) -> str:
 
 
 def inv_w(word: str) -> str:
-    return "".join(inv_c(ch) for ch in reversed(word))
+    return word[::-1].translate(INV_TRANS)
+
+
+def mul_reduced(u: str, v: str) -> str:
+    lu = len(u)
+    lv = len(v)
+    lim = lu if lu < lv else lv
+    k = 0
+    while k < lim and u[lu - 1 - k] == INV_MAP[v[k]]:
+        k += 1
+    if k == 0:
+        return u + v
+    return u[: lu - k] + v[k:]
+
+
+def conj_gen_reduced(u: str, g: str) -> str:
+    if not u:
+        return ""
+    ig = INV_MAP[g]
+    start = 1 if u[0] == ig else 0
+    end = len(u)
+    if end > start and u[end - 1] == g:
+        end -= 1
+        out = u[start:end]
+        return out if start == 1 else (g + out)
+    out = u[start:end]
+    return (out + ig) if start == 1 else (g + out + ig)
 
 
 def cyc_red(word: str) -> str:
@@ -81,61 +130,96 @@ def apply_aut_word(word: str, img_x: str, img_y: str) -> str:
     return free_red("".join(out))
 
 
-def replay_opcodes(start: tuple[str, str], opcodes: str, context: str) -> tuple[str, str]:
+def replay_opcodes(
+    start: tuple[str, str],
+    opcodes: str,
+    context: str,
+    max_rel_cap: int | None = None,
+    max_tot_cap: int | None = None,
+) -> tuple[str, str]:
     u = free_red(start[0])
     v = free_red(start[1])
+    if max_rel_cap is not None and (len(u) > max_rel_cap or len(v) > max_rel_cap):
+        fail(f"{context}: initial relator length exceeds cap {max_rel_cap}")
+    if max_tot_cap is not None and (len(u) + len(v) > max_tot_cap):
+        fail(f"{context}: initial total length exceeds cap {max_tot_cap}")
     for idx, op in enumerate(opcodes):
         if op == "I":
             u = inv_w(u)
         elif op == "i":
             v = inv_w(v)
         elif op == "M":
-            u = free_red(u + v)
+            u = mul_reduced(u, v)
         elif op == "m":
-            v = free_red(v + u)
+            v = mul_reduced(v, u)
         elif op in DEC_AC3_SLOT0:
-            g = DEC_AC3_SLOT0[op]
-            u = free_red(g + u + inv_c(g))
+            u = conj_gen_reduced(u, DEC_AC3_SLOT0[op])
         elif op in DEC_AC3_SLOT1:
-            g = DEC_AC3_SLOT1[op]
-            v = free_red(g + v + inv_c(g))
+            v = conj_gen_reduced(v, DEC_AC3_SLOT1[op])
         else:
             fail(f"{context}: unknown primitive AC opcode `{op}` at index {idx}")
+        if max_rel_cap is not None and (len(u) > max_rel_cap or len(v) > max_rel_cap):
+            fail(
+                f"{context}: single-relator cap {max_rel_cap} exceeded at step {idx + 1} "
+                f"({len(u)}, {len(v)})"
+            )
+        if max_tot_cap is not None and (len(u) + len(v) > max_tot_cap):
+            fail(
+                f"{context}: total-length cap {max_tot_cap} exceeded at step {idx + 1} "
+                f"({len(u) + len(v)})"
+            )
     return (u, v)
 
 
 def apply_tamper(data: dict, mode: str) -> None:
     if mode == "move":
-        entry = data["collapses_22"][0]
+        entry = data["collapses_26"][0]
         ops = entry["primitive_opcodes"]
-        flipped = ("I" if ops[0] != "I" else "i") + ops[1:]
+        flipped = ops[:-1] + ("I" if ops[-1] != "I" else "i")
         entry["primitive_opcodes"] = flipped
     elif mode == "endpoint":
         entry = data["length14_aut_f2_generators"][3]
-        entry["img_x"] = "xy"
+        ops = entry["primitive_opcodes"]
+        entry["primitive_opcodes"] = ops[:-1] + ("I" if ops[-1] != "I" else "i")
     elif mode == "duplicate-merge":
-        # Replace collapse #20 with a redundant intra-component edge so fewer than 22 classes merge
-        dup = dict(data["collapses_22"][0])
-        data["collapses_22"][-1] = dup
+        dup = dict(data["collapses_26"][0])
+        data["collapses_26"][-1] = dup
+    elif mode == "identity-aut":
+        entry = data["length14_aut_f2_generators"][0]
+        entry["img_x"] = "x"
+        entry["img_y"] = "y"
+        entry["primitive_opcodes"] = ""
+        entry["primitive_move_count"] = 0
+    elif mode == "duplicate-table3":
+        dup = dict(data["table3_collapses_26"][0])
+        data["table3_collapses_26"][-1] = dup
     else:
         fail(f"unknown tamper mode `{mode}`")
+
+
+def class_sort_key(cid: str) -> tuple[int, int]:
+    l_str, k_str = cid.split("_")
+    return (int(l_str), int(k_str))
 
 
 def verify_bundle(data: dict) -> None:
     unsolved = data.get("benchmark_unsolved_550")
     t3 = data.get("table3_classes_261")
-    c22 = data.get("collapses_22")
-    t3_sol2 = data.get("table3_solitar_collapses_2")
+    c26 = data.get("collapses_26")
+    t3_c26 = data.get("table3_collapses_26")
+    p27 = data.get("p2_raw_atomic_peak_27")
     l14 = data.get("length14_aut_f2_generators")
 
     if not isinstance(unsolved, list) or len(unsolved) != 550:
         fail("expected exactly 550 unsolved Table-2 benchmark entries")
     if not isinstance(t3, list) or len(t3) != 261:
         fail("expected exactly 261 Table-3 minimal-representative classes")
-    if not isinstance(c22, list) or len(c22) != 22:
-        fail("expected exactly 22 Table-2 cross-class collapse certificates")
-    if not isinstance(t3_sol2, list) or len(t3_sol2) != 2:
-        fail("expected exactly 2 Table-3 Solitar-tower collapse certificates")
+    if not isinstance(c26, list) or len(c26) != 26:
+        fail("expected exactly 26 Table-2 cross-class collapse certificates")
+    if not isinstance(t3_c26, list) or len(t3_c26) != 26:
+        fail("expected exactly 26 direct Table-3 minimal-representative collapse certificates")
+    if not isinstance(p27, dict):
+        fail("missing p2_raw_atomic_peak_27 certificate")
     if not isinstance(l14, list) or len(l14) != 4:
         fail("expected 4 length-14 Aut(F_2) generator certificates")
 
@@ -181,23 +265,19 @@ def verify_bundle(data: dict) -> None:
         if occ_counter[cid] != expected_occ:
             fail(f"class `{cid}` occurrence count {occ_counter[cid]} != Table-3 {expected_occ}")
 
-    # 2. Replay all 22 Table-2 cross-class collapses and compute union-find reduction
-    parent = {cid: cid for cid in t3_map}
+    # 2. Replay all 26 Table-2 cross-class collapses and compute union-find reduction
+    parent_t2 = {cid: cid for cid in t3_map}
 
-    def find_root(x: str) -> str:
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
+    def find_t2(x: str) -> str:
+        while parent_t2[x] != x:
+            parent_t2[x] = parent_t2[parent_t2[x]]
+            x = parent_t2[x]
         return x
 
-    def class_sort_key(cid: str) -> tuple[int, int]:
-        l_str, k_str = cid.split("_")
-        return (int(l_str), int(k_str))
-
-    merges = 0
-    total_prim_22 = 0
-    for idx, item in enumerate(c22):
-        ctx = f"collapses_22[{idx}] ({item.get('lean_theorem', '?')})"
+    merges_t2 = 0
+    total_prim_t2 = 0
+    for idx, item in enumerate(c26):
+        ctx = f"collapses_26[{idx}] ({item.get('lean_theorem', '?')})"
         n = int(item["n"])
         w_src = item["w_src"]
         w_dst = item["w_dst"]
@@ -217,51 +297,116 @@ def verify_bundle(data: dict) -> None:
         got = replay_opcodes(p_src, ops, ctx)
         if got != p_dst:
             fail(f"{ctx}: replay reached {got}, expected {p_dst}")
-        total_prim_22 += cnt
+        total_prim_t2 += cnt
 
-        ra = find_root(c_src)
-        rb = find_root(c_dst)
+        ra = find_t2(c_src)
+        rb = find_t2(c_dst)
         if ra == rb:
             fail(f"{ctx}: redundant merge between already-connected classes `{c_src}` and `{c_dst}`")
         if class_sort_key(rb) < class_sort_key(ra):
             ra, rb = rb, ra
-        parent[rb] = ra
-        merges += 1
+        parent_t2[rb] = ra
+        merges_t2 += 1
 
-    remaining_classes = sum(1 for cid in t3_map if find_root(cid) == cid)
-    if merges != 22 or remaining_classes != 239:
-        fail(f"expected 22 independent merges leaving 239 classes, got merges={merges}, remaining={remaining_classes}")
+    remaining_t2 = sum(1 for cid in t3_map if find_t2(cid) == cid)
+    if merges_t2 != 26 or remaining_t2 != 235:
+        fail(
+            f"expected 26 independent Table-2 merges leaving 235 classes, "
+            f"got merges={merges_t2}, remaining={remaining_t2}"
+        )
 
-    # 3. Replay direct Table-3 minimal-representative Solitar-tower collapses (22_3 -> 22_2, 24_3 -> 24_2)
-    for idx, item in enumerate(t3_sol2):
-        ctx = f"table3_solitar_collapses_2[{idx}] ({item.get('lean_theorem', '?')})"
+    # 3. Independently replay all 26 DIRECT Table-3 minimal-representative collapses (261 -> 235)
+    parent_t3 = {cid: cid for cid in t3_map}
+
+    def find_t3(x: str) -> str:
+        while parent_t3[x] != x:
+            parent_t3[x] = parent_t3[parent_t3[x]]
+            x = parent_t3[x]
+        return x
+
+    merges_t3 = 0
+    total_prim_t3 = 0
+    for idx, item in enumerate(t3_c26):
+        ctx = f"table3_collapses_26[{idx}] ({item.get('lean_theorem', '?')})"
         c_src = item["class_src"]
         c_dst = item["class_dst"]
+        if c_src not in t3_map or c_dst not in t3_map:
+            fail(f"{ctx}: unknown Table-3 class id `{c_src}` or `{c_dst}`")
         r1_s, r2_s, _ = t3_map[c_src]
         r1_d, r2_d, _ = t3_map[c_dst]
         if (item["r1_src"], item["r2_src"]) != (r1_s, r2_s):
-            fail(f"{ctx}: source pair does not match Table-3 `{c_src}`")
+            fail(f"{ctx}: source pair does not match Table-3 minimal rep for `{c_src}`")
         if (item["r1_dst"], item["r2_dst"]) != (r1_d, r2_d):
-            fail(f"{ctx}: target pair does not match Table-3 `{c_dst}`")
+            fail(f"{ctx}: target pair does not match Table-3 minimal rep for `{c_dst}`")
         ops = item["primitive_opcodes"]
-        if len(ops) != int(item["primitive_move_count"]):
+        cnt = int(item["primitive_move_count"])
+        if len(ops) != cnt:
             fail(f"{ctx}: move count mismatch")
         got = replay_opcodes((r1_s, r2_s), ops, ctx)
         if got != (r1_d, r2_d):
             fail(f"{ctx}: replay reached {got}, expected {(r1_d, r2_d)}")
+        total_prim_t3 += cnt
 
-    # 4. Replay {autTransvectionX, autSwap} generating pair of Aut(F_2) on open length-14 classes 14_1 and 14_2
+        ra = find_t3(c_src)
+        rb = find_t3(c_dst)
+        if ra == rb:
+            fail(f"{ctx}: redundant Table-3 merge between already-connected classes `{c_src}` and `{c_dst}`")
+        if class_sort_key(rb) < class_sort_key(ra):
+            ra, rb = rb, ra
+        parent_t3[rb] = ra
+        merges_t3 += 1
+
+    remaining_t3 = sum(1 for cid in t3_map if find_t3(cid) == cid)
+    if merges_t3 != 26 or remaining_t3 != 235:
+        fail(
+            f"expected 26 independent direct Table-3 merges leaving 235 classes, "
+            f"got merges={merges_t3}, remaining={remaining_t3}"
+        )
+
+    # Ensure both partitions agree class-by-class
+    for cid in t3_map:
+        if find_t2(cid) != find_t3(cid):
+            fail(f"Table-2 vs Table-3 partition mismatch on `{cid}`: {find_t2(cid)} != {find_t3(cid)}")
+
+    # 4. Verify the 137-move atomic single-generator peak-27 certificate step-by-step
+    p27_src, p27_dst = EXPECTED_PEAK27_ENDPOINTS
+    if (p27.get("r1_src"), p27.get("r2_src")) != p27_src:
+        fail(f"p2_raw_atomic_peak_27: unexpected source endpoints {(p27.get('r1_src'), p27.get('r2_src'))}")
+    if (p27.get("r1_dst"), p27.get("r2_dst")) != p27_dst:
+        fail(f"p2_raw_atomic_peak_27: unexpected target endpoints {(p27.get('r1_dst'), p27.get('r2_dst'))}")
+    if int(p27.get("max_single_relator_length", -1)) != 14 or int(p27.get("max_total_length", -1)) != 27:
+        fail("p2_raw_atomic_peak_27: expected caps (14, 27)")
+    p27_ops = p27.get("primitive_opcodes", "")
+    if len(p27_ops) != 137 or int(p27.get("primitive_move_count", -1)) != 137:
+        fail(f"p2_raw_atomic_peak_27: expected 137 atomic moves, got {len(p27_ops)}")
+    got_p27 = replay_opcodes(p27_src, p27_ops, "p2_raw_atomic_peak_27", max_rel_cap=14, max_tot_cap=27)
+    if got_p27 != p27_dst:
+        fail(f"p2_raw_atomic_peak_27: replay reached {got_p27}, expected {p27_dst}")
+
+    # 5. Replay hardcoded {autTransvectionX, autSwap} Aut(F_2) generators on 14_1 and 14_2
     seen_l14: set[tuple[str, str]] = set()
     for idx, item in enumerate(l14):
         ctx = f"length14_aut_f2_generators[{idx}]"
         cid = item["class_id"]
         aut_name = item["automorphism"]
+        if cid not in EXPECTED_L14_PRESENTATIONS:
+            fail(f"{ctx}: unknown length-14 class_id `{cid}`")
+        if aut_name not in EXPECTED_AUT_GENERATORS:
+            fail(f"{ctx}: unknown Aut(F_2) generator `{aut_name}`")
         r1 = free_red(item["r1"])
         r2 = free_red(item["r2"])
-        if len(r1) + len(r2) != 14:
-            fail(f"{ctx}: presentation length {len(r1) + len(r2)} != 14")
-        img_x = item["img_x"]
-        img_y = item["img_y"]
+        if (r1, r2) != EXPECTED_L14_PRESENTATIONS[cid]:
+            fail(
+                f"{ctx}: presentation {(r1, r2)} does not match hardcoded canonical `{cid}` "
+                f"pair {EXPECTED_L14_PRESENTATIONS[cid]}"
+            )
+        img_x = free_red(item["img_x"])
+        img_y = free_red(item["img_y"])
+        if (img_x, img_y) != EXPECTED_AUT_GENERATORS[aut_name]:
+            fail(
+                f"{ctx}: unexpected generator images {(img_x, img_y)} for `{aut_name}`, "
+                f"expected {EXPECTED_AUT_GENERATORS[aut_name]}"
+            )
         ops = item["primitive_opcodes"]
         if len(ops) != int(item["primitive_move_count"]):
             fail(f"{ctx}: move count mismatch")
@@ -282,9 +427,10 @@ def verify_bundle(data: dict) -> None:
 
     print(
         f"Verified 550 unsolved benchmark presentations across 261 Table-3 classes, "
-        f"22 independent cross-class AC collapses ({total_prim_22} atomic AC1/AC2/AC3 moves) "
-        f"reducing 261 -> 239 open classes, 2 direct Table-3 Solitar-tower collapses, "
-        f"and full {{autTransvectionX, autSwap}} Aut(F_2) generator ledgers on 14_1 and 14_2."
+        f"26 independent Table-2 cross-class AC collapses ({total_prim_t2} atomic AC1/AC2/AC3 moves) "
+        f"and 26 independent direct Table-3 minimal-representative collapses ({total_prim_t3} atomic moves) "
+        f"reducing 261 -> 235 open classes, 137-move atomic peak-27 certificate, "
+        f"and hardcoded {{autTransvectionX, autSwap}} Aut(F_2) generator ledgers on 14_1 and 14_2."
     )
 
 
@@ -297,7 +443,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--tamper",
-        choices=("move", "endpoint", "duplicate-merge"),
+        choices=("move", "endpoint", "duplicate-merge", "identity-aut", "duplicate-table3"),
         default=None,
         help="Inject a negative-control fault before running verification.",
     )

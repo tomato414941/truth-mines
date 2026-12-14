@@ -1,4 +1,5 @@
 import TruthMines.AndrewsCurtisConjecture.BaumslagSolitarTransvections
+import TruthMines.AndrewsCurtisConjecture.NielsenAutF2Generation
 
 /-!
 # Solitar–Burns–Macedońska Two-Parameter Tower and Parametric `P₁(n) ~_{AC} P₆(n)` Theorem
@@ -1102,5 +1103,42 @@ theorem millerSchuppP1_acEquiv_millerSchuppP6 (n : ℤ) :
   exact (acEquiv_nielsenAutF2_millerSchuppP1 n hIY).symm.trans
     (millerSchuppP6_acEquiv_invertY_p1 n).symm
 
-end TruthMines.AndrewsCurtisConjecture
 
+/-- **Unconditional Full `Aut(F₂)`-Invariance on the Diagonal `SBM(n, n)` (`∀ n : ℤ`)**:
+Combining `acEquiv_nielsenAutF2_solitarBurnsMacedonska_diag` with Nielsen's Rank-2 Generation
+Theorem (`nielsenAutF2_eq_top`), every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized
+by elementary Andrews–Curtis moves on `solitarBurnsMacedonska n n` (including `n = 2`, Solitar's
+length-14 candidate counterexample `14_2`). -/
+theorem acEquiv_autF2_solitarBurnsMacedonska_diag (n : ℤ)
+    (φ : MulAut (FreeGroup (Fin 2))) :
+    ACEquiv (applyAut φ (solitarBurnsMacedonska n n)) (solitarBurnsMacedonska n n) :=
+  acEquiv_autF2_of_nielsenAutF2
+    (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_diag n hψ) φ
+
+/-- Unconditional full `Aut(F₂)`-invariance on the anti-diagonal `SBM(n, -(n + 1))` (`∀ n : ℤ`). -/
+theorem acEquiv_autF2_solitarBurnsMacedonska_antidiag (n : ℤ)
+    (φ : MulAut (FreeGroup (Fin 2))) :
+    ACEquiv (applyAut φ (solitarBurnsMacedonska n (-(n + 1))))
+      (solitarBurnsMacedonska n (-(n + 1))) :=
+  acEquiv_autF2_of_nielsenAutF2
+    (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_antidiag n hψ) φ
+
+/-- **Unconditional Full `Aut(F₂)`-Invariance of `SBM(2, n)` (`∀ n : ℤ`)**:
+Every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by elementary Andrews–Curtis moves
+on `solitarBurnsMacedonska 2 n` for every integer `n : ℤ`. -/
+theorem acEquiv_autF2_solitarBurnsMacedonska_two (n : ℤ)
+    (φ : MulAut (FreeGroup (Fin 2))) :
+    ACEquiv (applyAut φ (solitarBurnsMacedonska 2 n)) (solitarBurnsMacedonska 2 n) :=
+  acEquiv_autF2_of_nielsenAutF2
+    (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_two n hψ) φ
+
+/-- **Unconditional Full `Aut(F₂)`-Invariance of `P₁(n)` (`∀ n : ℤ`)**:
+Every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by elementary Andrews–Curtis moves
+on `millerSchuppP1 n` for every integer `n : ℤ`. -/
+theorem acEquiv_autF2_millerSchuppP1 (n : ℤ)
+    (φ : MulAut (FreeGroup (Fin 2))) :
+    ACEquiv (applyAut φ (millerSchuppP1 n)) (millerSchuppP1 n) :=
+  acEquiv_autF2_of_nielsenAutF2
+    (fun hψ => acEquiv_nielsenAutF2_millerSchuppP1 n hψ) φ
+
+end TruthMines.AndrewsCurtisConjecture

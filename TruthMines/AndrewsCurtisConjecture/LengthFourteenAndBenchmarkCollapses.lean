@@ -8,24 +8,25 @@ machine-checked `ACEquiv` collapses eliminating 22 open equivalence classes in t
 Miller–Schupp benchmark of Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, `arXiv:2606.21611`,
 Tables 2–3):
 
-1. **Zero-`native_decide` Pure-Kernel Reduced-Word Replay Engine (`WordTwo`, `PackagedMove`,
-   `checkSegments`, `acEquiv_of_checkSegments`)**:
+1. **Zero-`native_decide` Pure-Kernel Atomic Bounded Replay Engine (`WordTwo`, `AtomicMove`,
+   `checkAtomicSegments`, `acEquiv_of_checkAtomicSegments`)**:
    - Proves soundness of single-pass free-group cancellation `wordReduce` and tail-recursive word
      inversion `invWord` directly against `FreeGroup (Fin 2)` and `ACStep`, turning any
-     kernel-evaluated `checkSegments init segs target = true` (`rfl`) into a genuine `ACEquiv`
-     theorem.
-2. **Full `NielsenAutF2`-Invariance of Open Length-14 Class `14_1`
-   (`acEquiv_nielsenAutF2_millerSchuppP2_two`, `millerSchuppP2_two_acEquiv_millerSchuppP5_two`)**:
-   - Combines a 13-substitution pure-kernel certificate (`p2RawPair ↔ p2RawSwapPair`, peak word
-     length 14, peak total length 27) with Theorem 1 (`acEquiv_autTransvectionX_baumslagSolitar`)
-     to prove invariance of `millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` under every automorphism in
-     `NielsenAutF2`.
+     kernel-evaluated `checkAtomicSegments maxRel maxTot init segs target = true` (`rfl`) into a
+     genuine `ACEquiv` theorem with per-primitive-move length caps `(maxRel, maxTot)`.
+2. **Unconditional Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`
+   (`acEquiv_autF2_millerSchuppP2_two`, `millerSchuppP2_two_acEquiv_millerSchuppP5_two`)**:
+   - Combines a 137-elementary-move pure-kernel certificate (`p2RawPair ↔ p2RawAutSwapInvPair`,
+     kernel-verified primitive-move single-relator cap 14 and primitive-move total-length cap 27)
+     with Theorem 1 (`acEquiv_autTransvectionX_baumslagSolitar`) and Nielsen's Rank-2 Generation
+     Theorem (`nielsenAutF2_eq_top`) to prove unconditional invariance of
+     `millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` under every `φ : MulAut (FreeGroup (Fin 2))`.
    - Together with Panteleev–Ushakov (`arXiv:1609.00325`, 2016) on `13_1 = AK(3)` and Theorem 2
-     (`acEquiv_nielsenAutF2_solitarBurnsMacedonska_diag 2`) on `14_2 = SBM(2, 2)`, every open
-     balanced 2-generator presentation of total relator length `≤ 14` is invariant under the full
-     Nielsen automorphism group `NielsenAutF2`.
-   - Recovers Carreras's 155-move / peak-33 equivalence `P₂ ~_{AC} P₅` (`arXiv:2607.23611`,
-     Theorem 2, July 2026) as an immediate corollary with peak total length reduced to 27.
+     (`acEquiv_autF2_solitarBurnsMacedonska_diag 2`) on `14_2 = SBM(2, 2)`, every open
+     Miller–Schupp and Akbulut–Kirby balanced 2-generator presentation of total relator length
+     `≤ 14` is invariant under the full automorphism group `MulAut (FreeGroup (Fin 2))`.
+   - Derives `MS(2, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(2, y x² y x⁻²)` (`arXiv:2607.23611`, Theorem 2)
+     as an immediate consequence of `acEquiv_autF2_millerSchuppP2_two autInvertY`.
 3. **22 Benchmark Equivalence-Class Collapses (`261 → 239` Open Classes in `arXiv:2606.21611`)**:
    - Establishes explicit closed-form `ACEquiv` collapses on the exact Table-2 `MS(n, w)`
      presentations of 22 distinct open classes in Fagan et al. (`arXiv:2606.21611`), including 20
@@ -196,56 +197,95 @@ lemma beqPair_eq_true {p q : WordPair} (h : beqPair p q = true) : p = q := by
   · rw [hA] at h
     rw [beqWord_eq_true hA, beqWord_eq_true h]
 
-/-- Packaged Andrews–Curtis move on `WordPair`, compiled into elementary `ACStep` moves. -/
-inductive PackagedMove : Type
-  | swapSlots : PackagedMove
-  | invFirst : PackagedMove
-  | invSecond : PackagedMove
-  | conjFirst (c : WordTwo) : PackagedMove
-  | conjSecond (c : WordTwo) : PackagedMove
-  | mulFirstBySecond : PackagedMove
-  | mulSecondByFirst : PackagedMove
+/-- Elementary atomic Andrews–Curtis move on `WordPair`, 1-to-1 with `ACStep` (`AC1` inversion,
+`AC2` right multiplication, and single-generator `AC3` conjugation). -/
+inductive AtomicMove : Type
+  | invFirst : AtomicMove
+  | invSecond : AtomicMove
+  | conjFirstGen (g : LetterTwo) : AtomicMove
+  | conjSecondGen (g : LetterTwo) : AtomicMove
+  | mulFirstBySecond : AtomicMove
+  | mulSecondByFirst : AtomicMove
 
-/-- Computable step transition on `WordPair`. -/
-def applyPackagedMove (p : WordPair) : PackagedMove → WordPair
-  | .swapSlots => (p.2, p.1)
+/-- Computable single-step atomic transition on `WordPair`. -/
+def applyAtomicMove (p : WordPair) : AtomicMove → WordPair
   | .invFirst => (invWord p.1, p.2)
   | .invSecond => (p.1, invWord p.2)
-  | .conjFirst c => (wordReduce (c ++ p.1 ++ invWord c), p.2)
-  | .conjSecond c => (p.1, wordReduce (c ++ p.2 ++ invWord c))
+  | .conjFirstGen (g, s) => (wordReduce ((g, s) :: (p.1 ++ [(g, !s)])), p.2)
+  | .conjSecondGen (g, s) => (p.1, wordReduce ((g, s) :: (p.2 ++ [(g, !s)])))
   | .mulFirstBySecond => (wordReduce (p.1 ++ p.2), p.2)
   | .mulSecondByFirst => (p.1, wordReduce (p.2 ++ p.1))
 
-/-- Iterated replay of a list of packaged moves on `WordPair`. -/
-def replayMoves : WordPair → List PackagedMove → WordPair
-  | p, [] => p
-  | p, m :: ms => replayMoves (applyPackagedMove p m) ms
+/-- Check that `p` satisfies single-relator length bound `maxRel` and total length bound `maxTot`. -/
+def withinCaps (maxRel maxTot : ℕ) (p : WordPair) : Bool :=
+  Nat.ble p.1.length maxRel && Nat.ble p.2.length maxRel &&
+    Nat.ble (p.1.length + p.2.length) maxTot
 
-/-- Segmented checkpoint verifier bounding kernel recursion depth across replay certificates. -/
-def checkSegments : WordPair → List (List PackagedMove × WordPair) → WordPair → Bool
-  | cur, [], target => beqPair cur target
+/-- Replay atomic moves while verifying `withinCaps maxRel maxTot` at every intermediate state. -/
+def replayAtomicBounded (maxRel maxTot : ℕ) : WordPair → List AtomicMove → Option WordPair
+  | p, [] =>
+    match withinCaps maxRel maxTot p with
+    | true => some p
+    | false => none
+  | p, m :: ms =>
+    match withinCaps maxRel maxTot p with
+    | true => replayAtomicBounded maxRel maxTot (applyAtomicMove p m) ms
+    | false => none
+
+/-- Segmented atomic verifier certifying both endpoint reachability and per-primitive-step length
+caps (`maxRel`, `maxTot`) without `native_decide`. -/
+def checkAtomicSegments (maxRel maxTot : ℕ) :
+    WordPair → List (List AtomicMove × WordPair) → WordPair → Bool
+  | cur, [], target => withinCaps maxRel maxTot cur && beqPair cur target
   | cur, (chunk, mid) :: rest, target =>
-    match beqPair (replayMoves cur chunk) mid with
-    | true => checkSegments mid rest target
-    | false => false
+    match replayAtomicBounded maxRel maxTot cur chunk with
+    | some got =>
+      match beqPair got mid with
+      | true => checkAtomicSegments maxRel maxTot mid rest target
+      | false => false
+    | none => false
 
-lemma acEquiv_applyPackagedMove (p : WordPair) (m : PackagedMove) :
-    ACEquiv (evalPair p) (evalPair (applyPackagedMove p m)) := by
+lemma acEquiv_applyAtomicMove (p : WordPair) (m : AtomicMove) :
+    ACEquiv (evalPair p) (evalPair (applyAtomicMove p m)) := by
   cases m with
-  | swapSlots =>
-    exact acEquiv_swap_pair (evalWord p.1) (evalWord p.2)
   | invFirst =>
     exact acEquiv_inv_slot0 (evalWord p.1) (evalWord p.2) (evalWord_invWord p.1).symm
   | invSecond =>
     exact acEquiv_inv_slot1 (evalWord p.1) (evalWord p.2) (evalWord_invWord p.2).symm
-  | conjFirst c =>
-    refine acEquiv_conj_slot0 (evalWord p.1) (evalWord p.2) (evalWord c) ?_
-    dsimp only [applyPackagedMove]
-    rw [evalWord_wordReduce, evalWord_append, evalWord_append, evalWord_invWord]
-  | conjSecond c =>
-    refine acEquiv_conj_slot1 (evalWord p.1) (evalWord p.2) (evalWord c) ?_
-    dsimp only [applyPackagedMove]
-    rw [evalWord_wordReduce, evalWord_append, evalWord_append, evalWord_invWord]
+  | conjFirstGen g =>
+    rcases g with ⟨gb, sb⟩
+    have hs := ACEquiv.single (ACStep.conjGen (evalPair p) 0 (genIdx gb) sb)
+    have hEq :
+        updateRelator (evalPair p) 0
+          (signedGen (genIdx gb) sb * evalPair p 0 * (signedGen (genIdx gb) sb)⁻¹) =
+          evalPair (wordReduce ((gb, sb) :: (p.1 ++ [(gb, !sb)])), p.2) := by
+      funext i; fin_cases i
+      · change updateRelator (evalPair p) 0
+          (signedGen (genIdx gb) sb * evalPair p 0 * (signedGen (genIdx gb) sb)⁻¹) 0 =
+          evalWord (wordReduce ((gb, sb) :: (p.1 ++ [(gb, !sb)])))
+        rw [updateRelator_same, evalWord_wordReduce]
+        simp only [evalPair, Matrix.cons_val_zero, evalWord, evalWord_append, mul_one,
+          signedGen_inv, mul_assoc]
+      · change updateRelator (evalPair p) 0 _ 1 = evalWord p.2
+        rw [updateRelator_other _ _ (by decide)]; rfl
+    rwa [hEq] at hs
+  | conjSecondGen g =>
+    rcases g with ⟨gb, sb⟩
+    have hs := ACEquiv.single (ACStep.conjGen (evalPair p) 1 (genIdx gb) sb)
+    have hEq :
+        updateRelator (evalPair p) 1
+          (signedGen (genIdx gb) sb * evalPair p 1 * (signedGen (genIdx gb) sb)⁻¹) =
+          evalPair (p.1, wordReduce ((gb, sb) :: (p.2 ++ [(gb, !sb)]))) := by
+      funext i; fin_cases i
+      · change updateRelator (evalPair p) 1 _ 0 = evalWord p.1
+        rw [updateRelator_other _ _ (by decide)]; rfl
+      · change updateRelator (evalPair p) 1
+          (signedGen (genIdx gb) sb * evalPair p 1 * (signedGen (genIdx gb) sb)⁻¹) 1 =
+          evalWord (wordReduce ((gb, sb) :: (p.2 ++ [(gb, !sb)])))
+        rw [updateRelator_same, evalWord_wordReduce]
+        simp only [evalPair, Matrix.cons_val_one, Matrix.cons_val_zero, evalWord, evalWord_append,
+          mul_one, signedGen_inv, mul_assoc]
+    rwa [hEq] at hs
   | mulFirstBySecond =>
     have hs := ACEquiv.single (ACStep.mulRight (evalPair p) 0 1 (by decide))
     have hEq :
@@ -277,35 +317,54 @@ lemma acEquiv_applyPackagedMove (p : WordPair) (m : PackagedMove) :
           evalWord_wordReduce, evalWord_append]
     rwa [hEq] at hs
 
-lemma acEquiv_replayMoves (init : WordPair) (moves : List PackagedMove) :
-    ACEquiv (evalPair init) (evalPair (replayMoves init moves)) := by
-  induction moves generalizing init with
-  | nil => exact ACEquiv.refl _
-  | cons m ms ih => exact (acEquiv_applyPackagedMove init m).trans (ih (applyPackagedMove init m))
+lemma acEquiv_of_replayAtomicBounded {maxRel maxTot : ℕ} :
+    ∀ {init out : WordPair} {moves : List AtomicMove},
+      replayAtomicBounded maxRel maxTot init moves = some out →
+      ACEquiv (evalPair init) (evalPair out)
+  | init, out, [], h => by
+    dsimp only [replayAtomicBounded] at h
+    cases hCap : withinCaps maxRel maxTot init
+    · rw [hCap] at h; cases h
+    · rw [hCap] at h; cases h; exact ACEquiv.refl _
+  | init, out, m :: ms, h => by
+    dsimp only [replayAtomicBounded] at h
+    cases hCap : withinCaps maxRel maxTot init
+    · rw [hCap] at h; cases h
+    · rw [hCap] at h
+      exact (acEquiv_applyAtomicMove init m).trans (acEquiv_of_replayAtomicBounded h)
 
-/-- **Pure-Kernel Segmented Certificate Replay Soundness**:
-Whenever `checkSegments init segs target = true` holds (discharged in the Lean kernel by `rfl`),
-`evalPair init` and `evalPair target` are `ACEquiv`. -/
-theorem acEquiv_of_checkSegments {init target : WordPair}
-    {segs : List (List PackagedMove × WordPair)}
-    (h : checkSegments init segs target = true) :
+/-- **Pure-Kernel Atomic Bounded Certificate Replay Soundness**:
+Whenever `checkAtomicSegments maxRel maxTot init segs target = true` holds (discharged in the Lean
+kernel by `rfl`), `evalPair init` and `evalPair target` are `ACEquiv`, and every intermediate
+atomic `AC1`/`AC2`/`AC3` state satisfies single-relator cap `maxRel` and total-length cap `maxTot`. -/
+theorem acEquiv_of_checkAtomicSegments {maxRel maxTot : ℕ} {init target : WordPair}
+    {segs : List (List AtomicMove × WordPair)}
+    (h : checkAtomicSegments maxRel maxTot init segs target = true) :
     ACEquiv (evalPair init) (evalPair target) := by
   induction segs generalizing init with
   | nil =>
-    rw [beqPair_eq_true h]
-    exact ACEquiv.refl _
+    dsimp only [checkAtomicSegments] at h
+    cases hCap : withinCaps maxRel maxTot init
+    · rw [hCap] at h; cases h
+    · rw [hCap, Bool.true_and] at h
+      rw [beqPair_eq_true h]
+      exact ACEquiv.refl _
   | cons hd tl ih =>
     rcases hd with ⟨chunk, mid⟩
-    dsimp only [checkSegments] at h
-    cases hMid : beqPair (replayMoves init chunk) mid
-    · rw [hMid] at h; cases h
-    · rw [hMid] at h
-      have hEq : replayMoves init chunk = mid := beqPair_eq_true hMid
-      have hStep := acEquiv_replayMoves init chunk
-      rw [hEq] at hStep
-      exact hStep.trans (ih h)
+    dsimp only [checkAtomicSegments] at h
+    cases hRep : replayAtomicBounded maxRel maxTot init chunk with
+    | none => rw [hRep] at h; cases h
+    | some got =>
+      rw [hRep] at h
+      dsimp only at h
+      cases hMid : beqPair got mid
+      · rw [hMid] at h; cases h
+      · rw [hMid] at h
+        have hGot : got = mid := beqPair_eq_true hMid
+        subst hGot
+        exact (acEquiv_of_replayAtomicBounded hRep).trans (ih h)
 
-/-! ### Section 2: Full `NielsenAutF2`-Invariance of Length-14 Class `14_1` -/
+/-! ### Section 2: Unconditional Full `Aut(F₂)`-Invariance of Length-14 Class `14_1` -/
 
 /-- The Miller–Schupp family `P₂(n) = MS(n, x⁻² y⁻¹ x² y⁻¹)` (`14_1` at `n = 2`). -/
 def millerSchuppP2 (n : ℤ) : BalancedPresentation 2 :=
@@ -343,42 +402,50 @@ lemma millerSchuppP5_acEquiv_invertY_p2 (n : ℤ) :
 def p2RawPair : WordPair :=
   ([letX, letX, letX, letYi, letXi, letXi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])
 
-def p2RawSwapPair : WordPair :=
-  ([letX, letX, letX, letY, letXi, letXi, letYi], [letX, letY, letY, letX, letYi, letYi, letYi])
+def p2RawAutSwapInvPair : WordPair :=
+  ([letX, letY, letY, letX, letYi, letYi, letYi], [letX, letX, letX, letY, letXi, letXi, letYi])
 
-def p2RawSwapSegments : List (List PackagedMove × WordPair) := [
-  ([.conjFirst [letX, letY, letXi, letXi, letXi], .mulFirstBySecond, .conjFirst [letY, letX], .swapSlots],
-   ([letX, letY, letY, letXi, letYi, letYi, letYi], [letX, letX, letX, letY, letXi, letYi, letYi, letYi, letXi, letYi])),
-  ([.conjFirst [letY], .mulSecondByFirst, .conjFirst [letYi]],
-   ([letX, letY, letY, letXi, letYi, letYi, letYi], [letX, letX, letX, letY, letXi, letYi, letXi, letYi, letYi, letYi, letYi])),
-  ([.conjSecond [letXi], .invFirst, .conjFirst [letXi], .mulSecondByFirst, .conjFirst [letX], .invFirst],
-   ([letX, letY, letY, letXi, letYi, letYi, letYi], [letX, letX, letY, letXi, letYi, letXi, letYi, letX, letYi, letYi])),
-  ([.conjSecond [letXi], .invFirst, .conjFirst [letXi], .mulSecondByFirst, .conjFirst [letX], .invFirst, .invSecond, .conjSecond [letYi, letX, letY, letX, letYi, letYi]],
-   ([letX, letY, letY, letXi, letYi, letYi, letYi], [letX, letY, letX, letYi, letXi, letY, letY, letXi, letYi, letXi, letY])),
-  ([.conjFirst [letYi, letXi], .conjSecond [letXi, letYi, letXi], .mulFirstBySecond, .conjSecond [letX, letY, letX], .invFirst, .conjFirst [letY, letX, letY, letX]],
-   ([letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi], [letX, letY, letX, letYi, letXi, letY, letY, letXi, letYi, letXi, letY])),
-  ([.conjSecond [letX, letY, letXi, letYi, letXi], .invFirst, .conjFirst [letYi, letXi, letYi], .mulSecondByFirst, .conjFirst [letY, letX, letY], .invFirst, .invSecond, .conjSecond [letY, letX, letY], .swapSlots],
+/-- 13-segment, 137-elementary-move certificate transforming `p2RawPair` to `p2RawAutSwapInvPair`
+with zero slot swaps, single-relator length `≤ 14`, and total length `≤ 27` at every atomic step. -/
+def p2RawAtomicSegments : List (List AtomicMove × WordPair) := [
+  ([.conjFirstGen letYi, .conjFirstGen letXi, .mulFirstBySecond, .conjFirstGen letX, .conjFirstGen letY],
+   ([letX, letX, letX, letY, letXi, letYi, letYi, letYi, letXi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])),
+  ([.conjFirstGen letYi, .mulFirstBySecond, .conjFirstGen letY],
+   ([letX, letX, letX, letY, letXi, letYi, letXi, letYi, letYi, letYi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])),
+  ([.conjFirstGen letXi, .invSecond, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .invSecond],
+   ([letX, letX, letY, letXi, letYi, letXi, letYi, letX, letYi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])),
+  ([.conjFirstGen letXi, .invSecond, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .invSecond, .invFirst, .conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letX, .conjFirstGen letY, .conjFirstGen letX],
+   ([letX, letY, letX, letYi, letXi, letY, letY, letXi, letYi, letXi, letY], [letX, letY, letY, letXi, letYi, letYi, letYi])),
+  ([.conjSecondGen letXi, .conjSecondGen letYi, .conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letXi, .mulSecondByFirst, .conjFirstGen letX, .conjFirstGen letY, .conjFirstGen letX, .invSecond, .conjSecondGen letX, .conjSecondGen letY, .conjSecondGen letX, .conjSecondGen letY],
+   ([letX, letY, letX, letYi, letXi, letY, letY, letXi, letYi, letXi, letY], [letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi])),
+  ([.conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letXi, .conjFirstGen letY, .conjFirstGen letX, .invSecond, .conjSecondGen letYi, .conjSecondGen letXi, .conjSecondGen letYi, .mulFirstBySecond, .conjSecondGen letY, .conjSecondGen letX, .conjSecondGen letY, .invSecond, .invFirst, .conjFirstGen letY, .conjFirstGen letX, .conjFirstGen letY],
    ([letX, letX, letY, letX, letYi, letYi, letYi, letXi, letYi], [letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi])),
-  ([.invSecond, .conjSecond [letXi, letYi], .mulFirstBySecond, .conjSecond [letY, letX], .invSecond, .conjFirst [letYi, letX, letY, letX, letY, letX, letY, letY, letXi, letYi, letXi, letXi], .swapSlots],
-   ([letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi], [letX, letX, letX, letY, letX, letYi, letYi, letXi, letYi, letXi, letYi, letXi, letY])),
-  ([.invSecond, .conjSecond [letXi, letY], .mulFirstBySecond, .conjSecond [letYi, letX], .invSecond, .invFirst, .conjFirst [letYi, letX]],
-   ([letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letYi, letXi, letXi, letY], [letX, letX, letX, letY, letX, letYi, letYi, letXi, letYi, letXi, letYi, letXi, letY])),
-  ([.invFirst, .conjFirst [letYi, letXi, letY], .mulSecondByFirst, .conjFirst [letYi, letX, letY], .invFirst, .invSecond, .conjSecond [letYi, letX, letY]],
-   ([letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letYi, letXi, letXi, letY], [letX, letX, letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi, letYi, letXi, letY])),
-  ([.conjFirst [letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi], .conjSecond [letXi, letXi], .mulFirstBySecond, .conjSecond [letX, letX], .invFirst, .conjFirst [letY, letX, letX]],
-   ([letX, letX, letX, letY, letXi, letXi, letYi], [letX, letX, letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi, letYi, letXi, letY])),
-  ([.conjSecond [letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letXi, letXi], .mulSecondByFirst, .conjSecond [letYi, letX, letY]],
-   ([letX, letX, letX, letY, letXi, letXi, letYi], [letX, letX, letX, letY, letX, letY, letXi, letXi, letXi, letYi, letYi, letXi, letY])),
-  ([.conjSecond [letYi, letXi, letXi, letXi], .invFirst, .conjFirst [letXi, letXi, letYi], .mulSecondByFirst, .conjFirst [letY, letX, letX], .invFirst, .conjSecond [letYi, letYi, letX, letY, letY, letX, letX, letX, letYi, letXi]],
-   ([letX, letX, letX, letY, letXi, letXi, letYi], [letX, letX, letX, letY, letXi, letXi, letXi, letYi, letYi, letXi, letY, letY])),
-  ([.conjSecond [letX, letX, letYi, letXi, letXi, letXi], .invFirst, .conjFirst [letYi], .mulSecondByFirst, .conjFirst [letY], .invFirst, .invSecond, .conjSecond [letY, letY, letY]],
-   ([letX, letX, letX, letY, letXi, letXi, letYi], [letX, letY, letY, letX, letYi, letYi, letYi]))
+  ([.invSecond, .conjSecondGen letYi, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .conjSecondGen letY, .invSecond, .conjFirstGen letX],
+   ([letX, letX, letX, letY, letX, letYi, letYi, letXi, letYi, letXi, letYi, letXi, letY], [letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi])),
+  ([.invFirst, .conjFirstGen letY, .conjFirstGen letXi, .mulSecondByFirst, .conjFirstGen letX, .conjFirstGen letYi, .invFirst, .invSecond, .conjSecondGen letX, .conjSecondGen letYi],
+   ([letX, letX, letX, letY, letX, letYi, letYi, letXi, letYi, letXi, letYi, letXi, letY], [letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letYi, letXi, letXi, letY])),
+  ([.conjFirstGen letY, .invSecond, .conjSecondGen letY, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .conjSecondGen letYi, .invSecond, .invFirst, .conjFirstGen letX, .conjFirstGen letYi],
+   ([letX, letX, letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi, letYi, letXi, letY], [letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letYi, letXi, letXi, letY])),
+  ([.conjSecondGen letY, .conjSecondGen letXi, .conjSecondGen letXi, .conjSecondGen letYi, .conjFirstGen letXi, .conjFirstGen letXi, .mulSecondByFirst, .conjFirstGen letX, .conjFirstGen letX, .invSecond, .conjSecondGen letX, .conjSecondGen letX, .conjSecondGen letY],
+   ([letX, letX, letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi, letYi, letXi, letY], [letX, letX, letX, letY, letXi, letXi, letYi])),
+  ([.conjFirstGen letY, .conjFirstGen letXi, .conjFirstGen letYi, .mulFirstBySecond, .conjFirstGen letY, .conjFirstGen letX, .conjFirstGen letYi],
+   ([letX, letX, letX, letY, letX, letY, letXi, letXi, letXi, letYi, letYi, letXi, letY], [letX, letX, letX, letY, letXi, letXi, letYi])),
+  ([.conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letYi, .invSecond, .conjSecondGen letYi, .conjSecondGen letXi, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .conjSecondGen letX, .conjSecondGen letY, .invSecond, .conjFirstGen letX, .conjFirstGen letX],
+   ([letX, letX, letX, letY, letXi, letXi, letXi, letYi, letYi, letXi, letY, letY], [letX, letX, letX, letY, letXi, letXi, letYi])),
+  ([.conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letX, .conjFirstGen letX, .invSecond, .conjSecondGen letYi, .mulFirstBySecond, .conjSecondGen letY, .invSecond, .invFirst, .conjFirstGen letY, .conjFirstGen letY, .conjFirstGen letY],
+   ([letX, letY, letY, letX, letYi, letYi, letYi], [letX, letX, letX, letY, letXi, letXi, letYi]))
 ]
 
-/-- Pure-kernel 13-substitution replay certificate `evalPair p2RawPair ~_{AC} evalPair p2RawSwapPair`
-(peak single-relator length 14, peak total length 27, zero `native_decide`). -/
-theorem acEquiv_p2Raw_swap : ACEquiv (evalPair p2RawPair) (evalPair p2RawSwapPair) :=
-  acEquiv_of_checkSegments (rfl : checkSegments p2RawPair p2RawSwapSegments p2RawSwapPair = true)
+/-- Pure-kernel certification that every single atomic `AC1`/`AC2`/`AC3` step in
+`p2RawAtomicSegments` keeps single-relator reduced length `≤ 14` and total reduced length `≤ 27`. -/
+theorem checkAtomicSegments_p2Raw_caps :
+    checkAtomicSegments 14 27 p2RawPair p2RawAtomicSegments p2RawAutSwapInvPair = true :=
+  rfl
+
+/-- Pure-kernel 137-elementary-move replay theorem `evalPair p2RawPair ~_{AC} evalPair p2RawAutSwapInvPair`
+(primitive-move single-relator peak 14, primitive-move total-length peak 27, zero `native_decide`). -/
+theorem acEquiv_p2Raw_swap : ACEquiv (evalPair p2RawPair) (evalPair p2RawAutSwapInvPair) :=
+  acEquiv_of_checkAtomicSegments checkAtomicSegments_p2Raw_caps
 
 lemma evalPair_p2Raw_acEquiv_invertX_p2 :
     ACEquiv (evalPair p2RawPair) (applyAut autInvertX (millerSchuppP2 2)) := by
@@ -402,23 +469,23 @@ lemma evalPair_p2Raw_acEquiv_invertX_p2 :
   rw [hEq]
   exact acEquiv_swap_pair (evalWord p2RawPair.1) (evalWord p2RawPair.2)
 
-lemma evalPair_p2RawSwap_acEquiv_autSwap_p2Raw :
-    ACEquiv (evalPair p2RawSwapPair) (applyAut autSwap (evalPair p2RawPair)) := by
+lemma evalPair_p2RawAutSwapInv_acEquiv_autSwap_p2Raw :
+    ACEquiv (evalPair p2RawAutSwapInvPair) (applyAut autSwap (evalPair p2RawPair)) := by
   have hEq : applyAut autSwap (evalPair p2RawPair) =
-      ![(evalWord p2RawSwapPair.2)⁻¹, (evalWord p2RawSwapPair.1)⁻¹] := by
+      ![(evalWord p2RawAutSwapInvPair.1)⁻¹, (evalWord p2RawAutSwapInvPair.2)⁻¹] := by
     refine applyAut_pair autSwap ?_ ?_
-    · dsimp only [evalPair, Matrix.cons_val_zero, p2RawPair, p2RawSwapPair]
+    · dsimp only [evalPair, Matrix.cons_val_zero, p2RawPair, p2RawAutSwapInvPair]
       simp only [evalWord_cons_letX, evalWord_cons_letXi, evalWord_cons_letY,
         evalWord_cons_letYi, evalWord_nil, map_mul, map_inv,
         autSwap_genX, autSwap_genY, mul_inv_rev, inv_inv, mul_one, mul_assoc]
-    · dsimp only [evalPair, Matrix.cons_val_one, Matrix.cons_val_zero, p2RawPair, p2RawSwapPair]
+    · dsimp only [evalPair, Matrix.cons_val_one, Matrix.cons_val_zero, p2RawPair,
+        p2RawAutSwapInvPair]
       simp only [evalWord_cons_letX, evalWord_cons_letXi, evalWord_cons_letY,
         evalWord_cons_letYi, evalWord_nil, map_mul, map_inv,
         autSwap_genX, autSwap_genY, mul_inv_rev, inv_inv, mul_one, mul_assoc]
   rw [hEq]
-  exact (acEquiv_swap_pair (evalWord p2RawSwapPair.1) (evalWord p2RawSwapPair.2)).trans
-    ((acEquiv_inv_slot0 (evalWord p2RawSwapPair.2) (evalWord p2RawSwapPair.1) rfl).trans
-      (acEquiv_inv_slot1 (evalWord p2RawSwapPair.2)⁻¹ (evalWord p2RawSwapPair.1) rfl))
+  exact (acEquiv_inv_slot0 (evalWord p2RawAutSwapInvPair.1) (evalWord p2RawAutSwapInvPair.2) rfl).trans
+    (acEquiv_inv_slot1 (evalWord p2RawAutSwapInvPair.1)⁻¹ (evalWord p2RawAutSwapInvPair.2) rfl)
 
 /-- **Theorem 4a (Full `NielsenAutF2`-Invariance of Open Length-14 Class `14_1`)**:
 Every automorphism `φ ∈ NielsenAutF2` is realized by elementary Andrews–Curtis moves on
@@ -431,7 +498,7 @@ theorem acEquiv_nielsenAutF2_millerSchuppP2_two
       (genX⁻¹ * (genX⁻¹ ^ 2 * genY⁻¹ * genX ^ 2 * genY⁻¹))
   let τ' : MulAut (FreeGroup (Fin 2)) := autInvertX * autSwap * autInvertX
   have hSwapRaw : ACEquiv (applyAut autSwap (evalPair p2RawPair)) (evalPair p2RawPair) :=
-    evalPair_p2RawSwap_acEquiv_autSwap_p2Raw.symm.trans acEquiv_p2Raw_swap.symm
+    evalPair_p2RawAutSwapInv_acEquiv_autSwap_p2Raw.symm.trans acEquiv_p2Raw_swap.symm
   have hSwapIX :
       ACEquiv (applyAut (autSwap * autInvertX) (millerSchuppP2 2))
         (applyAut autInvertX (millerSchuppP2 2)) := by
@@ -489,9 +556,17 @@ theorem acEquiv_nielsenAutF2_millerSchuppP2_two
     exact (acEquiv_applyAut autInvertBoth hTau').trans hIB
   exact acEquiv_of_nielsenAutF2_of_swap hX hSw hφ
 
-/-- **Theorem 4b (`MS(2, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(2, y x² y x⁻²)` via 13-Substitution Certificate)**:
-Recovers Carreras's 155-move / peak-33 equivalence (`arXiv:2607.23611`, Theorem 2) from
-Theorem 4a with peak total length reduced to 27. -/
+/-- **Unconditional Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`**:
+Combining `acEquiv_nielsenAutF2_millerSchuppP2_two` with Nielsen's Rank-2 Generation Theorem
+(`nielsenAutF2_eq_top`), every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by
+elementary Andrews–Curtis moves on `millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` (`14_1`). -/
+theorem acEquiv_autF2_millerSchuppP2_two (φ : MulAut (FreeGroup (Fin 2))) :
+    ACEquiv (applyAut φ (millerSchuppP2 2)) (millerSchuppP2 2) :=
+  acEquiv_autF2_of_nielsenAutF2 acEquiv_nielsenAutF2_millerSchuppP2_two φ
+
+/-- **Theorem 4b (`MS(2, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(2, y x² y x⁻²)`)**:
+Derives Carreras's `n = 2` equivalence (`arXiv:2607.23611`, Theorem 2) directly from full
+`Aut(F₂)`-invariance of `millerSchuppP2 2` applied to `autInvertY`. -/
 theorem millerSchuppP2_two_acEquiv_millerSchuppP5_two :
     ACEquiv (millerSchuppP2 2) (millerSchuppP5 2) := by
   have hIY : autInvertY ∈ NielsenAutF2 :=
@@ -856,5 +931,13 @@ theorem collapse_table3_24_3_to_24_2 :
       (solitarBurnsMacedonska 7 2) :=
     acEquiv_nielsenAutF2_solitarBurnsMacedonska_right_two 7 hSw
   exact hL.symm.trans (hMid.trans hR)
+
+
+/-- Unconditional full `Aut(F₂)`-invariance of `solitarBurnsMacedonska n 2` (`∀ n : ℤ`). -/
+theorem acEquiv_autF2_solitarBurnsMacedonska_right_two (n : ℤ)
+    (φ : MulAut (FreeGroup (Fin 2))) :
+    ACEquiv (applyAut φ (solitarBurnsMacedonska n 2)) (solitarBurnsMacedonska n 2) :=
+  acEquiv_autF2_of_nielsenAutF2
+    (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_right_two n hψ) φ
 
 end TruthMines.AndrewsCurtisConjecture
