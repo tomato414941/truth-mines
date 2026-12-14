@@ -2,6 +2,7 @@ module
 
 public import TruthMines.LowComplexityNumbers.Width
 public import TruthMines.DigitIndependence.Blocks
+public import TruthMines.DigitIndependence.Written
 
 /-!
 # Eliminating a block with control at two places
@@ -25,7 +26,7 @@ variable [Sampling] {A : Type} [Fintype A] {x : A → ℕ → ℚ} {w : Place �
 
 /-- One fixed table of rational blocks and finitely many shifts per entry. -/
 def Printed (x : A → ℕ → ℚ) (w : Place ℚ) (P : ℝ → ℝ → Prop) (y : Limit) :=
-  ∃ c : A → Limit, (∀ a, InBand w P (c a)) ∧ ∑ a, value (x a) * c a = y
+  Written w P (value ∘ x) y
 
 theorem Printed.block (hy : Printed x w P y) (hx : ∀ i, Moderate (x i)) : y ∈ blocks := by
   obtain ⟨c,hc,rfl⟩ := hy
@@ -84,7 +85,7 @@ private theorem next_table {c : A → Limit} (i : A)
     _ = (∑ a, value (x a) * b a) * c i - (∑ a, value (x a) * c a) * b i := by
       erw [Finset.sum_mul,Finset.sum_mul,← Finset.sum_sub_distrib]
       exact Finset.sum_congr rfl fun a _ => by dsimp [f]; ring
-    _ = _ := by rw [he,zero_mul,sub_zero]
+    _ = _ := by rw [he,zero_mul,sub_zero]; rfl
 
 theorem pivot (w : Place ℚ) (hH : 0 < H) (hh : Budget x H)
     (hd : 0 ≤ d) (hd' : 8 * Fintype.card A * H + 2 < w.weight * d)

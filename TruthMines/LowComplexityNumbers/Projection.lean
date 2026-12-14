@@ -66,6 +66,7 @@ theorem free_separation (hH : 0 < H) (hh : Budget x H) (hM : H < realPlace.weigh
     Small (M+R) y := by
   obtain ⟨b,hb,rfl⟩ := hy
   obtain ⟨c,hc,rfl⟩ := hz
+  dsimp only [Function.comp_apply]
   by_cases h0 : ∃ a, atScale (x a) ≠ 0
   swap
   · push Not at h0
