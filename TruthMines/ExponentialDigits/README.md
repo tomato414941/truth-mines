@@ -101,3 +101,71 @@ linear forms over $X$ in that estimate.
    [repetition](../MahlerPeriods/Repetitions.lean) and
    [error](../MahlerPeriods/BlockLoss.lean) estimates for periods,
    which apply to algebraic numbers.
+
+## Lindemann–Weierstrass over Mahler values and sparse expansions
+
+Let $M$ be the [field](../MahlerPeriods/Subseries.lean) generated over
+$\overline{\mathbf Q}$ by the following numbers, with all choices of bases
+and arguments allowed simultaneously.
+
+* All [Mahler values](../MahlerPeriods/MahlerField.lean). These are values
+  of scalar Mahler functions with algebraic Taylor coefficients at algebraic
+  points in the open unit disk where the function is analytic. The defining
+  equation may start at any iterate, and intermediate orbit points may be
+  singular.
+* The sums $\sum_{k\in A}a^{q^k}$ for **any** $A\subseteq\mathbf N$,
+  $q\in\mathbf Z$, $q\ge 2$, and algebraic $a$ with $|a|<1$.
+* Real numbers whose first $N$ fractional digits in some integer base
+  differ from a word of linear complexity in $O(\log N)$ positions
+  [for every sufficiently large $N$](../MahlerPeriods/LogErrorsField.lean).
+  Both implied constants are fixed. The word can depend on $N$.
+
+Write $M^{\rm alg}$ and $X^{\rm alg}$ for the relative algebraic closures
+inside $\mathbf C$. Then **$M^{\rm alg}$ and $X^{\rm alg}$ are linearly
+disjoint over $\overline{\mathbf Q}$**. In particular for every
+$\mathbf Q$-linearly independent family $(\alpha_i)$ of algebraic numbers,
+the family $(e^{\alpha_i})$ is algebraically independent over $M^{\rm alg}$.
+See [combined_disjoint and lindemann_weierstrass_over_combined](Joint.lean).
+
+[Adamczewski and Faverjon, Theorem 1.1 and Corollary 1.3](https://arxiv.org/pdf/2611.12396#page=3)
+decompose relations *among* Mahler values by classes of bases and arguments.
+Their [2024 lifting theorems](https://doi.org/10.5802/crmath.634) treat
+relations within the $E$-function class and within the Mahler class
+separately. Here the coefficient field on the exponential side is generated
+by exponentials of algebraic numbers and then algebraically closed.
+The [earlier disjointness theorem](../MahlerPeriods/Subseries.lean) for $M$
+has curve periods on the other side. The two disjointness statements
+do not by themselves imply disjointness from the compositum.
+
+### The fixed field in the Mahler argument
+
+The [definition of a system](../MahlerPeriods/Systems.lean) requires each
+Taylor coefficient to be algebraic. To use the rational rank argument, we
+need a single number field containing **all** the coefficients. Clear the
+denominators separately in each row, writing
+
+$$
+D_i(z)f_i(z)=\sum_j R_{ij}(z) f_j(z^q),\qquad d_i=\operatorname{ord}_0 D_i.
+$$
+
+Adjoin the coefficients of $D_i,R_{ij}$ and the jets of all the $f_i$
+through order $\max_i d_i$. For $n>\max_i d_i$ compare terms of degree
+$n+d_i$. On the right every index of an $f_j$ is at most
+$\lfloor(n+d_i)/q\rfloor<n$. On the left the coefficient of order $n$
+in $f_i$ occurs with a nonzero multiplier and all other indices are smaller.
+This [recurrence](../MahlerPeriods/TaylorRecurrence.lean) proves the
+[common number field assertion](../MahlerPeriods/FiniteTaylor.lean) even
+when entries of the transition matrix have poles at zero.
+
+The [orbit construction](../MahlerPeriods/AnalyticValues.lean) adds one
+finite extension for the coordinates of the weights and the argument.
+Differentiation preserves the Taylor field. Using quotients of analytic
+germs transports the result back across
+[singular points](../MahlerPeriods/SingularValues.lean). For arbitrary
+[subseries](../MahlerPeriods/SparseApproximation.lean) only the coordinates
+of the partial sums and the powers of the argument are needed. All these
+arguments work at every sampling filter. For the digit generators we
+[choose a common filter](../MahlerPeriods/LogErrorsField.lean) for just
+the finitely many generators entering a proposed relation. Finally
+[algebraic disjointness](Disjoint.lean) passes to both algebraic closures
+and implies linear disjointness over the algebraically closed base.
