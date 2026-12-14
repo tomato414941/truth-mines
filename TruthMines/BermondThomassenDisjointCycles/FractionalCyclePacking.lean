@@ -27,7 +27,7 @@ open Classical
 
 /-- The `y`-length of a directed walk starting at `u` with target list `l`, where each arc `p → q`
 has length `y p`. -/
-def walkWeight {V : Type*} (y : V → ℝ) : V → List V → ℝ
+private def walkWeight {V : Type*} (y : V → ℝ) : V → List V → ℝ
   | _, [] => 0
   | u, w :: l => y u + walkWeight y w l
 
