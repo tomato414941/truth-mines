@@ -50,9 +50,9 @@ private theorem stable [Sampling] (A : Set ℕ) (s : ℕ → ℕ) :
     exact h.mono (fun _ hn => iff_of_false hn hh)
 
 private theorem approximate [Sampling] (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set ℕ) (s : ℕ → ℕ)
-    (hu : (fun n => ∑ i ∈ range (s n), A.indicator (fun k => a ^ (q ^ k)) i) ∈ generators x)
-    (ht : (fun n => a ^ (q ^ s n)) ∈ parameters x) :
-    ShiftApprox ∅ x 1 (∑' i, A.indicator (fun k => a ^ (q ^ k)) i) := by
+    (hu : (fun n => ∑ i ∈ range (s n), A.indicator (fun k => a ^ (q ^ k)) i) ∈ generators qbar x)
+    (ht : (fun n => a ^ (q ^ s n)) ∈ parameters qbar x) :
+    ShiftApprox qbar ∅ x 1 (∑' i, A.indicator (fun k => a ^ (q ^ k)) i) := by
   apply ShiftApprox.plain
   classical
   let t (n : ℕ) := a ^ (q ^ s n)
@@ -61,13 +61,13 @@ private theorem approximate [Sampling] (hq : 1 < q) (ha : ‖a‖ < 1) (A : Set 
   intro w
   obtain ⟨J, hJ⟩ := exists_nat_gt w
   let v : ℕ → ℂ := ∑ j ∈ positions B J, t ^ (q ^ j)
-  have hv : v ∈ level x 0 := by
+  have hv : v ∈ level qbar x 0 := by
     refine Submodule.sum_mem _ (fun j _ => ?_)
     apply Submodule.mem_iSup_of_mem (q ^ j)
     rw [pow_zero, one_mul]
     exact Submodule.pow_mem_pow _ ht _
-  have hu' : u ∈ level x 1 := pow_le_level (by rw [pow_one]; exact hu)
-  refine ⟨u + v, (level x 1).add_mem hu' (level_mono (Nat.zero_le _) hv), ?_⟩
+  have hu' : u ∈ level qbar x 1 := pow_le_level (by rw [pow_one]; exact hu)
+  refine ⟨u + v, (level qbar x 1).add_mem hu' (level_mono (Nat.zero_le _) hv), ?_⟩
   have ht' : t ^ (q ^ J) ∈ growth (-w) := by
     apply growth.mono _ (growth.pow (show t ∈ growth (-1) from ht.2) (q ^ J))
     rw [mul_neg, mul_one, neg_le_neg_iff]

@@ -46,8 +46,8 @@ private theorem remainder_growth [Sampling] {p : FormalMultilinearSeries ℂ ℂ
   exact hn.trans (mul_le_mul_of_nonneg_left hm hb)
 
 private theorem partialSum_mem [Sampling] {p : FormalMultilinearSeries ℂ ℂ ℂ}
-    (hp : ∀ n, p.coeff n ∈ qbar) (ht : t ∈ parameters x) (N : ℕ) :
-    (fun n => p.partialSum N (t n)) ∈ level x 0 := by
+    (hp : ∀ n, p.coeff n ∈ qbar) (ht : t ∈ parameters qbar x) (N : ℕ) :
+    (fun n => p.partialSum N (t n)) ∈ level qbar x 0 := by
   have eq : (fun n => p.partialSum N (t n)) =
       ∑ j ∈ Finset.range N, (⟨p.coeff j, hp j⟩ : qbar) • t ^ j := by
     funext n
@@ -61,8 +61,8 @@ private theorem partialSum_mem [Sampling] {p : FormalMultilinearSeries ℂ ℂ �
   rw [pow_zero, one_mul]
   exact Submodule.pow_mem_pow _ ht _
 
-theorem AlgebraicTaylor.approx [Sampling] (hf : AlgebraicTaylor f) (ht : t ∈ parameters x) (w : ℝ) :
-    ∃ v ∈ level x 0, (fun n => f (t n)) - v ∈ growth (-w) := by
+theorem AlgebraicTaylor.approx [Sampling] (hf : AlgebraicTaylor f) (ht : t ∈ parameters qbar x) (w : ℝ) :
+    ∃ v ∈ level qbar x 0, (fun n => f (t n)) - v ∈ growth (-w) := by
   obtain ⟨p, hp, ha⟩ := hf
   obtain ⟨N, hN⟩ := exists_nat_ge w
   exact ⟨_, partialSum_mem ha ht N, growth.mono (neg_le_neg hN) (remainder_growth hp ht.2 N)⟩

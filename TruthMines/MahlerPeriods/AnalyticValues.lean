@@ -21,7 +21,7 @@ variable {I : Type} [Fintype I] {u : I → ℕ → ℂ} {t : ℕ → ℂ} {f : I
 
 theorem Generated.together (h : ∀ i, Generated (u i)) :
     ∃ (ι : Type) (_ : Fintype ι) (x : ι → ℕ → ℚ), (∀ i, Controlled (x i)) ∧
-      ∀ i, u i ∈ generators x := by
+      ∀ i, u i ∈ generators qbar x := by
   unfold Generated at h
   choose ι fi x hx hu using h
   let _ : ∀ i, Fintype (ι i) := fi
@@ -31,16 +31,16 @@ theorem Generated.together (h : ∀ i, Generated (u i)) :
   exact ⟨⟨i, j⟩, rfl⟩
 
 private theorem approximate_sum [Sampling] {ι : Type} {x : ι → ℕ → ℚ} {H : ℝ}
-    (hx : generators x ≤ (growth H).restrictScalars qbar)
-    (hu : ∀ i, u i ∈ generators x) (ht : t ∈ parameters x)
+    (hx : generators qbar x ≤ (growth H).restrictScalars qbar)
+    (hu : ∀ i, u i ∈ generators qbar x) (ht : t ∈ parameters qbar x)
     (hf : ∀ i, AlgebraicTaylor (f i))
     (he : ∀ᶠ n in atTop, z = ∑ i, u i n * f i (t n)) :
-    ShiftApprox ∅ x 1 z := by
+    ShiftApprox qbar ∅ x 1 z := by
   apply ShiftApprox.plain
   intro w
   choose v hv he' using fun i => (hf i).approx ht (H + w)
   refine ⟨∑ i, u i * v i, Submodule.sum_mem _ (fun i _ => ?_), ?_⟩
-  · have hm : u i ∈ level x 1 := pow_le_level (by rw [pow_one]; exact hu i)
+  · have hm : u i ∈ level qbar x 1 := pow_le_level (by rw [pow_one]; exact hu i)
     exact level_mul (x := x) (k := 1) (l := 0) (Submodule.mul_mem_mul hm (hv i))
   have hs : ∑ i, u i * ((fun n => f i (t n)) - v i) ∈ growth (-w) := by
     refine Submodule.sum_mem _ (fun i _ => ?_)
