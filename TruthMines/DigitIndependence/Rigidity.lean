@@ -84,7 +84,7 @@ theorem Reduction.rigid (h : Reduction w c y z v C) (hp : Repeats w c y x)
   rw [show u*(v*x) - v*a = v*(u*x-a) by ring]
   exact (hf.mul herr).mono (by linarith)
 
-theorem rigidity (h : c ≠ d) (hm : Model w c y x) (hp : Repeats w c y x)
+theorem rigidity (h : c < d) (hm : Model w c y x) (hp : Repeats w c y x)
     (ha : IsAlgebraic (MixedField w d) x) : x ∈ blocks := by
   obtain ⟨I,hI,z,v,C,hr⟩ := reduction w c hm.blocks
   obtain ⟨b,hb,he⟩ := hr.expand hm

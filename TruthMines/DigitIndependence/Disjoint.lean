@@ -32,7 +32,7 @@ private theorem scale_iff [Fintype I] {x : I → E} {u : E} (hu : u ≠ 0) :
 
 variable [Sampling] {w : Place ℚ} {c d : ℝ} {a : I → Limit}
 
-theorem separate_fields (h : c ≠ d) (ha : ∀ i, a i ∈ LimitField w c)
+theorem separate_fields (h : c < d) (ha : ∀ i, a i ∈ LimitField w c)
     (hi : LinearIndependent (RationalField w c) a) :
     LinearIndependent (MixedField w d) a := by
   rw [linearIndependent_iff_finset_linearIndependent] at hi ⊢
@@ -55,7 +55,7 @@ private theorem disjoint_of_independence {K L Y : IntermediateField ℚ E}
   exact h (x := A.val ∘ b) (fun i => (b i).2)
     (b.linearIndependent.map' A.val.toLinearMap (LinearMap.ker_eq_bot.mpr A.val.injective))
 
-theorem disjoint_fields (w : Place ℚ) (h : c ≠ d) :
+theorem disjoint_fields (w : Place ℚ) (h : c < d) :
     LinearDisjointOver (RationalField w c) (LimitField w c) (MixedField w d) :=
   disjoint_of_independence (rational_le_limit _ _) (rational_le_mixed _ _ _)
     (fun hx hi => separate_fields h hx hi)
@@ -83,7 +83,7 @@ private theorem descend_of_disjoint [Fintype I] {K L Y : IntermediateField ℚ E
     Finset.univ b he' i (Finset.mem_univ _)
   exact (h'.isIntegral.map A.val).isAlgebraic
 
-theorem descend [Fintype I] (h : c ≠ d) (ha : ∀ i, a i ∈ blocks)
+theorem descend [Fintype I] (h : c < d) (ha : ∀ i, a i ∈ blocks)
     (hi : IndependentOver (sums w c) a) {u : I → Limit} (hu : ∀ i, u i ∈ limits (sums w c))
     (he : IsAlgebraic (MixedField w d) (∑ i, a i * u i)) :
     ∀ i, IsAlgebraic (RationalField w c) (u i) := by

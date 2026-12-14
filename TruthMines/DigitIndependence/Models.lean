@@ -76,11 +76,4 @@ theorem Reduction.expand (h : Reduction w c x z v C) (hm : Model w c x u) :
     (b := fun i j => b j i) (fun i j => mem_sums.mpr (hb j i))
     (((Converges.const v).mul hc).congr fun j => (hb' j).symm)
 
-theorem Model.mem (h : Model w c x u) : u ∈ MixedField w c := by
-  obtain ⟨I,hI,z,v,C,hr⟩ := reduction w c h.blocks
-  obtain ⟨b,hb,hb'⟩ := hr.expand h
-  apply mem_fractions.mpr
-  refine ⟨v,blocks_le_mixed w c (mem_sums.mp hr.mem).block,hr.ne,?_⟩
-  exact mem_mixed.mpr ⟨I,hI,z,b,hr.blocks,fun i => limits_le_parallel w c (hb i),hb'⟩
-
 end TruthMines.DigitIndependence

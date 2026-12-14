@@ -6,8 +6,8 @@ public import TruthMines.DigitIndependence.Slices
 # Separation of two directions
 
 For a finite family of limits along one line, independence over finite
-sums on that line persists over all parallel-line limits in a different
-direction. Extract one common transverse slice and divide by a shift.
+sums on that line persists over all limits in the half-plane above the
+slope threshold. Extract one common transverse slice and divide by a shift.
 -/
 
 @[expose] public section
@@ -68,8 +68,8 @@ private theorem slice_relation (ha : ∀ i, a i ∈ limits (sums w c))
   apply hon.disjoint _ (Q := fun u v => v-c*u ≠ t) (fun _ _ h h' => h' h)
   simpa using! hoff.neg
 
-theorem separate_parallel (h : c ≠ d) (ha : ∀ i, a i ∈ limits (sums w c))
-    (hi : IndependentOver (sums w c) a) : IndependentOver (parallel w d) a := by
+theorem separate_halfPlane (h : c < d) (ha : ∀ i, a i ∈ limits (sums w c))
+    (hi : IndependentOver (sums w c) a) : IndependentOver (halfPlane w d) a := by
   intro b hb he i
   by_contra hn
   obtain ⟨t,z,hz,h0⟩ := slice_nonzero h (hb i) hn

@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.DigitIndependence.Parallel
+public import TruthMines.DigitIndependence.HalfPlane
 
 /-!
-# Transverse slices of a limit on finitely many parallel lines
+# Transverse slices of a limit in a translated half-plane
 
-A line in a second direction meets the support on a bounded set of
-real rates. The entire slice therefore stabilizes at finite precision.
+On a line of smaller slope, the half-plane bounds real rates from
+below. The entire slice therefore stabilizes at finite precision.
 A nonzero limit has a nonzero slice.
 -/
 
@@ -30,18 +30,15 @@ theorem Slice.unique (hy : Slice w c t x y) (hz : Slice w c t x z) : y = z := by
   simpa using hz.offLine.sub hy.offLine
 
 omit [Sampling] in
-private theorem intersection_bound (h : c ≠ d) (s : Finset ℝ) (t : ℝ) :
-    ∃ r : ℝ, ∀ a b : ℝ, b-d*a ∈ s → b-c*a = t → r ≤ a := by
-  obtain ⟨r,hr⟩ := (s.image (fun z => (z-t)/(c-d))).bddBelow
-  refine ⟨r,fun a b hs ht => hr ?_⟩
-  apply Finset.mem_image.mpr
-  refine ⟨_,hs, (div_eq_iff (sub_ne_zero.mpr h)).mpr ?_⟩
-  rw [← ht]
-  ring
+private theorem intersection_bound (h : c < d) (s t : ℝ) :
+    ∃ r : ℝ, ∀ a b : ℝ, b-d*a ≤ s → b-c*a = t → r ≤ a := by
+  refine ⟨(t-s)/(d-c),fun a b hs ht => ?_⟩
+  rw [div_le_iff₀ (sub_pos.mpr h)]
+  linarith
 
-theorem slice_exists (h : c ≠ d) (hx : x ∈ parallel w d) (t : ℝ) :
+theorem slice_exists (h : c < d) (hx : x ∈ halfPlane w d) (t : ℝ) :
     ∃ y, Slice w c t x y := by
-  obtain ⟨s,hs⟩ := mem_parallel.mp hx
+  obtain ⟨s,hs⟩ := mem_halfPlane.mp hx
   obtain ⟨r,hr⟩ := intersection_bound h s t
   obtain ⟨u,hu,hu'⟩ := hs r
   obtain ⟨y,hy,hy'⟩ := hu.split (fun a b => b-c*a = t)
@@ -63,9 +60,10 @@ private theorem vanish_without_slices (hx : x ∈ limits allSums)
   intro r
   obtain ⟨u,hu,hu'⟩ := hx
   obtain ⟨j,hj⟩ := (hu' r).exists
-  obtain ⟨s,hs⟩ := mem_parallel.mp (all_le_parallel w c (hu j))
-  obtain ⟨v,hv,hv'⟩ := hs r
-  have he : Small r (x-v) := by simpa using hv'.sub hj
+  obtain ⟨s,hs⟩ := (inBand_all w (hu j)).finite_lines c
+  generalize hv' : u j = v at hj hs
+  have hv := hs.mono (Q := fun a b => b-c*a ∈ s) fun _ _ h => h.2
+  have he : Small r (x-v) := by simpa only [neg_sub] using hj.neg
   clear hs hv' hj
   induction s using Finset.induction_on generalizing v with
   | empty =>
@@ -82,10 +80,10 @@ private theorem vanish_without_slices (hx : x ∈ limits allSums)
     rw [show x-(v-y) = x-v+y by ring]
     exact he.add hy0
 
-theorem slice_nonzero (h : c ≠ d) (hx : x ∈ parallel w d) (hx' : x ≠ 0) :
+theorem slice_nonzero (h : c < d) (hx : x ∈ halfPlane w d) (hx' : x ≠ 0) :
     ∃ t y, Slice w c t x y ∧ y ≠ 0 := by
   by_contra! hn
-  apply hx' (vanish_without_slices (parallel_le _ _ hx) (c := c) (w := w) ?_)
+  apply hx' (vanish_without_slices (halfPlane_le _ _ hx) (c := c) (w := w) ?_)
   intro t
   obtain ⟨y,hy⟩ := slice_exists h hx t
   simpa [hn t y hy] using hy.offLine
