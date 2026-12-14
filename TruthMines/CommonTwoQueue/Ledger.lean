@@ -26,7 +26,7 @@ namespace TruthMines.CommonTwoQueue
 
 open Finset Parking
 
-structure Ledger where
+@[ext] structure Ledger where
   count : ℕ
   credit : ℕ → ℕ
   table : Table
