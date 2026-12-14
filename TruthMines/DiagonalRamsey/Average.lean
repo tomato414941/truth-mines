@@ -6,8 +6,8 @@ public import TruthMines.DiagonalRamsey.Response
 # Summing the two-colour response test
 
 The lower bound from the Gram matrices is incompatible with both clique
-moves and three unrestricted column tests. Restriction to good pivots
-costs only a first-moment tail, regardless of the row scales.
+moves and three unrestricted column tests. The polynomial uses
+one fixed pair of scales for all active rows in the selected set.
 -/
 
 @[expose] public section
@@ -20,31 +20,11 @@ open Finset Real Filter Topology
 
 variable {ι : Type} {X S : Finset ι} {μ : ι → ℝ} {H : ℕ}
 
-private lemma at_most {x : ℝ} (h : 2 ≤ (H : ℝ)) :
-    x ≤ 500000 + 0.000008 * response H x := by
-  rcases le_total x 0 with hx | hx
-  · linarith only [hx, response_nn H x]
-  linarith only [hx, response_sq h hx, sq_nonneg (x - 250000)]
+open scoped Classical
 
-/-- Dropping the exceptional rows changes the lower bound on a first moment
-by little. The full response bounds the positive tail. -/
-theorem restrict_mean (h : 2 ≤ (H : ℝ))
-    (hn : ∀ i, 0 ≤ μ i) (hw : ∑ i ∈ X, μ i = 1)
-    (hS : S ⊆ X) (hm : 0.9999999999 ≤ ∑ i ∈ S, μ i)
-    {t : ι → ℝ} (ha : -0.000001 ≤ ∑ i ∈ X, μ i * t i)
-    (hb : ∑ i ∈ X, μ i * response H (t i) ≤ 3) :
-    -0.00008 ≤ ∑ i ∈ S, μ i * t i := by
-  classical
-  have hc : ∑ i ∈ X \ S, μ i ≤ 0.0000000001 := by
-    linarith only [hm, hw, sum_sdiff (f := μ) hS]
-  have hr : ∑ i ∈ X \ S, μ i * response H (t i) ≤ 3 :=
-    (mass_mono (fun i ↦ mul_nonneg (hn i) (response_nn ..)) sdiff_subset).trans hb
-  have hd : ∑ i ∈ X \ S, μ i * t i ≤
-      (∑ i ∈ X \ S, μ i) * 500000 + 0.000008 * ∑ i ∈ X \ S, μ i * response H (t i) := by
-    rw [sum_mul, mul_sum, ← sum_add_distrib]
-    refine sum_le_sum fun i _ ↦ ?_
-    linarith only [mul_le_mul_of_nonneg_left (at_most (x := t i) h) (hn i)]
-  linarith only [hc, hd, hr, sum_sdiff (f := fun i ↦ μ i * t i) hS, ha]
+/-- An edge uses the full tilt in its own colour. -/
+def orient (G : SimpleGraph ι) (v i : ι) (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+  if G.Adj v i then f x y else f y x
 
 private lemma main_sum (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
     (t u : ι → ℝ) (μ : ι → ℝ) :
@@ -65,8 +45,8 @@ private lemma main_sum (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
 private lemma orient_combine (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : ℝ) :
     orient G v i (combine (both H)) x y =
       orient G v i (fun a b ↦ both H a (0.4 * b)) x y +
-        0.0005 * (both H x (-0.75 * y) + both H (-0.75 * x) y) +
-        0.000575 * both H (-0.75 * x) (-0.75 * y) := by
+        0.000205 * (both H x (-0.75 * y) + both H (-0.75 * x) y) +
+        0.00001 * both H (-0.75 * x) (-0.75 * y) := by
   unfold orient
   split
   · rfl
@@ -76,56 +56,60 @@ private lemma orient_combine (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : �
 large subset at both ends of each edge. -/
 structure Tests (G : SimpleGraph ι) (H : ℕ) (S : Finset ι) (μ : ι → ℝ)
     (v : ι) (t u : ι → ℝ) : Prop where
-  red_mean : -0.00008 ≤ ∑ i ∈ S, μ i * t i
-  blue_mean : -0.00008 ≤ ∑ i ∈ S, μ i * u i
   moves : ∑ i ∈ nb G S v, μ i * both H (t i) (0.4 * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.4 * t i) ≤ 0.8775
+      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (0.4 * t i) ≤ 0.8975
   atom : μ v * both H (u v) (0.4 * t v) ≤ 0.00001
-  first : ∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) ≤ 5.82
-  second : ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i) ≤ 5.82
-  last : ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) ≤ 4.06
+  first : ∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) ≤ 7
+  second : ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i) ≤ 7
+  last : ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) ≤ 6
 
 private theorem Tests.strict {G : SimpleGraph ι} {t u : ι → ℝ}
-    (h : 11000000 ≤ (H : ℝ)) {v : ι} (hv : v ∈ S)
+    (h : 1e36 ≤ (H : ℝ)) {v : ι} (hv : v ∈ S)
     (hn : ∀ i, 0 ≤ μ i) (hs : 0.9999999999 ≤ ∑ i ∈ S, μ i)
-    (ht : Tests G H S μ v t u) :
-    ∑ i ∈ S, μ i * orient G v i poly (t i) (u i) <
-      0.596 * ∑ i ∈ S, μ i * (t i + u i) := by
-  have he : (∑ i ∈ S, μ i) * 0.886 + (∑ i ∈ S, μ i * orient G v i poly (t i) (u i)) ≤
+    (ht : Tests G H S μ v t u) {x y : ι → ℝ}
+    (hx : ∀ i ∈ S, |t i - x i| ≤ 1e-9 * |x i|) (hy : ∀ i ∈ S, |u i - y i| ≤ 1e-9 * |y i|) :
+    ∑ i ∈ S, μ i * poly (x i) (y i) < 0 := by
+  have he : (∑ i ∈ S, μ i) * 0.9005 + (∑ i ∈ S, μ i * poly (x i) (y i)) ≤
       ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (0.4 * y)) (t i) (u i) +
-      0.0005 * (∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) +
+      0.000205 * (∑ i ∈ S, μ i * both H (t i) (-0.75 * u i) +
         ∑ i ∈ S, μ i * both H (-0.75 * t i) (u i)) +
-      0.000575 * ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) := by
+      0.00001 * ∑ i ∈ S, μ i * both H (-0.75 * t i) (-0.75 * u i) := by
     simp only [sum_mul, mul_sum, ← sum_add_distrib]
-    refine sum_le_sum fun i _ ↦ ?_
-    have hp : 0.886 + orient G v i poly (t i) (u i) ≤
+    refine sum_le_sum fun i hi ↦ ?_
+    have hp : 0.9005 + poly (x i) (y i) ≤
         orient G v i (combine (both H)) (t i) (u i) := by
       unfold orient
-      split <;> exact response_bound h _ _
+      split
+      · exact response_bound h (hx i hi) (hy i hi)
+      rw [poly_swap]
+      exact response_bound h (hy i hi) (hx i hi)
     rw [orient_combine] at hp
     linarith only [mul_le_mul_of_nonneg_left hp (hn i)]
   rw [main_sum G H hv] at he
-  simp only [mul_add, sum_add_distrib]
-  linarith only [he, hs, ht.red_mean, ht.blue_mean, ht.moves, ht.atom,
+  linarith only [he, hs, ht.moves, ht.atom,
     ht.first, ht.second, ht.last]
 
 /-- At least one row of two scaled Gram matrices must violate the tests. -/
 theorem tests_impossible {G : SimpleGraph ι} {R B : ι → ι → ℝ} {r s : ι → ℝ}
-    (h : 11000000 ≤ (H : ℝ)) (hR : Kernel S R) (hB : Kernel S B)
+    (h : 1e36 ≤ (H : ℝ)) (hR : Kernel S R) (hB : Kernel S B)
     (hn : ∀ i, 0 ≤ μ i) (hp : ∀ i ∈ S, 0 < μ i) (hs : 0.9999999999 ≤ ∑ i ∈ S, μ i)
-    (hr : ∀ i ∈ S, 0 < r i) (hb : ∀ i ∈ S, 0 < s i)
+    {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hr : ∀ i ∈ S, |r i - a| ≤ 1e-9 * a) (hu : ∀ i ∈ S, |s i - b| ≤ 1e-9 * b)
     (ht : ∀ v ∈ S, Tests G H S μ v (fun i ↦ R v i * r i) (fun i ↦ B v i * s i)) :
     False := by
   have hne : S.Nonempty := by
     obtain ⟨i, hi, _⟩ := exists_ne_zero_of_sum_ne_zero (show (∑ i ∈ S, μ i) ≠ 0 by linarith)
     exact ⟨i, hi⟩
-  have hc := poly_mean G hR hB (fun i _ ↦ hn i) hr hb
-  rw [mul_sum] at hc
+  have hc := poly_mean (hR.scale ha.le) (hB.scale hb.le) μ
+  have he {t c : ℝ} (hc : 0 < c) (hd : |t - c| ≤ 1e-9 * c) (u : ℝ) :
+      |u * t - u * c| ≤ 1e-9 * |u * c| := by
+    rw [← mul_sub, abs_mul, abs_mul, abs_of_pos hc, mul_left_comm (1e-9 : ℝ)]
+    exact mul_le_mul_of_nonneg_left hd (abs_nonneg _)
   apply not_lt_of_ge hc
-  refine sum_lt_sum_of_nonempty hne fun v hv ↦ ?_
-  rw [mul_left_comm (0.596 : ℝ)]
-  exact mul_lt_mul_of_pos_left ((ht v hv).strict h hv hn hs)
-    (mul_pos (mul_pos (hp v hv) (hr v hv)) (hb v hv))
+  refine sum_neg ?_ hne
+  intro v hv
+  exact mul_neg_of_pos_of_neg (hp v hv) ((ht v hv).strict h hv hn hs
+    (fun i hi ↦ he ha (hr i hi) _) (fun i hi ↦ he hb (hu i hi) _))
 
 /-- Small excess over the tangent forces a small first absolute moment. -/
 theorem center_small (h : 2 ≤ (H : ℝ)) (hn : ∀ i, 0 ≤ μ i) (hw : ∑ i ∈ X, μ i = 1)
@@ -147,8 +131,8 @@ theorem center_small (h : 2 ≤ (H : ℝ)) (hn : ∀ i, 0 ≤ μ i) (hw : ∑ i 
 
 /-- Keep only active rows where both column corrections are small. -/
 theorem good_subset (hn : ∀ i, 0 ≤ μ i) (hw : ∑ i ∈ X, μ i = 1)
-    {t u : ι → ℝ} (ht : ∑ i ∈ X, μ i * |t i| ≤ 4e-18)
-    (hu : ∑ i ∈ X, μ i * |u i| ≤ 4e-18) :
+    {t u : ι → ℝ} (ht : ∑ i ∈ X, μ i * |t i| ≤ 5e-18)
+    (hu : ∑ i ∈ X, μ i * |u i| ≤ 5e-18) :
     ∃ S ⊆ X, 0.9999999999 ≤ ∑ i ∈ S, μ i ∧
       ∀ i ∈ S, 0 < μ i ∧ |t i| ≤ 0.000001 ∧ |u i| ≤ 0.000001 := by
   classical

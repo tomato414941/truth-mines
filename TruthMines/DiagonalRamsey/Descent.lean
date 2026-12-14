@@ -100,20 +100,25 @@ theorem descent [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p) (hb : Ready
     (terminal : ∀ (X Y Z : Finset ι) (k m : ℕ), Arena G X Y Z k m l n →
       (Y.card : ℝ) ^ J * (Z.card : ℝ) ^ K ≤ cap u z L η ξ k m Y Z * (0.00001 * exp (-z)))
     (g : Arena G X Y Z k m l n) :
-    Joint H X (side G p h Y) (side Gᶜ q h' Z) (cap u z L η ξ k m Y Z) := by
+    Sweep H X (side G p h Y) (side Gᶜ q h' Z) (cap u z L η ξ k m Y Z) := by
   generalize heq : k + m + Y.card + Z.card = N
   induction N using Nat.strong_induction_on generalizing k m X Y Z with
   | h N ih =>
     by_contra ht
     have hh : 0 < H := by exact_mod_cast ha.pos
-    obtain ⟨hy, hz, α, β, o, hfail⟩ := failed_joint hh ha.hpos hb.hpos (cap_nn ..) ht
+    obtain ⟨hy, hz, δ, γ, α, β, hδ, hγ, hδ', hγ', o, la, lb, hfail⟩ :=
+      failed_sweep hh ha.hpos hb.hpos (cap_nn ..) ha.lower hb.lower ht
     change Y.Nonempty at hy
     change Z.Nonempty at hz
-    let A := (side G p h Y).weight α
-    let B := (side Gᶜ q h' Z).weight β
+    let A := ((side G p h Y).shift δ).weight α
+    let B := ((side Gᶜ q h' Z).shift γ).weight β
     change Winner H X A B at o
-    change cap u z L η ξ k m Y Z < value H X A B at hfail
-    have hfail' : cap u z L η ξ k m Y Z < value H X B A :=
+    let W := (δ * γ) ^ H
+    have hw : 0 < W := by unfold W; positivity
+    have hw' : W ≤ 1 := pow_le_one₀ (by positivity)
+      ((mul_le_mul_of_nonneg_right hδ' hγ.le).trans (by simpa using hγ'))
+    change cap u z L η ξ k m Y Z / W < value H X A B at hfail
+    have hfail' : cap u z L η ξ k m Y Z / W < value H X B A :=
       hfail.trans_eq (value_swap H X A B)
     have h₁ : Spread A.ν A.Y a := by
       apply o.spread ha he
@@ -121,9 +126,9 @@ theorem descent [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p) (hb : Ready
       change T ⊂ Y at hT
       have hcard := card_lt_card hT
       have hsmall := ih (k + m + T.card + Z.card) (by omega)
-        (g.shrink hT.1 Subset.rfl) rfl
+        (g.shrink hT.1 Subset.rfl) rfl δ γ hδ hγ hδ' hγ'
       refine hsmall.mono ?_
-      rw [cap_first hy]
+      rw [cap_first hy, ← div_mul_eq_mul_div]
       exact mul_le_mul_of_nonneg_right hfail.le (by positivity)
     have h₂ : Spread B.ν B.Y b := by
       apply o.swap.spread hb hf
@@ -131,28 +136,34 @@ theorem descent [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p) (hb : Ready
       change U ⊂ Z at hU
       have hcard := card_lt_card hU
       have hsmall := ih (k + m + Y.card + U.card) (by omega)
-        (g.shrink Subset.rfl hU.1) rfl
+        (g.shrink Subset.rfl hU.1) rfl δ γ hδ hγ hδ' hγ'
       refine hsmall.swap.mono ?_
-      rw [cap_second hz]
+      rw [cap_second hz, ← div_mul_eq_mul_div]
       exact mul_le_mul_of_nonneg_right hfail'.le (by positivity)
-    refine o.defeats ha hb hp rfl h₁ h₂ ?_ ?_ ?_
+    refine o.defeats ha hb (le_add_of_nonneg_right hδ.le) (le_add_of_nonneg_right hγ.le)
+      hδ hγ la lb hp rfl h₁ h₂ ?_ ?_ ?_
     · rw [ha.match_pow, hb.match_pow]
-      exact (terminal X Y Z k m g).trans (mul_le_mul_of_nonneg_right hfail.le (by positivity))
+      have hm := (le_div_self (cap_nn u z L η ξ k m Y Z) hw hw').trans hfail.le
+      exact (terminal X Y Z k m g).trans (mul_le_mul_of_nonneg_right hm (by positivity))
     · intro v hv
       cases k with
       | zero => exact (Nat.not_lt_zero _ g.red.pos).elim
       | succ k =>
         have hc := card_le_card (nb_sub (G := G) (X := Y) (v := v))
         have hsmall := ih (k + m + (nb G Y v).card + Z.card) (by omega) (g.left hv) rfl
-        exact hsmall.mono ((cap_left hη nb_sub).trans
-          (mul_le_mul_of_nonneg_right hfail.le (exp_pos _).le))
+        refine (hsmall δ γ hδ hγ hδ' hγ').mono ?_
+        refine (div_le_div_of_nonneg_right (cap_left hη nb_sub) hw.le).trans ?_
+        rw [← div_mul_eq_mul_div]
+        exact mul_le_mul_of_nonneg_right hfail.le (exp_pos _).le
     · intro v hv
       cases m with
       | zero => exact (Nat.not_lt_zero _ g.blue.pos).elim
       | succ m =>
         have hc := card_le_card (nb_sub (G := Gᶜ) (X := Z) (v := v))
         have hsmall := ih (k + m + Y.card + (nb Gᶜ Z v).card) (by omega) (g.right hv) rfl
-        exact hsmall.swap.mono ((cap_right hξ nb_sub).trans
-          (mul_le_mul_of_nonneg_right hfail.le (exp_pos _).le))
+        refine (hsmall δ γ hδ hγ hδ' hγ').swap.mono ?_
+        refine (div_le_div_of_nonneg_right (cap_right hξ nb_sub) hw.le).trans ?_
+        rw [← div_mul_eq_mul_div]
+        exact mul_le_mul_of_nonneg_right hfail.le (exp_pos _).le
 
 end TruthMines.DiagonalRamsey.Twin

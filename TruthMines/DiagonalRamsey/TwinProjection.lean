@@ -118,8 +118,16 @@ theorem joint_band (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
   have he : 2 * a * (τ + η) = η := by unfold a; field_simp
   have hf : 2 * b * (σ + ξ) = ξ := by unfold b; field_simp
   intro ε hε
-  filter_upwards [eventually_ge_atTop (z - log 0.00001 - log ε -
-    (H : ℝ) * (log (r - p) + log (t - q)))] with C hC
+  let δ := min ((r - p) / 2) 1
+  let γ := min ((t - q) / 2) 1
+  have hδ : 0 < δ := lt_min (by linarith) zero_lt_one
+  have hγ : 0 < γ := lt_min (by linarith) zero_lt_one
+  have hpr : p + δ < r := by linarith only [hr, show δ ≤ (r - p) / 2 from min_le_left ..]
+  have hqt : q + γ < t := by linarith only [ht, show γ ≤ (t - q) / 2 from min_le_left ..]
+  let W := (δ * γ) ^ H
+  have hw : 0 < W := by unfold W; positivity
+  filter_upwards [eventually_ge_atTop (z - log 0.00001 - log (ε * W) -
+    (H : ℝ) * (log (r - (p + δ)) + log (t - (q + γ))))] with C hC
   intro n G hfit X S k m hk hm hs hx hd hd'
   rcases eq_or_ne S ∅ with h | h
   · rw [h, card_empty, Nat.cast_zero]; exact (exp_pos _).le
@@ -128,7 +136,11 @@ theorem joint_band (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
     ⟨hk.mono (union_subset hs Subset.rfl), hm.mono (union_subset hs Subset.rfl), hm, hk⟩
   have hj := descent e₁ e₂ prices he hf hη hξ
     (fun _ _ _ _ _ ↦ terminal hτ hσ hη hξ (ha C G hfit) (hb C Gᶜ hfit.swap)) g
-  exact projected hN hε hr ht hτ hσ hu hz e₁.match_pow e₂.match_pow hC
-    (band_lower hx hd hd' hr ht hj)
+  have hl := band_lower hx hd hd' hpr hqt (hj δ γ hδ hγ (min_le_right ..) (min_le_right ..))
+  refine projected hN (mul_pos hε hw) hpr hqt hτ hσ hu hz e₁.match_pow e₂.match_pow hC ?_
+  refine le_trans (le_of_eq ?_) ((mul_le_mul_of_nonneg_right hl hw.le).trans_eq ?_)
+  · ring
+  unfold cap
+  rw [mul_right_comm _ _ W, mul_right_comm _ _ W, div_mul_cancel₀ _ hw.ne']
 
 end TruthMines.DiagonalRamsey.Twin

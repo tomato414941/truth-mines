@@ -3,7 +3,7 @@
 [The last theorem in Certificate.lean](Certificate.lean) proves that, for every
 sufficiently large integer $k$,
 
-$$R(k,k)\le \left\lfloor (81/25)^k\right\rfloor.$$
+$$R(k,k)\le \left\lfloor (319/100)^k\right\rfloor.$$
 
 [Question.lean](Question.lean) states the threshold directly for simple
 graphs on $n$ vertices. It uses $b^k<n+1$, equivalent to $\lfloor b^k\rfloor\le n$.
@@ -25,12 +25,13 @@ This proof builds two cliques at once. There is one set of active vertices
 and a separate set of common neighbours for each colour. At a maximizer of
 a joint functional, each pivot gives two clique moves and several
 inequalities for the common-neighbour correlations. A positive semidefinite
-argument combines these inequalities. It uses both the symmetry of the
-edges and centering estimates for weighted incidence matrices. See
+argument combines these inequalities. Optimizing the two density thresholds
+keeps the row factors nearly constant on a large set of pivots. This
+allows the Gram argument to use all terms of a symmetric cubic. See
 [Two simultaneous neighbourhoods](#two-simultaneous-neighbourhoods).
 
 The terminal bounds for the two sets of common neighbours come from a
-second idea. The new rule [Weighted.raise](Weights.lean). It allows the density
+second idea. The new rule [Weighted.raise](Weights.lean) allows the density
 inside the first set to help **throughout** the induction, even after red
 choices have changed the second set. A bound for the same pair of sets with
 a smaller row weight controls concentration at the new weight. This gives
@@ -194,37 +195,39 @@ family above. The sets $X,Y,Z$ may overlap. The forbidden cliques are
 At a pivot in $X$, a red step takes red neighbours in both $X,Y$, leaves
 $Z$ alone and decreases $k$. A blue step takes blue neighbours in both
 $X,Z$, leaves $Y$ alone and decreases $m$. See [Descent.lean](Descent.lean).
-The proof allows different parameters on the two sides. Here they agree,
-except for the density thresholds $p,q$. Write $A,B$ for the red and blue
-indicators on $X\times Y,X\times Z$ respectively.
+The proof allows different parameters on the two sides. Write $A,B$ for
+the red and blue indicators on $X\times Y,X\times Z$ respectively.
 
-Take $\tau=1.25$, $\eta=10^{-6}$, $J=\tau+\eta$, and a sufficiently large
-integer $H$. Set $h=1-J/H$. For probability weights $\nu,\omega$ on $Y,Z$
-write
+Take $\tau=1.5$, $\sigma=1.2$, $\eta=10^{-6}$, $J=\tau+\eta$,
+$K=\sigma+\eta$, and a sufficiently large integer $H$. Set
+$h=1-J/H$, $h'=1-K/H$. For probability weights $\nu,\omega$ on $Y,Z$
+and thresholds $d=p+\delta$, $e=q+\gamma$, $0<\delta,\gamma\le 1$, write
 
 $$
 \begin{aligned}
- a_i &= \sum_{y\in Y}\nu_y^h(A_{iy}-p), &
- b_i &= \sum_{z\in Z}\omega_z^h(B_{iz}-q),\\
+ a_i &= \sum_{y\in Y}\nu_y^h(A_{iy}-d), &
+ b_i &= \sum_{z\in Z}\omega_z^{h'}(B_{iz}-e),\\
  S &= \sum_{i\in X}(a_i)_+^H(b_i)_+^H .
 \end{aligned}
 $$
 
-With $u=\tau\cdot1.4482$ and $c=0.19651737002$ we prove
+With $u=\tau\cdot1.28$, $z=\sigma\cdot1.4835$, $c=0.24352280934$
+and $c'=0.18812910973$ we prove
 
 $$
- S\le |Y|^\eta |Z|^\eta
- \exp\big(u(k+m)+\tau(c\ell+C)+\tau(cn+C)+u-\log(10^{-5})\big).
+ (\delta\gamma)^H S\le |Y|^\eta |Z|^\eta
+ \exp\big(uk+zm+\tau(c\ell+C)+\sigma(c'n+C)+z-\log(10^{-5})\big).
 $$
 
 For arbitrary nonnegative weights multiply this bound by the two total
-masses each raised to $hH$. The terminal estimate $(u/\tau,c)$ applied
-to $Y$ and in reverse colours to $Z$ shows that $|Y|^J|Z|^J$ is at
-most $10^{-5}e^{-u}$ times the displayed bound. This pays for a single
-row, even after tilting its columns.
+masses raised to $hH$ and $h'H$, respectively. The terminal estimates
+$(u/\tau,c)$ applied to $Y$ and $(z/\sigma,c')$ in reverse colours to
+$Z$ show that $|Y|^J|Z|^K$ is at most $10^{-5}e^{-z}$ times the
+displayed bound. This pays for a single row, even after tilting its columns.
 
-Induct on $k+m+|Y|+|Z|$. In a failure, maximize $S$ over the two
-probability simplices. Give the rows probabilities
+Induct on $k+m+|Y|+|Z|$. In a failure, maximize $(\delta\gamma)^H S$
+over the two probability simplices and the two increments in $[0,1]$.
+Both increments must be positive. Give the rows probabilities
 $\mu_i=(a_i)_+^H(b_i)_+^H/S$. All formulas with row denominators
 are used only on the support of $\mu$.
 
@@ -232,7 +235,7 @@ are used only on the support of $\mu$.
 
 Replace $\nu$ by $\nu f^{1/h}$ and $\omega$ by $\omega g^{1/h}$ for
 nonnegative functions $f,g$. Write
-$D_i(f)=\sum_y \nu_y^h(A_{iy}-p)f_y/a_i$ and similarly $D'_i(g)$ for
+$D_i(f)=\sum_y \nu_y^h(A_{iy}-d)f_y/a_i$ and similarly $D'_i(g)$ for
 the blue columns. Maximality yields
 
 $$
@@ -252,8 +255,8 @@ inequality, then differentiating at $f=1$, gives the marginal identity
 $\mathbb E_\mu D_i(f)=\mathbb E_\nu f$. The deletion test with
 $f=1_T$ then implies $\nu(T)\le (|T|/|Y|)^{\eta/J}$.
 
-Put $M=\sum_y\nu_y^h$, $\lambda_y=\nu_y^h/M$, $m_i=\mathbb E_\lambda A_i>p$,
-$t_i=\mathbb E_\nu A_i$, $r_i=m_i/(m_i-p)$.
+Put $M=\sum_y\nu_y^h$, $\lambda_y=\nu_y^h/M$, $m_i=\mathbb E_\lambda A_i>d$,
+$t_i=\mathbb E_\nu A_i$, $r_i=m_i/(m_i-d)$.
 For pivot $v$ and tilt $f=1+w(A_v/m_v-1)$,
 
 $$
@@ -287,10 +290,29 @@ terms in $1-h$. [Moments.lean](Moments.lean) proves this with explicit
 inequalities. Write $E_H(t)=(1+t/H)_+^H$. We have
 $\mathbb E_\mu r_i\Delta_i\ge0$, so $E_H(t)\ge 1+t$ for all $t$ and
 $E_H(t)\ge(1+t/2)^2$ for $t\ge0$ force the mean absolute value of
-$\Delta_i$ to be small. Apply this to both colours. We obtain a set
-$F$ of active rows of mass at least $1-10^{-10}$ with both errors at
-most $10^{-6}$ in absolute value. See [Correlation.lean](Correlation.lean)
+$\Delta_i$ to be small. See [Correlation.lean](Correlation.lean)
 and [Average.lean](Average.lean).
+
+### Why the row factors are nearly constant
+
+Changing $\delta$ to $(1+t)\delta$ is allowed for $|t|\le1/4$.
+Indeed a positive row forces $p+\delta<1$ and we have $p\ge3/7$.
+By [Threshold.lean](Threshold.lean), maximality gives
+
+$$
+ \mathbb E_\mu\big((1+t)(1-t y_i)\big)_+^H\le1,
+ \qquad y_i=\frac{\delta}{m_i-d}.
+$$
+
+If $|y_i-1|>10^{-9}$, one of $t=\pm10^{-10}$ gives a base of at
+least $1+10^{-20}$. For $H\ge10^{36}$ the resulting power is at
+least $10^{16}$. Hence very little mass is exceptional. In particular
+$r_i=1+(d/\delta)y_i$ is close to the common factor $r=1+d/\delta$.
+Applying this on both sides, together with the preceding centering
+estimate, gives a set $F$ of active rows of mass at least $1-10^{-10}$
+with both centering errors at most $10^{-6}$ and
+
+$$ |r_i-r|\le 10^{-9}r,\qquad |s_i-s|\le 10^{-9}s,\qquad s=1+e/\gamma. $$
 
 ### Combining the two clique moves
 
@@ -300,99 +322,84 @@ of the appropriate colour. [TiltCosts.lean](TiltCosts.lean) bounds the
 logarithmic costs for these tests by
 
 $$
- L(p)=-J\log p+10^{-6},\qquad D_*(p)=J D(p,0.4)+2\cdot10^{-6}.
+ L(p,J)=-J\log p+10^{-6},\qquad D_*(p,J)=J D(p,0.4)+2\cdot10^{-6}.
 $$
 
 For $w=-0.75$ nonnegativity follows from $p\ge3/7$ and the cost is
-at most $N=J\log(1.75)+10^{-6}$. The endpoint checks in
-[FinalPrices.lean](FinalPrices.lean) ensure
+at most $J\log(1.75)+10^{-6}$. The blue tests use $q,K$.
+The endpoint checks in [FinalPrices.lean](FinalPrices.lean) ensure
 
 $$
- e^{-u+L(p)+D_*(q)}+e^{-u+L(q)+D_*(p)}\le0.8775.
+ e^{-u+L(p,J)+D_*(q,K)}+e^{-z+L(q,K)+D_*(p,J)}\le0.8975.
 $$
 
-Put $(x,y)=(T_{vi},U_{vi})$ on a red edge and reverse the arguments
+Put $(t,u')=(T_{vi},U_{vi})$ on a red edge and reverse the arguments
 otherwise, including on the diagonal. Set $B_H(a,b)=E_H(a) E_H(b)$.
-The total of $\mu_i B_H(x,0.4y)$ for $i\in F$ is at most
-$0.8775+10^{-5}$. Here $10^{-5}$ accounts for $i=v$ using the terminal
+The total of $\mu_i B_H(t,0.4u')$ for $i\in F$ is at most
+$0.8975+10^{-5}$. Here $10^{-5}$ accounts for $i=v$ using the terminal
 bound. Three unrestricted tests give the following bounds on weighted
 sums, without swapping the arguments according to colour.
 
 | Pair of arguments | Upper bound |
 | --- | ---: |
-| $(T,-0.75U)$ | $5.82$ |
-| $(-0.75T,U)$ | $5.82$ |
-| $(-0.75T,-0.75U)$ | $4.06$ |
+| $(T,-0.75U)$ | $7$ |
+| $(-0.75T,U)$ | $7$ |
+| $(-0.75T,-0.75U)$ | $6$ |
 
-Moreover $\sum_{i\in F}\mu_i T_{vi}\ge-0.00008$ and similarly for $U$.
-The test $(T,0)$ costs at most $3$ before taking logarithms, so the loss
-from omitting rows outside $F$ is small by the quadratic lower bound on
-$E_H$. See [TwinMoves.lean](TwinMoves.lean).
+### A positive semidefinite bound
 
-### A positive semidefinite bound with unequal row factors
-
-Define $\psi_c(x,y)$ to be $x^2$ if $y\ge0$ and $2c|x|-c^2$ otherwise.
-The pointwise inequality used in [Response.lean](Response.lean), valid for
-all real $x,y$ and $H\ge 11\,000\,000$, is
+Let $x,y$ denote $R_{vi} r,P_{vi}s$ in the same order as $t,u'$.
+Thus $|t-x|\le10^{-9}|x|$ and $|u'-y|\le10^{-9}|y|$.
+The pointwise inequality in [Response.lean](Response.lean) is
 
 $$
 \begin{aligned}
- &0.886 + 0.596(x+y) + 0.674xy
- +0.126\big(\psi_{1.5}(x,y)y+\psi_{0.5}(y,x)x\big)\\
- &\quad\le B_H(x,0.4y)+0.0005\big(B_H(x,-0.75y)+B_H(-0.75x,y)\big)
- +0.000575 B_H(-0.75x,-0.75y).
+ &0.9005 + 0.58962(x+y) + 0.7462xy +0.13052(x^2y+y^2x)\\
+ &\quad\le B_H(t,0.4u')+0.000205\big(B_H(t,-0.75u')+B_H(-0.75t,u')\big)
+ +0.00001 B_H(-0.75t,-0.75u').
 \end{aligned}
 $$
 
-On $[-64,64]^2$, replace $B_H(a,b)$ on the right by $0.999 e^{a+b}$.
-[Enclosure.lean](Enclosure.lean) bounds the exponential sum from below
-by an affine function on each rectangle of a recursive subdivision.
-The left side is separately convex within each quadrant, so it suffices
-to compare at the four corners. All comparisons use rational arithmetic.
-Outside the square one of the tests dominates the cubic growth directly.
+On $[-64,64]^2$, replace each $B_H$ on the right by $0.99999$ times
+the corresponding exponential using $x,y$ in place of $t,u'$.
+[Enclosure.lean](Enclosure.lean) bounds this exponential sum from
+below by an affine function on each rectangle of a recursive subdivision.
+When the coefficient of a square on the left is negative, use the tangent
+to that square at the midpoint of the interval. This gives a separately
+convex upper bound for the left side, so four corner comparisons suffice.
+The comparisons use rational arithmetic. Outside the square one of the
+tests dominates the cubic growth directly.
 
-Sum the inequality on $F\times F$ with weights
-$\mu_v r_v s_v\mu_i$. The $xy$ term is nonnegative in total by
-the Schur product theorem applied to $R,P$. The two cubic terms need
-extra care because $r_v$ need not equal $r_i$. For $a,b>0$,
-
-$$
- a\psi_c(bx,y)y+b\psi_c(ax,y)y\ge 2(ab)^{3/2} x^2 y.
-$$
-
-For $y\ge0$ this is AM–GM. For $y<0$ use
-$(\sqrt{ab}|x|-c)^2\ge0$ and $a+b\ge2\sqrt{ab}$.
-Pair $(v,i)$ with $(i,v)$, using $a=r_v,b=r_i$ and the same $c$
-in both orientations since the edge has the same colour. The resulting
-lower bound sums to the quadratic form for $R\circ R\circ P$ with
-vector $\mu_i s_i r_i^{3/2}$. The other cubic uses $P\circ P\circ R$.
-Both are nonnegative. [Kernels.lean](Kernels.lean) gives the Gram
-argument directly.
-
-Dividing by $\sum_{v\in F}\mu_v r_v s_v>0$, the left side is at least
-$0.886(1-10^{-10})-0.596\cdot0.00016$. The right side is at most
-$0.8775+10^{-5}+0.001\cdot5.82+0.000575\cdot4.06$.
-This is a contradiction.
+Sum the inequality on $F\times F$ with weights $\mu_v\mu_i$. The
+polynomial is symmetric, so the colour of the edge does not affect it.
+After removing the constant, all five monomials have nonnegative mean by
+the Schur product theorem. [Kernels.lean](Kernels.lean) gives the Gram
+argument directly. Divide both sides by $\sum_{v\in F}\mu_v>0$. The left
+side is at least $0.9005(1-10^{-10})$. The right side is at most
+$0.8975+10^{-5}+0.00041\cdot7+0.00001\cdot6$, a contradiction.
 
 ### Returning to ordinary degrees
 
 In [TwinProjection.lean](TwinProjection.lean) take $Y=Z$ equal to the
 entire induced set of order $N$ and use uniform column probabilities.
 Suppose at least $\varepsilon N$ rows have red and blue degrees at least
-$rN,tN$ respectively, with $p<r$ and $q<t$. Use these rows as $X$.
-Then $S\ge\varepsilon N^{1+2J}((r-p)(t-q))^H$. The bound for $S$
+$vN,wN$ respectively, with $p<v$ and $q<w$. Choose positive increments
+so $d<v$ and $e<w$. Use these rows as $X$.
+Then $S\ge\varepsilon N^{1+J+K}((v-d)(w-e))^H$. The bound for $S$
 gives $\log N\le U(k+m)+C$ for all sufficiently large $C$, since
 
-$$u+\tau c\le (1+2\tau)U,\qquad U=0.5875.$$
+$$u+\sigma c'\le (1+\tau+\sigma)U,\qquad z+\tau c\le (1+\tau+\sigma)U,
+\qquad U=0.58.$$
 
 [Symmetry.lean](Symmetry.lean) uses convexity of $D(p,0.4)$ and $-\log p$
-to cover $p+q=0.99999$ between $p=0.444$ and $p=0.55599$ by checking
-one endpoint and interchanging the colours. A finite subdivision covers
-all vertices of both degrees at least $0.444001N$, with slack to absorb
-the missing diagonal. At each split retain at least half the rows.
-Outside that range use a single neighbourhood step and induction, since
-$e^{-U}<1-0.444001$. See [Bands.lean](Bands.lean).
-Finally $2U<\log(81/25)$ absorbs the constant and rounding.
+to cover $p+q=0.99999$ between $p=0.499995$ and $p=0.56$ by checking
+the two endpoints. Interchanging the colours gives the other half.
+A finite subdivision covers all vertices of both degrees at least
+$0.439991N$, with slack to absorb the missing diagonal. At each split
+retain at least half the rows. Outside that range use a single
+neighbourhood step and induction, since $e^{-U}<1-0.439991$.
+See [Bands.lean](Bands.lean).
+Finally $2U<\log(319/100)$ absorbs the constant and rounding.
 
 ## Checking the certificate
 

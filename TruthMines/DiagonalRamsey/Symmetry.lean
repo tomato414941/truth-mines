@@ -7,7 +7,7 @@ public import TruthMines.DiagonalRamsey.TwinProjection
 
 The partial cost is a relative entropy. Its affine supporting functions
 and convexity of the exponential reduce the final numerical checks to
-the endpoints of a single interval.
+the endpoints of an interval, even for unequal column powers.
 -/
 
 @[expose] public section
@@ -18,7 +18,7 @@ namespace TruthMines.DiagonalRamsey.Twin
 open Finset Real Filter Topology
 
 
-variable {p q x y a b J u U τ η c r t : ℝ} {Γ : Set (ℝ × ℝ)}
+variable {p q r s x y a b J K u z U V τ σ η ξ c d : ℝ} {Γ : Set (ℝ × ℝ)}
 
 private def minorant (p d : ℝ) :=
   (p + (1 - p) * 0.4) * (log d + 1) - p * d +
@@ -52,80 +52,83 @@ theorem charge_convex (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a) (hb : 0 ≤ b)
   rw [show b = 1 - a by linarith]
   exact le_of_eq (by ring)
 
-private theorem move_convex (hp : 0 < p) (hq : 0 < q) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hs : a + b = 1) (hx : x = a * p + b * q) (hy : y = a * q + b * p)
-    (hy' : 0 < y) (hj : 0 < J) (u : ℝ) :
-    exp (-u + full x J + partialCost y J) ≤
-      a * exp (-u + full p J + partialCost q J) + b * exp (-u + full q J + partialCost p J) := by
+private theorem move_convex (hp : 0 < p) (hq : 0 < q) (hr : 0 < r) (hs : 0 < s)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (he : a + b = 1)
+    (hx : x = a * p + b * r) (hy : y = a * q + b * s)
+    (hy' : 0 < y) (hj : 0 < J) (hk : 0 < K) (u : ℝ) :
+    exp (-u + full x J + partialCost y K) ≤
+      a * exp (-u + full p J + partialCost q K) + b * exp (-u + full r J + partialCost s K) := by
   have hl := strictConcaveOn_log_Ioi.concaveOn.2
-    (Set.mem_Ioi.mpr hp) (Set.mem_Ioi.mpr hq) ha hb hs
+    (Set.mem_Ioi.mpr hp) (Set.mem_Ioi.mpr hr) ha hb he
   simp only [smul_eq_mul, ← hx] at hl
-  have hd := charge_convex hq hp ha hb hs hy hy'
-  refine le_trans ?_ (convexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _) ha hb hs)
+  have hd := charge_convex hq hs ha hb he hy hy'
+  refine le_trans ?_ (convexOn_exp.2 (Set.mem_univ _) (Set.mem_univ _) ha hb he)
   rw [exp_le_exp]
   simp only [smul_eq_mul, full, partialCost]
-  linarith only [mul_le_mul_of_nonneg_left hl hj.le, mul_le_mul_of_nonneg_left hd hj.le,
-    congrArg (fun z ↦ z * (-u + 0.000003)) hs]
+  linarith only [mul_le_mul_of_nonneg_left hl hj.le, mul_le_mul_of_nonneg_left hd hk.le,
+    congrArg (fun w ↦ w * (-u + 0.000003)) he]
 
 private theorem full_le (hp : 0 < p) (hx : p ≤ x) (hj : 0 < J) : full x J ≤ full p J :=
   add_le_add_left (mul_le_mul_of_nonpos_left (log_le_log hp hx) (neg_nonpos.mpr hj.le)) _
 
-/-- A price check on the endpoints covers the entire segment, with the
-two column powers and the two clique costs equal. -/
-theorem Prices.between (h : Prices p q J J u u) (hp : 0 < p) (hpq : p < q) (hj : 0 < J)
-    (hx : p ≤ x) (hy : p ≤ y) (hs : x + y = p + q) : Prices x y J J u u := by
+/-- Two endpoint checks cover the entire segment. -/
+theorem Prices.between (h₀ : Prices p q J K u z) (h₁ : Prices r s J K u z)
+    (hp : 0 < p) (hs : 0 < s) (hpr : p < r) (hj : 0 < J) (hk : 0 < K)
+    (heq : p + q = r + s) (hx : p ≤ x) (hy : s ≤ y) (hsum : x + y = p + q) :
+    Prices x y J K u z := by
   have hx' := hp.trans_le hx
-  have hy' := hp.trans_le hy
-  have hq := hp.trans hpq
+  have hy' := hs.trans_le hy
+  have hr := hp.trans hpr
+  have hq : 0 < q := by linarith
   have hl := full_le hp hx hj
-  have hr := full_le hp hy hj
-  refine ⟨?_, (exp_le_exp.mpr hl).trans h.red, (exp_le_exp.mpr hr).trans h.red,
-    (exp_le_exp.mpr (add_le_add_left hl _)).trans h.first, ?_, h.last⟩
-  · let a := (q - x) / (q - p)
-    let b := (x - p) / (q - p)
-    have hden := sub_pos.mpr hpq
-    have ha : 0 ≤ a := div_nonneg (by linarith) hden.le
-    have hb : 0 ≤ b := div_nonneg (by linarith) hden.le
-    have he : a + b = 1 := by unfold a b; field_simp; ring
-    have hx₀ : x = a * p + b * q := by unfold a b; field_simp; ring
-    have hy₀ : y = a * q + b * p := by
-      linarith only [hs, hx₀, congrArg (fun z ↦ z * (p + q)) he]
-    have h₁ := move_convex hp hq ha hb he hx₀ hy₀ hy' hj u
-    have h₂ := move_convex hq hp ha hb he hy₀ hx₀ hx' hj u
-    linarith only [h₁, h₂, h.moves,
-      congrArg (fun z ↦ z * (exp (-u + full p J + partialCost q J) +
-        exp (-u + full q J + partialCost p J))) he]
-  · rw [add_comm]
-    exact (exp_le_exp.mpr (add_le_add_left hr _)).trans h.first
+  have hh := full_le hs hy hk
+  refine ⟨?_, (exp_le_exp.mpr (add_le_add_left hl _)).trans h₀.first,
+    (exp_le_exp.mpr (add_le_add_right hh _)).trans h₁.second, h₀.last⟩
+  let a := (r - x) / (r - p)
+  let b := (x - p) / (r - p)
+  have hden := sub_pos.mpr hpr
+  have ha : 0 ≤ a := div_nonneg (by linarith) hden.le
+  have hb : 0 ≤ b := div_nonneg (by linarith) hden.le
+  have he : a + b = 1 := by unfold a b; field_simp; ring
+  have hx₀ : x = a * p + b * r := by unfold a b; field_simp; ring
+  have hy₀ : y = a * q + b * s := by
+    linarith only [hsum, hx₀, congrArg (fun w ↦ w * (p + q)) he, congrArg (fun w ↦ b * w) heq]
+  have hm := move_convex hp hq hr hs ha hb he hx₀ hy₀ hy' hj hk u
+  have hn := move_convex hq hp hs hr ha hb he hy₀ hx₀ hx' hk hj z
+  linarith only [hm, hn, he, mul_le_mul_of_nonneg_left h₀.moves ha,
+    mul_le_mul_of_nonneg_left h₁.moves hb]
 
-/-- Sweep the range of degrees between `p` and `q` in steps of size `e`. -/
-theorem wide {e : ℝ} (hτ : 0 < τ) (hη : 0 < η) (he : 0 < e)
-    (hp : 3 / 7 ≤ p) (hpq : p < q) (hgap : p + q + 3 * e < 1)
-    (rates : Prices p q (τ + η) (τ + η) u u)
-    (hbase : Supported Γ (u / τ) c) (hu : 0 ≤ U) (hcost : u + τ * c ≤ (1 + τ + τ) * U) :
-    Band Γ (p + e) (p + e) U U := by
-  have one : ∀ x y r t : ℝ, p ≤ x → p ≤ y → x + y = p + q → x < r → y < t →
-      Band Γ r t U U := by
-    intro x y r t hx hy hs hr ht
-    exact joint_band hτ hτ hη hη (hp.trans hx) (by linarith) (hp.trans hy) (by linarith)
-      hr ht hbase hbase (rates.between (by linarith) hpq (add_pos hτ hη) hx hy hs) hcost hcost
-  obtain ⟨m, hm⟩ := exists_nat_gt ((q - p) / e)
-  suffices ∀ x : ℝ, p ≤ x → x ≤ q → q - x ≤ m * e → Band Γ (x + e) (p + e) U U from
-    this p le_rfl hpq.le ((div_lt_iff₀ he).mp hm).le
+/-- Sweep the range of red degrees from `p` to `r` in steps of size `e`. -/
+theorem wide {e : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ) (he : 0 < e)
+    (hp : 3 / 7 ≤ p) (hs : 3 / 7 ≤ s) (hpr : p < r)
+    (heq : p + q = r + s) (hgap : p + q + 3 * e < 1)
+    (h₀ : Prices p q (τ + η) (σ + ξ) u z) (h₁ : Prices r s (τ + η) (σ + ξ) u z)
+    (ha : Supported Γ (u / τ) c) (hb : Supported Γ (z / σ) d)
+    (hu : 0 ≤ U) (hv : 0 ≤ V)
+    (hcost : u + σ * d ≤ (1 + τ + σ) * U) (hcost' : z + τ * c ≤ (1 + τ + σ) * V) :
+    Band Γ (p + e) (s + e) U V := by
+  have one : ∀ x y v w : ℝ, p ≤ x → s ≤ y → x + y = p + q → x < v → y < w →
+      Band Γ v w U V := by
+    intro x y v w hx hy hh hr ht
+    exact joint_band hτ hσ hη hξ (hp.trans hx) (by linarith) (hs.trans hy) (by linarith)
+      hr ht ha hb (h₀.between h₁ (by linarith) (by linarith) hpr (add_pos hτ hη)
+        (add_pos hσ hξ) heq hx hy hh) hcost hcost'
+  obtain ⟨m, hm⟩ := exists_nat_gt ((r - p) / e)
+  suffices ∀ x : ℝ, p ≤ x → x ≤ r → r - x ≤ m * e → Band Γ (x + e) (s + e) U V from
+    this p le_rfl hpr.le ((div_lt_iff₀ he).mp hm).le
   clear hm
   induction m with
   | zero =>
     intro x hx hx' h
     simp only [Nat.cast_zero, zero_mul] at h
-    exact one q p _ _ hpq.le le_rfl (add_comm _ _) (by linarith) (by linarith)
+    exact one r s _ _ hpr.le le_rfl heq.symm (by linarith) (by linarith)
   | succ m ih =>
     intro x hx hx' h
-    rcases lt_or_ge (q - x) e with hl | hl
-    · exact one q p _ _ hpq.le le_rfl (add_comm _ _) (by linarith) (by linarith)
+    rcases lt_or_ge (r - x) e with hl | hl
+    · exact one r s _ _ hpr.le le_rfl heq.symm (by linarith) (by linarith)
     push_cast at h
     exact (ih (x + e) (by linarith) (by linarith) (by linarith)).join
       (one x (p + q - x) _ (p + q - x + e) hx (by linarith) (by ring)
-        (by linarith) (by linarith)) hu hu (by linarith)
-
+        (by linarith) (by linarith)) hu hv (by linarith)
 
 end TruthMines.DiagonalRamsey.Twin

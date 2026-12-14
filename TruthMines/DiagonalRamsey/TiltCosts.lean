@@ -23,7 +23,7 @@ def partialCost (p J : ℝ) := J * charge p 0.4 + 0.000002
 
 /-- Conditions on the common finite row power. -/
 structure Ready (H : ℕ) (h J a p : ℝ) : Prop where
-  large : 11000000 ≤ (H : ℝ)
+  large : 1e36 ≤ (H : ℝ)
   index : 0 < a
   index' : a ≤ 1
   loss : 0 < 1 - h
@@ -68,15 +68,16 @@ namespace Layer
 variable {A : Layer ι h} {v : ι}
 
 /-- A pivot whose ordinary and powered column probabilities nearly agree. -/
-structure Good (A : Layer ι h) (H : ℕ) (v : ι) : Prop where
+structure Good (A : Layer ι h) (H : ℕ) (p : ℝ) (v : ι) : Prop where
   nonneg : ∀ j, 0 ≤ A.ν j
   unit : ∑ j ∈ A.Y, A.ν j = 1
-  high : A.d ≤ A.mass v
+  high : p ≤ A.mass v
+  base : p ≤ A.d
   close : |A.diff H v| ≤ 0.000001
 
 namespace Good
 
-variable (g : A.Good H v) (b : Ready H h J a A.d)
+variable (g : A.Good H p v) (b : Ready H h J a p)
 
 include g b
 
@@ -138,10 +139,10 @@ theorem cap {u B : ℝ} (hu : |u| ≤ 1) (hf : ∀ i, 0 ≤ A.tilt v u i)
   field_simp
   nlinarith [b.hlt]
 
-theorem cost_full : A.cost (A.tilt v 1) ^ H ≤ exp (full A.d J) := by
+theorem cost_full : A.cost (A.tilt v 1) ^ H ≤ exp (full p J) := by
   have hm := g.mpos b
   have hp := b.ppos
-  have h : ∀ i, A.tilt v 1 i ≤ A.d⁻¹ := by
+  have h : ∀ i, A.tilt v 1 i ≤ p⁻¹ := by
     intro i
     unfold tilt centered
     rw [one_mul, add_sub_cancel, ← one_div]
@@ -156,7 +157,7 @@ theorem cost_negative : A.cost (A.tilt v (-0.75)) ^ H ≤ exp (J * log 1.75 + 0.
   unfold tilt centered
   linarith only [div_nonneg (link_nonneg A.G v i) (g.mpos b).le]
 
-theorem cost_partial : A.cost (A.tilt v 0.4) ^ H ≤ exp (partialCost A.d J) := by
+theorem cost_partial : A.cost (A.tilt v 0.4) ^ H ≤ exp (partialCost p J) := by
   have hm := g.mpos b
   have hh := b.hpos
   have hH := b.pos
@@ -164,7 +165,7 @@ theorem cost_partial : A.cost (A.tilt v 0.4) ^ H ≤ exp (partialCost A.d J) := 
   let c := boost (A.mass v) 0.4 ^ h⁻¹
   let d := (1 - 0.4 : ℝ) ^ h⁻¹
   let t := 1 + 0.000001 / (H : ℝ)
-  let Z := DiagonalRamsey.tilt A.d 0.4 h
+  let Z := DiagonalRamsey.tilt p 0.4 h
   have hd : 0 ≤ d := by unfold d; positivity
   have hcd : d ≤ c := Real.rpow_le_rpow (by norm_num)
     (le_add_of_nonneg_right (by positivity)) (by positivity)
@@ -233,7 +234,7 @@ theorem eventually_ready (hj : 0 < J) (ha : 0 < a) (ha' : a ≤ 1) (hp : 3 / 7 �
   have hh : Tendsto (fun H : ℕ ↦ (H : ℝ)⁻¹) atTop (𝓝[>] (0 : ℝ)) :=
     tendsto_inv_atTop_nhdsGT_zero.comp tendsto_natCast_atTop_atTop
   filter_upwards [hh.eventually hl, hh.eventually hz, hh.eventually hs,
-    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually (eventually_ge_atTop 11000000)]
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually (eventually_ge_atTop 1e36)]
     with H ht hu hv hH
   have hpos : (0 : ℝ) < H := by linarith
   refine ⟨hH, ha, ha', by rw [sub_sub_cancel]; positivity,
