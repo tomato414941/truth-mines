@@ -17,7 +17,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 open TruthMines.Core.NumberTheory
 
 variable {F : ℤ[X]} (f : Pullback F) {m : ℕ}

@@ -18,7 +18,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 open TruthMines.Core.NumberTheory Vojta.Unbounded Vojta.Unbounded.LinearForms
 
 variable {F : ℤ[X]} (f : Pullback F) {m : ℕ}

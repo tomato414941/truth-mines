@@ -19,7 +19,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 open IntegralTwists (free_ne_zero)
 
 def magnitude (F : ℤ[X]) (p : Point) := (form F F.natDegree p).natAbs

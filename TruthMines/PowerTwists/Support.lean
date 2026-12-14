@@ -17,7 +17,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 variable {F : ℤ[X]} (f : Pullback F) {m y l d : ℕ} {p : Point} {s : Fin m → ℕ}
 
 lemma magnitude_bound (F : ℤ[X]) : ∃ K : ℝ, 1 ≤ K ∧ ∀ p : Point, prim p →

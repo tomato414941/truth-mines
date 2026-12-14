@@ -18,7 +18,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 variable {F : ℤ[X]} (f : Pullback F) {m : ℕ}
 
 private lemma budget_degree (hg : F.natDegree + m + m.gcd F.natDegree < m*F.natDegree) :

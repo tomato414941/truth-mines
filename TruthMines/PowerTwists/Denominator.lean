@@ -17,7 +17,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 variable {m : ℕ}
 
 def place (i : Fin m) := i.val + 1

@@ -17,7 +17,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 variable {m : ℕ}
 
 private def allocate (k : ℕ) (i : Fin m) :=

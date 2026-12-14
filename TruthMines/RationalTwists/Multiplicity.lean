@@ -17,8 +17,6 @@ noncomputable section
 
 namespace RationalTwists
 
-
-
 variable {ι : Type} [Fintype ι]
 
 private lemma cartesian {P : MvPolynomial ι ℚ} (hP : P ≠ 0) (s : Finset ℚ)

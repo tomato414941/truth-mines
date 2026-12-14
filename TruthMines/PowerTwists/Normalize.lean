@@ -17,7 +17,6 @@ namespace PowerTwists
 
 open RationalTwists
 
-
 private lemma simple_scaled {F G : ℚ[X]} {c k : ℚ} (hc : c ≠ 0) (hk : k ≠ 0)
     (hf : F.Separable) (h : ∀ x : ℚ, G.eval (c*x) = k * F.eval x) : G.Separable := by
   let L : ℚ[X] := C c⁻¹ * Polynomial.X
