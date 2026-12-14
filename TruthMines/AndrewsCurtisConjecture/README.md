@@ -1,6 +1,6 @@
 # Automorphism Invariance, Rank-2 vs. Stabilized Obstructions, Exact Cyclic-Peak Valleys, and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
 
-This package establishes fifteen machine-checked theorem families (built on a first-principles
+This package establishes sixteen machine-checked theorem families (built on a first-principles
 formalization of Nielsen's 1924 `Aut(F₂)` generation theorem) in two-generator and stabilized
 Andrews–Curtis theory (`FreeGroup (Fin r)` under elementary moves `AC1` inversion, `AC2` right
 multiplication, and single-generator `AC3` conjugation), advancing the infinite-family
@@ -326,6 +326,10 @@ Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, Ju
     - **`FoxFullCosetAndSymmetryObstructions.lean`**: Resolves both blind spots of scalar $L^1$ norms and coordinate Newton spans:
       - `full_four_coset_stabilized_nielsen_and_ac3_matrix_length14CensusX2`: Certifies exact pairwise monomial-orbit distances $(16, 12, 18, 18, 12, 14)$ across **all 6 pairs** of the four $B_2 / (B_2 \cap D_6)$ coset representatives $\{X_2, \sigma_x(X_2), \tau(X_2), (\sigma_x \tau)(X_2)\}$ (including $X_2$ vs. $\sigma_x(X_2)$, which share both $L^1 = 13$ and Newton span $(5, 4)$), separating all 6 pairs under $s$-stabilized `TwoSidedNielsenEquiv` for every $s \in \mathbb{N}$ (despite 1-stabilized `ACEquiv` collapse) and forcing pairwise rank-2 `maxPassiveRelLen * numAC3Steps` lower bounds $(8, 6, 9, 9, 6, 7)$.
       - `symmetric_span_chiral_obstruction_length14CensusX1`, `symmetric_span_chiral_obstruction_solitarBurnsMacedonska_two`, `pairwise_ac3_obstruction_millerSchuppP2_two`: Separates symmetric-span rank-2 `ACEquiv` transitions `X1 ↔ autSwap X1` (`span = (5, 5)`, $d_{\mathrm{mon}} = 12$, `peak × AC3 ≥ 6`), `14_2 = SBM(2, 2) ↔ autInvertY (SBM(2, 2))` (`span = (3, 3)`, $d_{\mathrm{mon}} = 10$, `peak × AC3 ≥ 5`), and `14_1 = P₂(2) ↔ autSwap (P₂(2))` ($d_{\mathrm{mon}} = 8$, `peak × AC3 ≥ 4`) under $s$-stabilized `TwoSidedNielsenEquiv` for all $s \in \mathbb{N}$.
+
+16. **Augmentation Determinant Invariance, Crowell–Fox Remainder Identities, and Four-Parameter `T(a, b; c, d)` Non-Unimodular Obstruction (`FoxAugmentationAndCrowellFoxIdentity.lean`)**:
+    - Proves the arbitrary-rank abelianized Fox Fundamental Identity (`ab_fox_fundamental_identity`) and the rank-2 Crowell–Fox remainder laws (`crowell_fox_genX_sub_one_mul_foxDetAb`, `crowell_fox_genY_sub_one_mul_foxDetAb`).
+    - Proves that `|(augHom r (foxDetAb P))|` is invariant under **all** Andrews–Curtis moves (`AC1`, `AC2`, and `AC3`, i.e. full `ACEquiv`) and arbitrary `s`-fold stabilization (`natAbs_augHom_foxDetAb_acEquiv`, `natAbs_augHom_foxDetAb_stabilizeIter`), and evaluates `augHom 2 (foxDetAb (twistedBSTower a b c d)) = c * d - 4` (`∀ a b c d : ℤ`), proving `s`-stabilized `ACEquiv` non-trivializability across `T(a, b; c, d)` whenever `(c * d - 4).natAbs ≠ 1` (`not_acEquiv_stabilizeIter_twistedBSTower_of_det_ne_one`).
 
 ## Comparison with Prior Art
 
