@@ -3,7 +3,7 @@ module
 public import TruthMines.CommonTwoQueue.LinearLog
 public import TruthMines.CommonTwoQueue.Witness
 public import TruthMines.CommonTwoQueue.Probe
-public import Mathlib.Logic.Equiv.List
+public import TruthMines.CommonTwoQueue.Binary
 
 /-!
 # Queue requests and shared records
@@ -21,8 +21,6 @@ namespace TruthMines.CommonTwoQueue
 
 open Finset
 
-abbrev Bits := List Bool
-
 inductive Request where
   | enqueue (value : Bits)
   | dequeue
@@ -36,17 +34,17 @@ inductive Answer where
 
 variable {n : ℕ}
 
-def occurrence (j : Job n) (x : Bits) : ℕ := Nat.pair j.tag (Encodable.encode x)
+def occurrence (j : Job n) (x : Bits) : ℕ := Nat.pair j.tag (Binary.number x)
 
-def payload (r : ℕ) : Bits := (Encodable.decode (α := Bits) r.unpair.2).getD []
+def payload (r : ℕ) : Bits := r.unpair.2.bits.dropLast
 
 @[simp] theorem payload_occurrence (j : Job n) (x : Bits) :
-    payload (occurrence j x) = x := by simp [payload, occurrence]
+    payload (occurrence j x) = x := by simp [payload, occurrence, Binary.recover]
 
 theorem occurrence_inj {i j : Job n} {x y : Bits} (e : occurrence i x = occurrence j y) :
     i = j ∧ x = y := by
   obtain ⟨a, b⟩ := Nat.pair_eq_pair.mp e
-  exact ⟨Job.tag_injective a, Encodable.encode_injective b⟩
+  exact ⟨Job.tag_injective a, Binary.number_inj b⟩
 
 inductive Message (n : ℕ) where
   | put (x : ℕ)
