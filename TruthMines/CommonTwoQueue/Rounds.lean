@@ -22,7 +22,7 @@ structure Game (T : Strip n M) (e : Entry n M) (k : ℕ) (s : Finset ℕ)
   result : Sheet n M
   shape : s = insert read play
   query : T.query read = .read (.level k)
-  loop : Tape.Descent T (stage k (e, (T.reply read).1.now)) n play result
+  loop : Tape.Descent T (stage k (e, (T.reply read).1.now)) n play result ∅
   decide : out = decideLevel e k (T.reply read).1.now result
 
 theorem game_of_plays {out : Option (View n M)} (h : T.Plays (visit e k) s out) :

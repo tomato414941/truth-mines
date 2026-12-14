@@ -60,7 +60,7 @@ structure Walk (T : Strip n M) (j : Job n) (x : M) (s : Finset ℕ) (u : View n 
   store : T.query save = .write (.news j.1) (bulletin
     (insert (j, x) (T.reply get).1.now) (choose samples))
   publish : T.query put = .write (.level (choose samples).card) (installed (choose samples))
-  tail : Tape.Descent T (visit (j, x)) (choose samples).card rest u
+  tail : Tape.Descent T (visit (j, x)) (choose samples).card rest u ∅
 
 theorem walk (h : T.Plays (append j x) s u) : Nonempty (Walk T j x s u) := by
   rw [append, Tape.plays_ask] at h
