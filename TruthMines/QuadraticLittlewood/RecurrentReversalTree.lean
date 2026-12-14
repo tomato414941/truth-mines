@@ -2,13 +2,14 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.QuadraticLittlewood.HomographyRigidity
+import TruthMines.QuadraticLittlewood.Foundations
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
 import Mathlib.Analysis.Real.Cardinality
 
 /-!
 # Reversed-Prefix Cantor Trees and Affirmative Resolution of Adamczewski–Bugeaud Question 2
 
-Establishes **Headline Theorem 2**, resolving Question 2 of Boris Adamczewski and Yann Bugeaud
+Resolves Question 2 of Boris Adamczewski and Yann Bugeaud
 (*On the Littlewood conjecture in simultaneous Diophantine approximation*,
 J. London Math. Soc. **73** (2006), 355–366, p. 365) affirmatively for **all** non-quadratic
 eventually-recurrent badly approximable numbers:
@@ -51,8 +52,8 @@ integer/tail shifts thereof). -/
 def IsEventuallyRecurrentCF (α : ℝ) : Prop :=
   ∃ c : ℕ, IsRecurrentSeq (fun k => gaussD (α - (⌊α⌋ : ℝ)) (c + k))
 
-theorem not_ultimatelyPeriodic_shift {d : ℕ → ℤ} (hd : ¬ UltimatelyPeriodicSeq d) (c : ℕ) :
-    ¬ UltimatelyPeriodicSeq (fun k => d (c + k)) := by
+theorem not_ultimatelyPeriodic_shift {d : ℕ → ℤ} (hd : ¬ UltimatelyPeriodic d) (c : ℕ) :
+    ¬ UltimatelyPeriodic (fun k => d (c + k)) := by
   rintro ⟨i, j, hij, heq⟩
   apply hd
   refine ⟨c + i, c + j, by omega, fun k => ?_⟩
@@ -64,7 +65,7 @@ If `w : ℕ → ℤ` is recurrent and not ultimately periodic, then for every pr
 there exist two positive occurrences `j₀, j₁ ≥ 1` of the length-`L` prefix of `w` whose preceding
 letters disagree at some offset `t < min j₀ j₁`. -/
 theorem recurrent_not_periodic_branching {w : ℕ → ℤ}
-    (hw_rec : IsRecurrentSeq w) (hw_nper : ¬ UltimatelyPeriodicSeq w) (L : ℕ) :
+    (hw_rec : IsRecurrentSeq w) (hw_nper : ¬ UltimatelyPeriodic w) (L : ℕ) :
     ∃ j₀ j₁ : ℕ, 1 ≤ j₀ ∧ 1 ≤ j₁ ∧
       (∀ s < L, w (j₀ + s) = w s) ∧
       (∀ s < L, w (j₁ + s) = w s) ∧
@@ -173,15 +174,15 @@ theorem recurrent_not_periodic_branching {w : ℕ → ℤ}
 /-! ## Section 2: Reversed-Prefix Cantor Embedding `(ℕ → Bool) ↪ (0, 1) ∩ Bad_M` -/
 
 noncomputable def branchJ0 {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (L : ℕ) : ℕ :=
+    (hw_nper : ¬ UltimatelyPeriodic w) (L : ℕ) : ℕ :=
   (recurrent_not_periodic_branching hw_rec hw_nper L).choose
 
 noncomputable def branchJ1 {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (L : ℕ) : ℕ :=
+    (hw_nper : ¬ UltimatelyPeriodic w) (L : ℕ) : ℕ :=
   (recurrent_not_periodic_branching hw_rec hw_nper L).choose_spec.choose
 
 theorem branchJ_spec {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (L : ℕ) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (L : ℕ) :
     1 ≤ branchJ0 hw_rec hw_nper L ∧
       1 ≤ branchJ1 hw_rec hw_nper L ∧
       (∀ s < L, w (branchJ0 hw_rec hw_nper L + s) = w s) ∧
@@ -191,16 +192,16 @@ theorem branchJ_spec {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
   (recurrent_not_periodic_branching hw_rec hw_nper L).choose_spec.choose_spec
 
 noncomputable def cantorStep {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (L : ℕ) (b : Bool) : ℕ :=
+    (hw_nper : ¬ UltimatelyPeriodic w) (L : ℕ) (b : Bool) : ℕ :=
   (if b then branchJ1 hw_rec hw_nper L else branchJ0 hw_rec hw_nper L) + L
 
 noncomputable def cantorLen {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) : ℕ → ℕ
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) : ℕ → ℕ
   | 0 => 1
   | k + 1 => cantorStep hw_rec hw_nper (cantorLen hw_rec hw_nper ω k) (ω k)
 
 theorem cantorLen_ge_succ {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) :
     ∀ k : ℕ, k + 1 ≤ cantorLen hw_rec hw_nper ω k
   | 0 => le_refl 1
   | k + 1 => by
@@ -210,7 +211,7 @@ theorem cantorLen_ge_succ {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
     cases ω k <;> simp <;> omega
 
 theorem cantorLen_step_rev {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) (k : ℕ) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) (k : ℕ) :
     ∀ i < cantorLen hw_rec hw_nper ω k,
       w (cantorLen hw_rec hw_nper ω (k + 1) - 1 - i) =
         w (cantorLen hw_rec hw_nper ω k - 1 - i) := by
@@ -233,7 +234,7 @@ theorem cantorLen_step_rev {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
     exact hocc1 (L - 1 - i) hs_lt
 
 theorem cantorLen_mono {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) {k k' : ℕ} (hkk' : k ≤ k') :
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) {k k' : ℕ} (hkk' : k ≤ k') :
     cantorLen hw_rec hw_nper ω k ≤ cantorLen hw_rec hw_nper ω k' := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hkk'
   clear hkk'
@@ -245,7 +246,7 @@ theorem cantorLen_mono {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
     exact Nat.le_add_left _ _
 
 theorem cantorLen_coherent {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) {k k' : ℕ} (hkk' : k ≤ k') :
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) {k k' : ℕ} (hkk' : k ≤ k') :
     ∀ i < cantorLen hw_rec hw_nper ω k,
       w (cantorLen hw_rec hw_nper ω k' - 1 - i) =
         w (cantorLen hw_rec hw_nper ω k - 1 - i) := by
@@ -261,11 +262,11 @@ theorem cantorLen_coherent {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
 
 /-- Partial-quotient sequence assigned to `ω : ℕ → Bool` by the reversed-prefix Cantor tree. -/
 noncomputable def cantorD {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) (i : ℕ) : ℤ :=
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) (i : ℕ) : ℤ :=
   w (cantorLen hw_rec hw_nper ω (i + 1) - 1 - i)
 
 theorem cantorD_eq_rev {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) (k : ℕ) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) (k : ℕ) :
     ∀ i < cantorLen hw_rec hw_nper ω k,
       cantorD hw_rec hw_nper ω i = w (cantorLen hw_rec hw_nper ω k - 1 - i) := by
   intro i hi
@@ -278,12 +279,12 @@ theorem cantorD_eq_rev {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
   · exact cantorLen_coherent hw_rec hw_nper ω hki i hi
 
 theorem cantorD_alphabet {w : ℕ → ℤ} {M : ℕ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (hw_alph : Alphabet w M) (ω : ℕ → Bool) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (hw_alph : Alphabet w M) (ω : ℕ → Bool) :
     Alphabet (cantorD hw_rec hw_nper ω) M :=
   fun _ => hw_alph _
 
 theorem cantorD_injective {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) :
+    (hw_nper : ¬ UltimatelyPeriodic w) :
     Function.Injective (cantorD hw_rec hw_nper) := by
   intro ω₀ ω₁ h_eq
   by_contra hne
@@ -347,11 +348,11 @@ theorem cantorD_injective {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
 
 /-- Real number in `(0, 1) ∩ Bad` assigned to `ω : ℕ → Bool` by the reversed-prefix Cantor tree. -/
 noncomputable def cantorVal {w : ℕ → ℤ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (ω : ℕ → Bool) : ℝ :=
+    (hw_nper : ¬ UltimatelyPeriodic w) (ω : ℕ → Bool) : ℝ :=
   value (cantorD hw_rec hw_nper ω)
 
 theorem cantorVal_props {w : ℕ → ℤ} {M : ℕ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (hw_alph : Alphabet w M) (ω : ℕ → Bool) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (hw_alph : Alphabet w M) (ω : ℕ → Bool) :
     0 < cantorVal hw_rec hw_nper ω ∧
       cantorVal hw_rec hw_nper ω < 1 ∧
       ⌊cantorVal hw_rec hw_nper ω⌋ = 0 ∧
@@ -363,8 +364,8 @@ theorem cantorVal_props {w : ℕ → ℤ} {M : ℕ} (hw_rec : IsRecurrentSeq w)
     cantorD_alphabet hw_rec hw_nper hw_alph ω
   rcases hdω.exists_expansion with ⟨y, hy⟩
   have hval : cantorVal hw_rec hw_nper ω = y 0 := hy.value_eq hdω
-  have hpos : 0 < cantorVal hw_rec hw_nper ω := by rw [hval]; exact expansion_pos hy 0
-  have hlt1 : cantorVal hw_rec hw_nper ω < 1 := by rw [hval]; exact expansion_lt_one hy hdω 0
+  have hpos : 0 < cantorVal hw_rec hw_nper ω := by rw [hval]; exact hy.positive 0
+  have hlt1 : cantorVal hw_rec hw_nper ω < 1 := by rw [hval]; exact hy.lt_one hdω 0
   have hfl : ⌊cantorVal hw_rec hw_nper ω⌋ = 0 :=
     Int.floor_eq_iff.mpr ⟨by norm_num; exact hpos.le, by norm_num; exact hlt1⟩
   have hgd : gaussD (cantorVal hw_rec hw_nper ω - (⌊cantorVal hw_rec hw_nper ω⌋ : ℝ)) =
@@ -378,7 +379,7 @@ theorem cantorVal_props {w : ℕ → ℤ} {M : ℕ} (hw_rec : IsRecurrentSeq w)
   exact ⟨hpos, hlt1, hfl, hgd, hgd ▸ hdω, hbad⟩
 
 theorem cantorVal_injective {w : ℕ → ℤ} {M : ℕ} (hw_rec : IsRecurrentSeq w)
-    (hw_nper : ¬ UltimatelyPeriodicSeq w) (hw_alph : Alphabet w M) :
+    (hw_nper : ¬ UltimatelyPeriodic w) (hw_alph : Alphabet w M) :
     Function.Injective (cantorVal hw_rec hw_nper) := by
   intro ω₀ ω₁ hval
   have hp0 := cantorVal_props hw_rec hw_nper hw_alph ω₀
@@ -389,12 +390,31 @@ theorem cantorVal_injective {w : ℕ → ℤ} {M : ℕ} (hw_rec : IsRecurrentSeq
 
 /-! ## Section 3: Uniform Quadratic Simultaneous Approximation Along the Cantor Tree -/
 
+theorem nonquadratic_add_int_iff (α : ℝ) (k : ℤ) :
+    Nonquadratic (α + (k : ℝ)) ↔ Nonquadratic α := by
+  have hstep : ∀ (x : ℝ) (m : ℤ), Nonquadratic x → Nonquadratic (x + (m : ℝ)) := by
+    intro x m hx a b c hpoly
+    have hrew : ((a + b * (m : ℚ) + c * (m : ℚ) ^ 2 : ℚ) : ℝ) +
+        ((b + 2 * c * (m : ℚ) : ℚ) : ℝ) * x + (c : ℝ) * x ^ 2 = 0 := by
+      push_cast; linear_combination hpoly
+    rcases hx _ _ _ hrew with ⟨h1, h2, h3⟩
+    have hb : b = 0 := by rw [h3] at h2; simpa using h2
+    have ha : a = 0 := by rw [h3, hb] at h1; simpa using h1
+    exact ⟨ha, hb, h3⟩
+  refine ⟨fun h => ?_, fun h => hstep α k h⟩
+  have := hstep (α + (k : ℝ)) (-k) h
+  simpa [add_assoc] using this
+
+theorem nonquadratic_sub_int_iff (α : ℝ) (k : ℤ) :
+    Nonquadratic (α - (k : ℝ)) ↔ Nonquadratic α := by
+  simpa [sub_eq_add_neg, Int.cast_neg] using nonquadratic_add_int_iff α (-k)
+
 /-- When `d = gaussD (α - ⌊α⌋)` is itself recurrent (`c = 0`), *every* Cantor branch
 `cantorVal hw_rec hw_nper ω` achieves `q² · ‖q α‖ · ‖q β‖ ≤ 1` for infinitely many `q`. -/
 theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
     (hα : IsBadlyApproximable α) (hnonquad : Nonquadratic α)
     (hd_rec : IsRecurrentSeq (gaussD (α - (⌊α⌋ : ℝ)))) :
-    ∃ (hd_nper : ¬ UltimatelyPeriodicSeq (gaussD (α - (⌊α⌋ : ℝ)))),
+    ∃ (hd_nper : ¬ UltimatelyPeriodic (gaussD (α - (⌊α⌋ : ℝ)))),
       ∀ ω : ℕ → Bool, ∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
         (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) *
           nearestIntDist ((q : ℝ) * cantorVal hd_rec hd_nper ω) ≤ 1 := by
@@ -402,8 +422,8 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
   set d : ℕ → ℤ := gaussD x₀
   rcases alphabet_gaussD_of_isBadlyApproximable hα with ⟨b, hdb, hx₀_val⟩
   have hx₀_nq : Nonquadratic x₀ := (nonquadratic_sub_int_iff α ⌊α⌋).mpr hnonquad
-  have hd_nper : ¬ UltimatelyPeriodicSeq d := by
-    rw [← nonquadratic_iff_not_ultimatelyPeriodic hdb, ← hx₀_val]
+  have hd_nper : ¬ UltimatelyPeriodic d := by
+    rw [← nonquadratic_iff hdb, ← hx₀_val]
     exact hx₀_nq
   refine ⟨hd_nper, fun ω N => ?_⟩
   rcases hdb.exists_expansion with ⟨x, hx⟩
@@ -474,7 +494,7 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
     (c M : ℕ)
     (hw_rec : IsRecurrentSeq (fun n => gaussD (α - (⌊α⌋ : ℝ)) (c + n)))
     (hw_alph : Alphabet (fun n => gaussD (α - (⌊α⌋ : ℝ)) (c + n)) M) :
-    ∃ (hw_nper : ¬ UltimatelyPeriodicSeq (fun n => gaussD (α - (⌊α⌋ : ℝ)) (c + n))),
+    ∃ (hw_nper : ¬ UltimatelyPeriodic (fun n => gaussD (α - (⌊α⌋ : ℝ)) (c + n))),
       ∀ ω : ℕ → Bool, ∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
         (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) *
           nearestIntDist ((q : ℝ) * cantorVal hw_rec hw_nper ω) ≤
@@ -486,10 +506,10 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hb1 : 1 ≤ b := by
     have := (hdb 0).1.trans (hdb 0).2; omega
   have hx₀_nq : Nonquadratic x₀ := (nonquadratic_sub_int_iff α ⌊α⌋).mpr hnonquad
-  have hd_nper : ¬ UltimatelyPeriodicSeq d := by
-    rw [← nonquadratic_iff_not_ultimatelyPeriodic hdb, ← hx₀_val]
+  have hd_nper : ¬ UltimatelyPeriodic d := by
+    rw [← nonquadratic_iff hdb, ← hx₀_val]
     exact hx₀_nq
-  have hw_nper : ¬ UltimatelyPeriodicSeq w := not_ultimatelyPeriodic_shift hd_nper c
+  have hw_nper : ¬ UltimatelyPeriodic w := not_ultimatelyPeriodic_shift hd_nper c
   refine ⟨hw_nper, fun ω N => ?_⟩
   rcases hdb.exists_expansion with ⟨x, hx⟩
   have hx0_eq : x 0 = x₀ := (hx.value_eq hdb).symm.trans hx₀_val.symm
@@ -608,7 +628,7 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
           field_simp [(sq_pos_of_pos hQ_pos_r).ne']
           ring
 
-/-! ## Section 4: Headline Theorem 2 — Continuum-Many Independent Non-Homographic Witnesses -/
+/-! ## Section 4: Continuum-Many Independent Non-Homographic Witnesses -/
 
 /-- For irrational `α`, the set of reals `β` that are either `ℚ`-linearly dependent with `{1, α}`
 or lie in the rational-homography orbit `PGL₂(ℚ) · α` is countable. -/
@@ -656,7 +676,7 @@ theorem countable_dependent_or_homography {α : ℝ} (hα : Irrational α) :
     rcases hhom with ⟨A, B, C, D, _, _, rfl⟩
     exact ⟨((A, B), (C, D)), rfl⟩
 
-/-- **Headline Theorem 2 (Continuum-Cardinality Affirmative Resolution of Adamczewski–Bugeaud
+/-- **(Continuum-Cardinality Affirmative Resolution of Adamczewski–Bugeaud
 Question 2 for Eventually-Recurrent Non-Quadratic Numbers in `Bad`)**:
 For every non-quadratic `α ∈ Bad` whose canonical continued fraction `d = gaussD (α - ⌊α⌋)` is
 recurrent from index `c ≥ 0` onward with tail bound `M` (`Alphabet (fun n => d (c + n)) M`),

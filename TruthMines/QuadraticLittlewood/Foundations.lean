@@ -3,8 +3,7 @@ Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import TruthMines.LittlewoodConjecture.Definitions
-import TruthMines.ContinuedFractions.Tails
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import TruthMines.ContinuedFractions.Lagrange
 import Mathlib.NumberTheory.Real.Irrational
 
 /-!
@@ -42,15 +41,6 @@ eq. (5.1) in Question 2 of Adamczewski–Bugeaud, J. London Math. Soc. 73 (2006)
 def QuadraticLittlewoodBounded (α β : ℝ) : Prop :=
   ∃ C : ℝ, ∀ N : ℕ, ∃ q : ℕ, max N 1 ≤ q ∧
     (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) ≤ C
-
-theorem QuadraticLittlewoodBounded.symm {α β : ℝ} (h : QuadraticLittlewoodBounded α β) :
-    QuadraticLittlewoodBounded β α := by
-  rcases h with ⟨C, hC⟩
-  refine ⟨C, fun N => ?_⟩
-  rcases hC N with ⟨q, hq, hbound⟩
-  have hcomm : (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * β) * nearestIntDist ((q : ℝ) * α) =
-      (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) := by ring
-  exact ⟨q, hq, by linarith⟩
 
 /-- Quadratic-rate simultaneous approximation on `Bad × Bad` cannot beat `O(1 / q²)`:
 for every `α, β ∈ Bad`, there exists `c > 0` with `c ≤ q² · ‖q α‖ · ‖q β‖` for all `q ≥ 1`. -/
@@ -98,22 +88,6 @@ theorem QuadraticLittlewoodBounded.littlewoodPair {α β : ℝ}
     linarith
   exact (mul_lt_mul_iff_right₀ hqpos).mp (hmul.trans_lt hBq)
 
-/-- Equivalence between `QuadraticLittlewoodBounded` and `Filter.Frequently` along `Filter.atTop`. -/
-theorem quadraticLittlewoodBounded_iff_frequently (α β : ℝ) :
-    QuadraticLittlewoodBounded α β ↔
-      ∃ C : ℝ, ∃ᶠ q : ℕ in atTop,
-        (q : ℝ) ^ 2 * nearestIntDist ((q : ℝ) * α) * nearestIntDist ((q : ℝ) * β) ≤ C := by
-  rw [QuadraticLittlewoodBounded]
-  constructor
-  · rintro ⟨C, hC⟩
-    refine ⟨C, Filter.frequently_atTop.mpr fun N => ?_⟩
-    rcases hC N with ⟨q, hq, hb⟩
-    exact ⟨q, le_trans (le_max_left N 1) hq, hb⟩
-  · rintro ⟨C, hC⟩
-    refine ⟨C, fun N => ?_⟩
-    rcases Filter.frequently_atTop.mp hC (max N 1) with ⟨q, hq, hb⟩
-    exact ⟨q, hq, hb⟩
-
 /-- Every badly approximable real number is irrational. -/
 theorem IsBadlyApproximable.irrational {α : ℝ} (hα : IsBadlyApproximable α) : Irrational α := by
   rcases hα with ⟨c, hc, hbound⟩
@@ -149,192 +123,6 @@ theorem isBadlyApproximable_sub_int_iff (α : ℝ) (k : ℤ) :
   simpa [sub_eq_add_neg, Int.cast_neg] using isBadlyApproximable_add_int_iff α (-k)
 
 /-! ## Section 2: Gauss-Map Continued Fractions and the `Bad ↔ Bounded Partial Quotients` Theorem -/
-
-/-- Ultimate periodicity of an integer partial-quotient sequence `d : ℕ → ℤ`. -/
-def UltimatelyPeriodicSeq (d : ℕ → ℤ) : Prop :=
-  ∃ i j : ℕ, i < j ∧ ∀ k : ℕ, d (i + k) = d (j + k)
-
-theorem expansion_pos {d : ℕ → ℤ} {x : ℕ → ℝ} (hx : Expansion d x) (i : ℕ) : 0 < x i :=
-  lt_of_le_of_ne (hx.range i).1 (fun h => by have := hx.step i; simp [← h] at this)
-
-theorem expansion_lt_one {d : ℕ → ℤ} {b : ℕ} {x : ℕ → ℝ}
-    (hx : Expansion d x) (hd : Alphabet d b) (i : ℕ) : x i < 1 := by
-  apply lt_of_le_of_ne (hx.range i).2
-  intro h
-  have he := hx.step i
-  rw [h, one_mul] at he
-  linarith [he, expansion_pos hx (i + 1), (show (1 : ℝ) ≤ (d i : ℝ) by exact_mod_cast (hd i).1)]
-
-private def quadFormMat (a s t : ℤ) : Mat ℤ := !![a, s; s, t]
-
-private def quadChangeBasis (d : ℕ → ℤ) (a s t : ℤ) (k : ℕ) : Mat ℤ :=
-  (word d 0 k)ᵀ * quadFormMat a s t * word d 0 k
-
-private theorem quadChangeBasis_symm (d : ℕ → ℤ) (a s t : ℤ) (k : ℕ) :
-    quadChangeBasis d a s t k 0 1 = quadChangeBasis d a s t k 1 0 := by
-  simp [quadChangeBasis, quadFormMat, Matrix.mul_apply, Fin.sum_univ_two]
-  ring
-
-private theorem quadChangeBasis_ne_zero (d : ℕ → ℤ) {a s t : ℤ}
-    (h : ¬(a = 0 ∧ s = 0 ∧ t = 0)) (k : ℕ) :
-    quadChangeBasis d a s t k ≠ 0 := by
-  have hw : IsUnit (word d 0 k).det := by rw [word_det]; exact isUnit_one.neg.pow _
-  have hu := (isUnit_iff_isUnit_det (word d 0 k)).mpr hw
-  have hv := (isUnit_iff_isUnit_det (word d 0 k)ᵀ).mpr (by rwa [det_transpose])
-  intro he
-  have hz : quadFormMat a s t = 0 := hv.mul_left_cancel (hu.mul_right_cancel (by
-    rw [mul_zero, zero_mul]; exact he))
-  exact h ⟨congrFun (congrFun hz 0) 0, congrFun (congrFun hz 0) 1, congrFun (congrFun hz 1) 1⟩
-
-private theorem quad_roots_finite (B : Mat ℤ) (hs : B 0 1 = B 1 0) (hn : B ≠ 0) :
-    {y : ℝ | (B 0 0 : ℝ) + 2 * (B 0 1 : ℝ) * y + (B 1 1 : ℝ) * y ^ 2 = 0}.Finite := by
-  by_cases hh : ∃ z : ℝ, (B 0 0 : ℝ) + 2 * (B 0 1 : ℝ) * z + (B 1 1 : ℝ) * z ^ 2 = 0
-  · obtain ⟨z, hz⟩ := hh
-    apply (Set.finite_singleton (-(2 * (B 0 1 : ℝ)) / (B 1 1 : ℝ) - z) |>.insert z).subset
-    intro y hy
-    change (B 0 0 : ℝ) + 2 * (B 0 1 : ℝ) * y + (B 1 1 : ℝ) * y ^ 2 = 0 at hy
-    have he : (y - z) * (2 * (B 0 1 : ℝ) + (B 1 1 : ℝ) * (y + z)) = 0 := by
-      linear_combination hy - hz
-    rcases mul_eq_zero.mp he with h | h
-    · exact .inl (sub_eq_zero.mp h)
-    · apply Or.inr
-      change y = _
-      by_cases ht : B 1 1 = 0
-      · have hb : B 0 1 = 0 := by simpa [ht] using h
-        have ha : B 0 0 = 0 := by simpa [ht, hb] using hz
-        exfalso
-        apply hn
-        ext i j
-        fin_cases i <;> fin_cases j <;> simp [ha, hb, ht, ← hs]
-      · rw [eq_sub_iff_add_eq, eq_div_iff (by exact_mod_cast ht)]
-        linear_combination h
-  · simp only [not_exists] at hh
-    simp [hh]
-
-/-- **Lagrange's Continued-Fraction Theorem** (elementary self-contained proof over `Tails`):
-for `Alphabet d b`, `value d` is non-quadratic over `ℚ` if and only if `d` is not ultimately
-periodic. -/
-theorem nonquadratic_iff_not_ultimatelyPeriodic {d : ℕ → ℤ} {b : ℕ} (hd : Alphabet d b) :
-    Nonquadratic (value d) ↔ ¬ UltimatelyPeriodicSeq d := by
-  rcases hd.exists_expansion with ⟨x, hx⟩
-  rw [hx.value_eq hd]
-  constructor
-  · intro h ⟨i, j, hij, he⟩
-    have hl : ContinuedFractions.tail d i = ContinuedFractions.tail d j := funext he
-    have hx' := hx.tail i
-    rw [hl] at hx'
-    have hv : x i = x j := congrFun (hx'.unique (hd.tail j) (hx.tail j)) 0
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt hij
-    rw [add_assoc] at hv
-    have hm := hx.transfer i (k + 1)
-    rw [← hv] at hm
-    obtain ⟨_, _, hh⟩ := hx.nonquadratic h i (-(word d i (k + 1) 1 0 : ℚ))
-      ((word d i (k + 1) 0 0 : ℚ) - (word d i (k + 1) 1 1 : ℚ)) (word d i (k + 1) 0 1 : ℚ)
-      (by push_cast; linear_combination hm)
-    rw [word_right] at hh
-    exact (hd.pos i k).ne' (by exact_mod_cast hh)
-  · intro hnot r s t hpoly
-    have hnext : ∀ {i j : ℕ}, x i = x j → d i = d j ∧ x (i + 1) = x (j + 1) := by
-      intro i j hij
-      have he : (d i : ℝ) + x (i + 1) = (d j : ℝ) + x (j + 1) := by
-        apply mul_left_cancel₀ (expansion_pos hx i).ne'
-        rw [hx.step i, hij, hx.step j]
-      have h1 : (d i : ℝ) < (d j : ℝ) + 1 := by
-        linarith [he, expansion_pos hx (i + 1), expansion_lt_one hx hd (j + 1)]
-      have h2 : (d j : ℝ) < (d i : ℝ) + 1 := by
-        linarith [he, expansion_pos hx (j + 1), expansion_lt_one hx hd (i + 1)]
-      have hdij : d i = d j := by norm_cast at h1 h2; omega
-      rw [hdij] at he
-      exact ⟨hdij, add_left_cancel he⟩
-    have hinj : Function.Injective x := by
-      intro i j he
-      have hh (k : ℕ) : x (i + k) = x (j + k) := by
-        induction k with
-        | zero => exact he
-        | succ k ih => exact (hnext ih).2
-      rcases lt_trichotomy i j with hl | hl | hl
-      · exact (hnot ⟨i, j, hl, fun k => (hnext (hh k)).1⟩).elim
-      · exact hl
-      · exact (hnot ⟨j, i, hl, fun k => (hnext (hh k).symm).1⟩).elim
-    set a : ℤ := 2 * r.num * (s.den : ℤ) * (t.den : ℤ)
-    set s' : ℤ := s.num * (r.den : ℤ) * (t.den : ℤ)
-    set t' : ℤ := 2 * t.num * (r.den : ℤ) * (s.den : ℤ)
-    have hint : (a : ℝ) + 2 * (s' : ℝ) * x 0 + (t' : ℝ) * (x 0) ^ 2 = 0 := by
-      have hr := r.den_ne_zero; have hs := s.den_ne_zero; have ht := t.den_ne_zero
-      simp only [a, s', t']
-      push_cast
-      simp only [Rat.cast_def] at hpoly
-      field_simp at hpoly
-      linear_combination 2 * hpoly
-    by_contra hne_rat
-    have hne : ¬(a = 0 ∧ s' = 0 ∧ t' = 0) := by
-      rintro ⟨ha0, hs0, ht0⟩
-      apply hne_rat
-      have hr : (r.den : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_ne_zero
-      have hs : (s.den : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr s.den_ne_zero
-      have ht : (t.den : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr t.den_ne_zero
-      simp only [a, s', t', mul_eq_zero, OfNat.ofNat_ne_zero, hr, hs, ht, or_false, false_or]
-        at ha0 hs0 ht0
-      exact ⟨Rat.num_eq_zero.mp ha0, Rat.num_eq_zero.mp hs0, Rat.num_eq_zero.mp ht0⟩
-    have hroot : ∀ k : ℕ, (quadChangeBasis d a s' t' k 0 0 : ℝ) +
-        2 * (quadChangeBasis d a s' t' k 0 1 : ℝ) * x k +
-        (quadChangeBasis d a s' t' k 1 1 : ℝ) * (x k) ^ 2 = 0 := by
-      intro k
-      have htr := hx.transfer 0 k
-      rw [zero_add] at htr
-      simp [quadChangeBasis, quadFormMat, Matrix.mul_apply, Fin.sum_univ_two]
-      let qk := (word d 0 k 0 0 : ℝ) + (word d 0 k 0 1 : ℝ) * x k
-      let pk := (word d 0 k 1 0 : ℝ) + (word d 0 k 1 1 : ℝ) * x k
-      linear_combination qk ^ 2 * hint - (2 * (s' : ℝ) * qk + (t' : ℝ) * (pk + x 0 * qk)) * htr
-    have hsize : ∀ (k : ℕ) (i j : Fin 2),
-        |(quadChangeBasis d a s' t' k i j : ℝ)| ≤
-          |(s' : ℝ) + (t' : ℝ) * x 0| + |(s' : ℝ)| + |(t' : ℝ)| := by
-      intro k i j
-      let w (r l : Fin 2) := (word d 0 k r l : ℝ)
-      let e (m : Fin 2) := x 0 * w 0 m - w 1 m
-      have hq_eq : (q d 0 k : ℝ) = (word d 0 k 0 0 : ℝ) := by simp [ContinuedFractions.q, product]
-      have hqp : 0 < (q d 0 k : ℝ) := by exact_mod_cast hd.q_pos 0 k
-      have herr := hx.errors hd 0 k
-      have heb : ∀ m : Fin 2, |e m| ≤ (q d 0 k : ℝ)⁻¹ := by
-        intro m; fin_cases m
-        · exact herr.1
-        · exact herr.2
-      have hwb : ∀ r l : Fin 2, |w r l| ≤ (q d 0 k : ℝ) := by
-        intro r l
-        dsimp only [w]
-        rw [abs_of_nonneg (by exact_mod_cast hd.nonneg 0 k r l), hq_eq]
-        exact_mod_cast hd.entry_le 0 k r l
-      have hm (r l m : Fin 2) (u : ℝ) : |u * (w r l * e m)| ≤ |u| := by
-        rw [abs_mul, abs_mul]
-        refine (mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)).trans_eq (mul_one _)
-        exact (mul_le_mul (hwb r l) (heb m) (abs_nonneg _) hqp.le).trans_eq (mul_inv_cancel₀ hqp.ne')
-      have hh : (quadChangeBasis d a s' t' k i j : ℝ) =
-          -((((s' : ℝ) + (t' : ℝ) * x 0) * (w 0 j * e i) +
-            (s' : ℝ) * (w 0 i * e j) + (t' : ℝ) * (w 1 i * e j))) := by
-        simp [quadChangeBasis, quadFormMat, Matrix.mul_apply, Fin.sum_univ_two, w, e]
-        linear_combination (word d 0 k 0 i : ℝ) * (word d 0 k 0 j : ℝ) * hint
-      rw [hh, abs_neg]
-      exact (abs_add_le ..).trans (add_le_add
-        ((abs_add_le ..).trans (add_le_add (hm ..) (hm ..))) (hm ..))
-    obtain ⟨N, hN⟩ := exists_nat_gt (|(s' : ℝ) + (t' : ℝ) * x 0| + |(s' : ℝ)| + |(t' : ℝ)|)
-    have hf : (Set.range (quadChangeBasis d a s' t')).Finite := by
-      apply (Set.Finite.pi' (fun _ : Fin 2 => Set.Finite.pi' (fun _ : Fin 2 =>
-        Set.finite_Icc (-(N : ℤ)) (N : ℤ)))).subset
-      rintro _ ⟨k, rfl⟩ i j
-      apply abs_le.mp
-      exact_mod_cast (hsize k i j).trans hN.le
-    let S : Mat ℤ → Set ℝ := fun B =>
-      {y : ℝ | (B 0 0 : ℝ) + 2 * (B 0 1 : ℝ) * y + (B 1 1 : ℝ) * y ^ 2 = 0}
-    have hfinU : (⋃ B ∈ Set.range (quadChangeBasis d a s' t'), S B).Finite := by
-      refine hf.biUnion fun B hB => ?_
-      rcases hB with ⟨k, rfl⟩
-      exact quad_roots_finite _ (quadChangeBasis_symm d a s' t' k)
-        (quadChangeBasis_ne_zero d hne k)
-    have hfin : (Set.range x).Finite := by
-      refine hfinU.subset ?_
-      rintro _ ⟨k, rfl⟩
-      exact Set.mem_biUnion (Set.mem_range_self k) (hroot k)
-    exact (Set.infinite_range_of_injective hinj hfin).elim
 
 /-- Iterates of the Gauss map `x ↦ x⁻¹ - ⌊x⁻¹⌋` starting from `x₀`. -/
 noncomputable def gaussX (x₀ : ℝ) : ℕ → ℝ
@@ -396,19 +184,19 @@ theorem eq_gauss_of_expansion {d : ℕ → ℤ} {b : ℕ} {x : ℕ → ℝ}
     intro i
     induction i with
     | zero =>
-      have hpos : 0 < x 0 := expansion_pos hx 0
+      have hpos : 0 < x 0 := hx.positive 0
       have hstep := hx.step 0
       have hinv : (x 0)⁻¹ = (d 0 : ℝ) + x 1 := by
         rw [inv_eq_of_mul_eq_one_right hstep]
       have hr0 : 0 ≤ x 1 := (hx.range 1).1
-      have hr1 : x 1 < 1 := expansion_lt_one hx hd 1
+      have hr1 : x 1 < 1 := hx.lt_one hd 1
       have hfl : ⌊(x 0)⁻¹⌋ = d 0 := by
         rw [hinv]
         exact Int.floor_eq_iff.mpr ⟨by linarith, by linarith⟩
       exact ⟨rfl, by simp [gaussD, gaussX, hfl]⟩
     | succ k ih =>
       rcases ih with ⟨hxk, hdk⟩
-      have hpos : 0 < x k := expansion_pos hx k
+      have hpos : 0 < x k := hx.positive k
       have hinv : (x k)⁻¹ = (d k : ℝ) + x (k + 1) :=
         inv_eq_of_mul_eq_one_right (hx.step k)
       have hxk1 : x (k + 1) = gaussX (x 0) (k + 1) := by
@@ -416,16 +204,16 @@ theorem eq_gauss_of_expansion {d : ℕ → ℤ} {b : ℕ} {x : ℕ → ℝ}
         have hfl : ⌊(x k)⁻¹⌋ = d k := by
           rw [hinv]
           exact Int.floor_eq_iff.mpr ⟨by linarith [(hx.range (k + 1)).1],
-            by linarith [expansion_lt_one hx hd (k + 1)]⟩
+            by linarith [hx.lt_one hd (k + 1)]⟩
         rw [hfl]
         linarith
-      have hpos1 : 0 < x (k + 1) := expansion_pos hx (k + 1)
+      have hpos1 : 0 < x (k + 1) := hx.positive (k + 1)
       have hinv1 : (x (k + 1))⁻¹ = (d (k + 1) : ℝ) + x (k + 2) :=
         inv_eq_of_mul_eq_one_right (hx.step (k + 1))
       have hfl1 : ⌊(x (k + 1))⁻¹⌋ = d (k + 1) := by
         rw [hinv1]
         exact Int.floor_eq_iff.mpr ⟨by linarith [(hx.range (k + 2)).1],
-          by linarith [expansion_lt_one hx hd (k + 2)]⟩
+          by linarith [hx.lt_one hd (k + 2)]⟩
       exact ⟨hxk1, by simp [gaussD, ← hxk1, hfl1]⟩
   exact ⟨funext fun i => (hmain i).1, funext fun i => (hmain i).2⟩
 
@@ -475,7 +263,7 @@ theorem expansion_exact_error {d : ℕ → ℤ} {x : ℕ → ℝ} (hx : Expansio
     rw [zero_add] at h
     exact_mod_cast h
   rw [hl0]
-  apply mul_left_cancel₀ (expansion_pos hx k).ne'
+  apply mul_left_cancel₀ (hx.positive k).ne'
   linear_combination
     (x 0 * (word d 0 k 0 0 : ℝ) - (word d 0 k 1 0 : ℝ)) * (word d 0 k 0 0 : ℝ) * hstep +
     (word d 0 k 0 0 : ℝ) * he + x k * hdet
@@ -904,5 +692,12 @@ theorem abs_value_sub_center_le_of_prefix_eq {d d' : ℕ → ℤ} {b b' n m : �
   have htwo : 2 / ((word d 0 n 0 0 : ℝ) ^ 2) =
       1 / ((word d 0 n 0 0 : ℝ) ^ 2) + 1 / ((word d 0 n 0 0 : ℝ) ^ 2) := by ring
   linarith
+
+/-- `β` lies in the invertible rational-homography (`PGL₂(ℚ)`) orbit of `α`:
+`β = (A α + B) / (C α + D)` for some `A, B, C, D : ℚ` with `A * D - B * C ≠ 0` and
+`C α + D ≠ 0`. -/
+def IsRationalHomographyOf (α β : ℝ) : Prop :=
+  ∃ A B C D : ℚ, A * D - B * C ≠ 0 ∧ (C : ℝ) * α + (D : ℝ) ≠ 0 ∧
+    β = ((A : ℝ) * α + (B : ℝ)) / ((C : ℝ) * α + (D : ℝ))
 
 end TruthMines.QuadraticLittlewood
