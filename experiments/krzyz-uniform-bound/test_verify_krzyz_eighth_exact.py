@@ -111,6 +111,7 @@ class TestVerifyKrzyzEighthExact(unittest.TestCase):
                 self.assertEqual(packed_np[i * m + j], naive)
                 self.assertEqual(packed_py[i * m + j], naive)
 
+    @unittest.skipIf(mod.np is None, "NumPy is required to exercise the int64 fast path")
     def test_numpy_fast_path_matches_pure_python_on_bundle_leaves(self) -> None:
         for t_entry in self.bundle_data["full_trees"]:
             n_atoms = t_entry["n_atoms"]

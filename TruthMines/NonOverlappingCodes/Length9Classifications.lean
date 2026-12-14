@@ -118,17 +118,15 @@ namespace VerifierPrimitives
 export TruthMines.PureKernelStream (maxNat)
 export TruthMines.KernelFixedPoint (minNat)
 
-/-- Strict CPS `ℕ`-binder forcing `x` to a single GMP `NatVal` literal in WHNF.
-Uses primitive `Nat.casesOn` directly (rather than `forceNatK (k 0) x k`) so the dead `0` branch
-is not eagerly evaluated inside recursive tree verifiers. -/
-def strictNat {α : Type} (x : ℕ) (k : ℕ → α) : α :=
+/-- Strict CPS `ℕ`-binder forcing `x` to a single GMP `NatVal` literal in WHNF
+(retaining universe polymorphism `{α : Type*}` over `PureKernelStream.forceNatK`). -/
+def strictNat {α : Type*} (x : ℕ) (k : ℕ → α) : α :=
   Nat.casesOn (Nat.add 1 x) (k 0) k
 
-@[simp] lemma strictNat_eq {α : Type} (x : ℕ) (k : ℕ → α) :
+@[simp] lemma strictNat_eq {α : Type*} (x : ℕ) (k : ℕ → α) :
     strictNat x k = k x := by
-  unfold strictNat
-  have h : Nat.add 1 x = Nat.succ x := Nat.one_add x
-  rw [h]
+  change Nat.casesOn (1 + x) (k 0) k = k x
+  rw [Nat.one_add]
 
 @[simp] lemma maxNat_eq (x y : ℕ) : maxNat x y = max x y :=
   TruthMines.PureKernelStream.maxNat_eq_max x y

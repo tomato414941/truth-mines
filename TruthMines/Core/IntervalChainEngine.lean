@@ -111,8 +111,9 @@ def checkMonotoneUpperChain {α : Type} (lo hi ub : α → Nat) (tailFloor : Nat
 
 /-- Certifies that `certs` covers `(-∞, +∞)` (when `state = none`) or `(reach, +∞)` (when
 `state = some reach`). When `allowOverlap = true`, cells may overlap (`loN ≤ reach`, advancing
-`max reach hiN`); when `allowOverlap = false`, cells must abut (`loN = reach`) and end at a single
-right-unbounded tail cell `(some reach, none)`. -/
+`max reach hiN`); when `allowOverlap = false`, cells must strictly abut (`loN = reach`), bounded
+cells `(some loN, some hiN)` are rejected in the final list position (`rest = []`), and the list
+must terminate at a single right-unbounded tail cell `(some reach, none)`. -/
 def checkFullLineChain {α : Type} (allowOverlap : Bool) (loEnd hiEnd : α → Option Int) :
     Option Int → List α → Bool
   | none, [] => false
