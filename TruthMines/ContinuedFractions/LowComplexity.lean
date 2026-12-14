@@ -24,7 +24,7 @@ def Few (d : ℕ → ℤ) (K n : ℕ) : Prop :=
 
 /-- Linear factor complexity of the sequence of partial quotients. -/
 def LinearComplexity (d : ℕ → ℤ) : Prop :=
-  ∃ K : ℕ, ∀ n : ℕ, 0 < n → words d n ≤ K*n
+  (Set.range d).Finite ∧ ∃ K : ℕ, ∀ n : ℕ, 0 < n → words d n ≤ K*n
 
 private theorem all_tables (hd : Alphabet d b) (K n : ℕ) :
     ∃ (J : Labels K b → Jump d (window n) (3*K+2)) (a : ℕ → ℕ),
@@ -47,7 +47,7 @@ theorem action_of_few [Sampling] (hd : Alphabet d b) (h : ∀ᶠ n in along, Few
 
 theorem LinearComplexity.action [Sampling] (hc : LinearComplexity d) (hd : Alphabet d b) :
     HasAction (value d : ℂ) := by
-  obtain ⟨k,hk⟩ := hc
+  obtain ⟨_,k,hk⟩ := hc
   apply action_of_few (K := k*4) hd
   refine Eventually.of_forall fun n => ?_
   rw [Few, Nat.mul_assoc k]
