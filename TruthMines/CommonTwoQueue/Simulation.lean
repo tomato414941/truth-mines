@@ -40,6 +40,7 @@ theorem issue (u : Command n) :
     Related c ((project c s).issue RAM.hardware d u)
       (s.issue RAM.hardware (compile c d) u) := by
   cases u with
+  | pause => exact .idle
   | invoke i x =>
     cases h : (s.thread i).busy with
     | none => simpa [System.issue, project, thread, h] using

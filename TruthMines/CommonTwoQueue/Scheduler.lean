@@ -12,7 +12,8 @@ clock, other processes' states, or any part of the history outside this
 list. In particular no function or oracle is kept in local memory.
 
 Each tick is a return or one primitive operation when the process is
-busy. Idle ticks and attempts to invoke on a busy process have no effect.
+busy. An explicit pause, an idle tick and an attempt to invoke on a busy
+process have no effect.
 No fairness condition is imposed on the scheduler.
 -/
 
@@ -60,6 +61,7 @@ inductive Event (n : ℕ) (Q R : Type) where
   | finish (j : Job n) (y : Answer)
 
 inductive Command (n : ℕ) where
+  | pause
   | invoke (i : Fin n) (x : Request)
   | tick (i : Fin n)
   deriving DecidableEq
@@ -82,6 +84,7 @@ def initial (D : Device Q R M) : System n R M := ⟨D.init, fun _ => ⟨0, none�
 
 def issue (D : Device Q R M) (d : Driver n Q R) (s : System n R M) :
     Command n → Event n Q R
+  | .pause => .idle
   | .invoke i x =>
     match (s.thread i).busy with
     | none => .start (i, (s.thread i).count) x
@@ -132,8 +135,6 @@ abbrev memory (t : ℕ) := (a.config t).memory
 
 theorem next_config (t : ℕ) :
     a.config (t + 1) = (a.config t).respond a.device (a.event t) := rfl
-
-theorem initial_phase (i : Fin n) : a.phase 0 i = 0 := rfl
 
 end Execution
 end TruthMines.CommonTwoQueue

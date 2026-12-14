@@ -52,7 +52,6 @@ structure Walk (T : Strip n M) (j : Job n) (x : M) (s : Finset ℕ) (u : View n 
   shape : s = insert get (insert pub (scan ∪ insert save (insert put rest)))
   order : get < pub ∧ pub < save ∧ save < put
   middle : ∀ t ∈ scan, pub < t ∧ t < save
-  later : ∀ t ∈ rest, put < t
   start : T.query get = .read (.news j.1)
   issue : T.query pub = .write (.news j.1) (bulletin
     (insert (j, x) (T.reply get).1.now) (T.reply get).1.help)
@@ -68,11 +67,10 @@ theorem walk (h : T.Plays (append j x) s u) : Nonempty (Walk T j x s u) := by
   obtain ⟨pub, b, rfl, pb, qp, h⟩ := Tape.plays_ask.mp h
   obtain ⟨scan, c, v, rfl, sc, obs, h⟩ := h.split
   obtain ⟨save, d, rfl, sd, qs, h⟩ := Tape.plays_ask.mp h
-  obtain ⟨put, rest, rfl, pr, qt, h⟩ := Tape.plays_ask.mp h
+  obtain ⟨put, rest, rfl, _, qt, h⟩ := Tape.plays_ask.mp h
   obtain ⟨a⟩ := observations obs
   obtain ⟨b⟩ := h.down
-  refine ⟨⟨get, pub, save, put, v, scan, rest, rfl, ?_, ?_, Before.singleton_left.mp pr,
-    qg, qp, a, qs, qt, b⟩⟩
+  refine ⟨⟨get, pub, save, put, v, scan, rest, rfl, ?_, ?_, qg, qp, a, qs, qt, b⟩⟩
   · exact ⟨Before.singleton_left.mp ga _ (mem_insert_self _ _),
       Before.singleton_left.mp pb _ (mem_union_right _ (mem_insert_self _ _)),
       Before.singleton_left.mp sd _ (mem_insert_self _ _)⟩

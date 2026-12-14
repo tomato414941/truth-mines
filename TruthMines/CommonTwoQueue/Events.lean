@@ -31,6 +31,7 @@ inductive Issued (a : Execution n Q R M) (t : ℕ) : Event n Q R → Prop where
 theorem issued (a : Execution n Q R M) (t : ℕ) : Issued a t (a.event t) := by
   unfold event
   cases e : a.schedule t with
+  | pause => exact .idle
   | invoke i x =>
     simp only [System.issue]
     split

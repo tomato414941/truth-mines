@@ -120,20 +120,6 @@ theorem option {v : X → Option B} {p : X → Plan Q R A} {k : X → B → Plan
   dsimp
   cases v x <;> rfl
 
-theorem sum {v : X → B ⊕ Y} {p : X → B → Plan Q R A} {k : X → Y → Plan Q R A}
-    (hv : Primrec v) (hp : Routine fun u : X × B => p u.1 u.2)
-    (hk : Routine fun u : X × Y => k u.1 u.2) :
-    Routine fun x => (v x).elim (p x) (k x) := by
-  apply Primrec₂.mk
-  apply (casesSum (hv.comp (fst (β := List R)))
-    (hp.apply₂ (Primrec₂.pair.comp₂ (fst.comp₂ Primrec₂.left) Primrec₂.right)
-      (snd.comp₂ Primrec₂.left))
-    (hk.apply₂ (Primrec₂.pair.comp₂ (fst.comp₂ Primrec₂.left) Primrec₂.right)
-      (snd.comp₂ Primrec₂.left))).of_eq
-  rintro ⟨x, rs⟩
-  dsimp
-  cases v x <;> rfl
-
 theorem cons {m : ℕ} : Primrec (fun u : A × (Fin m → A) =>
     (Fin.cons u.1 u.2 : Fin (m + 1) → A)) := by
   apply fin_curry.mpr

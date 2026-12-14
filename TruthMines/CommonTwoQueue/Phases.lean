@@ -72,7 +72,7 @@ theorem phase_before {i : Fin n} (lt : a.phase l i < a.phase u i) : l < u :=
 private theorem boundary {i : Fin n} {v : ℕ} (h : v < a.phase t i) :
     ∃ k < t, a.phase k i = v ∧ a.phase (k + 1) i = v + 1 := by
   induction t with
-  | zero => simp [initial_phase] at h
+  | zero => exact False.elim (Nat.not_lt_zero v h)
   | succ t ih =>
     by_cases small : v < a.phase t i
     · obtain ⟨k, lt, p, q⟩ := ih small
@@ -90,16 +90,6 @@ theorem invocation (h : 2 * j.2 < a.phase t j.1) :
     subst i
     exact ⟨b, lt, x, g⟩
   · omega
-
-theorem response (h : 2 * j.2 + 1 < a.phase t j.1) :
-    ∃ k < t, ∃ y, a.event k = .finish j y := by
-  obtain ⟨b, lt, p, f⟩ := boundary h
-  rcases a.phase_step j.1 b with e | ⟨_, ⟨i, x, s, g⟩ | ⟨i, y, s, g⟩⟩
-  · omega
-  · omega
-  · have eq : i = j.2 := by omega
-    subst i
-    exact ⟨b, lt, y, g⟩
 
 theorem start_unique {x' : Request} (h : a.event t = .start j x)
     (g : a.event u = .start j x') : t = u ∧ x = x' := by

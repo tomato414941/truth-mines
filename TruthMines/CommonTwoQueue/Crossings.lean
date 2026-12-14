@@ -47,9 +47,6 @@ theorem Cross.future (h : c.Cross r s) (ht : t ≤ m) : c.read t ≤ r ↔ t ≤
 theorem Cross.unique (h : c.Cross r s) (k : c.Cross r t) : s = t :=
   ((k.future h.live.le).mp h.lo).antisymm ((h.future k.live.le).mp k.lo)
 
-theorem Cross.ordered {v : ℕ} (h : c.Cross r s) (k : c.Cross v t) (le : r ≤ v) : s ≤ t :=
-  (k.future h.live.le).mp (h.lo.trans le)
-
 end Counter
 
 namespace Run

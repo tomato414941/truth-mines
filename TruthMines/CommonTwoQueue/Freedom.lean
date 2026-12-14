@@ -33,6 +33,7 @@ theorem paused (h : a.localAt t j.1 = ⟨j.2, some (x, rs)⟩) (no : a.schedule 
   unfold event
   unfold localAt at h
   cases eq : a.schedule t with
+  | pause => simp [System.issue]
   | invoke i arg =>
     by_cases same : j.1 = i
     · subst i

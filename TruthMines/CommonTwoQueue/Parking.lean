@@ -61,11 +61,6 @@ theorem covered (a : l ≤ r) (b : r < free s l) : r ∈ s := by
   by_contra e
   exact b.not_ge (first a e)
 
-theorem free_range (h : l ≤ r) : free (range r) l = r := by
-  apply Nat.le_antisymm (first h (by simp))
-  have := unused (range r) l
-  simpa only [mem_range, not_lt] using this
-
 def put (s : Slots) (b : Bid) : Slots :=
   if free s b.lower < b.upper then insert (free s b.lower) s else s
 

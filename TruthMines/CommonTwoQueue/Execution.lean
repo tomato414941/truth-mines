@@ -142,12 +142,5 @@ theorem attempt_lt {d : Receiver z} {a : Span} (h : a ∈ tries d) :
 
 theorem probe_sub (d : Receiver z) : probes d ⊆ z.pos.times d.val := (take d).trail.tail_sub
 
-theorem nonempty (z : Run n) (j : Job n) (hj : j ∈ z.work.jobs) : (z.pos.times j).Nonempty := by
-  by_cases e : z.work.input j = .dequeue
-  · let d : Receiver z := ⟨j, mem_filter.mpr ⟨hj, e⟩⟩
-    exact ⟨_, (take d).mem⟩
-  · let a : Sender z := ⟨j, mem_filter.mpr ⟨hj, e⟩⟩
-    exact ⟨_, put_mem a⟩
-
 end Run
 end TruthMines.CommonTwoQueue.Queue

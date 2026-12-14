@@ -72,30 +72,6 @@ def compile (impl : Job n → Q → Plan X Y R) (j : Job n) :
   | _, .done a => .done a
   | i, .ask q k => (impl (j.child i) q).bind fun r => compile impl j (i + 1) (k r)
 
-/-- One step in an execution with arbitrary replies. -/
-def Advances (p p' : Plan Q R A) : Prop :=
-  ∃ q k r, p = .ask q k ∧ p' = k r
-
-/-- There is no infinite path even if some replies cannot actually
-occur in the hardware. This property places no uniform bound on the
-size of a read or on the number of future steps before that read. -/
-theorem terminates (line : ℕ → Plan Q R A) : ¬∀ i, (line i).Advances (line (i + 1)) := by
-  intro forever
-  suffices ∀ p : Plan Q R A, ∀ i, line i ≠ p from this _ 0 rfl
-  intro p
-  induction p with
-  | done a =>
-    intro i e
-    obtain ⟨_, _, _, h, _⟩ := forever i
-    rw [e] at h
-    contradiction
-  | ask q f ih =>
-    intro i e
-    obtain ⟨q', f', r, h, h'⟩ := forever i
-    rw [e] at h
-    cases h
-    exact ih r _ h'
-
 end Plan
 
 structure Tape (Q R : Type) where
@@ -107,14 +83,10 @@ def Before (s t : Finset ℕ) : Prop := ∀ i ∈ s, ∀ j ∈ t, i < j
 
 namespace Before
 
-variable {s t u v : Finset ℕ} {a b : ℕ}
+variable {s t u v : Finset ℕ} {a : ℕ}
 
 theorem mono (h : Before s t) (l : u ⊆ s) (r : v ⊆ t) : Before u v :=
   fun i hi j hj => h i (l hi) j (r hj)
-
-theorem trans (h : Before s t) (g : Before t u) (mid : t.Nonempty) : Before s u := by
-  obtain ⟨b, hb⟩ := mid
-  exact fun i hi j hj => (h i hi b hb).trans (g b hb j hj)
 
 theorem disjoint (h : Before s t) : Disjoint s t :=
   disjoint_left.mpr fun i hi hj => lt_irrefl _ (h i hi i hj)
@@ -129,7 +101,6 @@ theorem union_right : Before s (t ∪ u) ↔ Before s t ∧ Before s u := by
   simp [Before, or_imp, forall_and]
 
 @[simp] theorem singleton_left : Before {a} t ↔ ∀ j ∈ t, a < j := by simp [Before]
-@[simp] theorem singleton_right : Before s {b} ↔ ∀ i ∈ s, i < b := by simp [Before]
 
 end Before
 

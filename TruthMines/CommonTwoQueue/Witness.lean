@@ -39,14 +39,6 @@ theorem mem_failed {l r t : ℕ} :
     t ∈ w.failed l r ↔ (l ≤ t ∧ t < r) ∧ (w.state t).failures (w.event t) = 1 := by
   simp [failed]
 
-theorem guard_mono {l r : ℕ} (a : l ≤ r) (b : r ≤ w.length) :
-    (w.state l).guard ≤ (w.state r).guard := by
-  induction r, a using Nat.le_induction with
-  | base => exact le_rfl
-  | succ r _ ih =>
-    rw [w.step r b]
-    exact (ih (by omega)).trans (Ledger.guard_mono _ _)
-
 theorem slots_mono {l r : ℕ} (a : l ≤ r) (b : r ≤ w.length) :
     (w.state l).slots ⊆ (w.state r).slots := by
   induction r, a using Nat.le_induction with

@@ -55,17 +55,13 @@ structure Extends (b' b : Board n) : Prop where
   grows : ∀ x i, b.ad x i ⊆ b'.ad x i
   keeps : ∀ x i y, b.owner x = some (i, y) → b'.owner x = some (i, y)
 
-variable {batch : ℕ → Pool} {b b' b'' : Board n} {x y : ℕ} {u : Pool} {i : Fin n}
+variable {batch : ℕ → Pool} {b b' : Board n} {x y : ℕ} {u : Pool} {i : Fin n}
 
 theorem init_valid : Valid batch (init : Board n) := by
   constructor <;> simp [init, won]
 
 theorem Extends.refl (c : Board n) : c.Extends c :=
   ⟨fun _ _ => Subset.refl _, fun _ _ _ a => a⟩
-
-theorem Extends.trans (h : b''.Extends b') (g : b'.Extends b) : b''.Extends b :=
-  ⟨fun z j => (g.grows z j).trans (h.grows z j),
-    fun z j r a => h.keeps z j r (g.keeps z j r a)⟩
 
 theorem Extends.won (h : b'.Extends b) (w : b.won x y) : b'.won x y := by
   obtain ⟨j, a⟩ := w
@@ -129,11 +125,6 @@ theorem Valid.claim (h : Valid batch b) (a : b.owner x = none)
     · rcases (won_claim_iff a).mp ht with ⟨_, rfl⟩ | wt
       · exact False.elim (hp z wz)
       · exact h.once z t r wz wt
-
-theorem Valid.same_batch (h : Valid batch b) (hc : Consistent batch)
-    (w : b.won x y) : batch y = batch x := by
-  obtain ⟨j, a⟩ := w
-  exact hc x y (h.confined x j (h.posted x j y a))
 
 end Board
 end TruthMines.CommonTwoQueue

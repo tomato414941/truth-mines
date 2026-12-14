@@ -83,12 +83,6 @@ theorem cert_activates (e : Sender z) :
 theorem active (e : Sender z) : original e < (z.state z.length).limit :=
   (cert_activates e).trans_le (limit_mono (cert_lt e) le_rfl)
 
-theorem final_limit (z : Run n) : (z.state z.length).limit = (z.items z.length).card := by
-  apply (limit_le le_rfl).antisymm
-  by_contra! h
-  obtain ⟨e, eq⟩ := original_surj le_rfl h
-  exact (active e).ne eq
-
 theorem pool_views {d : Receiver z} {a : Span} (ha : a ∈ tries d) :
     pools z.tape a = z.views (a.2 + 1) := by
   rw [views_step (attempt_lt ha), (pairing ha).second]
