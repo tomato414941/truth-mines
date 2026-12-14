@@ -288,7 +288,8 @@ Adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tr
 under the [Apache License 2.0](LICENSE-APACHE).
 
 The same attribution covers auxiliary modules for this proof in
-`NumberTheory/ABC/` and `NumberTheory/Transcendence/`. The source is the
+`NumberTheory/ABC/`, `NumberTheory/Transcendence/`,
+`LinearAlgebra/GeneralLinear/` and `MeasureTheory/WeakLimit.lean`. The source is the
 Lean 4.34.1 solution, adapted to Lean and Mathlib 4.35.0 using the same
 namespace and header convention as the abc modules.
 
@@ -299,7 +300,29 @@ namespace and header convention as the abc modules.
   `Switch/GeneratedExpressions` includes `DominationCriterion` and
   `Interpolation`. `Switch/AsymptoticBounds` includes `LocalInterpolation`
   and the rational inequality from `Transfer/JacobianInequalities`,
-  using the existing field cost. The relative inequality is omitted.
+  using the existing field cost.
+* `Unbounded/RelativeJacobian.lean` proves the relative inequality
+  from the rational one. `Transfer/LimitingCount` includes the
+  relative inequality from `JacobianInequalities`. `Transfer/RelativeBound`
+  includes just the dimension and selection lemmas from
+  `Geometry/ArithmeticJacobian/BoundedDegree`. `Geometry/ArithmeticJacobian/Evaluation`
+  contains `IsEval` from `HeightCriterion`, `tests` from `ConjugateSequences`
+  and `income` from `GlobalCost`. `Transfer/ConjugateSequences` includes
+  `stable` and `ultrahom` from `Geometry/ArithmeticJacobian/WitnessExistence`.
+  `Transfer/ConjugateUltraproduct` includes the componentwise action
+  from `Geometry/ArithmeticJacobian/GaloisUltraproduct`. Only the relative
+  form of the witness and cost arguments is included. Unused lemmas in
+  `Density`, `Admissibility`, `Determinant`, `Matrices` and `TensorCoordinates`
+  are omitted.
+* `Geometry/ArithmeticLimit/Integration` contains the rest of the original
+  `Construction` proof. It and `Density` reuse the common step and height
+  lemmas in `Construction`. `Geometry/Slope/AdelicMetric` includes
+  `MultilinearForms` and `Foliation/Algebraicity`. `Geometry/Slope/JacobianControl`
+  includes the two tangent criteria. `JacobianEnvelope` uses the updated
+  name of the scalar multiplication lemma. The monomial argument in
+  `Geometry/Foliation/AlgebraicityCriterion` reuses
+  `FieldTheory/LinearDisjointOver` and the duality lemma in
+  `Transcendence/Fields/Kaehler`.
 * `Geometry/Height/Center.lean` contains the valuation ring and
   `PlaceBound` from `Height.WeilHeight`. `Geometry/ArithmeticLimit/Construction.lean`
   contains the absolute logarithmic sum and the finite-place steps
@@ -328,7 +351,8 @@ namespace and header convention as the abc modules.
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results
+lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results \
+  TruthMines.Core.NumberTheory.Vojta.Unbounded.RelativeJacobian
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
   $(find TruthMines/Core/NumberTheory/Vojta TruthMines/AbcCounting TruthMines/SquarefreeBoxes \
     -name '*.lean' | sort)
@@ -460,3 +484,90 @@ using a factorial limit for exact linear relations.
 [Disjoint](NumberTheory/Transcendence/Fields/Disjoint.lean)
 extracts the passage from algebraic to linear disjointness and stability
 under relative algebraic closure from Fields/Disjoint.
+
+## Cyclic differential modules (Apache-2.0)
+
+[Cyclic](LinearAlgebra/Determinant/Cyclic.lean) generalizes the annihilator
+argument in NumberTheory/ABC/Zero/Wronskian from
+[OpenAI Math, commit 0a7d702ba](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC/Zero)
+under the [Apache License 2.0](LICENSE-APACHE). The port for Lean 4.35.0
+uses an abstract shift on the dual of a free module, so it applies in a
+moving basis as well as to ordinary Wronskians.
+
+[LinearSystem](Algebra/PowerSeries/LinearSystem.lean) extracts the formal
+initial-value theorem for matrix differential equations in
+[PeriodBounds/MarkedSystems/FormalFlags/TransportLaws](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PeriodBounds/MarkedSystems/FormalFlags/TransportLaws.lean)
+from the same Apache-2.0 release. It narrows the imports and changes
+the namespace for Lean 4.35.0.
+
+## `TruthMines/Core/LinearAlgebra/Matrix/TraceTwo.lean` (Apache-2.0)
+
+Adapted from the two-dimensional Cayley and trace identities in
+[OpenAI, *Math*, Modularity/Galois/Eisen](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Modularity/Galois/Eisen.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
+adjugate in place of the inverse to allow determinant minus one and
+specializes the identity to traces of powers.
+
+## Linear disjointness over a common subfield (Apache-2.0)
+
+[LinearDisjointOver](FieldTheory/LinearDisjointOver.lean) extracts the
+intermediate-field formulation, passage to fraction fields and monomial
+criterion from
+[OpenAI Math, Shared/LinearDisjoint](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Shared/LinearDisjoint.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction changes
+the auxiliary namespace for Lean and Mathlib 4.35.0.
+
+## Local bounds at number-field places (Apache-2.0)
+
+[LocalBounds](NumberTheory/Arith/Place/LocalBounds.lean) adapts the finite
+sum and local height estimates from
+[OpenAI Math, Schanuel/Places/Height](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Schanuel/Places/Height.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses the
+normalized places of a number field and separates a constant term.
+
+## Relative exponential decay (Apache-2.0)
+
+[ExponentialGap](Analysis/ExponentialGap.lean) adapts the arithmetic of
+power bounds from
+[OpenAI Math, PadicSchanuel/GrowthScale/PowerBounds](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/PadicSchanuel/GrowthScale/PowerBounds.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses
+arbitrary absolute values, a varying reference sequence and a strict
+gap for the exponential scale.
+
+## Logarithmic limits at a place (Apache-2.0)
+
+[PowerLimit](NumberTheory/Arith/Place/PowerLimit.lean) extracts the
+power inequality and the nonarchimedean part of the limiting absolute
+value construction from
+[OpenAI Math, Vojta/Geometry/ArithmeticLimit/Construction](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Vojta/Geometry/ArithmeticLimit/Construction.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction works
+along a filter at one place, without an ambient ultraproduct field.
+
+## Residue at an exponential scale (Apache-2.0)
+
+[Residue](NumberTheory/Transcendence/Arith/Scale/Residue.lean)
+extracts the sequence ring and the maximal ideal argument from
+[OpenAI Math, Arith/Scale/Basic](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Basic.lean)
+and
+[Arith/Scale/Quotient](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Arith/Scale/Quotient.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction
+retains the quotient as a field and allows any normed field of
+coefficients.
+
+## Weighted bases of finite families (Apache-2.0)
+
+[GreedyBasis](LinearAlgebra/GreedyBasis.lean) adapts the optimal basis
+and flag argument from
+[OpenAI Math, CurvePeriods/Geometry/Greedy](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/CurvePeriods/Geometry/Greedy.lean)
+under the [Apache License 2.0](LICENSE-APACHE). The extraction uses
+the existing basis exchange lemmas and treats a finite family in its
+own span, including families in infinite-dimensional vector spaces.
+
+## Equations for algebraic circuits (Apache-2.0)
+
+[Circuit](Algebra/Polynomial/Circuit.lean) adapts the minimal-degree
+and partial derivative arguments from
+[OpenAI Math, ZilberPink/Jacobi/Mahler/Dependence](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/AlgebraicGeometry/ZilberPink/Jacobi/Mahler/Dependence.lean)
+under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
+family it obtains one equation with all partial derivatives nonzero
+at the point, and it allows arbitrary universes.
