@@ -1,10 +1,10 @@
 schema_version = 1
 family = "andrews-curtis-conjecture"
-description = "Atomic AC1/AC2/AC3 replay certificates and Table-2/Table-3 benchmark audit for 26 Miller-Schupp equivalence-class collapses (261 -> 235 open classes, certified both on Table-2 MS(n, w) presentations and directly between Fagan et al.'s Table-3 minimal representatives), 137-move atomic peak-27 replay, and unconditional Aut(F_2) generator invariance on open length-14 classes 14_1 and 14_2."
+description = "Atomic AC1/AC2/AC3 replay certificates and Table-2/Table-3 benchmark audit for 26 Miller-Schupp equivalence-class collapses (261 -> 235 open classes), 137-move atomic peak-27 replay, hardcoded Aut(F_2) generator invariance on length-14 classes 14_1/14_2/X1, D_6 dihedral reflection invariance on X2 = T(1, 2; 3, 1), and 5 direct atomic length-14 census-block merges (163309 atomic moves)."
 
 [[claims]]
 id = "miller-schupp-26-class-collapses-and-length-14-aut-f2"
-summary = "Audits all 550 unsolved Miller-Schupp presentations across 261 Table-3 classes in Fagan et al. (arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 26 independent Table-2 cross-class merges and 26 independent direct Table-3 minimal-representative merges (261 -> 235 classes), the 137-move atomic peak-27 swap ledger, and hardcoded {autTransvectionX, autSwap} Aut(F_2) generator ledgers on open length-14 classes 14_1 and 14_2."
+summary = "Audits the transcribed 550 Table-2 cells and 261 Table-3 representative pairs of Fagan et al. (arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 26 independent Table-2 MS(n, w) merges and 26 independent direct Table-3 minimal-representative merges (261 -> 235 transcribed Table-3 classes), the 137-move atomic peak-27 swap ledger, 6 hardcoded {autTransvectionX, autSwap} outer-generator ledgers on 14_1/14_2/X1, 2 hardcoded D_6 dihedral reflection ledgers on X2, and 5 direct length-14 census-block representative collapses."
 tier = "standard"
 lean_reduction = [
   "TruthMines.AndrewsCurtisConjecture.BaumslagSolitarTransvections",
@@ -13,15 +13,16 @@ lean_reduction = [
   "TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses",
   "TruthMines.AndrewsCurtisConjecture.ParametricMillerSchuppP2P5",
   "TruthMines.AndrewsCurtisConjecture.TwistedBaumslagSolitarAndLength14Census",
+  "TruthMines.AndrewsCurtisConjecture.StabilizationAndTowerClassification",
 ]
 
 [[claims.inputs]]
 path = "collapses.json"
-sha256 = "10ae21961b2ecbbc66c18b1c15739f0bf9eca8e7fa165d69768737a1e1c67c77"
+sha256 = "9e0724b32c9801dc9b9aca2daaf8bf4b79a21a02a0f6ceed7127783487326155"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "be80f9099d940ad41ac4c3fe6636a1493cd423b8a2f7564e94b065501f050982"
+sha256 = "9ca18112fa3b6099cc168c545089940f9b6cece88685cf71b3b82fe9a5e5012b"
 
 [[claims.checks]]
 name = "verify-collapses-and-length14-ledgers"
@@ -31,6 +32,7 @@ timeout_seconds = 60
 expect_stdout_contains = [
   "Verified 550 unsolved benchmark presentations across 261 Table-3 classes",
   "26 independent Table-2 cross-class AC collapses (39248 atomic AC1/AC2/AC3 moves) and 26 independent direct Table-3 minimal-representative collapses (57766 atomic moves) reducing 261 -> 235 open classes",
+  "6 hardcoded Aut(F_2) generator ledgers on 14_1/14_2/X1, 2 hardcoded X2 D_6 dihedral reflection ledgers, and 5 direct length-14 census-block collapses (163309 atomic moves).",
 ]
 
 [[claims.checks]]
@@ -72,3 +74,11 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "duplicate-table3
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["redundant Table-3 merge"]
+
+[[claims.checks]]
+name = "tamper-census-collapse"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "census-collapse"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: length14_census_collapses_5[0]"]

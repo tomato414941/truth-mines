@@ -9,9 +9,14 @@ Tarquini, Shehper, Gukov et al. (ICML 2026, arXiv:2606.21611) to verify:
   2. 26 independent DIRECT Table-3 minimal-representative `(r1, r2)` collapses reducing 261 -> 235
      classes without relying on unpublished Table-2-to-Table-3 reductions;
   3. The 137-move atomic single-generator peak-27 certificate (`max_single <= 14`, `max_total <= 27`
-     at every atomic step); and
+     at every atomic step);
   4. Hardcoded `{autTransvectionX, autSwap}` `Aut(F_2)` generator ledgers on open length-14 classes
-     `14_1` and `14_2`.
+     `14_1`, `14_2`, and `X1` (6 ledgers);
+  5. Hardcoded `{autTwistedReflectY_3, autTwistedReflectX_1}` `D_6` dihedral reflection ledgers on
+     `X2 = T(1, 2; 3, 1)` (2 ledgers); and
+  6. Direct atomic `AC1`/`AC2`/`AC3` replay of all 5 length-14 census-block merges (`X1_block2 -> X1`,
+     `X1_block3 -> X1`, `X1_block4 -> X1`, `X3_block2 -> 14_1`, `X4_block2 -> 14_2`), collapsing
+     Gaur's 9 literal-AC undecided length-14 blocks (`10.5281/zenodo.24035724`) into 4 classes.
 
 Safe under `python3 -E -B -O` (no `assert` statements).
 """
@@ -30,10 +35,23 @@ DEC_AC3_SLOT1 = {"a": "x", "A": "X", "b": "y", "B": "Y"}
 EXPECTED_L14_PRESENTATIONS: dict[str, tuple[str, str]] = {
     "14_1": ("XyyxYYY", "XXXYxxY"),
     "14_2": ("XyyxYYY", "YxxyXXX"),
+    "X1": ("xxxxyyy", "xyxyyxY"),
 }
 EXPECTED_AUT_GENERATORS: dict[str, tuple[str, str]] = {
     "autTransvectionX": ("xy", "y"),
     "autSwap": ("y", "x"),
+}
+EXPECTED_X2_PRESENTATION: tuple[str, str] = ("xxxxyXy", "yyyxYYx")
+EXPECTED_X2_DIHEDRAL_GENERATORS: dict[str, tuple[str, str]] = {
+    "autTwistedReflectY_3": ("x", "YXXX"),
+    "autTwistedReflectX_1": ("XY", "y"),
+}
+EXPECTED_L14_CENSUS_COLLAPSES: dict[str, tuple[str, tuple[str, str], tuple[str, str]]] = {
+    "X1_block2": ("X1", ("xxyxYXY", "xyXyxYY"), ("xxxxyyy", "xyxyyxY")),
+    "X1_block3": ("X1", ("xxyXYXy", "xyXyxYY"), ("xxxxyyy", "xyxyyxY")),
+    "X1_block4": ("X1", ("xxyXy", "xyyyyyxYY"), ("xxxxyyy", "xyxyyxY")),
+    "X3_block2": ("14_1", ("xxyyXXY", "xyxyXYY"), ("XyyxYYY", "XXXYxxY")),
+    "X4_block2": ("14_2", ("xxyxxYY", "xyyxYXY"), ("XyyxYYY", "YxxyXXX")),
 }
 EXPECTED_PEAK27_ENDPOINTS = (
     ("xxxYXXY", "xyyXYYY"),
@@ -193,6 +211,10 @@ def apply_tamper(data: dict, mode: str) -> None:
     elif mode == "duplicate-table3":
         dup = dict(data["table3_collapses_26"][0])
         data["table3_collapses_26"][-1] = dup
+    elif mode == "census-collapse":
+        entry = data["length14_census_collapses_5"][0]
+        ops = entry["primitive_opcodes"]
+        entry["primitive_opcodes"] = ops[:-1] + ("I" if ops[-1] != "I" else "i")
     else:
         fail(f"unknown tamper mode `{mode}`")
 
@@ -209,6 +231,8 @@ def verify_bundle(data: dict) -> None:
     t3_c26 = data.get("table3_collapses_26")
     p27 = data.get("p2_raw_atomic_peak_27")
     l14 = data.get("length14_aut_f2_generators")
+    x2_dih = data.get("x2_dihedral_generators")
+    census5 = data.get("length14_census_collapses_5")
 
     if not isinstance(unsolved, list) or len(unsolved) != 550:
         fail("expected exactly 550 unsolved Table-2 benchmark entries")
@@ -220,8 +244,12 @@ def verify_bundle(data: dict) -> None:
         fail("expected exactly 26 direct Table-3 minimal-representative collapse certificates")
     if not isinstance(p27, dict):
         fail("missing p2_raw_atomic_peak_27 certificate")
-    if not isinstance(l14, list) or len(l14) != 4:
-        fail("expected 4 length-14 Aut(F_2) generator certificates")
+    if not isinstance(l14, list) or len(l14) != 6:
+        fail("expected 6 length-14 Aut(F_2) generator certificates (14_1, 14_2, X1)")
+    if not isinstance(x2_dih, list) or len(x2_dih) != 2:
+        fail("expected 2 X2 D_6 dihedral reflection certificates")
+    if not isinstance(census5, list) or len(census5) != 5:
+        fail("expected 5 length-14 census-block collapse certificates")
 
     # 1. Audit Table 3 minimal representatives and Table 2 occurrence counts
     t3_map: dict[str, tuple[str, str, int]] = {}
@@ -421,16 +449,80 @@ def verify_bundle(data: dict) -> None:
         ("14_1", "autSwap"),
         ("14_2", "autTransvectionX"),
         ("14_2", "autSwap"),
+        ("X1", "autTransvectionX"),
+        ("X1", "autSwap"),
     }
     if seen_l14 != required_l14:
         fail(f"missing required length-14 Aut(F_2) generator ledgers: got {sorted(seen_l14)}")
+
+    # 6. Replay hardcoded D_6 dihedral reflection generators on X2 = T(1, 2; 3, 1)
+    seen_x2: set[str] = set()
+    for idx, item in enumerate(x2_dih):
+        ctx = f"x2_dihedral_generators[{idx}]"
+        if item.get("class_id") != "X2":
+            fail(f"{ctx}: expected class_id `X2`")
+        aut_name = item["automorphism"]
+        if aut_name not in EXPECTED_X2_DIHEDRAL_GENERATORS:
+            fail(f"{ctx}: unknown X2 dihedral generator `{aut_name}`")
+        r1 = free_red(item["r1"])
+        r2 = free_red(item["r2"])
+        if (r1, r2) != EXPECTED_X2_PRESENTATION:
+            fail(f"{ctx}: presentation {(r1, r2)} != hardcoded X2 pair {EXPECTED_X2_PRESENTATION}")
+        img_x = free_red(item["img_x"])
+        img_y = free_red(item["img_y"])
+        if (img_x, img_y) != EXPECTED_X2_DIHEDRAL_GENERATORS[aut_name]:
+            fail(
+                f"{ctx}: unexpected generator images {(img_x, img_y)} for `{aut_name}`, "
+                f"expected {EXPECTED_X2_DIHEDRAL_GENERATORS[aut_name]}"
+            )
+        ops = item["primitive_opcodes"]
+        if len(ops) != int(item["primitive_move_count"]):
+            fail(f"{ctx}: move count mismatch")
+        expected = (apply_aut_word(r1, img_x, img_y), apply_aut_word(r2, img_x, img_y))
+        got = replay_opcodes((r1, r2), ops, ctx)
+        if got != expected:
+            fail(f"{ctx}: replay reached {got}, expected {expected}")
+        seen_x2.add(aut_name)
+
+    if seen_x2 != set(EXPECTED_X2_DIHEDRAL_GENERATORS):
+        fail(f"missing X2 dihedral reflection ledgers: got {sorted(seen_x2)}")
+
+    # 7. Replay all 5 direct atomic length-14 census-block collapses (9 blocks -> 4 classes)
+    seen_census: set[str] = set()
+    total_census_moves = 0
+    for idx, item in enumerate(census5):
+        ctx = f"length14_census_collapses_5[{idx}]"
+        bsrc = item["block_src"]
+        if bsrc not in EXPECTED_L14_CENSUS_COLLAPSES or bsrc in seen_census:
+            fail(f"{ctx}: unexpected or duplicate census block `{bsrc}`")
+        exp_dst, exp_src_pair, exp_dst_pair = EXPECTED_L14_CENSUS_COLLAPSES[bsrc]
+        if item.get("class_dst") != exp_dst:
+            fail(f"{ctx}: expected class_dst `{exp_dst}`, got `{item.get('class_dst')}`")
+        src_pair = (free_red(item["r1_src"]), free_red(item["r2_src"]))
+        dst_pair = (free_red(item["r1_dst"]), free_red(item["r2_dst"]))
+        if src_pair != exp_src_pair or dst_pair != exp_dst_pair:
+            fail(f"{ctx}: endpoints {src_pair} -> {dst_pair} != hardcoded {exp_src_pair} -> {exp_dst_pair}")
+        ops = item["primitive_opcodes"]
+        cnt = int(item["primitive_move_count"])
+        if len(ops) != cnt:
+            fail(f"{ctx}: move count mismatch")
+        got = replay_opcodes(src_pair, ops, ctx)
+        if got != dst_pair:
+            fail(f"{ctx}: replay reached {got}, expected {dst_pair}")
+        seen_census.add(bsrc)
+        total_census_moves += cnt
+
+    if seen_census != set(EXPECTED_L14_CENSUS_COLLAPSES):
+        fail(f"missing required length-14 census block collapses: got {sorted(seen_census)}")
 
     print(
         f"Verified 550 unsolved benchmark presentations across 261 Table-3 classes, "
         f"26 independent Table-2 cross-class AC collapses ({total_prim_t2} atomic AC1/AC2/AC3 moves) "
         f"and 26 independent direct Table-3 minimal-representative collapses ({total_prim_t3} atomic moves) "
         f"reducing 261 -> 235 open classes, 137-move atomic peak-27 certificate, "
-        f"and hardcoded {{autTransvectionX, autSwap}} Aut(F_2) generator ledgers on 14_1 and 14_2."
+        f"6 hardcoded Aut(F_2) generator ledgers on 14_1/14_2/X1, "
+        f"2 hardcoded X2 D_6 dihedral reflection ledgers, "
+        f"and 5 direct length-14 census-block collapses ({total_census_moves} atomic moves)."
     )
 
 
@@ -443,7 +535,14 @@ def main() -> int:
     )
     parser.add_argument(
         "--tamper",
-        choices=("move", "endpoint", "duplicate-merge", "identity-aut", "duplicate-table3"),
+        choices=(
+            "move",
+            "endpoint",
+            "duplicate-merge",
+            "identity-aut",
+            "duplicate-table3",
+            "census-collapse",
+        ),
         default=None,
         help="Inject a negative-control fault before running verification.",
     )
