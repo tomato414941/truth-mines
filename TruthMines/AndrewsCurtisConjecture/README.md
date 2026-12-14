@@ -1,12 +1,12 @@
 # Automorphism Invariance and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
 
-This package establishes six novel machine-checked theorem families (built on a first-principles
+This package establishes seven novel machine-checked theorem families (built on a first-principles
 formalization of Nielsen's 1924 `Aut(F₂)` generation theorem) in two-generator and stabilized
 Andrews–Curtis theory (`FreeGroup (Fin r)` under elementary moves `AC1` inversion, `AC2` right
 multiplication, and single-generator `AC3` conjugation), advancing the automorphism-invariance,
 stabilized vs. rank-2 obstruction, and equivalence-class reduction problems studied by
-Panteleev–Ushakov (*arXiv:1609.00325*, 2016), Lackenby (*arXiv:2606.06122*, June 2026),
-Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras
+Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.00325*, 2016), Lackenby (*arXiv:2606.06122*,
+June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras
 (*arXiv:2607.23611*, July 2026), and Gaur (*Zenodo* `10.5281/zenodo.24035724`, November 2026).
 
 ## Main Results
@@ -156,12 +156,55 @@ Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carrer
      8-line `ACTrivial` cross `m ∈ {-2, -1, 0, 1} ∪ n ∈ {-2, -1, 0, 1}` and isolating `SBM(2, 2)`
      (`14_2`) as the unique minimal open lattice point of the `SBM` tower.
 
+8. **Hybrid Baumslag–Solitar / Twisted-BS Tower `H(a, n)`, Full `Aut(F₂)`-Invariance of `P₂(n)` and
+   `AK(n)` for Every `n : ℤ`, Universal `MS(1, w)` & `MS(-2, w)` Triviality, and 4-Coset
+   `s`-Stabilized Separation (`HybridTowersAndUniversalMillerSchuppOne.lean`)**:
+   - `hybridAutF2_eq_top`, `acEquiv_autF2_hybridTower`, `acEquiv_autF2_millerSchuppGenP2`,
+     `millerSchuppGenP2_acEquiv_millerSchuppGenP5`, `acEquiv_autF2_millerSchuppP2`,
+     `acEquiv_autF2_millerSchuppP5`:
+     Proves that `HybridAutF2 = ⟨autTransvectionX, autTwistedReflectY 1, Inn(F₂)⟩ = ⊤`, and hence
+     every presentation in the two-parameter **Hybrid Tower**
+     `hybridTower a n = ⟨x, y | x⁻¹ y^n x = y^(n+1), x^(a+1) y x⁻ᵃ y = 1⟩` (`∀ a n : ℤ`) is
+     unconditionally invariant under the full `MulAut (FreeGroup (Fin 2))` action and satisfies
+     both parameter reflection dualities `a ↔ -a - 1` and `n ↔ -n - 1`. At `a = 2`, this upgrades
+     `P₂(n)` and `P₅(n)` (`14_1, 16_2, 18_1, 20_1, 22_1, 24_1, ...`) to unconditional **full
+     `Aut(F₂)`-invariance for every integer `n : ℤ`** and generalizes `P₂(n) ~_{AC} P₅(n)` to
+     `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC} MS(n, y xᵃ y x⁻ᵃ)` (`∀ a n : ℤ`).
+   - `akbulutKirby_acEquiv_hybridTower_one`, `acEquiv_autF2_akbulutKirby`,
+     `acEquiv_akbulutKirby_reflect`:
+     Proves by integer induction on `n : ℤ` that `akbulutKirby n ~_{AC} hybridTower 1 n`, yielding a
+     self-contained first-principles Lean proof of full `MulAut (FreeGroup (Fin 2))`-invariance and
+     reflection duality `AK(-n - 1) ~_{AC} AK(n)` for every integer `n : ℤ` (including `AK(3) = 13_1`,
+     removing any external dependency on Panteleev–Ushakov 2016).
+   - `acTrivial_millerSchupp_one_of_expSumX_eq_zero`,
+     `acTrivial_millerSchupp_neg_two_of_expSumX_eq_zero`, `acTrivial_akbulutKirby_two`:
+     Formalizes `expSumX : FreeGroup (Fin 2) → ℤ` and proves that for **every** word
+     `w : FreeGroup (Fin 2)` with `expSumX w = 0`, both `millerSchupp 1 w` and `millerSchupp (-2) w`
+     are `ACTrivial` (Miller–Schupp 1999). Deduces unstabilized rank-2 `ACTrivial` across the entire
+     6-line cross `a ∈ {-1, 0} ∪ n ∈ {-2, -1, 0, 1}` of `hybridTower a n` and across `akbulutKirby n`
+     for all `n ∈ {-3, -2, -1, 0, 1, 2}`, isolating `AK(3) = 13_1` (`a = 1, n = 3`) and
+     `14_1 = P₂(2)` (`a = 2, n = 2`) as the minimal open lattice points of `hybridTower a n`.
+   - `normalClosure_eq_of_acEquiv_stabilizeIter`,
+     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX`,
+     `not_acEquiv_stabilizeIter_twistedBSTower_autSwap`,
+     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX_autSwap`,
+     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX_vs_autSwap`,
+     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX_vs_autInvertX_autSwap`,
+     `not_acEquiv_stabilizeIter_twistedBSTower_autSwap_vs_autInvertX_autSwap`:
+     Proves normal-closure invariance under `s`-stabilized `ACEquiv` (`∀ r s : ℕ`) and establishes
+     all 6 pairwise `s`-stabilized non-equivalences among the 4 signed-permutation `D₆`-cosets
+     `{P, autInvertX P, autSwap P, (autInvertX * autSwap) P}` on `P = T(5k + 1, 3m + 1; 3, 1)`
+     (`∀ k m : ℤ, ∀ s : ℕ`), contrasting permanent 4-coset separation on the perfect unimodular
+     sublattice with 1-stabilized full `Aut(F₂)` collapse at the adjacent trivial-group frontier
+     point `X2 = T(1, 2; 3, 1)`.
+
 ## Comparison with Prior Art
 
-- **Classical Foundation (`NielsenAutF2Generation.lean`)**: Nielsen (*Math. Ann.* 91, 1924) proved
-  finite generation of `Aut(F₂)`; we formalize `⟨autTransvectionX, autSwap, Inn(F₂)⟩ = Aut(F₂)` as
-  infrastructure so that universal `Inn(F₂)` AC-invariance (`acEquiv_innerAut`) reduces full
-  `Aut(F₂)`-invariance of any rank-2 presentation to checking `autTransvectionX` and `autSwap`.
+- **Classical Foundations (`NielsenAutF2Generation.lean`, `MS(1, w)`, `a = 1` `AK(n)` slice)**:
+  We formalize Nielsen (*Math. Ann.* 91, 1924) `⟨autTransvectionX, autSwap, Inn(F₂)⟩ = Aut(F₂)`
+  and Miller–Schupp (1999) `MS(1, w)` triviality (`expSumX w = 0`) as self-contained supporting
+  foundations, and recover Myasnikov et al. (2002) / Panteleev–Ushakov (*arXiv:1609.00325*, 2016)
+  on `AK(n)` as the `a = 1` slice of our two-parameter Hybrid Tower `H(a, n)`.
 - **Vs. Carreras (`arXiv:2607.23611`, July 2026)**: Carreras gave finite move certificates only at
   `n = 2` for `P₁(2) ~_{AC} P₆(2)` (Theorem 1) and `P₂(2) ~_{AC} P₅(2)` (Theorem 2), establishing
   only single-reflection `σ_y`-invariance on `14_2` and `14_1` via 2-letter/slot-swap macro certificates.
@@ -169,7 +212,8 @@ Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carrer
   and arbitrary second relators `W`, (b) closed-form inductive equivalences `P₁(n) ~_{AC} P₆(n)`
   and `P₂(n) ~_{AC} P₅(n)` for **every integer `n : ℤ`**, (c) a pure-kernel 137-elementary-move
   single-generator peak-27 swap replay on `14_1`, and (d) unconditional **full `Aut(F₂)`-invariance**
-  on `14_1`, `14_2`, `SBM(n, n)`, `SBM(2, n)`, `SBM(n, 2)`, and `X1`.
+  on `14_1`, `14_2`, `P₂(n)`, `P₅(n)`, `H(a, n)` (`∀ a n : ℤ`), `SBM(n, n)`, `SBM(2, n)`, `SBM(n, 2)`,
+  and `X1`.
 - **Vs. Fagan, Tarquini, Shehper, Gukov et al. (`arXiv:2606.21611`, ICML 2026)**: Their RL/BFS census
   partitioned 550 unsolved `MS(n, w)` presentations (`1 ≤ n ≤ 7`, `|w| ≤ 7`) into 261 Table-3 classes
   under a length cap; our high-peak parametric transvection and `P₁`/`P₂` ladders merge 26 pairs of
