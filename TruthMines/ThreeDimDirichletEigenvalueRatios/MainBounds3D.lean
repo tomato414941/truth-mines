@@ -19,34 +19,32 @@ import TruthMines.ThreeDimDirichletEigenvalueRatios.TriangleCerts3D_S7S8S9
 /-!
 # Three-Dimensional Dirichlet Laplacian Eigenvalue Ratio and Payne–Pólya–Weinberger Sum Bounds
 
-This module assembles the end-to-end machine-checked proofs of four sharp universal upper bounds for
-the first four Dirichlet Laplacian eigenvalues `0 < λ₁(Ω) ≤ λ₂(Ω) ≤ λ₃(Ω) ≤ λ₄(Ω)` on an arbitrary
-bounded open three-dimensional domain `Ω ⊂ ℝ³` (requiring zero boundary smoothness):
+This module assembles the end-to-end machine-checked proofs of three universal strict upper bounds
+for the first four Dirichlet Laplacian eigenvalues `0 < λ₁(Ω) ≤ λ₂(Ω) ≤ λ₃(Ω) ≤ λ₄(Ω)` on any
+bounded open three-dimensional set `Ω ⊂ ℝ³` equipped with a weak Dirichlet spectral datum
+`DirichletFirst3Spectrum3D Ω` or `DirichletFirst4Spectrum3D Ω` (requiring zero boundary smoothness,
+connectedness, or eigenvalue-simplicity assumptions):
 
-1. **Unconditional Third-to-First Eigenvalue Ratio (`third_to_first_eigenvalue_ratio_lt_3d`)**:
+1. **Third-to-First Eigenvalue Ratio (`third_to_first_eigenvalue_ratio_lt_3d`, zero external
+   eigenvalue-ratio hypotheses)**:
    $$\frac{\lambda_3(\Omega)}{\lambda_1(\Omega)} < \frac{1283}{500} = 2.566,$$
-   improving pure Yang (`3.22347`), Yang + Thompson (`25 / 9 ≈ 2.77778`), and the full published
-   envelope combining Yang, Hile–Protter / Ashbaugh–Benguria (`6 + λ₁ / λ₂`), Cheng–Qi (2011), and
-   Wang–Xia (2021) (`2.69504`), with zero external spectral hypotheses.
-2. **Two-Term 3D Sum Bounds (`ppw_two_term_sum_lt_3d`, `ppw_two_term_sum_lt_of_wang_xia_3d`)**:
-   Under the 3D Ashbaugh–Benguria inequality `λ₂(Ω) / λ₁(Ω) ≤ K₃ := (j_{3/2,1} / π)²` alone,
-   $$\frac{\lambda_2(\Omega) + \lambda_3(\Omega)}{\lambda_1(\Omega)} < \frac{31709}{7500} < \frac{1057}{250} = 4.228$$
-   (improving `4.26728` from Hile–Protter / Ashbaugh–Benguria and `4.24974` with Cheng–Qi 2011);
-   and under Wang–Xia's 2021 two-term 3D reciprocal-gap inequality
-   `λ₁ / (λ₂ - λ₁) + λ₁ / (λ₃ - λ₁) ≥ 2 / (K₃ - 1)`,
-   $$\frac{\lambda_2(\Omega) + \lambda_3(\Omega)}{\lambda_1(\Omega)} < \frac{149381}{36000} < \frac{83}{20} = 4.15,$$
-   improving the `4.19782` (Hile–Protter / Ashbaugh–Benguria + Wang–Xia) and `4.16234`
-   (+ Cheng–Qi 2011) envelopes, within `1.42%` of the 3D Euclidean ball value `2 K₃ ≈ 4.09150`.
-3. **Unconditional Fourth-to-First Eigenvalue Ratio (`fourth_to_first_eigenvalue_ratio_lt_3d`)**:
+   improving pure Yang (`3.22347`), Yang + Thompson (`25 / 9 ≈ 2.77778`), and the author-derived
+   optimization envelope (`2.69504`) across Yang (1991), Hile–Protter (1980) / Ashbaugh–Benguria
+   (1993, `(λ₂ + λ₃ + λ₄) / λ₁ ≤ 6 + λ₁ / λ₂`), Cheng–Qi (2011), Wang–Xia (2021), and
+   Li–Tang–Zhang (2026).
+2. **Fourth-to-First Eigenvalue Ratio (`fourth_to_first_eigenvalue_ratio_lt_3d`, zero external
+   eigenvalue-ratio hypotheses)**:
    $$\frac{\lambda_4(\Omega)}{\lambda_1(\Omega)} < \frac{323}{100} = 3.23,$$
-   improving Yang + Thompson (`17 / 5 = 3.40000`), Yang + Hile–Protter / Ashbaugh–Benguria
-   (`3.25696`), and the full published + 2026 conditional envelope (`3.25047`).
-4. **Three-Term 3D Payne–Pólya–Weinberger Sum Bound (`ppw_three_term_sum_lt_3d`,
+   improving Ashbaugh–Benguria's partitioning bound (`4`, 1993), Yang + Thompson (`17 / 5 = 3.4`),
+   the Yang + Hile–Protter / Ashbaugh–Benguria envelope (`3.25696`, or `3.25687` with
+   `λ₄ / λ₂ < K₃`), and the full published + preprint envelope (`3.25048`).
+3. **Three-Term 3D Payne–Pólya–Weinberger Sum Bound (`ppw_three_term_sum_lt_3d`,
    `ppw_three_term_sum_lt_of_ashbaugh_benguria_3d`)**:
-   Whenever `λ₂(Ω) / λ₁(Ω) ≤ 41 / 20` (in particular whenever `λ₂(Ω) / λ₁(Ω) ≤ K₃`),
+   Whenever `λ₂(Ω) / λ₁(Ω) ≤ 41 / 20` (and in particular whenever `λ₂(Ω) / λ₁(Ω) ≤ K₃` via
+   Ashbaugh and Benguria, *Ann. of Math.* (2) **135** (1992), Theorem 1),
    $$\frac{\lambda_2(\Omega) + \lambda_3(\Omega) + \lambda_4(\Omega)}{\lambda_1(\Omega)} < \frac{167}{25} = 6.68,$$
-   improving Thompson's `7.00000` (1969), Yang + Hile–Protter / Ashbaugh–Benguria (`6.78676`), and
-   the full published + 2026 conditional envelope (`6.74881`), toward the 3D ball value
+   improving Thompson's `7` (1969), the Yang + Hile–Protter / Ashbaugh–Benguria envelope
+   (`6.78676`), and the full published + preprint envelope (`6.74881`), toward the 3D ball value
    `3 K₃ ≈ 6.13725`.
 -/
 
@@ -64,7 +62,7 @@ private lemma cast_mkRat_real3 (a : Int) (b : Nat) :
   push_cast
   rfl
 
-/-! ### Part I: Certified 9-Subinterval Transverse Curve, `λ₃ / λ₁ < 1283 / 500`, and `(λ₂ + λ₃) / λ₁ < 31709 / 7500` -/
+/-! ### Part I: Certified 9-Subinterval Transverse Curve and `λ₃ / λ₁ < 1283 / 500` -/
 
 theorem spectrum3_lt_transverse_curve
     {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
@@ -114,8 +112,9 @@ theorem three_dim_certified_third_eigenvalue_curve_lt
   · exact S.lam3_ratio_lt_of_transverse_certified (thompson3D_excludes_all_cells hxLo hxHi)
 
 /-- **Theorem 1 (Unconditional 3D Third-to-First Dirichlet Eigenvalue Ratio Bound)**:
-Every bounded open domain `Ω ⊂ ℝ³` with first three Dirichlet eigenvalues
-`S : DirichletFirst3Spectrum3D Ω` satisfies `S.lam3 / S.lam1 < 1283 / 500` (`= 2.566`). -/
+For every bounded open set `Ω ⊂ ℝ³` equipped with a weak first-three Dirichlet spectrum
+`S : DirichletFirst3Spectrum3D Ω`, without any external eigenvalue-ratio hypothesis,
+`S.lam3 / S.lam1 < 1283 / 500` (`= 2.566`). -/
 theorem third_to_first_eigenvalue_ratio_lt_3d
     {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω) :
     S.lam3 / S.lam1 < 1283 / 500 := by
@@ -172,238 +171,6 @@ theorem third_to_first_eigenvalue_ratio_lt_3d
       (by simp [thompson3DSpec, cast_mkRat_real3]; linarith)
       (by simp [thompson3DSpec, cast_mkRat_real3]; linarith))
     exact h.2.1.trans_le (by simp [thompson3DSpec, cast_mkRat_real3]; norm_num)
-
-private lemma two_term_sum_lt_upto_19_div_10
-    {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
-    (hx_hi : S.lam2 / S.lam1 ≤ 19 / 10) :
-    (S.lam2 + S.lam3) / S.lam1 < 83 / 20 := by
-  set x : ℝ := S.lam2 / S.lam1
-  rcases le_total x (243 / 200) with h0 | h0
-  · have hy := S.yang3_ratio_lt_of_le_start h0
-    have hsum_eq : (S.lam2 + S.lam3) / S.lam1 = x + S.lam3 / S.lam1 := add_div S.lam2 S.lam3 S.lam1
-    rw [hsum_eq]; linarith
-  rcases le_total x (123 / 100) with h1 | h1
-  · have h := spectrum3_lt_transverse_curve S (onsetA3D_excludes_all_cells
-      (by simp [onsetA3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [onsetA3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [onsetA3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (127 / 100) with h2 | h2
-  · have h := spectrum3_lt_transverse_curve S (onsetB3D_excludes_all_cells
-      (by simp [onsetB3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [onsetB3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [onsetB3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (7 / 5) with h3 | h3
-  · have h := spectrum3_lt_transverse_curve S (lowerMid3D_excludes_all_cells
-      (by simp [lowerMid3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [lowerMid3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [lowerMid3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (39 / 25) with h4 | h4
-  · have h := spectrum3_lt_transverse_curve S (mid3D_excludes_all_cells
-      (by simp [mid3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [mid3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [mid3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (43 / 25) with h5 | h5
-  · have h := spectrum3_lt_transverse_curve S (upperMid3D_excludes_all_cells
-      (by simp [upperMid3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [upperMid3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [upperMid3DSpec, cast_mkRat_real3]; norm_num)
-  · have h := spectrum3_lt_transverse_curve S (preBall3D_excludes_all_cells
-      (by simp [preBall3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [preBall3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [preBall3DSpec, cast_mkRat_real3]; norm_num)
-
-/-- Rational cap version of the two-term 3D sum bound: whenever `S.lam2 / S.lam1 ≤ 41 / 20`,
-`(S.lam2 + S.lam3) / S.lam1 < 423 / 100` (`= 4.23`). -/
-theorem two_term_sum_lt_upto_41_div_20_3d
-    {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
-    (hx_hi : S.lam2 / S.lam1 ≤ 41 / 20) :
-    (S.lam2 + S.lam3) / S.lam1 < 423 / 100 := by
-  rcases le_total (S.lam2 / S.lam1) (19 / 10) with hle | hge
-  · exact (two_term_sum_lt_upto_19_div_10 S hle).trans (by norm_num)
-  · have h := spectrum3_lt_transverse_curve S (nearBall3D_excludes_all_cells
-      (by simp [nearBall3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [nearBall3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [nearBall3DSpec, cast_mkRat_real3]; norm_num)
-
-/-- **Theorem 2 (Two-Term 3D Dirichlet Eigenvalue Sum Bound)**:
-Whenever `S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant3D` (Ashbaugh–Benguria 1992,
-`λ₂ / λ₁ ≤ (j_{3/2,1} / π)²`), `(S.lam2 + S.lam3) / S.lam1 < 31709 / 7500` (`≈ 4.227867 < 1057 / 250 = 4.228`). -/
-theorem ppw_two_term_sum_lt_3d
-    {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
-    (hAB : S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant3D) :
-    (S.lam2 + S.lam3) / S.lam1 < 31709 / 7500 ∧
-    (S.lam2 + S.lam3) / S.lam1 < 1057 / 250 := by
-  have hlt : (S.lam2 + S.lam3) / S.lam1 < 31709 / 7500 := by
-    set x : ℝ := S.lam2 / S.lam1
-    rcases le_total x (19 / 10) with hle | hge
-    · exact (two_term_sum_lt_upto_19_div_10 S hle).trans (by norm_num)
-    · obtain ⟨_, _, hK_lt, hcap_lt⟩ := ashbaughBenguriaConstant3D_bounds
-      have hx_lt_2046 : x < 2046 / 1000 := hAB.trans_lt hK_lt
-      have hx_le_41_20 : x ≤ 41 / 20 := (hx_lt_2046.trans hcap_lt).le
-      have hcurve : S.lam3 / S.lam1 < nearBall3DSpec.evalCurve x :=
-        S.lam3_ratio_lt_of_transverse_certified (nearBall3D_excludes_all_cells
-          (by simp [nearBall3DSpec, cast_mkRat_real3]; linarith)
-          (by simp [nearBall3DSpec, cast_mkRat_real3]; linarith))
-      have hsum_eq : (S.lam2 + S.lam3) / S.lam1 = x + S.lam3 / S.lam1 :=
-        add_div S.lam2 S.lam3 S.lam1
-      have haff : x + nearBall3DSpec.evalCurve x < 31709 / 7500 := by
-        have heq : nearBall3DSpec.evalCurve x = 9 / 4 - (7 / 15) * (x - 19 / 10) := by
-          unfold IntervalSpec.evalCurve
-          simp only [nearBall3DSpec, cast_mkRat_real3]
-          ring
-        rw [heq]
-        linarith [hx_lt_2046]
-      rw [hsum_eq]
-      linarith [hcurve, haff]
-  exact ⟨hlt, hlt.trans (by norm_num)⟩
-
-private lemma two_term_sum_lt_upto_1899_div_1000
-    {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
-    (hx_hi : S.lam2 / S.lam1 ≤ 1899 / 1000) :
-    (S.lam2 + S.lam3) / S.lam1 < 149381 / 36000 := by
-  set x : ℝ := S.lam2 / S.lam1
-  rcases le_total x (243 / 200) with h0 | h0
-  · have hy := S.yang3_ratio_lt_of_le_start h0
-    have hsum_eq : (S.lam2 + S.lam3) / S.lam1 = x + S.lam3 / S.lam1 := add_div S.lam2 S.lam3 S.lam1
-    rw [hsum_eq]; linarith
-  rcases le_total x (123 / 100) with h1 | h1
-  · have h := spectrum3_lt_transverse_curve S (onsetA3D_excludes_all_cells
-      (by simp [onsetA3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [onsetA3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [onsetA3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (127 / 100) with h2 | h2
-  · have h := spectrum3_lt_transverse_curve S (onsetB3D_excludes_all_cells
-      (by simp [onsetB3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [onsetB3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [onsetB3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (7 / 5) with h3 | h3
-  · have h := spectrum3_lt_transverse_curve S (lowerMid3D_excludes_all_cells
-      (by simp [lowerMid3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [lowerMid3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [lowerMid3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (39 / 25) with h4 | h4
-  · have h := spectrum3_lt_transverse_curve S (mid3D_excludes_all_cells
-      (by simp [mid3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [mid3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [mid3DSpec, cast_mkRat_real3]; norm_num)
-  rcases le_total x (43 / 25) with h5 | h5
-  · have h := spectrum3_lt_transverse_curve S (upperMid3D_excludes_all_cells
-      (by simp [upperMid3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [upperMid3DSpec, cast_mkRat_real3]; linarith))
-    exact h.2.2.trans_le (by simp [upperMid3DSpec, cast_mkRat_real3]; norm_num)
-  · have hcurve := S.lam3_ratio_lt_of_transverse_certified (preBall3D_excludes_all_cells
-      (by simp [preBall3DSpec, cast_mkRat_real3]; linarith)
-      (by simp [preBall3DSpec, cast_mkRat_real3]; linarith))
-    have hsum_eq : (S.lam2 + S.lam3) / S.lam1 = x + S.lam3 / S.lam1 :=
-      add_div S.lam2 S.lam3 S.lam1
-    have haff : x + preBall3DSpec.evalCurve x ≤ 149381 / 36000 := by
-      unfold IntervalSpec.evalCurve
-      simp only [preBall3DSpec, cast_mkRat_real3]
-      linarith [hx_hi]
-    rw [hsum_eq]
-    linarith [hcurve, haff]
-
-private lemma wang_xia_tail_sum_lt_3d
-    {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
-    (hWX : 2 / (ashbaughBenguriaConstant3D - 1) ≤
-      S.lam1 / (S.lam2 - S.lam1) + S.lam1 / (S.lam3 - S.lam1))
-    (hx_lo : (1899 / 1000 : ℝ) ≤ S.lam2 / S.lam1) :
-    (S.lam2 + S.lam3) / S.lam1 < 149381 / 36000 := by
-  set x : ℝ := S.lam2 / S.lam1
-  set y : ℝ := S.lam3 / S.lam1
-  set a : ℝ := ashbaughBenguriaConstant3D - 1
-  let us : ℝ := 899 / 1000
-  let aStar : ℝ := 1046 / 1000
-  set u : ℝ := x - 1
-  set v : ℝ := y - 1
-  have hlam1 : 0 < S.lam1 := S.lam1_pos
-  have hx_le_y : x ≤ y := div_le_div_of_nonneg_right S.lam2_le_lam3 hlam1.le
-  have hus_le_u : us ≤ u := by dsimp only [u, us]; linarith
-  obtain ⟨_, hK_gt, hK_lt, _⟩ := ashbaughBenguriaConstant3D_bounds
-  have ha_pos : 0 < a := by dsimp only [a]; linarith
-  have ha_lt_star : a < aStar := by dsimp only [a, aStar]; linarith
-  have hu_pos : 0 < u := by dsimp only [us] at hus_le_u; linarith
-  have hu_le_v : u ≤ v := by dsimp only [u, v]; linarith
-  have hv_pos : 0 < v := lt_of_lt_of_le hu_pos hu_le_v
-  have hterm2 : S.lam1 / (S.lam2 - S.lam1) = 1 / u := by
-    have hsub2 : S.lam2 - S.lam1 = u * S.lam1 := by
-      dsimp only [u, x]; field_simp [hlam1.ne']
-    rw [hsub2]; field_simp [hlam1.ne', hu_pos.ne']
-  have hterm3 : S.lam1 / (S.lam3 - S.lam1) = 1 / v := by
-    have hsub3 : S.lam3 - S.lam1 = v * S.lam1 := by
-      dsimp only [v, y]; field_simp [hlam1.ne']
-    rw [hsub3]; field_simp [hlam1.ne', hv_pos.ne']
-  have hrg_uv : 2 / a ≤ 1 / u + 1 / v := by
-    simpa only [a, hterm2, hterm3] using hWX
-  have hu_le_a : u ≤ a := by
-    have hv_le_u : 1 / v ≤ 1 / u := one_div_le_one_div_of_le hu_pos hu_le_v
-    have h2 : 2 / a ≤ 2 / u := by
-      have htwo : 1 / u + 1 / u = 2 / u := by ring
-      linarith [hrg_uv, hv_le_u, htwo]
-    have hmul_pos : 0 < a * u := mul_pos ha_pos hu_pos
-    have hscaled := mul_le_mul_of_nonneg_left h2 hmul_pos.le
-    have hL : a * u * (2 / a) = 2 * u := by field_simp [ha_pos.ne']
-    have hR : a * u * (2 / u) = 2 * a := by field_simp [hu_pos.ne']
-    linarith
-  have hden_star_pos : 0 < 2 * us - aStar := by dsimp only [us, aStar]; norm_num
-  have hden_s_pos : 0 < 2 * us - a := by linarith
-  have hden_u_pos : 0 < 2 * u - a := by linarith
-  have hv_bound : v * (2 * u - a) ≤ a * u := by
-    have hdiff : (2 * u - a) / (a * u) ≤ 1 / v := by
-      have hid : (2 * u - a) / (a * u) = 2 / a - 1 / u := by
-        field_simp [ha_pos.ne', hu_pos.ne']
-      linarith [hrg_uv, hid]
-    have hmul_pos : 0 < v * (a * u) := mul_pos hv_pos (mul_pos ha_pos hu_pos)
-    have hscaled := mul_le_mul_of_nonneg_left hdiff hmul_pos.le
-    have hL : v * (a * u) * ((2 * u - a) / (a * u)) = v * (2 * u - a) := by
-      field_simp [(mul_pos ha_pos hu_pos).ne']
-    have hR : v * (a * u) * (1 / v) = a * u := by
-      field_simp [hv_pos.ne']
-    linarith
-  have huv_le : u + v ≤ 2 * u ^ 2 / (2 * u - a) := by
-    rw [le_div_iff₀ hden_u_pos]
-    have hid : (u + v) * (2 * u - a) = 2 * u ^ 2 - a * u + v * (2 * u - a) := by ring
-    linarith
-  have hmono_x : 2 * u ^ 2 / (2 * u - a) ≤ 2 * us ^ 2 / (2 * us - a) := by
-    rw [div_le_div_iff₀ hden_u_pos hden_s_pos]
-    have hpoly :
-        2 * us ^ 2 * (2 * u - a) - 2 * u ^ 2 * (2 * us - a) =
-          2 * (u - us) * (u * (a - us) + us * (a - u)) := by ring
-    have h1 : 0 ≤ u - us := sub_nonneg.mpr hus_le_u
-    have h2 : 0 ≤ a - u := sub_nonneg.mpr hu_le_a
-    have h3 : 0 ≤ a - us := by linarith
-    have h4 : 0 ≤ u * (a - us) + us * (a - u) :=
-      add_nonneg (mul_nonneg hu_pos.le h3) (mul_nonneg (by dsimp only [us]; norm_num) h2)
-    have h5 : 0 ≤ 2 * (u - us) * (u * (a - us) + us * (a - u)) :=
-      mul_nonneg (by linarith) h4
-    linarith
-  have hmono_a : 2 * us ^ 2 / (2 * us - a) < 2 * us ^ 2 / (2 * us - aStar) :=
-    div_lt_div_of_pos_left (by dsimp only [us]; norm_num) hden_star_pos (by linarith)
-  have hnum : 2 + 2 * us ^ 2 / (2 * us - aStar) < 149381 / 36000 := by
-    dsimp only [us, aStar]
-    norm_num
-  have hsum_eq : (S.lam2 + S.lam3) / S.lam1 = 2 + (u + v) := by
-    rw [add_div S.lam2 S.lam3 S.lam1]
-    dsimp only [u, v, x, y]
-    ring
-  rw [hsum_eq]
-  linarith [huv_le, hmono_x, hmono_a, hnum]
-
-/-- **Theorem 2b (Two-Term 3D Sum Bound under Wang–Xia's 2021 Reciprocal-Gap Theorem)**:
-Under the peer-reviewed `(N - 1)`-term 3D Dirichlet reciprocal-gap inequality of Wang and Xia
-(*Analysis & PDE* 14 (2021), 2069–2078, `2 / (K₃ - 1) ≤ λ₁ / (λ₂ - λ₁) + λ₁ / (λ₃ - λ₁)`),
-`(S.lam2 + S.lam3) / S.lam1 < 149381 / 36000` (`≈ 4.1494722 < 83 / 20 = 4.15`). -/
-theorem ppw_two_term_sum_lt_of_wang_xia_3d
-    {Ω : Set Space3} (S : DirichletFirst3Spectrum3D Ω)
-    (hWX : 2 / (ashbaughBenguriaConstant3D - 1) ≤
-      S.lam1 / (S.lam2 - S.lam1) + S.lam1 / (S.lam3 - S.lam1)) :
-    (S.lam2 + S.lam3) / S.lam1 < 149381 / 36000 ∧
-    (S.lam2 + S.lam3) / S.lam1 < 83 / 20 := by
-  have hlt : (S.lam2 + S.lam3) / S.lam1 < 149381 / 36000 := by
-    rcases le_total (S.lam2 / S.lam1) (1899 / 1000) with hle | hge
-    · exact two_term_sum_lt_upto_1899_div_1000 S hle
-    · exact wang_xia_tail_sum_lt_3d S hWX hge
-  exact ⟨hlt, hlt.trans (by norm_num)⟩
 
 /-! ### Part II: Trapezoid Triangulation Engine, Lower-Strip Yang $m = 3$ Certificates, `λ₄ / λ₁ < 323 / 100`, and `(λ₂ + λ₃ + λ₄) / λ₁ < 167 / 25` -/
 
@@ -1071,9 +838,10 @@ theorem fourth_and_three_term_sum_lt_upto_41_div_20_3d
   · exact strip_bounds_s7_172_190 S h7 h8
   · exact strip_bounds_s8_190_205 S h8 hx_hi
 
-/-- **Theorem 3 (Unconditional 3D Fourth-to-First Dirichlet Eigenvalue Ratio Bound)**:
-Every bounded open domain `Ω ⊂ ℝ³` with first four Dirichlet eigenvalues
-`S : DirichletFirst4Spectrum3D Ω` satisfies `S.lam4 / S.lam1 < 323 / 100` (`= 3.23`). -/
+/-- **Theorem 2 (Unconditional 3D Fourth-to-First Dirichlet Eigenvalue Ratio Bound)**:
+For every bounded open set `Ω ⊂ ℝ³` equipped with a weak first-four Dirichlet spectrum
+`S : DirichletFirst4Spectrum3D Ω`, without any external eigenvalue-ratio hypothesis,
+`S.lam4 / S.lam1 < 323 / 100` (`= 3.23`). -/
 theorem fourth_to_first_eigenvalue_ratio_lt_3d
     {Ω : Set Space3} (S : DirichletFirst4Spectrum3D Ω) :
     S.lam4 / S.lam1 < 323 / 100 := by
@@ -1086,8 +854,9 @@ theorem fourth_to_first_eigenvalue_ratio_lt_3d
   · exact (fourth_and_three_term_sum_lt_upto_41_div_20_3d S hle).1
   · exact (strip_bounds_s9_205_233 S hge hx_thompson).1
 
-/-- **Theorem 4 (Three-Term 3D Payne–Pólya–Weinberger Eigenvalue Sum Bound on `[1, 41 / 20]`)**:
-Whenever `S.lam2 / S.lam1 ≤ 41 / 20` (`2.05`),
+/-- **Theorem 3 (Three-Term 3D Payne–Pólya–Weinberger Eigenvalue Sum Bound on `[1, 41 / 20]`)**:
+For every bounded open set `Ω ⊂ ℝ³` equipped with a weak first-four Dirichlet spectrum
+`S : DirichletFirst4Spectrum3D Ω`, whenever `S.lam2 / S.lam1 ≤ 41 / 20` (`2.05`),
 `(S.lam2 + S.lam3 + S.lam4) / S.lam1 < 167 / 25` (`= 6.68`). -/
 theorem ppw_three_term_sum_lt_3d
     {Ω : Set Space3} (S : DirichletFirst4Spectrum3D Ω)
@@ -1095,8 +864,10 @@ theorem ppw_three_term_sum_lt_3d
     (S.lam2 + S.lam3 + S.lam4) / S.lam1 < 167 / 25 :=
   (fourth_and_three_term_sum_lt_upto_41_div_20_3d S hx_hi).2
 
-/-- **Corollary of Theorem 4 (Three-Term 3D Payne–Pólya–Weinberger Sum Bound under Ashbaugh–Benguria)**:
-Whenever `S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant3D` (Ashbaugh–Benguria 1992,
+/-- **Corollary of Theorem 3 (Three-Term 3D Payne–Pólya–Weinberger Sum Bound under Ashbaugh–Benguria)**:
+For every bounded open set `Ω ⊂ ℝ³` equipped with a weak first-four Dirichlet spectrum
+`S : DirichletFirst4Spectrum3D Ω` satisfying `S.lam2 / S.lam1 ≤ ashbaughBenguriaConstant3D`
+(M. S. Ashbaugh and R. D. Benguria, *Ann. of Math.* (2) **135** (1992), Theorem 1, pp. 601–628:
 `λ₂ / λ₁ ≤ (j_{3/2,1} / π)² < 2046 / 1000 < 41 / 20`),
 `(S.lam2 + S.lam3 + S.lam4) / S.lam1 < 167 / 25` (`= 6.68`). -/
 theorem ppw_three_term_sum_lt_of_ashbaugh_benguria_3d
