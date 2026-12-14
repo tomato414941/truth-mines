@@ -111,7 +111,8 @@ theorem outDegree_le_card_sub_one (D : Digraph V) (v : V) :
     intro w hw
     rw [Finset.mem_erase]
     refine ⟨?_, Finset.mem_univ w⟩
-    rintro rfl
+    intro hwv
+    rw [hwv] at hw
     exact D.not_mem_outNeighbors_self v hw
   have hcard := Finset.card_le_card hsub
   simpa [outDegree, Finset.card_erase_of_mem (Finset.mem_univ v)] using hcard
@@ -284,10 +285,10 @@ theorem IsCycle.reverse {D : Digraph V} {c : List V} (hc : D.IsCycle c) :
     exact ⟨by simpa using hnd.1, List.nodup_reverse.mpr hnd.2⟩
 
 /-- Every nonempty closed directed walk in `D` contains a simple directed cycle of no greater
-length. -/
+length whose vertices all belong to the walk list `l`. -/
 theorem exists_isCycle_le_of_closedWalk {D : Digraph V} :
     ∀ {n : ℕ} {u : V} {l : List V}, l.length = n → l ≠ [] → D.IsWalk u u l →
-      ∃ c, D.IsCycle c ∧ c.length ≤ n := by
+      ∃ c, D.IsCycle c ∧ c.length ≤ n ∧ ∀ x ∈ c, x ∈ l := by
   intro n
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -298,8 +299,13 @@ theorem exists_isCycle_le_of_closedWalk {D : Digraph V} :
     simpa [hlast] using List.dropLast_append_getLast hne
   classical
   by_cases hnd : (u :: t).Nodup
-  · refine ⟨u :: t, ⟨hnd, hwalk⟩, ?_⟩
-    simpa [List.length_append] using hlen.le
+  · refine ⟨u :: t, ⟨hnd, hwalk⟩, ?_, ?_⟩
+    · simpa [List.length_append] using hlen.le
+    · intro x hx
+      rw [List.mem_cons] at hx
+      rcases hx with rfl | hxt
+      · simp
+      · exact List.mem_append_left _ hxt
   · simp only [List.nodup_cons] at hnd
     by_cases hut : u ∈ t
     · obtain ⟨t₁, t₂, rfl⟩ := List.append_of_mem hut
@@ -312,8 +318,14 @@ theorem exists_isCycle_le_of_closedWalk {D : Digraph V} :
       rw [hvu] at hw₁
       have hlt : (t₁ ++ [u]).length < n := by
         rw [← hlen]; simp [List.length_append]
-      obtain ⟨c, hc, hclen⟩ := ih _ hlt rfl hne₁ hw₁
-      exact ⟨c, hc, hclen.trans hlt.le⟩
+      obtain ⟨c, hc, hclen, hcsub⟩ := ih _ hlt rfl hne₁ hw₁
+      refine ⟨c, hc, hclen.trans hlt.le, ?_⟩
+      intro x hx
+      have hxm := hcsub x hx
+      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hxm ⊢
+      rcases hxm with hxt₁ | rfl
+      · exact Or.inl (Or.inl hxt₁)
+      · exact Or.inr rfl
     · have htnd : ¬ t.Nodup := fun h => hnd ⟨hut, h⟩
       have hex : ∃ (a : List V) (w : V) (b c : List V), t = a ++ w :: b ++ w :: c := by
         clear hnd hut hwalk hne hlen ih u
@@ -342,8 +354,14 @@ theorem exists_isCycle_le_of_closedWalk {D : Digraph V} :
       rw [hv₂] at hw₂
       have hlt : (b ++ [w]).length < n := by
         rw [← hlen]; simp [List.length_append]; omega
-      obtain ⟨cyc, hcyc, hcyclen⟩ := ih _ hlt rfl hnew₂ hw₂
-      exact ⟨cyc, hcyc, hcyclen.trans hlt.le⟩
+      obtain ⟨cyc, hcyc, hcyclen, hcycsub⟩ := ih _ hlt rfl hnew₂ hw₂
+      refine ⟨cyc, hcyc, hcyclen.trans hlt.le, ?_⟩
+      intro x hx
+      have hxm := hcycsub x hx
+      simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hxm ⊢
+      rcases hxm with hxb | rfl
+      · exact Or.inl (Or.inl (Or.inr (Or.inr hxb)))
+      · exact Or.inl (Or.inl (Or.inr (Or.inl rfl)))
 
 /-- Every nonempty finite digraph with minimum out-degree at least `1` contains a directed cycle. -/
 theorem exists_isCycle_of_outDegree_pos [Fintype V] [Nonempty V] (D : Digraph V)
@@ -385,14 +403,14 @@ theorem exists_isCycle_of_outDegree_pos [Fintype V] [Nonempty V] (D : Digraph V)
     change D.IsWalk (f i) (f j) l at hw
     rw [← hij_eq] at hw
     have hne : l ≠ [] := by intro hnil; rw [hnil] at hlen; simp at hlen; omega
-    obtain ⟨c, hc, _⟩ := exists_isCycle_le_of_closedWalk rfl hne hw
+    obtain ⟨c, hc, _, _⟩ := exists_isCycle_le_of_closedWalk rfl hne hw
     exact ⟨c, hc⟩
   · obtain ⟨l, hlen, hw⟩ := hwalk_from j.1 (i.1 - j.1)
     rw [Nat.add_sub_of_le hji.le] at hw
     change D.IsWalk (f j) (f i) l at hw
     rw [hij_eq] at hw
     have hne : l ≠ [] := by intro hnil; rw [hnil] at hlen; simp at hlen; omega
-    obtain ⟨c, hc, _⟩ := exists_isCycle_le_of_closedWalk rfl hne hw
+    obtain ⟨c, hc, _, _⟩ := exists_isCycle_le_of_closedWalk rfl hne hw
     exact ⟨c, hc⟩
 
 /-- Every nonempty finite digraph with minimum in-degree at least `1` contains a directed cycle. -/
@@ -570,26 +588,26 @@ theorem HasDisjointCycles.add_of_disjoint {D : Digraph V} {P₁ P₂ : V → Pro
       have hp₁ : P₁ v.1 := hfv ▸ u.2
       exact hdisj v.1 hp₁ v.2
 
-/-- Gluing disjoint cycle families across an `m`-coloring `col : V → Fin m`. -/
-theorem HasDisjointCycles.of_coloring {D : Digraph V} :
-    ∀ {m : ℕ} (col : V → Fin m) (target : Fin m → ℕ),
+/-- Gluing disjoint cycle families across an `m`-coloring `col : W → Fin m`. -/
+theorem HasDisjointCycles.of_coloring :
+    ∀ {m : ℕ} {W : Type*} {D : Digraph W} (col : W → Fin m) (target : Fin m → ℕ),
       (∀ i : Fin m, (D.induce (fun v => col v = i)).HasDisjointCycles (target i)) →
       D.HasDisjointCycles (∑ i : Fin m, target i)
-  | 0, _, _, _ => by simp [hasDisjointCycles_zero]
-  | m + 1, col, target, h => by
+  | 0, _, _, _, _, _ => by simp [hasDisjointCycles_zero]
+  | m + 1, W, D, col, target, h => by
     rw [Fin.sum_univ_castSucc]
-    let P_init : V → Prop := fun v => col v ≠ Fin.last m
-    let P_last : V → Prop := fun v => col v = Fin.last m
+    let P_init : W → Prop := fun v => col v ≠ Fin.last m
+    let P_last : W → Prop := fun v => col v = Fin.last m
     refine HasDisjointCycles.add_of_disjoint (P₁ := P_init) (P₂ := P_last)
       (fun _ h1 h2 => h1 h2) ?_ (h (Fin.last m))
-    let col' : {v : V // P_init v} → Fin m := fun u =>
+    let col' : {v : W // P_init v} → Fin m := fun u =>
       ⟨(col u.1).1, Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp (col u.1).2)
         (fun heq => u.2 (Fin.ext heq))⟩
     have hind : ∀ i : Fin m,
         ((D.induce P_init).induce (fun u => col' u = i)).HasDisjointCycles (target i.castSucc) := by
       intro i
-      let f : {v : V // col v = i.castSucc} →
-          {u : {v : V // P_init v} // col' u = i} := fun w =>
+      let f : {v : W // col v = i.castSucc} →
+          {u : {v : W // P_init v} // col' u = i} := fun w =>
         ⟨⟨w.1, by
             intro hlast
             have : i.castSucc = Fin.last m := w.2.symm.trans hlast
@@ -704,6 +722,11 @@ noncomputable def bermondThomassenNumber (k : ℕ) : ℕ :=
 theorem bermondThomassenNumber_le_of_valid {k d : ℕ}
     (hvalid : ValidOutDegreeThreshold k d) : bermondThomassenNumber k ≤ d :=
   Nat.sInf_le hvalid
+
+theorem validOutDegreeThreshold_bermondThomassenNumber {k d₀ : ℕ}
+    (hvalid₀ : ValidOutDegreeThreshold k d₀) :
+    ValidOutDegreeThreshold k (bermondThomassenNumber k) :=
+  Nat.sInf_mem (s := { d : ℕ | ValidOutDegreeThreshold k d }) ⟨d₀, hvalid₀⟩
 
 theorem two_mul_sub_one_le_bermondThomassenNumber {k d₀ : ℕ} (hk : 1 ≤ k)
     (hvalid₀ : ValidOutDegreeThreshold k d₀) : 2 * k - 1 ≤ bermondThomassenNumber k := by
