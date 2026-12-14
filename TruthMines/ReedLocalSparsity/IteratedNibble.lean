@@ -3546,6 +3546,170 @@ theorem chromaticNumber_le_of_isLocallySparse {ι : ℝ} (hι : 0 < ι) :
   intro V _ _ G _ σ hdeg hσ0 hσ1 hsparse
   exact (hcol G hdeg hσ0 hσ1 hsparse).chromaticNumber_le
 
+/-- Every finite simple graph `G` is trivially `0`-locally sparse (`e(G[N(v)]) ≤ Δ(G)(Δ(G)-1)/2`). -/
+lemma isLocallySparse_zero {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] : IsLocallySparse G 0 := by
+  intro v
+  let H := G.induce (G.neighborSet v)
+  have hcard_N : Fintype.card (G.neighborSet v) = G.degree v := by
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_def]
+    exact Fintype.card_coe _
+  have hdeg_v : G.degree v ≤ G.maxDegree := G.degree_le_maxDegree v
+  have h2e : 2 * H.edgeFinset.card ≤ Fintype.card (G.neighborSet v) *
+      (Fintype.card (G.neighborSet v) - 1) := by
+    rw [← H.sum_degrees_eq_twice_card_edges]
+    calc
+      ∑ u : G.neighborSet v, H.degree u
+          ≤ ∑ _u : G.neighborSet v, (Fintype.card (G.neighborSet v) - 1) :=
+            Finset.sum_le_sum fun u _ => Nat.le_sub_one_of_lt (H.degree_lt_card_verts u)
+      _ = Fintype.card (G.neighborSet v) * (Fintype.card (G.neighborSet v) - 1) := by
+            simp [Finset.sum_const, smul_eq_mul]
+  rw [hcard_N] at h2e
+  have hmono : G.degree v * (G.degree v - 1) ≤ G.maxDegree * (G.maxDegree - 1) :=
+    Nat.mul_le_mul hdeg_v (Nat.sub_le_sub_right hdeg_v 1)
+  have hnat : 2 * H.edgeFinset.card ≤ G.maxDegree * (G.maxDegree - 1) := le_trans h2e hmono
+  have hcast : (2 : ℝ) * (H.edgeFinset.card : ℝ) ≤
+      (G.maxDegree : ℝ) * ((G.maxDegree : ℝ) - 1) := by
+    rcases Nat.eq_zero_or_pos G.maxDegree with h0 | hpos
+    · have : H.edgeFinset.card = 0 := by omega
+      simp [h0, this]
+    · have hsub : ((G.maxDegree - 1 : ℕ) : ℝ) = (G.maxDegree : ℝ) - 1 :=
+        Nat.cast_sub hpos
+      have hr : ((2 * H.edgeFinset.card : ℕ) : ℝ) ≤
+          ((G.maxDegree * (G.maxDegree - 1) : ℕ) : ℝ) := Nat.cast_le.mpr hnat
+      push_cast [hsub] at hr
+      linarith
+  linarith
+
+/-- Reduction from the `(1 - σ) * Δ² / 2` local-sparsity convention (`IsLocallySparseSq`) to
+`IsLocallySparse` at shifted parameter `max 0 (σ - 1 / (Δ - 1))` for `Δ ≥ 2`. -/
+lemma IsLocallySparseSq.toIsLocallySparse_shift {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {σ : ℝ}
+    (hΔ : 2 ≤ G.maxDegree) (hσ1 : σ ≤ 1) (hG : IsLocallySparseSq G σ) :
+    IsLocallySparse G (max 0 (σ - 1 / ((G.maxDegree : ℝ) - 1))) := by
+  rcases le_or_gt (σ - 1 / ((G.maxDegree : ℝ) - 1)) 0 with hle0 | hgt0
+  · rw [max_eq_left hle0]
+    exact isLocallySparse_zero G
+  · rw [max_eq_right (le_of_lt hgt0)]
+    intro v
+    refine le_trans (hG v) ?_
+    set D : ℝ := (G.maxDegree : ℝ)
+    have hD_ge2 : (2 : ℝ) ≤ D := by exact_mod_cast hΔ
+    have hDm1_pos : 0 < D - 1 := by linarith
+    have hDm1_ne : D - 1 ≠ 0 := ne_of_gt hDm1_pos
+    have hid :
+        (1 - (σ - 1 / (D - 1))) * (D * (D - 1) / 2) - (1 - σ) * (D ^ 2 / 2) = σ * D / 2 := by
+      field_simp [hDm1_ne]
+      ring
+    have hσ_pos : 0 < σ := by
+      have : 0 < 1 / (D - 1) := div_pos zero_lt_one hDm1_pos
+      linarith
+    have hnn : 0 ≤ σ * D / 2 := by positivity
+    linarith
+
+/-- Quadratic small-`σ` coloring bound (`O(σ²)` second-order error) under `IsLocallySparse`:
+for every `ι > 0`, there exists `Δ₀(ι)` independent of `σ` such that every `σ`-locally sparse
+graph `G` (`0 ≤ σ ≤ 1`) with `Δ(G) ≥ Δ₀` satisfies
+`χ(G) ≤ ⌈(1 - σ / 2 + (1 / 3) * σ² + ι) * Δ(G)⌉` (and with `(431 / 1512) * σ² + (1 / 24) * σ³`
+when `σ ≤ 1 / 2`). -/
+theorem chromaticNumber_le_quadratic_of_isLocallySparse {ι : ℝ} (hι : 0 < ι) :
+    ∃ Δ₀ : ℕ, 16 ≤ Δ₀ ∧
+      ∀ {V : Type*} [Fintype V] [DecidableEq V]
+        (G : SimpleGraph V) [DecidableRel G.Adj] {σ : ℝ},
+        Δ₀ ≤ G.maxDegree → 0 ≤ σ → σ ≤ 1 →
+        IsLocallySparse G σ →
+        G.chromaticNumber ≤
+          (Nat.ceil ((1 - σ / 2 + (1 / 3 : ℝ) * σ ^ 2 + ι) * (G.maxDegree : ℝ)) : ℕ∞) ∧
+        (σ ≤ 1 / 2 →
+          G.chromaticNumber ≤
+            (Nat.ceil ((1 - σ / 2 + (431 / 1512 : ℝ) * σ ^ 2 +
+              (1 / 24 : ℝ) * σ ^ 3 + ι) * (G.maxDegree : ℝ)) : ℕ∞)) := by
+  rcases colorable_of_isLocallySparse hι with ⟨Δ₀, hΔ₀, hcol⟩
+  refine ⟨Δ₀, hΔ₀, ?_⟩
+  intro V _ _ G _ σ hdeg hσ0 hσ1 hsparse
+  have hc := hcol G hdeg hσ0 hσ1 hsparse
+  have hD_nn : 0 ≤ (G.maxDegree : ℝ) := Nat.cast_nonneg _
+  refine ⟨?_, fun hhalf => ?_⟩
+  · have hq := prioSaving_ge_half_sub_quadratic hσ0 hσ1
+    have hle : Nat.ceil ((1 - prioSaving σ + ι) * (G.maxDegree : ℝ)) ≤
+        Nat.ceil ((1 - σ / 2 + (1 / 3 : ℝ) * σ ^ 2 + ι) * (G.maxDegree : ℝ)) :=
+      Nat.ceil_mono (mul_le_mul_of_nonneg_right (by linarith) hD_nn)
+    exact (hc.mono hle).chromaticNumber_le
+  · have hq := prioSaving_ge_half_sub_431_1512_sq_on_half hσ0 hhalf
+    have hle : Nat.ceil ((1 - prioSaving σ + ι) * (G.maxDegree : ℝ)) ≤
+        Nat.ceil ((1 - σ / 2 + (431 / 1512 : ℝ) * σ ^ 2 +
+          (1 / 24 : ℝ) * σ ^ 3 + ι) * (G.maxDegree : ℝ)) :=
+      Nat.ceil_mono (mul_le_mul_of_nonneg_right (by linarith) hD_nn)
+    exact (hc.mono hle).chromaticNumber_le
+
+/-- Coloring theorem under the `(1 - σ) * Δ(G)² / 2` local-sparsity convention (`IsLocallySparseSq`),
+via `IsLocallySparseSq.toIsLocallySparse_shift` and `1`-Lipschitz continuity of `prioSaving`. -/
+theorem colorable_of_isLocallySparseSq {ι : ℝ} (hι : 0 < ι) :
+    ∃ Δ₀ : ℕ, 16 ≤ Δ₀ ∧
+      ∀ {V : Type*} [Fintype V] [DecidableEq V]
+        (G : SimpleGraph V) [DecidableRel G.Adj] {σ : ℝ},
+        Δ₀ ≤ G.maxDegree → 0 ≤ σ → σ ≤ 1 →
+        IsLocallySparseSq G σ →
+        G.Colorable (Nat.ceil ((1 - prioSaving σ + ι) * (G.maxDegree : ℝ))) := by
+  have hι2 : 0 < ι / 2 := half_pos hι
+  rcases colorable_of_isLocallySparse hι2 with ⟨Δ₁, hΔ₁, hcol₁⟩
+  let Δ₀ : ℕ := max Δ₁ (Nat.ceil (2 / ι) + 2)
+  refine ⟨Δ₀, le_trans hΔ₁ (le_max_left _ _), ?_⟩
+  intro V _ _ G _ σ hdeg hσ0 hσ1 hsparseSq
+  have hdeg₁ : Δ₁ ≤ G.maxDegree := le_trans (le_max_left _ _) hdeg
+  have hdeg₂ : Nat.ceil (2 / ι) + 2 ≤ G.maxDegree := le_trans (le_max_right _ _) hdeg
+  have hΔ_ge2 : 2 ≤ G.maxDegree := by omega
+  set D : ℝ := (G.maxDegree : ℝ)
+  set σ' : ℝ := max 0 (σ - 1 / (D - 1))
+  have hDm1_ge : 2 / ι ≤ D - 1 := by
+    have h1 : (Nat.ceil (2 / ι) : ℝ) + 2 ≤ D := by exact_mod_cast hdeg₂
+    have h2 : 2 / ι ≤ (Nat.ceil (2 / ι) : ℝ) := Nat.le_ceil _
+    linarith
+  have hDm1_pos : 0 < D - 1 := lt_of_lt_of_le (div_pos (by norm_num) hι) hDm1_ge
+  have hinv_le : 1 / (D - 1) ≤ ι / 2 := by
+    rw [div_le_div_iff₀ hDm1_pos (by norm_num : (0 : ℝ) < 2)]
+    have hm := mul_le_mul_of_nonneg_left hDm1_ge (le_of_lt hι)
+    rw [mul_div_cancel₀ 2 (ne_of_gt hι)] at hm
+    linarith
+  have hσ'0 : 0 ≤ σ' := le_max_left _ _
+  have hσ'_le_σ : σ' ≤ σ := max_le hσ0 (by linarith [div_pos zero_lt_one hDm1_pos])
+  have hσ'1 : σ' ≤ 1 := le_trans hσ'_le_σ hσ1
+  have hsp' : IsLocallySparse G σ' := hsparseSq.toIsLocallySparse_shift hΔ_ge2 hσ1
+  have hc' := hcol₁ G hdeg₁ hσ'0 hσ'1 hsp'
+  have hlip := prioSaving_lipschitz hσ'0 hσ'1 hσ0 hσ1
+  rw [abs_of_nonpos (sub_nonpos.mpr (prioSaving_mono hσ'0 hσ'_le_σ hσ1)),
+    abs_of_nonpos (sub_nonpos.mpr hσ'_le_σ)] at hlip
+  have hdiff_σ : σ - σ' ≤ 1 / (D - 1) := by
+    have : σ - 1 / (D - 1) ≤ σ' := le_max_right _ _
+    linarith
+  have hprio_diff : prioSaving σ - prioSaving σ' ≤ ι / 2 := by linarith
+  have hceil : Nat.ceil ((1 - prioSaving σ' + ι / 2) * D) ≤
+      Nat.ceil ((1 - prioSaving σ + ι) * D) :=
+    Nat.ceil_mono (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _))
+  exact hc'.mono hceil
+
+/-- `chromaticNumber` and quadratic small-`σ` bounds under the `(1 - σ) * Δ(G)² / 2` local-sparsity
+convention (`IsLocallySparseSq`). -/
+theorem chromaticNumber_le_of_isLocallySparseSq {ι : ℝ} (hι : 0 < ι) :
+    ∃ Δ₀ : ℕ, 16 ≤ Δ₀ ∧
+      ∀ {V : Type*} [Fintype V] [DecidableEq V]
+        (G : SimpleGraph V) [DecidableRel G.Adj] {σ : ℝ},
+        Δ₀ ≤ G.maxDegree → 0 ≤ σ → σ ≤ 1 →
+        IsLocallySparseSq G σ →
+        G.chromaticNumber ≤ (Nat.ceil ((1 - prioSaving σ + ι) * (G.maxDegree : ℝ)) : ℕ∞) ∧
+        G.chromaticNumber ≤
+          (Nat.ceil ((1 - σ / 2 + (1 / 3 : ℝ) * σ ^ 2 + ι) * (G.maxDegree : ℝ)) : ℕ∞) := by
+  rcases colorable_of_isLocallySparseSq hι with ⟨Δ₀, hΔ₀, hcol⟩
+  refine ⟨Δ₀, hΔ₀, ?_⟩
+  intro V _ _ G _ σ hdeg hσ0 hσ1 hsparseSq
+  have hc := hcol G hdeg hσ0 hσ1 hsparseSq
+  refine ⟨hc.chromaticNumber_le, ?_⟩
+  have hq := prioSaving_ge_half_sub_quadratic hσ0 hσ1
+  have hle : Nat.ceil ((1 - prioSaving σ + ι) * (G.maxDegree : ℝ)) ≤
+      Nat.ceil ((1 - σ / 2 + (1 / 3 : ℝ) * σ ^ 2 + ι) * (G.maxDegree : ℝ)) :=
+    Nat.ceil_mono (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _))
+  exact (hc.mono hle).chromaticNumber_le
+
 end MultiStepNibble
 
 end TruthMines.ReedLocalSparsity

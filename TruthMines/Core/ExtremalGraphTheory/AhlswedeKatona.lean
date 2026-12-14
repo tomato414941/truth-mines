@@ -28,8 +28,9 @@ counts, and induced-cherry deficits on finite simple graphs:
 * `sum_degree_sq_le_ahlswedeKatona`: for every finite simple graph `G` on `n` vertices with `m`
   edges (`E = 2 m`), `∑ v, (d_G(v))² ≤ ahlswedeKatonaBound n E`, proved by finite 1-edge degree-
   majorization switching to graphs with an isolated or universal vertex and exact duality induction.
-* `orderedTriangles_le_rpow_three_halves` and `orderedTriangles_sq_le_refined`: Loomis–Whitney
-  triangle upper bounds with the explicit non-edge codegree square deficit subtracted.
+* `refined_loomis_whitney_kernel`: Loomis–Whitney triangle/kernel upper bound
+  `t₃² ≤ ρ * (ρ² - sl₂)` on any symmetric `[0, 1]`-valued kernel with the explicit non-edge
+  codegree square deficit subtracted.
 -/
 
 @[expose] public section

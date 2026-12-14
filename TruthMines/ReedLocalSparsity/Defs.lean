@@ -9,13 +9,13 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# Definitions and Analytic Dominance Bounds for Locally Sparse Graph Coloring and Reed's Conjecture
+# Definitions and Analytic Dominance Bounds for Locally Sparse Graph Coloring
 
-Foundational definitions and exact dominance inequalities for the `ReedLocalSparsity` campaign:
+Foundational definitions and exact dominance inequalities for locally sparse graph coloring:
 
-* `IsLocallySparse G σ`: standard Molloy–Reed / Hurley–de Joannis de Verclos–Kang local `σ`-sparsity
-  of a finite simple graph `G` (every open vertex neighborhood induces at most
-  `(1 - σ) * Δ(G) * (Δ(G) - 1) / 2` edges).
+* `IsLocallySparse G σ` and `IsLocallySparseSq G σ`: standard Molloy–Reed (`(1 - σ) * Δ * (Δ - 1) / 2`)
+  and Hurley–de Joannis de Verclos–Kang (`(1 - σ) * Δ² / 2`) local `σ`-sparsity predicates on a
+  finite simple graph `G`.
 * `hjkSaving σ = σ / 2 - σ^(3/2) / 6`: the chromatic saving coefficient of Hurley,
   de Joannis de Verclos, and Kang (`arXiv:2007.07874`, Theorem 1.2).
 * `akDensityEnv σ = max (σ^(3/2)) (2 * σ - 1 + (1 - σ)^(3/2))`: the normalized Ahlswede–Katona
@@ -23,16 +23,16 @@ Foundational definitions and exact dominance inequalities for the `ReedLocalSpar
 * `prioSaving σ`: the explicit closed-form local-sparsity chromatic saving function obtained by
   combining exact priority-sampling pair/triple cancellation on `Δ₈` with the Ahlswede–Katona
   cherry envelope and Refined Loomis–Whitney non-edge codegree deficit:
+  - `prioSaving_ge_half_sub_431_1512_sq_on_half`:
+    `σ / 2 - (431 / 1512) * σ² - (1 / 24) * σ³ ≤ prioSaving σ` for all `σ ∈ [0, 1/2]`,
+    achieving quadratic second-order error `O(σ²)` as `σ → 0⁺` with asymptotic coefficient
+    `431 / 1512 < 2 / 7`;
   - `prioSaving_ge_half_sub_quadratic`: `σ / 2 - (1 / 3) * σ² ≤ prioSaving σ` for all
-    `σ ∈ [0, 1]`, eliminating the `O(σ^(3/2))` deficit of `hjkSaving σ`;
+    `σ ∈ [0, 1]`, eliminating the `O(σ^(3/2))` small-`σ` deficit of `hjkSaving σ`;
   - `hjkSaving_lt_prioSaving`: strict inequality `hjkSaving σ < prioSaving σ` for every
     `0 < σ < 1`;
-  - `prioSaving_mono` and `prioSaving_lipschitz`: monotonicity and uniform Lipschitz continuity
-    on `[0, 1]`, ensuring a `σ`-uniform maximum-degree threshold `Δ₀(ι)`;
-  - `reed_prioSaving_strict_margin_on_third_to_one`: uniform margin confirming that on the
-    non-King regime `α ∈ [1/3, 1]`, the Delcourt–Postle critical-graph sparsity at
-    `ζ = 5001 / 40000 > 1 / 8` satisfies
-    `(5001 / 40000) * α + 1 / 20000 ≤ prioSaving (criticalSparsity α (5001 / 40000 * α))`.
+  - `prioSaving_mono` and `prioSaving_lipschitz`: monotonicity and uniform `1`-Lipschitz
+    continuity on `[0, 1]`, ensuring a `σ`-uniform maximum-degree threshold `Δ₀(ι)`.
 -/
 
 @[expose] public section
@@ -71,10 +71,27 @@ de Joannis de Verclos, and Kang (`arXiv:2007.07874`). -/
 noncomputable def hjkSaving (σ : ℝ) : ℝ :=
   σ / 2 - σ ^ ((3 : ℝ) / 2) / 6
 
-/-- The Delcourt–Postle critical-graph local sparsity function
-`σ_DP(α, ε) = (1 - α / 2 - ε) * (α - 2 * ε)`. -/
-noncomputable def criticalSparsity (α ε : ℝ) : ℝ :=
-  (1 - α / 2 - ε) * (α - 2 * ε)
+/-- A finite simple graph `G` is locally `σ`-sparse under the `(1 - σ) * Δ(G)² / 2` convention
+(Hurley–de Joannis de Verclos–Kang, `arXiv:2007.07874`, Theorem 1.2) if for every vertex `v`,
+the subgraph induced by `G.neighborSet v` has at most `(1 - σ) * (Δ(G)² / 2)` edges. -/
+def IsLocallySparseSq {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (σ : ℝ) : Prop :=
+  ∀ v : V,
+    (((G.induce (G.neighborSet v)).edgeFinset.card : ℕ) : ℝ) ≤
+      (1 - σ) * ((G.maxDegree : ℝ) ^ 2 / 2)
+
+/-- Every `IsLocallySparse G σ` graph (`0 ≤ σ ≤ 1`) also satisfies `IsLocallySparseSq G σ`. -/
+lemma IsLocallySparse.toIsLocallySparseSq {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {σ : ℝ}
+    (hσ1 : σ ≤ 1) (hG : IsLocallySparse G σ) : IsLocallySparseSq G σ := by
+  intro v
+  refine le_trans (hG v) ?_
+  have h1m : 0 ≤ 1 - σ := sub_nonneg.mpr hσ1
+  have hΔ : (G.maxDegree : ℝ) * ((G.maxDegree : ℝ) - 1) / 2 ≤ (G.maxDegree : ℝ) ^ 2 / 2 := by
+    have : (0 : ℝ) ≤ (G.maxDegree : ℝ) := Nat.cast_nonneg _
+    linarith [show (G.maxDegree : ℝ) ^ 2 - (G.maxDegree : ℝ) * ((G.maxDegree : ℝ) - 1) =
+      (G.maxDegree : ℝ) by ring]
+  exact mul_le_mul_of_nonneg_left hΔ h1m
 
 /-- Normalized Ahlswede–Katona cherry-density envelope on `[0, 1]`:
 `akDensityEnv σ = max (σ^(3/2)) (2 * σ - 1 + (1 - σ)^(3/2))`. -/
@@ -732,118 +749,45 @@ theorem prioSaving_lipschitz {σ₁ σ₂ : ℝ}
   have hmax : prioSaving b ≤ prioSaving a + (b - a) := max_le h1 (max_le h2 h3)
   linarith
 
-private lemma reedBarrier_subinterval_le {α a b m : ℝ}
-    (hab : a < b) (ha : a ≤ α) (hb : α ≤ b)
-    (hfa : m ≤ (1 - 25001 / 40000 * a) * (29998 / 40000 * a))
-    (hfb : m ≤ (1 - 25001 / 40000 * b) * (29998 / 40000 * b))
-    (hm0 : 0 ≤ m)
-    (hf_half : (1 - 25001 / 40000 * α) * (29998 / 40000 * α) ≤ 1 / 2)
-    (hrhs_nn : 0 ≤ (14721251 / 53424000 : ℝ) + (4756249 / 53424000) * m -
-      (371 / 4000) * m ^ 2 - (5001 / 40000) * b - 1 / 20000)
-    (hcert : (3311 / 12000 : ℝ) ^ 2 * (1 - m) ^ 3 ≤
-      ((14721251 / 53424000 : ℝ) + (4756249 / 53424000) * m -
-        (371 / 4000) * m ^ 2 - (5001 / 40000) * b - 1 / 20000) ^ 2) :
-    (5001 / 40000 : ℝ) * α + 1 / 20000 ≤
-      reedBarrierBranch ((1 - 25001 / 40000 * α) * (29998 / 40000 * α)) := by
-  set s : ℝ := (1 - 25001 / 40000 * α) * (29998 / 40000 * α)
-  set fa : ℝ := (1 - 25001 / 40000 * a) * (29998 / 40000 * a)
-  set fb : ℝ := (1 - 25001 / 40000 * b) * (29998 / 40000 * b)
-  have h_ident :
-      (b - a) * s =
-        (b - α) * fa + (α - a) * fb +
-          (25001 / 40000) * (29998 / 40000) * (b - a) * (α - a) * (b - α) := by
-    unfold s fa fb; ring
-  have hba_pos : 0 < b - a := sub_pos.mpr hab
-  have h1 : (b - α) * m ≤ (b - α) * fa := mul_le_mul_of_nonneg_left hfa (sub_nonneg.mpr hb)
-  have h2 : (α - a) * m ≤ (α - a) * fb := mul_le_mul_of_nonneg_left hfb (sub_nonneg.mpr ha)
-  have h3 : 0 ≤ (25001 / 40000 : ℝ) * (29998 / 40000) * (b - a) * (α - a) * (b - α) := by
-    have hαa : 0 ≤ α - a := sub_nonneg.mpr ha
-    have hbα : 0 ≤ b - α := sub_nonneg.mpr hb
-    positivity
-  have h_prod : (b - a) * m ≤ (b - a) * s := by
-    have hsum : (b - a) * m = (b - α) * m + (α - a) * m := by ring
-    linarith
-  have hms : m ≤ s := le_of_mul_le_mul_left h_prod hba_pos
-  have hs0 : 0 ≤ s := le_trans hm0 hms
-  -- First show `reedBarrierBranch m ≤ reedBarrierBranch s` on `[0, 1/2]`:
-  have hm_half : m ≤ 1 / 2 := le_trans hms hf_half
-  have h_b2_m_le_s : reedBarrierBranch m ≤ reedBarrierBranch s := by
-    have ⟨_, hak_lip⟩ := akDensityEnv_sub_bounds hm0 hms (by linarith)
-    unfold reedBarrierBranch
-    have hsq_ms : s ^ 2 - m ^ 2 ≤ s - m := by
-      have : s ^ 2 - m ^ 2 = (s - m) * (s + m) := by ring
-      rw [this]
-      exact le_trans (mul_le_mul_of_nonneg_left (by linarith : s + m ≤ 1) (sub_nonneg.mpr hms))
-        (by linarith)
-    linarith
-  -- Now evaluate `reedBarrierBranch m` using `akDensityEnv m = 2 * m - 1 + (1 - m)^(3/2)`:
-  refine le_trans ?_ h_b2_m_le_s
-  unfold reedBarrierBranch
-  rw [akDensityEnv_eq_compl_of_le_half hm0 hm_half]
-  have h1mm : 0 ≤ 1 - m := by linarith
-  rw [rpow_three_halves_eq_mul_sqrt h1mm]
-  have hlhs_sq : ((3311 / 12000 : ℝ) * ((1 - m) * Real.sqrt (1 - m))) ^ 2 =
-      (3311 / 12000 : ℝ) ^ 2 * (1 - m) ^ 3 := by
-    calc ((3311 / 12000 : ℝ) * ((1 - m) * Real.sqrt (1 - m))) ^ 2
-        = (3311 / 12000 : ℝ) ^ 2 * (1 - m) ^ 2 * (Real.sqrt (1 - m)) ^ 2 := by ring
-      _ = (3311 / 12000 : ℝ) ^ 2 * (1 - m) ^ 3 := by rw [Real.sq_sqrt h1mm]; ring
-  have hle_rhs : (3311 / 12000 : ℝ) * ((1 - m) * Real.sqrt (1 - m)) ≤
-      (14721251 / 53424000 : ℝ) + (4756249 / 53424000) * m -
-        (371 / 4000) * m ^ 2 - (5001 / 40000) * b - 1 / 20000 :=
-    le_of_sq_le_sq_nonneg hrhs_nn (by rwa [hlhs_sq])
-  linarith
+/-- `prioSaving 0 = 0`. -/
+theorem prioSaving_zero : prioSaving 0 = 0 := by
+  have hak0 : akDensityEnv 0 = 0 := by
+    rw [akDensityEnv_eq_compl_of_le_half (le_refl 0) (by norm_num),
+      rpow_three_halves_eq_mul_sqrt (by norm_num)]
+    simp
+  unfold prioSaving cherryCancelBranch reedBarrierBranch hjkPlusBranch hjkSaving
+  rw [hak0, rpow_three_halves_eq_mul_sqrt (le_refl 0)]
+  norm_num
 
-/-- Uniform strict margin for `prioSaving` on Reed's conjecture at coefficient
-`ζ = 5001 / 40000 > 1 / 8`: for every `α ∈ [1/3, 1]`, the Delcourt–Postle critical-graph sparsity
-`σ = criticalSparsity α ((5001 / 40000) * α)` satisfies `0 < σ < 1` and
-`(5001 / 40000) * α + 1 / 20000 ≤ prioSaving σ`. -/
-theorem reed_prioSaving_strict_margin_on_third_to_one {α : ℝ}
-    (hα_lo : (1 : ℝ) / 3 ≤ α) (hα_hi : α ≤ 1) :
-    0 < criticalSparsity α (5001 / 40000 * α) ∧
-    criticalSparsity α (5001 / 40000 * α) < 1 ∧
-    (5001 / 40000 : ℝ) * α + 1 / 20000 ≤
-      prioSaving (criticalSparsity α (5001 / 40000 * α)) := by
-  set σ : ℝ := criticalSparsity α (5001 / 40000 * α)
-  have hσ_def : σ = (1 - 25001 / 40000 * α) * (29998 / 40000 * α) := by
-    unfold σ criticalSparsity; ring
-  have hσ_pos : 0 < σ := by
-    rw [hσ_def]
-    exact mul_pos (by linarith) (by linarith)
-  have hσ_half : (1 - 25001 / 40000 * α) * (29998 / 40000 * α) ≤ 1 / 2 := by
-    nlinarith [sq_nonneg (50002 * α - 40000)]
-  refine ⟨hσ_pos, by linarith, ?_⟩
-  refine le_trans ?_ (le_trans (le_max_left _ _) (le_max_right _ _))
-  rw [hσ_def]
-  rcases le_total α (1 / 2) with h1 | h1
-  · exact reedBarrier_subinterval_le (a := 1 / 3) (b := 1 / 2) (m := 197901 / 1000000)
-      (by norm_num) hα_lo h1 (by norm_num) (by norm_num) (by norm_num) hσ_half
-      (by norm_num) (by norm_num)
-  · rcases le_total α (7 / 10) with h2 | h2
-    · exact reedBarrier_subinterval_le (a := 1 / 2) (b := 7 / 10) (m := 25779 / 100000)
-        (by norm_num) h1 h2 (by norm_num) (by norm_num) (by norm_num) hσ_half
-        (by norm_num) (by norm_num)
-    · rcases le_total α (17 / 20) with h3 | h3
-      · exact reedBarrier_subinterval_le (a := 7 / 10) (b := 17 / 20) (m := 295283 / 1000000)
-          (by norm_num) h2 h3 (by norm_num) (by norm_num) (by norm_num) hσ_half
-          (by norm_num) (by norm_num)
-      · rcases le_total α (93 / 100) with h4 | h4
-        · exact reedBarrier_subinterval_le (a := 17 / 20) (b := 93 / 100) (m := 146021 / 500000)
-            (by norm_num) h3 h4 (by norm_num) (by norm_num) (by norm_num) hσ_half
-            (by norm_num) (by norm_num)
-        · rcases le_total α (97 / 100) with h5 | h5
-          · exact reedBarrier_subinterval_le (a := 93 / 100) (b := 97 / 100) (m := 17901 / 62500)
-              (by norm_num) h4 h5 (by norm_num) (by norm_num) (by norm_num) hσ_half
-              (by norm_num) (by norm_num)
-          · rcases le_total α (99 / 100) with h6 | h6
-            · exact reedBarrier_subinterval_le (a := 97 / 100) (b := 99 / 100) (m := 1769 / 6250)
-                (by norm_num) h5 h6 (by norm_num) (by norm_num) (by norm_num) hσ_half
-                (by norm_num) (by norm_num)
-            · rcases le_total α (997 / 1000) with h7 | h7
-              · exact reedBarrier_subinterval_le (a := 99 / 100) (b := 997 / 1000)
-                  (m := 28177 / 100000) (by norm_num) h6 h7 (by norm_num) (by norm_num)
-                  (by norm_num) hσ_half (by norm_num) (by norm_num)
-              · exact reedBarrier_subinterval_le (a := 997 / 1000) (b := 1) (m := 70303 / 250000)
-                  (by norm_num) h7 hα_hi (by norm_num) (by norm_num) (by norm_num) hσ_half
-                  (by norm_num) (by norm_num)
+/-- Sharp small-`σ` Taylor lower bound on `[0, 1/2]`:
+`σ / 2 - (431 / 1512) * σ² - (1 / 24) * σ³ ≤ prioSaving σ`, establishing quadratic second-order
+error `O(σ²)` as `σ → 0⁺` with asymptotic coefficient `431 / 1512 < 2 / 7`. -/
+theorem prioSaving_ge_half_sub_431_1512_sq_on_half {σ : ℝ}
+    (h0 : 0 ≤ σ) (hhalf : σ ≤ 1 / 2) :
+    σ / 2 - (431 / 1512 : ℝ) * σ ^ 2 - (1 / 24 : ℝ) * σ ^ 3 ≤ prioSaving σ := by
+  refine le_trans ?_ (le_max_left _ _)
+  unfold cherryCancelBranch
+  rw [akDensityEnv_eq_compl_of_le_half h0 hhalf]
+  have h1m : 0 ≤ 1 - σ := by linarith
+  rw [rpow_three_halves_eq_mul_sqrt h1m]
+  set u : ℝ := Real.sqrt (1 - σ)
+  have hu2 : u ^ 2 = 1 - σ := Real.sq_sqrt h1m
+  have hu1 : u ≤ 1 := le_of_sq_le_sq_nonneg (by norm_num) (by linarith)
+  have h1mu : σ / 2 ≤ 1 - u := by
+    have hfac : σ = (1 - u) * (1 + u) := by linarith
+    have hle2 : (1 - u) * (1 + u) ≤ (1 - u) * 2 :=
+      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    linarith
+  have hsq_1mu : (σ / 2) ^ 2 ≤ (1 - u) ^ 2 := sq_le_sq_of_nonneg (by linarith) h1mu
+  have hmul_u2 : u ^ 2 * (σ / 2) ^ 2 ≤ u ^ 2 * (1 - u) ^ 2 :=
+    mul_le_mul_of_nonneg_left hsq_1mu (sq_nonneg u)
+  have hid1 :
+      (2 * σ - (2 * σ - 1 + (1 - σ) * u)) / 3 - (σ / 2 - (1 / 6 : ℝ) * σ ^ 2) =
+        u ^ 2 * (1 - u) ^ 2 / 6 := by
+    have hσ_u : σ = 1 - u ^ 2 := by linarith
+    rw [hσ_u]; ring
+  have hid2 : u ^ 2 * (σ / 2) ^ 2 / 6 = (1 / 24 : ℝ) * σ ^ 2 - (1 / 24 : ℝ) * σ ^ 3 := by
+    rw [hu2]; ring
+  linarith
 
 end TruthMines.ReedLocalSparsity

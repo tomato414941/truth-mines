@@ -1,147 +1,124 @@
-# Locally Sparse Graph Coloring and Unconditional Bounds on Reed's Conjecture
+# Chromatic Number of Locally Sparse Graphs with Quadratic Small-Sparsity Error
 
-Bruce Reed conjectured in 1998 that every finite simple graph $G$ satisfies
+A finite simple graph $G$ of maximum degree $\Delta = \Delta(G)$ is *locally $\sigma$-sparse* if
+every vertex neighborhood induces at most $(1 - \sigma)\binom{\Delta}{2} = \frac{1}{2}(1 - \sigma)\Delta(\Delta - 1)$
+edges (`IsLocallySparse G σ`), or under the slightly looser convention of Hurley,
+de Joannis de Verclos, and Kang (2022), at most $\frac{1}{2}(1 - \sigma)\Delta^2$ edges
+(`IsLocallySparseSq G σ`). Bounding the chromatic number $\chi(G)$ as a function of $\sigma \in [0, 1]$
+interpolates smoothly between Brooks' $\Delta + 1$ bound ($\sigma = 0$) and Johansson–Molloy
+triangle-free coloring ($\sigma = 1$), and has been studied by Molloy and Reed (1997),
+Alon, Krivelevich, and Sudakov (1999), Bruhn and Joos (2015), Davies, Kang, Pirot, and Sereni
+(2020), Bonamy, Perrett, and Postle (2022), Hurley, de Joannis de Verclos, and Kang (2022), and
+Uyar (2026).
 
-$$\chi(G) \le \left\lceil \frac{\Delta(G) + 1 + \omega(G)}{2} \right\rceil,$$
-
-interpolating halfway between the greedy upper bound $\Delta(G) + 1$ and the trivial clique lower
-bound $\omega(G)$. Reed (1998) proved that some tiny universal $\varepsilon_0 > 0$ satisfies
-$\chi(G) \le \lceil (1 - \varepsilon_0)(\Delta(G) + 1) + \varepsilon_0 \omega(G) \rceil$. Through
-the local-sparsity reductions of King (2009), King–Reed (2016), Bonamy–Perrett–Postle (2018/2022),
-Kelly–Postle (2021), and Delcourt–Postle (2017), convex-combination bounds on Reed's conjecture
-reduce to upper-bounding the chromatic number of *$\sigma$-locally sparse* graphs — graphs in which
-every vertex neighborhood induces at most $\frac{1}{2}(1 - \sigma)\Delta^2$ edges. Using a
-priority-ordered coupon-collector nibble, Hurley, de Joannis de Verclos, and Kang (2021/2022)
-obtained the saving curve
+Using a priority-ordered coupon-collector nibble, Hurley, de Joannis de Verclos, and Kang (2022)
+established the optimal first-order slope $1 / 2$ as $\sigma \to 0^+$ via the saving curve
 
 $$s_{\mathrm{HJK}}(\sigma) = \frac{\sigma}{2} - \frac{\sigma^{3/2}}{6},$$
 
-yielding $\chi(G) \le \lceil 0.881(\Delta(G) + 1) + 0.119\,\omega(G) \rceil$ ($\zeta = 0.119 < 1 / 8$;
-$0.113$ via Kelly–Postle 2020) when combined with Delcourt–Postle critical sparsity and Reed's
-1998 high-clique theorem.
+giving $\chi(G) \le \lceil (1 - \frac{\sigma}{2} + \frac{1}{6}\sigma^{3/2} + \iota)\Delta(G) \rceil$
+with a fractional-power $O(\sigma^{3/2})$ second-order error term that persists in one-step
+weighted list-pairing refinements.
 
-This module family establishes a self-contained, axiom-clean formalization in Lean 4 of:
+This module family establishes a self-contained, axiom-clean formalization in Lean 4 that
+**eliminates the $O(\sigma^{3/2})$ small-$\sigma$ error term** and replaces it with a **quadratic
+$O(\sigma^2)$ second-order bound** across both local-sparsity conventions:
 
 1. **General reusable probabilistic-combinatorics and extremal-graph-theory foundations** under
    `TruthMines/Core/`:
-   - the asymmetric Lovász Local Lemma (`LovaszLocalLemma.lean`),
-   - Talagrand's product-space convex-distance concentration inequality with asymmetric
-     weighted-Hamming certificates (`Talagrand.lean`), and
-   - the Ahlswede–Katona star–clique extremal cherry-density envelope (`AhlswedeKatona.lean`).
+   - the general (asymmetric) and symmetric Lovász Local Lemma on finite product probability spaces
+     (`LovaszLocalLemma.lean`),
+   - Talagrand's product-space convex-distance moment generating function and asymmetric
+     upward-certificate concentration inequalities (`Talagrand.lean`), and
+   - the Ahlswede–Katona star–clique extremal degree-square envelope and Refined Loomis–Whitney
+     non-edge codegree kernel inequality (`AhlswedeKatona.lean`).
 2. **A 3-branch priority-sampled semi-random nibble** (`Defs.lean`, `PrioritySampler.lean`,
-   `IteratedNibble.lean`) achieving a saving curve `prioSaving σ` that **strictly exceeds**
-   $s_{\mathrm{HJK}}(\sigma)$ across the entire open interval $0 < \sigma < 1$
-   (`hjkSaving_lt_prioSaving`), proving that for every $\iota > 0$ there exists a $\sigma$-uniform
-   degree threshold $\Delta_0(\iota)$ such that every $\sigma$-locally sparse graph $G$ with
-   $\Delta(G) \ge \Delta_0(\iota)$ satisfies
-   $$\chi(G) \le \left\lceil \bigl(1 - \mathrm{prioSaving}(\sigma) + \iota\bigr)\Delta(G) \right\rceil.$$
-3. **Delcourt–Postle critical-graph local sparsity and King's maximum-clique transversal theorem**
-   (`CriticalSparsity.lean`), proved unconditionally from Hall's marriage theorem on $K_n - M$,
-   Kelly–Postle re-coloring induction on critical graphs, Aharoni–Berger–Ziv augmenting chains for
-   independent systems of representatives, Hajnal's maximum-clique intersection–union lemma, and
-   Kostochka's equivalence-relation decomposition of maximum cliques when
-   $\omega(G) > \frac{2}{3}(\Delta(G) + 1)$.
-4. **Unconditional bounds on Reed's Conjecture surpassing $1 / 8$ (`ζ = 5001 / 40000 = 0.125025`)
-   together with Reed's 1998 $\varepsilon$-theorem for all finite simple graphs**
-   (`ReedBound.lean`, `Questions.lean`):
-   - `reed_bound_five_thousand_one_over_forty_thousand`: $\exists g_0 \in \mathbb{N}$ such that
-     every finite simple graph $G$ with $\omega(G) + g_0 \le \Delta(G)$ satisfies
-     $$\chi(G) \le \left\lceil \frac{34999}{40000}\bigl(\Delta(G) + 1\bigr) + \frac{5001}{40000}\omega(G) \right\rceil$$
-     with **zero additive constant**;
-   - `reed_bound_five_thousand_one_over_forty_thousand_of_clique_ratio`: for every $\eta > 0$,
-     $\exists \Delta_0 \in \mathbb{N}$ such that every finite simple graph $G$ with
-     $\Delta(G) \ge \Delta_0$ and $\omega(G) \le (1 - \eta)(\Delta(G) + 1)$ satisfies the same
-     zero-additive-constant $\zeta = 5001 / 40000$ bound;
-   - `reed_bound_five_thousand_one_over_forty_thousand_universal`: $\exists C_0 \in \mathbb{N}$
-     such that **every** finite simple graph $G$ satisfies
-     $$\chi(G) \le \left\lceil \frac{34999}{40000}\bigl(\Delta(G) + 1\bigr) + \frac{5001}{40000}\omega(G) \right\rceil + C_0;$$
-   - `reed_conjecture_epsilon_all_graphs`: $\exists \varepsilon_0 > 0$ ($\varepsilon_0 \le 5001 / 40000$)
-     such that **every** finite simple graph $G$ satisfies
-     $$\chi(G) \le \left\lceil (1 - \varepsilon_0)\bigl(\Delta(G) + 1\bigr) + \varepsilon_0 \omega(G) \right\rceil$$
-     unconditionally with zero extra hypotheses and zero additive constant.
+   `IteratedNibble.lean`) whose closed-form saving curve `prioSaving σ` cancels the induced-cherry
+   $(1 - \sigma)^{3/2}$ loss against the Ahlswede–Katona complement branch $2\sigma - 1 + (1 - \sigma)^{3/2}$
+   for $\sigma \le 1 / 2$:
+   - `prioSaving_ge_half_sub_431_1512_sq_on_half`: for all $\sigma \in [0, 1 / 2]$,
+     $$\mathrm{prioSaving}(\sigma) \ge \frac{\sigma}{2} - \frac{431}{1512}\sigma^2 - \frac{1}{24}\sigma^3,$$
+   - `prioSaving_ge_half_sub_quadratic`: for all $\sigma \in [0, 1]$,
+     $$\mathrm{prioSaving}(\sigma) \ge \frac{\sigma}{2} - \frac{1}{3}\sigma^2,$$
+   - `hjkSaving_lt_prioSaving`: strict inequality $s_{\mathrm{HJK}}(\sigma) < \mathrm{prioSaving}(\sigma)$
+     across the entire open interval $0 < \sigma < 1$, and
+   - **$\sigma$-uniform coloring bounds under both local-sparsity conventions**
+     (`colorable_of_isLocallySparse`, `chromaticNumber_le_of_isLocallySparse`,
+     `chromaticNumber_le_quadratic_of_isLocallySparse`, `colorable_of_isLocallySparseSq`,
+     `chromaticNumber_le_of_isLocallySparseSq`): for every $\iota > 0$, there exists $\Delta_0(\iota) \ge 16$
+     (independent of $\sigma$) such that every finite simple graph $G$ with $\Delta(G) \ge \Delta_0(\iota)$
+     satisfying either `IsLocallySparse G σ` or `IsLocallySparseSq G σ` ($\sigma \in [0, 1]$) satisfies
+     $$\chi(G) \le \left\lceil \bigl(1 - \mathrm{prioSaving}(\sigma) + \iota\bigr)\Delta(G) \right\rceil \le \left\lceil \left(1 - \frac{\sigma}{2} + \frac{1}{3}\sigma^2 + \iota\right)\Delta(G) \right\rceil,$$
+     and under `IsLocallySparse G σ` with $\sigma \in [0, 1 / 2]$,
+     $$\chi(G) \le \left\lceil \left(1 - \frac{\sigma}{2} + \frac{431}{1512}\sigma^2 + \frac{1}{24}\sigma^3 + \iota\right)\Delta(G) \right\rceil.$$
 
 ## Module Structure
 
 ### Reusable Core Foundations (`TruthMines/Core/`)
 
 - `TruthMines/Core/ProbabilisticCombinatorics/LovaszLocalLemma.lean`:
-  dependency-graph framework and the general asymmetric Lovász Local Lemma on finite probability
-  spaces (`lovasz_local_lemma_asymmetric`, `exists_good_point_of_lll`), proved by strong subset
-  induction on conditioned intersection events.
+  coordinate-dependency framework (`DependsOnCoords`, `unifProb_and_eq_mul_of_disjoint`) and the
+  general asymmetric and symmetric Lovász Local Lemma on finite product probability spaces
+  (`unifProb_forall_not_pos_of_general_lll`, `unifProb_forall_not_pos_of_symmetric_lll`,
+  `exists_avoiding_of_symmetric_lll`).
 - `TruthMines/Core/ProbabilisticCombinatorics/Talagrand.lean`:
-  Talagrand's convex-distance inequality on finite product probability spaces
-  `∀ i, α i` via two-point interpolation (`talagrand_convex_distance_moment`,
-  `talagrand_median_concentration`, `talagrand_weighted_cert_lower_tail`,
-  `talagrand_cert_concentration`), handling asymmetric coordinate weights directly.
+  Talagrand's convex-distance moment bound (`talagrand_convex_distance_mgf`) on finite product
+  spaces `Π i : ι, Ω i` via two-point induction, together with asymmetric weighted
+  upward-certificate tail concentration (`HasUpwardCertificates`, `unifProb_upward_product_le`,
+  `unifProb_abs_sub_expect_ge_le_of_upwardCertificates`).
 - `TruthMines/Core/ExtremalGraphTheory/AhlswedeKatona.lean`:
-  exact cherry-counting identity $\sum_v \binom{d_v}{2} - \binom{d - d_v}{2} = \frac{1}{2}(d - 1)(2m - \binom{d}{2})$
-  and the Ahlswede–Katona (1978) piecewise convex envelope (`ahlswede_katona_cherry_lower_bound`,
-  `ahlswede_katona_nonadj_pairs_lower_bound`), bounding Induced non-edges across neighborhoods of
-  prescribed edge density.
+  the Ahlswede–Katona (1978) piecewise convex degree-square upper bound
+  `sum_degree_sq_le_ahlswedeKatona` ($\sum_{v \in V} d_G(v)^2 \le \max(E^{3/2}, 2 n E - n^3 + (n^2 - E)^{3/2})$
+  for $n = |V|$ and $E = 2|E(G)|$, proved by 1-edge degree-majorization switching and exact duality
+  induction) and the Refined Loomis–Whitney symmetric kernel inequality
+  `refined_loomis_whitney_kernel`.
 
 ### Project Modules (`TruthMines/ReedLocalSparsity/`)
 
 - `Defs.lean`:
-  local-sparsity predicate `IsLocallySparse G σ`, the HJK benchmark curve `hjkSaving`,
-  Delcourt–Postle critical sparsity `criticalSparsity α ε`, the Ahlswede–Katona density envelope
-  `akDensityEnv`, the 3-branch priority saving function `prioSaving` (`cherryCancelBranch`,
-  `reedBarrierBranch`, `hjkPlusBranch`), strict dominance `hjkSaving_lt_prioSaving` on $(0, 1)$,
-  monotonicity `prioSaving_mono`, global $1$-Lipschitz continuity `prioSaving_lipschitz` on
-  $[0, 1]$, and rational certificate bounds on $[1 / 3, 1]$.
+  both local-sparsity predicates `IsLocallySparse G σ` ($\le \frac{1}{2}(1 - \sigma)\Delta(\Delta - 1)$)
+  and `IsLocallySparseSq G σ` ($\le \frac{1}{2}(1 - \sigma)\Delta^2$), the HJK benchmark curve
+  `hjkSaving`, the Ahlswede–Katona density envelope `akDensityEnv`, the 3-branch priority saving
+  function `prioSaving` (`cherryCancelBranch`, `reedBarrierBranch`, `hjkPlusBranch`), strict
+  dominance `hjkSaving_lt_prioSaving` on $(0, 1)$, quadratic lower bounds
+  `prioSaving_ge_half_sub_quadratic` and `prioSaving_ge_half_sub_431_1512_sq_on_half`,
+  monotonicity `prioSaving_mono`, and global $1$-Lipschitz continuity `prioSaving_lipschitz` on
+  $[0, 1]$.
 - `PrioritySampler.lean`:
-  discrete uniform priority-permutation list-coloring sampler over finite grids `Fin q`, third- and
-  fourth-order inclusion–exclusion collision savings with Ahlswede–Katona non-edge cancellation,
-  Talagrand concentration of list-size and residual-degree drops, and the single-step semi-random
-  nibble theorem `exists_priority_nibble_step` proved via the asymmetric Lovász Local Lemma.
+  discrete uniform priority-permutation list-coloring sampler over finite grids, regular
+  no-outside-common-neighbor embedding (`exists_noOutsideCommonNeighbor_regular`), exact single-,
+  pair-, and triple-survival probabilities (`single_vertex_inIndepSet_prob_eq`,
+  `pair_inIndepSet_prob_ge`, `triple_inIndepSet_prob_le`), simplex triple-to-pair cancellation
+  (`delta8_triple_to_pair_le`) with Ahlswede–Katona non-edge savings, and the uniform
+  neighborhood-emptiness ratio theorem (`priority_indep_nhbd_ratio_le_uniform`).
 - `IteratedNibble.lean`:
-  regular supergraph embedding `exists_regular_locallySparse_embed` preserving local sparsity
-  exactly (`IsLocallySparseAt`), multi-step degree/list-size/sparsity tracking across $O(\iota^{-1})$
-  priority nibble rounds, greedy list-coloring completion, and the $\sigma$-uniform main coloring
-  theorems `colorable_of_isLocallySparse` and `chromaticNumber_le_of_isLocallySparse`.
-- `CriticalSparsity.lean`:
-  complement matchings `ComplMatchingOn G A`, Delcourt–Postle's $K_n - M$ list-coloring lemma
-  `delcourt_postle_list_coloring` via Hall's marriage theorem, Kelly–Postle critical-graph
-  non-edge quadratic bound `critical_induce_orderedNonEdges_ge`, Delcourt–Postle critical-graph
-  local sparsity `delcourt_postle_critical_sparsity`, Aharoni–Berger–Ziv augmenting chains
-  `aharoni_berger_ziv_isr_step`, lopsided independent systems of representatives
-  `exists_isr_of_lopsided_part_degree`, Hajnal's lemma `hajnal_maxClique_inter_union_card`,
-  Kostochka's maximum-clique equivalence relation `kostochka_maxClique_inter_trans`, King's
-  maximum-clique transversal theorem `exists_indepSet_hitting_maxCliques`, and King's peeling step
-  `exists_peeling_indepSet_of_large_cliqueNum`.
-- `ReedBound.lean`:
-  extension of the $\zeta = 5001 / 40000$ strict priority-saving margin down to $\alpha \in [19 / 100, 1]$
-  (`reed_prioSaving_strict_margin_on_nineteen_hundredths_to_one`), post-peeling coloring
-  `colorable_reed_post_peeling`, iterated King peeling decomposition, and the four unconditional
-  Reed-conjecture theorems (`reed_bound_five_thousand_one_over_forty_thousand`,
-  `reed_bound_five_thousand_one_over_forty_thousand_of_clique_ratio`,
-  `reed_bound_five_thousand_one_over_forty_thousand_universal`, and
-  `reed_conjecture_epsilon_all_graphs`).
+  scale-explicit local sparsity (`IsLocallySparseAt`), degree-regular supergraph embedding
+  (`regSuperGraph_properties`), quasirandomness preservation (`isLocallySparseAt_induce_of_quasirandom`),
+  single-step semi-random nibble via Talagrand concentration and the Lovász Local Lemma
+  (`exists_nibble_step_of_isLocallySparseAt`), multi-round nibble iteration, and the $\sigma$-uniform
+  main coloring theorems (`colorable_of_isLocallySparse`, `chromaticNumber_le_of_isLocallySparse`,
+  `chromaticNumber_le_quadratic_of_isLocallySparse`, `colorable_of_isLocallySparseSq`,
+  `chromaticNumber_le_of_isLocallySparseSq`).
 - `Questions.lean`:
-  registers both the settled milestones and the open frontier conjectures (`ReedConjecture`,
-  `ReedConjectureAsymptotic`, `ReedConjectureOneQuarterGap`,
-  `ReedConjectureTwoThirdsCliqueThreshold`) with `@[open_question]`.
+  registers the settled advances (`LocalSparsityQuadraticSecondOrder`,
+  `LocalSparsityStrictBeyondHJK`) and open frontier questions
+  (`LocalSparsityOneEighthQuadraticCoefficient`, `TriangleFreeMolloyAsymptoticBound`) with
+  `@[open_question]`.
 
 ## References
 
 - R. Ahlswede and G. O. H. Katona, *Graphs with maximal number of adjacent pairs of edges*,
   Acta Math. Acad. Sci. Hungar. **32** (1978), 97–120.
-- R. Aharoni, E. Berger, and R. Ziv, *Independent systems of representatives in weighted graphs*,
-  Combinatorica **27** (2007), 253–267.
+- N. Alon, M. Krivelevich, and B. Sudakov, *Coloring graphs with sparse neighborhoods*,
+  J. Combin. Theory Ser. B **77** (1999), 73–82.
 - M. Bonamy, T. Perrett, and L. Postle, *Colouring graphs with sparse neighbourhoods: Bounds and
   applications*, J. Combin. Theory Ser. B **155** (2022), 278–317 (`arXiv:1810.06704`).
-- M. Delcourt and L. Postle, *On the list coloring version of Reed's conjecture*, Lecture Notes in
-  Comput. Sci. **10393** (EuroComb 2017).
-- A. Hajnal, *A theorem on $k$-saturated graphs*, Canad. J. Math. **17** (1965), 720–724.
+- E. Davies, R. J. Kang, F. Pirot, and J.-S. Sereni, *Graph structure via local occupancy*,
+  `arXiv:2003.14361` (2020).
 - E. Hurley, R. de Joannis de Verclos, and R. J. Kang, *An improved procedure for colouring graphs
   of bounded local density*, Adv. Comb. (2022), Paper No. 7 (`arXiv:2007.07874`).
-- T. Kelly and L. Postle, *A local epsilon version of Reed's conjecture*, J. Combin. Theory Ser. B
-  **141** (2020), 181–222 (`arXiv:1911.02672`).
-- A. D. King, *Claw-free graphs and two conjectures on $\omega$, $\Delta$, and $\chi$*, PhD Thesis,
-  McGill University (2009).
-- A. D. King and B. A. Reed, *A short proof that $\chi$ can be bounded $\epsilon$ away from
-  $\Delta + 1$ toward $\omega$*, J. Graph Theory **81** (2016), 30–34 (`arXiv:1211.1410`).
-- A. V. Kostochka, *Degree, density, and chromatic number of graphs*, Metody Diskret. Analiz.
-  **35** (1980), 45–70.
-- B. Reed, *$\omega$, $\Delta$, and $\chi$*, J. Graph Theory **27** (1998), 177–212.
+- M. Molloy, *The list chromatic number of graphs with small clique number*, J. Combin. Theory
+  Ser. B **134** (2019), 264–284.
 - M. Talagrand, *Concentration of measure and isoperimetric inequalities in product spaces*,
   Publ. Math. Inst. Hautes Études Sci. **81** (1995), 73–205.
+- A. Uyar, *A universal Reed colouring coefficient of $41/250$*, December 2026.
