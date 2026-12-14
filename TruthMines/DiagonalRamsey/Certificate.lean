@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.DiagonalRamsey.RectWitnesses
+public import TruthMines.DiagonalRamsey.Witnesses
+public import TruthMines.DiagonalRamsey.Grids
 
 /-!
 # An upper bound for diagonal Ramsey numbers
@@ -15,19 +16,36 @@ namespace TruthMines.DiagonalRamsey
 
 open Cert Twin Real
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 8192 in
+set_option maxHeartbeats 13000000
+set_option maxRecDepth 8192
+
+private theorem balanced_valid : balanced.Valid := by
+  let P : Profile := ⟨0.28, 0.820173149, 0.463936364, 0.493534787, 0.010245403, 0.463936364, 0, 1⟩
+  have hp : P.check balancedGrid := by decide +kernel
+  refine ⟨by decide, by decide, by decide +kernel, by decide +kernel,
+    P, 0.28, 1, Profile.check_sound hp, Profile.check_sound hp, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [P, balanced, Offer.plan, val, scale]
+
+private theorem unequal_valid : unequal.Valid := by
+  let P : Profile := ⟨0.272047, 0.896035, 0.582216, 0.487749, 0.009215, 0.403636, 0.00052, 1⟩
+  have hp : P.check redGrid := by decide +kernel
+  have hq : (P.turn 0.21955234 1.36926654).check blueGrid := by decide +kernel
+  refine ⟨by decide, by decide, by decide +kernel, by decide +kernel,
+    P, 0.21955234, 1.36926654, Profile.check_sound hp, Profile.check_sound hq, ?_, ?_, ?_, ?_, ?_⟩ <;>
+    norm_num [P, unequal, Offer.plan, val, scale]
+
 private theorem parameters : Verified menu := by
   intro c hc
-  obtain rfl := List.mem_singleton.mp hc
-  let P : Profile := ⟨0.28, 0.820173149, 0.463936364, 0.493534787, 0.010245403⟩
-  have hp : P.check := by decide +kernel
-  exact ⟨P, Profile.check_sound hp, by norm_num [P, val, scale], by norm_num [P, val, scale]⟩
+  simp only [menu, List.mem_cons, List.not_mem_nil, or_false] at hc
+  rcases hc with rfl | rfl
+  · exact balanced_valid
+  · exact unequal_valid
 
 /-- For every sufficiently large `k`, every graph on at least the floor of
 this exponential has a clique or an independent set of order `k`. -/
-theorem diagonal_ramsey : EventualUpper (25 / 8) := by
-  apply Twin.finish (covered parameters).close (RectCheck.diagonal_ceiling parameters) (val_nn _) (by norm_num)
+theorem diagonal_ramsey : EventualUpper (623 / 200) := by
+  apply Twin.finish (covered parameters).close diagonal_supported (val_nn _) (by norm_num)
+  rw [← val_add]
   exact diagonal_log (by decide +kernel) (by decide) (by decide)
 
 end TruthMines.DiagonalRamsey

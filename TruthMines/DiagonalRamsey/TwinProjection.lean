@@ -95,10 +95,10 @@ private theorem terminal {Y Z : Finset ι} {a b : ℝ}
 
 /-- The two columns may have different sizes and may differ from the row
 set. The additive loss depends only on the numerical parameters. -/
-theorem joint_log {a b θ L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
+theorem joint_log {ω : Plan} {a b L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
     (hp : 0.16 ≤ p) (hp' : p ≤ 1) (hq : 0.16 ≤ q) (hq' : q ≤ 1)
     (hr : p < r) (ht : q < t)
-    (prices : Prices θ L₀ p q (τ + η) (σ + ξ) (τ * a) (σ * b)) (hε : 0 < ε) :
+    (prices : Prices ω L₀ p q (τ + η) (σ + ξ) (τ * a) (σ * b)) (hε : 0 < ε) :
     ∃ L : ℝ, ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {G : SimpleGraph ι}
       {D : Finset ι → Finset ι → Finset ι → ℕ → ℕ → Prop} {c d M : ℝ} {X Y Z : Finset ι} {k m : ℕ},
       Stable G D → Terminal D a c b d → D X Y Z k m → 0 < M → 0 < (Y.card : ℝ) → 0 < (Z.card : ℝ) →
@@ -110,10 +110,9 @@ theorem joint_log {a b θ L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < �
   have hb₀ : 0 < β := by unfold β; positivity
   have ha₁ : α ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
   have hb₁ : β ≤ 1 := (div_le_one (by positivity)).mpr (by linarith)
-  have hθ : 0 ≤ θ := by linarith [prices.valid.bounds.1]
-  have hθ' := prices.valid.bounds.2
+  obtain ⟨hθ,hθ',hφ,hφ',_,_⟩ := prices.valid.bounds
   obtain ⟨H, e₁, e₂⟩ := ((eventually_ready (add_pos hτ hη) ha₀ ha₁ hp hp' hθ hθ').and
-    (eventually_ready (add_pos hσ hξ) hb₀ hb₁ hq hq' hθ hθ')).exists
+    (eventually_ready (add_pos hσ hξ) hb₀ hb₁ hq hq' hφ hφ')).exists
   have he : 2 * α * (τ + η) = η := by unfold α; field_simp
   have hf : 2 * β * (σ + ξ) = ξ := by unfold β; field_simp
   let δ := min ((r - p) / 2) 1
@@ -138,11 +137,11 @@ theorem joint_log {a b θ L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < �
   linarith only [h']
 
 /-- Application of the simultaneous descent, with independent column slopes. -/
-theorem joint_band {θ L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
+theorem joint_band {ω : Plan} {L₀ : ℝ} (hτ : 0 < τ) (hσ : 0 < σ) (hη : 0 < η) (hξ : 0 < ξ)
     (hp : 0.16 ≤ p) (hp' : p ≤ 1) (hq : 0.16 ≤ q) (hq' : q ≤ 1)
     (hr : p < r) (ht : q < t)
     (ha : Supported Γ (u / τ) c) (hb : Supported Γ (z / σ) d)
-    (prices : Prices θ L₀ p q (τ + η) (σ + ξ) u z)
+    (prices : Prices ω L₀ p q (τ + η) (σ + ξ) u z)
     (hu : u + σ * d ≤ (1 + τ + σ) * U) (hz : z + τ * c ≤ (1 + τ + σ) * V) :
     Band Γ r t U V := by
   intro ε hε L

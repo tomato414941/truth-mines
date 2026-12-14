@@ -3,11 +3,11 @@
 [The last theorem in Certificate.lean](Certificate.lean) proves that, for every
 sufficiently large integer $k$,
 
-$$R(k,k)\le \left\lfloor (25/8)^k\right\rfloor.$$
+$$R(k,k)\le \left\lfloor (623/200)^k\right\rfloor.$$
 
 [Question.lean](Question.lean) states the threshold directly for simple
 graphs on $n$ vertices. It uses $b^k<n+1$, equivalent to $\lfloor b^k\rfloor\le n$.
-The two colours are adjacency in the graph and in its complement.
+The base $623/200$ equals $3.115$. The two colours are adjacency in the graph and in its complement.
 This improves the upper bound in [Erdős problem 77](https://www.erdosproblems.com/77).
 The existence and value of the limit of $R(k,k)^{1/k}$ remain open.
 
@@ -27,7 +27,7 @@ a joint functional, each pivot gives two clique moves and several
 inequalities for the common-neighbour correlations. A positive semidefinite
 argument combines these inequalities. Optimizing the two density thresholds
 keeps the row factors nearly constant on a set carrying almost all of the row mass. This
-allows the Gram argument to use a symmetric polynomial of degree 18.
+allows the Gram argument to use one polynomial of degree 18 for both possible edge colours.
 We use the two-colour argument both on the diagonal and at unequal orders. See
 [Two simultaneous neighbourhoods](#two-simultaneous-neighbourhoods).
 
@@ -38,12 +38,6 @@ choices have changed the second set. A bound for the same pair of sets with
 a smaller row weight controls concentration at the new weight. This gives
 a lower bound on the blue mass of an available pivot. We can repeat the
 argument, using different internal density estimates at successive weights.
-
-Finally a column can consist of **pairs** of vertices, one in the
-current subset and one in the original host. Red adjacency to a pair
-requires both edges to be red. Applying the same argument to this
-rectangle improves the terminal estimates inside any putative large
-counterexample. See [the final step](#keeping-the-original-graph-as-an-extra-set-of-columns).
 
 ### Why keep the other colour?
 
@@ -58,19 +52,20 @@ The free choice of weights in the *other* neighbourhood helps here.
 Tilt the blue columns partway towards the blue neighbours of the same
 pivot, even on a red step. Think of $x,y$ as the scaled red and blue
 covariances of two rows. In the limit the two tests respond like
-$e^{x+\theta y}$ and $e^{y+\theta x}$. A large positive covariance now
+$e^{x+\theta y}$ and $\lambda e^{y+\phi x}$, where $\phi,\theta$ are the partial
+tilts and $\lambda$ weights the blue move. A large positive covariance now
 helps in both tests. We need a lower bound for the average of their
 minimum. A polynomial below both responses gives this bound, because
 the two covariance matrices are positive semidefinite. The proof below
 works at finite powers and controls the errors with three additional
 tests in which no clique is extended.
 
-For a sense of the numbers, at balanced degrees the last step uses
-$\tau\approx3.385$, $\sigma\approx3.422$ and $\theta=0.28$. The two
-move bounds are about $0.4124$ and $0.4072$, against a lower bound near
-$0.82017$ for their sum. The two terminal estimates then give a rate of
-about $1.13887$ before allowing for the range of degrees. The interval
-checks in the proof include those margins.
+For example, the last diagonal interval covering red threshold $p=0.5$
+uses $\tau\approx3.292$, $\sigma\approx3.130$, $\lambda=1$ and
+$\theta=\phi=0.28$. At this threshold the two move bounds are about
+$0.41528$ and $0.40447$, against a lower bound near $0.82017$ for their
+sum. The proof checks the full interval and accounts for the errors in
+using finite powers.
 
 ## Simultaneous estimates
 
@@ -81,10 +76,10 @@ $$\log |S|\le A k+B\ell+C,\qquad (A,B)\in\Gamma,$$
 for nonempty induced sets avoiding a red $K_k$ and a blue $K_\ell$.
 We impose all of them, in both colour orientations, with the same $C$.
 The proof first works on any host satisfying those bounds. In particular,
-include the diagonal pair $(U,U)$, $U=0.571306$, so the one-colour induction
+include the diagonal pair $(U,U)$, $U=0.568108$, so the one-colour induction
 can use that pair too. We prove that each bound improves on such hosts.
 For 50 of the proposed pairs we use one common neighbourhood. For the
-other 56, including $(U,U)$, we use two.
+other 63, including $(U,U)$, we use two.
 
 A density estimate $(p,u,v)$ gives $\log |S|\le uk+v\ell+C-L$ for sets
 whose number of **ordered blue edges** is at most $(1-p)|S|^2$.
@@ -297,7 +292,7 @@ inequality, then differentiating at $f=1$, gives the marginal identity
 $\mathbb E_\mu D_i(f)=\mathbb E_\nu f$. The deletion test with
 $f=1_T$ then implies $\nu(T)\le (|T|/|Y|)^{\eta/J}$.
 
-Put $M=\sum_y\nu_y^h$, $\lambda_y=\nu_y^h/M$, $m_i=\mathbb E_\lambda A_i>d$,
+Put $M=\sum_y\nu_y^h$, $\xi_y=\nu_y^h/M$, $m_i=\mathbb E_\xi A_i>d$,
 $t_i=\mathbb E_\nu A_i$, $r_i=m_i/(m_i-d)$.
 For pivot $v$ and tilt $f=1+w(A_v/m_v-1)$,
 
@@ -305,7 +300,7 @@ $$
 \begin{aligned}
  D_i(f)&=1+w T_{vi}/H, &
  T_{vi}&=R_{vi} r_i,\\
- R_{vi}&=\frac{H\,\mathrm{Cov}_\lambda(A_v,A_i)}{m_v m_i}, &
+ R_{vi}&=\frac{H\,\mathrm{Cov}_\xi(A_v,A_i)}{m_v m_i}, &
  \Delta_v&=\frac{H(t_v-m_v)}{m_v}.
 \end{aligned}
 $$
@@ -315,7 +310,7 @@ are Gram matrices. It is important to control the difference between
 the two column measures at scale $1/H$.
 
 Use the additional test $f_*=M\nu^{1-h}$. Then
-$\mathbb E_\lambda f_*=1$, $\mathbb E_\nu f_*\ge1$ by Cauchy–Schwarz,
+$\mathbb E_\xi f_*=1$, $\mathbb E_\nu f_*\ge1$ by Cauchy–Schwarz,
 and $D_i(f_*)=1+r_i\Delta_i/H$. The deletion bound implies
 $\mathbb E_\nu x^\alpha\le3$ and $\mathbb E_\nu x^{-\alpha}\le2$ for
 $x=|Y|\nu$ and $\alpha=\eta/(2J)$. These moments give the uniform estimate
@@ -358,13 +353,26 @@ $$ |r_i-r|\le 10^{-9}r,\qquad |s_i-s|\le 10^{-9}s,\qquad s=1+e/\gamma. $$
 
 ### Combining the two clique moves
 
-Fix $v\in F$. Use tilt $w=1$ in the colour of the clique move and
-$w=\theta=0.28$ in the other colour. The full tilt is supported on
-neighbours of the appropriate colour.
+Use a full tilt $w=1$ in the colour of the clique move and a partial
+tilt in the other colour. Let $\phi$ be the red partial tilt on a blue
+move, and $\theta$ the blue partial tilt on a red move. Use a multiplier
+$\lambda$ on the blue move. Each degree interval uses a row of this table.
+
+| $\phi$ | $\theta$ | $\lambda$ | Price limit $L_0$ |
+| --- | --- | --- | --- |
+| 0.28 | 0.28 | 1 | 0.82014314850 |
+| 0.21955234 | 0.272047 | 1.36926654 | 0.896 |
+
+For unequal clique orders the two moves can have very different costs.
+Giving the cheaper move a larger multiplier permits a larger limit on
+the weighted sum. This is useful because a terminal estimate for
+unbalanced orders enters even the proof for equal orders.
+
+The full tilt is supported on neighbours of the appropriate colour.
 [TiltCosts.lean](TiltCosts.lean) bounds the logarithmic costs by
 
 $$
- L(p,J)=-J\log p+10^{-6},\qquad D_*(p,J)=J D(p,\theta)+2\cdot10^{-6}.
+ L(p,J)=-J\log p+10^{-6},\qquad D_*(p,J,w)=J D(p,w)+2\cdot10^{-6}.
 $$
 
 For $w=-0.19$ nonnegativity follows from $p\ge0.16$ and the cost is
@@ -372,84 +380,91 @@ at most $J\log(1.19)+10^{-6}$. The blue tests use $q,K$.
 The endpoint checks in [FinalPrices.lean](FinalPrices.lean) ensure
 
 $$
- e^{-u+L(p,J)+D_*(q,K)}+e^{-z+L(q,K)+D_*(p,J)}\le0.82014314850.
+ e^{-u+L(p,J)+D_*(q,K,\theta)}+\lambda e^{-z+L(q,K)+D_*(p,J,\phi)}\le L_0 .
 $$
 
-Put $(t,u')=(T_{vi},U_{vi})$ on a red edge and reverse the arguments
-otherwise, including on the diagonal. Set $B_H(a,b)=E_H(a) E_H(b)$.
-The total of $\mu_i B_H(t,\theta u')$ for $i\in F$ is at most
-$0.82014314850+10^{-5}$. Here $10^{-5}$ accounts for $i=v$ using the
-terminal bound. Three unrestricted tests each give an upper bound
-of $10^5$ on the weighted sum of $B_H$ with arguments
-$(T,-0.19U)$, $(-0.19T,U)$ and $(-0.19T,-0.19U)$ respectively, without
-swapping according to colour.
+Fix $v\in F$. On a red edge put $(t,u')=(T_{vi},U_{vi})$ and
+$(\alpha,r_0)=(\theta,1)$. Otherwise, including on the diagonal, use
+$(t,u')=(U_{vi},T_{vi})$ and $(\alpha,r_0)=(\phi,\lambda)$.
+Set $B_H(a,b)=E_H(a) E_H(b)$. The total of $\mu_i r_0 B_H(t,\alpha u')$
+for $i\in F$ is at most $L_0+10^{-5}$. Indeed the single row $i=v$ costs
+at most $10^{-5}$ times the weighted blue price, by the terminal bound.
+Three unrestricted tests each give an upper bound of $10^5$ on the sum
+with weights $\mu_i$ of $B_H$ with arguments $(T,-0.19U)$, $(-0.19T,U)$
+and $(-0.19T,-0.19U)$ respectively, without swapping according to colour.
 
 ### A positive semidefinite bound
 
-Let $x,y$ denote $R_{vi} r,P_{vi}s$ in the same order as $t,u'$.
+Let $x,y$ denote $R_{vi}r,P_{vi}s$ in the same order as $t,u'$.
 Thus $|t-x|\le10^{-9}|x|$ and $|u'-y|\le10^{-9}|y|$.
-Write
+For red edges the following table specifies the coefficients of
+$C_0+A_0x+A_1y+K_0(x+y)xy$ where $K_0(s)=B_0(1+ws)^{16}+D_0$.
 
-$$
- C_0=0.820173149,\quad A_0=0.463936364,\quad
- K_0(s)=0.493534787(1+0.010245403s)^{16}.
-$$
+| $\lambda$ | $C_0$ | $A_0$ | $A_1$ | $B_0$ | $w$ | $D_0$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0.820173149 | 0.463936364 | 0.463936364 | 0.493534787 | 0.010245403 | 0 |
+| 1.36926654 | 0.896035 | 0.582216 | 0.403636 | 0.487749 | 0.009215 | 0.00052 |
 
-The pointwise inequality in [Response.lean](Response.lean) is
+On blue edges and on the diagonal swap $A_0,A_1$. This exactly cancels
+the swap in $x,y$, giving **one polynomial in the two Gram entries**
+on all pairs. The pointwise inequality in [Response.lean](Response.lean) is
 
 $$
 \begin{aligned}
- C_0+A_0(x+y)+K_0(x+y)xy
- &\le B_H(t,\theta u')+10^{-11}\big(B_H(t,-0.19u')+B_H(-0.19t,u')\big)\\
+ C_0+A_0x+A_1y+K_0(x+y)xy
+ &\le r_0 B_H(t,\alpha u')+10^{-11}\big(B_H(t,-0.19u')+B_H(-0.19t,u')\big)\\
  &\qquad +10^{-11} B_H(-0.19t,-0.19u').
 \end{aligned}
 $$
 
-There is a useful way to guess the coefficients. Ignore the small error terms
-and look for a common linear lower bound on both axes for $\exp(x+\theta y)$.
-The two tangencies give the same intercept when the slope is $\exp(l)$
-with $l=1+\log(\theta)/(1-\theta)$. The intercept is $\exp(l)(1-l)$.
-The term involving $xy$ must vanish on the axes, and its coefficient
-can depend on $x+y$ to fit the transverse derivatives near both contacts.
+There is a useful way to guess the coefficients. In the first row, ignore
+the small error terms and look for a common linear lower bound on both
+axes for $\exp(x+\theta y)$. The two tangencies give the same intercept
+when the slope is $\exp(l)$ with $l=1+\log(\theta)/(1-\theta)$. The
+intercept is $\exp(l)(1-l)$. The second row allows different slopes on the
+two axes. The term involving $xy$ must vanish on the axes, and its coefficient
+can depend on $x+y$ to fit the transverse derivatives near the contacts.
 A positive multiple of an even power of $1+w(x+y)$ with $w>0$ has
 nonnegative coefficients and stays nonnegative on the whole real axis.
 
 For the proof on $[-1024,1024]^2$ we bound the right side from below by
 
 $$
- \rho\left(e^{x+\theta y}+10^{-11}e^{-0.19(x+y)}\right),\qquad
+ \rho\left(r_0 e^{x+\alpha y}+10^{-11}e^{-0.19(x+y)}\right),\qquad
  \rho=0.99999 .
 $$
 
 [Enclosure.lean](Enclosure.lean) subdivides just the sum coordinate
 $s=x+y$. On each interval $[a,b]$ enclose $k_0=K_0(s)$ between the
 maximum of the endpoint values and a lower bound, $K_0(a)$ if
-$1+0.010245403a\ge0$ and zero otherwise. For a chosen tangent point
-$t_0$, take rational lower bounds $0\le c_0\le\rho e^{t_0}$ and
+$1+wa\ge0$ and $D_0$ otherwise. For a chosen tangent point
+$t_0$, take rational lower bounds $0\le c_0\le\rho r_0 e^{t_0}$ and
 $y_0\le\rho\,10^{-11}e^{-0.19b}$. With $d_0=x-y$, the tangent bound
-$c_0(1-t_0+x+\theta y)$ leaves a quadratic to check,
+$c_0(1-t_0+x+\alpha y)$ leaves a quadratic to check,
 
 $$
- W+\frac{c_0(1-\theta)}2 d_0+\frac{k_0}4 d_0^2\ge0,\quad
- W=c_0\left(1-t_0+\frac{1+\theta}2s\right)+y_0-C_0-A_0s-\frac{k_0}4s^2.
+\begin{aligned}
+ W+\frac{V}2d_0+\frac{k_0}4 d_0^2&\ge0,\quad V=c_0(1-\alpha)-(A_0-A_1),\\
+ W&=c_0\left(1-t_0+\frac{1+\alpha}2s\right)+y_0-C_0-\frac{A_0+A_1}2s-\frac{k_0}4s^2.
+\end{aligned}
 $$
 
 At the four corners in $(s,k_0)$ the certificate checks
-$W\ge0$ and $4k_0W\ge c_0^2(1-\theta)^2$.
+$W\ge0$ and $4k_0W\ge V^2$.
 These imply the inequality for every $d_0$, including when $k_0=0$.
 The quadratic is affine in $k_0$ and concave in $s$ for fixed $k_0$,
 so the entire interval follows. Outside the square, with
 $M=\max(|x|,|y|)$, one of the four responses has two nonnegative
 arguments, one at least $0.18 M$. Its contribution is at least
-$10^{-11}10^{13} M^{18}$, whereas the polynomial is at most $4M^{18}$.
+$10^{-11}10^{13} M^{18}$, whereas the polynomial is at most $5M^{18}$.
 
-Sum the inequality on $F\times F$ with weights $\mu_v\mu_i$. The
-polynomial is symmetric, so the colour of the edge does not affect it.
-After removing the constant, every monomial has nonnegative mean by
-the Schur product theorem. [Kernels.lean](Kernels.lean) gives the Gram
-argument directly. Divide both sides by $\sum_{v\in F}\mu_v>0$. The left
-side is at least $C_0(1-10^{-10})$. The right side is at most
-$0.82014314850+10^{-5}+3\cdot10^{-6}$, a contradiction.
+Sum the inequality on $F\times F$ with weights $\mu_v\mu_i$.
+After removing the constant, every monomial of the common polynomial
+has nonnegative mean by the Schur product theorem.
+[Kernels.lean](Kernels.lean) gives the Gram argument directly. Divide
+both sides by $\sum_{v\in F}\mu_v>0$. The left side is at least
+$C_0(1-10^{-10})$. The right side is at most
+$L_0+10^{-5}+3\cdot10^{-6}$. This contradicts $C_0\ge L_0+2\cdot10^{-5}$.
 
 ### Returning to ordinary degrees
 
@@ -466,7 +481,7 @@ $$u+\sigma c'\le (1+\tau+\sigma)U_1,\qquad
  z+\tau c\le (1+\tau+\sigma)V_1.$$
 
 [Symmetry.lean](Symmetry.lean) uses convexity of $D(p,\theta)$ and
-$-\log p$ to check the sum of move prices just at the two endpoints
+$-\log p$ to check the weighted sum of move prices just at the two endpoints
 of each interval. For endpoints $(p,q),(r,s)$ with $p<r$ and the same
 sum $0.9999999$, use a finite subdivision of mesh at most $10^{-8}$.
 This proves the bound whenever $v=p+10^{-8}$ and $w=s+10^{-8}$.
@@ -486,118 +501,10 @@ All these global lines improve on every host satisfying the proposed
 bounds. They participate in the common decrease of $C$ alongside the
 one-colour estimates. In particular we may use the diagonal pair
 inside their proofs, with no numerical assumption about Ramsey numbers.
-This gives unconditional estimates including $2U=1.142612$ on the
-diagonal. A last use of the two-colour argument gives a smaller rate.
-
-## Keeping the original graph as an extra set of columns
-
-Set $R=1.13942$. Suppose $W$ avoids both colours of order $N$ and
-$\log|W|>RN+C$. Suppose further that every vertex has red degree at
-least $r|W|$ in $W$. We can improve the estimates for subsets of $W$
-by using the host degree condition at the same time as the degrees
-in each subset.
-
-First, the previous induction needs only a state preserved by the moves
-and terminal bounds on the two column sets at every state. If these
-bounds are $\log |Y|\le ak+c_0$, $\log |Z|\le bm+d_0$, where $c_0,d_0$
-are fixed during descent, [joint_log](TwinProjection.lean) gives
-
-$$
- \log M+\tau\log |Y|+\sigma\log|Z|
- \le \tau(ak+c_0)+\sigma(bm+d_0)+O(1).
-$$
-
-Here $|X|\ge\varepsilon M$ and all rows have relative degrees strictly
-above the two thresholds by fixed margins. The additive loss depends
-only on the parameters and margins, including $\varepsilon$.
-
-### A rectangular column
-
-Let $T\subseteq W$ avoid a red $K_k$ and a blue $K_m$, with $k\le N$.
-Take $M=|T|$, $X\subseteq T$, $Y=T\times W$ and $Z=T$. A row is red
-adjacent to a pair if it is red adjacent to both entries. Thus an
-internal red degree fraction $p$ gives at least $pr$ into the rectangle.
-A red choice restricts **both** coordinates, with only one move.
-After any number of column deletions, the surviving pairs are still
-contained in the product of the two common neighbourhoods.
-[Rectangles.lean](Rectangles.lean) realizes this as a simple graph
-on ordinary vertices and ordered pairs.
-
-Use global lines $(a,c)$ and $(f,g)$ on the first and second coordinates,
-and $(b,d)$ in reverse colours on the blue columns. If the remaining
-orders are $i,j$, the red order on the external coordinate is $i+N-k$.
-The terminal bounds are therefore
-
-$$
-\begin{aligned}
- \log |Y|&\le (a+f)i+cm+f(N-k)+gN+2C,\\
- \log |Z|&\le bj+dk+C.
-\end{aligned}
-$$
-
-The move prices use thresholds $pr,q$ and costs $\tau(a+f),\sigma b$.
-At the start the term $\tau\log|W|$ on the left of the joint estimate
-pays at least $\tau(RN+C)$. With $J_0=1+\tau+\sigma$ this yields
-
-$$
- J_0\log|T|\le (\tau a+\sigma d)k+(\tau c+\sigma b)m
-   +\tau(f+g-R)N+(\tau+\sigma)C+O(1).
-$$
-
-For $U_0=0.23$ and $E=0.995$, aim at
-
-$$\log|T|\le U_0k+Em+(V-U_0)N+C.$$
-
-Since $k\le N$, it suffices to check
-
-$$
- J_0U_0\le \tau a+\sigma d,\quad \tau c+\sigma b\le J_0E,\quad
- \tau(a+f+g)+\sigma d\le J_0V+\tau R.
-$$
-
-The first inequality permits replacing $k$ by $N$ in the excess over the
-target coefficient. The fixed loss is absorbed in $C$. As before,
-convexity and the degree split cover the middle range. Now $p+q=0.99999$,
-and $pr$ varies affinely in $p$. One step covers either end outside
-the middle range. [Exterior.lean](Exterior.lean) sets $k=N$ to obtain
-$\log |T|\le Em+VN+C$ for these external red degrees.
-
-| $r$ | $V$ | Internal blue thresholds |
-| ---: | ---: | ---: |
-| 0.49499 | 0.312516 | 0.205 to 0.371 |
-| 0.499995 | 0.309822 | 0.205 to 0.371 |
-| 0.505 | 0.307212 | 0.205 to 0.371 |
-
-### Returning to the diagonal
-
-[Return.lean](Return.lean) uses $X=Y=Z=W$. An estimate with an external
-**blue** degree condition controls the red column, whose red order
-decreases during descent. The estimate with an external red condition
-controls the blue column. Write the two terminal bounds as
-$ai+cN+C$ and $bj+dN+C$. If
-
-$$\tau(a+c)+\sigma(b+d)\le (1+\tau+\sigma)R,$$
-
-the joint estimate contradicts $\log |W|>RN+C$ for large $C$. Both
-colours use rectangular estimates on the red threshold interval
-$[0.499995,0.505]$. On $[0.505,0.52]$ only the blue column needs one.
-On $[0.52,0.61]$ two ordinary estimates suffice. Beyond that point
-a single one-colour density estimate suffices.
-
-Finally, [Regular.lean](Regular.lean) selects the denser colour as red.
-Among nonempty induced subgraphs maximize
-
-$$10^{14}\,\frac{2e_{\rm red}(S)}{|S|^2}+\log |S|.$$
-
-Deleting one vertex shows that each red degree fraction is at least
-the red density minus $10^{-14}$ once $|S|\ge 10^{14}$. Discard vertices
-above the density by more than $10^{-6}$, losing at most a $10^{-8}$
-fraction. The resulting set has red degree fraction at least $0.499996$
-and the two minimum degree fractions sum to at least $0.999994$. This
-is enough for the final sweep, including the $10^{-8}$ margins. The
-whole extraction costs at most $2\cdot 10^{14}$ in the logarithm of
-the order for large graphs. Since $1.13942<\log(25/8)$, this fixed
-loss, $C$ and the rounding are absorbed for sufficiently large $N$.
+In particular the diagonal estimate gives
+$\log |S|\le 2Uk+C$ for an absolute $C$. Since
+$2U=1.136216<\log(623/200)$, for large $k$ even $|S|+1$ is less
+than $(623/200)^k$.
 
 ## Checking the certificate
 
@@ -609,7 +516,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Diag
 ```
 
 [Checker.lean](Checker.lean) proves the rules used by [Witnesses.lean](Witnesses.lean).
-The 50 one-colour lines use 255 local density claims and 637 tests of the tradeoff.
+The 50 one-colour lines use 257 local density claims and 672 tests of the tradeoff.
 Global references have the colour orientation in the low bit.
 Each local block lists its conclusion followed by its dependencies in
 reverse order. The first term uses a global interpolation as its anchor.
@@ -624,16 +531,20 @@ $-\log(1-z)$. The scale is $10^{11}$. [Fixed.lean](Fixed.lean) checks
 each exponential comparison by starting with the tangent at zero on an
 argument divided by $16^{11}$, then raising to the sixteenth power eleven
 times, rounding down. All witness checks use Lean kernel reduction.
-The 56 two-colour lines use 161 intervals. Each segment supplies the right
-endpoint, the partial tilt, price limit, a bound for $-\log(1-\theta)$,
+The 63 two-colour lines use 211 intervals. Each segment supplies the right
+endpoint, one of the two sets of tilt and price parameters (including
+bounds for $-\log(1-\theta)$ and $-\log(1-\phi)$),
 the two column parameters $\tau,\sigma$, the costs $a,b$, the two
 terminal interpolations, the projected slopes, a global reference and
 a mixing fraction, and the two endpoint tests. The last tests contain
 the logarithm and exponential bounds used to check the move prices.
-[RectCheck.lean](RectCheck.lean) and [RectWitnesses.lean](RectWitnesses.lean)
-use the same arithmetic for 18 rectangular intervals and three final
-intervals. The last dense case uses one additional row of the first
-checker. No numerical optimizer or external data file is required.
+
+[Grids.lean](Grids.lean) gives 231 intervals for the equal weights and
+141 and 347 intervals for the two orientations with unequal weights.
+Each pair contains a right endpoint and a tangent parameter, both in units
+of $10^{-5}$. [Certificate.lean](Certificate.lean) checks that the intervals
+cover $[-2048,2048]$ and that all four corner tests succeed on each.
+No numerical optimizer or external data file is required.
 
 ### Independent replay
 

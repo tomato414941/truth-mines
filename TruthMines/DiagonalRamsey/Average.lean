@@ -23,88 +23,93 @@ variable {ι : Type} {X S : Finset ι} {μ : ι → ℝ} {H : ℕ}
 open scoped Classical
 
 /-- An edge uses the full tilt in its own colour. -/
-def orient (G : SimpleGraph ι) (v i : ι) (f : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
-  if G.Adj v i then f x y else f y x
+def orient (G : SimpleGraph ι) (v i : ι) (f g : ℝ → ℝ → ℝ) (x y : ℝ) : ℝ :=
+  if G.Adj v i then f x y else g y x
 
-private lemma main_sum (θ : ℝ) (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
+/-- Only the move on a blue edge is multiplied by the relative weight. -/
+def moveTerm (ω : Plan) (G : SimpleGraph ι) (v i : ι) (H : ℕ) :=
+  orient G v i (fun x y ↦ both H x (ω.blue * y))
+    (fun x y ↦ ω.weight * both H x (ω.red * y))
+
+private lemma main_sum (ω : Plan) (G : SimpleGraph ι) (H : ℕ) {v : ι} (hv : v ∈ S)
     (t u : ι → ℝ) (μ : ι → ℝ) :
-    ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (θ * y)) (t i) (u i) =
-      ∑ i ∈ nb G S v, μ i * both H (t i) (θ * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (θ * t i) +
-      μ v * both H (u v) (θ * t v) := by
-  rw [← sum_nb G hv]
+    ∑ i ∈ S, μ i * moveTerm ω G v i H (t i) (u i) =
+      ∑ i ∈ nb G S v, μ i * both H (t i) (ω.blue * u i) +
+      ω.weight * (∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (ω.red * t i)) +
+      ω.weight * (μ v * both H (u v) (ω.red * t v)) := by
+  rw [← sum_nb G hv, mul_sum]
   congr 1
   · congr 1
-    · exact sum_congr rfl fun i hi ↦ by simp [orient, (mem_nb.mp hi).2]
+    · exact sum_congr rfl fun i hi ↦ by simp [moveTerm, orient, (mem_nb.mp hi).2]
     · exact sum_congr rfl fun i hi ↦ by
         have ha := (mem_nb.mp hi).2
         rw [SimpleGraph.compl_adj] at ha
-        simp [orient, ha.2]
-  · simp [orient]
+        simp [moveTerm, orient, ha.2, mul_left_comm]
+  · simp [moveTerm, orient, mul_left_comm]
 
-private lemma orient_combine (θ : ℝ) (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : ℝ) :
-    orient G v i (combine θ (both H)) x y =
-      orient G v i (fun a b ↦ both H a (θ * b)) x y +
+private lemma orient_combine (ω : Plan) (G : SimpleGraph ι) (v i : ι) (H : ℕ) (x y : ℝ) :
+    orient G v i (combine ω.blue 1 (both H)) (combine ω.red ω.weight (both H)) x y =
+      moveTerm ω G v i H x y +
         1e-11 * (both H x (-0.19 * y) + both H (-0.19 * x) y) +
         1e-11 * both H (-0.19 * x) (-0.19 * y) := by
-  unfold orient
-  split
-  · rfl
-  · unfold combine both; ring
+  unfold moveTerm orient
+  split <;> unfold combine both <;> ring
 
 /-- All tests that occur at one pivot. They have been restricted to the same
 large subset at both ends of each edge. -/
-structure Tests (θ L : ℝ) (G : SimpleGraph ι) (H : ℕ) (S : Finset ι) (μ : ι → ℝ)
+structure Tests (ω : Plan) (L : ℝ) (G : SimpleGraph ι) (H : ℕ) (S : Finset ι) (μ : ι → ℝ)
     (v : ι) (t u : ι → ℝ) : Prop where
-  moves : ∑ i ∈ nb G S v, μ i * both H (t i) (θ * u i) +
-      ∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (θ * t i) ≤ L
-  atom : μ v * both H (u v) (θ * t v) ≤ 0.00001
+  moves : ∑ i ∈ nb G S v, μ i * both H (t i) (ω.blue * u i) +
+      ω.weight * (∑ i ∈ nb Gᶜ S v, μ i * both H (u i) (ω.red * t i)) ≤ L
+  atom : ω.weight * (μ v * both H (u v) (ω.red * t v)) ≤ 0.00001
   first : ∑ i ∈ S, μ i * both H (t i) (-0.19 * u i) ≤ 100000
   second : ∑ i ∈ S, μ i * both H (-0.19 * t i) (u i) ≤ 100000
   last : ∑ i ∈ S, μ i * both H (-0.19 * t i) (-0.19 * u i) ≤ 100000
 
-private theorem Tests.strict {θ L : ℝ} {G : SimpleGraph ι} {t u : ι → ℝ}
+private theorem Tests.strict {ω : Plan} {L : ℝ} {G : SimpleGraph ι} {t u : ι → ℝ}
     (h : 1e36 ≤ (H : ℝ)) {v : ι} (hv : v ∈ S)
     (hn : ∀ i, 0 ≤ μ i) (hs : 0.9999999999 ≤ ∑ i ∈ S, μ i)
-    (ht : Tests θ L G H S μ v t u) {x y : ι → ℝ}
-    {P : Profile} (hp : P.Valid) (hz : (P.z : ℝ) = θ) (hl : L + 0.00002 ≤ P.C)
+    (ht : Tests ω L G H S μ v t u) {x y : ι → ℝ}
+    {P : Profile} {z r : ℚ} (hp : P.Valid) (hq : (P.turn z r).Valid) (h₁ : (P.r : ℝ) = 1)
+    (hb : (P.z : ℝ) = ω.blue) (ha : (z : ℝ) = ω.red) (hr : (r : ℝ) = ω.weight) (hl : L + 0.00002 ≤ P.C)
     (hx : ∀ i ∈ S, |t i - x i| ≤ 1e-9 * |x i|) (hy : ∀ i ∈ S, |u i - y i| ≤ 1e-9 * |y i|) :
     ∑ i ∈ S, μ i * P.poly (x i) (y i) < 0 := by
   have he : (∑ i ∈ S, μ i) * (P.C : ℝ) + (∑ i ∈ S, μ i * P.poly (x i) (y i)) ≤
-      ∑ i ∈ S, μ i * orient G v i (fun x y ↦ both H x (θ * y)) (t i) (u i) +
+      ∑ i ∈ S, μ i * moveTerm ω G v i H (t i) (u i) +
       1e-11 * (∑ i ∈ S, μ i * both H (t i) (-0.19 * u i) +
         ∑ i ∈ S, μ i * both H (-0.19 * t i) (u i)) +
       1e-11 * ∑ i ∈ S, μ i * both H (-0.19 * t i) (-0.19 * u i) := by
     simp only [sum_mul, mul_sum, ← sum_add_distrib]
     refine sum_le_sum fun i hi ↦ ?_
     have hp : (P.C : ℝ) + P.poly (x i) (y i) ≤
-        orient G v i (combine θ (both H)) (t i) (u i) := by
-      rw [← hz]
+        orient G v i (combine ω.blue 1 (both H)) (combine ω.red ω.weight (both H)) (t i) (u i) := by
+      rw [← hb, ← ha, ← hr]
       unfold orient
       split
-      · exact response_bound hp h (hx i hi) (hy i hi)
-      rw [P.poly_swap]
-      exact response_bound hp h (hy i hi) (hx i hi)
+      · rw [← h₁]
+        exact response_bound hp h (hx i hi) (hy i hi)
+      rw [P.poly_swap z r]
+      exact response_bound hq h (hy i hi) (hx i hi)
     rw [orient_combine] at hp
     linarith only [mul_le_mul_of_nonneg_left hp (hn i)]
-  rw [main_sum θ G H hv] at he
+  rw [main_sum ω G H hv] at he
   linarith only [he, mul_le_mul_of_nonneg_right hs hp.clo, hl, hp.chi, ht.moves, ht.atom,
     ht.first, ht.second, ht.last]
 
 /-- At least one row of two scaled Gram matrices must violate the tests. -/
-theorem tests_impossible {θ L : ℝ} (hz : Admissible θ L)
+theorem tests_impossible {ω : Plan} {L : ℝ} (hz : Admissible ω L)
     {G : SimpleGraph ι} {R B : ι → ι → ℝ} {r s : ι → ℝ}
     (h : 1e36 ≤ (H : ℝ)) (hR : Kernel S R) (hB : Kernel S B)
     (hn : ∀ i, 0 ≤ μ i) (hp : ∀ i ∈ S, 0 < μ i) (hs : 0.9999999999 ≤ ∑ i ∈ S, μ i)
     {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hr : ∀ i ∈ S, |r i - a| ≤ 1e-9 * a) (hu : ∀ i ∈ S, |s i - b| ≤ 1e-9 * b)
-    (ht : ∀ v ∈ S, Tests θ L G H S μ v (fun i ↦ R v i * r i) (fun i ↦ B v i * s i)) :
+    (ht : ∀ v ∈ S, Tests ω L G H S μ v (fun i ↦ R v i * r i) (fun i ↦ B v i * s i)) :
     False := by
   have hne : S.Nonempty := by
     obtain ⟨i, hi, _⟩ := exists_ne_zero_of_sum_ne_zero (show (∑ i ∈ S, μ i) ≠ 0 by linarith)
     exact ⟨i, hi⟩
-  obtain ⟨P,hP,hz,hl⟩ := hz
-  have hc := P.poly_mean hP.alo hP.blo hP.wlo (hR.scale ha.le) (hB.scale hb.le) μ
+  obtain ⟨P,z,w,hP,hQ,h₁,hb₀,ha₀,hr₀,hl⟩ := hz
+  have hc := P.poly_mean hP.alo hP.blo hP.wlo hP.alo' hP.dlo (hR.scale ha.le) (hB.scale hb.le) μ
   have he {t c : ℝ} (hc : 0 < c) (hd : |t - c| ≤ 1e-9 * c) (u : ℝ) :
       |u * t - u * c| ≤ 1e-9 * |u * c| := by
     rw [← mul_sub, abs_mul, abs_mul, abs_of_pos hc, mul_left_comm (1e-9 : ℝ)]
@@ -112,7 +117,7 @@ theorem tests_impossible {θ L : ℝ} (hz : Admissible θ L)
   apply not_lt_of_ge hc
   refine sum_neg ?_ hne
   intro v hv
-  exact mul_neg_of_pos_of_neg (hp v hv) ((ht v hv).strict h hv hn hs hP hz hl
+  exact mul_neg_of_pos_of_neg (hp v hv) ((ht v hv).strict h hv hn hs hP hQ h₁ hb₀ ha₀ hr₀ hl
     (fun i hi ↦ he ha (hr i hi) _) (fun i hi ↦ he hb (hu i hi) _))
 
 /-- Small excess over the tangent forces a small first absolute moment. -/

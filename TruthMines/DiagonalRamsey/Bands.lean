@@ -54,7 +54,7 @@ theorem degree_pair (G : SimpleGraph ι) {i : ι} (hi : i ∈ S) :
     ((nb G S i).card : ℝ) + (nb Gᶜ S i).card + 1 = S.card := by
   simpa using sum_nb G hi (fun _ ↦ (1 : ℝ))
 
-theorem split_degrees {ε : ℝ} (hs : X ⊆ S) (hx : ε * S.card ≤ X.card)
+private theorem split_degrees {ε : ℝ} (hs : X ⊆ S) (hx : ε * S.card ≤ X.card)
     (hN : 1 ≤ (1 - r - t) * (S.card : ℝ)) :
     (∃ T ⊆ X, ε / 2 * S.card ≤ T.card ∧ Degrees G T S r) ∨
     (∃ T ⊆ X, ε / 2 * S.card ≤ T.card ∧ Degrees Gᶜ T S t) := by
@@ -106,38 +106,6 @@ private theorem force_degree {C : ℝ} (hU : 0 ≤ U) (hV : 0 ≤ V)
   rw [sub_eq_add_neg, exp_add] at hl
   linarith only [hm, hl, mul_le_mul_of_nonneg_right hN.le (exp_pos (-V)).le, degree_pair G hi]
 
-/-- It suffices to handle the middle degree range. The red order may
-be capped at the original red order, and all searches stay inside W. -/
-theorem middle_bound {W : Finset ι} {K : ℕ} {C : ℝ} (hu : 0 ≤ U) (hv : 0 ≤ V)
-    (hr : exp (-U) < 1 - q) (ht : exp (-V) < 1 - p)
-    (hp : 1 / (1 - p - exp (-V)) ≤ C) (hq : 1 / (1 - q - exp (-U)) ≤ C)
-    (middle : ∀ (T : Finset ι) (i j : ℕ), T ⊆ W → i ≤ K → Avoid G T i → Avoid Gᶜ T j →
-      Degrees G T T p → Degrees Gᶜ T T q → (T.card : ℝ) ≤ exp (U * i + V * j + C))
-    (hs : S ⊆ W) (hK : k ≤ K) (hk : Avoid G S k) (hm : Avoid Gᶜ S m) :
-    (S.card : ℝ) ≤ exp (U * k + V * m + C) := by
-  generalize he : k + m = N
-  induction N using Nat.strong_induction_on generalizing k m S with
-  | h N ih =>
-    by_contra! hn
-    have ha : Degrees G S S p := by
-      refine force_degree hu hv ht hp hn ?_
-      intro i hi
-      cases m with
-      | zero => exact (Nat.not_lt_zero _ hm.pos).elim
-      | succ m =>
-        rw [show U * k + V * ↑(m + 1) + C - V = U * k + V * m + C by push_cast; ring]
-        exact ih (k + m) (by omega) (nb_sub.trans hs) (by omega) (hk.mono nb_sub) (hm.step hi) rfl
-    have hb : Degrees Gᶜ S S q := by
-      rw [add_comm (U * k)] at hn
-      refine force_degree hv hu hr hq hn ?_
-      intro i hi
-      cases k with
-      | zero => exact (Nat.not_lt_zero _ hk.pos).elim
-      | succ k =>
-        rw [compl_compl, show V * m + U * ↑(k + 1) + C - U = U * k + V * m + C by push_cast; ring]
-        exact ih (k + m) (by omega) (nb_sub.trans hs) (by omega) (hk.step hi) (hm.mono nb_sub) rfl
-    exact (middle S k m hs hK hk hm ha hb).not_gt hn
-
 /-- Outside the middle range one neighbourhood step suffices. -/
 theorem Band.improves (h : Band Γ p q U V) (hu : 0 ≤ U) (hv : 0 ≤ V)
     (hr : exp (-U) < 1 - q) (ht : exp (-V) < 1 - p) :
@@ -146,9 +114,48 @@ theorem Band.improves (h : Band Γ p q U V) (hu : 0 ≤ U) (hv : 0 ≤ V)
   filter_upwards [h 1 one_pos L, eventually_ge_atTop (1 / (1 - p - exp (-V)) + L),
     eventually_ge_atTop (1 / (1 - q - exp (-U)) + L)] with C hC hp hq
   intro n G hf S k m hk hm
-  refine middle_bound hu hv hr ht (le_sub_iff_add_le.mpr hp) (le_sub_iff_add_le.mpr hq)
-    ?_ (Subset.rfl : S ⊆ S) (le_refl k) hk hm
-  intro T i j _ _ h₁ h₂
-  exact hC G hf T T i j h₁ h₂ Subset.rfl (by simp)
+  generalize he : k + m = N
+  induction N using Nat.strong_induction_on generalizing k m S with
+  | h N ih =>
+    by_contra! hn
+    have ha : Degrees G S S p := by
+      refine force_degree hu hv ht (le_sub_iff_add_le.mpr hp) hn ?_
+      intro i hi
+      cases m with
+      | zero => exact (Nat.not_lt_zero _ hm.pos).elim
+      | succ m =>
+        rw [show U * k + V * ↑(m + 1) + (C - L) - V = U * k + V * m + (C - L) by push_cast; ring]
+        exact ih (k + m) (by omega) _ _ _ (hk.mono nb_sub) (hm.step hi) rfl
+    have hb : Degrees Gᶜ S S q := by
+      rw [add_comm (U * k)] at hn
+      refine force_degree hv hu hr (le_sub_iff_add_le.mpr hq) hn ?_
+      intro i hi
+      cases k with
+      | zero => exact (Nat.not_lt_zero _ hk.pos).elim
+      | succ k =>
+        rw [compl_compl, show V * m + U * ↑(k + 1) + (C - L) - U = U * k + V * m + (C - L) by push_cast; ring]
+        exact ih (k + m) (by omega) _ _ _ (hk.step hi) (hm.mono nb_sub) rfl
+    exact (hC G hf S S k m hk hm Subset.rfl (by simp) ha hb).not_gt hn
+
+/-- A diagonal line of a closed family yields the desired bound after rounding. -/
+theorem finish (h : ClosedFamily Γ) (hs : Supported Γ U U) (hu : 0 ≤ U)
+    {B : ℝ} (hB : 0 < B) (hr : U + U < log B) : EventualUpper B := by
+  obtain ⟨C, hC, hfit⟩ := ((eventually_ge_atTop (0 : ℝ)).and h.uniform).exists
+  have hgap := sub_pos.mpr hr
+  obtain ⟨K, hK⟩ := exists_nat_gt ((C + log 2) / (log B - (U + U)))
+  refine ⟨K, ?_⟩
+  intro k n hk hn G
+  by_contra! he
+  have h₁ : Avoid G univ k := fun S _ ↦ (he S).1
+  have h₂ : Avoid Gᶜ univ k := fun S _ ↦ (he S).2
+  have ht' : (n : ℝ) ≤ exp (U * k + U * k + C) := by simpa using hs C G (hfit G) _ _ _ h₁ h₂
+  have hu' : 1 ≤ exp (U * k + U * k + C) := Real.one_le_exp_iff.mpr (by positivity)
+  have hk' : (C + log 2) / (log B - (U + U)) < (k : ℝ) := hK.trans_le (by exact_mod_cast hk)
+  have hpow : 2 * exp (U * k + U * k + C) ≤ B ^ k := by
+    rw [← exp_log (by norm_num : (0 : ℝ) < 2), ← exp_add, ← Real.rpow_natCast,
+      Real.rpow_def_of_pos hB, exp_le_exp]
+    linarith only [(div_lt_iff₀ hgap).mp hk']
+  linarith
+
 
 end TruthMines.DiagonalRamsey.Twin

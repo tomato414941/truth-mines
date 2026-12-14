@@ -18,9 +18,9 @@ namespace TruthMines.DiagonalRamsey.Cert
 open Real Twin
 
 
-/-- Each pair gives a partial tilt and a bound on the sum of move prices. -/
-def Verified (menu : List (ℕ × ℕ)) : Prop :=
-  ∀ c ∈ menu, Admissible (val c.1) (val c.2)
+/-- Each offer certifies a weighted sum of move prices. -/
+def Verified (menu : List Offer) : Prop :=
+  ∀ c ∈ menu, c.Valid
 
 /-- The red and blue thresholds have this sum. -/
 def total := 99999990000
@@ -49,9 +49,7 @@ decreasing in the opposite direction. Two anchors pay for the terminal sets.
 The third global reference i allows interpolation after projection. -/
 structure Segment where
   r : ℕ
-  z : ℕ
-  L : ℕ
-  ld : ℕ
+  offer : Offer
   j : ℕ
   k : ℕ
   a : ℕ
@@ -67,32 +65,30 @@ structure Segment where
 
 namespace Segment
 
-def check (xs : List Line) (menu : List (ℕ × ℕ)) (x : Line) (p : ℕ) (s : Segment) : Bool :=
+def check (xs : List Line) (menu : List Offer) (x : Line) (p : ℕ) (s : Segment) : Bool :=
   let y := ref xs s.i
-  decide ((s.z, s.L) ∈ menu ∧ s.z < scale ∧ p < s.r ∧ s.r ≤ total ∧
+  decide (s.offer ∈ menu ∧ p < s.r ∧ s.r ≤ total ∧
     0 < s.j ∧ 0 < s.k ∧ s.j + excess ≤ 563000000000 ∧ s.k + excess ≤ 563000000000 ∧
     s.j * s.a + s.k * s.blue.c ≤ (scale + s.j + s.k) * s.u ∧
     s.k * s.b + s.j * s.red.c ≤ (scale + s.k + s.j) * s.v ∧
     s.i / 2 < xs.length ∧ 0 < s.t ∧ s.t ≤ scale ∧
     s.t * s.u + (scale - s.t) * y.a ≤ scale * x.a ∧
     s.t * s.v + (scale - s.t) * y.b ≤ scale * x.b) &&
-  minus (scale - s.z) scale s.ld &&
   s.red.check xs s.a && s.blue.check xs s.b &&
-  s.lo.check p (total - p) s.j s.k s.a s.b s.z s.L s.ld &&
-  s.hi.check s.r (total - s.r) s.j s.k s.a s.b s.z s.L s.ld
+  s.lo.check p (total - p) s.j s.k s.a s.b s.offer &&
+  s.hi.check s.r (total - s.r) s.j s.k s.a s.b s.offer
 
-theorem sound {xs : List Line} {menu : List (ℕ × ℕ)} {x : Line} {p : ℕ} {s : Segment}
+theorem sound {xs : List Line} {menu : List Offer} {x : Line} {p : ℕ} {s : Segment}
     (hv : Verified menu) (h : s.check xs menu x p) :
     s.r ≤ total ∧ Band (family xs) (val p + val pad) (val (total - s.r) + val pad)
       (val x.a) (val x.b) := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨hm,hz,hpr,hr,hj,hk,hj',hk',hu,hv',hi,ht,ht',ha,hb⟩,
-    hd⟩,hred⟩,hblue⟩,hlo⟩,hhi⟩ := h
+  obtain ⟨⟨⟨⟨⟨hm,hpr,hr,hj,hk,hj',hk',hu,hv',hi,ht,ht',ha,hb⟩,
+    hred⟩,hblue⟩,hlo⟩,hhi⟩ := h
   have cap {k : ℕ} (h : k ≤ 563000000000) : val k ≤ 5.63 :=
     (val_mono h).trans (by norm_num [val, scale])
-  have hz' : Admissible (val s.z) (val s.L) := hv _ hm
-  obtain ⟨hp,_,hl⟩ := Endpoint.sound hlo hz hd (cap hj') (cap hk') hz'
-  obtain ⟨_,hs,hh⟩ := Endpoint.sound hhi hz hd (cap hj') (cap hk') hz'
+  obtain ⟨hp,_,hl⟩ := Endpoint.sound hlo (hv _ hm) (cap hj') (cap hk')
+  obtain ⟨_,hs,hh⟩ := Endpoint.sound hhi (hv _ hm) (cap hj') (cap hk')
   have hu₀ := costs hu
   have hv₀ := costs hv'
   rw [add_right_comm (1 : ℝ)] at hv₀
@@ -111,11 +107,11 @@ theorem sound {xs : List Line} {menu : List (ℕ × ℕ)} {x : Line} {p : ℕ} {
 end Segment
 
 
-def intervals (xs : List Line) (menu : List (ℕ × ℕ)) (x : Line) (p r : ℕ) : List Segment → Bool
+def intervals (xs : List Line) (menu : List Offer) (x : Line) (p r : ℕ) : List Segment → Bool
   | [] => false
   | s :: ss => s.check xs menu x p && (if ss.isEmpty then s.r == r else intervals xs menu x s.r r ss)
 
-theorem intervals_sound {xs : List Line} {menu : List (ℕ × ℕ)} {x : Line} {p r : ℕ}
+theorem intervals_sound {xs : List Line} {menu : List Offer} {x : Line} {p r : ℕ}
     {ss : List Segment} (hv : Verified menu) (h : intervals xs menu x p r ss) :
     Band (family xs) (val p + val pad) (val (total - r) + val pad) (val x.a) (val x.b) := by
   induction ss generalizing p with
@@ -136,13 +132,13 @@ structure SweepProof where
   r : ℕ
   steps : List Segment
 
-def SweepProof.check (xs : List Line) (menu : List (ℕ × ℕ)) (x : Line) (w : SweepProof) : Bool :=
+def SweepProof.check (xs : List Line) (menu : List Offer) (x : Line) (w : SweepProof) : Bool :=
   let q := total - w.r
   decide (w.p + pad < scale ∧ q + pad < scale) &&
   plus scale (scale - (w.p + pad)) x.b && plus scale (scale - (q + pad)) x.a &&
   intervals xs menu x w.p w.r w.steps
 
-theorem SweepProof.sound {xs : List Line} {menu : List (ℕ × ℕ)} {x : Line} {w : SweepProof}
+theorem SweepProof.sound {xs : List Line} {menu : List Offer} {x : Line} {w : SweepProof}
     (hv : Verified menu) (h : w.check xs menu x) :
     Improves (family xs) (val x.a) (val x.b) := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
@@ -151,12 +147,12 @@ theorem SweepProof.sound {xs : List Line} {menu : List (ℕ × ℕ)} {x : Line} 
     (by rw [← val_add]; exact greedy_log ha hq)
     (by rw [← val_add]; exact greedy_log hb hp)
 
-def sweeps (xs : List Line) (menu : List (ℕ × ℕ)) : List Line → List SweepProof → Bool
+def sweeps (xs : List Line) (menu : List Offer) : List Line → List SweepProof → Bool
   | [], [] => true
   | x :: ys, w :: ws => w.check xs menu x && sweeps xs menu ys ws
   | _, _ => false
 
-theorem covered_of_sweeps {xs ys : List Line} {menu : List (ℕ × ℕ)} {ws : List SweepProof}
+theorem covered_of_sweeps {xs ys : List Line} {menu : List Offer} {ws : List SweepProof}
     (hv : Verified menu) (h : sweeps xs menu ys ws) : Covered xs ys := by
   induction ys generalizing ws with
   | nil => simp [Covered]

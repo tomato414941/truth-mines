@@ -83,29 +83,39 @@ structure Profile where
   A : ℚ
   B : ℚ
   w : ℚ
+  A' : ℚ
+  D : ℚ
+  r : ℚ
 
 namespace Profile
 
-def factor (P : Profile) (s : ℝ) : ℝ := P.B * (1 + P.w * s) ^ 16
+def factor (P : Profile) (s : ℝ) : ℝ := P.B * (1 + P.w * s) ^ 16 + P.D
 
-def poly (P : Profile) (x y : ℝ) : ℝ := P.A * (x + y) + P.factor (x + y) * (x * y)
+def poly (P : Profile) (x y : ℝ) : ℝ := P.A * x + P.A' * y + P.factor (x + y) * (x * y)
 
-theorem poly_swap (P : Profile) (x y : ℝ) : P.poly x y = P.poly y x := by
-  rw [poly, poly, add_comm x y, mul_comm x y]
+/-- The other move reverses the order of the variables. Its partial tilt
+and multiplier can be chosen independently. -/
+def turn (P : Profile) (z r : ℚ) : Profile :=
+  ⟨z, P.C, P.A', P.B, P.w, P.A, P.D, r⟩
+
+theorem poly_swap (P : Profile) (z r : ℚ) (x y : ℝ) : P.poly x y = (P.turn z r).poly y x := by
+  simp only [poly, factor, turn]
+  rw [add_comm y x, mul_comm y x, add_comm ((P.A' : ℝ) * y)]
 
 /-- Every monomial has nonnegative mean by Schur positivity. -/
 theorem poly_mean (P : Profile) (ha : (0 : ℝ) ≤ P.A) (hb : (0 : ℝ) ≤ P.B) (hw : (0 : ℝ) ≤ P.w)
+    (ha' : (0 : ℝ) ≤ P.A') (hd : (0 : ℝ) ≤ P.D)
     {R B : ι → ι → ℝ} (hR : Kernel S R) (hB : Kernel S B) (μ : ι → ℝ) :
     0 ≤ ∑ v ∈ S, μ v * ∑ i ∈ S, μ i * P.poly (R v i) (B v i) := by
   have one : Kernel S (fun _ _ ↦ 1) := by simpa only [pow_zero] using hR.pow 0
   have plus := hR.add hB
-  have term := ((one.add (plus.scale hw)).pow 16).scale hb
-  have hh := add_nonneg ((plus.scale ha).positive μ) (term.schur (hR.schur hB.positive) μ)
+  have term := (((one.add (plus.scale hw)).pow 16).scale hb).add (one.scale hd)
+  have hh := add_nonneg (((hR.scale ha).add (hB.scale ha')).positive μ) (term.schur (hR.schur hB.positive) μ)
   refine hh.trans_eq ?_
   simp only [← sum_add_distrib, mul_sum]
   refine sum_congr rfl fun v _ ↦ sum_congr rfl fun i _ ↦ ?_
-  rw [← mul_add, poly, factor, mul_comm _ (P.w : ℝ), mul_comm _ (P.B : ℝ),
-    mul_comm _ (P.A : ℝ), mul_assoc (μ v)]
+  simp only [poly, factor, one_mul, ← mul_add, mul_comm _ (P.w : ℝ), mul_comm _ (P.B : ℝ),
+    mul_comm _ (P.A : ℝ), mul_comm _ (P.A' : ℝ), mul_assoc (μ v)]
 
 end Profile
 

@@ -114,27 +114,28 @@ private lemma response_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
 
 private lemma poly_tail {P : Profile} (hp : P.Valid) {x y m : ℝ} (hm : 1024 ≤ m)
     (hx : |x| ≤ m) (hy : |y| ≤ m) :
-    P.C + P.poly x y ≤ 4 * m ^ 18 := by
+    P.C + P.poly x y ≤ 5 * m ^ 18 := by
   have hc : 0 ≤ m := by linarith
   have hs : |x + y| ≤ 2 * m := by linarith only [hx, hy, abs_add_le x y]
   have hw : |1 + (P.w : ℝ) * (x + y)| ≤ m := by
     refine (abs_add_le ..).trans ?_
     rw [abs_one, abs_mul, abs_of_nonneg hp.wlo]
     linarith only [mul_le_mul hp.whi hs (abs_nonneg _) (by norm_num), hm]
-  have hf : |P.factor (x + y)| ≤ m ^ 16 := by
-    rw [Profile.factor, abs_mul, abs_of_nonneg hp.blo, abs_pow]
-    exact (mul_le_of_le_one_left (by positivity) hp.bhi).trans
-      (pow_le_pow_left₀ (abs_nonneg _) hw _)
-  have ha : (P.A : ℝ) * (x + y) ≤ 2 * m :=
-    (mul_le_mul_of_nonneg_left ((le_abs_self _).trans hs) hp.alo).trans
-      (mul_le_of_le_one_left (by positivity) hp.ahi)
-  have hk : P.factor (x + y) * (x * y) ≤ m ^ 18 := by
+  have hf : |P.factor (x + y)| ≤ 2 * m ^ 16 := by
+    refine (abs_add_le ..).trans ?_
+    rw [abs_mul, abs_of_nonneg hp.blo, abs_pow, abs_of_nonneg hp.dlo, two_mul]
+    exact add_le_add ((mul_le_of_le_one_left (by positivity) hp.bhi).trans
+      (pow_le_pow_left₀ (abs_nonneg _) hw _)) (hp.dhi.trans (one_le_pow₀ (by linarith)))
+  have linear {a t : ℝ} (ha : 0 ≤ a) (ha' : a ≤ 1) (ht : |t| ≤ m) : a * t ≤ m :=
+    (mul_le_mul_of_nonneg_left ((le_abs_self _).trans ht) ha).trans
+      (mul_le_of_le_one_left hc ha')
+  have hk : P.factor (x + y) * (x * y) ≤ 2 * m ^ 18 := by
     refine (le_abs_self _).trans ?_
-    rw [abs_mul, abs_mul, show m ^ 18 = m ^ 16 * (m * m) by ring]
+    rw [abs_mul, abs_mul, show 2 * m ^ 18 = 2 * m ^ 16 * (m * m) by ring]
     exact mul_le_mul hf (mul_le_mul hx hy (abs_nonneg _) hc) (by positivity) (by positivity)
   have hpow : m ≤ m ^ 18 := le_self_pow₀ (by linarith) (by decide)
   unfold Profile.poly
-  linarith only [hp.chi, hm, ha, hk, hpow]
+  linarith only [hp.chi, hm, linear hp.alo hp.ahi hx, linear hp.alo' hp.ahi' hy, hk, hpow]
 
 /-- Product of the responses from the two sets of columns. -/
 def both (H : ℕ) (x y : ℝ) := response H x * response H y
@@ -155,7 +156,7 @@ private lemma both_large {H : ℕ} (h : 1e36 ≤ (H : ℝ))
 private lemma response_tail {P : Profile} (hp : P.Valid) {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x y t u : ℝ}
     (hx : |t - x| ≤ 1e-9 * |x|) (hy : |u - y| ≤ 1e-9 * |y|)
     (hm : 1024 ≤ max |x| |y|) :
-    P.C + P.poly x y ≤ combine P.z (both H) t u := by
+    P.C + P.poly x y ≤ combine P.z P.r (both H) t u := by
   let m := max |x| |y|
   refine (poly_tail hp hm (le_max_left ..) (le_max_right ..)).trans ?_
   have step {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (ha' : 0.18 * |x| ≤ a)
@@ -169,6 +170,7 @@ private lemma response_tail {P : Profile} (hp : P.Valid) {H : ℕ} (h : 1e36 ≤
     linarith only [abs_abs_sub_abs_le_abs_sub u y, neg_le_abs (|u| - |y|), hy, abs_nonneg y]
   unfold combine
   have h₀ := both_nn H t (P.z * u)
+  have he := le_mul_of_one_le_left h₀ hp.rlo
   have h₁ := both_nn H t (-0.19 * u)
   have h₂ := both_nn H (-0.19 * t) u
   have h₃ := both_nn H (-0.19 * t) (-0.19 * u)
@@ -178,20 +180,20 @@ private lemma response_tail {P : Profile} (hp : P.Valid) {H : ℕ} (h : 1e36 ≤
     have hzu := hu.trans (mul_le_mul_of_nonneg_right
       (show (0.19 : ℝ) ≤ P.z by linarith [hp.zlo]) hu')
     have z := step ht' (b := P.z * u) (by linarith [abs_nonneg y]) (by linarith) hzu
-    linarith only [z, h₀, h₁, h₂, h₃]
+    linarith only [z, h₀, h₁, h₂, h₃, he]
   · rw [abs_of_nonneg ht'] at ht
     rw [abs_of_nonpos hu'] at hu
     have z := step ht' (b := -0.19 * u) (by linarith) (by linarith) (by linarith)
-    linarith only [z, h₀, h₁, h₂, h₃]
+    linarith only [z, h₀, h₁, h₂, h₃, he]
   · rw [abs_of_nonpos ht'] at ht
     rw [abs_of_nonneg hu'] at hu
     have z := step (a := -0.19 * t) (by linarith) hu' (by linarith) (by linarith)
-    linarith only [z, h₀, h₁, h₂, h₃]
+    linarith only [z, h₀, h₁, h₂, h₃, he]
   rw [abs_of_nonpos ht'] at ht
   rw [abs_of_nonpos hu'] at hu
   have z := step (a := -0.19 * t) (b := -0.19 * u) (by linarith) (by linarith)
     (by linarith) (by linarith)
-  linarith only [z, h₀, h₁, h₂, h₃]
+  linarith only [z, h₀, h₁, h₂, h₃, he]
 
 private lemma compact_near {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x t : ℝ}
     (hx : |t - x| ≤ 1e-9 * |x|) (hu : |x| ≤ 1024) {a : ℝ} (ha : |a| ≤ 1) :
@@ -218,7 +220,7 @@ private lemma compact_near {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x t : ℝ}
 reference scales and the response uses the true scales in each row. -/
 theorem response_bound {P : Profile} (hp : P.Valid) {H : ℕ} (h : 1e36 ≤ (H : ℝ)) {x y t u : ℝ}
     (hx : |t - x| ≤ 1e-9 * |x|) (hy : |u - y| ≤ 1e-9 * |y|) :
-    P.C + P.poly x y ≤ combine P.z (both H) t u := by
+    P.C + P.poly x y ≤ combine P.z P.r (both H) t u := by
   rcases le_total 1024 (max |x| |y|) with hm | hm
   · exact response_tail hp h hx hy hm
   obtain ⟨hl, hr⟩ := max_le_iff.mp hm
@@ -237,6 +239,6 @@ theorem response_bound {P : Profile} (hp : P.Valid) {H : ℕ} (h : 1e36 ≤ (H :
   simp only [one_mul] at h₁
   unfold envelope combine
   rw [mul_add (-0.19 : ℝ)]
-  linarith only [h₁, h₂, h₃, h₄]
+  linarith only [mul_le_mul_of_nonneg_left h₁ (zero_le_one.trans hp.rlo), h₂, h₃, h₄]
 
 end TruthMines.DiagonalRamsey.Twin

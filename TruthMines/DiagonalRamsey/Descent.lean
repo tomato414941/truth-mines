@@ -109,8 +109,8 @@ theorem arena_stable [DecidableEq ι] (G : SimpleGraph ι) (l n : ℕ) :
 
 /-- All terminal and combinatorial information is supplied by the state
 predicate. No lower bound on column sizes is required along the descent. -/
-theorem descent {θ L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p θ) (hb : Ready H h' K b q θ)
-    (hp : Prices θ L₀ p q J K u z) (he : 2 * a * J = η) (hf : 2 * b * K = ξ)
+theorem descent {ω : Plan} {L₀ : ℝ} [Fintype ι] [DecidableEq ι] (ha : Ready H h J a p ω.red) (hb : Ready H h' K b q ω.blue)
+    (hp : Prices ω L₀ p q J K u z) (he : 2 * a * J = η) (hf : 2 * b * K = ξ)
     (hη : 0 < η) (hξ : 0 < ξ)
     {D : Finset ι → Finset ι → Finset ι → ℕ → ℕ → Prop} (d : Stable G D)
     (terminal : ∀ (X Y Z : Finset ι) (k m : ℕ), D X Y Z k m →

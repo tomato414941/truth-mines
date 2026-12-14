@@ -7,7 +7,7 @@ public import TruthMines.DiagonalRamsey.Fixed
 # Checking prices for a two-colour degree interval
 
 For the three unrestricted tests a uniform bound suffices.
-Only the sum of the two move prices requires sharp estimates.
+Only the weighted sum of the two move prices requires sharp estimates.
 -/
 
 @[expose] public section
@@ -22,10 +22,11 @@ def excess := 100000
 
 theorem excess_val : val excess = 0.000001 := by norm_num [val, excess, scale]
 
-private theorem budget {p q J K u v θ L : ℝ} (hz : Admissible θ L)
+private theorem budget {ω : Plan} {p q J K u v L : ℝ} (hz : Admissible ω L)
     (hp : 0.16 ≤ p) (hq : 0.16 ≤ q) (hj : 0 ≤ J) (hk : 0 ≤ K) (hj' : J ≤ 5.63) (hk' : K ≤ 5.63)
-    (hm : exp (-u + full p J + partialCost q K θ) + exp (-v + full q K + partialCost p J θ) ≤ L) :
-    Prices θ L p q J K u v := by
+    (hm : exp (-u + full p J + partialCost q K ω.blue) +
+      ω.weight * exp (-v + full q K + partialCost p J ω.red) ≤ L) :
+    Prices ω L p q J K u v := by
   have h₁ : -log 0.16 < 1.84 := by
     have hh := inv_log (n := 16000000000) (x := 184000000000) (by decide +kernel) (by decide)
     norm_num [val, scale] at hh
@@ -105,9 +106,9 @@ private lemma Price.algebra {j k a q z ld : ℕ} {x y : Logs} {t : Price}
   field_simp
   linarith only [hh]
 
-theorem Price.sound {p q j k a z ld : ℕ} {x y : Logs} {t : Price}
+theorem Price.sound {p q j k a z ld w : ℕ} {x y : Logs} {t : Price}
     (h : t.check j k a q z ld x y) (hz : z < scale)
-    (hd : minus (scale - z) scale ld) (hx : x.Valid p z) (hy : y.Valid q z) :
+    (hd : minus (scale - z) scale ld) (hx : x.Valid p w) (hy : y.Valid q z) :
     exp (-(val j * val a) + full (val p) (val (j + excess)) +
       partialCost (val q) (val (k + excess)) (val z)) ≤ val t.r := by
   have hh := Price.algebra h hy.upper hz
@@ -143,25 +144,51 @@ structure Endpoint where
   red : Price
   blue : Price
 
-def Endpoint.check (p q j k a b z L ld : ℕ) (e : Endpoint) : Bool :=
-  e.x.check p z && e.y.check q z && e.red.check j k a q z ld e.x e.y &&
-    e.blue.check k j b p z ld e.y e.x && decide (e.red.r + e.blue.r ≤ L)
+/-- A pair of partial tilts, a relative multiplier for the blue move,
+a price limit and two bounds on the logarithms of the complements. -/
+structure Offer where
+  red : ℕ
+  blue : ℕ
+  ratio : ℕ
+  limit : ℕ
+  lr : ℕ
+  lb : ℕ
+deriving DecidableEq
 
-theorem Endpoint.sound {p q j k a b z L ld : ℕ} {e : Endpoint}
-    (h : e.check p q j k a b z L ld) (hz : z < scale) (hd : minus (scale - z) scale ld)
-    (hj : val (j + excess) ≤ 5.63) (hk : val (k + excess) ≤ 5.63)
-    (had : Admissible (val z) (val L)) :
+noncomputable def Offer.plan (t : Offer) : Plan := ⟨val t.red, val t.blue, val t.ratio⟩
+
+structure Offer.Valid (t : Offer) : Prop where
+  red : t.red < scale
+  blue : t.blue < scale
+  lr : minus (scale - t.red) scale t.lr
+  lb : minus (scale - t.blue) scale t.lb
+  price : Admissible t.plan (val t.limit)
+
+def Endpoint.check (p q j k a b : ℕ) (t : Offer) (e : Endpoint) : Bool :=
+  e.x.check p t.red && e.y.check q t.blue &&
+    e.red.check j k a q t.blue t.lb e.x e.y &&
+    e.blue.check k j b p t.red t.lr e.y e.x &&
+    decide (scale * e.red.r + t.ratio * e.blue.r ≤ scale * t.limit)
+
+theorem Endpoint.sound {p q j k a b : ℕ} {t : Offer} {e : Endpoint}
+    (h : e.check p q j k a b t) (ht : t.Valid)
+    (hj : val (j + excess) ≤ 5.63) (hk : val (k + excess) ≤ 5.63) :
     0.16 ≤ val p ∧ 0.16 ≤ val q ∧
-    Prices (val z) (val L) (val p) (val q) (val j + val excess) (val k + val excess)
+    Prices t.plan (val t.limit) (val p) (val q) (val j + val excess) (val k + val excess)
       (val j * val a) (val k * val b) := by
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨hx,hy⟩,hr⟩,hb⟩,hs⟩ := h
-  have ha := Logs.sound hx hz
-  have hc := Logs.sound hy hz
+  have ha := Logs.sound hx ht.red
+  have hc := Logs.sound hy ht.blue
   rw [← val_add, ← val_add]
-  refine ⟨ha.lower, hc.lower, budget had ha.lower hc.lower (val_nn _) (val_nn _) hj hk ?_⟩
-  refine (add_le_add (Price.sound hr hz hd ha hc) (Price.sound hb hz hd hc ha)).trans ?_
-  rw [← val_add]
-  exact val_mono hs
+  refine ⟨ha.lower, hc.lower, budget ht.price ha.lower hc.lower (val_nn _) (val_nn _) hj hk ?_⟩
+  refine (add_le_add (Price.sound hr ht.blue ht.lb ha hc)
+    (mul_le_mul_of_nonneg_left (Price.sound hb ht.red ht.lr hc ha) (val_nn _))).trans ?_
+  have hi := (Nat.cast_le (α := ℝ)).mpr hs
+  simp only [Nat.cast_add, Nat.cast_mul] at hi
+  have := scale_pos
+  unfold val
+  field_simp
+  linarith only [hi]
 
 end TruthMines.DiagonalRamsey.Cert
