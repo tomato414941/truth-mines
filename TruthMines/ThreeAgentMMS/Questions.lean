@@ -2,7 +2,6 @@
 Copyright (c) 2026 Truth Mines contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Frontier
 import TruthMines.ThreeAgentMMS.AtomicTensor
 
 /-!
@@ -122,8 +121,6 @@ Does there exist an approximation factor `α > 11 / 12` such that every 3-agent 
 instance admits an `α`-maximin-share allocation, strictly improving the `11 / 12` guarantee of
 Feige and Norkin (`arXiv:2205.05363`, 2022) toward the `39 / 40` upper bound of Feige, Sapir, and
 Tauber (WINE 2021)? -/
-@[open_question, search_keys "2205.05363" "Feige Norkin" "maximin share" "three agents" "11/12"
-  "39/40"]
 def ThreeAgentAdditiveGoodsMMSBeyond11Div12 : Prop :=
   ∃ α : ℝ, (11 : ℝ) / 12 < α ∧ ThreeAgentAdditiveGoodsMMS α
 
@@ -132,8 +129,6 @@ Does there exist an approximation factor `β < 19 / 18` such that every 3-agent 
 instance admits a `β`-minimax-share allocation, strictly improving the `19 / 18` guarantee of
 Feige and Norkin (`arXiv:2205.05363`, 2022) toward the `44 / 43` lower bound of Feige, Sapir, and
 Tauber (WINE 2021)? -/
-@[open_question, search_keys "2205.05363" "Feige Norkin" "minimax share" "chores" "three agents"
-  "19/18" "44/43"]
 def ThreeAgentAdditiveChoresMMSBelow19Div18 : Prop :=
   ∃ β : ℝ, β < (19 : ℝ) / 18 ∧ ThreeAgentAdditiveChoresMMS β
 

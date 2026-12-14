@@ -32,6 +32,6 @@ Feige, Sapir, and Tauber, WINE 2021).
 - `Questions.lean`: Exact bidirectional equivalences (`↔`) between arbitrary finite item sets,
   ordered instances on `Fin m`, and the compact 27-atom hard-slice polytopes
   (`threeAgentAdditiveGoodsMMS_iff_hardSliceTensor27`,
-  `threeAgentAdditiveChoresMMS_iff_hardSliceTensor27`), together with `@[open_question]`
+  `threeAgentAdditiveChoresMMS_iff_hardSliceTensor27`), together with frontier target
   declarations `ThreeAgentAdditiveGoodsMMSBeyond11Div12` and
   `ThreeAgentAdditiveChoresMMSBelow19Div18`.
