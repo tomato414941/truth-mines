@@ -1,6 +1,6 @@
 # Automorphism Invariance and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
 
-This package establishes five machine-checked theorems in unstabilized two-generator Andrews–Curtis
+This package establishes six machine-checked theorems in unstabilized two-generator Andrews–Curtis
 theory (`FreeGroup (Fin 2)` under elementary moves `AC1` inversion, `AC2` right multiplication, and
 single-generator `AC3` conjugation), advancing the automorphism-invariance and equivalence-class
 reduction problems studied by Nielsen (*Math. Ann.* 91, 1924), Panteleev–Ushakov (*arXiv:1609.00325*,
@@ -76,3 +76,28 @@ reduction problems studied by Nielsen (*Math. Ann.* 91, 1924), Panteleev–Ushak
      between Table-2 `MS(n, w)` presentations and **directly between Fagan et al.'s canonical
      Table-3 minimal representatives `(r1, r2)`**, reducing the 261 open benchmark classes of
      `arXiv:2606.21611` to at most **235**.
+
+6. **Twisted Baumslag–Solitar Reflection Towers, Unconditional Full `Aut(F₂)`-Invariance of `X1`,
+   and Literal `ACEquiv` Collapse of All `X1`, `X3`, and `X4` Length-14 Census Blocks
+   (`TwistedBaumslagSolitarAndLength14Census.lean`)**:
+   - `acEquiv_autTwistedReflectY_twistedBS`, `acEquiv_autTwistedReflectX_twistedBSY_slot1`,
+     `acEquiv_twistedDihedralAut_twistedBSTower`, `acEquiv_twistedDihedralAut_length14CensusX2`:
+     Proves that for all integers `a c : ℤ` and every second relator `W`, the orientation-reversing
+     reflection `autTwistedReflectY c : (x, y) ↦ (x, y⁻¹ x⁻ᶜ)` stabilizes
+     `![x^(a+c) y x⁻ᵃ y, W]`, and hence every presentation in the four-parameter **Twisted
+     Baumslag–Solitar Tower** `T(a, b; c, d) = ⟨x, y | x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x⟩`
+     is invariant under the dihedral reflection subgroup `TwistedDihedralAutF2 c d` (giving `D₆`
+     of order 12 in `GL₂(ℤ)` on `X2 = T(1, 2; 3, 1)`), satisfies parameter reflection dualities
+     `a ↔ -a - c` and `b ↔ -b - d`, and is `ACTrivial` along `(c, d) = (3, 1)`, `b ∈ {0, -1}`.
+   - `acEquiv_autF2_length14CensusX1`, `acEquiv_autF2_twistedBSTower_two_one`,
+     `collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
+     `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
+     Proves unconditional full `MulAut (FreeGroup (Fin 2))`-invariance of Gaur's 22-presentation
+     undecided length-14 class `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩` (`~_{AC} T(2, 1; 3, 1)`)
+     and upgrades Gaur's `Out(F₂)` *triviality* joins across all four `X1` blocks (22 presentations),
+     both `X3` blocks (16 presentations), and both `X4` blocks (8 presentations) to unconditional
+     **literal `ACEquiv` equivalences**, collapsing 46 of the 50 undecided length-14 presentations
+     (`10.5281/zenodo.24035724`) into 3 `Aut(F₂)`-invariant literal `ACEquiv` classes (`X1`,
+     `14_1`, `14_2`) and reducing the entire length-14 undecided census to at most 4 `Aut(F₂)`-orbits
+     / at most 7 literal `ACEquiv` classes (`X1`, `14_1`, `14_2`, plus `X2`'s `[GL₂(ℤ) : D₆] = 4`
+     cosets).
