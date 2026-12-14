@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.CommonTwoQueue.Effective.Controller
 public import TruthMines.CommonTwoQueue.Effective.Driver
 public import TruthMines.CommonTwoQueue.Transfer
 
@@ -21,6 +22,8 @@ and 'Queue.FIFO' for the ordinary linearizability specification, and
 'Execution.WaitFree' for individual progress under arbitrary interference.
 'Effective.ActionRule' requires a primitive recursive transition function
 on standard finite-data encodings, even on arbitrary reply sequences.
+'Controller' implements the rule on one private binary string by a
+finite instruction table with local counters and bit streams.
 -/
 
 @[expose] public section
@@ -48,10 +51,12 @@ end Queue
 
 /-- For every finite process count at least two there is a deterministic
 wait-free linearizable FIFO implementation from registers and test-and-set
-with a primitive recursive next-action rule. -/
+with a primitive recursive next-action rule and a single-word controller. -/
 theorem waitFreeExactFIFO (n : ℕ) (hn : 2 ≤ n) :
     ∃ d : Driver n (RAM.Op ℕ ℕ Bits) (Bits × Bool),
-      Effective.ActionRule d ∧ Correct RAM.hardware d :=
-  ⟨Queue.binary n, Queue.binary_effective n, Queue.binary_correct (by omega)⟩
+      Effective.ActionRule d ∧ Correct RAM.hardware d ∧ Nonempty (Controller d) := by
+  have pos : 0 < n := by omega
+  exact ⟨Queue.binary n, Queue.binary_effective n, Queue.binary_correct pos,
+    ⟨Frame.controller pos (Queue.binary_effective n)⟩⟩
 
 end TruthMines.CommonTwoQueue
