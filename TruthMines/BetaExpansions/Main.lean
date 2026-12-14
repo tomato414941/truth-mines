@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BetaExpansions.Greedy
+public import TruthMines.BetaExpansions.Nonintegral
 
 /-!
 # Complexity of β-expansions of algebraic numbers
@@ -46,5 +46,29 @@ itself to be transcendental. -/
 theorem automatic_unity (hβ : 1 < β) (hq : 1 < q) (h : IsAutomatic q (greedy β 1))
     (hp : ¬ HasPeriodicTail (greedy β 1)) : Transcendental ℚ β :=
   fun ha => not_automatic_of_growth hq (unity_growth ha hβ hp) h
+
+/-- No aperiodicity hypothesis is required for reciprocals of nonzero
+algebraic integers in (0,1] if the base is not an algebraic integer. -/
+theorem nonintegral_growth (ha : IsAlgebraic ℚ β) (hβ : 1 < β) (hi : ¬ IsIntegral ℤ β)
+    (hx : x ∈ Set.Ioc (0 : ℝ) 1) (hx' : IsIntegral ℤ x⁻¹) :
+    Tendsto (fun n : ℕ => (words (greedy β x) n : ℝ) / n) atTop atTop := by
+  have hz : IsAlgebraic ℚ x := inv_inv x ▸
+    (IsIntegral.tower_top (A := ℚ) hx').isAlgebraic.inv
+  exact algebraic_growth ha hβ ⟨hx.1.le,hx.2⟩ hz
+    (fun hp => hi (integral_of_periodic hβ hx hx' hp))
+
+/-- The expansion of unity in every noninteger rational base greater
+than one, in particular 3/2, has superlinear block complexity. -/
+theorem rational_unity_growth (b : ℚ) (hb : 1 < b) (hd : b.den ≠ 1) :
+    Tendsto (fun n : ℕ => (words (greedy b 1) n : ℝ) / n) atTop atTop := by
+  refine nonintegral_growth (isAlgebraic_ratCast ℚ b) (by exact_mod_cast hb) ?_
+    ⟨zero_lt_one,le_rfl⟩ (by rw [inv_one]; exact isIntegral_one)
+  intro hi
+  have hi' : IsIntegral ℤ b :=
+    isIntegral_algebraMap_iff (B := ℝ) |>.mp hi
+  obtain ⟨a,ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp hi'
+  apply hd
+  rw [← ha]
+  exact Rat.den_intCast a
 
 end TruthMines.BetaExpansions
