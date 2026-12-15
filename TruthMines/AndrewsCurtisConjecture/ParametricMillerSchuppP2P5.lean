@@ -3,7 +3,7 @@ import TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses
 /-!
 # Closed-Form Parametric `P₂(n) ~_{AC} P₅(n)` Equivalence for Every Integer `n : ℤ`
 
-This module proves the **Universal Parametric `P₂(n) ~_{AC} P₅(n)` Theorem**:
+This module proves the parametric `P₂(n) ~_{AC} P₅(n)` equivalence for all `n : ℤ`:
 
   `theorem millerSchuppP2_acEquiv_millerSchuppP5 (n : ℤ) :`
   `  ACEquiv (millerSchuppP2 n) (millerSchuppP5 n)`
@@ -763,7 +763,7 @@ theorem millerSchuppP2_acEquiv_millerSchuppP5_nat_add_three (d : ℕ) :
 
 end NatLadder
 
-/-! ### Section 3: Universal `P₂(n) ~_{AC} P₅(n)` Theorem (`∀ n : ℤ`) and Four New Benchmark Collapses -/
+/-! ### Section 3: Parametric `P₂(n) ~_{AC} P₅(n)` Equivalence (`∀ n : ℤ`) and Four New Benchmark Collapses -/
 
 /-- Equivalence `millerSchuppP2 (m : ℤ) ~_{AC} millerSchuppP5 (m : ℤ)` for all `m : ℕ`. -/
 lemma millerSchuppP2_acEquiv_millerSchuppP5_nat :

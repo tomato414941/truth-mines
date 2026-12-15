@@ -12,7 +12,7 @@ Rank-2 Automorphism Generation Theorem** (`Math. Ann.` 91, 169–209):
 Every automorphism `φ : MulAut (FreeGroup (Fin 2))` lies in the subgroup `NielsenAutF2` generated
 by `{autSwap, autInvertX, autInvertY, autTransvectionX, autTransvectionY}` together with inner
 automorphisms. Consequently, every `NielsenAutF2`-invariance theorem on balanced two-generator
-presentations holds unconditionally for **all** `φ : MulAut (FreeGroup (Fin 2))`.
+presentations holds for **all** `φ : MulAut (FreeGroup (Fin 2))`.
 -/
 
 set_option autoImplicit false
@@ -1167,7 +1167,7 @@ theorem nielsenAutF2_eq_top : NielsenAutF2 = ⊤ := by
   ext φ
   exact ⟨fun _ => trivial, fun _ => mem_nielsenAutF2 φ⟩
 
-/-- Unconditional `MulAut (FreeGroup (Fin 2))`-invariance transfer from `NielsenAutF2`-invariance. -/
+/-- `MulAut (FreeGroup (Fin 2))`-invariance transfer from `NielsenAutF2`-invariance. -/
 theorem acEquiv_autF2_of_nielsenAutF2 {P : BalancedPresentation 2}
     (h : ∀ {ψ : MulAut (FreeGroup (Fin 2))}, ψ ∈ NielsenAutF2 → ACEquiv (applyAut ψ P) P)
     (φ : MulAut (FreeGroup (Fin 2))) :

@@ -9,7 +9,7 @@ import Mathlib.Tactic.Group
 # Baumslag–Solitar `BS(n, n + 1)` Transvection Invariance in Andrews–Curtis Theory
 
 This module establishes the elementary Andrews–Curtis move calculus on balanced presentations
-and proves the **Universal Baumslag–Solitar `BS(n, n + 1)` Transvection Invariance Theorem**:
+and proves the Baumslag–Solitar `BS(n, n + 1)` transvection invariance:
 
 For every integer `n : ℤ`, every second relator `W : FreeGroup (Fin 2)`, and all `a b : ℤ`, the
 automorphism `ψ_{a, b} ∈ Aut⁺(F₂)` sending `x ↦ y^a * x * y^b` and `y ↦ y` is realized by
@@ -880,7 +880,7 @@ theorem acEquiv_nielsenAutF2_trivialPresentation
         simp
     exact (hEq ▸ hs).symm
 
-/-! ### Section 3: Universal Baumslag–Solitar `BS(n, n + 1)` Transvection Invariance Theorem -/
+/-! ### Section 3: Baumslag–Solitar `BS(n, n + 1)` Transvection Invariance -/
 
 /-- The Baumslag–Solitar relator `x⁻¹ * y^n * x * (y^(n + 1))⁻¹`. -/
 def baumslagSolitarRelator (n : ℤ) : FreeGroup (Fin 2) :=
@@ -1057,7 +1057,7 @@ theorem acEquiv_autTransvectionX_baumslagSolitar (n : ℤ) (W : FreeGroup (Fin 2
     rwa [hEq] at hc
   exact (hConjW.trans (hSlot1.trans hSlot0)).symm
 
-/-- **Universal Baumslag–Solitar `BS(n, n + 1)` Transvection Invariance Theorem**:
+/-- Baumslag–Solitar `BS(n, n + 1)` transvection invariance:
 For every integer `n : ℤ`, every second relator `W : FreeGroup (Fin 2)`, and all `a b : ℤ`,
 the automorphism `ψ_{a, b} : (x, y) ↦ (y^a * x * y^b, y)` is realized by elementary Andrews–Curtis
 moves on `![baumslagSolitarRelator n, W]`. -/

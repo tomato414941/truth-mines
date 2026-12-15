@@ -14,7 +14,7 @@ Tables 2–3):
      inversion `invWord` directly against `FreeGroup (Fin 2)` and `ACStep`, turning any
      kernel-evaluated `checkAtomicSegments maxRel maxTot init segs target = true` (`rfl`) into a
      genuine `ACEquiv` theorem with per-primitive-move length caps `(maxRel, maxTot)`.
-2. **Unconditional Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`
+2. **Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`
    (`acEquiv_autF2_millerSchuppP2_two`, `millerSchuppP2_two_acEquiv_millerSchuppP5_two`)**:
    - Combines a 137-elementary-move pure-kernel certificate (`p2RawPair ↔ p2RawAutSwapInvPair`,
      kernel-verified primitive-move single-relator cap 14 and primitive-move total-length cap 27)
@@ -364,7 +364,7 @@ theorem acEquiv_of_checkAtomicSegments {maxRel maxTot : ℕ} {init target : Word
         subst hGot
         exact (acEquiv_of_replayAtomicBounded hRep).trans (ih h)
 
-/-! ### Section 2: Unconditional Full `Aut(F₂)`-Invariance of Length-14 Class `14_1` -/
+/-! ### Section 2: Full `Aut(F₂)`-Invariance of Length-14 Class `14_1` -/
 
 /-- The Miller–Schupp family `P₂(n) = MS(n, x⁻² y⁻¹ x² y⁻¹)` (`14_1` at `n = 2`). -/
 def millerSchuppP2 (n : ℤ) : BalancedPresentation 2 :=
@@ -556,7 +556,7 @@ theorem acEquiv_nielsenAutF2_millerSchuppP2_two
     exact (acEquiv_applyAut autInvertBoth hTau').trans hIB
   exact acEquiv_of_nielsenAutF2_of_swap hX hSw hφ
 
-/-- **Unconditional Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`**:
+/-- **Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`**:
 Combining `acEquiv_nielsenAutF2_millerSchuppP2_two` with Nielsen's Rank-2 Generation Theorem
 (`nielsenAutF2_eq_top`), every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by
 elementary Andrews–Curtis moves on `millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` (`14_1`). -/
@@ -933,7 +933,7 @@ theorem collapse_table3_24_3_to_24_2 :
   exact hL.symm.trans (hMid.trans hR)
 
 
-/-- Unconditional full `Aut(F₂)`-invariance of `solitarBurnsMacedonska n 2` (`∀ n : ℤ`). -/
+/-- full `Aut(F₂)`-invariance of `solitarBurnsMacedonska n 2` (`∀ n : ℤ`). -/
 theorem acEquiv_autF2_solitarBurnsMacedonska_right_two (n : ℤ)
     (φ : MulAut (FreeGroup (Fin 2))) :
     ACEquiv (applyAut φ (solitarBurnsMacedonska n 2)) (solitarBurnsMacedonska n 2) :=

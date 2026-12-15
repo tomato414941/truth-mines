@@ -334,13 +334,13 @@ theorem acTrivial_solitarBurnsMacedonska_neg_one_right (m : ℤ) :
 /-! ### Section 3: Parametric Miller–Schupp Family `P₁(n)` and `P₆(n)` -/
 
 /-- Parametric Miller–Schupp presentation `P₁(n) = MS(n, x⁻² y⁻¹ x² y)`. At `n = 2`, this is
-Carreras's `P₁` and Fagan–Tarquini–Shehper–Gukov's class `14_2`; at `n = 6, 7`, classes `22_2` and
-`24_2`. -/
+Carreras's `P₁` and Fagan et al.'s class `14_2`; at `n = 6, 7`, Table-2/3 classes `22_3` and
+`24_3`. -/
 def millerSchuppP1 (n : ℤ) : BalancedPresentation 2 :=
   millerSchupp n (genX⁻¹ ^ 2 * genY⁻¹ * genX ^ 2 * genY)
 
 /-- Parametric Miller–Schupp presentation `P₆(n) = MS(n, y x² y⁻¹ x⁻²)`. At `n = 2`, this is
-Carreras's `P₆`; at `n = 6, 7`, Fagan–Tarquini–Shehper–Gukov's classes `22_3` and `24_3`. -/
+Carreras's `P₆`; at `n = 6, 7`, Fagan et al.'s Table-2/3 classes `22_2` and `24_2`. -/
 def millerSchuppP6 (n : ℤ) : BalancedPresentation 2 :=
   millerSchupp n (genY * genX ^ 2 * genY⁻¹ * genX⁻¹ ^ 2)
 
@@ -1104,7 +1104,7 @@ theorem millerSchuppP1_acEquiv_millerSchuppP6 (n : ℤ) :
     (millerSchuppP6_acEquiv_invertY_p1 n).symm
 
 
-/-- **Unconditional Full `Aut(F₂)`-Invariance on the Diagonal `SBM(n, n)` (`∀ n : ℤ`)**:
+/-- **Full `Aut(F₂)`-Invariance on the Diagonal `SBM(n, n)` (`∀ n : ℤ`)**:
 Combining `acEquiv_nielsenAutF2_solitarBurnsMacedonska_diag` with Nielsen's Rank-2 Generation
 Theorem (`nielsenAutF2_eq_top`), every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized
 by elementary Andrews–Curtis moves on `solitarBurnsMacedonska n n` (including `n = 2`, Solitar's
@@ -1115,7 +1115,7 @@ theorem acEquiv_autF2_solitarBurnsMacedonska_diag (n : ℤ)
   acEquiv_autF2_of_nielsenAutF2
     (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_diag n hψ) φ
 
-/-- Unconditional full `Aut(F₂)`-invariance on the anti-diagonal `SBM(n, -(n + 1))` (`∀ n : ℤ`). -/
+/-- full `Aut(F₂)`-invariance on the anti-diagonal `SBM(n, -(n + 1))` (`∀ n : ℤ`). -/
 theorem acEquiv_autF2_solitarBurnsMacedonska_antidiag (n : ℤ)
     (φ : MulAut (FreeGroup (Fin 2))) :
     ACEquiv (applyAut φ (solitarBurnsMacedonska n (-(n + 1))))
@@ -1123,7 +1123,7 @@ theorem acEquiv_autF2_solitarBurnsMacedonska_antidiag (n : ℤ)
   acEquiv_autF2_of_nielsenAutF2
     (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_antidiag n hψ) φ
 
-/-- **Unconditional Full `Aut(F₂)`-Invariance of `SBM(2, n)` (`∀ n : ℤ`)**:
+/-- **Full `Aut(F₂)`-Invariance of `SBM(2, n)` (`∀ n : ℤ`)**:
 Every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by elementary Andrews–Curtis moves
 on `solitarBurnsMacedonska 2 n` for every integer `n : ℤ`. -/
 theorem acEquiv_autF2_solitarBurnsMacedonska_two (n : ℤ)
@@ -1132,7 +1132,7 @@ theorem acEquiv_autF2_solitarBurnsMacedonska_two (n : ℤ)
   acEquiv_autF2_of_nielsenAutF2
     (fun hψ => acEquiv_nielsenAutF2_solitarBurnsMacedonska_two n hψ) φ
 
-/-- **Unconditional Full `Aut(F₂)`-Invariance of `P₁(n)` (`∀ n : ℤ`)**:
+/-- **Full `Aut(F₂)`-Invariance of `P₁(n)` (`∀ n : ℤ`)**:
 Every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by elementary Andrews–Curtis moves
 on `millerSchuppP1 n` for every integer `n : ℤ`. -/
 theorem acEquiv_autF2_millerSchuppP1 (n : ℤ)

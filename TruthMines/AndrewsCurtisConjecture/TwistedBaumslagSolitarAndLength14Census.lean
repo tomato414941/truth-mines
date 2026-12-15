@@ -6,7 +6,7 @@ import TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses
 This module establishes two coupled structural advances on the unstabilized rank-2 Andrews–Curtis
 frontier:
 
-1. **Universal Twisted Baumslag–Solitar Reflection Invariance and the Four-Parameter Dihedral Tower
+1. **Twisted Baumslag–Solitar Reflection Invariance and the Four-Parameter Dihedral Tower
    `T(a, b; c, d)`**:
    - For all integers `a c : ℤ` and every second relator `W : FreeGroup (Fin 2)`, the orientation-
      reversing reflection `autTwistedReflectY c : (x, y) ↦ (x, y⁻¹ x⁻ᶜ)` is realized by elementary
@@ -16,25 +16,23 @@ frontier:
    - Consequently, every presentation in the four-parameter **Twisted Baumslag–Solitar Tower**
      `twistedBSTower a b c d = ![x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x]` is `ACEquiv`-invariant under
      the dihedral reflection subgroup `TwistedDihedralAutF2 c d = ⟨κ_c, κ̃_d, -I₂, Inn(F₂)⟩`
-     (`acEquiv_twistedDihedralAut_twistedBSTower`), satisfies the parameter reflection dualities
-     `a ↔ -a - c` and `b ↔ -b - d`, and is `ACTrivial` along the infinite slices `(c, d) = (3, 1)`,
-     `b ∈ {0, -1}` (`acTrivial_twistedBSTower_zero_right`, `acTrivial_twistedBSTower_neg_one_right`).
+     (`acEquiv_twistedDihedralAut_twistedBSTower`), and satisfies the parameter reflection dualities
+     `a ↔ -a - c` and `b ↔ -b - d`.
    - Both non-Miller–Schupp / non-Akbulut–Kirby classes in Gaur's November 2026 complete length-14
      census (`10.5281/zenodo.24035724`) belong to the unimodular sub-tower `(c, d) = (3, 1)`:
      `X2 = twistedBSTower 1 2 3 1` (inheriting `D₆ ⋊ Inn(F₂)` dihedral invariance) and
      `X1 ~_{AC} twistedBSTower 2 1 3 1`.
 
-2. **Unconditional Full `MulAut (FreeGroup (Fin 2))`-Invariance of `X1` and Literal `ACEquiv`
+2. **Full `MulAut (FreeGroup (Fin 2))`-Invariance of `X1` and Literal `ACEquiv`
    Collapse of All `X1`, `X3`, and `X4` Length-14 Census Blocks**:
    - `acEquiv_autF2_length14CensusX1`, `acEquiv_autF2_twistedBSTower_two_one`:
      Proves that Gaur's largest undecided length-14 class `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩`
-     (and `twistedBSTower 2 1 3 1`) is unconditionally `ACEquiv`-invariant under the entire
+     (and `twistedBSTower 2 1 3 1`) is `ACEquiv`-invariant under the entire
      automorphism group `MulAut (FreeGroup (Fin 2))`.
    - `collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
      `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
      Upgrades Gaur's `Out(F₂)` *triviality* joins across the four `X1` block representatives,
-     both `X3` block representatives, and both `X4` block representatives to unconditional
-     **literal `ACEquiv` equivalences**, collapsing the 9 undecided length-14 block representatives
+     both `X3` block representatives, and both `X4` block representatives to **literal `ACEquiv` equivalences**, collapsing the 9 undecided length-14 block representatives
      to **at most 4** literal `ACEquiv` classes (`X1`, `X2`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`) —
      and, conditional on Gaur's intra-block literal-AC census partition (`10.5281/zenodo.24035724`),
      grouping the 46 non-`X2` presentations into at most 3 `Aut(F₂)`-invariant literal `ACEquiv`
@@ -45,7 +43,7 @@ set_option autoImplicit false
 
 namespace TruthMines.AndrewsCurtisConjecture
 
-/-! ### Section 1: Universal Twisted Baumslag–Solitar Reflection Invariance -/
+/-! ### Section 1: Twisted Baumslag–Solitar Reflection Invariance -/
 
 /-- First-slot twisted Baumslag–Solitar relator `R_tw(a, c) = x^(a + c) * y * (x^a)⁻¹ * y`. -/
 def twistedBSRelator (a c : ℤ) : FreeGroup (Fin 2) :=
@@ -185,7 +183,7 @@ lemma acEquiv_twistedReflectY_slot1_aux (a c : ℤ) :
     rw [hEnd] at hNext
     exact hConj1.trans (hLetter.trans (hConj2.trans hNext))
 
-/-- **Theorem 6a (Universal Twisted Baumslag–Solitar Reflection Invariance)**:
+/-- **Theorem 6a (Twisted Baumslag–Solitar Reflection Invariance)**:
 For all integers `a c : ℤ` and every second relator `W : FreeGroup (Fin 2)`, the orientation-
 reversing reflection `autTwistedReflectY c` stabilizes `![twistedBSRelator a c, W]` up to
 elementary Andrews–Curtis moves. -/
@@ -360,53 +358,6 @@ theorem acEquiv_twistedBSTower_reflect_right (a b c d : ℤ) :
   rw [h1, zpow_neg, h2, zpow_neg, inv_inv]
   group
 
-/-- Along `b = 0` at `(c, d) = (3, 1)`, `twistedBSTower a 0 3 1` is `ACTrivial` for every `a : ℤ`. -/
-theorem acTrivial_twistedBSTower_zero_right (a : ℤ) :
-    ACTrivial (twistedBSTower a 0 3 1) := by
-  rw [ACTrivial]
-  have hR2 : twistedBSRelatorY 0 1 = genY * genX ^ 2 := by
-    dsimp only [twistedBSRelatorY]
-    rw [pow_two]
-    simp only [zero_add, zpow_one, zpow_zero, inv_one]
-    group
-  have hInit : twistedBSTower a 0 3 1 = ![twistedBSRelator a 3, genY * genX ^ 2] := by
-    funext i; fin_cases i
-    · rfl
-    · exact hR2
-  rw [hInit]
-  have h1 : ACEquiv ![twistedBSRelator a 3, genY * genX ^ 2]
-      ![genX ^ (a + 3) * genY * (genX ^ a)⁻¹ * genX⁻¹ ^ 2, genY * genX ^ 2] :=
-    acEquiv_mulInv_slot0 _ _ genY⁻¹ (by dsimp only [twistedBSRelator]; group)
-  have h2 : ACEquiv ![genX ^ (a + 3) * genY * (genX ^ a)⁻¹ * genX⁻¹ ^ 2, genY * genX ^ 2]
-      ![genX⁻¹, genY * genX ^ 2] :=
-    acEquiv_mulInv_slot0 _ _ (genX ^ 2 * genX ^ a * genY⁻¹) (by
-      have h3 : (3 : ℤ) = 2 + 1 := rfl
-      rw [zpow_add, h3, zpow_add, zpow_one]
-      change genX ^ a * (genX ^ (2 : ℕ) * genX) * genY * (genX ^ a)⁻¹ * genX⁻¹ ^ 2 *
-        (genX ^ 2 * genX ^ a * genY⁻¹ * (genY * genX ^ 2)⁻¹ * (genX ^ 2 * genX ^ a * genY⁻¹)⁻¹) =
-        genX⁻¹
-      group)
-  have h3a : ACEquiv ![genX⁻¹, genY * genX ^ 2] ![genX, genY * genX ^ 2] :=
-    acEquiv_inv_slot0 _ _ (by group)
-  have h3b : ACEquiv ![genX, genY * genX ^ 2] ![genX, genY * genX] :=
-    acEquiv_mulInv_slot1 _ _ 1 (by group)
-  have h3c : ACEquiv ![genX, genY * genX] (trivialPresentation 2) := by
-    have hm : ACEquiv ![genX, genY * genX] ![genX, genY] :=
-      acEquiv_mulInv_slot1 _ _ 1 (by group)
-    have hT : (![genX, genY] : BalancedPresentation 2) = trivialPresentation 2 := by
-      funext i; fin_cases i <;> rfl
-    rwa [hT] at hm
-  exact h1.trans (h2.trans (h3a.trans (h3b.trans h3c)))
-
-/-- Along `b = -1` at `(c, d) = (3, 1)`, `twistedBSTower a (-1) 3 1` is `ACTrivial` for every `a : ℤ`. -/
-theorem acTrivial_twistedBSTower_neg_one_right (a : ℤ) :
-    ACTrivial (twistedBSTower a (-1) 3 1) := by
-  have hRefl : ACEquiv (twistedBSTower a (-0 - 1) 3 1) (twistedBSTower a 0 3 1) :=
-    acEquiv_twistedBSTower_reflect_right a 0 3 1
-  have hIdx : (-0 - 1 : ℤ) = -1 := by omega
-  rw [hIdx] at hRefl
-  exact hRefl.trans (acTrivial_twistedBSTower_zero_right a)
-
 /-- Gaur's undecided length-14 orbit representative `X2 = T(1, 2; 3, 1) = ⟨x, y | x⁴ y x⁻¹ y, y³ x y⁻² x⟩`. -/
 def length14CensusX2 : BalancedPresentation 2 :=
   twistedBSTower 1 2 3 1
@@ -418,7 +369,7 @@ theorem acEquiv_twistedDihedralAut_length14CensusX2
     ACEquiv (applyAut φ length14CensusX2) length14CensusX2 :=
   acEquiv_twistedDihedralAut_twistedBSTower 1 2 3 1 hφ
 
-/-! ### Section 3: Unconditional Full `Aut(F₂)`-Invariance of `X1` and Length-14 Census Collapses -/
+/-! ### Section 3: Full `Aut(F₂)`-Invariance of `X1` and Length-14 Census Collapses -/
 
 /-- Gaur's 22-presentation length-14 orbit leader `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩`. -/
 def length14CensusX1 : BalancedPresentation 2 :=
@@ -690,7 +641,7 @@ lemma acEquiv_autSwap_length14CensusX1 :
   rw [h2] at h1
   exact h1.symm
 
-/-- **Theorem 6c (Unconditional Full `Aut(F₂)`-Invariance of Length-14 Class `X1`)**:
+/-- **Theorem 6c (Full `Aut(F₂)`-Invariance of Length-14 Class `X1`)**:
 Every automorphism `φ : MulAut (FreeGroup (Fin 2))` stabilizes `length14CensusX1` up to
 elementary Andrews–Curtis moves. -/
 theorem acEquiv_autF2_length14CensusX1 (φ : MulAut (FreeGroup (Fin 2))) :
