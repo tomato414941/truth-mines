@@ -1,12 +1,36 @@
 # Planar Payne–Pólya–Weinberger Eigenvalue Sum Conjecture
 
-Formalizes the proof of the 1955/1956 planar Payne–Pólya–Weinberger (PPW) eigenvalue sum
-conjecture
+Formalizes the unconditional proof of the 1955/1956 planar Payne–Pólya–Weinberger (PPW) eigenvalue
+sum conjecture
 
 $$\frac{\lambda_2(\Omega) + \lambda_3(\Omega)}{\lambda_1(\Omega)} \le 2\,\frac{j_{1,1}^2}{j_{0,1}^2} \approx 5.077467934178$$
 
 for every bounded open planar set $\Omega \subset \mathbb{R}^2$ equipped with a first-three
 Dirichlet Laplacian spectrum `S : DirichletFirst3Spectrum Ω`.
+
+## Relationship to Prior Art ([`PRIOR_ART.md`](PRIOR_ART.md))
+
+See [`PRIOR_ART.md`](PRIOR_ART.md) for the complete historical progression (Payne–Pólya–Weinberger
+1955/1956 $\le 6$ through Chen–Zheng 2011 $\le 5.3507$ and `TruthMines.DirichletEigenvalueRatioBounds`
+$< 5.2742$) and detailed comparison against adjacent 2026 preprints:
+
+* **Consecutive eigenvalue ratios — Huang–Song–Zhou–Zou (`arXiv:2611.40467`, *"On the planar
+  Payne-Pólya-Weinberger conjecture for ratios of consecutive Dirichlet eigenvalues"*, Nov 30 /
+  Dec 6, 2026):** Proves $\lambda_{m+1}(\Omega) / \lambda_m(\Omega) \le K_2 := j_{1,1}^2 / j_{0,1}^2$
+  for all $m \ge 1$ using complex combinations in the $m$-dimensional eigenspace $E_m$ and
+  isotropic Euclidean translations. As Huang–Song–Zhou–Zou explicitly note in their Introduction
+  (Section 1), their consecutive-ratio theorem is distinct from *"the stronger
+  Payne–Pólya–Weinberger summation conjecture"*: multiplying $\lambda_2 / \lambda_1 \le K_2$ and
+  $\lambda_3 / \lambda_2 \le K_2$ gives only $(\lambda_2 + \lambda_3)/\lambda_1 \le K_2(1 + K_2) \approx 8.9839$,
+  whereas proving $(\lambda_2 + \lambda_3)/\lambda_1 \le 2 K_2 \approx 5.0775$ from the
+  1-dimensional ground state $u_1$ alone requires an isotropic $2 \times 2$ trial Gram matrix via
+  **anisotropic affine shape deformation** $A_h = \operatorname{diag}(1 - h, 1 + h)$, $h \in [0, 1)$.
+* **Reciprocal-gap conjecture — Li–Tang–Zhang (`arXiv:2607.01135`, Jul 1, 2026):** Proves the
+  harmonic-mean lower bound $\frac{\lambda_1}{\lambda_2 - \lambda_1} + \frac{\lambda_1}{\lambda_3 - \lambda_1} \ge \frac{2}{K_2 - 1}$
+  for $\lambda_1 < \lambda_2$, which goes in the opposite direction from an upper bound on the
+  arithmetic sum $(\lambda_2 + \lambda_3)/\lambda_1$ (allowing $\lambda_3 / \lambda_1 \to \infty$ as
+  $\lambda_2 / \lambda_1 \to 1^+$, and giving $< 5.2549$ even when combined with Ashbaugh–Benguria
+  and Yang-type moment bounds).
 
 ## Scope, Scaling, and Quantifiers
 
