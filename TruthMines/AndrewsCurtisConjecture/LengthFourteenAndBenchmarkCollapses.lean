@@ -1,38 +1,33 @@
-import TruthMines.AndrewsCurtisConjecture.SolitarBurnsMacedonskaTower
+import TruthMines.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne
 
 /-!
-# Full `Aut(F₂)`-Invariance of Length-14 Class `14_1` and 22 Miller–Schupp Benchmark Class Collapses
+# Pure-Kernel Atomic Replay Engine and Miller–Schupp Benchmark Class Merges
 
-This module completes the length-14 Andrews–Curtis automorphism-invariance frontier and proves
-machine-checked `ACEquiv` collapses eliminating 22 open equivalence classes in the 261-class
-Miller–Schupp benchmark of Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*, `arXiv:2606.21611`,
-Tables 2–3):
+This module provides the pure-kernel bounded atomic `AC1`/`AC2`/`AC3` replay engine used by the
+length-14 census-block merges downstream, together with 22 of the package's 26 equivalence-class
+merges on the 261-class Miller–Schupp benchmark of Fagan, Tarquini, Shehper, Manko, Gruen, Huang,
+Butbaia, Passaro, and Gukov (*The Two-Hump Problem*, *ICML 2026*, PMLR v306 `fagan26a` /
+`arXiv:2606.21611`, Appendix F Tables 2–3; the remaining 4 `P₂(n) ~_{AC} P₅(n)` merges
+`18_3 ~_{AC} 18_1`, `20_3 ~_{AC} 20_1`, `22_4 ~_{AC} 22_1`, and `24_4 ~_{AC} 24_1` are proved in
+`HybridTowersAndUniversalMillerSchuppOne.lean`, reducing the transcribed 261 Table-3 classes to at
+most 235):
 
 1. **Zero-`native_decide` Pure-Kernel Atomic Bounded Replay Engine (`WordTwo`, `AtomicMove`,
    `checkAtomicSegments`, `acEquiv_of_checkAtomicSegments`)**:
    - Proves soundness of single-pass free-group cancellation `wordReduce` and tail-recursive word
      inversion `invWord` directly against `FreeGroup (Fin 2)` and `ACStep`, turning any
-     kernel-evaluated `checkAtomicSegments maxRel maxTot init segs target = true` (`rfl`) into a
-     genuine `ACEquiv` theorem with per-primitive-move length caps `(maxRel, maxTot)`.
-2. **Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`
-   (`acEquiv_autF2_millerSchuppP2_two`, `millerSchuppP2_two_acEquiv_millerSchuppP5_two`)**:
-   - Combines a 137-elementary-move pure-kernel certificate (`p2RawPair ↔ p2RawAutSwapInvPair`,
-     kernel-verified primitive-move single-relator cap 14 and primitive-move total-length cap 27)
-     with Theorem 1 (`acEquiv_autTransvectionX_baumslagSolitar`) and Nielsen's Rank-2 Generation
-     Theorem (`nielsenAutF2_eq_top`) to prove unconditional invariance of
-     `millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` under every `φ : MulAut (FreeGroup (Fin 2))`.
-   - Together with Panteleev–Ushakov (`arXiv:1609.00325`, 2016) on `13_1 = AK(3)` and Theorem 2
-     (`acEquiv_autF2_solitarBurnsMacedonska_diag 2`) on `14_2 = SBM(2, 2)`, every open
-     Miller–Schupp and Akbulut–Kirby balanced 2-generator presentation of total relator length
-     `≤ 14` is invariant under the full automorphism group `MulAut (FreeGroup (Fin 2))`.
-   - Derives `MS(2, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(2, y x² y x⁻²)` (`arXiv:2607.23611`, Theorem 2)
-     as an immediate consequence of `acEquiv_autF2_millerSchuppP2_two autInvertY`.
-3. **22 Benchmark Equivalence-Class Collapses (`261 → 239` Open Classes in `arXiv:2606.21611`)**:
-   - Establishes explicit closed-form `ACEquiv` collapses on the exact Table-2 `MS(n, w)`
-     presentations of 22 distinct open classes in Fagan et al. (`arXiv:2606.21611`), including 20
-     `BS(n, n + 1)` transvection collapses from Theorem 1 (`n ∈ {6, 7}`) and 2 Solitar-tower
-     collapses `22_3 = 22_2` (`n = 6`) and `24_3 = 24_2` (`n = 7`) from Theorem 3 (certified on
-     both Table-2 `MS(n, w)` presentations and Table-3 minimal representatives).
+     kernel-evaluated `checkAtomicSegments maxRel maxTot init segs target = true` (`rfl`) into an
+     `ACEquiv` theorem with per-primitive-move length caps `(maxRel, maxTot)`.
+2. **Closed-Form `MS(n, w)` Transvection Rules and 22 Benchmark Class Merges (`n ∈ {6, 7}`)**:
+   - Proves `millerSchupp_acEquiv_of_psi_conj` and `millerSchupp_acEquiv_psiWord`, and establishes
+     20 `BS(n, n + 1)` transvection merges on Table-2 `MS(n, w)` cells (`n ∈ {6, 7}`) plus 2
+     Solitar-family merges `22_3 ~_{AC} 22_2` (`n = 6`) and `24_3 ~_{AC} 24_2` (`n = 7`), the latter
+     certified both on Table-2 `MS(n, w)` cells and directly on Fagan et al.'s Table-3 minimal
+     representatives (`collapse_table3_22_3_to_22_2`, `collapse_table3_24_3_to_24_2`).
+   - Note that full `MulAut (FreeGroup (Fin 2))`-invariance for the specific open benchmark
+     representatives `13_1 = AK(3)`, `14_1 = P₂(2)`, and `14_2 = SBM(2, 2)` is established upstream
+     by `acEquiv_autF2_akbulutKirby 3`, `acEquiv_autF2_millerSchuppP2 2`, and
+     `acEquiv_autF2_solitarBurnsMacedonska_diag 2`.
 -/
 
 set_option autoImplicit false
@@ -364,217 +359,7 @@ theorem acEquiv_of_checkAtomicSegments {maxRel maxTot : ℕ} {init target : Word
         subst hGot
         exact (acEquiv_of_replayAtomicBounded hRep).trans (ih h)
 
-/-! ### Section 2: Full `Aut(F₂)`-Invariance of Length-14 Class `14_1` -/
-
-/-- The Miller–Schupp family `P₂(n) = MS(n, x⁻² y⁻¹ x² y⁻¹)` (`14_1` at `n = 2`). -/
-def millerSchuppP2 (n : ℤ) : BalancedPresentation 2 :=
-  millerSchupp n (genX⁻¹ ^ 2 * genY⁻¹ * genX ^ 2 * genY⁻¹)
-
-/-- The dual Miller–Schupp family `P₅(n) = MS(n, y x² y x⁻²)` (`14_1` at `n = 2`;
-Carreras `arXiv:2607.23611` Theorem 2). -/
-def millerSchuppP5 (n : ℤ) : BalancedPresentation 2 :=
-  millerSchupp n (genY * genX ^ 2 * genY * genX⁻¹ ^ 2)
-
-/-- `millerSchuppP5 n` is Andrews–Curtis equivalent to `applyAut autInvertY (millerSchuppP2 n)`
-for every `n : ℤ`. -/
-lemma millerSchuppP5_acEquiv_invertY_p2 (n : ℤ) :
-    ACEquiv (millerSchuppP5 n) (applyAut autInvertY (millerSchuppP2 n)) := by
-  let u2 := autInvertY (baumslagSolitarRelator n)
-  let v5 := genX⁻¹ * (genY * genX ^ 2 * genY * genX⁻¹ ^ 2)
-  let v2 := autInvertY (genX⁻¹ * (genX⁻¹ ^ 2 * genY⁻¹ * genX ^ 2 * genY⁻¹))
-  have hR : applyAut autInvertY (millerSchuppP2 n) = ![u2, v2] :=
-    applyAut_pair autInvertY rfl rfl
-  rw [hR]
-  have h0a : ACEquiv (millerSchuppP5 n) ![(baumslagSolitarRelator n)⁻¹, v5] :=
-    acEquiv_inv_slot0 (baumslagSolitarRelator n) v5 rfl
-  have h0b : ACEquiv ![(baumslagSolitarRelator n)⁻¹, v5] ![u2, v5] :=
-    acEquiv_conj_slot0 _ v5 ((genY ^ (n + 1))⁻¹) (by
-      dsimp only [u2, baumslagSolitarRelator]
-      simp only [map_mul, map_inv, map_zpow, autInvertY_genX, autInvertY_genY, inv_zpow]
-      group)
-  have h1 : ACEquiv ![u2, v5] ![u2, v2] :=
-    acEquiv_conj_slot1 u2 v5 (genX⁻¹ ^ 2) (by
-      dsimp only [v5, v2]
-      simp only [map_pow, map_mul, map_inv, autInvertY_genX, autInvertY_genY]
-      group)
-  exact h0a.trans (h0b.trans h1)
-
-def p2RawPair : WordPair :=
-  ([letX, letX, letX, letYi, letXi, letXi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])
-
-def p2RawAutSwapInvPair : WordPair :=
-  ([letX, letY, letY, letX, letYi, letYi, letYi], [letX, letX, letX, letY, letXi, letXi, letYi])
-
-/-- 13-segment, 137-elementary-move certificate transforming `p2RawPair` to `p2RawAutSwapInvPair`
-with zero slot swaps, single-relator length `≤ 14`, and total length `≤ 27` at every atomic step. -/
-def p2RawAtomicSegments : List (List AtomicMove × WordPair) := [
-  ([.conjFirstGen letYi, .conjFirstGen letXi, .mulFirstBySecond, .conjFirstGen letX, .conjFirstGen letY],
-   ([letX, letX, letX, letY, letXi, letYi, letYi, letYi, letXi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])),
-  ([.conjFirstGen letYi, .mulFirstBySecond, .conjFirstGen letY],
-   ([letX, letX, letX, letY, letXi, letYi, letXi, letYi, letYi, letYi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])),
-  ([.conjFirstGen letXi, .invSecond, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .invSecond],
-   ([letX, letX, letY, letXi, letYi, letXi, letYi, letX, letYi, letYi], [letX, letY, letY, letXi, letYi, letYi, letYi])),
-  ([.conjFirstGen letXi, .invSecond, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .invSecond, .invFirst, .conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letX, .conjFirstGen letY, .conjFirstGen letX],
-   ([letX, letY, letX, letYi, letXi, letY, letY, letXi, letYi, letXi, letY], [letX, letY, letY, letXi, letYi, letYi, letYi])),
-  ([.conjSecondGen letXi, .conjSecondGen letYi, .conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letXi, .mulSecondByFirst, .conjFirstGen letX, .conjFirstGen letY, .conjFirstGen letX, .invSecond, .conjSecondGen letX, .conjSecondGen letY, .conjSecondGen letX, .conjSecondGen letY],
-   ([letX, letY, letX, letYi, letXi, letY, letY, letXi, letYi, letXi, letY], [letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi])),
-  ([.conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letXi, .conjFirstGen letY, .conjFirstGen letX, .invSecond, .conjSecondGen letYi, .conjSecondGen letXi, .conjSecondGen letYi, .mulFirstBySecond, .conjSecondGen letY, .conjSecondGen letX, .conjSecondGen letY, .invSecond, .invFirst, .conjFirstGen letY, .conjFirstGen letX, .conjFirstGen letY],
-   ([letX, letX, letY, letX, letYi, letYi, letYi, letXi, letYi], [letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi])),
-  ([.invSecond, .conjSecondGen letYi, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .conjSecondGen letY, .invSecond, .conjFirstGen letX],
-   ([letX, letX, letX, letY, letX, letYi, letYi, letXi, letYi, letXi, letYi, letXi, letY], [letX, letY, letX, letY, letX, letYi, letXi, letYi, letXi, letYi])),
-  ([.invFirst, .conjFirstGen letY, .conjFirstGen letXi, .mulSecondByFirst, .conjFirstGen letX, .conjFirstGen letYi, .invFirst, .invSecond, .conjSecondGen letX, .conjSecondGen letYi],
-   ([letX, letX, letX, letY, letX, letYi, letYi, letXi, letYi, letXi, letYi, letXi, letY], [letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letYi, letXi, letXi, letY])),
-  ([.conjFirstGen letY, .invSecond, .conjSecondGen letY, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .conjSecondGen letYi, .invSecond, .invFirst, .conjFirstGen letX, .conjFirstGen letYi],
-   ([letX, letX, letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi, letYi, letXi, letY], [letX, letX, letX, letY, letX, letYi, letXi, letYi, letXi, letYi, letXi, letXi, letY])),
-  ([.conjSecondGen letY, .conjSecondGen letXi, .conjSecondGen letXi, .conjSecondGen letYi, .conjFirstGen letXi, .conjFirstGen letXi, .mulSecondByFirst, .conjFirstGen letX, .conjFirstGen letX, .invSecond, .conjSecondGen letX, .conjSecondGen letX, .conjSecondGen letY],
-   ([letX, letX, letX, letY, letX, letY, letXi, letYi, letXi, letXi, letXi, letYi, letXi, letY], [letX, letX, letX, letY, letXi, letXi, letYi])),
-  ([.conjFirstGen letY, .conjFirstGen letXi, .conjFirstGen letYi, .mulFirstBySecond, .conjFirstGen letY, .conjFirstGen letX, .conjFirstGen letYi],
-   ([letX, letX, letX, letY, letX, letY, letXi, letXi, letXi, letYi, letYi, letXi, letY], [letX, letX, letX, letY, letXi, letXi, letYi])),
-  ([.conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letYi, .invSecond, .conjSecondGen letYi, .conjSecondGen letXi, .conjSecondGen letXi, .mulFirstBySecond, .conjSecondGen letX, .conjSecondGen letX, .conjSecondGen letY, .invSecond, .conjFirstGen letX, .conjFirstGen letX],
-   ([letX, letX, letX, letY, letXi, letXi, letXi, letYi, letYi, letXi, letY, letY], [letX, letX, letX, letY, letXi, letXi, letYi])),
-  ([.conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letXi, .conjFirstGen letYi, .conjFirstGen letX, .conjFirstGen letX, .invSecond, .conjSecondGen letYi, .mulFirstBySecond, .conjSecondGen letY, .invSecond, .invFirst, .conjFirstGen letY, .conjFirstGen letY, .conjFirstGen letY],
-   ([letX, letY, letY, letX, letYi, letYi, letYi], [letX, letX, letX, letY, letXi, letXi, letYi]))
-]
-
-/-- Pure-kernel certification that every single atomic `AC1`/`AC2`/`AC3` step in
-`p2RawAtomicSegments` keeps single-relator reduced length `≤ 14` and total reduced length `≤ 27`. -/
-theorem checkAtomicSegments_p2Raw_caps :
-    checkAtomicSegments 14 27 p2RawPair p2RawAtomicSegments p2RawAutSwapInvPair = true :=
-  rfl
-
-/-- Pure-kernel 137-elementary-move replay theorem `evalPair p2RawPair ~_{AC} evalPair p2RawAutSwapInvPair`
-(primitive-move single-relator peak 14, primitive-move total-length peak 27, zero `native_decide`). -/
-theorem acEquiv_p2Raw_swap : ACEquiv (evalPair p2RawPair) (evalPair p2RawAutSwapInvPair) :=
-  acEquiv_of_checkAtomicSegments checkAtomicSegments_p2Raw_caps
-
-lemma evalPair_p2Raw_acEquiv_invertX_p2 :
-    ACEquiv (evalPair p2RawPair) (applyAut autInvertX (millerSchuppP2 2)) := by
-  have hEq : applyAut autInvertX (millerSchuppP2 2) =
-      ![evalWord p2RawPair.2, evalWord p2RawPair.1] := by
-    refine applyAut_pair autInvertX ?_ ?_
-    · dsimp only [millerSchuppP2, millerSchupp, baumslagSolitarRelator, Matrix.cons_val_zero,
-        p2RawPair]
-      have h23 : (2 : ℤ) + 1 = 3 := rfl
-      rw [h23]
-      simp only [zpow_ofNat, pow_succ, pow_zero, one_mul, map_mul, map_inv,
-        autInvertX_genX, autInvertX_genY, evalWord_cons_letX, evalWord_cons_letXi,
-        evalWord_cons_letY, evalWord_cons_letYi, evalWord_nil]
-      group
-    · dsimp only [millerSchuppP2, millerSchupp, Matrix.cons_val_one, Matrix.cons_val_zero,
-        p2RawPair]
-      simp only [pow_succ, pow_zero, one_mul, map_mul, map_inv,
-        autInvertX_genX, autInvertX_genY, evalWord_cons_letX, evalWord_cons_letXi,
-        evalWord_cons_letYi, evalWord_nil]
-      group
-  rw [hEq]
-  exact acEquiv_swap_pair (evalWord p2RawPair.1) (evalWord p2RawPair.2)
-
-lemma evalPair_p2RawAutSwapInv_acEquiv_autSwap_p2Raw :
-    ACEquiv (evalPair p2RawAutSwapInvPair) (applyAut autSwap (evalPair p2RawPair)) := by
-  have hEq : applyAut autSwap (evalPair p2RawPair) =
-      ![(evalWord p2RawAutSwapInvPair.1)⁻¹, (evalWord p2RawAutSwapInvPair.2)⁻¹] := by
-    refine applyAut_pair autSwap ?_ ?_
-    · dsimp only [evalPair, Matrix.cons_val_zero, p2RawPair, p2RawAutSwapInvPair]
-      simp only [evalWord_cons_letX, evalWord_cons_letXi, evalWord_cons_letY,
-        evalWord_cons_letYi, evalWord_nil, map_mul, map_inv,
-        autSwap_genX, autSwap_genY, mul_inv_rev, inv_inv, mul_one, mul_assoc]
-    · dsimp only [evalPair, Matrix.cons_val_one, Matrix.cons_val_zero, p2RawPair,
-        p2RawAutSwapInvPair]
-      simp only [evalWord_cons_letX, evalWord_cons_letXi, evalWord_cons_letY,
-        evalWord_cons_letYi, evalWord_nil, map_mul, map_inv,
-        autSwap_genX, autSwap_genY, mul_inv_rev, inv_inv, mul_one, mul_assoc]
-  rw [hEq]
-  exact (acEquiv_inv_slot0 (evalWord p2RawAutSwapInvPair.1) (evalWord p2RawAutSwapInvPair.2) rfl).trans
-    (acEquiv_inv_slot1 (evalWord p2RawAutSwapInvPair.1)⁻¹ (evalWord p2RawAutSwapInvPair.2) rfl)
-
-/-- **Theorem 4a (Full `NielsenAutF2`-Invariance of Open Length-14 Class `14_1`)**:
-Every automorphism `φ ∈ NielsenAutF2` is realized by elementary Andrews–Curtis moves on
-`millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` (Fagan et al. class `14_1`). -/
-theorem acEquiv_nielsenAutF2_millerSchuppP2_two
-    {φ : MulAut (FreeGroup (Fin 2))} (hφ : φ ∈ NielsenAutF2) :
-    ACEquiv (applyAut φ (millerSchuppP2 2)) (millerSchuppP2 2) := by
-  have hX : ACEquiv (applyAut autTransvectionX (millerSchuppP2 2)) (millerSchuppP2 2) :=
-    acEquiv_autTransvectionX_baumslagSolitar 2
-      (genX⁻¹ * (genX⁻¹ ^ 2 * genY⁻¹ * genX ^ 2 * genY⁻¹))
-  let τ' : MulAut (FreeGroup (Fin 2)) := autInvertX * autSwap * autInvertX
-  have hSwapRaw : ACEquiv (applyAut autSwap (evalPair p2RawPair)) (evalPair p2RawPair) :=
-    evalPair_p2RawAutSwapInv_acEquiv_autSwap_p2Raw.symm.trans acEquiv_p2Raw_swap.symm
-  have hSwapIX :
-      ACEquiv (applyAut (autSwap * autInvertX) (millerSchuppP2 2))
-        (applyAut autInvertX (millerSchuppP2 2)) := by
-    rw [applyAut_mul]
-    exact (acEquiv_applyAut autSwap evalPair_p2Raw_acEquiv_invertX_p2.symm).trans
-      (hSwapRaw.trans evalPair_p2Raw_acEquiv_invertX_p2)
-  have hTau' : ACEquiv (applyAut τ' (millerSchuppP2 2)) (millerSchuppP2 2) := by
-    have hImg := acEquiv_applyAut autInvertX hSwapIX
-    have hL : applyAut autInvertX (applyAut (autSwap * autInvertX) (millerSchuppP2 2)) =
-        applyAut τ' (millerSchuppP2 2) := by
-      rw [← applyAut_mul]; rfl
-    have hIX2 : autInvertX * autInvertX = 1 := by
-      apply mulAut_f2_ext <;> simp
-    have hR : applyAut autInvertX (applyAut autInvertX (millerSchuppP2 2)) =
-        millerSchuppP2 2 := by
-      rw [← applyAut_mul, hIX2, applyAut_one]
-    rwa [hL, hR] at hImg
-  have hYEq : autTransvectionY = innerAut genX⁻¹ * (τ' * (autTransvectionX * τ')) := by
-    apply mulAut_f2_ext
-    · dsimp only [τ']
-      simp only [MulAut.mul_apply, map_inv, autTransvectionY_genX, autInvertX_genX,
-        autInvertX_genY, autSwap_genX, autSwap_genY, autTransvectionX_genY, innerAut_apply]
-      group
-    · dsimp only [τ']
-      simp only [MulAut.mul_apply, map_mul, map_inv, autTransvectionY_genY, autInvertX_genX,
-        autInvertX_genY, autSwap_genX, autSwap_genY, autTransvectionX_genX, innerAut_apply]
-      group
-  have hY : ACEquiv (applyAut autTransvectionY (millerSchuppP2 2)) (millerSchuppP2 2) := by
-    rw [hYEq, applyAut_mul, applyAut_mul, applyAut_mul]
-    have h1 : ACEquiv
-        (applyAut (innerAut genX⁻¹)
-          (applyAut τ' (applyAut autTransvectionX (applyAut τ' (millerSchuppP2 2)))))
-        (applyAut (innerAut genX⁻¹)
-          (applyAut τ' (applyAut autTransvectionX (millerSchuppP2 2)))) :=
-      acEquiv_applyAut (innerAut genX⁻¹)
-        (acEquiv_applyAut τ' (acEquiv_applyAut autTransvectionX hTau'))
-    have h2 : ACEquiv
-        (applyAut (innerAut genX⁻¹)
-          (applyAut τ' (applyAut autTransvectionX (millerSchuppP2 2))))
-        (applyAut (innerAut genX⁻¹) (applyAut τ' (millerSchuppP2 2))) :=
-      acEquiv_applyAut (innerAut genX⁻¹) (acEquiv_applyAut τ' hX)
-    have h3 : ACEquiv
-        (applyAut (innerAut genX⁻¹) (applyAut τ' (millerSchuppP2 2)))
-        (applyAut (innerAut genX⁻¹) (millerSchuppP2 2)) :=
-      acEquiv_applyAut (innerAut genX⁻¹) hTau'
-    have h4 : ACEquiv (applyAut (innerAut genX⁻¹) (millerSchuppP2 2)) (millerSchuppP2 2) :=
-      acEquiv_innerAut genX⁻¹ (millerSchuppP2 2)
-    exact h1.trans (h2.trans (h3.trans h4))
-  have hIB : ACEquiv (applyAut autInvertBoth (millerSchuppP2 2)) (millerSchuppP2 2) :=
-    acEquiv_of_autPlusF2 hX hY autInvertBoth_mem_autPlusF2
-  have hSwEq : autSwap = autInvertBoth * τ' := by
-    apply mulAut_f2_ext <;> simp [τ']
-  have hSw : ACEquiv (applyAut autSwap (millerSchuppP2 2)) (millerSchuppP2 2) := by
-    rw [hSwEq, applyAut_mul]
-    exact (acEquiv_applyAut autInvertBoth hTau').trans hIB
-  exact acEquiv_of_nielsenAutF2_of_swap hX hSw hφ
-
-/-- **Full `Aut(F₂)`-Invariance of Open Length-14 Class `14_1`**:
-Combining `acEquiv_nielsenAutF2_millerSchuppP2_two` with Nielsen's Rank-2 Generation Theorem
-(`nielsenAutF2_eq_top`), every automorphism `φ : MulAut (FreeGroup (Fin 2))` is realized by
-elementary Andrews–Curtis moves on `millerSchuppP2 2 = MS(2, x⁻² y⁻¹ x² y⁻¹)` (`14_1`). -/
-theorem acEquiv_autF2_millerSchuppP2_two (φ : MulAut (FreeGroup (Fin 2))) :
-    ACEquiv (applyAut φ (millerSchuppP2 2)) (millerSchuppP2 2) :=
-  acEquiv_autF2_of_nielsenAutF2 acEquiv_nielsenAutF2_millerSchuppP2_two φ
-
-/-- **Theorem 4b (`MS(2, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(2, y x² y x⁻²)`)**:
-Derives Carreras's `n = 2` equivalence (`arXiv:2607.23611`, Theorem 2) directly from full
-`Aut(F₂)`-invariance of `millerSchuppP2 2` applied to `autInvertY`. -/
-theorem millerSchuppP2_two_acEquiv_millerSchuppP5_two :
-    ACEquiv (millerSchuppP2 2) (millerSchuppP5 2) := by
-  have hIY : autInvertY ∈ NielsenAutF2 :=
-    Subgroup.subset_closure (Or.inl (by simp))
-  exact (acEquiv_nielsenAutF2_millerSchuppP2_two hIY).symm.trans
-    (millerSchuppP5_acEquiv_invertY_p2 2).symm
-
-/-! ### Section 3: Closed-Form `MS(n, w)` Collapse Rules and 22 Benchmark Class Collapses -/
+/-! ### Section 2: Closed-Form `MS(n, w)` Collapse Rules and 22 Benchmark Class Merges -/
 
 /-- General `psiAutX a b` + slot-1 conjugation criterion for `MS(n, w) ~_{AC} MS(n, w')`. -/
 theorem millerSchupp_acEquiv_of_psi_conj (n a b : ℤ)
@@ -610,7 +395,7 @@ theorem millerSchupp_acEquiv_psiWord (n a b : ℤ) (w : FreeGroup (Fin 2)) :
     simp only [map_mul, map_inv, psiAutX_genX]
     group)
 
-/-! #### Part 3A: 20 Open Class Collapses in `arXiv:2606.21611` Table 2 via `BS(n, n + 1)` Transvections -/
+/-! #### Part 2A: 20 Open Class Merges in `arXiv:2606.21611` Table 2 via `BS(n, n + 1)` Transvections -/
 
 /-- Benchmark collapse `15_14 ~_{AC} 15_12` at `n = 7` (`arXiv:2606.21611`, Table 2):
 `MS(7, yxyyXYY)` (class `15_14`) is Andrews–Curtis equivalent to `MS(7, yxyyXY)` (class `15_12`). -/
@@ -773,7 +558,7 @@ theorem collapse_23_23_to_19_48 :
     simp only [map_mul, map_inv, psiAutX_genX, psiAutX_genY]
     group)
 
-/-! #### Part 3B: 2 Open Class Collapses (`22_3 = 22_2` and `24_3 = 24_2`) via Theorem 3
+/-! #### Part 2B: 2 Open Class Merges (`22_3 ~_{AC} 22_2` and `24_3 ~_{AC} 24_2`) via `P₁(n) ~_{AC} P₆(n)`
 (Certified on Both Table-2 `MS(n, w)` Presentations and Table-3 Minimal Representatives) -/
 
 /-- Benchmark collapse `22_3 ~_{AC} 22_2` at `n = 6` (`arXiv:2606.21611`, Table 2):

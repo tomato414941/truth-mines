@@ -3,21 +3,17 @@
 
 Replays every atomic Andrews-Curtis move (AC1 inversion, AC2 right multiplication, single-generator
 AC3 conjugation) from scratch in `FreeGroup (Fin 2)` using only the Python standard library, and
-audits the 550-entry unsolved Miller-Schupp Table-2 / 261-class Table-3 partition of Fagan,
-Tarquini, Shehper et al. (ICML 2026, PMLR v306, fagan26a / arXiv:2606.21611; building on the
+audits the transcribed 550-entry unsolved Miller-Schupp Table-2 / 261-class Table-3 partition of
+Fagan, Tarquini, Shehper et al. (ICML 2026, PMLR v306, fagan26a / arXiv:2606.21611; building on the
 1,190-presentation dataset of Shehper et al., NeurIPS 2025, arXiv:2408.15332) to verify:
   1. 26 independent Table-2 `MS(n, w)` cross-class collapses reducing 261 -> 235 classes;
-  2. 26 independent DIRECT Table-3 minimal-representative `(r1, r2)` collapses reducing 261 -> 235
-     classes without relying on unpublished Table-2-to-Table-3 reductions;
-  3. The 137-move atomic single-generator swap replay for `acEquiv_p2Raw_swap` (`max_single <= 14`,
-     `max_total <= 27` at every atomic step);
-  4. Hardcoded `{autTransvectionX, autSwap}` `Aut(F_2)` generator ledgers on open length-14 classes
-     `14_1`, `14_2`, and `X1` (6 ledgers, enforcing single-relator and total-length caps);
-  5. Hardcoded `{autTwistedReflectY_3, autTwistedReflectX_1}` `D_6` dihedral reflection ledgers on
-     `X2 = T(1, 2; 3, 1)` (2 ledgers); and
-  6. Direct atomic `AC1`/`AC2`/`AC3` replay of all 5 length-14 census-block representative merges
+  2. 26 independent direct Table-3 minimal-representative `(r1, r2)` collapses reducing 261 -> 235
+     transcribed classes without relying on unpublished Table-2-to-Table-3 reductions;
+  3. Hardcoded `{autTransvectionX, autSwap}` `Aut(F_2)` generator ledgers on open length-14 classes
+     `14_1`, `14_2`, and `X1` (6 ledgers, enforcing single-relator and total-length caps); and
+  4. Direct atomic `AC1`/`AC2`/`AC3` replay of all 5 length-14 census-block representative merges
      (`X1_block2 -> X1`, `X1_block3 -> X1`, `X1_block4 -> X1`, `X3_block2 -> 14_1`,
-     `X4_block2 -> 14_2`), collapsing Gaur's 9 undecided length-14 block representatives
+     `X4_block2 -> 14_2`), collapsing the 9 undecided length-14 block representatives of Gaur
      (`10.5281/zenodo.24035724`) into at most 4 literal `ACEquiv` classes.
 
 Safe under `python3 -E -B -O` (no `assert` statements).
@@ -43,11 +39,6 @@ EXPECTED_AUT_GENERATORS: dict[str, tuple[str, str]] = {
     "autTransvectionX": ("xy", "y"),
     "autSwap": ("y", "x"),
 }
-EXPECTED_X2_PRESENTATION: tuple[str, str] = ("xxxxyXy", "yyyxYYx")
-EXPECTED_X2_DIHEDRAL_GENERATORS: dict[str, tuple[str, str]] = {
-    "autTwistedReflectY_3": ("x", "YXXX"),
-    "autTwistedReflectX_1": ("XY", "y"),
-}
 EXPECTED_L14_CENSUS_COLLAPSES: dict[str, tuple[str, tuple[str, str], tuple[str, str]]] = {
     "X1_block2": ("X1", ("xxyxYXY", "xyXyxYY"), ("xxxxyyy", "xyxyyxY")),
     "X1_block3": ("X1", ("xxyXYXy", "xyXyxYY"), ("xxxxyyy", "xyxyyxY")),
@@ -55,11 +46,6 @@ EXPECTED_L14_CENSUS_COLLAPSES: dict[str, tuple[str, tuple[str, str], tuple[str, 
     "X3_block2": ("14_1", ("xxyyXXY", "xyxyXYY"), ("XyyxYYY", "XXXYxxY")),
     "X4_block2": ("14_2", ("xxyxxYY", "xyyxYXY"), ("XyyxYYY", "YxxyXXX")),
 }
-EXPECTED_PEAK27_ENDPOINTS = (
-    ("xxxYXXY", "xyyXYYY"),
-    ("xyyxYYY", "xxxyXXY"),
-)
-EXPECTED_PEAK27_CAPS = (14, 27)
 EXPECTED_L14_AUT_CAPS: dict[tuple[str, str], tuple[int, int]] = {
     ("14_2", "autTransvectionX"): (17, 24),
     ("14_2", "autSwap"): (14, 21),
@@ -67,10 +53,6 @@ EXPECTED_L14_AUT_CAPS: dict[tuple[str, str], tuple[int, int]] = {
     ("14_1", "autSwap"): (21, 33),
     ("X1", "autTransvectionX"): (24, 35),
     ("X1", "autSwap"): (17, 25),
-}
-EXPECTED_X2_DIHEDRAL_CAPS: dict[str, tuple[int, int]] = {
-    "autTwistedReflectY_3": (18, 29),
-    "autTwistedReflectX_1": (19, 29),
 }
 EXPECTED_L14_CENSUS_CAPS: dict[str, tuple[int, int]] = {
     "X1_block2": (17, 25),
@@ -267,9 +249,7 @@ def verify_bundle(data: dict) -> None:
     t3 = data.get("table3_classes_261")
     c26 = data.get("collapses_26")
     t3_c26 = data.get("table3_collapses_26")
-    p27 = data.get("p2_raw_atomic_peak_27")
     l14 = data.get("length14_aut_f2_generators")
-    x2_dih = data.get("x2_dihedral_generators")
     census5 = data.get("length14_census_collapses_5")
 
     if not isinstance(unsolved, list) or len(unsolved) != 550:
@@ -280,12 +260,8 @@ def verify_bundle(data: dict) -> None:
         fail("expected exactly 26 Table-2 cross-class collapse certificates")
     if not isinstance(t3_c26, list) or len(t3_c26) != 26:
         fail("expected exactly 26 direct Table-3 minimal-representative collapse certificates")
-    if not isinstance(p27, dict):
-        fail("missing p2_raw_atomic_peak_27 certificate")
     if not isinstance(l14, list) or len(l14) != 6:
         fail("expected 6 length-14 Aut(F_2) generator certificates (14_1, 14_2, X1)")
-    if not isinstance(x2_dih, list) or len(x2_dih) != 2:
-        fail("expected 2 X2 D_6 dihedral reflection certificates")
     if not isinstance(census5, list) or len(census5) != 5:
         fail("expected 5 length-14 census-block collapse certificates")
 
@@ -381,7 +357,7 @@ def verify_bundle(data: dict) -> None:
             f"got merges={merges_t2}, remaining={remaining_t2}"
         )
 
-    # 3. Independently replay all 26 DIRECT Table-3 minimal-representative collapses (261 -> 235)
+    # 3. Independently replay all 26 direct Table-3 minimal-representative collapses (261 -> 235)
     parent_t3 = {cid: cid for cid in t3_map}
 
     def find_t3(x: str) -> str:
@@ -433,27 +409,7 @@ def verify_bundle(data: dict) -> None:
         if find_t2(cid) != find_t3(cid):
             fail(f"Table-2 vs Table-3 partition mismatch on `{cid}`: {find_t2(cid)} != {find_t3(cid)}")
 
-    # 4. Verify the 137-move swap replay (`acEquiv_p2Raw_swap`) step-by-step
-    p27_src, p27_dst = EXPECTED_PEAK27_ENDPOINTS
-    if (p27.get("r1_src"), p27.get("r2_src")) != p27_src:
-        fail(f"p2_raw_atomic_peak_27: unexpected source endpoints {(p27.get('r1_src'), p27.get('r2_src'))}")
-    if (p27.get("r1_dst"), p27.get("r2_dst")) != p27_dst:
-        fail(f"p2_raw_atomic_peak_27: unexpected target endpoints {(p27.get('r1_dst'), p27.get('r2_dst'))}")
-    p27_mr, p27_mt = check_item_caps(p27, EXPECTED_PEAK27_CAPS, "p2_raw_atomic_peak_27")
-    p27_ops = p27.get("primitive_opcodes", "")
-    if len(p27_ops) != 137 or int(p27.get("primitive_move_count", -1)) != 137:
-        fail(f"p2_raw_atomic_peak_27: expected 137 atomic moves, got {len(p27_ops)}")
-    got_p27 = replay_opcodes(
-        p27_src,
-        p27_ops,
-        "p2_raw_atomic_peak_27",
-        max_rel_cap=p27_mr,
-        max_tot_cap=p27_mt,
-    )
-    if got_p27 != p27_dst:
-        fail(f"p2_raw_atomic_peak_27: replay reached {got_p27}, expected {p27_dst}")
-
-    # 5. Replay hardcoded {autTransvectionX, autSwap} Aut(F_2) generators on 14_1, 14_2, X1
+    # 4. Replay hardcoded {autTransvectionX, autSwap} Aut(F_2) generators on 14_1, 14_2, X1
     seen_l14: set[tuple[str, str]] = set()
     for idx, item in enumerate(l14):
         ctx = f"length14_aut_f2_generators[{idx}]"
@@ -498,40 +454,7 @@ def verify_bundle(data: dict) -> None:
     if seen_l14 != required_l14:
         fail(f"missing required length-14 Aut(F_2) generator ledgers: got {sorted(seen_l14)}")
 
-    # 6. Replay hardcoded D_6 dihedral reflection generators on X2 = T(1, 2; 3, 1)
-    seen_x2: set[str] = set()
-    for idx, item in enumerate(x2_dih):
-        ctx = f"x2_dihedral_generators[{idx}]"
-        if item.get("class_id") != "X2":
-            fail(f"{ctx}: expected class_id `X2`")
-        aut_name = item["automorphism"]
-        if aut_name not in EXPECTED_X2_DIHEDRAL_GENERATORS:
-            fail(f"{ctx}: unknown X2 dihedral generator `{aut_name}`")
-        r1 = free_red(item["r1"])
-        r2 = free_red(item["r2"])
-        if (r1, r2) != EXPECTED_X2_PRESENTATION:
-            fail(f"{ctx}: presentation {(r1, r2)} != hardcoded X2 pair {EXPECTED_X2_PRESENTATION}")
-        img_x = free_red(item["img_x"])
-        img_y = free_red(item["img_y"])
-        if (img_x, img_y) != EXPECTED_X2_DIHEDRAL_GENERATORS[aut_name]:
-            fail(
-                f"{ctx}: unexpected generator images {(img_x, img_y)} for `{aut_name}`, "
-                f"expected {EXPECTED_X2_DIHEDRAL_GENERATORS[aut_name]}"
-            )
-        mr, mt = check_item_caps(item, EXPECTED_X2_DIHEDRAL_CAPS[aut_name], ctx)
-        ops = item["primitive_opcodes"]
-        if len(ops) != int(item["primitive_move_count"]):
-            fail(f"{ctx}: move count mismatch")
-        expected = (apply_aut_word(r1, img_x, img_y), apply_aut_word(r2, img_x, img_y))
-        got = replay_opcodes((r1, r2), ops, ctx, max_rel_cap=mr, max_tot_cap=mt)
-        if got != expected:
-            fail(f"{ctx}: replay reached {got}, expected {expected}")
-        seen_x2.add(aut_name)
-
-    if seen_x2 != set(EXPECTED_X2_DIHEDRAL_GENERATORS):
-        fail(f"missing X2 dihedral reflection ledgers: got {sorted(seen_x2)}")
-
-    # 7. Replay all 5 direct atomic length-14 census-block collapses (9 blocks -> <= 4 classes)
+    # 5. Replay all 5 direct atomic length-14 census-block collapses (9 blocks -> <= 4 classes)
     seen_census: set[str] = set()
     total_census_moves = 0
     for idx, item in enumerate(census5):
@@ -564,9 +487,8 @@ def verify_bundle(data: dict) -> None:
         f"Verified 550 unsolved benchmark presentations across 261 Table-3 classes, "
         f"26 independent Table-2 cross-class AC collapses ({total_prim_t2} atomic AC1/AC2/AC3 moves) "
         f"and 26 independent direct Table-3 minimal-representative collapses ({total_prim_t3} atomic moves) "
-        f"reducing 261 -> 235 open classes, 137-move p2Raw swap certificate, "
+        f"reducing 261 -> 235 open classes, "
         f"6 length-checked Aut(F_2) generator ledgers on 14_1/14_2/X1, "
-        f"2 length-checked X2 D_6 dihedral reflection ledgers, "
         f"and 5 length-checked direct length-14 census-block collapses ({total_census_moves} atomic moves)."
     )
 

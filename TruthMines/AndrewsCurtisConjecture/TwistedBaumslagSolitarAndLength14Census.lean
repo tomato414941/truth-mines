@@ -1,375 +1,38 @@
 import TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses
 
 /-!
-# Twisted Baumslag–Solitar Reflection Towers and Complete Collapse of the Length-14 Census Blocks
+# Full `Aut(F₂)`-Invariance of `X1` and Collapse of 9 Length-14 Census Block Representatives
 
-This module establishes two coupled structural advances on the unstabilized rank-2 Andrews–Curtis
-frontier:
+This module establishes literal `ACEquiv` merges across the explicit length-14 block representatives
+from Gaur's length-14 census (`10.5281/zenodo.24035724`, November 2026):
 
-1. **Twisted Baumslag–Solitar Reflection Invariance and the Four-Parameter Dihedral Tower
-   `T(a, b; c, d)`**:
-   - For all integers `a c : ℤ` and every second relator `W : FreeGroup (Fin 2)`, the orientation-
-     reversing reflection `autTwistedReflectY c : (x, y) ↦ (x, y⁻¹ x⁻ᶜ)` is realized by elementary
-     Andrews–Curtis moves on `![x^(a+c) y x⁻ᵃ y, W]` (`acEquiv_autTwistedReflectY_twistedBS`), and
-     symmetrically `autTwistedReflectX d : (x, y) ↦ (x⁻¹ y⁻ᵈ, y)` stabilizes
-     `![W, y^(b+d) x y⁻ᵇ x]` (`acEquiv_autTwistedReflectX_twistedBSY_slot1`).
-   - Consequently, every presentation in the four-parameter **Twisted Baumslag–Solitar Tower**
-     `twistedBSTower a b c d = ![x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x]` is `ACEquiv`-invariant under
-     the dihedral reflection subgroup `TwistedDihedralAutF2 c d = ⟨κ_c, κ̃_d, -I₂, Inn(F₂)⟩`
-     (`acEquiv_twistedDihedralAut_twistedBSTower`), and satisfies the parameter reflection dualities
-     `a ↔ -a - c` and `b ↔ -b - d`.
-   - Both non-Miller–Schupp / non-Akbulut–Kirby classes in Gaur's November 2026 complete length-14
-     census (`10.5281/zenodo.24035724`) belong to the unimodular sub-tower `(c, d) = (3, 1)`:
-     `X2 = twistedBSTower 1 2 3 1` (inheriting `D₆ ⋊ Inn(F₂)` dihedral invariance) and
-     `X1 ~_{AC} twistedBSTower 2 1 3 1`.
-
-2. **Full `MulAut (FreeGroup (Fin 2))`-Invariance of `X1` and Literal `ACEquiv`
-   Collapse of All `X1`, `X3`, and `X4` Length-14 Census Blocks**:
-   - `acEquiv_autF2_length14CensusX1`, `acEquiv_autF2_twistedBSTower_two_one`:
-     Proves that Gaur's largest undecided length-14 class `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩`
-     (and `twistedBSTower 2 1 3 1`) is `ACEquiv`-invariant under the entire
-     automorphism group `MulAut (FreeGroup (Fin 2))`.
-   - `collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
-     `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
-     Upgrades Gaur's `Out(F₂)` *triviality* joins across the four `X1` block representatives,
-     both `X3` block representatives, and both `X4` block representatives to **literal `ACEquiv` equivalences**, collapsing the 9 undecided length-14 block representatives
-     to **at most 4** literal `ACEquiv` classes (`X1`, `X2`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`) —
-     and, conditional on Gaur's intra-block literal-AC census partition (`10.5281/zenodo.24035724`),
-     grouping the 46 non-`X2` presentations into at most 3 `Aut(F₂)`-invariant literal `ACEquiv`
-     classes.
+- `acEquiv_autF2_length14CensusX1`, `acEquiv_twistedBSTower_two_one_length14CensusX1`,
+  `acEquiv_autF2_twistedBSTower_two_one`:
+  Proves that `length14CensusX1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩` (and
+  `twistedBSTower 2 1 3 1 = ⟨x, y | x⁵ y x⁻² y, y² x y⁻¹ x⟩`) is `ACEquiv`-invariant under the
+  full automorphism group `MulAut (FreeGroup (Fin 2))`.
+- `collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
+  `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
+  Proves `∀ φ : MulAut (FreeGroup (Fin 2)), ACEquiv (applyAut φ rep) target` for the five secondary
+  length-14 block representatives `rep`, collapsing the 9 explicit length-14 block representatives
+  (`X1`, `X1_block2`, `X1_block3`, `X1_block4`, `X2`, `14_1`, `X3_block2`, `14_2`, `X4_block2`) to
+  at most 4 literal `ACEquiv` classes (`X1`, `X2`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`).
 -/
 
 set_option autoImplicit false
 
 namespace TruthMines.AndrewsCurtisConjecture
 
-/-! ### Section 1: Twisted Baumslag–Solitar Reflection Invariance -/
-
-/-- First-slot twisted Baumslag–Solitar relator `R_tw(a, c) = x^(a + c) * y * (x^a)⁻¹ * y`. -/
-def twistedBSRelator (a c : ℤ) : FreeGroup (Fin 2) :=
-  genX ^ (a + c) * genY * (genX ^ a)⁻¹ * genY
-
 /-- Second-slot twisted Baumslag–Solitar relator `R_tw,Y(b, d) = y^(b + d) * x * (y^b)⁻¹ * x`. -/
 def twistedBSRelatorY (b d : ℤ) : FreeGroup (Fin 2) :=
   genY ^ (b + d) * genX * (genY ^ b)⁻¹ * genX
 
-/-- Orientation-reversing reflection `κ_c : (x, y) ↦ (x, y⁻¹ * (x^c)⁻¹)` in `MulAut (FreeGroup (Fin 2))`. -/
-def autTwistedReflectY (c : ℤ) : MulAut (FreeGroup (Fin 2)) :=
-  mkMulAut
-    (liftTwo genX (genY⁻¹ * (genX ^ c)⁻¹))
-    (liftTwo genX ((genX ^ c)⁻¹ * genY⁻¹))
-    (liftTwo_comp_id (by simp) (by
-      simp only [map_mul, map_inv, map_zpow, liftTwo_genX, liftTwo_genY]
-      group))
-    (liftTwo_comp_id (by simp) (by
-      simp only [map_mul, map_inv, map_zpow, liftTwo_genX, liftTwo_genY]
-      group))
-
-@[simp]
-lemma autTwistedReflectY_genX (c : ℤ) : autTwistedReflectY c genX = genX := by
-  simp [autTwistedReflectY]
-
-@[simp]
-lemma autTwistedReflectY_genY (c : ℤ) :
-    autTwistedReflectY c genY = genY⁻¹ * (genX ^ c)⁻¹ := by
-  simp [autTwistedReflectY]
-
-/-- Dual orientation-reversing reflection `κ̃_d : (x, y) ↦ (x⁻¹ * (y^d)⁻¹, y)` in
-`MulAut (FreeGroup (Fin 2))`. -/
-def autTwistedReflectX (d : ℤ) : MulAut (FreeGroup (Fin 2)) :=
-  autSwap * autTwistedReflectY d * autSwap
-
-lemma autSwap_twistedBSRelator (a c : ℤ) :
-    autSwap (twistedBSRelator a c) = twistedBSRelatorY a c := by
-  dsimp only [twistedBSRelator, twistedBSRelatorY]
-  simp only [map_mul, map_inv, map_zpow, autSwap_genX, autSwap_genY]
-
-lemma autSwap_twistedBSRelatorY (b d : ℤ) :
-    autSwap (twistedBSRelatorY b d) = twistedBSRelator b d := by
-  dsimp only [twistedBSRelator, twistedBSRelatorY]
-  simp only [map_mul, map_inv, map_zpow, autSwap_genX, autSwap_genY]
-
-/-- Inductive letter-by-letter action of `autTwistedReflectY c` on the second slot modulo
-`twistedBSRelator a c` in slot 0. -/
-lemma acEquiv_twistedReflectY_slot1_aux (a c : ℤ) :
-    ∀ (L : List (Fin 2 × Bool)) (pref : FreeGroup (Fin 2)),
-      ACEquiv
-        ![twistedBSRelator a c, pref * ((genX ^ a)⁻¹ * FreeGroup.mk L * genX ^ a)]
-        ![twistedBSRelator a c, pref * autTwistedReflectY c (FreeGroup.mk L)] := by
-  intro L
-  induction L with
-  | nil =>
-    intro pref
-    have hOne : FreeGroup.mk ([] : List (Fin 2 × Bool)) = 1 := FreeGroup.one_eq_mk.symm
-    rw [hOne, map_one]
-    have hgrp : pref * ((genX ^ a)⁻¹ * (1 : FreeGroup (Fin 2)) * genX ^ a) = pref * 1 := by group
-    rw [hgrp]
-    exact ACEquiv.refl _
-  | cons hd tl ih =>
-    intro pref
-    rcases hd with ⟨k, b⟩
-    have hmk : FreeGroup.mk ((k, b) :: tl) = signedGen k b * FreeGroup.mk tl := by
-      have hhd : signedGen k b = FreeGroup.mk [(k, b)] := by cases b <;> rfl
-      rw [hhd, FreeGroup.mul_mk]; rfl
-    let tailConj : FreeGroup (Fin 2) := (genX ^ a)⁻¹ * FreeGroup.mk tl * genX ^ a
-    have hSplit :
-        pref * ((genX ^ a)⁻¹ * FreeGroup.mk ((k, b) :: tl) * genX ^ a) =
-          pref * ((genX ^ a)⁻¹ * signedGen k b * genX ^ a) * tailConj := by
-      rw [hmk]; dsimp only [tailConj]; group
-    rw [hSplit, hmk, map_mul]
-    have hConj1 :
-        ACEquiv
-          ![twistedBSRelator a c, pref * ((genX ^ a)⁻¹ * signedGen k b * genX ^ a) * tailConj]
-          ![twistedBSRelator a c, tailConj * pref * ((genX ^ a)⁻¹ * signedGen k b * genX ^ a)] :=
-      acEquiv_conj_slot1 _ _ tailConj (by group)
-    have hLetter :
-        ACEquiv
-          ![twistedBSRelator a c, tailConj * pref * ((genX ^ a)⁻¹ * signedGen k b * genX ^ a)]
-          ![twistedBSRelator a c, tailConj * pref * autTwistedReflectY c (signedGen k b)] := by
-      fin_cases k
-      · cases b
-        · change ACEquiv
-            ![twistedBSRelator a c, tailConj * pref * ((genX ^ a)⁻¹ * signedGen (0 : Fin 2) false * genX ^ a)]
-            ![twistedBSRelator a c, tailConj * pref * autTwistedReflectY c (signedGen (0 : Fin 2) false)]
-          have hEq :
-              tailConj * pref * ((genX ^ a)⁻¹ * signedGen (0 : Fin 2) false * genX ^ a) =
-                tailConj * pref * autTwistedReflectY c (signedGen (0 : Fin 2) false) := by
-            have hsg : signedGen (0 : Fin 2) false = genX⁻¹ := rfl
-            rw [hsg, map_inv, autTwistedReflectY_genX]; group
-          rw [hEq]; exact ACEquiv.refl _
-        · change ACEquiv
-            ![twistedBSRelator a c, tailConj * pref * ((genX ^ a)⁻¹ * signedGen (0 : Fin 2) true * genX ^ a)]
-            ![twistedBSRelator a c, tailConj * pref * autTwistedReflectY c (signedGen (0 : Fin 2) true)]
-          have hEq :
-              tailConj * pref * ((genX ^ a)⁻¹ * signedGen (0 : Fin 2) true * genX ^ a) =
-                tailConj * pref * autTwistedReflectY c (signedGen (0 : Fin 2) true) := by
-            have hsg : signedGen (0 : Fin 2) true = genX := rfl
-            rw [hsg, autTwistedReflectY_genX]; group
-          rw [hEq]; exact ACEquiv.refl _
-      · cases b
-        · change ACEquiv
-            ![twistedBSRelator a c, tailConj * pref * ((genX ^ a)⁻¹ * signedGen (1 : Fin 2) false * genX ^ a)]
-            ![twistedBSRelator a c, tailConj * pref * autTwistedReflectY c (signedGen (1 : Fin 2) false)]
-          exact acEquiv_mul_slot1 _ _ ((genX ^ a)⁻¹ * genY) (by
-            have hsg : signedGen (1 : Fin 2) false = genY⁻¹ := rfl
-            rw [hsg, map_inv, autTwistedReflectY_genY]
-            dsimp only [twistedBSRelator]
-            rw [zpow_add]
-            group)
-        · change ACEquiv
-            ![twistedBSRelator a c, tailConj * pref * ((genX ^ a)⁻¹ * signedGen (1 : Fin 2) true * genX ^ a)]
-            ![twistedBSRelator a c, tailConj * pref * autTwistedReflectY c (signedGen (1 : Fin 2) true)]
-          exact acEquiv_mulInv_slot1 _ _ ((genX ^ a)⁻¹) (by
-            have hsg : signedGen (1 : Fin 2) true = genY := rfl
-            rw [hsg, autTwistedReflectY_genY]
-            dsimp only [twistedBSRelator]
-            rw [zpow_add]
-            group)
-    have hConj2 :
-        ACEquiv
-          ![twistedBSRelator a c, tailConj * pref * autTwistedReflectY c (signedGen k b)]
-          ![twistedBSRelator a c, (pref * autTwistedReflectY c (signedGen k b)) * tailConj] :=
-      acEquiv_conj_slot1 _ _ tailConj⁻¹ (by group)
-    have hNext := ih (pref * autTwistedReflectY c (signedGen k b))
-    have hAssoc :
-        (pref * autTwistedReflectY c (signedGen k b)) * tailConj =
-          (pref * autTwistedReflectY c (signedGen k b)) *
-            ((genX ^ a)⁻¹ * FreeGroup.mk tl * genX ^ a) := rfl
-    rw [hAssoc] at hConj2
-    have hEnd :
-        (pref * autTwistedReflectY c (signedGen k b)) * autTwistedReflectY c (FreeGroup.mk tl) =
-          pref * (autTwistedReflectY c (signedGen k b) * autTwistedReflectY c (FreeGroup.mk tl)) := by
-      group
-    rw [hEnd] at hNext
-    exact hConj1.trans (hLetter.trans (hConj2.trans hNext))
-
-/-- **Theorem 6a (Twisted Baumslag–Solitar Reflection Invariance)**:
-For all integers `a c : ℤ` and every second relator `W : FreeGroup (Fin 2)`, the orientation-
-reversing reflection `autTwistedReflectY c` stabilizes `![twistedBSRelator a c, W]` up to
-elementary Andrews–Curtis moves. -/
-theorem acEquiv_autTwistedReflectY_twistedBS (a c : ℤ) (W : FreeGroup (Fin 2)) :
-    ACEquiv
-      (applyAut (autTwistedReflectY c) ![twistedBSRelator a c, W])
-      ![twistedBSRelator a c, W] := by
-  let L := W.toWord
-  have hW : W = FreeGroup.mk L := (FreeGroup.mk_toWord (x := W)).symm
-  rw [hW]
-  have hStart :
-      ACEquiv
-        ![twistedBSRelator a c, FreeGroup.mk L]
-        ![twistedBSRelator a c, (genX ^ a)⁻¹ * FreeGroup.mk L * genX ^ a] :=
-    acEquiv_conj_slot1 _ _ ((genX ^ a)⁻¹) (by group)
-  have hMid :
-      ACEquiv
-        ![twistedBSRelator a c, (genX ^ a)⁻¹ * FreeGroup.mk L * genX ^ a]
-        ![twistedBSRelator a c, autTwistedReflectY c (FreeGroup.mk L)] := by
-    simpa only [one_mul] using acEquiv_twistedReflectY_slot1_aux a c L 1
-  have hSlot0a :
-      ACEquiv
-        ![twistedBSRelator a c, autTwistedReflectY c (FreeGroup.mk L)]
-        ![(twistedBSRelator a c)⁻¹, autTwistedReflectY c (FreeGroup.mk L)] :=
-    acEquiv_inv_slot0 _ _ rfl
-  have hSlot0b :
-      ACEquiv
-        ![(twistedBSRelator a c)⁻¹, autTwistedReflectY c (FreeGroup.mk L)]
-        ![autTwistedReflectY c (twistedBSRelator a c), autTwistedReflectY c (FreeGroup.mk L)] :=
-    acEquiv_conj_slot0 _ _ (genX ^ c * genY) (by
-      dsimp only [twistedBSRelator]
-      simp only [map_mul, map_inv, map_zpow, autTwistedReflectY_genX, autTwistedReflectY_genY]
-      rw [zpow_add]
-      group)
-  have hPair :
-      applyAut (autTwistedReflectY c) ![twistedBSRelator a c, FreeGroup.mk L] =
-        ![autTwistedReflectY c (twistedBSRelator a c), autTwistedReflectY c (FreeGroup.mk L)] :=
-    applyAut_pair (autTwistedReflectY c) rfl rfl
-  rw [hPair]
-  exact (hStart.trans (hMid.trans (hSlot0a.trans hSlot0b))).symm
-
-/-- Dual second-slot reflection theorem for `twistedBSRelatorY b d` under `autTwistedReflectX d`. -/
-theorem acEquiv_autTwistedReflectX_twistedBSY_slot1 (b d : ℤ) (W : FreeGroup (Fin 2)) :
-    ACEquiv
-      (applyAut (autTwistedReflectX d) ![W, twistedBSRelatorY b d])
-      ![W, twistedBSRelatorY b d] := by
-  have hBase := acEquiv_autTwistedReflectY_twistedBS b d (autSwap W)
-  have hImg := acEquiv_applyAut autSwap hBase
-  have hL :
-      applyAut autSwap (applyAut (autTwistedReflectY d) ![twistedBSRelator b d, autSwap W]) =
-        ![autSwap (autTwistedReflectY d (twistedBSRelator b d)),
-          autTwistedReflectX d W] := by
-    rw [← applyAut_mul]
-    refine applyAut_pair (autSwap * autTwistedReflectY d) ?_ ?_
-    · rfl
-    · change autSwap (autTwistedReflectY d (autSwap W)) = autTwistedReflectX d W
-      rfl
-  have hR :
-      applyAut autSwap ![twistedBSRelator b d, autSwap W] =
-        ![twistedBSRelatorY b d, W] := by
-    refine applyAut_pair autSwap (autSwap_twistedBSRelator b d) ?_
-    change (autSwap * autSwap) W = W
-    rw [autSwap_mul_autSwap]; rfl
-  have hRel :
-      autSwap (autTwistedReflectY d (twistedBSRelator b d)) =
-        autTwistedReflectX d (twistedBSRelatorY b d) := by
-    rw [← autSwap_twistedBSRelator b d]
-    dsimp only [autTwistedReflectX]
-    change autSwap (autTwistedReflectY d (twistedBSRelator b d)) =
-      autSwap (autTwistedReflectY d ((autSwap * autSwap) (twistedBSRelator b d)))
-    rw [autSwap_mul_autSwap]; rfl
-  rw [hL, hR, hRel] at hImg
-  have hLHS :
-      applyAut (autTwistedReflectX d) ![W, twistedBSRelatorY b d] =
-        ![autTwistedReflectX d W, autTwistedReflectX d (twistedBSRelatorY b d)] :=
-    applyAut_pair (autTwistedReflectX d) rfl rfl
-  rw [hLHS]
-  exact (acEquiv_swap_pair _ _).trans (hImg.trans (acEquiv_swap_pair _ _))
-
-/-! ### Section 2: The Four-Parameter Twisted Baumslag–Solitar Dihedral Tower -/
-
-/-- The four-parameter Twisted Baumslag–Solitar Tower
-`T(a, b; c, d) = ⟨x, y | x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x⟩`. -/
+/-- Twisted Baumslag–Solitar presentation
+`T(a, b; c, d) = ⟨x, y | x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x⟩` (used at `(2, 1, 3, 1)` for `X1`). -/
 def twistedBSTower (a b c d : ℤ) : BalancedPresentation 2 :=
   ![twistedBSRelator a c, twistedBSRelatorY b d]
 
-/-- Dihedral reflection subgroup `TwistedDihedralAutF2 c d ≤ MulAut (FreeGroup (Fin 2))` generated by
-`autTwistedReflectY c`, `autTwistedReflectX d`, `autInvertBoth`, and `Inn(F₂)`. -/
-def TwistedDihedralAutF2 (c d : ℤ) : Subgroup (MulAut (FreeGroup (Fin 2))) :=
-  Subgroup.closure
-    ({autTwistedReflectY c, autTwistedReflectX d, autInvertBoth} ∪ Set.range innerAut)
-
-/-- `autInvertBoth : (x, y) ↦ (x⁻¹, y⁻¹)` stabilizes `twistedBSTower a b c d` for all `a b c d : ℤ`. -/
-theorem acEquiv_autInvertBoth_twistedBSTower (a b c d : ℤ) :
-    ACEquiv (applyAut autInvertBoth (twistedBSTower a b c d)) (twistedBSTower a b c d) := by
-  have hL :
-      applyAut autInvertBoth (twistedBSTower a b c d) =
-        ![autInvertBoth (twistedBSRelator a c), autInvertBoth (twistedBSRelatorY b d)] :=
-    applyAut_pair autInvertBoth rfl rfl
-  rw [hL]
-  have h0a :
-      ACEquiv
-        ![autInvertBoth (twistedBSRelator a c), autInvertBoth (twistedBSRelatorY b d)]
-        ![(autInvertBoth (twistedBSRelator a c))⁻¹, autInvertBoth (twistedBSRelatorY b d)] :=
-    acEquiv_inv_slot0 _ _ rfl
-  have h0b :
-      ACEquiv
-        ![(autInvertBoth (twistedBSRelator a c))⁻¹, autInvertBoth (twistedBSRelatorY b d)]
-        ![twistedBSRelator a c, autInvertBoth (twistedBSRelatorY b d)] :=
-    acEquiv_conj_slot0 _ _ (genX ^ (a + c)) (by
-      dsimp only [twistedBSRelator]
-      simp only [map_mul, map_inv, map_zpow, autInvertBoth_genX, autInvertBoth_genY]
-      group)
-  have h1a :
-      ACEquiv
-        ![twistedBSRelator a c, autInvertBoth (twistedBSRelatorY b d)]
-        ![twistedBSRelator a c, (autInvertBoth (twistedBSRelatorY b d))⁻¹] :=
-    acEquiv_inv_slot1 _ _ rfl
-  have h1b :
-      ACEquiv
-        ![twistedBSRelator a c, (autInvertBoth (twistedBSRelatorY b d))⁻¹]
-        (twistedBSTower a b c d) :=
-    acEquiv_conj_slot1 _ _ (genY ^ (b + d)) (by
-      dsimp only [twistedBSRelatorY]
-      simp only [map_mul, map_inv, map_zpow, autInvertBoth_genX, autInvertBoth_genY]
-      group)
-  exact h0a.trans (h0b.trans (h1a.trans h1b))
-
-/-- **Theorem 6b (Dihedral Reflection Invariance of the Four-Parameter Twisted BS Tower)**:
-For all integers `a b c d : ℤ`, every automorphism `φ ∈ TwistedDihedralAutF2 c d` stabilizes
-`twistedBSTower a b c d` up to elementary Andrews–Curtis moves. -/
-theorem acEquiv_twistedDihedralAut_twistedBSTower (a b c d : ℤ)
-    {φ : MulAut (FreeGroup (Fin 2))} (hφ : φ ∈ TwistedDihedralAutF2 c d) :
-    ACEquiv (applyAut φ (twistedBSTower a b c d)) (twistedBSTower a b c d) := by
-  refine acEquiv_of_mem_closure ?_ hφ
-  intro ξ hξ
-  rcases hξ with hgen | ⟨w, rfl⟩
-  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hgen
-    rcases hgen with rfl | rfl | rfl
-    · exact acEquiv_autTwistedReflectY_twistedBS a c (twistedBSRelatorY b d)
-    · exact acEquiv_autTwistedReflectX_twistedBSY_slot1 b d (twistedBSRelator a c)
-    · exact acEquiv_autInvertBoth_twistedBSTower a b c d
-  · exact acEquiv_innerAut w (twistedBSTower a b c d)
-
-/-- Swap duality `applyAut autSwap (twistedBSTower a b c d) ~_{AC} twistedBSTower b a d c`. -/
-theorem acEquiv_autSwap_twistedBSTower (a b c d : ℤ) :
-    ACEquiv (applyAut autSwap (twistedBSTower a b c d)) (twistedBSTower b a d c) := by
-  have hPair :
-      applyAut autSwap (twistedBSTower a b c d) =
-        ![twistedBSRelatorY a c, twistedBSRelator b d] :=
-    applyAut_pair autSwap (autSwap_twistedBSRelator a c) (autSwap_twistedBSRelatorY b d)
-  rw [hPair]
-  exact acEquiv_swap_pair (twistedBSRelatorY a c) (twistedBSRelator b d)
-
-/-- Left parameter reflection symmetry `T(-a - c, b; c, d) ~_{AC} T(a, b; c, d)`. -/
-theorem acEquiv_twistedBSTower_reflect_left (a b c d : ℤ) :
-    ACEquiv (twistedBSTower (-a - c) b c d) (twistedBSTower a b c d) := by
-  refine acEquiv_conj_slot0 _ _ (genX ^ (a + c) * genY) ?_
-  dsimp only [twistedBSRelator]
-  have h1 : (-a - c) + c = -a := by omega
-  have h2 : -a - c = -(a + c) := by omega
-  rw [h1, zpow_neg, h2, zpow_neg, inv_inv]
-  group
-
-/-- Right parameter reflection symmetry `T(a, -b - d; c, d) ~_{AC} T(a, b; c, d)`. -/
-theorem acEquiv_twistedBSTower_reflect_right (a b c d : ℤ) :
-    ACEquiv (twistedBSTower a (-b - d) c d) (twistedBSTower a b c d) := by
-  refine acEquiv_conj_slot1 _ _ (genY ^ (b + d) * genX) ?_
-  dsimp only [twistedBSRelatorY]
-  have h1 : (-b - d) + d = -b := by omega
-  have h2 : -b - d = -(b + d) := by omega
-  rw [h1, zpow_neg, h2, zpow_neg, inv_inv]
-  group
-
-/-- Gaur's undecided length-14 orbit representative `X2 = T(1, 2; 3, 1) = ⟨x, y | x⁴ y x⁻¹ y, y³ x y⁻² x⟩`. -/
-def length14CensusX2 : BalancedPresentation 2 :=
-  twistedBSTower 1 2 3 1
-
-/-- `X2` is `ACEquiv`-invariant under the dihedral reflection subgroup
-`TwistedDihedralAutF2 3 1` (projecting to `D₆` of order 12 in `GL₂(ℤ)`). -/
-theorem acEquiv_twistedDihedralAut_length14CensusX2
-    {φ : MulAut (FreeGroup (Fin 2))} (hφ : φ ∈ TwistedDihedralAutF2 3 1) :
-    ACEquiv (applyAut φ length14CensusX2) length14CensusX2 :=
-  acEquiv_twistedDihedralAut_twistedBSTower 1 2 3 1 hφ
-
-/-! ### Section 3: Full `Aut(F₂)`-Invariance of `X1` and Length-14 Census Collapses -/
+/-! ### Full `Aut(F₂)`-Invariance of `X1` and Length-14 Block Representative Collapses -/
 
 /-- Gaur's 22-presentation length-14 orbit leader `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩`. -/
 def length14CensusX1 : BalancedPresentation 2 :=
@@ -641,8 +304,8 @@ lemma acEquiv_autSwap_length14CensusX1 :
   rw [h2] at h1
   exact h1.symm
 
-/-- **Theorem 6c (Full `Aut(F₂)`-Invariance of Length-14 Class `X1`)**:
-Every automorphism `φ : MulAut (FreeGroup (Fin 2))` stabilizes `length14CensusX1` up to
+/-- Full `Aut(F₂)`-invariance of `length14CensusX1`:
+every automorphism `φ : MulAut (FreeGroup (Fin 2))` stabilizes `length14CensusX1` up to
 elementary Andrews–Curtis moves. -/
 theorem acEquiv_autF2_length14CensusX1 (φ : MulAut (FreeGroup (Fin 2))) :
     ACEquiv (applyAut φ length14CensusX1) length14CensusX1 := by
@@ -1189,10 +852,10 @@ theorem collapse_X3_nonMS_block_autF2 (φ : MulAut (FreeGroup (Fin 2))) :
       (genX⁻¹ * (genX⁻¹ ^ 2 * genY⁻¹ * genX ^ 2 * genY⁻¹))
       (baumslagSolitarRelator 2)
   have hChain : ACEquiv (evalPair ([letX, letX, letY, letY, letXi, letXi, letYi], [letX, letY, letX, letY, letXi, letYi, letYi])) (millerSchuppP2 2) :=
-    (acEquiv_quotient_step ((autInvertX * autInvertY)) acEquiv_autF2_millerSchuppP2_two x3q_step_0 (acEquiv_quotient_step ((autTransvectionX * (autInvertY * autInvertX))) acEquiv_autF2_millerSchuppP2_two x3q_step_1 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_2 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_3 (acEquiv_quotient_step (autSwap) acEquiv_autF2_millerSchuppP2_two x3q_step_4 (acEquiv_quotient_step ((autTransvectionY⁻¹ * (autTransvectionY⁻¹ * (autTransvectionY⁻¹ * autInvertX)))) acEquiv_autF2_millerSchuppP2_two x3q_step_5 (acEquiv_quotient_step ((autTransvectionX⁻¹ * (autInvertY * autTransvectionY⁻¹))) acEquiv_autF2_millerSchuppP2_two x3q_step_6 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_7 (acEquiv_quotient_step ((autTransvectionY⁻¹ * autTransvectionY⁻¹)) acEquiv_autF2_millerSchuppP2_two x3q_step_8 (acEquiv_quotient_step ((autTransvectionY * (autInvertX * autSwap))) acEquiv_autF2_millerSchuppP2_two x3q_step_9 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_10 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_11 (acEquiv_quotient_step ((autInvertY * (autTransvectionY⁻¹ * (autTransvectionY⁻¹ * autTransvectionY⁻¹)))) acEquiv_autF2_millerSchuppP2_two x3q_step_12 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_13 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_14 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_15 (acEquiv_quotient_step ((autTransvectionY⁻¹ * autInvertX)) acEquiv_autF2_millerSchuppP2_two x3q_step_16 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_17 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_18 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_19 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_20 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_21 (acEquiv_quotient_step ((autTransvectionY * (autInvertX * autSwap))) acEquiv_autF2_millerSchuppP2_two x3q_step_22 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_23 (acEquiv_quotient_step (autInvertX) acEquiv_autF2_millerSchuppP2_two x3q_step_24 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_25 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_26 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_27 (acEquiv_quotient_step ((autTransvectionY * (autTransvectionY * (autTransvectionY * autInvertX)))) acEquiv_autF2_millerSchuppP2_two x3q_step_28 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_29 (acEquiv_quotient_step (autSwap) acEquiv_autF2_millerSchuppP2_two x3q_step_30 (acEquiv_quotient_step (1) acEquiv_autF2_millerSchuppP2_two x3q_step_31 (acEquiv_quotient_step ((autInvertX * autInvertY)) acEquiv_autF2_millerSchuppP2_two x3q_step_32 hEndP2)))))))))))))))))))))))))))))))))
+    (acEquiv_quotient_step ((autInvertX * autInvertY)) (acEquiv_autF2_millerSchuppP2 2) x3q_step_0 (acEquiv_quotient_step ((autTransvectionX * (autInvertY * autInvertX))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_1 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_2 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_3 (acEquiv_quotient_step (autSwap) (acEquiv_autF2_millerSchuppP2 2) x3q_step_4 (acEquiv_quotient_step ((autTransvectionY⁻¹ * (autTransvectionY⁻¹ * (autTransvectionY⁻¹ * autInvertX)))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_5 (acEquiv_quotient_step ((autTransvectionX⁻¹ * (autInvertY * autTransvectionY⁻¹))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_6 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_7 (acEquiv_quotient_step ((autTransvectionY⁻¹ * autTransvectionY⁻¹)) (acEquiv_autF2_millerSchuppP2 2) x3q_step_8 (acEquiv_quotient_step ((autTransvectionY * (autInvertX * autSwap))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_9 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_10 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_11 (acEquiv_quotient_step ((autInvertY * (autTransvectionY⁻¹ * (autTransvectionY⁻¹ * autTransvectionY⁻¹)))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_12 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_13 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_14 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_15 (acEquiv_quotient_step ((autTransvectionY⁻¹ * autInvertX)) (acEquiv_autF2_millerSchuppP2 2) x3q_step_16 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_17 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_18 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_19 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_20 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_21 (acEquiv_quotient_step ((autTransvectionY * (autInvertX * autSwap))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_22 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_23 (acEquiv_quotient_step (autInvertX) (acEquiv_autF2_millerSchuppP2 2) x3q_step_24 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_25 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_26 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_27 (acEquiv_quotient_step ((autTransvectionY * (autTransvectionY * (autTransvectionY * autInvertX)))) (acEquiv_autF2_millerSchuppP2 2) x3q_step_28 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_29 (acEquiv_quotient_step (autSwap) (acEquiv_autF2_millerSchuppP2 2) x3q_step_30 (acEquiv_quotient_step (1) (acEquiv_autF2_millerSchuppP2 2) x3q_step_31 (acEquiv_quotient_step ((autInvertX * autInvertY)) (acEquiv_autF2_millerSchuppP2 2) x3q_step_32 hEndP2)))))))))))))))))))))))))))))))))
   have hStart : evalPair ([letX, letX, letY, letY, letXi, letXi, letYi], [letX, letY, letX, letY, letXi, letYi, letYi]) = length14CensusX3Block2 := by
     close_eval_pair
   rw [hStart] at hChain
-  exact (acEquiv_applyAut φ hChain).trans (acEquiv_autF2_millerSchuppP2_two φ)
+  exact (acEquiv_applyAut φ hChain).trans (acEquiv_autF2_millerSchuppP2 2 φ)
 
 end TruthMines.AndrewsCurtisConjecture

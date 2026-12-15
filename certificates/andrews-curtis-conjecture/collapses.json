@@ -4930,17 +4930,6 @@
       "primitive_opcodes": "abbbbbbbAxxYXXXiMImIiIMIxiaaaiMiIimiMIyXXyyyyyyyyxmXYYYYYYYYxxYIiABBBBBBBBaaBXXXYxxxmXXXyxxxAAAbbbbbbbaBBBBBBBaBABXXXYxxxmXXXyxxxAAAbbbbbbaBBBBBBBaBABABXXXYxxxmXXXyxxxAAAbbbbbaBBBBBBBaBABABABXXXYxxxmXXXyxxxAAAbbbbaBBBBBBBaBABABABABXXXYxxxmXXXyxxxAAAbbbaBBBBBBBaBABABABABABXXXYxxxmXXXyxxxAAAbbaBBBBBBBaBABABABABABABXXXYxxxmXXXyxxxAAAbaBBBBBBBaBABABABABABABABIyXXyxxmXXYxxYIAABBBBBBBaBABABABABABABABabIyXXyxxmXXYxxYIAABBBBBBaBABABABABABABABababIyXXyxxmXXYxxYIAABBBBBaBABABABABABABABabababIyXXyxxmXXYxxYIAABBBBaBABABABABABABABababababIyXXyxxmXXYxxYIAABBBaBABABABABABABABabababababIyXXyxxmXXYxxYIAABBaBABABABABABABABababababababIyXXyxxmXXYxxYIAABaBABABABABABABABabababababababiBABABABABABABAbaaaMAAABabababababababiXXXYxxYiMiIimiMXYXYXYXYXYXYXYXYxxmXXyxyxyxyxyxyxyxyxAAbababababababaBXYXYXYXYXYXYXYXYxyXyxyxyxyxyxyxmXYXYXYXYXYXYxYXyxyxyxyxyxyxyxyxABABABABABABaBAbababababababABBABABABABABABaababababababABIYXYXYXYXYXYXYXyxyxyxyxyxyxyyxxmXXYYXYXYXYXYXYXYxyxyxyxyxyxyxyIAABBABABABABABABaababababababABIYXYXYXYXYXYXYXyxyxyxyxyxyxyXYXyxxmXXYxyxYXYXYXYXYXYXYxyxyxyxyxyxyxyIAABabaBABABABABABABababababababABAABabaabaBiMiIimiMIyXYXXYXyxyxyxyxyxyxyxyxmXYXYXYXYXYXYXYXYxyxxyxYIiABABABABABABABABabaabaBXXYXXYxyxxmXXYXyxxyxxiAABAbaabaabIyXmxYIaIyXmxYIaIyXmxYIaIyXmxYIaIyXmxYIaIyXmxYIaXXYXXYxyxxxxxxxxmXXXXXXXXYXyxxyxxAAAAAAAABAbababababababaabXXYXXYxyxxyXYxxxxxxmXXXXXXyxYXXYXyxxyxxAAAAAAbaBAABAbabababababaabXXYXXYxyxxyXXYxxxxxxmXXXXXXyxxYXXYXyxxyxxAAAAAAbaaBAABAbababababaabXXYXXYxyxxyXXXYxxxxxxmXXXXXXyxxxYXXYXyxxyxxAAAAAAbaaaBAABAbabababaabXXYXXYxyxxyXXXXYxxxxxxmXXXXXXyxxxxYXXYXyxxyxxAAAAAAbaaaaBAABAbababaabXXYXXYxyxxyXXXXXYxxxxxxmXXXXXXyxxxxxYXXYXyxxyxxiAAAAAAbaaaaaBAABAbaabaabiBAABAbaabaaMAABAABabaabiXXYXXYxyxxyxYIyXXXXXXyxxxxxxmXXXXXXYxxxxxxYIAAAAAABaaaaaaBAABabaabXXXXXXXXyxxxxxxxmXXXXXXXYxxxxxxxxAAAAAABABaaaaaaBabXXXXXXXXyxxxxxxxmXXXXXXXYxxxxxxxxAAAAAAbaBABaaaaaaBiMiXXXXXXXXyxyxyIYXYXYxxxxxxxmXXXXXXXyxyxyIAAAAAAAbabaBABaaaaaaBIYXYXYxxxxxxmXXXXXXyxyxyIiAAAAAAbababABABaaaaabXYXYxxxxymYXymYXymYXymYXymxyxAAAAAAbabbbbbbbbABIYXYXYxxxxxxxmXXXXXXXyxyxyIAAAAAAAbabbbbbbbbABIXYXYxxxxxmXXXXXyxyxIAAAAAAbababABABaaaaaIXYXYxxxxmXXXXyxyxIAAAAAbababABABaaaaIXYXYxxxmXXXyxyxIAAAAbababABABaaaIXYXYxxmXXyxyxIAAAbababABABaaIYXYXYxxmXXyxyxyIiAAbababXYXYXyxyxmXYXYxyxyxABABabaBBBBBBBabbbbbbbiMiIimiMIXiABxImIXBBBBBBBAbbbbbbbxImIXBBBBBBBAbbbbbbbbIYImIyIBBBBBBBabbbbbbbIYImIyIBBBBBBBabbbbbbbbxImIXBBBBBBBBAABaaiMiIimiMIXXaBBBBBBBA"
     }
   ],
-  "p2_raw_atomic_peak_27": {
-    "lean_theorem": "TruthMines.AndrewsCurtisConjecture.acEquiv_p2Raw_swap",
-    "r1_src": "xxxYXXY",
-    "r2_src": "xyyXYYY",
-    "r1_dst": "xyyxYYY",
-    "r2_dst": "xxxyXXY",
-    "max_single_relator_length": 14,
-    "max_total_length": 27,
-    "primitive_move_count": 137,
-    "primitive_opcodes": "YXMxyYMyXiAMaiXiAMaiIXYxyxABXYXmxyxiababXYXyxiBABMbabiIyxyiBAMabixIyXmxYIiaByibAMaBiIxYbAABXXmxxiaabyXYMyxYXXXYiBAAMaabixxXXXYxxiBMbiIyyy"
-  },
   "length14_aut_f2_generators": [
     {
       "class_id": "14_2",
@@ -5023,34 +5012,6 @@
       "primitive_opcodes": "iBaMXIyXYmbbaIyxYXXXYmbaaaabxmAbaayxYXXXYmbaIymBabiaBAbAAMxxBxyXmaBAbAIxmABBBAbYmbABXYxyyxmABaBAYmbABBaIyXYmbaBAABaYXyxyXmaBAiBabbAbMYMYiBaMXyxYxxiAbaBBMyyXYYXyxxxmiAAABaaBBMyyXAAAABaIXmaByxYxymBAAAAIYXymBabXYiAbaaaabAMxYXiaBMyXIXXyxYxxmAAMyXXibABMyxYYibaBAMxyXXyxiabAMxYXYxyXBMyxYXMyxYibaBAMxyXXyiabABMyxYibaBAMxyXyXyxmABaiBBAbabMYxyiBMyXYYXyxAMxyXYMxyXiabABMyxYBBAIXYxYXYmbabAiMiIimiMYYYXXXAABa",
       "max_single_relator_length": 17,
       "max_total_length": 25
-    }
-  ],
-  "x2_dihedral_generators": [
-    {
-      "class_id": "X2",
-      "automorphism": "autTwistedReflectY_3",
-      "lean_theorem": "TruthMines.AndrewsCurtisConjecture.acEquiv_twistedDihedralAut_length14CensusX2",
-      "r1": "xxxxyXy",
-      "r2": "yyyxYYx",
-      "img_x": "x",
-      "img_y": "YXXX",
-      "primitive_move_count": 49,
-      "primitive_opcodes": "aBBabbAIXmxIaBAIXmxIaBAIXmxIbAyXmxYabAyXmxYAIyxxx",
-      "max_single_relator_length": 18,
-      "max_total_length": 29
-    },
-    {
-      "class_id": "X2",
-      "automorphism": "autTwistedReflectX_1",
-      "lean_theorem": "TruthMines.AndrewsCurtisConjecture.acEquiv_twistedDihedralAut_length14CensusX2",
-      "r1": "xxxxyXy",
-      "r2": "yyyxYYx",
-      "img_x": "XY",
-      "img_y": "y",
-      "primitive_move_count": 82,
-      "primitive_opcodes": "iMiIimiMbAbaaaBBIYYmyyIbbABBIYYmyyIbbABBIYYmyyIbbABBIYYmyyIbaBBxYYmyyXBIxyiMiIimiM",
-      "max_single_relator_length": 19,
-      "max_total_length": 29
     }
   ],
   "length14_census_collapses_5": [
