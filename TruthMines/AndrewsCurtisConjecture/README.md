@@ -1,397 +1,243 @@
-# Automorphism Invariance, Rank-2 vs. Stabilized Obstructions, Exact Cyclic-Peak Valleys, and Parametric Benchmark Collapses for the Andrews–Curtis Conjecture
+# Full-`ℤ` Automorphism Invariance, Benchmark & Length-14 Census Collapses, Endpoint-Matched Exact Cyclic Peaks, and Stabilized Nielsen Fox Separations for the Andrews–Curtis Conjecture
 
-This package establishes seventeen machine-checked theorem families (built on a first-principles
-formalization of Nielsen's 1924 `Aut(F₂)` generation theorem) in two-generator and stabilized
-Andrews–Curtis theory (`FreeGroup (Fin r)` under elementary moves `AC1` inversion, `AC2` right
-multiplication, and single-generator `AC3` conjugation), advancing the infinite-family
-automorphism-invariance, rank-2 vs. 1-stabilized obstruction, exact cyclic-peak valley threshold,
-and equivalence-class reduction problems studied by Miller–Schupp (1999), Panteleev–Ushakov
-(*arXiv:1609.00325*, 2016), Lackenby (*arXiv:2606.06122*, June 2026), Fagan, Tarquini, Shehper,
-Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, July 2026), and Gaur
-(*Zenodo* `10.5281/zenodo.24035724`, November 2026).
+This package formalizes in Lean 4 (`FreeGroup (Fin r)` under elementary moves `AC1` inversion,
+`AC2` right multiplication, and single-generator `AC3` conjugation, with zero `sorry` and zero
+`native_decide`) five externally anchored theorem families advancing the parametric automorphism-invariance,
+equivalence-class reduction, exact cyclic-peak threshold, and stabilized two-sided Nielsen (`Q**`)
+separation problems of Miller–Schupp (1999), Panteleev–Ushakov (*arXiv:1609.00325*, 2016),
+Lackenby (*arXiv:2606.06122*, June 2026), Fagan, Tarquini, Shehper, Gukov et al. (*ICML 2026*,
+*arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, July 2026), and Gaur (*Zenodo*
+`10.5281/zenodo.24035724`, `pragyaangaur/andrews-curtis-conjecture`, November 2026).
 
 ## Main Results
 
-1. **Universal Baumslag–Solitar `BS(n, n + 1)` Transvection Invariance
-   (`BaumslagSolitarTransvections.lean`)**:
-   - `acEquiv_autTransvectionX_baumslagSolitar`, `acEquiv_bsTransvection`, `acEquiv_millerSchupp_psi`:
-     For every integer `n : ℤ`, every second relator `W : FreeGroup (Fin 2)`, and all `a b : ℤ`,
-     the two-sided transvection-conjugation automorphism `psiAutX a b` sending
-     `(x, y) ↦ (y^a * x * y^b, y)` is realized by elementary Andrews–Curtis moves on
-     `![x⁻¹ * y^n * x * (y^(n + 1))⁻¹, W]`, and hence stabilizes every Miller–Schupp presentation
-     `MS(n, w) = ⟨x, y | x⁻¹ y^n x = y^(n+1), x = w⟩`.
+1. **Full-`ℤ` Parametric Extensions of Carreras (2026) Theorems 1–2 and Panteleev–Ushakov (2016)
+   Proposition 3.7 & §6.3 Table 3 (`BaumslagSolitarTransvections.lean`,
+   `SolitarBurnsMacedonskaTower.lean`, `ParametricMillerSchuppP2P5.lean`,
+   `HybridTowersAndUniversalMillerSchuppOne.lean`)**:
+   - **Universal `BS(n, n + 1)` transvection invariance** (`acEquiv_autTransvectionX_baumslagSolitar`,
+     `acEquiv_bsTransvection`, `acEquiv_millerSchupp_psi`): For all `n a b : ℤ` and every second
+     relator `W : FreeGroup (Fin 2)`, the two-sided transvection-conjugation automorphism
+     `psiAutX a b : (x, y) ↦ (y^a x y^b, y)` is realized by elementary Andrews–Curtis moves on
+     `![x⁻¹ y^n x (y^(n+1))⁻¹, W]`, stabilizing every Miller–Schupp presentation `MS(n, w)`.
+   - **Full-`ℤ` extension of Carreras (`arXiv:2607.23611`) Theorem 1 and full `Aut(F₂)`-invariance of
+     `SBM(n, n)` and `P₁(n)`** (`millerSchuppP1_acEquiv_millerSchuppP6`,
+     `acEquiv_autF2_solitarBurnsMacedonska_diag`, `acEquiv_autF2_solitarBurnsMacedonska_two`,
+     `acEquiv_autF2_millerSchuppP1`): Extends `P₁(n) = MS(n, x⁻² y⁻¹ x² y) ~_{AC}
+     MS(n, y x² y⁻¹ x⁻²) = P₆(n)` from `n = 2` (Carreras Theorem 1) to **every integer `n ∈ ℤ`**,
+     and upgrades single-reflection `σ_y`-invariance on Solitar's length-14 candidate
+     `14_2 = SBM(2, 2)` (Burns–Macedońska 1993 Candidate #1) to **unconditional full
+     `MulAut (FreeGroup (Fin 2))`-invariance** across `SBM(n, n)`, `SBM(n, -(n + 1))`, `SBM(2, n)`,
+     and `P₁(n)` (`∀ n : ℤ`).
+   - **Full-`ℤ` extension of Carreras (`arXiv:2607.23611`) Theorem 2 and full-`ℤ × ℤ` Hybrid Tower
+     `H(a, n)` unification** (`millerSchuppP2_acEquiv_millerSchuppP5`, `hybridAutF2_eq_top`,
+     `acEquiv_autF2_hybridTower`, `millerSchuppGenP2_acEquiv_millerSchuppGenP5`,
+     `acEquiv_autF2_millerSchuppP2`, `acEquiv_autF2_akbulutKirby`): Extends
+     `P₂(n) = MS(n, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(n, y x² y x⁻²) = P₅(n)` from `n = 2` (Carreras
+     Theorem 2) to **all `n ∈ ℤ`** (and two-parameter `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC}
+     MS(n, y xᵃ y x⁻ᵃ)` for all `a, n ∈ ℤ`), and proves unconditional **full `Aut(F₂)`-invariance**
+     of `hybridTower a n = ⟨x, y | x⁻¹ y^n x = y^(n+1), x^(a+1) y x⁻ᵃ y = 1⟩` for all `a, n ∈ ℤ`.
+     This extends Panteleev–Ushakov (`arXiv:1609.00325`, Proposition 3.7 on `AK(n)` for `n > 2` and
+     the isolated length-16 presentation `H(3, 2)` in §6.3 Table 3, p. 18) to the entire `ℤ × ℤ`
+     lattice via `akbulutKirby n ~_{AC} hybridTower 1 n` and
+     `millerSchuppP2 n ~_{AC} hybridTower 2 n` (`millerSchuppP2_acEquiv_hybridTower`; note this is
+     `ACEquiv` via slot-1 inversion `AC1` and three `x`-conjugations `AC3`, not syntactic presentation
+     equality — see Result 4 below for exact cyclic-peak preservation vs. raw-length / slot-swap
+     accounting), alongside Miller–Schupp's universal `MS(1, w)` and `MS(-2, w)` triviality
+     (`acTrivial_millerSchupp_one_of_expSumX_eq_zero`, `expSumX w = 0`).
 
-2. **Supporting Foundation — Nielsen's Rank-2 Automorphism Generation Theorem with Inner
-   Automorphisms (`NielsenAutF2Generation.lean`)**:
-   - `nielsenAutF2_eq_top`, `mem_nielsenAutF2`, `acEquiv_autF2_of_nielsenAutF2`:
-     Formalizes Nielsen's classical generation theorem (*Math. Ann.* 91, 1924) from first
-     principles via reduced-word cancellation in `FreeGroup (Fin 2)`: the subgroup
-     `NielsenAutF2 = Subgroup.closure ({autTransvectionX, autSwap} ∪ Set.range innerAut)`
-     generated by `autTransvectionX`, `autSwap`, **and all inner automorphisms `Inn(F₂)`** equals
-     the entire automorphism group `⊤ : Subgroup (MulAut (FreeGroup (Fin 2)))`. (Note that
-     `⟨autTransvectionX, autSwap⟩` alone preserves `{[x, y], [x, y]⁻¹}` and projects onto
-     `Out(F₂) ≅ GL₂(ℤ)`; because `acEquiv_innerAut` in `BaumslagSolitarTransvections.lean` proves
-     that every inner automorphism acts `ACEquiv`-trivially on every presentation, verifying
-     AC-invariance on the two outer generators `autTransvectionX` and `autSwap` suffices to
-     upgrade subgroup invariance to unconditional `∀ φ : MulAut (FreeGroup (Fin 2))` theorems.)
+2. **26 Independent Direct Table-3 Equivalence-Class Collapses on the ICML 2026 Miller–Schupp
+   Benchmark (`261 → ≤ 235` Open Classes) (`LengthFourteenAndBenchmarkCollapses.lean`,
+   `ParametricMillerSchuppP2P5.lean`, `certificates/andrews-curtis-conjecture/`)**:
+   - Directly merges **26 independent pairs** among the 261 canonical Table-3 minimal representative
+     presentations `(r₁, r₂)` of Fagan, Tarquini, Shehper, Gukov et al. (*The Two-Hump Problem*,
+     ICML 2026, `arXiv:2606.21611`, Tables 2–3) — comprising 20 `BS(n, n + 1)` transvection
+     collapses, 2 parametric `P₁(n) ~_{AC} P₆(n)` merges at `n = 6, 7` (`22_3 = 22_2`,
+     `24_3 = 24_2`), and 4 parametric `P₂(n) ~_{AC} P₅(n)` merges at `n = 4, 5, 6, 7`
+     (`18_3 = 18_1`, `20_3 = 20_1`, `22_4 = 22_1`, `24_4 = 24_1`) — lowering the benchmark's open
+     Table-3 equivalence-class count from **261 to at most 235** (verified both via Lean theorems
+     and independently by 57,766 direct Table-3 atomic `AC1`/`AC2`/`AC3` moves in `verify.py`,
+     without relying on Table-2 cell-to-class assignments).
 
-3. **Two-Parameter Solitar–Burns–Macedońska Tower `SBM(m, n)` and Universal `P₁(n) ~_{AC} P₆(n)`
-   Equivalence (`SolitarBurnsMacedonskaTower.lean`)**:
-   - `acEquiv_autPlus_solitarBurnsMacedonska`: Every two-parameter presentation
-     `SBM(m, n) = ⟨x, y | x⁻¹ y^n x = y^(n+1), y⁻¹ x^m y = x^(m+1)⟩` (`m n : ℤ`) is Andrews–Curtis
-     invariant under `AutPlusF2 = ⟨θ̃, θ, Inn(F₂)⟩`.
-   - `acEquiv_autF2_solitarBurnsMacedonska_diag`, `acEquiv_autF2_solitarBurnsMacedonska_antidiag`:
-     Every diagonal presentation `SBM(n, n)` and anti-diagonal presentation `SBM(n, -(n + 1))`
-     (`n : ℤ`) is unconditionally invariant under the full automorphism group
-     `MulAut (FreeGroup (Fin 2))`. At `n = 2`, this settles full `Aut(F₂)`-invariance of Solitar's
-     length-14 candidate counterexample `SBM(2, 2)` (Johnson 1980; Burns–Macedońska 1993 Candidate
-     #1; class `14_2` in `arXiv:2606.21611`), where previously only the single reflection `σ_y` was
-     known (Carreras `arXiv:2607.23611`, Theorem 1).
-   - `millerSchuppP1_acEquiv_millerSchuppP6`, `acEquiv_autF2_solitarBurnsMacedonska_two`,
-     `acEquiv_autF2_millerSchuppP1`: Constructs an explicit inductive Andrews–Curtis ladder proving
-     `MS(n, x⁻² y⁻¹ x² y) ~_{AC} MS(n, y x² y⁻¹ x⁻²)` and unconditional `Aut(F₂)`-invariance of
-     `SBM(2, n)` and `P₁(n)` for every `n : ℤ`, generalizing Carreras's finite `n = 2` Theorem 1 to
-     all `n : ℤ` and collapsing open benchmark classes `22_3 = 22_2` (`n = 6`) and `24_3 = 24_2`
-     (`n = 7`).
-
-4. **Unconditional Full `Aut(F₂)`-Invariance of Length-14 Class `14_1` and Atomic Peak-27 Swap
-   Replay (`LengthFourteenAndBenchmarkCollapses.lean`)**:
-   - `checkAtomicSegments_p2Raw_caps`, `acEquiv_p2Raw_swap`, `acEquiv_autF2_millerSchuppP2_two`,
-     `acEquiv_autF2_solitarBurnsMacedonska_right_two`:
-     Verifies in pure kernel `Bool` arithmetic (zero `native_decide`) a 137-elementary-move
-     single-generator `AC1`/`AC2`/`AC3` path (with zero slot-swap macros) from
-     `p2RawPair = ("xxxYXXY", "xyyXYYY")` to `p2RawAutSwapInvPair = ("xyyxYYY", "xxxyXXY")` whose
-     intermediate states satisfy `max(|r₀|, |r₁|) ≤ 14` and `|r₀| + |r₁| ≤ 27` at every atomic step.
-     Combining this atomic swap certificate with Theorems 1–2 yields `P₂(2) ~_{AC} P₅(2)` and
-     unconditional full `MulAut (FreeGroup (Fin 2))`-invariance of `millerSchuppP2 2` (class
-     `14_1`) and `SBM(n, 2)` (`n : ℤ`).
-   - Together with Panteleev–Ushakov (2016) on `AK(3)` (`13_1`) and Theorem 3 on `SBM(2, 2)` (`14_2`),
-     this establishes unconditional full `Aut(F₂)`-invariance across **all open Miller–Schupp and
-     Akbulut–Kirby presentations of total length `≤ 14`** (`13_1`, `14_1`, `14_2`), so every
-     `Aut(F₂)` image of `14_1` or `14_2` lies in the same literal `ACEquiv` class as `14_1` or
-     `14_2` respectively (see Result 6 below for the explicit literal `ACEquiv` collapse of Gaur's
-     second `X3` and `X4` block representatives `X3_block2` and `X4_block2`).
-
-5. **Universal Parametric `P₂(n) ~_{AC} P₅(n)` Equivalence for Every Integer `n : ℤ` and 26
-   ICML 2026 Benchmark Collapses (`ParametricMillerSchuppP2P5.lean`,
-   `certificates/andrews-curtis-conjecture/`)**:
-   - `millerSchuppP2_acEquiv_millerSchuppP5`, `acEquiv_autInvertY_millerSchuppP2`:
-     Constructs a closed-form 6-loop inductive ladder passing through `BS_Y(n)` to prove
-     `MS(n, x⁻² y⁻¹ x² y⁻¹) ~_{AC} MS(n, y x² y x⁻²)` and `σ_y`-reflection invariance of `P₂(n)` for
-     **every integer `n : ℤ`**, generalizing Carreras's finite `n = 2` Theorem 2 (`arXiv:2607.23611`)
-     to all `n : ℤ` and collapsing four additional open benchmark classes: `18_3 = 18_1` (`n = 4`),
-     `20_3 = 20_1` (`n = 5`), `22_4 = 22_1` (`n = 6`), and `24_4 = 24_1` (`n = 7`).
-   - Together with the 20 `BS(n, n + 1)` transvection collapses and 2 `P₁(n) ~_{AC} P₆(n)` collapses,
-     `certificates/andrews-curtis-conjecture/` certifies **26 independent cross-class merges** both
-     between Table-2 `MS(n, w)` presentations and **directly between the 261 canonical Table-3
-     minimal representative pairs `(r1, r2)`** transcribed from Table 3 of `arXiv:2606.21611`,
-     reducing those 261 transcribed Table-3 benchmark classes to at most **235** (independent of
-     Table-2 cell-to-class assignment metadata).
-
-6. **Twisted Baumslag–Solitar Reflection Towers, Unconditional Full `Aut(F₂)`-Invariance of `X1`,
-   and Literal `ACEquiv` Collapse of Gaur's Undecided Length-14 Block Representatives
-   (`TwistedBaumslagSolitarAndLength14Census.lean`)**:
-   - `acEquiv_autTwistedReflectY_twistedBS`, `acEquiv_autTwistedReflectX_twistedBSY_slot1`,
-     `acEquiv_twistedDihedralAut_twistedBSTower`, `acEquiv_twistedDihedralAut_length14CensusX2`:
-     Proves that for all integers `a c : ℤ` and every second relator `W`, the orientation-reversing
-     reflection `autTwistedReflectY c : (x, y) ↦ (x, y⁻¹ x⁻ᶜ)` stabilizes
-     `![x^(a+c) y x⁻ᵃ y, W]`, and hence every presentation in the four-parameter **Twisted
-     Baumslag–Solitar Tower** `T(a, b; c, d) = ⟨x, y | x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x⟩`
-     is invariant under the dihedral reflection subgroup `TwistedDihedralAutF2 c d` (giving `D₆`
-     of order 12 in `GL₂(ℤ)` on `X2 = T(1, 2; 3, 1)`), satisfies parameter reflection dualities
-     `a ↔ -a - c` and `b ↔ -b - d`, and is `ACTrivial` along `(c, d) = (3, 1)`, `b ∈ {0, -1}`.
-   - `acEquiv_autF2_length14CensusX1`, `acEquiv_autF2_twistedBSTower_two_one`,
-     `collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
-     `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`:
-     Proves unconditional full `MulAut (FreeGroup (Fin 2))`-invariance of the length-14 block
-     representative `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩` (`~_{AC} T(2, 1; 3, 1)`) and proves
-     explicit literal `ACEquiv` equivalences (for every `φ : MulAut (FreeGroup (Fin 2))`) reducing
-     all **9 undecided literal-AC block representatives** of Gaur's census
-     (`10.5281/zenodo.24035724`: `X1`, `X1_block2`, `X1_block3`, `X1_block4`; `X2`; `14_1`,
-     `X3_block2`; `14_2`, `X4_block2`) to **at most 4 literal `ACEquiv` classes** (`X1`, `X2`,
-     `14_1`, `14_2`), with `X1`, `14_1`, and `14_2` each unconditionally `Aut(F₂)`-invariant (and
-     directly replayed via 163,309 atomic moves in `certificates/andrews-curtis-conjecture/`).
-     (Gaur `10.5281/zenodo.24035724` reports 50 undecided length-14 presentations partitioned into
-     those 9 blocks — `22` in `X1`, `4` in `X2`, `16` in `X3`, and `8` in `X4`; our Lean theorems
-     directly define and merge the 9 explicit block representative pairs without relying on external
-     re-enumeration of the 50 strings.)
-     For `X2 = T(1, 2; 3, 1)`, our theorems distinguish three levels cleanly:
-     (i) **Proven rank-2 subgroup invariance**: `TwistedDihedralAutF2 3 1` (`D₆` of order 12 in
-     `GL₂(ℤ)`) is contained in the `ACEquiv`-stabilizer of `X2`, reducing the 8 signed-permutation
-     presentations `B₂ · X2` (`B₂ = ⟨autInvertX, autInvertY, autSwap⟩`) to **4 length-14 coset
-     representatives** `{X2, autInvertX X2, autSwap X2, (autInvertX * autSwap) X2}` modulo
-     `B₂ ∩ D₆ = ⟨autInvertBoth⟩`; because `D₆` is only a lower bound on the true `ACEquiv`
-     stabilizer, the **unbounded** rank-2 `ACEquiv`-orbit size of `X2` under `Aut(F₂)` (including
-     whether those 4 coset representatives represent 4 distinct unbounded `ACEquiv` classes)
-     **remains open**;
-     (ii) **Bounded rank-2 valley separation (`cap = 22`)**: up to cyclic total length `22`
-     (Result 11 below), `X2` is strictly separated in `FreeGroup (Fin 2)` from `trivialPresentation 2`
-     and from all 3 other `B₂ / (B₂ ∩ D₆)` representatives; and
-     (iii) **1-stabilized full `Aut(F₂)`-invariance**: after one stabilization to
-     `FreeGroup (Fin 3)` (Result 7 below), all `φ ∈ Aut(F₂)` collapse `X2` into one `AC₃` class.
-
-7. **1-Stabilized Universal `Aut(F₂)`-Invariance of Trivial-Group Presentations, Infinite 2D
-   Icosahedral `A₅` Quotient Filter, and Complete Infinite `ACTrivial` Crosses of `T(a, b; 3, 1)`
-   and `SBM(m, n)` (`StabilizationAndTowerClassification.lean`,
-   `RankTwoWhiteheadAndPeakObstructions.lean`)**:
-   - `normalClosure_eq_of_acEquiv`, `normalClosure_eq_top_of_acTrivial_stabilizeIter`,
-     `icosaHom_range_eq_alternatingGroup`,
-     `quotient_twistedBSTower_mod5_mod3_surjects_alternatingGroup`,
-     `not_acTrivial_stabilizeIter_twistedBSTower_mod5_mod3`:
-     Proves normal-closure invariance under `ACEquiv` and arbitrary `s`-fold stabilization
-     `stabilizeIter s`, constructs `icosaHom : FreeGroup (Fin 2) →* Equiv.Perm (Fin 5)`
-     (`x ↦ (0 1 2 3 4)`, `y ↦ (1 2 4)`), and machine-checks that `icosaHom.range =
-     alternatingGroup (Fin 5)` (`A₅` of order 60). Thus every presentation in the two-parameter
-     sublattice `T(5k + 1, 3m + 1; 3, 1)` (`k m : ℤ`) surjects onto `A₅` and does **not** present
-     the trivial group (`¬ ACTrivial (stabilizeIter s ...)` for all `s : ℕ`). Role in the tower
-     classification: because every presentation in `T(a, b; 3, 1)` has trivial abelianization
-     (`det [[3, 2], [2, 1]] = -1`, `H₁ = 0`), abelian invariants cannot tell which lattice points
-     present the trivial group; this `A₅` quotient filter rules out non-trivial perfect lattice
-     points such as the length-12 presentation `T(1, 1; 3, 1)` (`|x⁴ y x⁻¹ y| + |y² x y⁻¹ x| =
-     7 + 5 = 12`) and isolates `X2 = T(1, 2; 3, 1)` and `X1 ~_{AC} T(2, 1; 3, 1)` of length 14 as
-     the shortest positive-parameter (`a, b ≥ 1`) trivial-group candidates in `T(a, b; 3, 1)`
-     (non-trivial quotient separation applies only to non-trivial groups, whereas `X2` itself
-     presents the trivial group as certified below).
-   - `acEquiv_stabilizePresentation_applyAut_of_normalClosure_eq_top`,
+3. **Genuine `~_{AC}` Collapse of Gaur's Undecided Length-14 Census (`9 → ≤ 4` Block
+   Representatives, Lowering `c(14) ≤ 20 → c(14) ≤ 9`) and `X2` Rank-2 `D₆` vs. 1-Stabilized Full
+   `Aut(F₂)` Collapse (`TwistedBaumslagSolitarAndLength14Census.lean`,
+   `StabilizationAndTowerClassification.lean`)**:
+   - Proves orientation-reversing dihedral reflection invariance `TwistedDihedralAutF2 c d` across
+     the four-parameter Twisted Baumslag–Solitar family
+     `T(a, b; c, d) = ⟨x, y | x^(a+c) y x⁻ᵃ y, y^(b+d) x y⁻ᵇ x⟩` (`D₆` of order 12 in `GL₂(ℤ)` on
+     `X2 = T(1, 2; 3, 1)`), unconditional **full `MulAut (FreeGroup (Fin 2))`-invariance** of
+     `X1 = ⟨x, y | x⁴ y³, x y x y² x y⁻¹⟩ ~_{AC} T(2, 1; 3, 1)` (`acEquiv_autF2_length14CensusX1`),
+     and **genuine `ACEquiv` merges** across all 5 secondary block representatives
+     (`collapse_X1_block2_autF2`, `collapse_X1_block3_autF2`, `collapse_X1_block4_autF2`,
+     `collapse_X3_nonMS_block_autF2`, `collapse_X4_nonMS_block_autF2`, plus 163,309 peak-checked
+     atomic moves in `certificates/andrews-curtis-conjecture/`).
+   - **Advancing Gaur's length-14 census (`10.5281/zenodo.24035724`)**: In Gaur's primary repository
+     (`research/FINAL_REPORT.md` §3.2, Q2, Q24, §11 item 2;
+     `research/directions/resisters/round4/final_status_round4.tsv` rows 1–50;
+     `merge-certification-round5.md` §0), the 50 undecided length-14 trivial-group presentations form
+     **18 genuine `~_{AC}` classes** (`c(14) ≤ 2 + 18 = 20` together with `[trivial]` and `[AK(3)]`)
+     across 9 signed-permutation (`D₄`) blocks, while Gaur's post-campaign note
+     `research/directions/autattack/out-quotient.md` (§9 "Honest limits", items 3–4) merged the 9
+     blocks only modulo outer `Aut(F₂)` *triviality equivalence* (`A ~_{AC} φ(B)`), explicitly noting
+     that outer-quotient merges **do not lower `c(14) ≤ 20`** and were **not checked in Lean**.
+     Because we prove unconditional **full `Aut(F₂)`-invariance** (`∀ φ ∈ Aut(F₂), applyAut φ P ~_{AC} P`)
+     in Lean 4 on `X1`, `14_1 = P₂(2)`, and `14_2 = SBM(2, 2)`, every `A ~_{AC} φ(B)` merge into
+     `X1`, `14_1`, or `14_2` upgrades to **genuine `ACEquiv` (`A ~_{AC} B`)**, collapsing all 9
+     explicit block representatives into **at most 4 `ACEquiv` classes** (`X1`, `X2`, `14_1`, `14_2`)
+     and — combined with Gaur's intra-block `~_{AC}` partition — collapsing the 18 undecided
+     length-14 `~_{AC}` classes to **at most 7** (`1 + 1 + 1 + 4`, lowering **`c(14) ≤ 20 → c(14) ≤ 9`**).
+   - **1-stabilized full `Aut(F₂)`-invariance of `X2` and all trivial-group presentations**
+     (`acEquiv_stabilizePresentation_applyAut_of_normalClosure_eq_top`,
      `normalClosure_length14CensusX2_eq_top`,
-     `acEquiv_stabilizePresentation_applyAut_length14CensusX2`,
-     `normalClosure_akbulutKirby_eq_top`, `acEquiv_stabilizePresentation_applyAut_akbulutKirby`:
-     Proves that **every** rank-2 presentation `P` of the trivial group
-     (`presentationNormalClosure P = ⊤`) becomes unconditionally invariant under the full
-     `MulAut (FreeGroup (Fin 2))` action in `BalancedPresentation 3` after **a single
-     stabilization** `stabilizePresentation P` (without generator renaming). Certifies via
-     pure-kernel `checkNCDagBothGens` (an 82-step normal-closure DAG, zero `native_decide`) that
-     `X2 = T(1, 2; 3, 1)` presents the trivial group — collapsing `X2`'s entire `Aut(F₂)` orbit
-     (including all 4 signed-permutation `B₂ / (B₂ ∩ D₆)` presentations of Gaur's `X2` block) into
-     a single `AC₃` class after one stabilization, and proving that any invariant separating `X2`
-     from `autInvertX X2` or `autSwap X2` is strictly a **rank-2 phenomenon** that vanishes under
-     1-stabilization. (For `AK(n)`, where unstabilized `Aut(F₂)`-invariance was already shown by
-     Panteleev–Ushakov `arXiv:1609.00325` Proposition 3.7 for `n > 2` and is recovered for all
-     `n : ℤ` in Result 8 below, 1-stabilized invariance follows as an immediate recovered
-     corollary of `normalClosure_akbulutKirby_eq_top`.)
-   - `acEquiv_twistedBSTower_zero_left_step_two`, `acTrivial_twistedBSTower_zero_left`,
-     `acTrivial_twistedBSTower_neg_three_left`, `acEquiv_twistedBSTower_neg_one_left_const`,
-     `acTrivial_twistedBSTower_neg_one_left`, `acTrivial_twistedBSTower_neg_two_left`,
-     `acTrivial_solitarBurnsMacedonska_one_left`, `acTrivial_solitarBurnsMacedonska_neg_two_left`,
-     `acTrivial_solitarBurnsMacedonska_one_right`, `acTrivial_solitarBurnsMacedonska_neg_two_right`:
-     Proves universal `b`-periodicity `T(0, b + 2; c, d) ~_{AC} T(0, b; c, d)` (`∀ b c d : ℤ`),
-     universal `b`-independence `T(-1, b₁; 3, d) ~_{AC} T(-1, b₂; 3, d)` (`∀ b₁ b₂ d : ℤ`), and
-     unstabilized rank-2 `ACTrivial` across all four vertical lines `a ∈ {-3, -2, -1, 0}` (`∀ b : ℤ`)
-     of `T(a, b; 3, 1)` alongside `b ∈ {-1, 0}` (`∀ a : ℤ`), isolating `X1 ~_{AC} T(2, 1; 3, 1)` and
-     `X2 = T(1, 2; 3, 1)` (and their reflection duals) as the unique minimal-length trivial-group
-     frontier points of `T(a, b; 3, 1)`. Likewise proves unstabilized rank-2 `ACTrivial` along
-     `SBM(1, n)`, `SBM(-2, n)`, `SBM(m, 1)`, and `SBM(m, -2)` (`∀ m n : ℤ`), completing the entire
-     8-line `ACTrivial` cross `m ∈ {-2, -1, 0, 1} ∪ n ∈ {-2, -1, 0, 1}` and isolating `SBM(2, 2)`
-     (`14_2`) as the unique minimal open lattice point of the `SBM` tower.
+     `acEquiv_stabilizePresentation_applyAut_length14CensusX2`): Certifies via an 82-step pure-kernel
+     normal-closure DAG that `X2 = T(1, 2; 3, 1)` presents the trivial group, and proves that
+     **every** rank-2 trivial-group presentation becomes unconditionally `Aut(F₂)`-invariant in
+     `BalancedPresentation 3` after **1 stabilization** (collapsing all 4 `B₂ / (B₂ ∩ D₆)` cosets of
+     `X2` in rank 3, whereas their unbounded rank-2 `ACEquiv` equivalence remains open).
 
-8. **Hybrid Baumslag–Solitar / Twisted-BS Tower `H(a, n)`, Full `Aut(F₂)`-Invariance of `P₂(n)` and
-   `AK(n)` for Every `n : ℤ`, Universal `MS(1, w)` & `MS(-2, w)` Triviality, and 4-Coset
-   `s`-Stabilized Separation (`HybridTowersAndUniversalMillerSchuppOne.lean`)**:
-   - `hybridAutF2_eq_top`, `acEquiv_autF2_hybridTower`, `acEquiv_autF2_millerSchuppGenP2`,
-     `millerSchuppGenP2_acEquiv_millerSchuppGenP5`, `acEquiv_autF2_millerSchuppP2`,
-     `acEquiv_autF2_millerSchuppP5`:
-     Proves that `HybridAutF2 = ⟨autTransvectionX, autTwistedReflectY 1, Inn(F₂)⟩ = ⊤`, and hence
-     every presentation in the two-parameter **Hybrid Tower**
-     `hybridTower a n = ⟨x, y | x⁻¹ y^n x = y^(n+1), x^(a+1) y x⁻ᵃ y = 1⟩` (`∀ a n : ℤ`) is
-     unconditionally invariant under the full `MulAut (FreeGroup (Fin 2))` action and satisfies
-     both parameter reflection dualities `a ↔ -a - 1` and `n ↔ -n - 1`. At `a = 2`, this upgrades
-     `P₂(n)` and `P₅(n)` (`14_1, 16_2, 18_1, 20_1, 22_1, 24_1, ...`) to unconditional **full
-     `Aut(F₂)`-invariance for every integer `n : ℤ`** and generalizes `P₂(n) ~_{AC} P₅(n)` to
-     `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC} MS(n, y xᵃ y x⁻ᵃ)` (`∀ a n : ℤ`), while at `(a, n) = (3, 2)`
-     it recovers and generalizes the isolated length-16 presentation `(x y³ x⁻¹ y⁻², x⁴ y x⁻³ y)`
-     of Panteleev–Ushakov (`arXiv:1609.00325`, §6.3 Table 3) to the full `ℤ × ℤ` lattice.
-   - `akbulutKirby_acEquiv_hybridTower_one`, `acEquiv_autF2_akbulutKirby`,
-     `acEquiv_akbulutKirby_reflect`:
-     Proves by integer induction on `n : ℤ` that `akbulutKirby n ~_{AC} hybridTower 1 n`, yielding a
-     self-contained first-principles Lean proof of full `MulAut (FreeGroup (Fin 2))`-invariance and
-     reflection duality `AK(-n - 1) ~_{AC} AK(n)` for every integer `n : ℤ` (including `AK(3) = 13_1`,
-     removing any external dependency on Panteleev–Ushakov 2016).
-   - `acTrivial_millerSchupp_one_of_expSumX_eq_zero`,
-     `acTrivial_millerSchupp_neg_two_of_expSumX_eq_zero`, `acTrivial_akbulutKirby_two`:
-     Formalizes `expSumX : FreeGroup (Fin 2) → ℤ` and proves that for **every** word
-     `w : FreeGroup (Fin 2)` with `expSumX w = 0`, both `millerSchupp 1 w` and `millerSchupp (-2) w`
-     are `ACTrivial` (Miller–Schupp 1999). Deduces unstabilized rank-2 `ACTrivial` across the entire
-     6-line cross `a ∈ {-1, 0} ∪ n ∈ {-2, -1, 0, 1}` of `hybridTower a n` and across `akbulutKirby n`
-     for all `n ∈ {-3, -2, -1, 0, 1, 2}`, isolating `AK(3) = 13_1` (`a = 1, n = 3`) and
-     `14_1 = P₂(2)` (`a = 2, n = 2`) as the minimal open lattice points of `hybridTower a n`.
-   - `normalClosure_eq_of_acEquiv_stabilizeIter`,
-     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX`,
-     `not_acEquiv_stabilizeIter_twistedBSTower_autSwap`,
-     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX_autSwap`,
-     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX_vs_autSwap`,
-     `not_acEquiv_stabilizeIter_twistedBSTower_autInvertX_vs_autInvertX_autSwap`,
-     `not_acEquiv_stabilizeIter_twistedBSTower_autSwap_vs_autInvertX_autSwap`:
-     Proves normal-closure invariance under `s`-stabilized `ACEquiv` (`∀ r s : ℕ`) and establishes
-     all 6 pairwise `s`-stabilized non-equivalences among the 4 signed-permutation `D₆`-cosets
-     `{P, autInvertX P, autSwap P, (autInvertX * autSwap) P}` on `P = T(5k + 1, 3m + 1; 3, 1)`
-     (`∀ k m : ℤ, ∀ s : ℕ`), contrasting permanent 4-coset separation on the perfect unimodular
-     sublattice with 1-stabilized full `Aut(F₂)` collapse at the adjacent trivial-group frontier
-     point `X2 = T(1, 2; 3, 1)`.
+4. **Unrestricted-Conjugator Shell-Dichotomy Engine, Endpoint-Matched Exact Minimal Cyclic Peaks on
+   `X1`, `14_2`, `14_1`, and Closed-Valley Peak Lower Bounds on `AK(3)` and `X2`
+   (`RankTwoWhiteheadAndPeakObstructions.lean`, `ExactPeakLength14X1.lean`,
+   `ExactPeakSolitarBurnsMacedonskaTwo.lean`, `ValleyMillerSchuppP2Two.lean`,
+   `ExactPeakMillerSchuppP2Two.lean`, `ValleyAkbulutKirbyThree.lean`,
+   `ChiralValleyTwistedBSX2.lean`)**:
+   - **Free-Group Conjugated-Product Shell Dichotomy (`shell_dichotomy_word`)**: Proves in
+     `FreeGroup α` that for non-empty cyclically reduced words `U, V` and **any** conjugator
+     `z : FreeGroup α` of arbitrary unbounded length, either `cycCore (U * z V z⁻¹)` is a cyclic
+     rotation of `cycCore (U' * V')` for cyclic rotations `U', V'` of `U, V`, or
+     `|cycCore (U * z V z⁻¹)| ≥ |U| + |V| + 2` (total cyclic length `≥ |U| + 2|V| + 2`). Unlike
+     Carreras (`arXiv:2607.23611` §5, which restricts to Gerstenhaber–Schack paths without arbitrary
+     elementary `AC3` conjugations) or 1-letter-conjugation raw-length BFS boxes, closed cyclic
+     valleys certified by `checkClosedCyclicValley` lower-bound **all** unrestricted elementary
+     `AC1`/`AC2`/`AC3` paths in `FreeGroup (Fin 2)` (both cyclic total length `ACEquivBoundedCyclic`
+     and raw freely reduced total length `ACEquivBoundedRaw`).
+   - **Peak-preservation scope under `AC1`, `AC3`, and slot swaps** (`cycTotalLen_updateRelator_inv`,
+     `cycTotalLen_updateRelator_conj`, `acEquivBoundedCyclic_millerSchuppP2_hybridTower`,
+     `acEquivBoundedCyclic_hybridTower_two_iff`): Relator inversion (`AC1`) and arbitrary free-group
+     conjugation (`AC3`) leave `cycTotalLen` **strictly unchanged**, so `P₂(n) ~_{AC} H(2, n)`
+     preserves cyclic-peak thresholds with zero cap overhead (`ACEquivBoundedCyclic cap (hybridTower 2 2) Q
+     ↔ ACEquivBoundedCyclic cap (millerSchuppP2 2) Q` for all `cap ≥ 14`). By contrast, `AC3`
+     conjugations can shift `rawTotalLen` by `±2` per letter when passing through non-cyclically-reduced
+     words, and an 8-move `AC1`/`AC2` slot transposition (`IMImiMIi`) passes through intermediate
+     states of cyclic/raw total length `|r₀ * r₁| + max(|r₀|, |r₁|)` (requiring explicit cap
+     accounting whenever endpoints differ by a slot swap).
+   - **Endpoint-matched exact cyclic peaks and closed-valley lower bounds** (each lower and upper
+     bound stated on **identical endpoints** in a single Lean theorem):
+     - **`X1` (`= 18`, `+4` above `14`)**: `exact_minimal_cyclicPeak_length14CensusX1_autSwap` and
+       `exact_minimal_cyclicPeak_length14CensusX1_block2` (`223`-state `cap = 17` closed valley +
+       `383`-move and `320`-move `cap = 18` replays; `≥ 18` to `trivialPresentation 2`).
+     - **`14_2 = SBM(2, 2)` (`= 21`, `+7` above `14`)**:
+       `exact_minimal_cyclicPeak_solitarBurnsMacedonska_two_autInvertY` (`945`-state `cap = 20`
+       closed valley + `168`-move `cap = 21` replay; `≥ 21` to `trivialPresentation 2`).
+     - **`14_1 = P₂(2)` (`= 21` on `autInvertX * autSwap * autInvertX`, and `21 ≤ min_cyc_peak ≤ 23`
+       on `autInvertY` and `autSwap`)**:
+       - `exact_minimal_cyclicPeak_millerSchuppP2_two_autSwapInvertBoth`: **exact minimal cyclic
+         peak `= 21`** (`¬ ACEquivBoundedCyclic 20` ∧ `ACEquivBoundedCyclic 21`, with `93`-move
+         `ACEquivBoundedRaw 31`) on identical endpoints
+         `millerSchuppP2 2 ↔ applyAut (autInvertX * autSwap * autInvertX) (millerSchuppP2 2)`
+         (strictly improving Gaur `g1_all_pairs.txt`'s cyclic peak `23` / raw peak `25`);
+       - `matched_cyclicPeak_bounds_millerSchuppP2_two_autInvertY` (`209` moves) and
+         `matched_cyclicPeak_bounds_millerSchuppP2_two_autSwap` (`511` moves): **matched-endpoint
+         cyclic peak sandwich `21 ≤ min_cyc_peak ≤ 23`** (`¬ ACEquivBoundedCyclic 20` ∧
+         `ACEquivBoundedCyclic 23`, `ACEquivBoundedRaw 33`) on `millerSchuppP2 2 ↔ applyAut autInvertY
+         (millerSchuppP2 2)` and `millerSchuppP2 2 ↔ applyAut autSwap (millerSchuppP2 2)`, plus
+         `not_acEquivBoundedCyclic_20_millerSchuppP2_two` (`≥ 21` to `trivialPresentation 2`);
+       - Distinct conjugate-inverted slot-swapped raw-peak certificate `acEquivBoundedRaw_p2Raw_swap`
+         (`LengthFourteenAndBenchmarkCollapses.lean` / `ExactPeakMillerSchuppP2Two.lean`): `137`
+         moves with `ACEquivBoundedRaw 27` (`max_single ≤ 14`) on the separate endpoint pair
+         `evalPair p2RawPair ↔ evalPair p2RawAutSwapInvPair`.
+     - **`AK(3)` (`13_1`, peak `≥ 18`) and `X2 = T(1, 2; 3, 1)` (peak `≥ 23`)**:
+       `not_acEquivBoundedCyclic_17_akbulutKirby_three` (`1,000`-state `cap = 17` closed valley on
+       `AK(3)`, exceeding Gaur `REPORT.md` entry 91's Lean-checked raw cap `17`) and
+       `rankTwo_chiral_valley_vs_stabilized_collapse_length14CensusX2` (`1,244`-state `cap = 22`
+       closed valley separating `X2` in rank 2 from `trivialPresentation 2` and all 3 other
+       `B₂ / (B₂ ∩ D₆)` cosets, contrasted with 1-stabilized full `Aut(F₂)` collapse in rank 3).
 
-9. **Rank-2 Non-Primitivity, Two-Slot `AC2` Complexity Lower Bounds, and Complete-`K₄` Whitehead
-   Multigraph Obstructions Vanishing Under 1-Stabilization
-   (`RankTwoWhiteheadAndPeakObstructions.lean`)**:
-   - `not_isPrimitiveWord_two_of_noncomm_ker`, `not_isPrimitiveWord_length14CensusX2`,
-     `not_isPrimitiveWord_akbulutKirby_rel1`, `not_isPrimitiveWord_akbulutKirby_six_mul_add_three`,
-     `not_isPrimitiveWord_akbulutKirby_three`, `not_isPrimitiveWord_length14_frontier`,
-     `not_acEquivFixedSlot_applyAut_trivialPresentation`, `isPrimitiveWord_embed_mul_gZ3`:
-     Proves an algebraic `F₂` non-primitivity criterion via finite non-abelian quotients: neither
-     relator of `X2`, `AK(3)` (nor `AK(6m + 3)` for any `m : ℤ`, nor slot `1` of `AK(n)` for any
-     `n : ℤ`), `14_1`, `14_2`, or `X1` is a primitive element of `FreeGroup (Fin 2)`. Consequently,
-     **no** one-slot-fixed `ACEquivFixedSlot` path in `FreeGroup (Fin 2)` can reach any free-group
-     basis `applyAut φ (trivialPresentation 2) ∘ σ` (every rank-2 trivialization must apply `AC2`
-     to **both** slots), whereas after 1-stabilization to `FreeGroup (Fin 3)` a single `AC2`
-     multiplication by the stabilizing generator `z` makes `embedStabilize 2 w * z` primitive for
-     **every** `w : FreeGroup (Fin 2)`.
-   - `isCyclicRot_cycCore_conj`, `whiteheadPresentationEdges_invert`,
-     `whiteheadPresentationEdges_conj`, `whiteheadPresentationEdges_perm`,
-     `whitehead_completeK4_length14CensusX2`, `whitehead_completeK4_akbulutKirby_three`,
-     `whitehead_completeK4_length14_frontier`, `whitehead_trivialPresentation_two_disconnected`,
-     `whiteheadPresentationEdges_stabilizePresentation_cross`:
-     Formalizes the canonical cyclically reduced core `cycCore` and the rank-`r` `2r`-vertex
-     Whitehead multigraph, proves exact invariance under `AC1`, arbitrary free-group conjugation
-     `AC3`, and slot permutations, and certifies that `X2`, `AK(3)`, `14_1`, and `14_2` each have
-     complete-`K₄` Whitehead edge weight `≥ 2` on all 6 off-diagonal vertex pairs (`≥ 1` on `X1`),
-     whereas `trivialPresentation 2` has `0` cross-generator edges and **every** 1-stabilized
-     presentation `stabilizePresentation P` immediately becomes disconnected (`0` Whitehead edges
-     between `(z, ±)` and `(x_i, ±)`).
+5. **`s`-Stabilized Two-Sided Nielsen (`Q**`) Separation via Abelianized and Finite-Quotient
+   Non-Abelian Fox Jacobians (`FoxFreeDifferentialCalculus.lean`, `FoxAbelianJacobian.lean`,
+   `FoxStabilizedNielsenInvariance.lean`, `FoxMonomialOrbitDistance.lean`,
+   `FoxFullCosetAndSymmetryObstructions.lean`, `FoxNonAbelianFiniteQuotientCalculus.lean`,
+   `FoxNonAbelianChiralAndDerivedObstructions.lean`, `FoxMetabelianBlindTower.lean`)**:
+   - Advances the stabilized two-sided Nielsen / `Q**`-equivalence vs. `AC`-conjugation separation
+     program of Birman (*Ann. of Math. Stud.* 82, 1974), Metzler (*J. Pure Appl. Algebra* 36, 1985),
+     Lustig (*Math. Z.* 207, 1991), Burns–Macedońska (1993), and Gaur (`research/FINAL_REPORT.md`
+     §7 Q12 & Q15): constructs arbitrary-rank non-abelian Fox derivatives `foxDeriv` (`FoxPair r`),
+     Birman's non-abelian chain rule (`foxJacobian_applyAut_mul_inv`), the signed-monomial orbit
+     metric on `foxDetAb ∈ ℤ[ℤ²]`, and finite-permutation-quotient Fox determinants
+     `foxRepDet ρ P ∈ ℤ`.
+   - **Complete 4-coset `s`-stabilized `TwoSidedNielsenEquiv` separation on `X2` vs. 1-stabilized
+     `ACEquiv` collapse** (`full_four_coset_stabilized_nielsen_and_ac3_matrix_length14CensusX2`,
+     `nonAbelian_cartesian_scalar_grid_X2_and_AK3`): Even though all 4 `B₂ / (B₂ ∩ D₆)` cosets of
+     `X2 = T(1, 2; 3, 1)` merge after **1 stabilization** under `ACEquiv` (Result 3), **all 6 coset
+     pairs** remain permanently inequivalent under `s`-stabilized `TwoSidedNielsenEquiv` for **every
+     `s ∈ ℕ`** (with pairwise monomial-orbit distances `(16, 12, 18, 18, 12, 14)` and `(S₃, A₄)`
+     non-abelian Fox determinant grid `{2, 11} × {9, 25}`), as do `AK(n + 1)`, `T(a + 1, b + 1; 3, 1)`
+     (`a + 2 ≠ b`), `SBM(m + 1, n + 1)` (`m ≠ n`), `P₂(n + 2)`, and `H(a + 1, n + 1)` (`a ≠ n + 1`).
+   - **Breaking the metabelian (`foxJacobianAb = I₂`) barrier on an infinite `ACTrivial` tower**
+     (`acTrivial_secondDerivedTower`, `foxRepDet_repS3_secondDerivedTower`,
+     `foxRepDet_repA4_secondDerivedTower`, `infinite_metabelian_blind_fiber_pairwise_nielsen_separated`):
+     Constructs `secondDerivedTower (m : ℤ) := ![x · [[x, y], [x⁻¹, y⁻¹]]^m, y]`, proving that every
+     level `m ∈ ℤ` is rank-2 `ACTrivial` with `foxJacobianAb = I₂` and `foxDetAb = 1`, yet has
+     `(foxRepDet repS3, foxRepDet repA4) = (3m + 1, 4m + 1)`, separating all distinct levels
+     `m₁ ≠ m₂ ∈ ℤ` under `s`-stabilized `TwoSidedNielsenEquiv` (`∀ s : ℕ`).
 
-10. **Unbounded-Conjugation Shell-Dichotomy Closed-Valley & Atomic Cyclic-Peak Verification Engine
-    (`RankTwoWhiteheadAndPeakObstructions.lean`)**:
-    - `shell_dichotomy_word`, `valley_closed_step`, `not_acEquivBoundedCyclic_of_closedValley`,
-      `not_acEquivBoundedCyclic_of_valleyCert`, `acEquivBoundedCyclic_of_checkAtomicCyclicReplay`:
-      Proves the **Free-Group Conjugated-Product Shell Dichotomy Theorem** in `FreeGroup α`: for
-      non-empty cyclically reduced words `U, V` and **any** conjugator `z : FreeGroup α` of
-      arbitrary unbounded length, either `cycCore (U * z V z⁻¹)` is a cyclic rotation of
-      `cycCore (U' * V')` for cyclic rotations `U', V'` of `U, V`, or
-      `|cycCore (U * z V z⁻¹)| ≥ |U| + |V| + 2` (yielding total cyclic length
-      `≥ |U| + 2|V| + 2`). Establishes complete pure-kernel soundness of GMP-keyed closed-valley
-      certificates (`checkClosedCyclicValley`, zero `native_decide`) and atomic cyclic-peak replays
-      (`checkAtomicCyclicReplay`) for `ACEquivBoundedCyclic` and `ACEquivBoundedRaw`.
+### Supporting Foundations & Frontier-Scoping Infrastructure (Not Claimed as Standalone Headlines)
 
-11. **Concrete Pure-Kernel Exact Minimal Cyclic-Peak Thresholds and Closed-Valley Separations on
-    `X1`, `14_1 = P₂(2)`, `14_2 = SBM(2, 2)`, `AK(3)`, and `X2 = T(1, 2; 3, 1)`
-    (`ExactPeakLength14X1.lean`, `ValleyMillerSchuppP2Two*.lean`,
-    `ExactPeakSolitarBurnsMacedonskaTwo.lean` / `ExactPeakSBMTwo*.lean`,
-    `ValleyAkbulutKirbyThree*.lean`, `ChiralValleyTwistedBSX2*.lean`)**:
-    - **Exact minimal cyclic peak `= 18` on `X1`** (`exact_minimal_cyclicPeak_length14CensusX1_autSwap`,
-      `exact_minimal_cyclicPeak_length14CensusX1_block2`,
-      `not_acEquivBoundedCyclic_17_length14CensusX1_trivial`): Certifies the `223`-state `cap = 17`
-      closed cyclic valley on `X1` together with `383`-move and `320`-move `cap = 18` atomic replays,
-      determining the exact minimal cyclic total-length peak `18` (`+4` above `14`) for both
-      `X1 ↔ applyAut autSwap X1` and `X1 ↔ length14CensusX1Block2` (and cyclic peak `≥ 18` to
-      `trivialPresentation 2`).
-    - **Exact minimal cyclic peak `= 21` on `14_2 = SBM(2, 2)`**
-      (`exact_minimal_cyclicPeak_solitarBurnsMacedonska_two_autInvertY`,
-      `not_acEquivBoundedCyclic_20_solitarBurnsMacedonska_two_trivial`): Certifies the `945`-state
-      `cap = 20` closed cyclic valley together with a `168`-move `cap = 21` atomic replay,
-      determining the exact minimal cyclic peak `21` (`+7` above `14`) for
-      `SBM(2, 2) ↔ applyAut autInvertY (SBM(2, 2))` (and cyclic peak `≥ 21` to
-      `trivialPresentation 2`).
-    - **Cyclic & raw peak sandwich `21 ≤ min_cyc_peak ≤ 27` on `14_1 = P₂(2)`**
-      (`not_acEquivBoundedCyclic_20_millerSchuppP2_two` + Result 4's `137`-move `cap = 27` replay):
-      Certifies the `521`-state `cap = 20` closed cyclic valley separating `P₂(2)` from both
-      `applyAut autSwap (P₂(2))` and `trivialPresentation 2`.
-    - **Closed cyclic valley barrier `≥ 18` on `AK(3)` (`13_1`)**
-      (`not_acEquivBoundedCyclic_14_akbulutKirby_three_trivial`,
-      `not_acEquivBoundedCyclic_17_akbulutKirby_three`): Certifies the `1`-state `cap = 14`
-      singleton `+2` cliff and the `1,000`-state `cap = 17` closed cyclic valley on `AK(3)`,
-      proving every unrestricted rank-2 trivialization must reach cyclic (and raw) total length
-      `≥ 18`.
-    - **Chiral `1,244`-state `cap = 22` valley barrier (`≥ 23`) across all 4 `B₂ / (B₂ ∩ D₆)`
-      cosets vs. 1-stabilized collapse on `X2 = T(1, 2; 3, 1)`**
-      (`not_acEquivBoundedCyclic_16_length14CensusX2_autSwap`,
-      `rankTwo_chiral_valley_vs_stabilized_collapse_length14CensusX2`): Certifies the `1`-state
-      `cap = 16` `+3` cliff and the `1,244`-state `cap = 22` closed cyclic valley separating `X2`
-      in rank 2 from `trivialPresentation 2` and from all three other signed-permutation coset
-      representatives `autInvertX X2`, `autSwap X2`, and `(autInvertX * autSwap) X2`, contrasted
-      with unconditional 1-stabilized equivalence across all `φ ∈ Aut(F₂)` in `FreeGroup (Fin 3)`.
+The following modules and lemmas serve strictly as load-bearing proof foundations or parameter-space
+frontier filters supporting Results 1–5 above (rather than standalone headline claims):
+- **Nielsen's 1924 `Aut(F₂)` generation theorem** (`NielsenAutF2Generation.lean`:
+  `nielsenAutF2_eq_top`): Used directly by Results 1 and 3 to upgrade `{autTransvectionX, autSwap}` +
+  `Inn(F₂)` checks to universal `∀ φ : MulAut (FreeGroup (Fin 2))` invariance.
+- **Parameter-lattice `ACTrivial` crosses and non-trivial-group lattice filters**
+  (`StabilizationAndTowerClassification.lean`, `HybridTowersAndUniversalMillerSchuppOne.lean`,
+  `FoxAugmentationAndCrowellFoxIdentity.lean`): `ACTrivial` along `T(a, b; 3, 1)`
+  (`a ∈ {-3,-2,-1,0}`, `b ∈ {-1,0}`), `SBM(m, n)` (`m, n ∈ {-2,-1,0,1}`), and `H(a, n)`
+  (`a ∈ {-1,0}`, `n ∈ {-2,-1,0,1}`), together with the `A₅` quotient filter on
+  `T(5k + 1, 3m + 1; 3, 1)` (`icosaHom`) and augmentation determinant `c d - 4` on `T(a, b; c, d)`.
+  Presentations with non-trivial `A₅` or abelian quotients do **not** present the trivial group and
+  are outside the Andrews–Curtis counterexample domain; their role here is solely to explain why
+  shorter lattice points such as length-12 `T(1, 1; 3, 1)` (`7 + 5 = 12`, perfect with `H₁ = 0` but
+  surjecting onto `A₅`) fail to present the trivial group, isolating `AK(3)` (`13_1`), `P₂(2)`
+  (`14_1`), `SBM(2, 2)` (`14_2`), `X1`, and `X2` as the minimal trivial-group frontier points.
+- **Auxiliary rank-2 structural & Fox path helpers** (`RankTwoWhiteheadAndPeakObstructions.lean`
+  §§2–3, `FoxRankTwoConjugationBounds.lean`, `FoxPeakLengthTimesAC3ProductBounds.lean`,
+  `FoxStabilizerWriteObstruction.lean`, `FoxValleyStepCountBounds.lean`, and parametric Fox modules
+  `FoxAkbulutKirbyParametricBounds.lean`, `FoxTwistedBSTower*.lean`,
+  `FoxSolitarBurnsMacedonskaParametricBounds.lean`, `FoxMillerSchuppP2ParametricBounds.lean`,
+  `FoxHybridTowerParametricBounds.lean`, `FoxNegativeReflectionQuadrants.lean`): Two-slot `AC2`
+  non-primitivity, `AC1`+`AC3` Whitehead multigraph invariance, stabilizer-write retraction, and
+  coupled `peak × AC3-count` / Lucas valley-exit move bounds (`≥ 5..7` non-`AC1` steps) tying the
+  closed valleys of Result 4 to the Fox Jacobians of Result 5.
 
-12. **Non-Abelian Fox Free-Differential Calculus, Stabilized Nielsen Separation, and Rank-2 `AC₃` Conjugation-Work Bounds (`FoxFreeDifferentialCalculus.lean`, `FoxAbelianJacobian.lean`, `FoxStabilizedNielsenInvariance.lean`, `FoxRankTwoConjugationBounds.lean`, `FoxLaurentEvaluatorTwo.lean`, `FoxChiralObstructionsX2.lean`, `FoxAkbulutKirbyParametricBounds.lean`)**:
-    - **`FoxFreeDifferentialCalculus.lean`**: Constructs arbitrary-rank non-abelian Fox free partial derivatives `foxDeriv j : FreeGroup (Fin r) → MonoidAlgebra ℤ (FreeGroup (Fin r))` via the semidirect product `FoxPair r`, proving the Leibniz, inverse, and conjugation-defect laws (`foxDeriv_conj`), Fox's Fundamental Identity (`fox_fundamental_identity`), the non-abelian chain rule (`foxDeriv_hom`), and Birman's non-abelian Jacobian invertibility (`foxJacobian_inv_mul_applyAut`, `foxJacobian_applyAut_mul_inv`) for all $\varphi \in \mathrm{Aut}(F_r)$.
-    - **`FoxAbelianJacobian.lean` & `FoxStabilizedNielsenInvariance.lean`**: Classifies all units of $\mathbb{Z}[\mathbb{Z}^r]$ as signed monomials via `TwoUniqueProds` (`exists_single_of_mul_eq_one`), proves `l1Norm (foxDetAb (applyAut φ (trivialPresentation r))) = 1` for all $r$ and $\varphi \in \mathrm{Aut}(F_r)$, and establishes exact $L^1$ preservation under arbitrary $s$-fold generator stabilization (`l1Norm_foxDetAb_stabilizeIter`) and full two-sided rank-$r$ Nielsen moves (`l1Norm_foxDetAb_twoSidedNielsenEquiv`).
-    - **`FoxRankTwoConjugationBounds.lean`, `FoxLaurentEvaluatorTwo.lean` & `FoxChiralObstructionsX2.lean`**: Proves the rank-2 `AC3` step Lipschitz bound `l1Norm_foxDetAb_conjGen_two_le` (`l1Norm (foxDetAb P) ≤ 1 + 2 * ac3FoxWork path`) and $s$-stabilized two-sided Nielsen invariance of coordinate Newton-polygon spans (`newtonSpan_foxDetAb_twoSidedNielsenEquiv`, `newtonSpan_stabilizeIter`), separating `{X2, autInvertX X2}` (`span = (5, 4)`) from `{autSwap X2, (autInvertX * autSwap) X2}` (`span = (4, 5)`) under `TwoSidedNielsenEquiv` for all $s \in \mathbb{N}$ despite 1-stabilized `ACEquiv` collapse (`chiral_stabilized_nielsen_separation_vs_ac3_collapse_length14CensusX2`) and forcing `ac3FoxWork ≥ 6` on any rank-2 trivialization of `X2`.
-    - **`FoxAkbulutKirbyParametricBounds.lean`**: Computes `foxDetAb (akbulutKirby (n + 1))` in closed form for all $n \in \mathbb{N}$, proving `l1Norm (foxDetAb (akbulutKirby (n + 1))) = 2 * n + 3` (`= 7` on `AK(3)`), arbitrary-$s$ stabilized two-sided Nielsen non-trivializability (`not_twoSidedNielsenEquiv_stabilizeIter_akbulutKirby_succ`), and `ac3FoxWork ≥ n + 1` (`≥ 3` on `AK(3)`).
+## Comparison with Prior Art & Primary-Source Gaur Census Mapping
 
-13. **Peak-Length × `AC₃`-Step-Count Product Bounds and Parametric Unimodular `T(a, b; 3, 1)` Generalization (`FoxPeakLengthTimesAC3ProductBounds.lean`, `FoxTwistedBSTowerFormula.lean`, `FoxTwistedBSTowerParametricBounds.lean`)**:
-    - **`FoxPeakLengthTimesAC3ProductBounds.lean`**: Proves $L^1$ submultiplicativity on $\mathbb{Z}[G]$ (`l1Norm_mul_le`), Crowell–Fox derivative bounds (`l1Norm_foxDerivAb_le_countGen`, `l1Norm_foxDerivAb_le_wordLength`), zero-`AC3` rigidity (`l1Norm_foxDetAb_eq_of_numAC3Steps_eq_zero`), and the master product lower bounds `l1Norm (foxDetAb P) ≤ 1 + 2 * (maxPassiveRelLen path * numAC3Steps path)` and `≤ 1 + 2 * (maxPathTotalLen path * numAC3Steps path)` along any rank-2 `ACPath` to `applyAut φ (trivialPresentation 2)`.
-    - **`FoxTwistedBSTowerFormula.lean` & `FoxTwistedBSTowerParametricBounds.lean`**: Proves across all $a, b \in \mathbb{N}$ that `l1Norm (foxDetAb (twistedBSTower (a + 1) b 3 1)) = 2 * a + 2 * b + 9` with coordinate Newton spans `(a + 5, b + 2)` (`(a + 5, b + 3)` on `T(a + 1, b + 1; 3, 1)` vs. `(b + 3, a + 5)` under `autSwap`), establishing $s$-stabilized two-sided Nielsen separation whenever $a + 2 \neq b$ (`not_twoSidedNielsenEquiv_stabilizeIter_autSwap_twistedBSTower_pos`), `maxPassiveRelLen path * numAC3Steps path ≥ a + b + 5`, unbounded `peak × AC3` unwinding (`≥ a + 4`) along the rank-2 `ACTrivial` slice `T(a + 1, 0; 3, 1)`, and slot-0 reflection Fox drop $13 \to 9$ on `X2 ~_{AC} T(-4, 2; 3, 1)`.
+- **Vs. Carreras (`arXiv:2607.23611`, July 2026) & Panteleev–Ushakov (`arXiv:1609.00325`, 2016)**:
+  Carreras proved `P₁(2) ~_{AC} P₆(2)` (Theorem 1) and `P₂(2) ~_{AC} P₅(2)` (Theorem 2) only at
+  `n = 2` (yielding single-reflection `σ_y`-invariance on `14_2` and `14_1`), and Panteleev–Ushakov
+  proved `Aut(F₂)`-invariance on `AK(n)` (`n > 2`, Prop. 3.7) and the single length-16 point
+  `H(3, 2)` (§6.3 Table 3). Result 1 extends all of these to **full `ℤ` and `ℤ × ℤ` parametric
+  families** with unconditional **full `Aut(F₂)`-invariance**, while Result 4 replaces Carreras §5's
+  Gerstenhaber–Schack-only search barrier with unrestricted-conjugator elementary `AC` peak theorems.
+- **Vs. Fagan, Tarquini, Shehper, Gukov et al. (`arXiv:2606.21611`, ICML 2026) & Lackenby
+  (`arXiv:2606.06122`, June 2026)**: Result 2 directly merges 26 independent pairs of the 261
+  Table-3 minimal representatives (`261 → ≤ 235`), escaping the raw-length horizon via unbounded-peak
+  transvection and `P₁`/`P₂` ladders.
+- **Primary-Source Comparison with Gaur (`10.5281/zenodo.24035724`,
+  `https://github.com/pragyaangaur/andrews-curtis-conjecture`, November 2026)**:
+  Gaur's campaign used a 12-move system (`invert`, `mulRight`, 1-letter `conj`) measured by **raw
+  freely reduced total length** (`research/FINAL_REPORT.md` §1–§3, `REPORT.md` entries 91–92, where
+  Lean kernel peak checks `ACConjPeak.lean` were instantiated only up to raw cap `17` on `AK(3)` /
+  `Class C`). By contrast, our `checkClosedCyclicValley` engine bounds **cyclic total length** under
+  **arbitrary unbounded free-group conjugators `z ∈ F₂`**, and our full `Aut(F₂)`-invariance theorems
+  upgrade Gaur's `autattack/out-quotient.md` outer-triviality merges (`§9` items 3–4) to **genuine
+  `~_{AC}` merges** lowering `c(14) ≤ 20 → c(14) ≤ 9`:
 
-14. **Stabilizer-Slot Write Obstruction and Complete Four-Tower Parametric Fox Unification (`FoxStabilizerWriteObstruction.lean`, `FoxSolitarBurnsMacedonskaParametricBounds.lean`, `FoxMillerSchuppP2ParametricBounds.lean`)**:
-    - **`FoxStabilizerWriteObstruction.lean`**: Constructs `retractACPath` retracting any rank-$(r + 1)$ `ACPath` with `numStabilizerWrites path = 0` to an unstabilized rank-$r$ `ACPath` with `numAC3Steps_retractACPath_le`, proving `pos_numStabilizerWrites_of_not_acTrivial` and `exists_retracted_fox_product_bound_of_numStabilizerWrites_eq_zero`.
-    - **`FoxSolitarBurnsMacedonskaParametricBounds.lean` & `FoxMillerSchuppP2ParametricBounds.lean`**: Completes the four-tower parametric Fox table across `SBM(m + 1, n + 1)` (`L¹ = 2m + 2n + 5`, `span = (m + 2, n + 2)`, `peak × AC3 ≥ m + n + 2`) and `P₂(n + 2)` (`L¹ = 2n + 7`, `span = (2, n + 3)`, `peak × AC3 ≥ n + 3`), contrasting rank-2 `ACEquiv` realization of `autSwap` on `SBM(2, n + 3)` and full rank-2 `Aut(F₂)` invariance on `14_1 = P₂(2)` against arbitrary-$s$ stabilized `TwoSidedNielsenEquiv` separation.
-
-15. **Signed-Monomial Orbit Fox Metric, Complete Four-Coset `X2` Separation, and Symmetric-Span Chiral Obstructions (`FoxMonomialOrbitDistance.lean`, `FoxFullCosetAndSymmetryObstructions.lean`)**:
-    - **`FoxMonomialOrbitDistance.lean`**: Formalizes the signed-monomial orbit Fox metric $d_{\mathrm{mon}}(f, g) = \min_{m \in \mathbb{Z}^2, \varepsilon \in \{\pm 1\}} \|f - \varepsilon m \cdot g\|_1$, proving exact signed-monomial equivalence under arbitrary-$s$ stabilized two-sided Nielsen moves (`exists_monomial_eq_of_twoSidedNielsenEquiv_stabilizeIter`), the pairwise rank-2 `ACPath` Lipschitz bound `exists_monomial_l1Norm_sub_le_two_mul_ac3FoxWork` ($\| \det J_{\mathrm{ab}}(P) - \varepsilon m \det J_{\mathrm{ab}}(Q) \|_1 \le 2 \cdot \mathrm{ac3FoxWork}(\text{path})$), and a verified linear-merge deduplicated shift decision procedure `checkMonomialDistGe` (`pairwise_obstruction_of_checkMonomialDistGe`).
-    - **`FoxFullCosetAndSymmetryObstructions.lean`**: Resolves both blind spots of scalar $L^1$ norms and coordinate Newton spans:
-      - `full_four_coset_stabilized_nielsen_and_ac3_matrix_length14CensusX2`: Certifies exact pairwise monomial-orbit distances $(16, 12, 18, 18, 12, 14)$ across **all 6 pairs** of the four $B_2 / (B_2 \cap D_6)$ coset representatives $\{X_2, \sigma_x(X_2), \tau(X_2), (\sigma_x \tau)(X_2)\}$ (including $X_2$ vs. $\sigma_x(X_2)$, which share both $L^1 = 13$ and Newton span $(5, 4)$), separating all 6 pairs under $s$-stabilized `TwoSidedNielsenEquiv` for every $s \in \mathbb{N}$ (despite 1-stabilized `ACEquiv` collapse) and forcing pairwise rank-2 `maxPassiveRelLen * numAC3Steps` lower bounds $(8, 6, 9, 9, 6, 7)$.
-      - `symmetric_span_chiral_obstruction_length14CensusX1`, `symmetric_span_chiral_obstruction_solitarBurnsMacedonska_two`, `pairwise_ac3_obstruction_millerSchuppP2_two`: Separates symmetric-span rank-2 `ACEquiv` transitions `X1 ↔ autSwap X1` (`span = (5, 5)`, $d_{\mathrm{mon}} = 12$, `peak × AC3 ≥ 6`), `14_2 = SBM(2, 2) ↔ autInvertY (SBM(2, 2))` (`span = (3, 3)`, $d_{\mathrm{mon}} = 10$, `peak × AC3 ≥ 5`), and `14_1 = P₂(2) ↔ autSwap (P₂(2))` ($d_{\mathrm{mon}} = 8$, `peak × AC3 ≥ 4`) under $s$-stabilized `TwoSidedNielsenEquiv` for all $s \in \mathbb{N}$.
-
-16. **Augmentation Determinant Invariance, Crowell–Fox Remainder Identities, and Four-Parameter `T(a, b; c, d)` Non-Unimodular Obstruction (`FoxAugmentationAndCrowellFoxIdentity.lean`)**:
-    - Proves the arbitrary-rank abelianized Fox Fundamental Identity (`ab_fox_fundamental_identity`) and the rank-2 Crowell–Fox remainder laws (`crowell_fox_genX_sub_one_mul_foxDetAb`, `crowell_fox_genY_sub_one_mul_foxDetAb`).
-    - Proves that `|(augHom r (foxDetAb P))|` is invariant under **all** Andrews–Curtis moves (`AC1`, `AC2`, and `AC3`, i.e. full `ACEquiv`) and arbitrary `s`-fold stabilization (`natAbs_augHom_foxDetAb_acEquiv`, `natAbs_augHom_foxDetAb_stabilizeIter`), and evaluates `augHom 2 (foxDetAb (twistedBSTower a b c d)) = c * d - 4` (`∀ a b c d : ℤ`), proving `s`-stabilized `ACEquiv` non-trivializability across `T(a, b; c, d)` whenever `(c * d - 4).natAbs ≠ 1` (`not_acEquiv_stabilizeIter_twistedBSTower_of_det_ne_one`).
-
-17. **Two-Parameter Hybrid Tower `H(a + 1, n + 1)` Fox Law, Negative-Exponent Reflection Quadrants, and Four-Vertex `X2` Orbit (`FoxHybridTowerParametricBounds.lean`, `FoxNegativeReflectionQuadrants.lean`)**:
-    - **`FoxHybridTowerParametricBounds.lean`**: Introduces the non-negative disjoint-support augmentation `L¹` theorem (`support_and_l1Norm_sub_of_nonneg_disjoint`) and proves `l1Norm (foxDetAb (hybridTower (a + 1) (n + 1))) = 2 * a + 2 * n + 5` with Newton spans `(a + 2, n + 3)` (`∀ a n : ℕ`), contrasting unconditional rank-2 full-`Aut(F₂)` invariance against arbitrary-`s` stabilized `TwoSidedNielsenEquiv` separation whenever `a ≠ n + 1` (`rankTwo_autF2_vs_stabilized_nielsen_separation_hybridTower_pos`), unbounded `peak × AC3` work (`≥ a + 2`) on the rank-2 `ACTrivial` slice `H(a + 1, 1)`, and `s`-stabilized Nielsen separation between the rank-2 `ACEquiv` pair `AK(n + 1) ~_{AC} H(1, n + 1)`.
-    - **`FoxNegativeReflectionQuadrants.lean`**: Proves `l1Norm (foxDetAb (akbulutKirby (-(n + 2)))) = 2 * n + 5` with chiral spans `(n + 3, n + 2)` (`akbulutKirby_reflection_fox_asymmetry`, separating `AK(-(n + 2)) ~_{AC} AK(n + 1)` under `s`-stabilized `TwoSidedNielsenEquiv` for all `n, s : ℕ`) and establishes the uniform `-4` reflection `L¹` drop `2a + 2b + 9 → 2a + 2b + 5` with exact chiral span preservation `(a + 5, b + 2)` across `T(-(a + 4), b; 3, 1) ~_{AC} T(a + 1, b; 3, 1)` (`∀ a b : ℕ`), plus all 6 pairwise monomial-orbit separations `(6, 10, 12, 4, 8, 6)` across the 4-vertex `X2` reflection orbit `{T(1, 2; 3, 1), T(-4, 2; 3, 1), T(1, -3; 3, 1), T(-4, -3; 3, 1)}` (`four_vertex_reflection_orbit_length14CensusX2`).
-
-18. **Coupled Valley-Splitting, Bidirectional Lucas Envelopes, and Unconditional Elementary Step-Count Lower Bounds (`FoxValleyStepCountBounds.lean`)**:
-    - Proves valley-exit path splitting (`exists_valley_exit_split_of_not_acEquivBoundedCyclic`) and bidirectional Pareto-pruned free-group word-length Lucas envelopes (`rawTotalLen_le_lucasEnv_forward`, `rawTotalLen_le_maxBackwardTotal`), extracting unconditional elementary move-count lower bounds (`step_bounds_of_closed_valley`) from closed cyclic valleys and coupling them with Fox `peak × AC3` bounds:
-      - `unconditional_step_and_fox_bounds_length14CensusX2`: Every `path : ACPath X2 (trivialPresentation 2)` satisfies `7 ≤ numNonAC1Steps path ≤ acPathLength path`, `2 ≤ numAC2Steps path`, `1 ≤ numAC3Steps path`, `23 ≤ maxPathTotalLen path`, and `6 ≤ maxPassiveRelLen path * numAC3Steps path` (and `4 ≤ numNonAC1Steps path ≤ acPathLength path` on `X2 → autSwap X2`).
-      - `unconditional_step_and_fox_bounds_akbulutKirby_three` & `unconditional_step_bounds_length14_frontier`: Forces `5 ≤ numNonAC1Steps path ≤ acPathLength path` on `AK(3)` and `X1` (peak `≥ 18`), and `6 ≤ numNonAC1Steps path ≤ acPathLength path` on `14_1 = P₂(2)` and `14_2 = SBM(2, 2)` (peak `≥ 21`).
-
-19. **Non-Abelian Finite-Quotient Fox Differential Calculus, Breaking the Metabelian Barrier, Perfect-Group Obstructions, and `2 × 2` Scalar Separation of `X2` and `AK(3)` (`FoxNonAbelianFiniteQuotientCalculus.lean`, `FoxNonAbelianChiralAndDerivedObstructions.lean`)**:
-    - **`FoxNonAbelianFiniteQuotientCalculus.lean`**: Lifts `foxJacobian P ∈ M_r(ℤ[F_r])` through arbitrary permutation representations `ρ : FreeGroup (Fin r) →* Equiv.Perm (Fin d)` into `(r · d) × (r · d)` integer matrices `foxRepMatrix ρ P` with determinant `foxRepDet ρ P : ℤ`. Proves via Birman's non-abelian chain rule that `(foxRepDet ρ (applyAut φ (trivialPresentation r))).natAbs = 1` universally (`natAbs_foxRepDet_applyAut_trivial`, with no kernel restriction on `ρ`), unconditional `s`-stabilized `TwoSidedNielsenEquiv` invariance (`natAbs_foxRepDet_twoSidedNielsenEquiv`, `foxRepDet_stabilizeIter`), full `s`-stabilized `ACEquiv` invariance whenever `∀ i, ρ(P_i) = 1` (`natAbs_foxRepDet_acEquiv_of_relators_trivial`), and universal non-abelian Fox Fundamental-Identity vanishing `foxRepDet ρ P = 0` on every non-trivial finite permutation quotient (`foxRepDet_eq_zero_of_nontrivial_quotient`, `not_acEquiv_stabilizeIter_applyAut_trivial_of_nontrivial_quotient`).
-    - **`FoxNonAbelianChiralAndDerivedObstructions.lean`**:
-      - `secondDerived_metabelian_blind_yet_nonAbelian_obstructed`: Proves symbolically (`foxDerivAb_commFG_of_abOf_eq_one`) that `secondDerivedBlindPresentation = ![x · [[x, y], [x⁻¹, y⁻¹]], y]` has `foxJacobianAb = 1`, `foxDetAb = 1`, `l1Norm = 1`, and `newtonSpan = (0, 0)`, yet `(foxRepDet repS3, foxRepDet repA4) = (4, 5)`, separating `stabilizeIter s P` from `applyAut φ (trivialPresentation (2 + s))` under `TwoSidedNielsenEquiv` and forcing `1 ≤ numAC3Steps path` in **every** stabilized rank `2 + s` (`∀ s : ℕ`).
-      - `poincarePerfect_acEquiv_obstructed_beyond_augmentation`: Certifies full `s`-stabilized `ACEquiv` non-triviality on the balanced perfect Poincaré homology sphere presentation `![x³(xy)⁻², y⁵(xy)⁻²]` (`|augHom 2 (foxDetAb P)| = |-1| = 1`, `foxRepDet repA5 P = 0`).
-      - `nonAbelian_cartesian_scalar_grid_X2_and_AK3`: Evaluates `nonAbelianFoxPair s = (|foxRepDet repS3|, |foxRepDet repA4|)` to `(1, 1)` on every `Aut(F_{2+s})` basis, the `2 × 2` Cartesian grid `{2, 11} × {9, 25}` (`(2, 9)`, `(2, 25)`, `(11, 9)`, `(11, 25)`) across the four cosets of `X2 = T(1, 2; 3, 1)`, and `(0, 9)` on `AK(3)`.
-
-20. **Infinite Metabelian-Blind `ACTrivial` Tower `secondDerivedTower m` and Exact Parametric Non-Abelian Fox Determinant Laws (`3m + 1`, `4m + 1`) (`FoxMetabelianBlindTower.lean`)**:
-    - Constructs `secondDerivedTower (m : ℤ) := ![x · [[x, y], [x⁻¹, y⁻¹]]^m, y]` and proves across **all** `m ∈ ℤ` that `ACTrivial (secondDerivedTower m)` (`acTrivial_secondDerivedTower`), `foxJacobianAb (secondDerivedTower m) = 1`, and `foxDetAb (secondDerivedTower m) = 1`, yet `(foxRepDet repS3 (secondDerivedTower m), foxRepDet repA4 (secondDerivedTower m)) = (3 * m + 1, 4 * m + 1)` (`foxRepDet_repS3_secondDerivedTower`, `foxRepDet_repA4_secondDerivedTower`), separating all `m₁ ≠ m₂ ∈ ℤ` pairwise under `s`-stabilized `TwoSidedNielsenEquiv` (`∀ s : ℕ`) inside a single `foxJacobianAb = I₂` fiber (`infinite_metabelian_blind_fiber_pairwise_nielsen_separated`).
-
-## Comparison with Prior Art
-
-- **Classical Foundations & Panteleev–Ushakov (`arXiv:1609.00325`, 2016)**:
-  We formalize Nielsen (*Math. Ann.* 91, 1924) `⟨autTransvectionX, autSwap, Inn(F₂)⟩ = Aut(F₂)`,
-  Miller–Schupp (1999) `MS(1, w)` / `MS(-2, w)` triviality (`expSumX w = 0`), and non-abelian Fox
-  free-differential calculus (Fox 1953; Crowell–Fox 1963; Birman 1974) from first principles.
-  Compared with Panteleev–Ushakov (`arXiv:1609.00325`, Proposition 3.7 on `AK(n)` for
-  `n > 2` and the isolated length-16 instance `(x y³ x⁻¹ y⁻², x⁴ y x⁻³ y)` in §6.3 Table 3, p. 18,
-  which matches `H(3, 2)` up to first-relator inversion and cyclic shift), our two-parameter Hybrid
-  Tower `H(a, n)` extends full `Aut(F₂)`-invariance, reflection dualities `a ↔ -a - 1` and
-  `n ↔ -n - 1`, and universal equivalence `MS(n, x⁻ᵃ y⁻¹ xᵃ y⁻¹) ~_{AC} MS(n, y xᵃ y x⁻ᵃ)` across
-  **all integers `a, n ∈ ℤ`**, unifying `AK(n) ~_{AC} H(1, n)` (`∀ n : ℤ`), `P₂(n) = H(2, n)`
-  (`∀ n : ℤ`), and `H(3, 2)` in a single parametric theorem, while our Fox Jacobian & signed-monomial
-  orbit metric yields unified parametric $s$-stabilized two-sided Nielsen obstructions and
-  `peak × AC3-count` lower bounds across `AK(n + 1)`, `T(a + 1, b; 3, 1)`, `SBM(m + 1, n + 1)`, and
-  `P₂(n + 2)`.
-- **Vs. Carreras (`arXiv:2607.23611`, July 2026)**: Carreras gave finite move certificates only at
-  `n = 2` for `P₁(2) ~_{AC} P₆(2)` (Theorem 1) and `P₂(2) ~_{AC} P₅(2)` (Theorem 2), establishing
-  only single-reflection `σ_y`-invariance on `14_2` and `14_1` via 2-letter/slot-swap macro certificates.
-  We prove (a) universal `BS(n, n + 1)` transvection invariance `psiAutX a b` for all `n a b : ℤ`
-  and arbitrary second relators `W`, (b) closed-form inductive equivalences `P₁(n) ~_{AC} P₆(n)`
-  and `P₂(n) ~_{AC} P₅(n)` for **every integer `n : ℤ`**, (c) a pure-kernel 137-elementary-move
-  single-generator peak-27 swap replay on `14_1` plus the **exact** minimal cyclic peak `21` for
-  `σ_y` on `14_2 = SBM(2, 2)`, and (d) unconditional **full `Aut(F₂)`-invariance** on `14_1`,
-  `14_2`, `P₁(n)`, `P₂(n)`, `P₅(n)`, `P₆(n)`, `H(a, n)` (`∀ a n : ℤ`), `SBM(n, n)`, `SBM(2, n)`,
-  `SBM(n, 2)`, and `X1`.
-- **Vs. Fagan, Tarquini, Shehper, Gukov et al. (`arXiv:2606.21611`, ICML 2026)**: Their RL/BFS census
-  partitioned 550 unsolved `MS(n, w)` presentations (`1 ≤ n ≤ 7`, `|w| ≤ 7`) into 261 Table-3 classes
-  under a raw length cap; our high-peak parametric transvection and `P₁`/`P₂` ladders merge 26
-  independent pairs of those 261 Table-3 minimal representatives (reducing the upper bound on
-  open Table-3 classes from 261 to **at most 235**), while our `shell_dichotomy_word` closed-valley
-  certificates establish rigorous unbounded-conjugation cyclic & raw peak lower bounds (`≥ 18` on
-  `AK(3)` and `X1`, `≥ 21` on `14_1` and `14_2`, `≥ 23` on `X2`).
-- **Vs. Gaur (`10.5281/zenodo.24035724`, November 2026) & Lackenby (`arXiv:2606.06122`, June 2026)**:
-  Gaur listed 9 literal-AC block representatives and grouped them into 4 classes (`X1..X4`) only
-  modulo outer `Aut(F₂)` *triviality equivalence*; we prove literal `ACEquiv` collapse of all 9
-  explicit block representatives to **at most 4 literal `ACEquiv` classes** (`X1`, `X2`, `14_1`,
-  `14_2`), exact minimal cyclic peak `18` on `X1 ↔ X1_block2` and `X1 ↔ autSwap X1`, full
-  unstabilized `Aut(F₂)`-invariance of `X1`, `D₆`-invariance plus `cap = 22` rank-2 valley
-  separation and arbitrary-$s$ stabilized two-sided Nielsen separation across **all 6 pairs** of the
-  4 `B₂ / (B₂ ∩ D₆)` coset representatives of `X2 = T(1, 2; 3, 1)` contrasted with 1-stabilized
-  full `Aut(F₂)`-invariance (leaving unbounded rank-2 `ACEquiv` among the 4 coset representatives
-  open), rank-2 non-primitivity and complete-`K₄` Whitehead structure vanishing under
-  1-stabilization, and complete `ACTrivial` crosses and `A₅` non-trivial group filtering on
-  `T(a, b; 3, 1)` and `SBM(m, n)`.
+| Gaur `round4/final_status_round4.tsv` Rows & Block | Canonical Pair (`len = 14`) | Gaur `~_{AC}` Classes (`merge-certification-round5.md` §0) | Gaur Peak / BFS Record (12-Move Raw Box) | This PR (`ACEquiv` Class & Unrestricted Cyclic-Peak Theorems) |
+| :--- | :--- | :--- | :--- | :--- |
+| Rows `1–22` (`X1`, 4 `D₄` orbits, 22 pres.) | `("xxxxyyy", "xyxyyxY")` | `1` `~_{AC}` class (`raw ≤ 22` intra-block) | `176.7M` states at raw cap `22` (raw depth `≥ 24`; `out-quotient.md` raw peaks `17, 29, 43` unchecked in Lean) | **`1` `~_{AC}` class** + **full `Aut(F₂)`-invariance** + **exact minimal cyclic peak `= 18`** (`X1 ↔ autSwap X1` & `X1 ↔ X1_block2`; trivialization cyc/raw peak `≥ 18`) |
+| Rows `23–30` (`14_1 = P₂(2)`, 1 `D₄` orbit, 8 pres.) | `("XyyxYYY", "XXXYxxY")` | `1` `~_{AC}` class (`g1_all_pairs.txt`, raw peak `25–26`) | `375.5M` states at raw cap `24` (raw depth `≥ 26`; `P₂(2) ↔ ψ(P₂(2))` had cyc peak `23`, raw peak `25`) | **Merged with Rows `35–42` into `1` `~_{AC}` class** + **full `Aut(F₂)`-invariance** + **exact minimal cyclic peak `= 21`** on `ψ = autInvertX * autSwap * autInvertX` (`93` moves) & **`21 ≤ min_cyc_peak ≤ 23`** on `autInvertY` / `autSwap` |
+| Rows `35–42` (`X3_block2`, 1 `D₄` orbit, 8 pres.) | `("xxyyXXY", "xyxyXYY")` | **`7` separate `~_{AC}` classes** (1 merge at raw `26`) | `67.2M` states/pres. at raw cap `24`; `out-quotient.md` gave only `A ~_{AC} φ(B)` (raw peak `361`, not `~_{AC}`) | **All `7` classes collapse into `[14_1]` (`1 + 7 = 8 → 1` `~_{AC}` class)** via `collapse_X3_nonMS_block_autF2` + full `Aut(F₂)`-invariance of `14_1` |
+| Rows `31–34` (`14_2 = SBM(2, 2)`, 1 `D₄` orbit, 4 pres.) | `("XyyxYYY", "YxxyXXX")` | `1` `~_{AC}` class (`g5_all_pairs.txt`, raw peak `24–25`) | `300.9M` states at raw cap `24` (raw depth `≥ 26`) | **Merged with Rows `43–46` into `1` `~_{AC}` class** + **full `Aut(F₂)`-invariance** + **exact minimal cyclic peak `= 21`** on `autInvertY` (`168` moves; trivialization cyc/raw peak `≥ 21`) |
+| Rows `43–46` (`X4_block2`, 1 `D₄` orbit, 4 pres.) | `("xxyxxYY", "xyyxYXY")` | **`4` separate `~_{AC}` classes** (`0` merges at raw `26`) | `108.4M` states at raw cap `26`; `out-quotient.md` gave only `A ~_{AC} φ(B)` (raw peak `261`, not `~_{AC}`) | **All `4` classes collapse into `[14_2]` (`1 + 4 = 5 → 1` `~_{AC}` class)** via `collapse_X4_nonMS_block_autF2` + full `Aut(F₂)`-invariance of `14_2` |
+| Rows `47–50` (`X2 = T(1, 2; 3, 1)`, 1 `D₄` orbit, 4 pres.) | `("xxxxyXy", "yyyxYYx")` | **`4` separate `~_{AC}` classes** (`0` merges at raw `26`) | `103.1M` states at raw cap `26` (`REPORT.md` entry 73 raw depth `≥ 30`) | **Rank-2 `D₆`-invariance** (`≤ 4` `~_{AC}` classes, unbounded rank-2 merges open) + **unrestricted cyc/raw valley barrier `≥ 23`** across all 4 cosets & `[trivial]` + **1-stabilized full `Aut(F₂)` collapse** vs. **arbitrary-`s` stabilized `TwoSidedNielsenEquiv` separation** |

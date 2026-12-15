@@ -57,6 +57,31 @@ EXPECTED_PEAK27_ENDPOINTS = (
     ("xxxYXXY", "xyyXYYY"),
     ("xyyxYYY", "xxxyXXY"),
 )
+EXPECTED_PEAK27_CAPS = (14, 27, 27)
+EXPECTED_P2_CYC21_ENDPOINTS = (
+    ("XyyxYYY", "XXXYxxY"),
+    ("yXXYxxx", "yyyxYYx"),
+)
+EXPECTED_P2_CYC21_CAPS = (21, 21, 31)
+EXPECTED_L14_AUT_CAPS: dict[tuple[str, str], tuple[int, int, int]] = {
+    ("14_2", "autTransvectionX"): (17, 20, 24),
+    ("14_2", "autSwap"): (14, 21, 21),
+    ("14_1", "autTransvectionX"): (16, 22, 23),
+    ("14_1", "autSwap"): (21, 23, 33),
+    ("X1", "autTransvectionX"): (24, 24, 35),
+    ("X1", "autSwap"): (17, 18, 25),
+}
+EXPECTED_X2_DIHEDRAL_CAPS: dict[str, tuple[int, int, int]] = {
+    "autTwistedReflectY_3": (18, 23, 29),
+    "autTwistedReflectX_1": (19, 29, 29),
+}
+EXPECTED_L14_CENSUS_CAPS: dict[str, tuple[int, int, int]] = {
+    "X1_block2": (17, 21, 25),
+    "X1_block3": (17, 19, 25),
+    "X1_block4": (19, 19, 28),
+    "X3_block2": (562, 661, 899),
+    "X4_block2": (30, 31, 45),
+}
 
 
 def fail(msg: str) -> None:
@@ -153,12 +178,15 @@ def replay_opcodes(
     opcodes: str,
     context: str,
     max_rel_cap: int | None = None,
+    max_cyc_cap: int | None = None,
     max_tot_cap: int | None = None,
 ) -> tuple[str, str]:
     u = free_red(start[0])
     v = free_red(start[1])
     if max_rel_cap is not None and (len(u) > max_rel_cap or len(v) > max_rel_cap):
         fail(f"{context}: initial relator length exceeds cap {max_rel_cap}")
+    if max_cyc_cap is not None and (len(cyc_red(u)) + len(cyc_red(v)) > max_cyc_cap):
+        fail(f"{context}: initial cyclic total length exceeds cap {max_cyc_cap}")
     if max_tot_cap is not None and (len(u) + len(v) > max_tot_cap):
         fail(f"{context}: initial total length exceeds cap {max_tot_cap}")
     for idx, op in enumerate(opcodes):
@@ -181,12 +209,30 @@ def replay_opcodes(
                 f"{context}: single-relator cap {max_rel_cap} exceeded at step {idx + 1} "
                 f"({len(u)}, {len(v)})"
             )
+        if max_cyc_cap is not None:
+            cyc_tot = len(cyc_red(u)) + len(cyc_red(v))
+            if cyc_tot > max_cyc_cap:
+                fail(
+                    f"{context}: cyclic-total-length cap {max_cyc_cap} exceeded at step {idx + 1} "
+                    f"({cyc_tot})"
+                )
         if max_tot_cap is not None and (len(u) + len(v) > max_tot_cap):
             fail(
                 f"{context}: total-length cap {max_tot_cap} exceeded at step {idx + 1} "
                 f"({len(u) + len(v)})"
             )
     return (u, v)
+
+
+def check_item_caps(item: dict, expected_caps: tuple[int, int, int], ctx: str) -> tuple[int, int, int]:
+    got_caps = (
+        int(item.get("max_single_relator_length", -1)),
+        int(item.get("max_cyclic_total_length", -1)),
+        int(item.get("max_total_length", -1)),
+    )
+    if got_caps != expected_caps:
+        fail(f"{ctx}: peak caps {got_caps} != expected {expected_caps}")
+    return got_caps
 
 
 def apply_tamper(data: dict, mode: str) -> None:
@@ -199,6 +245,12 @@ def apply_tamper(data: dict, mode: str) -> None:
         entry = data["length14_aut_f2_generators"][3]
         ops = entry["primitive_opcodes"]
         entry["primitive_opcodes"] = ops[:-1] + ("I" if ops[-1] != "I" else "i")
+    elif mode == "l14-aut-peak":
+        entry = data["length14_aut_f2_generators"][3]
+        detour = "MMiMMi"
+        ops = detour + entry["primitive_opcodes"]
+        entry["primitive_opcodes"] = ops
+        entry["primitive_move_count"] = len(ops)
     elif mode == "duplicate-merge":
         dup = dict(data["collapses_26"][0])
         data["collapses_26"][-1] = dup
@@ -230,6 +282,7 @@ def verify_bundle(data: dict) -> None:
     c26 = data.get("collapses_26")
     t3_c26 = data.get("table3_collapses_26")
     p27 = data.get("p2_raw_atomic_peak_27")
+    p2_cyc21 = data.get("p2_exact_cyclic_peak_21")
     l14 = data.get("length14_aut_f2_generators")
     x2_dih = data.get("x2_dihedral_generators")
     census5 = data.get("length14_census_collapses_5")
@@ -244,6 +297,8 @@ def verify_bundle(data: dict) -> None:
         fail("expected exactly 26 direct Table-3 minimal-representative collapse certificates")
     if not isinstance(p27, dict):
         fail("missing p2_raw_atomic_peak_27 certificate")
+    if not isinstance(p2_cyc21, dict):
+        fail("missing p2_exact_cyclic_peak_21 certificate")
     if not isinstance(l14, list) or len(l14) != 6:
         fail("expected 6 length-14 Aut(F_2) generator certificates (14_1, 14_2, X1)")
     if not isinstance(x2_dih, list) or len(x2_dih) != 2:
@@ -396,22 +451,48 @@ def verify_bundle(data: dict) -> None:
         if find_t2(cid) != find_t3(cid):
             fail(f"Table-2 vs Table-3 partition mismatch on `{cid}`: {find_t2(cid)} != {find_t3(cid)}")
 
-    # 4. Verify the 137-move atomic single-generator peak-27 certificate step-by-step
+    # 4. Verify the 137-move raw-peak-27 and 93-move cyclic-peak-21 certificates step-by-step
     p27_src, p27_dst = EXPECTED_PEAK27_ENDPOINTS
     if (p27.get("r1_src"), p27.get("r2_src")) != p27_src:
         fail(f"p2_raw_atomic_peak_27: unexpected source endpoints {(p27.get('r1_src'), p27.get('r2_src'))}")
     if (p27.get("r1_dst"), p27.get("r2_dst")) != p27_dst:
         fail(f"p2_raw_atomic_peak_27: unexpected target endpoints {(p27.get('r1_dst'), p27.get('r2_dst'))}")
-    if int(p27.get("max_single_relator_length", -1)) != 14 or int(p27.get("max_total_length", -1)) != 27:
-        fail("p2_raw_atomic_peak_27: expected caps (14, 27)")
+    p27_mr, p27_mc, p27_mt = check_item_caps(p27, EXPECTED_PEAK27_CAPS, "p2_raw_atomic_peak_27")
     p27_ops = p27.get("primitive_opcodes", "")
     if len(p27_ops) != 137 or int(p27.get("primitive_move_count", -1)) != 137:
         fail(f"p2_raw_atomic_peak_27: expected 137 atomic moves, got {len(p27_ops)}")
-    got_p27 = replay_opcodes(p27_src, p27_ops, "p2_raw_atomic_peak_27", max_rel_cap=14, max_tot_cap=27)
+    got_p27 = replay_opcodes(
+        p27_src,
+        p27_ops,
+        "p2_raw_atomic_peak_27",
+        max_rel_cap=p27_mr,
+        max_cyc_cap=p27_mc,
+        max_tot_cap=p27_mt,
+    )
     if got_p27 != p27_dst:
         fail(f"p2_raw_atomic_peak_27: replay reached {got_p27}, expected {p27_dst}")
 
-    # 5. Replay hardcoded {autTransvectionX, autSwap} Aut(F_2) generators on 14_1 and 14_2
+    p21_src, p21_dst = EXPECTED_P2_CYC21_ENDPOINTS
+    if (p2_cyc21.get("r1_src"), p2_cyc21.get("r2_src")) != p21_src:
+        fail(f"p2_exact_cyclic_peak_21: unexpected source endpoints {(p2_cyc21.get('r1_src'), p2_cyc21.get('r2_src'))}")
+    if (p2_cyc21.get("r1_dst"), p2_cyc21.get("r2_dst")) != p21_dst:
+        fail(f"p2_exact_cyclic_peak_21: unexpected target endpoints {(p2_cyc21.get('r1_dst'), p2_cyc21.get('r2_dst'))}")
+    p21_mr, p21_mc, p21_mt = check_item_caps(p2_cyc21, EXPECTED_P2_CYC21_CAPS, "p2_exact_cyclic_peak_21")
+    p21_ops = p2_cyc21.get("primitive_opcodes", "")
+    if len(p21_ops) != 93 or int(p2_cyc21.get("primitive_move_count", -1)) != 93:
+        fail(f"p2_exact_cyclic_peak_21: expected 93 atomic moves, got {len(p21_ops)}")
+    got_p21 = replay_opcodes(
+        p21_src,
+        p21_ops,
+        "p2_exact_cyclic_peak_21",
+        max_rel_cap=p21_mr,
+        max_cyc_cap=p21_mc,
+        max_tot_cap=p21_mt,
+    )
+    if got_p21 != p21_dst:
+        fail(f"p2_exact_cyclic_peak_21: replay reached {got_p21}, expected {p21_dst}")
+
+    # 5. Replay hardcoded {autTransvectionX, autSwap} Aut(F_2) generators on 14_1, 14_2, X1 with peak caps
     seen_l14: set[tuple[str, str]] = set()
     for idx, item in enumerate(l14):
         ctx = f"length14_aut_f2_generators[{idx}]"
@@ -435,11 +516,12 @@ def verify_bundle(data: dict) -> None:
                 f"{ctx}: unexpected generator images {(img_x, img_y)} for `{aut_name}`, "
                 f"expected {EXPECTED_AUT_GENERATORS[aut_name]}"
             )
+        mr, mc, mt = check_item_caps(item, EXPECTED_L14_AUT_CAPS[(cid, aut_name)], ctx)
         ops = item["primitive_opcodes"]
         if len(ops) != int(item["primitive_move_count"]):
             fail(f"{ctx}: move count mismatch")
         expected = (apply_aut_word(r1, img_x, img_y), apply_aut_word(r2, img_x, img_y))
-        got = replay_opcodes((r1, r2), ops, ctx)
+        got = replay_opcodes((r1, r2), ops, ctx, max_rel_cap=mr, max_cyc_cap=mc, max_tot_cap=mt)
         if got != expected:
             fail(f"{ctx}: replay reached {got}, expected {expected}")
         seen_l14.add((cid, aut_name))
@@ -455,7 +537,7 @@ def verify_bundle(data: dict) -> None:
     if seen_l14 != required_l14:
         fail(f"missing required length-14 Aut(F_2) generator ledgers: got {sorted(seen_l14)}")
 
-    # 6. Replay hardcoded D_6 dihedral reflection generators on X2 = T(1, 2; 3, 1)
+    # 6. Replay hardcoded D_6 dihedral reflection generators on X2 = T(1, 2; 3, 1) with peak caps
     seen_x2: set[str] = set()
     for idx, item in enumerate(x2_dih):
         ctx = f"x2_dihedral_generators[{idx}]"
@@ -475,11 +557,12 @@ def verify_bundle(data: dict) -> None:
                 f"{ctx}: unexpected generator images {(img_x, img_y)} for `{aut_name}`, "
                 f"expected {EXPECTED_X2_DIHEDRAL_GENERATORS[aut_name]}"
             )
+        mr, mc, mt = check_item_caps(item, EXPECTED_X2_DIHEDRAL_CAPS[aut_name], ctx)
         ops = item["primitive_opcodes"]
         if len(ops) != int(item["primitive_move_count"]):
             fail(f"{ctx}: move count mismatch")
         expected = (apply_aut_word(r1, img_x, img_y), apply_aut_word(r2, img_x, img_y))
-        got = replay_opcodes((r1, r2), ops, ctx)
+        got = replay_opcodes((r1, r2), ops, ctx, max_rel_cap=mr, max_cyc_cap=mc, max_tot_cap=mt)
         if got != expected:
             fail(f"{ctx}: replay reached {got}, expected {expected}")
         seen_x2.add(aut_name)
@@ -487,7 +570,7 @@ def verify_bundle(data: dict) -> None:
     if seen_x2 != set(EXPECTED_X2_DIHEDRAL_GENERATORS):
         fail(f"missing X2 dihedral reflection ledgers: got {sorted(seen_x2)}")
 
-    # 7. Replay all 5 direct atomic length-14 census-block collapses (9 blocks -> 4 classes)
+    # 7. Replay all 5 direct atomic length-14 census-block collapses (9 blocks -> 4 classes) with peak caps
     seen_census: set[str] = set()
     total_census_moves = 0
     for idx, item in enumerate(census5):
@@ -502,11 +585,12 @@ def verify_bundle(data: dict) -> None:
         dst_pair = (free_red(item["r1_dst"]), free_red(item["r2_dst"]))
         if src_pair != exp_src_pair or dst_pair != exp_dst_pair:
             fail(f"{ctx}: endpoints {src_pair} -> {dst_pair} != hardcoded {exp_src_pair} -> {exp_dst_pair}")
+        mr, mc, mt = check_item_caps(item, EXPECTED_L14_CENSUS_CAPS[bsrc], ctx)
         ops = item["primitive_opcodes"]
         cnt = int(item["primitive_move_count"])
         if len(ops) != cnt:
             fail(f"{ctx}: move count mismatch")
-        got = replay_opcodes(src_pair, ops, ctx)
+        got = replay_opcodes(src_pair, ops, ctx, max_rel_cap=mr, max_cyc_cap=mc, max_tot_cap=mt)
         if got != dst_pair:
             fail(f"{ctx}: replay reached {got}, expected {dst_pair}")
         seen_census.add(bsrc)
@@ -519,10 +603,10 @@ def verify_bundle(data: dict) -> None:
         f"Verified 550 unsolved benchmark presentations across 261 Table-3 classes, "
         f"26 independent Table-2 cross-class AC collapses ({total_prim_t2} atomic AC1/AC2/AC3 moves) "
         f"and 26 independent direct Table-3 minimal-representative collapses ({total_prim_t3} atomic moves) "
-        f"reducing 261 -> 235 open classes, 137-move atomic peak-27 certificate, "
-        f"6 hardcoded Aut(F_2) generator ledgers on 14_1/14_2/X1, "
-        f"2 hardcoded X2 D_6 dihedral reflection ledgers, "
-        f"and 5 direct length-14 census-block collapses ({total_census_moves} atomic moves)."
+        f"reducing 261 -> 235 open classes, 93-move cyclic-peak-21 and 137-move raw-peak-27 certificates, "
+        f"6 peak-checked Aut(F_2) generator ledgers on 14_1/14_2/X1, "
+        f"2 peak-checked X2 D_6 dihedral reflection ledgers, "
+        f"and 5 peak-checked direct length-14 census-block collapses ({total_census_moves} atomic moves)."
     )
 
 
@@ -538,6 +622,7 @@ def main() -> int:
         choices=(
             "move",
             "endpoint",
+            "l14-aut-peak",
             "duplicate-merge",
             "identity-aut",
             "duplicate-table3",
