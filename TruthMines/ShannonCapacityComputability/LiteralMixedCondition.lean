@@ -13,32 +13,23 @@ Appendix B display the unmixed partial-isometry / contraction bounds
 `0 ⪯ U_{i,0}† U_{i,0} ⪯ I`, `0 ⪯ U_{i,0} U_{i,0}† ⪯ I`.
 
 This module provides **model-fidelity justification** for adopting the unmixed §6.4.1 / Appendix-B
-transition formulation in our headline separation, while recording the exact behavior of the
-literal §6.2 mixed formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCoreValid`):
+transition formulation in our headline separation, by proving that the literal §6.2 mixed formula
+`0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCoreValid`) is incompatible with Meiburg's own §6.4.1
+reversible-DFA completeness theorem:
 
-1. **Exact Finite-Dimensional Tensor Value `= 1` on Complete Graphs Under Literal §6.2**:
-   Even if the unmixed partial-isometry / contraction hypotheses are omitted altogether and
-   replaced solely by the literal mixed inequality `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, swap conjugation
-   `S U_{g,0} S = U_{0,g}` (`S = S†`, `S² = 1`) automatically implies `‖A_g‖ ≤ 1` and `‖B_g‖ ≤ 1`
-   on every nonempty finite bipartite tensor space `ℂ^{d_A} ⊗ ℂ^{d_B}` (for arbitrary swap
-   involutions `S`), yielding
-   `meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1` and
-   `meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`.
-
-2. **Incompatibility of Literal §6.2 With Meiburg's §6.4.1 Reversible-DFA Completeness**:
-   * For **every** finite simple graph `G : SimpleGraph V`, **every** state count `k : ℕ`, and
-     **every** `k`-state reversible partial DFA `M` embedded on `ℂ^k ⊗ ℂ^k` via Meiburg's §6.4.1
-     prescription (`U_{g,0} = T_g ⊗ I_k`, `U_{0,g} = I_k ⊗ T_g`, `D = diag`), satisfying the
-     literal mixed condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (under **either** §6.2 forward closure or
-     Algorithm-1 backwards closure of `F`) forces every transition operator `T_g` to be
-     self-adjoint (`star T_g = T_g`), forces the enabled symbols at every state to form an
-     independent set of `G`, and caps every achievable objective score at `G.indepNum` (`α(G)`).
-   * On the `5`-cycle `C_5 = SimpleGraph.cycleGraph 5` (where `α(C_5) = 2 < √5 ≤ Θ(C_5)`),
-     Meiburg's explicit Appendix-A `6`-state reversible partial DFA embedding `meiburgC5NPO` on
-     `ℂ^6 ⊗ ℂ^6` satisfies our unmixed `IsMeiburgBackwardNPO (cycleGraph 5)` constraints and
-     achieves exact objective eigenvalue `√5` (`√5 ≤ meiburgBackwardFiniteTensorValue (cycleGraph 5)`),
-     whereas under the literal §6.2 mixed condition `meiburgC5NPO` is infeasible and **no**
-     `k`-state §6.4.1 reversible-DFA embedding of any size `k` can exceed `2 < √5`.
+* For **every** finite simple graph `G : SimpleGraph V`, **every** state count `k : ℕ`, and
+  **every** `k`-state reversible partial DFA `M` embedded on `ℂ^k ⊗ ℂ^k` via Meiburg's §6.4.1
+  prescription (`U_{g,0} = T_g ⊗ I_k`, `U_{0,g} = I_k ⊗ T_g`, `D = diag`), satisfying the literal
+  mixed condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (under **either** §6.2 forward closure or Algorithm-1
+  backwards closure of `F`) forces every transition operator `T_g` to be self-adjoint
+  (`star T_g = T_g`), forces the enabled symbols at every state to form an independent set of `G`,
+  and caps every achievable objective eigenvalue at `G.indepNum` (`α(G)`).
+* On the `5`-cycle `C_5 = SimpleGraph.cycleGraph 5` (where `α(C_5) = 2 < √5 ≤ Θ(C_5)`), Meiburg's
+  explicit Appendix-A `6`-state reversible partial DFA embedding `meiburgC5NPO` on `ℂ^6 ⊗ ℂ^6`
+  satisfies our unmixed `IsMeiburgBackwardNPO (cycleGraph 5)` constraints and attains exact maximum
+  real right eigenvalue `√5` (`√5 ≤ meiburgBackwardFiniteTensorValue (cycleGraph 5)`), whereas
+  under the literal §6.2 mixed condition `meiburgC5NPO` is infeasible and **no** `k`-state §6.4.1
+  reversible-DFA embedding of any size `k` can exceed `2 < √5`.
 
 Whether the finite-dimensional tensor-product value and the general commuting-operator value agree
 under the literal §6.2 mixed inequality `0 ≤ U_{g,0} U_{0,g}† ≤ 1` remains open.
@@ -53,24 +44,13 @@ open scoped ComplexConjugate
 
 noncomputable section
 
-/-! ## Part 1: Automatic contraction and exact tensor value `= 1` on `K_V` under literal §6.2 -/
+/-! ## Product vectors and reversible partial DFA §6.4.1 embeddings -/
 
 /-- Product vector `(u ⊗ v)(a, b) = u_a * v_b` in `EuclideanSpace ℂ (Fin dA × Fin dB)`. -/
 def prodVec {dA dB : ℕ}
     (u : EuclideanSpace ℂ (Fin dA)) (v : EuclideanSpace ℂ (Fin dB)) :
     EuclideanSpace ℂ (Fin dA × Fin dB) :=
   WithLp.toLp 2 (fun p => u.ofLp p.1 * v.ofLp p.2)
-
-theorem norm_prodVec {dA dB : ℕ}
-    (u : EuclideanSpace ℂ (Fin dA)) (v : EuclideanSpace ℂ (Fin dB)) :
-    ‖prodVec u v‖ = ‖u‖ * ‖v‖ := by
-  have hsq : ‖prodVec u v‖ ^ 2 = (‖u‖ * ‖v‖) ^ 2 := by
-    rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-    change (∑ p : Fin dA × Fin dB, ‖u.ofLp p.1 * v.ofLp p.2‖ ^ 2) = _
-    simp_rw [norm_mul, mul_pow]
-    rw [Fintype.sum_prod_type]
-    simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-  exact (sq_eq_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg u) (norm_nonneg v))).mp hsq
 
 theorem kronLeft_prodVec {dA dB : ℕ}
     (T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))
@@ -97,383 +77,6 @@ theorem kronRight_prodVec {dA dB : ℕ}
   change (R (sliceRight a (prodVec u v))).ofLp b = u.ofLp a * (R v).ofLp b
   rw [hslice, map_smul]
   rfl
-
-theorem norm_kronLeft_le {dA dB : ℕ}
-    (T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
-    ‖kronLeft (dB := dB) T‖ ≤ ‖T‖ := by
-  refine opNorm_le_bound _ (norm_nonneg T) fun ψ => ?_
-  have hsq : ‖kronLeft (dB := dB) T ψ‖ ^ 2 ≤ (‖T‖ * ‖ψ‖) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type_right]
-    have hslice_le : ∀ b : Fin dB,
-        (∑ a : Fin dA, ‖(kronLeft T ψ).ofLp (a, b)‖ ^ 2) ≤
-          ‖T‖ ^ 2 * (∑ a : Fin dA, ‖ψ.ofLp (a, b)‖ ^ 2) := by
-      intro b
-      have h1 : (∑ a : Fin dA, ‖(kronLeft T ψ).ofLp (a, b)‖ ^ 2) = ‖T (sliceLeft b ψ)‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]; rfl
-      have h2 : (∑ a : Fin dA, ‖ψ.ofLp (a, b)‖ ^ 2) = ‖sliceLeft b ψ‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]; rfl
-      rw [h1, h2, ← mul_pow]
-      exact sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg T) (norm_nonneg _)) |>.mpr
-        (le_opNorm T (sliceLeft b ψ))
-    calc
-      (∑ b : Fin dB, ∑ a : Fin dA, ‖(kronLeft T ψ).ofLp (a, b)‖ ^ 2)
-          ≤ ∑ b : Fin dB, ‖T‖ ^ 2 * (∑ a : Fin dA, ‖ψ.ofLp (a, b)‖ ^ 2) :=
-            Finset.sum_le_sum fun b _ => hslice_le b
-      _ = ‖T‖ ^ 2 * (∑ b : Fin dB, ∑ a : Fin dA, ‖ψ.ofLp (a, b)‖ ^ 2) := by
-            rw [← Finset.mul_sum]
-      _ = (‖T‖ * ‖ψ‖) ^ 2 := by
-            rw [mul_pow, EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type_right]
-  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg T) (norm_nonneg ψ))).mp hsq
-
-theorem norm_kronRight_le {dA dB : ℕ}
-    (R : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
-    ‖kronRight (dA := dA) R‖ ≤ ‖R‖ := by
-  refine opNorm_le_bound _ (norm_nonneg R) fun ψ => ?_
-  have hsq : ‖kronRight (dA := dA) R ψ‖ ^ 2 ≤ (‖R‖ * ‖ψ‖) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]
-    have hslice_le : ∀ a : Fin dA,
-        (∑ b : Fin dB, ‖(kronRight R ψ).ofLp (a, b)‖ ^ 2) ≤
-          ‖R‖ ^ 2 * (∑ b : Fin dB, ‖ψ.ofLp (a, b)‖ ^ 2) := by
-      intro a
-      have h1 : (∑ b : Fin dB, ‖(kronRight R ψ).ofLp (a, b)‖ ^ 2) = ‖R (sliceRight a ψ)‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]; rfl
-      have h2 : (∑ b : Fin dB, ‖ψ.ofLp (a, b)‖ ^ 2) = ‖sliceRight a ψ‖ ^ 2 := by
-        rw [EuclideanSpace.norm_sq_eq]; rfl
-      rw [h1, h2, ← mul_pow]
-      exact sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg R) (norm_nonneg _)) |>.mpr
-        (le_opNorm R (sliceRight a ψ))
-    calc
-      (∑ a : Fin dA, ∑ b : Fin dB, ‖(kronRight R ψ).ofLp (a, b)‖ ^ 2)
-          ≤ ∑ a : Fin dA, ‖R‖ ^ 2 * (∑ b : Fin dB, ‖ψ.ofLp (a, b)‖ ^ 2) :=
-            Finset.sum_le_sum fun a _ => hslice_le a
-      _ = ‖R‖ ^ 2 * (∑ a : Fin dA, ∑ b : Fin dB, ‖ψ.ofLp (a, b)‖ ^ 2) := by
-            rw [← Finset.mul_sum]
-      _ = (‖R‖ * ‖ψ‖) ^ 2 := by
-            rw [mul_pow, EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]
-  exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg R) (norm_nonneg ψ))).mp hsq
-
-theorem norm_kronLeft_eq {dA dB : ℕ} (hdB : 0 < dB)
-    (T : EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)) :
-    ‖kronLeft (dB := dB) T‖ = ‖T‖ := by
-  apply le_antisymm (norm_kronLeft_le T)
-  let e₀ : EuclideanSpace ℂ (Fin dB) := EuclideanSpace.single ⟨0, hdB⟩ (1 : ℂ)
-  have he₀ : ‖e₀‖ = 1 := by simp [e₀]
-  refine opNorm_le_bound T (norm_nonneg _) fun u => ?_
-  have h1 := le_opNorm (kronLeft (dB := dB) T) (prodVec u e₀)
-  rwa [kronLeft_prodVec, norm_prodVec, norm_prodVec, he₀, mul_one, mul_one] at h1
-
-theorem norm_kronRight_eq {dA dB : ℕ} (hdA : 0 < dA)
-    (R : EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)) :
-    ‖kronRight (dA := dA) R‖ = ‖R‖ := by
-  apply le_antisymm (norm_kronRight_le R)
-  let e₀ : EuclideanSpace ℂ (Fin dA) := EuclideanSpace.single ⟨0, hdA⟩ (1 : ℂ)
-  have he₀ : ‖e₀‖ = 1 := by simp [e₀]
-  refine opNorm_le_bound R (norm_nonneg _) fun v => ?_
-  have h1 := le_opNorm (kronRight (dA := dA) R) (prodVec e₀ v)
-  rwa [kronRight_prodVec, norm_prodVec, norm_prodVec, he₀, one_mul, one_mul] at h1
-
-theorem norm_eq_of_swap_intertwine {H : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {S L R : H →L[ℂ] H} (hsa : star S = S) (hsq : S * S = 1) (hint : S * L = R * S) :
-    ‖L‖ = ‖R‖ := by
-  have hS_le : ‖S‖ ≤ 1 := by
-    apply norm_le_one_of_star_mul_le_one
-    rw [hsa, hsq]
-  have hR_eq : R = S * L * S := by
-    calc
-      R = R * 1 := (mul_one R).symm
-      _ = R * (S * S) := by rw [hsq]
-      _ = (R * S) * S := (mul_assoc R S S).symm
-      _ = S * L * S := by rw [← hint]
-  have hL_eq : L = S * R * S := by
-    calc
-      L = 1 * L := (one_mul L).symm
-      _ = (S * S) * L := by rw [hsq]
-      _ = S * (S * L) := mul_assoc S S L
-      _ = S * (R * S) := by rw [hint]
-      _ = S * R * S := (mul_assoc S R S).symm
-  apply le_antisymm
-  · calc
-      ‖L‖ = ‖S * R * S‖ := by rw [hL_eq]
-      _ ≤ ‖S * R‖ * ‖S‖ := opNorm_comp_le _ _
-      _ ≤ (‖S‖ * ‖R‖) * ‖S‖ := mul_le_mul_of_nonneg_right (opNorm_comp_le _ _) (norm_nonneg _)
-      _ ≤ (1 * ‖R‖) * 1 := by
-          have h1 : ‖S‖ * ‖R‖ ≤ 1 * ‖R‖ := mul_le_mul_of_nonneg_right hS_le (norm_nonneg _)
-          exact mul_le_mul h1 hS_le (norm_nonneg _) (by positivity)
-      _ = ‖R‖ := by ring
-  · calc
-      ‖R‖ = ‖S * L * S‖ := by rw [hR_eq]
-      _ ≤ ‖S * L‖ * ‖S‖ := opNorm_comp_le _ _
-      _ ≤ (‖S‖ * ‖L‖) * ‖S‖ := mul_le_mul_of_nonneg_right (opNorm_comp_le _ _) (norm_nonneg _)
-      _ ≤ (1 * ‖L‖) * 1 := by
-          have h1 : ‖S‖ * ‖L‖ ≤ 1 * ‖L‖ := mul_le_mul_of_nonneg_right hS_le (norm_nonneg _)
-          exact mul_le_mul h1 hS_le (norm_nonneg _) (by positivity)
-      _ = ‖L‖ := by ring
-
-/-- On any nonempty finite bipartite tensor space `ℂ^{dA} ⊗ ℂ^{dB}` (`0 < dA`, `0 < dB`), the
-literal §6.2 mixed condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` together with swap conjugation
-`S U_{g,0} S = U_{0,g}` automatically implies the individual contraction bounds
-`‖U_{g,0}‖ ≤ 1` and `‖U_{0,g}‖ ≤ 1` (for arbitrary swap involutions `S`). -/
-theorem IsLiteralMixedCoreValid.toContractionCoreValid {V : Type*} {G : SimpleGraph V}
-    {dA dB : ℕ} (hdA : 0 < dA) (hdB : 0 < dB)
-    {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
-    {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
-    {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
-    (h : IsLiteralMixedCoreValid G op)
-    (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
-    (hUR : ∀ h : V, op.U_R h = kronRight (B h)) :
-    IsContractionCoreValid G op := by
-  have hnorm_ul : ∀ g : V, ‖op.U_L g‖ ≤ 1 := by
-    intro g
-    have hX_le : ‖op.U_L g * star (op.U_R g)‖ ≤ 1 :=
-      norm_le_one_of_nonneg_of_le_one (h.mixed_le g).1 (h.mixed_le g).2
-    have hAB_eq : ‖A g‖ = ‖B g‖ := by
-      rw [← norm_kronLeft_eq hdB (A g), ← norm_kronRight_eq hdA (B g), ← hUL g, ← hUR g]
-      exact norm_eq_of_swap_intertwine h.swap_selfAdjoint h.swap_sq (h.swap_intertwine g)
-    have hprod_le : ∀ (u : EuclideanSpace ℂ (Fin dA)) (v : EuclideanSpace ℂ (Fin dB)),
-        ‖A g u‖ * ‖(star (B g)) v‖ ≤ ‖u‖ * ‖v‖ := by
-      intro u v
-      have hvec : (op.U_L g * star (op.U_R g)) (prodVec u v) =
-          prodVec (A g u) ((star (B g)) v) := by
-        rw [hUL g, hUR g, kronRight_star]
-        change kronLeft (A g) (kronRight (star (B g)) (prodVec u v)) = _
-        rw [kronRight_prodVec, kronLeft_prodVec]
-      calc
-        ‖A g u‖ * ‖(star (B g)) v‖ = ‖prodVec (A g u) ((star (B g)) v)‖ :=
-          (norm_prodVec _ _).symm
-        _ = ‖(op.U_L g * star (op.U_R g)) (prodVec u v)‖ := by rw [← hvec]
-        _ ≤ ‖op.U_L g * star (op.U_R g)‖ * ‖prodVec u v‖ := le_opNorm _ _
-        _ ≤ 1 * ‖prodVec u v‖ := mul_le_mul_of_nonneg_right hX_le (norm_nonneg _)
-        _ = ‖u‖ * ‖v‖ := by rw [one_mul, norm_prodVec]
-    have hmul_norm : ‖A g‖ * ‖star (B g)‖ ≤ 1 := by
-      have h1 : ∀ v : EuclideanSpace ℂ (Fin dB), ‖A g‖ * ‖(star (B g)) v‖ ≤ ‖v‖ := by
-        intro v
-        by_cases hv0 : ‖(star (B g)) v‖ = 0
-        · rw [hv0, mul_zero]; exact norm_nonneg v
-        · have hv_pos : 0 < ‖(star (B g)) v‖ :=
-            lt_of_le_of_ne (norm_nonneg _) (Ne.symm hv0)
-          rw [← le_div_iff₀ hv_pos]
-          refine opNorm_le_bound (A g) (div_nonneg (norm_nonneg v) hv_pos.le) fun u => ?_
-          rw [div_mul_eq_mul_div, le_div_iff₀ hv_pos, mul_comm ‖v‖ ‖u‖]
-          exact hprod_le u v
-      by_cases hA0 : ‖A g‖ = 0
-      · rw [hA0, zero_mul]; exact zero_le_one
-      · have hA_pos : 0 < ‖A g‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hA0)
-        rw [mul_comm, ← le_div_iff₀ hA_pos]
-        refine opNorm_le_bound (star (B g)) (by positivity) fun v => ?_
-        rw [one_div_mul_eq_div, le_div_iff₀ hA_pos, mul_comm]
-        exact h1 v
-    have hstarB : ‖star (B g)‖ = ‖A g‖ := by
-      change ‖adjoint (B g)‖ = ‖A g‖
-      rw [LinearIsometryEquiv.norm_map, hAB_eq]
-    rw [hstarB] at hmul_norm
-    have hAsq : ‖A g‖ ^ 2 ≤ 1 ^ 2 := by simpa [sq] using hmul_norm
-    have hA_le : ‖A g‖ ≤ 1 := (sq_le_sq₀ (norm_nonneg _) zero_le_one).mp hAsq
-    rwa [hUL g, norm_kronLeft_eq hdB (A g)]
-  have hnorm_ur : ∀ g : V, ‖op.U_R g‖ ≤ 1 := by
-    intro g
-    rw [← norm_eq_of_swap_intertwine h.swap_selfAdjoint h.swap_sq (h.swap_intertwine g)]
-    exact hnorm_ul g
-  exact
-    { comm := h.comm
-      prod_eq := h.prod_eq
-      norm_ul_le := hnorm_ul
-      norm_ur_le := hnorm_ur
-      swap_selfAdjoint := h.swap_selfAdjoint
-      swap_sq := h.swap_sq
-      swap_intertwine := h.swap_intertwine
-      diag_selfAdjoint := h.diag_selfAdjoint
-      diag_idem := h.diag_idem
-      final_selfAdjoint := h.final_selfAdjoint
-      final_idem := h.final_idem
-      swap_comm_diag := h.swap_comm_diag
-      swap_comm_final := h.swap_comm_final
-      diag_comm_final := h.diag_comm_final
-      diag_le_final := h.diag_le_final
-      diag_closed := h.diag_closed
-      confusable_orth := h.confusable_orth }
-
-/-- Set of achievable finite-dimensional tensor-product scores under the literal §6.2 mixed
-condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` and forward closure of `F`. -/
-def literalForwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
-  { lam : ℝ | lam = 0 ∨
-    ∃ (dA dB : ℕ)
-      (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
-      (B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)))
-      (op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))),
-      IsMeiburgLiteralForwardNPO G op ∧
-      (∀ g : V, op.U_L g = kronLeft (A g)) ∧
-      (∀ h : V, op.U_R h = kronRight (B h)) ∧
-      HasHermitianSqEigenvalue (objectiveOp op) lam }
-
-/-- Set of achievable finite-dimensional tensor-product scores under the literal §6.2 mixed
-condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` and Algorithm-1 backwards closure of `F`. -/
-def literalBackwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
-  { lam : ℝ | lam = 0 ∨
-    ∃ (dA dB : ℕ)
-      (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
-      (B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)))
-      (op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))),
-      IsMeiburgLiteralBackwardNPO G op ∧
-      (∀ g : V, op.U_L g = kronLeft (A g)) ∧
-      (∀ h : V, op.U_R h = kronRight (B h)) ∧
-      HasHermitianSqEigenvalue (objectiveOp op) lam }
-
-/-- Finite-dimensional tensor-product value under the literal §6.2 mixed condition (forward
-closure). -/
-def meiburgLiteralForwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (literalForwardFiniteTensorScoreSet G)
-
-/-- Finite-dimensional tensor-product value under the literal §6.2 mixed condition (backwards
-closure). -/
-def meiburgLiteralBackwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (literalBackwardFiniteTensorScoreSet G)
-
-private lemma eigenvalue_eq_zero_of_dim_zero {dA dB : ℕ} (h0 : dA = 0 ∨ dB = 0)
-    (M : EuclideanSpace ℂ (Fin dA × Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dA × Fin dB))
-    {lam : ℝ} (hlam : HasHermitianSqEigenvalue M lam) :
-    lam = 0 := by
-  have hempty : IsEmpty (Fin dA × Fin dB) := by
-    rcases h0 with rfl | rfl
-    · exact ⟨fun p => Fin.elim0 p.1⟩
-    · exact ⟨fun p => Fin.elim0 p.2⟩
-  rcases (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam.1).mpr hlam with
-      rfl | ⟨_, ψ, hψ, _⟩
-  · rfl
-  · exfalso
-    apply hψ
-    ext p
-    exact hempty.elim p
-
-theorem bddAbove_literalForwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    BddAbove (literalForwardFiniteTensorScoreSet G) := by
-  refine ⟨(Fintype.card V : ℝ), ?_⟩
-  rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
-  · positivity
-  · by_cases hd : 0 < dA ∧ 0 < dB
-    · exact (hvalid.1.toContractionCoreValid hd.1 hd.2 hUL hUR).eigenvalue_le_card hlam
-    · have h0 : dA = 0 ∨ dB = 0 := by omega
-      rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
-      positivity
-
-theorem bddAbove_literalBackwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    BddAbove (literalBackwardFiniteTensorScoreSet G) := by
-  refine ⟨(Fintype.card V : ℝ), ?_⟩
-  rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
-  · positivity
-  · by_cases hd : 0 < dA ∧ 0 < dB
-    · exact (hvalid.1.toContractionCoreValid hd.1 hd.2 hUL hUR).eigenvalue_le_card hlam
-    · have h0 : dA = 0 ∨ dB = 0 := by omega
-      rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
-      positivity
-
-theorem one_mem_literalFiniteTensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) :
-    (1 : ℝ) ∈ literalForwardFiniteTensorScoreSet G ∧ (1 : ℝ) ∈ literalBackwardFiniteTensorScoreSet G := by
-  classical
-  inhabit V
-  let g₀ : V := default
-  let E₁ := EuclideanSpace ℂ (Fin 1)
-  let H₁ := EuclideanSpace ℂ (Fin 1 × Fin 1)
-  let A : V → (E₁ →L[ℂ] E₁) := fun g => if g = g₀ then 1 else 0
-  let op : MeiburgNPOOperatorData V H₁ :=
-    { U_L := fun g => kronLeft (A g)
-      U_R := fun h => kronRight (A h)
-      U := fun g h => kronLeft (A g) * kronRight (A h)
-      S := swapBipartite 1
-      D := 1
-      F := 1 }
-  have hUgh_zero : ∀ g h : V, G.Adj g h → op.U g h = 0 := by
-    intro g h hadj
-    have hne : g ≠ h := G.ne_of_adj hadj
-    dsimp only [op, A]
-    by_cases hg : g = g₀
-    · have hh : h ≠ g₀ := fun hh => hne (hg.trans hh.symm)
-      simp [hg, hh]
-    · simp [hg]
-  have h01 : (0 : H₁ →L[ℂ] H₁) ≤ 1 := by
-    rw [ContinuousLinearMap.le_def, sub_zero]
-    exact isPositive_one
-  have hstar1 : star (1 : H₁ →L[ℂ] H₁) = 1 := isPositive_one.isSelfAdjoint
-  have hcore : IsLiteralMixedCoreValid G op :=
-    { comm := fun g h => kronRight_mul_kronLeft (A g) (A h)
-      prod_eq := fun _ _ => rfl
-      mixed_le := fun g => by
-        dsimp only [op, A]
-        split_ifs <;> simp [hstar1, h01]
-      swap_selfAdjoint := swapBipartite_star 1
-      swap_sq := swapBipartite_sq 1
-      swap_intertwine := fun g => swapBipartite_intertwine (A g)
-      diag_selfAdjoint := hstar1
-      diag_idem := one_mul 1
-      final_selfAdjoint := hstar1
-      final_idem := one_mul 1
-      swap_comm_diag := by simp [op]
-      swap_comm_final := by simp [op]
-      diag_comm_final := by simp [op]
-      diag_le_final := le_refl _
-      diag_closed := fun g => by simp [op]
-      confusable_orth := fun g h hadj => by
-        rw [hUgh_zero g h hadj]; simp }
-  have hfwd : IsForwardFinalClosed G op := ⟨fun _ => by simp [op], fun _ _ _ => by simp [op]⟩
-  have hbwd : IsBackwardFinalClosed G op := ⟨fun _ => by simp [op], fun _ _ _ => by simp [op]⟩
-  have hobj : objectiveOp op = 1 := by
-    unfold objectiveOp
-    dsimp only [op]
-    rw [one_mul, mul_one, Finset.sum_eq_single g₀]
-    · simp [A]
-    · intro g _ hg; simp [A, hg]
-    · intro h; exact False.elim (h (Finset.mem_univ g₀))
-  let ψ₁ : H₁ := WithLp.toLp 2 (fun _ => (1 : ℂ))
-  have hψ₁ : ψ₁ ≠ 0 := by
-    intro h0
-    have h1 := congrFun (congrArg WithLp.ofLp h0) (0, 0)
-    change (1 : ℂ) = 0 at h1
-    exact one_ne_zero h1
-  have hscore : HasHermitianSqEigenvalue (objectiveOp op) 1 := by
-    rw [← hasRightEigenvalue_iff_hasHermitianSqEigenvalue zero_le_one]
-    refine Or.inr ⟨zero_lt_one, ψ₁, hψ₁, ?_⟩
-    rw [hobj]
-    simp
-  exact ⟨Or.inr ⟨1, 1, A, A, op, ⟨hcore, hfwd⟩, fun _ => rfl, fun _ => rfl, hscore⟩,
-    Or.inr ⟨1, 1, A, A, op, ⟨hcore, hbwd⟩, fun _ => rfl, fun _ => rfl, hscore⟩⟩
-
-/-- **Exact Finite-Dimensional Tensor Value on Complete Graphs Under Literal §6.2 (Forward
-Closure)**: `meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`. -/
-theorem meiburgLiteralForwardFiniteTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
-    meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 := by
-  apply le_antisymm
-  · have h0 : (0 : ℝ) ∈ literalForwardFiniteTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
-    apply csSup_le ⟨0, h0⟩
-    rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
-    · norm_num
-    · by_cases hd : 0 < dA ∧ 0 < dB
-      · exact contractionForward_tensor_eigenvalue_le_one
-          ⟨hvalid.1.toContractionCoreValid hd.1 hd.2 hUL hUR, hvalid.2⟩ hUL hUR hlam
-      · have h0 : dA = 0 ∨ dB = 0 := by omega
-        rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
-        norm_num
-  · exact le_csSup (bddAbove_literalForwardFiniteTensorScoreSet _)
-      (one_mem_literalFiniteTensorScoreSets _).1
-
-/-- **Exact Finite-Dimensional Tensor Value on Complete Graphs Under Literal §6.2 (Backwards
-Closure)**: `meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`. -/
-theorem meiburgLiteralBackwardFiniteTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
-    meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 := by
-  apply le_antisymm
-  · have h0 : (0 : ℝ) ∈ literalBackwardFiniteTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
-    apply csSup_le ⟨0, h0⟩
-    rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
-    · norm_num
-    · by_cases hd : 0 < dA ∧ 0 < dB
-      · exact contractionBackward_tensor_eigenvalue_le_one
-          ⟨hvalid.1.toContractionCoreValid hd.1 hd.2 hUL hUR, hvalid.2⟩ hUL hUR hlam
-      · have h0 : dA = 0 ∨ dB = 0 := by omega
-        rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
-        norm_num
-  · exact le_csSup (bddAbove_literalBackwardFiniteTensorScoreSet _)
-      (one_mem_literalFiniteTensorScoreSets _).2
-
-/-! ## Part 2: Reversible partial DFA §6.4.1 embeddings and the literal §6.2 obstruction on `C_5` -/
 
 /-- Coordinate-mask orthogonal projection on finite-dimensional `EuclideanSpace ℂ α`. -/
 def finMaskCLM {α : Type*} [Fintype α] (P : α → Prop) [DecidablePred P] :
@@ -1292,30 +895,83 @@ theorem meiburgC5NPO_backwardValid :
                   simp [hnot]
         · simp [hs] }
 
-private lemma c5_in_degree_zero :
-    (∑ g : Fin 5, ∑ s : Fin 6, if c5Step g s = some 0 then (1 : ℕ) else 0) = 5 := by
-  decide
+private lemma c5_count_to_zero (s : Fin 6) :
+    (∑ g : Fin 5, if c5Step g s = some 0 then (1 : ℕ) else 0) = if s = 0 then 0 else 1 := by
+  fin_cases s <;> decide
 
-private lemma c5_from_zero_count (t : Fin 6) (ht : t ≠ 0) :
-    (∑ g : Fin 5, if c5Step g 0 = some t then (1 : ℕ) else 0) = 1 := by
+private lemma c5_count_to_nonzero (t : Fin 6) (ht : t ≠ 0) (s : Fin 6) :
+    (∑ g : Fin 5, if c5Step g s = some t then (1 : ℕ) else 0) = if s = 0 then 1 else 0 := by
   revert ht
-  fin_cases t <;> decide
+  fin_cases t <;> fin_cases s <;> decide
 
-private lemma c5Step_eq_some_zero_imp_ne_zero {g : Fin 5} {s : Fin 6}
-    (h : c5Step g s = some 0) : s ≠ 0 := by
-  revert h
-  fin_cases g <;> fin_cases s <;> decide
+private lemma objectiveOp_meiburgC5NPO_diag
+    {ϕ : EuclideanSpace ℂ (Fin 6 × Fin 6)} (hDϕ : meiburgC5NPO.D ϕ = ϕ) (t : Fin 6) :
+    (objectiveOp meiburgC5NPO ϕ).ofLp (t, t) =
+      if t = 0 then ∑ s : Fin 6, (if s = 0 then 0 else ϕ.ofLp (s, s)) else ϕ.ofLp (0, 0) := by
+  have hϕ_off : ∀ s₁ s₂ : Fin 6, s₁ ≠ s₂ → ϕ.ofLp (s₁, s₂) = 0 := by
+    intro s₁ s₂ hne
+    have h1 := congrFun (congrArg WithLp.ofLp hDϕ) (s₁, s₂)
+    simpa [meiburgC5NPO, finMaskCLM_apply_ofLp, hne] using h1.symm
+  have hUgg_diag : ∀ g : Fin 5,
+      (meiburgC5NPO.U g g ϕ).ofLp (t, t) =
+        ∑ s : Fin 6, if c5Step g s = some t then ϕ.ofLp (s, s) else 0 := by
+    intro g
+    change (kronLeft (dfaSubpermOp meiburgC5DFA g)
+      (kronRight (dfaSubpermOp meiburgC5DFA g) ϕ)).ofLp (t, t) = _
+    rw [kronLeft_apply_ofLp]
+    change (∑ s₁ : Fin 6, if c5Step g s₁ = some t then
+      (sliceLeft t (kronRight (dfaSubpermOp meiburgC5DFA g) ϕ)).ofLp s₁ else 0) = _
+    refine Finset.sum_congr rfl fun s₁ _ => ?_
+    by_cases hs₁ : c5Step g s₁ = some t
+    · simp only [hs₁, ↓reduceIte]
+      change (kronRight (dfaSubpermOp meiburgC5DFA g) ϕ).ofLp (s₁, t) = ϕ.ofLp (s₁, s₁)
+      rw [kronRight_apply_ofLp]
+      change (∑ s₂ : Fin 6, if c5Step g s₂ = some t then ϕ.ofLp (s₁, s₂) else 0) = _
+      rw [Finset.sum_eq_single s₁]
+      · simp [hs₁]
+      · intro s₂ _ hs₂; simp [hϕ_off s₁ s₂ (Ne.symm hs₂)]
+      · intro h0; exact False.elim (h0 (Finset.mem_univ s₁))
+    · simp [hs₁]
+  have hlhs : (objectiveOp meiburgC5NPO ϕ).ofLp (t, t) =
+      ∑ s : Fin 6,
+        (((∑ g : Fin 5, if c5Step g s = some t then (1 : ℕ) else 0) : ℕ) : ℂ) *
+          ϕ.ofLp (s, s) := by
+    unfold objectiveOp
+    change (meiburgC5NPO.D (((∑ g : Fin 5, meiburgC5NPO.U g g) (meiburgC5NPO.D ϕ)))).ofLp (t, t) = _
+    rw [hDϕ]
+    change (finMaskCLM (fun p : Fin 6 × Fin 6 => p.1 = p.2)
+      (((∑ g : Fin 5, meiburgC5NPO.U g g) ϕ))).ofLp (t, t) = _
+    rw [finMaskCLM_apply_ofLp]
+    simp only [↓reduceIte, sum_apply]
+    have hsum_ofLp : ((∑ g : Fin 5, meiburgC5NPO.U g g ϕ)).ofLp (t, t) =
+        ∑ g : Fin 5, (meiburgC5NPO.U g g ϕ).ofLp (t, t) := by simp
+    rw [hsum_ofLp]
+    simp_rw [hUgg_diag]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    push_cast
+    rw [Finset.sum_mul]
+    refine Finset.sum_congr rfl fun g _ => ?_
+    split_ifs <;> simp
+  rw [hlhs]
+  by_cases ht : t = 0
+  · subst ht
+    simp only [↓reduceIte]
+    refine Finset.sum_congr rfl fun s _ => ?_
+    rw [c5_count_to_zero s]
+    by_cases hs : s = 0 <;> simp [hs]
+  · simp only [ht, ↓reduceIte]
+    rw [Finset.sum_eq_single 0]
+    · rw [c5_count_to_nonzero t ht 0]; simp
+    · intro s _ hs
+      rw [c5_count_to_nonzero t ht s]; simp [hs]
+    · intro h0; exact False.elim (h0 (Finset.mem_univ 0))
 
-private lemma c5Step_eq_some_nonzero_imp_eq_zero {g : Fin 5} {s t : Fin 6}
-    (ht : t ≠ 0) (h : c5Step g s = some t) : s = 0 := by
-  revert ht h
-  fin_cases g <;> fin_cases s <;> fin_cases t <;> decide
-
-/-- Meiburg's 6-state `C_5` witness achieves exact objective eigenvalue `√5`. -/
-theorem meiburgC5NPO_hasEigenvalue_sqrt5 :
-    HasHermitianSqEigenvalue (objectiveOp meiburgC5NPO) (Real.sqrt 5) := by
+/-- Meiburg's 6-state `C_5` witness attains exact maximum real right eigenvalue `√5`. -/
+theorem meiburgC5NPO_hasMaxEigenvalue_sqrt5 :
+    HasMaxHermitianSqEigenvalue (objectiveOp meiburgC5NPO) (Real.sqrt 5) := by
   have hsqrt_pos : 0 < Real.sqrt 5 := Real.sqrt_pos.mpr (by norm_num)
-  rw [← hasRightEigenvalue_iff_hasHermitianSqEigenvalue hsqrt_pos.le]
+  rw [← hasMaxRightEigenvalue_iff_hasMaxHermitianSqEigenvalue]
   let c : ℂ := ((Real.sqrt 5 : ℝ) : ℂ)
   let ψ : EuclideanSpace ℂ (Fin 6 × Fin 6) :=
     WithLp.toLp 2 (fun p => if p.1 = p.2 then (if p.1 = 0 then c else 1) else 0)
@@ -1324,90 +980,123 @@ theorem meiburgC5NPO_hasEigenvalue_sqrt5 :
     have h1 := congrFun (congrArg WithLp.ofLp h0) (1, 1)
     change (1 : ℂ) = 0 at h1
     exact one_ne_zero h1
-  refine Or.inr ⟨hsqrt_pos, ψ, hψ_ne, ?_⟩
   have hDψ : meiburgC5NPO.D ψ = ψ := by
     ext ⟨a, b⟩
     simp only [meiburgC5NPO, finMaskCLM_apply_ofLp, ψ]
     by_cases hab : a = b <;> simp [hab]
-  have hUgg_diag : ∀ (g : Fin 5) (t : Fin 6),
-      (meiburgC5NPO.U g g ψ).ofLp (t, t) =
-        ∑ s : Fin 6, if c5Step g s = some t then (if s = 0 then c else 1) else 0 := by
-    intro g t
-    change (kronLeft (dfaSubpermOp meiburgC5DFA g)
-      (kronRight (dfaSubpermOp meiburgC5DFA g) ψ)).ofLp (t, t) = _
-    rw [kronLeft_apply_ofLp]
-    change (∑ s₁ : Fin 6, if c5Step g s₁ = some t then
-      (sliceLeft t (kronRight (dfaSubpermOp meiburgC5DFA g) ψ)).ofLp s₁ else 0) = _
-    refine Finset.sum_congr rfl fun s₁ _ => ?_
-    by_cases hs₁ : c5Step g s₁ = some t
-    · simp only [hs₁, ↓reduceIte]
-      change (kronRight (dfaSubpermOp meiburgC5DFA g) ψ).ofLp (s₁, t) =
-        if s₁ = 0 then c else 1
-      rw [kronRight_apply_ofLp]
-      change (∑ s₂ : Fin 6, if c5Step g s₂ = some t then ψ.ofLp (s₁, s₂) else 0) = _
-      rw [Finset.sum_eq_single s₁]
-      · simp [hs₁, ψ]
-      · intro s₂ _ hs₂
-        simp [ψ, Ne.symm hs₂]
-      · intro h0; exact False.elim (h0 (Finset.mem_univ s₁))
-    · simp [hs₁]
-  ext ⟨t₁, t₂⟩
-  unfold objectiveOp
-  change (meiburgC5NPO.D (((∑ g : Fin 5, meiburgC5NPO.U g g) (meiburgC5NPO.D ψ)))).ofLp (t₁, t₂) =
-    c * ψ.ofLp (t₁, t₂)
-  rw [hDψ]
-  change (finMaskCLM (fun p : Fin 6 × Fin 6 => p.1 = p.2)
-    (((∑ g : Fin 5, meiburgC5NPO.U g g) ψ))).ofLp (t₁, t₂) = c * ψ.ofLp (t₁, t₂)
-  rw [finMaskCLM_apply_ofLp]
-  by_cases ht : t₁ = t₂
-  · subst ht
-    simp only [↓reduceIte, sum_apply]
-    have hsum_ofLp : ((∑ g : Fin 5, meiburgC5NPO.U g g ψ)).ofLp (t₁, t₁) =
-        ∑ g : Fin 5, (meiburgC5NPO.U g g ψ).ofLp (t₁, t₁) := by simp
-    rw [hsum_ofLp]
-    simp_rw [hUgg_diag _ t₁]
-    by_cases ht₀ : t₁ = 0
-    · subst ht₀
-      have hrewrite :
-          (∑ g : Fin 5, ∑ s : Fin 6,
-            if c5Step g s = some 0 then (if s = 0 then c else (1 : ℂ)) else 0) =
-          (((∑ g : Fin 5, ∑ s : Fin 6,
-            if c5Step g s = some 0 then (1 : ℕ) else 0) : ℕ) : ℂ) := by
-        push_cast
-        refine Finset.sum_congr rfl fun g _ => Finset.sum_congr rfl fun s _ => ?_
-        by_cases hgs : c5Step g s = some 0
-        · simp [hgs, c5Step_eq_some_zero_imp_ne_zero hgs]
-        · simp [hgs]
-      rw [hrewrite, c5_in_degree_zero]
-      have hψ₀ : ψ.ofLp (0, 0) = c := by simp [ψ]
-      rw [hψ₀]
-      dsimp only [c]
-      exact_mod_cast (Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)).symm
-    · have hrewrite :
-          (∑ g : Fin 5, ∑ s : Fin 6,
-            if c5Step g s = some t₁ then (if s = 0 then c else (1 : ℂ)) else 0) =
-          (((∑ g : Fin 5,
-            if c5Step g 0 = some t₁ then (1 : ℕ) else 0) : ℕ) : ℂ) * c := by
-        push_cast
-        rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun g _ => ?_
-        rw [Finset.sum_eq_single 0]
-        · by_cases hg0 : c5Step g 0 = some t₁ <;> simp [hg0]
-        · intro s _ hs
-          have hne : c5Step g s ≠ some t₁ :=
-            fun h => hs (c5Step_eq_some_nonzero_imp_eq_zero ht₀ h)
-          simp [hne]
-        · intro h0; exact False.elim (h0 (Finset.mem_univ 0))
-      rw [hrewrite, c5_from_zero_count t₁ ht₀]
-      simp [ψ, ht₀]
-  · simp [ψ, ht]
+  have hMψ : objectiveOp meiburgC5NPO ψ = c • ψ := by
+    ext ⟨t₁, t₂⟩
+    by_cases ht : t₁ = t₂
+    · subst ht
+      change (objectiveOp meiburgC5NPO ψ).ofLp (t₁, t₁) = c * ψ.ofLp (t₁, t₁)
+      rw [objectiveOp_meiburgC5NPO_diag hDψ t₁]
+      by_cases ht₀ : t₁ = 0
+      · subst ht₀
+        simp only [↓reduceIte]
+        have hsum5' : (∑ s : Fin 6, if s = 0 then (0 : ℂ) else (1 : ℂ)) = 5 := by
+          calc
+            (∑ s : Fin 6, if s = 0 then (0 : ℂ) else (1 : ℂ))
+                = (((∑ s : Fin 6, if s = 0 then (0 : ℕ) else 1) : ℕ) : ℂ) := by
+                  push_cast
+                  refine Finset.sum_congr rfl fun s _ => ?_
+                  by_cases hs : s = 0 <;> simp [hs]
+            _ = 5 := by
+                  have hnat : (∑ s : Fin 6, if s = 0 then (0 : ℕ) else 1) = 5 := by decide
+                  rw [hnat]; norm_num
+        have hl : (∑ s : Fin 6, if s = 0 then (0 : ℂ) else ψ.ofLp (s, s)) =
+            ∑ s : Fin 6, if s = 0 then (0 : ℂ) else (1 : ℂ) := by
+          refine Finset.sum_congr rfl fun s _ => ?_
+          by_cases hs : s = 0 <;> simp [ψ, hs]
+        rw [hl, hsum5']
+        have hψ0 : ψ.ofLp (0, 0) = c := by simp [ψ]
+        rw [hψ0]
+        dsimp only [c]
+        exact_mod_cast (Real.mul_self_sqrt (by norm_num : (0 : ℝ) ≤ 5)).symm
+      · simp [ψ, ht₀]
+    · unfold objectiveOp
+      change (finMaskCLM (fun p : Fin 6 × Fin 6 => p.1 = p.2)
+        (((∑ g : Fin 5, meiburgC5NPO.U g g) (meiburgC5NPO.D ψ)))).ofLp (t₁, t₂) =
+        c * ψ.ofLp (t₁, t₂)
+      rw [finMaskCLM_apply_ofLp]
+      simp [ψ, ht]
+  refine ⟨Or.inr ⟨hsqrt_pos, ψ, hψ_ne, hMψ⟩, ?_⟩
+  rintro mu (rfl | ⟨hmupos, ϕ, hϕ_ne, hMϕ⟩)
+  · exact hsqrt_pos.le
+  · have hmuC : (mu : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hmupos.ne'
+    have hDϕ : meiburgC5NPO.D ϕ = ϕ := by
+      have h1 : meiburgC5NPO.D ((mu : ℂ) • ϕ) = (mu : ℂ) • ϕ := by
+        rw [← hMϕ]
+        unfold objectiveOp
+        change (meiburgC5NPO.D * (meiburgC5NPO.D * (∑ g : Fin 5, meiburgC5NPO.U g g) *
+          meiburgC5NPO.D)) ϕ = _
+        rw [← mul_assoc, ← mul_assoc, meiburgC5NPO_backwardValid.1.diag_idem]
+      rw [map_smul] at h1
+      exact smul_right_injective _ hmuC h1
+    have h_nz : ∀ t : Fin 6, t ≠ 0 → (mu : ℂ) * ϕ.ofLp (t, t) = ϕ.ofLp (0, 0) := by
+      intro t ht
+      have h1 := congrFun (congrArg WithLp.ofLp hMϕ) (t, t)
+      change (objectiveOp meiburgC5NPO ϕ).ofLp (t, t) = (mu : ℂ) * ϕ.ofLp (t, t) at h1
+      rw [objectiveOp_meiburgC5NPO_diag hDϕ t] at h1
+      simpa [ht] using h1.symm
+    have h_z : (mu : ℂ) * ϕ.ofLp (0, 0) =
+        ∑ s : Fin 6, if s = 0 then 0 else ϕ.ofLp (s, s) := by
+      have h1 := congrFun (congrArg WithLp.ofLp hMϕ) (0, 0)
+      change (objectiveOp meiburgC5NPO ϕ).ofLp (0, 0) = (mu : ℂ) * ϕ.ofLp (0, 0) at h1
+      rw [objectiveOp_meiburgC5NPO_diag hDϕ 0] at h1
+      simpa using h1.symm
+    have hϕ0_ne : ϕ.ofLp (0, 0) ≠ 0 := by
+      intro h0
+      apply hϕ_ne
+      ext ⟨a, b⟩
+      by_cases hab : a = b
+      · subst hab
+        by_cases ha : a = 0
+        · subst ha; exact h0
+        · have hm := h_nz a ha
+          rw [h0] at hm
+          exact (mul_eq_zero.mp hm).resolve_left hmuC
+      · have h1 := congrFun (congrArg WithLp.ofLp hDϕ) (a, b)
+        simpa [meiburgC5NPO, finMaskCLM_apply_ofLp, hab] using h1.symm
+    have h5nat : (∑ s : Fin 6, if s = 0 then (0 : ℕ) else 1) = 5 := by decide
+    have hsqC : ((mu : ℂ) * (mu : ℂ)) * ϕ.ofLp (0, 0) = (5 : ℂ) * ϕ.ofLp (0, 0) := by
+      calc
+        ((mu : ℂ) * (mu : ℂ)) * ϕ.ofLp (0, 0)
+            = (mu : ℂ) * ((mu : ℂ) * ϕ.ofLp (0, 0)) := mul_assoc _ _ _
+        _ = (mu : ℂ) * (∑ s : Fin 6, if s = 0 then 0 else ϕ.ofLp (s, s)) := by rw [h_z]
+        _ = ∑ s : Fin 6, (if s = 0 then 0 else (mu : ℂ) * ϕ.ofLp (s, s)) := by
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun s _ => ?_
+              by_cases hs : s = 0 <;> simp [hs]
+        _ = ∑ s : Fin 6, (if s = 0 then (0 : ℂ) else (1 : ℂ)) * ϕ.ofLp (0, 0) := by
+              refine Finset.sum_congr rfl fun s _ => ?_
+              by_cases hs : s = 0
+              · simp [hs]
+              · simp [hs, h_nz s hs]
+        _ = (∑ s : Fin 6, if s = 0 then (0 : ℂ) else (1 : ℂ)) * ϕ.ofLp (0, 0) :=
+              (Finset.sum_mul _ _ _).symm
+        _ = (((∑ s : Fin 6, if s = 0 then (0 : ℕ) else 1) : ℕ) : ℂ) * ϕ.ofLp (0, 0) := by
+              congr 1
+              push_cast
+              refine Finset.sum_congr rfl fun s _ => ?_
+              by_cases hs : s = 0 <;> simp [hs]
+        _ = (5 : ℂ) * ϕ.ofLp (0, 0) := by rw [h5nat]; norm_num
+    have hmu_sqC : (mu : ℂ) * (mu : ℂ) = (5 : ℂ) := mul_right_cancel₀ hϕ0_ne hsqC
+    have hmu_sq : mu * mu = 5 := by exact_mod_cast hmu_sqC
+    have hmu_eq : mu = Real.sqrt 5 := by
+      rw [← hmu_sq, Real.sqrt_mul_self hmupos.le]
+    exact le_of_eq hmu_eq
+
+/-- Meiburg's 6-state `C_5` witness achieves exact objective eigenvalue `√5`. -/
+theorem meiburgC5NPO_hasEigenvalue_sqrt5 :
+    HasHermitianSqEigenvalue (objectiveOp meiburgC5NPO) (Real.sqrt 5) :=
+  meiburgC5NPO_hasMaxEigenvalue_sqrt5.toHasHermitianSqEigenvalue
 
 /-- Under the unmixed partial-isometry formulation, `√5 ≤ meiburgBackwardFiniteTensorValue C_5`. -/
 theorem sqrt_five_le_meiburgBackwardFiniteTensorValue_cycleGraph5 :
     Real.sqrt 5 ≤ meiburgBackwardFiniteTensorValue (SimpleGraph.cycleGraph 5) := by
   apply le_csSup (bddAbove_backwardFiniteTensorScoreSet _)
   exact Or.inr ⟨6, 6, dfaSubpermOp meiburgC5DFA, dfaSubpermOp meiburgC5DFA, meiburgC5NPO,
-    meiburgC5NPO_backwardValid, fun _ => rfl, fun _ => rfl, meiburgC5NPO_hasEigenvalue_sqrt5⟩
+    meiburgC5NPO_backwardValid, fun _ => rfl, fun _ => rfl, meiburgC5NPO_hasMaxEigenvalue_sqrt5⟩
 
 /-- Meiburg's Appendix-A `C_5` witness violates the literal §6.2 mixed positivity inequality
 `0 ≤ U_{g,0} U_{0,g}† ≤ 1`. -/

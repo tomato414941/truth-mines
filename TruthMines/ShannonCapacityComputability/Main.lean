@@ -19,48 +19,50 @@ In Section 6.5 of `arXiv:2403.10985v1`, Meiburg proposes computing the zero-erro
 `Θ(G)` by pairing finite-dimensional tensor-product search from below with sum-of-squares (SOS)
 commuting-operator upper bounds from above along the §5.1 Theorem-11 graph-join sequence `G + K_m`
 (`Θ(G + K_m) = Θ(G)`), relying on the assertion that *"searching through finite-dimensional values
-converges to the tensor-product value from below"* (and §6.4.2 soundness of spatial tensor-product
-values without a finite-dimension restriction):
+converges to the tensor-product value from below"* (where the §6.4.2 minimal-invariant-subspace
+soundness argument implicitly relies on finite dimensionality):
 
 1. **`meiburg_unmixed_finiteTensor_commuting_gap_forward`** &
    **`meiburg_unmixed_finiteTensor_commuting_gap_backward`**:
    For every finite vertex type `V` with `2 ≤ |V|`, on the complete graph `⊤ : SimpleGraph V`
    (where `shannonCapacity ⊤ = 1`), the finite-dimensional bipartite tensor-product supremum over
-   all `ℂ^{d_A} ⊗ ℂ^{d_B}` (`d_A, d_B : ℕ`) equals `1`, whereas `fockNPO V` on the
-   infinite-dimensional spatial tensor product `ℓ²(List V × List V) ≅ ℓ²(V*) ⊗̂ ℓ²(V*)` achieves
-   every `lam ∈ (0, √|V|)` as an exact real right eigenvalue (both under §6.2 forward closure
-   `IsMeiburgForwardNPO` and §4.3 Algorithm-1 backwards closure `IsMeiburgBackwardNPO`), yielding
-   `√|V| ≤ value ≤ |V|`. This directly refutes the §6.5 finite-dimensional convergence assertion
-   and breaks the proposed §6.5 two-sided finite-dimensional + SOS scheme under the unmixed
-   §6.4.1 / Appendix-B constraints.
+   all `ℂ^{d_A} ⊗ ℂ^{d_B}` (`d_A, d_B : ℕ`) equals `1`, whereas for every `P : ℕ` the masked
+   spatial-tensor shift `attainedFockNPO V g₀ P` on `ℓ²(List V × List V) ≅ ℓ²(V*) ⊗̂ ℓ²(V*)`
+   **attains exact maximum real right eigenvalue** `Λ_P = |V|^{P / (2(P + 1))}` (`HasMaxRightEigenvalue`
+   and `HasMaxHermitianSqEigenvalue`, under both §6.2 forward closure `IsMeiburgForwardNPO` and
+   §4.3 Algorithm-1 backwards closure `IsMeiburgBackwardNPO`). Taking `sSup` over `P : ℕ` yields
+   `√|V| ≤ value ≤ |V|` for the commuting-operator suprema (quantified over complex Hilbert spaces
+   `H : Type` in universe `0`). This directly refutes the §6.5 finite-dimensional convergence
+   assertion, shows that the §6.4.2 minimal-invariant-subspace soundness argument does not extend to
+   infinite-dimensional spatial tensor-product models, and breaks the proposed §6.5 two-sided
+   finite-dimensional + SOS scheme under the unmixed §6.4.1 / Appendix-B constraints.
 2. **`meiburg_unmixed_unbounded_finiteTensor_commuting_gap`**:
    For every threshold `M : ℝ`, there exists `k ≥ 2` such that on `K_k = (⊤ : SimpleGraph (Fin k))`,
    both finite-dimensional tensor-product suprema equal `1` while both commuting-operator /
-   infinite-dimensional spatial-tensor suprema under the unmixed §6.4.1 / Appendix-B constraints
-   strictly exceed `M`.
+   infinite-dimensional spatial-tensor suprema (over `H : Type` in universe `0`) under the unmixed
+   §6.4.1 / Appendix-B constraints strictly exceed `M`.
 3. **Why the unmixed §6.4.1 / Appendix-B constraints are the intended transition model
    (`meiburg_section62_literal_mixed_dichotomy`, `LiteralMixedCondition.lean`)**:
    Section 6.2 describes its transition inequality as enforcing isometry, yet literally writes the
    mixed formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`arXiv:2403.10985v1`, §6.2 line 346) instead of the
    unmixed bounds `0 ≤ U_{g,0}† U_{g,0} ≤ 1`, `0 ≤ U_{g,0} U_{g,0}† ≤ 1` used in Section 6.4.1 and
-   Appendix B. We prove as model-fidelity support that while finite-dimensional tensor values on
-   `⊤ : SimpleGraph V` still equal `1` under the literal mixed inequality alone, the literal mixed
-   inequality breaks Meiburg's §6.4.1 reversible-DFA completeness theorem: on `C_5`
-   (`α(C_5) = 2 < √5 ≤ Θ(C_5)`), Meiburg's Appendix-A 6-state reversible-DFA witness `meiburgC5NPO`
-   is feasible and achieves exact eigenvalue `√5` under the unmixed `IsMeiburgBackwardNPO`
-   constraints, whereas it violates `IsLiteralMixedCoreValid` and **every** `k`-state §6.4.1
-   reversible-DFA embedding satisfying the literal §6.2 mixed condition is capped at `≤ 2 < √5`.
+   Appendix B. We prove as model-fidelity support that the literal mixed inequality breaks
+   Meiburg's §6.4.1 reversible-DFA completeness theorem: on `C_5` (`α(C_5) = 2 < √5 ≤ Θ(C_5)`),
+   Meiburg's Appendix-A 6-state reversible-DFA witness `meiburgC5NPO` is feasible and attains exact
+   maximum real right eigenvalue `√5` under the unmixed `IsMeiburgBackwardNPO` constraints, whereas
+   it violates `IsLiteralMixedCoreValid` and **every** `k`-state §6.4.1 reversible-DFA embedding
+   satisfying the literal §6.2 mixed condition is capped at `≤ 2 < √5`.
 
 ### Explicit Open Scope Boundaries
 
 * **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
-  `fockNPO V` is itself an infinite-dimensional spatial tensor-product model on
+  `attainedFockNPO V g₀ P` is itself an infinite-dimensional spatial tensor-product model on
   `ℓ²(List V × List V) ≅ ℓ²(V*) ⊗̂ ℓ²(V*)`, both the unrestricted spatial tensor-product value and
   the commuting-operator value on `K_V` are at least `√|V|`; whether unrestricted spatial
   tensor-product values equal general non-tensor commuting-operator values is open.
-* **Literal §6.2 mixed-positivity formulation remains open:** Because `fockNPO V` does not satisfy
-  `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional equality under
-  the literal §6.2 mixed inequality remain open.
+* **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO V g₀ P` does
+  not satisfy `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
+  equality under the literal §6.2 mixed inequality remain open.
 * **Shannon capacity computability remains open:** As corollaries of the `√|V|` lower bound under
   the unmixed formulation, `meiburg_commuting_values_exceed_shannonCapacity` and
   `meiburg_theorem11_join_amplification_diverges` show that the unmixed commuting-operator value
@@ -78,8 +80,8 @@ open SimpleGraph TruthMines.ShannonCapacitySevenCycle
 of Meiburg's Unmixed §6.2 Forward-Closed NPO**:
 For every finite vertex type `V` with `2 ≤ |V|`, on the complete graph `K_V = (⊤ : SimpleGraph V)`,
 `shannonCapacity K_V = 1` and `meiburgForwardFiniteTensorValue K_V = 1`, whereas
-`√|V| ≤ meiburgForwardCommutingValue K_V ≤ |V|` (since `fockNPO V` achieves every
-`lam ∈ (0, √|V|)` as an exact eigenvalue on `ℓ²(List V × List V)`). -/
+`√|V| ≤ meiburgForwardCommutingValue K_V ≤ |V|` (witnessed by `attainedFockNPO` attaining exact
+maximum real right eigenvalues `|V|^{P / (2(P + 1))} → √|V|` on `ℓ²(List V × List V)`). -/
 theorem meiburg_unmixed_finiteTensor_commuting_gap_forward {V : Type*} [Fintype V]
     (hV : 2 ≤ Fintype.card V) :
     shannonCapacity (⊤ : SimpleGraph V) = 1 ∧
@@ -302,18 +304,14 @@ theorem meiburg_theorem11_join_amplification_diverges {V : Type*} [Fintype V] [N
 Formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`** (supporting the unmixed transition choice; whether the
 finite-dimensional tensor-product value equals the commuting-operator value under the literal §6.2
 mixed inequality remains open):
-1. Even under the literal §6.2 mixed condition alone, both finite-dimensional tensor values on
-   `⊤ : SimpleGraph V` equal `1` for every nonempty finite `V`.
-2. On `C_5 = SimpleGraph.cycleGraph 5`, Meiburg's Appendix-A 6-state reversible-DFA witness
-   `meiburgC5NPO` satisfies the unmixed `IsMeiburgBackwardNPO` constraints and achieves exact
-   eigenvalue `√5` (`√5 ≤ meiburgBackwardFiniteTensorValue C_5`), whereas it violates
-   `IsLiteralMixedCoreValid` and every `k`-state §6.4.1 reversible-DFA embedding satisfying the
-   literal §6.2 mixed condition (under either forward or backwards closure) is capped at `≤ 2 < √5`. -/
-theorem meiburg_section62_literal_mixed_dichotomy {V : Type*} [Fintype V] [Nonempty V] :
-    (meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 ∧
-      meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1) ∧
+On `C_5 = SimpleGraph.cycleGraph 5`, Meiburg's Appendix-A 6-state reversible-DFA witness
+`meiburgC5NPO` satisfies the unmixed `IsMeiburgBackwardNPO` constraints and attains exact maximum
+real right eigenvalue `√5` (`√5 ≤ meiburgBackwardFiniteTensorValue C_5`), whereas it violates
+`IsLiteralMixedCoreValid` and every `k`-state §6.4.1 reversible-DFA embedding satisfying the literal
+§6.2 mixed condition (under either forward or backwards closure) is capped at `≤ 2 < √5`. -/
+theorem meiburg_section62_literal_mixed_dichotomy :
     (IsMeiburgBackwardNPO (SimpleGraph.cycleGraph 5) meiburgC5NPO ∧
-      HasHermitianSqEigenvalue (objectiveOp meiburgC5NPO) (Real.sqrt 5) ∧
+      HasMaxHermitianSqEigenvalue (objectiveOp meiburgC5NPO) (Real.sqrt 5) ∧
       Real.sqrt 5 ≤ meiburgBackwardFiniteTensorValue (SimpleGraph.cycleGraph 5) ∧
       ¬ IsLiteralMixedCoreValid (SimpleGraph.cycleGraph 5) meiburgC5NPO) ∧
     (∀ {k : ℕ} (M : ReversiblePartialDFA (Fin 5) k)
@@ -325,8 +323,7 @@ theorem meiburg_section62_literal_mixed_dichotomy {V : Type*} [Fintype V] [Nonem
         IsMeiburgLiteralBackwardNPO (SimpleGraph.cycleGraph 5) op) →
       ∀ {lam : ℝ}, HasHermitianSqEigenvalue (objectiveOp op) lam →
         lam ≤ 2 ∧ lam < Real.sqrt 5 ∧ lam < shannonCapacity (SimpleGraph.cycleGraph 5)) :=
-  ⟨⟨meiburgLiteralForwardFiniteTensorValue_top_eq_one, meiburgLiteralBackwardFiniteTensorValue_top_eq_one⟩,
-   ⟨meiburgC5NPO_backwardValid, meiburgC5NPO_hasEigenvalue_sqrt5,
+  ⟨⟨meiburgC5NPO_backwardValid, meiburgC5NPO_hasMaxEigenvalue_sqrt5,
     sqrt_five_le_meiburgBackwardFiniteTensorValue_cycleGraph5, meiburgC5NPO_not_literalMixed⟩,
    fun {_} M op hUL hUR hD hvalid {_} hlam =>
      c5_dfaTensor_literalMixed_lt_shannonCapacity M op hUL hUR hD hvalid hlam⟩

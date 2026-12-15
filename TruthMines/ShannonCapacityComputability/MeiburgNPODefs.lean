@@ -319,6 +319,117 @@ theorem hasRightEigenvalue_iff_hasHermitianSqEigenvalue
         rw [map_smul] at h1
         exact smul_right_injective H hlamC h1
 
+/-- `lam ≥ 0` is the **attained maximum real right eigenvalue** of `M`
+(`arXiv:2403.10985v1`, §6.3 & Appendix C: *"we define this to be the largest real, right
+eigenvalue of the operator"*): `M` achieves `HasRightEigenvalue M lam`, and every real `mu`
+satisfying `HasRightEigenvalue M mu` obeys `mu ≤ lam`. -/
+def HasMaxRightEigenvalue
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (M : H →L[ℂ] H) (lam : ℝ) : Prop :=
+  HasRightEigenvalue M lam ∧ ∀ mu : ℝ, HasRightEigenvalue M mu → mu ≤ lam
+
+theorem HasMaxRightEigenvalue.nonneg
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {M : H →L[ℂ] H} {lam : ℝ} (h : HasMaxRightEigenvalue M lam) : 0 ≤ lam :=
+  h.2 0 (Or.inl rfl)
+
+/-- Meiburg's Appendix-C Hermitianized maximum-eigenvalue attainment (`arXiv:2403.10985v1`,
+Appendix C): `lam ≥ 0` is the attained maximum real eigenvalue of a self-adjoint `P`
+(`star P = P`) satisfying `M * P = P * P`, and no self-adjoint `P'` satisfying `M * P' = P' * P'`
+has a real eigenvalue `mu > lam`. -/
+def HasMaxHermitianSqEigenvalue
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (M : H →L[ℂ] H) (lam : ℝ) : Prop :=
+  0 ≤ lam ∧
+    (∃ P : H →L[ℂ] H, star P = P ∧ M * P = P * P ∧ HasMaxRightEigenvalue P lam) ∧
+    ∀ (P' : H →L[ℂ] H), star P' = P' → M * P' = P' * P' →
+      ∀ mu : ℝ, HasRightEigenvalue P' mu → mu ≤ lam
+
+theorem HasMaxHermitianSqEigenvalue.toHasHermitianSqEigenvalue
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {M : H →L[ℂ] H} {lam : ℝ} (h : HasMaxHermitianSqEigenvalue M lam) :
+    HasHermitianSqEigenvalue M lam := by
+  rcases h with ⟨hlam, ⟨P, hPsa, hMP, hPmax⟩, _⟩
+  refine ⟨hlam, P, hPsa, hMP, ?_⟩
+  rcases hPmax.1 with rfl | ⟨_, ψ, hψ, hPψ⟩
+  · exact Or.inl rfl
+  · exact Or.inr ⟨ψ, hψ, hPψ⟩
+
+/-- **Meiburg Appendix-C Maximum-Eigenvalue Equivalence**:
+For any operator `M : H →L[ℂ] H` and `lam : ℝ`, `lam` is the attained maximum real right
+eigenvalue of `M` (`HasMaxRightEigenvalue M lam`) if and only if `lam` is the attained maximum
+eigenvalue across all self-adjoint solutions `P` to `M * P = P * P`
+(`HasMaxHermitianSqEigenvalue M lam`), with the rank-one operator `P = lam • rankOne ℂ u u`
+attaining `λ_max(P) = lam`. -/
+theorem hasMaxRightEigenvalue_iff_hasMaxHermitianSqEigenvalue
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {M : H →L[ℂ] H} {lam : ℝ} :
+    HasMaxRightEigenvalue M lam ↔ HasMaxHermitianSqEigenvalue M lam := by
+  constructor
+  · intro hmax
+    have hlam : 0 ≤ lam := hmax.nonneg
+    have hallP' : ∀ (P' : H →L[ℂ] H), star P' = P' → M * P' = P' * P' →
+        ∀ mu : ℝ, HasRightEigenvalue P' mu → mu ≤ lam := by
+      intro P' hP'sa hMP' mu hmu
+      rcases hmu with rfl | ⟨hmupos, v, hv, hP'v⟩
+      · exact hlam
+      · have hsq : HasHermitianSqEigenvalue M mu :=
+          ⟨hmupos.le, P', hP'sa, hMP', Or.inr ⟨v, hv, hP'v⟩⟩
+        exact hmax.2 mu ((hasRightEigenvalue_iff_hasHermitianSqEigenvalue hmupos.le).mpr hsq)
+    rcases hmax.1 with rfl | ⟨hpos, ψ, hψ, hMψ⟩
+    · refine ⟨le_refl 0, ⟨0, by simp, by simp, Or.inl rfl, ?_⟩, hallP'⟩
+      rintro mu (rfl | ⟨hmupos, v, hv, h0v⟩)
+      · exact le_refl 0
+      · exfalso
+        rw [zero_apply] at h0v
+        exact hv (smul_eq_zero.mp h0v.symm |>.resolve_left (Complex.ofReal_ne_zero.mpr hmupos.ne'))
+    · have hnorm_ne : ‖ψ‖ ≠ 0 := norm_ne_zero_iff.mpr hψ
+      let u : H := ((‖ψ‖ : ℂ)⁻¹) • ψ
+      have hu_norm : ‖u‖ = 1 := by simp [u, norm_smul, hnorm_ne]
+      have hu_ne : u ≠ 0 := by
+        intro h0; rw [h0, norm_zero] at hu_norm; norm_num at hu_norm
+      have hu_inner : ⟪u, u⟫_ℂ = 1 := by
+        rw [inner_self_eq_norm_sq_to_K, hu_norm]; norm_num
+      have hMu : M u = (lam : ℂ) • u := by
+        dsimp only [u]; rw [map_smul, hMψ, smul_comm]
+      let P : H →L[ℂ] H := (lam : ℂ) • rankOne ℂ u u
+      have hP_pos : P.IsPositive :=
+        (isPositive_rankOne_self u).smul_of_nonneg (by exact_mod_cast hlam)
+      have hP_sa : star P = P := hP_pos.isSelfAdjoint
+      have hMP : M * P = P * P := by
+        ext x
+        simp only [mul_apply_eq_comp, P, smul_apply, rankOne_apply, map_smul,
+          hMu, hu_inner, one_smul]
+      have hPu : P u = (lam : ℂ) • u := by
+        simp [P, rankOne_apply, hu_norm]
+      have hP_max : HasMaxRightEigenvalue P lam := by
+        refine ⟨Or.inr ⟨hpos, u, hu_ne, hPu⟩, ?_⟩
+        rintro mu (rfl | ⟨hmupos, v, hv, hPv⟩)
+        · exact hlam
+        · have hv_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv
+          have h1 : mu * ‖v‖ = ‖P v‖ := by
+            rw [hPv, norm_smul, Complex.norm_real, Real.norm_of_nonneg hmupos.le]
+          have h2 : ‖P v‖ ≤ lam * ‖v‖ := by
+            dsimp only [P]
+            rw [smul_apply, rankOne_apply, norm_smul, norm_smul, Complex.norm_real,
+                Real.norm_of_nonneg hlam, hu_norm, mul_one]
+            exact mul_le_mul_of_nonneg_left
+              (le_trans (norm_inner_le_norm u v) (by rw [hu_norm, one_mul])) hlam
+          exact le_of_mul_le_mul_right (h1.trans_le h2) hv_pos
+      exact ⟨hlam, ⟨P, hP_sa, hMP, hP_max⟩, hallP'⟩
+  · intro h
+    have hlam : 0 ≤ lam := h.1
+    have hright : HasRightEigenvalue M lam :=
+      (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam).mpr h.toHasHermitianSqEigenvalue
+    refine ⟨hright, ?_⟩
+    rintro mu (rfl | ⟨hmupos, v, hv, hMv⟩)
+    · exact hlam
+    · rcases (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hmupos.le).mp
+          (Or.inr ⟨hmupos, v, hv, hMv⟩) with ⟨_, P', hP'sa, hMP', hP'eig⟩
+      rcases hP'eig with h0 | ⟨w, hw, hP'w⟩
+      · linarith
+      · exact h.2.2 P' hP'sa hMP' mu (Or.inr ⟨hmupos, w, hw, hP'w⟩)
+
 end
 
 end TruthMines.ShannonCapacityComputability

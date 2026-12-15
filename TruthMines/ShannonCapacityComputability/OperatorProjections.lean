@@ -4,8 +4,7 @@ import TruthMines.ShannonCapacityComputability.MeiburgNPODefs
 # Operator-Projection Reductions, Norm Bounds, and Commuting-Operator Values
 
 Develops the Hilbert-space operator identities underlying Meiburg's NPO constraints:
-1. Contraction norm bounds from `star T * T ≤ 1`, from `0 ≤ X ≤ 1`, and star-projection bounds
-   `‖P‖ ≤ 1`.
+1. Contraction norm bounds from `star T * T ≤ 1` and star-projection bounds `‖P‖ ≤ 1`.
 2. Equivalence between quadratic conjugation closure `P X P X† P = X P X†` and linear subspace
    invariance `P X P = X P` for orthogonal projections `P`.
 3. Equivalence between Loewner dominance `D ≤ F` and `F D = D` for orthogonal projections.
@@ -45,89 +44,6 @@ theorem norm_le_one_of_star_mul_le_one {T : H →L[ℂ] H} (hT : star T * T ≤ 
     rw [h1, map_sub, inner_self_eq_norm_sq, inner_self_eq_norm_sq]
   rw [hcalc, sub_nonneg] at hx
   exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hx
-
-/-- Any bounded operator `X : H →L[ℂ] H` satisfying `0 ≤ X` and `X ≤ 1` is a contraction
-(`‖X‖ ≤ 1`). -/
-theorem norm_le_one_of_nonneg_of_le_one {X : H →L[ℂ] H} (h0 : 0 ≤ X) (h1 : X ≤ 1) :
-    ‖X‖ ≤ 1 := by
-  have hpos0 : X.IsPositive := by simpa [ContinuousLinearMap.le_def] using h0
-  have hpos1 : ((1 : H →L[ℂ] H) - X).IsPositive := by rwa [← ContinuousLinearMap.le_def]
-  have hsa : star X = X := hpos0.isSelfAdjoint
-  have hquad_le : ∀ z : H, re ⟪X z, z⟫_ℂ ≤ ‖z‖ ^ 2 := by
-    intro z
-    have hz := hpos1.re_inner_nonneg_left z
-    have hcalc : re ⟪((1 : H →L[ℂ] H) - X) z, z⟫_ℂ = ‖z‖ ^ 2 - re ⟪X z, z⟫_ℂ := by
-      have hsub : ⟪((1 : H →L[ℂ] H) - X) z, z⟫_ℂ = ⟪z, z⟫_ℂ - ⟪X z, z⟫_ℂ := by
-        simp only [sub_apply, one_apply_eq_self, inner_sub_left]
-      rw [hsub, map_sub, inner_self_eq_norm_sq]
-    linarith
-  have hpol : ∀ u v : H, ‖u‖ ≤ 1 → ‖v‖ ≤ 1 → re ⟪X u, v⟫_ℂ ≤ 1 := by
-    intro u v hu hv
-    have hlow : 0 ≤ re ⟪X (u - v), u - v⟫_ℂ := hpos0.re_inner_nonneg_left (u - v)
-    have hhi : re ⟪X (u + v), u + v⟫_ℂ ≤ 4 := by
-      have hnorm : ‖u + v‖ ≤ 2 := by
-        calc
-          ‖u + v‖ ≤ ‖u‖ + ‖v‖ := norm_add_le u v
-          _ ≤ 1 + 1 := add_le_add hu hv
-          _ = 2 := by norm_num
-      calc
-        re ⟪X (u + v), u + v⟫_ℂ ≤ ‖u + v‖ ^ 2 := hquad_le (u + v)
-        _ ≤ 2 ^ 2 := sq_le_sq' (by linarith [norm_nonneg (u + v)]) hnorm
-        _ = 4 := by norm_num
-    have hsym : ⟪X v, u⟫_ℂ = starRingEnd ℂ ⟪X u, v⟫_ℂ := by
-      calc
-        ⟪X v, u⟫_ℂ = ⟪v, star X u⟫_ℂ := by rw [star_eq_adjoint, adjoint_inner_right]
-        _ = ⟪v, X u⟫_ℂ := by rw [hsa]
-        _ = starRingEnd ℂ ⟪X u, v⟫_ℂ := (inner_conj_symm v (X u)).symm
-    have hexp : re ⟪X (u + v), u + v⟫_ℂ - re ⟪X (u - v), u - v⟫_ℂ = 4 * re ⟪X u, v⟫_ℂ := by
-      have hplus : ⟪X (u + v), u + v⟫_ℂ =
-          ⟪X u, u⟫_ℂ + ⟪X u, v⟫_ℂ + ⟪X v, u⟫_ℂ + ⟪X v, v⟫_ℂ := by
-        simp only [map_add, inner_add_left, inner_add_right]
-        ring
-      have hminus : ⟪X (u - v), u - v⟫_ℂ =
-          ⟪X u, u⟫_ℂ - ⟪X u, v⟫_ℂ - ⟪X v, u⟫_ℂ + ⟪X v, v⟫_ℂ := by
-        simp only [map_sub, inner_sub_left, inner_sub_right]
-        ring
-      have hre_sym : re ⟪X v, u⟫_ℂ = re ⟪X u, v⟫_ℂ := by
-        rw [hsym]
-        exact Complex.conj_re _
-      rw [hplus, hminus]
-      simp only [map_add, map_sub, hre_sym]
-      ring
-    linarith
-  refine opNorm_le_bound X zero_le_one fun x => ?_
-  rw [one_mul]
-  by_cases hx : x = 0
-  · simp [hx]
-  · have hx_norm : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
-    let u : H := ((‖x‖ : ℂ)⁻¹) • x
-    have hu_norm : ‖u‖ = 1 := by simp [u, norm_smul, hx_norm]
-    have hXu : ‖X u‖ ≤ 1 := by
-      by_cases hXu0 : X u = 0
-      · simp [hXu0]
-      · have hXu_norm : ‖X u‖ ≠ 0 := norm_ne_zero_iff.mpr hXu0
-        let v : H := ((‖X u‖ : ℂ)⁻¹) • X u
-        have hv_norm : ‖v‖ = 1 := by simp [v, norm_smul, hXu_norm]
-        have h1' := hpol u v hu_norm.le hv_norm.le
-        have hre : re ⟪X u, v⟫_ℂ = ‖X u‖ := by
-          dsimp only [v]
-          rw [inner_smul_right, inner_self_eq_norm_sq_to_K]
-          change re (((‖X u‖ : ℂ)⁻¹) * ((‖X u‖ : ℂ) ^ 2)) = ‖X u‖
-          have hcalc : ((‖X u‖ : ℂ)⁻¹) * ((‖X u‖ : ℂ) ^ 2) = (‖X u‖ : ℂ) := by
-            have hneC : (‖X u‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hXu_norm
-            field_simp [hneC]
-          rw [hcalc]
-          exact Complex.ofReal_re ‖X u‖
-        rwa [hre] at h1'
-    have hx_eq : x = (‖x‖ : ℂ) • u := by
-      dsimp only [u]
-      rw [smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hx_norm), one_smul]
-    calc
-      ‖X x‖ = ‖X ((‖x‖ : ℂ) • u)‖ := by rw [← hx_eq]
-      _ = ‖x‖ * ‖X u‖ := by
-        rw [map_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg x)]
-      _ ≤ ‖x‖ * 1 := mul_le_mul_of_nonneg_left hXu (norm_nonneg x)
-      _ = ‖x‖ := mul_one _
 
 /-- If `X * star X = 0` on a complex Hilbert space, then `X = 0`. -/
 theorem eq_zero_of_mul_star_eq_zero {X : H →L[ℂ] H} (hX : X * star X = 0) :
@@ -429,10 +345,12 @@ end CoreValidConsequences
 
 /-! ## Commuting-operator values -/
 
-/-- Set of achievable nonnegative objective values across all complex Hilbert spaces `H : Type`
-(in universe `0`, which includes all finite-dimensional `EuclideanSpace ℂ (Fin d)` and separable
-infinite-dimensional `ℓ²` spaces such as `ℓ²(List V × List V)`) under Meiburg's §6.2 forward-closed
-NPO constraints with unmixed §6.4.1 / Appendix-B transitions (`IsMeiburgForwardNPO`). -/
+/-- Set of attained maximum real objective eigenvalues (`HasMaxHermitianSqEigenvalue`, proved
+equivalent to `HasMaxRightEigenvalue` in `hasMaxRightEigenvalue_iff_hasMaxHermitianSqEigenvalue`)
+across all complex Hilbert spaces `H : Type` (in universe `0`, which includes all
+finite-dimensional `EuclideanSpace ℂ (Fin d)` and separable infinite-dimensional `ℓ²` spaces such
+as `ℓ²(List V × List V)`) under Meiburg's §6.2 forward-closed NPO constraints with unmixed
+§6.4.1 / Appendix-B transitions (`IsMeiburgForwardNPO`). -/
 def forwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (H : Type) (instN : NormedAddCommGroup H)
@@ -440,12 +358,13 @@ def forwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set �
       (instC : @CompleteSpace H instN.toUniformSpace)
       (op : @MeiburgNPOOperatorData V H instN instI instC),
       @IsMeiburgForwardNPO V G H instN instI instC op ∧
-      @HasHermitianSqEigenvalue H instN instI instC
+      @HasMaxHermitianSqEigenvalue H instN instI instC
         (@objectiveOp V _ H instN instI instC op) lam }
 
-/-- Set of achievable nonnegative objective values across all complex Hilbert spaces `H : Type`
-(in universe `0`) under the §4.3 Algorithm-1 backwards-closed NPO constraints with unmixed
-§6.4.1 / Appendix-B transitions (`IsMeiburgBackwardNPO`). -/
+/-- Set of attained maximum real objective eigenvalues (`HasMaxHermitianSqEigenvalue`, equivalent
+to `HasMaxRightEigenvalue`) across all complex Hilbert spaces `H : Type` (in universe `0`) under
+the §4.3 Algorithm-1 backwards-closed NPO constraints with unmixed §6.4.1 / Appendix-B transitions
+(`IsMeiburgBackwardNPO`). -/
 def backwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (H : Type) (instN : NormedAddCommGroup H)
@@ -453,14 +372,18 @@ def backwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set 
       (instC : @CompleteSpace H instN.toUniformSpace)
       (op : @MeiburgNPOOperatorData V H instN instI instC),
       @IsMeiburgBackwardNPO V G H instN instI instC op ∧
-      @HasHermitianSqEigenvalue H instN instI instC
+      @HasMaxHermitianSqEigenvalue H instN instI instC
         (@objectiveOp V _ H instN instI instC op) lam }
 
-/-- Commuting-operator value of Meiburg's §6.2 forward-closed NPO (`arXiv:2403.10985v1`). -/
+/-- Commuting-operator value of Meiburg's §6.2 forward-closed NPO (`arXiv:2403.10985v1`,
+quantifying over complex Hilbert spaces `H : Type` in universe `0` and taking the attained maximum
+real right eigenvalue of each feasible operator tuple). -/
 def meiburgForwardCommutingValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (forwardCommutingScoreSet G)
 
-/-- Commuting-operator value of the Algorithm-1 backwards-closed NPO. -/
+/-- Commuting-operator value of the Algorithm-1 backwards-closed NPO (quantifying over complex
+Hilbert spaces `H : Type` in universe `0` and taking the attained maximum real right eigenvalue of
+each feasible operator tuple). -/
 def meiburgBackwardCommutingValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (backwardCommutingScoreSet G)
 
@@ -477,28 +400,32 @@ theorem bddAbove_forwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGra
   refine ⟨(Fintype.card V : ℝ), ?_⟩
   rintro lam (rfl | ⟨H, instN, instI, instC, op, hvalid, hlam⟩)
   · positivity
-  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam hlam
+  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam
+      (@HasMaxHermitianSqEigenvalue.toHasHermitianSqEigenvalue H instN instI instC _ lam hlam)
 
 theorem bddAbove_backwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
     BddAbove (backwardCommutingScoreSet G) := by
   refine ⟨(Fintype.card V : ℝ), ?_⟩
   rintro lam (rfl | ⟨H, instN, instI, instC, op, hvalid, hlam⟩)
   · positivity
-  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam hlam
+  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam
+      (@HasMaxHermitianSqEigenvalue.toHasHermitianSqEigenvalue H instN instI instC _ lam hlam)
 
 theorem meiburgForwardCommutingValue_le_card {V : Type*} [Fintype V] (G : SimpleGraph V) :
     meiburgForwardCommutingValue G ≤ (Fintype.card V : ℝ) := by
   apply csSup_le ⟨0, zero_mem_forwardCommutingScoreSet G⟩
   rintro lam (rfl | ⟨H, instN, instI, instC, op, hvalid, hlam⟩)
   · positivity
-  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam hlam
+  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam
+      (@HasMaxHermitianSqEigenvalue.toHasHermitianSqEigenvalue H instN instI instC _ lam hlam)
 
 theorem meiburgBackwardCommutingValue_le_card {V : Type*} [Fintype V] (G : SimpleGraph V) :
     meiburgBackwardCommutingValue G ≤ (Fintype.card V : ℝ) := by
   apply csSup_le ⟨0, zero_mem_backwardCommutingScoreSet G⟩
   rintro lam (rfl | ⟨H, instN, instI, instC, op, hvalid, hlam⟩)
   · positivity
-  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam hlam
+  · exact @IsMeiburgCoreValid.eigenvalue_le_card V G H instN instI instC op _ hvalid.1 lam
+      (@HasMaxHermitianSqEigenvalue.toHasHermitianSqEigenvalue H instN instI instC _ lam hlam)
 
 end
 

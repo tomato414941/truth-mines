@@ -248,9 +248,10 @@ theorem swapBipartite_intertwine {d : ℕ}
 
 /-! ## Finite-dimensional tensor-product values -/
 
-/-- Set of achievable nonnegative objective values across all finite-dimensional tensor-product
-Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` under Meiburg's §6.2 forward-closed NPO constraints
-(with arbitrary swap involution `S` and unmixed partial-isometry transitions). -/
+/-- Set of attained maximum real objective eigenvalues (`HasMaxHermitianSqEigenvalue`, equivalent
+to `HasMaxRightEigenvalue`) across all finite-dimensional tensor-product Hilbert spaces
+`ℂ^{dA} ⊗ ℂ^{dB}` under Meiburg's §6.2 forward-closed NPO constraints (with arbitrary swap
+involution `S` and unmixed partial-isometry transitions). -/
 def forwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
@@ -260,10 +261,11 @@ def forwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Se
       IsMeiburgForwardNPO G op ∧
       (∀ g : V, op.U_L g = kronLeft (A g)) ∧
       (∀ h : V, op.U_R h = kronRight (B h)) ∧
-      HasHermitianSqEigenvalue (objectiveOp op) lam }
+      HasMaxHermitianSqEigenvalue (objectiveOp op) lam }
 
-/-- Set of achievable nonnegative objective values across all finite-dimensional tensor-product
-Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` under the Algorithm-1 backwards-closed NPO constraints. -/
+/-- Set of attained maximum real objective eigenvalues (`HasMaxHermitianSqEigenvalue`, equivalent
+to `HasMaxRightEigenvalue`) across all finite-dimensional tensor-product Hilbert spaces
+`ℂ^{dA} ⊗ ℂ^{dB}` under the Algorithm-1 backwards-closed NPO constraints. -/
 def backwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
@@ -273,17 +275,18 @@ def backwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : S
       IsMeiburgBackwardNPO G op ∧
       (∀ g : V, op.U_L g = kronLeft (A g)) ∧
       (∀ h : V, op.U_R h = kronRight (B h)) ∧
-      HasHermitianSqEigenvalue (objectiveOp op) lam }
+      HasMaxHermitianSqEigenvalue (objectiveOp op) lam }
 
-/-- Supremum of achievable objective scores over all **finite-dimensional** bipartite tensor-product
-Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` (`dA, dB : ℕ`) under Meiburg's §6.2 forward-closed NPO with the
-unmixed §6.4.1 / Appendix-B transition constraints (`IsMeiburgForwardNPO`).
+/-- Supremum of attained maximum real objective eigenvalues over all **finite-dimensional**
+bipartite tensor-product Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` (`dA, dB : ℕ`) under Meiburg's §6.2
+forward-closed NPO with the unmixed §6.4.1 / Appendix-B transition constraints
+(`IsMeiburgForwardNPO`).
 
 In `arXiv:2403.10985v1` Section 6.5, Meiburg asserts that *"searching through finite-dimensional
 values converges to the tensor-product value from below"* (and pairs this finite-dimensional lower
 search with SOS upper bounds). Naming this quantity `meiburgForwardFiniteTensorValue` distinguishes
 the finite-dimensional bipartite supremum from unrestricted (infinite-dimensional) spatial
-tensor-product models such as `fockNPO V` in `FockSpaceCounterexample.lean`. -/
+tensor-product models such as `attainedFockNPO V g₀ P` in `FockSpaceCounterexample.lean`. -/
 def meiburgForwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (forwardFiniteTensorScoreSet G)
 
@@ -699,7 +702,8 @@ theorem meiburgForwardFiniteTensorValue_top_le_one {V : Type*} [Fintype V] :
   apply csSup_le ⟨0, h0⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · norm_num
-  · exact contractionForward_tensor_eigenvalue_le_one hvalid.toContractionForwardNPO hUL hUR hlam
+  · exact contractionForward_tensor_eigenvalue_le_one hvalid.toContractionForwardNPO hUL hUR
+      hlam.toHasHermitianSqEigenvalue
 
 /-- Contraction-only finite-dimensional tensor upper bound on `⊤ : SimpleGraph V` (Algorithm-1
 backwards-closed `F`, arbitrary swap involution `S`, no partial-isometry idempotence needed):
@@ -813,7 +817,8 @@ theorem meiburgBackwardFiniteTensorValue_top_le_one {V : Type*} [Fintype V] :
   apply csSup_le ⟨0, h0⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · norm_num
-  · exact contractionBackward_tensor_eigenvalue_le_one hvalid.toContractionBackwardNPO hUL hUR hlam
+  · exact contractionBackward_tensor_eigenvalue_le_one hvalid.toContractionBackwardNPO hUL hUR
+      hlam.toHasHermitianSqEigenvalue
 
 /-- `1`-dimensional tensor-product witness achieving score `1` on any nonempty graph `G`
 under **both** forward-closed and backwards-closed NPO formulations simultaneously. -/
@@ -888,11 +893,20 @@ theorem one_mem_finiteTensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : 
     have h1 := congrFun (congrArg WithLp.ofLp h0) (0, 0)
     change (1 : ℂ) = 0 at h1
     exact one_ne_zero h1
-  have hscore : HasHermitianSqEigenvalue (objectiveOp op) 1 := by
-    rw [← hasRightEigenvalue_iff_hasHermitianSqEigenvalue zero_le_one]
-    refine Or.inr ⟨zero_lt_one, ψ₁, hψ₁, ?_⟩
-    rw [hobj]
-    simp
+  have hscore : HasMaxHermitianSqEigenvalue (objectiveOp op) 1 := by
+    rw [← hasMaxRightEigenvalue_iff_hasMaxHermitianSqEigenvalue]
+    refine ⟨Or.inr ⟨zero_lt_one, ψ₁, hψ₁, by rw [hobj]; simp⟩, ?_⟩
+    rintro mu (rfl | ⟨hmupos, v, hv, hMv⟩)
+    · exact zero_le_one
+    · rw [hobj, one_apply_eq_self] at hMv
+      have hv_pos : 0 < ‖v‖ := norm_pos_iff.mpr hv
+      have h1 : mu * ‖v‖ = 1 * ‖v‖ := by
+        calc
+          mu * ‖v‖ = ‖(mu : ℂ) • v‖ := by
+            rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg hmupos.le]
+          _ = ‖v‖ := by rw [← hMv]
+          _ = 1 * ‖v‖ := (one_mul ‖v‖).symm
+      exact le_of_eq (mul_right_cancel₀ hv_pos.ne' h1)
   exact ⟨Or.inr ⟨1, 1, A, A, op, ⟨hcore, hfwd⟩, fun _ => rfl, fun _ => rfl, hscore⟩,
     Or.inr ⟨1, 1, A, A, op, ⟨hcore, hbwd⟩, fun _ => rfl, fun _ => rfl, hscore⟩⟩
 
