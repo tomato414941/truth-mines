@@ -347,6 +347,9 @@ Gukov et al. (*ICML 2026*, *arXiv:2606.21611*), Carreras (*arXiv:2607.23611*, Ju
       - `poincarePerfect_acEquiv_obstructed_beyond_augmentation`: Certifies full `s`-stabilized `ACEquiv` non-triviality on the balanced perfect Poincaré homology sphere presentation `![x³(xy)⁻², y⁵(xy)⁻²]` (`|augHom 2 (foxDetAb P)| = |-1| = 1`, `foxRepDet repA5 P = 0`).
       - `nonAbelian_cartesian_scalar_grid_X2_and_AK3`: Evaluates `nonAbelianFoxPair s = (|foxRepDet repS3|, |foxRepDet repA4|)` to `(1, 1)` on every `Aut(F_{2+s})` basis, the `2 × 2` Cartesian grid `{2, 11} × {9, 25}` (`(2, 9)`, `(2, 25)`, `(11, 9)`, `(11, 25)`) across the four cosets of `X2 = T(1, 2; 3, 1)`, and `(0, 9)` on `AK(3)`.
 
+20. **Infinite Metabelian-Blind `ACTrivial` Tower `secondDerivedTower m` and Exact Parametric Non-Abelian Fox Determinant Laws (`3m + 1`, `4m + 1`) (`FoxMetabelianBlindTower.lean`)**:
+    - Constructs `secondDerivedTower (m : ℤ) := ![x · [[x, y], [x⁻¹, y⁻¹]]^m, y]` and proves across **all** `m ∈ ℤ` that `ACTrivial (secondDerivedTower m)` (`acTrivial_secondDerivedTower`), `foxJacobianAb (secondDerivedTower m) = 1`, and `foxDetAb (secondDerivedTower m) = 1`, yet `(foxRepDet repS3 (secondDerivedTower m), foxRepDet repA4 (secondDerivedTower m)) = (3 * m + 1, 4 * m + 1)` (`foxRepDet_repS3_secondDerivedTower`, `foxRepDet_repA4_secondDerivedTower`), separating all `m₁ ≠ m₂ ∈ ℤ` pairwise under `s`-stabilized `TwoSidedNielsenEquiv` (`∀ s : ℕ`) inside a single `foxJacobianAb = I₂` fiber (`infinite_metabelian_blind_fiber_pairwise_nielsen_separated`).
+
 ## Comparison with Prior Art
 
 - **Classical Foundations & Panteleev–Ushakov (`arXiv:1609.00325`, 2016)**:
