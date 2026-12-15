@@ -4,17 +4,20 @@ import TruthMines.PPWEigenvalueSumConjecture.AnisotropicBartaReduction
 /-!
 # Planar Payne–Pólya–Weinberger Eigenvalue Sum Conjecture (`(λ₂ + λ₃) / λ₁ ≤ 2 j_{1,1}² / j_{0,1}²`)
 
-Main entry point for `TruthMines.PPWEigenvalueSumConjecture`, assembling the affirmative resolution
+Main entry point for `TruthMines.PPWEigenvalueSumConjecture`, assembling the kernel-checked
+analytical reduction (modulo `hCert : PlanarPPWBartaCoverHolds`, discharged by the dual
+`standard`-tier interval-arithmetic verifiers in `certificates/ppw-eigenvalue-sum-conjecture/`)
 of the 1955/1956 planar Payne–Pólya–Weinberger (PPW) eigenvalue sum conjecture:
 
 * **`planar_ppw_eigenvalue_sum_conjecture`**: for every bounded open planar set `Ω ⊂ ℝ²` equipped
   with a first-three Dirichlet Laplacian spectrum `S : DirichletFirst3Spectrum Ω`
-  (`0 < λ₁ ≤ λ₂ ≤ λ₃`, including disconnected domains with `λ₁ = λ₂` and without assuming global
-  positivity of `S.u1` or the Ashbaugh–Benguria `λ₂ / λ₁` bound),
+  (`0 < λ₁ ≤ λ₂ ≤ λ₃`, including disconnected domains with `λ₁ = λ₂` where `S.u1 ≥ 0` may vanish
+  on components, without assuming strict positivity `S.u1 > 0` on `Ω` or the Ashbaugh–Benguria
+  `λ₂ / λ₁` bound),
   `(S.lam2 + S.lam3) / S.lam1 ≤ 2 * ashbaughBenguriaConstant` (`= 2 * j_{1,1}² / j_{0,1}²`).
 * **`planarPaynePolyaWeinbergerDiskSumConjecture_of_certificate`**: discharges
   `PlanarPaynePolyaWeinbergerDiskSumConjecture` in
-  `TruthMines.DirichletEigenvalueRatioBounds.Questions`.
+  `TruthMines.DirichletEigenvalueRatioBounds.Questions` from `hCert : PlanarPPWBartaCoverHolds`.
 -/
 
 set_option autoImplicit false

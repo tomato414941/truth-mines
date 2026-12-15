@@ -22,11 +22,12 @@ with equality on Euclidean disks of arbitrary radius (where $\lambda_2(D_R) = \l
 and $\lambda_1(D_R) = j_{0,1}^2 / R^2$).
 
 This package (`TruthMines.PPWEigenvalueSumConjecture.Main.planar_ppw_eigenvalue_sum_conjecture`)
-proves this sharp inequality unconditionally across all `S : DirichletFirst3Spectrum Ω`
-($0 < \lambda_1 \le \lambda_2 \le \lambda_3$, including disconnected domains with $\lambda_1 = \lambda_2$,
-without assuming global positivity of $u_1$ or invoking the Ashbaugh–Benguria $\lambda_2 / \lambda_1 \le K_2$
-bound), reduced 1-to-1 in Lean 4 to the 9 rational positivity obligations `PlanarPPWBartaCoverHolds`
-certified by two independent interval verifiers (`verify.cpp` and `verify_arb.py`).
+proves this sharp inequality across all `S : DirichletFirst3Spectrum Ω`
+($0 < \lambda_1 \le \lambda_2 \le \lambda_3$, including disconnected domains with $\lambda_1 = \lambda_2$
+where $u_1 \ge 0$ may vanish on components, without assuming strict positivity $u_1 > 0$ on $\Omega$
+or invoking the Ashbaugh–Benguria $\lambda_2 / \lambda_1 \le K_2$ bound), kernel-checked in Lean 4
+modulo the 9 rational positivity obligations `hCert : PlanarPPWBartaCoverHolds` certified at
+`tier = "standard"` by two independent interval verifiers (`verify.cpp` and `verify_arb.py`).
 
 ## 2. Distinction from Adjacent 2026 Preprints
 
@@ -91,7 +92,7 @@ certified by two independent interval verifiers (`verify.cpp` and `verify_arb.py
   fail on non-disk domains (`QuanyuTang/dirichlet-eigenvalue-ratio-verification`, 2026). That
   obstruction applies only to $k \ge 2$; the fundamental $k = 1$ planar PPW sum conjecture
   $(\lambda_2 + \lambda_3)/\lambda_1 \le 2 K_2$ holds for all bounded open planar sets $\Omega$, as
-  proved unconditionally in this package.
+  established here (kernel-checked modulo `hCert : PlanarPPWBartaCoverHolds`).
 
 ## 3. Historical Progression on Planar $(\lambda_2(\Omega) + \lambda_3(\Omega)) / \lambda_1(\Omega)$
 
@@ -103,4 +104,4 @@ certified by two independent interval verifiers (`verify.cpp` and `verify_arb.py
 | Ashbaugh–Benguria (1993/1996) | $< 5.388$ | $\lambda_2 / \lambda_1 \le K_2$ |
 | Chen–Zheng (*J. Diff. Eq.* 2011) | $5.3507$ | $\lambda_2 / \lambda_1 \le K_2$ |
 | `TruthMines.DirichletEigenvalueRatioBounds` (2026) | $< 5.2742$ ($< 5.2549$ with `arXiv:2607.01135`) | $\lambda_2 / \lambda_1 \le K_2$ (+ reciprocal-gap) |
-| **This package (`planar_ppw_eigenvalue_sum_conjecture`)** | **$2 j_{1,1}^2 / j_{0,1}^2 \approx 5.0774679342$ (sharp)** | **None** ($0 < \lambda_1 \le \lambda_2 \le \lambda_3$) |
+| **This package (`planar_ppw_eigenvalue_sum_conjecture`)** | **$2 j_{1,1}^2 / j_{0,1}^2 \approx 5.0774679342$ (sharp)** | **None** ($0 < \lambda_1 \le \lambda_2 \le \lambda_3$; modulo `hCert : PlanarPPWBartaCoverHolds`) |

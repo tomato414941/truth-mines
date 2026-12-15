@@ -1,7 +1,9 @@
 # Planar Payne–Pólya–Weinberger Eigenvalue Sum Conjecture
 
-Formalizes the unconditional proof of the 1955/1956 planar Payne–Pólya–Weinberger (PPW) eigenvalue
-sum conjecture
+Formalizes the proof (kernel-checked in Lean 4 modulo the finite rational certificate hypothesis
+`hCert : PlanarPPWBartaCoverHolds`, which is independently verified at `tier = "standard"` in
+[`certificates/ppw-eigenvalue-sum-conjecture/`](../../certificates/ppw-eigenvalue-sum-conjecture/))
+of the 1955/1956 planar Payne–Pólya–Weinberger (PPW) eigenvalue sum conjecture
 
 $$\frac{\lambda_2(\Omega) + \lambda_3(\Omega)}{\lambda_1(\Omega)} \le 2\,\frac{j_{1,1}^2}{j_{0,1}^2} \approx 5.077467934178$$
 
@@ -36,8 +38,10 @@ $< 5.2742$) and detailed comparison against adjacent 2026 preprints:
 
 1. **Full spectrum quantifier scope (`0 < λ₁ ≤ λ₂ ≤ λ₃`, including disconnected domains):**
    `planar_ppw_eigenvalue_sum_conjecture` quantifies over all `S : DirichletFirst3Spectrum Ω` with
-   no connectedness assumption, no `λ₁ < λ₂` gap hypothesis, no global `S.u1 > 0` hypothesis (using
-   only `∫ (S.u1)² = 1`), and without invoking the Ashbaugh–Benguria `λ₂ / λ₁ ≤ K` bound.
+   no connectedness assumption, no `λ₁ < λ₂` gap hypothesis, no strict `S.u1 > 0` hypothesis on `Ω`
+   (`DirichletFirst3Spectrum` carries `S.u1 ≥ 0`, which allows `S.u1` to vanish on components of a
+   disconnected domain, and the variational proof uses `∫ (S.u1)² = 1`), and without invoking the
+   Ashbaugh–Benguria `λ₂ / λ₁ ≤ K` bound.
 2. **Scale-invariant trial coordinates (`ppwScale S = √λ₁ / j_{0,1}`):**
    Rescaled trial coordinates `y = diagCoord (ppwScale S) T b x = (√λ₁ / j_{0,1}) T x - b` ensure
    that on a Euclidean disk of arbitrary radius $R$, $\lambda_1(D_R) = j_{0,1}^2 / R^2$ maps

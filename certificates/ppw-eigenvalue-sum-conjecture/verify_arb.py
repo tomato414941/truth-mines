@@ -292,7 +292,174 @@ def certify_first_bessel_zeros() -> tuple[arb, arb, arb, arb]:
     return j01, j11, gamma, delta
 
 
+RHO_EVAL_NUM = 9
+RHO_EVAL_DEN = 8
+RHO_EVAL = arb(fmpq(RHO_EVAL_NUM, RHO_EVAL_DEN))
+
+
+class EvalSeriesArb:
+    """Precomputed derivatives P^{(m)} (0 <= m <= max_order) with proved uniform remainders on |t| <= 9/8."""
+
+    __slots__ = ("deriv_polys", "deriv_rems")
+
+    def __init__(self, deriv_polys: list[list[arb]], deriv_rems: list[arb]) -> None:
+        self.deriv_polys = deriv_polys
+        self.deriv_rems = deriv_rems
+
+    def eval_deriv(self, m: int, t: arb) -> arb:
+        if m < 0 or m >= len(self.deriv_polys):
+            fail("EvalSeriesArb derivative order out of range")
+        if not (abs(t) <= RHO_EVAL):
+            fail("EvalSeriesArb domain |t| exceeds RHO_EVAL = 9/8")
+        return poly_eval_1d(self.deriv_polys[m], t) + self.deriv_rems[m]
+
+    def eval_mid_dual_t(self, m: int, tm: arb) -> Dual2:
+        return Dual2(self.eval_deriv(m, tm), self.eval_deriv(m + 1, tm), ZERO)
+
+    def eval_jet_t(self, m: int, t_iv: arb) -> Jet2:
+        tm = arb(t_iv.mid())
+        dt = t_iv - tm
+        d2v = self.eval_deriv(m + 2, t_iv)
+        d1v = self.eval_deriv(m + 1, tm) + d2v * dt
+        vv = self.eval_deriv(m, tm) + d1v * dt
+        return Jet2(vv, d1v, ZERO, d2v, ZERO, ZERO)
+
+
+class TruncSeriesArb:
+    """
+    Weighted-l1 Banach-algebra enclosure of an entire power series:
+        f(t) = sum_{k=0}^{N-1} p_k t^k + sum_{k=N}^inf e_k t^k
+    with p_k in coeffs[k] (0 <= k < N) and sum_{k=N}^inf |e_k| R^k <= tau (R >= 2).
+    """
+
+    __slots__ = ("coeffs", "tau", "R")
+
+    def __init__(self, coeffs: list[arb], tau: arb, R: int) -> None:
+        if not coeffs or R < 2 or not (arb(tau.lower()) >= ZERO):
+            fail("invalid TruncSeriesArb invariant")
+        self.coeffs = coeffs
+        self.tau = arb(tau.upper())
+        self.R = R
+
+    @property
+    def N(self) -> int:
+        return len(self.coeffs)
+
+    @staticmethod
+    def exact_poly(p: list[arb], N_len: int, R: int) -> TruncSeriesArb:
+        if len(p) > N_len or N_len < 1 or R < 2:
+            fail("exact_poly degree exceeds target TruncSeriesArb length")
+        return TruncSeriesArb(list(p) + [ZERO for _ in range(N_len - len(p))], ZERO, R)
+
+    def poly_l1_norm(self) -> arb:
+        rad = arb(self.R)
+        acc = ZERO
+        rp = ONE
+        for c in self.coeffs:
+            acc += abs(c) * rp
+            rp = rp * rad
+        return arb(acc.upper())
+
+    def reduce_to(self, N_new: int, R_new: int) -> TruncSeriesArb:
+        if R_new < 2 or R_new > self.R or N_new < 1 or N_new > self.N:
+            fail("invalid TruncSeriesArb.reduce_to arguments")
+        spilled = ZERO
+        r_arb = arb(R_new)
+        for k in range(N_new, self.N):
+            spilled += abs(self.coeffs[k]) * (r_arb ** k)
+        ratio = arb(fmpq(R_new, self.R)) ** self.N
+        new_tau = arb((spilled + ratio * self.tau).upper())
+        return TruncSeriesArb(list(self.coeffs[:N_new]), new_tau, R_new)
+
+    def scale(self, s: arb) -> TruncSeriesArb:
+        s_abs = arb(abs(s).upper())
+        return TruncSeriesArb([s * c for c in self.coeffs], arb((s_abs * self.tau).upper()), self.R)
+
+    def add(self, other: TruncSeriesArb, scale_other: arb = ONE) -> TruncSeriesArb:
+        if self.N != other.N or self.R != other.R:
+            fail("TruncSeriesArb.add dimension or radius mismatch")
+        s_abs = arb(abs(scale_other).upper())
+        return TruncSeriesArb(
+            [self.coeffs[k] + scale_other * other.coeffs[k] for k in range(self.N)],
+            arb((self.tau + s_abs * other.tau).upper()),
+            self.R,
+        )
+
+    def mul(self, other: TruncSeriesArb) -> TruncSeriesArb:
+        if self.N != other.N or self.R != other.R:
+            fail("TruncSeriesArb.mul dimension or radius mismatch")
+        n_cur = self.N
+        full = poly_mul_arb(self.coeffs, other.coeffs)
+        spilled = ZERO
+        r_arb = arb(self.R)
+        for k in range(n_cur, len(full)):
+            spilled += abs(full[k]) * (r_arb ** k)
+        l1_a = self.poly_l1_norm()
+        l1_b = other.poly_l1_norm()
+        new_tau = arb((spilled + l1_a * other.tau + self.tau * l1_b + self.tau * other.tau).upper())
+        return TruncSeriesArb(full[:n_cur], new_tau, self.R)
+
+    def div_one_minus_t(self) -> TruncSeriesArb:
+        n_cur = self.N
+        inv_RN = arb(fmpq(1, self.R ** n_cur))
+        pad_rad = arb((inv_RN * self.tau).upper())
+        pad = pad_rad * arb_interval(-1, 1)
+        val_at_1 = sum(self.coeffs, ZERO) + pad
+        if not val_at_1.contains(0):
+            fail("TruncSeriesArb.div_one_minus_t: enclosure at t = 1 does not contain 0")
+        out: list[arb] = []
+        for j in range(n_cur):
+            s = ZERO
+            for k in range(j + 1, n_cur):
+                s -= self.coeffs[k]
+            out.append(s + pad)
+        # Tonelli bound: sum_{j>=N} R^j sum_{k>=j+1} |e_k| = sum_{k>=N+1} |e_k| (R^k - R^N)/(R - 1) <= tau / (R - 1).
+        new_tau = arb((self.tau / arb(self.R - 1)).upper())
+        return TruncSeriesArb(out, new_tau, self.R)
+
+    def deriv_step_R(self, R_new: int) -> TruncSeriesArb:
+        n_cur = self.N
+        if not (2 <= R_new < self.R and n_cur >= 2):
+            fail("invalid TruncSeriesArb.deriv_step_R arguments")
+        if not (n_cur * (self.R - R_new) >= R_new):
+            fail("TruncSeriesArb.deriv_step_R monotonicity condition N*(R - R_new) >= R_new failed")
+        out = poly_deriv_arb(self.coeffs)
+        factor = arb(fmpq(n_cur * (R_new ** (n_cur - 1)), self.R ** n_cur))
+        return TruncSeriesArb(out, arb((factor * self.tau).upper()), R_new)
+
+    def to_eval_series(self, max_order: int) -> EvalSeriesArb:
+        n_cur = self.N
+        if max_order < 0 or max_order >= n_cur:
+            fail("invalid max_order in TruncSeriesArb.to_eval_series")
+        if not (RHO_EVAL_DEN * self.R > RHO_EVAL_NUM):
+            fail("RHO_EVAL exceeds series weighted-l1 radius R")
+        sym = arb_interval(-1, 1)
+        ten_m25 = arb(fmpq(1, 10**25))
+        polys: list[list[arb]] = []
+        rems: list[arb] = []
+        cur_p = list(self.coeffs)
+        for m in range(max_order + 1):
+            if not ((RHO_EVAL_DEN * self.R - RHO_EVAL_NUM) * (n_cur + 1) >= RHO_EVAL_DEN * self.R * m):
+                fail("to_eval_series derivative remainder monotonicity condition failed on |t| <= 9/8")
+            fall = 1
+            for j in range(m):
+                fall *= (n_cur - j)
+            num_fac = fall * (RHO_EVAL_NUM ** (n_cur - m))
+            den_fac = (RHO_EVAL_DEN ** (n_cur - m)) * (self.R ** n_cur)
+            rem_rad = arb((arb(fmpq(num_fac, den_fac)) * self.tau).upper())
+            if not (rem_rad >= ZERO and rem_rad < ten_m25):
+                fail("derived uniform derivative remainder bound failed sanity check")
+            polys.append(cur_p)
+            rems.append(rem_rad * sym)
+            if m < max_order:
+                cur_p = poly_deriv_arb(cur_p)
+        return EvalSeriesArb(polys, rems)
+
+
 class RigorousBesselQuotients:
+    N_INIT = 44
+    R_INIT = 8
+
     def __init__(self, j01: arb, j11: arb, gamma: arb, delta_shift: arb) -> None:
         self.j01 = j01
         self.j11 = j11
@@ -300,83 +467,48 @@ class RigorousBesselQuotients:
         self.delta = (j11 * j11 - j01 * j01) - delta_shift
         self.has_delta_shift = not (delta_shift == ZERO)
 
-        N = 28
+        N = self.N_INIT
+        R0 = self.R_INIT
         a0 = (j01 * HALF) ** 2
         a1 = (j11 * HALF) ** 2
         half_j11 = j11 * HALF
 
+        # Verify geometric tail ratio <= 1/2 for k >= N at radius R0:
+        rat0 = (a0 * arb(R0)) / arb((N + 1) * (N + 1))
+        rat1 = (a1 * arb(R0)) / arb((N + 1) * (N + 2))
+        if not (rat0 <= HALF and rat1 <= HALF):
+            fail("Bessel base series geometric tail ratio check failed")
+
         fac = [1]
-        for k in range(1, N + 8):
+        for k in range(1, N + 3):
             fac.append(fac[-1] * k)
 
         c_den: list[arb] = []
         c_num: list[arb] = []
-        for k in range(N + 1):
+        for k in range(N):
             sgn = -1 if (k & 1) else 1
             c_den.append(arb(fmpq(sgn, fac[k] * fac[k])) * (a0**k))
             c_num.append(half_j11 * arb(fmpq(sgn, fac[k] * fac[k + 1])) * (a1**k))
 
-        sym = arb_interval(-1, 1)
-        tail_err = arb(fmpq(1, 10**30)) * sym
-        self.q_den = []
-        self.q_num = []
-        for j in range(N):
-            sd = ZERO
-            sn = ZERO
-            for k in range(j + 1, N + 1):
-                sd -= c_den[k]
-                sn -= c_num[k]
-            self.q_den.append(sd + tail_err)
-            self.q_num.append(sn + tail_err)
+        r0_pow_N = arb(R0 ** N)
+        tau_den = TWO * abs(arb(fmpq(1, fac[N] * fac[N])) * (a0**N)) * r0_pow_N
+        tau_num = TWO * abs(half_j11 * arb(fmpq(1, fac[N] * fac[N + 1])) * (a1**N)) * r0_pow_N
 
-        self.q_den_d1 = poly_deriv_arb(self.q_den)
-        self.q_den_d2 = poly_deriv_arb(self.q_den_d1)
-        self.q_den_d3 = poly_deriv_arb(self.q_den_d2)
-        self.q_den_d4 = poly_deriv_arb(self.q_den_d3)
-        self.q_den_d5 = poly_deriv_arb(self.q_den_d4)
-        self.q_num_d1 = poly_deriv_arb(self.q_num)
-        self.q_num_d2 = poly_deriv_arb(self.q_num_d1)
-        self.q_num_d3 = poly_deriv_arb(self.q_num_d2)
-        self.q_num_d4 = poly_deriv_arb(self.q_num_d3)
-        self.q_num_d5 = poly_deriv_arb(self.q_num_d4)
+        s_den = TruncSeriesArb(c_den, tau_den, R0)
+        s_num = TruncSeriesArb(c_num, tau_num, R0)
+        self.q_den_ser = s_den.div_one_minus_t()
+        self.q_num_ser = s_num.div_one_minus_t()
 
-        M_nw = 2 * N - 1
-        d_nw = [ZERO for _ in range(M_nw + 1)]
-        g2 = gamma * gamma
-        for i in range(N):
-            for j in range(N):
-                d_nw[i + j] += g2 * self.q_den[i] * self.q_den[j]
-                d_nw[i + j + 1] -= self.q_num[i] * self.q_num[j]
+        t_ser = TruncSeriesArb.exact_poly([ZERO, ONE], N, R0)
+        d_nw = self.q_den_ser.mul(self.q_den_ser).scale(gamma * gamma).add(
+            t_ser.mul(self.q_num_ser.mul(self.q_num_ser)), -ONE
+        )
+        # Sequential double division by (1 - t) checks both N_w(1) = 0 and (N_w/(1-t))(1) = -N_w'(1) = 0:
+        self.r_w_ser = d_nw.div_one_minus_t().div_one_minus_t()
 
-        if not (sum(d_nw, ZERO).contains(0) and sum((arb(k) * d_nw[k] for k in range(1, M_nw + 1)), ZERO).contains(0)):
-            fail("double-zero enclosure check failed for N_w(t) at t = 1")
-
-        tail_rw = arb(fmpq(1, 10**26)) * sym
-        self.r_w = []
-        for j in range(M_nw - 1):
-            sr = ZERO
-            for k in range(j + 2, M_nw + 1):
-                sr += arb(k - j - 1) * d_nw[k]
-            self.r_w.append(sr + tail_rw)
-        self.r_w_d1 = poly_deriv_arb(self.r_w)
-        self.r_w_d2 = poly_deriv_arb(self.r_w_d1)
-        self.r_w_d3 = poly_deriv_arb(self.r_w_d2)
-        self.r_w_d4 = poly_deriv_arb(self.r_w_d3)
-        self.tail_rem = tail_rw
-
-    def horner_1d(self, coeffs: list[arb], t: arb) -> arb:
-        return poly_eval_1d(coeffs, t) + self.tail_rem
-
-    def horner_mid_dual_t(self, coeffs: list[arb], d1_coeffs: list[arb], tm: arb) -> Dual2:
-        return Dual2(self.horner_1d(coeffs, tm), self.horner_1d(d1_coeffs, tm), ZERO)
-
-    def horner_jet_t(self, coeffs: list[arb], d1_coeffs: list[arb], d2_coeffs: list[arb], t_iv: arb) -> Jet2:
-        tm = arb(t_iv.mid())
-        dt = t_iv - tm
-        d2v = self.horner_1d(d2_coeffs, t_iv)
-        d1v = self.horner_1d(d1_coeffs, tm) + d2v * dt
-        vv = self.horner_1d(coeffs, tm) + d1v * dt
-        return Jet2(vv, d1v, ZERO, d2v, ZERO, ZERO)
+        self.q_den = self.q_den_ser.to_eval_series(5)
+        self.q_num = self.q_num_ser.to_eval_series(5)
+        self.r_w = self.r_w_ser.to_eval_series(4)
 
 
 def precompute_cheb_triangle(deg_max: int, coeffs: list[arb]) -> list[list[arb]]:
@@ -623,39 +755,60 @@ def adaptive_verify_2d_jet2(
     return leaves, min_lower
 
 
-def build_kb_numerator_quotient(bq: RigorousBesselQuotients, c_p1: list[arb], pa_const: arb, c_pa: list[arb]) -> list[arb]:
+def build_kb_numerator_quotient(bq: RigorousBesselQuotients, c_p1: list[arb], pa_const: arb, c_pa: list[arb]) -> EvalSeriesArb:
     if bq.has_delta_shift:
         fail("tampered delta_shift violates exact O(h^1) boundary identity B(1) = 0 in Regime I")
 
-    qd = bq.q_den; qdd = bq.q_den_d1
-    qn = bq.q_num; qnd = bq.q_num_d1
-    qn2 = bq.q_num_d2; qd2 = bq.q_den_d2
-    rw = bq.r_w; g2 = bq.gamma * bq.gamma
+    N4 = bq.N_INIT - 2
+    N_NB = bq.N_INIT - 3
+    R_NB = 2
 
-    qd_sq = poly_mul_arb(qd, qd)
-    qd_3 = poly_mul_arb(qd_sq, qd)
+    # Step radii 8 -> 6 -> 4 for 2nd derivatives q_den'', q_num'', and 4 -> 2 for M_K0':
+    qdd_6 = bq.q_den_ser.deriv_step_R(6)
+    qd2_4 = qdd_6.deriv_step_R(4)
+    qnd_6 = bq.q_num_ser.deriv_step_R(6)
+    qn2_4 = qnd_6.deriv_step_R(4)
+
+    qd_4 = bq.q_den_ser.reduce_to(N4, 4)
+    qdd_4 = qdd_6.reduce_to(N4, 4)
+    rw_4 = bq.r_w_ser.reduce_to(N4, 4)
+    u_4 = TruncSeriesArb.exact_poly([ONE, -ONE], N4, 4)
+    F_num_4 = qd_4.scale(-ONE).add(u_4.mul(qdd_4))
+    M_K0_4 = rw_4.mul(F_num_4)
+    M_K0_d = M_K0_4.deriv_step_R(R_NB)
+
+    qd = bq.q_den_ser.reduce_to(N_NB, R_NB)
+    qdd = qdd_6.reduce_to(N_NB, R_NB)
+    qd2 = qd2_4.reduce_to(N_NB, R_NB)
+    qn = bq.q_num_ser.reduce_to(N_NB, R_NB)
+    qnd = qnd_6.reduce_to(N_NB, R_NB)
+    qn2 = qn2_4.reduce_to(N_NB, R_NB)
+    rw = bq.r_w_ser.reduce_to(N_NB, R_NB)
+    F_num = F_num_4.reduce_to(N_NB, R_NB)
+    M_K0 = M_K0_4.reduce_to(N_NB, R_NB)
+
     u_poly = [ONE, -ONE]
     t_poly = [ZERO, ONE]
+    u_s = TruncSeriesArb.exact_poly(u_poly, N_NB, R_NB)
+    t_s = TruncSeriesArb.exact_poly(t_poly, N_NB, R_NB)
+    g2 = bq.gamma * bq.gamma
 
-    n1 = poly_add_arb(poly_mul_arb(qnd, qd), poly_mul_arb(qn, qdd), -ONE)
-    p_plus_tpd_num = poly_add_arb(poly_mul_arb(qn, qd), poly_mul_arb(t_poly, n1))
-    term_W1 = [FOUR * c for c in poly_mul_arb(n1, p_plus_tpd_num)]
-    term_Fd = [(-bq.delta) * c for c in poly_mul_arb(poly_mul_arb(qn, qn), qd_sq)]
+    qd_sq = qd.mul(qd)
+    qd_3 = qd_sq.mul(qd)
 
-    n1d = poly_add_arb(poly_mul_arb(qn2, qd), poly_mul_arb(qn, qd2), -ONE)
-    n2 = poly_add_arb(poly_mul_arb(n1d, qd), poly_mul_arb(n1, qdd), -TWO)
-    pd2_plus_ppdd = poly_add_arb(poly_mul_arb(n1, n1), poly_mul_arb(qn, n2))
-    term_2gpp = poly_add_arb(
-        [(-EIGHT) * c for c in poly_mul_arb(poly_mul_arb(qn, n1), qd)],
-        [(-FOUR) * c for c in poly_mul_arb(t_poly, pd2_plus_ppdd)],
-    )
+    n1 = qnd.mul(qd).add(qn.mul(qdd), -ONE)
+    p_plus_tpd_num = qn.mul(qd).add(t_s.mul(n1))
+    term_W1 = n1.mul(p_plus_tpd_num).scale(FOUR)
+    term_Fd = qn.mul(qn).mul(qd_sq).scale(-bq.delta)
 
-    F_num = poly_add_arb([-c for c in qd], poly_mul_arb(u_poly, qdd))
-    M_K0 = poly_mul_arb(rw, F_num)
-    M_K0_d = poly_deriv_arb(M_K0)
-    K0d_num = poly_add_arb(poly_mul_arb(M_K0_d, qd), poly_mul_arb(M_K0, qdd), -THREE)
-    u0_td_D = poly_add_arb([-c for c in poly_mul_arb(M_K0, qd)], poly_mul_arb(u_poly, K0d_num))
-    term_u0 = poly_add_arb([FOUR * c for c in u0_td_D], [FOUR * c for c in poly_mul_arb(rw, poly_mul_arb(F_num, F_num))])
+    n1d = qn2.mul(qd).add(qn.mul(qd2), -ONE)
+    n2 = n1d.mul(qd).add(n1.mul(qdd), -TWO)
+    pd2_plus_ppdd = n1.mul(n1).add(qn.mul(n2))
+    term_2gpp = qn.mul(n1).mul(qd).scale(-EIGHT).add(t_s.mul(pd2_plus_ppdd).scale(-FOUR))
+
+    K0d_num = M_K0_d.mul(qd).add(M_K0.mul(qdd), -THREE)
+    u0_td_D = M_K0.mul(qd).scale(-ONE).add(u_s.mul(K0d_num))
+    term_u0 = u0_td_D.scale(FOUR).add(rw.mul(F_num.mul(F_num)).scale(FOUR))
 
     P1_d = poly_deriv_arb(c_p1)
     u2_poly = poly_mul_arb(u_poly, u_poly)
@@ -663,35 +816,23 @@ def build_kb_numerator_quotient(bq: RigorousBesselQuotients, c_p1: list[arb], pa
     g1d_p = poly_deriv_arb(g1_p)
     g1dd_p = poly_deriv_arb(g1d_p)
     J1_p = poly_add_arb(poly_mul_arb([ONE, -THREE], c_p1), poly_mul_arb([ZERO, ONE, -ONE], P1_d))
-    s1w1_qd = poly_add_arb(
-        poly_mul_arb(poly_add_arb([(-SIX) * c for c in g1d_p], [(-TWO) * c for c in poly_mul_arb(t_poly, g1dd_p)]), qd),
-        [(-FOUR) * c for c in poly_mul_arb(F_num, J1_p)],
+    g1_comb = poly_add_arb([(-SIX) * c for c in g1d_p], [(-TWO) * c for c in poly_mul_arb(t_poly, g1dd_p)])
+    s1w1_qd = TruncSeriesArb.exact_poly(g1_comb, N_NB, R_NB).mul(qd).add(
+        F_num.mul(TruncSeriesArb.exact_poly(J1_p, N_NB, R_NB)).scale(-FOUR)
     )
-    term_w1 = [g2 * c for c in poly_mul_arb(s1w1_qd, qd_3)]
-    S1_D = poly_add_arb(poly_add_arb(poly_add_arb(term_W1, term_Fd), poly_add_arb(term_2gpp, term_u0)), term_w1)
+    term_w1 = s1w1_qd.mul(qd_3).scale(g2)
+    S1_D = term_W1.add(term_Fd).add(term_2gpp).add(term_u0).add(term_w1)
 
     PA_p = poly_add_arb([pa_const], poly_mul_arb(u_poly, c_pa))
     A_p = poly_mul_arb(u_poly, PA_p)
     Ad_p = poly_deriv_arb(A_p)
-    sub_qd = poly_add_arb(
-        poly_mul_arb(poly_add_arb([FOUR * c for c in A_p], [TWO * c for c in poly_mul_arb(t_poly, Ad_p)]), qd),
-        [FOUR * c for c in poly_mul_arb(poly_mul_arb(t_poly, F_num), PA_p)],
+    a_comb = poly_add_arb([FOUR * c for c in A_p], [TWO * c for c in poly_mul_arb(t_poly, Ad_p)])
+    sub_qd = TruncSeriesArb.exact_poly(a_comb, N_NB, R_NB).mul(qd).add(
+        t_s.mul(F_num).mul(TruncSeriesArb.exact_poly(PA_p, N_NB, R_NB)).scale(FOUR)
     )
-    two_NB = poly_add_arb(S1_D, [(-g2) * c for c in poly_mul_arb(sub_qd, qd_3)])
-    NB = [HALF * c for c in two_NB]
-
-    if not sum(NB, ZERO).contains(0):
-        fail("exact boundary cancellation N_B(1) = 0 check failed in Regime I")
-
-    M_nb = len(NB) - 1
-    tail_nb = arb(fmpq(1, 10**24)) * arb_interval(-1, 1)
-    q_nb = []
-    for j in range(M_nb):
-        s = ZERO
-        for k in range(j + 1, M_nb + 1):
-            s -= NB[k]
-        q_nb.append(s + tail_nb)
-    return q_nb
+    NB = S1_D.add(sub_qd.mul(qd_3).scale(-g2)).scale(HALF)
+    # Checks N_B(1) = 0 enclosure and propagates exact (R = 2)-weighted l1 tail through (1 - t) division and d0..d2:
+    return NB.div_one_minus_t().to_eval_series(2)
 
 
 def verify_regime1_slab(bq: RigorousBesselQuotients, slab: dict, denom: int) -> tuple[int, float]:
@@ -720,8 +861,6 @@ def verify_regime1_slab(bq: RigorousBesselQuotients, slab: dict, denom: int) -> 
         fail("Regime I exterior analytical positivity check failed")
 
     q_nb = build_kb_numerator_quotient(bq, c_p1, pa_const, c_pa)
-    q_nb_d1 = poly_deriv_arb(q_nb)
-    q_nb_d2 = poly_deriv_arb(q_nb_d1)
     c_pa_d1 = poly_deriv_arb(c_pa)
     c_pa_d2 = poly_deriv_arb(c_pa_d1)
     c_pa_d3 = poly_deriv_arb(c_pa_d2)
@@ -788,13 +927,13 @@ def verify_regime1_slab(bq: RigorousBesselQuotients, slab: dict, denom: int) -> 
         if res is None:
             res = build_rad(
                 Dual2(tm, ONE, ZERO),
-                bq.horner_mid_dual_t(bq.q_num, bq.q_num_d1, tm), bq.horner_mid_dual_t(bq.q_den, bq.q_den_d1, tm),
-                bq.horner_mid_dual_t(bq.q_num_d1, bq.q_num_d2, tm), bq.horner_mid_dual_t(bq.q_den_d1, bq.q_den_d2, tm),
-                bq.horner_mid_dual_t(bq.q_num_d2, bq.q_num_d3, tm), bq.horner_mid_dual_t(bq.q_den_d2, bq.q_den_d3, tm),
-                bq.horner_mid_dual_t(bq.q_num_d3, bq.q_num_d4, tm), bq.horner_mid_dual_t(bq.q_den_d3, bq.q_den_d4, tm),
-                bq.horner_mid_dual_t(bq.r_w, bq.r_w_d1, tm), bq.horner_mid_dual_t(bq.r_w_d1, bq.r_w_d2, tm), bq.horner_mid_dual_t(bq.r_w_d2, bq.r_w_d3, tm),
+                bq.q_num.eval_mid_dual_t(0, tm), bq.q_den.eval_mid_dual_t(0, tm),
+                bq.q_num.eval_mid_dual_t(1, tm), bq.q_den.eval_mid_dual_t(1, tm),
+                bq.q_num.eval_mid_dual_t(2, tm), bq.q_den.eval_mid_dual_t(2, tm),
+                bq.q_num.eval_mid_dual_t(3, tm), bq.q_den.eval_mid_dual_t(3, tm),
+                bq.r_w.eval_mid_dual_t(0, tm), bq.r_w.eval_mid_dual_t(1, tm), bq.r_w.eval_mid_dual_t(2, tm),
                 poly_eval_mid_dual_t(c_p1, c_p1_d1, tm), poly_eval_mid_dual_t(c_p1_d1, c_p1_d2, tm), poly_eval_mid_dual_t(c_p1_d2, c_p1_d3, tm), poly_eval_mid_dual_t(c_p1_d3, c_p1_d4, tm),
-                poly_eval_mid_dual_t(c_pa, c_pa_d1, tm), poly_eval_mid_dual_t(c_pa_d1, c_pa_d2, tm), poly_eval_mid_dual_t(c_pa_d2, c_pa_d3, tm), poly_eval_mid_dual_t(q_nb, q_nb_d1, tm),
+                poly_eval_mid_dual_t(c_pa, c_pa_d1, tm), poly_eval_mid_dual_t(c_pa_d1, c_pa_d2, tm), poly_eval_mid_dual_t(c_pa_d2, c_pa_d3, tm), q_nb.eval_mid_dual_t(0, tm),
             )
             mid_cache[tm_q] = res
         return res
@@ -805,13 +944,13 @@ def verify_regime1_slab(bq: RigorousBesselQuotients, slab: dict, denom: int) -> 
         if res is None:
             res = build_rad(
                 Jet2(t_iv, ONE, ZERO),
-                bq.horner_jet_t(bq.q_num, bq.q_num_d1, bq.q_num_d2, t_iv), bq.horner_jet_t(bq.q_den, bq.q_den_d1, bq.q_den_d2, t_iv),
-                bq.horner_jet_t(bq.q_num_d1, bq.q_num_d2, bq.q_num_d3, t_iv), bq.horner_jet_t(bq.q_den_d1, bq.q_den_d2, bq.q_den_d3, t_iv),
-                bq.horner_jet_t(bq.q_num_d2, bq.q_num_d3, bq.q_num_d4, t_iv), bq.horner_jet_t(bq.q_den_d2, bq.q_den_d3, bq.q_den_d4, t_iv),
-                bq.horner_jet_t(bq.q_num_d3, bq.q_num_d4, bq.q_num_d5, t_iv), bq.horner_jet_t(bq.q_den_d3, bq.q_den_d4, bq.q_den_d5, t_iv),
-                bq.horner_jet_t(bq.r_w, bq.r_w_d1, bq.r_w_d2, t_iv), bq.horner_jet_t(bq.r_w_d1, bq.r_w_d2, bq.r_w_d3, t_iv), bq.horner_jet_t(bq.r_w_d2, bq.r_w_d3, bq.r_w_d4, t_iv),
+                bq.q_num.eval_jet_t(0, t_iv), bq.q_den.eval_jet_t(0, t_iv),
+                bq.q_num.eval_jet_t(1, t_iv), bq.q_den.eval_jet_t(1, t_iv),
+                bq.q_num.eval_jet_t(2, t_iv), bq.q_den.eval_jet_t(2, t_iv),
+                bq.q_num.eval_jet_t(3, t_iv), bq.q_den.eval_jet_t(3, t_iv),
+                bq.r_w.eval_jet_t(0, t_iv), bq.r_w.eval_jet_t(1, t_iv), bq.r_w.eval_jet_t(2, t_iv),
                 poly_eval_jet_t(c_p1, c_p1_d1, c_p1_d2, t_iv), poly_eval_jet_t(c_p1_d1, c_p1_d2, c_p1_d3, t_iv), poly_eval_jet_t(c_p1_d2, c_p1_d3, c_p1_d4, t_iv), poly_eval_jet_t(c_p1_d3, c_p1_d4, c_p1_d5, t_iv),
-                poly_eval_jet_t(c_pa, c_pa_d1, c_pa_d2, t_iv), poly_eval_jet_t(c_pa_d1, c_pa_d2, c_pa_d3, t_iv), poly_eval_jet_t(c_pa_d2, c_pa_d3, c_pa_d4, t_iv), poly_eval_jet_t(q_nb, q_nb_d1, q_nb_d2, t_iv),
+                poly_eval_jet_t(c_pa, c_pa_d1, c_pa_d2, t_iv), poly_eval_jet_t(c_pa_d1, c_pa_d2, c_pa_d3, t_iv), poly_eval_jet_t(c_pa_d2, c_pa_d3, c_pa_d4, t_iv), q_nb.eval_jet_t(0, t_iv),
             )
             jet_cache[key] = res
         return res
@@ -935,10 +1074,10 @@ def verify_disk_slab(bq: RigorousBesselQuotients, slab_idx: int, slab: dict, den
         if res is None:
             res = _build_disk_rad(
                 bq, Dual2(tm, ONE, ZERO),
-                bq.horner_mid_dual_t(bq.q_num, bq.q_num_d1, tm), bq.horner_mid_dual_t(bq.q_den, bq.q_den_d1, tm),
-                bq.horner_mid_dual_t(bq.q_num_d1, bq.q_num_d2, tm), bq.horner_mid_dual_t(bq.q_den_d1, bq.q_den_d2, tm),
-                bq.horner_mid_dual_t(bq.q_num_d2, bq.q_num_d3, tm), bq.horner_mid_dual_t(bq.q_den_d2, bq.q_den_d3, tm),
-                bq.horner_mid_dual_t(bq.r_w, bq.r_w_d1, tm), bq.horner_mid_dual_t(bq.r_w_d1, bq.r_w_d2, tm),
+                bq.q_num.eval_mid_dual_t(0, tm), bq.q_den.eval_mid_dual_t(0, tm),
+                bq.q_num.eval_mid_dual_t(1, tm), bq.q_den.eval_mid_dual_t(1, tm),
+                bq.q_num.eval_mid_dual_t(2, tm), bq.q_den.eval_mid_dual_t(2, tm),
+                bq.r_w.eval_mid_dual_t(0, tm), bq.r_w.eval_mid_dual_t(1, tm),
             )
             mid_cache[tm_q] = res
         return res
@@ -949,10 +1088,10 @@ def verify_disk_slab(bq: RigorousBesselQuotients, slab_idx: int, slab: dict, den
         if res is None:
             res = _build_disk_rad(
                 bq, Jet2(t_iv, ONE, ZERO),
-                bq.horner_jet_t(bq.q_num, bq.q_num_d1, bq.q_num_d2, t_iv), bq.horner_jet_t(bq.q_den, bq.q_den_d1, bq.q_den_d2, t_iv),
-                bq.horner_jet_t(bq.q_num_d1, bq.q_num_d2, bq.q_num_d3, t_iv), bq.horner_jet_t(bq.q_den_d1, bq.q_den_d2, bq.q_den_d3, t_iv),
-                bq.horner_jet_t(bq.q_num_d2, bq.q_num_d3, bq.q_num_d4, t_iv), bq.horner_jet_t(bq.q_den_d2, bq.q_den_d3, bq.q_den_d4, t_iv),
-                bq.horner_jet_t(bq.r_w, bq.r_w_d1, bq.r_w_d2, t_iv), bq.horner_jet_t(bq.r_w_d1, bq.r_w_d2, bq.r_w_d3, t_iv),
+                bq.q_num.eval_jet_t(0, t_iv), bq.q_den.eval_jet_t(0, t_iv),
+                bq.q_num.eval_jet_t(1, t_iv), bq.q_den.eval_jet_t(1, t_iv),
+                bq.q_num.eval_jet_t(2, t_iv), bq.q_den.eval_jet_t(2, t_iv),
+                bq.r_w.eval_jet_t(0, t_iv), bq.r_w.eval_jet_t(1, t_iv),
             )
             jet_cache[key] = res
         return res
@@ -1057,10 +1196,10 @@ def verify_ellipse_slab(bq: RigorousBesselQuotients, slab_idx: int, slab: dict, 
         if res is None:
             res = _build_disk_rad(
                 bq, Dual2(tm, ONE, ZERO),
-                bq.horner_mid_dual_t(bq.q_num, bq.q_num_d1, tm), bq.horner_mid_dual_t(bq.q_den, bq.q_den_d1, tm),
-                bq.horner_mid_dual_t(bq.q_num_d1, bq.q_num_d2, tm), bq.horner_mid_dual_t(bq.q_den_d1, bq.q_den_d2, tm),
-                bq.horner_mid_dual_t(bq.q_num_d2, bq.q_num_d3, tm), bq.horner_mid_dual_t(bq.q_den_d2, bq.q_den_d3, tm),
-                bq.horner_mid_dual_t(bq.r_w, bq.r_w_d1, tm), bq.horner_mid_dual_t(bq.r_w_d1, bq.r_w_d2, tm),
+                bq.q_num.eval_mid_dual_t(0, tm), bq.q_den.eval_mid_dual_t(0, tm),
+                bq.q_num.eval_mid_dual_t(1, tm), bq.q_den.eval_mid_dual_t(1, tm),
+                bq.q_num.eval_mid_dual_t(2, tm), bq.q_den.eval_mid_dual_t(2, tm),
+                bq.r_w.eval_mid_dual_t(0, tm), bq.r_w.eval_mid_dual_t(1, tm),
             )
             mid_cache[tm_q] = res
         return res
@@ -1071,10 +1210,10 @@ def verify_ellipse_slab(bq: RigorousBesselQuotients, slab_idx: int, slab: dict, 
         if res is None:
             res = _build_disk_rad(
                 bq, Jet2(t_iv, ONE, ZERO),
-                bq.horner_jet_t(bq.q_num, bq.q_num_d1, bq.q_num_d2, t_iv), bq.horner_jet_t(bq.q_den, bq.q_den_d1, bq.q_den_d2, t_iv),
-                bq.horner_jet_t(bq.q_num_d1, bq.q_num_d2, bq.q_num_d3, t_iv), bq.horner_jet_t(bq.q_den_d1, bq.q_den_d2, bq.q_den_d3, t_iv),
-                bq.horner_jet_t(bq.q_num_d2, bq.q_num_d3, bq.q_num_d4, t_iv), bq.horner_jet_t(bq.q_den_d2, bq.q_den_d3, bq.q_den_d4, t_iv),
-                bq.horner_jet_t(bq.r_w, bq.r_w_d1, bq.r_w_d2, t_iv), bq.horner_jet_t(bq.r_w_d1, bq.r_w_d2, bq.r_w_d3, t_iv),
+                bq.q_num.eval_jet_t(0, t_iv), bq.q_den.eval_jet_t(0, t_iv),
+                bq.q_num.eval_jet_t(1, t_iv), bq.q_den.eval_jet_t(1, t_iv),
+                bq.q_num.eval_jet_t(2, t_iv), bq.q_den.eval_jet_t(2, t_iv),
+                bq.r_w.eval_jet_t(0, t_iv), bq.r_w.eval_jet_t(1, t_iv),
             )
             jet_cache[key] = res
         return res

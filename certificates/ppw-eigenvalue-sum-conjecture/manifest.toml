@@ -19,11 +19,11 @@ sha256 = "24320059113332f3ebedfc990ce9e5252b9b6ff3915c99ec1fea9f6c73eba296"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "e52e2585ec87594e3f002dc12201e7310e9127512ff34bae7413b83ac852d139"
+sha256 = "3055917cbd5fb458f5abb528c8c0d5f29acb521366049219c2168fa620041c50"
 
 [[claims.inputs]]
 path = "verify_arb.py"
-sha256 = "9706b8eb10524aa82b710529297e527ae1f0a1cb7316e6a876d800ae4c22bbc4"
+sha256 = "c2c0d3c9674f57c8275f1f9a4bc0091420ed6a3a99af278cdb27d39a4ac38099"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier"
@@ -87,6 +87,22 @@ expect_exit = 1
 expect_stderr_contains = ["VERIFICATION FAILED:"]
 
 [[claims.checks]]
+name = "cpp-reject-zeroed-vector-field-slab8"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "8"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Slab8_inner_ep0: refuted at midpoint"]
+
+[[claims.checks]]
+name = "python-reject-overclaimed-delta"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-overclaim-delta", "1/500"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
 name = "python-reject-dropped-slab"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-drop-slab", "4"]
@@ -101,3 +117,11 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir
 timeout_seconds = 60
 expect_exit = 1
 expect_stderr_contains = ["VERIFICATION FAILED: Slab0_mode3: refuted at midpoint"]
+
+[[claims.checks]]
+name = "python-reject-zeroed-vector-field-slab8"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_arb.py", "{family_dir}/certificate_data.json", "--tamper-zero-vector-field", "8"]
+timeout_seconds = 540
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED: Slab8_inner_ep0: refuted at midpoint"]

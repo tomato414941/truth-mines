@@ -180,7 +180,7 @@ struct Interval128 {
         return Interval128(v, v);
     }
 
-    static Interval128 from_dec_str_div_1e35(const std::string& digits) {
+    static Interval128 from_dec_str_div_1e30(const std::string& digits) {
         __float128 num_lo = 0, num_hi = 0;
         for (char c : digits) {
             if (!std::isdigit(static_cast<unsigned char>(c))) fail("non-digit in decimal constant");
@@ -189,7 +189,7 @@ struct Interval128 {
             num_hi = up_add128(up_mul128(num_hi, 10), d);
         }
         __float128 p10 = 1;
-        for (int k = 0; k < 30; ++k) p10 *= static_cast<__float128>(10);  // 10^35 < 2^117; 5^35 < 2^82 is exact in 113 bits!
+        for (int k = 0; k < 30; ++k) p10 *= static_cast<__float128>(10);  // 10^30 = 2^30 * 5^30; 5^30 < 2^70 is exact in 113-bit binary128!
         return Interval128(down_div128(num_lo, p10), up_div128(num_hi, p10));
     }
 
@@ -433,10 +433,195 @@ Jet2 poly_eval_jet_t(const Poly& cs, const Poly& d1cs, const Poly& d2cs, const I
     return Jet2(vv, d1v, Interval(0.0), d2v, Interval(0.0), Interval(0.0));
 }
 
+inline __float128 mag_hi128(const Interval128& c) noexcept {
+    return (-c.lo > c.hi) ? -c.lo : c.hi;
+}
+
+__float128 up_pow128(int R, int exp) {
+    if (R < 1 || exp < 0) fail("invalid up_pow128 arguments");
+    __float128 acc = 1, base = static_cast<__float128>(R);
+    for (int k = 0; k < exp; ++k) acc = up_mul128(acc, base);
+    return acc;
+}
+
+__float128 down_pow128(int R, int exp) {
+    if (R < 1 || exp < 0) fail("invalid down_pow128 arguments");
+    __float128 acc = 1, base = static_cast<__float128>(R);
+    for (int k = 0; k < exp; ++k) acc = down_mul128(acc, base);
+    return acc;
+}
+
+struct EvalSeries64 {
+    std::vector<Poly> deriv_polys;
+    std::vector<Interval> deriv_rems;
+
+    Interval eval_deriv(size_t m, const Interval& t) const {
+        if (m >= deriv_polys.size()) fail("EvalSeries64 derivative order out of range");
+        if (t.lo < 0.0 || t.hi > 1.0) fail("EvalSeries64 domain t out of [0, 1]");
+        return poly_eval_1d(deriv_polys[m], t) + deriv_rems[m];
+    }
+
+    Dual2 eval_mid_dual_t(size_t m, const Interval& tm) const {
+        return Dual2(eval_deriv(m, tm), eval_deriv(m + 1, tm), Interval(0.0));
+    }
+
+    Jet2 eval_jet_t(size_t m, const Interval& t_iv) const {
+        Interval tm = Interval::point(t_iv.mid());
+        Interval dt = t_iv - tm;
+        Interval d2v = eval_deriv(m + 2, t_iv);
+        Interval d1v = eval_deriv(m + 1, tm) + d2v * dt;
+        Interval vv  = eval_deriv(m, tm) + d1v * dt;
+        return Jet2(vv, d1v, Interval(0.0), d2v, Interval(0.0), Interval(0.0));
+    }
+};
+
+/*
+ * Weighted-l1 Banach-algebra enclosure of an entire power series:
+ *   f(t) = sum_{k=0}^{N-1} p_k t^k + sum_{k=N}^inf e_k t^k
+ * with p_k in coeffs[k] (0 <= k < N) and sum_{k=N}^inf |e_k| R^k <= tau (R >= 2).
+ */
+struct TruncSeries128 {
+    Poly128 coeffs;
+    __float128 tau = 0;
+    int R = 2;
+
+    TruncSeries128() = default;
+    TruncSeries128(Poly128 cs, __float128 t_hi, int rad) : coeffs(std::move(cs)), tau(t_hi), R(rad) {
+        if (coeffs.empty() || R < 2 || !(tau >= 0)) fail("invalid TruncSeries128 invariant");
+    }
+
+    int N() const noexcept { return static_cast<int>(coeffs.size()); }
+
+    static TruncSeries128 exact_poly(const Poly128& p, int N_len, int rad) {
+        if (static_cast<int>(p.size()) > N_len || N_len < 1 || rad < 2) {
+            fail("exact_poly degree exceeds target TruncSeries128 length");
+        }
+        Poly128 out(static_cast<size_t>(N_len), Interval128(0));
+        for (size_t k = 0; k < p.size(); ++k) out[k] = p[k];
+        return TruncSeries128(std::move(out), 0, rad);
+    }
+
+    __float128 poly_l1_norm() const {
+        __float128 acc = 0, rp = 1, base = static_cast<__float128>(R);
+        for (const auto& c : coeffs) {
+            acc = up_add128(acc, up_mul128(mag_hi128(c), rp));
+            rp = up_mul128(rp, base);
+        }
+        return acc;
+    }
+
+    TruncSeries128 reduce_to(int N_new, int R_new) const {
+        const int n_cur = N();
+        if (R_new < 2 || R_new > R || N_new < 1 || N_new > n_cur) fail("invalid TruncSeries128::reduce_to");
+        Poly128 out(coeffs.begin(), coeffs.begin() + N_new);
+        __float128 spilled = 0;
+        for (int k = N_new; k < n_cur; ++k) {
+            spilled = up_add128(spilled, up_mul128(mag_hi128(coeffs[static_cast<size_t>(k)]), up_pow128(R_new, k)));
+        }
+        __float128 ratio_num = up_pow128(R_new, n_cur);
+        __float128 ratio_den = down_pow128(R, n_cur);
+        __float128 scaled_tau = up_div128(up_mul128(ratio_num, tau), ratio_den);
+        return TruncSeries128(std::move(out), up_add128(spilled, scaled_tau), R_new);
+    }
+
+    TruncSeries128 scale(const Interval128& s) const {
+        return TruncSeries128(poly128_scale(coeffs, s), up_mul128(mag_hi128(s), tau), R);
+    }
+
+    TruncSeries128 add(const TruncSeries128& o, const Interval128& sb = Interval128(1)) const {
+        if (N() != o.N() || R != o.R) fail("TruncSeries128::add dimension/radius mismatch");
+        return TruncSeries128(
+            poly128_add(coeffs, o.coeffs, sb),
+            up_add128(tau, up_mul128(mag_hi128(sb), o.tau)),
+            R
+        );
+    }
+
+    TruncSeries128 mul(const TruncSeries128& o) const {
+        if (N() != o.N() || R != o.R) fail("TruncSeries128::mul dimension/radius mismatch");
+        const int n_cur = N();
+        Poly128 full = poly128_mul(coeffs, o.coeffs);
+        __float128 spilled = 0;
+        for (int k = n_cur; k < static_cast<int>(full.size()); ++k) {
+            spilled = up_add128(spilled, up_mul128(mag_hi128(full[static_cast<size_t>(k)]), up_pow128(R, k)));
+        }
+        __float128 l1_a = poly_l1_norm();
+        __float128 l1_b = o.poly_l1_norm();
+        __float128 cross = up_add128(
+            up_add128(up_mul128(l1_a, o.tau), up_mul128(tau, l1_b)),
+            up_mul128(tau, o.tau)
+        );
+        Poly128 kept(full.begin(), full.begin() + n_cur);
+        return TruncSeries128(std::move(kept), up_add128(spilled, cross), R);
+    }
+
+    TruncSeries128 div_one_minus_t() const {
+        const int n_cur = N();
+        __float128 pad_rad = up_div128(tau, down_pow128(R, n_cur));
+        Interval128 pad(-pad_rad, pad_rad);
+        Interval128 val_at_1 = pad;
+        for (const auto& c : coeffs) val_at_1 += c;
+        if (!val_at_1.contains_zero()) {
+            fail("TruncSeries128::div_one_minus_t: enclosure at t = 1 does not contain 0");
+        }
+        Poly128 out(static_cast<size_t>(n_cur));
+        for (int j = 0; j < n_cur; ++j) {
+            Interval128 s(0);
+            for (int k = j + 1; k < n_cur; ++k) s -= coeffs[static_cast<size_t>(k)];
+            out[static_cast<size_t>(j)] = s + pad;
+        }
+        // Tonelli bound: sum_{j>=N} R^j sum_{k>=j+1} |e_k| = sum_{k>=N+1} |e_k| (R^k - R^N)/(R - 1) <= tau / (R - 1).
+        __float128 new_tau = up_div128(tau, static_cast<__float128>(R - 1));
+        return TruncSeries128(std::move(out), new_tau, R);
+    }
+
+    TruncSeries128 deriv_step_R(int R_new) const {
+        const int n_cur = N();
+        if (!(2 <= R_new && R_new < R && n_cur >= 2)) fail("invalid TruncSeries128::deriv_step_R");
+        // Verify k * R_new^{k-1} / R^k is non-increasing for all k >= N:
+        if (!(static_cast<int64_t>(n_cur) * static_cast<int64_t>(R - R_new) >= static_cast<int64_t>(R_new))) {
+            fail("TruncSeries128::deriv_step_R monotonicity condition N*(R - R_new) >= R_new failed");
+        }
+        Poly128 out = poly128_deriv(coeffs);
+        __float128 num_f = up_mul128(static_cast<__float128>(n_cur), up_pow128(R_new, n_cur - 1));
+        __float128 factor = up_div128(num_f, down_pow128(R, n_cur));
+        return TruncSeries128(std::move(out), up_mul128(factor, tau), R_new);
+    }
+
+    EvalSeries64 to_eval_series(int max_order) const {
+        const int n_cur = N();
+        if (max_order < 0 || max_order >= n_cur) fail("invalid max_order in to_eval_series");
+        EvalSeries64 ev;
+        Poly128 cur_p = coeffs;
+        __float128 r_pow_lo = down_pow128(R, n_cur);
+        for (int m = 0; m <= max_order; ++m) {
+            // Verify (k! / (k - m)!) * R^{-k} is non-increasing for all k >= N on |t| <= 1:
+            if (!(static_cast<int64_t>(R - 1) * static_cast<int64_t>(n_cur + 1) >= static_cast<int64_t>(R) * static_cast<int64_t>(m))) {
+                fail("to_eval_series derivative remainder monotonicity condition failed");
+            }
+            __float128 fall = 1;
+            for (int j = 0; j < m; ++j) {
+                fall = up_mul128(fall, static_cast<__float128>(n_cur - j));
+            }
+            __float128 rem_rad128 = up_div128(up_mul128(fall, tau), r_pow_lo);
+            Interval rem64 = Interval128(-rem_rad128, rem_rad128).to_iv64();
+            if (!(rem64.lo <= 0.0 && rem64.hi >= 0.0 && rem64.hi < 1e-25)) {
+                fail("derived uniform derivative remainder bound failed sanity check");
+            }
+            ev.deriv_polys.push_back(to_poly64(cur_p));
+            ev.deriv_rems.push_back(rem64);
+            if (m < max_order) cur_p = poly128_deriv(cur_p);
+        }
+        return ev;
+    }
+};
+
 Interval128 bessel_j0_128(const Interval128& x) {
     if (x.lo < 0 || x.hi > 5) fail("bessel_j0_128 domain out of [0, 5]");
     constexpr int K = 30;
     Interval128 u = (Interval128(0.5) * x).sqr();
+    // Leibniz alternating remainder check: for u in [0, 25/4], u <= (K + 1)^2 ensures decreasing terms for k >= K.
+    if (!(u.hi <= static_cast<__float128>((K + 1) * (K + 1)))) fail("bessel_j0_128 Leibniz monotonicity failed");
     Interval128 sum(0), term(1);
     for (int k = 0; k < K; ++k) {
         if (k % 2 == 0) sum += term;
@@ -444,7 +629,7 @@ Interval128 bessel_j0_128(const Interval128& x) {
         Interval128 den = Interval128::from_i64(static_cast<int64_t>(k + 1) * static_cast<int64_t>(k + 1));
         term = (term * u) / den;
     }
-    __float128 r = (-term.lo > term.hi) ? -term.lo : term.hi;
+    __float128 r = mag_hi128(term);
     return sum + Interval128(-r, r);
 }
 
@@ -453,6 +638,7 @@ Interval128 bessel_j1_128(const Interval128& x) {
     constexpr int K = 30;
     Interval128 hx = Interval128(0.5) * x;
     Interval128 u = hx.sqr();
+    if (!(u.hi <= static_cast<__float128>((K + 1) * (K + 2)))) fail("bessel_j1_128 Leibniz monotonicity failed");
     Interval128 sum(0), term = hx;
     for (int k = 0; k < K; ++k) {
         if (k % 2 == 0) sum += term;
@@ -460,33 +646,31 @@ Interval128 bessel_j1_128(const Interval128& x) {
         Interval128 den = Interval128::from_i64(static_cast<int64_t>(k + 1) * static_cast<int64_t>(k + 2));
         term = (term * u) / den;
     }
-    __float128 r = (-term.lo > term.hi) ? -term.lo : term.hi;
+    __float128 r = mag_hi128(term);
     return sum + Interval128(-r, r);
 }
 
 struct RigorousBesselQuotients {
+    static constexpr int N_INIT = 44;
+    static constexpr int R_INIT = 8;
+
     Interval128 j01_128, j11_128, gamma_128, delta_128;
     Interval j01, j11, gamma, delta;
     bool has_delta_shift = false;
-    Poly128 q_den_128, q_den_d1_128, q_den_d2_128;
-    Poly128 q_num_128, q_num_d1_128, q_num_d2_128;
-    Poly128 r_w_128;
-    Poly q_den, q_den_d1, q_den_d2, q_den_d3, q_den_d4, q_den_d5;
-    Poly q_num, q_num_d1, q_num_d2, q_num_d3, q_num_d4, q_num_d5;
-    Poly r_w, r_w_d1, r_w_d2, r_w_d3, r_w_d4;
-    Interval tail_rem;
+    TruncSeries128 q_den_ser, q_num_ser, r_w_ser;
+    EvalSeries64 q_den, q_num, r_w;
 
     explicit RigorousBesselQuotients(const Rat& delta_shift_q) {
-        Interval128 j01_lo = Interval128::from_dec_str_div_1e35("2404825557695772768621631879326");
-        Interval128 j01_hi = Interval128::from_dec_str_div_1e35("2404825557695772768621631879327");
-        Interval128 j11_lo = Interval128::from_dec_str_div_1e35("3831705970207512315614435886308");
-        Interval128 j11_hi = Interval128::from_dec_str_div_1e35("3831705970207512315614435886309");
+        Interval128 j01_lo = Interval128::from_dec_str_div_1e30("2404825557695772768621631879326");
+        Interval128 j01_hi = Interval128::from_dec_str_div_1e30("2404825557695772768621631879327");
+        Interval128 j11_lo = Interval128::from_dec_str_div_1e30("3831705970207512315614435886308");
+        Interval128 j11_hi = Interval128::from_dec_str_div_1e30("3831705970207512315614435886309");
 
         if (!(bessel_j0_128(j01_lo).gt_zero() && bessel_j0_128(j01_hi).lt_zero())) {
-            fail("failed to bracket j_{0,1} at 10^{-35} precision");
+            fail("failed to bracket j_{0,1} at 10^{-30} precision");
         }
         if (!(bessel_j1_128(j11_lo).gt_zero() && bessel_j1_128(j11_hi).lt_zero())) {
-            fail("failed to bracket j_{1,1} at 10^{-35} precision");
+            fail("failed to bracket j_{1,1} at 10^{-30} precision");
         }
 
         // First-zero uniqueness on (0, j_{0,1}] and (0, j_{1,1}]:
@@ -524,108 +708,52 @@ struct RigorousBesselQuotients {
             fail("invalid gamma or delta constants");
         }
 
-        constexpr int N = 26;
         Interval128 a0 = (Interval128(0.5) * j01_128).sqr();
         Interval128 a1 = (Interval128(0.5) * j11_128).sqr();
         Interval128 hj11 = Interval128(0.5) * j11_128;
 
-        std::vector<Interval128> fac(N + 3, Interval128(1));
-        for (int k = 1; k <= N + 2; ++k) fac[k] = fac[k - 1] * Interval128::from_i64(k);
+        // Verify geometric ratio <= 1/2 for k >= N_INIT at radius R_INIT:
+        __float128 rat0 = up_div128(up_mul128(a0.hi, static_cast<__float128>(R_INIT)),
+                                    static_cast<__float128>((N_INIT + 1) * (N_INIT + 1)));
+        __float128 rat1 = up_div128(up_mul128(a1.hi, static_cast<__float128>(R_INIT)),
+                                    static_cast<__float128>((N_INIT + 1) * (N_INIT + 2)));
+        if (!(rat0 <= static_cast<__float128>(0.5) && rat1 <= static_cast<__float128>(0.5))) {
+            fail("Bessel base series geometric tail ratio check failed");
+        }
 
-        std::vector<Interval128> c_den(N + 1), c_num(N + 1);
+        std::vector<Interval128> fac(N_INIT + 2, Interval128(1));
+        for (int k = 1; k <= N_INIT + 1; ++k) fac[static_cast<size_t>(k)] = fac[static_cast<size_t>(k - 1)] * Interval128::from_i64(k);
+
+        Poly128 c_den(static_cast<size_t>(N_INIT)), c_num(static_cast<size_t>(N_INIT));
         Interval128 a0p(1), a1p(1);
-        for (int k = 0; k <= N; ++k) {
+        for (int k = 0; k < N_INIT; ++k) {
             Interval128 sgn((k & 1) ? -1 : 1);
-            c_den[k] = (sgn * a0p) / (fac[k] * fac[k]);
-            c_num[k] = (hj11 * sgn * a1p) / (fac[k] * fac[k + 1]);
+            c_den[static_cast<size_t>(k)] = (sgn * a0p) / (fac[static_cast<size_t>(k)] * fac[static_cast<size_t>(k)]);
+            c_num[static_cast<size_t>(k)] = (hj11 * sgn * a1p) / (fac[static_cast<size_t>(k)] * fac[static_cast<size_t>(k + 1)]);
             a0p = a0p * a0;
             a1p = a1p * a1;
         }
+        Interval128 term_den_N = a0p / (fac[static_cast<size_t>(N_INIT)] * fac[static_cast<size_t>(N_INIT)]);
+        Interval128 term_num_N = (hj11 * a1p) / (fac[static_cast<size_t>(N_INIT)] * fac[static_cast<size_t>(N_INIT + 1)]);
+        __float128 r_init_N = up_pow128(R_INIT, N_INIT);
+        __float128 tau_den = up_mul128(static_cast<__float128>(2), up_mul128(mag_hi128(term_den_N), r_init_N));
+        __float128 tau_num = up_mul128(static_cast<__float128>(2), up_mul128(mag_hi128(term_num_N), r_init_N));
 
-        __float128 te = static_cast<__float128>(1e-28);
-        Interval128 tail_err(-te, te);
-        q_den_128.resize(N);
-        q_num_128.resize(N);
-        for (int j = 0; j < N; ++j) {
-            Interval128 sd(0), sn(0);
-            for (int k = j + 1; k <= N; ++k) {
-                sd -= c_den[k];
-                sn -= c_num[k];
-            }
-            q_den_128[j] = sd + tail_err;
-            q_num_128[j] = sn + tail_err;
-        }
-        q_den_d1_128 = poly128_deriv(q_den_128);
-        q_den_d2_128 = poly128_deriv(q_den_d1_128);
-        q_num_d1_128 = poly128_deriv(q_num_128);
-        q_num_d2_128 = poly128_deriv(q_num_d1_128);
+        TruncSeries128 s_den(std::move(c_den), tau_den, R_INIT);
+        TruncSeries128 s_num(std::move(c_num), tau_num, R_INIT);
+        q_den_ser = s_den.div_one_minus_t();
+        q_num_ser = s_num.div_one_minus_t();
 
-        const int M_nw = 2 * N - 1;
-        Poly128 d_nw(M_nw + 1, Interval128(0));
-        Interval128 g2 = gamma_128.sqr();
-        for (int i = 0; i < N; ++i) {
-            for (int j = 0; j < N; ++j) {
-                d_nw[i + j] += g2 * q_den_128[i] * q_den_128[j];
-                d_nw[i + j + 1] -= q_num_128[i] * q_num_128[j];
-            }
-        }
-        Interval128 sum0(0), sum1(0);
-        for (int k = 0; k <= M_nw; ++k) {
-            sum0 += d_nw[k];
-            if (k >= 1) sum1 += Interval128::from_i64(k) * d_nw[k];
-        }
-        if (!(sum0.contains_zero() && sum1.contains_zero())) {
-            fail("double-zero enclosure check failed for N_w(t) at t = 1");
-        }
+        TruncSeries128 t_ser = TruncSeries128::exact_poly({Interval128(0), Interval128(1)}, N_INIT, R_INIT);
+        TruncSeries128 d_nw = q_den_ser.mul(q_den_ser).scale(gamma_128.sqr()).add(
+            t_ser.mul(q_num_ser.mul(q_num_ser)), Interval128(-1)
+        );
+        // Sequential double division by (1 - t) checks both N_w(1) = 0 and (N_w/(1-t))(1) = -N_w'(1) = 0:
+        r_w_ser = d_nw.div_one_minus_t().div_one_minus_t();
 
-        __float128 trw = static_cast<__float128>(1e-25);
-        Interval128 tail_rw(-trw, trw);
-        r_w_128.resize(M_nw - 1);
-        for (int j = 0; j < M_nw - 1; ++j) {
-            Interval128 sr(0);
-            for (int k = j + 2; k <= M_nw; ++k) {
-                sr += Interval128::from_i64(k - j - 1) * d_nw[k];
-            }
-            r_w_128[j] = sr + tail_rw;
-        }
-
-        q_den = to_poly64(q_den_128);
-        q_den_d1 = poly_deriv(q_den);
-        q_den_d2 = poly_deriv(q_den_d1);
-        q_den_d3 = poly_deriv(q_den_d2);
-        q_den_d4 = poly_deriv(q_den_d3);
-        q_den_d5 = poly_deriv(q_den_d4);
-
-        q_num = to_poly64(q_num_128);
-        q_num_d1 = poly_deriv(q_num);
-        q_num_d2 = poly_deriv(q_num_d1);
-        q_num_d3 = poly_deriv(q_num_d2);
-        q_num_d4 = poly_deriv(q_num_d3);
-        q_num_d5 = poly_deriv(q_num_d4);
-
-        r_w = to_poly64(r_w_128);
-        r_w_d1 = poly_deriv(r_w);
-        r_w_d2 = poly_deriv(r_w_d1);
-        r_w_d3 = poly_deriv(r_w_d2);
-        r_w_d4 = poly_deriv(r_w_d3);
-        tail_rem = Interval(-1e-24, 1e-24);
-    }
-
-    Interval horner_1d(const Poly& cs, const Interval& t) const {
-        return poly_eval_1d(cs, t) + tail_rem;
-    }
-
-    Dual2 horner_mid_dual_t(const Poly& cs, const Poly& d1cs, const Interval& tm) const {
-        return Dual2(horner_1d(cs, tm), horner_1d(d1cs, tm), Interval(0.0));
-    }
-
-    Jet2 horner_jet_t(const Poly& cs, const Poly& d1cs, const Poly& d2cs, const Interval& t_iv) const {
-        Interval tm = Interval::point(t_iv.mid());
-        Interval dt = t_iv - tm;
-        Interval d2v = horner_1d(d2cs, t_iv);
-        Interval d1v = horner_1d(d1cs, tm) + d2v * dt;
-        Interval vv = horner_1d(cs, tm) + d1v * dt;
-        return Jet2(vv, d1v, Interval(0.0), d2v, Interval(0.0), Interval(0.0));
+        q_den = q_den_ser.to_eval_series(5);
+        q_num = q_num_ser.to_eval_series(5);
+        r_w   = r_w_ser.to_eval_series(4);
     }
 };
 
@@ -919,7 +1047,7 @@ std::pair<int64_t, double> adaptive_verify_2d_jet2(
     return {leaves, min_lower};
 }
 
-Poly build_kb_numerator_quotient(
+EvalSeries64 build_kb_numerator_quotient(
     const RigorousBesselQuotients& bq,
     const Poly128& c_p1,
     const Interval128& pa_const,
@@ -928,42 +1056,58 @@ Poly build_kb_numerator_quotient(
     if (bq.has_delta_shift) {
         fail("tampered delta_shift violates exact O(h^1) boundary identity B(1) = 0 in Regime I");
     }
-    const Poly128& qd = bq.q_den_128;
-    const Poly128& qdd = bq.q_den_d1_128;
-    const Poly128& qn = bq.q_num_128;
-    const Poly128& qnd = bq.q_num_d1_128;
-    const Poly128& qn2 = bq.q_num_d2_128;
-    const Poly128& qd2 = bq.q_den_d2_128;
-    const Poly128& rw = bq.r_w_128;
-    Interval128 g2 = bq.gamma_128.sqr();
+    constexpr int N4 = RigorousBesselQuotients::N_INIT - 2;
+    constexpr int N_NB = RigorousBesselQuotients::N_INIT - 3;
+    constexpr int R_NB = 2;
 
-    Poly128 qd_sq = poly128_mul(qd, qd);
-    Poly128 qd_3 = poly128_mul(qd_sq, qd);
+    // Step radii 8 -> 6 -> 4 for 2nd derivatives q_den'', q_num'', and 4 -> 2 for M_K0':
+    TruncSeries128 qdd_6 = bq.q_den_ser.deriv_step_R(6);
+    TruncSeries128 qd2_4 = qdd_6.deriv_step_R(4);
+    TruncSeries128 qnd_6 = bq.q_num_ser.deriv_step_R(6);
+    TruncSeries128 qn2_4 = qnd_6.deriv_step_R(4);
+
+    TruncSeries128 qd_4  = bq.q_den_ser.reduce_to(N4, 4);
+    TruncSeries128 qdd_4 = qdd_6.reduce_to(N4, 4);
+    TruncSeries128 rw_4  = bq.r_w_ser.reduce_to(N4, 4);
+    TruncSeries128 u_4   = TruncSeries128::exact_poly({Interval128(1), Interval128(-1)}, N4, 4);
+    TruncSeries128 F_num_4 = qd_4.scale(Interval128(-1)).add(u_4.mul(qdd_4));
+    TruncSeries128 M_K0_4  = rw_4.mul(F_num_4);
+    TruncSeries128 M_K0_d  = M_K0_4.deriv_step_R(R_NB);
+
+    TruncSeries128 qd    = bq.q_den_ser.reduce_to(N_NB, R_NB);
+    TruncSeries128 qdd   = qdd_6.reduce_to(N_NB, R_NB);
+    TruncSeries128 qd2   = qd2_4.reduce_to(N_NB, R_NB);
+    TruncSeries128 qn    = bq.q_num_ser.reduce_to(N_NB, R_NB);
+    TruncSeries128 qnd   = qnd_6.reduce_to(N_NB, R_NB);
+    TruncSeries128 qn2   = qn2_4.reduce_to(N_NB, R_NB);
+    TruncSeries128 rw    = bq.r_w_ser.reduce_to(N_NB, R_NB);
+    TruncSeries128 F_num = F_num_4.reduce_to(N_NB, R_NB);
+    TruncSeries128 M_K0  = M_K0_4.reduce_to(N_NB, R_NB);
+
     Poly128 u_poly = {Interval128(1), Interval128(-1)};
     Poly128 t_poly = {Interval128(0), Interval128(1)};
+    TruncSeries128 u_s = TruncSeries128::exact_poly(u_poly, N_NB, R_NB);
+    TruncSeries128 t_s = TruncSeries128::exact_poly(t_poly, N_NB, R_NB);
+    Interval128 g2 = bq.gamma_128.sqr();
 
-    Poly128 n1 = poly128_add(poly128_mul(qnd, qd), poly128_mul(qn, qdd), Interval128(-1));
-    Poly128 p_plus_tpd_num = poly128_add(poly128_mul(qn, qd), poly128_mul(t_poly, n1));
-    Poly128 term_W1 = poly128_scale(poly128_mul(n1, p_plus_tpd_num), Interval128(4));
-    Poly128 term_Fd = poly128_scale(poly128_mul(poly128_mul(qn, qn), qd_sq), -bq.delta_128);
+    TruncSeries128 qd_sq = qd.mul(qd);
+    TruncSeries128 qd_3  = qd_sq.mul(qd);
 
-    Poly128 n1d = poly128_add(poly128_mul(qn2, qd), poly128_mul(qn, qd2), Interval128(-1));
-    Poly128 n2 = poly128_add(poly128_mul(n1d, qd), poly128_mul(n1, qdd), Interval128(-2));
-    Poly128 pd2_plus_ppdd = poly128_add(poly128_mul(n1, n1), poly128_mul(qn, n2));
-    Poly128 term_2gpp = poly128_add(
-        poly128_scale(poly128_mul(poly128_mul(qn, n1), qd), Interval128(-8)),
-        poly128_scale(poly128_mul(t_poly, pd2_plus_ppdd), Interval128(-4))
+    TruncSeries128 n1 = qnd.mul(qd).add(qn.mul(qdd), Interval128(-1));
+    TruncSeries128 p_plus_tpd_num = qn.mul(qd).add(t_s.mul(n1));
+    TruncSeries128 term_W1 = n1.mul(p_plus_tpd_num).scale(Interval128(4));
+    TruncSeries128 term_Fd = qn.mul(qn).mul(qd_sq).scale(-bq.delta_128);
+
+    TruncSeries128 n1d = qn2.mul(qd).add(qn.mul(qd2), Interval128(-1));
+    TruncSeries128 n2  = n1d.mul(qd).add(n1.mul(qdd), Interval128(-2));
+    TruncSeries128 pd2_plus_ppdd = n1.mul(n1).add(qn.mul(n2));
+    TruncSeries128 term_2gpp = qn.mul(n1).mul(qd).scale(Interval128(-8)).add(
+        t_s.mul(pd2_plus_ppdd).scale(Interval128(-4))
     );
 
-    Poly128 F_num = poly128_add(poly128_scale(qd, Interval128(-1)), poly128_mul(u_poly, qdd));
-    Poly128 M_K0 = poly128_mul(rw, F_num);
-    Poly128 M_K0_d = poly128_deriv(M_K0);
-    Poly128 K0d_num = poly128_add(poly128_mul(M_K0_d, qd), poly128_mul(M_K0, qdd), Interval128(-3));
-    Poly128 u0_td_D = poly128_add(poly128_scale(poly128_mul(M_K0, qd), Interval128(-1)), poly128_mul(u_poly, K0d_num));
-    Poly128 term_u0 = poly128_add(
-        poly128_scale(u0_td_D, Interval128(4)),
-        poly128_scale(poly128_mul(rw, poly128_mul(F_num, F_num)), Interval128(4))
-    );
+    TruncSeries128 K0d_num = M_K0_d.mul(qd).add(M_K0.mul(qdd), Interval128(-3));
+    TruncSeries128 u0_td_D = M_K0.mul(qd).scale(Interval128(-1)).add(u_s.mul(K0d_num));
+    TruncSeries128 term_u0 = u0_td_D.scale(Interval128(4)).add(rw.mul(F_num.mul(F_num)).scale(Interval128(4)));
 
     Poly128 P1_d = poly128_deriv(c_p1);
     Poly128 u2_poly = poly128_mul(u_poly, u_poly);
@@ -974,39 +1118,25 @@ Poly build_kb_numerator_quotient(
         poly128_mul({Interval128(1), Interval128(-3)}, c_p1),
         poly128_mul({Interval128(0), Interval128(1), Interval128(-1)}, P1_d)
     );
-    Poly128 s1w1_qd = poly128_add(
-        poly128_mul(poly128_add(poly128_scale(g1d_p, Interval128(-6)), poly128_scale(poly128_mul(t_poly, g1dd_p), Interval128(-2))), qd),
-        poly128_scale(poly128_mul(F_num, J1_p), Interval128(-4))
+    Poly128 g1_comb = poly128_add(poly128_scale(g1d_p, Interval128(-6)),
+                                  poly128_scale(poly128_mul(t_poly, g1dd_p), Interval128(-2)));
+    TruncSeries128 s1w1_qd = TruncSeries128::exact_poly(g1_comb, N_NB, R_NB).mul(qd).add(
+        F_num.mul(TruncSeries128::exact_poly(J1_p, N_NB, R_NB)).scale(Interval128(-4))
     );
-    Poly128 term_w1 = poly128_scale(poly128_mul(s1w1_qd, qd_3), g2);
-    Poly128 S1_D = poly128_add(poly128_add(poly128_add(term_W1, term_Fd), poly128_add(term_2gpp, term_u0)), term_w1);
+    TruncSeries128 term_w1 = s1w1_qd.mul(qd_3).scale(g2);
+    TruncSeries128 S1_D = term_W1.add(term_Fd).add(term_2gpp).add(term_u0).add(term_w1);
 
     Poly128 PA_p = poly128_add({pa_const}, poly128_mul(u_poly, c_pa));
     Poly128 A_p = poly128_mul(u_poly, PA_p);
     Poly128 Ad_p = poly128_deriv(A_p);
-    Poly128 sub_qd = poly128_add(
-        poly128_mul(poly128_add(poly128_scale(A_p, Interval128(4)), poly128_scale(poly128_mul(t_poly, Ad_p), Interval128(2))), qd),
-        poly128_scale(poly128_mul(poly128_mul(t_poly, F_num), PA_p), Interval128(4))
+    Poly128 a_comb = poly128_add(poly128_scale(A_p, Interval128(4)),
+                                 poly128_scale(poly128_mul(t_poly, Ad_p), Interval128(2)));
+    TruncSeries128 sub_qd = TruncSeries128::exact_poly(a_comb, N_NB, R_NB).mul(qd).add(
+        t_s.mul(F_num).mul(TruncSeries128::exact_poly(PA_p, N_NB, R_NB)).scale(Interval128(4))
     );
-    Poly128 two_NB = poly128_add(S1_D, poly128_scale(poly128_mul(sub_qd, qd_3), -g2));
-    Poly128 NB = poly128_scale(two_NB, Interval128(0.5));
-
-    Interval128 nb_at_1(0);
-    for (const auto& c : NB) nb_at_1 += c;
-    if (!nb_at_1.contains_zero()) {
-        fail("exact boundary cancellation N_B(1) = 0 check failed in Regime I");
-    }
-
-    const size_t M_nb = NB.size() - 1;
-    __float128 tnb = static_cast<__float128>(1e-23);
-    Interval128 tail_nb(-tnb, tnb);
-    Poly128 q_nb_128(M_nb);
-    for (size_t j = 0; j < M_nb; ++j) {
-        Interval128 s(0);
-        for (size_t k = j + 1; k <= M_nb; ++k) s -= NB[k];
-        q_nb_128[j] = s + tail_nb;
-    }
-    return to_poly64(q_nb_128);
+    TruncSeries128 NB = S1_D.add(sub_qd.mul(qd_3).scale(-g2)).scale(Interval128(0.5));
+    // Checks N_B(1) = 0 enclosure and propagates exact (R = 2)-weighted l1 tail through (1 - t) division and d0..d2:
+    return NB.div_one_minus_t().to_eval_series(2);
 }
 
 struct JsonVal {
@@ -1232,9 +1362,7 @@ std::pair<int64_t, double> verify_regime1_slab(
     Interval asym_lo = bq.delta - h1 * bq.delta - h1.sqr() * alp2.abs_iv();
     if (!(ext_lo.gt_zero() && asym_lo.gt_zero())) fail("Regime I exterior analytical positivity check failed");
 
-    Poly q_nb = build_kb_numerator_quotient(bq, c_p1_128, pa_const_128, c_pa_128);
-    Poly q_nb_d1 = poly_deriv(q_nb);
-    Poly q_nb_d2 = poly_deriv(q_nb_d1);
+    EvalSeries64 q_nb = build_kb_numerator_quotient(bq, c_p1_128, pa_const_128, c_pa_128);
     Poly c_pa_d1 = poly_deriv(c_pa);
     Poly c_pa_d2 = poly_deriv(c_pa_d1);
     Poly c_pa_d3 = poly_deriv(c_pa_d2);
@@ -1254,15 +1382,15 @@ std::pair<int64_t, double> verify_regime1_slab(
         Dual2 td(t, Interval(1.0), Interval(0.0));
         auto val = build_regime1_rad<Dual2>(
             bq, pa_const, td,
-            bq.horner_mid_dual_t(bq.q_num, bq.q_num_d1, t), bq.horner_mid_dual_t(bq.q_den, bq.q_den_d1, t),
-            bq.horner_mid_dual_t(bq.q_num_d1, bq.q_num_d2, t), bq.horner_mid_dual_t(bq.q_den_d1, bq.q_den_d2, t),
-            bq.horner_mid_dual_t(bq.q_num_d2, bq.q_num_d3, t), bq.horner_mid_dual_t(bq.q_den_d2, bq.q_den_d3, t),
-            bq.horner_mid_dual_t(bq.q_num_d3, bq.q_num_d4, t), bq.horner_mid_dual_t(bq.q_den_d3, bq.q_den_d4, t),
-            bq.horner_mid_dual_t(bq.r_w, bq.r_w_d1, t), bq.horner_mid_dual_t(bq.r_w_d1, bq.r_w_d2, t), bq.horner_mid_dual_t(bq.r_w_d2, bq.r_w_d3, t),
+            bq.q_num.eval_mid_dual_t(0, t), bq.q_den.eval_mid_dual_t(0, t),
+            bq.q_num.eval_mid_dual_t(1, t), bq.q_den.eval_mid_dual_t(1, t),
+            bq.q_num.eval_mid_dual_t(2, t), bq.q_den.eval_mid_dual_t(2, t),
+            bq.q_num.eval_mid_dual_t(3, t), bq.q_den.eval_mid_dual_t(3, t),
+            bq.r_w.eval_mid_dual_t(0, t), bq.r_w.eval_mid_dual_t(1, t), bq.r_w.eval_mid_dual_t(2, t),
             poly_eval_mid_dual_t(c_p1, c_p1_d1, t), poly_eval_mid_dual_t(c_p1_d1, c_p1_d2, t),
             poly_eval_mid_dual_t(c_p1_d2, c_p1_d3, t), poly_eval_mid_dual_t(c_p1_d3, c_p1_d4, t),
             poly_eval_mid_dual_t(c_pa, c_pa_d1, t), poly_eval_mid_dual_t(c_pa_d1, c_pa_d2, t), poly_eval_mid_dual_t(c_pa_d2, c_pa_d3, t),
-            poly_eval_mid_dual_t(q_nb, q_nb_d1, t)
+            q_nb.eval_mid_dual_t(0, t)
         );
         return mid_cache.emplace(key, std::move(val)).first->second;
     };
@@ -1274,15 +1402,15 @@ std::pair<int64_t, double> verify_regime1_slab(
         Jet2 tj(t_iv, Interval(1.0), Interval(0.0));
         auto val = build_regime1_rad<Jet2>(
             bq, pa_const, tj,
-            bq.horner_jet_t(bq.q_num, bq.q_num_d1, bq.q_num_d2, t_iv), bq.horner_jet_t(bq.q_den, bq.q_den_d1, bq.q_den_d2, t_iv),
-            bq.horner_jet_t(bq.q_num_d1, bq.q_num_d2, bq.q_num_d3, t_iv), bq.horner_jet_t(bq.q_den_d1, bq.q_den_d2, bq.q_den_d3, t_iv),
-            bq.horner_jet_t(bq.q_num_d2, bq.q_num_d3, bq.q_num_d4, t_iv), bq.horner_jet_t(bq.q_den_d2, bq.q_den_d3, bq.q_den_d4, t_iv),
-            bq.horner_jet_t(bq.q_num_d3, bq.q_num_d4, bq.q_num_d5, t_iv), bq.horner_jet_t(bq.q_den_d3, bq.q_den_d4, bq.q_den_d5, t_iv),
-            bq.horner_jet_t(bq.r_w, bq.r_w_d1, bq.r_w_d2, t_iv), bq.horner_jet_t(bq.r_w_d1, bq.r_w_d2, bq.r_w_d3, t_iv), bq.horner_jet_t(bq.r_w_d2, bq.r_w_d3, bq.r_w_d4, t_iv),
+            bq.q_num.eval_jet_t(0, t_iv), bq.q_den.eval_jet_t(0, t_iv),
+            bq.q_num.eval_jet_t(1, t_iv), bq.q_den.eval_jet_t(1, t_iv),
+            bq.q_num.eval_jet_t(2, t_iv), bq.q_den.eval_jet_t(2, t_iv),
+            bq.q_num.eval_jet_t(3, t_iv), bq.q_den.eval_jet_t(3, t_iv),
+            bq.r_w.eval_jet_t(0, t_iv), bq.r_w.eval_jet_t(1, t_iv), bq.r_w.eval_jet_t(2, t_iv),
             poly_eval_jet_t(c_p1, c_p1_d1, c_p1_d2, t_iv), poly_eval_jet_t(c_p1_d1, c_p1_d2, c_p1_d3, t_iv),
             poly_eval_jet_t(c_p1_d2, c_p1_d3, c_p1_d4, t_iv), poly_eval_jet_t(c_p1_d3, c_p1_d4, c_p1_d5, t_iv),
             poly_eval_jet_t(c_pa, c_pa_d1, c_pa_d2, t_iv), poly_eval_jet_t(c_pa_d1, c_pa_d2, c_pa_d3, t_iv), poly_eval_jet_t(c_pa_d2, c_pa_d3, c_pa_d4, t_iv),
-            poly_eval_jet_t(q_nb, q_nb_d1, q_nb_d2, t_iv)
+            q_nb.eval_jet_t(0, t_iv)
         );
         return jet_cache.emplace(key, std::move(val)).first->second;
     };
@@ -1433,10 +1561,10 @@ std::pair<int64_t, double> verify_disk_slab(
         Dual2 td(t, Interval(1.0), Interval(0.0));
         auto val = build_disk_rad<Dual2>(
             bq, td,
-            bq.horner_mid_dual_t(bq.q_num, bq.q_num_d1, t), bq.horner_mid_dual_t(bq.q_den, bq.q_den_d1, t),
-            bq.horner_mid_dual_t(bq.q_num_d1, bq.q_num_d2, t), bq.horner_mid_dual_t(bq.q_den_d1, bq.q_den_d2, t),
-            bq.horner_mid_dual_t(bq.q_num_d2, bq.q_num_d3, t), bq.horner_mid_dual_t(bq.q_den_d2, bq.q_den_d3, t),
-            bq.horner_mid_dual_t(bq.r_w, bq.r_w_d1, t), bq.horner_mid_dual_t(bq.r_w_d1, bq.r_w_d2, t)
+            bq.q_num.eval_mid_dual_t(0, t), bq.q_den.eval_mid_dual_t(0, t),
+            bq.q_num.eval_mid_dual_t(1, t), bq.q_den.eval_mid_dual_t(1, t),
+            bq.q_num.eval_mid_dual_t(2, t), bq.q_den.eval_mid_dual_t(2, t),
+            bq.r_w.eval_mid_dual_t(0, t), bq.r_w.eval_mid_dual_t(1, t)
         );
         return mid_cache.emplace(key, std::move(val)).first->second;
     };
@@ -1448,10 +1576,10 @@ std::pair<int64_t, double> verify_disk_slab(
         Jet2 tj(t_iv, Interval(1.0), Interval(0.0));
         auto val = build_disk_rad<Jet2>(
             bq, tj,
-            bq.horner_jet_t(bq.q_num, bq.q_num_d1, bq.q_num_d2, t_iv), bq.horner_jet_t(bq.q_den, bq.q_den_d1, bq.q_den_d2, t_iv),
-            bq.horner_jet_t(bq.q_num_d1, bq.q_num_d2, bq.q_num_d3, t_iv), bq.horner_jet_t(bq.q_den_d1, bq.q_den_d2, bq.q_den_d3, t_iv),
-            bq.horner_jet_t(bq.q_num_d2, bq.q_num_d3, bq.q_num_d4, t_iv), bq.horner_jet_t(bq.q_den_d2, bq.q_den_d3, bq.q_den_d4, t_iv),
-            bq.horner_jet_t(bq.r_w, bq.r_w_d1, bq.r_w_d2, t_iv), bq.horner_jet_t(bq.r_w_d1, bq.r_w_d2, bq.r_w_d3, t_iv)
+            bq.q_num.eval_jet_t(0, t_iv), bq.q_den.eval_jet_t(0, t_iv),
+            bq.q_num.eval_jet_t(1, t_iv), bq.q_den.eval_jet_t(1, t_iv),
+            bq.q_num.eval_jet_t(2, t_iv), bq.q_den.eval_jet_t(2, t_iv),
+            bq.r_w.eval_jet_t(0, t_iv), bq.r_w.eval_jet_t(1, t_iv)
         );
         return jet_cache.emplace(key, std::move(val)).first->second;
     };
@@ -1582,10 +1710,10 @@ std::pair<int64_t, double> verify_ellipse_slab(
         Dual2 td(t, Interval(1.0), Interval(0.0));
         auto val = build_disk_rad<Dual2>(
             bq, td,
-            bq.horner_mid_dual_t(bq.q_num, bq.q_num_d1, t), bq.horner_mid_dual_t(bq.q_den, bq.q_den_d1, t),
-            bq.horner_mid_dual_t(bq.q_num_d1, bq.q_num_d2, t), bq.horner_mid_dual_t(bq.q_den_d1, bq.q_den_d2, t),
-            bq.horner_mid_dual_t(bq.q_num_d2, bq.q_num_d3, t), bq.horner_mid_dual_t(bq.q_den_d2, bq.q_den_d3, t),
-            bq.horner_mid_dual_t(bq.r_w, bq.r_w_d1, t), bq.horner_mid_dual_t(bq.r_w_d1, bq.r_w_d2, t)
+            bq.q_num.eval_mid_dual_t(0, t), bq.q_den.eval_mid_dual_t(0, t),
+            bq.q_num.eval_mid_dual_t(1, t), bq.q_den.eval_mid_dual_t(1, t),
+            bq.q_num.eval_mid_dual_t(2, t), bq.q_den.eval_mid_dual_t(2, t),
+            bq.r_w.eval_mid_dual_t(0, t), bq.r_w.eval_mid_dual_t(1, t)
         );
         return mid_cache.emplace(key, std::move(val)).first->second;
     };
@@ -1597,10 +1725,10 @@ std::pair<int64_t, double> verify_ellipse_slab(
         Jet2 tj(t_iv, Interval(1.0), Interval(0.0));
         auto val = build_disk_rad<Jet2>(
             bq, tj,
-            bq.horner_jet_t(bq.q_num, bq.q_num_d1, bq.q_num_d2, t_iv), bq.horner_jet_t(bq.q_den, bq.q_den_d1, bq.q_den_d2, t_iv),
-            bq.horner_jet_t(bq.q_num_d1, bq.q_num_d2, bq.q_num_d3, t_iv), bq.horner_jet_t(bq.q_den_d1, bq.q_den_d2, bq.q_den_d3, t_iv),
-            bq.horner_jet_t(bq.q_num_d2, bq.q_num_d3, bq.q_num_d4, t_iv), bq.horner_jet_t(bq.q_den_d2, bq.q_den_d3, bq.q_den_d4, t_iv),
-            bq.horner_jet_t(bq.r_w, bq.r_w_d1, bq.r_w_d2, t_iv), bq.horner_jet_t(bq.r_w_d1, bq.r_w_d2, bq.r_w_d3, t_iv)
+            bq.q_num.eval_jet_t(0, t_iv), bq.q_den.eval_jet_t(0, t_iv),
+            bq.q_num.eval_jet_t(1, t_iv), bq.q_den.eval_jet_t(1, t_iv),
+            bq.q_num.eval_jet_t(2, t_iv), bq.q_den.eval_jet_t(2, t_iv),
+            bq.r_w.eval_jet_t(0, t_iv), bq.r_w.eval_jet_t(1, t_iv)
         );
         return jet_cache.emplace(key, std::move(val)).first->second;
     };
