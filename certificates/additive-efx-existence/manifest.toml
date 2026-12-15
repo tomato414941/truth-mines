@@ -1,0 +1,48 @@
+schema_version = 1
+family = "additive-efx-existence"
+description = "Exact EFX0 branch-and-bound verifier, universal count-n sharpness check for sharpPosProfile(n, m), binary perturbation reflection, violation-certificate checker, and open-frontier additive EFX0 audits."
+
+[[claims]]
+id = "additive-efx0-sharpness-and-frontier-audit"
+summary = "Verifies exact count-n complete EFX0 multiplicity of sharpPosProfile(n, m) across 49 (n, m) pairs up to 7 x 14, binary perturbation 2^m subset-injectivity and EFX+ -> EFX0 lifting, violation-certificate verification, and open-frontier 4 x (10..12), 5 x (10..11), and 3-type 4 x (16..20) audits."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "5ff43a787e0af2e00706843c6901d8c17213a68d3b85cdbeef02b82bbaa83f22"
+
+[[claims.checks]]
+name = "verify-efx0-sharpness-and-open-frontier"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "Verified BnB vs brute-force EFX0 equivalence and zero-good EFX0/EFX+ separation.",
+  "Verified exact count-n sharpPosProfile(n, m) across 49 pairs (1 <= n <= 7, n+1 <= m <= n+7).",
+  "Verified binaryPerturbVal 2^m subset-injectivity and EFX+ -> EFX0 reflection.",
+  "Verified open-frontier EFX0 resolution:",
+]
+
+[[claims.checks]]
+name = "reject-ignored-zero-good-deletion"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-zero-good"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["zero-valued good deletion violated"]
+
+[[claims.checks]]
+name = "reject-non-cyclic-sharp-rank"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-sharp-rank"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["exact count-n sharpness failed"]
+
+[[claims.checks]]
+name = "reject-invalid-violation-certificate"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-violation-cert"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["violation certificate coverage"]
