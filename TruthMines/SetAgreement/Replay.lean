@@ -51,10 +51,11 @@ theorem Possible.mono (h : M.Possible x m J L) (hs : ∀ i s, R i s → L i s) :
     M.Possible x m J R :=
   fun f hf => h f (fun i => hs _ _ (hf i))
 
-/-- The state of one process may have advanced along a solo path through J. -/
+/-- One process may have advanced through any subset of the footprint.
+The subset can have been selected before all the writes were known. -/
 def advance (M : Protocol P A V S D) (m : A → V) (J : Finset A)
     (p : P) (L : Options P S) : Options P S :=
-  fun i t => L i t ∨ (i = p ∧ ∃ s q, L i s ∧ M.Through J m s t q)
+  fun i t => L i t ∨ (i = p ∧ ∃ s K q, L i s ∧ K ⊆ J ∧ M.Through K m s t q)
 
 theorem Possible.advance (h : M.Possible x m ∅ L) (J : Finset A) (p : P) :
     M.Possible x m J (M.advance m J p L) := by
@@ -65,7 +66,7 @@ theorem Possible.advance (h : M.Possible x m ∅ L) (J : Finset A) (p : P) :
       · exact e
       · exact hp
     exact ⟨w,m,hw,fun _ _ => rfl⟩
-  obtain ⟨_,s,q,hs,hq⟩ := (hf p).resolve_left hp
+  obtain ⟨_,s,K,q,hs,hK,hq⟩ := (hf p).resolve_left hp
   have hi : ∀ i, L i (update f p s i) := by
     intro i
     by_cases e : i = p
@@ -74,9 +75,10 @@ theorem Possible.advance (h : M.Possible x m ∅ L) (J : Finset A) (p : P) :
       exact (hf i).resolve_right (fun k => e k.1)
   obtain ⟨w,hw⟩ := h.exact_run hi
   let c : State P A V S := ⟨m, update f p s⟩
-  have ht : M.Through J c.mem (c.pc p) (f p) q := by simpa [c]
+  have ht : M.Through K c.mem (c.pc p) (f p) q := by simpa [c]
   obtain ⟨n,b,hb,he⟩ := ht.exec
-  exact ⟨w ++ List.replicate n p,b,by rw [run_append,hw,hb]; simp [c],he⟩
+  exact ⟨w ++ List.replicate n p,b,by rw [run_append,hw,hb]; simp [c],
+    fun a ha => he a (fun e => ha (hK e))⟩
 
 /-- All other processes may independently choose to execute a blind write
 inside the footprint. -/

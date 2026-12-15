@@ -152,7 +152,7 @@ theorem insert_decision [Fintype P] [Fintype A]
         h.possible.block h.block (fun j _ => h.selected j) p,?_,
         fun _ _ => rfl,?_,Subset.rfl,by omega,fun _ _ => rfl,fun _ _ => rfl⟩
       · simp only [R,after,ite_eq_right hwp]
-        exact .inl (.inr ⟨rfl,_,_,h.selected p,hq⟩)
+        exact .inl (.inr ⟨rfl,_,_,_,h.selected p,Subset.rfl,hq⟩)
       · intro j
         simp only [R,after]
         split
