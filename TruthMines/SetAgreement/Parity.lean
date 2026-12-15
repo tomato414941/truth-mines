@@ -25,7 +25,14 @@ namespace TruthMines.SetAgreement
 
 open Finset
 
-abbrev Counts (P : Type) := Finset P → Finset P → Finset P → ZMod 2
+abbrev Chain (Y : Type) := Finset Y → ZMod 2
+
+/-- Take the augmented boundary in the full simplex of possible outputs.
+Before validity has been used, even an output outside Q is possible. -/
+def boundary {Y : Type} [DecidableEq Y] [Fintype Y] (z : Chain Y) (R : Finset Y) :
+    ZMod 2 := ∑ i ∈ univ \ R, z (insert i R)
+
+abbrev Counts (P : Type) := Finset P → Finset P → Chain P
 
 variable {P : Type} [DecidableEq P]
 
@@ -33,11 +40,13 @@ variable {P : Type} [DecidableEq P]
 def diagonal (f : Counts P) (Q : Finset P) : ZMod 2 :=
   ∑ D ∈ Q.powerset, f Q D D
 
+variable [Fintype P]
+
 structure Compatible (s : ℕ) (f : Counts P) : Prop where
   degree : ∀ {Q D O}, D ⊆ Q → f Q D O ≠ 0 → D.card + s = Q.card ∧ O.card = D.card
   unit : ∀ Q : Finset P, Q.card = s → f Q ∅ ∅ = 1
-  boundary : ∀ Q D R : Finset P, s < Q.card → D ⊆ Q → R ⊆ Q →
-    (∑ i ∈ Q \ R, f Q D (insert i R)) = ∑ i ∈ D, f (Q.erase i) (D.erase i) R
+  boundary : ∀ Q D R : Finset P, s < Q.card → D ⊆ Q →
+    boundary (f Q D) R = ∑ i ∈ D, f (Q.erase i) (D.erase i) R
   exchange : ∀ Q E O : Finset P, s < Q.card → E ⊆ Q →
     (∑ i ∈ E, f Q (E.erase i) O) = 0
 
@@ -52,6 +61,7 @@ private theorem cancel (a b : ZMod 2) (h : a + b = 0) : a = b := by
   have e : ∀ c : ZMod 2, c + c = 0 := by decide
   exact add_right_cancel (h.trans (e b).symm)
 
+omit [Fintype P] in
 /-- Count incident pairs from either side of one layer of the subset lattice. -/
 theorem sum_incidence (U : Finset P) (g : Finset P → Finset P → ZMod 2) :
     (∑ D ∈ U.powerset, ∑ i ∈ D, g (D.erase i) D) =
@@ -97,9 +107,14 @@ theorem face (h : Coherent s f) {U : Finset P} {p : P} (hu : s ≤ U.card)
     f (insert p U) (insert p R) (insert p R) +
         (∑ i ∈ U \ R, f (insert p U) (insert p R) (insert i R)) = f U R R := by
   have hn := notMem_mono hr hp
-  have e := h.boundary (insert p U) (insert p R) R
-    (by rw [card_insert_of_notMem hp]; omega)
-    (insert_subset_insert p hr) (hr.trans (subset_insert _ _))
+  have hd := insert_subset_insert p hr
+  have e := (sum_subset (f := fun i => f (insert p U) (insert p R) (insert i R))
+    (sdiff_subset_sdiff_left R (subset_univ (insert p U)))
+    (fun i hi hn => by
+      by_contra hb
+      exact hn (mem_sdiff.mpr ⟨h.carried hd hb (mem_insert_self _ _),
+        (mem_sdiff.mp hi).2⟩))).trans
+      (h.boundary _ _ _ (by rw [card_insert_of_notMem hp]; omega) hd)
   have hs : insert p U \ R = insert p (U \ R) := by
     ext i
     by_cases hi : i = p

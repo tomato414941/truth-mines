@@ -25,7 +25,7 @@ variable (M : Protocol P A V S P)
 def Supported (f : Counts P) : Prop :=
   ∀ {Q D O}, D ⊆ Q → f Q D O ≠ 0 → M.Attains (M.init id) Q O
 
-variable {M} {k s : ℕ} {f : Counts P}
+variable [Fintype P] {M} {k s : ℕ} {f : Counts P}
 
 theorem Safe.coherent (hs : M.Safe k) (hc : Compatible s f) (hw : M.Supported f) :
     Coherent s f :=
