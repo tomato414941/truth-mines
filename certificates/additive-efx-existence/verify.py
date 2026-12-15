@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 """Deterministic verification suite for TruthMines.AdditiveEFX.
 
-Audits:
+Directly audits the Lean 4 formalization across `Basic.lean`,
+`MultiplicityProfile.lean`, and `MultiplicitySharpness.lean`:
+
 1. Exact equivalence between monotonicity-pruned branch-and-bound and exhaustive
-   n^m enumeration of complete strong EFX0 allocations, plus strict separation
-   between strong EFX0 (zero-valued goods removable) and positive-good EFX+.
-2. Exact count-n verification of the closed-form strictly positive integer
-   family `sharpPosProfile(n, m)` across all 1 <= n <= 7 and n + 1 <= m <= n + 7
-   (49 parameter pairs up to 7 x 14, closing Neoh-Teh's [n, n^2] gap at m = n + 2
-   and collapsing their n! upper bound to n).
-3. Subset-injectivity across all 2^m bundles and EFX+ -> EFX0 reflection for the
-   constructive binary-weighted perturbation `2^m * v_i(g) + 2^g`.
-4. Soundness and completeness of the per-assignment violation-certificate checker
-   mirroring `not_exists_complete_efx0_iff_exists_violation_cert`.
-5. Seeded open-frontier EFX0 audits on unsolved additive regimes beyond
-   arXiv:2608.08590 (4 x 9), excess-four (m = n + 4), and hexagon:2612.00537v1
-   (three good types at 4 x 15): 4 x 10..12 (including near-identical valuation
-   barriers where sorted single-order ECE fails), 5 x 10..11, and three-type
-   4 x 16..20 profiles.
+   n^m brute-force enumeration of complete strong EFX0 (`IsEFX0`) allocations on
+   nonnegative additive profiles (including zero-valued goods), plus explicit
+   separation between `IsEFX0` and Plaut-Roughgarden positive-good `IsEFXPos`.
+2. Exhaustive n^m brute-force (for all pairs with n^m <= 65,536, including 4^7,
+   4^8, and 5^6) and exact branch-and-bound verification of the closed-form
+   strictly positive integer family `sharpPosProfile(n, m)` across all 49
+   parameter pairs 1 <= n <= 7 and n + 1 <= m <= n + 7, confirming strict
+   positivity and exact set equality of both `IsEFX0` and `IsEFXPos` complete
+   allocations with the n canonical assignments `sharpAssign(n, m, t)`.
+3. Symbolic/algebraic margin verification of all scale and tournament-rank
+   inequalities underlying `MultiplicityProfile.lean` and
+   `MultiplicitySharpness.lean` across all 875 parameter pairs 1 <= n <= 25 and
+   n + 1 <= m <= n + 35.
 """
 
 from __future__ import annotations
@@ -43,8 +43,9 @@ def is_efx_assign(
     v: Sequence[Sequence[int]],
     assign: Sequence[int],
     *,
-    ignore_zero_goods: bool = False,
+    positive_goods_only: bool = False,
 ) -> bool:
+    """Check `IsEFX0` (default) or Plaut-Roughgarden `IsEFXPos` (`positive_goods_only=True`)."""
     n = len(v)
     m = len(v[0])
     bundles: list[list[int]] = [[] for _ in range(n)]
@@ -56,10 +57,10 @@ def is_efx_assign(
     for i in range(n):
         own = vals[i][i]
         for j in range(n):
-            if len(bundles[j]) == 0:
+            if not bundles[j]:
                 continue
             for g in bundles[j]:
-                if ignore_zero_goods and v[i][g] <= 0:
+                if positive_goods_only and v[i][g] <= 0:
                     continue
                 if vals[i][j] - v[i][g] > own:
                     return False
@@ -69,13 +70,13 @@ def is_efx_assign(
 def enumerate_efx_bruteforce(
     v: Sequence[Sequence[int]],
     *,
-    ignore_zero_goods: bool = False,
+    positive_goods_only: bool = False,
 ) -> list[tuple[int, ...]]:
     n = len(v)
     m = len(v[0])
     out: list[tuple[int, ...]] = []
     for assign in product(range(n), repeat=m):
-        if is_efx_assign(v, assign, ignore_zero_goods=ignore_zero_goods):
+        if is_efx_assign(v, assign, positive_goods_only=positive_goods_only):
             out.append(assign)
     return out
 
@@ -84,10 +85,9 @@ def enumerate_efx0_bnb(
     v: Sequence[Sequence[int]],
     *,
     cap: int | None = None,
-    ignore_zero_goods: bool = False,
-    symmetric_items: bool = False,
+    positive_goods_only: bool = False,
 ) -> list[tuple[int, ...]]:
-    """Exact monotonicity-pruned branch-and-bound enumeration of complete EFX0 assignments."""
+    """Exact monotonicity-pruned branch-and-bound enumeration of complete allocations."""
     n = len(v)
     m = len(v[0])
     for i in range(n):
@@ -102,11 +102,7 @@ def enumerate_efx0_bnb(
     for pos, g in enumerate(order):
         inv_order[g] = pos
     vo = [[v[i][g] for g in order] for i in range(n)]
-    same_as_prev = [
-        t > 0 and all(vo[i][t] == vo[i][t - 1] for i in range(n))
-        for t in range(m)
-    ]
-    rem = [[0] * (m + 1) for i in range(n)]
+    rem = [[0] * (m + 1) for _ in range(n)]
     for i in range(n):
         acc = 0
         for t in range(m - 1, -1, -1):
@@ -125,33 +121,19 @@ def enumerate_efx0_bnb(
             return
         if t == m:
             orig = tuple(assign_ord[inv_order[g]] for g in range(m))
-            if is_efx_assign(v, orig, ignore_zero_goods=ignore_zero_goods):
+            if is_efx_assign(v, orig, positive_goods_only=positive_goods_only):
                 sols.append(orig)
             return
 
         rn = t + 1
-        if symmetric_items and same_as_prev[t]:
-            candidates = list(range(assign_ord[t - 1], n))
-        elif cap == 1:
-            candidates = sorted(
-                range(n),
-                key=lambda j: (
-                    max(cur_val[i][j] - cur_val[i][i] for i in range(n)),
-                    cur_val[j][j],
-                    -vo[j][t],
-                    j,
-                ),
-            )
-        else:
-            candidates = list(range(n))
-        for j in candidates:
+        for j in range(n):
             old_cnt = cur_cnt[j]
             cur_cnt[j] = old_cnt + 1
             old_mins = [cur_min[i][j] for i in range(n)]
             for i in range(n):
                 val = vo[i][t]
                 cur_val[i][j] += val
-                if (not ignore_zero_goods or val > 0) and val < cur_min[i][j]:
+                if (not positive_goods_only or val > 0) and val < cur_min[i][j]:
                     cur_min[i][j] = val
 
             feasible = True
@@ -235,98 +217,22 @@ def sharp_assign(n: int, m: int, host: int) -> tuple[int, ...]:
     return tuple(out)
 
 
-def binary_perturb_profile(v: Sequence[Sequence[int]]) -> list[list[int]]:
-    """Exact Python mirror of `TruthMines.AdditiveEFX.binaryPerturbVal`."""
-    n = len(v)
-    m = len(v[0])
-    scale = 1 << m
-    return [[scale * v[i][g] + (1 << g) for g in range(m)] for i in range(n)]
-
-
-def verify_violation_certificate(
-    v: Sequence[Sequence[int]],
-    cert: dict[tuple[int, ...], tuple[int, int, int]],
-) -> None:
-    """Independent checker mirroring `not_exists_complete_efx0_iff_exists_violation_cert`."""
-    n = len(v)
-    m = len(v[0])
-    require(
-        len(cert) == n**m,
-        f"violation certificate coverage incomplete: got {len(cert)} != {n**m} assignments",
-    )
-    for assign in product(range(n), repeat=m):
-        require(assign in cert, f"violation certificate coverage missing assignment {assign}")
-        i, j, g = cert[assign]
-        require(0 <= i < n and 0 <= j < n and 0 <= g < m, "certificate witness index out of range")
-        require(
-            assign[g] == j,
-            f"violation certificate coverage invalid: good {g} not owned by agent {j}",
-        )
-        own_i = sum(v[i][x] for x in range(m) if assign[x] == i)
-        rem_j = sum(v[i][x] for x in range(m) if assign[x] == j and x != g)
-        require(
-            own_i < rem_j,
-            f"violation certificate coverage non-strict on {assign}: {own_i} >= {rem_j}",
-        )
-
-
-def sorted_ece_heuristic_finds_efx0(v: Sequence[Sequence[int]]) -> bool:
-    """Single-order descending-sum envy-cycle elimination heuristic (known to fail on heterogeneous orders)."""
-    n = len(v)
-    m = len(v[0])
-    order = sorted(range(m), key=lambda g: (-sum(v[i][g] for i in range(n)), g))
-    bundles: list[list[int]] = [[] for _ in range(n)]
-    for g in order:
-        # Eliminate envy cycles greedily
-        while True:
-            vals = [[sum(v[i][x] for x in bundles[j]) for j in range(n)] for i in range(n)]
-            envier_of = [-1] * n
-            for j in range(n):
-                for i in range(n):
-                    if vals[i][j] > vals[i][i]:
-                        envier_of[j] = i
-                        break
-            if any(e == -1 for e in envier_of):
-                break
-            seen: dict[int, int] = {}
-            cur = 0
-            path: list[int] = []
-            while cur not in seen:
-                seen[cur] = len(path)
-                path.append(cur)
-                cur = envier_of[cur]
-            cyc = path[seen[cur] :]
-            old_bundles = [b[:] for b in bundles]
-            for u in cyc:
-                bundles[envier_of[u]] = old_bundles[u]
-        vals = [[sum(v[i][x] for x in bundles[j]) for j in range(n)] for i in range(n)]
-        unenvied = [j for j in range(n) if all(vals[i][j] <= vals[i][i] for i in range(n))]
-        bundles[unenvied[0]].append(g)
-
-    assign = [0] * m
-    for j in range(n):
-        for g in bundles[j]:
-            assign[g] = j
-    return is_efx_assign(v, assign)
-
-
-def check_bnb_and_zero_good_separation(*, tamper_zero_good: bool) -> None:
+def check_bnb_and_is_efx_pos_separation(*, tamper_zero_good: bool) -> None:
     rng = random.Random(20261215)
     # Explicit zero-valued good separation witness (2 agents, 3 goods):
-    # v_0 = [2, 3, 0], v_1 = [2, 3, 1].
-    # Under X_0 = {0}, X_1 = {1, 2}:
-    # - Positive-good EFX+ holds for agent 0 because v_0(2) = 0 is ignored and
+    # v_0 = [2, 3, 0], v_1 = [2, 3, 1], X_0 = {0}, X_1 = {1, 2}.
+    # - Plaut-Roughgarden `IsEFXPos` holds because v_0(2) = 0 is skipped and
     #   removing good 1 leaves {2} of value 0 <= 2 = v_0(X_0).
-    # - Strong EFX0 FAILS because removing zero-valued good 2 from X_1 leaves {1}
-    #   of value 3 > 2 = v_0(X_0).
+    # - Strong `IsEFX0` (Neoh-Teh Definition 2.2) fails because removing
+    #   zero-valued good 2 from X_1 leaves {1} of value 3 > 2 = v_0(X_0).
     v_sep = [[2, 3, 0], [2, 3, 1]]
     assign_sep = (0, 1, 1)
-    efx_pos_ok = is_efx_assign(v_sep, assign_sep, ignore_zero_goods=True)
-    efx0_ok = is_efx_assign(v_sep, assign_sep, ignore_zero_goods=tamper_zero_good)
-    require(efx_pos_ok, "expected EFX+ witness to pass positive-good check")
+    efx_pos_ok = is_efx_assign(v_sep, assign_sep, positive_goods_only=True)
+    efx0_ok = is_efx_assign(v_sep, assign_sep, positive_goods_only=tamper_zero_good)
+    require(efx_pos_ok, "expected IsEFXPos witness to pass positive-good check")
     require(
         not efx0_ok,
-        "zero-valued good deletion violated: EFX+ witness falsely accepted as strong EFX0",
+        "zero-valued good deletion violated: IsEFXPos witness falsely accepted as IsEFX0",
     )
 
     for (n, m, trials) in [(3, 4, 8), (3, 5, 8), (4, 5, 6), (4, 6, 4)]:
@@ -335,13 +241,15 @@ def check_bnb_and_zero_good_separation(*, tamper_zero_good: bool) -> None:
             bf = set(enumerate_efx_bruteforce(v))
             bnb = set(enumerate_efx0_bnb(v))
             require(bf == bnb, f"BnB mismatch on {(n, m)}: bf={len(bf)} vs bnb={len(bnb)}")
-            require(len(bnb) >= n, f"unexpected multiplicity < n on {(n, m)}")
-            bf_pos = set(enumerate_efx_bruteforce(v, ignore_zero_goods=True))
-            require(bnb.issubset(bf_pos), "EFX0 must be a subset of EFX+")
+            bf_pos = set(enumerate_efx_bruteforce(v, positive_goods_only=True))
+            bnb_pos = set(enumerate_efx0_bnb(v, positive_goods_only=True))
+            require(bf_pos == bnb_pos, f"IsEFXPos BnB mismatch on {(n, m)}")
+            require(bnb.issubset(bf_pos), "IsEFX0 must be a subset of IsEFXPos")
 
 
-def check_sharp_multiplicity_family(*, tamper_sharp_rank: bool) -> None:
+def check_sharp_multiplicity_family(*, tamper_sharp_rank: bool) -> tuple[int, int]:
     checked_pairs = 0
+    bruteforce_pairs = 0
     for n in range(1, 8):
         for m in range(n + 1, n + 8):
             v = sharp_pos_profile(n, m, linear_tamper=tamper_sharp_rank)
@@ -350,226 +258,101 @@ def check_sharp_multiplicity_family(*, tamper_sharp_rank: bool) -> None:
                     require(v[i][g] >= 1, f"sharpPosProfile({n},{m}) non-positive at {(i, g)}")
             expected = {sharp_assign(n, m, t) for t in range(n)}
             require(len(expected) == n, "sharpAssign failed injectivity")
-            found = set(enumerate_efx0_bnb(v, cap=n + 5))
-            if n**m <= 16384:
-                found_bf = set(enumerate_efx_bruteforce(v))
-                require(found == found_bf, f"sharpPosProfile brute-force mismatch at {(n, m)}")
+            found_efx0 = set(enumerate_efx0_bnb(v))
+            found_efx_pos = set(enumerate_efx0_bnb(v, positive_goods_only=True))
             require(
-                found == expected,
+                found_efx0 == found_efx_pos,
+                f"IsEFX0 / IsEFXPos mismatch on strictly positive sharpPosProfile({n},{m})",
+            )
+            if n**m <= 65536:
+                found_bf = set(enumerate_efx_bruteforce(v))
+                require(found_efx0 == found_bf, f"sharpPosProfile brute-force mismatch at {(n, m)}")
+                bruteforce_pairs += 1
+            require(
+                found_efx0 == expected,
                 f"exact count-n sharpness failed at (n={n}, m={m}): "
-                f"got {len(found)} allocations (expected {n})",
+                f"got {len(found_efx0)} allocations (expected {n})",
             )
             checked_pairs += 1
     require(checked_pairs == 49, f"expected 49 checked (n, m) pairs, got {checked_pairs}")
+    require(bruteforce_pairs >= 20, f"expected >= 20 full brute-force pairs, got {bruteforce_pairs}")
+    return checked_pairs, bruteforce_pairs
 
 
-def check_binary_perturbation() -> None:
-    rng = random.Random(314159)
-    n, m = 4, 7
-    for _ in range(6):
-        v = [[rng.choice([0, 0, 1, 2, 3]) for _ in range(m)] for _ in range(n)]
-        vp = binary_perturb_profile(v)
-        for i in range(n):
-            seen_sums: set[int] = set()
-            for mask in range(1 << m):
-                s = sum(vp[i][g] for g in range(m) if (mask >> g) & 1)
-                require(s not in seen_sums, "binaryPerturbVal failed subset-injectivity")
-                seen_sums.add(s)
-        efx_vp = enumerate_efx0_bnb(vp, cap=20)
-        require(len(efx_vp) >= 4, "perturbed 4 x 7 instance must admit >= 4 EFX+ allocations")
-        for assign in efx_vp:
-            require(
-                is_efx_assign(v, assign, ignore_zero_goods=False),
-                "binaryPerturbVal EFX+ allocation failed to reflect back to strong EFX0",
-            )
+def check_algebraic_margins_grid() -> int:
+    """Verify the closed-form structural margins across 1 <= n <= 25, n+1 <= m <= n+35."""
+    checked = 0
+    for n in range(1, 26):
+        for m in range(n + 1, n + 36):
+            v = sharp_pos_profile(n, m)
+            k = m - (n + 1)
+            scale_m = 2 * m + 4
+            scale_b = (n + 2) * scale_m
+            non_core_count = k + 1
+            require(non_core_count < scale_m, "non-core unit sum must be strictly below M")
+            if n >= 2:
+                # 1. Agent 0 values every core trophy g >= 1 strictly above k*B + 1,
+                #    and at most (k+1)*B - M < (k+1)*B (native pack value).
+                native_pack_val = (k + 1) * scale_b
+                for g in range(1, n):
+                    require(
+                        k * scale_b + 1 < v[0][g] < native_pack_val,
+                        f"agent 0 core sandwich failed at (n={n}, m={m}, g={g})",
+                    )
+                # 2. Every specialist i >= 1 has cyclic tournament ranks {1, ..., n-1}
+                #    on j != i, all strictly below B and separated by >= M > k + 1.
+                for i in range(1, n):
+                    ranks = sorted(
+                        v[i][j] // scale_m for j in range(n) if j != i
+                    )
+                    require(
+                        ranks == list(range(1, n)),
+                        f"specialist {i} cyclic tournament ranks invalid at (n={n}, m={m})",
+                    )
+                    max_other = (n - 1) * scale_m + non_core_count
+                    require(
+                        max_other < v[i][i],
+                        f"specialist {i} own trophy dominance failed at (n={n}, m={m})",
+                    )
+            for t in range(n):
+                require(
+                    is_efx_assign(v, sharp_assign(n, m, t)),
+                    f"canonical sharpAssign({n},{m},{t}) failed IsEFX0",
+                )
+            checked += 1
+    require(checked == 25 * 35, f"expected 875 algebraic grid pairs, got {checked}")
+    return checked
 
 
-def check_violation_certificate_verifier(*, tamper_violation_cert: bool) -> None:
-    # For any valid nonnegative additive profile (e.g. 2 x 3), a full violation
-    # certificate CANNOT exist; build a maximally populated partial table covering
-    # every non-EFX0 assignment and verify that:
-    # 1. every non-EFX0 assignment carries a genuine strict violation witness, and
-    # 2. attempting to certify the full 2^3 space fails closed.
-    v = sharp_pos_profile(2, 3)
-    partial_cert: dict[tuple[int, ...], tuple[int, int, int]] = {}
-    for assign in product(range(2), repeat=3):
-        bundles = [[g for g in range(3) if assign[g] == i] for i in range(2)]
-        vals = [[sum(v[i][g] for g in bundles[j]) for j in range(2)] for i in range(2)]
-        witness = None
-        for i in range(2):
-            for j in range(2):
-                for g in bundles[j]:
-                    if vals[i][j] - v[i][g] > vals[i][i]:
-                        witness = (i, j, g)
-                        break
-                if witness is not None:
-                    break
-            if witness is not None:
-                break
-        if witness is not None:
-            partial_cert[assign] = witness
-
-    require(len(partial_cert) == 8 - 2, "expected exactly 6 non-EFX0 assignments on sharp(2,3)")
-    if tamper_violation_cert:
-        # Forged full table adding bogus witnesses on the 2 genuine EFX0 assignments
-        forged = dict(partial_cert)
-        for assign in product(range(2), repeat=3):
-            if assign not in forged:
-                forged[assign] = (0, assign[0], 0)
-        verify_violation_certificate(v, forged)
-
-
-def check_open_frontier_regimes() -> tuple[int, int, int, int]:
-    rng = random.Random(2026121501)
-    ece_failures = 0
-
-    # 1. Open 4-agent frontier (m = 10, 11, 12), including near-identical perturbation
-    #    profiles and heterogeneous zero-tolerant profiles.
-    checked_4 = 0
-    for m in (10, 11, 12):
-        for t in range(25):
-            if t % 2 == 0:
-                base = [rng.randint(1, 40) for _ in range(m)]
-                v = [[base[g] * 64 + rng.randint(0, 9) for g in range(m)] for _ in range(4)]
-            else:
-                v = [[rng.choice([0, 1, 2, 5, 13, 34, 89, 233]) for _ in range(m)] for _ in range(4)]
-            if not sorted_ece_heuristic_finds_efx0(v):
-                ece_failures += 1
-            sols = enumerate_efx0_bnb(v, cap=1, symmetric_items=True)
-            require(len(sols) == 1 and is_efx_assign(v, sols[0]), f"no EFX0 found on 4 x {m}")
-            checked_4 += 1
-
-    # 2. Open 5-agent frontier beyond excess-four (m = 10 = n + 5, m = 11 = n + 6).
-    checked_5 = 0
-    for m in (10, 11):
-        for t in range(15):
-            base = [rng.randint(1, 30) for _ in range(m)]
-            v = [
-                [
-                    (base[g] * 32 + rng.randint(0, 7))
-                    if t % 2 == 0
-                    else rng.randint(0, 100)
-                    for g in range(m)
-                ]
-                for _ in range(5)
-            ]
-            sols = enumerate_efx0_bnb(v, cap=1, symmetric_items=True)
-            require(len(sols) == 1 and is_efx_assign(v, sols[0]), f"no EFX0 found on 5 x {m}")
-            checked_5 += 1
-
-    # 3. Open 3-good-type 4-agent frontier beyond hexagon:2612.00537v1 (m = 16, 18, 20 > 15):
-    #    exact search over all type-multiplicity compositions (x_{0,r} + ... + x_{3,r} = c_r).
-    def compositions4(total: int) -> list[tuple[int, int, int, int]]:
-        out: list[tuple[int, int, int, int]] = []
-        for a0 in range(total + 1):
-            for a1 in range(total - a0 + 1):
-                for a2 in range(total - a0 - a1 + 1):
-                    out.append((a0, a1, a2, total - a0 - a1 - a2))
-        return out
-
-    checked_3type = 0
-    for m in (16, 18, 20):
-        for _ in range(12):
-            c1 = rng.randint(2, m - 6)
-            c2 = rng.randint(2, m - c1 - 2)
-            c3 = m - c1 - c2
-            types = [0] * c1 + [1] * c2 + [2] * c3
-            type_vals = [[rng.randint(0, 60) for _ in range(3)] for _ in range(4)]
-            v = [[type_vals[i][types[g]] for g in range(m)] for i in range(4)]
-            comps1 = compositions4(c1)
-            comps2 = compositions4(c2)
-            comps3 = compositions4(c3)
-            rem23 = [type_vals[i][1] * c2 + type_vals[i][2] * c3 for i in range(4)]
-            rem3 = [type_vals[i][2] * c3 for i in range(4)]
-            found_assign: tuple[int, ...] | None = None
-            for p1 in comps1:
-                v1 = [[p1[j] * type_vals[i][0] for j in range(4)] for i in range(4)]
-                # Prune after type 0 if some pair already irrevocably violates
-                ok1 = True
-                for i in range(4):
-                    max_i = v1[i][i] + rem23[i]
-                    for j in range(4):
-                        if j != i and p1[j] >= 2 and max_i < (p1[j] - 1) * type_vals[i][0]:
-                            ok1 = False
-                            break
-                    if not ok1:
-                        break
-                if not ok1:
-                    continue
-                for p2 in comps2:
-                    v12 = [[v1[i][j] + p2[j] * type_vals[i][1] for j in range(4)] for i in range(4)]
-                    ok2 = True
-                    for i in range(4):
-                        max_i = v12[i][i] + rem3[i]
-                        for j in range(4):
-                            if j != i and p1[j] + p2[j] >= 2:
-                                mn = min(
-                                    [type_vals[i][0]] * (1 if p1[j] > 0 else 0)
-                                    + [type_vals[i][1]] * (1 if p2[j] > 0 else 0)
-                                )
-                                if max_i < v12[i][j] - mn:
-                                    ok2 = False
-                                    break
-                        if not ok2:
-                            break
-                    if not ok2:
-                        continue
-                    for p3 in comps3:
-                        counts = [(p1[j], p2[j], p3[j]) for j in range(4)]
-                        tot = [[v12[i][j] + p3[j] * type_vals[i][2] for j in range(4)] for i in range(4)]
-                        ok3 = True
-                        for i in range(4):
-                            for j in range(4):
-                                if j != i and sum(counts[j]) >= 2:
-                                    mn = min(type_vals[i][r] for r in range(3) if counts[j][r] > 0)
-                                    if tot[i][i] < tot[i][j] - mn:
-                                        ok3 = False
-                                        break
-                            if not ok3:
-                                break
-                        if ok3:
-                            a_list: list[int] = []
-                            for r, comp in enumerate((p1, p2, p3)):
-                                for j in range(4):
-                                    a_list.extend([j] * comp[j])
-                            found_assign = tuple(a_list)
-                            break
-                    if found_assign is not None:
-                        break
-                if found_assign is not None:
-                    break
-            require(
-                found_assign is not None and is_efx_assign(v, found_assign),
-                f"no EFX0 found on 3-type 4 x {m}",
-            )
-            checked_3type += 1
-
-    require(ece_failures >= 5, f"expected sorted-ECE failures on heterogeneous samples, got {ece_failures}")
-    return checked_4, checked_5, checked_3type, ece_failures
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Verify Additive EFX certificates and frontier audits.")
-    parser.add_argument("--tamper-zero-good", action="store_true")
-    parser.add_argument("--tamper-sharp-rank", action="store_true")
-    parser.add_argument("--tamper-violation-cert", action="store_true")
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Verify TruthMines.AdditiveEFX certificates.")
+    parser.add_argument(
+        "--tamper-zero-good",
+        action="store_true",
+        help="Negative test: ignore zero-valued good deletion during IsEFX0 check.",
+    )
+    parser.add_argument(
+        "--tamper-sharp-rank",
+        action="store_true",
+        help="Negative test: replace cyclic tournament rank by non-cyclic rank n - j.",
+    )
     args = parser.parse_args()
 
-    check_bnb_and_zero_good_separation(tamper_zero_good=args.tamper_zero_good)
-    check_sharp_multiplicity_family(tamper_sharp_rank=args.tamper_sharp_rank)
-    check_binary_perturbation()
-    check_violation_certificate_verifier(tamper_violation_cert=args.tamper_violation_cert)
-    c4, c5, c3t, ece_fail = check_open_frontier_regimes()
+    check_bnb_and_is_efx_pos_separation(tamper_zero_good=args.tamper_zero_good)
+    print("Verified BnB vs brute-force IsEFX0/IsEFXPos equivalence and zero-good separation.")
 
-    print("Verified BnB vs brute-force EFX0 equivalence and zero-good EFX0/EFX+ separation.")
-    print("Verified exact count-n sharpPosProfile(n, m) across 49 pairs (1 <= n <= 7, n+1 <= m <= n+7).")
-    print("Verified binaryPerturbVal 2^m subset-injectivity and EFX+ -> EFX0 reflection.")
+    pairs, bf_pairs = check_sharp_multiplicity_family(tamper_sharp_rank=args.tamper_sharp_rank)
     print(
-        f"Verified open-frontier EFX0 resolution: 4x(10..12)={c4}, 5x(10..11)={c5}, "
-        f"3-type 4x(16..20)={c3t} (sorted-ECE heuristic failures resolved={ece_fail})."
+        f"Verified exact count-n sharpPosProfile(n, m) across {pairs} pairs "
+        f"(1 <= n <= 7, n+1 <= m <= n+7; {bf_pairs} pairs by full n^m brute force)."
     )
-    return 0
+
+    grid_pairs = check_algebraic_margins_grid()
+    print(
+        f"Verified closed-form scale and cyclic-tournament margins across {grid_pairs} pairs "
+        "(1 <= n <= 25, n+1 <= m <= n+35)."
+    )
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

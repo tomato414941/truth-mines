@@ -1,26 +1,25 @@
 schema_version = 1
 family = "additive-efx-existence"
-description = "Exact EFX0 branch-and-bound verifier, universal count-n sharpness check for sharpPosProfile(n, m), binary perturbation reflection, violation-certificate checker, and open-frontier additive EFX0 audits."
+description = "Exact IsEFX0 and IsEFXPos verifier auditing sharpPosProfile(n, m) across 49 (n, m) pairs up to 7 x 14 (26 pairs by exhaustive n^m brute force up to 65,536 assignments) and closed-form scale/tournament margins across 875 pairs up to 25 x 60."
 
 [[claims]]
-id = "additive-efx0-sharpness-and-frontier-audit"
-summary = "Verifies exact count-n complete EFX0 multiplicity of sharpPosProfile(n, m) across 49 (n, m) pairs up to 7 x 14, binary perturbation 2^m subset-injectivity and EFX+ -> EFX0 lifting, violation-certificate verification, and open-frontier 4 x (10..12), 5 x (10..11), and 3-type 4 x (16..20) audits."
+id = "additive-efx0-sharp-multiplicity-n"
+summary = "Verifies exact count-n complete IsEFX0 and IsEFXPos multiplicity of sharpPosProfile(n, m) across 49 parameter pairs (1 <= n <= 7, n+1 <= m <= n+7), zero-valued good separation between IsEFX0 and Plaut-Roughgarden IsEFXPos, and closed-form structural margins across 875 pairs (1 <= n <= 25, n+1 <= m <= n+35)."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "5ff43a787e0af2e00706843c6901d8c17213a68d3b85cdbeef02b82bbaa83f22"
+sha256 = "ef5c852c9f9a776ab63be011970f18dbf20849545093d199c25e96bbc8297491"
 
 [[claims.checks]]
-name = "verify-efx0-sharpness-and-open-frontier"
+name = "verify-sharp-multiplicity-family"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "verify.py"]
 timeout_seconds = 120
 expect_stdout_contains = [
-  "Verified BnB vs brute-force EFX0 equivalence and zero-good EFX0/EFX+ separation.",
-  "Verified exact count-n sharpPosProfile(n, m) across 49 pairs (1 <= n <= 7, n+1 <= m <= n+7).",
-  "Verified binaryPerturbVal 2^m subset-injectivity and EFX+ -> EFX0 reflection.",
-  "Verified open-frontier EFX0 resolution:",
+  "Verified BnB vs brute-force IsEFX0/IsEFXPos equivalence and zero-good separation.",
+  "Verified exact count-n sharpPosProfile(n, m) across 49 pairs (1 <= n <= 7, n+1 <= m <= n+7; 26 pairs by full n^m brute force).",
+  "Verified closed-form scale and cyclic-tournament margins across 875 pairs (1 <= n <= 25, n+1 <= m <= n+35).",
 ]
 
 [[claims.checks]]
@@ -38,11 +37,3 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-sharp-rank"]
 timeout_seconds = 120
 expect_exit = 1
 expect_stderr_contains = ["exact count-n sharpness failed"]
-
-[[claims.checks]]
-name = "reject-invalid-violation-certificate"
-kind = "negative"
-argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper-violation-cert"]
-timeout_seconds = 120
-expect_exit = 1
-expect_stderr_contains = ["violation certificate coverage"]

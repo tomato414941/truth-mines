@@ -11,22 +11,30 @@ public import Mathlib.Data.Fintype.Perm
 /-!
 # Exact Count-`n` Complete `EFX₀` Allocations Across All `n ≥ 1` and `m ≥ n + 1`
 
-Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`, Conjecture 6.8) conjectured that every nonnegative
-additive fair-division instance with `n` agents and `m > n` indivisible goods admits at least `n`
-labelled complete `EFX₀` allocations. On the upper-bound (sharpness) side, previously proved
-general bounds established:
+Neoh and Teh (*AAAI 2025*, `arXiv:2504.03951`) studied the minimum number of complete labelled EFX
+allocations (Definition 2.2, matching strong zero-tolerant `IsEFX0`) across fair-division instances
+with `n` agents and `m` indivisible goods under monotone valuations (Conjecture 6.1: *"With `n`
+agents, there are at least `n` EFX allocations"*). While non-additive submodular counterexamples
+(`arXiv:2604.18216`) refute general monotone EFX existence for `n ≥ 3`, the additive multiplicity
+question remains active on both bounds. On the upper-bound side—realizing instances with as few
+complete `EFX₀` allocations as possible—previously proved general bounds established:
 
-- at most `n` complete `EFX₀` allocations for `m = n + 1` (Neoh–Teh Proposition 6.2);
-- at most `n²` complete `EFX₀` allocations for `m = n + 2` (Neoh–Teh Theorem 6.3, leaving open the
-  `[n, n²]` gap for general `n`, with empirical random-search upper bound `14` at `n = 5, m = 7`);
-- at most `n!` complete `EFX₀` allocations for general `m ≥ n + 3` (Neoh–Teh Corollary 6.7);
-- exact count `3` for `n = 3, m ≥ 4` (Bratby 2026) and computer-enumerated `n = 4, 5 ≤ m ≤ 10` /
-  `(5, 8)` witnesses (Flanagan 2026; Pullagurla `Zenodo 24615834`).
+- exact minimum `n! / (n - m)!` for `m ≤ n` (Neoh–Teh Proposition 3.5);
+- exact minimum `n` (both lower and upper bounds) for `m = n + 1` (Neoh–Teh Proposition 3.6);
+- upper bound `n²` via an additive construction for `m = n + 2` (Neoh–Teh Theorem 3.7, reporting an
+  empirical random-search upper bound of `14` at `n = 5, m = 7`), alongside the general lower bound
+  `n` at `m = n + 2` (Neoh–Teh Theorem 3.8);
+- exact minimum `n!` for identical valuations with `m ≥ n` (Neoh–Teh Theorem 3.13), yielding the
+  general upper bound `n!` for arbitrary `m ≥ n` (Neoh–Teh Corollary 3.14);
+- exact upper bound `3` for `n = 3, m ≥ 4` (Bratby 2026) and computer-enumerated finite witnesses
+  for `n = 4, 5 ≤ m ≤ 10` and `(5, 8)` (Flanagan 2026; Pullagurla `Zenodo 24615834`).
 
 Building on `sharpPosProfile n m` from `TruthMines.AdditiveEFX.MultiplicityProfile`, this module
 proves the converse uniqueness theorem (`eq_sharpAssign_of_isEFX0`) and the two-parameter exact
-multiplicity theorems (`card_efx0_assign_sharpPosProfile`, `exists_pos_profile_exact_efx0_count_eq`,
-`exists_pos_profile_excess_two_efx0_count_eq`) for **all `n ≥ 1` and all `m ≥ n + 1`**.
+count-`n` theorems—both for item assignments and for complete bundle partitions
+(`IsCompleteAllocation X ∧ IsEFX0 v X`)—across **all `n ≥ 1` and all `m ≥ n + 1`**, improving
+Neoh–Teh's general `n!` upper bound (Corollary 3.14) and `m = n + 2` `n²` upper bound (Theorem 3.7)
+to `n`, where `m = n + 2` matches Neoh–Teh's lower bound `n` (Theorem 3.8).
 -/
 
 @[expose] public section
@@ -653,7 +661,7 @@ theorem card_efx0_assign_sharpPosProfile {n m : ℕ} (hn : 1 ≤ n) (hm : n + 1 
   rw [hset, Finset.card_image_of_injective _ (sharpAssign_injective hn hm), Finset.card_fin]
 
 /-- Because `sharpPosProfile n m` is strictly positive, its positive-good `IsEFXPos` assignment
-count is also ** identically `n`** for every `n ≥ 1` and `m ≥ n + 1`. -/
+count is also **identically `n`** for every `n ≥ 1` and `m ≥ n + 1`. -/
 theorem card_efxPos_assign_sharpPosProfile {n m : ℕ} (hn : 1 ≤ n) (hm : n + 1 ≤ m) :
     (Finset.univ.filter
       (fun a : Fin m → Fin n => IsEFXPos (sharpPosProfile n m) (allocOfAssign a))).card = n := by
@@ -667,30 +675,90 @@ theorem card_efxPos_assign_sharpPosProfile {n m : ℕ} (hn : 1 ≤ n) (hm : n + 
   rw [hcongr]
   exact card_efx0_assign_sharpPosProfile hn hm
 
-/-- **Universal Sharpness of Neoh–Teh's `EFX₀` Multiplicity Conjecture (`arXiv:2504.03951`)**:
+/-- **Bundle-Partition Characterization of Complete `EFX₀` Allocations on `sharpPosProfile n m`**:
+A bundle profile `X : Fin n → Finset (Fin m)` is a complete `EFX₀` allocation for
+`sharpPosProfile n m` if and only if `X = allocOfAssign (sharpAssign n m hn t)` for some
+`t : Fin n`. -/
+theorem isCompleteAllocation_and_isEFX0_sharpPosProfile_iff {n m : ℕ}
+    (hn : 1 ≤ n) (hm : n + 1 ≤ m) (X : Fin n → Finset (Fin m)) :
+    (IsCompleteAllocation X ∧ IsEFX0 (sharpPosProfile n m) X) ↔
+      ∃ t : Fin n, X = allocOfAssign (sharpAssign n m hn t) := by
+  constructor
+  · rintro ⟨hcomp, hefx⟩
+    rcases exists_assign_of_isCompleteAllocation hcomp with ⟨a, rfl⟩
+    rcases (isEFX0_allocOfAssign_sharpPosProfile_iff hn hm a).mp hefx with ⟨t, rfl⟩
+    exact ⟨t, rfl⟩
+  · rintro ⟨t, rfl⟩
+    exact ⟨isCompleteAllocation_allocOfAssign _, isEFX0_allocOfAssign_sharpAssign hn hm t⟩
+
+/-- **Exact Count-`n` Complete Bundle-Allocation Theorem (`IsEFX0`)**:
+For every `n ≥ 1` and every `m ≥ n + 1`, `sharpPosProfile n m` admits **exactly `n`** complete
+`EFX₀` bundle partitions `X : Fin n → Finset (Fin m)`. -/
+theorem card_complete_efx0_sharpPosProfile {n m : ℕ} (hn : 1 ≤ n) (hm : n + 1 ≤ m) :
+    (Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+      IsCompleteAllocation X ∧ IsEFX0 (sharpPosProfile n m) X)).card = n := by
+  have hset :
+      Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+        IsCompleteAllocation X ∧ IsEFX0 (sharpPosProfile n m) X) =
+      (Finset.univ : Finset (Fin n)).image
+        (fun t : Fin n => allocOfAssign (sharpAssign n m hn t)) := by
+    ext X
+    simp [isCompleteAllocation_and_isEFX0_sharpPosProfile_iff hn hm X, eq_comm]
+  have hinj : Function.Injective (fun t : Fin n => allocOfAssign (sharpAssign n m hn t)) :=
+    allocOfAssign_injective.comp (sharpAssign_injective hn hm)
+  rw [hset, Finset.card_image_of_injective _ hinj, Finset.card_fin]
+
+/-- **Exact Count-`n` Complete Bundle-Allocation Theorem (`IsEFXPos`)**:
+For every `n ≥ 1` and every `m ≥ n + 1`, `sharpPosProfile n m` also admits **exactly `n`** complete
+positive-good `IsEFXPos` bundle partitions `X : Fin n → Finset (Fin m)`. -/
+theorem card_complete_efxPos_sharpPosProfile {n m : ℕ} (hn : 1 ≤ n) (hm : n + 1 ≤ m) :
+    (Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+      IsCompleteAllocation X ∧ IsEFXPos (sharpPosProfile n m) X)).card = n := by
+  have hcongr :
+      Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+        IsCompleteAllocation X ∧ IsEFXPos (sharpPosProfile n m) X) =
+      Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+        IsCompleteAllocation X ∧ IsEFX0 (sharpPosProfile n m) X) := by
+    ext X
+    simp [(isEFX0_iff_isEFXPos_of_isPosProfile (isPosProfile_sharpPosProfile n m) X).symm]
+  rw [hcongr]
+  exact card_complete_efx0_sharpPosProfile hn hm
+
+/-- **Universal Upper-Bound Realization `n` for Minimum Complete `EFX₀` Multiplicity**:
 For every `n ≥ 1` and every `m ≥ n + 1`, there exists a strictly positive integer additive
 valuation profile `v : Fin n → Fin m → ℤ` with **exactly `n`** complete labelled `EFX₀` (and
-`EFX₊`) allocations, improving Neoh and Teh's general `n!` upper bound (Corollary 6.7) to `n`
-across all `(n, m)` with `m ≥ n + 1`. -/
+positive-good `IsEFXPos`) allocations—counted either as item assignments `Fin m → Fin n` or as
+complete bundle partitions `Fin n → Finset (Fin m)`—improving Neoh and Teh's general `n!` upper
+bound (`arXiv:2504.03951`, Corollary 3.14) to `n` across all `m ≥ n + 1`. -/
 theorem exists_pos_profile_exact_efx0_count_eq {n m : ℕ} (hn : 1 ≤ n) (hm : n + 1 ≤ m) :
     ∃ v : Fin n → Fin m → ℤ,
       IsPosProfile v ∧
         (Finset.univ.filter (fun a : Fin m → Fin n => IsEFX0 v (allocOfAssign a))).card = n ∧
-        (Finset.univ.filter (fun a : Fin m → Fin n => IsEFXPos v (allocOfAssign a))).card = n :=
+        (Finset.univ.filter (fun a : Fin m → Fin n => IsEFXPos v (allocOfAssign a))).card = n ∧
+        (Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+          IsCompleteAllocation X ∧ IsEFX0 v X)).card = n ∧
+        (Finset.univ.filter (fun X : Fin n → Finset (Fin m) =>
+          IsCompleteAllocation X ∧ IsEFXPos v X)).card = n :=
   ⟨sharpPosProfile n m, isPosProfile_sharpPosProfile n m,
-    card_efx0_assign_sharpPosProfile hn hm, card_efxPos_assign_sharpPosProfile hn hm⟩
+    card_efx0_assign_sharpPosProfile hn hm,
+    card_efxPos_assign_sharpPosProfile hn hm,
+    card_complete_efx0_sharpPosProfile hn hm,
+    card_complete_efxPos_sharpPosProfile hn hm⟩
 
-/-- **Closing Neoh–Teh's `[n, n²]` Excess-Two Gap (`arXiv:2504.03951`, Theorems 6.3–6.4)**:
+/-- **Matching Upper Bound `n` at Excess Two (`m = n + 2`, Neoh–Teh Theorems 3.7–3.8)**:
 For every `n ≥ 1` and `m = n + 2` indivisible goods, there exists a strictly positive integer
 additive profile `v : Fin n → Fin (n + 2) → ℤ` admitting **exactly `n`** complete labelled `EFX₀`
-allocations, tightening Neoh and Teh's Theorem 6.3 upper bound from `n²` down to `n`. -/
+bundle allocations, tightening Neoh and Teh's Theorem 3.7 upper bound from `n²` down to `n` and
+matching Theorem 3.8's lower bound `n`. -/
 theorem exists_pos_profile_excess_two_efx0_count_eq {n : ℕ} (hn : 1 ≤ n) :
     ∃ v : Fin n → Fin (n + 2) → ℤ,
       IsPosProfile v ∧
-        (Finset.univ.filter (fun a : Fin (n + 2) → Fin n => IsEFX0 v (allocOfAssign a))).card = n := by
+        (Finset.univ.filter (fun a : Fin (n + 2) → Fin n => IsEFX0 v (allocOfAssign a))).card = n ∧
+        (Finset.univ.filter (fun X : Fin n → Finset (Fin (n + 2)) =>
+          IsCompleteAllocation X ∧ IsEFX0 v X)).card = n := by
   rcases exists_pos_profile_exact_efx0_count_eq hn (by omega : n + 1 ≤ n + 2) with
-    ⟨v, hpos, hc0, _⟩
-  exact ⟨v, hpos, hc0⟩
+    ⟨v, hpos, hca, _, hcb, _⟩
+  exact ⟨v, hpos, hca, hcb⟩
 
 end MultiplicitySharpness
 
