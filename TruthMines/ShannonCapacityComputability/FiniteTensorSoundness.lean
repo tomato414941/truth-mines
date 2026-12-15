@@ -275,11 +275,20 @@ def backwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ
       (∀ h : V, op.U_R h = kronRight (B h)) ∧
       HasHermitianSqEigenvalue (objectiveOp op) lam }
 
-/-- Finite-dimensional tensor-product value of Meiburg's §6.2 forward-closed NPO. -/
+/-- Finite-dimensional tensor-product value of Meiburg's §6.2 forward-closed NPO under the unmixed
+§6.4.1 / Appendix-B transition constraints (`IsMeiburgForwardNPO`).
+
+Following Meiburg's §6.4.1 `ℂ^k ⊗ ℂ^k` embedding and §6.5 specification
+(`arXiv:2403.10985v1`, Section 6.5: *"searching through finite-dimensional values converges to the
+tensor-product value from below"*), this takes the supremum over all finite local dimensions
+`dA, dB : ℕ` on `ℂ^{dA} ⊗ ℂ^{dB}`. -/
 def meiburgForwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (forwardTensorScoreSet G)
 
-/-- Finite-dimensional tensor-product value of the Algorithm-1 backwards-closed NPO. -/
+/-- Finite-dimensional tensor-product value of the §4.3 Algorithm-1 backwards-closed NPO under the
+unmixed §6.4.1 / Appendix-B transition constraints (`IsMeiburgBackwardNPO`), defined as the
+supremum over all finite local dimensions `dA, dB : ℕ` per Meiburg's §6.5 specification
+(*"searching through finite-dimensional values converges to the tensor-product value from below"*). -/
 def meiburgBackwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (backwardTensorScoreSet G)
 

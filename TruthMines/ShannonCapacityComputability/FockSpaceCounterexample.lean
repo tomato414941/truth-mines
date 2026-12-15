@@ -1,12 +1,13 @@
 import TruthMines.ShannonCapacityComputability.FiniteTensorSoundness
 
 /-!
-# Infinite-Dimensional Fock-Space Counterexample to Meiburg's Conjecture 1
+# Infinite-Dimensional Fock-Space Counterexample to the Unmixed Formulation of Meiburg's Conjecture 1
 
 Constructs bounded coordinate-mask projections (`maskCLM`) and injective pullback/pushforward
 partial isometries (`pullCLM` / `pushCLM`) on the separable complex Hilbert space
 `ℓ²(α) = lp (fun _ : α => ℂ) 2`, and instantiates them on `α = List V × List V`
-(canonically `ℓ²(V*) ⊗̂ ℓ²(V*)`) via Cuntz–Toeplitz backward shifts:
+(canonically the infinite-dimensional spatial tensor product `ℓ²(V*) ⊗̂ ℓ²(V*)` with local shift
+factors `A_g ⊗ I` and `I ⊗ A_h`) via Cuntz–Toeplitz backward shifts:
 * `U_{g,0} f (w₁, w₂) = f (g :: w₁, w₂)` (co-isometry: `U_{g,0} U_{g,0}† = 1`)
 * `U_{0,h} f (w₁, w₂) = f (w₁, h :: w₂)` (co-isometry: `U_{0,h} U_{0,h}† = 1`)
 * `S f (w₁, w₂) = f (w₂, w₁)`
@@ -16,11 +17,23 @@ partial isometries (`pullCLM` / `pushCLM`) on the separable complex Hilbert spac
 Proves that for **every** finite simple graph `G : SimpleGraph V` (`[Fintype V]`):
 1. `fockNPO V` satisfies **both** `IsMeiburgForwardNPO G (fockNPO V)` (Meiburg's §6.2
    forward-closed equations) **and** `IsMeiburgBackwardNPO G (fockNPO V)` (Algorithm-1 backwards
-   closure) simultaneously.
+   closure) simultaneously under the unmixed §6.4.1 / Appendix-B partial-isometry transition
+   constraints.
 2. Whenever `[Nonempty V]`, every `lam ∈ (0, √|V|)` is an **exact real right eigenvalue** of
    `objectiveOp (fockNPO V)` in `ℓ²(List V × List V)` (hence satisfies Meiburg's Appendix-C
    Hermitian polynomial equation `M P = P²`), proving unconditionally:
    `√|V| ≤ meiburgForwardCommutingValue G` and `√|V| ≤ meiburgBackwardCommutingValue G`.
+
+Scope notes:
+* Because `fockNPO V` already has infinite-dimensional spatial tensor-product form on
+  `ℓ²(V*) ⊗̂ ℓ²(V*)`, the gap against `meiburgForwardTensorValue` / `meiburgBackwardTensorValue`
+  separates **finite-dimensional** tensor-product models (§6.4.1 / §6.5) from
+  **infinite-dimensional** Hilbert-space models, rather than separating non-tensor commuting
+  operators from spatial tensor products.
+* `fockNPO V` does not satisfy the literal §6.2 mixed-positivity inequality
+  `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`arXiv:2403.10985v1`, §6.2 line 346); whether the finite-dimensional
+  tensor-product and commuting-operator values agree under that literal mixed inequality remains
+  open.
 -/
 
 set_option autoImplicit false

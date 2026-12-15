@@ -1,7 +1,7 @@
 import TruthMines.ShannonCapacityComputability.FiniteTensorSoundness
 
 /-!
-# Analysis of the Literal Section 6.2 Mixed Positivity Formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`
+# Model-Fidelity Analysis of the Literal Section 6.2 Mixed Positivity Formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`
 
 In Section 6.2 (`\subsection{Quantizing Transitions}`, line 346) of `arXiv:2403.10985v1`,
 Meiburg writes:
@@ -12,8 +12,9 @@ whereas Section 6.4.1 (*Completeness*, embedding any `k`-state reversible partia
 Appendix B display the unmixed partial-isometry / contraction bounds
 `0 ⪯ U_{i,0}† U_{i,0} ⪯ I`, `0 ⪯ U_{i,0} U_{i,0}† ⪯ I`.
 
-This module machine-checks the complete resolution of the literal mixed formula
-`0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCoreValid`):
+This module provides **model-fidelity justification** for adopting the unmixed §6.4.1 / Appendix-B
+transition formulation in our headline separation, while recording the exact behavior of the
+literal §6.2 mixed formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCoreValid`):
 
 1. **Exact Finite-Dimensional Tensor Value `= 1` on Complete Graphs Under Literal §6.2**:
    Even if the unmixed partial-isometry / contraction hypotheses are omitted altogether and
@@ -24,7 +25,7 @@ This module machine-checks the complete resolution of the literal mixed formula
    `meiburgLiteralForwardTensorValue (⊤ : SimpleGraph V) = 1` and
    `meiburgLiteralBackwardTensorValue (⊤ : SimpleGraph V) = 1`.
 
-2. **Refutation of Meiburg's §6.4.1 Completeness Construction Under Literal §6.2**:
+2. **Incompatibility of Literal §6.2 With Meiburg's §6.4.1 Reversible-DFA Completeness**:
    * For **every** finite simple graph `G : SimpleGraph V`, **every** state count `k : ℕ`, and
      **every** `k`-state reversible partial DFA `M` embedded on `ℂ^k ⊗ ℂ^k` via Meiburg's §6.4.1
      prescription (`U_{g,0} = T_g ⊗ I_k`, `U_{0,g} = I_k ⊗ T_g`, `D = diag`), satisfying the
@@ -38,6 +39,9 @@ This module machine-checks the complete resolution of the literal mixed formula
      achieves exact objective eigenvalue `√5` (`√5 ≤ meiburgBackwardTensorValue (cycleGraph 5)`),
      whereas under the literal §6.2 mixed condition `meiburgC5NPO` is infeasible and **no**
      `k`-state §6.4.1 reversible-DFA embedding of any size `k` can exceed `2 < √5`.
+
+Whether the finite-dimensional tensor-product value and the general commuting-operator value agree
+under the literal §6.2 mixed inequality `0 ≤ U_{g,0} U_{0,g}† ≤ 1` remains open.
 -/
 
 set_option autoImplicit false
