@@ -4,16 +4,16 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 /-!
 # Finite-Dimensional Tensor-Product Soundness and Exact Value on Complete Graphs
 
-Formalizes the finite-dimensional tensor-product values `meiburgForwardTensorValue G` and
-`meiburgBackwardTensorValue G` over arbitrary finite bipartite Hilbert spaces
+Formalizes the finite-dimensional tensor-product values `meiburgForwardFiniteTensorValue G` and
+`meiburgBackwardFiniteTensorValue G` over arbitrary finite bipartite Hilbert spaces
 `ℂ^{d_A} ⊗ ℂ^{d_B}` (`EuclideanSpace ℂ (Fin dA × Fin dB)`), where `U_{g,0} = A_g ⊗ I_{d_B}` and
 `U_{0,h} = I_{d_A} ⊗ B_h`.
 
 Proves unconditionally that for **every** nonempty finite vertex type `V`, on the complete graph
 `⊤ : SimpleGraph V` (`K_{|V|}`, where `shannonCapacity ⊤ = 1`), **both** finite-dimensional
 tensor-product values equal `1`:
-* `meiburgForwardTensorValue (⊤ : SimpleGraph V) = 1`
-* `meiburgBackwardTensorValue (⊤ : SimpleGraph V) = 1`
+* `meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`
+* `meiburgBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`
 
 The upper bound `lam ≤ 1` holds across all finite dimensions `dA, dB : ℕ`: for any word length `n`,
 the `|V|^n × |V|^n` correlation matrix `K(w, u) = ⟪ψ, (A_w ⊗ B_u) ψ⟫` is diagonal (`K(w, u) = 0`
@@ -251,7 +251,7 @@ theorem swapBipartite_intertwine {d : ℕ}
 /-- Set of achievable nonnegative objective values across all finite-dimensional tensor-product
 Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` under Meiburg's §6.2 forward-closed NPO constraints
 (with arbitrary swap involution `S` and unmixed partial-isometry transitions). -/
-def forwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
+def forwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
       (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
@@ -264,7 +264,7 @@ def forwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ 
 
 /-- Set of achievable nonnegative objective values across all finite-dimensional tensor-product
 Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` under the Algorithm-1 backwards-closed NPO constraints. -/
-def backwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
+def backwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
       (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
@@ -275,44 +275,45 @@ def backwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ
       (∀ h : V, op.U_R h = kronRight (B h)) ∧
       HasHermitianSqEigenvalue (objectiveOp op) lam }
 
-/-- Finite-dimensional tensor-product value of Meiburg's §6.2 forward-closed NPO under the unmixed
-§6.4.1 / Appendix-B transition constraints (`IsMeiburgForwardNPO`).
+/-- Supremum of achievable objective scores over all **finite-dimensional** bipartite tensor-product
+Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` (`dA, dB : ℕ`) under Meiburg's §6.2 forward-closed NPO with the
+unmixed §6.4.1 / Appendix-B transition constraints (`IsMeiburgForwardNPO`).
 
-Following Meiburg's §6.4.1 `ℂ^k ⊗ ℂ^k` embedding and §6.5 specification
-(`arXiv:2403.10985v1`, Section 6.5: *"searching through finite-dimensional values converges to the
-tensor-product value from below"*), this takes the supremum over all finite local dimensions
-`dA, dB : ℕ` on `ℂ^{dA} ⊗ ℂ^{dB}`. -/
-def meiburgForwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (forwardTensorScoreSet G)
+In `arXiv:2403.10985v1` Section 6.5, Meiburg asserts that *"searching through finite-dimensional
+values converges to the tensor-product value from below"* (and pairs this finite-dimensional lower
+search with SOS upper bounds). Naming this quantity `meiburgForwardFiniteTensorValue` distinguishes
+the finite-dimensional bipartite supremum from unrestricted (infinite-dimensional) spatial
+tensor-product models such as `fockNPO V` in `FockSpaceCounterexample.lean`. -/
+def meiburgForwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
+  sSup (forwardFiniteTensorScoreSet G)
 
-/-- Finite-dimensional tensor-product value of the §4.3 Algorithm-1 backwards-closed NPO under the
-unmixed §6.4.1 / Appendix-B transition constraints (`IsMeiburgBackwardNPO`), defined as the
-supremum over all finite local dimensions `dA, dB : ℕ` per Meiburg's §6.5 specification
-(*"searching through finite-dimensional values converges to the tensor-product value from below"*). -/
-def meiburgBackwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (backwardTensorScoreSet G)
+/-- Supremum of achievable objective scores over all **finite-dimensional** bipartite tensor-product
+Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` (`dA, dB : ℕ`) under the §4.3 Algorithm-1 backwards-closed NPO
+with the unmixed §6.4.1 / Appendix-B transition constraints (`IsMeiburgBackwardNPO`). -/
+def meiburgBackwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
+  sSup (backwardFiniteTensorScoreSet G)
 
-theorem forwardTensorScoreSet_subset_commuting {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    forwardTensorScoreSet G ⊆ forwardCommutingScoreSet G := by
+theorem forwardFiniteTensorScoreSet_subset_commuting {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    forwardFiniteTensorScoreSet G ⊆ forwardCommutingScoreSet G := by
   rintro lam (rfl | ⟨dA, dB, _, _, op, hvalid, _, _, hlam⟩)
   · exact Or.inl rfl
   · exact Or.inr ⟨EuclideanSpace ℂ (Fin dA × Fin dB), inferInstance, inferInstance,
       inferInstance, op, hvalid, hlam⟩
 
-theorem backwardTensorScoreSet_subset_commuting {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    backwardTensorScoreSet G ⊆ backwardCommutingScoreSet G := by
+theorem backwardFiniteTensorScoreSet_subset_commuting {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    backwardFiniteTensorScoreSet G ⊆ backwardCommutingScoreSet G := by
   rintro lam (rfl | ⟨dA, dB, _, _, op, hvalid, _, _, hlam⟩)
   · exact Or.inl rfl
   · exact Or.inr ⟨EuclideanSpace ℂ (Fin dA × Fin dB), inferInstance, inferInstance,
       inferInstance, op, hvalid, hlam⟩
 
-theorem bddAbove_forwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    BddAbove (forwardTensorScoreSet G) :=
-  (bddAbove_forwardCommutingScoreSet G).mono (forwardTensorScoreSet_subset_commuting G)
+theorem bddAbove_forwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    BddAbove (forwardFiniteTensorScoreSet G) :=
+  (bddAbove_forwardCommutingScoreSet G).mono (forwardFiniteTensorScoreSet_subset_commuting G)
 
-theorem bddAbove_backwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    BddAbove (backwardTensorScoreSet G) :=
-  (bddAbove_backwardCommutingScoreSet G).mono (backwardTensorScoreSet_subset_commuting G)
+theorem bddAbove_backwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    BddAbove (backwardFiniteTensorScoreSet G) :=
+  (bddAbove_backwardCommutingScoreSet G).mono (backwardFiniteTensorScoreSet_subset_commuting G)
 
 /-! ## Rank-bounded diagonal correlation bound on complete graphs -/
 
@@ -692,9 +693,9 @@ theorem contractionForward_tensor_eigenvalue_le_one {V : Type*} [Fintype V] {dA 
 
 /-- Every feasible finite-dimensional tensor-product score on `⊤ : SimpleGraph V` under Meiburg's
 §6.2 forward-closed NPO is at most `1`. -/
-theorem meiburgForwardTensorValue_top_le_one {V : Type*} [Fintype V] :
-    meiburgForwardTensorValue (⊤ : SimpleGraph V) ≤ 1 := by
-  have h0 : (0 : ℝ) ∈ forwardTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
+theorem meiburgForwardFiniteTensorValue_top_le_one {V : Type*} [Fintype V] :
+    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) ≤ 1 := by
+  have h0 : (0 : ℝ) ∈ forwardFiniteTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
   apply csSup_le ⟨0, h0⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · norm_num
@@ -806,9 +807,9 @@ theorem contractionBackward_tensor_eigenvalue_le_one {V : Type*} [Fintype V] {dA
 
 /-- Every feasible finite-dimensional tensor-product score on `⊤ : SimpleGraph V` under the
 Algorithm-1 backwards-closed NPO is at most `1`. -/
-theorem meiburgBackwardTensorValue_top_le_one {V : Type*} [Fintype V] :
-    meiburgBackwardTensorValue (⊤ : SimpleGraph V) ≤ 1 := by
-  have h0 : (0 : ℝ) ∈ backwardTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
+theorem meiburgBackwardFiniteTensorValue_top_le_one {V : Type*} [Fintype V] :
+    meiburgBackwardFiniteTensorValue (⊤ : SimpleGraph V) ≤ 1 := by
+  have h0 : (0 : ℝ) ∈ backwardFiniteTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
   apply csSup_le ⟨0, h0⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · norm_num
@@ -816,8 +817,8 @@ theorem meiburgBackwardTensorValue_top_le_one {V : Type*} [Fintype V] :
 
 /-- `1`-dimensional tensor-product witness achieving score `1` on any nonempty graph `G`
 under **both** forward-closed and backwards-closed NPO formulations simultaneously. -/
-theorem one_mem_tensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) :
-    (1 : ℝ) ∈ forwardTensorScoreSet G ∧ (1 : ℝ) ∈ backwardTensorScoreSet G := by
+theorem one_mem_finiteTensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) :
+    (1 : ℝ) ∈ forwardFiniteTensorScoreSet G ∧ (1 : ℝ) ∈ backwardFiniteTensorScoreSet G := by
   classical
   inhabit V
   let g₀ : V := default
@@ -896,18 +897,18 @@ theorem one_mem_tensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : Simple
     Or.inr ⟨1, 1, A, A, op, ⟨hcore, hbwd⟩, fun _ => rfl, fun _ => rfl, hscore⟩⟩
 
 /-- **Exact Finite-Dimensional Tensor-Product Value on Complete Graphs (Forward-Closed NPO)**:
-For every nonempty finite type `V`, `meiburgForwardTensorValue (⊤ : SimpleGraph V) = 1`. -/
-theorem meiburgForwardTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
-    meiburgForwardTensorValue (⊤ : SimpleGraph V) = 1 :=
-  le_antisymm meiburgForwardTensorValue_top_le_one
-    (le_csSup (bddAbove_forwardTensorScoreSet _) (one_mem_tensorScoreSets _).1)
+For every nonempty finite type `V`, `meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`. -/
+theorem meiburgForwardFiniteTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
+    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 :=
+  le_antisymm meiburgForwardFiniteTensorValue_top_le_one
+    (le_csSup (bddAbove_forwardFiniteTensorScoreSet _) (one_mem_finiteTensorScoreSets _).1)
 
 /-- **Exact Finite-Dimensional Tensor-Product Value on Complete Graphs (Backwards-Closed NPO)**:
-For every nonempty finite type `V`, `meiburgBackwardTensorValue (⊤ : SimpleGraph V) = 1`. -/
-theorem meiburgBackwardTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
-    meiburgBackwardTensorValue (⊤ : SimpleGraph V) = 1 :=
-  le_antisymm meiburgBackwardTensorValue_top_le_one
-    (le_csSup (bddAbove_backwardTensorScoreSet _) (one_mem_tensorScoreSets _).2)
+For every nonempty finite type `V`, `meiburgBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`. -/
+theorem meiburgBackwardFiniteTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
+    meiburgBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 :=
+  le_antisymm meiburgBackwardFiniteTensorValue_top_le_one
+    (le_csSup (bddAbove_backwardFiniteTensorScoreSet _) (one_mem_finiteTensorScoreSets _).2)
 
 end
 

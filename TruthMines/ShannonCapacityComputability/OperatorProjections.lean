@@ -429,8 +429,10 @@ end CoreValidConsequences
 
 /-! ## Commuting-operator values -/
 
-/-- Set of achievable nonnegative objective values across all complex Hilbert spaces under
-Meiburg's §6.2 forward-closed NPO constraints. -/
+/-- Set of achievable nonnegative objective values across all complex Hilbert spaces `H : Type`
+(in universe `0`, which includes all finite-dimensional `EuclideanSpace ℂ (Fin d)` and separable
+infinite-dimensional `ℓ²` spaces such as `ℓ²(List V × List V)`) under Meiburg's §6.2 forward-closed
+NPO constraints with unmixed §6.4.1 / Appendix-B transitions (`IsMeiburgForwardNPO`). -/
 def forwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (H : Type) (instN : NormedAddCommGroup H)
@@ -441,8 +443,9 @@ def forwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set �
       @HasHermitianSqEigenvalue H instN instI instC
         (@objectiveOp V _ H instN instI instC op) lam }
 
-/-- Set of achievable nonnegative objective values across all complex Hilbert spaces under
-the Algorithm-1 backwards-closed NPO constraints. -/
+/-- Set of achievable nonnegative objective values across all complex Hilbert spaces `H : Type`
+(in universe `0`) under the §4.3 Algorithm-1 backwards-closed NPO constraints with unmixed
+§6.4.1 / Appendix-B transitions (`IsMeiburgBackwardNPO`). -/
 def backwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (H : Type) (instN : NormedAddCommGroup H)

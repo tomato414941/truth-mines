@@ -22,8 +22,8 @@ literal §6.2 mixed formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCor
    `S U_{g,0} S = U_{0,g}` (`S = S†`, `S² = 1`) automatically implies `‖A_g‖ ≤ 1` and `‖B_g‖ ≤ 1`
    on every nonempty finite bipartite tensor space `ℂ^{d_A} ⊗ ℂ^{d_B}` (for arbitrary swap
    involutions `S`), yielding
-   `meiburgLiteralForwardTensorValue (⊤ : SimpleGraph V) = 1` and
-   `meiburgLiteralBackwardTensorValue (⊤ : SimpleGraph V) = 1`.
+   `meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1` and
+   `meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`.
 
 2. **Incompatibility of Literal §6.2 With Meiburg's §6.4.1 Reversible-DFA Completeness**:
    * For **every** finite simple graph `G : SimpleGraph V`, **every** state count `k : ℕ`, and
@@ -36,7 +36,7 @@ literal §6.2 mixed formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCor
    * On the `5`-cycle `C_5 = SimpleGraph.cycleGraph 5` (where `α(C_5) = 2 < √5 ≤ Θ(C_5)`),
      Meiburg's explicit Appendix-A `6`-state reversible partial DFA embedding `meiburgC5NPO` on
      `ℂ^6 ⊗ ℂ^6` satisfies our unmixed `IsMeiburgBackwardNPO (cycleGraph 5)` constraints and
-     achieves exact objective eigenvalue `√5` (`√5 ≤ meiburgBackwardTensorValue (cycleGraph 5)`),
+     achieves exact objective eigenvalue `√5` (`√5 ≤ meiburgBackwardFiniteTensorValue (cycleGraph 5)`),
      whereas under the literal §6.2 mixed condition `meiburgC5NPO` is infeasible and **no**
      `k`-state §6.4.1 reversible-DFA embedding of any size `k` can exceed `2 < √5`.
 
@@ -295,7 +295,7 @@ theorem IsLiteralMixedCoreValid.toContractionCoreValid {V : Type*} {G : SimpleGr
 
 /-- Set of achievable finite-dimensional tensor-product scores under the literal §6.2 mixed
 condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` and forward closure of `F`. -/
-def literalForwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
+def literalForwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
       (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
@@ -308,7 +308,7 @@ def literalForwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : S
 
 /-- Set of achievable finite-dimensional tensor-product scores under the literal §6.2 mixed
 condition `0 ≤ U_{g,0} U_{0,g}† ≤ 1` and Algorithm-1 backwards closure of `F`. -/
-def literalBackwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
+def literalBackwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
       (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
@@ -321,13 +321,13 @@ def literalBackwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : 
 
 /-- Finite-dimensional tensor-product value under the literal §6.2 mixed condition (forward
 closure). -/
-def meiburgLiteralForwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (literalForwardTensorScoreSet G)
+def meiburgLiteralForwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
+  sSup (literalForwardFiniteTensorScoreSet G)
 
 /-- Finite-dimensional tensor-product value under the literal §6.2 mixed condition (backwards
 closure). -/
-def meiburgLiteralBackwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
-  sSup (literalBackwardTensorScoreSet G)
+def meiburgLiteralBackwardFiniteTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
+  sSup (literalBackwardFiniteTensorScoreSet G)
 
 private lemma eigenvalue_eq_zero_of_dim_zero {dA dB : ℕ} (h0 : dA = 0 ∨ dB = 0)
     (M : EuclideanSpace ℂ (Fin dA × Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dA × Fin dB))
@@ -345,8 +345,8 @@ private lemma eigenvalue_eq_zero_of_dim_zero {dA dB : ℕ} (h0 : dA = 0 ∨ dB =
     ext p
     exact hempty.elim p
 
-theorem bddAbove_literalForwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    BddAbove (literalForwardTensorScoreSet G) := by
+theorem bddAbove_literalForwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    BddAbove (literalForwardFiniteTensorScoreSet G) := by
   refine ⟨(Fintype.card V : ℝ), ?_⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · positivity
@@ -356,8 +356,8 @@ theorem bddAbove_literalForwardTensorScoreSet {V : Type*} [Fintype V] (G : Simpl
       rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
       positivity
 
-theorem bddAbove_literalBackwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
-    BddAbove (literalBackwardTensorScoreSet G) := by
+theorem bddAbove_literalBackwardFiniteTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) :
+    BddAbove (literalBackwardFiniteTensorScoreSet G) := by
   refine ⟨(Fintype.card V : ℝ), ?_⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · positivity
@@ -367,8 +367,8 @@ theorem bddAbove_literalBackwardTensorScoreSet {V : Type*} [Fintype V] (G : Simp
       rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
       positivity
 
-theorem one_mem_literalTensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) :
-    (1 : ℝ) ∈ literalForwardTensorScoreSet G ∧ (1 : ℝ) ∈ literalBackwardTensorScoreSet G := by
+theorem one_mem_literalFiniteTensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) :
+    (1 : ℝ) ∈ literalForwardFiniteTensorScoreSet G ∧ (1 : ℝ) ∈ literalBackwardFiniteTensorScoreSet G := by
   classical
   inhabit V
   let g₀ : V := default
@@ -438,11 +438,11 @@ theorem one_mem_literalTensorScoreSets {V : Type*} [Fintype V] [Nonempty V] (G :
     Or.inr ⟨1, 1, A, A, op, ⟨hcore, hbwd⟩, fun _ => rfl, fun _ => rfl, hscore⟩⟩
 
 /-- **Exact Finite-Dimensional Tensor Value on Complete Graphs Under Literal §6.2 (Forward
-Closure)**: `meiburgLiteralForwardTensorValue (⊤ : SimpleGraph V) = 1`. -/
-theorem meiburgLiteralForwardTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
-    meiburgLiteralForwardTensorValue (⊤ : SimpleGraph V) = 1 := by
+Closure)**: `meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`. -/
+theorem meiburgLiteralForwardFiniteTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
+    meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 := by
   apply le_antisymm
-  · have h0 : (0 : ℝ) ∈ literalForwardTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
+  · have h0 : (0 : ℝ) ∈ literalForwardFiniteTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
     apply csSup_le ⟨0, h0⟩
     rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
     · norm_num
@@ -452,15 +452,15 @@ theorem meiburgLiteralForwardTensorValue_top_eq_one {V : Type*} [Fintype V] [Non
       · have h0 : dA = 0 ∨ dB = 0 := by omega
         rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
         norm_num
-  · exact le_csSup (bddAbove_literalForwardTensorScoreSet _)
-      (one_mem_literalTensorScoreSets _).1
+  · exact le_csSup (bddAbove_literalForwardFiniteTensorScoreSet _)
+      (one_mem_literalFiniteTensorScoreSets _).1
 
 /-- **Exact Finite-Dimensional Tensor Value on Complete Graphs Under Literal §6.2 (Backwards
-Closure)**: `meiburgLiteralBackwardTensorValue (⊤ : SimpleGraph V) = 1`. -/
-theorem meiburgLiteralBackwardTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
-    meiburgLiteralBackwardTensorValue (⊤ : SimpleGraph V) = 1 := by
+Closure)**: `meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1`. -/
+theorem meiburgLiteralBackwardFiniteTensorValue_top_eq_one {V : Type*} [Fintype V] [Nonempty V] :
+    meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 := by
   apply le_antisymm
-  · have h0 : (0 : ℝ) ∈ literalBackwardTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
+  · have h0 : (0 : ℝ) ∈ literalBackwardFiniteTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
     apply csSup_le ⟨0, h0⟩
     rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
     · norm_num
@@ -470,8 +470,8 @@ theorem meiburgLiteralBackwardTensorValue_top_eq_one {V : Type*} [Fintype V] [No
       · have h0 : dA = 0 ∨ dB = 0 := by omega
         rw [eigenvalue_eq_zero_of_dim_zero h0 _ hlam]
         norm_num
-  · exact le_csSup (bddAbove_literalBackwardTensorScoreSet _)
-      (one_mem_literalTensorScoreSets _).2
+  · exact le_csSup (bddAbove_literalBackwardFiniteTensorScoreSet _)
+      (one_mem_literalFiniteTensorScoreSets _).2
 
 /-! ## Part 2: Reversible partial DFA §6.4.1 embeddings and the literal §6.2 obstruction on `C_5` -/
 
@@ -1402,10 +1402,10 @@ theorem meiburgC5NPO_hasEigenvalue_sqrt5 :
       simp [ψ, ht₀]
   · simp [ψ, ht]
 
-/-- Under the unmixed partial-isometry formulation, `√5 ≤ meiburgBackwardTensorValue C_5`. -/
-theorem sqrt_five_le_meiburgBackwardTensorValue_cycleGraph5 :
-    Real.sqrt 5 ≤ meiburgBackwardTensorValue (SimpleGraph.cycleGraph 5) := by
-  apply le_csSup (bddAbove_backwardTensorScoreSet _)
+/-- Under the unmixed partial-isometry formulation, `√5 ≤ meiburgBackwardFiniteTensorValue C_5`. -/
+theorem sqrt_five_le_meiburgBackwardFiniteTensorValue_cycleGraph5 :
+    Real.sqrt 5 ≤ meiburgBackwardFiniteTensorValue (SimpleGraph.cycleGraph 5) := by
+  apply le_csSup (bddAbove_backwardFiniteTensorScoreSet _)
   exact Or.inr ⟨6, 6, dfaSubpermOp meiburgC5DFA, dfaSubpermOp meiburgC5DFA, meiburgC5NPO,
     meiburgC5NPO_backwardValid, fun _ => rfl, fun _ => rfl, meiburgC5NPO_hasEigenvalue_sqrt5⟩
 
