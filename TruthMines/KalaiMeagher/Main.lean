@@ -77,10 +77,10 @@ theorem isEar_iff_mem_allEars {sides : ℕ} (hsides : 4 ≤ sides) (chord : Chor
         have hEq : earChord sides hsides apex0 = chord := by
           apply Chord.ext <;> apply Fin.ext
           · unfold earChord mkChord
-            rw [dif_neg (by omega : ¬ (cyclicPred apex0).val < (cyclicSucc apex0).val)]
+            rw [dite_eq_right (by omega : ¬ (cyclicPred apex0).val < (cyclicSucc apex0).val)]
             rw [hSucc0, hOne]
           · unfold earChord mkChord
-            rw [dif_neg (by omega : ¬ (cyclicPred apex0).val < (cyclicSucc apex0).val)]
+            rw [dite_eq_right (by omega : ¬ (cyclicPred apex0).val < (cyclicSucc apex0).val)]
             rw [hPred0, hHi]
         rw [← hEq]
         exact earChord_mem_allEars sides hsides apex0
@@ -96,11 +96,11 @@ theorem isEar_iff_mem_allEars {sides : ℕ} (hsides : 4 ≤ sides) (chord : Chor
           Nat.mod_eq_of_lt (by omega : 1 < sides)]
       have hLo : (earChord sides hsides apex).lo.val = 1 := by
         unfold earChord mkChord
-        rw [dif_neg (by omega : ¬ (cyclicPred apex).val < (cyclicSucc apex).val)]
+        rw [dite_eq_right (by omega : ¬ (cyclicPred apex).val < (cyclicSucc apex).val)]
         exact hSucc
       have hHi : (earChord sides hsides apex).hi.val = sides - 1 := by
         unfold earChord mkChord
-        rw [dif_neg (by omega : ¬ (cyclicPred apex).val < (cyclicSucc apex).val)]
+        rw [dite_eq_right (by omega : ¬ (cyclicPred apex).val < (cyclicSucc apex).val)]
         exact hPred
       omega
     · by_cases hTop : apex.val + 1 = sides
@@ -127,6 +127,109 @@ theorem isEarStar_iff_eq_earStar {sides : ℕ} (ear : Chord sides)
     exact hStar tri
   · rintro rfl tri
     simp only [earStar, Finset.mem_filter, Finset.mem_univ, true_and, mem_triangulation_iff]
+
+private theorem shiftChord_succ_vals {sides : ℕ} (chord : Chord sides) :
+    (chord.hi.val + 1 < sides ∧
+      (shiftChord 1 chord).lo.val = chord.lo.val + 1 ∧
+      (shiftChord 1 chord).hi.val = chord.hi.val + 1) ∨
+    (chord.hi.val + 1 = sides ∧
+      (shiftChord 1 chord).lo.val = 0 ∧
+      (shiftChord 1 chord).hi.val = chord.lo.val + 1) := by
+  have hLoLt : chord.lo.val < chord.hi.val := chord_lo_lt_hi chord
+  have hHiLt : chord.hi.val < sides := chord.hi.isLt
+  have hLoNoWrap : (rotateVertex sides 1 chord.lo).val = chord.lo.val + 1 := by
+    simp [rotateVertex_apply, cyclicShift_val, Nat.mod_eq_of_lt (by omega : chord.lo.val + 1 < sides)]
+  by_cases hWrap : chord.hi.val + 1 < sides
+  · left
+    have hHiNoWrap : (rotateVertex sides 1 chord.hi).val = chord.hi.val + 1 := by
+      simp [rotateVertex_apply, cyclicShift_val, Nat.mod_eq_of_lt hWrap]
+    have hPair := mkChord_lo_hi_of_lt
+      (by omega : (rotateVertex sides 1 chord.lo).val < (rotateVertex sides 1 chord.hi).val)
+      (fun h => chord_lo_ne_hi chord ((rotateVertex sides 1).injective h))
+      (fun h => chord_not_cyclicAdj chord ((cyclicAdj_rotateVertex_iff sides 1 _ _).mp h))
+    refine ⟨hWrap, ?_, ?_⟩
+    · change (mkChord _ _ _ _).lo.val = _; rw [hPair.1, hLoNoWrap]
+    · change (mkChord _ _ _ _).hi.val = _; rw [hPair.2, hHiNoWrap]
+  · right
+    have hTop : chord.hi.val + 1 = sides := by omega
+    have hHiWrap : (rotateVertex sides 1 chord.hi).val = 0 := by
+      simp [rotateVertex_apply, cyclicShift_val, hTop, Nat.mod_self]
+    have hNotLt : ¬ (rotateVertex sides 1 chord.lo).val < (rotateVertex sides 1 chord.hi).val := by
+      omega
+    refine ⟨hTop, ?_, ?_⟩
+    · unfold shiftChord mkChord
+      rw [dite_eq_right hNotLt]
+      exact hHiWrap
+    · unfold shiftChord mkChord
+      rw [dite_eq_right hNotLt]
+      exact hLoNoWrap
+
+private theorem exists_interior_ear (sides : ℕ) (hsides : 4 ≤ sides) (tri : Triangulation sides) :
+    ∃ apex : Fin sides, 1 ≤ apex.val ∧ apex.val + 1 < sides ∧
+      earChord sides hsides apex ∈ tri := by
+  by_cases hQuad : sides = 4
+  · subst hQuad
+    have hCard : tri.val.card = 1 := tri.property.1
+    obtain ⟨c, hIn⟩ := Finset.card_pos.mp (by omega : 0 < tri.val.card)
+    have hLo := c.lo_add_pair_le
+    have hWrap := c.hi_add_succ_lt
+    have hHiLt := c.hi.isLt
+    by_cases hAtOrigin : c.lo.val = 0
+    · refine ⟨⟨1, by omega⟩, by dsimp only; omega, by dsimp only; omega, ?_⟩
+      have hInt := earChord_interior_vals hsides ⟨1, by omega⟩
+        (by dsimp only; omega) (by dsimp only; omega)
+      dsimp only at hInt
+      have hEq : earChord 4 hsides ⟨1, by omega⟩ = c :=
+        Chord.ext (Fin.ext (by omega)) (Fin.ext (by omega))
+      rwa [hEq]
+    · refine ⟨⟨2, by omega⟩, by dsimp only; omega, by dsimp only; omega, ?_⟩
+      have hInt := earChord_interior_vals hsides ⟨2, by omega⟩
+        (by dsimp only; omega) (by dsimp only; omega)
+      dsimp only at hInt
+      have hEq : earChord 4 hsides ⟨2, by omega⟩ = c :=
+        Chord.ext (Fin.ext (by omega)) (Fin.ext (by omega))
+      rwa [hEq]
+  · have hFive : 5 ≤ sides := by omega
+    have hTwo := pair_le_card_ears hFive tri
+    obtain ⟨e₁, he₁, e₂, he₂, hne⟩ := Finset.one_lt_card.mp (by omega : 1 < ((allEars sides hsides).filter (· ∈ tri)).card)
+    obtain ⟨hE₁, hIn₁⟩ := Finset.mem_filter.mp he₁
+    obtain ⟨hE₂, hIn₂⟩ := Finset.mem_filter.mp he₂
+    obtain ⟨a₁, _, rfl⟩ := Finset.mem_image.mp hE₁
+    obtain ⟨a₂, _, rfl⟩ := Finset.mem_image.mp hE₂
+    by_cases hInt₁ : 1 ≤ a₁.val ∧ a₁.val + 1 < sides
+    · exact ⟨a₁, hInt₁.1, hInt₁.2, hIn₁⟩
+    by_cases hInt₂ : 1 ≤ a₂.val ∧ a₂.val + 1 < sides
+    · exact ⟨a₂, hInt₂.1, hInt₂.2, hIn₂⟩
+    exfalso
+    have hBoundary : ∀ a : Fin sides, ¬ (1 ≤ a.val ∧ a.val + 1 < sides) →
+        a = ⟨0, by omega⟩ ∨ a = topApex sides hsides := by
+      intro a hna
+      have hlt := a.isLt
+      by_cases hz : a.val = 0
+      · left; exact Fin.ext hz
+      · right; exact Fin.ext (by dsimp [topApex]; omega)
+    have hCross0Top : ChordsCross (topEar sides hsides) (earChord sides hsides ⟨0, by omega⟩) := by
+      have hTopLo := topEar_lo_val sides hsides
+      have hTopHi := topEar_hi_val sides hsides
+      have hPred0 : (cyclicPred (⟨0, by omega⟩ : Fin sides)).val = sides - 1 := by
+        simp only [cyclicPred_val, Nat.zero_add, Nat.mod_eq_of_lt (by omega : sides - 1 < sides)]
+      have hSucc0 : (cyclicSucc (⟨0, by omega⟩ : Fin sides)).val = 1 := by
+        simp only [cyclicSucc_val, Nat.zero_add, Nat.mod_eq_of_lt (by omega : 1 < sides)]
+      have hZeroLo : (earChord sides hsides ⟨0, by omega⟩).lo.val = 1 := by
+        unfold earChord mkChord
+        rw [dite_eq_right (by omega : ¬ (cyclicPred (⟨0, by omega⟩ : Fin sides)).val < (cyclicSucc (⟨0, by omega⟩ : Fin sides)).val)]
+        exact hSucc0
+      have hZeroHi : (earChord sides hsides ⟨0, by omega⟩).hi.val = sides - 1 := by
+        unfold earChord mkChord
+        rw [dite_eq_right (by omega : ¬ (cyclicPred (⟨0, by omega⟩ : Fin sides)).val < (cyclicSucc (⟨0, by omega⟩ : Fin sides)).val)]
+        exact hPred0
+      left
+      omega
+    rcases hBoundary a₁ hInt₁ with rfl | rfl <;> rcases hBoundary a₂ hInt₂ with rfl | rfl
+    · exact hne rfl
+    · exact tri.property.2 _ hIn₂ _ hIn₁ hCross0Top
+    · exact tri.property.2 _ hIn₁ _ hIn₂ hCross0Top
+    · exact hne rfl
 
 def FullStar (F : Family n) : Prop :=
   ∃ e : Chord n, IsEar e ∧ IsEarStar e F
@@ -925,7 +1028,7 @@ private theorem force_route_weighted {i : ℕ} {S : Record} (hS : S ∈ records 
         h (insert i (outside S i j)))) := by
   have he := congrArg (fun x : ℤ => u s S * x) (force_route hS hi h)
   simp only [erasureTerm, insertionTerm, mul_add, Finset.mul_sum, sum_add_distrib, mul_ite,
-    mul_zero, mul_assoc, mul_left_comm, mul_comm] at he ⊢
+    mul_zero, zero_mul, mul_assoc, mul_left_comm, mul_comm] at he ⊢
   omega
 
 theorem cancellation (hs : 3 ≤ s) (h : Record → ℤ) :
