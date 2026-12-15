@@ -2,14 +2,14 @@ import TruthMines.AbsolutePPTSeparability.WernerStatesAPPT
 import TruthMines.AbsolutePPTSeparability.CovarianceMatrixAPPT
 
 /-!
-# Absolutely PPT Quantum States: All-Dimension Werner Characterization and Covariance Matrix Non-Detection
+# Absolutely PPT Quantum States: All-Dimension Werner Characterization and Trace-Norm Covariance Matrix Non-Detection
 
-Main entry point for `TruthMines.AbsolutePPTSeparability`, resolving two open problems from
+Main entry point for `TruthMines.AbsolutePPTSeparability`, addressing open problems from
 S. Arunachalam, N. Johnston, and V. Russo, *"Is Absolute Separability Determined by the Partial
 Transpose?"*, *Quantum Inf. Comput.* **15**(7&8) (2015), 0694–0720 (`arXiv:1405.5853v3`):
 
-1. **All-Dimension Werner State APPT Characterization** (`arXiv:1405.5853v3`, Section 6.1,
-   Theorem 5 & p. 13):
+1. **All-Dimension Werner State APPT Characterization** (resolved; `arXiv:1405.5853v3`,
+   Section 6.1, Theorem 5 & p. 13):
    - **`wernerState_isAbsolutelyPPT_iff`** (`WernerStatesAPPT.lean`): for every dimension `n ≥ 2`
      and every `α : ℝ`, the `n ⊗ n` Werner operator
      `wernerState n α = (n^2 - n α)⁻¹ • (1 - α • swapMatrix n)` satisfies
@@ -17,13 +17,15 @@ Transpose?"*, *Quantum Inf. Comput.* **15**(7&8) (2015), 0694–0720 (`arXiv:140
    - **`effect_partialTransposeB_bounds`** (`WernerProjectionPT.lean`): sharp partial-transpose
      operator bounds for sub-antisymmetric-rank bipartite Hermitian effects.
 
-2. **All-Dimension Covariance Matrix Criterion Non-Detection on Absolutely PPT States**
-   (`arXiv:1405.5853v3`, Section 7, p. 21; O. Gittsovich, O. Gühne, P. Hyllus, and J. Eisert,
-   *Phys. Rev. A* **78**, 052319 (2008), Proposition IV.2, Eq. (42)):
+2. **All-Dimension Trace-Norm Covariance Matrix Criterion Non-Detection on Absolutely PPT States**
+   (partial progress on `arXiv:1405.5853v3`, Section 7, for O. Gittsovich, O. Gühne, P. Hyllus,
+   and J. Eisert, *Phys. Rev. A* **78**, 052319 (2008), `arXiv:0803.0757v3`, Proposition IV.2,
+   Eq. (42)):
    - **`nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT`** (`CovarianceMatrixAPPT.lean`):
      for every `m, n ≥ 2`, every absolutely PPT state `ρ` on `ℂ^m ⊗ ℂ^n`, and all finite
      Hilbert–Schmidt orthonormal Hermitian observable families `A` and `B`,
-     `‖C(ρ, A, B)‖_Tr^2 ≤ (1 - Tr(ρ_A^2)) (1 - Tr(ρ_B^2))`.
+     `‖C(ρ, A, B)‖_Tr^2 ≤ (1 - Tr(ρ_A^2)) (1 - Tr(ρ_B^2))`. The full block-matrix CMC
+     (`γ(ρ) ≥ κ_A ⊕ κ_B`, Proposition III.1) and its locally filtered strengthenings remain open.
    - **`nuclearNorm_crossCovarianceMatrix_sq_le_of_isSeparableState`**
      (`LegendreCovarianceWitness.lean`): soundness of the trace-norm Covariance Matrix Criterion on
      all separable states across all dimensions `m, n ≥ 1`.
