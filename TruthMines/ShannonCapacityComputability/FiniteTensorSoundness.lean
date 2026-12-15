@@ -249,7 +249,8 @@ theorem swapBipartite_intertwine {d : ℕ}
 /-! ## Finite-dimensional tensor-product values -/
 
 /-- Set of achievable nonnegative objective values across all finite-dimensional tensor-product
-Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` under Meiburg's literal §5.2 forward-closed NPO constraints. -/
+Hilbert spaces `ℂ^{dA} ⊗ ℂ^{dB}` under Meiburg's §6.2 forward-closed NPO constraints
+(with arbitrary swap involution `S` and unmixed partial-isometry transitions). -/
 def forwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (dA dB : ℕ)
@@ -274,7 +275,7 @@ def backwardTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ
       (∀ h : V, op.U_R h = kronRight (B h)) ∧
       HasHermitianSqEigenvalue (objectiveOp op) lam }
 
-/-- Finite-dimensional tensor-product value of Meiburg's literal §5.2 forward-closed NPO. -/
+/-- Finite-dimensional tensor-product value of Meiburg's §6.2 forward-closed NPO. -/
 def meiburgForwardTensorValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (forwardTensorScoreSet G)
 
@@ -357,7 +358,7 @@ theorem wordProd_kron_eq {V : Type*} {dA dB : ℕ}
     (A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA)))
     (B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB)))
     (op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB)))
-    (hcore : IsMeiburgCoreValid (⊤ : SimpleGraph V) op)
+    (hcore : IsContractionCoreValid (⊤ : SimpleGraph V) op)
     (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
     (hUR : ∀ h : V, op.U_R h = kronRight (B h)) :
     ∀ {n : ℕ} (w u : Fin (n + 1) → V),
@@ -446,13 +447,13 @@ theorem le_one_of_pow_le {lam C : ℝ} (hpow : ∀ n : ℕ, lam ^ n ≤ C) :
 
 /-! ## Exact finite-dimensional tensor-product value `= 1` on complete graphs -/
 
-/-- Word-operator norm bound on `ℂ^{dA} ⊗ ℂ^{dB}` from core-valid `U_L g = kronLeft (A g)` and
-`U_R h = kronRight (B h)`. -/
+/-- Word-operator norm bound on `ℂ^{dA} ⊗ ℂ^{dB}` from contraction-valid `U_L g = kronLeft (A g)`
+and `U_R h = kronRight (B h)`. -/
 theorem norm_kron_wordProd_le_one {V : Type*} {dA dB : ℕ}
     {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
     {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
     {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
-    (hcore : IsMeiburgCoreValid (⊤ : SimpleGraph V) op)
+    (hcore : IsContractionCoreValid (⊤ : SimpleGraph V) op)
     (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
     (hUR : ∀ h : V, op.U_R h = kronRight (B h)) :
     ∀ {n : ℕ} (w : Fin n → V),
@@ -479,7 +480,7 @@ theorem diag_kron_wordProd_eq {V : Type*} {dA dB : ℕ}
     {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
     {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
     {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
-    (hcore : IsMeiburgCoreValid (⊤ : SimpleGraph V) op)
+    (hcore : IsContractionCoreValid (⊤ : SimpleGraph V) op)
     (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
     (hUR : ∀ h : V, op.U_R h = kronRight (B h))
     {ψ : EuclideanSpace ℂ (Fin dA × Fin dB)} (hDψ : op.D ψ = ψ) :
@@ -505,7 +506,7 @@ theorem sum_kron_wordProd_eq_pow {V : Type*} [Fintype V] {dA dB : ℕ}
     {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
     {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
     {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
-    (hcore : IsMeiburgCoreValid (⊤ : SimpleGraph V) op)
+    (hcore : IsContractionCoreValid (⊤ : SimpleGraph V) op)
     (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
     (hUR : ∀ h : V, op.U_R h = kronRight (B h))
     {ψ : EuclideanSpace ℂ (Fin dA × Fin dB)} {lam : ℝ}
@@ -562,7 +563,7 @@ theorem eigenvalue_le_one_of_word_orth {V : Type*} [Fintype V] {dA dB : ℕ}
     {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
     {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
     {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
-    (hcore : IsMeiburgCoreValid (⊤ : SimpleGraph V) op)
+    (hcore : IsContractionCoreValid (⊤ : SimpleGraph V) op)
     (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
     (hUR : ∀ h : V, op.U_R h = kronRight (B h))
     {ψ : EuclideanSpace ℂ (Fin dA × Fin dB)} {lam : ℝ}
@@ -619,62 +620,180 @@ theorem eigenvalue_le_one_of_word_orth {V : Type*} [Fintype V] {dA dB : ℕ}
     _ = (S.card : ℝ) := by simp
     _ ≤ (Fintype.card ι : ℝ) := by exact_mod_cast hcard_le
 
+/-- Contraction-only finite-dimensional tensor upper bound on `⊤ : SimpleGraph V` (forward-closed
+`F`, arbitrary swap involution `S`, no partial-isometry idempotence needed): every achievable
+objective score is at most `1`. -/
+theorem contractionForward_tensor_eigenvalue_le_one {V : Type*} [Fintype V] {dA dB : ℕ}
+    {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
+    {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
+    {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
+    (hvalid : IsContractionForwardNPO (⊤ : SimpleGraph V) op)
+    (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
+    (hUR : ∀ h : V, op.U_R h = kronRight (B h))
+    {lam : ℝ} (hlam : HasHermitianSqEigenvalue (objectiveOp op) lam) :
+    lam ≤ 1 := by
+  rcases (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam.1).mpr hlam with
+      rfl | ⟨hpos, ψ₀, hψ₀, hMψ₀⟩
+  · norm_num
+  · have hnorm_ne : ‖ψ₀‖ ≠ 0 := norm_ne_zero_iff.mpr hψ₀
+    let ψ := ((‖ψ₀‖ : ℂ)⁻¹) • ψ₀
+    have hnorm : ‖ψ‖ = 1 := by simp [ψ, norm_smul, hnorm_ne]
+    have hMψ : objectiveOp op ψ = (lam : ℂ) • ψ := by
+      dsimp only [ψ]; rw [map_smul, hMψ₀, smul_comm]
+    have hDψ : op.D ψ = ψ := by
+      have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hpos.ne'
+      have h1 : op.D ((lam : ℂ) • ψ) = (lam : ℂ) • ψ := by
+        rw [← hMψ]
+        unfold objectiveOp
+        change (op.D * (op.D * (∑ g : V, op.U g g) * op.D)) ψ = _
+        rw [← mul_assoc, ← mul_assoc, hvalid.1.diag_idem]
+      rw [map_smul] at h1
+      exact smul_right_injective _ hlamC h1
+    have hzero : ∀ {n : ℕ} (w u : Fin n → V), w ≠ u →
+        (kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ = 0 := by
+      intro n
+      induction n with
+      | zero =>
+          intro w u hne
+          exact False.elim (hne (Subsingleton.elim w u))
+      | succ m ih =>
+          intro w u hne
+          rw [wordProd_kron_eq A B op hvalid.1 hUL hUR w u]
+          let w' : Fin m → V := fun i => w i.succ
+          let u' : Fin m → V := fun i => u i.succ
+          by_cases htail : w' = u'
+          · have h0 : w 0 ≠ u 0 := by
+              intro hEq0
+              apply hne
+              ext i
+              refine Fin.cases hEq0 (fun j => congrFun htail j) i
+            have hadj : (⊤ : SimpleGraph V).Adj (w 0) (u 0) := h0
+            change op.U (w 0) (u 0)
+              ((kronLeft (dB := dB) (wordProd A w') *
+                kronRight (dA := dA) (wordProd B u')) ψ) = 0
+            rw [← htail, ← diag_kron_wordProd_eq hvalid.1 hUL hUR hDψ w']
+            change (op.U (w 0) (u 0) * op.D) _ = 0
+            rw [hvalid.edge_mul_diag_eq_zero hadj, zero_apply]
+          · change op.U (w 0) (u 0)
+              ((kronLeft (dB := dB) (wordProd A w') *
+                kronRight (dA := dA) (wordProd B u')) ψ) = 0
+            rw [ih w' u' htail, map_zero]
+    exact eigenvalue_le_one_of_word_orth hvalid.1 hUL hUR hpos hnorm hDψ hMψ
+      (fun w u hne => by rw [hzero w u hne, inner_zero_right])
+
 /-- Every feasible finite-dimensional tensor-product score on `⊤ : SimpleGraph V` under Meiburg's
-literal §5.2 forward-closed NPO is at most `1`. -/
+§6.2 forward-closed NPO is at most `1`. -/
 theorem meiburgForwardTensorValue_top_le_one {V : Type*} [Fintype V] :
     meiburgForwardTensorValue (⊤ : SimpleGraph V) ≤ 1 := by
   have h0 : (0 : ℝ) ∈ forwardTensorScoreSet (⊤ : SimpleGraph V) := Or.inl rfl
   apply csSup_le ⟨0, h0⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · norm_num
-  · rcases (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam.1).mpr hlam with
+  · exact contractionForward_tensor_eigenvalue_le_one hvalid.toContractionForwardNPO hUL hUR hlam
+
+/-- Contraction-only finite-dimensional tensor upper bound on `⊤ : SimpleGraph V` (Algorithm-1
+backwards-closed `F`, arbitrary swap involution `S`, no partial-isometry idempotence needed):
+every achievable objective score is at most `1`. -/
+theorem contractionBackward_tensor_eigenvalue_le_one {V : Type*} [Fintype V] {dA dB : ℕ}
+    {A : V → (EuclideanSpace ℂ (Fin dA) →L[ℂ] EuclideanSpace ℂ (Fin dA))}
+    {B : V → (EuclideanSpace ℂ (Fin dB) →L[ℂ] EuclideanSpace ℂ (Fin dB))}
+    {op : MeiburgNPOOperatorData V (EuclideanSpace ℂ (Fin dA × Fin dB))}
+    (hvalid : IsContractionBackwardNPO (⊤ : SimpleGraph V) op)
+    (hUL : ∀ g : V, op.U_L g = kronLeft (A g))
+    (hUR : ∀ h : V, op.U_R h = kronRight (B h))
+    {lam : ℝ} (hlam : HasHermitianSqEigenvalue (objectiveOp op) lam) :
+    lam ≤ 1 := by
+  rcases (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam.1).mpr hlam with
       rfl | ⟨hpos, ψ₀, hψ₀, hMψ₀⟩
-    · norm_num
-    · have hnorm_ne : ‖ψ₀‖ ≠ 0 := norm_ne_zero_iff.mpr hψ₀
-      let ψ := ((‖ψ₀‖ : ℂ)⁻¹) • ψ₀
-      have hnorm : ‖ψ‖ = 1 := by simp [ψ, norm_smul, hnorm_ne]
-      have hMψ : objectiveOp op ψ = (lam : ℂ) • ψ := by
-        dsimp only [ψ]; rw [map_smul, hMψ₀, smul_comm]
-      have hDψ : op.D ψ = ψ := by
-        have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hpos.ne'
-        have h1 : op.D ((lam : ℂ) • ψ) = (lam : ℂ) • ψ := by
-          rw [← hMψ]
-          unfold objectiveOp
-          change (op.D * (op.D * (∑ g : V, op.U g g) * op.D)) ψ = _
-          rw [← mul_assoc, ← mul_assoc, hvalid.1.diag_idem]
-        rw [map_smul] at h1
-        exact smul_right_injective _ hlamC h1
-      have hzero : ∀ {n : ℕ} (w u : Fin n → V), w ≠ u →
-          (kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ = 0 := by
-        intro n
-        induction n with
-        | zero =>
-            intro w u hne
-            exact False.elim (hne (Subsingleton.elim w u))
-        | succ m ih =>
-            intro w u hne
-            rw [wordProd_kron_eq A B op hvalid.1 hUL hUR w u]
-            let w' : Fin m → V := fun i => w i.succ
-            let u' : Fin m → V := fun i => u i.succ
-            by_cases htail : w' = u'
-            · have h0 : w 0 ≠ u 0 := by
-                intro hEq0
-                apply hne
-                ext i
-                refine Fin.cases hEq0 (fun j => congrFun htail j) i
-              have hadj : (⊤ : SimpleGraph V).Adj (w 0) (u 0) := h0
-              change op.U (w 0) (u 0)
-                ((kronLeft (dB := dB) (wordProd A w') *
-                  kronRight (dA := dA) (wordProd B u')) ψ) = 0
-              rw [← htail, ← diag_kron_wordProd_eq hvalid.1 hUL hUR hDψ w']
-              change (op.U (w 0) (u 0) * op.D) _ = 0
-              rw [hvalid.edge_mul_diag_eq_zero hadj, zero_apply]
-            · change op.U (w 0) (u 0)
-                ((kronLeft (dB := dB) (wordProd A w') *
-                  kronRight (dA := dA) (wordProd B u')) ψ) = 0
-              rw [ih w' u' htail, map_zero]
-      exact eigenvalue_le_one_of_word_orth hvalid.1 hUL hUR hpos hnorm hDψ hMψ
-        (fun w u hne => by rw [hzero w u hne, inner_zero_right])
+  · norm_num
+  · have hnorm_ne : ‖ψ₀‖ ≠ 0 := norm_ne_zero_iff.mpr hψ₀
+    let ψ := ((‖ψ₀‖ : ℂ)⁻¹) • ψ₀
+    have hnorm : ‖ψ‖ = 1 := by simp [ψ, norm_smul, hnorm_ne]
+    have hMψ : objectiveOp op ψ = (lam : ℂ) • ψ := by
+      dsimp only [ψ]; rw [map_smul, hMψ₀, smul_comm]
+    have hDψ : op.D ψ = ψ := by
+      have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hpos.ne'
+      have h1 : op.D ((lam : ℂ) • ψ) = (lam : ℂ) • ψ := by
+        rw [← hMψ]
+        unfold objectiveOp
+        change (op.D * (op.D * (∑ g : V, op.U g g) * op.D)) ψ = _
+        rw [← mul_assoc, ← mul_assoc, hvalid.1.diag_idem]
+      rw [map_smul] at h1
+      exact smul_right_injective _ hlamC h1
+    have hFU : ∀ g h : V, op.F * op.U g h = op.F * op.U g h * op.F := by
+      intro g h
+      by_cases hgh : g = h
+      · subst hgh
+        have h1 : op.F * star (op.U g g) * op.F = star (op.U g g) * op.F := by
+          have hc := hvalid.2.1 g
+          rw [← star_star (op.U g g)] at hc
+          have := (proj_conj_eq_iff hvalid.1.final_selfAdjoint hvalid.1.final_idem
+            (star (op.U g g))).mp (by simpa [star_star] using hc)
+          exact this
+        have hs := congrArg star h1
+        simpa [star_mul, hvalid.1.final_selfAdjoint, mul_assoc] using hs.symm
+      · have hadj : (⊤ : SimpleGraph V).Adj g h := hgh
+        have h1 : op.F * star (op.U g h) * op.F = star (op.U g h) * op.F :=
+          (proj_conj_eq_iff hvalid.1.final_selfAdjoint hvalid.1.final_idem
+            (star (op.U g h))).mp (by simpa [star_star] using hvalid.2.2 g h hadj)
+        have hs := congrArg star h1
+        simpa [star_mul, hvalid.1.final_selfAdjoint, mul_assoc] using hs.symm
+    have hFzero : ∀ {n : ℕ} (w u : Fin n → V), w ≠ u →
+        op.F ((kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ) =
+          0 := by
+      intro n
+      induction n with
+      | zero =>
+          intro w u hne
+          exact False.elim (hne (Subsingleton.elim w u))
+      | succ m ih =>
+          intro w u hne
+          rw [wordProd_kron_eq A B op hvalid.1 hUL hUR w u]
+          let w' : Fin m → V := fun i => w i.succ
+          let u' : Fin m → V := fun i => u i.succ
+          by_cases htail : w' = u'
+          · have h0 : w 0 ≠ u 0 := by
+              intro hEq0
+              apply hne
+              ext i
+              refine Fin.cases hEq0 (fun j => congrFun htail j) i
+            have hadj : (⊤ : SimpleGraph V).Adj (w 0) (u 0) := h0
+            change op.F (op.U (w 0) (u 0)
+              ((kronLeft (dB := dB) (wordProd A w') *
+                kronRight (dA := dA) (wordProd B u')) ψ)) = 0
+            rw [← htail, ← diag_kron_wordProd_eq hvalid.1 hUL hUR hDψ w']
+            change (op.F * op.U (w 0) (u 0) * op.D) _ = 0
+            rw [hvalid.1.final_mul_u_diag_eq_zero hadj, zero_apply]
+          · change (op.F * op.U (w 0) (u 0))
+              ((kronLeft (dB := dB) (wordProd A w') *
+                kronRight (dA := dA) (wordProd B u')) ψ) = 0
+            rw [hFU (w 0) (u 0)]
+            change op.F (op.U (w 0) (u 0) (op.F
+              ((kronLeft (dB := dB) (wordProd A w') *
+                kronRight (dA := dA) (wordProd B u')) ψ))) = 0
+            rw [ih w' u' htail, map_zero, map_zero]
+    have hFψ : op.F ψ = ψ := by
+      calc
+        op.F ψ = op.F (op.D ψ) := by rw [hDψ]
+        _ = (op.F * op.D) ψ := rfl
+        _ = op.D ψ := by rw [hvalid.1.final_mul_diag]
+        _ = ψ := hDψ
+    refine eigenvalue_le_one_of_word_orth hvalid.1 hUL hUR hpos hnorm hDψ hMψ ?_
+    intro n w u hne
+    calc
+      ⟪ψ, (kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ⟫_ℂ
+          = ⟪op.F ψ,
+              (kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ⟫_ℂ := by
+            rw [hFψ]
+      _ = ⟪ψ, (star op.F)
+            ((kronLeft (dB := dB) (wordProd A w) *
+              kronRight (dA := dA) (wordProd B u)) ψ)⟫_ℂ := by
+            rw [star_eq_adjoint, adjoint_inner_right]
+      _ = ⟪ψ, op.F
+            ((kronLeft (dB := dB) (wordProd A w) *
+              kronRight (dA := dA) (wordProd B u)) ψ)⟫_ℂ := by
+            rw [hvalid.1.final_selfAdjoint]
+      _ = 0 := by rw [hFzero w u hne, inner_zero_right]
 
 /-- Every feasible finite-dimensional tensor-product score on `⊤ : SimpleGraph V` under the
 Algorithm-1 backwards-closed NPO is at most `1`. -/
@@ -684,97 +803,7 @@ theorem meiburgBackwardTensorValue_top_le_one {V : Type*} [Fintype V] :
   apply csSup_le ⟨0, h0⟩
   rintro lam (rfl | ⟨dA, dB, A, B, op, hvalid, hUL, hUR, hlam⟩)
   · norm_num
-  · rcases (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam.1).mpr hlam with
-      rfl | ⟨hpos, ψ₀, hψ₀, hMψ₀⟩
-    · norm_num
-    · have hnorm_ne : ‖ψ₀‖ ≠ 0 := norm_ne_zero_iff.mpr hψ₀
-      let ψ := ((‖ψ₀‖ : ℂ)⁻¹) • ψ₀
-      have hnorm : ‖ψ‖ = 1 := by simp [ψ, norm_smul, hnorm_ne]
-      have hMψ : objectiveOp op ψ = (lam : ℂ) • ψ := by
-        dsimp only [ψ]; rw [map_smul, hMψ₀, smul_comm]
-      have hDψ : op.D ψ = ψ := by
-        have hlamC : (lam : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hpos.ne'
-        have h1 : op.D ((lam : ℂ) • ψ) = (lam : ℂ) • ψ := by
-          rw [← hMψ]
-          unfold objectiveOp
-          change (op.D * (op.D * (∑ g : V, op.U g g) * op.D)) ψ = _
-          rw [← mul_assoc, ← mul_assoc, hvalid.1.diag_idem]
-        rw [map_smul] at h1
-        exact smul_right_injective _ hlamC h1
-      have hFU : ∀ g h : V, op.F * op.U g h = op.F * op.U g h * op.F := by
-        intro g h
-        by_cases hgh : g = h
-        · subst hgh
-          have h1 : op.F * star (op.U g g) * op.F = star (op.U g g) * op.F := by
-            have hc := hvalid.2.1 g
-            rw [← star_star (op.U g g)] at hc
-            have := (proj_conj_eq_iff hvalid.1.final_selfAdjoint hvalid.1.final_idem
-              (star (op.U g g))).mp (by simpa [star_star] using hc)
-            exact this
-          have hs := congrArg star h1
-          simpa [star_mul, hvalid.1.final_selfAdjoint, mul_assoc] using hs.symm
-        · have hadj : (⊤ : SimpleGraph V).Adj g h := hgh
-          have h1 : op.F * star (op.U g h) * op.F = star (op.U g h) * op.F :=
-            (proj_conj_eq_iff hvalid.1.final_selfAdjoint hvalid.1.final_idem
-              (star (op.U g h))).mp (by simpa [star_star] using hvalid.2.2 g h hadj)
-          have hs := congrArg star h1
-          simpa [star_mul, hvalid.1.final_selfAdjoint, mul_assoc] using hs.symm
-      have hFzero : ∀ {n : ℕ} (w u : Fin n → V), w ≠ u →
-          op.F ((kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ) =
-            0 := by
-        intro n
-        induction n with
-        | zero =>
-            intro w u hne
-            exact False.elim (hne (Subsingleton.elim w u))
-        | succ m ih =>
-            intro w u hne
-            rw [wordProd_kron_eq A B op hvalid.1 hUL hUR w u]
-            let w' : Fin m → V := fun i => w i.succ
-            let u' : Fin m → V := fun i => u i.succ
-            by_cases htail : w' = u'
-            · have h0 : w 0 ≠ u 0 := by
-                intro hEq0
-                apply hne
-                ext i
-                refine Fin.cases hEq0 (fun j => congrFun htail j) i
-              have hadj : (⊤ : SimpleGraph V).Adj (w 0) (u 0) := h0
-              change op.F (op.U (w 0) (u 0)
-                ((kronLeft (dB := dB) (wordProd A w') *
-                  kronRight (dA := dA) (wordProd B u')) ψ)) = 0
-              rw [← htail, ← diag_kron_wordProd_eq hvalid.1 hUL hUR hDψ w']
-              change (op.F * op.U (w 0) (u 0) * op.D) _ = 0
-              rw [hvalid.1.final_mul_u_diag_eq_zero hadj, zero_apply]
-            · change (op.F * op.U (w 0) (u 0))
-                ((kronLeft (dB := dB) (wordProd A w') *
-                  kronRight (dA := dA) (wordProd B u')) ψ) = 0
-              rw [hFU (w 0) (u 0)]
-              change op.F (op.U (w 0) (u 0) (op.F
-                ((kronLeft (dB := dB) (wordProd A w') *
-                  kronRight (dA := dA) (wordProd B u')) ψ))) = 0
-              rw [ih w' u' htail, map_zero, map_zero]
-      have hFψ : op.F ψ = ψ := by
-        calc
-          op.F ψ = op.F (op.D ψ) := by rw [hDψ]
-          _ = (op.F * op.D) ψ := rfl
-          _ = op.D ψ := by rw [hvalid.1.final_mul_diag]
-          _ = ψ := hDψ
-      refine eigenvalue_le_one_of_word_orth hvalid.1 hUL hUR hpos hnorm hDψ hMψ ?_
-      intro n w u hne
-      calc
-        ⟪ψ, (kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ⟫_ℂ
-            = ⟪op.F ψ,
-                (kronLeft (dB := dB) (wordProd A w) * kronRight (dA := dA) (wordProd B u)) ψ⟫_ℂ := by
-              rw [hFψ]
-        _ = ⟪ψ, (star op.F)
-              ((kronLeft (dB := dB) (wordProd A w) *
-                kronRight (dA := dA) (wordProd B u)) ψ)⟫_ℂ := by
-              rw [star_eq_adjoint, adjoint_inner_right]
-        _ = ⟪ψ, op.F
-              ((kronLeft (dB := dB) (wordProd A w) *
-                kronRight (dA := dA) (wordProd B u)) ψ)⟫_ℂ := by
-              rw [hvalid.1.final_selfAdjoint]
-        _ = 0 := by rw [hFzero w u hne, inner_zero_right]
+  · exact contractionBackward_tensor_eigenvalue_le_one hvalid.toContractionBackwardNPO hUL hUR hlam
 
 /-- `1`-dimensional tensor-product witness achieving score `1` on any nonempty graph `G`
 under **both** forward-closed and backwards-closed NPO formulations simultaneously. -/

@@ -9,14 +9,17 @@ Formalizes the operator constraints, objective operator, Appendix-C Hermitianiza
 and core equivalences of the noncommutative polynomial optimization (NPO) problem introduced by
 Alexander Meiburg, *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
-`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985`, Sections 5.2–5.5 and Appendices B–C).
+`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Sections 6.2–6.5 and Appendices B–C).
 
-To ensure complete model fidelity, we formalize **both** variants of the final-state closure
-constraint on `F`:
-1. `IsForwardFinalClosed`: Meiburg's literal Section 5.2 Equations (12)–(13)
+To ensure complete model fidelity across both the closure direction on `F` and the transition
+positivity constraint in Section 6.2, we formalize:
+1. `IsForwardFinalClosed`: Meiburg's literal Section 6.2 Equations (12)–(13)
    (`F U_{g,h} F U_{g,h}† F = U_{g,h} F U_{g,h}†`).
-2. `IsBackwardFinalClosed`: the backwards-reachability closure matching Meiburg's Algorithm 1
-   (`F U_{g,h}† F U_{g,h} F = U_{g,h}† F U_{g,h}`).
+2. `IsBackwardFinalClosed`: the backwards-reachability closure matching Meiburg's Section 4.3
+   Algorithm 1 (`F U_{g,h}† F U_{g,h} F = U_{g,h}† F U_{g,h}`).
+3. Both the unmixed partial-isometry / contraction constraints (`IsMeiburgCoreValid` /
+   `IsContractionCoreValid`, matching Section 6.4.1 and Appendix B) and the literal Section 6.2
+   mixed positivity constraint `0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`IsLiteralMixedCoreValid`).
 
 We also prove Meiburg's Appendix-C Hermitianization equivalence (`M ψ = λ ψ ↔ M P = P²` with
 self-adjoint `P` having eigenvalue `λ`) on arbitrary complex Hilbert spaces, and evaluate
@@ -83,7 +86,7 @@ theorem shannonCapacity_top {V : Type*} [Fintype V] [Nonempty V] :
 /-! ## Operator tuple and Meiburg's NPO constraints -/
 
 /-- Operator assignment `(U_{g,0}, U_{0,h}, U_{g,h}, S, D, F)` on a complex Hilbert space `H`
-indexed by vertices `V` of a graph `G`, as in Meiburg (`arXiv:2403.10985`, §5.2 & Appendix B). -/
+indexed by vertices `V` of a graph `G`, as in Meiburg (`arXiv:2403.10985v1`, §6.2 & Appendix B). -/
 structure MeiburgNPOOperatorData (V : Type*) (H : Type*)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] where
   /-- Left transition operators `U_{g,0}`. -/
@@ -99,8 +102,35 @@ structure MeiburgNPOOperatorData (V : Type*) (H : Type*)
   /-- Final-subspace orthogonal projection `F`. -/
   F : H →L[ℂ] H
 
-/-- Core algebraic and Loewner-positivity constraints shared by Meiburg's NPO formulations
-(`arXiv:2403.10985`, §5.2 Eqs. (11), (14)–(16) and Appendix B). -/
+/-- Contraction-only core constraints (`‖U_{g,0}‖ ≤ 1`, `‖U_{0,g}‖ ≤ 1` without partial-isometry
+idempotence), sufficient for all finite-dimensional tensor-product upper bounds
+(`arXiv:2403.10985v1`, §6.2 Eqs. (11), (14)–(17)). -/
+structure IsContractionCoreValid {V : Type*} (G : SimpleGraph V)
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (op : MeiburgNPOOperatorData V H) : Prop where
+  comm : ∀ g h : V, op.U_R h * op.U_L g = op.U_L g * op.U_R h
+  prod_eq : ∀ g h : V, op.U g h = op.U_L g * op.U_R h
+  norm_ul_le : ∀ g : V, ‖op.U_L g‖ ≤ 1
+  norm_ur_le : ∀ g : V, ‖op.U_R g‖ ≤ 1
+  swap_selfAdjoint : star op.S = op.S
+  swap_sq : op.S * op.S = 1
+  swap_intertwine : ∀ g : V, op.S * op.U_L g = op.U_R g * op.S
+  diag_selfAdjoint : star op.D = op.D
+  diag_idem : op.D * op.D = op.D
+  final_selfAdjoint : star op.F = op.F
+  final_idem : op.F * op.F = op.F
+  swap_comm_diag : op.S * op.D = op.D * op.S
+  swap_comm_final : op.S * op.F = op.F * op.S
+  diag_comm_final : op.D * op.F = op.F * op.D
+  diag_le_final : op.D ≤ op.F
+  diag_closed : ∀ g : V,
+    op.D * op.U g g * op.D * star (op.U g g) * op.D = op.U g g * op.D * star (op.U g g)
+  confusable_orth : ∀ g h : V, G.Adj g h →
+    op.F * op.U g h * op.D * star (op.U g h) * op.F = 0
+
+/-- Core algebraic and Loewner-positivity constraints with unmixed partial-isometry / contraction
+bounds matching Meiburg's §6.4.1 subpermutation embedding and Appendix B (`arXiv:2403.10985v1`,
+§6.2 Eqs. (11), (14)–(17), §6.4.1, and Appendix B). -/
 structure IsMeiburgCoreValid {V : Type*} (G : SimpleGraph V)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : Prop where
@@ -128,8 +158,33 @@ structure IsMeiburgCoreValid {V : Type*} (G : SimpleGraph V)
   confusable_orth : ∀ g h : V, G.Adj g h →
     op.F * op.U g h * op.D * star (op.U g h) * op.F = 0
 
+/-- Core constraints using the literal Section 6.2 mixed positivity formula
+`0 ≤ U_{g,0} U_{0,g}† ≤ 1` (`arXiv:2403.10985v1`, §6.2 line 346 and Eqs. (11), (14)–(17)). -/
+structure IsLiteralMixedCoreValid {V : Type*} (G : SimpleGraph V)
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (op : MeiburgNPOOperatorData V H) : Prop where
+  comm : ∀ g h : V, op.U_R h * op.U_L g = op.U_L g * op.U_R h
+  prod_eq : ∀ g h : V, op.U g h = op.U_L g * op.U_R h
+  mixed_le : ∀ g : V,
+    0 ≤ op.U_L g * star (op.U_R g) ∧ op.U_L g * star (op.U_R g) ≤ 1
+  swap_selfAdjoint : star op.S = op.S
+  swap_sq : op.S * op.S = 1
+  swap_intertwine : ∀ g : V, op.S * op.U_L g = op.U_R g * op.S
+  diag_selfAdjoint : star op.D = op.D
+  diag_idem : op.D * op.D = op.D
+  final_selfAdjoint : star op.F = op.F
+  final_idem : op.F * op.F = op.F
+  swap_comm_diag : op.S * op.D = op.D * op.S
+  swap_comm_final : op.S * op.F = op.F * op.S
+  diag_comm_final : op.D * op.F = op.F * op.D
+  diag_le_final : op.D ≤ op.F
+  diag_closed : ∀ g : V,
+    op.D * op.U g g * op.D * star (op.U g g) * op.D = op.U g g * op.D * star (op.U g g)
+  confusable_orth : ∀ g h : V, G.Adj g h →
+    op.F * op.U g h * op.D * star (op.U g h) * op.F = 0
+
 /-- Literal forward closure of `F` under `U_{g,g}` and confusable `U_{g,h}`
-(Meiburg `arXiv:2403.10985`, §5.2 Eqs. (12)–(13)). -/
+(Meiburg `arXiv:2403.10985v1`, §6.2 Eqs. (12)–(13)). -/
 def IsForwardFinalClosed {V : Type*} (G : SimpleGraph V)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : Prop :=
@@ -139,7 +194,7 @@ def IsForwardFinalClosed {V : Type*} (G : SimpleGraph V)
     op.F * op.U g h * op.F * star (op.U g h) * op.F = op.U g h * op.F * star (op.U g h))
 
 /-- Algorithm-1 backwards-reachability closure of `F` under `U_{g,g}†` and confusable `U_{g,h}†`
-(matching `alg:check` in Meiburg `arXiv:2403.10985`, §3.3). -/
+(matching `alg:check` in Meiburg `arXiv:2403.10985v1`, §4.3). -/
 def IsBackwardFinalClosed {V : Type*} (G : SimpleGraph V)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : Prop :=
@@ -148,30 +203,46 @@ def IsBackwardFinalClosed {V : Type*} (G : SimpleGraph V)
   (∀ g h : V, G.Adj g h →
     op.F * star (op.U g h) * op.F * op.U g h * op.F = star (op.U g h) * op.F * op.U g h)
 
-/-- Full Meiburg NPO feasibility with literal §5.2 forward closure of `F`. -/
+/-- Full Meiburg NPO feasibility with §6.2 forward closure of `F` and unmixed partial isometries. -/
 def IsMeiburgForwardNPO {V : Type*} (G : SimpleGraph V)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : Prop :=
   IsMeiburgCoreValid G op ∧ IsForwardFinalClosed G op
 
-/-- Full Meiburg NPO feasibility with Algorithm-1 backwards closure of `F`. -/
+/-- Full Meiburg NPO feasibility with Algorithm-1 backwards closure of `F` and unmixed partial
+isometries. -/
 def IsMeiburgBackwardNPO {V : Type*} (G : SimpleGraph V)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : Prop :=
   IsMeiburgCoreValid G op ∧ IsBackwardFinalClosed G op
 
-/-- Stronger unitary-transition condition `U_{g,0}† U_{g,0} = U_{g,0} U_{g,0}† = 1` and
-`U_{0,g}† U_{0,g} = U_{0,g} U_{0,g}† = 1`. -/
-def IsUnitaryTransitions {V : Type*}
+/-- Contraction-only NPO feasibility with §6.2 forward closure of `F`. -/
+def IsContractionForwardNPO {V : Type*} (G : SimpleGraph V)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : Prop :=
-  ∀ g : V,
-    star (op.U_L g) * op.U_L g = 1 ∧ op.U_L g * star (op.U_L g) = 1 ∧
-    star (op.U_R g) * op.U_R g = 1 ∧ op.U_R g * star (op.U_R g) = 1
+  IsContractionCoreValid G op ∧ IsForwardFinalClosed G op
+
+/-- Contraction-only NPO feasibility with Algorithm-1 backwards closure of `F`. -/
+def IsContractionBackwardNPO {V : Type*} (G : SimpleGraph V)
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (op : MeiburgNPOOperatorData V H) : Prop :=
+  IsContractionCoreValid G op ∧ IsBackwardFinalClosed G op
+
+/-- Literal §6.2 mixed-condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) NPO feasibility with forward closure. -/
+def IsMeiburgLiteralForwardNPO {V : Type*} (G : SimpleGraph V)
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (op : MeiburgNPOOperatorData V H) : Prop :=
+  IsLiteralMixedCoreValid G op ∧ IsForwardFinalClosed G op
+
+/-- Literal §6.2 mixed-condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) NPO feasibility with backwards closure. -/
+def IsMeiburgLiteralBackwardNPO {V : Type*} (G : SimpleGraph V)
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (op : MeiburgNPOOperatorData V H) : Prop :=
+  IsLiteralMixedCoreValid G op ∧ IsBackwardFinalClosed G op
 
 /-! ## Objective operator and Appendix-C Hermitianization (`M P = P²`) -/
 
-/-- Meiburg's objective operator `M = D (∑_g U_{g,g}) D` (`arXiv:2403.10985`, §5.3 Eq. (17)). -/
+/-- Meiburg's objective operator `M = D (∑_g U_{g,g}) D` (`arXiv:2403.10985v1`, §6.3 Eq. (18)). -/
 def objectiveOp {V : Type*} [Fintype V]
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (op : MeiburgNPOOperatorData V H) : H →L[ℂ] H :=
@@ -179,13 +250,13 @@ def objectiveOp {V : Type*} [Fintype V]
 
 /-- Nonnegative real right-eigenvalue achievement for a non-Hermitian operator `M`:
 either `lam = 0` (trivially achieved at `P = 0`) or `0 < lam` with `M ψ = lam • ψ` for some
-`ψ ≠ 0` (`arXiv:2403.10985`, §5.3 & Appendix C). -/
+`ψ ≠ 0` (`arXiv:2403.10985v1`, §6.3 & Appendix C). -/
 def HasRightEigenvalue
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (M : H →L[ℂ] H) (lam : ℝ) : Prop :=
   lam = 0 ∨ (0 < lam ∧ ∃ ψ : H, ψ ≠ 0 ∧ M ψ = (lam : ℂ) • ψ)
 
-/-- Meiburg's Appendix-C Hermitian polynomial reformulation (`arXiv:2403.10985`, §6 / Appendix C):
+/-- Meiburg's Appendix-C Hermitian polynomial reformulation (`arXiv:2403.10985v1`, Appendix C):
 there exists a self-adjoint operator `P` (`star P = P`) satisfying `M * P = P * P` and having
 real eigenvalue `lam ≥ 0` (with `P = 0` witnessing `lam = 0`). -/
 def HasHermitianSqEigenvalue

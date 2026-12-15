@@ -1,4 +1,5 @@
-import TruthMines.ShannonCapacityComputability.BaumslagSolitarUnitary
+import TruthMines.ShannonCapacityComputability.FockSpaceCounterexample
+import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
 
 /-!
 # Disproof of Meiburg's Conjecture 1 on Commuting-Operator vs. Tensor-Product Graph Capacity
@@ -6,31 +7,31 @@ import TruthMines.ShannonCapacityComputability.BaumslagSolitarUnitary
 Main entry point for `TruthMines.ShannonCapacityComputability`, disproving **Conjecture 1** of
 Alexander Meiburg, *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
-`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985`, Section 5.5, Conjecture 1).
+`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Section 6.5, Conjecture 1).
 
 1. **`meiburg_conjecture1_disproved_forward`** & **`meiburg_conjecture1_disproved_backward`**:
    For every finite vertex type `V` with `2 ≤ |V|`, on the complete graph `⊤ : SimpleGraph V`
    (where `shannonCapacity ⊤ = 1`), the finite-dimensional bipartite tensor-product value equals `1`
-   while the commuting-operator value satisfies `√|V| ≤ value ≤ |V|`, both under Meiburg's literal
-   §5.2 forward closure (`IsMeiburgForwardNPO`) and under the Algorithm-1 backwards closure
-   (`IsMeiburgBackwardNPO`).
+   while the commuting-operator value satisfies `√|V| ≤ value ≤ |V|`, both under Meiburg's §6.2
+   forward closure (`IsMeiburgForwardNPO`) and under the §4.3 Algorithm-1 backwards closure
+   (`IsMeiburgBackwardNPO`) with the §6.4.1 / Appendix-B unmixed partial-isometry transitions.
 2. **`meiburg_unbounded_commuting_tensor_gap`**:
    For every threshold `M : ℝ`, there exists `k ≥ 2` such that on `K_k = (⊤ : SimpleGraph (Fin k))`,
    both finite-dimensional tensor-product values equal `1` while both commuting-operator values
    strictly exceed `M`.
-3. **`meiburg_commuting_values_exceed_shannonCapacity`** &
-   **`meiburg_theorem11_join_amplification_diverges`**:
-   For every nonempty finite graph `G : SimpleGraph V` with `shannonCapacity G < √|V|`, both
-   commuting-operator values strictly exceed `shannonCapacity G`. Moreover, along Meiburg's
-   Theorem-11 graph-join sequence `graphJoin G (⊤ : SimpleGraph (Fin m))` (`G + K_m`),
-   `shannonCapacity (G + K_m) = shannonCapacity G` remains constant while both commuting-operator
-   values satisfy `√(|V| + m) ≤ value` and diverge as `m → ∞`.
-4. **`forwardNPO_unitary_collapses_to_zero`** & **`exists_unitary_backwardNPO_approxEigenvalue_card`**:
-   Strengthening transitions to full unitaries (`IsUnitaryTransitions`) forces `D = 0` and
-   `objectiveOp op = 0` under literal §5.2 forward closure on every graph with an edge, while
-   achieving approximate eigenvalue `|V|` on `im(D)` under Algorithm-1 backwards closure on every
-   nonempty finite graph.
+3. **`meiburg_section62_literal_mixed_dichotomy`**:
+   Under the literal mixed positivity formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1` written in §6.2 line 346
+   of `arXiv:2403.10985v1`, both finite-dimensional tensor values on `⊤ : SimpleGraph V` still
+   equal `1`, whereas Meiburg's §6.4.1 reversible-DFA completeness construction fails: on `C_5`
+   (`α(C_5) = 2 < √5 ≤ Θ(C_5)`), Meiburg's Appendix-A 6-state reversible-DFA witness `meiburgC5NPO`
+   is feasible and achieves exact eigenvalue `√5` under the unmixed `IsMeiburgBackwardNPO`
+   constraints, while violating `IsLiteralMixedCoreValid`, and **every** `k`-state §6.4.1
+   reversible-DFA embedding satisfying the literal §6.2 mixed condition is capped at `≤ 2 < √5`.
 
+As direct corollaries of the universal `√|V|` commuting-operator lower bound,
+`meiburg_commuting_values_exceed_shannonCapacity` and
+`meiburg_theorem11_join_amplification_diverges` record why the SOS/commuting-operator hierarchy
+fails to compute `Θ(G)` along Meiburg's §5.1 Theorem-11 graph-join sequence `G + K_m`.
 The Turing-computability of `shannonCapacity G` for general finite graphs remains open.
 -/
 
@@ -40,7 +41,7 @@ namespace TruthMines.ShannonCapacityComputability
 
 open SimpleGraph TruthMines.ShannonCapacitySevenCycle
 
-/-- **Disproof of Meiburg's Conjecture 1 (Literal §5.2 Forward-Closed NPO)**:
+/-- **Disproof of Meiburg's Conjecture 1 (§6.2 Forward-Closed NPO)**:
 For every finite vertex type `V` with `2 ≤ |V|`, on the complete graph `K_V = (⊤ : SimpleGraph V)`,
 `shannonCapacity K_V = 1` and `meiburgForwardTensorValue K_V = 1`, whereas
 `√|V| ≤ meiburgForwardCommutingValue K_V ≤ |V|` (so `meiburgForwardTensorValue K_V < meiburgForwardCommutingValue K_V`). -/
@@ -137,9 +138,8 @@ theorem meiburg_unbounded_commuting_tensor_gap (M : ℝ) :
     exact lt_of_le_of_lt hle hlt
   exact ⟨k, hk2, hft, hbt, lt_of_lt_of_le hM_lt_sqrt hflo, lt_of_lt_of_le hM_lt_sqrt hblo⟩
 
-/-- **Strict Failure of Commuting-Operator Capacity Convergence**:
-For every nonempty finite graph `G : SimpleGraph V` with `shannonCapacity G < √|V|`, both
-commuting-operator NPO values strictly exceed `shannonCapacity G`. -/
+/-- Corollary of the `√|V|` lower bound: for every nonempty finite graph `G : SimpleGraph V` with
+`shannonCapacity G < √|V|`, both commuting-operator NPO values strictly exceed `shannonCapacity G`. -/
 theorem meiburg_commuting_values_exceed_shannonCapacity {V : Type*} [Fintype V] [Nonempty V]
     (G : SimpleGraph V) (hG : shannonCapacity G < Real.sqrt (Fintype.card V : ℝ)) :
     shannonCapacity G < meiburgForwardCommutingValue G ∧
@@ -147,7 +147,7 @@ theorem meiburg_commuting_values_exceed_shannonCapacity {V : Type*} [Fintype V] 
   ⟨lt_of_lt_of_le hG (sqrt_card_le_meiburgForwardCommutingValue G),
    lt_of_lt_of_le hG (sqrt_card_le_meiburgBackwardCommutingValue G)⟩
 
-/-- Graph join `G + H` on `V ⊕ W` (`arXiv:2403.10985`, §4 Theorem 11): internal edges follow `G`
+/-- Graph join `G + H` on `V ⊕ W` (`arXiv:2403.10985v1`, §5.1 Theorem 11): internal edges follow `G`
 and `H`, while every vertex in `V` is adjacent to every vertex in `W`. -/
 def graphJoin {V W : Type*} (G : SimpleGraph V) (H : SimpleGraph W) : SimpleGraph (V ⊕ W) where
   Adj x y :=
@@ -232,7 +232,7 @@ theorem indepNum_strongPower_graphJoin_top {V W : Type*} [Fintype V] [Nonempty V
       _ ≤ (strongPower (graphJoin G (⊤ : SimpleGraph W)) d).indepNum := hind.card_le_indepNum
 
 /-- Joining any nonempty finite graph `G` with a complete graph preserves Shannon capacity:
-`Θ(G + K_W) = Θ(G)` (`arXiv:2403.10985`, §4 Theorem 11). -/
+`Θ(G + K_W) = Θ(G)` (`arXiv:2403.10985v1`, §5.1 Theorem 11). -/
 theorem shannonCapacity_graphJoin_top {V W : Type*} [Fintype V] [Nonempty V] [Fintype W]
     (G : SimpleGraph V) :
     shannonCapacity (graphJoin G (⊤ : SimpleGraph W)) = shannonCapacity G := by
@@ -241,8 +241,8 @@ theorem shannonCapacity_graphJoin_top {V W : Type*} [Fintype V] [Nonempty V] [Fi
   funext n
   rw [indepNum_strongPower_graphJoin_top]
 
-/-- **Divergence of Commuting-Operator Values Along Meiburg's Theorem-11 Graph-Join Sequence**:
-For every nonempty finite graph `G : SimpleGraph V` and every `m : ℕ`, the graph join
+/-- Corollary of the `√|V|` lower bound along Meiburg's §5.1 Theorem-11 graph-join sequence:
+for every nonempty finite graph `G : SimpleGraph V` and every `m : ℕ`, the graph join
 `G_m = graphJoin G (⊤ : SimpleGraph (Fin m))` (`G + K_m`) satisfies
 `shannonCapacity G_m = shannonCapacity G`, whereas both commuting-operator NPO values satisfy
 `√(|V| + m) ≤ value` (hence diverge to `+∞` as `m → ∞` rather than converging to `Θ(G)`). -/
@@ -259,17 +259,34 @@ theorem meiburg_theorem11_join_amplification_diverges {V : Type*} [Fintype V] [N
   · simpa [hcard] using sqrt_card_le_meiburgForwardCommutingValue Gm
   · simpa [hcard] using sqrt_card_le_meiburgBackwardCommutingValue Gm
 
-/-- **Full-Unitary Collapse Under Literal §5.2 Forward Closure**:
-On any graph `G` containing at least one edge `G.Adj g₁ g₂`, imposing unitary transitions
-(`IsUnitaryTransitions op`) alongside literal §5.2 forward closure (`IsMeiburgForwardNPO G op`)
-forces `op.D = 0` and `objectiveOp op = 0`. -/
-theorem forwardNPO_unitary_collapses_to_zero {V : Type*} [Fintype V]
-    {G : SimpleGraph V} {g₁ g₂ : V} (hadj : G.Adj g₁ g₂)
-    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    {op : MeiburgNPOOperatorData V H}
-    (h : IsMeiburgForwardNPO G op) (hunit : IsUnitaryTransitions op) :
-    op.D = 0 ∧ objectiveOp op = 0 := by
-  have hD : op.D = 0 := h.diag_eq_zero_of_isometry hadj (hunit g₁).1 (hunit g₂).2.2.1
-  exact ⟨hD, by simp [objectiveOp, hD]⟩
+/-- **Two-Reading Resolution of the Literal Section 6.2 Mixed Formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`**:
+1. Even under the literal §6.2 mixed condition alone, both finite-dimensional tensor values on
+   `⊤ : SimpleGraph V` equal `1` for every nonempty finite `V`.
+2. On `C_5 = SimpleGraph.cycleGraph 5`, Meiburg's Appendix-A 6-state reversible-DFA witness
+   `meiburgC5NPO` satisfies the unmixed `IsMeiburgBackwardNPO` constraints and achieves exact
+   eigenvalue `√5` (`√5 ≤ meiburgBackwardTensorValue C_5`), whereas it violates
+   `IsLiteralMixedCoreValid` and every `k`-state §6.4.1 reversible-DFA embedding satisfying the
+   literal §6.2 mixed condition (under either forward or backwards closure) is capped at `≤ 2 < √5`. -/
+theorem meiburg_section62_literal_mixed_dichotomy {V : Type*} [Fintype V] [Nonempty V] :
+    (meiburgLiteralForwardTensorValue (⊤ : SimpleGraph V) = 1 ∧
+      meiburgLiteralBackwardTensorValue (⊤ : SimpleGraph V) = 1) ∧
+    (IsMeiburgBackwardNPO (SimpleGraph.cycleGraph 5) meiburgC5NPO ∧
+      HasHermitianSqEigenvalue (objectiveOp meiburgC5NPO) (Real.sqrt 5) ∧
+      Real.sqrt 5 ≤ meiburgBackwardTensorValue (SimpleGraph.cycleGraph 5) ∧
+      ¬ IsLiteralMixedCoreValid (SimpleGraph.cycleGraph 5) meiburgC5NPO) ∧
+    (∀ {k : ℕ} (M : ReversiblePartialDFA (Fin 5) k)
+      (op : MeiburgNPOOperatorData (Fin 5) (EuclideanSpace ℂ (Fin k × Fin k))),
+      (∀ g : Fin 5, op.U_L g = kronLeft (dfaSubpermOp M g)) →
+      (∀ h : Fin 5, op.U_R h = kronRight (dfaSubpermOp M h)) →
+      op.D = finMaskCLM (fun p : Fin k × Fin k => p.1 = p.2) →
+      (IsMeiburgLiteralForwardNPO (SimpleGraph.cycleGraph 5) op ∨
+        IsMeiburgLiteralBackwardNPO (SimpleGraph.cycleGraph 5) op) →
+      ∀ {lam : ℝ}, HasHermitianSqEigenvalue (objectiveOp op) lam →
+        lam ≤ 2 ∧ lam < Real.sqrt 5 ∧ lam < shannonCapacity (SimpleGraph.cycleGraph 5)) :=
+  ⟨⟨meiburgLiteralForwardTensorValue_top_eq_one, meiburgLiteralBackwardTensorValue_top_eq_one⟩,
+   ⟨meiburgC5NPO_backwardValid, meiburgC5NPO_hasEigenvalue_sqrt5,
+    sqrt_five_le_meiburgBackwardTensorValue_cycleGraph5, meiburgC5NPO_not_literalMixed⟩,
+   fun {_} M op hUL hUR hD hvalid {_} hlam =>
+     c5_dfaTensor_literalMixed_lt_shannonCapacity M op hUL hUR hD hvalid hlam⟩
 
 end TruthMines.ShannonCapacityComputability

@@ -14,7 +14,7 @@ partial isometries (`pullCLM` / `pushCLM`) on the separable complex Hilbert spac
 * `F` = orthogonal projection onto equal-length basis states `{ (w₁, w₂) | |w₁| = |w₂| }`
 
 Proves that for **every** finite simple graph `G : SimpleGraph V` (`[Fintype V]`):
-1. `fockNPO V` satisfies **both** `IsMeiburgForwardNPO G (fockNPO V)` (Meiburg's literal §5.2
+1. `fockNPO V` satisfies **both** `IsMeiburgForwardNPO G (fockNPO V)` (Meiburg's §6.2
    forward-closed equations) **and** `IsMeiburgBackwardNPO G (fockNPO V)` (Algorithm-1 backwards
    closure) simultaneously.
 2. Whenever `[Nonempty V]`, every `lam ∈ (0, √|V|)` is an **exact real right eigenvalue** of

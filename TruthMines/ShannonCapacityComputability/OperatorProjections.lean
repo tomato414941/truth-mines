@@ -4,15 +4,17 @@ import TruthMines.ShannonCapacityComputability.MeiburgNPODefs
 # Operator-Projection Reductions, Norm Bounds, and Commuting-Operator Values
 
 Develops the Hilbert-space operator identities underlying Meiburg's NPO constraints:
-1. Contraction norm bounds from `star T * T ≤ 1` and star-projection bounds `‖P‖ ≤ 1`.
+1. Contraction norm bounds from `star T * T ≤ 1`, from `0 ≤ X ≤ 1`, and star-projection bounds
+   `‖P‖ ≤ 1`.
 2. Equivalence between quadratic conjugation closure `P X P X† P = X P X†` and linear subspace
    invariance `P X P = X P` for orthogonal projections `P`.
 3. Equivalence between Loewner dominance `D ≤ F` and `F D = D` for orthogonal projections.
-4. Universal upper bound `‖objectiveOp op‖ ≤ |V|` and `lam ≤ |V|` for all commuting-operator
-   assignments, ensuring the commuting-operator `sSup` values `meiburgForwardCommutingValue G`
-   and `meiburgBackwardCommutingValue G` are well-defined and bounded above by `|V|`.
-5. Diagnostic algebraic consequence of literal §5.2 forward closure: `U_{g,h} D = 0` for every
-   edge `(g, h) ∈ E(G)`, forcing `D = 0` whenever transitions are isometric on a graph with an edge.
+4. Universal upper bound `‖objectiveOp op‖ ≤ |V|` and `lam ≤ |V|` for all contraction-valid and
+   core-valid commuting-operator assignments, ensuring the commuting-operator `sSup` values
+   `meiburgForwardCommutingValue G` and `meiburgBackwardCommutingValue G` are well-defined and
+   bounded above by `|V|`.
+5. Algebraic consequence of literal §6.2 forward closure: `U_{g,h} D = 0` for every edge
+   `(g, h) ∈ E(G)`.
 -/
 
 set_option autoImplicit false
@@ -43,6 +45,89 @@ theorem norm_le_one_of_star_mul_le_one {T : H →L[ℂ] H} (hT : star T * T ≤ 
     rw [h1, map_sub, inner_self_eq_norm_sq, inner_self_eq_norm_sq]
   rw [hcalc, sub_nonneg] at hx
   exact (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hx
+
+/-- Any bounded operator `X : H →L[ℂ] H` satisfying `0 ≤ X` and `X ≤ 1` is a contraction
+(`‖X‖ ≤ 1`). -/
+theorem norm_le_one_of_nonneg_of_le_one {X : H →L[ℂ] H} (h0 : 0 ≤ X) (h1 : X ≤ 1) :
+    ‖X‖ ≤ 1 := by
+  have hpos0 : X.IsPositive := by simpa [ContinuousLinearMap.le_def] using h0
+  have hpos1 : ((1 : H →L[ℂ] H) - X).IsPositive := by rwa [← ContinuousLinearMap.le_def]
+  have hsa : star X = X := hpos0.isSelfAdjoint
+  have hquad_le : ∀ z : H, re ⟪X z, z⟫_ℂ ≤ ‖z‖ ^ 2 := by
+    intro z
+    have hz := hpos1.re_inner_nonneg_left z
+    have hcalc : re ⟪((1 : H →L[ℂ] H) - X) z, z⟫_ℂ = ‖z‖ ^ 2 - re ⟪X z, z⟫_ℂ := by
+      have hsub : ⟪((1 : H →L[ℂ] H) - X) z, z⟫_ℂ = ⟪z, z⟫_ℂ - ⟪X z, z⟫_ℂ := by
+        simp only [sub_apply, one_apply_eq_self, inner_sub_left]
+      rw [hsub, map_sub, inner_self_eq_norm_sq]
+    linarith
+  have hpol : ∀ u v : H, ‖u‖ ≤ 1 → ‖v‖ ≤ 1 → re ⟪X u, v⟫_ℂ ≤ 1 := by
+    intro u v hu hv
+    have hlow : 0 ≤ re ⟪X (u - v), u - v⟫_ℂ := hpos0.re_inner_nonneg_left (u - v)
+    have hhi : re ⟪X (u + v), u + v⟫_ℂ ≤ 4 := by
+      have hnorm : ‖u + v‖ ≤ 2 := by
+        calc
+          ‖u + v‖ ≤ ‖u‖ + ‖v‖ := norm_add_le u v
+          _ ≤ 1 + 1 := add_le_add hu hv
+          _ = 2 := by norm_num
+      calc
+        re ⟪X (u + v), u + v⟫_ℂ ≤ ‖u + v‖ ^ 2 := hquad_le (u + v)
+        _ ≤ 2 ^ 2 := sq_le_sq' (by linarith [norm_nonneg (u + v)]) hnorm
+        _ = 4 := by norm_num
+    have hsym : ⟪X v, u⟫_ℂ = starRingEnd ℂ ⟪X u, v⟫_ℂ := by
+      calc
+        ⟪X v, u⟫_ℂ = ⟪v, star X u⟫_ℂ := by rw [star_eq_adjoint, adjoint_inner_right]
+        _ = ⟪v, X u⟫_ℂ := by rw [hsa]
+        _ = starRingEnd ℂ ⟪X u, v⟫_ℂ := (inner_conj_symm v (X u)).symm
+    have hexp : re ⟪X (u + v), u + v⟫_ℂ - re ⟪X (u - v), u - v⟫_ℂ = 4 * re ⟪X u, v⟫_ℂ := by
+      have hplus : ⟪X (u + v), u + v⟫_ℂ =
+          ⟪X u, u⟫_ℂ + ⟪X u, v⟫_ℂ + ⟪X v, u⟫_ℂ + ⟪X v, v⟫_ℂ := by
+        simp only [map_add, inner_add_left, inner_add_right]
+        ring
+      have hminus : ⟪X (u - v), u - v⟫_ℂ =
+          ⟪X u, u⟫_ℂ - ⟪X u, v⟫_ℂ - ⟪X v, u⟫_ℂ + ⟪X v, v⟫_ℂ := by
+        simp only [map_sub, inner_sub_left, inner_sub_right]
+        ring
+      have hre_sym : re ⟪X v, u⟫_ℂ = re ⟪X u, v⟫_ℂ := by
+        rw [hsym]
+        exact Complex.conj_re _
+      rw [hplus, hminus]
+      simp only [map_add, map_sub, hre_sym]
+      ring
+    linarith
+  refine opNorm_le_bound X zero_le_one fun x => ?_
+  rw [one_mul]
+  by_cases hx : x = 0
+  · simp [hx]
+  · have hx_norm : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
+    let u : H := ((‖x‖ : ℂ)⁻¹) • x
+    have hu_norm : ‖u‖ = 1 := by simp [u, norm_smul, hx_norm]
+    have hXu : ‖X u‖ ≤ 1 := by
+      by_cases hXu0 : X u = 0
+      · simp [hXu0]
+      · have hXu_norm : ‖X u‖ ≠ 0 := norm_ne_zero_iff.mpr hXu0
+        let v : H := ((‖X u‖ : ℂ)⁻¹) • X u
+        have hv_norm : ‖v‖ = 1 := by simp [v, norm_smul, hXu_norm]
+        have h1' := hpol u v hu_norm.le hv_norm.le
+        have hre : re ⟪X u, v⟫_ℂ = ‖X u‖ := by
+          dsimp only [v]
+          rw [inner_smul_right, inner_self_eq_norm_sq_to_K]
+          change re (((‖X u‖ : ℂ)⁻¹) * ((‖X u‖ : ℂ) ^ 2)) = ‖X u‖
+          have hcalc : ((‖X u‖ : ℂ)⁻¹) * ((‖X u‖ : ℂ) ^ 2) = (‖X u‖ : ℂ) := by
+            have hneC : (‖X u‖ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hXu_norm
+            field_simp [hneC]
+          rw [hcalc]
+          exact Complex.ofReal_re ‖X u‖
+        rwa [hre] at h1'
+    have hx_eq : x = (‖x‖ : ℂ) • u := by
+      dsimp only [u]
+      rw [smul_smul, mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hx_norm), one_smul]
+    calc
+      ‖X x‖ = ‖X ((‖x‖ : ℂ) • u)‖ := by rw [← hx_eq]
+      _ = ‖x‖ * ‖X u‖ := by
+        rw [map_smul, norm_smul, Complex.norm_real, Real.norm_of_nonneg (norm_nonneg x)]
+      _ ≤ ‖x‖ * 1 := mul_le_mul_of_nonneg_left hXu (norm_nonneg x)
+      _ = ‖x‖ := mul_one _
 
 /-- If `X * star X = 0` on a complex Hilbert space, then `X = 0`. -/
 theorem eq_zero_of_mul_star_eq_zero {X : H →L[ℂ] H} (hX : X * star X = 0) :
@@ -175,47 +260,40 @@ variable {V : Type*} {G : SimpleGraph V}
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {op : MeiburgNPOOperatorData V H}
 
-theorem IsMeiburgCoreValid.norm_ul_le_one (h : IsMeiburgCoreValid G op) (g : V) :
-    ‖op.U_L g‖ ≤ 1 :=
-  norm_le_one_of_star_mul_le_one (h.ul_dom_le g).2
-
-theorem IsMeiburgCoreValid.norm_ur_le_one (h : IsMeiburgCoreValid G op) (g : V) :
-    ‖op.U_R g‖ ≤ 1 :=
-  norm_le_one_of_star_mul_le_one (h.ur_dom_le g).2
-
-theorem IsMeiburgCoreValid.norm_u_le_one (h : IsMeiburgCoreValid G op) (g₁ g₂ : V) :
+theorem IsContractionCoreValid.norm_u_le_one (h : IsContractionCoreValid G op) (g₁ g₂ : V) :
     ‖op.U g₁ g₂‖ ≤ 1 := by
   rw [h.prod_eq g₁ g₂]
   calc
     ‖op.U_L g₁ * op.U_R g₂‖ ≤ ‖op.U_L g₁‖ * ‖op.U_R g₂‖ := opNorm_comp_le _ _
-    _ ≤ 1 * 1 := mul_le_mul (h.norm_ul_le_one g₁) (h.norm_ur_le_one g₂) (norm_nonneg _) zero_le_one
+    _ ≤ 1 * 1 := mul_le_mul (h.norm_ul_le g₁) (h.norm_ur_le g₂) (norm_nonneg _) zero_le_one
     _ = 1 := one_mul 1
 
-theorem IsMeiburgCoreValid.norm_diag_le_one (h : IsMeiburgCoreValid G op) :
+theorem IsContractionCoreValid.norm_diag_le_one (h : IsContractionCoreValid G op) :
     ‖op.D‖ ≤ 1 :=
   norm_proj_le_one h.diag_selfAdjoint h.diag_idem
 
-theorem IsMeiburgCoreValid.diag_mul_u_diag (h : IsMeiburgCoreValid G op) (g : V) :
+theorem IsContractionCoreValid.diag_mul_u_diag (h : IsContractionCoreValid G op) (g : V) :
     op.D * op.U g g * op.D = op.U g g * op.D :=
   (proj_conj_eq_iff h.diag_selfAdjoint h.diag_idem (op.U g g)).mp (h.diag_closed g)
 
-theorem IsMeiburgCoreValid.final_mul_diag (h : IsMeiburgCoreValid G op) :
+theorem IsContractionCoreValid.final_mul_diag (h : IsContractionCoreValid G op) :
     op.F * op.D = op.D :=
   (proj_le_iff_mul_eq h.diag_selfAdjoint h.diag_idem h.final_selfAdjoint h.final_idem).mp
     h.diag_le_final
 
-theorem IsMeiburgCoreValid.diag_mul_final (h : IsMeiburgCoreValid G op) :
+theorem IsContractionCoreValid.diag_mul_final (h : IsContractionCoreValid G op) :
     op.D * op.F = op.D := by
   rw [h.diag_comm_final, h.final_mul_diag]
 
-theorem IsMeiburgCoreValid.final_mul_u_diag_eq_zero (h : IsMeiburgCoreValid G op)
+theorem IsContractionCoreValid.final_mul_u_diag_eq_zero (h : IsContractionCoreValid G op)
     {g₁ g₂ : V} (hadj : G.Adj g₁ g₂) :
     op.F * op.U g₁ g₂ * op.D = 0 :=
   (confusable_orth_iff h.diag_selfAdjoint h.diag_idem h.final_selfAdjoint (op.U g₁ g₂)).mp
     (h.confusable_orth g₁ g₂ hadj)
 
-/-- Every core-valid Meiburg assignment has objective operator norm bounded above by `|V|`. -/
-theorem IsMeiburgCoreValid.norm_objectiveOp_le_card [Fintype V] (h : IsMeiburgCoreValid G op) :
+/-- Every contraction-valid Meiburg assignment has objective operator norm bounded above by `|V|`. -/
+theorem IsContractionCoreValid.norm_objectiveOp_le_card [Fintype V]
+    (h : IsContractionCoreValid G op) :
     ‖objectiveOp op‖ ≤ (Fintype.card V : ℝ) := by
   unfold objectiveOp
   have hsum : ‖∑ g : V, op.U g g‖ ≤ (Fintype.card V : ℝ) := by
@@ -235,8 +313,10 @@ theorem IsMeiburgCoreValid.norm_objectiveOp_le_card [Fintype V] (h : IsMeiburgCo
         exact mul_le_mul h1 hD (norm_nonneg _) (by positivity)
     _ = (Fintype.card V : ℝ) := by ring
 
-/-- Every feasible objective score `lam` of `objectiveOp op` satisfies `lam ≤ |V|`. -/
-theorem IsMeiburgCoreValid.eigenvalue_le_card [Fintype V] (h : IsMeiburgCoreValid G op)
+/-- Every feasible objective score `lam` of a contraction-valid `objectiveOp op` satisfies
+`lam ≤ |V|`. -/
+theorem IsContractionCoreValid.eigenvalue_le_card [Fintype V]
+    (h : IsContractionCoreValid G op)
     {lam : ℝ} (hlam : HasHermitianSqEigenvalue (objectiveOp op) lam) :
     lam ≤ (Fintype.card V : ℝ) := by
   have hright := (hasRightEigenvalue_iff_hasHermitianSqEigenvalue hlam.1).mpr hlam
@@ -253,9 +333,9 @@ theorem IsMeiburgCoreValid.eigenvalue_le_card [Fintype V] (h : IsMeiburgCoreVali
           mul_le_mul_of_nonneg_right h.norm_objectiveOp_le_card hnorm_pos.le
     exact le_of_mul_le_mul_right h1 hnorm_pos
 
-/-- Under literal §5.2 forward closure of `F`, every edge `(g₁, g₂) ∈ E(G)` forces
+/-- Under literal §6.2 forward closure of `F`, every edge `(g₁, g₂) ∈ E(G)` forces
 `U_{g₁,g₂} D = 0`. -/
-theorem IsMeiburgForwardNPO.edge_mul_diag_eq_zero (h : IsMeiburgForwardNPO G op)
+theorem IsContractionForwardNPO.edge_mul_diag_eq_zero (h : IsContractionForwardNPO G op)
     {g₁ g₂ : V} (hadj : G.Adj g₁ g₂) :
     op.U g₁ g₂ * op.D = 0 := by
   have hF : op.F * op.U g₁ g₂ * op.F = op.U g₁ g₂ * op.F :=
@@ -268,31 +348,89 @@ theorem IsMeiburgForwardNPO.edge_mul_diag_eq_zero (h : IsMeiburgForwardNPO G op)
     _ = op.F * op.U g₁ g₂ * op.D := by rw [h.1.final_mul_diag]
     _ = 0 := h.1.final_mul_u_diag_eq_zero hadj
 
-/-- Under literal §5.2 forward closure of `F`, if `G` has an edge `(g₁, g₂)` and `U_L g₁`, `U_R g₂`
-are isometries (`U† U = 1`), then `D = 0`. -/
-theorem IsMeiburgForwardNPO.diag_eq_zero_of_isometry (h : IsMeiburgForwardNPO G op)
-    {g₁ g₂ : V} (hadj : G.Adj g₁ g₂)
-    (hisoL : star (op.U_L g₁) * op.U_L g₁ = 1)
-    (hisoR : star (op.U_R g₂) * op.U_R g₂ = 1) :
-    op.D = 0 := by
-  have hUD : op.U_L g₁ * op.U_R g₂ * op.D = 0 := by
-    rw [← h.1.prod_eq g₁ g₂]
-    exact h.edge_mul_diag_eq_zero hadj
-  calc
-    op.D = 1 * op.D := (one_mul _).symm
-    _ = (star (op.U_R g₂) * op.U_R g₂) * op.D := by rw [hisoR]
-    _ = star (op.U_R g₂) * (1 * (op.U_R g₂ * op.D)) := by simp only [one_mul, mul_assoc]
-    _ = star (op.U_R g₂) * ((star (op.U_L g₁) * op.U_L g₁) * (op.U_R g₂ * op.D)) := by rw [hisoL]
-    _ = star (op.U_R g₂) * star (op.U_L g₁) * (op.U_L g₁ * op.U_R g₂ * op.D) := by
-        simp only [mul_assoc]
-    _ = 0 := by rw [hUD, mul_zero]
+theorem IsMeiburgCoreValid.norm_ul_le_one (h : IsMeiburgCoreValid G op) (g : V) :
+    ‖op.U_L g‖ ≤ 1 :=
+  norm_le_one_of_star_mul_le_one (h.ul_dom_le g).2
+
+theorem IsMeiburgCoreValid.norm_ur_le_one (h : IsMeiburgCoreValid G op) (g : V) :
+    ‖op.U_R g‖ ≤ 1 :=
+  norm_le_one_of_star_mul_le_one (h.ur_dom_le g).2
+
+/-- Every core-valid partial-isometry assignment satisfies the weaker contraction-only core
+constraints (`‖U_{g,0}‖ ≤ 1`, `‖U_{0,g}‖ ≤ 1`). -/
+theorem IsMeiburgCoreValid.toContractionCoreValid (h : IsMeiburgCoreValid G op) :
+    IsContractionCoreValid G op :=
+  { comm := h.comm
+    prod_eq := h.prod_eq
+    norm_ul_le := h.norm_ul_le_one
+    norm_ur_le := h.norm_ur_le_one
+    swap_selfAdjoint := h.swap_selfAdjoint
+    swap_sq := h.swap_sq
+    swap_intertwine := h.swap_intertwine
+    diag_selfAdjoint := h.diag_selfAdjoint
+    diag_idem := h.diag_idem
+    final_selfAdjoint := h.final_selfAdjoint
+    final_idem := h.final_idem
+    swap_comm_diag := h.swap_comm_diag
+    swap_comm_final := h.swap_comm_final
+    diag_comm_final := h.diag_comm_final
+    diag_le_final := h.diag_le_final
+    diag_closed := h.diag_closed
+    confusable_orth := h.confusable_orth }
+
+theorem IsMeiburgCoreValid.norm_u_le_one (h : IsMeiburgCoreValid G op) (g₁ g₂ : V) :
+    ‖op.U g₁ g₂‖ ≤ 1 :=
+  h.toContractionCoreValid.norm_u_le_one g₁ g₂
+
+theorem IsMeiburgCoreValid.norm_diag_le_one (h : IsMeiburgCoreValid G op) :
+    ‖op.D‖ ≤ 1 :=
+  h.toContractionCoreValid.norm_diag_le_one
+
+theorem IsMeiburgCoreValid.diag_mul_u_diag (h : IsMeiburgCoreValid G op) (g : V) :
+    op.D * op.U g g * op.D = op.U g g * op.D :=
+  h.toContractionCoreValid.diag_mul_u_diag g
+
+theorem IsMeiburgCoreValid.final_mul_diag (h : IsMeiburgCoreValid G op) :
+    op.F * op.D = op.D :=
+  h.toContractionCoreValid.final_mul_diag
+
+theorem IsMeiburgCoreValid.diag_mul_final (h : IsMeiburgCoreValid G op) :
+    op.D * op.F = op.D :=
+  h.toContractionCoreValid.diag_mul_final
+
+theorem IsMeiburgCoreValid.final_mul_u_diag_eq_zero (h : IsMeiburgCoreValid G op)
+    {g₁ g₂ : V} (hadj : G.Adj g₁ g₂) :
+    op.F * op.U g₁ g₂ * op.D = 0 :=
+  h.toContractionCoreValid.final_mul_u_diag_eq_zero hadj
+
+theorem IsMeiburgCoreValid.norm_objectiveOp_le_card [Fintype V] (h : IsMeiburgCoreValid G op) :
+    ‖objectiveOp op‖ ≤ (Fintype.card V : ℝ) :=
+  h.toContractionCoreValid.norm_objectiveOp_le_card
+
+theorem IsMeiburgCoreValid.eigenvalue_le_card [Fintype V] (h : IsMeiburgCoreValid G op)
+    {lam : ℝ} (hlam : HasHermitianSqEigenvalue (objectiveOp op) lam) :
+    lam ≤ (Fintype.card V : ℝ) :=
+  h.toContractionCoreValid.eigenvalue_le_card hlam
+
+theorem IsMeiburgForwardNPO.toContractionForwardNPO (h : IsMeiburgForwardNPO G op) :
+    IsContractionForwardNPO G op :=
+  ⟨h.1.toContractionCoreValid, h.2⟩
+
+theorem IsMeiburgBackwardNPO.toContractionBackwardNPO (h : IsMeiburgBackwardNPO G op) :
+    IsContractionBackwardNPO G op :=
+  ⟨h.1.toContractionCoreValid, h.2⟩
+
+theorem IsMeiburgForwardNPO.edge_mul_diag_eq_zero (h : IsMeiburgForwardNPO G op)
+    {g₁ g₂ : V} (hadj : G.Adj g₁ g₂) :
+    op.U g₁ g₂ * op.D = 0 :=
+  h.toContractionForwardNPO.edge_mul_diag_eq_zero hadj
 
 end CoreValidConsequences
 
 /-! ## Commuting-operator values -/
 
 /-- Set of achievable nonnegative objective values across all complex Hilbert spaces under
-Meiburg's literal §5.2 forward-closed NPO constraints. -/
+Meiburg's §6.2 forward-closed NPO constraints. -/
 def forwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (H : Type) (instN : NormedAddCommGroup H)
@@ -315,7 +453,7 @@ def backwardCommutingScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set 
       @HasHermitianSqEigenvalue H instN instI instC
         (@objectiveOp V _ H instN instI instC op) lam }
 
-/-- Commuting-operator value of Meiburg's literal §5.2 forward-closed NPO (`arXiv:2403.10985`). -/
+/-- Commuting-operator value of Meiburg's §6.2 forward-closed NPO (`arXiv:2403.10985v1`). -/
 def meiburgForwardCommutingValue {V : Type*} [Fintype V] (G : SimpleGraph V) : ℝ :=
   sSup (forwardCommutingScoreSet G)
 
