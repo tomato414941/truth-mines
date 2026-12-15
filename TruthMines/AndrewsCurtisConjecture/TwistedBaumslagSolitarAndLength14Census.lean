@@ -1,4 +1,4 @@
-import TruthMines.AndrewsCurtisConjecture.ParametricMillerSchuppP2P5
+import TruthMines.AndrewsCurtisConjecture.LengthFourteenAndBenchmarkCollapses
 
 /-!
 # Twisted Baumslag–Solitar Reflection Towers and Complete Collapse of the Length-14 Census Blocks
@@ -80,17 +80,6 @@ lemma autTwistedReflectY_genY (c : ℤ) :
 `MulAut (FreeGroup (Fin 2))`. -/
 def autTwistedReflectX (d : ℤ) : MulAut (FreeGroup (Fin 2)) :=
   autSwap * autTwistedReflectY d * autSwap
-
-@[simp]
-lemma autTwistedReflectX_genX (d : ℤ) :
-    autTwistedReflectX d genX = genX⁻¹ * (genY ^ d)⁻¹ := by
-  change autSwap (autTwistedReflectY d (autSwap genX)) = _
-  simp [map_mul, map_inv, map_zpow]
-
-@[simp]
-lemma autTwistedReflectX_genY (d : ℤ) : autTwistedReflectX d genY = genY := by
-  change autSwap (autTwistedReflectY d (autSwap genY)) = _
-  simp
 
 lemma autSwap_twistedBSRelator (a c : ℤ) :
     autSwap (twistedBSRelator a c) = twistedBSRelatorY a c := by

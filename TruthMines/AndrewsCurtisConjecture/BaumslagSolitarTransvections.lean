@@ -553,10 +553,6 @@ def autInvertBoth : MulAut (FreeGroup (Fin 2)) :=
 def psiAutX (a b : ℤ) : MulAut (FreeGroup (Fin 2)) :=
   innerAut (genY ^ a) * autTransvectionX ^ (a + b)
 
-/-- Two-sided `x`-transvection-conjugation `ψ^Y_{a, b} : (x, y) ↦ (x, x^a * y * x^b)`. -/
-def psiAutY (a b : ℤ) : MulAut (FreeGroup (Fin 2)) :=
-  innerAut (genX ^ a) * autTransvectionY ^ (a + b)
-
 /-- The orientation-preserving Nielsen subgroup `Aut⁺(F₂) = ⟨θ̃, θ⟩` together with all inner
 automorphisms `Inn(F₂)`. -/
 def AutPlusF2 : Subgroup (MulAut (FreeGroup (Fin 2))) :=

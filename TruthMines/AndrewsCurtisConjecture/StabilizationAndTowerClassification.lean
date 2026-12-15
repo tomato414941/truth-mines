@@ -1,28 +1,14 @@
 import TruthMines.AndrewsCurtisConjecture.TwistedBaumslagSolitarAndLength14Census
 
 /-!
-# Rank-2 vs. Stabilized Andrews–Curtis Theory, Icosahedral Non-Trivializability Horizons, and Complete Infinite Trivial Slices of `T(a, b; 3, 1)` and `SBM(m, n)`
+# Universal 1-Stabilized `Aut(F₂)`-Invariance and Complete Infinite Trivial Slices of `T(a, b; 3, 1)` and `SBM(m, n)`
 
-This module establishes four coupled structural advances on the rank-2 vs. stabilized
+This module establishes two coupled structural results on the stabilized and parametric rank-2
 Andrews–Curtis frontier, focusing on the Akbulut–Kirby series `AK(n)` (`13_1 = AK(3)`), Gaur's
 fourth undecided length-14 class `X2 = T(1, 2; 3, 1)`, the four-parameter Twisted
 Baumslag–Solitar Tower `T(a, b; c, d)`, and the Solitar–Burns–Macedońska Tower `SBM(m, n)`:
 
-1. **Rank-`r` Normal-Closure Invariance, Iterated Stabilization `stabilizeIter`, and the Infinite
-   2D Icosahedral Non-Trivializability Sublattice `T(5k + 1, 3m + 1; 3, 1)`**:
-   - `normalClosure_eq_of_acEquiv`, `normalClosure_eq_top_of_acTrivial_stabilizeIter`:
-     Proves that `ACEquiv` preserves `Subgroup.normalClosure (Set.range P)` in every rank `r : ℕ`,
-     and that `ACTrivial (stabilizeIter s P)` for any stabilization count `s : ℕ` forces
-     `Subgroup.normalClosure (Set.range P) = ⊤`.
-   - `not_acTrivial_stabilizeIter_twistedBSTower_mod5_mod3`,
-     `not_acTrivial_twistedBSTower_mod5_mod3`:
-     Although every presentation in the unimodular sub-tower `T(a, b; 3, 1)` has
-     `det [[3, 2], [2, 1]] = -1` (trivial abelianization `H₁ = 0`), constructs an explicit
-     non-trivial homomorphism into `Equiv.Perm (Fin 5)` sending `x ↦ (0 1 2 3 4)` and
-     `y ↦ (1 2 4)` (`A₅`) to prove `¬ ACTrivial (stabilizeIter s (twistedBSTower (5*k + 1) (3*m + 1) 3 1))`
-     for all `k m : ℤ` and every stabilization count `s : ℕ`.
-
-2. **Universal 1-Stabilized `MulAut (FreeGroup (Fin 2))`-Invariance Without Generator Renaming,
+1. **Universal 1-Stabilized `MulAut (FreeGroup (Fin 2))`-Invariance Without Generator Renaming,
    `AK(n)` Parametric Trivial-Group Theorem, and 1-Stabilized Collapse of Gaur's `X2` Orbit**:
    - `acEquiv_stabilizePresentation_applyAut_of_normalClosure_eq_top`:
      Proves via 3-generator temporary-register substitution (`x → z → x y` and `x → z, y → x, z → y`)
@@ -36,13 +22,12 @@ Baumslag–Solitar Tower `T(a, b; c, d)`, and the Solitar–Burns–Macedońska 
      presents the trivial group and satisfies 1-stabilized `MulAut (FreeGroup (Fin 2))`-invariance.
    - `normalClosure_length14CensusX2_eq_top`,
      `acEquiv_stabilizePresentation_applyAut_length14CensusX2`:
-     Certifies in pure kernel `Bool` arithmetic (`checkNCDag`, zero `native_decide`) that
+     Certifies in pure kernel `Bool` arithmetic (`checkNCDagBothGens`, zero `native_decide`) that
      `X2 = T(1, 2; 3, 1)` presents the trivial group, and deduces that all `Aut(F₂)` images of
-     `X2` (including all 4 presentations of Gaur's undecided `X2` block) collapse into a single
-     `AC₃` equivalence class after **1 stabilization** — proving that any invariant separating
-     `X2` from `autInvertX X2` or `autSwap X2` in rank 2 must vanish upon 1-stabilization.
+     `X2` (including all 4 signed-permutation coset representatives in Gaur's undecided `X2` block)
+     collapse into a single `AC₃` equivalence class after **1 stabilization**.
 
-3. **Complete Infinite Unstabilized Rank-2 `ACTrivial` Crosses of `T(a, b; 3, 1)` and `SBM(m, n)`**:
+2. **Complete Infinite Unstabilized Rank-2 `ACTrivial` Crosses of `T(a, b; 3, 1)` and `SBM(m, n)`**:
    - `acEquiv_twistedBSTower_neg_one_left_step`, `acEquiv_twistedBSTower_neg_one_left_const`,
      `acEquiv_twistedBSTower_zero_left_step_two`:
      Proves universal `b`-independence `T(-1, b₁; 3, d) ~_{AC} T(-1, b₂; 3, d)` (`∀ b₁ b₂ d : ℤ`)
@@ -50,14 +35,11 @@ Baumslag–Solitar Tower `T(a, b; c, d)`, and the Solitar–Burns–Macedońska 
    - `acTrivial_twistedBSTower_zero_left`, `acTrivial_twistedBSTower_neg_three_left`,
      `acTrivial_twistedBSTower_neg_one_left`, `acTrivial_twistedBSTower_neg_two_left`:
      Proves unstabilized rank-2 `ACTrivial` along **all four vertical lines**
-     `a ∈ {-3, -2, -1, 0}` (`∀ b : ℤ`) alongside `b ∈ {-1, 0}` (`∀ a : ℤ`), isolating
-     `X1 ~_{AC} T(2, 1; 3, 1)` and `X2 = T(1, 2; 3, 1)` as the unique minimal-length trivial-group
-     frontier points of `T(a, b; 3, 1)`.
+     `a ∈ {-3, -2, -1, 0}` (`∀ b : ℤ`) alongside `b ∈ {-1, 0}` (`∀ a : ℤ`).
    - `acTrivial_solitarBurnsMacedonska_one_left`, `acTrivial_solitarBurnsMacedonska_neg_two_left`,
      `acTrivial_solitarBurnsMacedonska_one_right`, `acTrivial_solitarBurnsMacedonska_neg_two_right`:
      Proves unstabilized rank-2 `ACTrivial` across the entire 8-line cross
-     `m ∈ {-2, -1, 0, 1} ∪ n ∈ {-2, -1, 0, 1}` of `SBM(m, n)`, certifying Solitar's length-14
-     candidate `SBM(2, 2)` (`14_2`) as the unique minimal open lattice point of the `SBM` tower.
+     `m ∈ {-2, -1, 0, 1} ∪ n ∈ {-2, -1, 0, 1}` of `SBM(m, n)`.
 -/
 
 set_option autoImplicit false
@@ -65,7 +47,7 @@ set_option linter.style.haveILetI false
 
 namespace TruthMines.AndrewsCurtisConjecture
 
-/-! ### Section 1: Normal-Closure Invariance, Iterated Stabilization, and the `A₅` Horizon -/
+/-! ### Section 1: Normal Closure and Single-Generator Stabilization Definitions -/
 
 /-- Normal closure of the relators of a balanced rank-`r` presentation. -/
 def presentationNormalClosure {r : ℕ} (P : BalancedPresentation r) : Subgroup (FreeGroup (Fin r)) :=
@@ -75,251 +57,16 @@ lemma rel_mem_presentationNormalClosure {r : ℕ} (P : BalancedPresentation r) (
     P i ∈ presentationNormalClosure P :=
   Subgroup.subset_normalClosure ⟨i, rfl⟩
 
-lemma presentationNormalClosure_le_of_acStep {r : ℕ} {P Q : BalancedPresentation r}
-    (h : ACStep P Q) :
-    presentationNormalClosure Q ≤ presentationNormalClosure P := by
-  have hN : (presentationNormalClosure P).Normal := Subgroup.normalClosure_normal
-  haveI : (presentationNormalClosure P).Normal := hN
-  refine Subgroup.normalClosure_le_normal ?_
-  rintro _ ⟨k, rfl⟩
-  cases h with
-  | invert i =>
-    by_cases hk : k = i
-    · subst hk
-      rw [updateRelator_same]
-      exact (presentationNormalClosure P).inv_mem (rel_mem_presentationNormalClosure P k)
-    · rw [updateRelator_other _ _ hk]
-      exact rel_mem_presentationNormalClosure P k
-  | mulRight i j _ =>
-    by_cases hk : k = i
-    · subst hk
-      rw [updateRelator_same]
-      exact (presentationNormalClosure P).mul_mem
-        (rel_mem_presentationNormalClosure P k)
-        (rel_mem_presentationNormalClosure P j)
-    · rw [updateRelator_other _ _ hk]
-      exact rel_mem_presentationNormalClosure P k
-  | conjGen i g sgn =>
-    by_cases hk : k = i
-    · subst hk
-      rw [updateRelator_same]
-      exact Subgroup.Normal.conj_mem hN _
-        (rel_mem_presentationNormalClosure P k) (signedGen g sgn)
-    · rw [updateRelator_other _ _ hk]
-      exact rel_mem_presentationNormalClosure P k
-
-lemma presentationNormalClosure_le_of_acEquiv {r : ℕ} {P Q : BalancedPresentation r}
-    (h : ACEquiv P Q) :
-    presentationNormalClosure Q ≤ presentationNormalClosure P := by
-  induction h with
-  | refl _ => exact le_rfl
-  | step hStep _ ih =>
-    exact le_trans ih (presentationNormalClosure_le_of_acStep hStep)
-
-/-- **Normal-Closure Invariance of `ACEquiv`**: elementary Andrews–Curtis equivalence preserves
-the normal closure of the relators in every rank `r : ℕ`. -/
-theorem normalClosure_eq_of_acEquiv {r : ℕ} {P Q : BalancedPresentation r}
-    (h : ACEquiv P Q) :
-    presentationNormalClosure P = presentationNormalClosure Q :=
-  le_antisymm
-    (presentationNormalClosure_le_of_acEquiv h.symm)
-    (presentationNormalClosure_le_of_acEquiv h)
-
-lemma presentationNormalClosure_trivialPresentation (r : ℕ) :
-    presentationNormalClosure (trivialPresentation r) = ⊤ := by
-  rw [eq_top_iff]
-  intro w _
-  let L := w.toWord
-  have hw : w = FreeGroup.mk L := (FreeGroup.mk_toWord (x := w)).symm
-  rw [hw]
-  induction L with
-  | nil =>
-    rw [← FreeGroup.one_eq_mk]
-    exact (presentationNormalClosure (trivialPresentation r)).one_mem
-  | cons hd tl ih =>
-    rcases hd with ⟨k, b⟩
-    have hmk : FreeGroup.mk ((k, b) :: tl) = signedGen k b * FreeGroup.mk tl := by
-      have hhd : signedGen k b = FreeGroup.mk [(k, b)] := by cases b <;> rfl
-      rw [hhd, FreeGroup.mul_mk]; rfl
-    rw [hmk]
-    refine (presentationNormalClosure (trivialPresentation r)).mul_mem ?_ ih
-    have hGen : FreeGroup.of k ∈ presentationNormalClosure (trivialPresentation r) :=
-      rel_mem_presentationNormalClosure (trivialPresentation r) k
-    cases b
-    · exact (presentationNormalClosure (trivialPresentation r)).inv_mem hGen
-    · exact hGen
 
 /-- Canonical inclusion `FreeGroup (Fin r) →* FreeGroup (Fin (r + 1))`. -/
 def embedStabilize (r : ℕ) : FreeGroup (Fin r) →* FreeGroup (Fin (r + 1)) :=
   FreeGroup.lift (fun i => FreeGroup.of i.castSucc)
 
-/-- Canonical retraction `FreeGroup (Fin (r + 1)) →* FreeGroup (Fin r)` sending `Fin.last r` to `1`. -/
-def retractStabilize (r : ℕ) : FreeGroup (Fin (r + 1)) →* FreeGroup (Fin r) :=
-  FreeGroup.lift (Fin.lastCases 1 (fun i => FreeGroup.of i))
-
-lemma retractStabilize_comp_embedStabilize (r : ℕ) :
-    (retractStabilize r).comp (embedStabilize r) = MonoidHom.id (FreeGroup (Fin r)) := by
-  apply FreeGroup.ext_hom
-  intro i
-  simp [retractStabilize, embedStabilize]
-
-lemma retractStabilize_apply_embed (r : ℕ) (w : FreeGroup (Fin r)) :
-    retractStabilize r (embedStabilize r w) = w := by
-  have h := DFunLike.congr_fun (retractStabilize_comp_embedStabilize r) w
-  simpa using h
-
-@[simp]
-lemma retractStabilize_last (r : ℕ) :
-    retractStabilize r (FreeGroup.of (Fin.last r)) = 1 := by
-  simp [retractStabilize]
 
 /-- Single Andrews–Curtis stabilization `P ↦ ⟨x₁, …, xᵣ, xᵣ₊₁ | R₁, …, Rᵣ, xᵣ₊₁⟩`. -/
 def stabilizePresentation {r : ℕ} (P : BalancedPresentation r) : BalancedPresentation (r + 1) :=
   Fin.snoc (fun i => embedStabilize r (P i)) (FreeGroup.of (Fin.last r))
 
-/-- `s`-fold iterated Andrews–Curtis stabilization `BalancedPresentation r → BalancedPresentation (r + s)`. -/
-def stabilizeIter {r : ℕ} : (s : ℕ) → BalancedPresentation r → BalancedPresentation (r + s)
-  | 0, P => P
-  | s + 1, P => stabilizePresentation (stabilizeIter s P)
-
-set_option linter.style.haveILetI false in
-lemma normalClosure_eq_top_of_stabilizePresentation_eq_top {r : ℕ} {P : BalancedPresentation r}
-    (h : presentationNormalClosure (stabilizePresentation P) = ⊤) :
-    presentationNormalClosure P = ⊤ := by
-  have hN : (presentationNormalClosure P).Normal := Subgroup.normalClosure_normal
-  let K : Subgroup (FreeGroup (Fin (r + 1))) :=
-    (presentationNormalClosure P).comap (retractStabilize r)
-  have hKN : K.Normal := by
-    constructor
-    intro x hx g
-    change retractStabilize r (g * x * g⁻¹) ∈ presentationNormalClosure P
-    simp only [map_mul, map_inv]
-    exact hN.conj_mem _ hx (retractStabilize r g)
-  haveI : K.Normal := hKN
-  have hLe : presentationNormalClosure (stabilizePresentation P) ≤ K := by
-    refine Subgroup.normalClosure_le_normal ?_
-    rintro _ ⟨k, rfl⟩
-    refine Fin.lastCases ?_ (fun i => ?_) k
-    · change retractStabilize r (stabilizePresentation P (Fin.last r)) ∈ presentationNormalClosure P
-      simp [stabilizePresentation, Fin.snoc_last, (presentationNormalClosure P).one_mem]
-    · change retractStabilize r (stabilizePresentation P i.castSucc) ∈ presentationNormalClosure P
-      simp only [stabilizePresentation, Fin.snoc_castSucc, retractStabilize_apply_embed]
-      exact rel_mem_presentationNormalClosure P i
-  rw [h] at hLe
-  rw [eq_top_iff]
-  intro w _
-  have hMem : embedStabilize r w ∈ K := hLe trivial
-  change retractStabilize r (embedStabilize r w) ∈ presentationNormalClosure P at hMem
-  rwa [retractStabilize_apply_embed] at hMem
-
-lemma normalClosure_eq_top_of_stabilizeIter_eq_top :
-    ∀ {r : ℕ} (s : ℕ) {P : BalancedPresentation r},
-      presentationNormalClosure (stabilizeIter s P) = ⊤ →
-      presentationNormalClosure P = ⊤
-  | _, 0, _, h => h
-  | _, s + 1, _, h =>
-    normalClosure_eq_top_of_stabilizeIter_eq_top s
-      (normalClosure_eq_top_of_stabilizePresentation_eq_top h)
-
-/-- If `stabilizeIter s P` is `ACTrivial` for **any** stabilization count `s : ℕ`, then `P`
-presents the trivial group (`presentationNormalClosure P = ⊤`). -/
-theorem normalClosure_eq_top_of_acTrivial_stabilizeIter {r : ℕ} (s : ℕ)
-    {P : BalancedPresentation r} (h : ACTrivial (stabilizeIter s P)) :
-    presentationNormalClosure P = ⊤ := by
-  have hTop : presentationNormalClosure (stabilizeIter s P) = ⊤ := by
-    rw [normalClosure_eq_of_acEquiv h]
-    exact presentationNormalClosure_trivialPresentation (r + s)
-  exact normalClosure_eq_top_of_stabilizeIter_eq_top s hTop
-
-/-- Explicit 5-cycle `σ_x = (0 1 2 3 4)` in `Equiv.Perm (Fin 5)`. -/
-def icosaPermX : Equiv.Perm (Fin 5) where
-  toFun := ![1, 2, 3, 4, 0]
-  invFun := ![4, 0, 1, 2, 3]
-  left_inv := by intro i; fin_cases i <;> rfl
-  right_inv := by intro i; fin_cases i <;> rfl
-
-/-- Explicit 3-cycle `σ_y = (1 2 4)` in `Equiv.Perm (Fin 5)`. -/
-def icosaPermY : Equiv.Perm (Fin 5) where
-  toFun := ![0, 2, 4, 3, 1]
-  invFun := ![0, 4, 1, 3, 2]
-  left_inv := by intro i; fin_cases i <;> rfl
-  right_inv := by intro i; fin_cases i <;> rfl
-
-lemma icosaPermX_pow_five : icosaPermX ^ (5 : ℕ) = 1 := by
-  ext i; fin_cases i <;> rfl
-
-lemma icosaPermY_pow_three : icosaPermY ^ (3 : ℕ) = 1 := by
-  ext i; fin_cases i <;> rfl
-
-lemma icosaPermX_zpow_five_mul (k : ℤ) : icosaPermX ^ (5 * k) = 1 := by
-  rw [zpow_mul]
-  change (icosaPermX ^ (5 : ℕ)) ^ k = 1
-  rw [icosaPermX_pow_five, one_zpow]
-
-lemma icosaPermY_zpow_three_mul (m : ℤ) : icosaPermY ^ (3 * m) = 1 := by
-  rw [zpow_mul]
-  change (icosaPermY ^ (3 : ℕ)) ^ m = 1
-  rw [icosaPermY_pow_three, one_zpow]
-
-lemma icosaPerm_rel1_base :
-    icosaPermX ^ (4 : ℕ) * icosaPermY * icosaPermX⁻¹ * icosaPermY = 1 := by
-  ext i; fin_cases i <;> rfl
-
-lemma icosaPerm_rel2_base :
-    icosaPermY ^ (2 : ℕ) * icosaPermX * icosaPermY⁻¹ * icosaPermX = 1 := by
-  ext i; fin_cases i <;> rfl
-
-lemma icosaPermX_ne_one : icosaPermX ≠ 1 := by
-  intro h
-  have h0 : icosaPermX 0 = (1 : Equiv.Perm (Fin 5)) 0 := congrArg (fun p => p 0) h
-  exact absurd h0 (by decide)
-
-/-- Homomorphism `FreeGroup (Fin 2) →* Equiv.Perm (Fin 5)` sending `x ↦ (0 1 2 3 4)`, `y ↦ (1 2 4)`. -/
-def icosaHom : FreeGroup (Fin 2) →* Equiv.Perm (Fin 5) :=
-  FreeGroup.lift ![icosaPermX, icosaPermY]
-
-/-- **Theorem 7a (Infinite 2D Icosahedral Non-Trivializability Sublattice in `T(a, b; 3, 1)`)**:
-For all integers `k m : ℤ` and every stabilization count `s : ℕ`, the unimodular presentation
-`twistedBSTower (5 * k + 1) (3 * m + 1) 3 1` is **not** Andrews–Curtis trivial even after `s`
-stabilizations. -/
-theorem not_acTrivial_stabilizeIter_twistedBSTower_mod5_mod3 (k m : ℤ) (s : ℕ) :
-    ¬ ACTrivial (stabilizeIter s (twistedBSTower (5 * k + 1) (3 * m + 1) 3 1)) := by
-  intro hTriv
-  have hTop := normalClosure_eq_top_of_acTrivial_stabilizeIter s hTriv
-  have hLe : presentationNormalClosure (twistedBSTower (5 * k + 1) (3 * m + 1) 3 1) ≤
-      icosaHom.ker := by
-    refine Subgroup.normalClosure_le_normal ?_
-    rintro _ ⟨i, rfl⟩
-    fin_cases i
-    · change icosaHom (twistedBSRelator (5 * k + 1) 3) = 1
-      dsimp only [twistedBSRelator]
-      have h1 : (5 * k + 1) + 3 = 5 * k + 4 := by omega
-      rw [h1]
-      simp only [map_mul, map_inv, map_zpow]
-      have hx : icosaHom genX = icosaPermX := by simp [icosaHom, genX]
-      have hy : icosaHom genY = icosaPermY := by simp [icosaHom, genY]
-      rw [hx, hy, zpow_add, zpow_add, icosaPermX_zpow_five_mul k, one_mul, zpow_one]
-      exact icosaPerm_rel1_base
-    · change icosaHom (twistedBSRelatorY (3 * m + 1) 1) = 1
-      dsimp only [twistedBSRelatorY]
-      have h2 : (3 * m + 1) + 1 = 3 * m + 2 := by omega
-      rw [h2]
-      simp only [map_mul, map_inv, map_zpow]
-      have hx : icosaHom genX = icosaPermX := by simp [icosaHom, genX]
-      have hy : icosaHom genY = icosaPermY := by simp [icosaHom, genY]
-      rw [hx, hy, zpow_add, zpow_add, icosaPermY_zpow_three_mul m, one_mul, zpow_one]
-      exact icosaPerm_rel2_base
-  rw [hTop] at hLe
-  have hxKer : genX ∈ icosaHom.ker := hLe trivial
-  have hxEq : icosaHom genX = 1 := hxKer
-  have hxVal : icosaHom genX = icosaPermX := by simp [icosaHom, genX]
-  rw [hxVal] at hxEq
-  exact icosaPermX_ne_one hxEq
-
-/-- Unstabilized (`s = 0`) specialization: `¬ ACTrivial (twistedBSTower (5 * k + 1) (3 * m + 1) 3 1)`. -/
-theorem not_acTrivial_twistedBSTower_mod5_mod3 (k m : ℤ) :
-    ¬ ACTrivial (twistedBSTower (5 * k + 1) (3 * m + 1) 3 1) :=
-  not_acTrivial_stabilizeIter_twistedBSTower_mod5_mod3 k m 0
 
 /-! ### Section 2: Universal 1-Stabilized `Aut(F₂)`-Invariance and `AK(n)` / `X2` Applications -/
 

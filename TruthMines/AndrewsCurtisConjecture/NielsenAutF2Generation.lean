@@ -833,9 +833,6 @@ lemma autInvertY_mem_nielsenAutF2 : autInvertY ∈ NielsenAutF2 :=
 lemma autTransvectionX_mem_nielsenAutF2 : autTransvectionX ∈ NielsenAutF2 :=
   Subgroup.subset_closure (Or.inl (by simp))
 
-lemma autTransvectionY_mem_nielsenAutF2 : autTransvectionY ∈ NielsenAutF2 :=
-  Subgroup.subset_closure (Or.inl (by simp))
-
 lemma innerAut_mem_nielsenAutF2 (c : FreeGroup (Fin 2)) : innerAut c ∈ NielsenAutF2 :=
   Subgroup.subset_closure (Or.inr ⟨c, rfl⟩)
 

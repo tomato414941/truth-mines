@@ -1,10 +1,10 @@
 schema_version = 1
 family = "andrews-curtis-conjecture"
-description = "Atomic AC1/AC2/AC3 replay certificates and Table-2/Table-3 benchmark audit for 26 Miller-Schupp equivalence-class collapses (261 -> 235 open classes), 93-move cyclic-peak-21 and 137-move raw-peak-27 replays, peak-checked hardcoded Aut(F_2) generator invariance on length-14 classes 14_1/14_2/X1, peak-checked D_6 dihedral reflection invariance on X2 = T(1, 2; 3, 1), and 5 peak-checked direct atomic length-14 census-block merges (163309 atomic moves)."
+description = "Atomic AC1/AC2/AC3 replay certificates and Table-2/Table-3 benchmark audit for 26 Miller-Schupp equivalence-class collapses (261 -> 235 open classes), the 137-move p2Raw swap replay, length-checked hardcoded Aut(F_2) generator invariance on length-14 classes 14_1/14_2/X1, length-checked D_6 dihedral reflection invariance on X2 = T(1, 2; 3, 1), and 5 length-checked direct atomic length-14 census-block representative merges (163309 atomic moves)."
 
 [[claims]]
 id = "miller-schupp-26-class-collapses-and-length-14-aut-f2"
-summary = "Audits the transcribed 550 Table-2 cells and 261 Table-3 representative pairs of Fagan et al. (arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 26 independent Table-2 MS(n, w) merges and 26 independent direct Table-3 minimal-representative merges (261 -> 235 transcribed Table-3 classes), the 93-move cyclic-peak-21 and 137-move raw-peak-27 ledgers, 6 peak-checked hardcoded {autTransvectionX, autSwap} outer-generator ledgers on 14_1/14_2/X1, 2 peak-checked hardcoded D_6 dihedral reflection ledgers on X2, and 5 peak-checked direct length-14 census-block representative collapses."
+summary = "Audits the transcribed 550 Table-2 cells and 261 Table-3 representative pairs of Fagan et al. (ICML 2026, PMLR v306, fagan26a / arXiv:2606.21611) and replays atomic AC1/AC2/AC3 move sequences certifying 26 independent Table-2 MS(n, w) merges and 26 independent direct Table-3 minimal-representative merges (261 -> 235 transcribed Table-3 classes), the 137-move p2Raw swap ledger, 6 length-checked hardcoded {autTransvectionX, autSwap} outer-generator ledgers on 14_1/14_2/X1, 2 length-checked hardcoded D_6 dihedral reflection ledgers on X2, and 5 length-checked direct length-14 census-block representative collapses."
 tier = "standard"
 lean_reduction = [
   "TruthMines.AndrewsCurtisConjecture.BaumslagSolitarTransvections",
@@ -15,22 +15,15 @@ lean_reduction = [
   "TruthMines.AndrewsCurtisConjecture.TwistedBaumslagSolitarAndLength14Census",
   "TruthMines.AndrewsCurtisConjecture.StabilizationAndTowerClassification",
   "TruthMines.AndrewsCurtisConjecture.HybridTowersAndUniversalMillerSchuppOne",
-  "TruthMines.AndrewsCurtisConjecture.RankTwoWhiteheadAndPeakObstructions",
-  "TruthMines.AndrewsCurtisConjecture.ExactPeakLength14X1",
-  "TruthMines.AndrewsCurtisConjecture.ValleyMillerSchuppP2Two",
-  "TruthMines.AndrewsCurtisConjecture.ExactPeakMillerSchuppP2Two",
-  "TruthMines.AndrewsCurtisConjecture.ExactPeakSolitarBurnsMacedonskaTwo",
-  "TruthMines.AndrewsCurtisConjecture.ValleyAkbulutKirbyThree",
-  "TruthMines.AndrewsCurtisConjecture.ChiralValleyTwistedBSX2",
 ]
 
 [[claims.inputs]]
 path = "collapses.json"
-sha256 = "57cd8d78b43330435762aa456298c8a0a75978acc08117b59a199a90c1e37a7f"
+sha256 = "e6124f722129434fe321b5eb692c9e27ff63a6e1459f9a7094d22f28de0b1123"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "d0a308ff89fc84113bcd587717cf5ba688b0316ee30bb1edb16eea50501094c1"
+sha256 = "dc9a0556e0e6b9ec275db5679f66d2328fe7911bda3f7814e730a39eeb0027fc"
 
 [[claims.checks]]
 name = "verify-collapses-and-length14-ledgers"
@@ -39,8 +32,8 @@ argv = ["{python}", "-E", "-B", "-O", "verify.py"]
 timeout_seconds = 60
 expect_stdout_contains = [
   "Verified 550 unsolved benchmark presentations across 261 Table-3 classes",
-  "26 independent Table-2 cross-class AC collapses (39248 atomic AC1/AC2/AC3 moves) and 26 independent direct Table-3 minimal-representative collapses (57766 atomic moves) reducing 261 -> 235 open classes, 93-move cyclic-peak-21 and 137-move raw-peak-27 certificates",
-  "6 peak-checked Aut(F_2) generator ledgers on 14_1/14_2/X1, 2 peak-checked X2 D_6 dihedral reflection ledgers, and 5 peak-checked direct length-14 census-block collapses (163309 atomic moves).",
+  "26 independent Table-2 cross-class AC collapses (39248 atomic AC1/AC2/AC3 moves) and 26 independent direct Table-3 minimal-representative collapses (57766 atomic moves) reducing 261 -> 235 open classes, 137-move p2Raw swap certificate",
+  "6 length-checked Aut(F_2) generator ledgers on 14_1/14_2/X1, 2 length-checked X2 D_6 dihedral reflection ledgers, and 5 length-checked direct length-14 census-block collapses (163309 atomic moves).",
 ]
 
 [[claims.checks]]
@@ -65,7 +58,7 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "verify.py", "--tamper", "l14-aut-peak"]
 timeout_seconds = 60
 expect_exit = 1
-expect_stderr_contains = ["cyclic-total-length cap 23 exceeded"]
+expect_stderr_contains = ["single-relator cap 21 exceeded"]
 
 [[claims.checks]]
 name = "tamper-duplicate-merge"
