@@ -37,16 +37,6 @@ def pureWord (hq : 0 < q) (n : ℕ) : Source q n where
     next h => simp [h]
     exact False.elim (lt_irrefl _ hx)
 
-lemma random_pos (hq : 0 < q) (x : Word q) (h : x.length = n) :
-    0 < (random hq n).dist.mass x := by
-  subst n
-  change 0 < (sample (letter hq) x.length).mass x
-  induction x with
-  | nil => simp [sample,Experiment.mass]
-  | cons a x ih =>
-    rw [List.length_cons,sample_mass,letter_mass]
-    positivity
-
 namespace Parameter
 
 variable (p : Parameter)

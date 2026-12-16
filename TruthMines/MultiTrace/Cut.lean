@@ -40,12 +40,6 @@ lemma cut_exists (w : Frames t) :
     · exact .inl ⟨by simp [ha,Ne.symm h],rfl⟩
     exact .inr ⟨c::l,by simp [hn,Ne.symm h],rfl⟩
 
-lemma span_pos {w : Frames t} (hw : w ≠ []) : 0 < span w := by
-  cases w
-  · contradiction
-  simp [span]
-  split <;> omega
-
 lemma read_mem {w : Frames t} {x : List α} {i : Fin t} {c : α} (h : c ∈ read w x i) :
     c ∈ x := by
   induction w generalizing x with

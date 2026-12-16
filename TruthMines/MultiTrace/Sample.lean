@@ -105,17 +105,6 @@ lemma sample_split (P : Experiment α) (m n : ℕ) (f : List α → ℝ) :
     rw [Nat.succ_add,sample_succ,sample_succ]
     simp_rw [ih, List.cons_append]
 
-lemma product_split (P : Experiment α) (Q : Experiment β) (m n : ℕ)
-    (f : List α → List β → ℝ) :
-    (sample P (m+n)).E (fun x => (sample Q (m+n)).E (f x)) =
-    (sample P m).E (fun a => (sample Q m).E fun b =>
-      (sample P n).E (fun x => (sample Q n).E fun y => f (a++x) (b++y))) := by
-  rw [sample_split]
-  simp_rw [sample_split Q m n]
-  apply congrArg (sample P m).E
-  funext a
-  exact switch _ _ (fun x b => (sample Q n).E fun y => f (a++x) (b++y))
-
 end
 
 end TruthMines.MultiTrace

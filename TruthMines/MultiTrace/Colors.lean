@@ -95,14 +95,6 @@ lemma other_colors (hq : 0 < q) {w v : Frames t} (h : shape w = shape v)
   obtain ⟨z,hz,he⟩ := transfer_shape hq h hx
   rw [← he,colors_mass hq v z hz,same_colors hq h]
 
-lemma colors_le (hq : 0 < q) (w : Frames t) (y : Views t (Fin q)) :
-    (colors hq w).mass y ≤ ((q:ℝ)⁻¹)^live w := by
-  rcases ((colors hq w).mass_nonneg y).eq_or_lt with he|he
-  · rw [← he]
-    positivity
-  obtain ⟨x,hx,rfl⟩ := from_push he
-  exact (colors_mass hq w x ((random hq w.length).size x hx)).le
-
 end
 
 end TruthMines.MultiTrace
