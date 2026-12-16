@@ -1,6 +1,6 @@
 # Comparing the register conjecture with TCS-7337
 
-The standalone proof below checks the implication from [`Sharp`](Protocol.lean) to [`AtlasA.Shared.TCS7337`](https://github.com/vaclavrozhon/TCS500/blob/b8c7c680650176a0e5b4a613c7f16a5b1df24065/Atlas500/GroupA/Shared.lean#L59). **This is a conditional theorem. The lower bound remains to be proved.**
+The standalone proof below applies [`sharp`](Sharp.lean) to prove [`AtlasA.Shared.TCS7337`](https://github.com/vaclavrozhon/TCS500/blob/b8c7c680650176a0e5b4a613c7f16a5b1df24065/Atlas500/GroupA/Shared.lean#L59). The theorem `SetAgreementCheck.solved` has no hypotheses.
 
 The direction matters. To derive the lower bound, take any program satisfying the reference hypotheses and restrict it to the following schedules. Start with one valid invocation for each of the $n$ processes in increasing order, then allow an arbitrary word of process ticks. No process observes another's invocation. The private word after invocation depends only on the process, its own proposal and the fixed parameters. All registers retain their original contents.
 
@@ -25,8 +25,8 @@ done
 sed -i '/^def TCS0946/i open scoped Classical in' "$d/GroupA/Finite.lean"
 awk '/^```lean$/{inside=1; next} /^```$/{inside=0} inside' \
   TruthMines/SetAgreement/external-check.md > "$d/BoundCheck.lean"
-echo 'fd504dbea35b39b7f0d5f64c0ea3d809a3d1925356b33838c835da388f9b8bd0  .lake/agreement-check/BoundCheck.lean' | sha256sum -c -
-lake build TruthMines.SetAgreement.Protocol Mathlib.Data.Finset.Image Mathlib.Data.Nat.Bitwise \
+echo '8b899b355047e9138c160f614d8a1b193ecd116b6f9863f967d96da6f07e2b08  .lake/agreement-check/BoundCheck.lean' | sha256sum -c -
+lake build TruthMines.SetAgreement.Sharp Mathlib.Data.Finset.Image Mathlib.Data.Nat.Bitwise \
   $(awk '/^import Mathlib/{print $2}' "$d"/GroupA/*.lean | sort -u)
 export LEAN_PATH="$d:$(lake env printenv LEAN_PATH)"
 for f in $files
@@ -36,13 +36,13 @@ done
 lean -DautoImplicit=false -R "$d" "$d/BoundCheck.lean"
 ```
 
-The external sources may emit warnings about deprecated imports. The last command prints only the three standard axioms for `SetAgreementCheck.transfer`.
+The external sources may emit warnings about deprecated imports. The last command prints only the three standard axioms for `SetAgreementCheck.solved`.
 
-## Conditional proof
+## Proof
 
 ```lean
 import GroupA.Shared
-import TruthMines.SetAgreement.Protocol
+import TruthMines.SetAgreement.Sharp
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.Finset.Image
 
@@ -354,8 +354,10 @@ theorem transfer (bound : Sharp) : AtlasA.Shared.TCS7337 := by
       refine ⟨f,decode pos v,?_⟩
       rw [hv]; rfl
 
+theorem solved : AtlasA.Shared.TCS7337 := transfer TruthMines.SetAgreement.sharp
+
 end SetAgreementCheck
 
-#print axioms SetAgreementCheck.transfer
+#print axioms SetAgreementCheck.solved
 
 ```
