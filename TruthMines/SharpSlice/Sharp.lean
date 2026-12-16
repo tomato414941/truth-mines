@@ -34,7 +34,7 @@ theorem examples (F : Type) [Field F] [Fintype F] (hp : L = d*n) (hd : 2 ≤ d) 
     exact upper hL b φ hp hd c
 
 omit [NeZero d] in
-private theorem choose_size (hd : 2 ≤ d) {c : ℝ} (hc : 0 ≤ c) (h : 2*c < d) :
+theorem choose_size (hd : 2 ≤ d) {c : ℝ} (hc : 0 ≤ c) (h : 2*c < d) :
     ∃ n : ℕ, 0 < n ∧ c * ((d:ℝ)*n * (2*(n:ℝ)+1)) + d*(d*(n:ℝ)) < ((d:ℝ)*n)^2 := by
   obtain ⟨n,hn⟩ := exists_nat_gt (((d:ℝ)+c)/(d-2*c))
   rw [div_lt_iff₀ (by linarith : 0 < (d:ℝ)-2*c)] at hn
