@@ -61,7 +61,8 @@ theorem HalfPair4.cone_mul_p {p a' b' a b : ℕ}
     rw [sq_two_pow_mul_pow, pow_add, pow_one]; ring
   rwa [heq] at h1
 
-/-- `μ = p / 2` (`p = 2 m - 1 ∈ {3, 5}`) cone step: `(a', b') ↦ (2 a' - 1, 2 b' + 1)` (`a' ≥ 1`). -/
+/-- `μ = p / 2` (`p = 2 m - 1 ∈ {3, 5, 7, 9}`, `2 ≤ m ≤ 5`) cone step:
+`(a', b') ↦ (2 a' - 1, 2 b' + 1)` (`a' ≥ 1`). -/
 theorem HalfPair4.cone_mul_half_p {p m a' b' a b : ℕ}
     (hm2 : 2 ≤ m) (hm5 : m ≤ 5) (hpm : 2 * m - 1 = p) (ha' : 1 ≤ a')
     (h : HalfPair4 (2 ^ a' * p ^ b'))
