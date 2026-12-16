@@ -17,7 +17,6 @@ open scoped Classical
 
 namespace TruthMines.LogBipartisation
 
-
 variable {V : Type*}
 
 abbrev Arcs (V : Type*) := Finset (V × V)

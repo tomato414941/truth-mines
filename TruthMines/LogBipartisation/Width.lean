@@ -16,7 +16,6 @@ open scoped Classical
 
 namespace TruthMines.LogBipartisation
 
-
 namespace Ordered
 
 variable {E : Edges} {x y r w : ℕ}

@@ -13,7 +13,6 @@ open scoped Classical
 
 namespace TruthMines.LogBipartisation
 
-
 namespace Ordered
 
 abbrev Edges := Finset (ℕ × ℕ)

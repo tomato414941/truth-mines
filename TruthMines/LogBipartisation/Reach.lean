@@ -41,15 +41,6 @@ lemma Near.of_imp (h : Near E S n x) {T : V → Prop} (ht : ∀ y, S y → T y) 
     · exact (ih h).mono (by omega)
     · exact (ih hy).step e
 
-lemma Near.trans (h : Near E S n x) {T : V → Prop}
-    (ht : ∀ y, S y → Near E T m y) : Near E T (m+n) x := by
-  induction n generalizing x with
-  | zero => exact ht x h
-  | succ i ih =>
-    rcases h with h | ⟨y, hy, e⟩
-    · exact (ih h).mono (by omega)
-    · exact (ih hy).step e
-
 /-- Distance truncated one step beyond a region of interest. -/
 def level (E : V → V → Prop) (S : V → Prop) (cap : ℕ) (v : V) : ℕ :=
   Nat.find (show ∃ r, Near E S r v ∨ cap ≤ r from ⟨cap, Or.inr le_rfl⟩)
