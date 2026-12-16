@@ -2978,7 +2978,7 @@ private theorem small3_s19 {a b : ℕ} (hab : a + b = 19) (ha1 : 1 ≤ a) (hb1 :
 /-- **Unconditional Two-Parameter Cone `4`-Zaremba Theorem for `2^a · 3^b`**: for all `a, b : ℕ`
 with `1 ≤ a + b`, `b ≤ 2 * a + 4`, `(a, b) ≠ (1, 1)`, and `(a, b) ≠ (1, 3)`,
 `ZarembaBounded (2 ^ a * 3 ^ b) 4` holds (improving Shulga *Bull. London Math. Soc.* 2024,
-Theorem 1.4 from bound `5` to Hensley's optimal bound `4` across the entire cone `b ≤ 2 a + 4`). -/
+Corollary 1.4 from bound `5` to Hensley's optimal bound `4` across the cone `b ≤ 2 a + 4`). -/
 theorem zarembaBounded_two_pow_mul_three_pow_four_cone {a b : ℕ}
     (hab : 1 ≤ a + b) (hcone : b ≤ 2 * a + 4)
     (hne11 : ¬ (a = 1 ∧ b = 1)) (hne13 : ¬ (a = 1 ∧ b = 3)) :

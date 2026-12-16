@@ -2948,8 +2948,8 @@ private theorem small5_s19 {a b : ℕ} (hab : a + b = 19) (ha1 : 1 ≤ a) (hb1 :
 
 /-- **Unconditional Two-Parameter Cone `4`-Zaremba Theorem for `2^a · 5^c`**: for all `a, c : ℕ`
 with `1 ≤ a + c` and `c ≤ 2 * a + 4`, `ZarembaBounded (2 ^ a * 5 ^ c) 4` holds with zero
-exceptions (slashing Shulga *Bull. London Math. Soc.* 2024, Theorem 1.1 from radical bound `9`
-to Hensley's bound `4` across the entire cone `c ≤ 2 a + 4`). -/
+exceptions (improving Shulga *Bull. London Math. Soc.* 2024, Theorem 1.2 from radical bound `9`
+to Hensley's bound `4` across the cone `c ≤ 2 a + 4`). -/
 theorem zarembaBounded_two_pow_mul_five_pow_four_cone {a c : ℕ}
     (hac : 1 ≤ a + c) (hcone : c ≤ 2 * a + 4) :
     ZarembaBounded (2 ^ a * 5 ^ c) 4 := by

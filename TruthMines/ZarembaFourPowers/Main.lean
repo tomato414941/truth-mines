@@ -18,21 +18,23 @@ composite geometric sequences:
 
 * **Exact two-parameter `{2, 3}`-cone characterization**
   (`zarembaBounded_two_pow_mul_three_pow_four_cone_iff`): for all `a, b : ℕ` with `1 ≤ a + b` and
-  `b ≤ 2 * a + 4`,
+  `b ≤ 2 * a + 4` (covering `3/4` of `[0, N]²` asymptotically, and `2/3` of `{a + b ≤ N}`),
   `ZarembaBounded (2 ^ a * 3 ^ b) 4 ↔ ¬ (a = 1 ∧ b = 1) ∧ ¬ (a = 1 ∧ b = 3)`,
-  improving Shulga (*Bull. London Math. Soc.* 2024, Theorem 1.4) from `5` to the sharp uniform
-  bound `4` across `5/6` of `ℕ²` and characterizing `6 = 2 · 3` and `54 = 2 · 3^3` as the exact two
-  counterexamples;
+  improving Shulga (*Bull. London Math. Soc.* 2024, Corollary 1.4) from `5` to the sharp uniform
+  bound `4` on the cone `b ≤ 2 a + 4` and characterizing `6 = 2 · 3` and `54 = 2 · 3^3` as the
+  exact two counterexamples;
 * **Zero-exception two-parameter `{2, 5}`-cone bound**
   (`zarembaBounded_two_pow_mul_five_pow_four_cone`): for all `a, c : ℕ` with `1 ≤ a + c` and
-  `c ≤ 2 * a + 4`, `ZarembaBounded (2 ^ a * 5 ^ c) 4` holds with zero exceptions (improving
-  Shulga *Bull. London Math. Soc.* 2024, Theorem 1.1 from radical bound `9` to the sharp uniform
-  bound `4` across `5/6` of `ℕ²`);
+  `c ≤ 2 * a + 4` (covering `3/4` of `[0, N]²` asymptotically, and `2/3` of `{a + c ≤ N}`),
+  `ZarembaBounded (2 ^ a * 5 ^ c) 4` holds with zero exceptions (improving Shulga
+  *Bull. London Math. Soc.* 2024, Theorem 1.2 from radical bound `9` to the sharp uniform bound
+  `4` on the cone `c ≤ 2 a + 4`);
 * **Powers of `50` and general `{2, 3}` / `{2, 5}` cone bases** (`zarembaBounded_fifty_pow_four`,
   `zarembaBounded_three_cone_base_pow_four_iff`, `zarembaBounded_five_cone_base_pow_four`),
-  resolving Dubno's (*Amer. Math. Monthly* 2024, Corollary 7) remaining `{2, 5}` benchmark `50^n`
-  at bound `4` alongside every base `2^α · p^β` (`p ∈ {3, 5}`, `1 ≤ α`, `β ≤ 2 α`), in addition to
-  `6^n`, `10^n`, `2 · 10^n`, `12^n`, `18^n`, and `20^n`.
+  improving the `x y - 1 = 9` bound given by Dubno (*Amer. Math. Monthly* 2024, Algorithm 5) and
+  Shulga (2024, Theorem 1.2) on `50^n` (`50 = 5^2 · 2`) to `4`, alongside every base
+  `2^α · p^β` (`p ∈ {3, 5}`, `1 ≤ α`, `β ≤ 2 α`), in addition to `6^n`, `10^n`, `2 · 10^n`,
+  `12^n`, `18^n`, and `20^n`.
 -/
 
 namespace TruthMines.ZarembaFourPowers
@@ -42,8 +44,8 @@ open TruthMines.ZarembaHyperbinaryRadical
 /-- **Exact Two-Parameter Cone `4`-Zaremba Characterization for `2^a · 3^b`**: for all `a, b : ℕ`
 with `1 ≤ a + b` and `b ≤ 2 * a + 4`,
 `ZarembaBounded (2 ^ a * 3 ^ b) 4 ↔ ¬ (a = 1 ∧ b = 1) ∧ ¬ (a = 1 ∧ b = 3)`,
-improving Shulga (*Bull. London Math. Soc.* 2024, Theorem 1.4) from `5` to Hensley's optimal bound
-`4` across the entire cone `b ≤ 2 a + 4` and identifying `6 = 2 · 3` and `54 = 2 · 3^3` as the
+improving Shulga (*Bull. London Math. Soc.* 2024, Corollary 1.4) from `5` to Hensley's optimal
+bound `4` across the cone `b ≤ 2 a + 4` and identifying `6 = 2 · 3` and `54 = 2 · 3^3` as the
 exact two counterexamples. -/
 theorem zarembaBounded_two_pow_mul_three_pow_four_cone_iff {a b : ℕ}
     (hab : 1 ≤ a + b) (hcone : b ≤ 2 * a + 4) :
@@ -59,7 +61,8 @@ theorem zarembaBounded_two_pow_mul_three_pow_four_cone_iff {a b : ℕ}
     exact zarembaBounded_two_pow_mul_three_pow_four_cone hab hcone h11 h13
 
 /-- **Powers of `50` at Hensley's bound `4`**: for every `n ≥ 1`, `ZarembaBounded (50 ^ n) 4`
-(improving Dubno *Amer. Math. Monthly* 2024, Corollary 7 and Shulga 2024 from `9` to `4`). -/
+(improving the bound `9` from Dubno *Amer. Math. Monthly* 2024, Algorithm 5 and Shulga 2024,
+Theorem 1.2 to `4`). -/
 theorem zarembaBounded_fifty_pow_four {n : ℕ} (hn : 1 ≤ n) :
     ZarembaBounded (50 ^ n) 4 := by
   have heq : 50 ^ n = 2 ^ n * 5 ^ (2 * n) := by
