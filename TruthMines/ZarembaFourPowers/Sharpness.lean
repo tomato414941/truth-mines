@@ -9,8 +9,8 @@ This module provides a pure-`ℕ` fuel-bounded Euclidean partial-quotient checke
 (`checkNotZarembaBounded q M`) over a balanced binary range tree of depth `8`, proved sound against
 Mathlib's `GenContFract.of ((a : ℚ) / (q : ℚ))` without `native_decide`, certifying:
 
-* Hensley's three `4`-Zaremba counterexamples `q ∈ {6, 54, 150}` (`¬ ZarembaBounded q 4`), in
-  particular `¬ ZarembaBounded 6 4` (`6^1 = 6` is the unique exception among powers of `6`);
+* failure of Hensley's bound `4` at `q = 6` (`¬ ZarembaBounded 6 4`), establishing that `6^1 = 6`
+  is the unique exception among powers of `6`;
 * strict optimality of the uniform bound `M = 4` for `{6^n : n ≥ 2}` via `6^3 = 216`
   (`¬ ZarembaBounded (6 ^ 3) 3`);
 * strict optimality of the uniform bound `M = 4` for `{20^n : n ≥ 1}` and `{2 · 10^n : n ≥ 0}`
@@ -195,14 +195,6 @@ theorem not_zarembaBounded_of_check {q M : ℕ} (h : checkNotZarembaBounded q M 
 
 /-- `q = 6` fails Hensley's bound `4` (`K(6) = 5`), so `6^1` is a genuine exception in `{6^n}`. -/
 theorem not_zarembaBounded_six_four : ¬ ZarembaBounded 6 4 :=
-  not_zarembaBounded_of_check rfl
-
-/-- `q = 54` fails Hensley's bound `4` (`K(54) = 5`). -/
-theorem not_zarembaBounded_54_four : ¬ ZarembaBounded 54 4 :=
-  not_zarembaBounded_of_check rfl
-
-/-- `q = 150` fails Hensley's bound `4` (`K(150) = 5`). -/
-theorem not_zarembaBounded_150_four : ¬ ZarembaBounded 150 4 :=
   not_zarembaBounded_of_check rfl
 
 /-- `q = 6^3 = 216` requires partial quotient `4` (`K(216) = 4`), proving `M = 4` is the optimal

@@ -10,11 +10,11 @@ set_option autoImplicit false
 This module assembles the half-integer continuant pair-folding engine (`PairEngine`), the
 kernel-checked dyadic shell certificates (`CertificatesSixTen`,
 `CertificatesTwelveTwentyEighteen`), and the sound Euclidean sharpness certificates (`Sharpness`)
-to settle Hensley's `4`-Zaremba conjecture (`ZarembaBounded q 4`) across all five classical
-`{2, 3}`- and `{2, 5}`-composite geometric sequences:
+to verify Hensley's `4`-Zaremba bound (`ZarembaBounded q 4`) across six infinite `{2, 3}`- and
+`{2, 5}`-composite geometric families:
 
 * `6^n` for all `n ≥ 2`, with the exact characterization `ZarembaBounded (6 ^ n) 4 ↔ 2 ≤ n` for
-  `n ≥ 1` and uniform sharpness `¬ ZarembaBounded (6 ^ 3) 3`;
+  `n ≥ 1` (`¬ ZarembaBounded 6 4`) and uniform sharpness `¬ ZarembaBounded (6 ^ 3) 3`;
 * `10^n` for all `n ≥ 1` and `2 · 10^n` for all `n ≥ 0`, with uniform sharpness
   `¬ ZarembaBounded (2 * 10 ^ 1) 3`;
 * `12^n` for all `n ≥ 1` and `18^n` for all `n ≥ 1`;
@@ -48,7 +48,7 @@ theorem zarembaBounded_six_pow_four_iff {n : ℕ} (hn : 1 ≤ n) :
   · exact zarembaBounded_six_pow_four
 
 /-- **Powers of `10` at Hensley's bound `4`**: for every `n ≥ 1`, `ZarembaBounded (10 ^ n) 4`
-(improving Shulga 2024 from `9` and December 2026 `10^n` folding bounds from `5` to `4`). -/
+(improving Shulga 2024 from `9` to `4`). -/
 theorem zarembaBounded_ten_pow_four {n : ℕ} (hn : 1 ≤ n) :
     ZarembaBounded (10 ^ n) 4 := by
   by_cases hlt : n < 8
@@ -94,8 +94,8 @@ theorem zarembaBounded_twenty_pow_four {n : ℕ} (hn : 1 ≤ n) :
     simpa using hpair.zarembaBounded
 
 /-- **Combined Sharp `4`-Zaremba Theorem for Composite Power Sequences**: simultaneous bound-`4`
-resolution and exact optimality certificates across `6^n`, `10^n`, `2 · 10^n`, `12^n`, `18^n`, and
-`20^n`, together with Hensley's exceptional set `{6, 54, 150}`. -/
+bounds across `6^n`, `10^n`, `2 · 10^n`, `12^n`, `18^n`, and `20^n`, together with the direct
+uniform-optimality certificates `¬ ZarembaBounded (6 ^ 3) 3` and `¬ ZarembaBounded 20 3`. -/
 def HensleyFourZarembaCompositePowers : Prop :=
   (∀ n : ℕ, 1 ≤ n → (ZarembaBounded (6 ^ n) 4 ↔ 2 ≤ n)) ∧
   (∀ n : ℕ, 1 ≤ n → ZarembaBounded (10 ^ n) 4) ∧
@@ -104,10 +104,7 @@ def HensleyFourZarembaCompositePowers : Prop :=
   (∀ n : ℕ, 1 ≤ n → ZarembaBounded (18 ^ n) 4) ∧
   (∀ n : ℕ, 1 ≤ n → ZarembaBounded (20 ^ n) 4) ∧
   ¬ ZarembaBounded (6 ^ 3) 3 ∧
-  ¬ ZarembaBounded 20 3 ∧
-  ¬ ZarembaBounded 6 4 ∧
-  ¬ ZarembaBounded 54 4 ∧
-  ¬ ZarembaBounded 150 4
+  ¬ ZarembaBounded 20 3
 
 theorem hensley_four_zaremba_composite_powers : HensleyFourZarembaCompositePowers :=
   ⟨fun _ hn => zarembaBounded_six_pow_four_iff hn,
@@ -117,9 +114,6 @@ theorem hensley_four_zaremba_composite_powers : HensleyFourZarembaCompositePower
    fun _ hn => zarembaBounded_eighteen_pow_four hn,
    fun _ hn => zarembaBounded_twenty_pow_four hn,
    not_zarembaBounded_216_three,
-   not_zarembaBounded_twenty_three,
-   not_zarembaBounded_six_four,
-   not_zarembaBounded_54_four,
-   not_zarembaBounded_150_four⟩
+   not_zarembaBounded_twenty_three⟩
 
 end TruthMines.ZarembaFourPowers

@@ -121,7 +121,7 @@ theorem twoOddState_six_all {k : ℕ} (hk : 10 ≤ k) : TwoOddState 3 k := by
   · exact state_six_18
   · exact state_six_19
 
-theorem zarembaBounded_six_small {n : ℕ} (hn2 : 2 ≤ n) (hn9 : n < 10) :
+theorem zarembaBounded_six_small {n : ℕ} (hn2 : 2 ≤ n) (hn10 : n < 10) :
     ZarembaBounded (6 ^ n) 4 := by
   interval_cases n
   · exact zarembaBounded_of_checkSingle4 (w := [3, 3, 1, 2]) rfl
@@ -229,7 +229,7 @@ theorem twoOddState_ten_all {k : ℕ} (hk : 8 ≤ k) : TwoOddState 5 k := by
   · exact state_ten_14
   · exact state_ten_15
 
-theorem zarembaBounded_ten_small {n : ℕ} (hn1 : 1 ≤ n) (hn7 : n < 8) :
+theorem zarembaBounded_ten_small {n : ℕ} (hn1 : 1 ≤ n) (hn8 : n < 8) :
     ZarembaBounded (10 ^ n) 4 := by
   interval_cases n
   · exact zarembaBounded_of_checkSingle4 (w := [3, 3]) rfl
@@ -240,7 +240,7 @@ theorem zarembaBounded_ten_small {n : ℕ} (hn1 : 1 ≤ n) (hn7 : n < 8) :
   · exact zarembaBounded_of_checkSingle4 (w := [3, 4, 4, 3, 2, 1, 3, 2, 3, 4, 4, 3]) rfl
   · exact zarembaBounded_of_checkSingle4 (w := [3, 4, 4, 3, 1, 3, 3, 1, 4, 1, 1, 4, 1, 1, 1, 2, 1, 1, 2]) rfl
 
-theorem zarembaBounded_two_mul_ten_small {n : ℕ} (hn7 : n < 8) :
+theorem zarembaBounded_two_mul_ten_small {n : ℕ} (hn8 : n < 8) :
     ZarembaBounded (2 * 10 ^ n) 4 := by
   interval_cases n
   · exact zarembaBounded_of_checkSingle4 (w := [2]) rfl

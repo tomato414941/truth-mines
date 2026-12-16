@@ -103,7 +103,7 @@ theorem fourOddState_twelve_all {k : ℕ} (hk : 6 ≤ k) : FourOddState 3 k := b
   · exact state_twelve_10
   · exact state_twelve_11
 
-theorem zarembaBounded_twelve_small {n : ℕ} (hn1 : 1 ≤ n) (hn5 : n < 6) :
+theorem zarembaBounded_twelve_small {n : ℕ} (hn1 : 1 ≤ n) (hn6 : n < 6) :
     ZarembaBounded (12 ^ n) 4 := by
   interval_cases n
   · exact zarembaBounded_of_checkSingle4 (w := [2, 2, 2]) rfl
@@ -188,7 +188,7 @@ theorem fourOddState_twenty_all {k : ℕ} (hk : 5 ≤ k) : FourOddState 5 k := b
   · exact state_twenty_8
   · exact state_twenty_9
 
-theorem zarembaBounded_twenty_small {n : ℕ} (hn1 : 1 ≤ n) (hn4 : n < 5) :
+theorem zarembaBounded_twenty_small {n : ℕ} (hn1 : 1 ≤ n) (hn5 : n < 5) :
     ZarembaBounded (20 ^ n) 4 := by
   interval_cases n
   · exact zarembaBounded_of_checkSingle4 (w := [2, 4, 2]) rfl
@@ -329,7 +329,7 @@ theorem twoSqState_eighteen_all {k : ℕ} (hk : 6 ≤ k) : TwoSqState 3 k := by
   · exact state_eighteen_10
   · exact state_eighteen_11
 
-theorem zarembaBounded_eighteen_small {n : ℕ} (hn1 : 1 ≤ n) (hn5 : n < 6) :
+theorem zarembaBounded_eighteen_small {n : ℕ} (hn1 : 1 ≤ n) (hn6 : n < 6) :
     ZarembaBounded (18 ^ n) 4 := by
   interval_cases n
   · exact zarembaBounded_of_checkSingle4 (w := [3, 1, 1, 2]) rfl
