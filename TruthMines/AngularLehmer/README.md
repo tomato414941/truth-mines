@@ -21,12 +21,21 @@ cancellation can turn a two-term numerator into an arbitrarily long polynomial.
 For a general integer polynomial with $t>1$ terms and measure greater than
 one, [Dobrowolski, Acta Arithmetica 123 (2006), Theorem 1, p. 202](https://www.impan.pl/shop/publication/transaction/download/product/83526#page=2)
 gives the gap $\exp(-a\,3^{\lfloor(t-2)/4\rfloor}t^2\log t)$ with $a<0.785$.
-The earlier [general bound](../SparseMahler/README.md) here is $2^{-32768t^4}$.
-An [inverse-cubic bound](../SparseLehmer/README.md) here applies to monic
-irreducible polynomials. Passing to an irreducible factor can lose control
-of its term count. The new bound has order $t^{-2}(1+\log t)^{-6}$ even
-in the general case. The improvement is asymptotic. The constants are large,
-and the absolute gap in Lehmer's problem remains open.
+The closest general result in this repository is
+[**sparse_polynomial_gap**](../SparseGap/Polynomial.lean), giving
+$1/(10^{19}t^6)$ for arbitrary integer polynomials. Earlier results include
+the [singly exponential bound](../SparseMahler/README.md) $2^{-32768t^4}$
+and the [inverse-cubic bound](../SparseLehmer/README.md) for monic
+irreducible polynomials. The new general bound has order
+$t^{-2}(1+\log t)^{-6}$ and also applies to sparse rational presentations.
+
+For a polynomial alone take $k=2000+32(t+3)$. The ratio of the new gap
+to the inverse-sixth-power gap is
+$10^{19}t^6/(80000k^2[8(1+\log k)]^6)$. It is about $0.91$ at $t=4$
+and $3.33$ at $t=5$. Its logarithmic derivative with respect to $\log t$ is
+$6-(32t/k)(2+6/(1+\log k))>0$. Thus the new gap is larger from five terms
+onward in this comparison. Bounds for specific small term counts can be
+much stronger. The absolute gap in Lehmer's problem remains open.
 
 ## Proof
 

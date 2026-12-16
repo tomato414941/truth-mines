@@ -54,7 +54,8 @@ theorem sparse_energy (h : A ≠ 0) (N : ℕ) :
   exact from_roots hp N
 
 /-- The gap parameter depends only on the combined term count of a rational
-presentation. The additive constant simplifies the cutoff in the divisor estimates. -/
+presentation. The additive constant ensures the hypothesis of
+`scale_of_large` for the cutoff in the divisor estimates. -/
 def budget (s : ℕ) : ℕ := 2000 + 32*(s+2)
 
 def gapSize (s : ℕ) : ℝ :=
