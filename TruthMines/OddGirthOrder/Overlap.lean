@@ -7,9 +7,9 @@ import Mathlib.Tactic.Linarith
 # Two overlapping balls
 
 Fix a reference run through x, and two vertices u and v on it, each
-220m indices from x. Applying the exchange argument to the growing
+180m indices from x. Applying the exchange argument to the growing
 union bounds the overlap. In particular very few vertices at distance
-at least 30m from x are within distance 470m−1 of both u and v.
+greater than 120m from x are within distance 480m of both u and v.
 -/
 
 @[expose] public noncomputable section
@@ -35,37 +35,21 @@ namespace Small
 variable (H : Small G S b m) (hf : Run G S (1000*m) f)
 
 local notation "x₀" => f (2000*m)
-local notation "u₀" => f (1780*m)
-local notation "v₀" => f (2220*m)
+local notation "u₀" => f (1820*m)
+local notation "v₀" => f (2180*m)
 
 include H hf in
-lemma separated : 870*m ≤ G.dist u₀ v₀ := by
-  by_contra! h
-  have hc := hf.card_le (a := 1343*m) (z := 2222*m) (by omega)
-    (U := S ∩ disk G u₀ (875*m)) (by
-      intro i hi hj
-      refine mem_inter.mpr ⟨hf.mem i, mem_disk.mpr ?_⟩
-      by_cases he : 2*i ≤ 4435*m
-      · exact (hf.dist_of_interval (r := 875*m/2) (by omega) (by omega)).trans (by omega)
-      · apply H.conn.dist_triangle (v := v₀) |>.trans
-        have hd := hf.dist_of_interval (i := 2220*m) (j := i) (r := 5*m/2)
-          (by omega) (by omega)
-        omega)
-  have := H.sparse (hf.rich (n := 1780*m) (by omega)) (j := 875*m) (by omega)
-  omega
-
-include H hf in
-lemma pair_cost {j : ℕ} (hj : j < 470*m) :
+lemma pair_cost {j : ℕ} (hj : j < 480*m) :
     (pairDisk G u₀ v₀ j).card + 2 * (S ∩ pairDisk G u₀ v₀ j).card ≤
       (pairDisk G u₀ v₀ (j+1)).card := by
   refine H.cost x₀ (pair_mono _ _ (by omega)) ?_ ?_
   · intro y hy
     rcases mem_union.mp hy with hu | hv
-    · have h₁ := hf.dist_of_interval (i := 2000*m) (j := 1780*m) (r := 220*m)
+    · have h₁ := hf.dist_of_interval (i := 2000*m) (j := 1820*m) (r := 180*m)
         (by omega) (by omega)
       have := mem_disk.mp hu
       exact (H.conn.dist_triangle (v := u₀)).trans (by omega)
-    · have h₁ := hf.dist_of_interval (i := 2000*m) (j := 2220*m) (r := 220*m)
+    · have h₁ := hf.dist_of_interval (i := 2000*m) (j := 2180*m) (r := 180*m)
         (by omega) (by omega)
       have := mem_disk.mp hv
       exact (H.conn.dist_triangle (v := v₀)).trans (by omega)
@@ -75,10 +59,10 @@ lemma pair_cost {j : ℕ} (hj : j < 470*m) :
     · exact mem_union_right _ (disk_step H.conn e hv)
 
 include hf in
-private lemma before_meeting {j : ℕ} (hj : j < 440*m) :
+private lemma before_meeting {j : ℕ} (hj : j < 360*m) :
     2*j ≤ (S ∩ pairDisk G u₀ v₀ j).card := by
-  let L := Icc (1780*m-j/2) (1780*m+j/2)
-  let R := Icc (2220*m-j/2) (2220*m+j/2)
+  let L := Icc (1820*m-j/2) (1820*m+j/2)
+  let R := Icc (2180*m-j/2) (2180*m+j/2)
   have hd : Disjoint (L.image f) (R.image f) := by
     refine disjoint_left.mpr ?_
     intro z hz hz'
@@ -106,9 +90,9 @@ private lemma before_meeting {j : ℕ} (hj : j < 440*m) :
     exact (hf.dist_of_interval (r := j/2) (by omega) (by omega)).trans (by omega)
 
 include hf in
-private lemma after_meeting {j : ℕ} (hl : 440*m ≤ j) (hu : j ≤ 470*m) :
-    j+440*m ≤ (S ∩ pairDisk G u₀ v₀ j).card := by
-  have h := hf.card_le (a := 1780*m-j/2) (z := 2220*m+j/2) (by omega)
+private lemma after_meeting {j : ℕ} (hl : 360*m ≤ j) (hu : j ≤ 480*m) :
+    j+360*m ≤ (S ∩ pairDisk G u₀ v₀ j).card := by
+  have h := hf.card_le (a := 1820*m-j/2) (z := 2180*m+j/2) (by omega)
     (U := S ∩ pairDisk G u₀ v₀ j) (by
       intro i hi hj
       refine mem_inter.mpr ⟨hf.mem i, ?_⟩
@@ -122,16 +106,16 @@ private lemma after_meeting {j : ℕ} (hl : 440*m ≤ j) (hu : j ≤ 470*m) :
   omega
 
 include H hf in
-private lemma pair_lower {t : ℕ} (hl : 440*m ≤ t) (hu : t ≤ 470*m) :
-    t^2 + 2*(440*m)*t ≤
-      (pairDisk G u₀ v₀ t).card + (440*m)^2 + t + 440*m := by
+private lemma pair_lower {t : ℕ} (hl : 360*m ≤ t) (hu : t ≤ 480*m) :
+    t^2 + 2*(360*m)*t ≤
+      (pairDisk G u₀ v₀ t).card + (360*m)^2 + t + 360*m := by
   have h₁ := growth (g := fun r ↦ (pairDisk G u₀ v₀ r).card) 2 0
-    (Nat.zero_le (440*m)) (by
+    (Nat.zero_le (360*m)) (by
       intro j _ hj
       have := H.pair_cost hf (j := j) (by omega)
       have := before_meeting hf hj
       omega)
-  have h₂ := growth (g := fun r ↦ (pairDisk G u₀ v₀ r).card) 1 (440*m) hl (by
+  have h₂ := growth (g := fun r ↦ (pairDisk G u₀ v₀ r).card) 1 (360*m) hl (by
       intro j hj hj'
       have := H.pair_cost hf (j := j) (by omega)
       have := after_meeting hf hj (by omega)
@@ -141,28 +125,28 @@ private lemma pair_lower {t : ℕ} (hl : 440*m ≤ t) (hu : t ≤ 470*m) :
 include H hf in
 /-- The central ball is contained in the overlap. -/
 lemma central_subset (n : ℕ) :
-    disk G x₀ n ⊆ disk G u₀ (n+440*m) ∩ disk G v₀ (n+440*m) := by
+    disk G x₀ n ⊆ disk G u₀ (n+360*m) ∩ disk G v₀ (n+360*m) := by
   intro z hz
   have hz' := mem_disk.mp hz
-  have hu := hf.dist_of_interval (i := 1780*m) (j := 2000*m) (r := 220*m)
+  have hu := hf.dist_of_interval (i := 1820*m) (j := 2000*m) (r := 180*m)
     (by omega) (by omega)
-  have hv := hf.dist_of_interval (i := 2220*m) (j := 2000*m) (r := 220*m)
+  have hv := hf.dist_of_interval (i := 2180*m) (j := 2000*m) (r := 180*m)
     (by omega) (by omega)
   exact mem_inter.mpr
     ⟨mem_disk.mpr ((H.conn.dist_triangle (v := x₀)).trans (by omega)),
      mem_disk.mpr ((H.conn.dist_triangle (v := x₀)).trans (by omega))⟩
 
 include H hf in
-lemma overlap_bound {n : ℕ} (hn : n ≤ 30*m) :
-    (disk G u₀ (n+440*m) ∩ disk G v₀ (n+440*m)).card ≤
-      (disk G x₀ n).card + 9*m^2 := by
-  have h₁ := H.ball_upper (hf.rich (n := 1780*m) (by omega)) (j := n+440*m) (by omega)
-  have h₂ := H.ball_upper (hf.rich (n := 2220*m) (by omega)) (j := n+440*m) (by omega)
-  have h₃ := H.pair_lower hf (t := n+440*m) (by omega) (by omega)
+lemma overlap_bound {n : ℕ} (hn : n ≤ 120*m) :
+    (disk G u₀ (n+360*m) ∩ disk G v₀ (n+360*m)).card ≤
+      (disk G x₀ n).card + 10220*m^2 := by
+  have h₁ := H.ball_upper (hf.rich (n := 1820*m) (by omega)) (j := n+360*m) (by omega)
+  have h₂ := H.ball_upper (hf.rich (n := 2180*m) (by omega)) (j := n+360*m) (by omega)
+  have h₃ := H.pair_lower hf (t := n+360*m) (by omega) (by omega)
   unfold pairDisk at h₃
-  have h₄ := card_union_add_card_inter (disk G u₀ (n+440*m)) (disk G v₀ (n+440*m))
+  have h₄ := card_union_add_card_inter (disk G u₀ (n+360*m)) (disk G v₀ (n+360*m))
   have h₅ := H.ball_lower (hf.rich (n := 2000*m) (by omega)) (j := n) (by omega)
-  nlinarith only [h₁, h₂, h₃, h₄, h₅, Nat.zero_le (m^2)]
+  nlinarith only [h₁, h₂, h₃, h₄, h₅]
 
 end Small
 

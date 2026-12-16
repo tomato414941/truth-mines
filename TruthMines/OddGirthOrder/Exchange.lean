@@ -42,24 +42,42 @@ def Exchange (G : SimpleGraph V) (S : Finset V) (b : V → Bool) (I D : Finset V
     (y ∈ I → f x ≠ f y) ∧ (y ∉ I → y ∉ S → y ∉ D → f x ≠ b y)
 
 omit [Fintype V] in
-private theorem half_disagreement (c b : V → Bool) (L : Finset V) :
+private theorem half_disagreement (c b : V → Bool) (L W : Finset V) :
     ∃ f : V → Bool, (∀ ⦃x y⦄, c x ≠ c y → f x ≠ f y) ∧
-      2 * (L.filter (fun x ↦ f x ≠ b x)).card ≤ L.card := by
-  have hh := L.card_filter_add_card_filter_not (fun x ↦ c x ≠ b x)
-  by_cases h : 2 * (L.filter (fun x ↦ c x ≠ b x)).card ≤ L.card
+      2 * ((L.filter (fun x ↦ f x ≠ b x)).card +
+        (L.filter (fun x ↦ f x ≠ b x) ∩ W).card) ≤ L.card + (L ∩ W).card := by
+  let D := L.filter (fun x ↦ c x ≠ b x)
+  let E := L.filter (fun x ↦ (!c x) ≠ b x)
+  have both (U : Finset V) :
+      (U.filter (fun x ↦ c x ≠ b x)).card + (U.filter (fun x ↦ (!c x) ≠ b x)).card =
+        U.card := by
+    have eq : U.filter (fun x ↦ (!c x) ≠ b x) =
+        U.filter (fun x ↦ ¬(c x ≠ b x)) := by ext x; simp
+    rw [eq]
+    exact U.card_filter_add_card_filter_not _
+  have full : D.card + E.card = L.card := both L
+  have weighted : (D ∩ W).card + (E ∩ W).card = (L ∩ W).card := by
+    have swap (p : V → Prop) [DecidablePred p] : L.filter p ∩ W = (L ∩ W).filter p := by
+      ext x
+      simp only [mem_inter, mem_filter, and_right_comm]
+    unfold D E
+    rw [swap, swap]
+    exact both _
+  by_cases h : 2 * (D.card + (D ∩ W).card) ≤ L.card + (L ∩ W).card
   · exact ⟨c, fun _ _ he ↦ he, h⟩
   · refine ⟨fun x ↦ !(c x), fun x y he ↦ by simpa using he, ?_⟩
-    have eq : L.filter (fun x ↦ (!c x) ≠ b x) =
-        L.filter (fun x ↦ ¬(c x ≠ b x)) := by ext x; simp
-    rw [eq]
+    change 2 * (E.card + (E ∩ W).card) ≤ _
     omega
 
 omit [Fintype V] in
+/-- Count vertices in W twice when choosing between the two flips. -/
 theorem exists_exchange (hG : G.Connected) (hg : LongOddWalks G k)
-    (S : Finset V) (b : V → Bool) (I U : Finset V) (x : V)
+    (S : Finset V) (b : V → Bool) (I U W : Finset V) (x : V)
     (hi : I ⊆ U) (hu : ∀ y ∈ U, G.dist x y ≤ k)
     (hn : ∀ ⦃y z⦄, G.Adj y z → y ∈ I → z ∈ U) :
-    ∃ D, D ⊆ (U \ I) \ S ∧ 2 * D.card ≤ ((U \ I) \ S).card ∧ Exchange G S b I D := by
+    ∃ D, D ⊆ (U \ I) \ S ∧
+      2 * (D.card + (D ∩ W).card) ≤ (U \ I).card + ((U \ I) ∩ W).card ∧
+      Exchange G S b I D := by
   let c (y : V) := decide (G.dist x y % 2 = 0)
   have hc {y z : V} (e : G.Adj y z) (hy : y ∈ U) (hz : z ∈ U) : c y ≠ c z := by
     refine parity_ne (hG x y) (hG x z) e fun p hp ho ↦ ?_
@@ -67,8 +85,10 @@ theorem exists_exchange (hG : G.Connected) (hg : LongOddWalks G k)
     have h1 := hu y hy
     have h2 := hu z hz
     omega
-  obtain ⟨f, hf, he⟩ := half_disagreement c b ((U \ I) \ S)
-  refine ⟨_, filter_subset _ _, he, f, ?_⟩
+  obtain ⟨f, hf, he⟩ := half_disagreement c b ((U \ I) \ S) W
+  have hsub : (U \ I) \ S ⊆ U \ I := sdiff_subset
+  refine ⟨_, filter_subset _ _, he.trans (Nat.add_le_add (card_le_card hsub)
+    (card_le_card (inter_subset_inter_right hsub))), f, ?_⟩
   intro y z e hy
   have hz := hn e hy
   have hne := hf (hc e (hi hy) hz)

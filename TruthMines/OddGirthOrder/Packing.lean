@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.OddGirthOrder.Passage
+public import TruthMines.OddGirthOrder.Exit
 
 /-!
 # Simultaneous changes
@@ -23,12 +24,12 @@ variable {V : Type*} [Fintype V] {G : SimpleGraph V} {m : ℕ} {S T : Finset V}
 structure Packing (G : SimpleGraph V) (S : Finset V) (b : V → Bool) (m : ℕ) where
   sites : Finset V
   patch : ∀ i : sites, Patch G S b m i.val
-  far : ∀ i j : sites, G.dist i.val j.val ≤ 200*m → i = j
-  cover : ∀ y, Center G S m y → ∃ i : sites, G.dist i.val y ≤ 200*m
+  far : ∀ i j : sites, G.dist i.val j.val ≤ 465*m → i = j
+  cover : ∀ y, Center G S m y → ∃ i : sites, G.dist i.val y ≤ 465*m
 
 theorem Small.packing (H : Small G S b m) : Nonempty (Packing G S b m) := by
   let Good (C : Finset V) := (∀ x ∈ C, Center G S m x) ∧
-    ∀ x ∈ C, ∀ y ∈ C, G.dist x y ≤ 200*m → x = y
+    ∀ x ∈ C, ∀ y ∈ C, G.dist x y ≤ 465*m → x = y
   let L := univ.filter Good
   have hn : L.Nonempty := ⟨∅, mem_filter.mpr ⟨mem_univ _, by simp [Good]⟩⟩
   obtain ⟨C, hC, hmax⟩ := L.exists_max_image card hn
@@ -37,7 +38,7 @@ theorem Small.packing (H : Small G S b m) : Nonempty (Packing G S b m) := by
     fun i j h ↦ Subtype.ext (hf _ i.property _ j.property h), ?_⟩⟩
   intro y hy
   by_contra! h
-  have hfar (x : V) (hx : x ∈ C) : 200*m < G.dist x y := h ⟨x, hx⟩
+  have hfar (x : V) (hx : x ∈ C) : 465*m < G.dist x y := h ⟨x, hx⟩
   have hny : y ∉ C := fun hmem ↦ by simpa using hfar y hmem
   have hi : Good (insert y C) := by
     constructor
@@ -86,15 +87,21 @@ lemma exchange : ∃ T, Bipartizing G T ∧ P.Changed T := by
 include H in
 private lemma avoid_new (hg : Run G T (1000*m) g) (ht : P.Changed T) {n : ℕ}
     (hn : 2000*m ≤ n) (i : P.sites) (hi : g n ∈ (P.patch i).removed) : False := by
-  have hs := (P.patch i).size
   have hm := H.scale
-  refine (P.patch i).no_passage H hg (t := 75*m) (s := n-56*m) (z := n+56*m)
-    (by omega) (by omega) (by omega) _ (Subset.refl _) (by omega) ?_
+  have hh := (P.patch i).hi
+  have hc := (P.patch i).cost
+  have hf := (P.patch i).few
+  obtain ⟨s, z, hlen, hin, hsize⟩ :=
+    exit_window hg hm H.conn hn hi (P.patch i).near (by omega)
+  have he : (S ∩ disk G i.val (2*(137*m))).card ≤ 2*(137*m)+5*m := by
+    rw [← (P.patch i).center]
+    exact H.sparse (P.patch i).run (by omega) (by omega)
+  refine (P.patch i).no_passage H hg (t := 137*m) (by omega) (P.patch i).lo le_rfl
+    (by omega) he (P.patch i).removed (lens G m (P.patch i).ref)
+    (.inl ⟨by omega, rfl⟩) (by omega) (by omega) hlen ?_ ?_
+  · exact fun F hF ↦ hsize F (by omega)
   intro l hl hl'
-  have h₁ := mem_disk.mp ((P.patch i).near hi)
-  have h₂ := hg.dist_of_interval (i := n) (j := l) (r := 56*m) (by omega) (by omega)
-  have h₃ : G.dist i.val (g l) ≤ 150*m :=
-    (H.conn.dist_triangle (v := g n)).trans (by omega)
+  have h₃ := mem_disk.mp (hin l hl hl')
   refine ⟨mem_disk.mpr (by omega), ?_⟩
   rcases ht _ (hg.mem l) with ⟨h, hx⟩ | ⟨j, hj⟩
   · exact .inl ⟨h, hx i⟩
@@ -117,13 +124,21 @@ lemma no_run (hg : Run G T (1000*m) g) (ht : P.Changed T) : False := by
     exact congrArg g (by omega : 2000*m+2000*m = 4000*m)
   obtain ⟨i, hi⟩ := P.cover _ hc
   have hm := H.scale
-  refine (P.patch i).no_passage H hg (t := 220*m) (s := 3880*m) (z := 4120*m)
-    (by omega) (by omega) (by omega) ∅ (empty_subset _) (by simp; omega) ?_
-  intro l hl hl'
-  have h₁ := hg.dist_of_interval (i := 4000*m) (j := l) (r := 120*m) (by omega) (by omega)
-  have ho := hold l (by omega)
-  exact ⟨mem_disk.mpr ((H.conn.dist_triangle (v := g (4000*m))).trans (by omega)),
-    .inl ⟨ho.1, ho.2 i⟩⟩
+  have he : (S ∩ disk G i.val (2*(427*m))).card ≤ 2*(427*m)+21*m := by
+    rw [← (P.patch i).center]
+    exact H.sparse_outer (P.patch i).run (by omega) (by omega)
+  refine (P.patch i).no_passage H hg (t := 427*m) (s := 3806*m) (z := 4194*m)
+    (by omega) le_rfl (P.patch i).lo (by omega) he ∅ univ (.inr rfl)
+    (by simp; omega) (by simp; omega) (by omega) ?_ ?_
+  · intro F hF hall
+    have := hg.card_le (a := 3806*m) (z := 4194*m) (by omega) (U := F)
+      (fun l hl hl' ↦ (hall l hl hl').resolve_right (notMem_empty _))
+    omega
+  · intro l hl hl'
+    have h₁ := hg.dist_of_interval (i := 4000*m) (j := l) (r := 194*m) (by omega) (by omega)
+    have ho := hold l (by omega)
+    exact ⟨mem_disk.mpr ((H.conn.dist_triangle (v := g (4000*m))).trans (by omega)),
+      .inl ⟨ho.1, ho.2 i⟩⟩
 
 end Packing
 

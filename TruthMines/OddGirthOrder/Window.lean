@@ -42,77 +42,64 @@ private lemma closest_pair
     intro h
     have := Nat.find_min' hn ⟨l, j, by omega, hlj, hjz, h, rfl⟩
     omega
-  have := hall l (by omega) (by omega)
-  unfold Opposite at *
-  tauto
+  rcases hall l (by omega) (by omega) with hl | hl | hl
+  · rcases hop with ⟨_, hj'⟩ | ⟨hi', _⟩
+    · exact (hq (.inl ⟨hl, hj'⟩)).elim
+    · exact (hp (.inr ⟨hi', hl⟩)).elim
+  · rcases hop with ⟨hi', _⟩ | ⟨_, hj'⟩
+    · exact (hp (.inl ⟨hi', hl⟩)).elim
+    · exact (hq (.inr ⟨hl, hj'⟩)).elim
+  · exact hl
 
-variable [Fintype V] {u v : V}
+variable {L : Finset V} {r : ℕ}
 
-private lemma passage (hg : Run G S (1000*m) g) (hm : 10000 ≤ m) (hG : G.Connected)
-    (huv : 870*m ≤ G.dist u v)
-    (hw : W.card ≤ 42*m)
-    (hfew : (W ∩ (disk G u (470*m) ∩ disk G v (470*m))).card ≤ 5*m)
+private lemma passage (hg : Run G S (1000*m) g) (hm : 100 ≤ m) (hr : 120*m ≤ r)
+    (hw : W.card + (W ∩ L).card ≤ r + 119*m) (hfew : (W ∩ L).card ≤ 114*m)
     {i j : ℕ} (hij : i < j) (hlen : j ≤ i+1000*m)
-    (hu : G.dist u (g i) ≤ 410*m) (hv : G.dist v (g j) ≤ 410*m)
+    (hd : 2*r ≤ G.dist (g i) (g j) + 10*m)
+    (hl : ∀ y, G.dist (g i) y ≤ r+120*m → G.dist (g j) y ≤ r+120*m → y ∈ L)
     (hall : ∀ l, i < l → l < j → g l ∈ W) : False := by
-  have hgap : i+25*m ≤ j := by
-    have h₁ := hG.dist_triangle (u := u) (v := g i) (w := v)
-    have h₂ := hG.dist_triangle (u := g i) (v := g j) (w := v)
-    rw [dist_comm (u := g j)] at h₂
-    have := hg.step i j hij.le
+  have hgap := hg.step i j hij.le
+  let d := (r+120*m)/2
+  have hd' : 2*d ≤ r+120*m ∧ r+120*m ≤ 2*d+1 := by unfold d; omega
+  have hits (l : ℕ) (h : i < l) (h' : l < j) (h₁ : l ≤ i+d) (h₂ : j ≤ l+d) :
+      g l ∈ W ∩ L := by
+    refine mem_inter.mpr ⟨hall _ h h', hl _ ?_ ?_⟩
+    · exact (hg.step i l h.le).trans (by omega)
+    · rw [dist_comm]
+      exact (hg.step l j h'.le).trans (by omega)
+  by_cases h : j ≤ i+d
+  · have := hg.card_le (a := i+1) (z := j-1) (by omega) (U := W ∩ L)
+      (fun l h₁ h₂ ↦ hits l (by omega) (by omega) (by omega) (by omega))
     omega
-  have hshort : j ≤ i+42*m+1 := by
-    have := hg.card_le (a := i+1) (z := j-1) (by omega) (U := W)
-      (fun l hl hl' ↦ hall l (by omega) (by omega))
+  · have h₁ := hg.card_le (a := i+1) (z := j-1) (by omega) (U := W)
+      (fun l h₁ h₂ ↦ hall l (by omega) (by omega))
+    have h₂ := hg.card_le (a := j-d) (z := i+d) (by omega) (U := W ∩ L)
+      (fun l h₁ h₂ ↦ hits l (by omega) (by omega) (by omega) (by omega))
     omega
-  have hh := hg.card_le (a := i+13*m) (z := i+21*m) (by omega)
-    (U := W ∩ (disk G u (470*m) ∩ disk G v (470*m))) (by
-      intro l hl hl'
-      refine mem_inter.mpr ⟨hall l (by omega) (by omega), mem_inter.mpr
-        ⟨mem_disk.mpr ?_, mem_disk.mpr ?_⟩⟩
-      · have := hg.step i l (by omega)
-        exact (hG.dist_triangle (v := g i)).trans (by omega)
-      · have := hg.step l j (by omega)
-        rw [dist_comm] at this
-        exact (hG.dist_triangle (v := g j)).trans (by omega))
-  omega
 
-lemma no_window (hg : Run G S (1000*m) g) (hm : 10000 ≤ m) (hG : G.Connected)
-    (huv : 870*m ≤ G.dist u v)
-    (ha : ∀ x ∈ A, G.dist u x ≤ 410*m) (hb : ∀ x ∈ B, G.dist v x ≤ 410*m)
-    (hw : W.card ≤ 42*m)
-    (hfew : (W ∩ (disk G u (470*m) ∩ disk G v (470*m))).card ≤ 5*m)
+lemma no_window (hg : Run G S (1000*m) g) (hm : 100 ≤ m) (hr : 120*m ≤ r)
+    (hsep : ∀ a ∈ A, ∀ b ∈ B, 2*r ≤ G.dist a b + 10*m)
+    (hl : ∀ a ∈ A, ∀ b ∈ B, ∀ y, G.dist a y ≤ r+120*m → G.dist b y ≤ r+120*m → y ∈ L)
+    (hw : W.card + (W ∩ L).card ≤ r + 119*m) (hfew : (W ∩ L).card ≤ 114*m)
     (hlen : z ≤ s+1000*m)
-    (hsa : A.card + W.card < z+1-s) (hsb : B.card + W.card < z+1-s)
+    (ha : ∃ i, s ≤ i ∧ i ≤ z ∧ g i ∈ A) (hb : ∃ j, s ≤ j ∧ j ≤ z ∧ g j ∈ B)
     (hall : ∀ l, s ≤ l → l ≤ z → g l ∈ A ∨ g l ∈ B ∨ g l ∈ W) : False := by
-  have ha' : ∃ i, s ≤ i ∧ i ≤ z ∧ g i ∈ A := by
-    by_contra! h
-    apply hsb.not_ge
-    apply (hg.card_le hlen (U := B ∪ W) ?_).trans (card_union_le _ _)
-    intro l hl hl'
-    exact mem_union.mpr ((hall l hl hl').resolve_left (h l hl hl'))
-  have hb' : ∃ j, s ≤ j ∧ j ≤ z ∧ g j ∈ B := by
-    by_contra! h
-    apply hsa.not_ge
-    apply (hg.card_le hlen (U := A ∪ W) ?_).trans (card_union_le _ _)
-    intro l hl hl'
-    exact mem_union.mpr ((hall l hl hl').imp_right fun hh ↦ hh.resolve_left (h l hl hl'))
   have h₀ : ∃ i j, s ≤ i ∧ i < j ∧ j ≤ z ∧ Opposite A B (g i) (g j) := by
-    obtain ⟨i, hi, hi', hiA⟩ := ha'
-    obtain ⟨j, hj, hj', hjB⟩ := hb'
+    obtain ⟨i, hi, hi', hiA⟩ := ha
+    obtain ⟨j, hj, hj', hjB⟩ := hb
     rcases lt_trichotomy i j with h | rfl | h
     · exact ⟨i, j, hi, h, hj', .inl ⟨hiA, hjB⟩⟩
-    · have h₁ := hG.dist_triangle (u := u) (v := g i) (w := v)
-      have := ha _ hiA
-      have := hb _ hjB
-      rw [dist_comm (u := g i)] at h₁
+    · have h := hsep _ hiA _ hjB
+      rw [dist_self] at h
       omega
     · exact ⟨j, i, hj, h, hi', .inr ⟨hjB, hiA⟩⟩
   obtain ⟨i, j, hsi, hij, hjz, hop, hgap⟩ := closest_pair h₀ hall
   rcases hop with ⟨hi, hj⟩ | ⟨hi, hj⟩
-  · exact passage hg hm hG huv hw hfew hij (by omega) (ha _ hi) (hb _ hj) hgap
-  · rw [dist_comm] at huv
-    rw [inter_comm (disk G u (470*m))] at hfew
-    exact passage hg hm hG huv hw hfew hij (by omega) (hb _ hi) (ha _ hj) hgap
+  · exact passage hg hm hr hw hfew hij (by omega) (hsep _ hi _ hj) (hl _ hi _ hj) hgap
+  · have hd := hsep _ hj _ hi
+    rw [dist_comm] at hd
+    exact passage hg hm hr hw hfew hij (by omega) hd
+      (fun y hy hy' ↦ hl _ hj _ hi y hy' hy) hgap
 
 end TruthMines.OddGirthOrder

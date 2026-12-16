@@ -81,11 +81,11 @@ lemma disk_step (hG : G.Connected) {x y z : V} {j : ℕ}
 /-- The properties of a hypothetical small graph and one fixed minimum
 bipartizing set. -/
 structure Small (G : SimpleGraph V) (S : Finset V) (b : V → Bool) (m : ℕ) : Prop where
-  scale : 10000 ≤ m
+  scale : 100 ≤ m
   conn : G.Connected
   long : LongOddWalks G (1000*m)
   opt : Minimum G S b
-  order : Fintype.card V ≤ 1000003*m^2
+  order : Fintype.card V ≤ 1005100*m^2
 
 /-- The counting property at an ordinary center. -/
 def Rich (G : SimpleGraph V) (S : Finset V) (k : ℕ) (x : V) : Prop :=
@@ -109,11 +109,9 @@ lemma cost {I U : Finset V} (z : V) (hi : I ⊆ U)
     (hu : ∀ y ∈ U, G.dist z y ≤ 1000*m)
     (hn : ∀ ⦃y w⦄, G.Adj y w → y ∈ I → w ∈ U) :
     I.card + 2 * (S ∩ I).card ≤ U.card := by
-  obtain ⟨D, _, hd, he⟩ := exists_exchange H.conn H.long S b I U z hi hu hn
+  obtain ⟨D, _, hd, he⟩ := exists_exchange H.conn H.long S b I U ∅ z hi hu hn
   have h₁ := H.opt.exchange_cost he
-  have h₂ : ((U \ I) \ S).card ≤ U.card - I.card := by
-    rw [← card_sdiff_of_subset hi]
-    exact card_le_card sdiff_subset
+  simp only [inter_empty, card_empty, Nat.add_zero, card_sdiff_of_subset hi] at hd
   have := card_le_card hi
   omega
 
@@ -138,26 +136,110 @@ lemma ball_lower (hx : Rich G S (1000*m) x) {j : ℕ} (hj : j ≤ 1000*m) :
   omega
 
 lemma ball_upper (hx : Rich G S (1000*m) x) {j : ℕ} (hj : j ≤ 1000*m) :
-    (disk G x j).card + j ≤ j^2 + 4*m^2 := by
+    (disk G x j).card + j ≤ j^2 + 5110*m^2 := by
   have h := H.ball_growth hx hj le_rfl
   have hn := (card_le_univ (disk G x (1000*m))).trans H.order
   have hm := H.scale
   nlinarith only [h, hn, hm]
 
-lemma sparse (hx : Rich G S (1000*m) x) {j : ℕ} (hj : j ≤ 900*m) :
-    (S ∩ disk G x j).card ≤ j + 3*m := by
-  have h := growth (g := fun r ↦ (disk G x r).card) 0 (S ∩ disk G x j).card
-    (p := j) (q := j+2*m) (by omega) (by
+omit H in
+/-- The first terms outside a set on the two sides of the center give
+two distinct new vertices, unless the set already contains k vertices. -/
+lemma two_more (hG : G.Connected) {n j : ℕ} (hf : Run G S k f) (hn : k ≤ n)
+    (hsmall : (S ∩ disk G (f n) j).card < k) :
+    (S ∩ disk G (f n) j).card + 2 ≤ (S ∩ disk G (f n) (j+2)).card := by
+  let T := S ∩ disk G (f n) j
+  have ht : T.card < k := hsmall
+  have l : ∃ a, f (n-a) ∉ T ∧ a ≤ k := by
+    by_contra! h
+    have := hf.card_le (a := n-k) (z := n) (by omega) (U := T) (by
       intro i hi hi'
-      have h₀ := H.ball_cost x (j := i) (by omega)
-      have h₁ : (S ∩ disk G x j).card ≤ (S ∩ disk G x i).card :=
-        card_le_card (inter_subset_inter_left (disk_mono x hi))
-      omega)
-  have hlo := H.ball_lower hx (j := j) (by omega)
-  have hhi := H.ball_upper hx (j := j+2*m) (by omega)
+      by_contra hiT
+      exact (h (n-i) (by rwa [Nat.sub_sub_self hi'])).not_ge (by omega))
+    omega
+  have r : ∃ a, f (n+a) ∉ T ∧ a ≤ k := by
+    by_contra! h
+    have := hf.card_le (a := n) (z := n+k) (by omega) (U := T) (by
+      intro i hi hi'
+      by_contra hiT
+      exact (h (i-n) (by rwa [Nat.add_sub_of_le hi])).not_ge (by omega))
+    omega
+  let a := Nat.find l
+  let b' := Nat.find r
+  have ha : f (n-a) ∉ T ∧ a ≤ k := Nat.find_spec l
+  have hb : f (n+b') ∉ T ∧ b' ≤ k := Nat.find_spec r
+  have hnT : f n ∈ T := mem_inter.mpr ⟨hf.mem _, mem_disk.mpr (by simp)⟩
+  have ha' : 0 < a := Nat.pos_of_ne_zero (fun e ↦ ha.1 (by simpa [e] using hnT))
+  have hb' : 0 < b' := Nat.pos_of_ne_zero (fun e ↦ hb.1 (by simpa [e] using hnT))
+  have inside (i : ℕ) (hi : n-a < i) (hi' : i < n+b') : f i ∈ T := by
+    by_contra h
+    rcases le_total i n with hle | hle
+    · have h₁ : a ≤ n-i := Nat.find_min' l ⟨by rwa [Nat.sub_sub_self hle], by omega⟩
+      omega
+    · have h₁ : b' ≤ i-n := Nat.find_min' r ⟨by rwa [Nat.add_sub_of_le hle], by omega⟩
+      omega
+  have hab : a+b' ≤ k := by
+    by_contra! he
+    have := hf.card_le (a := n-a+1) (z := n-a+k) (by omega) (U := T)
+      (fun i hi hi' ↦ inside i (by omega) (by omega))
+    omega
+  have near (i z : ℕ) (hi : n-a < i) (hi' : i < n+b') (hz : z ≤ i+1) (hz' : i ≤ z+1) :
+      f z ∈ S ∩ disk G (f n) (j+2) :=
+    mem_inter.mpr ⟨hf.mem _, mem_disk.mpr ((hG.dist_triangle (v := f i)).trans
+      (Nat.add_le_add (mem_disk.mp (mem_inter.mp (inside i hi hi')).2)
+        (hf.dist_of_interval (r := 1) hz' hz)))⟩
+  have hd := hf.inj (n-a) (n+b') (by omega) (by omega)
+  have hc : insert (f (n-a)) (insert (f (n+b')) T) ⊆ S ∩ disk G (f n) (j+2) := by
+    refine insert_subset (near (n-a+1) _ (by omega) (by omega) (by omega) (by omega))
+      (insert_subset (near (n+b'-1) _ (by omega) (by omega) (by omega) (by omega))
+        (inter_subset_inter_left (disk_mono _ (by omega))))
+  have he := card_le_card hc
+  rw [card_insert_of_notMem (by simp [hd, ha.1]), card_insert_of_notMem hb.1] at he
+  exact he
+
+/-- An excess of e+1 in one ball forces an excess of at least e in
+every larger ball until the baseline plus e reaches the run length. -/
+lemma persistent {n j e : ℕ} (hf : Run G S (1000*m) f) (hn : 1000*m ≤ n)
+    (hs : j+e < (S ∩ disk G (f n) j).card) {r : ℕ} (hj : j ≤ r) (hr : r+e ≤ 1000*m) :
+    r+e ≤ (S ∩ disk G (f n) r).card := by
+  induction r using Nat.strong_induction_on with
+  | h r ih =>
+    by_cases h : r ≤ j+1
+    · exact le_trans (by omega : r+e ≤ (S ∩ disk G (f n) j).card)
+        (card_le_card (inter_subset_inter_left (disk_mono _ hj)))
+    have hh := ih (r-2) (by omega) (by omega) (by omega)
+    rw [show r = r-2+2 by omega] at ⊢
+    by_cases hT : (S ∩ disk G (f n) (r-2)).card < 1000*m
+    · exact le_trans (by omega) (two_more H.conn hf hn hT)
+    · apply le_trans _ (card_le_card (inter_subset_inter_left
+        (disk_mono (G := G) (f n) (Nat.le_add_right (r-2) 2))))
+      omega
+
+lemma accumulated {n j e q : ℕ} (hf : Run G S (1000*m) f) (hn : 1000*m ≤ n)
+    (hs : j+e < (S ∩ disk G (f n) j).card) (hl : j ≤ q) (hq : q+e ≤ 1000*m) :
+    2*e*q ≤ 2*e*j + 5110*m^2 := by
+  have grow := growth (g := fun r ↦ (disk G (f n) r).card) 1 e hl (by
+    intro i hi hi'
+    have h₀ := H.ball_cost (f n) (j := i) (by omega)
+    have h₁ := H.persistent hf hn hs hi (by omega)
+    omega)
+  have hlo := H.ball_lower (hf.rich hn) (j := j) (by omega)
+  have hhi := H.ball_upper (hf.rich hn) (j := q) (by omega)
+  omega
+
+lemma sparse {n j : ℕ} (hf : Run G S (1000*m) f) (hn : 1000*m ≤ n) (hj : j ≤ 420*m) :
+    (S ∩ disk G (f n) j).card ≤ j + 5*m := by
+  by_contra! h
+  have hc := H.accumulated hf hn h (q := 995*m) (by omega) (by omega)
   have hm := H.scale
-  apply le_of_mul_le_mul_left _ (show 0 < 4*m by omega)
-  nlinarith only [h, hlo, hhi, hm]
+  nlinarith only [hc, hm, Nat.mul_le_mul_right m hj]
+
+lemma sparse_outer {n j : ℕ} (hf : Run G S (1000*m) f) (hn : 1000*m ≤ n) (hj : j ≤ 854*m) :
+    (S ∩ disk G (f n) j).card ≤ j + 21*m := by
+  by_contra! h
+  have hc := H.accumulated hf hn h (q := 979*m) (by omega) (by omega)
+  have hm := H.scale
+  nlinarith only [hc, hm, Nat.mul_le_mul_right m hj]
 
 end Small
 
