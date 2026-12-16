@@ -161,6 +161,97 @@ lemma eval_toPoly {R : Type*} [CommSemiring R] (cs : List R) (x : R) :
   | cons c cs ih =>
     simp [listEval, listEvalMap, ih]
 
+lemma map_listEval {R S : Type*} [Semiring R] [Semiring S] (f : R →+* S) (cs : List R) (x : R) :
+    f (listEval cs x) = listEval (cs.map f) (f x) := by
+  unfold listEval
+  induction cs with
+  | nil => simp [listEvalMap]
+  | cons c cs ih =>
+    simp [listEvalMap, map_add, map_mul, ih]
+
+/-- Check whether every entry in a coefficient list is zero. -/
+def listAllZero {R : Type*} [Zero R] [DecidableEq R] (as : List R) : Bool :=
+  as.all (fun x => decide (x = 0))
+
+/-- Computable polynomial equality test on coefficient lists (ignoring trailing zeros). -/
+def listPolyEq {R : Type*} [Zero R] [Add R] [Neg R] [DecidableEq R] (as bs : List R) : Bool :=
+  listAllZero (listSub as bs)
+
+lemma toPoly_eq_zero_of_listAllZero {R : Type*} [Semiring R] [DecidableEq R]
+    {as : List R} (h : listAllZero as = true) : toPoly as = 0 := by
+  induction as with
+  | nil => rfl
+  | cons a as ih =>
+    unfold listAllZero at h
+    rw [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at h
+    rw [toPoly_cons, h.1, C_0, ih h.2, mul_zero, add_zero]
+
+lemma toPoly_eq_of_listPolyEq {R : Type*} [CommRing R] [DecidableEq R]
+    {as bs : List R} (h : listPolyEq as bs = true) : toPoly as = toPoly bs := by
+  apply sub_eq_zero.mp
+  rw [← toPoly_listSub]
+  exact toPoly_eq_zero_of_listAllZero h
+
+/-- Computable synthetic division of `toPoly cs` by `X - C r`. -/
+def listDivXSubC {R : Type*} [Zero R] [Add R] [Mul R] (r : R) : List R → List R
+  | [] => []
+  | [_] => []
+  | _ :: c' :: cs' => listEval (c' :: cs') r :: listDivXSubC r (c' :: cs')
+
+lemma map_listDivXSubC {R S : Type*} [Semiring R] [Semiring S]
+    (f : R →+* S) (r : R) : ∀ cs : List R,
+    (listDivXSubC r cs).map f = listDivXSubC (f r) (cs.map f)
+  | [] => rfl
+  | [_] => rfl
+  | _ :: c' :: cs' => by
+    simp only [List.map_cons, listDivXSubC, map_listEval, map_listDivXSubC f r (c' :: cs')]
+
+lemma toPoly_eq_X_sub_C_mul_listDivXSubC_add {R : Type*} [CommRing R] (r : R) :
+    ∀ cs : List R,
+      toPoly cs = (X - C r) * toPoly (listDivXSubC r cs) + C (listEval cs r)
+  | [] => by simp [listDivXSubC, listEval, listEvalMap]
+  | [c₀] => by simp [listDivXSubC, listEval, listEvalMap]
+  | c₀ :: c₁ :: cs' => by
+    have ih := toPoly_eq_X_sub_C_mul_listDivXSubC_add r (c₁ :: cs')
+    have hev : listEval (c₀ :: c₁ :: cs') r = c₀ + r * listEval (c₁ :: cs') r := rfl
+    rw [toPoly_cons c₀ (c₁ :: cs'), ih, listDivXSubC, toPoly_cons, hev, C_add, C_mul]
+    ring
+
+lemma eq_zero_of_X_sub_C_mul_eq_zero {R : Type*} [CommRing R] (r : R) {D : R[X]}
+    (h : (X - C r) * D = 0) : D = 0 := by
+  by_contra hD
+  have hlc : D.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hD
+  have hc := congrArg (fun P : R[X] => P.coeff (D.natDegree + 1)) h
+  simp only [sub_mul, Polynomial.coeff_sub, Polynomial.coeff_X_mul, Polynomial.coeff_C_mul,
+    Polynomial.coeff_zero] at hc
+  have hgt : D.coeff (D.natDegree + 1) = 0 :=
+    Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self D.natDegree)
+  rw [hgt, mul_zero, sub_zero] at hc
+  exact hlc hc
+
+lemma toPoly_divByMonic_X_sub_C {R : Type*} [CommRing R] (r : R) (cs : List R) :
+    (toPoly cs) /ₘ (X - C r) = toPoly (listDivXSubC r cs) := by
+  have h1 : toPoly cs = (X - C r) * ((toPoly cs) /ₘ (X - C r)) + C ((toPoly cs).eval r) := by
+    have hm := (Polynomial.modByMonic_add_div (toPoly cs) (X - C r)).symm
+    rw [Polynomial.modByMonic_X_sub_C_eq_C_eval] at hm
+    simpa [add_comm] using hm
+  have h2 := toPoly_eq_X_sub_C_mul_listDivXSubC_add r cs
+  rw [eval_toPoly] at h1
+  have hdiff : (X - C r) * ((toPoly cs) /ₘ (X - C r) - toPoly (listDivXSubC r cs)) = 0 := by
+    linear_combination h1.symm.trans h2
+  exact sub_eq_zero.mp (eq_zero_of_X_sub_C_mul_eq_zero r hdiff)
+
+lemma listDivXSubC_append_one {R : Type*} [CommSemiring R] (r : R) :
+    ∀ (c₀ : R) (tail : List R),
+      ∃ qTail : List R,
+        listDivXSubC r (c₀ :: (tail ++ [1])) = qTail ++ [1] ∧ qTail.length = tail.length
+  | c₀, [] => ⟨[], by simp [listDivXSubC, listEval, listEvalMap]⟩
+  | c₀, c₁ :: tail' => by
+    rcases listDivXSubC_append_one r c₁ tail' with ⟨qTail', hq, hlen⟩
+    refine ⟨listEval ((c₁ :: tail') ++ [1]) r :: qTail', ?_, by simp [hlen]⟩
+    simp only [List.cons_append] at hq ⊢
+    rw [listDivXSubC, hq]
+
 lemma toPoly_append_one_natDegree {R : Type*} [Semiring R] [Nontrivial R] (tail : List R) :
     (toPoly (tail ++ [1])).natDegree = tail.length := by
   apply le_antisymm
@@ -268,75 +359,90 @@ lemma dvd_mul_sub_listMulModMonic {R : Type*} [CommRing R] (as bs qTail : List R
   rw [← toPoly_listMul]
   exact dvd_sub_toPoly_listModMonic (listMul as bs) qTail
 
-/-- Computable binary modular exponentiation `base ^ e mod (qTail ++ [1])`. -/
-def listPowModMonic {R : Type*} [Zero R] [One R] [Add R] [Neg R] [Mul R]
-    (base qTail : List R) : ℕ → List R
-  | 0 => listModMonic [1] qTail
-  | e + 1 =>
-    let half := listPowModMonic base qTail ((e + 1) / 2)
+/-- Structural-recursion binary modular exponentiation helper (`fuel ≥ e`, `O(log e)` steps). -/
+def listPowModMonicAux {R : Type*} [Zero R] [One R] [Add R] [Neg R] [Mul R]
+    (base qTail : List R) : ℕ → ℕ → List R
+  | 0, _ => listModMonic [1] qTail
+  | _ + 1, 0 => listModMonic [1] qTail
+  | fuel + 1, m + 1 =>
+    let half := listPowModMonicAux base qTail fuel ((m + 1) / 2)
     let sq := listMulModMonic half half qTail
-    if (e + 1) % 2 = 0 then sq else listMulModMonic sq base qTail
-termination_by e => e
-decreasing_by
-  omega
+    if (m + 1) % 2 = 0 then sq else listMulModMonic sq base qTail
+
+/-- Computable binary modular exponentiation `base ^ e mod (qTail ++ [1])` (structural recursion,
+kernel-reducible under `rfl` / `decide`). -/
+def listPowModMonic {R : Type*} [Zero R] [One R] [Add R] [Neg R] [Mul R]
+    (base qTail : List R) (e : ℕ) : List R :=
+  listPowModMonicAux base qTail e e
+
+lemma dvd_pow_sub_listPowModMonicAux {R : Type*} [CommRing R]
+    (base qTail : List R) :
+    ∀ (fuel e : ℕ), e ≤ fuel →
+      toPoly (qTail ++ [1]) ∣
+        ((toPoly base) ^ e - toPoly (listPowModMonicAux base qTail fuel e))
+  | 0, e, he => by
+    have he0 : e = 0 := Nat.eq_zero_of_le_zero he
+    subst he0
+    rw [listPowModMonicAux, pow_zero]
+    have h1 : (1 : R[X]) = toPoly ([1] : List R) := by simp
+    rw [h1]
+    exact dvd_sub_toPoly_listModMonic [1] qTail
+  | fuel + 1, 0, _ => by
+    rw [listPowModMonicAux, pow_zero]
+    have h1 : (1 : R[X]) = toPoly ([1] : List R) := by simp
+    rw [h1]
+    exact dvd_sub_toPoly_listModMonic [1] qTail
+  | fuel + 1, m + 1, he => by
+    set n := m + 1
+    have hle : n / 2 ≤ fuel := by omega
+    have ih_half : toPoly (qTail ++ [1]) ∣
+        ((toPoly base) ^ (n / 2) - toPoly (listPowModMonicAux base qTail fuel (n / 2))) :=
+      dvd_pow_sub_listPowModMonicAux base qTail fuel (n / 2) hle
+    set Q := toPoly (qTail ++ [1])
+    set H := toPoly (listPowModMonicAux base qTail fuel (n / 2))
+    set SQ := toPoly (listMulModMonic (listPowModMonicAux base qTail fuel (n / 2))
+      (listPowModMonicAux base qTail fuel (n / 2)) qTail)
+    have hdvd_sq1 : Q ∣ ((toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - H * H) := by
+      have hfac : (toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - H * H =
+          ((toPoly base) ^ (n / 2) - H) * ((toPoly base) ^ (n / 2) + H) := by ring
+      rw [hfac]
+      exact dvd_mul_of_dvd_left ih_half _
+    have hdvd_sq2 : Q ∣ (H * H - SQ) :=
+      dvd_mul_sub_listMulModMonic _ _ qTail
+    have hdvd_sq : Q ∣ ((toPoly base) ^ (2 * (n / 2)) - SQ) := by
+      have hpow : (toPoly base) ^ (2 * (n / 2)) =
+          (toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) := by
+        rw [two_mul, pow_add]
+      rw [hpow]
+      have hsum : (toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - SQ =
+          ((toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - H * H) + (H * H - SQ) := by
+        ring
+      rw [hsum]
+      exact dvd_add hdvd_sq1 hdvd_sq2
+    rw [listPowModMonicAux]
+    by_cases hpar : (m + 1) % 2 = 0
+    · simp only [hpar, ↓reduceIte]
+      have heq : n = 2 * (n / 2) := by omega
+      simpa only [← heq] using hdvd_sq
+    · simp only [hpar, ↓reduceIte]
+      have heq : m + 1 = 2 * (n / 2) + 1 := by omega
+      have hdvd_step1 : Q ∣ ((toPoly base) ^ (2 * (n / 2)) * toPoly base - SQ * toPoly base) := by
+        rw [← sub_mul]
+        exact dvd_mul_of_dvd_left hdvd_sq _
+      have hdvd_step2 : Q ∣ (SQ * toPoly base -
+          toPoly (listMulModMonic
+            (listMulModMonic (listPowModMonicAux base qTail fuel (n / 2))
+              (listPowModMonicAux base qTail fuel (n / 2)) qTail) base qTail)) :=
+        dvd_mul_sub_listMulModMonic _ _ qTail
+      have htot := dvd_add hdvd_step1 hdvd_step2
+      rw [sub_add_sub_cancel, ← pow_succ, ← heq] at htot
+      exact htot
 
 lemma dvd_pow_sub_listPowModMonic {R : Type*} [CommRing R]
     (base qTail : List R) (e : ℕ) :
     toPoly (qTail ++ [1]) ∣
-      ((toPoly base) ^ e - toPoly (listPowModMonic base qTail e)) := by
-  induction e using Nat.strong_induction_on with
-  | h e ih =>
-    cases e with
-    | zero =>
-      rw [listPowModMonic, pow_zero]
-      have h1 : (1 : R[X]) = toPoly ([1] : List R) := by simp
-      rw [h1]
-      exact dvd_sub_toPoly_listModMonic [1] qTail
-    | succ m =>
-      set n := m + 1
-      have hlt : n / 2 < n := Nat.div_lt_self (Nat.succ_pos m) (by decide)
-      have ih_half : toPoly (qTail ++ [1]) ∣
-          ((toPoly base) ^ (n / 2) - toPoly (listPowModMonic base qTail (n / 2))) :=
-        ih (n / 2) hlt
-      set Q := toPoly (qTail ++ [1])
-      set H := toPoly (listPowModMonic base qTail (n / 2))
-      set SQ := toPoly (listMulModMonic (listPowModMonic base qTail (n / 2))
-        (listPowModMonic base qTail (n / 2)) qTail)
-      have hdvd_sq1 : Q ∣ ((toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - H * H) := by
-        have hfac : (toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - H * H =
-            ((toPoly base) ^ (n / 2) - H) * ((toPoly base) ^ (n / 2) + H) := by ring
-        rw [hfac]
-        exact dvd_mul_of_dvd_left ih_half _
-      have hdvd_sq2 : Q ∣ (H * H - SQ) :=
-        dvd_mul_sub_listMulModMonic _ _ qTail
-      have hdvd_sq : Q ∣ ((toPoly base) ^ (2 * (n / 2)) - SQ) := by
-        have hpow : (toPoly base) ^ (2 * (n / 2)) =
-            (toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) := by
-          rw [two_mul, pow_add]
-        rw [hpow]
-        have hsum : (toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - SQ =
-            ((toPoly base) ^ (n / 2) * (toPoly base) ^ (n / 2) - H * H) + (H * H - SQ) := by
-          ring
-        rw [hsum]
-        exact dvd_add hdvd_sq1 hdvd_sq2
-      rw [listPowModMonic]
-      by_cases hpar : (m + 1) % 2 = 0
-      · simp only [hpar, ↓reduceIte]
-        have heq : n = 2 * (n / 2) := by omega
-        simpa only [← heq] using hdvd_sq
-      · simp only [hpar, ↓reduceIte]
-        have heq : m + 1 = 2 * (n / 2) + 1 := by omega
-        have hdvd_step1 : Q ∣ ((toPoly base) ^ (2 * (n / 2)) * toPoly base - SQ * toPoly base) := by
-          rw [← sub_mul]
-          exact dvd_mul_of_dvd_left hdvd_sq _
-        have hdvd_step2 : Q ∣ (SQ * toPoly base -
-            toPoly (listMulModMonic
-              (listMulModMonic (listPowModMonic base qTail (n / 2))
-                (listPowModMonic base qTail (n / 2)) qTail) base qTail)) :=
-          dvd_mul_sub_listMulModMonic _ _ qTail
-        have htot := dvd_add hdvd_step1 hdvd_step2
-        rw [sub_add_sub_cancel, ← pow_succ, ← heq] at htot
-        exact htot
+      ((toPoly base) ^ e - toPoly (listPowModMonic base qTail e)) :=
+  dvd_pow_sub_listPowModMonicAux base qTail e e (le_refl e)
 
 /-- Iterated Frobenius power `X ^ (p ^ k) mod (qTail ++ [1])` computed in `k` `p`-th power steps. -/
 def listFrobPowModMonic {R : Type*} [Zero R] [One R] [Add R] [Neg R] [Mul R]
@@ -524,33 +630,124 @@ theorem irreducible_of_rabin_prime_pow {p : ℕ} [hp : Fact (Nat.Prime p)]
     exact (zero_ne_one' (AdjoinRoot P)) hmk_uv
 
 /-- Computable list wrapper for `irreducible_of_rabin_prime_pow`: verifies both conditions purely
-on `List (ZMod p)`. -/
+on `List (ZMod p)` (ignoring trailing zeros via `listPolyEq`). -/
 theorem irreducible_toPoly_of_rabin_list {p : ℕ} [Fact (Nat.Prime p)]
     (qTail uList vList : List (ZMod p))
     {q k : ℕ} (hq : Nat.Prime q) (hk : 1 ≤ k) (hlen : qTail.length = q ^ k)
-    (htop : listFrobPowModMonic p qTail (q ^ k) = [0, 1])
-    (hbez : listAdd
-      (listMul uList (listSub (listFrobPowModMonic p qTail (q ^ (k - 1))) [0, 1]))
-      (listMul vList (qTail ++ [1])) = [1]) :
+    (htop : listPolyEq (listFrobPowModMonic p qTail (q ^ k)) [0, 1] = true)
+    (hbez : listPolyEq
+      (listAdd (listMul uList (listSub (listFrobPowModMonic p qTail (q ^ (k - 1))) [0, 1]))
+        (listMul vList (qTail ++ [1]))) [1] = true) :
     Irreducible (toPoly (qTail ++ [1])) := by
   have hmonic : (toPoly (qTail ++ [1])).Monic := toPoly_append_one_monic qTail
   have hdeg : (toPoly (qTail ++ [1])).natDegree = q ^ k := by
     rw [toPoly_append_one_natDegree, hlen]
   have hdvd_top : toPoly (qTail ++ [1]) ∣ ((X : (ZMod p)[X]) ^ (p ^ (q ^ k)) - X) := by
     have h := dvd_X_pow_sub_listFrobPowModMonic p qTail (q ^ k)
-    rw [htop] at h
+    have htop_poly := toPoly_eq_of_listPolyEq htop
+    rw [htop_poly] at h
     have hX : toPoly ([0, 1] : List (ZMod p)) = X := by simp
     rwa [hX] at h
   have hcop : ∃ u v : (ZMod p)[X],
       u * ((X : (ZMod p)[X]) ^ (p ^ (q ^ (k - 1))) - X) + v * toPoly (qTail ++ [1]) = 1 := by
     rcases dvd_X_pow_sub_listFrobPowModMonic p qTail (q ^ (k - 1)) with ⟨w, hw⟩
     set R_sub := toPoly (listFrobPowModMonic p qTail (q ^ (k - 1)))
-    have hbez_poly := congrArg toPoly hbez
+    have hbez_poly := toPoly_eq_of_listPolyEq hbez
     simp only [toPoly_listAdd, toPoly_listMul, toPoly_listSub, toPoly_cons, toPoly_nil,
       C_0, C_1, mul_zero, add_zero, mul_one, zero_add] at hbez_poly
     refine ⟨toPoly uList, toPoly vList - toPoly uList * w, ?_⟩
     have hshift : (X : (ZMod p)[X]) ^ (p ^ (q ^ (k - 1))) =
         toPoly (qTail ++ [1]) * w + R_sub := by
+      linear_combination hw
+    rw [hshift]
+    linear_combination hbez_poly
+  exact irreducible_of_rabin_prime_pow hmonic hq hk hdeg hdvd_top hcop
+
+/-- Verify a step-by-step chain `[F₁, F₂, …, Fₘ]` of `p`-th Frobenius powers modulo
+`toPoly (qTail ++ [1])` without deep thunk nesting. -/
+def checkFrobSteps {R : Type*} [Zero R] [One R] [Add R] [Neg R] [Mul R] [DecidableEq R]
+    (p : ℕ) (qTail : List R) : List R → List (List R) → Bool
+  | _, [] => true
+  | prev, cur :: rest =>
+    listPolyEq (listPowModMonic prev qTail p) cur && checkFrobSteps p qTail cur rest
+
+lemma checkFrobSteps_take {R : Type*} [Zero R] [One R] [Add R] [Neg R] [Mul R] [DecidableEq R]
+    (p : ℕ) (qTail : List R) :
+    ∀ (m : ℕ) (prev : List R) (chain : List (List R)),
+      checkFrobSteps p qTail prev chain = true →
+      checkFrobSteps p qTail prev (chain.take m) = true
+  | 0, _, _, _ => rfl
+  | _ + 1, _, [], _ => rfl
+  | m + 1, prev, cur :: rest, h => by
+    simp only [List.take_succ_cons, checkFrobSteps, Bool.and_eq_true] at h ⊢
+    exact ⟨h.1, checkFrobSteps_take p qTail m cur rest h.2⟩
+
+lemma dvd_pow_sub_of_checkFrobSteps {R : Type*} [CommRing R] [DecidableEq R]
+    (p : ℕ) (qTail : List R) :
+    ∀ (prev last : List R) (chain : List (List R)),
+      checkFrobSteps p qTail prev chain = true →
+      chain.getLastD prev = last →
+      toPoly (qTail ++ [1]) ∣ ((toPoly prev) ^ (p ^ chain.length) - toPoly last)
+  | prev, last, [], _, hlast => by
+    subst hlast
+    simp
+  | prev, last, cur :: rest, hchk, hlast => by
+    simp only [checkFrobSteps, Bool.and_eq_true] at hchk
+    have hstep_eq : toPoly (listPowModMonic prev qTail p) = toPoly cur :=
+      toPoly_eq_of_listPolyEq hchk.1
+    have h1 : toPoly (qTail ++ [1]) ∣ ((toPoly prev) ^ p - toPoly cur) := by
+      rw [← hstep_eq]
+      exact dvd_pow_sub_listPowModMonic prev qTail p
+    have hlast' : rest.getLastD cur = last := by
+      cases rest <;> exact hlast
+    have ih := dvd_pow_sub_of_checkFrobSteps p qTail cur last rest hchk.2 hlast'
+    have h2 : toPoly (qTail ++ [1]) ∣
+        (((toPoly prev) ^ p) ^ (p ^ rest.length) - (toPoly cur) ^ (p ^ rest.length)) :=
+      dvd_trans h1 (sub_dvd_pow_sub_pow _ _ (p ^ rest.length))
+    have hsum := dvd_add h2 ih
+    rw [sub_add_sub_cancel, ← pow_mul, ← pow_succ'] at hsum
+    simpa [List.length_cons] using hsum
+
+/-- Fast chain-certified Rabin prime-power irreducibility theorem over `ZMod p`: takes the
+explicit `q ^ k` intermediate Frobenius remainders `chain = [F₁, …, F_{q^k}]` so each step performs
+only one `p`-th modular power on a concrete literal list (`O(q^k · p)` total operations in the
+kernel). -/
+theorem irreducible_toPoly_of_rabin_chain {p : ℕ} [Fact (Nat.Prime p)]
+    (qTail : List (ZMod p)) (chain : List (List (ZMod p))) (uList vList : List (ZMod p))
+    {q k : ℕ} (hq : Nat.Prime q) (hk : 1 ≤ k)
+    (hlen : qTail.length = q ^ k) (hchain_len : chain.length = q ^ k)
+    (hsteps : checkFrobSteps p qTail [0, 1] chain = true)
+    (hlast : listPolyEq (chain.getLastD [0, 1]) [0, 1] = true)
+    (hbez : listPolyEq
+      (listAdd (listMul uList (listSub ((chain.take (q ^ (k - 1))).getLastD [0, 1]) [0, 1]))
+        (listMul vList (qTail ++ [1]))) [1] = true) :
+    Irreducible (toPoly (qTail ++ [1])) := by
+  have hmonic : (toPoly (qTail ++ [1])).Monic := toPoly_append_one_monic qTail
+  have hdeg : (toPoly (qTail ++ [1])).natDegree = q ^ k := by
+    rw [toPoly_append_one_natDegree, hlen]
+  have hX : toPoly ([0, 1] : List (ZMod p)) = X := by simp
+  have hdvd_top : toPoly (qTail ++ [1]) ∣ ((X : (ZMod p)[X]) ^ (p ^ (q ^ k)) - X) := by
+    have hd := dvd_pow_sub_of_checkFrobSteps p qTail [0, 1] (chain.getLastD [0, 1]) chain hsteps rfl
+    rw [hchain_len, hX, toPoly_eq_of_listPolyEq hlast, hX] at hd
+    exact hd
+  have hle_sub : q ^ (k - 1) ≤ chain.length := by
+    rw [hchain_len]
+    exact Nat.pow_le_pow_right hq.pos (Nat.sub_le k 1)
+  have htake_len : (chain.take (q ^ (k - 1))).length = q ^ (k - 1) :=
+    List.length_take_of_le hle_sub
+  have hcop : ∃ u v : (ZMod p)[X],
+      u * ((X : (ZMod p)[X]) ^ (p ^ (q ^ (k - 1))) - X) + v * toPoly (qTail ++ [1]) = 1 := by
+    set fSub := (chain.take (q ^ (k - 1))).getLastD [0, 1]
+    have hd_sub := dvd_pow_sub_of_checkFrobSteps p qTail [0, 1] fSub
+      (chain.take (q ^ (k - 1))) (checkFrobSteps_take p qTail (q ^ (k - 1)) [0, 1] chain hsteps) rfl
+    rw [htake_len, hX] at hd_sub
+    rcases hd_sub with ⟨w, hw⟩
+    have hbez_poly := toPoly_eq_of_listPolyEq hbez
+    simp only [toPoly_listAdd, toPoly_listMul, toPoly_listSub, toPoly_cons, toPoly_nil,
+      C_0, C_1, mul_zero, add_zero, mul_one, zero_add] at hbez_poly
+    refine ⟨toPoly uList, toPoly vList - toPoly uList * w, ?_⟩
+    have hshift : (X : (ZMod p)[X]) ^ (p ^ (q ^ (k - 1))) =
+        toPoly (qTail ++ [1]) * w + toPoly fSub := by
       linear_combination hw
     rw [hshift]
     linear_combination hbez_poly
