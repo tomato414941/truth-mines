@@ -78,12 +78,23 @@ def TwoFree : Prop :=
     ∀ j, (∀ t, ∃ u ≥ t, σ u = some j) →
       ∃ t d, M.next j ((M.run input σ t).pc j) = .done d
 
+/-- At most n further steps by nonterminal processes are possible
+while the specified name is absent. -/
+def Budget (absent : Name) : ℕ → State V S → Prop
+  | 0, c => ∀ j, j ≠ absent → ∃ d, M.next j (c.pc j) = .done d
+  | n+1, c => ∀ j, j ≠ absent → (∀ d, M.next j (c.pc j) ≠ .done d) →
+      Budget absent n (M.step c (some j))
+
+/-- The budget can depend on the configuration reached by the prefix. -/
+def Bounded : Prop :=
+  ∀ input σ t absent, ∃ n, M.Budget absent n (M.run input σ t)
+
 end Protocol
 
 /-- Solvability for n = 3, k = x = 2.
 There are exactly two fixed addresses. -/
 def TwoPossible (D : Type) : Prop :=
-  ∃ (V S : Type) (M : Protocol V S D), M.Safe 2 ∧ M.TwoFree
+  ∃ (V S : Type) (M : Protocol V S D), M.Safe 2 ∧ M.TwoFree ∧ M.Bounded
 
 /-- The intermediate model. A scan can read both slots together. -/
 inductive Command (V S D : Type)
