@@ -19,6 +19,13 @@ lists this general bound and the linear lower bound $n+\lfloor n/2\rfloor-2$.
 The new estimate improves the leading coefficient from $1/2$ to $4/9$
 and gives a strictly smaller real upper bound for $n>9$.
 
+[Trahtman 2008, Lemma 9 and Theorem 4](https://u.cs.biu.ac.il/~trakhta/jcst08.pdf#page=5)
+also gives $(n-1)^2/2$ for $n>2$. The new real bound improves on this
+for $n\ge18$. Lemma 9 already uses letter powers to collapse occupied
+edges and allows a charge of $i$ at $i$ holes. Here we retain a fixed
+cap on the cost of each such collapse and use the resulting independent
+set to bound all subsequent exit distances.
+
 The improvement comes from the states outside the sink component.
 [Volkov, Theorem 1](https://doi.org/10.1016/j.tcs.2009.03.021) already gives
 $\lfloor n(n+1)/6\rfloor$ in the strongly connected case. The $n-1$
