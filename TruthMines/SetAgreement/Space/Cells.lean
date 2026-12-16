@@ -170,12 +170,6 @@ theorem act_cut {i : P} {u : Post A V S} :
 
 theorem cut_away {i : P} (h : i ≠ a.1) : (x.cut a).box i = x.box i := update_of_ne h ..
 
-theorem hit_cut (x : Disk P A V S) (a b : Place P S) (e : b.1 ≠ a.1) :
-    (x.cut a).hit b = Post.trim (x.hit a) (x.hit b) := by
-  unfold hit
-  rw [cut_other e, Post.fire_trim]
-  rfl
-
 theorem dim_cut (ha : a ∈ x.cuts T) : (x.cut a).dim T + 1 = x.dim T := by
   obtain ⟨hi,hc,hm⟩ := mem_cuts.mp ha
   have he : (∑ i ∈ T.erase a.1, (((x.cut a).box i).card - 1)) =
@@ -277,10 +271,6 @@ theorem bd_sum (T : Finset P) (x : Disk P A V S) :
   unfold bd cuts
   rw [sum_sigma]
   exact sum_congr rfl fun _ _ => by split <;> simp
-
-theorem bd_empty (h : ∀ i ∈ T, (x.box i).card ≤ 1) : bd T x = 0 := by
-  rw [bd_sum]
-  exact sum_eq_zero fun i hi => ite_eq_right (not_lt.mpr (h i hi))
 
 omit [DecidableEq S] [DecidableEq A] in
 theorem dim_union {U : Finset P} (h : Disjoint T U) (x : Disk P A V S) :

@@ -86,32 +86,6 @@ def Safe (k : ℕ) : Prop :=
     outputs.card ≤ k ∧
     ∀ d, M.Has (M.run (M.init input) w) d → d ∈ outputs ∧ ∃ i, input i = d
 
-variable {M} {c : State P A V S}
-
-theorem Reachable.run (h : M.Reachable c) (u : List P) : M.Reachable (M.run c u) := by
-  obtain ⟨x, w, rfl⟩ := h
-  exact ⟨x, w ++ u, M.run_append _ _ _⟩
-
-theorem Reachable.tick (h : M.Reachable c) (i : P) : M.Reachable (M.tick c i) :=
-  h.run [i]
-
-theorem tick_other {i j : P} (e : i ≠ j) :
-    (M.tick c j).pc i = c.pc i := by
-  unfold tick
-  cases M.next (c.pc j) <;> simp [e]
-
-theorem decided_run {i : P} {d : D}
-    (h : M.next (c.pc i) = .decided d) (w : List P) :
-    M.next ((M.run c w).pc i) = .decided d := by
-  induction w generalizing c with
-  | nil => exact h
-  | cons j w ih =>
-    apply ih
-    by_cases e : i = j
-    · subst j
-      simp [tick, h]
-    · rw [tick_other e, h]
-
 end Protocol
 
 /-- The assertion of the sharp register lower bound, with arbitrary

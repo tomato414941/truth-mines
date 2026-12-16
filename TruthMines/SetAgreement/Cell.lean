@@ -36,30 +36,7 @@ variable [DecidableEq P] [DecidableEq X]
 def cut (B : Box P X) (a : Place P X) : Box P X :=
   update B a.1 ((B a.1).erase a.2)
 
-def grow (B : Box P X) (a : Place P X) : Box P X :=
-  update B a.1 (insert a.2 (B a.1))
-
 variable {B : Box P X} {a b : Place P X}
-
-omit [Fintype P] in
-theorem cut_grow (ha : a.2 ∉ B a.1) : cut (grow B a) a = B := by
-  simp [cut, grow, ha]
-
-omit [Fintype P] in
-theorem grow_cut (ha : a.2 ∈ B a.1) : grow (cut B a) a = B := by
-  simp [cut, grow, ha]
-
-theorem full.grow (h : full B) (a : Place P X) : full (Box.grow B a) := by
-  intro i hi
-  by_cases e : i = a.1
-  · subst i
-    simp [Box.grow]
-  · simpa [Box.grow, e] using h i hi
-
-theorem full.new (h : full B) (ha : a.2 ∉ B a.1) : a ∈ cuts (Box.grow B a) := by
-  rw [mem_cuts]
-  have := card_pos.mpr (h a.1 (mem_univ _))
-  simp [Box.grow, card_insert_of_notMem ha, this]
 
 theorem full.cut (h : full B) (ha : a ∈ cuts B) : full (Box.cut B a) := by
   intro i hi

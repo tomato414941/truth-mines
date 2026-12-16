@@ -10,8 +10,6 @@ public import TruthMines.SetAgreement.Space.Chains
 
 namespace TruthMines.SetAgreement.Space
 
-open Finset
-
 variable {X Y : Type} {P Q : X → Prop} {B : Y → Prop}
   {u v w z : Ch X}
 
@@ -19,26 +17,6 @@ theorem On.trans (h : On P (u + v)) (g : On P (v + w)) : On P (u + w) := by
   simpa only [add_assoc,cancel_left] using h.add g
 
 theorem On.symm (h : On P (u + v)) : On P (v + u) := add_comm u v ▸ h
-
-theorem On.plus {z w : Ch X} (h : On P (u + v)) (g : On P (z + w)) :
-    On P ((u + z) + (v + w)) := by
-  rw [add_add_add_comm]
-  exact h.add g
-
-theorem On.bind_pair {F G : X → Ch Y} (h : On P z)
-    (e : ∀ x, P x → On B (F x + G x)) : On B (bind z F + bind z G) := by
-  rw [← h.distrib]
-  exact h.subst e
-
-theorem On.sum_pair {I : Type} {s : Finset I} {F G : I → Ch X}
-    (h : ∀ i ∈ s, On P (F i + G i)) :
-    On P ((∑ i ∈ s, F i) + ∑ i ∈ s, G i) := by
-  rw [← sum_add_distrib]
-  exact .sum h
-
-theorem On.refl (P : X → Prop) (z : Ch X) : On P (z + z) := by
-  rw [cancel]
-  exact .zero
 
 theorem On.homotopy {D : X → Ch X} {E : Y → Ch Y} {F G H : X → Ch Y}
     (hz : On P z) (hd : On Q (bind z D)) (rel : ∀ x, Q x → On B (H x))
