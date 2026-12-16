@@ -141,9 +141,9 @@ Iv cos_iv(const Iv& x) {
 }
 
 struct Constants3D {
-    Iv pi, pi2, j32, j32_2, gamma3, Delta3, Hw0_at_1;
+    Iv pi, pi2, j32, j32_2, gamma3, Delta3, Delta3_claim, overclaim_delta, Hw0_at_1;
     std::array<Iv, 38> d_u, n_u, qD2_u, qN2_u, rw_u;
-    double tail_CD, tail_CN, tail_Crw;
+    Iv tail_CD, tail_CN, tail_Crw;
 };
 
 Constants3D init_constants() {
@@ -184,9 +184,11 @@ Constants3D init_constants() {
     C.gamma3 = -sin_iv(C.j32);
     if (!(C.gamma3.lo > 0.97)) throw std::runtime_error("gamma3 positivity failed");
     C.Delta3 = C.j32_2 - C.pi2;
+    C.Delta3_claim = C.Delta3;
+    C.overclaim_delta = Iv(0.0);
     C.Hw0_at_1 = (C.Delta3 - Iv::from_int(2)) / Iv::from_int(12);
 
-    // Precompute ODE series around t = 1 (u = 1 - t in [0, 1/4]) + rigorous inductive tail bounds!
+    // Precompute ODE series around t = 1 (u = 1 - t in [0, 1/4]) + rigorous outward-rounded inductive tail bounds!
     C.d_u.fill(Iv(0.0)); C.n_u.fill(Iv(0.0));
     C.d_u[1] = Iv(1.0); C.n_u[1] = Iv(1.0);
     for (int m = 1; m <= 36; ++m) {
@@ -194,31 +196,31 @@ Constants3D init_constants() {
         C.n_u[m + 1] = (Iv::from_int(m * (4 * m + 6)) * C.n_u[m] - C.j32_2 * C.n_u[m - 1]) / Iv::from_int(4 * m * (m + 1));
     }
     // Certify inductive tail bound for m >= 24:
-    // |d_m| <= CD for all m >= 23, |n_m| <= CN * (1.2)^m for all m >= 23!
+    // |d_m| <= CD for all m >= 36, |n_m| <= CN * (6/5)^m for all m >= 36!
     Iv ratio_D = Iv::rat(4 * 24 + 2, 4 * 24 + 4) + C.pi2 / Iv::from_int(4 * 24 * 25);
     Iv rho = Iv::rat(6, 5);
     Iv ratio_N = (Iv::rat(4 * 24 + 6, 4 * 24 + 4) / rho) + (C.j32_2 / (sqr(rho) * Iv::from_int(4 * 24 * 25)));
     if (!(ratio_D.hi < 1.0 && ratio_N.hi < 1.0)) {
         throw std::runtime_error("ODE tail induction step failed");
     }
-    C.tail_CD = std::max(C.d_u[36].abs_max(), C.d_u[37].abs_max());
-    double p36 = 1.0, p37 = 1.0;
-    for (int i = 0; i < 36; ++i) p36 = -((-p36) * 1.2);
-    p37 = -((-p36) * 1.2);
-    C.tail_CN = std::max(C.n_u[36].abs_max() / p36, C.n_u[37].abs_max() / p37);
-    // Also bound |d_m| <= CD_all and |n_m| <= CN_all * 1.2^m for ALL m >= 1 so convolution tail of rw_u is certified!
-    double CD_all = 0.0, CN_all = 0.0, pm = 1.0;
+    C.tail_CD = Iv(std::max(C.d_u[36].abs_max(), C.d_u[37].abs_max()));
+    Iv rho_p(1.0);
+    Iv CD_all(0.0), CN_all(0.0), CN_36_37(0.0);
     for (int m = 1; m <= 37; ++m) {
-        pm = -((-pm) * 1.2);
-        CD_all = std::max(CD_all, C.d_u[m].abs_max());
-        CN_all = std::max(CN_all, C.n_u[m].abs_max() / pm);
+        rho_p = rho_p * rho;
+        Iv dm_abs(C.d_u[m].abs_max());
+        Iv nm_scaled = Iv(C.n_u[m].abs_max()) / rho_p;
+        if (dm_abs.hi > CD_all.hi) CD_all = Iv(dm_abs.hi);
+        if (nm_scaled.hi > CN_all.hi) CN_all = Iv(nm_scaled.hi);
+        if (m >= 36 && nm_scaled.hi > CN_36_37.hi) CN_36_37 = Iv(nm_scaled.hi);
     }
-    // qD(u) = sum_{k>=0} d_{k+1} u^k -> |(qD^2)_k| <= (k+1) CD_all^2
-    // qN(u) = sum_{k>=0} n_{k+1} u^k -> |(qN^2)_k| <= (k+1) (1.2 CN_all)^2 * 1.2^k
-    // rw_k = (qD^2)_{k+2} - (qN^2)_{k+2} + (qN^2)_{k+1} -> |rw_k| <= (k+3) * Crw * 1.2^k!
-    double c1 = CD_all * CD_all;
-    double c2 = (1.2 * CN_all) * (1.2 * CN_all) * (1.2 * 1.2 + 1.2);
-    C.tail_Crw = c1 + c2;
+    C.tail_CN = CN_36_37;
+    // rw_k = (qD^2)_{k+2} - (qN^2)_{k+2} + (qN^2)_{k+1}:
+    // |(qD^2)_j| <= (j+1)*CD_all^2, |(qN^2)_j| <= (j+1)*(rho*CN_all)^2 * rho^j
+    // For k >= 34, (k+3) <= 37 * (21/20)^(k - 34) <= 37 * (21/20)^k, and (6/5)*(21/20) = 126/100 = 63/50!
+    Iv c1 = sqr(CD_all);
+    Iv c2 = sqr(rho * CN_all) * (sqr(rho) + rho);
+    C.tail_Crw = Iv::from_int(37) * (c1 + c2);
 
     for (int k = 0; k <= 36; ++k) {
         Iv sd(0.0), sn(0.0);
@@ -258,7 +260,7 @@ RadialRaw eval_radial_raw(const Constants3D& C, const Iv& t) {
         Iv Ium(um, um);
         Iv du = u - Ium;
 
-        auto eval_u_series6 = [&](const auto& coeff_arr, int n_terms, int offset, double C_tail, double rho_val) -> std::array<Iv, 6> {
+        auto eval_u_series6 = [&](const auto& coeff_arr, int n_terms, int offset, const Iv& C_tail, const Iv& rho_iv) -> std::array<Iv, 6> {
             std::array<Iv, 38> upm;
             upm[0] = Iv(1.0);
             for (int m = 1; m <= n_terms; ++m) upm[m] = upm[m - 1] * Ium;
@@ -272,37 +274,37 @@ RadialRaw eval_radial_raw(const Constants3D& C, const Iv& t) {
                 if (m >= 4) gm[4] = gm[4] + Iv::from_int(int64_t(m) * (m - 1) * (m - 2) * (m - 3)) * c * upm[m - 4];
                 if (m >= 5) gm[5] = gm[5] + Iv::from_int(int64_t(m) * (m - 1) * (m - 2) * (m - 3) * (m - 4)) * c * upm[m - 5];
             }
-            double alpha_m = rho_val * um;
-            double om_m = -(alpha_m - 1.0);
+            Iv alpha_m = rho_iv * Ium;
+            Iv om_m = Iv(1.0) - alpha_m;
+            if (!(om_m.lo > 0.0)) throw std::runtime_error("Series radius exceeded at midpoint");
             for (int r = 0; r < 6; ++r) {
-                double p_al = 1.0;
+                Iv p_al(1.0), rho_r(1.0), den(1.0);
                 for (int i = 0; i < n_terms - r; ++i) p_al = p_al * alpha_m;
-                double rho_r = 1.0;
-                for (int i = 0; i < r + offset; ++i) rho_r = rho_r * rho_val;
-                double comb = 1.0;
-                for (int i = 0; i < r; ++i) comb = comb * double(n_terms - i);
-                double den = 1.0;
-                for (int i = 0; i <= r; ++i) den = -((-den) * om_m);
-                double err = (C_tail * rho_r * comb * double(1 + r) * p_al) / den;
-                gm[r] = gm[r] + Iv(-err, err);
+                for (int i = 0; i < r + offset; ++i) rho_r = rho_r * rho_iv;
+                int64_t comb = 1;
+                for (int i = 0; i < r; ++i) comb *= (n_terms - i);
+                for (int i = 0; i <= r; ++i) den = den * om_m;
+                Iv err_iv = (C_tail * rho_r * Iv::from_int(comb) * p_al) / den;
+                gm[r] = gm[r] + Iv(-err_iv.hi, err_iv.hi);
             }
-            double sum6 = 0.0, up_hi = 1.0;
+            Iv Iuhi(u_hi, u_hi);
+            Iv sum6(0.0), up_hi(1.0);
             for (int m = 6; m < n_terms; ++m) {
-                double cm_abs = coeff_arr[m + offset].abs_max();
-                sum6 = sum6 + double(int64_t(m) * (m - 1) * (m - 2) * (m - 3) * (m - 4) * (m - 5)) * cm_abs * up_hi;
-                up_hi = up_hi * u_hi;
+                Iv cm_abs(coeff_arr[m + offset].abs_max());
+                int64_t fac6 = int64_t(m) * (m - 1) * (m - 2) * (m - 3) * (m - 4) * (m - 5);
+                sum6 = sum6 + Iv::from_int(fac6) * cm_abs * up_hi;
+                up_hi = up_hi * Iuhi;
             }
-            double alpha_hi = rho_val * u_hi;
-            double om_hi = -(alpha_hi - 1.0);
-            double p_al6 = 1.0;
+            Iv alpha_hi = rho_iv * Iuhi;
+            Iv om_hi = Iv(1.0) - alpha_hi;
+            if (!(om_hi.lo > 0.0)) throw std::runtime_error("Series radius exceeded at u_hi");
+            Iv p_al6(1.0), rho_base(1.0), den6(1.0);
             for (int i = 0; i < n_terms - 6; ++i) p_al6 = p_al6 * alpha_hi;
-            double rho_base = 1.0;
-            for (int i = 0; i < 6 + offset; ++i) rho_base = rho_base * rho_val;
-            double comb6 = double(n_terms) * (n_terms - 1) * (n_terms - 2) * (n_terms - 3) * (n_terms - 4) * (n_terms - 5);
-            double den6 = 1.0;
-            for (int i = 0; i < 7; ++i) den6 = -((-den6) * om_hi);
-            sum6 = sum6 + (C_tail * rho_base * comb6 * 7.0 * p_al6) / den6;
-            Iv g6(-sum6, sum6);
+            for (int i = 0; i < 6 + offset; ++i) rho_base = rho_base * rho_iv;
+            int64_t comb6 = int64_t(n_terms) * (n_terms - 1) * (n_terms - 2) * (n_terms - 3) * (n_terms - 4) * (n_terms - 5);
+            for (int i = 0; i < 7; ++i) den6 = den6 * om_hi;
+            sum6 = sum6 + (C_tail * rho_base * Iv::from_int(comb6) * p_al6) / den6;
+            Iv g6(-sum6.hi, sum6.hi);
 
             Iv du2 = sqr(du), du3 = du2 * du, du4 = sqr(du2), du5 = du4 * du, du6 = sqr(du3);
             Iv u5 = gm[5] + g6 * du;
@@ -314,9 +316,9 @@ RadialRaw eval_radial_raw(const Constants3D& C, const Iv& t) {
             return {u0, -u1, u2_d, -u3, u4, -u5};
         };
 
-        auto qD_a = eval_u_series6(C.d_u, 36, 1, C.tail_CD, 1.0);
-        auto qN_a = eval_u_series6(C.n_u, 36, 1, C.tail_CN, 1.2);
-        auto rw_a = eval_u_series6(C.rw_u, 34, 0, 37.0 * C.tail_Crw, 1.26);
+        auto qD_a = eval_u_series6(C.d_u, 36, 1, C.tail_CD, Iv(1.0));
+        auto qN_a = eval_u_series6(C.n_u, 36, 1, C.tail_CN, Iv::rat(6, 5));
+        auto rw_a = eval_u_series6(C.rw_u, 34, 0, C.tail_Crw, Iv::rat(63, 50));
 
         Iv qD = qD_a[0], qDp = qD_a[1], qDpp = qD_a[2], qDppp = qD_a[3], qD4 = qD_a[4], qD5 = qD_a[5];
         Iv qN = qN_a[0], qNp = qN_a[1], qNpp = qN_a[2], qNppp = qN_a[3], qN4 = qN_a[4], qN5 = qN_a[5];
@@ -416,15 +418,16 @@ RadialRaw eval_radial_raw(const Constants3D& C, const Iv& t) {
             double rem = term.abs_max();
             Dm[r] = acc + Iv(-rem, rem);
         }
-        double zD_hi = (C.pi2 * Iv(t.hi, t.hi)).hi;
-        double tD6 = 2.0 * std::pow(C.pi2.hi, 6) * (720.0 / 6227020800.0);
-        double sumD6 = 0.0;
+        Iv zD_hi = C.pi2 * Iv(t.hi, t.hi);
+        Iv pi2_6 = sqr(C.pi2) * sqr(sqr(C.pi2));
+        Iv tD6 = Iv::from_int(2) * pi2_6 * Iv::rat(720, 6227020800LL);
+        Iv sumD6(0.0);
         for (int m = 0; m < 20; ++m) {
             sumD6 = sumD6 + tD6;
-            tD6 = (tD6 * zD_hi * double(m + 7)) / double(int64_t(m + 1) * (2 * m + 14) * (2 * m + 15));
+            tD6 = tD6 * zD_hi * Iv::rat(m + 7, int64_t(m + 1) * (2 * m + 14) * (2 * m + 15));
         }
-        sumD6 = sumD6 + 2.0 * tD6;
-        Iv D6_iv(-sumD6, sumD6);
+        sumD6 = sumD6 + Iv::from_int(2) * tD6;
+        Iv D6_iv(-sumD6.hi, sumD6.hi);
 
         Iv dt2 = sqr(dt), dt3 = dt2 * dt, dt4 = sqr(dt2), dt5 = dt4 * dt, dt6 = sqr(dt3);
         Iv D5 = Dm[5] + D6_iv * dt;
@@ -452,15 +455,16 @@ RadialRaw eval_radial_raw(const Constants3D& C, const Iv& t) {
             double rem = term.abs_max();
             Nm[r] = acc + Iv(-rem, rem);
         }
-        double zN_hi = (C.j32_2 * Iv(t.hi, t.hi)).hi;
-        double tN6 = pref.hi * 7.0 * std::pow(C.j32_2.hi, 6) * (720.0 / 1307674368000.0);
-        double sumN6 = 0.0;
+        Iv zN_hi = C.j32_2 * Iv(t.hi, t.hi);
+        Iv j2_6 = sqr(C.j32_2) * sqr(sqr(C.j32_2));
+        Iv tN6 = pref * Iv::from_int(7) * j2_6 * Iv::rat(720, 1307674368000LL);
+        Iv sumN6(0.0);
         for (int m = 0; m < 24; ++m) {
             sumN6 = sumN6 + tN6;
-            tN6 = (tN6 * zN_hi * double(m + 8)) / double(int64_t(m + 1) * (2 * m + 16) * (2 * m + 17));
+            tN6 = tN6 * zN_hi * Iv::rat(m + 8, int64_t(m + 1) * (2 * m + 16) * (2 * m + 17));
         }
-        sumN6 = sumN6 + 2.0 * tN6;
-        Iv N6_iv(-sumN6, sumN6);
+        sumN6 = sumN6 + Iv::from_int(2) * tN6;
+        Iv N6_iv(-sumN6.hi, sumN6.hi);
 
         Iv N5 = Nm[5] + N6_iv * dt;
         Iv N4 = Nm[4] + Nm[5] * dt + Iv(0.5) * N6_iv * dt2;
@@ -607,99 +611,6 @@ inline Jet1 div_by_u_j1(const Jet1& a, const Jet1& u, const Iv& dt_c) {
     return Jet1(qm, dqm, Iv(std::max(qI.lo, qI_t2.lo), std::min(qI.hi, qI_t2.hi)), dqI, d2qI);
 }
 
-// Full 3D 2nd-Order Taylor Jet on I_t x I_h x I_tau around scalar midpoint (tm, hm, taum)
-struct Jet2 {
-    Iv m, dt_m, dh_m, dq_m;
-    Iv I, dt, dh, dq;
-    Iv dtt, dhh, dqq, dth, dtq, dhq;
-
-    constexpr Jet2()
-        : m(0.0), dt_m(0.0), dh_m(0.0), dq_m(0.0),
-          I(0.0), dt(0.0), dh(0.0), dq(0.0),
-          dtt(0.0), dhh(0.0), dqq(0.0), dth(0.0), dtq(0.0), dhq(0.0) {}
-    explicit constexpr Jet2(const Iv& c)
-        : m(c), dt_m(0.0), dh_m(0.0), dq_m(0.0),
-          I(c), dt(0.0), dh(0.0), dq(0.0),
-          dtt(0.0), dhh(0.0), dqq(0.0), dth(0.0), dtq(0.0), dhq(0.0) {}
-
-    static Jet2 from_j1(const Jet1& j, const Iv& dt_c) {
-        Jet2 J;
-        J.m = j.m; J.dt_m = j.dm;
-        J.I = j.enclose(dt_c);
-        Iv d1_t = j.dm + j.d2 * dt_c;
-        J.dt = Iv(std::max(j.d1.lo, d1_t.lo), std::min(j.d1.hi, d1_t.hi));
-        J.dtt = j.d2;
-        return J;
-    }
-    static Jet2 var_h(const Iv& hm, const Iv& Ih) {
-        Jet2 J;
-        J.m = hm; J.dh_m = Iv(1.0); J.I = Ih; J.dh = Iv(1.0);
-        return J;
-    }
-    static Jet2 var_tau(const Iv& qm, const Iv& Iq) {
-        Jet2 J;
-        J.m = qm; J.dq_m = Iv(1.0); J.I = Iq; J.dq = Iv(1.0);
-        return J;
-    }
-    Iv enclose(const Iv& dt_c, const Iv& dh_c, const Iv& dq_c) const {
-        Iv t2 = m + dt_m * dt_c + dh_m * dh_c + dq_m * dq_c
-                + Iv(0.5) * (dtt * sqr(dt_c) + dhh * sqr(dh_c) + dqq * sqr(dq_c))
-                + dth * (dt_c * dh_c) + dtq * (dt_c * dq_c) + dhq * (dh_c * dq_c);
-        return Iv(std::max(I.lo, t2.lo), std::min(I.hi, t2.hi));
-    }
-};
-inline Jet2 operator+(const Jet2& a, const Jet2& b) {
-    Jet2 r;
-    r.m = a.m + b.m; r.dt_m = a.dt_m + b.dt_m; r.dh_m = a.dh_m + b.dh_m; r.dq_m = a.dq_m + b.dq_m;
-    r.I = a.I + b.I; r.dt = a.dt + b.dt; r.dh = a.dh + b.dh; r.dq = a.dq + b.dq;
-    r.dtt = a.dtt + b.dtt; r.dhh = a.dhh + b.dhh; r.dqq = a.dqq + b.dqq;
-    r.dth = a.dth + b.dth; r.dtq = a.dtq + b.dtq; r.dhq = a.dhq + b.dhq;
-    return r;
-}
-inline Jet2 operator-(const Jet2& a, const Jet2& b) {
-    Jet2 r;
-    r.m = a.m - b.m; r.dt_m = a.dt_m - b.dt_m; r.dh_m = a.dh_m - b.dh_m; r.dq_m = a.dq_m - b.dq_m;
-    r.I = a.I - b.I; r.dt = a.dt - b.dt; r.dh = a.dh - b.dh; r.dq = a.dq - b.dq;
-    r.dtt = a.dtt - b.dtt; r.dhh = a.dhh - b.dhh; r.dqq = a.dqq - b.dqq;
-    r.dth = a.dth - b.dth; r.dtq = a.dtq - b.dtq; r.dhq = a.dhq - b.dhq;
-    return r;
-}
-inline Jet2 operator-(const Jet2& a) {
-    Jet2 r;
-    r.m = -a.m; r.dt_m = -a.dt_m; r.dh_m = -a.dh_m; r.dq_m = -a.dq_m;
-    r.I = -a.I; r.dt = -a.dt; r.dh = -a.dh; r.dq = -a.dq;
-    r.dtt = -a.dtt; r.dhh = -a.dhh; r.dqq = -a.dqq;
-    r.dth = -a.dth; r.dtq = -a.dtq; r.dhq = -a.dhq;
-    return r;
-}
-inline Jet2 operator*(const Jet2& a, const Jet2& b) {
-    Jet2 r;
-    r.m = a.m * b.m;
-    r.dt_m = a.dt_m * b.m + a.m * b.dt_m;
-    r.dh_m = a.dh_m * b.m + a.m * b.dh_m;
-    r.dq_m = a.dq_m * b.m + a.m * b.dq_m;
-    r.I = a.I * b.I;
-    r.dt = a.dt * b.I + a.I * b.dt;
-    r.dh = a.dh * b.I + a.I * b.dh;
-    r.dq = a.dq * b.I + a.I * b.dq;
-    r.dtt = a.dtt * b.I + Iv::from_int(2) * (a.dt * b.dt) + a.I * b.dtt;
-    r.dhh = a.dhh * b.I + Iv::from_int(2) * (a.dh * b.dh) + a.I * b.dhh;
-    r.dqq = a.dqq * b.I + Iv::from_int(2) * (a.dq * b.dq) + a.I * b.dqq;
-    r.dth = a.dth * b.I + a.dt * b.dh + a.dh * b.dt + a.I * b.dth;
-    r.dtq = a.dtq * b.I + a.dt * b.dq + a.dq * b.dt + a.I * b.dtq;
-    r.dhq = a.dhq * b.I + a.dh * b.dq + a.dq * b.dh + a.I * b.dhq;
-    return r;
-}
-inline Jet2 operator*(const Iv& s, const Jet2& a) {
-    Jet2 r;
-    r.m = s * a.m; r.dt_m = s * a.dt_m; r.dh_m = s * a.dh_m; r.dq_m = s * a.dq_m;
-    r.I = s * a.I; r.dt = s * a.dt; r.dh = s * a.dh; r.dq = s * a.dq;
-    r.dtt = s * a.dtt; r.dhh = s * a.dhh; r.dqq = s * a.dqq;
-    r.dth = s * a.dth; r.dtq = s * a.dtq; r.dhq = s * a.dhq;
-    return r;
-}
-inline Jet2 sqr_j2(const Jet2& a) { return a * a; }
-
 struct RadialEncl {
     Iv t, tm, u, dt;
     Iv p, pd1, F, Fp, Hw0, K0;
@@ -768,7 +679,6 @@ RadialEncl eval_radial_taylor1(const Constants3D& C, double ta, double tb) {
 // ============================================================================
 inline bool is_zero_s(const Iv& v) { return v.lo == 0.0 && v.hi == 0.0; }
 inline bool is_zero_s(const Jet1& v) { return is_zero_s(v.I) && is_zero_s(v.d1) && is_zero_s(v.d2); }
-inline bool is_zero_s(const Jet2& v) { return is_zero_s(v.I) && is_zero_s(v.dt) && is_zero_s(v.dh) && is_zero_s(v.dq) && is_zero_s(v.dtt) && is_zero_s(v.dhh) && is_zero_s(v.dqq) && is_zero_s(v.dth) && is_zero_s(v.dtq) && is_zero_s(v.dhq); }
 
 template <typename S>
 struct PolyD2T {
@@ -825,7 +735,6 @@ struct PolyD2T {
 
 using PolyD2 = PolyD2T<Iv>;
 using PolyJ1 = PolyD2T<Jet1>;
-using PolyJ2 = PolyD2T<Jet2>;
 
 template <typename S>
 PolyD2T<S> operator+(const PolyD2T<S>& A, const PolyD2T<S>& B) {
@@ -889,24 +798,6 @@ inline PolyD2 enclose_poly_j1(const PolyJ1& PJ, const Iv& dt_c) {
     for (int m = 0; m < PJ.sz; ++m) P.c[m] = PJ.c[m].enclose(dt_c);
     return P;
 }
-inline void tighten_s_j2(Jet2& v, const Iv& dt_c, const Iv& dh_c, const Iv& dtau_c) {
-    v.I = v.enclose(dt_c, dh_c, dtau_c);
-    Iv dt1 = v.dt_m + v.dtt * dt_c + v.dth * dh_c + v.dtq * dtau_c;
-    Iv dh1 = v.dh_m + v.dth * dt_c + v.dhh * dh_c + v.dhq * dtau_c;
-    Iv dq1 = v.dq_m + v.dtq * dt_c + v.dhq * dh_c + v.dqq * dtau_c;
-    v.dt = Iv(std::max(v.dt.lo, dt1.lo), std::min(v.dt.hi, dt1.hi));
-    v.dh = Iv(std::max(v.dh.lo, dh1.lo), std::min(v.dh.hi, dh1.hi));
-    v.dq = Iv(std::max(v.dq.lo, dq1.lo), std::min(v.dq.hi, dq1.hi));
-}
-inline void tighten_j2(PolyJ2& P, const Iv& dt_c, const Iv& dh_c, const Iv& dtau_c) {
-    for (int m = 0; m < P.sz; ++m) tighten_s_j2(P.c[m], dt_c, dh_c, dtau_c);
-}
-inline PolyD2 enclose_poly_j2(const PolyJ2& PJ, const Iv& dt_c, const Iv& dh_c, const Iv& dtau_c) {
-    PolyD2 P(PJ.deg);
-    for (int m = 0; m < PJ.sz; ++m) P.c[m] = PJ.c[m].enclose(dt_c, dh_c, dtau_c);
-    return P;
-}
-
 using BernArr = std::array<Iv, PolyD2::MAX_COEFFS>;
 
 // Convert homogeneous monomials on Delta_2 -> barycentric Bernstein control net on Delta_2!
@@ -1101,15 +992,6 @@ struct Regime1Data {
     Iv delta1, cq1, cq2;
 };
 
-std::array<Iv, 4> eval_poly4_iv(const std::array<Iv, 5>& c, const Iv& t) {
-    Iv t2 = sqr(t), t3 = t2 * t, t4 = sqr(t2);
-    Iv p = c[0] + c[1] * t + c[2] * t2 + c[3] * t3 + c[4] * t4;
-    Iv dp = c[1] + Iv::from_int(2) * c[2] * t + Iv::from_int(3) * c[3] * t2 + Iv::from_int(4) * c[4] * t3;
-    Iv d2p = Iv::from_int(2) * c[2] + Iv::from_int(6) * c[3] * t + Iv::from_int(12) * c[4] * t2;
-    Iv d3p = Iv::from_int(6) * c[3] + Iv::from_int(24) * c[4] * t;
-    return {p, dp, d2p, d3p};
-}
-
 std::array<Jet1, 4> eval_poly4_j1(const std::array<Iv, 5>& c, const Jet1& t) {
     Jet1 t2 = sqr_j1(t), t3 = t2 * t, t4 = sqr_j1(t2);
     Jet1 p = Jet1(c[0]) + c[1] * t + c[2] * t2 + c[3] * t3 + c[4] * t4;
@@ -1119,14 +1001,7 @@ std::array<Jet1, 4> eval_poly4_j1(const std::array<Iv, 5>& c, const Jet1& t) {
     return {p, dp, d2p, d3p};
 }
 
-// Singularity-free Jet1 enclosure of KB(t) = B(t)/(1-t) = -int_0^1 B'(1 - theta*(1-t)) d theta on [ta, tb] subset [31/32, 1]
-// using B(1) == 0 identically and weighted Mean Value Theorem for integrals:
-//   KB(tm)  in -B'(tm) - (1/2)*(1-tm)*B''(tm) - (1/6)*(1-tm)^2 * B'''([tm, 1])
-//   KB'(tm) in -(1/2)*B''(tm) - (1/6)*(1-tm) * B'''([tm, 1])
-//   KB'([ta,tb])  in -(1/2) * B''([ta, 1])
-//   KB''([ta,tb]) in -(1/3) * B'''([ta, 1])
 Jet1 eval_KB_jet1_near1(const Constants3D& C, const Regime1Data& R1, double ta, double tb, const Jet1& Bp_slice, const Iv& dt_c) {
-    // Evaluate Bp on [ta, 1] solely to obtain rigorous enclosures of B''([ta, 1]) = Bp_tail.d1 and B'''([ta, 1]) = Bp_tail.d2!
     RadialEncl E_tail = eval_radial_taylor1(C, ta, 1.0);
     Jet1 tt = E_tail.jt, ut = E_tail.ju, ut2 = sqr_j1(ut);
     auto P1t = eval_poly4_j1(R1.P1, tt);
@@ -1158,14 +1033,256 @@ Jet1 eval_KB_jet1_near1(const Constants3D& C, const Regime1Data& R1, double ta, 
     return Jet1(KB_m, KB_dm, KB_I, KB_d1, KB_d2);
 }
 
-struct Regime1TSlice {
-    Iv dt;
-    Jet2 t, Hw0, P1_0, p2, pi2_u2, g1, g1p, g1pp, F, PA_m_KB, t_KB, A_m_B, t_B, Ap_m_Bp, A_p_tBp;
-    Jet2 P2_0[5], f2[5], f2p[5], f2pp[5];
-    Jet2 Q2_0[10], q2[10], q2p[10];
+// Exact polynomial in (h, tau, u in Delta_2) with Jet1(t) coefficients:
+//   dh <= 3, dq <= 7, homogeneous degree du <= 5 on Delta_2.
+struct PolyHTU {
+    int dh = 0, dq = 0, du = 0;
+    std::vector<PolyJ1> c;
+    std::vector<uint8_t> nz;
+
+    int idx(int a, int b) const { return a * (dq + 1) + b; }
+
+    PolyHTU(int dh_ = 0, int dq_ = 0, int du_ = 0)
+        : dh(dh_), dq(dq_), du(du_), c((dh_ + 1) * (dq_ + 1), PolyJ1(du_)), nz((dh_ + 1) * (dq_ + 1), 0) {}
+
+    static PolyHTU scalar(const Jet1& v) {
+        PolyHTU P(0, 0, 0);
+        P.c[0] = PolyJ1::constant(v);
+        P.nz[0] = !is_zero_s(v) ? 1 : 0;
+        return P;
+    }
+    static PolyHTU var_h() {
+        PolyHTU P(1, 0, 0);
+        P.c[P.idx(1, 0)] = PolyJ1::constant(Jet1(Iv(1.0)));
+        P.nz[P.idx(1, 0)] = 1;
+        return P;
+    }
+    static PolyHTU var_tau() {
+        PolyHTU P(0, 1, 0);
+        P.c[P.idx(0, 1)] = PolyJ1::constant(Jet1(Iv(1.0)));
+        P.nz[P.idx(0, 1)] = 1;
+        return P;
+    }
+    static PolyHTU coord_u(int axis, const Jet1& scale) {
+        PolyHTU P(0, 0, 1);
+        P.c[0] = scale * PolyJ1::coord(axis);
+        P.nz[0] = 1;
+        return P;
+    }
+    PolyHTU elevate_u(int target_du) const {
+        if (du == target_du) return *this;
+        PolyHTU R(dh, dq, target_du);
+        for (int a = 0; a <= dh; ++a)
+            for (int b = 0; b <= dq; ++b) {
+                int id = idx(a, b);
+                if (nz[id]) { R.c[id] = c[id].elevate_to(target_du); R.nz[id] = 1; }
+            }
+        return R;
+    }
 };
 
-Regime1TSlice build_regime1_tslice(const Constants3D& C, const Regime1Data& R1, double ta, double tb) {
+inline PolyHTU operator+(const PolyHTU& A, const PolyHTU& B) {
+    int du = std::max(A.du, B.du);
+    PolyHTU Ae = A.elevate_u(du), Be = B.elevate_u(du);
+    PolyHTU R(std::max(A.dh, B.dh), std::max(A.dq, B.dq), du);
+    for (int a = 0; a <= Ae.dh; ++a)
+        for (int b = 0; b <= Ae.dq; ++b)
+            if (Ae.nz[Ae.idx(a, b)]) { R.c[R.idx(a, b)] = Ae.c[Ae.idx(a, b)]; R.nz[R.idx(a, b)] = 1; }
+    for (int a = 0; a <= Be.dh; ++a)
+        for (int b = 0; b <= Be.dq; ++b)
+            if (Be.nz[Be.idx(a, b)]) {
+                int rid = R.idx(a, b);
+                R.c[rid] = R.nz[rid] ? (R.c[rid] + Be.c[Be.idx(a, b)]) : Be.c[Be.idx(a, b)];
+                R.nz[rid] = 1;
+            }
+    return R;
+}
+inline PolyHTU operator-(const PolyHTU& A, const PolyHTU& B) {
+    int du = std::max(A.du, B.du);
+    PolyHTU Ae = A.elevate_u(du), Be = B.elevate_u(du);
+    PolyHTU R(std::max(A.dh, B.dh), std::max(A.dq, B.dq), du);
+    for (int a = 0; a <= Ae.dh; ++a)
+        for (int b = 0; b <= Ae.dq; ++b)
+            if (Ae.nz[Ae.idx(a, b)]) { R.c[R.idx(a, b)] = Ae.c[Ae.idx(a, b)]; R.nz[R.idx(a, b)] = 1; }
+    for (int a = 0; a <= Be.dh; ++a)
+        for (int b = 0; b <= Be.dq; ++b)
+            if (Be.nz[Be.idx(a, b)]) {
+                int rid = R.idx(a, b);
+                R.c[rid] = R.nz[rid] ? (R.c[rid] - Be.c[Be.idx(a, b)]) : (-Be.c[Be.idx(a, b)]);
+                R.nz[rid] = 1;
+            }
+    return R;
+}
+inline PolyHTU operator*(const Jet1& s, const PolyHTU& A) {
+    PolyHTU R(A.dh, A.dq, A.du);
+    if (is_zero_s(s)) return R;
+    for (int a = 0; a <= A.dh; ++a)
+        for (int b = 0; b <= A.dq; ++b) {
+            int id = A.idx(a, b);
+            if (A.nz[id]) { R.c[id] = s * A.c[id]; R.nz[id] = 1; }
+        }
+    return R;
+}
+inline PolyHTU operator*(const Iv& s, const PolyHTU& A) {
+    return Jet1(s) * A;
+}
+inline PolyHTU operator*(const PolyHTU& A, const PolyHTU& B) {
+    PolyHTU R(A.dh + B.dh, A.dq + B.dq, A.du + B.du);
+    for (int a1 = 0; a1 <= A.dh; ++a1)
+        for (int b1 = 0; b1 <= A.dq; ++b1) {
+            int id1 = A.idx(a1, b1);
+            if (!A.nz[id1]) continue;
+            for (int a2 = 0; a2 <= B.dh; ++a2)
+                for (int b2 = 0; b2 <= B.dq; ++b2) {
+                    int id2 = B.idx(a2, b2);
+                    if (!B.nz[id2]) continue;
+                    int rid = R.idx(a1 + a2, b1 + b2);
+                    PolyJ1 prod = A.c[id1] * B.c[id2];
+                    R.c[rid] = R.nz[rid] ? (R.c[rid] + prod) : prod;
+                    R.nz[rid] = 1;
+                }
+        }
+    return R;
+}
+
+// Tensor-Bernstein net B[4][8][21] on [0, 1] x [0, 1] x Delta_2 (for h in [0, 1/8], tau in [0, 1], u in Delta_2)
+using TensorBern = std::array<std::array<std::array<Iv, 21>, 8>, 4>;
+
+void split_tensor_h(const TensorBern& B, TensorBern& BL, TensorBern& BR) {
+    Iv half(0.5, 0.5);
+    for (int j = 0; j < 8; ++j)
+        for (int m = 0; m < 21; ++m) {
+            Iv r[4] = {B[0][j][m], B[1][j][m], B[2][j][m], B[3][j][m]};
+            BL[0][j][m] = r[0]; BR[3][j][m] = r[3];
+            for (int s = 1; s <= 3; ++s) {
+                for (int i = 0; i <= 3 - s; ++i) r[i] = half * (r[i] + r[i + 1]);
+                BL[s][j][m] = r[0]; BR[3 - s][j][m] = r[3 - s];
+            }
+        }
+}
+
+void split_tensor_tau(const TensorBern& B, TensorBern& BL, TensorBern& BR) {
+    Iv half(0.5, 0.5);
+    for (int i = 0; i < 4; ++i)
+        for (int m = 0; m < 21; ++m) {
+            Iv r[8];
+            for (int j = 0; j < 8; ++j) r[j] = B[i][j][m];
+            BL[i][0][m] = r[0]; BR[i][7][m] = r[7];
+            for (int s = 1; s <= 7; ++s) {
+                for (int j = 0; j <= 7 - s; ++j) r[j] = half * (r[j] + r[j + 1]);
+                BL[i][s][m] = r[0]; BR[i][7 - s][m] = r[7 - s];
+            }
+        }
+}
+
+void split_tensor_u_nvb(const TensorBern& B, TensorBern& BL, TensorBern& BR) {
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 8; ++j) {
+            BernArr src, bl, br;
+            for (int m = 0; m < 21; ++m) src[m] = B[i][j][m];
+            split_bernstein_nvb(5, src, bl, br);
+            for (int m = 0; m < 21; ++m) { BL[i][j][m] = bl[m]; BR[i][j][m] = br[m]; }
+        }
+}
+
+bool certify_tensor_bern_pos(const TensorBern& B, int wh, int wq, int wu, int max_splits) {
+    double min_lo = 1e100;
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 8; ++j)
+            for (int m = 0; m < 21; ++m)
+                min_lo = std::min(min_lo, B[i][j][m].lo);
+    if (min_lo > 0.0) return true;
+
+    const int u_corners[3] = {PolyD2::idx_of(5, 5, 0), PolyD2::idx_of(5, 0, 5), PolyD2::idx_of(5, 0, 0)};
+    for (int i : {0, 3})
+        for (int j : {0, 7})
+            for (int mc : u_corners) {
+                if (B[i][j][mc].hi <= 0.0) throw std::runtime_error("Regime1: refuted at corner");
+                if (B[i][j][mc].lo <= 0.0) return false;
+            }
+    if (max_splits <= 0) return false;
+
+    // Choose axis with largest variation across control points (weighted by remaining scale)
+    double var_h = 0.0, var_q = 0.0, var_u = 0.0;
+    for (int j = 0; j < 8; ++j)
+        for (int m = 0; m < 21; ++m)
+            for (int i = 0; i < 3; ++i) var_h = std::max(var_h, std::abs(B[i + 1][j][m].mid() - B[i][j][m].mid()));
+    for (int i = 0; i < 4; ++i)
+        for (int m = 0; m < 21; ++m)
+            for (int j = 0; j < 7; ++j) var_q = std::max(var_q, std::abs(B[i][j + 1][m].mid() - B[i][j][m].mid()));
+    for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 8; ++j) {
+            double lo_u = 1e100, hi_u = -1e100;
+            for (int m = 0; m < 21; ++m) { lo_u = std::min(lo_u, B[i][j][m].mid()); hi_u = std::max(hi_u, B[i][j][m].mid()); }
+            var_u = std::max(var_u, 0.5 * (hi_u - lo_u));
+        }
+
+    TensorBern BL, BR;
+    if (var_q >= var_u && var_q >= var_h && wq < 10) {
+        split_tensor_tau(B, BL, BR);
+        return certify_tensor_bern_pos(BL, wh, wq + 1, wu, max_splits - 1) &&
+               certify_tensor_bern_pos(BR, wh, wq + 1, wu, max_splits - 1);
+    } else if (var_u >= var_h && wu < 14) {
+        split_tensor_u_nvb(B, BL, BR);
+        return certify_tensor_bern_pos(BL, wh, wq, wu + 1, max_splits - 1) &&
+               certify_tensor_bern_pos(BR, wh, wq, wu + 1, max_splits - 1);
+    } else {
+        split_tensor_h(B, BL, BR);
+        return certify_tensor_bern_pos(BL, wh + 1, wq, wu, max_splits - 1) &&
+               certify_tensor_bern_pos(BR, wh + 1, wq, wu, max_splits - 1);
+    }
+}
+
+TensorBern poly_htu_to_tensor_bern(const PolyHTU& P_raw, const Iv& dt_c) {
+    static int64_t binom[8][8] = {};
+    static bool init = false;
+    if (!init) {
+        for (int n = 0; n < 8; ++n) {
+            binom[n][0] = binom[n][n] = 1;
+            for (int k = 1; k < n; ++k) binom[n][k] = binom[n - 1][k - 1] + binom[n - 1][k];
+        }
+        init = true;
+    }
+    PolyHTU P = P_raw.elevate_u(5);
+    // 1. Enclose Jet1 on I_t, rescale h = (1/8)*h_hat, and convert u -> Delta_2 Bernstein
+    std::array<std::array<std::array<Iv, 21>, 8>, 4> M_uB;
+    for (int a = 0; a < 4; ++a)
+        for (int b = 0; b < 8; ++b)
+            M_uB[a][b].fill(Iv(0.0));
+    int64_t h_scale[4] = {1, 8, 64, 512};
+    for (int a = 0; a <= P.dh; ++a) {
+        Iv inv_hs = Iv::rat(1, h_scale[a]);
+        for (int b = 0; b <= P.dq; ++b) {
+            int id = P.idx(a, b);
+            if (!P.nz[id]) continue;
+            PolyD2 Pu = enclose_poly_j1(P.c[id], dt_c);
+            BernArr Bu = to_bernstein_d2(Pu);
+            for (int m = 0; m < 21; ++m) M_uB[a][b][m] = inv_hs * Bu[m];
+        }
+    }
+    // 2. Convert h_hat (deg 3) and tau (deg 7) monomials -> [0, 1] Bernstein!
+    std::array<std::array<std::array<Iv, 21>, 8>, 4> M_huB;
+    for (int r = 0; r < 4; ++r)
+        for (int b = 0; b < 8; ++b) {
+            M_huB[r][b].fill(Iv(0.0));
+            for (int a = 0; a <= r; ++a) {
+                Iv w = Iv::rat(binom[r][a], binom[3][a]);
+                for (int m = 0; m < 21; ++m) M_huB[r][b][m] = M_huB[r][b][m] + w * M_uB[a][b][m];
+            }
+        }
+    TensorBern B;
+    for (int r = 0; r < 4; ++r)
+        for (int s_idx = 0; s_idx < 8; ++s_idx) {
+            B[r][s_idx].fill(Iv(0.0));
+            for (int b = 0; b <= s_idx; ++b) {
+                Iv w = Iv::rat(binom[s_idx][b], binom[7][b]);
+                for (int m = 0; m < 21; ++m) B[r][s_idx][m] = B[r][s_idx][m] + w * M_huB[r][b][m];
+            }
+        }
+    return B;
+}
+
+bool check_regime1_It(const Constants3D& C, const Regime1Data& R1, double ta, double tb, int max_splits) {
     RadialEncl E = eval_radial_taylor1(C, ta, tb);
     Jet1 t = E.jt, u = E.ju, u2 = sqr_j1(u);
     auto P1 = eval_poly4_j1(R1.P1, t);
@@ -1176,12 +1293,8 @@ Regime1TSlice build_regime1_tslice(const Constants3D& C, const Regime1Data& R1, 
     Jet1 g1pp = Iv::from_int(2) * P1[0] - Iv::from_int(4) * (u * P1[1]) + u2 * P1[2];
     Jet1 g1ppp = Iv::from_int(6) * P1[1] - Iv::from_int(6) * (u * P1[2]) + u2 * P1[3];
 
-    Jet1 dPA = u * PAs[0];
-    Jet1 dPAp = -PAs[0] + u * PAs[1];
-    Jet1 dPApp = Iv::from_int(-2) * PAs[1] + u * PAs[2];
-    Jet1 dA = u * dPA;
-    Jet1 dAp = -dPA + u * dPAp;
-    Jet1 dApp = Iv::from_int(-2) * dPAp + u * dPApp;
+    Jet1 dPA = u * PAs[0], dPAp = -PAs[0] + u * PAs[1], dPApp = Iv::from_int(-2) * PAs[1] + u * PAs[2];
+    Jet1 dA = u * dPA, dAp = -dPA + u * dPAp, dApp = Iv::from_int(-2) * dPAp + u * dPApp;
 
     Jet1 F = E.jF, Fp = E.jFp, F2 = sqr_j1(F);
     Jet1 B_add = (Iv(1.0) / Iv::from_int(3)) *
@@ -1200,211 +1313,134 @@ Regime1TSlice build_regime1_tslice(const Constants3D& C, const Regime1Data& R1, 
     Jet1 B = E.jB0 + R1.delta1 * B_d1 + B_add;
     Jet1 Bp = E.jB0p + R1.delta1 * Bp_d1 + Bp_add;
     Jet1 KB = (tb <= 0.999755859375) ? div_by_u_j1(B, u, E.dt) : eval_KB_jet1_near1(C, R1, ta, tb, Bp, E.dt);
-
     Jet1 PA = Jet1(Iv(-0.5) - R1.delta1 / Iv::from_int(6)) + dPA;
-    Jet1 A = u * PA;
-    Jet1 Ap = -PA + u * dPAp;
+    Jet1 A = u * PA, Ap = -PA + u * dPAp;
 
-    Regime1TSlice S;
-    S.dt = E.dt;
-    auto J = [&](const Jet1& j) { return Jet2::from_j1(j, E.dt); };
-    S.t = J(t); S.Hw0 = J(E.jHw0); S.P1_0 = J(P1[0]); S.p2 = J(p2); S.pi2_u2 = J(C.pi2 * u2);
-    S.g1 = J(g1); S.g1p = J(g1p); S.g1pp = J(g1pp); S.F = J(F);
-    S.PA_m_KB = J(PA - KB); S.t_KB = J(t * KB);
-    S.A_m_B = J(A - B); S.t_B = J(t * B); S.Ap_m_Bp = J(Ap - Bp); S.A_p_tBp = J(A + t * Bp);
+    PolyHTU h = PolyHTU::var_h(), tau = PolyHTU::var_tau(), One = PolyHTU::scalar(Jet1(Iv(1.0)));
+    PolyHTU e[3] = {
+        PolyHTU::scalar(Jet1(Iv(-1.0))),
+        PolyHTU::scalar(Jet1(Iv(0.5))) - Iv(1.5) * tau,
+        PolyHTU::scalar(Jet1(Iv(0.5))) + Iv(1.5) * tau
+    };
+    PolyHTU a[3] = { One + h * e[0], One + h * e[1], One + h * e[2] };
+    PolyHTU Sigma2 = PolyHTU::scalar(Jet1(Iv(1.5))) + Iv(4.5) * (tau * tau);
 
+    PolyHTU Y[3] = { PolyHTU::coord_u(0, t), PolyHTU::coord_u(1, t), PolyHTU::coord_u(2, t) };
+    PolyHTU H_poly = e[0] * Y[0] + e[1] * Y[1] + e[2] * Y[2];
+    PolyHTU Q_poly = (e[0] * e[0]) * Y[0] + (e[1] * e[1]) * Y[1] + (e[2] * e[2]) * Y[2];
+
+    PolyHTU I_p[5] = { Sigma2, Sigma2 * H_poly, Q_poly, H_poly * H_poly, H_poly * Q_poly };
+    PolyHTU Hw1 = P1[0] * H_poly;
+    PolyHTU Hw2(0, 0, 2);
+    Jet1 P2_0[5], f2[5], f2p[5], f2pp[5];
     for (int m = 0; m < 5; ++m) {
         auto P2m = eval_poly4_j1(R1.P2[m], t);
-        S.P2_0[m] = J(P2m[0]);
-        S.f2[m] = J(u2 * P2m[0]);
-        S.f2p[m] = J(Iv::from_int(-2) * (u * P2m[0]) + u2 * P2m[1]);
-        S.f2pp[m] = J(Iv::from_int(2) * P2m[0] - Iv::from_int(4) * (u * P2m[1]) + u2 * P2m[2]);
+        P2_0[m] = P2m[0];
+        f2[m] = u2 * P2m[0];
+        f2p[m] = Iv::from_int(-2) * (u * P2m[0]) + u2 * P2m[1];
+        f2pp[m] = Iv::from_int(2) * P2m[0] - Iv::from_int(4) * (u * P2m[1]) + u2 * P2m[2];
+        Hw2 = Hw2 + P2_0[m] * I_p[m];
     }
-    for (int m = 0; m < 10; ++m) {
-        auto Q2m = eval_poly4_j1(R1.Q2[m], t);
-        S.Q2_0[m] = J(Q2m[0]);
-        S.q2[m] = J(u * Q2m[0]);
-        S.q2p[m] = J(-Q2m[0] + u * Q2m[1]);
-    }
-    return S;
-}
+    PolyHTU Hw = PolyHTU::scalar(E.jHw0) + h * Hw1 + (h * h) * Hw2;
+    if (!certify_tensor_bern_pos(poly_htu_to_tensor_bern(Hw, E.dt), 0, 0, 0, 6)) return false;
 
-struct BoxSplitScore { bool ok; double rem_t, rem_h, rem_q; };
+    PolyHTU W2 = p2 * (R1.cq1 * (Q_poly - ((Iv(1.0) / Iv::from_int(3)) * t) * Sigma2)
+                       + R1.cq2 * (Sigma2 * H_poly) - (C.overclaim_delta * t) * One);
+    PolyHTU P_pi2 = (C.pi2 * u2) * Hw2;
 
-BoxSplitScore check_regime1_box(const Regime1Data& R1, const Regime1TSlice& S,
-                                double ha, double hb, double taua, double taub, int max_u_splits) {
-    double hm = 0.5 * (ha + hb), taum = 0.5 * (taua + taub);
-    Iv Ih(ha, hb), Itau(taua, taub), Ihm(hm, hm), Itaum(taum, taum);
-    Iv dh_c = Ih - Ihm, dtau_c = Itau - Itaum;
-    Jet2 h = Jet2::var_h(Ihm, Ih);
-    Jet2 tau = Jet2::var_tau(Itaum, Itau);
-    std::array<Jet2, 3> e = {
-        Jet2(Iv(-1.0)),
-        Jet2(Iv(0.5)) - Iv(1.5) * tau,
-        Jet2(Iv(0.5)) + Iv(1.5) * tau
-    };
-    std::array<Jet2, 3> a = {
-        Jet2(Iv(1.0)) + h * e[0],
-        Jet2(Iv(1.0)) + h * e[1],
-        Jet2(Iv(1.0)) + h * e[2]
-    };
-    Jet2 Sigma2 = Jet2(Iv(1.5)) + Iv(4.5) * sqr_j2(tau);
-
-    PolyJ2 Y[3] = { S.t * PolyJ2::coord(0), S.t * PolyJ2::coord(1), S.t * PolyJ2::coord(2) };
-    PolyJ2 H_poly = e[0] * Y[0] + e[1] * Y[1] + e[2] * Y[2];
-    PolyJ2 Q_poly = sqr_j2(e[0]) * Y[0] + sqr_j2(e[1]) * Y[1] + sqr_j2(e[2]) * Y[2];
-    PolyJ2 One = PolyJ2::constant(Jet2(Iv(1.0)));
-
-    PolyJ2 I_p[5] = { Sigma2 * One, Sigma2 * H_poly, Q_poly, H_poly * H_poly, H_poly * Q_poly };
-    PolyJ2 Hw1 = S.P1_0 * H_poly;
-    PolyJ2 Hw2(2);
-    for (int m = 0; m < 5; ++m) Hw2 = Hw2 + S.P2_0[m] * I_p[m];
-    PolyJ2 Hw = (S.Hw0 * One) + h * Hw1 + sqr_j2(h) * Hw2;
-
-    PolyD2 Hw_iv = enclose_poly_j2(Hw, S.dt, dh_c, dtau_c);
-    if (!certify_bernstein_pos_d2(Hw_iv.deg, to_bernstein_d2(Hw_iv), 4)) {
-        return {false, S.dt.abs_max(), dh_c.abs_max(), dtau_c.abs_max()};
-    }
-
-    PolyJ2 W2 = S.p2 * (R1.cq1 * (Q_poly - ((Iv(1.0) / Iv::from_int(3)) * (S.t * Sigma2)) * One) + (R1.cq2 * Sigma2) * H_poly);
-    PolyJ2 P_pi2 = S.pi2_u2 * Hw2;
-
-    PolyJ2 P_w1_aniso(2);
+    PolyHTU P_w1_aniso(0, 0, 2);
     for (int k = 0; k < 3; ++k) {
-        PolyJ2 term = (Iv::from_int(2) * S.g1p) * H_poly + (Iv::from_int(4) * S.g1pp) * (Y[k] * H_poly)
-                      + (Iv::from_int(8) * (S.g1p * e[k])) * Y[k] + (Iv::from_int(2) * (S.g1 * e[k])) * One;
-        P_w1_aniso = P_w1_aniso + (Iv(0.5) * e[k]) * term;
+        PolyHTU term = (Iv::from_int(2) * g1p) * H_poly + (Iv::from_int(4) * g1pp) * (Y[k] * H_poly)
+                       + (Iv::from_int(8) * g1p) * (e[k] * Y[k]) + (Iv::from_int(2) * g1) * e[k];
+        P_w1_aniso = P_w1_aniso + Iv(0.5) * (e[k] * term);
     }
 
-    PolyJ2 P_w2(3);
+    PolyHTU Zero0 = PolyHTU::scalar(Jet1(Iv(0.0)));
+    PolyHTU P_w2(0, 0, 3);
     for (int k = 0; k < 3; ++k) {
-        Jet2 ek = e[k], ek2 = sqr_j2(ek);
-        PolyJ2 y_dkI[5] = {
-            PolyJ2::constant(Jet2(Iv(0.0))),
-            (Iv::from_int(2) * (Sigma2 * ek)) * Y[k],
-            (Iv::from_int(2) * ek2) * Y[k],
-            (Iv::from_int(4) * ek) * (H_poly * Y[k]),
+        PolyHTU ek = e[k], ek2 = ek * ek;
+        PolyHTU y_dkI[5] = {
+            Zero0,
+            Iv::from_int(2) * (Sigma2 * (ek * Y[k])),
+            Iv::from_int(2) * (ek2 * Y[k]),
+            Iv::from_int(4) * (ek * (H_poly * Y[k])),
             Iv::from_int(2) * (Y[k] * (ek * Q_poly + ek2 * H_poly))
         };
-        PolyJ2 dkkI[5] = {
-            PolyJ2::constant(Jet2(Iv(0.0))),
-            PolyJ2::constant(Iv::from_int(2) * (Sigma2 * ek)),
-            PolyJ2::constant(Iv::from_int(2) * ek2),
-            (Iv::from_int(4) * ek) * H_poly + (Iv::from_int(8) * ek2) * Y[k],
-            Iv::from_int(2) * (ek * Q_poly + ek2 * H_poly) + (Iv::from_int(8) * (ek * ek2)) * Y[k]
+        PolyHTU dkkI[5] = {
+            Zero0,
+            Iv::from_int(2) * (Sigma2 * ek),
+            Iv::from_int(2) * ek2,
+            Iv::from_int(4) * (ek * H_poly) + Iv::from_int(8) * (ek2 * Y[k]),
+            Iv::from_int(2) * (ek * Q_poly + ek2 * H_poly) + Iv::from_int(8) * ((ek * ek2) * Y[k])
         };
-        PolyJ2 acc(3);
+        PolyHTU acc(0, 0, 3);
         for (int m = 0; m < 5; ++m) {
-            acc = acc + ((Iv::from_int(2) * S.f2p[m]) * One + (Iv::from_int(4) * S.f2pp[m]) * Y[k]) * I_p[m]
-                      + (Iv::from_int(4) * S.f2p[m]) * y_dkI[m] + S.f2[m] * dkkI[m];
+            acc = acc + ((Iv::from_int(2) * f2p[m]) * One + (Iv::from_int(4) * f2pp[m]) * Y[k]) * I_p[m]
+                      + (Iv::from_int(4) * f2p[m]) * y_dkI[m] + f2[m] * dkkI[m];
         }
-        P_w2 = P_w2 + (Iv(0.5) * a[k]) * acc;
+        P_w2 = P_w2 + Iv(0.5) * (a[k] * acc);
     }
 
-    PolyJ2 P_dG1_aniso(2);
+    PolyHTU P_dG1_aniso(0, 0, 2);
     for (int k = 0; k < 3; ++k) {
-        Jet2 ek = e[k];
-        PolyJ2 t1_p = S.A_m_B * H_poly + (S.t_B * ek) * One;
-        PolyJ2 t2_p = S.Ap_m_Bp * H_poly + (S.A_p_tBp * ek) * One;
+        PolyHTU ek = e[k];
+        PolyHTU t1_p = (A - B) * H_poly + (t * B) * ek;
+        PolyHTU t2_p = (Ap - Bp) * H_poly + (A + t * Bp) * ek;
         P_dG1_aniso = P_dG1_aniso + ek * (t1_p + Iv::from_int(2) * (Y[k] * t2_p));
     }
 
-    PolyJ2 P_dG2(3), P_quot_lin(3), P_quot_sq(5);
+    Jet1 Q2_0[10], q2[10], q2p[10];
+    for (int m = 0; m < 10; ++m) {
+        auto Q2m = eval_poly4_j1(R1.Q2[m], t);
+        Q2_0[m] = Q2m[0]; q2[m] = u * Q2m[0]; q2p[m] = -Q2m[0] + u * Q2m[1];
+    }
+    PolyHTU P_dG2(0, 0, 3), P_quot_lin(0, 0, 3), P_quot_sq(0, 0, 5);
     for (int k = 0; k < 3; ++k) {
-        Jet2 ek = e[k], ek2 = sqr_j2(ek), ak = a[k];
-        PolyJ2 Jmk[10] = {
-            Sigma2 * One, (Sigma2 * ek) * One, ek2 * One, Q_poly, ek * H_poly,
+        PolyHTU ek = e[k], ek2 = ek * ek, ak = a[k];
+        PolyHTU Jmk[10] = {
+            Sigma2, Sigma2 * ek, ek2, Q_poly, ek * H_poly,
             H_poly * H_poly, ek2 * Y[k], ek * (Y[k] * H_poly), ek * Q_poly, H_poly * Q_poly
         };
-        PolyJ2 y_dkJ[10] = {
-            PolyJ2::constant(Jet2(Iv(0.0))), PolyJ2::constant(Jet2(Iv(0.0))), PolyJ2::constant(Jet2(Iv(0.0))),
-            (Iv::from_int(2) * ek2) * Y[k], (Iv::from_int(2) * ek2) * Y[k],
-            (Iv::from_int(4) * ek) * (H_poly * Y[k]), (Iv::from_int(2) * ek2) * Y[k],
-            (Iv::from_int(2) * ek) * (Y[k] * H_poly) + (Iv::from_int(2) * ek2) * (Y[k] * Y[k]),
-            (Iv::from_int(2) * (ek * ek2)) * Y[k],
+        PolyHTU y_dkJ[10] = {
+            Zero0, Zero0, Zero0,
+            Iv::from_int(2) * (ek2 * Y[k]), Iv::from_int(2) * (ek2 * Y[k]),
+            Iv::from_int(4) * (ek * (H_poly * Y[k])), Iv::from_int(2) * (ek2 * Y[k]),
+            Iv::from_int(2) * (ek * (Y[k] * H_poly)) + Iv::from_int(2) * (ek2 * (Y[k] * Y[k])),
+            Iv::from_int(2) * ((ek * ek2) * Y[k]),
             Iv::from_int(2) * (Y[k] * (ek * Q_poly + ek2 * H_poly))
         };
-        PolyJ2 accG(3), KG2_yk(2);
+        PolyHTU accG(0, 0, 3), KG2_yk(0, 0, 2);
         for (int m = 0; m < 10; ++m) {
-            accG = accG + (S.q2[m] * One + (Iv::from_int(2) * S.q2p[m]) * Y[k]) * Jmk[m] + S.q2[m] * y_dkJ[m];
-            KG2_yk = KG2_yk + S.Q2_0[m] * Jmk[m];
+            accG = accG + (q2[m] * One + (Iv::from_int(2) * q2p[m]) * Y[k]) * Jmk[m] + q2[m] * y_dkJ[m];
+            KG2_yk = KG2_yk + Q2_0[m] * Jmk[m];
         }
         P_dG2 = P_dG2 + ak * accG;
-        PolyJ2 KG1_yk = S.PA_m_KB * H_poly + (S.t_KB * ek) * One;
-        PolyJ2 Nk_yk = (KG1_yk - (Iv::from_int(2) * S.F) * Hw1) + h * (KG2_yk - (Iv::from_int(2) * S.F) * Hw2);
-        tighten_j2(Nk_yk, S.dt, dh_c, dtau_c);
-        P_quot_lin = P_quot_lin + (Iv::from_int(4) * (S.F * ek)) * (Y[k] * (KG1_yk - S.F * Hw1))
-                                + (Iv::from_int(4) * (S.F * ak)) * (Y[k] * (KG2_yk - S.F * Hw2));
+        PolyHTU KG1_yk = (PA - KB) * H_poly + (t * KB) * ek;
+        PolyHTU Nk_yk = (KG1_yk - (Iv::from_int(2) * F) * Hw1) + h * (KG2_yk - (Iv::from_int(2) * F) * Hw2);
+        P_quot_lin = P_quot_lin + (Iv::from_int(4) * F) * (ek * (Y[k] * (KG1_yk - F * Hw1)))
+                                + (Iv::from_int(4) * F) * (ak * (Y[k] * (KG2_yk - F * Hw2)));
         P_quot_sq = P_quot_sq + ak * (Y[k] * (Nk_yk * Nk_yk));
     }
-    PolyJ2 Lin = W2 - (P_pi2 + P_w1_aniso + P_w2 + P_dG1_aniso + P_dG2 + P_quot_lin);
-    tighten_j2(Hw, S.dt, dh_c, dtau_c);
-    tighten_j2(Lin, S.dt, dh_c, dtau_c);
-    PolyJ2 Num_j = Hw * Lin - P_quot_sq;
-
-    // Fast midpoint refutation at the 3 corners and centroid of Delta_2:
-    int degN = Num_j.deg;
-    if (Num_j.c[PolyJ2::idx_of(degN, degN, 0)].m.hi <= 0.0 ||
-        Num_j.c[PolyJ2::idx_of(degN, 0, degN)].m.hi <= 0.0 ||
-        Num_j.c[PolyJ2::idx_of(degN, 0, 0)].m.hi <= 0.0) {
-        throw std::runtime_error("Regime1: refuted at midpoint corner");
-    }
-    Iv sum_mid(0.0);
-    for (int m = 0; m < Num_j.sz; ++m) sum_mid = sum_mid + Num_j.c[m].m;
-    if (sum_mid.hi <= 0.0) {
-        throw std::runtime_error("Regime1: refuted at midpoint centroid");
-    }
-
-    PolyD2 Num = enclose_poly_j2(Num_j, S.dt, dh_c, dtau_c);
-    if (certify_bernstein_pos_d2(Num.deg, to_bernstein_d2(Num), max_u_splits)) {
-        return {true, 0.0, 0.0, 0.0};
-    }
-    double rdt = S.dt.abs_max(), rdh = dh_c.abs_max(), rdq = dtau_c.abs_max();
-    double rem_t = 0.0, rem_h = 0.0, rem_q = 0.0;
-    for (int m = 0; m < Num_j.sz; ++m) {
-        const Jet2& v = Num_j.c[m];
-        rem_t = std::max(rem_t, 0.5 * v.dtt.abs_max() * rdt * rdt + 0.5 * v.dth.abs_max() * rdt * rdh + 0.5 * v.dtq.abs_max() * rdt * rdq + std::abs(v.dt_m.rad()) * rdt);
-        rem_h = std::max(rem_h, 0.5 * v.dhh.abs_max() * rdh * rdh + 0.5 * v.dth.abs_max() * rdt * rdh + 0.5 * v.dhq.abs_max() * rdh * rdq);
-        rem_q = std::max(rem_q, 0.5 * v.dqq.abs_max() * rdq * rdq + 0.5 * v.dtq.abs_max() * rdt * rdq + 0.5 * v.dhq.abs_max() * rdh * rdq);
-    }
-    return {false, rem_t, rem_h, rem_q};
+    PolyHTU Lin = W2 - (P_pi2 + P_w1_aniso + P_w2 + P_dG1_aniso + P_dG2 + P_quot_lin);
+    PolyHTU Num = Hw * Lin - P_quot_sq;
+    return certify_tensor_bern_pos(poly_htu_to_tensor_bern(Num, E.dt), 0, 0, 0, max_splits);
 }
 
-void verify_regime1_with_tslice(const Constants3D& C, const Regime1Data& R1, const Regime1TSlice& S,
-                                double ha, double hb, double taua, double taub, double ta, double tb, int depth) {
-    auto res = check_regime1_box(R1, S, ha, hb, taua, taub, std::min(11, 6 + depth / 2));
-    if (res.ok) return;
-    if (depth >= 36) {
-        std::ostringstream oss;
-        oss << "Regime I failed at box h=[" << ha << "," << hb << "] tau=[" << taua << "," << taub << "] t=[" << ta << "," << tb << "]";
-        throw std::runtime_error(oss.str());
-    }
-    if (res.rem_t >= res.rem_q && res.rem_t >= res.rem_h) {
-        double tm = (ta < 0.999755859375 && tb > 0.999755859375) ? 0.999755859375 : 0.5 * (ta + tb);
-        Regime1TSlice SL = build_regime1_tslice(C, R1, ta, tm);
-        Regime1TSlice SR = build_regime1_tslice(C, R1, tm, tb);
-        verify_regime1_with_tslice(C, R1, SL, ha, hb, taua, taub, ta, tm, depth + 1);
-        verify_regime1_with_tslice(C, R1, SR, ha, hb, taua, taub, tm, tb, depth + 1);
-    } else if (res.rem_q >= res.rem_h) {
-        double taum = 0.5 * (taua + taub);
-        verify_regime1_with_tslice(C, R1, S, ha, hb, taua, taum, ta, tb, depth + 1);
-        verify_regime1_with_tslice(C, R1, S, ha, hb, taum, taub, ta, tb, depth + 1);
-    } else {
-        double hm = 0.5 * (ha + hb);
-        verify_regime1_with_tslice(C, R1, S, ha, hm, taua, taub, ta, tb, depth + 1);
-        verify_regime1_with_tslice(C, R1, S, hm, hb, taua, taub, ta, tb, depth + 1);
-    }
-}
-
-void verify_regime1_recursive(const Constants3D& C, const Regime1Data& R1,
-                              double ha, double hb, double taua, double taub, double ta, double tb, int depth) {
-    if (tb > 0.999755859375 && ta < 0.999755859375) {
-        verify_regime1_recursive(C, R1, ha, hb, taua, taub, ta, 0.999755859375, depth);
-        verify_regime1_recursive(C, R1, ha, hb, taua, taub, 0.999755859375, tb, depth);
+void verify_regime1_It_recursive(const Constants3D& C, const Regime1Data& R1, double ta, double tb, int depth) {
+    if (ta < 0.999755859375 && tb > 0.999755859375) {
+        verify_regime1_It_recursive(C, R1, ta, 0.999755859375, depth);
+        verify_regime1_It_recursive(C, R1, 0.999755859375, tb, depth);
         return;
     }
-    Regime1TSlice S = build_regime1_tslice(C, R1, ta, tb);
-    verify_regime1_with_tslice(C, R1, S, ha, hb, taua, taub, ta, tb, depth);
+    if (check_regime1_It(C, R1, ta, tb, std::min(16, 6 + 2 * depth))) return;
+    if (depth >= 20) {
+        std::ostringstream oss;
+        oss << "Regime I failed on t=[" << ta << "," << tb << "]";
+        throw std::runtime_error(oss.str());
+    }
+    double tm = 0.5 * (ta + tb);
+    verify_regime1_It_recursive(C, R1, ta, tm, depth + 1);
+    verify_regime1_It_recursive(C, R1, tm, tb, depth + 1);
 }
 
 // ============================================================================
@@ -1445,6 +1481,20 @@ PolyD2T<S> eval_poly3_on_d2(const std::vector<Mon3>& mons, const std::vector<Iv>
         acc[d].c[id] = acc[d].c[id] + coeffs[off + idx] * ((s0p[a] * s1p[b]) * s2p[c]);
     }
     return acc[0].elevate_to(3) + acc[1].elevate_to(3) + acc[2].elevate_to(3) + acc[3];
+}
+
+inline void check_midpoint_not_refuted_j1(const PolyJ1& PJ, const char* label) {
+    int d = PJ.deg;
+    if (PJ.c[PolyJ1::idx_of(d, d, 0)].m.hi <= 0.0 ||
+        PJ.c[PolyJ1::idx_of(d, 0, d)].m.hi <= 0.0 ||
+        PJ.c[PolyJ1::idx_of(d, 0, 0)].m.hi <= 0.0) {
+        throw std::runtime_error(std::string(label) + ": refuted at midpoint corner");
+    }
+    Iv s(0.0);
+    for (int m = 0; m < PJ.sz; ++m) s = s + PJ.c[m].m;
+    if (s.hi <= 0.0) {
+        throw std::runtime_error(std::string(label) + ": refuted at midpoint centroid");
+    }
 }
 
 // Ball triangle interior verification on I_t = [ta, tb] subset [0, 1] for vertex i:
@@ -1494,7 +1544,7 @@ bool check_ball_tri_It(const Constants3D& C, const std::vector<Mon3>& mons,
     }
 
     Jet1 p2 = sqr_j1(E.jp);
-    Jet1 W_iso = C.Delta3 * (t * p2) - (Iv::from_int(2) * p2 + sqr_j1(E.jp + Iv::from_int(2) * (t * E.jpd1)));
+    Jet1 W_iso = C.Delta3_claim * (t * p2) - (Iv::from_int(2) * p2 + sqr_j1(E.jp + Iv::from_int(2) * (t * E.jpd1)));
     Jet1 an_c = Iv::from_int(-4) * (E.jpd1 * (E.jp + t * E.jpd1));
     PolyJ1 Wpot = W_iso * One;
     for (int k = 0; k < 3; ++k) {
@@ -1527,6 +1577,7 @@ bool check_ball_tri_It(const Constants3D& C, const std::vector<Mon3>& mons,
     }
     (void)T; (void)vi;
     PolyJ1 Num_j = W_red * (Wpot + Lw - dJ_sum) - Jsq_sum;
+    check_midpoint_not_refuted_j1(Num_j, "BallTri");
     PolyD2 Num = enclose_poly_j1(Num_j, E.dt);
     return certify_bernstein_pos_d2(Num.deg, to_bernstein_d2(Num), max_u_splits);
 }
@@ -1603,7 +1654,7 @@ bool check_outer_zoneB_It(const Constants3D& C, const std::vector<Mon3>& mons,
     }
 
     Jet1 p2 = sqr_j1(E.jp);
-    Jet1 W_iso = C.Delta3 * (t * p2) - (Iv::from_int(2) * p2 + sqr_j1(E.jp + Iv::from_int(2) * (t * E.jpd1)));
+    Jet1 W_iso = C.Delta3_claim * (t * p2) - (Iv::from_int(2) * p2 + sqr_j1(E.jp + Iv::from_int(2) * (t * E.jpd1)));
     Jet1 an_c = Iv::from_int(-4) * (E.jpd1 * (E.jp + t * E.jpd1));
     PolyJ1 Wpot = W_iso * One;
     for (int k = 0; k < 3; ++k) Wpot = Wpot + ((ai[k] - Iv(1.0)) * an_c + cmult[k] * p2) * Y[k];
@@ -1635,6 +1686,7 @@ bool check_outer_zoneB_It(const Constants3D& C, const std::vector<Mon3>& mons,
         Jsq_sum = Jsq_sum + (Iv(1.0) / ai[k]) * (Y[k] * (Gk_tot * Gk_tot));
     }
     PolyJ1 Num_j = W_val * (Wpot + Lw - dJ_sum) - Jsq_sum;
+    check_midpoint_not_refuted_j1(Num_j, "OuterZoneB");
     PolyD2 Num = enclose_poly_j1(Num_j, E.dt);
     return certify_bernstein_pos_d2(Num.deg, to_bernstein_d2(Num), max_u_splits);
 }
@@ -1733,7 +1785,7 @@ bool check_outer_zoneA_Is(const Constants3D& C, const std::vector<Mon3>& mons,
 
     PolyJ1 T2_W(2);
     for (int k = 0; k < 3; ++k) {
-        T2_W = T2_W + (C.Delta3 + cmult[k]) * (T_poly * Y[k]) + (ai[k] - Iv::from_int(3)) * Y[k];
+        T2_W = T2_W + (C.Delta3_claim + cmult[k]) * (T_poly * Y[k]) + (ai[k] - Iv::from_int(3)) * Y[k];
     }
 
     PolyJ1 dJ_sum(4), Jred_sq_sum(7);
@@ -1780,29 +1832,61 @@ void verify_outer_zoneA_recursive(const Constants3D& C, const std::vector<Mon3>&
     verify_outer_zoneA_recursive(C, mons, Rsq, ai, active_k, cw, cmult, cJ, sm, sb, depth + 1);
 }
 
-int main(int argc, char** argv) {
+int run_verifier(int argc, char** argv) {
     if (std::fesetround(FE_UPWARD) != 0) {
-        std::cerr << "Failed to set FE_UPWARD rounding mode\n";
-        return 1;
+        throw std::runtime_error("Failed to set FE_UPWARD rounding mode");
     }
     {
         Iv third = Iv::rat(1, 3);
         Iv bump = Iv(1.0) + Iv(1e-18);
         if (!(third.lo < third.hi && bump.hi > 1.0 && bump.lo == 1.0)) {
-            std::cerr << "FE_UPWARD runtime self-test failed!\n";
-            return 1;
+            throw std::runtime_error("FE_UPWARD runtime self-test failed");
         }
     }
-    std::string json_path = (argc >= 2) ? argv[1] : "cert_data.json";
+    std::string json_path;
+    int64_t overclaim_num = 0, overclaim_den = 1;
+    int drop_tri_idx = -1;
+    std::string zero_flux_target;
+
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--tamper-overclaim-delta") {
+            if (i + 1 >= argc) throw std::runtime_error("Missing argument for --tamper-overclaim-delta");
+            std::string val = argv[++i];
+            auto slash = val.find('/');
+            if (slash == std::string::npos) {
+                overclaim_num = std::stoll(val);
+                overclaim_den = 1;
+            } else {
+                overclaim_num = std::stoll(val.substr(0, slash));
+                overclaim_den = std::stoll(val.substr(slash + 1));
+            }
+            if (overclaim_num <= 0 || overclaim_den <= 0) throw std::runtime_error("Invalid overclaim fraction");
+        } else if (arg == "--tamper-drop-triangle") {
+            if (i + 1 >= argc) throw std::runtime_error("Missing argument for --tamper-drop-triangle");
+            drop_tri_idx = std::stoi(argv[++i]);
+        } else if (arg == "--tamper-zero-flux") {
+            if (i + 1 >= argc) throw std::runtime_error("Missing argument for --tamper-zero-flux");
+            zero_flux_target = argv[++i];
+        } else if (!arg.empty() && arg[0] != '-' && json_path.empty()) {
+            json_path = arg;
+        } else {
+            throw std::runtime_error("Unknown CLI argument: " + arg);
+        }
+    }
+    if (json_path.empty()) json_path = "certificate_data.json";
     std::ifstream ifs(json_path);
     if (!ifs) {
-        std::cerr << "Cannot open " << json_path << "\n";
-        return 1;
+        throw std::runtime_error("Cannot open " + json_path);
     }
     std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
     JsonVal root = JsonParser{content, 0}.parse();
 
     Constants3D C = init_constants();
+    if (overclaim_num > 0) {
+        C.overclaim_delta = Iv::rat(overclaim_num, overclaim_den);
+        C.Delta3_claim = C.Delta3 - C.overclaim_delta;
+    }
     std::cout << std::unitbuf << std::setprecision(16);
     std::cout << "[1/5] Self-certified constants (FE_UPWARD):\n"
               << "  pi      in [" << C.pi.lo << ", " << C.pi.hi << "]\n"
@@ -1838,25 +1922,10 @@ int main(int argc, char** argv) {
     R1.delta1 = Iv::rat(jr1.at("delta1").num, R1.denom);
     R1.cq1 = Iv::rat(jr1.at("c_quad1").num, R1.denom);
     R1.cq2 = Iv::rat(jr1.at("c_quad2").num, R1.denom);
-
-    // Verify Regime I over [0, 1/8] x [0, 1] x [0, 1] x Delta_2
-    std::cout << "[2/5] Verifying Regime I corner triangle (0 <= p + q <= 1/8)...\n";
-    std::vector<std::pair<double, double>> t_init;
-    for (int it = 0; it < 63; ++it) t_init.emplace_back(double(it) / 64.0, double(it + 1) / 64.0);
-    t_init.emplace_back(63.0 / 64.0, 0.99609375);
-    t_init.emplace_back(0.99609375, 0.9990234375);
-    t_init.emplace_back(0.9990234375, 0.999755859375);
-    t_init.emplace_back(0.999755859375, 1.0);
-    for (auto [ta, tb] : t_init) {
-        Regime1TSlice S0 = build_regime1_tslice(C, R1, ta, tb);
-        for (int ih = 0; ih < 2; ++ih) {
-            double ha = double(ih) / 16.0, hb = double(ih + 1) / 16.0;
-            for (int itau = 0; itau < 4; ++itau) {
-                verify_regime1_with_tslice(C, R1, S0, ha, hb, double(itau) / 4.0, double(itau + 1) / 4.0, ta, tb, 0);
-            }
-        }
+    if (zero_flux_target == "regime1") {
+        R1.PAs.fill(Iv(0.0));
+        for (auto& row : R1.Q2) row.fill(Iv(0.0));
     }
-    std::cout << "  Regime I PASSED continuum verification!\n";
 
     // Parse & verify exact topological cover of trapezoid 1/8 <= p + q <= 1
     const auto& jtris = root.at("triangles").arr;
@@ -1877,7 +1946,10 @@ int main(int argc, char** argv) {
     auto T_BM3 = build_T_BM_int(3);
     auto mons3 = enum_mons_3d(3);
 
-    for (const auto& jt : jtris) {
+    int zero_flux_tri = (!zero_flux_target.empty() && zero_flux_target != "regime1") ? std::stoi(zero_flux_target) : -1;
+    for (size_t raw_ti = 0; raw_ti < jtris.size(); ++raw_ti) {
+        if (int(raw_ti) == drop_tri_idx) continue;
+        const auto& jt = jtris[raw_ti];
         TriCert T;
         T.kind = jt.at("kind").str;
         T.pq_denom = jt.at("pq_denom").num;
@@ -1916,6 +1988,12 @@ int main(int argc, char** argv) {
             for (size_t c = 0; c < 20; ++c) s += T_BM3[r][c] * T.bw_int[1 + c];
             if (s != T.cw_int[1 + r]) throw std::runtime_error("Bernstein-to-monomial integer identity failed");
         }
+        if (int(raw_ti) == zero_flux_tri) {
+            for (int i = 0; i < 3; ++i)
+                for (int k = 0; k < 3; ++k)
+                    if (!T.flux_int[i][k].empty())
+                        std::fill(T.flux_int[i][k].begin(), T.flux_int[i][k].end(), 0);
+        }
         present_keys.push_back(norm_tri_key(T.pq_denom, T.verts_num));
         tris.push_back(std::move(T));
     }
@@ -1938,7 +2016,18 @@ int main(int argc, char** argv) {
     if (present_keys != required_keys) {
         throw std::runtime_error("Trapezoid mesh partition failed exact coverage check");
     }
-    std::cout << "[3/5] Verified exact 72-triangle partition of trapezoid {1/8 <= p + q <= 1} and exact Bernstein integer identities.\n";
+    std::cout << "[2/5] Verified exact 72-triangle partition of trapezoid {1/8 <= p + q <= 1} and exact Bernstein integer identities.\n";
+
+    // Verify Regime I over [0, 1/8] x [0, 1] x [0, 1] x Delta_2
+    std::cout << "[3/5] Verifying Regime I corner triangle (0 <= p + q <= 1/8)...\n";
+    for (int it = 0; it < 63; ++it) {
+        verify_regime1_It_recursive(C, R1, double(it) / 64.0, double(it + 1) / 64.0, 0);
+    }
+    verify_regime1_It_recursive(C, R1, 63.0 / 64.0, 0.99609375, 0);
+    verify_regime1_It_recursive(C, R1, 0.99609375, 0.9990234375, 0);
+    verify_regime1_It_recursive(C, R1, 0.9990234375, 0.999755859375, 0);
+    verify_regime1_It_recursive(C, R1, 0.999755859375, 1.0, 0);
+    std::cout << "  Regime I PASSED continuum verification!\n";
 
     // Verify all 72 triangles: weight positivity, exterior algebraic positivity, and continuum interior positivity!
     std::cout << "[4/5] Verifying all 72 trapezoid triangles (algebraic weight + algebraic exterior + continuum interior)...\n";
@@ -1987,7 +2076,7 @@ int main(int argc, char** argv) {
             // 6-entry algebraic exterior positivity on {E(y) >= 1}
             for (int j = 0; j < 3; ++j) {
                 for (int k = j; k < 3; ++k) {
-                    Iv M_ext = ((C.Delta3 + cmult[k]) * Rsq[j] + (ai[k] - Iv::from_int(3))) * Rsq[k]
+                    Iv M_ext = ((C.Delta3_claim + cmult[k]) * Rsq[j] + (ai[k] - Iv::from_int(3))) * Rsq[k]
                              + ((C.Delta3 + cmult[j]) * Rsq[k] + (ai[j] - Iv::from_int(3))) * Rsq[j];
                     if (!(M_ext.lo > 0.0)) {
                         throw std::runtime_error("Algebraic exterior positivity failed on tri " + std::to_string(ti));
@@ -2023,6 +2112,16 @@ int main(int argc, char** argv) {
     }
     std::cout << "[5/5] ALL CERTIFICATES PASSED CONTINUUM VERIFICATION! ("
               << "1 Regime I corner + " << n_ball_ok << " Unit-Ball triangles + "
-              << n_outer_ok << " Outer-Ellipsoid triangles = 73/73 verified)\n";
+              << n_outer_ok << " Outer-Ellipsoid triangles = 73/73 verified)\n"
+              << "CPP_IEEE754_CERTIFIED: ThreeDimPPW <= 3*j_{3/2,1}^2/pi^2 (regions=73)\n";
     return 0;
+}
+
+int main(int argc, char** argv) {
+    try {
+        return run_verifier(argc, argv);
+    } catch (const std::exception& e) {
+        std::cerr << "VERIFICATION FAILED: " << e.what() << "\n";
+        return 1;
+    }
 }
