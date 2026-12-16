@@ -19,7 +19,8 @@ shape just by changing the linear map on the output.
   $\mathrm{PR}(T)\le (r+1)^n-2^n$. In particular this applies at $r=Q+1$.
   [Subrank.lean](Subrank.lean) proves the universal restriction step and
   uses the actual supremum over restrictions to unit tensors.
-* The leading constant for **box completeness** is sharp. For every
+* The leading constant for **box completeness** is sharp. Optimality of
+  the leading constant in the subrank inequality is left open. For every
   positive $r$, [Extremal.lean](Extremal.lean) gives an example of rank
   $r^n-1$ with no complete box of side $r$. It is a diagonal tensor with
   too few output coordinates. To see its full partition rank, solve the
@@ -45,10 +46,17 @@ $$
 \end{aligned}
 $$
 
-The second formula is used for $t\ge n$. In both cases the bound has
-order $O_n(s^{n-1}t^n)$. For the alternating problem this matches the
+The second formula is used for $t\ge n$. For $n=1$ both thresholds
+simplify to $s+t-1$. Indeed the alternatives then ask for nullity at
+least $s$ or rank at least $t$. A linear map of nullity $s-1$ and
+rank $t-1$ shows sharpness by rank-nullity.
+
+For $n\ge2$ both upper bounds are $O_n(s^{n-1}t^n)$.
+For the alternating problem this matches the
 order of [their Proposition 1.6](https://arxiv.org/pdf/2510.27387v1#page=3)
-as both parameters grow. That lower bound is an external comparison.
+as both parameters grow. This external lower bound applies only to
+the alternating problem. We make no matching-order claim for the
+ordinary Ramsey number.
 
 * [Boxes.lean](Boxes.lean) proves the first bound. For each cut in a
   partition decomposition, orient its scalar factor away from the output.
@@ -117,6 +125,8 @@ The coordinate representation uses [Rank.lean](../PartitionStability/Rank.lean)
 with a common finite input index type and a separate output index type.
 For unequal input dimensions the rank statements follow by padding with
 zeros. Coordinate inclusion and projection preserve both ranks in opposite
-directions. For the first Ramsey bound simply restrict each input to the
-smallest dimension. These reductions are explanatory. The checked Ramsey
-statements use actual multilinear and alternating maps in coordinates.
+directions. This padding observation for ranks is explanatory.
+[Rectangular.lean](Rectangular.lean) checks the ordinary Ramsey bound
+for arbitrary finite-dimensional input spaces of unequal dimensions
+and arbitrary finite-dimensional output. The alternating statement
+uses coordinate spaces.
