@@ -14,11 +14,11 @@ def direct (t : ℕ) : Z := t
 
 def auxTime := coord (fun t => slowStep (digit t))
 
-def spin (f : ℕ → L) : ℕ → Bool
+def toggleState (f : ℕ → L) : ℕ → Bool
   | 0 => false
-  | n+1 => toggle (spin f n) (decorate f (direct (n+1)).valuation) (digit (direct (n+1)))
+  | n+1 => toggle (toggleState f n) (decorate f (direct (n+1)).valuation) (digit (direct (n+1)))
 
-def halfTime (f : ℕ → L) := coord (fun t => rateStep (spin f (t-1)))
+def halfTime (f : ℕ → L) := coord (fun t => rateStep (toggleState f (t-1)))
 
 theorem direct_ne {t : ℕ} (ht : 0 < t) : direct t ≠ 0 := by
   unfold direct
@@ -31,24 +31,24 @@ theorem half_ne (f : ℕ → L) {t : ℕ} (ht : 0 < t) : halfTime f t ≠ 0 :=
   coord_nonzero _ (by intro i; unfold rateStep; split <;> decide) t ht
 
 theorem spin_rate (f : ℕ → L) :
-    Rate base (halfTime f) (fun t => sgn (spin f t)) where
+    Rate base (halfTime f) (fun t => sgn (toggleState f t)) where
   unit t := sgn_sq _
   update t ht i e hi := by
     obtain _|n := t
     · omega
     · have h : Dir i e (direct (n+1)) := by simpa [direct,base] using hi
-      rw [spin,Nat.succ_sub_one,toggle_val _ _ _ i (by simp [decorate,h.level])]
+      rw [toggleState,Nat.succ_sub_one,toggle_val _ _ _ i (by simp [decorate,h.level])]
       simp [base,h.digit_eq]
   walk t := by
     unfold disp halfTime
     rw [coord_succ,Nat.succ_sub_one]
-    cases spin f t <;> norm_num [rateStep] <;> ring
+    cases toggleState f t <;> norm_num [rateStep] <;> ring
 
 variable [DecidableEq L]
 
 def witness (f : ℕ → L) (t : ℕ) : Edge L where
-  prev := spin f (t-1)
-  post := spin f t
+  prev := toggleState f (t-1)
+  post := toggleState f t
   x := canonical (decorate f) direct auxTime t
   y := canonical (decorate f) auxTime direct t
   z := canonical (decorate f) (halfTime f) auxTime t

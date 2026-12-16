@@ -24,9 +24,9 @@ def slope (r : Option (Fin 4)) : ℕ := r.elim 0 (fun j => 2^j.val)
 
 variable {L : Type} [DecidableEq L]
 
-def mark (l : L) (z : Option L) : Bool := decide (some l = z)
+def selectorBit (l : L) (z : Option L) : Bool := decide (some l = z)
 
-def Face.mask (x : Face L) (z : Option L) := x.sign ^^ mark x.label z
+def Face.mask (x : Face L) (z : Option L) := x.sign ^^ selectorBit x.label z
 
 def Face.out (x : Face L) (k : Lane L) :=
   k.1.elim (x.mask k.2) (fun r => x.mix r k.2)
@@ -36,7 +36,7 @@ def Face.guard (x y : Face L) : Prop :=
 
 def Face.changed (x : Face L) (r : Fin 4) : Prop := x.mix r none ≠ x.sign
 
-def test (x y : Face L) (r s : Fin 4) : Prop := x.changed r ∧ y.changed s
+def levelTest (x y : Face L) (r s : Fin 4) : Prop := x.changed r ∧ y.changed s
 
 def Feed (u v : ℕ → Z) (x : ℕ → Face L) :=
   ∀ k : Lane L, ∃ A : Clock,
@@ -51,7 +51,7 @@ theorem Feed.plain (h : Feed u v x) (z : Option L) :
 
 theorem Feed.raw (h : Feed u v x) :
     ∃ P : Clock, Reads P u (fun t => (x t).sign) := by
-  simpa [Face.mask,mark] using h.plain none
+  simpa [Face.mask,selectorBit] using h.plain none
 
 theorem Feed.mixed (h : Feed u v x) (r : Fin 4) (z : Option L) :
     ∃ P : Clock, Reads P (fun t => u t + 2^r.val*v t) (fun t => (x t).mix r z) := by
@@ -71,7 +71,7 @@ theorem mask_sync (g : Grid u v) (hx : Feed u v x) (hy : Feed v u y)
   have h₁ := probe (s := (2:Z)^(0 : Fin 4).val) (by norm_num) g.symm hb hp hd hc
     (fun t ht => (test t ht 0 z).symm)
   have h₂ := probe (s := (2:Z)^(0 : Fin 4).val) (by norm_num) g.symm hb ha hd he
-    (fun t ht => by simpa [Face.mask,mark] using (test t ht 0 none).symm)
+    (fun t ht => by simpa [Face.mask,selectorBit] using (test t ht 0 none).symm)
   have ho := congrArg Clock.origin (h₁.symm.trans h₂)
   simp only [translate, add_right_inj] at ho
   exact ⟨P,mul_left_cancel₀ (pow_ne_zero _ (by norm_num : (2:Z)≠0)) ho,hp⟩
@@ -86,7 +86,7 @@ theorem mix_sync (g : Grid u v) (hx : Feed u v x) (hy : Feed v u y)
   obtain ⟨C,hc⟩ := hx.mixed r none
   have he := probe (s := (2:Z)^(3 : Fin 4).val)
     (pow_ne_zero _ (by norm_num)) g ha hb hc hd
-    (fun t ht => by simpa [Face.mask,mark] using test t ht r none)
+    (fun t ht => by simpa [Face.mask,selectorBit] using test t ht r none)
   rwa [←he]
 
 /-- Tape contents, with an auxiliary reference orientation. -/
@@ -111,17 +111,17 @@ theorem get_tape (g : Grid u v) (hx : Feed u v x) (hy : Feed v u y)
   let z := some (x (t i)).label
   obtain ⟨P,hp,h⟩ := mask_sync g hx hy guard ha hb z
   have he (n : ℕ) (hn : 0 < n) (hl : Level i (u n-A.origin)) :
-      mark (x n).label z = (A.bit i ^^ P.bit i) := by
+      selectorBit (x n).label z = (A.bit i ^^ P.bit i) := by
     obtain ⟨e,he⟩ := hl.dir
     have hh := h n hn (j := i) (e := e) (by rw [hp]; exact he)
     unfold Face.mask at hh
-    change ((x n).sign ^^ mark (x n).label z) = _ at hh
+    change ((x n).sign ^^ selectorBit (x n).label z) = _ at hh
     rw [show (x n).sign = _ from ha n hn he] at hh
     revert hh
-    generalize mark (x n).label z = b
+    generalize selectorBit (x n).label z = b
     cases b <;> cases e <;> cases A.bit i <;> cases P.bit i <;> decide
   have h' := (he m hm hi).trans (he (t i) (ht i) (hu i)).symm
-  simpa [mark,z] using h'
+  simpa [selectorBit,z] using h'
 
 /-- The synchronized shift readings at nonexceptional coordinates. -/
 def Link (A B : Clock) (u v : ℕ → Z) (x : ℕ → Face L) : Prop :=
@@ -158,7 +158,7 @@ theorem test_iff (hx : Link A B u v x) (hy : Link B A v u y)
     (ha : Reads A u (fun t => (x t).sign)) (hb : Reads B v (fun t => (y t).sign))
     (ht : 0 < t) (hu : Level i (u t-A.origin)) (hv : Level j (v t-B.origin))
     (r s : Fin 4) (hrs : r.val+s.val=2) :
-    test (x t) (y t) r s ↔ i+1=j+r.val := by
+    levelTest (x t) (y t) r s ↔ i+1=j+r.val := by
   constructor
   · rintro ⟨h₁,h₂⟩
     by_contra hn

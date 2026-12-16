@@ -40,8 +40,8 @@ variable [DecidableEq L]
 
 def PairCheck (R : Rules L) (x y : Face (Lab L)) : Prop :=
   x.guard y ∧ y.guard x ∧
-  (test x y 1 1 → x.label = y.label) ∧
-  (test x y 2 0 → R.adj y.label x.label)
+  (levelTest x y 1 1 → x.label = y.label) ∧
+  (levelTest x y 2 0 → R.adj y.label x.label)
 
 variable {u v w : ℕ → Z} {x y : ℕ → Face (Lab L)} {A B : Clock} {R : Rules L}
 

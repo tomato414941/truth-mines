@@ -40,7 +40,7 @@ theorem base_at (x : Z) : base.At x (digit x) := by
 variable {L : Type} [DecidableEq L]
 
 def readLabel (a : ℕ → L) (x : Z) (z : Option L) :=
-  digit x ^^ mark (a x.valuation) z
+  digit x ^^ selectorBit (a x.valuation) z
 
 def canonical (a : ℕ → L) (u v : ℕ → Z) (t : ℕ) : Face L where
   sign := digit (u t)
@@ -51,10 +51,10 @@ variable (a b : ℕ → L) (u v : ℕ → Z)
 
 theorem canonical_feed : Feed u v (canonical a u v) := by
   rintro ⟨s,z⟩
-  refine ⟨⟨0,fun i => mark (a i) z⟩, ?_⟩
+  refine ⟨⟨0,fun i => selectorBit (a i) z⟩, ?_⟩
   intro t ht j e h
   have hh : Dir j e (u t + ↑(slope s)*v t) := by simpa using h
-  change (canonical a u v t).out (s,z) = (mark (a j) z ^^ e)
+  change (canonical a u v t).out (s,z) = (selectorBit (a j) z ^^ e)
   have he : (canonical a u v t).out (s,z) =
       readLabel a (u t + ↑(slope s)*v t) z := by
     cases s <;> simp [Face.out,Face.mask,canonical,readLabel,slope]
@@ -66,7 +66,7 @@ theorem canonical_raw :
 
 theorem canonical_link : Link base base u v (canonical a u v) := by
   intro r t ht
-  simpa [canonical,readLabel,mark,translate,base] using base_at (u t + 2^r.val*v t)
+  simpa [canonical,readLabel,selectorBit,translate,base] using base_at (u t + 2^r.val*v t)
 
 theorem readLabel_steady {i j : ℕ} {x y : Z} (hx : Level i x) (hy : Level j y)
     (r : Fin 4) (h : i+2 ≤ j+r.val) (z : Option L) :
@@ -83,11 +83,11 @@ theorem canonical_guard (t : ℕ) (hu : u t ≠ 0) (hv : v t ≠ 0) :
   · exact Or.inl (readLabel_steady a (has_level hu) (has_level hv) r h z)
   · right
     have hh := readLabel_steady b (has_level hv) (has_level hu) (3 : Fin 4) (by omega) none
-    simpa [canonical,readLabel,mark] using hh
+    simpa [canonical,readLabel,selectorBit] using hh
 
 theorem canonical_test (t : ℕ) (ht : 0 < t) (hu : u t ≠ 0) (hv : v t ≠ 0)
     (r s : Fin 4) (h : r.val+s.val=2) :
-    test (canonical a u v t) (canonical b v u t) r s ↔
+    levelTest (canonical a u v t) (canonical b v u t) r s ↔
       (u t).valuation+1 = (v t).valuation+r.val := by
   exact test_iff (canonical_link a u v) (canonical_link b v u) (canonical_raw a u v)
     (canonical_raw b v u) ht (by simpa [base] using has_level hu)
