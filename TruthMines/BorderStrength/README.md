@@ -35,8 +35,12 @@ explains the difficulty of obtaining a finite example from their argument.
 record the lack of an explicit complex example of a strength jump.
 
 This gives such an example and an upper bound of 17 for the minimum
-over $\mathbb C$. The exact minimum and the closedness question at
-strength two remain open here.
+over $\mathbb C$. The exact minimum remains open here.
+
+[Baily and Danelon, Theorems 3.2 and 3.5](https://arxiv.org/pdf/2610.28792v1#page=8)
+prove nonclosedness for all strength bounds at least two by inverse limits and suspension.
+Their existence results for sufficiently large dimensions leave the explicit dimension
+and growing additive gap addressed here.
 
 ## Definitions and degeneration
 
