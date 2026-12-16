@@ -16,10 +16,15 @@ field of infinite imperfection degree and quantifies the failure of every
 constant, including for the specified rational function field.
 
 [Chen, Theorem 4.6 in v1](https://arxiv.org/pdf/2603.07173v1#page=7)
-proposed a lower bound with constant $2/27$ in order three.
+proposed $(27/4)(s(T\boxtimes S)+1)\ge s(T)s(S)$ in order three,
+with a $2/27$ multiplicative lower bound as a consequence.
+[Conjecture 5.2 of the same version](https://arxiv.org/pdf/2603.07173v1#page=8)
+asks for a positive constant depending on the order in general.
 [The paper was withdrawn](https://arxiv.org/abs/2603.07173).
-This answers the underlying question negatively, even allowing a constant
-depending on the ground field.
+The estimates here disprove the proposed product bound in every order
+$d\ge3$, even allowing a constant depending on the ground field.
+The additive term in order three disappears on dividing by $N^2$ and taking
+$m$ large.
 [Barez, Proposition 9.1](https://hexagonmath.org/pdf/2612.01299v1#page=14)
 uses a degree-$p$ field multiplication tensor to obtain a strict loss for
 support and flag functionals. Those are different invariants. The result
@@ -53,6 +58,7 @@ for a basis $b$ of the extension. These are
 * Slice rank is the minimum sum of codimensions of a product of subspaces on
   which the form vanishes, as in [SharpSlice](../SharpSlice/README.md).
   The formal arrays use one index type per tensor, common to its slots.
+  For clarity, the following padding observation is outside Lean.
   Arbitrary formats follow by zero padding. Adjoin the unused directions
   to a vanishing product, or intersect it with the original spaces in
   the reverse direction. Both operations preserve vanishing and never
@@ -105,23 +111,3 @@ $h$ blocks is at most that cost, and every projected product is a cover.
 Use the cheapest one. See [Projections](Projections.lean),
 [Copies](Copies.lean) and [Descent](Descent.lean).
 The exact identity gives (2) to (3), and the squares give (4) to (1).
-
-**Arbitrary pairs.** [Transfer](Transfer.lean) proves the necessity of
-(1) unconditionally and proves sufficiency *assuming* the product bound
-over the algebraic closure. This hypothesis follows in the literature
-from [Barez, Theorem C](https://hexagonmath.org/pdf/2612.01299v1#page=3)
-and [Derksen, Proposition 4.9](https://arxiv.org/pdf/2002.08435#page=16).
-Indeed, over a perfect field $2s/d\le g\le s$ and
-$g(T\boxtimes U)\ge g(T)g(U)$ for $G$-stable rank $g$, so the loss is
-at most $d^2/4$. The transfer multiplies a valid constant by at most
-$d^{2r+2}$. These external theorems are not formalized here.
-
-**Finite fields.** In every order $d\ge2$ the optimal loss for products
-with a field multiplication table is $d/2$ over each finite field.
-[FiniteFields](FiniteFields.lean) proves the lower bound against every
-real $0\le c<d/2$ using [SharpSlice](../SharpSlice/Sharp.lean) and
-a finite splitting extension. The matching upper bound uses the identity
-and the perfect-field descent theorem recorded in
-[Chen and Ye, Remark 5.5](https://arxiv.org/pdf/2409.04034v4#page=19).
-That upper bound is from the literature. Optimal loss for two unrestricted
-factors over finite fields is left open.
