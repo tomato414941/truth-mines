@@ -7,17 +7,19 @@ import Mathlib.Order.LiminfLimsup
 Resolves the reversible-capacity question of Alexander Meiburg,
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
-`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Section V & Appendix A), on the class of
-all finite simple vertex-transitive graphs:
+`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Section 5 & Appendix A) — *"whether
+reversible regular languages achieve the full Shannon capacity"* — on the class of all finite
+simple vertex-transitive graphs:
 
 * **Operational Formalization (`ReversibleGraphAutomaton`, `IsDistinguishable`, `growthRate`,
   `reversibleCapacity`)**: Formalizes Meiburg's Section 2 & Section 5 model verbatim: a finite
-  `k`-state reversible partial DFA (`ReversiblePartialDFA V k`, where each symbol transition matrix
-  is a `0`–`1` subpermutation / partial injection) equipped with an initial state `init : Fin k`
-  and accepting set `accept : Finset (Fin k)` recognizes a distinguishable (zero-error) graph
-  language on `G` iff for every word length `n`, its accepted `n`-letter words form an independent
-  set in `strongPower G n` (`G^{\boxtimes n}`), with growth rate
-  `limsup_{n → ∞} |L(n)|^{1/n}` and reversible capacity `Θ_REV(G) = sup_A growthRate(A)`.
+  `k`-state reversible partial DFA (`ReversiblePartialDFA V k`, Definition 5.1, where each symbol
+  transition matrix is a `0`–`1` subpermutation / partial injection) equipped with an initial state
+  `init : Fin k` and accepting set `accept : Finset (Fin k)` recognizes a distinguishable
+  (zero-error) graph language on `G` (Definition 2.1) iff for every word length `n`, its accepted
+  `n`-letter words form an independent set in `strongPower G n` (`G^{\boxtimes n}`), with growth
+  rate `limsup_{n → ∞} |L(n)|^{1/n}` (Definition 2.2) and reversible capacity
+  `Θ_REV(G) = sup_A growthRate(A)` (Section 5).
 * **Automorphism-Carry Reversible Automaton (`autCarryAutomaton`)**: Given any nonempty finite
   vertex-transitive simple graph `G` (`IsVertexTransitive G`), any block length `m ≥ 1`, and any
   nonempty independent set `S ⊆ V(G^{\boxtimes m})`, constructs an explicit finite `m`-periodic
@@ -28,13 +30,13 @@ all finite simple vertex-transitive graphs:
   `m - 1`, membership of `(x'_0, …, x'_{m-2}, X)` in `S` is checked while preserving the slots as
   the next block's automorphism carries. Every `N`-block run (`n = N * m`) accepts exact cardinality
   `|S| ^ N` and forms an independent set in `G^{\boxtimes (N * m)}`, eliminating the
-  `⌈log_{|G|} |S|⌉` rewinding suffix overhead of Meiburg's Theorem 10.
+  `⌈log_{|G|} |S|⌉` rewinding suffix overhead of Meiburg's Section 5.1 Theorem 10 on
+  vertex-transitive graphs.
 * **Exact Equality (`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`)**: For every
   nonempty finite vertex-transitive simple graph `G`,
   `reversibleCapacity G = shannonCapacity G` (`Θ_REV(G) = Θ(G)`), establishing in particular
-  `Θ_REV(C_n) = Θ(C_n)` for all cycle graphs `C_n` (`n ≥ 1`, improving Meiburg's Theorem 15 bound
-  `Θ_REV(C_7) ≥ √10` to exact equality `Θ_REV(C_7) = Θ(C_7)`), as well as closure under graph
-  complements and strong products.
+  `Θ_REV(C_n) = Θ(C_n)` for all cycle graphs `C_n` (`n ≥ 1`, upgrading Meiburg's Appendix A
+  Theorem 15 bound `Θ_REV(C_7) ≥ √10` to exact equality `Θ_REV(C_7) = Θ(C_7)`).
 -/
 
 set_option autoImplicit false
@@ -1101,8 +1103,8 @@ theorem rpow_card_le_reversibleCapacity_of_isVertexTransitive
     exact le_trans h0 (le_csSup (bddAbove_reversibleGrowthScoreSet G) ⟨k, A, hA, rfl⟩)
 
 /-- **Exact Equality `Θ_REV(G) = Θ(G)` on All Finite Vertex-Transitive Graphs**
-(answering Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section V on all
-vertex-transitive graphs and improving Theorem 10 to exact equality):
+(answering Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section 5 on all
+vertex-transitive graphs and upgrading Section 5.1 Theorem 10 to exact equality on that class):
 For every nonempty finite simple vertex-transitive graph `G`, its reversible-automaton zero-error
 capacity equals its Shannon capacity. -/
 theorem reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive
@@ -1117,24 +1119,7 @@ theorem reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive
   rw [← hcard]
   exact rpow_card_le_reversibleCapacity_of_isVertexTransitive hvt hm hS
 
-/-! ### Closure properties and cycle-graph instances (Meiburg Theorem 15 & Appendix A) -/
-
-theorem IsVertexTransitive.compl {V : Type*} {G : SimpleGraph V}
-    (hvt : IsVertexTransitive G) : IsVertexTransitive Gᶜ := by
-  intro u v
-  rcases hvt u v with ⟨φ, hφ⟩
-  refine ⟨{ toEquiv := φ.toEquiv, map_rel_iff' := ?_ }, hφ⟩
-  intro a b
-  change φ a ≠ φ b ∧ ¬ G.Adj (φ a) (φ b) ↔ a ≠ b ∧ ¬ G.Adj a b
-  rw [φ.injective.ne_iff, φ.map_rel_iff]
-
-theorem IsVertexTransitive.strongProd {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β}
-    (hG : IsVertexTransitive G) (hH : IsVertexTransitive H) :
-    IsVertexTransitive (strongProd G H) := by
-  rintro ⟨u₁, u₂⟩ ⟨v₁, v₂⟩
-  rcases hG u₁ v₁ with ⟨φG, hφG⟩
-  rcases hH u₂ v₂ with ⟨φH, hφH⟩
-  exact ⟨strongProdIso φG φH, Prod.ext hφG hφH⟩
+/-! ### Cycle-graph instances (Meiburg Appendix A, Theorems 14–15) -/
 
 /-- Every cycle graph `C_n` (`n : ℕ`) is vertex-transitive. -/
 theorem isVertexTransitive_cycleGraph :

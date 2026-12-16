@@ -13,13 +13,13 @@ results on the quantum and finite-automaton graph-capacity formulations of Alexa
 
 ### 1. Exact Equality `Θ_REV(G) = Θ(G)` on All Finite Vertex-Transitive Graphs (`ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
 
-In Section V and Appendix A of `arXiv:2403.10985v1`, Meiburg introduces the reversible-automaton
+In Section 5 and Appendix A of `arXiv:2403.10985v1`, Meiburg introduces the reversible-automaton
 zero-error capacity `Θ_REV(G)` (the supremum of language growth rates `limsup_{n → ∞} |L(n)|^{1/n}`
-over finite reversible partial DFAs — `0`–`1` subpermutation transition matrices — recognizing
-distinguishable zero-error languages on `G`), proves the general lower bound
-`Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` (Theorem 10) and `Θ_REV(C_7) ≥ √10`
-(Theorem 15), and asks whether `Θ_REV(G) = Θ(G)` holds and how reversible automata can realize
-`C_n^{\boxtimes m}` independent sets without suffix-rewinding loss:
+over finite reversible partial DFAs — `0`–`1` subpermutation transition matrices, Definition 5.1 —
+recognizing distinguishable zero-error languages on `G`), proves the general lower bound
+`Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` (Section 5.1, Theorem 10) together with
+`Θ_REV(C_5) = √5` (Appendix A, Theorem 14) and `Θ_REV(C_7) ≥ √10` (Appendix A, Theorem 15), and
+poses the question *"whether reversible regular languages achieve the full Shannon capacity"*:
 
 * **`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**,
   **`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**, and
@@ -28,10 +28,10 @@ distinguishable zero-error languages on `G`), proves the general lower bound
   `sccReversibleCapacity G = reversibleCapacity G = shannonCapacity G`, under **both** the
   unrestricted Section 2 / Section 5 operational definition (`reversibleCapacity G`) **and**
   Meiburg's Section 3 normal form (`sccReversibleCapacity G`, strongly connected reversible partial
-  DFAs with single accepting state `accept = {init}` passing Section 3.3 Algorithm 1).
-  In particular, `Θ_REV(C_n) = Θ(C_n)` for every cycle graph `C_n` (`n ≥ 1`, improving Theorem 15's
-  `Θ_REV(C_7) ≥ √10` to `Θ_REV(C_7) = Θ(C_7)`), and the class of vertex-transitive graphs is closed
-  under graph complements and strong products.
+  DFAs per Section 3.1 Theorem 4 with single accepting state `accept = {init}` per Section 3.2
+  Theorem 6 satisfying the declarative backwards-reachability condition of Section 3.3 Algorithm 1).
+  In particular, `Θ_REV(C_n) = Θ(C_n)` for every cycle graph `C_n` (`n ≥ 1`, upgrading Appendix A
+  Theorem 15's `Θ_REV(C_7) ≥ √10` to `Θ_REV(C_7) = Θ(C_7)`).
 
 ### 2. Finite-Dimensional vs. Infinite-Dimensional Separation Under the Unmixed §6.4.1 / Appendix-B NPO Formulation (`FiniteTensorSoundness.lean`, `FockSpaceCounterexample.lean`, `LiteralMixedCondition.lean`)
 
@@ -351,9 +351,9 @@ theorem meiburg_section62_literal_mixed_dichotomy :
      c5_dfaTensor_literalMixed_lt_shannonCapacity M op hUL hUR hD hvalid hlam⟩
 
 /-- **Exact Reversible-Automaton Capacity Equality on All Finite Vertex-Transitive Graphs**
-(Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section V & Appendix A):
-For every nonempty finite simple vertex-transitive graph `G`, both its normal-form strongly
-connected Algorithm-1 reversible capacity `sccReversibleCapacity G` and its unrestricted reversible
+(Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section 5 & Appendix A):
+For every nonempty finite simple vertex-transitive graph `G`, both its Section 3 strongly connected
+normal-form reversible capacity `sccReversibleCapacity G` and its unrestricted Section 5 reversible
 capacity `reversibleCapacity G` equal its Shannon capacity `shannonCapacity G`. -/
 theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
     {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] {G : SimpleGraph V}

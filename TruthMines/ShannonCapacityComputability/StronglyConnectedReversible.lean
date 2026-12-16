@@ -7,23 +7,25 @@ In Sections 3 and 5 of *"Bounding the Graph Capacity With Quantum Mechanics and 
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
 `DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`), Meiburg reduces finite-automaton zero-error
 graph languages (after discarding the absorbing sink `none`) to **strongly connected** partial DFAs
-whose **single accepting state equals the initial state** (`accept = {s₀}`), and characterizes
-distinguishability on such automata via the backwards-closure decision procedure **Algorithm 1**
-(`§3.3`).
+(Section 3.1, Theorem 4) whose **single accepting state equals the initial state** (`accept = {s₀}`,
+Section 3.2, Theorem 6), and characterizes distinguishability on such automata via the
+backwards-reachability condition computed by **Algorithm 1** (Section 3.3).
 
 To ensure complete model fidelity across both the unrestricted Section 2 / Section 5 operational
-definition (`reversibleCapacity G`) and the Section 3 normal-form / Algorithm-1 definition
-(`sccReversibleCapacity G`), this module proves:
+definition (`reversibleCapacity G`) and the Section 3 normal-form definition
+(`sccReversibleCapacity G`), this module formalizes the declarative backwards-reachability
+acceptance condition (`ConfusableToDiag`, `PassesAlgorithm1`) corresponding to the least fixed point
+`Final` computed by Algorithm 1 and proves:
 
-* **Soundness and Completeness of Algorithm 1 (`passesAlgorithm1_iff_isDistinguishable`)**:
-  Meiburg's Section 3.3 Algorithm 1 (`PassesAlgorithm1 G M`) is sound for every reversible partial
-  DFA `M` with `accept = {s₀}`, and is both sound and complete whenever `M` is strongly connected
-  (`IsStronglyConnectedDFA M`).
+* **Soundness and Completeness of the Algorithm-1 Acceptance Condition
+  (`passesAlgorithm1_iff_isDistinguishable`)**:
+  `PassesAlgorithm1 G M` is sound for every reversible partial DFA `M` with `accept = {s₀}`, and is
+  both sound and complete whenever `M` is strongly connected (`IsStronglyConnectedDFA M`).
 * **Exact Equality in Strongly Connected Normal Form
   (`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`)**:
   Trimming `autCarryTypedFrom` at a minimal-reachability carry-slot state `sl₀` to its
   bi-reachable component produces a finite **strongly connected** reversible partial DFA with
-  `accept = {init}` passing Algorithm 1 and achieving growth rate at least `|S|^{1/m}`.
+  `accept = {init}` satisfying `PassesAlgorithm1 G` and achieving growth rate at least `|S|^{1/m}`.
   Consequently, for every nonempty finite simple vertex-transitive graph `G`,
   `sccReversibleCapacity G = reversibleCapacity G = shannonCapacity G`.
 -/
@@ -36,33 +38,35 @@ open SimpleGraph Filter TruthMines.ShannonCapacitySevenCycle
 
 noncomputable section
 
-/-! ## Section 1: Strongly connected reversible partial DFAs and Algorithm 1 (Meiburg §3) -/
+/-! ## Section 1: Strongly connected reversible partial DFAs and Algorithm-1 condition (Meiburg Section 3) -/
 
 /-- After discarding the absorbing sink `none`, a `k`-state reversible partial DFA `M` is strongly
 connected if every state `t` is reachable from every state `s` via some input word
-(Meiburg `arXiv:2403.10985v1`, §3 Theorem 5). -/
+(Meiburg `arXiv:2403.10985v1`, Section 3.1, Theorem 4). -/
 def IsStronglyConnectedDFA {V : Type*} {k : ℕ} (M : ReversiblePartialDFA V k) : Prop :=
   ∀ s t : Fin k, ∃ w : List V, runList M w s = some t
 
-/-- Backwards-reachability set `Final` of Meiburg's Section 3.3 Algorithm 1: a state pair
-`(s₁, s₂)` lies in `Final` iff some equal-length symbol-wise confusable pair of words `(w₁, w₂)`
-drives `s₁` and `s₂` to a common state `q` on the diagonal. -/
+/-- Declarative backwards-reachability relation corresponding to the least fixed-point set `Final`
+computed by Meiburg's Section 3.3 Algorithm 1 (rather than its imperative worklist procedure):
+a state pair `(s₁, s₂)` lies in `Final` iff some equal-length symbol-wise confusable pair of words
+`(w₁, w₂)` drives `s₁` and `s₂` to a common state `q` on the diagonal. -/
 def ConfusableToDiag {V : Type*} (G : SimpleGraph V) {k : ℕ}
     (M : ReversiblePartialDFA V k) (s₁ s₂ : Fin k) : Prop :=
   ∃ (w₁ w₂ : List V) (q : Fin k),
     List.Forall₂ (fun a b => a = b ∨ G.Adj a b) w₁ w₂ ∧
       runList M w₁ s₁ = some q ∧ runList M w₂ s₂ = some q
 
-/-- Meiburg's Section 3.3 Algorithm 1 acceptance predicate (`arXiv:2403.10985v1`, Algorithm 1,
-lines 13–17): no state `s` and adjacent symbol pair `G.Adj g h` transition to a state pair
-`(t₁, t₂)` in `Final` (`ConfusableToDiag G M`). -/
+/-- Declarative acceptance predicate of Meiburg's Section 3.3 Algorithm 1 (`arXiv:2403.10985v1`,
+Algorithm 1, lines 13–17, expressed directly in terms of `ConfusableToDiag G M` rather than the
+iterative worklist loop): no state `s` and adjacent symbol pair `G.Adj g h` transition to a state
+pair `(t₁, t₂)` in `ConfusableToDiag G M`. -/
 def PassesAlgorithm1 {V : Type*} (G : SimpleGraph V) {k : ℕ}
     (M : ReversiblePartialDFA V k) : Prop :=
   ∀ (s : Fin k) (g h : V), G.Adj g h →
     ∀ t₁ t₂ : Fin k, M.step g s = some t₁ → M.step h s = some t₂ →
       ¬ ConfusableToDiag G M t₁ t₂
 
-/-- Meiburg's Section 3 Theorem 6 normal-form automaton attached to a reversible partial DFA `M`
+/-- Meiburg's Section 3.2 Theorem 6 normal-form automaton attached to a reversible partial DFA `M`
 and state `s₀ : Fin k`, with `init = s₀` and single accepting state `accept = {s₀}`. -/
 def singleStateAutomaton {V : Type*} {k : ℕ}
     (M : ReversiblePartialDFA V k) (s₀ : Fin k) : ReversibleGraphAutomaton V k where
