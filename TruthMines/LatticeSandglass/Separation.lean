@@ -36,10 +36,17 @@ theorem separation {k n : ℕ} (h : 432*k < n) :
 /-- Recovering pairs can exceed the largest full sandglass by
 an arbitrarily large factor on finite lattices. -/
 theorem unbounded_gap (k : ℕ) :
-    ∃ (L : Type) (_ : Lattice L) (_ : Fintype L) (A B : Finset L),
-      Recovers A B ∧ ∀ c : L, k * sand c < A.card * B.card := by
+    ∃ (L : Type) (_ : Lattice L) (_ : Fintype L) (_ : Nonempty L) (A B : Finset L),
+      A.Nonempty ∧ B.Nonempty ∧ Recovers A B ∧ ∀ c : L, k * sand c < A.card * B.card := by
   let n := 432*k+1
-  exact ⟨Model n,inferInstance,inferInstance,first n,second n,separation (Nat.lt_succ_self _)⟩
+  have hn : 0 < n := Nat.succ_pos _
+  have hm : 0 < copies n := one_le_copies n
+  refine ⟨Model n,inferInstance,inferInstance,⟨⊥⟩,first n,second n,?_,?_,
+    separation (Nat.lt_succ_self _)⟩
+  · rw [← card_pos,first_card]
+    positivity
+  rw [← card_pos,second_card]
+  positivity
 
 
 end TruthMines.LatticeSandglass

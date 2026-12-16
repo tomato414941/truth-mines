@@ -15,8 +15,8 @@ mention the absence of an example of a lattice in which the maximum
 recovering product exceeds the maximum S(c). They explicitly limit
 their Sandglass Conjecture to products of finite chains.
 
-**Theorem.** For every natural k there is a finite lattice with a
-recovering pair satisfying
+**Theorem.** For every natural k there is a nonempty finite lattice
+with a recovering pair of nonempty subsets satisfying
 
     |A| |B| > k S(c)    for every c in L.
 
@@ -27,6 +27,7 @@ The Lean statement is `TruthMines.LatticeSandglass.unbounded_gap` in
 [Separation.lean](Separation.lean). It quantifies over finite lattices
 and uses the actual sizes of both principal intervals. The proof
 constructs examples for all n>432k without enumerating the lattices.
+The constant 432 is a convenient upper estimate.
 
 ## A lattice from ternary words
 
