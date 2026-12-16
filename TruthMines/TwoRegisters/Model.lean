@@ -66,10 +66,11 @@ def run (input : Name → D) (σ : Schedule) : ℕ → State V S
   | 0 => ⟨M.initial,fun i => M.start i (input i)⟩
   | n+1 => M.step (run input σ n) (σ n)
 
+/-- All returns in every finite prefix, with participation at return time. -/
 def Safe (k : ℕ) : Prop :=
   ∀ input σ t, ∃ out : Finset D, out.card ≤ k ∧
-    ∀ i d, M.next i ((M.run input σ t).pc i) = .done d →
-      d ∈ out ∧ ∃ j u, u < t ∧ σ u = some j ∧ input j = d
+    ∀ i d u, u ≤ t → M.next i ((M.run input σ u).pc i) = .done d →
+      d ∈ out ∧ ∃ j v, v < u ∧ σ v = some j ∧ input j = d
 
 /-- After an arbitrary prefix, at most two processes are scheduled.
 Every one scheduled infinitely often must return. -/

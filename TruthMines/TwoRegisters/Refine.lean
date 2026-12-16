@@ -21,18 +21,6 @@ namespace TruthMines.TwoRegisters
 
 variable {V S D : Type} {M : Machine V S D}
 
-theorem Machine.compile_safe {k : ℕ} (h : M.Safe k) : M.compile.Safe k := by
-  intro input σ t
-  let E : Trace V S D := ⟨M,input,σ⟩
-  obtain ⟨out,hcard,ho⟩ := h input E.projected t
-  refine ⟨out,hcard,?_⟩
-  intro i d hd
-  have hc : E.cmd i t = .done d := issued_done.mp hd
-  have ha := Trace.view_done hc
-  rw [← E.simulates] at ha
-  obtain ⟨mem,j,u,hu,hs,e⟩ := ho i d ha
-  exact ⟨mem,j,u,hu,Trace.sub hs,e⟩
-
 theorem Machine.terminal {input : Name → D} {σ : Schedule} {i : Name} {d : D} {t u : ℕ}
     (h : M.next i ((M.run input σ t).pc i) = .done d) (le : t ≤ u) :
     M.next i ((M.run input σ u).pc i) = .done d := by
@@ -47,6 +35,19 @@ theorem Machine.terminal {input : Name → D} {σ : Schedule} {i : Name} {d : D}
       · subst j; simp only [Machine.step,ih]
       simp only [Machine.step]
       split <;> simp [State.change,e,ih]
+
+theorem Machine.compile_safe {k : ℕ} (h : M.Safe k) : M.compile.Safe k := by
+  intro input σ t
+  let E : Trace V S D := ⟨M,input,σ⟩
+  obtain ⟨out,hcard,ho⟩ := h input E.projected t
+  refine ⟨out,hcard,?_⟩
+  intro i d u le hd
+  have hc : E.cmd i u = .done d := issued_done.mp hd
+  have ha := Trace.view_done hc
+  rw [← E.simulates] at ha
+  obtain ⟨_,_,earlier⟩ := h input E.projected u
+  obtain ⟨_,j,v,hv,hs,e⟩ := earlier i d ha
+  exact ⟨(ho i d (Machine.terminal ha le)).1,j,v,hv,Trace.sub hs,e⟩
 
 namespace Trace
 
