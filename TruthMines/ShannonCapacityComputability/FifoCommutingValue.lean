@@ -1,7 +1,7 @@
 import TruthMines.ShannonCapacityComputability.SpatialTensorBound
 
 /-!
-# Exact Commuting-Operator Value `|V|` and Refutation of Meiburg's Conjecture 1
+# Exact Commuting-Operator Value `|V|` and Refutation of Meiburg's Conjecture 1 Under the Unmixed NPO Model
 
 Constructs a non-tensor infinite-dimensional two-sided FIFO matching-queue partial-isometry
 commuting-operator family `attainedFifoNPO V g₀ P` (`P : ℕ`) on the separable complex Hilbert space
@@ -9,12 +9,14 @@ commuting-operator family `attainedFifoNPO V g₀ P` (`P : ℕ`) on the separabl
 tensor-product bound of `SpatialTensorBound.lean` to refute **Conjecture 1** of Alexander Meiburg,
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
-`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Section 6.3, Conjecture 1: *"The
+`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`, Section 6.5, Conjecture 1: *"The
 tensor-product and commuting operator values of the problem defined in Sections 6.2 and 6.3 are
-equal"*):
+equal"*) **under the unmixed Section 6.4.1 / Appendix B partial-isometry transition formulation**
+(`IsMeiburgForwardNPO`; Conjecture 1 under the literal Section 6.2 mixed-positivity inequality
+`0 ≤ U_{g,0} U_{0,g}† ≤ 1` remains open):
 
-1. **Exact commuting-operator value `= |V|` on every nonempty finite simple graph
-   (`meiburgForwardCommutingValue_eq_card`, `meiburgBackwardCommutingValue_eq_card`)**:
+1. **Exact commuting-operator value `= |V|` on every nonempty finite simple graph under the unmixed
+   formulation (`meiburgForwardCommutingValue_eq_card`, `meiburgBackwardCommutingValue_eq_card`)**:
    Whereas the spatial tensor-product shift `attainedFockNPO V g₀ P` on `ℓ²(V*) ⊗̂ ℓ²(V*)` requires
    `|V|^{expCount P n}` orthogonal diagonal basis states at height `n` (losing a factor of `1/√|V|`
    per branching step and capping at `√|V|`), the non-tensor FIFO matching queue `FifoState V`
@@ -22,20 +24,27 @@ equal"*):
    queuing unmatched left or right transitions in `waitR` / `waitL` until matched in FIFO order by
    the commuting partner operator. Consequently, at every branching height `m`, all `|V|` diagonal
    operators `U_{g,g}` map `diag (m + 1)` coherently onto the single unit vector `diag m` (gain
-   `|V|`) while `U_{g,h} D = 0` for all `g ≠ h`. With `allowStep g₀ P` damping, `objectiveOp`
-   **attains exact maximum real right eigenvalue** `|V|^{P / (P + 1)}` (`→ |V|` as `P → ∞`) for
-   **every** simple graph `G : SimpleGraph V` under **both** forward and backwards closure (`F = 1`),
-   proving `meiburgForwardCommutingValue G = |V|` and `meiburgBackwardCommutingValue G = |V|`. In
-   particular, the commuting-operator value to which Meiburg's proposed sum-of-squares (SOS)
-   hierarchy converges is completely independent of the edge set of `G`.
-2. **Unconditional refutation of Meiburg's Conjecture 1 and three-tier separation
-   (`meiburg_conjecture1_three_tier_separation`)**:
-   For every `k ≥ 2`, on the complete graph `K_k = (⊤ : SimpleGraph (Fin k))`:
-   * `meiburgForwardFiniteTensorValue K_k = 1` (`= shannonCapacity K_k`),
-   * `meiburgForwardSpatialTensorValue K_k = √k`, and
-   * `meiburgForwardCommutingValue K_k = k`,
-   establishing `1 < √k < k` and refuting Meiburg's Conjecture 1 even when infinite-dimensional
-   spatial tensor-product Hilbert spaces `H_A ⊗̂ H_B` are allowed.
+   `|V|`) while `U_{g,h} D = 0` for all `g ≠ h`. For `2 ≤ |V|`, with `allowStep g₀ P` damping,
+   `objectiveOp (attainedFifoNPO V g₀ P)` **attains exact maximum real right eigenvalue**
+   `|V|^{P / (P + 1)}` (`→ |V|` as `P → ∞`) for **every** simple graph `G : SimpleGraph V` under
+   **both** forward and backwards closure (using `F = 1`, so the `|V|` value does not depend on a
+   nontrivial final-subspace projection `F`); for `|V| = 1`, eigenvalue `1` is attained directly by
+   the `1`-dimensional finite-dimensional witness `one_mem_finiteTensorScoreSets` (whereas for
+   `|V| = 1`, `attainedFifoNPO` reduces to an unweighted backward shift on `ℓ²(ℕ)` without an `ℓ²`
+   eigenvector at `1`). Combining both cases proves `meiburgForwardCommutingValue G = |V|` and
+   `meiburgBackwardCommutingValue G = |V|` for every nonempty finite simple graph `G`. In particular,
+   under the unmixed Section 6.4.1 / Appendix B formulation, the commuting-operator relaxation
+   (and the corresponding SOS hierarchy upper bound) is completely independent of the edge set of
+   `G`.
+2. **Refutation of Meiburg's Conjecture 1 under the unmixed formulation and three-tier separation
+   (`meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted`)**:
+   For every finite vertex type `V` with `2 ≤ |V|`, on `(⊤ : SimpleGraph V)` (`K_{|V|}`):
+   * `meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1` (`= shannonCapacity ⊤`),
+   * `meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = √|V|`, and
+   * `meiburgForwardCommutingValue (⊤ : SimpleGraph V) = |V|`
+     (and `meiburgBackwardCommutingValue (⊤ : SimpleGraph V) = |V|`),
+   establishing `1 < √|V| < |V|` under the unmixed Section 6.4.1 / Appendix B NPO formulation even
+   when infinite-dimensional spatial tensor-product Hilbert spaces `H_A ⊗̂ H_B` are allowed.
 -/
 
 set_option autoImplicit false
@@ -1041,58 +1050,52 @@ theorem meiburgBackwardCommutingValue_eq_card {V : Type*} [Fintype V] [Nonempty 
         opV, hvalidV, hscore⟩
     exact le_csSup (bddAbove_backwardCommutingScoreSet G) hmem
 
-/-- **Refutation of Meiburg's Conjecture 1 (Spatial Tensor-Product vs. Commuting-Operator Value)**:
-For every finite vertex type `V` with `2 ≤ |V|`, on the complete graph `(⊤ : SimpleGraph V)`,
-the unrestricted (infinite-dimensional) spatial tensor-product value `√|V|` is strictly smaller
-than the commuting-operator value `|V|`. -/
-theorem meiburg_conjecture1_refuted {V : Type*} [Fintype V] (hk : 2 ≤ Fintype.card V) :
-    meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) <
-      meiburgForwardCommutingValue (⊤ : SimpleGraph V) := by
+/-- **Refutation of Meiburg's Conjecture 1 Under the Unmixed NPO Model and Exact Three-Tier
+Separation on Complete Graphs (`1 < √|V| < |V|`)**
+(Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section 6.5, Conjecture 1,
+evaluated under the unmixed Section 6.4.1 / Appendix B partial-isometry transition constraints):
+For every finite vertex type `V` with `2 ≤ |V|`, on `(⊤ : SimpleGraph V)`:
+1. `meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1` (`= shannonCapacity ⊤`),
+2. `meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = √|V|`,
+3. `meiburgForwardCommutingValue (⊤ : SimpleGraph V) = |V|` and
+   `meiburgBackwardCommutingValue (⊤ : SimpleGraph V) = |V|`, and
+`1 = meiburgForwardFiniteTensorValue ⊤ < meiburgForwardSpatialTensorValue ⊤ <
+  meiburgForwardCommutingValue ⊤`. -/
+theorem meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted {V : Type*} [Fintype V]
+    (hV : 2 ≤ Fintype.card V) :
+    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = Real.sqrt (Fintype.card V : ℝ) ∧
+      meiburgForwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) ∧
+      meiburgBackwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) ∧
+      meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) <
+        meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) <
+        meiburgForwardCommutingValue (⊤ : SimpleGraph V) := by
   have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  rw [meiburgForwardSpatialTensorValue_top_eq_sqrt_card,
-      meiburgForwardCommutingValue_eq_card (⊤ : SimpleGraph V)]
+  have hfin : meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 :=
+    meiburgForwardFiniteTensorValue_top_eq_one
+  have hspat : meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) =
+      Real.sqrt (Fintype.card V : ℝ) :=
+    meiburgForwardSpatialTensorValue_top_eq_sqrt_card
+  have hcommF : meiburgForwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) :=
+    meiburgForwardCommutingValue_eq_card (⊤ : SimpleGraph V)
+  have hcommB : meiburgBackwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) :=
+    meiburgBackwardCommutingValue_eq_card (⊤ : SimpleGraph V)
   have hx1 : (1 : ℝ) < (Fintype.card V : ℝ) := by exact_mod_cast (by omega : 1 < Fintype.card V)
   have hx_pos : (0 : ℝ) < (Fintype.card V : ℝ) := lt_trans zero_lt_one hx1
-  have hsq : (Real.sqrt (Fintype.card V : ℝ)) ^ 2 < (Fintype.card V : ℝ) ^ 2 := by
-    rw [Real.sq_sqrt hx_pos.le]
-    nlinarith
-  exact (sq_lt_sq₀ (Real.sqrt_nonneg _) hx_pos.le).mp hsq
-
-/-- **Exact Three-Tier Separation on Complete Graphs (`1 < √k < k`)**:
-For every `k ≥ 2`, on `K_k = (⊤ : SimpleGraph (Fin k))`:
-1. `meiburgForwardFiniteTensorValue K_k = 1` (`= shannonCapacity K_k`),
-2. `meiburgForwardSpatialTensorValue K_k = √k`,
-3. `meiburgForwardCommutingValue K_k = k`, and
-`1 = meiburgForwardFiniteTensorValue K_k < meiburgForwardSpatialTensorValue K_k <
-  meiburgForwardCommutingValue K_k`. -/
-theorem meiburg_conjecture1_three_tier_separation (k : ℕ) (hk : 2 ≤ k) :
-    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
-      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = Real.sqrt (k : ℝ) ∧
-      meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) = (k : ℝ) ∧
-      meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) <
-        meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) ∧
-      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) <
-        meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) := by
-  have : Nonempty (Fin k) := ⟨⟨0, by omega⟩⟩
-  have hcard : Fintype.card (Fin k) = k := Fintype.card_fin k
-  have hfin : meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 :=
-    meiburgForwardFiniteTensorValue_top_eq_one
-  have hspat : meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = Real.sqrt (k : ℝ) := by
-    simpa [hcard] using meiburgForwardSpatialTensorValue_top_eq_sqrt_card (V := Fin k)
-  have hcomm : meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) = (k : ℝ) := by
-    simpa [hcard] using meiburgForwardCommutingValue_eq_card (⊤ : SimpleGraph (Fin k))
-  have hk1 : (1 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 1 < k)
-  have hk_pos : (0 : ℝ) < (k : ℝ) := lt_trans zero_lt_one hk1
-  have hlt1 : (1 : ℝ) < Real.sqrt (k : ℝ) := by
-    have hsq1 : (1 : ℝ) ^ 2 < (Real.sqrt (k : ℝ)) ^ 2 := by
-      rw [one_pow, Real.sq_sqrt hk_pos.le]; exact hk1
+  have hlt1 : meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) <
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) := by
+    rw [hfin, hspat]
+    have hsq1 : (1 : ℝ) ^ 2 < (Real.sqrt (Fintype.card V : ℝ)) ^ 2 := by
+      rw [one_pow, Real.sq_sqrt hx_pos.le]; exact hx1
     exact (sq_lt_sq₀ zero_le_one (Real.sqrt_nonneg _)).mp hsq1
-  have hlt2 : meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) <
-      meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) :=
-    meiburg_conjecture1_refuted (by simpa [hcard] using hk)
-  refine ⟨hfin, hspat, hcomm, ?_, hlt2⟩
-  rw [hfin, hspat]
-  exact hlt1
+  have hlt2 : meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) <
+      meiburgForwardCommutingValue (⊤ : SimpleGraph V) := by
+    rw [hspat, hcommF]
+    have hsq2 : (Real.sqrt (Fintype.card V : ℝ)) ^ 2 < (Fintype.card V : ℝ) ^ 2 := by
+      rw [Real.sq_sqrt hx_pos.le]; nlinarith
+    exact (sq_lt_sq₀ (Real.sqrt_nonneg _) hx_pos.le).mp hsq2
+  exact ⟨hfin, hspat, hcommF, hcommB, hlt1, hlt2⟩
 
 end
 

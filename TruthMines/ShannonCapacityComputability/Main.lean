@@ -4,7 +4,7 @@ import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 
 /-!
-# Meiburg's Reversible-Automaton Capacity Equality, Exact Commuting-Operator Value, and Refutation of Conjecture 1
+# Meiburg's Reversible-Automaton Capacity Equality and Unmixed Quantum NPO Separations
 
 Main entry point for `TruthMines.ShannonCapacityComputability`, establishing three machine-checked
 results on the quantum and finite-automaton graph-capacity formulations of Alexander Meiburg,
@@ -84,11 +84,12 @@ soundness argument implicitly relies on finite dimensionality):
    it violates `IsLiteralMixedCoreValid` and **every** `k`-state §6.4.1 reversible-DFA embedding
    satisfying the literal §6.2 mixed condition is capped at `≤ 2 < √5`.
 
-### 3. Refutation of Meiburg's Conjecture 1 and Exact Commuting-Operator Value `= |V|` (`SpatialTensorBound.lean`, `FifoCommutingValue.lean`)
+### 3. Refutation of Meiburg's Conjecture 1 Under the Unmixed §6.4.1 / Appendix-B NPO Model and Exact Commuting-Operator Value `= |V|` (`SpatialTensorBound.lean`, `FifoCommutingValue.lean`)
 
-In Section 6.3 of `arXiv:2403.10985v1`, Meiburg poses **Conjecture 1**: *"The tensor-product and
-commuting operator values of the problem defined in Sections 6.2 and 6.3 are equal."* We refute
-Conjecture 1 unconditionally — even when unrestricted (infinite-dimensional) spatial tensor-product
+In Section 6.5 of `arXiv:2403.10985v1`, Meiburg poses **Conjecture 1**: *"The tensor-product and
+commuting operator values of the problem defined in Sections 6.2 and 6.3 are equal."* Under the
+unmixed Section 6.4.1 / Appendix B partial-isometry transition constraints (`IsMeiburgForwardNPO`),
+we refute Conjecture 1 — even when unrestricted (infinite-dimensional) spatial tensor-product
 Hilbert spaces `ℓ²(α × β) ≅ ℓ²(α) ⊗̂ ℓ²(β)` (`α, β : Type*`) are permitted — and determine the
 exact commuting-operator value on **every** nonempty finite simple graph `G`:
 
@@ -99,16 +100,17 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   spatial tensor-product model on `(⊤ : SimpleGraph V)` across arbitrary (finite, countably
   infinite, or uncountable) basis types `α, β : Type*` satisfies `lam ≤ √|V|`, matching
   `attainedFockNPO` and proving `meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = √|V|`.
-* **`meiburgForwardCommutingValue_eq_card`**, **`meiburgBackwardCommutingValue_eq_card`**,
-  **`meiburg_conjecture1_refuted`**, and **`meiburg_conjecture1_three_tier_separation`**
-  (`FifoCommutingValue.lean`):
-  Via the non-tensor two-sided FIFO matching-queue partial-isometry model `attainedFifoNPO V g₀ P`
-  on `ℓ²(FifoState V)` (`F = 1`, attaining exact maximum real right eigenvalue
-  `|V|^{P / (P + 1)} → |V|`), for **every** nonempty finite simple graph `G : SimpleGraph V`,
-  `meiburgForwardCommutingValue G = |V|` and `meiburgBackwardCommutingValue G = |V|` (independent
-  of the edge set of `G`). In particular, on every complete graph `K_k = (⊤ : SimpleGraph (Fin k))`
-  (`k ≥ 2`),
-  `1 = meiburgForwardFiniteTensorValue K_k < √k = meiburgForwardSpatialTensorValue K_k < k = meiburgForwardCommutingValue K_k`.
+* **`meiburgForwardCommutingValue_eq_card`**, **`meiburgBackwardCommutingValue_eq_card`**, and
+  **`meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted`** (`FifoCommutingValue.lean`):
+  For `2 ≤ |V|`, the non-tensor two-sided FIFO matching-queue partial-isometry model
+  `attainedFifoNPO V g₀ P` on `ℓ²(FifoState V)` (`F = 1`, showing that the `|V|` value does not
+  depend on a nontrivial final-subspace projection) attains exact maximum real right eigenvalue
+  `|V|^{P / (P + 1)} → |V|`; combined with the `1`-dimensional finite-dimensional witness
+  `one_mem_finiteTensorScoreSets` for `|V| = 1`, this proves `meiburgForwardCommutingValue G = |V|`
+  and `meiburgBackwardCommutingValue G = |V|` for **every** nonempty finite simple graph `G`
+  (independent of the edge set of `G`). In particular, on every complete graph
+  `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
+  `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
 ### Explicit Open Scope Boundaries
 
@@ -116,9 +118,12 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
   rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
   equality under the literal §6.2 mixed inequality remain open.
-* **Shannon capacity computability remains open:** Even though `reversibleCapacity G = shannonCapacity G`
-  holds for every nonempty finite simple graph `G`, whether `shannonCapacity G` is
-  Turing-computable for general finite graphs remains open.
+* **Shannon capacity computability remains open:** Under the unmixed formulation,
+  `meiburg_commuting_values_exceed_shannonCapacity` and
+  `meiburg_theorem11_join_amplification_diverges` show that the commuting-operator relaxation
+  diverges along `G + K_m`; even though `reversibleCapacity G = shannonCapacity G` holds for every
+  nonempty finite simple graph `G`, whether `shannonCapacity G` is Turing-computable for general
+  finite graphs remains open.
 -/
 
 set_option autoImplicit false
@@ -391,42 +396,5 @@ theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
       reversibleCapacity G = shannonCapacity G :=
   ⟨sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt,
    reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
-
-
-/-- **Refutation of Meiburg's Conjecture 1 and Exact Three-Tier Separation on Complete Graphs**
-(Meiburg, *IEEE Trans. Inform. Theory* **71**(5), 3305–3316, May 2025, Section 6.3, Conjecture 1):
-For every finite vertex type `V` with `2 ≤ |V|`, on `(⊤ : SimpleGraph V)`, the finite-dimensional
-tensor-product value is `1`, the unrestricted (infinite-dimensional) spatial tensor-product value
-is `√|V|`, and both forward- and backwards-closed commuting-operator values equal `|V|`,
-establishing `1 < √|V| < |V|`. -/
-theorem meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted {V : Type*} [Fintype V]
-    (hV : 2 ≤ Fintype.card V) :
-    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 ∧
-      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = Real.sqrt (Fintype.card V : ℝ) ∧
-      meiburgForwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) ∧
-      meiburgBackwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) ∧
-      meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) <
-        meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) ∧
-      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) <
-        meiburgForwardCommutingValue (⊤ : SimpleGraph V) := by
-  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  have hfin : meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) = 1 :=
-    meiburgForwardFiniteTensorValue_top_eq_one
-  have hspat : meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) =
-      Real.sqrt (Fintype.card V : ℝ) :=
-    meiburgForwardSpatialTensorValue_top_eq_sqrt_card
-  have hcommF : meiburgForwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) :=
-    meiburgForwardCommutingValue_eq_card (⊤ : SimpleGraph V)
-  have hcommB : meiburgBackwardCommutingValue (⊤ : SimpleGraph V) = (Fintype.card V : ℝ) :=
-    meiburgBackwardCommutingValue_eq_card (⊤ : SimpleGraph V)
-  have hx1 : (1 : ℝ) < (Fintype.card V : ℝ) := by exact_mod_cast (by omega : 1 < Fintype.card V)
-  have hx_pos : (0 : ℝ) < (Fintype.card V : ℝ) := lt_trans zero_lt_one hx1
-  have hlt1 : meiburgForwardFiniteTensorValue (⊤ : SimpleGraph V) <
-      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) := by
-    rw [hfin, hspat]
-    have hsq1 : (1 : ℝ) ^ 2 < (Real.sqrt (Fintype.card V : ℝ)) ^ 2 := by
-      rw [one_pow, Real.sq_sqrt hx_pos.le]; exact hx1
-    exact (sq_lt_sq₀ zero_le_one (Real.sqrt_nonneg _)).mp hsq1
-  exact ⟨hfin, hspat, hcommF, hcommB, hlt1, meiburg_conjecture1_refuted hV⟩
 
 end TruthMines.ShannonCapacityComputability

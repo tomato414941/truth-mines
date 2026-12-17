@@ -744,9 +744,11 @@ theorem contractionForward_spatialTensor_eigenvalue_le_sqrt_card {V α β : Type
 
 /-- Set of attained maximum real objective eigenvalues (`HasMaxHermitianSqEigenvalue`, equivalent
 to `HasMaxRightEigenvalue`) across all unrestricted bipartite spatial tensor-product Hilbert spaces
-`ℓ²(α × β) ≅ ℓ²(α) ⊗̂ ℓ²(β)` (`α, β : Type` in universe `0`; by `exists_hilbertBasis`, every
-complex Hilbert space `E : Type` is unitarily isomorphic to `L2Seq α` for an orthonormal basis
-index type `α : Type`) under Meiburg's §6.2 forward-closed NPO constraints (`IsMeiburgForwardNPO`). -/
+`ℓ²(α × β) ≅ ℓ²(α) ⊗̂ ℓ²(β)` (`α, β : Type` in universe `0`) under Meiburg's §6.2 forward-closed
+unmixed §6.4.1 / Appendix B partial-isometry NPO constraints (`IsMeiburgForwardNPO`). By Mathlib's
+`exists_hilbertBasis`, every complex Hilbert space `E : Type` admits an orthonormal `HilbertBasis`
+indexed by a subset type `α : Type` giving an isometric equivalence `E ≃ₗᵢ[ℂ] L2Seq α`, so
+`L2Seq (α × β)` models all completed spatial tensor products `H_A ⊗̂ H_B` in universe `0`. -/
 def forwardSpatialTensorScoreSet {V : Type*} [Fintype V] (G : SimpleGraph V) : Set ℝ :=
   { lam : ℝ | lam = 0 ∨
     ∃ (α β : Type)
