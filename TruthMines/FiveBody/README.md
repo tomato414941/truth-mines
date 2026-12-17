@@ -104,7 +104,7 @@ The constants in the last bounds may be any fixed ones chosen later. In particul
 
 ## 6. Incoming slabs
 
-Define a visit to be a maximal connected component of the relatively open set of times where $S<2$ and $Q>q$ on the trajectory up to and including the stop. These components are intervals of positive length, and there are at most countably many since each contains a rational time. Only visits containing a time with $S<1/2$ and $Q>4q$ matter. Throughout such a visit, before the stop, for the closest-pair variables,
+Define a visit to be a connected component of the closed set of times where $S\le2$ and $Q\ge q$ on the compact trajectory interval up to and including the stop. Only visits containing a time with $S<1/2$ and $Q>4q$ matter. By continuity such a time has a left neighborhood in the component, even at the stop, and cannot be time zero because initial positions are bounded. These relevant components are disjoint compact intervals of positive length, so there are at most countably many since each contains a rational time. At each left endpoint $S=2$ or $Q=q$, by maximality. Throughout such a visit, including any stop endpoint, for the closest-pair variables,
 $$ W\lesssim v,\quad W\gtrsim Q,\quad
 |\mathbf L(t)-\mathbf L(t')|\lesssim q^{-3}=v^{-6/5}. \tag{4} $$
 The first bound uses $D\gtrsim v^{-2}$ and the stopping estimates, the second is (2). The last follows by subtracting the common exterior acceleration at the triple center. Each remaining force per unit mass is $O(S Q^{-3})$ and the internal torques cancel.
@@ -167,7 +167,9 @@ Here are details. While the pair is closest and $p$ differs from its reference v
 $$ {C\over w_*}\int_{\mathbb R}
   \big((L_*/w_*)^2+s^2\big)^{-k/2}\,ds
  \lesssim w_*^{-1}(L_*/w_*)^{1-k}. $$
-For $k=2$ the momentum change is at most $C/L_*$, small compared with $w_*$ for large $K_*$. Continuity in both directions proves the claim. The visit lasts $O(1/w_*)$ since $S<2$.
+Explicitly, for $D\ge B>0$, $|s|\le D$ and $s'\ge W_0>0$ the derivative of $\arctan(s/B)$ is at least $B W_0/(2D^2)$. Thus the two integrals are at most $2\pi/(B W_0)$ and $2\pi/(B^3 W_0)$ respectively. In the formal argument $w$ in the fast reference estimates denotes the norm of the reference momentum, comparable to $w_*$, and $L$ in those estimates denotes half the reference spin magnitude. One can take $B=L/(4w)$, $W_0=w/(2\mu_y)$ in the bootstrap with momentum variation at most $w/2$.
+
+For $k=2$ the momentum change is at most $C/L_*$, small compared with $w_*$ for large $K_*$. Continuity in both directions proves the claim. The visit lasts $O(1/w_*)$ since $S\le 2$.
 
 During such a visit containing an important time, $Q>2q$ throughout because the exterior speeds are $O(v)$ and $v/w_*\le v^{1/4}$. It begins through $S=2$, as initial positions are bounded. The portion down to $S<1/2$ has integral of $(-\dot S)_+$ on $1\le S\le2$ at least one, where $r_+=\max(0,r)$. On this slab $|\dot S|\lesssim w$ and (5) holds. Hence its inner cost is at least $c(1+w_*L_*)^{-3}$.
 
@@ -180,7 +182,7 @@ This uses $w_*\lesssim v$, and holds even if the integration interval cuts off t
 
 In a visit which is not fast and contains an important time, $L\lesssim v^{-3/4}$ throughout. To see it first at the test time, for a triple-stop state use $L\lesssim C_A/v$. For work with $w\ge v^{3/4}$ use the failure of the fast test. With smaller $w$ the direct exclusion gives $D\lesssim v^{-3/2}$, so $D w\lesssim v^{-3/4}$. Then use (4). In particular $w L$ stays bounded, using the fast test whenever $w\ge v^{3/4}$.
 
-The visit must enter through $S=2$ or $Q=q$. In the first case its inner cost is bounded below by a fixed positive constant as above. In the second, the outer cost is bounded below by a fixed positive constant during the change from $q$ to $2q$. Ties at entry are harmless. Thus a single such visit is already negligible in initial measure.
+The visit must enter through $S=2$ or $Q=q$. In the first case its inner cost is bounded below by a fixed positive constant as above. In the second, the outer cost is bounded below by a fixed positive constant during the change from $q$ to $2q$. Follow just one of the three smooth exterior distances realizing the minimum at entry, until that distance first reaches $2q$. On this part $Q$ is between $q$ and $2q$, and the outer cost dominates the speed of the chosen distance divided by $q$. Ties at entry are harmless. Thus a single such visit is already negligible in initial measure.
 
 ## 8. Conclusion
 
