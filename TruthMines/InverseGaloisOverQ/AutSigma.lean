@@ -2473,39 +2473,39 @@ private lemma prodL3_lhs_cert :
     (forcePoly2DS mtOk18 fun mt =>
      forcePoly2DS lhsL3MidOk18 fun A =>
      forcePoly2DS dhWdhL3Ok18 fun B =>
-     forcePoly2DS (ok18Kron2DShiftMt mt 15 A B) fun P =>
-     poly3DEqFast prodL3Ok18 (l2448RedFused P)) = true := by
+     forcePoly2DS (ok18Kron2DFast2 mt 15 A B) fun P =>
+     poly3DEqFast prodL3Ok18 (l2448RedPacked P)) = true := by
   decide +kernel
 
 lemma prodL3_lhs_eq :
-    prodL3Ok18 = l2448Red (ok18Kron2DFast 15 lhsL3MidOk18 dhWdhL3Ok18) := by
+    prodL3Ok18 = l2448RedPacked (ok18Kron2DFast 15 lhsL3MidOk18 dhWdhL3Ok18) := by
   have h := prodL3_lhs_cert
-  simp only [forcePoly2DS_eq, ok18Kron2DShiftMt_eq, l2448RedFused_eq] at h
+  simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
 private lemma prodL3_rhs_cert :
     (forcePoly2DS mtOk18 fun mt =>
      forcePoly2DS rhsL3MidOk18 fun C =>
      forcePoly2DS gamWgamL3Ok18 fun D =>
-     forcePoly2DS (ok18Kron2DShiftMt mt 15 C D) fun P =>
-     poly3DEqFast prodL3Ok18 (l2448RedFused P)) = true := by
+     forcePoly2DS (ok18Kron2DFast2 mt 15 C D) fun P =>
+     poly3DEqFast prodL3Ok18 (l2448RedPacked P)) = true := by
   decide +kernel
 
 lemma prodL3_rhs_eq :
-    prodL3Ok18 = l2448Red (ok18Kron2DFast 15 rhsL3MidOk18 gamWgamL3Ok18) := by
+    prodL3Ok18 = l2448RedPacked (ok18Kron2DFast 15 rhsL3MidOk18 gamWgamL3Ok18) := by
   have h := prodL3_rhs_cert
-  simp only [forcePoly2DS_eq, ok18Kron2DShiftMt_eq, l2448RedFused_eq] at h
+  simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
 lemma cert_L3_mul_eq :
     evalL2448 lhsL3MidOk18 * evalL2448 dhWdhL3Ok18 =
       evalL2448 rhsL3MidOk18 * evalL2448 gamWgamL3Ok18 := by
   have h1 : evalL2448 prodL3Ok18 = evalL2448 lhsL3MidOk18 * evalL2448 dhWdhL3Ok18 := by
-    rw [prodL3_lhs_eq, evalL2448_l2448Red,
+    rw [prodL3_lhs_eq, evalL2448_l2448RedPacked,
       evalL2448_ok18Kron2DFast (nA := 17) (sA := 8) (nB := 17) (sB := 8) lhsL3MidOk18 dhWdhL3Ok18
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
   have h2 : evalL2448 prodL3Ok18 = evalL2448 rhsL3MidOk18 * evalL2448 gamWgamL3Ok18 := by
-    rw [prodL3_rhs_eq, evalL2448_l2448Red,
+    rw [prodL3_rhs_eq, evalL2448_l2448RedPacked,
       evalL2448_ok18Kron2DFast (nA := 17) (sA := 8) (nB := 17) (sB := 8) rhsL3MidOk18 gamWgamL3Ok18
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
   exact h1.symm.trans h2
@@ -2520,22 +2520,22 @@ theorem sigmaMultL_sq_mul_gammaL : sigmaMultL ^ 2 * gammaL = sigmaL2448 gammaL :
   have hz : evalL2448 lhsL3MidOk18 * evalL2448 dhWdhL3Ok18 =
       evalL2448 rhsL3MidOk18 * evalL2448 gamWgamL3Ok18 := cert_L3_mul_eq
   have hl1 : evalL2448 lhsL3MidOk18 = evalL2448 cTmuOk18 ^ 2 := by
-    rw [lhsL3MidOk18_eq, evalL2448_l2448Red,
+    rw [lhsL3MidOk18_eq, evalL2448_l2448RedPacked,
       evalL2448_ok18Kron2DFast (nA := 17) (sA := 8) (nB := 17) (sB := 8) cTmuOk18 cTmuOk18
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
     ring
   have hr1 : evalL2448 rhsL3MidOk18 = evalL2448 dlOk18 ^ 2 := by
-    rw [rhsL3MidOk18_eq, evalL2448_l2448Red,
+    rw [rhsL3MidOk18_eq, evalL2448_l2448RedPacked,
       evalL2448_ok18Kron2DFast (nA := 17) (sA := 8) (nB := 17) (sB := 8) dlOk18 dlOk18
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
     ring
   have hl2 : evalL2448 dhWdhL3Ok18 = algebraMap E144 L2448 h8DerivE * evalL2448 wDhSigmaOk18 := by
-    rw [dhWdhL3Ok18_eq, evalL2448_l2448Red,
+    rw [dhWdhL3Ok18_eq, evalL2448_l2448RedPacked,
       evalL2448_ok18Kron2DFast (nA := 1) (sA := 8) (nB := 17) (sB := 8) [dhOk18] wDhSigmaOk18
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
     simp [evalL2448, evalE144_dhOk18]
   have hr2 : evalL2448 gamWgamL3Ok18 = algebraMap E144 L2448 gammaNumE * evalL2448 wGamSigmaOk18 := by
-    rw [gamWgamL3Ok18_eq, evalL2448_l2448Red,
+    rw [gamWgamL3Ok18_eq, evalL2448_l2448RedPacked,
       evalL2448_ok18Kron2DFast (nA := 1) (sA := 8) (nB := 17) (sB := 8) [aGamOk18] wGamSigmaOk18
         (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)]
     have hgn : evalL2448 [aGamOk18] = algebraMap E144 L2448 gammaNumE := by

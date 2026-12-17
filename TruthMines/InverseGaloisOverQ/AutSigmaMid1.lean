@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.InverseGaloisOverQ.AutSigmaW2
+public import TruthMines.InverseGaloisOverQ.L2448Packed
 
 /-!
 # Weyl Kummer Intermediate Squares (`lhsL3Mid`, `rhsL3Mid`)
@@ -6288,25 +6289,25 @@ def rhsL3MidOk18 : List (List (List ℤ)) :=
 private lemma lhsL3MidOk18_cert :
     (forcePoly2DS mtOk18 fun mt =>
      forcePoly2DS cTmuOk18 fun A =>
-     forcePoly2DS (ok18Kron2DShiftMt mt 15 A A) fun P =>
-     poly3DEqFast lhsL3MidOk18 (l2448RedFused P)) = true := by
+     forcePoly2DS (ok18Kron2DFast2 mt 15 A A) fun P =>
+     poly3DEqFast lhsL3MidOk18 (l2448RedPacked P)) = true := by
   decide +kernel
 
-lemma lhsL3MidOk18_eq : lhsL3MidOk18 = l2448Red (ok18Kron2DFast 15 cTmuOk18 cTmuOk18) := by
+lemma lhsL3MidOk18_eq : lhsL3MidOk18 = l2448RedPacked (ok18Kron2DFast 15 cTmuOk18 cTmuOk18) := by
   have h := lhsL3MidOk18_cert
-  simp only [forcePoly2DS_eq, ok18Kron2DShiftMt_eq, l2448RedFused_eq] at h
+  simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
 private lemma rhsL3MidOk18_cert :
     (forcePoly2DS mtOk18 fun mt =>
      forcePoly2DS dlOk18 fun D =>
-     forcePoly2DS (ok18Kron2DShiftMt mt 15 D D) fun P =>
-     poly3DEqFast rhsL3MidOk18 (l2448RedFused P)) = true := by
+     forcePoly2DS (ok18Kron2DFast2 mt 15 D D) fun P =>
+     poly3DEqFast rhsL3MidOk18 (l2448RedPacked P)) = true := by
   decide +kernel
 
-lemma rhsL3MidOk18_eq : rhsL3MidOk18 = l2448Red (ok18Kron2DFast 15 dlOk18 dlOk18) := by
+lemma rhsL3MidOk18_eq : rhsL3MidOk18 = l2448RedPacked (ok18Kron2DFast 15 dlOk18 dlOk18) := by
   have h := rhsL3MidOk18_cert
-  simp only [forcePoly2DS_eq, ok18Kron2DShiftMt_eq, l2448RedFused_eq] at h
+  simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
 end TruthMines.InverseGaloisOverQ

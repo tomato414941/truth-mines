@@ -18,7 +18,7 @@ namespace TruthMines.InverseGaloisOverQ
 open Polynomial
 
 lemma cert_H0 :
-    cert2DAddCheckV8 15 cH1Ok18 cTb4Ok18 cA0TauOk18 dlOk18 = true := by
+    cert2DAddCheckPacked 15 cH1Ok18 cTb4Ok18 cA0TauOk18 dlOk18 = true := by
   decide +kernel
 
 noncomputable def tauBL : L2448 :=
@@ -29,31 +29,31 @@ theorem aeval_tauBL_f18 : aeval tauBL f18 = 0 := by
   have hD : D ≠ 0 := evalL2448_dlOk18_ne_zero
   have ht1 : evalL2448 cTaubOk18 = tauBL * D :=
     (inv_mul_cancel_right₀ hD (evalL2448 cTaubOk18)).symm
-  have h_tb2 := cert2D_mul_dl_of_subCheckV8 (by decide) (by decide) (by decide) cert_tb2
+  have h_tb2 := cert2D_mul_dl_of_subCheckPacked (by decide) (by decide) (by decide) cert_tb2
   have ht2 : evalL2448 cTb2Ok18 = tauBL ^ 2 * D := by
     apply mul_right_cancel₀ hD
     calc evalL2448 cTb2Ok18 * D = evalL2448 cTaubOk18 * evalL2448 cTaubOk18 := h_tb2.symm
       _ = (tauBL * D) * (tauBL * D) := by rw [ht1]
       _ = (tauBL ^ 2 * D) * D := by ring
-  have h_tb3 := cert2D_mul_dl_of_subCheckV8 (by decide) (by decide) (by decide) cert_tb3
+  have h_tb3 := cert2D_mul_dl_of_subCheckPacked (by decide) (by decide) (by decide) cert_tb3
   have ht3 : evalL2448 cTb3Ok18 = tauBL ^ 3 * D := by
     apply mul_right_cancel₀ hD
     calc evalL2448 cTb3Ok18 * D = evalL2448 cTb2Ok18 * evalL2448 cTaubOk18 := h_tb3.symm
       _ = (tauBL ^ 2 * D) * (tauBL * D) := by rw [ht2, ht1]
       _ = (tauBL ^ 3 * D) * D := by ring
-  have h_tb4 := cert2D_mul_dl_of_subCheckV8 (by decide) (by decide) (by decide) cert_tb4
+  have h_tb4 := cert2D_mul_dl_of_subCheckPacked (by decide) (by decide) (by decide) cert_tb4
   have ht4 : evalL2448 cTb4Ok18 = tauBL ^ 4 * D := by
     apply mul_right_cancel₀ hD
     calc evalL2448 cTb4Ok18 * D = evalL2448 cTb2Ok18 * evalL2448 cTb2Ok18 := h_tb4.symm
       _ = (tauBL ^ 2 * D) * (tauBL ^ 2 * D) := by rw [ht2]
       _ = (tauBL ^ 4 * D) * D := by ring
-  have h_H3 := cert2D_mul_dl_of_subCheckV8 (by decide) (by decide) (by decide) cert_H3
+  have h_H3 := cert2D_mul_dl_of_subCheckPacked (by decide) (by decide) (by decide) cert_H3
   rw [evalL2448_poly3DSub] at h_H3
-  have h_H2 := cert2D_mul_dl_of_subCheckV8 (by decide) (by decide) (by decide) cert_H2
+  have h_H2 := cert2D_mul_dl_of_subCheckPacked (by decide) (by decide) (by decide) cert_H2
   rw [evalL2448_poly3DSub] at h_H2
-  have h_H1 := cert2D_mul_dl_of_subCheckV8 (by decide) (by decide) (by decide) cert_H1
+  have h_H1 := cert2D_mul_dl_of_subCheckPacked (by decide) (by decide) (by decide) cert_H1
   rw [evalL2448_poly3DSub] at h_H1
-  have h_H0 := cert2D_add_zero_of_addCheckV8 (by decide) (by decide) (by decide) (by decide) cert_H0
+  have h_H0 := cert2D_add_zero_of_addCheckPacked (by decide) (by decide) (by decide) (by decide) cert_H0
   have hA4 : evalL2448 cA4TauOk18 =
       ((f18IntTail.getD 16 0 : ℤ) : L2448) * D + ((f18IntTail.getD 17 0 : ℤ) : L2448) * (tauBL * D) + tauBL ^ 2 * D := by
     unfold cA4TauOk18

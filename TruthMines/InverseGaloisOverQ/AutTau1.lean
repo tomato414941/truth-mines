@@ -6870,11 +6870,11 @@ def cTb3Ok18 : List (List (List ℤ)) :=
 ]
 
 lemma cert_tb2 :
-    cert2DSubCheckV8 15 cTaubOk18 cTaubOk18 cTb2Ok18 dlOk18 = true := by
+    cert2DSubCheckPacked 15 cTaubOk18 cTaubOk18 cTb2Ok18 dlOk18 = true := by
   decide +kernel
 
 lemma cert_tb3 :
-    cert2DSubCheckV8 15 cTb2Ok18 cTaubOk18 cTb3Ok18 dlOk18 = true := by
+    cert2DSubCheckPacked 15 cTb2Ok18 cTaubOk18 cTb3Ok18 dlOk18 = true := by
   decide +kernel
 
 end TruthMines.InverseGaloisOverQ

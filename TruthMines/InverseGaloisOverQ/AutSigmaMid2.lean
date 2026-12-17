@@ -3837,26 +3837,26 @@ private lemma dhWdhL3Ok18_cert :
     (forcePoly2DS mtOk18 fun mt =>
      forcePoly2DS [dhOk18] fun A =>
      forcePoly2DS wDhSigmaOk18 fun B =>
-     forcePoly2DS (ok18Kron2DShiftMt mt 15 A B) fun P =>
-     poly3DEqFast dhWdhL3Ok18 (l2448RedFused P)) = true := by
+     forcePoly2DS (ok18Kron2DFast2 mt 15 A B) fun P =>
+     poly3DEqFast dhWdhL3Ok18 (l2448RedPacked P)) = true := by
   decide +kernel
 
-lemma dhWdhL3Ok18_eq : dhWdhL3Ok18 = l2448Red (ok18Kron2DFast 15 [dhOk18] wDhSigmaOk18) := by
+lemma dhWdhL3Ok18_eq : dhWdhL3Ok18 = l2448RedPacked (ok18Kron2DFast 15 [dhOk18] wDhSigmaOk18) := by
   have h := dhWdhL3Ok18_cert
-  simp only [forcePoly2DS_eq, ok18Kron2DShiftMt_eq, l2448RedFused_eq] at h
+  simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
 private lemma gamWgamL3Ok18_cert :
     (forcePoly2DS mtOk18 fun mt =>
      forcePoly2DS [aGamOk18] fun A =>
      forcePoly2DS wGamSigmaOk18 fun B =>
-     forcePoly2DS (ok18Kron2DShiftMt mt 15 A B) fun P =>
-     poly3DEqFast gamWgamL3Ok18 (l2448RedFused P)) = true := by
+     forcePoly2DS (ok18Kron2DFast2 mt 15 A B) fun P =>
+     poly3DEqFast gamWgamL3Ok18 (l2448RedPacked P)) = true := by
   decide +kernel
 
-lemma gamWgamL3Ok18_eq : gamWgamL3Ok18 = l2448Red (ok18Kron2DFast 15 [aGamOk18] wGamSigmaOk18) := by
+lemma gamWgamL3Ok18_eq : gamWgamL3Ok18 = l2448RedPacked (ok18Kron2DFast 15 [aGamOk18] wGamSigmaOk18) := by
   have h := gamWgamL3Ok18_cert
-  simp only [forcePoly2DS_eq, ok18Kron2DShiftMt_eq, l2448RedFused_eq] at h
+  simp only [forcePoly2DS_eq, ok18Kron2DFast2_eq] at h
   exact poly3DEqFast_eq_true h
 
 end TruthMines.InverseGaloisOverQ
