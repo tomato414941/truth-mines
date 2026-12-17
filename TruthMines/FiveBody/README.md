@@ -46,8 +46,13 @@ $$ |B_k|\lesssim |x|^2 d_k^{-3},\qquad
 |\nabla_{y_k} B_k|\lesssim |x|^2 d_k^{-4} .$$
 For each $y_k$ use the derivative holding the binary center fixed. The $x$ equation is $\dot p_x=-\nabla_x(-m_1 m_2/|x|+\sum B_k)$, so that the binary terms cancel and
 $$ {d\over dt}\left(e_{12}+\sum B_k\right)=\sum \nabla_{y_k} B_k\cdot\dot y_k . $$
- The corrections at the two ends are each bounded in sum by $C A^{-3}v^2$, which we arrange to be below $v^2/8$. Thus the absolute change in the corrected energy is at least $v^2/4$, giving
+The corrections at the two ends are each bounded in sum by $C A^{-3}v^2$, which we arrange to be below $v^2/8$. Thus the absolute change in the corrected energy is at least $v^2/4$, giving
 $$ 1\lesssim \sum_k\int v^{-6}d_k^{-4}|\dot y_k|\,dt. \tag{1} $$
+
+For explicit constants set $M=m_1+m_2$, $c_0=2m_1m_2$. With $|x|\le c_0/v^2$ and $|x|\le d_k/2$ one has $|B_k|\le 3M m_k |x|^2/d_k^3$ and $|\nabla_{y_k} B_k|\le 38M m_k |x|^2/d_k^4$. Choosing $A/2$ so that $c_0\le A/4$ and $3M(\sum m_k)c_0^2/(A/2)^3\le 1/8$ gives
+$$ v^6\le 152M c_0^2 \int \sum_k m_k |\dot y_k|/d_k^4\,dt. $$
+The Lean theorem `PairMass.particle_crossing` proves this estimate starting with the individual equations of motion, using $A$ in its statement for the lower bound coefficient $A/2$ here.
+
 This pays for arbitrarily many changes without requiring one large kick. The remainder of the proof estimates both of these costs.
 
 ## 4. Volume estimates
