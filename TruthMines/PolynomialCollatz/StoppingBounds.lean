@@ -224,7 +224,7 @@ theorem witnessPolyOfDeg_monic_and_natDegree {p : ℕ} [Fact (Nat.Prime p)] {d :
     (witnessPolyOfDeg p d).Monic ∧ (witnessPolyOfDeg p d).natDegree = d := by
   have hp2 : 2 ≤ p := Nat.Prime.two_le Fact.out
   have ⟨hle, _⟩ := witnessPolyOfDeg_bounds hp2 hd
-  dsimp at hle
+  change 2 * p ^ Nat.log p ((d + 1) / 2) - 1 ≤ d at hle
   unfold witnessPolyOfDeg
   dsimp
   have hmon : (X ^ (d - (2 * p ^ Nat.log p ((d + 1) / 2) - 1)) *
@@ -254,6 +254,8 @@ theorem stoppingTime_witnessPolyOfDeg_ge {p : ℕ} [Fact (Nat.Prime p)] (hp : p 
     omega
   unfold witnessPolyOfDeg
   dsimp
+  change (2 * p) ^ (k + 1) - 2 + (d - (2 * p ^ k - 1)) ≤
+    stoppingTime (X ^ (d - (2 * p ^ k - 1)) * witnessPoly p (k + 1))
   rw [stoppingTime_X_pow_mul hnot_per]
   omega
 
