@@ -2,6 +2,7 @@ import TruthMines.ShannonCapacityComputability.FifoCommutingValue
 import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
 import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
+import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
 
 /-!
 # Meiburg's Reversible-Automaton Capacity Equality and Unmixed Quantum NPO Separations
@@ -396,5 +397,21 @@ theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
       reversibleCapacity G = shannonCapacity G :=
   ⟨sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt,
    reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
+
+/-- **Universal Auxiliary-Factor Multiplicativity Beyond `χ_c < 3` on the Petersen Graph `KG(5, 2)`**:
+Combines the exact auxiliary-channel multiplicative factor `Λ(KG(5, 2)) = 5 = α_f(KG(5, 2))`,
+the exact Shannon capacity `Θ(KG(5, 2)) = 4`, strict non-universality `Θ(KG(5, 2)) < Λ(KG(5, 2))`,
+and the asymptotic OR-power limit `lim_{n → ∞} Θ((KG(5, 2)^{⊠ n})ᶜ)^{1/n} = 2`. -/
+theorem petersen_universal_multiplicativity_summary :
+    auxiliaryFactor petersenGraph = 5 ∧
+      shannonCapacity petersenGraph = 4 ∧
+      shannonCapacity petersenGraph < auxiliaryFactor petersenGraph ∧
+      Filter.Tendsto
+        (fun n : ℕ => shannonCapacity (strongPower petersenGraph n)ᶜ ^ ((1 : ℝ) / (n : ℝ)))
+        Filter.atTop (nhds 2) :=
+  ⟨petersen_auxiliaryFactor_eq_five,
+   petersen_shannonCapacity_eq_four,
+   petersen_not_universal,
+   petersen_orPower_limit⟩
 
 end TruthMines.ShannonCapacityComputability
