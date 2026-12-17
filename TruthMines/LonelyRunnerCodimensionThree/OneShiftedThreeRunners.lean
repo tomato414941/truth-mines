@@ -19,10 +19,14 @@ codimension-`3` Lonely Runner spectra across all `n ≥ 4`:
    `ML(U_{a, b}) = s(a, b) / (4 s(a, b) + 1) = ML(T_{(1, 2, 3, 4 s(a, b))})`, where
    `s(a, b) = max(|3a - 2b|, |3a - b|, |a + b|, |2b - a|) ≥ 2`, hence
    `D(U_{a, b}) ∈ S_1(𝕋^4)`.
-3. **`one_shifted_three_runner_quarter` & `one_shifted_three_runner_rat`**: for every coprime
-   triple of positive integers `(v₀, v₁, v₂)` and every real shift `θ ∈ ℝ`, there exists `t ∈ ℝ`
-   with `distInt(v₀ t) ≥ 1 / 4`, `distInt(v₁ t) ≥ 1 / 4`, and `distInt(v₂ t + θ) ≥ 1 / 4` unless
-   `v₂ = 1` and `{v₀, v₁} = {1, 4m}` (`m ≥ 1`) with `distInt(θ - 1 / 2) < 1 / (16m)`.
+3. **`exists_b2ExtIndex_eq` & `subtorusMaxLoneliness_b2Ext_set_eq`**: surjectivity of `b2ExtIndex`
+   onto `{k : ℤ | 2 ≤ k}`, showing that the set of maximum loneliness values across the
+   `B_2`-extension family is `{k / (4k + 1) : k ≥ 2}`.
+4. **`one_shifted_three_runner_quarter_iff` & `one_shifted_three_runner_rat_iff`**: for every
+   coprime triple of positive integers `(v₀, v₁, v₂)` and every real shift `θ ∈ ℝ`, there exists
+   `t ∈ ℝ` with `distInt(v₀ t) ≥ 1 / 4`, `distInt(v₁ t) ≥ 1 / 4`, and `distInt(v₂ t + θ) ≥ 1 / 4`
+   **if and only if** `(v₀, v₁, v₂, θ)` avoids the exceptional window `v₂ = 1`,
+   `{v₀, v₁} = {1, 4m}` (`m ≥ 1`), and `distInt(θ - 1 / 2) < 1 / (16m)`.
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionThree
@@ -1876,5 +1880,206 @@ theorem one_shifted_three_runner_rat {r₀ r₁ r₂ : ℚ}
             = (((r₂ : ℝ) * sgn₂) * ((D : ℝ) / (G : ℝ))) * t₀ + θ := by ring
           _ = (v₂ : ℝ) * t₀ + θ := by rw [hr₂_sgn, hmul₂R]
       rwa [heq]
+
+/-- Every integer `k ≥ 2` is realized as `b2ExtIndex a b` for some `(a, b) ∈ ℤ^2 \ {(0, 0)}`:
+even values `k = 2m` occur at `(0, m)` and odd values `k = 2m + 1` occur at `(1, 1 - m)`. -/
+theorem exists_b2ExtIndex_eq {k : ℤ} (hk : 2 ≤ k) :
+    ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ b2ExtIndex a b = k := by
+  by_cases heven : k % 2 = 0
+  · refine ⟨0, k / 2, Or.inr (by omega), ?_⟩
+    unfold b2ExtIndex
+    simp only [abs_eq_max_neg]
+    omega
+  · refine ⟨1, 1 - k / 2, Or.inl (by omega), ?_⟩
+    unfold b2ExtIndex
+    simp only [abs_eq_max_neg]
+    omega
+
+/-- The set of maximum loneliness values attained across the `B_2`-extension family
+`b2ExtSubtorus a b` (`(a, b) ≠ (0, 0)`) is `{k / (4k + 1) : k ≥ 2}`. -/
+theorem subtorusMaxLoneliness_b2Ext_set_eq :
+    {x : ℝ | ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ x = subtorusMaxLoneliness (b2ExtSubtorus a b)} =
+      {x : ℝ | ∃ k : ℤ, 2 ≤ k ∧ x = (k : ℝ) / (4 * (k : ℝ) + 1)} := by
+  ext x
+  constructor
+  · rintro ⟨a, b, hab, rfl⟩
+    exact ⟨b2ExtIndex a b, two_le_b2ExtIndex hab, (subtorusMaxLoneliness_b2ExtSubtorus hab).1⟩
+  · rintro ⟨k, hk, rfl⟩
+    rcases exists_b2ExtIndex_eq hk with ⟨a, b, hab, hidx⟩
+    refine ⟨a, b, hab, ?_⟩
+    rw [(subtorusMaxLoneliness_b2ExtSubtorus hab).1, hidx]
+
+/-- Sharpness (necessity) on the `{1, 1, 4m}` exceptional window: for every `m ≥ 1` and
+`θ ∈ ℝ` with `distInt (θ - 1 / 2) < 1 / (16 * m)`, no `t ∈ ℝ` simultaneously achieves
+`distInt t ≥ 1 / 4`, `distInt (4m * t) ≥ 1 / 4`, and `distInt (t + θ) ≥ 1 / 4`. -/
+theorem not_exists_one_shifted_quarter_of_four_mul {m : ℤ} (hm : 1 ≤ m) {θ : ℝ}
+    (hθ : distInt (θ - 1 / 2) < 1 / (16 * (m : ℝ))) :
+    ¬ ∃ t : ℝ, 1 / 4 ≤ distInt t ∧
+      1 / 4 ≤ distInt ((4 * (m : ℝ)) * t) ∧
+      1 / 4 ≤ distInt (t + θ) := by
+  rintro ⟨t, ht0, ht1, ht2⟩
+  have hmR : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by linarith
+  let r : ℝ := Int.fract t
+  let kt : ℤ := ⌊t⌋
+  have hr_eq : t = r + (kt : ℝ) := by dsimp [r, kt]; linarith [Int.floor_add_fract t]
+  have hr_lo : 1 / 4 ≤ r := le_trans ht0 (min_le_left _ _)
+  have hr_hi : r ≤ 3 / 4 := by
+    have h : 1 / 4 ≤ 1 - Int.fract t := le_trans ht0 (min_le_right _ _)
+    dsimp [r]; linarith
+  let s : ℝ := Int.fract (θ - 1 / 2)
+  have hs0 : 0 ≤ s := Int.fract_nonneg _
+  have hs1 : s < 1 := Int.fract_lt_one _
+  have hs_eq : θ - 1 / 2 = s + (⌊θ - 1 / 2⌋ : ℝ) := by
+    dsimp [s]; linarith [Int.floor_add_fract (θ - 1 / 2)]
+  have hδ_ex : ∃ (z : ℤ) (δ : ℝ), θ = 1 / 2 + δ + (z : ℝ) ∧ |δ| < 1 / (16 * (m : ℝ)) := by
+    by_cases hslt : s < 1 / 2
+    · refine ⟨⌊θ - 1 / 2⌋, s, by linarith, ?_⟩
+      have hd : distInt (θ - 1 / 2) = s := min_eq_left (by dsimp [s] at hslt ⊢; linarith)
+      rw [abs_of_nonneg hs0, ← hd]
+      exact hθ
+    · refine ⟨⌊θ - 1 / 2⌋ + 1, s - 1, by push_cast; linarith, ?_⟩
+      have hd : distInt (θ - 1 / 2) = 1 - s :=
+        min_eq_right (by dsimp [s] at hslt ⊢; linarith)
+      have habs : |s - 1| = 1 - s := by rw [abs_of_neg (by linarith)]; ring
+      rw [habs, ← hd]
+      exact hθ
+  rcases hδ_ex with ⟨zθ, δ, hθ_eq, hδ_lt⟩
+  rw [abs_lt] at hδ_lt
+  have hprod : (4 * (m : ℝ)) * (1 / (16 * (m : ℝ))) = 1 / 4 := by
+    field_simp [ne_of_gt hm_pos]; ring
+  by_cases hleft : r < 1 / 4 + 1 / (16 * (m : ℝ))
+  · have hbound := distInt_le_abs_sub_int ((4 * (m : ℝ)) * t) (4 * m * kt + m)
+    have hdiff : (4 * (m : ℝ)) * t - ((4 * m * kt + m : ℤ) : ℝ) =
+        (4 * (m : ℝ)) * r - (m : ℝ) := by
+      rw [hr_eq]; push_cast; ring
+    rw [hdiff] at hbound
+    have hlo : (0 : ℝ) ≤ (4 * (m : ℝ)) * r - (m : ℝ) := by nlinarith
+    have hhi : (4 * (m : ℝ)) * r - (m : ℝ) < 1 / 4 := by nlinarith
+    rw [abs_of_nonneg hlo] at hbound
+    linarith
+  · by_cases hright : 3 / 4 - 1 / (16 * (m : ℝ)) < r
+    · have hbound := distInt_le_abs_sub_int ((4 * (m : ℝ)) * t) (4 * m * kt + 3 * m)
+      have hdiff : (4 * (m : ℝ)) * t - ((4 * m * kt + 3 * m : ℤ) : ℝ) =
+          (4 * (m : ℝ)) * r - 3 * (m : ℝ) := by
+        rw [hr_eq]; push_cast; ring
+      rw [hdiff] at hbound
+      have hhi : (4 * (m : ℝ)) * r - 3 * (m : ℝ) ≤ 0 := by nlinarith
+      have hlo : -(1 / 4 : ℝ) < (4 * (m : ℝ)) * r - 3 * (m : ℝ) := by nlinarith
+      rw [abs_of_nonpos hhi] at hbound
+      linarith
+    · have hbound := distInt_le_abs_sub_int (t + θ) (kt + zθ + 1)
+      have hdiff : (t + θ) - ((kt + zθ + 1 : ℤ) : ℝ) = r - 1 / 2 + δ := by
+        rw [hr_eq, hθ_eq]; push_cast; ring
+      rw [hdiff] at hbound
+      have habs : |r - 1 / 2 + δ| < 1 / 4 := by
+        rw [abs_lt]
+        constructor <;> linarith [hδ_lt.1, hδ_lt.2]
+      linarith
+
+/-- **Sharp One-Shifted Three-Runner Theorem at Threshold `1 / 4` (Biconditional Form)**:
+for coprime positive integers `v₀, v₁, v₂ ≥ 1` (`Int.gcd ((Int.gcd v₀ v₁ : ℤ)) v₂ = 1`) and any
+real shift `θ ∈ ℝ`, there exists `t ∈ ℝ` with `distInt (v₀ t) ≥ 1 / 4`, `distInt (v₁ t) ≥ 1 / 4`,
+and `distInt (v₂ t + θ) ≥ 1 / 4` **if and only if** `(v₀, v₁, v₂, θ)` does not lie in the
+exceptional window `v₂ = 1`, `{v₀, v₁} = {1, 4m}` (`m ≥ 1`), and
+`distInt (θ - 1 / 2) < 1 / (16m)`. -/
+theorem one_shifted_three_runner_quarter_iff {v₀ v₁ v₂ : ℤ}
+    (hv₀ : 1 ≤ v₀) (hv₁ : 1 ≤ v₁) (hv₂ : 1 ≤ v₂)
+    (hgcd : Int.gcd ((Int.gcd v₀ v₁ : ℤ)) v₂ = 1) (θ : ℝ) :
+    (∃ t : ℝ, 1 / 4 ≤ distInt ((v₀ : ℝ) * t) ∧
+      1 / 4 ≤ distInt ((v₁ : ℝ) * t) ∧
+      1 / 4 ≤ distInt ((v₂ : ℝ) * t + θ)) ↔
+    ¬ ((v₂ = 1 ∧ v₀ = 1 ∧ 4 ∣ v₁ ∧ distInt (θ - 1 / 2) < 1 / (4 * (v₁ : ℝ))) ∨
+       (v₂ = 1 ∧ v₁ = 1 ∧ 4 ∣ v₀ ∧ distInt (θ - 1 / 2) < 1 / (4 * (v₀ : ℝ)))) := by
+  constructor
+  · rintro ⟨t, ht0, ht1, ht2⟩ hbad
+    rcases hbad with ⟨hv₂1, hv₀1, ⟨m, hm_eq⟩, hθ⟩ | ⟨hv₂1, hv₁1, ⟨m, hm_eq⟩, hθ⟩
+    · have hm1 : 1 ≤ m := by omega
+      have hθ' : distInt (θ - 1 / 2) < 1 / (16 * (m : ℝ)) := by
+        have hv₁R : 4 * (v₁ : ℝ) = 16 * (m : ℝ) := by rw [hm_eq]; push_cast; ring
+        rwa [← hv₁R]
+      apply not_exists_one_shifted_quarter_of_four_mul hm1 hθ'
+      refine ⟨t, ?_, ?_, ?_⟩
+      · simpa [hv₀1] using ht0
+      · have : (v₁ : ℝ) * t = (4 * (m : ℝ)) * t := by rw [hm_eq]; push_cast; ring
+        rwa [← this]
+      · simpa [hv₂1] using ht2
+    · have hm1 : 1 ≤ m := by omega
+      have hθ' : distInt (θ - 1 / 2) < 1 / (16 * (m : ℝ)) := by
+        have hv₀R : 4 * (v₀ : ℝ) = 16 * (m : ℝ) := by rw [hm_eq]; push_cast; ring
+        rwa [← hv₀R]
+      apply not_exists_one_shifted_quarter_of_four_mul hm1 hθ'
+      refine ⟨t, ?_, ?_, ?_⟩
+      · simpa [hv₁1] using ht1
+      · have : (v₀ : ℝ) * t = (4 * (m : ℝ)) * t := by rw [hm_eq]; push_cast; ring
+        rwa [← this]
+      · simpa [hv₂1] using ht2
+  · intro hnot
+    rcases one_shifted_three_runner_quarter hv₀ hv₁ hv₂ hgcd θ with h1 | h2 | hex
+    · exact False.elim (hnot (Or.inl h1))
+    · exact False.elim (hnot (Or.inr h2))
+    · exact hex
+
+private lemma distInt_eq_of_abs_eq {a b : ℝ} (h : |a| = |b|) : distInt a = distInt b := by
+  rcases abs_eq_abs.mp h with rfl | rfl
+  · rfl
+  · rw [distInt_neg]
+
+/-- **Sharp Rational One-Shifted Three-Runner Theorem at Threshold `1 / 4` (Biconditional Form)**:
+for nonzero rationals `r₀, r₁, r₂ ≠ 0` and any real shift `θ ∈ ℝ`, there exists `t ∈ ℝ` with
+`distInt (r₀ t) ≥ 1 / 4`, `distInt (r₁ t) ≥ 1 / 4`, and `distInt (r₂ t + θ) ≥ 1 / 4` **if and only
+if** `{|r₀|, |r₁|} = {|r₂|, 4m |r₂|}` (`m ≥ 1`) with `distInt (θ - 1 / 2) < 1 / (16m)` does not
+hold. -/
+theorem one_shifted_three_runner_rat_iff {r₀ r₁ r₂ : ℚ}
+    (hr₀ : r₀ ≠ 0) (hr₁ : r₁ ≠ 0) (hr₂ : r₂ ≠ 0) (θ : ℝ) :
+    (∃ t : ℝ, 1 / 4 ≤ distInt ((r₀ : ℝ) * t) ∧
+      1 / 4 ≤ distInt ((r₁ : ℝ) * t) ∧
+      1 / 4 ≤ distInt ((r₂ : ℝ) * t + θ)) ↔
+    ¬ ((∃ m : ℤ, 1 ≤ m ∧ |r₀| = |r₂| ∧ |r₁| = (4 * m : ℚ) * |r₂| ∧
+         distInt (θ - 1 / 2) < 1 / (16 * (m : ℝ))) ∨
+       (∃ m : ℤ, 1 ≤ m ∧ |r₁| = |r₂| ∧ |r₀| = (4 * m : ℚ) * |r₂| ∧
+         distInt (θ - 1 / 2) < 1 / (16 * (m : ℝ)))) := by
+  constructor
+  · rintro ⟨t, ht0, ht1, ht2⟩ hbad
+    rcases hbad with ⟨m, hm1, hr02, hr12, hθ⟩ | ⟨m, hm1, hr12, hr02, hθ⟩
+    · apply not_exists_one_shifted_quarter_of_four_mul hm1 hθ
+      have hr02R : |(r₀ : ℝ)| = |(r₂ : ℝ)| := by
+        have h := congrArg (fun q : ℚ ↦ (q : ℝ)) hr02
+        simpa [Rat.cast_abs] using h
+      have hr12R : |(r₁ : ℝ)| = (4 * (m : ℝ)) * |(r₂ : ℝ)| := by
+        have h := congrArg (fun q : ℚ ↦ (q : ℝ)) hr12
+        simpa [Rat.cast_abs] using h
+      have h4m_nn : (0 : ℝ) ≤ 4 * (m : ℝ) := by
+        have : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
+        linarith
+      refine ⟨(r₂ : ℝ) * t, ?_, ?_, ht2⟩
+      · have habs : |(r₂ : ℝ) * t| = |(r₀ : ℝ) * t| := by
+          rw [abs_mul, abs_mul, hr02R]
+        rwa [distInt_eq_of_abs_eq habs]
+      · have habs : |(4 * (m : ℝ)) * ((r₂ : ℝ) * t)| = |(r₁ : ℝ) * t| := by
+          rw [abs_mul, abs_of_nonneg h4m_nn, abs_mul, abs_mul, hr12R]; ring
+        rwa [distInt_eq_of_abs_eq habs]
+    · apply not_exists_one_shifted_quarter_of_four_mul hm1 hθ
+      have hr12R : |(r₁ : ℝ)| = |(r₂ : ℝ)| := by
+        have h := congrArg (fun q : ℚ ↦ (q : ℝ)) hr12
+        simpa [Rat.cast_abs] using h
+      have hr02R : |(r₀ : ℝ)| = (4 * (m : ℝ)) * |(r₂ : ℝ)| := by
+        have h := congrArg (fun q : ℚ ↦ (q : ℝ)) hr02
+        simpa [Rat.cast_abs] using h
+      have h4m_nn : (0 : ℝ) ≤ 4 * (m : ℝ) := by
+        have : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm1
+        linarith
+      refine ⟨(r₂ : ℝ) * t, ?_, ?_, ht2⟩
+      · have habs : |(r₂ : ℝ) * t| = |(r₁ : ℝ) * t| := by
+          rw [abs_mul, abs_mul, hr12R]
+        rwa [distInt_eq_of_abs_eq habs]
+      · have habs : |(4 * (m : ℝ)) * ((r₂ : ℝ) * t)| = |(r₀ : ℝ) * t| := by
+          rw [abs_mul, abs_of_nonneg h4m_nn, abs_mul, abs_mul, hr02R]; ring
+        rwa [distInt_eq_of_abs_eq habs]
+  · intro hnot
+    rcases one_shifted_three_runner_rat hr₀ hr₁ hr₂ θ with h1 | h2 | hex
+    · exact False.elim (hnot (Or.inl h1))
+    · exact False.elim (hnot (Or.inr h2))
+    · exact hex
 
 end TruthMines.LonelyRunnerCodimensionThree

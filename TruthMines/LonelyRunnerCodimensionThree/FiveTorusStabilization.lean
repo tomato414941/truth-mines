@@ -1,39 +1,34 @@
 import TruthMines.LonelyRunnerCodimensionThree.OneShiftedThreeRunners
 
+set_option autoImplicit false
+
 /-!
-# Classification of `2`-Dimensional Subtori of `𝕋^5` Below `1 / 4` and Unconditional `n ≥ 4` Codimension-Three Top-Band Stabilization
+# Master Rational Five-Form Dichotomy Below `1 / 4`
 
-This module completes the `n = 5` to `n = 4` top-band bridge in codimension `3`:
+This module proves the rational `5`-form classification engine (`fiveFormDichotomy_all`) used by
+`TopBandStabilization.lean` to classify proper no-free-coordinate `2`-dimensional subtori of
+`(ℝ/ℤ)^5` below `1 / 4` (settling the subtorus formulation of V. Bonfioli's Conjecture 6,
+`doi:10.5281/zenodo.24357912`, Nov 2026, Section 7, at `n = 5`) and deduce full `n ≥ 4`
+codimension-`3` spectrum stabilization on `(1 / 4, 1 / 2]`:
 
-1. **Five-Form Classification Below `1 / 4` (`fiveForm_loneliness_ge_quarter_or_b2Ext`)**:
-   Every rational `5`-form subtorus
-   `{((w - u)/2, (w + u)/2, α u, β w, c_u u + c_w w) + z : (u, w) ∈ ℝ^2, z ∈ ℤ^5}`
-   with `α > 0`, `β > 0`, and `(c_u, c_w) ≠ (0, 0)` either admits `(u, w) ∈ ℝ^2` with all five
-   coordinates at torus distance `≥ 1 / 4`, or coincides up to a signed coordinate permutation
-   with a `B_2`-extension subtorus
-   `b2ExtSubtorus a b = {(X, Y, X + Y, X + 2Y, 4(aX + bY))}` (`(a, b) ∈ ℤ^2 \ {(0, 0)}`).
-
-2. **Complete Classification of Proper No-Free-Coordinate `2`-Subtori of `𝕋^5` Below `1 / 4`
-   (`five_no_free_coord_below_quarter_eq_b2Ext`)**:
-   Every proper no-free-coordinate `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^5` with
-   `subtorusMaxLoneliness U < 1 / 4` (equivalently `1 / 4 < subtorusCenterDist U`) is a signed
-   coordinate permutation of `b2ExtSubtorus a b` for some `(a, b) ∈ ℤ^2 \ {(0, 0)}`, hence satisfies
-   `subtorusMaxLoneliness U = s / (4 * s + 1)` (`s = b2ExtIndex a b ≥ 2`) and
-   `subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 4`.
-   This resolves the subtorus formulation of V. Bonfioli's Conjecture 6 (`doi:10.5281/zenodo.24357912`, Nov 2026, Section 7) at `n = 5`
-   (further proving `4`-divisibility of the fifth form and the exact closed-form value) and closes
-   the `3 / 13 ≤ ML < 1 / 4` gap at `n = 5` beyond Yi, Gill, Kim & Bu (`arXiv:2610.40694v3`,
-   Theorem 1.7 & Supplement B Theorem B1.1(2)) without external finite enumeration.
-
-3. **Unconditional Full `n ≥ 4` Top-Band Stabilization in Codimension `3`
-   (`five_subtorus_spectrum_above_quarter_eq_four` &
-   `codim_three_spectrum_stabilizes_above_quarter_from_four`)**:
-   `S_2(𝕋^5) ∩ (1 / 4, 1 / 2] = S_1(𝕋^4) ∩ (1 / 4, 1 / 2]`, and hence unconditionally for every
-   `n ≥ 4`,
-   `S_{n - 3}(𝕋^n) ∩ (1 / 4, 1 / 2] = S_1(𝕋^4) ∩ (1 / 4, 1 / 2]`,
-   resolving Giri & Kravitz (*Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6) and
-   Trakulthongchai (`arXiv:2611.38398v1`, Conjecture 1.1) on the entire top band `(1 / 4, 1 / 2]`
-   in codimension `3`.
+1. **Signed Coordinate Permutations (`IsSignedCoordPerm`, Section 1)**:
+   Hyperoctahedral (`B_n`) invariance of subtorus dimension (`isSubtorusOfDim_of_isSignedCoordPerm`),
+   maximum loneliness (`subtorusMaxLoneliness_of_isSignedCoordPerm`), and center distance
+   (`subtorusCenterDist_of_isSignedCoordPerm`).
+2. **Five-Form Symmetries, Diamond-Segment Witnesses, and `B_2`-Extension Equivalences (Section 2)**:
+   Sign and swap symmetries of `fiveFormSubtorus α β cu cw`, convex diamond-box segment criterion
+   (`exists_witness_of_diamond_segment`), and explicit `GL_2(ℚ)` equivalences with
+   `b2ExtSubtorus a' b'` for the five sub-quarter families `F1 (1, 1, 2p, 2q)` (`2 ∣ p + q`,
+   `fiveForm_b2Ext_F1`), `F2 (1/2, 1/2, 2p, 2q)` (`fiveForm_b2Ext_F2`), `F3a (4m, 1, 1, 0)`
+   (`fiveForm_b2Ext_F3a`), `F3b (1, 4m, 3/2, 1/2)` (`fiveForm_b2Ext_F3b`), and `F4 (2m, 1/2, 1/2, 0)`
+   (`fiveForm_b2Ext_F4`).
+3. **Master Rational Five-Form Dichotomy (`fiveFormDichotomy_all`, Section 3)**:
+   For all `α ≠ 0`, `β ≠ 0`, and `(c_u, c_w) ≠ (0, 0)` in `ℚ`, `FiveFormDichotomy α β cu cw` holds
+   (split across Case A `cu = 0 ∨ cw = 0` in `fiveFormDichotomy_of_zero_coeff`, Case B
+   `2α ∉ ℤ ∨ 2β ∉ ℤ` in `fiveFormDichotomy_caseB`, and Case C `α = A/2, β = B/2` in
+   `fiveFormDichotomy_caseC`): either there exists `(u, w) ∈ ℝ^2` where all five coordinates of
+   `fiveFormVec α β cu cw u w` have torus distance `≥ 1 / 4`, or `fiveFormSubtorus α β cu cw` is a
+   signed coordinate permutation of `b2ExtSubtorus a b` for some `(a, b) ∈ ℤ^2 \ {(0, 0)}`.
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionThree

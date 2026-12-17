@@ -1683,7 +1683,7 @@ theorem five_subtorus_spectrum_above_quarter_eq_four :
     exact ⟨lonelyRunnerSpectrum_mono_succ 1 (by norm_num : 0 < 4) hd4, hd_Ioc⟩
 
 /-- **Theorem (Full Unconditional `n ≥ 4` Top-Band Dimension-Stabilization in Codimension `3`,
-Resolving Giri & Kravitz Problem 1.6 / Conjecture 1.5 and Trakulthongchai Conjecture 1.1 on
+Settling Giri & Kravitz Problem 1.6 and Trakulthongchai Conjecture 1.1 in Codimension `3` on
 `(1 / 4, 1 / 2]`)**:
 for every `n ≥ 4`, the codimension-`3` Lonely Runner spectrum `S_{n - 3}(𝕋^n)` on `(1 / 4, 1 / 2]`
 coincides identically with the `1`-dimensional (`4`-runner) spectrum `S_1(𝕋^4) ∩ (1 / 4, 1 / 2]`:

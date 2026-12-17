@@ -89,31 +89,34 @@ Because `S_{n - 2}(𝕋^n) ⊆ [0, 1/4]` (`codim_le_two_loneliness_ge_quarter`) 
      `(X, Y) = (2/9, 5/9)`).
    * Consequently, `∀ n ≥ 5, S_{n - 3}(𝕋^n) ∩ (1/4, 1/2] = S_2(𝕋^5) ∩ (1/4, 1/2]`.
 2. **Sharp One-Shifted Three-Runner Theorem at Threshold `1/4`
-   (`one_shifted_three_runner_quarter`, `one_shifted_three_runner_rat` in
-   `OneShiftedThreeRunners.lean`)**:
-   For coprime positive integers `v_0, v_1, v_2 ≥ 1` (`Nat.gcd (Nat.gcd v_0 v_1) v_2 = 1`) and any
-   real shift `θ ∈ ℝ`, there exists `t ∈ ℝ` satisfying
-   `distInt (v_0 t) ≥ 1/4`, `distInt (v_1 t) ≥ 1/4`, and `distInt (v_2 t + θ) ≥ 1/4`
-   **if and only if** `(v_0, v_1, v_2, θ)` does not belong to the exceptional locus
-   `v_2 = 1`, `{v_0, v_1} = {1, 4m}` (`m ≥ 1`), and `distInt (θ - 1/2) < 1 / (16m)`.
-3. **Exact Closed-Form Loneliness of the Infinite `B_2`-Extension Family `U_{a, b} ⊆ 𝕋^5`
-   (`subtorusMaxLoneliness_b2ExtSubtorus`, `subtorusCenterDist_b2ExtSubtorus_mem_four` in
-   `OneShiftedThreeRunners.lean` & `TopBandStabilization.lean`)**:
+   (`one_shifted_three_runner_quarter_iff`, `one_shifted_three_runner_rat_iff`,
+   `not_exists_one_shifted_quarter_of_four_mul` in `OneShiftedThreeRunners.lean`)**:
+   For coprime positive integers `v₀, v₁, v₂ : ℤ` (`1 ≤ v₀, v₁, v₂`,
+   `Int.gcd ((Int.gcd v₀ v₁ : ℤ)) v₂ = 1`) and any real shift `θ ∈ ℝ`, there exists `t ∈ ℝ`
+   satisfying `distInt (v₀ t) ≥ 1/4`, `distInt (v₁ t) ≥ 1/4`, and `distInt (v₂ t + θ) ≥ 1/4`
+   **if and only if** `(v₀, v₁, v₂, θ)` does not belong to the exceptional locus
+   `v₂ = 1`, `{v₀, v₁} = {1, 4m}` (`m ≥ 1`, equivalently `4 ∣ v₁` or `4 ∣ v₀`), and
+   `distInt (θ - 1/2) < 1 / (16m)`.
+3. **Exact Closed-Form Loneliness and Value Range of the Infinite `B_2`-Extension Family
+   `U_{a, b} ⊆ 𝕋^5` (`subtorusMaxLoneliness_b2ExtSubtorus`, `exists_b2ExtIndex_eq`,
+   `subtorusMaxLoneliness_b2Ext_set_eq` in `OneShiftedThreeRunners.lean`)**:
    For every `(a, b) ∈ ℤ^2 \ {(0, 0)}`, let
    `U_{a, b} = {(X, Y, X + Y, X + 2Y, 4(a X + b Y))} + ℤ^5` (`b2ExtSubtorus a b`) and
    `s(a, b) = max(|3a - 2b|, |3a - b|, |a + b|, |2b - a|) ≥ 2` (`b2ExtIndex a b`). Then:
-   `ML(U_{a, b}) = s(a, b) / (4 s(a, b) + 1) = ML(T_{(1, 2, 3, 4 s(a, b))})`
-   and `D(U_{a, b}) = (2 s(a, b) + 1) / (8 s(a, b) + 2) ∈ S_1(𝕋^4)`.
+   `ML(U_{a, b}) = s(a, b) / (4 s(a, b) + 1) = ML(T_{(1, 2, 3, 4 s(a, b))})`,
+   `D(U_{a, b}) = 1/2 - s(a, b) / (4 s(a, b) + 1) ∈ S_1(𝕋^4)`, and `b2ExtIndex` surjects onto all
+   integers `k ≥ 2` (`subtorusMaxLoneliness_b2Ext_set_eq`).
 4. **Complete Classification of `2`-Dimensional Subtori of `𝕋^5` Below `1/4` — Settling the
    Subtorus Formulation of Bonfioli's Conjecture 6 at `n = 5` (`fiveFormDichotomy_all` in
    `FiveTorusStabilization.lean`; `fiveForm_loneliness_ge_quarter_or_b2Ext`,
    `five_no_free_coord_below_quarter_eq_b2Ext` in `TopBandStabilization.lean`)**:
    Every proper no-free-coordinate `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^5` with
    `ML(U) < 1/4` is a signed coordinate permutation (`IsSignedCoordPerm`) of `b2ExtSubtorus a b`
-   for some `(a, b) ∈ ℤ^2 \ {(0, 0)}`. In particular, in a saturated generator basis of `U`, the
-   fifth linear form adjoined to `ℱ_{B_2}` is unconditionally divisible by `4` across the entire
-   `< 1/4` regime, and the set of sub-quarter maximum loneliness values achieved by genuinely
-   `2`-dimensional no-free-coordinate subtori of `𝕋^5` is exactly `{k / (4k + 1) : k ≥ 2}`.
+   for some `(a, b) ∈ ℤ^2 \ {(0, 0)}`. Combining `five_no_free_coord_below_quarter_eq_b2Ext` with
+   `subtorusMaxLoneliness_b2Ext_set_eq` shows that in a saturated generator basis of `U`, the fifth
+   linear form adjoined to `ℱ_{B_2}` is unconditionally divisible by `4` across the entire `< 1/4`
+   regime, and the set of sub-quarter maximum loneliness values achieved by proper
+   no-free-coordinate `2`-dimensional subtori of `𝕋^5` is exactly `{k / (4k + 1) : k ≥ 2}`.
 5. **Full `n ≥ 4` Top-Band Dimension-Stabilization of Codimension-Three Lonely Runner Spectra
    (`five_subtorus_spectrum_above_quarter_eq_four`,
    `codim_three_spectrum_stabilizes_above_quarter_from_four` in `TopBandStabilization.lean`;
@@ -157,7 +160,7 @@ At `n = 5`, two new phenomena arise and are resolved completely:
    `B` over `ℤ/4ℤ`, the `2` remaining columns have distinct mod-`2` reductions of Hamming weight
    `≥ 2`, so at least one has weight `2` (`exists_pivot_two_v4`). Assigning weight `2` or `{1, 3}`
    makes all `3` coordinates of `R u` nonzero modulo `4`, yielding `ML(charSubtorus C) ≥ 1/4`.
-2. **Mod-`2` collision reduction to the `5`-form family (`exists_quarter_or_b2Ext_of_five_charMatrix`
+2. **Mod-`2` collision reduction to the `5`-form family (`charMatrix_five_dichotomy`
    in `TopBandStabilization.lean`)**:
    When `j₁ ≠ j₂` satisfy `C · j₁ ≡ C · j₂ (mod 2)` (`m = 3` remaining columns) and neither
    diagonal lift immediately achieves `≥ 1/4`, the isolating functionals `lamp` and `lamm` isolate
@@ -167,26 +170,25 @@ At `n = 5`, two new phenomena arise and are resolved completely:
    `α, β ∈ ℚ \ {0}` and `(c_u, c_w) ∈ ℚ^2 \ {(0, 0)}`.
 3. **One-shifted three-runner engine and master `5`-form dichotomy (`OneShiftedThreeRunners.lean`,
    `FiveTorusStabilization.lean`)**:
-   On each diamond-box boundary segment `(w - u)/2 = ±1/4` or `(w + u)/2 = ±1/4` (`w = u ± 1/2` or
-   `w = -u ± 1/2`), three of the five forms become `1`-variable runners `(α u, β u + θ_1,
-   (c_u ± c_w) u + θ_2)` while the other diamond coordinate ranges over an interval of length `1/2`
-   covering `[1/4, 3/4] (mod 1)`. Whenever one shift is `0` or `1/2 (mod 1)` (at half-integer hits
-   of `(α, β)`), `one_shifted_three_runner_rat` forces a `≥ 1/4` point unless the triple falls into
-   the `{1, 1, 4m}` obstruction window around `1/2 (mod 1)`.
-   * **Case A (`2 ∤ den(α)` or `2 ∤ den(β)`)**: Parity placement of `u` or `w` at `1/2` makes both
-     shifts half-integral unless `(|α|, |β|) = (1, 1)` (the `B_2` root torus on the first four
-     coordinates); testing both `w = u + 1/2` and `w = -u + 1/2` against the `{1, 1, 4m}`
-     obstruction forces `c_u ± c_w ∈ 2ℤ` with `c_u + c_w ≡ c_u - c_w (mod 4)`, i.e.
-     `(c_u, c_w) = (2(a - b), 2(a + b))` (`F1`, `b2ExtSubtorus a b`).
-   * **Case B (`v_2(den(α)) ≠ v_2(den(β))`)**: Scaling the higher `2`-adic denominator to an odd
-     half-integer forces the `{1, 1, 4m}` ratio lock `(1/2, 1/4)` (`F2`), `(1/2, 2)` (`F3a`), or
-     `(1/4, 2)` (`F3b`), each of which transforms into `b2ExtSubtorus a b` via explicit `GL_2(ℚ)`
-     reparametrizations whenever both boundary segments are obstructed.
-   * **Case C (`v_2(den(α)) = v_2(den(β)) ≥ 1`)**: Equal `2`-adic scaling puts `u, w ∈ [1/4, 3/4]`
-     simultaneously at odd multiples of `1/2`, forcing `(1/2, 1/2)` (`F4`) or `(1/4, 3/4)` and
-     preventing simultaneous obstruction across the `4` diamond segments (closed at `2`-adic level
-     `e = 2` by the finite half-integer certificate `boxAllOk_true` + `a2b2Mod8Ok_true` via pure
-     `Bool` evaluation and kernel `decide`).
+   After sign and swap reductions (`fiveFormDichotomy_of_neg_u`, `fiveFormDichotomy_of_neg_w`,
+   `fiveFormDichotomy_of_swap`) to `α > 0`, `β > 0`, `fiveFormDichotomy_all` combines diamond-box
+   segment sweeping (`exists_witness_of_diamond_segment`) and the rational one-shifted three-runner
+   theorem (`one_shifted_three_runner_rat`) across three cases:
+   * **Case A (`c_u = 0 ∨ c_w = 0`, `fiveFormDichotomy_of_zero_coeff`)**: When one fifth-form
+     coefficient vanishes, sweeping along `(u, w)` achieves `≥ 1/4` everywhere except on the two
+     `B_2`-equivalent families `F3a`: `(4m, 1, 1, 0)` (`fiveForm_b2Ext_F3a`) and `F4`:
+     `(2m, 1/2, 1/2, 0)` (`fiveForm_b2Ext_F4`), `m ≥ 1` (and their `u ↔ w` swaps).
+   * **Case B (`c_u ≠ 0`, `c_w ≠ 0`, `2α ∉ ℤ ∨ 2β ∉ ℤ`, `fiveFormDichotomy_caseB`)**: When at
+     least one of `α, β` is not a half-integer, integer multiples modulo `1` place `(α u, β w)`
+     inside `[1/4, 3/4]^2` with enough diamond-segment width (`exists_int_mul_hit_avoiding_half`
+     and `one_shifted_three_runner_rat`) to achieve `≥ 1/4` unconditionally with zero exceptions.
+   * **Case C (`c_u ≠ 0`, `c_w ≠ 0`, `α = A/2`, `β = B/2` with integers `A, B ≥ 1`,
+     `fiveFormDichotomy_caseC`)**: On the half-integer slope lattice, parity and one-shifted
+     three-runner obstructions isolate the remaining `B_2`-equivalent families `F1`:
+     `(1, 1, 2p, 2q)` with `2 ∣ (p + q)` (`fiveForm_b2Ext_F1`), `F2`: `(1/2, 1/2, 2p, 2q)`
+     (`fiveForm_b2Ext_F2`), and `F3b`: `(1, 4m, 3/2, 1/2)` (`fiveForm_b2Ext_F3b`, and its swap),
+     with bounded half-integer pairs `(A, B)` closed by the pure `Bool` + kernel `decide`
+     certificates `boxAllOk_true` (`900` tuples) and `a2b2Mod8Ok_true` (`8 × 8` mod-`8` pairs).
 4. **Exact closed-form `ML(U_{a, b}) = s(a, b) / (4 s(a, b) + 1)` (`OneShiftedThreeRunners.lean`)**:
    Evaluating `U_{a, b}` along the `1`-dimensional slice `(X, Y) = (t, -3t)` embeds
    `T_{(1, 2, 3, 4(3b - a))} ⊆ U_{a, b}` (and its `4` `B_2` Weyl-group symmetries realizing the `4`
@@ -204,7 +206,7 @@ At `n = 5`, two new phenomena arise and are resolved completely:
 | `ThreeRunners.lean` | Torus distance arithmetic, `lonely_runner_two_nat`, `lonely_runner_three_nat`, and `lonely_runner_le_three_distinct_abs` (`≤ 3` distinct nonzero `natAbs` speeds achieve loneliness `≥ 1 / 4`) |
 | `SubtorusSpectra.lean` | Higher-dimensional subtorus spectra `lonelyRunnerSpectrum k n`, compactness attainment, `D(U) = 1 / 2 - ML(U)`, Smith normal form character duality, rational maximum-slope coalescing (`codim_le_two_coalescing`), and `codim_le_two_loneliness_ge_quarter` |
 | `CodimensionThreeCollapse.lean` | Basis-aligned projection dichotomy (`dichotomy_along_basis`), `n = 6, 7` `(ℤ/2ℤ)^3` / `(ℤ/4ℤ)^3` kernel construction, `no_free_coord_codim_three_loneliness_ge_quarter`, two-sided sharpness certificates, free-coordinate splitting, and `n ≥ 5` stabilization |
-| `OneShiftedThreeRunners.lean` | `b2ExtSubtorus a b` & `b2ExtIndex a b`, exact closed-form `subtorusMaxLoneliness_b2ExtSubtorus` (`ML(U_{a, b}) = s / (4s + 1)`), and sharp one-shifted three-runner theorem (`one_shifted_three_runner_quarter`, `one_shifted_three_runner_rat`) |
+| `OneShiftedThreeRunners.lean` | `b2ExtSubtorus a b` & `b2ExtIndex a b`, exact closed-form `subtorusMaxLoneliness_b2ExtSubtorus` & `subtorusMaxLoneliness_b2Ext_set_eq` (`{k / (4k + 1) : k ≥ 2}`), and sharp biconditional one-shifted three-runner theorems (`one_shifted_three_runner_quarter_iff`, `one_shifted_three_runner_rat_iff`) |
 | `FiveTorusStabilization.lean` | Signed coordinate permutation invariance (`IsSignedCoordPerm`), `B_2`-extension equivalences (`F1, F2, F3a, F3b, F4`), diamond-box segment reductions, and master rational five-form dichotomy (`fiveFormDichotomy_all`) |
 | `TopBandStabilization.lean` | `n = 5` `5`-column `(ℤ/4ℤ)^3` kernel (`exists_zmod4_kernel_of_five_distinct_mod2`), `n = 5` sub-quarter classification (`five_no_free_coord_below_quarter_eq_b2Ext`), `five_subtorus_spectrum_above_quarter_eq_four`, and `codim_three_spectrum_stabilizes_above_quarter_from_four` |
 | `Questions.lean` | Top-level settled summary propositions (`Theorems 1–5`) and open frontier conjectures (`CodimensionThreeSubtorusSpectrumConjecture`, `GiriKravitzSubtorusCodimensionConjecture`) |
