@@ -80,11 +80,13 @@ theorem Embedded.strip_lower (h : C.Embedded S) (hs : Sparse S) (p : Plane) (r m
     ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 2), ENNReal.ofReal_ofNat]
 
 theorem Embedded.hits_lower (h : C.Embedded S) (hs : Sparse S) (hf : C.Full) (p : Plane) (r : ℝ) :
-    ENNReal.ofReal (8*r) ≤ ∫⁻ t in C.E, ∫⁻ m in Icc (-1 : ℝ) 1, C.hit p r m t := by
+    ENNReal.ofReal (7*r) ≤ ∫⁻ t in C.E, ∫⁻ m in Icc (-1 : ℝ) 1, C.hit p r m t := by
   rw [← lintegral_lintegral_swap (C.measurable_hit p r).aemeasurable]
-  refine le_trans ?_ (lintegral_mono_ae (hf.mono (fun m ht => h.strip_lower hs p r m ht)))
-  rw [setLIntegral_const, Real.volume_Icc, show 8*r = (4*r)*(1-(-1)) by ring,
-    ENNReal.ofReal_mul' (by norm_num : (0:ℝ) ≤ 1 - -1)]
+  have hm : Measurable (fun m => ∫⁻ t in C.E, C.hit p r m t) :=
+    (C.measurable_hit p r).lintegral_prod_right
+  refine le_trans ?_ (mul_meas_ge_le_lintegral hm (ENNReal.ofReal (4*r)))
+  rw [show 7*r = (4*r)*(7/4) by ring, ENNReal.ofReal_mul' (by norm_num : (0:ℝ) ≤ 7/4)]
+  exact mul_le_mul_right (hf.trans (measure_mono (fun m ht => h.strip_lower hs p r m ht))) _
 
 end Curve
 

@@ -30,7 +30,7 @@ theorem proj_dist (a b : ℝ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) {p q : Plane}
   linarith
 
 theorem proj_ball (a b : ℝ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) (p : Plane) (r : ℝ) :
-    volume (proj a b '' ball p (4*r)) ≤ 160 * ENNReal.ofReal (r/10) := by
+    volume (proj a b '' ball p (4*r)) ≤ 320 * ENNReal.ofReal (r/20) := by
   let c := proj a b p
   have hh : proj a b '' ball p (4*r) ⊆ Icc (c - 8*r) (c + 8*r) := by
     rintro _ ⟨q,hq,rfl⟩
@@ -38,13 +38,13 @@ theorem proj_ball (a b : ℝ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) (p : Plane) (r :
     unfold c
     exact ⟨by linarith, by linarith⟩
   refine (measure_mono hh).trans ?_
-  rw [Real.volume_Icc, show c+8*r-(c-8*r) = 160*(r/10) by ring,
-    ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 160), ENNReal.ofReal_ofNat]
+  rw [Real.volume_Icc, show c+8*r-(c-8*r) = 320*(r/20) by ring,
+    ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 320), ENNReal.ofReal_ofNat]
 
 theorem Embedded.proj_open_cover (h : C.Embedded S) (hs : Sparse S) (hf : C.Full)
     (a b : ℝ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) {A U : Set Plane}
     (hA : A ⊆ S) (hu : IsOpen U) (hau : A ⊆ U) :
-    volume (proj a b '' A) ≤ 160 * C.length U := by
+    volume (proj a b '' A) ≤ 320 * C.length U := by
   have hr : ∀ p ∈ A, ∃ r : ℝ, (0 < r ∧ r ≤ 1) ∧ ball p r ⊆ U := by
     intro p hp
     obtain ⟨r, hr, hsub⟩ := Metric.isOpen_iff.mp hu p (hau hp)
@@ -60,14 +60,14 @@ theorem Embedded.proj_open_cover (h : C.Embedded S) (hs : Sparse S) (hf : C.Full
     rintro _ ⟨p,hp,rfl⟩
     obtain ⟨q,hq,hs⟩ := hcover p hp
     exact mem_biUnion hq ⟨p,hs (mem_ball_self (hR p hp).1),rfl⟩
-  have hd (q : D) : ENNReal.ofReal (R q / 10) ≤ C.length (ball q (R q)) := by
+  have hd (q : D) : ENNReal.ofReal (R q / 20) ≤ C.length (ball q (R q)) := by
     have h₀ := (hR q (hD q.property)).1
     have hh := h.density hs hf (hA (hD q.property)) (show 0 < R q / 10 by positivity)
-    rwa [show 10 * (R q / 10) = R q by ring] at hh
+    rwa [show 10 * (R q / 10) = R q by ring, show R q / 10 / 2 = R q / 20 by ring] at hh
   calc
     _ ≤ _ := measure_mono him
     _ ≤ _ := measure_biUnion_le volume hc (fun q => proj a b '' ball q (4*R q))
-    _ ≤ ∑' q : D, 160 * C.length (ball q (R q)) := by
+    _ ≤ ∑' q : D, 320 * C.length (ball q (R q)) := by
       exact ENNReal.tsum_le_tsum (fun q => (proj_ball a b ha hb q (R q)).trans
         (mul_le_mul_right (hd q) _))
     _ ≤ _ := by
@@ -79,7 +79,7 @@ theorem Embedded.proj_null (h : C.Embedded S) (hs : Sparse S) (hf : C.Full)
     (a b : ℝ) (ha : |a| ≤ 1) (hb : |b| ≤ 1) : volume (proj a b '' (S \ C.trace)) = 0 := by
   let := h.locallyFinite hs
   by_contra hn
-  have h₀ := ENNReal.div_pos hn (by norm_num : (160 : ℝ≥0∞) ≠ ∞)
+  have h₀ := ENNReal.div_pos hn (by norm_num : (320 : ℝ≥0∞) ≠ ∞)
   obtain ⟨U,hU,hu,hlt⟩ := C.traceᶜ.exists_isOpen_lt_of_lt _ (h.compl_null.trans_lt h₀)
   have hh := (h.proj_open_cover hs hf a b ha hb sdiff_subset hu
     (show S \ C.trace ⊆ U from fun _ ht => hU ht.2)).trans_lt

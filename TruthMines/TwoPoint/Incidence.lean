@@ -56,7 +56,7 @@ theorem Embedded.two_sheets (h : C.Embedded S) (hs : IsTwoPoint S) (hf : C.Full)
   norm_num
 
 /-- No parameterized rectifiable part of an arbitrary two-point set can
-supply both intersections on almost every line of slope between −1 and 1. -/
+supply both intersections on almost every level for seven eighths of the slopes in [−1,1]. -/
 theorem no_double_coverage (hs : IsTwoPoint S) (h : C.Embedded S) : ¬ C.Full := by
   intro hf
   obtain ⟨u,hu,hle⟩ := h.parallel hs

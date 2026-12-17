@@ -5,7 +5,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
-/-! # The Besicovitch projection theorem for sets with no collinear triple -/
+/-! # Sparse case of the Besicovitch projection theorem -/
 
 @[expose] public noncomputable section
 

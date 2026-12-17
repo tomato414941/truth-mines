@@ -58,10 +58,11 @@ def vel (C : Curve) (t : ℝ) : Plane := (C.dx t, C.dy t)
 def Embedded (C : Curve) (S : Set Plane) :=
   InjOn C.point C.E ∧ C.trace ⊆ S
 
-/-- Almost every line in the slope interval gets two points from the curve. -/
+/-- Slopes giving two points for almost every level occupy at least seven
+eighths of the normalized interval, measured by outer length. -/
 def Full (C : Curve) :=
-  ∀ᵐ m ∂volume.restrict (Icc (-1 : ℝ) 1), ∀ᵐ b : ℝ,
-    Twice C.E (fun t => C.y t - m * C.x t) b
+  ENNReal.ofReal (7/4) ≤ volume.restrict (Icc (-1 : ℝ) 1)
+    {m | ∀ᵐ b : ℝ, Twice C.E (fun t => C.y t - m * C.x t) b}
 
 @[fun_prop] theorem measurable_point (C : Curve) : Measurable C.point := C.mx.prodMk C.my
 @[fun_prop] theorem measurable_vel (C : Curve) : Measurable C.vel := C.mdx.prodMk C.mdy

@@ -63,16 +63,16 @@ theorem Embedded.hits_upper (h : C.Embedded S) (hs : Sparse S) (hp : p ∈ S) (h
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
   exact ENNReal.ofReal_le_ofReal (by field_simp; linarith)
 
-/-- Rectifiable double coverage of almost all lines of slope in the unit interval
+/-- Rectifiable double coverage at seven eighths of the normalized slopes
 forces the curve to have positive lower length density, even at points it omits. -/
 theorem Embedded.density (h : C.Embedded S) (hs : Sparse S) (hf : C.Full) (hp : p ∈ S)
-    (hr : 0 < r) : ENNReal.ofReal r ≤ C.length (ball p (10*r)) := by
+    (hr : 0 < r) : ENNReal.ofReal (r/2) ≤ C.length (ball p (10*r)) := by
   have hu := (h.hits_lower hs hf p r).trans (h.hits_upper hs hp hr)
   by_contra! hlt
   have hh := hu.trans_lt (ENNReal.add_lt_add_right ENNReal.ofReal_ne_top
     (ENNReal.mul_lt_mul_right (by norm_num) (by simp) hlt))
   rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num : (0:ℝ) ≤ 2),
-    ← ENNReal.ofReal_add (by positivity) (by positivity), show 2*r+6*r = 8*r by ring] at hh
+    ← ENNReal.ofReal_add (by positivity) (by positivity), show 2*(r/2)+6*r = 7*r by ring] at hh
   exact lt_irrefl _ hh
 
 end Curve
