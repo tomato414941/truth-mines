@@ -44,7 +44,9 @@ At a triple stop, the short displacement estimate gives an interval of length $\
 At a binary stop, follow the terminal interval from the last $e_{12}=-v^2/2$ to the first $e_{12}=-v^2$, after relabeling. Denote the pair displacement by $x$, center by $b$ and external displacements by $y_k=q_k-b$, $d_k=|y_k|$ for $k=3,4,5$. Here $|x|\lesssim v^{-2}$ and $d_k\ge (A/2)v^{-2}$. Let $B_k(x,y_k)$ be the sum of the two negative pair potentials with $k$, minus the potential of the combined mass at $b$. Taylor's theorem and cancellation of the linear term in $x$ give
 $$ |B_k|\lesssim |x|^2 d_k^{-3},\qquad
 |\nabla_{y_k} B_k|\lesssim |x|^2 d_k^{-4} .$$
-In the derivative of $e_{12}+\sum B_k$ the terms in $\dot x$ cancel exactly by the pair equation. The corrections at the two ends are each bounded in sum by $C A^{-3}v^2$, which we arrange to be below $v^2/8$. Thus
+For each $y_k$ use the derivative holding the binary center fixed. The $x$ equation is $\dot p_x=-\nabla_x(-m_1 m_2/|x|+\sum B_k)$, so that the binary terms cancel and
+$$ {d\over dt}\left(e_{12}+\sum B_k\right)=\sum \nabla_{y_k} B_k\cdot\dot y_k . $$
+ The corrections at the two ends are each bounded in sum by $C A^{-3}v^2$, which we arrange to be below $v^2/8$. Thus the absolute change in the corrected energy is at least $v^2/4$, giving
 $$ 1\lesssim \sum_k\int v^{-6}d_k^{-4}|\dot y_k|\,dt. \tag{1} $$
 This pays for arbitrarily many changes without requiring one large kick. The remainder of the proof estimates both of these costs.
 
@@ -97,7 +99,7 @@ The constants in the last bounds may be any fixed ones chosen later. In particul
 
 ## 6. Incoming slabs
 
-Consider a connected time interval where $S<2$ and $Q>q$, up to and including the stop if applicable. Call it a visit. Only visits containing a time with $S<1/2$ and $Q>4q$ matter. Throughout such a visit, before the stop, for the closest-pair variables,
+Define a visit to be a maximal connected component of the relatively open set of times where $S<2$ and $Q>q$ on the trajectory up to and including the stop. These components are intervals of positive length, and there are at most countably many since each contains a rational time. Only visits containing a time with $S<1/2$ and $Q>4q$ matter. Throughout such a visit, before the stop, for the closest-pair variables,
 $$ W\lesssim v,\quad W\gtrsim Q,\quad
 |\mathbf L(t)-\mathbf L(t')|\lesssim q^{-3}=v^{-6/5}. \tag{4} $$
 The first bound uses $D\gtrsim v^{-2}$ and the stopping estimates, the second is (2). The last follows by subtracting the common exterior acceleration at the triple center. Each remaining force per unit mass is $O(S Q^{-3})$ and the internal torques cancel.
@@ -134,9 +136,9 @@ Throughout this trace the binary remains tight and the messenger and binary cent
 
 If the first event occurs or the trace reaches time zero, the relative angular momentum of the two singles at the slab has size $O(V^{1-\epsilon})$. At the event this follows from distance times speed, at zero from compactness. Its derivative has size $O(V^{1-2\epsilon})$ since their mutual force has zero torque and forces from the other two centers are $O(V^{-2\epsilon})$. Thus the second outer estimate with $B=CV^{1-\epsilon}$ and (7) gives at most $C H^3 V^{-\epsilon}$, a negative power of $v$.
 
-In the remaining case let $X$ be the displacement of the exterior single relative to the triple center at the slab, and $u$ the corresponding relative velocity. The relative velocity with respect to the targeted part at the slab is $u+\lambda p$ with a fixed nonzero mass factor $\lambda$. The initial relative position is $X+O(1)$. At some backward elapsed time $\tau\in(0,T_0]$ we must have
+In the remaining case let $X$ be the displacement of the exterior single relative to the triple center at the slab, and $u$ the corresponding relative velocity. Both are fixed by the exterior variables, whichever of the three outer pairs was used first. In fact for the exterior labels $i,j,k$, with Jacobi positions $r=q_i-q_j$, $s=q_k-q_{ij}$, the three relative positions are $r$, $(m_j/(m_i+m_j))r-s$ and $-(m_i/(m_i+m_j))r-s$, up to sign. Use the same combinations of Jacobi velocities for relative velocities. Here $C$ counts as one label of mass $m_C$ and the Jacobi velocities are the momenta divided by the corresponding reduced masses. With $y=q_{\rm third}-q_{\rm pair}$, the third and the inner binary center have velocities relative to $C$ equal to $p/m_{\rm third}$ and $-p/m_{\rm pair}$ respectively. The relative velocity of the exterior single with respect to the targeted part is therefore $u+\lambda p$ with $\lambda=-1/m_{\rm third}$ or $\lambda=1/m_{\rm pair}$. The initial relative position is $X+O(1)$. At some backward elapsed time $\tau\in(0,T_0]$ we must have
 $$ |X-\tau(u+\lambda p)|\lesssim V^{2\epsilon}. $$
-Since $|X|\ge Q\gtrsim v^{2/5}$, $\tau\gtrsim Q/V$. Thus for fixed exterior variables $p$ lies within $C V^{1+2\epsilon}/Q$ of the line $-u/\lambda+\mathbb R X$. This saves a factor bounded by $C(V^{1+2\epsilon}/(Qw))^2$ in $p$ volume. The bound for $y$ at fixed $p$ used in (7) still applies. The exterior volume at scale $Q$ is $O(V^4 Q^2 H^3)$, so after (7) the cost is at most
+Since $|X|\ge Q\gtrsim v^{2/5}$, $\tau\gtrsim Q/V$. Thus for fixed exterior variables $p$ lies within $C V^{1+2\epsilon}/Q$ of the line $-u/\lambda+\mathbb R X$. The distance to this line is the norm of the cross product of $X/|X|$ with $p+u/\lambda$, a measurable function of the instantaneous state. The outer angular test has already been enlarged to $|\mathbf L_{\rm outer}|\le H$, independently of $p$. This saves a factor bounded by $C(V^{1+2\epsilon}/(Qw))^2$ in $p$ volume. The bound for $y$ at fixed $p$ used in (7) still applies. The exterior volume at scale $Q$ is $O(V^4 Q^2 H^3)$, so after (7) the cost is at most
 $$ C H^3 V^{1+4\epsilon} f / w^2 . $$
 When $w\gtrsim v^{3/4}$ use $f\le1$. Otherwise use $f/w^2\le h^2\lesssim v^{-3/2}+V^{-2}$. Both give power savings. All three tests involve only the instantaneous variables. We conclude that the inner boundary cost has vanishing integral, even after summing the logarithmically many shells.
 
@@ -177,6 +179,9 @@ The visit must enter through $S=2$ or $Q=q$. In the first case its inner cost is
 
 ## 8. Conclusion
 
-Sum the two incoming integrals over the finitely many triples, and add the directly negligible time integrals. Their total has expectation tending to zero. For each fixed triple its visits have disjoint interiors, so the fast-pass charges sum without multiplicity. A stopped trajectory either has one of the slow visits above, pays for the entire triple-stop test interval in Section 5, or pays for (1) through direct costs and fast-pass charges. In all cases the sum is bounded below by a fixed positive constant. The measure reaching the stop therefore tends to zero. Section 2 gives the claim, after a countable exhaustion in the initial compact sets and time horizons.
+Sum the two incoming integrals over the finitely many triples, and add the directly negligible time integrals. Their total has expectation tending to zero. For each fixed triple and each fast visit $J$ with an important time, the estimate just proved has the form
+$$ \int_{J\cap\{\text{work times for this triple}\}}v^{-6}D^{-4}|\dot y|\,dt
+   \lesssim \int_{J\cap\{\text{incoming inner slab satisfying (5)}\}}w(1+wL)^{-3}\,dt . $$
+The pair is fixed on $J$. The disjointness and countability of the visits of that triple let us sum these inequalities by countable additivity, even with no uniform bound on the number of passages. A stopped trajectory either has one of the slow visits above, pays for the entire triple-stop test interval in Section 5, or pays for (1) through direct costs and fast-pass charges. In all cases the sum is bounded below by a fixed positive constant. The measure reaching the stop therefore tends to zero. Section 2 gives the claim, after a countable exhaustion in the initial compact sets and time horizons.
 
 The exterior integral for two vectors in Section 4 is where the proof uses exactly five bodies. A sixth body would introduce another external vector and the same bounds would no longer decay.
