@@ -32,12 +32,12 @@ lemma slice_bound {s : Set (A × B)} {t : Set A} (hs : MeasurableSet s) (ht : Me
   · rw [lintegral_indicator ht, setLIntegral_const, mul_comm]
     exact mul_le_mul_left htF _
 
-lemma measure_dyadic {s : Set A} (d : A → ℝ) {R C : ℝ} (hr : 0 < R) (hc : 0 ≤ C)
+lemma measure_dyadic {μ : Measure A} {s : Set A} (d : A → ℝ) {R C : ℝ} (hr : 0 < R) (hc : 0 ≤ C)
     (hs : ∀ a ∈ s, 0 ≤ d a ∧ d a ≤ R)
-    (hz : volume {a ∈ s | d a = 0} = 0)
+    (hz : μ {a ∈ s | d a = 0} = 0)
     (hshell : ∀ r : ℝ, 0 < r → r ≤ R →
-      volume {a ∈ s | r/2 < d a ∧ d a ≤ r} ≤ ENNReal.ofReal (C * r)) :
-    volume s ≤ ENNReal.ofReal (C * R * 2) := by
+      μ {a ∈ s | r/2 < d a ∧ d a ≤ r} ≤ ENNReal.ofReal (C * r)) :
+    μ s ≤ ENNReal.ofReal (C * R * 2) := by
   let r (n : ℕ) := R / 2^n
   let shell (n : ℕ) := {a ∈ s | r n / 2 < d a ∧ d a ≤ r n}
   have sub : s ⊆ {a ∈ s | d a = 0} ∪ ⋃ n, shell n := by
@@ -57,7 +57,7 @@ lemma measure_dyadic {s : Set A} (d : A → ℝ) {R C : ℝ} (hr : 0 < R) (hc : 
   refine (measure_union_le _ _).trans ?_
   rw [hz, zero_add]
   refine (measure_iUnion_le _).trans ?_
-  have he (n : ℕ) : volume (shell n) ≤ ENNReal.ofReal (C * R) * (2⁻¹)^n := by
+  have he (n : ℕ) : μ (shell n) ≤ ENNReal.ofReal (C * R) * (2⁻¹)^n := by
     have hrn : r n ≤ R := div_le_self hr.le (one_le_pow₀ (by norm_num))
     refine (hshell (r n) (by unfold r; positivity) hrn).trans ?_
     unfold r
