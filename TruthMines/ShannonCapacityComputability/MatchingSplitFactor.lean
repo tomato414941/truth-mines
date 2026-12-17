@@ -3,17 +3,23 @@ import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
 import TruthMines.ShannonCapacityComputability.OrderedFitFactor
 
 /-!
 # Matching-Split Two-2-Factor Theorem for Auxiliary-Factor Shannon Capacity
 
-This file proves an algebraic extension of ordered fitting certificates that reaches
-beyond the circular-coloring threshold `χ_c < 3`:
+This file proves an algebraic extension of ordered fitting certificates beyond the
+dimension-`2` circular-graph certificates (`χ_c < 3` pullback reach) of
+Chen–Chen–Liang–Mao–Zuoning (`arXiv:2612.24294v1`, Theorem 26.1 & Lemma 26.2):
 
 - **Homomorphism pullback** (`OrderedFit.pullback`): any graph homomorphism `φ : G →g H`
-  pulls back an `OrderedFit` of `H` to an `OrderedFit` of `G` of the exact same rank.
+  pulls back an `OrderedFit` of `H` to an `OrderedFit` of `G` with the same certificate
+  dimension `r` (hence matrix rank `≤ r`).
 - **Unified Polynomial Span-Avoidance Lemma** (`shiftedLinVec_notMem_span`): degree-`1`
   polynomial vectors `X^c · (a_i + X b_i)` in `ℚ[X]_{≤ m}^2 ≅ ℚ^{2(m+1)}` avoid the span
   of all earlier adjacent copies whenever `b` is a valid slope assignment for `(G, ord)`.
@@ -23,11 +29,12 @@ beyond the circular-coloring threshold `χ_c < 3`:
   proper slope coloring, and earlier-neighbor slope merge) together with cross-edges
   `E(A, B)` forming a partial matching (which automatically forces `H.CliqueFree 3`,
   proved in `MatchingSplitCert.cliqueFree_three`):
-  1. `lexProd H m` admits a rational `OrderedFit` of rank `2(m + 1)` for every `m ≥ 1`
-     (`MatchingSplitCert.orderedFit_lexProd`);
+  1. `lexProd H m` admits a rational `OrderedFit` of certificate dimension `2(m + 1)`
+     (rank `≤ 2(m + 1)`) for every `m ≥ 1` (`MatchingSplitCert.orderedFit_lexProd`);
   2. For every finite graph `G` admitting a homomorphism `G →g H`,
      `auxiliaryFactor G ≥ |V(G)| / 2` (`auxiliaryFactor_ge_half_of_hom_matchingSplit`);
-  3. Whenever `G` also has a perfect matching, `auxiliaryFactor G = |V(G)| / 2` and
+  3. Whenever `G` also has a perfect matching, combining this new lower bound with the
+     classical upper/packing identities yields `auxiliaryFactor G = |V(G)| / 2` and
      `auxiliaryFactor G = fractionalIndependenceNumber G`
      (`auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching`,
       `auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_matchingSplit_perfectMatching`).
@@ -59,7 +66,7 @@ def lexProdHom {G : SimpleGraph α} {H : SimpleGraph β} (φ : G →g H) (m : �
     · exact Or.inl (φ.map_rel hadj)
     · exact Or.inr ⟨rfl, hne⟩
 
-/-- If `G ∘ K_m` admits a rank-`2(m + 1)` ordered fitting certificate for every `m ≥ 1`,
+/-- If `G ∘ K_m` admits an ordered fitting certificate of dimension `2(m + 1)` (rank `≤ 2(m + 1)`) for every `m ≥ 1`,
 then `Λ(G) ≥ |V(G)| / 2`. -/
 theorem auxiliaryFactor_ge_half_of_lexProd_orderedFit [Fintype α] [Nonempty α]
     (G : SimpleGraph α)
@@ -718,9 +725,10 @@ structure MatchingSplitCert {A B : Type*} (H : SimpleGraph (A ⊕ B)) where
   cross_left_unique : ∀ a₁ a₂ b, H.Adj (Sum.inl a₁) (Sum.inr b) →
     H.Adj (Sum.inl a₂) (Sum.inr b) → a₁ = a₂
 
-/-- **Core Rank-`2(m + 1)` Theorem for Matching-Split Graphs**:
+/-- **Core Certificate-Dimension `2(m + 1)` Theorem for Matching-Split Graphs**:
 Every finite graph `H` with a `MatchingSplitCert` satisfies that `lexProd H m` admits
-a rational `OrderedFit` of rank `2 * (m + 1)` for every `m ≥ 1`. -/
+a rational `OrderedFit` of certificate dimension `2 * (m + 1)` (matrix rank `≤ 2 * (m + 1)`)
+for every `m ≥ 1`. -/
 noncomputable def MatchingSplitCert.orderedFit_lexProd {A B : Type*} [Fintype A] [Fintype B]
     {H : SimpleGraph (A ⊕ B)} (cert : MatchingSplitCert H) (m : ℕ) (hm : 0 < m) :
     OrderedFit (lexProd H m) ℚ (2 * (m + 1))

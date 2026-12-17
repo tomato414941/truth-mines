@@ -1,6 +1,6 @@
 import Mathlib.Data.Fin.Basic
 import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
+import Mathlib.Tactic.Ring
 import TruthMines.ShannonCapacityComputability.MatchingSplitFactor
 
 /-!
@@ -12,14 +12,14 @@ Applying `MatchingSplitCert` from `MatchingSplitFactor.lean`, this file proves:
    `stepGraph n s` (adjacent iff `i - j ≡ ±s (mod n)`) admits a `SlopeOrder`.
 2. **All triangle-free Generalized Petersen graphs `GP(n, s)`** (`generalizedPetersen_auxiliaryFactor_eq`,
    `generalizedPetersen_auxiliaryFactor_eq_fractionalIndependenceNumber`):
-   `Λ(GP(n, s)) = n = α_f(GP(n, s))`. Note that some members of this family have `χ_c < 3`
-   (e.g. bipartite prisms `GP(2j, 1)` with `χ_c = 2`, and the dodecahedron `GP(10, 2)`) and are
-   already covered by Chen et al.'s `χ_c < 3` theorem (`arXiv:2612.24294v1`, Theorem 26.1);
-   crucially, the same uniform construction covers `χ_c = 3` instances such as the Petersen graph.
-3. **Petersen graph `KG(5, 2) = GP(5, 2)` (`χ_c = 3`, strictly beyond `χ_c < 3`)**:
+   `Λ(GP(n, s)) = n = α_f(GP(n, s))`. Note that pulling back Chen–Chen–Liang–Mao–Zuoning's
+   dimension-`2` circular-graph certificates (`arXiv:2612.24294v1`, Theorem 26.1 & Lemma 26.2)
+   along a homomorphism into `G_far` reaches graphs with `χ_c < 3` (such as bipartite prisms
+   `GP(2j, 1)` with `χ_c = 2` and the dodecahedron `GP(10, 2)`), whereas the same uniform
+   `MatchingSplitCert` construction also covers `χ_c = 3` instances such as the Petersen graph.
+3. **Petersen graph `KG(5, 2) = GP(5, 2)` (`χ_c = 3`)**:
    - `petersen_auxiliaryFactor_eq_five`: `Λ(KG(5, 2)) = 5`,
-   - `petersen_auxiliaryFactor_eq_fractionalIndependenceNumber`: `Λ(KG(5, 2)) = α_f(KG(5, 2))`,
-   - `petersen_orPower_limit`: `lim_{n → ∞} Θ((KG(5, 2)^{⊠ n})ᶜ)^{1/n} = 2`.
+   - `petersen_auxiliaryFactor_eq_fractionalIndependenceNumber`: `Λ(KG(5, 2)) = α_f(KG(5, 2))`.
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -349,212 +349,6 @@ theorem petersen_auxiliaryFactor_eq_fractionalIndependenceNumber :
     auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
   generalizedPetersen_auxiliaryFactor_eq_fractionalIndependenceNumber 5 2
     (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-
-/-- **Asymptotic OR-Power Shannon Capacity of the Complement of the Petersen Graph**:
-`lim_{n → ∞} Θ((KG(5, 2)^{⊠ n})ᶜ)^{1/n} = 2` (`= α(KG(5, 2)ᶜ)`). -/
-theorem petersen_orPower_limit :
-    Filter.Tendsto
-      (fun n : ℕ => shannonCapacity (strongPower petersenGraph n)ᶜ ^ ((1 : ℝ) / (n : ℝ)))
-      Filter.atTop (nhds 2) := by
-  -- Lower bound for every n ≥ 1: 2 ≤ Θ((P^{⊠ n})ᶜ)^{1/n}
-  have hlower : ∀ n : ℕ, 0 < n →
-      (2 : ℝ) ≤ shannonCapacity (strongPower petersenGraph n)ᶜ ^ ((1 : ℝ) / (n : ℝ)) := by
-    intro n hn
-    let D := (strongPower petersenGraph n)ᶜ
-    have hdiag_ind : (strongProd (strongPower petersenGraph n) D).IsIndepSet
-        ((Finset.univ.image (fun x : Fin n → Fin 5 ⊕ Fin 5 => (x, x)) : Finset _) : Set _) := by
-      intro p hp q hq hne hadj
-      simp only [Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_univ, true_and] at hp hq
-      rcases hp with ⟨x, rfl⟩
-      rcases hq with ⟨y, rfl⟩
-      have hxy : x ≠ y := fun h => hne (by subst h; rfl)
-      rcases hadj.2.1 with heq | h1
-      · exact hxy heq
-      · rcases hadj.2.2 with heq | h2
-        · exact hxy heq
-        · exact h2.2 h1
-    have hcard_diag : 10 ^ n ≤ (strongProd (strongPower petersenGraph n) D).indepNum := by
-      have hinj : Function.Injective (fun x : Fin n → Fin 5 ⊕ Fin 5 => (x, x)) :=
-        fun _ _ h => (Prod.mk.inj h).1
-      calc
-        10 ^ n = Fintype.card (Fin n → Fin 5 ⊕ Fin 5) := by simp
-        _ = (Finset.univ.image (fun x : Fin n → Fin 5 ⊕ Fin 5 => (x, x))).card := by
-            rw [Finset.card_image_of_injective _ hinj, Finset.card_univ]
-        _ ≤ (strongProd (strongPower petersenGraph n) D).indepNum := hdiag_ind.card_le_indepNum
-    have hTheta_ge : (10 : ℝ) ^ n ≤ shannonCapacity (strongProd (strongPower petersenGraph n) D) := by
-      have h1 : (strongProd (strongPower petersenGraph n) D).indepNum ≤
-          (strongPower (strongProd (strongPower petersenGraph n) D) 1).indepNum := by
-        rw [indepNum_eq_of_iso (strongPowerOneIso _)]
-      have hcast : (10 : ℝ) ^ n ≤
-          ((strongPower (strongProd (strongPower petersenGraph n) D) 1).indepNum : ℝ) := by
-        exact_mod_cast le_trans hcard_diag h1
-      calc
-        (10 : ℝ) ^ n = ((10 : ℝ) ^ n) ^ ((1 : ℝ) / ((1 : ℕ) : ℝ)) := by simp
-        _ ≤ ((strongPower (strongProd (strongPower petersenGraph n) D) 1).indepNum : ℝ) ^
-              ((1 : ℝ) / ((1 : ℕ) : ℝ)) :=
-            Real.rpow_le_rpow (by positivity) hcast (by positivity)
-        _ ≤ shannonCapacity (strongProd (strongPower petersenGraph n) D) :=
-            le_ciSup (bddAbove_shannonCapacity_range _) ⟨1, Nat.one_pos⟩
-    have hprod_le : shannonCapacity (strongProd (strongPower petersenGraph n) D) ≤
-        5 ^ n * shannonCapacity D := by
-      have h := shannonCapacity_strongProd_strongPower_le petersenGraph D n
-      rwa [petersen_auxiliaryFactor_eq_five] at h
-    have h2n : (2 : ℝ) ^ n ≤ shannonCapacity D := by
-      have hcomb := le_trans hTheta_ge hprod_le
-      have h10 : (10 : ℝ) ^ n = 5 ^ n * 2 ^ n := by rw [← mul_pow]; norm_num
-      have h5pos : (0 : ℝ) < 5 ^ n := by positivity
-      nlinarith
-    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-    have hroot := Real.rpow_le_rpow (by positivity) h2n (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ))
-    rw [← Real.rpow_natCast (2 : ℝ) n, ← Real.rpow_mul (by norm_num),
-        mul_one_div_cancel hn_pos.ne', Real.rpow_one] at hroot
-    exact hroot
-  -- Upper bound for every m ≥ 1 and n ≥ 1:
-  -- Θ((P^{⊠ n})ᶜ) ≤ (n * B_m + 1) * (2 + 2 / m)^n
-  have hupper_m : ∀ m : ℕ, 0 < m → ∃ B : ℕ, ∀ n : ℕ, 0 < n →
-      shannonCapacity (strongPower petersenGraph n)ᶜ ^ ((1 : ℝ) / (n : ℝ)) ≤
-        ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)) * (2 + 2 / (m : ℝ)) := by
-    intro m hm
-    let mcert := generalizedPetersen_matchingSplitCert 5 2 (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega)
-    let cert := mcert.orderedFit_lexProd m hm
-    haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-    refine ⟨m * (mcert.slopeA.bound + 1) + m * (mcert.slopeB.bound + 1) + 1, fun n hn => ?_⟩
-    have hblow : ((m : ℝ) ^ n) * shannonCapacity (strongPower petersenGraph n)ᶜ ≤
-        shannonCapacity (strongPower (lexProd petersenGraph m) n)ᶜ := by
-      have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-      have hm_pos : (0 : ℝ) < (m : ℝ) ^ n := by positivity
-      rw [mul_comm, ← le_div_iff₀ hm_pos]
-      apply shannonCapacity_le_of_pow_bound (strongPower petersenGraph n)ᶜ (by
-        exact div_nonneg (le_of_lt (shannonCapacity_pos _)) (le_of_lt hm_pos))
-      intro k hk
-      classical
-      obtain ⟨S, hS_ind, hS_card⟩ := (strongPower (strongPower petersenGraph n)ᶜ k).exists_isNIndepSet_indepNum
-      let emb : (Fin k → Fin n → Fin 5 ⊕ Fin 5) × (Fin k → Fin n → Fin m) →
-          (Fin k → Fin n → (Fin 5 ⊕ Fin 5) × Fin m) :=
-        fun p j i => (p.1 j i, p.2 j i)
-      have hemb_inj : Function.Injective emb := by
-        intro p q h
-        ext j i
-        · exact congrArg Prod.fst (congrFun (congrFun h j) i)
-        · exact congrArg Fin.val (congrArg Prod.snd (congrFun (congrFun h j) i))
-      let T : Finset (Fin k → Fin n → (Fin 5 ⊕ Fin 5) × Fin m) :=
-        (S ×ˢ (Finset.univ : Finset (Fin k → Fin n → Fin m))).image emb
-      have hT_ind : (strongPower (strongPower (lexProd petersenGraph m) n)ᶜ k).IsIndepSet (T : Set _) := by
-        intro a ha b hb hne hadj
-        simp only [T, Finset.coe_image, Set.mem_image, Finset.mem_coe, Finset.mem_product,
-          Finset.mem_univ, and_true] at ha hb
-        rcases ha with ⟨⟨x, cx⟩, hxS, rfl⟩
-        rcases hb with ⟨⟨y, cy⟩, hyS, rfl⟩
-        by_cases hxy : x = y
-        · -- Same base coordinates x = y, so cx ≠ cy; pick (j, i) with cx j i ≠ cy j i
-          subst hxy
-          have hcx_ne : cx ≠ cy := fun h => hne (by subst h; rfl)
-          have hex : ∃ j i, cx j i ≠ cy j i := by
-            by_contra hall
-            push Not at hall
-            exact hcx_ne (funext fun j => funext fun i => hall j i)
-          rcases hex with ⟨j, i, hci⟩
-          rcases hadj.2 j with heq | hcomp
-          · exact hci (congrArg Prod.snd (congrFun heq i))
-          · -- hcomp : ¬ (strongPower (lexProd petersenGraph m) n).Adj (emb (x, cx) j) (emb (x, cy) j)
-            apply hcomp.2
-            refine ⟨fun heq => hci (congrArg Prod.snd (congrFun heq i)), fun i' => ?_⟩
-            by_cases hi' : cx j i' = cy j i'
-            · exact Or.inl (Prod.ext rfl hi')
-            · exact Or.inr (Or.inr ⟨rfl, hi'⟩)
-        · -- Different base coordinates x ≠ y: must contradict hS_ind hxS hyS hxy
-          apply hS_ind hxS hyS hxy
-          refine ⟨hxy, fun j => ?_⟩
-          by_cases hj : x j = y j
-          · exact Or.inl hj
-          · right
-            refine ⟨hj, fun hpow => ?_⟩
-            rcases hadj.2 j with heq | hcomp
-            · exact hj (funext fun i => congrArg Prod.fst (congrFun heq i))
-            · apply hcomp.2
-              refine ⟨fun heq => hj (funext fun i => congrArg Prod.fst (congrFun heq i)), fun i => ?_⟩
-              rcases hpow.2 i with hxi | hG
-              · by_cases hci : cx j i = cy j i
-                · exact Or.inl (Prod.ext hxi hci)
-                · exact Or.inr (Or.inr ⟨hxi, hci⟩)
-              · exact Or.inr (Or.inl hG)
-      have hcard_T : S.card * m ^ (n * k) ≤ (strongPower (strongPower (lexProd petersenGraph m) n)ᶜ k).indepNum := by
-        calc
-          S.card * m ^ (n * k) = S.card * (m ^ n) ^ k := by rw [pow_mul]
-          _ = (S ×ˢ (Finset.univ : Finset (Fin k → Fin n → Fin m))).card := by
-              simp [Finset.card_product]
-          _ = T.card := (Finset.card_image_of_injective _ hemb_inj).symm
-          _ ≤ (strongPower (strongPower (lexProd petersenGraph m) n)ᶜ k).indepNum :=
-              hT_ind.card_le_indepNum
-      have hsup : ((strongPower (strongPower (lexProd petersenGraph m) n)ᶜ k).indepNum : ℝ) ≤
-          (shannonCapacity (strongPower (lexProd petersenGraph m) n)ᶜ) ^ k := by
-        have h := le_ciSup (bddAbove_shannonCapacity_range (strongPower (lexProd petersenGraph m) n)ᶜ) ⟨k, hk⟩
-        have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
-        have hpow := pow_le_pow_left₀ (by positivity) h k
-        rw [← Real.rpow_natCast _ k, ← Real.rpow_mul (Nat.cast_nonneg _),
-            one_div_mul_cancel hk_pos.ne', Real.rpow_one] at hpow
-        exact hpow
-      have hreal : (S.card : ℝ) * ((m : ℝ) ^ n) ^ k ≤
-          (shannonCapacity (strongPower (lexProd petersenGraph m) n)ᶜ) ^ k := by
-        have hcast : (S.card : ℝ) * ((m : ℝ) ^ n) ^ k ≤
-            ((strongPower (strongPower (lexProd petersenGraph m) n)ᶜ k).indepNum : ℝ) := by
-          rw [← pow_mul]
-          exact_mod_cast hcard_T
-        exact le_trans hcast hsup
-      rw [← hS_card, div_pow, le_div_iff₀ (by positivity)]
-      exact hreal
-    -- Bound Θ(((P ∘ K_m)^{⊠ n})ᶜ) ≤ (n * B + 1) * (2(m+1))^n via shared OrderedFit lemma
-    have hcert_bound := cert.shannonCapacity_compl_strongPower_le n
-    -- Combine hblow and hcert_bound, divide by m^n, and take n-th root
-    have hcomb := le_trans hblow hcert_bound
-    have hdiv : shannonCapacity (strongPower petersenGraph n)ᶜ ≤
-        ((n * ((m * (mcert.slopeA.bound + 1)) + (m * (mcert.slopeB.bound + 1)) + 1) + 1 : ℕ) : ℝ) *
-          (2 + 2 / (m : ℝ)) ^ n := by
-      have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hm)
-      have hfrac : ((2 * (m + 1) : ℕ) : ℝ) / (m : ℝ) = 2 + 2 / (m : ℝ) := by
-        push_cast; field_simp [hm_ne]
-      rw [← hfrac, div_pow, ← mul_div_assoc, le_div_iff₀ (by positivity)]
-      linarith
-    have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
-    have hroot := Real.rpow_le_rpow (le_of_lt (shannonCapacity_pos _)) hdiv (by positivity : (0 : ℝ) ≤ 1 / (n : ℝ))
-    rw [Real.mul_rpow (by positivity) (by positivity),
-        ← Real.rpow_natCast (2 + 2 / (m : ℝ)) n,
-        ← Real.rpow_mul (by positivity), mul_one_div_cancel hn_pos.ne', Real.rpow_one] at hroot
-    exact hroot
-  -- Finish via Metric.tendsto_atTop
-  rw [Metric.tendsto_atTop]
-  intro ε hε
-  obtain ⟨m, hm_gt⟩ := exists_nat_gt (4 / ε)
-  have hm_pos : 0 < m := by
-    by_contra h0
-    have : m = 0 := by omega
-    subst this
-    have : (0 : ℝ) < 4 / ε := by positivity
-    linarith
-  obtain ⟨B, hB⟩ := hupper_m m hm_pos
-  have h2m : 2 / (m : ℝ) < ε / 2 := by
-    have hm_r : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm_pos
-    rw [div_lt_iff₀ hm_r]
-    have h1 : 4 < (m : ℝ) * ε := by
-      have := (div_lt_iff₀ hε).mp hm_gt
-      linarith
-    linarith
-  have htend_prod : Filter.Tendsto
-      (fun n : ℕ => ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)) * (2 + 2 / (m : ℝ)))
-      Filter.atTop (nhds (2 + 2 / (m : ℝ))) := by
-    simpa using (tendsto_linear_rpow_inv B).mul_const (2 + 2 / (m : ℝ))
-  have hev : ∀ᶠ n : ℕ in Filter.atTop,
-      ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)) * (2 + 2 / (m : ℝ)) < 2 + ε :=
-    htend_prod.eventually (Iio_mem_nhds (by linarith))
-  rw [Filter.eventually_atTop] at hev
-  rcases hev with ⟨N, hN⟩
-  refine ⟨max N 1, fun n hn => ?_⟩
-  have hn1 : 0 < n := by omega
-  have hlo := hlower n hn1
-  have hhi := lt_of_le_of_lt (hB n hn1) (hN n (le_trans (le_max_left N 1) hn))
-  rw [Real.dist_eq, abs_lt]
-  constructor <;> linarith
 
 end PetersenGraph
 

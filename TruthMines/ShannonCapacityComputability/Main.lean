@@ -399,18 +399,14 @@ theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
    reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
 
 /-- **Auxiliary-Factor Multiplicativity on the Petersen Graph `KG(5, 2)` (`χ_c = 3`)**:
-Resolves the Petersen graph instance (strictly beyond Chen et al.'s `χ_c < 3` threshold) of the
-auxiliary-channel multiplicative factor question (`Λ(G) = α_f(G)`): proves `Λ(KG(5, 2)) = 5`,
-`Λ(KG(5, 2)) = α_f(KG(5, 2))`, and the asymptotic OR-power limit
-`lim_{n → ∞} Θ((KG(5, 2)^{⊠ n})ᶜ)^{1/n} = 2`. -/
+Resolves the Petersen graph instance (beyond the `χ_c < 3` homomorphism-pullback reach of
+dimension-`2` circular-graph certificates) of the auxiliary-channel multiplicative factor
+question (`Λ(G) = α_f(G)`): proves `Λ(KG(5, 2)) = 5` and
+`Λ(KG(5, 2)) = α_f(KG(5, 2))`. -/
 theorem petersen_auxiliaryFactor_summary :
     auxiliaryFactor petersenGraph = 5 ∧
-      auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph ∧
-      Filter.Tendsto
-        (fun n : ℕ => shannonCapacity (strongPower petersenGraph n)ᶜ ^ ((1 : ℝ) / (n : ℝ)))
-        Filter.atTop (nhds 2) :=
+      auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
   ⟨petersen_auxiliaryFactor_eq_five,
-   petersen_auxiliaryFactor_eq_fractionalIndependenceNumber,
-   petersen_orPower_limit⟩
+   petersen_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
 
 end TruthMines.ShannonCapacityComputability

@@ -13,21 +13,24 @@ import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
 
 This file formalizes:
 1. The optimal auxiliary-channel multiplicative factor
-   `Λ(G) := sup_{H ≠ ∅} Θ(G ⊠ H) / Θ(H)` (`auxiliaryFactor G`), together with its
-   perfect-matching upper bound `Λ(G) ≤ |V(G)| / 2` and lexicographic-blowup monotonicity
-   `Λ(G ∘ K_m) ≤ Λ(G)`.
+   `Λ(G) := sup_{H ≠ ∅} Θ(G ⊠ H) / Θ(H)` (`auxiliaryFactor G`), together with the
+   classical perfect-matching upper bound `Λ(G) ≤ |V(G)| / 2` (specializing `Λ(G) ≤ α_f(G)`,
+   Chen–Chen–Liang–Mao–Zuoning, `arXiv:2612.24294v1`, Eq. (25.1)) and lexicographic-blowup
+   monotonicity `Λ(G ∘ K_m) ≤ Λ(G)`.
 2. The fractional independence (fractional packing) number `α_f(G)` (`fractionalIndependenceNumber G`),
-   with `α_f(G) = |V(G)| / 2` for every finite triangle-free graph `G` admitting a perfect matching
+   together with the classical identity `α_f(G) = |V(G)| / 2` for every finite triangle-free
+   graph `G` admitting a perfect matching
    (`fractionalIndependenceNumber_eq_half_card_of_cliqueFree_perfectMatching`).
 3. The Haemers rank bound (`haemers_shannonCapacity_le`) and the ordered fitting certificate
-   (`OrderedFit`, Lemma 26.2 of Chen–Chen–Liang–Mao–Zuoning, arXiv:2612.24294v1):
-   any rank-`r` ordered fitting matrix over a field `F` certifies
+   (`OrderedFit`, Lemma 26.2 of Chen–Chen–Liang–Mao–Zuoning, `arXiv:2612.24294v1`):
+   any certificate of dimension `r` (bounding matrix rank by `≤ r`) over a field `F` certifies
    `Θ((G^{⊠ n})ᶜ) ≤ (n B + 1) r^n` (`OrderedFit.shannonCapacity_compl_strongPower_le`)
    and hence `Λ(G) ≥ |V(G)| / r` (`OrderedFit.auxiliaryFactor_ge`).
 4. The two-block linear-algebra criterion (`OrderedFit.of_twoBlock`), which lifts any
-   cross-orthogonal two-block vector family `(R, L)` with local span avoidance directly to
-   an `OrderedFit` of the same rank `r` (extracting dual vectors via separating linear
-   functionals, without requiring `(R, L)` to span `F^r`).
+   cross-orthogonal two-block vector family `(R, L)` with edge-separating block scores
+   and local span avoidance directly to an `OrderedFit` of the same certificate dimension `r`
+   (extracting dual vectors via separating linear functionals, without requiring `(R, L)` to
+   span `F^r`).
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -771,7 +774,7 @@ theorem haemers_shannonCapacity_le [Fintype W] {ι : Type*} [Fintype ι]
   simp only [Fintype.card_fun, Fintype.card_fin] at hle
   exact_mod_cast hle
 
-/-- An ordered fitting certificate of rank `r` and score bound `B` for `G` over a field `F`
+/-- An ordered fitting certificate of dimension `r` (bounding matrix rank by `≤ r`) and score bound `B` for `G` over a field `F`
 (Chen–Chen–Liang–Mao–Zuoning, Lemma 26.2): `U, V_vec : V → Fin r → F` with nonzero diagonal
 inner products and `⟨U x, V_vec y⟩ = 0` on every edge `G.Adj x y` with `score y ≤ score x`. -/
 structure OrderedFit (G : SimpleGraph V) (F : Type*) [Field F] (r B : ℕ) where
@@ -782,7 +785,7 @@ structure OrderedFit (G : SimpleGraph V) (F : Type*) [Field F] (r B : ℕ) where
   adj_zero : ∀ x y, G.Adj x y → (score y).1 ≤ (score x).1 → dotProd (U x) (V_vec y) = 0
 
 /-- **Equal-Total-Score Haemers Bound for Ordered Fitting Certificates**:
-For any `OrderedFit` of rank `r` and score bound `B` for `G` over a field `F`,
+For any `OrderedFit` of certificate dimension `r` (rank `≤ r`) and score bound `B` for `G` over a field `F`,
 every strong power `n ≥ 1` satisfies `Θ((G^{⊠ n})ᶜ) ≤ (n * B + 1) * r ^ n`. -/
 theorem OrderedFit.shannonCapacity_compl_strongPower_le [Fintype V] [Nonempty V]
     {G : SimpleGraph V} {r B : ℕ} (cert : OrderedFit G F r B) (n : ℕ) :
@@ -894,7 +897,7 @@ lemma tendsto_linear_rpow_inv (B : ℕ) :
     exact Real.rpow_le_rpow (by positivity) hle (by positivity)
 
 /-- **Ordered Fitting Certificate Lower Bound (Lemma 26.2)**:
-Any `OrderedFit` of rank `r > 0` for a nonempty finite graph `G` over any field `F`
+Any `OrderedFit` of certificate dimension `r > 0` (rank `≤ r`) for a nonempty finite graph `G` over any field `F`
 certifies `|V(G)| / r ≤ Λ(G)`. -/
 theorem OrderedFit.auxiliaryFactor_ge [Fintype V] [Nonempty V] {G : SimpleGraph V} {r B : ℕ}
     (hr : 0 < r) (cert : OrderedFit G F r B) :
@@ -968,11 +971,14 @@ theorem OrderedFit.auxiliaryFactor_ge [Fintype V] [Nonempty V] {G : SimpleGraph 
 
 /-- **Two-Block Linear-Algebra Lifting Lemma**:
 Given a two-block graph `G` on `A ⊕ B` with vectors `R : A → Fin r → F` and `L : B → Fin r → F`,
-and linear scores `sA : A → Fin (bA + 1)` and `sB : B → Fin (bB + 1)` such that:
-1. Cross-edges are orthogonal: `G.Adj (inl a) (inr b) → dotProd (R a) (L b) = 0`;
-2. Within `A`, `R a` lies outside the span of `{R a' | sA a' < sA a ∧ G.Adj (inl a') (inl a)}`;
-3. Within `B`, `L b` lies outside the span of `{L b' | sB b < sB b' ∧ G.Adj (inr b) (inr b')}`;
-then `G` admits an `OrderedFit` of rank `r` over `F` (with zero rank-fullness assumption). -/
+and scores `sA : A → Fin (bA + 1)` and `sB : B → Fin (bB + 1)` such that:
+1. Adjacent vertices within `A` have distinct `sA`-scores (`hsA_ne`), and adjacent vertices
+   within `B` have distinct `sB`-scores (`hsB_ne`);
+2. Cross-edges are orthogonal: `G.Adj (inl a) (inr b) → dotProd (R a) (L b) = 0`;
+3. Within `A`, `R a` lies outside the span of `{R a' | sA a' < sA a ∧ G.Adj (inl a') (inl a)}`;
+4. Within `B`, `L b` lies outside the span of `{L b' | sB b < sB b' ∧ G.Adj (inr b) (inr b')}`;
+then `G` admits an `OrderedFit` of certificate dimension `r` (rank `≤ r`) over `F`
+(without requiring `(R, L)` to span `F^r`). -/
 noncomputable def OrderedFit.of_twoBlock {A B : Type*} {r bA bB : ℕ}
     (G : SimpleGraph (A ⊕ B))
     (R : A → Fin r → F) (L : B → Fin r → F)
