@@ -63,8 +63,5 @@ def split : (PairPhase × PairPhase) ≃ₗ[ℝ] (PairPhase × PairPhase) where
     refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_) <;>
       simp only [combine,relative,center,Prod.smul_fst,Prod.smul_snd,RingHom.id_apply] <;> module
 
-lemma split_apply (x y : PairPhase) : m.split (x,y) = (m.combine x y,m.relative x y) := rfl
-lemma split_symm_apply (x y : PairPhase) : m.split.symm (x,y) = m.recover x y := rfl
-
 end PairMass
 end TruthMines.FiveBody

@@ -67,15 +67,6 @@ variable {ι : Type*} [Fintype ι] {M : ι → ℝ} (hm : ∀ i, 0 < M i)
 
 variable [DecidableEq ι] {n : ℕ} {a : FullPhase ι}
 
-lemma direct_paid (h : Large F (scale n)) (hd : Direct F (scale n) D W P)
-    (ha : a ∈ cell hm p e (directShell F ((scale n)^2000) D W P) F ((scale n)^2000) .direct) :
-    ENNReal.ofReal (directRate F ((scale n)^2000) D) ≤ cost hm F ((scale n)^2000) n a := by
-  have hk := h.kpos
-  have hf := h.pos
-  have hD : 0 < D := lt_of_lt_of_le (by positivity) hd.lower
-  exact cost_pays hm p e hf (by positivity) (hd.range h) ha trivial
-    (by unfold directRate; positivity) (hd.budget h)
-
 lemma double_paid (h : Large F (scale n)) (hl : 1/((scale n)^2000)^2 ≤ D) (hu : D ≤ (scale n)^3000)
     (ha : a ∈ cell hm p e (directShell F ((scale n)^2000) D 1 (F*D)) F ((scale n)^2000) .double) :
     ENNReal.ofReal (directRate F ((scale n)^2000) D *

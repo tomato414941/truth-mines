@@ -54,9 +54,6 @@ lemma outer_test {s : FullPhase ι} {w : PairPhase} {o : Exterior} {y u x z : Sp
 
 def jacFactor (Z : Set PairPhase) := jacobian (jacobi hm p h e) * volume Z
 
-lemma finite_factor {Z : Set PairPhase} (hz : volume Z ≠ ⊤) :
-    jacFactor hm p h e Z ≠ ⊤ := ENNReal.mul_ne_top (jacobian_finite _) hz
-
 set_option maxHeartbeats 600000 in
 theorem physical_incoming {V Q R B H r N L E D U : ℝ}
     (hV : 0 ≤ V) (hQ : 0 < Q) (hR : 0 < R) (hB : 0 ≤ B) (hH : 0 ≤ H)

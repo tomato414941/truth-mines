@@ -15,7 +15,6 @@ namespace PhaseChange
 
 def orbital (_ : PairMass) (z : PairPhase) := spin z.1 z.2
 def relativeMixed (_ : PairMass) (z : PairPhase) := ⟪z.1,z.2⟫
-def inertiaTerm (a : ℝ) (z : PairPhase) := a*‖z.1‖^2
 def massPosition (a : ℝ) (z : PairPhase) := a • z.1
 def massVelocity (a : ℝ) (z : PairPhase) := a • z.2
 def zeroTerm (_ : PairMass) (_ : PairPhase) : Space := 0
@@ -25,9 +24,6 @@ lemma spin_rule : SplitRule spinTerm orbital :=
 
 lemma mixed_rule : SplitRule mixedTerm relativeMixed :=
   fun m x y => m.jacobi_inner x.1 y.1 x.2 y.2
-
-lemma inertia_rule : SplitRule inertiaTerm (fun m => inertiaTerm m.μ) :=
-  fun m x y => m.jacobi_norm x.1 y.1
 
 lemma position_rule : SplitRule massPosition zeroTerm := by
   intro m x y
@@ -76,12 +72,6 @@ theorem center_coordinates (z : FullPhase ι) :
       split_sum hm p h e position_rule z
   · simpa only [reducedSum,outerTerms,zeroTerm,zero_add,add_zero,massVelocity,moment] using
       split_sum hm p h e velocity_rule z
-
-theorem kinetic_coordinates (z : FullPhase ι) :
-    let m := labelMasses M hm p
-    let r := jacobi hm p h e z
-    kinetic M z.2 = kineticTerm m.total r.1 + reducedSum relativeKinetic m h e r.2 :=
-  split_sum hm p h e (f := kineticTerm) (g := relativeKinetic) kinetic_split z
 
 end PhaseChange
 end TruthMines.FiveBody

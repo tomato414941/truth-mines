@@ -49,9 +49,6 @@ def tripleCenters (X : System) (m : Masses) (t : ℝ) : Centers :=
 def outerData (m : Masses) (h : Grouping) (e : Arrangement) (z : Centers) :=
   (exterior (firstOuter m h e) (lastOuter m h e) e z).2
 
-lemma first_pair (m : Masses) (h : Grouping) (e : Arrangement) (z : Centers) :
-    (outerData m h e z).2.1.1 = (z (e 1)).1 - (z (e 0)).1 := rfl
-
 lemma outer_edge (X : System) (m : Masses) (t : ℝ) (i : Fin 3) :
     (outerData m .triple (edgeOrder i) (tripleCenters X m t)).2.1.1 =
       (X.edge m i).q t := by

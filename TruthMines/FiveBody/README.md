@@ -1,10 +1,26 @@
-# A proposed proof of almost-everywhere global motion for five Newtonian bodies
+# Almost-everywhere global motion for five Newtonian bodies
 
-**Status.** Research manuscript for scrutiny. The argument below has not been fully formalized.
+**Theorem.** Fix any five positive masses $m_1,\ldots,m_5$. For Lebesgue almost every initial position and velocity in $(\mathbb R^3)^5 \times (\mathbb R^3)^5$, there are trajectories $q_i,u_i$ with those initial data such that for every $t\in\mathbb R$ the positions are pairwise distinct and
+$$
+\dot q_i(t) = u_i(t),\qquad
+\dot u_i(t) = \sum_{j\ne i} \frac{m_j (q_j(t)-q_i(t))}{\|q_j(t)-q_i(t)\|^3}.
+$$
 
-**Claim under investigation.** For any five positive masses in three-space and any compact set of collision-free initial data, the subset on which the maximal classical Newtonian solution has a finite forward lifetime has 30-dimensional Lebesgue measure zero.
+The Lean theorem [`almost_everywhere_global`](Global.lean) states this in full coordinates. It includes both collision and noncollision singularities in the exceptional set. The mass vector is fixed **before** the almost-everywhere quantifier. No randomness is assumed for the masses. We use units in which the gravitational constant is one.
 
 This is the first open particle number in [AIM 131](https://github.com/MColbrook/AIM/blob/main/problems/131-almost-sure-global-newtonian-motion.md), see also [Xue, Conjecture 1.1](https://doi.org/10.4310/CDM.2020.v2020.n1.a4). [Quaschner, Theorem 1](https://arxiv.org/abs/2609.00876) treats systems with several singular four-particle subsystems under a separation condition on their axes. Here the number five is used in the volume computation. There is no assumption about the number or motion of final clusters.
+
+## Guide to the formal proof
+
+The sections below give a mathematical exposition. To follow the checked proof from its conclusion, start at [Global](Global.lean). [TwoSided](TwoSided.lean) and [BothDirections](BothDirections.lean) deal with the initial diagonals, reverse velocities and splice regular solutions. The main forward result is [`five_body_forward`](ForwardNull.lean). It supplies the parameters and costs in [`global_of_pointwise`](Pointwise.lean) and has no trajectory assumptions.
+
+* **Sections 1–2.** [`newton_occupation`](NewtonOccupation.lean) bounds occupation using a measurable limit of volume-preserving maps. [Lifetime](Lifetime.lean), [CollisionNull](CollisionNull.lean) and [Reduction](Reduction.lean) reduce the full forward statement to a bound for stopped segments.
+* **Section 3.** [`Regular.payment`](Payment.lean) and [`PairMass.particle_crossing`](PairDynamics.lean) put the two alternatives in a form that can be integrated. [`Payment.charge`](Coverage.lean) combines the pointwise estimates and the accounting over visits.
+* **Sections 4–5.** The four physical phase bounds are in [PhysicalVolumes](PhysicalVolumes.lean), [PhysicalAimed](PhysicalAimed.lean), [PhysicalDirect](PhysicalDirect.lean) and [PhysicalDouble](PhysicalDouble.lean). [`Sample.hard_covered`](HardCoverage.lean) and [`Sample.triple_covered`](TripleCoverage.lean) apply the estimates, allowing even a tight pair straddling a designated triple.
+* **Sections 6–7.** [EntryHistory](EntryHistory.lean) and [SampleSlabs](SampleSlabs.lean) implement the backward trace and both boundary estimates. [VisitScale](VisitScale.lean) checks the visit parameters. The disjoint-interval sums are performed for each label order.
+* **Section 8.** [PhaseCost](PhaseCost.lean) defines the same measurable cost on full phase space for every initial condition at a given scale. [CostPays](CostPays.lean) justifies rounding the radii. [`coverage_eventually`](ForwardNull.lean) and [`cost_decay`](PhaseCost.lean) give the trajectory lower bound and vanishing phase integral for this single family.
+
+For the exact powers used in Lean, take $k=2^n$, $v=k^{2000}$, $q=k^{800}$ and fast threshold $k^{1500}$. Where the exposition uses a single small exponent $\eta$, the formal proof reserves separate margins. It pays directly for $D\ge k^{-1996}$ and allows angular momentum up to $k^7$ on the incoming slab. It handles messenger speeds up to $k^2$ by volume alone. For larger speeds it suffices to keep the binary binding above a fixed large constant during the backward trace. The effective speed scale is taken from the binary center, third body and two exterior bodies, with lower cutoff one. At scale $r^{20}$ the extra exterior angular bound is of order $r^{19}$. All these choices and all large-scale thresholds are internal to the proof.
 
 ## 1. Overview
 
@@ -45,7 +61,7 @@ Here is a self-contained treatment of the exception where a solution fails to co
 
 Fix $v$ and consider such approaches without reaching a stop. A crossing from $2s$ to $s\ll v^{-2}$ takes at least $c_v s^{3/2}$ by the bound on relative velocity. In the shell, group this pair, one other pair and one single. If there is a second tight pair, use it. Otherwise take two remaining singles for the second pair. Both pair energies are bounded in absolute value by constants depending on $v$. The three center states are bounded, as are both separation times momentum products. Section 4 gives volume $O_v(s^2)$ for the first pair even with just the constant product bound, and finite volume for the second. Take the union over label orders, so a change of matching during the crossing is harmless. The occupation bound now gives $O_v(\sqrt{s})$ measure. Taking $s$ to zero proves this exception null. In Lean this is `confined_null`.
 
-It suffices to show that the measure of initial data reaching a stop tends to zero as $v\to\infty$. The reduction `global_of_costs` checks the entire implication from vanishing phase integrals and a lower bound of one on each paying segment to almost-everywhere global classical motion. Those two estimates for a common family of costs remain to be assembled.
+It suffices to show that the measure of initial data reaching a stop tends to zero as $v\to\infty$. The reduction `global_of_costs` checks the entire implication from vanishing phase integrals and a lower bound of one on each paying segment to almost-everywhere global classical motion. The last step in `five_body_forward` supplies both estimates for the same cost family.
 
 ## 3. Two ways to pay for a stop
 
@@ -199,6 +215,6 @@ The visit must enter through $S=2$ or $Q=q$. In the first case its inner cost is
 Sum the two incoming integrals over the finitely many triples, and add the directly negligible time integrals. Their total has expectation tending to zero. For each fixed triple and each fast visit $J$ with an important time, the estimate just proved has the form
 $$ \int_{J\cap\{\text{work times for this triple}\}}v^{-6}D^{-4}|\dot y|\,dt
    \lesssim \int_{J\cap\{\text{incoming inner slab satisfying (5)}\}}w(1+wL)^{-3}\,dt . $$
-The pair is fixed on $J$. The disjointness and countability of the visits of that triple let us sum these inequalities by countable additivity, even with no uniform bound on the number of passages. A stopped trajectory either has one of the slow visits above, pays for the entire triple-stop test interval in Section 5, or pays for (1) through direct costs and fast-pass charges. In all cases the sum is bounded below by a fixed positive constant. The measure reaching the stop therefore tends to zero. Section 2 gives the claim, after a countable exhaustion in the initial compact sets and time horizons.
+The pair is fixed on $J$. The disjointness and countability of the visits of that triple let us sum these inequalities by countable additivity, even with no uniform bound on the number of passages. A stopped trajectory either has one of the slow visits above, pays for the entire triple-stop test interval in Section 5, or pays for (1) through direct costs and fast-pass charges. In all cases the sum is bounded below by a fixed positive constant. The measure reaching the stop therefore tends to zero. Section 2 gives the forward claim after a countable exhaustion in the initial compact sets and time horizons. Initial coincidences lie in a finite union of proper linear subspaces. Velocity negation preserves volume, so almost every initial state admits both a forward solution and one with reversed velocities. Reversing time on the latter and joining at zero gives the stated result for all real times.
 
 The exterior integral for two vectors in Section 4 is where the proof uses exactly five bodies. A sixth body would introduce another external vector and the same bounds would no longer decay.

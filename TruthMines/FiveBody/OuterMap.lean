@@ -73,9 +73,10 @@ def directOrder : Phase ≃ₗ[ℝ] DirectPhase where
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-def directCoordinates {ι : Type*} (p : Fin 5 ≃ ι) (I : Bundle ≃ₗ[ℝ] Centers × Interior)
-    (a b : PairMass) (e : Arrangement) : FullPhase ι ≃ₗ[ℝ] PairPhase × DirectPhase :=
-  (coordinates p I a b e).trans ((LinearEquiv.refl ℝ _).prodCongr directOrder)
+set_option synthInstance.maxSize 4096 in
+scoped instance configHaar {ι : Type*} [Fintype ι] : Measure.IsAddHaarMeasure (volume : Measure (Config ι)) := by
+  change Measure.IsAddHaarMeasure (Measure.pi (fun _ : ι => (volume : Measure Space)))
+  infer_instance
 
 end PhaseChange
 end TruthMines.FiveBody

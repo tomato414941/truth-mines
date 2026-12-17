@@ -20,16 +20,6 @@ set_option synthInstance.maxSize 512
 
 abbrev DirectPhase := PairPhase × (Exterior × PairPhase)
 
-lemma reorder_phase : MeasurePreserving
-    (fun z : DirectPhase => (z.2.1, z.1, z.2.2) : DirectPhase → Phase) := by
-  have f : MeasurePreserving (fun z : DirectPhase => ((z.1,z.2.1),z.2.2)) :=
-    MeasurePreserving.symm MeasurableEquiv.prodAssoc volume_preserving_prodAssoc
-  have g : MeasurePreserving
-      (Prod.map (Prod.swap : PairPhase × Exterior → Exterior × PairPhase)
-        (id : PairPhase → PairPhase)) :=
-    Measure.measurePreserving_swap.prod (MeasurePreserving.id volume)
-  exact volume_preserving_prodAssoc.comp (g.comp f)
-
 lemma direct_tolerance {o : Exterior} {y p x z : Space} {M H : ℝ}
     (htot : ‖outerSpin o + (spin x z + spin y p)‖ ≤ H)
     (hi : ‖x‖ * ‖z‖ ≤ M) : ‖outerSpin o - (-spin y p)‖ ≤ H + M := by

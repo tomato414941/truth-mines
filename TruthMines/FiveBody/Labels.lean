@@ -33,11 +33,6 @@ variable {q u : ℝ → Config ι} {I : Set ℝ} {t : ℝ}
 lemma Regular.moves (h : Regular m q u I) (ht : t ∈ I) (i : ι) :
     (particle q u i).Moves t := hasDerivAt_pi.mp (h.position t ht) i
 
-lemma Regular.accel (h : Regular m q u I) (ht : t ∈ I) (i : ι) :
-    (particle q u i).Accel t (∑ j, m (e j) • grav (q t (e j) - q t i)) := by
-  rw [e.sum_comp (fun j => m j • grav (q t j - q t i))]
-  exact hasDerivAt_pi.mp (h.velocity t ht) i
-
 lemma grav_zero : grav 0 = 0 := by simp [grav]
 
 include hm in

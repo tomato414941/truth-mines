@@ -1,4 +1,4 @@
-import TruthMines.FiveBody.ReducedOccupation
+import TruthMines.FiveBody.OuterMap
 import TruthMines.FiveBody.Labels
 
 /-!

@@ -82,17 +82,4 @@ theorem exterior_spin_volume {V H B Q R : ℝ} (hV : 0 ≤ V) (hH : 0 ≤ H) (hB
       (fun x p z h => (ht y x p z h.1).2)).trans (ENNReal.ofReal_le_ofReal ?_)
     gcongr <;> exact hy.1.le
 
-/-- Without a restriction on the first spin, one short exterior separation Q
-yields a quadratic saving even near collinearity of the two Jacobi vectors. -/
-theorem exterior_volume {V H Q R : ℝ} (hV : 0 ≤ V) (hH : 0 ≤ H)
-    (hQ : 0 < Q) (hR : 0 < R) (a : Space) (s : Set Exterior) (hs : MeasurableSet s)
-    (ht : ∀ y x p z, (y,(x,p),z) ∈ s → ‖y‖ ≤ R ∧ ‖x‖ ≤ Q ∧ ‖p‖ ≤ V ∧ ‖z‖ ≤ V ∧
-      ‖spin x p + spin y z - a‖ ≤ H) :
-    volume s ≤ ENNReal.ofReal (524288 * V^3 * H^3 * Q^2 * R) := by
-  rw [show 524288*V^3*H^3*Q^2*R = 524288*V^2*H^3*(Q*V)*Q*R by ring]
-  apply exterior_spin_volume hV hH (by positivity) hQ hR a s hs
-  intro y x p z h
-  obtain ⟨hy,hx,hp,hz,hl⟩ := ht y x p z h
-  exact ⟨hy,hx,hp,hz,(norm_spin_le x p).trans (mul_le_mul hx hp (norm_nonneg _) hQ.le), hl⟩
-
 end TruthMines.FiveBody
