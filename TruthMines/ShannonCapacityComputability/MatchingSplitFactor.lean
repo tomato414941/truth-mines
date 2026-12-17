@@ -7,23 +7,30 @@ import Mathlib.Tactic
 import TruthMines.ShannonCapacityComputability.OrderedFitFactor
 
 /-!
-# General Matching-Split Two-2-Factor Theorem for Auxiliary-Factor Shannon Capacity
+# Matching-Split Two-2-Factor Theorem for Auxiliary-Factor Shannon Capacity
 
-This file proves the general algebraic breakthrough extending ordered fitting certificates
-strictly beyond the circular-coloring threshold `χ_c < 3`:
+This file proves an algebraic extension of ordered fitting certificates that reaches
+beyond the circular-coloring threshold `χ_c < 3`:
 
 - **Homomorphism pullback** (`OrderedFit.pullback`): any graph homomorphism `φ : G →g H`
   pulls back an `OrderedFit` of `H` to an `OrderedFit` of `G` of the exact same rank.
-- **Unified Polynomial Span-Avoidance Lemma** (`polyVec_notMem_span`): degree-`1`
+- **Unified Polynomial Span-Avoidance Lemma** (`shiftedLinVec_notMem_span`): degree-`1`
   polynomial vectors `X^c · (a_i + X b_i)` in `ℚ[X]_{≤ m}^2 ≅ ℚ^{2(m+1)}` avoid the span
   of all earlier adjacent copies whenever `b` is a valid slope assignment for `(G, ord)`.
-- **General Two-2-Factor Matching-Split Theorem**:
-  For every finite triangle-free graph `H` on `A ⊕ B` with `Δ(H[A]) ≤ 2`, `Δ(H[B]) ≤ 2`,
-  and cross-edges `E(A, B)` forming a matching:
-  1. `lexProd H m` admits a rational `OrderedFit` of rank `2(m + 1)` for every `m ≥ 1`;
-  2. For **every** finite graph `G` admitting a homomorphism `G →g H`,
-     `auxiliaryFactor G ≥ |V(G)| / 2`;
-  3. Whenever `G` also has a perfect matching, `auxiliaryFactor G = |V(G)| / 2`.
+- **Matching-Split Theorem** (`MatchingSplitCert`):
+  For every finite graph `H` on `A ⊕ B` equipped with a `MatchingSplitCert`—that is,
+  `SlopeOrder` witnesses on both induced blocks `H[A]` and `H[B]` (maximum degree `≤ 2`,
+  proper slope coloring, and earlier-neighbor slope merge) together with cross-edges
+  `E(A, B)` forming a partial matching (which automatically forces `H.CliqueFree 3`,
+  proved in `MatchingSplitCert.cliqueFree_three`):
+  1. `lexProd H m` admits a rational `OrderedFit` of rank `2(m + 1)` for every `m ≥ 1`
+     (`MatchingSplitCert.orderedFit_lexProd`);
+  2. For every finite graph `G` admitting a homomorphism `G →g H`,
+     `auxiliaryFactor G ≥ |V(G)| / 2` (`auxiliaryFactor_ge_half_of_hom_matchingSplit`);
+  3. Whenever `G` also has a perfect matching, `auxiliaryFactor G = |V(G)| / 2` and
+     `auxiliaryFactor G = fractionalIndependenceNumber G`
+     (`auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching`,
+      `auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_matchingSplit_perfectMatching`).
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -100,10 +107,6 @@ section PolyModule
 
 /-- 2D determinant on `ℚ × ℚ`. -/
 def det₂ (u v : ℚ × ℚ) : ℚ := u.1 * v.2 - u.2 * v.1
-
-lemma det₂_self (u : ℚ × ℚ) : det₂ u u = 0 := by simp [det₂]; ring
-
-lemma det₂_skew (u v : ℚ × ℚ) : det₂ u v = -det₂ v u := by simp [det₂]; ring
 
 /-- 90-degree rotation `J (x, y) = (y, -x)` on `ℚ × ℚ`. -/
 def rotJ (u : ℚ × ℚ) : ℚ × ℚ := (u.2, -u.1)
@@ -936,9 +939,110 @@ theorem auxiliaryFactor_ge_half_of_hom_matchingSplit {V A B : Type*}
   intro m hm
   exact ⟨_, ⟨(cert.orderedFit_lexProd m hm).pullback (lexProdHom φ m)⟩⟩
 
-/-- **Exact Universal Auxiliary-Factor Theorem**:
+/-- Any graph admitting a `SlopeOrder` is triangle-free. -/
+theorem SlopeOrder.cliqueFree_three {α : Type*} {G : SimpleGraph α} (so : SlopeOrder G) :
+    G.CliqueFree 3 := by
+  classical
+  intro C hC
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Finset.card_eq_three.mp hC.2
+  have hclq := hC.1
+  have hxy_adj : G.Adj x y := hclq (by simp) (by simp) hxy
+  have hxz_adj : G.Adj x z := hclq (by simp) (by simp) hxz
+  have hyz_adj : G.Adj y z := hclq (by simp) (by simp) hyz
+  have hox : (so.ord x).1 ≠ (so.ord y).1 := fun h => so.ord_ne x y hxy_adj (Fin.ext h)
+  have hoy : (so.ord y).1 ≠ (so.ord z).1 := fun h => so.ord_ne y z hyz_adj (Fin.ext h)
+  have hoz : (so.ord x).1 ≠ (so.ord z).1 := fun h => so.ord_ne x z hxz_adj (Fin.ext h)
+  by_cases h1 : (so.ord x).1 < (so.ord y).1
+  · by_cases h2 : (so.ord y).1 < (so.ord z).1
+    · exact so.proper x y hxy_adj (so.merge z x y hxz_adj.symm hyz_adj.symm (by omega) h2)
+    · exact so.proper x z hxz_adj (so.merge y x z hxy_adj.symm hyz_adj h1 (by omega))
+  · by_cases h2 : (so.ord x).1 < (so.ord z).1
+    · exact so.proper x y hxy_adj (so.merge z x y hxz_adj.symm hyz_adj.symm h2 (by omega))
+    · exact so.proper y z hyz_adj (so.merge x y z hxy_adj hxz_adj (by omega) (by omega))
+
+/-- Any graph admitting a `MatchingSplitCert` is automatically triangle-free. -/
+theorem MatchingSplitCert.cliqueFree_three {A B : Type*} {H : SimpleGraph (A ⊕ B)}
+    (cert : MatchingSplitCert H) : H.CliqueFree 3 := by
+  classical
+  intro C hC
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Finset.card_eq_three.mp hC.2
+  have hclq := hC.1
+  have hxy_adj : H.Adj x y := hclq (by simp) (by simp) hxy
+  have hxz_adj : H.Adj x z := hclq (by simp) (by simp) hxz
+  have hyz_adj : H.Adj y z := hclq (by simp) (by simp) hyz
+  rcases x with a₁ | b₁ <;> rcases y with a₂ | b₂ <;> rcases z with a₃ | b₃
+  · have hne12 : a₁ ≠ a₂ := fun h => hxy (congrArg Sum.inl h)
+    have hne13 : a₁ ≠ a₃ := fun h => hxz (congrArg Sum.inl h)
+    have hne23 : a₂ ≠ a₃ := fun h => hyz (congrArg Sum.inl h)
+    refine cert.slopeA.cliqueFree_three ({a₁, a₂, a₃} : Finset A) ⟨?_, ?_⟩
+    · intro u hu v hv huv
+      simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+        Set.mem_singleton_iff] at hu hv
+      rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl
+      · exact absurd rfl huv
+      · exact hxy_adj
+      · exact hxz_adj
+      · exact hxy_adj.symm
+      · exact absurd rfl huv
+      · exact hyz_adj
+      · exact hxz_adj.symm
+      · exact hyz_adj.symm
+      · exact absurd rfl huv
+    · exact Finset.card_eq_three.mpr ⟨a₁, a₂, a₃, hne12, hne13, hne23, rfl⟩
+  · exact hxy (congrArg Sum.inl (cert.cross_left_unique a₁ a₂ b₃ hxz_adj hyz_adj))
+  · exact hxz (congrArg Sum.inl (cert.cross_left_unique a₁ a₃ b₂ hxy_adj hyz_adj.symm))
+  · exact hyz (congrArg Sum.inr (cert.cross_right_unique a₁ b₂ b₃ hxy_adj hxz_adj))
+  · exact hyz (congrArg Sum.inl (cert.cross_left_unique a₂ a₃ b₁ hxy_adj.symm hxz_adj.symm))
+  · exact hxz (congrArg Sum.inr (cert.cross_right_unique a₂ b₁ b₃ hxy_adj.symm hyz_adj))
+  · exact hxy (congrArg Sum.inr (cert.cross_right_unique a₃ b₁ b₂ hxz_adj.symm hyz_adj.symm))
+  · have hne12 : b₁ ≠ b₂ := fun h => hxy (congrArg Sum.inr h)
+    have hne13 : b₁ ≠ b₃ := fun h => hxz (congrArg Sum.inr h)
+    have hne23 : b₂ ≠ b₃ := fun h => hyz (congrArg Sum.inr h)
+    refine cert.slopeB.cliqueFree_three ({b₁, b₂, b₃} : Finset B) ⟨?_, ?_⟩
+    · intro u hu v hv huv
+      simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+        Set.mem_singleton_iff] at hu hv
+      rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl
+      · exact absurd rfl huv
+      · exact hxy_adj
+      · exact hxz_adj
+      · exact hxy_adj.symm
+      · exact absurd rfl huv
+      · exact hyz_adj
+      · exact hxz_adj.symm
+      · exact hyz_adj.symm
+      · exact absurd rfl huv
+    · exact Finset.card_eq_three.mpr ⟨b₁, b₂, b₃, hne12, hne13, hne23, rfl⟩
+
+/-- Triangle-freeness pulls back along any graph homomorphism. -/
+theorem cliqueFree_three_of_hom {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
+    (φ : G →g H) (htf : H.CliqueFree 3) : G.CliqueFree 3 := by
+  classical
+  intro C hC
+  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Finset.card_eq_three.mp hC.2
+  have hclq := hC.1
+  have hxy' : H.Adj (φ x) (φ y) := φ.map_rel (hclq (by simp) (by simp) hxy)
+  have hxz' : H.Adj (φ x) (φ z) := φ.map_rel (hclq (by simp) (by simp) hxz)
+  have hyz' : H.Adj (φ y) (φ z) := φ.map_rel (hclq (by simp) (by simp) hyz)
+  refine htf ({φ x, φ y, φ z} : Finset W) ⟨?_, ?_⟩
+  · intro u hu v hv huv
+    simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+      Set.mem_singleton_iff] at hu hv
+    rcases hu with rfl | rfl | rfl <;> rcases hv with rfl | rfl | rfl
+    · exact absurd rfl huv
+    · exact hxy'
+    · exact hxz'
+    · exact hxy'.symm
+    · exact absurd rfl huv
+    · exact hyz'
+    · exact hxz'.symm
+    · exact hyz'.symm
+    · exact absurd rfl huv
+  · exact Finset.card_eq_three.mpr ⟨φ x, φ y, φ z, hxy'.ne, hxz'.ne, hyz'.ne, rfl⟩
+
+/-- **Exact Auxiliary-Factor Theorem (`Λ(G) = |V(G)| / 2`)**:
 If `G` admits a homomorphism `φ : G →g H` into a `MatchingSplitCert` graph `H` AND has a
-perfect matching, then `Λ(G) = |V(G)| / 2` (= `α_f(G)`). -/
+perfect matching, then `Λ(G) = |V(G)| / 2`. -/
 theorem auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching {V A B : Type*}
     [Fintype V] [Nonempty V] [Fintype A] [Fintype B]
     {G : SimpleGraph V} {H : SimpleGraph (A ⊕ B)}
@@ -947,6 +1051,19 @@ theorem auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching {V A B : Ty
     auxiliaryFactor G = (Fintype.card V : ℝ) / 2 :=
   le_antisymm (auxiliaryFactor_le_half_card_of_perfectMatching G σ hσ_inv hσ_adj)
     (auxiliaryFactor_ge_half_of_hom_matchingSplit φ cert)
+
+/-- **Exact Auxiliary-Factor Equality with Fractional Independence (`Λ(G) = α_f(G)`)**:
+If `G` admits a homomorphism `φ : G →g H` into a `MatchingSplitCert` graph `H` AND has a
+perfect matching, then `Λ(G) = α_f(G)`. -/
+theorem auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_matchingSplit_perfectMatching
+    {V A B : Type*} [Fintype V] [Nonempty V] [Fintype A] [Fintype B]
+    {G : SimpleGraph V} {H : SimpleGraph (A ⊕ B)}
+    (φ : G →g H) (cert : MatchingSplitCert H)
+    (σ : V → V) (hσ_inv : Function.Involutive σ) (hσ_adj : ∀ v, G.Adj v (σ v)) :
+    auxiliaryFactor G = fractionalIndependenceNumber G := by
+  rw [auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching φ cert σ hσ_inv hσ_adj,
+    fractionalIndependenceNumber_eq_half_card_of_cliqueFree_perfectMatching G
+      (cliqueFree_three_of_hom φ cert.cliqueFree_three) σ hσ_inv hσ_adj]
 
 end MatchingSplitTheorem
 

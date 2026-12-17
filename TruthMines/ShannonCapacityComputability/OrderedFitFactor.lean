@@ -16,13 +16,18 @@ This file formalizes:
    `Λ(G) := sup_{H ≠ ∅} Θ(G ⊠ H) / Θ(H)` (`auxiliaryFactor G`), together with its
    perfect-matching upper bound `Λ(G) ≤ |V(G)| / 2` and lexicographic-blowup monotonicity
    `Λ(G ∘ K_m) ≤ Λ(G)`.
-2. The Haemers rank bound (`haemers_shannonCapacity_le`) and the ordered fitting certificate
+2. The fractional independence (fractional packing) number `α_f(G)` (`fractionalIndependenceNumber G`),
+   with `α_f(G) = |V(G)| / 2` for every finite triangle-free graph `G` admitting a perfect matching
+   (`fractionalIndependenceNumber_eq_half_card_of_cliqueFree_perfectMatching`).
+3. The Haemers rank bound (`haemers_shannonCapacity_le`) and the ordered fitting certificate
    (`OrderedFit`, Lemma 26.2 of Chen–Chen–Liang–Mao–Zuoning, arXiv:2612.24294v1):
-   any rank-`r` ordered fitting matrix over a field `F` certifies `Λ(G) ≥ |V(G)| / r`.
-3. Pullback of `OrderedFit` along graph homomorphisms (`OrderedFit.pullback_lexProd`).
+   any rank-`r` ordered fitting matrix over a field `F` certifies
+   `Θ((G^{⊠ n})ᶜ) ≤ (n B + 1) r^n` (`OrderedFit.shannonCapacity_compl_strongPower_le`)
+   and hence `Λ(G) ≥ |V(G)| / r` (`OrderedFit.auxiliaryFactor_ge`).
 4. The two-block linear-algebra criterion (`OrderedFit.of_twoBlock`), which lifts any
    cross-orthogonal two-block vector family `(R, L)` with local span avoidance directly to
-   an `OrderedFit` of the same rank `r` with zero rank or matrix-completion side conditions.
+   an `OrderedFit` of the same rank `r` (extracting dual vectors via separating linear
+   functionals, without requiring `(R, L)` to span `F^r`).
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -595,6 +600,95 @@ theorem auxiliaryFactor_le_half_card_of_perfectMatching [Fintype α]
           mul_le_mul_of_nonneg_left hH (by positivity)
       _ = ((Fintype.card α : ℝ) / 2 * shannonCapacity H) ^ n := (mul_pow _ _ _).symm
 
+
+/-- The fractional independence (fractional packing) number `α_f(G)` of a finite simple graph `G`:
+the supremum of `∑ v, w v` over nonnegative vertex weights `w : V → ℝ` assigning total weight
+at most `1` to every clique of `G`. -/
+noncomputable def fractionalIndependenceNumber [Fintype α] (G : SimpleGraph α) : ℝ :=
+  sSup { s : ℝ | ∃ w : α → ℝ, (∀ v, 0 ≤ w v) ∧
+    (∀ C : Finset α, G.IsClique (C : Set α) → ∑ v ∈ C, w v ≤ 1) ∧
+    s = ∑ v : α, w v }
+
+lemma fractionalIndependenceNumber_nonempty [Fintype α] (G : SimpleGraph α) :
+    { s : ℝ | ∃ w : α → ℝ, (∀ v, 0 ≤ w v) ∧
+      (∀ C : Finset α, G.IsClique (C : Set α) → ∑ v ∈ C, w v ≤ 1) ∧
+      s = ∑ v : α, w v }.Nonempty := by
+  refine ⟨0, fun _ => 0, fun _ => le_rfl, fun C _ => by simp, by simp⟩
+
+lemma fractionalIndependenceNumber_bddAbove [Fintype α] (G : SimpleGraph α) :
+    BddAbove { s : ℝ | ∃ w : α → ℝ, (∀ v, 0 ≤ w v) ∧
+      (∀ C : Finset α, G.IsClique (C : Set α) → ∑ v ∈ C, w v ≤ 1) ∧
+      s = ∑ v : α, w v } := by
+  refine ⟨(Fintype.card α : ℝ), ?_⟩
+  rintro s ⟨w, _, hclq, rfl⟩
+  have hle : ∀ v : α, w v ≤ 1 := by
+    intro v
+    have h1 := hclq {v} (by simp [SimpleGraph.isClique_iff])
+    simpa using h1
+  calc
+    ∑ v : α, w v ≤ ∑ _v : α, (1 : ℝ) := Finset.sum_le_sum (fun v _ => hle v)
+    _ = (Fintype.card α : ℝ) := by simp
+
+/-- If `G` admits a perfect matching, then `α_f(G) ≤ |V(G)| / 2`. -/
+theorem fractionalIndependenceNumber_le_half_card_of_perfectMatching [Fintype α]
+    (G : SimpleGraph α) (σ : α → α) (hσ_inv : Function.Involutive σ) (hσ_adj : ∀ v, G.Adj v (σ v)) :
+    fractionalIndependenceNumber G ≤ (Fintype.card α : ℝ) / 2 := by
+  classical
+  apply csSup_le (fractionalIndependenceNumber_nonempty G)
+  rintro s ⟨w, _, hclq, rfl⟩
+  have hpair : ∀ v : α, w v + w (σ v) ≤ 1 := by
+    intro v
+    have hne : v ≠ σ v := (hσ_adj v).ne
+    have hc : G.IsClique (({v, σ v} : Finset α) : Set α) := by
+      intro x hx y hy hxy
+      simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+        Set.mem_singleton_iff] at hx hy
+      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+      · exact absurd rfl hxy
+      · exact hσ_adj x
+      · exact (hσ_adj y).symm
+      · exact absurd rfl hxy
+    have hsum := hclq {v, σ v} hc
+    rwa [Finset.sum_pair hne] at hsum
+  have hbij : ∑ v : α, w (σ v) = ∑ v : α, w v :=
+    Equiv.sum_comp hσ_inv.toPerm w
+  have h2 : 2 * ∑ v : α, w v ≤ (Fintype.card α : ℝ) := by
+    calc
+      2 * ∑ v : α, w v = ∑ v : α, w v + ∑ v : α, w (σ v) := by rw [hbij]; ring
+      _ = ∑ v : α, (w v + w (σ v)) := (Finset.sum_add_distrib).symm
+      _ ≤ ∑ _v : α, (1 : ℝ) := Finset.sum_le_sum (fun v _ => hpair v)
+      _ = (Fintype.card α : ℝ) := by simp
+  linarith
+
+/-- If `G` is triangle-free (`G.CliqueFree 3`), the uniform weight `1 / 2` witnesses
+`|V(G)| / 2 ≤ α_f(G)`. -/
+theorem half_card_le_fractionalIndependenceNumber_of_cliqueFree [Fintype α]
+    (G : SimpleGraph α) (htf : G.CliqueFree 3) :
+    (Fintype.card α : ℝ) / 2 ≤ fractionalIndependenceNumber G := by
+  apply le_csSup (fractionalIndependenceNumber_bddAbove G)
+  refine ⟨fun _ => (1 : ℝ) / 2, fun _ => by norm_num, ?_, ?_⟩
+  · intro C hC
+    have hcard : C.card ≤ 2 := by
+      by_contra hgt
+      have hge3 : 3 ≤ C.card := by omega
+      obtain ⟨C', hsub, hcard'⟩ := Finset.exists_subset_card_eq hge3
+      exact htf C' ⟨hC.subset (by exact_mod_cast hsub), hcard'⟩
+    have hcard_r : (C.card : ℝ) ≤ 2 := by exact_mod_cast hcard
+    calc
+      ∑ _v ∈ C, ((1 : ℝ) / 2) = (C.card : ℝ) * ((1 : ℝ) / 2) := by simp
+      _ ≤ 2 * ((1 : ℝ) / 2) := by linarith
+      _ = 1 := by norm_num
+  · simp [div_eq_mul_inv]
+
+/-- For every finite triangle-free graph `G` with a perfect matching, `α_f(G) = |V(G)| / 2`. -/
+theorem fractionalIndependenceNumber_eq_half_card_of_cliqueFree_perfectMatching [Fintype α]
+    (G : SimpleGraph α) (htf : G.CliqueFree 3)
+    (σ : α → α) (hσ_inv : Function.Involutive σ) (hσ_adj : ∀ v, G.Adj v (σ v)) :
+    fractionalIndependenceNumber G = (Fintype.card α : ℝ) / 2 :=
+  le_antisymm
+    (fractionalIndependenceNumber_le_half_card_of_perfectMatching G σ hσ_inv hσ_adj)
+    (half_card_le_fractionalIndependenceNumber_of_cliqueFree G htf)
+
 end BasicCapacity
 
 section OrderedFitCert
@@ -687,19 +781,117 @@ structure OrderedFit (G : SimpleGraph V) (F : Type*) [Field F] (r B : ℕ) where
   diag : ∀ x, dotProd (U x) (V_vec x) ≠ 0
   adj_zero : ∀ x y, G.Adj x y → (score y).1 ≤ (score x).1 → dotProd (U x) (V_vec y) = 0
 
-/-- Pullback of an `OrderedFit` on `H ∘ K_m` along a graph homomorphism `f : G →g H`. -/
-def OrderedFit.pullback_lexProd {G : SimpleGraph V} {H : SimpleGraph W} {m r B : ℕ}
-    (f : G →g H) (cert : OrderedFit (lexProd H m) F r B) :
-    OrderedFit (lexProd G m) F r B where
-  U x := cert.U (f x.1, x.2)
-  V_vec x := cert.V_vec (f x.1, x.2)
-  score x := cert.score (f x.1, x.2)
-  diag x := cert.diag (f x.1, x.2)
-  adj_zero x y hadj hsc := by
-    apply cert.adj_zero (f x.1, x.2) (f y.1, y.2) _ hsc
-    rcases hadj with hG | ⟨heq, hne⟩
-    · exact Or.inl (f.map_rel hG)
-    · exact Or.inr ⟨congrArg f heq, hne⟩
+/-- **Equal-Total-Score Haemers Bound for Ordered Fitting Certificates**:
+For any `OrderedFit` of rank `r` and score bound `B` for `G` over a field `F`,
+every strong power `n ≥ 1` satisfies `Θ((G^{⊠ n})ᶜ) ≤ (n * B + 1) * r ^ n`. -/
+theorem OrderedFit.shannonCapacity_compl_strongPower_le [Fintype V] [Nonempty V]
+    {G : SimpleGraph V} {r B : ℕ} (cert : OrderedFit G F r B) (n : ℕ) :
+    shannonCapacity (strongPower G n)ᶜ ≤ ((n * B + 1 : ℕ) : ℝ) * (r : ℝ) ^ n := by
+  classical
+  let totScore : (Fin n → V) → Fin (n * B + 1) := fun x =>
+    ⟨∑ i : Fin n, (cert.score (x i)).1, by
+      have hle : ∑ i : Fin n, (cert.score (x i)).1 ≤ ∑ _i : Fin n, B :=
+        Finset.sum_le_sum (fun i _ => Nat.le_of_lt_succ (cert.score (x i)).2)
+      simpa [Nat.lt_succ_iff] using hle⟩
+  let U_n : (Fin n → V) → (Fin (n * B + 1) × (Fin n → Fin r)) → F := fun x p =>
+    if totScore x = p.1 then ∏ i : Fin n, cert.U (x i) (p.2 i) else 0
+  let V_n : (Fin n → V) → (Fin (n * B + 1) × (Fin n → Fin r)) → F := fun x p =>
+    if totScore x = p.1 then ∏ i : Fin n, cert.V_vec (x i) (p.2 i) else 0
+  have hdot_same : ∀ x y : Fin n → V,
+      dotProd (U_n x) (V_n y) =
+        if totScore x = totScore y then ∏ i : Fin n, dotProd (cert.U (x i)) (cert.V_vec (y i)) else 0 := by
+    intro x y
+    simp only [dotProd, U_n, V_n, Fintype.sum_prod_type]
+    by_cases hxy : totScore x = totScore y
+    · rw [if_pos hxy]
+      have hsum_eq : ∑ b : Fin (n * B + 1), ∑ f : Fin n → Fin r,
+          (if totScore x = b then ∏ i, cert.U (x i) (f i) else 0) *
+          (if totScore y = b then ∏ i, cert.V_vec (y i) (f i) else 0) =
+          ∑ f : Fin n → Fin r, (∏ i, cert.U (x i) (f i)) * (∏ i, cert.V_vec (y i) (f i)) := by
+        rw [Finset.sum_eq_single (totScore x)]
+        · simp [hxy]
+        · intro b _ hb
+          refine Finset.sum_eq_zero fun f _ => ?_
+          simp [Ne.symm hb]
+        · simp
+      rw [hsum_eq, Fintype.prod_sum]
+      refine Finset.sum_congr rfl fun f _ => ?_
+      rw [← Finset.prod_mul_distrib]
+    · rw [if_neg hxy]
+      refine Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun f _ => ?_
+      by_cases hxb : totScore x = b
+      · have hyb : totScore y ≠ b := fun h => hxy (hxb.trans h.symm)
+        simp [hxb, hyb]
+      · simp [hxb]
+  have hle := haemers_shannonCapacity_le (strongPower G n)ᶜ U_n V_n
+    (fun x => by
+      rw [hdot_same, if_pos rfl]
+      exact Finset.prod_ne_zero_iff.mpr (fun i _ => cert.diag (x i)))
+    (fun x y hne hnadj => by
+      rw [hdot_same]
+      split_ifs with hsc
+      · have hadj : (strongPower G n).Adj x y := by
+          by_contra hna
+          exact hnadj ⟨hne, hna⟩
+        have hex : ∃ i, G.Adj (x i) (y i) ∧ (cert.score (y i)).1 ≤ (cert.score (x i)).1 := by
+          by_contra hall
+          push_neg at hall
+          have hle_all : ∀ i, (cert.score (x i)).1 ≤ (cert.score (y i)).1 := by
+            intro i
+            rcases hadj.2 i with heq | hG
+            · rw [heq]
+            · exact le_of_lt (hall i hG)
+          have hex_ne : ∃ i, x i ≠ y i := by
+            by_contra h
+            push_neg at h
+            exact hne (funext h)
+          rcases hex_ne with ⟨i₀, hi₀⟩
+          have hi₀_adj : G.Adj (x i₀) (y i₀) := (hadj.2 i₀).resolve_left hi₀
+          have hlt : ∑ i : Fin n, (cert.score (x i)).1 < ∑ i : Fin n, (cert.score (y i)).1 :=
+            Finset.sum_lt_sum (fun i _ => hle_all i) ⟨i₀, Finset.mem_univ i₀, hall i₀ hi₀_adj⟩
+          have hsc_val : ∑ i : Fin n, (cert.score (x i)).1 = ∑ i : Fin n, (cert.score (y i)).1 :=
+            congrArg Fin.val hsc
+          omega
+        rcases hex with ⟨i, hG, hsc_i⟩
+        exact Finset.prod_eq_zero (Finset.mem_univ i) (cert.adj_zero (x i) (y i) hG hsc_i)
+      · rfl)
+  simpa [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] using hle
+
+/-- Elementary asymptotic `(n * B + 1)^{1/n} → 1` as `n → ∞`. -/
+lemma tendsto_linear_rpow_inv (B : ℕ) :
+    Filter.Tendsto (fun n : ℕ => ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)))
+      Filter.atTop (nhds 1) := by
+  have h1 : Filter.Tendsto (fun n : ℕ => ((n : ℝ) * (B + 1 : ℝ)) ^ ((1 : ℝ) / (n : ℝ)))
+      Filter.atTop (nhds 1) := by
+    have hB : (0 : ℝ) < (B + 1 : ℝ) := by positivity
+    have ha : Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ ((1 : ℝ) / (n : ℝ))) Filter.atTop (nhds 1) :=
+      tendsto_rpow_div.comp tendsto_natCast_atTop_atTop
+    have hb : Filter.Tendsto (fun n : ℕ => ((B + 1 : ℝ)) ^ ((1 : ℝ) / (n : ℝ))) Filter.atTop (nhds 1) := by
+      have hzero : Filter.Tendsto (fun n : ℕ => Real.log (B + 1 : ℝ) * ((1 : ℝ) / (n : ℝ)))
+          Filter.atTop (nhds 0) := by
+        have hinv : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) :=
+          tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+        simpa using hinv.const_mul (Real.log (B + 1 : ℝ))
+      have hexp : Filter.Tendsto (fun n : ℕ => Real.exp (Real.log (B + 1 : ℝ) * ((1 : ℝ) / (n : ℝ))))
+          Filter.atTop (nhds 1) := by
+        have := Real.continuous_exp.continuousAt.tendsto.comp hzero
+        simpa [Function.comp_def, Real.exp_zero] using this
+      refine hexp.congr fun n => ?_
+      rw [Real.rpow_def_of_pos hB]
+    have hmul := ha.mul hb
+    rw [mul_one] at hmul
+    refine hmul.congr' ?_
+    filter_upwards [Filter.eventually_gt_atTop 0] with n hn
+    rw [Real.mul_rpow (Nat.cast_nonneg n) (le_of_lt hB)]
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1 ?_ ?_
+  · filter_upwards [Filter.eventually_gt_atTop 0] with n hn
+    exact Real.one_le_rpow (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)) (by positivity)
+  · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+    have hle : ((n * B + 1 : ℕ) : ℝ) ≤ (n : ℝ) * (B + 1 : ℝ) := by
+      push_cast
+      have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+      nlinarith
+    exact Real.rpow_le_rpow (by positivity) hle (by positivity)
 
 /-- **Ordered Fitting Certificate Lower Bound (Lemma 26.2)**:
 Any `OrderedFit` of rank `r > 0` for a nonempty finite graph `G` over any field `F`
@@ -708,88 +900,12 @@ theorem OrderedFit.auxiliaryFactor_ge [Fintype V] [Nonempty V] {G : SimpleGraph 
     (hr : 0 < r) (cert : OrderedFit G F r B) :
     (Fintype.card V : ℝ) / (r : ℝ) ≤ auxiliaryFactor G := by
   classical
-  -- Step 1: For every n ≥ 1, show Θ((G^{⊠ n})ᶜ) ≤ (n * B + 1) * r ^ n.
-  have hDn_bound : ∀ n : ℕ, 0 < n →
-      shannonCapacity (strongPower G n)ᶜ ≤ ((n * B + 1 : ℕ) : ℝ) * (r : ℝ) ^ n := by
-    intro n _
-    let totScore : (Fin n → V) → Fin (n * B + 1) := fun x =>
-      ⟨∑ i : Fin n, (cert.score (x i)).1, by
-        have hle : ∑ i : Fin n, (cert.score (x i)).1 ≤ ∑ _i : Fin n, B :=
-          Finset.sum_le_sum (fun i _ => Nat.le_of_lt_succ (cert.score (x i)).2)
-        simpa [Nat.lt_succ_iff] using hle⟩
-    let U_n : (Fin n → V) → (Fin (n * B + 1) × (Fin n → Fin r)) → F := fun x p =>
-      if totScore x = p.1 then ∏ i : Fin n, cert.U (x i) (p.2 i) else 0
-    let V_n : (Fin n → V) → (Fin (n * B + 1) × (Fin n → Fin r)) → F := fun x p =>
-      if totScore x = p.1 then ∏ i : Fin n, cert.V_vec (x i) (p.2 i) else 0
-    have hdot_same : ∀ x y : Fin n → V,
-        dotProd (U_n x) (V_n y) =
-          if totScore x = totScore y then ∏ i : Fin n, dotProd (cert.U (x i)) (cert.V_vec (y i)) else 0 := by
-      intro x y
-      simp only [dotProd, U_n, V_n, Fintype.sum_prod_type]
-      by_cases hxy : totScore x = totScore y
-      · rw [if_pos hxy]
-        have hsum_eq : ∑ b : Fin (n * B + 1), ∑ f : Fin n → Fin r,
-            (if totScore x = b then ∏ i, cert.U (x i) (f i) else 0) *
-            (if totScore y = b then ∏ i, cert.V_vec (y i) (f i) else 0) =
-            ∑ f : Fin n → Fin r, (∏ i, cert.U (x i) (f i)) * (∏ i, cert.V_vec (y i) (f i)) := by
-          rw [Finset.sum_eq_single (totScore x)]
-          · simp [hxy]
-          · intro b _ hb
-            refine Finset.sum_eq_zero fun f _ => ?_
-            simp [Ne.symm hb]
-          · simp
-        rw [hsum_eq, Fintype.prod_sum]
-        refine Finset.sum_congr rfl fun f _ => ?_
-        rw [← Finset.prod_mul_distrib]
-      · rw [if_neg hxy]
-        refine Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun f _ => ?_
-        by_cases hxb : totScore x = b
-        · have hyb : totScore y ≠ b := fun h => hxy (hxb.trans h.symm)
-          simp [hxb, hyb]
-        · simp [hxb]
-    have hle := haemers_shannonCapacity_le (strongPower G n)ᶜ U_n V_n
-      (fun x => by
-        rw [hdot_same, if_pos rfl]
-        exact Finset.prod_ne_zero_iff.mpr (fun i _ => cert.diag (x i)))
-      (fun x y hne hnadj => by
-        rw [hdot_same]
-        split_ifs with hsc
-        · -- x ≠ y and ¬ (strongPower G n)ᶜ.Adj x y means (strongPower G n).Adj x y
-          have hadj : (strongPower G n).Adj x y := by
-            by_contra hna
-            exact hnadj ⟨hne, hna⟩
-          -- Since totScore x = totScore y and x ≠ y, cannot have score (x i) < score (y i) on all differing coords
-          have hex : ∃ i, G.Adj (x i) (y i) ∧ (cert.score (y i)).1 ≤ (cert.score (x i)).1 := by
-            by_contra hall
-            push_neg at hall
-            have hle_all : ∀ i, (cert.score (x i)).1 ≤ (cert.score (y i)).1 := by
-              intro i
-              rcases hadj.2 i with heq | hG
-              · rw [heq]
-              · exact le_of_lt (hall i hG)
-            have hex_ne : ∃ i, x i ≠ y i := by
-              by_contra h
-              push_neg at h
-              exact hne (funext h)
-            rcases hex_ne with ⟨i₀, hi₀⟩
-            have hi₀_adj : G.Adj (x i₀) (y i₀) := (hadj.2 i₀).resolve_left hi₀
-            have hlt : ∑ i : Fin n, (cert.score (x i)).1 < ∑ i : Fin n, (cert.score (y i)).1 :=
-              Finset.sum_lt_sum (fun i _ => hle_all i) ⟨i₀, Finset.mem_univ i₀, hall i₀ hi₀_adj⟩
-            have hsc_val : ∑ i : Fin n, (cert.score (x i)).1 = ∑ i : Fin n, (cert.score (y i)).1 :=
-              congrArg Fin.val hsc
-            omega
-          rcases hex with ⟨i, hG, hsc_i⟩
-          exact Finset.prod_eq_zero (Finset.mem_univ i) (cert.adj_zero (x i) (y i) hG hsc_i)
-        · rfl)
-    simpa [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] using hle
-  -- Step 2: For every n ≥ 1, |V|^n ≤ Λ(G)^n * ((n * B + 1) * r^n).
   have hpow_le : ∀ n : ℕ, 0 < n →
       ((Fintype.card V : ℝ) / (r : ℝ)) ≤
         auxiliaryFactor G * ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)) := by
     intro n hn
     let D := (strongPower G n)ᶜ
     haveI : Nonempty (Fin n → V) := ⟨fun _ => Classical.arbitrary V⟩
-    -- Diagonal {(x, x)} is an independent set of strongProd (strongPower G n) D
     have hdiag_ind : (strongProd (strongPower G n) D).IsIndepSet
         ((Finset.univ.image (fun x : Fin n → V => (x, x)) : Finset _) : Set _) := by
       intro p hp q hq hne hadj
@@ -826,7 +942,8 @@ theorem OrderedFit.auxiliaryFactor_ge [Fintype V] [Nonempty V] {G : SimpleGraph 
     have hprod_le : shannonCapacity (strongProd (strongPower G n) D) ≤
         (auxiliaryFactor G) ^ n * (((n * B + 1 : ℕ) : ℝ) * (r : ℝ) ^ n) :=
       le_trans (shannonCapacity_strongProd_strongPower_le G D n)
-        (mul_le_mul_of_nonneg_left (hDn_bound n hn) (pow_nonneg (auxiliaryFactor_nonneg G) n))
+        (mul_le_mul_of_nonneg_left (cert.shannonCapacity_compl_strongPower_le n)
+          (pow_nonneg (auxiliaryFactor_nonneg G) n))
     have hcomb : ((Fintype.card V : ℝ) / (r : ℝ)) ^ n ≤
         (auxiliaryFactor G) ^ n * ((n * B + 1 : ℕ) : ℝ) := by
       rw [div_pow, div_le_iff₀ (by positivity)]
@@ -841,44 +958,10 @@ theorem OrderedFit.auxiliaryFactor_ge [Fintype V] [Nonempty V] {G : SimpleGraph 
         ← Real.rpow_mul (auxiliaryFactor_nonneg G), mul_one_div_cancel hn_pos.ne',
         Real.rpow_one] at hroot
     exact hroot
-  -- Step 3: Let n → ∞; ((n * B + 1 : ℝ) ^ (1 / n)) → 1.
-  have htend : Filter.Tendsto (fun n : ℕ => ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)))
-      Filter.atTop (nhds 1) := by
-    have h1 : Filter.Tendsto (fun n : ℕ => ((n : ℝ) * (B + 1 : ℝ)) ^ ((1 : ℝ) / (n : ℝ)))
-        Filter.atTop (nhds 1) := by
-      have hB : (0 : ℝ) < (B + 1 : ℝ) := by positivity
-      have ha : Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ ((1 : ℝ) / (n : ℝ))) Filter.atTop (nhds 1) :=
-        tendsto_rpow_div.comp tendsto_natCast_atTop_atTop
-      have hb : Filter.Tendsto (fun n : ℕ => ((B + 1 : ℝ)) ^ ((1 : ℝ) / (n : ℝ))) Filter.atTop (nhds 1) := by
-        have hzero : Filter.Tendsto (fun n : ℕ => Real.log (B + 1 : ℝ) * ((1 : ℝ) / (n : ℝ)))
-            Filter.atTop (nhds 0) := by
-          have hinv : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) :=
-            tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-          simpa using hinv.const_mul (Real.log (B + 1 : ℝ))
-        have hexp : Filter.Tendsto (fun n : ℕ => Real.exp (Real.log (B + 1 : ℝ) * ((1 : ℝ) / (n : ℝ))))
-            Filter.atTop (nhds 1) := by
-          have := Real.continuous_exp.continuousAt.tendsto.comp hzero
-          simpa [Function.comp_def, Real.exp_zero] using this
-        refine hexp.congr fun n => ?_
-        rw [Real.rpow_def_of_pos hB]
-      have hmul := ha.mul hb
-      rw [mul_one] at hmul
-      refine hmul.congr' ?_
-      filter_upwards [Filter.eventually_gt_atTop 0] with n hn
-      rw [Real.mul_rpow (Nat.cast_nonneg n) (le_of_lt hB)]
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1 ?_ ?_
-    · filter_upwards [Filter.eventually_gt_atTop 0] with n hn
-      exact Real.one_le_rpow (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)) (by positivity)
-    · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-      have hle : ((n * B + 1 : ℕ) : ℝ) ≤ (n : ℝ) * (B + 1 : ℝ) := by
-        push_cast
-        have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-        nlinarith
-      exact Real.rpow_le_rpow (by positivity) hle (by positivity)
   have htend_rhs : Filter.Tendsto
       (fun n : ℕ => auxiliaryFactor G * ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)))
       Filter.atTop (nhds (auxiliaryFactor G)) := by
-    simpa using htend.const_mul (auxiliaryFactor G)
+    simpa using (tendsto_linear_rpow_inv B).const_mul (auxiliaryFactor G)
   exact ge_of_tendsto htend_rhs (by
     filter_upwards [Filter.eventually_gt_atTop 0] with n hn
     exact hpow_le n hn)

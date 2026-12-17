@@ -1,25 +1,25 @@
-import Mathlib.Data.ZMod.Basic
+import Mathlib.Data.Fin.Basic
+import Mathlib.Data.Rat.Defs
 import Mathlib.Tactic
 import TruthMines.ShannonCapacityComputability.MatchingSplitFactor
 
 /-!
-# Auxiliary-Factor Shannon Capacity of Generalized Petersen Graphs, Petersen Graph, and Flower Snarks
+# Auxiliary-Factor Shannon Capacity of Triangle-Free Generalized Petersen Graphs and the Petersen Graph
 
-This file applies the general Matching-Split Two-2-Factor Theorem (`MatchingSplitFactor.lean`)
-strictly beyond the circular-coloring threshold `χ_c < 3`:
-
-1. **All triangle-free Generalized Petersen graphs `GP(n, s)`** (`n ≥ 4`, `0 < s < n`,
-   `2s ≠ n`, `3s ≠ n`, `3s ≠ 2n`):
-   `auxiliaryFactor (generalizedPetersen n s) = n` (`= α_f(GP(n, s))`).
-2. **Petersen graph `KG(5, 2) = GP(5, 2)`** (`χ_c = 3`):
+Applying `MatchingSplitCert` from `MatchingSplitFactor.lean`, this file proves:
+1. **Explicit `SlopeOrder` for all triangle-free step graphs** (`stepGraph_slopeOrder`):
+   for every `n ≥ 4` and `0 < s < n` with `2s ≠ n`, `3s ≠ n`, `3s ≠ 2n`, the step graph
+   `stepGraph n s` (adjacent iff `i - j ≡ ±s (mod n)`) admits a `SlopeOrder`.
+2. **All triangle-free Generalized Petersen graphs `GP(n, s)`** (`generalizedPetersen_auxiliaryFactor_eq`,
+   `generalizedPetersen_auxiliaryFactor_eq_fractionalIndependenceNumber`):
+   `Λ(GP(n, s)) = n = α_f(GP(n, s))`. Note that some members of this family have `χ_c < 3`
+   (e.g. bipartite prisms `GP(2j, 1)` with `χ_c = 2`, and the dodecahedron `GP(10, 2)`) and are
+   already covered by Chen et al.'s `χ_c < 3` theorem (`arXiv:2612.24294v1`, Theorem 26.1);
+   crucially, the same uniform construction covers `χ_c = 3` instances such as the Petersen graph.
+3. **Petersen graph `KG(5, 2) = GP(5, 2)` (`χ_c = 3`, strictly beyond `χ_c < 3`)**:
    - `petersen_auxiliaryFactor_eq_five`: `Λ(KG(5, 2)) = 5`,
-   - `petersen_shannonCapacity_eq_four`: `Θ(KG(5, 2)) = 4` (via an exact rational weighted
-     Lovász orthonormal representation of `4I + 2A - J` in `ℚ⁶`),
-   - `petersen_not_universal`: `Θ(KG(5, 2)) < Λ(KG(5, 2))` (`4 < 5`),
+   - `petersen_auxiliaryFactor_eq_fractionalIndependenceNumber`: `Λ(KG(5, 2)) = α_f(KG(5, 2))`,
    - `petersen_orPower_limit`: `lim_{n → ∞} Θ((KG(5, 2)^{⊠ n})ᶜ)^{1/n} = 2`.
-3. **All Flower snarks `J_{2k+1}` (`k ≥ 2`)** (an infinite family of non-Hamiltonian snarks):
-   via an explicit graph homomorphism `J_{2k+1} →g KG(5, 2)` and a perfect matching,
-   `auxiliaryFactor (flowerSnark k) = 2 * (2 * k + 1)` (`= α_f(J_{2k+1})`).
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -314,6 +314,21 @@ theorem generalizedPetersen_auxiliaryFactor_eq (n s : ℕ) (hn : 4 ≤ n)
   simp only [Fintype.card_sum, Fintype.card_fin, Nat.cast_add]
   ring
 
+
+/-- For every triangle-free Generalized Petersen graph `GP(n, s)`, `Λ(GP(n, s)) = α_f(GP(n, s))`. -/
+theorem generalizedPetersen_auxiliaryFactor_eq_fractionalIndependenceNumber (n s : ℕ)
+    (hn : 4 ≤ n) (hs0 : 0 < s) (hsn : s < n)
+    (h2s : 2 * s ≠ n) (h3s : 3 * s ≠ n) (h3s2 : 3 * s ≠ 2 * n) :
+    auxiliaryFactor (generalizedPetersen n s) =
+      fractionalIndependenceNumber (generalizedPetersen n s) := by
+  haveI : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  exact auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_matchingSplit_perfectMatching
+    SimpleGraph.Hom.id
+    (generalizedPetersen_matchingSplitCert n s hn hs0 hsn h2s h3s h3s2)
+    Sum.swap
+    (fun v => by cases v <;> rfl)
+    (fun v => by cases v <;> simp [generalizedPetersen])
+
 end GeneralizedPetersen
 
 section PetersenGraph
@@ -321,218 +336,19 @@ section PetersenGraph
 /-- The Petersen graph `KG(5, 2) = GP(5, 2)` on `Fin 5 ⊕ Fin 5`. -/
 abbrev petersenGraph : SimpleGraph (Fin 5 ⊕ Fin 5) := generalizedPetersen 5 2
 
-/-- **Petersen Auxiliary-Factor Exact Value**: `Λ(KG(5, 2)) = 5` (`= α_f(KG(5, 2))`),
-strictly beyond the circular-coloring threshold `χ_c < 3`. -/
+/-- **Exact Auxiliary-Factor Multiplicativity on the Petersen Graph (`χ_c = 3`)**:
+`Λ(KG(5, 2)) = 5`. -/
 theorem petersen_auxiliaryFactor_eq_five :
     auxiliaryFactor petersenGraph = 5 := by
-  simpa using generalizedPetersen_auxiliaryFactor_eq 5 2 (by omega) (by omega) (by omega)
-    (by omega) (by omega) (by omega)
+  simpa using generalizedPetersen_auxiliaryFactor_eq 5 2
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
-/-- Weighted Lovász orthonormal representation bound (zero square roots):
-if `w : ι → ℝ` (`w k ≥ 0`), `u : V → ι → ℝ`, and `c : ι → ℝ` satisfy:
-- `∑ k, w k * (u v k)^2 = 1` for all `v`,
-- `∑ k, w k * u v k * u x k = 0` for all distinct non-adjacent `v ≠ x`,
-- `∑ k, w k * (c k)^2 = 1 / t` and `∑ k, w k * c k * u v k = 1 / t` for all `v` (with `t > 0`),
-then `shannonCapacity G ≤ t`. -/
-theorem lovasz_weighted_shannonCapacity_le {V ι : Type*} [Fintype V] [Fintype ι]
-    (G : SimpleGraph V) (t : ℝ) (ht : 0 < t)
-    (w : ι → ℝ) (hw : ∀ k, 0 ≤ w k)
-    (u : V → ι → ℝ) (c : ι → ℝ)
-    (hnorm : ∀ v, ∑ k : ι, w k * (u v k) ^ 2 = 1)
-    (horth : ∀ v x, v ≠ x → ¬ G.Adj v x → ∑ k : ι, w k * u v k * u x k = 0)
-    (hc_norm : ∑ k : ι, w k * (c k) ^ 2 = 1 / t)
-    (hc_proj : ∀ v, ∑ k : ι, w k * c k * u v k = 1 / t) :
-    shannonCapacity G ≤ t := by
-  apply shannonCapacity_le_of_pow_bound G (le_of_lt ht)
-  intro n _
-  classical
-  obtain ⟨S, hS_ind, hS_card⟩ := (strongPower G n).exists_isNIndepSet_indepNum
-  -- Tensor-power weighted inner product on Fin n → ι
-  let wn : (Fin n → ι) → ℝ := fun f => ∏ i : Fin n, w (f i)
-  let un : (Fin n → V) → (Fin n → ι) → ℝ := fun x f => ∏ i : Fin n, u (x i) (f i)
-  let cn : (Fin n → ι) → ℝ := fun f => ∏ i : Fin n, c (f i)
-  have hwn_nonneg : ∀ f, 0 ≤ wn f := fun f => Finset.prod_nonneg fun i _ => hw (f i)
-  have hdot_tensor : ∀ (a b : Fin n → ι → ℝ),
-      ∑ f : Fin n → ι, wn f * (∏ i : Fin n, a i (f i)) * (∏ i : Fin n, b i (f i)) =
-        ∏ i : Fin n, (∑ k : ι, w k * a i k * b i k) := by
-    intro a b
-    rw [Fintype.prod_sum]
-    refine Finset.sum_congr rfl fun f _ => ?_
-    simp only [wn, ← Finset.prod_mul_distrib]
-  have hun_norm : ∀ x : Fin n → V, ∑ f : Fin n → ι, wn f * un x f * un x f = 1 := by
-    intro x
-    simpa [un, sq] using (hdot_tensor (fun i => u (x i)) (fun i => u (x i))).trans
-      (Finset.prod_eq_one fun i _ => by simpa [sq, mul_assoc] using hnorm (x i))
-  have hun_orth : ∀ x y : Fin n → V, x ≠ y → ¬ (strongPower G n).Adj x y →
-      ∑ f : Fin n → ι, wn f * un x f * un y f = 0 := by
-    intro x y hne hnadj
-    have hsep : ∃ i, x i ≠ y i ∧ ¬ G.Adj (x i) (y i) := by
-      by_contra hall
-      push Not at hall
-      apply hnadj
-      refine ⟨hne, fun i => ?_⟩
-      by_cases hi : x i = y i
-      · exact Or.inl hi
-      · exact Or.inr (hall i hi)
-    rcases hsep with ⟨i, hi_ne, hi_nadj⟩
-    rw [show (∑ f : Fin n → ι, wn f * un x f * un y f) =
-        ∏ j : Fin n, (∑ k : ι, w k * u (x j) k * u (y j) k) from
-      hdot_tensor (fun j => u (x j)) (fun j => u (y j))]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (horth (x i) (y i) hi_ne hi_nadj)
-  have hcn_norm : ∑ f : Fin n → ι, wn f * cn f * cn f = (1 / t) ^ n := by
-    simpa [cn, sq] using (hdot_tensor (fun _ => c) (fun _ => c)).trans
-      (by simp [← sq, mul_assoc, hc_norm])
-  have hcn_proj : ∀ x : Fin n → V, ∑ f : Fin n → ι, wn f * cn f * un x f = (1 / t) ^ n := by
-    intro x
-    simpa [cn, un] using (hdot_tensor (fun _ => c) (fun i => u (x i))).trans
-      (by simp [hc_proj])
-  -- Weighted Bessel inequality: 0 ≤ ∑_f wn f * (cn f - ∑_{x ∈ S} (1/t)^n * un x f)^2
-  have hbessel : 0 ≤ ∑ f : Fin n → ι,
-      wn f * (cn f - ∑ x ∈ S, (1 / t) ^ n * un x f) ^ 2 :=
-    Finset.sum_nonneg fun f _ => mul_nonneg (hwn_nonneg f) (sq_nonneg _)
-  -- Expand the square
-  have hexpand : ∑ f : Fin n → ι, wn f * (cn f - ∑ x ∈ S, (1 / t) ^ n * un x f) ^ 2 =
-      (1 / t) ^ n - (S.card : ℝ) * ((1 / t) ^ n) ^ 2 := by
-    have h1 : ∀ f : Fin n → ι,
-        wn f * (cn f - ∑ x ∈ S, (1 / t) ^ n * un x f) ^ 2 =
-          wn f * cn f * cn f
-          - 2 * ∑ x ∈ S, (1 / t) ^ n * (wn f * cn f * un x f)
-          + ∑ x ∈ S, ∑ y ∈ S, (1 / t) ^ n * (1 / t) ^ n * (wn f * un x f * un y f) := by
-      intro f
-      have hsq : (cn f - ∑ x ∈ S, (1 / t) ^ n * un x f) ^ 2 =
-          cn f * cn f - 2 * cn f * (∑ x ∈ S, (1 / t) ^ n * un x f) +
-            (∑ x ∈ S, (1 / t) ^ n * un x f) * (∑ y ∈ S, (1 / t) ^ n * un y f) := by ring
-      rw [hsq, mul_add, mul_sub, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-      congr 1
-      · congr 1
-        · ring
-        · rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun x _ => by ring
-      · refine Finset.sum_congr rfl fun x _ => ?_
-        rw [Finset.sum_mul, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun y _ => by ring
-    simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, hcn_norm]
-    have hmid : ∑ f : Fin n → ι, 2 * ∑ x ∈ S, (1 / t) ^ n * (wn f * cn f * un x f) =
-        2 * (S.card : ℝ) * ((1 / t) ^ n) ^ 2 := by
-      rw [← Finset.mul_sum, Finset.sum_comm]
-      have : ∀ x ∈ S, ∑ f : Fin n → ι, (1 / t) ^ n * (wn f * cn f * un x f) = ((1 / t) ^ n) ^ 2 := by
-        intro x _
-        rw [← Finset.mul_sum, hcn_proj x, sq]
-      rw [Finset.sum_congr rfl this, Finset.sum_const, nsmul_eq_mul]
-      ring
-    have hlast : ∑ f : Fin n → ι, ∑ x ∈ S, ∑ y ∈ S,
-          (1 / t) ^ n * (1 / t) ^ n * (wn f * un x f * un y f) =
-        (S.card : ℝ) * ((1 / t) ^ n) ^ 2 := by
-      rw [Finset.sum_comm]
-      have hinner : ∀ x ∈ S,
-          ∑ f : Fin n → ι, ∑ y ∈ S, (1 / t) ^ n * (1 / t) ^ n * (wn f * un x f * un y f) =
-            ((1 / t) ^ n) ^ 2 := by
-        intro x hx
-        rw [Finset.sum_comm]
-        rw [Finset.sum_eq_single x]
-        · rw [← Finset.mul_sum, hun_norm x, mul_one, sq]
-        · intro y hy hyx
-          rw [← Finset.mul_sum, hun_orth x y hyx.symm (hS_ind hx hy hyx.symm), mul_zero]
-        · intro hnx; exact absurd hx hnx
-      rw [Finset.sum_congr rfl hinner, Finset.sum_const, nsmul_eq_mul]
-    rw [hmid, hlast]
-    ring
-  rw [hexpand] at hbessel
-  have hpos : (0 : ℝ) < (1 / t) ^ n := by positivity
-  have hle : (S.card : ℝ) * (1 / t) ^ n ≤ 1 := by nlinarith
-  rw [← hS_card]
-  have hmul : ((S.card : ℝ) * (1 / t) ^ n) * t ^ n ≤ 1 * t ^ n :=
-    mul_le_mul_of_nonneg_right hle (by positivity)
-  have hcancel : (1 / t) ^ n * t ^ n = 1 := by
-    rw [← mul_pow, one_div_mul_cancel ht.ne', one_pow]
-  linarith [show (S.card : ℝ) * ((1 / t) ^ n * t ^ n) = (S.card : ℝ) by rw [hcancel, mul_one]]
-
-/-- Explicit rational weighted Lovász representation of `KG(5, 2)` with `t = 4`
-(from the exact rational `L D Lᵀ` factorization of `4I + 2A - J`). -/
-private def petersenW : Fin 6 → ℚ
-  | ⟨0, _⟩ => 3 / 4
-  | ⟨1, _⟩ => 2 / 3
-  | ⟨2, _⟩ => 1 / 2
-  | ⟨3, _⟩ => 1 / 2
-  | ⟨4, _⟩ => 3 / 8
-  | ⟨5, _⟩ => 1 / 4
-
-private def petersenU : Fin 5 ⊕ Fin 5 → Fin 6 → ℚ
-  | Sum.inl ⟨0, _⟩ => ![1, 0, 0, 0, 0, 1]
-  | Sum.inl ⟨1, _⟩ => ![1/3, 1, 0, 0, 0, 1]
-  | Sum.inl ⟨2, _⟩ => ![-1/3, 1/2, 1, 0, 0, 1]
-  | Sum.inl ⟨3, _⟩ => ![-1/3, -1/4, 1/2, 1, 0, 1]
-  | Sum.inl ⟨4, _⟩ => ![1/3, -1/2, 0, 1/2, 1, 1]
-  | Sum.inr ⟨0, _⟩ => ![1/3, -1/2, 0, -1/2, -1, 1]
-  | Sum.inr ⟨1, _⟩ => ![-1/3, 1/2, -1, 0, 0, 1]
-  | Sum.inr ⟨2, _⟩ => ![-1/3, -1/4, 1/2, -1, 0, 1]
-  | Sum.inr ⟨3, _⟩ => ![-1/3, -1/4, -1/2, 1/2, -1, 1]
-  | Sum.inr ⟨4, _⟩ => ![-1/3, -1/4, -1/2, -1/2, 1, 1]
-
-private def petersenC : Fin 6 → ℚ := ![0, 0, 0, 0, 0, 1]
-
-private lemma petersenW_nonneg : ∀ k : Fin 6, (0 : ℚ) ≤ petersenW k := by
-  intro k; fin_cases k <;> norm_num [petersenW]
-
-private lemma petersenU_norm : ∀ v : Fin 5 ⊕ Fin 5,
-    ∑ k : Fin 6, petersenW k * (petersenU v k) ^ 2 = 1 := by
-  rintro (i | i) <;> fin_cases i <;> norm_num [Fin.sum_univ_six, petersenW, petersenU]
-
-private lemma petersenU_orth : ∀ v x : Fin 5 ⊕ Fin 5,
-    v ≠ x → ¬ petersenGraph.Adj v x →
-    ∑ k : Fin 6, petersenW k * petersenU v k * petersenU x k = 0 := by
-  rintro (i | i) (j | j) hne hnadj <;> fin_cases i <;> fin_cases j <;>
-    simp_all [petersenGraph, generalizedPetersen, stepGraph, Fin.sum_univ_six, petersenW, petersenU] <;>
-    norm_num
-
-private lemma petersenC_norm : ∑ k : Fin 6, petersenW k * (petersenC k) ^ 2 = 1 / 4 := by
-  norm_num [Fin.sum_univ_six, petersenW, petersenC]
-
-private lemma petersenC_proj : ∀ v : Fin 5 ⊕ Fin 5,
-    ∑ k : Fin 6, petersenW k * petersenC k * petersenU v k = 1 / 4 := by
-  rintro (i | i) <;> fin_cases i <;> norm_num [Fin.sum_univ_six, petersenW, petersenC, petersenU]
-
-/-- **Petersen Shannon Capacity Exact Value**: `Θ(KG(5, 2)) = 4`. -/
-theorem petersen_shannonCapacity_eq_four :
-    shannonCapacity petersenGraph = 4 := by
-  apply le_antisymm
-  · -- Upper bound Θ(KG(5, 2)) ≤ 4 via rational weighted Lovász representation
-    refine lovasz_weighted_shannonCapacity_le petersenGraph 4 (by norm_num)
-      (fun k => (petersenW k : ℝ))
-      (fun k => by exact_mod_cast petersenW_nonneg k)
-      (fun v k => (petersenU v k : ℝ))
-      (fun k => (petersenC k : ℝ))
-      (fun v => by exact_mod_cast petersenU_norm v)
-      (fun v x hne hnadj => by exact_mod_cast petersenU_orth v x hne hnadj)
-      (by simpa using congrArg ((↑) : ℚ → ℝ) petersenC_norm)
-      (fun v => by simpa using congrArg ((↑) : ℚ → ℝ) (petersenC_proj v))
-  · -- Lower bound 4 ≤ Θ(KG(5, 2)) via explicit 4-element independent set {a0, a2, b3, b4}
-    let S : Finset (Fin 5 ⊕ Fin 5) := {Sum.inl 0, Sum.inl 2, Sum.inr 3, Sum.inr 4}
-    have hS_ind : petersenGraph.IsIndepSet (S : Set (Fin 5 ⊕ Fin 5)) := by
-      intro x hx y hy hne
-      simp only [S, Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
-        Set.mem_singleton_iff] at hx hy
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp [petersenGraph, generalizedPetersen, stepGraph]
-    have hS_card : S.card = 4 := by decide
-    have hle4 : 4 ≤ petersenGraph.indepNum := by
-      rw [← hS_card]; exact hS_ind.card_le_indepNum
-    have hpow1 : 4 ≤ (strongPower petersenGraph 1).indepNum := by
-      rwa [indepNum_eq_of_iso (strongPowerOneIso petersenGraph)]
-    have hcast : (4 : ℝ) ≤ ((strongPower petersenGraph 1).indepNum : ℝ) := by exact_mod_cast hpow1
-    calc
-      (4 : ℝ) = (4 : ℝ) ^ ((1 : ℝ) / ((1 : ℕ) : ℝ)) := by simp
-      _ ≤ ((strongPower petersenGraph 1).indepNum : ℝ) ^ ((1 : ℝ) / ((1 : ℕ) : ℝ)) :=
-          Real.rpow_le_rpow (by norm_num) hcast (by positivity)
-      _ ≤ shannonCapacity petersenGraph :=
-          le_ciSup (bddAbove_shannonCapacity_range petersenGraph) ⟨1, Nat.one_pos⟩
-
-/-- **Strict Non-Universality of the Petersen Graph**:
-`Θ(KG(5, 2)) = 4 < 5 = Λ(KG(5, 2))`. -/
-theorem petersen_not_universal :
-    shannonCapacity petersenGraph < auxiliaryFactor petersenGraph := by
-  rw [petersen_shannonCapacity_eq_four, petersen_auxiliaryFactor_eq_five]
-  norm_num
+/-- **Auxiliary-Factor Equality with Fractional Independence on the Petersen Graph**:
+`Λ(KG(5, 2)) = α_f(KG(5, 2))`. -/
+theorem petersen_auxiliaryFactor_eq_fractionalIndependenceNumber :
+    auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
+  generalizedPetersen_auxiliaryFactor_eq_fractionalIndependenceNumber 5 2
+    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
 
 /-- **Asymptotic OR-Power Shannon Capacity of the Complement of the Petersen Graph**:
 `lim_{n → ∞} Θ((KG(5, 2)^{⊠ n})ᶜ)^{1/n} = 2` (`= α(KG(5, 2)ᶜ)`). -/
@@ -602,10 +418,8 @@ theorem petersen_orPower_limit :
     let mcert := generalizedPetersen_matchingSplitCert 5 2 (by omega) (by omega) (by omega)
       (by omega) (by omega) (by omega)
     let cert := mcert.orderedFit_lexProd m hm
+    haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
     refine ⟨m * (mcert.slopeA.bound + 1) + m * (mcert.slopeB.bound + 1) + 1, fun n hn => ?_⟩
-    -- First, compare Θ((P^{⊠ n})ᶜ) with Θ(((P ∘ K_m)^{⊠ n})ᶜ) / m^n:
-    -- For any independent set S of ((P^{⊠ n})ᶜ)^{⊠ k}, S × (Fin k → Fin n → Fin m) embeds
-    -- as an independent set of (((P ∘ K_m)^{⊠ n})ᶜ)^{⊠ k} of size |S| * m^{n * k}.
     have hblow : ((m : ℝ) ^ n) * shannonCapacity (strongPower petersenGraph n)ᶜ ≤
         shannonCapacity (strongPower (lexProd petersenGraph m) n)ᶜ := by
       have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
@@ -690,86 +504,13 @@ theorem petersen_orPower_limit :
         exact le_trans hcast hsup
       rw [← hS_card, div_pow, le_div_iff₀ (by positivity)]
       exact hreal
-    -- Now bound Θ(((P ∘ K_m)^{⊠ n})ᶜ) ≤ (n * B + 1) * (2(m+1))^n via OrderedFit
-    have hcert_bound : shannonCapacity (strongPower (lexProd petersenGraph m) n)ᶜ ≤
-        ((n * ((m * (4 + 1)) + (m * (4 + 1)) + 1) + 1 : ℕ) : ℝ) * ((2 * (m + 1) : ℕ) : ℝ) ^ n := by
-      -- Reuse the same Haemers rank bound on equal total-score blocks as in OrderedFit.auxiliaryFactor_ge
-      let B := (m * (4 + 1)) + (m * (4 + 1)) + 1
-      let totScore : (Fin n → (Fin 5 ⊕ Fin 5) × Fin m) → Fin (n * B + 1) := fun x =>
-        ⟨∑ i : Fin n, (cert.score (x i)).1, by
-          have hle : ∑ i : Fin n, (cert.score (x i)).1 ≤ ∑ _i : Fin n, B :=
-            Finset.sum_le_sum fun i _ => Nat.le_of_lt_succ (cert.score (x i)).2
-          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hle
-          omega⟩
-      let U_n : (Fin n → (Fin 5 ⊕ Fin 5) × Fin m) → Fin (n * B + 1) × (Fin n → Fin (2 * (m + 1))) → ℚ :=
-        fun x p => if totScore x = p.1 then ∏ i : Fin n, cert.U (x i) (p.2 i) else 0
-      let V_n : (Fin n → (Fin 5 ⊕ Fin 5) × Fin m) → Fin (n * B + 1) × (Fin n → Fin (2 * (m + 1))) → ℚ :=
-        fun x p => if totScore x = p.1 then ∏ i : Fin n, cert.V_vec (x i) (p.2 i) else 0
-      have hdot_same : ∀ x y : Fin n → (Fin 5 ⊕ Fin 5) × Fin m,
-          dotProd (U_n x) (V_n y) =
-            if totScore x = totScore y then
-              ∏ i : Fin n, dotProd (cert.U (x i)) (cert.V_vec (y i))
-            else 0 := by
-        intro x y
-        unfold dotProd
-        rw [Fintype.sum_prod_type]
-        rw [Finset.sum_eq_single (totScore x)]
-        · by_cases hxy : totScore x = totScore y
-          · simp only [hxy, ↓reduceIte]
-            have hinner : ∀ f : Fin n → Fin (2 * (m + 1)),
-                U_n x (totScore y, f) * V_n y (totScore y, f) =
-                  ∏ i : Fin n, (cert.U (x i) (f i) * cert.V_vec (y i) (f i)) := by
-              intro f
-              simp only [U_n, V_n, ↓reduceIte, hxy, Finset.prod_mul_distrib]
-            rw [Finset.sum_congr rfl fun f _ => hinner f, Fintype.prod_sum]
-          · simp [hxy]
-            refine Finset.sum_eq_zero fun f _ => ?_
-            simp [V_n, Ne.symm hxy]
-        · intro b _ hb
-          refine Finset.sum_eq_zero fun f _ => ?_
-          simp [U_n, Ne.symm hb]
-        · simp
-      have hle := haemers_shannonCapacity_le (strongPower (lexProd petersenGraph m) n)ᶜ U_n V_n
-        (by
-          intro x
-          rw [hdot_same x x]
-          simp only [↓reduceIte]
-          exact Finset.prod_ne_zero_iff.mpr fun i _ => cert.diag (x i))
-        (by
-          intro x y hne hnadj
-          rw [hdot_same x y]
-          split_ifs with hsc
-          · have hadj : (strongPower (lexProd petersenGraph m) n).Adj x y := by
-              by_contra h
-              exact hnadj ⟨hne, h⟩
-            have hex : ∃ i, (lexProd petersenGraph m).Adj (x i) (y i) ∧
-                (cert.score (y i)).1 ≤ (cert.score (x i)).1 := by
-              by_contra hall
-              push Not at hall
-              have hle_all : ∀ i, (cert.score (x i)).1 ≤ (cert.score (y i)).1 := by
-                intro i
-                rcases hadj.2 i with heq | hG
-                · rw [heq]
-                · exact le_of_lt (hall i hG)
-              have hex_ne : ∃ i, x i ≠ y i := by
-                by_contra h
-                push Not at h
-                exact hne (funext h)
-              rcases hex_ne with ⟨i₀, hi₀⟩
-              have hi₀_adj := (hadj.2 i₀).resolve_left hi₀
-              have hlt : ∑ i : Fin n, (cert.score (x i)).1 < ∑ i : Fin n, (cert.score (y i)).1 :=
-                Finset.sum_lt_sum (fun i _ => hle_all i) ⟨i₀, Finset.mem_univ i₀, hall i₀ hi₀_adj⟩
-              have hsc_val : ∑ i : Fin n, (cert.score (x i)).1 = ∑ i : Fin n, (cert.score (y i)).1 :=
-                congrArg Fin.val hsc
-              omega
-            rcases hex with ⟨i, hG, hsc_i⟩
-            exact Finset.prod_eq_zero (Finset.mem_univ i) (cert.adj_zero (x i) (y i) hG hsc_i)
-          · rfl)
-      simpa [B, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] using hle
+    -- Bound Θ(((P ∘ K_m)^{⊠ n})ᶜ) ≤ (n * B + 1) * (2(m+1))^n via shared OrderedFit lemma
+    have hcert_bound := cert.shannonCapacity_compl_strongPower_le n
     -- Combine hblow and hcert_bound, divide by m^n, and take n-th root
     have hcomb := le_trans hblow hcert_bound
     have hdiv : shannonCapacity (strongPower petersenGraph n)ᶜ ≤
-        ((n * ((m * (4 + 1)) + (m * (4 + 1)) + 1) + 1 : ℕ) : ℝ) * (2 + 2 / (m : ℝ)) ^ n := by
+        ((n * ((m * (mcert.slopeA.bound + 1)) + (m * (mcert.slopeB.bound + 1)) + 1) + 1 : ℕ) : ℝ) *
+          (2 + 2 / (m : ℝ)) ^ n := by
       have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hm)
       have hfrac : ((2 * (m + 1) : ℕ) : ℝ) / (m : ℝ) = 2 + 2 / (m : ℝ) := by
         push_cast; field_simp [hm_ne]
@@ -784,7 +525,6 @@ theorem petersen_orPower_limit :
   -- Finish via Metric.tendsto_atTop
   rw [Metric.tendsto_atTop]
   intro ε hε
-  -- Pick m large enough that 2 / m < ε / 2
   obtain ⟨m, hm_gt⟩ := exists_nat_gt (4 / ε)
   have hm_pos : 0 < m := by
     by_contra h0
@@ -800,44 +540,10 @@ theorem petersen_orPower_limit :
       have := (div_lt_iff₀ hε).mp hm_gt
       linarith
     linarith
-  -- Let ((n * B + 1)^{1/n}) → 1, so eventually ((n * B + 1)^{1/n}) * (2 + 2/m) < 2 + ε
-  have htend_B : Filter.Tendsto (fun n : ℕ => ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)))
-      Filter.atTop (nhds 1) := by
-    have h1 : Filter.Tendsto (fun n : ℕ => ((n : ℝ) * (B + 1 : ℝ)) ^ ((1 : ℝ) / (n : ℝ)))
-        Filter.atTop (nhds 1) := by
-      have hBp : (0 : ℝ) < (B + 1 : ℝ) := by positivity
-      have ha : Filter.Tendsto (fun n : ℕ => (n : ℝ) ^ ((1 : ℝ) / (n : ℝ))) Filter.atTop (nhds 1) :=
-        tendsto_rpow_div.comp tendsto_natCast_atTop_atTop
-      have hb : Filter.Tendsto (fun n : ℕ => ((B + 1 : ℝ)) ^ ((1 : ℝ) / (n : ℝ))) Filter.atTop (nhds 1) := by
-        have hzero : Filter.Tendsto (fun n : ℕ => Real.log (B + 1 : ℝ) * ((1 : ℝ) / (n : ℝ)))
-            Filter.atTop (nhds 0) := by
-          have hinv : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / (n : ℝ)) Filter.atTop (nhds 0) :=
-            tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-          simpa using hinv.const_mul (Real.log (B + 1 : ℝ))
-        have hexp : Filter.Tendsto (fun n : ℕ => Real.exp (Real.log (B + 1 : ℝ) * ((1 : ℝ) / (n : ℝ))))
-            Filter.atTop (nhds 1) := by
-          have := Real.continuous_exp.continuousAt.tendsto.comp hzero
-          simpa [Function.comp_def, Real.exp_zero] using this
-        refine hexp.congr fun n => ?_
-        rw [Real.rpow_def_of_pos hBp]
-      have hmul := ha.mul hb
-      rw [mul_one] at hmul
-      refine hmul.congr' ?_
-      filter_upwards [Filter.eventually_gt_atTop 0] with n hn
-      rw [Real.mul_rpow (Nat.cast_nonneg n) (le_of_lt hBp)]
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1 ?_ ?_
-    · filter_upwards [Filter.eventually_gt_atTop 0] with n hn
-      exact Real.one_le_rpow (by exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)) (by positivity)
-    · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-      have hle : ((n * B + 1 : ℕ) : ℝ) ≤ (n : ℝ) * (B + 1 : ℝ) := by
-        push_cast
-        have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-        nlinarith
-      exact Real.rpow_le_rpow (by positivity) hle (by positivity)
   have htend_prod : Filter.Tendsto
       (fun n : ℕ => ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)) * (2 + 2 / (m : ℝ)))
       Filter.atTop (nhds (2 + 2 / (m : ℝ))) := by
-    simpa using htend_B.mul_const (2 + 2 / (m : ℝ))
+    simpa using (tendsto_linear_rpow_inv B).mul_const (2 + 2 / (m : ℝ))
   have hev : ∀ᶠ n : ℕ in Filter.atTop,
       ((n * B + 1 : ℕ) : ℝ) ^ ((1 : ℝ) / (n : ℝ)) * (2 + 2 / (m : ℝ)) < 2 + ε :=
     htend_prod.eventually (Iio_mem_nhds (by linarith))
@@ -851,209 +557,5 @@ theorem petersen_orPower_limit :
   constructor <;> linarith
 
 end PetersenGraph
-
-section FlowerSnarks
-
-/-- The Flower snark `J_{2k+1}` on `Fin (2 * k + 1) × Fin 4`:
-- `(i, 0) = a_i`, `(i, 1) = b_i`, `(i, 2) = c_i`, `(i, 3) = d_i`;
-- Star at `b_i`: `(i, 1)` adjacent to `(i, 0)`, `(i, 2)`, `(i, 3)`;
-- Outer cycle on `a_i`: `(i, 0)` adjacent to `((i + 1) % (2k + 1), 0)`;
-- Twisted `(4k + 2)`-cycle on `c_i, d_i`: for `i < 2k`, `(i, 2) ~ (i + 1, 2)` and
-  `(i, 3) ~ (i + 1, 3)`; at the wrap `2k → 0`, `(2k, 2) ~ (0, 3)` and `(2k, 3) ~ (0, 2)`. -/
-def flowerSnark (k : ℕ) : SimpleGraph (Fin (2 * k + 1) × Fin 4) where
-  Adj x y :=
-    -- Star edges at b_i
-    (x.1 = y.1 ∧ ((x.2 = 1 ∧ y.2 ≠ 1) ∨ (y.2 = 1 ∧ x.2 ≠ 1))) ∨
-    -- a-cycle edges
-    (x.2 = 0 ∧ y.2 = 0 ∧ x.1 ≠ y.1 ∧
-      ((x.1.1 + 1) % (2 * k + 1) = y.1.1 ∨ (y.1.1 + 1) % (2 * k + 1) = x.1.1)) ∨
-    -- Non-wrap c-edges and d-edges
-    ((x.2 = 2 ∨ x.2 = 3) ∧ y.2 = x.2 ∧
-      ((x.1.1 + 1 = y.1.1) ∨ (y.1.1 + 1 = x.1.1))) ∨
-    -- Twisted wrap edges (2k, 2) ~ (0, 3) and (2k, 3) ~ (0, 2)
-    ((x.1.1 = 2 * k ∧ y.1.1 = 0 ∧ ((x.2 = 2 ∧ y.2 = 3) ∨ (x.2 = 3 ∧ y.2 = 2))) ∨
-     (y.1.1 = 2 * k ∧ x.1.1 = 0 ∧ ((y.2 = 2 ∧ x.2 = 3) ∨ (y.2 = 3 ∧ x.2 = 2))))
-  symm := ⟨by
-    intro x y h
-    rcases h with ⟨h1, h2⟩ | ⟨h1, h2, h3, h4⟩ | ⟨h1, h2, h3⟩ | (h | h)
-    · exact Or.inl ⟨h1.symm, h2.symm⟩
-    · exact Or.inr (Or.inl ⟨h2, h1, h3.symm, h4.symm⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨by rw [h2]; exact h1, h2.symm, h3.symm⟩))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr h)))
-    · exact Or.inr (Or.inr (Or.inr (Or.inl h)))⟩
-  loopless := ⟨by
-    intro x h
-    rcases h with ⟨_, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ | ⟨_, _, hne, _⟩ | ⟨_, _, h1 | h1⟩ | (⟨h1, h2, _⟩ | ⟨h1, h2, _⟩)
-    · exact h2 h1
-    · exact h2 h1
-    · exact hne rfl
-    · omega
-    · omega
-    · omega
-    · omega⟩
-
-/-- Helper index in `Fin 5` for the outer 5-cycle walk used in `flowerSnarkHomPetersen`:
-`0 ↦ 0, 1 ↦ 1, 2 ↦ 2, (≥3 odd) ↦ 3, (≥4 even) ↦ 4`. -/
-private def flowerWalkIdx (i : ℕ) : Fin 5 :=
-  if i = 0 then 0
-  else if i = 1 then 1
-  else if i = 2 then 2
-  else if i % 2 = 1 then 3
-  else 4
-
-private lemma flowerWalkIdx_step (k : ℕ) (hk : 2 ≤ k) (i j : ℕ) (hi : i < 2 * k + 1)
-    (hj : j < 2 * k + 1) (h : (i + 1) % (2 * k + 1) = j) :
-    (stepGraph 5 1).Adj (flowerWalkIdx i) (flowerWalkIdx j) := by
-  by_cases hlt : i + 1 < 2 * k + 1
-  · rw [Nat.mod_eq_of_lt hlt] at h
-    subst h
-    have hcase : i = 0 ∨ i = 1 ∨ i = 2 ∨ (3 ≤ i ∧ i % 2 = 1) ∨ (4 ≤ i ∧ i % 2 = 0) := by omega
-    rcases hcase with rfl | rfl | rfl | ⟨hi3, hi_odd⟩ | ⟨hi4, hi_even⟩
-    · simp [flowerWalkIdx, stepGraph]
-    · simp [flowerWalkIdx, stepGraph]
-    · simp [flowerWalkIdx, stepGraph]
-    · have h1 : i ≠ 0 ∧ i ≠ 1 ∧ i ≠ 2 ∧ i + 1 ≠ 2 ∧ (i + 1) % 2 ≠ 1 := by omega
-      simp [flowerWalkIdx, stepGraph, h1.1, h1.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2, hi_odd]
-    · have h1 : i ≠ 0 ∧ i ≠ 1 ∧ i ≠ 2 ∧ i % 2 ≠ 1 ∧ i + 1 ≠ 2 ∧ (i + 1) % 2 = 1 := by omega
-      simp [flowerWalkIdx, stepGraph, h1.1, h1.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2.1, h1.2.2.2.2.2]
-  · have hi2k : i = 2 * k := by omega
-    rw [hi2k, Nat.mod_self] at h
-    subst hi2k; subst h
-    have h1 : 2 * k ≠ 0 ∧ 2 * k ≠ 1 ∧ 2 * k ≠ 2 := by omega
-    simp [flowerWalkIdx, stepGraph, h1.1, h1.2.1, h1.2.2]
-
-/-- Explicit graph homomorphism `J_{2k+1} →g KG(5, 2)` for every `k ≥ 2`:
-maps `a_i, c_i, d_i` to `Sum.inl (flowerWalkIdx i)` on the outer 5-cycle and
-`b_i` to its spoke neighbor `Sum.inr (flowerWalkIdx i)`. -/
-def flowerSnarkHomPetersen (k : ℕ) (hk : 2 ≤ k) :
-    flowerSnark k →g petersenGraph where
-  toFun p :=
-    if p.2 = 1 then Sum.inr (flowerWalkIdx p.1.1)
-    else Sum.inl (flowerWalkIdx p.1.1)
-  map_rel' := by
-    rintro ⟨⟨i, hi⟩, r⟩ ⟨⟨j, hj⟩, s⟩ hadj
-    rcases hadj with ⟨heq, hstar⟩ | ⟨hr0, hs0, _, hcyc⟩ | ⟨hr23, hrs, hstep⟩ | (hwrap | hwrap)
-    · have hij : i = j := congrArg Fin.val heq
-      subst hij
-      rcases hstar with ⟨hr1, hs1⟩ | ⟨hs1, hr1⟩
-      · dsimp only at hr1 hs1
-        simp [hr1, hs1, petersenGraph, generalizedPetersen]
-      · dsimp only at hr1 hs1
-        simp [hr1, hs1, petersenGraph, generalizedPetersen]
-    · dsimp only at hr0 hs0 hcyc
-      have hr1 : r ≠ 1 := by rw [hr0]; decide
-      have hs1 : s ≠ 1 := by rw [hs0]; decide
-      simp only [hr1, hs1, ↓reduceIte, petersenGraph, generalizedPetersen]
-      rcases hcyc with h1 | h2
-      · exact flowerWalkIdx_step k hk i j hi hj h1
-      · exact (stepGraph 5 1).adj_symm (flowerWalkIdx_step k hk j i hj hi h2)
-    · dsimp only at hr23 hrs hstep
-      have hr1 : r ≠ 1 := by rcases hr23 with h | h <;> rw [h] <;> decide
-      have hs1 : s ≠ 1 := by rw [hrs]; exact hr1
-      simp only [hr1, hs1, ↓reduceIte, petersenGraph, generalizedPetersen]
-      rcases hstep with h1 | h2
-      · exact flowerWalkIdx_step k hk i j hi hj (by rw [Nat.mod_eq_of_lt (by omega)]; exact h1)
-      · exact (stepGraph 5 1).adj_symm
-          (flowerWalkIdx_step k hk j i hj hi (by rw [Nat.mod_eq_of_lt (by omega)]; exact h2))
-    · rcases hwrap with ⟨hi2k, hj0, h23⟩
-      dsimp only at hi2k hj0 h23
-      have hr1 : r ≠ 1 := by rcases h23 with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> decide
-      have hs1 : s ≠ 1 := by rcases h23 with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> decide
-      simp only [hr1, hs1, ↓reduceIte, petersenGraph, generalizedPetersen]
-      exact flowerWalkIdx_step k hk i j hi hj (by rw [hi2k, hj0, Nat.mod_self])
-    · rcases hwrap with ⟨hj2k, hi0, h23⟩
-      dsimp only at hj2k hi0 h23
-      have hr1 : r ≠ 1 := by rcases h23 with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> decide
-      have hs1 : s ≠ 1 := by rcases h23 with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> decide
-      simp only [hr1, hs1, ↓reduceIte, petersenGraph, generalizedPetersen]
-      exact (stepGraph 5 1).adj_symm
-        (flowerWalkIdx_step k hk j i hj hi (by rw [hj2k, hi0, Nat.mod_self]))
-
-/-- Explicit perfect matching on the Flower snark `J_{2k+1}` (`k ≥ 1`). -/
-def flowerSnarkMatching (k : ℕ) (p : Fin (2 * k + 1) × Fin 4) : Fin (2 * k + 1) × Fin 4 :=
-  match p.2 with
-  | ⟨0, _⟩ => (p.1, 1)
-  | ⟨1, _⟩ => (p.1, 0)
-  | ⟨2, _⟩ =>
-    if h : p.1.1 = 2 * k then (⟨0, by omega⟩, 3)
-    else if p.1.1 % 2 = 0 then (⟨p.1.1 + 1, by have := p.1.2; omega⟩, 2)
-    else (⟨p.1.1 - 1, by have := p.1.2; omega⟩, 2)
-  | ⟨3, _⟩ =>
-    if p.1.1 = 0 then (⟨2 * k, by omega⟩, 2)
-    else if hodd : p.1.1 % 2 = 1 then (⟨p.1.1 + 1, by have := p.1.2; omega⟩, 3)
-    else (⟨p.1.1 - 1, by have := p.1.2; omega⟩, 3)
-
-theorem flowerSnarkMatching_involutive (k : ℕ) (hk : 1 ≤ k) :
-    Function.Involutive (flowerSnarkMatching k) := by
-  rintro ⟨⟨i, hi⟩, r⟩
-  fin_cases r
-  · rfl
-  · rfl
-  · dsimp [flowerSnarkMatching]
-    by_cases h2k : i = 2 * k
-    · simp [h2k]
-    · by_cases hev : i % 2 = 0
-      · have h1 : i + 1 ≠ 2 * k := by omega
-        have h2 : (i + 1) % 2 ≠ 0 := by omega
-        simp [h2k, hev, h1, h2]
-      · have h1 : i - 1 ≠ 2 * k := by omega
-        have h2 : (i - 1) % 2 = 0 := by omega
-        have h3 : i - 1 + 1 = i := by omega
-        simp [h2k, hev, h1, h2, h3]
-  · dsimp [flowerSnarkMatching]
-    by_cases h0 : i = 0
-    · simp [h0]
-    · by_cases hodd : i % 2 = 1
-      · have h2 : (i + 1) % 2 ≠ 1 := by omega
-        simp [h0, hodd, h2]
-      · have h1 : i - 1 ≠ 0 := by omega
-        have h2 : (i - 1) % 2 = 1 := by omega
-        have h3 : i - 1 + 1 = i := by omega
-        simp [h0, hodd, h1, h2, h3]
-
-theorem flowerSnarkMatching_adj (k : ℕ) (_hk : 1 ≤ k) (p : Fin (2 * k + 1) × Fin 4) :
-    (flowerSnark k).Adj p (flowerSnarkMatching k p) := by
-  rcases p with ⟨⟨i, hi⟩, r⟩
-  fin_cases r
-  · exact Or.inl ⟨rfl, Or.inr ⟨rfl, by simp⟩⟩
-  · exact Or.inl ⟨rfl, Or.inl ⟨rfl, by simp [flowerSnarkMatching]⟩⟩
-  · dsimp [flowerSnarkMatching]
-    by_cases h2k : i = 2 * k
-    · simp only [h2k, ↓reduceDIte]
-      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, Or.inl ⟨rfl, rfl⟩⟩)))
-    · by_cases hev : i % 2 = 0
-      · simp only [h2k, hev, ↓reduceDIte, ↓reduceIte]
-        exact Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, rfl, Or.inl rfl⟩))
-      · simp only [h2k, hev, ↓reduceDIte, ↓reduceIte]
-        exact Or.inr (Or.inr (Or.inl ⟨Or.inl rfl, rfl, Or.inr (by dsimp; omega)⟩))
-  · dsimp [flowerSnarkMatching]
-    by_cases h0 : i = 0
-    · simp only [h0, ↓reduceIte]
-      exact Or.inr (Or.inr (Or.inr (Or.inr ⟨rfl, rfl, Or.inl ⟨rfl, rfl⟩⟩)))
-    · by_cases hodd : i % 2 = 1
-      · simp only [h0, hodd, ↓reduceIte, ↓reduceDIte]
-        exact Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, rfl, Or.inl rfl⟩))
-      · simp only [h0, hodd, ↓reduceIte, ↓reduceDIte]
-        exact Or.inr (Or.inr (Or.inl ⟨Or.inr rfl, rfl, Or.inr (by dsimp; omega)⟩))
-
-/-- **Theorem (All Flower Snarks `J_{2k+1}`, `k ≥ 2`)**:
-Every Flower snark `J_{2k+1}` (`k ≥ 2`) satisfies
-`Λ(J_{2k+1}) = 2 * (2 * k + 1) = α_f(J_{2k+1})`. -/
-theorem flowerSnark_auxiliaryFactor_eq (k : ℕ) (hk : 2 ≤ k) :
-    auxiliaryFactor (flowerSnark k) = 2 * (2 * (k : ℝ) + 1) := by
-  have : Nonempty (Fin (2 * k + 1) × Fin 4) := ⟨(⟨0, by omega⟩, 0)⟩
-  have h := auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching
-    (flowerSnarkHomPetersen k hk)
-    (generalizedPetersen_matchingSplitCert 5 2 (by omega) (by omega) (by omega)
-      (by omega) (by omega) (by omega))
-    (flowerSnarkMatching k)
-    (flowerSnarkMatching_involutive k (by omega))
-    (flowerSnarkMatching_adj k (by omega))
-  rw [h]
-  simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-    Nat.cast_ofNat]
-  ring
-
-end FlowerSnarks
 
 end TruthMines.ShannonCapacityComputability
