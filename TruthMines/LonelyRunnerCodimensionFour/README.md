@@ -1,12 +1,13 @@
 # Codimension-Four Lonely Runner Subtorus Spectra: Sharp `n ≥ 7` No-Free-Coordinate Collapse and `n ≥ 6` Top-Band Stabilization
 
 Lean 4 formalization of the **sharp codimension-four no-free-coordinate loneliness threshold
-(`ML(U) ≥ 1/5`, `D(U) ≤ 3/10` for all `n ≥ 7`)**, exact evaluation of the `2`-dimensional `G_2`
-root subtorus on `𝕋^6` (`ML = 1/6 < 1/5`, `D = 1/3 ∈ S_1(𝕋^5)`), and **unconditional `n ≥ 6`
-dimension-stabilization of the codimension-four Lonely Runner spectrum across the entire discrete
-top band `(3/10, 1/2]`** for **Giri & Kravitz's Subtorus Codimension Problem** (Giri & Kravitz,
-*Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems 1.3–1.4, Conjecture 1.5 &
-Problem 1.6; restated as Conjecture 1.1 in Trakulthongchai, `arXiv:2611.38398v1`, Nov 2026).
+(`ML(U) ≥ 1/5`, `D(U) ≤ 3/10` for all `n ≥ 7`)**, two-sided sharpness certificates including the
+`2`-dimensional `G_2` root subtorus on `𝕋^6` (`ML = 1/6 < 1/5`, `D = 1/3 > 3/10`), and
+**unconditional `n ≥ 6` dimension-stabilization of the codimension-four Lonely Runner spectrum
+across the entire discrete top band `(3/10, 1/2]`** for **Giri & Kravitz's Subtorus Codimension
+Problem** (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems
+1.3–1.4, Conjecture 1.5 & Problem 1.6; restated as Conjecture 1.1 in Trakulthongchai,
+`arXiv:2611.38398v1`, Nov 2026).
 
 ## Mathematical Context and Prior Literature
 
@@ -27,26 +28,30 @@ Prior literature and boundaries at codimension `d ≤ 4`:
   12.3: `S_{n - 2}(𝕋^n) = S_1(𝕋^3)`), and the discrete top band `(1/4, 1/2]` of `d = 3` was settled
   across all `n ≥ 4` in `TruthMines/LonelyRunnerCodimensionThree/`
   (`codim_three_spectrum_stabilizes_above_quarter_from_four`:
-  `∀ n ≥ 4, S_{n - 3}(𝕋^n) ∩ (1/4, 1/2] = S_1(𝕋^4) ∩ (1/4, 1/2]`, including
-  `S_{n - 3}(𝕋^n) ⊆ [0, 3/10]` via `LRC(4)`).
-* **Prior codimension-`4` results (`ML < 2/11`, `n ∈ {6, 7}` only — Yi, Gill, Kim & Bu,
-  Supplement A Theorem A4.1)**:
-  In `arXiv:2610.40694v3` (Dec 2026, Supplement A, **Theorem A4.1**), Yi, Gill, Kim & Bu performed
-  computer-assisted determinant/covolume enumeration at `n = 6` (`2`D subtori of `𝕋^6`) and `n = 7`
-  (`3`D subtori of `𝕋^7`) strictly below threshold `2/11` (`D > 7/22`), showing that:
-  1. every proper `2`-dimensional subtorus of `𝕋^6` without a free coordinate and with `ML < 2/11`
-     is equivalent to the `G_2` root subtorus (`ML = 1/6`), and
-  2. no proper `3`-dimensional subtorus of `𝕋^7` without a free coordinate has `ML < 2/11` (every
-     proper `3`-subtorus of `𝕋^7` with `ML < 2/11` splits off a free coordinate).
-  Two major gaps remained open at codimension `d = 4`:
-  * **The sub-fifth accumulation band `2/11 ≤ ML(U) < 1/5` (`3/10 < D(U) ≤ 7/22`) at `n = 7`**:
-    because `1`-dimensional `5`-runner subtori accumulate to `ML = 1/5` (`D = 3/10`) from below,
-    covolume bounds diverge as `ML → 1/5⁻`, preventing finite determinant enumeration from
-    reaching the accumulation ceiling `1/5` even at `n = 7` (cf. also V. Bonfioli,
-    `doi:10.5281/zenodo.24357912`, Section 7 Conjecture 6, which left open whether a `7`-form
-    `G_2`-extension could achieve `ML < 1/6` or `< 1/5`).
-  * **All dimensions `n ≥ 8`**: no bound or free-coordinate theorem was previously proved for
-    proper `(n - 4)`-dimensional subtori of `𝕋^n` (`n ≥ 8`) in any threshold range.
+  `∀ n ≥ 4, S_{n - 3}(𝕋^n) ∩ (1/4, 1/2] = S_1(𝕋^4) ∩ (1/4, 1/2]`). The general codimension-`≤ 3`
+  ceiling `S_{n - 3}(𝕋^n) ⊆ [0, 3/10]` (`ML(U) ≥ 1/5`) via coalescing and `LRC(4)` is proved in
+  `FourRunners.lean` in this package.
+* **Prior codimension-`4` results**:
+  * **Baseline `ML(U) ≥ 1/6` (`D(U) ≤ 1/3`) for all `n ≥ 5`**: coalescing onto a `1`-dimensional
+    slice with at most `5` distinct nonzero speed magnitudes (Giri & Kravitz 2026, Lemma 3.3; Yi,
+    Gill, Kim & Bu 2026, Lemma 11.2) together with `LRC(5)` yields `ML(U) ≥ 1/6` for every proper
+    codimension-`4` subtorus `U ⊆ 𝕋^n`.
+  * **Computer-assisted classification strictly below `2/11` at `n ∈ {6, 7}` (Yi, Gill, Kim & Bu,
+    `arXiv:2610.40694v3`, Supplement A Theorem A4.1)**: by enumerating collision subtori at `n = 6`
+    (`2`D subtori of `𝕋^6`) and `n = 7` (`3`D subtori of `𝕋^7`) strictly below threshold `2/11`
+    (`D > 7/22`), Yi, Gill, Kim & Bu showed that:
+    1. every proper `2`-dimensional subtorus of `𝕋^6` without a free coordinate and with `ML < 2/11`
+       is equivalent to the `G_2` root subtorus (`ML = 1/6`, `D = 1/3`; cf. also V. Bonfioli,
+       `doi:10.5281/zenodo.24357912`), and
+    2. no proper `3`-dimensional subtorus of `𝕋^7` without a free coordinate has `ML < 2/11` (every
+       proper `3`-subtorus of `𝕋^7` with `ML < 2/11` splits off a free coordinate).
+  Two major gaps remained open for the **sharp `1/5` no-free-coordinate threshold** (`ML(U) ≥ 1/5`,
+  `D(U) ≤ 3/10`) and top-band stabilization on `(3/10, 1/2]` at codimension `d = 4`:
+  * **The sub-fifth band `2/11 ≤ ML(U) < 1/5` (`3/10 < D(U) ≤ 7/22`) at `n = 7`**: Theorem A4.1
+    only reaches `ML < 2/11` (`D > 7/22`), leaving the band `[2/11, 1/5)` open at `n = 7`.
+  * **All dimensions `n ≥ 8`**: beyond the general `ML(U) ≥ 1/6` coalescing bound, no `ML(U) ≥ 1/5`
+    bound or free-coordinate splitting theorem was previously proved for proper `(n - 4)`-dimensional
+    subtori of `𝕋^n` (`n ≥ 8`).
 
 Because every proper subtorus of codimension `≤ 3` satisfies `ML(U) ≥ 1/5` and `D(U) ≤ 3/10`
 (`codim_le_three_loneliness_ge_fifth`, proved from `LRC(4)` via rational maximum-slope coalescing)
@@ -73,20 +78,20 @@ both gaps completely across **all `n ≥ 7`** (and stabilizes `S_{n - 4}(𝕋^n)
    For every `n ≥ 7` and every proper `(n - 4)`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^n`
    without a free coordinate (`¬ HasFreeCoordinate U`),
    `1/5 ≤ subtorusMaxLoneliness U` and `subtorusCenterDist U ≤ 3/10`.
-   In particular, **no** `3`-dimensional proper no-free-coordinate subtorus of `𝕋^7` (including any
-   `7`-form `G_2`-extension) can achieve `ML < 1/5`.
+   In particular, **no** `3`-dimensional proper no-free-coordinate subtorus of `𝕋^7` can achieve
+   `ML < 1/5`.
 3. **Two-Sided Sharpness Certificates, Including the `G_2` Root Subtorus on `𝕋^6`
    (`exists_no_free_coord_codim_four_eq_fifth` in `CodimensionFourCollapse.lean`;
-   `subtorusMaxLoneliness_g2Subtorus`, `no_free_coord_six_subtorus_eq_one_sixth`,
-   `subtorusMaxLoneliness_fiveRunnerOneToFive` in `F5KernelAndG2.lean`;
-   `CodimensionFourFifthThresholdTwoSidedSharpness` in `Questions.lean`)**:
+   `subtorusMaxLoneliness_g2Subtorus`, `no_free_coord_six_subtorus_eq_one_sixth` in
+   `F5KernelAndG2.lean`; `CodimensionFourFifthThresholdTwoSidedSharpness` in `Questions.lean`)**:
    * **Threshold sharpness (`∀ n ≥ 7`)**: for every `n ≥ 7`,
      `U_n = T_{(1, 2, 3, 4)} × H_{(1, …, 1)} ⊆ (ℝ/ℤ)^n` is a proper `(n - 4)`-dimensional subtorus
      without a free coordinate achieving `ML(U_n) = 1/5` and `D(U_n) = 3/10`.
    * **Dimension-cutoff sharpness (`n = 6`)**: at `n = 6`, the `2`-dimensional `G_2` root subtorus
      `g2Subtorus = {(x, y, x + y, 2x + y, 3x + y, 3x + 2y)} + ℤ^6 ⊆ (ℝ/ℤ)^6` is proper, has no
-     free coordinate, and achieves `ML(g2Subtorus) = 1/6 < 1/5` and
-     `D(g2Subtorus) = 1/3 = D(T_{(1, 2, 3, 4, 5)}) ∈ S_1(𝕋^5)`.
+     free coordinate, and achieves `ML(g2Subtorus) = 1/6 < 1/5` and `D(g2Subtorus) = 1/3 > 3/10`
+     (re-verifying the known `G_2` evaluation of Bonfioli 2026 / Yi, Gill, Kim & Bu 2026 as the
+     `n = 6` sharpness witness showing `n ≥ 7` cannot be lowered).
 4. **Unconditional `n ≥ 6` Top-Band Dimension-Stabilization Above `3/10`
    (`codim_four_hasFreeCoordinate_of_centerDist_gt_three_tenths`,
    `codim_four_spectrum_stabilizes_above_three_tenths` in `CodimensionFourCollapse.lean`;
@@ -159,7 +164,7 @@ column and no `ℚ`-coloop:
 
 | File | Contents |
 | --- | --- |
-| `F5KernelAndG2.lean` | `5`-runner circle `T_{(1,2,3,4,5)}` (`ML = 1/6`, `D = 1/3 ∈ S_1(𝕋^5)`), `2`D `G_2` root subtorus `g2Subtorus ⊆ 𝕋^6` (`ML = 1/6`, `D = 1/3`), and `s = 0` nowhere-zero `𝔽_5`-kernel theorem (`loneliness_ge_fifth_of_no_f5_coloop` for all `n ≥ 7`) |
+| `F5KernelAndG2.lean` | `2`D `G_2` root subtorus `g2Subtorus ⊆ 𝕋^6` (`ML = 1/6`, `D = 1/3`, `n = 6` sharpness witness) and `s = 0` nowhere-zero `𝔽_5`-kernel theorem (`loneliness_ge_fifth_of_no_f5_coloop` for all `n ≥ 7`) |
 | `FourRunners.lean` | Multiplicative mod-`5` shift-scale engine (`exists_two_cosets_mod5`, `exists_mod5_shift_scale_three_reals`), self-contained `4`-runner Lonely Runner Theorem (`lonely_runner_four_nat`), rational maximum-slope coalescing (`codim_le_d_coalescing`), and `codim_le_three_loneliness_ge_fifth` |
 | `F5Masks.lean` | Precompiled pure-`Nat`/`Bool` `25`-bit and `125`-bit `𝔽_5` covering certificates (`f5_2x2_box_ok`, `f5_s2_2x3_ok`, `f5_s1_caseA_ok_{0,1,2}`, `f5_s1_caseB_ok_{0,1,2}`) verified by kernel `decide` |
 | `F5ShiftScale.lean` | Finite-field `𝔽_5` shift and shift-scale covering theorems for `s = 3` (`exists_f5_shift_s3`), `s = 2` (`exists_f5_shift_s2`), and `s = 1` (`exists_f5_shift_scale_s1`) |
@@ -171,12 +176,12 @@ column and no `ℚ`-coloop:
 * V. Giri and N. Kravitz (2026), *The structure of Lonely Runner spectra*, Mathematical Proceedings
   of the Cambridge Philosophical Society 180(2), 343–361
   (https://doi.org/10.1017/s0305004125101497; preprint `arXiv:2304.01462`), Theorems 1.3–1.4,
-  Conjecture 1.5, and Problem 1.6.
+  Conjecture 1.5, Problem 1.6, and Lemma 3.3.
 * T. Trakulthongchai (2026), *Arithmetic structure of Lonely Runner spectra*, `arXiv:2611.38398v1`
   (https://arxiv.org/abs/2611.38398; https://doi.org/10.48550/arxiv.2611.38398), Conjecture 1.1.
 * H. Yi, K. Gill, R. Kim, and B. Bu (2026), *Barely lonely runners: four to seven speeds and short
   odd relations*, `arXiv:2610.40694v3` (https://arxiv.org/abs/2610.40694;
-  https://doi.org/10.48550/arxiv.2610.40694), Lemma 2.5, Theorem 1.8 / Corollary 12.3, and
+  https://doi.org/10.48550/arxiv.2610.40694), Theorem 1.8 / Corollary 12.3, Lemma 11.2, and
   Supplement A Theorem A4.1.
 * V. Bonfioli (2026), *Critical two-dimensional subtori of the torus: root systems, repeat lines,
   and torsion points*, Zenodo (https://doi.org/10.5281/zenodo.24357912;

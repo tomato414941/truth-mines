@@ -23,7 +23,7 @@ Theorem 1 & Section 7 Conjecture 6):
   for both the threshold `1 / 5` (attained for every `n ≥ 7` by
   `T_{(1, 2, 3, 4)} × H_{(1, …, 1)}`) and the dimension cutoff `n ≥ 7` (violated at `n = 6` by the
   `2`-dimensional `G_2` root subtorus `g2Subtorus ⊆ (ℝ/ℤ)^6` with `ML = 1 / 6 < 1 / 5` and
-  `D = 1 / 3 > 3 / 10`, matching `D(T_{(1, 2, 3, 4, 5)}) = 1 / 3 ∈ S_1(𝕋^5)`).
+  `D = 1 / 3 > 3 / 10`).
 * `CodimensionFourSpectrumStabilizationAboveThreeTenths` (settled): unconditional `n ≥ 6`
   dimension-stabilization of the codimension-`4` Lonely Runner spectrum across the discrete top
   band `(3 / 10, 1 / 2]` above the codimension-`3` accumulation ceiling `3 / 10`
@@ -54,13 +54,13 @@ theorem codimensionFourNoFreeCoordFifthThreshold_proved :
     no_free_coord_codim_four_loneliness_ge_fifth hn7 hU hprop hnofree
 
 /-- **Theorem 2 (Two-Sided Sharpness Certificates for `1 / 5` and `n ≥ 7`, Including the `G_2`
-Root Subtorus on `𝕋^6` and `1 / 3 ∈ S_1(𝕋^5)`)**:
+Root Subtorus on `𝕋^6`)**:
 1. For every `n ≥ 7`, there exists a proper `(n - 4)`-dimensional connected subtorus
    `U ⊆ (ℝ/ℤ)^n` without a free coordinate achieving `subtorusMaxLoneliness U = 1 / 5` and
    `subtorusCenterDist U = 3 / 10`.
 2. At `n = 6`, there exists a proper `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^6` without a
    free coordinate (`g2Subtorus`) satisfying `subtorusMaxLoneliness U = 1 / 6` (`< 1 / 5`) and
-   `subtorusCenterDist U = 1 / 3` (`> 3 / 10`), and `1 / 3 ∈ lonelyRunnerSpectrum 1 5`. -/
+   `subtorusCenterDist U = 1 / 3` (`> 3 / 10`). -/
 def CodimensionFourFifthThresholdTwoSidedSharpness : Prop :=
   (∀ n : ℕ, 7 ≤ n →
     ∃ U : Set (Fin n → ℝ),
@@ -74,8 +74,7 @@ def CodimensionFourFifthThresholdTwoSidedSharpness : Prop :=
       IsProperSubtorus U ∧
       ¬ HasFreeCoordinate U ∧
       subtorusMaxLoneliness U = 1 / 6 ∧
-      subtorusCenterDist U = 1 / 3 ∧
-      subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 5)
+      subtorusCenterDist U = 1 / 3)
 
 theorem codimensionFourFifthThresholdTwoSidedSharpness_proved :
     CodimensionFourFifthThresholdTwoSidedSharpness :=

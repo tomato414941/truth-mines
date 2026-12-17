@@ -9,16 +9,14 @@ set_option autoImplicit false
 Foundational modules for codimension-`4` Lonely Runner subtorus spectra `S_{n - 4}(𝕋^n)` above
 the first accumulation ceiling `3 / 10` (`ML(U) < 1 / 5`):
 
-1. **Five-Runner Tight Circle `T_{(1, 2, 3, 4, 5)}` and `G_2` Root Subtorus `U_C ⊆ (ℝ/ℤ)^6`
-   (Section 1)**:
-   * `subtorusMaxLoneliness_fiveRunnerOneToFive`: `ML(T_{(1, 2, 3, 4, 5)}) = 1 / 6` and
-     `D(T_{(1, 2, 3, 4, 5)}) = 1 / 3 ∈ S_1(𝕋^5)`.
+1. **`G_2` Root Subtorus `U_C ⊆ (ℝ/ℤ)^6` (Section 1)**:
    * `subtorusMaxLoneliness_g2Subtorus` & `no_free_coord_six_subtorus_eq_one_sixth`: the
      `2`-dimensional `G_2` root subtorus
      `U_C = {(x, y, x + y, 2x + y, 3x + y, 3x + 2y)} ⊆ (ℝ/ℤ)^6` (`g2Subtorus`) is proper with no
-     free coordinate and achieves `ML(U_C) = 1 / 6 < 1 / 5` and `D(U_C) = 1 / 3 ∈ S_1(𝕋^5)`,
-     certifying both that the codimension-`4` free-coordinate threshold dimension `n ≥ 7` cannot
-     be lowered to `n = 6` and that `D(U_C)` already lies in `S_1(𝕋^5)`.
+     free coordinate and achieves `ML(U_C) = 1 / 6 < 1 / 5` and `D(U_C) = 1 / 3 > 3 / 10`,
+     re-verifying the known `G_2` evaluation (Bonfioli 2026; Yi, Gill, Kim & Bu 2026) as the
+     dimension-`6` sharpness witness showing that the codimension-`4` threshold dimension `n ≥ 7`
+     cannot be lowered to `n = 6`.
 2. **General `𝔽_5` Hyperplane Non-Covering and Nowhere-Zero `5`-Torsion Kernels for All `n ≥ 7`
    (Sections 2–3)**:
    * `exists_f5_nonzero_vec_of_no_zero_row_col`: for every `m ≥ 3` and every `4 × m` matrix
@@ -38,7 +36,7 @@ open TruthMines.LonelyRunnerSpectralGap
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 
-/-! ### Section 1: `T_{(1, 2, 3, 4, 5)} ⊆ (ℝ/ℤ)^5` and the `G_2` Root Subtorus `U_C ⊆ (ℝ/ℤ)^6` -/
+/-! ### Section 1: The `G_2` Root Subtorus `U_C ⊆ (ℝ/ℤ)^6` -/
 
 private lemma distInt_of_mem_Ico {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
     distInt x = min x (1 - x) := by
@@ -50,28 +48,6 @@ private lemma int_bounds_of_real {m a b : ℤ} (hlo : (a : ℝ) < (m : ℝ)) (hh
     a < m ∧ m < b :=
   ⟨by exact_mod_cast hlo, by exact_mod_cast hhi⟩
 
-/-- The tight `1`-dimensional `5`-runner subtorus `T_{(1, 2, 3, 4, 5)} ⊆ (ℝ/ℤ)^5`. -/
-def fiveRunnerOneToFive : Set (Fin 5 → ℝ) :=
-  subtorusFromGenerators ![![1, 2, 3, 4, 5]]
-
-lemma isSubtorusOfDim_fiveRunnerOneToFive :
-    IsSubtorusOfDim 1 5 fiveRunnerOneToFive := by
-  refine ⟨![![1, 2, 3, 4, 5]], ?_, rfl⟩
-  rw [Fintype.linearIndependent_iff]
-  intro g hg r
-  fin_cases r
-  have h0 := congrArg (fun f ↦ f (0 : Fin 5)) hg
-  simp at h0
-  exact h0
-
-lemma isProperSubtorus_fiveRunnerOneToFive :
-    IsProperSubtorus fiveRunnerOneToFive := by
-  unfold fiveRunnerOneToFive
-  rw [isProperSubtorus_subtorusFromGenerators_iff]
-  intro j
-  refine ⟨0, ?_⟩
-  fin_cases j <;> decide
-
 private lemma distInt_gt_sixth_bounds {x : ℝ} (h : 1 / 6 < distInt x) :
     1 / 6 < Int.fract x ∧ Int.fract x < 5 / 6 := by
   have h1 : 1 / 6 < Int.fract x := lt_of_lt_of_le h (min_le_left _ _)
@@ -82,98 +58,6 @@ private lemma fract_bounds_of_distInt_gt_sixth {x : ℝ} (h : 1 / 6 < distInt x)
     ∃ m : ℤ, (m : ℝ) + 1 / 6 < x ∧ x < (m : ℝ) + 5 / 6 := by
   rcases distInt_gt_sixth_bounds h with ⟨hlo, hhi⟩
   refine ⟨⌊x⌋, ?_, ?_⟩ <;> linarith [Int.floor_add_fract x]
-
-/-- Exact maximum loneliness and center distance of `T_{(1, 2, 3, 4, 5)} ⊆ (ℝ/ℤ)^5`:
-`ML(T_{(1, 2, 3, 4, 5)}) = 1 / 6` and `D(T_{(1, 2, 3, 4, 5)}) = 1 / 3 ∈ S_1(𝕋^5)`. -/
-theorem subtorusMaxLoneliness_fiveRunnerOneToFive :
-    subtorusMaxLoneliness fiveRunnerOneToFive = 1 / 6 ∧
-      subtorusCenterDist fiveRunnerOneToFive = 1 / 3 ∧
-      (1 / 3 : ℝ) ∈ lonelyRunnerSpectrum 1 5 := by
-  have hdim := isSubtorusOfDim_fiveRunnerOneToFive
-  have hprop := isProperSubtorus_fiveRunnerOneToFive
-  have hml : subtorusMaxLoneliness fiveRunnerOneToFive = 1 / 6 := by
-    apply le_antisymm
-    · rcases exists_mem_attains_loneliness_and_centerDist ![![1, 2, 3, 4, 5]] with
-        ⟨zpt, hzpt, hml_z, _, _, _⟩
-      change pointLoneliness zpt = subtorusMaxLoneliness fiveRunnerOneToFive at hml_z
-      rw [← hml_z]
-      by_contra hgt
-      have hgt' : 1 / 6 < pointLoneliness zpt := lt_of_not_ge hgt
-      have hcoord : ∀ i : Fin 5, 1 / 6 < distInt (zpt i) := fun i ↦
-        lt_of_lt_of_le hgt' (pointLoneliness_le zpt i)
-      rcases hzpt with ⟨α, z, hαz⟩
-      let t0 : ℝ := Int.fract (α 0)
-      let t : ℝ := if t0 ≤ 1 / 2 then t0 else 1 - t0
-      have ht_nonneg : 0 ≤ t := by
-        dsimp [t]; split_ifs with hle
-        · exact Int.fract_nonneg _
-        · linarith [Int.fract_lt_one (α 0)]
-      have ht_half : t ≤ 1 / 2 := by
-        dsimp [t]; split_ifs with hle <;> linarith
-      have hdist_k : ∀ (i : Fin 5) (k : ℤ),
-          ((![![1, 2, 3, 4, 5]] : Fin 1 → Fin 5 → ℤ) 0 i) = k →
-          1 / 6 < distInt ((k : ℝ) * t) := by
-        intro i k hik
-        have hi : zpt i = α 0 * (k : ℝ) + (z i : ℝ) := by
-          rw [hαz i, Fin.sum_univ_one, hik]
-        have h1 : distInt (zpt i) = distInt ((k : ℝ) * t0) := by
-          rw [hi, distInt_add_int]
-          have hfl := Int.floor_add_fract (α 0)
-          have hfr : α 0 * (k : ℝ) = (k : ℝ) * t0 + ((k * ⌊α 0⌋ : ℤ) : ℝ) := by
-            dsimp [t0]; push_cast; linear_combination -(k : ℝ) * hfl
-          rw [hfr, distInt_add_int]
-        have h2 : distInt ((k : ℝ) * t) = distInt ((k : ℝ) * t0) := by
-          dsimp [t]; split_ifs with hle
-          · rfl
-          · have : (k : ℝ) * (1 - t0) = -(k : ℝ) * t0 + (k : ℝ) := by ring
-            rw [this, distInt_add_int, neg_mul, distInt_neg]
-        rw [h2, ← h1]
-        exact hcoord i
-      have hd1 : 1 / 6 < distInt t := by simpa using hdist_k 0 1 rfl
-      have hd2 : 1 / 6 < distInt (2 * t) := by simpa using hdist_k 1 2 rfl
-      have hd3 : 1 / 6 < distInt (3 * t) := by simpa using hdist_k 2 3 rfl
-      have hd4 : 1 / 6 < distInt (4 * t) := by simpa using hdist_k 3 4 rfl
-      have hd5 : 1 / 6 < distInt (5 * t) := by simpa using hdist_k 4 5 rfl
-      have ht_gt : 1 / 6 < t := by
-        rcases fract_bounds_of_distInt_gt_sixth hd1 with ⟨m, hlo, hhi⟩
-        have hb := int_bounds_of_real (a := -1) (b := 1) (by push_cast; linarith) (by push_cast; linarith)
-        have hm0 : m = 0 := by omega
-        subst hm0; push_cast at hlo; linarith
-      have ht_lt2 : t < 5 / 12 := by
-        rcases fract_bounds_of_distInt_gt_sixth hd2 with ⟨m, hlo, hhi⟩
-        have hb := int_bounds_of_real (a := -1) (b := 1) (by push_cast; linarith) (by push_cast; linarith)
-        have hm0 : m = 0 := by omega
-        subst hm0; push_cast at hhi; linarith
-      rcases fract_bounds_of_distInt_gt_sixth hd3 with ⟨m3, h3lo, h3hi⟩
-      have hb3 := int_bounds_of_real (m := m3) (a := -1) (b := 2) (by push_cast; linarith) (by push_cast; linarith)
-      have hm3_cases : m3 = 0 ∨ m3 = 1 := by omega
-      rcases hm3_cases with rfl | rfl
-      · push_cast at h3hi
-        rcases fract_bounds_of_distInt_gt_sixth hd4 with ⟨m4, h4lo, h4hi⟩
-        have hb4 := int_bounds_of_real (m := m4) (a := -1) (b := 1) (by push_cast; linarith) (by push_cast; linarith)
-        have hm4_0 : m4 = 0 := by omega
-        subst hm4_0; push_cast at h4hi
-        rcases fract_bounds_of_distInt_gt_sixth hd5 with ⟨m5, h5lo, h5hi⟩
-        have hb5 := int_bounds_of_real (m := m5) (a := -1) (b := 2) (by push_cast; linarith) (by push_cast; linarith)
-        have hm5 : m5 = 0 ∨ m5 = 1 := by omega
-        rcases hm5 with rfl | rfl <;> (push_cast at h5lo h5hi; linarith)
-      · push_cast at h3lo
-        rcases fract_bounds_of_distInt_gt_sixth hd5 with ⟨m5, h5lo, h5hi⟩
-        have hb5 := int_bounds_of_real (m := m5) (a := 0) (b := 3) (by push_cast; linarith) (by push_cast; linarith)
-        have hm5 : m5 = 1 ∨ m5 = 2 := by omega
-        rcases hm5 with rfl | rfl <;> (push_cast at h5lo h5hi; linarith)
-    · rw [le_subtorusMaxLoneliness_iff_exists (by norm_num : 0 < 5) hdim]
-      let x : Fin 5 → ℝ := fun i ↦ ((i.val + 1 : ℕ) : ℝ) / 6
-      refine ⟨x, ⟨fun _ ↦ 1 / 6, 0, fun i ↦ ?_⟩, fun i ↦ ?_⟩
-      · rw [Fin.sum_univ_one]
-        fin_cases i <;> (dsimp [x]; norm_num)
-      · fin_cases i <;>
-          (dsimp [x]
-           rw [distInt_of_mem_Ico (by norm_num) (by norm_num)]
-           norm_num)
-  have hd : subtorusCenterDist fiveRunnerOneToFive = 1 / 3 := by
-    rw [subtorusCenterDist_eq_half_sub_maxLoneliness hdim, hml]; norm_num
-  exact ⟨hml, hd, ⟨fiveRunnerOneToFive, hdim, hprop, hd.symm⟩⟩
 
 /-- Generator matrix of the `2`-dimensional `G_2` root subtorus
 `U_C = {(x, y, x + y, 2x + y, 3x + y, 3x + 2y)} ⊆ (ℝ/ℤ)^6`. -/
@@ -281,11 +165,10 @@ private lemma g2_chamber_contradiction {x y : ℝ}
       (push_cast at h4lo h4hi h5lo h5hi; linarith)
 
 /-- **Exact Maximum Loneliness of the `G_2` Root Subtorus `U_C ⊆ (ℝ/ℤ)^6`**:
-`ML(g2Subtorus) = 1 / 6` and `D(g2Subtorus) = 1 / 3 ∈ S_1(𝕋^5)`. -/
+`ML(g2Subtorus) = 1 / 6` and `D(g2Subtorus) = 1 / 3`. -/
 theorem subtorusMaxLoneliness_g2Subtorus :
     subtorusMaxLoneliness g2Subtorus = 1 / 6 ∧
-      subtorusCenterDist g2Subtorus = 1 / 3 ∧
-      subtorusCenterDist g2Subtorus ∈ lonelyRunnerSpectrum 1 5 := by
+      subtorusCenterDist g2Subtorus = 1 / 3 := by
   have hdim := isSubtorusOfDim_g2Subtorus
   have hml : subtorusMaxLoneliness g2Subtorus = 1 / 6 := by
     apply le_antisymm
@@ -358,22 +241,21 @@ theorem subtorusMaxLoneliness_g2Subtorus :
            norm_num)
   have hd : subtorusCenterDist g2Subtorus = 1 / 3 := by
     rw [subtorusCenterDist_eq_half_sub_maxLoneliness hdim, hml]; norm_num
-  exact ⟨hml, hd, hd.symm ▸ subtorusMaxLoneliness_fiveRunnerOneToFive.2.2⟩
+  exact ⟨hml, hd⟩
 
 /-- Dimension-`6` sharpness witness for codimension `4`: there exists a proper `2`-dimensional
 connected subtorus `U ⊆ (ℝ/ℤ)^6` without a free coordinate achieving `ML(U) = 1 / 6 < 1 / 5` and
-`D(U) = 1 / 3 > 3 / 10` (`D(U) ∈ S_1(𝕋^5)`). -/
+`D(U) = 1 / 3 > 3 / 10`. -/
 theorem no_free_coord_six_subtorus_eq_one_sixth :
     ∃ U : Set (Fin 6 → ℝ),
       IsSubtorusOfDim 2 6 U ∧
       IsProperSubtorus U ∧
       ¬ HasFreeCoordinate U ∧
       subtorusMaxLoneliness U = 1 / 6 ∧
-      subtorusCenterDist U = 1 / 3 ∧
-      subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 5 :=
+      subtorusCenterDist U = 1 / 3 :=
   ⟨g2Subtorus, isSubtorusOfDim_g2Subtorus, isProperSubtorus_g2Subtorus,
    not_hasFreeCoordinate_g2Subtorus, subtorusMaxLoneliness_g2Subtorus.1,
-   subtorusMaxLoneliness_g2Subtorus.2.1, subtorusMaxLoneliness_g2Subtorus.2.2⟩
+   subtorusMaxLoneliness_g2Subtorus.2⟩
 
 /-! ### Section 2: General `𝔽_5` Hyperplane Non-Covering for All `m ≥ 3` -/
 

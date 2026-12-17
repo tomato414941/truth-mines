@@ -219,15 +219,6 @@ private def packBitsAux (f : ℕ → Bool) : ℕ → ℕ → ℕ
   | _, 0 => 0
   | base, k + 1 => (if f base then 1 else 0) + 2 * packBitsAux f (base + 1) k
 
-private lemma packBitsAux_lt (f : ℕ → Bool) :
-    ∀ (k base : ℕ), packBitsAux f base k < 2 ^ k
-  | 0, _ => by simp [packBitsAux]
-  | k + 1, base => by
-    have ih := packBitsAux_lt f k (base + 1)
-    unfold packBitsAux
-    rw [Nat.pow_succ]
-    split_ifs <;> omega
-
 private lemma testBit_packBitsAux (f : ℕ → Bool) :
     ∀ (k base i : ℕ), i < k → (packBitsAux f base k).testBit i = f (base + i)
   | 0, _, _, hi => by omega
@@ -754,8 +745,8 @@ theorem lonely_runner_le_four_distinct_abs {m : ℕ} (v : Fin m → ℤ)
 for any `d : ℕ` and any `k × m` integer matrix `u : Fin k → Fin m → ℤ` with `m ≤ k + d`,
 `ℚ`-linearly independent rows, and no identically zero column, there exists an integer row
 combination `c : Fin k → ℤ` whose speeds `w j = ∑_r c_r u_{r, j}` are all nonzero and assume at
-most `d + 1` distinct absolute values (Giri & Kravitz 2026, Proposition 3.2; Yi, Gill, Kim & Bu
-2026, Lemma 2.5). -/
+most `d + 1` distinct absolute values (Giri & Kravitz 2026, Lemma 3.3; Yi, Gill, Kim & Bu
+2026, Lemma 11.2). -/
 theorem codim_le_d_coalescing (d : ℕ) :
     ∀ (m k : ℕ) (u : Fin k → Fin m → ℤ),
       m ≤ k + d →
@@ -1008,7 +999,7 @@ theorem codim_le_d_coalescing (d : ℕ) :
 /-- **Codimension-`≤ 3` Subtorus Loneliness Bound (`ML(U) ≥ 1 / 5`, `D(U) ≤ 3 / 10`)**:
 every proper `k`-dimensional subtorus `U ⊆ (ℝ/ℤ)^n` with `0 < n ≤ k + 3` satisfies
 `1 / 5 ≤ subtorusMaxLoneliness U` and `subtorusCenterDist U ≤ 3 / 10`
-(Giri & Kravitz 2026, Proposition 3.2; Yi, Gill, Kim & Bu 2026, Lemma 2.5). -/
+(Giri & Kravitz 2026, Lemma 3.3; Yi, Gill, Kim & Bu 2026, Lemma 11.2). -/
 theorem codim_le_three_loneliness_ge_fifth {k n : ℕ} (hn : 0 < n) (hnk : n ≤ k + 3)
     {U : Set (Fin n → ℝ)} (hU : IsSubtorusOfDim k n U) (hprop : IsProperSubtorus U) :
     1 / 5 ≤ subtorusMaxLoneliness U ∧ subtorusCenterDist U ≤ 3 / 10 := by
