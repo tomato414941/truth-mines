@@ -106,8 +106,10 @@ theorem codimensionFourSpectrumStabilizationAboveThreeTenths_proved :
 /-- **Open Frontier — `n = 6` to `n = 5` Top-Band Spectrum Stabilization Conjecture**
 (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6 at `k = 1, n = 5`
 restricted to `(3 / 10, 1 / 2]`; cf. Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Supplement A
-Theorem A4.1 settling `(7 / 22, 1 / 2]` via the uniqueness of the `G_2` root subtorus below
-`2 / 11`, and Bonfioli, `doi:10.5281/zenodo.24357912`, Section 7 Conjecture 6 at `n = 6`):
+Theorem A4.1 settling `(7 / 22, 1 / 2]` via the classification of proper `2`-subtori of `𝕋^6`
+below `2 / 11` into the two free-coordinate products `T_{(1, 2, 3, 4, 5)} × 𝕋`,
+`T_{(1, 3, 4, 5, 9)} × 𝕋` and the unique no-free-coordinate class `g2Subtorus`, and Bonfioli,
+`doi:10.5281/zenodo.24357912`, Section 7 Conjecture 6 at `n = 6`):
 does `S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]` hold? Together with Theorem 3,
 this is equivalent to full `n ≥ 5` top-band stabilization
 `∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`. -/

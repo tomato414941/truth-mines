@@ -1,13 +1,11 @@
 # Codimension-Four Lonely Runner Subtorus Spectra: Sharp `n ≥ 7` No-Free-Coordinate Collapse and `n ≥ 6` Top-Band Stabilization
 
 Lean 4 formalization of the **sharp codimension-four no-free-coordinate loneliness threshold
-(`ML(U) ≥ 1/5`, `D(U) ≤ 3/10` for all `n ≥ 7`)**, two-sided sharpness certificates including the
-`2`-dimensional `G_2` root subtorus on `𝕋^6` (`ML = 1/6 < 1/5`, `D = 1/3 > 3/10`), and
+(`ML(U) ≥ 1/5`, `D(U) ≤ 3/10` for all `n ≥ 7`, with two-sided sharpness certificates)** and
 **unconditional `n ≥ 6` dimension-stabilization of the codimension-four Lonely Runner spectrum
-across the entire discrete top band `(3/10, 1/2]`** for **Giri & Kravitz's Subtorus Codimension
-Problem** (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems
-1.3–1.4, Conjecture 1.5 & Problem 1.6; restated as Conjecture 1.1 in Trakulthongchai,
-`arXiv:2611.38398v1`, Nov 2026).
+across `(3/10, 1/2]`** for **Giri & Kravitz's Subtorus Codimension Problem** (Giri & Kravitz,
+*Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems 1.3–1.4, Conjecture 1.5 &
+Problem 1.6; restated as Conjecture 1.1 in Trakulthongchai, `arXiv:2611.38398v1`, Nov 2026).
 
 ## Mathematical Context and Prior Literature
 
@@ -39,12 +37,16 @@ Prior literature and boundaries at codimension `d ≤ 4`:
   * **Computer-assisted classification strictly below `2/11` at `n ∈ {6, 7}` (Yi, Gill, Kim & Bu,
     `arXiv:2610.40694v3`, Supplement A Theorem A4.1)**: by enumerating collision subtori at `n = 6`
     (`2`D subtori of `𝕋^6`) and `n = 7` (`3`D subtori of `𝕋^7`) strictly below threshold `2/11`
-    (`D > 7/22`), Yi, Gill, Kim & Bu showed that:
-    1. every proper `2`-dimensional subtorus of `𝕋^6` without a free coordinate and with `ML < 2/11`
-       is equivalent to the `G_2` root subtorus (`ML = 1/6`, `D = 1/3`; cf. also V. Bonfioli,
-       `doi:10.5281/zenodo.24357912`), and
-    2. no proper `3`-dimensional subtorus of `𝕋^7` without a free coordinate has `ML < 2/11` (every
-       proper `3`-subtorus of `𝕋^7` with `ML < 2/11` splits off a free coordinate).
+    (`D > 7/22`), Yi, Gill, Kim & Bu showed that up to signed coordinate permutations:
+    1. the only proper `2`-dimensional subtori of `𝕋^6` with `ML < 2/11` are the two
+       free-coordinate products `U_A = T_{(1,2,3,4,5)} × 𝕋`, `U_B = T_{(1,3,4,5,9)} × 𝕋` and the
+       unique no-free-coordinate class `U_C` (the `G_2` root subtorus, `ML = 1/6`, `D = 1/3`; cf.
+       also V. Bonfioli, `doi:10.5281/zenodo.24357912`), and
+    2. the only proper `3`-dimensional subtori of `𝕋^7` with `ML < 2/11` are `U_A × 𝕋`, `U_B × 𝕋`,
+       and `U_C × 𝕋` (in particular, no proper `3`-dimensional subtorus of `𝕋^7` without a free
+       coordinate has `ML < 2/11`).
+    (Supplement B Theorem B1.1 of the same paper classifies all-dimension subtori only for
+    codimensions `2` and `3`, with no codimension-`4` statement.)
   Two major gaps remained open for the **sharp `1/5` no-free-coordinate threshold** (`ML(U) ≥ 1/5`,
   `D(U) ≤ 3/10`) and top-band stabilization on `(3/10, 1/2]` at codimension `d = 4`:
   * **The sub-fifth band `2/11 ≤ ML(U) < 1/5` (`3/10 < D(U) ≤ 7/22`) at `n = 7`**: Theorem A4.1
@@ -54,10 +56,11 @@ Prior literature and boundaries at codimension `d ≤ 4`:
     subtori of `𝕋^n` (`n ≥ 8`).
 
 Because every proper subtorus of codimension `≤ 3` satisfies `ML(U) ≥ 1/5` and `D(U) ≤ 3/10`
-(`codim_le_three_loneliness_ge_fifth`, proved from `LRC(4)` via rational maximum-slope coalescing)
-and `acc(S_{n - 4}(𝕋^n)) ⊆ S_{n - 3}(𝕋^n)`, the interval `(3/10, 1/2]` is the **entire discrete
-top band** of `S_{n - 4}(𝕋^n)` above its first accumulation ceiling `3/10`. This package closes
-both gaps completely across **all `n ≥ 7`** (and stabilizes `S_{n - 4}(𝕋^n) ∩ (3/10, 1/2]` across
+(`codim_le_three_loneliness_ge_fifth`, proved in `FourRunners.lean` from `LRC(4)` via rational
+maximum-slope coalescing), combining this `3/10` codimension-`3` ceiling with the external inclusion
+`acc(S_{n - 4}(𝕋^n)) ⊆ S_{n - 3}(𝕋^n)` of Giri & Kravitz (2026, Theorem 1.3) implies that
+`S_{n - 4}(𝕋^n)` has no accumulation points in `(3/10, 1/2]`. This package closes both gaps above
+completely across **all `n ≥ 7`** (and stabilizes `S_{n - 4}(𝕋^n) ∩ (3/10, 1/2]` across
 **all `n ≥ 6`**) with zero external computer enumeration.
 
 ## Main Verified Results
@@ -124,23 +127,23 @@ column and no `ℚ`-coloop:
    gives an `𝔽_5`-row-full matrix `col5 : Fin n → (Fin k → ZMod 5)`. Let
    `Sdiv5 = {j : col5 j = 0}` be the set of `5`-divisible kernel columns (`𝔽_5`-coloops of `C`),
    with `s = |Sdiv5|`.
-   * **`s = 0` (`loneliness_ge_fifth_of_no_f5_coloop`)**: When `C` has no `𝔽_5`-coloop and `n ≥ 7`,
-     an inductive combinatorial linear-algebra theorem over `𝔽_5`
+   * **`s = 0` (`loneliness_ge_fifth_of_no_f5_coloop`)**: When surjective `C : Fin 4 → Fin n → ℤ`
+     has no `𝔽_5`-coloop and `n ≥ 7`, an inductive combinatorial linear-algebra theorem over `𝔽_5`
      (`exists_f5_nonzero_vec_of_no_zero_row_col`, `exists_f5_nowhere_zero_kernel_of_no_coloop`)
      constructs a nowhere-zero `𝔽_5`-kernel vector `y ∈ (𝔽_5^×)^n` with `C y ≡ 0 (mod 5)`, lifting
-     directly to a `5`-torsion point `x = y / 5 ∈ charSubtorus C` with every coordinate in
-     `{1/5, 2/5, 3/5, 4/5}`!
-   * **`1 ≤ s ≤ 3`**: The non-`5`-divisible columns `Snz` still span `𝔽_5^k`! Selecting a `k`-column
+     directly to a point `x = y / 5 ∈ charSubtorus C` with every coordinate in
+     `{1/5, 2/5, 3/5, 4/5}`.
+   * **`1 ≤ s ≤ 3`**: The non-`5`-divisible columns `Snz` still span `𝔽_5^k`. Selecting a `k`-column
      `𝔽_5`-basis `SB ⊆ Snz` (`P : Fin k → Fin k → ℤ`, invertible over `𝔽_5` and therefore bijective
      over `ℚ` and `ℝ` by `bijective_rat_transpose_of_zmod5_li` without determinants) leaves
      `m_rem = n - k - s = 4 - s ∈ {3, 2, 1}` remainder columns `Srem = Snz \ SB` whose `𝔽_5`-expansion
      matrix `R : Fin m_rem → Fin k → ZMod 5` has **no zero row** (since `Srem ⊆ Snz`) and **no zero
-     column** (else `C` would have a mod-`5` zero column!).
+     column** (else `C` would have a mod-`5` zero column).
 3. **Coupled Continuous + `5`-Torsion Perturbation `θ = m θ₀ + w / 5` (`F5Masks.lean`,
    `F5ShiftScale.lean`, `CodimensionFourCollapse.lean`)**:
    Writing `u' r (ιD d) = 5 v'_{r, d}` on `Sdiv5`, `x = θᵀ u'` evaluates modulo `1` to:
    * `5 m (A ψ)_d` on the `s` `5`-divisible columns `Sdiv5` (independent of the `5`-torsion shift
-     `y = P w mod 5` because `5 (w / 5) ∈ ℤ`!),
+     `y = P w mod 5` because `5 (w / 5) ∈ ℤ`),
    * `m ψ_a + y_a / 5` on the `k` basis columns `SB`, and
    * `m β_i + (R y)_i / 5` on the `4 - s` remainder columns `Srem`.
    Each pair `(s, 4 - s)` is then closed unconditionally:
@@ -154,7 +157,7 @@ column and no `ℚ`-coloop:
      coupled `2 × 3` submatrix via the kernel-checked `25`-bit covering certificate `f5_s2_2x3_ok`.
    * **`s = 1, 4 - s = 3` (`exists_f5_shift_scale_s1`)**: Setting `ψ = γ₀ e_{σ₀}` with
      `5 A_{0, σ₀} γ₀ = 1/5` satisfies `distInt (m / 5) ≥ 1/5` for **every** multiplier
-     `m ∈ {1, 2, 3, 4}`! Combining multiplier freedom `m ∈ {1, 2, 3, 4}` with the `3 × k` no-zero-row,
+     `m ∈ {1, 2, 3, 4}`. Combining multiplier freedom `m ∈ {1, 2, 3, 4}` with the `3 × k` no-zero-row,
      no-zero-column `𝔽_5` matrix `R` (via `exists_two_cosets_mod5`,
      `exists_mod5_shift_scale_three_reals`, and the precompiled `125`-bit covering certificates
      `f5_s1_caseA_ok_{0,1,2}` and `f5_s1_caseB_ok_{0,1,2}`) simultaneously places all `n` coordinates

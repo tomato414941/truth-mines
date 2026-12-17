@@ -17,16 +17,19 @@ the first accumulation ceiling `3 / 10` (`ML(U) < 1 / 5`):
      re-verifying the known `G_2` evaluation (Bonfioli 2026; Yi, Gill, Kim & Bu 2026) as the
      dimension-`6` sharpness witness showing that the codimension-`4` threshold dimension `n ≥ 7`
      cannot be lowered to `n = 6`.
-2. **General `𝔽_5` Hyperplane Non-Covering and Nowhere-Zero `5`-Torsion Kernels for All `n ≥ 7`
+2. **General `𝔽_5` Hyperplane Non-Covering and Nowhere-Zero Kernels for All `n ≥ 7`
    (Sections 2–3)**:
    * `exists_f5_nonzero_vec_of_no_zero_row_col`: for every `m ≥ 3` and every `4 × m` matrix
      `R : Fin 4 → Fin m → ZMod 5` with no zero row and no zero column, `(ZMod 5 \ {0})^m` contains
      a vector `u` on which all four row sums `∑ i, R k i * u i` are nonzero in `ZMod 5`.
-   * `exists_f5_nowhere_zero_kernel_of_no_coloop` & `loneliness_ge_fifth_of_no_f5_coloop`: for
-     every `n ≥ 7` and every `4 × n` integer character matrix `C : Fin 4 → Fin n → ℤ` whose
-     mod-`5` reduction is surjective onto `(ZMod 5)^4`, has no zero column mod `5`, and has no
-     coloop over `ZMod 5`, `charSubtorus C` contains a `5`-torsion point `x` with
-     `1 / 5 ≤ distInt (x j)` for all `j : Fin n`.
+   * `exists_f5_nowhere_zero_kernel_of_no_coloop`: for every `n ≥ 7` and every surjective `4 × n`
+     matrix `M : Fin 4 → Fin n → ZMod 5` with no zero column and no coloop over `ZMod 5`, there
+     exists a nowhere-zero right-kernel vector `w : Fin n → ZMod 5`.
+   * `loneliness_ge_fifth_of_no_f5_coloop`: for every `n ≥ 7` and every `4 × n` integer character
+     matrix `C : Fin 4 → Fin n → ℤ` that is surjective onto `ℤ^4`
+     (`Function.Surjective (intMatVec C)`), has no zero column modulo `5`, and has no coloop over
+     `ZMod 5`, `charSubtorus C` contains a point `x` with `1 / 5 ≤ distInt (x j)` for all
+     `j : Fin n`.
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionFour
@@ -1097,11 +1100,12 @@ private lemma fifth_le_distInt_of_zmod5_ne_zero {z : ZMod 5} (hz : z ≠ 0) :
     rw [distInt_of_mem_Ico (by norm_num) (by norm_num)]
     norm_num
 
-/-- **Codimension-Four `5`-Torsion Loneliness Bound in the No-`𝔽_5`-Coloop Regime (`∀ n ≥ 7`)**:
-for every `n ≥ 7` and every integer matrix `C : Fin 4 → Fin n → ℤ` whose mod-`5` reduction is
-surjective onto `(ZMod 5)^4` (automatically satisfied whenever `C` is surjective onto `ℤ^4`), has
-no zero column modulo `5`, and has no coloop over `ZMod 5`, there exists a `5`-torsion point
-`x ∈ charSubtorus C` with `1 / 5 ≤ distInt (x j)` for all `j : Fin n`. -/
+/-- **Codimension-Four Loneliness Bound in the No-`𝔽_5`-Coloop Regime (`∀ n ≥ 7`)**:
+for every `n ≥ 7` and every integer matrix `C : Fin 4 → Fin n → ℤ` that is surjective onto `ℤ^4`
+(`Function.Surjective (intMatVec C)`), has no zero column modulo `5`, and has no coloop over
+`ZMod 5`, there exists `x ∈ charSubtorus C` with `1 / 5 ≤ distInt (x j)` for all `j : Fin n`
+(constructed in the proof by lifting a nowhere-zero `ZMod 5`-kernel vector `w` via
+`x j = (w j).val / 5`). -/
 theorem loneliness_ge_fifth_of_no_f5_coloop {n : ℕ} (hn7 : 7 ≤ n)
     (C : Fin 4 → Fin n → ℤ)
     (hsurj : Function.Surjective (intMatVec C))
