@@ -4,9 +4,11 @@ import TruthMines.ShapleyPoSLogLog.BourgainRouting
 # Karger Cut Counting and Multi-Color Cut Sampling
 
 This module proves:
-1. `karger_cut_count`: in a finite integer-weighted undirected graph with minimum cut at least `B ≥ 1`,
-   the number of proper nonempty cuts of weight at most `α * B` (`α ≥ 1`) is at most
-   `2 ^ (2 * α) * (Fintype.card U).choose (2 * α)` (and in general `≤ (2 * max 1 (Fintype.card U)) ^ (2 * α)`).
+1. `karger_cut_count_choose` and `karger_cut_count`: in a finite integer-weighted undirected graph
+   with minimum cut at least `B ≥ 1`, the number of proper nonempty cuts of weight at most `α * B`
+   (`α ≥ 1`) is at most `2 ^ (2 * α) * (Fintype.card U).choose (2 * α)` whenever
+   `2 * α ≤ Fintype.card U` (`karger_cut_count_choose`), and unconditionally at most
+   `(2 * max 1 (Fintype.card U)) ^ (2 * α)` for all `|U|` (`karger_cut_count`).
 2. `binomial_lower_tail_card`: under uniform `q`-coloring of a finite set `E`, the fraction of
    colorings assigning a given color `r` to fewer than `|M| / (2 * q)` elements of `M ⊆ E`
    is at most `exp (- |M| / (8 * q))`.
@@ -56,12 +58,6 @@ lemma sym2Crosses_univ (e : Sym2 U) : ¬ sym2Crosses (Finset.univ : Finset U) e 
 /-- Integer weight of a cut `A : Finset U` under edge weights `w : Sym2 U → ℕ`. -/
 noncomputable def natCutWeight (w : Sym2 U → ℕ) (A : Finset U) : ℕ :=
   ∑ e ∈ nonDiagSym2 U, if sym2Crosses A e then w e else 0
-
-lemma natCutWeight_empty (w : Sym2 U → ℕ) : natCutWeight w ∅ = 0 := by
-  simp [natCutWeight, sym2Crosses_empty]
-
-lemma natCutWeight_univ (w : Sym2 U → ℕ) : natCutWeight w Finset.univ = 0 := by
-  simp [natCutWeight, sym2Crosses_univ]
 
 /-- Total integer weight of all non-diagonal edges. -/
 def totalEdgeWeight (w : Sym2 U → ℕ) : ℕ :=
@@ -134,10 +130,6 @@ section KargerContraction
 def contractMap {U : Type*} [DecidableEq U] (x y : U) (hxy : x ≠ y) (v : U) : {u : U // u ≠ y} :=
   if h : v = y then ⟨x, hxy⟩ else ⟨v, h⟩
 
-lemma contractMap_x {U : Type*} [DecidableEq U] (x y : U) (hxy : x ≠ y) :
-    contractMap x y hxy x = ⟨x, hxy⟩ := by
-  simp [contractMap, hxy]
-
 lemma contractMap_y {U : Type*} [DecidableEq U] (x y : U) (hxy : x ≠ y) :
     contractMap x y hxy y = ⟨x, hxy⟩ := by
   simp [contractMap]
@@ -155,20 +147,6 @@ lemma mem_pullBackCut {U : Type*} [Fintype U] [DecidableEq U] (x y : U) (hxy : x
     (A' : Finset {v : U // v ≠ y}) (v : U) :
     v ∈ pullBackCut x y hxy A' ↔ contractMap x y hxy v ∈ A' := by
   simp [pullBackCut]
-
-lemma pullBackCut_not_cross {U : Type*} [Fintype U] [DecidableEq U] (x y : U) (hxy : x ≠ y)
-    (A' : Finset {v : U // v ≠ y}) :
-    ¬ sym2Crosses (pullBackCut x y hxy A') s(x, y) := by
-  rw [sym2Crosses_mk]
-  simp only [mem_pullBackCut, contractMap_x, contractMap_y]
-  tauto
-
-lemma pullBackCut_injective {U : Type*} [Fintype U] [DecidableEq U] (x y : U) (hxy : x ≠ y) :
-    Function.Injective (pullBackCut x y hxy) := by
-  intro A₁ A₂ hEq
-  ext u
-  have h1 : u.1 ∈ pullBackCut x y hxy A₁ ↔ u.1 ∈ pullBackCut x y hxy A₂ := by rw [hEq]
-  simpa only [mem_pullBackCut, contractMap_surj] using h1
 
 lemma pullBackCut_nonempty {U : Type*} [Fintype U] [DecidableEq U] (x y : U) (hxy : x ≠ y)
     {A' : Finset {v : U // v ≠ y}} (hne : A'.Nonempty) :

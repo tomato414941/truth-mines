@@ -127,14 +127,6 @@ lemma isActiveChain_step_mem {hu hv : Heavy → U} {lu lv : Light → U} {W : Fi
     · exact ⟨h.2.1.symm ▸ h.1, isActiveChain_start_mem h.2.2.2, h.2.2.1⟩
     · exact ih h.2.2.2 hmem
 
-lemma isActiveChain_mono {hu hv : Heavy → U} {lu lv : Light → U} {W₁ W₂ : Finset U}
-    (hsub : W₁ ⊆ W₂) {a b : U} {L : List (ActiveStep U Heavy Light)}
-    (h : IsActiveChain hu hv lu lv W₁ a b L) :
-    IsActiveChain hu hv lu lv W₂ a b L := by
-  induction L generalizing a with
-  | nil => exact ⟨h.1, hsub h.2⟩
-  | cons _ _ ih => exact ⟨hsub h.1, h.2.1, h.2.2.1, ih h.2.2.2⟩
-
 lemma isActiveChain_expand {hu hv : Heavy → U} {lu lv : Light → U} {W : Finset U}
     {a b : U} {L : List (ActiveStep U Heavy Light)}
     (h : IsActiveChain hu hv lu lv W a b L) :
@@ -278,18 +270,6 @@ lemma splitUntilReturn_append (hu hv : Heavy → U) (T : Finset U)
     split_ifs
     · rfl
     · simp [ih]
-
-lemma splitUntilReturn_snd_length_lt (hu hv : Heavy → U) (T : Finset U)
-    {st : ActiveStep U Heavy Light} {rest : List (ActiveStep U Heavy Light)} :
-    (splitUntilReturn hu hv T (st :: rest)).2.length < (st :: rest).length := by
-  have h := splitUntilReturn_append hu hv T (st :: rest)
-  have h1 : 1 ≤ (splitUntilReturn hu hv T (st :: rest)).1.length := by
-    unfold splitUntilReturn
-    split_ifs <;> simp
-  have hlen : (splitUntilReturn hu hv T (st :: rest)).1.length +
-      (splitUntilReturn hu hv T (st :: rest)).2.length = (st :: rest).length := by
-    rw [← List.length_append, h]
-  omega
 
 lemma splitUntilReturn_spec {hu hv : Heavy → U} {lu lv : Light → U} {W T : Finset U}
     {a b : U} (ha : a ∉ T) (hb : b ∈ T) {L : List (ActiveStep U Heavy Light)}

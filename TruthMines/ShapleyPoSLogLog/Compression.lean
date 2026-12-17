@@ -15,9 +15,10 @@ any global minimizer of Rosenthal's potential) together with a load threshold `G
    component pair, and any two equilibrium paths share a single contiguous subpath;
 3. Extracts a pruned acyclic spanning forest `F_τ` of an optimal profile `τ` with at most `2n`
    branch vertices (degree `≥ 3`);
-4. Defines the port set `U` (`|U| ≤ 2n^2 + 4n`) and decomposes `σ` and `τ` into edge-disjoint
-   `Heavy`, `Light`, and `Opt` segments with valid `IsOrigChain` and `IsOptChain` itineraries for
-   `SparseCut.exists_sparseCutOutput`.
+4. Defines the port set `U` (`|U| ≤ 2n^2 + 4n`) and decomposes `σ` into pairwise edge-disjoint
+   `Heavy` and `Light` segments (mutually disjoint from each other) and `τ` into pairwise
+   edge-disjoint `Opt` segments (which may overlap equilibrium segments), with valid `IsOrigChain`
+   and `IsOptChain` itineraries for `SparseCut.exists_sparseCutOutput`.
 -/
 
 set_option autoImplicit false
@@ -104,20 +105,6 @@ lemma rosenthalPotential_eq_sum_posEdges (G : ShapleyNetworkGame V Player) (σ :
   · simp [hpos]
   · have hzero : G.cost e = 0 := le_antisymm (not_lt.mp hpos) (G.cost_nonneg e)
     simp [hpos, hzero]
-
-lemma socialCost_eq_sum_posEdges (G : ShapleyNetworkGame V Player) (σ : G.Profile) :
-    G.socialCost σ =
-      ∑ e ∈ (posEdges G).filter (fun e ↦ 0 < G.edgeLoad σ e), G.cost e := by
-  classical
-  unfold ShapleyNetworkGame.socialCost posEdges
-  rw [Finset.filter_filter, Finset.sum_filter, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun e _ ↦ ?_
-  by_cases hload : 0 < G.edgeLoad σ e
-  · by_cases hpos : 0 < G.cost e
-    · simp [hload, hpos]
-    · have hzero : G.cost e = 0 := le_antisymm (not_lt.mp hpos) (G.cost_nonneg e)
-      simp [hload, hpos, hzero]
-  · simp [hload]
 
 /-- Master unilateral-deviation inequality for a pure Nash equilibrium `σ`: replacing player `i`'s
 path by any walk `w` (shortened via `w.toPath`) cannot decrease player `i`'s cost, so the
@@ -225,14 +212,6 @@ theorem nash_swap_ineq {G : ShapleyNetworkGame V Player} {σ : G.Profile}
     exact hsum_nonneg.trans hpoint
   linarith
 
-/-- Oriented positive-cost edges traversed by a walk `w`. -/
-noncomputable def walkPosEdges (G : ShapleyNetworkGame V Player) :
-    ∀ {u v : V}, G.graph.Walk u v → List (V × V)
-  | _, _, .nil => []
-  | x, _, .cons (v := y) _ rest =>
-      by classical exact
-        if 0 < G.cost s(x, y) then (x, y) :: walkPosEdges G rest else walkPosEdges G rest
-
 /-- Sequence of zero-cost components visited along the positive-cost steps of a walk `w`. -/
 noncomputable def walkCompVerts (G : ShapleyNetworkGame V Player) :
     ∀ {u v : V}, G.graph.Walk u v → List (ZeroComp G)
@@ -266,45 +245,6 @@ lemma walkCompVerts_head (G : ShapleyNetworkGame V Player)
         ConnectedComponent.eq.mpr (Adj.reachable ⟨hadj, hzero⟩)
       exact ih.trans hproj.symm
 
-lemma walkCompVerts_getLast (G : ShapleyNetworkGame V Player)
-    {u v : V} (w : G.graph.Walk u v) :
-    (walkCompVerts G w).getLast (walkCompVerts_ne_nil G w) = zeroProj G v := by
-  induction w with
-  | nil => simp [walkCompVerts]
-  | cons _ rest ih =>
-    unfold walkCompVerts
-    split_ifs
-    · rw [List.getLast_cons (walkCompVerts_ne_nil G rest)]
-      exact ih
-    · exact ih
-
-lemma walkCompVerts_length (G : ShapleyNetworkGame V Player)
-    {u v : V} (w : G.graph.Walk u v) :
-    (walkCompVerts G w).length = (walkPosEdges G w).length + 1 := by
-  induction w with
-  | nil => simp [walkCompVerts, walkPosEdges]
-  | cons _ _ ih =>
-    unfold walkCompVerts walkPosEdges
-    split_ifs <;> simp [ih]
-
-lemma mem_walkPosEdges_iff (G : ShapleyNetworkGame V Player)
-    {u v : V} (w : G.graph.Walk u v) (e : Sym2 V) (hpos : 0 < G.cost e) :
-    e ∈ w.edges ↔ ∃ p ∈ walkPosEdges G w, s(p.1, p.2) = e := by
-  induction w with
-  | nil => simp [walkPosEdges]
-  | cons _ rest ih =>
-    rename_i x y z
-    simp only [Walk.edges_cons, List.mem_cons, walkPosEdges]
-    split_ifs with hxy
-    · simp only [List.mem_cons, exists_eq_or_imp, eq_comm (a := e)]
-      rw [ih]
-    · constructor
-      · rintro (rfl | hmem)
-        · exact absurd hpos hxy
-        · exact ih.mp hmem
-      · intro hmem
-        exact Or.inr (ih.mpr hmem)
-
 lemma mem_walkCompVerts_exists_support (G : ShapleyNetworkGame V Player)
     {u v : V} (w : G.graph.Walk u v) {c : ZeroComp G} (hc : c ∈ walkCompVerts G w) :
     ∃ x ∈ w.support, zeroProj G x = c := by
@@ -321,22 +261,6 @@ lemma mem_walkCompVerts_exists_support (G : ShapleyNetworkGame V Player)
         exact ⟨a, by simp [ha], hpa⟩
     · obtain ⟨a, ha, hpa⟩ := ih hc
       exact ⟨a, by simp [ha], hpa⟩
-
-lemma walk_exists_posEdge_of_mem_walkPosEdges (G : ShapleyNetworkGame V Player)
-    {u v : V} (w : G.graph.Walk u v) {p : V × V} (hp : p ∈ walkPosEdges G w) :
-    s(p.1, p.2) ∈ w.edges ∧ s(p.1, p.2) ∈ posEdges G := by
-  induction w with
-  | nil => simp [walkPosEdges] at hp
-  | cons hadj rest ih =>
-    rename_i x y z
-    unfold walkPosEdges at hp
-    split_ifs at hp with hpos
-    · rcases List.mem_cons.mp hp with rfl | hp'
-      · exact ⟨by simp, (mem_posEdges G _).mpr ⟨hadj, hpos⟩⟩
-      · obtain ⟨h1, h2⟩ := ih hp'
-        exact ⟨List.mem_cons_of_mem _ h1, h2⟩
-    · obtain ⟨h1, h2⟩ := ih hp
-      exact ⟨List.mem_cons_of_mem _ h1, h2⟩
 
 /-- If `walkCompVerts G w` is not `Nodup`, then `w` can be split as `w_pre ++ w_mid ++ w_suf`
 where `w_mid` starts and ends in the same zero-cost component and contains at least one

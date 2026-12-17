@@ -64,11 +64,6 @@ lemma walkWeight_reverse {G : SimpleGraph U} (len : Sym2 U → ℝ) {u v : U}
     walkWeight len p.reverse = walkWeight len p := by
   simp [walkWeight, SimpleGraph.Walk.edges_reverse]
 
-lemma walkWeight_cons {G : SimpleGraph U} (len : Sym2 U → ℝ) {u v w : U}
-    (h : G.Adj u v) (p : G.Walk v w) :
-    walkWeight len (SimpleGraph.Walk.cons h p) = len s(u, v) + walkWeight len p := by
-  simp [walkWeight]
-
 lemma walkWeight_eq_sum_edges_of_isPath {G : SimpleGraph U} (len : Sym2 U → ℝ)
     {u v : U} (p : G.Path u v) :
     walkWeight len p.1 = ∑ e ∈ simplePathEdges p, len e := by

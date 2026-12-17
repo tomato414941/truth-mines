@@ -16,8 +16,6 @@ namespace TruthMines.ShapleyPoSLogLog
 open Finset Real TruthMines.ShapleyNetworkDesignPoS
 open ShapleyNetworkGame (harmonicSum harmonicSum_succ_sub)
 
-lemma harmonicSum_zero : harmonicSum 0 = 0 := rfl
-
 lemma harmonicSum_one : harmonicSum 1 = 1 := by
   simp [harmonicSum]
 
@@ -46,15 +44,6 @@ lemma harmonicSum_add_le (a b : ℕ) : harmonicSum (a + b) ≤ harmonicSum a + h
     have hinv : (1 : ℝ) / ((a + k + 1 : ℕ) : ℝ) ≤ 1 / ((k + 1 : ℕ) : ℝ) := by
       gcongr
       omega
-    linarith
-
-lemma harmonicSum_mul_le (s R : ℕ) : harmonicSum (s * R) ≤ (s : ℝ) * harmonicSum R := by
-  induction s with
-  | zero => simp [harmonicSum]
-  | succ k ih =>
-    rw [Nat.succ_mul]
-    have hadd := harmonicSum_add_le (k * R) R
-    push_cast
     linarith
 
 /-- Lower bound `log (n + 1) ≤ H_n`. -/
@@ -210,15 +199,5 @@ lemma rosenthalPotential_le_harmonicSum_mul_socialCost {V Player : Type*} [Finty
     nlinarith [G.cost_nonneg e]
   · have h0 : G.edgeLoad σ e = 0 := Nat.eq_zero_of_not_pos h
     simp [h0, harmonicSum]
-
-/-- Any global minimizer of Rosenthal's potential has potential at most `H_n * optSocialCost`. -/
-lemma rosenthalPotential_le_harmonicSum_mul_opt {V Player : Type*} [Fintype V] [DecidableEq V]
-    [Fintype Player] [DecidableEq Player]
-    (G : ShapleyNetworkGame V Player) (σ : G.Profile)
-    (hmin : ∀ τ : G.Profile, G.rosenthalPotential σ ≤ G.rosenthalPotential τ) :
-    G.rosenthalPotential σ ≤ harmonicSum (Fintype.card Player) * G.optSocialCost := by
-  obtain ⟨τ, hτ⟩ := G.exists_optSocialCost_eq
-  rw [← hτ]
-  exact (hmin τ).trans (rosenthalPotential_le_harmonicSum_mul_socialCost G τ)
 
 end TruthMines.ShapleyPoSLogLog

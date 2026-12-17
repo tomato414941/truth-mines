@@ -17,8 +17,13 @@ for all general undirected Shapley network design games (`TruthMines.ShapleyNetw
 with arbitrary terminal pairs `(s_i, t_i)`.
 
 This improves Mamageishvili's `O((log log n)^2)` bound (arXiv:2612.09624, Theorem 2) to
-`O(log log n)`, matching the `Omega(log log n / log log log n)` potential-optimal PoS lower bound
-(merged PR #724) up to a `log log log n` factor.
+`O(log log n)`. For the potential-minimizer ratio (`socialCost σ / OPT`), this matches
+this repository's `Omega(log log n / log log log n)` lower bound
+(`TruthMines.BroadcastPotential.potentialOptimal_lower`, merged PR #724) up to a
+`log log log n` factor (improving Kawase–Makino's `Omega(sqrt(log log n))` lower bound);
+for the ordinary price of stability over all pure Nash equilibria, the best known lower bound
+for general terminal pairs remains a constant. The explicit constant `shapleyPoSConst` is not
+optimized.
 -/
 
 namespace TruthMines.ShapleyPoSLogLog

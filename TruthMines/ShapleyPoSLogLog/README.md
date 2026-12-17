@@ -17,11 +17,17 @@ upper bound in the literature is
 $$\operatorname{PoS}(G) = O\!\left((\log \log n)^2\right),$$
 
 proved by Mamageishvili (*Random Group Rerouting in Network-Design Games*, `arXiv:2612.09624`,
-Theorem 2), whereas the multicast (single-sink) case was shown to be $O(\log \log n)$ (Theorem 1).
-On the lower-bound side, Kawase and Makino (*Theor. Comput. Sci.* 2013,
-`https://doi.org/10.1016/j.tcs.2013.02.031`) and Huang and Yuan (`arXiv:2612.04364`, §6) established
-an $\Omega(\log \log n / \log \log \log n)$ lower bound for global potential minimizers, formalized
-on the same `ShapleyNetworkGame` interface in merged PR #724.
+Theorem 2), whereas the multicast (single-sink) case was shown to be $O(\log \log n)$ (Theorem 1;
+see also Huang and Yuan, `arXiv:2612.04364`).
+On the lower-bound side for global potential minimizers (the *potential-optimal price of stability*),
+Kawase and Makino (*Theor. Comput. Sci.* 482 (2013),
+`https://doi.org/10.1016/j.tcs.2013.02.031`; technical report METR 2011-38, Theorem 18) proved an
+$\Omega(\sqrt{\log \log n})$ lower bound in the number of players, and Huang and Yuan
+(`arXiv:2612.04364`, §6) reported that bound and highlighted the gap to $O(\log \log n)$.
+This repository's merged PR #724 (`TruthMines.BroadcastPotential.potentialOptimal_lower`)
+subsequently raised the potential-optimal lower bound to $\Omega(\log \log n / \log \log \log n)$
+on the same `ShapleyNetworkGame` interface. For the ordinary price of stability over all pure Nash
+equilibria, the best known lower bound for general terminal pairs remains a constant.
 
 ## Main Results
 
@@ -35,13 +41,13 @@ general undirected `ShapleyNetworkGame` with $n$ players and arbitrary terminal 
 2. **`bestNashSocialCost_le_logLog`**:
    $$\operatorname{bestNashSocialCost}(G) \le C \cdot \log(\log(n + 3) + 2) \cdot \operatorname{optSocialCost}(G).$$
 3. **`priceOfStability_le_logLog`** and **`exists_const_priceOfStability_le_logLog`**:
-   There exists a universal constant $C > 0$ (`shapleyPoSConst`) such that every finite undirected
-   Shapley network design game $G$ with $n$ players satisfies
+   There exists a universal constant $C > 0$ (`shapleyPoSConst`, not optimized) such that every
+   finite undirected Shapley network design game $G$ with $n$ players satisfies
    $$\operatorname{priceOfStability}(G) \le C \cdot \log(\log(n + 3) + 2).$$
 
 This improves Mamageishvili's $O((\log \log n)^2)$ bound for general undirected Shapley network
-design games to $O(\log \log n)$, matching the potential-optimal lower bound up to a
-$\log \log \log n$ factor.
+design games to $O(\log \log n)$, matching this repository's potential-minimizer lower bound
+(`TruthMines.BroadcastPotential.potentialOptimal_lower`, PR #724) up to a $\log \log \log n$ factor.
 
 ## Proof Architecture
 
@@ -67,7 +73,8 @@ resulting recurrence on a doubly-exponential threshold grid yields $O(\log \log 
   disjoint leaf regions with bounded dropped-player OPT load and bounded swallowed-heavy counts
   (`exists_sparseCutOutput`).
 * `Compression.lean` — Equilibrium/OPT network compression into $O(n^2)$ zero-cost component ports
-  with disjoint heavy, light, and OPT segments (`exists_compressedNetwork`).
+  with pairwise edge-disjoint heavy and light segments (mutually disjoint from each other) and
+  pairwise edge-disjoint OPT segments (which may overlap equilibrium segments) (`exists_compressedNetwork`).
 * `Charging.lean` — Construction of the $q$-colored deviation profiles (`exists_colored_deviations`),
   parameter inequalities (`charging_param_bounds`), and the band potential inequality
   (`band_potential_inequality`).
