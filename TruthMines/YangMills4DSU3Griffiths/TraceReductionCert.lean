@@ -7,9 +7,12 @@ public import TruthMines.YangMills4DSU3Griffiths.MinimalSurfaceCert
 
 Kernel-checked (`:= rfl`, zero `native_decide`) syntactic verification of:
 1. Vertex-simplicity, link-simplicity, and closed-walk connectivity of the 62-link loop `C_4^(3)`;
-2. Step-by-step multi-trace reduction (`56` merges, `1` split, and `62` adjacent inverse
-   cancellations) reducing `[C_4^(3)] ++ Σ_4^(3)` to `[w₀ ++ w₀, w₀]` where `w₀` is the 16-link
-   seam loop with 16 distinct links (`56 + 1 = 57` Haar link integrations, factor `(1 / 3)^57`).
+2. Step-by-step multi-trace reduction (`56` merges and `1` split across `23` witness-boundary links
+   and `34` two-plaquette interior links—touching zero seam links—plus `62` adjacent inverse
+   cancellations across the remaining `39` witness-boundary links and `23` two-plaquette interior
+   links) reducing `[C_4^(3)] ++ Σ_4^(3)` to `[w₀ ++ w₀, w₀]` on the 16-link triple-junction seam
+   loop `w₀` (`56 + 1 = 57` quadratic Haar link integrations, factor `(1 / 3)^57`), leaving the
+   seam for a single separate cubic Haar integration (`∫ Tr(g) Tr(g²) = -1`).
 -/
 
 @[expose] public section

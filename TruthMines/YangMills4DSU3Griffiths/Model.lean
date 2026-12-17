@@ -29,8 +29,8 @@ Standard homogeneous isotropic four-dimensional `SU(3)` Wilson lattice gauge the
   `wilsonAction3 β U = β ∑_p (1 - (1 / 3) Re Tr(U_p))`, partition function positivity, Gibbs
   expectation `wilsonExpectation3`, connected covariance `wilsonCovariance3`, and exact
   fluctuation–dissipation `β`-derivative `d/dβ ⟨F⟩_β = ∑_Q Cov_β(F, (1 / 3) Re Tr(U_Q))`;
-- General oriented lattice paths, simple (vertex-disjoint, degree-2, non-self-intersecting) closed
-  Wilson loops `IsSimpleClosedLoop`, and exact local `SU(3)` gauge invariance.
+- General oriented lattice paths and simple (vertex-disjoint, link-disjoint, non-self-intersecting)
+  closed Wilson loops `IsSimpleClosedLoop`.
 -/
 
 @[expose] public section
@@ -304,14 +304,6 @@ abbrev Site4D (M : ℕ) := Fin 4 → ZMod M
 def shiftSite {M : ℕ} (x : Site4D M) (μ : Fin 4) : Site4D M :=
   Function.update x μ (x μ + 1)
 
-theorem shiftSite_comm {M : ℕ} (x : Site4D M) (μ ν : Fin 4) :
-    shiftSite (shiftSite x μ) ν = shiftSite (shiftSite x ν) μ := by
-  by_cases h : μ = ν
-  · subst h; rfl
-  · unfold shiftSite
-    rw [Function.update_of_ne (Ne.symm h), Function.update_of_ne h]
-    exact Function.update_comm h _ _ x
-
 /-- Directed lattice links `(x, μ)` of the 4D periodic torus. -/
 abbrev Link4D (M : ℕ) := Site4D M × Fin 4
 
@@ -333,14 +325,6 @@ instance instIsProbabilityMeasureConfigHaar3 (M : ℕ) [NeZero M] :
 instance instIsMulLeftInvariantConfigHaar3 (M : ℕ) [NeZero M] :
     Measure.IsMulLeftInvariant (configHaar3 M) := by
   unfold configHaar3; infer_instance
-
-instance instIsOpenPosMeasureConfigHaar3 (M : ℕ) [NeZero M] :
-    Measure.IsOpenPosMeasure (configHaar3 M) := by
-  unfold configHaar3; infer_instance
-
-/-- Local `SU(3)` gauge transformation `U^g(x, μ) = g(x) * U(x, μ) * g(x + e_μ)⁻¹`. -/
-def gaugeTransform3 {M : ℕ} (g : Site4D M → SU3) (U : GaugeConfig3 M) : GaugeConfig3 M :=
-  fun e => g e.1 * U e * (g (shiftSite e.1 e.2))⁻¹
 
 /-- Oriented elementary plaquette holonomy
 `U_p = U(x, μ) * U(x + e_μ, ν) * U(x + e_ν, μ)⁻¹ * U(x, ν)⁻¹ ∈ SU(3)`. -/
@@ -384,11 +368,7 @@ theorem abs_plaquetteRealTrace_le_one {M : ℕ} (U : GaugeConfig3 M) (p : Plaque
   rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 3), div_le_one (by norm_num : (0 : ℝ) < 3)]
   exact abs_re_trace_le_three_of_su3 (plaquetteHolonomy U p)
 
-theorem plaquetteRealTrace_le_one {M : ℕ} (U : GaugeConfig3 M) (p : Plaquette4D M) :
-    plaquetteRealTrace U p ≤ 1 :=
-  (le_abs_self _).trans (abs_plaquetteRealTrace_le_one U p)
-
-/-- Unit-coupling 4D `SU(3)` Wilson action `S₁(U) = ∑_p (1 - (1 / 3) Re Tr(U_p)) ≥ 0`. -/
+/-- Unit-coupling 4D `SU(3)` Wilson action `S₁(U) = ∑_p (1 - (1 / 3) Re Tr(U_p))`. -/
 noncomputable def unitWilsonAction3 {M : ℕ} [NeZero M] (U : GaugeConfig3 M) : ℝ :=
   ∑ p : Plaquette4D M, (1 - plaquetteRealTrace U p)
 
@@ -404,10 +384,6 @@ theorem unitWilsonAction3_eq_card_sub {M : ℕ} [NeZero M] (U : GaugeConfig3 M) 
     unitWilsonAction3 U = (Fintype.card (Plaquette4D M) : ℝ) - totalPlaquetteRealTrace U := by
   unfold unitWilsonAction3 totalPlaquetteRealTrace
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-
-theorem unitWilsonAction3_nonneg {M : ℕ} [NeZero M] (U : GaugeConfig3 M) :
-    0 ≤ unitWilsonAction3 U :=
-  Finset.sum_nonneg fun p _ => sub_nonneg.mpr (plaquetteRealTrace_le_one U p)
 
 theorem continuous_unitWilsonAction3 {M : ℕ} [NeZero M] :
     Continuous (unitWilsonAction3 (M := M)) := by
@@ -446,10 +422,6 @@ theorem continuous_boltzmannWeight3 {M : ℕ} [NeZero M] (β : ℝ) :
     Continuous (fun U : GaugeConfig3 M => boltzmannWeight3 β U) := by
   unfold boltzmannWeight3 wilsonAction3
   exact Real.continuous_exp.comp (continuous_const.mul continuous_unitWilsonAction3).neg
-
-theorem boltzmannWeight3_pos {M : ℕ} [NeZero M] (β : ℝ) (U : GaugeConfig3 M) :
-    0 < boltzmannWeight3 β U :=
-  Real.exp_pos _
 
 /-- Partition function `Z_{3, M}(β) = ∫ exp(-S_W(β, U)) dμ_M(U)`. -/
 noncomputable def partitionFunction3 (M : ℕ) [NeZero M] (β : ℝ) : ℝ :=
@@ -823,47 +795,5 @@ def IsClosedLoop {M : ℕ} (γ : List (OrientedLink4D M)) : Prop :=
 lattice loop on `Site4D M`. -/
 def IsSimpleClosedLoop {M : ℕ} (γ : List (OrientedLink4D M)) : Prop :=
   IsClosedLoop γ ∧ (γ.map startSite).Nodup ∧ (γ.map Prod.fst).Nodup
-
-theorem stepHolonomy_gaugeTransform3 {M : ℕ} (g : Site4D M → SU3)
-    (U : GaugeConfig3 M) (oe : OrientedLink4D M) :
-    stepHolonomy (gaugeTransform3 g U) oe =
-      g (startSite oe) * stepHolonomy U oe * (g (endSite oe))⁻¹ := by
-  rcases oe with ⟨e, b⟩
-  cases b
-  · simp only [stepHolonomy, startSite, endSite, gaugeTransform3, Bool.false_eq_true, ↓reduceIte]
-    group
-  · simp only [stepHolonomy, startSite, endSite, gaugeTransform3, ↓reduceIte]
-
-theorem loopHolonomy_gaugeTransform3_of_walk {M : ℕ} (g : Site4D M → SU3)
-    (U : GaugeConfig3 M) :
-    ∀ (γ : List (OrientedLink4D M)) (u v : Site4D M),
-      IsWalkFromTo γ u v →
-      loopHolonomy (gaugeTransform3 g U) γ = g u * loopHolonomy U γ * (g v)⁻¹
-  | [], u, v, h => by
-    subst h
-    simp [loopHolonomy]
-  | oe :: rest, u, v, ⟨hst, hrest⟩ => by
-    subst hst
-    have ih := loopHolonomy_gaugeTransform3_of_walk g U rest (endSite oe) v hrest
-    have hcons : ∀ V : GaugeConfig3 M,
-        loopHolonomy V (oe :: rest) = stepHolonomy V oe * loopHolonomy V rest :=
-      fun V => by simp [loopHolonomy]
-    rw [hcons, hcons, stepHolonomy_gaugeTransform3, ih]
-    group
-
-/-- Exact local `SU(3)` gauge invariance of `wilsonLoopReal γ` for every closed loop `γ`. -/
-theorem wilsonLoopReal_gaugeTransform3 {M : ℕ} {γ : List (OrientedLink4D M)}
-    (hγ : IsClosedLoop γ) (g : Site4D M → SU3) (U : GaugeConfig3 M) :
-    wilsonLoopReal γ (gaugeTransform3 g U) = wilsonLoopReal γ U := by
-  rcases hγ with ⟨_, x₀, hwalk⟩
-  unfold wilsonLoopReal
-  rw [loopHolonomy_gaugeTransform3_of_walk g U γ x₀ x₀ hwalk]
-  congr 2
-  change ((g x₀).1 * (loopHolonomy U γ).1 * ((g x₀)⁻¹).1).trace = _
-  rw [Matrix.trace_mul_cycle]
-  have hinv : ((g x₀)⁻¹ * g x₀).1 = (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
-    rw [inv_mul_cancel]; rfl
-  change (((g x₀)⁻¹ * g x₀).1 * (loopHolonomy U γ).1).trace = _
-  rw [hinv, Matrix.one_mul]
 
 end TruthMines.YangMills4DSU3Griffiths
