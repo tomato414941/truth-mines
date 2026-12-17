@@ -13,15 +13,18 @@ restated as Conjecture 1.1 in Trakulthongchai, `arXiv:2611.38398v1`, 2026):
 
 1. **`no_free_coord_codim_three_loneliness_ge_quarter`**: for every `n ≥ 6`, every proper
    `(n - 3)`-dimensional subtorus `U ⊆ (ℝ/ℤ)^n` without a free coordinate satisfies
-   `1 / 4 ≤ subtorusMaxLoneliness U` and `subtorusCenterDist U ≤ 1 / 4`.
+   `1 / 4 ≤ subtorusMaxLoneliness U` and `subtorusCenterDist U ≤ 1 / 4` (closing the infinite
+   accumulation gap `3 / 13 ≤ ML(U) < 1 / 4`, i.e., `1 / 4 < D(U) ≤ 7 / 26`, beyond Supplement B
+   Theorem B1.1(2) of Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`).
 2. **`exists_no_free_coord_codim_three_eq_quarter` & `no_free_coord_five_subtorus_eq_two_ninths`**:
-   two-sided sharpness: for every `n ≥ 6` there exists a proper no-free-coordinate
-   `(n - 3)`-dimensional subtorus of `(ℝ/ℤ)^n` with `ML(U) = 1 / 4` (`D(U) = 1 / 4`), while at
-   `n = 5` the explicit proper no-free-coordinate `2`-dimensional subtorus
-   `U₅ = {(X, Y, X + Y, X + 2Y, 4Y)} ⊆ (ℝ/ℤ)^5` satisfies `ML(U₅) = 2 / 9 < 1 / 4`
+   two-sided sharpness certificates: for every `n ≥ 6`, `T_{(1, 2, 3)} × H_{(1, …, 1)}` is proper
+   with no free coordinate and achieves `ML(U) = 1 / 4` (`D(U) = 1 / 4`), while at `n = 5` the
+   known `2`-dimensional subtorus `U₅ = {(X, Y, X + Y, X + 2Y, 4Y)} ⊆ (ℝ/ℤ)^5` (a signed
+   coordinate permutation of `P` in Yi–Gill–Kim–Bu `arXiv:2610.40694v3`, Supplement B Theorem
+   B1.1(2)) is proper with no free coordinate and satisfies `ML(U₅) = 2 / 9 < 1 / 4`
    (`D(U₅) = 5 / 18 > 1 / 4`).
 3. **`codim_three_spectrum_stabilizes_above_quarter`**: unconditional dimension-stabilization of
-   the codimension-`3` Lonely Runner spectrum above `1 / 4`:
+   the codimension-`3` Lonely Runner spectrum for `n ≥ 5` across `(1 / 4, 1 / 2]`:
    `∀ n ≥ 5, S_{n - 3}(𝕋^n) ∩ (1 / 4, 1 / 2] = S_2(𝕋^5) ∩ (1 / 4, 1 / 2]`.
 -/
 
@@ -30,7 +33,7 @@ namespace TruthMines.LonelyRunnerCodimensionThree
 open scoped BigOperators
 open TruthMines.LonelyRunnerSpectralGap Module
 
-/-! ### Section 1: Interval Integer-Hit Helpers and `GL_3(ℤ)` Projection Dichotomy -/
+/-! ### Section 1: Interval Integer-Hit Helpers and Basis-Aligned Projection Dichotomy -/
 
 /-- Every `t ∈ [1 / 4, 3 / 4]` has distance at least `1 / 4` to the nearest integer. -/
 lemma quarter_le_distInt_of_mem_Icc {t : ℝ} (ht1 : 1 / 4 ≤ t) (ht2 : t ≤ 3 / 4) :
@@ -43,27 +46,6 @@ lemma quarter_le_distInt_of_mem_Icc {t : ℝ} (ht1 : 1 / 4 ≤ t) (ht2 : t ≤ 3
     unfold distInt
     rw [hfr]
     exact le_min ht1 (by linarith)
-
-/-- Pointwise upper bound `distInt x ≤ |x - m|` for any integer `m : ℤ`. -/
-lemma distInt_le_abs_sub_int (x : ℝ) (m : ℤ) : distInt x ≤ |x - (m : ℝ)| := by
-  rw [← distInt_sub_int x m]
-  set u := x - (m : ℝ)
-  by_cases hhalf : 1 / 2 ≤ |u|
-  · exact le_trans (distInt_le_half u) hhalf
-  · have habs := abs_lt.mp (lt_of_not_ge hhalf)
-    by_cases hnn : 0 ≤ u
-    · rw [abs_of_nonneg hnn]
-      have hfl : ⌊u⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using hnn, by norm_num; linarith⟩
-      unfold distInt
-      rw [Int.fract, hfl]
-      simp [min_le_iff]
-    · have hneg : u < 0 := lt_of_not_ge hnn
-      rw [abs_of_neg hneg, ← distInt_neg]
-      have hpos : 0 ≤ -u := by linarith
-      have hfl : ⌊-u⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using hpos, by norm_num; linarith⟩
-      unfold distInt
-      rw [Int.fract, hfl]
-      simp [min_le_iff]
 
 /-- If `|g| ≥ 2` (`g : ℤ`), then for every shift `θ : ℝ` there exists `t ∈ [1 / 4, 3 / 4]` such
 that `(g : ℝ) * t + θ` is an integer. -/
@@ -1921,9 +1903,12 @@ private lemma five_subtorus_branch_contradiction {x y : ℝ}
   linarith
 
 /-- **Theorem 2b (Sharpness of the Dimension Cutoff `n ≥ 6` at `n = 5`)**:
-at `n = 5` (`n - 3 = 2`), the explicit `2`-dimensional subtorus
-`U₅ = {(X, Y, X + Y, X + 2Y, 4Y)} ⊆ (ℝ/ℤ)^5` is proper, has no free coordinate, and satisfies
-`subtorusMaxLoneliness U₅ = 2 / 9 < 1 / 4` and `subtorusCenterDist U₅ = 5 / 18 > 1 / 4`. -/
+at `n = 5` (`n - 3 = 2`), the `2`-dimensional subtorus
+`U₅ = {(X, Y, X + Y, X + 2Y, 4Y)} ⊆ (ℝ/ℤ)^5` (which coincides up to signed coordinate permutation
+with the torus `P = {(y, 4y, x, x - y, x - 2y)}` of Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`,
+Supplement B Theorem B1.1(2)) is proper, has no free coordinate, and satisfies
+`subtorusMaxLoneliness U₅ = 2 / 9 < 1 / 4` and `subtorusCenterDist U₅ = 5 / 18 > 1 / 4`, certifying
+that the dimension cutoff `n ≥ 6` in `no_free_coord_codim_three_loneliness_ge_quarter` is sharp. -/
 theorem no_free_coord_five_subtorus_eq_two_ninths :
     ∃ U : Set (Fin 5 → ℝ),
       IsSubtorusOfDim 2 5 U ∧
