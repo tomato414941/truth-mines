@@ -44,10 +44,15 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
   formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`: that literal mixed formula renders Meiburg's Appendix A `C_5`
   reversible-DFA witness infeasible and caps every Section 6.4.1 reversible-DFA embedding at `α(G)`
   (`2 < √5` on `C_5`), breaking Section 6.4.1 completeness.
-* **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
-  `attainedFockNPO` is itself an infinite-dimensional spatial tensor-product strategy on
-  `ℓ²(V*) ⊗̂ ℓ²(V*)`, whether unrestricted spatial tensor-product values equal general non-tensor
-  commuting-operator values under the unmixed constraints remains open.
+* `MeiburgConjecture1SpatialVsCommutingRefuted` & `MeiburgCommutingValueEqCardAllGraphs`
+  (**proved**): refutes Meiburg's Section 6.3 Conjecture 1 unconditionally under the unrestricted
+  (infinite-dimensional) spatial tensor-product reading (`H_A ⊗̂ H_B`) by proving
+  `meiburgForwardSpatialTensorValue K_k = √k` (`SpatialTensorBound.lean`) while constructing the
+  non-tensor two-sided FIFO matching-queue partial-isometry family `attainedFifoNPO`
+  (`FifoCommutingValue.lean`) proving `meiburgForwardCommutingValue G = k` and
+  `meiburgBackwardCommutingValue G = k` on **every** simple graph `G` on `Fin k` (`k ≥ 1`), so
+  `1 = meiburgForwardFiniteTensorValue K_k < √k = meiburgForwardSpatialTensorValue K_k < k = meiburgForwardCommutingValue K_k`
+  for every `k ≥ 2`.
 * **Conjecture 1 and finite- vs. infinite-dimensional equality under the literal Section 6.2
   mixed-positivity condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) remain open** (since `attainedFockNPO`
   does not satisfy that mixed inequality).
@@ -153,5 +158,46 @@ theorem meiburgUnmixedFiniteVsCommutingGapBackward_proved :
   rcases meiburg_unmixed_finiteTensor_commuting_gap_backward (V := Fin k) hcard with
     ⟨_, hten, hlo, _, hlt⟩
   exact ⟨hten, by simpa [Fintype.card_fin] using hlo, hlt⟩
+
+
+/-- **Exact Commuting-Operator Value `= |V|` on Every Nonempty Finite Simple Graph
+(Meiburg 2025, Section 6.3)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k`, both the Section 6.2 forward-closed
+commuting-operator value `meiburgForwardCommutingValue G` and the Algorithm-1 backwards-closed
+commuting-operator value `meiburgBackwardCommutingValue G` equal `k` (independent of the edge set
+of `G`), witnessed by `attainedFifoNPO` attaining exact maximum real right eigenvalues
+`k^{P / (P + 1)} → k` on `ℓ²(FifoState (Fin k))`. -/
+def MeiburgCommutingValueEqCardAllGraphs : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    meiburgForwardCommutingValue G = (k : ℝ) ∧
+      meiburgBackwardCommutingValue G = (k : ℝ)
+
+theorem meiburgCommutingValueEqCardAllGraphs_proved :
+    MeiburgCommutingValueEqCardAllGraphs := by
+  intro k _ G
+  simpa [Fintype.card_fin] using
+    And.intro (meiburgForwardCommutingValue_eq_card G)
+      (meiburgBackwardCommutingValue_eq_card G)
+
+/-- **Refutation of Meiburg's Conjecture 1 and Three-Tier Separation (`1 < √k < k`)
+(Meiburg 2025, Section 6.3, Conjecture 1)**:
+For every `k ≥ 2`, on `K_k = (⊤ : SimpleGraph (Fin k))`, the finite-dimensional tensor-product
+supremum equals `1`, the unrestricted (infinite-dimensional) spatial tensor-product supremum equals
+`√k`, and the commuting-operator supremum equals `k`, establishing strict three-tier separation
+`1 < √k < k` and refuting Conjecture 1 even when infinite-dimensional spatial tensor-product
+Hilbert spaces are allowed. -/
+def MeiburgConjecture1SpatialVsCommutingRefuted : Prop :=
+  ∀ k : ℕ, 2 ≤ k →
+    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = Real.sqrt (k : ℝ) ∧
+      meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) = (k : ℝ) ∧
+      meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) <
+        meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) <
+        meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k))
+
+theorem meiburgConjecture1SpatialVsCommutingRefuted_proved :
+    MeiburgConjecture1SpatialVsCommutingRefuted :=
+  meiburg_conjecture1_three_tier_separation
 
 end TruthMines.ShannonCapacityComputability
