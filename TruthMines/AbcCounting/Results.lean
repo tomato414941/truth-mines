@@ -5,8 +5,8 @@ import TruthMines.AbcCounting.Powered
 # Sharp exponents for counts of `abc` triples
 
 The uniform short-interval, radical-ratio, signed-triple, and product-radical upper bounds live in
-`TruthMines.Core.NumberTheory.AbcCounting.{RatioCount,SignedTriples}` and are re-exported here
-alongside the two-sided Mazur, Kane, and Bernert–Browning–Lichtman–Teräväinen exponent theorems.
+`TruthMines.Core.NumberTheory.AbcCounting.{RatioCount,SignedTriples}` and are imported here for
+the two-sided Mazur, Kane, and Bernert–Browning–Lichtman–Teräväinen exponent theorems.
 -/
 
 open Filter Real

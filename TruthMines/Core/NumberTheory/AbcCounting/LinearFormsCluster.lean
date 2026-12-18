@@ -20,9 +20,9 @@ sampling argument from `Vojta.Unbounded.LinearForms.JointRadicalBound` to ration
 
 * **Endpoint score mean and projective tuple height**: `height_frac`, `log_sum_le`, `score_mean`,
   `loss_eq`, and `tuple_bound`.
-* **Dehomogenized cluster sampling**: `sample` extracts a centre and `|ι|` distinct satellites
-  from any finite rational cluster larger than `Q.totalDegree` while avoiding a given nonzero
-  homogeneous exceptional polynomial `P : MvPolynomial (Axis ι) ℚ`.
+* **Dehomogenized cluster sampling**: `sample` extracts a centre and a tuple of satellites indexed
+  by `ι`, each distinct from the centre, from any sufficiently large finite rational cluster while
+  avoiding a given nonzero homogeneous exceptional polynomial `P : MvPolynomial (Axis ι) ℚ`.
 -/
 
 @[expose] public noncomputable section

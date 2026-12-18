@@ -5,7 +5,9 @@ public import TruthMines.Core.NumberTheory.AbcCounting.RatioCount
 /-!
 # Signed primitive triples, common-divisor reduction, and individual/product radical sets
 
-Shared signed-triple and common-divisor counting primitives built on `RatioCount`:
+Shared signed-triple and common-divisor counting primitives built on `RatioCount` and consumed by
+`AbcCounting`, `AbcDensity`, `PolynomialPowerFree`, `DihedralPoints`, `SphericalPoints`, and
+`SquarefulTriples`:
 
 * **Ordered signed zero-sum triples**: `Signed`, `Solution`, `Primitive`, `peak`, `productRad`,
   `unsigned`, 6-to-1 lifting bound `signed_card`, `SignedBound`, `RatioBound.signed`, and
