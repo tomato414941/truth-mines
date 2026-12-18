@@ -32,8 +32,15 @@ $H^{3/2} \times H^{1/2}$:
   $B(0, R)$ under smallness of $\|k\|_{H^{1/2}(B(0, R))}$).
 
 Our headline theorem **`exists_smooth_vacuum_trapped_surface_small_H32_H12`** (`Main.lean`) breaks
-spherical symmetry via an axisymmetric flat-Kasner interior core glued through a radial nonlinear
-vacuum constraint ODE and compressed by a dyadic logarithmic radial neck diffeomorphism:
+spherical symmetry via an axisymmetric Kasner interior core with flat induced metric
+$(I_3, \operatorname{diag}(-2, -2, 1))$ (a flat spatial slice of the $(2/3, 2/3, -1/3)$ Kasner
+vacuum spacetime, satisfying $(\operatorname{tr} k)^2 = \|k\|^2 = 9$) glued through a radial
+nonlinear vacuum constraint ODE and compressed by a dyadic logarithmic radial neck diffeomorphism.
+Inside the compressed core $\{\|x\| \le r_{1,n}\}$, the pulled-back and homothetically rescaled
+metric equals $\Lambda_n^2 I_3$ ($\Lambda_n = 2^{-n}$) rather than $I_3$, which suppresses the
+Cartesian $H^{1/2}$ norm of $k_n$ by $\Lambda_n$, while the logarithmic neck spreads the $O(1)$
+metric transition from $\Lambda_n^2 I_3$ to $I_3$ across ${\sim}2^n$ dyadic scales via the failure
+of $H^{3/2}(\mathbb{R}^3) \hookrightarrow L^\infty(\mathbb{R}^3)$:
 
 $$\forall \varepsilon > 0,\quad \exists (g, k) \in C^\infty(\mathbb{R}^3; S^2 T^*\mathbb{R}^3),\ \exists r \in (0, 1),$$
 
@@ -80,8 +87,8 @@ all of $\mathbb{R}^3$ (compare Proposition 1.2 and Problems 2.1–2.2 of `arXiv:
    $2$-surfaces and trapped-surface condition (`ClosedSurface3`, `IsTrappedSurface3`), Mathlib $L^2$
    Plancherel Fourier transform (`l2Fourier3`), and open-domain restriction norms
    (`sym2H32RestrictNorm3`, `sym2H12RestrictNorm3`).
-2. **`DiffeoPullback.lean`** — Flat-Kasner interior core $(I_3, \operatorname{diag}(-2, -2, 1))$ on
-   $\{|y| \le 21/10\}$, round trapped spheres (`roundSphere3`,
+2. **`DiffeoPullback.lean`** — Kasner interior core $(I_3, \operatorname{diag}(-2, -2, 1))$ with
+   flat induced metric on $\{|y| \le 21/10\}$, round trapped spheres (`roundSphere3`,
    `isTrappedSurface3_of_eqOn_scaledKasner`, where on the seed sphere of radius $R = 41/20 < 21/10$
    the tangential trace $\operatorname{tr}_S k = -1 - 3\cos^2\theta \le -1$ strictly dominates
    $|H_e| = 2/R = 40/41 < 1$), homothety invariance (`SatisfiesVacuumConstraints3.constScale`), and
@@ -112,28 +119,42 @@ all of $\mathbb{R}^3$ (compare Proposition 1.2 and Problems 2.1–2.2 of `arXiv:
    `seedRho_sq`), and global $O(e^{-t/2})$ / $O(e^{-5t/4})$ exponential decay
    (`exists_seed_global_decay`).
 8. **`VacuumSeed.lean`** — Global $C^\infty$ 3D radial metric `gSeedField` and 6-basis axisymmetric
-   extrinsic curvature `kSeedField` with flat-Kasner core on $\{\|y\| \le 21/10\}$, closed-form
+   extrinsic curvature `kSeedField` matching the flat-metric Kasner slice on $\{\|y\| \le 21/10\}$, closed-form
    verification of the 3D Hamiltonian and momentum constraints on $\{2 < \|y\|^2\}$ covering
    $\mathbb{R}^3$ (`vac_gSeedField_univ`), smooth 4D radial lifts `(seedG4, seedK4)` with global
    `pderiv4` asymptotic bounds, and the unconditional witness `lukMoschidisVacuumSeed : SeedLift4`.
 9. **`Main.lean`** — Combines `exists_compressed_vacuum_trapped_surface` and
    `lukMoschidisVacuumSeed` into `exists_smooth_vacuum_trapped_surface_small_H32_H12`.
 
-## Certificate Reproducibility (`SeedCert.lean`)
+## Kernel Certificate Verification (`SeedCert.lean` and `SeedODE.lean`)
 
-`SeedCert.lean` is checked directly inside the Lean 4 kernel (`by decide`, using only `[propext]`)
-without external trust. Its 67-segment table `seedSegs` on $[0, 11/2]$ can be deterministically
-regenerated from the radial ODE in `SeedODE.lean` as follows:
+`SeedCert.lean` and `SeedODE.lean` verify the radial ODE transition on $[0, 11/2]$ directly inside
+the Lean 4 kernel (`by decide`, using only `[propext]` on `checkAllSeedSegs_eq_true`) with no
+external trust:
 
-1. Partition $[0, 11/2]$ into 67 subintervals $[t_{k-1}, t_k]$ with endpoints quantized to integer
-   multiples of $T_{\mathrm{DEN}}^{-1} = 10^{-11}$ (finer near the four smooth `seedSigma` step
-   transitions on $[0, 4]$ and coarser on $[4, 11/2]$).
-2. Integrate the 3-component radial ODE $(W, \Pi, T)$ numerically (e.g. via 4th-order Runge–Kutta)
-   from $(W(0), \Pi(0), T(0)) = (1, 1, 1)$, sample at the 8 Chebyshev nodes on each $[t_{k-1}, t_k]$,
-   and round the resulting degree-7 Chebyshev expansion coefficients of $(W, \Pi, T)$ (plus
-   auxiliary degree-7 Chebyshev fits for $1/W$, $1/\sqrt{W}$, and $\rho$) to integers at fixed-point
-   scale $S = 2^{40}$.
-3. At each segment midpoint $t_m = (t_{k-1} + t_k)/2$, compute the linearized $3 \times 3$ Jacobian
-   $J_m$ of the ODE, form rational approximations to $\exp(\pm J_m (t - t_m))$ and the positive
-   definite metric matrix $P_k \succ 0$ rounded to scale $S = 2^{40}$, and emit the integer defect
-   and propagation bounds at scale $B = 2^{32}$ verified by `checkSeedSeg` in `SeedCert.lean`.
+1. **Exact initial state and time partition (`initSeedState`, `checkOneSeedSeg`, `checkSegExtra`)**:
+   Starting from the Kasner core boundary value $(W(0), \Pi(0), T(0)) = (1, 4/3, 1)$
+   (`initSeedState`, encoded at scale $3 S$ with $S = \text{seedS} = 2^{40}$ as $(3S, 4S, 3S)$),
+   $[0, 11/2]$ is partitioned on the integer grid $T_{\mathrm{DEN}} = \text{seedTDen} = 10^{11}$
+   into four smooth-transition micro-intervals $[m/4, m/4 + 10^{-11}]$ ($m \in \{0, 1, 2, 3\}$,
+   flagged by `hasJump = true` in `checkOneSeedSeg` and bounded via uniform derivative Lipschitz
+   caps over width $10^{-11}$) interleaved with 67 plateau segments $[t_{0,k}, t_{1,k}]$ on which
+   `seedSigma` is identically constant at $\text{sig16}/16 \in \{5/16, 10/16, 15/16, 20/16\}$
+   (verified in the kernel by `seedSegs_extra_ok : (seedSegs.all checkSegExtra) = true` in
+   `SeedODE.lean`).
+2. **Monomial trajectory polynomials and in-kernel Chebyshev `L¹` bounds (`evalIntPoly`, `polyToChebVec`)**:
+   On each plateau segment (rescaled to $u \in [-1, 1]$), the approximate trajectory polynomials
+   `pW`, `pPi`, `pT` and auxiliary polynomial fits `ps`, `ps3`, `prho`, `prhoInv`, `pq` (for
+   $W^{-1/2}$, $W^{-3/2}$, $\rho$, $\rho^{-1}$, and $(21/10)^2 e^{2t - 2\int_0^t \sigma}$) are
+   stored as integer monomial coefficient lists at scale $S = 2^{40}$ (`evalIntPoly`) and converted
+   inside the kernel to Chebyshev expansion vectors by `polyToChebVec` (`chebL1`, `polyHiB`,
+   `polyLoB`) to obtain rigorous $L^\infty[-1, 1]$ ODE residual and algebraic-fit bounds at defect
+   scale $B = \text{seedB} = 2^{32}$.
+3. **Symmetrized Jacobian Sylvester bound and tube chaining (`quadTruncSB`, `sylvester3_quad_bound`, `linkSeedSeg`)**:
+   `checkOneSeedSeg` forms the exact polynomial symmetrized Jacobian entries along the candidate
+   curve, truncates them to quadratic polynomials with certified Chebyshev remainders
+   (`quadTruncSB`), verifies upper-definiteness $\le \text{muB} / B$ on $[-1, 1]$ via the
+   division-free $3 \times 3$ Sylvester minor positivity checks (`polyPos`,
+   `sylvester3_quad_bound`), and propagates the weighted enclosure radius
+   $|W - p_W|/8 + |\Pi - p_\Pi| + 2|T - p_T| \le \text{rNextB} / B \le \text{rCapB} / B$ across all
+   67 segments via `linkSeedSeg` and `stepSeedSeg` (`checkAllSeedSegs_eq_true`).
