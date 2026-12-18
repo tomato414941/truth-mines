@@ -8,21 +8,23 @@ public import TruthMines.VacuumTrappedSurfaces.VacuumSeed
 This module lifts the asymptotically flat 3D Einstein vacuum seed `afVacuumSeed` (`VacuumSeed.lean`)
 through the dyadic logarithmic neck compression `(gNeck n, kNeck n)` (`NeckCompression.lean`,
 `NeckDecay.lean`) and establishes global function-space smallness across all of `ℝ³`, proving
-**`exists_asymptotically_flat_vacuum_trapped_surface_global_H32_H12`**:
+**`exists_af_compressed_vacuum_trapped_surface`** (and hence
+`exists_asymptotically_flat_vacuum_trapped_surface_global_H32_H12` in `Main.lean`):
 
 For every `ε > 0` and every Bartnik asymptotic decay weight `τ ∈ (1/2, 1)`, there exist globally
 `C^∞` smooth 3D Einstein vacuum initial data `(g, k)` on `ℝ³`, a trapped round `2`-sphere
 `roundSphere3 r hr` (`0 < r < 1`) strictly inside `B(0, 1)`, and a strictly positive Schwarzschild
-ADM mass `0 < m_ADM < ε` such that:
+monopole / ADM mass coefficient `0 < m_ADM < ε` such that:
 1. `k ∈ H^{1/2}(ℝ³)` globally with `∑_{i,j} ‖k_{ij}‖_{H^{1/2}(ℝ³)} < ε`;
 2. `∂_d(g - I₃) ∈ H^{1/2}(ℝ³)` globally (so `g - I₃ ∈ Ḣ¹(ℝ³) ∩ Ḣ^{3/2}(ℝ³)`) with
    `∑_{d,i,j} ‖∂_d(g - I₃)_{ij}‖_{H^{1/2}(ℝ³)} < ε`;
-3. `g - I₃ ∈ L²_{-τ}(ℝ³)` globally (completing the Bartnik-weighted inhomogeneous space
-   `H^{3/2}_{-τ}(ℝ³)`) with
-   `∑_{i,j} (∫_{ℝ³} (1 + ‖x‖²)^{τ - 3/2} ((g - I₃)(x)_{ij})² dx)^{1/2} < ε`;
+3. `g - I₃ ∈ W^{1,2}_{-τ}(ℝ³)` globally in the first-order Bartnik-weighted Sobolev norm, with both
+   `∑_{i,j} (∫_{ℝ³} (1 + ‖x‖²)^{τ - 3/2} ((g - I₃)(x)_{ij})² dx)^{1/2} < ε` and
+   `∑_{d,i,j} (∫_{ℝ³} (1 + ‖x‖²)^{τ - 1/2} (∂_d(g - I₃)(x)_{ij})² dx)^{1/2} < ε`;
 4. `‖g - I₃‖_{H^{3/2}(B(0, 1))} + ‖k‖_{H^{1/2}(B(0, 1))} < ε` simultaneously in the Luk–Moschidis
    open-ball restriction norms; and
-5. `|(g(x) - I₃)_{ij} - (2 m_ADM / ‖x‖)(x_i x_j / ‖x‖²)| ≤ ε ‖x‖^{-26/25}` on `{‖x‖ ≥ 1}`,
+5. `|(g(x) - I₃)_{ij} - (2 m_ADM / ‖x‖)(x_i x_j / ‖x‖²)| ≤ ε ‖x‖^{-26/25}` and
+   `|∂_d((g(x) - I₃)_{ij} - (2 m_ADM / ‖x‖)(x_i x_j / ‖x‖²))| ≤ ε ‖x‖^{-51/25}` on `{‖x‖ ≥ 1}`,
    together with global `(1 + ‖x‖)^{1+m} |∂^m(g - I₃)(x)|` (`m ≤ 2`) and
    `(1 + ‖x‖)^{38/25 + m} |∂^m k(x)|` (`m ≤ 1`) decay on all of `ℝ³`.
 -/
@@ -613,6 +615,67 @@ private lemma memH12_3_pderiv3_and_bartnik_of_memH32_3 {u : Vec3 → ℝ} {τ : 
                   Real.rpow_le_rpow_of_exponent_le (by linarith [sq_nonneg ‖ξ‖]) (by norm_num)
           nlinarith [sq_nonneg ‖l2Fourier3 u ξ‖]
 
+private lemma bartnik_deriv_local_of_memH12_3 {v : Vec3 → ℝ} {τ : ℝ}
+    (hτ_hi : τ < 1)
+    (hv_cont : Continuous v)
+    (hv_supp : ∀ x : Vec3, (2 : ℝ) ≤ ‖x‖ → v x = 0)
+    (hv12 : MemH12_3 v) :
+    Integrable (fun x : Vec3 => (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2) ∧
+    Real.sqrt (∫ x : Vec3, (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2) ≤
+      3 * h12Norm3 v := by
+  have hv_sq_int : Integrable (fun x : Vec3 => (v x) ^ 2) volume :=
+    (memLp_two_iff_integrable_sq hv_cont.aestronglyMeasurable).mp hv12.1
+  have hdom_int : Integrable (fun x : Vec3 => 9 * (v x) ^ 2) volume := hv_sq_int.const_mul 9
+  have hpw : ∀ x : Vec3,
+      (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2 ≤ 9 * (v x) ^ 2 := by
+    intro x
+    rcases lt_or_ge ‖x‖ 2 with hlt | hge
+    · have hw_le9 : (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) ≤ 9 := by
+        calc (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ))
+            ≤ (1 + ‖x‖ ^ 2) ^ (1 : ℝ) :=
+              Real.rpow_le_rpow_of_exponent_le (by linarith [sq_nonneg ‖x‖]) (by linarith)
+          _ = 1 + ‖x‖ ^ 2 := Real.rpow_one _
+          _ ≤ 9 := by nlinarith [norm_nonneg x]
+      exact mul_le_mul_of_nonneg_right hw_le9 (sq_nonneg _)
+    · rw [hv_supp x hge]; simp
+  have hmeas : AEStronglyMeasurable
+      (fun x : Vec3 => (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2) volume := by
+    have hc : Continuous (fun x : Vec3 => (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ))) :=
+      (continuous_const.add (continuous_norm.pow 2)).rpow_const
+        fun x => Or.inl (ne_of_gt (one_add_norm_sq_pos x))
+    exact (hc.mul (hv_cont.pow 2)).aestronglyMeasurable
+  have hint : Integrable
+      (fun x : Vec3 => (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2) volume := by
+    refine hdom_int.mono' hmeas (Eventually.of_forall fun x => ?_)
+    have hw_nn : 0 ≤ (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) :=
+      le_of_lt (Real.rpow_pos_of_pos (one_add_norm_sq_pos _) _)
+    rw [Real.norm_of_nonneg (mul_nonneg hw_nn (sq_nonneg _))]
+    exact hpw x
+  refine ⟨hint, ?_⟩
+  have hsq_le : (∫ x : Vec3, (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2) ≤
+      9 * h12NormSq3 v := by
+    calc (∫ x : Vec3, (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2)
+        ≤ ∫ x : Vec3, 9 * (v x) ^ 2 := integral_mono hint hdom_int hpw
+      _ = 9 * ∫ x : Vec3, (v x) ^ 2 := integral_const_mul _ _
+      _ = 9 * ∫ ξ : Vec3, ‖l2Fourier3 v ξ‖ ^ 2 := by
+          rw [← integral_norm_sq_l2Fourier3 hv12.1]
+      _ ≤ 9 * h12NormSq3 v := by
+          gcongr
+          unfold h12NormSq3
+          refine integral_mono (integrable_norm_sq_l2Fourier3 v) hv12.2 fun ξ => ?_
+          have hw_ge1 : (1 : ℝ) ≤ (1 + ‖ξ‖ ^ 2) ^ (1 / 2 : ℝ) := by
+            calc (1 : ℝ) = (1 + ‖ξ‖ ^ 2) ^ (0 : ℝ) := (Real.rpow_zero _).symm
+              _ ≤ (1 + ‖ξ‖ ^ 2) ^ (1 / 2 : ℝ) :=
+                  Real.rpow_le_rpow_of_exponent_le (by linarith [sq_nonneg ‖ξ‖]) (by norm_num)
+          nlinarith [sq_nonneg ‖l2Fourier3 v ξ‖]
+  unfold h12Norm3
+  calc Real.sqrt (∫ x : Vec3, (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) * (v x) ^ 2)
+      ≤ Real.sqrt (9 * h12NormSq3 v) := Real.sqrt_le_sqrt hsq_le
+    _ = Real.sqrt 9 * Real.sqrt (h12NormSq3 v) := Real.sqrt_mul (by norm_num) _
+    _ = 3 * Real.sqrt (h12NormSq3 v) := by
+        have h9 : (9 : ℝ) = 3 ^ 2 := by norm_num
+        rw [h9, Real.sqrt_sq (by norm_num)]
+
 /-! ### 3. Exact exterior linear-dilation identity for `(gNeck n, kNeck n)` on `ℝ³` (`n ≥ 1`) -/
 
 private def cutoff3 (x : Vec3) : ℝ := cutoff4 (x, 0)
@@ -795,6 +858,17 @@ private lemma pderiv3_comp_smul (d : Fin 3) {H : Vec3 → ℝ} (hH : ContDiff �
     (hH.differentiable one_ne_zero (L • x)).hasFDerivAt
   change fderiv ℝ (H ∘ fun z : Vec3 => L • z) x (basisVec3 d) = _
   rw [(hdH.comp x hS).fderiv, ContinuousLinearMap.comp_apply]
+  dsimp only [S]
+  rw [_root_.smul_apply, ContinuousLinearMap.id_apply, map_smul, smul_eq_mul]
+
+private lemma pderiv3_comp_smul_at (d : Fin 3) {H : Vec3 → ℝ} (L : ℝ) {x : Vec3}
+    (hH : DifferentiableAt ℝ H (L • x)) :
+    pderiv3 d (fun z : Vec3 => H (L • z)) x = L * pderiv3 d H (L • x) := by
+  unfold pderiv3
+  let S : Vec3 →L[ℝ] Vec3 := L • ContinuousLinearMap.id ℝ Vec3
+  have hS : HasFDerivAt (fun z : Vec3 => L • z) S x := S.hasFDerivAt
+  change fderiv ℝ (H ∘ fun z : Vec3 => L • z) x (basisVec3 d) = _
+  rw [(hH.hasFDerivAt.comp x hS).fderiv, ContinuousLinearMap.comp_apply]
   dsimp only [S]
   rw [_root_.smul_apply, ContinuousLinearMap.id_apply, map_smul, smul_eq_mul]
 
@@ -1614,17 +1688,21 @@ private lemma exists_global_poly_decay (S : SeedLift4) {C_seed : ℝ}
         linarith only [h1, hmul2, h2]
       linarith only [h8, h8_le_Cd]
 
+set_option maxHeartbeats 600000 in
 /-- **Global asymptotically flat seed-to-counterexample compression engine on `ℝ³`**:
 given any 4D-lifted vacuum seed `S : SeedLift4` whose 3D slice `(S.gSeed, S.kSeed)` is
-asymptotically Schwarzschild of positive ADM mass `afMassSeed > 0` with `O(‖x‖^{-26/25})`
-exterior error and global `O((1 + ‖x‖)^{-1 - m})` (`m ≤ 2`) / `O((1 + ‖x‖)^{-38/25 - m})` (`m ≤ 1`)
-decay, for every `ε > 0` and every Bartnik weight `τ ∈ (1/2, 1)` the neck-compressed vacuum data
+asymptotically Schwarzschild of positive monopole / ADM mass coefficient `afMassSeed > 0` with
+`O(‖x‖^{-26/25})` value error, `O(‖x‖^{-51/25})` first-derivative error, and global
+`O((1 + ‖x‖)^{-1 - m})` (`m ≤ 2`) / `O((1 + ‖x‖)^{-38/25 - m})` (`m ≤ 1`) decay, for every `ε > 0`
+and every Bartnik weight `τ ∈ (1/2, 1)` the neck-compressed vacuum data
 `(gNeck n S.gSeed, kNeck n S.kSeed)` at sufficiently large even scale `n = 2m` is globally `C^∞`,
 satisfies the exact 3D Einstein vacuum constraint equations on `ℝ³`, contains a trapped round
-`2`-sphere inside `B(0, 1)`, has strictly positive ADM mass `0 < m_ADM < ε` with uniform exterior
-Schwarzschild error `≤ ε ‖x‖^{-26/25}`, and achieves `< ε` simultaneously in the global `H^{1/2}(ℝ³)`
-norm of `k`, the global `H^{1/2}(ℝ³)` norm of `∂(g - I₃)` (`Ḣ¹ ∩ Ḣ^{3/2}`), the global Bartnik
-`L²_{-τ}(ℝ³)` norm of `g - I₃`, and the local open-ball restriction norm on `B(0, 1)`. -/
+`2`-sphere inside `B(0, 1)`, has strictly positive monopole / ADM mass coefficient `0 < m_ADM < ε`
+with uniform exterior Schwarzschild errors `≤ ε ‖x‖^{-26/25}` (values) and `≤ ε ‖x‖^{-51/25}`
+(first derivatives), and achieves `< ε` simultaneously in the global `H^{1/2}(ℝ³)` norm of `k`,
+the global `H^{1/2}(ℝ³)` norm of `∂(g - I₃)` (`Ḣ¹ ∩ Ḣ^{3/2}`), the full first-order Bartnik
+`W^{1,2}_{-τ}(ℝ³)` norms of `g - I₃` (both `L²_{-τ}` and growing-weight `(1 + ‖x‖²)^{(τ - 1/2)/2} ∂(g - I₃) ∈ L²`),
+and the local open-ball restriction norm on `B(0, 1)`. -/
 theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
     (hS : ∃ (afMassSeed C_seed : ℝ),
       0 < afMassSeed ∧ 1 ≤ C_seed ∧
@@ -1633,6 +1711,18 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
           |(S.gSeed x - euclidMetric3 x) i j -
               (2 * afMassSeed / ‖x‖) * (x i * x j / ‖x‖ ^ 2)| ≤
             C_seed * ‖x‖ ^ (-(26 / 25 : ℝ))) ∧
+      (∀ (x : Vec3) (i j : Fin 3),
+        (1 : ℝ) ≤ ‖x‖ →
+          DifferentiableAt ℝ
+            (fun z : Vec3 =>
+              (S.gSeed z - euclidMetric3 z) i j -
+                (2 * afMassSeed / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x ∧
+          ∀ d : Fin 3,
+            |pderiv3 d
+              (fun z : Vec3 =>
+                (S.gSeed z - euclidMetric3 z) i j -
+                  (2 * afMassSeed / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x| ≤
+              C_seed * ‖x‖ ^ (-(51 / 25 : ℝ))) ∧
       (∀ (x : Vec3) (i j : Fin 3),
         (1 + ‖x‖) * |(S.gSeed x - euclidMetric3 x) i j| ≤ C_seed ∧
         (∀ d : Fin 3,
@@ -1665,6 +1755,14 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
       (∑ i : Fin 3, ∑ j : Fin 3,
         Real.sqrt (∫ x : Vec3,
           (1 + ‖x‖ ^ 2) ^ (τ - (3 / 2 : ℝ)) * ((g - euclidMetric3) x i j) ^ 2)) < ε ∧
+      (∀ d i j : Fin 3,
+        Integrable (fun x : Vec3 =>
+          (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+            (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2)) ∧
+      (∑ d : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+        Real.sqrt (∫ x : Vec3,
+          (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+            (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2)) < ε ∧
       (∀ i j : Fin 3,
         MemH32Restrict3 (Metric.ball (0 : Vec3) 1) (fun x => (g - euclidMetric3) x i j)) ∧
       (∀ i j : Fin 3,
@@ -1675,6 +1773,11 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
         (1 : ℝ) ≤ ‖x‖ →
           |(g - euclidMetric3) x i j - (2 * m_ADM / ‖x‖) * (x i * x j / ‖x‖ ^ 2)| ≤
             ε * ‖x‖ ^ (-(26 / 25 : ℝ))) ∧
+      (∀ (x : Vec3) (d i j : Fin 3),
+        (1 : ℝ) ≤ ‖x‖ →
+          |pderiv3 d (fun z : Vec3 =>
+            (g - euclidMetric3) z i j - (2 * m_ADM / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x| ≤
+            ε * ‖x‖ ^ (-(51 / 25 : ℝ))) ∧
       (∀ (x : Vec3) (i j : Fin 3),
         (1 + ‖x‖) * |(g - euclidMetric3) x i j| ≤ C_decay ∧
         (∀ d : Fin 3,
@@ -1688,7 +1791,7 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
           (1 + ‖x‖) ^ (63 / 25 : ℝ) *
             |pderiv3 d (fun y => k y i j) x| ≤ C_decay)) := by
   have _ := hτ_lo
-  obtain ⟨afMassSeed, C_seed, hm_seed_pos, hC_seed1, hseed_schw, hseed_decay⟩ := hS
+  obtain ⟨afMassSeed, C_seed, hm_seed_pos, hC_seed1, hseed_schw, hseed_dschw, hseed_decay⟩ := hS
   obtain ⟨C_loc, hC_loc_nn, hloc_all⟩ := exists_cutoff_neck_local_bounds S
   let C_ext : ℝ := 2000 * tauDerivBound * C_seed
   have hC_ext_nn : 0 ≤ C_ext := by
@@ -1711,10 +1814,12 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
   let K_k : ℝ := 9 * (C_loc + C_ext * Real.sqrt (I_k0 + 3 * I_k1))
   let K_dg : ℝ := 27 * ((2 * Real.pi) * C_loc + C_ext * Real.sqrt (I_g1 + 3 * I_g2))
   let K_bw : ℝ := 9 * (C_loc + C_ext * Real.sqrt I_tau)
+  let K_bw1 : ℝ := 27 * (6 * Real.pi * C_loc + C_ext * Real.sqrt I_tau)
   have hK_k_nn : 0 ≤ K_k := by dsimp only [K_k]; positivity
   have hK_dg_nn : 0 ≤ K_dg := by dsimp only [K_dg]; have := Real.two_le_pi; positivity
   have hK_bw_nn : 0 ≤ K_bw := by dsimp only [K_bw]; positivity
-  let C_tot : ℝ := afMassSeed + C_seed + C_loc + K_k + K_dg + K_bw
+  have hK_bw1_nn : 0 ≤ K_bw1 := by dsimp only [K_bw1]; have := Real.two_le_pi; positivity
+  let C_tot : ℝ := afMassSeed + C_seed + C_loc + K_k + K_dg + K_bw + K_bw1
   have hC_tot_nn : 0 ≤ C_tot := by dsimp only [C_tot]; positivity
   let m : ℕ := Nat.ceil ((C_tot + 1) / ε) + 1
   let n : ℕ := 2 * m
@@ -2039,6 +2144,155 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
     have hloc_le' : Real.sqrt (∫ x : Vec3, wB x * (gLoc x) ^ 2) ≤ C_loc * δ :=
       hbw_loc_le.trans hnormG32
     linarith
+  have hbw1_comp : ∀ d i j : Fin 3,
+      Integrable (fun x : Vec3 =>
+        (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+          (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2) ∧
+      Real.sqrt (∫ x : Vec3,
+        (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+          (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2) ≤
+        (6 * Real.pi * C_loc + C_ext * Real.sqrt I_tau) * δ := by
+    intro d i j
+    let gLoc : Vec3 → ℝ := fun x => cutoff3 x * ((g - euclidMetric3) x i j)
+    let gExt : Vec3 → ℝ := fun x => extCut3 x * ((g - euclidMetric3) x i j)
+    let wB1 : Vec3 → ℝ := fun x => (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ))
+    have hwB1_pos : ∀ x : Vec3, 0 < wB1 x :=
+      fun x => Real.rpow_pos_of_pos (one_add_norm_sq_pos _) _
+    have hgLoc_cd : ContDiff ℝ (⊤ : ℕ∞) gLoc :=
+      contDiff_cutoff3.mul ((hg_smooth i j).sub contDiff_const)
+    have hgExt_cd : ContDiff ℝ (⊤ : ℕ∞) gExt :=
+      contDiff_extCut3.mul ((hg_smooth i j).sub contDiff_const)
+    have hdg_eq : ∀ x : Vec3,
+        pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x =
+          pderiv3 d gLoc x + pderiv3 d gExt x := by
+      intro x
+      have hsum : (fun z : Vec3 => (g - euclidMetric3) z i j) = fun z => gLoc z + gExt z := by
+        ext z; dsimp only [gLoc, gExt, extCut3]; ring
+      rw [hsum]
+      exact pderiv3_add
+        ((contDiff_of_infty hgLoc_cd 1).differentiable one_ne_zero x)
+        ((contDiff_of_infty hgExt_cd 1).differentiable one_ne_zero x) d
+    obtain ⟨hmG32, hnormG32, _, _⟩ := hloc_ij i j
+    rw [hsqrt_lam] at hnormG32
+    have hgLoc_supp : ∀ x : Vec3, (7 / 4 : ℝ) ≤ ‖x‖ → gLoc x = 0 := by
+      intro x hx; dsimp only [gLoc]
+      rw [cutoff3_eq_zero_of_ge hx, zero_mul]
+    obtain ⟨hdgLoc_all, _, _⟩ := memH12_3_pderiv3_and_bartnik_of_memH32_3 hτ_hi
+      (contDiff_of_infty hgLoc_cd 1) hgLoc_supp hmG32
+    obtain ⟨hm_dgLoc, hnorm_dgLoc⟩ := hdgLoc_all d
+    have hdgLoc_cont : Continuous (pderiv3 d gLoc) :=
+      (contDiff_pderiv3 (n := 0) d (contDiff_of_infty hgLoc_cd 1) (by norm_num)).continuous
+    have hdgLoc_supp : ∀ x : Vec3, (2 : ℝ) ≤ ‖x‖ → pderiv3 d gLoc x = 0 := by
+      intro x hx
+      have hev : gLoc =ᶠ[nhds x] (fun _ : Vec3 => (0 : ℝ)) := by
+        filter_upwards [Metric.ball_mem_nhds x (by norm_num : (0 : ℝ) < 1 / 4)] with z hz
+        rw [Metric.mem_ball, dist_eq_norm] at hz
+        have hz_ge : (7 / 4 : ℝ) ≤ ‖z‖ := by
+          have htri : ‖x‖ ≤ ‖z‖ + ‖x - z‖ := norm_le_insert' x z
+          rw [norm_sub_rev] at hz
+          linarith
+        exact hgLoc_supp z hz_ge
+      unfold pderiv3
+      rw [hev.fderiv_eq]; simp
+    obtain ⟨hbw1_loc_int, hbw1_loc_le⟩ :=
+      bartnik_deriv_local_of_memH12_3 hτ_hi hdgLoc_cont hdgLoc_supp hm_dgLoc
+    have hpb := fun x => af_exterior_pointwise_bounds S hC_seed1 hseed_decay hn i j x
+    have hA_nn : 0 ≤ C_ext * L⁻¹ := mul_nonneg hC_ext_nn (by positivity)
+    have htau_int : Integrable (fun x : Vec3 => (1 + ‖x‖ ^ 2) ^ (τ - (5 / 2 : ℝ))) volume :=
+      integrable_one_add_norm_sq_rpow3 (by linarith)
+    have hdom_ext : Integrable
+        (fun x : Vec3 => (C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (τ - (5 / 2 : ℝ))) volume :=
+      htau_int.const_mul ((C_ext * L⁻¹) ^ 2)
+    have hpw_ext : ∀ x : Vec3,
+        wB1 x * (pderiv3 d gExt x) ^ 2 ≤
+          (C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (τ - (5 / 2 : ℝ)) := by
+      intro x
+      have hsq : (pderiv3 d gExt x) ^ 2 ≤ (C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (-2 : ℝ) := by
+        rw [← sq_abs]
+        calc |pderiv3 d gExt x| ^ 2
+            ≤ ((C_ext * L⁻¹) * (1 + ‖x‖ ^ 2) ^ (-1 : ℝ)) ^ 2 :=
+              pow_le_pow_left₀ (abs_nonneg _) ((hpb x).2.1 d) 2
+          _ = (C_ext * L⁻¹) ^ 2 * ((1 + ‖x‖ ^ 2) ^ (-1 : ℝ)) ^ (2 : ℝ) := by
+              rw [mul_pow, Real.rpow_two]
+          _ = (C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (-2 : ℝ) := by
+              rw [← Real.rpow_mul (le_of_lt (one_add_norm_sq_pos _))]; congr 2; norm_num
+      have hrpow_comb : wB1 x * (1 + ‖x‖ ^ 2) ^ (-2 : ℝ) =
+          (1 + ‖x‖ ^ 2) ^ (τ - (5 / 2 : ℝ)) := by
+        dsimp only [wB1]
+        rw [← Real.rpow_add (one_add_norm_sq_pos _)]; congr 1; ring
+      calc wB1 x * (pderiv3 d gExt x) ^ 2
+          ≤ wB1 x * ((C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (-2 : ℝ)) :=
+            mul_le_mul_of_nonneg_left hsq (le_of_lt (hwB1_pos x))
+        _ = (C_ext * L⁻¹) ^ 2 * (wB1 x * (1 + ‖x‖ ^ 2) ^ (-2 : ℝ)) := by ring
+        _ = (C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (τ - (5 / 2 : ℝ)) := by rw [hrpow_comb]
+    have hdgExt_cont : Continuous (pderiv3 d gExt) :=
+      (contDiff_pderiv3 (n := 0) d (contDiff_of_infty hgExt_cd 1) (by norm_num)).continuous
+    have hbw1_ext_cont : Continuous (fun x : Vec3 => wB1 x * (pderiv3 d gExt x) ^ 2) :=
+      ((continuous_const.add (continuous_norm.pow 2)).rpow_const
+        fun x => Or.inl (ne_of_gt (one_add_norm_sq_pos x))).mul (hdgExt_cont.pow 2)
+    have hbw1_ext_int : Integrable (fun x : Vec3 => wB1 x * (pderiv3 d gExt x) ^ 2) volume := by
+      refine hdom_ext.mono' hbw1_ext_cont.aestronglyMeasurable (Eventually.of_forall fun x => ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg (le_of_lt (hwB1_pos x)) (sq_nonneg _))]
+      exact hpw_ext x
+    have hbw1_ext_le : Real.sqrt (∫ x : Vec3, wB1 x * (pderiv3 d gExt x) ^ 2) ≤
+        C_ext * Real.sqrt I_tau * δ := by
+      have hsq_le : (∫ x : Vec3, wB1 x * (pderiv3 d gExt x) ^ 2) ≤ (C_ext * L⁻¹) ^ 2 * I_tau := by
+        calc (∫ x : Vec3, wB1 x * (pderiv3 d gExt x) ^ 2)
+            ≤ ∫ x : Vec3, (C_ext * L⁻¹) ^ 2 * (1 + ‖x‖ ^ 2) ^ (τ - (5 / 2 : ℝ)) :=
+              integral_mono hbw1_ext_int hdom_ext hpw_ext
+          _ = (C_ext * L⁻¹) ^ 2 * I_tau := integral_const_mul _ _
+      calc Real.sqrt (∫ x : Vec3, wB1 x * (pderiv3 d gExt x) ^ 2)
+          ≤ Real.sqrt ((C_ext * L⁻¹) ^ 2 * I_tau) := Real.sqrt_le_sqrt hsq_le
+        _ = (C_ext * L⁻¹) * Real.sqrt I_tau := by
+            rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hA_nn]
+        _ = C_ext * Real.sqrt I_tau * L⁻¹ := by ring
+        _ ≤ C_ext * Real.sqrt I_tau * δ :=
+            mul_le_mul_of_nonneg_left hL_inv_le_δ (by positivity)
+    have hdg_tot_cont : Continuous
+        (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j)) :=
+      (contDiff_pderiv3 (n := 0) d
+        (contDiff_of_infty ((hg_smooth i j).sub contDiff_const) 1) (by norm_num)).continuous
+    have hbw1_tot_cont : Continuous
+        (fun x : Vec3 => wB1 x * (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2) :=
+      ((continuous_const.add (continuous_norm.pow 2)).rpow_const
+        fun x => Or.inl (ne_of_gt (one_add_norm_sq_pos x))).mul (hdg_tot_cont.pow 2)
+    have hbw1_tot_int : Integrable
+        (fun x : Vec3 =>
+          wB1 x * (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2) volume := by
+      have hdom2 : Integrable
+          (fun x : Vec3 =>
+            2 * (wB1 x * (pderiv3 d gLoc x) ^ 2) + 2 * (wB1 x * (pderiv3 d gExt x) ^ 2)) volume :=
+        (hbw1_loc_int.const_mul 2).add (hbw1_ext_int.const_mul 2)
+      refine hdom2.mono' hbw1_tot_cont.aestronglyMeasurable (Eventually.of_forall fun x => ?_)
+      rw [Real.norm_of_nonneg (mul_nonneg (le_of_lt (hwB1_pos x)) (sq_nonneg _)), hdg_eq x]
+      have h2sq : (pderiv3 d gLoc x + pderiv3 d gExt x) ^ 2 ≤
+          2 * (pderiv3 d gLoc x) ^ 2 + 2 * (pderiv3 d gExt x) ^ 2 := by
+        have hsq_sub := sq_nonneg (pderiv3 d gLoc x - pderiv3 d gExt x)
+        nlinarith only [hsq_sub]
+      calc wB1 x * (pderiv3 d gLoc x + pderiv3 d gExt x) ^ 2
+          ≤ wB1 x * (2 * (pderiv3 d gLoc x) ^ 2 + 2 * (pderiv3 d gExt x) ^ 2) :=
+            mul_le_mul_of_nonneg_left h2sq (le_of_lt (hwB1_pos x))
+        _ = 2 * (wB1 x * (pderiv3 d gLoc x) ^ 2) + 2 * (wB1 x * (pderiv3 d gExt x) ^ 2) := by ring
+    refine ⟨hbw1_tot_int, ?_⟩
+    have hmink := weighted_l2_minkowski hwB1_pos
+      (fun x => abs_nonneg (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x))
+      (Eventually.of_forall fun x => by rw [hdg_eq x]; exact abs_add_le _ _)
+      (by simpa only [sq_abs] using hbw1_loc_int)
+      (by simpa only [sq_abs] using hbw1_ext_int)
+      (by simpa only [sq_abs] using hbw1_tot_int)
+    simp only [sq_abs] at hmink
+    have hloc_le' : Real.sqrt (∫ x : Vec3, wB1 x * (pderiv3 d gLoc x) ^ 2) ≤
+        6 * Real.pi * C_loc * δ := by
+      have hpi := Real.two_le_pi
+      calc Real.sqrt (∫ x : Vec3, wB1 x * (pderiv3 d gLoc x) ^ 2)
+          ≤ 3 * h12Norm3 (pderiv3 d gLoc) := hbw1_loc_le
+        _ ≤ 3 * ((2 * Real.pi) * h32Norm3 gLoc) :=
+            mul_le_mul_of_nonneg_left hnorm_dgLoc (by norm_num)
+        _ ≤ 3 * ((2 * Real.pi) * (C_loc * δ)) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hnormG32 (by linarith only [hpi])) (by norm_num)
+        _ = 6 * Real.pi * C_loc * δ := by ring
+    linarith only [hmink, hloc_le', hbw1_ext_le]
   -- Summed global smallness bounds (< ε)
   have hk_sum_lt : (∑ i : Fin 3, ∑ j : Fin 3, h12Norm3 (fun x : Vec3 => k x i j)) < ε := by
     have hsum_le : (∑ i : Fin 3, ∑ j : Fin 3, h12Norm3 (fun x : Vec3 => k x i j)) ≤ K_k * δ := by
@@ -2088,7 +2342,30 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
     have hK_le : K_bw * δ ≤ C_tot * δ :=
       mul_le_mul_of_nonneg_right (by dsimp only [C_tot]; linarith) (le_of_lt hδ_pos)
     exact lt_of_le_of_lt (hsum_le.trans hK_le) hCtot_δ_lt
-  -- Exterior Schwarzschild ADM mass convergence on {‖x‖ ≥ 1}
+  have hbw1_sum_lt : (∑ d : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+      Real.sqrt (∫ x : Vec3,
+        (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+          (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2)) < ε := by
+    have hsum_le : (∑ d : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+        Real.sqrt (∫ x : Vec3,
+          (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+            (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2)) ≤ K_bw1 * δ := by
+      calc (∑ d : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+            Real.sqrt (∫ x : Vec3,
+              (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+                (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2))
+          ≤ ∑ _d : Fin 3, ∑ _i : Fin 3, ∑ _j : Fin 3,
+              (6 * Real.pi * C_loc + C_ext * Real.sqrt I_tau) * δ :=
+            Finset.sum_le_sum fun d _ => Finset.sum_le_sum fun i _ =>
+              Finset.sum_le_sum fun j _ => (hbw1_comp d i j).2
+        _ = K_bw1 * δ := by
+            simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+              nsmul_eq_mul, Nat.cast_ofNat]
+            dsimp only [K_bw1]; ring
+    have hK_le : K_bw1 * δ ≤ C_tot * δ :=
+      mul_le_mul_of_nonneg_right (by dsimp only [C_tot]; linarith) (le_of_lt hδ_pos)
+    exact lt_of_le_of_lt (hsum_le.trans hK_le) hCtot_δ_lt
+  -- Exterior Schwarzschild monopole / ADM mass convergence on {‖x‖ ≥ 1} (values and derivatives)
   have hschw_ext : ∀ (x : Vec3) (i j : Fin 3), (1 : ℝ) ≤ ‖x‖ →
       |(g - euclidMetric3) x i j - (2 * m_ADM / ‖x‖) * (x i * x j / ‖x‖ ^ 2)| ≤
         ε * ‖x‖ ^ (-(26 / 25 : ℝ)) := by
@@ -2137,6 +2414,85 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
               (by dsimp only [C_tot]; linarith)
               (le_of_lt hδ_pos)
           exact le_of_lt (lt_of_le_of_lt hle hCtot_δ_lt)
+  have hdschw_ext : ∀ (x : Vec3) (d i j : Fin 3), (1 : ℝ) ≤ ‖x‖ →
+      |pderiv3 d (fun z : Vec3 =>
+        (g - euclidMetric3) z i j - (2 * m_ADM / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x| ≤
+        ε * ‖x‖ ^ (-(51 / 25 : ℝ)) := by
+    intro x d i j hx1
+    have hx_pos : 0 < ‖x‖ := lt_of_lt_of_le zero_lt_one hx1
+    let R_seed : Vec3 → ℝ := fun y =>
+      (S.gSeed y - euclidMetric3 y) i j -
+        (2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2)
+    let R_neck : Vec3 → ℝ := fun z =>
+      (g - euclidMetric3) z i j - (2 * m_ADM / ‖z‖) * (z i * z j / ‖z‖ ^ 2)
+    have hev : R_neck =ᶠ[nhds x] (fun z : Vec3 => R_seed (L • z)) := by
+      filter_upwards [Metric.ball_mem_nhds x (by norm_num : (0 : ℝ) < 1 / 5)] with z hz
+      rw [Metric.mem_ball, dist_eq_norm] at hz
+      have hz_ge : (4 / 5 : ℝ) ≤ ‖z‖ := by
+        have htri : ‖x‖ ≤ ‖z‖ + ‖x - z‖ := norm_le_insert' x z
+        rw [norm_sub_rev] at hz
+        linarith
+      have hz_pos : 0 < ‖z‖ := lt_of_lt_of_le (by norm_num) hz_ge
+      have hsq_gt : (9 / 16 : ℝ) < ‖z‖ ^ 2 := by
+        have : (4 / 5 : ℝ) ^ 2 ≤ ‖z‖ ^ 2 := pow_le_pow_left₀ (by norm_num) hz_ge 2
+        linarith
+      obtain ⟨hg_lin, _⟩ := gNeck_kNeck_eq_linear_outside hn S.gSeed S.kSeed hsq_gt
+      have hg_entry : (g - euclidMetric3) z i j =
+          (S.gSeed (L • z) - euclidMetric3 (L • z)) i j := by
+        dsimp only [g, L]
+        change gNeck n S.gSeed z i j - euclidMetric3 z i j = _
+        rw [hg_lin]; rfl
+      have hnorm_Lz : ‖L • z‖ = L * ‖z‖ := by
+        rw [norm_smul, Real.norm_of_nonneg (le_of_lt hL_pos)]
+      have hschw_term :
+          (2 * afMassSeed / ‖L • z‖) * ((L • z) i * (L • z) j / ‖L • z‖ ^ 2) =
+            (2 * m_ADM / ‖z‖) * (z i * z j / ‖z‖ ^ 2) := by
+        rw [hnorm_Lz]
+        have hLi : (L • z) i = L * z i := by simp only [PiLp.smul_apply, smul_eq_mul]
+        have hLj : (L • z) j = L * z j := by simp only [PiLp.smul_apply, smul_eq_mul]
+        rw [hLi, hLj]
+        dsimp only [m_ADM]
+        field_simp [ne_of_gt hL_pos, ne_of_gt hz_pos]
+      dsimp only [R_neck, R_seed]
+      rw [hg_entry, hschw_term]
+    have hnorm_Lx : ‖L • x‖ = L * ‖x‖ := by
+      rw [norm_smul, Real.norm_of_nonneg (le_of_lt hL_pos)]
+    have hLx_ge1 : (1 : ℝ) ≤ ‖L • x‖ := by
+      rw [hnorm_Lx]; nlinarith only [hL_ge1, hx1]
+    obtain ⟨hdiff_Lx, hbound_Lx⟩ := hseed_dschw (L • x) i j hLx_ge1
+    have hpderiv_eq : pderiv3 d R_neck x = L * pderiv3 d R_seed (L • x) := by
+      have h1 : pderiv3 d R_neck x = pderiv3 d (fun z : Vec3 => R_seed (L • z)) x := by
+        unfold pderiv3
+        rw [hev.fderiv_eq]
+      rw [h1]
+      exact pderiv3_comp_smul_at d L hdiff_Lx
+    change |pderiv3 d R_neck x| ≤ ε * ‖x‖ ^ (-(51 / 25 : ℝ))
+    rw [hpderiv_eq, abs_mul, abs_of_pos hL_pos]
+    have hrpow_Lx : ‖L • x‖ ^ (-(51 / 25 : ℝ)) =
+        L ^ (-(51 / 25 : ℝ)) * ‖x‖ ^ (-(51 / 25 : ℝ)) := by
+      rw [hnorm_Lx, Real.mul_rpow (le_of_lt hL_pos) (le_of_lt hx_pos)]
+    have hL_prod : L * L ^ (-(51 / 25 : ℝ)) = L ^ (-(26 / 25 : ℝ)) := by
+      calc L * L ^ (-(51 / 25 : ℝ))
+          = L ^ (1 : ℝ) * L ^ (-(51 / 25 : ℝ)) := by rw [Real.rpow_one]
+        _ = L ^ ((1 : ℝ) + -(51 / 25 : ℝ)) := (Real.rpow_add hL_pos _ _).symm
+        _ = L ^ (-(26 / 25 : ℝ)) := by congr 1; norm_num
+    calc L * |pderiv3 d R_seed (L • x)|
+        ≤ L * (C_seed * ‖L • x‖ ^ (-(51 / 25 : ℝ))) :=
+          mul_le_mul_of_nonneg_left (hbound_Lx d) (le_of_lt hL_pos)
+      _ = (C_seed * (L * L ^ (-(51 / 25 : ℝ)))) * ‖x‖ ^ (-(51 / 25 : ℝ)) := by
+          rw [hrpow_Lx]; ring
+      _ = (C_seed * L ^ (-(26 / 25 : ℝ))) * ‖x‖ ^ (-(51 / 25 : ℝ)) := by rw [hL_prod]
+      _ ≤ (C_seed * δ) * ‖x‖ ^ (-(51 / 25 : ℝ)) :=
+          mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hL_26_le_δ (by linarith))
+            (Real.rpow_nonneg (le_of_lt hx_pos) _)
+      _ ≤ ε * ‖x‖ ^ (-(51 / 25 : ℝ)) := by
+          refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (le_of_lt hx_pos) _)
+          have hle : C_seed * δ ≤ C_tot * δ :=
+            mul_le_mul_of_nonneg_right
+              (by dsimp only [C_tot]; linarith)
+              (le_of_lt hδ_pos)
+          exact le_of_lt (lt_of_le_of_lt hle hCtot_δ_lt)
   obtain ⟨C_decay, hC_decay_pos, hglob_decay⟩ :=
     exists_global_poly_decay S hC_seed1 hseed_decay hn
   exact ⟨g, k, trappedRadiusNeck n, m_ADM, C_decay, trappedRadiusNeck_pos n,
@@ -2145,7 +2501,8 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
     fun i j => (hk_comp i j).1, hk_sum_lt,
     fun d i j => (hdg_comp d i j).1, hdg_sum_lt,
     fun i j => (hbw_comp i j).1, hbw_sum_lt,
+    fun d i j => (hbw1_comp d i j).1, hbw1_sum_lt,
     hmemG_rest, hmemK_rest, hrest_lt,
-    hschw_ext, hglob_decay⟩
+    hschw_ext, hdschw_ext, hglob_decay⟩
 
 end TruthMines.VacuumTrappedSurfaces

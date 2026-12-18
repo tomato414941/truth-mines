@@ -1,11 +1,11 @@
-# Trapped 2-Spheres in Globally Asymptotically Flat Smooth 3D Einstein Vacuum Initial Data at Critical $H^{3/2} \times H^{1/2}$ Regularity
+# Trapped 2-Spheres in Smooth 3D Einstein Vacuum Initial Data at Scale-Critical $s = 3/2$ Regularity
 
-This directory formalizes unconditional negative resolutions of both the local open-ball and global
-asymptotically flat $\mathbb{R}^3$ formulations of the critical $H^{3/2} \times H^{1/2}$ vacuum
-trapped-surface questions posed by Jonathan Luk and Georgios Moschidis (*On the non-existence of
-trapped surfaces under low-regularity bounds*, *Pure Appl. Math. Q.* **20** (2024), no. 4,
-1463–1504, [`arXiv:2204.09855v3`](https://arxiv.org/abs/2204.09855), Section 1, p. 2 and Section 2,
-Problems 2.1(2)–2.2, pp. 3–4):
+This directory formalizes two unconditional 3D initial-data theorems on trapped $2$-spheres in
+smooth solutions of the nonlinear 3D Einstein vacuum constraint equations at scale-critical Sobolev
+regularity $s = 3/2$, motivated by the low-regularity trapped-surface question posed by Jonathan
+Luk and Georgios Moschidis (*On the non-existence of trapped surfaces under low-regularity bounds*,
+*Pure Appl. Math. Q.* **20** (2024), no. 4, 1463–1504,
+[`arXiv:2204.09855v3`](https://arxiv.org/abs/2204.09855), Section 1, p. 2):
 
 > "In view of Propositions 1.3 and 1.4, it is perhaps of interest to understand whether the
 > constraint equations in vacuum together with a smallness assumption of $(g, k) \in H^{3/2} \times H^{1/2}$
@@ -22,31 +22,44 @@ $s = 3/2$ ($H^{3/2} \times H^{1/2}$):
 
 - **Proposition 1.2** constructs unconstrained initial data on $\mathbb{R}^3$ containing a trapped
   $2$-sphere with $\|g^{(j)} - e\|_{H^{3/2}(\mathbb{R}^3)} + \|k^{(j)}\|_{H^{1/2}(\mathbb{R}^3)} \le 2^{-j}$.
-- **Propositions 1.3–1.4** show that in spherical symmetry on $B(0, R)$, Einstein–scalar field
-  solutions can achieve small $\|g - e\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))}$ only when
-  the scalar field is large, whereas in pure vacuum ($\psi_0 = \psi_1 = 0$) smallness of
-  $\|k\|_{H^{1/2}(B(0, R))}$ rules out spherically symmetric trapped surfaces.
-- **Problems 2.1(2) and 2.2 (Section 2, pp. 3–4)** ask for the minimal regularity $s \ge 3/2$ on
-  asymptotically flat 3D Einstein vacuum initial data sets $(\mathbb{R}^3, g, k)$ near Minkowski
-  space preventing trapped surfaces (and cosmic censorship breakdown).
+- **Proposition 1.3** constructs spherically symmetric solutions to the 3D Einstein–scalar field
+  constraint equations on $B(0, 2)$ containing a spherically symmetric trapped sphere
+  $\partial B(0, r_0)$ ($r_0 \in (0, 1)$) with arbitrarily small
+  $\|g - e\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))}$, achieved at the expense of a large
+  scalar field norm $\|\psi_0\|_{H^{3/2}(B(0, 1))} + \|\psi_1\|_{H^{1/2}(B(0, 1))}$.
+- **Proposition 1.4** proves that on $B(0, R)$ in polar radial gauge $g = d\rho^2 + r(\rho)^2 d\Omega^2$
+  with spherically symmetric $(k, \psi_0, \psi_1)$, smallness of
+  $\|k\|_{H^{1/2}(B(0, R))} + \|\psi_0\|_{H^{3/2}(B(0, R))} + \|\psi_1\|_{H^{1/2}(B(0, R))}$ rules
+  out *spherically symmetric* smooth embedded compact trapped $2$-surfaces (so in pure vacuum
+  $\psi_0 = \psi_1 = 0$ in that gauge, smallness of $\|k\|_{H^{1/2}(B(0, R))}$ alone rules out
+  spherically symmetric trapped surfaces).
+- **Section 2, Problems 2.1(2) and 2.2 (pp. 3–4)** ask for the minimal regularity $s \ge 3/2$ on
+  asymptotically flat 3D Einstein vacuum initial data $(\mathbb{R}^3, g, k)$ near Minkowski space
+  (measured in $X = H^s(\mathbb{R}^3) \times H^{s-1}(\mathbb{R}^3)$, or a weighted replacement in
+  Problem 2.1) that guarantees future causal geodesic completeness (Problem 2.1(2)) or absence of
+  trapped surfaces (Problem 2.2) in the 4D maximal globally hyperbolic future development.
 
-`Main.lean` establishes two headline theorems:
+`Main.lean` establishes two 3D initial-data theorems:
 
-### 1. Local Open-Ball Restriction Formulation (`exists_smooth_vacuum_trapped_surface_small_H32_H12`)
+### 1. Local Open-Ball Restriction Theorem (`exists_smooth_vacuum_trapped_surface_small_H32_H12`)
 
-For every $\varepsilon > 0$, there exist globally $C^\infty$ smooth symmetric $(0, 2)$-tensor
-fields $(g, k)$ satisfying the exact nonlinear 3D Einstein vacuum constraint equations on all of
+Unconditional negative answer to the Section 1 open-domain restriction question on $B(0, 1)$: for
+every $\varepsilon > 0$, there exist globally $C^\infty$ smooth symmetric $(0, 2)$-tensor fields
+$(g, k)$ satisfying the exact nonlinear 3D Einstein vacuum constraint equations on all of
 $\mathbb{R}^3$ (`SatisfiesVacuumConstraints3 g k Set.univ`) and a radius $0 < r < 1$ such that the
 explicit $C^\infty$ smooth connected round $2$-sphere `roundSphere3 r hr`
 ($\{x \in \mathbb{R}^3 : \|x\| = r\} \subset B(0, 1)$) is trapped in $(B(0, 1), g, k)$ while
 $$\|g - I_3\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))} < \varepsilon.$$
 
-### 2. Globally Asymptotically Flat $\mathbb{R}^3$ Formulation (`exists_asymptotically_flat_vacuum_trapped_surface_global_H32_H12`)
+### 2. Globally Asymptotically Flat $\mathbb{R}^3$ Initial-Data Construction (`exists_asymptotically_flat_vacuum_trapped_surface_global_H32_H12`)
 
-For every $\varepsilon > 0$ and every Bartnik asymptotic decay weight $\tau \in (1/2, 1)$, there
+Affirmative global $\mathbb{R}^3$ existence construction in the hybrid homogeneous-plus-Bartnik-weighted
+norm $(\dot{H}^1(\mathbb{R}^3) \cap \dot{H}^{3/2}(\mathbb{R}^3) \cap W^{1,2}_{-\tau}(\mathbb{R}^3)) \times H^{1/2}(\mathbb{R}^3)$:
+for every $\varepsilon > 0$ and every Bartnik asymptotic decay weight $\tau \in (1/2, 1)$, there
 exist globally $C^\infty$ smooth 3D Einstein vacuum initial data $(g, k)$ on $\mathbb{R}^3$, a
-radius $0 < r < 1$, a strictly positive Schwarzschild ADM mass $0 < m_{\mathrm{ADM}} < \varepsilon$,
-and a global decay constant $C_{\mathrm{decay}} > 0$ such that simultaneously:
+radius $0 < r < 1$, a strictly positive Schwarzschild monopole / ADM mass coefficient
+$0 < m_{\mathrm{ADM}} < \varepsilon$, and a global decay constant $C_{\mathrm{decay}} > 0$ such that
+simultaneously:
 
 1. **Exact global 3D Einstein vacuum constraints (`SatisfiesVacuumConstraints3 g k Set.univ`)**:
    $$R[g] + (\operatorname{tr}_g k)^2 - \|k\|_g^2 = 0, \qquad (\operatorname{div}_g k)_i - \partial_i(\operatorname{tr}_g k) = 0 \qquad \text{everywhere on } \mathbb{R}^3.$$
@@ -57,32 +70,42 @@ and a global decay constant $C_{\mathrm{decay}} > 0$ such that simultaneously:
    $$k_{ij} \in H^{1/2}(\mathbb{R}^3), \qquad \sum_{i,j=1}^3 \|k_{ij}\|_{H^{1/2}(\mathbb{R}^3)} < \varepsilon.$$
 4. **Global homogeneous $\dot{H}^1(\mathbb{R}^3) \cap \dot{H}^{3/2}(\mathbb{R}^3)$ smallness of the metric perturbation**:
    $$\partial_d(g - I_3)_{ij} \in H^{1/2}(\mathbb{R}^3), \qquad \sum_{d,i,j=1}^3 \|\partial_d(g - I_3)_{ij}\|_{H^{1/2}(\mathbb{R}^3)} < \varepsilon.$$
-5. **Global Bartnik-weighted $L^2_{-\tau}(\mathbb{R}^3)$ smallness (completing $H^{3/2}_{-\tau}(\mathbb{R}^3)$)**:
-   $$\sum_{i,j=1}^3 \left(\int_{\mathbb{R}^3} (1 + \|x\|^2)^{\tau - 3/2} \bigl((g - I_3)(x)_{ij}\bigr)^2\,dx\right)^{1/2} < \varepsilon.$$
+5. **Global first-order Bartnik-weighted $W^{1,2}_{-\tau}(\mathbb{R}^3)$ smallness of the metric perturbation**:
+   $$\sum_{i,j=1}^3 \left(\int_{\mathbb{R}^3} (1 + \|x\|^2)^{\tau - 3/2} \bigl((g - I_3)(x)_{ij}\bigr)^2\,dx\right)^{1/2} < \varepsilon,$$
+   $$\sum_{d,i,j=1}^3 \left(\int_{\mathbb{R}^3} (1 + \|x\|^2)^{\tau - 1/2} \bigl(\partial_d(g - I_3)(x)_{ij}\bigr)^2\,dx\right)^{1/2} < \varepsilon$$
+   (note that fractional dyadic-annulus Bartnik norms $H^{3/2}_{-\tau}(\mathbb{R}^3)$ are not
+   formalized here).
 6. **Simultaneous local open-ball restriction smallness**:
    $$\|g - I_3\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))} < \varepsilon.$$
-7. **Schwarzschild ADM mass exterior asymptotics and global polynomial decay**:
-   $$\left|(g(x) - I_3)_{ij} - \frac{2 m_{\mathrm{ADM}}}{\|x\|} \frac{x_i x_j}{\|x\|^2}\right| \le \varepsilon \|x\|^{-26/25} \qquad (\forall \|x\| \ge 1),$$
+7. **Schwarzschild monopole / ADM mass exterior asymptotics (values and first derivatives) and global polynomial decay**:
+   $$\left|(g(x) - I_3)_{ij} - \frac{2 m_{\mathrm{ADM}}}{\|x\|} \frac{x_i x_j}{\|x\|^2}\right| \le \varepsilon \|x\|^{-26/25}, \qquad \left|\partial_d\left((g(x) - I_3)_{ij} - \frac{2 m_{\mathrm{ADM}}}{\|x\|} \frac{x_i x_j}{\|x\|^2}\right)\right| \le \varepsilon \|x\|^{-51/25} \qquad (\forall \|x\| \ge 1),$$
    together with $(1 + \|x\|)^{1+m} |\partial^m(g - I_3)(x)| \le C_{\mathrm{decay}}$ ($m \le 2$) and
    $(1 + \|x\|)^{38/25 + m} |\partial^m k(x)| \le C_{\mathrm{decay}}$ ($m \le 1$) across all of
    $\mathbb{R}^3$.
 
-### Physical Sharpness of $\dot{H}^1 \cap \dot{H}^{3/2} \cap L^2_{-\tau}$ vs. Unweighted $L^2(\mathbb{R}^3)$
+### Scope and Relationship to Section 2 (Problems 2.1(2) and 2.2)
 
-By the Schoen–Yau / Witten Positive Mass Rigidity Theorem, every non-Minkowskian asymptotically
-flat 3D Einstein vacuum initial data set—in particular any vacuum data set containing a trapped
-surface—necessarily has strictly positive ADM mass $m_{\mathrm{ADM}} > 0$. Because the radial
-Schwarzschild monopole tail $(2 m_{\mathrm{ADM}} / \|x\|)(x_i x_j / \|x\|^2)$ decays at exact rate
-$O(\|x\|^{-1})$ and $\int_{\|x\| \ge 1} \|x\|^{-2}\,dx = +\infty$ in 3D, **no** non-flat
-asymptotically Schwarzschild 3D vacuum metric can belong to unweighted $L^2(\mathbb{R}^3)$ (unlike
-the unconstrained metrics of Proposition 1.2, which violate the vacuum constraints and can be cut
-off to zero at finite radius). By contrast, $\partial(g - I_3) = O(\|x\|^{-2}) \in L^2(\mathbb{R}^3)$,
-$(1 + \|x\|^2)^{(\tau - 3/2)/2}(g - I_3) = O(\|x\|^{\tau - 5/2}) \in L^2(\mathbb{R}^3)$ for every
-Bartnik weight $\tau \in (1/2, 1)$, and $k = O(\|x\|^{-38/25}) \in H^1(\mathbb{R}^3) \hookrightarrow H^{1/2}(\mathbb{R}^3)$
-lies genuinely in unweighted $H^{1/2}(\mathbb{R}^3)$. Hence
-$(g - I_3, k) \in (\dot{H}^1 \cap \dot{H}^{3/2} \cap L^2_{-\tau})(\mathbb{R}^3) \times H^{1/2}(\mathbb{R}^3)$
-with $0 < m_{\mathrm{ADM}} < \varepsilon$ is the strongest global $s = 3/2$ Sobolev smallness
-physically compatible with the 3D Einstein vacuum constraint equations on $\mathbb{R}^3$.
+- **3D initial-data scope vs. 4D evolution**: Both theorems in `Main.lean` are 3D initial-slice
+  theorems. Problems 2.1(2) and 2.2 in Section 2 of `arXiv:2204.09855v3` are stated for the 4D
+  maximal globally hyperbolic future development of $(\mathbb{R}^3, g, k)$, which is not formalized
+  in Lean here.
+- **Asymptotic tail integrability and norm choice**: In asymptotically Schwarzschild coordinates
+  where $(g - I_3)_{ij}$ carries the $O(\|x\|^{-1})$ monopole tail
+  $(2 m_{\mathrm{ADM}} / \|x\|)(x_i x_j / \|x\|^2)$ with $m_{\mathrm{ADM}} > 0$ (and $o(\|x\|^{-2})$
+  first-derivative remainder, so $m_{\mathrm{ADM}}$ matches the ADM mass coefficient),
+  $\int_{\|x\| \ge 1} \|x\|^{-2}\,dx = +\infty$ on $\mathbb{R}^3$. Consequently $g - I_3 \notin L^2(\mathbb{R}^3)$
+  and $g - I_3$ does not lie in literal unweighted inhomogeneous $H^{3/2}(\mathbb{R}^3)$ as written
+  in Problem 2.2. Instead, $\partial(g - I_3) = O(\|x\|^{-2}) \in L^2(\mathbb{R}^3)$, both
+  $(1 + \|x\|^2)^{(\tau - 3/2)/2}(g - I_3)$ and $(1 + \|x\|^2)^{(\tau - 1/2)/2}\partial(g - I_3)$
+  are $O(\|x\|^{\tau - 5/2}) \in L^2(\mathbb{R}^3)$ for every $\tau \in (1/2, 1)$, and
+  $k = O(\|x\|^{-38/25}) \in H^1(\mathbb{R}^3) \hookrightarrow H^{1/2}(\mathbb{R}^3)$ lies in
+  unweighted $H^{1/2}(\mathbb{R}^3)$. Theorem 2 therefore establishes initial-slice trapped-surface
+  existence at $s = 3/2$ in the hybrid norm
+  $(\dot{H}^1 \cap \dot{H}^{3/2} \cap W^{1,2}_{-\tau})(\mathbb{R}^3) \times H^{1/2}(\mathbb{R}^3)$;
+  for the weighted $s = 3/2$ variant of Problem 2.1(2), deducing future causal geodesic
+  incompleteness of the maximal globally hyperbolic development from this initial-slice trapped
+  $2$-sphere passes externally through Choquet-Bruhat–Geroch existence and Penrose's 1965
+  incompleteness theorem.
 
 ## Proof Architecture & Module Layout
 
@@ -118,18 +141,20 @@ physically compatible with the 3D Einstein vacuum constraint equations on $\math
    matching `(seedW, seedPi, seedT)` identically on `(-∞, 31/4]` and ramping $\sigma(t)$ smoothly
    from $5/4$ to $38/25 \in (3/2, 2)$ over $[31/4, 91/4]$, establishing quadratic moving-tube
    invariance across $[31/4, \infty)$, $O(e^{-38t/25})$ curvature decay, and exact Schwarzschild
-   monopole integration $1 - W(t) = c_\infty e^{-t} + O(e^{-26t/25})$ with strictly positive ADM
-   mass constant $c_\infty > 0$ (`exists_afSeed_global_asymptotics`).
+   monopole integration $1 - W(t) = c_\infty e^{-t} + O(e^{-26t/25})$ with strictly positive
+   monopole constant $c_\infty > 0$ (`exists_afSeed_global_asymptotics`).
 9. **`VacuumSeed.lean`** — Unified `RadialSeedProfile` engine lifting radial constraint ODE
    trajectories to globally $C^\infty$ 3D vacuum initial data `(gSeedField, kSeedField)` on
    $\mathbb{R}^3$ and 4D radial extensions `(seedG4, seedK4)`, instantiating both
    `lukMoschidisVacuumSeed : SeedLift4` and `afVacuumSeed : SeedLift4`, and proving 3D Schwarzschild
-   ADM mass asymptotics (`exists_afVacuumSeed_asymptotics`).
+   monopole / ADM mass asymptotics for both values and first derivatives
+   (`exists_afVacuumSeed_asymptotics`).
 10. **`GlobalAsymptoticallyFlat.lean`** — Dyadic 3D radial weight integrability
     (`integrable_one_add_norm_sq_rpow3`), Fourier subadditivity and $H^1(\mathbb{R}^3) \hookrightarrow H^{1/2}(\mathbb{R}^3)$
     embedding (`memH12_3_of_contDiff_memLp_pderiv3`), exact exterior linear-dilation reduction on
     $\{\|x\|^2 > 9/16\}$ (`gNeck_kNeck_eq_linear_outside`), and global local-plus-exterior synthesis
-    under simultaneous neck compression and ADM mass rescaling $m_{\mathrm{ADM}} = m_{\mathrm{seed}} / \lambda_{\mathrm{neck},n}$
+    under simultaneous neck compression and monopole / ADM mass rescaling
+    $m_{\mathrm{ADM}} = m_{\mathrm{seed}} / \lambda_{\mathrm{neck},n}$
     (`exists_af_compressed_vacuum_trapped_surface`).
 11. **`Main.lean`** — Exposes the two headline theorems
     `exists_smooth_vacuum_trapped_surface_small_H32_H12` and
