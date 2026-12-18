@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.Vojta.Geometry.LogDifferential.Basic
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.RelativeJacobian
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Kaehler
 public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.Algebra.MvPolynomial.Monad
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.NumberTheory.Height.NumberField
@@ -166,38 +167,24 @@ def entrySlot {m : ℕ} (a : Slot m → ℚ) (i : Fin m) : Slot m → Curve
   | none => C (a none)
   | some (j, k) => if j = i then X k else C (a (some (j, k)))
 
-def subs {m : ℕ} (a : Slot m → ℚ) (i : Fin m) := eval₂Hom C (entrySlot a i)
+def subs {m : ℕ} (a : Slot m → ℚ) (i : Fin m) := bind₁ (entrySlot a i)
 
 lemma subs_eval {m : ℕ} (p : MvPolynomial (Slot m) ℚ) (a : Slot m → ℚ) (i : Fin m)
     (z : Plane) : eval z (subs a i p) = eval (updateSlot a i z) p := by
-  induction p using MvPolynomial.induction_on with
-  | C c => simp [subs]
-  | add p r hp hr => simp [hp, hr]
-  | mul_X p j hp =>
-    have he : eval z (subs a i (X j)) = updateSlot a i z j := by
-      match j with
-      | none => simp [entrySlot, updateSlot, subs]
-      | some (k, l) => by_cases h : k = i <;> simp [entrySlot, updateSlot, subs, h]
-    rw [map_mul, map_mul, hp, he, map_mul, eval_X]
+  rw [← aeval_eq_eval, subs, aeval_bind₁, ← aeval_eq_eval]
+  congr 2
+  funext j
+  match j with
+  | none => simp [entrySlot, updateSlot]
+  | some (k, l) => by_cases h : k = i <;> simp [entrySlot, updateSlot, h]
 
 lemma subs_degree {m : ℕ} (p : MvPolynomial (Slot m) ℚ) :
     ∃ d : ℕ, ∀ a i, (subs a i p).totalDegree ≤ d := by
-  induction p using MvPolynomial.induction_on with
-  | C c => exact ⟨0, fun _ _ => by simp [subs]⟩
-  | add p r hp hr =>
-    obtain ⟨d, hd⟩ := hp
-    obtain ⟨e, he⟩ := hr
-    refine ⟨max d e, fun a i => ?_⟩
-    rw [map_add]
-    exact (totalDegree_add _ _).trans (max_le_max (hd a i) (he a i))
-  | mul_X p j hp =>
-    obtain ⟨d, hd⟩ := hp
-    refine ⟨d + 1, fun a i => ?_⟩
-    rw [map_mul]
-    refine (totalDegree_mul _ _).trans (Nat.add_le_add (hd a i) ?_)
-    match j with
-    | none => simp [subs, entrySlot]
-    | some (k, l) => by_cases h : k = i <;> simp [subs, entrySlot, h]
+  refine ⟨p.totalDegree, fun a i => ?_⟩
+  refine (totalDegree_bind₁_le (n := 1) (fun j => ?_) p).trans (by simp)
+  match j with
+  | none => simp [entrySlot]
+  | some (k, l) => by_cases h : k = i <;> simp [entrySlot, h]
 
 lemma simultaneous {m : ℕ} {p : MvPolynomial (Slot m) ℚ} {d X : ℕ} {a : Slot m → ℚ}
     (hd : ∀ a i, (subs a i p).totalDegree ≤ d) (ha : eval a p ≠ 0)

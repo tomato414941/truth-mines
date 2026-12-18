@@ -375,7 +375,9 @@ lemma plane_curve_ge_two_bound (K d : ℕ) :
       have habs : (x 3 * part H (ax i) (zeroTwo x)).natAbs ≤ X ^ planeTestCost K d := by
         rw [Int.natAbs_mul, planeTestCost, pow_add]
         exact Nat.mul_le_mul (hsm 3)
-          (cone_bound hX hsm hd ((support_size hd).trans hx) hv' i)
+          (cone_bound hX hsm hd
+            ((p.card_support_le.trans (Nat.pow_le_pow_left (Nat.add_le_add_right hd 1) 2)).trans hx)
+            hv' i)
       obtain ⟨q, hqt, hnd⟩ := hcov _ (mul_ne_zero (hr x hxr).2 hPne) habs
       exact mem_biUnion.mpr ⟨q, hqt, mem_filter.mpr ⟨hreg, hnd⟩⟩
     rw [← ht]

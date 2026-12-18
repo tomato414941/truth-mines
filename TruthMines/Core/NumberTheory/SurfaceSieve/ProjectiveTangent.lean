@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.SurfaceSieve.PlaneCurveSieve
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.MvPolynomial.Support
 import TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization
 public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 public import Mathlib.Algebra.Polynomial.Roots
@@ -274,8 +275,8 @@ lemma cone_nonzero (n : ℕ) (s : Finset Power) (v : Power → ℤ)
     (hv : ∃ m ∈ s, v m ≠ 0) : slice (0 : ℚ) (cone n s v) ≠ 0 := by
   obtain ⟨m, hm, he⟩ := hv
   intro h
-  have h' := congrArg (fun p : Curve => p.coeff m) h
-  simp [cone_slice, coeff_monomial, hm, he] at h'
+  have h' := congrArg (fun p : Curve => MvPolynomial.coeff m p) h
+  simp [cone_slice, coeff_sum_apply, hm, he] at h'
 
 lemma coneTerm_value {n : ℕ} {m : Power} (x : Point) (hw : x 3 ≠ 0) (hm : m 0 + m 1 ≤ n) :
     (eval x (coneTerm n m) : ℚ) = (x 3 : ℚ) ^ n * ((proj x 0) ^ m 0 * (proj x 1) ^ m 1) := by
@@ -476,20 +477,6 @@ lemma degree_derivative {p : Curve} {n : ℕ} (h : p.totalDegree ≤ n) (i : Fin
   rw [map_add, Finsupp.degree_single] at hg
   omega
 
-lemma degree_excludes {p g : Curve} (hg : g ≠ 0) (hd : g.totalDegree < p.totalDegree) :
-    ¬ p ∣ g := by
-  rintro ⟨f, rfl⟩
-  rw [totalDegree_mul_of_isDomain (left_ne_zero_of_mul hg) (right_ne_zero_of_mul hg)] at hd
-  omega
-
-lemma support_size {p : Curve} {d : ℕ} (hd : p.totalDegree ≤ d) :
-    #p.support ≤ (d + 1) ^ 2 := by
-  have h : p.support ⊆ (univ : Finset (Grid d)).image powerIndex := by
-    intro m hm
-    obtain ⟨a, rfl⟩ := grid_covers hd hm
-    exact mem_image.mpr ⟨a, mem_univ _, rfl⟩
-  simpa [Grid, Fintype.card_fun] using (card_le_card h).trans card_image_le
-
 def liftCost (K d : ℕ) := coeffBound ((d + 1) ^ 2) (K * d)
 
 lemma support_deg {p : Curve} {m : Power} (hm : m ∈ p.support) :
@@ -504,7 +491,8 @@ lemma lift_relation {p : Curve} (hp : p ≠ 0) {X K d : ℕ} (hX : 2 ≤ X)
       (∀ m ∈ p.support, (v m).natAbs ≤ X ^ liftCost K d) ∧
       ∀ x ∈ s, eval x (cone p.totalDegree p.support v) = 0 := by
   let M (x : Point) (m : Power) := eval x (coneTerm p.totalDegree m)
-  have hc := support_size hd
+  have hc : #p.support ≤ (d + 1) ^ 2 :=
+    p.card_support_le.trans (Nat.pow_le_pow_left (Nat.add_le_add_right hd 1) 2)
   have hb (x) (hx : x ∈ s) (m) (hm : m ∈ p.support) : (M x m).natAbs ≤ X ^ (K * d) :=
     (coneTerm_bound (hs x hx).1 (support_deg hm)).trans
       (Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul_left K hd))
@@ -548,7 +536,8 @@ lemma exceptional_card {d : ℕ} {p : Curve} {v : Power → ℤ} {s : Finset Poi
   have hn : (pderiv i G).totalDegree < p.totalDegree :=
     (degree_derivative hd' i).trans_lt (by have := pos_degree hp; omega)
   rw [← card_image_of_injOn hi]
-  apply plane_bezout hp (degree_excludes hg hn) hd (hn.le.trans hd)
+  apply plane_bezout hp (fun h => hn.not_ge (totalDegree_le_of_dvd_of_isDomain h hg))
+    hd (hn.le.trans hd)
   intro z hz
   obtain ⟨x, hx, rfl⟩ := mem_image.mp hz
   obtain ⟨hw, he, hv⟩ := hs x hx
@@ -557,7 +546,9 @@ lemma exceptional_card {d : ℕ} {p : Curve} {v : Power → ℤ} {s : Finset Poi
     (cone_homogeneous (fun _ hm => support_deg hm)) hx' i
   rw [hv, Int.cast_zero, planeImage_rat] at ha
   have hb := (mul_eq_zero.mp ha.symm).resolve_left (pow_ne_zero _ hx')
-  exact ⟨he, by simpa [shadow, cone_slice] using hb⟩
+  rw [show slice (frame x ℚ 2) (cone p.totalDegree p.support v) = G by
+    simp only [G, shadow, cone_slice]] at hb
+  exact ⟨he, hb⟩
 
 /-! ## Mod-`q` Taylor jets, `3 × 3` collinearity minors, and Schwartz–Zippel prime covers -/
 
@@ -731,3 +722,5 @@ lemma cover {X K k : ℕ} (hX : 2 ≤ X) (hk : k + 1 ≤ X)
     omega
 
 end TruthMines.Core.NumberTheory.SurfaceSieve
+
+end

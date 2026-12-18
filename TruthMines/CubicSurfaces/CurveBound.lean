@@ -145,7 +145,9 @@ private lemma regular_card {F : Form} {X K d : ℕ} {p : Curve} {v : Power → �
     have hb : (test F H i x).natAbs ≤ X ^ testCost F K d := by
       rw [test, Int.natAbs_mul, Int.natAbs_mul, testCost, pow_add, pow_add]
       exact Nat.mul_le_mul (Nat.mul_le_mul (g.small _) (eval_bound hX g.small _))
-        (cone_bound hX g.small hd ((support_size hd).trans hx) hv i)
+        (cone_bound hX g.small hd
+          ((p.card_support_le.trans (Nat.pow_le_pow_left (Nat.add_le_add_right hd 1) 2)).trans hx)
+          hv i)
     obtain ⟨q, hq', he⟩ := hc _ (mul_ne_zero (mul_ne_zero g.last g.regular) hz) hb
     exact mem_biUnion.mpr ⟨q, hq', mem_filter.mpr ⟨hx', he⟩⟩
   rw [← ht]

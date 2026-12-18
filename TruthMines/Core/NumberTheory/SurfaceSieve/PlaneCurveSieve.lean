@@ -4,6 +4,8 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.Polynomial.UniqueFactorization
 public import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 public import Mathlib.Algebra.MvPolynomial.CommRing
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.Data.Nat.PrimeFin
@@ -24,8 +26,8 @@ and `DelPezzoDegreeTwo`:
   finite monomial grids and plane Lagrange interpolation (`Plane`, `Curve`, `Grid`, `powerIndex`,
   `grid_covers`, `grid_ext`, `card_bound`, `separator`, `interpolate`), and uniform rational
   intersection cardinality bound `plane_bezout` (`#s ≤ (2 * d + 1)²`).
-* **Incidence moments and set packing**: `first_moment`, `second_moment`, `diagonal_sum`,
-  `cauchy_nat`, `packing`, and large-class energy bounds (`large`, `large_mass`, `large_energy`,
+* **Incidence moments and set packing**: `second_moment`, `diagonal_sum`,
+  `packing`, and large-class energy bounds (`large`, `large_mass`, `large_energy`,
   `collisions`).
 * **Curve non-concentration and class selection**: `locus`, `Sparse`, `traces`, `rich`,
   `rich_mass`, `rich_energy`, `rich_witness`, and `select_class`.
@@ -198,12 +200,6 @@ theorem plane_bezout {p q : Curve} (hp : Prime p) (hq : ¬ p ∣ q)
 
 /-! ## Incidence moments, set packing, and large residue-class energy -/
 
-lemma first_moment {α β : Type} (s : Finset α) (t : Finset β) (r : α → β → Prop)
-    [∀ x y, Decidable (r x y)] :
-    ∑ y ∈ t, #{x ∈ s | r x y} = ∑ x ∈ s, #{y ∈ t | r x y} := by
-  simpa only [sum_boole, Nat.cast_id] using
-    sum_comm (s := t) (t := s) (f := fun y x => if r x y then (1 : ℕ) else 0)
-
 lemma second_moment {α β : Type} (s : Finset α) (t : Finset β) (r : α → β → Prop)
     [∀ x y, Decidable (r x y)] :
     ∑ y ∈ t, (#{x ∈ s | r x y}) ^ 2 =
@@ -239,10 +235,6 @@ lemma diagonal_sum {α : Type} (s : Finset α) (w : α → α → ℕ) (g : α �
       simpa [e] using h' x hx y hy e
     _ = _ := by simp [sum_add_distrib, hx]
 
-lemma cauchy_nat {α : Type} (s : Finset α) (w : α → ℕ) :
-    (∑ x ∈ s, w x) ^ 2 ≤ #s * ∑ x ∈ s, (w x) ^ 2 := by
-  simpa using sum_mul_sq_le_sq_mul_sq s (fun _ => 1) w
-
 private lemma packing_aux {a n t b l : ℕ}
     (h : a ^ 2 ≤ n * (a + t ^ 2 * b)) (ht : n * t ≤ a * l)
     (hn : 0 < n) (hb : 2 * l ^ 2 * b ≤ n) : a ≤ 2 * n := by
@@ -269,14 +261,17 @@ lemma packing {α : Type} [DecidableEq α] (s : Finset α) (t : Finset (Finset �
     ext x
     simp only [mem_inter, mem_filter]
     exact and_iff_right_of_imp fun e => hs u hu e.1
-  have he := first_moment t s (fun u x => x ∈ u)
+  have he : (∑ x ∈ s, #{u ∈ t | x ∈ u}) = ∑ u ∈ t, #{x ∈ s | x ∈ u} := by
+    simpa only [bipartiteAbove, bipartiteBelow] using
+      (Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow
+        (s := t) (t := s) (fun u x => x ∈ u)).symm
   have he' : (∑ x ∈ s, #{u ∈ t | x ∈ u}) = ∑ u ∈ t, #u := by
     rw [he]
     refine sum_congr rfl fun u hu => ?_
     rw [filter_mem_eq_inter, inter_eq_right.mpr (hs u hu)]
   apply packing_aux (l := l) (t := #t) (b := b) _ _ hn hb
   · rw [← he']
-    refine (cauchy_nat _ _).trans (Nat.mul_le_mul_left _ ?_)
+    refine sq_sum_le_card_mul_sum_sq.trans (Nat.mul_le_mul_left _ ?_)
     rw [second_moment t s (fun u x => x ∈ u), he']
     apply diagonal_sum
     · intro u hu
@@ -299,8 +294,10 @@ lemma large_mass {α β : Type} {s : Finset α} {t : Finset β} {P Q L : ℕ}
   let f (y : β) := #{x ∈ s | r x y}
   let l := large s t r L
   have he : P * #s ≤ 2 * ∑ y ∈ t, f y := by
-    dsimp [f]
-    rw [first_moment, mul_sum]
+    have hsum : ∑ y ∈ t, f y = ∑ x ∈ s, #{y ∈ t | r x y} := by
+      simpa only [f, bipartiteAbove, bipartiteBelow] using
+        (Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow (s := s) (t := t) r).symm
+    rw [hsum, mul_sum]
     simpa [mul_comm] using sum_le_sum hs
   have hlt : l ⊆ t := filter_subset _ _
   have low : 4 * (∑ y ∈ t \ l, f y) ≤ P * #s := by
@@ -326,7 +323,7 @@ lemma large_energy {α β : Type} {s : Finset α} {t : Finset β} {P Q L : ℕ}
     (hl : 4 * Q ≤ L) (hq : 0 < Q) (hp : 0 < P) :
     P * (#s) ^ 2 ≤ 16 * Q * ∑ y ∈ large s t r L, (#{x ∈ s | r x y}) ^ 2 := by
   have he := large_mass r ht hs hl hq
-  have hc := cauchy_nat (large s t r L) (fun y => #{x ∈ s | r x y})
+  have hc := sq_sum_le_card_mul_sum_sq (s := large s t r L) (f := fun y => #{x ∈ s | r x y})
   have hs' : #(large s t r L) ≤ P * Q := (card_le_card (filter_subset _ _)).trans ht
   apply le_of_mul_le_mul_left _ hp
   calc
