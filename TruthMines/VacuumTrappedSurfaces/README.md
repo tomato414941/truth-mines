@@ -20,24 +20,33 @@ trapped $2$-surfaces in $(\Omega, g, k)$ even without imposing the constraint eq
 from $B^{3/2}_{2,1} \times B^{1/2}_{2,1}$ to the scale-critical $L^2$-Sobolev regularity
 $s = 3/2$ ($H^{3/2} \times H^{1/2}$):
 
-- **Proposition 1.2** constructs unconstrained initial data on $\mathbb{R}^3$ containing a trapped
-  $2$-sphere with $\|g^{(j)} - e\|_{H^{3/2}(\mathbb{R}^3)} + \|k^{(j)}\|_{H^{1/2}(\mathbb{R}^3)} \le 2^{-j}$.
-- **Proposition 1.3** constructs spherically symmetric solutions to the 3D Einstein–scalar field
-  constraint equations on $B(0, 2)$ containing a spherically symmetric trapped sphere
-  $\partial B(0, r_0)$ ($r_0 \in (0, 1)$) with arbitrarily small
-  $\|g - e\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))}$, achieved at the expense of a large
-  scalar field norm $\|\psi_0\|_{H^{3/2}(B(0, 1))} + \|\psi_1\|_{H^{1/2}(B(0, 1))}$.
+- **Proposition 1.2** constructs unconstrained pairs $(g^{(j)}, k^{(j)})$ on $\mathbb{R}^3$ (with
+  $g^{(j)}$ smooth asymptotically flat and $k^{(j)}$ smooth compactly supported) containing a smooth
+  embedded compact trapped $2$-sphere with
+  $\|g^{(j)} - e\|_{H^{3/2}(\mathbb{R}^3)} + \|k^{(j)}\|_{H^{1/2}(\mathbb{R}^3)} \le 2^{-j}$.
+- **Proposition 1.3** constructs a sequence of initial data sets
+  $\{(g^{(j)}, k^{(j)}; \psi_0^{(j)}, \psi_1^{(j)})\}_{j=1}^\infty$ for the 3D Einstein–scalar field
+  constraint equations on $B(0, 1) \subset \mathbb{R}^3$ containing a smooth embedded compact trapped
+  $2$-sphere with
+  $\|g^{(j)} - e\|_{H^{3/2}(B(0, 1))} + \|k^{(j)}\|_{H^{1/2}(B(0, 1))} \le 2^{-j}$ for all
+  $j \in \mathbb{N}$ (achieved without smallness of the scalar field data
+  $(\psi_0^{(j)}, \psi_1^{(j)})$).
 - **Proposition 1.4** proves that on $B(0, R)$ in polar radial gauge $g = d\rho^2 + r(\rho)^2 d\Omega^2$
-  with spherically symmetric $(k, \psi_0, \psi_1)$, smallness of
+  with spherically symmetric $(k, \psi_0, \psi_1)$ solving the Einstein–scalar field constraints,
+  smallness of
   $\|k\|_{H^{1/2}(B(0, R))} + \|\psi_0\|_{H^{3/2}(B(0, R))} + \|\psi_1\|_{H^{1/2}(B(0, R))}$ rules
   out *spherically symmetric* smooth embedded compact trapped $2$-surfaces (so in pure vacuum
   $\psi_0 = \psi_1 = 0$ in that gauge, smallness of $\|k\|_{H^{1/2}(B(0, R))}$ alone rules out
   spherically symmetric trapped surfaces).
-- **Section 2, Problems 2.1(2) and 2.2 (pp. 3–4)** ask for the minimal regularity $s \ge 3/2$ on
-  asymptotically flat 3D Einstein vacuum initial data $(\mathbb{R}^3, g, k)$ near Minkowski space
-  (measured in $X = H^s(\mathbb{R}^3) \times H^{s-1}(\mathbb{R}^3)$, or a weighted replacement in
-  Problem 2.1) that guarantees future causal geodesic completeness (Problem 2.1(2)) or absence of
-  trapped surfaces (Problem 2.2) in the 4D maximal globally hyperbolic future development.
+- **Section 2, Problem 2.1(2) (p. 3) and Problem 2.2 (p. 4)** ask whether there exists a sequence of
+  initial data sets $\{(\mathbb{R}^3, g_i, k_i)\}_{i=1}^\infty$ to the Einstein vacuum equations
+  satisfying $\|(g_i - e, k_i)\|_X \le 2^{-i}$ such that:
+  - in **Problem 2.1(2)** (for $s \ge 3/2$, with $X = H^s(\mathbb{R}^3) \times H^{s-1}(\mathbb{R}^3)$,
+    or a suitable weighted version or Besov replacement), the corresponding maximal globally
+    hyperbolic development is future causally geodesically incomplete; and
+  - in **Problem 2.2** (for $s \in [3/2, 2)$, with $X = H^s(\mathbb{R}^3) \times H^{s-1}(\mathbb{R}^3)$,
+    or a suitable Besov replacement), the corresponding maximal globally hyperbolic future
+    development contains an embedded compact trapped surface.
 
 `Main.lean` establishes two 3D initial-data theorems:
 
@@ -75,12 +84,14 @@ simultaneously:
    $$\sum_{d,i,j=1}^3 \left(\int_{\mathbb{R}^3} (1 + \|x\|^2)^{\tau - 1/2} \bigl(\partial_d(g - I_3)(x)_{ij}\bigr)^2\,dx\right)^{1/2} < \varepsilon$$
    (note that fractional dyadic-annulus Bartnik norms $H^{3/2}_{-\tau}(\mathbb{R}^3)$ are not
    formalized here).
-6. **Simultaneous local open-ball restriction smallness**:
+6. **Simultaneous local open-ball restriction smallness** (strengthening Theorem 1 simultaneously with
+   global norm smallness and exterior Schwarzschild decay):
    $$\|g - I_3\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))} < \varepsilon.$$
 7. **Schwarzschild monopole / ADM mass exterior asymptotics (values and first derivatives) and global polynomial decay**:
    $$\left|(g(x) - I_3)_{ij} - \frac{2 m_{\mathrm{ADM}}}{\|x\|} \frac{x_i x_j}{\|x\|^2}\right| \le \varepsilon \|x\|^{-26/25}, \qquad \left|\partial_d\left((g(x) - I_3)_{ij} - \frac{2 m_{\mathrm{ADM}}}{\|x\|} \frac{x_i x_j}{\|x\|^2}\right)\right| \le \varepsilon \|x\|^{-51/25} \qquad (\forall \|x\| \ge 1),$$
    together with $(1 + \|x\|)^{1+m} |\partial^m(g - I_3)(x)| \le C_{\mathrm{decay}}$ ($m \le 2$) and
-   $(1 + \|x\|)^{38/25 + m} |\partial^m k(x)| \le C_{\mathrm{decay}}$ ($m \le 1$) across all of
+   $(1 + \|x\|)^{38/25 + m} |\partial^m k(x)| \le C_{\mathrm{decay}}$ ($m \le 1$, pointwise
+   asymptotic-flatness decay exponent $38/25 - 1 = 13/25 > 1/2$) across all of
    $\mathbb{R}^3$.
 
 ### Scope and Relationship to Section 2 (Problems 2.1(2) and 2.2)
