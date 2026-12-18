@@ -115,9 +115,9 @@ physically compatible with the 3D Einstein vacuum constraint equations on $\math
    constant terminal decay rate $\sigma = 5/4$ on $[11/2, \infty)$, kernel-certificate soundness
    chaining to $t = 11/2$, and $O(e^{-t/2})$ / $O(e^{-5t/4})$ decay (`exists_seed_global_decay`).
 8. **`GlobalSeedODE.lean`** — Asymptotically flat radial vacuum ODE solution `(afW, afPi, afT)`
-   sharing the certified trajectory of `SeedODE.lean` on $[0, 11/2]$ and ramping $\sigma(t)$
-   smoothly from $5/4$ to $38/25 \in (3/2, 2)$ on $[11/2, 6]$, establishing the invariant
-   asymptotic box on $[11/2, \infty)$, $O(e^{-38t/25})$ curvature decay, and exact Schwarzschild
+   matching `(seedW, seedPi, seedT)` identically on `(-∞, 31/4]` and ramping $\sigma(t)$ smoothly
+   from $5/4$ to $38/25 \in (3/2, 2)$ over $[31/4, 91/4]$, establishing quadratic moving-tube
+   invariance across $[31/4, \infty)$, $O(e^{-38t/25})$ curvature decay, and exact Schwarzschild
    monopole integration $1 - W(t) = c_\infty e^{-t} + O(e^{-26t/25})$ with strictly positive ADM
    mass constant $c_\infty > 0$ (`exists_afSeed_global_asymptotics`).
 9. **`VacuumSeed.lean`** — Unified `RadialSeedProfile` engine lifting radial constraint ODE
