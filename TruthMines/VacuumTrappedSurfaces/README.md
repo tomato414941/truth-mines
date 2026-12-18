@@ -1,0 +1,109 @@
+# Smooth 3D Einstein Vacuum Trapped Surfaces Arbitrarily Close to Minkowski in $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$
+
+This directory formalizes an unconditional negative resolution of the open question posed by
+Jonathan Luk and Georgios Moschidis (*On the non-existence of trapped surfaces under
+low-regularity bounds*, *Pure Appl. Math. Q.* **20** (2024), no. 4, 1511–1531,
+[`arXiv:2204.09855v3`](https://arxiv.org/abs/2204.09855), Section 1, p. 2, immediately after
+Propositions 1.3–1.4):
+
+> "In view of Propositions 1.3 and 1.4, it is perhaps of interest to understand whether the
+> constraint equations in vacuum together with a smallness assumption of $(g, k) \in H^{3/2} \times H^{1/2}$
+> would be sufficient to rule out trapped surfaces in the absence of symmetry."
+
+## Background and Statement Fidelity
+
+In Theorem 1.1 of `arXiv:2204.09855v3`, Luk and Moschidis prove that on any open domain
+$\Omega \subseteq \mathbb{R}^3$, smallness of $(g - g_0, k - k_0)$ in the scale-invariant Besov
+space $B^{3/2}_{2,1}(\Omega) \times B^{1/2}_{2,1}(\Omega)$ rules out smooth compact embedded
+trapped $2$-surfaces in $(\Omega, g, k)$ even without imposing the constraint equations. Moving
+from $B^{3/2}_{2,1} \times B^{1/2}_{2,1}$ to the scale-critical $L^2$-Sobolev space
+$H^{3/2} \times H^{1/2}$:
+
+- **Proposition 1.2** constructs unconstrained initial data on $\mathbb{R}^3$ containing a trapped
+  $2$-sphere with $\|g^{(j)} - e\|_{H^{3/2}(\mathbb{R}^3)} + \|k^{(j)}\|_{H^{1/2}(\mathbb{R}^3)} \le 2^{-j}$.
+- **Proposition 1.3** constructs spherically symmetric Einstein–scalar field solutions on
+  $B(0, 1) \subset \mathbb{R}^3$ containing a trapped $2$-sphere with
+  $\|g^{(j)} - e\|_{H^{3/2}(B(0, 1))} + \|k^{(j)}\|_{H^{1/2}(B(0, 1))} \le 2^{-j}$ (while the
+  scalar field norms are not small).
+- **Proposition 1.4** proves that in spherical symmetry, smallness of
+  $\|k\|_{H^{1/2}(B(0, R))} + \|\psi_0\|_{H^{3/2}(B(0, R))} + \|\psi_1\|_{H^{1/2}(B(0, R))}$
+  rules out spherically symmetric trapped surfaces (and by Birkhoff's theorem, smooth spherically
+  symmetric 3D vacuum data on a ball have $m = 0$ and cannot contain trapped surfaces at all).
+
+Our headline theorem **`exists_smooth_vacuum_trapped_surface_small_H32_H12`** (`Main.lean`) breaks
+spherical symmetry via an axisymmetric flat-Kasner interior core glued through a radial nonlinear
+vacuum constraint ODE and compressed by a logarithmic radial neck diffeomorphism:
+
+$$\forall \varepsilon > 0,\quad \exists (g, k) \in C^\infty(\mathbb{R}^3; S^2 T^*\mathbb{R}^3),\ \exists S_{\mathrm{trap}} \subset B(0, 1),$$
+
+such that:
+
+1. **Exact global 3D Einstein vacuum constraints (`SatisfiesVacuumConstraints3 g k Set.univ`)**:
+   $(g, k)$ is a globally smooth Riemannian metric and symmetric $(0, 2)$-tensor satisfying
+   $$R[g] + (\operatorname{tr}_g k)^2 - \|k\|_g^2 = 0, \qquad (\operatorname{div}_g k)_i - \partial_i(\operatorname{tr}_g k) = 0 \qquad \text{everywhere on } \mathbb{R}^3.$$
+2. **Smooth compact embedded trapped $2$-sphere (`IsTrappedSurface3 g k S_trap (Metric.ball 0 1)`)**:
+   $S_{\mathrm{trap}} = \partial B(0, e^{-n}) \subset B(0, 1)$ is a smooth compact embedded round
+   $2$-sphere on which both null mean curvatures are strictly negative (Definition 3.3, Section 3.3,
+   p. 5 of `arXiv:2204.09855v3`):
+   $$\operatorname{tr}_{\not g}(k + h_g) < 0, \qquad \operatorname{tr}_{\not g}(k - h_g) < 0 \qquad \text{everywhere on } S_{\mathrm{trap}}.$$
+3. **Arbitrarily small $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$ open-domain restriction norm**:
+   $$\|g - e\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))} < \varepsilon,$$
+   where $\|\phi\|_{H^s(\Omega)} = \sum_{i,j=1}^3 \inf\{\|\tilde\phi_{ij}\|_{H^s(\mathbb{R}^3)} : \tilde\phi_{ij}|_\Omega = \phi_{ij}\}$
+   follows Definition 3.9 (Section 3.5, p. 7 of `arXiv:2204.09855v3`), with $\|\cdot\|_{H^s(\mathbb{R}^3)}$
+   defined via the inhomogeneous Bessel-potential Fourier norm
+   $\bigl(\int_{\mathbb{R}^3} (1 + |\xi|^2)^s |\mathcal{F}u(\xi)|^2\,d\xi\bigr)^{1/2}$
+   (used in Section 5, Lemmas 5.3–5.4, p. 17 of `arXiv:2204.09855v3`, equivalent up to a fixed
+   universal constant to the Littlewood–Paley $B^s_{2,2}(\mathbb{R}^3)$ norm of Definition 3.8).
+
+### Scope Note (Local $B(0, 1)$ Restriction Norm vs. Global $H^{3/2}(\mathbb{R}^3)$)
+
+While $(g, k)$ is globally $C^\infty$ and satisfies the vacuum constraint equations on all of
+$\mathbb{R}^3$, at spatial infinity our seed decays as $g(x) - I_3 = O(|x|^{-1/2})$ and
+$\partial g(x), k(x) = O(|x|^{-3/2})$ as $|x| \to \infty$. Thus $(g - e)|_{B(0, 1)}$ has
+arbitrarily small $H^{3/2}(B(0, 1))$ restriction norm (matching the local domain formulation of
+Theorem 1.1, Propositions 1.3–1.4, and Definition 3.9, and showing that Theorem 1.1's
+$B^{3/2}_{2,1}(\Omega) \times B^{1/2}_{2,1}(\Omega)$ threshold cannot be relaxed to
+$H^{3/2}(\Omega) \times H^{1/2}(\Omega)$ even for smooth vacuum data), whereas $(g - e)$ does not
+have finite global $L^2(\mathbb{R}^3)$ norm on all of $\mathbb{R}^3$ (compare Proposition 1.2 and
+Problems 2.1–2.2 of `arXiv:2204.09855v3`).
+
+## Proof Architecture & Module Layout
+
+1. **`Defs.lean`** — Exact coordinate differential geometry on $\mathbb{R}^3$, nonlinear 3D
+   Einstein vacuum constraint equations (`SatisfiesVacuumConstraints3`), compact embedded closed
+   $2$-surfaces and trapped-surface condition (`ClosedSurface3`, `IsTrappedSurface3`), Mathlib $L^2$
+   Plancherel Fourier transform (`l2Fourier3`), and open-domain restriction norms
+   (`sym2H32RestrictNorm3`, `sym2H12RestrictNorm3`).
+2. **`DiffeoPullback.lean`** — Flat-Kasner interior core `(I_3, diag(-2, -2, 1))`, round trapped
+   spheres (`isTrappedSurface3_of_eqOn_scaledKasner`, where $\operatorname{tr}_S k = -3 + \cos^2\theta \le -2$
+   strictly dominates $|H_e| = 2/R$ on $R = 3/2$), homothety invariance
+   (`SatisfiesVacuumConstraints3.constScale`), and full $C^3$ diffeomorphism pullback invariance
+   (`SatisfiesVacuumConstraints3.pullback`).
+3. **`TraceCompression.lean`** — 4D-to-3D hyperplane Fourier trace inequalities
+   (`memH12_3_of_lift4`, `memH32_3_of_lift4`) controlling $\|u(\cdot, 0)\|_{H^s(\mathbb{R}^3)}^2$
+   by explicit integrals of 4D Cartesian partial derivatives on $\mathbb{R}^3 \times \mathbb{R}$.
+4. **`NeckCompression.lean`** — 4D directional derivative calculus (`pderiv4`), dyadic 4D shell
+   integration engine (`integral_le_dyadic_rad4_shells`), logarithmic radial neck profile
+   `neckScale n`, global $C^\infty$ diffeomorphisms `neckDiffeo3 n`, pulled-back/rescaled vacuum
+   family `(gNeck n, kNeck n)` (`satisfiesVacuumConstraints3_gNeck_kNeck`), and compressed trapped
+   spheres $S_n = \partial B(0, e^{-n}) \subset B(0, 1)$ (`isTrappedSurface3_gNeck_kNeck`).
+5. **`NeckDecay.lean`** — Abstract 4D-lifted vacuum seed interface (`SeedLift4`), homogeneous
+   second-order product/chain estimates across the logarithmic neck, dyadic shell bounds yielding
+   $O(n^{-1/2})$ norm decay (`compressed_restrict_norm_bound` at $n = 2m$ via `lambdaCore`), and
+   the seed-to-counterexample engine (`exists_compressed_vacuum_trapped_surface`).
+6. **`SeedCert.lean`** — Pure-kernel (`by decide`, depending only on `[propext]`) 67-segment
+   degree-7 Pell–Chebyshev and division-free $3 \times 3$ Sylvester SOS certificate
+   (`checkAllSeedSegs_eq_true`) enclosing the nonlinear radial vacuum ODE transition on $[0, 11/2]$
+   using $2^{40}$ integer fixed-point arithmetic and 13-term Taylor exponential bounds.
+7. **`SeedODE.lean`** — Global $C^\infty$ Picard–Lindelöf solution `(seedW, seedPi, seedT)` of
+   the regularized radial vacuum ODE, complete soundness proof from `checkAllSeedSegs_eq_true` over
+   $[0, 11/2]$ (`r(11/2) < 3 \times 10^{-4}`), analytic contraction invariant box on $[11/2, \infty)$,
+   strict positivity of the Hamiltonian radicand (`seedDiscR_pos`), and global $O(e^{-t/2})$ /
+   $O(e^{-5t/4})$ exponential decay (`exists_seed_global_decay`).
+8. **`VacuumSeed.lean`** — Global $C^\infty$ 3D radial metric `gSeedField` and 6-basis axisymmetric
+   extrinsic curvature `kSeedField` with flat-Kasner core on $\{\|y\| \le 21/10\}$, closed-form
+   verification of the 3D Hamiltonian and momentum constraints on $\{2 < \|y\|^2\}$ covering
+   $\mathbb{R}^3$ (`vac_gSeedField_univ`), smooth 4D radial lifts `(seedG4, seedK4)` with global
+   `pderiv4` asymptotic bounds, and the unconditional witness `lukMoschidisVacuumSeed : SeedLift4`.
+9. **`Main.lean`** — Combines `exists_compressed_vacuum_trapped_surface` and
+   `lukMoschidisVacuumSeed` into `exists_smooth_vacuum_trapped_surface_small_H32_H12`.

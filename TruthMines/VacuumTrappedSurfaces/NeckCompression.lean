@@ -982,13 +982,6 @@ lemma neckCoord_gt_one_of_r2_le {n : ℕ} {q : ℝ} (hq : (r2Neck n) ^ 2 ≤ q) 
   rw [one_lt_div (denomNeck_pos n), denomNeck_eq_log_ratio n]
   linarith
 
-lemma neckScale_eq_one_of_r2_le {n : ℕ} {q : ℝ} (hq : (r2Neck n) ^ 2 ≤ q) :
-    neckScale n q = 1 := by
-  have hu : 1 ≤ neckCoord n q := le_of_lt (neckCoord_gt_one_of_r2_le hq)
-  unfold neckScale
-  rw [Real.smoothTransition.one_of_one_le hu]
-  ring
-
 lemma hasDerivAt_neckCoord (n : ℕ) (q : ℝ) :
     HasDerivAt (neckCoord n)
       ((2 * q) / (denomNeck n * (q ^ 2 + (r1Neck n) ^ 4))) q := by

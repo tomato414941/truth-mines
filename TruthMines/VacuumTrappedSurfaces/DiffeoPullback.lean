@@ -320,13 +320,6 @@ lemma pderiv3_add {f₁ f₂ : Vec3 → ℝ} {x : Vec3}
   rw [fderiv_fun_add h₁ h₂]
   simp
 
-lemma pderiv3_sub {f₁ f₂ : Vec3 → ℝ} {x : Vec3}
-    (h₁ : DifferentiableAt ℝ f₁ x) (h₂ : DifferentiableAt ℝ f₂ x) (i : Fin 3) :
-    pderiv3 i (fun y => f₁ y - f₂ y) x = pderiv3 i f₁ x - pderiv3 i f₂ x := by
-  unfold pderiv3
-  rw [fderiv_fun_sub h₁ h₂]
-  simp
-
 lemma pderiv3_mul {f₁ f₂ : Vec3 → ℝ} {x : Vec3}
     (h₁ : DifferentiableAt ℝ f₁ x) (h₂ : DifferentiableAt ℝ f₂ x) (i : Fin 3) :
     pderiv3 i (fun y => f₁ y * f₂ y) x =
@@ -500,11 +493,6 @@ lemma fderiv_apply_eq_sum_pderiv3 (f : Vec3 → ℝ) (x v : Vec3) :
 /-- Jacobian matrix `J_{m, a}(x) = ∂_a Φ^m(x)` of a map `Φ : ℝ³ → ℝ³`. -/
 def jacobianMat3 (Φ : Vec3 → Vec3) (x : Vec3) : Matrix (Fin 3) (Fin 3) ℝ :=
   fun m a => pderiv3 a (fun y => Φ y m) x
-
-lemma differentiableAt_coord_comp3 {Φ : Vec3 → Vec3} {x : Vec3}
-    (hΦ : DifferentiableAt ℝ Φ x) (m : Fin 3) :
-    DifferentiableAt ℝ (fun y => Φ y m) x :=
-  (coordCLM3 m).differentiableAt.comp x hΦ
 
 lemma contDiff_coord_comp3 {Φ : Vec3 → Vec3} {n : WithTop ℕ∞}
     (hΦ : ContDiff ℝ n Φ) (m : Fin 3) :

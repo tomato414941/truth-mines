@@ -42,10 +42,6 @@ private def vec3Mk (x0 x1 x2 : ℝ) : Vec3 :=
 @[simp] private lemma vec3Mk_apply_two (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 2 = x2 := by
   simp [vec3Mk, basisVec3_apply]
 
-private lemma vec3_eq_vec3Mk (v : Vec3) : v = vec3Mk (v 0) (v 1) (v 2) := by
-  ext i
-  fin_cases i <;> simp
-
 private lemma contDiff_vec3_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {n : ℕ∞ω} {f : E → Vec3} (hf : ContDiff ℝ n f) (i : Fin 3) :
     ContDiff ℝ n (fun x => f x i) :=
@@ -287,7 +283,7 @@ private lemma seedSigma_monotone : Monotone seedSigma := by
   refine Finset.sum_le_sum fun m _ => Real.smoothTransition.monotone ?_
   exact mul_le_mul_of_nonneg_left (by linarith) (le_of_lt seedTDen_pos)
 
-lemma seedSigma_eq_zero_of_nonpos {t : ℝ} (ht : t ≤ 0) : seedSigma t = 0 := by
+private lemma seedSigma_eq_zero_of_nonpos {t : ℝ} (ht : t ≤ 0) : seedSigma t = 0 := by
   unfold seedSigma
   suffices h : ∑ m ∈ Finset.range 4,
       Real.smoothTransition ((seedTDen : ℝ) * (t - (m : ℝ) / 4)) = 0 by
@@ -425,7 +421,7 @@ lemma hasDerivAt_seedS1 (t : ℝ) : HasDerivAt seedS1 (-seedSigma t * seedS1 t) 
   unfold seedS1
   ring
 
-lemma seedS1_eq_neg_three_of_nonpos {t : ℝ} (ht : t ≤ 0) : seedS1 t = -3 := by
+private lemma seedS1_eq_neg_three_of_nonpos {t : ℝ} (ht : t ≤ 0) : seedS1 t = -3 := by
   unfold seedS1
   rw [seedIsig_eq_zero_of_nonpos ht, neg_zero, Real.exp_zero, mul_one]
 
@@ -442,7 +438,7 @@ lemma seedQS1Sq_eq_mul_seedS1_sq (t : ℝ) :
 /-! ### 2. Smoothly clamped ODE vector field `seedVecField` and global `C^∞` solution `seedY` -/
 
 /-- Exact discriminant expression `R(σ, s, T) = T² + (1/2)(3/2 - σ - 3 s T)`. -/
-def seedDiscRRaw (sig s T : ℝ) : ℝ :=
+@[expose] def seedDiscRRaw (sig s T : ℝ) : ℝ :=
   T ^ 2 + (1 / 2 : ℝ) * ((3 / 2 : ℝ) - sig - 3 * s * T)
 
 /-- Clamped inverse square root `(clampPos (1/4) W)^{-1/2}`. -/
@@ -1436,9 +1432,6 @@ private lemma seedDVec_add (u v : Vec3) : seedDVec (u + v) = seedDVec u + seedDV
   ext i; fin_cases i <;> simp [seedDVec] <;> ring
 
 private lemma seedDVec_sub (u v : Vec3) : seedDVec (u - v) = seedDVec u - seedDVec v := by
-  ext i; fin_cases i <;> simp [seedDVec] <;> ring
-
-private lemma seedDVec_smul (c : ℝ) (u : Vec3) : seedDVec (c • u) = c • seedDVec u := by
   ext i; fin_cases i <;> simp [seedDVec] <;> ring
 
 private lemma hasDerivAt_seedDVec {f : ℝ → Vec3} {f' : Vec3} {t : ℝ}

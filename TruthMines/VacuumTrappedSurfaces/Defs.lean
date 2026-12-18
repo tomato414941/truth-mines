@@ -161,7 +161,7 @@ def meanCurvature3 (g : Sym2Field3) (F : Vec3 → ℝ) (x : Vec3) : ℝ :=
     ∑ a : Fin 3, ∑ b : Fin 3, tangentialProj3 g F x a b *
       (pderiv3 a (pderiv3 b F) x - ∑ c : Fin 3, christoffel3 g x c a b * pderiv3 c F x)
 
-/-- Luk–Moschidis Definition 3.3 (`arXiv:2204.09855v3`, p. 6): a compact embedded closed
+/-- Luk–Moschidis Definition 3.3 (`arXiv:2204.09855v3`, Section 3.3, p. 5): a compact embedded closed
 `2`-surface `S ⊆ Ω` is a **trapped surface** in `(Ω, g, k)` if both outgoing and ingoing null
 expansions are strictly negative everywhere on `S`:
 `tr_{S,g} k + H_g < 0` and `tr_{S,g} k - H_g < 0`. -/
@@ -170,21 +170,6 @@ def IsTrappedSurface3 (g k : Sym2Field3) (S : ClosedSurface3) (Ω : Set Vec3) : 
   ∀ x ∈ S.carrier,
     surfaceTrace3 g k S.definingFn x + meanCurvature3 g S.definingFn x < 0 ∧
     surfaceTrace3 g k S.definingFn x - meanCurvature3 g S.definingFn x < 0
-
-lemma isTrappedSurface3_iff_abs_meanCurvature_lt (g k : Sym2Field3)
-    (S : ClosedSurface3) (Ω : Set Vec3) :
-    IsTrappedSurface3 g k S Ω ↔
-      S.carrier ⊆ Ω ∧
-      ∀ x ∈ S.carrier, |meanCurvature3 g S.definingFn x| < -surfaceTrace3 g k S.definingFn x := by
-  constructor
-  · rintro ⟨hsub, htrap⟩
-    refine ⟨hsub, fun x hx => abs_lt.mpr ?_⟩
-    obtain ⟨hplus, hminus⟩ := htrap x hx
-    exact ⟨by linarith, by linarith⟩
-  · rintro ⟨hsub, habs⟩
-    refine ⟨hsub, fun x hx => ?_⟩
-    have hlt := abs_lt.mp (habs x hx)
-    exact ⟨by linarith [hlt.2], by linarith [hlt.1]⟩
 
 /-! ### 2. `L²` Plancherel Fourier transform and `H^{3/2} × H^{1/2}` restriction norms on `Ω ⊆ ℝ³` -/
 
@@ -306,11 +291,11 @@ def MemH32Restrict3 (Ω : Set Vec3) (f : Vec3 → ℝ) : Prop :=
 def h32RestrictNorm3 (Ω : Set Vec3) (f : Vec3 → ℝ) : ℝ :=
   sInf {r : ℝ | ∃ u : Vec3 → ℝ, MemH32_3 u ∧ Set.EqOn u f Ω ∧ r = h32Norm3 u}
 
-/-- Cartesian component sum `∑_{i,j=1}^3 ‖T_{ij}‖_{H^{3/2}(Ω)}` (Luk–Moschidis Section 3.4, p. 7). -/
+/-- Cartesian component sum `∑_{i,j=1}^3 ‖T_{ij}‖_{H^{3/2}(Ω)}` (Luk–Moschidis Section 3.5, Definitions 3.8–3.9, p. 7). -/
 def sym2H32RestrictNorm3 (Ω : Set Vec3) (T : Sym2Field3) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3, h32RestrictNorm3 Ω (fun x => T x i j)
 
-/-- Cartesian component sum `∑_{i,j=1}^3 ‖T_{ij}‖_{H^{1/2}(Ω)}` (Luk–Moschidis Section 3.4, p. 7). -/
+/-- Cartesian component sum `∑_{i,j=1}^3 ‖T_{ij}‖_{H^{1/2}(Ω)}` (Luk–Moschidis Section 3.5, Definitions 3.8–3.9, p. 7). -/
 def sym2H12RestrictNorm3 (Ω : Set Vec3) (T : Sym2Field3) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3, h12RestrictNorm3 Ω (fun x => T x i j)
 
@@ -331,23 +316,5 @@ lemma h32RestrictNorm3_le_of_eqOn {Ω : Set Vec3} {f u : Vec3 → ℝ}
     rintro r ⟨v, -, -, rfl⟩
     exact h32Norm3_nonneg v
   · exact ⟨u, hu, heq, rfl⟩
-
-lemma h12RestrictNorm3_nonneg (Ω : Set Vec3) (f : Vec3 → ℝ) :
-    0 ≤ h12RestrictNorm3 Ω f := by
-  unfold h12RestrictNorm3
-  by_cases hne : ({r : ℝ | ∃ u : Vec3 → ℝ, MemH12_3 u ∧ Set.EqOn u f Ω ∧ r = h12Norm3 u}).Nonempty
-  · refine le_csInf hne ?_
-    rintro r ⟨v, -, -, rfl⟩
-    exact h12Norm3_nonneg v
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sInf_empty]
-
-lemma h32RestrictNorm3_nonneg (Ω : Set Vec3) (f : Vec3 → ℝ) :
-    0 ≤ h32RestrictNorm3 Ω f := by
-  unfold h32RestrictNorm3
-  by_cases hne : ({r : ℝ | ∃ u : Vec3 → ℝ, MemH32_3 u ∧ Set.EqOn u f Ω ∧ r = h32Norm3 u}).Nonempty
-  · refine le_csInf hne ?_
-    rintro r ⟨v, -, -, rfl⟩
-    exact h32Norm3_nonneg v
-  · rw [Set.not_nonempty_iff_eq_empty.mp hne, Real.sInf_empty]
 
 end TruthMines.VacuumTrappedSurfaces

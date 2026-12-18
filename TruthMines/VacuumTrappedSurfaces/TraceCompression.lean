@@ -298,24 +298,6 @@ lemma vanish_two_of_vanish_seven_fourths_x {F : Vec3 × ℝ → ℝ} (i : Fin 3)
     rw [hev]
     simp
 
-lemma vanish_two_of_vanish_seven_fourths_w {F : Vec3 × ℝ → ℝ}
-    (hsupp : ∀ p : Vec3 × ℝ, (7 / 4 : ℝ) ≤ ‖p.1‖ ∨ (7 / 4 : ℝ) ≤ |p.2| → F p = 0) :
-    ∀ p : Vec3 × ℝ, (7 / 4 : ℝ) < ‖p.1‖ ∨ (7 / 4 : ℝ) < |p.2| → pderiv4_w F p = 0 := by
-  rintro ⟨x, w⟩ (hx | hw)
-  · have hev : (fun t : ℝ => F (x, t)) = 0 :=
-      funext fun t => hsupp (x, t) (Or.inl (le_of_lt hx))
-    unfold pderiv4_w
-    rw [hev]
-    simp
-  · have hev : (fun t : ℝ => F (x, t)) =ᶠ[nhds w] 0 := by
-      have hopen : IsOpen {t : ℝ | (7 / 4 : ℝ) < |t|} :=
-        isOpen_lt continuous_const continuous_abs
-      filter_upwards [hopen.mem_nhds hw] with t ht
-      exact hsupp (x, t) (Or.inr (le_of_lt ht))
-    unfold pderiv4_w
-    rw [hev.deriv_eq]
-    simp
-
 lemma hasCompactSupport_slice3_of_vanish_two {g : Vec3 → ℝ}
     (hg : ∀ x : Vec3, (2 : ℝ) ≤ ‖x‖ → g x = 0) :
     HasCompactSupport g := by
