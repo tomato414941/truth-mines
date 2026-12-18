@@ -73,6 +73,7 @@ theorem multilinear_homogeneous {ι ο : Type} [Fintype ι] [Fintype ο] (T : Te
   have he := IsHomogeneous.prod Finset.univ
     (fun i : Fin n => (X (Sum.inl (i,f i)) : Form n ι ο K)) (fun _ => 1)
     (fun _ _ => isHomogeneous_X K _)
+  -- Disambiguate from `Core.Algebra.TensorStrength.shift` (opened via `Factors` and `Generator`).
   simpa [Core.Algebra.PartitionRank.shift] using he.C_mul (T f o)
 
 /-- Negative answer to Adiprasito–Kazhdan–Ziegler Conjecture 1.7 in

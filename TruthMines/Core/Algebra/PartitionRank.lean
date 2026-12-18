@@ -12,6 +12,7 @@ import Mathlib.Data.Fintype.Sum
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.RingTheory.MvPolynomial.Basic
 import TruthMines.Core.FieldTheory.InseparableGeneration
+import TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization
 
 /-!
 # Coordinate Partition Rank, Lagrange Extension-Tower Copies, and Leibniz Pivot Extraction
@@ -30,9 +31,8 @@ partition subrank, square matrix multiplication subrank, and Kronecker slice-ran
 * **Lagrange block mixing and algebraic extension-tower copies**: `mix`, `Copies`, `tower`,
   `entries`, `entries_finite`, `restrict`, `polynomial`, and `block`.
 * **Slotwise Leibniz derivatives, nonvanishing specialization, and partition extraction**: `diff`,
-  `diff_add`, `diff_sum`, `diff_factor`, `shift`, `recover`, `point`, `split_derivatives`,
-  `decompose`, `extract`, and the associated multilinear polynomial `Variables`, `Form`, and
-  `multilinear`.
+  `diff_add`, `diff_sum`, `diff_factor`, `shift`, `recover`, `split_derivatives`, `decompose`,
+  `extract`, and the associated multilinear polynomial `Variables`, `Form`, and `multilinear`.
 -/
 
 open Finset IntermediateField Module MvPolynomial
@@ -730,12 +730,6 @@ theorem recover {V K ι ο : Type} [Field K] [Fintype ι] {n : ℕ} {e : Fin n �
     rw [diff_factor _ _ _ _ (by simp), hh]
   simp [hc]
 
-/-- Over an infinite field, every nonzero multivariate polynomial admits a nonvanishing point. -/
-theorem point {V K : Type} [Field K] [Infinite K] (Q : MvPolynomial V K) (hQ : Q ≠ 0) :
-    ∃ b : V → K, eval b Q ≠ 0 := by
-  by_contra! h
-  exact hQ (MvPolynomial.funext fun b => by simp [h])
-
 private theorem errors {V K ι : Type} [Field K] [Infinite K] {n : ℕ}
     (e : Fin n × ι → V) (y : Fin n → ι → MvPolynomial V K)
     (q : Fin n → MvPolynomial V K) (t : Finset (Fin n × ι)) (hq : ∀ i, q i ≠ 0)
@@ -743,7 +737,10 @@ private theorem errors {V K ι : Type} [Field K] [Infinite K] {n : ℕ}
     ∃ (b : V → K) (a : Fin n → ι → K) (R : ↥t → MvPolynomial V K),
       eval b (∏ i, q i) ≠ 0 ∧ (∀ k, eval b (R k) = 0) ∧
       ∀ i j, q i * shift e a i j - y i j ∈ Ideal.span (Set.range R) := by
-  obtain ⟨b, hbProd⟩ := point (∏ i, q i) (prod_ne_zero_iff.mpr fun i _ => hq i)
+  obtain ⟨b, hb0⟩ :=
+    TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization.exists_base_nonzero
+      K (E := K) (p := ∏ i, q i) (prod_ne_zero_iff.mpr fun i _ => hq i)
+  have hbProd : eval b (∏ i, q i) ≠ 0 := by simpa using hb0
   have hb (i : Fin n) : eval b (q i) ≠ 0 := by
     rw [map_prod, prod_ne_zero_iff] at hbProd
     exact hbProd i (mem_univ i)

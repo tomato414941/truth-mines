@@ -1,5 +1,5 @@
-import TruthMines.Core.Algebra.PartitionRank
-import Mathlib.Algebra.MvPolynomial.Funext
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
+import TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization
 
 /-!
 A polynomial matrix with no injective specialization has a polynomial
@@ -8,7 +8,7 @@ principal open set available for specialization.
 -/
 
 open Finset MvPolynomial
-open TruthMines.Core.Algebra.PartitionRank (point)
+open TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization (exists_base_nonzero)
 
 namespace TruthMines.PartitionSubrank
 noncomputable section
@@ -69,8 +69,8 @@ private theorem specialize [Infinite K] (s : Finset J) (H : J → O → MvPolyno
   classical
   induction s using Finset.induction_on generalizing H Q with
   | empty =>
-    obtain ⟨b,hb⟩ := point Q hQ
-    exact ⟨b,hb,by simp [Free]⟩
+    obtain ⟨b,hb⟩ := exists_base_nonzero K (E := K) hQ
+    exact ⟨b,by simpa using hb,by simp [Free]⟩
   | @insert a s ha ih =>
     obtain ⟨u,hu,h'⟩ := reduce ha h
     obtain ⟨b,hb,hb'⟩ := ih _ _ (mul_ne_zero hQ hu) h'
