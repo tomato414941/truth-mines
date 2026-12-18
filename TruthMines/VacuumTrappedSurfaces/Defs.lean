@@ -17,7 +17,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 Core coordinate-geometric and functional-analytic definitions on `ℝ³`
 (`Vec3 := EuclideanSpace ℝ (Fin 3)`) for the unconditional negative resolution of the open
 question of Jonathan Luk and Georgios Moschidis (*Pure Appl. Math. Q.* **20** (2024), no. 4,
-1511–1531, `arXiv:2204.09855v3`, Section 1, p. 2):
+1463–1504, `arXiv:2204.09855v3`, Section 1, p. 2):
 
 * Exact nonlinear 3D Einstein vacuum constraint equations (`SatisfiesVacuumConstraints3`):
   `R(g) + (tr_g k)² - |k|_g² = 0` and `(div_g k)_i - ∂_i (tr_g k) = 0`.
@@ -125,7 +125,10 @@ lemma SatisfiesVacuumConstraints3.mono {g k : Sym2Field3} {Ω₁ Ω₂ : Set Vec
 
 /-- Compact embedded `C²` closed `2`-surface `S = {x ∈ ℝ³ | definingFn x = 0}` in `ℝ³`,
 encoded as the regular zero level set of a global `C²` function `definingFn : ℝ³ → ℝ` and
-oriented by the outward unit normal pointing toward `{x | 0 < definingFn x}`. -/
+oriented by the outward unit normal pointing toward `{x | 0 < definingFn x}`. Concrete trapped
+spheres in our construction are given explicitly by `roundSphere3 r hr` (`DiffeoPullback.lean`),
+whose defining function `‖x‖² - r²` is `C^∞` smooth and whose carrier `{x ∈ ℝ³ | ‖x‖ = r}` is a
+connected round `2`-sphere. -/
 structure ClosedSurface3 where
   definingFn : Vec3 → ℝ
   contDiff_definingFn : ContDiff ℝ 2 definingFn

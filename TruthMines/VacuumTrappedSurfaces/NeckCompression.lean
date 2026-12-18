@@ -1155,19 +1155,18 @@ lemma trappedRadiusNeck_pos (n : ℕ) : 0 < trappedRadiusNeck n := by
   unfold trappedRadiusNeck
   exact div_pos (by norm_num) (muNeck_pos n)
 
-/-- Smooth embedded round `2`-sphere `{‖x‖ = r_{*,n}}` for the `n`-th compressed vacuum dataset. -/
-def trappedSphereNeck (n : ℕ) : ClosedSurface3 :=
-  roundSphere3 (trappedRadiusNeck n) (trappedRadiusNeck_pos n)
-
-/-- For every `n ≥ 1`, `trappedSphereNeck n` is a smooth compact embedded round
-trapped `2`-sphere strictly inside `B(0, 1) ⊂ ℝ³` for `(gNeck n gSeed, kNeck n kSeed)` whenever
-`(gSeed, kSeed)` agrees with the flat-Kasner slice `(I_3, kasnerMat3)` on `{‖y‖ ≤ 21/10}`. -/
+/-- For every `n ≥ 1`, the explicit `C^∞` smooth connected round `2`-sphere
+`roundSphere3 (trappedRadiusNeck n) (trappedRadiusNeck_pos n)` of radius
+`r_{*,n} = (41 / 20) / 2^{5n + 2^n} < 1` is a trapped `2`-sphere strictly inside `B(0, 1) ⊂ ℝ³`
+for `(gNeck n gSeed, kNeck n kSeed)` whenever `(gSeed, kSeed)` agrees with the flat-Kasner slice
+`(I_3, kasnerMat3)` on `{‖y‖ ≤ 21/10}`. -/
 theorem isTrappedSurface3_gNeck_kNeck {n : ℕ} (hn : 1 ≤ n) {gSeed kSeed : Sym2Field3}
     (hcore_g : ∀ y : Vec3, ‖y‖ ≤ (21 / 10 : ℝ) → gSeed y = 1)
     (hcore_k : ∀ y : Vec3, ‖y‖ ≤ (21 / 10 : ℝ) → kSeed y = kasnerMat3) :
-    (trappedSphereNeck n).carrier ⊆ Metric.ball (0 : Vec3) 1 ∧
+    trappedRadiusNeck n < 1 ∧
       IsTrappedSurface3 (gNeck n gSeed) (kNeck n kSeed)
-        (trappedSphereNeck n) (Metric.ball (0 : Vec3) 1) := by
+        (roundSphere3 (trappedRadiusNeck n) (trappedRadiusNeck_pos n))
+        (Metric.ball (0 : Vec3) 1) := by
   have hpow4 : (16 : ℝ) ≤ (2 : ℝ) ^ (4 * n) := by
     have h4 : 4 ≤ 4 * n := by omega
     calc (16 : ℝ) = (2 : ℝ) ^ 4 := by norm_num
@@ -1190,18 +1189,13 @@ theorem isTrappedSurface3_gNeck_kNeck {n : ℕ} (hn : 1 ≤ n) {gSeed kSeed : Sy
     dsimp [rBall]
     rw [div_lt_one (muNeck_pos n)]
     linarith
-  have hsub_carrier : (trappedSphereNeck n).carrier ⊆ Metric.ball (0 : Vec3) 1 := by
-    intro x hx
-    have hxnorm : ‖x‖ = trappedRadiusNeck n :=
-      (mem_roundSphere3_carrier_iff (trappedRadiusNeck_pos n) x).mp hx
-    rw [Metric.mem_ball, dist_zero_right, hxnorm]
-    linarith
-  refine ⟨hsub_carrier, ?_⟩
+  have hrStar_lt_one : trappedRadiusNeck n < 1 := lt_trans hrStar_lt_rBall hrBall_lt_one
+  refine ⟨hrStar_lt_one, ?_⟩
   let U : Set Vec3 := Metric.ball (0 : Vec3) rBall
   have hU_open : IsOpen U := Metric.isOpen_ball
   have hU_sub_Ω : U ⊆ Metric.ball (0 : Vec3) 1 :=
     Metric.ball_subset_ball (le_of_lt hrBall_lt_one)
-  have hS_sub_U : (trappedSphereNeck n).carrier ⊆ U := by
+  have hS_sub_U : (roundSphere3 (trappedRadiusNeck n) (trappedRadiusNeck_pos n)).carrier ⊆ U := by
     intro x hx
     have hxnorm : ‖x‖ = trappedRadiusNeck n :=
       (mem_roundSphere3_carrier_iff (trappedRadiusNeck_pos n) x).mp hx

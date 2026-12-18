@@ -3355,17 +3355,18 @@ private theorem compressed_restrict_norm_bound (S : SeedLift4) {n : ℕ} (hn : 1
   linarith
 
 /-- **Seed-to-counterexample compression theorem**:
-from any `S : SeedLift4`, for every `ε > 0` there exist `C^∞` smooth 3D Einstein vacuum initial
-data `(g, k)` on all of `ℝ³` and an explicit smooth compact embedded round `2`-sphere
-`S_trap ⊂ B(0, 1) ⊂ ℝ³` which is a trapped surface for `(g, k)` inside `B(0, 1)` while satisfying
+from any `S : SeedLift4`, for every `ε > 0` there exist globally `C^∞` smooth 3D Einstein vacuum
+initial data `(g, k)` on all of `ℝ³` and a radius `0 < r < 1` such that the explicit `C^∞` smooth
+connected compact embedded round `2`-sphere `roundSphere3 r hr` (`{x ∈ ℝ³ | ‖x‖ = r} ⊂ B(0, 1)`)
+is a trapped surface for `(g, k)` inside `B(0, 1)` while satisfying
 `‖g - e‖_{H^{3/2}(B(0, 1))} + ‖k‖_{H^{1/2}(B(0, 1))} < ε`. -/
 theorem exists_compressed_vacuum_trapped_surface (S : SeedLift4) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (g k : Sym2Field3) (S_trap : ClosedSurface3),
+    ∃ (g k : Sym2Field3) (r : ℝ) (hr : 0 < r),
+      r < 1 ∧
       (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => g x i j)) ∧
       (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => k x i j)) ∧
       SatisfiesVacuumConstraints3 g k Set.univ ∧
-      S_trap.carrier ⊆ Metric.ball (0 : Vec3) 1 ∧
-      IsTrappedSurface3 g k S_trap (Metric.ball (0 : Vec3) 1) ∧
+      IsTrappedSurface3 g k (roundSphere3 r hr) (Metric.ball (0 : Vec3) 1) ∧
       (∀ i j : Fin 3,
         MemH32Restrict3 (Metric.ball (0 : Vec3) 1) (fun x => (g - euclidMetric3) x i j)) ∧
       (∀ i j : Fin 3,
@@ -3378,7 +3379,7 @@ theorem exists_compressed_vacuum_trapped_surface (S : SeedLift4) {ε : ℝ} (hε
   let n : ℕ := 2 * m
   have hn : 1 ≤ n := by dsimp only [n, m]; omega
   obtain ⟨hmemG, hmemK, hnorm⟩ := compressed_restrict_norm_bound S hn
-  obtain ⟨hsub, htrap⟩ := isTrappedSurface3_gNeck_kNeck hn S.core_g S.core_k
+  obtain ⟨hr_lt_one, htrap⟩ := isTrappedSurface3_gNeck_kNeck hn S.core_g S.core_k
   have hvac := satisfiesVacuumConstraints3_gNeck_kNeck n
     (fun p q => ((S.g_smooth p q).of_le (by simp)))
     (fun p q => ((S.k_smooth p q).of_le (by simp)))
@@ -3403,9 +3404,10 @@ theorem exists_compressed_vacuum_trapped_surface (S : SeedLift4) {ε : ℝ} (hε
     have h2pos : (0 : ℝ) < (2 : ℝ) ^ m := by positivity
     rw [← div_eq_mul_inv, div_lt_iff₀ h2pos]
     linarith
-  refine ⟨gNeck n S.gSeed, kNeck n S.kSeed, trappedSphereNeck n,
+  refine ⟨gNeck n S.gSeed, kNeck n S.kSeed,
+    trappedRadiusNeck n, trappedRadiusNeck_pos n, hr_lt_one,
     contDiff_infty_gNeck_entry S n, contDiff_infty_kNeck_entry S n,
-    hvac, hsub, htrap, hmemG, hmemK, ?_⟩
+    hvac, htrap, hmemG, hmemK, ?_⟩
   rw [hsqrt_n] at hnorm
   exact lt_of_le_of_lt hnorm hlt_ε
 

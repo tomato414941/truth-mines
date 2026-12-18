@@ -2,7 +2,7 @@
 
 This directory formalizes an unconditional negative resolution of the open question posed by
 Jonathan Luk and Georgios Moschidis (*On the non-existence of trapped surfaces under
-low-regularity bounds*, *Pure Appl. Math. Q.* **20** (2024), no. 4, 1511–1531,
+low-regularity bounds*, *Pure Appl. Math. Q.* **20** (2024), no. 4, 1463–1504,
 [`arXiv:2204.09855v3`](https://arxiv.org/abs/2204.09855), Section 1, p. 2, immediately after
 Propositions 1.3–1.4):
 
@@ -32,20 +32,22 @@ $H^{3/2} \times H^{1/2}$:
 
 Our headline theorem **`exists_smooth_vacuum_trapped_surface_small_H32_H12`** (`Main.lean`) breaks
 spherical symmetry via an axisymmetric flat-Kasner interior core glued through a radial nonlinear
-vacuum constraint ODE and compressed by a logarithmic radial neck diffeomorphism:
+vacuum constraint ODE and compressed by a dyadic logarithmic radial neck diffeomorphism:
 
-$$\forall \varepsilon > 0,\quad \exists (g, k) \in C^\infty(\mathbb{R}^3; S^2 T^*\mathbb{R}^3),\ \exists S_{\mathrm{trap}} \subset B(0, 1),$$
+$$\forall \varepsilon > 0,\quad \exists (g, k) \in C^\infty(\mathbb{R}^3; S^2 T^*\mathbb{R}^3),\ \exists r \in (0, 1),$$
 
 such that:
 
 1. **Exact global 3D Einstein vacuum constraints (`SatisfiesVacuumConstraints3 g k Set.univ`)**:
    $(g, k)$ is a globally smooth Riemannian metric and symmetric $(0, 2)$-tensor satisfying
    $$R[g] + (\operatorname{tr}_g k)^2 - \|k\|_g^2 = 0, \qquad (\operatorname{div}_g k)_i - \partial_i(\operatorname{tr}_g k) = 0 \qquad \text{everywhere on } \mathbb{R}^3.$$
-2. **Smooth compact embedded trapped $2$-sphere (`IsTrappedSurface3 g k S_trap (Metric.ball 0 1)`)**:
-   $S_{\mathrm{trap}} = \partial B(0, e^{-n}) \subset B(0, 1)$ is a smooth compact embedded round
-   $2$-sphere on which both null mean curvatures are strictly negative (Definition 3.3, Section 3.3,
-   p. 5 of `arXiv:2204.09855v3`):
-   $$\operatorname{tr}_{\not g}(k + h_g) < 0, \qquad \operatorname{tr}_{\not g}(k - h_g) < 0 \qquad \text{everywhere on } S_{\mathrm{trap}}.$$
+2. **Explicit smooth connected compact embedded trapped $2$-sphere
+   (`IsTrappedSurface3 g k (roundSphere3 r hr) (Metric.ball 0 1)`)**:
+   `roundSphere3 r hr` is the explicit $C^\infty$ smooth, connected round Euclidean $2$-sphere
+   $S_r = \{x \in \mathbb{R}^3 : \|x\| = r\} \subset B(0, 1)$ (defined by $\|x\|^2 - r^2 = 0$ at
+   radius $r = r_{*,n} = \frac{41/20}{\mu_n} < 1$ with $\mu_n = 2^{5n + 2^n}$), on which both null
+   mean curvatures are strictly negative (Definition 3.3, Section 3.3, p. 5 of `arXiv:2204.09855v3`):
+   $$\operatorname{tr}_{\not g}(k + h_g) < 0, \qquad \operatorname{tr}_{\not g}(k - h_g) < 0 \qquad \text{everywhere on } S_r.$$
 3. **Arbitrarily small $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$ open-domain restriction norm**:
    $$\|g - e\|_{H^{3/2}(B(0, 1))} + \|k\|_{H^{1/2}(B(0, 1))} < \varepsilon,$$
    where $\|\phi\|_{H^s(\Omega)} = \sum_{i,j=1}^3 \inf\{\|\tilde\phi_{ij}\|_{H^s(\mathbb{R}^3)} : \tilde\phi_{ij}|_\Omega = \phi_{ij}\}$
@@ -58,14 +60,15 @@ such that:
 ### Scope Note (Local $B(0, 1)$ Restriction Norm vs. Global $H^{3/2}(\mathbb{R}^3)$)
 
 While $(g, k)$ is globally $C^\infty$ and satisfies the vacuum constraint equations on all of
-$\mathbb{R}^3$, at spatial infinity our seed decays as $g(x) - I_3 = O(|x|^{-1/2})$ and
-$\partial g(x), k(x) = O(|x|^{-3/2})$ as $|x| \to \infty$. Thus $(g - e)|_{B(0, 1)}$ has
-arbitrarily small $H^{3/2}(B(0, 1))$ restriction norm (matching the local domain formulation of
-Theorem 1.1, Propositions 1.3–1.4, and Definition 3.9, and showing that Theorem 1.1's
+$\mathbb{R}^3$, our exterior decay estimates prove upper bounds
+$\partial^m(g - I_3)(x) = O(|x|^{-1/2 - m})$ ($m \le 2$) and
+$\partial^m k(x) = O(|x|^{-5/4 - m})$ ($m \le 1$) as $|x| \to \infty$. Thus $(g - e, k)|_{B(0, 1)}$
+has arbitrarily small $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$ restriction norm—matching the
+local ball formulation of Propositions 1.3–1.4 and Definition 3.9, and showing that Theorem 1.1's
 $B^{3/2}_{2,1}(\Omega) \times B^{1/2}_{2,1}(\Omega)$ threshold cannot be relaxed to
-$H^{3/2}(\Omega) \times H^{1/2}(\Omega)$ even for smooth vacuum data), whereas $(g - e)$ does not
-have finite global $L^2(\mathbb{R}^3)$ norm on all of $\mathbb{R}^3$ (compare Proposition 1.2 and
-Problems 2.1–2.2 of `arXiv:2204.09855v3`).
+$H^{3/2}(\Omega) \times H^{1/2}(\Omega)$ even for smooth vacuum data—whereas this construction does
+not bound the global norm $\|g - e\|_{H^{3/2}(\mathbb{R}^3)} + \|k\|_{H^{1/2}(\mathbb{R}^3)}$ on
+all of $\mathbb{R}^3$ (compare Proposition 1.2 and Problems 2.1–2.2 of `arXiv:2204.09855v3`).
 
 ## Proof Architecture & Module Layout
 
@@ -74,11 +77,12 @@ Problems 2.1–2.2 of `arXiv:2204.09855v3`).
    $2$-surfaces and trapped-surface condition (`ClosedSurface3`, `IsTrappedSurface3`), Mathlib $L^2$
    Plancherel Fourier transform (`l2Fourier3`), and open-domain restriction norms
    (`sym2H32RestrictNorm3`, `sym2H12RestrictNorm3`).
-2. **`DiffeoPullback.lean`** — Flat-Kasner interior core `(I_3, diag(-2, -2, 1))`, round trapped
-   spheres (`isTrappedSurface3_of_eqOn_scaledKasner`, where $\operatorname{tr}_S k = -3 + \cos^2\theta \le -2$
-   strictly dominates $|H_e| = 2/R$ on $R = 3/2$), homothety invariance
-   (`SatisfiesVacuumConstraints3.constScale`), and full $C^3$ diffeomorphism pullback invariance
-   (`SatisfiesVacuumConstraints3.pullback`).
+2. **`DiffeoPullback.lean`** — Flat-Kasner interior core $(I_3, \operatorname{diag}(-2, -2, 1))$ on
+   $\{|y| \le 21/10\}$, round trapped spheres (`roundSphere3`,
+   `isTrappedSurface3_of_eqOn_scaledKasner`, where on the seed sphere of radius $R = 41/20 < 21/10$
+   the tangential trace $\operatorname{tr}_S k = -1 - 3\cos^2\theta \le -1$ strictly dominates
+   $|H_e| = 2/R = 40/41 < 1$), homothety invariance (`SatisfiesVacuumConstraints3.constScale`), and
+   full $C^3$ diffeomorphism pullback invariance (`SatisfiesVacuumConstraints3.pullback`).
 3. **`TraceCompression.lean`** — 4D-to-3D hyperplane Fourier trace inequalities
    (`memH12_3_of_lift4`, `memH32_3_of_lift4`) controlling $\|u(\cdot, 0)\|_{H^s(\mathbb{R}^3)}^2$
    by explicit integrals of 4D Cartesian partial derivatives on $\mathbb{R}^3 \times \mathbb{R}$.
@@ -86,20 +90,23 @@ Problems 2.1–2.2 of `arXiv:2204.09855v3`).
    integration engine (`integral_le_dyadic_rad4_shells`), logarithmic radial neck profile
    `neckScale n`, global $C^\infty$ diffeomorphisms `neckDiffeo3 n`, pulled-back/rescaled vacuum
    family `(gNeck n, kNeck n)` (`satisfiesVacuumConstraints3_gNeck_kNeck`), and compressed trapped
-   spheres $S_n = \partial B(0, e^{-n}) \subset B(0, 1)$ (`isTrappedSurface3_gNeck_kNeck`).
+   round spheres `roundSphere3 (trappedRadiusNeck n) (trappedRadiusNeck_pos n)` of radius
+   $r_{*,n} = (41/20) / 2^{5n + 2^n} < 1$ (`isTrappedSurface3_gNeck_kNeck`).
 5. **`NeckDecay.lean`** — Abstract 4D-lifted vacuum seed interface (`SeedLift4`), homogeneous
    second-order product/chain estimates across the logarithmic neck, dyadic shell bounds yielding
-   $O(n^{-1/2})$ norm decay (`compressed_restrict_norm_bound` at $n = 2m$ via `lambdaCore`), and
-   the seed-to-counterexample engine (`exists_compressed_vacuum_trapped_surface`).
+   quantitative $O(2^{-n/2})$ norm decay (`compressed_restrict_norm_bound`, evaluated at $n = 2m$
+   via $\sqrt{\Lambda_n} = 2^{-m}$), and the seed-to-counterexample engine
+   (`exists_compressed_vacuum_trapped_surface`).
 6. **`SeedCert.lean`** — Pure-kernel (`by decide`, depending only on `[propext]`) 67-segment
    degree-7 Pell–Chebyshev and division-free $3 \times 3$ Sylvester SOS certificate
    (`checkAllSeedSegs_eq_true`) enclosing the nonlinear radial vacuum ODE transition on $[0, 11/2]$
    using $2^{40}$ integer fixed-point arithmetic and 13-term Taylor exponential bounds.
 7. **`SeedODE.lean`** — Global $C^\infty$ Picard–Lindelöf solution `(seedW, seedPi, seedT)` of
    the regularized radial vacuum ODE, complete soundness proof from `checkAllSeedSegs_eq_true` over
-   $[0, 11/2]$ (`r(11/2) < 3 \times 10^{-4}`), analytic contraction invariant box on $[11/2, \infty)$,
-   strict positivity of the Hamiltonian radicand (`seedDiscR_pos`), and global $O(e^{-t/2})$ /
-   $O(e^{-5t/4})$ exponential decay (`exists_seed_global_decay`).
+   $[0, 11/2]$ (`r(11/2) < 3 \times 10^{-4}`), analytic contraction invariant box on
+   $[11/2, \infty)$, strict positivity of the square-root discriminant (`seedRho_bounds`,
+   `seedRho_sq`), and global $O(e^{-t/2})$ / $O(e^{-5t/4})$ exponential decay
+   (`exists_seed_global_decay`).
 8. **`VacuumSeed.lean`** — Global $C^\infty$ 3D radial metric `gSeedField` and 6-basis axisymmetric
    extrinsic curvature `kSeedField` with flat-Kasner core on $\{\|y\| \le 21/10\}$, closed-form
    verification of the 3D Hamiltonian and momentum constraints on $\{2 < \|y\|^2\}$ covering

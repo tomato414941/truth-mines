@@ -14,10 +14,10 @@ This module proves:
    any round sphere `S_r = {x ∈ ℝ³ | ‖x‖² - r² = 0}` lying inside an open set where
    `(g, k) = (Λ² I₃, (Λ μ) diag(-2, -2, 1))` with `0 < Λ`, `0 < r`, and `2 < μ r` satisfies
    `IsTrappedSurface3 g k S_r Ω`.
-2. **Scale invariance of the 3D Einstein vacuum constraints**
-   (`rescaleMetric3`, `rescaleExtrinsic3`, `SatisfiesVacuumConstraints3.rescale`):
-   if `(g, k)` satisfies `SatisfiesVacuumConstraints3` on `ℝ³`, then `(g(λ ·), λ k(λ ·))`
-   satisfies `SatisfiesVacuumConstraints3` on `ℝ³` for every `λ ≠ 0`.
+2. **Homothetic scale invariance of the 3D Einstein vacuum constraints**
+   (`SatisfiesVacuumConstraints3.constScale`):
+   if `(g, k)` is differentiable and satisfies `SatisfiesVacuumConstraints3` on `Ω`, then
+   `(c² • g, c • k)` satisfies `SatisfiesVacuumConstraints3` on `Ω` for every `c ≠ 0`.
 3. **Diffeomorphism pullback invariance of the 3D Einstein vacuum constraints**
    (`pullbackSym2_3`, `SatisfiesVacuumConstraints3.pullback`):
    pulling back any `C²` solution `(g, k)` of `SatisfiesVacuumConstraints3` by a `C³` map
