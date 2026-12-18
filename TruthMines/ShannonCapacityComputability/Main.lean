@@ -5,6 +5,7 @@ import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
 import TruthMines.ShannonCapacityComputability.FourChromaticAuxiliaryFactor
 import TruthMines.ShannonCapacityComputability.GrotzschAuxiliaryFactor
+import TruthMines.ShannonCapacityComputability.ShiftSlopeAuxiliaryFactor
 
 /-!
 # Meiburg's Reversible-Automaton Capacity Equality, Unmixed Quantum NPO Separations, and Auxiliary-Factor Multiplicativity
@@ -14,7 +15,8 @@ results on the quantum and finite-automaton graph-capacity formulations of Alexa
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
 `DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`), and on auxiliary-factor Shannon capacity
-multiplicativity `Λ(G) = α_f(G)` across `χ = 3` and `χ = 4` triangle-free graph families:
+multiplicativity `Λ(G) = α_f(G)` across `χ = 3`, `χ = 4`, and arbitrarily high-chromatic (`χ → ∞`,
+`3 < χ_f → 4`) triangle-free graph families:
 
 ### 1. Exact Equality `Θ_REV(G) = Θ(G)` on Every Nonempty Finite Simple Graph (`GeneralReversibleCapacity.lean`, `PermutationConfig.lean`, `ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
 
@@ -116,7 +118,7 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
   `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
-### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split and Odd-Rank Polynomial-Shift Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`, `GrotzschAuxiliaryFactor.lean`)
+### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split, Odd-Rank Polynomial-Shift, and Layered Shift-Slope Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`, `GrotzschAuxiliaryFactor.lean`, `ShiftSlopeAuxiliaryFactor.lean`)
 
 * **`MonoCrossSplitCert.orderedFit_lexProd`**,
   **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`**,
@@ -152,14 +154,28 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `m ≥ 6` `MonoCrossSplitCert` construction), together with the general pullback corollary
   `Λ(H) = |V(H)| / 2 = α_f(H)` for any finite triangle-free graph `H` admitting a homomorphism
   `H →g μ(C_5)` and a symmetric fractional perfect matching.
+* **`SlopeOrder.fractionalChromaticNumber_le_four`**,
+  **`MonoCrossSplitCert.fractionalChromaticNumber_le_eight`**,
+  **`exists_shiftSlopeGraph_fractionalChromaticNumber_gt`**,
+  **`highChromaticShiftGraph_auxiliaryFactor_summary`**, and
+  **`highChromaticShiftGraph_hom_isEmpty`** (`ShiftSlopeAuxiliaryFactor.lean`):
+  Proves via uniform slope-coin sampling that every finite `SlopeOrder` graph satisfies
+  `χ_f(G) ≤ 4` and every finite `MonoCrossSplitCert` graph satisfies `χ_f(H) ≤ 8`, and constructs
+  the even-layer shift-slope graphs `shiftSlopeGraph M (2 * K)` (`2 K M (M - 1)` vertices), proving
+  `Λ(W(M, 2K)) = K M (M - 1) = α_f(W(M, 2K))` across triangle-free graphs of arbitrarily large
+  chromatic number (`¬ Colorable q` whenever `2 ^ q < M ≤ L` via embedding Erdős & Hajnal's shift
+  graph `Sh(M, 2)`) and fractional chromatic number `3 < χ_f(W(M, 6M)) ≤ 4` (`M ≥ 7`, converging
+  to `4` and ruling out homomorphisms from `highChromaticShiftGraph q` for `q ≥ 3` into any
+  `q`-colorable graph or any `χ_f ≤ 3` graph).
 
 ### Explicit Open Scope Boundaries
 
 * **General auxiliary-factor multiplicativity `Λ(G) = α_f(G)` remains open:** While exact equality
-  holds across the `χ = 3` and `χ = 4` families above (including the Grötzsch graph `μ(C_5)` and
-  every finite triangle-free fractional-perfect-matching graph mapping homomorphically to `μ(C_5)`),
-  whether `Λ(G) = α_f(G)` holds for all nonempty finite simple graphs (including non-circular
-  prime-order circulants and higher-chromatic graphs) remains open.
+  now extends across the `χ = 3` and `χ = 4` families above as well as the arbitrarily
+  high-chromatic (`χ → ∞`, `3 < χ_f → 4`) triangle-free `shiftSlopeGraph` family, whether
+  `Λ(G) = α_f(G)` holds for all nonempty finite simple graphs (including non-circular prime-order
+  circulants such as `Circ(13, {±1, ±5})`, higher-order Mycielskians such as `μ(μ(C_5))`, and
+  graphs with `χ_f(G) > 8` outside `MonoCrossSplitCert`) remains open.
 * **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
   `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
   rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
@@ -529,5 +545,27 @@ theorem grotzsch_auxiliaryFactor_summary :
     hc4, hnc3,
     grotzsch_auxiliaryFactor_eq,
     grotzsch_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
+
+/-- **Unbounded-Chromatic and `3 < χ_f → 4` Triangle-Free Auxiliary-Factor Multiplicativity
+(`ShiftSlopeAuxiliaryFactor.lean`)**:
+For every `q ≥ 3` (including `q = 4`, where `χ ≥ 5`, and arbitrarily large `q`), the explicit
+even-layer shift-slope graph `highChromaticShiftGraph q` is triangle-free, non-`q`-colorable
+(`χ ≥ q + 1`), satisfies `3 < χ_f ≤ 4` (with `4 - ε < χ_f(W(M, 2K)) ≤ 4` attained as `M → ∞`) and
+`α < α_f`, achieves exact auxiliary-factor multiplicativity `Λ = α_f`, and admits no graph
+homomorphism into any `q`-colorable graph or any `χ_f ≤ 3` graph. -/
+theorem shiftSlope_highChromatic_auxiliaryFactor_summary (q : ℕ) (hq : 3 ≤ q) :
+    (highChromaticShiftGraph q).CliqueFree 3 ∧
+      ¬ (highChromaticShiftGraph q).Colorable q ∧
+      (3 : ℝ) < fractionalChromaticNumber (highChromaticShiftGraph q) ∧
+      fractionalChromaticNumber (highChromaticShiftGraph q) ≤ 4 ∧
+      ((highChromaticShiftGraph q).indepNum : ℝ) <
+        fractionalIndependenceNumber (highChromaticShiftGraph q) ∧
+      auxiliaryFactor (highChromaticShiftGraph q) =
+        fractionalIndependenceNumber (highChromaticShiftGraph q) ∧
+      (∀ {ε : ℝ}, 0 < ε → ∃ M K : ℕ, 2 ≤ M ∧ 1 ≤ K ∧
+        4 - ε < fractionalChromaticNumber (shiftSlopeGraph M (2 * K)) ∧
+        fractionalChromaticNumber (shiftSlopeGraph M (2 * K)) ≤ 4) :=
+  let ⟨hcf, hncol, hgt3, hle4, hgap, haux⟩ := highChromaticShiftGraph_auxiliaryFactor_summary q hq
+  ⟨hcf, hncol, hgt3, hle4, hgap, haux, fun hε => exists_shiftSlopeGraph_fractionalChromaticNumber_gt hε⟩
 
 end TruthMines.ShannonCapacityComputability
