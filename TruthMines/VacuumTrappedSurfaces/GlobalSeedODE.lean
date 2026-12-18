@@ -269,7 +269,7 @@ private lemma afSigma_eq_top_of_ge {t : ℝ} (ht : (91 / 4 : ℝ) ≤ t) :
   rw [afSigma_eq_of_ge_one (by linarith), afEta_eq_one_of_two_le (by linarith)]
   norm_num
 
-private lemma afSigma_bounds (t : ℝ) : 0 ≤ afSigma t ∧ afSigma t ≤ (38 / 25 : ℝ) := by
+lemma afSigma_bounds (t : ℝ) : 0 ≤ afSigma t ∧ afSigma t ≤ (38 / 25 : ℝ) := by
   unfold afSigma
   have hs0 := seedSigma_nonneg t
   have hs1 := seedSigma_le t
@@ -2957,10 +2957,10 @@ lemma contDiff_afT : ContDiff ℝ (⊤ : ℕ∞) afT :=
 lemma afW_bounds (t : ℝ) : (1 / 2 : ℝ) ≤ afW t ∧ afW t ≤ 8 :=
   ⟨(afK1_all t).1, (afK1_all t).2.1⟩
 
-private lemma afPi_bounds (t : ℝ) : (-21 : ℝ) ≤ afPi t ∧ afPi t ≤ 3 :=
+lemma afPi_bounds (t : ℝ) : (-21 : ℝ) ≤ afPi t ∧ afPi t ≤ 3 :=
   ⟨(afK1_all t).2.2.1, (afK1_all t).2.2.2.1⟩
 
-private lemma afT_bounds (t : ℝ) : (-1 / 2 : ℝ) ≤ afT t ∧ afT t ≤ 11 / 10 :=
+lemma afT_bounds (t : ℝ) : (-1 / 2 : ℝ) ≤ afT t ∧ afT t ≤ 11 / 10 :=
   ⟨(afK1_all t).2.2.2.2.1, (afK1_all t).2.2.2.2.2.1⟩
 
 private lemma afDiscR_ge_one_hundredth (t : ℝ) :
