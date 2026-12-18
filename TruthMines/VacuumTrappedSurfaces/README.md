@@ -1,4 +1,4 @@
-# Smooth 3D Einstein Vacuum Trapped Surfaces Arbitrarily Close to Minkowski in $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$
+# Trapped 2-Spheres in Smooth 3D Einstein Vacuum Initial Data with Arbitrarily Small $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$ Norm
 
 This directory formalizes an unconditional negative resolution of the open question posed by
 Jonathan Luk and Georgios Moschidis (*On the non-existence of trapped surfaces under
@@ -33,14 +33,18 @@ $H^{3/2} \times H^{1/2}$:
 
 Our headline theorem **`exists_smooth_vacuum_trapped_surface_small_H32_H12`** (`Main.lean`) breaks
 spherical symmetry via an axisymmetric Kasner interior core with flat induced metric
-$(I_3, \operatorname{diag}(-2, -2, 1))$ (a flat spatial slice of the $(2/3, 2/3, -1/3)$ Kasner
-vacuum spacetime, satisfying $(\operatorname{tr} k)^2 = \|k\|^2 = 9$) glued through a radial
-nonlinear vacuum constraint ODE and compressed by a dyadic logarithmic radial neck diffeomorphism.
-Inside the compressed core $\{\|x\| \le r_{1,n}\}$, the pulled-back and homothetically rescaled
-metric equals $\Lambda_n^2 I_3$ ($\Lambda_n = 2^{-n}$) rather than $I_3$, which suppresses the
-Cartesian $H^{1/2}$ norm of $k_n$ by $\Lambda_n$, while the logarithmic neck spreads the $O(1)$
-metric transition from $\Lambda_n^2 I_3$ to $I_3$ across ${\sim}2^n$ dyadic scales via the failure
-of $H^{3/2}(\mathbb{R}^3) \hookrightarrow L^\infty(\mathbb{R}^3)$:
+$(I_3, \operatorname{diag}(-2, -2, 1))$ on $\{\|y\| \le 21/10\}$ (a flat spatial slice of the
+$(2/3, 2/3, -1/3)$ Kasner vacuum spacetime, satisfying $(\operatorname{tr} k)^2 = \|k\|^2 = 9$)
+glued through a radial nonlinear vacuum constraint ODE and compressed by a dyadic logarithmic
+radial neck diffeomorphism. On the inner ball $\{\|x\| \le r_{1,n}\}$ ($r_{1,n} = 2^{4n} / \mu_n$,
+$\mu_n = 2^{5n + 2^n}$), `neckDiffeo3 n` acts as the constant dilation $x \mapsto \mu_n x$; inside
+the strictly smaller compressed Kasner core $\{\|x\| \le (21/10) / \mu_n\} \subset \{\|x\| \le r_{1,n}\}$
+(mapped onto $\{\|y\| \le 21/10\}$), the pulled-back and homothetically rescaled data equal
+$(g_n, k_n) = (\Lambda_n^2 I_3, (\Lambda_n \mu_n)\operatorname{diag}(-2, -2, 1))$ with
+$\Lambda_n = 2^{-n}$ (so $\|g_n - e\|_{L^\infty}$ is $O(1)$, while $\Lambda_n$ suppresses the
+Cartesian $H^{1/2}$ norm of $k_n$ and the logarithmic neck on $[r_{1,n}, r_{2,n}]$ spreads the
+$O(1)$ metric transition back toward $I_3$ across ${\sim}2^n$ dyadic scales via the failure of
+$H^{3/2}(\mathbb{R}^3) \hookrightarrow L^\infty(\mathbb{R}^3)$):
 
 $$\forall \varepsilon > 0,\quad \exists (g, k) \in C^\infty(\mathbb{R}^3; S^2 T^*\mathbb{R}^3),\ \exists r \in (0, 1),$$
 
@@ -72,7 +76,8 @@ such that:
 While $(g, k)$ is globally $C^\infty$ and satisfies the vacuum constraint equations on all of
 $\mathbb{R}^3$, our exterior decay estimates prove upper bounds
 $\partial^m(g - I_3)(x) = O(|x|^{-1/2 - m})$ ($m \le 2$) and
-$\partial^m k(x) = O(|x|^{-5/4 - m})$ ($m \le 1$) as $|x| \to \infty$. Thus $(g - e, k)|_{B(0, 1)}$
+$\partial^m k(x) = O(|x|^{-5/4 - m})$ ($m \le 1$) as $|x| \to \infty$ (slower than standard
+$O(|x|^{-1})$ ADM asymptotic flatness). Thus $(g - e, k)|_{B(0, 1)}$
 has arbitrarily small $H^{3/2}(B(0, 1)) \times H^{1/2}(B(0, 1))$ restriction norm—matching the
 local ball formulation of Propositions 1.3–1.4 and Definition 3.9, and showing that Theorem 1.1's
 $B^{3/2}_{2,1}(\Omega) \times B^{1/2}_{2,1}(\Omega)$ threshold cannot be relaxed to
@@ -114,7 +119,9 @@ all of $\mathbb{R}^3$ (compare Proposition 1.2 and Problems 2.1–2.2 of `arXiv:
    using $2^{40}$ integer fixed-point arithmetic and 13-term Taylor exponential bounds.
 7. **`SeedODE.lean`** — Global $C^\infty$ Picard–Lindelöf solution `(seedW, seedPi, seedT)` of
    the regularized radial vacuum ODE, complete soundness proof from `checkAllSeedSegs_eq_true` over
-   $[0, 11/2]$ (`r(11/2) < 3 \times 10^{-4}`), analytic contraction invariant box on
+   $[0, 11/2]$ (certifying via `checkSeedTerminal` that $W(11/2) \in [3/4, 4/5]$,
+   $\Pi(11/2) \in [1, 11/10]$, $T(11/2) / \sqrt{W(11/2)} \in (63/1000, 19/250)$, and
+   $\text{seedQS1Sq}(11/2) < 7$), analytic contraction invariant box on
    $[11/2, \infty)$, strict positivity of the square-root discriminant (`seedRho_bounds`,
    `seedRho_sq`), and global $O(e^{-t/2})$ / $O(e^{-5t/4})$ exponential decay
    (`exists_seed_global_decay`).
@@ -145,16 +152,25 @@ external trust:
 2. **Monomial trajectory polynomials and in-kernel Chebyshev `L¹` bounds (`evalIntPoly`, `polyToChebVec`)**:
    On each plateau segment (rescaled to $u \in [-1, 1]$), the approximate trajectory polynomials
    `pW`, `pPi`, `pT` and auxiliary polynomial fits `ps`, `ps3`, `prho`, `prhoInv`, `pq` (for
-   $W^{-1/2}$, $W^{-3/2}$, $\rho$, $\rho^{-1}$, and $(21/10)^2 e^{2t - 2\int_0^t \sigma}$) are
-   stored as integer monomial coefficient lists at scale $S = 2^{40}$ (`evalIntPoly`) and converted
-   inside the kernel to Chebyshev expansion vectors by `polyToChebVec` (`chebL1`, `polyHiB`,
-   `polyLoB`) to obtain rigorous $L^\infty[-1, 1]$ ODE residual and algebraic-fit bounds at defect
-   scale $B = \text{seedB} = 2^{32}$.
-3. **Symmetrized Jacobian Sylvester bound and tube chaining (`quadTruncSB`, `sylvester3_quad_bound`, `linkSeedSeg`)**:
+   $W^{-1/2}$, $W^{-3/2}$, $\rho$, $\rho^{-1}$, and the coupling factor
+   $\text{seedQS1Sq}(t) = (21/10)^2 e^{2t} S_1(t)^2 = \frac{3969}{100} e^{2t - 2\int_0^t \sigma}$,
+   where $S_1(t) = -3 e^{-\int_0^t \sigma}$) are stored as integer monomial coefficient lists at
+   scale $S = 2^{40}$ (`evalIntPoly`) and converted inside the kernel to Chebyshev expansion
+   vectors by `polyToChebVec` (`chebL1`, `polyHiB`, `polyLoB`) to obtain rigorous $L^\infty[-1, 1]$
+   ODE residual and algebraic-fit bounds at defect scale $B = \text{seedB} = 2^{32}$.
+3. **Symmetrized Jacobian Sylvester bound and weighted Euclidean tube chaining (`quadTruncSB`, `sylvester3_quad_bound`, `gronwall_seedDVec_tube`, `linkSeedSeg`)**:
    `checkOneSeedSeg` forms the exact polynomial symmetrized Jacobian entries along the candidate
    curve, truncates them to quadratic polynomials with certified Chebyshev remainders
-   (`quadTruncSB`), verifies upper-definiteness $\le \text{muB} / B$ on $[-1, 1]$ via the
+   (`quadTruncSB`), verifies the quadratic upper bound $\text{muB} / B$ on $[-1, 1]$ via the
    division-free $3 \times 3$ Sylvester minor positivity checks (`polyPos`,
-   `sylvester3_quad_bound`), and propagates the weighted enclosure radius
-   $|W - p_W|/8 + |\Pi - p_\Pi| + 2|T - p_T| \le \text{rNextB} / B \le \text{rCapB} / B$ across all
-   67 segments via `linkSeedSeg` and `stepSeedSeg` (`checkAllSeedSegs_eq_true`).
+   `sylvester3_quad_bound`), and adds both the tube mean-value allowance $\text{etaMvtB} / B$ and
+   the quadratic-truncation remainder $\text{etaTruncB} / B$ to form the full Grönwall growth rate
+   $\text{muTotB} / B = \max(0, \text{muB} + \text{etaMvtB} + \text{etaTruncB}) / B$. Across each
+   segment $[t_{0,k}, t_{1,k}]$, `gronwall_seedDVec_tube` (`SeedODE.lean`) bounds the weighted
+   Euclidean ($\ell^2$) error norm
+   $\|\text{seedDVec}(Y - \hat Y)\| = \sqrt{((W - p_W)/8)^2 + (\Pi - p_\Pi)^2 + (2(T - p_T))^2}$
+   by $\text{rCapB} / B$ throughout $[t_{0,k}, t_{1,k}]$ and by $\text{rNextB} / B$
+   ($< \text{rCapB} / B$ via `checkSegExtra`) at the right endpoint $t_{1,k}$ (using
+   $\|\text{seedDVec}(v)\| \le |v_0|/8 + |v_1| + 2|v_2|$ in `norm_seedDVec_le_l1` to absorb
+   inter-segment polynomial endpoint jumps), chained across all 67 segments by `linkSeedSeg` and
+   `stepSeedSeg` (`checkAllSeedSegs_eq_true`).
