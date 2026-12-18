@@ -53,8 +53,10 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
-| [Automata/Basic.lean](Automata/Basic.lean) | MIT | Complete deterministic finite automata, word evaluation, subset image/preimage, reset words and reset threshold, unique sink strongly connected component, and corank sequences |
+| [Automata/Basic.lean](Automata/Basic.lean) | MIT | Complete deterministic finite automata, word evaluation, subset image/preimage, shortest exit and steering paths (`exit_path`, `steer`), reset words and reset threshold, unique sink strongly connected component, and corank sequences |
+| [Automata/Compression.lean](Automata/Compression.lean) | MIT | Frankl's two-uniform skew set-pairs inequality (`frankl_two_uniform_skew_bound`), Pin–Frankl subset compression (`exists_compression_le_choose`, `exists_compression_le_sq`), classical cubic reset bound (`six_mul_resetThreshold_le_cube_sub`), and Szykuła's avoiding-or-compressing word lemma (`exists_avoiding_or_compressing_word`) |
 | [Automata/Krylov.lean](Automata/Krylov.lean) | MIT | Rational pushforward operators `Automaton.pushMap`, Krylov difference-variation filtration `Automaton.variations`, dimension growth, and subspace stabilization obstructions |
+| [Automata/MergeGraph.lean](Automata/MergeGraph.lean) | MIT | Calm-step pigeonhole selection (`exists_calm_step`), length-bounded merge graphs (`AreMergedWithin`, `mergeNeighbors`, `mergeDeg`, `minMergeDeg`, `maxMergeDeg`), merge-graph independent sets and image shifting (`IsMergeIndependent`, `isMergeIndependent_image_shift`), and Hong's degree transport inequality (`maxMergeDeg_le_shortCorank_add_minMergeDeg`) |
 
 ### Combinatorics
 
@@ -71,6 +73,7 @@
 | [Combinatorics/OrderStatisticTuran.lean](Combinatorics/OrderStatisticTuran.lean) | MIT | Hypergraph Turán $(n, s, r)$-systems, Katona–Nemetz–Simonovits monotonicity, order-statistic segment surgery, and calibrated bipartite double-counting |
 | [Combinatorics/SimplicialComplex.lean](Combinatorics/SimplicialComplex.lean) | MIT | Augmented finite simplicial complexes (including the empty face), Frohmader constructibility, Boolean interval partitions, and product-finset row fibers |
 | [Combinatorics/StanleyDecomposition.lean](Combinatorics/StanleyDecomposition.lean) | MIT | Fine-multigraded Stanley spaces (`Space`), finite decompositions (`Decomposes`), squarefree support interval lifting (Herzog–Vlădoiu–Zheng), and monomial-ideal ordinary powers |
+| [Combinatorics/StrongProductCapacity.lean](Combinatorics/StrongProductCapacity.lean) | MIT | Graph strong products (`strongProd`), iterated strong powers (`strongPower`), pairwise word separation (`WordSeparated`), word concatenation (`concatWords`), strong-product isomorphisms, and Shannon capacity (`shannonCapacity`, `shannonCapacity_gt_of_indepSet`) |
 | [Combinatorics/Talagrand.lean](Combinatorics/Talagrand.lean) | MIT | Talagrand's convex-distance inequality and upward $(s, c)$-certificate concentration |
 | [Combinatorics/VanDerWaerden/BitWindows.lean](Combinatorics/VanDerWaerden/BitWindows.lean) | MIT | Pure-kernel (`Init`-only) packed bit-word stride gathering, cyclic window coverage verification (`check_sound`), and compile-time coset bitmask builders |
 | [Combinatorics/VanDerWaerden/Palette.lean](Combinatorics/VanDerWaerden/Palette.lean) | MIT | Interval palette inflation (`Avoids`, `Forces`, `Polychromatic`), Hales–Jewett forcing thresholds `W`, Lucas-primality generator dilation, and finite-field character blocks |
@@ -119,10 +122,14 @@
 | --- | --- | --- |
 | [InformationTheory/BinaryAdder.lean](InformationTheory/BinaryAdder.lean) | MIT | Binomial laws and order-$a$ power sums (`Count`, `bin`, `fair_bin`, `binPowers`), coordinatewise integer sums of independent binary word laws (`Word`, `Output`, `Inputs`, `mass`, `Laws`, `copies`, `fair`), and Rényi sum-entropy bounds (`sumEntropy_le_fair_of_power_sum_lower`) |
 | [InformationTheory/BinaryEntropy.lean](InformationTheory/BinaryEntropy.lean) | MIT | Pinsker's sharp quadratic tangent upper bound, unit-curvature tangent relaxation, and binary cross-entropy bound for `Real.binEntropy` |
+| [InformationTheory/BinaryMultiplyingChannel.lean](InformationTheory/BinaryMultiplyingChannel.lean) | MIT | Two-way binary multiplying channel interactive protocols (`Talk`, `Talk.pre`, `Talk.post`, `Talk.thenDo`, `Talk.parallel`, `Word`, `talk_word`, `error`) and inductive history partitions (`History.part`, `History.freq`, `History.extend`, `History.group`) |
 | [InformationTheory/DyadicLog.lean](InformationTheory/DyadicLog.lean) | MIT | Repeated dyadic-squaring integer-grid upper/lower bounds on `Real.exp` and `Real.log` certifiable by pure natural-number arithmetic (`decide +kernel`) |
 | [InformationTheory/ExponentialPacking.lean](InformationTheory/ExponentialPacking.lean) | MIT | Weighted and uniform exponential log-partition bounds (`weighted_log`, `uniform_log`), injective product and exponential packing bounds (`pack`, `pack_exp`), and oriented coordinate markings with first-moment factorization (`Mark`, `markScale`, `moment`) |
 | [InformationTheory/FiniteEntropy.lean](InformationTheory/FiniteEntropy.lean) | MIT | Finite probability laws (`Law`) allowing zero masses, natural-log Shannon entropy, Gibbs variational inequality, subadditivity, and conditioning monotonicity |
 | [InformationTheory/SubsetEntropy.lean](InformationTheory/SubsetEntropy.lean) | MIT | Coordinate binary-entropy upper bounds (`Law.info_le_bits`), single-coordinate conditional entropy lower bounds (`Law.lower_bits`), and insertion-odds concavity (`phi_mix`, `Law.odds_lower`) |
+| [InformationTheory/SubsetSumFourier.lean](InformationTheory/SubsetSumFourier.lean) | MIT | Root-of-unity phase grid (`Grid`, `ζ`, `orthogonal`, `central`), signed-tuple collision energy (`Slots`, `Tuple`, `Design`, `Match`, `delta`, `hits`, `energy`), Fourier formula (`fourier`, `weighted`), bit-flip Jensen lower bound (`flip`, `moment_jensen`, `base`, `lower`), two-slot factorization (`factor_pair`, `pair_formula`), and repeated-slot absorption (`bad`, `weighted_bad`, `absorb_power`, `absorb_bad`) |
+| [InformationTheory/SubsetSumPacking.lean](InformationTheory/SubsetSumPacking.lean) | MIT | Block separation and slot-coloring multiplicity for even-order subset-sum designs (`Blocks`, `Design.blocks`, `simple`, `labels`, `multiplicity`), odd-order subset-sum designs (`Tests`, `Shared`, `Tests.shared`), single-slot deletion counts (`Count`, `bit`, `digit`, `digit_add_bit_eq_delta`), and omission packing (`packing_for_item`, `packing`) |
+| [InformationTheory/UniformAverage.lean](InformationTheory/UniformAverage.lean) | MIT | Uniform finite-type averages (`avg`), real indicator functions (`ind`), product/Fubini/equivalence averaging identities, pigeonhole selection (`exists_le_avg`), and Chernoff typicality tail bounds (`typical`) |
 
 ### Linear Algebra
 
