@@ -218,7 +218,7 @@ lemma mem_qPrimeSet_iff {q : ℕ} (hq : 1 ≤ q) (p : Nat.Primes) :
   (Finset.mem_subtype (p := Nat.Prime) (s := q.primeFactors) (a := p)).trans <|
     Nat.mem_primeFactors.trans ⟨fun h => h.2.1, fun hdvd => ⟨p.property, hdvd, by omega⟩⟩
 
-private lemma totient_prime_pow_ge_half {ℓ k : ℕ} (hℓ : ℓ.Prime) (hk : 1 ≤ k) :
+lemma totient_prime_pow_ge_half {ℓ k : ℕ} (hℓ : ℓ.Prime) (hk : 1 ≤ k) :
     ((ℓ : ℝ) ^ k) / 2 ≤ ((ℓ ^ k).totient : ℝ) := by
   rw [Nat.totient_prime_pow hℓ (by omega : 0 < k), Nat.cast_mul, Nat.cast_pow,
     Nat.cast_sub hℓ.one_le, Nat.cast_one]

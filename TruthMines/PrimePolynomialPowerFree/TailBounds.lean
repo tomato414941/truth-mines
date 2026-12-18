@@ -25,18 +25,6 @@ open scoped Topology Classical
 
 namespace PrimePolynomialPowerFree
 
-private lemma totient_prime_pow_ge_half' {ℓ k : ℕ} (hℓ : ℓ.Prime) (hk : 1 ≤ k) :
-    ((ℓ : ℝ) ^ k) / 2 ≤ ((ℓ ^ k).totient : ℝ) := by
-  rw [Nat.totient_prime_pow hℓ (by omega : 0 < k), Nat.cast_mul, Nat.cast_pow,
-    Nat.cast_sub hℓ.one_le, Nat.cast_one]
-  have hpow : (ℓ : ℝ) ^ k = (ℓ : ℝ) ^ (k - 1) * (ℓ : ℝ) := by
-    rw [← pow_succ, show k - 1 + 1 = k by omega]
-  have hℓ2 : (2 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ.two_le
-  have hsub : (ℓ : ℝ) / 2 ≤ (ℓ : ℝ) - 1 := by linarith
-  have hnn : (0 : ℝ) ≤ (ℓ : ℝ) ^ (k - 1) := by positivity
-  rw [hpow, mul_div_assoc]
-  exact mul_le_mul_of_nonneg_left hsub hnn
-
 /-- Selberg Brun--Titchmarsh bound for primes $p \le N$ with $\ell^k < p$ and $\ell^k \mid |F(p)|$
 at a single prime $\ell$ and arbitrary sieve cutoff $z \ge 1$. -/
 theorem medium_prime_single_le (F : ℤ[X]) {k ℓ N z : ℕ} (hℓ : ℓ.Prime) (hk : 1 ≤ k)
@@ -81,7 +69,7 @@ theorem medium_prime_single_le (F : ℤ[X]) {k ℓ N z : ℕ} (hℓ : ℓ.Prime)
     have hbt := linearFormsPrimeCount_one_le_of_cutoff hq1 (r : ℤ)
       (by positivity : 0 ≤ (N : ℝ) / (q : ℝ)) hz
     have htot_ge : ((q : ℝ)) / 2 ≤ (q.totient : ℝ) := by
-      simpa only [q, Nat.cast_pow] using totient_prime_pow_ge_half' hℓ hk
+      simpa only [q, Nat.cast_pow] using totient_prime_pow_ge_half hℓ hk
     have htot_pos : (0 : ℝ) < (q.totient : ℝ) := Nat.cast_pos.mpr (Nat.totient_pos.mpr hq1)
     have hq_div_tot : (q : ℝ) / (q.totient : ℝ) ≤ 2 := by
       rw [div_le_iff₀ htot_pos]; linarith

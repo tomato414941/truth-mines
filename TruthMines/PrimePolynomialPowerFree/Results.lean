@@ -14,15 +14,20 @@ progressions $p \equiv a \pmod q$, for every degree and every $k \ge 2$.
 
 * `family_progression_power_free`: For any finite family $\mathcal{F} \subset \mathbb{Z}[X]$ of
   $\mathbb{Q}$-separable polynomials, any $k \ge 2$, and any coprime progression $a \bmod q$
-  ($q \ge 1$, $\gcd(a, q) = 1$),
-  $$\#\{p \le N \text{ prime} : p \equiv a \pmod q,\ \forall F \in \mathcal{F},\ |F(p)|\text{ is }k\text{-free}\}
-    \sim c_{\mathcal{F}, k, q, a} \, \pi(N) \sim c_{\mathcal{F}, k, q, a} \, \frac{N}{\log N}.$$
-* `family_progression_positivity_dichotomy`: Sharp local-to-global dichotomy: either
-  $c_{\mathcal{F}, k, q, a} = 0$ and at most **one** prime $p \equiv a \pmod q$ makes all
-  $|F(p)|$ $k$-free, or $c_{\mathcal{F}, k, q, a} > 0$ (equivalently, at least **two** such primes
-  exist; equivalently, no prime power $\ell^k$ divides $\prod_{F \in \mathcal{F}} F(n)$ across the
-  entire local invertible fiber $n \equiv a \pmod q$, $\gcd(n, \ell) = 1$), in which case
-  **infinitely many** such primes exist with positive relative density $c_{\mathcal{F}, k, q, a}$.
+  ($q \ge 1$, $\gcd(a, q) = 1$), the normalized prime counts converge to the Euler-product density
+  $c_{\mathcal{F}, k, q, a}$:
+  $$\frac{\#\{p \le N \text{ prime} : p \equiv a \pmod q,\ \forall F \in \mathcal{F},\ |F(p)|\text{ is }k\text{-free}\}}{\pi(N)}
+    \longrightarrow c_{\mathcal{F}, k, q, a}$$
+  (and likewise with denominator $N / \log N$), i.e. the count equals
+  $c_{\mathcal{F}, k, q, a} \, \pi(N) + o(\pi(N))$ (hence is asymptotic to
+  $c_{\mathcal{F}, k, q, a} \, \pi(N) \sim c_{\mathcal{F}, k, q, a} \, N / \log N$ whenever
+  $c_{\mathcal{F}, k, q, a} > 0$).
+* `family_progression_positivity_dichotomy`: Local-to-global positivity criterion: either
+  $c_{\mathcal{F}, k, q, a} = 0$ and at most one prime $p \equiv a \pmod q$ makes all $|F(p)|$
+  $k$-free, or $c_{\mathcal{F}, k, q, a} > 0$—equivalently, at least two such primes exist;
+  equivalently, for every prime $\ell$ there exists $n \equiv a \pmod q$ with $\gcd(n, \ell) = 1$
+  such that $\ell^k \nmid |F(n)|$ for every $F \in \mathcal{F}$—in which case infinitely many such
+  primes exist with positive relative density $c_{\mathcal{F}, k, q, a}$.
 * `prime_power_free`, `prime_squarefree_values`, and `prime_squarefree_dichotomy`: Canonical
   modulus-$1$ single-polynomial specializations in terms of `singlePrimeDensity F k` and Mathlib's
   `Squarefree (F.eval (p : ℤ))` predicate.
@@ -252,12 +257,13 @@ private lemma subsingleton_of_not_primeDensity_pos {ℱ : Finset ℤ[X]} {k q a 
   intro p₁ hp₁ p₂ hp₂
   rw [heq_ℓ p₁ hp₁, heq_ℓ p₂ hp₂]
 
-/-- Sharp local-to-global dichotomy for simultaneous $k$-free values of a finite family of
+/-- Local-to-global positivity criterion for simultaneous $k$-free values of a finite family of
 separable integer polynomials along primes in a coprime arithmetic progression:
 either the Euler-product density vanishes and at most one prime in the progression makes all
 $|F(p)|$ $k$-free, or the density is strictly positive—equivalently, at least two such primes
-exist, or no single prime power $\ell^k$ obstructs the entire local invertible fiber—in which case
-infinitely many such primes exist. -/
+exist, or for every prime $\ell$ there exists $n \equiv a \pmod q$ coprime to $\ell$ with
+$\ell^k \nmid |F(n)|$ for every $F \in \mathcal{F}$—in which case infinitely many such primes
+exist. -/
 theorem family_progression_positivity_dichotomy {ℱ : Finset ℤ[X]} {k q a : ℕ}
     (hℱ : ∀ F ∈ ℱ, Simple F) (hk : 2 ≤ k) (hq : 1 ≤ q) (ha : a.Coprime q) :
     0 ≤ primeDensity ℱ k q a ∧
@@ -293,7 +299,7 @@ theorem family_progression_positivity_dichotomy {ℱ : Finset ℤ[X]} {k q a : �
   · exact ⟨infinite_of_primeDensity_pos hℱ hk hq ha, fun hinf => htwo_to_pos (hinf_to_two hinf)⟩
   · exact ⟨fun hpos => hinf_to_two (infinite_of_primeDensity_pos hℱ hk hq ha hpos), htwo_to_pos⟩
 
-/-- Unconditional $k$-th-power-free prime-argument asymptotic formula for an arbitrary separable
+/-- Unconditional $k$-th-power-free prime-argument density limit for an arbitrary separable
 integer polynomial $F \in \mathbb{Z}[X]$ and every $k \ge 2$. -/
 theorem prime_power_free {F : ℤ[X]} {k : ℕ} (hF : Simple F) (hk : 2 ≤ k) :
     HasProd (fun p : Nat.Primes =>
@@ -311,7 +317,7 @@ theorem prime_power_free {F : ℤ[X]} {k : ℕ} (hF : Simple F) (hk : 2 ≤ k) :
   · simpa only [singlePrimeCount_eq_familyPrimeCount F k 1] using hasymp.1
   · simpa only [singlePrimeCount_eq_familyPrimeCount F k 1] using hasymp.2
 
-/-- Unconditional squarefree prime-argument asymptotic formula for an arbitrary $\mathbb{Q}$-separable
+/-- Unconditional squarefree prime-argument density limit for an arbitrary $\mathbb{Q}$-separable
 polynomial $F \in \mathbb{Z}[X]$, stated directly in terms of Mathlib's `Squarefree` predicate. -/
 theorem prime_squarefree_values {F : ℤ[X]} (hF : (F.map (algebraMap ℤ ℚ)).Separable) :
     HasProd (fun p : Nat.Primes =>
