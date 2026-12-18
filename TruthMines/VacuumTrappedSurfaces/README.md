@@ -27,8 +27,9 @@ $H^{3/2} \times H^{1/2}$:
   scalar field norms are not small).
 - **Proposition 1.4** proves that in spherical symmetry, smallness of
   $\|k\|_{H^{1/2}(B(0, R))} + \|\psi_0\|_{H^{3/2}(B(0, R))} + \|\psi_1\|_{H^{1/2}(B(0, R))}$
-  rules out spherically symmetric trapped surfaces (and by Birkhoff's theorem, smooth spherically
-  symmetric 3D vacuum data on a ball have $m = 0$ and cannot contain trapped surfaces at all).
+  rules out spherically symmetric trapped surfaces (in particular, in pure vacuum $\psi_0 = \psi_1 = 0$,
+  Section 5.3, p. 19 of `arXiv:2204.09855v3` rules out spherically symmetric trapped surfaces on
+  $B(0, R)$ under smallness of $\|k\|_{H^{1/2}(B(0, R))}$).
 
 Our headline theorem **`exists_smooth_vacuum_trapped_surface_small_H32_H12`** (`Main.lean`) breaks
 spherical symmetry via an axisymmetric flat-Kasner interior core glued through a radial nonlinear
@@ -53,9 +54,11 @@ such that:
    where $\|\phi\|_{H^s(\Omega)} = \sum_{i,j=1}^3 \inf\{\|\tilde\phi_{ij}\|_{H^s(\mathbb{R}^3)} : \tilde\phi_{ij}|_\Omega = \phi_{ij}\}$
    follows Definition 3.9 (Section 3.5, p. 7 of `arXiv:2204.09855v3`), with $\|\cdot\|_{H^s(\mathbb{R}^3)}$
    defined via the inhomogeneous Bessel-potential Fourier norm
-   $\bigl(\int_{\mathbb{R}^3} (1 + |\xi|^2)^s |\mathcal{F}u(\xi)|^2\,d\xi\bigr)^{1/2}$
-   (used in Section 5, Lemmas 5.3–5.4, p. 17 of `arXiv:2204.09855v3`, equivalent up to a fixed
-   universal constant to the Littlewood–Paley $B^s_{2,2}(\mathbb{R}^3)$ norm of Definition 3.8).
+   $\bigl(\int_{\mathbb{R}^3} (1 + |\xi|^2)^s |\mathcal{F}u(\xi)|^2\,d\xi\bigr)^{1/2}$ under
+   Mathlib's $\mathcal{F}u(\xi) = \int_{\mathbb{R}^3} e^{-2\pi i \langle x, \xi\rangle} u(x)\,dx$
+   normalization (cf. Section 5, Lemmas 5.3–5.4, p. 17 of `arXiv:2204.09855v3`, equivalent up to
+   fixed $s$-dependent constants, including $2\pi$ frequency-scaling factors, to the
+   Littlewood–Paley $B^s_{2,2}(\mathbb{R}^3)$ norm of Definition 3.8).
 
 ### Scope Note (Local $B(0, 1)$ Restriction Norm vs. Global $H^{3/2}(\mathbb{R}^3)$)
 
@@ -84,8 +87,9 @@ all of $\mathbb{R}^3$ (compare Proposition 1.2 and Problems 2.1–2.2 of `arXiv:
    $|H_e| = 2/R = 40/41 < 1$), homothety invariance (`SatisfiesVacuumConstraints3.constScale`), and
    full $C^3$ diffeomorphism pullback invariance (`SatisfiesVacuumConstraints3.pullback`).
 3. **`TraceCompression.lean`** — 4D-to-3D hyperplane Fourier trace inequalities
-   (`memH12_3_of_lift4`, `memH32_3_of_lift4`) controlling $\|u(\cdot, 0)\|_{H^s(\mathbb{R}^3)}^2$
-   by explicit integrals of 4D Cartesian partial derivatives on $\mathbb{R}^3 \times \mathbb{R}$.
+   (`memH12_3_of_lift4` on $B(0, 15/8) \times (-15/8, 15/8)$ and `memH32_3_of_lift4` on
+   $B(0, 7/4) \times (-7/4, 7/4)$) controlling $\|u(\cdot, 0)\|_{H^s(\mathbb{R}^3)}^2$ by explicit
+   whole-space $L^2(\mathbb{R}^3 \times \mathbb{R})$ integrals of 4D Cartesian partial derivatives.
 4. **`NeckCompression.lean`** — 4D directional derivative calculus (`pderiv4`), dyadic 4D shell
    integration engine (`integral_le_dyadic_rad4_shells`), logarithmic radial neck profile
    `neckScale n`, global $C^\infty$ diffeomorphisms `neckDiffeo3 n`, pulled-back/rescaled vacuum
@@ -114,3 +118,22 @@ all of $\mathbb{R}^3$ (compare Proposition 1.2 and Problems 2.1–2.2 of `arXiv:
    `pderiv4` asymptotic bounds, and the unconditional witness `lukMoschidisVacuumSeed : SeedLift4`.
 9. **`Main.lean`** — Combines `exists_compressed_vacuum_trapped_surface` and
    `lukMoschidisVacuumSeed` into `exists_smooth_vacuum_trapped_surface_small_H32_H12`.
+
+## Certificate Reproducibility (`SeedCert.lean`)
+
+`SeedCert.lean` is checked directly inside the Lean 4 kernel (`by decide`, using only `[propext]`)
+without external trust. Its 67-segment table `seedSegs` on $[0, 11/2]$ can be deterministically
+regenerated from the radial ODE in `SeedODE.lean` as follows:
+
+1. Partition $[0, 11/2]$ into 67 subintervals $[t_{k-1}, t_k]$ with endpoints quantized to integer
+   multiples of $T_{\mathrm{DEN}}^{-1} = 10^{-11}$ (finer near the four smooth `seedSigma` step
+   transitions on $[0, 4]$ and coarser on $[4, 11/2]$).
+2. Integrate the 3-component radial ODE $(W, \Pi, T)$ numerically (e.g. via 4th-order Runge–Kutta)
+   from $(W(0), \Pi(0), T(0)) = (1, 1, 1)$, sample at the 8 Chebyshev nodes on each $[t_{k-1}, t_k]$,
+   and round the resulting degree-7 Chebyshev expansion coefficients of $(W, \Pi, T)$ (plus
+   auxiliary degree-7 Chebyshev fits for $1/W$, $1/\sqrt{W}$, and $\rho$) to integers at fixed-point
+   scale $S = 2^{40}$.
+3. At each segment midpoint $t_m = (t_{k-1} + t_k)/2$, compute the linearized $3 \times 3$ Jacobian
+   $J_m$ of the ODE, form rational approximations to $\exp(\pm J_m (t - t_m))$ and the positive
+   definite metric matrix $P_k \succ 0$ rounded to scale $S = 2^{40}$, and emit the integer defect
+   and propagation bounds at scale $B = 2^{32}$ verified by `checkSeedSeg` in `SeedCert.lean`.

@@ -3,20 +3,24 @@ module
 public import TruthMines.VacuumTrappedSurfaces.TraceCompression
 
 /-!
-# Dyadic logarithmic radial neck compression on `ℝ³ × ℝ`
+# Dyadic logarithmic radial neck diffeomorphisms and 4D shell integration
 
-This module constructs the smooth dyadic logarithmic radial neck diffeomorphisms
-`Φ_n : ℝ³ → ℝ³` (`n ≥ 3`), their `3 × 3` 4D-lifted pullback operators on `ℝ³ × ℝ`,
-and the dyadic 4D box-cover integral estimates proving that for any smooth 3D Einstein vacuum
-seed `(gSeed, kSeed)` with constant Kasner core on `{‖y‖ ≤ 21/10}` and 4D lift `(G4, K4)`
-decaying at rates `O((1 + ‖Y‖)^{-1/2 - m})` (`m ≤ 2`) and `O((1 + ‖Y‖)^{-5/4 - m})` (`m ≤ 1`),
-the rescaled pullbacks `(g_n, k_n)` satisfy:
+This module constructs the 4D directional derivative calculus (`pderiv4`), the dyadic 4D radial
+shell integration bound (`integral_le_dyadic_rad4_shells`) on `ℝ³ × ℝ`, and the smooth logarithmic
+radial neck diffeomorphisms `neckDiffeo3 n : ℝ³ → ℝ³` (`n : ℕ`), proving that for any `C² × C¹`
+3D Einstein vacuum seed `(gSeed, kSeed)` agreeing with the constant flat-Kasner slice
+`(I₃, kasnerMat3)` on `{‖y‖ ≤ 21/10}`, the rescaled pullbacks `(gNeck n gSeed, kNeck n kSeed)`
+satisfy:
 
-1. `SatisfiesVacuumConstraints3 g_n k_n Set.univ` on all of `ℝ³`,
-2. `IsTrappedSurface3 g_n k_n S_n (Metric.ball 0 1)` for an explicit smooth round `2`-sphere
-   `S_n ⊂ B(0, 1)`, and
-3. `sym2H32RestrictNorm3 (Metric.ball 0 1) (g_n - euclidMetric3) +
-    sym2H12RestrictNorm3 (Metric.ball 0 1) k_n → 0` as `n → ∞`.
+1. `SatisfiesVacuumConstraints3 (gNeck n gSeed) (kNeck n kSeed) Set.univ` on all of `ℝ³`
+   (`satisfiesVacuumConstraints3_gNeck_kNeck`, for every `n : ℕ`), and
+2. `IsTrappedSurface3 (gNeck n gSeed) (kNeck n kSeed)
+    (roundSphere3 (trappedRadiusNeck n) (trappedRadiusNeck_pos n)) (Metric.ball 0 1)`
+   with `trappedRadiusNeck n = (41 / 20) / 2^{5n + 2^n} < 1` (`isTrappedSurface3_gNeck_kNeck`,
+   for every `n ≥ 1`).
+
+The 4D-lifted pullback extensions and the `O(2^{-n/2})` restriction-norm decay on `B(0, 1)` are
+established downstream in `NeckDecay.lean`.
 -/
 
 @[expose] public section

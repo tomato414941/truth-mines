@@ -7,22 +7,24 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import TruthMines.VacuumTrappedSurfaces.DiffeoPullback
 
 /-!
-# 4D-to-3D hyperplane trace inequalities and logarithmic radial neck compression
+# 4D-to-3D hyperplane trace inequalities on `ℝ³ × ℝ`
 
-This module establishes the functional-analytic compression mechanism that sends the
-Luk–Moschidis `H^{3/2}(B(0, 1)) × H^{1/2}(B(0, 1))` restriction norm of a pulled-back and
-rescaled asymptotically flat 3D Einstein vacuum seed to `0`:
+This module establishes the 4D-to-3D hyperplane Fourier trace inequalities used downstream by
+`NeckDecay.lean` to bound the `H^{1/2}(ℝ³)` and `H^{3/2}(ℝ³)` norms of 3D slices `x ↦ F (x, 0)`
+in terms of whole-space `L²(ℝ³ × ℝ)` integrals of Cartesian partial derivatives of `F`:
 
-1. **4D-to-3D hyperplane trace bounds (`memH12_3_of_lift4`, `memH32_3_of_lift4`)**:
-   For any smooth function `F : ℝ³ × ℝ → ℝ` supported in `B(0, 2) × (-2, 2)`, the 3D slice
-   `x ↦ F (x, 0)` belongs to `H^{1/2}(ℝ³)` and `H^{3/2}(ℝ³)` with explicit `L²(ℝ³ × [0, 2])`
-   upper bounds in terms of first and second partial derivatives of `F`.
-2. **Logarithmic radial diffeomorphism neck compression**:
-   Pulling back any smooth 4D-lifted seed `(G̃, K̃)` with polynomial decay
-   `|∂^α(G̃ - E)(Y)| ≤ C (1 + ‖Y‖)^{-1/2 - |α|}` (`|α| ≤ 2`) and
-   `|∂^β K̃(Y)| ≤ C (1 + ‖Y‖)^{-5/4 - |β|}` (`|β| ≤ 1`) along the dyadic logarithmic radial neck
-   diffeomorphism `Φ_M(x) = A_M(‖x‖) x` drives `‖g_M - e‖_{H^{3/2}(B(0,1))} + ‖k_M‖_{H^{1/2}(B(0,1))} → 0`
-   as `M → ∞`.
+1. **`H^{1/2}(ℝ³)` trace bound (`memH12_3_of_lift4`)**:
+   For every `C¹` function `F : ℝ³ × ℝ → ℝ` vanishing whenever `15/8 ≤ ‖p.1‖` or `15/8 ≤ |p.2|`
+   (so `F` is supported in the open box `B(0, 15/8) × (-15/8, 15/8)`), the `w = 0` slice
+   `x ↦ F (x, 0)` satisfies `MemH12_3` with
+   `h12NormSq3 (fun x => F (x, 0)) ≤ ∫ p : Vec3 × ℝ, lift4Energy1 F p`,
+   where `lift4Energy1 F = F² + ∑ᵢ (∂_{xᵢ} F)² + (∂_w F)²`.
+2. **`H^{3/2}(ℝ³)` trace bound (`memH32_3_of_lift4`)**:
+   For every `C²` function `F : ℝ³ × ℝ → ℝ` vanishing whenever `7/4 ≤ ‖p.1‖` or `7/4 ≤ |p.2|`
+   (so `F` is supported in the open box `B(0, 7/4) × (-7/4, 7/4)`), the `w = 0` slice
+   `x ↦ F (x, 0)` satisfies `MemH32_3` with
+   `h32NormSq3 (fun x => F (x, 0)) ≤ ∫ p : Vec3 × ℝ, lift4Energy2 F p`,
+   where `lift4Energy2 F = lift4Energy1 F + ∑ₖ lift4Energy1 (∂_{xₖ} F)`.
 -/
 
 @[expose] public section

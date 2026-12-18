@@ -25,10 +25,13 @@ question of Jonathan Luk and Georgios Moschidis (*Pure Appl. Math. Q.* **20** (2
   trapped-surface condition (`IsTrappedSurface3`, Definition 3.3 of `arXiv:2204.09855v3`):
   `tr_{S,g} k + H_g < 0` and `tr_{S,g} k - H_g < 0` everywhere on `S`.
 * Inhomogeneous Bessel-potential spaces `H^{3/2}(ℝ³)` (`MemH32_3`, `h32Norm3`) and `H^{1/2}(ℝ³)`
-  (`MemH12_3`, `h12Norm3`) via Mathlib's `L²`-Plancherel Fourier transform, together with
-  Luk–Moschidis's open-domain restriction norms `‖·‖_{H^s(Ω)} = inf { ‖ũ‖_{H^s(ℝ³)} : ũ|_Ω = u }`
-  (`h32RestrictNorm3`, `h12RestrictNorm3`, `sym2H32RestrictNorm3`, `sym2H12RestrictNorm3`,
-  Definitions 3.8–3.9, p. 7 of `arXiv:2204.09855v3`).
+  (`MemH12_3`, `h12Norm3`) via Mathlib's `L²`-Plancherel Fourier transform
+  `𝓕 u (ξ) = ∫ e^{-2πi ⟨x, ξ⟩} u(x) dx` with weight `(1 + ‖ξ‖²)^s` (equivalent up to fixed
+  `s`-dependent constants, including `2π` frequency-scaling factors, to the Littlewood–Paley
+  `B^s_{2,2}(ℝ³)` norm of Definition 3.8), together with Luk–Moschidis's open-domain restriction
+  norms `‖·‖_{H^s(Ω)} = inf { ‖ũ‖_{H^s(ℝ³)} : ũ|_Ω = u }` (`h32RestrictNorm3`,
+  `h12RestrictNorm3`, `sym2H32RestrictNorm3`, `sym2H12RestrictNorm3`, Definitions 3.8–3.9, p. 7
+  of `arXiv:2204.09855v3`).
 -/
 
 @[expose] public section
@@ -125,10 +128,12 @@ lemma SatisfiesVacuumConstraints3.mono {g k : Sym2Field3} {Ω₁ Ω₂ : Set Vec
 
 /-- Compact embedded `C²` closed `2`-surface `S = {x ∈ ℝ³ | definingFn x = 0}` in `ℝ³`,
 encoded as the regular zero level set of a global `C²` function `definingFn : ℝ³ → ℝ` and
-oriented by the outward unit normal pointing toward `{x | 0 < definingFn x}`. Concrete trapped
-spheres in our construction are given explicitly by `roundSphere3 r hr` (`DiffeoPullback.lean`),
-whose defining function `‖x‖² - r²` is `C^∞` smooth and whose carrier `{x ∈ ℝ³ | ‖x‖ = r}` is a
-connected round `2`-sphere. -/
+oriented by the unit normal `unitNormal3` pointing toward `{x | 0 < definingFn x}`. Note that
+`IsTrappedSurface3` requires both signs `tr_{S,g} k ± H_g < 0` and is therefore independent of
+whether `{0 < definingFn}` is the unbounded exterior component `K_ext`; for our explicit witness
+`roundSphere3 r hr` (`definingFn x = ‖x‖² - r²` in `DiffeoPullback.lean`), `{0 < definingFn}` is
+`{‖x‖ > r} = K_ext` (matching Definition 3.2 of `arXiv:2204.09855v3`), `definingFn` is `C^∞`
+smooth, and `{x ∈ ℝ³ | ‖x‖ = r}` is a connected round `2`-sphere. -/
 structure ClosedSurface3 where
   definingFn : Vec3 → ℝ
   contDiff_definingFn : ContDiff ℝ 2 definingFn

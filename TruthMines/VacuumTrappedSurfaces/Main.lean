@@ -31,9 +31,11 @@ trapped surfaces under low-regularity bounds*, *Pure Appl. Math. Q.* **20** (202
      everywhere on `{‖x‖ = r}` (concretely at radius `r = (41 / 20) / 2^{5n + 2^n}`).
   3. Under the open-domain restriction norms `‖·‖_{H^s(Ω)} = inf { ‖ũ‖_{H^s(ℝ³)} : ũ|_Ω = · }`
      summed over Cartesian components (`sym2H32RestrictNorm3`, `sym2H12RestrictNorm3`, matching
-     Section 3.5, Definitions 3.8–3.9, p. 7 and the inhomogeneous Bessel-potential Fourier norm of
-     Section 5, Lemmas 5.3–5.4, p. 17 of `arXiv:2204.09855v3`, which is equivalent up to a fixed
-     universal constant to the Littlewood–Paley `B^s_{2,2}(ℝ³)` norm of Definition 3.8),
+     Section 3.5, Definitions 3.8–3.9, p. 7 and the inhomogeneous Bessel-potential Fourier norm
+     `(∫ (1 + ‖ξ‖²)^s |𝓕 u(ξ)|² dξ)^{1/2}` under Mathlib's `e^{-2πi ⟨x, ξ⟩}` Fourier convention,
+     cf. Section 5, Lemmas 5.3–5.4, p. 17 of `arXiv:2204.09855v3`, equivalent up to fixed
+     `s`-dependent constants including `2π` factors to the Littlewood–Paley `B^s_{2,2}(ℝ³)` norm of
+     Definition 3.8),
      `(g - e)|_{B(0, 1)} ∈ H^{3/2}(B(0, 1))`, `k|_{B(0, 1)} ∈ H^{1/2}(B(0, 1))`, and
      `‖g - e‖_{H^{3/2}(B(0, 1))} + ‖k‖_{H^{1/2}(B(0, 1))} < ε`.
 
