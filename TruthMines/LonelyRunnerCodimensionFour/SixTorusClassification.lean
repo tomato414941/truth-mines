@@ -227,12 +227,15 @@ theorem sixTorus_kz_dag_main
     hR_inv hind hno_pt
 
 /-- **Theorem (Classification of No-Free-Coordinate `2`-Dimensional Subtori of `𝕋^6` Below `1 / 5`,
-Settling the Subtorus Formulation of V. Bonfioli's Conjecture 19 at `n = 6` and Closing the
-`[2 / 11, 1 / 5)` Gap on `𝕋^6` of Yi, Gill, Kim & Bu)**:
+Settling the Corrected Subtorus Formulation of V. Bonfioli's Section 8 Conjecture at `n = 6` and
+Closing the `[2 / 11, 1 / 5)` Gap on `𝕋^6` of Yi, Gill, Kim & Bu)**:
 every proper `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^6` without a free coordinate satisfying
 `subtorusMaxLoneliness U < 1 / 5` is a signed coordinate permutation of the `G_2` root subtorus
 `g2Subtorus`, and hence satisfies `subtorusMaxLoneliness U = 1 / 6` and
-`subtorusCenterDist U = 1 / 3 ∈ S_1(𝕋^5)`. -/
+`subtorusCenterDist U = 1 / 3 ∈ S_1(𝕋^5)`. (Phrased on connected subtori—i.e., up to `GL_2(ℚ)`
+reparametrization, or `GL_2(ℤ)` after saturation `u · R_u = I_2`—this corrects literal unsaturated
+`GL_2(ℤ)` list-equivalence in Bonfioli's `conj:gap`, Section 8 Conjecture 19, where scaled lists
+such as `2 · F_{G_2}` define the same subtorus.) -/
 theorem six_torus_no_free_coord_below_fifth_eq_g2
     {U : Set (Fin 6 → ℝ)}
     (hdim : IsSubtorusOfDim 2 6 U)
@@ -292,22 +295,27 @@ theorem six_torus_spectrum_stabilizes_above_three_tenths :
       lonelyRunnerSpectrum 1 5 ∩ Set.Ioc (3 / 10) (1 / 2) := by
   apply Set.Subset.antisymm
   · rintro d ⟨⟨U, hU, hprop, rfl⟩, hd_lo, hd_hi⟩
-    by_cases hfree : HasFreeCoordinate U
+    have hlt : subtorusMaxLoneliness U < 1 / 5 := by
+      have hrel := subtorusCenterDist_eq_half_sub_maxLoneliness hU
+      linarith
+    rcases six_torus_below_fifth_dichotomy hU hprop hlt with hfree | hperm
     · rcases drop_free_coordinate_of_hasFreeCoordinate (by norm_num : 0 < 5) hU hprop hfree with
         ⟨W, hW_dim, hW_prop, _, hW_d⟩
       exact ⟨⟨W, hW_dim, hW_prop, hW_d.symm⟩, ⟨hd_lo, hd_hi⟩⟩
-    · have hlt : subtorusMaxLoneliness U < 1 / 5 := by
-        have hrel := subtorusCenterDist_eq_half_sub_maxLoneliness hU
-        linarith
-      exact ⟨(six_torus_no_free_coord_below_fifth_eq_g2 hU hprop hfree hlt).2.2.2, ⟨hd_lo, hd_hi⟩⟩
+    · have hdU : subtorusCenterDist U = 1 / 3 :=
+        (subtorusCenterDist_of_isSignedCoordPerm hperm isSubtorusOfDim_g2Subtorus).trans
+          subtorusMaxLoneliness_g2Subtorus.2
+      exact ⟨hdU.symm ▸ one_third_mem_lonelyRunnerSpectrum_one_five, ⟨hd_lo, hd_hi⟩⟩
   · rintro d ⟨hd5, hd_Ioc⟩
     exact ⟨lonelyRunnerSpectrum_mono_succ 1 (by norm_num : 0 < 5) hd5, hd_Ioc⟩
 
 /-- **Theorem (Full Unconditional `n ≥ 5` Top-Band Dimension-Stabilization in Codimension `4`,
 Settling Giri & Kravitz Problem 1.6 and Trakulthongchai Conjecture 1.1 in Codimension `4` on
 `(3 / 10, 1 / 2]`)**:
-for every `n ≥ 5`, the codimension-`4` Lonely Runner spectrum `S_{n - 4}(𝕋^n)` on `(3 / 10, 1 / 2]`
-coincides identically with the `1`-dimensional (`5`-runner) spectrum `S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`:
+combining the `n = 6` theorem `six_torus_spectrum_stabilizes_above_three_tenths` with the `n ≥ 6`
+reduction `codim_four_spectrum_stabilizes_above_three_tenths` (together with the tautological
+`n = 5` base identity), for every `n ≥ 5` the codimension-`4` Lonely Runner spectrum
+`S_{n - 4}(𝕋^n)` on `(3 / 10, 1 / 2]` coincides identically with `S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`:
 `S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`. -/
 theorem codim_four_spectrum_stabilizes_above_three_tenths_from_five (n : ℕ) (hn5 : 5 ≤ n) :
     lonelyRunnerSpectrum (n - 4) n ∩ Set.Ioc (3 / 10) (1 / 2) =

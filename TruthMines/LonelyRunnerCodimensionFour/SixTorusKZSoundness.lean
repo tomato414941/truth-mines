@@ -1252,15 +1252,6 @@ lemma distInt_int_div_nat (N : ℤ) {Q : ℕ} (hQ : 1 ≤ Q) :
       linarith
     rw [distInt_eq_of_abs_sub_le_half hhalf, habs]
 
-lemma distInt_nat_mod_div_nat (M : ℕ) {Q : ℕ} (hQ : 1 ≤ Q) :
-    let rem := M % Q
-    let d := if rem ≤ Q - rem then rem else Q - rem
-    distInt ((M : ℝ) / (Q : ℝ)) = (d : ℝ) / (Q : ℝ) := by
-  have h1 := distInt_int_div_nat (M : ℤ) hQ
-  have hmod : intModNat (M : ℤ) Q = M % Q := by
-    unfold intModNat; exact nat_mod_eq M Q
-  simpa only [Int.cast_natCast, hmod] using h1
-
 lemma distInt_add_int (x : ℝ) (z : ℤ) : distInt (x + (z : ℝ)) = distInt x := by
   apply le_antisymm
   · rcases exists_abs_sub_int_eq_distInt x with ⟨k, hk⟩
@@ -2192,7 +2183,7 @@ lemma buildMat4x6Cols_spec {B : Mat4x6} {adj : Mat4x4}
         (adj.toMat *ᵥ fun r ↦ B.toMat r j) i =
           dot4 (adj.row i.val) ⟨B.r0.get j.val, B.r1.get j.val, B.r2.get j.val, B.r3.get j.val⟩ := by
       intro j i; fin_cases j <;> fin_cases i <;>
-        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Mat4x4.toMat, Mat4x6.toMat,
+        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Mat4x4.toMat, Mat4x6.toMat, Mat4x6.row,
           Vec4.toFin, Vec6.toFin, dot4, Mat4x4.row, Vec6.get]
     have hweq : ∀ (j : Fin 6),
         (fun r ↦ B.toMat r j) ⬝ᵥ (adj.toMat *ᵥ fun r ↦ B.toMat r j) =
@@ -2285,7 +2276,7 @@ lemma buildMat3x6Cols_spec {B : Mat3x6} {adj : Mat3x3}
         (adj.toMat *ᵥ fun r ↦ B.toMat r j) i =
           dot3 (adj.row i.val) ⟨B.r0.get j.val, B.r1.get j.val, B.r2.get j.val⟩ := by
       intro j i; fin_cases j <;> fin_cases i <;>
-        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Mat3x3.toMat, Mat3x6.toMat,
+        simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Mat3x3.toMat, Mat3x6.toMat, Mat3x6.row,
           Vec3.toFin, Vec6.toFin, dot3, Mat3x3.row, Vec6.get]
     intro j
     rcases j with ⟨_ | _ | _ | _ | _ | _ | n, hn⟩

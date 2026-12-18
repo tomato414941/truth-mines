@@ -38,9 +38,6 @@ def inZBSmall (x : Nat) : Bool :=
 def inZBShift (x : Nat) : Bool :=
   Nat.ble (Nat.sub ZB 25000000) x && Nat.ble x (Nat.add ZB 25000000)
 
-def inMBSmall (x : Nat) : Bool :=
-  Nat.ble (Nat.sub MB 10000000) x && Nat.ble x (Nat.add MB 10000000)
-
 /-- Proof-term-free `Int` equality and sign predicates. -/
 def intEq : Int → Int → Bool
   | .ofNat m, .ofNat n => Nat.beq m n
@@ -121,13 +118,6 @@ def BTree.getD {α : Type} : BTree α → Nat → α → α
     forceNat (Nat.div idx 2) fun q =>
     if Nat.beq (Nat.mod idx 2) 0 then l.getD q dflt else r.getD q dflt
 
-def BTree.toListAcc {α : Type} : BTree α → List α → List α
-  | .empty, acc => acc
-  | .leaf x, acc => x :: acc
-  | .branch l r, acc => l.toListAcc (r.toListAcc acc)
-
-def BTree.toList {α : Type} (t : BTree α) : List α := t.toListAcc []
-
 def isqrtStep (n r bit : Nat) : Nat :=
   if Nat.ble n 0 then 0
   else
@@ -200,13 +190,11 @@ def biasFdiv (num_b lii : Nat) : Nat :=
 
 /-! ### Fixed-Dimension Integer Vector & Matrix Types -/
 
-structure Vec2 where (a0 a1 : Int)
 structure Vec3 where (a0 a1 a2 : Int)
 structure Vec4 where (a0 a1 a2 a3 : Int)
 structure Vec5 where (a0 a1 a2 a3 a4 : Int)
 structure Vec6 where (a0 a1 a2 a3 a4 a5 : Int)
 
-def vec2Eq (u v : Vec2) : Bool := intEq u.a0 v.a0 && intEq u.a1 v.a1
 def vec3Eq (u v : Vec3) : Bool := intEq u.a0 v.a0 && intEq u.a1 v.a1 && intEq u.a2 v.a2
 def vec4Eq (u v : Vec4) : Bool :=
   intEq u.a0 v.a0 && intEq u.a1 v.a1 && intEq u.a2 v.a2 && intEq u.a3 v.a3
@@ -216,7 +204,6 @@ def vec6Eq (u v : Vec6) : Bool :=
   intEq u.a0 v.a0 && intEq u.a1 v.a1 && intEq u.a2 v.a2 &&
   intEq u.a3 v.a3 && intEq u.a4 v.a4 && intEq u.a5 v.a5
 
-def Vec2.get (v : Vec2) (i : Nat) : Int := if Nat.beq i 0 then v.a0 else v.a1
 def Vec3.get (v : Vec3) (i : Nat) : Int :=
   if Nat.beq i 0 then v.a0 else if Nat.beq i 1 then v.a1 else v.a2
 def Vec4.get (v : Vec4) (i : Nat) : Int :=
@@ -228,12 +215,10 @@ def Vec6.get (v : Vec6) (i : Nat) : Int :=
   if Nat.beq i 0 then v.a0 else if Nat.beq i 1 then v.a1 else if Nat.beq i 2 then v.a2
   else if Nat.beq i 3 then v.a3 else if Nat.beq i 4 then v.a4 else v.a5
 
-structure Mat2x2 where (r0 r1 : Vec2)
 structure Mat3x3 where (r0 r1 r2 : Vec3)
 structure Mat4x4 where (r0 r1 r2 r3 : Vec4)
 structure Mat5x5 where (r0 r1 r2 r3 r4 : Vec5)
 
-structure Mat2x6 where (r0 r1 : Vec6)
 structure Mat3x6 where (r0 r1 r2 : Vec6)
 structure Mat4x6 where (r0 r1 r2 r3 : Vec6)
 structure Mat5x6 where (r0 r1 r2 r3 r4 : Vec6)
@@ -253,7 +238,6 @@ def Mat5x5.row (m : Mat5x5) (i : Nat) : Vec5 :=
   if Nat.beq i 0 then m.r0 else if Nat.beq i 1 then m.r1 else if Nat.beq i 2 then m.r2
   else if Nat.beq i 3 then m.r3 else m.r4
 
-def Mat2x6.row (m : Mat2x6) (i : Nat) : Vec6 := if Nat.beq i 0 then m.r0 else m.r1
 def Mat3x6.row (m : Mat3x6) (i : Nat) : Vec6 :=
   if Nat.beq i 0 then m.r0 else if Nat.beq i 1 then m.r1 else m.r2
 def Mat4x6.row (m : Mat4x6) (i : Nat) : Vec6 :=
@@ -286,8 +270,6 @@ def gram4 (B : Mat4x6) : Mat4x4 :=
 def gram3 (B : Mat3x6) : Mat3x3 :=
   let r (u : Vec6) : Vec3 := ⟨dot6 u B.r0, dot6 u B.r1, dot6 u B.r2⟩
   ⟨r B.r0, r B.r1, r B.r2⟩
-
-def det2 (M : Mat2x2) : Int := M.r0.a0 * M.r1.a1 - M.r0.a1 * M.r1.a0
 
 def det3 (M : Mat3x3) : Int :=
   M.r0.a0 * (M.r1.a1 * M.r2.a2 - M.r1.a2 * M.r2.a1) -
@@ -428,9 +410,6 @@ def quadAdj3 (Mw : Mat3x3) (adj : Mat3x3) : Mat3x3 :=
      ⟨Mw.r0.a1, Mw.r1.a1, Mw.r2.a1⟩,
      ⟨Mw.r0.a2, Mw.r1.a2, Mw.r2.a2⟩⟩
   mul3x3 MwT (mul3x3 adj Mw)
-
-def g2Mat2x6 : Mat2x6 :=
-  ⟨⟨1, 0, 1, 2, 3, 3⟩, ⟨0, 1, 1, 1, 1, 2⟩⟩
 
 /-! ### Biased `Nat` Column/Row Containers & Minimal Target Nodes -/
 
@@ -2358,21 +2337,6 @@ def checkD3MinTreeRange (d3Full : BTree NodeD3) (d3Min : BTree NodeD3Min)
   | cnt + 1, idx =>
     checkNodeD3MinMatch (d3Full.getD idx dfltFull) (d3Min.getD idx dfltD3Min) &&
     checkD3MinTreeRange d3Full d3Min dfltFull cnt (Nat.add idx 1)
-
-def checkD2Batch (d2Full : BTree NodeD2) (d3Min : BTree NodeD3Min) (dflt2 : NodeD2) :
-    List (Nat × List Ball4 × List (Mat4x4 × SOS4) × List Nat) → Bool
-  | [] => true
-  | (idx, balls, subs, es) :: rest =>
-    checkD2FullNode d3Min (d2Full.getD idx dflt2) balls subs es &&
-    checkD2Batch d2Full d3Min dflt2 rest
-
-def checkD3Batch (d3Full : BTree NodeD3) (dflt3 : NodeD3) :
-    List (Nat × List Ball3 × List (Mat3x3 × SOS3) × List Nat) → Bool
-  | [] => true
-  | (idx, balls, subs, es) :: rest =>
-    checkD3FullNode (d3Full.getD idx dflt3) balls subs es &&
-    checkD3Batch d3Full dflt3 rest
-
 
 /-! ### Pure-`Init` `Prop` Summary Predicates for Uniform Shard Exporting -/
 

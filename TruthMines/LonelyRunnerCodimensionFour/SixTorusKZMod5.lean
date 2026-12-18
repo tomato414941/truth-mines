@@ -163,10 +163,6 @@ private lemma sum_sub_of_unique_ge {S : Finset (Fin 6)} {w : Fin 6 → ℕ} {hi 
     exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) hiE
   exact hstep i (Finset.mem_of_mem_erase hiE) (lt_of_le_of_lt hi_le_rem h2)
 
-private lemma w70_step {x hi lo : ℕ} (hx : x ∈ W70)
-    (hstep_dec : ∀ y ∈ W70, y < hi → y ≤ lo) (hlt : x < hi) : x ≤ lo :=
-  hstep_dec x hx hlt
-
 lemma base7_sum_19608_iff (w : Fin 6 → ℕ) (hw : ∀ i : Fin 6, w i ∈ W70) :
     (∑ i : Fin 6, w i) = 19608 ↔ (∀ i : Fin 6, w i ≠ 0) ∧ Function.Injective w := by
   constructor
@@ -285,9 +281,6 @@ private lemma permWeight6_ne_zero_lt6 {k : ℕ} (h : permWeight6 k ≠ 0) : k < 
   have hb5 : Nat.beq k 5 = false := nat_beq_false_iff.mpr (by omega)
   simp [hb0, hb1, hb2, hb3, hb4, hb5]
 
-private lemma permWeight6_inj_fin6 :
-    ∀ a b : Fin 6, permWeight6 a.val = permWeight6 b.val → a = b := by decide
-
 lemma validPerm6_spec {j0 j1 j2 j3 j4 j5 : Nat}
     (h : validPerm6 j0 j1 j2 j3 j4 j5 = true) :
     ∃ σ : Equiv.Perm (Fin 6),
@@ -337,12 +330,10 @@ def Mat5x6Cols.toZMod5 (M : Mat5x6Cols) : Matrix (Fin 5) (Fin 6) (ZMod 5) :=
 def Col2Nat.Lt5 (c : Col2Nat) : Prop := c.r0 < 5 ∧ c.r1 < 5
 def Col3Nat.Lt5 (c : Col3Nat) : Prop := c.r0 < 5 ∧ c.r1 < 5 ∧ c.r2 < 5
 def Col4Nat.Lt5 (c : Col4Nat) : Prop := c.r0 < 5 ∧ c.r1 < 5 ∧ c.r2 < 5 ∧ c.r3 < 5
-def Col5Nat.Lt5 (c : Col5Nat) : Prop := c.r0 < 5 ∧ c.r1 < 5 ∧ c.r2 < 5 ∧ c.r3 < 5 ∧ c.r4 < 5
 
 def Mat2x6Cols.Lt5 (M : Mat2x6Cols) : Prop := ∀ j : Fin 6, (M.col j.val).Lt5
 def Mat3x6Cols.Lt5 (M : Mat3x6Cols) : Prop := ∀ j : Fin 6, (M.col j.val).Lt5
 def Mat4x6Cols.Lt5 (M : Mat4x6Cols) : Prop := ∀ j : Fin 6, (M.col j.val).Lt5
-def Mat5x6Cols.Lt5 (M : Mat5x6Cols) : Prop := ∀ j : Fin 6, (M.col j.val).Lt5
 
 private lemma p1Weight5_val_mem : ∀ x y : ZMod 5, p1Weight5 x.val y.val ∈ W70 := by decide
 
@@ -652,8 +643,6 @@ private lemma projCol3to2_spec (b : Col3Nat) {p cm0 cm1 cm2 : ℕ}
     forceCol3 c k = k c := by rcases c; rfl
 @[simp] private lemma forceMat3x6Cols_eq {α : Type} (M : Mat3x6Cols) (k : Mat3x6Cols → α) :
     forceMat3x6Cols M k = k M := by rcases M with ⟨⟨⟩,⟨⟩,⟨⟩,⟨⟩,⟨⟩,⟨⟩⟩; rfl
-@[simp] private lemma forceCol2_eq {α : Type} (c : Col2Nat) (k : Col2Nat → α) :
-    forceCol2 c k = k c := by rcases c; rfl
 @[simp] private lemma forceMat2x6Cols_eq {α : Type} (M : Mat2x6Cols) (k : Mat2x6Cols → α) :
     forceMat2x6Cols M k = k M := by rcases M with ⟨⟨⟩,⟨⟩,⟨⟩,⟨⟩,⟨⟩,⟨⟩⟩; rfl
 
@@ -1437,7 +1426,7 @@ lemma mat4x6Mod5Of_toZMod5 (B : Mat4x6) :
   ext r j
   fin_cases r <;> fin_cases j <;>
     simpa [mat4x6Mod5Of, Mat4x6Cols.toZMod5, Mat4x6Cols.col, Col4Nat.toZMod5,
-      Mat4x6.toMat, Vec6.toFin, Vec6.get, intMatToZMod5] using intModNat_cast_zmod5 _
+      Mat4x6.toMat, Mat4x6.row, Vec6.toFin, Vec6.get, intMatToZMod5] using intModNat_cast_zmod5 _
 
 lemma validD2Lines_complete
     {B : Mat4x6} {A : Matrix (Fin 2) (Fin 4) ℤ} {cOrig : Fin 4 → ℤ}
@@ -1729,12 +1718,12 @@ lemma validD3Lines_complete
           ((ci.2.1 : ℕ) : ZMod 5) = B3 1 i ∧ ((ci.2.2 : ℕ) : ZMod 5) = B3 2 i := by
         dsimp [ci, col, B3, intMatToZMod5]
         rw [intModNat_cast_zmod5, intModNat_cast_zmod5, intModNat_cast_zmod5]
-        fin_cases i <;> simp [Mat3x6.toMat, Vec6.get, Vec6.toFin]
+        fin_cases i <;> simp [Mat3x6.toMat, Mat3x6.row, Vec6.get, Vec6.toFin]
       have hcj_eq : ((cj.1 : ℕ) : ZMod 5) = B3 0 j ∧
           ((cj.2.1 : ℕ) : ZMod 5) = B3 1 j ∧ ((cj.2.2 : ℕ) : ZMod 5) = B3 2 j := by
         dsimp [cj, col, B3, intMatToZMod5]
         rw [intModNat_cast_zmod5, intModNat_cast_zmod5, intModNat_cast_zmod5]
-        fin_cases j <;> simp [Mat3x6.toMat, Vec6.get, Vec6.toFin]
+        fin_cases j <;> simp [Mat3x6.toMat, Mat3x6.row, Vec6.get, Vec6.toFin]
       rw [hci_eq.1, hci_eq.2.1, hci_eq.2.2, hcj_eq.1, hcj_eq.2.1, hcj_eq.2.2]
       have h5z : ((5 : ℕ) : ZMod 5) = 0 := by decide
       have h25z : ((25 : ℕ) : ZMod 5) = 0 := by decide

@@ -1306,20 +1306,6 @@ private lemma if_neg_stepL_ok {b : Bool} {k : StepL} {out : List Nat}
   · cases h
   · exact ⟨rfl, h⟩
 
-private lemma opt_stepL_ok {α : Type} {o : Option α} {k : α → StepL} {out : List Nat}
-    (h : (match o with | none => StepL.fail | some x => k x) = .ok out) :
-    ∃ x, o = some x ∧ k x = .ok out := by
-  cases o
-  · cases h
-  · exact ⟨_, rfl, h⟩
-
-private lemma stepL_bind_ok {r : StepL} {k : List Nat → StepL} {out : List Nat}
-    (h : (match r with | .fail => StepL.fail | .ok es' => k es') = .ok out) :
-    ∃ es', r = .ok es' ∧ k es' = .ok out := by
-  cases r
-  · cases h
-  · exact ⟨_, rfl, h⟩
-
 private lemma runD3LinesLoop_uncons (adj3M : Mat3x3) (ctx : CtxD3)
     (w0 : Nat × Nat × Nat) (ws : List (Nat × Nat × Nat))
     (Mw0 : Mat3x3) (sos0 : SOS3) (ss : List (Mat3x3 × SOS3))

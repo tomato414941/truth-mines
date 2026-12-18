@@ -32,15 +32,17 @@ Theorem 1 & Section 8 Conjecture 19):
 * `SixTorusNoFreeCoordBelowFifthClassification` (settled): complete classification of proper
   no-free-coordinate `2`-dimensional connected subtori `U ⊆ (ℝ/ℤ)^6` with
   `subtorusMaxLoneliness U < 1 / 5` as signed coordinate permutations of `g2Subtorus`
-  (`ML = 1 / 6`, `D = 1 / 3 ∈ S_1(𝕋^5)`), settling the subtorus formulation of Bonfioli's
-  Conjecture 19 (`doi:10.5281/zenodo.24357912`, Section 8 Conjecture 19) at `n = 6` and closing the
-  `[2 / 11, 1 / 5)` gap (`3 / 10 < D ≤ 7 / 22`) on `𝕋^6` left open by Yi, Gill, Kim & Bu
-  (`arXiv:2610.40694v3`, Supplement A Theorem A4.1).
+  (`ML = 1 / 6`, `D = 1 / 3 ∈ S_1(𝕋^5)`), settling the corrected subtorus (`GL_2(ℚ)`) formulation
+  of Bonfioli's Section 8 conjecture (`doi:10.5281/zenodo.24357912`, Section 8 Conjecture 19 /
+  `conj:gap`, where literal unsaturated `GL_2(ℤ)` list-equivalence fails on scaled lists such as
+  `2 · F_{G_2}`) at `n = 6` and closing the `[2 / 11, 1 / 5)` gap (`3 / 10 < D ≤ 7 / 22`) on `𝕋^6`
+  left open by Yi, Gill, Kim & Bu (`arXiv:2610.40694v3`, Supplement A Theorem A4.1).
 * `SixTorusSpectrumStabilizationAboveThreeTenths` & `FullCodimensionFourTopBandStabilization`
-  (settled): `S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]` and full `n ≥ 5` top-band
-  stabilization `∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`, settling
-  Giri & Kravitz Problem 1.6 and Trakulthongchai Conjecture 1.1 in codimension `4` across the
-  entire top band `(3 / 10, 1 / 2]` for all `n ≥ 5`.
+  (settled): `S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`, which combined with the
+  `n ≥ 6` theorem `CodimensionFourSpectrumStabilizationAboveThreeTenths` (and the tautological
+  `n = 5` base identity) yields `∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`,
+  settling Giri & Kravitz Problem 1.6 and Trakulthongchai Conjecture 1.1 in codimension `4` across
+  the top band `(3 / 10, 1 / 2]`.
 * `CodimensionFourSubtorusSpectrumConjecture` (open on `[0, 3 / 10]`): Giri & Kravitz Problem 1.6 /
   Trakulthongchai Conjecture 1.1 at codimension `4` (`∀ n ≥ 5, S_{n - 4}(𝕋^n) = S_1(𝕋^5)`).
 -/
@@ -112,8 +114,8 @@ theorem codimensionFourSpectrumStabilizationAboveThreeTenths_proved :
    codim_four_spectrum_stabilizes_above_three_tenths⟩
 
 /-- **Theorem 4 (Complete Classification of `2`-Dimensional Subtori of `𝕋^6` Below `1 / 5`,
-Settling the Subtorus Formulation of V. Bonfioli's Conjecture 19 at `n = 6` and Closing the
-`[2 / 11, 1 / 5)` Gap of Yi, Gill, Kim & Bu on `𝕋^6`)**:
+Settling the Corrected Subtorus Formulation of V. Bonfioli's Section 8 Conjecture at `n = 6` and
+Closing the `[2 / 11, 1 / 5)` Gap of Yi, Gill, Kim & Bu on `𝕋^6`)**:
 every proper `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^6` without a free coordinate satisfying
 `subtorusMaxLoneliness U < 1 / 5` is a signed coordinate permutation of `g2Subtorus`, and hence
 satisfies `subtorusMaxLoneliness U = 1 / 6` and `subtorusCenterDist U = 1 / 3 ∈ S_1(𝕋^5)`. -/
@@ -145,8 +147,9 @@ theorem sixTorusSpectrumStabilizationAboveThreeTenths_proved :
 
 /-- **Theorem 6 (Full `n ≥ 5` Top-Band Dimension-Stabilization of Codimension-Four Lonely Runner
 Spectra Above `3 / 10`)**:
-across **all** dimensions `n ≥ 5`, the codimension-`4` Lonely Runner spectrum stabilizes identically
-to the classical five-runner spectrum `S_1(𝕋^5)` on `(3 / 10, 1 / 2]`:
+combining Theorem 5 (`n = 6`) with Theorem 3 (`n ≥ 6`, and the tautological `n = 5` base identity),
+across all dimensions `n ≥ 5` the codimension-`4` Lonely Runner spectrum stabilizes to the
+classical five-runner spectrum `S_1(𝕋^5)` on `(3 / 10, 1 / 2]`:
 `∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`. -/
 def FullCodimensionFourTopBandStabilization : Prop :=
   ∀ n : ℕ, 5 ≤ n →

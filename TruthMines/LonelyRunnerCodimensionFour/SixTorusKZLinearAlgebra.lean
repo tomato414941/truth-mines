@@ -477,11 +477,6 @@ lemma gcd5Opt_eq_some {a0 a1 a2 a3 a4 g : Nat} (h : gcd5Opt a0 a1 a2 a3 a4 = som
   rcases gcd2Opt_eq_some h with ⟨b1, hb1, rfl⟩
   rw [gcd4Opt_eq_some hb1]
 
-lemma gcd6Opt_eq_some {a0 a1 a2 a3 a4 a5 g : Nat} (h : gcd6Opt a0 a1 a2 a3 a4 a5 = some g) :
-    g = Nat.gcd a0 (Nat.gcd a1 (Nat.gcd a2 (Nat.gcd a3 (Nat.gcd a4 a5)))) := by
-  rcases gcd2Opt_eq_some h with ⟨b1, hb1, rfl⟩
-  rw [gcd5Opt_eq_some hb1]
-
 lemma gcdFuel_small (a b : Nat) (hb : b ≤ 4) : gcdFuel 32 a b = some (Nat.gcd a b) := by
   have hrec : ∀ (k : Nat) (b' : Nat), b' ≤ k → ∀ (fuel : Nat), k < fuel → ∀ x : Nat,
       gcdFuel fuel x b' = some (Nat.gcd x b') := by
@@ -697,25 +692,11 @@ lemma sosBoundsOpt_eq_some {rad lii sh_b cnt lo_b : Nat} {hz : Bool}
 
 /-! ### Section 2: Matrix Conversions, Determinants, Gram Identities, and SOS Specs -/
 
-def Vec2.toFin (v : Vec2) : Fin 2 → ℤ := ![v.a0, v.a1]
 def Vec3.toFin (v : Vec3) : Fin 3 → ℤ := ![v.a0, v.a1, v.a2]
 def Vec4.toFin (v : Vec4) : Fin 4 → ℤ := ![v.a0, v.a1, v.a2, v.a3]
 def Vec5.toFin (v : Vec5) : Fin 5 → ℤ := ![v.a0, v.a1, v.a2, v.a3, v.a4]
 def Vec6.toFin (v : Vec6) : Fin 6 → ℤ := ![v.a0, v.a1, v.a2, v.a3, v.a4, v.a5]
 
-@[simp] lemma Vec2.get_eq (v : Vec2) (i : Fin 2) : v.get i.val = v.toFin i := by
-  fin_cases i <;> rfl
-@[simp] lemma Vec3.get_eq (v : Vec3) (i : Fin 3) : v.get i.val = v.toFin i := by
-  fin_cases i <;> rfl
-@[simp] lemma Vec4.get_eq (v : Vec4) (i : Fin 4) : v.get i.val = v.toFin i := by
-  fin_cases i <;> rfl
-@[simp] lemma Vec5.get_eq (v : Vec5) (i : Fin 5) : v.get i.val = v.toFin i := by
-  fin_cases i <;> rfl
-@[simp] lemma Vec6.get_eq (v : Vec6) (i : Fin 6) : v.get i.val = v.toFin i := by
-  fin_cases i <;> rfl
-
-def Mat2x2.toMat (M : Mat2x2) : Matrix (Fin 2) (Fin 2) ℤ :=
-  Matrix.of ![M.r0.toFin, M.r1.toFin]
 def Mat3x3.toMat (M : Mat3x3) : Matrix (Fin 3) (Fin 3) ℤ :=
   Matrix.of ![M.r0.toFin, M.r1.toFin, M.r2.toFin]
 def Mat4x4.toMat (M : Mat4x4) : Matrix (Fin 4) (Fin 4) ℤ :=
@@ -723,12 +704,10 @@ def Mat4x4.toMat (M : Mat4x4) : Matrix (Fin 4) (Fin 4) ℤ :=
 def Mat5x5.toMat (M : Mat5x5) : Matrix (Fin 5) (Fin 5) ℤ :=
   Matrix.of ![M.r0.toFin, M.r1.toFin, M.r2.toFin, M.r3.toFin, M.r4.toFin]
 
-def Mat2x6.toMat (M : Mat2x6) : Matrix (Fin 2) (Fin 6) ℤ :=
-  Matrix.of ![M.r0.toFin, M.r1.toFin]
 def Mat3x6.toMat (M : Mat3x6) : Matrix (Fin 3) (Fin 6) ℤ :=
-  Matrix.of ![M.r0.toFin, M.r1.toFin, M.r2.toFin]
+  Matrix.of ![(M.row 0).toFin, (M.row 1).toFin, (M.row 2).toFin]
 def Mat4x6.toMat (M : Mat4x6) : Matrix (Fin 4) (Fin 6) ℤ :=
-  Matrix.of ![M.r0.toFin, M.r1.toFin, M.r2.toFin, M.r3.toFin]
+  Matrix.of ![(M.row 0).toFin, (M.row 1).toFin, (M.row 2).toFin, (M.row 3).toFin]
 def Mat5x6.toMat (M : Mat5x6) : Matrix (Fin 5) (Fin 6) ℤ :=
   Matrix.of ![M.r0.toFin, M.r1.toFin, M.r2.toFin, M.r3.toFin, M.r4.toFin]
 def Mat6x5.toMat (M : Mat6x5) : Matrix (Fin 6) (Fin 5) ℤ :=
@@ -810,9 +789,6 @@ lemma quadAdj4_toMat (Mw adj : Mat4x4) :
     (quadAdj4 Mw adj).toMat = Mw.toMatᵀ * (adj.toMat * Mw.toMat) := by
   rw [quadAdj4, mul4x4_toMat, mul4x4_toMat]
   congr 1; ext i j; fin_cases i <;> fin_cases j <;> rfl
-
-lemma det2_eq (M : Mat2x2) : det2 M = Matrix.det M.toMat := by
-  rw [Matrix.det_fin_two]; rfl
 
 lemma det3_eq (M : Mat3x3) : det3 M = Matrix.det M.toMat := by
   rw [Matrix.det_fin_three]
