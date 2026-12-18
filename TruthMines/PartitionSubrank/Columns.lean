@@ -1,4 +1,5 @@
-import TruthMines.PartitionStability.Extraction
+import TruthMines.Core.Algebra.PartitionRank
+import Mathlib.Algebra.MvPolynomial.Funext
 
 /-!
 A polynomial matrix with no injective specialization has a polynomial
@@ -7,6 +8,7 @@ principal open set available for specialization.
 -/
 
 open Finset MvPolynomial
+open TruthMines.Core.Algebra.PartitionRank (point)
 
 namespace TruthMines.PartitionSubrank
 noncomputable section
@@ -60,10 +62,6 @@ private theorem restore [DecidableEq J] {s : Finset J} {a : J} (ha : a ∉ s)
     rw [sum_insert ha, sum_eq_zero (fun i hi => by rw [hs i hi,zero_mul]), add_zero] at he
     exact (mul_eq_zero.mp he).resolve_right hu
   exact hs j hj
-
-theorem point [Infinite K] (Q : MvPolynomial V K) (hQ : Q ≠ 0) : ∃ b, eval b Q ≠ 0 := by
-  by_contra! h
-  exact hQ (MvPolynomial.funext fun b => by simp [h])
 
 private theorem specialize [Infinite K] (s : Finset J) (H : J → O → MvPolynomial V K)
     (Q : MvPolynomial V K) (hQ : Q ≠ 0) (h : Free s H) :
