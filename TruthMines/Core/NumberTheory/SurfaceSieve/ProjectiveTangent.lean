@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.SurfaceSieve.PlaneCurveSieve
+import TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization
 public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
 public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Algebra.Polynomial.Derivative
@@ -129,21 +130,25 @@ lemma line_derivative {R : Type} [Field R] (F : Form) (u v : Vec R) :
       simp [pderiv_X, Ne.symm h]
     · simp
 
+private lemma restrictLine_eq_line {R : Type} [Field R] (F : Form) (u v : Vec R) :
+    restrictLine u v F =
+      Transcendence.Shared.LinearNormalization.line
+        (MvPolynomial.map (Int.castRingHom R) F) u v := by
+  induction F using MvPolynomial.induction_on with
+  | C a => simp [restrictLine, Transcendence.Shared.LinearNormalization.line]
+  | add p q hp hq =>
+    simp only [map_add, Transcendence.Shared.LinearNormalization.line] at hp hq ⊢
+    rw [hp, hq]
+  | mul_X p i hp =>
+    simp only [map_mul, map_X, line_X, Transcendence.Shared.LinearNormalization.line,
+      aeval_X, Algebra.algebraMap_self, RingHom.id_apply] at hp ⊢
+    rw [hp, mul_comm Polynomial.X (Polynomial.C (v i))]
+
 lemma line_degree {R : Type} [Field R] (F : Form) (u v : Vec R) :
     (restrictLine u v F).natDegree ≤ F.totalDegree := by
-  let g (i : Fin 4) := Polynomial.C (u i) + Polynomial.X * Polynomial.C (v i)
-  have hg (i : Fin 4) : (g i).natDegree ≤ 1 := by
-    refine Polynomial.natDegree_add_le_of_degree_le (by simp) ?_
-    exact Polynomial.natDegree_mul_le.trans (by simp)
-  conv_lhs => rw [F.as_sum, map_sum]
-  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun m hm => ?_
-  rw [restrictLine, eval₂Hom_monomial]
-  refine Polynomial.natDegree_mul_le.trans ?_
-  rw [RingHom.comp_apply, Polynomial.natDegree_C, zero_add]
-  refine (Polynomial.natDegree_prod_le m.support (fun i => g i ^ m i)).trans ?_
-  refine le_trans (b := ∑ i ∈ m.support, m i) ?_ (le_totalDegree hm)
-  refine sum_le_sum fun i _ => Polynomial.natDegree_pow_le.trans ?_
-  simpa using Nat.mul_le_mul_left (m i) (hg i)
+  rw [restrictLine_eq_line]
+  exact (Transcendence.Shared.LinearNormalization.natDegree_line_le _ u v).trans
+    (Finset.sup_mono (MvPolynomial.support_map_subset _ _))
 
 lemma line_card_deg {R : Type} [Field R] {F : Form} {n : ℕ} (h : F.IsHomogeneous n)
     {u v : Vec R} (hne : restrictLine u v F ≠ 0) {s : Finset R}
@@ -161,94 +166,19 @@ lemma map_line {L E : Type} [Field L] [Field E] (u v : Vec L) (φ : L →+* E) (
   | add p r hp hr => simp [hp, hr]
   | mul_X p i hp => simp [hp]
 
-private lemma coeff_top_mul {R : Type} [CommRing R] {p q : Polynomial R} {a b : ℕ}
-    (hp : ∀ k, a < k → p.coeff k = 0) (hq : ∀ k, b < k → q.coeff k = 0) :
-    (p * q).coeff (a + b) = p.coeff a * q.coeff b := by
-  rw [Polynomial.coeff_mul, Finset.sum_eq_single (a, b)]
-  · rintro ⟨i, j⟩ hij hne
-    rw [Finset.mem_antidiagonal] at hij
-    by_cases hi : a < i
-    · simp [hp i hi]
-    · have hj : b < j := by
-        have hne' : i ≠ a := fun h => hne (Prod.ext h (by omega))
-        omega
-      simp [hq j hj]
-  · simp
-
-private lemma linear_pow_top {R : Type} [CommRing R] (α β : R) (n : ℕ) :
-    (∀ k, n < k → ((Polynomial.C α + Polynomial.X * Polynomial.C β) ^ n).coeff k = 0) ∧
-      ((Polynomial.C α + Polynomial.X * Polynomial.C β) ^ n).coeff n = β ^ n := by
-  have hℓ_le1 : (Polynomial.C α + Polynomial.X * Polynomial.C β).natDegree ≤ 1 := by
-    refine (Polynomial.natDegree_add_le _ _).trans
-      (max_le (by rw [Polynomial.natDegree_C]; omega) ?_)
-    exact Polynomial.natDegree_mul_le.trans
-      (by rw [Polynomial.natDegree_C, add_zero]; exact Polynomial.natDegree_X_le)
-  induction n with
-  | zero =>
-    refine ⟨fun k hk => ?_, by simp⟩
-    rw [pow_zero, Polynomial.coeff_one]
-    exact ite_eq_right hk.ne'
-  | succ n ih =>
-    let ℓ : Polynomial R := Polynomial.C α + Polynomial.X * Polynomial.C β
-    have hℓ_deg : ∀ k, 1 < k → ℓ.coeff k = 0 := fun k hk =>
-      Polynomial.coeff_eq_zero_of_natDegree_lt (hℓ_le1.trans_lt hk)
-    have hℓ_one : ℓ.coeff 1 = β := by simp [ℓ]
-    refine ⟨fun k hk => ?_, ?_⟩
-    · have hd : (ℓ ^ (n + 1)).natDegree ≤ n + 1 := by
-        refine Polynomial.natDegree_pow_le.trans ?_
-        have hmul := Nat.mul_le_mul_left (n + 1) hℓ_le1
-        dsimp [ℓ]
-        omega
-      exact Polynomial.coeff_eq_zero_of_natDegree_lt (hd.trans_lt hk)
-    · rw [pow_succ, coeff_top_mul ih.1 hℓ_deg, ih.2, hℓ_one, pow_succ]
-
 lemma restrictLine_top_coeff {R : Type} [Field R] {H : Form} {n : ℕ}
     (hH : H.IsHomogeneous n) (u v : Vec R) :
     (restrictLine u v H).coeff n = value H v := by
-  conv_lhs => rw [H.as_sum, map_sum]
-  conv_rhs => unfold value; rw [H.as_sum, map_sum, map_sum]
-  rw [Polynomial.finsetSum_coeff]
-  refine sum_congr rfl fun m hm => ?_
-  have hdeg : m 0 + m 1 + m 2 + m 3 = n := by
-    have hd := hH.degree_eq_sum_deg_support hm
-    rw [sum_subset (subset_univ m.support) (fun i _ hi => Finsupp.notMem_support_iff.mp hi),
-      Fin.sum_univ_four] at hd
-    exact hd.symm
-  rw [restrictLine, eval₂Hom_monomial, RingHom.comp_apply, Polynomial.coeff_C_mul,
-    Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_four,
-    map_monomial, eval_monomial, Int.coe_castRingHom,
-    Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_four]
-  congr 1
-  let ℓ (i : Fin 4) := Polynomial.C (u i) + Polynomial.X * Polynomial.C (v i)
-  have h01 := coeff_top_mul (linear_pow_top (u 0) (v 0) (m 0)).1
-    (linear_pow_top (u 1) (v 1) (m 1)).1
-  have h01_deg : ∀ k, m 0 + m 1 < k → (ℓ 0 ^ m 0 * ℓ 1 ^ m 1).coeff k = 0 := by
-    intro k hk
-    rw [Polynomial.coeff_mul]
-    refine sum_eq_zero fun p hp => ?_
-    rw [Finset.mem_antidiagonal] at hp
-    by_cases h1 : m 0 < p.1
-    · dsimp [ℓ]; rw [(linear_pow_top (u 0) (v 0) (m 0)).1 p.1 h1, zero_mul]
-    · dsimp [ℓ]; rw [(linear_pow_top (u 1) (v 1) (m 1)).1 p.2 (by omega), mul_zero]
-  have h012 := coeff_top_mul h01_deg (linear_pow_top (u 2) (v 2) (m 2)).1
-  have h012_deg : ∀ k, m 0 + m 1 + m 2 < k →
-      (ℓ 0 ^ m 0 * ℓ 1 ^ m 1 * ℓ 2 ^ m 2).coeff k = 0 := by
-    intro k hk
-    rw [Polynomial.coeff_mul]
-    refine sum_eq_zero fun p hp => ?_
-    rw [Finset.mem_antidiagonal] at hp
-    by_cases h1 : m 0 + m 1 < p.1
-    · rw [h01_deg p.1 h1, zero_mul]
-    · dsimp [ℓ]; rw [(linear_pow_top (u 2) (v 2) (m 2)).1 p.2 (by omega), mul_zero]
-  have h0123 := coeff_top_mul h012_deg (linear_pow_top (u 3) (v 3) (m 3)).1
-  rw [← hdeg]
-  change (ℓ 0 ^ m 0 * ℓ 1 ^ m 1 * ℓ 2 ^ m 2 * ℓ 3 ^ m 3).coeff
-    (m 0 + m 1 + m 2 + m 3) = _
-  rw [h0123, h012, h01,
-    (linear_pow_top (u 0) (v 0) (m 0)).2,
-    (linear_pow_top (u 1) (v 1) (m 1)).2,
-    (linear_pow_top (u 2) (v 2) (m 2)).2,
-    (linear_pow_top (u 3) (v 3) (m 3)).2]
+  rw [restrictLine_eq_line, value]
+  set p : MvPolynomial (Fin 4) R := MvPolynomial.map (Int.castRingHom R) H
+  by_cases hp0 : p = 0
+  · simp [hp0, Transcendence.Shared.LinearNormalization.line]
+  · have hp : p.IsHomogeneous n := hH.map (Int.castRingHom R)
+    have hdeg : p.totalDegree = n := hp.totalDegree hp0
+    rw [← hdeg, Transcendence.Shared.LinearNormalization.coeff_line_totalDegree,
+      hdeg, MvPolynomial.homogeneousComponent_of_mem hp, Algebra.algebraMap_self,
+      RingHom.id_apply]
+    simp
 
 /-! ## Affine plane slices, homogeneous cone lifts, and division-free integer elimination -/
 
