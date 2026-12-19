@@ -1,5 +1,5 @@
 import TruthMines.PvsNPCircuitReductions.ParameterSpaceGateElimination
-import TruthMines.PvsNPCircuitReductions.FiveInputsDischarging
+import TruthMines.PvsNPCircuitReductions.FiveInputsFinalDischarging
 
 /-!
 # Named Questions and Frontier for General Boolean Circuit Lower Bounds via Parameter-Space Gate Elimination
