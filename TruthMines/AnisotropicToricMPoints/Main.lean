@@ -15,7 +15,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Unramified
 public import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 /-!
-# Manin's Conjecture for Quasi-Campana `𝓜`-Points on Non-Split Anisotropic Toric Varieties
+# Log-Manin Asymptotics and Exponents for Quasi-Campana `𝓜`-Points on Anisotropic Toric Varieties
 
 Let `E / K` be a finite Galois extension of number fields with Galois group `G = Gal(E/K)`, `T` a
 `K`-anisotropic algebraic torus split by `E` with character lattice `M = X^*(T_E)` (`M^G = 0`), and
@@ -49,18 +49,20 @@ Previously:
   `TruthMines.NormFormCampanaManin` treated weak Campana points on the Picard-rank-`1` projective
   norm-form variety `ℙ^{d-1}_K` for `T = R_{E/K} 𝔾_m / 𝔾_m`.
 
-This module establishes Moerman's Conjecture 1.4 (with full log-polynomial main term of exact degree
-`moermanLogExponent Σ m M_mult - 1`, existential strictly positive leading constant `c > 0`,
-power-saving error `O(B^{1 - δ})` for some existential `δ > 0`, and points counted on the open
-dense torus `T(K) = (X_Σ \ D_Σ)(K)`, corresponding to the thin boundary subset `Z = D_Σ(K)`) across
-**all** quasi-Campana toric pairs `(X_Σ, 𝓜)`—and in particular for **ordinary Campana points**,
-**ordinary Darmon points** (root stacks `(X_Σ, ᵐ√D_Σ)`), and **weak Campana points**—on **all**
-smooth complete log-nef toric compactifications `X_Σ` of `K`-anisotropic algebraic tori `T` over
-arbitrary number fields `K`, using the canonical Batyrev–Tschinkel log-anticanonical toric height
-`H_{Σ, m}` (*IMRN* 1995, Theorem 2.1.6; Shute–Streeter Definition 4.12). We also construct an
-explicit non-vacuity witness: the blown-up Picard-rank-`2` log-Fano toric `3`-fold
-`Bl_{P_0, P_1, P_2, P_3} ℙ^3_ℚ` over `E = ℚ(ζ_5)` with weights `(4, 2)`, whose `K`-boundary is
-geometrically singular (`ℬ' ≠ ∅`, jumping `b` strictly above `rank Pic(X_Σ) = 2`).
+This module proves the **asymptotic and `(a, b)`-exponent portion of Moerman's Conjecture 1.4 with a
+log-polynomial and power-saving refinement** (full log-polynomial main term of exact degree
+`moermanLogExponent Σ m M_mult - 1`, existential strictly positive leading constant `c > 0` without
+asserting Moerman's §8 Tamagawa-constant formula, power-saving error `O(B^{1 - δ})` for some
+existential `δ > 0`, and points counted on the open dense torus `T(K) = (X_Σ \ D_Σ)(K)`,
+corresponding to the thin boundary subset `Z = D_Σ(K)`) across **all** quasi-Campana toric pairs
+`(X_Σ, 𝓜)`—and in particular for **ordinary Campana points**, **ordinary Darmon points** (root
+stacks `(X_Σ, ᵐ√D_Σ)`), and **weak Campana points**—on **all** smooth complete log-nef toric
+compactifications `X_Σ` of `K`-anisotropic algebraic tori `T` over arbitrary number fields `K`,
+using the canonical Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}` (*IMRN* 1995,
+Theorem 2.1.6; Shute–Streeter Definition 4.12). We also construct an explicit non-vacuity witness:
+the blown-up Picard-rank-`2` log-Fano toric `3`-fold `Bl_{P_0, P_1, P_2, P_3} ℙ^3_ℚ` over
+`E = ℚ(ζ_5)` with weights `(4, 2)`, proving the strict hierarchy
+`2 = rank Pic(X_Σ) < b_Campana = b_Darmon < b_weak`.
 -/
 
 open Filter Finset Topology
@@ -393,9 +395,13 @@ def darmonMultiplicitySet {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     m i ∣ ∑ j ∈ univ.filter (fun j => ∃ σ : Gal(E/K), fan.rayAct σ i = j), n j}
 
 /-- Multiplicity set for **weak Campana points** on `(X_Σ, D_{Σ, m})`: at each unramified finite
-place, either `n_i = 0` for all `i ∈ R` with `m_i ≠ 1`, or `∑_{m_i ≠ 1} n_i / m_i ≥ 1`
-(Shute–Streeter, `arXiv:2410.02039`, Definition 2.9(i); Moerman, `arXiv:2512.07654v3`,
-Definition 3.24). -/
+place, either `n_i = 0` for all `i ∈ R` with `m_i ≠ 1`, or `∑_{m_i ≠ 1} n_i / m_i ≥ 1`.
+This follows Shute–Streeter, `arXiv:2410.02039`, Definition 2.9(i), leaving intersections supported
+solely on zero-coefficient (`m_i = 1`, `1 - 1/m_i = 0`) boundary divisors unconstrained. (In
+Moerman, `arXiv:2512.07654v3`, Definition 3.24, the first disjunct is written `n = 0` on the
+retained divisor tuple, which excludes nonzero multiplicities on retained `m_i = 1` divisors unless
+those zero-coefficient components are omitted from the pair; the two conventions coincide verbatim
+whenever `m_i ≥ 2` for all `i ∈ R`.) -/
 def weakCampanaMultiplicitySet {R : Type*} [Fintype R] [DecidableEq R]
     (m : R → ℕ) : Set (R → ℕ) :=
   {n : R → ℕ | (∀ i : R, m i ≠ 1 → n i = 0) ∨
@@ -1028,12 +1034,13 @@ private lemma tendsto_ratio_of_log_poly_power_saving
 
 /-! ## 4. Headline Asymptotic Theorems for Quasi-Campana, Campana, Darmon, and Weak Campana Points -/
 
-/-- **Manin's Conjecture with Power-Saving Error for Quasi-Campana `𝓜`-Points on Smooth Complete
-Log-Nef Compactifications of Anisotropic Algebraic Tori** (establishing Moerman,
-`arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and Proposition 6.10 across all quasi-Campana toric
-pairs `(X_Σ, 𝓜)` on smooth complete log-nef compactifications `X_Σ` of `K`-anisotropic algebraic
-tori `T` over arbitrary number fields `K`, with respect to the Batyrev–Tschinkel log-anticanonical
-toric height `H_{Σ, m}`):
+/-- **Power-Saving Log-Manin Asymptotics and Exponents for Quasi-Campana `𝓜`-Points on Smooth
+Complete Log-Nef Compactifications of Anisotropic Algebraic Tori** (proving the asymptotic and
+`(a, b)`-exponent portion of Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and
+Proposition 6.10, with a full log-polynomial and power-saving refinement, across all quasi-Campana
+toric pairs `(X_Σ, 𝓜)` on smooth complete log-nef compactifications `X_Σ` of `K`-anisotropic
+algebraic tori `T` over arbitrary number fields `K`, with respect to the Batyrev–Tschinkel
+log-anticanonical toric height `H_{Σ, m}`):
 
 For every Galois extension `E / K` of number fields, every positive-dimensional `K`-anisotropic
 algebraic torus `T` split by `E` with character lattice `M` (`IsAnisotropicTorus ρ`), every smooth
@@ -1891,11 +1898,11 @@ Picard rank `toricPicardRank fan = 2`, and `Gal(E/ℚ)`-invariant positive orbif
 1. `IsLogAnticanonicalNef fan m` holds (in fact `-K_{X_Σ} - D_{Σ, (4, 2)} = H - (1/4) E` is strictly
    ample, making `(X_Σ, D_{Σ, (4, 2)})` a klt log-Fano pair), and
 2. `0 < singleOrbitCriticalOrbitCount fan m` (`ℬ' ≠ ∅`), so `moermanLogExponent` jumps strictly
-   above `toricPicardRank fan = 2` (`2 < moermanLogExponent`) simultaneously for **ordinary Campana
-   points**, **ordinary Darmon points** (root stacks), and **weak Campana points**—demonstrating
-   non-vacuity in the higher-Picard-rank, geometrically singular `K`-boundary regime excluded by
-   both `TruthMines.NormFormCampanaManin` (`rank Pic = 1`) and Shute–Streeter Corollary 2.15
-   (`ℬ' = ∅`). -/
+   above `toricPicardRank fan = 2` with the strict three-way hierarchy
+   `2 < moermanLogExponent (Campana) = moermanLogExponent (Darmon) < moermanLogExponent (weakCampana)`—
+   demonstrating non-vacuity in the higher-Picard-rank, geometrically singular `K`-boundary regime
+   excluded by both `TruthMines.NormFormCampanaManin` (`rank Pic = 1`) and Shute–Streeter Corollary
+   2.15 (`ℬ' = ∅`). -/
 theorem blownUpP3_cyclotomic5_logFano_jump_witness :
     letI : IsCyclotomicExtension ({5} : Set ℕ) ℚ (CyclotomicField 5 ℚ) :=
       CyclotomicField.isCyclotomicExtension 5 ℚ
@@ -1913,8 +1920,10 @@ theorem blownUpP3_cyclotomic5_logFano_jump_witness :
       toricPicardRank fan = 2 ∧
       0 < singleOrbitCriticalOrbitCount fan m ∧
       2 < moermanLogExponent fan m (campanaMultiplicitySet fan m) ∧
-      2 < moermanLogExponent fan m (darmonMultiplicitySet fan m) ∧
-      2 < moermanLogExponent fan m (weakCampanaMultiplicitySet m) := by
+      moermanLogExponent fan m (darmonMultiplicitySet fan m) =
+        moermanLogExponent fan m (campanaMultiplicitySet fan m) ∧
+      moermanLogExponent fan m (campanaMultiplicitySet fan m) <
+        moermanLogExponent fan m (weakCampanaMultiplicitySet m) := by
   let _ : IsCyclotomicExtension ({5} : Set ℕ) ℚ (CyclotomicField 5 ℚ) :=
     CyclotomicField.isCyclotomicExtension 5 ℚ
   let _ : IsGalois ℚ (CyclotomicField 5 ℚ) :=
@@ -1946,11 +1955,11 @@ theorem blownUpP3_cyclotomic5_logFano_jump_witness :
     unfold moermanLogExponent criticalMultiRayOrbitCount
     rw [hpic, hset_c]
     exact Nat.lt_add_of_pos_right hcrit
-  have hdarm_gt : 2 < moermanLogExponent fan m (darmonMultiplicitySet fan m) := by
+  have hdarm_eq : moermanLogExponent fan m (darmonMultiplicitySet fan m) =
+      moermanLogExponent fan m (campanaMultiplicitySet fan m) := by
     unfold moermanLogExponent criticalMultiRayOrbitCount
-    rw [hpic, hset_d]
-    exact Nat.lt_add_of_pos_right hcrit
-  have hall_pos : 0 < allCriticalOrbitCount fan m := by
+    rw [hset_d, hset_c]
+  have hsingle_lt_all : singleOrbitCriticalOrbitCount fan m < allCriticalOrbitCount fan m := by
     have hfin_all : {n : Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ | IsAllCriticalVec fan m n}.Finite := by
       refine ((Set.Finite.pi (fun _ : Gal(E/ℚ) ⊕ Gal(E/ℚ) => Set.finite_Iic 4)).subset ?_)
       intro n hn i _
@@ -1965,51 +1974,95 @@ theorem blownUpP3_cyclotomic5_logFano_jump_witness :
       exact hni_nat.trans hmw
     obtain ⟨k, hk1⟩ := exists_other_elem hcard (1 : Gal(E/ℚ))
     have hne : (1 : Gal(E/ℚ)) ≠ k := hk1.symm
-    let n₀ : Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ := fun i =>
+    obtain ⟨g₁, hg₁k, hg₁1⟩ := exists_third_elem hcard hne
+    let n_mix : Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ := fun i =>
       match i with
-      | Sum.inl g => if g ∈ complPair 1 k then 2 else 0
-      | Sum.inr _ => 0
-    have hn₀ : IsAllCriticalVec fan m n₀ := by
-      refine ⟨⟨blowUpCone 1 k, mem_blowUpMaxCones_iff.mpr ⟨(1, k), hne, rfl⟩, fun i hi => ?_⟩, ?_, ?_⟩
+      | Sum.inl g => if g = g₁ then 2 else 0
+      | Sum.inr h => if h = 1 then 1 else 0
+    have hn_mix : IsAllCriticalVec fan m n_mix := by
+      refine ⟨⟨blowUpCone 1 k, mem_blowUpMaxCones_iff.mpr ⟨(1, k), hne, rfl⟩, fun i hi => ?_⟩,
+        ?_, ?_⟩
       · cases i with
-        | inr a => simp [n₀] at hi
         | inl g =>
-          have hg : g ∈ complPair 1 k := by by_contra hnot; simp [n₀, hnot] at hi
-          exact inl_mem_blowUpCone.mpr (mem_complPair.mp hg)
+          have hg : g = g₁ := by by_contra hnot; simp [n_mix, hnot] at hi
+          subst hg
+          exact inl_mem_blowUpCone.mpr ⟨hg₁k, hg₁1⟩
+        | inr h =>
+          have hh : h = 1 := by by_contra hnot; simp [n_mix, hnot] at hi
+          subst hh
+          exact inr_mem_blowUpCone.mpr rfl
       · rw [Fintype.sum_sum_type]
-        have hinr : ∑ x : Gal(E/ℚ), (n₀ (Sum.inr x) : ℚ) / (m (Sum.inr x) : ℚ) = 0 := by simp [n₀]
-        rw [hinr, add_zero]
         have hinl' :
-            ∑ g : Gal(E/ℚ), (n₀ (Sum.inl g) : ℚ) / (m (Sum.inl g) : ℚ) =
-              ∑ g : Gal(E/ℚ), if g ∈ complPair 1 k then ((2 : ℚ) / 4) else 0 := by
+            ∑ g : Gal(E/ℚ), (n_mix (Sum.inl g) : ℚ) / (m (Sum.inl g) : ℚ) =
+              ∑ g : Gal(E/ℚ), if g = g₁ then ((2 : ℚ) / 4) else 0 := by
           refine sum_congr rfl fun g _ => ?_
-          by_cases hg : g ∈ complPair 1 k <;> simp [n₀, m, blownUpP3Weights, hg]
-        rw [hinl', Finset.sum_ite_mem, univ_inter, sum_const, card_complPair hcard hne, nsmul_eq_mul]
+          by_cases hg : g = g₁ <;> simp [n_mix, m, blownUpP3Weights, hg]
+        have hinr' :
+            ∑ h : Gal(E/ℚ), (n_mix (Sum.inr h) : ℚ) / (m (Sum.inr h) : ℚ) =
+              ∑ h : Gal(E/ℚ), if h = 1 then ((1 : ℚ) / 2) else 0 := by
+          refine sum_congr rfl fun h _ => ?_
+          by_cases hh : h = 1 <;> simp [n_mix, m, blownUpP3Weights, hh]
+        rw [hinl', hinr']
+        simp
         norm_num
       · intro i heq
         cases i with
         | inl g =>
           have h1 := congrFun heq (Sum.inl g)
           simp only [singleRayVec, ↓reduceIte, m, blownUpP3Weights] at h1
-          by_cases hg : g ∈ complPair 1 k <;> simp [n₀, hg] at h1
+          by_cases hg : g = g₁ <;> simp [n_mix, hg] at h1
         | inr a =>
           have h1 := congrFun heq (Sum.inr a)
-          simp [singleRayVec, m, blownUpP3Weights, n₀] at h1
-    unfold allCriticalOrbitCount
+          simp only [singleRayVec, ↓reduceIte, m, blownUpP3Weights] at h1
+          by_cases ha : a = 1 <;> simp [n_mix, ha] at h1
     let _ : MulAction Gal(E/ℚ) (Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ) := rayVecMulAction fan
-    let img := Quotient.mk (MulAction.orbitRel Gal(E/ℚ) (Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ)) ''
-      {n : Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ | IsAllCriticalVec fan m n}
-    have _ : Nonempty img := ⟨⟨_, ⟨n₀, hn₀, rfl⟩⟩⟩
-    have _ : Finite img := (hfin_all.image _).to_subtype
-    exact Nat.card_pos
-  have hweak_gt : 2 < moermanLogExponent fan m (weakCampanaMultiplicitySet m) := by
+    let qmk := Quotient.mk (MulAction.orbitRel Gal(E/ℚ) (Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ))
+    let S_single := qmk '' {n : Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ | IsSingleOrbitCriticalVec fan m n}
+    let S_all := qmk '' {n : Gal(E/ℚ) ⊕ Gal(E/ℚ) → ℕ | IsAllCriticalVec fan m n}
+    have hfin_qall : S_all.Finite := hfin_all.image qmk
+    have hsub : S_single ⊂ S_all := by
+      rw [Set.ssubset_iff_subset_ne]
+      refine ⟨Set.image_mono fun n hn => ⟨hn.1, hn.2.1, hn.2.2.1⟩, ?_⟩
+      intro heq
+      have hmem_all : qmk n_mix ∈ S_all := ⟨n_mix, hn_mix, rfl⟩
+      rw [← heq] at hmem_all
+      rcases hmem_all with ⟨n', hn', hq⟩
+      obtain ⟨σ, hσ⟩ := Quotient.exact hq
+      have hl_ne : n' (Sum.inl (σ * g₁)) ≠ 0 := by
+        have hval' := congrFun hσ (Sum.inl (σ * g₁))
+        change n_mix (Sum.inl (σ⁻¹ * (σ * g₁))) = n' (Sum.inl (σ * g₁)) at hval'
+        rw [inv_mul_cancel_left] at hval'
+        rw [← hval']
+        simp [n_mix]
+      have hr_ne : n' (Sum.inr (σ * 1)) ≠ 0 := by
+        have hval' := congrFun hσ (Sum.inr (σ * 1))
+        change n_mix (Sum.inr (σ⁻¹ * (σ * 1))) = n' (Sum.inr (σ * 1)) at hval'
+        rw [inv_mul_cancel_left] at hval'
+        rw [← hval']
+        simp [n_mix]
+      rcases hn'.2.2.2 with ⟨i₀, hi₀⟩
+      obtain ⟨τ₁, hτ₁⟩ := hi₀ _ hl_ne
+      obtain ⟨τ₂, hτ₂⟩ := hi₀ _ hr_ne
+      cases i₀ with
+      | inl g₀ =>
+        change Sum.inl (τ₂ * g₀) = Sum.inr (σ * 1) at hτ₂
+        cases hτ₂
+      | inr h₀ =>
+        change Sum.inr (τ₁ * h₀) = Sum.inl (σ * g₁) at hτ₁
+        cases hτ₁
+    unfold singleOrbitCriticalOrbitCount allCriticalOrbitCount
+    change Nat.card S_single < Nat.card S_all
+    rw [Nat.card_coe_set_eq, Nat.card_coe_set_eq]
+    exact Set.ncard_lt_ncard hsub hfin_qall
+  have hweak_gt : moermanLogExponent fan m (campanaMultiplicitySet fan m) <
+      moermanLogExponent fan m (weakCampanaMultiplicitySet m) := by
     unfold moermanLogExponent criticalMultiRayOrbitCount
-    rw [hpic, hset_w]
-    exact Nat.lt_add_of_pos_right hall_pos
+    rw [hset_c, hset_w]
+    exact Nat.add_lt_add_left hsingle_lt_all (toricPicardRank fan)
   exact ⟨↥(ZeroSumLat Gal(E/ℚ)), inferInstance, zeroSumAct Gal(E/ℚ),
     Gal(E/ℚ) ⊕ Gal(E/ℚ), inferInstance, inferInstance, ⟨Sum.inl 1⟩,
     fan, m, zeroSumAct_anisotropic hcard, hm_pos, hm_gal,
-    blownUpP3_isLogAnticanonicalNef hcard, hpic, hcrit, hcamp_gt, hdarm_gt, hweak_gt⟩
+    blownUpP3_isLogAnticanonicalNef hcard, hpic, hcrit, hcamp_gt, hdarm_eq, hweak_gt⟩
 
 end BlownUpP3Witness
 
