@@ -34,10 +34,15 @@ main term of exact degree `orbitExponent Gal(E/K) m - 1`, existential strictly p
 constant `c = P.leadingCoeff > 0`, empty excluded thin set `Z = ∅`, and existential power-saving
 error term `O(B^{1/m - δ})` for some `δ > 0`) for **all** Galois extensions `E / K` of degree
 `d ≥ 2` and **all** weights `m ≥ 2`, together with the corresponding unconditional asymptotic for
-primitive integer vectors producing `m`-full values of integral Galois norm forms over `ℚ`. Note
-that both the leading constant `c > 0` and the power-saving exponent `δ > 0` are quantified
-existentially (without asserting an explicit numerical value for `δ` or identifying `c` with
-Peyre and Moerman's conjectural Tamagawa-measure constant formula).
+primitive integer vectors producing `m`-full values of integral Galois norm forms over `ℚ`. The
+formalized height `projToricHeight ω` is the Batyrev–Tschinkel anticanonical toric height
+(`IMRN` 1995, Theorem 2.1.6; cited in Moerman `arXiv:2512.07654v3`, §9.5 and Streeter Theorem 1.1's
+anticanonical specification), certified in Lean to stay within positive constant factors of the
+projective Weil anticanonical height `projWeilAnticanonicalHeight` (`∏_v max_i |x_i|_v^{d · deg v}`,
+and `(max_i |x_i|)^d` for primitive integer vectors over `ℚ`). Both the leading constant `c > 0`
+and the power-saving exponent `δ > 0` are quantified existentially (without asserting an explicit
+numerical value for `δ` or identifying `c` with Peyre and Moerman's conjectural Tamagawa-measure
+constant formula).
 -/
 
 open Filter Finset Topology
@@ -148,13 +153,15 @@ Log-Manin growth rate and Galois-orbit log-power exponent predicted by Moerman,
 
 For every Galois extension `E / K` of number fields of degree `[E : K] ≥ 2`, every `K`-basis `ω`
 of `E`, every Campana weight `m ≥ 2`, and every finite set of places `S` of `K` containing
-`badBasisPlaces ω`, there exist a polynomial `P ∈ ℝ[X]` of exact degree
-`orbitExponent Gal(E/K) m - 1` with strictly positive leading coefficient `P.leadingCoeff > 0`
-and constants `δ > 0`, `C > 0` such that for all `B ≥ 2`,
-`|N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) - B^{1/m} P(log B)| ≤ C B^{1/m - δ}`,
-where `H_ω` (`projToricHeight`) is Streeter's anticanonical toric height and the excluded thin set
-is empty (`Z = ∅`). Both `P.leadingCoeff > 0` and `δ > 0` are existential (no explicit numerical
-value for `δ` or Tamagawa-constant formula for `P.leadingCoeff` is asserted). -/
+`badBasisPlaces ω`:
+1. The Batyrev–Tschinkel anticanonical toric height `projToricHeight ω` stays within positive
+   constant factors `0 < C₁, C₂` of the projective Weil anticanonical height
+   `projWeilAnticanonicalHeight` (`∏_v max_i |x_i|_v^{d · deg v}`) across all `P ∈ ℙ^{d-1}(K)`.
+2. There exist a polynomial `P ∈ ℝ[X]` of exact degree `orbitExponent Gal(E/K) m - 1` with strictly
+   positive leading coefficient `P.leadingCoeff > 0` and constants `δ > 0`, `C > 0` such that for
+   all `B ≥ 2`,
+   `|N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) - B^{1/m} P(log B)| ≤ C B^{1/m - δ}`,
+   with empty excluded thin set (`Z = ∅`). Both `P.leadingCoeff > 0` and `δ > 0` are existential. -/
 theorem weak_campana_log_manin_power_saving
     {K E ι : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [Fintype ι] [DecidableEq Gal(E/K)]
@@ -162,6 +169,10 @@ theorem weak_campana_log_manin_power_saving
     (ω : Module.Basis ι K E)
     {m : ℕ} (hm : 2 ≤ m)
     {S : Set (Place K)} (hS_fin : S.Finite) (hS_bad : badBasisPlaces ω ⊆ S) :
+    (∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
+      ∀ P : ProjPoint K ι,
+        C₁ * projWeilAnticanonicalHeight P ≤ projToricHeight ω P ∧
+        projToricHeight ω P ≤ C₂ * projWeilAnticanonicalHeight P) ∧
     ∃ (P : Polynomial ℝ) (δ C : ℝ),
       P.natDegree = orbitExponent Gal(E/K) m - 1 ∧
       0 < P.leadingCoeff ∧
@@ -171,14 +182,15 @@ theorem weak_campana_log_manin_power_saving
         |(weakCampanaCount ω m S B : ℝ) -
             B ^ (1 / (m : ℝ)) * P.eval (Real.log B)| ≤
           C * B ^ (1 / (m : ℝ) - δ) :=
-  mackey_campana_tauberian_power_saving hd ω hm hS_fin hS_bad
+  ⟨exists_projToricHeight_asymp_projWeilAnticanonicalHeight ω,
+    mackey_campana_tauberian_power_saving hd ω hm hS_fin hS_bad⟩
 
 /-- **Unconditional Leading Log-Manin Asymptotic Formula for Weak Campana Points on General Galois
 Norm-Form Varieties**:
 `N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) ∼ c B^{1/m} (log B)^{b(Gal(E/K), m) - 1}` as `B → ∞`
-for some existential constant `c > 0`, with `b(Gal(E/K), m) = orbitExponent Gal(E/K) m` and
-Streeter's anticanonical toric height `H_ω` (`projToricHeight`), across all Galois degrees `d ≥ 2`
-and all weights `m ≥ 2`. -/
+for some existential constant `c > 0`, with `b(Gal(E/K), m) = orbitExponent Gal(E/K) m` and the
+Batyrev–Tschinkel anticanonical toric height `H_ω` (`projToricHeight ω`), across all Galois degrees
+`d ≥ 2` and all weights `m ≥ 2`. -/
 theorem weak_campana_log_manin_asymptotic
     {K E ι : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [Fintype ι] [DecidableEq Gal(E/K)]
@@ -193,7 +205,7 @@ theorem weak_campana_log_manin_asymptotic
             (c * B ^ (1 / (m : ℝ)) *
               (Real.log B) ^ (orbitExponent Gal(E/K) m - 1)))
         atTop (𝓝 1) := by
-  obtain ⟨P, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
+  obtain ⟨_, P, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
     weak_campana_log_manin_power_saving hd ω hm hS_fin hS_bad
   refine ⟨P.leadingCoeff, hc, ?_⟩
   rw [← hdeg]
@@ -202,19 +214,30 @@ theorem weak_campana_log_manin_asymptotic
 /-- **Unconditional Power-Saving Asymptotic for `m`-Full Values of Integral Galois Norm Forms**
 (extending Streeter, *Math. Z.* **301** (2022), Corollary 1.3 to all Galois extensions `E / ℚ`
 of degree `d ≥ 2` and all weights `m ≥ 2`, including composite non-coprime `gcd(d, m) > 1`):
-for every integral basis `ωℤ` of `𝓞 E`, the count `primPowerfulNormCount ωℤ m B` of primitive
-integer vectors `x ∈ ℤ^d_prim` of anticanonical toric height
-`H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj ωℤ x) ≤ B` such that `|N_ω(x)|` is
-`m`-full (`Campana.Full m`) satisfies
-`primPowerfulNormCount ωℤ m B = B^{1/m} Q(log B) + O(B^{1/m - δ})` for an existential polynomial
-`Q` of exact degree `orbitExponent Gal(E/ℚ) m - 1` with `Q.leadingCoeff > 0` and existential
-`δ > 0`. -/
+for every integral basis `ωℤ` of `𝓞 E`:
+1. The Batyrev–Tschinkel anticanonical toric height
+   `H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx)` stays within positive constant
+   factors `0 < C₁, C₂` of `(max_i |x_i|)^{|ι|}` across all primitive integer vectors
+   `x ∈ ℤ^ι_prim` (`hx : IsPrimIntVec x`).
+2. The count `primPowerfulNormCount ωℤ m B` of primitive integer vectors `x ∈ ℤ^ι_prim` with
+   `H(x) ≤ B` and `m`-full norm `|N_ω(x)|` (`Campana.Full m`) satisfies
+   `primPowerfulNormCount ωℤ m B = B^{1/m} Q(log B) + O(B^{1/m - δ})` for an existential polynomial
+   `Q` of exact degree `orbitExponent Gal(E/ℚ) m - 1` with `Q.leadingCoeff > 0` and existential
+   `δ > 0`. -/
 theorem powerful_values_norm_form_power_saving
     {E ι : Type*} [Field E] [NumberField E] [IsGalois ℚ E]
     [Fintype ι] [DecidableEq Gal(E/ℚ)]
     (hd : 2 ≤ Module.finrank ℚ E)
     (ωℤ : Module.Basis ι ℤ (𝓞 E))
     {m : ℕ} (hm : 2 ≤ m) :
+    (∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
+      ∀ {x : ι → ℤ} (hx : IsPrimIntVec x),
+        C₁ * ((univ.sup' (basis_univ_nonempty (ratBasisOfIntBasis ωℤ))
+            fun i : ι => ((x i).natAbs : ℝ)) ^ Fintype.card ι) ≤
+          projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx) ∧
+        projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx) ≤
+          C₂ * ((univ.sup' (basis_univ_nonempty (ratBasisOfIntBasis ωℤ))
+            fun i : ι => ((x i).natAbs : ℝ)) ^ Fintype.card ι)) ∧
     ∃ (Q : Polynomial ℝ) (δ C : ℝ),
       Q.natDegree = orbitExponent Gal(E/ℚ) m - 1 ∧
       0 < Q.leadingCoeff ∧
@@ -224,12 +247,13 @@ theorem powerful_values_norm_form_power_saving
         |(primPowerfulNormCount ωℤ m B : ℝ) -
             B ^ (1 / (m : ℝ)) * Q.eval (Real.log B)| ≤
           C * B ^ (1 / (m : ℝ) - δ) := by
+  refine ⟨exists_projToricHeight_primToProj_asymp_sup_pow ωℤ, ?_⟩
   let ωℚ := ratBasisOfIntBasis ωℤ
   let Sinf : Set (Place ℚ) := {v : Place ℚ | v.IsInf}
   have hS_eq : badBasisPlaces ωℚ = Sinf := badBasisPlaces_ratBasisOfIntBasis ωℤ
   have hS_fin : Sinf.Finite := hS_eq ▸ finite_badBasisPlaces ωℚ
   have hS_bad : badBasisPlaces ωℚ ⊆ Sinf := hS_eq.le
-  obtain ⟨P, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
+  obtain ⟨_, P, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
     weak_campana_log_manin_power_saving hd ωℚ hm hS_fin hS_bad
   let Q : Polynomial ℝ := Polynomial.C (2 : ℝ) * P
   have htwo_ne : (2 : ℝ) ≠ 0 := by norm_num
@@ -263,8 +287,8 @@ theorem powerful_values_norm_form_power_saving
 /-- **Unconditional Leading Asymptotic for `m`-Full Values of Integral Galois Norm Forms**:
 `#{x ∈ ℤ^d_prim : H(x) ≤ B, |N_ω(x)| is m-full} ∼ c' B^{1/m} (log B)^{b(Gal(E/ℚ), m) - 1}`
 as `B → ∞` for some existential constant `c' > 0`, where
-`H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj ωℤ x)` is Streeter's anticanonical
-toric height (not the naive coordinate height), across all Galois extensions `E / ℚ` of degree
+`H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx)` is the Batyrev–Tschinkel
+anticanonical toric height (`≍ (max_i |x_i|)^d`), across all Galois extensions `E / ℚ` of degree
 `d ≥ 2` and all weights `m ≥ 2`. -/
 theorem powerful_values_norm_form_asymptotic
     {E ι : Type*} [Field E] [NumberField E] [IsGalois ℚ E]
@@ -279,7 +303,7 @@ theorem powerful_values_norm_form_asymptotic
             (c' * B ^ (1 / (m : ℝ)) *
               (Real.log B) ^ (orbitExponent Gal(E/ℚ) m - 1)))
         atTop (𝓝 1) := by
-  obtain ⟨Q, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
+  obtain ⟨_, Q, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
     powerful_values_norm_form_power_saving hd ωℤ hm
   refine ⟨Q.leadingCoeff, hc, ?_⟩
   rw [← hdeg]

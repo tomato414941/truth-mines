@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Campana.Powerful
 public import TruthMines.Core.NumberTheory.Arith.Adele.Global
+public import TruthMines.Core.NumberTheory.Arith.Place.Budget
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Growth
 public import Mathlib.LinearAlgebra.Projectivization.Basic
 public import Mathlib.RingTheory.Trace.Basic
@@ -16,15 +17,36 @@ For a Galois extension of number fields `E / K` of degree `d = [E : K]` and a `K
   `ℙ^{d-1}(K) ≃ T_ω(K) = Eˣ / Kˣ` reflecting `Z(N_ω)(K) = ∅`.
 * The explicit finite set `badBasisPlaces ω` (`S(ω)` in Streeter Def. 4.1) and local completion
   coordinate isomorphisms `localBasisEquiv ω v` with explicit trace-dual inverse.
-* The Batyrev–Tschinkel local and global anticanonical toric heights `H_v`, `H` (Streeter Def. 4.5),
-  together with Galois `1`-cocycle height summability and Northcott finiteness on `ℙ^{d-1}(K)`.
+* The Batyrev–Tschinkel local and global anticanonical toric heights `H_v`, `H`
+  (`Batyrev–Tschinkel, IMRN 1995, Theorem 2.1.6`; `Moerman, arXiv:2512.07654v3, §9.5`; matching
+  Streeter Theorem 1.1's anticanonical specification), together with Galois `1`-cocycle height
+  summability, Northcott finiteness on `ℙ^{d-1}(K)`, and two-sided bounded-ratio equivalence with
+  the projective Weil anticanonical height `∏_v (max_i |x_i|_v)^{d · deg v}` (`≍ (max_i |x_i|)^d`
+  for primitive integer vectors over `ℚ`).
 * The local Weil height `H'_v` (Streeter Def. 4.6), its open compact invariance subgroup `K_v`
-  outside `S(ω)` (Streeter Lemmas 4.13–4.16), cofinite agreement `H'_v = H_v` outside `S'(ω)`
-  (Streeter Lemma 4.8), and the adelic weak Campana indicator `φ_m` and counting function
+  outside `S(ω)` (Streeter Lemmas 4.13–4.16), cofinite agreement `H'_v = H_v` outside a finite set
+  of places (Streeter Lemma 4.8), and the adelic weak Campana indicator `φ_m` and counting function
   `N((ℙ^{d-1}_K, Δ_m^ω), H, B, S)`.
 * Over `K = ℚ` for a `ℤ`-basis `ωℤ` of `𝓞 E`, the identity `badBasisFinPlaces = ∅` and the exact
   `2`-to-`1` correspondence (`±x`) between primitive integer vectors `x ∈ ℤ^d_prim` with `m`-full
   norm `|N_ω(x)|` (`Campana.Full m`) and weak Campana `ℤ`-points of bounded height.
+
+## Place-by-Place Anticanonical Height Normalization Note
+
+For `t_v = (t_w)_{w ∣ v} ∈ ∏_{w ∣ v} E_wˣ` and `d = [E : K]`, `localToricHeightLocal K E v t_v` is
+defined uniformly across all places `v : Place K` by
+`(max_{w ∣ v} ‖t_w‖)^{d · deg v} / ∏_{w ∣ v} ‖t_w‖^{deg w}`, where `‖·‖` on `w.Completion` extends
+`v.abv` (`Place.norm_mapUnits`) and `‖t_w‖^{deg w} = w.moduleCharacter t_w`:
+* **Unramified finite places (`e_v = 1`, `deg v = 1`, `deg w = f_v`)**:
+  `H_v(t_v) = q_v^{f_v ∑_{w ∣ v} (ord_w(t_w) - min_{u ∣ v} ord_u(t_u))}`.
+* **Ramified finite places (`e_v ≥ 2`, `deg v = 1`, `deg w = e_v f_v`, `‖t_w‖ = q_v^{-ord_w / e_v}`)**:
+  `H_v(t_v) = q_v^{f_v ∑_{w ∣ v} (ord_w(t_w) - min_{u ∣ v} ord_u(t_u))}`, avoiding the extra `e_v`
+  exponent in Streeter's literal Definition 2.13 (`deg_{T, E, v} = e_v deg_{T, v}`) that would
+  yield the `e_v`-th power of an anticanonical local factor when `e_v ≥ 2` and `g_v ≥ 2`.
+* **Archimedean places (`deg v = [K_v : ℝ]`, `deg w = [E_w : ℝ]`, `‖t_w‖ = |t_w|_ℝ`)**:
+  `H_v(t_v) = (max_{w ∣ v} |t_w|_ℝ)^{d [K_v : ℝ]} / ∏_{w ∣ v} |t_w|_ℝ^{[E_w : ℝ]}`, using the Weil
+  (`-log |·|`) orientation rather than the `+log |·|` sign in Streeter's literal Definition 2.13
+  (which corresponds to `t_v⁻¹` and diverges from `-K_{ℙ^{d-1}}` on units when `#{w ∣ v} ≥ 3`).
 -/
 
 @[expose] public noncomputable section
@@ -443,19 +465,19 @@ lemma continuous_finset_sup'_real {X α : Type*} [TopologicalSpace X] {s : Finse
     simp only [sup'_cons hne]
     exact (hf a (mem_cons_self a t)).max (ih fun b hb => hf b (mem_cons_of_mem hb))
 
-/-- Raw sup-norm local Weil anticanonical ratio
-`(max_{w ∣ v} ‖t_w‖_w)^{[E : K] deg v} / ∏_{w ∣ v} ‖t_w‖_w^{deg w}` on `∏_{w ∣ v} E_wˣ`. -/
-def rawWeilToricHeightLocal (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
+/-- Local Batyrev–Tschinkel anticanonical toric height `H_v` on `∏_{w ∣ v} E_wˣ`
+(Streeter Definition 4.5). -/
+def localToricHeightLocal (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] (v : Place K)
     (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) : ℝ :=
   ((univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
       ‖(tv w : w.1.Completion)‖) ^ (Module.finrank K E * v.deg)) /
     ∏ w : Place.Above (algebraMap K E) v, w.1.moduleCharacter (tv w)
 
-lemma one_le_rawWeilToricHeightLocal (v : Place K)
+lemma one_le_localToricHeightLocal (v : Place K)
     (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    1 ≤ rawWeilToricHeightLocal K E v tv := by
-  unfold rawWeilToricHeightLocal
+    1 ≤ localToricHeightLocal K E v tv := by
+  unfold localToricHeightLocal
   set M := univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
     ‖(tv w : w.1.Completion)‖
   have hden_pos : 0 < ∏ w : Place.Above (algebraMap K E) v, w.1.moduleCharacter (tv w) :=
@@ -467,11 +489,11 @@ lemma one_le_rawWeilToricHeightLocal (v : Place K)
     exact pow_le_pow_left₀ (norm_nonneg _)
       (le_sup' (fun z : Place.Above (algebraMap K E) v => ‖(tv z : z.1.Completion)‖) (mem_univ w)) _
 
-lemma rawWeilToricHeightLocal_scale (v : Place K) (c : v.Completionˣ)
+lemma localToricHeightLocal_scale (v : Place K) (c : v.Completionˣ)
     (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    rawWeilToricHeightLocal K E v (fun w => Place.mapUnits w.2 c * tv w) =
-      rawWeilToricHeightLocal K E v tv := by
-  unfold rawWeilToricHeightLocal
+    localToricHeightLocal K E v (fun w => Place.mapUnits w.2 c * tv w) =
+      localToricHeightLocal K E v tv := by
+  unfold localToricHeightLocal
   dsimp only
   have hsup :
       (univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
@@ -496,11 +518,11 @@ lemma rawWeilToricHeightLocal_scale (v : Place K) (c : v.Completionˣ)
     pow_ne_zero _ (norm_ne_zero_iff.mpr c.ne_zero)
   rw [hsup, mul_pow, hden, mul_div_mul_left _ _ hc0]
 
-lemma rawWeilToricHeightLocal_mul_le (v : Place K)
+lemma localToricHeightLocal_mul_le (v : Place K)
     (tv uv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    rawWeilToricHeightLocal K E v (fun w => tv w * uv w) ≤
-      rawWeilToricHeightLocal K E v tv * rawWeilToricHeightLocal K E v uv := by
-  unfold rawWeilToricHeightLocal
+    localToricHeightLocal K E v (fun w => tv w * uv w) ≤
+      localToricHeightLocal K E v tv * localToricHeightLocal K E v uv := by
+  unfold localToricHeightLocal
   dsimp only
   set Mt := univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
     ‖(tv w : w.1.Completion)‖
@@ -541,145 +563,12 @@ lemma rawWeilToricHeightLocal_mul_le (v : Place K)
         ‖((tv w * uv w : w.1.Completionˣ) : w.1.Completion)‖) (mem_univ w₀)))
     hsup _
 
-lemma rawWeilToricHeightLocal_eq_one_of_norm_eq_one (v : Place K)
-    {tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ}
-    (h : ∀ w : Place.Above (algebraMap K E) v, ‖(tv w : w.1.Completion)‖ = 1) :
-    rawWeilToricHeightLocal K E v tv = 1 := by
-  unfold rawWeilToricHeightLocal
-  simp [Place.moduleCharacter_def, h]
-
-/-- Local cocharacter scaling exponent in Streeter Definition 2.13 (`deg_{T, E, v}`):
-at a finite place `v = .fin v₀`, the ramification index `e_{w/v₀}`; at an archimedean place
-`v = .inf v₀`, the local extension degree `[E_w : K_{v₀}] = deg w / deg v`. -/
-def localStreeterExp (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
-    [Algebra K E] : Place K → ℕ
-  | .fin v₀ =>
-      univ.sup' univ_nonempty fun w : FinPlace.Above (algebraMap K E) v₀ =>
-        w.1.relE (algebraMap K E)
-  | .inf v₀ =>
-      univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) (.inf v₀) =>
-        w.1.relDeg (algebraMap K E)
-
-lemma localStreeterExp_pos (v : Place K) : 0 < localStreeterExp K E v := by
-  cases v with
-  | fin v₀ =>
-    let w₀ : FinPlace.Above (algebraMap K E) v₀ := Classical.arbitrary _
-    exact (w₀.1.relE_pos (algebraMap K E)).trans_le
-      (le_sup' (fun w : FinPlace.Above (algebraMap K E) v₀ =>
-        w.1.relE (algebraMap K E)) (mem_univ w₀))
-  | inf v₀ =>
-    let w₀ : Place.Above (algebraMap K E) (.inf v₀) := Classical.arbitrary _
-    exact (w₀.1.relDeg_pos (algebraMap K E)).trans_le
-      (le_sup' (fun w : Place.Above (algebraMap K E) (.inf v₀) =>
-        w.1.relDeg (algebraMap K E)) (mem_univ w₀))
-
-lemma localStreeterExp_inf_le_two (v₀ : InfinitePlace K) :
-    localStreeterExp K E (.inf v₀) ≤ 2 := by
-  unfold localStreeterExp
-  refine sup'_le univ_nonempty _ fun w _ => ?_
-  rcases w with ⟨w₁, hw₁⟩
-  cases w₁ with
-  | fin u =>
-    exact (Place.not_isInf_fin u
-      ((Place.isInf_comap (algebraMap K E) (.fin u)).mp
-        (hw₁.symm ▸ Place.isInf_inf v₀))).elim
-  | inf u =>
-    refine (Nat.div_le_self _ _).trans ?_
-    change u.mult ≤ 2
-    unfold NumberField.InfinitePlace.mult
-    split_ifs <;> norm_num
-
-lemma localStreeterExp_fin_eq [IsGalois K E] (v₀ : FinPlace K)
-    (w₀ : FinPlace.Above (algebraMap K E) v₀) :
-    localStreeterExp K E (.fin v₀) = w₀.1.relE (algebraMap K E) := by
-  unfold localStreeterExp
-  apply le_antisymm
-  · refine sup'_le univ_nonempty _ fun w _ => ?_
-    obtain ⟨g, hg⟩ := FinPlace.exists_smul (w.2.trans w₀.2.symm)
-    rw [← hg, FinPlace.relE_smul]
-  · exact le_sup' (fun w : FinPlace.Above (algebraMap K E) v₀ =>
-      w.1.relE (algebraMap K E)) (mem_univ w₀)
-
-/-- Local Batyrev–Tschinkel anticanonical toric height `H_v` on `∏_{w ∣ v} E_wˣ`
-matching Streeter Definitions 2.13, 3.2, and 4.5 and Proposition 3.4:
-at finite places `v = .fin v₀`, `q_{v₀}^{e_{w/v₀} f_{w/v₀} ∑_{w ∣ v₀} (n_w - min n)}`;
-at archimedean places `v = .inf v₀`, `exp([E_w : K_{v₀}] ∑_{w ∣ v₀} deg w (log ‖t_w‖_w - min log ‖t_u‖_u))`. -/
-def localToricHeightLocal (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
-    [Algebra K E] (v : Place K) :
-    ((w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) → ℝ :=
-  match v with
-  | .fin v₀ => fun tv =>
-      rawWeilToricHeightLocal K E (.fin v₀) tv ^ localStreeterExp K E (.fin v₀)
-  | .inf v₀ => fun tv =>
-      rawWeilToricHeightLocal K E (.inf v₀) (fun w => (tv w)⁻¹) ^
-        localStreeterExp K E (.inf v₀)
-
-lemma one_le_localToricHeightLocal (v : Place K)
-    (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    1 ≤ localToricHeightLocal K E v tv := by
-  cases v with
-  | fin v₀ => exact one_le_pow₀ (one_le_rawWeilToricHeightLocal (.fin v₀) tv)
-  | inf v₀ => exact one_le_pow₀ (one_le_rawWeilToricHeightLocal (.inf v₀) (fun w => (tv w)⁻¹))
-
-lemma localToricHeightLocal_scale (v : Place K) (c : v.Completionˣ)
-    (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    localToricHeightLocal K E v (fun w => Place.mapUnits w.2 c * tv w) =
-      localToricHeightLocal K E v tv := by
-  cases v with
-  | fin v₀ =>
-    change rawWeilToricHeightLocal K E (.fin v₀) _ ^ _ =
-      rawWeilToricHeightLocal K E (.fin v₀) tv ^ _
-    rw [rawWeilToricHeightLocal_scale (.fin v₀) c tv]
-  | inf v₀ =>
-    change rawWeilToricHeightLocal K E (.inf v₀) _ ^ _ =
-      rawWeilToricHeightLocal K E (.inf v₀) (fun w => (tv w)⁻¹) ^ _
-    have hinv : (fun w : Place.Above (algebraMap K E) (.inf v₀) =>
-        (Place.mapUnits w.2 c * tv w)⁻¹) =
-        fun w => Place.mapUnits w.2 c⁻¹ * (tv w)⁻¹ := by
-      funext w
-      rw [mul_inv, map_inv]
-    rw [hinv, rawWeilToricHeightLocal_scale (.inf v₀) c⁻¹ (fun w => (tv w)⁻¹)]
-
-lemma localToricHeightLocal_mul_le (v : Place K)
-    (tv uv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    localToricHeightLocal K E v (fun w => tv w * uv w) ≤
-      localToricHeightLocal K E v tv * localToricHeightLocal K E v uv := by
-  cases v with
-  | fin v₀ =>
-    change rawWeilToricHeightLocal K E (.fin v₀) _ ^ _ ≤
-      rawWeilToricHeightLocal K E (.fin v₀) tv ^ _ *
-        rawWeilToricHeightLocal K E (.fin v₀) uv ^ _
-    rw [← mul_pow]
-    exact pow_le_pow_left₀
-      (zero_le_one.trans (one_le_rawWeilToricHeightLocal (.fin v₀) (fun w => tv w * uv w)))
-      (rawWeilToricHeightLocal_mul_le (.fin v₀) tv uv) _
-  | inf v₀ =>
-    change rawWeilToricHeightLocal K E (.inf v₀) _ ^ _ ≤
-      rawWeilToricHeightLocal K E (.inf v₀) (fun w => (tv w)⁻¹) ^ _ *
-        rawWeilToricHeightLocal K E (.inf v₀) (fun w => (uv w)⁻¹) ^ _
-    have hinv : (fun w : Place.Above (algebraMap K E) (.inf v₀) => (tv w * uv w)⁻¹) =
-        fun w => (tv w)⁻¹ * (uv w)⁻¹ := by
-      funext w; exact mul_inv (tv w) (uv w)
-    rw [hinv, ← mul_pow]
-    exact pow_le_pow_left₀
-      (zero_le_one.trans (one_le_rawWeilToricHeightLocal (.inf v₀) (fun w => (tv w)⁻¹ * (uv w)⁻¹)))
-      (rawWeilToricHeightLocal_mul_le (.inf v₀) (fun w => (tv w)⁻¹) (fun w => (uv w)⁻¹)) _
-
 lemma localToricHeightLocal_eq_one_of_norm_eq_one (v : Place K)
     {tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ}
     (h : ∀ w : Place.Above (algebraMap K E) v, ‖(tv w : w.1.Completion)‖ = 1) :
     localToricHeightLocal K E v tv = 1 := by
-  cases v with
-  | fin v₀ =>
-    change rawWeilToricHeightLocal K E (.fin v₀) tv ^ _ = 1
-    rw [rawWeilToricHeightLocal_eq_one_of_norm_eq_one (.fin v₀) h, one_pow]
-  | inf v₀ =>
-    change rawWeilToricHeightLocal K E (.inf v₀) (fun w => (tv w)⁻¹) ^ _ = 1
-    have hinv : ∀ w : Place.Above (algebraMap K E) (.inf v₀),
-        ‖(((tv w)⁻¹ : w.1.Completionˣ) : w.1.Completion)‖ = 1 := by
-      intro w
-      rw [Units.val_inv_eq_inv_val, norm_inv, h w, inv_one]
-    rw [rawWeilToricHeightLocal_eq_one_of_norm_eq_one (.inf v₀) hinv, one_pow]
+  unfold localToricHeightLocal
+  simp [Place.moduleCharacter_def, h]
 
 lemma localToricHeightLocal_mul_of_norm_eq_one (v : Place K)
     {tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ}
@@ -841,117 +730,43 @@ lemma adeleHeight_galoisCocycle_le (P : TorusPoint K E) (g : Gal(E/K)) :
   let SK : Finset (Place K) :=
     hf_fin.toFinset.image (Place.comap (algebraMap K E)) ∪
       (hasFiniteMulSupport_localToricHeight (K := K) (Idele.diag α)).toFinset
-  have hraw (β : Eˣ) (v : Place K) :
-      (∏ w : Place.Above (algebraMap K E) v,
-        max 1 (w.1.moduleCharacter
-          (algebraMap E w.1.Completion (g (β : E) / (β : E))))) ≤
-        rawWeilToricHeightLocal K E v (fun w => Idele.diag β w.1) := by
-    unfold rawWeilToricHeightLocal
-    set M := univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
-      ‖(Idele.diag β w.1 : w.1.Completion)‖
-    have hden_pos :
-        0 < ∏ w : Place.Above (algebraMap K E) v, w.1.moduleCharacter (Idele.diag β w.1) :=
-      prod_pos fun w _ => pow_pos (norm_pos_iff.mpr (Idele.diag β w.1).ne_zero) _
-    rw [le_div_iff₀ hden_pos, ← prod_mul_distrib, ← sum_deg_above K E v, ← prod_pow_eq_pow_sum]
-    gcongr with w _
-    · exact fun u _ =>
-        mul_nonneg (zero_le_one.trans (le_max_left ..)) (Place.moduleCharacter_nonneg u.1 _)
-    have hw_abv : ‖(Idele.diag β w.1 : w.1.Completion)‖ = w.1.abv (β : E) := by
-      rw [Idele.diag_apply_val, Place.norm_algebraMap]
-    have hgw_abv : w.1.abv (g (β : E)) = (g⁻¹ • w).1.abv (β : E) := by
-      change w.1.abv (g (β : E)) = (g⁻¹ • w.1).abv (β : E)
-      conv_lhs => rw [← smul_inv_smul g w.1]
-      exact Place.abv_smul_apply g (g⁻¹ • w.1) (β : E)
-    have h1 : w.1.abv (β : E) ≤ M := by
-      rw [← hw_abv]
-      exact le_sup' (fun u : Place.Above (algebraMap K E) v =>
-        ‖(Idele.diag β u.1 : u.1.Completion)‖) (mem_univ w)
-    have h2 : w.1.abv (g (β : E)) ≤ M := by
-      rw [hgw_abv]
-      have hg_eq : ‖(Idele.diag β (g⁻¹ • w).1 : (g⁻¹ • w).1.Completion)‖ =
-          (g⁻¹ • w).1.abv (β : E) := by
-        rw [Idele.diag_apply_val, Place.norm_algebraMap]
-      rw [← hg_eq]
-      exact le_sup' (fun u : Place.Above (algebraMap K E) v =>
-        ‖(Idele.diag β u.1 : u.1.Completion)‖) (mem_univ (g⁻¹ • w))
-    have hβ_pos : 0 < w.1.abv (β : E) ^ w.1.deg := pow_pos (w.1.abv.pos β.ne_zero) _
-    rw [Place.moduleCharacter_def, Place.moduleCharacter_def, Idele.diag_apply_val,
-      Place.norm_algebraMap, Place.norm_algebraMap, map_div₀, div_pow,
-      max_mul_of_nonneg _ _ hβ_pos.le, one_mul, div_mul_cancel₀ _ hβ_pos.ne']
-    exact max_le (pow_le_pow_left₀ (w.1.abv.nonneg _) h1 _)
-      (pow_le_pow_left₀ (w.1.abv.nonneg _) h2 _)
   have hloc (v : Place K) :
       ∏ w : Place.Above (algebraMap K E) v, f w.1 ≤
         localToricHeight K E v (Idele.diag α) := by
-    cases v with
-    | fin v₀ =>
-      change ∏ w : Place.Above (algebraMap K E) (.fin v₀), f w.1 ≤
-        rawWeilToricHeightLocal K E (.fin v₀) (fun w => Idele.diag α w.1) ^
-          localStreeterExp K E (.fin v₀)
-      exact (hraw α (.fin v₀)).trans
-        (le_self_pow₀ (one_le_rawWeilToricHeightLocal (.fin v₀) _)
-          (localStreeterExp_pos (.fin v₀)).ne')
-    | inf v₀ =>
-      change ∏ w : Place.Above (algebraMap K E) (.inf v₀), f w.1 ≤
-        rawWeilToricHeightLocal K E (.inf v₀) (fun w => (Idele.diag α w.1)⁻¹) ^
-          localStreeterExp K E (.inf v₀)
-      have hdiag_inv : (fun w : Place.Above (algebraMap K E) (.inf v₀) => (Idele.diag α w.1)⁻¹) =
-          fun (w : Place.Above (algebraMap K E) (.inf v₀)) => Idele.diag α⁻¹ w.1 := by
-        funext w; rw [map_inv]; rfl
-      have hprod_inv :
-          (∏ w : Place.Above (algebraMap K E) (.inf v₀), f w.1) =
-            ∏ w : Place.Above (algebraMap K E) (.inf v₀),
-              max 1 (w.1.moduleCharacter
-                (algebraMap E w.1.Completion (g ((α⁻¹ : Eˣ) : E) / ((α⁻¹ : Eˣ) : E)))) := by
-        let r (w : Place.Above (algebraMap K E) (.inf v₀)) : ℝ :=
-          w.1.moduleCharacter (algebraMap E w.1.Completion z)
-        have hr_pos (w : Place.Above (algebraMap K E) (.inf v₀)) : 0 < r w := by
-          dsimp only [r, z]
-          rw [Place.moduleCharacter_def, Place.norm_algebraMap]
-          exact pow_pos (w.1.abv.pos (div_ne_zero ((map_ne_zero (g : E →+* E)).mpr α.ne_zero)
-            α.ne_zero)) _
-        have hprod_r : (∏ w : Place.Above (algebraMap K E) (.inf v₀), r w) = 1 := by
-          have hr_eq (w : Place.Above (algebraMap K E) (.inf v₀)) :
-              r w = ((g⁻¹ • w).1.abv (α : E) ^ (g⁻¹ • w).1.deg) /
-                (w.1.abv (α : E) ^ w.1.deg) := by
-            dsimp only [r, z]
-            rw [Place.moduleCharacter_def, Place.norm_algebraMap, map_div₀, div_pow]
-            have hgw : w.1.abv (g (α : E)) = (g⁻¹ • w).1.abv (α : E) := by
-              change w.1.abv (g (α : E)) = (g⁻¹ • w.1).abv (α : E)
-              conv_lhs => rw [← smul_inv_smul g w.1]
-              exact Place.abv_smul_apply g (g⁻¹ • w.1) (α : E)
-            have hdeg : (g⁻¹ • w).1.deg = w.1.deg := Place.deg_smul g⁻¹ w.1
-            rw [hgw, hdeg]
-          simp_rw [hr_eq]
-          rw [Finset.prod_div_distrib]
-          have hnum_eq :
-              (∏ w : Place.Above (algebraMap K E) (.inf v₀),
-                (g⁻¹ • w).1.abv (α : E) ^ (g⁻¹ • w).1.deg) =
-              ∏ w : Place.Above (algebraMap K E) (.inf v₀),
-                w.1.abv (α : E) ^ w.1.deg :=
-            Equiv.prod_comp (MulAction.toPerm (g⁻¹ : Gal(E/K)))
-              (fun u : Place.Above (algebraMap K E) (.inf v₀) => u.1.abv (α : E) ^ u.1.deg)
-          have hden_ne : (∏ w : Place.Above (algebraMap K E) (.inf v₀),
-              w.1.abv (α : E) ^ w.1.deg) ≠ 0 :=
-            (prod_pos fun w _ => pow_pos (w.1.abv.pos α.ne_zero) _).ne'
-          rw [hnum_eq, div_self hden_ne]
-        have hterm (w : Place.Above (algebraMap K E) (.inf v₀)) :
-            f w.1 = r w *
-              max 1 (w.1.moduleCharacter
-                (algebraMap E w.1.Completion (g ((α⁻¹ : Eˣ) : E) / ((α⁻¹ : Eˣ) : E)))) := by
-          have hz_inv : g ((α⁻¹ : Eˣ) : E) / ((α⁻¹ : Eˣ) : E) = z⁻¹ := by
-            dsimp only [z]
-            rw [Units.val_inv_eq_inv_val, map_inv₀, inv_div_inv, inv_div]
-          rw [hz_inv, map_inv₀, map_inv₀]
-          change max 1 (r w) = r w * max 1 (r w)⁻¹
-          rw [mul_comm (r w), max_mul_of_nonneg _ _ (hr_pos w).le, one_mul,
-            inv_mul_cancel₀ (hr_pos w).ne', max_comm]
-        simp_rw [hterm]
-        rw [Finset.prod_mul_distrib, hprod_r, one_mul]
-      rw [hprod_inv, hdiag_inv]
-      exact (hraw α⁻¹ (.inf v₀)).trans
-        (le_self_pow₀ (one_le_rawWeilToricHeightLocal (.inf v₀) _)
-          (localStreeterExp_pos (.inf v₀)).ne')
+    unfold localToricHeight localToricHeightLocal
+    set M := univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
+      ‖(Idele.diag α w.1 : w.1.Completion)‖
+    have hden_pos :
+        0 < ∏ w : Place.Above (algebraMap K E) v, w.1.moduleCharacter (Idele.diag α w.1) :=
+      prod_pos fun w _ => pow_pos (norm_pos_iff.mpr (Idele.diag α w.1).ne_zero) _
+    rw [le_div_iff₀ hden_pos, ← prod_mul_distrib, ← sum_deg_above K E v, ← prod_pow_eq_pow_sum]
+    gcongr with w _
+    · exact fun u _ => mul_nonneg (zero_le_one.trans (hf_one u.1)) (Place.moduleCharacter_nonneg u.1 _)
+    have hw_abv : ‖(Idele.diag α w.1 : w.1.Completion)‖ = w.1.abv (α : E) := by
+      rw [Idele.diag_apply_val, Place.norm_algebraMap]
+    have hgw_abv : w.1.abv (g (α : E)) = (g⁻¹ • w).1.abv (α : E) := by
+      change w.1.abv (g (α : E)) = (g⁻¹ • w.1).abv (α : E)
+      conv_lhs => rw [← smul_inv_smul g w.1]
+      exact Place.abv_smul_apply g (g⁻¹ • w.1) (α : E)
+    have h1 : w.1.abv (α : E) ≤ M := by
+      rw [← hw_abv]
+      exact le_sup' (fun u : Place.Above (algebraMap K E) v =>
+        ‖(Idele.diag α u.1 : u.1.Completion)‖) (mem_univ w)
+    have h2 : w.1.abv (g (α : E)) ≤ M := by
+      rw [hgw_abv]
+      have hg_eq : ‖(Idele.diag α (g⁻¹ • w).1 : (g⁻¹ • w).1.Completion)‖ =
+          (g⁻¹ • w).1.abv (α : E) := by
+        rw [Idele.diag_apply_val, Place.norm_algebraMap]
+      rw [← hg_eq]
+      exact le_sup' (fun u : Place.Above (algebraMap K E) v =>
+        ‖(Idele.diag α u.1 : u.1.Completion)‖) (mem_univ (g⁻¹ • w))
+    have hα_pos : 0 < w.1.abv (α : E) ^ w.1.deg := pow_pos (w.1.abv.pos α.ne_zero) _
+    dsimp only [f, z]
+    rw [Place.moduleCharacter_def, Place.moduleCharacter_def, Idele.diag_apply_val,
+      Place.norm_algebraMap, Place.norm_algebraMap, map_div₀, div_pow, max_mul_of_nonneg _ _ hα_pos.le,
+      one_mul, div_mul_cancel₀ _ hα_pos.ne']
+    exact max_le (pow_le_pow_left₀ (w.1.abv.nonneg _) h1 _)
+      (pow_le_pow_left₀ (w.1.abv.nonneg _) h2 _)
   let SE : Finset (Place E) :=
     SK.biUnion fun v =>
       (univ : Finset (Place.Above (algebraMap K E) v)).map ⟨Subtype.val, Subtype.val_injective⟩
@@ -1581,21 +1396,8 @@ lemma eventually_localWeilHeightLocal_eq_toric [IsGalois K E] (ω : Module.Basis
     refine eventually_all.mpr fun i => ?_
     exact Place.eventually_iff_fin.mp
       (Place.eventually_above (algebraMap K E) (Place.eventually_le_one (ω.traceDual i)))
-  have hunr : ∀ᶠ v : FinPlace K in cofinite,
-      localStreeterExp K E (.fin v) = 1 := by
-    have hfinW : {w : FinPlace E | w.relE (algebraMap K E) ≠ 1}.Finite :=
-      eventually_cofinite.mp (FinPlace.eventually_relE (algebraMap K E))
-    rw [eventually_cofinite]
-    refine (hfinW.image (FinPlace.comap (algebraMap K E))).subset fun v hv => ?_
-    let w₀ : FinPlace.Above (algebraMap K E) v := Classical.arbitrary _
-    have hne : w₀.1.relE (algebraMap K E) ≠ 1 := by
-      rwa [← localStreeterExp_fin_eq v w₀]
-    exact ⟨w₀.1, hne, w₀.2⟩
-  filter_upwards [hω, hdual, hunr] with v hv1 hv2 hv_unr tv
-  change localWeilHeightLocal ω v tv =
-    rawWeilToricHeightLocal K E (.fin v) tv ^ localStreeterExp K E (.fin v)
-  rw [hv_unr, pow_one]
-  unfold localWeilHeightLocal rawWeilToricHeightLocal
+  filter_upwards [hω, hdual] with v hv1 hv2 tv
+  unfold localWeilHeightLocal localToricHeightLocal
   congr 2
   set x := (localBasisEquiv ω (.fin v)).symm (fun w => (tv w : w.1.Completion))
   have hy : (fun w : Place.Above (algebraMap K E) (.fin v) => (tv w : w.1.Completion)) =
@@ -2279,5 +2081,389 @@ theorem primPowerfulNormCount_eq_two_mul_weakCampanaCount [IsGalois ℚ E]
     exact (primToProj_eq_iff (hrep_prim P₁) (hrep_prim P₂)).mpr hrel
 
 end RatIntegralBasisBridge
+
+section AnticanonicalWeilHeightComparison
+
+attribute [local instance] Place.Above.algebra Place.Above.finite
+
+/-- Standard projective Weil anticanonical height `H_{Weil, -K_{ℙ^{d-1}}}([x]) = H(x)^d =
+∏_v (max_{i ∈ ι} |x_i|_v)^{d · deg v}` on `ℙ^{d-1}(K)`, defined via `Height.mulHeight`. -/
+def projWeilAnticanonicalHeight {K ι : Type*} [Field K] [NumberField K] [Fintype ι]
+    (P : ProjPoint K ι) : ℝ :=
+  P.lift (fun x => Height.mulHeight x.1 ^ Fintype.card ι) fun a b t h => by
+    congr 1
+    have ht : t ≠ 0 := by
+      intro ht0
+      exact a.2 (by simpa [ht0] using h)
+    rw [h, Place.mulHeight_eq (Set.finite_range (t • b.1)) (h ▸ a.2),
+      Place.mulHeight_eq (Set.finite_range b.1) b.2]
+    have hmax (v : Place K) : (v.abvMax (t • b.1)) ^ v.deg =
+        (v.abv t ^ v.deg) * (v.abvMax b.1 ^ v.deg) := by
+      have heq : v.abvMax (t • b.1) = v.abv t * v.abvMax b.1 := by
+        apply le_antisymm
+        · refine v.abvMax_le (mul_nonneg (v.abv.nonneg t) (v.abvMax_nonneg b.1)) fun i => ?_
+          change v.abv (t * b.1 i) ≤ v.abv t * v.abvMax b.1
+          rw [map_mul]
+          exact mul_le_mul_of_nonneg_left (v.le_abvMax (Set.finite_range b.1) i) (v.abv.nonneg t)
+        · obtain ⟨i₀, _⟩ := Function.ne_iff.mp b.2
+          have : Nonempty ι := ⟨i₀⟩
+          obtain ⟨i, hi⟩ := v.exists_eq_abvMax (Set.finite_range b.1)
+          rw [← hi, ← map_mul]
+          exact v.le_abvMax (Set.finite_range (t • b.1)) i
+      rw [heq, mul_pow]
+    simp_rw [hmax]
+    have hfin_t : Function.HasFiniteMulSupport (fun v : Place K => v.abv t ^ v.deg) := by
+      refine (Filter.eventually_cofinite.mp (Place.eventually_one ht)).subset ?_
+      intro v hv (he : v.abv t = 1)
+      exact hv (by simp [he])
+    rw [finprod_mul_distrib hfin_t (Place.hasFiniteMulSupport_abvMax_pow (Set.finite_range b.1) b.2),
+      Place.finprod_abv_pow_deg ht, one_mul]
+
+private lemma abvMax_eq_sup' {K ι : Type*} [Field K] [NumberField K] [Fintype ι]
+    (hi : (univ : Finset ι).Nonempty) (v : Place K) (x : ι → K) :
+    v.abvMax x = univ.sup' hi (fun i : ι => v.abv (x i)) := by
+  apply le_antisymm
+  · refine v.abvMax_le ?_ fun i => le_sup' (fun j : ι => v.abv (x j)) (mem_univ i)
+    obtain ⟨i₀, hi₀⟩ := hi
+    exact (v.abv.nonneg _).trans (le_sup' (fun j : ι => v.abv (x j)) hi₀)
+  · exact sup'_le hi _ fun i _ => v.le_abvMax (Set.finite_range x) i
+
+/-- Two-sided bounded-ratio equivalence on `ℙ^{d-1}(K)` between `projToricHeight ω` and the
+projective Weil anticanonical height `projWeilAnticanonicalHeight`, certifying that
+`projToricHeight ω` is an anticanonical height associated to `-K_{ℙ^{d-1}}`. -/
+theorem exists_projToricHeight_asymp_projWeilAnticanonicalHeight
+    {K E ι : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
+    [Algebra K E] [IsGalois K E] [Fintype ι] (ω : Module.Basis ι K E) :
+    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
+      ∀ P : ProjPoint K ι,
+        C₁ * projWeilAnticanonicalHeight P ≤ projToricHeight ω P ∧
+        projToricHeight ω P ≤ C₂ * projWeilAnticanonicalHeight P := by
+  classical
+  have hi_ne : (univ : Finset ι).Nonempty := basis_univ_nonempty ω
+  have hd_eq : Module.finrank K E = Fintype.card ι := Module.finrank_eq_card_basis ω
+  let S_fin_bad : Finset (FinPlace K) :=
+    (Filter.eventually_cofinite.mp (eventually_localWeilHeightLocal_eq_toric ω)).toFinset
+  let S_bad : Finset (Place K) :=
+    Place.finite_isInf.toFinset ∪ S_fin_bad.image Place.fin
+  let b_up (v : Place K) : ℝ :=
+    max 1 (univ.sup' univ_nonempty fun w : Place.Above (algebraMap K E) v =>
+      ∑ i : ι, w.1.abv (ω i)) ^ (Module.finrank K E * v.deg)
+  let b_dn (v : Place K) : ℝ :=
+    max 1 (univ.sup' hi_ne fun i : ι =>
+      ∑ w : Place.Above (algebraMap K E) v,
+        (Fintype.card (w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ℝ) *
+          w.1.abv (ω.traceDual i)) ^ (Module.finrank K E * v.deg)
+  have hb_up_one (v : Place K) : 1 ≤ b_up v := one_le_pow₀ (le_max_left ..)
+  have hb_dn_one (v : Place K) : 1 ≤ b_dn v := one_le_pow₀ (le_max_left ..)
+  let C₂ : ℝ := ∏ v ∈ S_bad, b_up v
+  let C₁ : ℝ := (∏ v ∈ S_bad, b_dn v)⁻¹
+  have hC₂_pos : 0 < C₂ := prod_pos fun v _ => zero_lt_one.trans_le (hb_up_one v)
+  have hC₁_pos : 0 < C₁ :=
+    inv_pos.mpr (prod_pos fun v _ => zero_lt_one.trans_le (hb_dn_one v))
+  refine ⟨C₁, C₂, hC₁_pos, hC₂_pos, fun P => ?_⟩
+  induction P using Projectivization.ind with
+  | h x hx =>
+    let α : Eˣ := Units.mk0 (evalBasis ω x) ((LinearEquiv.map_ne_zero_iff (evalBasis ω)).mpr hx)
+    let t : Idele E := Idele.diag α
+    have hP_toric : projToricHeight ω (Projectivization.mk K x hx) = globalToricHeight K E t := rfl
+    have hP_weil : projWeilAnticanonicalHeight (Projectivization.mk K x hx) =
+        Height.mulHeight x ^ Fintype.card ι := rfl
+    let D_loc (v : Place K) : ℝ :=
+      ∏ w : Place.Above (algebraMap K E) v, w.1.moduleCharacter (t w.1)
+    have hD_pos (v : Place K) : 0 < D_loc v :=
+      prod_pos fun w _ => pow_pos (norm_pos_iff.mpr (t w.1).ne_zero) _
+    let f_weil (v : Place K) : ℝ := (v.abvMax x ^ (Module.finrank K E * v.deg)) / D_loc v
+    let f_tor (v : Place K) : ℝ := localToricHeight K E v t
+    have hf_weil_nonneg (v : Place K) : 0 ≤ f_weil v :=
+      div_nonneg (pow_nonneg (v.abvMax_nonneg x) _) (hD_pos v).le
+    have hf_tor_nonneg (v : Place K) : 0 ≤ f_tor v :=
+      zero_le_one.trans (one_le_localToricHeight v t)
+    have hx_symm (v : Place K) :
+        (localBasisEquiv ω v).symm (fun w => (t w.1 : w.1.Completion)) =
+          fun i => algebraMap K v.Completion (x i) := by
+      apply (localBasisEquiv ω v).injective
+      rw [LinearEquiv.apply_symm_apply]
+      ext w
+      change (Idele.diag α w.1 : w.1.Completion) = _
+      rw [Idele.diag_apply_val, localBasisEquiv_algebraMap]
+      rfl
+    have hf_eq_out (v : Place K) (hv : v ∉ S_bad) : f_tor v = f_weil v := by
+      cases v with
+      | inf v₀ =>
+        exfalso
+        apply hv
+        exact mem_union_left _ (Place.finite_isInf.mem_toFinset.mpr (Place.isInf_inf v₀))
+      | fin v₀ =>
+        have hv₀_not : v₀ ∉ S_fin_bad := fun hmem =>
+          hv (mem_union_right _ (mem_image_of_mem Place.fin hmem))
+        have heq_fn :
+            localWeilHeightLocal ω v₀ (fun w => t w.1) =
+              localToricHeightLocal K E (.fin v₀) (fun w => t w.1) := by
+          by_contra hne
+          exact hv₀_not ((Filter.eventually_cofinite.mp
+            (eventually_localWeilHeightLocal_eq_toric ω)).mem_toFinset.mpr
+            (fun hall => hne (hall (fun w => t w.1))))
+        unfold f_tor localToricHeight
+        rw [← heq_fn]
+        unfold localWeilHeightLocal f_weil
+        rw [hx_symm (.fin v₀), abvMax_eq_sup' hi_ne (.fin v₀) x]
+        congr 2
+        refine sup'_congr hi_ne rfl fun i _ => ?_
+        exact Place.norm_algebraMap (.fin v₀) (x i)
+    have hloc_up (v : Place K) : f_tor v ≤ b_up v * f_weil v := by
+      unfold f_tor localToricHeight localToricHeightLocal f_weil b_up
+      change _ / D_loc v ≤ _ * (_ / D_loc v)
+      rw [← mul_div_assoc]
+      refine div_le_div_of_nonneg_right ?_ (hD_pos v).le
+      rw [← mul_pow]
+      refine pow_le_pow_left₀
+        (by
+          let w₀ : Place.Above (algebraMap K E) v := Classical.arbitrary _
+          exact (norm_nonneg _).trans
+            (le_sup' (fun w : Place.Above (algebraMap K E) v => ‖(t w.1 : w.1.Completion)‖)
+              (mem_univ w₀))) ?_ _
+      refine sup'_le univ_nonempty _ fun w _ => ?_
+      have htw : (t w.1 : w.1.Completion) =
+          localBasisEquiv ω v (fun i => algebraMap K v.Completion (x i)) w := by
+        rw [localBasisEquiv_algebraMap]
+        rfl
+      rw [htw, localBasisEquiv_apply]
+      calc
+        ‖∑ i : ι, Place.map (algebraMap K E) w.2 (algebraMap K v.Completion (x i)) *
+            algebraMap E w.1.Completion (ω i)‖
+          ≤ ∑ i : ι, ‖Place.map (algebraMap K E) w.2 (algebraMap K v.Completion (x i)) *
+              algebraMap E w.1.Completion (ω i)‖ := norm_sum_le _ _
+        _ = ∑ i : ι, v.abv (x i) * w.1.abv (ω i) := by
+          refine sum_congr rfl fun i _ => ?_
+          rw [norm_mul, Place.norm_map, Place.norm_algebraMap, Place.norm_algebraMap]
+        _ ≤ ∑ i : ι, v.abvMax x * w.1.abv (ω i) := by
+          gcongr with i _
+          exact v.le_abvMax (Set.finite_range x) i
+        _ = (∑ i : ι, w.1.abv (ω i)) * v.abvMax x := by
+          rw [← mul_sum, mul_comm]
+        _ ≤ max 1 (univ.sup' univ_nonempty fun u : Place.Above (algebraMap K E) v =>
+              ∑ i : ι, u.1.abv (ω i)) * v.abvMax x := by
+          refine mul_le_mul_of_nonneg_right ?_ (v.abvMax_nonneg x)
+          exact (le_sup' (fun u : Place.Above (algebraMap K E) v => ∑ i : ι, u.1.abv (ω i))
+            (mem_univ w)).trans (le_max_right ..)
+    have hloc_dn (v : Place K) : f_weil v ≤ b_dn v * f_tor v := by
+      unfold f_tor localToricHeight localToricHeightLocal f_weil b_dn
+      change _ / D_loc v ≤ _ * (_ / D_loc v)
+      rw [← mul_div_assoc]
+      refine div_le_div_of_nonneg_right ?_ (hD_pos v).le
+      rw [← mul_pow]
+      set Mt : ℝ := univ.sup' univ_nonempty
+        fun w : Place.Above (algebraMap K E) v => ‖(t w.1 : w.1.Completion)‖
+      have hMt0 : 0 ≤ Mt := by
+        let w₀ : Place.Above (algebraMap K E) v := Classical.arbitrary _
+        exact (norm_nonneg _).trans
+          (le_sup' (fun w : Place.Above (algebraMap K E) v => ‖(t w.1 : w.1.Completion)‖)
+            (mem_univ w₀))
+      refine pow_le_pow_left₀ (v.abvMax_nonneg x) ?_ _
+      rw [abvMax_eq_sup' hi_ne v x]
+      refine sup'_le hi_ne _ fun i _ => ?_
+      have hxi : algebraMap K v.Completion (x i) =
+          localReprBasis ω v (fun w => (t w.1 : w.1.Completion)) i := by
+        rw [← localBasisEquiv_symm_eq, hx_symm]
+      rw [← Place.norm_algebraMap v (x i), hxi]
+      change ‖∑ w : Place.Above (algebraMap K E) v,
+        Algebra.trace v.Completion w.1.Completion
+          (algebraMap E w.1.Completion (ω.traceDual i) * (t w.1 : w.1.Completion))‖ ≤ _
+      calc
+        ‖∑ w : Place.Above (algebraMap K E) v,
+            Algebra.trace v.Completion w.1.Completion
+              (algebraMap E w.1.Completion (ω.traceDual i) * (t w.1 : w.1.Completion))‖
+          ≤ ∑ w : Place.Above (algebraMap K E) v,
+              ‖Algebra.trace v.Completion w.1.Completion
+                (algebraMap E w.1.Completion (ω.traceDual i) * (t w.1 : w.1.Completion))‖ :=
+          norm_sum_le _ _
+        _ ≤ ∑ w : Place.Above (algebraMap K E) v,
+              ((Fintype.card (w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ℝ) *
+                w.1.abv (ω.traceDual i)) * Mt := by
+          gcongr with w _
+          have : IsGalois v.Completion w.1.Completion := Place.mapAlgebra_isGalois w.2
+          set z : w.1.Completion :=
+            algebraMap E w.1.Completion (ω.traceDual i) * (t w.1 : w.1.Completion)
+          have htr : ‖Algebra.trace v.Completion w.1.Completion z‖ ≤
+              (Fintype.card (w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ℝ) * ‖z‖ := by
+            rw [← Place.norm_map (algebraMap K E) w.2
+              (Algebra.trace v.Completion w.1.Completion z)]
+            change ‖algebraMap v.Completion w.1.Completion
+              (Algebra.trace v.Completion w.1.Completion z)‖ ≤ _
+            rw [trace_eq_sum_automorphisms]
+            refine (norm_sum_le _ _).trans ?_
+            have hσ_eq (σ : w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ‖σ z‖ = ‖z‖ := by
+              obtain ⟨g, rfl⟩ := (Place.stabilizerEquiv w.2).surjective σ
+              change ‖Place.stabilizerEquiv w.2 g z‖ = ‖z‖
+              rw [Place.stabilizerEquiv_apply, Place.norm_map]
+            simp_rw [hσ_eq]
+            simp [nsmul_eq_mul]
+          refine htr.trans ?_
+          dsimp only [z]
+          rw [norm_mul, Place.norm_algebraMap, mul_assoc]
+          exact mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left
+              (le_sup' (fun u : Place.Above (algebraMap K E) v => ‖(t u.1 : u.1.Completion)‖)
+                (mem_univ w))
+              (w.1.abv.nonneg _))
+            (Nat.cast_nonneg _)
+        _ = (∑ w : Place.Above (algebraMap K E) v,
+              (Fintype.card (w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ℝ) *
+                w.1.abv (ω.traceDual i)) * Mt := by
+          rw [← sum_mul]
+        _ ≤ max 1 (univ.sup' hi_ne fun j : ι =>
+              ∑ w : Place.Above (algebraMap K E) v,
+                (Fintype.card (w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ℝ) *
+                  w.1.abv (ω.traceDual j)) * Mt := by
+          refine mul_le_mul_of_nonneg_right ?_ hMt0
+          exact (le_sup' (fun j : ι =>
+            ∑ w : Place.Above (algebraMap K E) v,
+              (Fintype.card (w.1.Completion ≃ₐ[v.Completion] w.1.Completion) : ℝ) *
+                w.1.abv (ω.traceDual j)) (mem_univ i)).trans (le_max_right ..)
+    let SK : Finset (Place K) :=
+      S_bad ∪
+        (hasFiniteMulSupport_localToricHeight (K := K) t).toFinset ∪
+        (Place.hasFiniteMulSupport_abvMax_pow (Set.finite_range x) hx).toFinset ∪
+        t.finite_moduleCharacter.toFinset.image (Place.comap (algebraMap K E))
+    have hS_sub : S_bad ⊆ SK :=
+      subset_union_left.trans (subset_union_left.trans subset_union_left)
+    have htor_prod : globalToricHeight K E t = ∏ v ∈ SK, f_tor v := by
+      unfold globalToricHeight f_tor
+      refine finprod_eq_prod_of_mulSupport_subset _ fun v hv => ?_
+      have hmem : v ∈ (hasFiniteMulSupport_localToricHeight (K := K) t).toFinset :=
+        (hasFiniteMulSupport_localToricHeight (K := K) t).mem_toFinset.mpr hv
+      exact Finset.mem_coe.mpr
+        (mem_union_left _ (mem_union_left _ (mem_union_right _ hmem)))
+    have hD_prod : ∏ v ∈ SK, D_loc v = 1 := by
+      let SE : Finset (Place E) :=
+        SK.biUnion fun v =>
+          univ.map ⟨fun w : Place.Above (algebraMap K E) v => w.1, fun a b h => Subtype.ext h⟩
+      have hsub_mc : Function.mulSupport (fun u : Place E => u.moduleCharacter (t u)) ⊆
+          (SE : Set (Place E)) := by
+        intro u hu
+        have hu_in : u ∈ t.finite_moduleCharacter.toFinset :=
+          t.finite_moduleCharacter.mem_toFinset.mpr hu
+        have hv_in : u.comap (algebraMap K E) ∈ SK :=
+          mem_union_right _ (mem_image_of_mem _ hu_in)
+        exact Finset.mem_coe.mpr (mem_biUnion.mpr ⟨u.comap (algebraMap K E), hv_in,
+          Finset.mem_map.mpr ⟨⟨u, rfl⟩, mem_univ _, rfl⟩⟩)
+      have h1 : ∏ u ∈ SE, u.moduleCharacter (t u) = 1 := by
+        rw [← finprod_eq_prod_of_mulSupport_subset _ hsub_mc]
+        exact Idele.moduleCharacter_diag α
+      rw [← h1]
+      dsimp only [SE, D_loc]
+      rw [prod_biUnion]
+      · refine prod_congr rfl fun v _ => ?_
+        rw [prod_map]; rfl
+      · intro v₁ _ v₂ _ hne
+        refine Finset.disjoint_left.mpr fun u hu₁ hu₂ => ?_
+        obtain ⟨w₁, -, rfl⟩ := Finset.mem_map.mp hu₁
+        obtain ⟨w₂, -, heq⟩ := Finset.mem_map.mp hu₂
+        have hw12 : w₂.1 = w₁.1 := heq
+        exact hne (w₁.2.symm.trans (hw12 ▸ w₂.2))
+    have hweil_prod : Height.mulHeight x ^ Fintype.card ι = ∏ v ∈ SK, f_weil v := by
+      rw [Place.mulHeight_eq (Set.finite_range x) hx]
+      have hpow_prod : (∏ᶠ v : Place K, v.abvMax x ^ v.deg) =
+          ∏ v ∈ SK, v.abvMax x ^ v.deg := by
+        refine finprod_eq_prod_of_mulSupport_subset _ fun v hv => ?_
+        have hmem := (Place.hasFiniteMulSupport_abvMax_pow (Set.finite_range x) hx).mem_toFinset.mpr hv
+        exact Finset.mem_coe.mpr (mem_union_left _ (mem_union_right _ hmem))
+      rw [hpow_prod, ← prod_pow]
+      dsimp only [f_weil]
+      rw [prod_div_distrib, hD_prod, div_one]
+      refine prod_congr rfl fun v _ => ?_
+      rw [← pow_mul, mul_comm v.deg, hd_eq]
+    rw [hP_toric, hP_weil, htor_prod, hweil_prod]
+    have hsplit_tor : ∏ v ∈ SK, f_tor v =
+        (∏ v ∈ S_bad, f_tor v) * (∏ v ∈ SK \ S_bad, f_tor v) :=
+      (prod_sdiff hS_sub).symm |>.trans (mul_comm _ _)
+    have hsplit_weil : ∏ v ∈ SK, f_weil v =
+        (∏ v ∈ S_bad, f_weil v) * (∏ v ∈ SK \ S_bad, f_weil v) :=
+      (prod_sdiff hS_sub).symm |>.trans (mul_comm _ _)
+    have hout_eq : (∏ v ∈ SK \ S_bad, f_tor v) = ∏ v ∈ SK \ S_bad, f_weil v :=
+      prod_congr rfl fun v hv => hf_eq_out v (mem_sdiff.mp hv).2
+    rw [hsplit_tor, hsplit_weil, hout_eq]
+    constructor
+    · have hbd : ∏ v ∈ S_bad, f_weil v ≤ (∏ v ∈ S_bad, b_dn v) * ∏ v ∈ S_bad, f_tor v := by
+        rw [← prod_mul_distrib]
+        gcongr with v _
+        · exact fun u _ => hf_weil_nonneg u
+        · exact hloc_dn v
+      have hbd_pos : 0 < ∏ v ∈ S_bad, b_dn v :=
+        prod_pos fun v _ => zero_lt_one.trans_le (hb_dn_one v)
+      dsimp only [C₁]
+      rw [inv_mul_le_iff₀ hbd_pos, ← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hbd (prod_nonneg fun v _ => hf_weil_nonneg v)
+    · have hbu : ∏ v ∈ S_bad, f_tor v ≤ C₂ * ∏ v ∈ S_bad, f_weil v := by
+        dsimp only [C₂]
+        rw [← prod_mul_distrib]
+        gcongr with v _
+        · exact fun u _ => hf_tor_nonneg u
+        · exact hloc_up v
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hbu (prod_nonneg fun v _ => hf_weil_nonneg v)
+
+private lemma projWeilAnticanonicalHeight_primToProj {ι : Type*} [Fintype ι]
+    (hi : (univ : Finset ι).Nonempty) {x : ι → ℤ} (hx : IsPrimIntVec x) :
+    projWeilAnticanonicalHeight (primToProj hx) =
+      (univ.sup' hi fun i : ι => ((x i).natAbs : ℝ)) ^ Fintype.card ι := by
+  let xℚ : ι → ℚ := fun i => (x i : ℚ)
+  change Height.mulHeight xℚ ^ Fintype.card ι = _
+  congr 1
+  rw [Place.mulHeight_eq (Set.finite_range xℚ) hx.ratCast_ne_zero]
+  simp_rw [Place.rat_deg, pow_one]
+  let v_inf : InfinitePlace ℚ := Classical.ofNonempty
+  rw [finprod_eq_single _ (.inf v_inf)]
+  · rw [abvMax_eq_sup' hi (.inf v_inf) xℚ]
+    refine sup'_congr hi rfl fun i _ => ?_
+    have he : (Place.inf v_inf).abv (x i : ℚ) = ‖((x i : ℚ) : ℝ)‖ := by
+      have h := v_inf.map_ratCast (x i : ℚ)
+      rw [Rat.cast_id] at h
+      exact h
+    rw [he, Real.norm_eq_abs]
+    change |(x i : ℝ)| = ((x i).natAbs : ℝ)
+    rcases Int.natAbs_eq (x i) with h | h
+    · conv_lhs => rw [h]
+      simp
+    · conv_lhs => rw [h]
+      simp
+  · rintro (w₀ | v₀) hne
+    · exact (hne (Place.rat_base_injective rfl)).elim
+    · rw [abvMax_eq_sup' hi (.fin v₀) xℚ]
+      apply le_antisymm
+      · exact sup'_le hi _ fun i _ => rat_finPlace_abv_intCast_le_one v₀ (x i)
+      · by_contra hlt
+        push Not at hlt
+        have hall_dvd : v₀.resPrime.val ∣ univ.gcd (fun i : ι => (x i).natAbs) := by
+          refine Finset.dvd_gcd fun i _ => ?_
+          have hi_lt : v₀.abv (xℚ i) < 1 :=
+            (le_sup' (fun j : ι => v₀.abv (xℚ j)) (mem_univ i)).trans_lt hlt
+          have hi_mem : (x i : 𝓞 ℚ) ∈ v₀.asIdeal := (v₀.abv_lt_one_iff _).mp hi_lt
+          exact Int.natCast_dvd.mp ((v₀.intCast_mem (x i)).mp hi_mem)
+        rw [hx] at hall_dvd
+        exact v₀.resPrime.property.not_dvd_one hall_dvd
+
+/-- Over `ℚ`, for every `ℤ`-basis `ωℤ` of `𝓞 E`, `projToricHeight (ratBasisOfIntBasis ωℤ)` on
+primitive integer vectors `x ∈ ℤ^ι_prim` is within positive constant factors of the naive
+anticanonical coordinate height `(max_{i ∈ ι} |x_i|)^{|ι|}`. -/
+theorem exists_projToricHeight_primToProj_asymp_sup_pow
+    {E ι : Type*} [Field E] [NumberField E] [IsGalois ℚ E] [Fintype ι]
+    (ωℤ : Module.Basis ι ℤ (𝓞 E)) :
+    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
+      ∀ {x : ι → ℤ} (hx : IsPrimIntVec x),
+        C₁ * ((univ.sup' (basis_univ_nonempty (ratBasisOfIntBasis ωℤ))
+            fun i : ι => ((x i).natAbs : ℝ)) ^ Fintype.card ι) ≤
+          projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx) ∧
+        projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx) ≤
+          C₂ * ((univ.sup' (basis_univ_nonempty (ratBasisOfIntBasis ωℤ))
+            fun i : ι => ((x i).natAbs : ℝ)) ^ Fintype.card ι) := by
+  let ωℚ := ratBasisOfIntBasis ωℤ
+  obtain ⟨C₁, C₂, hC₁, hC₂, hbound⟩ :=
+    exists_projToricHeight_asymp_projWeilAnticanonicalHeight ωℚ
+  refine ⟨C₁, C₂, hC₁, hC₂, fun {x} hx => ?_⟩
+  simpa only [projWeilAnticanonicalHeight_primToProj (basis_univ_nonempty ωℚ) hx] using
+    hbound (primToProj hx)
+
+end AnticanonicalWeilHeightComparison
 
 end TruthMines.NormFormCampanaManin

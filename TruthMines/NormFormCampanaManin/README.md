@@ -11,10 +11,11 @@ $$
 and let $m \ge 2$ be an integer Campana weight. Write
 $\Delta_m^\omega = \left(1 - \frac{1}{m}\right) Z(N_\omega)$ for the Campana boundary
 $\mathbb Q$-divisor on $\mathbb P_K^{d-1}$ and $H_\omega$ ([`projToricHeight`](NormTorusHeight.lean))
-for Streeter's adelically metrized Batyrev–Tschinkel anticanonical toric height on
-$\mathbb P^{d-1}(K) \cong T(K) = E^\times / K^\times$ (Streeter, *Math. Z.* **301** (2022),
-Definitions 2.13, 3.2, and 4.5 and Proposition 3.4). For any finite set of places $S$ of $K$
-containing the archimedean places and the finite bad basis places
+for the Batyrev–Tschinkel anticanonical toric height on
+$\mathbb P^{d-1}(K) \cong T(K) = E^\times / K^\times$ (Batyrev and Tschinkel, *IMRN* (1995),
+Theorem 2.1.6; cited in Moerman, `arXiv:2512.07654v3`, §9.5 and matching Streeter, *Math. Z.*
+**301** (2022), Theorem 1.1's description of $H$ as an anticanonical height). For any finite set of
+places $S$ of $K$ containing the archimedean places and the finite bad basis places
 ([`badBasisPlaces`](NormTorusHeight.lean) $\omega \subseteq S$), let
 $N((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S)$ ([`weakCampanaCount`](NormTorusHeight.lean))
 count weak Campana $\mathcal O_{K, S}$-points of height at most $B$.
@@ -29,38 +30,51 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
 
 * [`weak_campana_log_manin_power_saving`](Main.lean) and
   [`weak_campana_log_manin_asymptotic`](Main.lean) prove unconditionally for **every** Galois
-  extension $E / K$ of degree $d \ge 2$ and **every** weight $m \ge 2$ that there exist a real
-  polynomial $P \in \mathbb R[X]$ of exact degree $b(G, m) - 1$ with strictly positive leading
-  coefficient $c = \operatorname{lc}(P) > 0$, and constants $\delta > 0$, $C > 0$, such that for
-  all $B \ge 2$,
+  extension $E / K$ of degree $d \ge 2$ and **every** weight $m \ge 2$ that:
+  1. $H_\omega$ ([`projToricHeight`](NormTorusHeight.lean)) stays within positive constant factors
+     $0 < C_1, C_2$ of the projective Weil anticanonical height
+     [`projWeilAnticanonicalHeight`](NormTorusHeight.lean)
+     ($\prod_v (\max_{i \in \iota} |x_i|_v)^{d \cdot \deg v}$, defined via `Height.mulHeight`)
+     across all $P \in \mathbb P^{d-1}(K)$
+     ([`exists_projToricHeight_asymp_projWeilAnticanonicalHeight`](NormTorusHeight.lean)); and
+  2. there exist a real polynomial $P \in \mathbb R[X]$ of exact degree $b(G, m) - 1$ with strictly
+     positive leading coefficient $c = \operatorname{lc}(P) > 0$, and constants $\delta > 0$,
+     $C > 0$, such that for all $B \ge 2$,
 
-  $$
-  \Bigl|N\bigl((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr) - B^{1/m} P(\log B)\Bigr|
-  \le C B^{1/m - \delta},
-  $$
+     $$
+     \Bigl|N\bigl((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr) - B^{1/m} P(\log B)\Bigr|
+     \le C B^{1/m - \delta},
+     $$
 
-  and in particular
+     and in particular
 
-  $$
-  N\bigl((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr)
-  \sim c\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/K), m) - 1} \qquad (B \to \infty)
-  $$
+     $$
+     N\bigl((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr)
+     \sim c\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/K), m) - 1} \qquad (B \to \infty)
+     $$
 
-  with **empty excluded thin set** ($Z = \emptyset$). Both the strictly positive leading constant
-  $c > 0$ and the power-saving exponent $\delta > 0$ are quantified existentially (neither an
-  explicit numerical value for $\delta$ nor an identification of $c$ with Peyre and Moerman's
-  conjectural Tamagawa-measure constant is asserted).
+     with **empty excluded thin set** ($Z = \emptyset$). Both the strictly positive leading constant
+     $c > 0$ and the power-saving exponent $\delta > 0$ are quantified existentially (neither an
+     explicit numerical value for $\delta$ nor an identification of $c$ with Peyre and Moerman's
+     conjectural Tamagawa-measure constant is asserted).
 * When $K = \mathbb Q$ and $\omega_{\mathbb Z}$ is a $\mathbb Z$-basis of the ring of integers
   $\mathcal O_E$, [`badBasisPlaces_ratBasisOfIntBasis`](NormTorusHeight.lean) shows that
   `badBasisPlaces` equals the single archimedean place $S_\infty = \{\infty\}$, and
   [`isWeakCampanaPoint_primToProj_iff`](NormTorusHeight.lean) together with
   [`primPowerfulNormCount_eq_two_mul_weakCampanaCount`](NormTorusHeight.lean) identifies weak
-  Campana $\mathbb Z$-points $2$-to-$1$ with primitive integer vectors $x \in \mathbb Z^d_{\mathrm{prim}}$
-  whose norm $|N_{\omega_{\mathbb Z}}(x)|$ is $m$-full ([`Campana.Full`](../Core/NumberTheory/Campana/Powerful.lean)).
-  Consequently, [`powerful_values_norm_form_power_saving`](Main.lean) and
-  [`powerful_values_norm_form_asymptotic`](Main.lean) establish the existence of a degree-$(b(\operatorname{Gal}(E/\mathbb Q), m) - 1)$
-  polynomial $Q = 2 P \in \mathbb R[X]$ with existential leading coefficient $c' = 2 c > 0$ and
-  existential constants $\delta > 0$, $C' > 0$ such that for all $B \ge 2$,
+  Campana $\mathbb Z$-points $2$-to-$1$ with primitive integer vectors
+  $x \in \mathbb Z^d_{\mathrm{prim}}$ (`hx : IsPrimIntVec x`) whose norm
+  $|N_{\omega_{\mathbb Z}}(x)|$ is $m$-full
+  ([`Campana.Full`](../Core/NumberTheory/Campana/Powerful.lean)). Consequently,
+  [`powerful_values_norm_form_power_saving`](Main.lean) and
+  [`powerful_values_norm_form_asymptotic`](Main.lean) prove that
+  $H(x) = \text{projToricHeight}(\text{ratBasisOfIntBasis}\,\omega_{\mathbb Z}, \text{primToProj}\,hx)$
+  stays within positive constant factors $0 < C_1, C_2$ of $(\max_{i \in \iota} |x_i|)^d$ across
+  all primitive $x \in \mathbb Z^d_{\mathrm{prim}}$
+  ([`exists_projToricHeight_primToProj_asymp_sup_pow`](NormTorusHeight.lean)), and establish the
+  existence of a degree-$(b(\operatorname{Gal}(E/\mathbb Q), m) - 1)$ polynomial
+  $Q = 2 P \in \mathbb R[X]$ with existential leading coefficient $c' = 2 c > 0$ and existential
+  constants $\delta > 0$, $C' > 0$ such that for all $B \ge 2$,
 
   $$
   \Bigl|\#\bigl\{x \in \mathbb Z^d_{\mathrm{prim}} : H(x) \le B,\; |N_{\omega_{\mathbb Z}}(x)| \text{ is } m\text{-full}\bigr\}
@@ -68,16 +82,15 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   $$
 
   and hence $\sim c'\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/\mathbb Q), m) - 1}$ as $B \to \infty$,
-  across all Galois extensions $E / \mathbb Q$ of degree $d \ge 2$ and all $m \ge 2$, where
-  $H(x) = \text{projToricHeight}(\text{ratBasisOfIntBasis}\,\omega_{\mathbb Z}, \text{primToProj}\,\omega_{\mathbb Z}\,x)$
-  is Streeter's anticanonical toric height on $\mathbb P_{\mathbb Q}^{d-1}$ (as in Streeter,
-  Corollary 1.3, rather than the naive coordinate height).
+  across all Galois extensions $E / \mathbb Q$ of degree $d \ge 2$ and all $m \ge 2$.
 
 ## Comparison with existing results
 
-* **Streeter (2022) — open composite non-coprime regime $\gcd(d, m) > 1$:**
+* **Streeter (2022) — open composite non-coprime regime $\gcd(d, m) > 1$ and anticanonical height
+  normalization:**
   [Sam Streeter, *Math. Z.* **301** (2022), 627–664, Theorem 1.1, Corollary 1.3, and Note 5.16](https://doi.org/10.1007/s00209-021-02922-4)
-  proved the weak Campana asymptotic and $m$-full norm-form corollary **only when $d = [E : K]$ is
+  proved a leading-term asymptotic ($\sim$, without a full log-polynomial or power-saving error
+  term) for weak Campana points and $m$-full values of norm forms **only when $d = [E : K]$ is
   prime or $\gcd(d, m) = 1$**, where every boundary weight vector $w \in \Gamma_{M^\circ}(G, m)$
   has trivial stabilizer $H_w = \{1\}$ in $G$, collapsing the log-Manin exponent to the cyclic
   value $\frac{1}{d}\bigl(\binom{d+m-1}{d-1} - \binom{m-1}{d-1}\bigr)$ and allowing every orbit
@@ -87,10 +100,25 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   splitting type would have to be approximated simultaneously. In this module we treat that
   simultaneous multi-splitting-type regime via nontrivial intermediate stabilizer subgroups
   $1 \ne H_o \subsetneq G$ of boundary weight vectors and Mackey idèle transfer from the stabilizer
-  fixed fields $F_o = E^{H_o}$: already for quartic Galois fields over $\mathbb Q$ with squareful
-  norms ($d = 4, m = 2$), the exponent bifurcates by Galois group structure between
+  fixed fields $F_o = E^{H_o}$—strengthening the asymptotic to a full log-polynomial main term with
+  power saving $O(B^{1/m - \delta})$: already for quartic Galois fields over $\mathbb Q$ with
+  squareful norms ($d = 4, m = 2$), the exponent bifurcates by Galois group structure between
   $b(C_4, 2) = 3$ ($\asymp B^{1/2} (\log B)^2$) and $b(V_4, 2) = 4$
   ($\asymp B^{1/2} (\log B)^3$).
+
+  *Height normalization remark:* Streeter's Theorem 1.1 specifies $H$ as an anticanonical height on
+  $\mathbb P_K^{d-1}$ (following Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6, as also cited in
+  Moerman `arXiv:2512.07654v3`, §9.5), whereas a literal reading of Streeter's Definition 2.13
+  writes $+\log |\chi_v(t_v)|_v$ at archimedean places (the Weil factor of $t_v^{-1}$, which has
+  unbounded ratio against $-K_{\mathbb P^{d-1}}$ on units whenever some $v \mid \infty$ has at
+  least three places of $E$ above it) and includes an extra ramification factor $e_v$ in
+  $\deg_{T, E, v} = e_v \deg_{T, v}$ at ramified finite places (yielding the $e_v$-th power of an
+  anticanonical local factor when $e_v \ge 2$ and $g_v \ge 2$). We formalize the genuine
+  Batyrev–Tschinkel anticanonical toric height
+  $H_v(t_v) = (\max_{w \mid v} \|t_w\|)^{d \cdot \deg v} / \prod_{w \mid v} \|t_w\|^{\deg w}$, and
+  certify in Lean ([`exists_projToricHeight_asymp_projWeilAnticanonicalHeight`](NormTorusHeight.lean))
+  that it stays within positive constant factors of the projective Weil anticanonical height on all
+  of $\mathbb P^{d-1}(K)$.
 * **Moerman (2026) — conjectural prediction for $\mathcal M$-points on norm-form varieties:**
   [Boaz Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and §9.5 Theorem 9.1](https://arxiv.org/abs/2512.07654)
   formulated the general Manin conjecture for $\mathcal M$-points and computed in §9.5 Theorem 9.1
@@ -117,35 +145,35 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   `TruthMines`, [`BinaryCubicCampana`](../BinaryCubicCampana/README.md) treats squareful ($m = 2$)
   values of two-variable separable binary cubic forms on $\mathbb P_{\mathbb Q}^1$, and
   [`PlaneCubicCampana`](../PlaneCubicCampana/README.md) proves upper log-Manin exponent bounds on
-  smooth plane cubics, whereas the present module establishes exact power-saving asymptotics for
+  smooth plane cubics, whereas the present module establishes power-saving asymptotics for
   $d$-variable Galois norm forms on $\mathbb P_K^{d-1}$ across all $d \ge 2$ and all $m \ge 2$.
 
 ## Proof architecture
 
 1. **Galois-orbit Mackey double-coset identity ([`OrbitExponent.lean`](OrbitExponent.lean)):**
-   At each unramified good finite place $v \notin S$ of $K$ with decomposition subgroup
-   $D_v \le G$, the $q_v^{-m s}$ coefficient of the local Campana Fourier transform sums over
-   $D_v$-fixed boundary weight vectors $w \in \Gamma_{M^\circ}(G, m)^{D_v}$.
-   [`mackey_fixed_orbit_sum`](OrbitExponent.lean) decomposes this fixed-point sum across $G$-orbits
-   $o \in \Gamma_{M^\circ}(G, m) / G$ and $D_v$-fixed cosets $q \in (G / H_o)^{D_v}$.
-2. **Adelic norm-torus heights, local Weil heights, and $2$-to-$1$ arithmetic bridge
+   At each unramified good finite place $v$ of $K$ with decomposition subgroup $D_v \le G$, the
+   $q_v^{-m s}$ coefficient of the local Campana Fourier transform sums over $D_v$-fixed boundary
+   weight vectors $w \in \Gamma_{M^\circ}(G, m)^{D_v}$. [`mackey_fixed_orbit_sum`](OrbitExponent.lean)
+   decomposes this fixed-point sum across $G$-orbits $o \in \Gamma_{M^\circ}(G, m) / G$ and
+   $D_v$-fixed cosets $q \in (G / H_o)^{D_v}$.
+2. **Adelic norm-torus heights, Weil anticanonical comparability, and $2$-to-$1$ arithmetic bridge
    ([`NormTorusHeight.lean`](NormTorusHeight.lean)):**
-   Constructs Streeter's Batyrev–Tschinkel local and global anticanonical toric heights
+   Constructs the Batyrev–Tschinkel local and global anticanonical toric heights
    ([`localToricHeightLocal`](NormTorusHeight.lean)): at every finite place $v \nmid \infty$ with
-   ramification index $e_v$ and residue degree $f_{w/v}$,
-   $H_v(t_v) = q_v^{e_v f_{w/v} \sum_{w \mid v} (n_w - \min_{u \mid v} n_u)}$ in valuation
-   coordinates $n_w = v_w(t_w)$ (matching Streeter Definitions 2.13 and 4.5 and Proposition 3.4;
-   see [`localToricHeightLocal_fin_eq_pow`](ChamberAndEuler.lean)), and at every archimedean place
-   $v \mid \infty$,
-   $H_v(t_v) = \exp\bigl([E_w : K_v] \sum_{w \mid v} \deg w\, (\log \|t_w\|_w - \min_{u \mid v} \log \|t_u\|_u)\bigr)$
-   (matching Streeter Definitions 2.13, 3.2, and 4.5; see
-   [`localToricHeight_inf_eq_archToricHeightFiber`](ToricPoisson.lean)). Also proves the
-   Galois-cocycle Northcott finiteness bound [`summable_toricHeight_inv_pow`](NormTorusHeight.lean),
-   coincidence with the local Weil height $H'_v$ ([`localWeilHeightLocal`](NormTorusHeight.lean))
-   at unramified places outside `badBasisPlaces`
-   ([`eventually_localWeilHeightLocal_eq_toric`](NormTorusHeight.lean)), and the exact $2$-to-$1$
-   correspondence over $\mathbb Q$ between weak Campana $\mathbb Z$-points and primitive integer
-   vectors with $m$-full norm.
+   residue degree $f_{w/v}$, $H_v(t_v) = q_v^{f_{w/v} \sum_{w \mid v} (n_w - \min_{u \mid v} n_u)}$
+   in valuation coordinates $n_w = v_w(t_w)$, and at every archimedean place $v \mid \infty$,
+   $H_v(t_v) = (\max_{w \mid v} |t_w|_{\mathbb R})^{d [K_v : \mathbb R]} / \prod_{w \mid v} |t_w|_{\mathbb R}^{[E_w : \mathbb R]}$.
+   Proves the Galois-cocycle Northcott finiteness bound
+   [`summable_toricHeight_inv_pow`](NormTorusHeight.lean), **cofinite** agreement $H'_v = H_v$ with
+   the local Weil coordinate height [`localWeilHeightLocal`](NormTorusHeight.lean) outside the
+   finite set of places where $\omega$ or its trace-dual basis $\omega^\vee$ fails to be
+   $w$-integral ([`eventually_localWeilHeightLocal_eq_toric`](NormTorusHeight.lean); note that an
+   unramified place outside `badBasisPlaces` can still divide $\operatorname{disc}(\omega)$, e.g.
+   $E = \mathbb Q(i)$, $\omega = (1, 3 i)$, $v = 3$, so all places where $H'_v \ne H_v$ are adjoined
+   explicitly to `badEulerPlaces` in [`ChamberAndEuler.lean`](ChamberAndEuler.lean)), two-sided
+   bounded-ratio equivalence with [`projWeilAnticanonicalHeight`](NormTorusHeight.lean), and the
+   exact $2$-to-$1$ correspondence over $\mathbb Q$ between weak Campana $\mathbb Z$-points and
+   primitive integer vectors with $m$-full norm.
 3. **Stabilizer-subfield Mackey transfer and uniform vertical-strip convexity for spherical
    Größencharaktere ([`SphericalGrossenchar.lean`](SphericalGrossenchar.lean)):**
    For each orbit $o$ with stabilizer fixed field $F_o = E^{H_o}$, constructs the continuous idèle
@@ -173,12 +201,14 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
 5. **Weyl-chamber archimedean transform, all-place Mackey Euler regularization, and leading-constant
    positivity ([`ChamberAndEuler.lean`](ChamberAndEuler.lean)):**
    Evaluates the archimedean toric height Fourier transform in closed form via Weyl-chamber
-   decomposition ([`archFiber_weylChamber_integral`](ChamberAndEuler.lean),
+   decomposition with denominators $s + i \kappa_w$
+   ([`archFiber_weylChamber_integral`](ChamberAndEuler.lean),
    [`archHaar_fourier_transform`](ChamberAndEuler.lean)), proves weighted lattice summability
    absorbing the accumulated Phragmén–Lindelöf convexity exponent across all $b(G, m)$ orbit fields
    ([`summable_weighted_archTransformFormula`](ChamberAndEuler.lean)), factors the discrete Fourier
-   transform across **all** finite places (unramified good places and the finite set
-   `badEulerPlaces` of ramified, $S$-, or bad-basis places) into `globalRegEuler` times
+   transform across **all** finite places (unramified places where $H'_v = H_v$ and the finite
+   exceptional set `badEulerPlaces` containing ramified places, $S$-places, `badBasisFinPlaces`,
+   and places where $H'_v \ne H_v$) into `globalRegEuler` times
    $\prod_o L(m s, \chi \circ \Phi_o)$ ([`discFourier_eq_globalRegEuler_mul_L`](ChamberAndEuler.lean))—where
    `globalRegEuler` is holomorphic on the open half-plane
    $\operatorname{Re}(s) > \bigl(1 - \frac{1}{2(m+1)}\bigr)/m$ and converges as an Euler product
