@@ -152,8 +152,9 @@ private lemma tendsto_ratio_of_log_poly_power_saving
   ring
 
 /-- **Unconditional Log-Manin Asymptotic with Power-Saving Error for Weak Campana Points on General
-Galois Norm-Form Varieties** (resolving the simultaneous multi-splitting-type regime
-`gcd([E : K], m) ≥ 1` highlighted in Streeter, *Math. Z.* **301** (2022), Note 5.16 for the
+Galois Norm-Form Varieties** (covering all Galois degrees `[E : K] ≥ 2` and weights `m ≥ 2`,
+including the previously open composite non-coprime regime where `[E : K]` is composite and
+`gcd([E : K], m) > 1` highlighted in Streeter, *Math. Z.* **301** (2022), Note 5.16, for the
 Batyrev–Tschinkel anticanonical toric height—distinct at archimedean and ramified places from the
 literal local height formula in Streeter's Definitions 2.13 and 4.5—and proving unconditionally the
 Log-Manin growth rate and Galois-orbit log-power exponent predicted by Moerman,

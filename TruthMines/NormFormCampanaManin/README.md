@@ -116,15 +116,22 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   ([`exists_projToricHeight_asymp_projWeilAnticanonicalHeight`](NormTorusHeight.lean)) that it stays
   within positive constant factors of the projective Weil anticanonical height on all of
   $\mathbb P^{d-1}(K)$. By contrast, the literal local height formula printed in Streeter's
-  Definitions 2.13 and 4.5 (used in Streeter's Theorem 1.1 and Corollary 1.3) writes
-  $+\log |\chi_v(t_v)|_v$ at archimedean places (evaluating the Batyrev–Tschinkel factor at
-  $t_v^{-1}$, which can have unbounded ratio against $-K_{\mathbb P^{d-1}}$ on units when
-  $\#\{w \mid v\} \ge 3$) and includes an extra relative ramification factor $e(w/v)$ in
-  $\deg_{T, E, v} = e_v \deg_{T, v}$ at ramified finite places (giving the $e(w/v)$-th power of the
-  anticanonical local factor when $e(w/v) \ge 2$ and $g_v \ge 2$). Because of this local
-  normalization difference, our theorems establish the general $(G, m)$ asymptotic for the
-  Batyrev–Tschinkel anticanonical toric height rather than literally extending the counting function
-  defined by Streeter's printed formula.
+  Definitions 2.13 and 4.5 (used in Streeter's Theorem 1.1 and Corollary 1.3) both writes
+  $+\log |\chi_v(t_v)|_v$ and multiplies $\deg_{T, v}$ by the relative local degree $[E_w : K_v]$
+  ($\deg_{T, E, v} = [E_w : K_v] \deg_{T, v}$) at archimedean places—yielding
+  $H_v(t_v^{-1})^{[E_w : K_v]}$ in our normalization (for example, for a totally imaginary quartic
+  Galois extension of $\mathbb Q$ with $[E_w : K_v] = [\mathbb C : \mathbb R] = 2$ and archimedean
+  component moduli $(2, 1)$, $H_v(t_v^{-1}) = 4$ whereas Streeter's printed factor is $4^2 = 16$;
+  moreover, the $+\log |\cdot|$ orientation can have unbounded ratio against $-K_{\mathbb P^{d-1}}$
+  on units when $\#\{w \mid v\} \ge 3$)—and includes an extra relative ramification factor $e(w/v)$
+  in $\deg_{T, E, v} = e_v \deg_{T, v}$ at ramified finite places (yielding $H_v(t_v)^{e(w/v)}$
+  when $e(w/v) \ge 2$ and $g_v \ge 2$). Because of this local normalization difference, our
+  theorems establish the general $(G, m)$ asymptotic for the Batyrev–Tschinkel anticanonical toric
+  height rather than literally extending the counting function defined by Streeter's printed
+  formula; whenever $d = [E : K]$ is prime or $\gcd(d, m) = 1$, our Galois-orbit exponent
+  `orbitExponent Gal(E/K) m` agrees with Streeter's cyclic exponent
+  $b(d, m) = \frac{1}{d}\bigl(\binom{d+m-1}{d-1} - \binom{m-1}{d-1}\bigr)$
+  (Streeter Remark 5.12; Moerman `arXiv:2512.07654v3`, §9.5 Theorem 9.1).
 * **Moerman (2026) — conjectural prediction for $\mathcal M$-points on norm-form varieties:**
   [Boaz Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and §9.5 Theorem 9.1](https://arxiv.org/abs/2512.07654)
   formulated the general Manin conjecture for $\mathcal M$-points and computed in §9.5 Theorem 9.1

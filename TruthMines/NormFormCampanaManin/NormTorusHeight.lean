@@ -54,9 +54,13 @@ extends `v.abv` (`Place.norm_mapUnits`, normalized to extend the usual absolute 
 * **Archimedean places (`v ∣ ∞`, `deg v = [K_v : ℝ]`, `deg w = [E_w : ℝ]`, `‖t_w‖ = |t_w|_ℝ`)**:
   `H_v(t_v) = (max_{w ∣ v} |t_w|_ℝ)^{d [K_v : ℝ]} / ∏_{w ∣ v} |t_w|_ℝ^{[E_w : ℝ]}`, using the Weil
   (`-log |·|`) orientation of Batyrev–Tschinkel (*IMRN* 1995, Theorem 2.1.6; Moerman
-  `arXiv:2512.07654v3`, §9.5), whereas the literal formula printed in Streeter's Definitions 2.13
-  and 4.5 writes `+log |·|` (evaluating the Batyrev–Tschinkel factor at `t_v⁻¹`, which can have
-  unbounded ratio against `-K_{ℙ^{d-1}}` on units when `#{w ∣ v} ≥ 3`).
+  `arXiv:2512.07654v3`, §9.5). By contrast, the literal formula printed in Streeter's Definitions
+  2.13 and 4.5 both writes `+log |χ_v(t_v)|_v` and multiplies `deg_{T, v}` by `[E_w : K_v]`
+  (`deg_{T, E, v} = [E_w : K_v] deg_{T, v}`), yielding `H_v(t_v⁻¹)^{[E_w : K_v]}` in our
+  normalization (for example, for a totally imaginary quartic Galois extension of `ℚ` with
+  `[E_w : K_v] = [ℂ : ℝ] = 2` and archimedean component moduli `(2, 1)`, `H_v(t_v⁻¹) = 4` whereas
+  Streeter's printed factor is `4^2 = 16`; moreover, the `+log |·|` orientation can have unbounded
+  ratio against `-K_{ℙ^{d-1}}` on units when `#{w ∣ v} ≥ 3`).
 -/
 
 @[expose] public noncomputable section
