@@ -1,4 +1,4 @@
-# Power-Saving Asymptotics for Squareful Values of Separable Binary Cubic Forms
+# Power-Saving Counting Formula for Squareful Values of Separable Binary Cubic Forms
 
 Let $F(X, Y) = c_3 X^3 + c_2 X^2 Y + c_1 X Y^2 + c_0 Y^3 \in \mathbb{Z}[X, Y]$ be any separable
 integer binary cubic form (`F.Separable`, defined by nonvanishing cubic discriminant
@@ -21,8 +21,10 @@ interpretation on $\mathbb{P}^1$:
   $\mathbb{Z}$-points of height at most $B$ on $(\mathbb{P}^1_{\mathbb{Z}}, \frac{1}{2}\mathcal{D})$
   in the sense of
   [Pieropan, Smeets, Tanimoto, and Várilly-Alvarado, Definition 3.4](https://arxiv.org/pdf/1908.10263#page=11),
-  where the predicted growth order with respect to $\mathcal{O}(1)$ is $B^{1/2}(\log B)^0$
-  ($a = 1/2$, $b = 1$).
+  where—whenever the set of Campana $\mathbb{Z}$-points is nonempty (by `constant_pos_iff`,
+  e.g. whenever $|c_3| = 1$ via $[1 : 0]$)—the power-saving formula confirms positive growth of the
+  predicted order $B^{1/2}(\log B)^0$ ($a = 1/2$, $b = 1$), while $c(F) = 0$ and the count vanishes
+  identically when local obstructions prevent any qualifying point.
 - **Primitive reducible binary cubic forms** ($(1 + 2)$ and split $(1 + 1 + 1)$): when
   $\gcd(c_3, c_2, c_1, c_0) = 1$ and $F$ factors over $\mathbb{Q}$, $\mathcal{V}(F)$ splits into
   two or three horizontal components and $F(x, y) \ne 0$ excludes the finitely many rational
@@ -74,18 +76,21 @@ already on `main`.
   vector group compactifications*](https://arxiv.org/abs/1908.10263), *Proc. London Math. Soc.* (3)
   **123** (2021), 57–117, Conjecture 1.1, Definition 3.4, and §3.3) formulated the Manin-type
   conjecture for klt Campana orbifolds $(X, \Delta)$ and proved it for equivariant vector-group
-  compactifications. For binary **quadratic** forms $a x^2 + b y^2$ on $\mathbb{P}^1$ at the naive
-  height $\max(|x|, |y|) \le B$ (where a weight-$1/2$ degree-$2$ boundary has log-anticanonical
-  degree $2 - 2 \cdot \frac{1}{2} = 1$, giving linear growth $B^1$, in contrast to
-  $2 - 3 \cdot \frac{1}{2} = \frac{1}{2}$ and growth $B^{1/2}$ for a separable degree-$3$ cubic
+  compactifications. For binary **quadratic** forms $a x^2 + b y^2$ on $\mathbb{P}^1$ with **fixed
+  positive, squarefree, coprime integers $a, b$ satisfying $a \equiv b \equiv 1 \pmod{4}$** at the
+  naive height $\max(|x|, |y|) \le B$ (where a weight-$1/2$ degree-$2$ boundary has
+  log-anticanonical degree $2 - 2 \cdot \frac{1}{2} = 1$, giving linear scale $B^1$, in contrast to
+  $2 - 3 \cdot \frac{1}{2} = \frac{1}{2}$ and scale $B^{1/2}$ for a separable degree-$3$ cubic
   boundary), **Shute** ([*On the leading constant in the Manin-type conjecture for Campana
-  points*](https://arxiv.org/abs/2104.14946), *Acta Arith.* **204** (2022), 317–346, Theorem 1.5)
-  proved $c B + O_\varepsilon(B^{85/86 + \varepsilon})$ for squareful values and showed that the
-  original PSTVA §3.3 leading constant fails even away from thin sets (building on earlier
+  points*](https://arxiv.org/abs/2104.14946), *Acta Arith.* **204** (2022), 317–346, Section 6 and
+  Theorem 1.5) proved $c B + O_\varepsilon(B^{85/86 + \varepsilon})$ for squareful values and showed
+  that the original PSTVA §3.3 leading constant fails even away from thin sets (building on earlier
   asymptotic work such as Pieropan and Schindler, [arXiv:2001.09815](https://arxiv.org/abs/2001.09815)),
   and **Pohl** ([*$S$-squareful values of binary quadratic forms*](https://arxiv.org/abs/2610.20316),
-  Oct 2026, Definition 1.1 and Theorem 1.2) proved $C B + O_\varepsilon(B^{43/44 + \varepsilon})$
-  for **$S$-squareful** values exempting primes dividing $a b$.
+  Oct 2026, Definition 1.1, equation (1.1), and Theorem 1.2, under the same hypotheses $a, b \in
+  \mathbb{N}$ squarefree and coprime with $a \equiv b \equiv 1 \pmod{4}$) proved
+  $C B + O_\varepsilon(B^{43/44 + \varepsilon})$ for **$S$-squareful** values exempting primes
+  dividing $a b$.
 - **Moerman** ([*Manin's conjecture for $\mathcal{M}$-points*](https://arxiv.org/abs/2512.07654),
   Feb 2026, Example 1.3, Conjecture 1.4, Remark 1.5, and Theorem 1.12; proved for toric varieties
   in [*$\mathcal{M}$-points of bounded height on toric varieties*](https://arxiv.org/abs/2512.16746))
@@ -95,15 +100,19 @@ already on `main`.
   divisors and toric metrics. On $\mathbb{P}^1$, a torus-invariant boundary has degree at most $2$,
   so a separable degree-$3$ divisor lies outside Theorem 1.12.
 - **Streeter** ([*Campana points and powerful values of norm forms*](https://arxiv.org/abs/2009.01106),
-  *Algebra & Number Theory* **15** (2021), 1927–1964, Theorems 1.1 and 1.4) proved asymptotics for
-  $m$-full values (weak Campana points in Theorem 1.1, and Campana points in Theorem 1.4) of **full
-  norm forms** $N_{K/\mathbb{Q}}(\mathbf{x})$ in $n = [K : \mathbb{Q}]$ variables attached to
-  **Galois** number fields $K/\mathbb{Q}$, under the hypothesis already imposed in **Theorem 1.1**
-  (and inherited by **Theorem 1.4**) that $n$ is prime or $\gcd(m, n) = 1$. For degree $3$, a full
-  norm form has three variables on $\mathbb{P}^2$ and requires the cubic extension $K/\mathbb{Q}$
-  itself to be Galois ($C_3$), whereas an irreducible binary cubic form on $\mathbb{P}^1$ is a
-  two-variable incomplete norm form and generically defines a **non-Galois cubic root field
-  $K/\mathbb{Q}$** (whose Galois closure over $\mathbb{Q}$ is an $S_3$ sextic field).
+  *Math. Z.* **301** (2022), 627–664, Theorem 1.1, Corollary 1.3, and Theorem 1.4) studied **full
+  norm forms** $N_{L/K}(\mathbf{x})$ in $n = [L : K]$ variables attached to **Galois** extensions
+  $L/K$ under the hypothesis (imposed in **Theorem 1.1** and inherited by **Corollary 1.3** and
+  **Theorem 1.4**) that $n$ is prime or $\gcd(m, n) = 1$: **Theorem 1.1** counts weak Campana
+  points with respect to the norm boundary, from which **Corollary 1.3** (for $K = \mathbb{Q}$ and a
+  norm form written in an **integral basis** of a Galois number field $L/\mathbb{Q}$) derives the
+  asymptotic for $m$-full norm values, whereas **Theorem 1.4** counts Campana points under
+  **Definition 2.5** and **Remark 2.7**, imposing separate multiplicity conditions on local boundary
+  components (which changes the logarithmic exponent already for $n = 3$ and $m = 2$). For degree
+  $3$, a full norm form has three variables on $\mathbb{P}^2$ and requires the cubic extension
+  $L/\mathbb{Q}$ itself to be Galois ($C_3$), whereas an irreducible binary cubic form on
+  $\mathbb{P}^1$ is a two-variable incomplete norm form and generically defines a **non-Galois cubic
+  root field** (whose Galois closure over $\mathbb{Q}$ is an $S_3$ sextic field).
 - **Split triples vs. projective binary cubics**: **Browning and Van Valckenborgh** ([*Sums of three
   squareful numbers*](https://arxiv.org/abs/1106.4472), *Exp. Math.* **21** (2012), 204–211,
   Conjecture 1 and Theorem 2) conjectured the $\sim c B^{1/2}$ asymptotic for primitive positive
@@ -118,7 +127,8 @@ already on `main`.
   squareful (or $(p, q, r)$-full). Here, for general split forms `squarefulPoints F B` counts
   projective points off $V(F)$ where the product $|F(x, y)|$ is squareful (strictly weaker than
   componentwise squarefulness of each linear factor), and the main advance is the power-saving
-  asymptotic for **non-split** ($(1 + 2)$ and irreducible $C_3$ and $S_3$) binary cubic forms.
+  counting formula and positivity criterion for **non-split** ($(1 + 2)$ and irreducible $C_3$ and
+  $S_3$) binary cubic forms.
 
 ## Proof architecture
 

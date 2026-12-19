@@ -3,9 +3,9 @@ import TruthMines.BinaryCubicCampana.QuarticStratum
 import TruthMines.Core.NumberTheory.Campana.LabelVariation
 
 /-!
-# Power-Saving Asymptotics for Squareful Values of Separable Binary Cubic Forms
+# Power-Saving Counting Formula for Squareful Values of Separable Binary Cubic Forms
 
-Main asymptotic theorems for `squarefulPoints F B`, counting canonical projective representatives
+Main counting theorems for `squarefulPoints F B`, counting canonical projective representatives
 `[x : y] ∈ ℙ¹(ℚ)` of naive height `max(|x|, |y|) ≤ B` with `F(x, y) ≠ 0` and `|F(x, y)|` squareful
 (`Campana.Full 2`), for any separable integer binary cubic form
 `F(X, Y) = c₃ X³ + c₂ X² Y + c₁ X Y² + c₀ Y³ ∈ ℤ[X, Y]` (`F.Separable`, i.e. `disc(F) ≠ 0`):
@@ -13,13 +13,16 @@ Main asymptotic theorems for `squarefulPoints F B`, counting canonical projectiv
 * `BinaryCubicCampana.constant`: leading asymptotic density constant `c(F) ≥ 0`
   (`constant_nonneg`), constructed as a convergent infinite series over squarefree cubic residual
   strata `d ≥ 1` (without identifying `c(F)` with a separate conjectural Tamagawa formula).
-* `BinaryCubicCampana.power_saving`: power-saving asymptotic
-  `|#(squarefulPoints F B) - constant F * √B| ≤ K * B^(1/2 - δ)` (`δ > 0`, `K > 0`, `∀ B ≥ 1`).
-  When `F` is primitive (`gcd(c₃, c₂, c₁, c₀) = 1`) and irreducible over `ℚ` (`V(F)(ℚ) = ∅`),
-  `squarefulPoints F B` coincides with the Campana `ℤ`-points of bounded height on
-  `(ℙ¹_ℤ, (1/2) V(F))` and this confirms the predicted growth order `B^(1/2) (log B)^0`
-  (`a = 1/2, b = 1`) with power saving; for primitive reducible `F` it counts weak Campana points
-  on the open complement `ℙ¹ \ V(F)` (excluding the finitely many rational zeros of `F` and
+* `BinaryCubicCampana.power_saving`: power-saving counting formula
+  `|#(squarefulPoints F B) - constant F * √B| ≤ K * B^(1/2 - δ)` (`δ > 0`, `K > 0`, `∀ B ≥ 1`),
+  with nonnegative coefficient `constant F ≥ 0` (`constant_nonneg`) that is strictly positive—giving
+  positive `B^(1/2)` growth—if and only if at least one qualifying coprime point exists
+  (`constant_pos_iff`). When `F` is primitive (`gcd(c₃, c₂, c₁, c₀) = 1`) and irreducible over `ℚ`
+  (`V(F)(ℚ) = ∅`), `squarefulPoints F B` coincides with the Campana `ℤ`-points of bounded height on
+  `(ℙ¹_ℤ, (1/2) V(F))` and `power_saving` establishes the predicted `B^(1/2) (log B)^0` (`a = 1/2,
+  b = 1`) growth order with power saving whenever at least one Campana `ℤ`-point exists (and shows
+  the count vanishes identically otherwise); for primitive reducible `F` it counts weak Campana
+  points on the open complement `ℙ¹ \ V(F)` (excluding the finitely many rational zeros of `F` and
   requiring product squarefulness).
 * `BinaryCubicCampana.asymptotic`: asymptotic limit `#(squarefulPoints F B) / √B → constant F` as
   `B → ∞`.
@@ -300,9 +303,11 @@ private lemma total_scaled_error {F : BinaryCubic} (hF : F.Separable) :
     simpa only [Real.norm_eq_abs, normCount] using hvar T hT S
   exact Real.tsum_le_of_sum_le (fun _ => norm_nonneg _) hbound
 
-/-- **Power-saving asymptotic for squareful values of separable binary cubic forms**:
+/-- **Power-saving counting formula for squareful values of separable binary cubic forms**:
 For every separable integer binary cubic form `F`, there exist `δ > 0` and `K > 0` such that
-`|#(squarefulPoints F B) - constant F * √B| ≤ K * B^(1/2 - δ)` for all `B ≥ 1`. -/
+`|#(squarefulPoints F B) - constant F * √B| ≤ K * B^(1/2 - δ)` for all `B ≥ 1`, with
+`constant F ≥ 0` (`constant_nonneg`) and `0 < constant F` if and only if a qualifying coprime point
+exists (`constant_pos_iff`). -/
 theorem power_saving {F : BinaryCubic} (hF : F.Separable) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ K : ℝ, 0 < K ∧ ∀ B : ℝ, 1 ≤ B →
       |(#(squarefulPoints F B) : ℝ) - constant F * Real.sqrt B| ≤
@@ -334,7 +339,7 @@ theorem power_saving {F : BinaryCubic} (hF : F.Separable) :
   rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hB_pos.le, mul_assoc,
     ← Real.rpow_add hB_pos, mul_neg, add_comm, sub_eq_add_neg]
 
-/-- **Asymptotic limit for squareful values of separable binary cubic forms**:
+/-- **Normalized limit for squareful values of separable binary cubic forms**:
 For every separable integer binary cubic form `F`, `#(squarefulPoints F B) / √B → constant F`
 as `B → ∞`. -/
 theorem asymptotic {F : BinaryCubic} (hF : F.Separable) :
