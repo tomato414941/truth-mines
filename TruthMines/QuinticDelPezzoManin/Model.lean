@@ -17,12 +17,16 @@ by
 
 `y₀ Q₀(x₀, x₁, x₂) + y₁ Q₁(x₀, x₁, x₂) = 0`,
 
-where `Q₀(x) = x₀ x₁ - d x₂²` and `Q₁(x) = x₂ (x₀ - x₁)` (Heath-Brown and Loughran,
-`arXiv:2506.02829`, §2.1). The projection `π₂ : S_d → ℙ²_ℚ` blows up the degree-4 finite étale
-subscheme `M = {Q₀ = Q₁ = 0}` consisting of the two rational points `[1 : 0 : 0]`, `[0 : 1 : 0]`
-and the `ℚ(√d)`-conjugate pair `[±√d : ±√d : 1]`, while `π₁ : S_d → ℙ¹_ℚ` is a conic bundle with
-separable determinant cubic `C(y₀, y₁) = 2 y₀ (d y₀² - y₁²)` (up to the fixed scalar factor from
-the `3 × 3` symmetric Gram matrix).
+where `Q₀(x) = x₀ x₁ - d x₂²` and `Q₁(x) = x₂ (x₀ - x₁)`. While Heath-Brown and Loughran
+(`arXiv:2506.02829`, §2.1, Lemma 2.1) embed any smooth quintic del Pezzo surface admitting a conic
+bundle structure as a general bidegree-`(2, 1)` divisor `y₀ Q₀(x) + y₁ Q₁(x) = 0` in `ℙ²_ℚ × ℙ¹_ℚ`,
+`S_d` is the explicit `(1, 1, 2)` projective specialization obtained by moving the two `ℚ`-rational
+blown-up points to `[1 : 0 : 0]` and `[0 : 1 : 0]` and the `ℚ(√d)`-conjugate pair to
+`[±√d : ±√d : 1]`. The projection `π₂ : S_d → ℙ²_ℚ` blows up the degree-4 finite étale
+subscheme `M = {Q₀ = Q₁ = 0}` consisting of `[1 : 0 : 0]`, `[0 : 1 : 0]`, and `[±√d : ±√d : 1]`,
+while `π₁ : S_d → ℙ¹_ℚ` is a conic bundle with separable determinant cubic
+`C(y₀, y₁) = 2 y₀ (d y₀² - y₁²)` (up to the fixed scalar factor from the `3 × 3` symmetric Gram
+matrix).
 
 By Heath-Brown and Loughran (`arXiv:2506.02829`, Lemma 2.3(2)), the open complement `U_d ⊂ S_d` of
 all ten geometric `(-1)`-curves is cut out by `(Q₀(x), Q₁(x)) ≠ (0, 0)` and `C(y) ≠ 0`. On
@@ -338,7 +342,11 @@ def tauAdic (d : ℤ) (p : ℕ) : ℝ :=
 /-- Ordered `p`-adic Tamagawa Euler product
 `𝔖_{S_d} = lim_{N → ∞} ∏_{p ≤ N, p prime} τ_p(S_d)`
 (Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.19; ordered by increasing prime cutoff `N`
-because `τ_p(S_d) = 1 + χ_d(p) p⁻¹ + O(p⁻²)` converges conditionally at `s = 1` via `L(1, χ_d)`). -/
+because `τ_p(S_d) = 1 + χ_d(p) p⁻¹ + O(p⁻²)` converges conditionally at `s = 1` via `L(1, χ_d)`).
+Because `Pic(S_{d,ℚ̄}) ≅ ℤ³ ⊕ ℤ[Gal(ℚ(√d)/ℚ)]` has Artin `L`-function `ζ(s)⁴ L(s, χ_d)` and
+`#H¹(ℚ, Pic S_{d,ℚ̄}) = 1`, this ordered product with convergence factors `(1 - p⁻¹)⁴` absorbs
+`L(1, χ_d)` and equals Peyre's normalized Tamagawa product
+`lim_{s → 1} (s - 1)⁴ L(s, Pic S_{d,ℚ̄}) · ∏_p L_p(1, Pic S_{d,ℚ̄})⁻¹ ω_p(S_d(ℚ_p))`. -/
 def eulerProductAdic (d : ℤ) : ℝ :=
   limUnder atTop fun N : ℕ =>
     ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, tauAdic d p

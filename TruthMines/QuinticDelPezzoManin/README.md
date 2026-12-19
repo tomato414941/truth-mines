@@ -10,17 +10,18 @@ with respect to the specific `ℓ_∞` biprojective anticanonical height
 
 ## Mathematical Model and Normal Form
 
-Every smooth quintic del Pezzo surface `S` over `ℚ` of geometric blow-up type `(1, 1, 2)`
+Heath-Brown and Loughran (`arXiv:2506.02829`, §2.1, Lemma 2.1) show that every smooth quintic del
+Pezzo surface over `ℚ` admitting a conic bundle structure embeds as a bidegree-`(2, 1)` divisor
+`y₀ Q₀(x) + y₁ Q₁(x) = 0` in `ℙ²_ℚ × ℙ¹_ℚ`. Specializing to geometric blow-up type `(1, 1, 2)`
 (Picard rank `ρ(S) = 4`, blowing up `ℙ²_ℚ` at two `ℚ`-rational points `P₁, P₂` and one
-`ℚ(√d)`-conjugate pair `{Q₊, Q₋}` in general linear position, with `d ∈ ℤ` non-square) is
-isomorphic over `ℚ` via `PGL₃(ℚ) × PGL₂(ℚ)` to the canonical bidegree-`(2, 1)` surface
+`ℚ(√d)`-conjugate pair `{Q₊, Q₋}` in general linear position, with `d ∈ ℤ` non-square), every such
+surface `S` is isomorphic over `ℚ` via `PGL₃(ℚ) × PGL₂(ℚ)` to the explicit normal form
 
-$$S_d : y_0 (x_0 x_1 - d x_2^2) + y_1 x_2 (x_0 - x_1) = 0 \subset \mathbb{P}^2_{\mathbb{Q}} \times \mathbb{P}^1_{\mathbb{Q}}$$
+$$S_d : y_0 (x_0 x_1 - d x_2^2) + y_1 x_2 (x_0 - x_1) = 0 \subset \mathbb{P}^2_{\mathbb{Q}} \times \mathbb{P}^1_{\mathbb{Q}},$$
 
-of Heath-Brown and Loughran (`arXiv:2506.02829`, §2.1): sending `P₁, P₂` to `[1 : 0 : 0]` and
-`[0 : 1 : 0]`, normalizing their span's unique intersection with the `ℚ`-rational line `L_±`
-joining `Q₊, Q₋` to `[1 : 1 : 0]`, and choosing a `ℚ`-basis vector on `L_±` moves `{Q₊, Q₋}` to
-`[±√d : ±√d : 1]` for a non-square integer `d : ℤ`.
+obtained by sending `P₁, P₂` to `[1 : 0 : 0]` and `[0 : 1 : 0]`, normalizing their span's unique
+intersection with the `ℚ`-rational line `L_±` joining `Q₊, Q₋` to `[1 : 1 : 0]`, and choosing a
+`ℚ`-basis vector on `L_±` so that `{Q₊, Q₋} = {[±√d : ±√d : 1]}` for a non-square integer `d : ℤ`.
 
 * **Open complement `U_d` (`OffExceptional`)**: By Heath-Brown and Loughran (`arXiv:2506.02829`,
   Lemma 2.3(2)), the open complement `U_d ⊂ S_d` of all ten geometric `(-1)`-curves (the four
@@ -32,13 +33,17 @@ joining `Q₊, Q₋` to `[1 : 1 : 0]`, and choosing a `ℚ`-basis vector on `L_�
 * **Anticanonical height (`biprojHeight`)**: Since `-K_{S_d} = 𝒪(1, 1)|_{S_d}`, the specific `ℓ_∞`
   biprojective anticanonical Weil height on primitive representatives `([x], [y]) ∈ S_d(ℚ)` is
   `H(x, y) = max(|x₀|, |x₁|, |x₂|) · max(|y₀|, |y₁|)`, corresponding to the `ℓ_∞` Segre
-  anticanonical metric on `S_d ↪ ℙ⁵_ℚ`. Taking squarefree integers `d ≠ 1` furnishes one canonical
-  anticanonical height per `ℚ`-isomorphism class of type `(1, 1, 2)` (following the convention of
-  de la Bretèche and Fouvry 2004; rescaling `x₂ ↦ c x₂` maps `S_{c² d}` to `S_d` while replacing
-  `H` by an equivalent anticanonical height when `|c| ≠ 1`).
+  anticanonical metric on `S_d ↪ ℙ⁵_ℚ`. For any `c ∈ ℚˣ` with `c² d ∈ ℤ`, the explicit morphism
+  `([x₀ : x₁ : x₂], [y₀ : y₁]) ↦ ([x₀ : x₁ : c x₂], [c y₀ : y₁])` defines a `ℚ`-isomorphism
+  `S_{c² d} ≅_ℚ S_d` that pulls back `H` on `S_d` to a rescaled anticanonical height on `S_{c² d}`
+  whenever `|c| ≠ 1`. Because `¬ IsSquare d` excludes `d = 0` and `d = 1` and each non-trivial
+  square class in `ℚˣ / (ℚˣ)² \ {1}` has a unique squarefree integer representative `d ∉ {0, 1}`,
+  restricting `d` to squarefree integers `d ∉ {0, 1}` furnishes one canonical anticanonical height
+  per `ℚ`-isomorphism class of type `(1, 1, 2)` (while our theorems hold directly for every
+  non-square integer `d : ℤ`).
 * **Peyre's Tamagawa constant (`peyreConstant d`)**:
-  `c(S_d) = α(S_d) · τ_∞(S_d) · eulerProductAdic d` (`Br(S_d) / Br(ℚ) = 0` by `ℚ`-rationality of
-  `S_d`), with:
+  `c(S_d) = α(S_d) · τ_∞(S_d) · eulerProductAdic d` (`Br(S_d) / Br(ℚ) = 0` and
+  `#H¹(ℚ, Pic S_{d,ℚ̄}) = 1` by `ℚ`-rationality of `S_d`), with:
   * `α(S_d) = 1 / 24` (`alphaPeyre`, Heath-Brown–Loughran Lemma 2.6);
   * `τ_∞(S_d)` (`tauInfty d`) defined by the real chart integral `(2.6)` of Heath-Brown–Loughran
     Lemma 2.9; and
@@ -48,13 +53,17 @@ joining `Q₊, Q₋` to `[1 : 1 : 0]`, and choosing a `ℚ`-basis vector on `L_�
     `τ_p(S_d) = (1 - p⁻¹)⁴ lim_{k → ∞} f_S(p^k) p^{-2k}` (`tauAdic d p`) is defined directly from
     jointly unimodular homogeneous `(ℤ / p^k ℤ)`-point counts (`UnimodularMod3`, `UnimodularMod2`)
     on the integral model `𝒮_d ⊂ ℙ²_ℤ × ℙ¹_ℤ` (§2.4, equation (2.8)) for **all** primes `p`,
-    including `p = 2` and `p ∣ d`.
+    including `p = 2` and `p ∣ d`. Because `Pic(S_{d,ℚ̄}) ≅ ℤ³ ⊕ ℤ[Gal(ℚ(√d)/ℚ)]` has Artin
+    `L`-function `ζ(s)⁴ L(s, χ_d)`, the ordered product of `(1 - p⁻¹)⁴ ω_p` absorbs `L(1, χ_d)` and
+    equals Peyre's normalized Tamagawa product
+    `lim_{s → 1} (s - 1)⁴ L(s, Pic S_{d,ℚ̄}) · ∏_p L_p(1, Pic S_{d,ℚ̄})⁻¹ ω_p`.
 
 ## Prior Literature, Quadratic Square Classes, and Novelty
 
 Two surfaces `S_{d₁}` and `S_{d₂}` are isomorphic over `ℚ` if and only if `d₁ / d₂ ∈ (ℚˣ)²` (they
-share the same quadratic splitting field `ℚ(√d)`), while rescaling `x₂ ↦ c x₂` changes the
-biprojective height `H(x, y)` on `S_{c² d}` when `|c| ≠ 1`.
+share the same quadratic splitting field `ℚ(√d)`), via
+`([x₀ : x₁ : x₂], [y₀ : y₁]) ↦ ([x₀ : x₁ : c x₂], [c y₀ : y₁])` for `d₁ = c² d₂`, which changes the
+`ℓ_∞` biprojective height `H(x, y)` on `S_{c² d}` when `|c| ≠ 1`.
 
 As surveyed in Heath-Brown and Loughran (`arXiv:2506.02829`, June 2025, §1.1), Manin's conjecture
 for smooth quintic del Pezzo surfaces over `ℚ` was previously established only for:
@@ -65,21 +74,22 @@ for smooth quintic del Pezzo surfaces over `ℚ` was previously established only
    C. Bernert and U. Derenthal (`arXiv:2505.06065`, May 2025, elementary proof over `ℚ`), and
    C. Bernert, U. Derenthal, and F. Wilsch (`arXiv:2607.14866`, July 2026).
 2. **Non-split `(1, 1, 2)` (`ρ = 4`) exclusively for the Gaussian splitting field `ℚ(i)`
-   (`d = -c²`, proved for a standard anticanonical height on `S_{-1}`)**: R. de la Bretèche and
-   É. Fouvry (*J. Reine Angew. Math.* **576** (2004), 63–122), using unique factorization and
-   finiteness of units in `ℤ[i]`.
+   (`d = -c²` with `c ≠ 0`, proved for a standard anticanonical height on `S_{-1}`)**: R. de la
+   Bretèche and É. Fouvry (*J. Reine Angew. Math.* **576** (2004), 63–122), using unique
+   factorization and finiteness of units in `ℤ[i]`.
 3. **Type `(4)` (`ρ = 2`) with Galois action `A₄` or `S₄`**: D. R. Heath-Brown and D. Loughran
    (`arXiv:2506.02829`, Theorem 1.2). For `(1, 1, 2)`, Heath-Brown and Loughran proved only the
    order-of-magnitude bounds `B (log B)³ ≪ N(U_d, B) ≪ B (log B)³` (Theorem 1.1) and the half-cone
    asymptotic `H(x) ≤ H(y)` (Theorem 1.3).
 
-Every quadratic splitting field `ℚ(√d) ≠ ℚ(i)` (`¬ IsSquare d ∧ ¬ IsSquare (-d)`—covering **all**
-real quadratic fields `d > 1` with infinite Pell unit groups and **all** imaginary quadratic fields
-`ℚ(√d) ≠ ℚ(i)` of arbitrary class number) was completely open for any anticanonical height. For
-**each fixed** non-square integer `d : ℤ` (`¬ IsSquare d`), our headline theorems establish the full
-Manin–Peyre asymptotic as `B → ∞`—with a `d`-dependent implied error constant `C = C(d) > 0` in
-`O_d(B (log B)² log log B)`—with respect to the `ℓ_∞` biprojective anticanonical height `H(x, y)` on
-`S_d`.
+While our theorems include `d = -c²` (`c ≠ 0`, `ℚ(i)`) for the normal-form height `H(x, y)`, the
+novel external cases are all `d : ℤ` satisfying `¬ IsSquare d ∧ ¬ IsSquare (-d)`—every quadratic
+splitting field `ℚ(√d) ≠ ℚ(i)`, covering **all** real quadratic fields `d > 1` with infinite Pell
+unit groups and **all** imaginary quadratic fields `ℚ(√d) ≠ ℚ(i)` of arbitrary class number—which
+were previously open for any anticanonical height. For **each fixed** non-square integer `d : ℤ`
+(`¬ IsSquare d`), our headline theorems establish the full Manin–Peyre asymptotic as `B → ∞`—with a
+`d`-dependent implied error constant `C = C(d) > 0` in `O_d(B (log B)² log log B)`—with respect to
+the `ℓ_∞` biprojective anticanonical height `H(x, y)` on `S_d`.
 
 ## Main Theorems (`Asymptotic.lean`)
 

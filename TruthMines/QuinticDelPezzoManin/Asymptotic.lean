@@ -16,20 +16,26 @@ quintic del Pezzo surface
 complement `U_d ⊂ S_d` of all ten geometric `(-1)`-curves with respect to the `ℓ_∞` biprojective
 anticanonical height `H(x) H(y) ≤ B` on the normal form `S_d`.
 
-Note that `S_{d₁} ≅_ℚ S_{d₂}` if and only if `d₁ / d₂ ∈ (ℚˣ)²` (while rescaling `x₂ ↦ c x₂` changes
-the biprojective height on `S_{c² d}` when `|c| ≠ 1`, so `H(x) H(y)` provides one canonical
-anticanonical height per `ℚ`-isomorphism class when `d` ranges over squarefree integers ≠ 1).
+Note that `¬ IsSquare d` automatically excludes `d = 0` and `d = 1`, and `S_{d₁} ≅_ℚ S_{d₂}` if
+and only if `d₁ / d₂ ∈ (ℚˣ)²`: explicitly, for `c ∈ ℚˣ` with `c² d ∈ ℤ`, the map
+`([x₀ : x₁ : x₂], [y₀ : y₁]) ↦ ([x₀ : x₁ : c x₂], [c y₀ : y₁])` defines a `ℚ`-isomorphism
+`S_{c² d} ≅_ℚ S_d` that pulls back the `ℓ_∞` biprojective height `H(x) H(y)` on `S_d` to a
+rescaled anticanonical height on `S_{c² d}` when `|c| ≠ 1`. Since every rational square class in
+`ℚˣ / (ℚˣ)² \ {1}` has a unique squarefree integer representative `d ∈ ℤ \ {0, 1}`, restricting `d`
+to squarefree integers `d ∉ {0, 1}` furnishes one canonical anticanonical height per `ℚ`-isomorphism
+class (while our theorems hold directly for every non-square `d : ℤ`).
 Prior to this formalization, as documented in Heath-Brown and Loughran (`arXiv:2506.02829`, June
 2025, §1.1), among non-split `(1, 1, 2)` quintic del Pezzo surfaces over `ℚ`, Manin's asymptotic
-was known only for the Gaussian splitting field `ℚ(i)` (`d = -c²`, proved for a standard
-anticanonical height on `S_{-1}` by de la Bretèche and Fouvry, *J. Reine Angew. Math.* **576**
-(2004), 63–122), while Heath-Brown and Loughran (`arXiv:2506.02829`) established order-of-magnitude
-bounds `B (log B)³ ≪ #(openPoints d B) ≪ B (log B)³` (Theorem 1.1) and the half-cone asymptotic for
-`H(x) ≤ H(y)` (Theorem 1.3). Every quadratic splitting field `ℚ(√d) ≠ ℚ(i)` (`¬ IsSquare d` and
-`¬ IsSquare (-d)`, covering all real quadratic fields `d > 1` and all imaginary quadratic fields
-`ℚ(√d) ≠ ℚ(i)`) was open; for each fixed non-square integer `d : ℤ`, our theorems establish the
-full Manin–Peyre asymptotic as `B → ∞` (with a `d`-dependent implied constant `C = C(d) > 0` in
-`O_d(B (log B)² log log B)`) for the `ℓ_∞` biprojective anticanonical height `H(x) H(y)` on `S_d`.
+was known only for the Gaussian splitting field `ℚ(i)` (`d = -c²` with `c ≠ 0`, proved for a
+standard anticanonical height on `S_{-1}` by de la Bretèche and Fouvry, *J. Reine Angew. Math.*
+**576** (2004), 63–122), while Heath-Brown and Loughran (`arXiv:2506.02829`) established
+order-of-magnitude bounds `B (log B)³ ≪ #(openPoints d B) ≪ B (log B)³` (Theorem 1.1) and the
+half-cone asymptotic for `H(x) ≤ H(y)` (Theorem 1.3). Every quadratic splitting field
+`ℚ(√d) ≠ ℚ(i)` (`¬ IsSquare d ∧ ¬ IsSquare (-d)`, covering all real quadratic fields `d > 1` and
+all imaginary quadratic fields `ℚ(√d) ≠ ℚ(i)`) is newly resolved here; for each fixed non-square
+integer `d : ℤ`, our theorems establish the full Manin–Peyre asymptotic as `B → ∞` (with a
+`d`-dependent implied constant `C = C(d) > 0` in `O_d(B (log B)² log log B)`) for the `ℓ_∞`
+biprojective anticanonical height `H(x) H(y)` on `S_d`.
 -/
 
 open Finset Filter
