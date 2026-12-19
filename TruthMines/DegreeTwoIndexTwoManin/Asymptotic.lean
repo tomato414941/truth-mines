@@ -1,5 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import TruthMines.DegreeTwoIndexTwoManin.Torsor
+import TruthMines.DegreeTwoIndexTwoManin.LocalDensities
 
 /-!
 # Manin–Batyrev–Tschinkel Conjecture for Non-Split Degree-Two Index-Two Log Del Pezzo Surfaces
@@ -38,8 +38,8 @@ For every non-square integer `d`, the archimedean density `ω_∞(S_d)` and the 
 Tamagawa Euler product `lim_{N → ∞} ∏_{p ≤ N} (1 - p⁻¹) ω_p(S_d)` converge to strictly positive
 real numbers, so `0 < batyrevTschinkelConstant d`. -/
 theorem batyrevTschinkelConstant_pos {d : ℤ} (hd : ¬ IsSquare d) :
-    0 < batyrevTschinkelConstant d := by
-  sorry
+    0 < batyrevTschinkelConstant d :=
+  batyrevTschinkelConstant_pos_of_not_isSquare hd
 
 /-- **Quantitative Manin–Batyrev–Tschinkel asymptotic with power-saving error `O_d(B^{3/2 - 1/800})`**:
 For every non-square integer `d`, there exists `C > 0` such that for all `B ≥ 1`,
