@@ -159,13 +159,4 @@ theorem power_sum_lower_regime1 {n : ℕ} {a : ℝ}
   rw [← hva]
   exact κ.power_sum_lower_of_kernel v.a_gt_one v.a_le_two v.C_pos hbound hatt p
 
-theorem uniform_maximizes_regime1 {n : ℕ} {a : ℝ}
-    (ha_lo : 1 < a) (ha_hi : a ≤ (61 / 50 : ℝ)) (p : Law (Word n)) :
-    sumEntropy a (fun _ : Fin 4 ↦ p) ≤ sumEntropy a (fair 4 n) := by
-  let v : Param := ⟨a - 1, by linarith, by linarith⟩
-  have hva : v.a = a := by unfold Param.a; simp [v]
-  obtain ⟨κ, hbound, hatt⟩ := exists_bounded_kernel1 v (by simp [v]; linarith)
-  rw [← hva]
-  exact κ.uniform_maximizes_of_kernel v.a_gt_one v.a_le_two v.C_pos hbound hatt p
-
 end TruthMines.AdderFourth.Regime1

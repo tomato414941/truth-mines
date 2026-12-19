@@ -11,17 +11,18 @@ public import TruthMines.AdderFourth.Regime3
 
 Proves Gu's Conjecture 5.4 (`https://arxiv.org/abs/1809.07364`) — strengthening Ajjanagadde and
 Polyanskiy's one-dimensional Conjecture 1 (`https://gajjanag.github.io/doc/allerton15_renyi.pdf`)
-to arbitrary dimension `n ≥ 1` via tensorization of reverse-Minkowski imaginary-multiplier dual
-kernels — for **four i.i.d. binary vector summands (`h = 4`) across all Rényi orders
-`a ∈ (1, 2]`**:
+to arbitrary dimension `n ≥ 1` via tensorization of factored PSD count-level kernels — for **four
+i.i.d. binary vector summands (`h = 4`) across all Rényi orders `a ∈ (1, 2]`**:
 
-* `Regime1`: `a ∈ (1, 61/50]` (8-point symmetric imaginary-multiplier kernel, non-singular
-  `1/b` square-root reduction, `LDLᵀ` positivity, and secant-tangent Bernstein certificates),
-* `Regime2a`: `a ∈ [61/50, 4/3]` (3-point kernel `kernel3`, quartic SOS + affine certificates),
+* `Regime1`: `a ∈ (1, 61/50]` (factored Krawtchouk PSD matrix kernel `κ1 : Kernel 3 5 8`,
+  non-singular `1/b` cancellation, `LDLᵀ` block positivity, analytic Cauchy–Schwarz tail bound,
+  and `S³`-chart fixed-point certificates),
+* `Regime2a`: `a ∈ [61/50, 4/3]` (3-point imaginary-phase kernel `kernel3`, quartic SOS + affine certificates),
 * `Regime2b`: `a ∈ [4/3, 3/2]` (3-point kernel `kernel3`, quadratic/cubic Young + affine certificates),
 * `Regime2c`: `a ∈ [3/2, 17/10]` (3-point kernel `kernel3`, 3-band curvature/Bernstein certificates),
-* `Regime3`: `a ∈ [17/10, 2]` (6-point imaginary-multiplier kernel `κ6`, analytic `a = 2` limit
-  `κ6_at_two` + 3-band `S³ × S¹` stereographic affine-arithmetic certificates on `[7/10, 1)`).
+* `Regime3`: `a ∈ [17/10, 2]` (6th-roots-of-unity PSD kernel `κ6 : Kernel 3 6 6` at imaginary
+  radii `0, 1/√3, √3`, analytic `a = 2` sum-of-squares proof + 32 sharded stereographic
+  affine-arithmetic certificates on `[7/10, 1)`).
 -/
 
 @[expose] public section
@@ -67,16 +68,6 @@ private theorem power_sum_lower_regime2c
   rw [← hva]
   exact v.kernel3.power_sum_lower_of_kernel v.a_gt_one v.a_le_two v.C_pos hb
     (v.kernel3_attains hm4 hp0) p
-
-/-- Intermediate regime (`a ∈ [61/50, 17/10]`) Rényi entropy maximization. -/
-theorem uniform_maximizes_regime2
-    (ha_lo : (61 / 50 : ℝ) ≤ a) (ha_hi : a ≤ (17 / 10 : ℝ)) (p : Law (Word n)) :
-    sumEntropy a (fun _ : Fin 4 ↦ p) ≤ sumEntropy a (fair 4 n) := by
-  by_cases h1 : a ≤ (4 / 3 : ℝ)
-  · exact Regime2a.uniform_maximizes_regime2a ha_lo h1 p
-  · by_cases h2 : a ≤ (3 / 2 : ℝ)
-    · exact Regime2b.uniform_maximizes_regime2b (le_of_not_ge h1) h2 p
-    · exact Regime2c.uniform_maximizes_regime2c (le_of_not_ge h2) ha_hi p
 
 /-- **Sharp binomial power-sum lower bound for 4-fold integer convolution (`1 < a ≤ 2`)**:
 for any distribution `p` on `{0, 1}ⁿ`, any dimension `n ≥ 0`, and any order `1 < a ≤ 2`, the

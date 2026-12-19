@@ -1022,17 +1022,6 @@ theorem kernel3_bounded_regime2b (v : Param)
       simp only [t, y]; unfold gridD; ring
     exact bounded_of_checkStep v k t ht0 ht1 hb_eq hb_lo hb_hi (regime2b_cert hk_lo hk_hi)
 
-/-- **Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 1`, and all `a ∈ [4/3, 3/2]`.** -/
-theorem uniform_maximizes_regime2b {n : ℕ} {a : ℝ}
-    (ha_lo : (4 / 3 : ℝ) ≤ a) (ha_hi : a ≤ (3 / 2 : ℝ)) (p : Law (Word n)) :
-    sumEntropy a (fun _ : Fin 4 ↦ p) ≤ sumEntropy a (fair 4 n) := by
-  let v : Param := ⟨a - 1, by linarith, by linarith⟩
-  have hva : v.a = a := by unfold Param.a; simp [v]
-  have ⟨hb, hm4, hp0⟩ := kernel3_bounded_regime2b v (by simp [v]; linarith) (by simp [v]; linarith)
-  rw [← hva]
-  exact v.kernel3.uniform_maximizes_of_kernel v.a_gt_one v.a_le_two v.C_pos hb
-    (v.kernel3_attains hm4 hp0) p
-
 end Regime2b
 
 end TruthMines.AdderFourth

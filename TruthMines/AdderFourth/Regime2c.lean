@@ -78,18 +78,4 @@ theorem kernel3_bounded_regime2c (v : Param)
       unfold gridD; simp only [t, x]; ring
     exact bounded_of_checkStep v k t hb_lo hb_hi ht0 ht1 hb_eq (regime2c_cert hk_lo hk_hi)
 
-/-- Gu's Conjecture 5.4 for `h = 4`, all dimensions `n ≥ 1`, and all orders `a ∈ [3/2, 17/10]`:
-the uniform distribution on `{0,1}ⁿ` minimizes the `a`-power sum (equivalently maximizes the
-Rényi entropy `Hₐ`) of the 4-fold integer sum of i.i.d. binary vectors. -/
-theorem uniform_maximizes_regime2c {n : ℕ} {a : ℝ}
-    (ha_lo : (3 / 2 : ℝ) ≤ a) (ha_hi : a ≤ (17 / 10 : ℝ)) (p : Law (Word n)) :
-    sumEntropy a (fun _ : Fin 4 ↦ p) ≤ sumEntropy a (fair 4 n) := by
-  let v : Param := ⟨a - 1, by linarith, by linarith⟩
-  have hva : v.a = a := by unfold Param.a; simp [v]
-  have ⟨hb, hm4, hp0⟩ := kernel3_bounded_regime2c v (by simp [v]; linarith) (by simp [v]; linarith)
-  rw [← hva]
-  exact v.kernel3.uniform_maximizes_of_kernel v.a_gt_one v.a_le_two v.C_pos hb
-    (v.kernel3_attains hm4 hp0) p
-
-
 end TruthMines.AdderFourth.Regime2c

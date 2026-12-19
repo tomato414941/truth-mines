@@ -134,10 +134,4 @@ theorem power_sum_lower_regime3 {n : ℕ} {a : ℝ}
   rw [← hva]
   exact (κ6 v).power_sum_lower_of_kernel v.a_gt_one v.a_le_two v.C_pos hbound hatt p
 
-/-- Gu's Conjecture 5.4 for `h = 4`, all dimensions `n ≥ 1`, and all orders `a ∈ [17/10, 2]`. -/
-theorem uniform_maximizes_regime3 {n : ℕ} {a : ℝ}
-    (ha_lo : (17 / 10 : ℝ) ≤ a) (ha_hi : a ≤ 2) (p : Law (Word n)) :
-    sumEntropy a (fun _ : Fin 4 ↦ p) ≤ sumEntropy a (fair 4 n) :=
-  sumEntropy_le_fair_of_power_sum_lower (by linarith) (power_sum_lower_regime3 ha_lo ha_hi p)
-
 end TruthMines.AdderFourth.Regime3

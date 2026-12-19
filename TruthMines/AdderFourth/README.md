@@ -24,44 +24,47 @@ Together with [ManyAdder](../ManyAdder/README.md) ($0<a\le1$ for all $h$),
 now settled across all orders $a\in(0,1)\cup(1,2]$ for up to four summands,
 leaving $h\ge5$ at intermediate orders $1<a<2$ open.
 
-## Tensorized imaginary-multiplier duality
+## Factored PSD-kernel tensorization and Hölder duality
 
-Write $b=a-1\in(0,1]$, $q=a/b\in[2,\infty)$, $t=3^b$, and
+Write $b=a-1\in(0,1]$, $q=a/b\in[2,\infty)$, $t_1=2^b$, $t_2=3^b$, and
 $Z=2+8\cdot2^b+6\cdot3^b$, so that $Z/16^a=\operatorname{binPowers}(4,a,1/2)$
-is the fair-binomial power sum. For a symmetric imaginary random phase $u$
-drawn independently in each coordinate, evaluating the generating polynomial of
-$p$ at $(1-u,1+u)$ maps the four-fold integer convolution $F=p*p*p*p$ to
-count multipliers $\phi_k=(1-u)^{4-k}(1+u)^k$ ($k=0,\dots,4$) with
-$\mathbb E P=1$ and $|P|^8\ge8\operatorname{Re}P-7$, hence $1\le\|TF\|_{L^2}$.
-By reverse Minkowski at exponent $a/2$ and Hölder duality
-([Duality.lean](Duality.lean), [MatrixReduction.lean](MatrixReduction.lean),
-[LogConvex.lean](LogConvex.lean), and [Param.lean](Param.lean)), proving the
-one-dimensional dual operator bound
+is the fair-binomial power sum. Given a reflection-invariant count-level PSD
+matrix $K=W^\top W$ on $\{0,\dots,4\}$ whose shifted $8\times8$ matrix
+$R((i,x),(j,y))=K(i+y,j+x)$ also factors as $U^\top U$, the tensorized energies
+$E_n(F_k)=\langle F_k,K^{\otimes n}F_k\rangle$ along the hybrid convolutions
+$F_k=p^{*k}*u^{*(4-k)}$ satisfy $E_n(F_0)\le E_n(F_1)$ by reflection symmetry
+and $E_n(F_k)^2\le E_n(F_{k-1})E_n(F_{k+1})$ by Cauchy–Schwarz on $R^{\otimes n}$,
+while reverse Minkowski at exponent $a/2\in(1/2,1]$ and Hölder duality
+([MatrixReduction.lean](MatrixReduction.lean), [LogConvex.lean](LogConvex.lean),
+[Duality.lean](Duality.lean), and [Param.lean](Param.lean)) bound
+$E_n(F_4)\le(C^n\|F_4\|_{\ell^a})^2$ whenever
 
 $$
-\mathbb E\left|\sum_{k=0}^4 f_k\phi_k\right|^2\le C^2\|f\|_{\ell^a}^2,
+\|W^\top w\|_{\ell^q}\le C\|w\|_{\ell^2},
 \qquad C=16\,Z^{-1/a},
 $$
 
-with equality on the fair binomial vector yields $\|F\|_{\ell^a}^a\ge(Z/16^a)^n$
-for all dimensions $n\ge1$.
+with equality on the fair binomial vector, yielding $\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$
+for all dimensions $n\ge1$. For symmetric imaginary random phases $u$ evaluated
+at $(1-u,1+u)$, `imagKernel` automatically supplies both PSD factorizations $K$
+and $R$.
 
 ## Five-regime partition of $a\in(1,2]$
 
-No single three-point phase family works across the entire interval $b\in(0,1]$:
-near $b\to0^+$ ($q\to\infty$) a higher-order moment match is needed, whereas
-near $b\to1^-$ ($q\to2^+$) four of the five binomial count levels require
-independent imaginary degrees of freedom. We partition $b=a-1\in(0,1]$ into
-five overlapping closed regimes:
+Pure imaginary phase mixtures are obstructed near $b\to0^+$ (where the fourth
+Krawtchouk moment becomes negative), whereas three-point imaginary phases lose
+curvature near $b\to1^-$. We partition $b=a-1\in(0,1]$ into five overlapping
+closed regimes:
 
 1. **Near-Shannon regime $a\in(1,61/50]$** ([Regime1.lean](Regime1.lean),
    [Regime1Base.lean](Regime1Base.lean), [Regime1Check.lean](Regime1Check.lean),
    [Regime1LDL.lean](Regime1LDL.lean), [Regime1Tail.lean](Regime1Tail.lean),
-   [Regime1Compact.lean](Regime1Compact.lean)): an 8-point symmetric imaginary
-   phase kernel whose rescaled $1/b$ deficit factors nonsingularly as $b\to0^+$,
-   combined with exact rational $LDL^\top$ positivity near the equilibrium and
-   48 kernel-checked Bernstein/secant certificate shards
-   (`Regime1Cert00.lean`–`Regime1Cert47.lean`).
+   [Regime1Compact.lean](Regime1Compact.lean)): a factored Krawtchouk PSD
+   matrix kernel `κ1 : Kernel 3 5 8` whose shifted $8\times8$ matrix splits
+   into even and odd $4\times4$ blocks certified positive via exact $LDL^\top$
+   pivots, combined with non-singular $1/b$ cancellation as $b\to0^+$, an
+   analytic Cauchy–Schwarz tail bound for $c\ge9/2$, and 48 `S³`-chart
+   fixed-point certificate shards (`Regime1Cert00.lean`–`Regime1Cert47.lean`).
 2. **Lower-intermediate regime $a\in[61/50,4/3]$**
    ([Regime2a.lean](Regime2a.lean)): the 3-point imaginary-phase kernel
    `kernel3` ($u\in\{0,\pm ir\}$), verified by quartic sum-of-squares bounds
@@ -76,10 +79,11 @@ five overlapping closed regimes:
 5. **Near-collision regime $a\in[17/10,2]$**
    ([Regime3.lean](Regime3.lean), [Regime3Base.lean](Regime3Base.lean),
    [Regime3Check.lean](Regime3Check.lean),
-   [Regime3CertAux.lean](Regime3CertAux.lean)): a 6-point symmetric imaginary
-   phase kernel `κ6` ($u\in\{0,\pm ir_1,\pm ir_2\}$) calibrated to match the
-   second-order collision Hessian as $b\to1^-$. The endpoint $a=2$ is proved
-   analytically (`κ6_at_two`), and $b\in[7/10,1)$ is covered by 32 sharded
-   4D stereographic affine-arithmetic certificates on $S^3\times S^1$
-   (`Regime3Cert00.lean`–`Regime3Cert31.lean`) across high-$|u_1|$,
-   Pythagorean mid-$|u_1|$, and quadratic Taylor low-$|u_1|$ bands.
+   [Regime3CertAux.lean](Regime3CertAux.lean)): the 6th-roots-of-unity PSD
+   kernel `κ6 : Kernel 3 6 6` ($z\in\{1,e^{\pm i\pi/3},e^{\pm 2i\pi/3}\}$,
+   realized via `imagKernel 3 3` at imaginary radii $0,1/\sqrt3,\sqrt3$). The
+   endpoint $a=2$ is proved analytically by an explicit sum-of-squares
+   identity, and $b\in[7/10,1)$ is covered by 32 sharded stereographic
+   affine-arithmetic certificates (`Regime3Cert00.lean`–`Regime3Cert31.lean`)
+   across high-$|u_1|$, Pythagorean mid-$|u_1|$, and quadratic Taylor
+   low-$|u_1|$ bands.
