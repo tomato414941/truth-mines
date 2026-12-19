@@ -3414,6 +3414,395 @@ theorem summable_weighted_archGlobalTransform {K E M R : Type*}
   have hsum : Summable charTerm := summable_of_sum_le hcharTerm_nn hfinset_char
   exact ⟨hsum, hsum.tsum_le_of_sum_le hfinset_char⟩
 
+/-- Local bounded-box summable majorant for the weighted archimedean Laplace–Fourier series, used
+to establish locally uniform convergence and holomorphicity of the regularized toric zeta series. -/
+theorem exists_box_majorant_archGlobalTransform {K E M R : Type*}
+    [Field K] [NumberField K] [Field E] [NumberField E]
+    [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
+    (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]
+    (fan : SmoothCompleteToricFan M ρ R) {m : R → ℕ}
+    (hm_pos : ∀ i : R, 1 ≤ m i) (h_nef : IsLogAnticanonicalNef fan m)
+    {θ σ_lo σ_hi T_im : ℝ} (hθ_nn : 0 ≤ θ) (hθ_le : θ ≤ archDecayTheta fan)
+    (hσ_lo : 0 < σ_lo) (hσ_le : σ_lo ≤ σ_hi) (hT_im : 0 ≤ T_im) :
+    ∃ u_arch : SphericalToricChar fan → ℝ,
+      (∀ χ, 0 ≤ u_arch χ) ∧
+      Summable u_arch ∧
+      ∀ {s : ℂ}, σ_lo ≤ s.re → s.re ≤ σ_hi → |s.im| ≤ T_im →
+        ∀ χ : SphericalToricChar fan,
+          ‖archGlobalTransform fan m s χ.lin‖ *
+            (2 + |s.im| + archLinNorm fan χ.lin) ^ θ ≤ u_arch χ := by
+  classical
+  let r_inf := sphericalArchRank h_aniso fan
+  let coord := sphericalCharCoord h_aniso fan
+  have hker_fin := finite_ker_sphericalCharCoord h_aniso fan
+  have : Finite coord.ker := hker_fin.to_subtype
+  cases nonempty_fintype coord.ker
+  let K_card : ℝ := (Fintype.card coord.ker : ℝ)
+  have hK_pos : 0 < K_card := Nat.cast_pos.mpr Fintype.card_pos
+  choose C_v hCv_pos hCv_bd using fun v : InfinitePlace K =>
+    norm_archFiberTransform_le fan hm_pos h_nef v hσ_lo hσ_le
+  let TupleType := ∀ v : InfinitePlace K, ↥(maxArchFaces fan v)
+  have hη_pos : 0 < archDecayTheta fan := archDecayTheta_pos fan
+  choose C_lat hClat_pos hClat_bd using fun FT : TupleType =>
+    abstract_lattice_freq_summable (faceTupleFreqEquiv h_aniso fan FT) hη_pos
+  let B_FT (FT : TupleType) : ℝ :=
+    1 + (2 * Real.pi)⁻¹ *
+      ∑ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+        ∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan idx.1)),
+          |(faceBasis fan idx.1 (FT idx.1).1 (FT idx.1).2).repr
+            (archFiberBasis fan idx.1 j) idx.2|
+  have hBFT_ge1 (FT : TupleType) : 1 ≤ B_FT FT := by
+    dsimp only [B_FT]
+    have hnn : (0 : ℝ) ≤ (2 * Real.pi)⁻¹ *
+        ∑ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+          ∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan idx.1)),
+            |(faceBasis fan idx.1 (FT idx.1).1 (FT idx.1).2).repr
+              (archFiberBasis fan idx.1 j) idx.2| :=
+      mul_nonneg (by positivity)
+        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _)
+    linarith
+  let latTerm0 (FT : TupleType) (z : Fin r_inf → ℤ) : ℝ :=
+    ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+      (1 + |faceTupleFreqEquiv h_aniso fan FT (fun k => (z k : ℝ)) idx|) ^
+        (-(1 + archDecayTheta fan))
+  have hlatTerm0_nn (FT : TupleType) (z : Fin r_inf → ℤ) : 0 ≤ latTerm0 FT z :=
+    Finset.prod_nonneg fun _ _ => Real.rpow_nonneg (by positivity) _
+  have hfiber_card_le (B : Finset (SphericalToricChar fan)) (z : Fin r_inf → ℤ) :
+      ((B.filter (fun χ => coord χ = z)).card : ℝ) ≤ K_card := by
+    by_cases hne : (B.filter (fun χ => coord χ = z)).Nonempty
+    · obtain ⟨χ₀, hχ₀⟩ := hne
+      have hχ₀_eq : coord χ₀ = z := (Finset.mem_filter.mp hχ₀).2
+      let toKer (χ : {χ // χ ∈ B.filter (fun χ => coord χ = z)}) : coord.ker :=
+        ⟨χ.1 - χ₀, by
+          rw [AddMonoidHom.mem_ker, map_sub, (Finset.mem_filter.mp χ.2).2, hχ₀_eq, sub_self]⟩
+      have htoKer_inj : Function.Injective toKer := fun a b h =>
+        Subtype.ext (sub_left_inj.mp (congrArg Subtype.val h))
+      have hle_nat : (B.filter (fun χ => coord χ = z)).card ≤ Fintype.card coord.ker := by
+        rw [← Fintype.card_coe]
+        exact Fintype.card_le_of_injective toKer htoKer_inj
+      dsimp only [K_card]
+      exact_mod_cast hle_nat
+    · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
+      exact hK_pos.le
+  have hsum_FT (FT : TupleType) :
+      Summable (fun χ : SphericalToricChar fan => latTerm0 FT (coord χ)) := by
+    refine summable_of_sum_le (c := K_card * C_lat FT) (fun χ => hlatTerm0_nn FT (coord χ)) fun B => ?_
+    let A : Finset (Fin r_inf → ℤ) := B.image coord
+    have h1 : (∑ χ ∈ B, latTerm0 FT (coord χ)) ≤ K_card * ∑ z ∈ A, latTerm0 FT z := by
+      calc
+        (∑ χ ∈ B, latTerm0 FT (coord χ))
+          = ∑ z ∈ A, ∑ χ ∈ B with coord χ = z, latTerm0 FT (coord χ) :=
+            (Finset.sum_fiberwise_of_maps_to
+              (fun χ hχ => Finset.mem_image_of_mem coord hχ) _).symm
+        _ = ∑ z ∈ A, ((B.filter (fun χ => coord χ = z)).card : ℝ) * latTerm0 FT z := by
+          refine Finset.sum_congr rfl fun z _ => ?_
+          have hconst : ∀ χ ∈ B.filter (fun χ => coord χ = z),
+              latTerm0 FT (coord χ) = latTerm0 FT z :=
+            fun χ hχ => by rw [(Finset.mem_filter.mp hχ).2]
+          rw [Finset.sum_congr rfl hconst, Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ z ∈ A, K_card * latTerm0 FT z :=
+          Finset.sum_le_sum fun z _ =>
+            mul_le_mul_of_nonneg_right (hfiber_card_le B z) (hlatTerm0_nn FT z)
+        _ = K_card * ∑ z ∈ A, latTerm0 FT z := (Finset.mul_sum _ _ _).symm
+    have hlat0 := hClat_bd FT (fun _ => 0)
+    have hlat0_eq : (fun z : Fin r_inf → ℤ =>
+        ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+          (1 + |(0 : ℝ) + faceTupleFreqEquiv h_aniso fan FT (fun k => (z k : ℝ)) idx|) ^
+            (-(1 + archDecayTheta fan))) = latTerm0 FT := by
+      funext z; dsimp only [latTerm0]; simp only [zero_add]
+    rw [hlat0_eq] at hlat0
+    exact h1.trans (mul_le_mul_of_nonneg_left
+      ((hlat0.1.sum_le_tsum A fun z _ => hlatTerm0_nn FT z).trans hlat0.2) hK_pos.le)
+  let D_FT (FT : TupleType) : ℝ :=
+    ((1 + T_im) ^ θ) * ((2 + B_FT FT) ^ θ) *
+      ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+        (1 + orbitWeight m idx.2.1 * T_im) ^ (1 + 2 * archDecayTheta fan)
+  have hDFT_nn (FT : TupleType) : 0 ≤ D_FT FT := by
+    refine mul_nonneg (mul_nonneg (Real.rpow_nonneg (by linarith) _)
+      (Real.rpow_nonneg (by linarith [hBFT_ge1 FT]) _))
+      (Finset.prod_nonneg fun idx _ => ?_)
+    have hw := orbitWeight_pos hm_pos (Finset.mem_filter.mp idx.2.2).1
+    exact Real.rpow_nonneg (by nlinarith) _
+  let u_arch (χ : SphericalToricChar fan) : ℝ :=
+    (∏ v : InfinitePlace K, C_v v) *
+      ((1 + T_im) ^ Fintype.card (InfinitePlace K)) *
+      ∑ FT : TupleType, D_FT FT * latTerm0 FT (coord χ)
+  have hu_nn (χ : SphericalToricChar fan) : 0 ≤ u_arch χ :=
+    mul_nonneg
+      (mul_nonneg (Finset.prod_nonneg fun v _ => (hCv_pos v).le)
+        (pow_nonneg (by linarith) _))
+      (Finset.sum_nonneg fun FT _ => mul_nonneg (hDFT_nn FT) (hlatTerm0_nn FT (coord χ)))
+  have hu_sum : Summable u_arch :=
+    (summable_sum fun FT _ => (hsum_FT FT).mul_left (D_FT FT)).mul_left _
+  refine ⟨u_arch, hu_nn, hu_sum, fun {s} hs_lo hs_hi hs_im χ => ?_⟩
+  have hglob :
+      ‖archGlobalTransform fan m s χ.lin‖ ≤
+        (∏ v : InfinitePlace K, C_v v) *
+          ((1 + T_im) ^ Fintype.card (InfinitePlace K)) *
+          ∑ FT : TupleType,
+            ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+              (1 + |orbitWeight m idx.2.1 * s.im +
+                faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^
+                  (-(1 + 2 * archDecayTheta fan)) := by
+    unfold archGlobalTransform
+    rw [norm_prod]
+    have h1 :
+        (∏ v : InfinitePlace K, ‖archFiberTransform fan m v s (archFiberLin fan χ.lin v)‖) ≤
+        ∏ v : InfinitePlace K,
+          (C_v v * (1 + T_im) *
+            ∑ F : ↥(maxArchFaces fan v),
+              ∏ O : ↥(faceOrbits fan v F.1),
+                (1 + |orbitWeight m O.1 * s.im +
+                  2 * Real.pi * archFiberLin fan χ.lin v (archOrbitVec fan v O.1)|) ^
+                    (-(1 + 2 * archDecayTheta fan))) := by
+      refine finset_prod_le_prod_real Finset.univ _ _ (fun _ _ => norm_nonneg _) fun v _ => ?_
+      refine (hCv_bd v hs_lo hs_hi (archFiberLin fan χ.lin v)).trans ?_
+      refine mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (by linarith) (hCv_pos v).le)
+        (Finset.sum_nonneg fun F _ => Finset.prod_nonneg fun O _ =>
+          Real.rpow_nonneg (by positivity) _)
+    refine h1.trans_eq ?_
+    rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+      Finset.prod_univ_sum, Fintype.piFinset_univ]
+    congr 1
+    refine Finset.sum_congr rfl fun FT _ => ?_
+    have hlin_eq := coordDualLin_sphericalCharCoord h_aniso χ
+    refine (Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun O _ => ?_).trans
+      (Fintype.prod_sigma
+        (f := fun idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)) =>
+          (1 + |orbitWeight m idx.2.1 * s.im +
+            faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^
+              (-(1 + 2 * archDecayTheta fan)))).symm
+    have hfreq :
+        2 * Real.pi * archFiberLin fan χ.lin v (archOrbitVec fan v O.1) =
+          faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) ⟨v, O⟩ := by
+      change 2 * Real.pi * archFiberLin fan χ.lin v (archOrbitVec fan v O.1) =
+        2 * Real.pi * archFiberLin fan
+          (coordDualLin h_aniso fan (fun k => (coord χ k : ℝ))) v (archOrbitVec fan v O.1)
+      rw [hlin_eq]
+    rw [hfreq]
+  have hw_im :
+      (2 + |s.im| + archLinNorm fan χ.lin) ^ θ ≤
+        ((1 + T_im) ^ θ) * (2 + archLinNorm fan χ.lin) ^ θ := by
+    have hbase : 2 + |s.im| + archLinNorm fan χ.lin ≤
+        (1 + T_im) * (2 + archLinNorm fan χ.lin) := by
+      nlinarith [archLinNorm_nonneg fan χ.lin, hs_im, hT_im]
+    exact (Real.rpow_le_rpow
+      (by linarith [abs_nonneg s.im, archLinNorm_nonneg fan χ.lin]) hbase hθ_nn).trans_eq
+      (Real.mul_rpow (by linarith) (by linarith [archLinNorm_nonneg fan χ.lin]))
+  have hw_0 (FT : TupleType) :
+      (2 + archLinNorm fan χ.lin) ^ θ ≤
+        ((2 + B_FT FT) ^ θ) *
+          ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+            (1 + |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^ θ := by
+    let Idx := Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)
+    have hlin_le : archLinNorm fan χ.lin ≤
+        B_FT FT * ∑ idx : Idx,
+          |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx| := by
+      unfold archLinNorm
+      have hv_le : ∀ v : InfinitePlace K,
+          (∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan v)),
+            |archFiberLin fan χ.lin v (archFiberBasis fan v j)|) ≤
+          (2 * Real.pi)⁻¹ *
+            ∑ O : ↥(faceOrbits fan v (FT v).1),
+              (∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan v)),
+                |(faceBasis fan v (FT v).1 (FT v).2).repr (archFiberBasis fan v j) O|) *
+                |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) ⟨v, O⟩| := by
+        intro v
+        let b_v := faceBasis fan v (FT v).1 (FT v).2
+        have hj_le : ∀ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan v)),
+            |archFiberLin fan χ.lin v (archFiberBasis fan v j)| ≤
+              (2 * Real.pi)⁻¹ *
+                ∑ O : ↥(faceOrbits fan v (FT v).1),
+                  |b_v.repr (archFiberBasis fan v j) O| *
+                    |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) ⟨v, O⟩| := by
+          intro j
+          conv_lhs => rw [← b_v.sum_repr (archFiberBasis fan v j)]
+          rw [map_sum]
+          refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_le_sum fun O _ => ?_
+          rw [map_smul, smul_eq_mul, abs_mul]
+          have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity
+          have heq_O : b_v O = archOrbitVec fan v O.1 := faceBasis_apply fan v (FT v).2 O
+          have hfreq :
+              2 * Real.pi * archFiberLin fan χ.lin v (archOrbitVec fan v O.1) =
+                faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) ⟨v, O⟩ := by
+            have hlin_eq := coordDualLin_sphericalCharCoord h_aniso χ
+            change 2 * Real.pi * archFiberLin fan χ.lin v (archOrbitVec fan v O.1) =
+              2 * Real.pi * archFiberLin fan
+                (coordDualLin h_aniso fan (fun k => (coord χ k : ℝ))) v (archOrbitVec fan v O.1)
+            rw [hlin_eq]
+          rw [heq_O, ← hfreq, abs_mul, abs_of_pos h2pi_pos]
+          field_simp [h2pi_pos.ne']
+          exact le_rfl
+        refine (Finset.sum_le_sum fun j _ => hj_le j).trans_eq ?_
+        rw [← Finset.mul_sum, Finset.sum_comm]
+        congr 1
+        refine Finset.sum_congr rfl fun O _ => (Finset.sum_mul _ _ _).symm
+      refine (Finset.sum_le_sum fun v _ => hv_le v).trans ?_
+      rw [← Finset.mul_sum, ← Fintype.sum_sigma
+        (f := fun idx : Idx =>
+          (∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan idx.1)),
+            |(faceBasis fan idx.1 (FT idx.1).1 (FT idx.1).2).repr
+              (archFiberBasis fan idx.1 j) idx.2|) *
+            |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|),
+        Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_le_sum fun idx _ => ?_
+      rw [← mul_assoc]
+      refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
+      dsimp only [B_FT]
+      have h1 :
+          (∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan idx.1)),
+            |(faceBasis fan idx.1 (FT idx.1).1 (FT idx.1).2).repr
+              (archFiberBasis fan idx.1 j) idx.2|) ≤
+          ∑ idx' : Idx,
+            ∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan idx'.1)),
+              |(faceBasis fan idx'.1 (FT idx'.1).1 (FT idx'.1).2).repr
+                (archFiberBasis fan idx'.1 j) idx'.2| :=
+        Finset.single_le_sum
+          (f := fun idx' : Idx =>
+            ∑ j : Fin (Module.finrank ℝ ↥(ArchToricFiber fan idx'.1)),
+              |(faceBasis fan idx'.1 (FT idx'.1).1 (FT idx'.1).2).repr
+                (archFiberBasis fan idx'.1 j) idx'.2|)
+          (fun _ _ => Finset.sum_nonneg fun _ _ => abs_nonneg _)
+          (Finset.mem_univ idx)
+      have hmul := mul_le_mul_of_nonneg_left h1 (by positivity : (0 : ℝ) ≤ (2 * Real.pi)⁻¹)
+      linarith
+    have hprod_ge := finset_sum_le_prod_one_add (Finset.univ : Finset Idx)
+      (fun idx => |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|)
+      (fun _ _ => abs_nonneg _)
+    have hbase : 2 + archLinNorm fan χ.lin ≤
+        (2 + B_FT FT) * ∏ idx : Idx,
+          (1 + |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) := by
+      have hS_nn : (0 : ℝ) ≤ ∑ idx : Idx,
+          |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx| :=
+        Finset.sum_nonneg fun _ _ => abs_nonneg _
+      have hB_ge1 := hBFT_ge1 FT
+      have hstep : 2 + archLinNorm fan χ.lin ≤
+          (2 + B_FT FT) *
+            (1 + ∑ idx : Idx,
+              |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) := by
+        nlinarith
+      exact hstep.trans (mul_le_mul_of_nonneg_left hprod_ge (by linarith))
+    have hpow_prod : ∀ (T : Finset Idx) (g : Idx → ℝ),
+        (∀ x ∈ T, 0 ≤ g x) → (∏ x ∈ T, g x) ^ θ = ∏ x ∈ T, (g x) ^ θ := by
+      intro T g hg
+      induction T using Finset.induction_on with
+      | empty => simp [Real.one_rpow]
+      | insert a T₀ ha ih =>
+        rw [Finset.prod_insert ha, Finset.prod_insert ha,
+          Real.mul_rpow (hg a (Finset.mem_insert_self a T₀))
+            (Finset.prod_nonneg fun b hb => hg b (Finset.mem_insert_of_mem hb)),
+          ih (fun b hb => hg b (Finset.mem_insert_of_mem hb))]
+    refine (Real.rpow_le_rpow (by linarith [archLinNorm_nonneg fan χ.lin]) hbase hθ_nn).trans_eq ?_
+    rw [Real.mul_rpow (by linarith [hBFT_ge1 FT])
+      (Finset.prod_nonneg fun _ _ => by positivity),
+      hpow_prod Finset.univ _ (fun _ _ => by positivity)]
+  calc
+    ‖archGlobalTransform fan m s χ.lin‖ * (2 + |s.im| + archLinNorm fan χ.lin) ^ θ
+      ≤ ((∏ v : InfinitePlace K, C_v v) *
+          ((1 + T_im) ^ Fintype.card (InfinitePlace K)) *
+          ∑ FT : TupleType,
+            ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+              (1 + |orbitWeight m idx.2.1 * s.im +
+                faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^
+                  (-(1 + 2 * archDecayTheta fan))) *
+        (((1 + T_im) ^ θ) * (2 + archLinNorm fan χ.lin) ^ θ) :=
+        mul_le_mul hglob hw_im
+          (Real.rpow_nonneg (by linarith [abs_nonneg s.im, archLinNorm_nonneg fan χ.lin]) _)
+          (mul_nonneg
+            (mul_nonneg (Finset.prod_nonneg fun v _ => (hCv_pos v).le)
+              (pow_nonneg (by linarith) _))
+            (Finset.sum_nonneg fun _ _ => Finset.prod_nonneg fun _ _ =>
+              Real.rpow_nonneg (by positivity) _))
+    _ = (∏ v : InfinitePlace K, C_v v) *
+          ((1 + T_im) ^ Fintype.card (InfinitePlace K)) *
+          ∑ FT : TupleType,
+            (((1 + T_im) ^ θ) * (2 + archLinNorm fan χ.lin) ^ θ *
+              ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+                (1 + |orbitWeight m idx.2.1 * s.im +
+                  faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^
+                    (-(1 + 2 * archDecayTheta fan))) := by
+        rw [mul_assoc, Finset.sum_mul]
+        congr 1
+        refine Finset.sum_congr rfl fun FT _ => by ring
+    _ ≤ u_arch χ := by
+        dsimp only [u_arch]
+        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun FT _ => ?_)
+          (mul_nonneg (Finset.prod_nonneg fun v _ => (hCv_pos v).le)
+            (pow_nonneg (by linarith) _))
+        have hFT_step :
+            ((1 + T_im) ^ θ) * (2 + archLinNorm fan χ.lin) ^ θ *
+              (∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+                (1 + |orbitWeight m idx.2.1 * s.im +
+                  faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^
+                    (-(1 + 2 * archDecayTheta fan))) ≤
+            ((1 + T_im) ^ θ) * ((2 + B_FT FT) ^ θ) *
+              ∏ idx : (Σ v : InfinitePlace K, ↥(faceOrbits fan v (FT v).1)),
+                ((1 + |faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^ θ *
+                  (1 + |orbitWeight m idx.2.1 * s.im +
+                    faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx|) ^
+                      (-(1 + 2 * archDecayTheta fan))) := by
+          refine (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left (hw_0 FT)
+              (Real.rpow_nonneg (by linarith only [hT_im] : 0 ≤ 1 + T_im) θ))
+            (Finset.prod_nonneg fun _ _ => Real.rpow_nonneg (by positivity) _)).trans_eq ?_
+          rw [Finset.prod_mul_distrib]
+          ring
+        refine hFT_step.trans ?_
+        dsimp only [D_FT, latTerm0]
+        rw [mul_assoc (((1 + T_im) ^ θ) * ((2 + B_FT FT) ^ θ)), ← Finset.prod_mul_distrib]
+        refine mul_le_mul_of_nonneg_left ?_
+          (mul_nonneg (Real.rpow_nonneg (by linarith) _)
+            (Real.rpow_nonneg (by linarith [hBFT_ge1 FT]) _))
+        refine finset_prod_le_prod_real Finset.univ _ _
+          (fun _ _ => mul_nonneg (Real.rpow_nonneg (by positivity) _)
+            (Real.rpow_nonneg (by positivity) _))
+          fun idx _ => ?_
+        set y : ℝ := faceTupleFreqEquiv h_aniso fan FT (fun k => (coord χ k : ℝ)) idx
+        set ω : ℝ := orbitWeight m idx.2.1
+        have hω_pos : 0 < ω := orbitWeight_pos hm_pos (Finset.mem_filter.mp idx.2.2).1
+        have htri : 1 + |y| ≤ (1 + ω * T_im) * (1 + |ω * s.im + y|) := by
+          have h1 : y = (ω * s.im + y) - ω * s.im := by ring
+          have h2 := abs_sub (ω * s.im + y) (ω * s.im)
+          rw [← h1, abs_mul, abs_of_pos hω_pos] at h2
+          have h3 : ω * |s.im| ≤ ω * T_im := mul_le_mul_of_nonneg_left hs_im hω_pos.le
+          have h4 : 0 ≤ (ω * T_im) * |ω * s.im + y| :=
+            mul_nonneg (mul_nonneg hω_pos.le hT_im) (abs_nonneg _)
+          linarith
+        have hexp_pos : 0 < 1 + 2 * archDecayTheta fan := by linarith
+        have hrpow_tri := Real.rpow_le_rpow (by linarith [abs_nonneg y]) htri hexp_pos.le
+        rw [Real.mul_rpow (by nlinarith) (by linarith [abs_nonneg (ω * s.im + y)])] at hrpow_tri
+        have hdiv :
+            (1 + |ω * s.im + y|) ^ (-(1 + 2 * archDecayTheta fan)) ≤
+              (1 + ω * T_im) ^ (1 + 2 * archDecayTheta fan) *
+                (1 + |y|) ^ (-(1 + 2 * archDecayTheta fan)) := by
+          rw [Real.rpow_neg (by linarith [abs_nonneg (ω * s.im + y)]),
+            Real.rpow_neg (by linarith [abs_nonneg y])]
+          have hp_y : 0 < (1 + |y|) ^ (1 + 2 * archDecayTheta fan) :=
+            Real.rpow_pos_of_pos (by linarith [abs_nonneg y]) _
+          have hp_wy : 0 < (1 + |ω * s.im + y|) ^ (1 + 2 * archDecayTheta fan) :=
+            Real.rpow_pos_of_pos (by linarith [abs_nonneg (ω * s.im + y)]) _
+          rw [inv_eq_one_div, ← div_eq_mul_inv, div_le_div_iff₀ hp_wy hp_y, one_mul]
+          exact hrpow_tri
+        calc
+          (1 + |y|) ^ θ * (1 + |ω * s.im + y|) ^ (-(1 + 2 * archDecayTheta fan))
+            ≤ (1 + |y|) ^ θ *
+                ((1 + ω * T_im) ^ (1 + 2 * archDecayTheta fan) *
+                  (1 + |y|) ^ (-(1 + 2 * archDecayTheta fan))) :=
+              mul_le_mul_of_nonneg_left hdiv
+                (Real.rpow_nonneg (by linarith [abs_nonneg y]) _)
+          _ = (1 + ω * T_im) ^ (1 + 2 * archDecayTheta fan) *
+                ((1 + |y|) ^ (θ + (-(1 + 2 * archDecayTheta fan)))) := by
+              rw [mul_left_comm ((1 + |y|) ^ θ), ← Real.rpow_add (by positivity)]
+          _ ≤ (1 + ω * T_im) ^ (1 + 2 * archDecayTheta fan) *
+                (1 + |y|) ^ (-(1 + archDecayTheta fan)) := by
+              refine mul_le_mul_of_nonneg_left ?_
+                (Real.rpow_nonneg (by nlinarith) _)
+              exact Real.rpow_le_rpow_of_exponent_le (by linarith [abs_nonneg y])
+                (by linarith)
+
 end HoffmannAndLatticeDecay
 
 end TruthMines.AnisotropicToricMPoints
