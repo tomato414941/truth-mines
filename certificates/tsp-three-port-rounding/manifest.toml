@@ -1,0 +1,1475 @@
+schema_version = 1
+family = "tsp-three-port-rounding"
+description = "Exact local Eulerian rounding certificates for three-port subtour blocks."
+
+[[claims]]
+id = "three-port-local-rounding"
+summary = "Verify all real seven-slot and nine-slot laws and all half-integral eleven-, thirteen- and fifteen-slot laws."
+tier = "standard"
+
+[[claims.checks]]
+name = "real-seven-slot"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_seven_full.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS 384 labeled vertices, 13 robust orbits"]
+
+[[claims.checks]]
+name = "half-integral-nine-slot"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_nine_half.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["failed 0"]
+
+[[claims.checks]]
+name = "sixth-integral-nine-slot"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_nine_sixth.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS: extreme rank 10"]
+
+[[claims.checks]]
+name = "reject-factor-one"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_seven_full.py", "--test-impossible"]
+timeout_seconds = 60
+
+[[claims.inputs]]
+path = "nine-slot-full-nonhalf.json"
+sha256 = "177679ef6f556db9f979fa506b6b12284ec8d878f1fd9b06fcb23e56a11984fd"
+
+[[claims.build]]
+name = "compile-nine-enumerator"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/nine_poly_full.cpp", "-o", "{build_dir}/nine_poly_full"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "all-real-nine-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 62760 labeled vertices", "and full robust coverage"]
+
+[[claims.checks]]
+name = "reject-missing-nine-slot-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full", "--test-missing"]
+timeout_seconds = 120
+
+[[claims.build]]
+name = "compile-eleven-half"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/eleven_half.cpp", "-o", "{build_dir}/eleven_half"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "half-integral-eleven-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_half.py", "{build_dir}/eleven_half"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 585 distinct eleven-slot half-integral orbits"]
+
+[[claims.checks]]
+name = "literature-subclass-separation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/separation_examples.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS two strict-metric fixtures and a JKW degree cut"]
+
+[[claims.checks]]
+name = "reject-empty-nine-slot-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full", "--test-empty"]
+timeout_seconds = 30
+
+[[claims.build]]
+name = "compile-thirteen-half"
+argv = ["g++", "-std=c++20", "-O3", "-DSLOT_COUNT=13", "{family_dir}/half_slot_geometry.cpp", "-o", "{build_dir}/thirteen_half"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-fifteen-half"
+argv = ["g++", "-std=c++20", "-O3", "-DSLOT_COUNT=15", "{family_dir}/half_slot_geometry.cpp", "-o", "{build_dir}/fifteen_half"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "half-integral-thirteen-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_large_half.py", "{build_dir}/thirteen_half", "13"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS 7565 half-integral witnesses for 13 slots"]
+
+[[claims.checks]]
+name = "half-integral-fifteen-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_large_half.py", "{build_dir}/fifteen_half", "15"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS 118876 half-integral witnesses for 15 slots"]
+
+[[claims.checks]]
+name = "port-insertion-and-small-noncrossing-checks"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_port_insertion.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS port insertion and noncrossing placement checks"]
+
+[[claims.checks]]
+name = "internal-insertion-exact-mass-polytope"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_interior_insertion.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS internal insertion at all 13 exact mass-polytope vertices"]
+
+[[claims.checks]]
+name = "braided-path-fixed-profiles"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_paths.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS all four braided path families", "PASS 36-city strict-metric witness has a JKW degree cut"]
+
+
+[[claims.checks]]
+name = "braided-all-port-placements"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_all_ports.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS 26 internal-third-port seeds", "PASS exact tail tables close", "PASS 16 near-leaf seeds"]
+
+[[claims.inputs]]
+path = "eleven-real-all-laws.json"
+sha256 = "7e7a31ae26d09fd04e9f9a9722d5757f5c8e477d2455a0dff95c8f1177d7ca45"
+
+[[claims.checks]]
+name = "eleven-unit-core-complete"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/count_unit_core_expansions.py", "{build_dir}/nine_poly_full"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 1250 unit-containing eleven-slot extreme orbits"]
+
+[[claims.checks]]
+name = "eleven-nonhalf-sampled"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_real_samples.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 109 non-half-integral eleven-slot extreme orbits"]
+
+[[claims.checks]]
+name = "reject-empty-eleven-slot-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_real_samples.py", "--test-empty"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "eleven-real-two-factor-region"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_cycle_real.py", "{build_dir}/eleven_half"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS all five quarter-integral eleven-slot two-factor extremes"]
+
+[[claims.inputs]]
+path = "eleven-excess-one-laws.json.gz"
+sha256 = "43ceff3e74dd84fbbe1e2a994dab8bfc626252928131cac49d8fda5778d165a7"
+
+[[claims.checks]]
+name = "eleven-real-support-twelve"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_one.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS all 2803 eleven-slot extreme orbits with twelve residual edges"]
+
+[[claims.checks]]
+name = "reject-missing-twelve-edge-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_one.py", "--test-missing"]
+timeout_seconds = 180
+
+[[claims.inputs]]
+path = "eleven-excess-two-laws.json.gz"
+sha256 = "3416e07ba1e001741ac501f66157304748adf0cbc63c225aa39d0ab4c8d6826d"
+
+[[claims.checks]]
+name = "eleven-real-support-thirteen"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_two_release.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS replay 8727 / 8727"]
+
+[[claims.checks]]
+name = "reject-missing-thirteen-edge-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_two_release.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.inputs]]
+path = "fourteen-port-triangle-example.json"
+sha256 = "0db7f2a382b281bc8d04d0cae8e4efcee253ccb8e83c8e4b3aaecc95fb372a3b"
+
+[[claims.checks]]
+name = "fourteen-edge-positive-port-triangle"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fourteen_port_triangle_example.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS fourteen-edge positive port triangle with saturated rounding"]
+
+[[claims.inputs]]
+path = "eleven-excess-three-laws.json.gz"
+sha256 = "153a346d8fb35a93e4f52ea203dc004159356c1b8bce6d001d460192428ac16a"
+
+[[claims.checks]]
+name = "eleven-real-support-fourteen"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS all 7593 fourteen-edge extreme orbits"]
+
+[[claims.checks]]
+name = "reject-missing-fourteen-edge-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.checks]]
+name = "fixed-contraction-law-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_pair_contraction_barrier.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS fixed compressed 4/3 law has no boundary-preserving robust lift", "PASS expanded graph has a different robust 4/3 law"]
+
+[[claims.checks]]
+name = "non-half-diagonal-refinement"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_weighted_diagonal_iteration.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS repeated non-half diagonal expansions at odd sizes 11 through 19"]
+
+[[claims.checks]]
+name = "diagonal-refinement-dual-rays"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_diagonal_dual_rays.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS 11 separating rays and every diagonal-lift resource coefficient"]
+
+[[claims.inputs]]
+path = "orientation-four-cell-certificates.json"
+sha256 = "0bdc3dc7a9f8a167d6646b23b6ba754d741b4d272cac16b1385fb118cc84b0e9"
+
+[[claims.inputs]]
+path = "sparse-four-cell-certificates.json"
+sha256 = "1bf8871663e827ffcabf0117264356452f683b05b75cdc9ade736817ae20c30b"
+
+[[claims.checks]]
+name = "four-cell-orientation-region"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_orientation_four_cell.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS all 216 joint boundary and four-cell bundle vertices"]
+
+[[claims.checks]]
+name = "four-cell-sparse-region"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_sparse_four_cell.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS all 85 joint boundary and four-cell bundle vertices"]
+
+[[claims.checks]]
+name = "reject-missing-four-cell-vertex"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_orientation_four_cell.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.checks]]
+name = "asymmetric-actual-fixed-law-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_asymmetric_bundle_obstruction.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS asymmetric positive bundle obstructs fixed exterior law"]
+
+[[claims.inputs]]
+path = "thirteen-two-factor-laws.json.gz"
+sha256 = "576da99a10f2dc6896ee4268b67367661fd06b04b9a03dd1c5bf3026d652ae80"
+
+[[claims.checks]]
+name = "thirteen-real-two-factor"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_two_factor.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS replay 176 / 176"]
+
+[[claims.checks]]
+name = "reject-missing-thirteen-two-factor-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_two_factor.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.checks]]
+name = "ternary-prism-connected-interior-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_prism_obstruction.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS actual ternary prism obstructs fixed connected-interior lifting"]
+
+[[claims.inputs]]
+path = "thirteen-fourteen-laws.xz"
+sha256 = "4c93c27ea127245035e4b46727ce7550f46f7cb2bc089667759351e3e6a9bca5"
+
+[[claims.inputs]]
+path = "thirteen-fourteen-orbits.xz"
+sha256 = "2573f161cc14bfea51c14b08e8d6335c7ad15dcaa96ae000f15402f4b0f9fd0c"
+
+[[claims.inputs]]
+path = "ternary-boundary-orbits.xz"
+sha256 = "d8877c8ebcae4f8f704909045b62b1df7c4bd398e3d534ce9a4449f95359d117"
+
+[[claims.inputs]]
+path = "ternary-interior-laws.xz"
+sha256 = "3dd7ce09f76b86eaa7c66a4e4aae844e68b11859d7fef83dcaaea583d044d691"
+
+[[claims.inputs]]
+path = "ternary-hall-obstruction.json"
+sha256 = "099ba984631de70a92773daff7adfe71623c596b72f2e30df130b6668a62118e"
+
+[[claims.checks]]
+name = "thirteen-fourteen-residual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS all 87404 thirteen-slot fourteen-edge orbits, 33961 exact irreducible laws"]
+
+[[claims.checks]]
+name = "reject-truncated-thirteen-fourteen-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py", "--test-missing"]
+timeout_seconds = 300
+
+[[claims.checks]]
+name = "ternary-prism-complete-law"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS exact connected lifts at all 11652 ternary boundary orbit representatives"]
+
+[[claims.checks]]
+name = "reject-truncated-ternary-prism-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--test-missing"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "ternary-attachment-hall-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_hall.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS actual compressed robust law excludes every ternary attachment matching"]
+
+[[claims.checks]]
+name = "equal-prism-arities"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_equal_prism_arities.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS projected parity motifs and tree bounds for every k >= 4", "PASS nonuniform complete-column thresholds"]
+
+[[claims.checks]]
+name = "complete-bipartite-prism-motifs"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_prism.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS exact bipartite prism motifs and projected edge caps", "PASS four-cycle projected parity laws"]
+
+[[claims.checks]]
+name = "reject-bad-bipartite-prism-motif"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_prism.py", "--test-bad-motif"]
+timeout_seconds = 20
+
+[[claims.checks]]
+name = "bipartite-deletion-switches"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_deletions.py"]
+timeout_seconds = 40
+expect_stdout_contains = ["PASS 3600 trees, 86400 repair switches, and exact deletion thresholds"]
+
+[[claims.checks]]
+name = "reject-corrupted-bipartite-deletion-switch"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_deletions.py", "--test-bad-switch"]
+timeout_seconds = 20
+
+[[claims.checks]]
+name = "cycle-prism-coupling"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_cycle_prism_coupling.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS exact recouplings, nonrotational witness, and all cuts of the six-cycle witness"]
+
+[[claims.checks]]
+name = "reject-fixed-antipodal-cycle-prism-coupling"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_cycle_prism_coupling.py", "--test-antipodal"]
+timeout_seconds = 20
+
+[[claims.checks]]
+name = "mixed-size-cycle-prism-quotient"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_cycle_prism_quotient.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS exact mixed-size quotient: 1740 coupling states, seam marginals, and every cut"]
+
+[[claims.checks]]
+name = "reject-forced-diagonal-at-three-cycle"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_cycle_prism_quotient.py", "--test-forced-three-cycle-diagonal"]
+timeout_seconds = 20
+
+[[claims.checks]]
+name = "articulation-prism-recoupling"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_articulation_prism.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS exact articulation-chain recoupling and mincut, including a diamond internal block"]
+
+[[claims.checks]]
+name = "reject-forced-same-end-articulation-coupling"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_articulation_prism.py", "--test-same-end"]
+timeout_seconds = 10
+
+[[claims.checks]]
+name = "mixed-path-calibration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_path_calibration.py"]
+timeout_seconds = 40
+expect_stdout_contains = ["PASS auxiliary path cuts, parity cost extremes, and exact mixed laws"]
+
+[[claims.checks]]
+name = "reject-bad-calibrator-cap-parity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_path_calibration.py", "--test-bad-cap"]
+timeout_seconds = 10
+
+[[claims.inputs]]
+path = "canonical-theta-laws.xz"
+sha256 = "932b3fb85825547b6913ca4fa0f032585f09396641b53cd5c2aef13b3ea90808"
+
+[[claims.inputs]]
+path = "canonical-theta-direct-laws.xz"
+sha256 = "9bb03ba75cc75938c1f9054cb677046257cc0e519a8ebdc07b266d4518e3a8fc"
+
+[[claims.checks]]
+name = "canonical-theta-core-coverage"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_theta.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 282 non-direct and 2290 direct theta canonical laws with mandatory subdivisions"]
+
+[[claims.checks]]
+name = "reject-truncated-theta-core-coverage"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_theta.py", "--test-missing"]
+timeout_seconds = 120
+
+[[claims.inputs]]
+path = "canonical-k4-single-laws.xz"
+sha256 = "e101fde8300493f34c55d155e3e80c441fbed2f1bbcb7daa9f2e9c2f619a9f9e"
+
+[[claims.checks]]
+name = "canonical-k4-single-subdivision"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_k4_single.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS all 6596 exact K4 canonical laws with every unit core edge mandatory"]
+
+[[claims.checks]]
+name = "reject-truncated-k4-single-subdivision"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_k4_single.py", "--test-missing"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "canonical-hamilton-core-construction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_hamilton.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS explicit canonical two-path law for 5912 independent permutations"]
+
+[[claims.checks]]
+name = "reject-canonical-hamilton-bad-parity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_hamilton.py", "--test-bad-parity"]
+timeout_seconds = 30
+
+[[claims]]
+id = "eleven-fourteen-edge-complete-regeneration"
+summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
+tier = "heavy"
+
+[[claims.inputs]]
+path = "eleven-excess-three-laws.json.gz"
+sha256 = "153a346d8fb35a93e4f52ea203dc004159356c1b8bce6d001d460192428ac16a"
+
+[[claims.checks]]
+name = "maximal-support-regeneration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--regenerate"]
+timeout_seconds = 3600
+expect_stdout_contains = ["PASS complete fourteen-edge candidate regeneration"]
+
+[[claims.checks]]
+name = "maximal-support-regeneration-reject-missing-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims]]
+id = "thirteen-fourteen-support-regeneration"
+summary = "Regenerate thirteen-slot fourteen-edge extreme points and match every representative."
+tier = "heavy"
+
+[[claims.checks]]
+name = "thirteen-fourteen-complete-regeneration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py", "--regenerate"]
+timeout_seconds = 3600
+expect_stdout_contains = ["PASS regenerated all 248048 normalized fourteen-edge presentations"]
+
+[[claims.checks]]
+name = "thirteen-fourteen-regeneration-reject-truncation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py", "--test-missing"]
+timeout_seconds = 300
+
+[[claims]]
+id = "ternary-boundary-regeneration"
+summary = "Regenerate the complete boundary polytope of the equal ternary prism and check exact orbit coverage."
+tier = "heavy"
+
+[[claims.checks]]
+name = "ternary-boundary-complete-regeneration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--regenerate"]
+timeout_seconds = 7200
+expect_stdout_contains = ["PASS regenerated all 132972 ternary boundary vertices"]
+
+[[claims.checks]]
+name = "ternary-regeneration-reject-truncation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--test-missing"]
+timeout_seconds = 120
+
+[[claims]]
+id = "binary-three-rail-rings"
+summary = "Verify the finite boundary laws for binary three-rail rings."
+tier = "standard"
+
+[[claims.inputs]]
+path = "binary-three-rail-laws.json"
+sha256 = "3ca1c2fb7d07538e9b0f4db8d353bedf6defb4f21db50cabea2613eae46b136a"
+
+[[claims.checks]]
+name = "binary-three-rail-positive"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_binary_three_rail.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS two disjoint and six shared-edge width-three boundary laws"]
+
+[[claims.checks]]
+name = "binary-three-rail-negative"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_binary_three_rail.py", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "two-overlap-three-rail-rings"
+summary = "Check the bounded-overlap vertex reduction for two shared-edge seams."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-two-overlap"
+argv = ["g++", "-std=c++20", "-O2", "{family_dir}/verify_two_overlap_rings.cpp", "-o", "{build_dir}/two_overlap"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "all-two-overlap-configurations"
+kind = "positive"
+argv = ["{build_dir}/two_overlap"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 594 configurations, 5976 vertices, no all-nonpure vertex"]
+
+[[claims.checks]]
+name = "reject-missing-two-overlap-cuts"
+kind = "negative"
+argv = ["{build_dir}/two_overlap", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "three-overlap-three-rail-rings"
+summary = "Check the gauge reduction and sole new Eulerian residual for three shared-edge seams."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-three-overlap"
+argv = ["g++", "-std=c++20", "-O2", "{family_dir}/verify_three_overlap_rings.cpp", "-o", "{build_dir}/three_overlap"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "all-three-overlap-orbits"
+kind = "positive"
+argv = ["{build_dir}/three_overlap"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 1782 configurations, 32 orbits, one certified interior type"]
+
+[[claims.checks]]
+name = "reject-disconnected-triangle"
+kind = "negative"
+argv = ["{build_dir}/three_overlap", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "balanced-three-rail-rings"
+summary = "Verify the two-half-seam residual for the arbitrary-length balanced three-rail theorem."
+tier = "standard"
+
+[[claims.inputs]]
+path = "two-arbitrary-half-laws.json"
+sha256 = "5ae9fabd017b46a8ff59d62c6a05a0f69fc34db2fcf5c74227037034779c7e6e"
+
+[[claims.checks]]
+name = "all-two-arbitrary-half-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_arbitrary_half.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 132 half-grid pairs and eight exact Euler orbits"]
+
+[[claims.checks]]
+name = "reject-corrupted-two-arbitrary-half-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_arbitrary_half.py", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "two-arbitrary-four-rail-seams"
+summary = "Exhaust and round the two-active-seam residual of balanced four-rail rings."
+tier = "standard"
+
+[[claims.inputs]]
+path = "width4_two_package.json"
+sha256 = "e1aeb8874c1ebd00c20d3113893a960b779e7a4f3da704a037ee0f54d6502c1d"
+
+[[claims.build]]
+name = "compile-four-rail-support-audit"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/verify_width4_two_faces.cpp", "-o", "{build_dir}/four_rail_faces"]
+timeout_seconds = 45
+
+[[claims.checks]]
+name = "all-four-rail-two-seam-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_width4_two_laws.py", "{build_dir}/four_rail_faces"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 109 width-four Euler orbits and three restricted-family separators"]
+
+[[claims.checks]]
+name = "reject-four-rail-corrupt-state"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_width4_two_laws.py", "{build_dir}/four_rail_faces", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "all-balanced-four-rail-rings"
+summary = "Verify the complete finite residual for arbitrary-length balanced capless width-four rings."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-four-rail-multi-enumerator"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/verify_width4_multi_vertices.cpp", "-o", "{build_dir}/four_rail_multi"]
+timeout_seconds = 45
+
+[[claims.checks]]
+name = "all-four-rail-multi-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_width4_multi_laws.py", "{build_dir}/four_rail_multi"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 3 seams: 274 Euler orbits", "PASS 4 seams: 178 Euler orbits", "PASS 5 seams: 40 Euler orbits"]
+
+[[claims.checks]]
+name = "reject-four-rail-multi-corrupt-state"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_width4_multi_laws.py", "{build_dir}/four_rail_multi", "3", "--negative"]
+timeout_seconds = 30
+
+[[claims.inputs]]
+path = "width4_multi_3_package.json"
+sha256 = "57e1b199261390556aaade54b1acb194dd5f75d8eba9b2554d1329e853999af2"
+
+[[claims.inputs]]
+path = "width4_multi_4_package.json"
+sha256 = "9be0e6eeb4c050d079ffc5af5e851f4a6e777cbc2834e387ff9e7a6061496b2d"
+
+[[claims.inputs]]
+path = "width4_multi_5_package.json"
+sha256 = "b96ddf07ee3a0af63111d5f9cf37707437a754ef3ddaf6cb28c03728b0a44b97"
+
+[[claims]]
+id = "fundamental-cycle-deletion"
+summary = "Replay the heavy-cycle obstruction and its exact deletion-rounding repair."
+tier = "standard"
+
+[[claims.inputs]]
+path = "fundamental_cycle_law.json"
+sha256 = "df5d6d287e7f832fb8df51d31c843faa1bc878911c5ec7670462d9839c74bc21"
+
+[[claims.checks]]
+name = "exact-cycle-deletion-law"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fundamental_cycle_law.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 17 exact Euler states and local deletion laws"]
+
+[[claims.checks]]
+name = "reject-corrupted-cycle-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fundamental_cycle_law.py", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "mixed-block-visits"
+summary = "Replay mixed-visit local bounds, a single-visit separation, and cubic quotient arithmetic."
+tier = "standard"
+
+[[claims.checks]]
+name = "mixed-block-visit-certificates"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_block_visits.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS mixed block local counts, exact obstruction, and quotient arithmetic"]
+
+[[claims.checks]]
+name = "reject-overstated-obstruction-dual"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_block_visits.py", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "unequal-ladder-visits"
+summary = "Verify exact non-half-integral ladder endpoint laws and their indefinite thick extension."
+tier = "standard"
+
+[[claims.inputs]]
+path = "unequal_ladder_laws.json"
+sha256 = "d31414e45b9c5e855576f0529322b0d84494336595b21565816be009631e620f"
+
+[[claims.checks]]
+name = "unequal-ladder-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_unequal_ladder_laws.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS six unequal ladder certificates and extension budgets"]
+
+[[claims.checks]]
+name = "reject-broken-ladder-row"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_unequal_ladder_laws.py", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "identity-odd-ladders"
+summary = "Check Hall inequalities symbolically for unbounded odd ladder widths and verify two finite rounding repairs."
+tier = "standard"
+
+[[claims.checks]]
+name = "identity-odd-ladder-hall-and-repairs"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_identity_odd_ladders.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS all identity ladder Hall regions and both exact repairs"]
+
+[[claims.checks]]
+name = "reject-missing-small-ladder-repair"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_identity_odd_ladders.py", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "arbitrary-thin-odd-ladders"
+summary = "Verify symbolic Hall rounding for arbitrary thin wiring and exact phase coverage for reordered thick bands."
+tier = "standard"
+
+[[claims.checks]]
+name = "arbitrary-thin-hall-and-thick-phases"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_arbitrary_thin_ladders.js"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS arbitrary thin ladders and phase-compatible thick bands"]
+
+[[claims.checks]]
+name = "reject-missing-independent-port-repair"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_arbitrary_thin_ladders.js", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "midpoint-band-forests"
+summary = "Verify nonaligned band permutation witnesses and exact width-three adaptive connector flows."
+tier = "standard"
+
+[[claims.checks]]
+name = "midpoint-band-witnesses"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_midpoint_forests.js"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS midpoint forests and adaptive width-three connector flows"]
+
+[[claims.checks]]
+name = "reject-fixed-coupling-deficit"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_midpoint_forests.js", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "recursive-midpoint-templates"
+summary = "Replay boundary-clean midpoint substitution through nested noncyclic band templates."
+tier = "standard"
+
+[[claims.checks]]
+name = "recursive-template-witnesses"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_recursive_templates.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS recursive midpoint templates"]
+
+[[claims.checks]]
+name = "reject-corrupted-outer-pair"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_recursive_templates.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "per-band-offset-bijections"
+summary = "Check single-arc deletion arithmetic and robust phase counts for independent within-band bijections."
+tier = "standard"
+
+[[claims.checks]]
+name = "latent-band-offset-topology"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_per_band_offsets.js"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS latent band offset topology and arc arithmetic"]
+
+[[claims.checks]]
+name = "reject-forbidden-empty-arc"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_per_band_offsets.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "balanced-band-wiring"
+summary = "Check complementary pivot phase connectivity and transport Hall inequalities for dispersed coarse-band wiring."
+tier = "standard"
+
+[[claims.checks]]
+name = "balanced-pivot-and-transport-bounds"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_balanced_band_wiring.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS balanced pivot wiring and transport Hall bounds"]
+
+[[claims.checks]]
+name = "reject-disconnected-pivot-phase"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_balanced_band_wiring.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "petersen-detour"
+summary = "Replay the non-Hamilton thin quotient, exact thin budget and optional deletion example."
+tier = "standard"
+
+[[claims.checks]]
+name = "petersen-thin-quotient-marginals"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_petersen_detour.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS Petersen detour support and optional-deletion Hall replay"]
+
+[[claims.checks]]
+name = "reject-adjacent-mark-deletion"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_petersen_detour.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "truncated-petersen-mixed-modes"
+summary = "Replay the exact mixed local mode budgets for the truncated Petersen quotient and the coupling tree."
+tier = "standard"
+
+[[claims.checks]]
+name = "verify-truncated-petersen-orbits"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_truncation_mixed_modes.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS truncated Petersen mixed local modes"]
+
+[[claims.checks]]
+name = "reject-perturbed-truncation-mixture"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_truncation_mixed_modes.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "balanced-cover-obstruction-and-repair"
+summary = "Replay the cubic fragment obstruction and the variable-odd-rate repair on Petersen substitutions."
+tier = "standard"
+
+[[claims.checks]]
+name = "verify-fragment-cuts-paths-and-budgets"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_balanced_cover_boundary.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS balanced-cover obstruction and Petersen-fragment repair"]
+
+[[claims.checks]]
+name = "reject-too-narrow-odd-rate"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_balanced_cover_boundary.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "one-rim-and-optimal-fragment"
+summary = "Check the local fair rim parity and explicit optimal Petersen path witnesses."
+tier = "standard"
+
+[[claims.checks]]
+name = "one-rim-parity-and-paths"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_one_rim_parity.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS one-rim parity and optimal fragment witnesses"]
+
+[[claims.checks]]
+name = "reject-impossible-perturbed-budget"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_one_rim_parity.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "universal-petersen-fragment"
+summary = "Check seven exact parameter vertices for universal Petersen vertex substitution."
+tier = "standard"
+
+[[claims.checks]]
+name = "petersen-vertex-laws"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_petersen_universal_replacement.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS universal Petersen fragment replacement"]
+
+[[claims.checks]]
+name = "reject-petersen-pattern-perturbation"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_petersen_universal_replacement.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "small-cubic-three-port-fragments"
+summary = "Regenerate the rooted cubic census and verify 220 integer boundary laws."
+tier = "standard"
+
+[[claims.inputs]]
+path = "small-cubic-fragment-laws.json"
+sha256 = "4c9b99dfacf92db5a2c4477dfaa836039a0f992c201d571390d0d94fa3219627"
+
+[[claims.checks]]
+name = "small-fragment-census-and-laws"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_small_cubic_fragment_laws.js"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS all small cubic rooted fragments and 220 exact profiles"]
+
+[[claims.checks]]
+name = "reject-small-fragment-pattern-perturbation"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_small_cubic_fragment_laws.js", "--negative"]
+timeout_seconds = 30
+
+[[claims]]
+id = "iterated-four-sum-obstructions"
+summary = "Verify the 14- and 16-vertex counterexamples to all-cut avoidance and the tree-packing repair."
+tier = "standard"
+
+[[claims.inputs]]
+path = "four-sum-k33-counter.json"
+sha256 = "0debc481270b9dbfd1966a502e738a89e3205ebae47c5a736a55dae18897de78"
+
+[[claims.checks]]
+name = "four-sum-matchings-and-separators"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_iterated_four_sum.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS iterated four-sum separation and ordinary cover repair", "PASS K33-only four-sum obstruction"]
+
+[[claims.checks]]
+name = "reject-zeroed-weight-separator"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_iterated_four_sum.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "square-assembly-profile-obstructions"
+summary = "Replay the fixed centered cube branch obstruction and repair, and a noncenterable eligible seed."
+tier = "standard"
+
+[[claims.checks]]
+name = "cube-branch-and-repaired-law"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_cube_profile_branch.js"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS unique-center obstruction and eligible cube repair"]
+
+[[claims.checks]]
+name = "noncenterable-seed-and-eligible-law"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_noncenterable_profiles.js"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS noncenterable graph with eligible matching law"]
+
+[[claims.checks]]
+name = "reject-modified-cube-law"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_cube_profile_branch.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "fresh-four-sum-cube-and-splits"
+summary = "Regenerate fresh cube tree candidates and internal profiles, and verify split quotients for two fresh high-girth fixtures."
+tier = "standard"
+
+[[claims.checks]]
+name = "fresh-cube-and-split-quotient-census"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_fresh_four_sums.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS fresh cube profiles and fresh split quotient fixtures"]
+
+[[claims.checks]]
+name = "reject-an-altered-cube-connector-candidate"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_fresh_four_sums.py", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "eligible-fixed-fresh-transfer-through-twelve"
+summary = "Regenerate complete order-10 and order-12 root censuses and replay all 720 boundary corner laws."
+tier = "standard"
+
+[[claims.inputs]]
+path = "eligible-fresh-transfer.json"
+sha256 = "85ff01d692891d9b66107cc6169833020ec7ca8eb0b795c7796966794633fc50"
+
+[[claims.checks]]
+name = "all-small-fresh-root-and-boundary-laws"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_eligible_fresh_transfer.py", "{family_dir}/eligible-fresh-transfer.json"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS exact fresh transfer corners 180 order 10", "PASS exact fresh transfer corners 540 order 12"]
+
+[[claims.checks]]
+name = "reject-an-altered-fresh-transfer-weight"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_eligible_fresh_transfer.py", "{family_dir}/eligible-fresh-transfer.json", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "heawood-all-disjoint-output-transfer"
+summary = "Verify the Heawood incoming extreme transport, all sixteen outgoing profiles and cyclic cut floor."
+tier = "standard"
+
+[[claims.checks]]
+name = "heawood-input-orbit-and-profiles"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_heawood_fresh_transfer.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS Heawood transfer: nine-template law, transitive input orbit, sixteen simultaneous outputs"]
+
+[[claims.checks]]
+name = "reject-duplicate-heawood-state"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_heawood_fresh_transfer.py", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "separator-overlap-and-universal-cyclic4-transfer"
+summary = "Replay the 44-vertex unique cyclic cut and matched colors, check high-valence templates and the minimal virtual-port lift."
+tier = "standard"
+
+[[claims.checks]]
+name = "structural-overlap-and-color-transfer-fixtures"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_separator_overlap.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 44-vertex overlap example and fresh Q6 extremes", "PASS Heawood color flexibility and arbitrary-degree torso fixtures", "PASS minimal low-girth virtual edge coupling"]
+
+[[claims.checks]]
+name = "reject-lost-cap-profile-extreme"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_separator_overlap.py", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "nonuniform-weighted-factor-and-ring-transfer"
+summary = "Check capped carrier obstruction, weighted Tutte-Coxeter support, irregular ring transfers, and Hamilton-only middle-mask obstruction with Euler repair."
+tier = "standard"
+
+[[claims.checks]]
+name = "weighted-core-and-metric-carrier-witnesses"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_weighted_core_witnesses.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS Tutte-Coxeter perturbation", "PASS bounded-aspect projected support"]
+
+[[claims.checks]]
+name = "weighted-ring-nonuniform-optimal-support"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_tsp_nonuniform_ring.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS nonuniform ring optimal-support witness and exact tour law"]
+
+[[claims.checks]]
+name = "random-fixed-quotient-wirings"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_arbitrary_quotient_permutations.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS exact arbitrary quotient permutations"]
+
+[[claims.checks]]
+name = "hamilton-only-intermediate-obstruction-and-eulerian-repair"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_tsp_square_middle_barrier.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS intermediate square ring"]
+
+[[claims.checks]]
+name = "reject-repeated-eulerian-repair-state"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_tsp_square_middle_barrier.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "path-compression-vs-shortest-path-metric-dp"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_subdivision_rebate.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS exact subdivision path formula"]
+
+[[claims.checks]]
+name = "two-cycle-unit-bundles-forced-winding-paths"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_cycle_winding_5_4.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 334 forced-path Eulerian laws, cap 5/4"]
+
+[[claims.checks]]
+name = "reject-corrupted-winding-weight"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_cycle_winding_5_4.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "balanced-square-rings-and-unequal-carve-barrier"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_balanced_square_and_barrier.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS balanced critical three-square law and exact unequal carve barrier"]
+
+[[claims.checks]]
+name = "unoriented-two-factors-unequal-lengths-and-multiple-ports"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_unoriented_two_factors.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS unoriented unequal 5/6 factors with nonmatching endpoints"]
+
+[[claims.checks]]
+name = "unoriented-two-factors-repeated-winding-coverage"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_repeated_winding.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS repeated winding 3 all exact orbits 8", "PASS repeated winding 4 all exact orbits 69"]
+
+[[claims.checks]]
+name = "reject-corrupted-repeated-winding-weight"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_repeated_winding.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "simple-ring-mark-collisions-and-rail-closures"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_ring_collisions.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS ring collision laws 5440"]
+
+[[claims.checks]]
+name = "winding-two-bundles-with-connected-open-continuation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_open_collided_bundle.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 968 winding-two cores including all mark collisions with open continuation"]
+
+[[claims.checks]]
+name = "reject-corrupted-open-continuation-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_open_collided_bundle.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "uniform-path-local-collisions-through-winding-four"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_collide_4.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS uniform path continuation repeated marks through winding four 388"]
+
+[[claims.checks]]
+name = "product-mode-correlation-resets"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_product.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS both modes independent on 45 exact local types"]
+
+[[claims.checks]]
+name = "grouped-bridge-fixed-singleton-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_grouped_bridge_dual.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS grouped winding-two dual 13/9 over all 306 local states"]
+
+[[claims.checks]]
+name = "alternating-bridge-fixed-joint-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_alternating_bridge_joint_dual.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS alternating winding-two joint dual 25/18 over all 71 local states"]
+
+[[claims.checks]]
+name = "alternating-bridge-fixed-singleton-positive"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_alternating_bridge_k2.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS alternating winding-two bridge all 24 singleton permutations"]
+
+[[claims.checks]]
+name = "reject-corrupted-uniform-path-weight"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_collide_4.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "winding-two-ring-local-phase-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k2_phase_holonomy.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS grouped and alternating winding-two phase laws all 14 profiles"]
+
+[[claims.checks]]
+name = "winding-two-ring-phase-compositions"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k2_phase_composition.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS all 4096 three-bundle wirings and longer phase compositions"]
+
+[[claims.checks]]
+name = "winding-three-ring-phase-laws-and-twists"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_phase_holonomy.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS winding-three phase laws on 24 profiles and all mark twists"]
+
+[[claims.checks]]
+name = "winding-three-grouped-twist-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_twist_repair.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 95 exact twist-repair laws on all 13824 normalized grouped wirings"]
+
+[[claims.checks]]
+name = "mixed-winding-two-and-three-shared-gates"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k23_common_gate.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS shared winding-two/three gate and pure-run reachability"]
+
+[[claims.checks]]
+name = "reject-corrupted-winding-three-phase"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_phase_holonomy.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "symmetric-mixed-gate-shorter-pure-runs"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k23_symmetric_gate.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS symmetric mixed gate and shortened pure-run reachability"]
+
+[[claims.checks]]
+name = "mixed-grouped-product-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k23_product_dual.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS mixed grouped product dual 27/20 over all 798 local states"]
+
+[[claims.checks]]
+name = "winding-four-local-and-aligned-phase-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_aligned_phase.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS all 128 aligned winding-four laws and phase targets at length six onward"]
+
+[[claims.checks]]
+name = "winding-four-arbitrary-phase-reachability"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_arbitrary_phase.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS arbitrary winding-four phase closure from eight factors 14506 2576 37856"]
+
+[[claims.checks]]
+name = "arbitrary-winding-noncrossing-hall-allocation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_noncrossing_all_winding.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS noncrossing analytic continuation by Hall allocation 10081"]
+
+[[claims.checks]]
+name = "winding-five-arbitrary-phase-specialized-bound"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k5_phase.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 512 winding-five phase laws and arbitrary closure from 122 factors"]
+
+[[claims.checks]]
+name = "three-factor-winding-four-phase-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_short_witness_repair.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS three-factor winding-four phase obstruction and nonblock repair"]
+
+[[claims.checks]]
+name = "cactus-splice-grouped-virtual-gap-safety"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_grouped_virtual_safety.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS grouped virtual-gap safety for all endpoint flips at winding 3, 4, 5"]
+
+[[claims.checks]]
+name = "cactus-splice-topology-abstract-schedules"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cactus_splice_topology.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS cactus splice topology all abstract schedules 3038"]
+
+[[claims.checks]]
+name = "interleaved-articulation-single-artificial-ring"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_crossing_articulation.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS interleaved grouped arc re-pairing on all small compatible matchings 173"]
+
+[[claims.checks]]
+name = "interleaved-articulation-multiple-artificial-rings"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_interleaved_multicycle.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS multicycle interleaved articulation states 442 8413"]
+
+[[claims.checks]]
+name = "interleaved-cactus-junction-tree"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_interleaved_cactus_tree.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS multiple interleaved cactus junctions 256 12286"]
+
+[[claims.checks]]
+name = "interleaved-duplicate-bridge-allocation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_duplicate_bridge.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS duplicate bridge AABCCB by aggregate Hall allocation k=5 through 10"]
+
+[[claims.checks]]
+name = "retained-pair-transport-and-zero-fragments"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_retained_pair_transport.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS winding 3: 600 exact retained-pair flows", "PASS winding 4: 23520 exact retained-pair flows"]
+
+[[claims.checks]]
+name = "mode-dependent-even-factor-quotient-splice"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_even_factor_quotient.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS mode-dependent Eulerian factor splices 12144"]
+
+[[claims.checks]]
+name = "winding-three-five-factor-endpoint-transport"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_winding3_endpoint_length.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS S6 endpoint transport at five factors; four-factor obstruction"]
+
+[[claims.checks]]
+name = "direct-weighted-four-regular-subtour-lift"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_weighted_four_regular_reduction.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS exact nonuniform winding-three lift 4 288 36", "PASS exact nonuniform winding-three lift 5 480 48"]
+
+[[claims.checks]]
+name = "cubic-four-cut-obstruction-and-three-tree-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_fourcut_gap.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 16-vertex four-cut obstruction and tree-quotient rescue 41 19 41", "PASS 12-vertex no good colouring but uniform cut-filter law"]
+
+[[claims.checks]]
+name = "cubic-piece-trees-three-and-four-sums"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_piece_gluing.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS cubic piece tree of three-sums 72", "PASS cubic piece trees of four-sums 20"]
+
+[[claims.checks]]
+name = "cubic-piece-assemblies-with-cyclic-subcubic-skeletons"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_subcubic_skeleton.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS simple cubic assembly skeletons K4 and Petersen"]
+
+[[claims.checks]]
+name = "arbitrary-wiring-bare-moebius-kantor-assemblies"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_bare_mk.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS MK bare local palettes 120 16", "PASS MK bare K4 permutations 46656"]
+
+[[claims.checks]]
+name = "twisted-square-ring-factor-obstruction-and-nonuniform-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_twisted_square_ring.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS twisted square ring obstruction 4", "PASS twisted square ring obstruction 5", "PASS nonuniform mixed square ring 5/4 repair 5760"]
+
+[[claims.checks]]
+name = "fully-skew-square-rings-with-mixed-port-orders-and-subdivisions"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_full_four_port.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS fully mixed port-order subdivisions 28 216 4/3"]
+
+[[claims.checks]]
+name = "uniform-vertex-cycle-substitution-classification"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_cycle_substitution.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS universal parity states 4 8", "PASS universal parity states 5 16", "PASS strict and tight cycle-substitution obstructions"]
+
+[[claims.checks]]
+name = "buffered-four-port-ring-networks-with-fixed-cyclic-seams"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_buffered_ring_network.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS buffered fixed cyclic network 72 222 8"]
