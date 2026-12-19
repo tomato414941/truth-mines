@@ -392,7 +392,7 @@ theorem archFiber_weylChamber_integral (v : InfinitePlace K)
     let d_v : ℝ := ((Place.inf (archBasepoint K E v).1).deg : ℝ)
     let n_v : ℕ := Fintype.card (InfFiber K E v)
     let f (y : ArchToricFiber K E v) : ℂ :=
-      (archToricHeightFiber v y : ℂ) ^ (-s) *
+      (rawArchToricHeightFiber v y : ℂ) ^ (-s) *
         Complex.exp (Complex.I *
           (∑ w : InfFiber K E v, ((Place.inf w.1).deg : ℝ) * κ w * extendZeroSum y w : ℝ))
     Integrable f (archFiberHaar K E v) ∧
@@ -466,16 +466,16 @@ theorem archFiber_weylChamber_integral (v : InfinitePlace K)
         · subst hwr; exact le_rfl
         · exact (hy_mem w hwr).le
       · exact le_sup' (fun w : InfFiber K E v => extendZeroSum y w) (mem_univ r)
-    have hH : (archToricHeightFiber v y : ℂ) ^ (-s) =
+    have hH : (rawArchToricHeightFiber v y : ℂ) ^ (-s) =
         Complex.exp (-s * (((n_v : ℝ) * d_v * extendZeroSum y r : ℝ) : ℂ)) := by
-      have hpos := zero_lt_one.trans_le (one_le_archToricHeightFiber v y)
-      have hne : (archToricHeightFiber v y : ℂ) ≠ 0 := by exact_mod_cast hpos.ne'
+      have hpos := zero_lt_one.trans_le (one_le_rawArchToricHeightFiber v y)
+      have hne : (rawArchToricHeightFiber v y : ℂ) ≠ 0 := by exact_mod_cast hpos.ne'
       rw [Complex.cpow_def_of_ne_zero hne, ← Complex.ofReal_log hpos.le]
-      unfold archToricHeightFiber
+      unfold rawArchToricHeightFiber
       rw [Real.log_exp, hsup_eq, hc_eq]
       congr 1; push_cast; ring
     dsimp only [f]
-    change (archToricHeightFiber v y : ℂ) ^ (-s) * _ = _
+    change (rawArchToricHeightFiber v y : ℂ) ^ (-s) * _ = _
     rw [hH, ← Complex.exp_add, ← Complex.exp_sum]
     congr 1
     -- Relate extendZeroSum y w to z:
@@ -719,16 +719,17 @@ theorem archFiber_weylChamber_integral (v : InfinitePlace K)
   field_simp [hd_ne, hPall_ne]
 
 /-- Closed-form rational formula for the global archimedean Fourier transform on
-`ArchToricSpace K E`. -/
+`ArchToricSpace K E` under Streeter's archimedean toric height normalization. -/
 def archTransformFormula {ι : Type*} [Fintype ι]
     {ω : Module.Basis ι K E} {S : Set (Place K)}
     {hS : badBasisPlaces ω ⊆ S} {hS_fin : S.Finite}
     (s : ℂ) (χ : ToricChar ω S hS hS_fin) : ℂ :=
   ∏ v : InfinitePlace K,
+    let R_v : ℂ := (localStreeterExp K E (.inf v) : ℂ)
     ((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
         (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-          (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * s /
-      ∏ w : InfFiber K E v, (s + Complex.I * (toricArchFreq χ w.1 : ℂ))
+          (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (R_v * s) /
+      ∏ w : InfFiber K E v, (R_v * s - Complex.I * (toricArchFreq χ w.1 : ℂ))
 
 /-- Exact evaluation of the global archimedean Fourier integral on `ArchToricSpace K E` for
 `0 < Re(s)`. -/
@@ -747,9 +748,88 @@ theorem archHaar_fourier_transform {ι : Type*} [Fintype ι]
       Complex.exp (Complex.I *
         (∑ w : InfFiber K E v, ((Place.inf w.1).deg : ℝ) * toricArchFreq χ w.1 *
           extendZeroSum y w : ℝ))
-  have hfib (v : InfinitePlace K) :=
-    archFiber_weylChamber_integral v hs (fun w => toricArchFreq χ w.1)
-      (sum_toricArchFreq_fiber χ v)
+  have hfib (v : InfinitePlace K) :
+      let R_v : ℂ := (localStreeterExp K E (.inf v) : ℂ)
+      Integrable (f_v v) (archFiberHaar K E v) ∧
+        (∫ y : ArchToricFiber K E v, f_v v y ∂(archFiberHaar K E v)) =
+          ((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
+              (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
+                (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (R_v * s) /
+            ∏ w : InfFiber K E v, (R_v * s - Complex.I * (toricArchFreq χ w.1 : ℂ)) := by
+    intro R_v
+    have hRv_pos : (0 : ℝ) < (localStreeterExp K E (.inf v) : ℝ) :=
+      Nat.cast_pos.mpr (localStreeterExp_pos (.inf v))
+    have hRvs_re : 0 < (R_v * s).re := by
+      have hre : (R_v * s).re = (localStreeterExp K E (.inf v) : ℝ) * s.re := by
+        dsimp only [R_v]; simp [Complex.mul_re]
+      rw [hre]; exact mul_pos hRv_pos hs
+    have hneg_sum : ∑ w : InfFiber K E v, (-toricArchFreq χ w.1) = 0 := by
+      rw [Finset.sum_neg_distrib, sum_toricArchFreq_fiber χ v, neg_zero]
+    have hraw := archFiber_weylChamber_integral v hRvs_re
+      (fun w => -toricArchFreq χ w.1) hneg_sum
+    let f_raw (y : ArchToricFiber K E v) : ℂ :=
+      (rawArchToricHeightFiber v y : ℂ) ^ (-(R_v * s)) *
+        Complex.exp (Complex.I *
+          (∑ w : InfFiber K E v, ((Place.inf w.1).deg : ℝ) * (-toricArchFreq χ w.1) *
+            extendZeroSum y w : ℝ))
+    have hf_comp : f_v v = fun y => f_raw (-y) := by
+      funext y
+      dsimp only [f_v, f_raw]
+      have hht : (archToricHeightFiber v y : ℂ) ^ (-s) =
+          (rawArchToricHeightFiber v (-y) : ℂ) ^ (-(R_v * s)) := by
+        have hpos_r : 0 < rawArchToricHeightFiber v (-y) :=
+          zero_lt_one.trans_le (one_le_rawArchToricHeightFiber v (-y))
+        have hpos_a : 0 < archToricHeightFiber v y :=
+          zero_lt_one.trans_le (one_le_archToricHeightFiber v y)
+        have hne_r : (rawArchToricHeightFiber v (-y) : ℂ) ≠ 0 := by exact_mod_cast hpos_r.ne'
+        have hne_a : (archToricHeightFiber v y : ℂ) ≠ 0 := by exact_mod_cast hpos_a.ne'
+        rw [Complex.cpow_def_of_ne_zero hne_a, Complex.cpow_def_of_ne_zero hne_r,
+          ← Complex.ofReal_log hpos_a.le, ← Complex.ofReal_log hpos_r.le]
+        unfold archToricHeightFiber
+        rw [Real.log_pow]
+        dsimp only [R_v]
+        congr 1; push_cast; ring
+      have hph : (∑ w : InfFiber K E v, ((Place.inf w.1).deg : ℝ) * toricArchFreq χ w.1 *
+          extendZeroSum y w) =
+          ∑ w : InfFiber K E v, ((Place.inf w.1).deg : ℝ) * (-toricArchFreq χ w.1) *
+            extendZeroSum (-y) w := by
+        refine Finset.sum_congr rfl fun w _ => ?_
+        have hneg_y : extendZeroSum (-y) w = -extendZeroSum y w := by
+          rw [map_neg, Pi.neg_apply]
+        rw [hneg_y]; ring
+      rw [hht, hph]
+    let L_neg : ArchToricFiber K E v →ₗ[ℝ] ArchToricFiber K E v := -LinearMap.id
+    have hL_sq : L_neg.comp L_neg = LinearMap.id := by
+      ext y u; simp [L_neg]
+    have hdet_sq : LinearMap.det L_neg * LinearMap.det L_neg = 1 := by
+      rw [← LinearMap.det_comp, hL_sq, LinearMap.det_id]
+    have habs_det : |LinearMap.det L_neg| = 1 := by
+      have hsq : |LinearMap.det L_neg| ^ 2 = 1 := by
+        rw [sq, ← abs_mul, hdet_sq, abs_one]
+      nlinarith [abs_nonneg (LinearMap.det L_neg)]
+    have hdet_ne : LinearMap.det L_neg ≠ 0 := by
+      intro h0; rw [h0, abs_zero] at habs_det; norm_num at habs_det
+    have hmap_neg : Measure.map (fun y : ArchToricFiber K E v => -y) (archFiberHaar K E v) =
+        archFiberHaar K E v := by
+      change Measure.map L_neg (archFiberHaar K E v) = archFiberHaar K E v
+      rw [Measure.map_linearMap_addHaar_eq_smul_addHaar (archFiberHaar K E v) hdet_ne,
+        abs_inv, habs_det, inv_one, ENNReal.ofReal_one, one_smul]
+    have hemb_neg : MeasurableEmbedding (fun y : ArchToricFiber K E v => -y) :=
+      (Homeomorph.neg (ArchToricFiber K E v)).measurableEmbedding
+    have hmp_neg : MeasurePreserving (fun y : ArchToricFiber K E v => -y)
+        (archFiberHaar K E v) (archFiberHaar K E v) :=
+      ⟨hemb_neg.measurable, hmap_neg⟩
+    rw [hf_comp]
+    have hint_fv : Integrable (fun y => f_raw (-y)) (archFiberHaar K E v) :=
+      (hmp_neg.integrable_comp_emb hemb_neg).mpr hraw.1
+    have hval_fv : (∫ y, f_raw (-y) ∂(archFiberHaar K E v)) =
+        ∫ y, f_raw y ∂(archFiberHaar K E v) :=
+      hmp_neg.integral_comp hemb_neg f_raw
+    refine ⟨hint_fv, ?_⟩
+    rw [hval_fv, hraw.2]
+    congr 1
+    refine Finset.prod_congr rfl fun w _ => ?_
+    push_cast; ring
   have hF_eq : F_arch = fun x : ArchToricSpace K E => ∏ v : InfinitePlace K, f_v v (x v) := by
     funext x
     dsimp only [F_arch, f_v]
@@ -804,14 +884,18 @@ lemma differentiableOn_archTransformFormula {ι : Type*} [Fintype ι]
   unfold archTransformFormula
   refine differentiableAt_finset_prod_complex (univ : Finset (InfinitePlace K)) _ s fun v _ => ?_
   refine DifferentiableAt.div
-    ((differentiableAt_const _).mul differentiableAt_id)
+    ((differentiableAt_const _).mul ((differentiableAt_const _).mul differentiableAt_id))
     (differentiableAt_finset_prod_complex (univ : Finset (InfFiber K E v)) _ s
-      fun w _ => differentiableAt_id.add (differentiableAt_const _)) ?_
+      fun w _ => ((differentiableAt_const _).mul differentiableAt_id).sub
+        (differentiableAt_const _)) ?_
   refine Finset.prod_ne_zero_iff.mpr fun w _ h0 => ?_
+  have hRv_pos : (0 : ℝ) < (localStreeterExp K E (.inf v) : ℝ) :=
+    Nat.cast_pos.mpr (localStreeterExp_pos (.inf v))
   have hre := congrArg Complex.re h0
-  simp only [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul,
-    Complex.ofReal_im, sub_zero, add_zero, Complex.zero_re] at hre
-  linarith
+  simp only [Complex.sub_re, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
+    Complex.I_re, Complex.I_im, zero_mul, one_mul, Complex.ofReal_im, sub_zero,
+    Complex.zero_re] at hre
+  nlinarith
 
 lemma archTransformFormula_eq_zero_char_of_lin_eq_zero {ι : Type*} [Fintype ι]
     {ω : Module.Basis ι K E} {S : Set (Place K)}
@@ -841,14 +925,15 @@ lemma archTransformFormula_real_zero_pos {ι : Type*} [Fintype ι]
     (archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
         (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
           (Fintype.card (InfFiber K E v) - 1))) *
-      σ / (σ ^ Fintype.card (InfFiber K E v))
+      ((localStreeterExp K E (.inf v) : ℝ) * σ) /
+      (((localStreeterExp K E (.inf v) : ℝ) * σ) ^ Fintype.card (InfFiber K E v))
   have heq_real : archTransformFormula (σ : ℂ) (0 : ToricChar ω S hS hS_fin) = (val_real : ℂ) := by
     unfold archTransformFormula
     dsimp only [val_real]
     push_cast
     refine Finset.prod_congr rfl fun v _ => ?_
     congr 1
-    simp_rw [hfreq0, Complex.ofReal_zero, mul_zero, add_zero]
+    simp_rw [hfreq0, Complex.ofReal_zero, mul_zero, sub_zero]
     rw [Finset.prod_const, Finset.card_univ]
   have hval_pos : 0 < val_real := by
     refine Finset.prod_pos fun v _ => ?_
@@ -856,6 +941,8 @@ lemma archTransformFormula_real_zero_pos {ι : Type*} [Fintype ι]
     have hn : (0 : ℝ) < (Fintype.card (InfFiber K E v) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
     have hd : (0 : ℝ) < ((Place.inf (archBasepoint K E v).1).deg : ℝ) :=
       Nat.cast_pos.mpr (Place.inf (archBasepoint K E v).1).deg_pos
+    have hRv : (0 : ℝ) < (localStreeterExp K E (.inf v) : ℝ) :=
+      Nat.cast_pos.mpr (localStreeterExp_pos (.inf v))
     positivity
   rw [heq_real, Complex.ofReal_im, Complex.ofReal_re]
   exact ⟨rfl, hval_pos⟩
@@ -1951,14 +2038,14 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
     (archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
       (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
         (Fintype.card (InfFiber K E v) - 1))) *
-      (σ_hi + 1) / (c₀ ^ Fintype.card (InfFiber K E v))
+      (2 * (σ_hi + 1)) / (c₀ ^ Fintype.card (InfFiber K E v))
   have hCnum_pos (v : InfinitePlace K) : 0 < C_num_v v := by
     dsimp only [C_num_v]
     have hJ := archChamberJacobian_pos (K := K) (E := E) v
     have hn : (0 : ℝ) < (Fintype.card (InfFiber K E v) : ℝ) := Nat.cast_pos.mpr Fintype.card_pos
     have hd : (0 : ℝ) < ((Place.inf (archBasepoint K E v).1).deg : ℝ) :=
       Nat.cast_pos.mpr (Place.inf (archBasepoint K E v).1).deg_pos
-    have hσh : 0 < σ_hi + 1 := by linarith
+    have hσh : 0 < 2 * (σ_hi + 1) := by linarith
     positivity
   let C_shift : ℝ := ((1 + M_freq) ^ (1 - θ)) ^ Fintype.card (InfinitePlace E)
   have hCshift_pos : 0 < C_shift := by positivity
@@ -1999,7 +2086,7 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
     exact_mod_cast Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure
       (Measure.map e_homeo μ_coord) (archHaar K E)
   let C_arch : ℝ :=
-    K_card * ((m : ℝ) + 2) ^ θ * C_shift * (c_haar_nn : ℝ) *
+    K_card * ((m : ℝ) + 4) ^ θ * C_shift * (c_haar_nn : ℝ) *
       ∏ v : InfinitePlace K, (C_num_v v * C_fib v)
   have hCarch_pos : 0 < C_arch := by
     dsimp only [C_arch]
@@ -2007,69 +2094,91 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
       Finset.prod_pos fun v _ => mul_pos (hCnum_pos v) (hCfib_pos v)
     positivity
   refine ⟨C_arch, hCarch_pos, fun {s} hs_lo hs_hi => ?_⟩
-  let τ : ℝ := -s.im
-  have habs_τ : |τ| = |s.im| := abs_neg s.im
+  let τ : ℝ := s.im
+  have habs_τ : |τ| = |s.im| := rfl
   have h1τ_ge1 : 1 ≤ 1 + |τ| := by linarith [abs_nonneg τ]
   have h1τ_pos : 0 < 1 + |τ| := zero_lt_one.trans_le h1τ_ge1
+  let τ_v (v : InfinitePlace K) : ℝ := (localStreeterExp K E (.inf v) : ℝ) * s.im
+  let τ_w (w : InfinitePlace E) : ℝ := τ_v (w.comap (algebraMap K E))
+  have hτ_wv (v : InfinitePlace K) (w : InfFiber K E v) : τ_w w.1 = τ_v v := by
+    dsimp only [τ_w]; rw [w.2]
+  have hRv_ge1 (v : InfinitePlace K) : (1 : ℝ) ≤ (localStreeterExp K E (.inf v) : ℝ) := by
+    exact_mod_cast localStreeterExp_pos (.inf v)
+  have hRv_le2 (v : InfinitePlace K) : (localStreeterExp K E (.inf v) : ℝ) ≤ 2 := by
+    exact_mod_cast localStreeterExp_inf_le_two v
+  have hτv_ge (v : InfinitePlace K) : |τ| ≤ |τ_v v| := by
+    dsimp only [τ_v, τ]
+    rw [abs_mul, abs_of_nonneg (zero_le_one.trans (hRv_ge1 v))]
+    exact le_mul_of_one_le_left (abs_nonneg s.im) (hRv_ge1 v)
+  have hτv_le (v : InfinitePlace K) : |τ_v v| ≤ 2 * |τ| := by
+    dsimp only [τ_v, τ]
+    rw [abs_mul, abs_of_nonneg (zero_le_one.trans (hRv_ge1 v))]
+    exact mul_le_mul_of_nonneg_right (hRv_le2 v) (abs_nonneg s.im)
   -- Pointwise bound on ‖archTransformFormula s χ‖ * weight(χ)^θ in terms of z = coord χ:
   let latticeTerm (z : Fin r_T → ℤ) : ℝ :=
-    ((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+    ((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
       ∏ v : InfinitePlace K,
         (C_num_v v * (1 + |τ|) *
           ∏ w : InfFiber K E v,
-            (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w.1|) ^ (-(1 - θ)))
+            (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w.1|) ^ (-(1 - θ)))
   have hterm_le (χ : ToricChar ω S hS hS_fin) :
       ‖archTransformFormula s χ‖ *
         (2 + |(m : ℝ) * s.im| + (toSphericalGrossenchar χ).archNorm) ^ θ ≤
         latticeTerm (coord χ) := by
     -- First bound (2 + |m * s.im| + archNorm)^θ:
     have hweight_base : 2 + |(m : ℝ) * s.im| + (toSphericalGrossenchar χ).archNorm ≤
-        ((m : ℝ) + 2) * (1 + |τ|) *
+        ((m : ℝ) + 4) * (1 + |τ|) *
           ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-            (1 + |τ - toricArchFreq χ w.1|) := by
+            (1 + |τ_w w.1 - toricArchFreq χ w.1|) := by
       have hone_le_prod : ∀ (w₀ : InfinitePlace E),
-          1 + |τ - toricArchFreq χ w₀| ≤
-            ∏ v : InfinitePlace K, ∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|) := by
+          1 + |τ_w w₀ - toricArchFreq χ w₀| ≤
+            ∏ v : InfinitePlace K, ∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|) := by
         intro w₀
         let v₀ := w₀.comap (algebraMap K E)
         let wf₀ : InfFiber K E v₀ := ⟨w₀, rfl⟩
-        have h1 : 1 + |τ - toricArchFreq χ wf₀.1| ≤
-            ∏ w : InfFiber K E v₀, (1 + |τ - toricArchFreq χ w.1|) :=
-          single_le_finset_prod_real univ (fun w : InfFiber K E v₀ => 1 + |τ - toricArchFreq χ w.1|)
-            (fun w _ => by linarith [abs_nonneg (τ - toricArchFreq χ w.1)]) (mem_univ wf₀)
-        have h2 : (∏ w : InfFiber K E v₀, (1 + |τ - toricArchFreq χ w.1|)) ≤
-            ∏ v : InfinitePlace K, ∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|) :=
+        have h1 : 1 + |τ_w wf₀.1 - toricArchFreq χ wf₀.1| ≤
+            ∏ w : InfFiber K E v₀, (1 + |τ_w w.1 - toricArchFreq χ w.1|) :=
+          single_le_finset_prod_real univ (fun w : InfFiber K E v₀ => 1 + |τ_w w.1 - toricArchFreq χ w.1|)
+            (fun w _ => by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)]) (mem_univ wf₀)
+        have h2 : (∏ w : InfFiber K E v₀, (1 + |τ_w w.1 - toricArchFreq χ w.1|)) ≤
+            ∏ v : InfinitePlace K, ∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|) :=
           single_le_finset_prod_real univ
-            (fun v : InfinitePlace K => ∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|))
+            (fun v : InfinitePlace K => ∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|))
             (fun v _ => one_le_finset_prod_real univ _
-              fun w _ => by linarith [abs_nonneg (τ - toricArchFreq χ w.1)])
+              fun w _ => by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)])
             (mem_univ v₀)
         exact h1.trans h2
       obtain ⟨w_max, -, hw_max⟩ := univ.exists_mem_eq_sup' univ_nonempty
         (fun w : InfinitePlace E => |toricArchFreq χ w|)
       have harch_eq : (toSphericalGrossenchar χ).archNorm = |toricArchFreq χ w_max| := hw_max
-      have htri : |toricArchFreq χ w_max| ≤ |τ| + |τ - toricArchFreq χ w_max| := by
-        have hsum_eq : toricArchFreq χ w_max = τ - (τ - toricArchFreq χ w_max) := by ring
-        calc
-          |toricArchFreq χ w_max| = |τ - (τ - toricArchFreq χ w_max)| := by rw [← hsum_eq]
-          _ ≤ |τ| + |τ - toricArchFreq χ w_max| := abs_sub _ _
+      have htri : |toricArchFreq χ w_max| ≤ 2 * |τ| + |τ_w w_max - toricArchFreq χ w_max| := by
+        have hsum_eq : toricArchFreq χ w_max = τ_w w_max - (τ_w w_max - toricArchFreq χ w_max) := by
+          ring
+        have h1 : |toricArchFreq χ w_max| ≤ |τ_w w_max| + |τ_w w_max - toricArchFreq χ w_max| := by
+          calc
+            |toricArchFreq χ w_max| = |τ_w w_max - (τ_w w_max - toricArchFreq χ w_max)| := by
+              rw [← hsum_eq]
+            _ ≤ |τ_w w_max| + |τ_w w_max - toricArchFreq χ w_max| := abs_sub _ _
+        have h2 : |τ_w w_max| ≤ 2 * |τ| := hτv_le (w_max.comap (algebraMap K E))
+        linarith
       have hm_abs : |(m : ℝ) * s.im| = (m : ℝ) * |τ| := by
         rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg m), habs_τ]
       rw [harch_eq, hm_abs]
       have hstep1 : 2 + (m : ℝ) * |τ| + |toricArchFreq χ w_max| ≤
-          ((m : ℝ) + 2) * (1 + |τ|) * (1 + |τ - toricArchFreq χ w_max|) := by
+          ((m : ℝ) + 4) * (1 + |τ|) * (1 + |τ_w w_max - toricArchFreq χ w_max|) := by
         have hm_nn : (0 : ℝ) ≤ (m : ℝ) := Nat.cast_nonneg m
         have hτ_nn : 0 ≤ |τ| := abs_nonneg τ
-        have hd_nn : 0 ≤ |τ - toricArchFreq χ w_max| := abs_nonneg _
-        have hprod1 : 0 ≤ (m : ℝ) * |τ - toricArchFreq χ w_max| := mul_nonneg hm_nn hd_nn
-        have hprod2 : 0 ≤ |τ| * |τ - toricArchFreq χ w_max| := mul_nonneg hτ_nn hd_nn
-        have hprod3 : 0 ≤ (m : ℝ) * (|τ| * |τ - toricArchFreq χ w_max|) := mul_nonneg hm_nn hprod2
+        have hd_nn : 0 ≤ |τ_w w_max - toricArchFreq χ w_max| := abs_nonneg _
+        have hprod1 : 0 ≤ (m : ℝ) * |τ_w w_max - toricArchFreq χ w_max| := mul_nonneg hm_nn hd_nn
+        have hprod2 : 0 ≤ |τ| * |τ_w w_max - toricArchFreq χ w_max| := mul_nonneg hτ_nn hd_nn
+        have hprod3 : 0 ≤ (m : ℝ) * (|τ| * |τ_w w_max - toricArchFreq χ w_max|) :=
+          mul_nonneg hm_nn hprod2
         linarith
       exact hstep1.trans (mul_le_mul_of_nonneg_left (hone_le_prod w_max) (by positivity))
     have hweight_pow : (2 + |(m : ℝ) * s.im| + (toSphericalGrossenchar χ).archNorm) ^ θ ≤
-        ((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+        ((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
           ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-            (1 + |τ - toricArchFreq χ w.1|) ^ θ := by
+            (1 + |τ_w w.1 - toricArchFreq χ w.1|) ^ θ := by
       refine (Real.rpow_le_rpow (by linarith [abs_nonneg ((m : ℝ) * s.im),
         (toSphericalGrossenchar χ).archNorm_nonneg]) hweight_base hθ_pos.le).trans_eq ?_
       have hprod_rpow_inf : ∀ (T : Finset (InfinitePlace K)) (g : InfinitePlace K → ℝ),
@@ -2095,14 +2204,14 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
             ih (fun b hb => hg b (Finset.mem_insert_of_mem hb))]
       rw [Real.mul_rpow (by positivity)
         (Finset.prod_nonneg fun v _ => Finset.prod_nonneg fun w _ =>
-          by linarith [abs_nonneg (τ - toricArchFreq χ w.1)]),
+          by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)]),
         Real.mul_rpow (by positivity) h1τ_pos.le,
         hprod_rpow_inf univ _ (fun v _ => Finset.prod_nonneg fun w _ =>
-          by linarith [abs_nonneg (τ - toricArchFreq χ w.1)])]
+          by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)])]
       congr 1
       refine Finset.prod_congr rfl fun v _ => ?_
       exact hprod_rpow_fib v univ _ fun w _ =>
-        by linarith [abs_nonneg (τ - toricArchFreq χ w.1)]
+        by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)]
     -- Next bound ‖archTransformFormula s χ‖:
     have hnorm_s : ‖s‖ ≤ (σ_hi + 1) * (1 + |τ|) := by
       have h1 : ‖s‖ ≤ |s.re| + |s.im| := Complex.norm_le_abs_re_add_abs_im s
@@ -2110,31 +2219,42 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
       rw [abs_of_pos hre_pos, ← habs_τ] at h1
       have hσ_nn : 0 < σ_hi := hσ_lo.trans_le hσ_le
       nlinarith [abs_nonneg τ]
-    have hden_lb (w : InfinitePlace E) :
-        c₀ * (1 + |τ - toricArchFreq χ w|) ≤ ‖s + Complex.I * (toricArchFreq χ w : ℂ)‖ := by
-      let z : ℂ := s + Complex.I * (toricArchFreq χ w : ℂ)
-      have hz_re : z.re = s.re := by simp [z]
-      have hz_im : z.im = -(τ - toricArchFreq χ w) := by simp [z, τ]; ring
+    have hden_lb (v : InfinitePlace K) (w : InfFiber K E v) :
+        c₀ * (1 + |τ_w w.1 - toricArchFreq χ w.1|) ≤
+          ‖((localStreeterExp K E (.inf v) : ℂ) * s) -
+            Complex.I * (toricArchFreq χ w.1 : ℂ)‖ := by
+      let z : ℂ := ((localStreeterExp K E (.inf v) : ℂ) * s) -
+        Complex.I * (toricArchFreq χ w.1 : ℂ)
+      have hz_re : z.re = (localStreeterExp K E (.inf v) : ℝ) * s.re := by simp [z]
+      have hz_im : z.im = τ_w w.1 - toricArchFreq χ w.1 := by
+        rw [hτ_wv v w]; simp [z, τ_v]
+      have hre_ge : σ_lo ≤ z.re := by
+        rw [hz_re]
+        calc
+          σ_lo = 1 * σ_lo := (one_mul _).symm
+          _ ≤ (localStreeterExp K E (.inf v) : ℝ) * s.re :=
+            mul_le_mul (hRv_ge1 v) hs_lo hσ_lo.le (zero_le_one.trans (hRv_ge1 v))
       have hre_le : σ_lo ≤ ‖z‖ := by
         have := Complex.abs_re_le_norm z
-        rw [hz_re, abs_of_pos (hσ_lo.trans_le hs_lo)] at this
-        exact hs_lo.trans this
-      have him_le : |τ - toricArchFreq χ w| ≤ ‖z‖ := by
+        rw [abs_of_pos (hσ_lo.trans_le hre_ge)] at this
+        exact hre_ge.trans this
+      have him_le : |τ_w w.1 - toricArchFreq χ w.1| ≤ ‖z‖ := by
         have := Complex.abs_im_le_norm z
-        rwa [hz_im, abs_neg] at this
+        rwa [hz_im] at this
       have hmin1 : min σ_lo 1 ≤ ‖z‖ := (min_le_left σ_lo 1).trans hre_le
-      have hmin2 : (min σ_lo 1) * |τ - toricArchFreq χ w| ≤ ‖z‖ := by
+      have hmin2 : (min σ_lo 1) * |τ_w w.1 - toricArchFreq χ w.1| ≤ ‖z‖ := by
         calc
-          (min σ_lo 1) * |τ - toricArchFreq χ w| ≤ 1 * |τ - toricArchFreq χ w| :=
+          (min σ_lo 1) * |τ_w w.1 - toricArchFreq χ w.1| ≤
+              1 * |τ_w w.1 - toricArchFreq χ w.1| :=
             mul_le_mul_of_nonneg_right (min_le_right σ_lo 1) (abs_nonneg _)
-          _ = |τ - toricArchFreq χ w| := one_mul _
+          _ = |τ_w w.1 - toricArchFreq χ w.1| := one_mul _
           _ ≤ ‖z‖ := him_le
       dsimp only [c₀, z] at hmin1 hmin2 ⊢
       linarith
     have harch_norm : ‖archTransformFormula s χ‖ ≤
         ∏ v : InfinitePlace K,
           (C_num_v v * (1 + |τ|) *
-            ∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|) ^ (-1 : ℝ)) := by
+            ∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|) ^ (-1 : ℝ)) := by
       unfold archTransformFormula
       rw [norm_prod]
       gcongr with v _
@@ -2145,29 +2265,41 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
         have hJ := (archChamberJacobian_pos (K := K) (E := E) v).le
         positivity
       rw [Real.norm_of_nonneg hJ_nn]
+      have hnorm_Rvs : ‖(localStreeterExp K E (.inf v) : ℂ) * s‖ ≤
+          (2 * (σ_hi + 1)) * (1 + |τ|) := by
+        rw [norm_mul, Complex.norm_natCast]
+        calc
+          (localStreeterExp K E (.inf v) : ℝ) * ‖s‖ ≤ 2 * ((σ_hi + 1) * (1 + |τ|)) :=
+            mul_le_mul (hRv_le2 v) hnorm_s (norm_nonneg s) (by norm_num)
+          _ = (2 * (σ_hi + 1)) * (1 + |τ|) := by ring
       have hden_prod : c₀ ^ Fintype.card (InfFiber K E v) *
-          (∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|)) ≤
-          ∏ w : InfFiber K E v, ‖s + Complex.I * (toricArchFreq χ w.1 : ℂ)‖ := by
+          (∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|)) ≤
+          ∏ w : InfFiber K E v,
+            ‖(localStreeterExp K E (.inf v) : ℂ) * s -
+              Complex.I * (toricArchFreq χ w.1 : ℂ)‖ := by
         rw [← Finset.card_univ, ← Finset.prod_const, ← Finset.prod_mul_distrib]
         gcongr with w _
-        exact hden_lb w.1
+        exact hden_lb v w
       have hden_pos : 0 < c₀ ^ Fintype.card (InfFiber K E v) *
-          (∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|)) :=
+          (∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|)) :=
         mul_pos (pow_pos hc₀_pos _)
-          (Finset.prod_pos fun w _ => by linarith [abs_nonneg (τ - toricArchFreq χ w.1)])
+          (Finset.prod_pos fun w _ => by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)])
       have hdiv1 :
           (archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
             (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-              (Fintype.card (InfFiber K E v) - 1))) * ‖s‖ /
-            (∏ w : InfFiber K E v, ‖s + Complex.I * (toricArchFreq χ w.1 : ℂ)‖) ≤
+              (Fintype.card (InfFiber K E v) - 1))) *
+              ‖(localStreeterExp K E (.inf v) : ℂ) * s‖ /
+            (∏ w : InfFiber K E v,
+              ‖(localStreeterExp K E (.inf v) : ℂ) * s -
+                Complex.I * (toricArchFreq χ w.1 : ℂ)‖) ≤
           (archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
             (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-              (Fintype.card (InfFiber K E v) - 1))) * ((σ_hi + 1) * (1 + |τ|)) /
+              (Fintype.card (InfFiber K E v) - 1))) * ((2 * (σ_hi + 1)) * (1 + |τ|)) /
             (c₀ ^ Fintype.card (InfFiber K E v) *
-              ∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|)) := by
-        have hσ_hi_pos : 0 < σ_hi + 1 := by linarith
+              ∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|)) := by
+        have hσ_hi_pos : 0 < 2 * (σ_hi + 1) := by linarith
         refine div_le_div₀ (mul_nonneg hJ_nn (mul_nonneg hσ_hi_pos.le h1τ_pos.le))
-          (mul_le_mul_of_nonneg_left hnorm_s hJ_nn) hden_pos hden_prod
+          (mul_le_mul_of_nonneg_left hnorm_Rvs hJ_nn) hden_pos hden_prod
       refine hdiv1.trans_eq ?_
       dsimp only [C_num_v]
       simp_rw [Real.rpow_neg_one]
@@ -2178,17 +2310,17 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
           (2 + |(m : ℝ) * s.im| + (toSphericalGrossenchar χ).archNorm) ^ θ
         ≤ (∏ v : InfinitePlace K,
             (C_num_v v * (1 + |τ|) *
-              ∏ w : InfFiber K E v, (1 + |τ - toricArchFreq χ w.1|) ^ (-1 : ℝ))) *
-          (((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+              ∏ w : InfFiber K E v, (1 + |τ_w w.1 - toricArchFreq χ w.1|) ^ (-1 : ℝ))) *
+          (((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
             ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-              (1 + |τ - toricArchFreq χ w.1|) ^ θ) :=
+              (1 + |τ_w w.1 - toricArchFreq χ w.1|) ^ θ) :=
           mul_le_mul harch_norm hweight_pow
             (Real.rpow_nonneg (by linarith [abs_nonneg ((m : ℝ) * s.im),
               (toSphericalGrossenchar χ).archNorm_nonneg]) _)
             (Finset.prod_nonneg fun v _ => by
               refine mul_nonneg (mul_nonneg (hCnum_pos v).le h1τ_pos.le)
                 (Finset.prod_nonneg fun w _ => Real.rpow_nonneg
-                  (by linarith [abs_nonneg (τ - toricArchFreq χ w.1)]) _))
+                  (by linarith [abs_nonneg (τ_w w.1 - toricArchFreq χ w.1)]) _))
       _ = latticeTerm (coord χ) := by
           dsimp only [latticeTerm]
           have hcoord_freq (w : InfinitePlace E) :
@@ -2199,71 +2331,80 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
               (∏ v : InfinitePlace K,
                 (C_num_v v * (1 + |τ|) *
                   ∏ w : InfFiber K E v,
-                    (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-1 : ℝ))) *
+                    (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-1 : ℝ))) *
               (∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-                (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ θ) =
+                (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ θ) =
               ∏ v : InfinitePlace K,
                 (C_num_v v * (1 + |τ|) *
                   ∏ w : InfFiber K E v,
-                    (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-(1 - θ))) := by
+                    (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-(1 - θ))) := by
             rw [← Finset.prod_mul_distrib]
             refine Finset.prod_congr rfl fun v _ => ?_
             rw [mul_assoc]
             congr 1
             rw [← Finset.prod_mul_distrib]
             refine Finset.prod_congr rfl fun w _ => ?_
-            have hbase_pos : 0 < 1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1| := by
-              linarith [abs_nonneg (τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1)]
+            have hbase_pos : 0 < 1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1| := by
+              linarith [abs_nonneg (τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1)]
             rw [← Real.rpow_add hbase_pos]
             congr 1; ring
           calc
             (∏ v : InfinitePlace K,
               (C_num_v v * (1 + |τ|) *
                 ∏ w : InfFiber K E v,
-                  (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-1 : ℝ))) *
-              (((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+                  (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-1 : ℝ))) *
+              (((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
                 ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-                  (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ θ) =
-              ((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+                  (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ θ) =
+              ((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
                 ((∏ v : InfinitePlace K,
                   (C_num_v v * (1 + |τ|) *
                     ∏ w : InfFiber K E v,
-                      (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-1 : ℝ))) *
+                      (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ (-1 : ℝ))) *
                 (∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-                  (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ θ)) := by
+                  (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (coord χ k : ℝ)) w.1|) ^ θ)) := by
               ring
             _ = _ := by rw [hmerge]
   -- Unit-cube integral comparison on ℝ^{r_T}:
   let contFunc (ξ : Fin r_T → ℝ) : ℝ :=
     ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-      (1 + |τ - coordFreqMap ω S hS hS_fin ξ w.1|) ^ (-(1 - θ))
+      (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin ξ w.1|) ^ (-(1 - θ))
   let archFunc (y : ArchToricSpace K E) : ℝ :=
     ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-      (1 + |τ - extendZeroSum (y v) w|) ^ (-(1 - θ))
+      (1 + |τ_v v - extendZeroSum (y v) w|) ^ (-(1 - θ))
   have hcont_eq_arch : contFunc = archFunc ∘ e_homeo := by
     funext ξ
     dsimp only [contFunc, archFunc, Function.comp_apply]
     refine Finset.prod_congr rfl fun v _ => Finset.prod_congr rfl fun w _ => ?_
-    change (1 + |τ - coordFreqMap ω S hS hS_fin ξ w.1|) ^ (-(1 - θ)) =
-      (1 + |τ - extendZeroSum (e_freq ξ v) w|) ^ (-(1 - θ))
+    rw [hτ_wv v w]
+    change (1 + |τ_v v - coordFreqMap ω S hS hS_fin ξ w.1|) ^ (-(1 - θ)) =
+      (1 + |τ_v v - extendZeroSum (e_freq ξ v) w|) ^ (-(1 - θ))
     rw [extendZeroSum_coordFreqRemEquiv]
   have harch_int : Integrable archFunc (archHaar K E) ∧
       (∫ y : ArchToricSpace K E, archFunc y ∂(archHaar K E)) ≤
         ∏ v : InfinitePlace K,
           (C_fib v * (1 + |τ|) ^ (-(1 - (Fintype.card (InfFiber K E v) : ℝ) * θ))) := by
     let fibF (v : InfinitePlace K) (y : ArchToricFiber K E v) : ℝ :=
-      ∏ w : InfFiber K E v, (1 + |τ - extendZeroSum y w|) ^ (-(1 - θ))
+      ∏ w : InfFiber K E v, (1 + |τ_v v - extendZeroSum y w|) ^ (-(1 - θ))
     have harch_eq : archFunc = fun y : ArchToricSpace K E => ∏ v : InfinitePlace K, fibF v (y v) :=
       rfl
     have haar_eq : archHaar K E = Measure.pi (fun v : InfinitePlace K => archFiberHaar K E v) := rfl
     rw [harch_eq, haar_eq]
     refine ⟨Integrable.fintype_prod_dep (f := fibF)
-      (μ := fun v => archFiberHaar K E v) (fun v => (hCfib v τ).1), ?_⟩
+      (μ := fun v => archFiberHaar K E v) (fun v => (hCfib v (τ_v v)).1), ?_⟩
     rw [integral_fintype_prod_eq_prod]
-    exact finset_prod_le_prod_real univ _ _
+    refine finset_prod_le_prod_real univ _ _
       (fun v _ => integral_nonneg fun y => Finset.prod_nonneg fun w _ =>
-        Real.rpow_nonneg (by linarith [abs_nonneg (τ - extendZeroSum y w)]) _)
-      (fun v _ => (hCfib v τ).2)
+        Real.rpow_nonneg (by linarith [abs_nonneg (τ_v v - extendZeroSum y w)]) _)
+      (fun v _ => (hCfib v (τ_v v)).2.trans ?_)
+    refine mul_le_mul_of_nonneg_left ?_ (hCfib_pos v).le
+    have h1_le_τv : 1 + |τ| ≤ 1 + |τ_v v| := by linarith [hτv_ge v]
+    have h1τv_pos : 0 < 1 + |τ_v v| := h1τ_pos.trans_le h1_le_τv
+    have hexp_nn : 0 ≤ 1 - (Fintype.card (InfFiber K E v) : ℝ) * θ := by
+      linarith [hθ_fiber v]
+    rw [Real.rpow_neg h1τv_pos.le, Real.rpow_neg h1τ_pos.le]
+    exact inv_anti₀ (Real.rpow_pos_of_pos h1τ_pos _)
+      (Real.rpow_le_rpow h1τ_pos.le h1_le_τv hexp_nn)
   have hmap_coord : Measure.map e_homeo μ_coord = (c_haar_nn : ℝ≥0∞) • (archHaar K E) :=
     Measure.isAddLeftInvariant_eq_smul (Measure.map e_homeo μ_coord) (archHaar K E)
   have hcont_int : Integrable contFunc μ_coord := by
@@ -2271,7 +2412,7 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
     exact harch_int.1.smul_measure ENNReal.coe_ne_top
   have hcont_nonneg (ξ : Fin r_T → ℝ) : 0 ≤ contFunc ξ :=
     Finset.prod_nonneg fun v _ => Finset.prod_nonneg fun w _ =>
-      Real.rpow_nonneg (by linarith [abs_nonneg (τ - coordFreqMap ω S hS hS_fin ξ w.1)]) _
+      Real.rpow_nonneg (by linarith [abs_nonneg (τ_w w.1 - coordFreqMap ω S hS hS_fin ξ w.1)]) _
   have hcont_val_le : (∫ ξ : Fin r_T → ℝ, contFunc ξ ∂μ_coord) ≤
       (c_haar_nn : ℝ) *
         ∏ v : InfinitePlace K,
@@ -2307,35 +2448,35 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
     exact hfloor1.symm.trans hfloor2
   let basePointVal (z : Fin r_T → ℤ) : ℝ :=
     ∏ v : InfinitePlace K, ∏ w : InfFiber K E v,
-      (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w.1|) ^ (-(1 - θ))
+      (1 + |τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w.1|) ^ (-(1 - θ))
   have hbase_le_cube (z : Fin r_T → ℤ) :
       basePointVal z ≤ C_shift * ∫ ξ in cube z, contFunc ξ ∂μ_coord := by
     have hpw : ∀ ξ ∈ cube z, basePointVal z ≤ C_shift * contFunc ξ := by
       intro ξ hξ
       have hdiff := hfreq_diff z ξ (fun k => hξ k (Set.mem_univ _))
       have hfactor_le (w : InfinitePlace E) :
-          (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) ^ (-(1 - θ)) ≤
+          (1 + |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) ^ (-(1 - θ)) ≤
             ((1 + M_freq) ^ (1 - θ)) *
-              (1 + |τ - coordFreqMap ω S hS hS_fin ξ w|) ^ (-(1 - θ)) := by
-        have htri : 1 + |τ - coordFreqMap ω S hS hS_fin ξ w| ≤
-            (1 + M_freq) * (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) := by
-          have hsub : |τ - coordFreqMap ω S hS hS_fin ξ w| ≤
-              |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| + M_freq := by
-            have h1 := abs_sub_le (τ - coordFreqMap ω S hS hS_fin ξ w)
-              (τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w) 0
+              (1 + |τ_w w - coordFreqMap ω S hS hS_fin ξ w|) ^ (-(1 - θ)) := by
+        have htri : 1 + |τ_w w - coordFreqMap ω S hS hS_fin ξ w| ≤
+            (1 + M_freq) * (1 + |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) := by
+          have hsub : |τ_w w - coordFreqMap ω S hS hS_fin ξ w| ≤
+              |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| + M_freq := by
+            have h1 := abs_sub_le (τ_w w - coordFreqMap ω S hS hS_fin ξ w)
+              (τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w) 0
             simp only [sub_zero] at h1
-            have h2 : |(τ - coordFreqMap ω S hS hS_fin ξ w) -
-                (τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w)| =
+            have h2 : |(τ_w w - coordFreqMap ω S hS hS_fin ξ w) -
+                (τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w)| =
                 |coordFreqMap ω S hS hS_fin ξ w -
                   coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| := by
-              rw [show (τ - coordFreqMap ω S hS hS_fin ξ w) -
-                  (τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w) =
+              rw [show (τ_w w - coordFreqMap ω S hS hS_fin ξ w) -
+                  (τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w) =
                 -(coordFreqMap ω S hS hS_fin ξ w -
                   coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w) by ring, abs_neg]
             rw [h2] at h1
             linarith [hdiff w]
           have hM_nn : 0 ≤ M_freq := by linarith
-          have hA_nn : 0 ≤ |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| := abs_nonneg _
+          have hA_nn : 0 ≤ |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| := abs_nonneg _
           nlinarith
         have h1mθ : 0 < 1 - θ := by
           have : θ ≤ 1 / 8 := by
@@ -2344,13 +2485,13 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
               mul_le_mul_of_nonneg_right (by linarith) hθ_pos.le
             linarith
           linarith
-        have hpos_ξ : 0 < 1 + |τ - coordFreqMap ω S hS hS_fin ξ w| :=
-          by linarith [abs_nonneg (τ - coordFreqMap ω S hS hS_fin ξ w)]
-        have hpos_z : 0 < 1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| :=
-          by linarith [abs_nonneg (τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w)]
-        have hrpow_le : (1 + |τ - coordFreqMap ω S hS hS_fin ξ w|) ^ (1 - θ) ≤
+        have hpos_ξ : 0 < 1 + |τ_w w - coordFreqMap ω S hS hS_fin ξ w| :=
+          by linarith [abs_nonneg (τ_w w - coordFreqMap ω S hS hS_fin ξ w)]
+        have hpos_z : 0 < 1 + |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w| :=
+          by linarith [abs_nonneg (τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w)]
+        have hrpow_le : (1 + |τ_w w - coordFreqMap ω S hS hS_fin ξ w|) ^ (1 - θ) ≤
             ((1 + M_freq) ^ (1 - θ)) *
-              (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) ^ (1 - θ) := by
+              (1 + |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) ^ (1 - θ) := by
           refine (Real.rpow_le_rpow hpos_ξ.le htri h1mθ.le).trans_eq ?_
           exact Real.mul_rpow (by linarith) hpos_z.le
         rw [Real.rpow_neg hpos_z.le, Real.rpow_neg hpos_ξ.le]
@@ -2365,8 +2506,8 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
             (∏ v : InfinitePlace K, ∏ _w : InfFiber K E v, ((1 + M_freq) ^ (1 - θ))) *
               contFunc ξ := by
         have hbase_nn (w : InfinitePlace E) :
-            0 ≤ (1 + |τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) ^ (-(1 - θ)) := by
-          have ha := abs_nonneg (τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w)
+            0 ≤ (1 + |τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w|) ^ (-(1 - θ)) := by
+          have ha := abs_nonneg (τ_w w - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w)
           exact Real.rpow_nonneg (by linarith) _
         dsimp only [basePointVal, contFunc]
         rw [← Finset.prod_mul_distrib]
@@ -2458,13 +2599,13 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
     have hCnum_prod_pos : 0 < ∏ v : InfinitePlace K, C_num_v v :=
       Finset.prod_pos fun v _ => hCnum_pos v
     have hlat_c_pos :
-        0 < ((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+        0 < ((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
           (∏ v : InfinitePlace K, C_num_v v) *
           ((1 + |τ|) ^ Fintype.card (InfinitePlace K)) :=
       mul_pos (mul_pos (mul_pos (by positivity) (by positivity)) hCnum_prod_pos) (by positivity)
     have hlat_eq (z : Fin r_T → ℤ) :
         latticeTerm z =
-          (((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+          (((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
             (∏ v : InfinitePlace K, C_num_v v) *
             ((1 + |τ|) ^ Fintype.card (InfinitePlace K))) * basePointVal z := by
       dsimp only [latticeTerm, basePointVal]
@@ -2474,7 +2615,7 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
       rw [hlat_eq]
       refine mul_nonneg hlat_c_pos.le
         (Finset.prod_nonneg fun v _ => Finset.prod_nonneg fun w _ => ?_)
-      have ha := abs_nonneg (τ - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w.1)
+      have ha := abs_nonneg (τ_w w.1 - coordFreqMap ω S hS hS_fin (fun k => (z k : ℝ)) w.1)
       exact Real.rpow_nonneg (by linarith) _
     let A : Finset (Fin r_T → ℤ) := B.image coord
     have hsum_B : ∑ χ ∈ B, charTerm χ ≤ K_card * ∑ z ∈ A, latticeTerm z := by
@@ -2494,10 +2635,10 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
         _ = K_card * ∑ z ∈ A, latticeTerm z := (Finset.mul_sum _ _ _).symm
     simp_rw [hlat_eq] at hsum_B
     rw [← Finset.mul_sum] at hsum_B
-    have hstep2 : K_card * ((((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+    have hstep2 : K_card * ((((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
         (∏ v : InfinitePlace K, C_num_v v) *
         ((1 + |τ|) ^ Fintype.card (InfinitePlace K))) * ∑ z ∈ A, basePointVal z) ≤
-        K_card * ((((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+        K_card * ((((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
         (∏ v : InfinitePlace K, C_num_v v) *
         ((1 + |τ|) ^ Fintype.card (InfinitePlace K))) *
           (C_shift * (c_haar_nn : ℝ) *
@@ -2556,21 +2697,21 @@ theorem summable_weighted_archTransformFormula {ι : Type*} [Fintype ι]
           (1 + |τ|) ^ (1 / 4 : ℝ) :=
       Real.rpow_le_rpow_of_exponent_le h1τ_ge1 hexp_le_quarter
     have hCarch_eq :
-        K_card * ((m : ℝ) + 2) ^ θ * C_shift * (c_haar_nn : ℝ) *
+        K_card * ((m : ℝ) + 4) ^ θ * C_shift * (c_haar_nn : ℝ) *
           (∏ v : InfinitePlace K, C_num_v v) * (∏ v : InfinitePlace K, C_fib v) = C_arch := by
       dsimp only [C_arch]
       rw [Finset.prod_mul_distrib]
       ring
     refine (hsum_B.trans hstep2).trans ?_
     calc
-      K_card * ((((m : ℝ) + 2) ^ θ * (1 + |τ|) ^ θ *
+      K_card * ((((m : ℝ) + 4) ^ θ * (1 + |τ|) ^ θ *
         (∏ v : InfinitePlace K, C_num_v v) *
         ((1 + |τ|) ^ Fintype.card (InfinitePlace K))) *
           (C_shift * (c_haar_nn : ℝ) *
             ((∏ v : InfinitePlace K, C_fib v) *
               (1 + |τ|) ^ (∑ v : InfinitePlace K,
                 (-(1 - (Fintype.card (InfFiber K E v) : ℝ) * θ)))))) =
-        (K_card * ((m : ℝ) + 2) ^ θ * C_shift * (c_haar_nn : ℝ) *
+        (K_card * ((m : ℝ) + 4) ^ θ * C_shift * (c_haar_nn : ℝ) *
           (∏ v : InfinitePlace K, C_num_v v) * (∏ v : InfinitePlace K, C_fib v)) *
         ((1 + |τ|) ^ θ * ((1 + |τ|) ^ Fintype.card (InfinitePlace K)) *
           (1 + |τ|) ^ (∑ v : InfinitePlace K,
@@ -2885,7 +3026,8 @@ lemma finAbove_relE_eq {v : FinPlace K} (w₁ w₂ : FinPlace.Above (algebraMap 
   rw [← hg, FinPlace.relE_smul]
 
 /-- Exact valuation formula for `localToricHeightLocal K E (.fin v)` at EVERY finite place
-`v : FinPlace K` (ramified or unramified). -/
+`v : FinPlace K` (ramified or unramified), matching Streeter's Definitions 2.13 and 4.5 and
+Proposition 3.4 with exponent `e_v * f_{w/v} * ∑_{w ∣ v} (n_w - min n)`. -/
 lemma localToricHeightLocal_fin_eq_pow (v : FinPlace K)
     (w₀ : FinPlace.Above (algebraMap K E) v) (tv : LocalFinProd K E v) :
     let n : FinPlace.Above (algebraMap K E) v → ℤ :=
@@ -2893,98 +3035,107 @@ lemma localToricHeightLocal_fin_eq_pow (v : FinPlace K)
     let n_min : ℤ := univ.inf' univ_nonempty n
     localToricHeightLocal K E (.fin v) tv =
       (v.asIdeal.absNorm : ℝ) ^
-        (w₀.1.relF (algebraMap K E) *
+        (w₀.1.relE (algebraMap K E) * w₀.1.relF (algebraMap K E) *
           ∑ w : FinPlace.Above (algebraMap K E) v, (n w - n_min).toNat) := by
   intro n n_min
-  let e_abv := FinPlace.aboveEquiv (algebraMap K E) v
-  let η : ℝ := w₀.1.step
-  have hη_gt1 : 1 < η := w₀.1.one_lt_step
-  have hη_pos : 0 < η := w₀.1.step_pos
-  have hnorm_w : ∀ w : FinPlace.Above (algebraMap K E) v,
-      ‖(tv (finAboveToPlace w) : (Place.fin w.1).Completion)‖ = η ^ (-n w) := by
-    intro w
-    rw [w.1.norm_eq, finAbove_step_eq w w₀]
-  have hsup : (univ.sup' univ_nonempty fun u : Place.Above (algebraMap K E) (.fin v) =>
-      ‖(tv u : u.1.Completion)‖) = η ^ (-n_min) := by
-    apply le_antisymm
-    · refine Finset.sup'_le univ_nonempty _ fun u _ => ?_
-      let w := e_abv.symm u
-      have hu : u = finAboveToPlace w := (e_abv.apply_symm_apply u).symm
-      rw [hu, hnorm_w w]
-      have hmin_le : n_min ≤ n w := Finset.inf'_le n (mem_univ w)
-      exact zpow_le_zpow_right₀ hη_gt1.le (neg_le_neg hmin_le)
-    · obtain ⟨w_m, _, hw_m_eq⟩ := Finset.exists_mem_eq_inf' univ_nonempty n
-      have hmin_eq : n_min = n w_m := hw_m_eq
-      rw [hmin_eq, ← hnorm_w w_m]
-      exact Finset.le_sup' (fun u : Place.Above (algebraMap K E) (.fin v) =>
-        ‖(tv u : u.1.Completion)‖) (mem_univ (finAboveToPlace w_m))
-  unfold localToricHeightLocal
-  rw [hsup]
-  let f_v := w₀.1.relF (algebraMap K E)
-  let deg_w := (Place.fin w₀.1).deg
-  have hdeg_mul : Module.finrank K E * (Place.fin v).deg =
-      Fintype.card (FinPlace.Above (algebraMap K E) v) * deg_w := by
-    have h1 := FinPlace.card_above_mul_relDeg w₀.2
-    have h2 := Place.deg_eq (FinPlace.over w₀.2)
-    dsimp only [deg_w]
-    linarith [
-      show Fintype.card (FinPlace.Above (algebraMap K E) v) *
-          ((Place.fin v).deg * (Place.fin w₀.1).relDeg (algebraMap K E)) =
-        (Fintype.card (FinPlace.Above (algebraMap K E) v) *
-          (Place.fin w₀.1).relDeg (algebraMap K E)) * (Place.fin v).deg by ring,
-      congrArg (fun k => k * (Place.fin v).deg) h1,
-      congrArg (fun k => Fintype.card (FinPlace.Above (algebraMap K E) v) * k) h2]
-  let Q : ℝ := (v.asIdeal.absNorm : ℝ) ^ f_v
-  have hQ_pos : 0 < Q := pow_pos (zero_lt_one.trans (one_lt_absNorm_real v)) _
-  have hη_deg : η ^ deg_w = Q := by
-    dsimp only [η, deg_w, Q, f_v]
-    have h1 : w₀.1.step ^ (Place.fin w₀.1).deg = (w₀.1.asIdeal.absNorm : ℝ) :=
-      w₀.1.step_pow_deg
-    rw [h1, FinPlace.absNorm_relF w₀.2, Nat.cast_pow]
-  have hnum : (η ^ (-n_min)) ^ (Module.finrank K E * (Place.fin v).deg) =
-      Q ^ (-(Fintype.card (FinPlace.Above (algebraMap K E) v) : ℤ) * n_min) := by
-    rw [hdeg_mul, ← zpow_natCast (η ^ (-n_min)), ← zpow_mul,
-      show (-n_min) * ((Fintype.card (FinPlace.Above (algebraMap K E) v) * deg_w : ℕ) : ℤ) =
-        (deg_w : ℤ) * (-(Fintype.card (FinPlace.Above (algebraMap K E) v) : ℤ) * n_min) by
-        push_cast; ring,
-      zpow_mul, zpow_natCast, hη_deg]
-  have hden : (∏ u : Place.Above (algebraMap K E) (.fin v), u.1.moduleCharacter (tv u)) =
-      Q ^ (∑ w : FinPlace.Above (algebraMap K E) v, (-n w)) := by
-    rw [← e_abv.prod_comp]
-    have hterm : ∀ w : FinPlace.Above (algebraMap K E) v,
-        (e_abv w).1.moduleCharacter (tv (e_abv w)) = Q ^ (-n w) := by
+  have hraw :
+      rawWeilToricHeightLocal K E (.fin v) tv =
+        (v.asIdeal.absNorm : ℝ) ^
+          (w₀.1.relF (algebraMap K E) *
+            ∑ w : FinPlace.Above (algebraMap K E) v, (n w - n_min).toNat) := by
+    let e_abv := FinPlace.aboveEquiv (algebraMap K E) v
+    let η : ℝ := w₀.1.step
+    have hη_gt1 : 1 < η := w₀.1.one_lt_step
+    have hη_pos : 0 < η := w₀.1.step_pos
+    have hnorm_w : ∀ w : FinPlace.Above (algebraMap K E) v,
+        ‖(tv (finAboveToPlace w) : (Place.fin w.1).Completion)‖ = η ^ (-n w) := by
       intro w
-      change (Place.fin w.1).moduleCharacter (tv (finAboveToPlace w)) = Q ^ (-n w)
-      rw [Place.moduleCharacter_def, hnorm_w w]
-      have hd : (Place.fin w.1).deg = deg_w := finAbove_deg_eq w w₀
-      rw [hd, ← zpow_natCast (η ^ (-n w)), ← zpow_mul, mul_comm (-n w), zpow_mul,
-        zpow_natCast, hη_deg]
-    simp_rw [hterm]
-    have hzpow_prod : ∀ (T : Finset (FinPlace.Above (algebraMap K E) v)),
-        (∏ w ∈ T, Q ^ (-n w)) = Q ^ (∑ w ∈ T, (-n w)) := by
-      intro T
-      classical
-      induction T using Finset.induction_on with
-      | empty => simp
-      | insert a T₀ ha ih =>
-        rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add₀ hQ_pos.ne']
-    exact hzpow_prod univ
-  rw [hnum, hden, ← zpow_sub₀ hQ_pos.ne']
-  have hexp_eq :
-      -(Fintype.card (FinPlace.Above (algebraMap K E) v) : ℤ) * n_min -
-          (∑ w : FinPlace.Above (algebraMap K E) v, (-n w)) =
-        ((∑ w : FinPlace.Above (algebraMap K E) v, (n w - n_min).toNat : ℕ) : ℤ) := by
-    rw [Nat.cast_sum]
-    have htoNat : ∀ w : FinPlace.Above (algebraMap K E) v,
-        ((n w - n_min).toNat : ℤ) = n w - n_min := fun w =>
-      Int.toNat_of_nonneg (sub_nonneg.mpr (Finset.inf'_le n (mem_univ w)))
-    simp_rw [htoNat]
-    rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.sum_const, Finset.card_univ,
-      nsmul_eq_mul]
-    ring
-  rw [hexp_eq, zpow_natCast]
-  dsimp only [Q, f_v]
-  rw [← pow_mul]
+      rw [w.1.norm_eq, finAbove_step_eq w w₀]
+    have hsup : (univ.sup' univ_nonempty fun u : Place.Above (algebraMap K E) (.fin v) =>
+        ‖(tv u : u.1.Completion)‖) = η ^ (-n_min) := by
+      apply le_antisymm
+      · refine Finset.sup'_le univ_nonempty _ fun u _ => ?_
+        let w := e_abv.symm u
+        have hu : u = finAboveToPlace w := (e_abv.apply_symm_apply u).symm
+        rw [hu, hnorm_w w]
+        have hmin_le : n_min ≤ n w := Finset.inf'_le n (mem_univ w)
+        exact zpow_le_zpow_right₀ hη_gt1.le (neg_le_neg hmin_le)
+      · obtain ⟨w_m, _, hw_m_eq⟩ := Finset.exists_mem_eq_inf' univ_nonempty n
+        have hmin_eq : n_min = n w_m := hw_m_eq
+        rw [hmin_eq, ← hnorm_w w_m]
+        exact Finset.le_sup' (fun u : Place.Above (algebraMap K E) (.fin v) =>
+          ‖(tv u : u.1.Completion)‖) (mem_univ (finAboveToPlace w_m))
+    unfold rawWeilToricHeightLocal
+    rw [hsup]
+    let f_v := w₀.1.relF (algebraMap K E)
+    let deg_w := (Place.fin w₀.1).deg
+    have hdeg_mul : Module.finrank K E * (Place.fin v).deg =
+        Fintype.card (FinPlace.Above (algebraMap K E) v) * deg_w := by
+      have h1 := FinPlace.card_above_mul_relDeg w₀.2
+      have h2 := Place.deg_eq (FinPlace.over w₀.2)
+      dsimp only [deg_w]
+      linarith [
+        show Fintype.card (FinPlace.Above (algebraMap K E) v) *
+            ((Place.fin v).deg * (Place.fin w₀.1).relDeg (algebraMap K E)) =
+          (Fintype.card (FinPlace.Above (algebraMap K E) v) *
+            (Place.fin w₀.1).relDeg (algebraMap K E)) * (Place.fin v).deg by ring,
+        congrArg (fun k => k * (Place.fin v).deg) h1,
+        congrArg (fun k => Fintype.card (FinPlace.Above (algebraMap K E) v) * k) h2]
+    let Q : ℝ := (v.asIdeal.absNorm : ℝ) ^ f_v
+    have hQ_pos : 0 < Q := pow_pos (zero_lt_one.trans (one_lt_absNorm_real v)) _
+    have hη_deg : η ^ deg_w = Q := by
+      dsimp only [η, deg_w, Q, f_v]
+      have h1 : w₀.1.step ^ (Place.fin w₀.1).deg = (w₀.1.asIdeal.absNorm : ℝ) :=
+        w₀.1.step_pow_deg
+      rw [h1, FinPlace.absNorm_relF w₀.2, Nat.cast_pow]
+    have hnum : (η ^ (-n_min)) ^ (Module.finrank K E * (Place.fin v).deg) =
+        Q ^ (-(Fintype.card (FinPlace.Above (algebraMap K E) v) : ℤ) * n_min) := by
+      rw [hdeg_mul, ← zpow_natCast (η ^ (-n_min)), ← zpow_mul,
+        show (-n_min) * ((Fintype.card (FinPlace.Above (algebraMap K E) v) * deg_w : ℕ) : ℤ) =
+          (deg_w : ℤ) * (-(Fintype.card (FinPlace.Above (algebraMap K E) v) : ℤ) * n_min) by
+          push_cast; ring,
+        zpow_mul, zpow_natCast, hη_deg]
+    have hden : (∏ u : Place.Above (algebraMap K E) (.fin v), u.1.moduleCharacter (tv u)) =
+        Q ^ (∑ w : FinPlace.Above (algebraMap K E) v, (-n w)) := by
+      rw [← e_abv.prod_comp]
+      have hterm : ∀ w : FinPlace.Above (algebraMap K E) v,
+          (e_abv w).1.moduleCharacter (tv (e_abv w)) = Q ^ (-n w) := by
+        intro w
+        change (Place.fin w.1).moduleCharacter (tv (finAboveToPlace w)) = Q ^ (-n w)
+        rw [Place.moduleCharacter_def, hnorm_w w]
+        have hd : (Place.fin w.1).deg = deg_w := finAbove_deg_eq w w₀
+        rw [hd, ← zpow_natCast (η ^ (-n w)), ← zpow_mul, mul_comm (-n w), zpow_mul,
+          zpow_natCast, hη_deg]
+      simp_rw [hterm]
+      have hzpow_prod : ∀ (T : Finset (FinPlace.Above (algebraMap K E) v)),
+          (∏ w ∈ T, Q ^ (-n w)) = Q ^ (∑ w ∈ T, (-n w)) := by
+        intro T
+        classical
+        induction T using Finset.induction_on with
+        | empty => simp
+        | insert a T₀ ha ih =>
+          rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add₀ hQ_pos.ne']
+      exact hzpow_prod univ
+    rw [hnum, hden, ← zpow_sub₀ hQ_pos.ne']
+    have hexp_eq :
+        -(Fintype.card (FinPlace.Above (algebraMap K E) v) : ℤ) * n_min -
+            (∑ w : FinPlace.Above (algebraMap K E) v, (-n w)) =
+          ((∑ w : FinPlace.Above (algebraMap K E) v, (n w - n_min).toNat : ℕ) : ℤ) := by
+      rw [Nat.cast_sum]
+      have htoNat : ∀ w : FinPlace.Above (algebraMap K E) v,
+          ((n w - n_min).toNat : ℤ) = n w - n_min := fun w =>
+        Int.toNat_of_nonneg (sub_nonneg.mpr (Finset.inf'_le n (mem_univ w)))
+      simp_rw [htoNat]
+      rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib, Finset.sum_const, Finset.card_univ,
+        nsmul_eq_mul]
+      ring
+    rw [hexp_eq, zpow_natCast]
+    dsimp only [Q, f_v]
+    rw [← pow_mul]
+  dsimp only [localToricHeightLocal]
+  rw [hraw, localStreeterExp_fin_eq v w₀, ← pow_mul]
+  congr 1
+  ring
 
 /-- Maximal compact unit subgroup `∏_{w ∣ v} 𝒪_{E_w}ˣ ≤ LocalFinProd K E v`. -/
 def localMaxCompact (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
@@ -3211,7 +3362,7 @@ lemma localDiscToricHeight_eq_pow_localValInv (ω : Module.Basis ι K E) (S : Se
     (w₀ : FinPlace.Above (algebraMap K E) v) (q : LocalDiscQuot ω S hS v) :
     localDiscToricHeight ω S hS v q =
       (v.asIdeal.absNorm : ℝ) ^
-        (w₀.1.relF (algebraMap K E) *
+        (w₀.1.relE (algebraMap K E) * w₀.1.relF (algebraMap K E) *
           ∑ w : FinPlace.Above (algebraMap K E) v,
             (localValInv v w₀ (localMaxQuotHom ω S hS v (Additive.toMul q))).2 w) := by
   obtain ⟨tv, htv⟩ := Quotient.exists_rep (Additive.toMul q)
@@ -3272,11 +3423,16 @@ lemma summable_localDiscToricHeight_rpow (ω : Module.Basis ι K E) (S : Set (Pl
       intro q
       rw [localDiscToricHeight_eq_pow_localValInv ω S hS v w₀ q]
       set N := ∑ w : W_v, (localValInv v w₀ (π (Additive.toMul q))).2 w
-      have hf_ge1 : 1 ≤ w₀.1.relF (algebraMap K E) := w₀.1.relF_pos (algebraMap K E)
-      have hN_le : N ≤ w₀.1.relF (algebraMap K E) * N := Nat.le_mul_of_pos_left N hf_ge1
-      have hpow_ge : q_v ^ N ≤ q_v ^ (w₀.1.relF (algebraMap K E) * N) :=
+      have hef_ge1 : 1 ≤ w₀.1.relE (algebraMap K E) * w₀.1.relF (algebraMap K E) :=
+        Nat.mul_pos (w₀.1.relE_pos (algebraMap K E)) (w₀.1.relF_pos (algebraMap K E))
+      have hN_le : N ≤ (w₀.1.relE (algebraMap K E) * w₀.1.relF (algebraMap K E)) * N :=
+        Nat.le_mul_of_pos_left N hef_ge1
+      have hpow_ge : q_v ^ N ≤
+          q_v ^ (w₀.1.relE (algebraMap K E) * w₀.1.relF (algebraMap K E) * N) :=
         pow_le_pow_right₀ hqv_gt1.le hN_le
-      have hrpow_le : (q_v ^ (w₀.1.relF (algebraMap K E) * N)) ^ (-σ_0) ≤ (q_v ^ N) ^ (-σ_0) := by
+      have hrpow_le :
+          (q_v ^ (w₀.1.relE (algebraMap K E) * w₀.1.relF (algebraMap K E) * N)) ^ (-σ_0) ≤
+            (q_v ^ N) ^ (-σ_0) := by
         rw [Real.rpow_neg (pow_nonneg hqv_pos.le _), Real.rpow_neg (pow_nonneg hqv_pos.le _)]
         exact inv_anti₀ (Real.rpow_pos_of_pos (pow_pos hqv_pos _) _)
           (Real.rpow_le_rpow (pow_nonneg hqv_pos.le _) hpow_ge hσ_0.le)
@@ -3899,11 +4055,12 @@ lemma localDiscToricHeight_goodLocalQuotEquiv (ω : Module.Basis ι K E) (S : Se
     localDiscToricHeight ω S hS v (goodLocalQuotEquiv ω S hS hS_fin hv a) =
       (v.asIdeal.absNorm : ℝ) ^
         (w₀.1.relF (algebraMap K E) * ∑ w : FinPlace.Above (algebraMap K E) v, a.1 w) := by
+  obtain ⟨_, _, hunr⟩ := (not_mem_badEulerPlaces_iff ω S hS_fin v).mp hv
   rw [localDiscToricHeight_eq_pow_localValInv ω S hS v w₀]
   have hmax : localMaxQuotHom ω S hS v
       (Additive.toMul (goodLocalQuotEquiv ω S hS hS_fin hv a)) =
       QuotientGroup.mk (s := localMaxKer K E v) (goodValLift v a.1) := rfl
-  rw [hmax, localValInv_goodValLift]
+  rw [hmax, localValInv_goodValLift, hunr w₀, one_mul]
 
 lemma localDiscCampanaFactor_goodLocalQuotEquiv (ω : Module.Basis ι K E) (m : ℕ)
     (S : Set (Place K)) (hS : badBasisPlaces ω ⊆ S) (hS_fin : S.Finite)
@@ -4997,8 +5154,10 @@ theorem exists_good_localRegFactor_bound [DecidableEq Gal(E/K)]
       dsimp only [C_good]
       nlinarith
 
-/-- Holomorphicity and uniform character-independent boundedness of `globalRegEuler` on the
-open half-plane `Re(s) > (1 - 1 / (2 * (m + 1))) / m`. -/
+/-- Holomorphicity of `globalRegEuler` on the open half-plane
+`Re(s) > σ_reg = (1 - 1 / (2 * (m + 1))) / m`, together with Euler-product convergence and a
+character-independent uniform upper bound `M_reg` (depending on `σ_lo`) on each strictly smaller
+closed sub-half-plane `Re(s) ≥ σ_lo` with `σ_lo > σ_reg`. -/
 theorem differentiableOn_and_bounded_globalRegEuler [DecidableEq Gal(E/K)]
     (ω : Module.Basis ι K E) {m : ℕ} (hm : 2 ≤ m) (S : Set (Place K))
     (hS : badBasisPlaces ω ⊆ S) (hS_fin : S.Finite) :
@@ -5658,46 +5817,75 @@ lemma norm_archTransformFormula_le_of_box
     have h1 := Complex.norm_le_abs_re_add_abs_im s
     rw [abs_of_pos (hσ_lo.trans_le hlo)] at h1
     linarith
-  have hfac_w : ∀ (w : InfinitePlace E),
-      (‖s + Complex.I * (toricArchFreq χ w : ℂ)‖)⁻¹ ≤
-        (2 * (1 + T / σ_lo)) * (‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w : ℂ)‖)⁻¹ := by
-    intro w
-    set κ := toricArchFreq χ w
-    set z_s : ℂ := s + Complex.I * (κ : ℂ)
-    set z_0 : ℂ := (σ_lo : ℂ) + Complex.I * (κ : ℂ)
-    have hz_s_re : z_s.re = s.re := by simp [z_s]
-    have hz_s_im : z_s.im = s.im + κ := by simp [z_s]
-    have hz_0_re : z_0.re = σ_lo := by simp [z_0]
-    have hz_0_im : z_0.im = κ := by simp [z_0]
+  let R_c (v : InfinitePlace K) : ℂ := (localStreeterExp K E (.inf v) : ℂ)
+  let R_r (v : InfinitePlace K) : ℝ := (localStreeterExp K E (.inf v) : ℝ)
+  have hR_pos (v : InfinitePlace K) : 0 < R_r v := by
+    dsimp only [R_r]
+    exact_mod_cast localStreeterExp_pos (.inf v)
+  have hRc_eq (v : InfinitePlace K) : R_c v = (R_r v : ℂ) := by
+    dsimp only [R_c, R_r]
+    exact (Complex.ofReal_natCast _).symm
+  have hnorm_Rc (v : InfinitePlace K) : ‖R_c v‖ = R_r v := by
+    rw [hRc_eq v, Complex.norm_real, Real.norm_of_nonneg (hR_pos v).le]
+  have hnorm_Rs (v : InfinitePlace K) :
+      ‖R_c v * s‖ ≤ ((σ_hi + T) / σ_lo) * ‖R_c v * (σ_lo : ℂ)‖ := by
+    rw [norm_mul, norm_mul, hnorm_Rc v]
+    have h1 := mul_le_mul_of_nonneg_left hnorm_s (hR_pos v).le
+    linarith
+  have hfac_w : ∀ (v : InfinitePlace K) (w : InfFiber K E v),
+      (‖R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ)‖)⁻¹ ≤
+        (2 * (1 + T / σ_lo)) *
+          (‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖)⁻¹ := by
+    intro v w
+    rw [hRc_eq v]
+    set r := R_r v
+    have hr_pos : 0 < r := hR_pos v
+    have hrσ_pos : 0 < r * σ_lo := mul_pos hr_pos hσ_lo
+    have hrσ_le : r * σ_lo ≤ r * s.re := mul_le_mul_of_nonneg_left hlo hr_pos.le
+    set κ := toricArchFreq χ w.1
+    set z_s : ℂ := (r : ℂ) * s - Complex.I * (κ : ℂ)
+    set z_0 : ℂ := (r : ℂ) * (σ_lo : ℂ) - Complex.I * (κ : ℂ)
+    have hz_s_re : z_s.re = r * s.re := by simp [z_s]
+    have hz_s_im : z_s.im = r * s.im - κ := by simp [z_s]
+    have hz_0_re : z_0.re = r * σ_lo := by simp [z_0]
+    have hz_0_im : z_0.im = -κ := by simp [z_0]
     have hz_s_pos : 0 < ‖z_s‖ := by
-      have h1 : σ_lo ≤ |z_s.re| := by rw [hz_s_re, abs_of_pos (hσ_lo.trans_le hlo)]; exact hlo
-      exact hσ_lo.trans_le (h1.trans (Complex.abs_re_le_norm z_s))
+      have h1 : r * σ_lo ≤ |z_s.re| := by
+        rw [hz_s_re, abs_of_pos (hrσ_pos.trans_le hrσ_le)]
+        exact hrσ_le
+      exact hrσ_pos.trans_le (h1.trans (Complex.abs_re_le_norm z_s))
     have hz_0_pos : 0 < ‖z_0‖ := by
-      have h1 : σ_lo ≤ |z_0.re| := by rw [hz_0_re, abs_of_pos hσ_lo]
-      exact hσ_lo.trans_le (h1.trans (Complex.abs_re_le_norm z_0))
-    have hsum_le : σ_lo + |s.im + κ| ≤ 2 * ‖z_s‖ := by
-      have h1 : σ_lo ≤ ‖z_s‖ := by
+      have h1 : r * σ_lo ≤ |z_0.re| := by rw [hz_0_re, abs_of_pos hrσ_pos]
+      exact hrσ_pos.trans_le (h1.trans (Complex.abs_re_le_norm z_0))
+    have hsum_le : r * σ_lo + |r * s.im - κ| ≤ 2 * ‖z_s‖ := by
+      have h1 : r * σ_lo ≤ ‖z_s‖ := by
         calc
-          σ_lo ≤ |z_s.re| := by rw [hz_s_re, abs_of_pos (hσ_lo.trans_le hlo)]; exact hlo
+          r * σ_lo ≤ |z_s.re| := by
+            rw [hz_s_re, abs_of_pos (hrσ_pos.trans_le hrσ_le)]
+            exact hrσ_le
           _ ≤ ‖z_s‖ := Complex.abs_re_le_norm z_s
-      have h2 : |s.im + κ| ≤ ‖z_s‖ := by
+      have h2 : |r * s.im - κ| ≤ ‖z_s‖ := by
         rw [← hz_s_im]
         exact Complex.abs_im_le_norm z_s
       linarith
     have hz_0_le : ‖z_0‖ ≤ (2 * (1 + T / σ_lo)) * ‖z_s‖ := by
       have h1 := Complex.norm_le_abs_re_add_abs_im z_0
-      rw [hz_0_re, abs_of_pos hσ_lo, hz_0_im] at h1
-      have htri : |κ| ≤ |s.im + κ| + |s.im| := by
-        have h := abs_add_le (s.im + κ) (-s.im)
-        simpa using h
-      have hT_le : T ≤ (T / σ_lo) * (σ_lo + |s.im + κ|) := by
-        have hmul : (T / σ_lo) * σ_lo = T := div_mul_cancel₀ T hσ_lo.ne'
-        have hnn : 0 ≤ (T / σ_lo) * |s.im + κ| :=
+      rw [hz_0_re, abs_of_pos hrσ_pos, hz_0_im, abs_neg] at h1
+      have htri : |κ| ≤ |r * s.im - κ| + r * |s.im| := by
+        have h := abs_sub_le κ (r * s.im) 0
+        simp only [sub_zero] at h
+        rw [abs_sub_comm, abs_mul, abs_of_pos hr_pos] at h
+        exact h
+      have hr_im : r * |s.im| ≤ r * T := mul_le_mul_of_nonneg_left him hr_pos.le
+      have hT_le : r * T ≤ (T / σ_lo) * (r * σ_lo + |r * s.im - κ|) := by
+        have hmul : (T / σ_lo) * (r * σ_lo) = r * T := by
+          field_simp [hσ_lo.ne']
+        have hnn : 0 ≤ (T / σ_lo) * |r * s.im - κ| :=
           mul_nonneg (div_nonneg hT hσ_lo.le) (abs_nonneg _)
         linarith
       calc
-        ‖z_0‖ ≤ σ_lo + |s.im + κ| + T := by linarith
-        _ ≤ (1 + T / σ_lo) * (σ_lo + |s.im + κ|) := by linarith
+        ‖z_0‖ ≤ r * σ_lo + |r * s.im - κ| + r * T := by linarith
+        _ ≤ (1 + T / σ_lo) * (r * σ_lo + |r * s.im - κ|) := by linarith
         _ ≤ (1 + T / σ_lo) * (2 * ‖z_s‖) :=
           mul_le_mul_of_nonneg_left hsum_le (by positivity)
         _ = (2 * (1 + T / σ_lo)) * ‖z_s‖ := by ring
@@ -5713,8 +5901,8 @@ lemma norm_archTransformFormula_le_of_box
         ∏ v : InfinitePlace K,
           ‖((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
               (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-                (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * s /
-            ∏ w : InfFiber K E v, (s + Complex.I * (toricArchFreq χ w.1 : ℂ))‖ := by
+                (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (R_c v * s) /
+            ∏ w : InfFiber K E v, (R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ))‖ := by
     unfold archTransformFormula
     exact Complex.norm_prod _ _
   have hprod_norm_0 :
@@ -5722,8 +5910,9 @@ lemma norm_archTransformFormula_le_of_box
         ∏ v : InfinitePlace K,
           ‖((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
               (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-                (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (σ_lo : ℂ) /
-            ∏ w : InfFiber K E v, ((σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ))‖ := by
+                (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (R_c v * (σ_lo : ℂ)) /
+            ∏ w : InfFiber K E v,
+              (R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ))‖ := by
     unfold archTransformFormula
     exact Complex.norm_prod _ _
   rw [hprod_norm_s]
@@ -5731,56 +5920,64 @@ lemma norm_archTransformFormula_le_of_box
     (∏ v : InfinitePlace K,
       ‖((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
           (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-            (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * s /
-        ∏ w : InfFiber K E v, (s + Complex.I * (toricArchFreq χ w.1 : ℂ))‖) ≤
+            (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (R_c v * s) /
+        ∏ w : InfFiber K E v, (R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ))‖) ≤
     ∏ v : InfinitePlace K,
       ((A_c * B_c ^ Fintype.card (InfFiber K E v)) *
         ‖((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
             (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
-              (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (σ_lo : ℂ) /
-          ∏ w : InfFiber K E v, ((σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ))‖) := by
+              (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ) * (R_c v * (σ_lo : ℂ)) /
+          ∏ w : InfFiber K E v,
+            (R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ))‖) := by
       refine finset_prod_le_prod_real univ _ _ (fun _ _ => norm_nonneg _) fun v _ => ?_
       let c_v : ℂ := ((archChamberJacobian K E v * (Fintype.card (InfFiber K E v) : ℝ) /
         (((Place.inf (archBasepoint K E v).1).deg : ℝ) ^
           (Fintype.card (InfFiber K E v) - 1)) : ℝ) : ℂ)
       have hnorm_fac : ∀ z : ℂ,
-          ‖c_v * z / ∏ w : InfFiber K E v, (z + Complex.I * (toricArchFreq χ w.1 : ℂ))‖ =
+          ‖c_v * z / ∏ w : InfFiber K E v, (z - Complex.I * (toricArchFreq χ w.1 : ℂ))‖ =
             ‖c_v‖ * ‖z‖ *
-              ∏ w : InfFiber K E v, ‖z + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹ := by
+              ∏ w : InfFiber K E v, ‖z - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹ := by
         intro z
         rw [norm_div, norm_mul, Complex.norm_prod, div_eq_mul_inv, ← Finset.prod_inv_distrib]
-      change ‖c_v * s / ∏ w : InfFiber K E v, (s + Complex.I * (toricArchFreq χ w.1 : ℂ))‖ ≤
+      change ‖c_v * (R_c v * s) /
+          ∏ w : InfFiber K E v, (R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ))‖ ≤
         (A_c * B_c ^ Fintype.card (InfFiber K E v)) *
-          ‖c_v * (σ_lo : ℂ) /
-            ∏ w : InfFiber K E v, ((σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ))‖
-      rw [hnorm_fac s, hnorm_fac (σ_lo : ℂ)]
+          ‖c_v * (R_c v * (σ_lo : ℂ)) /
+            ∏ w : InfFiber K E v,
+              (R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ))‖
+      rw [hnorm_fac (R_c v * s), hnorm_fac (R_c v * (σ_lo : ℂ))]
       have hprod_w :
-          (∏ w : InfFiber K E v, ‖s + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) ≤
+          (∏ w : InfFiber K E v, ‖R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) ≤
             (B_c ^ Fintype.card (InfFiber K E v)) *
-              ∏ w : InfFiber K E v, ‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹ := by
-        calc
-          (∏ w : InfFiber K E v, ‖s + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) ≤
               ∏ w : InfFiber K E v,
-                (B_c * ‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) :=
+                ‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹ := by
+        calc
+          (∏ w : InfFiber K E v, ‖R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) ≤
+              ∏ w : InfFiber K E v,
+                (B_c * ‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) :=
             finset_prod_le_prod_real univ _ _
-              (fun _ _ => inv_nonneg.mpr (norm_nonneg _)) fun w _ => hfac_w w.1
+              (fun _ _ => inv_nonneg.mpr (norm_nonneg _)) fun w _ => hfac_w v w
           _ = (B_c ^ Fintype.card (InfFiber K E v)) *
-                ∏ w : InfFiber K E v, ‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹ := by
+                ∏ w : InfFiber K E v,
+                  ‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹ := by
             rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ]
-      have h1 : ‖c_v‖ * ‖s‖ *
-            (∏ w : InfFiber K E v, ‖s + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) ≤
-          (‖c_v‖ * (A_c * ‖(σ_lo : ℂ)‖)) *
+      have h1 : ‖c_v‖ * ‖R_c v * s‖ *
+            (∏ w : InfFiber K E v, ‖R_c v * s - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) ≤
+          (‖c_v‖ * (A_c * ‖R_c v * (σ_lo : ℂ)‖)) *
             ((B_c ^ Fintype.card (InfFiber K E v)) *
-              ∏ w : InfFiber K E v, ‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) :=
-        mul_le_mul (mul_le_mul_of_nonneg_left hnorm_s (norm_nonneg _)) hprod_w
+              ∏ w : InfFiber K E v,
+                ‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) :=
+        mul_le_mul (mul_le_mul_of_nonneg_left (hnorm_Rs v) (norm_nonneg _)) hprod_w
           (Finset.prod_nonneg fun _ _ => inv_nonneg.mpr (norm_nonneg _))
           (mul_nonneg (norm_nonneg _) (mul_nonneg hAc_nn (norm_nonneg _)))
-      linarith [show (‖c_v‖ * (A_c * ‖(σ_lo : ℂ)‖)) *
+      linarith [show (‖c_v‖ * (A_c * ‖R_c v * (σ_lo : ℂ)‖)) *
         ((B_c ^ Fintype.card (InfFiber K E v)) *
-          ∏ w : InfFiber K E v, ‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) =
+          ∏ w : InfFiber K E v,
+            ‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) =
         (A_c * B_c ^ Fintype.card (InfFiber K E v)) *
-          (‖c_v‖ * ‖(σ_lo : ℂ)‖ *
-            ∏ w : InfFiber K E v, ‖(σ_lo : ℂ) + Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) by ring]
+          (‖c_v‖ * ‖R_c v * (σ_lo : ℂ)‖ *
+            ∏ w : InfFiber K E v,
+              ‖R_c v * (σ_lo : ℂ) - Complex.I * (toricArchFreq χ w.1 : ℂ)‖⁻¹) by ring]
     _ = (A_c ^ Fintype.card (InfinitePlace K) *
           B_c ^ (∑ v : InfinitePlace K, Fintype.card (InfFiber K E v))) *
         ‖archTransformFormula (σ_lo : ℂ) χ‖ := by
@@ -7633,10 +7830,12 @@ theorem campanaRegZeta_real_pos_at_inv_m [DecidableEq Gal(E/K)]
 
 /-- Master analytic regularization theorem for the weak Campana height zeta function on the
 Galois norm torus `TorusPoint K E`:
-produces the pole-removed holomorphic continuation `F_reg` past `Re(s) = 1 / m`, its exact
-pole-order-`orbitExponent Gal(E/K) m` positive real value at `s = 1 / m`, its agreement with the
-Dirichlet height series on `Re(s) ≥ 3 |Gal(E/K)| + 1`, and its `(1 + |Im(s)|)^{1/4}` vertical-strip
-growth bound on `(1 - η) / m ≤ Re(s) ≤ 3 |Gal(E/K)| + 1`. -/
+produces the pole-removed holomorphic continuation `F_reg` on `{s : ℂ | σ_dom < s.re}` past
+`Re(s) = 1 / m`, its strictly positive real value at `s = 1 / m`, its identity
+`F_reg s = ((m : ℂ) * s - 1) ^ b * ∑'_P H(P)^{-s}` (with `b = orbitExponent Gal(E/K) m`) on the
+half-plane `Re(s) ≥ 3 |Gal(E/K)| + 1`, and the `(1 + |Im(s)|)^{1/4}` growth bound for the
+meromorphic quotient `‖F_reg s / ((m : ℂ) * s - 1) ^ b‖` on the pole-punctured vertical strip
+`(1 - η) / m ≤ Re(s) ≤ 3 |Gal(E/K)| + 1` with `η ≤ ‖(m : ℂ) * s - 1‖`. -/
 theorem campana_zeta_meromorphic_regularization [DecidableEq Gal(E/K)]
     (hd : 2 ≤ Module.finrank K E)
     (ω : Module.Basis ι K E) {m : ℕ} (hm : 2 ≤ m) (S : Set (Place K))

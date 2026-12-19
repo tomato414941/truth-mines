@@ -265,14 +265,20 @@ lemma archToricLog_eq_zero_of_norm_eq_one {t : Idele E}
   ext v u
   simp [archToricLog, ht]
 
-/-- Local archimedean Batyrev–Tschinkel height expressed directly on `ArchToricFiber K E v`. -/
-def archToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E v) : ℝ :=
+/-- Raw Weyl-chamber archimedean height ratio on `ArchToricFiber K E v`. -/
+def rawArchToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E v) : ℝ :=
   Real.exp ((Module.finrank K E * (Place.inf v).deg : ℝ) *
     univ.sup' univ_nonempty (fun w : InfFiber K E v => extendZeroSum x w))
 
-lemma one_le_archToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E v) :
-    1 ≤ archToricHeightFiber v x := by
-  unfold archToricHeightFiber
+@[simp]
+lemma rawArchToricHeightFiber_zero (v : InfinitePlace K) :
+    rawArchToricHeightFiber (K := K) (E := E) v 0 = 1 := by
+  unfold rawArchToricHeightFiber
+  simp [extendZeroSum]
+
+lemma one_le_rawArchToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E v) :
+    1 ≤ rawArchToricHeightFiber v x := by
+  unfold rawArchToricHeightFiber
   rw [Real.one_le_exp_iff]
   refine mul_nonneg (by positivity) ?_
   by_contra! hneg
@@ -281,24 +287,23 @@ lemma one_le_archToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E 
     exact (le_sup' (fun w' : InfFiber K E v => extendZeroSum x w') (mem_univ w)).trans_lt hneg
   exact hsum_neg.ne (sum_extendZeroSum x)
 
-lemma continuous_archToricHeightFiber (v : InfinitePlace K) :
-    Continuous (archToricHeightFiber (K := K) (E := E) v) := by
-  unfold archToricHeightFiber
+lemma continuous_rawArchToricHeightFiber (v : InfinitePlace K) :
+    Continuous (rawArchToricHeightFiber (K := K) (E := E) v) := by
+  unfold rawArchToricHeightFiber
   refine Real.continuous_exp.comp (continuous_const.mul ?_)
   exact continuous_finset_sup'_real univ_nonempty fun w _ =>
     (continuous_apply w).comp continuous_extendZeroSum
 
-/-- Exact identity between `localToricHeight K E (.inf v) t` and `archToricHeightFiber`. -/
-lemma localToricHeight_inf_eq_archToricHeightFiber [IsGalois K E]
+lemma rawWeilToricHeightLocal_inf_eq_rawArchToricHeightFiber [IsGalois K E]
     (v : InfinitePlace K) (t : Idele E) :
-    localToricHeight K E (.inf v) t =
-      archToricHeightFiber v (archToricLog (K := K) (E := E) t v) := by
-  have hpos : 0 < localToricHeight K E (.inf v) t :=
-    zero_lt_one.trans_le (one_le_localToricHeight (.inf v) t)
+    rawWeilToricHeightLocal K E (.inf v) (fun w => t w.1) =
+      rawArchToricHeightFiber v (archToricLog (K := K) (E := E) t v) := by
+  have hpos : 0 < rawWeilToricHeightLocal K E (.inf v) (fun w => t w.1) :=
+    zero_lt_one.trans_le (one_le_rawWeilToricHeightLocal (.inf v) (fun w => t w.1))
   rw [← Real.exp_log hpos]
-  unfold archToricHeightFiber
+  unfold rawArchToricHeightFiber
   congr 1
-  unfold localToricHeight localToricHeightLocal
+  unfold rawWeilToricHeightLocal
   set e := infAboveEquiv (algebraMap K E) v
   have hsup_pos : 0 < univ.sup' univ_nonempty
       (fun w : Place.Above (algebraMap K E) (.inf v) => ‖(t w.1 : w.1.Completion)‖) := by
@@ -388,6 +393,38 @@ lemma localToricHeight_inf_eq_archToricHeightFiber [IsGalois K E]
           ∑ w : InfFiber K E v, Real.log ‖(t (.inf w.1) : (Place.inf w.1).Completion)‖ := by
       rw [hcard_deg]
     _ = _ := by ring
+
+/-- Local archimedean Streeter–Batyrev–Tschinkel height expressed directly on
+`ArchToricFiber K E v` (Streeter Definitions 2.13, 3.2, and 4.5). -/
+def archToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E v) : ℝ :=
+  rawArchToricHeightFiber v (-x) ^ localStreeterExp K E (.inf v)
+
+lemma one_le_archToricHeightFiber (v : InfinitePlace K) (x : ArchToricFiber K E v) :
+    1 ≤ archToricHeightFiber v x :=
+  one_le_pow₀ (one_le_rawArchToricHeightFiber v (-x))
+
+lemma continuous_archToricHeightFiber (v : InfinitePlace K) :
+    Continuous (archToricHeightFiber (K := K) (E := E) v) :=
+  ((continuous_rawArchToricHeightFiber (K := K) (E := E) v).comp continuous_neg).pow _
+
+/-- Exact identity between `localToricHeight K E (.inf v) t` and `archToricHeightFiber`. -/
+lemma localToricHeight_inf_eq_archToricHeightFiber [IsGalois K E]
+    (v : InfinitePlace K) (t : Idele E) :
+    localToricHeight K E (.inf v) t =
+      archToricHeightFiber v (archToricLog (K := K) (E := E) t v) := by
+  have hlog_inv : archToricLog (K := K) (E := E) t⁻¹ v =
+      -(archToricLog (K := K) (E := E) t v) := by
+    have hadd : archToricLog (K := K) (E := E) t⁻¹ +
+        archToricLog (K := K) (E := E) t = 0 := by
+      rw [← archToricLog_mul, inv_mul_cancel, archToricLog_one]
+    exact congrFun (eq_neg_of_add_eq_zero_left hadd) v
+  change rawWeilToricHeightLocal K E (.inf v) (fun w => (t w.1)⁻¹) ^
+      localStreeterExp K E (.inf v) =
+    rawArchToricHeightFiber v (-(archToricLog (K := K) (E := E) t v)) ^
+      localStreeterExp K E (.inf v)
+  have hinv_t : (fun w : Place.Above (algebraMap K E) (.inf v) => (t w.1)⁻¹) =
+      fun (w : Place.Above (algebraMap K E) (.inf v)) => t⁻¹ w.1 := rfl
+  rw [hinv_t, rawWeilToricHeightLocal_inf_eq_rawArchToricHeightFiber v t⁻¹, hlog_inv]
 
 /-- Continuous homomorphic section `ArchToricSpace K E → Idele E` supported strictly at
 archimedean places with positive real coordinates and trivial global module character. -/
@@ -905,7 +942,7 @@ lemma toricGroupHeight_zero (ω : Module.Basis ι K E) (S : Set (Place K))
     (hS : badBasisPlaces ω ⊆ S) :
     toricGroupHeight ω S hS 0 = 1 := by
   unfold toricGroupHeight archToricHeightFiber
-  simp [extendZeroSum]
+  simp
 
 private lemma one_le_prod_real {α : Type*} (s : Finset α) (f : α → ℝ)
     (hf : ∀ a ∈ s, 1 ≤ f a) : 1 ≤ ∏ a ∈ s, f a := by

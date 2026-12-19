@@ -21,10 +21,9 @@ Theorem 1.1, Corollary 1.3, and Note 5.16), Sam Streeter established the Log-Man
 weak Campana `𝒪_{K, S}`-points on `(ℙ^{d-1}_K, Δ_m^ω)` (and for primitive integer vectors with
 `m`-full norm when `K = ℚ`) under the restriction that `d` is prime or `gcd(d, m) = 1`, noting in
 Note 5.16 that dropping this restriction would require a new approach capable of approximating
-local Fourier transforms at places of multiple splitting types simultaneously. We reformulate and
-resolve this simultaneous multi-splitting-type obstruction in terms of intermediate stabilizer
-subgroups `1 ≠ H_o < G` of boundary weight vectors and Mackey idèle transfer from the stabilizer
-fixed fields `F_o = E^{H_o}`. In *Manin's conjecture for `𝓜`-points*
+local Fourier transforms at places of multiple splitting types simultaneously. We treat this
+simultaneous multi-splitting-type regime via intermediate stabilizer subgroups `1 ≠ H_o < G` of
+boundary weight vectors and Mackey idèle transfer from the stabilizer fixed fields `F_o = E^{H_o}`. In *Manin's conjecture for `𝓜`-points*
 (`arXiv:2512.07654v3`, 2026, Conjecture 1.4 and §9.5 Theorem 9.1), Boaz Moerman formulated the
 general Log-Manin conjecture for `𝓜`-points and computed its conjectural prediction
 `N ∼ c B^{1/m} (log B)^{b(G, m) - 1}` with Galois-orbit exponent
@@ -142,9 +141,9 @@ private lemma tendsto_ratio_of_log_poly_power_saving
   ring
 
 /-- **Unconditional Log-Manin Asymptotic with Power-Saving Error for Weak Campana Points on General
-Galois Norm-Form Varieties** (resolving the composite non-coprime open regime `gcd([E : K], m) > 1`
-of Streeter, *Math. Z.* **301** (2022), Theorem 1.1 & Note 5.16, and establishing unconditionally
-the Log-Manin growth rate and Galois-orbit log-power exponent predicted by Moerman,
+Galois Norm-Form Varieties** (removing the prime-degree or coprimality hypothesis `gcd([E : K], m) = 1`
+of Streeter, *Math. Z.* **301** (2022), Theorem 1.1 & Note 5.16, and proving unconditionally the
+Log-Manin growth rate and Galois-orbit log-power exponent predicted by Moerman,
 `arXiv:2512.07654v3` (2026), Conjecture 1.4 & §9.5 Theorem 9.1):
 
 For every Galois extension `E / K` of number fields of degree `[E : K] ≥ 2`, every `K`-basis `ω`
@@ -152,8 +151,10 @@ of `E`, every Campana weight `m ≥ 2`, and every finite set of places `S` of `K
 `badBasisPlaces ω`, there exist a polynomial `P ∈ ℝ[X]` of exact degree
 `orbitExponent Gal(E/K) m - 1` with strictly positive leading coefficient `P.leadingCoeff > 0`
 and constants `δ > 0`, `C > 0` such that for all `B ≥ 2`,
-`|N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) - B^{1/m} P(log B)| ≤ C B^{1/m - δ}`
-with empty excluded thin set (`Z = ∅`). Both `P.leadingCoeff > 0` and `δ > 0` are existential. -/
+`|N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) - B^{1/m} P(log B)| ≤ C B^{1/m - δ}`,
+where `H_ω` (`projToricHeight`) is Streeter's anticanonical toric height and the excluded thin set
+is empty (`Z = ∅`). Both `P.leadingCoeff > 0` and `δ > 0` are existential (no explicit numerical
+value for `δ` or Tamagawa-constant formula for `P.leadingCoeff` is asserted). -/
 theorem weak_campana_log_manin_power_saving
     {K E ι : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [Fintype ι] [DecidableEq Gal(E/K)]
@@ -175,7 +176,8 @@ theorem weak_campana_log_manin_power_saving
 /-- **Unconditional Leading Log-Manin Asymptotic Formula for Weak Campana Points on General Galois
 Norm-Form Varieties**:
 `N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) ∼ c B^{1/m} (log B)^{b(Gal(E/K), m) - 1}` as `B → ∞`
-with `c > 0` and `b(Gal(E/K), m) = orbitExponent Gal(E/K) m`, across all Galois degrees `d ≥ 2`
+for some existential constant `c > 0`, with `b(Gal(E/K), m) = orbitExponent Gal(E/K) m` and
+Streeter's anticanonical toric height `H_ω` (`projToricHeight`), across all Galois degrees `d ≥ 2`
 and all weights `m ≥ 2`. -/
 theorem weak_campana_log_manin_asymptotic
     {K E ι : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
@@ -198,12 +200,15 @@ theorem weak_campana_log_manin_asymptotic
   exact tendsto_ratio_of_log_poly_power_saving hc hδ hC hbound
 
 /-- **Unconditional Power-Saving Asymptotic for `m`-Full Values of Integral Galois Norm Forms**
-(generalizing Streeter, *Math. Z.* **301** (2022), Corollary 1.3 to all Galois extensions `E / ℚ`
+(extending Streeter, *Math. Z.* **301** (2022), Corollary 1.3 to all Galois extensions `E / ℚ`
 of degree `d ≥ 2` and all weights `m ≥ 2`, including composite non-coprime `gcd(d, m) > 1`):
 for every integral basis `ωℤ` of `𝓞 E`, the count `primPowerfulNormCount ωℤ m B` of primitive
-integer vectors `x ∈ ℤ^d_prim` of anticanonical height `≤ B` such that `|N_ω(x)|` is `m`-full
-(`Campana.Full m`) satisfies `primPowerfulNormCount ωℤ m B = B^{1/m} Q(log B) + O(B^{1/m - δ})`
-with `deg Q = orbitExponent Gal(E/ℚ) m - 1` and `Q.leadingCoeff > 0`. -/
+integer vectors `x ∈ ℤ^d_prim` of anticanonical toric height
+`H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj ωℤ x) ≤ B` such that `|N_ω(x)|` is
+`m`-full (`Campana.Full m`) satisfies
+`primPowerfulNormCount ωℤ m B = B^{1/m} Q(log B) + O(B^{1/m - δ})` for an existential polynomial
+`Q` of exact degree `orbitExponent Gal(E/ℚ) m - 1` with `Q.leadingCoeff > 0` and existential
+`δ > 0`. -/
 theorem powerful_values_norm_form_power_saving
     {E ι : Type*} [Field E] [NumberField E] [IsGalois ℚ E]
     [Fintype ι] [DecidableEq Gal(E/ℚ)]
@@ -257,8 +262,10 @@ theorem powerful_values_norm_form_power_saving
 
 /-- **Unconditional Leading Asymptotic for `m`-Full Values of Integral Galois Norm Forms**:
 `#{x ∈ ℤ^d_prim : H(x) ≤ B, |N_ω(x)| is m-full} ∼ c' B^{1/m} (log B)^{b(Gal(E/ℚ), m) - 1}`
-as `B → ∞` with `c' > 0`, across all Galois extensions `E / ℚ` of degree `d ≥ 2` and all
-weights `m ≥ 2`. -/
+as `B → ∞` for some existential constant `c' > 0`, where
+`H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj ωℤ x)` is Streeter's anticanonical
+toric height (not the naive coordinate height), across all Galois extensions `E / ℚ` of degree
+`d ≥ 2` and all weights `m ≥ 2`. -/
 theorem powerful_values_norm_form_asymptotic
     {E ι : Type*} [Field E] [NumberField E] [IsGalois ℚ E]
     [Fintype ι] [DecidableEq Gal(E/ℚ)]
