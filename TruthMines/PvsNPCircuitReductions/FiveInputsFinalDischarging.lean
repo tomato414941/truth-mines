@@ -2427,6 +2427,1074 @@ theorem fixPairedZeroFinset_emptyBank_exists {n : ℕ}
         exact substLin_none_apply_of_ne z₀ x (S.wireImpulse w) hxz₀
       · simp [hx_in]
 
+/-! ## Section G: Empty-Bank Clean-Reduced Normal Form, Exact `Ψ` Credits & Zero-Pair Discharging -/
+
+/-- **Exact Quantitative Empty-Bank Gate-Deletion Credit Identity
+(`psiPotential_sub_gates_exact_credit_emptyBank`)**:
+whenever `S'` has the same base variables, pairing, and `S'.eqRowSpace ≤ S.eqRowSpace` while
+preserving zero gate-out-degrees (`S.gateOutDeg v = 0 → S'.gateOutDeg v = 0`), we have
+`S.kFree ≤ S'.kFree`, `S.qHomFree ≤ S'.qHomFree`, `S'.eLive ∅ ≤ S.eLive ∅`, and the exact identity
+`(S'.psiPotential ∅ - |S'.gateVars|) + 7 * (S'.kFree - S.kFree) + 4 * (S'.qHomFree - S.qHomFree) +
+ (S.eLive ∅ - S'.eLive ∅) = S.psiPotential ∅ - |S.gateVars|`. -/
+theorem psiPotential_sub_gates_exact_credit_emptyBank {n : ℕ} (S S' : FairSemiCircuit n)
+    (hparams : S'.params = S.params)
+    (hpaired : S'.pairedVars = S.pairedVars)
+    (hpartner : ∀ p ∈ S.pairedVars, S'.partner p = S.partner p)
+    (haux : S'.auxVars = S.auxVars)
+    (heq_le : S'.eqRowSpace ≤ S.eqRowSpace)
+    (hdeg0 : ∀ v ∈ S.baseVars, S.gateOutDeg v = 0 → S'.gateOutDeg v = 0) :
+    S.kFree ≤ S'.kFree ∧
+    S.qHomFree ≤ S'.qHomFree ∧
+    S'.eLive ∅ ≤ S.eLive ∅ ∧
+    S'.psiPotential ∅ - (S'.gateVars.card : ℤ) +
+      7 * ((S'.kFree : ℤ) - (S.kFree : ℤ)) +
+      4 * ((S'.qHomFree : ℤ) - (S.qHomFree : ℤ)) +
+      ((S.eLive ∅ : ℤ) - (S'.eLive ∅ : ℤ)) =
+      S.psiPotential ∅ - (S.gateVars.card : ℤ) := by
+  have hm := psiPotential_sub_gates_le_of_same_base_sub_eqRow S S' ∅
+    hparams hpaired hpartner haux heq_le hdeg0
+  have hhalf_eq : S'.halfPairs = S.halfPairs := by
+    ext p
+    simp only [halfPairs, Finset.mem_filter, hpaired]
+    constructor
+    · rintro ⟨hp, hlt⟩; rw [hpartner p hp] at hlt; exact ⟨hp, hlt⟩
+    · rintro ⟨hp, hlt⟩; rw [hpartner p hp]; exact ⟨hp, hlt⟩
+  have hnumPairs_eq : S'.numPairs = S.numPairs := by
+    unfold numPairs; rw [hhalf_eq]
+  have heff_eq : S'.effDim = S.effDim := by
+    unfold effDim; rw [hparams, hnumPairs_eq]
+  have hunp_eq : S'.unpairedParams.card = S.unpairedParams.card := by
+    unfold unpairedParams; rw [hparams, hpaired]
+  have hd1 := S.psiPotential_add_twelve_mul_effDim ∅
+  have hd2 := S'.psiPotential_add_twelve_mul_effDim ∅
+  have hk1 := S.kFree_add_rAct
+  have hk2 := S'.kFree_add_rAct
+  refine ⟨hm.2.2.2.1, hm.2.2.2.2.1, hm.2.2.2.2.2.1, ?_⟩
+  omega
+
+lemma emptyBankReduced_no_const_pin {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {g : ℕ} (hg : g ∈ S.gateVars) :
+    (S.gates g).left ≠ none ∧ (S.gates g).right ≠ none := by
+  constructor <;> intro hnone
+  · rcases S.deleteConstInputGate_raw hcomp hg (Or.inl hnone) with
+      ⟨S', hc', _, _, _, _, _, _, _, _, hm', hstep⟩
+    rcases hstep ∅ S.cheapSpanIndep_empty with ⟨_, hp'⟩
+    exact hred ⟨S', hc', by omega, hm'⟩
+  · rcases S.deleteConstInputGate_raw hcomp hg (Or.inr hnone) with
+      ⟨S', hc', _, _, _, _, _, _, _, _, hm', hstep⟩
+    rcases hstep ∅ S.cheapSpanIndep_empty with ⟨_, hp'⟩
+    exact hred ⟨S', hc', by omega, hm'⟩
+
+lemma emptyBankReduced_no_const_base_input {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {g w : ℕ} (hg : g ∈ S.gateVars) (hw : w ∈ S.baseVars)
+    (hpin : (S.gates g).left = some w ∨ (S.gates g).right = some w) :
+    S.wireImpulse w ≠ 0 := by
+  have hleft_case :
+      ∀ (T : FairSemiCircuit n),
+        T.ComputesOnPairs f → T.IsEmptyBankReduced f →
+        g ∈ T.gateVars → w ∈ T.baseVars → (T.gates g).left = some w →
+        T.wireImpulse w ≠ 0 := by
+    intro T hcT hrT hgT hwT hlT himp0
+    let op := (T.gates g).op
+    let c₀ := T.evalVar 0 w
+    let cSlope := anfRight op + anfQuad op * c₀
+    let cOff := anfConst op + anfLeft op * c₀
+    have heval_g : ∀ u : ℕ → ZMod 2,
+        T.evalVar u g = cSlope * T.evalOpt u (T.gates g).right + cOff := by
+      intro u
+      rw [T.evalVar_gate u hgT, hlT]
+      dsimp only [evalOpt]
+      rw [T.evalVar_eq_const_of_wireImpulse_eq_zero hwT himp0 u, binaryOp_anf_eq (T.gates g).op]
+      dsimp only [op, c₀, cSlope, cOff]
+      ring
+    rcases zmod_two_eq_zero_or_one cSlope with hs0 | hs1
+    · rcases T.deleteSingleInputGate_psi_step ∅ hcT T.cheapSpanIndep_empty g hgT none
+          (Or.inl rfl) cOff
+          (fun u _ => by rw [heval_g u, hs0]; dsimp [evalOpt]; ring) with
+        ⟨hc', _, hp', hm'⟩
+      exact hrT ⟨_, hc', by omega, hm'⟩
+    · rcases T.deleteSingleInputGate_psi_step ∅ hcT T.cheapSpanIndep_empty g hgT
+          (T.gates g).right (Or.inr (Or.inr rfl)) cOff
+          (fun u _ => by rw [heval_g u, hs1]; ring) with
+        ⟨hc', _, hp', hm'⟩
+      exact hrT ⟨_, hc', by omega, hm'⟩
+  rcases hpin with hl | hr
+  · exact hleft_case S hcomp hred hg hw hl
+  · let S₁ := S.commuteSemiGate g
+    have hc₁ : S₁.ComputesOnPairs f := (S.commuteSemiGate_spec hcomp g).1
+    rcases S.commuteSemiGate_psi_eq ∅ g with ⟨_, hpsi₁, hmeas₁⟩
+    have hr₁ : S₁.IsEmptyBankReduced f := hred.of_le (le_of_eq hpsi₁) (le_of_eq hmeas₁)
+    have hl₁ : (S₁.gates g).left = some w := by
+      dsimp [S₁, commuteSemiGate]; simp [hr]
+    have himp_eq : S₁.wireImpulse w = S.wireImpulse w :=
+      wireImpulse_eq_of_eqRowSpace_mono S S₁ rfl (Finset.Subset.refl _)
+        (fun _ h1 h2 => (h2 h1).elim) le_rfl w hw
+    rw [← himp_eq]
+    exact hleft_case S₁ hc₁ hr₁ hg hw hl₁
+
+lemma emptyBankReduced_base_inputs_wireImpulse_ne {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {g vL vR : ℕ} (hg : g ∈ S.gateVars)
+    (hl : (S.gates g).left = some vL) (hr : (S.gates g).right = some vR)
+    (hvL : vL ∈ S.baseVars) (hvR : vR ∈ S.baseVars) :
+    S.wireImpulse vL ≠ S.wireImpulse vR := by
+  intro himp_eq
+  let op := (S.gates g).op
+  let δ : ZMod 2 := S.evalVar 0 vL + S.evalVar 0 vR
+  let cSlope : ZMod 2 := anfLeft op + anfRight op + anfQuad op * (1 + δ)
+  let cOff : ZMod 2 := anfConst op + anfRight op * δ
+  have hsq : ∀ a : ZMod 2, a * a = a := by
+    intro a; rcases zmod_two_eq_zero_or_one a with rfl | rfl <;> rfl
+  have heval_g : ∀ u : ℕ → ZMod 2,
+      S.evalVar u g = cSlope * S.evalOpt u (S.gates g).left + cOff := by
+    intro u
+    rw [S.evalVar_gate u hg, hl, hr]
+    dsimp only [evalOpt]
+    rw [S.evalVar_eq_add_const_of_wireImpulse_eq hvL hvR himp_eq u,
+      binaryOp_anf_eq (S.gates g).op]
+    dsimp only [op, δ, cSlope, cOff]
+    have ha2 : S.evalVar u vL * S.evalVar u vL = S.evalVar u vL := hsq _
+    calc
+      anfConst (S.gates g).op + anfLeft (S.gates g).op * S.evalVar u vL +
+          anfRight (S.gates g).op * (S.evalVar u vL + (S.evalVar 0 vL + S.evalVar 0 vR)) +
+          anfQuad (S.gates g).op * S.evalVar u vL *
+            (S.evalVar u vL + (S.evalVar 0 vL + S.evalVar 0 vR))
+          = anfConst (S.gates g).op + anfLeft (S.gates g).op * S.evalVar u vL +
+              anfRight (S.gates g).op * (S.evalVar u vL + (S.evalVar 0 vL + S.evalVar 0 vR)) +
+              anfQuad (S.gates g).op *
+                (S.evalVar u vL * S.evalVar u vL +
+                  S.evalVar u vL * (S.evalVar 0 vL + S.evalVar 0 vR)) := by ring
+      _ = (anfLeft (S.gates g).op + anfRight (S.gates g).op +
+            anfQuad (S.gates g).op * (1 + (S.evalVar 0 vL + S.evalVar 0 vR))) *
+            S.evalVar u vL +
+          (anfConst (S.gates g).op +
+            anfRight (S.gates g).op * (S.evalVar 0 vL + S.evalVar 0 vR)) := by
+            rw [ha2]; ring
+  rcases zmod_two_eq_zero_or_one cSlope with hs0 | hs1
+  · rcases S.deleteSingleInputGate_psi_step ∅ hcomp S.cheapSpanIndep_empty g hg none
+        (Or.inl rfl) cOff
+        (fun u _ => by rw [heval_g u, hs0]; dsimp [evalOpt]; ring) with
+      ⟨hc', _, hp', hm'⟩
+    exact hred ⟨_, hc', by omega, hm'⟩
+  · rcases S.deleteSingleInputGate_psi_step ∅ hcomp S.cheapSpanIndep_empty g hg
+        (S.gates g).left (Or.inr (Or.inl rfl)) cOff
+        (fun u _ => by rw [heval_g u, hs1]; ring) with
+      ⟨hc', _, hp', hm'⟩
+    exact hred ⟨_, hc', by omega, hm'⟩
+
+lemma emptyBankReduced_no_minimal_affine {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {g : ℕ} (hg : g ∈ S.gateVars)
+    (hl_base : ∀ v ∈ (S.gates g).left, v ∈ S.params ∪ S.auxVars)
+    (hr_base : ∀ v ∈ (S.gates g).right, v ∈ S.params ∪ S.auxVars) :
+    anfQuad (S.gates g).op = 1 := by
+  rcases zmod_two_eq_zero_or_one (anfQuad (S.gates g).op) with h0 | h1
+  · exfalso
+    rcases S.moveAffineGate_psi_step ∅ hcomp S.cheapSpanIndep_empty g hg h0 hl_base hr_base with
+      ⟨hc', _, hp', hm'⟩
+    exact hred ⟨_, hc', hp', hm'⟩
+  · exact h1
+
+lemma emptyBankReduced_no_samePair_gate {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {g p : ℕ} (hg : g ∈ S.gateVars) (hp : p ∈ S.pairedVars) :
+    ¬ ((S.gates g).left = some p ∧ (S.gates g).right = some (S.partner p)) := by
+  rintro ⟨hl, hr⟩
+  rcases S.moveSamePairGate_psi_step ∅ hcomp S.cheapSpanIndep_empty g p hg hp hl hr with
+    ⟨hc', _, hp', hm'⟩
+  exact hred ⟨_, hc', hp', hm'⟩
+
+lemma emptyBankReduced_two_le_eqChildren_u0Aux {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {v : ℕ} (hv_aux : v ∈ S.auxVars) (hv_u0 : v ∈ S.u0Vars) :
+    2 ≤ (S.eqChildren v).card := by
+  have hge1 : 1 ≤ (S.eqChildren v).card := by
+    by_contra hlt1
+    have hcard0 : (S.eqChildren v).card = 0 := by omega
+    have hemp : S.eqChildren v = ∅ := Finset.card_eq_zero.mp hcard0
+    have hle_ker : S.eqRowSpace ≤ LinearMap.ker (projOn {v}) := by
+      rw [eqRowSpace, Submodule.span_le]
+      intro y hy
+      rcases Finset.mem_image.mp (Finset.mem_coe.mp hy) with ⟨e, he, rfl⟩
+      change S.eqRow e ∈ LinearMap.ker (projOn {v})
+      rw [mem_ker_projOn_iff]
+      intro q hq
+      rw [Finset.mem_singleton.mp hq]
+      unfold eqRow
+      rw [finsetVec_apply]
+      have hnot : v ∉ S.eqTerms e := fun hve => by
+        have hm : e ∈ S.eqChildren v := Finset.mem_filter.mpr ⟨he, hve⟩
+        rw [hemp] at hm; exact Finset.notMem_empty _ hm
+      simp [hnot]
+    have h0 := (mem_ker_projOn_iff {v} (S.auxImpulseRow v)).mp
+      (hle_ker (S.auxImpulseRow_mem_eqRowSpace hv_aux)) v (Finset.mem_singleton_self _)
+    rw [S.auxImpulseRow_apply hv_aux v] at h0
+    simp at h0
+  by_contra hlt2
+  have hcard1 : (S.eqChildren v).card = 1 := by omega
+  rcases Finset.card_eq_one.mp hcard1 with ⟨eElim, heq_only⟩
+  have he : eElim ∈ S.eqIds := by
+    have hm : eElim ∈ S.eqChildren v := by rw [heq_only]; exact Finset.mem_singleton_self _
+    exact (Finset.mem_filter.mp hm).1
+  rcases (S.gateOutDeg_eq_zero_iff v).mp (Finset.mem_filter.mp hv_u0).2 with ⟨hg_emp, hout_ne⟩
+  rcases S.deleteIsolatedAuxEquation_psi_step ∅ hcomp S.cheapSpanIndep_empty eElim v he hv_aux
+      heq_only hg_emp hout_ne with
+    ⟨hc', _, hp', hm'⟩
+  have her : (∅ : Finset ℕ).erase v = ∅ := rfl
+  rw [her] at hp'
+  exact hred ⟨_, hc', hp', hm'⟩
+
+/-- **Minimal Gate Characterization in Empty-Bank Reduced States (`d + 1 ≤ S.effDim`)**:
+every empty-bank reduced state computing a dimension-`d` affine disperser at `d + 1 ≤ S.effDim` has
+at least `2` gates, a nonminimal output gate `wOut`, and at least one `topo`-minimal quadratic gate
+`gMin ≠ wOut` with nonempty `gateChildren gMin` reading two distinct non-partner base wires
+`vL, vR ∈ S.baseVars` with nonzero, distinct `wireImpulse`s. -/
+theorem emptyBankReduced_minimal_gate_exists {n d : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim) (hred : S.IsEmptyBankReduced f) :
+    2 ≤ S.gateVars.card ∧
+    ∃ (wOut gMin vL vR : ℕ),
+      wOut ∈ S.gateVars ∧
+      S.output.wire = some wOut ∧
+      gMin ∈ S.gateVars ∧
+      (∀ g ∈ S.gateVars, S.topo gMin ≤ S.topo g) ∧
+      gMin ≠ wOut ∧
+      (S.gateChildren gMin).Nonempty ∧
+      anfQuad (S.gates gMin).op = 1 ∧
+      (S.gates gMin).left = some vL ∧
+      (S.gates gMin).right = some vR ∧
+      vL ∈ S.baseVars ∧
+      vR ∈ S.baseVars ∧
+      vL ≠ vR ∧
+      S.wireImpulse vL ≠ 0 ∧
+      S.wireImpulse vR ≠ 0 ∧
+      S.wireImpulse vL ≠ S.wireImpulse vR ∧
+      (∀ p ∈ S.pairedVars, ¬ (vL = p ∧ vR = S.partner p)) := by
+  have htwo := S.two_le_card_gateVars_of_computes_disperser hdisp hcomp heff
+  rcases S.output_is_nonminimal_gate_of_computes_affineDisperser hdisp hcomp heff with
+    ⟨wOut, hwOut_gate, hwOut_wire, hnot_min_out⟩
+  have hnon : S.gateVars.Nonempty := Finset.card_pos.mp (by omega)
+  rcases exists_min_topo_mem S.gateVars S.topo hnon with ⟨gMin, hgMin, hmin_topo⟩
+  have hl_base : ∀ v ∈ (S.gates gMin).left, v ∈ S.params ∪ S.auxVars := by
+    intro v hv
+    rcases S.gate_left_valid gMin hgMin v hv with ⟨hun, hlt⟩
+    rcases Finset.mem_union.mp hun with hvb | hvg
+    · exact hvb
+    · exact (Nat.not_lt_of_ge (hmin_topo v hvg) (hlt hvg)).elim
+  have hr_base : ∀ v ∈ (S.gates gMin).right, v ∈ S.params ∪ S.auxVars := by
+    intro v hv
+    rcases S.gate_right_valid gMin hgMin v hv with ⟨hun, hlt⟩
+    rcases Finset.mem_union.mp hun with hvb | hvg
+    · exact hvb
+    · exact (Nat.not_lt_of_ge (hmin_topo v hvg) (hlt hvg)).elim
+  have hgMin_ne_out : gMin ≠ wOut := fun h => hnot_min_out (h ▸ ⟨hl_base, hr_base⟩)
+  have hout_ne_gMin : S.output.wire ≠ some gMin := by
+    rw [hwOut_wire]; exact fun h => hgMin_ne_out (Option.some.inj h).symm
+  have hch_non : (S.gateChildren gMin).Nonempty :=
+    S.emptyBankReduced_no_dead_gate hcomp hred gMin hgMin hout_ne_gMin
+  have hno_none := S.emptyBankReduced_no_const_pin hcomp hred hgMin
+  have hl_some : ∃ vL, (S.gates gMin).left = some vL := by
+    cases hl : (S.gates gMin).left with
+    | none => exact (hno_none.1 hl).elim
+    | some vL => exact ⟨vL, rfl⟩
+  have hr_some : ∃ vR, (S.gates gMin).right = some vR := by
+    cases hr : (S.gates gMin).right with
+    | none => exact (hno_none.2 hr).elim
+    | some vR => exact ⟨vR, rfl⟩
+  rcases hl_some with ⟨vL, hl⟩
+  rcases hr_some with ⟨vR, hr⟩
+  have hvL_b : vL ∈ S.baseVars := hl_base vL hl
+  have hvR_b : vR ∈ S.baseVars := hr_base vR hr
+  have hquad : anfQuad (S.gates gMin).op = 1 :=
+    S.emptyBankReduced_no_minimal_affine hcomp hred hgMin hl_base hr_base
+  have himpL_ne0 : S.wireImpulse vL ≠ 0 :=
+    S.emptyBankReduced_no_const_base_input hcomp hred hgMin hvL_b (Or.inl hl)
+  have himpR_ne0 : S.wireImpulse vR ≠ 0 :=
+    S.emptyBankReduced_no_const_base_input hcomp hred hgMin hvR_b (Or.inr hr)
+  have himp_ne : S.wireImpulse vL ≠ S.wireImpulse vR :=
+    S.emptyBankReduced_base_inputs_wireImpulse_ne hcomp hred hgMin hl hr hvL_b hvR_b
+  have hvL_ne_vR : vL ≠ vR := fun h => himp_ne (h ▸ rfl)
+  have hno_sp : ∀ p ∈ S.pairedVars, ¬ (vL = p ∧ vR = S.partner p) := by
+    intro p hp ⟨h1, h2⟩
+    exact S.emptyBankReduced_no_samePair_gate hcomp hred hgMin hp
+      ⟨hl.trans (congrArg Option.some h1), hr.trans (congrArg Option.some h2)⟩
+  exact ⟨htwo, wOut, gMin, vL, vR, hwOut_gate, hwOut_wire, hgMin, hmin_topo, hgMin_ne_out,
+    hch_non, hquad, hl, hr, hvL_b, hvR_b, hvL_ne_vR, himpL_ne0, himpR_ne0, himp_ne, hno_sp⟩
+
+/-- **Empty-Bank Two-Unpaired Minimal-Gate Saturation
+(`emptyBankReduced_no_two_unpaired_minimal_gate`)**:
+in any empty-bank reduced state `S` (`d + 1 ≤ S.effDim`), no minimal gate `g ∈ S.gateVars`
+(`vL, vR ∈ S.baseVars`) has `𝔽₂`-linearly independent `unpairedParams`-impulses. -/
+theorem emptyBankReduced_no_two_unpaired_minimal_gate {n d : ℕ}
+    (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f)
+    (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim) (hred : S.IsEmptyBankReduced f)
+    {g vL vR : ℕ} (hg : g ∈ S.gateVars)
+    (hl : (S.gates g).left = some vL) (hr : (S.gates g).right = some vR)
+    (hvL : vL ∈ S.baseVars) (hvR : vR ∈ S.baseVars) :
+    projOn S.unpairedParams (S.wireImpulse vL) = 0 ∨
+    projOn S.unpairedParams (S.wireImpulse vR) = 0 ∨
+    projOn S.unpairedParams (S.wireImpulse vL) = projOn S.unpairedParams (S.wireImpulse vR) := by
+  by_contra hnot
+  push Not at hnot
+  rcases hnot with ⟨hL_ne0, hR_ne0, hLR_ne⟩
+  have hquad : anfQuad (S.gates g).op = 1 :=
+    S.emptyBankReduced_no_minimal_affine hcomp hred hg
+      (fun v hv => by rw [hl, Option.mem_def, Option.some.injEq] at hv; subst hv; exact hvL)
+      (fun v hv => by rw [hr, Option.mem_def, Option.some.injEq] at hv; subst hv; exact hvR)
+  have hg_ne_out : S.output.wire ≠ some g := by
+    intro hout_g
+    rcases S.output_is_nonminimal_gate_of_computes_affineDisperser hdisp hcomp heff with
+      ⟨wOut', _, hout', hnonmin⟩
+    have hgw : wOut' = g := Option.some.inj (hout'.symm.trans hout_g)
+    subst hgw
+    apply hnonmin
+    refine ⟨fun v hv => ?_, fun v hv => ?_⟩
+    · rw [hl, Option.mem_def, Option.some.injEq] at hv; subst hv; exact hvL
+    · rw [hr, Option.mem_def, Option.some.injEq] at hv; subst hv; exact hvR
+  have hch_g : (S.gateChildren g).Nonempty :=
+    S.emptyBankReduced_no_dead_gate hcomp hred g hg hg_ne_out
+  have hL_cheap_ne0 : projOn S.cheapCoords (S.wireImpulse vL) ≠ 0 := by
+    intro h0; apply hL_ne0
+    ext z; rw [projOn_apply, Finsupp.coe_zero, Pi.zero_apply]
+    by_cases hzu : z ∈ S.unpairedParams
+    · have hzc : z ∈ S.cheapCoords :=
+        Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hzu).1,
+          fun hba => (Finset.mem_sdiff.mp hzu).2 (Finset.mem_filter.mp hba).1⟩
+      have hz0 : (projOn S.cheapCoords (S.wireImpulse vL)) z = 0 := by rw [h0]; rfl
+      rw [projOn_apply] at hz0; simpa [hzu, hzc] using hz0
+    · simp [hzu]
+  have hR_cheap_ne0 : projOn S.cheapCoords (S.wireImpulse vR) ≠ 0 := by
+    intro h0; apply hR_ne0
+    ext z; rw [projOn_apply, Finsupp.coe_zero, Pi.zero_apply]
+    by_cases hzu : z ∈ S.unpairedParams
+    · have hzc : z ∈ S.cheapCoords :=
+        Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hzu).1,
+          fun hba => (Finset.mem_sdiff.mp hzu).2 (Finset.mem_filter.mp hba).1⟩
+      have hz0 : (projOn S.cheapCoords (S.wireImpulse vR)) z = 0 := by rw [h0]; rfl
+      rw [projOn_apply] at hz0; simpa [hzu, hzc] using hz0
+    · simp [hzu]
+  have hLR_cheap_ne :
+      projOn S.cheapCoords (S.wireImpulse vL) ≠ projOn S.cheapCoords (S.wireImpulse vR) := by
+    intro hEq; apply hLR_ne
+    ext z; rw [projOn_apply, projOn_apply]
+    by_cases hzu : z ∈ S.unpairedParams
+    · have hzc : z ∈ S.cheapCoords :=
+        Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hzu).1,
+          fun hba => (Finset.mem_sdiff.mp hzu).2 (Finset.mem_filter.mp hba).1⟩
+      have hzEq : (projOn S.cheapCoords (S.wireImpulse vL)) z =
+          (projOn S.cheapCoords (S.wireImpulse vR)) z := by rw [hEq]
+      rw [projOn_apply, projOn_apply] at hzEq; simpa [hzu, hzc] using hzEq
+    · simp [hzu]
+  have hdisj0 :
+      ∀ α β : ZMod 2,
+        α • projOn S.cheapCoords (S.wireImpulse vL) +
+          β • projOn S.cheapCoords (S.wireImpulse vR) ∈ S.cheapSpanSpace ∅ →
+        α = 0 ∧ β = 0 := by
+    intro α β hmem
+    rw [S.cheapSpanSpace_empty, Submodule.mem_bot] at hmem
+    rcases zmod_two_eq_zero_or_one α with rfl | rfl <;>
+      rcases zmod_two_eq_zero_or_one β with rfl | rfl
+    · exact ⟨rfl, rfl⟩
+    · simp only [zero_smul, one_smul, zero_add] at hmem
+      exact (hR_cheap_ne0 hmem).elim
+    · simp only [one_smul, zero_smul, add_zero] at hmem
+      exact (hL_cheap_ne0 hmem).elim
+    · simp only [one_smul] at hmem
+      have hEq : projOn S.cheapCoords (S.wireImpulse vL) =
+          projOn S.cheapCoords (S.wireImpulse vR) := by
+        ext z
+        have hz := congrArg (fun v : ℕ →₀ ZMod 2 => v z) hmem
+        simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.coe_zero, Pi.zero_apply] at hz
+        have hadd := congrArg (fun t : ZMod 2 => t + projOn S.cheapCoords (S.wireImpulse vR) z) hz
+        rw [add_assoc, zmod_two_add_self, add_zero, zero_add] at hadd
+        exact hadd
+      exact (hLR_cheap_ne hEq).elim
+  rcases S.disjointSpanCreatePair_psi_step ∅ hcomp S.cheapSpanIndep_empty hg hch_g hquad hl hr
+      hvL hvR hL_ne0 hR_ne0 hLR_ne hdisj0 with
+    ⟨S₃, hc₃, _, hpsi₃, hmeas₃⟩
+  exact hred ⟨S₃, hc₃, hpsi₃, hmeas₃⟩
+
+lemma projOn_params_wireImpulse {n : ℕ} (S : FairSemiCircuit n) (w : ℕ) :
+    projOn S.params (S.wireImpulse w) = S.wireImpulse w := by
+  ext z
+  rw [projOn_apply]
+  by_cases hz : z ∈ S.params
+  · simp [hz]
+  · rw [S.wireImpulse_apply]
+    simp [hz]
+
+/-- **Complete Zero-Pair Empty-Bank Discharging Theorem
+(`emptyBank_not_reduced_of_numPairs_eq_zero`)**:
+no circuit `S` with `S.numPairs = 0` computing a dimension-`d` affine disperser at
+`d + 1 ≤ S.effDim` can be empty-bank reduced (`S.IsEmptyBankReduced f → False`). -/
+theorem emptyBank_not_reduced_of_numPairs_eq_zero {n d : ℕ}
+    (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f)
+    (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim)
+    (hred : S.IsEmptyBankReduced f)
+    (hq0 : S.numPairs = 0) :
+    False := by
+  have hpv_card0 : S.pairedVars.card = 0 := by
+    have h2 := S.two_mul_numPairs_eq_card_pairedVars
+    omega
+  have hpv_emp : S.pairedVars = ∅ := Finset.card_eq_zero.mp hpv_card0
+  have hunp_eq : S.unpairedParams = S.params := by
+    unfold unpairedParams; rw [hpv_emp, Finset.sdiff_empty]
+  rcases S.emptyBankReduced_minimal_gate_exists hdisp hcomp heff hred with
+    ⟨_, _, gMin, vL, vR, _, _, hgMin, _, _, _, _, hl, hr, hvL, hvR, _,
+      himpL_ne0, himpR_ne0, himp_ne, _⟩
+  have hsat := S.emptyBankReduced_no_two_unpaired_minimal_gate hdisp hcomp heff hred
+    hgMin hl hr hvL hvR
+  rw [hunp_eq, S.projOn_params_wireImpulse vL, S.projOn_params_wireImpulse vR] at hsat
+  rcases hsat with h0 | h0 | hEq
+  · exact himpL_ne0 h0
+  · exact himpR_ne0 h0
+  · exact himp_ne hEq
+
+/-- Every empty-bank reduced state computing a dimension-`d` affine disperser at `d + 1 ≤ S.effDim`
+has at least one active parameter pair (`1 ≤ S.numPairs`). -/
+theorem emptyBankReduced_numPairs_pos_of_effDim_gt {n d : ℕ}
+    (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f)
+    (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim)
+    (hred : S.IsEmptyBankReduced f) :
+    1 ≤ S.numPairs := by
+  by_contra hlt
+  exact S.emptyBank_not_reduced_of_numPairs_eq_zero hdisp hcomp heff hred (by omega)
+
+/-- **Live-Aux-Free Gate-Isolated Paired Variable Credit (`ΔΨ ≤ -4` when non-`homFree`)**:
+in any circuit `S` computing `f` on `Z(P)`, if `p ∈ S.pairedVars` satisfies `S.gateOutDeg p = 0` and
+`∀ a ∈ S.liveVars ∩ S.auxVars, S.wireImpulse a p = 0`, then either `{p, S.partner p}` is already a
+`homFree` pair (`p ∈ S.homFreeHalfPairs ∨ S.partner p ∈ S.homFreeHalfPairs`), or setting
+`S.partner p ← 0` (`fixPairedZero (S.partner p)`) produces `S'` with `S'.ComputesOnPairs f`,
+`S'.psiPotential ∅ + 4 ≤ S.psiPotential ∅`, and `S'.fullMeasure < S.fullMeasure`. -/
+theorem liveAuxFree_unused_pairedVar_psi_drop_four_emptyBank {n : ℕ}
+    (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f)
+    {p : ℕ} (hp : p ∈ S.pairedVars)
+    (hd_p0 : S.gateOutDeg p = 0)
+    (hno_zero : ∀ a ∈ S.liveVars ∩ S.auxVars, S.wireImpulse a p = 0) :
+    (p ∈ S.homFreeHalfPairs ∨ S.partner p ∈ S.homFreeHalfPairs) ∨
+    ∃ S' : FairSemiCircuit n,
+      S'.ComputesOnPairs f ∧
+      S'.CheapSpanIndep ∅ ∧
+      S'.psiPotential ∅ + 4 ≤ S.psiPotential ∅ ∧
+      S'.fullMeasure < S.fullMeasure := by
+  by_cases hhf : p ∈ S.homFreeHalfPairs ∨ S.partner p ∈ S.homFreeHalfPairs
+  · exact Or.inl hhf
+  · right
+    push Not at hhf
+    rcases hhf with ⟨hp_nhf, hr_nhf⟩
+    let r := S.partner p
+    have hr_pv : r ∈ S.pairedVars := S.partner_mem p hp
+    have hpr : S.partner r = p := S.partner_invol p hp
+    rcases S.fixPairedZero_nonHomFree_psi_raw ∅ hcomp S.cheapSpanIndep_empty r hr_pv hr_nhf
+        (hpr.symm ▸ hp_nhf) with
+      ⟨R₀, hR₀_sub, _, hc', _, _, hu0_fn, _, hpsi_raw, hmeas'⟩
+    have hR₀_emp : R₀ = ∅ := Finset.subset_empty.mp hR₀_sub
+    subst hR₀_emp
+    let S' := S.fixPairedZero r hr_pv
+    have hr_par : r ∈ S.params := S.paired_sub hr_pv
+    have hp_par : p ∈ S.params := S.paired_sub hp
+    have hp_ne_r : p ≠ r := Ne.symm (S.partner_ne p hp)
+    have hr_not_u0 : r ∉ S.u0Vars := fun hu =>
+      (Finset.mem_sdiff.mp (Finset.mem_filter.mp hu).1).2 hr_pv
+    have hp_not_u0 : p ∉ S.u0Vars := fun hu =>
+      (Finset.mem_sdiff.mp (Finset.mem_filter.mp hu).1).2 hp
+    have hpv_sub : S'.pairedVars ⊆ S.pairedVars.erase r :=
+      Finset.erase_subset (S.partner r) (S.pairedVars.erase r)
+    rcases substSpecialization_core S S' r none 0 hr_par (by simp) rfl rfl rfl
+        (fun _ => rfl) rfl (fun _ => rfl) rfl hpv_sub (fun _ _ => rfl) hr_not_u0 (by simp) with
+      ⟨_, _, _, _, heq_map, _, hrkOn_old, _, _, _⟩
+    have hu0' : S'.u0Vars = insert p S.u0Vars := by
+      have h1 := hu0_fn (hpr ▸ hd_p0)
+      rwa [hpr] at h1
+    have hrk0_le : S'.rk0 ≤ S.rk0 := by
+      let W' := S'.eqRowSpace.map (projOn S'.u0Vars)
+      let W := S'.eqRowSpace.map (projOn S.u0Vars)
+      let π : W' →ₗ[ZMod 2] W :=
+        { toFun := fun w => ⟨projOn S.u0Vars w.1, by
+            rcases w.2 with ⟨y, hy, hy_eq⟩
+            refine ⟨y, hy, ?_⟩
+            rw [← hy_eq]
+            ext z
+            simp only [projOn_apply, hu0', Finset.mem_insert]
+            by_cases hzu : z ∈ S.u0Vars <;> simp [hzu]⟩
+          map_add' := fun a b => Subtype.ext (map_add (projOn S.u0Vars) a.1 b.1)
+          map_smul' := fun c a => Subtype.ext (map_smul (projOn S.u0Vars) c a.1) }
+      have hπ_inj : Function.Injective π := by
+        intro w₁ w₂ hEq
+        suffices hdiff : w₁ - w₂ = 0 by exact sub_eq_zero.mp hdiff
+        have hw_u0 : projOn S.u0Vars (w₁ - w₂).1 = 0 := by
+          have hEq_val : projOn S.u0Vars w₁.1 = projOn S.u0Vars w₂.1 := congrArg Subtype.val hEq
+          change projOn S.u0Vars (w₁.1 - w₂.1) = 0
+          rw [LinearMap.map_sub, hEq_val, sub_self]
+        rcases (w₁ - w₂).2 with ⟨y, hy, hy_eq⟩
+        rw [heq_map] at hy
+        rcases hy with ⟨v, hv_eq, rfl⟩
+        have hv_ker : ∀ z ∈ S.u0Vars, v z = 0 := by
+          intro z hz
+          have hzr : z ≠ r := fun h => hr_not_u0 (h ▸ hz)
+          have h0 := congrArg (fun f : ℕ →₀ ZMod 2 => f z) hw_u0
+          rw [← hy_eq] at h0
+          simp only [projOn_apply, hu0', Finset.mem_insert, hz, or_true, ↓reduceIte,
+            Finsupp.coe_zero, Pi.zero_apply, substLin_none_apply_of_ne r z v hzr] at h0
+          simpa using h0
+        have hvp0 : v p = 0 := by
+          rw [S.eqRowSpace_eq_sum_auxImpulseRow hv_eq, Finsupp.finsetSum_apply]
+          refine Finset.sum_eq_zero fun a ha => ?_
+          rw [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul]
+          by_cases ha_u0 : a ∈ S.u0Vars
+          · rw [hv_ker a ha_u0, zero_mul]
+          · have ha_live : a ∈ S.liveVars :=
+              Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ ha, ha_u0⟩
+            have ha_ne_p : p ≠ a := fun h =>
+              Finset.disjoint_left.mp S.disj_params_aux hp_par (h ▸ ha)
+            have ha_np : a ∉ S.params := fun h =>
+              Finset.disjoint_left.mp S.disj_params_aux h ha
+            have himp_ap : S.homImpulse p a = 0 := by
+              have h0 := hno_zero a (Finset.mem_inter.mpr ⟨ha_live, ha⟩)
+              rw [S.wireImpulse_apply] at h0
+              simpa [hp_par, ha_np, ha] using h0
+            rw [S.auxImpulseRow_apply ha p]
+            simp [ha_ne_p, hp_par, himp_ap]
+        apply Subtype.ext
+        rw [Submodule.coe_zero, ← hy_eq]
+        ext z
+        rw [projOn_apply, Finsupp.coe_zero, Pi.zero_apply]
+        by_cases hz' : z ∈ S'.u0Vars
+        · simp only [hz', ↓reduceIte]
+          rw [hu0'] at hz'
+          rcases Finset.mem_insert.mp hz' with hzp | hzu
+          · subst z
+            rw [substLin_none_apply_of_ne r p v hp_ne_r, hvp0]
+          · have hzr : z ≠ r := fun h => hr_not_u0 (h ▸ hzu)
+            rw [substLin_none_apply_of_ne r z v hzr, hv_ker z hzu]
+        · simp [hz']
+      have : Module.Finite (ZMod 2) W' :=
+        finiteDimensional_of_le_range_projOn S'.u0Vars W'
+          (by rintro _ ⟨y, _, rfl⟩; exact ⟨y, rfl⟩)
+      have : Module.Finite (ZMod 2) W :=
+        finiteDimensional_of_le_range_projOn S.u0Vars W
+          (by rintro _ ⟨y, _, rfl⟩; exact ⟨y, rfl⟩)
+      have hle_W : Module.finrank (ZMod 2) W' ≤ Module.finrank (ZMod 2) W :=
+        LinearMap.finrank_le_finrank_of_injective hπ_inj
+      have hW_eq : Module.finrank (ZMod 2) W = S.rk0 := hrkOn_old
+      change Module.finrank (ZMod 2) W' ≤ S.rk0
+      exact hW_eq ▸ hle_W
+    have hkfree_inc : S.kFree + 1 ≤ S'.kFree := by
+      have hcard_u0 : S'.u0Vars.card = S.u0Vars.card + 1 := by
+        rw [hu0', Finset.card_insert_of_notMem hp_not_u0]
+      have hb := S.rk0_le_card_u0Vars
+      unfold kFree
+      omega
+    have hsd0 : (∅ \ ∅ : Finset ℕ).card = 0 := by simp
+    change S'.psiPotential ∅ + 7 * ((S'.kFree : ℤ) - (S.kFree : ℤ)) ≤
+      S.psiPotential ∅ + 3 + ((∅ \ ∅ : Finset ℕ).card : ℤ) at hpsi_raw
+    rw [hsd0] at hpsi_raw
+    exact ⟨S', hc', S'.cheapSpanIndep_empty, by omega, hmeas'⟩
+
+/-- **Mixed Degree-`1` Paired Minimal-Gate Elimination (`ΔΨ ≤ -1 < 0`)**:
+in any empty-bank reduced state `S` (`d + 1 ≤ S.effDim`), no minimal gate `g₀ ∈ S.gateVars` can
+connect an unpaired-bearing live wire `v ∈ S.baseVars`
+(`projOn S.unpairedParams (S.wireImpulse v) ≠ 0`) to a degree-`1` live-aux-free paired parameter
+`p ∈ S.pairedVars` (`S.gateChildren p = {g₀}`,
+`∀ a ∈ S.liveVars ∩ S.auxVars, S.wireImpulse a p = 0`), regardless of `(S.gateChildren v).card`
+and regardless of `(S.gates g₀).op`'s polarity. -/
+theorem mixed_deg_one_paired_minimal_emptyBank_psi_step {n d : ℕ}
+    (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f)
+    (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim)
+    (hred : S.IsEmptyBankReduced f)
+    {g₀ v p : ℕ}
+    (hg₀ : g₀ ∈ S.gateVars)
+    (hv : v ∈ S.baseVars)
+    (hv_unp : projOn S.unpairedParams (S.wireImpulse v) ≠ 0)
+    (hp : p ∈ S.pairedVars)
+    (hpins :
+      ((S.gates g₀).left = some v ∧ (S.gates g₀).right = some p) ∨
+      ((S.gates g₀).left = some p ∧ (S.gates g₀).right = some v))
+    (hp_only : S.gateChildren p = {g₀})
+    (hp_no_aux : ∀ a ∈ S.liveVars ∩ S.auxVars, S.wireImpulse a p = 0) :
+    False := by
+  have hno_dead := S.emptyBankReduced_no_dead_gate hcomp hred
+  have hqhf0 := (S.emptyBankReduced_homFreeHalfPairs_eq_empty hcomp hred).2
+  rcases S.output_is_nonminimal_gate_of_computes_affineDisperser hdisp hcomp heff with
+    ⟨wOut, hwOut_gv, hwOut_wire, _⟩
+  have hout_ne_p : S.output.wire ≠ some p := by
+    rw [hwOut_wire]
+    intro h
+    exact Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hp)
+      ((Option.some.inj h) ▸ hwOut_gv)
+  have hquad : anfQuad (S.gates g₀).op = 1 := by
+    apply S.emptyBankReduced_no_minimal_affine hcomp hred hg₀
+    · intro z hz
+      rw [Option.mem_def] at hz
+      rcases hpins with ⟨hl, _⟩ | ⟨hl, _⟩ <;> rw [hl, Option.some.injEq] at hz <;> subst hz
+      · exact hv
+      · exact Finset.mem_union_left _ (S.paired_sub hp)
+    · intro z hz
+      rw [Option.mem_def] at hz
+      rcases hpins with ⟨_, hr⟩ | ⟨_, hr⟩ <;> rw [hr, Option.some.injEq] at hz <;> subst hz
+      · exact Finset.mem_union_left _ (S.paired_sub hp)
+      · exact hv
+  have hv_ne_p : v ≠ p := by
+    intro hEq
+    subst hEq
+    apply hv_unp
+    ext z
+    rw [projOn_apply, Finsupp.coe_zero, Pi.zero_apply]
+    by_cases hzu : z ∈ S.unpairedParams
+    · have hzp : z ≠ v := fun h => (Finset.mem_sdiff.mp hzu).2 (h ▸ hp)
+      rw [S.wireImpulse_apply]
+      simp [hzu, (Finset.mem_sdiff.mp hzu).1, S.paired_sub hp, hzp]
+    · simp [hzu]
+  -- Prepare `S₁` (via `swapParamAux` if `v ∈ S.auxVars`) with `v ∈ S₁.unpairedParams` and all
+  -- `p`-invariants preserved:
+  have hprep :
+      ∃ S₁ : FairSemiCircuit n,
+        S₁.ComputesOnPairs f ∧
+        S₁.psiPotential ∅ = S.psiPotential ∅ ∧
+        S₁.fullMeasure = S.fullMeasure ∧
+        S₁.effDim = S.effDim ∧
+        S₁.qHomFree = 0 ∧
+        S₁.pairedVars = S.pairedVars ∧
+        S₁.partner = S.partner ∧
+        S₁.gateVars = S.gateVars ∧
+        S₁.gates = S.gates ∧
+        S₁.output = S.output ∧
+        v ∈ S₁.unpairedParams ∧
+        (∀ a ∈ S₁.liveVars ∩ S₁.auxVars, S₁.wireImpulse a p = 0) := by
+    by_cases hvp : v ∈ S.params
+    · have hv_npv : v ∉ S.pairedVars := by
+        intro hpv
+        apply hv_unp
+        ext z; rw [projOn_apply, Finsupp.coe_zero, Pi.zero_apply]
+        by_cases hzu : z ∈ S.unpairedParams
+        · have hzv : z ≠ v := fun h => (Finset.mem_sdiff.mp hzu).2 (h ▸ hpv)
+          rw [S.wireImpulse_apply]
+          simp [hzu, (Finset.mem_sdiff.mp hzu).1, hvp, hzv]
+        · simp [hzu]
+      exact ⟨S, hcomp, rfl, rfl, rfl, hqhf0, rfl, rfl, rfl, rfl, rfl,
+        Finset.mem_sdiff.mpr ⟨hvp, hv_npv⟩, hp_no_aux⟩
+    · have hv_aux : v ∈ S.auxVars := by
+        rcases Finset.mem_union.mp hv with h1 | h2
+        · exact (hvp h1).elim
+        · exact h2
+      have hex_x : ∃ x ∈ S.unpairedParams, S.wireImpulse v x = 1 := by
+        by_contra hno; push Not at hno; apply hv_unp
+        ext z; rw [projOn_apply, Finsupp.coe_zero, Pi.zero_apply]
+        by_cases hzu : z ∈ S.unpairedParams
+        · simp only [hzu, ↓reduceIte]
+          rcases zmod_two_eq_zero_or_one (S.wireImpulse v z) with h0 | h1
+          · exact h0
+          · exact (hno z hzu h1).elim
+        · simp [hzu]
+      rcases hex_x with ⟨x, hx_unp, hxv1⟩
+      have hx_par : x ∈ S.params := (Finset.mem_sdiff.mp hx_unp).1
+      have hx_npv : x ∉ S.pairedVars := (Finset.mem_sdiff.mp hx_unp).2
+      have hhom : S.homImpulse x v = 1 := by
+        rw [S.wireImpulse_apply] at hxv1
+        simpa [hx_par, hvp, hv_aux] using hxv1
+      let S₁ := S.swapParamAux x v hx_unp hv_aux hhom
+      have hspec₁ := S.swapParamAux_spec hcomp x v hx_unp hv_aux hhom
+      rcases S.swapParamAux_psi_eq ∅ hcomp x v hx_unp hv_aux hhom with
+        ⟨_, _, hpsi₁, hmeas₁⟩
+      have hbase₁ : S₁.baseVars = S.baseVars := by
+        ext z
+        simp only [S₁, swapParamAux, baseVars, Finset.mem_union, Finset.mem_insert,
+          Finset.mem_erase]
+        constructor
+        · rintro ((rfl | ⟨_, hzp⟩) | (rfl | ⟨_, hza⟩))
+          · exact Or.inr hv_aux
+          · exact Or.inl hzp
+          · exact Or.inl hx_par
+          · exact Or.inr hza
+        · rintro (hzp | hza)
+          · by_cases hzx : z = x
+            · subst hzx; exact Or.inr (Or.inl rfl)
+            · exact Or.inl (Or.inr ⟨hzx, hzp⟩)
+          · by_cases hzv : z = v
+            · subst hzv; exact Or.inl (Or.inl rfl)
+            · exact Or.inr (Or.inr ⟨hzv, hza⟩)
+      have hu0₁ : S₁.u0Vars = S.u0Vars := by
+        ext z; simp only [u0Vars, Finset.mem_filter, Finset.mem_sdiff, hbase₁]; rfl
+      have hlive₁ : S₁.liveVars = S.liveVars := by
+        unfold liveVars; rw [hbase₁, hu0₁]
+      have heq₁ : S₁.eqRowSpace = S.eqRowSpace := rfl
+      have hqhf₁ : S₁.qHomFree = S.qHomFree := by
+        unfold qHomFree homFreeHalfPairs
+        classical
+        have hhalf₁ : S₁.halfPairs = S.halfPairs := rfl
+        have hpart_s : S₁.partner = S.partner := rfl
+        have hdeg₁ : ∀ z, S₁.gateOutDeg z = S.gateOutDeg z := fun _ => rfl
+        have hquot₁ : S₁.quotLiveSpace S₁.u0Vars = S.quotLiveSpace S.u0Vars := by
+          unfold quotLiveSpace; rw [heq₁, hu0₁, hlive₁]
+        simp [hhalf₁, hpart_s, hdeg₁, hquot₁]
+      have hv_unp₁ : v ∈ S₁.unpairedParams := by
+        have hv_npv : v ∉ S.pairedVars := fun hpv => hvp (S.paired_sub hpv)
+        exact Finset.mem_sdiff.mpr ⟨Finset.mem_insert_self v _, hv_npv⟩
+      have hp_no_aux₁ : ∀ a ∈ S₁.liveVars ∩ S₁.auxVars, S₁.wireImpulse a p = 0 := by
+        intro a ha
+        rcases Finset.mem_inter.mp ha with ⟨ha_l₁, ha_a₁⟩
+        have ha_l : a ∈ S.liveVars := hlive₁ ▸ ha_l₁
+        have hp_par₁ : p ∈ S₁.params := S₁.paired_sub hp
+        have ha_np₁ : a ∉ S₁.params := fun h =>
+          Finset.disjoint_left.mp S₁.disj_params_aux h ha_a₁
+        have hpa : p ≠ a := fun h => ha_np₁ (h ▸ hp_par₁)
+        have hmem_row : S₁.auxImpulseRow a ∈ S.eqRowSpace := by
+          rw [← heq₁]; exact S₁.auxImpulseRow_mem_eqRowSpace ha_a₁
+        have hval := congrArg (fun f : ℕ →₀ ZMod 2 => f p)
+          (S.eqRowSpace_eq_sum_auxImpulseRow hmem_row)
+        rw [S₁.auxImpulseRow_apply ha_a₁ p] at hval
+        simp only [hpa, ↓reduceIte, hp_par₁, Finsupp.finsetSum_apply, Finsupp.coe_smul,
+          Pi.smul_apply, smul_eq_mul] at hval
+        have hsum0 : (∑ b ∈ S.auxVars, S₁.auxImpulseRow a b * S.auxImpulseRow b p) = 0 := by
+          refine Finset.sum_eq_zero fun b hb => ?_
+          by_cases hb_u0 : b ∈ S.u0Vars
+          · have hba : b ≠ a := fun h => (Finset.mem_sdiff.mp ha_l).2 (h ▸ hb_u0)
+            have hb_np₁ : b ∉ S₁.params := by
+              intro hb_p₁
+              rcases Finset.mem_insert.mp hb_p₁ with hbv | hb_er
+              · subst hbv
+                have hv_deg0 : S.gateOutDeg b = 0 := (Finset.mem_filter.mp hb_u0).2
+                rcases (S.gateOutDeg_eq_zero_iff b).mp hv_deg0 with ⟨hemp_b, _⟩
+                have hg₀_in_b : g₀ ∈ S.gateChildren b := by
+                  refine Finset.mem_filter.mpr ⟨hg₀, ?_⟩
+                  rcases hpins with ⟨hl, _⟩ | ⟨_, hr⟩
+                  · exact Or.inl hl
+                  · exact Or.inr hr
+                rw [hemp_b] at hg₀_in_b
+                exact Finset.notMem_empty _ hg₀_in_b
+              · exact Finset.disjoint_left.mp S.disj_params_aux (Finset.mem_erase.mp hb_er).2 hb
+            rw [S₁.auxImpulseRow_apply ha_a₁ b]
+            simp [hba, hb_np₁]
+          · have hb_live : b ∈ S.liveVars :=
+              Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ hb, hb_u0⟩
+            have hp_par : p ∈ S.params := S.paired_sub hp
+            have hb_np : b ∉ S.params := fun h =>
+              Finset.disjoint_left.mp S.disj_params_aux h hb
+            have hpb : p ≠ b := fun h => hb_np (h ▸ hp_par)
+            have h0 := hp_no_aux b (Finset.mem_inter.mpr ⟨hb_live, hb⟩)
+            rw [S.wireImpulse_apply] at h0
+            have hhom0 : S.homImpulse p b = 0 := by simpa [hp_par, hb_np, hb] using h0
+            rw [S.auxImpulseRow_apply hb p]
+            simp [hpb, hp_par, hhom0]
+        rw [hsum0] at hval
+        rw [S₁.wireImpulse_apply]
+        simp [hp_par₁, ha_np₁, ha_a₁, hval]
+      exact ⟨S₁, hspec₁.1, hpsi₁, hmeas₁, hspec₁.2.2.2.1, hqhf₁.trans hqhf0,
+        rfl, rfl, rfl, rfl, rfl, hv_unp₁, hp_no_aux₁⟩
+  rcases hprep with ⟨S₁, hc₁, hpsi₁, hmeas₁, heff₁, hqhf₁, hpv₁, hpart₁, hgv₁, hgates₁,
+    hout₁, hv₁, hp_no_aux₁⟩
+  -- Pick `c : ZMod 2` annihilating `g₀` on `v`:
+  have hex_ann : ∃ c γ : ZMod 2,
+      (∀ b : ZMod 2, (S.gates g₀).left = some v → (S.gates g₀).op c b = γ) ∧
+      (∀ a : ZMod 2, (S.gates g₀).right = some v → (S.gates g₀).op a c = γ) := by
+    rcases hpins with ⟨hl, hr⟩ | ⟨hl, hr⟩
+    · rcases exists_annihilating_const_of_anfQuad_eq_one (S.gates g₀).op hquad true with
+        ⟨c, γ, hann⟩
+      refine ⟨c, γ, fun b _ => ?_, fun _ hr_v => ?_⟩
+      · simpa using hann c b
+      · exact (hv_ne_p (Option.some.inj (hr_v.symm.trans hr))).elim
+    · rcases exists_annihilating_const_of_anfQuad_eq_one (S.gates g₀).op hquad false with
+        ⟨c, γ, hann⟩
+      refine ⟨c, γ, fun _ hl_v => ?_, fun a _ => ?_⟩
+      · exact (hv_ne_p (Option.some.inj (hl_v.symm.trans hl))).elim
+      · simpa using hann a c
+  rcases hex_ann with ⟨c, γ, hannL, hannR⟩
+  have hdeg_v₁ : 1 ≤ S₁.gateOutDeg v := by
+    by_contra hlt
+    have hd0 : S₁.gateOutDeg v = 0 := by omega
+    have hch_emp : S₁.gateChildren v = ∅ := ((S₁.gateOutDeg_eq_zero_iff v).mp hd0).1
+    have hg₀_ch₁ : g₀ ∈ S₁.gateChildren v := by
+      refine Finset.mem_filter.mpr ⟨hgv₁.symm ▸ hg₀, ?_⟩
+      rw [hgates₁]
+      rcases hpins with ⟨hl, _⟩ | ⟨_, hr⟩
+      · exact Or.inl hl
+      · exact Or.inr hr
+    rw [hch_emp] at hg₀_ch₁
+    exact Finset.notMem_empty _ hg₀_ch₁
+  let S_fix := S₁.fixUnpairedConst v hv₁ c
+  have heff_fix_add : S_fix.effDim + 1 = S₁.effDim :=
+    (S₁.fixUnpairedConst_spec hc₁ v hv₁ c).2.2.2.1
+  rcases S₁.fixUnpairedConst_psi_raw ∅ hc₁ S₁.cheapSpanIndep_empty v hv₁ hdeg_v₁ c with
+    ⟨R₀, hR₀_sub, _, hc_fix, _, _, _, _, hpsi_fix_raw, hmeas_fix⟩
+  have hR₀_emp : R₀ = ∅ := Finset.subset_empty.mp hR₀_sub
+  subst hR₀_emp
+  have heff_fix : d ≤ S_fix.effDim := by omega
+  have hno_dead_fix :
+      ∀ u ∈ S_fix.gateVars, S_fix.output.wire ≠ some u → (S_fix.gateChildren u).Nonempty := by
+    intro u hu hout_u
+    have hu_S : u ∈ S.gateVars := hgv₁ ▸ hu
+    have hout_S : S.output.wire ≠ some u := by
+      intro h
+      apply hout_u
+      dsimp [S_fix, fixUnpairedConst, rerouteSemiOutput]
+      have huv : u ≠ v := fun hEq =>
+        Finset.disjoint_left.mp S₁.disj_params_gates (hEq ▸ (Finset.mem_sdiff.mp hv₁).1) hu
+      simp [hout₁, h, huv]
+    rcases hno_dead u hu_S hout_S with ⟨w, hw⟩
+    rcases Finset.mem_filter.mp hw with ⟨hw_gv, hwl | hwr⟩
+    · refine ⟨w, Finset.mem_filter.mpr ⟨hgv₁.symm ▸ hw_gv, Or.inl ?_⟩⟩
+      dsimp [S_fix, fixUnpairedConst, rerouteSemiGate]
+      rw [hgates₁, hwl]
+      have huv : u ≠ v := fun hEq =>
+        Finset.disjoint_left.mp S₁.disj_params_gates (hEq ▸ (Finset.mem_sdiff.mp hv₁).1) hu
+      simp [huv]
+    · refine ⟨w, Finset.mem_filter.mpr ⟨hgv₁.symm ▸ hw_gv, Or.inr ?_⟩⟩
+      dsimp [S_fix, fixUnpairedConst, rerouteSemiGate]
+      rw [hgates₁, hwr]
+      have huv : u ≠ v := fun hEq =>
+        Finset.disjoint_left.mp S₁.disj_params_gates (hEq ▸ (Finset.mem_sdiff.mp hv₁).1) hu
+      simp [huv]
+  let M₀ : Finset ℕ := {g₀}
+  let K_pin : Finset ℕ := S.gateChildren v
+  have hM₀_sub : M₀ ⊆ S_fix.gateVars :=
+    Finset.singleton_subset_iff.mpr (hgv₁.symm ▸ hg₀)
+  have hKpin_sub : K_pin ⊆ S_fix.gateVars := fun g hg =>
+    hgv₁.symm ▸ (Finset.mem_filter.mp hg).1
+  have hKpin_none : ∀ g ∈ K_pin, (S_fix.gates g).left = none ∨ (S_fix.gates g).right = none := by
+    intro g hg
+    dsimp [S_fix, fixUnpairedConst, rerouteSemiGate]
+    rw [hgates₁]
+    rcases (Finset.mem_filter.mp hg).2 with hl | hr
+    · left; simp [hl]
+    · right; simp [hr]
+  have hg₀_in_pin : g₀ ∈ K_pin := by
+    refine Finset.mem_filter.mpr ⟨hg₀, ?_⟩
+    rcases hpins with ⟨hl, _⟩ | ⟨_, hr⟩
+    · exact Or.inl hl
+    · exact Or.inr hr
+  have hM₀_min_fix : ∀ g ∈ M₀,
+      (∀ u ∈ S_fix.gateVars, (S_fix.gates g).left ≠ some u) ∧
+      (∀ u ∈ S_fix.gateVars, (S_fix.gates g).right ≠ some u) := by
+    intro g hg
+    rw [Finset.mem_singleton.mp hg]
+    constructor <;> intro u hu <;> dsimp [S_fix, fixUnpairedConst, rerouteSemiGate] <;>
+      rw [hgates₁]
+    · by_cases h1 : (S.gates g₀).left = some v
+      · simp [h1]
+      · simp only [h1, ↓reduceIte]
+        rcases hpins with ⟨hl, _⟩ | ⟨hl, _⟩
+        · exact (h1 hl).elim
+        · rw [hl]; intro h
+          exact Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hp)
+            ((Option.some.inj h).symm ▸ (hgv₁ ▸ hu))
+    · by_cases h1 : (S.gates g₀).right = some v
+      · simp [h1]
+      · simp only [h1, ↓reduceIte]
+        rcases hpins with ⟨_, hr⟩ | ⟨_, hr⟩
+        · rw [hr]; intro h
+          exact Finset.disjoint_left.mp S.disj_params_gates (S.paired_sub hp)
+            ((Option.some.inj h).symm ▸ (hgv₁ ▸ hu))
+        · exact (h1 hr).elim
+  have hM₀_val : ∀ g ∈ M₀, ∃ γ' : ZMod 2,
+      ∀ u : ℕ → ZMod 2, S_fix.inPairZeroSet u → S_fix.evalVar u g = γ' := by
+    intro g hg
+    rw [Finset.mem_singleton.mp hg]
+    refine ⟨γ, fun u _ => ?_⟩
+    have hg_gv : g₀ ∈ S_fix.gateVars := hgv₁.symm ▸ hg₀
+    have hg_hdr : S_fix.gates g₀ = rerouteSemiGate v none c (S.gates g₀) := by
+      change rerouteSemiGate v none c (S₁.gates g₀) = _
+      rw [hgates₁]
+    rw [S_fix.evalVar_gate u hg_gv, hg_hdr]
+    dsimp only [rerouteSemiGate]
+    rcases hpins with ⟨hl, hr⟩ | ⟨hl, hr⟩
+    · have hr_nv : (S.gates g₀).right ≠ some v := by
+        rw [hr]; exact fun h => hv_ne_p (Option.some.inj h).symm
+      simp only [hl, hr_nv, ↓reduceIte, evalOpt, zero_add]
+      exact hannL _ hl
+    · have hl_nv : (S.gates g₀).left ≠ some v := by
+        rw [hl]; exact fun h => hv_ne_p (Option.some.inj h).symm
+      simp only [hl_nv, hr, ↓reduceIte, evalOpt, zero_add]
+      exact hannR _ hr
+  rcases S_fix.exists_noneOrConstClosure_ge_two_mul_minimal_add_nonePin
+      hdisp hc_fix heff_fix hno_dead_fix M₀ K_pin hM₀_sub hM₀_val hM₀_min_fix
+      hKpin_sub hKpin_none with
+    ⟨K, hM₀_sub_K, hK_sub, hK_val, hcount⟩
+  rcases S_fix.deletePureAndConstGates_exists hc_fix K K_pin hK_sub hK_val
+      hKpin_sub hKpin_none with
+    ⟨S₃, hc₃, hpar₃, hpv₃, hpart₃, haux₃, heq₃, himp₃, _, hcard₃, hdeg0₃, hiso₃, hmeas_le₃, _⟩
+  rcases psiPotential_sub_gates_exact_credit_emptyBank S_fix S₃ hpar₃ hpv₃
+      (fun z _ => by rw [hpart₃]) haux₃ (le_of_eq heq₃) hdeg0₃ with
+    ⟨hkf_le₃, hqhf_le₃, helive_le₃, hexact₃⟩
+  -- Verify `S_fix.qHomFree = 0`, `S₃.gateOutDeg p = 0`, and `∀ a ∈ S₃.liveVars ∩ S₃.auxVars, S₃.wireImpulse a p = 0`:
+  have hv_par₁ : v ∈ S₁.params := (Finset.mem_sdiff.mp hv₁).1
+  have hv_not_u0₁ : v ∉ S₁.u0Vars := by
+    intro hu0
+    have hd0 : S₁.gateOutDeg v = 0 := (Finset.mem_filter.mp hu0).2
+    have h1 : S₁.gateChildren v = ∅ := ((S₁.gateOutDeg_eq_zero_iff v).mp hd0).1
+    have hg₀_ch₁ : g₀ ∈ S₁.gateChildren v := by
+      refine Finset.mem_filter.mpr ⟨hgv₁.symm ▸ hg₀, ?_⟩
+      rw [hgates₁]
+      exact (Finset.mem_filter.mp hg₀_in_pin).2
+    rw [h1] at hg₀_ch₁
+    exact Finset.notMem_empty _ hg₀_ch₁
+  have hpv_sub_fix : S_fix.pairedVars ⊆ S₁.pairedVars.erase v := fun q hq =>
+    Finset.mem_erase.mpr ⟨fun hqv => (Finset.mem_sdiff.mp hv₁).2 (hqv ▸ hq), hq⟩
+  rcases substSpecialization_core S₁ S_fix v none c hv_par₁ (by simp) rfl rfl rfl
+      (fun _ => rfl) rfl (fun _ => rfl) rfl hpv_sub_fix (fun _ _ => rfl)
+      hv_not_u0₁ (by simp) with
+    ⟨hbase_fix, _, _, hlive_sub_fix, _, himp_fix, _, _, _, _⟩
+  -- Note `S_fix` preserves `qHomFree = 0`? Even simpler: we don't even need `S_fix.qHomFree = 0`!
+  -- Look: either `p ∈ S₃.homFreeHalfPairs ∨ S₃.partner p ∈ S₃.homFreeHalfPairs`
+  -- (in which case `p`'s half-pair rep `q₀` is in `S₃.homFreeHalfPairs \ S_fix.homFreeHalfPairs`?
+  -- Wait: if `q₀` WAS ALREADY in `S_fix.homFreeHalfPairs`, then `S_fix.qHomFree ≥ 1`!),
+  -- OR `liveAuxFree_unused_pairedVar_psi_drop_four_emptyBank` on `S₃` drops `Ψ` by `-4`!
+  -- Wait: why wasn't `q₀` in `S_fix.homFreeHalfPairs`?! Because in `S_fix`, `g₀` STILL reads `some p` (`p ≠ v`!), so `S_fix.gateOutDeg p ≥ 1`!!
+  have hg₀_reads_p_fix : g₀ ∈ S_fix.gateChildren p := by
+    refine Finset.mem_filter.mpr ⟨hgv₁.symm ▸ hg₀, ?_⟩
+    dsimp [S_fix, fixUnpairedConst, rerouteSemiGate]
+    rw [hgates₁]
+    rcases hpins with ⟨_, hr⟩ | ⟨hl, _⟩
+    · right; simp [hr, hv_ne_p.symm]
+    · left; simp [hl, hv_ne_p.symm]
+  have hdeg_p_pos_fix : 1 ≤ S_fix.gateOutDeg p := by
+    by_contra hlt
+    have hd0 : S_fix.gateOutDeg p = 0 := by omega
+    have hemp := ((S_fix.gateOutDeg_eq_zero_iff p).mp hd0).1
+    rw [hemp] at hg₀_reads_p_fix
+    exact Finset.notMem_empty _ hg₀_reads_p_fix
+  have hp_not_hf_fix : p ∉ S_fix.homFreeHalfPairs ∧ S_fix.partner p ∉ S_fix.homFreeHalfPairs := by
+    constructor
+    · intro hmem
+      have hd0 : S_fix.gateOutDeg p = 0 := (S_fix.mem_homFreeHalfPairs_sub hmem).2.1
+      omega
+    · intro hmem
+      have hd0 : S_fix.gateOutDeg (S_fix.partner (S_fix.partner p)) = 0 :=
+        (S_fix.mem_homFreeHalfPairs_sub hmem).2.2
+      have hpr_fix : S_fix.partner (S_fix.partner p) = p :=
+        S_fix.partner_invol p (hpv₁.symm ▸ hp)
+      rw [hpr_fix] at hd0
+      omega
+  -- Prove `S₃.gateOutDeg p = 0`:
+  have hp_base_fix : p ∈ S_fix.baseVars :=
+    Finset.mem_union_left _ (S_fix.paired_sub (hpv₁.symm ▸ hp))
+  have hout_fix_ne_p : S_fix.output.wire ≠ some p := by
+    dsimp [S_fix, fixUnpairedConst, rerouteSemiOutput]
+    rw [hout₁]
+    by_cases h1 : S.output.wire = some v
+    · simp [h1]
+    · simp [h1, hout_ne_p]
+  have hch_p_sub_K : S_fix.gateChildren p ⊆ K := by
+    intro g hg
+    rcases Finset.mem_filter.mp hg with ⟨hg_gv, hgl | hgr⟩
+    · dsimp [S_fix, fixUnpairedConst, rerouteSemiGate] at hgl
+      rw [hgates₁] at hgl
+      by_cases h1 : (S.gates g).left = some v
+      · simp [h1] at hgl
+      · simp only [h1, ↓reduceIte] at hgl
+        have hg_S : g ∈ S.gateChildren p := Finset.mem_filter.mpr ⟨hgv₁ ▸ hg_gv, Or.inl hgl⟩
+        rw [hp_only, Finset.mem_singleton] at hg_S
+        subst hg_S
+        exact hM₀_sub_K (Finset.mem_singleton_self g)
+    · dsimp [S_fix, fixUnpairedConst, rerouteSemiGate] at hgr
+      rw [hgates₁] at hgr
+      by_cases h1 : (S.gates g).right = some v
+      · simp [h1] at hgr
+      · simp only [h1, ↓reduceIte] at hgr
+        have hg_S : g ∈ S.gateChildren p := Finset.mem_filter.mpr ⟨hgv₁ ▸ hg_gv, Or.inr hgr⟩
+        rw [hp_only, Finset.mem_singleton] at hg_S
+        subst hg_S
+        exact hM₀_sub_K (Finset.mem_singleton_self g)
+  have hdeg_p0₃ : S₃.gateOutDeg p = 0 :=
+    hiso₃ p hp_base_fix hout_fix_ne_p hch_p_sub_K
+  have hp_no_aux₃ : ∀ a ∈ S₃.liveVars ∩ S₃.auxVars, S₃.wireImpulse a p = 0 := by
+    intro a ha
+    rcases Finset.mem_inter.mp ha with ⟨ha_l₃, ha_a₃⟩
+    have ha_a_fix : a ∈ S_fix.auxVars := haux₃ ▸ ha_a₃
+    have ha_base_fix : a ∈ S_fix.baseVars := Finset.mem_union_right _ ha_a_fix
+    have hbase₃ : S₃.baseVars = S_fix.baseVars := by unfold baseVars; rw [hpar₃, haux₃]
+    have hu0_sub₃ := (psiPotential_sub_gates_le_of_same_base_sub_eqRow S_fix S₃ ∅
+      hpar₃ hpv₃ (fun z _ => by rw [hpart₃]) haux₃ (le_of_eq heq₃) hdeg0₃).1
+    have ha_l_fix : a ∈ S_fix.liveVars := by
+      rcases Finset.mem_sdiff.mp ha_l₃ with ⟨ha_b₃, ha_nu0₃⟩
+      exact Finset.mem_sdiff.mpr ⟨hbase₃ ▸ ha_b₃, fun hu0 => ha_nu0₃ (hu0_sub₃ hu0)⟩
+    have ha_l₁ : a ∈ S₁.liveVars := (Finset.mem_erase.mp (hlive_sub_fix ha_l_fix)).2
+    have ha_a₁ : a ∈ S₁.auxVars := ha_a_fix
+    rw [himp₃ a ha_base_fix, himp_fix a ha_base_fix,
+      substLin_none_apply_of_ne v p (S₁.wireImpulse a) hv_ne_p.symm]
+    exact hp_no_aux₁ a (Finset.mem_inter.mpr ⟨ha_l₁, ha_a₁⟩)
+  have hM₀_card : M₀.card = 1 := Finset.card_singleton g₀
+  have hsd0 : (∅ \ ∅ : Finset ℕ).card = 0 := by simp
+  change S_fix.psiPotential ∅ ≤ S₁.psiPotential ∅ + 5 + ((∅ \ ∅ : Finset ℕ).card : ℤ) at hpsi_fix_raw
+  rw [hsd0, hpsi₁] at hpsi_fix_raw
+  have hmeas_fix_lt : S_fix.fullMeasure < S.fullMeasure := hmeas₁ ▸ hmeas_fix
+  have hmeas₃_lt : S₃.fullMeasure < S.fullMeasure := lt_of_le_of_lt hmeas_le₃ hmeas_fix_lt
+  have hp_pv₃ : p ∈ S₃.pairedVars := by rw [hpv₃]; exact hpv₁.symm ▸ hp
+  rcases S₃.liveAuxFree_unused_pairedVar_psi_drop_four_emptyBank hc₃ hp_pv₃ hdeg_p0₃ hp_no_aux₃ with
+    hhf₃ | ⟨S₄, hc₄, _, hpsi₄, hmeas₄⟩
+  · -- `{p, partner p}` newly entered `S₃.homFreeHalfPairs`, so `S₃.qHomFree ≥ S_fix.qHomFree + 1`!
+    have hqhf_inc : S_fix.qHomFree + 1 ≤ S₃.qHomFree := by
+      have hsub_hf : S_fix.homFreeHalfPairs ⊆ S₃.homFreeHalfPairs := by
+        intro q hq
+        unfold homFreeHalfPairs at hq ⊢
+        classical
+        rcases Finset.mem_filter.mp hq with ⟨hq_hp, hd1, hd2, hquot0⟩
+        have hq_pv : q ∈ S_fix.pairedVars := (Finset.mem_filter.mp hq_hp).1
+        have hrq_pv : S_fix.partner q ∈ S_fix.pairedVars := S_fix.partner_mem q hq_pv
+        have hhalf_eq : S₃.halfPairs = S_fix.halfPairs := by
+          unfold halfPairs; rw [hpv₃, hpart₃]
+        have hu0_sub₃ := (psiPotential_sub_gates_le_of_same_base_sub_eqRow S_fix S₃ ∅
+          hpar₃ hpv₃ (fun z _ => by rw [hpart₃]) haux₃ (le_of_eq heq₃) hdeg0₃).1
+        have hbase₃ : S₃.baseVars = S_fix.baseVars := by unfold baseVars; rw [hpar₃, haux₃]
+        refine Finset.mem_filter.mpr ⟨hhalf_eq ▸ hq_hp,
+          hdeg0₃ q (Finset.mem_union_left _ (S_fix.paired_sub hq_pv)) hd1, ?_, ?_⟩
+        · rw [hpart₃]; exact hdeg0₃ _ (Finset.mem_union_left _ (S_fix.paired_sub hrq_pv)) hd2
+        · rintro _ ⟨y, ⟨hy_eq, hy_ker⟩, rfl⟩
+          rw [heq₃] at hy_eq
+          have hy_old : projOn S_fix.liveVars y ∈ S_fix.quotLiveSpace S_fix.u0Vars :=
+            ⟨y, ⟨hy_eq, ker_projOn_antitone hu0_sub₃ hy_ker⟩, rfl⟩
+          rcases hquot0 _ hy_old with ⟨hyq, hyrq⟩
+          have hq_l₃ : q ∈ S₃.liveVars := Finset.mem_sdiff.mpr
+            ⟨hbase₃.symm ▸ Finset.mem_union_left _ (S_fix.paired_sub hq_pv),
+              fun hu => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hu).1).2 (hpv₃ ▸ hq_pv)⟩
+          have hrq_l₃ : S_fix.partner q ∈ S₃.liveVars := Finset.mem_sdiff.mpr
+            ⟨hbase₃.symm ▸ Finset.mem_union_left _ (S_fix.paired_sub hrq_pv),
+              fun hu => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hu).1).2 (hpv₃ ▸ hrq_pv)⟩
+          have hq_l_f : q ∈ S_fix.liveVars := Finset.mem_sdiff.mpr
+            ⟨Finset.mem_union_left _ (S_fix.paired_sub hq_pv),
+              fun hu => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hu).1).2 hq_pv⟩
+          have hrq_l_f : S_fix.partner q ∈ S_fix.liveVars := Finset.mem_sdiff.mpr
+            ⟨Finset.mem_union_left _ (S_fix.paired_sub hrq_pv),
+              fun hu => (Finset.mem_sdiff.mp (Finset.mem_filter.mp hu).1).2 hrq_pv⟩
+          rw [hpart₃, projOn_apply, projOn_apply]
+          rw [projOn_apply] at hyq hyrq
+          simp only [hq_l_f, hrq_l_f, ↓reduceIte] at hyq hyrq
+          simp [hq_l₃, hrq_l₃, hyq, hyrq]
+      rcases hhf₃ with hp_hf | hr_hf
+      · have hnot : p ∉ S_fix.homFreeHalfPairs := hp_not_hf_fix.1
+        have hlt := Finset.card_lt_card
+          (Finset.ssubset_iff_subset_ne.mpr ⟨hsub_hf, fun hEq => hnot (hEq ▸ hp_hf)⟩)
+        unfold qHomFree; omega
+      · have hnot : S₃.partner p ∉ S_fix.homFreeHalfPairs := by
+          rw [hpart₃]; exact hp_not_hf_fix.2
+        have hlt := Finset.card_lt_card
+          (Finset.ssubset_iff_subset_ne.mpr ⟨hsub_hf, fun hEq => hnot (hEq ▸ hr_hf)⟩)
+        unfold qHomFree; omega
+    exact hred ⟨S₃, hc₃, by omega, hmeas₃_lt⟩
+  · exact hred ⟨S₄, hc₄, by omega, lt_trans hmeas₄ hmeas₃_lt⟩
+
 end FairSemiCircuit
 
 end TruthMines.PvsNPCircuitReductions
