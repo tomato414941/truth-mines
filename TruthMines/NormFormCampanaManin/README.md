@@ -45,7 +45,10 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   \sim c\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/K), m) - 1} \qquad (B \to \infty)
   $$
 
-  with **empty excluded thin set** ($Z = \emptyset$).
+  with **empty excluded thin set** ($Z = \emptyset$). Both the strictly positive leading constant
+  $c > 0$ and the power-saving exponent $\delta > 0$ are quantified existentially (rather than
+  asserting an explicit numerical formula for $\delta$ or identifying $c$ with Peyre and Moerman's
+  conjectural Tamagawa-measure constant).
 * When $K = \mathbb Q$ and $\omega_{\mathbb Z}$ is a $\mathbb Z$-basis of the ring of integers
   $\mathcal O_E$, [`badBasisPlaces_ratBasisOfIntBasis`](NormTorusHeight.lean) shows that
   `badBasisPlaces` equals the single archimedean place $S_\infty = \{\infty\}$, and
@@ -54,14 +57,16 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   Campana $\mathbb Z$-points $2$-to-$1$ with primitive integer vectors $x \in \mathbb Z^d_{\mathrm{prim}}$
   whose norm $|N_{\omega_{\mathbb Z}}(x)|$ is $m$-full ([`Campana.Full`](../Core/NumberTheory/Campana/Powerful.lean)).
   Consequently, [`powerful_values_norm_form_power_saving`](Main.lean) and
-  [`powerful_values_norm_form_asymptotic`](Main.lean) establish
+  [`powerful_values_norm_form_asymptotic`](Main.lean) establish the existence of a degree-$(b(\operatorname{Gal}(E/\mathbb Q), m) - 1)$
+  polynomial $Q = 2 P \in \mathbb R[X]$ with leading coefficient $c' = 2 c > 0$ and constants
+  $\delta > 0$, $C' > 0$ such that for all $B \ge 2$,
 
   $$
-  \#\bigl\{x \in \mathbb Z^d_{\mathrm{prim}} : H(x) \le B,\; |N_{\omega_{\mathbb Z}}(x)| \text{ is } m\text{-full}\bigr\}
-  = B^{1/m} Q(\log B) + O\!\left(B^{1/m - \delta}\right)
-  \sim 2 c\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/\mathbb Q), m) - 1}
+  \Bigl|\#\bigl\{x \in \mathbb Z^d_{\mathrm{prim}} : H(x) \le B,\; |N_{\omega_{\mathbb Z}}(x)| \text{ is } m\text{-full}\bigr\}
+  - B^{1/m} Q(\log B)\Bigr| \le C' B^{1/m - \delta},
   $$
 
+  and hence $\sim c'\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/\mathbb Q), m) - 1}$ as $B \to \infty$,
   unconditionally across all Galois extensions $E / \mathbb Q$ of degree $d \ge 2$ and all
   $m \ge 2$.
 
@@ -85,21 +90,30 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   the asymptotic formula **predicted by Conjecture 1.4** for weak Campana points on Galois
   norm-form varieties for general $(G, m)$—identifying the predicted exponent
   $b(G, m) = \#(\{w \in \mathbb N^d : \min(w) = 0, \sum_i w_i = m\} / G)$ and verifying its
-  agreement with Streeter (2022) when $d$ is prime or $\gcd(d, m) = 1$—without proving Conjecture
-  1.4 in the open $\gcd(d, m) > 1$ regime. In the companion paper
+  agreement with Streeter (2022) when $d$ is prime or $\gcd(d, m) = 1$—without proving the
+  asymptotic formula in the open $\gcd(d, m) > 1$ regime. (Moerman's Conjecture 1.4 also includes
+  a Tamagawa-measure interpretation of the leading constant $c$; our theorems prove $c > 0$
+  existentially along with the full log-polynomial expansion and existential power saving
+  $O(B^{1/m - \delta})$.) In the companion paper
   [Boaz Moerman, `arXiv:2512.16746v2` (Feb 2026), Theorem 1.1 & Remark 1.4](https://arxiv.org/abs/2512.16746),
   asymptotics for $\mathcal M$-points are proved only for **split** toric varieties, noting in
   Remark 1.4 that norm-form orbifolds are non-split Galois twists of $(\mathbb P^{d-1}, D_m)$.
-* **Geometric Campana and Darmon points on toric varieties:**
+* **Geometric Campana and Darmon points on toric varieties, and low-dimensional Campana modules in
+  `TruthMines`:**
   [Alec Shute and Sam Streeter, `arXiv:2410.02039` (2024)](https://arxiv.org/abs/2410.02039)
   established Manin-type asymptotics for **geometric** (ordinary) Campana and Darmon points on
   smooth toric varieties (where the log power on $(\mathbb P_K^{d-1}, \Delta_m^\omega)$ is $0$, as
   in Streeter Theorem 1.4), rather than weak Campana points or $m$-full values of norm forms.
+  Within `TruthMines`, [`BinaryCubicCampana`](../BinaryCubicCampana/README.md) treats squareful
+  ($m = 2$) values of two-variable separable binary cubic forms on $\mathbb P_{\mathbb Q}^1$, and
+  [`PlaneCubicCampana`](../PlaneCubicCampana/README.md) proves upper log-Manin exponent bounds on
+  smooth plane cubics, whereas the present module establishes exact power-saving asymptotics for
+  $d$-variable Galois norm forms on $\mathbb P_K^{d-1}$ across all $d \ge 2$ and all $m \ge 2$.
 
 ## Proof architecture
 
 1. **Galois-orbit Mackey double-coset identity ([`OrbitExponent.lean`](OrbitExponent.lean)):**
-   At each unramified finite place $v \notin S'(\omega)$ of $K$ with decomposition subgroup
+   At each unramified good finite place $v \notin S$ of $K$ with decomposition subgroup
    $D_v \le G$, the $q_v^{-m s}$ coefficient of the local Campana Fourier transform sums over
    $D_v$-fixed boundary weight vectors $w \in \Gamma_{M^\circ}(G, m)^{D_v}$.
    [`mackey_fixed_orbit_sum`](OrbitExponent.lean) decomposes this fixed-point sum across $G$-orbits
@@ -119,16 +133,40 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
    and local valuation formula [`ideleTransfer_single_degreeOnePlace`](SphericalGrossenchar.lean),
    and builds Tate's completed meromorphic continuation, functional equation, residue positivity
    [`SphericalGrossenchar.residueL1_pos`](SphericalGrossenchar.lean), and uniform vertical-strip
-   Phragmén–Lindelöf convexity bound
-   [`SphericalGrossenchar.uniform_L_vertical_strip_convexity`](SphericalGrossenchar.lean) for
-   arbitrary (ramified and archimedean-frequency-carrying) spherical Größencharaktere
-   $\chi \circ \Phi_o$ over every intermediate field $F_o$.
-4. **Toric Poisson summation, Weyl-chamber archimedean decay, and Perron contour shift
+   Phragmén–Lindelöf convexity bounds
+   ([`SphericalGrossenchar.uniform_vertical_strip_convexity`](SphericalGrossenchar.lean) and
+   [`SphericalGrossenchar.poleRemovedL1_vertical_strip_convexity`](SphericalGrossenchar.lean)) for
+   spherical Größencharaktere $\chi \circ \Phi_o$ over every intermediate field $F_o$.
+4. **Spherical toric quotient and Poisson summation ([`ToricPoisson.lean`](ToricPoisson.lean)):**
+   Projects $\mathbb I_E$ onto the locally compact abelian group
+   `ToricGroup = ArchToricSpace × DiscToricSpace` ([`ideleToToric`](ToricPoisson.lean)), factoring
+   out **both** the base-field idèles $\mathbb I_K$ and the full archimedean maximal compact
+   unit-norm subgroup (`‖z_w‖ = 1` for all $w \mid \infty_E$) together with the finite-place
+   Campana level subgroup, so every character $\chi \in \widehat{G / \Lambda}$ lifts to a genuinely
+   spherical Größencharakter ([`toSphericalGrossenchar`](ToricPoisson.lean)). Proves compactness of
+   $G / \Lambda$ ([`compactSpace_toricQuotient`](ToricPoisson.lean)), finiteness of the root-of-unity
+   projection kernel on $T(K) = E^\times / K^\times$ ([`finite_ker_torusToToricHom`](ToricPoisson.lean)),
+   and the exact Poisson summation identity on $T(K)$ (`toric_poisson_summation`).
+5. **Weyl-chamber archimedean transform, all-place Mackey Euler regularization, and leading-constant
+   positivity ([`ChamberAndEuler.lean`](ChamberAndEuler.lean)):**
+   Evaluates the archimedean toric height Fourier transform in closed form via Weyl-chamber
+   decomposition ([`archFiber_weylChamber_integral`](ChamberAndEuler.lean)), proves weighted
+   dyadic-annulus summability absorbing the accumulated Phragmén–Lindelöf convexity exponent across
+   all $b(G, m)$ orbit fields ([`summable_weighted_archTransformFormula`](ChamberAndEuler.lean)),
+   factors the discrete Fourier transform across **all** finite places (unramified good places and
+   the finite set `badEulerPlaces` of ramified, $S$-, or bad-basis places) into a uniformly bounded
+   holomorphic Euler product on $\operatorname{Re}(s) > \bigl(1 - \frac{1}{2(m+1)}\bigr)/m$ times
+   $\prod_o L(m s, \chi \circ \Phi_o)$ ([`discFourier_eq_globalRegEuler_mul_L`](ChamberAndEuler.lean)),
+   and proves unconditional strict positivity of the normalized critical value at $s = 1/m$ by
+   character orthogonality over the finite $m$-torsion maximal-pole subgroup `maxPoleSubgroup` and
+   minorization by the restricted good-place weight-$m$ Euler product
+   ([`campanaRegZeta_real_pos_at_inv_m`](ChamberAndEuler.lean),
+   [`campana_zeta_meromorphic_regularization`](ChamberAndEuler.lean)).
+6. **Two-fold smoothed Perron contour shift and quadratic second-difference unsmoothing
    ([`MackeyRegularization.lean`](MackeyRegularization.lean), [`Main.lean`](Main.lean)):**
-   Combines the global Mackey factorization
-   $\widehat H(s, \chi) = G(s, \chi) \prod_{o \in \Gamma_{M^\circ}(G, m)/G} L(m s, \chi \circ \Phi_o)$
-   with the closed-form fiberwise Weyl-chamber transform on the archimedean toric hyperplanes
-   $V_{T, v}$ ($v \mid \infty_K$) and ball-packing lattice convolution on $\Lambda_\infty \subset \widehat V_T$
-   to establish $L^1$ convergence on the shifted contour $\operatorname{Re}(s) = (1 - \eta)/m$,
-   extracting the pole of order $b(G, m)$ at $s = 1/m$ with strictly positive leading constant and
-   power-saving error $O(B^{1/m - \delta})$.
+   Applies two-fold logarithmic Perron smoothing, shifts the vertical contour past $s = 1/m$ to
+   $\operatorname{Re}(s) = (1 - \eta)/m$ using iterated `dslope` Taylor–Laurent extraction and the
+   $(1 + |\operatorname{Im}(s)|)^{1/4}$ vertical-strip bound, and unsmooths via quadratic second
+   differences at step $\tau = \frac{1}{8} B^{-\eta/(3m)}$ to establish
+   [`mackey_campana_tauberian_power_saving`](MackeyRegularization.lean) with residual power saving
+   $\delta = \eta / (6 m) > 0$.

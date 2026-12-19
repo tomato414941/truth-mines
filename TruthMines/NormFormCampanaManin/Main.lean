@@ -28,10 +28,14 @@ general Log-Manin conjecture for `𝓜`-points and computed its conjectural pred
 `b(G, m) = #({w ∈ ℕ^d : min(w) = 0, ∑_i w_i = m} / G)` for arbitrary `(G, m)`.
 
 This module establishes the unconditional Log-Manin asymptotic formula (with full log-polynomial
-main term, strictly positive leading constant `c > 0`, empty excluded thin set `Z = ∅`, and
-power-saving error term `O(B^{1/m - δ})`) for **all** Galois extensions `E / K` of degree
+main term of exact degree `orbitExponent Gal(E/K) m - 1`, existential strictly positive leading
+constant `c = P.leadingCoeff > 0`, empty excluded thin set `Z = ∅`, and existential power-saving
+error term `O(B^{1/m - δ})` for some `δ > 0`) for **all** Galois extensions `E / K` of degree
 `d ≥ 2` and **all** weights `m ≥ 2`, together with the corresponding unconditional asymptotic for
-primitive integer vectors producing `m`-full values of integral Galois norm forms over `ℚ`.
+primitive integer vectors producing `m`-full values of integral Galois norm forms over `ℚ`. Note
+that both the leading constant `c > 0` and the power-saving exponent `δ > 0` are quantified
+existentially (without asserting an explicit numerical value for `δ` or identifying `c` with
+Peyre and Moerman's conjectural Tamagawa-measure constant formula).
 -/
 
 open Filter Finset Topology
@@ -136,8 +140,9 @@ private lemma tendsto_ratio_of_log_poly_power_saving
 
 /-- **Unconditional Log-Manin Asymptotic with Power-Saving Error for Weak Campana Points on General
 Galois Norm-Form Varieties** (resolving the composite non-coprime open regime `gcd([E : K], m) > 1`
-of Streeter, *Math. Z.* **301** (2022), Theorem 1.1 & Note 5.16, and proving unconditionally the
-conjectural prediction of Moerman, `arXiv:2512.07654v3` (2026), Conjecture 1.4 & §9.5 Theorem 9.1):
+of Streeter, *Math. Z.* **301** (2022), Theorem 1.1 & Note 5.16, and establishing unconditionally
+the Log-Manin growth rate and Galois-orbit log-power exponent predicted by Moerman,
+`arXiv:2512.07654v3` (2026), Conjecture 1.4 & §9.5 Theorem 9.1):
 
 For every Galois extension `E / K` of number fields of degree `[E : K] ≥ 2`, every `K`-basis `ω`
 of `E`, every Campana weight `m ≥ 2`, and every finite set of places `S` of `K` containing
@@ -145,7 +150,7 @@ of `E`, every Campana weight `m ≥ 2`, and every finite set of places `S` of `K
 `orbitExponent Gal(E/K) m - 1` with strictly positive leading coefficient `P.leadingCoeff > 0`
 and constants `δ > 0`, `C > 0` such that for all `B ≥ 2`,
 `|N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) - B^{1/m} P(log B)| ≤ C B^{1/m - δ}`
-with empty excluded thin set (`Z = ∅`). -/
+with empty excluded thin set (`Z = ∅`). Both `P.leadingCoeff > 0` and `δ > 0` are existential. -/
 theorem weak_campana_log_manin_power_saving
     {K E ι : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [Fintype ι] [DecidableEq Gal(E/K)]

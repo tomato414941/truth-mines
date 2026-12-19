@@ -3,5 +3,7 @@ module
 public import TruthMines.NormFormCampanaManin.OrbitExponent
 public import TruthMines.NormFormCampanaManin.NormTorusHeight
 public import TruthMines.NormFormCampanaManin.SphericalGrossenchar
+public import TruthMines.NormFormCampanaManin.ToricPoisson
+public import TruthMines.NormFormCampanaManin.ChamberAndEuler
 public import TruthMines.NormFormCampanaManin.MackeyRegularization
 public import TruthMines.NormFormCampanaManin.Main
