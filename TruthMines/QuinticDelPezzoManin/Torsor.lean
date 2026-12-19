@@ -749,7 +749,7 @@ def torsorSearchBox (B : ℝ) : Finset RawTorsor :=
       m2 := (w0 * s1 + w1 * s0) / w2,
       s0 := s0, s1 := s1, s2 := s2 }
 
-private lemma mem_torsorSearchBox {d : ℤ} {B : ℝ} {k : Fin 3} {t : RawTorsor}
+lemma mem_torsorSearchBox {d : ℤ} {B : ℝ} {k : Fin 3} {t : RawTorsor}
     (ht : IsTorsorTuple d t) (hB : (t.chamberHeight k : ℝ) ≤ B) :
     t ∈ torsorSearchBox B := by
   rcases ht with ⟨hu0, hw0, hw1, hw2, _, _, _, _, _, _, hlin0, hlin1, hlin2, _⟩
