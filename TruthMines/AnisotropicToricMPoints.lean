@@ -2,4 +2,5 @@ module
 
 public import TruthMines.AnisotropicToricMPoints.Defs
 public import TruthMines.AnisotropicToricMPoints.AnisotropicTorusAdeles
+public import TruthMines.AnisotropicToricMPoints.ArchimedeanFanTransform
 public import TruthMines.AnisotropicToricMPoints.Main
