@@ -3,21 +3,21 @@ import TruthMines.QuinticDelPezzoManin.PadicDensity
 import TruthMines.QuinticDelPezzoManin.Torsor
 
 /-!
-# Dyadic Cusp, Chamber-Sliver, and Polytope-Boundary Truncation on the Universal Torsor
+# Dyadic Cusp, Chamber-Sliver, and Polytope-Boundary Truncation on the Integral Descent Space
 
 This module bridges the discrete chamber point sets `chamberPoints d B k` (`Torsor.lean`) with the
-normalized three-dimensional real torsor cones `Cone3D k d posSign \ Cone3DBad k d posSign W T2`
+normalized three-dimensional real chamber cones `Cone3D k d posSign \ Cone3DBad k d posSign W T2`
 (`RealDensity.lean`) fibered over the five-vertex outer exceptional-divisor pyramid
 `IsOuterPolytope B T3` (`vol(𝒬) = 1 / 24 = α(S_d)`).
 
-Using the eleven exact degree-1 and degree-2 Plücker syzygies on the universal torsor, uniform
-submultiplicativity of `ν_d(m)`, 1-interval and 2-interval quadratic arithmetic-progression bounds,
-and `S₃` Weyl symmetry (`swap01`, `swap02`), we establish:
-1. `card_torsor_div_le`: uniform `g₀^(-1/6)` divisibility decay
+Using the eleven exact degree-1 and degree-2 Plücker syzygies on the integral descent coordinates,
+fixed-`d` submultiplicativity of `ν_d(m)`, 1-interval and 2-interval quadratic arithmetic-progression
+bounds, and `S₃` Weyl symmetry (`swap01`, `swap02`), we establish for each fixed non-square `d`:
+1. `card_torsor_div_le`: `g₀^(-1/6)` divisibility decay (uniform in `X ≥ 1` and `g₀ ≥ 1` for fixed `d`)
    `#{t : IsTorsorTuple d t ∧ chamberHeight k t ≤ X ∧ g₀ ∣ |t.m₀|} ≤ C_d ν_d(g₀) g₀^(-1/6) X (log X + 2)^7`
-   for all `X ≥ 1` and `g₀ ≥ 1` (controlling the `k₀ > T₀` Möbius tail in `LatticeSieve.lean`);
+   (controlling the `k₀ > T₀` Möbius tail in `LatticeSieve.lean`);
 2. `card_chamberPoints_sub_goodChamberPoints_le`: quantitative `O_d(B (log B)² log log B)` bound on
-   all torsor points lying in the archimedean cusp, near-diagonal chamber slivers, or outside the
+   all descent tuples lying in the archimedean cusp, near-diagonal chamber slivers, or outside the
    `T₃`-shaved outer polytope `IsOuterPolytope B (shaveT3 B)`.
 -/
 
@@ -483,7 +483,7 @@ private lemma nuMod_prime_pow_add_le {d : ℤ} (hd : d ≠ 0) {p : ℕ} (hp : p.
     rw [one_mul, hnat_kl, hnat_l]
     exact Nat.le_self_pow (by norm_num : 2 ≠ 0) _ |>.trans (by rw [sq])
 
-/-- Uniform submultiplicativity `ν_d(m n) ≤ (4 |d|)^{4 |d|} · ν_d(m) · ν_d(n)` for all `m, n ≥ 1`. -/
+/-- Submultiplicativity `ν_d(m n) ≤ (4 |d|)^{4 |d|} · ν_d(m) · ν_d(n)` for fixed `d ≠ 0` and all `m, n ≥ 1`. -/
 theorem nuMod_mul_le {d : ℤ} (hd : d ≠ 0) {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
     nuMod d (m * n) ≤ (4 * d.natAbs) ^ (4 * d.natAbs) * nuMod d m * nuMod d n := by
   set Sbad : ℕ → Finset ℕ := fun N => N.primeFactors.filter (· ∣ 4 * d.natAbs)
@@ -4460,9 +4460,9 @@ private lemma dyadic_emax_add_one_le (d : ℤ) {X : ℝ} (hX1 : 1 ≤ X) :
     _ ≤ (log2R C1 + 2 / Real.log 2 + 2) * (Real.log X + 2) := by
         nlinarith only [hlogX_nn, hlogC1_nn, h2log2_nn]
 
-/-- **Theorem 1 (Uniform `g₀^(-1/6)` torsor divisibility decay)**:
-For every non-square integer `d`, there exists `C_div > 0` such that for all `k ∈ Fin 3`,
-`X ≥ 1`, and `g₀ ≥ 1`, the number of torsor tuples with `chamberHeight k t ≤ X` and
+/-- **Theorem 1 (`g₀^(-1/6)` descent divisibility decay for fixed `d`)**:
+For every fixed non-square integer `d`, there exists `C_div > 0` such that for all `k ∈ Fin 3`,
+`X ≥ 1`, and `g₀ ≥ 1`, the number of integral descent tuples with `chamberHeight k t ≤ X` and
 `g₀ ∣ |t.m₀|` is at most `C_div · ν_d(g₀) · X · (log X + 2)^7 / g₀^(1/6)`. -/
 theorem card_torsor_div_le {d : ℤ} (hd_sq : ¬ IsSquare d) :
     ∃ C_div : ℝ, 0 < C_div ∧

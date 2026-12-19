@@ -35,10 +35,11 @@ This module defines:
   biprojective height at most `B`, together with the arithmetic simplification
   `offLines_iff_pos_coords` showing that for `¬ IsSquare d` the open-complement condition on
   `S_d(ℚ)` is equivalent to `0 < x₂ ∧ 0 < y₀ ∧ x₀ ≠ x₁`.
-* `alphaPeyre`, `tauInfty d`, `tauAdic d p`, and `peyreConstant d`: Peyre's effective-cone constant
-  `α(S_d) = 1 / 24` (Heath-Brown–Loughran Lemma 2.6), the real Tamagawa density `τ_∞(S_d)`
-  (Lemma 2.9), the `p`-adic Tamagawa factors `τ_p(S_d) = (1 - p⁻¹)⁴ lim_{k → ∞} f_S(p^k) p^{-2k}`
-  (§2.4), and the full Peyre constant `c(S_d) = (1 / 24) τ_∞(S_d) ∏_p τ_p(S_d)`.
+* `alphaPeyre`, `tauInfty d`, `tauAdic d p`, `eulerProductAdic d`, and `peyreConstant d`: Peyre's
+  effective-cone constant `α(S_d) = 1 / 24` (Heath-Brown–Loughran Lemma 2.6), the real Tamagawa
+  density `τ_∞(S_d)` (Lemma 2.9), the `p`-adic Tamagawa factors
+  `τ_p(S_d) = (1 - p⁻¹)⁴ lim_{k → ∞} f_S(p^k) p^{-2k}` (§2.4), and the full Peyre constant
+  `c(S_d) = (1 / 24) τ_∞(S_d) lim_{N → ∞} ∏_{p ≤ N} τ_p(S_d)`.
 -/
 
 open Finset Filter MeasureTheory
@@ -287,29 +288,43 @@ def tauInfty (d : ℤ) : ℝ :=
   ∫ u : ℝ × ℝ,
     (max (1 : ℝ) (max |u.1| |u.2|) * max |u.1 * u.2 - (d : ℝ)| |u.1 - u.2|)⁻¹
 
-/-- Primitive vectors in `(ℤ / mℤ)³` (for prime powers `m = p^k`, equivalent to having at least
-one unit coordinate). -/
+/-- Joint unimodularity (primitivity) in `(ℤ / mℤ)³`: `(x₀, x₁, x₂)` generates the unit ideal of
+`ℤ / mℤ` (equivalently `gcd(x₀, x₁, x₂, m) = 1`, Heath-Brown and Loughran, `arXiv:2506.02829`,
+§2.4, equation (2.8)). -/
+def UnimodularMod3 (m : ℕ) (x : ZMod m × ZMod m × ZMod m) : Prop :=
+  ∃ a : ZMod m × ZMod m × ZMod m, a.1 * x.1 + a.2.1 * x.2.1 + a.2.2 * x.2.2 = 1
+
+/-- Joint unimodularity (primitivity) in `(ℤ / mℤ)²`: `(y₀, y₁)` generates the unit ideal of
+`ℤ / mℤ` (equivalently `gcd(y₀, y₁, m) = 1`, Heath-Brown and Loughran, `arXiv:2506.02829`,
+§2.4, equation (2.8)). -/
+def UnimodularMod2 (m : ℕ) (y : ZMod m × ZMod m) : Prop :=
+  ∃ a : ZMod m × ZMod m, a.1 * y.1 + a.2 * y.2 = 1
+
+/-- Coordinate-unit predicate in `(ℤ / mℤ)³` (equivalent to `UnimodularMod3 m x` whenever
+`m = p^k` is a prime power with `k ≥ 1`). -/
 def PrimMod3 (m : ℕ) (x : ZMod m × ZMod m × ZMod m) : Prop :=
   IsUnit x.1 ∨ IsUnit x.2.1 ∨ IsUnit x.2.2
 
-/-- Primitive vectors in `(ℤ / mℤ)²`. -/
+/-- Coordinate-unit predicate in `(ℤ / mℤ)²` (equivalent to `UnimodularMod2 m y` whenever
+`m = p^k` is a prime power with `k ≥ 1`). -/
 def PrimMod2 (m : ℕ) (y : ZMod m × ZMod m) : Prop :=
   IsUnit y.1 ∨ IsUnit y.2
 
-/-- Homogeneous primitive `(ℤ / mℤ)`-solutions on the integral model `𝒮_d ⊂ ℙ²_ℤ × ℙ¹_ℤ`
-(Heath-Brown and Loughran, `arXiv:2506.02829`, §2.4). -/
+/-- Homogeneous jointly unimodular `(ℤ / mℤ)`-solutions on the integral model `𝒮_d ⊂ ℙ²_ℤ × ℙ¹_ℤ`
+(Heath-Brown and Loughran, `arXiv:2506.02829`, §2.4, equation (2.8)). -/
 def localSurfacePts (d : ℤ) (m : ℕ) :
     Finset ((ZMod m × ZMod m × ZMod m) × (ZMod m × ZMod m)) :=
   if hm : m = 0 then ∅
   else
     letI : NeZero m := ⟨hm⟩
     Finset.univ.filter fun p =>
-      PrimMod3 m p.1 ∧ PrimMod2 m p.2 ∧
+      UnimodularMod3 m p.1 ∧ UnimodularMod2 m p.2 ∧
         p.2.1 * (p.1.1 * p.1.2.1 - (d : ZMod m) * p.1.2.2 ^ 2) +
           p.2.2 * (p.1.2.2 * (p.1.1 - p.1.2.1)) = 0
 
 /-- Projective point count `#𝒮_d(ℤ / mℤ) = φ(m)⁻² · #(localSurfacePts d m)` modulo `m`
-(Heath-Brown and Loughran, `arXiv:2506.02829`, §2.4). -/
+(for `m ≥ 1`, `(ℤ / mℤ)ˣ × (ℤ / mℤ)ˣ` acts freely on jointly unimodular pairs; Heath-Brown and
+Loughran, `arXiv:2506.02829`, §2.4, equation (2.8)). -/
 def fS (d : ℤ) (m : ℕ) : ℝ :=
   ((Nat.totient m : ℝ) ^ 2)⁻¹ * (#(localSurfacePts d m) : ℝ)
 
@@ -329,7 +344,8 @@ def eulerProductAdic (d : ℤ) : ℝ :=
     ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, tauAdic d p
 
 /-- Peyre's conjectural leading constant
-`c(S_d) = α(S_d) · τ_∞(S_d) · ∏_p τ_p(S_d)` (`Br(S_d) / Br(ℚ) = 0` by rationality of `S_d`). -/
+`c(S_d) = α(S_d) · τ_∞(S_d) · lim_{N → ∞} ∏_{p ≤ N} τ_p(S_d)` (`Br(S_d) / Br(ℚ) = 0` by
+`ℚ`-rationality of `S_d`). -/
 def peyreConstant (d : ℤ) : ℝ :=
   alphaPeyre * tauInfty d * eulerProductAdic d
 

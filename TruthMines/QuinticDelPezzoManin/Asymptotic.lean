@@ -6,26 +6,30 @@ import TruthMines.QuinticDelPezzoManin.PolytopeSum
 # Manin–Peyre Conjecture for Non-Split `(1, 1, 2)` Smooth Quintic Del Pezzo Surfaces over `ℚ`
 
 This module states and proves the full Manin–Peyre conjecture—including Peyre's exact Tamagawa
-leading constant `peyreConstant d = (1 / 24) · τ_∞(S_d) · ∏_p τ_p(S_d) > 0` and an explicit
-`O_d(B (log B)² log log B)` error term—for every non-split `(1, 1, 2)` smooth quintic del Pezzo
-surface
+leading constant `peyreConstant d = (1 / 24) · τ_∞(S_d) · lim_{N → ∞} ∏_{p ≤ N} τ_p(S_d) > 0`
+and an explicit `O_d(B (log B)² log log B)` error term—for every fixed non-split `(1, 1, 2)` smooth
+quintic del Pezzo surface
 
 `S_d : y₀ (x₀ x₁ - d x₂²) + y₁ x₂ (x₀ - x₁) = 0  ⊂  ℙ²_ℚ × ℙ¹_ℚ`
 
 (`d : ℤ`, `¬ IsSquare d`, Picard rank `ρ(S_d) = 4`), counting rational points in the open
-complement `U_d ⊂ S_d` of all ten geometric `(-1)`-curves with canonical biprojective anticanonical
-height `H(x) H(y) ≤ B`.
+complement `U_d ⊂ S_d` of all ten geometric `(-1)`-curves with respect to the `ℓ_∞` biprojective
+anticanonical height `H(x) H(y) ≤ B` on the normal form `S_d`.
 
-Note that `S_{d₁} ≅_ℚ S_{d₂}` if and only if `d₁ / d₂ ∈ (ℚˣ)²`. Prior to this formalization,
-among non-split `(1, 1, 2)` quintic del Pezzo surfaces over `ℚ`, Manin's asymptotic was known only
-for the Gaussian splitting field `ℚ(i)` (`d = -c²`, proved for a standard anticanonical height on
-`S_{-1}` by de la Bretèche and Fouvry, *J. Reine Angew. Math.* **576** (2004), 63–122), while
-Heath-Brown and Loughran (`arXiv:2506.02829`, June 2025) established order-of-magnitude bounds
-`B (log B)³ ≪ #(openPoints d B) ≪ B (log B)³` (Theorem 1.1) and the half-cone asymptotic for
+Note that `S_{d₁} ≅_ℚ S_{d₂}` if and only if `d₁ / d₂ ∈ (ℚˣ)²` (while rescaling `x₂ ↦ c x₂` changes
+the biprojective height on `S_{c² d}` when `|c| ≠ 1`, so `H(x) H(y)` provides one canonical
+anticanonical height per `ℚ`-isomorphism class when `d` ranges over squarefree integers ≠ 1).
+Prior to this formalization, as documented in Heath-Brown and Loughran (`arXiv:2506.02829`, June
+2025, §1.1), among non-split `(1, 1, 2)` quintic del Pezzo surfaces over `ℚ`, Manin's asymptotic
+was known only for the Gaussian splitting field `ℚ(i)` (`d = -c²`, proved for a standard
+anticanonical height on `S_{-1}` by de la Bretèche and Fouvry, *J. Reine Angew. Math.* **576**
+(2004), 63–122), while Heath-Brown and Loughran (`arXiv:2506.02829`) established order-of-magnitude
+bounds `B (log B)³ ≪ #(openPoints d B) ≪ B (log B)³` (Theorem 1.1) and the half-cone asymptotic for
 `H(x) ≤ H(y)` (Theorem 1.3). Every quadratic splitting field `ℚ(√d) ≠ ℚ(i)` (`¬ IsSquare d` and
 `¬ IsSquare (-d)`, covering all real quadratic fields `d > 1` and all imaginary quadratic fields
-`ℚ(√d) ≠ ℚ(i)`) was open; our theorems hold uniformly for every non-square integer `d : ℤ` with
-the canonical biprojective anticanonical height `H(x) H(y)`.
+`ℚ(√d) ≠ ℚ(i)`) was open; for each fixed non-square integer `d : ℤ`, our theorems establish the
+full Manin–Peyre asymptotic as `B → ∞` (with a `d`-dependent implied constant `C = C(d) > 0` in
+`O_d(B (log B)² log log B)`) for the `ℓ_∞` biprojective anticanonical height `H(x) H(y)` on `S_d`.
 -/
 
 open Finset Filter
@@ -36,8 +40,9 @@ noncomputable section
 namespace QuinticDelPezzoManin
 
 /-- **Strict positivity of Peyre's Tamagawa constant**:
-For every non-square integer `d`, the real density `τ_∞(S_d)` and the ordered Euler product
-`∏_p τ_p(S_d)` converge to strictly positive real numbers, so `0 < peyreConstant d`. -/
+For every non-square integer `d`, the real density `τ_∞(S_d)` and the ordered prime-cutoff Euler
+product `lim_{N → ∞} ∏_{p ≤ N} τ_p(S_d)` (`eulerProductAdic d`) converge to strictly positive real
+numbers, so `0 < peyreConstant d`. -/
 theorem peyreConstant_pos {d : ℤ} (hd : ¬ IsSquare d) :
     0 < peyreConstant d :=
   peyreConstant_pos_of_not_isSquare hd

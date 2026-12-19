@@ -1,19 +1,27 @@
 import TruthMines.QuinticDelPezzoManin.Model
 
 /-!
-# `S₃`-Symmetric `ℤ`-Model Universal Torsor and Three-Chamber Weyl Partition
+# `S₃`-Symmetric `ℤ`-Model Integral Descent Parametrization and Three-Chamber Weyl Partition
 
 For any non-square integer `d : ℤ`, rational points on the open complement `U_d(ℚ)` of all ten
 geometric `(-1)`-curves on the non-split `(1, 1, 2)` smooth quintic del Pezzo surface `S_d` are
 parameterized directly over `ℤ`—without passing to the ring of integers, class group, or unit
-group of `ℚ(√d)`—by an `S₃`-symmetric universal torsor tuple
+group of `ℚ(√d)`—by an `S₃`-symmetric 10-coordinate integral gcd-descent tuple
 `t = (u₀, w₀, w₁, w₂, m₀, m₁, m₂, s₀, s₁, s₂) ∈ ℤ¹⁰` with:
 * positivity `0 < u₀, w₀, w₁, w₂` and non-vanishing `m₀, m₁, m₂ ≠ 0`;
-* quadratic and linear torsor equations for `{i, j, k} = {0, 1, 2}`:
+* quadratic and linear descent equations for `{i, j, k} = {0, 1, 2}`:
   `s_i² - d u₀² w_i² = m_j m_k` and `w_j s_k + w_k s_j = m_i w_i`;
 * pairwise coprimality `gcd(w_i, w_j) = 1` (`i ≠ j`) and `gcd(|s_i|, u₀ w_i) = 1` (`i = 0, 1, 2`).
 
-Under the inverse torsor projection
+Note on algebraic dimension and naming: Because `rk Pic(S_d ×_ℚ ℚ̄) = 5` whereas `ρ(S_d) = 4`, a
+geometric universal torsor over `S_d` has dimension `2 + 5 = 7`. On the open nonvanishing locus,
+the equations above reconstruct all ten coordinates from six independent parameters
+`(w₁, w₂, m₀, u₀, s₁, s₂)` (`isTorsorTuple_extendInner`), forming an explicit 6-parameter
+`ℤ`-descent parametrization tailored to the `ℚ`-Picard rank `ρ(S_d) = 4` (`2 + 4 = 6`), rather than
+a 7-dimensional geometric universal torsor. Identifier names (`RawTorsor`, `IsTorsorTuple`,
+`torsorPoints`) refer exclusively to this 6-parameter integral descent parametrization.
+
+Under the inverse projection
 `toSurface t = ((w₂ s₁, -w₁ s₂, u₀ w₁ w₂), (u₀ w₀, -s₀))`,
 the six anticanonical Plücker sections `Φ = u₀² w₀ w₁ w₂`, `Ψ_i = u₀ w_j w_k s_i`, and
 `Θ_i = w_i s_j s_k` satisfy the linear syzygy `Θ₀ + Θ₁ + Θ₂ = -d Φ` and express the biprojective
@@ -33,8 +41,8 @@ noncomputable section
 
 namespace QuinticDelPezzoManin
 
-/-- Flat 10-integer record `(u₀, w₀, w₁, w₂, m₀, m₁, m₂, s₀, s₁, s₂)` for universal torsor
-coordinates on `S_d`. -/
+/-- Flat 10-integer record `(u₀, w₀, w₁, w₂, m₀, m₁, m₂, s₀, s₁, s₂)` for the 6-parameter
+integral gcd-descent parametrization of `U_d(ℚ)`. -/
 structure RawTorsor where
   u0 : ℤ
   w0 : ℤ
@@ -48,8 +56,8 @@ structure RawTorsor where
   s2 : ℤ
   deriving DecidableEq
 
-/-- `S₃`-symmetric universal torsor equations, positivity/non-vanishing, and coprimality
-conditions over `ℤ` for `S_d`. -/
+/-- `S₃`-symmetric integral gcd-descent equations, positivity/non-vanishing, and coprimality
+conditions over `ℤ` for `U_d(ℚ)`. -/
 def IsTorsorTuple (d : ℤ) (t : RawTorsor) : Prop :=
   0 < t.u0 ∧ 0 < t.w0 ∧ 0 < t.w1 ∧ 0 < t.w2 ∧
   t.m0 ≠ 0 ∧ t.m1 ≠ 0 ∧ t.m2 ≠ 0 ∧
@@ -176,7 +184,7 @@ theorem IsTorsorTuple.cross_eq0 {d : ℤ} {t : RawTorsor} (ht : IsTorsorTuple d 
   have hsum := (mul_eq_zero.mp hkey).resolve_left h2w
   linarith
 
-/-- Linear Plücker syzygy `Θ₀ + Θ₁ + Θ₂ = -d Φ` on the universal torsor. -/
+/-- Linear Plücker syzygy `Θ₀ + Θ₁ + Θ₂ = -d Φ` on the integral descent parametrization. -/
 theorem IsTorsorTuple.plucker_sum {d : ℤ} {t : RawTorsor} (ht : IsTorsorTuple d t) :
     t.theta0 + t.theta1 + t.theta2 = -d * t.phi := by
   have hcross := ht.cross_eq0
@@ -308,7 +316,7 @@ lemma RawTorsor.chamberHeight_swap02 (t : RawTorsor) :
 def toSurface (t : RawTorsor) : (ℤ × ℤ × ℤ) × (ℤ × ℤ) :=
   ((t.w2 * t.s1, -t.w1 * t.s2, t.u0 * t.w1 * t.w2), (t.u0 * t.w0, -t.s0))
 
-/-- Explicit universal torsor lift from `(x, y) ∈ ℤ³ × ℤ²` to `RawTorsor`. -/
+/-- Explicit integral gcd-descent lift from `(x, y) ∈ ℤ³ × ℤ²` to `RawTorsor`. -/
 def ofSurface (p : (ℤ × ℤ × ℤ) × (ℤ × ℤ)) : RawTorsor :=
   let x0 := p.1.1
   let x1 := p.1.2.1
@@ -842,7 +850,7 @@ lemma mem_torsorSearchBox {d : ℤ} {B : ℝ} {k : Fin 3} {t : RawTorsor}
       rw [hlin2]; exact Int.mul_ediv_cancel _ hw2.ne'
     rw [hm0_div, hm1_div, hm2_div]
 
-/-- Universal torsor points of anticanonical height `chamberHeight 0 t ≤ B`. -/
+/-- Integral descent tuples of anticanonical height `chamberHeight 0 t ≤ B`. -/
 def torsorPoints (d : ℤ) (B : ℝ) : Finset RawTorsor :=
   (torsorSearchBox B).filter fun t =>
     IsTorsorTuple d t ∧ (t.chamberHeight 0 : ℝ) ≤ B
@@ -877,7 +885,7 @@ def InChamberOrder (k : Fin 3) (t : RawTorsor) : Prop :=
   | ⟨1, _⟩ => t.P0 < t.P1 ∧ t.P0 ≤ t.P2
   | ⟨2, _⟩ => t.P0 < t.P1 ∧ t.P0 < t.P2
 
-/-- Normalized universal torsor points in Weyl chamber `k ∈ Fin 3`. -/
+/-- Normalized integral descent tuples in Weyl chamber `k ∈ Fin 3`. -/
 def chamberPoints (d : ℤ) (B : ℝ) (k : Fin 3) : Finset RawTorsor :=
   (torsorSearchBox B).filter fun t =>
     IsTorsorTuple d t ∧ InChamberOrder k t ∧ (t.chamberHeight k : ℝ) ≤ B

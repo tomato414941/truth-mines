@@ -14,7 +14,7 @@ import TruthMines.QuinticDelPezzoManin.RealDensity
 This module evaluates the `p`-adic Tamagawa factors `tauAdic d p` for every non-square integer
 `d : ℤ` and every prime `p` (including `p = 2` and `p ∣ d`), proves the convergence and strict
 positivity of the ordered Euler product `eulerProductAdic d` (and hence `peyreConstant d > 0`),
-and establishes the telescoping local Euler-factor identity connecting the universal torsor
+and establishes the telescoping local Euler-factor identity connecting the integral descent
 congruence densities to `tauAdic d p`.
 -/
 
@@ -1056,8 +1056,62 @@ private lemma geom_two_sum_prime_pow {p k : ℕ} (hp_ne : (p : ℝ) ≠ 0) (hk :
       rw [pow_succ]; field_simp [hp_ne]; ring
     linarith
 
+private lemma castHom_eq_zero_of_nonunit {q p k : ℕ} [NeZero q] (hp : p.Prime) (hk : 1 ≤ k)
+    (hq : q = p ^ k) (hpq : p ∣ q) {z : ZMod q} (hz : ¬ IsUnit z) :
+    ZMod.castHom hpq (ZMod p) z = 0 := by
+  obtain ⟨t, ht⟩ := (nonunit_zmod_iff_prime_dvd hp hk hq z).mp hz
+  conv_lhs => rw [← ZMod.natCast_zmod_val z]
+  rw [map_natCast, ht, Nat.cast_mul, ZMod.natCast_self, zero_mul]
+
+private lemma unimodularMod3_prime_pow_iff_primMod3 {q p k : ℕ} [NeZero q] (hp : p.Prime)
+    (hk : 1 ≤ k) (hq : q = p ^ k) (x : ZMod q × ZMod q × ZMod q) :
+    UnimodularMod3 q x ↔ PrimMod3 q x := by
+  constructor
+  · rintro ⟨a, ha⟩
+    by_contra hnot
+    simp only [PrimMod3, not_or] at hnot
+    rcases hnot with ⟨hx0, hx1, hx2⟩
+    have hpq : p ∣ q := by rw [hq]; exact dvd_pow_self p (by omega)
+    have hmap := congr_arg (ZMod.castHom hpq (ZMod p)) ha
+    rw [map_add, map_add, map_mul, map_mul, map_mul, map_one,
+      castHom_eq_zero_of_nonunit hp hk hq hpq hx0,
+      castHom_eq_zero_of_nonunit hp hk hq hpq hx1,
+      castHom_eq_zero_of_nonunit hp hk hq hpq hx2] at hmap
+    simp only [mul_zero, add_zero] at hmap
+    let _ : Fact (1 < p) := ⟨hp.one_lt⟩
+    exact zero_ne_one hmap
+  · rintro (h0 | h1 | h2)
+    · obtain ⟨u, hu⟩ := h0
+      exact ⟨((↑u⁻¹ : ZMod q), 0, 0), by simp [← hu]⟩
+    · obtain ⟨u, hu⟩ := h1
+      exact ⟨(0, (↑u⁻¹ : ZMod q), 0), by simp [← hu]⟩
+    · obtain ⟨u, hu⟩ := h2
+      exact ⟨(0, 0, (↑u⁻¹ : ZMod q)), by simp [← hu]⟩
+
+private lemma unimodularMod2_prime_pow_iff_primMod2 {q p k : ℕ} [NeZero q] (hp : p.Prime)
+    (hk : 1 ≤ k) (hq : q = p ^ k) (y : ZMod q × ZMod q) :
+    UnimodularMod2 q y ↔ PrimMod2 q y := by
+  constructor
+  · rintro ⟨a, ha⟩
+    by_contra hnot
+    simp only [PrimMod2, not_or] at hnot
+    rcases hnot with ⟨hy0, hy1⟩
+    have hpq : p ∣ q := by rw [hq]; exact dvd_pow_self p (by omega)
+    have hmap := congr_arg (ZMod.castHom hpq (ZMod p)) ha
+    rw [map_add, map_mul, map_mul, map_one,
+      castHom_eq_zero_of_nonunit hp hk hq hpq hy0,
+      castHom_eq_zero_of_nonunit hp hk hq hpq hy1] at hmap
+    simp only [mul_zero, add_zero] at hmap
+    let _ : Fact (1 < p) := ⟨hp.one_lt⟩
+    exact zero_ne_one hmap
+  · rintro (h0 | h1)
+    · obtain ⟨u, hu⟩ := h0
+      exact ⟨((↑u⁻¹ : ZMod q), 0), by simp [← hu]⟩
+    · obtain ⟨u, hu⟩ := h1
+      exact ⟨(0, (↑u⁻¹ : ZMod q)), by simp [← hu]⟩
+
 /-- Exact finite-`k` identity for `f_S(p^k) / p^{2k}` (Heath-Brown and Loughran Lemma 2.12,
-generalized uniformly to all primes `p` including `p = 2` and `p ∣ d`). -/
+generalized to all primes `p` including `p = 2` and `p ∣ d`). -/
 theorem fS_prime_pow_div_eq (d : ℤ) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1 ≤ k) :
     fS d (p ^ k) / ((p : ℝ) ^ (2 * k)) =
       1 + 3 / (p : ℝ) + 1 / (p : ℝ) ^ 2 +
@@ -1075,6 +1129,8 @@ theorem fS_prime_pow_div_eq (d : ℤ) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1
     unfold localSurfacePts
     rw [dif_neg hq_ne]
     let _ : NeZero q := ⟨hq_ne⟩
+    simp_rw [unimodularMod3_prime_pow_iff_primMod3 hp hk (rfl : q = p ^ k),
+      unimodularMod2_prime_pow_iff_primMod2 hp hk (rfl : q = p ^ k)]
     set Xset := Finset.univ.filter fun x : ZMod q × ZMod q × ZMod q => PrimMod3 q x
     have hfubini :
         #(Finset.univ.filter fun pair : (ZMod q × ZMod q × ZMod q) × (ZMod q × ZMod q) =>
@@ -2742,7 +2798,7 @@ lemma oneConvChi_nonneg {d : ℤ} (hd : d ≠ 0) {m : ℕ} (hm : 1 ≤ m) :
       rw [hm_eq, oneConvChi_mul_of_coprime hd hcop]
       exact mul_nonneg (oneConvChi_prime_pow_nonneg_and_nuMod_le hd hp hk1).1 (ih m' hm'_lt hm'_pos)
 
-/-- Uniform pointwise majoration `ν_d(m) ≤ (4 |d|)^{4 |d|} · (1 * χ_d)(m)` for all `m ≥ 1`. -/
+/-- Pointwise majoration `ν_d(m) ≤ (4 |d|)^{4 |d|} · (1 * χ_d)(m)` for fixed `d ≠ 0` and all `m ≥ 1`. -/
 lemma nuMod_le_const_mul_oneConvChi {d : ℤ} (hd : d ≠ 0) {m : ℕ} (hm : 1 ≤ m) :
     (nuMod d m : ℝ) ≤ ((4 * d.natAbs : ℝ) ^ (4 * d.natAbs)) * oneConvChi d m := by
   set Sbad : ℕ → Finset ℕ := fun n => n.primeFactors.filter (· ∣ 4 * d.natAbs)
