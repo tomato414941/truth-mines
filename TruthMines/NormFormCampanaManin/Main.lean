@@ -17,17 +17,19 @@ Galois group `G = Gal(E/K)`, `ω` a `K`-basis of `E` with norm form
 `Δ_m^ω = (1 - 1/m) Z(N_ω)` denote the norm-form Campana boundary divisor on `ℙ^{d-1}_K`.
 
 In *Campana points and powerful values of norm forms* (*Math. Z.* **301** (2022), 627–664,
-Theorem 1.1, Corollary 1.3, and Note 5.16), Sam Streeter established the Log-Manin asymptotic for
+Theorem 1.1, Corollary 1.3, and Note 5.16), Sam Streeter established leading-term asymptotics for
 weak Campana `𝒪_{K, S}`-points on `(ℙ^{d-1}_K, Δ_m^ω)` (and for primitive integer vectors with
-`m`-full norm when `K = ℚ`) under the restriction that `d` is prime or `gcd(d, m) = 1`, noting in
-Note 5.16 that dropping this restriction would require a new approach capable of approximating
-local Fourier transforms at places of multiple splitting types simultaneously. We treat this
-simultaneous multi-splitting-type regime via intermediate stabilizer subgroups `1 ≠ H_o < G` of
-boundary weight vectors and Mackey idèle transfer from the stabilizer fixed fields `F_o = E^{H_o}`. In *Manin's conjecture for `𝓜`-points*
+`m`-full norm when `K = ℚ`, under the local height formula of Definitions 2.13 and 4.5) when `d` is
+prime or `gcd(d, m) = 1`, noting in Note 5.16 that dropping this restriction would require a new
+approach capable of approximating local Fourier transforms at places of multiple splitting types
+simultaneously. We resolve this simultaneous multi-splitting-type regime via intermediate
+stabilizer subgroups `1 ≠ H_o < G` of boundary weight vectors and Mackey idèle transfer from the
+stabilizer fixed fields `F_o = E^{H_o}`. In *Manin's conjecture for `𝓜`-points*
 (`arXiv:2512.07654v3`, 2026, Conjecture 1.4 and §9.5 Theorem 9.1), Boaz Moerman formulated the
 general Log-Manin conjecture for `𝓜`-points and computed its conjectural prediction
 `N ∼ c B^{1/m} (log B)^{b(G, m) - 1}` with Galois-orbit exponent
-`b(G, m) = #({w ∈ ℕ^d : min(w) = 0, ∑_i w_i = m} / G)` for arbitrary `(G, m)`.
+`b(G, m) = #({w ∈ ℕ^d : min(w) = 0, ∑_i w_i = m} / G)` for arbitrary `(G, m)` with respect to the
+Batyrev–Tschinkel anticanonical toric height.
 
 This module establishes the unconditional Log-Manin asymptotic formula (with full log-polynomial
 main term of exact degree `orbitExponent Gal(E/K) m - 1`, existential strictly positive leading
@@ -36,13 +38,17 @@ error term `O(B^{1/m - δ})` for some `δ > 0`) for **all** Galois extensions `E
 `d ≥ 2` and **all** weights `m ≥ 2`, together with the corresponding unconditional asymptotic for
 primitive integer vectors producing `m`-full values of integral Galois norm forms over `ℚ`. The
 formalized height `projToricHeight ω` is the Batyrev–Tschinkel anticanonical toric height
-(`IMRN` 1995, Theorem 2.1.6; cited in Moerman `arXiv:2512.07654v3`, §9.5 and Streeter Theorem 1.1's
-anticanonical specification), certified in Lean to stay within positive constant factors of the
-projective Weil anticanonical height `projWeilAnticanonicalHeight` (`∏_v max_i |x_i|_v^{d · deg v}`,
-and `(max_i |x_i|)^d` for primitive integer vectors over `ℚ`). Both the leading constant `c > 0`
-and the power-saving exponent `δ > 0` are quantified existentially (without asserting an explicit
-numerical value for `δ` or identifying `c` with Peyre and Moerman's conjectural Tamagawa-measure
-constant formula).
+(`IMRN` 1995, Theorem 2.1.6; Moerman `arXiv:2512.07654v3`, §9.5), certified in Lean to stay within
+positive constant factors of the projective Weil anticanonical height `projWeilAnticanonicalHeight`
+(`∏_v max_i |x_i|_v^{d · deg v}`, and `(max_i |x_i|)^d` for primitive integer vectors over `ℚ`).
+Because the literal local height formula printed in Streeter's Definitions 2.13 and 4.5 differs
+at archimedean and ramified places and can have unbounded ratio against an anticanonical height,
+our theorems establish the general `(G, m)` asymptotic for the Batyrev–Tschinkel anticanonical
+toric height rather than literally extending Streeter's published counting function. The
+Galois-orbit log-Manin exponent `b(G, m)` is invariant across metrized anticanonical heights, while
+the existential leading constant `c > 0` (and existential `δ > 0`) depends on the specific
+Batyrev–Tschinkel metrization (no explicit numerical value for `δ` or identification of `c` with
+Peyre and Moerman's conjectural Tamagawa-measure constant formula is asserted).
 -/
 
 open Filter Finset Topology
@@ -146,8 +152,10 @@ private lemma tendsto_ratio_of_log_poly_power_saving
   ring
 
 /-- **Unconditional Log-Manin Asymptotic with Power-Saving Error for Weak Campana Points on General
-Galois Norm-Form Varieties** (removing the prime-degree or coprimality hypothesis `gcd([E : K], m) = 1`
-of Streeter, *Math. Z.* **301** (2022), Theorem 1.1 & Note 5.16, and proving unconditionally the
+Galois Norm-Form Varieties** (resolving the simultaneous multi-splitting-type regime
+`gcd([E : K], m) ≥ 1` highlighted in Streeter, *Math. Z.* **301** (2022), Note 5.16 for the
+Batyrev–Tschinkel anticanonical toric height—distinct at archimedean and ramified places from the
+literal local height formula in Streeter's Definitions 2.13 and 4.5—and proving unconditionally the
 Log-Manin growth rate and Galois-orbit log-power exponent predicted by Moerman,
 `arXiv:2512.07654v3` (2026), Conjecture 1.4 & §9.5 Theorem 9.1):
 
@@ -185,7 +193,7 @@ theorem weak_campana_log_manin_power_saving
   ⟨exists_projToricHeight_asymp_projWeilAnticanonicalHeight ω,
     mackey_campana_tauberian_power_saving hd ω hm hS_fin hS_bad⟩
 
-/-- **Unconditional Leading Log-Manin Asymptotic Formula for Weak Campana Points on General Galois
+/-- **Leading-Term Log-Manin Asymptotic Corollary for Weak Campana Points on General Galois
 Norm-Form Varieties**:
 `N((ℙ^{d-1}_K, Δ_m^ω)(𝒪_{K, S}), H_ω, B) ∼ c B^{1/m} (log B)^{b(Gal(E/K), m) - 1}` as `B → ∞`
 for some existential constant `c > 0`, with `b(Gal(E/K), m) = orbitExponent Gal(E/K) m` and the
@@ -212,8 +220,11 @@ theorem weak_campana_log_manin_asymptotic
   exact tendsto_ratio_of_log_poly_power_saving hc hδ hC hbound
 
 /-- **Unconditional Power-Saving Asymptotic for `m`-Full Values of Integral Galois Norm Forms**
-(extending Streeter, *Math. Z.* **301** (2022), Corollary 1.3 to all Galois extensions `E / ℚ`
-of degree `d ≥ 2` and all weights `m ≥ 2`, including composite non-coprime `gcd(d, m) > 1`):
+(establishing the `m`-full norm-form asymptotic across all Galois extensions `E / ℚ` of degree
+`d ≥ 2` and all weights `m ≥ 2`, including composite non-coprime `gcd(d, m) > 1`, for the
+Batyrev–Tschinkel anticanonical toric height—distinct at archimedean and ramified places from the
+literal local height formula in Streeter, *Math. Z.* **301** (2022), Definitions 2.13 & 4.5 and
+Corollary 1.3):
 for every integral basis `ωℤ` of `𝓞 E`:
 1. The Batyrev–Tschinkel anticanonical toric height
    `H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx)` stays within positive constant
@@ -284,7 +295,7 @@ theorem powerful_values_norm_form_power_saving
         mul_le_mul_of_nonneg_left (hbound hB) two_pos.le
     _ = (2 * C) * B ^ (1 / (m : ℝ) - δ) := by ring
 
-/-- **Unconditional Leading Asymptotic for `m`-Full Values of Integral Galois Norm Forms**:
+/-- **Leading-Term Asymptotic Corollary for `m`-Full Values of Integral Galois Norm Forms**:
 `#{x ∈ ℤ^d_prim : H(x) ≤ B, |N_ω(x)| is m-full} ∼ c' B^{1/m} (log B)^{b(Gal(E/ℚ), m) - 1}`
 as `B → ∞` for some existential constant `c' > 0`, where
 `H(x) = projToricHeight (ratBasisOfIntBasis ωℤ) (primToProj hx)` is the Batyrev–Tschinkel

@@ -18,8 +18,9 @@ For a Galois extension of number fields `E / K` of degree `d = [E : K]` and a `K
 * The explicit finite set `badBasisPlaces ω` (`S(ω)` in Streeter Def. 4.1) and local completion
   coordinate isomorphisms `localBasisEquiv ω v` with explicit trace-dual inverse.
 * The Batyrev–Tschinkel local and global anticanonical toric heights `H_v`, `H`
-  (`Batyrev–Tschinkel, IMRN 1995, Theorem 2.1.6`; `Moerman, arXiv:2512.07654v3, §9.5`; matching
-  Streeter Theorem 1.1's anticanonical specification), together with Galois `1`-cocycle height
+  (`Batyrev–Tschinkel, IMRN 1995, Theorem 2.1.6`; `Moerman, arXiv:2512.07654v3, §9.5`; distinct at
+  archimedean and ramified places from the literal local height formula in Streeter Definitions 2.13
+  and 4.5 — see normalization note below), together with Galois `1`-cocycle height
   summability, Northcott finiteness on `ℙ^{d-1}(K)`, and two-sided bounded-ratio equivalence with
   the projective Weil anticanonical height `∏_v (max_i |x_i|_v)^{d · deg v}` (`≍ (max_i |x_i|)^d`
   for primitive integer vectors over `ℚ`).
@@ -35,18 +36,27 @@ For a Galois extension of number fields `E / K` of degree `d = [E : K]` and a `K
 
 For `t_v = (t_w)_{w ∣ v} ∈ ∏_{w ∣ v} E_wˣ` and `d = [E : K]`, `localToricHeightLocal K E v t_v` is
 defined uniformly across all places `v : Place K` by
-`(max_{w ∣ v} ‖t_w‖)^{d · deg v} / ∏_{w ∣ v} ‖t_w‖^{deg w}`, where `‖·‖` on `w.Completion` extends
-`v.abv` (`Place.norm_mapUnits`) and `‖t_w‖^{deg w} = w.moduleCharacter t_w`:
-* **Unramified finite places (`e_v = 1`, `deg v = 1`, `deg w = f_v`)**:
-  `H_v(t_v) = q_v^{f_v ∑_{w ∣ v} (ord_w(t_w) - min_{u ∣ v} ord_u(t_u))}`.
-* **Ramified finite places (`e_v ≥ 2`, `deg v = 1`, `deg w = e_v f_v`, `‖t_w‖ = q_v^{-ord_w / e_v}`)**:
-  `H_v(t_v) = q_v^{f_v ∑_{w ∣ v} (ord_w(t_w) - min_{u ∣ v} ord_u(t_u))}`, avoiding the extra `e_v`
-  exponent in Streeter's literal Definition 2.13 (`deg_{T, E, v} = e_v deg_{T, v}`) that would
-  yield the `e_v`-th power of an anticanonical local factor when `e_v ≥ 2` and `g_v ≥ 2`.
-* **Archimedean places (`deg v = [K_v : ℝ]`, `deg w = [E_w : ℝ]`, `‖t_w‖ = |t_w|_ℝ`)**:
+`(max_{w ∣ v} ‖t_w‖)^{d · deg v} / ∏_{w ∣ v} ‖t_w‖^{deg w}`, where `deg v` is the absolute local
+degree (`[K_v : ℚ_p] = e(v/p) f(v/p)` at a finite place `v ∣ p` with residue cardinality
+`q_v = p^{f(v/p)}`, and `[K_v : ℝ]` at an archimedean place `v ∣ ∞`), `‖·‖` on `w.Completion`
+extends `v.abv` (`Place.norm_mapUnits`, normalized to extend the usual absolute values on `ℚ`), and
+`‖t_w‖^{deg w} = w.moduleCharacter t_w`:
+* **Finite places (`v ∤ ∞`, `deg v = [K_v : ℚ_p]`, `deg w = deg v · e(w/v) · f(w/v)`,
+  `‖t_w‖ = q_v^{-ord_w(t_w) / (e(w/v) · deg v)}`, `‖t_w‖^{deg w} = q_v^{-f(w/v) · ord_w(t_w)}`)**:
+  Since `d · deg v = g_v · e(w/v) · f(w/v) · deg v`, the factors `e(w/v) · deg v` cancel in
+  `(max_{w ∣ v} ‖t_w‖)^{d · deg v}`, yielding
+  `H_v(t_v) = q_v^{f(w/v) ∑_{w ∣ v} (ord_w(t_w) - min_{u ∣ v} ord_u(t_u))}`
+  across both unramified (`e(w/v) = 1`) and ramified (`e(w/v) ≥ 2`) finite places over arbitrary
+  number fields `K`. By contrast, the literal formula printed in Streeter's Definitions 2.13 and
+  4.5 includes an extra relative ramification factor `e(w/v)` (`deg_{T, E, v} = e_v deg_{T, v}`),
+  producing the `e(w/v)`-th power of this anticanonical local factor when `e(w/v) ≥ 2` and
+  `g_v ≥ 2`.
+* **Archimedean places (`v ∣ ∞`, `deg v = [K_v : ℝ]`, `deg w = [E_w : ℝ]`, `‖t_w‖ = |t_w|_ℝ`)**:
   `H_v(t_v) = (max_{w ∣ v} |t_w|_ℝ)^{d [K_v : ℝ]} / ∏_{w ∣ v} |t_w|_ℝ^{[E_w : ℝ]}`, using the Weil
-  (`-log |·|`) orientation rather than the `+log |·|` sign in Streeter's literal Definition 2.13
-  (which corresponds to `t_v⁻¹` and diverges from `-K_{ℙ^{d-1}}` on units when `#{w ∣ v} ≥ 3`).
+  (`-log |·|`) orientation of Batyrev–Tschinkel (*IMRN* 1995, Theorem 2.1.6; Moerman
+  `arXiv:2512.07654v3`, §9.5), whereas the literal formula printed in Streeter's Definitions 2.13
+  and 4.5 writes `+log |·|` (evaluating the Batyrev–Tschinkel factor at `t_v⁻¹`, which can have
+  unbounded ratio against `-K_{ℙ^{d-1}}` on units when `#{w ∣ v} ≥ 3`).
 -/
 
 @[expose] public noncomputable section
@@ -466,7 +476,9 @@ lemma continuous_finset_sup'_real {X α : Type*} [TopologicalSpace X] {s : Finse
     exact (hf a (mem_cons_self a t)).max (ih fun b hb => hf b (mem_cons_of_mem hb))
 
 /-- Local Batyrev–Tschinkel anticanonical toric height `H_v` on `∏_{w ∣ v} E_wˣ`
-(Streeter Definition 4.5). -/
+(Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6; Moerman, `arXiv:2512.07654v3`, §9.5; distinct at
+archimedean and ramified places from the literal formula printed in Streeter Definitions 2.13 and
+4.5). -/
 def localToricHeightLocal (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] (v : Place K)
     (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) : ℝ :=
@@ -618,7 +630,9 @@ lemma hasFiniteMulSupport_localToricHeight (t : Idele E) :
   eventually_cofinite.mp (eventually_localToricHeight_eq_one t)
 
 /-- Global Batyrev–Tschinkel anticanonical toric height `H(t) = ∏_v H_v(t)` on `Idele E`
-(Streeter Definition 4.5). -/
+(Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6; Moerman, `arXiv:2512.07654v3`, §9.5; distinct at
+archimedean and ramified places from the literal formula printed in Streeter Definitions 2.13 and
+4.5). -/
 def globalToricHeight (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] (t : Idele E) : ℝ :=
   ∏ᶠ v : Place K, localToricHeight K E v t
@@ -1568,8 +1582,10 @@ lemma globalCampanaIndicator_diag_eq [IsGalois K E] (ω : Module.Basis ι K E)
     · exact eventually_cofinite.mp
         (eventually_localCampanaIndicator_eq_one ω m S (Idele.diag α))
 
-/-- Counting function `N((ℙ^{d-1}_K, Δ_m^ω), H, B, S)` of weak Campana `𝒪_{K, S}`-points
-of Batyrev–Tschinkel anticanonical height at most `B` (Streeter Theorem 1.1). -/
+/-- Counting function `N((ℙ^{d-1}_K, Δ_m^ω), H_ω, B, S)` of weak Campana `𝒪_{K, S}`-points
+of Batyrev–Tschinkel anticanonical toric height `projToricHeight ω` at most `B`
+(Moerman, `arXiv:2512.07654v3`, §9.5 Theorem 9.1; cf. Streeter Theorem 1.1 under the local height
+formula of Definitions 2.13 and 4.5). -/
 def weakCampanaCount [IsGalois K E] (ω : Module.Basis ι K E) (m : ℕ) (S : Set (Place K))
     (B : ℝ) : ℕ :=
   ((finite_projToricHeight_le ω B).toFinset.filter (IsWeakCampanaPoint ω m S)).card
@@ -1980,8 +1996,9 @@ theorem isWeakCampanaPoint_primToProj_iff [IsGalois ℚ E] (ωℤ : Module.Basis
     rw [hweil_eq v, hplace_iff v]
     exact hfull v.resPrime.val v.resPrime.property
 
-/-- Set of primitive integer vectors `x ∈ ℤ^ι_prim` of anticanonical height `≤ B` whose norm
-`|N_ω(x)|` is `m`-full (Streeter Corollary 1.3). -/
+/-- Set of primitive integer vectors `x ∈ ℤ^ι_prim` of Batyrev–Tschinkel anticanonical toric height
+`≤ B` whose norm `|N_ω(x)|` is `m`-full (cf. Streeter Corollary 1.3 under Streeter's local height
+formula). -/
 def primPowerfulNormSet [IsGalois ℚ E] (ωℤ : Module.Basis ι ℤ (𝓞 E)) (m : ℕ) (B : ℝ) :
     Set (ι → ℤ) :=
   {x : ι → ℤ | ∃ hx : IsPrimIntVec x,
@@ -2012,12 +2029,14 @@ lemma finite_primPowerfulNormSet [IsGalois ℚ E] (ωℤ : Module.Basis ι ℤ (
   · exact Finset.mem_coe.mpr (mem_biUnion.mpr ⟨P, hP_mem, by simp [hxeq]⟩)
   · exact Finset.mem_coe.mpr (mem_biUnion.mpr ⟨P, hP_mem, by simp [hxeq]⟩)
 
-/-- Counting function `#{x ∈ ℤ^ι_prim : H(x) ≤ B, |N_ω(x)| is m-full}` (Streeter Corollary 1.3). -/
+/-- Counting function `#{x ∈ ℤ^ι_prim : H(x) ≤ B, |N_ω(x)| is m-full}` with respect to the
+Batyrev–Tschinkel anticanonical toric height `H(x)` (cf. Streeter Corollary 1.3). -/
 def primPowerfulNormCount [IsGalois ℚ E] (ωℤ : Module.Basis ι ℤ (𝓞 E)) (m : ℕ) (B : ℝ) : ℕ :=
   (finite_primPowerfulNormSet ωℤ m B).toFinset.card
 
-/-- Exact `2`-to-`1` identity (`±x`) between primitive integer vectors of bounded height with
-`m`-full norm and weak Campana `ℤ`-points on `(ℙ^{d-1}_ℚ, Δ_m^ω)` (Streeter Corollary 1.3). -/
+/-- Exact `2`-to-`1` identity (`±x`) between primitive integer vectors of bounded
+Batyrev–Tschinkel anticanonical toric height with `m`-full norm and weak Campana `ℤ`-points on
+`(ℙ^{d-1}_ℚ, Δ_m^ω)`. -/
 theorem primPowerfulNormCount_eq_two_mul_weakCampanaCount [IsGalois ℚ E]
     (ωℤ : Module.Basis ι ℤ (𝓞 E)) (m : ℕ) (B : ℝ) :
     primPowerfulNormCount ωℤ m B =

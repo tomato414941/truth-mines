@@ -13,8 +13,9 @@ $\Delta_m^\omega = \left(1 - \frac{1}{m}\right) Z(N_\omega)$ for the Campana bou
 $\mathbb Q$-divisor on $\mathbb P_K^{d-1}$ and $H_\omega$ ([`projToricHeight`](NormTorusHeight.lean))
 for the Batyrev–Tschinkel anticanonical toric height on
 $\mathbb P^{d-1}(K) \cong T(K) = E^\times / K^\times$ (Batyrev and Tschinkel, *IMRN* (1995),
-Theorem 2.1.6; cited in Moerman, `arXiv:2512.07654v3`, §9.5 and matching Streeter, *Math. Z.*
-**301** (2022), Theorem 1.1's description of $H$ as an anticanonical height). For any finite set of
+Theorem 2.1.6; Moerman, `arXiv:2512.07654v3`, §9.5; distinct at archimedean and ramified places
+from the literal local height formula in Streeter, *Math. Z.* **301** (2022), Definitions 2.13 and
+4.5 — see height normalization note below). For any finite set of
 places $S$ of $K$ containing the archimedean places and the finite bad basis places
 ([`badBasisPlaces`](NormTorusHeight.lean) $\omega \subseteq S$), let
 $N((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S)$ ([`weakCampanaCount`](NormTorusHeight.lean))
@@ -28,14 +29,14 @@ $$
 
 where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
 
-* [`weak_campana_log_manin_power_saving`](Main.lean) and
-  [`weak_campana_log_manin_asymptotic`](Main.lean) prove unconditionally for **every** Galois
-  extension $E / K$ of degree $d \ge 2$ and **every** weight $m \ge 2$ that:
+* [`weak_campana_log_manin_power_saving`](Main.lean) (together with its leading-term asymptotic
+  corollary [`weak_campana_log_manin_asymptotic`](Main.lean)) proves unconditionally for **every**
+  Galois extension $E / K$ of degree $d \ge 2$ and **every** weight $m \ge 2$ that:
   1. $H_\omega$ ([`projToricHeight`](NormTorusHeight.lean)) stays within positive constant factors
      $0 < C_1, C_2$ of the projective Weil anticanonical height
      [`projWeilAnticanonicalHeight`](NormTorusHeight.lean)
-     ($\prod_v (\max_{i \in \iota} |x_i|_v)^{d \cdot \deg v}$, defined via `Height.mulHeight`)
-     across all $P \in \mathbb P^{d-1}(K)$
+     ($\prod_v (\max_{i \in \iota} |x_i|_v)^{d \cdot \deg v}$, defined via `Height.mulHeight`, where
+     $\deg v$ is the absolute local degree) across all $P \in \mathbb P^{d-1}(K)$
      ([`exists_projToricHeight_asymp_projWeilAnticanonicalHeight`](NormTorusHeight.lean)); and
   2. there exist a real polynomial $P \in \mathbb R[X]$ of exact degree $b(G, m) - 1$ with strictly
      positive leading coefficient $c = \operatorname{lc}(P) > 0$, and constants $\delta > 0$,
@@ -46,17 +47,19 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
      \le C B^{1/m - \delta},
      $$
 
-     and in particular
+     and in particular (corollary [`weak_campana_log_manin_asymptotic`](Main.lean))
 
      $$
      N\bigl((\mathbb P_K^{d-1}, \Delta_m^\omega), H_\omega, B, S\bigr)
      \sim c\, B^{1/m} (\log B)^{b(\operatorname{Gal}(E/K), m) - 1} \qquad (B \to \infty)
      $$
 
-     with **empty excluded thin set** ($Z = \emptyset$). Both the strictly positive leading constant
-     $c > 0$ and the power-saving exponent $\delta > 0$ are quantified existentially (neither an
-     explicit numerical value for $\delta$ nor an identification of $c$ with Peyre and Moerman's
-     conjectural Tamagawa-measure constant is asserted).
+     with **empty excluded thin set** ($Z = \emptyset$). The Galois-orbit exponent $b(G, m)$ is
+     independent of the choice of metrized anticanonical height on $\mathbb P_K^{d-1}$, whereas the
+     strictly positive leading constant $c > 0$ depends on the specific Batyrev–Tschinkel
+     metrization; both $c > 0$ and the power-saving exponent $\delta > 0$ are quantified
+     existentially (neither an explicit numerical value for $\delta$ nor an identification of $c$
+     with Peyre and Moerman's conjectural Tamagawa-measure constant is asserted).
 * When $K = \mathbb Q$ and $\omega_{\mathbb Z}$ is a $\mathbb Z$-basis of the ring of integers
   $\mathcal O_E$, [`badBasisPlaces_ratBasisOfIntBasis`](NormTorusHeight.lean) shows that
   `badBasisPlaces` equals the single archimedean place $S_\infty = \{\infty\}$, and
@@ -66,12 +69,12 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   $x \in \mathbb Z^d_{\mathrm{prim}}$ (`hx : IsPrimIntVec x`) whose norm
   $|N_{\omega_{\mathbb Z}}(x)|$ is $m$-full
   ([`Campana.Full`](../Core/NumberTheory/Campana/Powerful.lean)). Consequently,
-  [`powerful_values_norm_form_power_saving`](Main.lean) and
-  [`powerful_values_norm_form_asymptotic`](Main.lean) prove that
+  [`powerful_values_norm_form_power_saving`](Main.lean) (and its leading-term asymptotic corollary
+  [`powerful_values_norm_form_asymptotic`](Main.lean)) proves that
   $H(x) = \text{projToricHeight}(\text{ratBasisOfIntBasis}\,\omega_{\mathbb Z}, \text{primToProj}\,hx)$
   stays within positive constant factors $0 < C_1, C_2$ of $(\max_{i \in \iota} |x_i|)^d$ across
   all primitive $x \in \mathbb Z^d_{\mathrm{prim}}$
-  ([`exists_projToricHeight_primToProj_asymp_sup_pow`](NormTorusHeight.lean)), and establish the
+  ([`exists_projToricHeight_primToProj_asymp_sup_pow`](NormTorusHeight.lean)), and establishes the
   existence of a degree-$(b(\operatorname{Gal}(E/\mathbb Q), m) - 1)$ polynomial
   $Q = 2 P \in \mathbb R[X]$ with existential leading coefficient $c' = 2 c > 0$ and existential
   constants $\delta > 0$, $C' > 0$ such that for all $B \ge 2$,
@@ -86,8 +89,8 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
 
 ## Comparison with existing results
 
-* **Streeter (2022) — open composite non-coprime regime $\gcd(d, m) > 1$ and anticanonical height
-  normalization:**
+* **Streeter (2022) — open composite non-coprime regime $\gcd(d, m) > 1$ and height normalization
+  comparison:**
   [Sam Streeter, *Math. Z.* **301** (2022), 627–664, Theorem 1.1, Corollary 1.3, and Note 5.16](https://doi.org/10.1007/s00209-021-02922-4)
   proved a leading-term asymptotic ($\sim$, without a full log-polynomial or power-saving error
   term) for weak Campana points and $m$-full values of norm forms **only when $d = [E : K]$ is
@@ -97,28 +100,31 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   contribution to be regularized directly by a single power of a Hecke $L$-function over $E$.
   Streeter observed in Note 5.16 (p. 24) that dropping the prime-degree or coprimality restriction
   would require a new approach because local Fourier transforms at places of more than one
-  splitting type would have to be approximated simultaneously. In this module we treat that
-  simultaneous multi-splitting-type regime via nontrivial intermediate stabilizer subgroups
-  $1 \ne H_o \subsetneq G$ of boundary weight vectors and Mackey idèle transfer from the stabilizer
-  fixed fields $F_o = E^{H_o}$—strengthening the asymptotic to a full log-polynomial main term with
-  power saving $O(B^{1/m - \delta})$: already for quartic Galois fields over $\mathbb Q$ with
-  squareful norms ($d = 4, m = 2$), the exponent bifurcates by Galois group structure between
-  $b(C_4, 2) = 3$ ($\asymp B^{1/2} (\log B)^2$) and $b(V_4, 2) = 4$
-  ($\asymp B^{1/2} (\log B)^3$).
+  splitting type would have to be approximated simultaneously. In this module we resolve that
+  simultaneous multi-splitting-type regime for the Batyrev–Tschinkel anticanonical toric height via
+  nontrivial intermediate stabilizer subgroups $1 \ne H_o \subsetneq G$ of boundary weight vectors
+  and Mackey idèle transfer from the stabilizer fixed fields $F_o = E^{H_o}$—strengthening the
+  asymptotic to a full log-polynomial main term with power saving $O(B^{1/m - \delta})$: already
+  for quartic Galois fields over $\mathbb Q$ with squareful norms ($d = 4, m = 2$), the exponent
+  bifurcates by Galois group structure between $b(C_4, 2) = 3$ ($\asymp B^{1/2} (\log B)^2$) and
+  $b(V_4, 2) = 4$ ($\asymp B^{1/2} (\log B)^3$).
 
-  *Height normalization remark:* Streeter's Theorem 1.1 specifies $H$ as an anticanonical height on
-  $\mathbb P_K^{d-1}$ (following Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6, as also cited in
-  Moerman `arXiv:2512.07654v3`, §9.5), whereas a literal reading of Streeter's Definition 2.13
-  writes $+\log |\chi_v(t_v)|_v$ at archimedean places (the Weil factor of $t_v^{-1}$, which has
-  unbounded ratio against $-K_{\mathbb P^{d-1}}$ on units whenever some $v \mid \infty$ has at
-  least three places of $E$ above it) and includes an extra ramification factor $e_v$ in
-  $\deg_{T, E, v} = e_v \deg_{T, v}$ at ramified finite places (yielding the $e_v$-th power of an
-  anticanonical local factor when $e_v \ge 2$ and $g_v \ge 2$). We formalize the genuine
-  Batyrev–Tschinkel anticanonical toric height
-  $H_v(t_v) = (\max_{w \mid v} \|t_w\|)^{d \cdot \deg v} / \prod_{w \mid v} \|t_w\|^{\deg w}$, and
-  certify in Lean ([`exists_projToricHeight_asymp_projWeilAnticanonicalHeight`](NormTorusHeight.lean))
-  that it stays within positive constant factors of the projective Weil anticanonical height on all
-  of $\mathbb P^{d-1}(K)$.
+  *Height normalization note:* We formalize the Batyrev–Tschinkel anticanonical toric height
+  (Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6; Moerman `arXiv:2512.07654v3`, §9.5), defined
+  locally by $H_v(t_v) = (\max_{w \mid v} \|t_w\|)^{d \cdot \deg v} / \prod_{w \mid v} \|t_w\|^{\deg w}$
+  (where $\deg v$ is the absolute local degree), and certify in Lean
+  ([`exists_projToricHeight_asymp_projWeilAnticanonicalHeight`](NormTorusHeight.lean)) that it stays
+  within positive constant factors of the projective Weil anticanonical height on all of
+  $\mathbb P^{d-1}(K)$. By contrast, the literal local height formula printed in Streeter's
+  Definitions 2.13 and 4.5 (used in Streeter's Theorem 1.1 and Corollary 1.3) writes
+  $+\log |\chi_v(t_v)|_v$ at archimedean places (evaluating the Batyrev–Tschinkel factor at
+  $t_v^{-1}$, which can have unbounded ratio against $-K_{\mathbb P^{d-1}}$ on units when
+  $\#\{w \mid v\} \ge 3$) and includes an extra relative ramification factor $e(w/v)$ in
+  $\deg_{T, E, v} = e_v \deg_{T, v}$ at ramified finite places (giving the $e(w/v)$-th power of the
+  anticanonical local factor when $e(w/v) \ge 2$ and $g_v \ge 2$). Because of this local
+  normalization difference, our theorems establish the general $(G, m)$ asymptotic for the
+  Batyrev–Tschinkel anticanonical toric height rather than literally extending the counting function
+  defined by Streeter's printed formula.
 * **Moerman (2026) — conjectural prediction for $\mathcal M$-points on norm-form varieties:**
   [Boaz Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and §9.5 Theorem 9.1](https://arxiv.org/abs/2512.07654)
   formulated the general Manin conjecture for $\mathcal M$-points and computed in §9.5 Theorem 9.1
@@ -159,9 +165,12 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
 2. **Adelic norm-torus heights, Weil anticanonical comparability, and $2$-to-$1$ arithmetic bridge
    ([`NormTorusHeight.lean`](NormTorusHeight.lean)):**
    Constructs the Batyrev–Tschinkel local and global anticanonical toric heights
-   ([`localToricHeightLocal`](NormTorusHeight.lean)): at every finite place $v \nmid \infty$ with
-   residue degree $f_{w/v}$, $H_v(t_v) = q_v^{f_{w/v} \sum_{w \mid v} (n_w - \min_{u \mid v} n_u)}$
-   in valuation coordinates $n_w = v_w(t_w)$, and at every archimedean place $v \mid \infty$,
+   ([`localToricHeightLocal`](NormTorusHeight.lean)) using absolute local degrees $\deg v$
+   ($[K_v : \mathbb Q_p]$ at $v \mid p$ with $q_v = p^{f(v/p)}$, $\deg w = \deg v \cdot e(w/v) f(w/v)$,
+   and $\|t_w\| = q_v^{-\operatorname{ord}_w(t_w)/(e(w/v) \deg v)}$; $[K_v : \mathbb R]$ at
+   $v \mid \infty$): at every finite place $v \nmid \infty$ with relative residue degree $f_{w/v}$,
+   $H_v(t_v) = q_v^{f_{w/v} \sum_{w \mid v} (n_w - \min_{u \mid v} n_u)}$ in valuation coordinates
+   $n_w = \operatorname{ord}_w(t_w)$, and at every archimedean place $v \mid \infty$,
    $H_v(t_v) = (\max_{w \mid v} |t_w|_{\mathbb R})^{d [K_v : \mathbb R]} / \prod_{w \mid v} |t_w|_{\mathbb R}^{[E_w : \mathbb R]}$.
    Proves the Galois-cocycle Northcott finiteness bound
    [`summable_toricHeight_inv_pow`](NormTorusHeight.lean), **cofinite** agreement $H'_v = H_v$ with
