@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Data.Fintype.Option
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Ring
 
 /-!
 # Products of three shifted inversions
@@ -11,6 +13,8 @@ We use `Option F` for the projective line, with `none` at infinity. Passing
 through homogeneous coordinates allows the product identity to include
 all intermediate poles.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

@@ -1,4 +1,6 @@
-import TruthMines.ReciprocalRoth.Operator
+module
+
+public import TruthMines.ReciprocalRoth.Operator
 
 /-!
 # Real functions with arbitrary means
@@ -6,6 +8,8 @@ import TruthMines.ReciprocalRoth.Operator
 Center only the second input. The missing shift y = 0 leaves a correction
 equal to minus the mean of the second input times the first input.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

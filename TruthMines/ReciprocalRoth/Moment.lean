@@ -1,10 +1,12 @@
-import TruthMines.ReciprocalRoth.Projective
-import Mathlib.Basic.Real.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.GCongr
+module
+
+public import TruthMines.ReciprocalRoth.Projective
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.GCongr
 
 /-!
 # A second moment for fractional linear maps
@@ -13,6 +15,8 @@ For each pole, change variables by one inversion. Summing over the other
 two parameters reduces to pairwise independence of affine evaluations.
 The zero numerator is included in this upper bound.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

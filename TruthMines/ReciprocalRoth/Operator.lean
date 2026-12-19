@@ -1,4 +1,6 @@
-import TruthMines.ReciprocalRoth.Cubic
+module
+
+public import TruthMines.ReciprocalRoth.Cubic
 
 /-!
 # From cubic to linear
@@ -7,6 +9,8 @@ Test the cubic estimate against T v itself. Self-adjointness converts
 this pairing to the energy of T² v. The argument does not require T to
 preserve the space of vectors vanishing at infinity.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

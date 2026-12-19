@@ -1,5 +1,7 @@
-import TruthMines.ReciprocalRoth.Fibers
-import TruthMines.ReciprocalRoth.Moment
+module
+
+public import TruthMines.ReciprocalRoth.Fibers
+public import TruthMines.ReciprocalRoth.Moment
 
 /-!
 # Exceptional triples
@@ -8,6 +10,8 @@ On either diagonal the sum of absolute weights is ‖h‖₁ ‖h‖₂². On th
 remaining locus L = 0 the same upper bound follows from an involution
 for each middle index. All norms in this file use counting measure.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

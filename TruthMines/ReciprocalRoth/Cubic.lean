@@ -1,4 +1,6 @@
-import TruthMines.ReciprocalRoth.Exceptional
+module
+
+public import TruthMines.ReciprocalRoth.Exceptional
 
 /-!
 # The cubic bound
@@ -7,6 +9,8 @@ Separate the exceptional index triples before applying Cauchy–Schwarz.
 For the others, summing over normal forms loses at most the fiber bound.
 Only the input g is required to have sum zero and vanish at infinity.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

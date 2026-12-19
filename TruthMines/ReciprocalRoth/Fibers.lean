@@ -1,5 +1,7 @@
-import TruthMines.ReciprocalRoth.Projective
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+module
+
+public import TruthMines.ReciprocalRoth.Projective
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # Multiplicity of the projective normal form
@@ -7,6 +9,8 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 The numerator determines L up to sign. With L fixed, the differences
 x−y and y−z have prescribed sum and product.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 

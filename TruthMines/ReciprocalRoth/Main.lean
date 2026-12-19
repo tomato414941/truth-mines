@@ -1,5 +1,7 @@
-import Mathlib.Basic.Complex.BigOperators
-import TruthMines.ReciprocalRoth.Real
+module
+
+public import Mathlib.Basic.Complex.BigOperators
+public import TruthMines.ReciprocalRoth.Real
 
 /-!
 # An L² estimate for reciprocal progressions
@@ -9,6 +11,8 @@ Dong, Li and Sawin, Remark 1.6. For an arbitrary nonzero numerator we
 obtain decay exponent 1/6 over every finite field. We use counting measure
 and raise the estimate to the sixth power to avoid fractional powers.
 -/
+
+@[expose] public section
 
 namespace TruthMines.ReciprocalRoth
 
