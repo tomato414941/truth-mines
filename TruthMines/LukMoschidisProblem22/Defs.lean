@@ -20,9 +20,11 @@ Definition 3.8, p. 7):
    `exists_littlewoodPaleyCutoff3`.
 3. **4D Lorentzian Einstein vacuum developments and spacetime compact trapped `2`-surfaces**
    (`SpacetimePt4`, `minkowskiMetric4`, `SatisfiesEinsteinVacuum4`, `InducesCauchyData4`,
-   `IsGloballyHyperbolicVacuumSlab4`, `IsEmbeddedSpacetimeTrappedSurface4`), imposing **no**
-   harmonic/wave-coordinate restriction, **no** synchronous lapse/shift restriction, and **no**
-   constant-time-slice or genus restriction on embedded compact spacelike `2`-surfaces.
+   `IsCauchyHypersurface4`, `IsGloballyHyperbolicVacuumDevelopment4`,
+   `IsEmbeddedSpacetimeTrappedSurface4`), imposing **no** product-slab or bounded coordinate-speed
+   restriction, **no** harmonic/wave-coordinate restriction, **no** synchronous lapse/shift
+   restriction, and **no** constant-time-slice or genus restriction on embedded compact spacelike
+   `2`-surfaces.
 -/
 
 @[expose] public section
@@ -30,7 +32,7 @@ Definition 3.8, p. 7):
 noncomputable section
 
 open Finset Filter FourierTransform MeasureTheory Matrix Set
-open scoped ContDiff ENNReal Real Topology
+open scoped ContDiff ENNReal Real SchwartzMap Topology
 
 namespace TruthMines.LukMoschidisProblem22
 
@@ -104,6 +106,41 @@ def MemSym2BesovB21_3 (η : Vec3 → ℝ) (s : ℝ) (T : Sym2Field3) : Prop :=
 (Luk–Moschidis Definition 3.8(2), p. 7). -/
 def sym2BesovB21Norm3 (η : Vec3 → ℝ) (s : ℝ) (T : Sym2Field3) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3, besovB21Norm3 η s (fun x => T x i j)
+
+/-- Inhomogeneous Besov `B^s_{2,2}(ℝ³)` squared norm `∑_{k ≥ 0} 2^{2 s k} ‖P_k f‖²_{L²(ℝ³)}`
+of Luk–Moschidis Definition 3.8(1) (`H^s(ℝ³) := B^s_{2,2}(ℝ³)`, p. 7). -/
+def besovB22NormSq3 (η : Vec3 → ℝ) (s : ℝ) (f : Vec3 → ℝ) : ℝ :=
+  ∑' k : ℕ, (2 : ℝ) ^ (2 * s * (k : ℝ)) * (lpShellL2Norm3 η k f) ^ 2
+
+/-- Literal Schwartz-completion `H^s(ℝ³) = B^s_{2,2}(ℝ³)` membership of Luk–Moschidis
+Definition 3.8(1) (`arXiv:2204.09855v3`, p. 7): `f ∈ L²(ℝ³)` is the `L²`-limit of a sequence of
+Schwartz functions `φ_n ∈ 𝓢(ℝ³, ℝ)` that is Cauchy in the `B^s_{2,2}(ℝ³)` norm. -/
+def MemSchwartzCompletionB22_3 (η : Vec3 → ℝ) (s : ℝ) (f : Vec3 → ℝ) : Prop :=
+  MemLp f 2 (volume : Measure Vec3) ∧
+  ∃ φ : ℕ → 𝓢(Vec3, ℝ),
+    Tendsto (fun n => ∫ x : Vec3, (φ n x - f x) ^ 2) atTop (nhds 0) ∧
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ m n : ℕ, N ≤ m → N ≤ n →
+      besovB22NormSq3 η s (fun x => φ m x - φ n x) < ε ^ 2
+
+/-- Literal Schwartz-completion `B^s_{2,1}(ℝ³)` membership of Luk–Moschidis Definition 3.8(1)
+(`arXiv:2204.09855v3`, p. 7): `f ∈ L²(ℝ³)` is the `L²`-limit of a sequence of Schwartz functions
+`φ_n ∈ 𝓢(ℝ³, ℝ)` that is Cauchy in the `B^s_{2,1}(ℝ³)` norm. -/
+def MemSchwartzCompletionB21_3 (η : Vec3 → ℝ) (s : ℝ) (f : Vec3 → ℝ) : Prop :=
+  MemLp f 2 (volume : Measure Vec3) ∧
+  ∃ φ : ℕ → 𝓢(Vec3, ℝ),
+    Tendsto (fun n => ∫ x : Vec3, (φ n x - f x) ^ 2) atTop (nhds 0) ∧
+    ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ m n : ℕ, N ≤ m → N ≤ n →
+      besovB21Norm3 η s (fun x => φ m x - φ n x) < ε
+
+/-- Tensor Schwartz-completion `H^s(ℝ³) = B^s_{2,2}(ℝ³)` membership of Luk–Moschidis
+Definition 3.8(1)–(2) (`arXiv:2204.09855v3`, p. 7). -/
+def MemSym2SchwartzCompletionB22_3 (η : Vec3 → ℝ) (s : ℝ) (T : Sym2Field3) : Prop :=
+  ∀ i j : Fin 3, MemSchwartzCompletionB22_3 η s (fun x => T x i j)
+
+/-- Tensor Schwartz-completion `B^s_{2,1}(ℝ³)` membership of Luk–Moschidis
+Definition 3.8(1)–(2) (`arXiv:2204.09855v3`, p. 7). -/
+def MemSym2SchwartzCompletionB21_3 (η : Vec3 → ℝ) (s : ℝ) (T : Sym2Field3) : Prop :=
+  ∀ i j : Fin 3, MemSchwartzCompletionB21_3 η s (fun x => T x i j)
 
 /-- Explicit `C^∞` radial Littlewood–Paley cutoff `η(ξ) = smoothTransition((4 - ‖ξ‖²) / 3)`. -/
 def standardLPCutoff3 (ξ : Vec3) : ℝ :=
@@ -219,26 +256,107 @@ structure InducesCauchyData4 (g4 : Sym2Field4) (U : Set SpacetimePt4)
 def spatialPart4 (p : SpacetimePt4) : Vec3 :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm fun i => p ⟨i.val + 1, by omega⟩
 
-/-- Globally hyperbolic `C³` 4D Einstein vacuum Cauchy-slab development `(U, g^{(4)})` of
-`(ℝ³, g₀, k₀)` on `U = {p ∈ ℝ^{1+3} | p₀ ∈ I}` (`0 ∈ I` open interval, arbitrary lapse and shift,
-no harmonic/wave-coordinate assumption), with spacelike constant-`t` slices (`g^{00} < 0`) and
-finite causal propagation speed on compact time subintervals `[t₁, t₂] ⊆ I`. -/
-structure IsCauchySlabVacuumDevelopment4 (g0 k0 : Sym2Field3)
-    (I : Set ℝ) (g4 : Sym2Field4) (n0 : Vec3 → Fin 4 → ℝ) : Prop where
-  isOpen_I : IsOpen I
-  zero_mem_I : (0 : ℝ) ∈ I
-  ordConnected_I : OrdConnected I
-  contDiff_g4 : ∀ α β : Fin 4, ContDiffOn ℝ 3 (fun p => g4 p α β) {p : SpacetimePt4 | p 0 ∈ I}
-  vacuum : SatisfiesEinsteinVacuum4 g4 {p : SpacetimePt4 | p 0 ∈ I}
-  spacelike_foliation : ∀ p : SpacetimePt4, p 0 ∈ I → (g4 p)⁻¹ 0 0 < 0
-  finite_propagation_speed : ∀ t₁ t₂ : ℝ, t₁ ≤ 0 → 0 ≤ t₂ → Icc t₁ t₂ ⊆ I →
-    ∃ v_max : ℝ, 0 < v_max ∧
-      ∀ p : SpacetimePt4, p 0 ∈ Icc t₁ t₂ → ∀ w : Fin 4 → ℝ,
-        dotProduct w ((g4 p).mulVec w) ≤ 0 →
-          Real.sqrt ((w 1) ^ 2 + (w 2) ^ 2 + (w 3) ^ 2) ≤ v_max * |w 0|
+/-- Future-directed `C¹` causal curve `γ : ℝ → U` that is both future-inextendible and
+past-inextendible in `U` (every open parameter interval `(a, b)` is `C^∞` orientation-preservingly
+diffeomorphic to `ℝ`, so `ℝ`-parameterized curves cover all maximal inextendible `C¹` causal
+curves in `(U, g^{(4)})`). -/
+structure IsInextendibleCausalCurve4 (g4 : Sym2Field4) (U : Set SpacetimePt4)
+    (T_time : SpacetimePt4 → Fin 4 → ℝ) (γ : ℝ → SpacetimePt4) : Prop where
+  mapsTo : ∀ s : ℝ, γ s ∈ U
+  contDiff : ContDiff ℝ 1 γ
+  future_directed : ∀ s : ℝ,
+    dotProduct (fun α => deriv (fun r => γ r α) s) ((g4 (γ s)).mulVec (T_time (γ s))) < 0
+  causal : ∀ s : ℝ,
+    dotProduct (fun α => deriv (fun r => γ r α) s)
+      ((g4 (γ s)).mulVec (fun α => deriv (fun r => γ r α) s)) ≤ 0
+  future_inextendible : ¬ ∃ q ∈ U, Tendsto γ atTop (nhds q)
+  past_inextendible : ¬ ∃ q ∈ U, Tendsto γ atBot (nhds q)
+
+/-- Coordinate-invariant Cauchy hypersurface `Σ ⊆ U` in a time-oriented 4D Lorentzian spacetime
+`(U, g^{(4)}, T_time)`: every future- and past-inextendible `C¹` causal curve in `(U, g^{(4)})`
+intersects `Σ` at a unique parameter `s : ℝ`. -/
+def IsCauchyHypersurface4 (g4 : Sym2Field4) (U : Set SpacetimePt4)
+    (T_time : SpacetimePt4 → Fin 4 → ℝ) (SigmaSlice : Set SpacetimePt4) : Prop :=
+  SigmaSlice ⊆ U ∧
+  ∀ γ : ℝ → SpacetimePt4,
+    IsInextendibleCausalCurve4 g4 U T_time γ → ∃! s : ℝ, γ s ∈ SigmaSlice
+
+/-- Coordinate-invariant `C³` 4D globally hyperbolic Einstein vacuum development `(U, g^{(4)}, τ, ι)`
+of `(ℝ³, g₀, k₀)` on a connected open spacetime chart/domain `U ⊆ ℝ^{1+3}` (with **no** product-slab
+assumption, **no** bounded coordinate-speed assumption at spatial infinity, and **no**
+harmonic/wave-coordinate assumption; in particular invariant under arbitrary spacetime
+diffeomorphisms such as `(T, X) = (t, e^t x)`):
+* `τ : U → ℝ` is a `C³` Cauchy time function (`g^{-1}(dτ, dτ) < 0`) whose zero level set
+  `{p ∈ U | τ(p) = 0}` is the embedded Cauchy hypersurface `ι(ℝ³)` (`IsCauchyHypersurface4`);
+* for every `p_* ∈ U`, the set of points on `C¹` causal curves in `U` connecting `p_*` and
+  `ι(ℝ³)` is contained in a compact subset of `U` (compactness of causal diamonds); and
+* `ι` isometrically induces `(g₀, k₀)`. -/
+structure IsGloballyHyperbolicVacuumDevelopment4 (g0 k0 : Sym2Field3)
+    (U : Set SpacetimePt4) (g4 : Sym2Field4) (τ : SpacetimePt4 → ℝ)
+    (ι : Vec3 → SpacetimePt4) (n0 : Vec3 → Fin 4 → ℝ) : Prop where
+  isOpen_U : IsOpen U
+  isPreconnected_U : IsPreconnected U
+  contDiff_g4 : ∀ α β : Fin 4, ContDiffOn ℝ 3 (fun p => g4 p α β) U
+  vacuum : SatisfiesEinsteinVacuum4 g4 U
+  contDiff_τ : ContDiffOn ℝ 3 τ U
+  timelike_dτ : ∀ p ∈ U,
+    ∑ α : Fin 4, ∑ β : Fin 4, (g4 p)⁻¹ α β * pderivE4 α τ p * pderivE4 β τ p < 0
+  zero_set_τ : {p ∈ U | τ p = 0} = Set.range ι
+  cauchy_slice :
+    IsCauchyHypersurface4 g4 U
+      (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p)
+      (Set.range ι)
+  compact_causal_between_slice : ∀ p_star ∈ U,
+    ∃ K : Set SpacetimePt4, IsCompact K ∧ K ⊆ U ∧
+      ∀ (γ : ℝ → SpacetimePt4) (a b : ℝ), a ≤ b →
+        ContDiffOn ℝ 1 γ (Icc a b) →
+        MapsTo γ (Icc a b) U →
+        ((γ a ∈ Set.range ι ∧ γ b = p_star) ∨ (γ a = p_star ∧ γ b ∈ Set.range ι)) →
+        (∀ s ∈ Icc a b,
+          0 ≤ ∑ α : Fin 4, pderivE4 α τ (γ s) * derivWithin (fun r => γ r α) (Icc a b) s) →
+        (∀ s ∈ Icc a b,
+          dotProduct (fun α => derivWithin (fun r => γ r α) (Icc a b) s)
+            ((g4 (γ s)).mulVec (fun α => derivWithin (fun r => γ r α) (Icc a b) s)) ≤ 0) →
+        ∀ s ∈ Icc a b, γ s ∈ K
   induces_initial_data :
-    InducesCauchyData4 g4 {p : SpacetimePt4 | p 0 ∈ I}
-      (fun p μ => -(g4 p)⁻¹ μ 0) (mkSpacetimePt4 0) n0 g0 k0
+    InducesCauchyData4 g4 U
+      (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) ι n0 g0 k0
+
+/-- Geodesic completeness of a 4D Lorentzian spacetime `(U, g^{(4)})`: for every basepoint `p ∈ U`
+and initial velocity `v ∈ ℝ⁴`, there exists a globally defined `C²` affine geodesic
+`γ : ℝ → U` (`γ''^ρ + Γ^ρ_{αβ} γ'^α γ'^β = 0`) with `γ(0) = p` and `γ'(0) = v` (preventing any
+proper open extension). -/
+def IsGeodesicallyComplete4 (g4 : Sym2Field4) (U : Set SpacetimePt4) : Prop :=
+  ∀ p ∈ U, ∀ v : Fin 4 → ℝ,
+    ∃ γ : ℝ → SpacetimePt4,
+      (∀ s : ℝ, γ s ∈ U) ∧
+      ContDiff ℝ 2 γ ∧
+      γ 0 = p ∧
+      (∀ α : Fin 4, deriv (fun s => γ s α) 0 = v α) ∧
+      ∀ s : ℝ, ∀ ρ : Fin 4,
+        deriv (deriv (fun r => γ r ρ)) s +
+          ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 g4 (γ s) ρ α β *
+              deriv (fun r => γ r α) s *
+              deriv (fun r => γ r β) s = 0
+
+/-- Coordinate-invariant `C²` time-orientation-preserving isometric embedding
+`Ψ : (U, g^{(4)}, T_time) → (U', g'^{(4)}, T'_time)` between 4D Lorentzian spacetimes. -/
+structure IsTimeOrientedIsometricEmbedding4
+    (g4 : Sym2Field4) (U : Set SpacetimePt4) (T_time : SpacetimePt4 → Fin 4 → ℝ)
+    (g4' : Sym2Field4) (U' : Set SpacetimePt4) (T_time' : SpacetimePt4 → Fin 4 → ℝ)
+    (Ψ : SpacetimePt4 → SpacetimePt4) : Prop where
+  mapsTo : MapsTo Ψ U U'
+  injOn : Set.InjOn Ψ U
+  contDiffOn : ContDiffOn ℝ 2 Ψ U
+  metric_pullback : ∀ p ∈ U, ∀ α β : Fin 4,
+    g4 p α β = ∑ μ : Fin 4, ∑ ν : Fin 4,
+      g4' (Ψ p) μ ν *
+        pderivE4 α (fun q => Ψ q μ) p *
+        pderivE4 β (fun q => Ψ q ν) p
+  time_orientation : ∀ p ∈ U,
+    dotProduct (fun μ => ∑ α : Fin 4, pderivE4 α (fun q => Ψ q μ) p * T_time p α)
+      ((g4' (Ψ p)).mulVec (T_time' (Ψ p))) < 0
 
 /-- Embedded compact `C²` spacelike future-trapped `2`-surface `S ⊆ U` in a time-oriented 4D
 Lorentzian spacetime `(U, g^{(4)}, T_time)` (of arbitrary genus/topology and arbitrary spacetime
