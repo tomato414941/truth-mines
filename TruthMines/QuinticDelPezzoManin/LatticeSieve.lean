@@ -5537,65 +5537,7 @@ private lemma sum_inv_lcm_Icc_le {N1 N2 : ℕ} (hN1 : 1 ≤ N1) (hN2 : 1 ≤ N2)
               mul_le_mul h1 (mul_le_mul h1 h2 h2_nn hlog1_nn) (mul_nonneg h1_nn h2_nn) hlog1_nn
           _ = (Real.log (N1 : ℝ) + 1) ^ 2 * (Real.log (N2 : ℝ) + 1) := by ring
 
-/-! ### Submultiplicativity of `nuMod`, Divisor Count Bound, and Stage-A/B Sieve Assembly -/
-
-lemma divisors_card_le_two_mul_sqrt {n : ℕ} (hn : 1 ≤ n) :
-    (#(n.divisors) : ℝ) ≤ 2 * Real.sqrt (n : ℝ) := by
-  set s := Nat.sqrt n
-  have hs_le : (s : ℝ) ≤ Real.sqrt (n : ℝ) := by
-    rw [Real.le_sqrt (by positivity) (by positivity)]
-    exact_mod_cast (by simpa [sq] using Nat.sqrt_le n)
-  set D1 := n.divisors.filter (· ≤ s)
-  set D2 := n.divisors.filter (fun b => s < b)
-  have hunion : n.divisors = D1 ∪ D2 := by
-    ext b; simp only [D1, D2, Finset.mem_union, Finset.mem_filter]
-    by_cases h : b ≤ s
-    · have : ¬ s < b := not_lt.mpr h; tauto
-    · have : s < b := lt_of_not_ge h; tauto
-  have hD1_le : #D1 ≤ s := by
-    have hsub : D1 ⊆ Finset.Icc 1 s := by
-      intro b hb
-      rcases Finset.mem_filter.mp hb with ⟨hb_div, hb_le⟩
-      exact Finset.mem_Icc.mpr ⟨Nat.pos_of_dvd_of_pos (Nat.dvd_of_mem_divisors hb_div) hn, hb_le⟩
-    calc #D1 ≤ #(Finset.Icc 1 s) := Finset.card_le_card hsub
-      _ = s := by simp
-  have hD2_le : #D2 ≤ s := by
-    have hinj : Set.InjOn (fun b => n / b) (D2 : Set ℕ) := by
-      intro b1 hb1 b2 hb2 heq
-      have hd1 : b1 ∣ n := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hb1).1
-      have hd2 : b2 ∣ n := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hb2).1
-      have hq1_pos : 0 < n / b1 :=
-        Nat.div_pos (Nat.le_of_dvd hn hd1) (Nat.pos_of_dvd_of_pos hd1 hn)
-      have hmul : (n / b1) * b1 = (n / b1) * b2 := by
-        calc (n / b1) * b1 = n := Nat.div_mul_cancel hd1
-          _ = (n / b2) * b2 := (Nat.div_mul_cancel hd2).symm
-          _ = (n / b1) * b2 := by dsimp at heq; rw [heq]
-      exact Nat.eq_of_mul_eq_mul_left hq1_pos hmul
-    have hmaps : ∀ b ∈ D2, n / b ∈ Finset.Icc 1 s := by
-      intro b hb
-      rcases Finset.mem_filter.mp hb with ⟨hb_div, hb_gt⟩
-      have hd : b ∣ n := Nat.dvd_of_mem_divisors hb_div
-      have hq_pos : 1 ≤ n / b :=
-        Nat.div_pos (Nat.le_of_dvd hn hd) (Nat.pos_of_dvd_of_pos hd hn)
-      have hq_le : n / b ≤ s := by
-        by_contra hgt
-        have h1 : s + 1 ≤ b := hb_gt
-        have h2 : s + 1 ≤ n / b := Nat.succ_le_of_lt (lt_of_not_ge hgt)
-        have hprod : (s + 1) * (s + 1) ≤ (n / b) * b := Nat.mul_le_mul h2 h1
-        rw [Nat.div_mul_cancel hd] at hprod
-        exact absurd hprod (not_le.mpr (Nat.lt_succ_sqrt n))
-      exact Finset.mem_Icc.mpr ⟨hq_pos, hq_le⟩
-    calc #D2 = #(D2.image (fun b => n / b)) := (Finset.card_image_of_injOn hinj).symm
-      _ ≤ #(Finset.Icc 1 s) := Finset.card_le_card (Finset.image_subset_iff.mpr hmaps)
-      _ = s := by simp
-  have hcard_le : #(n.divisors) ≤ 2 * s := by
-    rw [hunion]
-    calc #(D1 ∪ D2) ≤ #D1 + #D2 := Finset.card_union_le D1 D2
-      _ ≤ s + s := Nat.add_le_add hD1_le hD2_le
-      _ = 2 * s := (two_mul s).symm
-  calc (#(n.divisors) : ℝ) ≤ ((2 * s : ℕ) : ℝ) := by exact_mod_cast hcard_le
-    _ = 2 * (s : ℝ) := by push_cast; ring
-    _ ≤ 2 * Real.sqrt (n : ℝ) := mul_le_mul_of_nonneg_left hs_le zero_le_two
+/-! ### Submultiplicativity of `nuMod` and Stage-A/B Sieve Assembly -/
 
 lemma nuMod_pos_of_dvd {d : ℤ} {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (hdvd : m ∣ n) (hpos : 0 < nuMod d n) : 1 ≤ nuMod d m := by

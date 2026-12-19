@@ -2865,22 +2865,6 @@ private lemma inDyadicBox_dyadicIndex {d : ℤ} {t : RawTorsor} (ht : IsTorsorTu
   obtain ⟨h6a, h6b⟩ := hbounds t.m2 hm2
   exact ⟨h0a, h0b, h1a, h1b, h2a, h2b, h3a, h3b, h4a, h4b, h5a, h5b, h6a, h6b⟩
 
-private lemma eq_dyadicIndex_of_inDyadicBox {e : Fin 7 → ℕ} {t : RawTorsor}
-    (he : inDyadicBox e t) : e = dyadicIndex t := by
-  rcases he with ⟨h0a, h0b, h1a, h1b, h2a, h2b, h3a, h3b, h4a, h4b, h5a, h5b, h6a, h6b⟩
-  have hlog : ∀ (k n : ℕ), 2 ^ k ≤ n → n < 2 ^ (k + 1) → k = Nat.log 2 n := fun k n ha hb =>
-    ((Nat.log_eq_iff (Or.inr ⟨one_lt_two, (lt_of_lt_of_le (Nat.two_pow_pos k) ha).ne'⟩)).mpr
-      ⟨ha, hb⟩).symm
-  funext i
-  fin_cases i
-  · exact hlog (e 0) t.u0.natAbs h0a h0b
-  · exact hlog (e 1) t.w0.natAbs h1a h1b
-  · exact hlog (e 2) t.w1.natAbs h2a h2b
-  · exact hlog (e 3) t.w2.natAbs h3a h3b
-  · exact hlog (e 4) t.m0.natAbs h4a h4b
-  · exact hlog (e 5) t.m1.natAbs h5a h5b
-  · exact hlog (e 6) t.m2.natAbs h6a h6b
-
 /-- Uniform bound on all seven Plücker sections from `chamberHeight k t ≤ X`. -/
 private lemma all_plucker_le_of_chamberHeight {d : ℤ} {k : Fin 3} {X : ℝ} {t : RawTorsor}
     (ht : IsTorsorTuple d t) (hX : (t.chamberHeight k : ℝ) ≤ X) :

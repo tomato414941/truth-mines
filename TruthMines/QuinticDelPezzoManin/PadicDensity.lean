@@ -2224,9 +2224,6 @@ lemma abs_sum_chiReal_Icc_le {d : ℤ} (hd_sq : ¬ IsSquare d) (N : ℕ) :
 def sumChiReal (d : ℤ) (n : ℕ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 n, chiReal d k
 
-lemma sumChiReal_zero (d : ℤ) : sumChiReal d 0 = 0 := by
-  simp [sumChiReal]
-
 lemma sumChiReal_succ (d : ℤ) (n : ℕ) :
     sumChiReal d (n + 1) = sumChiReal d n + chiReal d (n + 1) := by
   unfold sumChiReal
@@ -3977,7 +3974,7 @@ private lemma exists_tendsto_sum_chiReal_prime_div {d : ℤ} (hd_sq : ¬ IsSquar
 
 /-- Ordered prime-product evaluation for the Dirichlet `L`-series at `s = 1`:
 `∏_{p ≤ N, p prime} (1 - χ_d(p) / p)⁻¹ → L(1, χ_d)` as `N → ∞`. -/
-private lemma tendsto_inv_one_sub_chi_prod {d : ℤ} (hd_sq : ¬ IsSquare d) :
+lemma tendsto_inv_one_sub_chi_prod {d : ℤ} (hd_sq : ¬ IsSquare d) :
     Tendsto
       (fun N : ℕ => ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime,
         (1 - chiReal d p / (p : ℝ))⁻¹)
