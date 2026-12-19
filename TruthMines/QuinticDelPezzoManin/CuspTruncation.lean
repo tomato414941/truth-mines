@@ -11,6 +11,9 @@ normalized three-dimensional real chamber cones `Cone3D k d posSign \ Cone3DBad 
 `IsOuterPolytope B T3` (`vol(𝒬) = 1 / 24 = α(S_d)`).
 
 Using the eleven exact degree-1 and degree-2 Plücker syzygies on the integral descent coordinates,
+7-parameter dyadic bucketing (`dyadic_lp_pg0`, bucketing the seven positive size parameters
+`(u₀, w₀, w₁, w₂, |m₀|, |m₁|, |m₂|)` on the 6-parameter descent space `(w₁, w₂, m₀, u₀, s₁, s₂)` so
+both the divisor scales and the three quadratic-deviation moduli `|m_i|` are tracked simultaneously),
 fixed-`d` submultiplicativity of `ν_d(m)`, 1-interval and 2-interval quadratic arithmetic-progression
 bounds, and `S₃` Weyl symmetry (`swap01`, `swap02`), we establish for each fixed non-square `d`:
 1. `card_torsor_div_le`: `g₀^(-1/6)` divisibility decay (uniform in `X ≥ 1` and `g₀ ≥ 1` for fixed `d`)

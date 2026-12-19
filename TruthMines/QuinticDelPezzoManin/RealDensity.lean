@@ -25,9 +25,11 @@ three `S₃`-Weyl chamber integrals to `tauInfty d` and the 3D homogeneous cone 
    while `(u, v) ↦ (v, u)` maps `chamberIntegrand 2` to `chamberIntegrand 1`. Hence every Weyl
    chamber `k ∈ Fin 3` has 2D real integral equal to `tauInfty d`.
 3. **3D normalized cone volume (`volume_cone3D_sum_signs`)**:
-   Under `z₁ = z₀ u`, `z₂ = -z₀ v` (`z₀ > 0`), the 3D normalized torsor chamber region
-   `Cone3D k d (+1) ∪ Cone3D k d (-1)` integrates over `0 < z₀ ≤ (chamberDenom k d u v)^{-1/3}` to
-   `(1 / 3) · tauInfty d`, so summing over `k ∈ Fin 3` yields `tauInfty d`.
+   Under `z₁ = z₀ u`, `z₂ = z₀ v` (`z₀ > 0`; cf. `coneHeight3D_scale`, while the minus sign on the
+   second coordinate is incorporated in `toCone3D` in `CuspTruncation.lean`), the 3D normalized
+   torsor chamber region `Cone3D k d (+1) ∪ Cone3D k d (-1)` integrates over
+   `0 < z₀ ≤ (chamberDenom k d u v)^{-1/3}` to `(1 / 3) · tauInfty d`, so summing over `k ∈ Fin 3`
+   yields `tauInfty d`.
 -/
 
 open MeasureTheory Set Filter
@@ -43,7 +45,7 @@ def tauIntegrand (d : ℤ) (u : ℝ × ℝ) : ℝ :=
 
 lemma tauInfty_eq_integral (d : ℤ) : tauInfty d = ∫ u : ℝ × ℝ, tauIntegrand d u := rfl
 
-/-- Projective chamber denominator `F_k(u, v)` in affine coordinates `(z₁, z₂) = (z₀ u, -z₀ v)`. -/
+/-- Projective chamber denominator `F_k(u, v)` in affine coordinates `(z₁, z₂) = (z₀ u, z₀ v)`. -/
 def chamberDenom (k : Fin 3) (d : ℤ) (u v : ℝ) : ℝ :=
   let phi := |u - v|
   let psi0 := |u * v - (d : ℝ)|

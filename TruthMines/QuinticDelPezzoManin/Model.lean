@@ -341,12 +341,18 @@ def tauAdic (d : ℤ) (p : ℕ) : ℝ :=
 
 /-- Ordered `p`-adic Tamagawa Euler product
 `𝔖_{S_d} = lim_{N → ∞} ∏_{p ≤ N, p prime} τ_p(S_d)`
-(Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.19; ordered by increasing prime cutoff `N`
-because `τ_p(S_d) = 1 + χ_d(p) p⁻¹ + O(p⁻²)` converges conditionally at `s = 1` via `L(1, χ_d)`).
-Because `Pic(S_{d,ℚ̄}) ≅ ℤ³ ⊕ ℤ[Gal(ℚ(√d)/ℚ)]` has Artin `L`-function `ζ(s)⁴ L(s, χ_d)` and
-`#H¹(ℚ, Pic S_{d,ℚ̄}) = 1`, this ordered product with convergence factors `(1 - p⁻¹)⁴` absorbs
-`L(1, χ_d)` and equals Peyre's normalized Tamagawa product
-`lim_{s → 1} (s - 1)⁴ L(s, Pic S_{d,ℚ̄}) · ∏_p L_p(1, Pic S_{d,ℚ̄})⁻¹ ω_p(S_d(ℚ_p))`. -/
+(Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.19). Let `χ_{K_d}` denote the primitive
+quadratic Artin character of `K_d = ℚ(√d)` (`Pic(S_{d,ℚ̄}) ≅ ℤ³ ⊕ ℤ[Gal(K_d/ℚ)]`, so
+`L(s, Pic S_{d,ℚ̄}) = ζ(s)⁴ L(s, χ_{K_d})` and `#H¹(ℚ, Pic S_{d,ℚ̄}) = 1`). The product is ordered by
+increasing prime cutoff `N` because `τ_p(S_d) = 1 + χ_{K_d}(p) p⁻¹ + O(p⁻²)` for `p ∤ 4 |d|`
+converges conditionally at `s = 1` via `L(1, χ_{K_d})`. With convergence factors `(1 - p⁻¹)⁴` inside
+`τ_p(S_d)`, this ordered product absorbs `L(1, χ_{K_d})` across all primes (including `p ∣ 4 |d|`)
+and equals Peyre's normalized Tamagawa product
+`lim_{s → 1} (s - 1)⁴ L(s, Pic S_{d,ℚ̄}) · ∏_p L_p(1, Pic S_{d,ℚ̄})⁻¹ ω_p(S_d(ℚ_p))`.
+(In `PadicDensity.lean`, conditional convergence is proved using the auxiliary modulus-`4 |d|`
+Dirichlet character `χ_d`; since `tendsto_eulerProductAdic` multiplies and divides each prime factor
+`τ_p(S_d)` by `(1 - χ_d(p) p⁻¹)`, the auxiliary factors cancel identically at every prime `p`, so
+`eulerProductAdic d` is completely independent of the auxiliary modulus `4 |d|`.) -/
 def eulerProductAdic (d : ℤ) : ℝ :=
   limUnder atTop fun N : ℕ =>
     ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, tauAdic d p

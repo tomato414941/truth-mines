@@ -24,18 +24,21 @@ rescaled anticanonical height on `S_{c² d}` when `|c| ≠ 1`. Since every ratio
 `ℚˣ / (ℚˣ)² \ {1}` has a unique squarefree integer representative `d ∈ ℤ \ {0, 1}`, restricting `d`
 to squarefree integers `d ∉ {0, 1}` furnishes one canonical anticanonical height per `ℚ`-isomorphism
 class (while our theorems hold directly for every non-square `d : ℤ`).
-Prior to this formalization, as documented in Heath-Brown and Loughran (`arXiv:2506.02829`, June
-2025, §1.1), among non-split `(1, 1, 2)` quintic del Pezzo surfaces over `ℚ`, Manin's asymptotic
-was known only for the Gaussian splitting field `ℚ(i)` (`d = -c²` with `c ≠ 0`, proved for a
-standard anticanonical height on `S_{-1}` by de la Bretèche and Fouvry, *J. Reine Angew. Math.*
-**576** (2004), 63–122), while Heath-Brown and Loughran (`arXiv:2506.02829`) established
-order-of-magnitude bounds `B (log B)³ ≪ #(openPoints d B) ≪ B (log B)³` (Theorem 1.1) and the
-half-cone asymptotic for `H(x) ≤ H(y)` (Theorem 1.3). Every quadratic splitting field
+Prior to this formalization, to the best of our knowledge and as surveyed in Heath-Brown and
+Loughran (`arXiv:2506.02829`, June 2025, §1.1), among non-split `(1, 1, 2)` quintic del Pezzo
+surfaces over `ℚ`, Manin's asymptotic was known only for the Gaussian splitting field `ℚ(i)`
+(`d = -c²` with `c ≠ 0`, proved for a standard anticanonical height on `S_{-1}` by de la Bretèche
+and Fouvry, *J. Reine Angew. Math.* **576** (2004), 63–122), while Heath-Brown and Loughran
+(`arXiv:2506.02829`) established order-of-magnitude bounds
+`B (log B)³ ≪ #(openPoints d B) ≪ B (log B)³` (Theorem 1.1) and the half-cone asymptotic for
+`N₁(U_d, B)` (`H(x) ≤ H(y)`, equation (1.2), Theorem 1.3). Every quadratic splitting field
 `ℚ(√d) ≠ ℚ(i)` (`¬ IsSquare d ∧ ¬ IsSquare (-d)`, covering all real quadratic fields `d > 1` and
 all imaginary quadratic fields `ℚ(√d) ≠ ℚ(i)`) is newly resolved here; for each fixed non-square
 integer `d : ℤ`, our theorems establish the full Manin–Peyre asymptotic as `B → ∞` (with a
-`d`-dependent implied constant `C = C(d) > 0` in `O_d(B (log B)² log log B)`) for the `ℓ_∞`
-biprojective anticanonical height `H(x) H(y)` on `S_d`.
+`d`-dependent implied constant `C = C(d) > 0` in `O_d(B (log B)² log log B)`) for the specific
+`ℓ_∞` biprojective anticanonical height `H(x) H(y)` on `S_d` (transferring to arbitrary adelic
+anticanonical metrics would require an equidistribution theorem analogous to Heath-Brown and
+Loughran's Theorem 1.5, not proved here).
 -/
 
 open Finset Filter

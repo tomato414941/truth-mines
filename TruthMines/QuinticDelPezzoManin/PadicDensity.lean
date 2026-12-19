@@ -1110,8 +1110,9 @@ private lemma unimodularMod2_prime_pow_iff_primMod2 {q p k : ℕ} [NeZero q] (hp
     · obtain ⟨u, hu⟩ := h1
       exact ⟨(0, (↑u⁻¹ : ZMod q)), by simp [← hu]⟩
 
-/-- Exact finite-`k` identity for `f_S(p^k) / p^{2k}` (Heath-Brown and Loughran Lemma 2.12,
-generalized to all primes `p` including `p = 2` and `p ∣ d`). -/
+/-- Exact finite-`k` identity for `f_S(p^k) / p^{2k}`, formalizing an explicit specialization of
+Heath-Brown and Loughran (`arXiv:2506.02829`, Lemma 2.12, substituting `f_M(p^j) = 2 + ν_d(p^j)`)
+uniformly for every prime `p` (including `p = 2` and `p ∣ d`) and every `k ≥ 1`. -/
 theorem fS_prime_pow_div_eq (d : ℤ) {p : ℕ} (hp : p.Prime) {k : ℕ} (hk : 1 ≤ k) :
     fS d (p ^ k) / ((p : ℝ) ^ (2 * k)) =
       1 + 3 / (p : ℝ) + 1 / (p : ℝ) ^ 2 +
@@ -1773,8 +1774,11 @@ lemma nuMod_prime_pow_of_not_dvd {d : ℤ} {p : ℕ} (hp : p.Prime) (hp2 : p ≠
           _ = 0 := by rw [mul_inv_cancel₀ h2r_ne, mul_one, sub_self]
       exact ⟨R, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hR_sq⟩, hπR⟩
 
-/-- Real-valued quadratic Dirichlet character `χ_d` of modulus `4 |d|`:
-`χ_d(n) = J(d | n)` when `gcd(n, 4 |d|) = 1`, and `0` otherwise. -/
+/-- Auxiliary real-valued quadratic Dirichlet character `χ_d` of modulus `4 |d|` (generally
+imprimitive; e.g. for `d ≡ 1 (mod 4)` such as `d = 5`, `χ_d(2) = 0` whereas the primitive Artin
+character `χ_{K_d}` of `K_d = ℚ(√d)` has `χ_{ℚ(√5)}(2) = -1`):
+`χ_d(n) = J(d | n)` when `gcd(n, 4 |d|) = 1`, and `0` otherwise, agreeing with `χ_{K_d}(p)` at all
+primes `p ∤ 4 |d|`. -/
 def chiReal (d : ℤ) (n : ℕ) : ℝ :=
   if Nat.Coprime n (4 * d.natAbs) then (jacobiSym d n : ℝ) else 0
 
@@ -1868,7 +1872,8 @@ lemma nuMod_prime_pow_eq_one_add_chiReal {d : ℤ} (hd : d ≠ 0) {p : ℕ} (hp 
   unfold chiReal
   rw [if_pos hp_cop]
 
-/-- Complex-valued quadratic Dirichlet character `χ_d : DirichletCharacter ℂ (4 |d|)` (`d ≠ 0`). -/
+/-- Auxiliary complex-valued quadratic Dirichlet character `χ_d : DirichletCharacter ℂ (4 |d|)`
+(`d ≠ 0`; generally imprimitive of modulus `4 |d|`, vanishing on primes `p ∣ 4 |d|`). -/
 def chiDirichlet {d : ℤ} (hd : d ≠ 0) : DirichletCharacter ℂ (4 * d.natAbs) :=
   letI : NeZero (4 * d.natAbs) := ⟨by have := Int.natAbs_pos.mpr hd; omega⟩
   { toFun := fun x => if IsUnit x then (jacobiSym d x.val : ℂ) else 0
@@ -2356,14 +2361,17 @@ private lemma rpow_neg_sub_le_three_div_sq {σ : ℝ} (hσ1 : 1 ≤ σ) (hσ2 : 
         rw [hrew, div_le_div_iff₀ (by positivity) (by positivity)]
         nlinarith
 
-/-- Special value `L(1, χ_d) = Re(L(χ_d, 1))` (with `LOneChi 0 = 0`). -/
+/-- Special value `L(1, χ_d) = Re(L(χ_d, 1))` of the auxiliary modulus-`4 |d|` Dirichlet character
+`χ_d` (with `LOneChi 0 = 0`; related to the primitive Artin `L`-value `L(1, χ_{K_d})` of
+`K_d = ℚ(√d)` by the finite Euler factor `∏_{p ∣ 4 |d|} (1 - χ_{K_d}(p) p⁻¹)`). -/
 def LOneChi (d : ℤ) : ℝ :=
   if hd : d = 0 then 0
   else
     letI : NeZero (4 * d.natAbs) := ⟨by have := Int.natAbs_pos.mpr hd; omega⟩
     ((chiDirichlet hd).LFunction 1).re
 
-/-- Strict positivity `L(1, χ_d) > 0` for every non-square integer `d`. -/
+/-- Strict positivity `L(1, χ_d) > 0` of the auxiliary modulus-`4 |d|` Dirichlet `L`-value for every
+non-square integer `d`. -/
 theorem LOneChi_pos {d : ℤ} (hd_sq : ¬ IsSquare d) : 0 < LOneChi d := by
   have hd : d ≠ 0 := fun h0 => hd_sq ⟨0, by rw [h0]; ring⟩
   let _ : NeZero (4 * d.natAbs) := ⟨by have := Int.natAbs_pos.mpr hd; omega⟩
@@ -4534,7 +4542,10 @@ theorem tauAdic_of_coprime {d : ℤ} (hd : d ≠ 0) {p : ℕ} (hp : p.Prime)
   ring
 
 /-- Convergence and strict positivity of the ordered `p`-adic Euler product `eulerProductAdic d`
-for every non-square integer `d`. -/
+for every non-square integer `d`. Each prime factor `tauAdic d p` is multiplied and divided by the
+auxiliary factor `(1 - χ_d(p) p⁻¹)` (`χ_d = chiReal d` modulo `4 |d|`), so the auxiliary factors
+cancel identically at every prime `p` and the limit `E = eulerProductAdic d` is independent of the
+auxiliary modulus `4 |d|`. -/
 theorem tendsto_eulerProductAdic {d : ℤ} (hd_sq : ¬ IsSquare d) :
     ∃ E : ℝ, 0 < E ∧
       Tendsto (fun N : ℕ => ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, tauAdic d p)
