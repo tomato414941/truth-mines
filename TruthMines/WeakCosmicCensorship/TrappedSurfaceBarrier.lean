@@ -11,7 +11,7 @@ This module establishes two core results connecting 3D non-trapping initial-data
 Lorentzian Einstein vacuum evolution:
 
 1. **Universal 3D Riemannian Barrier Non-Trapping Theorem (`no_trapped_surface_of_barrier_max3`,
-   `no_trapped_surface_of_radial_barrier3`, `no_trapped_surface_of_cylindrical_barrier3`)**:
+   `no_trapped_surface_of_punctured_barrier3`, `no_trapped_surface_of_cylindrical_barrier3`)**:
    For *any* 3D Riemannian data `(g, k)` on `Ω ⊆ ℝ³` and *any* `C²` barrier function `Φ : ℝ³ → ℝ`,
    if a compact embedded `C²` closed `2`-surface `S : ClosedSurface3` (`S.carrier ⊆ Ω`) attains its
    maximum of `Φ` at `p_* ∈ S.carrier` where `∇Φ(p_*) ≠ 0` and
@@ -1325,30 +1325,6 @@ lemma exists_max_normSq3_pos (S : ClosedSurface3) :
     unfold cylRadiusSq3 normSq3; nlinarith [sq_nonneg (q 2)]
   have hle2 : normSq3 q ≤ normSq3 p := hp_max hqS
   linarith
-
-/-- **Concentric spherical barrier theorem**: if `(g, k)` is Riemannian on `Ω ⊆ ℝ³` and the squared
-radius `normSq3 x = ‖x‖²` satisfies `0 ≤ surfaceTrace3 g k normSq3 p + meanCurvature3 g normSq3 p`
-for every `p ∈ Ω` with `p ≠ 0`, then `(Ω, g, k)` contains *no* compact embedded `C²` trapped
-`2`-surface `S : ClosedSurface3` of any topology or geometry. -/
-theorem no_trapped_surface_of_radial_barrier3
-    {g k : Sym2Field3} {Ω : Set Vec3}
-    (hRiem : IsRiemannianMetric3 g Ω)
-    (hbarrier : ∀ p ∈ Ω, p ≠ 0 →
-      0 ≤ surfaceTrace3 g k normSq3 p + meanCurvature3 g normSq3 p)
-    (S : ClosedSurface3) :
-    ¬ IsTrappedSurface3 g k S Ω := by
-  intro htrap
-  obtain ⟨p, hpS, hp_pos, hp_max⟩ := exists_max_normSq3_pos S
-  have hpΩ : p ∈ Ω := htrap.1 hpS
-  have hp_ne : p ≠ 0 := by
-    intro h0; rw [h0] at hp_pos; unfold normSq3 at hp_pos; simp at hp_pos
-  have hreg : ∑ i : Fin 3, (pderiv3 i normSq3 p) ^ 2 ≠ 0 := by
-    simp only [pderiv3_normSq3, Fin.sum_univ_three]
-    unfold normSq3 at hp_pos
-    nlinarith
-  exact no_trapped_surface_of_barrier_max3 hpS (hRiem p hpΩ)
-    ((contDiff_normSq3.of_le (by decide)).contDiffAt) hreg hp_max
-    (hbarrier p hpΩ hp_ne) htrap
 
 /-- **Coaxial cylindrical barrier theorem**: if `(g, k)` is Riemannian on `Ω ⊆ ℝ³` and the
 cylindrical squared radius `cylRadiusSq3 x = (x 0)² + (x 1)²` satisfies
