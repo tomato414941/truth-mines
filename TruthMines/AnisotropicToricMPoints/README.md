@@ -1,0 +1,231 @@
+# Power-Saving Log-Manin Asymptotics for Quasi-Campana $\mathcal{M}$-Points on Anisotropic Toric Varieties
+
+Let $E / K$ be a Galois extension of number fields with Galois group $G = \operatorname{Gal}(E/K)$,
+and let $T$ be a positive-dimensional $K$-anisotropic algebraic torus split by $E$, specified by
+its character lattice $M = X^*(T_E)$ together with a continuous left $G$-action
+$\rho : G \to \operatorname{Aut}_{\mathbb{Z}}(M)$ satisfying $M^G = \{0\}$
+([`IsAnisotropicTorus`](Main.lean)). Let $\Sigma$ be a smooth complete $G$-equivariant fan on
+$N_{\mathbb{R}} = \operatorname{Hom}_{\mathbb{Z}}(M, \mathbb{R})$ with nonempty finite ray set
+$R = \Sigma(1)$ ([`SmoothCompleteToricFan`](Main.lean); nonemptiness of $R$ together with
+regularity and $M^G = \{0\}$ forces $M \cong \mathbb{Z}^d$ with $d = \dim T \ge 1$ and
+$[E : K] \ge 2$), defining a smooth complete equivariant compactification $X_\Sigma$ of $T$ over
+$K$ with geometric prime boundary divisors $(D_i)_{i \in R}$ and toric boundary
+$D_\Sigma = X_\Sigma \setminus T$.
+
+Given $G$-invariant orbifold weights $\mathbf{m} : R \to \mathbb{N}_{\ge 1}$, let
+
+$$
+D_{\Sigma, \mathbf{m}} = \sum_{i \in R} \left(1 - \frac{1}{m_i}\right) D_i
+$$
+
+be the Campana boundary $\mathbb{Q}$-divisor on $X_\Sigma$, assume that the log-anticanonical
+class $-K_{X_\Sigma} - D_{\Sigma, \mathbf{m}} = \sum_{i \in R} \frac{1}{m_i} D_i$ is nef
+([`IsLogAnticanonicalNef`](Main.lean), i.e., its piecewise-linear support function
+$\phi_{\Sigma, \mathbf{m}}$ ([`fanLogAnticanonical`](Main.lean)) is subadditive on $N_{\mathbb{R}}$;
+because $1 / m_i > 0$ for every $i \in R$ on the complete fan $\Sigma$, nefness automatically
+implies that $-K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}$ is big and nef), and let $H_{\Sigma, \mathbf{m}}$
+([`logAnticanonicalHeight`](Main.lean)) denote the canonical Batyrev–Tschinkel log-anticanonical
+toric height on $T(K)$ ([`TorusPoint`](Main.lean)):
+
+$$
+H_{\Sigma, \mathbf{m}}(t) = \exp\!\left(\frac{1}{[E : K]} \sum_{w \in \Omega_E} \phi_{\Sigma, \mathbf{m}}\bigl(X_w(t)\bigr)\right),
+$$
+
+where $X_w(t) \in N_{\mathbb{R}}$ ([`torusPlaceLog`](Main.lean)) sends $\mu \in M$ to
+$-(\deg w) \log |t(\mu)|_w$ with absolute local degree $\deg w$. By the global product formula
+$\sum_{w \in \Omega_E} X_w(t) = 0$ and subadditivity of $\phi_{\Sigma, \mathbf{m}}$, every
+$t \in T(K)$ satisfies $H_{\Sigma, \mathbf{m}}(t) \ge 1$ (with equality if and only if every
+$t(\mu)$ is a root of unity in $E^\times$); on the Picard-rank-$1$ norm-form compactification
+$X_\Sigma = \mathbb{P}_K^{d-1}$ with uniform weight $m$, $H_{\Sigma, m}$ equals the $m$-th root
+$H_\omega^{1/m}$ of the Batyrev–Tschinkel anticanonical height [`projToricHeight`](../NormFormCampanaManin/NormTorusHeight.lean),
+matching Fujita invariant $a = 1$ with respect to $-K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}$.
+
+Let $M_{\mathrm{mult}} \subseteq \mathbb{N}^R$ be any $G$-invariant **quasi-Campana** multiplicity
+set for $(X_\Sigma, D_{\Sigma, \mathbf{m}})$ ([`QuasiCampanaMultiplicitySet`](Main.lean), following
+Moerman, `arXiv:2512.07654v3`, Definition 6.1, without requiring $M_{\mathrm{mult}}$ to be a
+submonoid of $\mathbb{N}^R$): $0 \in M_{\mathrm{mult}}$, $m_i e_i \in M_{\mathrm{mult}}$ for every
+$i \in R$ ([`singleRayVec`](Main.lean)), and $\sum_{i \in R} n_i / m_i \ge 1$ for every nonzero
+$n \in M_{\mathrm{mult}}$. For any finite set of places $S \subseteq \Omega_K$ containing all
+archimedean places of $K$ and all finite places of $K$ that ramify in $E / K$
+([`toricBadPlaces`](Main.lean) $K\ E \subseteq S$), an element $t \in T(K)$ is an
+$\mathcal{O}_{K, S}$-integral $\mathcal{M}$-point ([`IsToricMPoint`](Main.lean)) on the canonical
+smooth toric model $(\mathcal{X}_\Sigma, \mathcal{M})$ when its geometric boundary intersection
+multiplicity vector $\operatorname{mult}_w(t) \in \mathbb{N}^R$ ([`rayMult`](Main.lean)) lies in
+$M_{\mathrm{mult}}$ at every finite place $w$ of $E$ above $v \notin S$. Write
+
+$$
+N\bigl((\mathcal{X}_\Sigma, \mathcal{M})(\mathcal{O}_{K, S}) \cap T(K), H_{\Sigma, \mathbf{m}}, B\bigr)
+$$
+
+([`toricMPointCount`](Main.lean)) for the number of such $\mathcal{M}$-points on the open dense
+torus $T(K) = (X_\Sigma \setminus D_\Sigma)(K)$ of height $H_{\Sigma, \mathbf{m}}(t) \le B$, and
+define Moerman's predicted log-Manin exponent ([`moermanLogExponent`](Main.lean), matching
+`arXiv:2512.07654v3`, Conjecture 1.4 and Proposition 6.10, since every nonempty toric boundary
+stratum $\bigcap_{n_i > 0} D_i$ over $E$ is irreducible and corresponds to a cone-supported
+multiplicity vector [`IsFanSupported`](Main.lean)):
+
+$$
+b\bigl(K, (X_\Sigma, \mathcal{M}), -K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}\bigr)
+= \#(R / G) + \#(\mathcal{I}_{\mathcal{M}} / G),
+$$
+
+where $\mathcal{I}_{\mathcal{M}}$ ([`IsCriticalMultiRayVec`](Main.lean), orbit count
+[`criticalMultiRayOrbitCount`](Main.lean)) consists of all fan-supported multi-ray vectors
+$n \in M_{\mathrm{mult}}$ ($n \ne m_i e_i$ for all $i \in R$) with critical weighted sum
+$\sum_{i \in R} n_i / m_i = 1$.
+
+## Main Theorems
+
+* [`anisotropic_toric_quasi_campana_manin_power_saving`](Main.lean) (together with its leading-term
+  asymptotic corollary [`anisotropic_toric_quasi_campana_manin_asymptotic`](Main.lean)) establishes
+  Moerman's Conjecture 1.4 (`arXiv:2512.07654v3`) with a full log-polynomial main term and a
+  power-saving error bound for **every** quasi-Campana multiplicity set $M_{\mathrm{mult}}$ on
+  **every** smooth complete log-nef compactification $X_\Sigma$ of a positive-dimensional
+  $K$-anisotropic algebraic torus $T$ over an arbitrary number field $K$:
+  1. Because $T$ is $K$-anisotropic ($M^G = \{0\}$), there are no nontrivial $G$-invariant principal
+     toric divisors (`gInvariantPrincipalToricDiv`), so the $G$-invariant toric Picard rank
+     ([`toricPicardRank`](Main.lean)) satisfies
+     $\operatorname{rank}\operatorname{Pic}(X_\Sigma) = \#(R / G)$ ([`rayOrbitCount`](Main.lean)),
+     and $H_{\Sigma, \mathbf{m}}$ satisfies Northcott finiteness on $T(K)$.
+  2. There exist a real polynomial $P \in \mathbb{R}[X]$ of exact degree
+     `moermanLogExponent fan m M_mult - 1` with strictly positive leading coefficient
+     $c = \operatorname{lc}(P) > 0$, and constants $\delta > 0$, $C > 0$, such that for all
+     $B \ge 2$,
+
+     $$
+     \Bigl|N\bigl((\mathcal{X}_\Sigma, \mathcal{M})(\mathcal{O}_{K, S}) \cap T(K), H_{\Sigma, \mathbf{m}}, B\bigr) - B\, P(\log B)\Bigr|
+     \le C B^{1 - \delta},
+     $$
+
+     and in particular (corollary [`anisotropic_toric_quasi_campana_manin_asymptotic`](Main.lean))
+
+     $$
+     N\bigl((\mathcal{X}_\Sigma, \mathcal{M})(\mathcal{O}_{K, S}) \cap T(K), H_{\Sigma, \mathbf{m}}, B\bigr)
+     \sim c\, B (\log B)^{b(K, (X_\Sigma, \mathcal{M}), -K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}) - 1}
+     \qquad (B \to \infty)
+     $$
+
+     on the open dense torus $T(K) = (X_\Sigma \setminus D_\Sigma)(K)$ (corresponding to the
+     standard boundary thin set $Z = D_\Sigma(K)$ in Conjecture 1.4). Both the strictly positive
+     leading constant $c > 0$ and the power-saving exponent $\delta > 0$ are quantified
+     existentially (neither an explicit numerical formula for $\delta$ nor an identification of
+     $c$ with Moerman's conjectural Tamagawa-measure constant in `arXiv:2512.07654v3`, §8 is
+     asserted).
+* Specializing $M_{\mathrm{mult}}$ yields unconditional power-saving Manin asymptotics and exact
+  exponent evaluations matching Moerman's Theorem 1.7 (`arXiv:2512.07654v3`) across all three
+  classical semi-integral regimes on non-split anisotropic toric orbifolds:
+  * **Ordinary Campana points** ([`campanaMultiplicitySet`](Main.lean)):
+    [`anisotropic_toric_campana_manin_power_saving`](Main.lean) proves
+    `moermanLogExponent = toricPicardRank + singleOrbitCriticalOrbitCount`
+    ($\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$, where
+    [`IsSingleOrbitCriticalVec`](Main.lean) / [`singleOrbitCriticalOrbitCount`](Main.lean) counts
+    fan-supported multi-ray vectors of weighted sum $1$ whose support lies within a single
+    $G$-orbit of rays, corresponding to self-intersection branches of singular $K$-irreducible
+    boundary components $D_\theta$) together with the $B P(\log B) + O(B^{1 - \delta})$ asymptotic.
+  * **Ordinary Darmon points / integral points on non-split toric root stacks
+    $(X_\Sigma, \sqrt[\mathbf{m}]{D_\Sigma})$** ([`darmonMultiplicitySet`](Main.lean)):
+    [`anisotropic_toric_darmon_manin_power_saving`](Main.lean) proves the same jumped exponent
+    $\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$ and
+    $B P(\log B) + O(B^{1 - \delta})$ asymptotic without requiring the $K$-irreducible boundary
+    divisors $D_\theta$ to be smooth.
+  * **Weak Campana points** ([`weakCampanaMultiplicitySet`](Main.lean)):
+    [`anisotropic_toric_weak_campana_manin_power_saving`](Main.lean) proves
+    `moermanLogExponent = toricPicardRank + allCriticalOrbitCount`
+    ($\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B} / G)$, where
+    [`IsAllCriticalVec`](Main.lean) / [`allCriticalOrbitCount`](Main.lean) includes cross-orbit
+    fan-supported critical vectors as well) together with the $B P(\log B) + O(B^{1 - \delta})$
+    asymptotic.
+* [`blownUpP3_cyclotomic5_logFano_jump_witness`](Main.lean) constructs an explicit smooth complete
+  $G$-equivariant toric variety $X_\Sigma$ of Picard rank $2$ ($8$ rays in two $C_4$-orbits and
+  $12$ maximal $3$-dimensional cones, obtained by equivariantly blowing up the four
+  $\mathbb{Q}(\zeta_5)$-conjugate torus-fixed points of $\mathbb{P}_{\mathbb{Q}}^3$ for the
+  $3$-dimensional norm-$1$ torus of $E / K = \mathbb{Q}(\zeta_5) / \mathbb{Q}$) equipped with
+  orbifold weights $(4, 2)$ on the strict-transform and exceptional orbits, and proves with zero
+  `sorry` that $(X_\Sigma, D_{\Sigma, (4, 2)})$ is anisotropic and log-nef (`toricPicardRank = 2`,
+  `0 < singleOrbitCriticalOrbitCount`) with strict logarithmic exponent jump
+  `2 < moermanLogExponent` for ordinary Campana points, ordinary Darmon points, and weak Campana
+  points alike—exhibiting a three-way separation beyond geometric Campana/Darmon points
+  ($b_{\mathrm{geom}} = 2 < b_{\mathrm{Campana}} = b_{\mathrm{Darmon}} < b_{\mathrm{weak}}$).
+
+## Comparison with Existing Results
+
+* **Moerman (2026) — Conjecture 1.4 for $\mathcal{M}$-points and split vs. non-split toric
+  varieties:**
+  [Boaz Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4, Theorem 1.7, Definition 6.1, and Proposition 6.10](https://arxiv.org/abs/2512.07654)
+  formulated the general Manin conjecture for $\mathcal{M}$-points on smooth proper rationally
+  connected pairs $(X, \mathcal{M})$, introduced quasi-Campana pairs (Definition 6.1), and computed
+  the predicted Fujita and $b$-invariants for geometric/ordinary Campana, geometric/ordinary Darmon,
+  and weak Campana points (Theorem 1.7 and Proposition 6.10). In the companion article
+  [Boaz Moerman, `arXiv:2512.16746v2` (Feb 2026), Theorem 1.1 and Remark 1.4](https://arxiv.org/abs/2512.16746),
+  Conjecture 1.4 is proved **only for split toric varieties** ($E = K$, $G = \{1\}$) when
+  $\mathcal{M}$ is generated by a monoid, noting in Remark 1.4 that non-split Galois-twisted toric
+  varieties lie outside the split universal-torsor framework. Here we establish Conjecture 1.4 (with
+  existential leading constant $c > 0$ and existential power saving $O(B^{1 - \delta})$) across
+  **all** smooth complete log-nef compactifications of positive-dimensional **$K$-anisotropic**
+  algebraic tori ($M^G = \{0\}$) and **all** quasi-Campana multiplicity sets (without any monoid
+  assumption on $M_{\mathrm{mult}}$); general isotropic non-split tori ($M^G \ne \{0\}$, neither
+  split nor anisotropic) remain open.
+* **Shute and Streeter (2024) and Darda and Yasuda (2023) — geometric vs. ordinary Campana and
+  Darmon points when $K$-irreducible boundary components are singular:**
+  [Alec Shute and Sam Streeter, `arXiv:2410.02039v1` (Oct 2024), Theorems 1.1–1.2 and Corollary 2.15](https://arxiv.org/abs/2410.02039)
+  proved Manin asymptotics for **geometric** Campana and **geometric** Darmon points on smooth
+  toric orbifolds (with exponent $\operatorname{rank}\operatorname{Pic}(X_\Sigma) - 1$), deducing
+  asymptotics for **ordinary** Campana and **ordinary** Darmon points in Theorem 1.2 via Corollary
+  2.15 **only under the hypothesis that every $K$-irreducible boundary component $D_\theta$ is
+  smooth** (meaning distinct rays in the same $G$-orbit never share a cone of $\Sigma$, so
+  $\mathcal{B}' = \emptyset$ and no logarithmic exponent jump occurs). Similarly, stack-theoretic
+  height-zeta results for root stacks in [Ratko Darda and Takehiko Yasuda, `arXiv:2311.02012`](https://arxiv.org/abs/2311.02012)
+  treat **split** toric stacks, while [Tim Santens, *Proc. London Math. Soc.* (2026)](https://doi.org/10.1112/plms.70203)
+  treats classical $\mathcal{O}_{K, S}$-integral points ($m_i = \infty$) rather than quasi-Campana
+  $\mathcal{M}$-points with finite orbifold weights $1 \le m_i < \infty$. By contrast,
+  [`anisotropic_toric_campana_manin_power_saving`](Main.lean)
+  and [`anisotropic_toric_darmon_manin_power_saving`](Main.lean) cover non-split anisotropic toric
+  orbifolds and toric root stacks whose $K$-irreducible boundary divisors $D_\theta$ have
+  geometrically self-intersecting branches ($\mathcal{B}' \ne \emptyset$), establishing the jumped
+  exponent $\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$ predicted by
+  Moerman's Theorem 1.7 (witnessed concretely in higher Picard rank by
+  [`blownUpP3_cyclotomic5_logFano_jump_witness`](Main.lean)).
+* **Streeter (2022) and `TruthMines.NormFormCampanaManin` — beyond Picard-rank-$1$ norm-form
+  projective space $\mathbb{P}_K^{d-1}$:**
+  [Sam Streeter, *Math. Z.* **301** (2022), 627–664](https://doi.org/10.1007/s00209-021-02922-4)
+  (for $[E : K]$ prime or $\gcd([E : K], m) = 1$) and [`NormFormCampanaManin`](../NormFormCampanaManin/README.md)
+  (for general Galois extensions $E / K$ and weights $m \ge 2$) treat the single Picard-rank-$1$
+  projective-space compactification $X_\Sigma = \mathbb{P}_K^{d-1}$ of the norm-$1$ torus
+  $R^1_{E/K}\mathbb{G}_m$ with its single $K$-irreducible boundary hypersurface $Z(N_\omega)$ (where
+  ordinary Campana and weak Campana points coincide and Darmon points / arbitrary quasi-Campana
+  multiplicity sets are not treated). The present module generalizes the harmonic-analytic and
+  Mackey idèle-transfer method from $\mathbb{P}_K^{d-1}$ to **arbitrary** $K$-anisotropic algebraic
+  tori $T$, **arbitrary** smooth complete $G$-equivariant fans $\Sigma$ of any Picard rank
+  $\#(R / G) \ge 1$ with orbit-varying weights $\mathbf{m}$, and **arbitrary** quasi-Campana
+  multiplicity sets $\mathcal{M}$ (unifying ordinary Campana, ordinary Darmon, and weak Campana
+  points in a single theorem).
+
+## Proof Architecture
+
+1. **Adelic Quotient, Spherical Reduction, and Northcott/Poisson (`AnisotropicTorusAdeles.lean`):**
+   Because $H_{\Sigma, \mathbf{m}}$ and $\operatorname{mult}_w$ are invariant under the maximal
+   compact subgroup $K_{\mathbb{A}}^{\max} = \prod_v K_v^{\max}$ at every place (including
+   archimedean and ramified places), Poisson summation on $T(\mathbb{A}_K) / T(K)$ reduces directly
+   to the discrete Pontryagin dual of the compact spherical quotient
+   $T(\mathbb{A}_K) / (T(K) \cdot K_{\mathbb{A}}^{\max})$ (compact by $K$-anisotropy $M^G = \{0\}$).
+2. **Archimedean Fan Laplace Transform and Stationary-Phase Decay (`ArchimedeanFanTransform.lean`):**
+   At each archimedean place $v \mid \infty$ with decomposition group $H_v \le G$ ($|H_v| \in \{1, 2\}$),
+   $(N_{\mathbb{R}})^{H_v}$ decomposes across $H_v$-invariant faces $\sigma = \bigcap_{h \in H_v} h \cdot \tau$
+   whose orbit-sum ray generators are linearly independent, giving a closed-form rational sum of
+   products $\prod_{\eta \in \sigma / H_v} (s c_\eta - i \xi_\eta)^{-1}$ and polynomial vertical
+   summability $\sum_\lambda |\widehat{H}_\infty(\sigma + i t, \lambda)| (1 + |t| + \|\lambda\|)^\theta \ll (1 + |t|)^{|\Omega_K^\infty|}$.
+3. **Unramified Cocharacter Decomposition and Mackey $L$-Regularization (`UnramifiedMPointEuler.lean`):**
+   At unramified finite places $v \notin S$, $T(K_v) / K_v^{\max} \cong N^{D_w}$; isolating the
+   finite critical weight-$1$ set $W_1 = \{m_i e_i : i \in R\} \sqcup \mathcal{I}_{\mathcal{M}}$
+   (with uniform gap $\phi_{\Sigma, \mathbf{m}}(\nu_n) \ge 1 + (\prod_{i \in R} m_i)^{-1}$ outside
+   $\{0\} \cup W_1$) and pulling back each $G$-orbit $\mathcal{O} = G \cdot n_0 \in W_1 / G$ along
+   the Mackey cocharacter transfer $\tilde{\Phi}_{n_0} : \mathbb{I}_{E^{\operatorname{Stab}_G(n_0)}} \to T(\mathbb{A}_K)$
+   regularizes the Euler product by $\prod_{\mathcal{O} \in W_1 / G} L(s, \chi \circ \tilde{\Phi}_{\mathcal{O}})$
+   via [`NormFormCampanaManin.SphericalGrossenchar`](../NormFormCampanaManin/SphericalGrossenchar.lean).
+   Because $M^G = \{0\}$, the diagonal norm ray $\mathbb{R}_{>0} \hookrightarrow \mathbb{I}_{F_{\mathcal{O}}}$
+   lies in $\ker(\tilde{\Phi}_{\mathcal{O}})$ (preventing shifted poles on $\operatorname{Re}(s) = 1$),
+   and character orthogonality over the finite kernel subgroup $V_{T, \mathcal{M}}$ yields $c > 0$.
+4. **Iterated Perron Smoothing and Finite-Difference Unsmoothing (`ToricPerronTauberian.lean`):**
+   Applying $(|\Omega_K^\infty| + 2)$-fold logarithmic Perron smoothing, shifting the contour to
+   $\operatorname{Re}(s) = 1 - \delta_1$, and unsmoothing via $(|\Omega_K^\infty| + 2)$-th order
+   finite differences establishes $B P(\log B) + O(B^{1 - \delta})$.
