@@ -37,7 +37,7 @@ composite non-coprime regime `gcd(d, m) > 1` where intermediate stabilizer subgr
 `1 ≠ H_o < Gal(E/K)` occur).
 
 Combining the pole-removed meromorphic continuation, positive critical value at `s = 1 / m`, and
-`(1 + |Im(s)|)^{1/4}` vertical-strip bound from `ChamberAndEuler.lean`
+pole-punctured `(1 + |Im(s)|)^{1/4}` vertical-strip bound (`‖m s - 1‖ ≥ η` on `(1 - η) / m ≤ Re(s) ≤ σ_1`) from `ChamberAndEuler.lean`
 (`campana_zeta_meromorphic_regularization`) with a self-contained two-fold smoothed Perron
 contour shift to `Re(s) = (1 - η) / m` and quadratic second-difference unsmoothing yields
 `weakCampanaCount ω m S B = B^{1/m} P(log B) + O(B^{1/m - δ})` with
@@ -182,22 +182,6 @@ private lemma integrable_one_add_abs_rpow {r : ℝ} (hr : 1 < r) :
     (integral_compl_Icc_one_add_abs_rpow_le hr zero_lt_one).1
   rw [← integrableOn_univ, ← Set.union_compl_self (Icc (-1 : ℝ) 1)]
   exact hIcc.union hcompl
-
-private lemma norm_add_mul_I_ge {a : ℝ} (ha : 0 < a) (t : ℝ) :
-    (min a 1 / 2) * (1 + |t|) ≤ ‖(a : ℂ) + (t : ℂ) * Complex.I‖ := by
-  have h1 : a ≤ ‖(a : ℂ) + (t : ℂ) * Complex.I‖ := by
-    have hre : (((a : ℂ) + (t : ℂ) * Complex.I).re) = a := by simp
-    have habs : a ≤ |(((a : ℂ) + (t : ℂ) * Complex.I).re)| := by
-      rw [hre, abs_of_pos ha]
-    exact habs.trans (Complex.abs_re_le_norm _)
-  have h2 : |t| ≤ ‖(a : ℂ) + (t : ℂ) * Complex.I‖ := by
-    have him : |(((a : ℂ) + (t : ℂ) * Complex.I).im)| = |t| := by simp
-    exact him ▸ Complex.abs_im_le_norm ((a : ℂ) + (t : ℂ) * Complex.I)
-  have hm1 : min a 1 ≤ a := min_le_left a 1
-  have hm2 : min a 1 ≤ 1 := min_le_right a 1
-  have hm_pos : 0 < min a 1 := lt_min ha zero_lt_one
-  have hmt : (min a 1) * |t| ≤ |t| := mul_le_of_le_one_left (abs_nonneg t) hm2
-  linarith
 
 private lemma norm_pm_add_mul_I_cube_ge {R : ℝ} (hR : 1 ≤ R) (x : ℝ) (hx : |x| = R) (t : ℝ) :
     (R / 4) * (1 + |t|) ^ 2 ≤ ‖(x : ℂ) + (t : ℂ) * Complex.I‖ ^ 3 := by

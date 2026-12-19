@@ -23,7 +23,7 @@ For each boundary weight orbit `o ∈ Γ_{M°}(Gal(E/K), m) / Gal(E/K)` with rep
 
 This module constructs:
 1. The canonical Galois idele transfer homomorphism `ideleTransfer o : Idele F_o →* Idele E`,
-   its preservation of principal ideles, base-field ideles, and `Idele.unitBall`, the
+   its preservation of principal ideles and `Idele.unitBall`, the
    free-orbit `m`-th power surjectivity identity, and the exact Mackey bijection between
    `D_v`-fixed cosets `(G ⧸ H_o)^{D_v}` and relative degree-`1` places of `F_o` above any
    unramified finite place `v` of `K` together with the exact uniformizer valuation identity.
@@ -159,15 +159,6 @@ lemma ideleTransfer_diag {m : ℕ} (o : WeightOrbit Gal(E/K) m)
   refine ⟨∏ q : Gal(E/K) ⧸ orbitStab o, β_q q, ?_⟩
   rw [ideleTransfer_apply, map_prod]
   exact prod_congr rfl fun q _ => hβ_q q
-
-lemma ideleTransfer_map_base {m : ℕ} (o : WeightOrbit Gal(E/K) m) (c : Idele K) :
-    ideleTransfer o (Idele.map (algebraMap K (orbitField K E o)) c) =
-      Idele.map (algebraMap K E) (c ^ (∑ q : Gal(E/K) ⧸ orbitStab o, orbitCosetWeight o q)) := by
-  rw [ideleTransfer_apply, map_pow, ← prod_pow_eq_pow_sum]
-  refine prod_congr rfl fun q _ => ?_
-  obtain ⟨r, rfl⟩ := QuotientGroup.mk_surjective q
-  rw [ideleCosetTerm_mk, orbitCosetWeight_mk, ← MonoidHom.comp_apply (Idele.map _),
-    ← Idele.map_comp, ← IsScalarTower.algebraMap_eq K (orbitField K E o) E, Idele.smul_map]
 
 lemma ideleTransfer_mem_unitBall {m : ℕ} (o : WeightOrbit Gal(E/K) m)
     {α : Idele (orbitField K E o)} (hα : α ∈ Idele.unitBall (orbitField K E o)) :
@@ -501,13 +492,6 @@ def fixedCosetEquivDegreeOnePlace {m : ℕ} (o : WeightOrbit Gal(E/K) m)
     change (y⁻¹ • vTilde.1).comap (algebraMap F E) = u
     rw [hy_eq, hw_u]
 
-lemma absNorm_degreeOnePlace {m : ℕ} (o : WeightOrbit Gal(E/K) m)
-    {v : FinPlace K}
-    (u : {u : FinPlace.Above (algebraMap K (orbitField K E o)) v //
-      u.1.relF (algebraMap K (orbitField K E o)) = 1}) :
-    u.1.1.asIdeal.absNorm = v.asIdeal.absNorm := by
-  rw [FinPlace.absNorm_relF u.1.2, u.2, pow_one]
-
 /-- Exact uniformizer valuation identity for `ideleTransfer o` at an unramified finite place `v`:
 for every `D_v`-fixed coset `q` and its corresponding degree-`1` place `u` of `F_o` above `v`,
 `ideleTransfer o (single (.fin u) u.uniformizer)` is trivial at all infinite places and at all
@@ -834,25 +818,6 @@ instance : One (SphericalGrossenchar F) where
       sum_deg_archFreq := by simp
       apply_single_inf := fun _ _ => by simp }
 
-instance : Mul (SphericalGrossenchar F) where
-  mul ψ₁ ψ₂ :=
-    { toHom := ψ₁.toHom * ψ₂.toHom
-      continuous_toHom := ψ₁.continuous.mul ψ₂.continuous
-      norm_eq_one := fun t => by
-        change ‖ψ₁ t * ψ₂ t‖ = 1
-        rw [norm_mul, ψ₁.norm_apply, ψ₂.norm_apply, one_mul]
-      map_diag := fun x => by
-        change ψ₁ (Idele.diag x) * ψ₂ (Idele.diag x) = 1
-        rw [ψ₁.apply_diag, ψ₂.apply_diag, one_mul]
-      archFreq := ψ₁.archFreq + ψ₂.archFreq
-      sum_deg_archFreq := by
-        simp only [Pi.add_apply, mul_add, sum_add_distrib,
-          ψ₁.sum_deg_archFreq, ψ₂.sum_deg_archFreq, add_zero]
-      apply_single_inf := fun w z => by
-        change ψ₁ (Idele.single (.inf w) z) * ψ₂ (Idele.single (.inf w) z) = _
-        rw [ψ₁.apply_single_inf', ψ₂.apply_single_inf', Pi.add_apply, Complex.ofReal_add, mul_add,
-          Complex.cpow_add _ _ (by exact_mod_cast ((Place.inf w).moduleCharacter_pos z).ne')] }
-
 instance : Inv (SphericalGrossenchar F) where
   inv ψ :=
     { toHom :=
@@ -874,19 +839,10 @@ instance : Inv (SphericalGrossenchar F) where
         rw [ψ.apply_single_inf', Pi.neg_apply, Complex.ofReal_neg, mul_neg, Complex.cpow_neg] }
 
 @[simp] lemma one_apply (t : Idele F) : (1 : SphericalGrossenchar F) t = 1 := rfl
-@[simp] lemma mul_apply (ψ₁ ψ₂ : SphericalGrossenchar F) (t : Idele F) :
-    (ψ₁ * ψ₂) t = ψ₁ t * ψ₂ t := rfl
 @[simp] lemma inv_apply (ψ : SphericalGrossenchar F) (t : Idele F) :
     (ψ⁻¹) t = (ψ t)⁻¹ := rfl
 @[simp] lemma one_archFreq : (1 : SphericalGrossenchar F).archFreq = 0 := rfl
 @[simp] lemma inv_archFreq (ψ : SphericalGrossenchar F) : (ψ⁻¹).archFreq = -ψ.archFreq := rfl
-
-instance : CommGroup (SphericalGrossenchar F) where
-  mul_assoc _ _ _ := ext fun _ => mul_assoc ..
-  one_mul _ := ext fun _ => one_mul ..
-  mul_one _ := ext fun _ => mul_one ..
-  inv_mul_cancel ψ := ext fun t => inv_mul_cancel₀ (ψ.ne_zero t)
-  mul_comm _ _ := ext fun _ => mul_comm ..
 
 /-- Supremum norm `‖ψ_∞‖ = max_{w | ∞} |κ_w|` of the archimedean frequency vector. -/
 def archNorm (ψ : SphericalGrossenchar F) : ℝ :=
@@ -900,10 +856,6 @@ lemma archNorm_nonneg (ψ : SphericalGrossenchar F) : 0 ≤ ψ.archNorm := by
   let w₀ : InfinitePlace F := Classical.arbitrary _
   exact (abs_nonneg _).trans (ψ.abs_archFreq_le_archNorm w₀)
 
-@[simp] lemma archNorm_inv (ψ : SphericalGrossenchar F) : (ψ⁻¹).archNorm = ψ.archNorm := by
-  unfold archNorm
-  simp only [inv_archFreq, Pi.neg_apply, abs_neg]
-
 /-- Local component at a finite place `w`. -/
 def finComp (ψ : SphericalGrossenchar F) (w : FinPlace F) :
     (Place.fin w).Completionˣ →* ℂ :=
@@ -912,10 +864,6 @@ def finComp (ψ : SphericalGrossenchar F) (w : FinPlace F) :
 @[simp] lemma finComp_apply (ψ : SphericalGrossenchar F) (w : FinPlace F)
     (x : (Place.fin w).Completionˣ) :
     ψ.finComp w x = ψ (Idele.single (.fin w) x) := rfl
-
-@[simp] lemma finComp_inv (ψ : SphericalGrossenchar F) (w : FinPlace F)
-    (x : (Place.fin w).Completionˣ) :
-    (ψ⁻¹).finComp w x = (ψ.finComp w x)⁻¹ := rfl
 
 @[simp] lemma norm_finComp (ψ : SphericalGrossenchar F) (w : FinPlace F)
     (x : (Place.fin w).Completionˣ) :
@@ -1047,19 +995,6 @@ lemma norm_euler_le (ψ : SphericalGrossenchar F) (w : FinPlace F) : ‖ψ.euler
   split_ifs
   · exact (ψ.norm_finComp w w.uniformizer).le
   · simp
-
-lemma unramified_finComp_eq {ψ : SphericalGrossenchar F} {w : FinPlace F}
-    (h : ψ.Unramified w) (x : (Place.fin w).Completionˣ) :
-    ψ.finComp w x = ψ.euler w ^ w.ord x := by
-  have heul : ψ.euler w = ψ.finComp w w.uniformizer := ite_eq_left h
-  rw [heul, ← map_zpow, ← div_eq_one_iff_eq (by
-    apply norm_ne_zero_iff.mp; rw [ψ.norm_finComp]; exact one_ne_zero), ← map_div]
-  apply h
-  rw [← Idele.mem_subgroup_ord]
-  change Multiplicative.toAdd (w.ordHom (x / w.uniformizer ^ w.ord x)) = 0
-  rw [map_div, map_zpow, toAdd_div, toAdd_zpow]
-  change w.ord x - _ • w.ord w.uniformizer = 0
-  simp
 
 /-- Inverse local Euler factor `1 - ψ(π_w) N(w)^{-u}`. -/
 def eulerDen (ψ : SphericalGrossenchar F) (w : FinPlace F) (u : ℂ) : ℂ :=
@@ -3586,63 +3521,6 @@ theorem poleRemovedL1_vertical_strip_convexity {ε : ℝ} (hε0 : 0 < ε) (hε1 
   rw [mul_assoc, ← Real.rpow_add hM₀_pos, neg_add_cancel, Real.rpow_zero, mul_one] at hmul
   exact hmul
 
-/-- Unified vertical-strip convexity bound holding simultaneously for ALL characters `ψ` with
-`H₀ ≤ ψ.toHom.ker` (both nontrivial `ψ ≠ 1` and trivial `ψ = 1` outside the `η`-ball around `1`). -/
-theorem uniform_L_vertical_strip_convexity
-    {H₀ : Subgroup (Idele F)}
-    (hOpen : ∀ w : FinPlace F,
-      IsOpen ((H₀.comap (Idele.single (.fin w)) : Set (Place.fin w).Completionˣ)))
-    (hCof : ∀ᶠ w : FinPlace F in cofinite,
-      (Place.fin w).subgroup ≤ H₀.comap (Idele.single (.fin w)))
-    {ε η : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1) (hη0 : 0 < η) :
-    ∃ C : ℝ, 0 < C ∧
-      ∀ (ψ : SphericalGrossenchar F), H₀ ≤ ψ.toHom.ker →
-        ∀ {u : ℂ}, (-1 / 2 : ℝ) ≤ u.re → u.re ≤ 1 + ε →
-          (ψ = 1 → η ≤ ‖u - 1‖) →
-          ‖ψ.L u‖ ≤ C * (2 + |u.im| + ψ.archNorm) ^
-            ((Module.finrank ℚ F : ℝ) * (1 + ε - u.re) / (3 / 2 + ε)) := by
-  obtain ⟨C_nt, hCnt_pos, hCnt⟩ := uniform_vertical_strip_convexity hOpen hCof hε0 hε1
-  obtain ⟨C₁, hC₁_pos, hC₁⟩ := poleRemovedL1_vertical_strip_convexity (F := F) hε0 hε1
-  refine ⟨max C_nt (C₁ * (2 / η + 1)), lt_max_of_lt_left hCnt_pos,
-    fun ψ hker {u} hulo huhi hdist => ?_⟩
-  by_cases h1 : ψ = 1
-  · subst h1
-    have hη_le : η ≤ ‖u - 1‖ := hdist rfl
-    have hu_ne1 : u ≠ 1 := sub_ne_zero.mp (norm_ne_zero_iff.mp (by linarith))
-    have hp := hC₁ hulo huhi
-    rw [poleRemovedL1_eq_of_ne_one hu_ne1, norm_mul] at hp
-    have harch0 : (1 : SphericalGrossenchar F).archNorm = 0 := by
-      unfold archNorm
-      exact le_antisymm (sup'_le _ _ fun _ _ => by simp)
-        (1 : SphericalGrossenchar F).archNorm_nonneg
-    rw [harch0, add_zero]
-    have hratio : 2 + |u.im| ≤ (2 / η + 1) * ‖u - 1‖ := by
-      have him_le : |u.im| ≤ ‖u - 1‖ := by simpa using Complex.abs_im_le_norm (u - 1)
-      have h2_le : 2 ≤ (2 / η) * ‖u - 1‖ := by
-        rw [div_mul_eq_mul_div, le_div_iff₀ hη0]; linarith
-      linarith
-    have hnorm_pos : 0 < ‖u - 1‖ := lt_of_lt_of_le hη0 hη_le
-    have hdiv : ‖(1 : SphericalGrossenchar F).L u‖ ≤
-        (C₁ * (2 / η + 1)) * (2 + |u.im|) ^
-          ((Module.finrank ℚ F : ℝ) * (1 + ε - u.re) / (3 / 2 + ε)) := by
-      rw [← mul_le_mul_iff_right₀ hnorm_pos]
-      calc
-        ‖u - 1‖ * ‖(1 : SphericalGrossenchar F).L u‖ ≤
-            C₁ * (2 + |u.im|) * (2 + |u.im|) ^
-              ((Module.finrank ℚ F : ℝ) * (1 + ε - u.re) / (3 / 2 + ε)) := hp
-        _ ≤ C₁ * ((2 / η + 1) * ‖u - 1‖) * (2 + |u.im|) ^
-              ((Module.finrank ℚ F : ℝ) * (1 + ε - u.re) / (3 / 2 + ε)) := by
-          refine mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hratio hC₁_pos.le)
-            (Real.rpow_nonneg (by linarith [abs_nonneg u.im]) _)
-        _ = ‖u - 1‖ * ((C₁ * (2 / η + 1)) * (2 + |u.im|) ^
-              ((Module.finrank ℚ F : ℝ) * (1 + ε - u.re) / (3 / 2 + ε))) := by ring
-    exact hdiv.trans (mul_le_mul_of_nonneg_right (le_max_right _ _)
-      (Real.rpow_nonneg (by linarith [abs_nonneg u.im]) _))
-  · exact (hCnt ψ h1 hker hulo huhi).trans
-      (mul_le_mul_of_nonneg_right (le_max_left _ _)
-        (Real.rpow_nonneg (by linarith [abs_nonneg u.im, ψ.archNorm_nonneg]) _))
-
 end SphericalGrossenchar
 end SphericalGrossencharBase
 
@@ -3829,10 +3707,6 @@ def pullbackOrbitChar {m : ℕ} (o : WeightOrbit Gal(E/K) m)
 @[simp] lemma pullbackOrbitChar_apply {m : ℕ} (o : WeightOrbit Gal(E/K) m)
     (χ : SphericalGrossenchar E) (α : Idele (orbitField K E o)) :
     pullbackOrbitChar o χ α = χ (ideleTransfer o α) := rfl
-
-@[simp] lemma pullbackOrbitChar_one {m : ℕ} (o : WeightOrbit Gal(E/K) m) :
-    pullbackOrbitChar o (1 : SphericalGrossenchar E) = 1 := by
-  ext α; simp
 
 /-- Quantitative linear bound `‖(χ ∘ Φ_o)_∞‖ ≤ m * [E : K] * ‖χ_∞‖` on the archimedean frequency
 norm of `pullbackOrbitChar o χ`. -/

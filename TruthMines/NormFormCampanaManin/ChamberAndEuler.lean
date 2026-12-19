@@ -287,22 +287,6 @@ lemma abs_det_chamberSwapEquiv (v : InfinitePlace K) (r : InfFiber K E v) :
     rw [sq, ← abs_mul, hdet_sq, abs_one]
   nlinarith [abs_nonneg (LinearMap.det f)]
 
-omit [IsGalois K E] in
-lemma measurePreserving_chamberSwapEquiv (v : InfinitePlace K) (r : InfFiber K E v) :
-    MeasurePreserving (chamberSwapEquiv (K := K) (E := E) v r)
-      (archFiberHaar K E v) (archFiberHaar K E v) := by
-  let f : ArchToricFiber K E v →ₗ[ℝ] ArchToricFiber K E v := chamberSwapEquiv v r
-  have hcont : Continuous f := f.continuous_of_finiteDimensional
-  refine ⟨hcont.measurable, ?_⟩
-  have hdet : LinearMap.det f ≠ 0 := by
-    intro h0
-    have habs := abs_det_chamberSwapEquiv (K := K) (E := E) v r
-    rw [h0, abs_zero] at habs
-    norm_num at habs
-  change Measure.map f (archFiberHaar K E v) = archFiberHaar K E v
-  rw [Measure.map_linearMap_addHaar_eq_smul_addHaar (archFiberHaar K E v) hdet,
-    abs_inv, abs_det_chamberSwapEquiv, inv_one, ENNReal.ofReal_one, one_smul]
-
 /-- Open Weyl chamber `C_r = {y | ∀ w ≠ r, extendZeroSum y w < extendZeroSum y r}`. -/
 def weylChamber (v : InfinitePlace K) (r : InfFiber K E v) : Set (ArchToricFiber K E v) :=
   {y | ∀ w : InfFiber K E v, w ≠ r → extendZeroSum y w < extendZeroSum y r}
@@ -2899,11 +2883,6 @@ lemma finAbove_relE_eq {v : FinPlace K} (w₁ w₂ : FinPlace.Above (algebraMap 
     w₁.1.relE (algebraMap K E) = w₂.1.relE (algebraMap K E) := by
   obtain ⟨g, hg⟩ := FinPlace.exists_smul (w₁.2.trans w₂.2.symm)
   rw [← hg, FinPlace.relE_smul]
-
-lemma finAbove_relF_eq {v : FinPlace K} (w₁ w₂ : FinPlace.Above (algebraMap K E) v) :
-    w₁.1.relF (algebraMap K E) = w₂.1.relF (algebraMap K E) := by
-  obtain ⟨g, hg⟩ := FinPlace.exists_smul (w₁.2.trans w₂.2.symm)
-  rw [← hg, FinPlace.relF_smul]
 
 /-- Exact valuation formula for `localToricHeightLocal K E (.fin v)` at EVERY finite place
 `v : FinPlace K` (ramified or unramified). -/

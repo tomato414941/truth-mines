@@ -79,11 +79,15 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   has trivial stabilizer $H_w = \{1\}$ in $G$, collapsing the log-Manin exponent to the cyclic
   value $\frac{1}{d}\bigl(\binom{d+m-1}{d-1} - \binom{m-1}{d-1}\bigr)$ and allowing every orbit
   contribution to be regularized directly by a single power of a Hecke $L$-function over $E$.
-  Streeter explicitly observed in Note 5.16 that the composite non-coprime case $\gcd(d, m) > 1$
-  remained open because intermediate stabilizer subgroups $1 \ne H_o \subsetneq G$ arise: already
-  for quartic Galois fields over $\mathbb Q$ with squareful norms ($d = 4, m = 2$), the exponent
-  bifurcates by Galois group structure between $b(C_4, 2) = 3$ ($\asymp B^{1/2} (\log B)^2$) and
-  $b(V_4, 2) = 4$ ($\asymp B^{1/2} (\log B)^3$).
+  Streeter observed in Note 5.16 (p. 24) that dropping the prime-degree or coprimality restriction
+  would require a new approach because local Fourier transforms at places of more than one
+  splitting type would have to be approximated simultaneously. In this module we reformulate and
+  resolve that simultaneous multi-splitting-type obstruction in terms of nontrivial intermediate
+  stabilizer subgroups $1 \ne H_o \subsetneq G$ of boundary weight vectors and Mackey idèle
+  transfer from the stabilizer fixed fields $F_o = E^{H_o}$: already for quartic Galois fields
+  over $\mathbb Q$ with squareful norms ($d = 4, m = 2$), the exponent bifurcates by Galois group
+  structure between $b(C_4, 2) = 3$ ($\asymp B^{1/2} (\log B)^2$) and $b(V_4, 2) = 4$
+  ($\asymp B^{1/2} (\log B)^3$).
 * **Moerman (2026) — conjectural prediction for $\mathcal M$-points on norm-form varieties:**
   [Boaz Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and §9.5 Theorem 9.1](https://arxiv.org/abs/2512.07654)
   formulated the general Manin conjecture for $\mathcal M$-points and computed in §9.5 Theorem 9.1
@@ -97,15 +101,18 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
   $O(B^{1/m - \delta})$.) In the companion paper
   [Boaz Moerman, `arXiv:2512.16746v2` (Feb 2026), Theorem 1.1 & Remark 1.4](https://arxiv.org/abs/2512.16746),
   asymptotics for $\mathcal M$-points are proved only for **split** toric varieties, noting in
-  Remark 1.4 that norm-form orbifolds are non-split Galois twists of $(\mathbb P^{d-1}, D_m)$.
+  Remark 1.4 that norm-form orbifolds are non-split Galois twists.
 * **Geometric Campana and Darmon points on toric varieties, and low-dimensional Campana modules in
   `TruthMines`:**
-  [Alec Shute and Sam Streeter, `arXiv:2410.02039` (2024)](https://arxiv.org/abs/2410.02039)
-  established Manin-type asymptotics for **geometric** (ordinary) Campana and Darmon points on
-  smooth toric varieties (where the log power on $(\mathbb P_K^{d-1}, \Delta_m^\omega)$ is $0$, as
-  in Streeter Theorem 1.4), rather than weak Campana points or $m$-full values of norm forms.
-  Within `TruthMines`, [`BinaryCubicCampana`](../BinaryCubicCampana/README.md) treats squareful
-  ($m = 2$) values of two-variable separable binary cubic forms on $\mathbb P_{\mathbb Q}^1$, and
+  [Alec Shute and Sam Streeter, `arXiv:2410.02039` (2024), Definitions 2.9 & 2.12, Corollary 2.15, Theorems 1.1–1.2, and Example 3.6](https://arxiv.org/abs/2410.02039)
+  established Manin-type asymptotics for **geometric** Campana and geometric Darmon points on
+  toric orbifolds (deducing asymptotics for ordinary Campana and Darmon points via Corollary 2.15
+  when the irreducible boundary components over $K$ are smooth—whereas for norm-form orbifolds
+  $(\mathbb P_K^{d-1}, \Delta_m^\omega)$ the boundary $Z(N_\omega)$ is geometrically singular in
+  degree $d \ge 3$—and with log power $0$ on $(\mathbb P_K^{d-1}, \Delta_m^\omega)$, cf. Streeter
+  Theorem 1.4), rather than weak Campana points or $m$-full values of norm forms. Within
+  `TruthMines`, [`BinaryCubicCampana`](../BinaryCubicCampana/README.md) treats squareful ($m = 2$)
+  values of two-variable separable binary cubic forms on $\mathbb P_{\mathbb Q}^1$, and
   [`PlaneCubicCampana`](../PlaneCubicCampana/README.md) proves upper log-Manin exponent bounds on
   smooth plane cubics, whereas the present module establishes exact power-saving asymptotics for
   $d$-variable Galois norm forms on $\mathbb P_K^{d-1}$ across all $d \ge 2$ and all $m \ge 2$.
@@ -118,13 +125,19 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
    $D_v$-fixed boundary weight vectors $w \in \Gamma_{M^\circ}(G, m)^{D_v}$.
    [`mackey_fixed_orbit_sum`](OrbitExponent.lean) decomposes this fixed-point sum across $G$-orbits
    $o \in \Gamma_{M^\circ}(G, m) / G$ and $D_v$-fixed cosets $q \in (G / H_o)^{D_v}$.
-2. **Adelic norm-torus heights, clopen level invariance, and $2$-to-$1$ arithmetic bridge
+2. **Adelic norm-torus heights, local Weil heights, and $2$-to-$1$ arithmetic bridge
    ([`NormTorusHeight.lean`](NormTorusHeight.lean)):**
-   Constructs the Batyrev–Tschinkel global toric height, the Galois-cocycle Northcott finiteness
-   bound [`summable_toricHeight_inv_pow`](NormTorusHeight.lean), the local Weil height $H'_v$ and
-   its compact open level subgroup [`campanaLevelSubgroup`](NormTorusHeight.lean), and the exact
-   $2$-to-$1$ correspondence over $\mathbb Q$ between weak Campana $\mathbb Z$-points and primitive
-   integer vectors with $m$-full norm.
+   Constructs the Batyrev–Tschinkel local and global anticanonical toric heights
+   ([`localToricHeightLocal`](NormTorusHeight.lean), defined explicitly as
+   $(\max_{w \mid v} \|t_w\|_w)^{d \deg v} / \prod_{w \mid v} \|t_w\|_w^{\deg w}$, which agrees
+   with Streeter Definition 4.5's fan support-function formula $q_v^{\varphi_\Sigma(\deg(t_v))}$ as
+   both evaluate in finite-place valuation coordinates $n_w = v_w(t_w)$ to
+   $q_v^{f_{w/v} \sum_{w \mid v} (n_w - \min_{u \mid v} n_u)}$; see
+   [`localToricHeightLocal_fin_eq_pow`](ChamberAndEuler.lean)), the Galois-cocycle Northcott
+   finiteness bound [`summable_toricHeight_inv_pow`](NormTorusHeight.lean), the local Weil height
+   $H'_v$ ([`localWeilHeightLocal`](NormTorusHeight.lean)) with its local unit invariance outside
+   `badBasisPlaces`, and the exact $2$-to-$1$ correspondence over $\mathbb Q$ between weak Campana
+   $\mathbb Z$-points and primitive integer vectors with $m$-full norm.
 3. **Stabilizer-subfield Mackey transfer and uniform vertical-strip convexity for spherical
    Größencharaktere ([`SphericalGrossenchar.lean`](SphericalGrossenchar.lean)):**
    For each orbit $o$ with stabilizer fixed field $F_o = E^{H_o}$, constructs the continuous idèle
@@ -142,11 +155,13 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
    `ToricGroup = ArchToricSpace × DiscToricSpace` ([`ideleToToric`](ToricPoisson.lean)), factoring
    out **both** the base-field idèles $\mathbb I_K$ and the full archimedean maximal compact
    unit-norm subgroup (`‖z_w‖ = 1` for all $w \mid \infty_E$) together with the finite-place
-   Campana level subgroup, so every character $\chi \in \widehat{G / \Lambda}$ lifts to a genuinely
-   spherical Größencharakter ([`toSphericalGrossenchar`](ToricPoisson.lean)). Proves compactness of
-   $G / \Lambda$ ([`compactSpace_toricQuotient`](ToricPoisson.lean)), finiteness of the root-of-unity
-   projection kernel on $T(K) = E^\times / K^\times$ ([`finite_ker_torusToToricHom`](ToricPoisson.lean)),
-   and the exact Poisson summation identity on $T(K)$ (`toric_poisson_summation`).
+   compact open Campana level subgroups [`localCompactLevel`](ToricPoisson.lean)
+   ([`isOpen_localCompactLevel`](ToricPoisson.lean)), so every character
+   $\chi \in \widehat{G / \Lambda}$ lifts to a genuinely spherical Größencharakter
+   ([`toSphericalGrossenchar`](ToricPoisson.lean)). Proves compactness of $G / \Lambda$
+   ([`compactSpace_toricQuotient`](ToricPoisson.lean)), finiteness of the root-of-unity projection
+   kernel on $T(K) = E^\times / K^\times$ ([`finite_ker_torusToToricHom`](ToricPoisson.lean)), and
+   the exact Poisson summation identity on $T(K)$ ([`toric_poisson_summation`](ToricPoisson.lean)).
 5. **Weyl-chamber archimedean transform, all-place Mackey Euler regularization, and leading-constant
    positivity ([`ChamberAndEuler.lean`](ChamberAndEuler.lean)):**
    Evaluates the archimedean toric height Fourier transform in closed form via Weyl-chamber
@@ -166,7 +181,9 @@ where $G$ acts on the left by $(y \cdot w)(g) = w(g y)$.
    ([`MackeyRegularization.lean`](MackeyRegularization.lean), [`Main.lean`](Main.lean)):**
    Applies two-fold logarithmic Perron smoothing, shifts the vertical contour past $s = 1/m$ to
    $\operatorname{Re}(s) = (1 - \eta)/m$ using iterated `dslope` Taylor–Laurent extraction and the
-   $(1 + |\operatorname{Im}(s)|)^{1/4}$ vertical-strip bound, and unsmooths via quadratic second
-   differences at step $\tau = \frac{1}{8} B^{-\eta/(3m)}$ to establish
+   $(1 + |\operatorname{Im}(s)|)^{1/4}$ bound on $F_{\mathrm{reg}}(s) / (m s - 1)^{b(G, m)}$ across
+   the pole-punctured vertical strip $(1 - \eta)/m \le \operatorname{Re}(s) \le \sigma_1$,
+   $\|m s - 1\| \ge \eta$, and unsmooths via quadratic second differences at step
+   $\tau = \frac{1}{8} B^{-\eta/(3m)}$ to establish
    [`mackey_campana_tauberian_power_saving`](MackeyRegularization.lean) with residual power saving
    $\delta = \eta / (6 m) > 0$.

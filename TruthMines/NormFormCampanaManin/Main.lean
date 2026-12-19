@@ -20,8 +20,11 @@ In *Campana points and powerful values of norm forms* (*Math. Z.* **301** (2022)
 Theorem 1.1, Corollary 1.3, and Note 5.16), Sam Streeter established the Log-Manin asymptotic for
 weak Campana `𝒪_{K, S}`-points on `(ℙ^{d-1}_K, Δ_m^ω)` (and for primitive integer vectors with
 `m`-full norm when `K = ℚ`) under the restriction that `d` is prime or `gcd(d, m) = 1`, noting in
-Note 5.16 that the composite non-coprime case `gcd(d, m) > 1` remained open due to nontrivial
-intermediate stabilizer subgroups `1 ≠ H_o < G`. In *Manin's conjecture for `𝓜`-points*
+Note 5.16 that dropping this restriction would require a new approach capable of approximating
+local Fourier transforms at places of multiple splitting types simultaneously. We reformulate and
+resolve this simultaneous multi-splitting-type obstruction in terms of intermediate stabilizer
+subgroups `1 ≠ H_o < G` of boundary weight vectors and Mackey idèle transfer from the stabilizer
+fixed fields `F_o = E^{H_o}`. In *Manin's conjecture for `𝓜`-points*
 (`arXiv:2512.07654v3`, 2026, Conjecture 1.4 and §9.5 Theorem 9.1), Boaz Moerman formulated the
 general Log-Manin conjecture for `𝓜`-points and computed its conjectural prediction
 `N ∼ c B^{1/m} (log B)^{b(G, m) - 1}` with Galois-orbit exponent

@@ -29,7 +29,7 @@ obtained from `Idele E` by quotienting out:
    with fiberwise positive archimedean base scaling from `Idele K`, leaving the product of
    `(n_v - 1)`-dimensional real hyperplanes `ArchToricSpace K E`; and
 2. at every finite place `v : FinPlace K`, the local base scaling `K_vˣ` and the compact open
-   Weil-height level subgroup `localWeilSubgroup ω S hS_bad v`, leaving the countable discrete
+   Weil-height level subgroup `localCompactLevel ω S hS_bad v`, leaving the countable discrete
    direct-sum group `DiscToricSpace ω S hS_bad = ⨁_{v : FinPlace K} LocalDiscQuot ω S hS_bad v`.
 
 Both the Batyrev–Tschinkel anticanonical toric height `globalToricHeight K E` and the weak Campana
@@ -135,13 +135,6 @@ lemma sum_extendZeroSum {v : InfinitePlace K} (x : ArchToricFiber K E v) :
     · intro w hw
       exact extendZeroSum_ne x (Finset.mem_erase.mp hw).1
   rw [hrest, neg_add_cancel]
-
-lemma extendZeroSum_injective {v : InfinitePlace K} :
-    Function.Injective (extendZeroSum (K := K) (E := E) (v := v)) := by
-  intro x y h
-  ext u
-  have hu := congrFun h u.1
-  rwa [extendZeroSum_ne x u.2, extendZeroSum_ne y u.2] at hu
 
 lemma continuous_extendZeroSum {v : InfinitePlace K} :
     Continuous (extendZeroSum (K := K) (E := E) (v := v)) := by
@@ -423,52 +416,6 @@ lemma norm_archSingleLift_inf (x : ArchToricSpace K E) (w : InfinitePlace E) :
   rw [norm_algebraMap', Real.norm_of_nonneg (Real.exp_pos _).le]
 
 @[simp]
-lemma archSingleLift_zero : archSingleLift (K := K) (E := E) 0 = 1 := by
-  apply Idele.ext
-  intro p
-  cases p with
-  | fin _ => rfl
-  | inf w =>
-    apply Units.ext
-    change algebraMap ℝ (Place.inf w).Completion
-      (Real.exp (extendZeroSum ((0 : ArchToricSpace K E) _) ⟨w, rfl⟩)) = 1
-    simp
-
-lemma archSingleLift_add (x y : ArchToricSpace K E) :
-    archSingleLift (x + y) = archSingleLift x * archSingleLift y := by
-  apply Idele.ext
-  intro p
-  cases p with
-  | fin _ =>
-    change (1 : (Place.fin _).Completionˣ) = 1 * 1
-    simp
-  | inf w =>
-    apply Units.ext
-    change algebraMap ℝ (Place.inf w).Completion
-      (Real.exp (extendZeroSum ((x + y) _) ⟨w, rfl⟩)) =
-      algebraMap ℝ (Place.inf w).Completion (Real.exp (extendZeroSum (x _) ⟨w, rfl⟩)) *
-        algebraMap ℝ (Place.inf w).Completion (Real.exp (extendZeroSum (y _) ⟨w, rfl⟩))
-    rw [Pi.add_apply, map_add, Pi.add_apply, Real.exp_add, map_mul]
-
-lemma continuous_archSingleLift :
-    Continuous (archSingleLift (K := K) (E := E)) := by
-  refine Idele.continuous_of_eventually (fun p => ?_)
-    (.of_forall fun p x => by cases p with | fin _ => exact (Place.fin _).subgroup.one_mem | inf _ => simp)
-  cases p with
-  | fin _ => exact continuous_const
-  | inf w =>
-    rw [Units.isOpenEmbedding_val.isEmbedding.isInducing.continuous_iff]
-    change Continuous fun x : ArchToricSpace K E =>
-      algebraMap ℝ (Place.inf w).Completion
-        (Real.exp (extendZeroSum (x (w.comap (algebraMap K E))) ⟨w, rfl⟩))
-    have hlin : Continuous (fun x : ArchToricSpace K E =>
-        extendZeroSum (x (w.comap (algebraMap K E))) ⟨w, rfl⟩) :=
-      ((continuous_apply (⟨w, rfl⟩ : InfFiber K E (w.comap (algebraMap K E)))).comp
-        continuous_extendZeroSum).comp (continuous_apply _)
-    exact (continuous_algebraMap ℝ (Place.inf w).Completion).comp
-      (Real.continuous_exp.comp hlin)
-
-@[simp]
 lemma archToricLog_archSingleLift (x : ArchToricSpace K E) :
     archToricLog (K := K) (E := E) (archSingleLift x) = x := by
   ext v u
@@ -484,42 +431,6 @@ lemma archToricLog_archSingleLift (x : ArchToricSpace K E) :
     simp_rw [hlog]
     exact sum_extendZeroSum (x v)
   rw [hsum, mul_zero, sub_zero, extendZeroSum_ne (x v) u.2]
-
-lemma moduleCharacter_archSingleLift [IsGalois K E] (x : ArchToricSpace K E) :
-    Idele.moduleCharacter (archSingleLift x) = 1 := by
-  rw [Idele.moduleCharacter_def]
-  have hfin : ∀ w : FinPlace E, (Place.fin w).moduleCharacter (archSingleLift x (.fin w)) = 1 :=
-    fun w => by simp [archSingleLift]
-  rw [finprod_eq_prod_of_mulSupport_subset _ (s := Finset.univ.image Place.inf)]
-  · rw [Finset.prod_image (fun _ _ _ _ h => Place.inf.inj h)]
-    have hfib : (∏ w : InfinitePlace E,
-        (Place.inf w).moduleCharacter (archSingleLift x (.inf w))) =
-        ∏ v : InfinitePlace K,
-          ∏ w ∈ Finset.univ.filter (fun w : InfinitePlace E => w.comap (algebraMap K E) = v),
-            (Place.inf w).moduleCharacter (archSingleLift x (.inf w)) :=
-      (Finset.prod_fiberwise_of_maps_to (fun _ _ => mem_univ _) _).symm
-    rw [hfib]
-    refine Finset.prod_eq_one fun v _ => ?_
-    have heq : (∏ w ∈ Finset.univ.filter (fun w : InfinitePlace E => w.comap (algebraMap K E) = v),
-        (Place.inf w).moduleCharacter (archSingleLift x (.inf w))) =
-        ∏ w : InfFiber K E v,
-          Real.exp (((Place.inf (archBasepoint K E v).1).deg : ℝ) * extendZeroSum (x v) w) := by
-      refine Finset.prod_bij (fun w hw => (⟨w, (Finset.mem_filter.mp hw).2⟩ : InfFiber K E v))
-        (fun _ _ => mem_univ _) (fun _ _ _ _ h => congrArg Subtype.val h)
-        (fun w _ => ⟨w.1, Finset.mem_filter.mpr ⟨mem_univ _, w.2⟩, Subtype.ext rfl⟩) ?_
-      intro w hw
-      have hw_eq := (Finset.mem_filter.mp hw).2
-      rw [Place.moduleCharacter_def, norm_archSingleLift_inf]
-      have hdeg : (Place.inf w).deg = (Place.inf (archBasepoint K E v).1).deg :=
-        deg_eq_of_infFiber ⟨w, hw_eq⟩ (archBasepoint K E v)
-      rw [hdeg, ← Real.exp_nat_mul]
-      cases hw_eq
-      rfl
-    rw [heq, ← Real.exp_sum, ← Finset.mul_sum, sum_extendZeroSum, mul_zero, Real.exp_zero]
-  · intro p hp
-    cases p with
-    | fin w => exact (hp (hfin w)).elim
-    | inf w => exact Finset.mem_image_of_mem Place.inf (mem_univ w)
 
 end ArchimedeanToricSpace
 
@@ -670,12 +581,6 @@ def localCampanaFactorLocal (ω : Module.Basis ι K E) (m : ℕ) (S : Set (Place
   else
     let h := localWeilHeightLocal ω v tv
     if h = 1 ∨ (v.asIdeal.absNorm : ℝ) ^ m ≤ h then 1 else 0
-
-omit [IsGalois K E] in
-lemma localCampanaIndicator_fin_eq (ω : Module.Basis ι K E) (m : ℕ) (S : Set (Place K))
-    (v : FinPlace K) (t : Idele E) :
-    localCampanaIndicator ω m S (.fin v) t =
-      localCampanaFactorLocal ω m S v (fun w => t w.1) := rfl
 
 lemma localToricKer_le_campanaInvariance (ω : Module.Basis ι K E) (m : ℕ) (S : Set (Place K))
     (hS : badBasisPlaces ω ⊆ S) (v : FinPlace K) :
@@ -2108,16 +2013,6 @@ instance (ω : Module.Basis ι K E) (S : Set (Place K))
     (hS : badBasisPlaces ω ⊆ S) (hS_fin : S.Finite)
     (χ₁ χ₂ : ToricChar ω S hS hS_fin) :
     (χ₁ + χ₂).discHom = χ₁.discHom + χ₂.discHom := rfl
-
-@[simp] lemma neg_lin (ω : Module.Basis ι K E) (S : Set (Place K))
-    (hS : badBasisPlaces ω ⊆ S) (hS_fin : S.Finite)
-    (χ : ToricChar ω S hS hS_fin) :
-    (-χ).lin = -χ.lin := rfl
-
-@[simp] lemma neg_discHom (ω : Module.Basis ι K E) (S : Set (Place K))
-    (hS : badBasisPlaces ω ⊆ S) (hS_fin : S.Finite)
-    (χ : ToricChar ω S hS hS_fin) :
-    (-χ).discHom = -χ.discHom := rfl
 
 instance (ω : Module.Basis ι K E) (S : Set (Place K))
     (hS : badBasisPlaces ω ⊆ S) (hS_fin : S.Finite) :

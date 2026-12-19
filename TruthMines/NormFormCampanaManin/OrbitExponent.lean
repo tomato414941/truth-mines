@@ -49,13 +49,6 @@ instance : FunLike (WeightVec G m) G ℕ where
 lemma ext {w₁ w₂ : WeightVec G m} (h : ∀ g, w₁ g = w₂ g) : w₁ = w₂ :=
   DFunLike.ext w₁ w₂ h
 
-@[simp]
-lemma toFun_eq_coe (w : WeightVec G m) : w.toFun = (w : G → ℕ) := rfl
-
-@[simp]
-lemma coe_mk (f : G → ℕ) (hz : ∃ g, f g = 0) (hs : ∑ g, f g = m) (g : G) :
-    (⟨f, hz, hs⟩ : WeightVec G m) g = f g := rfl
-
 lemma sum_coe (w : WeightVec G m) : ∑ g : G, w g = m := w.sum_eq
 
 lemma exists_coe_zero (w : WeightVec G m) : ∃ g : G, w g = 0 := w.exists_zero

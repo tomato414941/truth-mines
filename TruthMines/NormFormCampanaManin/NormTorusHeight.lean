@@ -207,10 +207,6 @@ def badBasisPlaces (ω : Module.Basis ι K E) : Set (Place K) :=
 lemma finite_badBasisPlaces (ω : Module.Basis ι K E) : (badBasisPlaces ω).Finite :=
   Place.finite_isInf.union ((badBasisFinPlaces ω).finite_toSet.image Place.fin)
 
-lemma isInf_mem_badBasisPlaces (ω : Module.Basis ι K E) {v : Place K} (hv : v.IsInf) :
-    v ∈ badBasisPlaces ω :=
-  Or.inl hv
-
 @[simp]
 lemma fin_mem_badBasisPlaces_iff (ω : Module.Basis ι K E) (v : FinPlace K) :
     Place.fin v ∈ badBasisPlaces ω ↔ v ∈ badBasisFinPlaces ω := by
@@ -471,11 +467,6 @@ lemma one_le_localToricHeightLocal (v : Place K)
     exact pow_le_pow_left₀ (norm_nonneg _)
       (le_sup' (fun z : Place.Above (algebraMap K E) v => ‖(tv z : z.1.Completion)‖) (mem_univ w)) _
 
-lemma localToricHeightLocal_pos (v : Place K)
-    (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
-    0 < localToricHeightLocal K E v tv :=
-  zero_lt_one.trans_le (one_le_localToricHeightLocal v tv)
-
 lemma localToricHeightLocal_scale (v : Place K) (c : v.Completionˣ)
     (tv : (w : Place.Above (algebraMap K E) v) → w.1.Completionˣ) :
     localToricHeightLocal K E v (fun w => Place.mapUnits w.2 c * tv w) =
@@ -586,17 +577,6 @@ lemma localToricHeightLocal_mul_of_norm_eq_one (v : Place K)
           rw [Units.val_inv_eq_inv_val, norm_inv, h w, inv_one]
         rw [localToricHeightLocal_eq_one_of_norm_eq_one v hinv, one_mul]
 
-lemma continuous_localToricHeightLocal (v : Place K) :
-    Continuous (localToricHeightLocal K E v) := by
-  unfold localToricHeightLocal
-  refine Continuous.div ?_ ?_ ?_
-  · exact (continuous_finset_sup'_real univ_nonempty fun w _ =>
-      continuous_norm.comp (Units.continuous_val.comp (continuous_apply w))).pow _
-  · exact continuous_finsetProd _ fun w _ =>
-      (Place.continuous_moduleCharacter w.1).comp (Units.continuous_val.comp (continuous_apply w))
-  · intro tv
-    exact (prod_pos fun w _ => pow_pos (norm_pos_iff.mpr (tv w).ne_zero) _).ne'
-
 /-- Local Batyrev–Tschinkel height `H_v(t)` of an idele `t ∈ Idele E` at `v : Place K`. -/
 def localToricHeight (K E : Type*) [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] (v : Place K) (t : Idele E) : ℝ :=
@@ -625,10 +605,6 @@ lemma one_le_globalToricHeight (t : Idele E) :
     1 ≤ globalToricHeight K E t :=
   one_le_finprod fun v => one_le_localToricHeight v t
 
-lemma globalToricHeight_pos (t : Idele E) :
-    0 < globalToricHeight K E t :=
-  zero_lt_one.trans_le (one_le_globalToricHeight t)
-
 lemma globalToricHeight_map_mul (c : Idele K) (t : Idele E) :
     globalToricHeight K E (Idele.map (algebraMap K E) c * t) = globalToricHeight K E t := by
   unfold globalToricHeight
@@ -641,43 +617,6 @@ lemma globalToricHeight_map_mul (c : Idele K) (t : Idele E) :
     change (Idele.map (algebraMap K E) c) w.1 * t w.1 = Place.mapUnits w.2 (c v) * t w.1
     rw [Idele.map_apply_of w.2]
   rw [heq, localToricHeightLocal_scale]
-
-lemma continuous_globalToricHeight :
-    Continuous (globalToricHeight K E) := by
-  refine continuous_iff_continuousAt.mpr fun t₀ => ?_
-  let S : Set (Place K) :=
-    {v | ¬ v.IsInf ∧ ∀ w : Place.Above (algebraMap K E) v, t₀ w.1 ∈ w.1.subgroup}
-  have hS : Sᶜ.Finite :=
-    Place.eventually_not_isInf.and (Place.eventually_above (algebraMap K E) t₀.eventually_mem)
-  let U : ∀ w : Place E, Set w.Completionˣ :=
-    fun w => if w.comap (algebraMap K E) ∈ S then (w.subgroup : Set w.Completionˣ) else Set.univ
-  have hnhds : Idele.pi U ∈ 𝓝 t₀ := by
-    refine Idele.pi_mem_nhds (fun w => ?_) (.of_forall fun w => ?_)
-    · dsimp only [U]
-      split_ifs with hw
-      · exact w.isOpen_subgroup.mem_nhds (hw.2 ⟨w, rfl⟩)
-      · exact univ_mem
-    · dsimp only [U]
-      split_ifs <;> simp
-  have hfin : Continuous fun t : Idele E =>
-      ∏ v ∈ hS.toFinset, localToricHeight K E v t :=
-    continuous_finsetProd _ fun v _ =>
-      (continuous_localToricHeightLocal v).comp
-        (continuous_pi fun w => Idele.continuous_eval w.1)
-  refine hfin.continuousAt.congr ?_
-  filter_upwards [hnhds] with t ht
-  symm
-  refine finprod_eq_prod_of_mulSupport_subset _ ?_
-  intro v hv
-  rw [Finset.mem_coe, hS.mem_toFinset]
-  intro hvS
-  have hnorm : ∀ w : Place.Above (algebraMap K E) v, ‖(t w.1 : w.1.Completion)‖ = 1 := by
-    intro w
-    have hmem : t w.1 ∈ U w.1 := ht w.1
-    dsimp only [U] at hmem
-    rw [w.2, ite_eq_left hvS] at hmem
-    exact (w.1.mem_subgroup (t w.1)).mp hmem (by rw [← Place.isInf_comap (algebraMap K E) w.1, w.2]; exact hvS.1)
-  exact hv (localToricHeightLocal_eq_one_of_norm_eq_one v hnorm)
 
 /-- Batyrev–Tschinkel anticanonical toric height `H(P)` on `T(K) = Eˣ / Kˣ`. -/
 def toricHeight (P : TorusPoint K E) : ℝ :=
@@ -703,10 +642,6 @@ lemma toricHeight_pos (P : TorusPoint K E) : 0 < toricHeight P :=
 def projToricHeight (ω : Module.Basis ι K E) (P : ProjPoint K ι) : ℝ :=
   toricHeight (projEquivTorus ω P)
 
-lemma one_le_projToricHeight (ω : Module.Basis ι K E) (P : ProjPoint K ι) :
-    1 ≤ projToricHeight ω P :=
-  one_le_toricHeight (projEquivTorus ω P)
-
 end LocalAndGlobalToricHeight
 
 section NorthcottAndSummability
@@ -728,11 +663,6 @@ def galoisCocycle (P : TorusPoint K E) : Gal(E/K) → E :=
     funext g
     have hc0 : algebraMap K E (c : K) ≠ 0 := (map_ne_zero (algebraMap K E)).mpr c.ne_zero
     rw [hβ, map_mul, AlgEquiv.commutes, mul_div_mul_left _ _ hc0]
-
-omit [NumberField K] [NumberField E] [IsGalois K E] in
-@[simp]
-lemma galoisCocycle_mk (α : Eˣ) (g : Gal(E/K)) :
-    galoisCocycle (QuotientGroup.mk α : TorusPoint K E) g = g (α : E) / (α : E) := rfl
 
 lemma galoisCocycle_injective :
     Function.Injective (galoisCocycle (K := K) (E := E)) := by
@@ -1556,75 +1486,6 @@ lemma eventually_localCampanaIndicator_eq_one [IsGalois K E] (ω : Module.Basis 
 def globalCampanaIndicator (ω : Module.Basis ι K E) (m : ℕ) (S : Set (Place K))
     (t : Idele E) : ℝ :=
   ∏ᶠ v : Place K, localCampanaIndicator ω m S v t
-
-/-- Compact level subgroup `K(ω, S) ≤ Idele E` supported at finite places, leaving both
-`globalToricHeight` and `globalCampanaIndicator` invariant (Streeter Definition 4.17). -/
-def campanaLevelSubgroup [IsGalois K E] (ω : Module.Basis ι K E) (S : Set (Place K))
-    (hS : badBasisPlaces ω ⊆ S) : Subgroup (Idele E) where
-  carrier := {t : Idele E |
-    (∀ u : InfinitePlace E, t (.inf u) = 1) ∧
-    (∀ w : FinPlace E, t (.fin w) ∈ (Place.fin w).subgroup) ∧
-    (∀ v : FinPlace K, Place.fin v ∉ S →
-      localWeilHeightLocal ω v (fun w => t w.1) = 1)}
-  one_mem' := by
-    refine ⟨fun _ => rfl, fun w => (Place.fin w).subgroup.one_mem, fun v hv => ?_⟩
-    have hgood : IsGoodBasisPlace ω v := by
-      by_contra hbad
-      exact hv (hS ((fin_mem_badBasisPlaces_iff ω v).mpr ((mem_badBasisFinPlaces ω v).mpr hbad)))
-    exact localWeilHeightLocal_one ω v hgood
-  mul_mem' {a b} ha hb := by
-    refine ⟨fun u => by simp [ha.1 u, hb.1 u],
-      fun w => (Place.fin w).subgroup.mul_mem (ha.2.1 w) (hb.2.1 w), fun v hv => ?_⟩
-    have hgood : IsGoodBasisPlace ω v := by
-      by_contra hbad
-      exact hv (hS ((fin_mem_badBasisPlaces_iff ω v).mpr ((mem_badBasisFinPlaces ω v).mpr hbad)))
-    change localWeilHeightLocal ω v (fun w => a w.1 * b w.1) = 1
-    rw [localWeilHeightLocal_mul_of_eq_one ω v hgood (ha.2.2 v hv)]
-    exact hb.2.2 v hv
-  inv_mem' {a} ha := by
-    refine ⟨fun u => by simp [ha.1 u],
-      fun w => (Place.fin w).subgroup.inv_mem (ha.2.1 w), fun v hv => ?_⟩
-    have hgood : IsGoodBasisPlace ω v := by
-      by_contra hbad
-      exact hv (hS ((fin_mem_badBasisPlaces_iff ω v).mpr ((mem_badBasisFinPlaces ω v).mpr hbad)))
-    exact localWeilHeightLocal_inv_eq_one ω v hgood (ha.2.2 v hv)
-
-lemma globalToricHeight_mul_campanaLevel [IsGalois K E] (ω : Module.Basis ι K E)
-    (S : Set (Place K)) (hS : badBasisPlaces ω ⊆ S)
-    {k : Idele E} (hk : k ∈ campanaLevelSubgroup ω S hS) (t : Idele E) :
-    globalToricHeight K E (k * t) = globalToricHeight K E t := by
-  unfold globalToricHeight
-  refine finprod_congr fun v => ?_
-  unfold localToricHeight
-  change localToricHeightLocal K E v (fun w => k w.1 * t w.1) =
-    localToricHeightLocal K E v (fun w => t w.1)
-  refine localToricHeightLocal_mul_of_norm_eq_one v (fun w => ?_) _
-  rcases w with ⟨u₀ | w₀, hw⟩
-  · change ‖(k (.inf u₀) : (Place.inf u₀).Completion)‖ = 1
-    rw [hk.1 u₀, Units.val_one, norm_one]
-  · exact (Place.mem_subgroup_fin w₀ (k (.fin w₀))).mp (hk.2.1 w₀)
-
-lemma globalCampanaIndicator_mul_campanaLevel [IsGalois K E] (ω : Module.Basis ι K E)
-    (m : ℕ) (S : Set (Place K)) (hS : badBasisPlaces ω ⊆ S)
-    {k : Idele E} (hk : k ∈ campanaLevelSubgroup ω S hS) (t : Idele E) :
-    globalCampanaIndicator ω m S (k * t) = globalCampanaIndicator ω m S t := by
-  unfold globalCampanaIndicator
-  refine finprod_congr fun v => ?_
-  unfold localCampanaIndicator
-  split_ifs with hvS
-  · rfl
-  · cases v with
-    | inf _ => rfl
-    | fin v₀ =>
-      have hgood : IsGoodBasisPlace ω v₀ := by
-        by_contra hbad
-        exact hvS (hS ((fin_mem_badBasisPlaces_iff ω v₀).mpr
-          ((mem_badBasisFinPlaces ω v₀).mpr hbad)))
-      dsimp only
-      have hmul : localWeilHeightLocal ω v₀ (fun w => (k * t) w.1) =
-          localWeilHeightLocal ω v₀ (fun w => t w.1) :=
-        localWeilHeightLocal_mul_of_eq_one ω v₀ hgood (hk.2.2 v₀ hvS) (fun w => t w.1)
-      rw [hmul]
 
 /-- Weak Campana `𝒪_{K, S}`-point predicate on `T(K) = Eˣ / Kˣ` (Streeter Lemma 4.12). -/
 def IsWeakCampanaTorusPoint (ω : Module.Basis ι K E) (m : ℕ) (S : Set (Place K))
