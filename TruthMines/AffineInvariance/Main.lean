@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.AffineInvariance.Basic
+public import TruthMines.AffineInvariance.Lower
+public import TruthMines.AffineInvariance.Upper
 
 /-! # Sharp order of almost affine invariance over prime fields
 
@@ -22,6 +23,8 @@ theorem sharp_affine_invariance :
         ∃ a b : ZMod p, allowed K a b ∧ scale p K ≤ C * changes A a b) ∧
       (∃ A : Finset (ZMod p), A.card = p / 2 ∧
         ∀ a b : ZMod p, allowed K a b → changes A a b ≤ C * scale p K) := by
-  sorry
+  refine ⟨10000, by norm_num, ?_⟩
+  intro p hp K hK
+  exact ⟨lower hK, upper p hK⟩
 
 end TruthMines.AffineInvariance
