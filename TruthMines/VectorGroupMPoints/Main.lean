@@ -574,17 +574,6 @@ private lemma moermanVectorLogExponent_weakCampana {F E R : Type*} [Field F] [Fi
     exact isCriticalMultiRay_weakCampana_iff hm_pos w
   rw [hset]
 
-private lemma one_le_moermanVectorLogExponent {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] [Nonempty R] (V : EquivariantVectorCompactification F E R)
-    (m : R → ℕ) (M_mult : Set (R → ℕ)) :
-    1 ≤ moermanVectorLogExponent V m M_mult := by
-  unfold moermanVectorLogExponent
-  rw [vectorPicardRank_eq_boundaryOrbitCount]
-  unfold boundaryOrbitCount
-  have : Nonempty (BoundaryRayOrbit V) := ⟨rayOrbMk V (Classical.arbitrary R)⟩
-  have hpos : 0 < Nat.card (BoundaryRayOrbit V) := Nat.card_pos
-  omega
-
 /-! ## 3. Main Counting Theorems: Power-Saving Asymptotics and Exact §8 Tamagawa Constant -/
 
 private theorem vector_group_quasi_campana_tauberian_core

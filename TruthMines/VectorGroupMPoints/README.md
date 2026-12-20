@@ -1,4 +1,4 @@
-# Moerman's Conjecture 1.4, Explicit §8 Tamagawa Constants, and Weak Campana Asymptotics on Equivariant Vector Group Compactifications
+# Moerman's Conjecture 1.4, Explicit §8 Tamagawa Constants, and Weak Campana Asymptotics on Galois-Twisted Multi-Projective Vector Group Compactifications
 
 Let $E / F$ be a finite Galois extension of number fields with Galois group
 $\Gamma = \operatorname{Gal}(E/F)$, and let $R$ be a nonempty finite index set equipped with a left
@@ -73,7 +73,7 @@ $X_E$, so that $-K_X - D_{\mathbf{m}} = \sum_{i \in R} (n_i + 1 / m_i) D_i$
 ([`logAnticanonicalWeights`](Defs.lean)). A $\Gamma$-invariant positive polarization
 $L_{\boldsymbol{\lambda}} = \sum_{i \in R} \lambda_i D_i$ ($\lambda_i > 0$) is **adjoint-rigid**
 with Fujita invariant $a > 0$ ([`IsAdjointRigidPolarization`](Defs.lean), matching Moerman,
-`arXiv:2512.07654v3`, Definition 5.24 & §8, and Pieropan–Smeets–Tanimoto–Várilly-Alvarado,
+`arXiv:2512.07654v3`, Definition 4.44 & Proposition 6.7, and Pieropan–Smeets–Tanimoto–Várilly-Alvarado,
 *Proc. London Math. Soc.* **123** (2021), §3.1 & §8.1) when
 
 $$
@@ -123,7 +123,7 @@ and—since $\pi_1^{\text{ét}}(\mathbb{A}_{\overline{F}}^N) = \{1\}$,
 $\mathcal{O}(\mathbb{A}_{\overline{F}}^N)^\times = \overline{F}^\times$, and
 $\operatorname{Br}_1(\mathbb{A}_F^N) / \operatorname{Br} F = \{0\}$—Moerman's §8 conjectural
 leading constant ([`moermanVectorLeadingConstant`](Defs.lean), matching `arXiv:2512.07654v3`,
-Definitions 8.2–8.5, eq. (16) and Pieropan–Smeets–Tanimoto–Várilly-Alvarado Lemma 9.3) takes the
+Definitions 8.2–8.5, eq. (8.3) and Pieropan–Smeets–Tanimoto–Várilly-Alvarado Lemma 9.3) takes the
 explicit closed Euler-product form
 
 $$
@@ -213,23 +213,34 @@ where:
 
 * **Pieropan, Smeets, Tanimoto, and Várilly-Alvarado (2021) — weak Campana open problem and
   non-SNC Galois-twisted boundaries:**
-  [Marta Pieropan, Arne Smeets, Sho Tanimoto, and Anthony Várilly-Alvarado, *Proc. London Math. Soc. (3)* **123** (2021), 57–101 (`arXiv:1908.10263`)](https://doi.org/10.1112/plms.12391)
+  [Marta Pieropan, Arne Smeets, Sho Tanimoto, and Anthony Várilly-Alvarado, *Proc. London Math. Soc. (3)* **123** (2021), 57–101 (`arXiv:1908.10263`, Theorem 1.2)](https://doi.org/10.1112/plms.12391)
   proved klt **ordinary Campana** asymptotics on smooth projective equivariant compactifications of
   $\mathbb{G}_{a, F}^N$ assuming the boundary $D$ is a **strict normal crossings divisor over $F$**
-  (so $\mathcal{B}' = \emptyset$ and $b = \operatorname{rank}\operatorname{Pic}(X)$), and explicitly
-  noted (§1.1, p. 3 and §3.2.1, p. 11) that **weak Campana points** behave completely differently
-  (even on $\mathbb{P}^1 \times \mathbb{P}^1$ with weights $(2, 2)$, where $b$ jumps from $2$ to
-  $3$) and remained open on vector-group compactifications. On multi-projective Galois-twisted
-  compactifications, [`vector_group_weak_campana_manin_power_saving`](Main.lean) and
-  [`vector_group_campana_manin_power_saving`](Main.lean) resolve both regimes with power-saving error
-  terms and explicit Tamagawa constants.
-* **Ito (2025) — beyond SNC ordinary Darmon points:**
-  [Haruki Ito, `arXiv:2505.02204` (May 2025)](https://arxiv.org/abs/2505.02204) established
-  asymptotics for **ordinary Darmon** (and hybrid Campana–Darmon) points on smooth equivariant
-  vector-group compactifications whose boundary is **strict normal crossings over $F$** (again
-  having $\mathcal{B}' = \emptyset$). [`vector_group_darmon_manin_power_saving`](Main.lean) extends
-  ordinary Darmon asymptotics to non-split Galois-twisted multi-projective compactifications where
-  $\mathcal{B}' \ne \emptyset$ produces the logarithmic exponent jump.
+  (so $\mathcal{B}' = \emptyset$ and $b = \operatorname{rank}\operatorname{Pic}(X)$ for
+  $L = -(K_X + D_\varepsilon)$). In §1.1 (pp. 2–3) and §3.2.1 (pp. 11–13, Proposition 3.6), they
+  compared ordinary and **weak Campana points** on $\mathbb{P}_{\mathbb{Q}}^2$ equipped with its
+  three coordinate lines of weight $2$—proving the upper bound $\ll T^{3/2}$ for ordinary Campana
+  $\mathbb{Z}$-points and the strictly larger lower bound $\gg T^{3/2} \log T$ for weak Campana
+  $\mathbb{Z}$-points—and noted (p. 13) that no asymptotic formula had been established for weak
+  Campana points in any example where ordinary and weak Campana points do not coincide. On
+  Galois-twisted multi-projective vector-group compactifications,
+  [`vector_group_weak_campana_manin_power_saving`](Main.lean) and
+  [`vector_group_campana_manin_power_saving`](Main.lean) establish exact power-saving asymptotics and
+  Tamagawa constants in both regimes (for example, on split $(\mathbb{P}_F^1)^r$ with $r \ge 2$ and
+  weights $m_i = 2$, our theorem gives $b_{\mathrm{weak}} = r + \binom{r}{2} > r = b_{\mathrm{Campana}}$,
+  such as $3 > 2$ when $r = 2$, and $2 < 3 < 4$ on the non-split witness above).
+* **Ito (2025) — beyond SNC ordinary Darmon points and pure-Darmon divisibility:**
+  [Haruki Ito, `arXiv:2505.02204` (Theorem 1.1 & Definitions 3.4–3.5)](https://arxiv.org/abs/2505.02204)
+  established asymptotics for **ordinary Darmon points** (imposing Darmon divisibility
+  $n_v(\mathcal{D}_\alpha, P) \in m_\alpha \mathbb{Z}$ on every boundary component $\alpha \in A$)
+  on smooth projective equivariant vector-group compactifications whose boundary is a **strict
+  normal crossings divisor over $F$** (again having $\mathcal{B}' = \emptyset$). In the present
+  package, [`vector_group_darmon_manin_power_saving`](Main.lean) extends pure Darmon asymptotics to
+  non-split Galois-twisted multi-projective compactifications where $\mathcal{B}' \ne \emptyset$
+  produces the logarithmic exponent jump, while the general theorem
+  [`vector_group_quasi_campana_manin_power_saving`](Main.lean) applies uniformly across arbitrary
+  quasi-Campana multiplicity sets $M_{\mathrm{mult}} \subseteq \mathbb{N}^R$ (including hybrid
+  Campana–Darmon regimes not covered by Ito's pure-Darmon framework).
 * **Moerman (`arXiv:2512.16746`, `arXiv:2512.07654v3`) and `TruthMines.AnisotropicToricMPoints` —
   non-split Galois twists, general number fields, Fubini–Study metrics, and coordinate-zero strata:**
   As an abstract projective variety, $X = \prod_{\theta \in R / \Gamma} \operatorname{Res}_{E_\theta / F} \mathbb{P}_{E_\theta}^{n_\theta}$
@@ -256,12 +267,22 @@ where:
      $\ell^2$ metric replaces the polyhedral archimedean volume by the Euler–Beta factor
      [`archTamagawaFactor`](Defs.lean), altering **both** the leading constant $c$ and lower
      coefficients of $P(\log B)$; and
-  2. Including the interior coordinate-zero strata $G(\mathbb{Q}) \setminus T(\mathbb{Q})$ leaves
-     the leading coefficient $c\, B^a (\log B)^{b - 1}$ invariant while shifting **lower-degree
-     coefficients** of $P(\log B)$ (when $n_i = 1$, where $\{x_{i, 1} = 0\}$ contributes lower-rank
-     fibers across the remaining factors) and the $O(B^{a - \delta})$ error term (when $n_i \ge 2$,
-     where $\{x_{i, j} = 0\} \cong \mathbb{P}^{n_i - 1}$ has strictly smaller growth abscissa
-     $a \frac{n_i - 1 + 1 / m_i}{n_i + 1 / m_i} < a$).
+  2. Decomposing the interior coordinate-zero complement $G(\mathbb{Q}) \setminus T(\mathbb{Q})$
+     into coordinate-zero strata restricts a nonempty subset $\emptyset \ne I_0 \subseteq R$ of
+     factors to proper coordinate subspaces ($\{0\} \subset \mathbb{A}^1$ when $n_i = 1$, or a
+     proper coordinate subspace of $\mathbb{A}^{n_i}$ of restricted factor abscissa
+     $\le \frac{n_i - 1 + 1 / m_i}{\lambda_i} = a - \frac{1}{\lambda_i} < a$ when $n_i \ge 2$) while
+     the remaining factors $i \in R \setminus I_0$ vary freely with abscissa $a$. Whenever
+     $I_0 \subsetneq R$ (which occurs on every multi-factor product $|R| \ge 2$, even when
+     $n_i \ge 2$—for instance, fixing $[1 : 0 : 1]$ on one factor of
+     $\mathbb{P}_{\mathbb{Q}}^2 \times \mathbb{P}_{\mathbb{Q}}^2$ with $m = (1, 1)$,
+     $\lambda = (3, 3)$, $a = 1$ while varying the second factor freely already contributes order
+     $B$ points), the unrestricted factors $R \setminus I_0$ still produce abscissa $a$ with
+     strictly smaller pole order $1 \le b' \le b - 1$, shifting **lower-degree coefficients** of
+     $B^a P(\log B)$ while leaving the leading term $c\, B^a (\log B)^{b - 1}$ invariant; only
+     strata that restrict **every** factor ($I_0 = R$, including the single-factor case $|R| = 1$
+     with $n_1 \ge 2$) have overall growth abscissa strictly below $a$ and enter the
+     $O(B^{a - \delta})$ error term.
 
 ## Proof Architecture
 

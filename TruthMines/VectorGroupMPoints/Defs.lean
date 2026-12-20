@@ -263,7 +263,7 @@ def logAnticanonicalWeights {F E R : Type*} [Field F] [Field E] [Algebra F E]
 **adjoint-rigid** with Fujita invariant `a > 0` on `(X, D_m)` when `a L_λ + K_X + D_m = 0` in
 `Pic(X)_ℝ`, i.e., `a · λ_i = dim_i + 1 / m_i` for all `i ∈ R` (Pieropan–Smeets–Tanimoto–Várilly-Alvarado,
 *Proc. London Math. Soc.* **123** (2021), §3.1 & §8.1; Moerman, `arXiv:2512.07654v3`, Definition
-5.24 & Proposition 6.8; because `h⁰(ℙ^{n_i}, 𝒪(D_i)) = n_i + 1 ≥ 2`, every boundary divisor `D_θ` is
+4.44 & Proposition 6.7; because `h⁰(ℙ^{n_i}, 𝒪(D_i)) = n_i + 1 ≥ 2`, every boundary divisor `D_θ` is
 movable, so `a L_λ + K_X + D_m ∈ Eff¹(X)` has Iitaka dimension `0` if and only if all coefficients
 `a λ_i - (dim_i + 1 / m_i)` vanish). -/
 def IsAdjointRigidPolarization {F E R : Type*} [Field F] [Field E] [Algebra F E]
@@ -347,7 +347,7 @@ def campanaVectorSet {F E R : Type*} [Field F] [Field E] [Algebra F E]
 /-- Multiplicity set for **ordinary Darmon points** on `(X, D_m)` (integral points on the non-split
 root stack `(X, ᵐ√D)`): at each unramified finite place `v ∉ S`, `m_θ` divides
 `n_v(𝒟_θ, x) = ∑_{j ∈ θ} n_w(𝒟_j, x)` for every `Gal(E/F)`-orbit `θ ∈ R / Gal(E/F)`
-(Ito, `arXiv:2505.02204`, Definition 3.2; Moerman, `arXiv:2512.07654v3`, Definition 3.24 &
+(Ito, `arXiv:2505.02204`, Definitions 3.4–3.5; Moerman, `arXiv:2512.07654v3`, Definition 3.24 &
 Remark 3.26). -/
 def darmonVectorSet {F E R : Type*} [Field F] [Field E] [Algebra F E]
     [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R)
@@ -671,7 +671,7 @@ def moermanTamagawaConstant {F E R : Type*} [Field F] [NumberField F] [Field E] 
 
 /-- Moerman's §8 explicit leading constant
 `c(F, S, (𝒳, 𝓜), 𝓛_λ) = α((X, 𝓜), L_λ) · τ(F, S, (𝒳, 𝓜), 𝓛_λ) / (a · (b(F, (X, 𝓜), L_λ) - 1)!)`
-in Conjecture 1.4 (`arXiv:2512.07654v3`, §8 Definition 8.5, eq. (16); agreeing with
+in Conjecture 1.4 (`arXiv:2512.07654v3`, §8 Definition 8.5, eq. (8.3); agreeing with
 Pieropan–Smeets–Tanimoto–Várilly-Alvarado Lemma 9.3 and Chow–Loughran–Takloo-Bighash–Tanimoto
 Conjecture 8.3). -/
 def moermanVectorLeadingConstant {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
