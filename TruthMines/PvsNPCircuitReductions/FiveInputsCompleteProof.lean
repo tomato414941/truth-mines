@@ -6208,6 +6208,405 @@ theorem dickson_degree_two_const_subspace :
         · rw [hy0, zero_smul, add_zero, hF_pull]; exact hγ (initY y)
         · rw [hy1, one_smul, hinv_ej₀, hF_pull]; exact hγ (initY y)
 
+/-! ## Section H: `K`-Minimal Semantic Cone Bounds, Non-Minimal Shield Polarity & Wavefront Discharging -/
+
+/-- **`K`-Minimal Semantic Constant-Gate Closure + `none`-Pin Lower Bound
+(`semConstGates_ge_two_mul_kMin_add_nonePin`)**:
+strengthens `semConstGates_ge_two_mul_minimal_add_nonePin` from circuit-minimal gates to arbitrary
+`K`-minimal gates `M₀ ⊆ T.semConstGates` (including annihilated non-minimal shield gates whose
+other gate input is outside `T.semConstGates`). -/
+theorem semConstGates_ge_two_mul_kMin_add_nonePin {n d : ℕ}
+    (T : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : T.ComputesOnPairs f)
+    (heff : d ≤ T.effDim)
+    (hno_dead : ∀ u ∈ T.gateVars, T.output.wire ≠ some u → (T.gateChildren u).Nonempty)
+    (M₀ K_pin : Finset ℕ)
+    (hM₀_K : M₀ ⊆ T.semConstGates)
+    (hM₀_kmin : ∀ g ∈ M₀,
+      (∀ u ∈ T.semConstGates, (T.gates g).left ≠ some u) ∧
+      (∀ u ∈ T.semConstGates, (T.gates g).right ≠ some u))
+    (hKpin_sub : K_pin ⊆ T.gateVars)
+    (hKpin_none : ∀ g ∈ K_pin, (T.gates g).left = none ∨ (T.gates g).right = none) :
+    let K := T.semConstGates
+    2 * M₀.card + (K_pin \ M₀).card ≤
+      (K ∪ K_pin ∪ K.biUnion T.gateChildren).card := by
+  classical
+  intro K
+  have hK_sub : K ⊆ T.gateVars := fun g hg => ((T.mem_semConstGates_iff g).mp hg).1
+  have hK_val : ∀ g ∈ K, ∃ γ : ZMod 2, ∀ u : ℕ → ZMod 2, T.inPairZeroSet u → T.evalVar u g = γ :=
+    fun g hg => ((T.mem_semConstGates_iff g).mp hg).2
+  have hK_closed :
+      ∀ g ∈ T.gateVars \ K,
+        ¬ (((T.gates g).left = none ∨ ∃ u ∈ K, (T.gates g).left = some u) ∧
+           ((T.gates g).right = none ∨ ∃ u ∈ K, (T.gates g).right = some u)) := by
+    intro g hg ⟨hL, hR⟩
+    rcases Finset.mem_sdiff.mp hg with ⟨hg_gv, hg_not_K⟩
+    have hL_c : ∃ γL : ZMod 2, ∀ u : ℕ → ZMod 2, T.inPairZeroSet u →
+        T.evalOpt u (T.gates g).left = γL := by
+      rcases hL with hl0 | ⟨uL, huL, hlu⟩
+      · exact ⟨0, fun u _ => by simp [hl0, evalOpt]⟩
+      · rcases hK_val uL huL with ⟨γL, hγL⟩
+        exact ⟨γL, fun u hu => by rw [hlu]; exact hγL u hu⟩
+    have hR_c : ∃ γR : ZMod 2, ∀ u : ℕ → ZMod 2, T.inPairZeroSet u →
+        T.evalOpt u (T.gates g).right = γR := by
+      rcases hR with hr0 | ⟨uR, huR, hru⟩
+      · exact ⟨0, fun u _ => by simp [hr0, evalOpt]⟩
+      · rcases hK_val uR huR with ⟨γR, hγR⟩
+        exact ⟨γR, fun u hu => by rw [hru]; exact hγR u hu⟩
+    rcases hL_c with ⟨γL, hγL⟩
+    rcases hR_c with ⟨γR, hγR⟩
+    apply hg_not_K
+    refine (T.mem_semConstGates_iff g).mpr ⟨hg_gv, (T.gates g).op γL γR, fun u hu => ?_⟩
+    rw [T.evalVar_gate u hg_gv, hγL u hu, hγR u hu]
+  have hK_nondead : ∀ u ∈ K, (T.gateChildren u).Nonempty := by
+    intro u huK
+    refine hno_dead u (hK_sub huK) fun hout_u => ?_
+    rcases hK_val u huK with ⟨γ, hγ⟩
+    exact T.output_not_constant_on_inPairZeroSet hdisp hcomp heff hout_u γ hγ
+  let K_ext : Finset ℕ := K ∪ K.biUnion T.gateChildren
+  have hK_ext_sub_gv : K_ext ⊆ T.gateVars := by
+    refine Finset.union_subset hK_sub ?_
+    intro g hg
+    rcases Finset.mem_biUnion.mp hg with ⟨u, _, hgu⟩
+    exact (Finset.mem_filter.mp hgu).1
+  let leftFromK : ℕ → ℕ := fun g => (K.filter fun u => (T.gates g).left = some u).card
+  let rightFromK : ℕ → ℕ := fun g => (K.filter fun u => (T.gates g).right = some u).card
+  let pinCount : ℕ → ℕ := fun g => leftFromK g + rightFromK g
+  have hleft_le1 : ∀ g : ℕ, leftFromK g ≤ 1 := by
+    intro g
+    refine Finset.card_le_one.mpr fun u₁ hu₁ u₂ hu₂ =>
+      Option.some.inj ((Finset.mem_filter.mp hu₁).2.symm.trans (Finset.mem_filter.mp hu₂).2)
+  have hright_le1 : ∀ g : ℕ, rightFromK g ≤ 1 := by
+    intro g
+    refine Finset.card_le_one.mpr fun u₁ hu₁ u₂ hu₂ =>
+      Option.some.inj ((Finset.mem_filter.mp hu₁).2.symm.trans (Finset.mem_filter.mp hu₂).2)
+  have hsum_ge_K : K.card ≤ ∑ g ∈ K_ext, pinCount g := by
+    dsimp [pinCount]
+    rw [Finset.sum_add_distrib]
+    have hswL : (∑ g ∈ K_ext, leftFromK g) =
+        ∑ u ∈ K, (K_ext.filter fun g => (T.gates g).left = some u).card := by
+      simp only [leftFromK, Finset.card_filter]; exact Finset.sum_comm
+    have hswR : (∑ g ∈ K_ext, rightFromK g) =
+        ∑ u ∈ K, (K_ext.filter fun g => (T.gates g).right = some u).card := by
+      simp only [rightFromK, Finset.card_filter]; exact Finset.sum_comm
+    rw [hswL, hswR, ← Finset.sum_add_distrib]
+    have hone : K.card = ∑ _u ∈ K, (1 : ℕ) := by simp
+    rw [hone]
+    refine Finset.sum_le_sum fun u hu => ?_
+    rcases hK_nondead u hu with ⟨g, hgu⟩
+    have hg_ext : g ∈ K_ext := Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨u, hu, hgu⟩)
+    rcases (Finset.mem_filter.mp hgu).2 with hl | hr
+    · have hpos : 0 < (K_ext.filter fun g => (T.gates g).left = some u).card :=
+        Finset.card_pos.mpr ⟨g, Finset.mem_filter.mpr ⟨hg_ext, hl⟩⟩
+      omega
+    · have hpos : 0 < (K_ext.filter fun g => (T.gates g).right = some u).card :=
+        Finset.card_pos.mpr ⟨g, Finset.mem_filter.mpr ⟨hg_ext, hr⟩⟩
+      omega
+  have hpin_M₀ : ∀ g ∈ M₀, pinCount g = 0 := by
+    intro g hg
+    have hL0 : leftFromK g = 0 := Finset.card_eq_zero.mpr (by
+      ext u; simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
+      intro huK hl; exact (hM₀_kmin g hg).1 u huK hl)
+    have hR0 : rightFromK g = 0 := Finset.card_eq_zero.mpr (by
+      ext u; simp only [Finset.mem_filter, Finset.notMem_empty, iff_false, not_and]
+      intro huK hr; exact (hM₀_kmin g hg).2 u huK hr)
+    dsimp [pinCount]; omega
+  have hpin_none : ∀ g ∈ K_pin, pinCount g ≤ 1 := by
+    intro g hg
+    rcases hKpin_none g hg with hl0 | hr0
+    · have hL0 : leftFromK g = 0 := Finset.card_eq_zero.mpr (by ext u; simp [hl0])
+      have := hright_le1 g; dsimp [pinCount]; omega
+    · have hR0 : rightFromK g = 0 := Finset.card_eq_zero.mpr (by ext u; simp [hr0])
+      have := hleft_le1 g; dsimp [pinCount]; omega
+  have hpin_ext_sdiff : ∀ g ∈ K_ext \ K, pinCount g ≤ 1 := by
+    intro g hg
+    rcases Finset.mem_sdiff.mp hg with ⟨hg_ext, hg_not_K⟩
+    have hg_gv : g ∈ T.gateVars := hK_ext_sub_gv hg_ext
+    by_cases hL_pos : 0 < leftFromK g
+    · rcases Finset.card_pos.mp hL_pos with ⟨uL, huL_f⟩
+      rcases Finset.mem_filter.mp huL_f with ⟨huL_K, hl_uL⟩
+      have hR0 : rightFromK g = 0 := by
+        by_contra hR_ne0
+        rcases Finset.card_pos.mp (Nat.pos_of_ne_zero hR_ne0) with ⟨uR, huR_f⟩
+        rcases Finset.mem_filter.mp huR_f with ⟨huR_K, hr_uR⟩
+        exact hK_closed g (Finset.mem_sdiff.mpr ⟨hg_gv, hg_not_K⟩)
+          ⟨Or.inr ⟨uL, huL_K, hl_uL⟩, Or.inr ⟨uR, huR_K, hr_uR⟩⟩
+      have := hleft_le1 g; dsimp [pinCount]; omega
+    · have hL0 : leftFromK g = 0 := by omega
+      have := hright_le1 g; dsimp [pinCount]; omega
+  let A : Finset ℕ := (K \ M₀) ∩ K_pin
+  let B : Finset ℕ := (K \ M₀) \ K_pin
+  have hAB_union : A ∪ B = K \ M₀ := by
+    ext z; simp only [A, B, Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+    exact ⟨by rintro (⟨h1, _⟩ | ⟨h1, _⟩); exacts [h1, h1],
+           fun h1 => if h2 : z ∈ K_pin then Or.inl ⟨h1, h2⟩ else Or.inr ⟨h1, h2⟩⟩
+  have hAB_disj : Disjoint A B := by
+    rw [Finset.disjoint_left]
+    intro z h1 h2
+    exact (Finset.mem_sdiff.mp h2).2 (Finset.mem_inter.mp h1).2
+  have hK_part : M₀ ∪ (K \ M₀) = K := Finset.union_sdiff_of_subset hM₀_K
+  have hK_disj : Disjoint M₀ (K \ M₀) := Finset.disjoint_sdiff
+  have hKext_part : K ∪ (K_ext \ K) = K_ext := Finset.union_sdiff_of_subset Finset.subset_union_left
+  have hKext_disj : Disjoint K (K_ext \ K) := Finset.disjoint_sdiff
+  have hsum_K : (∑ g ∈ K, pinCount g) ≤ A.card + 2 * B.card := by
+    have hsplitK : (∑ g ∈ K, pinCount g) =
+        (∑ g ∈ M₀, pinCount g) + ∑ g ∈ K \ M₀, pinCount g := by
+      conv_lhs => rw [← hK_part]
+      exact Finset.sum_union hK_disj
+    rw [hsplitK, Finset.sum_eq_zero hpin_M₀, zero_add, ← hAB_union, Finset.sum_union hAB_disj]
+    have hA_le : (∑ g ∈ A, pinCount g) ≤ A.card := by
+      calc
+        (∑ g ∈ A, pinCount g) ≤ ∑ _g ∈ A, 1 :=
+          Finset.sum_le_sum fun g hg => hpin_none g (Finset.mem_inter.mp hg).2
+        _ = A.card := by simp
+    have hB_le : (∑ g ∈ B, pinCount g) ≤ 2 * B.card := by
+      calc
+        (∑ g ∈ B, pinCount g) ≤ ∑ _g ∈ B, 2 :=
+          Finset.sum_le_sum fun g _ => by
+            have := hleft_le1 g; have := hright_le1 g; dsimp [pinCount]; omega
+        _ = 2 * B.card := by simp [Nat.mul_comm]
+    omega
+  have hsum_ext : (∑ g ∈ K_ext, pinCount g) ≤ A.card + 2 * B.card + (K_ext \ K).card := by
+    have hsplitE : (∑ g ∈ K_ext, pinCount g) =
+        (∑ g ∈ K, pinCount g) + ∑ g ∈ K_ext \ K, pinCount g := by
+      conv_lhs => rw [← hKext_part]
+      exact Finset.sum_union hKext_disj
+    rw [hsplitE]
+    have hsd_le : (∑ g ∈ K_ext \ K, pinCount g) ≤ (K_ext \ K).card := by
+      calc
+        (∑ g ∈ K_ext \ K, pinCount g) ≤ ∑ _g ∈ K_ext \ K, 1 :=
+          Finset.sum_le_sum hpin_ext_sdiff
+        _ = (K_ext \ K).card := by simp
+    omega
+  have hcard_K : K.card = M₀.card + A.card + B.card := by
+    have h1 : (K \ M₀).card + M₀.card = K.card := Finset.card_sdiff_add_card_eq_card hM₀_K
+    have h2 : (K \ M₀).card = A.card + B.card := by
+      rw [← hAB_union, Finset.card_union_of_disjoint hAB_disj]
+    omega
+  have hcard_Kext : K_ext.card = K.card + (K_ext \ K).card := by
+    have h1 : (K_ext \ K).card + K.card = K_ext.card :=
+      Finset.card_sdiff_add_card_eq_card Finset.subset_union_left
+    omega
+  have hdisj_pin_ext : Disjoint (K_pin \ K) K_ext := by
+    rw [Finset.disjoint_left]
+    intro g hg_pk hg_ext
+    rcases Finset.mem_sdiff.mp hg_pk with ⟨hg_pin, hg_not_K⟩
+    rcases Finset.mem_union.mp hg_ext with hg_K | hg_ch
+    · exact hg_not_K hg_K
+    · rcases Finset.mem_biUnion.mp hg_ch with ⟨u, huK, hgu⟩
+      have hg_gv : g ∈ T.gateVars := hKpin_sub hg_pin
+      rcases (Finset.mem_filter.mp hgu).2 with hl_u | hr_u
+      · rcases hKpin_none g hg_pin with hl0 | hr0
+        · rw [hl_u] at hl0; simp at hl0
+        · exact hK_closed g (Finset.mem_sdiff.mpr ⟨hg_gv, hg_not_K⟩)
+            ⟨Or.inr ⟨u, huK, hl_u⟩, Or.inl hr0⟩
+      · rcases hKpin_none g hg_pin with hl0 | hr0
+        · exact hK_closed g (Finset.mem_sdiff.mpr ⟨hg_gv, hg_not_K⟩)
+            ⟨Or.inl hl0, Or.inr ⟨u, huK, hr_u⟩⟩
+        · rw [hr_u] at hr0; simp at hr0
+  have hpin_split : (K_pin \ M₀).card = A.card + (K_pin \ K).card := by
+    have hun : A ∪ (K_pin \ K) = K_pin \ M₀ := by
+      ext g
+      simp only [A, Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+      constructor
+      · rintro (⟨⟨_, hgM⟩, hgP⟩ | ⟨hgP, hgNK⟩)
+        · exact ⟨hgP, hgM⟩
+        · exact ⟨hgP, fun hgM => hgNK (hM₀_K hgM)⟩
+      · rintro ⟨hgP, hgM⟩
+        by_cases hgK : g ∈ K
+        · exact Or.inl ⟨⟨hgK, hgM⟩, hgP⟩
+        · exact Or.inr ⟨hgP, hgK⟩
+    have hdj : Disjoint A (K_pin \ K) := by
+      rw [Finset.disjoint_left]
+      intro g hgA hgPK
+      exact (Finset.mem_sdiff.mp hgPK).2 (Finset.mem_sdiff.mp (Finset.mem_inter.mp hgA).1).1
+    rw [← hun, Finset.card_union_of_disjoint hdj]
+  have hsub_final : (K_pin \ K) ∪ K_ext ⊆ K ∪ K_pin ∪ K.biUnion T.gateChildren := by
+    intro g hg
+    rcases Finset.mem_union.mp hg with hg1 | hg2
+    · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_sdiff.mp hg1).1)
+    · rcases Finset.mem_union.mp hg2 with hgK | hgB
+      · exact Finset.mem_union_left _ (Finset.mem_union_left _ hgK)
+      · exact Finset.mem_union_right _ hgB
+  have hcard_union : ((K_pin \ K) ∪ K_ext).card = (K_pin \ K).card + K_ext.card :=
+    Finset.card_union_of_disjoint hdisj_pin_ext
+  have hle_final : ((K_pin \ K) ∪ K_ext).card ≤
+      (K ∪ K_pin ∪ K.biUnion T.gateChildren).card :=
+    Finset.card_le_card hsub_final
+  omega
+
+/-- Whenever `T.semConstGates` is nonempty (e.g. any single gate minimal or non-minimal becomes
+semantically constant on `Z(P)`), the full closure `K ∪ K_pin ∪ K.biUnion T.gateChildren` contains
+at least `K_pin.card + 1` gates. -/
+theorem semConstGates_ge_card_nonePin_add_one_of_nonempty {n d : ℕ}
+    (T : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : T.ComputesOnPairs f)
+    (heff : d ≤ T.effDim)
+    (hno_dead : ∀ u ∈ T.gateVars, T.output.wire ≠ some u → (T.gateChildren u).Nonempty)
+    (K_pin : Finset ℕ)
+    (hKpin_sub : K_pin ⊆ T.gateVars)
+    (hKpin_none : ∀ g ∈ K_pin, (T.gates g).left = none ∨ (T.gates g).right = none)
+    (hnon : T.semConstGates.Nonempty) :
+    let K := T.semConstGates
+    K_pin.card + 1 ≤ (K ∪ K_pin ∪ K.biUnion T.gateChildren).card := by
+  classical
+  intro K
+  rcases exists_min_topo_mem K T.topo hnon with ⟨gMin, hgMin_K, hmin_topo⟩
+  have hgMin_gv : gMin ∈ T.gateVars := ((T.mem_semConstGates_iff gMin).mp hgMin_K).1
+  have hkmin : ∀ g ∈ ({gMin} : Finset ℕ),
+      (∀ u ∈ T.semConstGates, (T.gates g).left ≠ some u) ∧
+      (∀ u ∈ T.semConstGates, (T.gates g).right ≠ some u) := by
+    intro g hg
+    rw [Finset.mem_singleton] at hg
+    rw [hg]
+    refine ⟨fun u huK hlu => ?_, fun u huK hru => ?_⟩
+    · have hu_gv : u ∈ T.gateVars := ((T.mem_semConstGates_iff u).mp huK).1
+      exact Nat.not_lt_of_ge (hmin_topo u huK) ((T.gate_left_valid gMin hgMin_gv u hlu).2 hu_gv)
+    · have hu_gv : u ∈ T.gateVars := ((T.mem_semConstGates_iff u).mp huK).1
+      exact Nat.not_lt_of_ge (hmin_topo u huK) ((T.gate_right_valid gMin hgMin_gv u hru).2 hu_gv)
+  have hle : 2 * ({gMin} : Finset ℕ).card + (K_pin \ {gMin}).card ≤
+      (K ∪ K_pin ∪ K.biUnion T.gateChildren).card :=
+    T.semConstGates_ge_two_mul_kMin_add_nonePin hdisp hcomp heff hno_dead
+      {gMin} K_pin (Finset.singleton_subset_iff.mpr hgMin_K) hkmin hKpin_sub hKpin_none
+  have hsd_ge : K_pin.card - 1 ≤ (K_pin \ {gMin}).card := by
+    by_cases hmem : gMin ∈ K_pin
+    · have h1 := Finset.card_sdiff_add_card_eq_card (Finset.singleton_subset_iff.mpr hmem)
+      rw [Finset.card_singleton] at h1; omega
+    · have heq : K_pin \ {gMin} = K_pin :=
+        Finset.sdiff_eq_self_of_disjoint (Finset.disjoint_singleton_right.mpr hmem)
+      rw [heq]; omega
+  rw [Finset.card_singleton] at hle
+  omega
+
+/-- **Universal Paired-Variable `1`-Annihilation Law (Minimal AND Non-Minimal Quadratic Gates)**:
+in any `IsEmptyBankReduced` state `S` (`d + 1 ≤ S.effDim`), for every `p ∈ S.pairedVars` with
+`2 ≤ (S.gateChildren p).card` and every quadratic gate `g₀ ∈ S.gateChildren p`
+(`anfQuad (S.gates g₀).op = 1`, whether minimal or a non-minimal shield gate!), `p ← 1`
+constantizes `g₀`. -/
+theorem emptyBankReduced_pairedVar_one_annihilates_any_quadratic {n d : ℕ}
+    (S : FairSemiCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim) (hred : S.IsEmptyBankReduced f)
+    {p g₀ : ℕ} (hp : p ∈ S.pairedVars)
+    (hdeg2 : 2 ≤ (S.gateChildren p).card)
+    (hg₀_ch : g₀ ∈ S.gateChildren p)
+    (hquad : anfQuad (S.gates g₀).op = 1) :
+    ∃ γ : ZMod 2, ∀ a b : ZMod 2,
+      ((S.gates g₀).left = some p → (S.gates g₀).op 1 b = γ) ∧
+      ((S.gates g₀).right = some p → (S.gates g₀).op a 1 = γ) := by
+  classical
+  have hg₀_gv : g₀ ∈ S.gateVars := (Finset.mem_filter.mp hg₀_ch).1
+  have hdup := S.emptyBankReduced_no_dup_gate_pins hcomp hred hg₀_gv
+  have hno_dead := S.emptyBankReduced_no_dead_gate hcomp hred
+  have hhf_emp := (S.emptyBankReduced_homFreeHalfPairs_eq_empty hcomp hred).1
+  have hp_nhf : p ∉ S.homFreeHalfPairs := by rw [hhf_emp]; exact Finset.notMem_empty _
+  have hr_nhf : S.partner p ∉ S.homFreeHalfPairs := by rw [hhf_emp]; exact Finset.notMem_empty _
+  let S₁ := S.fixPairedZero p hp
+  have hspec₁ := S.fixPairedZero_spec hcomp p hp
+  have hc₁ : S₁.ComputesOnPairs f := hspec₁.1
+  have heff₁ : d ≤ S₁.effDim := by rw [hspec₁.2.2.2.1]; omega
+  have hno_dead₁ : ∀ u ∈ S₁.gateVars, S₁.output.wire ≠ some u → (S₁.gateChildren u).Nonempty := by
+    intro u hu hout_u
+    have hu_S : u ∈ S.gateVars := hu
+    have hout_S : S.output.wire ≠ some u := by
+      intro hEq
+      apply hout_u
+      dsimp [S₁, fixPairedZero, rerouteSemiOutput]
+      have hpu : u ≠ p := fun h =>
+        Finset.disjoint_left.mp S.disj_params_gates (h ▸ S.paired_sub hp) hu_S
+      simp [hEq, hpu]
+    rcases hno_dead u hu_S hout_S with ⟨g, hgu⟩
+    refine ⟨g, Finset.mem_filter.mpr ⟨(Finset.mem_filter.mp hgu).1, ?_⟩⟩
+    have hpu : u ≠ p := fun h =>
+      Finset.disjoint_left.mp S.disj_params_gates (h ▸ S.paired_sub hp) hu_S
+    rcases (Finset.mem_filter.mp hgu).2 with hl | hr
+    · left; dsimp [S₁, fixPairedZero, rerouteSemiGate]; simp [hl, hpu]
+    · right; dsimp [S₁, fixPairedZero, rerouteSemiGate]; simp [hr, hpu]
+  let K_pin : Finset ℕ := S.gateChildren p
+  have hKpin_sub : K_pin ⊆ S₁.gateVars := fun _ hg => (Finset.mem_filter.mp hg).1
+  have hKpin_none : ∀ g ∈ K_pin, (S₁.gates g).left = none ∨ (S₁.gates g).right = none := by
+    intro g hg
+    rcases (Finset.mem_filter.mp hg).2 with hl | hr
+    · left; dsimp [S₁, fixPairedZero, rerouteSemiGate]; simp [hl]
+    · right; dsimp [S₁, fixPairedZero, rerouteSemiGate]; simp [hr]
+  rcases (Finset.mem_filter.mp hg₀_ch).2 with hl_p | hr_p
+  · have hr_not_p : (S.gates g₀).right ≠ some p := fun hr' => hdup (hl_p.trans hr'.symm)
+    rcases exists_annihilating_const_of_anfQuad_eq_one (S.gates g₀).op hquad true with
+      ⟨c, γ, hann⟩
+    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    · exfalso
+      have hg₀_K : g₀ ∈ S₁.semConstGates := by
+        refine (S₁.mem_semConstGates_iff g₀).mpr ⟨hg₀_gv, γ, fun u _ => ?_⟩
+        rw [S₁.evalVar_gate u hg₀_gv]
+        change (rerouteSemiGate p none 0 (S.gates g₀)).op
+          (S₁.evalOpt u (rerouteSemiGate p none 0 (S.gates g₀)).left)
+          (S₁.evalOpt u (rerouteSemiGate p none 0 (S.gates g₀)).right) = γ
+        dsimp only [rerouteSemiGate]
+        simp only [hl_p, hr_not_p, ↓reduceIte]
+        have hev0 : S₁.evalOpt u none = 0 := rfl
+        rw [hev0, zero_add]
+        simpa using hann 0 (S₁.evalOpt u (S.gates g₀).right)
+      have hcard_ge : (S.gateChildren p).card + 1 ≤
+          (S₁.semConstGates ∪ K_pin ∪ S₁.semConstGates.biUnion S₁.gateChildren).card :=
+        S₁.semConstGates_ge_card_nonePin_add_one_of_nonempty
+          hdisp hc₁ heff₁ hno_dead₁ K_pin hKpin_sub hKpin_none ⟨g₀, hg₀_K⟩
+      have hK_sub₁ : S₁.semConstGates ⊆ S₁.gateVars :=
+        fun g hg => ((S₁.mem_semConstGates_iff g).mp hg).1
+      have hK_val₁ : ∀ g ∈ S₁.semConstGates, ∃ γ' : ZMod 2,
+          ∀ u : ℕ → ZMod 2, S₁.inPairZeroSet u → S₁.evalVar u g = γ' :=
+        fun g hg => ((S₁.mem_semConstGates_iff g).mp hg).2
+      rcases S.fixPairedZero_cone_emptyBank_psi_bound hcomp p hp hp_nhf hr_nhf
+          S₁.semConstGates K_pin hK_sub₁ hK_val₁ hKpin_sub hKpin_none with
+        ⟨S₂, hc₂, _, _, _, _, _, _, _, _, _, hk₁, hk₂, hq₂, hel₂, hpsi₂, hmeas₂⟩
+      change S₁.qHomFree ≤ S₂.qHomFree at hq₂
+      change S₂.eLive ∅ ≤ S₁.eLive ∅ at hel₂
+      change S₂.psiPotential ∅ +
+          ((S₁.semConstGates ∪ K_pin ∪ S₁.semConstGates.biUnion S₁.gateChildren).card : ℤ) +
+          7 * ((S₂.kFree : ℤ) - (S.kFree : ℤ)) +
+          4 * ((S₂.qHomFree : ℤ) - (S₁.qHomFree : ℤ)) +
+          ((S₁.eLive ∅ : ℤ) - (S₂.eLive ∅ : ℤ)) ≤ S.psiPotential ∅ + 3 at hpsi₂
+      exact hred ⟨S₂, hc₂, by omega, hmeas₂⟩
+    · refine ⟨γ, fun a b => ⟨fun _ => by simpa using hann 1 b, fun hr' => (hr_not_p hr').elim⟩⟩
+  · have hl_not_p : (S.gates g₀).left ≠ some p := fun hl' => hdup (hl'.trans hr_p.symm)
+    rcases exists_annihilating_const_of_anfQuad_eq_one (S.gates g₀).op hquad false with
+      ⟨c, γ, hann⟩
+    rcases zmod_two_eq_zero_or_one c with rfl | rfl
+    · exfalso
+      have hg₀_K : g₀ ∈ S₁.semConstGates := by
+        refine (S₁.mem_semConstGates_iff g₀).mpr ⟨hg₀_gv, γ, fun u _ => ?_⟩
+        rw [S₁.evalVar_gate u hg₀_gv]
+        change (rerouteSemiGate p none 0 (S.gates g₀)).op
+          (S₁.evalOpt u (rerouteSemiGate p none 0 (S.gates g₀)).left)
+          (S₁.evalOpt u (rerouteSemiGate p none 0 (S.gates g₀)).right) = γ
+        dsimp only [rerouteSemiGate]
+        simp only [hl_not_p, hr_p, ↓reduceIte]
+        have hev0 : S₁.evalOpt u none = 0 := rfl
+        rw [hev0, zero_add]
+        simpa using hann (S₁.evalOpt u (S.gates g₀).left) 0
+      have hcard_ge : (S.gateChildren p).card + 1 ≤
+          (S₁.semConstGates ∪ K_pin ∪ S₁.semConstGates.biUnion S₁.gateChildren).card :=
+        S₁.semConstGates_ge_card_nonePin_add_one_of_nonempty
+          hdisp hc₁ heff₁ hno_dead₁ K_pin hKpin_sub hKpin_none ⟨g₀, hg₀_K⟩
+      have hK_sub₁ : S₁.semConstGates ⊆ S₁.gateVars :=
+        fun g hg => ((S₁.mem_semConstGates_iff g).mp hg).1
+      have hK_val₁ : ∀ g ∈ S₁.semConstGates, ∃ γ' : ZMod 2,
+          ∀ u : ℕ → ZMod 2, S₁.inPairZeroSet u → S₁.evalVar u g = γ' :=
+        fun g hg => ((S₁.mem_semConstGates_iff g).mp hg).2
+      rcases S.fixPairedZero_cone_emptyBank_psi_bound hcomp p hp hp_nhf hr_nhf
+          S₁.semConstGates K_pin hK_sub₁ hK_val₁ hKpin_sub hKpin_none with
+        ⟨S₂, hc₂, _, _, _, _, _, _, _, _, _, hk₁, hk₂, hq₂, hel₂, hpsi₂, hmeas₂⟩
+      change S₁.qHomFree ≤ S₂.qHomFree at hq₂
+      change S₂.eLive ∅ ≤ S₁.eLive ∅ at hel₂
+      change S₂.psiPotential ∅ +
+          ((S₁.semConstGates ∪ K_pin ∪ S₁.semConstGates.biUnion S₁.gateChildren).card : ℤ) +
+          7 * ((S₂.kFree : ℤ) - (S.kFree : ℤ)) +
+          4 * ((S₂.qHomFree : ℤ) - (S₁.qHomFree : ℤ)) +
+          ((S₁.eLive ∅ : ℤ) - (S₂.eLive ∅ : ℤ)) ≤ S.psiPotential ∅ + 3 at hpsi₂
+      exact hred ⟨S₂, hc₂, by omega, hmeas₂⟩
+    · refine ⟨γ, fun a b => ⟨fun hl' => (hl_not_p hl').elim, fun _ => by simpa using hann a 1⟩⟩
+
 end FairSemiCircuit
 
 end TruthMines.PvsNPCircuitReductions
