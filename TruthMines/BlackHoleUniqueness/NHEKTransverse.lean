@@ -1134,7 +1134,6 @@ theorem nhekPalatini2D_11 {a₀ : ℝ} (ha₀ : 0 < a₀) (n : ℕ)
           Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
           Fin.isValue, Fin.reduceEq, ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add, sub_zero]
-        try ring
   have hpy0 : pderivY (B 2 1 1) y φ = 0 := by
     unfold pderivY
     have hev : (fun s => B 2 1 1 s φ) =ᶠ[nhds y] (fun _ => (0 : ℝ)) := by
@@ -1150,7 +1149,7 @@ theorem nhekPalatini2D_11 {a₀ : ℝ} (ha₀ : 0 < a₀) (n : ℕ)
     rw [← Finset.mul_sum]
     dsimp only [B]
     rw [sum_nhekLinChristoffel2D_trace ha₀ n (fn := fn) hhyn hhpn htau hq11 hq12 hy φ 1]
-    simp only [nhekWeight, Matrix.cons_val_one, Matrix.cons_val_zero, Matrix.head_cons,
+    simp only [nhekWeight, Matrix.cons_val_one, Matrix.cons_val_zero,
       Fin.isValue, ↓reduceIte, Int.cast_neg, Int.cast_one]
     ring
   unfold nhekPalatini2D
