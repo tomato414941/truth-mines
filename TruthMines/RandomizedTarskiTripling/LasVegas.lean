@@ -12,12 +12,7 @@ on the number of oracle queries or on the number of random coins consumed) and t
 1. `OnlineStrategy n d`: an arbitrary deterministic adaptive online strategy mapping any finite
    query-answer history `List (Grid n d × Grid n d)` either to a halting candidate fixed point
    `Sum.inl ans` or to a next oracle query `Sum.inr x`, with no predetermined depth bound.
-2. `onlineStrategy_to_queryTree_on_unique_tarski`: on any nonempty finite grid `Grid n d` (`1 ≤ n`),
-   every deterministic `OnlineStrategy n d` that halts on all `IsUniqueTarski` instances halts
-   within a single uniform finite step bound `M : ℕ` across all `IsUniqueTarski` instances, and its
-   depth-`M` truncation `S.toQueryTree dflt M : QueryTree n d` has identical outputs, identical
-   query counts, and identical fixed-point success on every `IsUniqueTarski` instance.
-3. `yao_exists_hard_instance_unbounded_tape`,
+2. `yao_exists_hard_instance_unbounded_tape`,
    `exists_unique_tarski_hard_instance_unbounded_tape`,
    `las_vegas_unbounded_tape_parametric_lower_bound`,
    `six_dim_las_vegas_unbounded_tape_cubic_lower_bound`,
@@ -64,11 +59,6 @@ def OnlineStrategy.stepsAtAux {n d : ℕ} (S : OnlineStrategy n d) (f : Grid n d
       match S hist with
       | .inl _ => 0
       | .inr x => 1 + S.stepsAtAux f fuel (hist ++ [(x, f x)])
-
-/-- `S.HaltsOn f` holds if `S` halts after finitely many oracle queries on `f`. -/
-def OnlineStrategy.HaltsOn {n d : ℕ} (S : OnlineStrategy n d)
-    (f : Grid n d → Grid n d) : Prop :=
-  ∃ fuel ans used, S.runAux f fuel [] = some (ans, used)
 
 /-- `S.SucceedsWithin f fuel` holds if `S` halts within `fuel` oracle queries on `f` and outputs a
 fixed point of `f`. -/
@@ -121,20 +111,6 @@ lemma OnlineStrategy.stepsAtAux_le_fuel {n d : ℕ} (S : OnlineStrategy n d)
           have ih := S.stepsAtAux_le_fuel f fuel (hist ++ [(x, f x)])
           omega
 
-lemma OnlineStrategy.stepsAtAux_mono {n d : ℕ} (S : OnlineStrategy n d)
-    (f : Grid n d → Grid n d) :
-    ∀ {fuel₁ fuel₂ : ℕ} (_ : fuel₁ ≤ fuel₂) (hist : List (Grid n d × Grid n d)),
-      S.stepsAtAux f fuel₁ hist ≤ S.stepsAtAux f fuel₂ hist
-  | 0, _, _, _ => Nat.zero_le _
-  | fuel₁ + 1, 0, h, _ => absurd h (Nat.not_succ_le_zero _)
-  | fuel₁ + 1, fuel₂ + 1, h, hist => by
-      simp only [OnlineStrategy.stepsAtAux]
-      cases S hist with
-      | inl _ => exact le_rfl
-      | inr x =>
-          exact Nat.add_le_add_left
-            (S.stepsAtAux_mono f (Nat.le_of_succ_le_succ h) (hist ++ [(x, f x)])) 1
-
 lemma OnlineStrategy.runAux_mono {n d : ℕ} (S : OnlineStrategy n d)
     (f : Grid n d → Grid n d) :
     ∀ {fuel₁ fuel₂ : ℕ} (_ : fuel₁ ≤ fuel₂) {hist : List (Grid n d × Grid n d)}
@@ -160,87 +136,6 @@ lemma OnlineStrategy.runAux_mono {n d : ℕ} (S : OnlineStrategy n d)
               have hsub₂ := S.runAux_mono f (Nat.le_of_succ_le_succ h) hsub
               simp [hsub] at hrun
               simp [hsub₂, hrun]
-
-lemma OnlineStrategy.stepsAtAux_eq_of_runAux {n d : ℕ} (S : OnlineStrategy n d)
-    (f : Grid n d → Grid n d) :
-    ∀ {fuel₁ fuel₂ : ℕ} (_ : fuel₁ ≤ fuel₂) {hist : List (Grid n d × Grid n d)}
-      {ans : Grid n d} {used : ℕ},
-      S.runAux f fuel₁ hist = some (ans, used) → S.stepsAtAux f fuel₂ hist = used
-  | 0, 0, _, hist, ans, used, hrun => by
-      simp only [OnlineStrategy.runAux] at hrun
-      cases hS : S hist <;> simp [hS] at hrun
-      exact hrun.2
-  | 0, fuel₂ + 1, _, hist, ans, used, hrun => by
-      simp only [OnlineStrategy.runAux] at hrun
-      simp only [OnlineStrategy.stepsAtAux]
-      cases hS : S hist <;> simp [hS] at hrun ⊢
-      exact hrun.2
-  | fuel₁ + 1, 0, h, _, _, _, _ => absurd h (Nat.not_succ_le_zero _)
-  | fuel₁ + 1, fuel₂ + 1, h, hist, ans, used, hrun => by
-      simp only [OnlineStrategy.runAux] at hrun
-      simp only [OnlineStrategy.stepsAtAux]
-      cases hS : S hist with
-      | inl a =>
-          simp [hS] at hrun ⊢
-          exact hrun.2
-      | inr x =>
-          simp only [hS] at hrun ⊢
-          cases hsub : S.runAux f fuel₁ (hist ++ [(x, f x)]) with
-          | none => simp [hsub] at hrun
-          | some p =>
-              simp only [hsub, Option.some.injEq, Prod.mk.injEq] at hrun
-              rw [S.stepsAtAux_eq_of_runAux f (Nat.le_of_succ_le_succ h) hsub]
-              exact hrun.2
-
-lemma OnlineStrategy.stepsAtAux_eq_fuel_of_runAux_none {n d : ℕ} (S : OnlineStrategy n d)
-    (f : Grid n d → Grid n d) :
-    ∀ (fuel : ℕ) (hist : List (Grid n d × Grid n d)),
-      S.runAux f fuel hist = none → S.stepsAtAux f fuel hist = fuel
-  | 0, _, _ => rfl
-  | fuel + 1, hist, hnone => by
-      simp only [OnlineStrategy.runAux] at hnone
-      simp only [OnlineStrategy.stepsAtAux]
-      cases hS : S hist with
-      | inl ans => simp [hS] at hnone
-      | inr x =>
-          simp only [hS] at hnone ⊢
-          cases hsub : S.runAux f fuel (hist ++ [(x, f x)]) with
-          | none =>
-              rw [S.stepsAtAux_eq_fuel_of_runAux_none f fuel _ hsub]
-              omega
-          | some p => simp [hsub] at hnone
-
-/-- When `S` halts on `f` within `fuel` steps making `used` queries, its `ENNReal` query count is
-`(used : ENNReal)`. -/
-lemma OnlineStrategy.queriesUsedENNReal_eq_of_runAux {n d : ℕ} (S : OnlineStrategy n d)
-    (f : Grid n d → Grid n d) {fuel : ℕ} {ans : Grid n d} {used : ℕ}
-    (hrun : S.runAux f fuel [] = some (ans, used)) :
-    S.queriesUsedENNReal f = (used : ENNReal) := by
-  unfold OnlineStrategy.queriesUsedENNReal
-  refine le_antisymm (iSup_le fun k => ?_) ?_
-  · rcases le_total fuel k with hfk | hkf
-    · rw [S.stepsAtAux_eq_of_runAux f hfk hrun]
-    · have h1 := S.stepsAtAux_mono f hkf []
-      rw [S.stepsAtAux_eq_of_runAux f le_rfl hrun] at h1
-      exact Nat.cast_le.mpr h1
-  · have hEq : (S.stepsAtAux f fuel [] : ENNReal) = (used : ENNReal) :=
-      congrArg Nat.cast (S.stepsAtAux_eq_of_runAux f le_rfl hrun)
-    exact hEq ▸ le_iSup (fun k : ℕ => (S.stepsAtAux f k [] : ENNReal)) fuel
-
-/-- When `S` never halts on `f`, its `ENNReal` query count is `⊤`. -/
-lemma OnlineStrategy.queriesUsedENNReal_eq_top_of_not_haltsOn {n d : ℕ}
-    (S : OnlineStrategy n d) (f : Grid n d → Grid n d) (hnot : ¬ S.HaltsOn f) :
-    S.queriesUsedENNReal f = ⊤ := by
-  unfold OnlineStrategy.queriesUsedENNReal
-  have hnone : ∀ fuel : ℕ, S.runAux f fuel [] = none := by
-    intro fuel
-    cases h : S.runAux f fuel [] with
-    | none => rfl
-    | some p => exact False.elim (hnot ⟨fuel, p.1, p.2, h⟩)
-  have hsteps : ∀ fuel : ℕ, (S.stepsAtAux f fuel [] : ENNReal) = (fuel : ENNReal) :=
-    fun fuel => congrArg Nat.cast (S.stepsAtAux_eq_fuel_of_runAux_none f fuel [] (hnone fuel))
-  simp_rw [hsteps]
-  exact ENNReal.iSup_natCast
 
 lemma OnlineStrategy.succeedsWithin_mono {n d : ℕ} (S : OnlineStrategy n d)
     (f : Grid n d → Grid n d) {fuel₁ fuel₂ : ℕ} (h : fuel₁ ≤ fuel₂) :
@@ -293,25 +188,6 @@ lemma OnlineStrategy.toQueryTreeAux_eval_of_runAux {n d : ℕ} (S : OnlineStrate
               simp only [hsub, Option.some.injEq, Prod.mk.injEq] at hrun
               rw [S.toQueryTreeAux_eval_of_runAux dflt f fuel _ hsub, hrun.1]
 
-lemma OnlineStrategy.toQueryTreeAux_depth_le {n d : ℕ} (S : OnlineStrategy n d)
-    (dflt : Grid n d) :
-    ∀ (fuel : ℕ) (hist : List (Grid n d × Grid n d)),
-      (S.toQueryTreeAux dflt fuel hist).depth ≤ fuel
-  | 0, hist => by
-      simp only [OnlineStrategy.toQueryTreeAux]
-      cases S hist <;> simp [QueryTree.depth]
-  | fuel + 1, hist => by
-      simp only [OnlineStrategy.toQueryTreeAux]
-      cases S hist with
-      | inl _ => simp [QueryTree.depth]
-      | inr x =>
-          simp only [QueryTree.depth]
-          have hsup :
-              (Finset.univ.sup fun y =>
-                (S.toQueryTreeAux dflt fuel (hist ++ [(x, y)])).depth) ≤ fuel :=
-            Finset.sup_le fun y _ => S.toQueryTreeAux_depth_le dflt fuel (hist ++ [(x, y)])
-          omega
-
 lemma OnlineStrategy.succeedsNat_toQueryTree_eq_one_of_succeedsWithin {n d : ℕ}
     (S : OnlineStrategy n d) (dflt : Grid n d) (f : Grid n d → Grid n d) {fuel : ℕ}
     (h : S.SucceedsWithin f fuel) :
@@ -320,62 +196,6 @@ lemma OnlineStrategy.succeedsNat_toQueryTree_eq_one_of_succeedsWithin {n d : ℕ
   unfold OnlineStrategy.toQueryTree QueryTree.succeedsNat
   rw [S.toQueryTreeAux_eval_of_runAux dflt f fuel [] hrun]
   simp only [hfix, ↓reduceIte]
-
-/-! ## Finite-Domain Deterministic Reduction to `QueryTree` -/
-
-/-- Every unbounded-horizon deterministic `OnlineStrategy n d` on a nonempty finite grid (`1 ≤ n`)
-that halts on all unique-fixed-point Tarski instances halts within a single uniform finite query
-bound `M : ℕ` across all `IsUniqueTarski` instances, and its depth-`M` truncation `QueryTree n d`
-agrees identically in output, query count, and fixed-point success on every `IsUniqueTarski`
-instance. -/
-theorem onlineStrategy_to_queryTree_on_unique_tarski {n d : ℕ} (hn : 1 ≤ n)
-    (S : OnlineStrategy n d)
-    (hHalt : ∀ f : Grid n d → Grid n d, IsUniqueTarski f → S.HaltsOn f) :
-    ∃ (M : ℕ) (T : QueryTree n d),
-      T.depth ≤ M ∧
-      ∀ f : Grid n d → Grid n d, IsUniqueTarski f →
-        S.runAux f M [] = some (T.eval f, T.queriesUsed f) ∧
-        (T.queriesUsed f : ENNReal) = S.queriesUsedENNReal f ∧
-        (T.succeedsNat f = 1 ↔ S.SucceedsOn f) := by
-  classical
-  let fuelOf : (Grid n d → Grid n d) → ℕ :=
-    fun f => if h : IsUniqueTarski f then Classical.choose (hHalt f h) else 0
-  let M : ℕ := Finset.univ.sup fuelOf
-  let dflt : Grid n d := fun _ => ⟨0, hn⟩
-  let T : QueryTree n d := S.toQueryTree dflt M
-  refine ⟨M, T, S.toQueryTreeAux_depth_le dflt M [], ?_⟩
-  intro f hf
-  have hle : Classical.choose (hHalt f hf) ≤ M := by
-    have hmem : fuelOf f ≤ M := Finset.le_sup (f := fuelOf) (Finset.mem_univ f)
-    simpa only [fuelOf, hf, ↓reduceDIte] using hmem
-  rcases Classical.choose_spec (hHalt f hf) with ⟨ans, used, hrun₀⟩
-  have hrunM : S.runAux f M [] = some (ans, used) := S.runAux_mono f hle hrun₀
-  have heval : T.eval f = ans :=
-    S.toQueryTreeAux_eval_of_runAux dflt f M [] hrunM
-  have hq : T.queriesUsed f = used := by
-    rw [S.toQueryTree_queriesUsed dflt f M]
-    exact S.stepsAtAux_eq_of_runAux f le_rfl hrunM
-  refine ⟨?_, ?_, ?_⟩
-  · rw [heval, hq]
-    exact hrunM
-  · rw [hq, S.queriesUsedENNReal_eq_of_runAux f hrunM]
-  · constructor
-    · intro hsucc
-      refine ⟨M, ans, used, hrunM, ?_⟩
-      unfold QueryTree.succeedsNat at hsucc
-      rw [heval] at hsucc
-      by_contra hne
-      simp only [hne, ↓reduceIte] at hsucc
-      omega
-    · rintro ⟨fuel, ans', used', hrun', hfix'⟩
-      have hcommon := S.runAux_mono f (Nat.le_max_left M fuel) hrunM
-      have hcommon' := S.runAux_mono f (Nat.le_max_right M fuel) hrun'
-      rw [hcommon] at hcommon'
-      injection hcommon' with hpair
-      have hans : ans = ans' := congrArg Prod.fst hpair
-      unfold QueryTree.succeedsNat
-      rw [heval, hans]
-      simp only [hfix', ↓reduceIte]
 
 /-! ## Measurability and `ENNReal` Summation Helpers for Unbounded Random Tapes -/
 

@@ -11,10 +11,10 @@ piecewise-constant heights `V_i = i * w + u_i + 1` with randomized jump rows `(2
 1. `sublabelVal_sum_ge_iff`: for any `w ≥ 2`, `L`, seed `ω`, and top label `j : Fin L`, consecutive
    sublabel sums satisfy the exact threshold switching equivalence
    `λ_m + λ_{m + 1} ≥ (L + 1) * w + 1 ↔ m ≤ 4 * j * w + 1` for all `m + 1 < subBlockCount w L`.
-2. `sublabelStep` and `compileSublabel_queriesUsed_sum_le`: for `w = 4 ^ b` (`b ≥ 1`), every
-   sublabel threshold comparison query `(m, t) ↦ decide (λ_m ≤ t)` is computed by a hit-gated
-   `StepProg` of comparison depth at most `2` and per-coordinate threshold list length `2`, yielding
-   the seed-summed compilation bound `b * ∑ ω, ... ≤ 8 * ∑ ω, ...`.
+2. `sublabelStep`, `sublabelStep_eval`, and `sublabelStep_depthLe`: every sublabel threshold
+   comparison query `(m, t) ↦ decide (λ_m ≤ t)` is computed by a hit-gated `StepProg` of comparison
+   depth at most `2` and per-coordinate threshold list length `2` (compiled across multiplexed
+   sub-instances in `Tripling.lean` with factor `8 / b`).
 -/
 
 namespace TruthMines.RandomizedTarskiTripling
@@ -785,49 +785,5 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
                 · simp [hlt_y, hcond.mpr hlt_y]
                 · have hnot : ¬ (((m / 2) / w) / 2 + 1 ≤ j.1) := fun h => hlt_y (hcond.mp h)
                   simp [hlt_y, hnot]
-
-/-- Compiled top-label threshold-query program for an adaptive sublabel-comparison program at
-fixed seed `ω : SublabelSeed (4 ^ b) L`. -/
-def compileSublabel {Ans : Type} (b L : ℕ) (ω : SublabelSeed (4 ^ b) L)
-    (prog : OracleProg (Fin (subBlockCount (4 ^ b) L) × ℕ) Bool Ans) :
-    OracleProg ℕ Bool Ans :=
-  compileProg (sublabelStep (4 ^ b) L (Nat.one_le_pow b 4 (by decide))) ω prog
-
-theorem compileSublabel_eval {Ans : Type} (b L : ℕ) (hb : 1 ≤ b)
-    (ω : SublabelSeed (4 ^ b) L) (j : Fin L)
-    (prog : OracleProg (Fin (subBlockCount (4 ^ b) L) × ℕ) Bool Ans) :
-    (compileSublabel b L ω prog).eval (labelOracle j.1) =
-      prog.eval (fun q => decide ((sublabelVal (4 ^ b) L ω j q.1).1 ≤ q.2)) := by
-  have hw2 : 2 ≤ 4 ^ b := le_trans (by decide : 2 ≤ 4 ^ 1) (Nat.pow_le_pow_right (by decide) hb)
-  dsimp only [compileSublabel]
-  rw [compileProg_eval]
-  congr 1
-  funext q
-  exact sublabelStep_eval (4 ^ b) L hw2 ω j q
-
-theorem compileSublabel_queriesUsed_sum_le {Ans : Type} (b L : ℕ) (hb : 1 ≤ b) (j : Fin L)
-    (prog : OracleProg (Fin (subBlockCount (4 ^ b) L) × ℕ) Bool Ans) :
-    b * (∑ ω : SublabelSeed (4 ^ b) L,
-          (compileSublabel b L ω prog).queriesUsed (labelOracle j.1)) ≤
-      8 * (∑ ω : SublabelSeed (4 ^ b) L,
-            prog.queriesUsed (fun q => decide ((sublabelVal (4 ^ b) L ω j q.1).1 ≤ q.2))) := by
-  have hw1 : 1 ≤ 4 ^ b := Nat.one_le_pow b 4 (by decide)
-  have hw2 : 2 ≤ 4 ^ b := le_trans (by decide : 2 ≤ 4 ^ 1) (Nat.pow_le_pow_right (by decide) hb)
-  have h := compileProg_queriesUsed_sum_le b 2 2
-    (sublabelStep (4 ^ b) L hw1)
-    (sublabelThresholds_length_le L)
-    (sublabelStep_depthLe (4 ^ b) L hw1)
-    (labelOracle j.1) prog
-  have hrhs :
-      (∑ ω : SublabelSeed (4 ^ b) L,
-        prog.queriesUsed (fun q => (sublabelStep (4 ^ b) L hw1 q).eval ω (labelOracle j.1))) =
-      (∑ ω : SublabelSeed (4 ^ b) L,
-        prog.queriesUsed (fun q => decide ((sublabelVal (4 ^ b) L ω j q.1).1 ≤ q.2))) := by
-    refine Finset.sum_congr rfl fun ω _ => ?_
-    congr 1
-    funext q
-    exact sublabelStep_eval (4 ^ b) L hw2 ω j q
-  rw [hrhs] at h
-  simpa only [compileSublabel] using h
 
 end TruthMines.RandomizedTarskiTripling

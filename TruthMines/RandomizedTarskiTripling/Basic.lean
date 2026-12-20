@@ -14,14 +14,13 @@ import Mathlib.Tactic.Ring
 
 This module defines the finite `d`-dimensional grid lattice `Grid n d` (`[0, n - 1]^d` under
 the coordinatewise partial order), the unique-fixed-point Tarski promise predicate
-`IsUniqueTarski`, the adaptive deterministic decision-tree model `QueryTree n d` (recording both
-pathwise query count `queriesUsed` and worst-case `depth`), and the general randomized adaptive
-query model `RandomizedQueryAlg n d` (covering both bounded-error Monte Carlo and zero-error or
-expected-query Las Vegas algorithms).
+`IsUniqueTarski`, the adaptive deterministic decision-tree model `QueryTree n d` (recording
+pathwise query count `queriesUsed`), and the finite-distribution randomized adaptive query model
+`RandomizedQueryAlg n d`.
 
-It also proves the linear Yao minimax tradeoff `yao_linear_tradeoff_unique_tarski` on finite
-families of unique-fixed-point Tarski instances and defines the decoupled `(w, L)` recursive
-grid-width parameters `gridWidth` and `gridSize`.
+It also proves the linear Yao minimax theorem `yao_exists_hard_instance` on finite families of
+unique-fixed-point Tarski instances and defines the decoupled `(w, L)` recursive grid-width
+parameters `gridWidth` and `gridSize`.
 -/
 
 namespace TruthMines.RandomizedTarskiTripling
@@ -35,14 +34,6 @@ finds a fixed point of every monotone map on `Grid n d` a fortiori succeeds on e
 `IsUniqueTarski` instance. -/
 def IsUniqueTarski {n d : ℕ} (f : Grid n d → Grid n d) : Prop :=
   Monotone f ∧ ∃! x : Grid n d, f x = x
-
-/-- Every nonempty grid `Grid n d` admits a unique-fixed-point Tarski instance (for example, any
-constant map). -/
-lemma isUniqueTarski_const {n d : ℕ} (c : Grid n d) :
-    IsUniqueTarski (fun _ : Grid n d => c) := by
-  refine ⟨fun _ _ _ => le_rfl, c, rfl, ?_⟩
-  intro y hy
-  exact hy.symm
 
 /-- A finite adaptive deterministic query tree over oracle `Grid n d → Grid n d` returning a
 candidate fixed point in `Grid n d`. -/
@@ -64,27 +55,8 @@ def QueryTree.queriesUsed {n d : ℕ} : QueryTree n d → (Grid n d → Grid n d
 def QueryTree.succeedsNat {n d : ℕ} (T : QueryTree n d) (f : Grid n d → Grid n d) : ℕ :=
   if f (T.eval f) = T.eval f then 1 else 0
 
-/-- Worst-case query depth of `T`. -/
-def QueryTree.depth {n d : ℕ} [Fintype (Grid n d)] : QueryTree n d → ℕ
-  | .leaf _ => 0
-  | .query _ next => 1 + Finset.univ.sup fun y => (next y).depth
-
-lemma QueryTree.queriesUsed_le_depth {n d : ℕ} [Fintype (Grid n d)]
-    (T : QueryTree n d) (f : Grid n d → Grid n d) :
-    T.queriesUsed f ≤ T.depth := by
-  induction T with
-  | leaf _ => simp [QueryTree.queriesUsed, QueryTree.depth]
-  | query x next ih =>
-      simp only [QueryTree.queriesUsed, QueryTree.depth]
-      have h1 : (next (f x)).queriesUsed f ≤ (next (f x)).depth := ih (f x)
-      have h2 : (next (f x)).depth ≤ Finset.univ.sup (fun y => (next y).depth) :=
-        Finset.le_sup (f := fun y => (next y).depth) (Finset.mem_univ (f x))
-      exact Nat.add_le_add_left (le_trans h1 h2) 1
-
 /-- A randomized adaptive query algorithm on `Grid n d`, modeled as a finite probability
-distribution over deterministic adaptive query trees. This model simultaneously encompasses
-bounded-error Monte Carlo algorithms (via `depth ≤ Q`) and zero-error or distributional
-Las Vegas algorithms (via `expectedQueries f ≤ Q`). -/
+distribution over deterministic adaptive query trees. -/
 structure RandomizedQueryAlg (n d : ℕ) where
   Coins : Type
   [fintypeCoins : Fintype Coins]
@@ -104,32 +76,6 @@ def RandomizedQueryAlg.successProb {n d : ℕ} (A : RandomizedQueryAlg n d)
 def RandomizedQueryAlg.expectedQueries {n d : ℕ} (A : RandomizedQueryAlg n d)
     (f : Grid n d → Grid n d) : ℝ :=
   ∑ c : A.Coins, A.weight c * ((A.tree c).queriesUsed f : ℝ)
-
-/-- Every Monte Carlo randomized query algorithm whose constituent trees use at most `Q` queries
-along every path has expected query count at most `Q` on every input `f`. -/
-lemma RandomizedQueryAlg.expectedQueries_le_of_queriesUsed_le {n d : ℕ}
-    (A : RandomizedQueryAlg n d) (Q : ℕ)
-    (hQ : ∀ (c : A.Coins) (f : Grid n d → Grid n d), (A.tree c).queriesUsed f ≤ Q)
-    (f : Grid n d → Grid n d) :
-    A.expectedQueries f ≤ (Q : ℝ) := by
-  unfold RandomizedQueryAlg.expectedQueries
-  calc
-    ∑ c : A.Coins, A.weight c * ((A.tree c).queriesUsed f : ℝ)
-        ≤ ∑ c : A.Coins, A.weight c * (Q : ℝ) := by
-          refine Finset.sum_le_sum fun c _ => ?_
-          exact mul_le_mul_of_nonneg_left (Nat.cast_le.mpr (hQ c f)) (A.weight_nonneg c)
-    _ = (∑ c : A.Coins, A.weight c) * (Q : ℝ) := (Finset.sum_mul _ _ _).symm
-    _ = (Q : ℝ) := by rw [A.weight_sum_one, one_mul]
-
-/-- Every Monte Carlo randomized query algorithm whose constituent trees have worst-case depth
-at most `Q` has expected query count at most `Q` on every input `f`. -/
-lemma RandomizedQueryAlg.expectedQueries_le_of_depth_le {n d : ℕ}
-    (A : RandomizedQueryAlg n d) (Q : ℕ)
-    (hQ : ∀ c : A.Coins, (A.tree c).depth ≤ Q)
-    (f : Grid n d → Grid n d) :
-    A.expectedQueries f ≤ (Q : ℝ) :=
-  A.expectedQueries_le_of_queriesUsed_le Q
-    (fun c g => le_trans ((A.tree c).queriesUsed_le_depth g) (hQ c)) f
 
 /-- Linear Yao minimax principle for expected-query randomized Tarski algorithms: if every
 deterministic query tree `T` satisfies a linear success-versus-query bound
@@ -195,21 +141,6 @@ theorem yao_exists_hard_instance {n d : ℕ} {Ω : Type} [Fintype Ω] [Nonempty 
       _ < ∑ s : Ω, A.successProb (fam s) :=
             Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun s _ => hgt s
   exact not_lt_of_ge hsum_succ hstrict
-
-/-- Linear Yao query-complexity lower bound corollary. -/
-theorem yao_linear_tradeoff_unique_tarski {n d : ℕ} {Ω : Type} [Fintype Ω] [Nonempty Ω]
-    (fam : Ω → Grid n d → Grid n d)
-    (hfam : ∀ s : Ω, IsUniqueTarski (fam s))
-    (α β : ℝ) (hβ : 0 ≤ β)
-    (hdet : ∀ T : QueryTree n d,
-      (∑ s : Ω, (T.succeedsNat (fam s) : ℝ)) ≤
-        α * (Fintype.card Ω : ℝ) + β * (∑ s : Ω, (T.queriesUsed (fam s) : ℝ)))
-    (A : RandomizedQueryAlg n d) (δ Q : ℝ)
-    (hsucc : ∀ f : Grid n d → Grid n d, IsUniqueTarski f → δ ≤ A.successProb f)
-    (hQ : ∀ f : Grid n d → Grid n d, IsUniqueTarski f → A.expectedQueries f ≤ Q) :
-    δ ≤ α + β * Q := by
-  obtain ⟨s, hs⟩ := yao_exists_hard_instance fam hfam α β hβ hdet A Q hQ
-  exact le_trans (hsucc (fam s) (hfam s)) hs
 
 /-! ## Decoupled `(w, L)` Dimension-Tripling Grid-Width Parameters -/
 

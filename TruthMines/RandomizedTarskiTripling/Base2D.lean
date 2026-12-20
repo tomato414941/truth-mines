@@ -8,12 +8,11 @@ This module constructs the `0`-indexed decoupled two-dimensional Tarski family
 stripe width `w ≥ 1`, any label count `L`, seed `P : Fin (L + 1) → Fin w`, and hidden label
 `j : Fin L`:
 
-1. `base2DMap_isUniqueTarski`: every instance is coordinatewise monotone and has the unique fixed
-   point `base2DFixedPoint w L P j = (j * w + P j, (j + 1) * w + P (j + 1))`.
-2. `base2DStep` and `compileBase2D_queriesUsed_sum_le`: for `w = 4 ^ b`, every evaluation query is
-   computed by a hit-gated `StepProg` of comparison depth at most `4` and threshold list length `1`,
-   so any adaptive grid query program compiles at fixed seed `P` to a threshold query program over
-   `labelOracle j.1` with seed-summed query bound `b * ∑ P, ... ≤ 8 * ∑ P, ...`.
+1. `base2DMap_monotone` and `base2DMap_fixed_iff`: every instance is coordinatewise monotone and
+   has the unique fixed point `base2DFixedPoint w L P j = (j * w + P j, (j + 1) * w + P (j + 1))`.
+2. `base2DStep`, `base2DStep_eval`, and `base2DStep_depthLe`: every evaluation query is computed by
+   a hit-gated `StepProg` of comparison depth at most `4` and threshold list length `1` (compiled
+   across multiplexed sub-instances in `Tripling.lean` with factor `8 / b`).
 -/
 
 namespace TruthMines.RandomizedTarskiTripling
@@ -324,13 +323,6 @@ theorem base2DMap_fixed_iff (w L : ℕ) (hw : 1 ≤ w) (P : Fin (L + 1) → Fin 
         omega
       rw [hty, hfp1]
 
-theorem base2DMap_isUniqueTarski (w L : ℕ) (hw : 1 ≤ w) (P : Fin (L + 1) → Fin w) (j : Fin L) :
-    IsUniqueTarski (base2DMap w L hw P j) := by
-  refine ⟨base2DMap_monotone w L hw P j, base2DFixedPoint w L P j, ?_, ?_⟩
-  · exact (base2DMap_fixed_iff w L hw P j _).mpr rfl
-  · intro pt hpt
-    exact (base2DMap_fixed_iff w L hw P j pt).mp hpt
-
 /-! ## Hit-Gated `StepProg` Simulation for `base2DMap` -/
 
 /-- Per-stripe threshold list `[i]` for `base2DMap`. -/
@@ -527,46 +519,5 @@ lemma base2DStep_eval (w L : ℕ) (hw : 1 ≤ w) (P : Fin (L + 1) → Fin w) (j 
     apply Fin.ext
     dsimp only
     exact Nat.min_eq_right (Nat.le_sub_one_of_lt (base1DH_lt_gridWidth hw P _ _))
-
-/-- Compiled threshold-query program for an adaptive `Grid (gridWidth (4 ^ b) 0 L) 2` program at
-fixed seed `P`. -/
-def compileBase2D {Ans : Type} (b L : ℕ) (P : Fin (L + 1) → Fin (4 ^ b))
-    (prog : OracleProg (Grid (gridWidth (4 ^ b) 0 L) 2) (Grid (gridWidth (4 ^ b) 0 L) 2) Ans) :
-    OracleProg ℕ Bool Ans :=
-  compileProg (base2DStep (4 ^ b) L (Nat.one_le_pow b 4 (by decide))) P prog
-
-theorem compileBase2D_eval {Ans : Type} (b L : ℕ) (P : Fin (L + 1) → Fin (4 ^ b)) (j : Fin L)
-    (prog : OracleProg (Grid (gridWidth (4 ^ b) 0 L) 2) (Grid (gridWidth (4 ^ b) 0 L) 2) Ans) :
-    (compileBase2D b L P prog).eval (labelOracle j.1) =
-      prog.eval (base2DMap (4 ^ b) L (Nat.one_le_pow b 4 (by decide)) P j) := by
-  dsimp only [compileBase2D]
-  rw [compileProg_eval]
-  congr 1
-  funext pt
-  exact base2DStep_eval (4 ^ b) L (Nat.one_le_pow b 4 (by decide)) P j pt
-
-theorem compileBase2D_queriesUsed_sum_le {Ans : Type} (b L : ℕ) (j : Fin L)
-    (prog : OracleProg (Grid (gridWidth (4 ^ b) 0 L) 2) (Grid (gridWidth (4 ^ b) 0 L) 2) Ans) :
-    b * (∑ P : Fin (L + 1) → Fin (4 ^ b),
-          (compileBase2D b L P prog).queriesUsed (labelOracle j.1)) ≤
-      8 * (∑ P : Fin (L + 1) → Fin (4 ^ b),
-            prog.queriesUsed (base2DMap (4 ^ b) L (Nat.one_le_pow b 4 (by decide)) P j)) := by
-  let hw : 1 ≤ 4 ^ b := Nat.one_le_pow b 4 (by decide)
-  have h := compileProg_queriesUsed_sum_le b 1 4
-    (base2DStep (4 ^ b) L hw)
-    (fun _ => le_rfl)
-    (base2DStep_depthLe (4 ^ b) L hw)
-    (labelOracle j.1) prog
-  have hrhs :
-      (∑ P : Fin (L + 1) → Fin (4 ^ b),
-        prog.queriesUsed (fun q => (base2DStep (4 ^ b) L hw q).eval P (labelOracle j.1))) =
-      (∑ P : Fin (L + 1) → Fin (4 ^ b),
-        prog.queriesUsed (base2DMap (4 ^ b) L hw P j)) := by
-    refine Finset.sum_congr rfl fun P _ => ?_
-    congr 1
-    funext pt
-    exact base2DStep_eval (4 ^ b) L hw P j pt
-  rw [hrhs] at h
-  simpa only [compileBase2D, Nat.mul_one] using h
 
 end TruthMines.RandomizedTarskiTripling

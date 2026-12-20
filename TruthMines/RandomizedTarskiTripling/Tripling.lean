@@ -162,28 +162,9 @@ lemma blockLabel_mono (w r L : ℕ) : Monotone (blockLabel w r L) := by
       dsimp only [blockLabel]
       exact Nat.div_le_div_right (Nat.div_le_div_right (minCoordVal_mono _ hle))
 
-lemma blockLabel_eq_zero_of_exists_zero {w r L : ℕ}
-    {P : Grid (gridWidth w r L) (2 * 3 ^ r)} (h : ∃ c, (P c).1 = 0) :
-    blockLabel w r L P = 0 := by
-  rcases h with ⟨c, hc⟩
-  have hm : minCoordVal (two_mul_three_pow_pos r) P = 0 := by
-    have hle := minCoordVal_le (two_mul_three_pow_pos r) P c
-    omega
-  cases r with
-  | zero => simp [blockLabel, hm]
-  | succ r' => simp [blockLabel, hm]
-
 /-- Upper corner `(n - 1, ..., n - 1)` of `Grid n d` (`1 ≤ n`). -/
 def upperCorner {n : ℕ} (hn : 1 ≤ n) (d : ℕ) : Grid n d :=
   fun _ => ⟨n - 1, by omega⟩
-
-lemma le_upperCorner {n d : ℕ} (hn : 1 ≤ n) (P : Grid n d) :
-    P ≤ upperCorner hn d := by
-  intro c
-  rw [Fin.le_iff_val_le_val]
-  dsimp only [upperCorner]
-  have := (P c).2
-  omega
 
 lemma blockLabel_upperCorner {w : ℕ} (hw : 1 ≤ w) (r L : ℕ) :
     blockLabel w r L (upperCorner (gridWidth_pos hw r L) (2 * 3 ^ r)) = L := by
@@ -216,15 +197,6 @@ lemma blockLabel_upperCorner {w : ℕ} (hw : 1 ≤ w) (r L : ℕ) :
       have h4w : 1 ≤ 4 * w := by omega
       have h2 : (4 * L + 2) * w = L * (4 * w) + 2 * w := by ring
       rw [h2, mul_add_div_stripe h4w (by omega)]
-
-lemma blockLabel_le {w : ℕ} (hw : 1 ≤ w) (r L : ℕ)
-    (P : Grid (gridWidth w r L) (2 * 3 ^ r)) :
-    blockLabel w r L P ≤ L := by
-  calc
-    blockLabel w r L P
-        ≤ blockLabel w r L (upperCorner (gridWidth_pos hw r L) (2 * 3 ^ r)) :=
-          blockLabel_mono w r L (le_upperCorner _ P)
-    _ = L := blockLabel_upperCorner hw r L
 
 /-! ## Three-Block Coordinate Splitting, Local Clipping, and Pairwise Scores -/
 

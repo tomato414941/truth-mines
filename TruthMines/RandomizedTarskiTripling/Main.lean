@@ -12,23 +12,25 @@ the main randomized query-complexity lower bounds for finding Tarski fixed point
 
 1. `exists_unique_tarski_hard_instance` and `randomized_tarski_parametric_lower_bound`:
    all-`(k, b, δ)` master randomized query lower bound across recursion depth `k` (dimension
-   `d ≥ 2 * 3 ^ k`) and dyadic stripe-width parameter `b ≥ 1` (`w = 4 ^ b`), valid for both
-   bounded-error Monte Carlo and expected-query Las Vegas algorithms (see `LasVegas.lean` for the
-   measure-theoretic unbounded random-tape reduction).
+   `d ≥ 2 * 3 ^ k`) and dyadic stripe-width parameter `b ≥ 1` (`w = 4 ^ b`), valid for any
+   finite-distribution randomized adaptive query algorithm (see `LasVegas.lean` for the
+   measure-theoretic unbounded random-tape extension).
 2. `six_dim_randomized_tarski_cubic_lower_bound`: proves an explicit `(log₂ n)^3 / 3145728`
    expected-query lower bound for every `d ≥ 6` and `n ≥ 2 ^ 23` against randomized algorithms
    succeeding with probability at least `1 / 2` on unique-fixed-point monotone maps. Combined with
    the `O((log n)^3)` deterministic upper bound of Chen, Gao, Li, Rubinstein, and Yannakakis
-   (`arXiv:2610.07055v1`) in dimensions `6 ≤ d ≤ 10`, this settles the randomized query complexity
-   of six-dimensional Tarski fixed points (and all `6 ≤ d ≤ 10`) at `Θ((log n)^3)`.
+   (`arXiv:2610.07055v1`) for `5 ≤ d ≤ 10`, this newly settles randomized query complexity at
+   `Θ((log n)^3)` in dimensions `d ∈ {6, 7}` (and recovers `Θ((log n)^3)` for `8 ≤ d ≤ 10`, already
+   known via Li, Ma, Yang, and Zhao, `arXiv:2610.16209v1`).
 3. `randomized_tarski_tripling_lower_bound`: explicit closed-form dimension-tripling randomized
    query lower bound of exponent `2 + ⌊log₃(d / 2)⌋` across all dimensions `d ≥ 2` and
    quasipolynomial grid widths `n ≥ 2 ^ (6 * (⌊log₃(d / 2)⌋ + 2) ^ 2)`, resolving the open
-   problem of Zólomy (`arXiv:2610.21785v1`, Section 1), upgrading the asymptotic randomized
-   exponent base from `log₄ d` to `log₃ d` (strictly increasing the integer exponent whenever
-   `⌊log₃(d / 2)⌋ > ⌊log₄(d / 2)⌋`, including `d ∈ {6, 7}`, `18 ≤ d ≤ 31`, and all `d ≥ 54`), and
-   eliminating both the `2 ^ (-Θ(log^2 d))` prefactor loss and the doubly exponential grid-width
-   threshold `n ≥ 2 ^ (d ^ (log₃ 2))` of Zólomy's iterated square-root schedule.
+   randomized extension posed by Zólomy (`arXiv:2610.21785v1`, Section 1). Compared to the
+   extrapolated `2 + ⌊log₄(d / 2)⌋` exponent of dimension-quadrupling constructions (`Li et al.`,
+   `arXiv:2610.16209v1`, Section 5), this upgrades the asymptotic randomized exponent base from
+   `log₄ d` to `log₃ d`, strictly increasing the integer exponent whenever
+   `⌊log₃(d / 2)⌋ > ⌊log₄(d / 2)⌋` (namely `d ∈ {6, 7}`, `18 ≤ d ≤ 31`, `54 ≤ d ≤ 127`, and every
+   `d ≥ 162`).
 -/
 
 namespace TruthMines.RandomizedTarskiTripling
@@ -87,9 +89,9 @@ theorem randomized_tarski_parametric_lower_bound
   linarith
 
 /-- Cubic `Ω((log n)^3)` randomized query-complexity lower bound for Tarski fixed points in
-dimension `d ≥ 6` (`n ≥ 2 ^ 23`). In dimensions `6 ≤ d ≤ 10`, this matches the `O((log n)^3)`
-deterministic upper bound of Chen, Gao, Li, Rubinstein, and Yannakakis (`arXiv:2610.07055v1`) up to
-constant factors, settling randomized query complexity at `Θ((log n)^3)`. -/
+dimension `d ≥ 6` (`n ≥ 2 ^ 23`). Combined with the `O((log n)^3)` deterministic upper bound of
+Chen, Gao, Li, Rubinstein, and Yannakakis (`arXiv:2610.07055v1`) for `5 ≤ d ≤ 10`, this newly
+settles randomized query complexity at `Θ((log n)^3)` in dimensions `d ∈ {6, 7}`. -/
 theorem six_dim_randomized_tarski_cubic_lower_bound
     (n d : ℕ) (hd : 6 ≤ d) (hn : 2 ^ 23 ≤ n)
     (A : RandomizedQueryAlg n d) (Q : ℝ)
