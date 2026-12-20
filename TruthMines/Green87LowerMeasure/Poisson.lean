@@ -1,6 +1,10 @@
-import TruthMines.Green87LowerMeasure.Process
+module
+
+public import TruthMines.Green87LowerMeasure.Process
 
 /-! Affine functions of the height under the killed Poisson transition. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset Real

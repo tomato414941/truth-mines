@@ -1,7 +1,11 @@
-import TruthMines.Green87LowerMeasure.Atoms
+module
+
+public import TruthMines.Green87LowerMeasure.Atoms
 
 /-! Two estimates for adding entries to the list. We exclude every collision
 in the sparse prefix, and only control the average number in the tail. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset

@@ -1,7 +1,11 @@
-import TruthMines.Green87LowerMeasure.Poisson
+module
+
+public import TruthMines.Green87LowerMeasure.Poisson
 
 /-! A convex correction to the linear height function. Its gain on a
 zero-arrival block compensates for subset-sum collisions in all other cases. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset Real

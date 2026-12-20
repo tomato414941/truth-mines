@@ -1,7 +1,11 @@
-import TruthMines.Green87LowerMeasure.Barrier
-import TruthMines.Green87LowerMeasure.Collisions
+module
+
+public import TruthMines.Green87LowerMeasure.Barrier
+public import TruthMines.Green87LowerMeasure.Collisions
 
 /-! Persistence through an arbitrary number of further blocks. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset Real
@@ -86,10 +90,10 @@ lemma tail_lower (n : ℕ) (hn : 1 ≤ n) {c : ℝ} (hc : c ≤ 1)
     (l t i : ℕ) (a : List ℤ) (hi : i = a.length + 40*n + 140 + t) :
     (t*margin n a - pen t) / 4 ≤ walk (payoff n c) l i a := by
   induction l generalizing t i a with
-  | zero => exact terminal n hn hc t i a (by omega)
+  | zero => rw [walk_zero]; exact terminal n hn hc t i a (by omega)
   | succ l ih =>
     by_cases h : 0 < (t:ℝ)*margin n a - pen t
-    · rw [walk, le_div_iff₀ (exp_pos _), div_mul_eq_mul_div, mul_comm _ (exp 1)]
+    · rw [walk_succ, le_div_iff₀ (exp_pos _), div_mul_eq_mul_div, mul_comm _ (exp 1)]
       apply le_trans (div_le_div_of_nonneg_right (pen_step (margin n a) t h) (by norm_num))
       apply le_trans _ (sum_le_sum_of_subset_of_nonneg
         (range_mono (show t+2 ≤ i+2-a.length by omega))

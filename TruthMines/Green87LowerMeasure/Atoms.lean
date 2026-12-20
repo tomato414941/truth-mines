@@ -1,6 +1,10 @@
-import TruthMines.Green87LowerMeasure.Process
+module
+
+public import TruthMines.Green87LowerMeasure.Process
 
 /-! Estimates for a single rounded Poisson location. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset Real
@@ -89,9 +93,9 @@ lemma draws_nonneg (i : ℕ) {f : List ℤ → ℝ} (hf : ∀ a, 0 ≤ f a)
 lemma walk_nonneg {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)
     (l i : ℕ) (a : List ℤ) : 0 ≤ walk f l i a := by
   induction l generalizing i a with
-  | zero => exact hf _ _
+  | zero => rw [walk_zero]; exact hf _ _
   | succ l ih =>
-    rw [walk]
+    rw [walk_succ]
     exact div_nonneg (sum_nonneg fun j _ =>
       div_nonneg (draws_nonneg _ (ih _) _ _) (by positivity)) (exp_pos _).le
 

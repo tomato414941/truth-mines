@@ -1,6 +1,10 @@
-import TruthMines.Green87LowerMeasure.Collisions
+module
+
+public import TruthMines.Green87LowerMeasure.Collisions
 
 /-! Growth of a list with all subset sums distinct. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset

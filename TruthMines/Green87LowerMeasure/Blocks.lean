@@ -1,7 +1,12 @@
-import TruthMines.Green87LowerMeasure.Distinct
+module
+
+public import TruthMines.Green87LowerMeasure.Distinct
+public import Mathlib.Data.Nat.Choose.Cast
 
 /-! Retain exactly 60 entries in each group of 100 blocks. The exponential
 cost of this restriction, including distinctness, is less than 18 bits per group. -/
+@[expose] public section
+
 noncomputable section
 namespace Green87
 open Finset Real
@@ -46,7 +51,7 @@ lemma block_lower {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)
     | zero => simpa [gain] using h a rfl ha
     | succ r => simpa [gain] using walk_nonneg hf l i a
   | succ b ih =>
-    rw [gain_succ, Nat.succ_add, walk]
+    rw [gain_succ, Nat.succ_add, walk_succ]
     apply div_le_div_of_nonneg_right _ (exp_pos _).le
     apply le_trans _ (sum_le_sum_of_subset_of_nonneg (range_mono (show r+1 ≤ i+2-a.length by omega))
       (fun j _ _ => div_nonneg (draws_nonneg i (walk_nonneg hf _ _) _ _) (by positivity)))
@@ -96,7 +101,7 @@ lemma empty_blocks {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)
   induction b generalizing i with
   | zero => simp
   | succ b ih =>
-    rw [pow_succ', mul_assoc, show i+(b+1) = i+1+b by omega, Nat.succ_add b l, walk]
+    rw [pow_succ', mul_assoc, show i+(b+1) = i+1+b by omega, Nat.succ_add b l, walk_succ]
     refine le_trans (mul_le_mul_of_nonneg_left (ih (i+1)) (by norm_num)) ?_
     have h := single_le_sum
       (f := fun j : ℕ => draws i (walk f (l+b) (i+1)) j [] / j.factorial)
