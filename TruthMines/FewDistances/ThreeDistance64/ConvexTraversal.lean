@@ -40,12 +40,19 @@ private theorem traversal_key_injOn {S : Set (ℝ × ℝ)} (L R : ℝ × ℝ)
     by_cases hQ : (chordPointAt L R q.1).2<q.2 <;>
     simp only [chordTraversalKey,hP,hQ,ite_true,ite_false] at h <;> linarith only [h,hpR,hqR]
 
-/-- A finite set in strict convex position can be sorted by an
-injective real key so that each forward triple has positive area. -/
-theorem exists_planar_traversal_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
+/-- The planar sweep retains its shear and two extremal points.
+These also specify where the signs of the successive abscissa
+increments change. -/
+theorem exists_planar_sweep_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
     (hE : ∀ p∈S,p∉convexHull ℝ ((S : Set (ℝ × ℝ)) \ {p})) :
-    ∃ K : (ℝ × ℝ) → ℝ,Set.InjOn K (S : Set (ℝ × ℝ)) ∧
-      ∀ a∈S,∀ b∈S,∀ c∈S,K a<K b → K b<K c → 0<planarTurn a b c := by
+    ∃ (q : ℝ) (L R : ℝ × ℝ),
+      let f := planarShear q
+      let K (p : ℝ × ℝ) := chordTraversalKey L R (f p)
+      L∈S.image f ∧ R∈S.image f ∧
+      Set.InjOn (fun p => (f p).1) (S : Set (ℝ × ℝ)) ∧
+      (∀ p∈S,L.1≤(f p).1 ∧ (f p).1≤R.1) ∧
+      Set.InjOn K (S : Set (ℝ × ℝ)) ∧
+      ∀ a∈S,∀ b∈S,∀ c∈S,K a < K b → K b < K c → 0<planarTurn a b c := by
   classical
   obtain ⟨q,hq⟩ := exists_separating_planar_shear S
   let f := planarShear q
@@ -78,7 +85,9 @@ theorem exists_planar_traversal_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
   have hBounds (p : ℝ × ℝ) (hp : p∈(Q : Set (ℝ × ℝ))) :
       L.1≤p.1 ∧ p.1≤R.1 := ⟨hmin p hp,hmax p hp⟩
   let K (p : ℝ × ℝ) := chordTraversalKey L R (f p)
-  refine ⟨K,?_,?_⟩
+  refine ⟨q,L,R,hL,hR,?_,fun p hp => hBounds (f p) (hQ p hp),?_,?_⟩
+  · intro a ha b hb he
+    exact planarShear_injective q (hI (hQ a ha) (hQ b hb) he)
   · intro x hx y hy he
     exact planarShear_injective q (traversal_key_injOn L R hI (fun z hz => (hBounds z hz).2)
       (hQ x hx) (hQ y hy) he)
@@ -87,5 +96,14 @@ theorem exists_planar_traversal_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
       (hQ a ha) (hQ b hb) (hQ c hc) hab hbc
     change 0<planarTurn (planarShear q a) (planarShear q b) (planarShear q c) at H
     rwa [planarTurn_shear] at H
+
+/-- A finite set in strict convex position can be sorted by an
+injective real key so that each forward triple has positive area. -/
+theorem exists_planar_traversal_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
+    (hE : ∀ p∈S,p∉convexHull ℝ ((S : Set (ℝ × ℝ)) \ {p})) :
+    ∃ K : (ℝ × ℝ) → ℝ,Set.InjOn K (S : Set (ℝ × ℝ)) ∧
+      ∀ a∈S,∀ b∈S,∀ c∈S,K a<K b → K b<K c → 0<planarTurn a b c := by
+  obtain ⟨q,L,R,_,_,_,_,hK,hF⟩ := exists_planar_sweep_key S hS hE
+  exact ⟨fun p => chordTraversalKey L R (planarShear q p),hK,hF⟩
 
 end TruthMines.FewDistances.ThreeDistance64

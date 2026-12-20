@@ -1,11 +1,15 @@
 # Three distances in real three-dimensional normed spaces
 
-**Draft.** [Questions.lean](Questions.lean) defines
-`ThreeDistance64Statement`. The whole proposition is not yet proved in Lean.
-[Proof.md](Proof.md) gives the complete author argument for mathematical
-review; [ProofAlternatives.md](ProofAlternatives.md) records alternative
-packing and terminal steps used in the formalization plan. Neither
-document is an independent verification.
+[MainThreeDistance64.lean](MainThreeDistance64.lean) proves
+`threeDistance64 : ThreeDistance64Statement`, the full upper bound
+stated in [Questions.lean](Questions.lean). [SharpGrid.lean](SharpGrid.lean)
+separately proves `grid64_witness`, a 64-point set with distances in
+`{1,2,3}` in the maximum norm. The kernel checks both results;
+independent review is pending.
+
+[Proof.md](Proof.md) gives the author argument for mathematical review.
+[ProofAlternatives.md](ProofAlternatives.md) records alternative packing
+and terminal steps.
 
 ## Scope and prior work
 
@@ -14,10 +18,8 @@ The target is the cardinality part of
 three at three distances, also
 [Conjecture 15 of the later survey](https://arxiv.org/html/1702.00066#S8).
 Every finite subset of an arbitrary real three-dimensional normed space
-with at most three positive pairwise distances is to have at most 64
-points. Unused palette entries are allowed. The grid \(\{0,1,2,3\}^3\)
-attains 64 in the maximum norm. This draft makes no claim about equality
-rigidity or other dimensions.
+with at most three positive pairwise distances has at most 64 points. Unused palette entries are allowed. The grid \(\{0,1,2,3\}^3\)
+attains 64 in the maximum norm. No equality rigidity or result in other dimensions is claimed.
 
 The [two-distance result](https://hexagonmath.org/2612.04233v1)
 ([PR #853](https://github.com/tomato414941/truth-mines/pull/853)) is
@@ -45,9 +47,10 @@ priority claim is made.
    In the five-group case a maximal transversal forces a singleton
    omitted group and four groups of 16.
 4. A projected cycle of the three base groups would have 48 edges.
-   The angular argument excludes it. The alternative terminal argument
-   proves the upper angular exclusion throughout the strict ratio
-   range without a new packing step at that stage.
+   In the formal proof, the middle distance is normalized by the top
+   distance. Translated-site packing treats the case at least one third.
+   Below one third the angular argument excludes the cycle; forbidding
+   two-color alternation suffices to cap the cross edges at five.
 
 The key checks for a reader are the signed packing comparison, the
 preservation of cyclic order under tilted projection, and the link
@@ -56,7 +59,7 @@ geometric reference lemmas are already in
 [SixGeometry.lean](../LargeRatio/SixGeometry.lean) and
 [Barycentric.lean](../SharpThree/Barycentric.lean).
 
-## Lean progress
+## Lean proof map
 
 - [Normalization.lean](Normalization.lean): reduction from the exact
   statement to the ordered palette.
@@ -164,7 +167,18 @@ geometric reference lemmas are already in
   signed-cell bound for balanced sites when the normalized middle
   distance is at least one third.
 
-These are kernel-checked ingredients, not a kernel proof of
-`ThreeDistance64Statement`. A candidate with sixty-five marks must
-be strict ultrametric and have at most five outer groups. The remaining
-work is to assemble the two terminal branches of the five-group case.
+- [StrictScaledPacking.lean](StrictScaledPacking.lean) assembles the
+  balanced-site proof when the top-normalized middle distance is at
+  least one third.
+- [StrictSmallMiddle.lean](StrictSmallMiddle.lean) assembles the other
+  terminal branch. [FullExteriorWalk.lean](FullExteriorWalk.lean)
+  retains the closing turn of a 48-edge projected cycle. In the
+  small-epsilon regime, [MacroCrossing.lean](MacroCrossing.lean) forbids
+  two-color alternation, [ColorAlternation.lean](ColorAlternation.lean)
+  gives at most five cross edges, and [FullSmallEps.lean](FullSmallEps.lean)
+  bounds the sector sum by 47 edges. [FullLargeEps.lean](FullLargeEps.lean)
+  independently excludes 48 edges when epsilon is large.
+
+The two branches and the non-ultrametric packing reduction exhaust all
+distance palettes. The upper bound imposes no geometric hypothesis on
+the unit ball.
