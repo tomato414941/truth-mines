@@ -142,4 +142,46 @@ theorem matching_no_four_contacts (a b : Quartet) (phase : ℂ) (i j k l : Fin 4
       simpa [u,u',v,spectralRectangle,differenceProducts,mul_assoc] using he
     exact swap_unequal _ _ _ _ ha hb (mul_right_cancel₀ vn (mul_left_cancel₀ hphase eq))
 
+/-- Real cross-ratio test without dividing by a possibly vanishing difference. -/
+def mixedOrientation (a b c d : ℂ) : ℝ :=
+  (((a-c)*(b-d))*star ((a-d)*(b-c))).im
+
+private theorem imaginary_line_test (w a b : ℂ) (hw : w≠0)
+    (ha : (w*a).re=0) (hb : (w*b).re=0) : (a*star b).im=0 := by
+  have h : ((w*a)*star (w*b)).im = 0 := by
+    rw [Complex.mul_im, ha]
+    change 0 * _ + _ * (w*b).re = 0
+    rw [hb]
+    ring
+  have e : ((w*a)*star (w*b)).im = Complex.normSq w * (a*star b).im := by
+    simp [Complex.mul_im, Complex.mul_re, Complex.normSq_apply]
+    ring
+  rw [e] at h
+  exact (mul_eq_zero.mp h).resolve_left (Complex.normSq_pos.mpr hw).ne'
+
+/-- If a complete rectangle lies on a line through zero, both mixed four-mark
+cross ratios are real. This is the remaining exception to the nonzero-level
+exclusion; it disappears for generic spectral marks. -/
+theorem matching_zero_level_forces_mixed_orientations
+    (a b : Quartet) (phase : ℂ) (i j k l : Fin 4) (hp : phase ≠ 0)
+    (hne : differenceProducts a b i j k l ≠ 0)
+    (hh : ∀ t : Fin 4, (phase*spectralRectangle (differenceProducts a b) i j k l t).re=0) :
+    mixedOrientation (a 0) (a 1) (b i) (b j)=0 ∧
+    mixedOrientation (a 2) (a 3) (b k) (b l)=0 := by
+  let u := (a 0-b i)*(a 1-b j)
+  let u' := (a 0-b j)*(a 1-b i)
+  let v := (a 2-b k)*(a 3-b l)
+  let v' := (a 2-b l)*(a 3-b k)
+  have ht : u*v ≠ 0 := by simpa [u,v,differenceProducts,mul_assoc] using hne
+  have h₀ : ((phase*v)*u).re=0 := by
+    simpa [u,v,spectralRectangle,differenceProducts,mul_assoc,mul_comm,mul_left_comm] using hh 0
+  have h₁ : ((phase*u)*v').re=0 := by
+    simpa [u,v',spectralRectangle,differenceProducts,mul_assoc] using hh 1
+  have h₂ : ((phase*v)*u').re=0 := by
+    simpa [u',v,spectralRectangle,differenceProducts,mul_assoc,mul_comm,mul_left_comm] using hh 2
+  have h₃ : ((phase*u)*v).re=0 := by
+    simpa [u,v,spectralRectangle,differenceProducts,mul_assoc] using hh 0
+  exact ⟨imaginary_line_test _ _ _ (mul_ne_zero hp (mul_ne_zero_iff.mp ht).2) h₀ h₂,
+    imaginary_line_test _ _ _ (mul_ne_zero hp (mul_ne_zero_iff.mp ht).1) h₃ h₁⟩
+
 end TruthMines.MarcusDeOliveiraOrderFour
