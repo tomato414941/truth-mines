@@ -7,6 +7,7 @@ public import Mathlib.NumberTheory.Cyclotomic.Gal
 public import TruthMines.VectorGroupMPoints.Defs
 public import TruthMines.VectorGroupMPoints.VectorGroupAdeles
 
+import TruthMines.VectorGroupMPoints.UnramifiedVectorEuler
 import TruthMines.VectorGroupMPoints.VectorPerronTauberian
 
 /-!
@@ -101,27 +102,8 @@ theorem finrank_vectorGroupPoint {F E R : Type*} [Field F] [Field E] [Algebra F 
 theorem vectorPicardRank_eq_boundaryOrbitCount {F E R : Type*} [Field F] [Field E]
     [Algebra F E] [Fintype R] [DecidableEq R]
     (V : EquivariantVectorCompactification F E R) :
-    vectorPicardRank V = boundaryOrbitCount V := by
-  let e : gInvariantBoundaryDiv V ≃ₗ[ℚ] (BoundaryRayOrbit V → ℚ) :=
-    { toFun := fun d θ => d.1 θ.out
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl
-      invFun := fun f =>
-        ⟨fun i => f (rayOrbMk V i), fun σ i => congrArg f (rayOrbMk_rayAct V σ i)⟩
-      left_inv := fun d => by
-        ext i
-        dsimp only
-        obtain ⟨σ, hσ⟩ := exists_rayAct_out_eq V (θ := rayOrbMk V i) (i := i) rfl
-        have hd := d.2 σ (rayOrbMk V i).out
-        rw [hσ] at hd
-        exact hd.symm
-      right_inv := fun f => by
-        ext θ
-        dsimp only
-        let _ : MulAction Gal(E/F) R := vectorRayMulAction V
-        exact congrArg f (Quotient.out_eq θ) }
-  unfold vectorPicardRank boundaryOrbitCount
-  rw [LinearEquiv.finrank_eq e, Module.finrank_pi, Fintype.card_eq_nat_card]
+    vectorPicardRank V = boundaryOrbitCount V :=
+  vectorPicardRank_eq_boundaryOrbitCount_aux V
 
 /-! ## 2. Quasi-Campana Specializations and Moerman Theorem 1.7 Exponent Evaluations -/
 
@@ -581,7 +563,9 @@ quasi-Campana `𝓜`-points on Galois-twisted multi-projective vector-group comp
 Let `E / F` be a Galois extension of number fields, `V` a multi-projective equivariant
 compactification datum representing `X = (∏_{i ∈ R} ℙ_E^{dim_i})^{Gal(E/F)} ⊃ G ≅ 𝔾_{a, F}^N`
 (`N = ∑_{i ∈ R} dim_i ≥ 1`), `m : R → ℕ` (`m_i ≥ 1`) `Gal(E/F)`-invariant orbifold weights,
-`(lam, a)` an adjoint-rigid polarization (`a > 0`, `λ_i > 0`, `a λ_i = dim_i + 1 / m_i`) equipped
+`(lam, a)` an adjoint-rigid polarization (`a > 0`, `λ_i > 0`, `a λ_i = dim_i + 1 / m_i`, i.e., a
+positive scalar multiple `L_λ = a⁻¹ (-(K_X + D_m))` of the log-anticanonical class, since the
+boundary is movable) equipped
 with the Fubini–Study / projective Weil adelic height `H_λ`, `M_mult ⊆ ℕ^R` any quasi-Campana
 multiplicity set (not required to be a monoid), and `S` any finite set of places of `F` containing
 all archimedean places and all finite places ramified in `E / F`. Then `dim_F G(F) = N`,
@@ -726,11 +710,14 @@ theorem vector_group_quasi_campana_manin_asymptotic
   ring
 
 /-- **Power-saving Log-Manin asymptotics and §8 Tamagawa constant for ordinary Campana points** on
-Galois-twisted multi-projective vector-group compactifications (`campanaVectorSet V m`), extending
-Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London Math. Soc.* **123** (2021), which already
-covers the split / strict-normal-crossings-over-`F` case) to non-split Galois-twisted boundaries
+Galois-twisted multi-projective vector-group compactifications (`campanaVectorSet V m`): extends
+Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London Math. Soc.* **123** (2021), Theorems 1.2 &
+9.4, which establish the leading-term asymptotic equivalence `N(B) ~ c B^a (log B)^{b - 1}` in the
+split / strict-normal-crossings-over-`F` case) both to non-split Galois-twisted boundaries
 (`|θ| ≥ 2`) with `ℬ' ≠ ∅` and jumped exponent `b = rank Pic(X) + #(ℬ' / Gal(E/F))` (Moerman,
-`arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
+`arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7) and, including in the split case, from a
+leading-term asymptotic equivalence to a full log-polynomial main term `B^a P(log B)` with
+power-saving error `O(B^{a - δ})`. -/
 theorem vector_group_campana_manin_power_saving
     {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]
@@ -760,10 +747,13 @@ theorem vector_group_campana_manin_power_saving
 
 /-- **Power-saving Log-Manin asymptotics and §8 Tamagawa constant for ordinary Darmon points**
 (integral points on non-split multi-projective vector-group root stacks `(X, ᵐ√D)`,
-`darmonVectorSet V m`), extending Ito (`arXiv:2505.02204v3`, Theorem 1.1 & Definitions 3.4–3.5;
-`v1`, Theorem 1.2 & Definition 3.4, which already cover the split / strict-normal-crossings-over-`F`
-case) to non-split Galois-twisted boundaries (`|θ| ≥ 2`) with jumped exponent
-`b = rank Pic(X) + #(ℬ' / Gal(E/F))` (Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
+`darmonVectorSet V m`): extends Ito (`arXiv:2505.02204v3`, Theorem 1.1 & Definitions 3.4–3.5; `v1`,
+Theorem 1.2 & Definition 3.4, which establish the leading-term asymptotic equivalence
+`N(B) ~ c B^a (log B)^{b - 1}` in the split / strict-normal-crossings-over-`F` case) both to
+non-split Galois-twisted boundaries (`|θ| ≥ 2`) with jumped exponent
+`b = rank Pic(X) + #(ℬ' / Gal(E/F))` (Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7)
+and, including in the split case, from a leading-term asymptotic equivalence to a full
+log-polynomial main term `B^a P(log B)` with power-saving error `O(B^{a - δ})`. -/
 theorem vector_group_darmon_manin_power_saving
     {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]

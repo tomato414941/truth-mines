@@ -4867,7 +4867,8 @@ private lemma exists_notMem_zeroOrbitSet_of_ne_zero {F E R : Type*} [Field F] [F
   funext θ j
   rw [(mem_zeroOrbitSet_iff V ξ θ).mp (hall θ), Pi.zero_apply, vectorGroupOrbitEquiv_zero]
 
-private lemma vectorPicardRank_eq_boundaryOrbitCount_aux {F E R : Type*} [Field F] [Field E]
+/-- The Picard rank `rank Pic(X) = dim_ℚ (⊕_{i ∈ R} ℚ[D_i])^{Gal(E/F)}` equals `#(R / Gal(E/F))`. -/
+theorem vectorPicardRank_eq_boundaryOrbitCount_aux {F E R : Type*} [Field F] [Field E]
     [Algebra F E] [Fintype R] [DecidableEq R]
     (V : EquivariantVectorCompactification F E R) :
     vectorPicardRank V = boundaryOrbitCount V := by
