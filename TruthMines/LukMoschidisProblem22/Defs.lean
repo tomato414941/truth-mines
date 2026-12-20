@@ -302,6 +302,7 @@ structure IsGloballyHyperbolicVacuumDevelopment4 (g0 k0 : Sym2Field3)
   timelike_dτ : ∀ p ∈ U,
     ∑ α : Fin 4, ∑ β : Fin 4, (g4 p)⁻¹ α β * pderivE4 α τ p * pderivE4 β τ p < 0
   zero_set_τ : {p ∈ U | τ p = 0} = Set.range ι
+  inj_ι : Function.Injective ι
   cauchy_slice :
     IsCauchyHypersurface4 g4 U
       (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p)

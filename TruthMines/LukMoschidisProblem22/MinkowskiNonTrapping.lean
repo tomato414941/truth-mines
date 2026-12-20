@@ -1723,6 +1723,12 @@ theorem isGloballyHyperbolicVacuumDevelopment4_minkowskiGraph
       contDiff_τ := hτ_cd.contDiffOn
       timelike_dτ := ?_
       zero_set_τ := hzero_set
+      inj_ι := fun x₁ x₂ h => by
+        have h1 := congrArg spatialPart4 h
+        have hsp_eq : ∀ x : Vec3, spatialPart4 (mkSpacetimePt4 (f (Φ x)) (Φ x)) = Φ x := fun x => by
+          ext i; fin_cases i <;> simp [spatialPart4, mkSpacetimePt4]
+        rw [hsp_eq, hsp_eq] at h1
+        exact Φ.injective h1
       cauchy_slice := ?_
       compact_causal_between_slice := ?_
       induces_initial_data := ?_ }

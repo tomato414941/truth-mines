@@ -3,6 +3,9 @@ module
 public import TruthMines.LukMoschidisProblem22.CliffordNester
 public import TruthMines.LukMoschidisProblem22.Defs
 public import TruthMines.LukMoschidisProblem22.MinkowskiNonTrapping
+public import TruthMines.LukMoschidisProblem22.FunctionSpaces
+public import TruthMines.LukMoschidisProblem22.MinkowskiCauchyGraph
+public import TruthMines.LukMoschidisProblem22.GlobalMinkowskiEmbedding
 
 /-!
 # Negative resolution of unweighted Luk–Moschidis Problem 2.2 via spacetime Nester–Witten rigidity
@@ -26,15 +29,17 @@ at the Sobolev endpoint `H^{3/2}(ℝ³) × H^{1/2}(ℝ³)`:
    on `ℝ³`), and *every* coordinate-invariant `C³` 4D globally hyperbolic Einstein vacuum
    development `(U, g^{(4)}, τ, ι)` of `(g₀, k₀)` (`IsGloballyHyperbolicVacuumDevelopment4`,
    imposing no product-slab, bounded coordinate-speed, or harmonic/wave-coordinate assumption) is
-   Riemann-flat (`Rm^{(4)}(g^{(4)}) ≡ 0`), admits a `C²` time-orientation-preserving local isometric
-   immersion `Ψ : (U, g^{(4)}) → (ℝ^{1+3}, m)` extending `ι`, and contains *zero* embedded compact
-   `C²` spacelike future-trapped `2`-surfaces of any genus/topology or spacetime tilt.
+   Riemann-flat (`Rm^{(4)}(g^{(4)}) ≡ 0`), embeds globally injectively as an isometric open subset
+   `Ψ : (U, g^{(4)}) ↪ (ℝ^{1+3}, m)` (`IsTimeOrientedIsometricEmbedding4`) extending `ι` and
+   mapping `{τ ≥ 0}` into `J^+_M(Σ_f)`, and contains *zero* embedded compact `C²` spacelike
+   future-trapped `2`-surfaces of any genus/topology or spacetime tilt.
 2. **`luk_moschidis_problem_2_2_negative_af_H32`**:
    At the Sobolev endpoint `H^{3/2}(ℝ³) × H^{1/2}(ℝ³)` (`MemH32_3` / `MemH12_3`), every `C³ × C²`
    `C⁰₀`-asymptotically flat 3D Einstein vacuum initial data set `(g₀, k₀)` embeds globally
    isometrically as a spacelike graph `Σ_f` in `(ℝ^{1+3}, m)`, and every coordinate-invariant
-   `IsGloballyHyperbolicVacuumDevelopment4` is Riemann-flat and contains no embedded compact
-   spacelike future-trapped `2`-surface.
+   `IsGloballyHyperbolicVacuumDevelopment4` is Riemann-flat, embeds globally injectively as an
+   isometric open subset of `(ℝ^{1+3}, m)` mapping `{τ ≥ 0}` into `J^+_M(Σ_f)`, and contains no
+   embedded compact spacelike future-trapped `2`-surface.
 3. **`luk_moschidis_problem_2_2_negative_besov_s32` &
    `luk_moschidis_problem_2_2_negative_schwartzCompletion_besov_s32`**:
    Unconditional negative resolution of Luk–Moschidis Problem 2.2 at the scale-critical endpoint
@@ -81,9 +86,11 @@ For *every* `C³ × C²` 3D Einstein vacuum initial data set `(g₀, k₀)` on `
    (`|∇f(y)|_e < 1` everywhere on `ℝ³`); and
 2. Every coordinate-invariant `C³` 4D globally hyperbolic Einstein vacuum development
    `(U, g^{(4)}, τ, ι)` of `(g₀, k₀)` (`IsGloballyHyperbolicVacuumDevelopment4`) is Riemann-flat
-   (`Rm^{(4)}(g^{(4)}) ≡ 0` on `U`), admits a `C²` time-orientation-preserving local isometric
-   immersion `Ψ : (U, g^{(4)}) → (ℝ^{1+3}, m)` extending `Ψ(ι(x)) = (f(Φ(x)), Φ(x))`, and contains
-   *no* embedded compact `C²` spacelike future-trapped `2`-surface `S`. -/
+   (`Rm^{(4)}(g^{(4)}) ≡ 0` on `U`), embeds globally injectively as an isometric open subset
+   `Ψ : (U, g^{(4)}) ↪ (ℝ^{1+3}, m)` (`IsTimeOrientedIsometricEmbedding4`) extending
+   `Ψ(ι(x)) = (f(Φ(x)), Φ(x))` and mapping `{p ∈ U | 0 ≤ τ(p)}` into
+   `J^+_M(Σ_f) = {q ∈ ℝ^{1+3} | f(q_sp) ≤ q⁰}`, and contains *no* embedded compact `C²` spacelike
+   future-trapped `2`-surface `S`. -/
 theorem spacetime_nester_witten_minkowski_rigidity_L2
     (g0 k0 : Sym2Field3)
     (hg_smooth : ∀ i j : Fin 3, ContDiff ℝ 3 (fun x => g0 x i j))
@@ -113,20 +120,21 @@ theorem spacetime_nester_witten_minkowski_rigidity_L2
         IsGloballyHyperbolicVacuumDevelopment4 g0 k0 U g4 τ ι n0 →
           (∀ p ∈ U, ∀ ρ σ α β : Fin 4, riemann4 g4 p ρ σ α β = 0) ∧
           (∃ Ψ : SpacetimePt4 → SpacetimePt4,
-            ContDiffOn ℝ 2 Ψ U ∧
+            IsTimeOrientedIsometricEmbedding4 g4 U
+              (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p)
+              minkowskiMetric4 Set.univ (fun _ => ![1, 0, 0, 0]) Ψ ∧
             (∀ x : Vec3, Ψ (ι x) = mkSpacetimePt4 (f (Φ x)) (Φ x)) ∧
-            (∀ p ∈ U, ∀ α β : Fin 4,
-              g4 p α β = ∑ μ : Fin 4, ∑ ν : Fin 4,
-                minkowskiMetric4 0 μ ν *
-                  pderivE4 α (fun q => Ψ q μ) p *
-                  pderivE4 β (fun q => Ψ q ν) p) ∧
-            (∀ p ∈ U,
-              0 < ∑ α : Fin 4, pderivE4 α (fun q => Ψ q 0) p *
-                (-∑ ν : Fin 4, (g4 p)⁻¹ α ν * pderivE4 ν τ p))) ∧
+            (∀ p ∈ U, 0 ≤ τ p → f (spatialPart4 (Ψ p)) ≤ Ψ p 0)) ∧
           (∀ S : Set SpacetimePt4,
             ¬ IsEmbeddedSpacetimeTrappedSurface4 g4 U
                 (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) := by
-  sorry
+  obtain ⟨Φ, f, nM, hΦ_cd, hΦ_symm_cd, hf_cd, hf_lt1, hindM⟩ :=
+    poincare_graph_embedding_L2 hg_smooth hk_smooth hvac hh_c0 hh_L2 hdh_L2 hdh_L3 hk_L2 hk_L3
+  refine ⟨Φ, f, nM, hΦ_cd, hΦ_symm_cd, hf_cd, hf_lt1, hindM, fun U g4 τ ι n0 hdev => ?_⟩
+  obtain ⟨hR0, ⟨Ψ, hiso, hΨ_slice, _, hJplus⟩, hnotrap⟩ :=
+    globallyHyperbolicVacuum_minkowskiGraph_rigidity_and_nonTrapping
+      hg_smooth hk_smooth hvac hf_cd hf_lt1 hindM hdev
+  exact ⟨hR0, ⟨Ψ, hiso, hΨ_slice, hJplus⟩, hnotrap⟩
 
 /-- **Sobolev Endpoint `H^{3/2}(ℝ³) × H^{1/2}(ℝ³)` Rigidity & Non-Trapping for `C⁰₀` Asymptotically
 Flat Vacuum Initial Data**:
@@ -134,8 +142,9 @@ Reusing `MemH32_3` and `MemH12_3` directly from `TruthMines.VacuumTrappedSurface
 3D Einstein vacuum initial data set `(g₀, k₀)` on `ℝ³` with `g₀ - I₃ ∈ C⁰₀(ℝ³)` and
 `(g₀ - I₃, k₀) ∈ H^{3/2}(ℝ³) × H^{1/2}(ℝ³)` embeds globally isometrically as a spacelike graph `Σ_f`
 in `(ℝ^{1+3}, m)`, and every coordinate-invariant `IsGloballyHyperbolicVacuumDevelopment4` of
-`(g₀, k₀)` is Riemann-flat and contains *no* embedded compact `C²` spacelike future-trapped
-`2`-surface `S`. -/
+`(g₀, k₀)` is Riemann-flat, embeds globally injectively as an isometric open subset of `(ℝ^{1+3}, m)`
+mapping `{τ ≥ 0}` into `J^+_M(Σ_f)`, and contains *no* embedded compact `C²` spacelike
+future-trapped `2`-surface `S`. -/
 theorem luk_moschidis_problem_2_2_negative_af_H32
     (g0 k0 : Sym2Field3)
     (hg_smooth : ∀ i j : Fin 3, ContDiff ℝ 3 (fun x => g0 x i j))
@@ -158,10 +167,37 @@ theorem luk_moschidis_problem_2_2_negative_af_H32
         (ι : Vec3 → SpacetimePt4) (n0 : Vec3 → Fin 4 → ℝ),
         IsGloballyHyperbolicVacuumDevelopment4 g0 k0 U g4 τ ι n0 →
           (∀ p ∈ U, ∀ ρ σ α β : Fin 4, riemann4 g4 p ρ σ α β = 0) ∧
+          (∃ Ψ : SpacetimePt4 → SpacetimePt4,
+            IsTimeOrientedIsometricEmbedding4 g4 U
+              (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p)
+              minkowskiMetric4 Set.univ (fun _ => ![1, 0, 0, 0]) Ψ ∧
+            (∀ x : Vec3, Ψ (ι x) = mkSpacetimePt4 (f (Φ x)) (Φ x)) ∧
+            (∀ p ∈ U, 0 ≤ τ p → f (spatialPart4 (Ψ p)) ≤ Ψ p 0)) ∧
           (∀ S : Set SpacetimePt4,
             ¬ IsEmbeddedSpacetimeTrappedSurface4 g4 U
                 (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) := by
-  sorry
+  have hpderiv_sub : ∀ (a i j : Fin 3),
+      pderiv3 a (fun x => g0 x i j - euclidMetric3 x i j) = pderiv3 a (fun x => g0 x i j) := by
+    intro a i j
+    ext x
+    let gij : Vec3 → ℝ := fun y => g0 y i j
+    let cij : ℝ := euclidMetric3 0 i j
+    have h1 : HasFDerivAt gij (fderiv ℝ gij x) x :=
+      ((hg_smooth i j).of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 3)).differentiable
+        one_ne_zero x |>.hasFDerivAt
+    exact congrArg (fun L : Vec3 →L[ℝ] ℝ => L (basisVec3 a)) ((h1.sub_const cij).fderiv)
+  have hdh_H12 : ∀ a i j : Fin 3, MemH12_3 (pderiv3 a (fun x => g0 x i j)) := by
+    intro a i j
+    rw [← hpderiv_sub a i j]
+    exact memH12_3_pderiv3_of_memH32_3
+      (((hg_smooth i j).sub contDiff_const).of_le (by norm_num : (1 : WithTop ℕ∞) ≤ 3))
+      (hg_H32 i j) a
+  exact spacetime_nester_witten_minkowski_rigidity_L2 g0 k0 hg_smooth hk_smooth hvac hh_c0
+    (fun i j => (hg_H32 i j).1)
+    (fun a i j => (hdh_H12 a i j).1)
+    (fun a i j => memLp_three_of_memH12_3 (hdh_H12 a i j))
+    (fun i j => (hk_H12 i j).1)
+    (fun i j => memLp_three_of_memH12_3 (hk_H12 i j))
 
 /-- **Negative Resolution of Luk–Moschidis Problem 2.2 at `s = 3/2` in `B^{3/2}_{2,1} × B^{1/2}_{2,1}`**:
 For every radial smooth Littlewood–Paley cutoff `η` satisfying Definition 3.8 of `arXiv:2204.09855v3`
@@ -220,7 +256,17 @@ theorem luk_moschidis_problem_2_2_negative_besov_s32
           (∀ S : Set SpacetimePt4,
             ¬ IsEmbeddedSpacetimeTrappedSurface4 g4 U
                 (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) := by
-  sorry
+  obtain ⟨Φ, f, θ, nM, hθ_nn, hθ_lt1, hΦ_cd, hΦ_symm_cd, hf_cd, hf_le_θ,
+      hindM, hcauchy, hgeod, hgh⟩ :=
+    poincare_cauchy_graph_besov_s32 hη g0 k0 hg_smooth hk_smooth hvac hg_B hk_B
+  have hf_lt1 : ∀ y : Vec3, Real.sqrt (∑ i : Fin 3, (pderiv3 i f y) ^ 2) < 1 :=
+    fun y => lt_of_le_of_lt (hf_le_θ y) hθ_lt1
+  refine ⟨Φ, f, θ, nM, hθ_nn, hθ_lt1, hΦ_cd, hΦ_symm_cd, hf_cd, hf_le_θ,
+    hindM, hcauchy, hgeod, hgh, fun U g4 τ ι n0 hdev => ?_⟩
+  obtain ⟨hR0, ⟨Ψ, hiso, hΨ_slice, _, hJplus⟩, hnotrap⟩ :=
+    globallyHyperbolicVacuum_minkowskiGraph_rigidity_and_nonTrapping
+      hg_smooth hk_smooth hvac hf_cd hf_lt1 hindM hdev
+  exact ⟨hR0, ⟨Ψ, hiso, hΨ_slice, hJplus⟩, hnotrap⟩
 
 /-- **Negative Resolution of Luk–Moschidis Problem 2.2 in `H^s(ℝ³) × H^{s-1}(ℝ³)` (`s ∈ (3/2, 2)`)**:
 For every `s ∈ (3/2, 2)` and every `C³ × C²` 3D Einstein vacuum initial data set `(g₀, k₀)` on `ℝ³`
@@ -272,8 +318,12 @@ theorem luk_moschidis_problem_2_2_negative_Hs
             (∀ p ∈ U, 0 ≤ τ p → f (spatialPart4 (Ψ p)) ≤ Ψ p 0)) ∧
           (∀ S : Set SpacetimePt4,
             ¬ IsEmbeddedSpacetimeTrappedSurface4 g4 U
-                (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) := by
-  sorry
+                (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) :=
+  luk_moschidis_problem_2_2_negative_besov_s32 isLittlewoodPaleyCutoff3_standard
+    g0 k0 hg_smooth hk_smooth hvac
+    (memSym2BesovB21_3_of_memSym2Hs_3 isLittlewoodPaleyCutoff3_standard (by norm_num) hs.1 hg_Hs)
+    (memSym2BesovB21_3_of_memSym2Hs_3 isLittlewoodPaleyCutoff3_standard (by norm_num)
+      (by linarith [hs.1]) hk_Hs)
 
 /-- **Literal Definition 3.8(1) Schwartz-Completion Formulation of `luk_moschidis_problem_2_2_negative_besov_s32`**:
 Negative resolution of Luk–Moschidis Problem 2.2 at `s = 3/2` when `B^{3/2}_{2,1}(ℝ³)` and
@@ -317,8 +367,10 @@ theorem luk_moschidis_problem_2_2_negative_schwartzCompletion_besov_s32
             (∀ p ∈ U, 0 ≤ τ p → f (spatialPart4 (Ψ p)) ≤ Ψ p 0)) ∧
           (∀ S : Set SpacetimePt4,
             ¬ IsEmbeddedSpacetimeTrappedSurface4 g4 U
-                (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) := by
-  sorry
+                (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) :=
+  luk_moschidis_problem_2_2_negative_besov_s32 hη g0 k0 hg_smooth hk_smooth hvac
+    (memSym2BesovB21_3_of_memSym2SchwartzCompletionB21_3 hη (by norm_num) hg_S)
+    (memSym2BesovB21_3_of_memSym2SchwartzCompletionB21_3 hη (by norm_num) hk_S)
 
 /-- **Literal Definition 3.8(1) Schwartz-Completion Formulation of `luk_moschidis_problem_2_2_negative_Hs`**:
 Negative resolution of Luk–Moschidis Problem 2.2 for `s ∈ (3/2, 2)` when `H^s(ℝ³) := B^s_{2,2}(ℝ³)`
@@ -363,8 +415,10 @@ theorem luk_moschidis_problem_2_2_negative_schwartzCompletion_Hs
             (∀ p ∈ U, 0 ≤ τ p → f (spatialPart4 (Ψ p)) ≤ Ψ p 0)) ∧
           (∀ S : Set SpacetimePt4,
             ¬ IsEmbeddedSpacetimeTrappedSurface4 g4 U
-                (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) := by
-  sorry
+                (fun p μ => -∑ ν : Fin 4, (g4 p)⁻¹ μ ν * pderivE4 ν τ p) S) :=
+  luk_moschidis_problem_2_2_negative_Hs hs g0 k0 hg_smooth hk_smooth hvac
+    (memSym2Hs_3_of_memSym2SchwartzCompletionB22_3 hη (by linarith [hs.1]) hg_S)
+    (memSym2Hs_3_of_memSym2SchwartzCompletionB22_3 hη (by linarith [hs.1]) hk_S)
 
 end TruthMines.LukMoschidisProblem22
 end
