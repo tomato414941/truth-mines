@@ -531,32 +531,34 @@ private lemma tendsto_ratio_of_log_poly_power_saving
 
 /-! ## 4. Headline Asymptotic Theorems for Quasi-Campana, Campana, Darmon, and Weak Campana Points -/
 
-/-- **Power-Saving Log-Manin Asymptotics and Exponents for Quasi-Campana `𝓜`-Points on Smooth
-Complete Log-Nef Compactifications of Anisotropic Algebraic Tori** (proving the asymptotic and
+/-- **Power-Saving Log-Manin Asymptotics and Exponents for Quasi-Campana `𝓜`-Points of Anisotropic
+Algebraic Tori** (established combinatorially across all smooth complete `Gal(E/K)`-equivariant fans
+`Σ` with nef log-anticanonical support function `H_{Σ, m}`, and proving the asymptotic and
 `(a, b)`-exponent portion of Moerman, `arXiv:2512.07654v3` (Feb 2026), Conjecture 1.4 and
-Proposition 6.10, with a full log-polynomial and power-saving refinement, across all quasi-Campana
-toric pairs `(X_Σ, 𝓜)` on smooth complete log-nef compactifications `X_Σ` of `K`-anisotropic
-algebraic tori `T` over arbitrary number fields `K`, with respect to the Batyrev–Tschinkel
-log-anticanonical toric height `H_{Σ, m}`):
+Proposition 6.10, with a full log-polynomial and power-saving refinement, on every smooth complete
+log-nef toric `K`-variety `X_Σ` descending effectively from `X_{Σ, E}` under Huruguen,
+`arXiv:0912.0676`, Theorem 1.22—in particular on all smooth projective log-nef equivariant
+compactifications `X_Σ` of `K`-anisotropic algebraic tori `T` over arbitrary number fields `K`,
+with respect to the Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}`):
 
 For every Galois extension `E / K` of number fields, every positive-dimensional `K`-anisotropic
 algebraic torus `T` split by `E` with character lattice `M` (`IsAnisotropicTorus ρ`), every smooth
 complete `Gal(E/K)`-equivariant fan `Σ` (`[Nonempty R]`), every `Gal(E/K)`-invariant positive
-orbifold weight vector `m : R → ℕ` (`m_i ≥ 1`) whose log-anticanonical divisor `-K_{X_Σ} - D_{Σ, m}`
-is nef (`IsLogAnticanonicalNef Σ m`), every quasi-Campana multiplicity set `M_mult ⊆ ℕ^R`
-(`QuasiCampanaMultiplicitySet Σ m M_mult`), and every finite set of places `S` of `K` containing
-`toricBadPlaces K E`:
-1. The Picard rank of `X_Σ` over `K` equals the number of `Gal(E/K)`-orbits of boundary rays
-   (`toricPicardRank Σ = rayOrbitCount Σ`), and `logAnticanonicalHeight Σ m` satisfies Northcott
-   finiteness on `T(K)`.
-2. There exist a real polynomial `P ∈ ℝ[X]` of exact degree `moermanLogExponent Σ m M_mult - 1`
-   with strictly positive leading coefficient `P.leadingCoeff > 0` and constants `δ > 0`, `C > 0`
-   such that for all `B ≥ 2`,
+orbifold weight vector `m : R → ℕ` (`m_i ≥ 1`) whose log-anticanonical support function is
+subadditive (`IsLogAnticanonicalNef Σ m`), every quasi-Campana multiplicity set `M_mult ⊆ ℕ^R`
+(`QuasiCampanaMultiplicitySet Σ m M_mult`, not required to be a monoid), and every finite set of
+places `S` of `K` containing `toricBadPlaces K E`:
+1. *(Auxiliary invariants and finiteness)* The `Gal(E/K)`-invariant toric Picard rank equals the
+   number of `Gal(E/K)`-orbits of boundary rays (`toricPicardRank Σ = rayOrbitCount Σ`), and
+   `logAnticanonicalHeight Σ m` satisfies Northcott finiteness on `T(K)`.
+2. *(Main power-saving asymptotic)* There exist a real polynomial `P ∈ ℝ[X]` of exact degree
+   `moermanLogExponent Σ m M_mult - 1` with strictly positive leading coefficient
+   `P.leadingCoeff > 0` and constants `δ > 0`, `C > 0` such that for all `B ≥ 2`,
    `|toricMPointCount Σ m M_mult S B - B · P(log B)| ≤ C · B^{1 - δ}`
-   on the open dense torus `T(K) = (X_Σ \ D_Σ)(K)` (corresponding to the thin boundary subset
-   `Z = D_Σ(K)` in Conjecture 1.4). Both `P.leadingCoeff > 0` and `δ > 0` are existential (no
-   explicit value for `δ` or identification of `P.leadingCoeff` with Moerman's conjectural
-   Tamagawa-measure constant formula in §8 is asserted). -/
+   on `T(K)` (giving `T(K) = (X_Σ \ D_Σ)(K)`, corresponding to the thin boundary subset
+   `Z = D_Σ(K)` in Conjecture 1.4, whenever `Σ` satisfies effective Galois descent to `X_Σ`). Both
+   `P.leadingCoeff > 0` and `δ > 0` are existential (no explicit value for `δ` or identification of
+   `P.leadingCoeff` with Moerman's conjectural Tamagawa-measure constant formula in §8 is asserted). -/
 theorem anisotropic_toric_quasi_campana_manin_power_saving
     {K E M R : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M]

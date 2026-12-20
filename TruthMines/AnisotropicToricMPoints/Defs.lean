@@ -13,12 +13,18 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Value
 
 Let `E / K` be a finite Galois extension of number fields with Galois group `G = Gal(E/K)`, `T` a
 `K`-anisotropic algebraic torus split by `E` with character lattice `M = X^*(T_E)` (`M^G = 0`), and
-`X_Σ` a smooth complete equivariant toric compactification of `T` defined by a regular complete
-`G`-invariant fan `Σ` in `N_ℝ = Hom_ℤ(M, ℝ)` with ray set `R = Σ(1)`. Given `G`-invariant positive
-integer orbifold weights `m : R → ℕ` (`m_i ≥ 1`), write
-`D_{Σ, m} = ∑_{θ ∈ R/G} (1 - 1/m_θ) D_θ` for the torus-invariant Campana `ℚ`-divisor on `X_Σ`
-such that the log-anticanonical `ℚ`-divisor class `L = -K_{X_Σ} - D_{Σ, m} = ∑_{i ∈ R} (1/m_i) D_i`
-is nef (and automatically big, since `1/m_i > 0` on all rays of the complete fan `Σ`).
+`Σ` a regular (smooth) complete `G`-invariant fan in `N_ℝ = Hom_ℤ(M, ℝ)` with ray set `R = Σ(1)`,
+defining a smooth complete `E`-toric variety `X_{Σ, E}` with a `G`-semilinear action. By Huruguen's
+Galois descent criterion (*J. Algebra* **340** (2011), 245–270, `arXiv:0912.0676`, Theorem 1.22),
+`X_{Σ, E}` descends effectively to a smooth complete equivariant toric `K`-variety (scheme) `X_Σ`
+with canonical smooth `𝒪_{K, S}`-scheme model `𝒳_Σ` if and only if every cone-orbit subfan `G · σ`
+is quasi-projective—which holds automatically whenever `X_{Σ, E}` is projective (in particular for
+every log-Fano pair with ample `-K_{X_{Σ, E}} - D_{Σ, m}`). Given `G`-invariant positive integer
+orbifold weights `m : R → ℕ` (`m_i ≥ 1`), write
+`D_{Σ, m} = ∑_{i ∈ R} (1 - 1/m_i) D_i` for the torus-invariant Campana `ℚ`-divisor such that the
+log-anticanonical `ℚ`-divisor class `L = -K_{X_{Σ, E}} - D_{Σ, m} = ∑_{i ∈ R} (1/m_i) D_i` is nef
+(subadditive piecewise-linear support function `ϕ_{Σ, m}`, automatically big since `1/m_i > 0` on
+all rays of the complete fan `Σ`).
 
 In *Manin's conjecture for `𝓜`-points* (`arXiv:2512.07654v3`, Feb 2026, Conjecture 1.4,
 Theorem 1.7, and Proposition 6.10), Boaz Moerman formulated a general Manin-type asymptotic
@@ -43,19 +49,23 @@ Previously:
   `TruthMines.NormFormCampanaManin` treated weak Campana points on the Picard-rank-`1` projective
   norm-form variety `ℙ^{d-1}_K` for `T = R_{E/K} 𝔾_m / 𝔾_m`.
 
-This module proves the **asymptotic and `(a, b)`-exponent portion of Moerman's Conjecture 1.4 with a
-log-polynomial and power-saving refinement** (full log-polynomial main term of exact degree
-`moermanLogExponent Σ m M_mult - 1`, existential strictly positive leading constant `c > 0` without
-asserting Moerman's §8 Tamagawa-constant formula, power-saving error `O(B^{1 - δ})` for some
-existential `δ > 0`, and points counted on the open dense torus `T(K) = (X_Σ \ D_Σ)(K)`,
-corresponding to the thin boundary subset `Z = D_Σ(K)`) across **all** quasi-Campana toric pairs
-`(X_Σ, 𝓜)`—and in particular for **ordinary Campana points**, **ordinary Darmon points** (root
-stacks `(X_Σ, ᵐ√D_Σ)`), and **weak Campana points**—on **all** smooth complete log-nef toric
-compactifications `X_Σ` of `K`-anisotropic algebraic tori `T` over arbitrary number fields `K`,
-using the canonical Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}` (*IMRN* 1995,
-Theorem 2.1.6; Shute–Streeter Definition 4.12). We also construct an explicit non-vacuity witness:
-the blown-up Picard-rank-`2` log-Fano toric `3`-fold `Bl_{P_0, P_1, P_2, P_3} ℙ^3_ℚ` over
-`E = ℚ(ζ_5)` with weights `(4, 2)`, proving the strict hierarchy
+This module establishes our counting theorem combinatorially on `T(K)` across **all** smooth
+complete `G`-equivariant fans `Σ` with nef log-anticanonical support function `ϕ_{Σ, m}` and **all**
+quasi-Campana multiplicity sets `M_mult ⊆ ℕ^R` (without requiring `M_mult` to be a monoid). Whenever
+`Σ` satisfies Huruguen's effective Galois descent condition to a `K`-variety `X_Σ` (in particular
+for **all** smooth projective log-nef equivariant compactifications `X_Σ` of `K`-anisotropic
+algebraic tori `T` over arbitrary number fields `K`), this proves the **asymptotic and
+`(a, b)`-exponent portion of Moerman's Conjecture 1.4 with a log-polynomial and power-saving
+refinement** (full log-polynomial main term of exact degree `moermanLogExponent Σ m M_mult - 1`,
+existential strictly positive leading constant `c > 0` without asserting Moerman's §8
+Tamagawa-constant formula, power-saving error `O(B^{1 - δ})` for some existential `δ > 0`, and
+points counted on the open dense torus `T(K) = (X_Σ \ D_Σ)(K)`, corresponding to the thin boundary
+subset `Z = D_Σ(K)`) with respect to the canonical Batyrev–Tschinkel log-anticanonical toric height
+`H_{Σ, m}` (*IMRN* 1995, Theorem 2.1.6; Shute–Streeter Definition 4.12)—with specialization
+corollaries for **ordinary Campana points**, **ordinary Darmon points** (root stacks
+`(X_Σ, ᵐ√D_Σ)`), and **weak Campana points**. We also construct an explicit projective log-Fano
+non-vacuity witness: the blown-up Picard-rank-`2` toric `3`-fold `Bl_{P_0, P_1, P_2, P_3} ℙ^3_ℚ`
+over `E = ℚ(ζ_5)` with weights `(4, 2)`, proving the strict hierarchy
 `2 = rank Pic(X_Σ) < b_Campana = b_Darmon < b_weak`.
 -/
 
@@ -89,9 +99,12 @@ structure TorusPoint (K E M : Type*) [Field K] [Field E] [Algebra K E] [AddCommG
       σ ((Additive.toMul (toHom m) : Eˣ) : E)
 
 /-- A smooth (regular), complete, `Gal(E/K)`-equivariant fan `Σ` in `N_ℝ = Hom_ℤ(M, ℝ)` with finite
-ray index type `R = Σ(1)`, defining a smooth complete toric compactification `X_Σ` of `T` over `K`
-(Voskresenskii 1982; Batyrev–Tschinkel, *IMRN* 1995, §1.2; Shute–Streeter, `arXiv:2410.02039`,
-Definitions 3.8–3.9). -/
+ray index type `R = Σ(1)`, defining a smooth complete `E`-toric variety `X_{Σ, E}` with a
+`Gal(E/K)`-semilinear action (Batyrev–Tschinkel, *IMRN* 1995, §1.2; Shute–Streeter,
+`arXiv:2410.02039`, Definitions 3.8–3.9); by Huruguen (*J. Algebra* **340** (2011), 245–270,
+`arXiv:0912.0676`, Theorem 1.22), `X_{Σ, E}` descends effectively to a toric `K`-variety (scheme)
+`X_Σ` if and only if every cone-orbit subfan `Gal(E/K) · σ` is quasi-projective (in particular
+whenever `X_{Σ, E}` is projective). -/
 structure SmoothCompleteToricFan {K E : Type*} [Field K] [Field E] [Algebra K E]
     (M : Type*) [AddCommGroup M] (ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M))
     (R : Type*) [Fintype R] [DecidableEq R] where
@@ -193,8 +206,9 @@ def gInvariantPrincipalToricDiv {K E M R : Type*} [Field K] [Field E] [Algebra K
     change a * d.1 i = (a * c) * (fan.rayGen i m : ℚ)
     rw [h i, mul_assoc]
 
-/-- Picard rank `rank Pic(X_Σ) = dim_ℚ Pic(X_Σ)_ℚ` of the smooth complete toric variety `X_Σ` over `K`
-(Batyrev–Tschinkel, *IMRN* 1995, Corollary 1.3.9; Moerman, `arXiv:2512.07654v3`, Proposition 4.31). -/
+/-- `Gal(E/K)`-invariant toric Picard rank `dim_ℚ (Pic(X_{Σ, E})_ℚ)^G` (equal to
+`rank Pic(X_Σ) = dim_ℚ Pic(X_Σ)_ℚ` whenever `X_{Σ, E}` descends effectively to a `K`-variety `X_Σ`;
+Batyrev–Tschinkel, *IMRN* 1995, Corollary 1.3.9; Moerman, `arXiv:2512.07654v3`, Proposition 4.31). -/
 def toricPicardRank {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) : ℕ :=
@@ -320,10 +334,11 @@ def torusFinValuation {K E M : Type*} [Field K] [NumberField K] [Field E] [Numbe
     rw [WithZero.log_mul h1 h2]
     omega
 
-/-- Local intersection multiplicity vector `mult_w(t) = (n_w(D_i, t))_{i ∈ R} ∈ ℕ^R` of `t ∈ T(K)`
-with the geometric toric prime boundary divisors `(D_i)_{i ∈ R}` on the canonical smooth toric
-integral model at a finite place `w : FinPlace E` (Moerman, `arXiv:2512.07654v3`, Definition 3.8 &
-Example 3.10; Shute–Streeter Proposition 4.8). -/
+/-- Local valuation ray-multiplicity vector `mult_w(t) = (n_w(D_i, t))_{i ∈ R} ∈ ℕ^R` of `t ∈ T(K)`
+with the geometric toric prime boundary divisors `(D_i)_{i ∈ R}` on `X_{Σ, 𝒪_{E, w}}` at a finite
+place `w : FinPlace E` (equal to the intersection multiplicities on the canonical smooth toric
+`𝒪_{K, S}`-model `𝒳_Σ` under effective Galois descent; Moerman, `arXiv:2512.07654v3`, Definition 3.8
+& Example 3.10; Shute–Streeter Proposition 4.8). -/
 def rayMult {K E M R : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (w : FinPlace E) (t : TorusPoint K E M ρ) : R → ℕ :=
@@ -410,10 +425,10 @@ def toricBadPlaces (K E : Type*) [Field K] [NumberField K] [Field E] [NumberFiel
     ∃ w : FinPlace E, Place.comap (algebraMap K E) (.fin w) = v ∧
       w.relE (algebraMap K E) ≠ 1}
 
-/-- A `K`-rational torus point `t ∈ T(K) = (X_Σ \ D_Σ)(K)` is an `𝒪_{K, S}`-integral `𝓜`-point on
-the canonical smooth toric model `(𝒳_Σ, 𝓜)` when at every finite place `w` of `E` lying above a
-place `v ∉ S` of `K`, its local intersection multiplicity vector `rayMult Σ w t ∈ ℕ^R` belongs to
-`M_mult` (Moerman, `arXiv:2512.07654v3`, Definitions 3.12, 3.15, & 3.20). -/
+/-- Combinatorial `𝒪_{K, S}`-integral `𝓜`-point predicate on `t ∈ T(K)`: at every finite place `w`
+of `E` lying above a place `v ∉ S` of `K`, the local ray-multiplicity vector `rayMult Σ w t ∈ ℕ^R`
+belongs to `M_mult` (characterizing `(𝒳_Σ, 𝓜)(𝒪_{K, S}) ∩ T(K)` whenever `Σ` satisfies effective
+Galois descent to `X_Σ`; Moerman, `arXiv:2512.07654v3`, Definitions 3.12, 3.15, & 3.20). -/
 def IsToricMPoint {K E M R : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (M_mult : Set (R → ℕ)) (S : Set (Place K))
@@ -421,9 +436,10 @@ def IsToricMPoint {K E M R : Type*} [Field K] [NumberField K] [Field E] [NumberF
   ∀ w : FinPlace E, Place.comap (algebraMap K E) (.fin w) ∉ S →
     rayMult fan w t ∈ M_mult
 
-/-- Counting function `N((𝒳_Σ, 𝓜)(𝒪_{K, S}) ∩ T(K), H_{Σ, m}, B)` of `𝒪_{K, S}`-integral `𝓜`-points
-on the open dense torus `T(K) = (X_Σ \ D_Σ)(K)` of Batyrev–Tschinkel log-anticanonical toric height
-at most `B` (Moerman, `arXiv:2512.07654v3`, Conjecture 1.4, with thin boundary subset `Z = D_Σ(K)`). -/
+/-- Counting function of `t ∈ T(K)` satisfying `IsToricMPoint Σ M_mult S t` with
+Batyrev–Tschinkel log-anticanonical toric height `logAnticanonicalHeight Σ m t ≤ B` (equal to
+`N((𝒳_Σ, 𝓜)(𝒪_{K, S}) ∩ T(K), H_{Σ, m}, B)` on `T(K) = (X_Σ \ D_Σ)(K)` under effective Galois
+descent; Moerman, `arXiv:2512.07654v3`, Conjecture 1.4, with thin boundary subset `Z = D_Σ(K)`). -/
 def toricMPointCount {K E M R : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (m : R → ℕ) (M_mult : Set (R → ℕ))
