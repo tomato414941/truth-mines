@@ -9,8 +9,6 @@ multiple can be assigned one colour of the first unit digit.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 32768
-set_option maxHeartbeats 3000000
 
 namespace TruthMines.RadoBoundedness
 
@@ -31,66 +29,174 @@ private def Avoids {p : ℕ} (b c : ZMod p) (T : Tile) : Prop :=
   ∀ u ∈ 0::T.digits, ∀ v ∈ 0::T.digits, ∀ w ∈ 0::T.digits,
     (u : ZMod p) + b*v + c*w ≠ 0 ∨ (u = 0 ∧ v = 0 ∧ w = 0)
 
+private lemma avoids_symm {p : ℕ} {b c : ZMod p} {T : Tile} (h : Avoids c b T) : Avoids b c T := by
+  intro u hu v hv w hw
+  rcases h u hu w hw v hv with hne | ⟨rfl, rfl, rfl⟩
+  · left; intro heq; apply hne; linear_combination heq
+  · exact Or.inr ⟨rfl, rfl, rfl⟩
+
 private def Good {p : ℕ} (b c : ZMod p) : Prop :=
   b*c*(1+b)*(1+c)*(b+c)*(1+b+c) ≠ 0
+
+private lemma good_symm {p : ℕ} {b c : ZMod p} (h : Good b c) : Good c b := by
+  intro h0; apply h; linear_combination h0
 
 private def Certified (p m : ℕ) (tiles : List Tile) : Prop :=
   (∀ t ∈ tiles, Covers p m t) ∧ ∀ b c : ZMod p, Good b c → ∃ t ∈ tiles, Avoids b c t
 
-/-- Five bits of a row at position `c` select a tile for the pair `b,c`. -/
-private def witness (tiles : List Tile) (nonempty : 0 < tiles.length)
-    (rows : List ℕ) (b c : ℕ) : Tile :=
-  let index := (rows.getD b 0 >>> (5*c)) % 32
-  tiles.get ⟨index % tiles.length, Nat.mod_lt _ nonempty⟩
+private def coversFast (p m : ℕ) (T : Tile) : Bool :=
+  (List.range m).all (fun i => T.scales.getD i 1 % p != 0) &&
+  let cov := (List.range m).flatMap fun i =>
+    let s := T.scales.getD i 1
+    T.digits.map fun u => (s * u) % p
+  (List.range (p - 1)).all fun r => cov.contains (r + 1)
 
-private def rowSafe (p b c : ℕ) (T : Tile) : Bool :=
-  let D := 0 :: T.digits
-  let neg := D.map fun u => (p - u%p)%p
-  T.digits.all (fun u => u%p != 0) &&
-    D.all fun v => D.all fun w => (v==0 && w==0) || !neg.contains ((b*v+c*w)%p)
-
-private def verifyRows (p : ℕ) (tiles : List Tile) (nonempty : 0 < tiles.length)
-    (rows : List ℕ) : Bool :=
-  (List.range p).all fun b => (List.range p).all fun c =>
-    (b*c*(1+b)*(1+c)*(b+c)*(1+b+c))%p == 0 ||
-      rowSafe p b c (witness tiles nonempty rows b c)
-
-private theorem certified_from_rows {p m : ℕ} (hp : 0 < p)
-    (tiles : List Tile) (nonempty : 0 < tiles.length) (rows : List ℕ)
-    (hcov : ∀ t ∈ tiles, Covers p m t) (check : verifyRows p tiles nonempty rows = true) :
-    Certified p m tiles := by
+private theorem covers_of_coversFast {p m : ℕ} (hp : 0 < p) {T : Tile}
+    (h : coversFast p m T = true) : Covers p m T := by
   let : NeZero p := ⟨hp.ne'⟩
-  refine ⟨hcov, ?_⟩
-  intro b c good
-  have h : (b.val*c.val*(1+b.val)*(1+c.val)*(b.val+c.val)*(1+b.val+c.val)) % p ≠ 0 := by
-    intro h0
-    apply good
-    have hh := (ZMod.natCast_eq_zero_iff _ p).mpr (Nat.dvd_of_mod_eq_zero h0)
-    push_cast at hh
-    simpa only [ZMod.natCast_zmod_val] using hh
-  simp only [verifyRows,List.all_eq_true,List.mem_range,Bool.or_eq_true,beq_iff_eq] at check
-  have hs := (check b.val b.val_lt c.val c.val_lt).resolve_left h
-  simp only [rowSafe,Bool.and_eq_true,List.all_eq_true,bne_iff_ne,Bool.or_eq_true,
-    beq_iff_eq,Bool.not_eq_true'] at hs
-  refine ⟨witness tiles nonempty rows b.val c.val,List.get_mem _ _,?_⟩
+  simp only [coversFast, Bool.and_eq_true, List.all_eq_true, List.mem_range, bne_iff_ne] at h
+  refine ⟨fun i h0 => ?_, fun x hx => ?_⟩
+  · exact h.1 i.val i.isLt (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ p).mp h0))
+  · have hpos : 0 < x.val := Nat.pos_of_ne_zero (fun hv => hx ((ZMod.val_eq_zero x).mp hv))
+    have hlt : x.val - 1 < p - 1 := by have := x.val_lt; omega
+    have hmem := List.contains_iff_mem.mp (h.2 (x.val - 1) hlt)
+    rw [Nat.sub_add_cancel hpos] at hmem
+    obtain ⟨i, hi, hu⟩ := List.mem_flatMap.mp hmem
+    obtain ⟨u, hu', heq⟩ := List.mem_map.mp hu
+    refine ⟨⟨i, List.mem_range.mp hi⟩, u, hu', ?_⟩
+    have hcast := congrArg (Nat.cast : ℕ → ZMod p) heq
+    simp only [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val] at hcast
+    exact hcast.symm
+
+private def negMaskOf (p : ℕ) : List ℕ → ℕ
+  | [] => 0
+  | u :: us => negMaskOf p us ||| (1 <<< ((p - u % p) % p))
+
+private theorem testBit_negMaskOf {p : ℕ} {ds : List ℕ} {u : ℕ} (hu : u ∈ ds) :
+    (negMaskOf p ds).testBit ((p - u % p) % p) = true := by
+  induction ds with
+  | nil => simp at hu
+  | cons a ds ih =>
+    simp only [negMaskOf, Nat.testBit_or, Bool.or_eq_true]
+    rcases List.mem_cons.mp hu with rfl | hmem
+    · right
+      rw [Nat.testBit_shiftLeft]
+      simp
+    · left; exact ih hmem
+
+private def rowSafeMask (p b c : ℕ) (ds : List ℕ) (nmask : ℕ) : Bool :=
+  ds.all fun v => ds.all fun w => (v == 0 && w == 0) || !nmask.testBit ((b * v + c * w) % p)
+
+private theorem avoids_of_rowSafeMask {p : ℕ} (hp : 0 < p) {b c : ZMod p} {T : Tile}
+    (hnz : T.digits.all (fun u => u % p != 0) = true)
+    (hs : rowSafeMask p b.val c.val (0 :: T.digits) (negMaskOf p (0 :: T.digits)) = true) :
+    Avoids b c T := by
+  let : NeZero p := ⟨hp.ne'⟩
+  simp only [List.all_eq_true, bne_iff_ne] at hnz
+  simp only [rowSafeMask, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true,
+    beq_iff_eq, Bool.not_eq_true'] at hs
   intro u hu v hv w hw
-  by_cases eqn : (u : ZMod p) + b*v+c*w = 0
+  by_cases eqn : (u : ZMod p) + b * v + c * w = 0
   · right
-    rcases hs.2 v hv w hw with ⟨rfl,rfl⟩ | missing
+    rcases hs v hv w hw with ⟨rfl, rfl⟩ | hbit
     · simp at eqn
       rcases List.mem_cons.mp hu with rfl | hu'
       · simp
-      · exact (hs.1 _ hu' (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff u p).mp eqn))).elim
+      · exact (hnz _ hu' (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff u p).mp eqn))).elim
     · exfalso
-      apply Bool.noConfusion ((List.contains_iff_mem.mpr ?_).symm.trans missing)
-      apply List.mem_map.mpr
-      refine ⟨u,hu,?_⟩
-      have H : -(u : ZMod p) = ↑(b.val*v+c.val*w) := by
+      have H : -(u : ZMod p) = ↑(b.val * v + c.val * w) := by
         push_cast
         simp only [ZMod.natCast_zmod_val]
         linear_combination -eqn
-      simpa only [ZMod.neg_val',ZMod.val_natCast] using congrArg ZMod.val H
+      have hval : (p - u % p) % p = (b.val * v + c.val * w) % p := by
+        simpa only [ZMod.neg_val', ZMod.val_natCast] using congrArg ZMod.val H
+      have htrue := testBit_negMaskOf (p := p) hu
+      rw [hval] at htrue
+      exact Bool.noConfusion (htrue.symm.trans hbit)
   · exact Or.inl eqn
+
+private def verifyPairsRows (p : ℕ) (tiles : Array Tile) (nonempty : 0 < tiles.size)
+    (rows : Array ℕ) : Bool :=
+  let masks := tiles.map (fun T => negMaskOf p (0 :: T.digits))
+  (List.range p).all fun b =>
+    let row := rows.getD b 0
+    (List.range (p - b)).all fun d =>
+      let c := b + d
+      (b * c * (1 + b) * (1 + c) * (b + c) * (1 + b + c)) % p == 0 ||
+        let idx := ((row >>> (5 * c)) % 32) % tiles.size
+        have hlt : idx < tiles.size := Nat.mod_lt _ nonempty
+        rowSafeMask p b c (0 :: tiles[idx].digits) (masks[idx]'(by simp [masks, hlt]))
+
+private theorem certified_from_rows_fast {p m : ℕ} (hp : 0 < p)
+    (tiles : Array Tile) (nonempty : 0 < tiles.size) (rows : Array ℕ)
+    (hcov : tiles.toList.all (fun T => coversFast p m T && T.digits.all (fun u => u % p != 0)) = true)
+    (check : verifyPairsRows p tiles nonempty rows = true) :
+    Certified p m tiles.toList := by
+  let : NeZero p := ⟨hp.ne'⟩
+  simp only [List.all_eq_true, Bool.and_eq_true] at hcov
+  refine ⟨fun t ht => covers_of_coversFast hp (hcov t ht).1, ?_⟩
+  have hle : ∀ b c : ZMod p, Good b c → b.val ≤ c.val → ∃ t ∈ tiles.toList, Avoids b c t := by
+    intro b c good hbc
+    have h : (b.val * c.val * (1 + b.val) * (1 + c.val) * (b.val + c.val) * (1 + b.val + c.val)) % p ≠ 0 := by
+      intro h0
+      apply good
+      have hh := (ZMod.natCast_eq_zero_iff _ p).mpr (Nat.dvd_of_mod_eq_zero h0)
+      push_cast at hh
+      simpa only [ZMod.natCast_zmod_val] using hh
+    simp only [verifyPairsRows, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at check
+    have hd : c.val - b.val < p - b.val := by have := c.val_lt; omega
+    have hpair := check b.val b.val_lt (c.val - b.val) hd
+    have hc_eq : b.val + (c.val - b.val) = c.val := Nat.add_sub_of_le hbc
+    simp only [hc_eq] at hpair
+    have hs := hpair.resolve_left h
+    let idx := (((rows[b.val]?.getD 0) >>> (5 * c.val)) % 32) % tiles.size
+    have hlt : idx < tiles.size := Nat.mod_lt _ nonempty
+    have hmem : tiles[idx] ∈ tiles.toList := Array.getElem_mem_toList hlt
+    refine ⟨tiles[idx], hmem, avoids_of_rowSafeMask hp (List.all_eq_true.mpr (hcov _ hmem).2) ?_⟩
+    simpa [Array.getElem_map] using hs
+  intro b c good
+  by_cases hbc : b.val ≤ c.val
+  · exact hle b c good hbc
+  · obtain ⟨t, ht, ha⟩ := hle c b (good_symm good) (by omega)
+    exact ⟨t, ht, avoids_symm ha⟩
+
+private def verifyPairsAny (p : ℕ) (tiles : List Tile) : Bool :=
+  let pairs := tiles.map (fun T => (0 :: T.digits, negMaskOf p (0 :: T.digits)))
+  (List.range p).all fun b =>
+    (List.range (p - b)).all fun d =>
+      let c := b + d
+      (b * c * (1 + b) * (1 + c) * (b + c) * (1 + b + c)) % p == 0 ||
+        pairs.any fun pm => rowSafeMask p b c pm.1 pm.2
+
+private theorem certified_any_fast {p m : ℕ} (hp : 0 < p) (tiles : List Tile)
+    (hcov : tiles.all (fun T => coversFast p m T && T.digits.all (fun u => u % p != 0)) = true)
+    (check : verifyPairsAny p tiles = true) :
+    Certified p m tiles := by
+  let : NeZero p := ⟨hp.ne'⟩
+  simp only [List.all_eq_true, Bool.and_eq_true] at hcov
+  refine ⟨fun t ht => covers_of_coversFast hp (hcov t ht).1, ?_⟩
+  have hle : ∀ b c : ZMod p, Good b c → b.val ≤ c.val → ∃ t ∈ tiles, Avoids b c t := by
+    intro b c good hbc
+    have h : (b.val * c.val * (1 + b.val) * (1 + c.val) * (b.val + c.val) * (1 + b.val + c.val)) % p ≠ 0 := by
+      intro h0
+      apply good
+      have hh := (ZMod.natCast_eq_zero_iff _ p).mpr (Nat.dvd_of_mod_eq_zero h0)
+      push_cast at hh
+      simpa only [ZMod.natCast_zmod_val] using hh
+    simp only [verifyPairsAny, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at check
+    have hd : c.val - b.val < p - b.val := by have := c.val_lt; omega
+    have hpair := check b.val b.val_lt (c.val - b.val) hd
+    have hc_eq : b.val + (c.val - b.val) = c.val := Nat.add_sub_of_le hbc
+    simp only [hc_eq] at hpair
+    have hs := hpair.resolve_left h
+    obtain ⟨pm, hpm, hsafe⟩ := List.any_eq_true.mp hs
+    obtain ⟨T, hT, rfl⟩ := List.mem_map.mp hpm
+    exact ⟨T, hT, avoids_of_rowSafeMask hp (List.all_eq_true.mpr (hcov T hT).2) hsafe⟩
+  intro b c good
+  by_cases hbc : b.val ≤ c.val
+  · exact hle b c good hbc
+  · obtain ⟨t, ht, ha⟩ := hle c b (good_symm good) (by omega)
+    exact ⟨t, ht, avoids_symm ha⟩
 
 private theorem from_tiles {p m : ℕ} (hp : p.Prime) (hm : 0 < m) {tiles : List Tile}
     (cert : Certified p m tiles) {a b c : ℤ}
@@ -140,25 +246,20 @@ private theorem from_tiles {p m : ℕ} (hp : p.Prime) (hm : 0 < m) {tiles : List
     exact (mul_eq_zero.mp H).resolve_left (mul_ne_zero ha (nz i))
   · simp at hn
 
-private theorem checked2 : Certified 2 1 [⟨[1], [1]⟩] := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked2 : Certified 2 1 [⟨[1], [1]⟩] :=
+  certified_any_fast (by decide) _ (by decide +kernel) (by decide +kernel)
 
-private theorem checked3 : Certified 3 2 [⟨[1], [1,2]⟩] := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked3 : Certified 3 2 [⟨[1], [1,2]⟩] :=
+  certified_any_fast (by decide) _ (by decide +kernel) (by decide +kernel)
 
-private theorem checked5 : Certified 5 4 [⟨[1], [1,2,3,4]⟩] := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked5 : Certified 5 4 [⟨[1], [1,2,3,4]⟩] :=
+  certified_any_fast (by decide) _ (by decide +kernel) (by decide +kernel)
 
-private theorem checked7 : Certified 7 6 [⟨[1], [1,2,3,4,5,6]⟩] := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked7 : Certified 7 6 [⟨[1], [1,2,3,4,5,6]⟩] :=
+  certified_any_fast (by decide) _ (by decide +kernel) (by decide +kernel)
 
-private theorem checked11 : Certified 11 10 [⟨[1], [1,2,3,4,5,6,7,8,9,10]⟩] := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked11 : Certified 11 10 [⟨[1], [1,2,3,4,5,6,7,8,9,10]⟩] :=
+  certified_any_fast (by decide) _ (by decide +kernel) (by decide +kernel)
 
 private def tiles13 : List Tile := [
   ⟨[1, 12], [1, 2, 3, 4, 5, 6]⟩,
@@ -166,9 +267,8 @@ private def tiles13 : List Tile := [
   ⟨[1, 2], [1, 4, 3, 12, 9, 10]⟩,
   ⟨[1, 5], [1, 12, 2, 11, 4, 9]⟩]
 
-private theorem checked13 : Certified 13 6 tiles13 := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked13 : Certified 13 6 tiles13 :=
+  certified_any_fast (by decide) tiles13 (by decide +kernel) (by decide +kernel)
 
 private def tiles17 : List Tile := [
   ⟨[1, 16], [1, 2, 3, 4, 5, 6, 7, 8]⟩,
@@ -176,9 +276,8 @@ private def tiles17 : List Tile := [
   ⟨[1, 2], [1, 4, 16, 13, 3, 12, 14, 5]⟩,
   ⟨[1, 3], [1, 9, 13, 15, 16, 8, 4, 2]⟩]
 
-private theorem checked17 : Certified 17 8 tiles17 := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked17 : Certified 17 8 tiles17 :=
+  certified_any_fast (by decide) tiles17 (by decide +kernel) (by decide +kernel)
 
 private def tiles19 : List Tile := [
   ⟨[1, 18], [1, 2, 3, 4, 5, 6, 7, 8, 9]⟩,
@@ -187,9 +286,8 @@ private def tiles19 : List Tile := [
   ⟨[1, 4, 16], [1, 7, 11, 2, 14, 3]⟩,
   ⟨[1, 3], [1, 9, 5, 7, 6, 16, 11, 4, 17]⟩]
 
-private theorem checked19 : Certified 19 9 tiles19 := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked19 : Certified 19 9 tiles19 :=
+  certified_any_fast (by decide) tiles19 (by decide +kernel) (by decide +kernel)
 
 private def tiles23 : List Tile := [
   ⟨[1, 22], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]⟩,
@@ -197,11 +295,10 @@ private def tiles23 : List Tile := [
   ⟨[1, 5], [1, 2, 4, 8, 16, 9, 18, 13, 3, 6, 12]⟩,
   ⟨[1, 9, 12], [1, 16, 3, 2, 5, 11, 15, 10]⟩]
 
-private theorem checked23 : Certified 23 11 tiles23 := by
-  unfold Certified Covers Avoids Good
-  decide +kernel
+private theorem checked23 : Certified 23 11 tiles23 :=
+  certified_any_fast (by decide) tiles23 (by decide +kernel) (by decide +kernel)
 
-private def tiles29 : List Tile := [
+private def tiles29 : Array Tile := #[
   ⟨[1, 4, 16], [1, 6, 7, 13, 20, 2, 12, 14, 26, 11]⟩,
   ⟨[1, 18, 5], [1, 3, 9, 27, 23, 11, 4, 12, 7, 21]⟩,
   ⟨[1, 19, 13], [1, 15, 22, 11, 20, 10, 5, 17, 23, 26]⟩,
@@ -216,7 +313,7 @@ private def tiles29 : List Tile := [
   ⟨[1, 3, 28, 26], [1, 16, 24, 7, 25, 23, 20]⟩,
   ⟨[1, 18, 26], [1, 2, 4, 8, 16, 3, 6, 12, 24, 19, 9]⟩]
 
-private def rows29 : List ℕ := [
+private def rows29 : Array ℕ := #[
   0, 1406323260106504186722590238918800605184, 85571730778163445960734556648342814720, 43561835196247114854258118428162844000288,
   46278486324321534406066361154446899150848, 170148973173409032058731957075579110400, 50510665231278660956969718173708484768, 220555104426577250052475763636782445397056,
   133603494119755008589643649168313939918912, 132117414664885059532383645847641389206560, 405659116827883081312658410800614637507584, 91280911201814901804497935459395915746304,
@@ -226,13 +323,10 @@ private def rows29 : List ℕ := [
   87410326493565070875229286980049040441408, 481934346989287367036760789214658335606816, 85070591773643968731034187413770469408, 44026691099963322704514409197647787229184,
   0]
 
-private theorem checked29 : Certified 29 11 tiles29 := by
-  apply certified_from_rows (by decide) tiles29 (by decide) rows29
-  · unfold Covers
-    decide +kernel
-  · decide +kernel
+private theorem checked29 : Certified 29 11 tiles29.toList :=
+  certified_from_rows_fast (by decide) tiles29 (by decide) rows29 (by decide +kernel) (by decide +kernel)
 
-private def tiles31 : List Tile := [
+private def tiles31 : Array Tile := #[
   ⟨[1, 25, 5], [1, 3, 9, 27, 19, 26, 16, 17, 20, 29]⟩,
   ⟨[1, 9, 19], [1, 16, 8, 4, 2, 3, 17, 24, 12, 6]⟩,
   ⟨[1, 13, 14], [1, 27, 16, 29, 8, 30, 4, 15, 2, 23]⟩,
@@ -244,7 +338,7 @@ private def tiles31 : List Tile := [
   ⟨[1, 20, 28], [1, 2, 4, 8, 16, 3, 6, 12, 24, 17]⟩,
   ⟨[1, 3, 13], [1, 27, 16, 29, 8, 30, 4, 15, 2, 23]⟩]
 
-private def rows31 : List ℕ := [
+private def rows31 : Array ℕ := #[
   0, 2764794312362263430248906224185664077856, 54449166439509473277250560049536847314944, 6808519976657151219011460442137491996672,
   8019502617081398801065021470339501056, 89202980794163057385350186807734883095412768, 90641694685645771832620362320872949737885824, 49000663432803298144275682120913442046976,
   48784241251334552794630293790965136969695232, 135199628978636337679862859904358810841513984, 46085128162976520629424790621356480909017088, 1361129467683753967411656073490354704384,
@@ -254,13 +348,10 @@ private def rows31 : List ℕ := [
   6805647341072912978021663104513597312000, 44602894062189878527098955339026438792675360, 138078466950636961758859331232476839566024768, 2722258936833228752073608196021955855360,
   44605573785667161254833488384428080246030336, 1397922498607242496577812156163850372120576, 0]
 
-private theorem checked31 : Certified 31 11 tiles31 := by
-  apply certified_from_rows (by decide) tiles31 (by decide) rows31
-  · unfold Covers
-    decide +kernel
-  · decide +kernel
+private theorem checked31 : Certified 31 11 tiles31.toList :=
+  certified_from_rows_fast (by decide) tiles31 (by decide) rows31 (by decide +kernel) (by decide +kernel)
 
-private def tiles37 : List Tile := [
+private def tiles37 : Array Tile := #[
   ⟨[1, 31, 36, 6], [1, 2, 4, 8, 16, 32, 27, 17, 34]⟩,
   ⟨[1, 2, 4, 8], [1, 16, 34, 26, 9, 33, 10, 12, 7]⟩,
   ⟨[1, 17, 30, 29], [1, 12, 33, 26, 16, 7, 10, 9, 34]⟩,
@@ -282,7 +373,7 @@ private def tiles37 : List Tile := [
   ⟨[1, 2, 4, 13], [1, 16, 34, 26, 9, 33, 10, 12, 7]⟩,
   ⟨[1, 2, 30, 17], [1, 16, 34, 26, 9, 33, 10, 12, 7]⟩]
 
-private def rows37 : List ℕ := [
+private def rows37 : Array ℕ := #[
   0, 3281164175666213410604696331297417716794807495459872, 140715293723736855299270247243067520434206783079456, 95781153993216793064600403728471732769521286598689824,
   146664750752631273180445203736535604478229769666237504, 374147362867330176767543354406718452607277476085792, 194651557249452973568772548017378648109658197818704928, 254438300678181535967006576561375071230949434851456,
   670482286193977531607860242936014152183730584875448416, 16462583560758265913861622810972281355137404098510912, 140533166323805245346198434321462618321054620188704, 143673104093442390059842156523509378119710128029565984,
@@ -294,13 +385,10 @@ private def rows37 : List ℕ := [
   798045859588332705618144120087504354350683949891744, 262019844699561391356699665102638853113327837864004800, 193760086745495595534976049387618611637627725597900864, 102001350989044030314373445107928472116334757785174016,
   0]
 
-private theorem checked37 : Certified 37 11 tiles37 := by
-  apply certified_from_rows (by decide) tiles37 (by decide) rows37
-  · unfold Covers
-    decide +kernel
-  · decide +kernel
+private theorem checked37 : Certified 37 11 tiles37.toList :=
+  certified_from_rows_fast (by decide) tiles37 (by decide) rows37 (by decide +kernel) (by decide +kernel)
 
-private def tiles41 : List Tile := [
+private def tiles41 : Array Tile := #[
   ⟨[1, 32, 40, 9], [1, 6, 36, 11, 25, 27, 39, 29, 10, 19]⟩,
   ⟨[1, 10, 18, 16, 37], [1, 6, 36, 11, 25, 27, 39, 29]⟩,
   ⟨[1, 36, 25, 39], [1, 10, 18, 16, 37, 6, 19, 26, 14, 17]⟩,
@@ -319,7 +407,7 @@ private def tiles41 : List Tile := [
   ⟨[1, 6, 36, 34], [1, 25, 10, 4, 18, 40, 16, 31, 37, 23]⟩,
   ⟨[1, 6, 39, 11], [1, 25, 10, 4, 18, 40, 16, 31, 37, 23]⟩]
 
-private def rows41 : List ℕ := [
+private def rows41 : Array ℕ := #[
   0, 1619945112568068333202657323109813621819526471984028386336, 6006791710941266724592844306556079935727295562879008, 50220022548555184817702437441681874087260903395056695684160,
   20400963766814939416106300418809421445185290344879580315776, 1863514583538928925552365463633831617642428531011088318656, 3189123222003465269206568658821217974877269320244307984416, 50217101230620225795393979407742226730957967122904500933792,
   1496670447726873140579284083194787588167623570882688, 51985411435715607488087761569869176616857002901125778673728, 1544807230658767048189622949314567985128344033165344, 50216814029334953715464760604892917136472391828955975390240,
@@ -332,11 +420,8 @@ private def rows41 : List ℕ := [
   6332319471189514202236418069552431341381543181219786719264, 1620039350099355877631831359204148422531273823885056802848, 53410582483666841061675106139775025876195775727952131522592, 51786090817903725175290835756135460299729062234791958577152,
   0]
 
-private theorem checked41 : Certified 41 11 tiles41 := by
-  apply certified_from_rows (by decide) tiles41 (by decide) rows41
-  · unfold Covers
-    decide +kernel
-  · decide +kernel
+private theorem checked41 : Certified 41 11 tiles41.toList :=
+  certified_from_rows_fast (by decide) tiles41 (by decide) rows41 (by decide +kernel) (by decide +kernel)
 
 end AuxiliaryUnitTiles
 

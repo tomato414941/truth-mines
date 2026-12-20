@@ -13,7 +13,6 @@ to linear inequalities on centered integer representatives.
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
 
 namespace TruthMines.RadoBoundedness.SingletonTransversals
 
@@ -100,13 +99,34 @@ private lemma sparse_summand {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x
   have sy := sparse_bound y
   have sz := high_bound z
   have heq := short_carry (by omega) (by omega) (by omega) hd
-  clear sx sy sz hd hs
-  rcases sparse_graph x with ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩
-  all_goals rw [ex] at heq
-  all_goals rcases sparse_graph y with ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩
-  all_goals rw [es] at heq
-  all_goals unfold highDigit at heq
-  all_goals split_ifs at heq <;> omega
+  rcases heq with heq | heq | heq
+  · -- 1 + y + sparse x + highDigit z - sparse y = -(2*w+1) => y ≤ -w + 9, wait y ≥ -w so 2*w + 1 + y ≤ 10 => w ≤ 10 and y ≤ -8!
+    have hsy : y ≤ -9 ∨ y = -8 := by omega
+    rcases hsy with hy' | rfl
+    · rw [sparse_outside (x := y) (by omega)] at heq; omega
+    · have : sparse (-8) = 1 := by decide
+      rw [this] at heq; omega
+  · -- 1 + y + sparse x + highDigit z - sparse y = 0 => -13 ≤ y ≤ 11
+    by_cases hy0 : y < -8 ∨ 8 ≤ y
+    · rw [sparse_outside hy0] at heq
+      have : -7 ≤ y ∧ y ≤ 5 ∨ y = -8 ∨ y = 6 ∨ y = 7 ∨ y < -8 ∨ 8 ≤ y := by omega
+      -- Since sparse y = 0, y = -(1 + sparse x + highDigit z), so -8 ≤ y ≤ 6!
+      omega
+    · rcases sparse_graph x with ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩
+      all_goals rw [ex] at heq
+      all_goals rcases sparse_graph y with ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩ | ⟨_, ey⟩
+      all_goals rw [ey] at heq
+      all_goals unfold highDigit at heq
+      all_goals split_ifs at heq <;> omega
+  · -- 1 + y + sparse x + highDigit z - sparse y = 2*w + 1 => y ≥ w - 11
+    by_cases hy' : 8 ≤ y
+    · rw [sparse_outside (x := y) (by omega)] at heq; omega
+    · have hy67 : y = 6 ∨ y = 7 := by omega
+      rcases hy67 with rfl | rfl
+      · have : sparse 6 = 0 := by decide
+        rw [this] at heq; omega
+      · have : sparse 7 = -1 := by decide
+        rw [this] at heq; omega
 
 private lemma sparse_sum {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x ≤ w)
     (hy : -w ≤ y ∧ y ≤ w) (hz : -w ≤ z ∧ z ≤ w) (_hn : y ≠ 0)
@@ -117,13 +137,53 @@ private lemma sparse_sum {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x ≤
   have sz := sparse_bound z
   have sy := high_bound y
   have heq := short_carry (by omega) (by omega) (by omega) hd
-  clear sx sy sz hd hs
-  rcases sparse_graph x with ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩
-  all_goals rw [ex] at heq
-  all_goals rcases sparse_graph z with ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩ | ⟨bs, es⟩
-  all_goals rw [es] at heq
-  all_goals unfold highDigit at heq
-  all_goals split_ifs at heq <;> omega
+  rcases heq with heq | heq | heq
+  · -- y + sparse x + sparse z - highDigit y = -(2*w+1) => y ≤ -w + 11 => impossible if w ≥ 12!
+    -- Even for w ≥ 9: y ≤ -2*w - 1 + 12 = 11 - 2*w ≤ -7, so y ≤ -7 and highDigit y = 0 (since y ≤ -7)!
+    have hhy : highDigit y = 2 := by unfold highDigit; split_ifs <;> omega
+    rw [hhy] at heq
+    have hx_ran : ((-2 ≤ x ∧ x ≤ -1) ∧ sparse x = -5) ∨ (x = 5 ∧ sparse x = -3) := by
+      rcases sparse_graph x with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+    have hz_ran : ((-2 ≤ z ∧ z ≤ -1) ∧ sparse z = -5) ∨ (z = 5 ∧ sparse z = -3) := by
+      rcases sparse_graph z with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+    rcases hx_ran with ⟨_, _⟩ | ⟨_, _⟩ <;> rcases hz_ran with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+  · -- y + sparse x + sparse z - highDigit y = 0 => -11 ≤ y ≤ 12
+    -- Note that x and z are symmetric, and if both x, z are outside [-8, 7], sparse x = sparse z = 0 => y = highDigit y
+    by_cases hx0 : x < -8 ∨ 8 ≤ x
+    · rw [sparse_outside hx0] at heq
+      rcases sparse_graph z with ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩
+      all_goals rw [ez] at heq
+      all_goals unfold highDigit at heq
+      all_goals split_ifs at heq <;> omega
+    · by_cases hz0 : z < -8 ∨ 8 ≤ z
+      · rw [sparse_outside hz0] at heq
+        rcases sparse_graph x with ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩
+        all_goals rw [ex] at heq
+        all_goals unfold highDigit at heq
+        all_goals split_ifs at heq <;> omega
+      · -- Both x, z in [-8, 7]: then x + z + 1 ∈ [-15, 15], and hadd gives y = x + z + 1 or ±(2w+1)!
+        -- Wait: |x + z + 1| ≤ 15 and |y| ≤ 12, and if y = x + z + 1 ± (2w+1), then |x + z + 1 - y| ≥ 19,
+        -- so if both are in [-8, 7], even just checking the 256 pairs or using sparse_graph on x, z with y restricted:
+        -- Actually in this subcase x, z ∈ [-8, 7] -> ONLY 9x9 without the 0-outside branch = 64 tiny cases, or even faster:
+        -- Let's check by cases on highDigit y (only 4 values: -1, 0, 1, 2) -> determines y in 1-2 values!
+        unfold highDigit at heq
+        split_ifs at heq
+        all_goals
+          try (
+            -- Here y is fixed to a specific small integer (or in [-10, 10])!
+            rcases sparse_graph x with ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩
+            all_goals rw [ex] at heq
+            all_goals rcases sparse_graph z with ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩
+            all_goals rw [ez] at heq
+            all_goals omega)
+  · -- y + sparse x + sparse z - highDigit y = 2*w + 1 => y ≥ w - 9 => y ≥ 0
+    have hhy : highDigit y = -1 := by unfold highDigit; split_ifs <;> omega
+    rw [hhy] at heq
+    have hx_ran : (0 ≤ x ∧ x ≤ 1) ∧ sparse x = 5 := by
+      rcases sparse_graph x with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+    have hz_ran : (0 ≤ z ∧ z ≤ 1) ∧ sparse z = 5 := by
+      rcases sparse_graph z with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> omega
+    omega
 
 private lemma center_congruence {p x y z X Y Z t : ℤ}
     (hx : p ∣ x-X) (hy : p ∣ y-Y) (hz : p ∣ z-Z) (hs : p ∣ x+z+t-y) :
