@@ -2509,8 +2509,10 @@ private lemma unsmooth_iter
     exact hbd_n hw'
 
 /-- **Shifted-Contour Tauberian Theorem for Quasi-Campana `𝓜`-Points on Smooth Complete Log-Nef
-Compactifications of Anisotropic Algebraic Tori** (proving the unconditional power-saving
-log-polynomial asymptotic of Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Proposition 6.10):
+Compactifications of Anisotropic Algebraic Tori** (establishing the asymptotic and `(a, b)`-exponent
+portion of Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Proposition 6.10, with respect to the
+Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}`, with a power-saving log-polynomial
+refinement and leaving Moerman's §8 Tamagawa-measure leading-constant formula outside scope):
 extracts a real polynomial `P ∈ ℝ[X]` of exact degree
 `rayOrbitCount Σ + criticalMultiRayOrbitCount Σ m M_mult - 1` with strictly positive leading
 coefficient `P.leadingCoeff > 0` and constants `δ > 0`, `C > 0` such that

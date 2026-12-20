@@ -587,8 +587,10 @@ theorem anisotropic_toric_quasi_campana_manin_power_saving
   rwa [toricPicardRank_eq_rayOrbitCount h_aniso fan]
 
 /-- **Leading-Term Log-Manin Asymptotic Corollary for Quasi-Campana `𝓜`-Points on Smooth Complete
-Log-Nef Compactifications of Anisotropic Algebraic Tori** (Moerman, `arXiv:2512.07654v3`,
-Conjecture 1.4 & Proposition 6.10):
+Log-Nef Compactifications of Anisotropic Algebraic Tori** (proving the asymptotic and
+`(a, b)`-exponent portion of Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Proposition 6.10, for
+the log-anticanonical class `-K_{X_Σ} - D_{Σ, m}` equipped with the Batyrev–Tschinkel toric height
+`H_{Σ, m}`, without asserting Moerman's §8 Tamagawa-measure constant identification):
 `toricMPointCount Σ m M_mult S B ∼ c B (log B)^{moermanLogExponent Σ m M_mult - 1}` as `B → ∞`
 for some existential constant `c > 0`. -/
 theorem anisotropic_toric_quasi_campana_manin_asymptotic
@@ -615,10 +617,12 @@ theorem anisotropic_toric_quasi_campana_manin_asymptotic
   rw [← hdeg]
   exact tendsto_ratio_of_log_poly_power_saving hc hδ hC hbound
 
-/-- **Power-Saving Manin Asymptotic for Ordinary Campana Points on Non-Split Anisotropic Toric
-Orbifolds** (proving Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7 for ordinary
-Campana `𝒪_{K, S}`-points on `(X_Σ, D_{Σ, m})` without Shute–Streeter's boundary-smoothness
-restriction `ℬ' = ∅`):
+/-- **Specialization Corollary: Power-Saving Manin Asymptotic for Ordinary Campana Points on
+Non-Split Anisotropic Toric Orbifolds** (establishing the asymptotic and `(a, b)`-exponent portion
+of Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7, with respect to the
+Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}`, for ordinary Campana `𝒪_{K, S}`-points
+on `(X_Σ, D_{Σ, m})` without Shute–Streeter's boundary-smoothness restriction `ℬ' = ∅`, and
+leaving Moerman's §8 Tamagawa-measure formula for the leading constant outside scope):
 the logarithmic exponent equals `toricPicardRank Σ + singleOrbitCriticalOrbitCount Σ m`
 (`rank Pic(X_Σ) + #(ℬ' / G)`), and the counting function on `T(K)` satisfies
 `B P(log B) + O(B^{1 - δ})` with `deg P = toricPicardRank Σ + singleOrbitCriticalOrbitCount Σ m - 1`
@@ -659,10 +663,13 @@ theorem anisotropic_toric_campana_manin_power_saving
   rw [hexp] at hdeg
   exact ⟨P, δ, C, hdeg, hc, hδ, hC, hbound⟩
 
-/-- **Power-Saving Manin Asymptotic for Ordinary Darmon Points (Integral Points on Non-Split Toric
-Root Stacks `(X_Σ, ᵐ√D_Σ)`)** (proving Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7
-for ordinary Darmon `𝒪_{K, S}`-points on `(X_Σ, D_{Σ, m})` without Shute–Streeter's
-boundary-smoothness restriction `ℬ' = ∅`):
+/-- **Specialization Corollary: Power-Saving Manin Asymptotic for Ordinary Darmon Points (Integral
+Points on Non-Split Toric Root Stacks `(X_Σ, ᵐ√D_Σ)`)** (establishing the asymptotic and
+`(a, b)`-exponent portion of Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7, with
+respect to the Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}`, for ordinary Darmon
+`𝒪_{K, S}`-points on `(X_Σ, D_{Σ, m})` without Shute–Streeter's boundary-smoothness restriction
+`ℬ' = ∅`, and leaving Moerman's §8 Tamagawa-measure formula for the leading constant outside
+scope):
 the logarithmic exponent equals `toricPicardRank Σ + singleOrbitCriticalOrbitCount Σ m`
 (`rank Pic(X_Σ) + #(ℬ' / G)`), and the counting function on `T(K)` satisfies
 `B P(log B) + O(B^{1 - δ})` with `deg P = toricPicardRank Σ + singleOrbitCriticalOrbitCount Σ m - 1`
@@ -703,9 +710,12 @@ theorem anisotropic_toric_darmon_manin_power_saving
   rw [hexp] at hdeg
   exact ⟨P, δ, C, hdeg, hc, hδ, hC, hbound⟩
 
-/-- **Power-Saving Manin Asymptotic for Weak Campana Points on Smooth Complete Log-Nef
-Compactifications of Anisotropic Algebraic Tori** (proving Moerman, `arXiv:2512.07654v3`,
-Conjecture 1.4 & Theorem 1.7 for weak Campana `𝒪_{K, S}`-points on `(X_Σ, D_{Σ, m})`):
+/-- **Specialization Corollary: Power-Saving Manin Asymptotic for Weak Campana Points on Smooth
+Complete Log-Nef Compactifications of Anisotropic Algebraic Tori** (establishing the asymptotic and
+`(a, b)`-exponent portion of Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7, with
+respect to the Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m}`, for weak Campana
+`𝒪_{K, S}`-points on `(X_Σ, D_{Σ, m})`, and leaving Moerman's §8 Tamagawa-measure formula for the
+leading constant outside scope):
 the logarithmic exponent equals `toricPicardRank Σ + allCriticalOrbitCount Σ m`
 (`rank Pic(X_Σ) + #(ℬ / G)`), and the counting function on `T(K)` satisfies
 `B P(log B) + O(B^{1 - δ})` with `deg P = toricPicardRank Σ + allCriticalOrbitCount Σ m - 1` and

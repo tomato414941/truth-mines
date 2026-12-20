@@ -78,10 +78,13 @@ $\sum_{i \in R} n_i / m_i = 1$.
 * [`anisotropic_toric_quasi_campana_manin_power_saving`](Main.lean) (together with its leading-term
   asymptotic corollary [`anisotropic_toric_quasi_campana_manin_asymptotic`](Main.lean)) proves the
   **asymptotic and $(a, b)$-exponent portion of Moerman's Conjecture 1.4 (`arXiv:2512.07654v3`)
-  with a full log-polynomial and power-saving refinement** (leaving Moerman's §8 Tamagawa-measure
-  formula for the leading constant outside scope) across **all** quasi-Campana multiplicity sets
-  $M_{\mathrm{mult}}$ on **all** smooth complete log-nef compactifications $X_\Sigma$ of
-  positive-dimensional $K$-anisotropic algebraic tori $T$ over arbitrary number fields $K$:
+  for the log-anticanonical class $L = -K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}$ equipped with the
+  canonical Batyrev–Tschinkel toric height $H_{\Sigma, \mathbf{m}}$, with a full log-polynomial and
+  power-saving refinement** (leaving other big and nef divisor classes $L$, arbitrary non-canonical
+  smooth adelic metrics, and Moerman's §8 Tamagawa-measure formula for the leading constant outside
+  scope) across **all** quasi-Campana multiplicity sets $M_{\mathrm{mult}}$ on **all** smooth
+  complete log-nef compactifications $X_\Sigma$ of positive-dimensional $K$-anisotropic algebraic
+  tori $T$ over arbitrary number fields $K$:
   1. Because $T$ is $K$-anisotropic ($M^G = \{0\}$), there are no nontrivial $G$-invariant principal
      toric divisors (`gInvariantPrincipalToricDiv`), so the $G$-invariant toric Picard rank
      ([`toricPicardRank`](Defs.lean)) satisfies
@@ -110,9 +113,10 @@ $\sum_{i \in R} n_i / m_i = 1$.
      leading constant $c > 0$ and the power-saving exponent $\delta > 0$ are quantified
      existentially (neither an explicit numerical value for $\delta$ nor an identification of $c$
      with Moerman's conjectural Tamagawa-measure constant in `arXiv:2512.07654v3`, §8 is asserted).
-* Specializing $M_{\mathrm{mult}}$ yields unconditional power-saving Manin asymptotics and exact
-  exponent evaluations matching Moerman's Theorem 1.7 (`arXiv:2512.07654v3`) across all three
-  classical semi-integral regimes on non-split anisotropic toric orbifolds:
+* Specializing $M_{\mathrm{mult}}$ in [`anisotropic_toric_quasi_campana_manin_power_saving`](Main.lean)
+  yields three corollaries giving power-saving Manin asymptotics (with existential $c > 0$ and
+  $\delta > 0$) and exact exponent evaluations matching Moerman's Theorem 1.7 (`arXiv:2512.07654v3`)
+  across all three classical semi-integral regimes on non-split anisotropic toric orbifolds:
   * **Ordinary Campana points** ([`campanaMultiplicitySet`](Defs.lean)):
     [`anisotropic_toric_campana_manin_power_saving`](Main.lean) proves
     `moermanLogExponent = toricPicardRank + singleOrbitCriticalOrbitCount`
@@ -138,16 +142,23 @@ $\sum_{i \in R} n_i / m_i = 1$.
     ($1 - 1 / m_i = 0$) boundary components unconstrained—reconciled with Moerman's literal
     Definition 3.24 (`arXiv:2512.07654v3`, which requires $n = 0$ when $\sum_{m_i > 1} n_i / m_i < 1$
     on the retained divisor tuple) by omitting zero-coefficient boundary divisors from the pair,
-    and coinciding verbatim whenever $m_i \ge 2$ for all $i \in R$.
-* [`blownUpP3_cyclotomic5_logFano_jump_witness`](Main.lean) constructs an explicit smooth complete
-  $G$-equivariant toric variety $X_\Sigma$ of Picard rank $2$ ($8$ rays in two $C_4$-orbits and
-  $12$ maximal $3$-dimensional cones, obtained by equivariantly blowing up the four
-  $\mathbb{Q}(\zeta_5)$-conjugate torus-fixed points of $\mathbb{P}_{\mathbb{Q}}^3$ for the
-  $3$-dimensional norm-$1$ torus of $E / K = \mathbb{Q}(\zeta_5) / \mathbb{Q}$) equipped with
-  orbifold weights $(4, 2)$ on the strict-transform and exceptional orbits (both $\ge 2$), and
-  formally proves with zero `sorry` that $(X_\Sigma, D_{\Sigma, (4, 2)})$ is anisotropic and
-  log-nef (`toricPicardRank = 2`, `0 < singleOrbitCriticalOrbitCount`) with the **strict**
-  three-way exponent separation:
+    and coinciding verbatim whenever $m_i \ge 2$ for all $i \in R$; moreover, retaining $m_i = 1$
+    rays leaves `allCriticalOrbitCount` unchanged because any vector of weighted sum $1$ supported
+    on $m_j = 1$ rays equals a single-ray vector $e_j = m_j e_j$, which is excluded from
+    multi-ray critical vectors.
+* **Satisfiability / non-vacuity witness** ([`blownUpP3_cyclotomic5_logFano_jump_witness`](Main.lean)):
+  constructs an explicit smooth complete $G$-equivariant toric variety $X_\Sigma$ of Picard rank $2$
+  ($8$ rays in two $C_4$-orbits and $12$ maximal $3$-dimensional cones, obtained by equivariantly
+  blowing up the four $\mathbb{Q}(\zeta_5)$-conjugate torus-fixed points of $\mathbb{P}_{\mathbb{Q}}^3$
+  for the $3$-dimensional projective norm-form torus
+  $\operatorname{Res}_{E/\mathbb{Q}}\mathbb{G}_m / \mathbb{G}_m$ of the cyclic degree-$4$ extension
+  $E / K = \mathbb{Q}(\zeta_5) / \mathbb{Q}$, which is isomorphic to the norm-one torus
+  $R^{(1)}_{E/\mathbb{Q}}\mathbb{G}_m$ since $\operatorname{Gal}(E/\mathbb{Q}) \cong C_4$ is cyclic)
+  equipped with orbifold weights $(4, 2)$ on the strict-transform and exceptional orbits (both
+  $\ge 2$), and formally verifies that $(X_\Sigma, D_{\Sigma, (4, 2)})$ simultaneously satisfies
+  all hypotheses of the main theorem (`IsAnisotropicTorus`, `IsLogAnticanonicalNef`,
+  `toricPicardRank = 2`, `0 < singleOrbitCriticalOrbitCount`) in the higher-Picard-rank regime with
+  the **strict** three-way exponent separation:
 
   $$
   2 = \operatorname{rank}\operatorname{Pic}(X_\Sigma)
@@ -204,18 +215,24 @@ $\sum_{i \in R} n_i / m_i = 1$.
   rational points ($m_i = 1$) and Picard-rank-$1$ norm-form projective space $\mathbb{P}_K^{d-1}$:**
   [Victor Batyrev and Yuri Tschinkel, *IMRN* (1995), 591–635 (`alg-geom/9411009`)](https://arxiv.org/abs/alg-geom/9411009)
   treated rational points ($m_i = 1$) on smooth compactifications of anisotropic tori, while
-  [Sam Streeter, *Math. Z.* **301** (2022), 627–664](https://doi.org/10.1007/s00209-021-02922-4)
+  [Sam Streeter, *Math. Z.* **301** (2022), 627–664, §3 eq. (3.2) (`arXiv:2009.01106`)](https://doi.org/10.1007/s00209-021-02922-4)
   (for $[E : K]$ prime or $\gcd([E : K], m) = 1$) and [`NormFormCampanaManin`](../NormFormCampanaManin/README.md)
   (for general Galois extensions $E / K$ and weights $m \ge 2$) treated only the Picard-rank-$1$
-  projective-space compactification $X_\Sigma = \mathbb{P}_K^{d-1}$ of the norm-$1$ torus
-  $R^1_{E/K}\mathbb{G}_m$ with its single $K$-irreducible boundary hypersurface $Z(N_\omega)$ (where
-  ordinary Campana and weak Campana points coincide and Darmon points / arbitrary quasi-Campana
-  multiplicity sets are not treated). The present module generalizes the harmonic-analytic and
-  Mackey idèle-transfer method from $\mathbb{P}_K^{d-1}$ to **arbitrary** $K$-anisotropic algebraic
-  tori $T$, **arbitrary** smooth complete $G$-equivariant fans $\Sigma$ of any Picard rank
-  $\#(R / G) \ge 1$ with orbit-varying weights $\mathbf{m}$, and **arbitrary** quasi-Campana
-  multiplicity sets $\mathcal{M}$ (unifying ordinary Campana, ordinary Darmon, and weak Campana
-  points in a single theorem).
+  projective-space compactification $X_\Sigma = \mathbb{P}_K^{d-1}$ of the projective norm-form
+  torus $\operatorname{Res}_{E/K}\mathbb{G}_m / \mathbb{G}_m$ with its single $K$-irreducible
+  boundary hypersurface $Z(N_\omega)$ (where ordinary Campana and weak Campana points coincide and
+  Darmon points / arbitrary quasi-Campana multiplicity sets are not treated; note that
+  $\operatorname{Res}_{E/K}\mathbb{G}_m / \mathbb{G}_m$ is isomorphic to the norm-one torus
+  $R^{(1)}_{E/K}\mathbb{G}_m$ when $E / K$ is cyclic, as in our $\mathbb{Q}(\zeta_5) / \mathbb{Q}$
+  witness above, whereas for non-cyclic Galois extensions such as biquadratic extensions these tori
+  need not be isomorphic, having character-lattice Galois coinvariants $C_2 \times C_2$ and $C_4$,
+  respectively). The present module generalizes the harmonic-analytic and Mackey idèle-transfer
+  method from $\mathbb{P}_K^{d-1}$ to **arbitrary** $K$-anisotropic algebraic tori $T$ (including
+  both projective norm-form tori $\operatorname{Res}_{E/K}\mathbb{G}_m / \mathbb{G}_m$ and norm-one
+  tori $R^{(1)}_{E/K}\mathbb{G}_m$), **arbitrary** smooth complete $G$-equivariant fans $\Sigma$ of
+  any Picard rank $\#(R / G) \ge 1$ with orbit-varying weights $\mathbf{m}$, and **arbitrary**
+  quasi-Campana multiplicity sets $\mathcal{M}$ (unifying ordinary Campana, ordinary Darmon, and
+  weak Campana points in a single theorem).
 
 ## Proof Architecture
 
@@ -225,20 +242,37 @@ $\sum_{i \in R} n_i / m_i = 1$.
    archimedean and ramified places), Poisson summation on $T(\mathbb{A}_K) / T(K)$ reduces directly
    to the discrete Pontryagin dual of the compact spherical quotient
    $T(\mathbb{A}_K) / (T(K) \cdot K_{\mathbb{A}}^{\max})$ (compact by $K$-anisotropy $M^G = \{0\}$).
-2. **Archimedean Fan Laplace Transform and Cross-Cone Cancellation Bound (`ArchimedeanFanTransform.lean`):**
+2. **Archimedean Fan Laplace Transform and Frequency-Shifted Cross-Cone Cancellation Bound (`ArchimedeanFanTransform.lean`):**
    At each archimedean place $v \mid \infty$ with decomposition group $H_v \le G$ ($|H_v| \in \{1, 2\}$),
    $(N_{\mathbb{R}})^{H_v} \cong \mathbb{R}^{d_v}$ decomposes across $d_v$-dimensional $H_v$-invariant
    cones $\sigma = \bigcap_{h \in H_v} h \cdot \tau$. While individual cone products
-   $\prod_{\eta \in \sigma / H_v} (s c_\eta - i \langle \lambda_v, e_\eta \rangle)^{-1}$ are not
-   individually $L^1$-summable over $\lambda_v \in \mathbb{Z}^{d_v}$ for $d_v \ge 2$, global
-   continuity of $e^{-s \psi_v(x)}$ across interior facets allows coordinatewise 1D integration by
-   parts (Hoffmann's bound, Batyrev–Tschinkel `alg-geom/9411009`, Proposition 2.3.3 & Corollary 2.3.5),
-   cancelling all first-order facet jumps and yielding
-   $|\widehat{H}_v(s, \lambda_v)| \ll (1 + |s|) \sum_\sigma \prod_{\eta \in \sigma / H_v} (1 + |\langle \lambda_v, e_\eta \rangle|)^{-(1 + 1 / d_v)}$.
-   Since $\{e_\eta : \eta \in \sigma / H_v\}$ is a basis of $(N_{\mathbb{R}})^{H_v}$ on each cone,
-   each summand factors into convergent 1D $p$-series with exponent $1 + 1 / d_v - \theta > 1$,
-   giving uniform vertical-strip weighted summability
-   $\sum_\chi |\widehat{H}_\infty(\sigma + i t, \chi)| (2 + |t| + \|\lambda_\infty(\chi)\|)^\theta \ll (1 + |t|)^{|\Omega_K^\infty| + 1}$.
+   $\prod_{O \in \sigma / H_v} (s c_O + 2\pi i\, \ell_v(e_O))^{-1}$ are not individually
+   $L^1$-summable over the dual lattice for $d_v \ge 2$, global continuity of $e^{-s \psi_v(x)}$
+   across interior facets allows coordinatewise 1D integration by parts (`archFiberTransform_hoffmann`),
+   cancelling all first-order facet jumps. Because Batyrev–Tschinkel (`alg-geom/9411009`,
+   Proposition 2.3.3) restricts $s$ to a compact set, on unbounded vertical strips
+   $0 < \sigma_{\mathrm{lo}} \le \operatorname{Re}(s) \le \sigma_{\mathrm{hi}}$ we retain the
+   imaginary-part frequency shifts $c_O \operatorname{Im}(s)$ (`norm_archFiberTransform_le`),
+   proving
+
+   $$
+   \bigl|\widehat{H}_v(s, \ell_v)\bigr|
+   \le C_v \bigl(1 + |\operatorname{Im}(s)|\bigr)
+   \sum_{\sigma \in \Sigma_v^{\max}} \prod_{O \in \sigma / H_v}
+   \bigl(1 + \bigl|c_O \operatorname{Im}(s) + 2\pi \ell_v(e_O)\bigr|\bigr)^{-(1 + 2\theta_0)}
+   $$
+
+   with $\theta_0 = (2 \max(1, \dim T))^{-1}$ (`archDecayTheta`). For $0 \le \theta \le \theta_0$
+   and $s = \sigma + i t$, bounding
+   $(2 + |t| + \|\ell(\chi)\|)^{\theta} \ll_{\Sigma, \mathbf{m}} (1 + |t|) \prod_{v \mid \infty} \prod_{O \in \sigma_v / H_v} (1 + |c_O t + 2\pi \ell_v(e_O)|)^{\theta}$
+   via the triangle inequality reduces each shifted factor's exponent to
+   $-(1 + 2\theta_0 - \theta) \le -(1 + \theta_0) < -1$. Since $\{e_O : O \in \sigma_v / H_v\}$ is a
+   basis of $(N_{\mathbb{R}})^{H_v}$ on each maximal cone tuple, the invertible linear frequency map
+   `faceTupleFreqEquiv` reduces summation over $\mathbb{Z}^{r_\infty}$ (modulo the finite torsion
+   kernel of `sphericalCharCoord`) to shifted convergent 1D lattice $p$-series
+   (`abstract_lattice_freq_summable`) whose upper bounds are uniform in the real shifts $c_O t$,
+   yielding the vertical-strip weighted summability bound
+   $\sum_\chi |\widehat{H}_\infty(\sigma + i t, \chi)| (2 + |t| + \|\ell(\chi)\|)^{\theta} \le C_{\mathrm{arch}} (1 + |t|)^{|\Omega_K^\infty| + 1}$.
 3. **Unramified Cocharacter Decomposition, Mackey $L$-Regularization, and Character-Orthogonality
    Positivity (`UnramifiedMPointEuler.lean`):**
    At unramified finite places $v \notin S$, $T(K_v) / K_v^{\max} \cong N^{D_w}$; isolating the
