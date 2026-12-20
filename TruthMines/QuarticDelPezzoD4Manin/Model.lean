@@ -14,7 +14,7 @@ import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 /-!
-# The Complete Non-Split `D₄` Quartic Del Pezzo Family in `ℙ⁴_ℚ` and Peyre's Constant
+# The Non-Split `D₄` Quartic Del Pezzo Family `S_d ⊂ ℙ⁴_ℚ` (`¬ IsSquare d`) and Peyre's Constant
 
 For any non-square integer `d : ℤ` (`¬ IsSquare d`), let `S_d ⊂ ℙ⁴_ℚ` be the quartic del Pezzo
 surface defined as the complete intersection of two quadrics
@@ -73,10 +73,12 @@ Tschinkel, 2007):
 principles (`0 sorry`), which are proved across `Torsor.lean`, `LocalDensities.lean`,
 `FiberSieve.lean`, `HyperbolaSieve.lean`, `AdicEulerProduct.lean`, `ConvolutionAsymptotic.lean`,
 and `Asymptotic.lean` (`peyreConstant_pos`, `manin_peyre_error`, and `manin_peyre_asymptotic`, all
-`0 sorry`). The scheme-theoretic
-blow-up resolution `π : S̃_d → S_d` and its identification of `ρ(S̃_d) = 4`, `α(S̃_d) = 1 / 288`,
-`β(S̃_d) = 1` with Peyre's abstract formula `c = α · β · L^*(1, Pic) · τ_H` are hand-checked
-mathematical exposition matching `QuinticDelPezzoManin` and `DegreeTwoIndexTwoManin`.)*
+`0 sorry`). Because `manin_peyre_asymptotic` is kernel-checked with `peyreConstant d` as its limit,
+`peyreConstant d` is certified in Lean as the unique true leading constant for `S_d`; the
+scheme-theoretic blow-up resolution `π : S̃_d → S_d` and its identification of `ρ(S̃_d) = 4`,
+`α(S̃_d) = 1 / 288`, `β(S̃_d) = 1` with Peyre's abstract formula `c = α · β · L^*(1, Pic) · τ_H`
+are hand-checked mathematical exposition matching `QuinticDelPezzoManin` and
+`DegreeTwoIndexTwoManin`.)*
 -/
 
 open Finset Filter MeasureTheory

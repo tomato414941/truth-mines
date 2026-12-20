@@ -3,8 +3,9 @@ import TruthMines.QuarticDelPezzoD4Manin.HyperbolaSieve
 /-!
 # `σ = 19 / 20` Absolute Convergence of `h_d` and Global Adic Euler Product Identification
 
-This module proves that on every good odd prime `p ∤ 2 d`, the degree-`16` Tamagawa Dirichlet
-cofactor `h_d = A_d * M_d⁻¹` vanishes at `k = 1` (`h_d(p) = 0`) and satisfies `|h_d(p²)| ≤ 3`,
+This module proves that on every good odd prime `p ∤ 2 d`, the Tamagawa Dirichlet cofactor
+`h_d = A_d * M_d⁻¹` (the Dirichlet convolution of `afA d` with the local degree-`16` inverse factor
+`afMInv d`) vanishes at `k = 1` (`h_d(p) = 0`) and satisfies `|h_d(p²)| ≤ 3`,
 `|h_d(p³)| ≤ 4 p`, and `|h_d(p⁴)| ≤ 21 p²`, so that the `σ = 19 / 20`-normalized ratios satisfy
 `|h_d(p^k)| / (p^k)^{19/20} = O(p^{-6/5})` for `1 ≤ k ≤ 4`; combined with uniform
 polynomial-geometric bounds across all prime powers `p^k` (`∑_{k ≥ 5} |h_d(p^k)| / (p^k)^{19/20} = O(p^{-6/5})`),

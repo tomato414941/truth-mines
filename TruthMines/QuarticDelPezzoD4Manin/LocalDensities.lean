@@ -27,10 +27,10 @@ asymptotic across `HyperbolaSieve.lean`, `AdicEulerProduct.lean`, and
    Proves `(archHeightDenom d t) ^ (-7/8)` is Lebesgue-integrable on `ℝ × ℝ` for every `d ≠ 0`
    (and hence for every `¬ IsSquare d`, handling both compact imaginary-quadratic fibers `d < 0`
    and unbounded real-quadratic cusps `t₃ = ±√d t₂²` for `d > 0` via a unified
-   translation-invariant `lintegral` majorant), deduces integrability of
-   `(archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k` for `0 ≤ k ≤ 3`, proves the
-   `O_d(B^{-1/8})` exterior tail bound on `{t | B < archHeightDenom d t}`, and proves
-   `0 < omegaInfty d`.
+   translation-invariant `lintegral` majorant), deduces whole-space integrability of the
+   logarithmic moments `(archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k` for
+   `0 ≤ k ≤ 3`, proves the `O_d(B^{-1/8})` exterior tail bound for the unweighted reciprocal
+   `∫_{M_d(t) > B} M_d(t)⁻¹ dt`, and proves `0 < omegaInfty d`.
 2. **Quadratic Dirichlet character `χ_{D_K}` (`quadChar d`) and `0 < dirichletLOne d`**:
    Lifts `quadChar d` to a genuine `DirichletCharacter ℂ (fundamentalDisc d).natAbs`, proves
    complete multiplicativity on `ℕ`, periodicity modulo `|D_K|`, agreement with the Jacobi symbol

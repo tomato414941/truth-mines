@@ -1,4 +1,4 @@
-# Manin–Peyre Conjecture for the Complete Non-Split `D₄` Quartic Del Pezzo Family
+# Manin–Peyre Conjecture for the Non-Split `D₄` Quartic Del Pezzo Family `S_d` (`∀ d : ℤ, ¬ IsSquare d`)
 
 ## Overview
 
@@ -10,8 +10,9 @@ surface given by the complete intersection of two quadrics
 
 This package formalizes and proves in pure Lean 4 (`0 sorry`, standard 3 axioms only) the
 **Manin–Peyre Conjecture**—including strict positivity of Peyre's adelic Tamagawa leading constant
-`c_Peyre(S_d) > 0` and an explicit full-log-saving error term `O_d(B (log B)²)`—for the **entire
-non-split `D₄` (Lipman `C₃`) quartic del Pezzo family** across every non-square integer `d ∈ ℤ`
+`c_Peyre(S_d) > 0` and an explicit full-log-saving error term `O_d(B (log B)²)`—for the
+**parameterized non-split `D₄` (Lipman `C₃`) quartic del Pezzo family `S_d`** across every
+non-square integer `d ∈ ℤ`
 (covering both imaginary quadratic splitting fields `ℚ(√d)`, `d < 0`, of arbitrary class number and
 real quadratic splitting fields `ℚ(√d)`, `d > 1`, with indefinite binary norm `x₃² - d x₀²` and
 unbounded real hyperbolic cusps `t₃ = ±√d t₂²`), counting `ℚ`-rational points on the open
@@ -70,9 +71,11 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
 * **Formal scope vs. geometric exposition**: `Model.lean` defines `P4`, `OnSurface`, `OffLines`,
   `anticanonicalHeight`, `rationalPointsBoundedHeight`, `fundamentalDisc`, `quadChar`,
   `dirichletLOne`, `omegaInfty`, `omegaAdic`, `eulerProductAdic`, and `peyreConstant` from first
-  principles (`0 sorry`); the scheme-theoretic blow-up resolution `π : S̃_d → S_d` and its
-  identification of `ρ(S̃_d) = 4`, `α(S̃_d) = 1 / 288`, `β(S̃_d) = 1` with Peyre's abstract formula
-  are mathematical exposition matching `QuinticDelPezzoManin` and `DegreeTwoIndexTwoManin`.
+  principles (`0 sorry`). Because `manin_peyre_asymptotic` is kernel-checked with `peyreConstant d`
+  as its limit, `peyreConstant d` is certified in Lean as the unique true leading constant for
+  `S_d`; the scheme-theoretic blow-up resolution `π : S̃_d → S_d` and its identification of
+  `ρ(S̃_d) = 4`, `α(S̃_d) = 1 / 288`, `β(S̃_d) = 1` with Peyre's abstract formula are mathematical
+  exposition matching `QuinticDelPezzoManin` and `DegreeTwoIndexTwoManin`.
 
 ## Prior Literature and Novelty
 
@@ -93,17 +96,19 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
      archimedean fibers, positive non-square `d > 1` produces indefinite fibers `|t₃² - d t₂⁴| ≤ R`
      along the unbounded cusps `t₃ = ±√d t₂²`, handled uniformly via decoupled two-interval
      congruence sieving in `y₃`, direct Lebesgue integrability of `M_d(t₂, t₃)^{-7/8}` on `ℝ²`
-     (`integrable_archHeightDenom_rpow_neg_seven_eighths`), finite measure of `{M_d(t₂, t₃) ≤ B}`,
-     and the `O_d(B^{-1/8})` log-weighted exterior integral tail bound on `{M_d(t₂, t₃) > B}`.
+     (`integrable_archHeightDenom_rpow_neg_seven_eighths`), whole-space integrability of the
+     logarithmic moments `M_d(t₂, t₃)⁻¹ (log M_d(t₂, t₃))^k` (`0 ≤ k ≤ 3`), finite measure of
+     `{M_d(t₂, t₃) ≤ B}`, and the `O_d(B^{-1/8})` exterior integral tail bound for the unweighted
+     reciprocal `∫_{M_d(t₂, t₃) > B} M_d(t₂, t₃)⁻¹ dt₂ dt₃`.
    * **Arbitrary quadratic discriminants `D_K`**: Handled unconditionally for all `¬ IsSquare d` via
      `L(1, χ_{D_K}) ≠ 0` and `6`-fold real Dirichlet hyperbola convolution without class-number-one
      or unit-group restrictions.
 2. **Comparison with split-torsor and harmonic-analysis methods on other families**:
-   * U. Derenthal and M. Pieropan (*Algebra Number Theory* **14** (2020), 1835–1900,
+   * U. Derenthal and M. Pieropan (*Trans. Amer. Math. Soc.* **373** (2020), 8485–8524,
      `arXiv:1907.09431`, §§1.3–1.4, Theorem 1.1) introduced the split-torsor / o-minimal method and
      proved Manin's conjecture for all non-split **`A₃ + A₁`** quartic del Pezzo surfaces over
-     arbitrary number fields (covering both positive and negative non-square parameters), while
-     noting `[BB07]` (`d = -1`) as the sole treated non-split `D₄` surface.
+     arbitrary number fields (covering both positive and negative non-square parameters), which is
+     a distinct singularity type from the non-split `D₄` family `S_d` treated here.
    * Although `S_d` is geometrically an equivariant compactification of the weight-`2` semidirect
      product `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`arXiv:1212.3518`, Lemma 15), the height-zeta method of
      S. Tanimoto and Y. Tschinkel (*Contemp. Math.* **566** (2012), 119–157, `arXiv:1104.0266`,
@@ -120,7 +125,8 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
   exact `1`-to-`1` bijection between `(U_d \ C₀)(ℚ)` and rational `ℤ`-gcd sub-torsor tuples
   `(g | s_d, w₁, v₂, y₁, y₂, y₀, y₃, ε₂)` across all `¬ IsSquare d`.
 * `LocalDensities.lean` (`0 sorry`): Real cusp integrability `M_d^{-7/8} ∈ L¹(ℝ²)` (`d ≠ 0`),
-  `O_d(B^{-1/8})` log-moment exterior tail bounds, and strict positivity `0 < omegaInfty d`
+  whole-space integrability of `M_d⁻¹ (log M_d)^k` (`0 ≤ k ≤ 3`), unweighted `O_d(B^{-1/8})`
+  exterior tail bound `∫_{M_d > B} M_d⁻¹ ≤ C B^{-1/8}`, and strict positivity `0 < omegaInfty d`
   (for both `d < 0` and `d > 1`), `DirichletCharacter` identification and nonvanishing
   `0 < dirichletLOne d` with quantitative `O(|D_K| / N)` Abel tail bound, `p`-adic Euler product
   convergence and positivity `0 < eulerProductAdic d`, and `peyreConstant_pos_impl`.
@@ -130,8 +136,9 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
   together with Chinese Remainder multiplicative factorization of `torsorCoeff d n`.
 * `HyperbolaSieve.lean` (`0 sorry`): Exact prime-power generating-series telescope
   `∑' k, torsorCoeff d (p ^ k) = omegaAdic d p` across all primes (including `p = 2` and
-  `p ∣ squarePart d`), degree-`16` Dirichlet cofactor `afH d = afA d * afMInv d` for
-  `ζ(s)⁴ L(s, χ_{D_K})²` under weights `(w₁⁴, y₂², g² y₁², v₂³)`, and local factor identity
+  `p ∣ squarePart d`), Dirichlet cofactor `afH d = afA d * afMInv d` (convolving `afA d` with the
+  local degree-`16` inverse factor `afMInv d` for `ζ(s)⁴ L(s, χ_{D_K})²` under weights
+  `(w₁⁴, y₂², g² y₁², v₂³)`), and local factor identity
   `∑' k, afH d (p ^ k) / p ^ k = localEulerFactor d p`.
 * `AdicEulerProduct.lean` (`0 sorry`): Good-prime cancellation `afH d p = 0` and normalized
   `σ = 19 / 20`-weighted bounds `|afH d (p ^ k)| / (p ^ k)^{19/20} = O(p^{-6/5})` (`1 ≤ k ≤ 4`) for
@@ -142,7 +149,8 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
 * `ConvolutionAsymptotic.lean` (`0 sorry`): Quantitative Dirichlet hyperbola bound for
   `1 * χ_{D_K}`, uniform `O_d(1)` log-moment evaluations (`r = 0, 1, 2`), `5`-step sequential
   convolution summation to `sum_afA_approx`, finite-volume indicator integration over
-  `{t ∈ ℝ² : archHeightDenom d t ≤ B}`, real-cusp `O_d(B^{-1/8})` tail completion, and
+  `{t ∈ ℝ² : archHeightDenom d t ≤ B}`, real-cusp completion combining whole-space log-moment
+  integrability with the unweighted `O_d(B^{-1/8})` exterior reciprocal tail bound, and
   `manin_peyre_error_impl`.
 * `Asymptotic.lean` (`0 sorry`): Headline theorems `peyreConstant_pos`, `manin_peyre_error`, and
   `manin_peyre_asymptotic`.

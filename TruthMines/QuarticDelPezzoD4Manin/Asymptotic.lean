@@ -4,9 +4,9 @@ import TruthMines.QuarticDelPezzoD4Manin.LocalDensities
 import TruthMines.QuarticDelPezzoD4Manin.ConvolutionAsymptotic
 
 /-!
-# Manin–Peyre Asymptotic Formula for the Complete Non-Split `D₄` Quartic Del Pezzo Family
+# Manin–Peyre Asymptotic Formula for the Non-Split `D₄` Quartic Del Pezzo Family `S_d` (`¬ IsSquare d`)
 
-This module states the three headline theorems for the complete non-split `D₄` (Lipman `C₃`)
+This module states the three headline theorems for the parameterized non-split `D₄` (Lipman `C₃`)
 quartic del Pezzo complete-intersection family
 
 `S_d :  x₀ x₁ - x₂² = 0,   x₁ x₄ - (x₃² - d x₀²) = 0   ⊂   ℙ⁴_ℚ`

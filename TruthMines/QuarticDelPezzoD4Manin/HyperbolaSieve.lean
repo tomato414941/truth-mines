@@ -4,7 +4,7 @@ import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import TruthMines.QuarticDelPezzoD4Manin.FiberSieve
 
 /-!
-# Prime-Power Sub-Torsor Telescope and Degree-`16` Local Dirichlet Cofactor Identity
+# Prime-Power Sub-Torsor Telescope and Local Dirichlet Cofactor Identity
 
 This module establishes the prime-power local factorization linking the sieved sub-torsor weights
 `torsorCoeff d n` from `FiberSieve.lean` to Peyre's `p`-adic densities `omegaAdic d p` and
@@ -17,10 +17,11 @@ convergence and sequential convolution/Fubini asymptotic are proved in `AdicEule
    proves non-negativity of `localExponentWeight` and `torsorCoeff`, and telescopes the local
    generating series at `s = 1` across every prime `p` (including `p = 2` and primes dividing
    `squarePart d`) to `omegaAdic d p`.
-2. **Degree-`16` Dirichlet cofactor `h_d = A_d * M_d⁻¹` and local Euler factor identity**:
-   Factors `A_d(n) := n · torsorCoeff d n` as `h_d * M_d`, where
-   `M_d = f₆ * f₂ * (f₁ * f₃) * (f₄ * f₅)` corresponds to `ζ(s)⁴ L(s, χ_{D_K})²` under the exact
-   weights `(w₁⁴, y₂², g² y₁², v₂³)`, and proves the prime-by-prime local factor identity
+2. **Dirichlet cofactor `h_d = A_d * M_d⁻¹` and local Euler factor identity**:
+   Convolves `A_d(n) := n · torsorCoeff d n` with the Dirichlet inverse `M_d⁻¹` (`afMInv d`, whose
+   prime-power support has degree `16`: `afMInv d (p ^ j) = 0` for `j > 16`) of the main-term model
+   `M_d = f₆ * f₂ * (f₁ * f₃) * (f₄ * f₅)` for `ζ(s)⁴ L(s, χ_{D_K})²` under weights
+   `(w₁⁴, y₂², g² y₁², v₂³)`, and proves the prime-by-prime local factor identity
    `∑' k, afH d (p ^ k) / (p ^ k : ℝ) = localEulerFactor d p`.
 -/
 
@@ -1358,7 +1359,7 @@ theorem tsum_torsorCoeff_prime_pow_eq_omegaAdic {d : ℤ} (hd : d ≠ 0) {p : �
   constructor <;> linarith
 
 
-/-! ### Section 2: Degree-`16` Dirichlet Cofactor `h_d = A_d * M_d⁻¹` and Global Adic Euler Product -/
+/-! ### Section 2: Dirichlet Cofactor `h_d = A_d * M_d⁻¹` and Local Euler Factor Identity -/
 
 /-- Dirichlet convolution `(1 * χ_{D_K})(m) = ∑_{b ∣ m} χ_{D_K}(b)` (`0` at `m = 0`). -/
 def oneConvChiVal (d : ℤ) (m : ℕ) : ℝ :=
@@ -1779,10 +1780,12 @@ def afB2Inv (d : ℤ) : ArithmeticFunction ℝ := afF1Inv * afF2Inv * afF3Inv d
 def afB3Inv (d : ℤ) : ArithmeticFunction ℝ := afF4Inv * afF5Inv d
 def afB4Inv : ArithmeticFunction ℝ := afF6Inv
 
-/-- Dirichlet inverse `M_d⁻¹ = B₂⁻¹ * B₃⁻¹ * B₄⁻¹` of `M_d`. -/
+/-- Dirichlet inverse `M_d⁻¹ = B₂⁻¹ * B₃⁻¹ * B₄⁻¹` of `M_d` (local prime-power degree `16`:
+`afMInv d (p ^ j) = 0` for all `j > 16`). -/
 def afMInv (d : ℤ) : ArithmeticFunction ℝ := afB2Inv d * afB3Inv d * afB4Inv
 
-/-- Degree-`16` Tamagawa Dirichlet cofactor `h_d = A_d * M_d⁻¹`. -/
+/-- Tamagawa Dirichlet cofactor `h_d = A_d * M_d⁻¹`, defined as the Dirichlet convolution of
+`afA d` with the degree-`16` inverse factor `afMInv d`. -/
 def afH (d : ℤ) : ArithmeticFunction ℝ := afA d * afMInv d
 
 lemma afG1_eq_powPush (d : ℤ) :
