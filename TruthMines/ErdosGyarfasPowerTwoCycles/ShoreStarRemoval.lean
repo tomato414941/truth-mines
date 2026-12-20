@@ -9,7 +9,7 @@ open scoped BigOperators
 
 universe u
 
-private theorem degree_induce_complement_add_inside {V : Type*} [Fintype V] [DecidableEq V]
+theorem degree_induce_complement_add_inside {V : Type*} [Fintype V] [DecidableEq V]
     (H : SimpleGraph V) [DecidableRel H.Adj] (D : Finset V)
     (x : ↥((Finset.univ \ D : Finset V) : Set V)) :
     (H.induce ((Finset.univ \ D : Finset V) : Set V)).degree x + degIn H D x.1 = H.degree x.1 := by
@@ -32,7 +32,7 @@ private theorem degree_induce_complement_add_inside {V : Type*} [Fintype V] [Dec
   rw [hJ, degIn, hD, ← H.card_neighborFinset_eq_degree, add_comm]
   exact Finset.card_filter_add_card_filter_not (fun y => y ∈ D)
 
-private theorem degIn_complement_add_inside {V : Type*} [Fintype V] [DecidableEq V]
+theorem degIn_complement_add_inside {V : Type*} [Fintype V] [DecidableEq V]
     (H : SimpleGraph V) [DecidableRel H.Adj] (D : Finset V) (v : V) :
     degIn H (Finset.univ \ D) v + degIn H D v = H.degree v := by
   have he₁ : (Finset.univ \ D).filter (H.Adj v) = (H.neighborFinset v).filter (fun x => x ∉ D) := by
