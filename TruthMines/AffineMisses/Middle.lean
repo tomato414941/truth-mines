@@ -19,7 +19,6 @@ noncomputable section
 
 variable {p : ℕ} [Fact p.Prime]
 
-
 private lemma constant_of_dzero (f : (ZMod p)[X]) (hf : f.natDegree < p)
     (hd : derivative f = 0) : f = C (f.coeff 0) := by
   ext i
@@ -84,7 +83,6 @@ private lemma no_full_root {A : Finset (ZMod p)} {m : ℕ} {q : (ZMod p)[X]}
   rw [natDegree_pow, natDegree_X_sub_C, mul_one] at hh
   have hc := Nat.mul_le_mul_left m (Multiset.nodup_iff_count_le_one.mp A.nodup b)
   omega
-
 
 /-- The extra factor q is the top homogeneous part of a putative relation
 between evaluations on misses, dehomogenized at the first variable. -/

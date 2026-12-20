@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.AffineMisses.Middle
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -16,7 +15,6 @@ open Finset Polynomial
 noncomputable section
 
 variable {p : ℕ} [Fact p.Prime]
-
 
 /-- All invertible affine maps a ↦ v - u*a with image of A disjoint from B. -/
 def misses (A B : Finset (ZMod p)) : Finset (ZMod p × ZMod p) :=

@@ -2,7 +2,6 @@ module
 
 public import TruthMines.AffineMisses.Moments
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
@@ -18,7 +17,6 @@ noncomputable section
 
 variable {p : ℕ} [Fact p.Prime]
 
-
 abbrev Index (r : ℕ) := Σ i : Fin r, Fin (i.val+1)
 
 lemma count_index (r : ℕ) : 2 * Fintype.card (Index r) = r * (r+1) := by
@@ -27,7 +25,8 @@ lemma count_index (r : ℕ) : 2 * Fintype.card (Index r) = r * (r+1) := by
   rw [Fin.sum_univ_eq_sum_range (fun i => i+1), sum_add_distrib, sum_const,
     card_range, smul_eq_mul, mul_one, mul_add, mul_comm 2 (∑ i ∈ range r, i),
     sum_range_id_mul_two]
-  cases r <;> simp; ring
+  cases r <;> simp
+  ring
 
 def mon (i j : ℕ) (z : Pair p) := z.1 ^ (i-j) * z.2 ^ j
 
