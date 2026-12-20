@@ -10,16 +10,21 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Nat.Choose.Basic
-public import Mathlib.Logic.Equiv.Set
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 
 /-!
 # Symmetric Torus Polynomial Approximations and Dual Nullspace Framework
 
-Formalizes the torus polynomial approximation model of Bhrushundi, Hosseini, Lovett, and Rao
-(*ITCS 2019*) and the symmetric LP-duality / binomial-moment nullspace framework of Krishan and
-Vishwanathan (*ITCS 2026*; full version `arXiv:2607.12346`, Section 5).
+Formalizes the symmetric torus polynomial approximation model of Bhrushundi, Hosseini, Lovett, and
+Rao (*ITCS 2019*) and the symmetric LP-duality / binomial-moment nullspace framework of Krishan and
+Vishwanathan (*ITCS 2026*; full version `arXiv:2607.12346`, Section 2 and Section 5).
+
+For a Boolean function `f : {0, 1}^n → {0, 1}`, a symmetric real polynomial
+`P ∈ ℝ[X₁, ..., Xₙ]` of total degree at most `d` `ε`-approximates `f` on the torus `𝕋 = ℝ / ℤ`
+(`IsSymmetricTorusApprox f d ε`) when there exists an integer lift `Z : {0, 1}^n → ℤ` such that
+`|P(x) - (1 / 2) f(x) - Z(x)| ≤ ε` at every embedded Boolean point `x ∈ {0, 1}^n ⊆ ℝ^n`, matching
+the `P(x) - f(x) / 2 ∈ [-ε, ε] + ℤ` formulation of Bhrushundi et al. and Krishan–Vishwanathan.
 -/
 
 @[expose] public section
@@ -43,10 +48,6 @@ def onesFinset {n : ℕ} (x : Cube n) : Finset (Fin n) :=
 /-- Hamming weight `|x|` of `x ∈ {0, 1}^n`. -/
 def hammingWeight {n : ℕ} (x : Cube n) : ℕ :=
   (onesFinset x).card
-
-lemma hammingWeight_le (n : ℕ) (x : Cube n) : hammingWeight x ≤ n := by
-  simpa [hammingWeight, onesFinset] using
-    (Finset.card_filter_le (Finset.univ : Finset (Fin n)) (fun i => x i = true))
 
 /-- Canonical Boolean point `{0, ..., i - 1}` of Hamming weight `i` (for `i ≤ n`). -/
 def canonPoint (n : ℕ) (i : Fin (n + 1)) : Cube n :=
@@ -74,29 +75,14 @@ lemma hammingWeight_canonPoint (n : ℕ) (i : Fin (n + 1)) :
 def boolAnd (n : ℕ) (x : Cube n) : Bool :=
   decide (hammingWeight x = n)
 
-lemma boolAnd_eq_true_iff {n : ℕ} (x : Cube n) :
-    boolAnd n x = true ↔ ∀ i : Fin n, x i = true := by
-  unfold boolAnd hammingWeight onesFinset
-  rw [decide_eq_true_eq]
-  have hiff : (Finset.univ.filter (fun i : Fin n => x i = true)).card = n ↔
-      Finset.univ.filter (fun i : Fin n => x i = true) = Finset.univ := by
-    simpa using (Finset.card_eq_iff_eq_univ (Finset.univ.filter (fun i : Fin n => x i = true)))
-  rw [hiff, Finset.eq_univ_iff_forall]
-  simp
-
-/-- Weak `MAJORITY` on `{0, 1}^n` (`1` iff `|x| ≥ n / 2`, matching Krishan–Vishwanathan §1). -/
-def weakMajority (n : ℕ) (x : Cube n) : Bool :=
-  decide (n ≤ 2 * hammingWeight x)
-
-/-- Strict `MAJORITY` on `{0, 1}^n` (`1` iff `|x| > n / 2`). -/
-def strictMajority (n : ℕ) (x : Cube n) : Bool :=
-  decide (n < 2 * hammingWeight x)
-
 /-- Permutation invariance of a multivariate polynomial `P ∈ ℝ[X₁, ..., Xₙ]`. -/
 def IsSymmetricMvPoly {n : ℕ} (P : MvPolynomial (Fin n) ℝ) : Prop :=
   ∀ σ : Equiv.Perm (Fin n), MvPolynomial.rename σ P = P
 
-/-- Symmetric torus polynomial `ε`-approximation of degree at most `d`. -/
+/-- Symmetric torus polynomial `ε`-approximation of total degree at most `d`: a permutation-invariant
+real polynomial `P ∈ ℝ[X₁, ..., Xₙ]` with `P.totalDegree ≤ d` and an integer lift `Z : {0, 1}^n → ℤ`
+such that `|P(boolToReal x) - (1 / 2) f(x) - Z(x)| ≤ ε` at every `x ∈ {0, 1}^n`, i.e., `P(x)`
+approximates `(1 / 2) f(x) mod ℤ` within `ε` on `{0, 1}^n ⊆ ℝ^n`. -/
 noncomputable def IsSymmetricTorusApprox {n : ℕ} (f : Cube n → Bool) (d : ℕ) (ε : ℝ) : Prop :=
   ∃ (P : MvPolynomial (Fin n) ℝ) (Z : Cube n → ℤ),
     P.totalDegree ≤ d ∧
@@ -112,14 +98,6 @@ def InSymNullspace (n d : ℕ) (ψ : Fin (n + 1) → ℤ) : Prop :=
 /-- The `ℓ₁`-norm `‖ψ‖₁ = ∑_{i=0}^n |ψ_i|` of an integer vector `ψ ∈ ℤ^{n+1}`. -/
 def l1Norm {m : ℕ} (ψ : Fin m → ℤ) : ℤ :=
   ∑ i : Fin m, |ψ i|
-
-lemma l1Norm_nonneg {m : ℕ} (ψ : Fin m → ℤ) : 0 ≤ l1Norm ψ :=
-  Finset.sum_nonneg (fun i _ => abs_nonneg (ψ i))
-
-lemma l1Norm_neg {m : ℕ} (ψ : Fin m → ℤ) : l1Norm (-ψ) = l1Norm ψ := by
-  unfold l1Norm
-  refine Finset.sum_congr rfl (fun i _ => ?_)
-  simp
 
 /-- Conjecture 4 of Krishan and Vishwanathan (`arXiv:2607.12346`, Section 5.1, p. 22). -/
 def KVConjecture4 : Prop :=
@@ -489,161 +467,5 @@ theorem not_isSymmetricTorusApprox_boolAnd_of_odd_last {n d : ℕ}
       exact absurd (Finset.mem_univ _) hnot
   rw [hsum]
   exact hOdd
-
-/-! ## Zero-padding reductions from `weakMajority` and `strictMajority` to `boolAnd` -/
-
-/-- Pad `x : Cube m` with `N - m` trailing `false` (`0`) bits (`m ≤ N`). -/
-def padZero {m N : ℕ} (_hm : m ≤ N) (x : Cube m) : Cube N :=
-  fun k => if hk : k.1 < m then x ⟨k.1, hk⟩ else false
-
-lemma hammingWeight_padZero {m N : ℕ} (hm : m ≤ N) (x : Cube m) :
-    hammingWeight (padZero hm x) = hammingWeight x := by
-  unfold hammingWeight onesFinset padZero
-  refine Finset.card_bij (fun k hk => ⟨k.1, by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk
-      by_contra hge
-      simp [hge] at hk⟩) ?_ ?_ ?_
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hk ⊢
-    by_cases hlt : k.1 < m
-    · simpa [hlt] using hk
-    · simp [hlt] at hk
-  · intro k₁ _ k₂ _ hEq
-    exact Fin.ext (congrArg (fun z : Fin m => z.1) hEq)
-  · intro j hj
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-    refine ⟨⟨j.1, Nat.lt_of_lt_of_le j.2 hm⟩, ?_, by ext; rfl⟩
-    simp [j.2, hj]
-
-/-- Restrict `P ∈ ℝ[X₁, ..., X_N]` to the first `m` variables by setting `X_m = ... = X_{N-1} = 0`. -/
-noncomputable def restrictFirstVars {m N : ℕ} (P : MvPolynomial (Fin N) ℝ) :
-    MvPolynomial (Fin m) ℝ :=
-  MvPolynomial.eval₂ MvPolynomial.C
-    (fun k : Fin N => if hk : k.1 < m then MvPolynomial.X ⟨k.1, hk⟩ else 0) P
-
-lemma totalDegree_restrictFirstVars_le {m N : ℕ} (P : MvPolynomial (Fin N) ℝ) :
-    (restrictFirstVars (m := m) P).totalDegree ≤ P.totalDegree := by
-  classical
-  unfold restrictFirstVars
-  conv_lhs => rw [P.as_sum]
-  rw [MvPolynomial.eval₂_sum]
-  refine (MvPolynomial.totalDegree_finsetSum _ _).trans ?_
-  rw [Finset.sup_le_iff]
-  intro s hs
-  rw [MvPolynomial.eval₂_monomial]
-  refine (MvPolynomial.totalDegree_mul _ _).trans ?_
-  rw [MvPolynomial.totalDegree_C, zero_add]
-  unfold Finsupp.prod
-  refine (MvPolynomial.totalDegree_finsetProd _ _).trans ?_
-  calc
-    (∑ k ∈ s.support,
-        ((if hk : k.1 < m then (MvPolynomial.X ⟨k.1, hk⟩ : MvPolynomial (Fin m) ℝ) else 0) ^
-          s k).totalDegree)
-      ≤ ∑ k ∈ s.support, s k := by
-        refine Finset.sum_le_sum (fun k _ => ?_)
-        split_ifs with hk
-        · refine (MvPolynomial.totalDegree_pow _ _).trans ?_
-          simp [MvPolynomial.totalDegree_X]
-        · by_cases hsk : s k = 0
-          · simp [hsk]
-          · simp [zero_pow hsk]
-    _ = s.sum (fun _ e => e) := rfl
-    _ ≤ P.totalDegree := Finset.le_sup (f := fun t : Fin N →₀ ℕ => t.sum (fun _ e => e)) hs
-
-lemma eval_restrictFirstVars {m N : ℕ} (hm : m ≤ N) (P : MvPolynomial (Fin N) ℝ) (x : Cube m) :
-    MvPolynomial.eval (boolToReal x) (restrictFirstVars (m := m) P) =
-      MvPolynomial.eval (boolToReal (padZero hm x)) P := by
-  unfold restrictFirstVars MvPolynomial.eval
-  rw [MvPolynomial.eval₂_comp_left (MvPolynomial.eval₂Hom (RingHom.id ℝ) (boolToReal x))]
-  congr 1
-  · ext r; simp
-  · funext k
-    by_cases hk : k.1 < m
-    · simp [hk, padZero, boolToReal]
-    · simp [hk, padZero, boolToReal]
-
-lemma isSymmetricMvPoly_restrictFirstVars {m N : ℕ} (hm : m ≤ N)
-    {P : MvPolynomial (Fin N) ℝ} (hSym : IsSymmetricMvPoly P) :
-    IsSymmetricMvPoly (restrictFirstVars (m := m) P) := by
-  intro σ
-  let σExt : Equiv.Perm (Fin N) :=
-    { toFun := fun k => if hk : k.1 < m then ⟨(σ ⟨k.1, hk⟩).1, (σ ⟨k.1, hk⟩).2.trans_le hm⟩ else k
-      invFun := fun k =>
-        if hk : k.1 < m then ⟨(σ.symm ⟨k.1, hk⟩).1, (σ.symm ⟨k.1, hk⟩).2.trans_le hm⟩ else k
-      left_inv := by
-        intro k
-        by_cases hk : k.1 < m
-        · have hlt : (σ ⟨k.1, hk⟩).1 < m := (σ ⟨k.1, hk⟩).2
-          simp [hk, hlt]
-        · simp [hk]
-      right_inv := by
-        intro k
-        by_cases hk : k.1 < m
-        · have hlt : (σ.symm ⟨k.1, hk⟩).1 < m := (σ.symm ⟨k.1, hk⟩).2
-          simp [hk, hlt]
-        · simp [hk] }
-  have hcomm :
-      ∀ Q : MvPolynomial (Fin N) ℝ,
-        MvPolynomial.rename σ (restrictFirstVars (m := m) Q) =
-          restrictFirstVars (m := m) (MvPolynomial.rename σExt Q) := by
-    intro Q
-    induction Q using MvPolynomial.induction_on with
-    | C r => simp [restrictFirstVars]
-    | add p q hp hq =>
-      simp only [restrictFirstVars, MvPolynomial.eval₂_add, map_add] at hp hq ⊢
-      rw [hp, hq]
-    | mul_X p k hp =>
-      simp only [restrictFirstVars, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_X,
-        map_mul, MvPolynomial.rename_X] at hp ⊢
-      rw [hp]
-      congr 1
-      by_cases hk : k.1 < m
-      · have hlt : (σ ⟨k.1, hk⟩).1 < m := (σ ⟨k.1, hk⟩).2
-        simp [σExt, hk, hlt]
-      · simp [σExt, hk]
-  rw [hcomm P, hSym σExt]
-
-theorem isSymmetricTorusApprox_boolAnd_of_weakMajority {N d : ℕ} (_hN : 1 ≤ N) {ε : ℝ}
-    (hMaj : IsSymmetricTorusApprox (weakMajority N) d ε) :
-    IsSymmetricTorusApprox (boolAnd ((N + 1) / 2)) d ε := by
-  set m := (N + 1) / 2
-  have hm_le : m ≤ N := by omega
-  obtain ⟨P, Z, hdeg, hSym, hApprox⟩ := hMaj
-  refine ⟨restrictFirstVars (m := m) P, fun x => Z (padZero hm_le x),
-    (totalDegree_restrictFirstVars_le P).trans hdeg,
-    isSymmetricMvPoly_restrictFirstVars hm_le hSym, fun x => ?_⟩
-  rw [eval_restrictFirstVars hm_le P x]
-  have hfeq : weakMajority N (padZero hm_le x) = boolAnd m x := by
-    unfold weakMajority boolAnd
-    rw [hammingWeight_padZero hm_le x]
-    have hle : hammingWeight x ≤ m := hammingWeight_le m x
-    by_cases heq : hammingWeight x = m
-    · have hge : N ≤ 2 * m := by omega
-      simp [heq, hge]
-    · have hlt : 2 * hammingWeight x < N := by omega
-      have hnge : ¬ (N ≤ 2 * hammingWeight x) := Nat.not_le_of_lt hlt
-      simp [heq, hnge]
-  simpa [hfeq] using hApprox (padZero hm_le x)
-
-theorem isSymmetricTorusApprox_boolAnd_of_strictMajority {N d : ℕ} (_hN : 1 ≤ N) {ε : ℝ}
-    (hMaj : IsSymmetricTorusApprox (strictMajority N) d ε) :
-    IsSymmetricTorusApprox (boolAnd (N / 2 + 1)) d ε := by
-  set m := N / 2 + 1
-  have hm_le : m ≤ N := by omega
-  obtain ⟨P, Z, hdeg, hSym, hApprox⟩ := hMaj
-  refine ⟨restrictFirstVars (m := m) P, fun x => Z (padZero hm_le x),
-    (totalDegree_restrictFirstVars_le P).trans hdeg,
-    isSymmetricMvPoly_restrictFirstVars hm_le hSym, fun x => ?_⟩
-  rw [eval_restrictFirstVars hm_le P x]
-  have hfeq : strictMajority N (padZero hm_le x) = boolAnd m x := by
-    unfold strictMajority boolAnd
-    rw [hammingWeight_padZero hm_le x]
-    have hle : hammingWeight x ≤ m := hammingWeight_le m x
-    by_cases heq : hammingWeight x = m
-    · have hgt : N < 2 * m := by omega
-      simp [heq, hgt]
-    · have hngt : ¬ (N < 2 * hammingWeight x) := by omega
-      simp [heq, hngt]
-  simpa [hfeq] using hApprox (padZero hm_le x)
 
 end TruthMines.TorusPolynomialBounds

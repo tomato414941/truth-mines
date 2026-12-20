@@ -3,25 +3,45 @@ module
 public import TruthMines.TorusPolynomialBounds.PolynomialNullspace
 
 /-!
-# Symmetric Torus Polynomial Error-Degree Trade-Offs via Monic Convolution Amplification
+# Symmetric Torus Polynomial Error-Degree Trade-Offs for `AND_n` via Monic Convolution
 
-Proves unconditional symmetric torus polynomial degree lower bounds and error-degree trade-offs for
-`AND_n`, `weakMajority_N`, and `strictMajority_N` without relying on the false Conjecture 4 of
-Krishan and Vishwanathan (`arXiv:2607.12346`, Section 5.1):
+Establishes unconditional small-error degree lower bounds for symmetric torus polynomial
+approximations of `AND_n` (`boolAnd n`) without relying on the false Conjecture 4 of Krishan and
+Vishwanathan (`arXiv:2607.12346`, Section 5.1):
 
-1. **Binomial-moment `{0, 1}`-pigeonhole**: constructs a nonzero polynomial `F₁ ∈ ℤ[X]` of degree
-   `q ≤ m` divisible by `(1 - X)^(d₀ + 1)` with coefficients in `{-1, 0, 1}`, **monic** top
-   coefficient `F₁.coeff q = 1`, and `‖F₁‖₁ ≤ m + 1` whenever
-   `∏_{j=0}^{d₀} (C(m + 1, j + 1) + 1) < 2^(m + 1)` (in particular whenever
+1. **Binomial-moment `{0, 1}`-pigeonhole** (`exists_monic_pm1_nullspace_poly`): constructs a
+   nonzero polynomial `F₁ ∈ ℤ[X]` of degree `q ≤ m` divisible by `(1 - X)^(d₀ + 1)` with
+   coefficients in `{-1, 0, 1}`, **monic** top coefficient `F₁.coeff q = 1`, and `‖F₁‖₁ ≤ m + 1`
+   whenever `∏_{j=0}^{d₀} (C(m + 1, j + 1) + 1) < 2^(m + 1)` (in particular whenever
    `(m + 2)^((d₀ + 1)^2) < 2^(m + 1)`).
-2. **Monic `R`-fold convolution amplification**: for any `1 ≤ R` with `R * m ≤ n`, the polynomial
-   `Q(X) = F₁(X)^R * X^(n - R * q)` is divisible by `((1 - X)^(d₀ + 1))^R = (1 - X)^(R * (d₀ + 1))`,
-   preserves exact endpoint `Q.coeff n = 1` (bypassing Conjecture 4), and satisfies
-   `‖Q‖₁ ≤ (m + 1)^R`.
-3. **Asymptotic consequences**: yields `deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n log(1/ε)) / log n)` across
-   `ε ∈ [2^(-c n), 1 / (4(n + 1))]` (answering the open error-degree trade-off question in
-   Krishan–Vishwanathan §5.1) and improves the `ε = 1 / O(n)` symmetric torus degree lower bounds
-   for `AND_n` and `MAJORITY_N` from `Ω(√n / log n)` to `Ω(√(n / log n))`.
+2. **Monic `R`-fold convolution amplification** (`exists_amplified_monic_nullspace`): for any `R`
+   with `R * m ≤ n` and `d + 1 ≤ R * (d₀ + 1)`, the polynomial `Q(X) = F₁(X)^R * X^(n - R * q)` is
+   divisible by `((1 - X)^(d₀ + 1))^R = (1 - X)^(R * (d₀ + 1))`, preserves exact endpoint
+   `Q.coeff n = 1` (bypassing Conjecture 4), and satisfies `‖Q‖₁ ≤ (m + 1)^R`.
+3. **Kernel-checked trade-offs and explicit uniform dyadic family**:
+   - `not_isSymmetricTorusApprox_boolAnd_general` and `not_isSymmetricTorusApprox_boolAnd_tradeoff`
+     rule out `IsSymmetricTorusApprox (boolAnd n) d ε` whenever the block parameters `(m, d₀, R)`
+     satisfy `(m + 2)^((d₀ + 1)^2) < 2^(m + 1)`, `R * m ≤ n`, `d + 1 ≤ R * (d₀ + 1)`, and
+     `2 * ε * (m + 1)^R < 1`.
+   - `not_isSymmetricTorusApprox_boolAnd_dyadic_family` instantiates `(m, d₀) = (4 s 2^(2 s), 2^s - 1)`
+     explicitly across all `s ≥ 2` and `R ≥ 1`, proving in Lean that for every
+     `n ≥ 4 * R * s * 2^(2 * s)` and `0 ≤ ε` with `2 * ε * 2^((3 * s + 2) * R) < 1`, no symmetric
+     torus polynomial of degree `≤ R * 2^s - 1` can `ε`-approximate `boolAnd n` (and in particular,
+     setting `R = s^r` in `not_isSymmetricTorusApprox_boolAnd_quasipoly_family` rules out degree
+     `≤ s^r * 2^s - 1` at `n ≥ 4 * s^(r + 1) * 2^(2 * s)` and `2 * ε * 2^((3 * s + 2) * s^r) < 1`).
+
+**Context and asymptotic interpretation (partial progress on Krishan–Vishwanathan §5.1):**
+Bhrushundi, Hosseini, Lovett, and Rao (*ITCS 2019*, Corollary 23) proved
+`deg^{sym}_{𝕋, Θ(1/N)}(MAJORITY_N) = Ω(√(N / log N))`, and Krishan and Vishwanathan
+(`arXiv:2607.12346`, Theorems 1.2 and 1.4) proved `Ω(√(n / log n))` at `ε = 1 / (20 n)` for both
+`MAJORITY_n` and `AND_n`, plus `deg^{sym}_{𝕋, ε}(MAJORITY_n) = Ω(√(n log^r n))` for
+`ε ≤ 2^(-Ω(log^(r+1) n))` (Theorem 5.8). In Section 5.1, Krishan and Vishwanathan noted that an
+`AND_n` small-error analogue of Theorem 5.8 did not yet follow without odd `ψ_n` (motivating
+Conjecture 4). Asymptotically, the dyadic family above corresponds to
+`deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n log(1/ε)) / log n)` (e.g., `Ω(√(n log^(r-1) n))` at
+`ε = 2^(-Θ(log^(r+1) n))`), strictly improving on Theorem 1.4's `Ω(√(n / log n))` bound whenever
+`log(1/ε) = ω(log n)` (`r ≥ 2`) while leaving a `√(log n)` factor gap relative to Theorem 5.8's
+`MAJORITY_n` bound `Ω(√(n log^r n))`.
 -/
 
 @[expose] public section
@@ -301,10 +321,10 @@ lemma coeff_pow_top_and_gt {F : Polynomial ℤ} {q : ℕ}
       · rw [hgt p.2 (by omega), mul_zero]
 
 /-- Monic `R`-fold convolution amplification: produces `ψ ∈ nullspace(M̂(n, d)) ∩ ℤ^{n+1}` with
-exact endpoint `ψ_n = 1` and `‖ψ‖₁ ≤ (m + 1)^R` for any `d + 1 ≤ R * (d₀ + 1)`. -/
+exact endpoint `ψ_n = 1` and `‖ψ‖₁ ≤ (m + 1)^R` for any `d + 1 ≤ R * (d₀ + 1)` (`R * m ≤ n`). -/
 theorem exists_amplified_monic_nullspace {n m d₀ d R : ℕ}
     (hcard : momentBound m (d₀ + 1) < 2 ^ (m + 1))
-    (_hR : 1 ≤ R) (hRm : R * m ≤ n) (hd : d + 1 ≤ R * (d₀ + 1)) :
+    (hRm : R * m ≤ n) (hd : d + 1 ≤ R * (d₀ + 1)) :
     ∃ ψ : Fin (n + 1) → ℤ,
       InSymNullspace n d ψ ∧
       ψ ⟨n, Nat.lt_succ_self n⟩ = 1 ∧
@@ -341,17 +361,17 @@ theorem exists_amplified_monic_nullspace {n m d₀ d R : ℕ}
     rw [polyL1Norm_mul_X_pow]
     exact (polyL1Norm_pow_le F₁ R).trans (pow_le_pow_left₀ (polyL1Norm_nonneg F₁) hnorm₁ R)
 
-/-! ## Unconditional Symmetric Torus Degree Lower Bounds for `AND_n` and `MAJORITY_N` -/
+/-! ## Unconditional Symmetric Torus Error-Degree Trade-Offs for `AND_n` -/
 
 /-- General symmetric torus polynomial error-degree lower bound for `boolAnd n` parameterized by
 exact `momentBound m (d₀ + 1)` and `R`-fold amplification. -/
 theorem not_isSymmetricTorusApprox_boolAnd_general {n m d₀ d R : ℕ} {ε : ℝ}
     (hε : 0 ≤ ε)
     (hcard : momentBound m (d₀ + 1) < 2 ^ (m + 1))
-    (hR : 1 ≤ R) (hRm : R * m ≤ n) (hd : d + 1 ≤ R * (d₀ + 1))
+    (hRm : R * m ≤ n) (hd : d + 1 ≤ R * (d₀ + 1))
     (herr : 2 * ε * ((m + 1 : ℝ) ^ R) < 1) :
     ¬ IsSymmetricTorusApprox (boolAnd n) d ε := by
-  obtain ⟨ψ, hψ, hlast, hl1⟩ := exists_amplified_monic_nullspace hcard hR hRm hd
+  obtain ⟨ψ, hψ, hlast, hl1⟩ := exists_amplified_monic_nullspace hcard hRm hd
   refine not_isSymmetricTorusApprox_boolAnd_of_odd_last hψ (by rw [hlast]; exact odd_one) ?_
   have hl1R : (l1Norm ψ : ℝ) ≤ ((m + 1 : ℝ) ^ R) := by
     exact_mod_cast hl1
@@ -359,59 +379,107 @@ theorem not_isSymmetricTorusApprox_boolAnd_general {n m d₀ d R : ℕ} {ε : �
     mul_le_mul_of_nonneg_left hl1R (by linarith)
   linarith
 
-/-- Closed-form symmetric torus polynomial error-degree trade-off for `boolAnd n`: whenever
-`(m + 2)^((d₀ + 1)^2) < 2^(m + 1)`, `1 ≤ R`, `R * m ≤ n`, `d + 1 ≤ R * (d₀ + 1)`, and
-`2 * ε * (m + 1)^R < 1`, no symmetric torus polynomial of degree `≤ d` can `ε`-approximate
-`AND_n` (`deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n log(1/ε)) / log n)`). -/
+/-- Closed-form parameterized symmetric torus polynomial error-degree trade-off for `boolAnd n`:
+whenever `(m + 2)^((d₀ + 1)^2) < 2^(m + 1)`, `R * m ≤ n`, `d + 1 ≤ R * (d₀ + 1)`, and
+`2 * ε * (m + 1)^R < 1`, no symmetric torus polynomial of total degree `≤ d` can `ε`-approximate
+`boolAnd n`. -/
 theorem not_isSymmetricTorusApprox_boolAnd_tradeoff {n m d₀ d R : ℕ} {ε : ℝ}
     (hε : 0 ≤ ε)
     (hexp : (m + 2) ^ ((d₀ + 1) * (d₀ + 1)) < 2 ^ (m + 1))
-    (hR : 1 ≤ R) (hRm : R * m ≤ n) (hd : d + 1 ≤ R * (d₀ + 1))
+    (hRm : R * m ≤ n) (hd : d + 1 ≤ R * (d₀ + 1))
     (herr : 2 * ε * ((m + 1 : ℝ) ^ R) < 1) :
     ¬ IsSymmetricTorusApprox (boolAnd n) d ε :=
   not_isSymmetricTorusApprox_boolAnd_general hε
-    (lt_of_le_of_lt (momentBound_le_pow m d₀) hexp) hR hRm hd herr
+    (lt_of_le_of_lt (momentBound_le_pow m d₀) hexp) hRm hd herr
 
-/-- `R = 1` specialization for `boolAnd n` at error `ε < 1 / (2(n + 1))`: yields
-`deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n / log n))`, improving Krishan and Vishwanathan's Theorem 1.4
-(`Ω(√n / log n)` at `ε = 1 / (20 n)`). -/
-theorem not_isSymmetricTorusApprox_boolAnd_inv_linear {n d : ℕ} {ε : ℝ}
-    (hε : 0 ≤ ε)
-    (hexp : (n + 2) ^ ((d + 1) * (d + 1)) < 2 ^ (n + 1))
-    (herr : 2 * ε * (n + 1 : ℝ) < 1) :
-    ¬ IsSymmetricTorusApprox (boolAnd n) d ε := by
-  exact not_isSymmetricTorusApprox_boolAnd_tradeoff
-    (n := n) (m := n) (d₀ := d) (d := d) (R := 1) hε hexp le_rfl (by simp)
-    (by omega) (by simpa using herr)
+lemma four_mul_add_two_le_two_pow {s : ℕ} (hs : 2 ≤ s) :
+    4 * s + 2 ≤ 2 ^ (s + 2) := by
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hs
+  clear hs
+  induction t with
+  | zero => decide
+  | succ t ih =>
+    have hexp : 2 + (t + 1) + 2 = (2 + t + 2) + 1 := by omega
+    rw [hexp, pow_succ]
+    omega
 
-/-- Closed-form symmetric torus polynomial error-degree trade-off for `weakMajority N` (`1 ≤ N`). -/
-theorem not_isSymmetricTorusApprox_weakMajority_tradeoff {N m d₀ d R : ℕ} {ε : ℝ}
-    (hN : 1 ≤ N) (hε : 0 ≤ ε)
-    (hexp : (m + 2) ^ ((d₀ + 1) * (d₀ + 1)) < 2 ^ (m + 1))
-    (hR : 1 ≤ R) (hRm : R * m ≤ (N + 1) / 2) (hd : d + 1 ≤ R * (d₀ + 1))
-    (herr : 2 * ε * ((m + 1 : ℝ) ^ R) < 1) :
-    ¬ IsSymmetricTorusApprox (weakMajority N) d ε := by
-  intro hMaj
-  exact not_isSymmetricTorusApprox_boolAnd_tradeoff hε hexp hR hRm hd herr
-    (isSymmetricTorusApprox_boolAnd_of_weakMajority hN hMaj)
+/-- Explicit closed-form uniform infinite family for `boolAnd n`: for every dyadic block scale
+`s ≥ 2`, every convolution multiplicity `R ≥ 1`, every input length `n ≥ 4 * R * s * 2^(2 * s)`,
+and every error `0 ≤ ε` satisfying `2 * ε * 2^((3 * s + 2) * R) < 1`, no symmetric torus
+polynomial of total degree `≤ R * 2^s - 1` can `ε`-approximate `boolAnd n`. -/
+theorem not_isSymmetricTorusApprox_boolAnd_dyadic_family {s R n : ℕ} {ε : ℝ}
+    (hs : 2 ≤ s) (hR : 1 ≤ R)
+    (hn : 4 * R * s * 2 ^ (2 * s) ≤ n)
+    (hε_nonneg : 0 ≤ ε)
+    (hε_lt : 2 * ε * (2 : ℝ) ^ ((3 * s + 2) * R) < 1) :
+    ¬ IsSymmetricTorusApprox (boolAnd n) (R * 2 ^ s - 1) ε := by
+  let m : ℕ := 4 * s * 2 ^ (2 * s)
+  let d₀ : ℕ := 2 ^ s - 1
+  have h2s_pos : 1 ≤ 2 ^ s := Nat.one_le_pow s 2 (by decide)
+  have h22s_pos : 1 ≤ 2 ^ (2 * s) := Nat.one_le_pow (2 * s) 2 (by decide)
+  have hd₀_succ : d₀ + 1 = 2 ^ s := Nat.sub_add_cancel h2s_pos
+  have hm_add_two_le : m + 2 ≤ 2 ^ (3 * s + 2) := by
+    calc
+      m + 2 = 4 * s * 2 ^ (2 * s) + 2 := rfl
+      _ ≤ 4 * s * 2 ^ (2 * s) + 2 * 2 ^ (2 * s) := by omega
+      _ = (4 * s + 2) * 2 ^ (2 * s) := by ring
+      _ ≤ 2 ^ (s + 2) * 2 ^ (2 * s) := Nat.mul_le_mul_right _ (four_mul_add_two_le_two_pow hs)
+      _ = 2 ^ ((s + 2) + 2 * s) := (pow_add 2 (s + 2) (2 * s)).symm
+      _ = 2 ^ (3 * s + 2) := by congr 1; omega
+  have hexp : (m + 2) ^ ((d₀ + 1) * (d₀ + 1)) < 2 ^ (m + 1) := by
+    have hsq : (d₀ + 1) * (d₀ + 1) = 2 ^ (2 * s) := by
+      rw [hd₀_succ, ← pow_add, ← two_mul]
+    rw [hsq]
+    calc
+      (m + 2) ^ (2 ^ (2 * s))
+        ≤ (2 ^ (3 * s + 2)) ^ (2 ^ (2 * s)) := Nat.pow_le_pow_left hm_add_two_le _
+      _ = 2 ^ ((3 * s + 2) * 2 ^ (2 * s)) := (pow_mul 2 (3 * s + 2) (2 ^ (2 * s))).symm
+      _ < 2 ^ (m + 1) := by
+        refine Nat.pow_lt_pow_right (by decide) ?_
+        have h34 : 3 * s + 2 ≤ 4 * s := by omega
+        have hmul_le : (3 * s + 2) * 2 ^ (2 * s) ≤ 4 * s * 2 ^ (2 * s) :=
+          Nat.mul_le_mul_right _ h34
+        dsimp [m]
+        omega
+  have hRm : R * m ≤ n := by
+    have heq : R * m = 4 * R * s * 2 ^ (2 * s) := by dsimp [m]; ring
+    rw [heq]
+    exact hn
+  have hd_le : (R * 2 ^ s - 1) + 1 ≤ R * (d₀ + 1) := by
+    rw [hd₀_succ, Nat.sub_add_cancel (Nat.mul_le_mul hR h2s_pos)]
+  have herr : 2 * ε * ((m + 1 : ℝ) ^ R) < 1 := by
+    have hm1_le : (m + 1 : ℝ) ≤ (2 : ℝ) ^ (3 * s + 2) := by
+      have hnat : m + 1 ≤ 2 ^ (3 * s + 2) := by omega
+      exact_mod_cast hnat
+    have hpow_le : ((m + 1 : ℝ) ^ R) ≤ (2 : ℝ) ^ ((3 * s + 2) * R) := by
+      calc
+        ((m + 1 : ℝ) ^ R) ≤ ((2 : ℝ) ^ (3 * s + 2)) ^ R :=
+          pow_le_pow_left₀ (by positivity) hm1_le R
+        _ = (2 : ℝ) ^ ((3 * s + 2) * R) := (pow_mul (2 : ℝ) (3 * s + 2) R).symm
+    have hmul_le :
+        2 * ε * ((m + 1 : ℝ) ^ R) ≤ 2 * ε * (2 : ℝ) ^ ((3 * s + 2) * R) :=
+      mul_le_mul_of_nonneg_left hpow_le (by linarith)
+    exact lt_of_le_of_lt hmul_le hε_lt
+  exact not_isSymmetricTorusApprox_boolAnd_tradeoff hε_nonneg hexp hRm hd_le herr
 
-/-- Closed-form symmetric torus polynomial error-degree trade-off for `strictMajority N` (`1 ≤ N`). -/
-theorem not_isSymmetricTorusApprox_strictMajority_tradeoff {N m d₀ d R : ℕ} {ε : ℝ}
-    (hN : 1 ≤ N) (hε : 0 ≤ ε)
-    (hexp : (m + 2) ^ ((d₀ + 1) * (d₀ + 1)) < 2 ^ (m + 1))
-    (hR : 1 ≤ R) (hRm : R * m ≤ N / 2 + 1) (hd : d + 1 ≤ R * (d₀ + 1))
-    (herr : 2 * ε * ((m + 1 : ℝ) ^ R) < 1) :
-    ¬ IsSymmetricTorusApprox (strictMajority N) d ε := by
-  intro hMaj
-  exact not_isSymmetricTorusApprox_boolAnd_tradeoff hε hexp hR hRm hd herr
-    (isSymmetricTorusApprox_boolAnd_of_strictMajority hN hMaj)
-
-/-- Explicit informative-regime non-vacuity witness for single-block (`R = 1`) inverse-linear error:
-at `n = 30`, degree `d = 1` is ruled out at error `ε = 1 / 64` (`2 * (1/64) * 31 = 31/32 < 1`). -/
-theorem witness_boolAnd_inv_linear_30_deg1 :
-    ¬ IsSymmetricTorusApprox (boolAnd 30) 1 (1 / 64 : ℝ) := by
-  refine not_isSymmetricTorusApprox_boolAnd_inv_linear (by norm_num) ?_ (by norm_num)
-  decide
+/-- Quasipolynomial-error specialization (`R = s^r`, `s ≥ 2`): for every `r : ℕ`, every
+`n ≥ 4 * s^(r + 1) * 2^(2 * s)`, and every `0 ≤ ε` with `2 * ε * 2^((3 * s + 2) * s^r) < 1`
+(so `log₂(1/ε) = Θ((log n)^(r+1))`), no symmetric torus polynomial of total degree
+`≤ s^r * 2^s - 1` (`= Θ(√(n (log n)^(r-1)))`) can `ε`-approximate `boolAnd n`. -/
+theorem not_isSymmetricTorusApprox_boolAnd_quasipoly_family {s r n : ℕ} {ε : ℝ}
+    (hs : 2 ≤ s)
+    (hn : 4 * s ^ (r + 1) * 2 ^ (2 * s) ≤ n)
+    (hε_nonneg : 0 ≤ ε)
+    (hε_lt : 2 * ε * (2 : ℝ) ^ ((3 * s + 2) * s ^ r) < 1) :
+    ¬ IsSymmetricTorusApprox (boolAnd n) (s ^ r * 2 ^ s - 1) ε := by
+  have hs_pos : 1 ≤ s := by omega
+  have hR : 1 ≤ s ^ r := Nat.one_le_pow r s hs_pos
+  have hn' : 4 * (s ^ r) * s * 2 ^ (2 * s) ≤ n := by
+    have heq : 4 * (s ^ r) * s * 2 ^ (2 * s) = 4 * s ^ (r + 1) * 2 ^ (2 * s) := by
+      rw [pow_succ]; ring
+    rw [heq]
+    exact hn
+  exact not_isSymmetricTorusApprox_boolAnd_dyadic_family hs hR hn' hε_nonneg hε_lt
 
 /-- Explicit informative-regime non-vacuity witness for multi-fold convolution amplification:
 at `n = 150, m = 30, d₀ = 1, R = 5`, degree `d = 9` (`d + 1 = 5 * 2 = 10`, exceeding single-block
@@ -419,26 +487,15 @@ degree `1` by `5×`) is ruled out at error `ε = 1 / 60000000`. -/
 theorem witness_boolAnd_amplified_150_deg9 :
     ¬ IsSymmetricTorusApprox (boolAnd 150) 9 (1 / 60000000 : ℝ) := by
   refine not_isSymmetricTorusApprox_boolAnd_tradeoff
-    (m := 30) (d₀ := 1) (R := 5) (by norm_num) ?_ (by decide) (by decide) (by decide) ?_
+    (m := 30) (d₀ := 1) (R := 5) (by norm_num) ?_ (by decide) (by decide) ?_
   · decide
   · norm_num
 
-/-- Explicit informative-regime non-vacuity witness for `weakMajority`:
-at `N = 300, m = 30, d₀ = 1, R = 5`, degree `d = 9` is ruled out at error `ε = 1 / 60000000`. -/
-theorem witness_weakMajority_amplified_300_deg9 :
-    ¬ IsSymmetricTorusApprox (weakMajority 300) 9 (1 / 60000000 : ℝ) := by
-  refine not_isSymmetricTorusApprox_weakMajority_tradeoff
-    (m := 30) (d₀ := 1) (R := 5) (by decide) (by norm_num) ?_
-    (by decide) (by decide) (by decide) (by norm_num)
-  decide
-
-/-- Explicit informative-regime non-vacuity witness for `strictMajority`:
-at `N = 300, m = 30, d₀ = 1, R = 5`, degree `d = 9` is ruled out at error `ε = 1 / 60000000`. -/
-theorem witness_strictMajority_amplified_300_deg9 :
-    ¬ IsSymmetricTorusApprox (strictMajority 300) 9 (1 / 60000000 : ℝ) := by
-  refine not_isSymmetricTorusApprox_strictMajority_tradeoff
-    (m := 30) (d₀ := 1) (R := 5) (by decide) (by norm_num) ?_
-    (by decide) (by decide) (by decide) (by norm_num)
-  decide
+/-- Explicit informative-regime non-vacuity witness for `not_isSymmetricTorusApprox_boolAnd_quasipoly_family`
+at `s = 2, r = 2` (`R = 4`, `n = 512`, degree `d = 15`, `ε = 1 / 2^34`). -/
+theorem witness_boolAnd_quasipoly_512_deg15 :
+    ¬ IsSymmetricTorusApprox (boolAnd 512) 15 ((1 : ℝ) / (2 : ℝ) ^ 34) := by
+  exact not_isSymmetricTorusApprox_boolAnd_quasipoly_family
+    (s := 2) (r := 2) (by decide) (by decide) (by positivity) (by norm_num)
 
 end TruthMines.TorusPolynomialBounds

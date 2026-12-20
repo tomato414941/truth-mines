@@ -474,40 +474,44 @@ def checkTree (c5 T : ℤ) (lb ub : Fin 5 → Option ℤ) : DualTree → Bool
       fastAll 5 (fun r =>
         decide (lb r = some (pt.getD r.1 0)) && decide (ub r = some (pt.getD r.1 0)))
 
-def allowedPoint (targetPt : List ℤ) : DualTree → Bool
-  | .split _ _ left right => allowedPoint targetPt left && allowedPoint targetPt right
-  | .dual _ _ _ => true
-  | .point pt => decide (pt = targetPt)
+def pointLeaves : DualTree → List (List ℤ)
+  | .split _ _ left right => pointLeaves left ++ pointLeaves right
+  | .dual _ _ _ => []
+  | .point pt => [pt]
 
-lemma checkTree_sound {c5 T : ℤ} {targetPt : List ℤ} {t : DualTree}
+lemma checkTree_sound {c5 T : ℤ} {t : DualTree}
     {lb ub : Fin 5 → Option ℤ} {c : Fin 6 → ℤ}
     (hc5 : c 5 = c5)
     (hbox : InBox lb ub c)
-    (hchk : checkTree c5 T lb ub t = true)
-    (hpt : allowedPoint targetPt t = true) :
-    T ≤ l1Norm (linComb5 c) ∨ (∀ r : Fin 5, c r.castSucc = targetPt.getD r.1 0) := by
+    (hchk : checkTree c5 T lb ub t = true) :
+    T ≤ l1Norm (linComb5 c) ∨
+      ∃ pt ∈ pointLeaves t, ∀ r : Fin 5, c r.castSucc = pt.getD r.1 0 := by
   induction t generalizing lb ub with
   | split idx val left right ihL ihR =>
-    simp only [checkTree, allowedPoint, Bool.and_eq_true] at hchk hpt
+    simp only [checkTree, pointLeaves, Bool.and_eq_true] at hchk ⊢
     by_cases hle : c idx.castSucc ≤ val
-    · refine ihL ?_ hchk.1 hpt.1
-      intro r
-      by_cases hr : r = idx
-      · subst hr
-        refine ⟨(hbox r).1, fun U hU => ?_⟩
-        simp only [↓reduceIte, Option.some.injEq] at hU
-        omega
-      · simp only [hr, ↓reduceIte]
-        exact hbox r
-    · refine ihR ?_ hchk.2 hpt.2
-      intro r
-      by_cases hr : r = idx
-      · subst hr
-        refine ⟨fun L hL => ?_, (hbox r).2⟩
-        simp only [↓reduceIte, Option.some.injEq] at hL
-        omega
-      · simp only [hr, ↓reduceIte]
-        exact hbox r
+    · rcases ihL (by
+        intro r
+        by_cases hr : r = idx
+        · subst hr
+          refine ⟨(hbox r).1, fun U hU => ?_⟩
+          simp only [↓reduceIte, Option.some.injEq] at hU
+          omega
+        · simp only [hr, ↓reduceIte]
+          exact hbox r) hchk.1 with hT | ⟨pt, hmem, hpt⟩
+      · exact Or.inl hT
+      · exact Or.inr ⟨pt, List.mem_append_left _ hmem, hpt⟩
+    · rcases ihR (by
+        intro r
+        by_cases hr : r = idx
+        · subst hr
+          refine ⟨fun L hL => ?_, (hbox r).2⟩
+          simp only [↓reduceIte, Option.some.injEq] at hL
+          omega
+        · simp only [hr, ↓reduceIte]
+          exact hbox r) hchk.2 with hT | ⟨pt, hmem, hpt⟩
+      · exact Or.inl hT
+      · exact Or.inr ⟨pt, List.mem_append_right _ hmem, hpt⟩
   | dual D y γ =>
     refine Or.inl ?_
     simp only [checkTree, Bool.and_eq_true] at hchk
@@ -516,16 +520,14 @@ lemma checkTree_sound {c5 T : ℤ} {targetPt : List ℤ} {t : DualTree}
     | none => simp [hs] at hsum
     | some s =>
       simp only [hs, decide_eq_true_eq] at hsum
-      obtain ⟨hD, hdot⟩ := validDual5_sound hv c
+      obtain ⟨hD, _⟩ := validDual5_sound hv c
       have hlow := sumLowerBounds5_sound hbox hs
       rw [hc5] at hlow
       have hDT : D * T ≤ D * l1Norm (linComb5 c) := by linarith
       exact le_of_mul_le_mul_left hDT hD
   | point pt =>
-    refine Or.inr ?_
+    refine Or.inr ⟨pt, by simp [pointLeaves], ?_⟩
     simp only [checkTree, fastAll_eq_true_iff, Bool.and_eq_true, decide_eq_true_eq] at hchk
-    simp only [allowedPoint, decide_eq_true_eq] at hpt
-    subst hpt
     intro r
     have hr := hchk r
     have hL := (hbox r).1 (pt.getD r.1 0) hr.1
@@ -591,64 +593,14 @@ lemma treeC5Eq1_valid :
     checkTree 1 10073820 (fun _ => none) (fun _ => none) treeC5Eq1 = true := by
   decide
 
-def noPoints : DualTree → Bool
-  | .split _ _ left right => noPoints left && noPoints right
-  | .dual _ _ _ => true
-  | .point _ => false
-
-lemma treeC5Eq1_noPoints : noPoints treeC5Eq1 = true := by
+lemma treeC5Eq1_pointLeaves : pointLeaves treeC5Eq1 = [] := by
   decide
-
-lemma noPoints_sound {c5 T : ℤ} {t : DualTree}
-    {lb ub : Fin 5 → Option ℤ} {c : Fin 6 → ℤ}
-    (hc5 : c 5 = c5)
-    (hbox : InBox lb ub c)
-    (hchk : checkTree c5 T lb ub t = true)
-    (hnp : noPoints t = true) :
-    T ≤ l1Norm (linComb5 c) := by
-  induction t generalizing lb ub with
-  | split idx val left right ihL ihR =>
-    simp only [checkTree, noPoints, Bool.and_eq_true] at hchk hnp
-    by_cases hle : c idx.castSucc ≤ val
-    · refine ihL ?_ hchk.1 hnp.1
-      intro r
-      by_cases hr : r = idx
-      · subst hr
-        refine ⟨(hbox r).1, fun U hU => ?_⟩
-        simp only [↓reduceIte, Option.some.injEq] at hU
-        omega
-      · simp only [hr, ↓reduceIte]
-        exact hbox r
-    · refine ihR ?_ hchk.2 hnp.2
-      intro r
-      by_cases hr : r = idx
-      · subst hr
-        refine ⟨fun L hL => ?_, (hbox r).2⟩
-        simp only [↓reduceIte, Option.some.injEq] at hL
-        omega
-      · simp only [hr, ↓reduceIte]
-        exact hbox r
-  | dual D y γ =>
-    simp only [checkTree, Bool.and_eq_true] at hchk
-    rcases hchk with ⟨hv, hsum⟩
-    cases hs : sumLowerBounds5 γ lb ub with
-    | none => simp [hs] at hsum
-    | some s =>
-      simp only [hs, decide_eq_true_eq] at hsum
-      obtain ⟨hD, hdot⟩ := validDual5_sound hv c
-      have hlow := sumLowerBounds5_sound hbox hs
-      rw [hc5] at hlow
-      have hDT : D * T ≤ D * l1Norm (linComb5 c) := by linarith
-      exact le_of_mul_le_mul_left hDT hD
-  | point _ =>
-    simp [noPoints] at hnp
 
 lemma treeC5Eq2_valid :
     checkTree 2 10073820 (fun _ => none) (fun _ => none) treeC5Eq2 = true := by
   decide
 
-lemma treeC5Eq2_allowedPoint :
-    allowedPoint [0, 0, 0, -1, 0] treeC5Eq2 = true := by
+lemma treeC5Eq2_pointLeaves : pointLeaves treeC5Eq2 = [[0, 0, 0, -1, 0]] := by
   decide
 
 lemma topDual_valid :
@@ -664,8 +616,11 @@ lemma inBox_empty (c : Fin 6 → ℤ) : InBox (fun _ => none) (fun _ => none) c 
   exact ⟨fun _ h => by simp at h, fun _ h => by simp at h⟩
 
 lemma l1Norm_linComb5_ge_of_c5_eq_one {c : Fin 6 → ℤ} (hc5 : c 5 = 1) :
-    10073820 ≤ l1Norm (linComb5 c) :=
-  noPoints_sound hc5 (inBox_empty c) treeC5Eq1_valid treeC5Eq1_noPoints
+    10073820 ≤ l1Norm (linComb5 c) := by
+  rcases checkTree_sound hc5 (inBox_empty c) treeC5Eq1_valid with hge | ⟨pt, hmem, _⟩
+  · exact hge
+  · rw [treeC5Eq1_pointLeaves] at hmem
+    simp at hmem
 
 def optCoords5 (r : Fin 6) : ℤ :=
   match r.1 with
@@ -687,9 +642,11 @@ def monicCoords5 (r : Fin 6) : ℤ :=
 
 lemma l1Norm_linComb5_c5_eq_two {c : Fin 6 → ℤ} (hc5 : c 5 = 2) :
     10073820 ≤ l1Norm (linComb5 c) ∨ c = optCoords5 := by
-  rcases checkTree_sound hc5 (inBox_empty c) treeC5Eq2_valid treeC5Eq2_allowedPoint with hge | hpt
+  rcases checkTree_sound hc5 (inBox_empty c) treeC5Eq2_valid with hge | ⟨pt, hmem, hpt⟩
   · exact Or.inl hge
-  · refine Or.inr ?_
+  · rw [treeC5Eq2_pointLeaves, List.mem_singleton] at hmem
+    subst hmem
+    refine Or.inr ?_
     funext r
     have hrcases : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 ∨ r = 4 ∨ r = 5 := by omega
     rcases hrcases with rfl | rfl | rfl | rfl | rfl | rfl
@@ -1015,6 +972,18 @@ theorem odd_last_l1Norm_ge_10073820_33_27 {ψ : Fin 34 → ℤ}
     rcases hOdd with ⟨k, hk⟩
     omega
   · exact hge
+
+/-- Exact odd-endpoint `ℓ₁`-minimum in `nullspace(M̂(33, 27)) ∩ ℤ^{34}`: `monicPsi33_27` belongs to
+`nullspace(M̂(33, 27)) ∩ ℤ^{34}` with `monicPsi33_27 33 = 1` and `‖monicPsi33_27‖₁ = 10,073,820`,
+attaining the minimum `ℓ₁`-norm over all odd-endpoint nullspace vectors. -/
+theorem exact_min_odd_last_l1Norm_33_27 :
+    InSymNullspace 33 27 monicPsi33_27 ∧
+    monicPsi33_27 ⟨33, by decide⟩ = 1 ∧
+    l1Norm monicPsi33_27 = 10073820 ∧
+    ∀ ψ : Fin 34 → ℤ, InSymNullspace 33 27 ψ → Odd (ψ ⟨33, by decide⟩) →
+      l1Norm monicPsi33_27 ≤ l1Norm ψ :=
+  ⟨inSymNullspace_monicPsi33_27, monicPsi33_27_last, l1Norm_monicPsi33_27,
+    fun _ hψ hOdd => l1Norm_monicPsi33_27.symm ▸ odd_last_l1Norm_ge_10073820_33_27 hψ hOdd⟩
 
 /-- Refutation of Krishan and Vishwanathan's Conjecture 4 (`arXiv:2607.12346`, Section 5.1, p. 22). -/
 theorem not_kvConjecture4 : ¬ KVConjecture4 := by
