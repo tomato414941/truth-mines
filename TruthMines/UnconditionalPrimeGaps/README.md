@@ -10,7 +10,7 @@ of subsequently destroying every pair at distance at most 240.
 
 The proof has a [Lean reduction](UnconditionalPrimeGap240.lean) and a
 [finite rational certificate](../../certificates/unconditional-prime-gaps/README.md).
-Every final Lean theorem has the argument `hCert : Witness49Certificate`.
+Every gap theorem has the argument `hCert : Witness49Certificate`.
 The certificate verifies three numerical bounds outside the Lean kernel.
 
 ## The test and the conclusion
@@ -76,20 +76,34 @@ $[q,r]\le X$. Group the second moment of their incidence counts by
 $m=[q,r]$ and use $\sum_{m\le X}\tau(m)^2/m\le(1+\log X)^4$.
 Cauchy–Schwarz on the deleted elements gives the bound.
 
-### Nontrivial instances of the distribution test
+### The distribution test is attainable
 
-Here is an elementary example in addition to the formal full-prime
-specialization. For fixed $\theta<1/2$ retain each prime independently
-with fixed probability $\delta\in[\gamma,1)$. For each $q$ the sum of
-the expected **squared** errors over reduced residue classes is at most
-$X\log^2(2X)$ by independence and centering. The expected maximum absolute
-error is at most its square root. Thus
-$\mathbb E D_\theta\le X^{\theta+1/2}\log(2X)=o(X/(\log X)^A)$.
-Markov's inequality and a union bound over 49 shifts give the half-threshold
-simultaneously with probability tending to one. The fraction actually
-omitted concentrates around $1-\delta$ by the variance bound for a
-binomial variable and the prime number theorem. The example is explanatory.
-The Lean result applies deterministically to **every** passing selection.
+For $\theta<1/2$, [`attainable_prime_selection`](PrimeSelectionSeparation.lean)
+proves the following **without a certificate**. For any fixed integer
+$A\ge1$ and all sufficiently large $X$, write $S$ for the primes in
+$(X,2X]$. For every $\delta\in[0,1]$ there is $R\subseteq S$ with
+
+$
+ \big|\,|R|-\delta |S|\,\big|\le 3|S|/\log X,\qquad
+ D_\theta(X,R,\delta)\le X/(2(\log X)^A)
+$
+
+when $0\le\theta<1/2$. To round the density, minimize the increase
+in the sum of squared class errors one integer at a time. A weighted
+average of the two possible increases is bounded by the sum of the
+squares of that integer's contributions. Each integer contributes in
+one class per modulus, so the total square sum is at most
+$QX\log^2(2X)$ for $Q=\lfloor X^\theta\rfloor$. Cauchy–Schwarz gives
+$D_\theta\le Q\sqrt X\log(2X)$. The modulus-one estimate for ordinary
+primes converts the logarithmic weights into the cardinality bound.
+
+Consequently [`primeSelectionSeparation240_of_certificate`](PrimeSelectionSeparation.lean)
+chooses one such $R$ before **all** competing sets and deletions. At the
+parameters of the theorem, every $P$ with no close pair has discrepancy
+larger than that of $R$ by more than $X/(2(\log X)^A)$. If only
+$P\setminus D$ has no close pair, add the displayed square-root cost to
+the discrepancy of $P$. This gives a quantitative separation between
+achievable and pair-free discrepancy at a prescribed retention fraction.
 
 ## How the sieve pays for omissions
 
