@@ -1,4 +1,6 @@
-import TruthMines.MixedBasisBalance.Weights
+module
+
+public import TruthMines.MixedBasisBalance.Weights
 
 /-!
 # Changing the signs of whole groups
@@ -7,6 +9,8 @@ A sign change affects a short relation only if a group occurs once or at least
 three times. In the first case, either the index is exceptional or its short
 representation uses a member of its bounded transversal from a different group.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

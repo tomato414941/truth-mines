@@ -1,4 +1,6 @@
-import TruthMines.MixedBasisBalance.Fourier
+module
+
+public import TruthMines.MixedBasisBalance.Fourier
 
 /-!
 # Weights of zero sums with prescribed witnesses
@@ -7,6 +9,8 @@ Removing any prescribed part of a relation injects the completions into the
 subsets representing the sum of that part. We use witnesses of sizes 1, 2 and
 3 and account for multiplicities of coordinates in the size-1 estimate.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

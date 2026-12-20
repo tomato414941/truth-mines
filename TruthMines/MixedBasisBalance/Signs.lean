@@ -1,5 +1,7 @@
-import TruthMines.MixedBasisBalance.Witnesses
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+module
+
+public import TruthMines.MixedBasisBalance.Witnesses
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Averaging over signs
@@ -8,6 +10,8 @@ Expand a cosine in the multilinear basis of sign monomials. This gives both
 the error estimate for changing signs on groups and the exact average over
 independent signs. We allow a constant phase for the localization argument.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

@@ -1,4 +1,6 @@
-import TruthMines.MixedBasisBalance.Kernel
+module
+
+public import TruthMines.MixedBasisBalance.Kernel
 
 /-!
 # Localization and exponential tails
@@ -8,6 +10,8 @@ With L = m⁴ the cosine product is exponentially small for points of the box
 exponential moments suffice. The exponential error beats the polynomial loss
 in the lower bound from translating a popular frequency to zero.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

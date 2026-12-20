@@ -1,6 +1,8 @@
-import TruthMines.MixedBasisBalance.Coordinates
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
-import Mathlib.Tactic.FieldSimp
+module
+
+public import TruthMines.MixedBasisBalance.Coordinates
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Weighted counts of relations
@@ -9,6 +11,8 @@ The coefficient at z of the product of `1 + u χᵢ` is the generating function 
 subsets summing to z. Parseval bounds all of these counts at once, even though
 the indexed characters need only be independent within each of the k bases.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

@@ -1,4 +1,6 @@
-import TruthMines.MixedBasisBalance.Signs
+module
+
+public import TruthMines.MixedBasisBalance.Signs
 
 /-!
 # Detecting mass near the origin by cosine powers
@@ -8,6 +10,8 @@ by taking L independent signs per coordinate. There are at most (L+1)^k
 distinct frequencies. Translate the frequencies so a most probable one moves
 to zero. This yields a lower bound for the expectation of the *absolute* product.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

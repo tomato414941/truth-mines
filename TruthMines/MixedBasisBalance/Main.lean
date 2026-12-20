@@ -1,5 +1,7 @@
-import TruthMines.MixedBasisBalance.Uniform
-import TruthMines.MixedBasisBalance.Localization
+module
+
+public import TruthMines.MixedBasisBalance.Uniform
+public import TruthMines.MixedBasisBalance.Localization
 
 /-!
 # Simultaneous Hamming balance in arbitrary binary bases
@@ -8,6 +10,8 @@ For any fixed number of coordinate systems and any positive constant times
 the standard deviation, a positive fraction of the cube lies in all the
 corresponding central regions, uniformly over the bases and translations.
 -/
+
+@[expose] public section
 
 namespace TruthMines.MixedBasisBalance
 

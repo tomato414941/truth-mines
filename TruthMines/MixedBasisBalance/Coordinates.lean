@@ -1,7 +1,9 @@
-import TruthMines.MixedBasisBalance.Sampling
-import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.Data.ZMod.Basic
+module
+
+public import TruthMines.MixedBasisBalance.Sampling
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Unions of bases in the binary dual space
@@ -10,6 +12,8 @@ The coordinates of each invertible change of basis are independent. Thus any
 subspace of dimension d contains at most kd indexed coordinates, counting repeats.
 We use this both for sampling and for grouping coordinates modulo a small subspace.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance

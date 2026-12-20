@@ -1,4 +1,6 @@
-import TruthMines.MixedBasisBalance.Signs
+module
+
+public import TruthMines.MixedBasisBalance.Signs
 
 /-!
 # Uniform approximate positivity on compact frequency sets
@@ -7,6 +9,8 @@ Choose the length cutoff, exceptional fraction and transversal bound before
 the threshold for heavy sums. The bound for the resulting group sizes is
 independent of the dimension. Only now take the dimension large.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.MixedBasisBalance
