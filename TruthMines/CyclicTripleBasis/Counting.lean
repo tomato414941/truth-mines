@@ -29,8 +29,6 @@ lemma hits_mem (s : Finset X) : hits (fun x => x ∈ s) = (s.card : ℝ) := by
   ext
   simp
 
-lemma hits_nonneg (P : X → Prop) : 0 ≤ hits P := by rw [hits_filter]; positivity
-
 lemma hits_mono {P Q : X → Prop} (h : ∀ x, P x → Q x) : hits P ≤ hits Q := by
   rw [hits_filter, hits_filter]
   apply Nat.cast_le.mpr

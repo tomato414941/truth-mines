@@ -49,11 +49,6 @@ def Small (ε : ℝ) : Test T → Prop
   | .inl p => ((outputs (overlap B.A p.val.1 p.val.2.1 p.val.2.2)).card : ℝ) ≤ ε * B.q
   | .inr p => ((outputs (concurrence B.A p.val)).card : ℝ) ≤ ε * (B.q : ℝ) ^ 2
 
-lemma Rich.mono {B : Block T} {δ ε : ℝ} (h : B.Rich δ) (hδε : δ ≤ ε) : B.Rich ε := by
-  intro i j k hij hik hjk
-  exact (mul_le_mul_of_nonneg_right (sub_le_sub_left hδε _) (by positivity)).trans
-    (h i j k hij hik hjk)
-
 end Block
 
 /-- A private block can be required to have an arbitrarily large alphabet. -/

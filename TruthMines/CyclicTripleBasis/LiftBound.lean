@@ -55,22 +55,21 @@ lemma covered [Nonempty S] {t : ℕ} (ht : 0 < t) (hV : Fintype.card V ^ 3 ≤ t
 
 end Frame
 
-/-- For every sufficiently large lower threshold we can choose a scale L.
-There are g slots and at most t times the cube root of q vertices. We
-charge one extra such unit for the exceptional marks. -/
+/-- An arithmetic progression of scales. There are g slots and at most
+t times the cube root of q vertices. We charge one extra such unit for
+the exceptional marks. -/
 theorem finite_estimate (D : Design V S q) [Nonempty S] {t : ℕ} (ht : 0 < t)
     (hV : Fintype.card V ^ 3 ≤ t ^ 3 * q)
-    (hh : 512 * (hits (fun s => ¬D.good s) * Fintype.card S) ≤ (q : ℝ)) (N : ℕ) :
-    ∃ L n : ℕ, N < L ∧ L ≤ n ∧ q * (Fintype.card S * L ^ 3) ^ dim q ≤ n ∧
-      ∃ B : Finset (ZMod n), IsTripleBasis B ∧
-        B.card ^ 3 ≤ (t + 1) ^ 3 * q * copies q (Fintype.card S) L ^ 3 := by
-  obtain ⟨L, hL, _, ⟨F⟩⟩ := D.large_frames (N + q + 1)
-  have h : L ≤ q * F.M := by
-    apply le_trans _ (Nat.le_mul_of_pos_left _ (NeZero.pos _))
-    apply le_trans _ F.bounds.1
-    apply le_trans _ (Nat.le_self_pow (by unfold dim; omega) _)
-    exact (Nat.le_self_pow (by decide : 3 ≠ 0) _).trans (Nat.le_mul_of_pos_left _ Fintype.card_pos)
-  exact ⟨L, q * F.M, by omega, h, Nat.mul_le_mul_left _ F.bounds.1,
+    (hh : 512 * (hits (fun s => ¬D.good s) * Fintype.card S) ≤ (q : ℝ)) :
+    ∃ p : ℕ, 0 < p ∧ ∃ N : ℕ, ∀ L ≥ N, p ∣ L →
+      ∃ n : ℕ, 0 < n ∧ q * (Fintype.card S * L ^ 3) ^ dim q ≤ n ∧
+        ∃ B : Finset (ZMod n), IsTripleBasis B ∧
+          B.card ^ 3 ≤ (t + 1) ^ 3 * q * copies q (Fintype.card S) L ^ 3 := by
+  obtain ⟨p, hp, M, hf⟩ := D.large_frames
+  refine ⟨p, hp, max M q, ?_⟩
+  intro L hL h
+  obtain ⟨F⟩ := hf L (by omega) h
+  exact ⟨q * F.M, Nat.mul_pos (NeZero.pos _) F.pos, Nat.mul_le_mul_left _ F.bounds.1,
     F.covered ht hV (by omega) hh⟩
 
 end TruthMines.CyclicTripleBasis.Design

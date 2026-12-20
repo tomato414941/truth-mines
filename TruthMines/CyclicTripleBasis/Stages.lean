@@ -36,12 +36,6 @@ def Earlier (P : Stage L K → Prop) : Stage L K → Prop
   | .inl i => ∀ j, j < i → P (.inl j)
   | .inr _ => True
 
-lemma Earlier.imp {P Q : Stage L K → Prop} {j : Stage L K} (h : Earlier P j)
-    (f : ∀ i, P i → Q i) : Earlier Q j := by
-  cases j with
-  | inl i => exact fun t ht => f _ (h t ht)
-  | inr _ => trivial
-
 lemma forward (P : Stage L K → Prop) (h : ∀ i, Earlier P i → P i) : ∀ i, P i := by
   rintro (i | i)
   · exact WellFoundedLT.induction (motive := fun j => P (.inl j)) i

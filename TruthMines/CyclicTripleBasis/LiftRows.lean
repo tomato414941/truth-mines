@@ -92,23 +92,22 @@ private theorem uniform_box (k : LiftRow q ↪ ℕ) :
   have h : b x ≤ B := le_sup (mem_univ _)
   exact hb x P W hp (h.trans_lt hB) ((Nat.add_le_add_left h _).trans_lt hW)
 
-theorem large_frames [Nonempty S] (N : ℕ) :
-    ∃ L : ℕ, N ≤ L ∧ 0 < L ∧ Nonempty (D.Frame L) := by
+theorem large_frames [Nonempty S] :
+    ∃ d : ℕ, 0 < d ∧ ∃ N : ℕ, ∀ L ≥ N, d ∣ L → Nonempty (D.Frame L) := by
   let k := (Fintype.equivFin (LiftRow q)).toEmbedding.trans Fin.valEmbedding
   have hk (i : LiftRow q) : k i < dim q := (Fintype.equivFin _ i).isLt.trans_eq row_card
   obtain ⟨d, B, hd, hdim, hq, hb⟩ := D.uniform_box k
-  let L := d * (N + B + d * dim q + 2)
+  refine ⟨d, hd, B + d * dim q + 2, ?_⟩
+  intro L hl hdL
   let g := Fintype.card S
   let P := g * L ^ 3 + 1
   let W := width g L
   have hg : 1 ≤ g := Fintype.card_pos
-  have hl : N + B + d * dim q + 2 ≤ L := Nat.le_mul_of_pos_left _ hd
-  have hL : 0 < L := by omega
   have hP : 0 < P := Nat.succ_pos _
   have hp : d ∣ P - 1 := by
     unfold P
     rw [Nat.add_sub_cancel]
-    exact dvd_mul_of_dvd_right (dvd_pow (dvd_mul_right d _) (by decide : 3 ≠ 0)) _
+    exact dvd_mul_of_dvd_right (dvd_pow hdL (by decide : 3 ≠ 0)) _
   have hlp : L < P :=
     Nat.lt_succ_of_le ((Nat.le_self_pow (by decide : 3 ≠ 0) L).trans (Nat.le_mul_of_pos_left _ hg))
   have hlw : P + L ≤ W := by
@@ -116,7 +115,7 @@ theorem large_frames [Nonempty S] (N : ℕ) :
     have H := Nat.mul_le_mul_right (3 * L ^ 2 + 3 * L + 1) hg
     nlinarith
   obtain ⟨hbase, hcop⟩ := row_offsets hp hP hdim hq k hk
-  refine ⟨L, by omega, hL, ⟨fun i => P + d * k i, ?_, ?_, ?_, hbase, hcop, ?_⟩⟩
+  refine ⟨fun i => P + d * k i, ?_, ?_, ?_, hbase, hcop, ?_⟩
   · intro i
     change g * L ^ 3 ≤ P + _
     unfold P
