@@ -6,34 +6,36 @@ public import TruthMines.UniversalBsdRegulatorAndPeriods.IntegralJOpenAndCartanI
 # Universal Transcendence and Period Independence of Birch–Swinnerton-Dyer Regulators, Néron–Tate Heights, and Néron Real Periods Over `ℚ`
 
 Eliminates the multiplicative-reduction hypothesis `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖` from
-`TruthMines.MultiplicativeBsdRegulator` completely and establishes joint algebraic independence with
-the archimedean Néron real period `Ω_W = realPeriod W` and `π` for **every** elliptic curve
+`TruthMines.MultiplicativeBsdRegulator` completely and establishes 3-variable joint algebraic
+independence of the archimedean Néron real period `realPeriod W`, `Real.pi`, and the positive-rank
+Néron–Tate regulator Gram determinant `bsdRegulator W P` over `ℚ` for **every** elliptic curve
 `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), covering all CM elliptic curves over `ℚ` and all
 curves with everywhere good or potentially good reduction (`∀ p, p.Prime → ‖j(W)‖_p ≤ 1`):
 
 * `algebraicIndependent_realPeriod_pi_bsdRegulator`: for every `W : WeierstrassCurve ℚ`
   (`[W.IsElliptic]`), every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`,
-  `![realPeriod W, Real.pi, bsdRegulator W P]` is algebraically independent over `ℚ`.
+  the triple `![realPeriod W, Real.pi, bsdRegulator W P]` is algebraically independent over `ℚ`.
 * `transcendental_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every
   `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, `bsdRegulator W P` is
-  transcendental over `ℚ` (resolving over `ℚ` the elliptic regulator transcendence problem posed by
-  `user19475` and answered by J. H. Silverman, MathOverflow #291723, 2018).
+  transcendental over `ℚ` (resolving universally over `ℚ` the elliptic regulator transcendence
+  question posted by `user19475` and answered by J. H. Silverman, MathOverflow #291723, 2018).
 * `transcendental_neronTateHeight`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) and every
   non-torsion point `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`), `neronTateHeight W P` is
-  transcendental over `ℚ` (resolving over `ℚ` the canonical height transcendence problem posed by
-  `SGP`, MathOverflow #56331, 2011).
+  transcendental over `ℚ` (via `bsdRegulator W ![P] = 2 • neronTateHeight W P`, resolving
+  universally over `ℚ` the canonical-height transcendence question posted by `SGP` and answered by
+  J. H. Silverman, MathOverflow #56331, 2011; cf. Silverman, AWS 2024 Notes, Question 5.8).
 * `transcendental_realPeriod_mul_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`),
-  every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, the Strong-BSD /
-  Kontsevich–Zagier / Bloch–Kato archimedean leading factor `realPeriod W * bsdRegulator W P` is
-  transcendental over `ℚ` (ruling out period–regulator algebraic cancellation).
-* `algebraicIndependent_realPeriod_pi` and `transcendental_realPeriod`: Chudnovsky's theorem
-  `AlgebraicIndependent ℚ ![realPeriod W, Real.pi]` for **every** elliptic curve `W / ℚ` (including
-  rank `0`).
-* `mordell17_bsdRegulator_and_archimedeanFactor_transcendental`: explicit rank-`2` CM subgroup
-  witness on the classical Mordell curve `y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`,
-  `∀ p, p.Prime → ‖j‖_p ≤ 1`) with `ℤ`-linearly independent rational points `P₁ = (-2, 3)` and
-  `P₂ = (-1, 4)` (establishing rank `≥ 2` and transcendence of the rank-`2` subgroup regulator
-  Gram determinant and its product with `realPeriod`, without asserting a full Mordell–Weil basis).
+  every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, the period–Gram
+  product `realPeriod W * bsdRegulator W P` is transcendental over `ℚ`; in particular, when `W` is
+  a global minimal Weierstrass model and `P` is a full Mordell–Weil basis modulo torsion (up to the
+  `2^r` pairing normalization `bsdRegulator W P = 2^r · Reg_BSD(W, P)`), the Strong-BSD /
+  Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{E/ℚ} · Reg_BSD(E/ℚ)` is
+  transcendental over `ℚ`.
+* `algebraicIndependent_realPeriod_pi`: for **every** elliptic curve `W : WeierstrassCurve ℚ`
+  (`[W.IsElliptic]`, including rank-`0` curves), `![realPeriod W, Real.pi]` is algebraically
+  independent over `ℚ` (extending to arbitrary non-CM and rank-`0` elliptic curves over `ℚ` the
+  `(realPeriod W, π)` independence that Chudnovsky's 1980 theorem established in the CM case; cf.
+  Yu. V. Nesterenko, *Modular Functions and Transcendence Questions*, Theorem 11(1–2)).
 -/
 
 @[expose] public section
@@ -224,8 +226,8 @@ private theorem transcendental_mul_of_algebraicIndependent_fin3
   exact hp_ne0 (Polynomial.leadingCoeff_eq_zero.mp hlead.symm)
 
 /-- **Universal Transcendence of the Arbitrary-Rank Birch–Swinnerton-Dyer Regulator Over `ℚ`**
-(resolving over `ℚ` the elliptic regulator transcendence problem posed by J. H. Silverman,
-MathOverflow #291723, 2018):
+(resolving universally over `ℚ` the elliptic regulator transcendence question posted by `user19475`
+and answered by J. H. Silverman, MathOverflow #291723, 2018):
 
 For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every rank `r ≥ 1`, and
 every `ℤ`-linearly independent `r`-tuple `P : Fin r → W.toAffine.Point`, the Néron–Tate height Gram
@@ -257,8 +259,9 @@ private theorem linearIndependent_fin_one_of_not_isOfFinAddOrder
     ⟨(g 0).natAbs, Int.natAbs_pos.mpr hg0, hnsmul⟩)
 
 /-- **Universal Transcendence of the Canonical Néron–Tate Height Over `ℚ`**
-(resolving over `ℚ` the canonical height transcendence problem posed by J. H. Silverman,
-MathOverflow #56331, 2011/2013):
+(resolving universally over `ℚ` the canonical-height transcendence question posted by `SGP` and
+answered by J. H. Silverman, MathOverflow #56331, 2011; cf. Silverman, AWS 2024 Notes,
+Question 5.8):
 
 For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) and every non-torsion
 rational point `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`), the canonical Néron–Tate height
@@ -276,12 +279,15 @@ theorem transcendental_neronTateHeight
   intro halg
   exact hreg_trans (hreg_eq ▸ halg.smul (2 : ℚ))
 
-/-- **Unconditional Transcendence of the Strong-BSD / Kontsevich–Zagier / Bloch–Kato Archimedean
-Leading Factor `Ω_W · Reg_BSD(W, P)` Over `ℚ`**:
+/-- **Unconditional Transcendence of the Period–Regulator Product `realPeriod W * bsdRegulator W P`
+Over `ℚ`**:
 For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every rank `r ≥ 1`, and
 every `ℤ`-linearly independent `r`-tuple `P : Fin r → W.toAffine.Point`, the product
 `realPeriod W * bsdRegulator W P ∈ ℝ` is transcendental over `ℚ` (ruling out algebraic cancellation
-between the Néron real period and the Birch–Swinnerton-Dyer regulator). -/
+between `realPeriod W` and `bsdRegulator W P`; in particular, when `W` is a global minimal
+Weierstrass model and `P` is a full Mordell–Weil basis modulo torsion, the Strong-BSD /
+Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{E/ℚ} · Reg_BSD(E/ℚ)` is
+transcendental over `ℚ`). -/
 theorem transcendental_realPeriod_mul_bsdRegulator
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
     {r : ℕ} (hr : 0 < r)
@@ -290,10 +296,13 @@ theorem transcendental_realPeriod_mul_bsdRegulator
   transcendental_mul_of_algebraicIndependent_fin3
     (algebraicIndependent_realPeriod_pi_bsdRegulator W hr hP)
 
-/-- **Chudnovsky's Theorem on Algebraic Independence of `(realPeriod W, π)` for Every Elliptic
-Curve Over `ℚ` (Including Rank `0`)**:
+/-- **Universal Algebraic Independence of `(realPeriod W, π)` for Every Elliptic Curve Over `ℚ`
+(Including Rank `0`)**:
 For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), the archimedean Néron real
-period `realPeriod W` and `Real.pi` are algebraically independent over `ℚ`. -/
+period `realPeriod W` and `Real.pi` are algebraically independent over `ℚ` (extending to arbitrary
+non-CM and rank-`0` elliptic curves over `ℚ` the `(realPeriod W, π)` independence that Chudnovsky's
+1980 theorem established in the CM case; cf. Yu. V. Nesterenko, *Modular Functions and
+Transcendence Questions*, Theorem 11(1–2)). -/
 theorem algebraicIndependent_realPeriod_pi
     (W : WeierstrassCurve ℚ) [W.IsElliptic] :
     AlgebraicIndependent ℚ ![realPeriod W, Real.pi] := by
@@ -539,351 +548,7 @@ theorem algebraicIndependent_realPeriod_pi
   · exact hp0
   · rw [← hneg_idem p, hneg0, map_zero]
 
-/-- **Transcendence of the Archimedean Néron Real Period `realPeriod W` Over `ℚ`**:
-For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), `realPeriod W` is
-transcendental over `ℚ`. -/
-theorem transcendental_realPeriod (W : WeierstrassCurve ℚ) [W.IsElliptic] :
-    Transcendental ℚ (realPeriod W) :=
-  transcendental_of_algebraicIndependent_index (algebraicIndependent_realPeriod_pi W) 0
-
 end MainUniversalTheorems
-
-/-! ## Section 2: Explicit Rank-`2` CM Subgroup Witness on `y² = x³ + 17` (`j = 0`) -/
-
-section RankTwoCmMordell17Witness
-
-/-- Classical CM Mordell elliptic curve `E₁₇ : y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`,
-everywhere potentially good reduction `∀ p, p.Prime → ‖j(E₁₇)‖_p ≤ 1`). -/
-abbrev mordell17Curve : WeierstrassCurve ℚ :=
-  shortWeierstrassCurve ((0 : ℤ) : ℚ) ((17 : ℤ) : ℚ)
-
-instance mordell17Curve_isElliptic : mordell17Curve.IsElliptic := by
-  constructor
-  norm_num [mordell17Curve, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-    WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-
-/-- First rational point `P₁ = (-2, 3) ∈ E₁₇(ℚ)` (`(-2)³ + 17 = 9 = 3²`). -/
-def mordell17Point1 : mordell17Curve.toAffine.Point :=
-  Point.some (-2) 3 ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-    (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-
-/-- Second rational point `P₂ = (-1, 4) ∈ E₁₇(ℚ)` (`(-1)³ + 17 = 16 = 4²`). -/
-def mordell17Point2 : mordell17Curve.toAffine.Point :=
-  Point.some (-1) 4 ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-    (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-
-private theorem mordell17Curve_j_eq_zero : mordell17Curve.j = 0 := by
-  norm_num [mordell17Curve, shortWeierstrassCurve, WeierstrassCurve.j, WeierstrassCurve.c₄,
-    WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
-    WeierstrassCurve.b₈]
-
-/-- `mordell17Curve` has `‖j‖_p = 0 ≤ 1` at **every** prime `p` (completely outside the scope of
-multiplicative-reduction hypotheses `1 < ‖j‖_p`). -/
-private theorem mordell17_everywhere_potentially_good (p : ℕ) [Fact p.Prime] :
-    ‖(mordell17Curve.map (algebraMap ℚ ℚ_[p])).j‖ ≤ 1 := by
-  rw [WeierstrassCurve.map_j, mordell17Curve_j_eq_zero, map_zero, norm_zero]
-  norm_num
-
-/-- `E₁₇(ℚ)` has trivial `2`-torsion (`(2 : ℕ) • T = 0 → T = 0`), since `x³ + 17 = 0` has no
-rational root. -/
-private theorem mordell17_two_torsion_trivial (T : mordell17Curve.toAffine.Point)
-    (h2 : (2 : ℕ) • T = 0) : T = 0 := by
-  rcases T with _ | ⟨x, y, hns⟩
-  · rfl
-  exfalso
-  have hy0 : y = 0 := by
-    by_contra hy_ne
-    rw [two_nsmul] at h2
-    have hY_ne : y ≠ mordell17Curve.toAffine.negY x y := by
-      simp [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-      intro h; apply hy_ne; linarith
-    rw [Point.add_self_of_Y_ne hY_ne] at h2
-    nomatch h2
-  have hcub : x ^ 3 = -17 := by
-    have heq := hns.1
-    rw [WeierstrassCurve.Affine.equation_iff] at heq
-    dsimp [mordell17Curve, shortWeierstrassCurve] at heq
-    rw [hy0] at heq
-    norm_num at heq
-    linarith
-  have hd_ne : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x.pos.ne'
-  have hint : x.num ^ 3 = -17 * (x.den : ℤ) ^ 3 := by
-    have hq : ((x.num : ℚ) / (x.den : ℚ)) ^ 3 = -17 := by rwa [x.num_div_den]
-    have hq' : (x.num : ℚ) ^ 3 = -17 * (x.den : ℚ) ^ 3 := by
-      rw [div_pow, div_eq_iff (pow_ne_zero 3 hd_ne)] at hq
-      exact hq
-    exact_mod_cast hq'
-  have h17_prime : Prime (17 : ℤ) := Nat.prime_iff_prime_int.mp (by decide : Nat.Prime 17)
-  have hdvd_num3 : (17 : ℤ) ∣ x.num ^ 3 := ⟨-(x.den : ℤ) ^ 3, by linarith⟩
-  obtain ⟨k, hk⟩ := h17_prime.dvd_of_dvd_pow hdvd_num3
-  have hdvd_den3 : (17 : ℤ) ∣ (x.den : ℤ) ^ 3 := by
-    refine ⟨-17 * k ^ 3, ?_⟩
-    have h17_eq : 17 * (x.den : ℤ) ^ 3 = 17 * (17 * (-17 * k ^ 3)) := by
-      calc 17 * (x.den : ℤ) ^ 3 = - (x.num ^ 3) := by linarith
-        _ = - ((17 * k) ^ 3) := by rw [hk]
-        _ = 17 * (17 * (-17 * k ^ 3)) := by ring
-    exact mul_left_cancel₀ (by norm_num : (17 : ℤ) ≠ 0) h17_eq
-  have hdvd_den_int : (17 : ℤ) ∣ (x.den : ℤ) := h17_prime.dvd_of_dvd_pow hdvd_den3
-  have hdvd_num_nat : 17 ∣ x.num.natAbs :=
-    Int.ofNat_dvd_left.mp ⟨k, hk⟩
-  have hdvd_den_nat : 17 ∣ x.den := Int.ofNat_dvd.mp hdvd_den_int
-  have h17_dvd_gcd : 17 ∣ Nat.gcd x.num.natAbs x.den :=
-    Nat.dvd_gcd hdvd_num_nat hdvd_den_nat
-  rw [x.reduced] at h17_dvd_gcd
-  omega
-
-/-- Unconditional Lean proof of `ℤ`-linear independence of `P₁ = (-2, 3)` and `P₂ = (-1, 4)` on
-`y² = x³ + 17`, combining `shortDenPrimeSubgroup 0 17 5`, `shortDenPrimeSubgroup 0 17 2`, and
-`mordell17_two_torsion_trivial`. -/
-private theorem mordell17_points_linearIndependent :
-    LinearIndependent ℤ (![mordell17Point1, mordell17Point2] :
-      Fin 2 → mordell17Curve.toAffine.Point) := by
-  let P₁ := mordell17Point1
-  let P₂ := mordell17Point2
-  let P₁_2 : mordell17Curve.toAffine.Point :=
-    Point.some 8 (-23) ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-      (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-  let P₁_3 : mordell17Curve.toAffine.Point :=
-    Point.some (19 / 25) (522 / 125) ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-      (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-  let P₁_6 : mordell17Curve.toAffine.Point :=
-    Point.some (-4471631 / 3027600) (-19554357097 / 5268024000)
-      ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-        (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-  let P₂_2 : mordell17Curve.toAffine.Point :=
-    Point.some (137 / 64) (-2651 / 512) ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-      (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-  let P₂_3 : mordell17Curve.toAffine.Point :=
-    Point.some (298927 / 40401) (166830380 / 8120601)
-      ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-        (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-  let P₂_6 : mordell17Curve.toAffine.Point :=
-    Point.some (5303837583473549325769 / 4497823241159378817600)
-      (1302335850287063702227606045371397 / 301650171319171225099071792576000)
-      ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
-        (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
-  have h2P₁ : (2 : ℕ) • P₁ = P₁_2 := by
-    rw [two_nsmul]; dsimp [P₁, mordell17Point1, P₁_2]
-    rw [Point.add_self_of_Y_ne (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-    congr 1
-    · rw [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.slope_of_Y_ne rfl
-        (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-    · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.addX,
-        WeierstrassCurve.Affine.slope_of_Y_ne rfl
-          (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-  have h3P₁ : (3 : ℕ) • P₁ = P₁_3 := by
-    have h3 : (3 : ℕ) • P₁ = (2 : ℕ) • P₁ + P₁ := by rw [succ_nsmul]
-    rw [h3, h2P₁]; dsimp [P₁_2, P₁, mordell17Point1, P₁_3]
-    rw [Point.add_of_X_ne (by norm_num)]
-    congr 1
-    · rw [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.slope_of_X_ne (by norm_num)]
-      norm_num [mordell17Curve, shortWeierstrassCurve]
-    · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.addX,
-        WeierstrassCurve.Affine.slope_of_X_ne (by norm_num)]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-  have h6P₁ : (2 : ℕ) • P₁_3 = P₁_6 := by
-    rw [two_nsmul]; dsimp [P₁_3, P₁_6]
-    rw [Point.add_self_of_Y_ne (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-    congr 1
-    · rw [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.slope_of_Y_ne rfl
-        (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-    · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.addX,
-        WeierstrassCurve.Affine.slope_of_Y_ne rfl
-          (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-  have h2P₂ : (2 : ℕ) • P₂ = P₂_2 := by
-    rw [two_nsmul]; dsimp [P₂, mordell17Point2, P₂_2]
-    rw [Point.add_self_of_Y_ne (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-    congr 1
-    · rw [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.slope_of_Y_ne rfl
-        (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-    · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.addX,
-        WeierstrassCurve.Affine.slope_of_Y_ne rfl
-          (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-  have h3P₂ : (3 : ℕ) • P₂ = P₂_3 := by
-    have h3 : (3 : ℕ) • P₂ = (2 : ℕ) • P₂ + P₂ := by rw [succ_nsmul]
-    rw [h3, h2P₂]; dsimp [P₂_2, P₂, mordell17Point2, P₂_3]
-    rw [Point.add_of_X_ne (by norm_num)]
-    congr 1
-    · rw [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.slope_of_X_ne (by norm_num)]
-      norm_num [mordell17Curve, shortWeierstrassCurve]
-    · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.addX,
-        WeierstrassCurve.Affine.slope_of_X_ne (by norm_num)]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-  have h6P₂ : (2 : ℕ) • P₂_3 = P₂_6 := by
-    rw [two_nsmul]; dsimp [P₂_3, P₂_6]
-    rw [Point.add_self_of_Y_ne (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-    congr 1
-    · rw [WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.slope_of_Y_ne rfl
-        (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-    · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY, WeierstrassCurve.Affine.addX,
-        WeierstrassCurve.Affine.slope_of_Y_ne rfl
-          (by norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve])]
-      norm_num [WeierstrassCurve.Affine.negY, mordell17Curve, shortWeierstrassCurve]
-  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
-  let H₂ := shortDenPrimeSubgroup 0 17 2
-  let H₅ := shortDenPrimeSubgroup 0 17 5
-  have hP₁3_H5 : P₁_3 ∈ H₅ := by
-    change P₁_3 = 0 ∨ 5 ∣ shortDen 0 17 P₁_3
-    exact Or.inr (by dsimp [shortDen, P₁_3]; norm_num)
-  have hP₂3_not_H5 : P₂_3 ∉ H₅ := by
-    change ¬ (P₂_3 = 0 ∨ 5 ∣ shortDen 0 17 P₂_3)
-    rintro (h0 | hdvd)
-    · nomatch h0
-    · dsimp [shortDen, P₂_3] at hdvd; norm_num at hdvd
-  have hP₂6_H5 : P₂_6 ∈ H₅ := by
-    change P₂_6 = 0 ∨ 5 ∣ shortDen 0 17 P₂_6
-    exact Or.inr (by dsimp [shortDen, P₂_6]; norm_num)
-  have hP₂2_H2 : P₂_2 ∈ H₂ := by
-    change P₂_2 = 0 ∨ 2 ∣ shortDen 0 17 P₂_2
-    exact Or.inr (by dsimp [shortDen, P₂_2]; norm_num)
-  have hP₁3_not_H2 : P₁_3 ∉ H₂ := by
-    change ¬ (P₁_3 = 0 ∨ 2 ∣ shortDen 0 17 P₁_3)
-    rintro (h0 | hdvd)
-    · nomatch h0
-    · dsimp [shortDen, P₁_3] at hdvd; norm_num at hdvd
-  have hP₁6_H2 : P₁_6 ∈ H₂ := by
-    change P₁_6 = 0 ∨ 2 ∣ shortDen 0 17 P₁_6
-    exact Or.inr (by dsimp [shortDen, P₁_6]; norm_num)
-  -- Parity step: `a • P₁ + b • P₂ = 0 → ∃ a' b', a = 2 * a' ∧ b = 2 * b' ∧ a' • P₁ + b' • P₂ = 0`.
-  have hparity : ∀ a b : ℤ, a • P₁ + b • P₂ = 0 →
-      ∃ a' b' : ℤ, a = 2 * a' ∧ b = 2 * b' ∧ a' • P₁ + b' • P₂ = 0 := by
-    intro a b hab
-    have h3ab : a • P₁_3 + b • P₂_3 = 0 := by
-      have h := congrArg (fun X ↦ (3 : ℕ) • X) hab
-      rw [nsmul_add, nsmul_zero] at h
-      have h1 : (3 : ℕ) • (a • P₁) = a • P₁_3 := by
-        rw [← natCast_zsmul, smul_comm, natCast_zsmul, h3P₁]
-      have h2 : (3 : ℕ) • (b • P₂) = b • P₂_3 := by
-        rw [← natCast_zsmul, smul_comm, natCast_zsmul, h3P₂]
-      rwa [h1, h2] at h
-    have hbP₂3_H5 : b • P₂_3 ∈ H₅ := by
-      have hneg : b • P₂_3 = -(a • P₁_3) := by
-        have h3ba : b • P₂_3 + a • P₁_3 = 0 := by rw [add_comm]; exact h3ab
-        exact eq_neg_of_add_eq_zero_left h3ba
-      rw [hneg]
-      exact H₅.neg_mem (H₅.zsmul_mem hP₁3_H5 a)
-    obtain ⟨b', hb_eq⟩ : ∃ b' : ℤ, b = 2 * b' := by
-      refine ⟨b / 2, ?_⟩
-      by_contra hne
-      have hb_decomp : b = 2 * (b / 2) + 1 := by omega
-      have h2_mem : (2 * (b / 2)) • P₂_3 ∈ H₅ := by
-        rw [mul_comm, mul_smul, show (2 : ℤ) • P₂_3 = P₂_6 by
-          rw [← h6P₂]; exact natCast_zsmul P₂_3 2]
-        exact H₅.zsmul_mem hP₂6_H5 (b / 2)
-      have h1_mem : P₂_3 ∈ H₅ := by
-        have hsum : (2 * (b / 2) + 1 : ℤ) • P₂_3 ∈ H₅ := hb_decomp ▸ hbP₂3_H5
-        rw [add_zsmul, one_zsmul] at hsum
-        have hd := H₅.sub_mem hsum h2_mem
-        simpa using hd
-      exact hP₂3_not_H5 h1_mem
-    have haP₁3_H2 : a • P₁_3 ∈ H₂ := by
-      have h3ab' : a • P₁_3 + (3 * b') • P₂_2 = 0 := by
-        have h := congrArg (fun X ↦ (3 : ℕ) • X) hab
-        rw [hb_eq, nsmul_add, nsmul_zero] at h
-        have h1 : (3 : ℕ) • (a • P₁) = a • P₁_3 := by
-          rw [← natCast_zsmul, smul_comm, natCast_zsmul, h3P₁]
-        have h2 : (3 : ℕ) • ((2 * b') • P₂) = (3 * b') • P₂_2 := by
-          rw [← natCast_zsmul, ← mul_smul,
-            show ((3 : ℕ) : ℤ) * (2 * b') = (3 * b') * ((2 : ℕ) : ℤ) by push_cast; ring,
-            mul_smul, natCast_zsmul, h2P₂]
-        rwa [h1, h2] at h
-      have hneg : a • P₁_3 = -((3 * b') • P₂_2) := eq_neg_of_add_eq_zero_left h3ab'
-      rw [hneg]
-      exact H₂.neg_mem (H₂.zsmul_mem hP₂2_H2 (3 * b'))
-    obtain ⟨a', ha_eq⟩ : ∃ a' : ℤ, a = 2 * a' := by
-      refine ⟨a / 2, ?_⟩
-      by_contra hne
-      have ha_decomp : a = 2 * (a / 2) + 1 := by omega
-      have h2_mem : (2 * (a / 2)) • P₁_3 ∈ H₂ := by
-        rw [mul_comm, mul_smul, show (2 : ℤ) • P₁_3 = P₁_6 by
-          rw [← h6P₁]; exact natCast_zsmul P₁_3 2]
-        exact H₂.zsmul_mem hP₁6_H2 (a / 2)
-      have h1_mem : P₁_3 ∈ H₂ := by
-        have hsum : (2 * (a / 2) + 1 : ℤ) • P₁_3 ∈ H₂ := ha_decomp ▸ haP₁3_H2
-        rw [add_zsmul, one_zsmul] at hsum
-        have hd := H₂.sub_mem hsum h2_mem
-        simpa using hd
-      exact hP₁3_not_H2 h1_mem
-    refine ⟨a', b', ha_eq, hb_eq, ?_⟩
-    apply mordell17_two_torsion_trivial
-    rw [nsmul_add, ← natCast_zsmul, ← natCast_zsmul, ← mul_smul, ← mul_smul]
-    simpa [ha_eq, hb_eq] using hab
-  -- Infinite descent on `a.natAbs + b.natAbs`:
-  have hdesc : ∀ (N : ℕ) (a b : ℤ), a.natAbs + b.natAbs ≤ N →
-      a • P₁ + b • P₂ = 0 → a = 0 ∧ b = 0 := by
-    intro N
-    induction N with
-    | zero =>
-      intro a b hle _
-      exact ⟨Int.natAbs_eq_zero.mp (by omega), Int.natAbs_eq_zero.mp (by omega)⟩
-    | succ N ih =>
-      intro a b hle hab
-      by_cases h0 : a = 0 ∧ b = 0
-      · exact h0
-      · obtain ⟨a', b', rfl, rfl, hab'⟩ := hparity a b hab
-        have hlt : a'.natAbs + b'.natAbs ≤ N := by
-          have ha2 : (2 * a').natAbs = 2 * a'.natAbs := by simp [Int.natAbs_mul]
-          have hb2 : (2 * b').natAbs = 2 * b'.natAbs := by simp [Int.natAbs_mul]
-          have hpos : 0 < a'.natAbs + b'.natAbs := by
-            by_contra hle0
-            have ha'0 : a' = 0 := Int.natAbs_eq_zero.mp (by omega)
-            have hb'0 : b' = 0 := Int.natAbs_eq_zero.mp (by omega)
-            exact h0 ⟨by simp [ha'0], by simp [hb'0]⟩
-          omega
-        obtain ⟨rfl, rfl⟩ := ih a' b' hlt hab'
-        exact ⟨by simp, by simp⟩
-  rw [Fintype.linearIndependent_iff]
-  intro c hc
-  rw [Fin.sum_univ_two] at hc
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hc
-  obtain ⟨hc0, hc1⟩ := hdesc ((c 0).natAbs + (c 1).natAbs) (c 0) (c 1) le_rfl hc
-  intro i
-  fin_cases i
-  · exact hc0
-  · exact hc1
-
-/-- **Explicit Rank-`2` CM Subgroup Witness on `y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`)**:
-Even though `y² = x³ + 17` has `‖j‖_p = 0 ≤ 1` at every prime `p`, the `ℤ`-linearly independent
-rational points `mordell17Point1 = (-2, 3)` and `mordell17Point2 = (-1, 4)` generate a rank-`2`
-free subgroup of `E(ℚ)` (witnessing rank `≥ 2` without asserting a full Mordell–Weil basis), and:
-1. `![realPeriod mordell17Curve, Real.pi, bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]]`
-   is algebraically independent over `ℚ`;
-2. the rank-`2` subgroup Néron–Tate regulator Gram determinant
-   `bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]` is transcendental over `ℚ`;
-3. the Strong-BSD / Kontsevich–Zagier / Bloch–Kato archimedean leading factor
-   `realPeriod mordell17Curve * bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]`
-   is transcendental over `ℚ`. -/
-theorem mordell17_bsdRegulator_and_archimedeanFactor_transcendental :
-    (∀ (p : ℕ) [Fact p.Prime], ‖(mordell17Curve.map (algebraMap ℚ ℚ_[p])).j‖ ≤ 1) ∧
-      LinearIndependent ℤ
-        (![mordell17Point1, mordell17Point2] : Fin 2 → mordell17Curve.toAffine.Point) ∧
-      AlgebraicIndependent ℚ
-        ![realPeriod mordell17Curve,
-          Real.pi,
-          bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]] ∧
-      Transcendental ℚ
-        (bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]) ∧
-      Transcendental ℚ
-        (realPeriod mordell17Curve *
-          bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]) :=
-  ⟨fun p _ ↦ mordell17_everywhere_potentially_good p,
-    mordell17_points_linearIndependent,
-    algebraicIndependent_realPeriod_pi_bsdRegulator mordell17Curve (by decide : 0 < 2)
-      mordell17_points_linearIndependent,
-    transcendental_bsdRegulator mordell17Curve (by decide : 0 < 2)
-      mordell17_points_linearIndependent,
-    transcendental_realPeriod_mul_bsdRegulator mordell17Curve (by decide : 0 < 2)
-      mordell17_points_linearIndependent⟩
-
-end RankTwoCmMordell17Witness
 
 end TruthMines.UniversalBsdRegulatorAndPeriods
 

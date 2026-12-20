@@ -56,7 +56,6 @@ local instance instCurveTopoDPN : CurveTopo := CurveTopo.assembled
 local instance instDriveClosureDPN : Drive.Closure := Drive.Closure.assembled
 local instance instPerfectDPN : Perfect := Perfect.assembled
 local instance instFreeLineDPN : FreeLine := FreeLine.assembled
-private instance instFreeCoverDPN : FreeCover := FreeCover.assembled
 local instance instProGaloisDPN : ProGalois := ProGalois.assembled
 local instance instCoverReadyQualDPN : CoverReadyQual := CoverReadyQual.assembled
 attribute [local instance] analyticCurve
@@ -583,21 +582,6 @@ theorem padicTorsionMat_mul
   simp only [Matrix.mul_apply, Fin.sum_univ_two, map_add, map_mul,
     toZModEllLvl_padicTorsionMat]
 
-private theorem padicTorsionMat_pow
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ_an : ∀ n : ℕ,
-      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-        torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (hcompat : ∀ (σ : GQ) (n : ℕ),
-      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
-        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_an n) σ).val)
-    (σ : GQ) : ∀ m : ℕ,
-    padicTorsionMat Ψ_an hcompat (σ ^ m) = (padicTorsionMat Ψ_an hcompat σ) ^ m
-  | 0 => by rw [pow_zero, pow_zero, padicTorsionMat_one]
-  | m + 1 => by
-    rw [pow_succ, pow_succ, padicTorsionMat_mul, padicTorsionMat_pow Ψ_an hcompat σ m]
-
 /-- General affine monodromy action of arbitrary `σ : GK K_gauss` on `EF.cVec M (.of q_path)`:
 without assuming `σ` fixes `M`-torsion, `EF.cVec M (ProPath.galK D.pt2 D.pt3 σ (.of q_path)) =
 (galoisTorsionRep Ψ_M (σ : GQ)).val *ᵥ EF.cVec M (.of q_path) + u_kum`. -/
@@ -706,16 +690,7 @@ theorem cVec_galK_general
   dsimp at hb ⊢
   linear_combination hb
 
-set_option maxHeartbeats 1200000 in
-/-- **General `4 × 4` Period-Frame Action & Weil Determinant Identity Over `K_gauss`**:
-For **every** `σ : GK K_gauss`, every prime `ℓ` (`[Fact ℓ.Prime]`, `[NeZero ℓ]`), and every
-compatible `ℓ^{n+1}`-torsion tower `Ψ_an` with `(Ψ_an n).toAddMonoidHom = D.torsionHom (ellLvl ℓ n)`:
-1. The top-left `2 × 2` block of `EF.GHom ℓ σ` equals `padicTorsionMat Ψ_an hcompat (σ : GQ)`;
-2. `EF.GHom ℓ σ 0 2 = 0` and `EF.GHom ℓ σ 1 2 = 0`;
-3. Row `3` of `EF.GHom ℓ σ` is `![0, 0, 0, 1]`;
-4. `EF.GHom ℓ σ 2 2 = (padicTorsionMat Ψ_an hcompat (σ : GQ)).det` (by Legendre via `LoopD.DQual.assembled`);
-5. `(padicTorsionMat Ψ_an hcompat (σ : GQ)).det = (cycQ ℓ (σ : GQ)).val` (by comparing `(EF.YPoly 2 2)` with the `𝔾_m` Tate period entry `tatePeriod = 2 * π * I` via `LoopD.DQual.assembled`). -/
-theorem GHom_topLeft_and_det_eq_cycQ
+private theorem GHom_topLeft_and_row3
     {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
     {ω₁ : ℝ} {hω₁ : 0 < ω₁} {τ : UpperHalfPlane}
     {hA_τ : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = (A : ℂ)}
@@ -742,12 +717,9 @@ theorem GHom_topLeft_and_det_eq_cycQ
         padicTorsionMat Ψ_an hcompat (σ : GQ) a b) ∧
     EF.GHom ℓ σ 0 2 = 0 ∧
     EF.GHom ℓ σ 1 2 = 0 ∧
-    (∀ j : Fin 4, EF.GHom ℓ σ 3 j = (![0, 0, 0, 1] : Fin 4 → ℤ_[ℓ]) j) ∧
-    EF.GHom ℓ σ 2 2 = (padicTorsionMat Ψ_an hcompat (σ : GQ)).det ∧
-    (padicTorsionMat Ψ_an hcompat (σ : GQ)).det = (cycQ ℓ (σ : GQ)).val := by
+    (∀ j : Fin 4, EF.GHom ℓ σ 3 j = (![0, 0, 0, 1] : Fin 4 → ℤ_[ℓ]) j) := by
   let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
   let p_ℓ : Nat.Primes := ⟨ℓ, hℓ.out⟩
-  let e_ℓ := stdEmbInt ℓ
   -- Existence of Kummer vector `u_n` at every level `n`:
   have hex_kum : ∀ n : ℕ,
       have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
@@ -986,6 +958,49 @@ theorem GHom_topLeft_and_det_eq_cycQ
           (Int.cast ∘ (EF.b.betti ℤ 1 D.p_S).coeff) := by
         ext w; simp [EF.hW_col3 w]
       rw [hw3]; exact hrow3_path D.p_S
+  exact ⟨htopLeft, hG02, hG12, hG3⟩
+
+/-- **General `4 × 4` Period-Frame Action & Weil Determinant Identity Over `K_gauss`**:
+For **every** `σ : GK K_gauss`, every prime `ℓ` (`[Fact ℓ.Prime]`, `[NeZero ℓ]`), and every
+compatible `ℓ^{n+1}`-torsion tower `Ψ_an` with `(Ψ_an n).toAddMonoidHom = D.torsionHom (ellLvl ℓ n)`:
+1. The top-left `2 × 2` block of `EF.GHom ℓ σ` equals `padicTorsionMat Ψ_an hcompat (σ : GQ)`;
+2. `EF.GHom ℓ σ 0 2 = 0` and `EF.GHom ℓ σ 1 2 = 0`;
+3. Row `3` of `EF.GHom ℓ σ` is `![0, 0, 0, 1]`;
+4. `EF.GHom ℓ σ 2 2 = (padicTorsionMat Ψ_an hcompat (σ : GQ)).det` (by Legendre via `LoopD.DQual.assembled`);
+5. `(padicTorsionMat Ψ_an hcompat (σ : GQ)).det = (cycQ ℓ (σ : GQ)).val` (by comparing `(EF.YPoly 2 2)` with the `𝔾_m` Tate period entry `tatePeriod = 2 * π * I` via `LoopD.DQual.assembled`). -/
+theorem GHom_topLeft_and_det_eq_cycQ
+    {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
+    {ω₁ : ℝ} {hω₁ : 0 < ω₁} {τ : UpperHalfPlane}
+    {hA_τ : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = (A : ℂ)}
+    {hB_τ : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = (B : ℂ)}
+    {S : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine.Point}
+    {D : AnalyticPointData A B hω₁ τ hA_τ hB_τ S}
+    (EF : EllipticPeriodFrame D)
+    (ℓ : ℕ) [hℓ : Fact ℓ.Prime] [NeZero ℓ]
+    (Ψ_an : ∀ n : ℕ,
+      (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
+        torsionAddSubgroup
+          (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar)
+          (ellLvl ℓ n))
+    (hΨ_hom : ∀ n : ℕ,
+      have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
+      (Ψ_an n).toAddMonoidHom = D.torsionHom (ellLvl ℓ n))
+    (hcompat : ∀ (σ : GQ) (n : ℕ),
+      (galoisTorsionRep (Ψ_an (n + 1)) σ).val.map
+        (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
+      (galoisTorsionRep (Ψ_an n) σ).val)
+    (σ : GK K_gauss) :
+    (∀ a b : Fin 2,
+      EF.GHom ℓ σ ⟨a.1, by omega⟩ ⟨b.1, by omega⟩ =
+        padicTorsionMat Ψ_an hcompat (σ : GQ) a b) ∧
+    EF.GHom ℓ σ 0 2 = 0 ∧
+    EF.GHom ℓ σ 1 2 = 0 ∧
+    (∀ j : Fin 4, EF.GHom ℓ σ 3 j = (![0, 0, 0, 1] : Fin 4 → ℤ_[ℓ]) j) ∧
+    EF.GHom ℓ σ 2 2 = (padicTorsionMat Ψ_an hcompat (σ : GQ)).det ∧
+    (padicTorsionMat Ψ_an hcompat (σ : GQ)).det = (cycQ ℓ (σ : GQ)).val := by
+  let p_ℓ : Nat.Primes := ⟨ℓ, hℓ.out⟩
+  let e_ℓ := stdEmbInt ℓ
+  obtain ⟨htopLeft, hG02, hG12, hG3⟩ := GHom_topLeft_and_row3 EF ℓ Ψ_an hΨ_hom hcompat σ
   -- Legendre relation via `LoopD.DQual.assembled` gives `EF.GHom ℓ σ 2 2 = det`:
   have h2pi_ne : (2 * Real.pi * I : ℂ) ≠ 0 :=
     mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
@@ -1308,273 +1323,6 @@ theorem exists_common_shortDen_clearing_multiple_all (A B : ℤ)
     let _ : Fact q'.Prime := ⟨hq'⟩
     exact (shortDenPrimeSubgroup A B q').nsmul_mem
       ((shortDenPrimeSubgroup A B q').add_mem (hM_mem q' hq' hdvd i) (hM_mem q' hq' hdvd j)) 2
-
-/-- **Unconditional Mod-`ℓ` Weil Pairing Determinant Theorem**:
-For **every** integral short Weierstrass elliptic curve `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`
-(`[(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]`, including rank-`0` curves), every prime `ℓ`
-(`2 < ℓ`), every `ℓ`-torsion basis `Ψ`, and every `σ : GQ`,
-`(galoisTorsionRep Ψ σ).val.det = (modCyc ℓ σ).val`. -/
-private theorem det_galoisTorsionRep_eq_modCyc
-    {A B : ℤ} [hEll : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
-    {ℓ : ℕ} [hℓ : Fact ℓ.Prime] [NeZero ℓ]
-    (Ψ : (Fin 2 → ZMod ℓ) ≃+
-      torsionAddSubgroup
-        (Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine qbar) ℓ)
-    (σ : GQ) :
-    (galoisTorsionRep Ψ σ).val.det = (modCyc ℓ σ).val := by
-  have hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
-    intro h0
-    have hΔE : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ =
-        -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
-      simp only [shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      push_cast; ring
-    rw [h0, Int.cast_zero, mul_zero] at hΔE
-    exact hEll.1.ne_zero hΔE
-  -- Use `exists_positive_quadratic_twist_nonTorsion A B hΔ` to obtain a positive-rank quadratic twist:
-  obtain ⟨d, hd_pos, hEllD, P_d, hPd_inf, _, _⟩ := exists_positive_quadratic_twist_nonTorsion A B hΔ
-  let A_d : ℤ := A * d ^ 2
-  let B_d : ℤ := B * d ^ 3
-  let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
-  let E_d := shortWeierstrassCurve (A_d : ℚ) (B_d : ℚ)
-  let _ : E_d.IsElliptic := hEllD
-  have hΔ_d : 4 * A_d ^ 3 + 27 * B_d ^ 2 ≠ 0 := by
-    intro h0
-    have hΔE : E_d.Δ = -16 * ((4 * A_d ^ 3 + 27 * B_d ^ 2 : ℤ) : ℚ) := by
-      simp only [E_d, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      push_cast; ring
-    rw [h0, Int.cast_zero, mul_zero] at hΔE
-    exact hEllD.1.ne_zero hΔE
-  -- Construct `AnalyticPointData` and `EllipticPeriodFrame` on `E_d`:
-  obtain ⟨τ_d, q_rd, ω₁_d, hqd0, hqd1, hω₁_d, hqd_eq, hAd_qr, hBd_qr⟩ :=
-    exists_real_tate_uniformization_params_all A_d B_d hΔ_d
-  have hAd_τ : scaleLam ω₁_d ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ_d : ℂ))) = (A_d : ℂ) := by
-    rw [hqd_eq]; unfold scaleLam; exact hAd_qr
-  have hBd_τ : scaleLam ω₁_d ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ_d : ℂ))) = (B_d : ℂ) := by
-    rw [hqd_eq]; unfold scaleLam; exact hBd_qr
-  obtain ⟨M_clr, hM_ge1, hM_bad1, _⟩ :=
-    exists_common_shortDen_clearing_multiple_all A_d B_d hΔ_d (P := fun _ : Fin 1 ↦ P_d)
-      (fun _ ↦ hPd_inf)
-  let R_d : E_d.toAffine.Point := M_clr • P_d
-  have h2Rd_inf : ¬ IsOfFinAddOrder ((2 : ℕ) • R_d) := by
-    intro hfin
-    obtain ⟨k, hk_pos, hk0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin
-    exact hPd_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr
-      ⟨k * 2 * M_clr, Nat.mul_pos (Nat.mul_pos hk_pos two_pos) hM_ge1, by
-        dsimp [R_d] at hk0; rwa [← mul_nsmul', ← mul_nsmul'] at hk0⟩)
-  have h2Rd_bad : ∀ q' : ℕ, q'.Prime → (q' : ℤ) ∣ 2 * (4 * A_d ^ 3 + 27 * B_d ^ 2) →
-      q' ∣ shortDen A_d B_d ((2 : ℕ) • R_d) := by
-    intro q' hq' hdvd
-    have hne0 : (2 : ℕ) • R_d ≠ 0 := fun h0 ↦
-      h2Rd_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨1, Nat.one_pos, by simpa using h0⟩)
-    exact (hM_bad1 0 q' hq' hdvd).resolve_left hne0
-  let D_d : AnalyticPointData A_d B_d hω₁_d τ_d hAd_τ hBd_τ ((2 : ℕ) • R_d) :=
-    (exists_analyticPointData_of_two_nsmul hqd0 hqd1 hqd_eq hω₁_d hAd_τ hBd_τ
-      h2Rd_inf h2Rd_bad).some
-  let EF_d : EllipticPeriodFrame D_d := D_d.exists_periodFrame.some
-  let Ψ_d := analyticTorsionEquiv D_d ℓ
-  have hcompat_d := analyticTorsionEquiv_compat D_d ℓ
-  -- First prove `(galoisTorsionRep (Ψ_d 0) g).val.det = (modCyc ℓ g).val` for EVERY `g : GQ`:
-  have hdet_Ψd0 : ∀ g : GQ, (galoisTorsionRep (Ψ_d 0) g).val.det = (modCyc ℓ g).val := by
-    have hdet_GK : ∀ g_k : GK K_gauss,
-        (galoisTorsionRep (Ψ_d 0) (g_k : GQ)).val.det = (modCyc ℓ (g_k : GQ)).val := by
-      intro g_k
-      have hpadic := (GHom_topLeft_and_det_eq_cycQ EF_d ℓ Ψ_d
-        (analyticTorsionEquiv_toAddMonoidHom D_d ℓ) hcompat_d g_k).2.2.2.2.2
-      have hmap := congrArg (toZModEllLvl ℓ 0) hpadic
-      simp only [Matrix.det_fin_two, map_sub, map_mul,
-        toZModEllLvl_padicTorsionMat Ψ_d hcompat_d (g_k : GQ) 0] at hmap
-      have hrhs : toZModEllLvl ℓ 0 (cycQ ℓ (g_k : GQ)).val = (modCyc ℓ (g_k : GQ)).val := by
-        unfold toZModEllLvl
-        simp only [RingHom.comp_apply, cycQ_toZModPow, ZMod.castHom_apply]
-        exact cast_modCyc (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (g_k : GQ)
-      rw [Matrix.det_fin_two]
-      exact hmap.trans hrhs
-    have hdet_conjQ : (galoisTorsionRep (Ψ_d 0) conjQ).val.det = (modCyc ℓ conjQ).val := by
-      obtain ⟨k₂, hk₂⟩ := galoisTorsionRep_conjQ hqd0 hqd1 hqd_eq D_d ℓ
-      rw [hk₂ 0, Matrix.det_fin_two, modCyc_conjQ]
-      simp
-    intro g
-    rcases mem_GK_gauss_or_conjQ_mul_mem g with hg | hcg
-    · exact hdet_GK ⟨g, hg⟩
-    · have h1 : g = conjQ * (conjQ * g) := by rw [← mul_assoc, conjQ_mul_self, one_mul]
-      rw [h1, map_mul, Units.val_mul, Matrix.det_mul, hdet_conjQ,
-        hdet_GK ⟨conjQ * g, hcg⟩, ← Units.val_mul, ← map_mul]
-  -- Now twist back from `E_d` to `E` over `qbar` via `u_tw ^ 2 = d`:
-  let u_c : ℂ := (Real.sqrt (d : ℝ) : ℂ)
-  have hd_real_pos : (0 : ℝ) < (d : ℝ) := Int.cast_pos.mpr hd_pos
-  have huc_sq : u_c ^ 2 = (d : ℂ) := by
-    dsimp [u_c]
-    rw [← Complex.ofReal_pow, Real.sq_sqrt hd_real_pos.le]
-    push_cast; rfl
-  have huc_alg : IsAlgebraic ℚ u_c := by
-    refine ⟨Polynomial.X ^ 2 - Polynomial.C (d : ℚ), ?_, ?_⟩
-    · intro h0
-      have hc := congrArg (fun p : Polynomial ℚ ↦ p.coeff 2) h0
-      rw [Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C,
-        Polynomial.coeff_zero] at hc
-      norm_num at hc
-    · simp only [Polynomial.aeval_def, Polynomial.eval₂_sub, Polynomial.eval₂_pow,
-        Polynomial.eval₂_X, Polynomial.eval₂_C, huc_sq, eq_ratCast, Rat.cast_intCast, sub_self]
-  let u_qb : qbar := ⟨u_c, mem_algebraicClosure_iff.mpr huc_alg⟩
-  have huqb_sq : u_qb ^ 2 = (d : qbar) := Subtype.ext (by
-    change u_c ^ 2 = (d : ℂ); exact huc_sq)
-  have huqb_ne0 : u_qb ≠ 0 := by
-    intro h0
-    have hd0 : (d : qbar) = 0 := by rw [← huqb_sq, h0, zero_pow (by norm_num)]
-    have hdZ : d = 0 := Int.cast_eq_zero.mp hd0
-    omega
-  let u_unit : qbarˣ := Units.mk0 u_qb huqb_ne0
-  have hu4 : (u_unit : qbar) ^ 4 * (A : qbar) = (A_d : qbar) := by
-    change u_qb ^ 4 * (A : qbar) = (A_d : qbar)
-    have h4 : u_qb ^ 4 = (d : qbar) ^ 2 := by
-      calc u_qb ^ 4 = (u_qb ^ 2) ^ 2 := by ring
-        _ = (d : qbar) ^ 2 := by rw [huqb_sq]
-    rw [h4]; dsimp [A_d]; push_cast; ring
-  have hu6 : (u_unit : qbar) ^ 6 * (B : qbar) = (B_d : qbar) := by
-    change u_qb ^ 6 * (B : qbar) = (B_d : qbar)
-    have h6 : u_qb ^ 6 = (d : qbar) ^ 3 := by
-      calc u_qb ^ 6 = (u_qb ^ 2) ^ 3 := by ring
-        _ = (d : qbar) ^ 3 := by rw [huqb_sq]
-    rw [h6]; dsimp [B_d]; push_cast; ring
-  have heq_Ed : Affine.baseChange E_d.toAffine qbar =
-      (shortWeierstrassCurve (A_d : qbar) (B_d : qbar)).toAffine := by
-    ext <;> simp [E_d, shortWeierstrassCurve]
-  have heq_E : (shortWeierstrassCurve (A : qbar) (B : qbar)).toAffine =
-      Affine.baseChange E.toAffine qbar := by
-    ext <;> simp [E, shortWeierstrassCurve]
-  let ptMap : (Affine.baseChange E_d.toAffine qbar).Point ≃+
-      (Affine.baseChange E.toAffine qbar).Point :=
-    (affineCurveEqPointEquiv heq_Ed).trans
-      ((shortHomothetyEquiv u_unit hu4.symm hu6.symm).trans
-        (affineCurveEqPointEquiv heq_E))
-  -- Action of `σ` on `u_qb`: `σ u_qb = u_qb` or `σ u_qb = -u_qb`:
-  have hσ_u : σ u_qb = u_qb ∨ σ u_qb = -u_qb := by
-    have hsq : (σ u_qb) ^ 2 = u_qb ^ 2 := by
-      rw [← map_pow, huqb_sq, map_intCast]
-    exact sq_eq_sq_iff_eq_or_eq_neg.mp hsq
-  have hptMap_gal :
-      (∀ P, Point.map σ.toAlgHom (ptMap P) = ptMap (Point.map σ.toAlgHom P)) ∨
-      (∀ P, Point.map σ.toAlgHom (ptMap P) = -ptMap (Point.map σ.toAlgHom P)) := by
-    rcases hσ_u with hpos | hneg
-    · left
-      intro P
-      cases P with
-      | zero => rfl
-      | some x y hns =>
-        dsimp only [ptMap, AddEquiv.trans_apply, affineCurveEqPointEquiv, shortHomothetyEquiv,
-          variableChangePointEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk, variableChangePointFun]
-        change Point.map σ.toAlgHom (Point.some _ _ _) = Point.some _ _ _
-        rw [Point.map_some, Point.some.injEq]
-        change σ (variableChangeX ⟨u_unit⁻¹, 0, 0, 0⟩ x) =
-            variableChangeX ⟨u_unit⁻¹, 0, 0, 0⟩ (σ x) ∧
-          σ (variableChangeY ⟨u_unit⁻¹, 0, 0, 0⟩ x y) =
-            variableChangeY ⟨u_unit⁻¹, 0, 0, 0⟩ (σ x) (σ y)
-        simp only [variableChangeX, variableChangeY, u_unit, Units.val_inv_eq_inv_val,
-          Units.val_mk0, map_add, map_mul, map_pow, map_inv₀, map_zero, hpos]
-        exact ⟨trivial, trivial⟩
-    · right
-      intro P
-      cases P with
-      | zero =>
-        change Point.map σ.toAlgHom 0 = -ptMap (Point.map σ.toAlgHom 0)
-        rw [Point.map_zero, Point.map_zero, map_zero, neg_zero]
-      | some x y hns =>
-        dsimp only [ptMap, AddEquiv.trans_apply, affineCurveEqPointEquiv, shortHomothetyEquiv,
-          variableChangePointEquiv, AddEquiv.coe_mk, Equiv.coe_fn_mk, variableChangePointFun]
-        change Point.map σ.toAlgHom (Point.some _ _ _) = -(Point.some _ _ _)
-        rw [Point.map_some, Point.neg_some, Point.some.injEq]
-        simp only [Affine.negY, E, shortWeierstrassCurve, Affine.baseChange_a₁,
-          Affine.baseChange_a₃, map_zero, zero_mul, sub_zero]
-        change σ (variableChangeX ⟨u_unit⁻¹, 0, 0, 0⟩ x) =
-            variableChangeX ⟨u_unit⁻¹, 0, 0, 0⟩ (σ x) ∧
-          σ (variableChangeY ⟨u_unit⁻¹, 0, 0, 0⟩ x y) =
-            -variableChangeY ⟨u_unit⁻¹, 0, 0, 0⟩ (σ x) (σ y)
-        simp only [variableChangeX, variableChangeY, u_unit, Units.val_inv_eq_inv_val,
-          Units.val_mk0, map_add, map_mul, map_pow, map_inv₀, map_zero, hneg]
-        refine ⟨by ring, ?_⟩
-        have hinv_neg : (-u_qb)⁻¹ = -(u_qb⁻¹) := inv_neg
-        rw [hinv_neg]
-        ring
-  -- Transport `Ψ_d 0` to `E(qbar)[ℓ]` via `ptMap`:
-  let torsMap : torsionAddSubgroup (Affine.baseChange E_d.toAffine qbar) ℓ ≃+
-      torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ :=
-    { toFun := fun ⟨P, hP⟩ ↦ ⟨ptMap P, by change ℓ • ptMap P = 0; rw [← map_nsmul, hP, map_zero]⟩
-      invFun := fun ⟨Q, hQ⟩ ↦ ⟨ptMap.symm Q, by
-        change ℓ • ptMap.symm Q = 0; rw [← map_nsmul, hQ, map_zero]⟩
-      left_inv := fun ⟨P, _⟩ ↦ Subtype.ext (ptMap.symm_apply_apply P)
-      right_inv := fun ⟨Q, _⟩ ↦ Subtype.ext (ptMap.apply_symm_apply Q)
-      map_add' := fun ⟨P₁, _⟩ ⟨P₂, _⟩ ↦ Subtype.ext (ptMap.map_add P₁ P₂) }
-  let Ψ_d0 : (Fin 2 → ZMod ℓ) ≃+
-      torsionAddSubgroup (Affine.baseChange E_d.toAffine qbar) ℓ :=
-    Ψ_d 0
-  have hdet_Ψd0' : (galoisTorsionRep Ψ_d0 σ).val.det = (modCyc ℓ σ).val :=
-    hdet_Ψd0 σ
-  let Ψ_tw : (Fin 2 → ZMod ℓ) ≃+
-      torsionAddSubgroup (Affine.baseChange E.toAffine qbar) ℓ :=
-    Ψ_d0.trans torsMap
-  have hdet_Ψtw : (galoisTorsionRep Ψ_tw σ).val.det = (modCyc ℓ σ).val := by
-    rcases hptMap_gal with hpos_pt | hneg_pt
-    · have hrep_eq : (galoisTorsionRep Ψ_tw σ).val = (galoisTorsionRep Ψ_d0 σ).val := by
-        ext a b
-        have hmv : (galoisTorsionRep Ψ_tw σ).val.mulVec (Pi.single b 1) =
-            (galoisTorsionRep Ψ_d0 σ).val.mulVec (Pi.single b 1) := by
-          apply (galoisTorsionRep_mulVec_iff Ψ_tw σ (Pi.single b 1) _).mpr
-          have h1 : Point.map σ.toAlgHom (Ψ_d0 (Pi.single b 1)).1 =
-              (Ψ_d0 ((galoisTorsionRep Ψ_d0 σ).val.mulVec (Pi.single b 1))).1 :=
-            (galoisTorsionRep_mulVec_iff Ψ_d0 σ (Pi.single b 1) _).mp rfl
-          change Point.map σ.toAlgHom (ptMap (Ψ_d0 (Pi.single b 1)).1) =
-            ptMap (Ψ_d0 ((galoisTorsionRep Ψ_d0 σ).val.mulVec (Pi.single b 1))).1
-          rw [hpos_pt, h1]
-        simpa [Matrix.mulVec_single_one] using congrFun hmv a
-      rw [hrep_eq, hdet_Ψd0']
-    · have hrep_neg : (galoisTorsionRep Ψ_tw σ).val = -(galoisTorsionRep Ψ_d0 σ).val := by
-        ext a b
-        have hmv : (galoisTorsionRep Ψ_tw σ).val.mulVec (Pi.single b 1) =
-            (-(galoisTorsionRep Ψ_d0 σ).val).mulVec (Pi.single b 1) := by
-          apply (galoisTorsionRep_mulVec_iff Ψ_tw σ (Pi.single b 1) _).mpr
-          have h1 : Point.map σ.toAlgHom (Ψ_d0 (Pi.single b 1)).1 =
-              (Ψ_d0 ((galoisTorsionRep Ψ_d0 σ).val.mulVec (Pi.single b 1))).1 :=
-            (galoisTorsionRep_mulVec_iff Ψ_d0 σ (Pi.single b 1) _).mp rfl
-          change Point.map σ.toAlgHom (ptMap (Ψ_d0 (Pi.single b 1)).1) =
-            (Ψ_tw ((-(galoisTorsionRep Ψ_d0 σ).val).mulVec (Pi.single b 1))).1
-          rw [Matrix.neg_mulVec, map_neg, AddSubgroup.coe_neg]
-          change Point.map σ.toAlgHom (ptMap (Ψ_d0 (Pi.single b 1)).1) =
-            -ptMap (Ψ_d0 ((galoisTorsionRep Ψ_d0 σ).val.mulVec (Pi.single b 1))).1
-          rw [hneg_pt, h1]
-        simpa [Matrix.mulVec_single_one] using congrFun hmv a
-      rw [hrep_neg, Matrix.det_neg, Fintype.card_fin, pow_two, neg_one_mul, neg_neg,
-        one_mul, hdet_Ψd0']
-  -- Change of basis from `Ψ_tw` to arbitrary `Ψ`:
-  let e_chg : (Fin 2 → ZMod ℓ) ≃+ (Fin 2 → ZMod ℓ) := Ψ_tw.trans Ψ.symm
-  let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ) := addEquivToGL e_chg
-  have hconj : (galoisTorsionRep Ψ σ).val =
-      C_gl.val * (galoisTorsionRep Ψ_tw σ).val * (C_gl⁻¹).val := by
-    ext a b
-    have hmv : (galoisTorsionRep Ψ σ).val.mulVec (Pi.single b 1) =
-        (C_gl.val * (galoisTorsionRep Ψ_tw σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-      have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-        addEndToMatrix_mulVec e_chg.symm.toAddMonoidHom (Pi.single b 1)
-      rw [hC_inv]
-      set w₀ := e_chg.symm (Pi.single b 1)
-      have hΨtw_w₀ : (Ψ_tw w₀).1 = (Ψ (Pi.single b 1)).1 := by
-        dsimp [w₀, e_chg]; rw [Ψ_tw.apply_symm_apply]
-      set w₁ := (galoisTorsionRep Ψ_tw σ).val.mulVec w₀
-      have hw₁ : Point.map σ.toAlgHom (Ψ_tw w₀).1 = (Ψ_tw w₁).1 :=
-        (galoisTorsionRep_mulVec_iff Ψ_tw σ w₀ w₁).mp rfl
-      have hC_w₁ : C_gl.val.mulVec w₁ = Ψ.symm (Ψ_tw w₁) :=
-        addEndToMatrix_mulVec e_chg.toAddMonoidHom w₁
-      rw [hC_w₁]
-      apply (galoisTorsionRep_mulVec_iff Ψ σ (Pi.single b 1) _).mpr
-      rw [Ψ.apply_symm_apply]
-      change Point.map σ.toAlgHom (Ψ (Pi.single b 1)).1 = (Ψ_tw w₁).1
-      rwa [← hΨtw_w₀]
-    simpa [Matrix.mulVec_single_one] using congrFun hmv a
-  rw [hconj, Matrix.det_mul, Matrix.det_mul, mul_comm (C_gl.val.det), mul_assoc,
-    ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one, Matrix.det_one,
-    mul_one, hdet_Ψtw]
 
 local instance instNeZeroEllLvl (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
   ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩

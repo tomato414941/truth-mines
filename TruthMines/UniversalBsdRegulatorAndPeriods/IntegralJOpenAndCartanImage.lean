@@ -3348,12 +3348,6 @@ section JointThreeVariableElimination
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open MvPolynomial Analytic
 
-private instance instCurveTopoAssembled4 : CurveTopo := CurveTopo.assembled
-private instance instPerfectAssembled4 : Perfect := Perfect.assembled
-private instance instFreeLineAssembled4 : FreeLine := FreeLine.assembled
-private instance instFreeCoverAssembled4 : FreeCover := FreeCover.assembled
-private instance instProGaloisAssembled4 : ProGalois := ProGalois.assembled
-private instance instCoverReadyQualAssembled4 : CoverReadyQual := CoverReadyQual.assembled
 private instance instDriveClosureAssembled4 : Drive.Closure := Drive.Closure.assembled
 attribute [local instance] analyticCurve
 

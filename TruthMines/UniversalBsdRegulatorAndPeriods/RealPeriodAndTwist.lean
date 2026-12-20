@@ -1353,34 +1353,6 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
     rw [hint_Ioo, hint_Ioi]
     ring
 
-/-- **Unconditional Strict Positivity of `realPeriod W`**:
-For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), `0 < realPeriod W`. -/
-private theorem realPeriod_pos (W : WeierstrassCurve ℚ) [W.IsElliptic] :
-    0 < realPeriod W := by
-  let C := shortIntegralChange W
-  let A := shortIntegralA W
-  let B := shortIntegralB W
-  let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
-  have hEq : C • W = E := shortIntegralChange_smul_eq W
-  let _ : E.IsElliptic := shortIntegralModel_isElliptic W
-  have hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
-    have hΔE : E.Δ ≠ 0 := (shortIntegralModel_isElliptic W).1.ne_zero
-    have hΔ_eq : E.Δ = -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
-      simp only [E, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      push_cast; ring
-    intro h0; rw [h0] at hΔ_eq; simp at hΔ_eq; exact hΔE hΔ_eq
-  obtain ⟨τ, q_r, ω₁, hq0, hq1, hω₁, hq_eq, hA, hB⟩ :=
-    exists_real_tate_uniformization_params_all A B hΔ
-  have hE_pos : 0 < realPeriod E := by
-    rw [realPeriod_shortIntegral_eq_mul_omega1 A B hq0 hq1 hω₁ hq_eq hA hB]
-    split_ifs <;> linarith
-  have hscale : realPeriod E = |((C.u : ℚ) : ℝ)| * realPeriod W := by
-    rw [← hEq]; exact realPeriod_variableChange C W
-  have hu_pos : 0 < |((C.u : ℚ) : ℝ)| :=
-    abs_pos.mpr (by exact_mod_cast C.u.ne_zero)
-  exact pos_of_mul_pos_right (hscale ▸ hE_pos) hu_pos.le
-
 /-- **Real Period Scaling Under a Positive Quadratic Twist `D > 0`**:
 For `E = shortWeierstrassCurve A B` and `E_D = shortWeierstrassCurve (A * D²) (B * D³)` (`0 < D`),
 `realPeriod E = √D * realPeriod E_D`. -/
