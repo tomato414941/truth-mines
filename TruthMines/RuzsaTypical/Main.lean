@@ -1,8 +1,6 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Order.Interval.Finset.Nat
+public import TruthMines.RuzsaTypical.Basic
 
 /-!
 # Large solution-free sets for typical genus-one equations
@@ -20,14 +18,6 @@ open scoped Classical
 @[expose] public section
 
 namespace TruthMines.RuzsaTypical
-
-/-- Only constant quadruples can solve the equation, including when some of
-the entries repeat. -/
-def BeatsTwoThirds (s a c : ℕ) : Prop :=
-  ∃ δ : ℝ, 2 / 3 < δ ∧ ∀ᶠ N : ℕ in atTop,
-    ∃ A : Finset ℕ, A ⊆ Icc 1 N ∧ (N : ℝ) ^ δ ≤ A.card ∧
-      ∀ x ∈ A, ∀ y ∈ A, ∀ z ∈ A, ∀ w ∈ A,
-        a * x + (s - a) * y = c * z + (s - c) * w → x = y ∧ y = z ∧ z = w
 
 /-- Count all exceptions at common sum `s`, even the symmetric forms. -/
 noncomputable def exceptional (s : ℕ) : Finset (ℕ × ℕ) :=
