@@ -59,7 +59,7 @@ def omegaInftyIntegrand (d : ℤ) (u : ℝ × ℝ) : ℝ :=
 lemma omegaInfty_eq_integral (d : ℤ) :
     omegaInfty d = ∫ u : ℝ × ℝ, omegaInftyIntegrand d u := rfl
 
-private lemma one_le_abs_intCast_of_ne_zero {d : ℤ} (hd : d ≠ 0) : (1 : ℝ) ≤ |(d : ℝ)| := by
+lemma one_le_abs_intCast_of_ne_zero {d : ℤ} (hd : d ≠ 0) : (1 : ℝ) ≤ |(d : ℝ)| := by
   have h1 : 1 ≤ d ∨ d ≤ -1 := by omega
   rcases h1 with hpos | hneg
   · have hcast : (1 : ℝ) ≤ (d : ℝ) := by exact_mod_cast hpos
@@ -68,13 +68,13 @@ private lemma one_le_abs_intCast_of_ne_zero {d : ℤ} (hd : d ≠ 0) : (1 : ℝ)
     rw [abs_of_neg (by linarith)]
     linarith
 
-private lemma rpow_neg_anti_of_pos {a b q : ℝ} (ha : 0 < a) (hab : a ≤ b) (hq : 0 ≤ q) :
+lemma rpow_neg_anti_of_pos {a b q : ℝ} (ha : 0 < a) (hab : a ≤ b) (hq : 0 ≤ q) :
     b ^ (-q) ≤ a ^ (-q) := by
   have hb : 0 < b := lt_of_lt_of_le ha hab
   rw [Real.rpow_neg hb.le, Real.rpow_neg ha.le]
   exact inv_anti₀ (Real.rpow_pos_of_pos ha q) (Real.rpow_le_rpow ha.le hab hq)
 
-private lemma max_rpow_neg_le_mul {A B α β : ℝ} (hAp : 0 < A) (hBp : 0 < B)
+lemma max_rpow_neg_le_mul {A B α β : ℝ} (hAp : 0 < A) (hBp : 0 < B)
     (hα : 0 < α) (hβ : 0 < β) :
     (max A B) ^ (-(α + β)) ≤ A ^ (-α) * B ^ (-β) := by
   have hMp : 0 < max A B := lt_of_lt_of_le hAp (le_max_left A B)
@@ -85,7 +85,7 @@ private lemma max_rpow_neg_le_mul {A B α β : ℝ} (hAp : 0 < A) (hBp : 0 < B)
     (Real.rpow_nonneg hMp.le _)
     (Real.rpow_nonneg hAp.le _)
 
-private lemma integrable_abs_sub_rpow_Icc {p : ℝ} (hp : -1 < p) (a M : ℝ) (hM : 0 < M) :
+lemma integrable_abs_sub_rpow_Icc {p : ℝ} (hp : -1 < p) (a M : ℝ) (hM : 0 < M) :
     Integrable ((Icc (-M) M).indicator fun x : ℝ => |x - a| ^ p) := by
   rw [integrable_indicator_iff measurableSet_Icc]
   have hsub : Icc (-M) M ⊆ Ioo (a - (M + |a| + 1)) (a + (M + |a| + 1)) := by
@@ -152,7 +152,7 @@ private lemma integrable_abs_sub_rpow_Icc {p : ℝ} (hp : -1 < p) (a M : ℝ) (h
   rw [hpre_shift] at hshift
   simpa only [Function.comp_def, ← sub_eq_add_neg] using hshift.mpr habs_center
 
-private lemma integrable_abs_rpow_compl_Icc {p c : ℝ} (hp : p < -1) (hc : 0 < c) :
+lemma integrable_abs_rpow_compl_Icc {p c : ℝ} (hp : p < -1) (hc : 0 < c) :
     Integrable ((Icc (-c) c)ᶜ.indicator fun x : ℝ => |x| ^ p) := by
   rw [integrable_indicator_iff measurableSet_Icc.compl]
   have heq_set : (Icc (-c) c)ᶜ = Iio (-c) ∪ Ioi c := by
@@ -181,7 +181,7 @@ private lemma integrable_abs_rpow_compl_Icc {p c : ℝ} (hp : p < -1) (hc : 0 < 
   · refine hpos.congr_fun (fun x hx => ?_) measurableSet_Ioi
     rw [abs_of_pos (lt_trans hc hx)]
 
-private lemma one_sub_mul_sq_rpow_neg_half_le {d : ℤ} (hd : d ≠ 0) (v : ℝ) :
+lemma one_sub_mul_sq_rpow_neg_half_le {d : ℤ} (hd : d ≠ 0) (v : ℝ) :
     |1 - (d : ℝ) * v ^ 2| ^ (-(1 : ℝ) / 2) ≤
       1 + |v - (Real.sqrt (max 0 (d : ℝ)))⁻¹| ^ (-(1 : ℝ) / 2) +
         |v - (-(Real.sqrt (max 0 (d : ℝ)))⁻¹)| ^ (-(1 : ℝ) / 2) := by
@@ -257,7 +257,7 @@ private lemma one_sub_mul_sq_rpow_neg_half_le {d : ℤ} (hd : d ≠ 0) (v : ℝ)
         rw [show -(1 : ℝ) / 2 = -(1 / 2 : ℝ) by ring]
         linarith
 
-private lemma measurable_archMax2D (d : ℤ) : Measurable (archMax2D d) := by
+lemma measurable_archMax2D (d : ℤ) : Measurable (archMax2D d) := by
   have hu1 : Measurable fun u : ℝ × ℝ => |u.1| := continuous_abs.measurable.comp measurable_fst
   have hu2 : Measurable fun u : ℝ × ℝ => |u.2| := continuous_abs.measurable.comp measurable_snd
   have hm3 : Measurable fun u : ℝ × ℝ => max (1 : ℝ) (max |u.1| |u.2|) :=
@@ -680,7 +680,7 @@ private lemma lintegral_scale_2d {c : ℝ} (hc : 0 < c) {g : ℝ × ℝ → ℝ�
     hg.comp ((measurable_const.mul measurable_fst).prodMk (measurable_const.mul measurable_snd))
   rw [lintegral_prod _ hcomp_m.aemeasurable]
 
-private lemma volume_eq_lintegral_proj {S : Set (ℝ × (ℝ × ℝ))} (hS : MeasurableSet S)
+lemma volume_eq_lintegral_proj {S : Set (ℝ × (ℝ × ℝ))} (hS : MeasurableSet S)
     (hpos : ∀ z ∈ S, 0 < z.1) :
     (volume : Measure (ℝ × (ℝ × ℝ))) S =
       ∫⁻ p : ℝ × ℝ, ∫⁻ x0 : ℝ,
@@ -732,7 +732,7 @@ private lemma volume_eq_lintegral_proj {S : Set (ℝ × (ℝ × ℝ))} (hS : Mea
     _ = ∫⁻ p : ℝ × ℝ, ∫⁻ x0 : ℝ, F_unc (x0, p) ∂volume ∂volume := hprod2
     _ = _ := rfl
 
-private lemma lintegral_x0_sq_Ioc {R : ℝ} (hR : 0 ≤ R) :
+lemma lintegral_x0_sq_Ioc {R : ℝ} (hR : 0 ≤ R) :
     (∫⁻ x0 : ℝ, if 0 < x0 ∧ x0 ≤ R then ENNReal.ofReal (x0 ^ 2) else 0) =
       ENNReal.ofReal (R ^ 3 / 3) := by
   have hind : (fun x0 : ℝ => if 0 < x0 ∧ x0 ≤ R then ENNReal.ofReal (x0 ^ 2) else 0) =
@@ -745,7 +745,7 @@ private lemma lintegral_x0_sq_Ioc {R : ℝ} (hR : 0 ≤ R) :
     ← intervalIntegral.integral_of_le hR, integral_pow]
   norm_num
 
-private lemma real_mul_max_of_nonneg {a b c : ℝ} (ha : 0 ≤ a) :
+lemma real_mul_max_of_nonneg {a b c : ℝ} (ha : 0 ≤ a) :
     a * max b c = max (a * b) (a * c) := by
   rcases le_total b c with h | h
   · rw [max_eq_right h, max_eq_right (mul_le_mul_of_nonneg_left h ha)]
@@ -1131,7 +1131,7 @@ private lemma card_mul_eq_zero_zmod_prime_pow {p : ℕ} (hp : p.Prime) (k : ℕ)
 
 /-- At level `k`, the number of triples `x ∈ (ZMod (p^k))³` with `p^k ∣ localAnticanonicalGcd d (p^k) x`
 is at most `(k + 1) * (p ^ k) ^ 2`. -/
-private lemma card_top_gcd_zmod_prime_pow (d : ℤ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
+lemma card_top_gcd_zmod_prime_pow (d : ℤ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
     ((unimodularTriples (p ^ k)).filter
         fun x => localAnticanonicalGcd d (p ^ k) x = p ^ k).card ≤ (k + 1) * (p ^ k) ^ 2 := by
   have hpk_pos : 0 < p ^ k := pow_pos hp.pos k
@@ -1188,14 +1188,14 @@ private def projZMod3 {q m : ℕ} (h : q ∣ m)
     ZMod.castHom h (ZMod q) x.2.1,
     ZMod.castHom h (ZMod q) x.2.2)
 
-private lemma val_castHom_eq_mod {q m : ℕ} [NeZero q] [NeZero m] (h : q ∣ m) (z : ZMod m) :
+lemma val_castHom_eq_mod {q m : ℕ} [NeZero q] [NeZero m] (h : q ∣ m) (z : ZMod m) :
     (ZMod.castHom h (ZMod q) z).val = z.val % q := by
   have h1 : ZMod.castHom h (ZMod q) z = ((z.val : ℕ) : ZMod q) := by
     conv_lhs => rw [← ZMod.natCast_zmod_val z]
     exact map_natCast (ZMod.castHom h (ZMod q)) z.val
   rw [h1, ZMod.val_natCast]
 
-private lemma card_fiber_castHom {q m : ℕ} [NeZero q] [NeZero m] (hq : 0 < q) (h : q ∣ m)
+lemma card_fiber_castHom {q m : ℕ} [NeZero q] [NeZero m] (hq : 0 < q) (h : q ∣ m)
     (y : ZMod q) :
     ((Finset.univ : Finset (ZMod m)).filter
       fun z => ZMod.castHom h (ZMod q) z = y).card = m / q := by
@@ -1400,7 +1400,7 @@ lemma card_levelSlice_div_eq_padicShellDensity (d : ℤ) {p k e : ℕ}
   push_cast
   exact mul_div_mul_right _ _ hmq_ne
 
-private lemma bernoulli_one_add_mul_le {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
+lemma bernoulli_one_add_mul_le {δ : ℝ} (hδ : 0 ≤ δ) (n : ℕ) :
     1 + (n : ℝ) * δ ≤ (1 + δ) ^ n := by
   induction n with
   | zero => simp

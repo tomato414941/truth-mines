@@ -1,5 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import TruthMines.DegreeTwoIndexTwoManin.LocalDensities
+import TruthMines.DegreeTwoIndexTwoManin.LatticeSieve
 
 /-!
 # Manin–Batyrev–Tschinkel Conjecture for Non-Split Degree-Two Index-Two Log Del Pezzo Surfaces
@@ -8,7 +8,7 @@ This module states and proves the Batyrev–Manin–Tschinkel asymptotic formula
 positive Tamagawa leading constant
 `batyrevTschinkelConstant d = (1 / 3) · ω_∞(S_d) · lim_{N → ∞} ∏_{p ≤ N} (1 - p⁻¹) ω_p(S_d) > 0`
 and an explicit `ε`-free power-saving error term `O_d(B^{3/2 - 1/800})`—for every fixed non-split
-degree-two (`K_{S_d}² = 2`), Gorenstein Cartier-index-two log del Pezzo surface
+degree-two (`K_{S_d}² = 2`), `ℚ`-Gorenstein Cartier-index-two log del Pezzo surface
 
 `S_d : x₀ x₁ x₃ = (x₀² - d x₂²)²  ⊂  ℙ_ℚ(1, 1, 1, 2)`
 
@@ -26,7 +26,7 @@ per quadratic splitting field `ℚ(√d)` (`ℚˣ / (ℚˣ)² \ {1}`), covering 
 every non-square integer `d : ℤ`.
 -/
 
-open Filter
+open Filter Finset
 open scoped Topology
 
 noncomputable section
@@ -49,7 +49,52 @@ theorem manin_batyrev_tschinkel_error {d : ℤ} (hd : ¬ IsSquare d) :
       |((rationalPointsBoundedHeight d B).ncard : ℝ) -
           batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2)| ≤
         C * B ^ ((3 : ℝ) / 2 - 1 / 800) := by
-  sorry
+  obtain ⟨C₀, hC₀_pos, hmain⟩ := abs_card_chartPoints_sub_main_le hd
+  set B₀ : ℝ := (2 : ℝ) ^ (224 : ℕ)
+  set C_small : ℝ := ((#(chartPoints d B₀) : ℝ) +
+    batyrevTschinkelConstant d * B₀ ^ ((3 : ℝ) / 2) + 1)
+  have hCsmall_pos : 0 < C_small := by
+    have hc_pos := batyrevTschinkelConstant_pos hd
+    dsimp [C_small, B₀]
+    positivity
+  refine ⟨C₀ + C_small, by positivity, fun B hB1 => ?_⟩
+  have hB0 : 0 ≤ B := le_trans zero_le_one hB1
+  rw [ncard_rationalPointsBoundedHeight_eq hd B]
+  rcases le_or_gt B₀ B with hlarge | hsmall
+  · calc |((#(chartPoints d B) : ℕ) : ℝ) - batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2)|
+        ≤ C₀ * B ^ ((3 : ℝ) / 2 - 1 / 800) := hmain B hlarge
+      _ ≤ (C₀ + C_small) * B ^ ((3 : ℝ) / 2 - 1 / 800) :=
+          mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hB0 _)
+  · have hsub : chartPoints d B ⊆ chartPoints d B₀ := by
+      intro X hX
+      rw [mem_chartPoints] at hX ⊢
+      exact ⟨by dsimp [B₀]; positivity, hX.2.1,
+        le_trans hX.2.2 (pow_le_pow_left₀ hB0 hsmall.le 2)⟩
+    have hcard_le : (#(chartPoints d B) : ℝ) ≤ (#(chartPoints d B₀) : ℝ) :=
+      by exact_mod_cast Finset.card_le_card hsub
+    have hc_pos := batyrevTschinkelConstant_pos hd
+    have hmain_le : batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2) ≤
+        batyrevTschinkelConstant d * B₀ ^ ((3 : ℝ) / 2) :=
+      mul_le_mul_of_nonneg_left (Real.rpow_le_rpow hB0 hsmall.le (by norm_num)) hc_pos.le
+    have h1_le : (1 : ℝ) ≤ B ^ ((3 : ℝ) / 2 - 1 / 800) :=
+      Real.one_le_rpow hB1 (by norm_num)
+    have habs_le : |(#(chartPoints d B) : ℝ) -
+        batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2)| ≤ C_small := by
+      have hnn1 : (0 : ℝ) ≤ (#(chartPoints d B) : ℝ) := Nat.cast_nonneg _
+      have hnn2 : 0 ≤ batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2) := by positivity
+      calc |(#(chartPoints d B) : ℝ) - batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2)|
+          ≤ |(#(chartPoints d B) : ℝ)| + |batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2)| :=
+            abs_sub _ _
+        _ = (#(chartPoints d B) : ℝ) + batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2) := by
+            rw [abs_of_nonneg hnn1, abs_of_nonneg hnn2]
+        _ ≤ (#(chartPoints d B₀) : ℝ) + batyrevTschinkelConstant d * B₀ ^ ((3 : ℝ) / 2) :=
+            add_le_add hcard_le hmain_le
+        _ ≤ (#(chartPoints d B₀) : ℝ) + batyrevTschinkelConstant d * B₀ ^ ((3 : ℝ) / 2) + 1 :=
+            le_add_of_nonneg_right zero_le_one
+    calc |(#(chartPoints d B) : ℝ) - batyrevTschinkelConstant d * B ^ ((3 : ℝ) / 2)|
+        ≤ C_small * 1 := by linarith
+      _ ≤ (C₀ + C_small) * B ^ ((3 : ℝ) / 2 - 1 / 800) :=
+          mul_le_mul (by linarith) h1_le zero_le_one (by positivity)
 
 /-- **Batyrev–Manin–Tschinkel Conjecture for non-split degree-two index-two log del Pezzo surfaces**:
 For every non-square integer `d`,

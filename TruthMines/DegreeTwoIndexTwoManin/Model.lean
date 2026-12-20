@@ -18,38 +18,50 @@ projective surface of weighted degree `4` defined in weighted homogeneous coordi
 
 `x₀ x₁ x₃ = (x₀² - d x₂²)²`.
 
-By G. Kapustka and M. Kapustka (*Math. Z.* **261** (2009), 169–188, `arXiv:math/0512527`,
-Theorem 3.1(b), Corollary 3.5(b), and Example 5.2) and the Alexeev–Nikulin classification of
-Gorenstein index-two log del Pezzo surfaces, `S_d` is a Gorenstein log-terminal del Pezzo surface
-of anticanonical degree `K_{S_d}² = 2` and Cartier index `2` with four isolated cyclic-quotient
+By G. Kapustka and M. Kapustka (*Math. Z.* **261** (2009), 169–188, Theorem 4.1(b),
+Corollary 4.1(b), and Example 6.2; preprint `arXiv:math/0512527`, Theorem 3.1(b),
+Corollary 3.1(b), and Example 5.2) and the Alexeev–Nikulin classification of index-two log del
+Pezzo surfaces, `S_d` is a `ℚ`-Gorenstein log-terminal del Pezzo surface of anticanonical degree
+`K_{S_d}² = 2` and Cartier index `2` (non-Gorenstein at `[0 : 0 : 0 : 1]`, where `-K_{S_d}` is
+`ℚ`-Cartier of index `2` and `-2 K_{S_d}` is Cartier), with four isolated cyclic-quotient
 singularities over `ℚ̄`:
-* `[0 : 0 : 0 : 1]` of non-du-Val Gorenstein index-two type `(1/8)(1, 3) = K₂` (resolved by two
-  transverse `(-3)`-curves of discrepancy `-1/2`);
+* `[0 : 0 : 0 : 1]` of non-du-Val index-two type `(1/8)(1, 3) = K₂` (resolved by two transverse
+  `(-3)`-curves `C̃₀, C̃₁` of discrepancy `-1/2`);
 * `[0 : 1 : 0 : 0]` of du Val type `A₃`; and
 * `[±√d : 0 : 1 : 0]`, a `Gal(ℚ(√d)/ℚ)`-conjugate pair of du Val `A₁` singularities.
 
-Its minimal desingularization `π : S̃_d → S_d` is an iterated `8`-fold blow-up `ρ : S̃_d → ℙ²_ℚ`
-(`K_{S̃_d}² = 1`, `ρ(S̃_{d,ℚ̄}) = 9`, `ρ(S̃_d) = 7`, `12` negative curves,
-`dim Aut⁰(S_{d,ℂ}) = 1 < 2`, so neither `S_d` nor `S̃_d` is an equivariant compactification of a
-two-dimensional algebraic group). Whereas `-K_{S_d} = 𝒪_{S_d}(1)` is `ℚ`-Cartier of index `2`,
-the pluri-anticanonical bundle `-2 K_{S_d} = 𝒪_{S_d}(2)` is Cartier and very ample, inducing the
-closed embedding `Ψ : ℙ_ℚ(1, 1, 1, 2) ↪ ℙ⁶_ℚ`,
+Explicitly, its minimal desingularization `π : S̃_d → S_d` is obtained via an `8`-fold blow-up
+`ρ : S̃_d → ℙ²_ℚ` (`[y₀ : y₁ : y₂]`) along the curvilinear length-`4` subscheme `⟨y₀, y₂⁴⟩` at
+`P₀ = [0 : 1 : 0]` (total transforms `E₁, E₂, E₃, E₄`, giving three `(-2)`-curves
+`E₁ - E₂, E₂ - E₃, E₃ - E₄` above `A₃` and `C̃₁ = H - E₁ - E₂ - E₃` of self-intersection `-3`) and
+the `Gal(ℚ(√d)/ℚ)`-conjugate curvilinear length-`2` subschemes `⟨y₁, (y₀ ∓ √d y₂)²⟩` at
+`P_± = [±√d : 0 : 1]` (`ℚ`-rational orbit total transforms `F₁, F₂`, giving the conjugate
+`(-2)`-pair `F₁ - F₂` above `2 A₁` and `C̃₀ = H - F₁ - F₂` of self-intersection `-3`). Thus
+`K_{S̃_d}² = 1`, `ρ(S̃_{d,ℚ̄}) = 9`, `ρ(S̃_d) = 7`, and `dim Aut⁰(S_{d,ℂ}) = 1 < 2` (so neither `S_d`
+nor `S̃_d` is toric or an equivariant compactification of a `2`-dimensional algebraic group). The
+very ample Cartier bundle `-2 K_{S_d} = 𝒪_{S_d}(2)` induces the closed embedding
+`Ψ : ℙ_ℚ(1, 1, 1, 2) ↪ ℙ⁶_ℚ`,
 `[x₀ : x₁ : x₂ : x₃] ↦ [x₀² : x₁² : x₂² : x₀ x₁ : x₀ x₂ : x₁ x₂ : x₃]`, and the anticanonical
 Weil height `H_{-K_{S_d}}(P) = H_{ℙ⁶}(Ψ(P))^{1/2}`.
 
-The five non-contracted `(-1)`-curves on `S̃_d` map to the five accumulating rational curves on
-`S_d`:
-* `L₁ = {x₀ = 0, x₂ = 0}` (`ℚ`-rational, containing `≍ B³` rational points of height `≤ B`),
-* `L₂ ∪ L₃ = {x₁ = 0, x₀² - d x₂² = 0}`, and
-* `L₄ ∪ L₅ = {x₃ = 0, x₀² - d x₂² = 0}`.
+The five non-contracted `(-1)`-curves on `S̃_d` project to the five accumulating curves on `S_d`:
+* `L₁ = {x₀ = 0, x₂ = 0}`: passes through `[0 : 0 : 0 : 1]` and maps via `Ψ` to a line in `ℙ⁶_ℚ`
+  of `(-2 K_{S_d})`-degree `1` (`deg(-K_{S_d}|_{L₁}) = 1 / 2`, Fujita invariant
+  `𝔞(L₁, -K_{S_d}) = 4`, containing `≍ B⁴` `ℚ`-rational points of height `≤ B`),
+* `L₂ ∪ L₃ = {x₁ = 0, x₀² - d x₂² = 0}`: conjugate curves through `[0 : 0 : 0 : 1]` of
+  `(-2 K_{S_d})`-degree `1` each (`deg(-K_{S_d}|_{L_{2,3}}) = 1 / 2`, Fujita invariant `4`), and
+* `L₄ ∪ L₅ = {x₃ = 0, x₀² - d x₂² = 0}`: conjugate conics avoiding `[0 : 0 : 0 : 1]` of
+  `(-2 K_{S_d})`-degree `2` each (`deg(-K_{S_d}|_{L_{4,5}}) = 1`, Fujita invariant `2`).
 
-Because `π : S̃_d → S_d` is non-crepant (`K_{S̃_d} = π* K_{S_d} - (1/2)(C̃₀ + C̃₁)`), the Batyrev–Manin
-(`Math. Ann.` **286** (1990), Conjecture C') and Batyrev–Tschinkel (`J. Algebraic Geom.` **7**
+Because `K_{S̃_d} = π* K_{S_d} - (1/2)(C̃₀ + C̃₁)` is non-crepant, the Batyrev–Manin
+(*Math. Ann.* **286** (1990), Conjecture C') and Batyrev–Tschinkel (*J. Algebraic Geom.* **7**
 (1998), §3.3) invariants on `U_d = S_d \ ⋃_{i=1}^5 L_i` are `𝔞(S_d, -K_{S_d}) = 3 / 2` and
-`𝔟(ℚ, S_d, -K_{S_d}) = 1`: the adjoint divisor `L = (3/2) π*(-K_{S_d}) + K_{S̃_d} = (1/4) ∑_{i=1}^8 ℰ_i`
-is rigid (`L² = -1/2 < 0`, Iitaka dimension `κ(L) = 0`) and spans the interior of the
-`6`-dimensional exceptional face `H^⊥` of `Eff(S̃_d) ⊂ Pic(S̃_d)_ℝ ≅ ℝ⁷` (codimension `𝔟 = 1`),
-with contraction base `(ℙ²_ℚ, 3H)` giving `α = 1 / 3` and local convergence factors `λ_p = 1 - p⁻¹`.
+`𝔟(ℚ, S_d, -K_{S_d}) = 1`: the rigid adjoint divisor
+`L = (3/2) π*(-K_{S_d}) + K_{S̃_d} = (1/4)(E₁ - E₂) + (2/4)(E₂ - E₃) + (3/4)(E₃ - E₄) + E₄ + (1/4)(F₁ - F₂) + (2/4) F₂`
+(`L² = -1/2 < 0`, Iitaka dimension `κ(L) = 0`) has strictly positive coefficients on all six
+generators `{E₁ - E₂, E₂ - E₃, E₃ - E₄, E₄, F₁ - F₂, F₂}` of the `6`-dimensional simplicial face
+`H^⊥ ∩ Eff(S̃_d) ⊂ Pic(S̃_d)_ℝ ≅ ℝ⁷` (codimension `𝔟 = 1`), with contraction base `(ℙ²_ℚ, 3H)`
+giving `α = 1 / 3` and local `Pic(ℙ²_ℚ)` convergence factors `λ_p = 1 - p⁻¹`.
 -/
 
 open Finset Filter MeasureTheory
@@ -94,12 +106,17 @@ private lemma p1112Rel_trans {x y z : P1112Coord}
   · rw [hy2, hx2, Units.val_mul, mul_assoc]
   · rw [hy3, hx3, Units.val_mul]; ring
 
-/-- Setoid defining weighted projective `3`-space `ℙ_ℚ(1, 1, 1, 2)`. -/
+/-- Setoid of rational `𝔾_m(ℚ)`-orbits of weights `(1, 1, 1, 2)` on `ℚ⁴ \ {0}`. -/
 def p1112Setoid : Setoid P1112Coord where
   r := P1112Rel
   iseqv := ⟨p1112Rel_refl, p1112Rel_symm, p1112Rel_trans⟩
 
-/-- Weighted projective space `ℙ_ℚ(1, 1, 1, 2)` of rational points `[x₀ : x₁ : x₂ : x₃]`. -/
+/-- Rational `𝔾_m(ℚ)`-orbit quotient `(ℚ⁴ \ {0}) / ℚˣ` of weights `(1, 1, 1, 2)`.
+At the index-`2` vertex `(0, 0, 0, x₃)` (`x₀ = x₁ = x₂ = 0`), non-square scalings `x₃ ↦ a x₃`
+define distinct `ℚˣ`-orbits above the single coarse geometric point `[0 : 0 : 0 : 1] ∈ L₁`;
+on `{x₀ ≠ 0} ∪ {x₁ ≠ 0} ∪ {x₂ ≠ 0}`—and in particular on the counted open complement
+`U_d(ℚ) ⊂ {x₀ ≠ 0}` away from `L₁` (`Torsor.lean`)—`P1112` stands in exact `1`-to-`1` bijection
+with coarse scheme-theoretic `ℚ`-rational points of `ℙ_ℚ(1, 1, 1, 2)`. -/
 def P1112 : Type :=
   Quotient p1112Setoid
 
@@ -357,9 +374,11 @@ def alphaBT : ℝ :=
   1 / 3
 
 /-- Archimedean Batyrev–Tschinkel Tamagawa density `ω_∞(S_d)` on `S_d(ℝ)` with respect to the
-`ℓ_∞` `-2 K_{S_d}` anticanonical metric `H_{ℙ⁶}(Ψ(·))^{1/2}`, expressed in the affine chart
-`𝔸²_ℝ ↪ U_d`, `(u₁, u₂) ↦ [1 : u₁ : u₂ : (1 - d u₂²)² / u₁]`:
-`∫_{(u₁, u₂) ∈ ℝ²} max(|u₁| max(1, |u₁|, |u₂|)², (1 - d u₂²)²)^{-3/4} du₁ du₂`. -/
+`ℓ_∞` `-2 K_{S_d}` anticanonical metric `H_{ℙ⁶}(Ψ(·))^{1/2}`. The real birational chart
+`(u₁, u₂) ↦ [1 : u₁ : u₂ : (1 - d u₂²)² / u₁]` maps the open dense full-Lebesgue-measure domain
+`{(u₁, u₂) ∈ ℝ² | u₁ ≠ 0 ∧ 1 - d u₂² ≠ 0}` onto `U_d(ℝ)`; because its complement
+`{u₁ = 0} ∪ {1 - d u₂² = 0}` has Lebesgue measure zero in `ℝ²`, the Tamagawa integral over `U_d(ℝ)`
+equals `∫_{(u₁, u₂) ∈ ℝ²} max(|u₁| max(1, |u₁|, |u₂|)², (1 - d u₂²)²)^{-3/4} du₁ du₂`. -/
 def omegaInfty (d : ℤ) : ℝ :=
   ∫ u : ℝ × ℝ,
     (max (|u.1| * (max (1 : ℝ) (max |u.1| |u.2|)) ^ 2)

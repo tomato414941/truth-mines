@@ -621,13 +621,6 @@ lemma rationalPointsBoundedHeight_eq_image {d : ℤ} (hd : ¬ IsSquare d) (B : �
     rw [heightTwoK_tripleToPoint d hX, ← Real.sqrt_sq hB_nonneg]
     exact Real.sqrt_le_sqrt hH
 
-/-- The bounded-height rational point set `rationalPointsBoundedHeight d B` is finite for every
-non-square `d` and every `B : ℝ`. -/
-theorem finite_rationalPointsBoundedHeight {d : ℤ} (hd : ¬ IsSquare d) (B : ℝ) :
-    (rationalPointsBoundedHeight d B).Finite := by
-  rw [rationalPointsBoundedHeight_eq_image hd B]
-  exact Finset.finite_toSet _
-
 /-- Exact equality between `(rationalPointsBoundedHeight d B).ncard` and `#(chartPoints d B)`. -/
 theorem ncard_rationalPointsBoundedHeight_eq {d : ℤ} (hd : ¬ IsSquare d) (B : ℝ) :
     (rationalPointsBoundedHeight d B).ncard = #(chartPoints d B) := by
