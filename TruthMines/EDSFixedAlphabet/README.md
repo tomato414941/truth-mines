@@ -10,8 +10,11 @@ no strong connectivity, fixed-state, or cycle hypothesis.
 
 [Questions.lean](Questions.lean) states both targets as propositions,
 not as established Lean theorems. [TransposeSplice.lean](TransposeSplice.lean)
-implements the literal-word splice used below. The analytic estimate
-and the EDS representation transfer are still hand arguments.
+implements the literal-word splice used below. The finite grounding
+average, without-replacement comparison, and optimized tilted moment
+are verified in [LayerSums.lean](LayerSums.lean),
+[Entropy.lean](Entropy.lean), and [CenteredMoments.lean](CenteredMoments.lean).
+The global marginal estimate and EDS transfer remain hand arguments.
 
 ## Relation to the literature
 
@@ -128,8 +131,9 @@ budget in `Questions.lean`.
 
 ## Remaining formalization
 
-First mechanize layer averages, the grounding identity, and the
-one-sided moment bound. Then use the proved splice to establish
+Assemble the checked grounding and moment inequalities into the
+truncated marginal and complement-median bounds, then use the
+proved splice to establish
 `PartialInjectionBound`. The second step is to derive the row
 action and dimension budget from the *actual* EDS predicate using
 the semigroup apex and filtration. Ready requires both, not a
