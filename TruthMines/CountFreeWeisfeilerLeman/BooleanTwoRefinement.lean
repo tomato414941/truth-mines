@@ -18,11 +18,13 @@ Establishes a direct, game-free, non-asymptotic upper bound `m ≤ 15 * n ^ 2 / 
 (`n = |V| ≥ 2`) on the length `m` of every strictly refining sequence `ψ 0, ψ 1, ..., ψ m` of
 equality-compatible, converse-equivalent, Boolean-multiplicative pair colorings over `V × V`.
 
-While the interactive 2-player game of Sandra Kiefer & Pascal Schweitzer (*Logical Methods in
-Computer Science* **15**(2):19, 2019, Sections 3–4) also yields an asymptotic `O(n² / log n)` bound
-for such sequences by monotonicity of clean-up responses, here we avoid formalizing the two-player
-game and clean-up strategy altogether: non-quiet steps near diagonal vertex splits occur at most
-`3 (n - 1)` times, quiet large splits (`≥ τ`) increase row/column diversity potential by at least
+As an observation noted in this formalization, the interactive 2-player game of Sandra Kiefer &
+Pascal Schweitzer (*Logical Methods in Computer Science* **15**(2):19, 2019, Sections 3–4) can also
+be adapted to yield an asymptotic `O(n² / log n)` bound for such sequences by monotonicity of
+clean-up responses. Here we avoid formalizing the two-player game and clean-up strategy altogether:
+non-quiet steps—comprising the two endpoint steps (`t = 0` and `t = m - 1`) together with at most
+`3 (n - 1)` steps near diagonal vertex splits (`2 + 3 (n - 1) ≤ 3 n` in total for `n ≥ 2`)—are
+bounded directly, quiet large splits (`≥ τ`) increase row/column diversity potential by at least
 `τ`, and quiet small splits (`< τ`) drive two-step auxiliary-graph triangle closure
 `triComplete (auxGraphOf 𝒯 ψ₀) ≤ auxGraphOf 𝒯 ψ₂`, bounded via `2`-spaced subsequence extraction
 and `AuxTriangleBound`.

@@ -10,19 +10,20 @@ public import TruthMines.CountFreeWeisfeilerLeman.Defs
 /-!
 # Higher-Dimensional Coordinate Projection and Count-Free `d`-WL Stabilization (`d ≥ 3`)
 
-Adapts the higher-dimensional coordinate-projection framework of Simon Döring and Daniel Neuen
-(*The Classical Weisfeiler-Leman Algorithm Stabilizes in `O(n)` Rounds*, `arXiv:2609.17364`,
-Theorem 2.3 and Section 6, Claims 6.6–6.7) from counting-multiplicative sequences to count-free
-Boolean-multiplicative `d`-tuple refinement sequences (`d ≥ 3`) over an `n`-element universe
-(`n ≥ 2`). Combining duplicate-deleted `2`-dimensional coordinate slicing with our game-free
-`15 * n ^ 2 / Nat.log 2 n` Boolean `2`-refinement bound (`BooleanTwoRefinement.lean`) and the
-elementary binomial-sum upper bound `m! * ∑_{j=1}^m n.choose j ≤ 2 * n ^ m` (`1 ≤ m ≤ n`) yields
-explicit non-asymptotic round stabilization bounds for `(d + 1)`-atomic-augmented count-free `d`-WL
-(`cfwlColor`) for all `d ≥ 3`:
+Adapts the higher-dimensional coordinate-projection framework from the September 2026 preprint of
+Simon Döring and Daniel Neuen (*The Classical Weisfeiler-Leman Algorithm Stabilizes in `O(n)`
+Rounds*, `arXiv:2609.17364`, Theorem 2.3 and Section 6, Claims 6.6–6.7, which treated counting WL
+only) to count-free Boolean-multiplicative `d`-tuple refinement sequences (`d ≥ 3`) over an
+`n`-element universe (`n ≥ 2`). Combining duplicate-deleted `2`-dimensional coordinate slicing with
+our game-free `15 * n ^ 2 / Nat.log 2 n` Boolean `2`-refinement bound (`BooleanTwoRefinement.lean`)
+yields explicit non-asymptotic round stabilization bounds for `(d + 1)`-atomic-augmented count-free
+`d`-WL (`cfwlColor`) for all `d ≥ 3`:
 
-1. **Uniform All-`n` Bound (`d ≥ 3`, `n ≥ 2`)**:
+1. **Uniform All-`n` Bound (`d ≥ 3`, `n ≥ 2`)** (using the unrestricted prefix-set bound
+   `|S_rep| ≤ n ^ (d - 2)`):
    Stabilizes within at most `18 * n ^ d / Nat.log 2 n` rounds.
-2. **Factorial-Divided Bound (`d ≥ 3`, `n ≥ max 2 (d - 2)`)**:
+2. **Factorial-Divided Bound (`d ≥ 3`, `n ≥ max 2 (d - 2)`)** (using the elementary binomial-sum
+   upper bound `m! * ∑_{j=1}^m n.choose j ≤ 2 * n ^ m` for `1 ≤ m ≤ n` at `m = d - 2 ≤ n`):
    Stabilizes within at most `3 * n ^ (d - 2) + 30 * n ^ d / ((d - 2).factorial * Nat.log 2 n)`
    rounds (`= O(n^d / ((d - 2)! · log n) + n^{d-2})`, which for each fixed `d ≥ 3` is
    `O(n^d / log n) = o(n^d)`).
@@ -35,7 +36,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.CountFreeWeisfeilerLeman
 
-/-! ## Elementary Pure-`ℕ` Binomial-Sum Upper Bound `m! * ∑_{j=1}^m C(n, j) ≤ 2 * n ^ m` -/
+/-! ## Elementary Pure-`ℕ` Binomial-Sum Upper Bound `m! * ∑_{j=1}^m C(n, j) ≤ 2 * n ^ m` (`1 ≤ m ≤ n`) -/
 
 section BinomialSum
 
