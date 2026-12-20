@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Green25.Transfer
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -10,28 +9,74 @@ import Mathlib.Tactic.Ring
 /-!
 # Parameters for the ball coloring
 
-Set L = t^r and d = t L². The box has 2^(t^(3r+1)) points and
-the palette, including translation indices, has logarithm O(d).
+Choose the least positive bit length L for which the dimension d = t L²
+gives a box with Ld at least four times the natural logarithm of N.
+The integer t controls the fraction of exceptional points.
 -/
 
 @[expose] public section
 
-open Real Filter
+open Real
 
 namespace TruthMines.Green25
 
-private theorem color_cost {L d : ℕ} (hd : 0 < d) (hl : L ≤ d) :
-    L*d * 2^(9*d) ≤ (d+1)^(12*d) := by
+variable {N A t L d : ℕ}
+
+private theorem choose_length {n : ℝ} (hn : 1 ≤ n) (ht : 0 < t) (hu : (t:ℝ) ≤ 32*n) :
+    ∃ L : ℕ, 0 < L ∧ 4*n ≤ (t:ℝ)*L^3 ∧ (t:ℝ)*L^3 ≤ 32*n := by
+  classical
+  have he : ∃ L : ℕ, 4*n ≤ (t:ℝ)*L^3 := by
+    obtain ⟨L,hL⟩ := exists_nat_gt (4*n)
+    have h₁ : (L:ℝ) ≤ (L:ℝ)^3 := by exact_mod_cast Nat.le_self_pow (by decide : 3 ≠ 0) L
+    exact ⟨L, hL.le.trans (h₁.trans (le_mul_of_one_le_left (by positivity)
+      (by exact_mod_cast ht : (1:ℝ) ≤ t)))⟩
+  let L := Nat.find he
+  have hv : 4*n ≤ (t:ℝ)*L^3 := Nat.find_spec he
+  have hl : 0 < L := by
+    by_contra! h
+    rw [Nat.eq_zero_of_le_zero h] at hv
+    norm_num at hv
+    linarith
+  refine ⟨L, hl, hv, ?_⟩
+  by_cases h : L = 1
+  · simpa [h] using hu
+  have hprev : (t:ℝ)*↑(L-1 : ℕ)^3 < 4*n :=
+    lt_of_not_ge (Nat.find_min he (show L-1 < L by omega))
+  have hle : (L:ℝ) ≤ 2*↑(L-1 : ℕ) := by exact_mod_cast (show L ≤ 2*(L-1) by omega)
+  linarith only [hprev, mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hle 3)
+    (Nat.cast_nonneg (α := ℝ) t)]
+
+private theorem volume_bound (hN : 0 < N) (hn : 1 ≤ log (N:ℝ))
+    (hl : 4*log (N:ℝ) ≤ (L:ℝ)*d) : 2*N ≤ (2^L)^d := by
+  have hb : log (2*(N:ℝ)) ≤ log (((2:ℝ)^L)^d) := by
+    rw [log_mul (by norm_num) (by positivity), log_pow, log_pow]
+    linarith only [hn, hl, log_two_lt_d9,
+      mul_le_mul_of_nonneg_left log_two_gt_d9.le (show 0 ≤ (L:ℝ)*d by positivity)]
+  exact_mod_cast (log_le_log_iff (by positivity) (by positivity)).mp hb
+
+private theorem penalty_bound {n : ℝ} (hn : 1 ≤ n) (hd : 0 < d)
+    (hu : (L:ℝ)*d ≤ 32*n) (ht : 192*(1 + log n + log ((A:ℝ)+1)) ≤ t) :
+    6 * (2 + 2*(A:ℝ)*(L*d)) * L < exp ((t:ℝ)/16) := by
+  have hn' : 0 < n := by linarith
+  have hA : 0 < (A:ℝ)+1 := by positivity
+  have hL : (L:ℝ) ≤ 32*n := (le_mul_of_one_le_right (by positivity)
+    (by exact_mod_cast hd : (1:ℝ) ≤ d)).trans hu
+  have he : 14 * log 2 + log ((A:ℝ)+1) + 2*log n ≤ (t:ℝ)/16 := by
+    linarith only [ht, log_two_lt_d9, log_nonneg hn,
+      log_nonneg (show (1:ℝ) ≤ (A:ℝ)+1 by simp)]
+  apply lt_of_lt_of_le _ (exp_le_exp.mpr he)
+  rw [exp_add, exp_add, exp_log hA, show (14:ℝ) = ↑(14:ℕ) by norm_num,
+    exp_nat_mul, exp_log (by norm_num : (0:ℝ) < 2), two_mul (log n), exp_add, exp_log hn']
   calc
-    _ ≤ (d+1)^2 * (d+1)^(9*d) := by
-      exact Nat.mul_le_mul (by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega))
-        (Nat.pow_le_pow_left (by omega) _)
-    _ = (d+1)^(2+9*d) := by rw [pow_add]
-    _ ≤ _ := Nat.pow_le_pow_right (by omega) (by omega)
+    _ ≤ 6 * (2*(A+1:ℝ)*(32*n)) * (32*n) := by
+      apply mul_le_mul _ hL (by positivity) (by positivity)
+      apply mul_le_mul_of_nonneg_left _ (by norm_num)
+      linarith [mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg (α := ℝ) A)]
+    _ < _ := by linarith only [show 0 < ((A:ℝ)+1)*n^2 by positivity]
 
 private theorem small_exception {L d t A : ℕ} {D : Finset (Box L d)}
-    (hb : exp ((t:ℝ)/16) * D.card ≤ 6 * L * (↑(2^L : ℕ) : ℝ)^d)
-    (ht : 12 * (2 + 2*(A:ℝ)*(L*d)) * L < exp ((t:ℝ) / 16)) :
+    (hb : exp ((t:ℝ)/16) * D.card ≤ 3 * L * (↑(2^L : ℕ) : ℝ)^d)
+    (ht : 6 * (2 + 2*(A:ℝ)*(L*d)) * L < exp ((t:ℝ) / 16)) :
     2 * ((2 + 2*A*(L*d)) * D.card) < (2^L)^d := by
   have he : 2 * ((2 + 2*(A:ℝ)*(L*d)) * D.card) < (↑(2^L : ℕ) : ℝ)^d := by
     apply lt_of_mul_lt_mul_left _ (exp_pos ((t:ℝ)/16)).le
@@ -39,47 +84,43 @@ private theorem small_exception {L d t A : ℕ} {D : Finset (Box L d)}
       mul_le_mul_of_nonneg_left hb (show 0 ≤ 2 * (2 + 2*(A:ℝ)*(L*d)) by positivity)]
   exact_mod_cast he
 
-private theorem large_exponential (r A : ℕ) :
-    ∀ᶠ t : ℕ in atTop,
-      12 * (2 + 2*(A:ℝ)*(↑(t^r : ℕ) * ↑(t^(2*r+1) : ℕ))) * ↑(t^r : ℕ) < exp ((t:ℝ) / 16) := by
-  have ha := (tendsto_exp_mul_div_rpow_atTop (↑(r+(r+(2*r+1)) : ℕ)) (1/16) (by norm_num)).comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))
-  filter_upwards [ha.eventually_gt_atTop (24 + 24 * (A:ℝ)), eventually_ge_atTop 1] with t ht hu
-  have h1 : (1:ℝ) ≤ (t:ℝ) := by exact_mod_cast hu
-  simp only [Function.comp_apply, Real.rpow_natCast] at ht
-  rw [lt_div_iff₀ (by positivity), one_div, inv_mul_eq_div, pow_add, pow_add] at ht
+private theorem color_cost (hd : 0 < d) (hl : L ≤ d) (hL : 0 < L) :
+    log (↑(L*d * 2^(9*d) : ℕ) : ℝ) ≤ 8*d := by
+  have hh : d ≤ 2^d := Nat.lt_two_pow_self.le
+  have hv : L*d * 2^(9*d) ≤ 2^(11*d) := by
+    calc
+      _ ≤ (2^d * 2^d) * 2^(9*d) := Nat.mul_le_mul_right _ (Nat.mul_le_mul (hl.trans hh) hh)
+      _ = _ := by rw [← pow_add, ← pow_add, show d+d+9*d=11*d by omega]
+  apply (log_le_log (by positivity) (show (↑(L*d * 2^(9*d) : ℕ) : ℝ) ≤ 2^(11*d) by
+    exact_mod_cast hv)).trans
+  rw [log_pow]
   push_cast
-  have hp : (1:ℝ) ≤ (t:ℝ)^r * (t:ℝ)^(2*r+1) :=
-    one_le_mul_of_one_le_of_one_le (one_le_pow₀ h1) (one_le_pow₀ h1)
-  linarith [mul_le_mul_of_nonneg_left hp (pow_nonneg (Nat.cast_nonneg (α := ℝ) t) r)]
+  linarith only [mul_le_mul_of_nonneg_left log_two_lt_d9.le (Nat.cast_nonneg (α := ℝ) d),
+    Nat.cast_nonneg (α := ℝ) d]
 
-private theorem dimension_bound (b : ℕ) :
-    ∀ᶠ t : ℕ in atTop, t^b ≤ 2^t := by
-  have ha := (tendsto_exp_mul_div_rpow_atTop (b:ℝ) (log 2) (by positivity)).comp
-    (tendsto_natCast_atTop_atTop (R := ℝ))
-  filter_upwards [ha.eventually_gt_atTop 1, eventually_gt_atTop 0] with t ht ht0
-  simp only [Function.comp_apply, Real.rpow_natCast] at ht
-  rw [lt_div_iff₀ (by positivity), one_mul, mul_comm, exp_nat_mul,
-    exp_log (by norm_num : (0:ℝ) < 2)] at ht
-  exact_mod_cast ht.le
-
-/-- The box volume only enters in the upper restriction on N. -/
-theorem parameter_bound (r A : ℕ) (hr : 0 < r) :
-    ∀ᶠ t : ℕ in atTop, ∀ N : ℕ, 0 < N → 2*N ≤ 2^(t^(3*r+1)) →
-      ∃ k : ℕ, k ≤ (t^(2*r+1)+1)^(12*t^(2*r+1)) ∧ ∃ c : ℕ → Fin k, A * (sums N c).card < N := by
-  filter_upwards [large_exponential r A, dimension_bound (2*r+1), eventually_gt_atTop 0]
-    with t ht hu ht0
-  intro N hN hn
-  let L := t^r
-  let d := t^(2*r+1)
-  have hL : 0 < L := pow_pos ht0 _
-  have hd : 0 < d := pow_pos ht0 _
-  have hv : L*d = t^(3*r+1) := by unfold L d; rw [← pow_add]; ring
-  have he : d = t * L^2 := by unfold d L; rw [← pow_mul]; ring
-  have hb : 2*N ≤ (2^L)^d := by rw [← pow_mul, hv]; exact hn
-  have hu' : d ≤ 2^L := hu.trans (Nat.pow_le_pow_right (by decide) (Nat.le_self_pow hr.ne' _))
-  obtain ⟨D,p,hD,hp⟩ := box_coloring hL he hu'
-  obtain ⟨c,hc⟩ := transfer hN (Nat.mul_pos hL hd) hb he D p hp (small_exception hD ht)
-  exact ⟨_, color_cost hd (Nat.pow_le_pow_right ht0 (show r ≤ 2*r+1 by omega)), c, hc⟩
+/-- At fixed t, the log of the palette size is at most 8d, and
+d³ = t(Ld)². This gives a cubic inequality with no rounding of roots. -/
+theorem parameter_bound (hN : 0 < N) (hn : 1 ≤ log (N:ℝ)) (ht : 0 < t)
+    (hu : (t:ℝ) ≤ 32*log (N:ℝ))
+    (ht' : 192*(1 + log (log (N:ℝ)) + log ((A:ℝ)+1)) ≤ t) :
+    ∃ k : ℕ, (log (k:ℝ))^3 ≤ 8^3 * t * (32*log (N:ℝ))^2 ∧
+      ∃ c : ℕ → Fin k, A * (sums N c).card < N := by
+  obtain ⟨L,hL,hlo,hhi⟩ := choose_length hn ht hu
+  let d := t*L^2
+  have hd : 0 < d := by unfold d; positivity
+  have hl : L ≤ d := (Nat.le_self_pow (by decide : 2 ≠ 0) L).trans
+    (Nat.le_mul_of_pos_left _ ht)
+  have he : (t:ℝ)*L^3 = (L:ℝ)*d := by unfold d; push_cast; ring
+  rw [he] at hlo hhi
+  obtain ⟨D,p,hD,hp⟩ := box_coloring hL rfl hd
+  obtain ⟨c,hc⟩ := transfer hN (Nat.mul_pos hL hd) (volume_bound hN hn hlo) rfl D p hp
+    (small_exception hD (penalty_bound hn hd hhi ht'))
+  refine ⟨_, ?_, c, hc⟩
+  have hk : (1:ℝ) ≤ ↑(L*d*2^(9*d) : ℕ) := by
+    exact_mod_cast (show 0 < L*d*2^(9*d) by positivity)
+  calc
+    _ ≤ (8*(d:ℝ))^3 := pow_le_pow_left₀ (log_nonneg hk) (color_cost hd hl hL) _
+    _ = 8^3 * (t:ℝ) * ((L:ℝ)*d)^2 := by unfold d; push_cast; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hhi _) (by positivity)
 
 end TruthMines.Green25

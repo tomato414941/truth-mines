@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Green25.Exchange
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -88,13 +87,14 @@ private theorem scale_coloring (f : X → Space d) (hL : 0 < L)
 /-- All scales share a single exceptional set. Only pairs whose midpoint
 is in the point cloud need to be tested. -/
 theorem all_scales (f : X → Space d) (hL : 0 < L) (hd : d = t*L^2)
-    (hf : ∀ x y, x ≠ y → 1 ≤ dist (f x) (f y) ∧ dist (f x) (f y) < 2^(2*L)) :
-    ∃ (E : Finset X) (c : X → Fin (2*L) → Fin (labels t L)),
-      exp ((t:ℝ)/16) * E.card ≤ 6 * L * Fintype.card X ∧
-      ∀ x y z, x ∉ E → y ∉ E → x ≠ y → c x = c y → f x + f y = f z + f z → z ∈ E := by
+    {a : ℝ} (ha : 0 < a) :
+    ∃ (E : Finset X) (c : X → Fin L → Fin (labels t L)),
+      exp ((t:ℝ)/16) * E.card ≤ 3 * L * Fintype.card X ∧
+      ∀ x y z, x ∉ E → y ∉ E → a ≤ dist (f x) (f y) → dist (f x) (f y) < 2^L * a →
+        c x = c y → f x + f y = f z + f z → z ∈ E := by
   classical
-  choose D b hb hc using fun j : Fin (2*L) =>
-    scale_coloring f hL hd (pow_pos (by norm_num : (0:ℝ) < 2) j.val)
+  choose D b hb hc using fun j : Fin L =>
+    scale_coloring f hL hd (s := 2^j.val * a) (by positivity)
   let E := univ.biUnion D
   refine ⟨E, fun x j => b j x, ?_, ?_⟩
   · have hu : (E.card : ℝ) ≤ ∑ j, ((D j).card : ℝ) := by
@@ -103,17 +103,17 @@ theorem all_scales (f : X → Space d) (hL : 0 < L) (hd : d = t*L^2)
     rw [mul_sum]
     apply (sum_le_sum (fun j _ => hb j)).trans
     rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    push_cast
     exact le_of_eq (by ring)
-  · intro x y z hx hy hn he hz
-    obtain ⟨h₁,h₂⟩ := hf x y hn
-    obtain ⟨j,hj,hj'⟩ := exists_nat_pow_near h₁ (by norm_num : (1:ℝ) < 2)
-    have hlt : j < 2*L := by
+  · intro x y z hx hy h₁ h₂ he hz
+    obtain ⟨j,hj,hj'⟩ := exists_nat_pow_near ((one_le_div ha).mpr h₁) (by norm_num : (1:ℝ) < 2)
+    rw [le_div_iff₀ ha] at hj
+    rw [div_lt_iff₀ ha, pow_succ', mul_assoc] at hj'
+    have hlt : j < L := by
       by_contra! hle
-      exact h₂.not_ge ((pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hle).trans hj)
-    let i : Fin (2*L) := ⟨j,hlt⟩
+      exact h₂.not_ge ((mul_le_mul_of_nonneg_right
+        (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) hle) ha.le).trans hj)
+    let i : Fin L := ⟨j,hlt⟩
     have hu : D i ⊆ E := subset_biUnion_of_mem D (mem_univ i)
-    rw [pow_succ'] at hj'
     exact hu (hc i x y z (fun h => hx (hu h)) (fun h => hy (hu h)) (congrFun he i) hj hj'.le hz)
 
 end
