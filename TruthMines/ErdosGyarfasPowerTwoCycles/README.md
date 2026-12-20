@@ -43,8 +43,9 @@ All proofs are pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
 The early-draft specification `BipartiteShoreTargetConjecture` is proved
 as `bipartiteShoreTargetConjecture_proved` in `BipartiteShoreTheorem.lean`.
 The stronger statement `vertex_minimum_excludes_subcubic_bipartite_small_deficit`
-requires only that the auxiliary graph be dyadic-free and smaller than the
-vertex-minimum counterexample; it need not embed into the counterexample.
+requires only that the auxiliary graph be dyadic-free and of order at most
+that of the vertex-minimum counterexample; it need not embed into the
+counterexample.
 It excludes cyclic bipartite subcubic graphs with total deficit at most
 five, or at most six with all deficient vertices on one side. For an
 induced shore in a cubic graph the deficit counts edges crossing the cut.
@@ -87,7 +88,11 @@ general Erdős Problem #64 or the balanced six-deficit case.
    comparisons below always choose the no-larger side as branch candidates.
    The same reduction forbids an omitted degree-two column lying in the image:
    include that single deficient branch and use the zero-syndrome vector, so
-   there is again at most one degree loss to repair. Reuse the simple
+   there is again at most one degree loss to repair. Only the actual support
+   must be below half the minimum order. For the balanced four-deficit
+   profile the omitted-column test retains at most the cubic branch vertices
+   and one of the two deficient vertices. This is strictly below half the
+   minimum order even when the bipartite graph has that order. Reuse the simple
    subdivision lifting in `SubdivisionReductions.lean`.
 4. Let `A` denote the smaller side and `B` the other side. For `a` and `b`
    degree-two vertices on the two sides, degree sums give
@@ -150,3 +155,21 @@ bipartition off the apex splits its neighbours four and four, all of
 degree three, and the two parts have the same order and degree surplus.
 These statements do not exclude a degree-eight apex or resolve general
 Erdős Problem #64.
+
+### Application to cubic edge bipartization
+
+The exact-order extension yields
+`vertex_minimum_cubic_bipartization_at_least_four` in `CubicBipartization.lean`.
+Every bipartite spanning subgraph of a cubic counterexample of minimum
+order among **all** counterexamples omits at least four edges. Complete
+any proposed bipartite spanning subgraph to its entire colour cut.
+For the numbers of internal edges in the two parts, the difference is
+divisible by three by cubic handshaking. If their sum is at most three,
+it is at most two or all three edges are on one side. The resulting
+bipartite subgraph has at most four deficits, or six deficits on one side,
+so it would be a forest, inconsistent with its edge count.
+
+This conclusion is about the unrestricted vertex minimum; it is not a
+proof of the conjecture for arbitrary cubic graphs that can be made
+bipartite by deleting at most three edges. It makes no claim about a
+minimum taken only among cubic graphs.

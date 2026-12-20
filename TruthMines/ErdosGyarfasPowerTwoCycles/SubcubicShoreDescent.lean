@@ -40,13 +40,13 @@ private theorem card_bipartite_incidence_row {V : Type*} [Fintype V]
     refine ⟨⟨z, hB.mem_of_mem_adj' y.2 ha.symm⟩, ?_, rfl⟩
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha.symm⟩
 
-/-- For the admissible subcubic profiles and strict order bound, a larger
+/-- For the admissible subcubic profiles at or below the minimum order, a larger
 deficit shrinks to at most four and the graph remains cyclic. The given
 bipartite graph need not embed in the minimum counterexample. -/
 theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin n)}
     [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
     {V : Type u} [Fintype V] {H : SimpleGraph V} [DecidableRel H.Adj]
-    (hcard : Fintype.card V < n) (hNo : ¬ HasPowerOfTwoCycle H)
+    (hcard : Fintype.card V ≤ n) (hNo : ¬ HasPowerOfTwoCycle H)
     (hLo : ∀ v, 2 ≤ H.degree v) (hHi : ∀ v, H.degree v ≤ 3)
     (hLarge : 4 ≤ subcubicDeficit H) (c : V → Bool)
     (hc : ∀ v w, H.Adj v w → c v ≠ c w)
@@ -136,7 +136,13 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
         exact hj' (hc'.symm.trans (Finset.mem_filter.mp hX).2)
   have hP := small_shore_deficit_profiles X.card Y.card qa qb hi hBal (by omega) hSmall
   have hCodim : Y.card = A.card + 2 := by rcases hP with h | h | h <;> omega
-  have hSize : 2 * X.card < n := by omega
+  have hSize : 2 * A.card < n := by rcases hP with h | h | h <;> omega
+  have hSizeOmit (x : ↥X) (hx : x.1 ∉ A) : 2 * (A.card + 1) < n := by
+    have hL := hLo x.1
+    have hU := hHi x.1
+    have h3 : H.degree x.1 ≠ 3 := fun he => hx (Finset.mem_filter.mpr ⟨x.2, he⟩)
+    have hq : 0 < qa := Finset.card_pos.mpr ⟨x.1, Finset.mem_filter.mpr ⟨x.2, by omega⟩⟩
+    rcases hP with h | h | h <;> omega
   let N (y : ↥Y) : Finset ↥X := Finset.univ.filter fun x => H.Adj x.1 y.1
   let P := reverseIncidence N
   have hN (y : ↥Y) : (N y).card = H.degree y.1 := card_bipartite_incidence_row hB y
@@ -177,7 +183,7 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
     have e : H.degree x.1 ≠ 3 := fun h => hx (Finset.mem_filter.mpr ⟨x.2, h⟩)
     omega
   obtain ⟨l, hThree, hTwo⟩ := counterexample_has_three_colour_shore_labels hG hNo hAX hOutY
-    hSize hCodim N (fun y => (hN y).trans_le (hHi y.1))
+    hSize hSizeOmit hCodim N (fun y => (hN y).trans_le (hHi y.1))
     (fun y x h => (Finset.mem_filter.mp h).2)
     (fun x hx => (hPSize x).trans (Finset.mem_filter.mp hx).2) hLow
   let k := if qa = 0 then 4 else 3

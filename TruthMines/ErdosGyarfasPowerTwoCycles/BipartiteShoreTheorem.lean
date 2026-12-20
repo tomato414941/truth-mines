@@ -8,15 +8,15 @@ open SimpleGraph
 
 universe u
 
-/-- A dyadic-free bipartite subcubic graph below the unrestricted minimum
-counterexample order is acyclic if its total degree deficit is at most five,
+/-- A dyadic-free bipartite subcubic graph of order at most the unrestricted
+minimum counterexample order is acyclic if its total degree deficit is at most five,
 or is at most six with all deficient vertices on one side. No embedding of
 this auxiliary graph into the counterexample is needed. -/
 theorem vertex_minimum_excludes_subcubic_bipartite_small_deficit
     {n : ℕ} {Gmin : SimpleGraph (Fin n)} [DecidableRel Gmin.Adj]
     (hG : IsVertexMinimalErdosGyarfasCounterexample Gmin)
     {V : Type u} [Fintype V] {H : SimpleGraph V} [DecidableRel H.Adj]
-    (hcard : Fintype.card V < n) (hno : ¬ HasPowerOfTwoCycle H)
+    (hcard : Fintype.card V ≤ n) (hno : ¬ HasPowerOfTwoCycle H)
     (hSub : ∀ v, H.degree v ≤ 3) (c : V → Bool)
     (hc : ∀ x y, H.Adj x y → c x ≠ c y)
     (hq : subcubicDeficit H ≤ 5 ∨
@@ -26,7 +26,7 @@ theorem vertex_minimum_excludes_subcubic_bipartite_small_deficit
   intro v p hp
   let P (m : ℕ) := ∃ (W : Type u) (_ : Fintype W) (K : SimpleGraph W) (_ : DecidableRel K.Adj)
       (d : W → Bool),
-    Fintype.card W = m ∧ m < n ∧ ¬ HasPowerOfTwoCycle K ∧ (∀ v, K.degree v ≤ 3) ∧
+    Fintype.card W = m ∧ m ≤ n ∧ ¬ HasPowerOfTwoCycle K ∧ (∀ v, K.degree v ≤ 3) ∧
       (∀ x y, K.Adj x y → d x ≠ d y) ∧
       (subcubicDeficit K ≤ 5 ∨
         (subcubicDeficit K ≤ 6 ∧ ∃ j, ∀ v, K.degree v < 3 → d v = j)) ∧
@@ -88,6 +88,6 @@ theorem bipartiteShoreTargetConjecture_proved : BipartiteShoreTargetConjecture :
     rintro ⟨x, q, k, hq, hk, hl⟩
     exact hG.1.2.2 ⟨f x, q.map g, k, hq.map f.injective, hk, by simpa using hl⟩
   exact vertex_minimum_excludes_subcubic_bipartite_small_deficit
-    ⟨hG.1, hG.2.1⟩ (by simpa using hm) hno hSub c hc hDef p
+    ⟨hG.1, hG.2.1⟩ (by simpa using hm.le) hno hSub c hc hDef p
 
 end TruthMines.ErdosGyarfasPowerTwoCycles

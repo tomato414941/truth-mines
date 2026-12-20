@@ -28,13 +28,14 @@ private theorem bit_eq_indicator (x : ZMod 2) : x = if x = 1 then 1 else 0 := by
 counterexample, a binary incidence map cannot have a response of weight at most
 one with no degree defects, or a zero response with one degree-two exception.
 All rows must have valence at most three. -/
-theorem counterexample_no_binary_incidence_response {n : ℕ} {Gmin : SimpleGraph (Fin n)}
+private theorem counterexample_no_binary_incidence_response_of_small_support {n : ℕ} {Gmin : SimpleGraph (Fin n)}
     [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
     {V : Type*} [DecidableEq V] {G : SimpleGraph V} (hnoG : ¬ HasPowerOfTwoCycle G)
-    {A B : Finset V} (hout : ∀ y ∈ B, y ∉ A) (hsize : 2 * A.card < n)
+    {A B : Finset V} (hout : ∀ y ∈ B, y ∉ A)
     (N : ↥B → Finset ↥A) (hN : ∀ y, (N y).card ≤ 3)
     (hadj : ∀ y x, x ∈ N y → G.Adj x.1 y.1)
     (s : ↥A → ZMod 2) (hne : s ≠ 0)
+    (hsize : 2 * (Finset.univ.filter fun x => s x = 1).card < n)
     (hresp :
       ((∀ x, s x = 1 → 3 ≤ incidenceValence N x) ∧
         ∀ a b, incidenceRows N s a ≠ 0 → incidenceRows N s b ≠ 0 → a = b) ∨
@@ -63,8 +64,7 @@ theorem counterexample_no_binary_incidence_response {n : ℕ} {Gmin : SimpleGrap
     intro hx
     exact h ⟨x.1, Finset.mem_map.mpr
       ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_univ x, hx⟩, rfl⟩⟩
-  have hsizeS : 2 * S.card < n :=
-    lt_of_le_of_lt (Nat.mul_le_mul_left _ (Finset.card_le_card hSle)) hsize
+  have hsizeS : 2 * S.card < n := by simpa only [S, U, Finset.card_map] using hsize
   let P (y : ↥B) : Finset ↥S := Finset.univ.filter fun x => e x ∈ N y
   have hrows (y : ↥B) : (P y).card = ((N y).filter fun x => s x = 1).card := by
     refine Finset.card_bij (fun x _ => e x) (fun x hx => ?_)
@@ -115,6 +115,26 @@ theorem counterexample_no_binary_incidence_response {n : ℕ} {Gmin : SimpleGrap
       refine hdeg _ (fun h => ?_) (hS v)
       exact hv (Subtype.ext (congrArg (fun w : ↥A => w.1) h))
 
+
+/-- The entire branch set satisfies the strict half-order bound as a
+sufficient condition for the actual selected support to satisfy it. -/
+theorem counterexample_no_binary_incidence_response {n : ℕ} {Gmin : SimpleGraph (Fin n)}
+    [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
+    {V : Type*} [DecidableEq V] {G : SimpleGraph V} (hnoG : ¬ HasPowerOfTwoCycle G)
+    {A B : Finset V} (hout : ∀ y ∈ B, y ∉ A) (hsize : 2 * A.card < n)
+    (N : ↥B → Finset ↥A) (hN : ∀ y, (N y).card ≤ 3)
+    (hadj : ∀ y x, x ∈ N y → G.Adj x.1 y.1)
+    (s : ↥A → ZMod 2) (hne : s ≠ 0)
+    (hresp :
+      ((∀ x, s x = 1 → 3 ≤ incidenceValence N x) ∧
+        ∀ a b, incidenceRows N s a ≠ 0 → incidenceRows N s b ≠ 0 → a = b) ∨
+      ((∀ b, incidenceRows N s b = 0) ∧
+        ∃ x, s x = 1 ∧ 2 ≤ incidenceValence N x ∧
+          ∀ z ≠ x, s z = 1 → 3 ≤ incidenceValence N z)) : False := by
+  classical
+  exact counterexample_no_binary_incidence_response_of_small_support hG hnoG hout
+    N hN hadj s hne
+    ((Nat.mul_le_mul_left _ (Finset.card_filter_le _ _)).trans_lt (by simpa using hsize)) hresp
 
 /-- In a minimum counterexample with a small set of branches, all of
 valence at least three, the binary incidence matrix is injective and its
@@ -171,11 +191,12 @@ support with just one possible deficient branch. -/
 theorem counterexample_omitted_column_notMem_range {n : ℕ} {Gmin : SimpleGraph (Fin n)}
     [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
     {V : Type*} [DecidableEq V] {G : SimpleGraph V} (hnoG : ¬ HasPowerOfTwoCycle G)
-    {X B : Finset V} (hout : ∀ y ∈ B, y ∉ X) (hsize : 2 * X.card < n)
+    {X B : Finset V} (hout : ∀ y ∈ B, y ∉ X)
     (P : ↥B → Finset ↥X) (hP : ∀ y, (P y).card ≤ 3)
     (hadj : ∀ y x, x ∈ P y → G.Adj x.1 y.1)
-    {A : Type*} (e : A ↪ ↥X) (hmin : ∀ a, 3 ≤ incidenceValence P (e a))
-    (p : ↥X) (hp : p ∉ Set.range e) (hdeg : 2 ≤ incidenceValence P p) :
+    {A : Type*} [Fintype A] (e : A ↪ ↥X) (hmin : ∀ a, 3 ≤ incidenceValence P (e a))
+    (p : ↥X) (hp : p ∉ Set.range e) (hdeg : 2 ≤ incidenceValence P p)
+    (hsize : 2 * (Fintype.card A + 1) < n) :
     (∑ y ∈ Finset.univ.filter (fun y => p ∈ P y), Pi.single y (1 : ZMod 2)) ∉
       LinearMap.range (incidenceRows (restrictIncidence e P)) := by
   classical
@@ -193,7 +214,21 @@ theorem counterexample_omitted_column_notMem_range {n : ℕ} {Gmin : SimpleGraph
     symm
     change (∑ a ∈ (P y).preimage e e.injective.injOn, s a) = ∑ x ∈ P y, t x
     simpa only [hte] using Finset.sum_preimage e (P y) e.injective.injOn t (fun x _ hx => htn x hx)
-  refine counterexample_no_binary_incidence_response hG hnoG hout hsize P hP hadj u hune
+  have hSupport : (Finset.univ.filter fun x => u x = 1) ⊆ insert p (Finset.univ.map e) := by
+    intro x hx
+    by_cases he : x = p
+    · simp [he]
+    · apply Finset.mem_insert_of_mem
+      by_contra hnot
+      have hxe : x ∉ Set.range e := by
+        rintro ⟨a, rfl⟩
+        exact hnot (Finset.mem_map.mpr ⟨a, Finset.mem_univ _, rfl⟩)
+      have hi := (Finset.mem_filter.mp hx).2
+      simp [u, htn x hxe, he] at hi
+  have hBound : (insert p (Finset.univ.map e)).card ≤ Fintype.card A + 1 :=
+    (Finset.card_insert_le _ _).trans (by simp)
+  refine counterexample_no_binary_incidence_response_of_small_support hG hnoG hout P hP hadj u hune
+    ((Nat.mul_le_mul_left _ ((Finset.card_le_card hSupport).trans hBound)).trans_lt hsize)
     (Or.inr ⟨?_, p, hu, hdeg, ?_⟩)
   · intro y
     have hh : incidenceRows P u = 0 := by
@@ -215,7 +250,9 @@ theorem counterexample_has_three_colour_shore_labels {n : ℕ} {Gmin : SimpleGra
     [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
     {V : Type*} [DecidableEq V] {G : SimpleGraph V} (hnoG : ¬ HasPowerOfTwoCycle G)
     {A X B : Finset V} (hAX : A ⊆ X) (hout : ∀ y ∈ B, y ∉ X)
-    (hsize : 2 * X.card < n) (hcodim : B.card = A.card + 2)
+    (hsize : 2 * A.card < n)
+    (hsizeOmit : ∀ x : ↥X, x.1 ∉ A → 2 * (A.card + 1) < n)
+    (hcodim : B.card = A.card + 2)
     (P : ↥B → Finset ↥X) (hP : ∀ y, (P y).card ≤ 3)
     (hadj : ∀ y x, x ∈ P y → G.Adj x.1 y.1)
     (hreg : ∀ x : ↥X, x.1 ∈ A → incidenceValence P x = 3)
@@ -246,16 +283,16 @@ theorem counterexample_has_three_colour_shore_labels {n : ℕ} {Gmin : SimpleGra
     exact hh.trans (hP y)
   obtain ⟨hinj, hunit⟩ := counterexample_incidence_injective_and_omits_units hG hnoG
     (fun y hy hyA => hout y hy (hAX hyA))
-    ((Nat.mul_le_mul_left _ (Finset.card_le_card hAX)).trans_lt hsize) N hN
+    hsize N hN
     (fun y a ha => hadj y (e a) ((hm a y).mp ha)) hmin
   have hcol (a : ↥A) :
       (∑ b ∈ U a, Pi.single b (1 : ZMod 2)) ∈ LinearMap.range (incidenceRows N) :=
     ⟨Pi.single a 1, incidenceRows_of_single N a⟩
   have hcut (x : D) :
       (∑ b ∈ Q x, Pi.single b (1 : ZMod 2)) ∉ LinearMap.range (incidenceRows N) :=
-    counterexample_omitted_column_notMem_range hG hnoG hout hsize P hP hadj e
+    counterexample_omitted_column_notMem_range hG hnoG hout P hP hadj e
       (fun a => (hreg (e a) a.2).ge) x.1 (fun ⟨a, ha⟩ => x.2 (ha ▸ a.2))
-      (hQ x).ge
+      (hQ x).ge (by simpa only [Fintype.card_coe] using hsizeOmit x.1 x.2)
   obtain ⟨c, hregc, hdefc⟩ := exists_three_color_boundary_labels (incidenceRows N) U Q hinj
     (by simpa only [Fintype.card_coe] using hcodim) hU hcol hQ hcut hunit
   refine ⟨c, ?_, ?_⟩
