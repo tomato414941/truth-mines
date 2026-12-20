@@ -19,12 +19,14 @@ cone-orbit subfan $G \cdot \sigma$ ($\sigma \in \Sigma$) is quasi-projective—a
 automatically whenever $X_{\Sigma, E}$ is **projective** (including every log-Fano pair with ample
 $-K_{X_{\Sigma, E}} - D_{\Sigma, \mathbf{m}}$, such as our blown-up $\mathbb{P}^3$ witness below),
 whereas non-projective smooth complete fans in dimension $\ge 3$ with merely nef support function
-need not admit effective scheme descent. Our formal counting theorems on $T(K)$ are proved
-combinatorially for **all** `SmoothCompleteToricFan` inputs with subadditive log-anticanonical
-support function, and give the scheme-theoretic $\mathcal{M}$-point counting asymptotics on
-$(X_\Sigma \setminus D_\Sigma)(K) = T(K)$ whenever $\Sigma$ satisfies Huruguen's effective descent
-criterion (in particular for **all** smooth projective log-nef equivariant compactifications
-$X_\Sigma$ of $T$ over $K$).
+need not admit effective scheme descent. Our formal Lean statements (`Main.lean`) establish the
+counting theorems directly on the combinatorial torus-fan model (`TorusPoint`,
+`SmoothCompleteToricFan`, `logAnticanonicalHeight`, `IsToricMPoint`), while the bridge to
+scheme-theoretic $\mathcal{M}$-points on $(X_\Sigma \setminus D_\Sigma)(K) = T(K)$ and its canonical
+$\mathcal{O}_{K, S}$-model $(\mathcal{X}_\Sigma, \mathcal{M})$ (via Huruguen's effective descent
+criterion and Shute–Streeter Proposition 4.8, in particular for **all** smooth projective log-nef
+equivariant compactifications $X_\Sigma$ of $T$ over $K$) is the geometric interpretation documented
+in prose.
 
 Given $G$-invariant orbifold weights $\mathbf{m} : R \to \mathbb{N}_{\ge 1}$, let
 
@@ -46,7 +48,14 @@ H_{\Sigma, \mathbf{m}}(t) = \exp\!\left(\frac{1}{[E : K]} \sum_{w \in \Omega_E} 
 $$
 
 where $X_w(t) \in N_{\mathbb{R}}$ ([`torusPlaceLog`](Defs.lean)) sends $\mu \in M$ to
-$-(\deg w) \log |t(\mu)|_w$ with absolute local degree $\deg w$. By the global product formula
+$-(\deg w) \log |t(\mu)|_w$ with absolute local degree $\deg w$ (matching Batyrev–Tschinkel, *IMRN*
+1995, Theorem 2.1.6 and [`NormTorusHeight`](../NormFormCampanaManin/NormTorusHeight.lean): note that
+this uses the Weil $-\log |\cdot|$ orientation with base-field degree weighting
+$(\deg w) / [E : K] = (\deg v) / \#\{w \mid v\}$ at $v \mid \infty$ and divides splitting-field
+valuations by the ramification index $e(w / v)$ at ramified finite places, explicitly differing from
+the literal formula printed in Shute–Streeter, `arXiv:2410.02039v1`, Definitions 3.18, 4.6, & 4.12,
+which writes $+\log |\cdot|$ with relative local degree $[E_w : K_v]$ at $v \mid \infty$ and retains
+an extra factor $e(w / v)$ at ramified places). By the global product formula
 $\sum_{w \in \Omega_E} X_w(t) = 0$ and subadditivity of $\phi_{\Sigma, \mathbf{m}}$, every
 $t \in T(K)$ satisfies $H_{\Sigma, \mathbf{m}}(t) \ge 1$ (with equality if and only if every
 $t(\mu)$ is a root of unity in $E^\times$); on the Picard-rank-$1$ norm-form compactification
@@ -242,9 +251,10 @@ $\sum_{i \in R} n_i / m_i = 1$.
   rational points ($m_i = 1$) and Picard-rank-$1$ norm-form projective space $\mathbb{P}_K^{d-1}$:**
   [Victor Batyrev and Yuri Tschinkel, *IMRN* (1995), 591–635 (`alg-geom/9411009`)](https://arxiv.org/abs/alg-geom/9411009)
   treated rational points ($m_i = 1$) on smooth compactifications of anisotropic tori, while
-  [Sam Streeter, *Math. Z.* **301** (2022), 627–664, §3 eq. (3.2) (`arXiv:2009.01106`)](https://doi.org/10.1007/s00209-021-02922-4)
-  (for $[E : K]$ prime or $\gcd([E : K], m) = 1$) and [`NormFormCampanaManin`](../NormFormCampanaManin/README.md)
-  (for general Galois extensions $E / K$ and weights $m \ge 2$) treated only the Picard-rank-$1$
+  [Sam Streeter, *Math. Z.* **301** (2022), 627–664, Theorem 1.1 & §3 eq. (3.2) (`arXiv:2009.01106`)](https://doi.org/10.1007/s00209-021-02922-4)
+  (when the defining field extension $E / K$ of the norm form is Galois of prime degree or degree
+  coprime to $m$) and [`NormFormCampanaManin`](../NormFormCampanaManin/README.md) (for general
+  Galois extensions $E / K$ and weights $m \ge 2$) treated only the Picard-rank-$1$
   projective-space compactification $X_\Sigma = \mathbb{P}_K^{d-1}$ of the projective norm-form
   torus $\operatorname{Res}_{E/K}\mathbb{G}_m / \mathbb{G}_m$ with its single $K$-irreducible
   boundary hypersurface $Z(N_\omega)$ (where ordinary Campana and weak Campana points coincide and
@@ -263,17 +273,31 @@ $\sum_{i \in R} n_i / m_i = 1$.
 
 ## Proof Architecture
 
-1. **Adelic Quotient, Spherical Reduction, and Northcott/Poisson (`AnisotropicTorusAdeles.lean`):**
-   Because $H_{\Sigma, \mathbf{m}}$ and $\operatorname{mult}_w$ are invariant under the maximal
-   compact subgroup $K_{\mathbb{A}}^{\max} = \prod_v K_v^{\max}$ at every place (including
-   archimedean and ramified places), Poisson summation on $T(\mathbb{A}_K) / T(K)$ reduces directly
-   to the discrete Pontryagin dual of the compact spherical quotient
-   $T(\mathbb{A}_K) / (T(K) \cdot K_{\mathbb{A}}^{\max})$ (compact by $K$-anisotropy $M^G = \{0\}$).
+1. **Enlarged Spherical Group, Finite-Index Compactness, and Northcott/Poisson (`AnisotropicTorusAdeles.lean`):**
+   Rather than forming $T(\mathbb{A}_K) / K_{\mathbb{A}}^{\max}$ directly—whose local image at a
+   ramified place $v$ can be a proper finite-index sublattice of $N^{D_v}$ (e.g., splitting-field
+   valuations lying in $e_v \mathbb{Z} \subset \mathbb{Z}$)—we define the enlarged locally compact
+   abelian group `SphericalToricGroup` $= V_\infty \times D_{\mathrm{fin}}$, where
+   $V_\infty = \prod_{v \mid \infty} (N_{\mathbb{R}})^{H_v}$ (`ArchToricSpace`) and
+   $D_{\mathrm{fin}} = \bigoplus_{v \nmid \infty} N^{D_v}$ (`DiscToricSpace`) uses the full
+   $D_v$-invariant cocharacter lattice $N^{D_v}$ (`DiscToricFiber`) at every finite place.
+   Compactness of the quotient `SphericalToricGroup ⧸ sphericalLattice` (`compactSpace_sphericalQuotient`)
+   is proved by combining compactness of `AdelicTorusNormOne ⧸ principalAdelicTorus` (from
+   $K$-anisotropy $M^G = \{0\}$) with finite index of `image(adelicToSpherical)` inside
+   `SphericalToricGroup` (bounded modulo $e_v$ across the finitely many ramified places), after
+   which abstract LCA Poisson summation (`anisotropic_toric_poisson_zeta`) expands the height zeta
+   series over the discrete Pontryagin dual `SphericalToricChar` of
+   `SphericalToricGroup ⧸ sphericalLattice` (restricted to the admissible image via
+   `sphericalMIndicator`).
 2. **Archimedean Fan Laplace Transform and Frequency-Shifted Cross-Cone Cancellation Bound (`ArchimedeanFanTransform.lean`):**
    At each archimedean place $v \mid \infty$ with decomposition group $H_v \le G$ ($|H_v| \in \{1, 2\}$),
-   $(N_{\mathbb{R}})^{H_v} \cong \mathbb{R}^{d_v}$ decomposes across $d_v$-dimensional $H_v$-invariant
-   cones $\sigma = \bigcap_{h \in H_v} h \cdot \tau$. While individual cone products
-   $\prod_{O \in \sigma / H_v} (s c_O + 2\pi i\, \ell_v(e_O))^{-1}$ are not individually
+   the fixed subspace $(N_{\mathbb{R}})^{H_v} \cong \mathbb{R}^{d_v}$ (`ArchToricFiber`) decomposes
+   across the $d_v$-dimensional fixed-subspace cones `openArchFaceCone` cut out by $H_v$-invariant
+   faces $F \in \text{`maxArchFaces`}$ of $\Sigma$ having **exactly $d_v$ $H_v$-orbits of rays**
+   (`faceOrbits`, whose orbit-sum vectors $e_O = \text{`archOrbitVec`}$ form an $\mathbb{R}$-basis
+   `faceBasis` of $(N_{\mathbb{R}})^{H_v}$; note that an ambient invariant face $F$ may contain
+   $> d_v$ rays when $|H_v| = 2$ pairs conjugate rays). While individual cone products
+   $\prod_{O \in \text{faceOrbits}(F)} (s c_O + 2\pi i\, \ell_v(e_O))^{-1}$ are not individually
    $L^1$-summable over the dual lattice for $d_v \ge 2$, global continuity of $e^{-s \psi_v(x)}$
    across interior facets allows coordinatewise 1D integration by parts (`archFiberTransform_hoffmann`),
    cancelling all first-order facet jumps. Because Batyrev–Tschinkel (`alg-geom/9411009`,
@@ -285,7 +309,7 @@ $\sum_{i \in R} n_i / m_i = 1$.
    $$
    \bigl|\widehat{H}_v(s, \ell_v)\bigr|
    \le C_v \bigl(1 + |\operatorname{Im}(s)|\bigr)
-   \sum_{\sigma \in \Sigma_v^{\max}} \prod_{O \in \sigma / H_v}
+   \sum_{F \in \mathrm{maxArchFaces}(v)} \prod_{O \in \mathrm{faceOrbits}(v, F)}
    \bigl(1 + \bigl|c_O \operatorname{Im}(s) + 2\pi \ell_v(e_O)\bigr|\bigr)^{-(1 + 2\theta_0)}
    $$
 
@@ -293,14 +317,14 @@ $\sum_{i \in R} n_i / m_i = 1$.
    $d_v = \dim_{\mathbb{R}} (N_{\mathbb{R}})^{H_v}$, so $2\theta_0 \le 1 / d_v$ whenever $d_v \ge 1$
    and $\theta_0 > 0$ unconditionally). For $0 \le \theta \le \theta_0$ and $s = \sigma + i t$,
    bounding
-   $(2 + |t| + \|\ell(\chi)\|)^{\theta} \ll_{\Sigma, \mathbf{m}} (1 + |t|) \prod_{v \mid \infty} \prod_{O \in \sigma_v / H_v} (1 + |c_O t + 2\pi \ell_v(e_O)|)^{\theta}$
+   $(2 + |t| + \|\ell(\chi)\|)^{\theta} \ll_{\Sigma, \mathbf{m}} (1 + |t|) \prod_{v \mid \infty} \prod_{O \in \mathrm{faceOrbits}(v, F_v)} (1 + |c_O t + 2\pi \ell_v(e_O)|)^{\theta}$
    via the triangle inequality reduces each shifted factor's exponent to
-   $-(1 + 2\theta_0 - \theta) \le -(1 + \theta_0) < -1$. Since $\{e_O : O \in \sigma_v / H_v\}$ is a
-   basis of $(N_{\mathbb{R}})^{H_v}$ on each maximal cone tuple, the invertible linear frequency map
-   `faceTupleFreqEquiv` reduces summation over $\mathbb{Z}^{r_\infty}$ (modulo the finite torsion
-   kernel of `sphericalCharCoord`) to shifted convergent 1D lattice $p$-series
-   (`abstract_lattice_freq_summable`, lines 2873–2889) whose upper bounds are uniform in the real
-   shifts $c_O t$, yielding the vertical-strip weighted summability bound
+   $-(1 + 2\theta_0 - \theta) \le -(1 + \theta_0) < -1$. Since $\{e_O : O \in \mathrm{faceOrbits}(v, F_v)\}$
+   is a basis of $(N_{\mathbb{R}})^{H_v}$ on each maximal face tuple, the invertible linear
+   frequency map `faceTupleFreqEquiv` reduces summation over $\mathbb{Z}^{r_\infty}$ (modulo the
+   finite torsion kernel of `sphericalCharCoord`) to shifted convergent 1D lattice $p$-series
+   (`abstract_lattice_freq_summable`) whose upper bounds are uniform in the real shifts $c_O t$,
+   yielding the vertical-strip weighted summability bound (`summable_weighted_archGlobalTransform`)
    $\sum_\chi |\widehat{H}_\infty(\sigma + i t, \chi)| (2 + |t| + \|\ell(\chi)\|)^{\theta} \le C_{\mathrm{arch}} (1 + |t|)^{|\Omega_K^\infty| + 1}$.
 3. **Unramified Cocharacter Decomposition, Mackey $L$-Regularization, and Character-Orthogonality
    Positivity (`UnramifiedMPointEuler.lean`):**

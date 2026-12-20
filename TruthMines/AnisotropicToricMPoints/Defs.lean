@@ -61,8 +61,12 @@ existential strictly positive leading constant `c > 0` without asserting Moerman
 Tamagawa-constant formula, power-saving error `O(B^{1 - δ})` for some existential `δ > 0`, and
 points counted on the open dense torus `T(K) = (X_Σ \ D_Σ)(K)`, corresponding to the thin boundary
 subset `Z = D_Σ(K)`) with respect to the canonical Batyrev–Tschinkel log-anticanonical toric height
-`H_{Σ, m}` (*IMRN* 1995, Theorem 2.1.6; Shute–Streeter Definition 4.12)—with specialization
-corollaries for **ordinary Campana points**, **ordinary Darmon points** (root stacks
+`H_{Σ, m}` (*IMRN* 1995, Theorem 2.1.6; Moerman, `arXiv:2512.07654v3`, §9.4–9.5; note that this
+normalization differs from the literal formula printed in Shute–Streeter, `arXiv:2410.02039v1`,
+Definitions 3.18, 4.6, & 4.12, which writes `+log |·|` with an extra `[E_w : K_v]` factor at
+archimedean places and retains an extra ramification factor `e(w/v)` at ramified finite places—see
+`logAnticanonicalHeight` below and `TruthMines.NormFormCampanaManin.NormTorusHeight`)—with
+specialization corollaries for **ordinary Campana points**, **ordinary Darmon points** (root stacks
 `(X_Σ, ᵐ√D_Σ)`), and **weak Campana points**. We also construct an explicit projective log-Fano
 non-vacuity witness: the blown-up Picard-rank-`2` toric `3`-fold `Bl_{P_0, P_1, P_2, P_3} ℙ^3_ℚ`
 over `E = ℚ(ζ_5)` with weights `(4, 2)`, proving the strict hierarchy
@@ -309,9 +313,15 @@ def torusPlaceLog {K E M : Type*} [Field K] [NumberField K] [Field E] [NumberFie
     ring
 
 /-- Canonical Batyrev–Tschinkel log-anticanonical toric height `H_{Σ, m} : T(K) → ℝ`
-(Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6; Shute–Streeter, `arXiv:2410.02039`, Definitions 4.6
-and 4.12; Moerman, `arXiv:2512.07654v3`, Theorem 1.12 & §9.4–9.5), normalized across all finite and
-archimedean places by `exp((1 / [E : K]) ∑_w ϕ_{Σ, m}(X_w(t)))`. -/
+(Batyrev–Tschinkel, *IMRN* 1995, Theorem 2.1.6; Moerman, `arXiv:2512.07654v3`, Theorem 1.12 &
+§9.4–9.5), normalized across all finite and archimedean places by
+`exp((1 / [E : K]) ∑_w ϕ_{Σ, m}(X_w(t)))` using the Weil (`-log |·|`) orientation and absolute local
+degree `deg w`: at `v ∣ ∞` (`adelicToArch`), this weights each place `w ∣ v` by
+`(deg w) / [E : K] = (deg v) / #{w ∣ v}` rather than multiplying by `[E_w : K_v]` with `+log |·|`,
+and at ramified finite places `v` (`adelicToDiscAt`), `(deg w) / [E : K]` divides `ord_w` by the
+ramification index `e(w/v)`—explicitly differing from the literal formula printed in
+Shute–Streeter (`arXiv:2410.02039v1`, Definitions 3.18, 4.6, & 4.12), which can differ by an
+unbounded factor (cf. `TruthMines.NormFormCampanaManin.NormTorusHeight`). -/
 def logAnticanonicalHeight {K E M R : Type*} [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (m : R → ℕ) (t : TorusPoint K E M ρ) : ℝ :=
