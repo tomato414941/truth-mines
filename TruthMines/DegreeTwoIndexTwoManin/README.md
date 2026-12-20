@@ -16,9 +16,11 @@ anticanonical Weil height `H_{-K_{S_d}}(P) = H_{ℙ⁶}(Ψ(P))^{1/2}`.
 
 *(Scope note: Within the Alexeev–Nikulin / Kapustka–Kapustka classification of degree-two
 Cartier-index-two log del Pezzo surfaces—see G. Kapustka and M. Kapustka, *Math. Z.* **261**
-(2009), 169–188; `arXiv:math/0512527`, Theorem 1.1(b), Corollary 4.1, Remark 4.3, and
-Example 6.2—there are also other singularity configurations in `ℙ(1, 1, 1, 2)` and degree-`8`
-hypersurfaces in `ℙ(1, 1, 4, 4)` outside this one-parameter `K₂ + A₃ + 2 A₁` family.)*
+(2009), 169–188; `arXiv:math/0512527`, Theorem 1.1(b), Theorem 3.1, Corollary 4.1, Remark 4.3,
+and Example 6.2—quartics through the weighted vertex of `ℙ(1, 1, 1, 2)` have their unique
+index-two singularity at that vertex, giving other single-index-two configurations in
+`ℙ(1, 1, 1, 2)` outside this `K₂ + A₃ + 2 A₁` family, whereas degree-two surfaces with two
+index-two singularities are realized as degree-`8` hypersurfaces in `ℙ(1, 1, 4, 4)`.)*
 
 ## Geometric Model, Invariants, and Leading Constant
 
@@ -81,7 +83,7 @@ Hence `K_{S̃_d} = -3 H + E₁ + E₂ + E₃ + E₄ + F₁ + F₂` (`K_{S̃_d}²
   Because `K_{S̃_d} - π* K_{S_d} = -H + (1/2)(E₁ + E₂ + E₃ + E₄ + F₁ + F₂) = -(1/2)(C̃₀ + C̃₁)` is
   non-crepant, Batyrev–Manin (*Math. Ann.* **286** (1990), Conjecture C') and Batyrev–Tschinkel
   (*Astérisque* **251** (1998), 299–340, `arXiv:alg-geom/9712002`, §§3.3–3.4; cf.
-  Lehmann–Sengupta–Tanimoto, *Invent. Math.* **228** (2022)) predict growth
+  Lehmann–Sengupta–Tanimoto, *Compos. Math.* **158** (2022), 1375–1427) predict growth
   `c(S_d) B^𝔞 (log B)^{𝔟 - 1}` with `𝔞(S_d, -K_{S_d}) = 3 / 2` and `𝔟(ℚ, S_d, -K_{S_d}) = 1`.
   Here the rigid adjoint divisor
   `L = (3/2) π*(-K_{S_d}) + K_{S̃_d} = (1/4)(E₁ + E₂ + E₃ + E₄ + F₁ + F₂) = (1/4)(E₁ - E₂) + (2/4)(E₂ - E₃) + (3/4)(E₃ - E₄) + E₄ + (1/4)(F₁ - F₂) + (2/4) F₂`
@@ -138,7 +140,7 @@ Hence `K_{S̃_d} = -3 H + E₁ + E₂ + E₃ + E₄ + F₁ + F₂` (`K_{S̃_d}²
 | :--- | :--- |
 | `Model.lean` | First-principles weighted `𝔾_m(ℚ)`-orbit quotient `P1112`, surface `OnSurface`, open complement `OffExceptionalLines`, Cartier `-2K` Veronese height `anticanonicalHeight`, `rationalPointsBoundedHeight`, and Batyrev–Tschinkel constant `batyrevTschinkelConstant`. |
 | `Torsor.lean` | Arithmetic characterization of `U_d(ℚ)` for `¬ IsSquare d`, exact `1`-to-`1` bijection between `rationalPointsBoundedHeight d B` and primitive chart triples `chartPoints d B`, and `ncard_rationalPointsBoundedHeight_eq`. |
-| `LocalDensities.lean` | Integrability and positivity `0 < omegaInfty d`, `3D`-cone volume identity `volume = (1/3) (G B²)^{3/4} ω_∞(S_d)`, explicit `k → ∞` convergence `tendsto_eulerFactor_seq` to `(1 - p⁻¹) ω_p(S_d) = ∑_e p^{3e/4} ρ_p(e; d) ≥ 1 - p⁻³ ≥ 7/8` for all primes `p`, `|(1 - p⁻¹) ω_p(S_d) - 1| ≤ 16 p^{-5/4}` Euler-product convergence `tendsto_eulerProductAdic`, and `batyrevTschinkelConstant_pos_of_not_isSquare`. |
+| `LocalDensities.lean` | Integrability and positivity `0 < omegaInfty d`, `3D`-cone volume identity `volume = (1/3) (G B²)^{3/4} ω_∞(S_d)`, explicit `k → ∞` convergence `tendsto_eulerFactor_seq` to `(1 - p⁻¹) ω_p(S_d) = ∑_e p^{3e/4} ρ_p(e; d)` with uniform positivity `(1 - p⁻¹) ω_p(S_d) ≥ 1 - p⁻³ ≥ 7/8` for all primes `p` (`seven_eighths_le_eulerFactor`), large-prime tail bound `|(1 - p⁻¹) ω_p(S_d) - 1| ≤ 16 p^{-5/4}` for all primes `p > 2 |d| + 2` (`abs_eulerFactor_sub_one_le`), Euler-product convergence `tendsto_eulerProductAdic_and_pos`, and `batyrevTschinkelConstant_pos_of_not_isSquare`. |
 | `TailTruncation.lean` | Stratification by `G = gcd(X₀ |X₁|, (X₀² - d X₂²)²)`, double Möbius inversion (`h`, `k`) to `truncSieveSum d B` (`cutoffTG B = ⌊B^{1/32}⌋₊`, `cutoffTh B = ⌊B^{1/224}⌋₊`, `cutoffTk B = ⌊B^{1/28}⌋₊`), explicit `O_ε(n^ε)` divisor bound, and geometric-mean cone tail bounds (`coneExpAlpha = 10801/14400`, `coneExpBeta = 6001/4800 > 1`) proving `O_d(B^{3/2 - 1/800})` on all three tails. |
 | `LatticeSieve.lean` | Shaved compact cone `realConeCutoff`, `3`-axis Fubini `DecompOrdConnected` lattice-to-cone volume approximation, `O_d(Λ^{5/8})` cusp removal (both `d < 0` and real quadratic `d > 1`), CRT multiplicativity `localPairDensity_mul_of_coprime`, `σ̃_p(e; d) - σ̃_p(e + 1; d) = ρ_p(e; d)` telescoping to the full all-prime fixed-`G` product `∏_p ρ_p(v_p(G); d)`, `M^{29/32}` summability, and `(k, h, G)` completion to `c(S_d) B^{3/2}`. |
 | `Asymptotic.lean` | Assembly of `batyrevTschinkelConstant_pos`, `manin_batyrev_tschinkel_error` across all `B ≥ 1`, and `manin_batyrev_tschinkel_asymptotic`. |

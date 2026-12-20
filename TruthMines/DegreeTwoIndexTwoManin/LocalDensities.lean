@@ -31,7 +31,7 @@ for every non-square integer `d : ℤ`:
    `(1 - p⁻¹) ω_p(S_d) ≥ 1 - p⁻³ ≥ 7 / 8 > 0` uniformly for **every** prime `p` (including `p = 2`
    and all ramified primes `p ∣ d`).
 3. **Absolute Euler-product convergence and `0 < c(S_d)`** (`abs_eulerFactor_sub_one_le`,
-   `tendsto_eulerProductAdic`, `batyrevTschinkelConstant_pos_of_not_isSquare`):
+   `tendsto_eulerProductAdic_and_pos`, `batyrevTschinkelConstant_pos_of_not_isSquare`):
    Proves `|(1 - p⁻¹) ω_p(S_d) - 1| ≤ 16 · p^{-5/4}` for all unramified odd primes `p > 2 |d| + 2`,
    deduces absolute convergence and strict positivity of `eulerProductAdic d`, and concludes
    `0 < batyrevTschinkelConstant d`.

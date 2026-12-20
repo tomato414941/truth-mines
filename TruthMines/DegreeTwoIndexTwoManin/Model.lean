@@ -21,10 +21,12 @@ projective surface of weighted degree `4` defined in weighted homogeneous coordi
 This one-parameter family realizes non-split `ℚ`-forms of the singularity configuration
 `K₂ + A₃ + 2 A₁` within the Alexeev–Nikulin / Kapustka–Kapustka classification of degree-two
 (`K² = 2`), Cartier-index-two log del Pezzo surfaces (cf. G. Kapustka and M. Kapustka,
-*Math. Z.* **261** (2009), 169–188; preprint `arXiv:math/0512527`, Theorem 1.1(b), Corollary 4.1,
-Remark 4.3, and Example 6.2; note that the broader degree-two index-two classification also
-contains other singularity configurations in `ℙ(1, 1, 1, 2)`—including surfaces with two
-index-two points—and degree-`8` hypersurfaces in `ℙ(1, 1, 4, 4)` outside this family).
+*Math. Z.* **261** (2009), 169–188; preprint `arXiv:math/0512527`, Theorem 1.1(b), Theorem 3.1,
+Corollary 4.1, Remark 4.3, and Example 6.2; note that quartics through the weighted vertex of
+`ℙ(1, 1, 1, 2)` have their unique index-two singularity at that vertex—yielding other
+single-index-two configurations in `ℙ(1, 1, 1, 2)` outside this `K₂ + A₃ + 2 A₁` family—whereas
+degree-two surfaces with two index-two singularities are realized as degree-`8` hypersurfaces in
+`ℙ(1, 1, 4, 4)`).
 
 Directly from local affine/orbifold charts of `ℙ(1, 1, 1, 2)` for any `d ≠ 0`:
 * At the ambient `μ₂(-1, -1, -1)` orbifold vertex `[0 : 0 : 0 : 1]` (`x₃ = 1`), the
