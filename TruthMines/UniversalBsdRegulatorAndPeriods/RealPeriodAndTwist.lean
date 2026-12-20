@@ -4,7 +4,7 @@ public import TruthMines.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-!
-# Archimedean Néron Real Period, Complete Real-`q` Uniformization (`j ∈ ℚ`), and Positive Quadratic Twists
+# Archimedean Néron Real Period and Complete Real-`q` Uniformization (`j ∈ ℚ`)
 
 Develops the archimedean period layer for arbitrary elliptic curves `W : WeierstrassCurve ℚ`
 (`[W.IsElliptic]`):
@@ -23,10 +23,9 @@ Develops the archimedean period layer for arbitrary elliptic curves `W : Weierst
 * `realPeriod_shortIntegral_eq_mul_omega1`: exact evaluation
   `realPeriod (shortWeierstrassCurve (A : ℚ) (B : ℚ)) = (if 4 * A ^ 3 + 27 * B ^ 2 < 0 then 2 else 1) * ω₁`.
 * `exists_positive_quadratic_twist_nonTorsion`: constructs for every integral short Weierstrass
-  curve `y² = x³ + A x + B` a positive odd integer `D > 0` (`realPeriod E = √D * realPeriod E_D`)
-  such that the quadratic twist `E_D : y² = x³ + A D² x + B D³` carries an explicit non-torsion
-  rational point of `shortDen = 2` (enabling unconditional transfer of Chudnovsky's period
-  independence to rank-`0` curves).
+  curve `y² = x³ + A x + B` a positive odd integer `D > 0` such that the quadratic twist
+  `E_D : y² = x³ + A D² x + B D³` carries an explicit non-torsion rational point of `shortDen = 2`
+  (supplying the auxiliary punctured-cover basepoint in `exists_compatible_torsion_tower_and_det_ellLvl`).
 -/
 
 @[expose] public section
@@ -469,7 +468,7 @@ theorem exists_real_tate_uniformization_params_all (A B : ℤ)
       · rw [← hq_eq, (E6_eq_tateE6_and_tateShortB τ).2, hE6_0, hB]; simp
     · exact exists_real_tate_uniformization_params A B hΔ hA hB
 
-/-! ## Section 3: Exact Evaluation `Ω_E = [E(ℝ) : E(ℝ)⁰] · ω₁` and Positive Non-Torsion Twists -/
+/-! ## Section 3: Exact Evaluation `Ω_E = [E(ℝ) : E(ℝ)⁰] · ω₁` -/
 
 theorem realCubic_shortWeierstrass (A B : ℤ) (x : ℝ) :
     realCubic (shortWeierstrassCurve (A : ℚ) (B : ℚ)) x =
@@ -1353,85 +1352,18 @@ theorem realPeriod_shortIntegral_eq_mul_omega1 (A B : ℤ)
     rw [hint_Ioo, hint_Ioi]
     ring
 
-/-- **Real Period Scaling Under a Positive Quadratic Twist `D > 0`**:
-For `E = shortWeierstrassCurve A B` and `E_D = shortWeierstrassCurve (A * D²) (B * D³)` (`0 < D`),
-`realPeriod E = √D * realPeriod E_D`. -/
-theorem realPeriod_quadraticTwist_pos (A B : ℤ) {D : ℤ} (hD : 0 < D) :
-    realPeriod (shortWeierstrassCurve (A : ℚ) (B : ℚ)) =
-      Real.sqrt (D : ℝ) *
-        realPeriod (shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)) := by
-  let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
-  let ED := shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)
-  set d_r : ℝ := (D : ℝ)
-  have hd_pos : 0 < d_r := Int.cast_pos.mpr hD
-  have hd3_pos : 0 < d_r ^ 3 := pow_pos hd_pos 3
-  let f : ℝ → ℝ := fun u ↦ d_r * u
-  have hcub : ∀ u : ℝ, realCubic ED (f u) = d_r ^ 3 * realCubic E u := by
-    intro u
-    dsimp [ED, E, f]
-    rw [realCubic_shortWeierstrass, realCubic_shortWeierstrass]
-    push_cast [d_r]
-    ring
-  have hf_inj : Set.InjOn f (realPosLocus E) := by
-    intro u₁ _ u₂ _ h
-    exact mul_left_cancel₀ hd_pos.ne' h
-  have hf_deriv : ∀ u ∈ realPosLocus E, HasDerivWithinAt f d_r (realPosLocus E) u := by
-    intro u _
-    have hd : HasDerivAt f (d_r * 1) u := (hasDerivAt_id u).const_mul d_r
-    rw [mul_one] at hd
-    exact hd.hasDerivWithinAt
-  have himg : f '' realPosLocus E = realPosLocus ED := by
-    ext x
-    constructor
-    · rintro ⟨u, hu, rfl⟩
-      change 0 < realCubic ED (f u)
-      rw [hcub]
-      exact mul_pos hd3_pos hu
-    · intro hx
-      refine ⟨x / d_r, ?_, mul_div_cancel₀ x hd_pos.ne'⟩
-      change 0 < realCubic E (x / d_r)
-      have hfx : f (x / d_r) = x := mul_div_cancel₀ x hd_pos.ne'
-      have hc := hcub (x / d_r)
-      rw [hfx] at hc
-      exact pos_of_mul_pos_right (hc ▸ hx) hd3_pos.le
-  have hchg := MeasureTheory.integral_image_eq_integral_abs_deriv_smul
-    (measurableSet_realPosLocus E) hf_deriv hf_inj
-    (fun x ↦ 2 / Real.sqrt (realCubic ED x))
-  rw [himg] at hchg
-  have hsqrt_d3 : Real.sqrt (d_r ^ 3) = d_r * Real.sqrt d_r := by
-    have h3 : d_r ^ 3 = d_r ^ 2 * d_r := by ring
-    rw [h3, Real.sqrt_mul (sq_nonneg d_r), Real.sqrt_sq hd_pos.le]
-  have hint :
-      realPeriod ED = (Real.sqrt d_r)⁻¹ * realPeriod E := by
-    unfold realPeriod
-    change (∫ x in realPosLocus ED, 2 / Real.sqrt (realCubic ED x)) = _
-    rw [hchg, ← MeasureTheory.integral_const_mul]
-    refine MeasureTheory.setIntegral_congr_fun (measurableSet_realPosLocus E) fun u hu ↦ ?_
-    rw [smul_eq_mul, abs_of_pos hd_pos, hcub, Real.sqrt_mul hd3_pos.le, hsqrt_d3]
-    have hsd_ne : Real.sqrt d_r ≠ 0 := (Real.sqrt_pos.mpr hd_pos).ne'
-    have hsc_ne : Real.sqrt (realCubic E u) ≠ 0 := (Real.sqrt_pos.mpr hu).ne'
-    field_simp [hd_pos.ne', hsd_ne, hsc_ne]
-  rw [hint, ← mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hd_pos).ne', one_mul]
-
 /-- **Unconditional Positive Quadratic Twist With Explicit Non-Torsion Rational Point**:
 For every integral short Weierstrass curve `E = shortWeierstrassCurve A B` (`4 A³ + 27 B² ≠ 0`),
 there exist an integer `D > 0`, an `IsElliptic` instance on
 `E_D = shortWeierstrassCurve (A * D²) (B * D³)`, and a non-torsion rational point
-`P_D : E_D.toAffine.Point` (`¬ IsOfFinAddOrder P_D`) with
-`realPeriod E = √D * realPeriod E_D` and `E_D.j = E.j`. -/
+`P_D : E_D.toAffine.Point` (`¬ IsOfFinAddOrder P_D`), used to supply an auxiliary punctured-cover
+basepoint for the Weil determinant identity `exists_compatible_torsion_tower_and_det_ellLvl`. -/
 theorem exists_positive_quadratic_twist_nonTorsion (A B : ℤ)
-    [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
     (hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0) :
     ∃ (D : ℤ), 0 < D ∧
-      ∃ (hEllD : (shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)).IsElliptic)
+      ∃ (_ : (shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)).IsElliptic)
         (P_D : (shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)).toAffine.Point),
-        ¬ IsOfFinAddOrder P_D ∧
-        realPeriod (shortWeierstrassCurve (A : ℚ) (B : ℚ)) =
-          Real.sqrt (D : ℝ) *
-            realPeriod (shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)) ∧
-        (letI := hEllD
-         (shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)).j =
-          (shortWeierstrassCurve (A : ℚ) (B : ℚ)).j) := by
+        ¬ IsOfFinAddOrder P_D := by
   obtain ⟨M, hM_def⟩ : ∃ M : ℤ, M = |A| + |B| + 1 := ⟨_, rfl⟩
   obtain ⟨N, hN_def⟩ : ∃ N : ℤ, N = 64 * M + 1 := ⟨_, rfl⟩
   obtain ⟨D, hD_def⟩ : ∃ D : ℤ, D = N ^ 3 + 16 * A * N + 64 * B := ⟨_, rfl⟩
@@ -1543,34 +1475,8 @@ theorem exists_positive_quadratic_twist_nonTorsion (A B : ℤ)
     rw [hy_den, hx_den]
   have hPD_inf : ¬ IsOfFinAddOrder P_D :=
     not_isOfFinAddOrder_of_two_dvd_shortDen A_D B_D P_D hden2
-  have hj_eq : E_D.j = (shortWeierstrassCurve (A : ℚ) (B : ℚ)).j := by
-    have hDQ : (D : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hD_ne0
-    rw [WeierstrassCurve.j, WeierstrassCurve.j,
-      Units.val_inv_eq_inv_val, Units.val_inv_eq_inv_val,
-      WeierstrassCurve.coe_Δ', WeierstrassCurve.coe_Δ']
-    have hΔ1 : E_D.Δ = -16 * (D : ℚ) ^ 6 * (4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2) := by
-      simp only [E_D, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      rw [hAD_def, hBD_def]; push_cast; ring
-    have hΔ2 : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ =
-        -16 * (4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2) := by
-      simp only [shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      ring
-    have hc1 : E_D.c₄ = -48 * (A : ℚ) * (D : ℚ) ^ 2 := by
-      simp only [E_D, shortWeierstrassCurve, WeierstrassCurve.c₄, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄]
-      rw [hAD_def]; push_cast; ring
-    have hc2 : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).c₄ = -48 * (A : ℚ) := by
-      simp only [shortWeierstrassCurve, WeierstrassCurve.c₄, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄]
-      ring
-    rw [hΔ1, hΔ2, hc1, hc2]
-    have hΔQ' : 4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 ≠ 0 := by
-      exact_mod_cast Int.cast_ne_zero.mpr hΔ
-    field_simp [hDQ, hΔQ']
   subst hAD_def hBD_def
-  exact ⟨D, hD_pos, hEllD, P_D, hPD_inf, realPeriod_quadraticTwist_pos A B hD_pos, hj_eq⟩
+  exact ⟨D, hD_pos, hEllD, P_D, hPD_inf⟩
 
 end TruthMines.UniversalBsdRegulatorAndPeriods
 

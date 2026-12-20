@@ -30,9 +30,13 @@ Weierstrass elliptic curves `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`4 
   `Span_{𝔽_ℓ}(ρ_{E, ℓ}(GQ)) = Mat₂(𝔽_ℓ)`, `-I₂ ∈ ρ_{E, ℓ}(GK K_gauss)` with `ℓ^n`-power lifts to
   every level `ℓ^{n+1}`, and an explicit infinite-order hyperbolic pro-`ℓ` `SL₂(ℤ_ℓ)` element
   `σ_hyp ∈ GK K_gauss` (`R_∞(σ_hyp) ≡ I₂ (mod ℓ)`, `det = 1`, `trace ∉ {2, -2}`).
-* `ordinary_inertia_upper_triangular`: at every good ordinary prime `ℓ ≥ 5` and local place `ι`,
-  there exists a basis `Ψ_ord` of `E(qbar)[ℓ]` in which the entire local Galois group `GQp ℓ` is
-  upper-triangular (`entry (1, 0) = 0`) and `inertia ℓ` acts with diagonal `((modCyc ℓ (resQ ι g)).val, 1)`.
+* `ordinary_adic_tower_and_diag` & `irreducible_ordinary_criterion`: at every good ordinary prime
+  `ℓ ≥ 5` and local place `ι`, constructs a compatible `ℓ^{n+1}`-torsion tower `Ψ_ord` in which
+  every mod-`ℓ` diagonal matrix `!![u.val, 0; 0, 1]` (`u : (ZMod ℓ)ˣ`) lies in the mod-`ℓ` image of
+  `GK K_gauss` and local `inertia ℓ` acts on the `ℓ`-adic Tate module by upper-triangular matrices
+  `!![(cyc ℓ g).val, b; 0, 1]` (`b : ℤ_[ℓ]`), and deduces full mod-`ℓ` matrix-algebra span,
+  `-I₂ ∈ ρ_{E, ℓ}(GK K_gauss)`, and an infinite-order hyperbolic pro-`ℓ` `SL₂(ℤ_ℓ)` element
+  `σ_hyp ∈ GK K_gauss` whenever neither coordinate line in `𝔽_ℓ²` is `GQ`-invariant.
 -/
 
 @[expose] public section
@@ -1362,7 +1366,7 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
       push_cast; ring
     rw [h0, Int.cast_zero, mul_zero] at hΔE
     exact hEll.1.ne_zero hΔE
-  obtain ⟨d, hd_pos, hEllD, P_d, hPd_inf, _, _⟩ := exists_positive_quadratic_twist_nonTorsion A B hΔ
+  obtain ⟨d, hd_pos, hEllD, P_d, hPd_inf⟩ := exists_positive_quadratic_twist_nonTorsion A B hΔ
   let A_d : ℤ := A * d ^ 2
   let B_d : ℤ := B * d ^ 3
   let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)

@@ -10,7 +10,11 @@ Eliminates the multiplicative-reduction hypothesis `1 < ‖(W.map (algebraMap �
 independence of the archimedean Néron real period `realPeriod W`, `Real.pi`, and the positive-rank
 Néron–Tate regulator Gram determinant `bsdRegulator W P` over `ℚ` for **every** elliptic curve
 `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), covering all CM elliptic curves over `ℚ` and all
-curves with everywhere good or potentially good reduction (`∀ p, p.Prime → ‖j(W)‖_p ≤ 1`):
+curves with everywhere good or potentially good reduction (`∀ p, p.Prime → ‖j(W)‖_p ≤ 1`).
+For period-relation Galois stability on 1-dimensional curve vertices, the proofs invoke the
+already-merged `TruthMines.Core` curve-period theorem `LoopD.DQual.assembled`
+(`TruthMines/Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean`), inheriting the trust
+`main` places in that ported `Core` theorem:
 
 * `algebraicIndependent_realPeriod_pi_bsdRegulator`: for every `W : WeierstrassCurve ℚ`
   (`[W.IsElliptic]`), every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`,
@@ -26,16 +30,15 @@ curves with everywhere good or potentially good reduction (`∀ p, p.Prime → �
   J. H. Silverman, MathOverflow #56331, 2011; cf. Silverman, AWS 2024 Notes, Question 5.8).
 * `transcendental_realPeriod_mul_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`),
   every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, the period–Gram
-  product `realPeriod W * bsdRegulator W P` is transcendental over `ℚ`; in particular, when `W` is
-  a global minimal Weierstrass model and `P` is a full Mordell–Weil basis modulo torsion (up to the
-  `2^r` pairing normalization `bsdRegulator W P = 2^r · Reg_BSD(W, P)`), the Strong-BSD /
-  Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{E/ℚ} · Reg_BSD(E/ℚ)` is
-  transcendental over `ℚ`.
-* `algebraicIndependent_realPeriod_pi`: for **every** elliptic curve `W : WeierstrassCurve ℚ`
-  (`[W.IsElliptic]`, including rank-`0` curves), `![realPeriod W, Real.pi]` is algebraically
-  independent over `ℚ` (extending to arbitrary non-CM and rank-`0` elliptic curves over `ℚ` the
-  `(realPeriod W, π)` independence that Chudnovsky's 1980 theorem established in the CM case; cf.
-  Yu. V. Nesterenko, *Modular Functions and Transcendence Questions*, Theorem 11(1–2)).
+  product `realPeriod W * bsdRegulator W P` is transcendental over `ℚ`. Because
+  `CanonicalHeightFoundations.lean` combines Silverman's halved height
+  `neronTateHeight W P = ½ · lim_{n→∞} 4⁻ⁿ h_naive([2ⁿ] P)` with the unhalved polarization
+  `neronTatePairing W P Q = ĥ(P + Q) - ĥ(P) - ĥ(Q)` (`⟨P, P⟩_NT = 2 ĥ(P) = ĥ_LMFDB(P)`), the
+  factors of `2` and `½` cancel identically under the standard BSD / LMFDB regulator convention:
+  when `W` is a global minimal Weierstrass model and `P` is a `ℤ`-basis of `W(ℚ) / W(ℚ)_tors`,
+  `bsdRegulator W P` equals the classical Birch–Swinnerton-Dyer and LMFDB regulator `Reg(W/ℚ)`
+  directly (with no `2^r` factor), so `realPeriod W * bsdRegulator W P` equals the Strong-BSD /
+  Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{W/ℚ} · Reg(W/ℚ)`.
 -/
 
 @[expose] public section
@@ -284,10 +287,13 @@ Over `ℚ`**:
 For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every rank `r ≥ 1`, and
 every `ℤ`-linearly independent `r`-tuple `P : Fin r → W.toAffine.Point`, the product
 `realPeriod W * bsdRegulator W P ∈ ℝ` is transcendental over `ℚ` (ruling out algebraic cancellation
-between `realPeriod W` and `bsdRegulator W P`; in particular, when `W` is a global minimal
-Weierstrass model and `P` is a full Mordell–Weil basis modulo torsion, the Strong-BSD /
-Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{E/ℚ} · Reg_BSD(E/ℚ)` is
-transcendental over `ℚ`). -/
+between `realPeriod W` and `bsdRegulator W P`; because `CanonicalHeightFoundations.lean` combines
+Silverman's halved height `neronTateHeight W P = ½ · lim_{n→∞} 4⁻ⁿ h_naive([2ⁿ] P)` with the
+unhalved polarization `neronTatePairing W P Q = ĥ(P + Q) - ĥ(P) - ĥ(Q)`, the factors of `2` and `½`
+cancel identically under the standard BSD / LMFDB regulator convention, so when `W` is a global
+minimal Weierstrass model and `P` is a `ℤ`-basis of `W(ℚ) / W(ℚ)_tors`,
+`realPeriod W * bsdRegulator W P` equals the Strong-BSD / Kontsevich–Zagier / Bloch–Kato
+archimedean leading factor `Ω_{W/ℚ} · Reg(W/ℚ)`). -/
 theorem transcendental_realPeriod_mul_bsdRegulator
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
     {r : ℕ} (hr : 0 < r)
@@ -295,258 +301,6 @@ theorem transcendental_realPeriod_mul_bsdRegulator
     Transcendental ℚ (realPeriod W * bsdRegulator W P) :=
   transcendental_mul_of_algebraicIndependent_fin3
     (algebraicIndependent_realPeriod_pi_bsdRegulator W hr hP)
-
-/-- **Universal Algebraic Independence of `(realPeriod W, π)` for Every Elliptic Curve Over `ℚ`
-(Including Rank `0`)**:
-For **every** elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), the archimedean Néron real
-period `realPeriod W` and `Real.pi` are algebraically independent over `ℚ` (extending to arbitrary
-non-CM and rank-`0` elliptic curves over `ℚ` the `(realPeriod W, π)` independence that Chudnovsky's
-1980 theorem established in the CM case; cf. Yu. V. Nesterenko, *Modular Functions and
-Transcendence Questions*, Theorem 11(1–2)). -/
-theorem algebraicIndependent_realPeriod_pi
-    (W : WeierstrassCurve ℚ) [W.IsElliptic] :
-    AlgebraicIndependent ℚ ![realPeriod W, Real.pi] := by
-  let C := shortIntegralChange W
-  let A := shortIntegralA W
-  let B := shortIntegralB W
-  let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
-  have hEq : C • W = E := shortIntegralChange_smul_eq W
-  let _ : E.IsElliptic := shortIntegralModel_isElliptic W
-  have hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
-    have hΔE : E.Δ ≠ 0 := (shortIntegralModel_isElliptic W).1.ne_zero
-    have hΔ_eq : E.Δ = -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
-      simp only [E, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      push_cast; ring
-    intro h0; rw [h0] at hΔ_eq; simp at hΔ_eq; exact hΔE hΔ_eq
-  obtain ⟨D, hD_pos, hEllD, P_D, hPD_inf, hper_tw, _⟩ :=
-    exists_positive_quadratic_twist_nonTorsion A B hΔ
-  let E_D := shortWeierstrassCurve ((A * D ^ 2 : ℤ) : ℚ) ((B * D ^ 3 : ℤ) : ℚ)
-  let _ : E_D.IsElliptic := hEllD
-  have hind3 := algebraicIndependent_realPeriod_pi_bsdRegulator E_D Nat.one_pos
-    (linearIndependent_fin_one_of_not_isOfFinAddOrder hPD_inf)
-  have hind_ED : AlgebraicIndependent ℚ ![realPeriod E_D, Real.pi] := by
-    have hsub : (![realPeriod E_D, Real.pi] : Fin 2 → ℝ) =
-        (![realPeriod E_D, Real.pi, bsdRegulator E_D ![P_D]] : Fin 3 → ℝ) ∘ (![0, 1] : Fin 2 → Fin 3) := by
-      ext i; fin_cases i <;> rfl
-    rw [hsub]
-    exact hind3.comp (![0, 1] : Fin 2 → Fin 3) (by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp at hij ⊢)
-  -- Transfer from `realPeriod E_D` to `realPeriod W = |C.u|⁻¹ * √D * realPeriod E_D` via `X₀²`:
-  have hind_sq : AlgebraicIndependent ℚ ![realPeriod E_D ^ 2, Real.pi] := by
-    rw [algebraicIndependent_iff] at hind_ED ⊢
-    intro p hp
-    let φ_sq : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] MvPolynomial (Fin 2) ℚ :=
-      MvPolynomial.aeval ![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1]
-    have heval : MvPolynomial.aeval ![realPeriod E_D, Real.pi] (φ_sq p) = 0 := by
-      have hc : (MvPolynomial.aeval ![realPeriod E_D, Real.pi]).comp φ_sq =
-          MvPolynomial.aeval ![realPeriod E_D ^ 2, Real.pi] := by
-        apply MvPolynomial.algHom_ext
-        intro i; fin_cases i <;> simp [φ_sq]
-      rw [← AlgHom.comp_apply, hc]; exact hp
-    have hφ0 := hind_ED (φ_sq p) heval
-    apply MvPolynomial.ext
-    intro m
-    change MvPolynomial.coeff m p = 0
-    let m2 : Fin 2 →₀ ℕ :=
-      Finsupp.equivFunOnFinite.symm ![2 * m 0, m 1]
-    have hcoeff : MvPolynomial.coeff m2 (φ_sq p) = MvPolynomial.coeff m p := by
-      change MvPolynomial.coeff m2
-        (MvPolynomial.aeval ![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1] p) = MvPolynomial.coeff m p
-      rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
-      simp only [MvPolynomial.coeff_sum]
-      rw [Finset.sum_eq_single m]
-      · rw [← MvPolynomial.C_eq_algebraMap, MvPolynomial.coeff_C_mul]
-        have hprod : (∏ i : Fin 2, (![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1] i) ^ m i :
-            MvPolynomial (Fin 2) ℚ) = MvPolynomial.monomial m2 1 := by
-          rw [Fin.prod_univ_two]
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ← pow_mul]
-          rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
-            MvPolynomial.monomial_mul_monomial, one_mul]
-          refine congrArg (fun s ↦ MvPolynomial.monomial s (1 : ℚ)) ?_
-          ext i; fin_cases i <;> simp [m2]
-        simp [hprod]
-      · intro n _ hnm
-        rw [← MvPolynomial.C_eq_algebraMap, MvPolynomial.coeff_C_mul]
-        have hprod : (∏ i : Fin 2, (![MvPolynomial.X 0 ^ 2, MvPolynomial.X 1] i) ^ n i :
-            MvPolynomial (Fin 2) ℚ) =
-            MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm ![2 * n 0, n 1]) 1 := by
-          rw [Fin.prod_univ_two]
-          simp only [Matrix.cons_val_zero, Matrix.cons_val_one, ← pow_mul]
-          rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
-            MvPolynomial.monomial_mul_monomial, one_mul]
-          refine congrArg (fun s ↦ MvPolynomial.monomial s (1 : ℚ)) ?_
-          ext i; fin_cases i <;> simp
-        have hne_mon : Finsupp.equivFunOnFinite.symm ![2 * n 0, n 1] ≠ m2 := by
-          intro heq
-          apply hnm
-          have hi0 := congrFun (congrArg Finsupp.equivFunOnFinite heq) 0
-          have hi1 := congrFun (congrArg Finsupp.equivFunOnFinite heq) 1
-          simp [m2] at hi0 hi1
-          ext i
-          fin_cases i
-          · change n 0 = m 0; omega
-          · change n 1 = m 1; omega
-        simp [hprod, MvPolynomial.coeff_monomial, hne_mon]
-      · intro hnot
-        rw [← MvPolynomial.C_eq_algebraMap, MvPolynomial.coeff_C_mul]
-        exact mul_eq_zero_of_left (MvPolynomial.notMem_support_iff.mp hnot) _
-    rw [← hcoeff, hφ0]
-    rfl
-  set c_rat : ℚ := (D : ℚ) / ((C.u : ℚ) ^ 2)
-  have hc_ne0 : c_rat ≠ 0 :=
-    div_ne_zero (Int.cast_ne_zero.mpr hD_pos.ne') (pow_ne_zero 2 C.u.ne_zero)
-  have hW_sq : realPeriod W ^ 2 = (c_rat : ℝ) * realPeriod E_D ^ 2 := by
-    have hE_W : realPeriod E = |((C.u : ℚ) : ℝ)| * realPeriod W := by
-      rw [← hEq]; exact realPeriod_variableChange C W
-    have hE_sq : realPeriod E ^ 2 = ((C.u : ℚ) : ℝ) ^ 2 * realPeriod W ^ 2 := by
-      rw [hE_W, mul_pow, sq_abs]
-    have hD_nn : (0 : ℝ) ≤ (D : ℝ) := by exact_mod_cast hD_pos.le
-    have htw_sq : realPeriod E ^ 2 = (D : ℝ) * realPeriod E_D ^ 2 := by
-      rw [hper_tw, mul_pow, Real.sq_sqrt hD_nn]
-    have hu2_ne : ((C.u : ℚ) : ℝ) ^ 2 ≠ 0 :=
-      pow_ne_zero 2 (Rat.cast_ne_zero.mpr C.u.ne_zero)
-    dsimp [c_rat]
-    push_cast
-    apply mul_left_cancel₀ hu2_ne
-    calc ((C.u : ℚ) : ℝ) ^ 2 * realPeriod W ^ 2
-        = realPeriod E ^ 2 := hE_sq.symm
-      _ = (D : ℝ) * realPeriod E_D ^ 2 := htw_sq
-      _ = ((C.u : ℚ) : ℝ) ^ 2 * ((D : ℝ) / ((C.u : ℚ) : ℝ) ^ 2 * realPeriod E_D ^ 2) := by
-          field_simp [hu2_ne]
-  rw [algebraicIndependent_iff] at hind_sq ⊢
-  intro p hp
-  let neg0 : MvPolynomial (Fin 2) ℚ →ₐ[ℚ] MvPolynomial (Fin 2) ℚ :=
-    MvPolynomial.aeval ![-MvPolynomial.X 0, MvPolynomial.X 1]
-  have hneg_idem : ∀ f : MvPolynomial (Fin 2) ℚ, neg0 (neg0 f) = f := by
-    intro f
-    have hc : neg0.comp neg0 = AlgHom.id ℚ (MvPolynomial (Fin 2) ℚ) := by
-      apply MvPolynomial.algHom_ext; intro i; fin_cases i <;> simp [neg0]
-    exact DFunLike.congr_fun hc f
-  let p_even : MvPolynomial (Fin 2) ℚ := p * neg0 p
-  have hp_even_eval : MvPolynomial.aeval ![realPeriod W, Real.pi] p_even = 0 := by
-    dsimp [p_even]; rw [map_mul, hp, zero_mul]
-  -- Symmetrization `p(X₀, X₁) * p(-X₀, X₁)` has only even `X₀`-exponents:
-  have hp_even_odd0 : ∀ m : Fin 2 →₀ ℕ, m 0 % 2 = 1 → MvPolynomial.coeff m p_even = 0 := by
-    intro m hm_odd
-    have hfix : neg0 p_even = p_even := by
-      change neg0 (p * neg0 p) = p * neg0 p
-      rw [map_mul, hneg_idem p, mul_comm]
-    have hcoeff_neg : MvPolynomial.coeff m (neg0 p_even) = -MvPolynomial.coeff m p_even := by
-      change MvPolynomial.coeff m (MvPolynomial.aeval ![-MvPolynomial.X 0, MvPolynomial.X 1] p_even) = _
-      rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
-      simp only [MvPolynomial.coeff_sum]
-      rw [Finset.sum_eq_single m]
-      · rw [← MvPolynomial.C_eq_algebraMap, MvPolynomial.coeff_C_mul, Fin.prod_univ_two]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-        have hodd_pow : (-MvPolynomial.X 0 : MvPolynomial (Fin 2) ℚ) ^ m 0 =
-            -(MvPolynomial.X 0 ^ m 0) :=
-          Odd.neg_pow (Nat.odd_iff.mpr hm_odd) _
-        rw [hodd_pow, neg_mul, MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
-          MvPolynomial.monomial_mul_monomial, one_mul]
-        have hmon : Finsupp.single (0 : Fin 2) (m 0) + Finsupp.single (1 : Fin 2) (m 1) = m := by
-          ext i; fin_cases i <;> simp
-        rw [hmon, MvPolynomial.coeff_neg]
-        simp
-      · intro n _ hnm
-        rw [← MvPolynomial.C_eq_algebraMap, MvPolynomial.coeff_C_mul, Fin.prod_univ_two]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-        have hsign : (-MvPolynomial.X 0 : MvPolynomial (Fin 2) ℚ) ^ n 0 =
-            ((-1 : ℚ) ^ n 0) • (MvPolynomial.X 0 ^ n 0) := by
-          rw [neg_eq_neg_one_mul, mul_pow, ← MvPolynomial.C_1, ← MvPolynomial.C_neg,
-            ← map_pow, MvPolynomial.smul_eq_C_mul]
-        rw [hsign, smul_mul_assoc, MvPolynomial.X_pow_eq_monomial, MvPolynomial.X_pow_eq_monomial,
-          MvPolynomial.monomial_mul_monomial, one_mul]
-        have hmon : Finsupp.single (0 : Fin 2) (n 0) + Finsupp.single (1 : Fin 2) (n 1) = n := by
-          ext i; fin_cases i <;> simp
-        rw [hmon, MvPolynomial.smul_eq_C_mul, MvPolynomial.coeff_C_mul]
-        simp [MvPolynomial.coeff_monomial, hnm]
-      · intro hnot
-        rw [← MvPolynomial.C_eq_algebraMap, MvPolynomial.coeff_C_mul]
-        exact mul_eq_zero_of_left (MvPolynomial.notMem_support_iff.mp hnot) _
-    rw [hfix] at hcoeff_neg
-    linarith
-  let q_half : MvPolynomial (Fin 2) ℚ :=
-    ∑ m ∈ p_even.support,
-      MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm ![m 0 / 2, m 1])
-        (MvPolynomial.coeff m p_even * c_rat ^ (m 0 / 2))
-  have hq_eval : MvPolynomial.aeval ![realPeriod E_D ^ 2, Real.pi] q_half = 0 := by
-    calc MvPolynomial.aeval ![realPeriod E_D ^ 2, Real.pi] q_half
-        = ∑ m ∈ p_even.support,
-            ((MvPolynomial.coeff m p_even : ℚ) : ℝ) * (c_rat : ℝ) ^ (m 0 / 2) *
-              ((realPeriod E_D ^ 2) ^ (m 0 / 2) * Real.pi ^ m 1) := by
-          dsimp [q_half]
-          rw [map_sum]
-          refine Finset.sum_congr rfl fun m _ ↦ ?_
-          rw [MvPolynomial.aeval_monomial]
-          simp [Fin.prod_univ_two, mul_assoc]
-      _ = ∑ m ∈ p_even.support,
-            ((MvPolynomial.coeff m p_even : ℚ) : ℝ) *
-              (realPeriod W ^ (m 0) * Real.pi ^ m 1) := by
-          refine Finset.sum_congr rfl fun m hm ↦ ?_
-          have hmod : m 0 % 2 = 0 := by
-            have hne0 := MvPolynomial.mem_support_iff.mp hm
-            by_contra hne
-            have h1 : m 0 % 2 = 1 := by omega
-            exact hne0 (hp_even_odd0 m h1)
-          have hm0 : 2 * (m 0 / 2) = m 0 := by omega
-          have hpow : (c_rat : ℝ) ^ (m 0 / 2) * (realPeriod E_D ^ 2) ^ (m 0 / 2) =
-              realPeriod W ^ m 0 := by
-            rw [← mul_pow, ← hW_sq, ← pow_mul, hm0]
-          calc ((MvPolynomial.coeff m p_even : ℚ) : ℝ) * (c_rat : ℝ) ^ (m 0 / 2) *
-                ((realPeriod E_D ^ 2) ^ (m 0 / 2) * Real.pi ^ m 1)
-              = ((MvPolynomial.coeff m p_even : ℚ) : ℝ) *
-                  (((c_rat : ℝ) ^ (m 0 / 2) * (realPeriod E_D ^ 2) ^ (m 0 / 2)) *
-                    Real.pi ^ m 1) := by ring
-            _ = ((MvPolynomial.coeff m p_even : ℚ) : ℝ) * (realPeriod W ^ m 0 * Real.pi ^ m 1) := by
-                  rw [hpow]
-      _ = MvPolynomial.aeval ![realPeriod W, Real.pi] p_even := by
-          rw [MvPolynomial.aeval_def, MvPolynomial.eval₂_eq']
-          refine Finset.sum_congr rfl fun m _ ↦ ?_
-          simp [Fin.prod_univ_two]
-      _ = 0 := hp_even_eval
-  have hq0 : q_half = 0 := hind_sq q_half hq_eval
-  have hp_even0 : p_even = 0 := by
-    apply MvPolynomial.ext
-    intro m
-    change MvPolynomial.coeff m p_even = 0
-    by_cases hm_supp : m ∈ p_even.support
-    · have hmod : m 0 % 2 = 0 := by
-        have hne0 := MvPolynomial.mem_support_iff.mp hm_supp
-        by_contra hne
-        exact hne0 (hp_even_odd0 m (by omega))
-      let mh : Fin 2 →₀ ℕ := Finsupp.equivFunOnFinite.symm ![m 0 / 2, m 1]
-      have hqc : MvPolynomial.coeff mh q_half =
-          MvPolynomial.coeff m p_even * c_rat ^ (m 0 / 2) := by
-        dsimp [q_half]
-        simp only [MvPolynomial.coeff_sum]
-        rw [Finset.sum_eq_single m]
-        · simp [mh]
-        · intro n hn hnm
-          have hmod_n : n 0 % 2 = 0 := by
-            have hne0 := MvPolynomial.mem_support_iff.mp hn
-            by_contra hne
-            exact hne0 (hp_even_odd0 n (by omega))
-          have hne_mh : Finsupp.equivFunOnFinite.symm ![n 0 / 2, n 1] ≠ mh := by
-            intro heq
-            apply hnm
-            have hi0 := congrFun (congrArg Finsupp.equivFunOnFinite heq) 0
-            have hi1 := congrFun (congrArg Finsupp.equivFunOnFinite heq) 1
-            simp [mh] at hi0 hi1
-            ext i
-            fin_cases i
-            · change n 0 = m 0; omega
-            · change n 1 = m 1; omega
-          simp [MvPolynomial.coeff_monomial, hne_mh]
-        · intro hnot; exact (hnot hm_supp).elim
-      rw [hq0] at hqc
-      change 0 = MvPolynomial.coeff m p_even * c_rat ^ (m 0 / 2) at hqc
-      exact (mul_eq_zero.mp hqc.symm).resolve_right (pow_ne_zero _ hc_ne0)
-    · exact MvPolynomial.notMem_support_iff.mp hm_supp
-  rcases mul_eq_zero.mp hp_even0 with hp0 | hneg0
-  · exact hp0
-  · rw [← hneg_idem p, hneg0, map_zero]
 
 end MainUniversalTheorems
 
