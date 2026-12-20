@@ -3,6 +3,7 @@ module
 public import TruthMines.CliqueGeometrySplitting.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Pi
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 
@@ -511,7 +512,7 @@ theorem configAut_eq_refl_of_isDiscrete {V C : Type*} [Fintype V] [DecidableEq V
   rw [hmap] at hcol
   exact hDisc hcol
 
-/-- Quasipolynomial configuration automorphism bound from a discrete `cfgWlColor` tuple `pins`:
+/-- Configuration automorphism bound from a discrete `cfgWlColor` tuple `pins`:
 `Nat.card (ConfigAut cfg) ≤ |V|^|pins|`. -/
 theorem card_configAut_le_pow_of_isDiscrete {V C : Type*} [Fintype V] [DecidableEq V]
     [Fintype C] [LinearOrder C]

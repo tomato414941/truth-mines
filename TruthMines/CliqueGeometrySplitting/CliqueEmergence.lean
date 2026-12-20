@@ -8,8 +8,8 @@ public import Mathlib.Logic.Relation
 # Finite Multi-Color Clique-Geometry Emergence on Arbitrary-Rank Coherent Configurations
 
 Self-contained finite proof of `pcc_emergent_pointRegularCliqueGeometry` (giving an explicit,
-non-asymptotic upgrade of Sun & Wilmes, *STOC 2015* / `arXiv:1510.02195`, Theorem 3.3 and
-Corollary 4.13, covering the entire asymptotic high-`λ` regime `ρ = o(n^{2/3})`,
+non-asymptotic upgrade of Sun & Wilmes, `arXiv:1510.02195`, Theorem 2.4 and
+Corollary 7.17 (extended abstract in *STOC 2015*), covering the entire asymptotic high-`λ` regime `ρ = o(n^{2/3})`,
 `λ_i = Ω(√n)` including growing point-degree families such as `m = ⌊q^{0.3}⌋` parallel classes in
 an affine plane of order `q`):
 
@@ -27,7 +27,7 @@ an affine plane of order `q`):
    Once the partial linear space is established, off-line common neighbors of `u` and `x ∈ K \ {u}`
    are bounded by `(deg_L u - 1) * (deg_L x - 1)` independently of `μ`, pinning both per-color
    multiplicities `m_i = (n_i + λ_i) / (λ_i + 1)` and global point degree `m ≥ 2` across all `u ∈ V`
-   even for non-Schurian configurations.
+   without assuming automorphism transitivity.
 -/
 
 @[expose] public section
@@ -71,7 +71,9 @@ def valency (cfg : HomogeneousCoherentConfig V C) (e : C) : ℕ :=
 def fiber (cfg : HomogeneousCoherentConfig V C) (u : V) (e : C) : Finset V :=
   Finset.univ.filter (fun v => cfg.color u v = e)
 
-/-- Set `J` of nondominant colors relative to a chosen dominant color `domColor`. -/
+/-- Set `J` of nondominant colors relative to a chosen reference color `domColor` (any symmetric
+non-diagonal color is permitted in the theorems below, generalizing Sun & Wilmes's choice of a
+maximum-valency color when `ρ < |V| / 2`). -/
 def nondomColors (cfg : HomogeneousCoherentConfig V C) (domColor : C) : Finset C :=
   (Finset.univ.erase cfg.diagColor).erase domColor
 
@@ -85,7 +87,7 @@ def domMu (cfg : HomogeneousCoherentConfig V C) (domColor : C) : ℕ :=
   ∑ j ∈ cfg.nondomColors domColor, ∑ k ∈ cfg.nondomColors domColor, cfg.p domColor j k
 
 /-- Parameter `λ_i = ∑_{k ∈ J} p^i_{i, k}`: degree of the graph induced by `G(𝔛)` on `𝔛_i(u)`
-(Sun & Wilmes *STOC 2015*, §3). -/
+(Sun & Wilmes, `arXiv:1510.02195`, §2). -/
 def nondomLambda (cfg : HomogeneousCoherentConfig V C) (domColor i : C) : ℕ :=
   ∑ k ∈ cfg.nondomColors domColor, cfg.p i i k
 
@@ -260,7 +262,7 @@ lemma card_common_neighbors_of_domColor (cfg : HomogeneousCoherentConfig V C)
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
   exact cfg.coherent j k huv
 
-/-- Finite version of Sun & Wilmes Proposition 4.4 (`n_1 μ ≤ ρ (ρ - 1)`): in every homogeneous
+/-- Finite version of Sun & Wilmes, `arXiv:1510.02195`, Proposition 7.8 (`n_1 μ ≤ ρ (ρ - 1)`): in every homogeneous
 coherent configuration, `valency domColor * domMu domColor ≤ nondomDeg domColor * (nondomDeg domColor - 1)`. -/
 theorem dom_valency_mul_mu_le (cfg : HomogeneousCoherentConfig V C) [Nonempty V]
     {domColor : C} (hDomNe : domColor ≠ cfg.diagColor)

@@ -6,29 +6,31 @@ public import Mathlib.Combinatorics.SimpleGraph.StronglyRegular
 public import Mathlib.Data.Finset.Powerset
 
 /-!
-# Decoupled 3-Pin Logarithmic Splitting for Non-Uniform Point-Regular Clique Geometries
+# Decoupled 3-Pin Naive-Refinement Splitting for Non-Uniform Point-Regular Clique Geometries
 
-Logarithmic naive 1-dimensional color-refinement splitting, quasipolynomial automorphism bounds,
-and complete combinatorial canonical forms for point-regular partial linear spaces (clique
-geometries) with **arbitrary non-uniform line sizes** `|ℓ| ≥ t_min ≥ 2 m^2 + 3` and `m ≥ 3` lines
-per vertex:
+Parameter-explicit naive 1-dimensional color-refinement splitting for point-regular partial linear
+spaces (clique geometries) with **arbitrary non-uniform line sizes** `|ℓ| ≥ t_min ≥ 2 m^2 + 3` and
+`m ≥ 3` lines per vertex:
 
 * Unlike uniform nets or Steiner 2-designs (where all lines have identical size `t`, so a uniform
   random edge samples lines uniformly and vertices uniformly simultaneously; cf. Novotný,
-  `arXiv:2612.29404`, §4), general partial linear spaces and multi-type clique geometries can have
-  unequal line sizes `t_1 < t_2 < ...`, where random-edge sampling biases lines by `|ℓ|^2` while
-  uniform-line sampling biases vertices.
+  `arXiv:2612.29404`, §§3–4), general partial linear spaces and multi-type clique geometries can
+  have unequal line sizes `t_1 < t_2 < ...`, where random-edge sampling biases lines by `|ℓ|^2`
+  while uniform-line sampling biases vertices.
 * Decoupling the restriction pin `y₀ ~ Unif(V)` (with uniform label `|V| / t_min` on lines through
   `y₀`) from the transfer pins `(x₀, x₁)` identifying a uniformly random line `ℓ₀ ~ Unif(lines)`,
   together with the universal partial-linear-space incidence lower bound
   `1 + (m - 1) |ℓ| ≤ |lines|` and `η = (m - 2) / |lines|`, eliminates all upper-bound dependence on
-  `t_max = max_{ℓ ∈ lines} |ℓ|`.
-* `nonUniformSlopedGeometry`, `nonUniformSlopedGraph_not_isSRGWith`, and
-  `nonUniformSlopedGraph_exists_discrete_pins` construct an explicit infinite family of
-  point-regular partial linear spaces on `Fin (2 * q) × Fin q` with genuinely unequal line sizes
-  `{q, 2 * q}` (`m = 3`) whose collinearity graphs are strictly **not** strongly regular
-  (`¬ IsSRGWith`), witnessing `pointRegularCliqueGeometry_exists_discrete_pins` strictly beyond
-  strongly regular graphs.
+  `t_max = max_{ℓ ∈ lines} |ℓ|`, proving discrete splitting within
+  `cliqueGeomPinBound |V| t_min = 3 * (⌊64 B^4 ln(2 B |V|^3)⌋ + 1)` individualizations where
+  `B = max(3, 9 |V| / (2 t_min^2))`. This general bound is `O((1 + |V| / t_min^2)^4 log |V|)`
+  (scaling with `(|V| / t_min^2)^4` when `t_min` is small relative to `√|V|`, e.g. on disconnected
+  unions of bounded components, and specializing to `O(log |V|)` in the dense-line regime
+  `t_min = Ω(√|V|)`).
+* `nonUniformSlopedGeometry` and `nonUniformSlopedGraph_not_isSRGWith` construct an explicit
+  infinite family of `PointRegularCliqueGeometry` instances on `Fin (2 * q) × Fin q` (`n = 2 q^2`,
+  `t_min = q`, `m = 3`) with unequal line sizes `{q, 2 * q}` whose collinearity graphs are strictly
+  **not** strongly regular (`¬ IsSRGWith`).
 -/
 
 @[expose] public section
@@ -1088,7 +1090,7 @@ lemma one_le_pairWeight [DecidableRel G.Adj] (hm : 3 ≤ m)
 
 end PointRegularCliqueGeometry
 
-/-! ## Main Non-Uniform Clique-Geometry Splitting, Automorphism, and Canonization Theorems -/
+/-! ## Main Non-Uniform Clique-Geometry Splitting Theorem -/
 
 /-- Explicit step-parameter `B = max(3, 9 |V| / (2 t_min^2))` governing decoupled 3-pin list
 progress on a non-uniform `PointRegularCliqueGeometry`. -/
@@ -1685,34 +1687,6 @@ theorem pointRegularCliqueGeometry_exists_discrete_pins
       3 * (Nat.floor (64 * B ^ 4 * Real.log (2 * B * (L : ℝ) * ((n : ℝ) ^ 2))) + 1) := hlen
   omega
 
-/-- Quasipolynomial automorphism group bound `|Aut(G)| ≤ |V|^(cliqueGeomPinBound |V| t_min)` for
-any non-uniform `PointRegularCliqueGeometry` with `m ≥ 3` and `t_min ≥ 2 m^2 + 3`. -/
-theorem pointRegularCliqueGeometry_card_aut_le
-    {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] {m t_min : ℕ}
-    (geom : PointRegularCliqueGeometry G m t_min)
-    (hm : 3 ≤ m) (ht : 2 * m ^ 2 + 3 ≤ t_min) :
-    Nat.card (G ≃g G) ≤ (Fintype.card V) ^ cliqueGeomPinBound (Fintype.card V) t_min := by
-  rcases pointRegularCliqueGeometry_exists_discrete_pins G geom hm ht with ⟨pins, hlen, hDisc⟩
-  calc
-    Nat.card (G ≃g G) ≤ (Fintype.card V) ^ pins.length :=
-      card_aut_le_pow_of_isDiscrete G hDisc
-    _ ≤ (Fintype.card V) ^ cliqueGeomPinBound (Fintype.card V) t_min :=
-      Nat.pow_le_pow_right Fintype.card_pos hlen
-
-/-- Soundness and completeness of the explicit combinatorial canonical form `canonicalForm · s`
-on all graphs admitting a non-uniform `PointRegularCliqueGeometry` with `m ≥ 3` and
-`t_min ≥ 2 m^2 + 3`, for any pin budget `s ≥ cliqueGeomPinBound |V| t_min`. -/
-theorem pointRegularCliqueGeometry_canonicalForm_complete
-    {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [Nonempty V]
-    {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
-    {m t_min s : ℕ}
-    (geom : PointRegularCliqueGeometry G m t_min)
-    (hm : 3 ≤ m) (ht : 2 * m ^ 2 + 3 ≤ t_min)
-    (hs : cliqueGeomPinBound (Fintype.card V) t_min ≤ s) :
-    Nonempty (G ≃g H) ↔ canonicalForm G s = canonicalForm H s := by
-  rcases pointRegularCliqueGeometry_exists_discrete_pins G geom hm ht with ⟨pins, hlen, hDisc⟩
-  exact nonempty_iso_iff_canonicalForm_eq G H (hlen.trans hs) hDisc
 
 /-! ## Explicit Non-Uniform Non-SRG Infinite Family on `Fin (2 * q) × Fin q`
 
@@ -2053,22 +2027,5 @@ theorem nonUniformSlopedGraph_not_isSRGWith (q : ℕ) (hq : 5 ≤ q) :
     change (G.neighborFinset u ∩ G.neighborFinset w).card ≤ (q - 2) + 4 at hBnd_uw
     omega
 
-/-- Every `nonUniformSlopedGraph q` with `q ≥ 21` (`n = 2 q^2`) splits completely into discrete
-singletons under 1-dimensional naive color refinement using at most `cliqueGeomPinBound (2 * q^2) q`
-`= O(log q)` individualized vertices (with `B = 9`). -/
-theorem nonUniformSlopedGraph_exists_discrete_pins (q : ℕ) (hq : 21 ≤ q) :
-    ∃ pins : List (Fin (2 * q) × Fin q),
-      pins.length ≤ cliqueGeomPinBound (2 * q ^ 2) q ∧
-      IsDiscrete (wlColor (nonUniformSlopedGraph q (Nat.le_trans (by decide : 1 ≤ 21) hq)) pins) := by
-  have h3q : 3 ≤ q := by omega
-  have : Nonempty (Fin (2 * q) × Fin q) := ⟨(⟨0, by omega⟩, ⟨0, by omega⟩)⟩
-  have hCard : Fintype.card (Fin (2 * q) × Fin q) = 2 * q ^ 2 := by
-    rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
-    ring
-  rcases pointRegularCliqueGeometry_exists_discrete_pins
-      (nonUniformSlopedGraph q (Nat.le_trans (by decide : 1 ≤ 21) hq))
-      (nonUniformSlopedGeometry q h3q) (by decide) (by omega) with ⟨pins, hlen, hDisc⟩
-  rw [hCard] at hlen
-  exact ⟨pins, hlen, hDisc⟩
 
 end TruthMines.CliqueGeometrySplitting

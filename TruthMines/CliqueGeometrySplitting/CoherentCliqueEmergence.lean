@@ -1,36 +1,42 @@
 module
 
 public import TruthMines.CliqueGeometrySplitting.CliqueEmergence
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import Mathlib.Data.ZMod.Basic
 
 /-!
-# Unified High-`λ` Splitting, Automorphism, and Canonization Dichotomy for Arbitrary-Rank PCCs
+# Unified High-`λ` Splitting Dichotomy and Packaging Corollaries for Arbitrary-Rank PCCs
 
-Completes the finite, non-asymptotic classification and logarithmic 1-dimensional naive-refinement
-splitting dichotomy for arbitrary-rank primitive coherent configurations in the entire Sun–Wilmes
-high-`λ` clique-geometric branch (`64 * ρ * μ ≤ lam_min ^ 2` and `8 * ρ ^ 3 ≤ lam_min ^ 4`,
-`32 ≤ lam_min`, covering growing point-degree families such as `m = ⌊q^{0.3}⌋` parallel classes in
-an affine plane of order `q`):
+Completes the finite, non-asymptotic classification and 1-dimensional naive-refinement splitting
+dichotomy for arbitrary-rank primitive coherent configurations under `32 ≤ lam_min`,
+`64 * ρ * μ ≤ lam_min ^ 2` (or its `μ`-free form `64 * ρ ^ 3 ≤ (|V| - 1 - ρ) * lam_min ^ 2`), and
+`8 * ρ ^ 3 ≤ lam_min ^ 4` (covering growing point-degree families such as `m = ⌊q^{0.3}⌋` parallel
+classes in an affine plane of order `q`):
 
 1. **`m = 2` Rank Bound (`|J|^2 ≤ μ ≤ 4`)**:
    Whenever the emergent `PointRegularCliqueGeometry` on `G(𝔛)` has `m = 2` lines through every
    vertex, every line meets every nondominant fiber `𝔛_i(u)` in at least `15 * λ_i / 16 + 2 ≥ 32`
    vertices, forcing `1 ≤ p^{domColor}_{i, j}` for all `i, j ∈ J` and `|J|^2 ≤ μ ≤ 4` (`|J| ∈ {1, 2}`).
-2. **Rank-3 (`|J| = 1`) Line-Graph Classification (`T(s)` and `L_2(s)`)**:
+2. **Rank-3 (`|J| = 1`) Exceptional Line-Graph Classification (`T(s)` and `L_2(s)`)**:
    When `m = 2` and `|J| = 1`, all emergent lines have a common size `t ∈ {λ + 1, λ + 2}`, giving
-   `G(𝔛) ≃g triangularGraph s` (`t = λ + 1`) or `G(𝔛) ≃g squareLatticeGraph t` (`t = λ + 2`).
+   the rank-3 line-graph exceptions `G(𝔛) ≃g triangularGraph s` (`t = λ + 1`) or
+   `G(𝔛) ≃g squareLatticeGraph t` (`t = λ + 2`) (cf. Sun & Wilmes, `arXiv:1510.02195`,
+   Theorem 2.5(a)).
 3. **Rank-4 (`|J| = 2`) Asymmetric Oriented-`T(s)` Logarithmic Splitting**:
    When `m = 2` and `|J| = 2`, `μ = 4` forces every two distinct lines to intersect (`G(𝔛) ≃g T(s)`),
-   the 6-vertex octahedron parity check forces `J = {c₁, c₁^*}` with `c₁^* ≠ c₁`, and monochromatic
-   triangle double counting (`p^i_{i, i^*} = p^i_{i, i} = p^i_{i^*, i}`) yields `> |K| / 3`
-   distinguishing vertices in `K` for every distinct pair `u, v ∈ K`, splitting two lines and hence
-   the entire configuration under `cfgWlColor` in at most `24 * (⌊ln |V|⌋ + 1)` pins.
-4. **Unified High-`λ` Dichotomy (`pcc_high_lambda_dichotomy`, `pcc_high_lambda_card_aut_dichotomy`,
+   checking all 3 opposite pairings on the 6-vertex octahedron forces `J = {c₁, c₁^*}` with
+   `c₁^* ≠ c₁`, and monochromatic triangle double counting (`p^i_{i, i^*} = p^i_{i, i} = p^i_{i^*, i}`)
+   splits the configuration under `cfgWlColor` in at most `24 * (⌊ln |V|⌋ + 1)` pins (giving a
+   finite proof of Sun & Wilmes, `arXiv:1510.02195`, Theorem 2.5(b) and Lemma 3.5, which handles
+   any regular-tournament line orientation of `T(s)` without needing to rule out its existence).
+4. **Unified High-`λ` Dichotomy (`pcc_high_lambda_dichotomy`, `pcc_high_lambda_dichotomy_of_nondomDeg`,
+   and direct corollaries `pcc_high_lambda_card_aut_dichotomy` and
    `pcc_high_lambda_canonicalForm_dichotomy`)**:
-   Combines `m ≥ 3` decoupled 3-pin non-uniform geometry splitting with the `m = 2` analysis to
-   exponentially improve the clique-geometric half of Sun & Wilmes (*STOC 2015*, Theorem 3.3,
-   Lemma 2.3(b), Theorem 3.4, and Lemma 2.5) from `O(|V|^{1/4} (log |V|)^{1/2})` individualizations
-   down to `O((1 + |V| / lam_min^2)^4 log |V|)`.
+   Exempting the rank-3 `T(s)` and `L_2(s)` families, splits every qualifying PCC within
+   `pccHighLambdaPinBound |V| lam_min = O((1 + |V| / lam_min^2)^4 log |V|)` pins. In the dense
+   regime `lam_min = Ω(√|V|)` with `m ≥ 3` cliques per vertex, this improves the
+   `O(|V|^{1/4} (log |V|)^{1/2})` good-triple bound of Sun & Wilmes (`arXiv:1510.02195`,
+   Lemma 3.4(b) and Section 9, Lemmas 9.2 and 9.4) to `O(log |V|)`.
 -/
 
 @[expose] public section
@@ -65,8 +71,10 @@ def IsTriangularOrSquareLattice {V : Type*} (G : SimpleGraph V) : Prop :=
   (∃ s : ℕ, 3 ≤ s ∧ Nonempty (G ≃g triangularGraph s)) ∨
     (∃ s : ℕ, 2 ≤ s ∧ Nonempty (G ≃g squareLatticeGraph s))
 
-/-- Explicit logarithmic individualization budget governing both the `m ≥ 3` multi-type clique
-geometry regime and the `m = 2` rank-4 asymmetric oriented-triangular regime. -/
+/-- Explicit parameter-dependent individualization budget
+`max (cliqueGeomPinBound n (15 * lam_min / 16 + 2)) (24 * (⌊ln n⌋ + 1))`
+(`= O((1 + n / lam_min^2)^4 log n)` in general, and `O(log n)` when `lam_min = Ω(√n)`) governing
+both the `m ≥ 3` multi-type clique-geometry branch and the `m = 2` rank-4 asymmetric branch. -/
 noncomputable def pccHighLambdaPinBound (n lam_min : ℕ) : ℕ :=
   max (cliqueGeomPinBound n (15 * lam_min / 16 + 2))
     (24 * (Nat.floor (Real.log (n : ℝ)) + 1))
@@ -2211,14 +2219,17 @@ end MTwoRankFourSplitting
 
 /-! ## Main High-`λ` Splitting, Automorphism, and Canonization Dichotomy Theorems -/
 
-/-- Unified High-`λ` Primitive Coherent Configuration Splitting Dichotomy (exponentially improving
-the entire clique-geometric half of Sun & Wilmes, *STOC 2015*, Theorem 3.3, Lemma 2.3(b),
-Theorem 3.4, and Lemma 2.5, including growing point-degree families such as `m = ⌊q^{0.3}⌋` parallel
-classes in an affine plane of order `q`): every primitive coherent configuration `cfg` of arbitrary
+/-- Unified High-`λ` Primitive Coherent Configuration Splitting Dichotomy (with `domColor` allowed
+to be any symmetric non-diagonal color): every primitive coherent configuration `cfg` of arbitrary
 rank `|C| ≥ 3` satisfying `32 ≤ lam_min`, `64 * ρ * μ ≤ lam_min ^ 2`, and `8 * ρ ^ 3 ≤ lam_min ^ 4`
-either is a rank-3 `T(s)` / `L_2(s)` Cameron exception, or splits completely into discrete
-singletons under 1-dimensional naive vertex refinement `cfgWlColor` after individualizing at most
-`pccHighLambdaPinBound |V| lam_min = O((1 + |V| / lam_min^2)^4 log |V|)` vertices. -/
+either is a rank-3 `T(s)` or `L_2(s)` line-graph exception (`|C| = 3` and
+`IsTriangularOrSquareLattice`), or splits completely into discrete singletons under 1-dimensional
+naive vertex refinement `cfgWlColor` after individualizing at most
+`pccHighLambdaPinBound |V| lam_min = O((1 + |V| / lam_min^2)^4 log |V|)` vertices. When
+`lam_min = Ω(√|V|)` and `m ≥ 3`, this improves the `O(|V|^{1/4} (log |V|)^{1/2})` individualization
+bound of Sun & Wilmes (`arXiv:1510.02195`, Theorem 2.4, Lemma 3.4(b), and Section 9) to `O(log |V|)`
+while unifying it with finite proofs of the `m = 2` classification (`arXiv:1510.02195`,
+Theorem 2.5 and Lemma 3.5). -/
 theorem pcc_high_lambda_dichotomy
     {V C : Type*} [Fintype V] [DecidableEq V] [Nonempty V] [Fintype C] [LinearOrder C]
     (cfg : PrimitiveCoherentConfig V C) (domColor : C)
@@ -2279,9 +2290,9 @@ theorem pcc_high_lambda_dichotomy
           geom hFibers hJ2 with ⟨pins, hlen, hDisc⟩
       exact ⟨pins, hlen.trans (Nat.le_max_right _ _), hDisc⟩
 
-/-- Quasipolynomial automorphism group dichotomy for arbitrary-rank high-`λ` primitive coherent
-configurations: either `cfg` is a rank-3 `T(s)` / `L_2(s)` Cameron exception, or
-`|Aut(cfg)| ≤ |V|^(pccHighLambdaPinBound |V| lam_min)`. -/
+/-- Direct automorphism-bound corollary of `pcc_high_lambda_dichotomy`: either `cfg` is a rank-3
+`T(s)` or `L_2(s)` exception, or `|ConfigAut(cfg)| ≤ |V|^(pccHighLambdaPinBound |V| lam_min)`
+(which is quasipolynomial `|V|^{O(log |V|)}` when `lam_min = Ω(√|V|)`). -/
 theorem pcc_high_lambda_card_aut_dichotomy
     {V C : Type*} [Fintype V] [DecidableEq V] [Nonempty V] [Fintype C] [LinearOrder C]
     (cfg : PrimitiveCoherentConfig V C) (domColor : C)
@@ -2306,11 +2317,10 @@ theorem pcc_high_lambda_card_aut_dichotomy
       _ ≤ (Fintype.card V) ^ pccHighLambdaPinBound (Fintype.card V) lam_min :=
         Nat.pow_le_pow_right Fintype.card_pos hlen
 
-/-- Sound and complete color-and-orientation-preserving canonical-form dichotomy for arbitrary-rank
-high-`λ` primitive coherent configurations: either `cfg` is a rank-3 `T(s)` / `L_2(s)` Cameron
-exception, or `cfgCanonicalForm` at depth `pccHighLambdaPinBound |V| lam_min` completely decides
-directed color-preserving configuration isomorphism `ConfigIso cfg.toEdgeConfig cfg₂` against any
-configuration `cfg₂` over `C`. -/
+/-- Direct canonical-form corollary of `pcc_high_lambda_dichotomy`: either `cfg` is a rank-3
+`T(s)` or `L_2(s)` exception, or `cfgCanonicalForm` at depth `pccHighLambdaPinBound |V| lam_min`
+completely decides color-and-orientation-preserving configuration isomorphism
+`ConfigIso cfg.toEdgeConfig cfg₂` against any configuration `cfg₂` over `C`. -/
 theorem pcc_high_lambda_canonicalForm_dichotomy
     {V W C : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
     [Fintype W] [DecidableEq W] [Nonempty W] [Fintype C] [LinearOrder C]
@@ -2332,11 +2342,13 @@ theorem pcc_high_lambda_canonicalForm_dichotomy
   · exact Or.inl hExc
   · exact Or.inr (nonempty_configIso_iff_cfgCanonicalForm_eq cfg.toEdgeConfig cfg₂ hlen hDisc)
 
-/-- `μ`-free dominant-color high-`λ` splitting dichotomy (directly covering Sun & Wilmes
-*STOC 2015*, Theorem 3.3, Lemma 2.3(b), Theorem 3.4, and Lemma 2.5 across the entire asymptotic
-regime `ρ = o(|V|^{2/3})` and `λ_i = Ω(√|V|)`): combining `dom_valency_mul_mu_le`
-(`n_1 * μ ≤ ρ * (ρ - 1)`) with `64 * ρ ^ 3 ≤ (|V| - 1 - ρ) * lam_min ^ 2` automatically discharges
-the local overlap hypothesis `64 * ρ * μ ≤ lam_min ^ 2`. -/
+/-- `μ`-free high-`λ` splitting dichotomy (covering the asymptotic parameter regime
+`ρ = o(|V|^{2/3})` and `λ_i = Ω(√|V|)` of Sun & Wilmes, `arXiv:1510.02195`, Theorem 2.4,
+Theorem 2.5, Lemma 3.4(b), and Lemma 3.5): combining `dom_valency_mul_mu_le`
+(`n_1 * μ ≤ ρ * (ρ - 1)`, Proposition 7.8) with `64 * ρ ^ 3 ≤ (|V| - 1 - ρ) * lam_min ^ 2`
+discharges the local overlap hypothesis `64 * ρ * μ ≤ lam_min ^ 2`, yielding either the rank-3
+`T(s)` / `L_2(s)` exception or discrete `cfgWlColor` splitting within
+`pccHighLambdaPinBound |V| lam_min` pins. -/
 theorem pcc_high_lambda_dichotomy_of_nondomDeg
     {V C : Type*} [Fintype V] [DecidableEq V] [Nonempty V] [Fintype C] [LinearOrder C]
     (cfg : PrimitiveCoherentConfig V C) (domColor : C)
@@ -2374,7 +2386,7 @@ theorem pcc_high_lambda_dichotomy_of_nondomDeg
     Nat.le_of_mul_le_mul_left hMul (cfg.valency_pos domColor)
   exact pcc_high_lambda_dichotomy cfg domColor hDomNe hDomSymm hLamMin hLamLB hLocal hDeg
 
-/-! ## Explicit Non-Schurian Rank-4 Primitive Coherent Configuration Witness Family -/
+/-! ## Explicit Rank-4 Primitive Coherent Configuration Satisfiability Witness Family -/
 
 /-- Vertex carrier `(ℤ / (2k + 1)ℤ)²` for the rank-4 Rook–Bishop coherent configuration family. -/
 abbrev RookBishopVertex (k : ℕ) : Type :=
@@ -2382,8 +2394,7 @@ abbrev RookBishopVertex (k : ℕ) : Type :=
 
 /-- Pair coloring on `(ℤ / (2k + 1)ℤ)²` with `4` colors:
 `0` (diagonal), `1` (horizontal/vertical Rook lines), `2` (diagonal/anti-diagonal Bishop lines),
-and `3` (dominant non-Queen complement). For `2k + 1 ≥ 13` this rank-4 primitive coherent
-configuration is strictly non-Schurian (`|Aut₀| ≤ 8 φ(2k + 1) < 4 k (k - 1)`). -/
+and `3` (non-Queen complement). -/
 def rookBishopColor {k : ℕ} (u v : RookBishopVertex k) : Fin 4 :=
   if u = v then 0
   else if u.1 = v.1 ∨ u.2 = v.2 then 1
@@ -3213,9 +3224,8 @@ private lemma rbCount_eq_rookBishopP {k : ℕ} (hk : 2 ≤ k)
       exact rbCount_horiz hk hz1 (rbSwapColor i) (rbSwapColor j)
   · exact rbCount_dom hk hc i j
 
-/-- Explicit rank-4 primitive coherent configuration on `(ℤ / (2k + 1)ℤ)²` for every `k ≥ 2`
-(`|V| = (2k + 1)²`, `|C| = 4`). For `k ≥ 6` (`2k + 1 ≥ 13`), `rookBishopPCC k` is strictly
-non-Schurian (`|Aut₀| ≤ 8 φ(2k + 1) < 4 k (k - 1)`). -/
+/-- Explicit rank-4 (`|C| = 4`, two symmetric nondominant colors `J = {1, 2}`) primitive
+coherent configuration on `(ℤ / (2k + 1)ℤ)²` for every `k ≥ 2` (`|V| = (2k + 1)²`). -/
 def rookBishopPCC (k : ℕ) (hk : 2 ≤ k) :
     PrimitiveCoherentConfig (RookBishopVertex k) (Fin 4) where
   color := rookBishopColor
@@ -3313,12 +3323,13 @@ def rookBishopPCC (k : ℕ) (hk : 2 ≤ k) :
         rw [Finset.mem_filter] at hw
         exact Relation.ReflTransGen.tail (Relation.ReflTransGen.single hw.2.1) hw.2.2
 
-/-- Non-vacuity witness for `pcc_high_lambda_dichotomy` and
-`pcc_high_lambda_dichotomy_of_nondomDeg`: for every `k ≥ 2050` (`q = 2k + 1 ≥ 4101`), the
-non-Schurian rank-4 configuration `rookBishopPCC k` satisfies the `μ`-free dominant-color
-hypotheses (`ρ = 8k`, `|V| = (2k + 1)²`, `λ_1 = λ_2 = 2k + 1`) and splits completely into discrete
-singletons under 1-dimensional naive vertex refinement `cfgWlColor` within
-`pccHighLambdaPinBound ((2k + 1)²) (2k + 1) = O(log k)` individualizations. -/
+/-- Rank-4 satisfiability witness for `pcc_high_lambda_dichotomy` and
+`pcc_high_lambda_dichotomy_of_nondomDeg`: for every `k ≥ 2050` (`q = 2k + 1 ≥ 4101`), the rank-4
+primitive coherent configuration `rookBishopPCC k` satisfies all hypotheses of
+`pcc_high_lambda_dichotomy_of_nondomDeg` (`|C| = 4`, `ρ = 8k`, `|V| = (2k + 1)²`,
+`λ_1 = λ_2 = 2k + 1`) and splits completely into discrete singletons under 1-dimensional naive
+vertex refinement `cfgWlColor` within `pccHighLambdaPinBound ((2k + 1)²) (2k + 1)`
+individualizations (`= O(log k)` since `lam_min = 2k + 1 = √|V|`). -/
 theorem rookBishopPCC_exists_discrete_pins (k : ℕ) (hk : 2050 ≤ k) :
     ∃ pins : List (RookBishopVertex k),
       pins.length ≤ pccHighLambdaPinBound ((2 * k + 1) ^ 2) (2 * k + 1) ∧
