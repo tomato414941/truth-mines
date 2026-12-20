@@ -40,8 +40,21 @@ the 3-sphere. A triangulated collar with fresh inner vertices can make the
 gluing a genuine simplicial complex rather than identify unrelated old
 faces or edges.
 
-The construction problem is to handle the paired, nonadjacent exposed
-triangles on the exchanged arms. A sufficient device is a ball that can
+The endpoint intersection in early review was real. It is handled by two
+fixed-owner wedges, before any disjoint connector is considered. Add
+`{3,5,6,9}` across `{3,5,6}` and `{3,5,9}`, and add `{0,2,8,13}` across
+`{0,2,8}` and `{0,2,13}`. The opposite edges `{6,9}` and `{8,13}` were
+absent, so each is a genuine attachment of a tetrahedron along a boundary
+disk. Each new owner is fixed because the exchange swaps the two old owners
+to which it attaches. [`EndPorts.lean`](EndPorts.lean) verifies preservation of
+the graph marking and of nonlifting, and exhaustively lists the ten remaining
+paired exposed ports and checks that each pair is disjoint. The ports in
+different pairs need not be mutually disjoint; any future attachment must
+track its new faces, and also avoid additional intersections with the
+existing complex.
+
+The remaining construction problem is to close the paired, nonadjacent
+exposed triangles on the exchanged arms. A sufficient device is a ball that can
 be attached along two disjoint triangular disks: the induced graph
 exchange swaps their owners, fixes every other exposed owner, and the
 attachments have no unintended intersections. This would turn each
@@ -49,7 +62,10 @@ paired port into a handle attachment while making its remaining
 boundary ports fixed. One can also use a multiport replacement. A matched
 triangular-prism attachment followed by a boundary flip can align one
 frontier adjacency, but does not align the whole boundary. No full
-connector or closure is claimed here.
+connector or closure is claimed here. The particular handlebody closure
+and stellar tagging below would give two spheres, so it addresses the
+sphere-only conjecture. It would not answer Question 7.6 without a separate
+proof that the companion is nonspherical.
 
 To turn a closed marking into a pair even when both closed underlying
 complexes would otherwise coincide, assign distinct tags to the original
