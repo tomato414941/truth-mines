@@ -145,4 +145,65 @@ theorem opposite_axis_sign_of_principal_cost_lt_cap (q r : RQuartet)
     sq_nonneg (selectedMinor (realTransition q r) 8),sq_nonneg (selectedMinor (realTransition q r) 5),
     sq_nonneg (selectedMinor (realTransition q r) 7)]
 
+private theorem rotation_bound (q : RQuartet) (hq : quaternionNormSq q=1) (i : Fin 3) :
+    |rotationDiagonal q i| ≤ 1 := by
+  unfold quaternionNormSq at hq
+  apply abs_le.mpr
+  fin_cases i <;> simp [rotationDiagonal] <;> constructor <;>
+    linarith [sq_nonneg (q 0), sq_nonneg (q 1), sq_nonneg (q 2), sq_nonneg (q 3)]
+
+private theorem axis_product_if_off_zero (q : RQuartet) (hq : quaternionNormSq q=1)
+    (hz : q 2*q 3-q 0*q 1=0) :
+    rotationDiagonal q 0=rotationDiagonal q 1*rotationDiagonal q 2 := by
+  have h : quaternionNormSq q*rotationDiagonal q 0 - rotationDiagonal q 1*rotationDiagonal q 2 =
+      -4*(q 2*q 3-q 0*q 1)*(q 2*q 3+q 0*q 1) := by
+    simp [quaternionNormSq, rotationDiagonal]
+    ring
+  rw [hq,hz] at h
+  linarith
+
+private theorem pair_diag_nonneg (a b c d : ℝ) (hac : -1 ≤ a*c) (hbd : -1 ≤ b*d) :
+    0 ≤ (a+c)^2+(b+d)^2+4*(a*c)*(b*d) := by
+  by_cases h₁ : 0 ≤ a*c
+  · nlinarith only [mul_nonneg h₁ (by linarith only [hbd] : 0 ≤ 1+b*d),
+      sq_nonneg (a-c),sq_nonneg (b+d)]
+  · by_cases h₂ : 0 ≤ b*d
+    · nlinarith only [mul_nonneg h₂ (by linarith only [hac] : 0 ≤ 1+a*c),
+        sq_nonneg (b-d),sq_nonneg (a+c)]
+    · nlinarith only [mul_nonneg_of_nonpos_of_nonpos (le_of_not_ge h₁) (le_of_not_ge h₂),
+        sq_nonneg (a+c),sq_nonneg (b+d)]
+
+private theorem axis_mul_ge_neg_one (q r : RQuartet) (hq : quaternionNormSq q=1)
+    (hr : quaternionNormSq r=1) (i : Fin 3) :
+    -1 ≤ rotationDiagonal q i*rotationDiagonal r i := by
+  apply (abs_le.mp ?_).1
+  rw [abs_mul]
+  calc
+    _ ≤ 1 * |rotationDiagonal r i| := mul_le_mul_of_nonneg_right
+      (rotation_bound q hq i) (abs_nonneg _)
+    _ ≤ 1 := by simpa using rotation_bound r hr i
+
+/-- On the simultaneous zero set of the two opposite weak minors the half
+principal cost suffices even when the underlying rotation axes have opposite
+signs. No sign restriction or limiting argument is used. -/
+theorem physicalCenter_le_half_principal_of_opposite_weak_zero (q r : RQuartet)
+    (hq : quaternionNormSq q=1) (hr : quaternionNormSq r=1)
+    (hp : selectedMinor (realTransition q r) 7=0)
+    (hm : selectedMinor (realTransition q r) 5=0) :
+    physicalCenter (realTransition q r) ≤ (selectedMinor (realTransition q r) 0)^2/2 := by
+  have hplus := hp
+  have hminus := hm
+  rw [selectedMinor_unit q r hq hr] at hplus hminus
+  simp [planeEntry,realRotation] at hplus hminus
+  have eq := axis_product_if_off_zero q hq (by linarith only [hplus,hminus])
+  have er := axis_product_if_off_zero r hr (by linarith only [hplus,hminus])
+  have hnon := pair_diag_nonneg (rotationDiagonal q 1) (rotationDiagonal q 2)
+    (rotationDiagonal r 1) (rotationDiagonal r 2) (axis_mul_ge_neg_one q r hq hr 1)
+    (axis_mul_ge_neg_one q r hq hr 2)
+  have bal := physicalCenter_opposite_weak_balance q r hq hr
+  dsimp only at bal
+  rw [hp,hm,eq,er,selectedMinor_unit q r hq hr 4,selectedMinor_unit q r hq hr 8] at bal
+  simp [planeEntry,realRotation] at bal
+  nlinarith only [bal,hnon]
+
 end TruthMines.MarcusDeOliveiraOrderFour
