@@ -85,6 +85,17 @@ theorem UnitChain.diameter_le_middle {S : Set E} {b c : ℝ}
     apply short_step_stays_below_middle hb hgap ih (hp x h.first_mem z hz)
     exact (norm_triangle_on_points x y z).trans (add_le_add (le_refl _) hd)
 
+theorem UnitChain.diameter_le_one {S : Set E} {b c : ℝ}
+    (hb : 2 < b) (hc : b < c)
+    (hp : ∀ x ∈ S, ∀ y ∈ S, InPalette b c ‖x - y‖)
+    {x y : E} (h : UnitChain S x y) : ‖x - y‖ ≤ 1 := by
+  induction h with
+  | base _ => simp
+  | @step y z h hz hd ih =>
+    have hxz : ‖x - z‖ ≤ 2 :=
+      (norm_triangle_on_points x y z).trans (by linarith)
+    rcases hp x h.first_mem z hz with g | g | g | g <;> linarith
+
 /-- Distances from a different unit component keep the same long label
 throughout a chain even when the triangle inequality permits a \(b,b,c\) triangle. -/
 theorem UnitChain.external_label_constant {S : Set E} {b c : ℝ}

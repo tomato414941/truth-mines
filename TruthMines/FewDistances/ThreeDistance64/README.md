@@ -69,10 +69,17 @@ geometric reference lemmas are already in
   for separated cells, expressed in linear coordinates of an arbitrary
   finite-dimensional real norm. It uses finite box centering and is
   independent of the Gaussian marginal inequality.
+- [RatioReduction.lean](RatioReduction.lean): the signed packing argument
+  proves the bound for every ordered normalized palette outside
+  (2 < b) and (2b < c), including the boundary ratios. It uses the
+  finite partitions in [ClassPartition.lean](ClassPartition.lean) and
+  the metric packing interface in [PaletteCells.lean](PaletteCells.lean).
+- [ProjectionNormers.lean](ProjectionNormers.lean): the mixed
+  diameter-anchor normer and the longer-step comparison initiating
+  the strict ultrametric geometry.
 - [AngularArithmetic.lean](AngularArithmetic.lean): central credit
   comparisons and the exact tail constants.
 
 These are kernel-checked ingredients, not a kernel proof of
-`ThreeDistance64Statement`. Applying the packing result to every ratio
-case, the projected pentad geometry, and final assembly remain open in
-the formalization.
+`ThreeDistance64Statement`. The strict ultrametric geometry and
+final assembly remain to be formalized.
