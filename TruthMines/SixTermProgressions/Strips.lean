@@ -31,6 +31,10 @@ def Short (p x : ℤ) := x = 0 ∨ x = p ∨ x = -p
 
 variable {p a b c d e f u v w x y z : ℤ}
 
+theorem Cell.bounds (h : Cell p a u) : (0 ≤ a ∧ a < 12*p) ∧ -4*p ≤ u ∧ u < 22*p := by
+  unfold Cell High at h
+  omega
+
 private theorem first_low (hu : 0 ≤ u ∧ u < 9*p) (hv : 6*p ≤ v ∧ v < 22*p)
     (hw : 0 ≤ w ∧ w < 9*p) (hx : High p x) (hy : 0 ≤ y ∧ y < 16*p) (hz : High p z)
     (l : Short (64*p) (-u+3*v-3*w+x)) (m : Short (64*p) (-v+3*w-3*x+y))
@@ -61,12 +65,12 @@ private theorem positive (ha : Cell p a u) (hb : Cell p b v) (hc : Cell p c w)
     (C : -c+3*d-3*e+f = 36*p)
     (l : Short (64*p) (-u+3*v-3*w+x)) (m : Short (64*p) (-v+3*w-3*x+y))
     (r : Short (64*p) (-w+3*x-3*y+z)) : False := by
-  have ra : 0 ≤ a ∧ a < 12*p := by unfold Cell at ha; unfold High at *; omega
-  have rb : 0 ≤ b ∧ b < 12*p := by unfold Cell at hb; unfold High at *; omega
-  have rc : 0 ≤ c ∧ c < 12*p := by unfold Cell at hc; unfold High at *; omega
-  have rd : 0 ≤ d ∧ d < 12*p := by unfold Cell at hd; unfold High at *; omega
-  have re : 0 ≤ e ∧ e < 12*p := by unfold Cell at he; unfold High at *; omega
-  have rf : 0 ≤ f ∧ f < 12*p := by unfold Cell at hf; unfold High at *; omega
+  have ra := ha.bounds.1
+  have rb := hb.bounds.1
+  have rc := hc.bounds.1
+  have rd := hd.bounds.1
+  have re := he.bounds.1
+  have rf := hf.bounds.1
   have a8 : a < 8*p := by linarith
   have c4 : c < 4*p := by linarith
   have e4 : e < 4*p := by linarith
@@ -110,10 +114,6 @@ theorem zero_of_dvd (h : p ∣ a) (lo : -p < a) (hi : a < p) : a = 0 := by
     exact Int.dvd_neg.mpr h
   have hh := Int.le_of_dvd (abs_pos.mpr e) hd
   exact (not_lt.mpr hh) (abs_lt.mpr ⟨lo,hi⟩)
-
-theorem Cell.bounds (h : Cell p a u) : (0 ≤ a ∧ a < 12*p) ∧ -4*p ≤ u ∧ u < 22*p := by
-  unfold Cell High at h
-  omega
 
 variable {T U : Seq}
 

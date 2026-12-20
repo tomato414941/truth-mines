@@ -65,7 +65,6 @@ private theorem combine {B M R T X Y Z : ℤ} {d : ℕ}
       mul_le_mul_of_nonneg_left he (by unfold L; positivity)
     _ = _ := by unfold L fee; ring
 
-
 theorem linear_stage {B M R T : ℤ} (hB : 0 < B) (d : ℕ)
     (hM : B^2 ≤ M) (hR : 0 < R) (hT : 0 < T)
     {A : Finset ℤ} (hA : A ⊆ Ico 0 M) (ha : Safe A) (hr : R*M ≤ T*#A) :
