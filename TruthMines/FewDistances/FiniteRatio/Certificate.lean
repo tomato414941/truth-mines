@@ -1477,10 +1477,13 @@ private def invalidTableFast : ℕ :=
    ((groupBitsFast coreGroup20 ||| groupBitsFast coreGroup21) |||
     groupBitsFast coreGroup22))
 
+theorem groupBits_append (a b : List Core) :
+    groupBits (a++b)=groupBits a ||| groupBits b := by
+  exact SWSixBitSet.fold_or_append a b coreBits
+
 private theorem invalidTableFast_eq : invalidTableFast = invalidTable := by
-  have hAppend (a b : List Core) : groupBits (a ++ b) = groupBits a ||| groupBits b :=
-    SWSixBitSet.fold_or_append a b coreBits
-  simp only [invalidTableFast, groupBitsFast_eq, invalidTable, allCores, hAppend, Nat.or_assoc]
+  simp only [invalidTableFast, groupBitsFast_eq, invalidTable, allCores, groupBits_append,
+    Nat.or_assoc]
 
 private def certFast (tbl pc ep a o : ℕ) : Bool :=
   if (o &&& (a >>> 4) == o) then
@@ -1793,10 +1796,6 @@ theorem realizes_subpattern {a b : ℕ} {x : Fin 4 → ℝ}
 end SWSixFiniteFM
 
 namespace SWSixFiniteFM
-
-theorem groupBits_append (a b : List Core) :
-    groupBits (a++b)=groupBits a ||| groupBits b := by
-  exact SWSixBitSet.fold_or_append a b coreBits
 
 theorem invalidTable_eq : invalidTable = groupBits allCores := rfl
 
