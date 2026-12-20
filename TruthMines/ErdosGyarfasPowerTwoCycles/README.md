@@ -278,3 +278,26 @@ interface. Omitting any edge inside the interface, the class and its
 interface would form a bipartite thin shore, which is impossible.
 Neither result asserts the existence of an apex, or excludes
 all odd-order or all nonbipartite counterexamples.
+
+### Closed-neighbourhood contraction
+
+`vertex_minimum_has_clean_dyadic_neighbour_path` in
+`ClosedNeighbourhoodContraction.lean` gives, at **every** vertex of an
+unrestricted order-minimum counterexample, a dyadic-length simple path
+between two different neighbours, with all internal vertices outside
+the closed neighbourhood. Contract the closed neighbourhood to one
+root. Four-cycle-freeness prevents an exterior vertex from losing a
+degree, and each original neighbour supplies a distinct exterior
+contact for the root. A dyadic cycle in the strictly smaller
+contraction has to pass the root, and must use different original
+contacts or it already lifts unchanged. Consequently each vertex
+lies on a cycle of length `2^k + 2`, not necessarily `2^k`;
+at a bipartizing apex the two contacts have the same colour.
+
+[Ducoffe and Dumitru, Lemma 2.1](https://arxiv.org/html/2609.28594v1#S2)
+contract a single edge to obtain a cycle of length `2^k + 1` through
+that edge. [Dyadic terminal path conditions, IIS 2611.00579](https://isitsolved.com/journal/2611.00579/a-lean-formalization-of-iis-2611-00577-and-bounds)
+use identification of a pair. The present conclusion records that
+all internal path vertices avoid the entire closed neighbourhood.
+It does not convert such a single path into a dyadic simple cycle
+in the original graph.
