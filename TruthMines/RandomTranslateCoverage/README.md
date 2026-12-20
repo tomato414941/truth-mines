@@ -4,7 +4,9 @@
 
 * [Main.lean](Main.lean), `profile_of_blocks`, proves the stated coverage bounds deterministically from the finite block estimates, including the numerical errors. [Backward.lean](Backward.lean) gives the precise simultaneous events, with a universal quantifier over each later representative before optimizing.
 * [Thinning.lean](Thinning.lean) and [Privacy.lean](Privacy.lean) prove the three-lines argument and (3) for the actual discrepancy polynomial.
-* The remaining gap is `simultaneous_block_probability` in [Main.lean](Main.lean). This includes list counting, constructing the family of representatives, simultaneous concentration and passage to the exact slice. The main theorem still depends on this unfinished proof.
+* [Sample.lean](Sample.lean) and [Variation.lean](Variation.lean) give the exact expectation, coordinate sensitivity and Lipschitz bound for the sampled test. [Mixing.lean](Mixing.lean) proves both Fourier bounds. [Candidates.lean](Candidates.lean) bounds the size of the list at one scale and shows how a witness chosen before sampling puts a shift in the list.
+* [RareRows.lean](RareRows.lean) proves the conditional count for (5) for any given family and Fourier approximation. [Slice.lean](Slice.lean) proves the final transfer from independent rows to a uniform set at a cost of at most two.
+* The remaining gap is `simultaneous_block_probability` in [Main.lean](Main.lean). This includes proving regularity, combining the scales to count full shift sets, constructing the family of representatives, and assembling all the simultaneous estimates and asymptotic bounds. The main theorem still depends on this unfinished proof.
 
 ## Statement and relation to Green's Problem 39
 
@@ -70,7 +72,8 @@ reoptimize at every step.
 Use $k$ independent uniform rows $a_i\in G$. We work on outcomes with
 distinct rows. We bound the probability of a bad **and** distinct outcome in
 the independent model. Conditioning on distinctness at the end costs a
-bounded factor since $N\ge k^2$.
+factor of at most two since the probability of a repeated pair is at most
+$\binom{k}{2}/N$.
 
 Let $T=\lfloor CN/k\rfloor$. Throughout, $C\le h$, $1\le D\le L$,
 $T\le hLk$ and $N\le k^2 L$. Write $\langle f\rangle=N^{-1}\sum_x f(x)$.
@@ -127,31 +130,35 @@ disc except for its tangency point. For $t<1/2$ three-lines bounds
 $|f_b(0)|$ by $2^{1-t/(1-t)} M_t^{t/(1-t)}$. The endpoint $t=1/2$
 follows directly.
 
-Assign independent uniform labels in $[0,1]$ to the elements of $B$ and
-let $S_t$ consist of those with label at most $t$. Use dyadic $t$ from
-$t_0\in[h^2/L,2h^2/L)$ up to $1/2$. For any known $S$, define
+Select dyadic $t$ from $t_0\in[h^2/L,2h^2/L)$ up to $1/2$.
+Write $M=1/t_0$, an integer power of two. Give each element of $B$ an
+independent uniform label in $\\{1,2,\\ldots,M\\}$ and let $S_t$ consist of
+the elements with label at most $tM$. Thus each element is retained with
+probability exactly $t$, and the samples are nested.
+For any known $S$, define
 $$
- Y_{S,z}(b)=k^{-1}\sum_{a\in P} W(a+b)z^{r_{P,S}(a+b)}
+ Y_{S,z}(b)=k^{-1}\sum_{a\in P} W(a+b)z^{r_{P,S\setminus\{b\}}(a+b)}
         -(u/k)\langle W z^{r_{P,S}}\rangle.
 $$
-Conditional on $b\notin S_t$, its expectation for $S=S_t$ is
-$f_b(1-t+tz)$ up to error at most $2k/N$.
-The discrepancy in the second term comes from excluding $b$, which
-affects at most $u$ positions. In this conditional experiment changing
-one label affects at most $L^2$ summands in the first term by regularity,
-and at most $u$ in the second. Its effect on $Y$ is at most
-$2 L^2/k+2k/N$. Since $\lambda_t\ge k^{-o(1)}$ uniformly in these
-scales, bounded differences on the two components at a maximizing $z$
-in (3) gives
+This score excludes $b$ from its own local count, even if it is sampled.
+For each fixed $b,z,t$ the expectation for $S=S_t$ is exactly
+$f_b(1-t+tz)$. At a point with $j$ contributing shifts the expected
+power is $(1-t+tz)^j$ by independence. Changing the label of $b$
+affects only the second term. Changing any other label affects at most
+$L^2$ summands in the first term by regularity and at most $u$ in
+the second. The change in $Y$ is at most $2 L^2/k+2k/N$.
+For each $B,b,t$ fix a maximizing $z$ in (3) before sampling.
+Since $\lambda_t\ge k^{-o(1)}$ uniformly in these scales, bounded
+differences on the two components gives
 $$
- \Pr\big[|Y_{S_t,z}(b)|<\lambda_t/2\mid b\notin S_t\big]
+ \Pr\big[|Y_{S_t,z}(b)-f_b(1-t+tz)|>\lambda_t/4\big]
  \le 4\exp(-k^{1-o(1)}).
 $$
-Thus one labeling works for every scale and every remaining $b$.
+Thus one labeling works for every scale and every $b$ in the given $B$.
 We may also impose $|S_t|\le2tT$ at every scale by binomial concentration
 and a union bound, using $T\ge k$.
 
-For any $S$ of size at most $T$ and $b\notin S$, the function
+For any $S$ of size at most $T$, the function
 $z\mapsto Y_{S,z}(b)$ on the unit disc is Lipschitz with constant
 $T L^2/k + kT/N\le L^5$. This follows from
 $|z^j-w^j|\le j|z-w|$ and the same intersection count.
@@ -159,13 +166,16 @@ Take a fixed $\lambda_t/(4L^5)$-net in that disc of size
 $O(L^{10}/\lambda_t^2)$. For each of its points Parseval and the first
 regularity bound imply
 $$
- \sum_{b\in G}|Y_{S,z}(b)|^2\le N L^2/k.
+ \sum_{b\notin S}|Y_{S,z}(b)|^2\le N L^2/k.
 $$
-Indeed the mean has been removed and the remaining Fourier multipliers
-have modulus at most $L/\sqrt k$. Hence, given $S_t$, all of
-$B\setminus S_t$ must lie in a known list of size at most
-$O((N/k)L^{12}\lambda_t^{-4})$, taking the union over net points of
-those $b$ with $|Y_{S_t,z}(b)|\ge\lambda_t/4$.
+Indeed, for $b\notin S$ the test is the centered sum of the common
+function $x\mapsto W(x)z^{r_{P,S}(x)}$ over the translate, divided by
+$k$. Its nonconstant Fourier multipliers have modulus at most $L/\sqrt k$
+and removing $b\in S$ from the sum of squares can only decrease it.
+Hence, given $S_t$, all of $B\setminus S_t$ lie in a known list of
+size at most $O((N/k)L^{12}\lambda_t^{-4})$, taking the union over
+net points of those $b\notin S_t$ with
+$|Y_{S_t,z}(b)|\ge\lambda_t/2$.
 
 First specify $S_{t_0}$ naively in $O(t_0 T\log N)=O(T h^2)$
 nats. For each dyadic step specify $S_{2t}\setminus S_t$ from the
@@ -219,6 +229,12 @@ $$
  (ek/q)^q k^{-q/5}\le\exp(-q L/6)
 $$
 since $\log(k/q)=O(h)$. It is impossible if $q>s$.
+
+The finite count in `replacement_failure_count` uses the unnormalized
+row threshold $r=N\\xi/(2k)$ and $e=\\lfloor N k^{-1/5}\\rfloor$. With
+$I$ indexing the candidates and later assignments, the count of bad
+injective words is at most $|I|\\binom{s}{q}e^q N^{s-q}$ when $q\\le s$,
+and zero otherwise. Divide by $N^s$ before conditioning on distinctness.
 
 This estimate survives the union over all candidates for that $P,W$,
 all assignments of later representatives, and all blocks. Indeed,

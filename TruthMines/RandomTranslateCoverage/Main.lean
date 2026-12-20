@@ -1,7 +1,9 @@
 module
 
 public import TruthMines.RandomTranslateCoverage.Parameters
-public import TruthMines.RandomTranslateCoverage.Privacy
+public import TruthMines.RandomTranslateCoverage.Candidates
+public import TruthMines.RandomTranslateCoverage.RareRows
+public import TruthMines.RandomTranslateCoverage.Slice
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -141,7 +143,8 @@ theorem profile_of_blocks {k : ℕ} {C : ℝ}
   · exact relative_error_bound (C := C) hh hd (total_error_bound hC hh (by positivity) hm)
 
 /-- Remaining probabilistic step. The representative map must be fixed
-before sampling the source. It can depend on the order, size and budget. -/
+before sampling the source. Count injective failures in the full product
+space, so exterior rows may be fixed while keeping the hidden rows independent. -/
 theorem simultaneous_block_probability :
     ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k → ∀ N : ℕ, ∀ [NeZero N], k ^ 2 ≤ N →
       ∀ C : ℝ, 1 ≤ C →
@@ -149,9 +152,7 @@ theorem simultaneous_block_probability :
       N * exp (2 * C) * h ^ 20 ≤ (k : ℝ) ^ 2 * log k →
       ∃ rep : Finset (ZMod N) → Finset (ZMod N),
         (∀ B : Finset (ZMod N), B.card ≤ ⌊C * N / k⌋₊ → (rep B).card = B.card) ∧
-        let Ω := (univ : Finset (ZMod N)).powersetCard k
-        open scoped Classical in
-        1 - 1 / h ≤ ((Ω.filter (AdmitsBlocks rep k C)).card : ℝ) / Ω.card := by
+        2 * h * (distinctFailures k (AdmitsBlocks rep k C)).card ≤ (N : ℝ) ^ k := by
   sorry
 
 /-- Simultaneous sharp coverage up to a growing budget, including sources
@@ -172,7 +173,8 @@ theorem sharp_random_translate_coverage :
   intro k hk N _ hN C hC h hr
   obtain ⟨⟨h0, h1⟩, h2⟩ := (and_congr_left' (max_le_iff)).mp (max_le_iff.mp hk)
   obtain ⟨rep, hrep, hprob⟩ := h₀ k h0 N hN C hC hr
-  apply hprob.trans
+  have hpos : 0 < log (log k) := lt_of_lt_of_le (by norm_num) (h₁ k h1)
+  apply (exact_slice _ hpos hN hprob).trans
   refine div_le_div_of_nonneg_right (Nat.cast_le.mpr (card_le_card ?_)) (by positivity)
   intro A hA
   obtain ⟨hΩ, he⟩ := mem_filter.mp hA
