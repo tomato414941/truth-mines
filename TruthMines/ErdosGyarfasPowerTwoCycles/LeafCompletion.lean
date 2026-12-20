@@ -34,6 +34,22 @@ theorem degree_induce_erase_one {V : Type*} [Fintype V] [DecidableEq V]
     omega
   · simp [hx]
 
+/-- Induction on a set containing all neighbours preserves a vertex's degree.
+The finite enumeration of the induced vertex type can be arbitrary. -/
+theorem degree_induce_eq_full_neighbors {V : Type*} [Fintype V]
+    (H : SimpleGraph V) [DecidableRel H.Adj] {S : Set V} [Fintype S]
+    [DecidableRel (H.induce S).Adj] (v : S) (hs : ∀ w, H.Adj v.1 w → w ∈ S) :
+    (H.induce S).degree v = H.degree v.1 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
+  refine Finset.card_bij (fun w _ => w.1) (fun w hw => ?_) (fun _ _ _ _ h => Subtype.ext h)
+    (fun w hw => ?_)
+  · rw [SimpleGraph.mem_neighborFinset] at hw ⊢
+    exact hw
+  · rw [SimpleGraph.mem_neighborFinset] at hw
+    refine ⟨⟨w, hs w hw⟩, ?_, rfl⟩
+    rw [SimpleGraph.mem_neighborFinset]
+    exact hw
+
 /-- An induced subgraph inherits the absence of dyadic cycles. -/
 theorem no_powerOfTwoCycle_induce {V : Type*} {K : SimpleGraph V} {S : Set V}
     (hno : ¬ HasPowerOfTwoCycle K) : ¬ HasPowerOfTwoCycle (K.induce S) := by

@@ -147,6 +147,32 @@ theorem exists_minimalErdosGyarfasCounterexample
     exact hmin_e (let _ : DecidableRel G'.Adj := inst'; G'.edgeFinset.card) hlt
       ⟨G', inst', hG', rfl⟩
 
+/-- Order-minimality without an edge-count or other tie-breaking condition. -/
+def IsVertexMinimalErdosGyarfasCounterexample {n : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] : Prop :=
+  IsErdosGyarfasCounterexample G ∧
+  (∀ (m : ℕ), m < n →
+    ∀ (G' : SimpleGraph (Fin m)) [DecidableRel G'.Adj], ¬ IsErdosGyarfasCounterexample G')
+
+/-- At the order of any vertex-minimum counterexample, a lexicographic minimum
+also exists. This transfers statements depending only on the minimum order. -/
+theorem exists_lex_minimum_at_vertex_minimum_order {n : ℕ} {G : SimpleGraph (Fin n)}
+    [DecidableRel G.Adj] (hG : IsVertexMinimalErdosGyarfasCounterexample G) :
+    ∃ (G' : SimpleGraph (Fin n)) (_ : DecidableRel G'.Adj), IsMinimalErdosGyarfasCounterexample G' := by
+  classical
+  obtain ⟨m, K, iK, hK⟩ := exists_minimalErdosGyarfasCounterexample (by
+    intro h
+    exact hG.1.2.2 (h n hG.1.1 G hG.1.2.1))
+  let _ : DecidableRel K.Adj := iK
+  have hmn : m ≤ n := by
+    by_contra! hl
+    exact hK.2.1 n hl G hG.1
+  have hnm : n ≤ m := by
+    by_contra! hl
+    exact hG.2 m hl K hK.1
+  obtain rfl : m = n := hmn.antisymm hnm
+  exact ⟨K, iK, hK⟩
+
 private def transportGraph {α β : Type*} (e : α ≃ β) (H : SimpleGraph α) : SimpleGraph β where
   Adj b₁ b₂ := H.Adj (e.symm b₁) (e.symm b₂)
   symm := ⟨fun _ _ h => h.symm⟩

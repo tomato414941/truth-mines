@@ -66,7 +66,8 @@ theorem exists_graph_of_optional_pairing_centres {V : Type*} [DecidableEq V]
     (hnoG : ¬ HasPowerOfTwoCycle G) :
     ∃ (K : SimpleGraph ↥S) (_ : DecidableRel K.Adj),
       ¬ HasPowerOfTwoCycle K ∧
-      ∀ x, K.degree x = (Finset.univ.filter fun y : ↥T => x ∈ P y).card := by
+      (∀ x, K.degree x = (Finset.univ.filter fun y : ↥T => x ∈ P y).card) ∧
+      ∀ x z, K.Adj x z → ∃ y, x ∈ P y ∧ z ∈ P y := by
   classical
   let T₀ : Finset ↥T := Finset.univ.filter fun y => (P y).card = 2
   let T₁ := T₀.map (Function.Embedding.subtype (fun y => y ∈ T))
@@ -79,7 +80,7 @@ theorem exists_graph_of_optional_pairing_centres {V : Type*} [DecidableEq V]
     have hez : z = e y := Subtype.ext hzy
     exact hez ▸ hz
   have hcardP (y : ↥T₁) : (P (e y)).card = 2 := (Finset.mem_filter.mp (he y)).2
-  obtain ⟨K, ik, hk, hd, _⟩ := exists_graph_of_pairing_centres G
+  obtain ⟨K, ik, hk, hd, hPath⟩ := exists_graph_of_pairing_centres G
     (fun y hy => hout y (hm ⟨y, hy⟩)) (fun y => P (e y)) hcardP
     (fun y => hAdj (e y)) hnoG
   let _ : DecidableRel K.Adj := ik
@@ -97,7 +98,10 @@ theorem exists_graph_of_optional_pairing_centres {V : Type*} [DecidableEq V]
         · exact Finset.mem_filter.mpr ⟨Finset.mem_univ y, htwo⟩
       refine ⟨⟨y.1, Finset.mem_map.mpr ⟨y, hpy, rfl⟩⟩, ?_, Subtype.ext rfl⟩
       exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  exact ⟨K, ik, hk, hdegree⟩
+  refine ⟨K, ik, hk, hdegree, ?_⟩
+  intro x z h
+  obtain ⟨y, hy⟩ := hPath x z h
+  exact ⟨e y, hy⟩
 
 /-- A nonempty compression below half the order cannot have just one positive
 degree defect, including a leaf. -/
@@ -110,7 +114,7 @@ theorem no_optional_pairing_with_one_positive_defect {n : ℕ} {Gmin : SimpleGra
     (x : ↥S) (hx : 0 < (Finset.univ.filter fun y : ↥T => x ∈ P y).card)
     (hdeg : ∀ z : ↥S, z ≠ x → 3 ≤ (Finset.univ.filter fun y : ↥T => z ∈ P y).card) :
     False := by
-  obtain ⟨K, ik, hk, hd⟩ := exists_graph_of_optional_pairing_centres G hout P hP hAdj hnoG
+  obtain ⟨K, ik, hk, hd, _⟩ := exists_graph_of_optional_pairing_centres G hout P hP hAdj hnoG
   let _ : DecidableRel K.Adj := ik
   exact minimal_counterexample_no_small_one_defect_positive hG (K := K)
     (by simpa only [Fintype.card_coe] using hcard) x (by rwa [hd])

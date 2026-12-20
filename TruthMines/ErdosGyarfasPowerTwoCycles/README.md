@@ -38,15 +38,17 @@ All proofs are pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
 3. **Integer Farkas closure**: Combining $\ell_2 + 3 \le 2(h_4 + h_5)$, $B_p + q_{5,4} + q_{5,5} + B_o + 3 \le 2(h_4 + h_5)$, $\ell_{1p} \le 3 B_p + 3\ell_0$, $3\ell_{1co} \le 11 B_o$, $3 q_{5,4} + 2 q_{5,5} \le 4 h_4$, and $q_{5,5} \le 2 h_5$ with weights $(127, 66, 18, 6, 8, 8)$ yields $218 m + 579 \le 418 n$, and parity gives $109 m + 290 \le 209 n$ (and $109 m + 483 \le 209 n$ when $h \ge 6$).
 
 
-## Draft target: cyclic bipartite shores of at most five deficits
+## Cyclic bipartite shores: at most five deficits or one-sided six
 
-`BipartiteShoreTargetConjecture` is a proposition specifying an **unproved Lean
-target**, not an assumption or an established theorem. It excludes proper cyclic
-bipartite subcubic subgraphs of an unrestricted minimum counterexample when the
-total deficit below degree three is at most five, and when it is six with all
-deficient vertices on one side. For an induced shore in an ambient cubic graph,
-the deficit counts the edges leaving the shore. In particular this does not
-exclude tree shores, such as the two ends of an edge.
+The early-draft specification `BipartiteShoreTargetConjecture` is proved
+as `bipartiteShoreTargetConjecture_proved` in `BipartiteShoreTheorem.lean`.
+The stronger statement `vertex_minimum_excludes_subcubic_bipartite_small_deficit`
+requires only that the auxiliary graph be dyadic-free and smaller than the
+vertex-minimum counterexample; it need not embed into the counterexample.
+It excludes cyclic bipartite subcubic graphs with total deficit at most
+five, or at most six with all deficient vertices on one side. For an
+induced shore in a cubic graph the deficit counts edges crossing the cut.
+This does not exclude tree shores or balanced six-deficit shores.
 
 The range of new interest is the four-edge, five-edge and one-sided six-edge
 cases. [Power-of-two cycles in Petersen covers and sparse graphs, Theorem 7.3
@@ -63,7 +65,7 @@ gadget reductions. This target is not the surface-embedding statement in
 [#917](https://github.com/tomato414941/truth-mines/pull/917), and does not solve
 general Erdős Problem #64 or the balanced six-deficit case.
 
-### Proof strategy to formalize
+### Descent proof
 
 1. Restrict to a component containing a cycle and prune vertices of degree zero
    or one. This preserves the cycle and never increases the total deficit. The
@@ -129,5 +131,16 @@ the kernel dimension by twice the number of high blocks minus two via
 Chevalley–Warning. This differs from Theorem 7.5 of
 [Power-of-two cycles in Petersen covers and sparse graphs](https://hexagonmath.org/pdf/2612.01080v1#page=15),
 which chooses local linear spaces with nonzero weights at least three
-before imposing parity. Neither complete shore theorem nor an arbitrary
-minimum-degree-three result is established by these intermediate statements.
+before imposing parity. The arbitrary-degree three-defect obstruction is
+proved in
+`CyclicShorePruning.lean`, in
+`vertex_minimum_excludes_cyclic_bipartite_shore_three_defects`. If an
+unrestricted vertex-minimum counterexample has order n, a dyadic-free
+bipartite graph of order at most n with at most three vertices of degree
+below three is acyclic. There is no maximum degree assumption and the
+auxiliary graph need not embed in the counterexample. The numerical form
+in `ShoreForestOrder.lean` bounds the order of such a shore by 1, 2, or 4
+when at most 1, 2, or 3 vertices are affected. The direct corollary in
+`LowDegreeBipartizingVertex.lean` shows that any vertex whose removal makes
+a vertex-minimum counterexample bipartite has degree at least six. These
+statements impose no maximum-degree assumption on the minimum counterexample.

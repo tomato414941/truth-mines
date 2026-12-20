@@ -19,7 +19,7 @@ theorem paired_incidence_has_two_defects {n : ℕ} {Gmin : SimpleGraph (Fin n)}
     let w (x : ↥S) := (Finset.univ.filter fun y : ↥T => x ∈ P y).card
     ∃ a b : ↥S, a ≠ b ∧ (w a = 1 ∨ w a = 2) ∧ (w b = 1 ∨ w b = 2) := by
   classical
-  obtain ⟨K, ik, hk, hd⟩ := exists_graph_of_optional_pairing_centres H hout P hP hAdj hno
+  obtain ⟨K, ik, hk, hd, _⟩ := exists_graph_of_optional_pairing_centres H hout P hP hAdj hno
   let _ : DecidableRel K.Adj := ik
   change ∃ a b, a ≠ b ∧ _ ∧ _
   simp only [← hd]
