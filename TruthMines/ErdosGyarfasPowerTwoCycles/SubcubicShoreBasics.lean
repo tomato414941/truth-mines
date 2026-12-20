@@ -82,6 +82,25 @@ theorem acyclic_edges_add_one_le_card {V : Type*} [Fintype V] [Nonempty V]
   have hc := ht.card_edgeFinset
   omega
 
+/-- A subcubic graph with an edge and total deficit below the forest
+edge lower bound contains a cycle. -/
+theorem subcubic_has_cycle_of_deficit_lt_edges_add_three {V : Type*} [Fintype V]
+    {H : SimpleGraph V} [DecidableRel H.Adj] (hHi : ∀ v, H.degree v ≤ 3)
+    (hDef : subcubicDeficit H < H.edgeFinset.card + 3) (hEdge : ∃ a b, H.Adj a b) :
+    ∃ (v : V) (p : H.Walk v v), p.IsCycle := by
+  classical
+  by_contra! ha
+  obtain ⟨a, _, _⟩ := hEdge
+  let : Nonempty V := ⟨a⟩
+  have hEdgeBound := acyclic_edges_add_one_le_card H (by intro v p; exact ha v p)
+  have hdeg : (∑ v, H.degree v) + subcubicDeficit H = 3 * Fintype.card V := by
+    rw [subcubicDeficit, ← Finset.sum_add_distrib, ← Finset.card_univ]
+    calc
+      _ = ∑ _v : V, (3 : ℕ) := Finset.sum_congr rfl (fun v _ => by have h := hHi v; omega)
+      _ = _ := by simp [Nat.mul_comm]
+  rw [H.sum_degrees_eq_twice_card_edges] at hdeg
+  omega
+
 /-- Three or fewer total deficits cannot occur in a subcubic forest
 containing an edge. -/
 theorem subcubic_has_cycle_of_edge_and_deficit_le_three {V : Type*} [Fintype V]

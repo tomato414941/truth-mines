@@ -37,6 +37,7 @@ theorem exists_three_colour_compressed_shore {V : Type u} [DecidableEq V]
       Fintype.card W ≤ Y.card ∧ ¬ HasPowerOfTwoCycle J ∧
       (∀ a b, J.Adj a b → d a ≠ d b) ∧ (∀ v, J.degree v ≤ 3) ∧
       subcubicDeficit J ≤ k ∧ (∃ a b, J.Adj a b) ∧
+      ((Finset.univ.filter fun x => (P x).card = 3).card ≤ J.edgeFinset.card) ∧
       ((∀ x, (P x).card = 3) → ∀ v, 2 ≤ J.degree v) := by
   classical
   let D : Finset ↥X := Finset.univ.filter fun x => (P x).card = 2
@@ -72,10 +73,10 @@ theorem exists_three_colour_compressed_shore {V : Type u} [DecidableEq V]
     obtain ⟨x, hx, _⟩ := hPath a b hb
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp (hQR x hx)).2⟩
   have hE (v : ↥(E : Set ↥Y)) : c v.1 ≠ i := (Finset.mem_filter.mp v.2).2
+  have hFull (v : ↥(E : Set ↥Y)) : J.degree v = K.degree v.1 :=
+    degree_induce_eq_full_neighbors K v (fun w hw => hOnE (K.mem_support.mpr ⟨v.1, hw.symm⟩))
   have hDeg (v : ↥(E : Set ↥Y)) : J.degree v = ((reverseIncidence P v.1).filter usable).card := by
-    have he : J.degree v = K.degree v.1 :=
-      degree_induce_eq_full_neighbors K v (fun w hw => hOnE (K.mem_support.mpr ⟨v.1, hw.symm⟩))
-    rw [he, hKd]
+    rw [hFull, hKd]
     apply congrArg Finset.card
     ext x
     by_cases hx : usable x <;> simp [Q, R, hx, hE v, reverseIncidence]
@@ -144,8 +145,34 @@ theorem exists_three_colour_compressed_shore {V : Type u} [DecidableEq V]
       exact Finset.card_pos.mpr ⟨x, by simp [reverseIncidence, hr, y', (Finset.mem_filter.mp hy).1]⟩
     obtain ⟨z, hz⟩ := (J.degree_pos_iff_exists_adj y').mp hPos
     exact ⟨y', z, hz⟩
+  have hCount : ((Finset.univ.filter fun x => (P x).card = 3).card) ≤ J.edgeFinset.card := by
+    have hSumRet : (∑ y, J.degree y) = ∑ y, K.degree y := by
+      simp only [hFull]
+      calc
+        _ = ∑ y ∈ E, K.degree y := Finset.sum_attach E (fun y => K.degree y)
+        _ = _ := Finset.sum_subset (Finset.subset_univ E) (by
+          intro y _ hy
+          by_contra hpos
+          exact hy (hOnE ((K.degree_pos_iff_mem_support y).mp (Nat.pos_of_ne_zero hpos))))
+    have hSumRows : (∑ y, K.degree y) = ∑ x : ↥X, (Q x).card := by
+      simp only [hKd, Finset.card_filter]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro x _
+      rw [← Finset.card_filter, Finset.filter_univ_mem]
+    have hCubicLower : 2 * ((Finset.univ.filter fun x => (P x).card = 3).card) ≤
+        ∑ x : ↥X, (Q x).card := by
+      rw [Finset.card_filter, Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro x _
+      by_cases hx : (P x).card = 3
+      · have hr : usable x := retained_count_of_three_colours (P x) c hx (hThree x hx) i
+        simpa [Q, hx, hr] using hr.ge
+      · simp [hx]
+    rw [← hSumRows, ← hSumRet, J.sum_degrees_eq_twice_card_edges] at hCubicLower
+    omega
   refine ⟨↥(E : Set ↥Y), inferInstance, J, inferInstance, d,
-    hSize, no_powerOfTwoCycle_induce hKNo, hBip, hUpper, hDef.trans_le hi, hEdge, ?_⟩
+    hSize, no_powerOfTwoCycle_induce hKNo, hBip, hUpper, hDef.trans_le hi, hEdge, hCount, ?_⟩
   intro hAll v
   have hUse (x : ↥X) : usable x :=
     retained_count_of_three_colours (P x) c (hAll x) (hThree x (hAll x)) i

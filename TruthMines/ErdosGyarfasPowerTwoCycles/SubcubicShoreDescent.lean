@@ -27,7 +27,7 @@ private theorem card_filter_subtype {V : Type*} (X : Finset V)
   · obtain ⟨hzX, hp⟩ := Finset.mem_filter.mp hz
     exact ⟨⟨z, hzX⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩, rfl⟩
 
-private theorem card_bipartite_incidence_row {V : Type*} [Fintype V]
+theorem card_bipartite_incidence_row {V : Type*} [Fintype V]
     {H : SimpleGraph V} [DecidableRel H.Adj] {X Y : Finset V}
     (hB : H.IsBipartiteWith (X : Set V) (Y : Set V)) (y : ↥Y) :
     (Finset.univ.filter fun x : ↥X => H.Adj x.1 y.1).card = H.degree y.1 := by
@@ -234,7 +234,7 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
       card_filter_subtype Y (fun v => H.degree v = 2)]
     change 2 * (qa + qb) < 3 * (k + 1)
     rcases hP with h | h | h <;> simp [k, h.1, h.2]
-  obtain ⟨W, iW, J, iJ, d, hCardW, hNoJ, hd, hSubJ, hDefJ, hEdge, hMinJ⟩ :=
+  obtain ⟨W, iW, J, iJ, d, hCardW, hNoJ, hd, hSubJ, hDefJ, hEdge, _, hMinJ⟩ :=
     exists_three_colour_compressed_shore hNo hOutX P hAdj
       (fun x => by rw [hPSize]; have a := hLo x.1; have b := hHi x.1; omega)
       ⟨⟨hCubic.choose, hAX hCubic.choose_spec⟩, by rw [hPSize]; exact (Finset.mem_filter.mp hCubic.choose_spec).2⟩

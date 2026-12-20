@@ -51,7 +51,7 @@ it may have the same order or even be larger.
 It excludes cyclic bipartite subcubic graphs with total deficit at most
 five, or at most six with all deficient vertices on one side. For an
 induced shore in a cubic graph the deficit counts edges crossing the cut.
-This does not exclude tree shores or balanced six-deficit shores.
+This does not exclude tree shores. Balanced six-deficit shores have the separate reduction below.
 
 The range of new interest is the four-edge, five-edge and one-sided six-edge
 cases. [Power-of-two cycles in Petersen covers and sparse graphs, Theorem 7.3
@@ -179,3 +179,38 @@ This conclusion is about the unrestricted vertex minimum; it is not a
 proof of the conjecture for arbitrary cubic graphs that can be made
 bipartite by deleting at most three edges. It makes no claim about a
 minimum taken only among cubic graphs.
+
+### Balanced six deficits reduce to two
+
+`vertex_minimum_balanced_six_cyclic_shore_to_two_defects` in
+`BalancedSixShore.lean` applies to a dyadic-free cyclic bipartite
+subcubic graph of order `m >= 10`, with three units of deficit in
+each part and `2 * m + 4 < 3 * n`. It produces a simple dyadic-free
+graph of order at most `floor((m + 2) / 3)`, cubic except at precisely
+two degree-two vertices. The resulting graph need not be bipartite.
+The hexagon and the theta made of three length-three paths have six
+balanced deficits and no dyadic cycle; the theorem does not exclude
+those smaller shores.
+
+Prune a leaf or isolated vertex first: doing so preserves a cycle and
+leaves at most five deficits, which the preceding theorem excludes.
+The ordinary incidence columns of the resulting shore give a
+three-dimensional binary quotient. A missing nonzero quotient label
+permits the earlier two-bit compression, so the row and omitted-port
+labels together use all seven nonzero labels. The first and second
+moments of the seven functional weights on the six boundary labels
+yield a functional of weight at most two, unless the six labels are
+distinct. In the latter case, a label shared by a row and an omitted
+port gives a unit response with one deficient branch. Otherwise the
+row labels form four points with at most one three-point zero-sum line,
+and deleting the deficient star at a row off that line leaves at most
+five deficits or six on one side. Both compression cases account
+exactly for the two resulting losses.
+
+[Power-of-two cycles in Petersen covers and sparse graphs, §§6–7](https://hexagonmath.org/pdf/2612.01080v1#page=11)
+treats two-defect graphs and binary suppression.
+[Matched residual shores](https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/residual-four-divisible-cycles/)
+study the stronger exclusion of cycles divisible by four under matching
+hypotheses. The reduction here uses only a balanced six-deficit
+bipartite input without dyadic cycles; it does not eliminate
+general two-defect graphs or prove Erdős Problem #64.

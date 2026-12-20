@@ -19,19 +19,22 @@ open scoped BigOperators
 
 private abbrev TwoBits := Fin 2 → ZMod 2
 
-private theorem exists_binary_boundary_map {A B : Type*} [Fintype A] [Fintype B]
+/-- A binary incidence range of prescribed codimension has a coordinate
+quotient of that dimension. -/
+theorem exists_binary_boundary_quotient {A B : Type*} [Fintype A] [Fintype B]
+    (d : ℕ)
     (M : (A → ZMod 2) →ₗ[ZMod 2] (B → ZMod 2))
-    (hM : Injective M) (hcard : Fintype.card B = Fintype.card A + 2) :
-    ∃ L : (B → ZMod 2) →ₗ[ZMod 2] TwoBits,
+    (hM : Injective M) (hcard : Fintype.card B = Fintype.card A + d) :
+    ∃ L : (B → ZMod 2) →ₗ[ZMod 2] (Fin d → ZMod 2),
       Surjective L ∧ LinearMap.ker L = LinearMap.range M := by
   let U := LinearMap.range M
   have hU : Module.finrank (ZMod 2) U = Fintype.card A := by
     rw [LinearMap.finrank_range_of_inj hM, Module.finrank_fintype_fun_eq_card]
-  have hquot : Module.finrank (ZMod 2) ((B → ZMod 2) ⧸ U) = 2 := by
+  have hquot : Module.finrank (ZMod 2) ((B → ZMod 2) ⧸ U) = d := by
     have h := U.finrank_quotient_add_finrank
     rw [hU, Module.finrank_fintype_fun_eq_card, hcard] at h
     omega
-  let E : ((B → ZMod 2) ⧸ U) ≃ₗ[ZMod 2] TwoBits :=
+  let E : ((B → ZMod 2) ⧸ U) ≃ₗ[ZMod 2] (Fin d → ZMod 2) :=
     LinearEquiv.ofFinrankEq _ _ (by
       rw [hquot, Module.finrank_fintype_fun_eq_card, Fintype.card_fin])
   refine ⟨E.toLinearMap.comp U.mkQ, E.surjective.comp U.mkQ_surjective, ?_⟩
@@ -55,25 +58,18 @@ private theorem boundaryColor_rainbow :
       ∀ d : Fin 3, (a = d ∧ b ≠ d ∧ c ≠ d) ∨
         (a ≠ d ∧ b = d ∧ c ≠ d) ∨ (a ≠ d ∧ b ≠ d ∧ c = d) := by decide
 
-/-- A binary incidence map with two more rows than columns can certify proper
-three-colour boundary labels. A cubic column sees every colour once, and an omitted
-two-entry column outside the image sees two different colours. -/
-theorem exists_three_color_boundary_labels {A B D : Type*} [Fintype A] [Fintype B]
-    [DecidableEq B] (M : (A → ZMod 2) →ₗ[ZMod 2] (B → ZMod 2))
-    (N : A → Finset B) (P : D → Finset B)
-    (hM : Injective M) (hcard : Fintype.card B = Fintype.card A + 2)
+/-- A linear two-bit label map gives the three-colour boundary data when
+the cubic columns vanish and the coordinate units and two-entry cuts do not. -/
+theorem exists_three_color_boundary_labels_of_map {A B D : Type*} [DecidableEq B]
+    (L : (B → ZMod 2) →ₗ[ZMod 2] TwoBits) (N : A → Finset B) (P : D → Finset B)
     (hN : ∀ a, (N a).card = 3)
-    (hcol : ∀ a, (∑ b ∈ N a, Pi.single b (1 : ZMod 2)) ∈ LinearMap.range M)
+    (hcol : ∀ a, L (∑ b ∈ N a, Pi.single b (1 : ZMod 2)) = 0)
     (hP : ∀ d, (P d).card = 2)
-    (hcut : ∀ d, (∑ b ∈ P d, Pi.single b (1 : ZMod 2)) ∉ LinearMap.range M)
-    (hunit : ∀ b, Pi.single b (1 : ZMod 2) ∉ LinearMap.range M) :
+    (hcut : ∀ d, L (∑ b ∈ P d, Pi.single b (1 : ZMod 2)) ≠ 0)
+    (hLne : ∀ b, L (Pi.single b (1 : ZMod 2)) ≠ 0) :
     ∃ c : B → Fin 3, (∀ a i, ∃! b, b ∈ N a ∧ c b = i) ∧
       ∀ d, Set.InjOn c ↑(P d) := by
   classical
-  obtain ⟨L, -, hL⟩ := exists_binary_boundary_map M hM hcard
-  have hLne (b : B) : L (Pi.single b 1) ≠ 0 := by
-    intro h
-    exact hunit b (hL ▸ LinearMap.mem_ker.mpr h)
   choose c hc using fun b => boundaryColor_surj_nonzero _ (hLne b)
   refine ⟨c, ?_, ?_⟩
   · intro a i
@@ -81,7 +77,7 @@ theorem exists_three_color_boundary_labels {A B D : Type*} [Fintype A] [Fintype 
     have hz : (∑ b ∈ N a, boundaryColor (c b)) = 0 := by
       simp only [hc]
       rw [← map_sum]
-      exact LinearMap.mem_ker.mp (hL.symm ▸ hcol a)
+      exact hcol a
     rw [heq, Finset.sum_insert (by simp [hpq, hpr]), Finset.sum_insert (by simp [hqr]),
       Finset.sum_singleton, ← add_assoc] at hz
     rcases boundaryColor_rainbow _ _ _ hz i with h | h | h
@@ -108,8 +104,6 @@ theorem exists_three_color_boundary_labels {A B D : Type*} [Fintype A] [Fintype 
     have hcne : c p ≠ c q := by
       intro hc_eq
       apply hcut d
-      rw [← hL]
-      apply LinearMap.mem_ker.mpr
       rw [map_sum, heq, Finset.sum_insert (by simp [hpq]), Finset.sum_singleton,
         ← hc p, ← hc q, hc_eq]
       exact funext fun j => CharTwo.add_self_eq_zero _
@@ -120,6 +114,29 @@ theorem exists_three_color_boundary_labels {A B D : Type*} [Fintype A] [Fintype 
     · exact (hcne he).elim
     · exact (hcne he.symm).elim
     · rfl
+
+/-- A binary incidence map with two more rows than columns can certify proper
+three-colour boundary labels. A cubic column sees every colour once, and an omitted
+two-entry column outside the image sees two different colours. -/
+theorem exists_three_color_boundary_labels {A B D : Type*} [Fintype A] [Fintype B]
+    [DecidableEq B] (M : (A → ZMod 2) →ₗ[ZMod 2] (B → ZMod 2))
+    (N : A → Finset B) (P : D → Finset B)
+    (hM : Injective M) (hcard : Fintype.card B = Fintype.card A + 2)
+    (hN : ∀ a, (N a).card = 3)
+    (hcol : ∀ a, (∑ b ∈ N a, Pi.single b (1 : ZMod 2)) ∈ LinearMap.range M)
+    (hP : ∀ d, (P d).card = 2)
+    (hcut : ∀ d, (∑ b ∈ P d, Pi.single b (1 : ZMod 2)) ∉ LinearMap.range M)
+    (hunit : ∀ b, Pi.single b (1 : ZMod 2) ∉ LinearMap.range M) :
+    ∃ c : B → Fin 3, (∀ a i, ∃! b, b ∈ N a ∧ c b = i) ∧
+      ∀ d, Set.InjOn c ↑(P d) := by
+  classical
+  obtain ⟨L, -, hL⟩ := exists_binary_boundary_quotient 2 M hM hcard
+  have hLne (b : B) : L (Pi.single b 1) ≠ 0 := by
+    intro h
+    exact hunit b (hL ▸ LinearMap.mem_ker.mpr h)
+  exact exists_three_color_boundary_labels_of_map L N P hN
+    (fun a => LinearMap.mem_ker.mp (hL.symm ▸ hcol a)) hP
+    (fun d h => hcut d (hL ▸ LinearMap.mem_ker.mpr h)) hLne
 
 /-- The number of retained deficient vertices and discarded incidences when a
 colour is deleted. A degree-two centre with two different colours loses one
