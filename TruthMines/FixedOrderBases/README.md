@@ -238,7 +238,7 @@ that the position and slot can be read from the vertex at that mark.
 The global row sums the original unmasked first entries times their
 variables over all blocks. Subtract the known contributions away from
 $s$ and use this row to complete the block at $s$. Bounded corrections
-in the [integer box lemma](../CyclicTripleBasis/Shorten.lean) give
+in the [integer box lemma](../CyclicTripleBasis/LiftMatrix.lean) give
 exact coverage. The cost is at most $X$ points per vertex
 ([Frame.lean](Frame.lean) through [Good.lean](Good.lean)).
 
