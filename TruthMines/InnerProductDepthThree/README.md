@@ -1,0 +1,24 @@
+# Depth-Three Bounded-Fan-In Circuit Bounds for Inner Product (`k ≥ 3`)
+
+## Problem and Literature Context
+
+Let $\mathrm{IP}_n(x_1, \dots, x_n, y_1, \dots, y_n) = \bigoplus_{i=1}^n x_i y_i$ denote the $2n$-variable Inner Product modulo 2 function, and let $\mathrm{Size}_3^k(\mathrm{IP}_n)$ denote the minimum top fan-in of a depth-three $\Sigma_3^k$ (`OR ∘ AND ∘ OR_k`) circuit computing $\mathrm{IP}_n$.
+
+Determining $\mathrm{Size}_3^k(\mathrm{IP}_n)$ for $k \ge 3$—and specifically for $k = 3$—was posed as an open problem motivated by circuit depth reduction to $\Sigma_3^k$ (`NP` vs. `P/poly`):
+
+1. **Golovnev, Kulikov, and Williams** (*ITCS 2021*, `doi:10.4230/LIPIcs.ITCS.2021.24`, Lemma 21 & Open Problem 22) proved $2^{n/3} \le \mathrm{Size}_3^3(\mathrm{IP}_n) \le 3^{n/2} \approx 2^{0.7925 n}$ (and $\mathrm{Size}_3^k(\mathrm{IP}_n) \ge 2^{n/k}$ for all $k \ge 2$ by reduction to $n$-bit Parity via Paturi–Pudlák–Zane 1999) and asked to determine $\mathrm{Size}_3^3(\mathrm{IP}_n)$.
+2. **Frankl, Gryaznov, and Talebanfard** (*ITCS 2022*, `doi:10.4230/LIPIcs.ITCS.2022.72`, Lemma 27 & Section 5) and **Göös, Guan, and Mosnoi** (*MFCS 2023* / *Information and Computation* 300:105192, 2024, `doi:10.1016/j.ic.2024.105192`, Section 1.3) highlighted $k = 3$ as open, noting that $2^{n/3}$ remained the best known lower bound.
+3. **Amano** (*ISAAC 2023*, `doi:10.4230/LIPIcs.ISAAC.2023.7`, Theorem 1(2)) improved the $k = 3$ upper bound via integer programming on $5$-pair blocks to $\mathrm{Size}_3^3(\mathrm{IP}_n) \le 11^{n/5} \approx 2^{0.6919 n}$.
+4. **Gurumukhani, Kleber, Paturi, Rosin, and Talebanfard** (*CCC 2026*, `doi:10.4230/LIPIcs.CCC.2026.27` / `arXiv:2601.04446v2`, Section 5 Conclusions) settled $k = 2$ at $\tilde{\Theta}((9/5)^n)$ and stated that determining $\mathrm{Size}_3^k(\mathrm{IP}_n)$ for $k \ge 3$—including both upper bounds that scale with $k$ and any non-trivial lower bound argument for $k \ge 3$ beyond Parity's $2^{n/k}$—remains open.
+
+## Main Results (`TruthMines.InnerProductDepthThree`)
+
+- **`innerProduct_sigma3_three_lower`**: Every $\Sigma_3^3$ circuit $C$ computing $\mathrm{IP}_n$ ($n \ge 1$) satisfies $(13717/10000)^n - (1/10)^n \le 2 \cdot C.\text{length}$, improving the $k = 3$ lower-bound base from $2^{1/3} \approx 1.2599$ (exponent $1/3 \approx 0.3333$) to $1.3717$ (exponent $> 0.4559$).
+- **`innerProduct_sigma3_all_k_lower`**: Every $\Sigma_3^k$ circuit $C$ computing $\mathrm{IP}_n$ ($k \ge 2$, $n \ge 1$) satisfies $2^{(13 / (10 k)) n} - (3/8)^n \le 2 \cdot C.\text{length}$, improving the Parity exponent $n/k$ to $1.3 \, n/k$ uniformly for all $k \ge 2$.
+- **`innerProduct_sigma3_three_upper`**: For every $n \ge 1$, there exists a $\Sigma_3^3$ circuit computing $\mathrm{IP}_n$ (with at most $2n$ clauses per $3$-CNF) of top fan-in at most $2 (n + 1)^4 \cdot 2^{\lfloor n/2 \rfloor}$, improving Amano's $2^{0.6919 n}$ upper bound to $\tilde{O}(2^{0.5 n})$ and ruling out $\mathrm{IP}_n$ as a witness for $\alpha(3) = (\log_2 3)/4$.
+- **`innerProduct_sigma3_upper`**: For every $k \ge 4$ and $n \ge 1$, there exists a $\Sigma_3^k$ circuit computing $\mathrm{IP}_n$ of top fan-in at most $2 (n + 1)^3 \cdot 2^{\lfloor n / \lfloor k/2 \rfloor \rfloor}$, establishing $\log_2 \mathrm{Size}_3^k(\mathrm{IP}_n) = \Theta(n/k)$ across all $k \ge 3$.
+
+## Proof Strategy
+
+1. **Adaptive Pair-Pruned Satisfiability Coding Tree (Lower Bounds)**: For any permutation $\pi \in S_{2n}$ and consistent $k$-CNF $F$, traverse a binary decision tree that sets forced literals with weight $1$, branches on the first-arriving variable of each coordinate pair with probabilities $(1 - q_1, q_1)$, prunes $(0, 0)$ pairs by assigning weight $1$ to $1$ when the first variable is $0$ ($q_{2|0} = 1$), and branches with $(1 - q_{2|1}, q_{2|1})$ when the first variable is $1$. Every leaf $z \in \mathrm{sol}(F) \cap \{01, 10, 11\}^n$ has $2 d_2(z) + d_1(z)$ sensitive variables, each forced with probability $\ge 1/k$ (accounting for partner-arrival order when $q_1 \ne q_{2|1}$). Setting $q_1 = q_{2|1} = 5/7$ yields `innerProduct_sigma3_three_lower`, and setting $(q_1, q_{2|1}) = (3/4, 2/3)$ yields `innerProduct_sigma3_all_k_lower`.
+2. **Orbit-Covering and Block-Parity Pigeonhole Constructions (Upper Bounds)**: For $k = 3$, combine the 4-clause $3$-CNF building block $[x_u y_u = x_v y_v]$ across $\lfloor (n - 1)/2 \rfloor$ disjoint pairs with the elementary binomial bound $\binom{2a}{2j} \le 2^a \binom{a}{j}$ and deterministic greedy covering over the symmetry group $S_n \ltimes (\mathbb{Z}/2\mathbb{Z})^n$. For $k \ge 4$, partition the $n$ coordinate pairs into $\lceil n / \lfloor k/2 \rfloor \rceil$ blocks of size $\le \lfloor k/2 \rfloor$, pick the most populous odd-parity block-signature on each orbit by pigeonhole ($\ge 2^{-(\lceil n/r \rceil - 1)} \ge 2^{-\lfloor n/r \rfloor}$), and apply deterministic greedy orbit covering.
