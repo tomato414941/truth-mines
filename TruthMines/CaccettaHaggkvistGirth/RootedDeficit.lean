@@ -85,7 +85,56 @@ theorem two_old_inputs_for_exchange {D : Digraph V} {a u c e t x y : V}
   apply hind u c y hau hac hay huc huy'
   exact ⟨fun h => hxc (h.symm ▸ hxy), hc, h3.not_triangle hce hey⟩
 
-variable [Fintype V] [DecidableEq V]
+variable [Fintype V]
+
+/-- The number of inputs a target receives from the five displayed vertices,
+capped at two. Their order is the cyclic order, starting at the replaced vertex. -/
+def cappedFiveInputs (D : Digraph V) [DecidableRel D.Adj] (u v c e t y : V) : ℕ :=
+  min 2 ((if D.Adj u y then 1 else 0) + (if D.Adj v y then 1 else 0) +
+    (if D.Adj c y then 1 else 0) + (if D.Adj e y then 1 else 0) +
+    (if D.Adj t y then 1 else 0))
+
+/-- Replacing u by x in the directed pentagon u,v,c,e,t strictly decreases
+the total capped-input potential. The two old arcs t→u→v are replaced by
+t→x→v, and u→x is the second old input responsible for the strict drop. -/
+theorem pentagon_exchange_decreases {D : Digraph V} [DecidableRel D.Adj]
+    {a u v c e t x : V} (hfree : ¬ D.HasCycleAtMost 4) (hind : D.noIndependentThreeOut a)
+    (hau : D.Adj a u) (hac : D.Adj a c) (hae : D.Adj a e) (hax : D.Adj a x)
+    (huv : D.Adj u v) (hvc : D.Adj v c) (hce : D.Adj c e)
+    (het : D.Adj e t) (htu : D.Adj t u) (htx : D.Adj t x)
+    (hux : D.Adj u x) (hxv : D.Adj x v) :
+    (∑ y ∈ D.outNeighbors a, D.cappedFiveInputs x v c e t y) <
+    ∑ y ∈ D.outNeighbors a, D.cappedFiveInputs u v c e t y := by
+  have h3 : D.Is3Free := fun h => hfree (h.mono (by decide))
+  have huc : D.nonAdjacentPair u c :=
+    ⟨fun h => h3.not_adj_symm huv (h.symm ▸ hvc), no_four_return hfree hce het htu,
+      h3.not_triangle huv hvc⟩
+  have hue : D.nonAdjacentPair u e :=
+    ⟨fun h => h3.not_adj_symm htu (h.symm ▸ het), h3.not_triangle het htu,
+      no_four_return hfree huv hvc hce⟩
+  have hxc : ¬ D.Adj x c := no_four_return hfree hce het htx
+  have hxe : ¬ D.Adj x e := h3.not_triangle het htx
+  apply Finset.sum_lt_sum
+  · intro y hy
+    by_cases h₀ : D.Adj u y
+    · by_cases h₁ : D.Adj x y
+      · simp only [cappedFiveInputs, ite_eq_left h₀, ite_eq_left h₁, le_refl]
+      · simp only [cappedFiveInputs, ite_eq_left h₀, ite_eq_right h₁]
+        omega
+    · by_cases h₁ : D.Adj x y
+      · obtain ⟨hcy, hey⟩ := two_old_inputs_for_exchange hfree hind hau hac hae
+          (mem_outNeighbors.mp hy) huc hue hce het htx hux h₁ h₀ hxc hxe
+        simp only [cappedFiveInputs, ite_eq_right h₀, ite_eq_left h₁, ite_eq_left hcy, ite_eq_left hey]
+        omega
+      · simp only [cappedFiveInputs, ite_eq_right h₀, ite_eq_right h₁, le_refl]
+  · refine ⟨x, mem_outNeighbors.mpr hax, ?_⟩
+    have hvx := h3.not_adj_symm hxv
+    have hcx := h3.not_triangle hxv hvc
+    have hex := no_four_return hfree hxv hvc hce
+    simp [cappedFiveInputs, D.loopless, hux, htx, hvx, hcx, hex]
+
+
+variable [DecidableEq V]
 
 /-- Vertices at directed distance exactly two from the root. -/
 def strictSecondOut (D : Digraph V) [DecidableRel D.Adj] (a : V) : Finset V :=
