@@ -53,26 +53,6 @@ theorem grid_exponential_bound {q k D : ℕ} (hk : 1 ≤ k)
       have hh' := mul_le_mul_of_nonneg_left hh (show (0:ℝ)≤D by positivity)
       nlinarith only [hh'])
 
-theorem exp_far_above_grid {k m D : ℝ} (hk : 1024 ≤ k) (hm : 4*k ≤ m)
-    (hD : D ≤ 10^8*k^4) :
-    6*k*D+2 ≤ exp (m/2) := by
-  have k0 : 0 ≤ k := by linarith
-  have p := pow_div_factorial_le_exp (2*k) (show 0 ≤ 2*k by positivity) 10
-  have hbig : 10^14 ≤ k^5 := by
-    have h := pow_le_pow_left₀ (show (0:ℝ) ≤ 1024 by norm_num) hk 5
-    norm_num at h
-    linarith
-  have h1 : (10^14:ℝ)*k^5 ≤ k^10 := by
-    rw [show 10 = 5+5 by decide, pow_add]
-    exact mul_le_mul_of_nonneg_right hbig (by positivity)
-  have h2 : (6*k*D) ≤ (6*10^8:ℝ)*k^5 := by
-    have h := mul_le_mul_of_nonneg_left hD (show 0 ≤ 6*k by positivity)
-    nlinarith only [h]
-  norm_num [mul_pow, Nat.factorial] at p
-  have hq : (1:ℝ) ≤ k^5 := one_le_pow₀ (by linarith)
-  have ht := exp_le_exp.mpr (by linarith : 2*k ≤ m/2)
-  nlinarith only [p, ht, h1, h2, hq]
-
 theorem multiplicity_bit_budget {k : ℕ} (_hk : 1 ≤ k) :
     exp ((10:ℝ)^10 * k) ≤ (2:ℝ)^((10^11)*k) := by
   rw [← exp_log (by norm_num : (0:ℝ)<2), ← exp_nat_mul]
@@ -100,13 +80,12 @@ theorem multiplicity_far_above_grid {k m D : ℕ}
   nlinarith only [h,hm',hbound,show (0:ℝ) ≤ (k:ℝ)^5 by positivity]
 
 theorem centre_global_error {q k m D : ℕ} (hk : 1024 ≤ k)
-    (hm4 : 4*(k:ℝ) ≤ m) (hm : (m:ℝ) ≤ D)
+    (hm1 : (1:ℝ) ≤ m) (hp : 6*(k:ℝ)*D+2 ≤ exp ((m:ℝ)/2)) (hm : (m:ℝ) ≤ D)
     (hD : (D:ℝ) ≤ 10^8*(k:ℝ)^4) (hq : q ≤ 7 * 4^k) :
     (q:ℝ)^D * (exp (-exp ((m:ℝ)/2)) +
       exp (-(10:ℝ)*m*(k*D:ℕ)) +
       (4:ℝ)^m*(m:ℝ)*exp (-((2:ℝ)^((10^11)*k))/2)) < 1 := by
   have X := grid_exponential_bound (by omega : 1 ≤ k) (D:=D) hq
-  have hp := exp_far_above_grid (by exact_mod_cast hk) hm4 hD
   have hB := multiplicity_far_above_grid hk hm hD
   have hL := (family_exp_bounds m).2
   have hM : (m:ℝ) ≤ exp m := by linarith [add_one_le_exp (m:ℝ)]
@@ -126,7 +105,6 @@ theorem centre_global_error {q k m D : ℕ} (hk : 1024 ≤ k)
     rw [← exp_add]
     apply (exp_le_exp.mpr ?_).trans he2
     push_cast
-    have hm1 : (1:ℝ) ≤ m := by nlinarith [show (1024:ℝ)≤k by exact_mod_cast hk]
     have hD1 : (1:ℝ) ≤ D := hm1.trans hm
     have hk1 : (1:ℝ) ≤ k := by exact_mod_cast (show 1≤k by omega)
     have hprod : (1:ℝ) ≤ k*D := one_le_mul_of_one_le_of_one_le hk1 hD1

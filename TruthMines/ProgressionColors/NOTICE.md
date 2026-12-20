@@ -14,3 +14,15 @@ bound are proposed here.
 
 CentreProbability also factors the moment estimate into a version
 that works with either sign, for counting both weak and strict passes.
+
+Further changes to the shell construction appear in these files.
+
+- SignExtend and GeometryGlue omit unused lemmas.
+- Scale generalizes the index selection to a common base argument for
+  two geometric menus.
+- Mixing retains the integer coordinates of the sign sums and their
+  absolute bounds.
+- CentreBounds accepts the needed exponential inequality directly.
+  Construction adapts the application in CentreGlue to the new parameters.
+- Nested replaces fine coordinates on the listed blocks by the two
+  records, and uses the resulting zero step in the final contradiction.

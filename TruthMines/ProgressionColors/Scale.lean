@@ -14,32 +14,31 @@ public import Mathlib.Tactic.GCongr
 /-!
 # A finite geometric menu of scales
 
-The mesh is 4^i/D, and the index runs from zero to 5k inclusive.
-Its two endpoints suffice for the advertised energy sandwich.
+The mesh is 4^i/D for the sign matrices and 2^i/n for the block records.
+The same search works for both.
 -/
 
 @[expose] public section
 
 namespace TruthMines.ProgressionColors.Mixing
 
-private theorem scale_index (n : ℕ) {T : ℝ} (hT : 1 ≤ T) (hcap : T ≤ ((4:ℝ)^n)^2) :
-    ∃ i : Fin (n+1), ((4:ℝ)^i.val)^2 ≤ T ∧ T ≤ 16*((4:ℝ)^i.val)^2 := by
+theorem scale_index (n : ℕ) {b T : ℝ} (hb : 1 ≤ b) (hT : 1 ≤ T) (hcap : T ≤ (b^n)^2) :
+    ∃ i : Fin (n+1), (b^i.val)^2 ≤ T ∧ T ≤ b^2*(b^i.val)^2 := by
   classical
-  let P (i : ℕ) := ((4:ℝ)^i)^2 ≤ T
+  let P (i : ℕ) := (b^i)^2 ≤ T
   have hp : P 0 := by simpa [P] using hT
   let i := Nat.findGreatest P n
   have hi : P i := Nat.findGreatest_spec (Nat.zero_le n) hp
   have hin : i ≤ n := Nat.findGreatest_le n
   refine ⟨⟨i,Nat.lt_succ_of_le hin⟩,hi,?_⟩
-  change T ≤ 16*((4:ℝ)^i)^2
+  change T ≤ b^2*(b^i)^2
   rcases hin.eq_or_lt with he | hl
   · rw [he]
-    exact hcap.trans (le_mul_of_one_le_left (sq_nonneg _) (by norm_num))
+    exact hcap.trans (le_mul_of_one_le_left (sq_nonneg _) (one_le_pow₀ hb))
   · have hg : ¬P (i+1) := Nat.findGreatest_is_greatest (Nat.lt_succ_self i) hl
     have hu := lt_of_not_ge hg
-    rw [pow_succ (4:ℝ) i,mul_pow] at hu
-    linarith only [hu]
-
+    rw [pow_succ' b i,mul_pow] at hu
+    exact hu.le
 
 /-- Choose a scale from a single menu for all energies in the range.
 The radius 4^w / D is positive and never below 1/D. -/
@@ -60,7 +59,8 @@ theorem scale_select {D k q : ℕ} (hD : 1 ≤ D) (hk : 1 ≤ k) (hq : 1 ≤ q)
       _ = ((D:ℝ)*k*q)^2 := by ring
       _ ≤ ((D:ℝ)^2*k*q)^2 := by gcongr
       _ ≤ _ := pow_le_pow_left₀ (by positivity) hcap' _
-  obtain ⟨w,hl,hr⟩ := scale_index (5*k) h₀ hu
+  obtain ⟨w,hl,hr⟩ := scale_index (5*k) (by norm_num : (1:ℝ) ≤ 4) h₀ hu
+  rw [show (4:ℝ)^2 = 16 by norm_num] at hr
   have dk : (0:ℝ) < k := zero_lt_one.trans_le hK
   have dd : (0:ℝ) < D := zero_lt_one.trans_le hd
   refine ⟨w,?_,?_⟩

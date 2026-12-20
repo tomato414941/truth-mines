@@ -142,7 +142,8 @@ private theorem moderate_scaled {n D μ W S E : ℝ} (hd : 0 < D) (hn : 0 ≤ n)
 theorem mixing_exists (hm : 1 ≤ m) (hn : 1024 ≤ n) (hD : D = m*n) (hk : 1 ≤ k)
     (hq : 1 ≤ q) (hcap : D^2*k*q ≤ 4^(5*k)) :
     ∃ (V : Fin 1024 → (Fin D → ℝ) →ₗ[ℝ] (Fin m → Fin n → ℝ)) (W : Fin (5*k+1) → ℝ),
-      (∀ s, 1/(D:ℝ) ≤ W s) ∧
+      (∀ b (x : Fin D → Fin q) j i, ∃ z : ℤ,
+        V b (fun a => (x a).val) j i * √(D:ℝ) = z) ∧
       (∀ b z j i, (∀ a, |z a| ≤ (q:ℝ)) → |V b z j i| ≤ q*√(D:ℝ)) ∧
       ∀ h : Fin D → ℝ, 1 ≤ ∑ a, h a ^ 2 → ∑ a, h a ^ 2 ≤ (D:ℝ)*(q:ℝ)^2 →
         ∃ b s, ∃ J : Finset (Fin m), m ≤ 32*J.card ∧ ∀ j ∈ J,
@@ -155,9 +156,16 @@ theorem mixing_exists (hm : 1 ≤ m) (hn : 1024 ≤ n) (hD : D = m*n) (hk : 1 �
   have hD' : (D:ℝ) = m*(n:ℝ) := by exact_mod_cast hD
   obtain ⟨w,hi,lo⟩ := uniform_stack hn hD hd
   let W := fun s : Fin (5*k+1) => (4:ℝ)^s.val/D
-  have hw (s) : 1/(D:ℝ) ≤ W s :=
-    div_le_div_of_nonneg_right (one_le_pow₀ (by norm_num)) hd'.le
-  refine ⟨stackLinear w, W, hw, stackLinear_bound w hd, ?_⟩
+  have hiZ (b) (x : Fin D → Fin q) j i : ∃ z : ℤ,
+      stackLinear w b (fun a => (x a).val) j i * √(D:ℝ) = z := by
+    refine ⟨∑ a, if w (b,j) i a then ((x a).val:ℤ) else -((x a).val:ℤ),?_⟩
+    change dot (w (b,j) i) (fun a => (x a).val) / √(D:ℝ) * √(D:ℝ) = _
+    rw [div_mul_cancel₀ _ (by positivity),Int.cast_sum]
+    apply sum_congr rfl
+    intro a _
+    unfold coeff
+    split <;> simp
+  refine ⟨stackLinear w, W, hiZ, stackLinear_bound w hd, ?_⟩
   intro h h1 h2
   let S := ∑ a, h a ^ 2
   have hp : 0 < S := zero_lt_one.trans_le h1
@@ -173,7 +181,7 @@ theorem mixing_exists (hm : 1 ≤ m) (hn : 1024 ≤ n) (hD : D = m*n) (hk : 1 �
   refine ⟨b,s,J,hJ,?_⟩
   intro j hj'
   rw [stackLinear_energy]
-  exact moderate_scaled hd' hn'.le ((by positivity : 0 < 1/(D:ℝ)).trans_le (hw s)) hs hs'
+  exact moderate_scaled hd' hn'.le (by unfold W; positivity) hs hs'
     (hj j hj').1 (hj j hj').2
 
 end TruthMines.ProgressionColors.Mixing

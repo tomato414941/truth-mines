@@ -22,10 +22,6 @@ open Real Finset
 
 variable {m n D : ℕ}
 
-theorem energy_nonneg (w : Stack m n D) (v : Fin D → ℝ) (s : Finset (BIdx m)) :
-    0 ≤ energy w v s :=
-  sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _
-
 theorem energy_le (w : Stack m n D) (v : Fin D → ℝ) (s : Finset (BIdx m)) :
     energy w v s ≤ energy w v univ :=
   sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ =>
