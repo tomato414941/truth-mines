@@ -337,3 +337,45 @@ also concerns deletion of a single vertex. The assertion above is
 restricted to the apex-bipartite case and counts contacts across
 a separator of size two; it is not a general connectivity theorem
 for Erdős–Gyárfás counterexamples.
+
+### High contact on each side of a two-vertex separator
+
+`lex_minimum_two_vertex_separator_local_high_profile` in
+`ApexSeparatorBalance.lean` no longer assumes bipartiteness.
+Take a minimum counterexample, breaking ties by edge count.
+If both shores of a two-vertex separator have at least three
+neighbours of a designated separator vertex on their side, then
+the other separator vertex has exactly two neighbours in each
+respective shore, the separator vertices are nonadjacent, and the
+shore sizes differ by at most one. The designated vertex may
+differ between the two shores.
+
+Retain the designated vertex in each shore. If the other
+separator vertex sends only one edge into the shore, omit it and
+retain the shore endpoint of that edge; otherwise keep the
+separator vertex. In either case there is just one possible
+degree-two exception. Identifying that exception in two copies
+gives order `2m - 1` and exactly twice the original edge count
+(`OnePointDouble.lean`). A simple cycle stays in one copy.
+Order minimality rules out two shores with just one low-side
+contact. In the mixed one- and two-contact case, both doublings
+have the original order, but at least one has strictly fewer
+edges: the original graph pays for an edge omitted by both
+parts. This contradicts the edge-count tie breaker.
+
+At a bipartizing apex the shore contact theorem supplies the
+high-contact hypothesis on both sides, and the odd order forces
+the sizes to differ by exactly one. The second separator vertex
+has degree four. An apex-bipartite minimum counterexample has
+no one-vertex separation, and if the apex is its only possible
+high-degree vertex there is no two-vertex separation either
+(with the edge-count tie breaker).
+
+The one-point graph gluing is standard; compare [Ducoffe–Dumitru,
+Theorem 2.3](https://arxiv.org/html/2609.28594v1#S2) for one-vertex
+cuts, and [Sharp Power-of-Two Cycle Bounds, Remark 4.2 and
+Theorem 4.1](https://hexagonmath.org/pdf/2612.04340v1#page=12) for
+point-gluing and width constraints on two-vertex shores. The result
+above applies without a treewidth bound, but it does not handle
+arbitrary shores where neither separator vertex has three
+neighbours, or establish the Erdős–Gyárfás conjecture.
