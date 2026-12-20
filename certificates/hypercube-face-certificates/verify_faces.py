@@ -310,16 +310,22 @@ def verify_witness_average(steps, cycle, weights, faces, facets, ridges):
 
 def test_invalid_weights(faces):
     cases = (("cut", [6, 6, 1], "invalid forest rank multiplier"),
-             ("mom", [0, {}, -1], "negative square multiplier"))
+             ("mom", [0, {}, -1], "negative square multiplier"),
+             ("root", [6, 1, True], "expected integer"),
+             ("cut", [6, 6, False], "expected integer"),
+             ("root", [6, 1, 1.0], "expected integer"),
+             ("mom", [0, {}, float("inf")], "expected integer"),
+             ("mom", [0, {"0": True}, 1], "expected integer"),
+             ("mom", [0, {"01": 1}, 1], "bad layer mask"))
     for field, row, message in cases:
         invalid = {"root": [], "cut": [], "mom": []}
         invalid[field] = [row]
         try:
             Weights(faces, invalid, 9)
         except ValueError as error:
-            require(str(error) == message, "unexpected sign control failure")
+            require(str(error) == message, f"unexpected invalid-weight control failure: {error}")
         else:
-            raise ValueError("invalid multiplier sign accepted")
+            raise ValueError(f"invalid {field} row accepted: {row!r}")
 
 
 def check(weights_path=None, witnesses_path=None):

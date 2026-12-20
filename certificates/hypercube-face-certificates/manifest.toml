@@ -17,7 +17,7 @@ sha256 = "03a7decf7f00c802ab32a9ccabb05c3a4cc58aeb38b5eae1c402192a5861f365"
 
 [[claims.inputs]]
 path = "verify_faces.py"
-sha256 = "d1024164508297e6736fde81ea73c9dfa6ad6f7d52da4e04ada2ac6446c07ebf"
+sha256 = "e051dc0601277553bad74ffe40c5690a4bcb43b9c2860868bf2aadb2d693d017"
 
 [[claims.checks]]
 name = "verify-faces"
@@ -86,11 +86,11 @@ sha256 = "03a7decf7f00c802ab32a9ccabb05c3a4cc58aeb38b5eae1c402192a5861f365"
 
 [[claims.inputs]]
 path = "verify_faces.py"
-sha256 = "d1024164508297e6736fde81ea73c9dfa6ad6f7d52da4e04ada2ac6446c07ebf"
+sha256 = "e051dc0601277553bad74ffe40c5690a4bcb43b9c2860868bf2aadb2d693d017"
 
 [[claims.inputs]]
 path = "verify_layers.py"
-sha256 = "f3e35c76cfa8007fd260858ce51923fd48f3e2a5fc1e38daf0375803c7daa4c4"
+sha256 = "005e2e2967ab4763390a79aafad4dcbfb38c43525335eecfe8c32e77a6c57412"
 
 [[claims.inputs]]
 path = "extensions.cpp"
