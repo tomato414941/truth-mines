@@ -5670,6 +5670,544 @@ theorem multiSpec_cone_dead_emptyBank_psi_bound {n d : ℕ} (S : FairSemiCircuit
     S.psiPotential ∅ + 3 * (U_zero.card : ℤ) + 5 * (V_const.card : ℤ)
   omega
 
+/-! ## Section G: Canonical Arity-3, Doubly-Isolated Pair Bound, Dickson's Theorem & Pure-XOR-Spine Proof -/
+
+/-- Unified empty-bank (`R = ∅`) `≤ 2`-term equation elimination step:
+every equation `e ∈ S.eqIds` with `(S.eqTerms e).card ≤ 2` can be deleted while preserving
+`ComputesOnPairs f`, `effDim`, `params`, `pairedVars`, `partner`, and `gateVars`, non-increasing in
+`psiPotential ∅` (and strictly decreasing `psiPotential ∅` by at least `1` whenever the eliminated
+pivot `v ∈ S.eqTerms e ∩ S.auxVars` has `1 ≤ S.gateOutDeg v` and `(S.eqTerms e).erase v ⊆ S.liveVars`
+avoiding `(0, ≥ 1)` half-pair targets), and strictly decreasing `fullMeasure`. -/
+theorem deleteShortEquation_emptyBank_any_step {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2} (hcomp : S.ComputesOnPairs f)
+    {e : ℕ} (he : e ∈ S.eqIds) (hshort : (S.eqTerms e).card ≤ 2) :
+    ∃ S' : FairSemiCircuit n,
+      S'.ComputesOnPairs f ∧
+      S'.psiPotential ∅ ≤ S.psiPotential ∅ ∧
+      S'.fullMeasure < S.fullMeasure ∧
+      S'.effDim = S.effDim ∧
+      S'.eqIds = S.eqIds.erase e := by
+  classical
+  rcases S.exists_auxVar_in_equation he with ⟨v, hv, _⟩
+  rcases S.short_equation_target_exists he hshort hv with ⟨target, htarget_mem, htarget_eq⟩
+  by_cases hdeg0 : S.gateOutDeg v = 0
+  · rcases S.deleteShortEquation_u0_psi_step ∅ hcomp S.cheapSpanIndep_empty e v he hv target
+        htarget_mem htarget_eq hdeg0 with
+      ⟨hc', _, hp', hm'⟩
+    have her0 : (∅ : Finset ℕ).erase v = ∅ := rfl
+    rw [her0] at hp'
+    have hspec := S.deleteShortEquation_spec hcomp e v he hv target htarget_mem htarget_eq
+    exact ⟨_, hc', hp', hm', hspec.2.1, rfl⟩
+  · have hdeg1 : 1 ≤ S.gateOutDeg v := by omega
+    cases htar : target with
+    | none =>
+        rcases S.deleteShortEquation_live_strict_psi_step ∅ hcomp S.cheapSpanIndep_empty e v he hv
+            none (htar ▸ htarget_mem) (htar ▸ htarget_eq) hdeg1 (by simp) with
+          ⟨hc', _, _, hp', hm'⟩
+        have hspec := S.deleteShortEquation_spec hcomp e v he hv none
+          (htar ▸ htarget_mem) (htar ▸ htarget_eq)
+        exact ⟨_, hc', by omega, hm', hspec.2.1, rfl⟩
+    | some p =>
+        have hmem' : ∀ w ∈ (some p : Option ℕ), w ∈ (S.eqTerms e).erase v := htar ▸ htarget_mem
+        have heq' : (S.eqTerms e).erase v = optToFinset (some p) := htar ▸ htarget_eq
+        have hp_er : p ∈ (S.eqTerms e).erase v := hmem' p rfl
+        have hp_base : p ∈ S.baseVars := S.eqTerms_sub e he (Finset.erase_subset _ _ hp_er)
+        by_cases hp_u0 : p ∈ S.u0Vars
+        · rcases S.deleteShortEquation_live_u0Target_psi_step ∅ hcomp S.cheapSpanIndep_empty
+              e v p he hv hmem' heq' hdeg1 hp_u0 with
+            ⟨hc', _, hp', hm'⟩
+          have her0 : (∅ : Finset ℕ).erase p = ∅ := rfl
+          rw [her0] at hp'
+          have hspec := S.deleteShortEquation_spec hcomp e v he hv (some p) hmem' heq'
+          exact ⟨_, hc', hp', hm', hspec.2.1, rfl⟩
+        · have hp_live : p ∈ S.liveVars := Finset.mem_sdiff.mpr ⟨hp_base, hp_u0⟩
+          by_cases halias :
+              p ∈ S.pairedVars ∧ S.gateOutDeg p = 0 ∧ 1 ≤ S.gateOutDeg (S.partner p)
+          · rcases halias with ⟨hp_pv, hdp0, hdr1⟩
+            have hnb : ¬ (Finsupp.single p (1 : ZMod 2) ∈ S.cheapSpanSpace ∅ ∧
+                Finsupp.single (S.partner p) (1 : ZMod 2) ∈ S.cheapSpanSpace ∅) := by
+              rintro ⟨h1, _⟩
+              rw [S.cheapSpanSpace_empty, Submodule.mem_bot] at h1
+              exact Finsupp.single_ne_zero.mpr one_ne_zero h1
+            rcases S.deleteShortEquation_alias_psi_step ∅ hcomp S.cheapSpanIndep_empty
+                e v p he hv hmem' heq' hdeg1 hp_pv hdp0 hdr1 hnb with
+              ⟨R₀, hR₀_sub, _, hc', _, _, hp', hm'⟩
+            have hR₀_emp : R₀ = ∅ := Finset.subset_empty.mp hR₀_sub
+            subst hR₀_emp
+            have hspec := S.deleteShortEquation_spec hcomp e v he hv (some p) hmem' heq'
+            exact ⟨_, hc', hp', hm', hspec.2.1, rfl⟩
+          · rcases S.deleteShortEquation_live_strict_psi_step ∅ hcomp S.cheapSpanIndep_empty
+                e v he hv (some p) hmem' heq' hdeg1 (fun t ht => by
+                  simp only [Option.mem_def, Option.some.injEq] at ht
+                  subst ht; exact ⟨hp_live, halias⟩) with
+              ⟨hc', _, _, hp', hm'⟩
+            have hspec := S.deleteShortEquation_spec hcomp e v he hv (some p) hmem' heq'
+            exact ⟨_, hc', by omega, hm', hspec.2.1, rfl⟩
+
+/-- Every equation `e ∈ S.eqIds` in an `IsEmptyBankReduced` state has exact arity `3`. -/
+lemma emptyBankReduced_eqTerms_card_three {n : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hcomp : S.ComputesOnPairs f) (hred : S.IsEmptyBankReduced f)
+    {e : ℕ} (he : e ∈ S.eqIds) :
+    (S.eqTerms e).card = 3 := by
+  have hle3 : (S.eqTerms e).card ≤ 3 := S.eqTerms_card e he
+  by_contra hne3
+  have hshort : (S.eqTerms e).card ≤ 2 := by omega
+  rcases S.deleteShortEquation_emptyBank_any_step hcomp he hshort with
+    ⟨S', hc', hp', hm', _, _⟩
+  exact hred ⟨S', hc', hp', hm'⟩
+
+/-- Global budget inequalities in any `IsFullCanonicalEmptyBank` counterexample `S`:
+`S.gateVars.card + S.eLive ∅ + 7 * S.rAct + 4 * S.numPairs ≤ 12 * (S.effDim - d) + 4` and
+`S.gateVars.card + S.eLive ∅ + 8 ≤ 8 * S.numPairs + 5 * S.rAct`. -/
+lemma fullCanonical_global_budget_le {n d : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (_heff : d + 1 ≤ S.effDim) (hcan : S.IsFullCanonicalEmptyBank f)
+    (hpsi_lt : S.psiPotential ∅ < -12 * (d : ℤ) + 5) :
+    S.gateVars.card + S.eLive ∅ + 7 * S.rAct + 4 * S.numPairs ≤ 12 * (S.effDim - d) + 4 ∧
+    S.gateVars.card + S.eLive ∅ + 8 ≤ 8 * S.numPairs + 5 * S.rAct := by
+  have hred : S.IsEmptyBankReduced f := hcan.1.1
+  have hid := S.emptyBankReduced_psi_add_twelve_effDim hcomp hred
+  have hk_le := S.fullCanonical_kFree_add_one_le_dim hdisp hcomp hcan
+  have heff_decomp := S.kFree_add_rAct_add_numPairs
+  omega
+
+/-- Canonical half-pairs `{p ∈ S.halfPairs | gateOutDeg p = 0 ∧ gateOutDeg (partner p) = 0}`
+where both halves are gate-isolated. -/
+def doublyIsolatedHalfPairs {n : ℕ} (S : FairSemiCircuit n) : Finset ℕ :=
+  S.halfPairs.filter fun p => S.gateOutDeg p = 0 ∧ S.gateOutDeg (S.partner p) = 0
+
+/-- **Doubly-Gate-Isolated Pair Density Bound (`fullCanonical_doublyIsolatedPairs_bound`)**:
+in any `IsFullCanonicalEmptyBank` state `S` (`d + 1 ≤ S.effDim`), if
+`1 ≤ S.doublyIsolatedHalfPairs.card`, then
+`4 * S.doublyIsolatedHalfPairs.card + 1 ≤ 7 * S.liveAuxVars.card`. -/
+theorem fullCanonical_doublyIsolatedPairs_bound {n d : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim) (hcan : S.IsFullCanonicalEmptyBank f)
+    (hz_pos : 1 ≤ S.doublyIsolatedHalfPairs.card) :
+    4 * S.doublyIsolatedHalfPairs.card + 1 ≤ 7 * S.liveAuxVars.card := by
+  classical
+  have hred : S.IsEmptyBankReduced f := hcan.1.1
+  let Z₂ : Finset ℕ := S.doublyIsolatedHalfPairs
+  have hZ₂_card : Z₂.card = S.doublyIsolatedHalfPairs.card := rfl
+  have hemp_card : (∅ : Finset ℕ).card = 0 := rfl
+  have hZ₂_sub_hp : Z₂ ⊆ S.halfPairs := Finset.filter_subset _ _
+  have hZ₂_sub_pv : Z₂ ⊆ S.pairedVars :=
+    Finset.Subset.trans hZ₂_sub_hp (Finset.filter_subset _ _)
+  have hZ₂_indep : ∀ z ∈ Z₂, S.partner z ∉ Z₂ := by
+    intro z hz hr_in
+    have hlt1 : z < S.partner z := (Finset.mem_filter.mp (hZ₂_sub_hp hz)).2
+    have hlt2 : S.partner z < S.partner (S.partner z) :=
+      (Finset.mem_filter.mp (hZ₂_sub_hp hr_in)).2
+    rw [S.partner_invol z (hZ₂_sub_pv hz)] at hlt2
+    omega
+  let I_iso : Finset ℕ := Z₂.image S.partner
+  have hI_card : I_iso.card = Z₂.card := by
+    refine Finset.card_image_of_injOn fun x hx y hy hEq => ?_
+    have := congrArg S.partner hEq
+    rwa [S.partner_invol x (hZ₂_sub_pv hx), S.partner_invol y (hZ₂_sub_pv hy)] at this
+  have hI_sub : I_iso ⊆ (S.activeUnpairedParams ∪ Z₂.image S.partner) \ ∅ := by
+    intro v hv
+    exact Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ hv, Finset.notMem_empty v⟩
+  have heff_emp : d + (∅ : Finset ℕ).card ≤ S.effDim := by rw [hemp_card]; omega
+  rcases S.multiSpec_cone_dead_emptyBank_psi_bound hdisp hcomp hcan heff
+      Z₂ hZ₂_sub_pv hZ₂_indep ∅ (Finset.empty_subset _) heff_emp (fun _ => 0)
+      ∅ (Finset.empty_subset _) (by intro _ h; exact (Finset.notMem_empty _ h).elim)
+      (by intro _ h; exact (Finset.notMem_empty _ h).elim) with
+    ⟨T, S', D, _, _, _, _, _, _, _, _, _, hc', _, hmeas_lt, hbound⟩
+  have hI_ch : ∀ v ∈ I_iso, S.gateChildren v ⊆ T.semConstGates ∪ D := by
+    intro v hv
+    rcases Finset.mem_image.mp hv with ⟨p, hpZ, rfl⟩
+    have hrd0 : S.gateOutDeg (S.partner p) = 0 := (Finset.mem_filter.mp hpZ).2.2
+    rw [((S.gateOutDeg_eq_zero_iff (S.partner p)).mp hrd0).1]
+    exact Finset.empty_subset _
+  have hZ_non : Z₂.Nonempty := Finset.card_pos.mp (by omega)
+  have hm_lt : S'.fullMeasure < S.fullMeasure := hmeas_lt (Or.inl hZ_non)
+  rcases hbound I_iso hI_sub hI_ch with ⟨_, hpsi_ineq⟩
+  have hA_sub : S.specZeroAux Z₂ ∅ ⊆ S.liveAuxVars := Finset.filter_subset _ _
+  have halias_le_la : S.aliasRankOn Z₂ ∅ I_iso ≤ (S.liveAuxVars \ S.specZeroAux Z₂ ∅).card := by
+    unfold aliasRankOn
+    exact le_trans (finrank_span_finset_le_card _) Finset.card_image_le
+  have hA_add :
+      (S.liveAuxVars \ S.specZeroAux Z₂ ∅).card + (S.specZeroAux Z₂ ∅).card =
+        S.liveAuxVars.card :=
+    Finset.card_sdiff_add_card_eq_card hA_sub
+  by_contra hnot
+  have hpsi_le : S'.psiPotential ∅ ≤ S.psiPotential ∅ := by
+    rw [hI_card, hemp_card] at hpsi_ineq
+    omega
+  exact hred ⟨S', hc', hpsi_le, hm_lt⟩
+
+/-- Embeds `Fin k → ZMod 2` injectively into any submodule `W ≤ (Fin r → ZMod 2)` of
+`finrank ≥ k`. -/
+lemma exists_inj_linearMap_into_submodule {r k : ℕ}
+    (W : Submodule (ZMod 2) (Fin r → ZMod 2))
+    (hle : k ≤ Module.finrank (ZMod 2) W) :
+    ∃ ι : (Fin k → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2),
+      Function.Injective ι ∧ ∀ z : Fin k → ZMod 2, ι z ∈ W := by
+  classical
+  let Bw := Module.finBasis (ZMod 2) W
+  let ιW : (Fin k → ZMod 2) →ₗ[ZMod 2] W :=
+    { toFun := fun z => ∑ l : Fin k, z l • Bw (Fin.castLE hle l)
+      map_add' := fun z₁ z₂ => by
+        simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib]
+      map_smul' := fun c z => by
+        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.smul_sum, mul_smul] }
+  refine ⟨W.subtype.comp ιW, ?_, fun z => (ιW z).2⟩
+  intro z₁ z₂ hEq
+  have hW : ιW z₁ = ιW z₂ := Subtype.ext hEq
+  ext l₀
+  have hrepr := congrArg (fun v : W => Bw.repr v (Fin.castLE hle l₀)) hW
+  dsimp [ιW] at hrepr
+  simp only [map_sum, map_smul, Module.Basis.repr_self] at hrepr
+  rw [Finsupp.finsetSum_apply, Finsupp.finsetSum_apply] at hrepr
+  rw [Finset.sum_eq_single l₀, Finset.sum_eq_single l₀] at hrepr
+  · simpa using hrepr
+  · intro l _ hne
+    have hne_c : Fin.castLE hle l ≠ Fin.castLE hle l₀ := fun h =>
+      hne (Fin.ext (by simpa using congrArg Fin.val h))
+    simp [hne_c]
+  · intro hnot; exact (hnot (Finset.mem_univ l₀)).elim
+  · intro l _ hne
+    have hne_c : Fin.castLE hle l ≠ Fin.castLE hle l₀ := fun h =>
+      hne (Fin.ext (by simpa using congrArg Fin.val h))
+    simp [hne_c]
+  · intro hnot; exact (hnot (Finset.mem_univ l₀)).elim
+
+/-- Polar identity over `𝔽₂` for degree-`≤ 2` polynomials on `Fin r → ZMod 2`. -/
+lemma zmod2_quad_poly_add {r : ℕ} (c₀ : ZMod 2) (lin : Fin r → ZMod 2)
+    (quad : Fin r → Fin r → ZMod 2) (x y : Fin r → ZMod 2) :
+    (c₀ + (∑ i, lin i * (x i + y i)) +
+        ∑ i, ∑ j, quad i j * ((x i + y i) * (x j + y j))) =
+      (c₀ + (∑ i, lin i * x i) + ∑ i, ∑ j, quad i j * (x i * x j)) +
+      (c₀ + (∑ i, lin i * y i) + ∑ i, ∑ j, quad i j * (y i * y j)) +
+      c₀ +
+      ∑ i, ∑ j, (quad i j + quad j i) * (x i * y j) := by
+  have hc₀ : c₀ + c₀ = 0 := zmod_two_add_self c₀
+  have hlin : (∑ i, lin i * (x i + y i)) =
+      (∑ i, lin i * x i) + ∑ i, lin i * y i := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => by ring
+  have hquad_exp :
+      (∑ i, ∑ j, quad i j * ((x i + y i) * (x j + y j))) =
+        (∑ i, ∑ j, quad i j * (x i * x j)) +
+        (∑ i, ∑ j, quad i j * (y i * y j)) +
+        ((∑ i, ∑ j, quad i j * (x i * y j)) +
+         (∑ i, ∑ j, quad i j * (y i * x j))) := by
+    simp only [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ =>
+      Finset.sum_congr rfl fun j _ => by ring
+  have hswap :
+      (∑ i, ∑ j, quad i j * (y i * x j)) =
+        ∑ i, ∑ j, quad j i * (x i * y j) := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ =>
+      Finset.sum_congr rfl fun j _ => by ring
+  have hcomb :
+      (∑ i, ∑ j, quad i j * (x i * y j)) + (∑ i, ∑ j, quad j i * (x i * y j)) =
+        ∑ i, ∑ j, (quad i j + quad j i) * (x i * y j) := by
+    simp only [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ =>
+      Finset.sum_congr rfl fun j _ => by ring
+  rw [hlin, hquad_exp, hswap, hcomb]
+  have h1 : (c₀ + ((∑ i, lin i * x i) + ∑ i, lin i * y i) +
+      ((∑ i, ∑ j, quad i j * (x i * x j)) + (∑ i, ∑ j, quad i j * (y i * y j)) +
+        ∑ i, ∑ j, (quad i j + quad j i) * (x i * y j))) =
+      ((c₀ + (∑ i, lin i * x i) + ∑ i, ∑ j, quad i j * (x i * x j)) +
+       (c₀ + (∑ i, lin i * y i) + ∑ i, ∑ j, quad i j * (y i * y j)) +
+       c₀ + ∑ i, ∑ j, (quad i j + quad j i) * (x i * y j)) - (c₀ + c₀) := by ring
+  rw [h1, hc₀, sub_zero]
+
+/-- **Dickson's Quadratic Constant-Subspace Theorem over `𝔽₂`
+(`dickson_degree_two_const_subspace`)**:
+every degree-`≤ 2` polynomial on `Fin r → ZMod 2` is constant on an affine subspace of dimension
+`r / 2`. -/
+theorem dickson_degree_two_const_subspace :
+    ∀ (r : ℕ) (c₀ : ZMod 2) (lin : Fin r → ZMod 2) (quad : Fin r → Fin r → ZMod 2),
+      ∃ (b : Fin r → ZMod 2)
+        (M : (Fin (r / 2) → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2)),
+        Function.Injective M ∧
+        ∃ γ : ZMod 2, ∀ y : Fin (r / 2) → ZMod 2,
+          (c₀ + (∑ i : Fin r, lin i * (b + M y) i) +
+            ∑ i : Fin r, ∑ j : Fin r, quad i j * ((b + M y) i * (b + M y) j)) = γ := by
+  classical
+  intro r
+  induction r using Nat.strong_induction_on with
+  | h r ih =>
+    intro c₀ lin quad
+    let F : (Fin r → ZMod 2) → ZMod 2 := fun x =>
+      c₀ + (∑ i, lin i * x i) + ∑ i, ∑ j, quad i j * (x i * x j)
+    by_cases hr2 : r < 2
+    · have hdiv0 : r / 2 = 0 := by omega
+      let M₀ : (Fin (r / 2) → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2) := 0
+      have hinj₀ : Function.Injective M₀ := by
+        intro y₁ y₂ _
+        ext idx
+        exact absurd idx.isLt (by omega)
+      refine ⟨0, M₀, hinj₀, F 0, fun y => ?_⟩
+      change F (0 + M₀ y) = F 0
+      simp [M₀]
+    · have hr_ge2 : 2 ≤ r := by omega
+      let B : Fin r → Fin r → ZMod 2 := fun i j => quad i j + quad j i
+      by_cases hB0 : ∀ i j : Fin r, B i j = 0
+      · -- Purely affine case (`F(x + y) = F(x) + F(y) + c₀`):
+        let φ : (Fin r → ZMod 2) →ₗ[ZMod 2] ZMod 2 :=
+          { toFun := fun x => F x + c₀
+            map_add' := fun x y => by
+              have hp := zmod2_quad_poly_add c₀ lin quad x y
+              change F (x + y) = F x + F y + c₀ +
+                ∑ i, ∑ j, (quad i j + quad j i) * (x i * y j) at hp
+              have hsumB : (∑ i, ∑ j, (quad i j + quad j i) * (x i * y j)) = 0 :=
+                Finset.sum_eq_zero fun i _ =>
+                  Finset.sum_eq_zero fun j _ => by
+                    rw [show quad i j + quad j i = B i j from rfl, hB0 i j, zero_mul]
+              rw [hp, hsumB, add_zero]
+              have hc2 : c₀ + c₀ = 0 := zmod_two_add_self c₀
+              calc
+                F x + F y + c₀ + c₀ = F x + F y + (c₀ + c₀) := by ring
+                _ = F x + F y := by rw [hc2, add_zero]
+                _ = (F x + F y) + (c₀ + c₀) := by rw [hc2, add_zero]
+                _ = (F x + c₀) + (F y + c₀) := by ring
+            map_smul' := fun a x => by
+              rcases zmod_two_eq_zero_or_one a with rfl | rfl
+              · simp [F, zmod_two_add_self]
+              · simp }
+        have hrn := LinearMap.finrank_range_add_finrank_ker φ
+        have hfin_dom : Module.finrank (ZMod 2) (Fin r → ZMod 2) = r := by
+          rw [Module.finrank_pi (R := ZMod 2), Fintype.card_fin]
+        have hfin_cod : Module.finrank (ZMod 2) (LinearMap.range φ) ≤ 1 := by
+          have h1 : Module.finrank (ZMod 2) (ZMod 2) = 1 := Module.finrank_self (ZMod 2)
+          exact (Submodule.finrank_le (LinearMap.range φ)).trans h1.le
+        have hker_ge : r / 2 ≤ Module.finrank (ZMod 2) (LinearMap.ker φ) := by omega
+        rcases exists_inj_linearMap_into_submodule (LinearMap.ker φ) hker_ge with
+          ⟨M, hMinj, hM_ker⟩
+        refine ⟨0, M, hMinj, c₀, fun y => ?_⟩
+        change F (0 + M y) = c₀
+        rw [zero_add]
+        have h0 : F (M y) + c₀ = 0 := LinearMap.mem_ker.mp (hM_ker y)
+        have hadd := congrArg (fun z => z + c₀) h0
+        simpa [add_assoc, zmod_two_add_self] using hadd
+      · push Not at hB0
+        rcases hB0 with ⟨i₀, j₀, hBij_ne⟩
+        have hBij1 : B i₀ j₀ = 1 := by
+          rcases zmod_two_eq_zero_or_one (B i₀ j₀) with h0 | h1
+          · exact (hBij_ne h0).elim
+          · exact h1
+        have hij_ne : i₀ ≠ j₀ := by
+          intro hEq; subst hEq
+          have : B i₀ i₀ = 0 := zmod_two_add_self (quad i₀ i₀)
+          rw [this] at hBij1; exact zero_ne_one hBij1
+        let φ₁ : (Fin r → ZMod 2) →ₗ[ZMod 2] ZMod 2 :=
+          { toFun := fun x => x j₀
+            map_add' := fun _ _ => rfl
+            map_smul' := fun _ _ => rfl }
+        let φ₂ : (Fin r → ZMod 2) →ₗ[ZMod 2] ZMod 2 :=
+          { toFun := fun x => ∑ i, B i j₀ * x i
+            map_add' := fun x y => by
+              simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib]
+            map_smul' := fun c x => by
+              simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun i _ => by ring }
+        let W : Submodule (ZMod 2) (Fin r → ZMod 2) := LinearMap.ker φ₁ ⊓ LinearMap.ker φ₂
+        let ψ : (Fin r → ZMod 2) →ₗ[ZMod 2] (ZMod 2 × ZMod 2) := LinearMap.prod φ₁ φ₂
+        have hker_ψ : LinearMap.ker ψ = W := LinearMap.ker_prod φ₁ φ₂
+        have hrn_ψ := LinearMap.finrank_range_add_finrank_ker ψ
+        have hfin_dom : Module.finrank (ZMod 2) (Fin r → ZMod 2) = r := by
+          rw [Module.finrank_pi (R := ZMod 2), Fintype.card_fin]
+        have hfin_cod : Module.finrank (ZMod 2) (LinearMap.range ψ) ≤ 2 := by
+          have h2 : Module.finrank (ZMod 2) (ZMod 2 × ZMod 2) = 2 := by
+            rw [Module.finrank_prod, Module.finrank_self]
+          exact (Submodule.finrank_le (LinearMap.range ψ)).trans h2.le
+        let k : ℕ := r - 2
+        have hk_lt : k < r := by omega
+        have hk_le_W : k ≤ Module.finrank (ZMod 2) W := by
+          rw [← hker_ψ] at *; omega
+        rcases exists_inj_linearMap_into_submodule W hk_le_W with ⟨ι, hι_inj, hι_W⟩
+        let ej₀ : Fin r → ZMod 2 := Pi.single j₀ 1
+        let ei₀ : Fin r → ZMod 2 := Pi.single i₀ 1
+        let α : ZMod 2 := F ej₀ + c₀
+        let b₀ : Fin r → ZMod 2 := α • ei₀
+        have hφ₂_b₀ : φ₂ b₀ = α := by
+          dsimp [φ₂, b₀, ei₀]
+          rw [Finset.sum_eq_single i₀]
+          · simp [hBij1]
+          · intro i _ hne; simp [Pi.single_eq_of_ne hne]
+          · intro hnot; exact (hnot (Finset.mem_univ i₀)).elim
+        have hinv_ej₀ : ∀ z : Fin k → ZMod 2, F (b₀ + ι z + ej₀) = F (b₀ + ι z) := by
+          intro z
+          have hp := zmod2_quad_poly_add c₀ lin quad (b₀ + ι z) ej₀
+          change F (b₀ + ι z + ej₀) = F (b₀ + ι z) + F ej₀ + c₀ +
+            ∑ i, ∑ j, B i j * ((b₀ + ι z) i * ej₀ j) at hp
+          have hsum_ej₀ :
+              (∑ i, ∑ j, B i j * ((b₀ + ι z) i * ej₀ j)) = φ₂ (b₀ + ι z) := by
+            dsimp [φ₂]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [Finset.sum_eq_single j₀]
+            · simp [ej₀]
+            · intro j _ hne; simp [ej₀, Pi.single_eq_of_ne hne]
+            · intro hnot; exact (hnot (Finset.mem_univ j₀)).elim
+          have hφ₂_z : φ₂ (ι z) = 0 := LinearMap.mem_ker.mp (hι_W z).2
+          rw [hp, hsum_ej₀, map_add, hφ₂_b₀, hφ₂_z, add_zero]
+          dsimp [α]
+          have h1 : F (b₀ + ι z) + F ej₀ + c₀ + (F ej₀ + c₀) =
+              F (b₀ + ι z) + ((F ej₀ + c₀) + (F ej₀ + c₀)) := by ring
+          rw [h1, zmod_two_add_self, add_zero]
+        let el : Fin k → (Fin k → ZMod 2) := fun l => Pi.single l 1
+        let c₀' : ZMod 2 := F b₀
+        let lin' : Fin k → ZMod 2 := fun l =>
+          (∑ i, lin i * (ι (el l)) i) +
+            ∑ i, ∑ j, quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)
+        let quad' : Fin k → Fin k → ZMod 2 := fun l₁ l₂ =>
+          ∑ i, ∑ j, quad i j * ((ι (el l₁)) i * (ι (el l₂)) j)
+        have hι_decomp : ∀ z : Fin k → ZMod 2, ∀ i : Fin r,
+            (ι z) i = ∑ l : Fin k, z l * (ι (el l)) i := by
+          intro z i
+          have hz_eq : z = ∑ l : Fin k, z l • el l := by
+            ext m
+            simp [el, Finset.sum_apply, Pi.single_apply]
+          conv_lhs => rw [hz_eq, map_sum]
+          simp [Finset.sum_apply]
+        have hF_pull : ∀ z : Fin k → ZMod 2,
+            F (b₀ + ι z) =
+              c₀' + (∑ l, lin' l * z l) + ∑ l₁, ∑ l₂, quad' l₁ l₂ * (z l₁ * z l₂) := by
+          intro z
+          have hlin_p :
+              (∑ i, lin i * (b₀ i + (ι z) i)) =
+                (∑ i, lin i * b₀ i) + ∑ l, (∑ i, lin i * (ι (el l)) i) * z l := by
+            have h1 : (∑ i, lin i * (b₀ i + (ι z) i)) =
+                (∑ i, lin i * b₀ i) + ∑ i, ∑ l, z l * (lin i * (ι (el l)) i) := by
+              rw [← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl fun i _ => ?_
+              simp only [hι_decomp z i, mul_add, Finset.mul_sum]
+              congr 1; refine Finset.sum_congr rfl fun l _ => by ring
+            rw [h1, Finset.sum_comm]
+            congr 1
+            refine Finset.sum_congr rfl fun l _ => by
+              rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun i _ => by ring
+          have hquad_p :
+              (∑ i, ∑ j, quad i j * ((b₀ i + (ι z) i) * (b₀ j + (ι z) j))) =
+                (∑ i, ∑ j, quad i j * (b₀ i * b₀ j)) +
+                (∑ l, (∑ i, ∑ j, quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)) * z l) +
+                (∑ l₁, ∑ l₂, (∑ i, ∑ j, quad i j * ((ι (el l₁)) i * (ι (el l₂)) j)) * (z l₁ * z l₂)) := by
+            have hstep1 :
+                (∑ i, ∑ j, quad i j * ((b₀ i + (ι z) i) * (b₀ j + (ι z) j))) =
+                  (∑ i, ∑ j, quad i j * (b₀ i * b₀ j)) +
+                  (∑ i, ∑ j, quad i j * (b₀ i * (ι z) j + (ι z) i * b₀ j)) +
+                  (∑ i, ∑ j, quad i j * ((ι z) i * (ι z) j)) := by
+              simp only [← Finset.sum_add_distrib]
+              refine Finset.sum_congr rfl fun i _ =>
+                Finset.sum_congr rfl fun j _ => by ring
+            have hmid :
+                (∑ i, ∑ j, quad i j * (b₀ i * (ι z) j + (ι z) i * b₀ j)) =
+                  ∑ l, (∑ i, ∑ j, quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)) * z l := by
+              have hm1 :
+                  (∑ i, ∑ j, quad i j * (b₀ i * (ι z) j + (ι z) i * b₀ j)) =
+                    ∑ i, ∑ j, ∑ l, (quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)) * z l := by
+                refine Finset.sum_congr rfl fun i _ =>
+                  Finset.sum_congr rfl fun j _ => ?_
+                rw [hι_decomp z i, hι_decomp z j]
+                simp only [Finset.mul_sum, Finset.sum_mul, ← Finset.sum_add_distrib]
+                refine Finset.sum_congr rfl fun l _ => by ring
+              rw [hm1]
+              trans (∑ i, ∑ l, ∑ j, (quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)) * z l)
+              · refine Finset.sum_congr rfl fun i _ => Finset.sum_comm
+              · rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun l _ => by simp only [Finset.sum_mul]
+            have htop :
+                (∑ i, ∑ j, quad i j * ((ι z) i * (ι z) j)) =
+                  ∑ l₁, ∑ l₂, (∑ i, ∑ j, quad i j * ((ι (el l₁)) i * (ι (el l₂)) j)) * (z l₁ * z l₂) := by
+              have ht1 :
+                  (∑ i, ∑ j, quad i j * ((ι z) i * (ι z) j)) =
+                    ∑ i, ∑ j, ∑ l₁, ∑ l₂,
+                      (quad i j * ((ι (el l₁)) i * (ι (el l₂)) j)) * (z l₁ * z l₂) := by
+                refine Finset.sum_congr rfl fun i _ =>
+                  Finset.sum_congr rfl fun j _ => ?_
+                rw [hι_decomp z i, hι_decomp z j]
+                have hprod :
+                    (∑ l₁ : Fin k, z l₁ * (ι (el l₁)) i) *
+                      (∑ l₂ : Fin k, z l₂ * (ι (el l₂)) j) =
+                    ∑ l₁ : Fin k, ∑ l₂ : Fin k,
+                      (z l₁ * (ι (el l₁)) i) * (z l₂ * (ι (el l₂)) j) := by
+                  rw [Finset.sum_mul]
+                  refine Finset.sum_congr rfl fun l₁ _ => Finset.mul_sum _ _ _
+                rw [hprod, Finset.mul_sum]
+                refine Finset.sum_congr rfl fun l₁ _ => ?_
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun l₂ _ => by ring
+              rw [ht1]
+              trans (∑ l₁, ∑ l₂, ∑ i, ∑ j, (quad i j * ((ι (el l₁)) i * (ι (el l₂)) j)) * (z l₁ * z l₂))
+              · trans (∑ i, ∑ l₁, ∑ l₂, ∑ j, (quad i j * ((ι (el l₁)) i * (ι (el l₂)) j)) * (z l₁ * z l₂))
+                · refine Finset.sum_congr rfl fun i _ => ?_
+                  rw [Finset.sum_comm]
+                  refine Finset.sum_congr rfl fun l₁ _ => Finset.sum_comm
+                · rw [Finset.sum_comm]
+                  refine Finset.sum_congr rfl fun l₁ _ => Finset.sum_comm
+              · refine Finset.sum_congr rfl fun l₁ _ =>
+                  Finset.sum_congr rfl fun l₂ _ => by simp only [Finset.sum_mul]
+            rw [hstep1, hmid, htop]
+          dsimp [F, c₀', lin', quad']
+          rw [hlin_p, hquad_p]
+          have hlin_split :
+              (∑ l, ((∑ i, lin i * (ι (el l)) i) +
+                ∑ i, ∑ j, quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)) * z l) =
+              (∑ l, (∑ i, lin i * (ι (el l)) i) * z l) +
+              (∑ l, (∑ i, ∑ j, quad i j * (b₀ i * (ι (el l)) j + (ι (el l)) i * b₀ j)) * z l) := by
+            rw [← Finset.sum_add_distrib]
+            refine Finset.sum_congr rfl fun l _ => by ring
+          rw [hlin_split]
+          ring
+        rcases ih k hk_lt c₀' lin' quad' with ⟨b₁, M₁, hM₁_inj, γ, hγ⟩
+        have hdiv_eq : k / 2 + 1 = r / 2 := by omega
+        let initY : (Fin (r / 2) → ZMod 2) →ₗ[ZMod 2] (Fin (k / 2) → ZMod 2) :=
+          { toFun := fun y s => y (Fin.cast hdiv_eq s.castSucc)
+            map_add' := fun _ _ => rfl
+            map_smul' := fun _ _ => rfl }
+        let lastIdx : Fin (r / 2) := Fin.cast hdiv_eq (Fin.last (k / 2))
+        let M : (Fin (r / 2) → ZMod 2) →ₗ[ZMod 2] (Fin r → ZMod 2) :=
+          { toFun := fun y => ι (M₁ (initY y)) + (y lastIdx) • ej₀
+            map_add' := fun y₁ y₂ => by
+              simp only [map_add, Pi.add_apply, add_smul]
+              abel
+            map_smul' := fun c y => by
+              simp only [map_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply, smul_add, mul_smul] }
+        have hMinj : Function.Injective M := by
+          intro y₁ y₂ hEq
+          have hsub : M (y₁ - y₂) = 0 := by rw [map_sub, hEq, sub_self]
+          have hj₀ : (M (y₁ - y₂)) j₀ = 0 := by rw [hsub]; rfl
+          have hι_j₀ : (ι (M₁ (initY (y₁ - y₂)))) j₀ = 0 :=
+            LinearMap.mem_ker.mp (hι_W (M₁ (initY (y₁ - y₂)))).1
+          have hj₀' : y₁ lastIdx - y₂ lastIdx = 0 := by
+            change (ι (M₁ (initY (y₁ - y₂)))) j₀ + ((y₁ - y₂) lastIdx) * (ej₀ j₀) = 0 at hj₀
+            rw [hι_j₀, zero_add] at hj₀
+            simpa [ej₀] using hj₀
+          have hι0 : ι (M₁ (initY (y₁ - y₂))) = 0 := by
+            have hm := hsub
+            dsimp [M] at hm
+            rw [hj₀', zero_smul, add_zero] at hm
+            exact hm
+          have hinit0 : initY (y₁ - y₂) = 0 :=
+            hM₁_inj (hι_inj (by rw [hι0, map_zero, map_zero]))
+          ext idx
+          by_cases hlast : idx.val = k / 2
+          · have hEq_idx : idx = lastIdx := Fin.ext (by dsimp [lastIdx]; omega)
+            rw [hEq_idx]
+            exact sub_eq_zero.mp hj₀'
+          · let s : Fin (k / 2) := ⟨idx.val, by omega⟩
+            have hEq_idx : idx = Fin.cast hdiv_eq s.castSucc := Fin.ext rfl
+            rw [hEq_idx]
+            exact sub_eq_zero.mp (congrFun hinit0 s)
+        refine ⟨b₀ + ι b₁, M, hMinj, γ, fun y => ?_⟩
+        change F ((b₀ + ι b₁) + M y) = γ
+        have harg : (b₀ + ι b₁) + M y =
+            (b₀ + ι (b₁ + M₁ (initY y))) + (y lastIdx) • ej₀ := by
+          dsimp [M]; rw [map_add]; abel
+        rw [harg]
+        rcases zmod_two_eq_zero_or_one (y lastIdx) with hy0 | hy1
+        · rw [hy0, zero_smul, add_zero, hF_pull]; exact hγ (initY y)
+        · rw [hy1, one_smul, hinv_ej₀, hF_pull]; exact hγ (initY y)
+
 end FairSemiCircuit
 
 end TruthMines.PvsNPCircuitReductions
