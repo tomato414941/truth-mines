@@ -1,8 +1,12 @@
-import TruthMines.SevenQuadratics.Gram
-import TruthMines.SevenQuadratics.Pair
+module
+
+public import TruthMines.SevenQuadratics.Gram
+public import TruthMines.SevenQuadratics.Pair
 
 /-! The absolute ambiguity function, its vertical square bound, and dense
 differences of large values. -/
+
+@[expose] public section
 
 open Finset ZMod
 open scoped Classical ComplexConjugate

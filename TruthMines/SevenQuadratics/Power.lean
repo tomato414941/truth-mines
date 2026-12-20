@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Complete
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
+module
+
+public import TruthMines.SevenQuadratics.Complete
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
 /-! Absorb all fixed losses and the divisor function into the saving. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

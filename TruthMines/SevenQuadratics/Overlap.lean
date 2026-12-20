@@ -1,4 +1,6 @@
-import TruthMines.SevenQuadratics.Diagonals
+module
+
+public import TruthMines.SevenQuadratics.Diagonals
 
 /-!
 # Large triple sums force small mixed sums
@@ -7,6 +9,8 @@ Project a triple sum onto one free coordinate and one comparison coordinate.
 Over this fiber two scaled observations add to a constant. We use that
 overlap in Ruzsa's triangle inequality.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

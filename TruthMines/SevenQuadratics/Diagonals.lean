@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Sumsets
+module
+
+public import TruthMines.SevenQuadratics.Sumsets
 
 /-! Simultaneous integer dilations in the shift and frequency coordinates. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

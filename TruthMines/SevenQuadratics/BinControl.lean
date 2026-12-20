@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Bins
+module
+
+public import TruthMines.SevenQuadratics.Bins
 
 /-! The envelope dominates all the correlations in a bin simultaneously. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical ComplexConjugate

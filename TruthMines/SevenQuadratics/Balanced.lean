@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Inversion
+module
+
+public import TruthMines.SevenQuadratics.Inversion
 
 /-! A balanced indicator has small residue sums after every lower cutoff. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

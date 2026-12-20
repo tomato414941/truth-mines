@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.SmallMass
-import TruthMines.SevenQuadratics.Window
+module
+
+public import TruthMines.SevenQuadratics.SmallMass
+public import TruthMines.SevenQuadratics.Window
 
 /-! A power bound in terms of any admissible integer parameter. -/
+
+@[expose] public section
 
 open Finset ZMod
 open scoped Classical ComplexConjugate

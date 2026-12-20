@@ -1,6 +1,8 @@
-import TruthMines.SevenQuadratics.ModSpan
-import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
-import Mathlib.Tactic.Abel
+module
+
+public import TruthMines.SevenQuadratics.ModSpan
+public import Mathlib.Combinatorics.Additive.PluenneckeRuzsa
+public import Mathlib.Tactic.Abel
 
 /-!
 # Counting collisions of sums of three rank-one matrices
@@ -9,6 +11,8 @@ The three columns of differences satisfy two linear vector relations.
 A large scalar annihilator increases the multiplicity over each second
 vector, but decreases the number of possible second vectors.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Residues
+module
+
+public import TruthMines.SevenQuadratics.Residues
 
 /-! Two estimates at the rational point, uniform over lower cutoffs. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

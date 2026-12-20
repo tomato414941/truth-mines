@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Fejer
-import TruthMines.SevenQuadratics.Differences
+module
+
+public import TruthMines.SevenQuadratics.Fejer
+public import TruthMines.SevenQuadratics.Differences
 
 /-! Frequency bins of width X⁻¹ and a square-summable envelope over the bins. -/
+
+@[expose] public section
 
 open Finset ZMod
 open scoped Classical ComplexConjugate

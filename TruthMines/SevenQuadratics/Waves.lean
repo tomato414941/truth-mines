@@ -1,9 +1,13 @@
-import TruthMines.SevenQuadratics.Ambiguity
+module
+
+public import TruthMines.SevenQuadratics.Ambiguity
 
 /-!
 Sample additive characters on the integers. Splitting a frequency into
 a reduced rational and a residual frequency is an exact identity.
 -/
+
+@[expose] public section
 
 open Finset ZMod
 open scoped Classical

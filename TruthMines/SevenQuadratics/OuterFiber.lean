@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.OuterRows
+module
+
+public import TruthMines.SevenQuadratics.OuterRows
 
 /-!
 Prescribing two shifts and two bins restricts the numerator to a bounded
 number of fibers of multiplication by the pivot. For each sample the
 remaining three independent rows have the spacing gain.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

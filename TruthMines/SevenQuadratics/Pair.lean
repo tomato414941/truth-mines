@@ -1,4 +1,6 @@
-import TruthMines.SevenQuadratics.Rows
+module
+
+public import TruthMines.SevenQuadratics.Rows
 
 /-!
 # Multiplicities of the two-coordinate observations
@@ -6,6 +8,8 @@ import TruthMines.SevenQuadratics.Rows
 Eliminating the shift leaves one scalar congruence in the numerator. The gcd
 loss is summable even after weighting by the size of the shift annihilator.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped Classical

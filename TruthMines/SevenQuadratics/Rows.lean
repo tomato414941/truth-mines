@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Counting
-import Mathlib.Tactic.FinCases
+module
+
+public import TruthMines.SevenQuadratics.Counting
+public import Mathlib.Tactic.FinCases
 
 /-! Integer row identities that also apply over residue rings with zero divisors. -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped Classical
@@ -14,8 +18,6 @@ variable {R : Type} [CommRing R] (Q : Form)
 @[simp] lemma row_L (i : I) (x : V R) : row (L i) x = x i := by
   simp [row, L, Pi.single_apply, ite_mul]
 
-@[simp] lemma row_zero (l : V ℤ) : row l (0 : V R) = 0 := by simp [row]
-
 lemma row_add (l : V ℤ) (x y : V R) : row l (x+y) = row l x + row l y := by
   simp [row, mul_add, sum_add_distrib]
 
@@ -24,9 +26,6 @@ lemma row_sub (l : V ℤ) (x y : V R) : row l (x-y) = row l x - row l y := by
 
 lemma row_smul (l : V ℤ) (c : R) (x : V R) : row l (c • x) = c * row l x := by
   simp [row, mul_sum, mul_left_comm]
-
-lemma row_cast (l x : V ℤ) :
-    row l (fun i ↦ (x i : R)) = ((row l x : ℤ) : R) := by simp [row]
 
 lemma row_reconstruct (M : Matrix I I ℤ) (v : V ℤ) (x : V R) :
     (M.det : R) * row v x =

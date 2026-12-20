@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.Spacing
+module
+
+public import TruthMines.SevenQuadratics.Spacing
 
 /-!
 Partition the sampled frequencies by a reduced denominator and a unit
 interval for the absolute offset in units of X⁻². Both endpoints 0 and
 1 are allowed when the reduced denominator is one.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

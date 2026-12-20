@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.Rectangles
+module
+
+public import TruthMines.SevenQuadratics.Rectangles
 
 /-!
 For a fixed polynomial, multiplying the integrand by the residual phase
 costs at most a fixed power of 1 + J. The coefficients of the discrete
 expansion can vary with the sample, but its rectangles do not.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

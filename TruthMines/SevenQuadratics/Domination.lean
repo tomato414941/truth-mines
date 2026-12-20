@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Wide
-import TruthMines.SevenQuadratics.Tails
+module
+
+public import TruthMines.SevenQuadratics.Wide
+public import TruthMines.SevenQuadratics.Tails
 
 /-! A summable majorant independent of the seven input functions and the box size. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

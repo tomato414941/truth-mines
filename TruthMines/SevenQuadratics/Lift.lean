@@ -1,11 +1,15 @@
-import TruthMines.SevenQuadratics.Fejer
-import TruthMines.SevenQuadratics.ArcCount
+module
+
+public import TruthMines.SevenQuadratics.Fejer
+public import TruthMines.SevenQuadratics.ArcCount
 
 /-!
 Lift a bin condition to the integers. The new integer is confined to
 a bounded interval depending on the bin and is congruent to r times the
 linear form modulo q. Fixing it also gives spacing at scale X / J.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

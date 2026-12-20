@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.Rational
-import TruthMines.SevenQuadratics.Window
+module
+
+public import TruthMines.SevenQuadratics.Rational
+public import TruthMines.SevenQuadratics.Window
 
 /-!
 A positive majorant on a whole period, with transform supported on a
 short interval. It replaces sharp cutoffs in the last two variables.
 -/
+
+@[expose] public section
 
 open Finset ZMod
 open scoped Classical ComplexConjugate

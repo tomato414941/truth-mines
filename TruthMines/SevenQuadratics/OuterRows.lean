@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Lift
-import TruthMines.SevenQuadratics.Bins
+module
+
+public import TruthMines.SevenQuadratics.Lift
+public import TruthMines.SevenQuadratics.Bins
 
 /-! Integer linear forms, the pivot identity, and propagation of bin errors. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

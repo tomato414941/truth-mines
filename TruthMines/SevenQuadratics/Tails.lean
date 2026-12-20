@@ -1,11 +1,15 @@
-import TruthMines.SevenQuadratics.Power
-import Mathlib.Analysis.PSeries
+module
+
+public import TruthMines.SevenQuadratics.Power
+public import Mathlib.Analysis.PSeries
 
 /-!
 Numerical interpolation between polynomial loss for small offsets and
 cubic second-moment decay for large offsets. The resulting majorant is a
 summable product in the denominator and offset indices.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

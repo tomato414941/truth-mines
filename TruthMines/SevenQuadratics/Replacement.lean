@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Balanced
+module
+
+public import TruthMines.SevenQuadratics.Balanced
 
 /-! Replace the seven indicator functions by constants one at a time. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

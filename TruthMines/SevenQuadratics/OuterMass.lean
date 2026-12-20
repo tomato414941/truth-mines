@@ -1,11 +1,15 @@
-import TruthMines.SevenQuadratics.OuterFiber
-import TruthMines.SevenQuadratics.BinControl
-import TruthMines.SevenQuadratics.PairMass
+module
+
+public import TruthMines.SevenQuadratics.OuterFiber
+public import TruthMines.SevenQuadratics.BinControl
+public import TruthMines.SevenQuadratics.PairMass
 
 /-!
 Square mass of a pair of correlations over all the samples in a unit
 interval of offsets, with the three spacing factors kept on the left.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

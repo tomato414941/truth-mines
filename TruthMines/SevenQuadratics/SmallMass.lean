@@ -1,4 +1,6 @@
-import TruthMines.SevenQuadratics.PairMass
+module
+
+public import TruthMines.SevenQuadratics.PairMass
 
 /-!
 # Summing the five correlation weights
@@ -7,6 +9,8 @@ A small exceptional set of numerators may contain many resonances. For
 all remaining numerators the projection obstruction beats the critical
 mass. This separation is needed for an absolute first moment.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

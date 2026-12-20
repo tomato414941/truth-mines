@@ -1,4 +1,6 @@
-import TruthMines.SevenQuadratics.Overlap
+module
+
+public import TruthMines.SevenQuadratics.Overlap
 
 /-!
 # Incompatible dilations force a small frequency projection
@@ -6,6 +8,8 @@ import TruthMines.SevenQuadratics.Overlap
 Cancel the first coordinate in an integral linear combination of two
 diagonal images. The second coordinate survives by the separation test.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

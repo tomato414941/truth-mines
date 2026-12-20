@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.ArcCount
-import TruthMines.SevenQuadratics.Power
+module
+
+public import TruthMines.SevenQuadratics.ArcCount
+public import TruthMines.SevenQuadratics.Power
 
 /-!
 Grouping the weighted sum on a rectangular subbox by its seven residues
 gives exactly the complete sum of the seven vectors of residue sums.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

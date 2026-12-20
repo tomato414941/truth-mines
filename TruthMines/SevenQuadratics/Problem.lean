@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Fourier.ZMod
-import Mathlib.LinearAlgebra.Matrix.Adjugate
+module
+
+public import Mathlib.Analysis.Fourier.ZMod
+public import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-!
 # Seven-variable quadratics with product weights
@@ -7,6 +9,8 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 The first five variables are differenced. The last two test linear constraints on
 the shift. The open conditions below only involve coefficients of degree two.
 -/
+
+@[expose] public section
 
 open Matrix Finset
 open scoped Classical

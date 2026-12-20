@@ -1,4 +1,6 @@
-import TruthMines.SevenQuadratics.Vertical
+module
+
+public import TruthMines.SevenQuadratics.Vertical
 
 /-!
 # An obstruction to large sets of parameters with additive projections
@@ -6,6 +8,8 @@ import TruthMines.SevenQuadratics.Vertical
 With three independent rows in the frequency coordinates, a thin frequency
 projection in each of the three rows already contradicts the parameter count.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

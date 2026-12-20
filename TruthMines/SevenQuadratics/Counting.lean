@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Problem
-import Mathlib.NumberTheory.Divisors
+module
+
+public import TruthMines.SevenQuadratics.Problem
+public import Mathlib.NumberTheory.Divisors
 
 /-! Elementary fiber bounds, including the cost of zero divisors. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

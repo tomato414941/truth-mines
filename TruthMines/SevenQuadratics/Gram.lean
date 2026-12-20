@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Problem
+module
+
+public import TruthMines.SevenQuadratics.Problem
 
 /-! A finite Gram matrix estimate and elementary complex sum identities. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical ComplexConjugate

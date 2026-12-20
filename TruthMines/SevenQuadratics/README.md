@@ -1,18 +1,57 @@
 # Seven-variable quadratics on progression-uniform sets
 
-**Draft.** The targets in [Main.lean](Main.lean) concern
-[Green's Problem 99(i)](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#page=47).
-For a nonempty Zariski open set of integral quadratics in seven variables,
-the goal is an error $o(X^5)$, uniformly in the level, whenever the
-balanced indicator of $A$ has sums $o(X)$ on all progressions in $[1,X]$.
-No quantitative decay of the discrepancy is assumed.
+[Green's Problem 99(i)](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#page=47)
+asks for conditions on a set $A\subseteq [1,X]$ giving the expected
+number of solutions to a generic quadratic equation in seven variables.
 
-[Pei](https://arxiv.org/abs/2612.23857) treats seven prime variables. The
-five correlations in his Section 7 are the starting point here. His
-saving uses a Gowers approximation for the prime weights in Section 8.
-Our proposed saving for complete sums is uniform for arbitrary bounded
-product weights. The power saving is in the mean absolute value over
-primitive numerators. A single numerator can behave very differently.
+## Result
+
+Write $R_Q(A;n)$ for the number of ordered $x\in A^7$ with $Q(x)=n$,
+allowing repetitions, and let $\alpha=|A|/X$.
+For every fixed integral quadratic $Q$ satisfying the polynomial tests
+below and every $\varepsilon>0$, there is a $\delta>0$ such that
+for every $X\ge 1$ and every $A\subseteq [1,X]$ with
+$$
+\left|\sum_{x\in P}(1_A(x)-\alpha)\right|\le \delta X
+$$
+on every arithmetic progression $P\subseteq [1,X]$, we have
+$$
+\sup_{n\in\mathbb Z}
+\left|R_Q(A;n)-\alpha^7R_Q([1,X];n)\right|\le\varepsilon X^5.
+$$
+This is [`seven_variables`](Main.lean). The error is additive, including
+for levels with few or no representations. The density can vary with $X$.
+The conclusion requires no quantitative rate of decay for the discrepancy.
+
+The formal hypothesis [`UniformAP`](Problem.lean) tests a residue class
+up to a cutoff. Each such test is itself a progression or empty, and
+any progression is a difference of two tests with the same modulus.
+[Balanced.lean](Balanced.lean) uses that difference to handle a lower
+cutoff. The coefficients of the linear terms are arbitrary. A constant
+term can be subtracted from $n$.
+
+## Relation to previous work
+
+Green suggests this condition in eight variables in the comments on
+Problem 99, citing his [eight-prime argument](https://doi.org/10.1007/s00039-025-00727-9).
+[Pei](https://arxiv.org/abs/2612.23857) treats seven prime variables.
+The five correlations in his Section 7 are the starting point here.
+His Section 8 obtains a saving using a Gowers approximation for the prime
+weights. We prove a saving for arbitrary bounded product weights by
+ruling out simultaneous additive structure in five projections.
+
+Specifically, for $q\ge 1$, $R=\mathbb Z/q\mathbb Z$ and seven functions
+$f_i:R\to\mathbb C$ of absolute value at most one, put
+$$
+ T_r=q^{-7}\sum_{x\in R^7}e_q(rQ(x))\prod_{i=1}^7 f_i(x_i).
+$$
+There are constants $C,\eta>0$ depending only on $Q$ such that
+$$
+ \sum_{r\in R^\times}|T_r|\le Cq^{-1-\eta}.
+$$
+[`complete_power_saving`](Power.lean) states the equivalent inequality
+for unnormalised sums. The same seven functions occur at all numerators.
+No squarefreeness or coprimality with the minors of $Q$ is required.
 
 ## Geometry
 
@@ -38,11 +77,11 @@ $$
 \end{pmatrix}.
 $$
 
-## Proof plan for the complete sum
+## Proof of the complete estimate
 
-Write $R=\mathbb Z/q$ and $H=\ker(a,b)$ in $R^5$. Use normalized
+Work in $H=\ker(a,b)$ in $R^5$. Use normalized
 correlations $A_i(u,v)=|\mathbb E_z f_i(z+u)\overline{f_i(z)}e_q(vz)|$.
-For the complete sum normalized by $q^7$, Cauchy in the last two variables
+For $T_r$ as above, Cauchy in the last two variables
 and differencing give
 $$
  |T_r|^2\le q^{-5}\sum_{x\in H}\prod_i A_i(F_i(r,x)),\qquad
@@ -53,18 +92,22 @@ over $v$ is at most one. For a pair of different indices, prescribing
 $F_i=(u,v)$ and $F_j=(u',v')$ fixes $r$ up to $O(\gcd(cu+du',q))$
 choices by the first basis test, with $d\ne0$. Given $r$, the vector
 has bounded multiplicity by the same test. Thus two squared factors
-sum to $q^{2+o(1)}$ over $(r,x)$. Four factors suffice by Cauchy.
-The estimate also works with a weight equal to the size of the
-annihilator of $x$, since it is at most $\gcd(u,q)$. These bounds
+sum to at most $q^{2+o(1)}$ over $(r,x)$. Four factors suffice by Cauchy.
+For pairs constrained to sets with at most $q^{o(1)}$ entries per
+vertical fiber, [Pair.lean](Pair.lean) also counts with a weight equal
+to the size of the annihilator of $x$. This is bounded by $\gcd(u,q)$,
+and the sum over $u$ costs at most an extra divisor factor. These bounds
 allow arbitrary moduli, including powers of primes dividing the minors.
 
-Suppose the power saving fails along a sequence. Discard small factors
+We describe the power counting with $q^{o(1)}$ losses. The formal proof in
+[SmallMass.lean](SmallMass.lean) and [Complete.lean](Complete.lean)
+uses explicit integer powers throughout. Suppose the saving fails along a sequence. Discard small factors
 using the four-factor bound and discard rows with more than
 $q^{1+o(1)}$ terms by Cauchy in $r$. This leaves a set $E$ of
 $q^{2-o(1)}$ pairs in which all five correlations are $q^{-o(1)}$ or
 larger, with at most $q^{1+o(1)}$ elements per numerator.
 
-**Additive structure.** Pass to a subset of the same exponent on which
+**[Additive structure](Selection.lean).** Pass to a subset of the same exponent on which
 each image $S_i=F_i(E)$ has small doubling. Indeed, the pair bound
 controls the multiplicity over each point by $q^{1+o(1)}$. The
 time-frequency translates indexed by any large subset of a large
@@ -75,7 +118,7 @@ gives the required subset. Repeat for all five images. Fixed sums and
 differences now have size at most $q^{1+o(1)}$ by Plünnecke–Ruzsa
 and vertical fibers at most $q^{o(1)}$ by translating by $S_i$.
 
-**Triple sums must be large.** Put $B=\{(x,rx):(r,x)\in E\}$.
+**[Triple sums must be large](TripleLower.lean).** Put $B=\{(x,rx):(r,x)\in E\}$.
 Count triples with prescribed numerators $r,s,t$, restricting their
 pairwise differences to have annihilators of size $q^{o(1)}$. This
 retains $q^{6-o(1)}$ inputs. To collide under addition in $B+B+B$,
@@ -95,7 +138,7 @@ $\sum_{r,d}g\le q^{2+o(1)}$. Thus collisions total at most
 $q^{6+o(1)}$, summed over numerator triples with collisions counted
 within each triple. Cauchy gives $|B+B+B|\ge q^{3-o(1)}$.
 
-**Triple sums must be small.** On $B+B+B$ the first three projections
+**[Triple sums must be small](TripleUpper.lean).** On $B+B+B$ the first three projections
 $(L_i x,N_i y)$ determine $(x,y)$ up to bounded multiplicity.
 Consequently a $q^{-o(1)}$ fraction of the Cartesian product of the
 three triple sumsets satisfy both remaining linear constraints.
@@ -113,23 +156,35 @@ indices leaves at most $q^{1+o(1)}$ possible pairs $(r,x)$, a contradiction.
 
 ## Passing to integers
 
-Use discrete Fourier inversion with modulus a sufficiently large
-constant times $X^2$. Dirichlet approximation gives
+Use [exact Fourier inversion](Inversion.lean) with modulus $M X^2$
+for a sufficiently large fixed $M$. [Dirichlet approximation](Rational.lean) gives
 $\alpha=r/q+\beta/X^2$, $q\le X$, $|\beta|\le X/q$.
-For small $|\beta|$, separate the residual phase by discrete summation
-by parts in each monomial. The cost is polynomial in $1+|\beta|$.
+Write $J=\lfloor|\beta|\rfloor$. For a fixed $q,J$ the sample sum
+of absolute values, normalised by $X^7$, is
+$O_Q((1+J)^d q^{-1-\eta})$ for some fixed $d$. Indeed,
+[discrete summation by parts](Rectangles.lean) separates the residual
+phase one monomial at a time. The resulting cutoffs are independent of
+the numerator, and the total cost is polynomial in $1+J$.
 The complete estimate controls large denominators, and progression
 discrepancy handles bounded denominators and bounded offsets.
 
-For $|\beta|\asymp J\ge 1$ a separate estimate is needed. Use a
-nonnegative Fourier majorant for the two Cauchy variables to impose
+For $J\ge 1$ a [second estimate](Wide.lean) is needed. Use a
+[nonnegative Fourier majorant](Fejer.lean) for the two Cauchy variables to impose
 $\|\alpha a x\|,\|\alpha b x\|\ll 1/X$ on the differences. Bin each
-correlation frequency at spacing $1/X$. The squared maxima over bins
+correlation frequency at spacing $1/X$. The [squared maxima over bins](BinControl.lean)
 have bounded sum for each shift. For fixed $x_i,x_j$ and two bins the
 same relation as in the complete case bounds the possible numerators,
 up to a bounded enlargement. In a unit offset interval each numerator
 has boundedly many sampled frequencies. Each of $a x,b x,N_i x$ has
-$O(X/(qJ))$ choices by spacing. The pair estimate and Cauchy give
+$O(X/(qJ))$ choices by [spacing](Lift.lean). The [pair estimate](OuterMass.lean) and Cauchy give
 a bound $q^{-1+o(1)}J^{-3/2}$ per unit offset interval after summing
 the normalized absolute values over numerators. This is summable in
 the region $J\ge q^\kappa$ for any fixed $\kappa>0$.
+
+[Domination.lean](Domination.lean) combines the bounds to get a summable
+majorant $C q^{-1-\rho}(1+J)^{-5/4}$ for some $\rho>0$. Truncate
+its tail, then choose $\delta$ to control the finitely many remaining
+pairs using [the bound at rational points](RationalBounds.lean) and
+[the transfer estimate](Narrow.lean). This gives cancellation with
+one balanced input. [Replacement.lean](Replacement.lean) replaces the
+indicators by the density one at a time.

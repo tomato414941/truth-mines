@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Differences
-import TruthMines.SevenQuadratics.Residues
+module
+
+public import TruthMines.SevenQuadratics.Differences
+public import TruthMines.SevenQuadratics.Residues
 
 /-! A coordinate cutoff, including the constant coordinate used for linear terms. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

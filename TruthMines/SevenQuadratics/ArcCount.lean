@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Rational
+module
+
+public import TruthMines.SevenQuadratics.Rational
 
 /-! A bounded number of samples for each reduced residue in one offset interval. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

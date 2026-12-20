@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.TripleLower
+module
+
+public import TruthMines.SevenQuadratics.TripleLower
 
 /-!
 # Sumset estimates for the projected data
 
 All losses here are powers of the size and doubling parameters.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise NNRat

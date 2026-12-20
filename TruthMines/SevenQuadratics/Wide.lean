@@ -1,8 +1,12 @@
-import TruthMines.SevenQuadratics.OuterMass
-import TruthMines.SevenQuadratics.Narrow
+module
+
+public import TruthMines.SevenQuadratics.OuterMass
+public import TruthMines.SevenQuadratics.Narrow
 
 /-! A summable offset tail. The three spacing factors in the second moment
 become decay of order J^(-3/2) for the first moment. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

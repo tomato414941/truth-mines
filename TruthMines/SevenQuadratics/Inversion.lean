@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.SumAll
+module
+
+public import TruthMines.SevenQuadratics.SumAll
 
 /-! Exact Fourier inversion, with no restriction on the level. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

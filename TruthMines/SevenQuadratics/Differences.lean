@@ -1,10 +1,14 @@
-import TruthMines.SevenQuadratics.Waves
+module
+
+public import TruthMines.SevenQuadratics.Waves
 
 /-!
 One and two dimensional summation by parts. The mixed first difference
 of a bilinear phase has the same size bound even for a square term
 obtained by setting both variables equal.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Paths
+module
+
+public import TruthMines.SevenQuadratics.Paths
 
 /-! Small difference sets extracted from dense graphs whose labels have
 bounded multiplicity. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

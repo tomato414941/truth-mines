@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Triples
+module
+
+public import TruthMines.SevenQuadratics.Triples
 
 /-! Lower bound for the triple sumset of the lifted parameters. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

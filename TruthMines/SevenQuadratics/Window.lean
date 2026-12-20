@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Expansion
+module
+
+public import TruthMines.SevenQuadratics.Expansion
 
 /-! A common five-correlation bound for exact and approximate rational points. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical ComplexConjugate

@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Problem
+module
+
+public import TruthMines.SevenQuadratics.Problem
 
 /-! An integral point of the open set. -/
+
+@[expose] public section
 
 namespace TruthMines.SevenQuadratics
 

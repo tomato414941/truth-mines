@@ -1,8 +1,12 @@
-import TruthMines.SevenQuadratics.Ambiguity
-import TruthMines.SevenQuadratics.Selection
+module
+
+public import TruthMines.SevenQuadratics.Ambiguity
+public import TruthMines.SevenQuadratics.Selection
 
 /-! A uniform power bound for the parameter sets on which all five
 time-frequency correlations are large. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

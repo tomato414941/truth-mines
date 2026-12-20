@@ -1,7 +1,11 @@
-import TruthMines.SevenQuadratics.Polynomial
-import TruthMines.SevenQuadratics.RationalBounds
+module
+
+public import TruthMines.SevenQuadratics.Polynomial
+public import TruthMines.SevenQuadratics.RationalBounds
 
 /-! Estimates in one interval of offsets by comparison with the rational point. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

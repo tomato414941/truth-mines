@@ -1,4 +1,6 @@
-import TruthMines.SevenQuadratics.Concentration
+module
+
+public import TruthMines.SevenQuadratics.Concentration
 
 /-!
 # Four factors suffice at the critical exponent
@@ -6,6 +8,8 @@ import TruthMines.SevenQuadratics.Concentration
 The fifth factor gives a saving unless all five ambiguity functions are
 large. The four-factor argument also applies to binned frequencies.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

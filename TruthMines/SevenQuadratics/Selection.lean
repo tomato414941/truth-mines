@@ -1,5 +1,7 @@
-import TruthMines.SevenQuadratics.TripleUpper
-import TruthMines.SevenQuadratics.Labels
+module
+
+public import TruthMines.SevenQuadratics.TripleUpper
+public import TruthMines.SevenQuadratics.Labels
 
 /-!
 # Simultaneously selecting the five projected difference sets
@@ -8,6 +10,8 @@ The multiplicity of each observation is bounded using just one of the
 other four. This permits successive restrictions to dense subgraphs
 without a regularity assumption on the distribution of the labels.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

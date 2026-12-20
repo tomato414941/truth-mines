@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Directions
+module
+
+public import TruthMines.SevenQuadratics.Directions
 
 /-! Discard triples whose scalar differences have large gcd with the modulus. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical Pointwise

@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Waves
+module
+
+public import TruthMines.SevenQuadratics.Waves
 
 /-! Spacing in one residue class, with an optional dilation of the interval. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

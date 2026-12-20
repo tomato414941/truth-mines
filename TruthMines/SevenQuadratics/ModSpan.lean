@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Pair
+module
+
+public import TruthMines.SevenQuadratics.Pair
 
 /-! Bounds on scalar orbits and on the choices of numerator at a prescribed shift. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

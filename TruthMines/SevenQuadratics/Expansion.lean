@@ -1,11 +1,15 @@
-import TruthMines.SevenQuadratics.Gram
-import TruthMines.SevenQuadratics.Rows
+module
+
+public import TruthMines.SevenQuadratics.Gram
+public import TruthMines.SevenQuadratics.Rows
 
 /-!
 # Differencing the first five variables
 
 These identities work over the integers and over any residue ring.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical ComplexConjugate Pointwise
@@ -68,10 +72,6 @@ def cube (X : Finset R) := Fintype.piFinset (fun _ : I ↦ X)
 omit [CommRing R] in
 lemma mem_cube {X : Finset R} {x : V R} : x ∈ cube X ↔ ∀ i, x i ∈ X :=
   Fintype.mem_piFinset
-
-omit [CommRing R] in
-lemma card_cube (X : Finset R) : #(cube X) = #X ^ 5 := by
-  simp [cube, Fintype.card_piFinset, I]
 
 def integrand (χ : AddChar R ℂ) (f : I → R → ℂ) (s : Plane R) (x : V R) :=
   χ (Q.eval (x,s)) * ∏ i, f i (x i)

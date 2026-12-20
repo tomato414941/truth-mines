@@ -1,5 +1,11 @@
-import TruthMines.SevenQuadratics.Replacement
-import TruthMines.SevenQuadratics.Witness
+module
+
+public import TruthMines.SevenQuadratics.Replacement
+public import TruthMines.SevenQuadratics.Witness
+
+/-! The seven-variable case of Green’s Problem 99(i). See README.md for the argument. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

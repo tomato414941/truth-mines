@@ -1,7 +1,12 @@
-import TruthMines.SevenQuadratics.Sumsets
+module
+
+public import TruthMines.SevenQuadratics.Sumsets
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-! A dense bipartite graph supplies a large set of vertices joined by many
 four-step paths. The index set can have repeated labels. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical

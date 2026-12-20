@@ -1,6 +1,10 @@
-import TruthMines.SevenQuadratics.Domination
+module
+
+public import TruthMines.SevenQuadratics.Domination
 
 /-! Truncate the summable majorant before choosing the discrepancy tolerance. -/
+
+@[expose] public section
 
 open Finset
 open scoped Classical
