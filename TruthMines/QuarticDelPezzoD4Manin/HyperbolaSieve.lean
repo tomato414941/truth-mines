@@ -160,7 +160,7 @@ theorem torsorCoeff_nonneg (d : ℤ) (n : ℕ) : 0 ≤ torsorCoeff d n := by
         exact Finset.sum_nonneg fun e _ =>
           localExponentWeight_nonneg d hp e.1 e.2.1 e.2.2.1 e.2.2.2.1 e.2.2.2.2
 
-private lemma d_eq_mul_dEff_prime_pow (d : ℤ) {p r m : ℕ}
+lemma d_eq_mul_dEff_prime_pow (d : ℤ) {p r m : ℕ}
     (hsp : squarePart d = p ^ r * m) :
     d = ((p : ℤ) ^ (2 * r)) * dEff d (p ^ r) := by
   have hsq_dvd : ((squarePart d : ℤ) ^ 2) ∣ d := sq_squarePart_dvd d
@@ -175,7 +175,7 @@ private lemma d_eq_mul_dEff_prime_pow (d : ℤ) {p r m : ℕ}
   rw [← hpow]
   exact (Int.mul_ediv_cancel' hpr_dvd).symm
 
-private lemma dEff_prime_pow_ne_zero {d : ℤ} (hd : d ≠ 0) {p r m : ℕ}
+lemma dEff_prime_pow_ne_zero {d : ℤ} (hd : d ≠ 0) {p r m : ℕ}
     (hsp : squarePart d = p ^ r * m) :
     dEff d (p ^ r) ≠ 0 := by
   intro h0
@@ -183,7 +183,7 @@ private lemma dEff_prime_pow_ne_zero {d : ℤ} (hd : d ≠ 0) {p r m : ℕ}
   rw [h0, mul_zero] at heq
   exact hd heq
 
-private lemma dEff_prime_pow_of_le (d : ℤ) {p r m : ℕ} (hp : p.Prime)
+lemma dEff_prime_pow_of_le (d : ℤ) {p r m : ℕ} (hp : p.Prime)
     (hsp : squarePart d = p ^ r * m) {eg : ℕ} (heg : eg ≤ r) :
     dEff d (p ^ eg) = ((p : ℤ) ^ (2 * (r - eg))) * dEff d (p ^ r) := by
   have hd_eq := d_eq_mul_dEff_prime_pow d hsp
@@ -408,7 +408,7 @@ lemma quadRootCount_mul_prime_sq_pow {p : ℕ} (hp : p.Prime) (c : ℤ) (r a : �
       Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hu_lt, Int.emod_eq_zero_of_dvd hu_dvd⟩⟩, ?_⟩
     dsimp; rw [hqu_eq]
 
-private lemma resCountY3_eq_zero_of_ey1_pos_of_sq_dvd {d : ℤ} {p : ℕ} (hp : p.Prime)
+lemma resCountY3_eq_zero_of_ey1_pos_of_sq_dvd {d : ℤ} {p : ℕ} (hp : p.Prime)
     {eg ev2 ey1 ey2 δ : ℕ} (hey1 : 1 ≤ ey1)
     (hsq : (p : ℤ) ^ 2 ∣ dEff d (p ^ eg) * (p ^ ey2 : ℤ) ^ 2) :
     resCountY3 d (p ^ eg) (p ^ ev2) (p ^ ey1) (p ^ ey2) (p ^ δ) = 0 := by
@@ -442,7 +442,7 @@ private lemma resCountY3_eq_zero_of_ey1_pos_of_sq_dvd {d : ℤ} {p : ℕ} (hp : 
   have hp_y1 : p ∣ p ^ ey1 := dvd_pow_self p (by omega : ey1 ≠ 0)
   exact hp.ne_one (Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd hp_y1 hp_r))
 
-private lemma resCountY3_eq_quadRootCount_of_ey1_pos {d : ℤ} {p r : ℕ} (hp : p.Prime)
+lemma resCountY3_eq_quadRootCount_of_ey1_pos {d : ℤ} {p r : ℕ} (hp : p.Prime)
     (hnsq : ¬ ((p : ℤ) ^ 2 ∣ dEff d (p ^ r)))
     {ev2 ey1 δ : ℕ} (hey1 : 1 ≤ ey1) :
     resCountY3 d (p ^ r) (p ^ ev2) (p ^ ey1) 1 (p ^ δ) =
@@ -480,7 +480,7 @@ private lemma resCountY3_eq_quadRootCount_of_ey1_pos {d : ℤ} {p r : ℕ} (hp :
     have := dvd_sub hp2_z2 (dvd_trans hp2_pa hdvd_pa)
     simpa using this
 
-private lemma resCountY3_of_ey1_zero (d : ℤ) {p : ℕ} (hp : p.Prime)
+lemma resCountY3_of_ey1_zero (d : ℤ) {p : ℕ} (hp : p.Prime)
     (g y₂ ev2 δ : ℕ) :
     resCountY3 d g (p ^ ev2) 1 y₂ (p ^ δ) =
       quadRootCount (dEff d g * (y₂ : ℤ) ^ 2) (p ^ (δ + ev2)) := by
@@ -1377,22 +1377,22 @@ private lemma sum_divisors_moebius_real {n : ℕ} (_hn : 1 ≤ n) :
   split_ifs <;> simp
 
 /-- Arithmetic function `n ↦ n^s` (`0` at `n = 0`). -/
-private def afMulId (s : ℕ) : ArithmeticFunction ℝ :=
+def afMulId (s : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun n => if n = 0 then 0 else (n : ℝ) ^ s, by simp⟩
 
 /-- Arithmetic function `n ↦ μ(n) n^s` (`0` at `n = 0`). -/
-private def afMulMuId (s : ℕ) : ArithmeticFunction ℝ :=
+def afMulMuId (s : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun n => if n = 0 then 0 else (μ n : ℝ) * (n : ℝ) ^ s, by simp⟩
 
 /-- Arithmetic function `n ↦ χ_{D_K}(n) n^s` (`0` at `n = 0`). -/
-private def afMulChiId (d : ℤ) (s : ℕ) : ArithmeticFunction ℝ :=
+def afMulChiId (d : ℤ) (s : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun n => if n = 0 then 0 else (quadChar d n : ℝ) * (n : ℝ) ^ s, by simp⟩
 
 /-- Arithmetic function `n ↦ μ(n) χ_{D_K}(n) n^s` (`0` at `n = 0`). -/
-private def afMulMuChiId (d : ℤ) (s : ℕ) : ArithmeticFunction ℝ :=
+def afMulMuChiId (d : ℤ) (s : ℕ) : ArithmeticFunction ℝ :=
   ⟨fun n => if n = 0 then 0 else (μ n : ℝ) * (quadChar d n : ℝ) * (n : ℝ) ^ s, by simp⟩
 
-private lemma isMultiplicative_afMulId (s : ℕ) : IsMultiplicative (afMulId s) := by
+lemma isMultiplicative_afMulId (s : ℕ) : IsMultiplicative (afMulId s) := by
   refine ⟨by simp [afMulId], fun {m n} _ => ?_⟩
   by_cases hm : m = 0
   · simp [afMulId, hm]
@@ -1414,7 +1414,7 @@ private lemma isMultiplicative_afMulMuId (s : ℕ) : IsMultiplicative (afMulMuId
     Nat.cast_mul, mul_pow]
   ring
 
-private lemma isMultiplicative_afMulChiId {d : ℤ} (hd : ¬ IsSquare d) (s : ℕ) :
+lemma isMultiplicative_afMulChiId {d : ℤ} (hd : ¬ IsSquare d) (s : ℕ) :
     IsMultiplicative (afMulChiId d s) := by
   refine ⟨by simp [afMulChiId, quadChar_one hd], fun {m n} _ => ?_⟩
   by_cases hm : m = 0
@@ -1501,7 +1501,7 @@ private lemma afMulMuChiId_mul_afMulChiId {d : ℤ} (hd : ¬ IsSquare d) (s : �
   · subst h1; simp [quadChar_one hd]
   · simp [h1]
 
-private lemma afMulId_mul_afMulChiId_apply (d : ℤ) (s : ℕ) (m : ℕ) :
+lemma afMulId_mul_afMulChiId_apply (d : ℤ) (s : ℕ) (m : ℕ) :
     (afMulId s * afMulChiId d s) m = (m : ℝ) ^ s * oneConvChiVal d m := by
   by_cases hm0 : m = 0
   · subst hm0; simp [oneConvChiVal]
@@ -1525,7 +1525,7 @@ private lemma afMulId_mul_afMulChiId_apply (d : ℤ) (s : ℕ) (m : ℕ) :
 
 /-- `e`-th power pushforward `powPush e φ` of an arithmetic function (`m^e ↦ φ(m)` for `m ≥ 1`,
 `0` off positive `e`-th powers). -/
-private def powPush (e : ℕ) (φ : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
+def powPush (e : ℕ) (φ : ArithmeticFunction ℝ) : ArithmeticFunction ℝ :=
   ⟨fun n =>
     if h : ∃ m : ℕ, 1 ≤ m ∧ m ^ e = n then φ (Classical.choose h) else 0,
    by
@@ -1535,7 +1535,7 @@ private def powPush (e : ℕ) (φ : ArithmeticFunction ℝ) : ArithmeticFunction
       omega
     simp only [hnot, ↓reduceDIte]⟩
 
-private lemma powPush_apply_pow {e : ℕ} (he : 1 ≤ e) (φ : ArithmeticFunction ℝ)
+lemma powPush_apply_pow {e : ℕ} (he : 1 ≤ e) (φ : ArithmeticFunction ℝ)
     {m : ℕ} (hm : 1 ≤ m) :
     powPush e φ (m ^ e) = φ m := by
   have hex : ∃ m' : ℕ, 1 ≤ m' ∧ m' ^ e = m ^ e := ⟨m, hm, rfl⟩
@@ -1546,7 +1546,7 @@ private lemma powPush_apply_pow {e : ℕ} (he : 1 ≤ e) (φ : ArithmeticFunctio
     (Nat.pow_left_inj (by omega : e ≠ 0)).mp hspec
   rw [heq]
 
-private lemma powPush_apply_of_not_pow {e : ℕ} (φ : ArithmeticFunction ℝ) {n : ℕ}
+lemma powPush_apply_of_not_pow {e : ℕ} (φ : ArithmeticFunction ℝ) {n : ℕ}
     (hn : ¬ ∃ m : ℕ, 1 ≤ m ∧ m ^ e = n) :
     powPush e φ n = 0 := by
   unfold powPush
@@ -1701,7 +1701,7 @@ private lemma exists_pow_of_coprime_mul_eq_pow {e x y m : ℕ} (_he : 1 ≤ e)
     · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
   exact ⟨hside hx_ne hy_ne hcop hxy, hside hy_ne hx_ne hcop.symm (mul_comm x y ▸ hxy)⟩
 
-private lemma isMultiplicative_powPush {e : ℕ} (he : 1 ≤ e) {φ : ArithmeticFunction ℝ}
+lemma isMultiplicative_powPush {e : ℕ} (he : 1 ≤ e) {φ : ArithmeticFunction ℝ}
     (hφ : IsMultiplicative φ) :
     IsMultiplicative (powPush e φ) := by
   refine ⟨?_, fun {x y} hcop => ?_⟩
@@ -1727,7 +1727,7 @@ private lemma isMultiplicative_powPush {e : ℕ} (he : 1 ≤ e) {φ : Arithmetic
         rw [powPush_apply_of_not_pow φ hy_not, mul_zero]
       · rw [powPush_apply_of_not_pow φ hx_pow, zero_mul]
 
-private lemma powPush_prime_pow {e : ℕ} (he : 1 ≤ e) (φ : ArithmeticFunction ℝ)
+lemma powPush_prime_pow {e : ℕ} (he : 1 ≤ e) (φ : ArithmeticFunction ℝ)
     {p : ℕ} (hp : p.Prime) (k : ℕ) :
     powPush e φ (p ^ k) = if e ∣ k then φ (p ^ (k / e)) else 0 := by
   by_cases hdiv : e ∣ k
@@ -1843,7 +1843,7 @@ lemma isMultiplicative_afH {d : ℤ} (hd : ¬ IsSquare d) :
     IsMultiplicative (afH d) :=
   (isMultiplicative_afA d).mul (isMultiplicative_afMInv hd)
 
-private lemma af_mul_prime_pow (U V : ArithmeticFunction ℝ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
+lemma af_mul_prime_pow (U V : ArithmeticFunction ℝ) {p : ℕ} (hp : p.Prime) (k : ℕ) :
     (U * V) (p ^ k) = ∑ j ∈ Finset.range (k + 1), U (p ^ (k - j)) * V (p ^ j) := by
   rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal' (fun a b => U a * V b),
     Nat.sum_divisors_prime_pow hp]
@@ -1854,7 +1854,7 @@ private lemma af_mul_prime_pow (U V : ArithmeticFunction ℝ) {p : ℕ} (hp : p.
     exact Nat.div_eq_of_eq_mul_left (pow_pos hp.pos j) hmul.symm
   rw [hdiv]
 
-private lemma cauchy_bounded_prime_pow {U V : ArithmeticFunction ℝ} {p dU dV : ℕ} (hp : p.Prime)
+lemma cauchy_bounded_prime_pow {U V : ArithmeticFunction ℝ} {p dU dV : ℕ} (hp : p.Prime)
     (hU : ∀ i, dU < i → U (p ^ i) = 0) (hV : ∀ j, dV < j → V (p ^ j) = 0) :
     (∀ k, dU + dV < k → (U * V) (p ^ k) = 0) ∧
       (∑ k ∈ Finset.range (dU + dV + 1), (U * V) (p ^ k) / ((p : ℝ) ^ k)) =
@@ -1943,7 +1943,7 @@ private lemma cauchy_bounded_prime_pow {U V : ArithmeticFunction ℝ} {p dU dV :
           dsimp at hsum ⊢
           rw [show k - j = i by omega]
 
-private lemma afFInv_prime_pow_data (d : ℤ) {p : ℕ} (hp : p.Prime) :
+lemma afFInv_prime_pow_data (d : ℤ) {p : ℕ} (hp : p.Prime) :
     (∀ i, 2 < i → afF1Inv (p ^ i) = 0) ∧
     (∀ i, 2 < i → afF2Inv (p ^ i) = 0) ∧
     (∀ i, 2 < i → afF3Inv d (p ^ i) = 0) ∧

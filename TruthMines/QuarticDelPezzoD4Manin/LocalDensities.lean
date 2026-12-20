@@ -457,75 +457,6 @@ theorem setIntegral_inv_archHeightDenom_gt_le {d : ℤ} (hd : d ≠ 0) {B : ℝ}
     _ = (∫ t : ℝ × ℝ, (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) * B ^ (-(1 : ℝ) / 8) := by
         rw [setIntegral_univ, integral_mul_const]
 
-/-- Quantitative `O_d(B^{-1/16})` exterior tail estimate for log-weighted cusp integrals
-`∫_{M_d(t) > B} M_d(t)⁻¹ (log M_d(t))^k dt` (`0 ≤ k ≤ 3`, `B ≥ 1`). -/
-theorem setIntegral_inv_archHeightDenom_mul_log_pow_gt_le {d : ℤ} (hd : d ≠ 0)
-    {k : ℕ} (hk : k ≤ 3) {B : ℝ} (hB : 1 ≤ B) :
-    (∫ t in {t : ℝ × ℝ | B < archHeightDenom d t},
-        (archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k) ≤
-      ((48 : ℝ) ^ k * ∫ t : ℝ × ℝ, (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) *
-        B ^ (-(1 : ℝ) / 16) := by
-  set S : Set (ℝ × ℝ) := {t : ℝ × ℝ | B < archHeightDenom d t}
-  have hS_meas : MeasurableSet S := measurableSet_Ioi.preimage (measurable_archHeightDenom d)
-  have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one hB
-  have hint_fn : IntegrableOn (fun t : ℝ × ℝ =>
-      (archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k) S :=
-    (integrable_inv_archHeightDenom_mul_log_pow hd hk).integrableOn
-  have hint_dom : Integrable (fun t : ℝ × ℝ =>
-      ((48 : ℝ) ^ k * (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) * B ^ (-(1 : ℝ) / 16)) :=
-    ((integrable_archHeightDenom_rpow_neg_seven_eighths hd).const_mul _).mul_const _
-  have hpt : ∀ t ∈ S,
-      (archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k ≤
-        ((48 : ℝ) ^ k * (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) * B ^ (-(1 : ℝ) / 16) := by
-    intro t ht
-    set M : ℝ := archHeightDenom d t
-    have hMB : B ≤ M := ht.le
-    have hM1 : 1 ≤ M := one_le_archHeightDenom d t
-    have hM_pos : 0 < M := lt_of_lt_of_le zero_lt_one hM1
-    have hlog48 : Real.log M ≤ 48 * M ^ ((1 : ℝ) / 48) := by
-      have h1 := Real.log_le_sub_one_of_pos (Real.rpow_pos_of_pos hM_pos ((1 : ℝ) / 48))
-      rw [Real.log_rpow hM_pos] at h1
-      have hr_nn : 0 ≤ M ^ ((1 : ℝ) / 48) := Real.rpow_nonneg hM_pos.le _
-      linarith
-    have hpow_log : (Real.log M) ^ k ≤ (48 : ℝ) ^ k * M ^ ((1 : ℝ) / 16) := by
-      have hk_exp : (k : ℝ) / 48 ≤ 1 / 16 := by
-        have hk3 : (k : ℝ) ≤ 3 := by exact_mod_cast hk
-        linarith
-      calc (Real.log M) ^ k
-          ≤ (48 * M ^ ((1 : ℝ) / 48)) ^ k :=
-            pow_le_pow_left₀ (Real.log_nonneg hM1) hlog48 k
-        _ = (48 : ℝ) ^ k * (M ^ ((1 : ℝ) / 48)) ^ (k : ℝ) := by
-            rw [mul_pow, Real.rpow_natCast]
-        _ = (48 : ℝ) ^ k * M ^ ((k : ℝ) / 48) := by
-            rw [← Real.rpow_mul hM_pos.le, one_div_mul_eq_div]
-        _ ≤ (48 : ℝ) ^ k * M ^ ((1 : ℝ) / 16) :=
-            mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hM1 hk_exp) (by positivity)
-    have hMB_pow : M ^ (-(1 : ℝ) / 16) ≤ B ^ (-(1 : ℝ) / 16) := by
-      have hr := rpow_neg_anti_of_pos hB_pos hMB (by norm_num : (0 : ℝ) ≤ 1 / 16)
-      rwa [show -((1 : ℝ) / 16) = -(1 : ℝ) / 16 by ring] at hr
-    calc M⁻¹ * (Real.log M) ^ k
-        ≤ M⁻¹ * ((48 : ℝ) ^ k * M ^ ((1 : ℝ) / 16)) :=
-          mul_le_mul_of_nonneg_left hpow_log (inv_nonneg.mpr hM_pos.le)
-      _ = (48 : ℝ) ^ k * (M ^ (-1 : ℝ) * M ^ ((1 : ℝ) / 16)) := by
-          rw [Real.rpow_neg_one]; ring
-      _ = ((48 : ℝ) ^ k * M ^ (-(7 : ℝ) / 8)) * M ^ (-(1 : ℝ) / 16) := by
-          rw [mul_assoc, ← Real.rpow_add hM_pos, ← Real.rpow_add hM_pos]; norm_num
-      _ ≤ ((48 : ℝ) ^ k * M ^ (-(7 : ℝ) / 8)) * B ^ (-(1 : ℝ) / 16) :=
-          mul_le_mul_of_nonneg_left hMB_pow (by positivity)
-  calc (∫ t in S, (archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k)
-      ≤ ∫ t in S, ((48 : ℝ) ^ k * (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) * B ^ (-(1 : ℝ) / 16) :=
-        setIntegral_mono_on hint_fn hint_dom.integrableOn hS_meas hpt
-    _ ≤ ∫ t in (univ : Set (ℝ × ℝ)),
-          ((48 : ℝ) ^ k * (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) * B ^ (-(1 : ℝ) / 16) :=
-        setIntegral_mono_set hint_dom.integrableOn
-          (ae_of_all _ fun t => by
-            have := archHeightDenom_pos d t
-            positivity)
-          (Eventually.of_forall fun _ _ => trivial)
-    _ = ((48 : ℝ) ^ k * ∫ t : ℝ × ℝ, (archHeightDenom d t) ^ (-(7 : ℝ) / 8)) *
-          B ^ (-(1 : ℝ) / 16) := by
-        rw [setIntegral_univ, integral_mul_const, integral_const_mul]
-
 /-- Strict positivity of Peyre's archimedean Tamagawa density: `0 < omegaInfty d` for all `d ≠ 0`. -/
 theorem omegaInfty_pos {d : ℤ} (hd : d ≠ 0) : 0 < omegaInfty d := by
   rw [omegaInfty_eq_integral_archHeightDenom]
@@ -1665,9 +1596,6 @@ theorem dirichletLOne_pos {d : ℤ} (hd : ¬ IsSquare d) : 0 < dirichletLOne d :
 
 /-! ### Part 3: Non-Archimedean Densities `ω_p(S̃_d)`, Euler Product, and `0 < peyreConstant d` -/
 
-lemma quadRootCount_zero (d : ℤ) : quadRootCount d 0 = 0 := by
-  simp [quadRootCount]
-
 /-- Identification of `quadRootCount d q` (`q ≠ 0`) with `# {r ∈ ZMod q : r² = d}`. -/
 lemma quadRootCount_eq_card_zmod (d : ℤ) (q : ℕ) [NeZero q] :
     quadRootCount d q =
@@ -1704,39 +1632,6 @@ lemma quadRootCount_one (d : ℤ) : quadRootCount d 1 = 1 := by
     ext r
     simp [Subsingleton.elim (r ^ 2) (d : ZMod 1)]
   rw [hfilter, Finset.card_univ, ZMod.card]
-
-/-- Chinese Remainder multiplicativity of `quadRootCount d`. -/
-theorem quadRootCount_mul_of_coprime (d : ℤ) {m1 m2 : ℕ} (hcop : Nat.Coprime m1 m2) :
-    quadRootCount d (m1 * m2) = quadRootCount d m1 * quadRootCount d m2 := by
-  by_cases hm1 : m1 = 0
-  · simp [hm1, quadRootCount_zero]
-  by_cases hm2 : m2 = 0
-  · simp [hm2, quadRootCount_zero]
-  have hm12 : m1 * m2 ≠ 0 := mul_ne_zero hm1 hm2
-  let _ : NeZero m1 := ⟨hm1⟩
-  let _ : NeZero m2 := ⟨hm2⟩
-  let _ : NeZero (m1 * m2) := ⟨hm12⟩
-  rw [quadRootCount_eq_card_zmod d (m1 * m2), quadRootCount_eq_card_zmod d m1,
-    quadRootCount_eq_card_zmod d m2, ← Finset.card_product]
-  let e := ZMod.chineseRemainder hcop
-  refine Finset.card_bij (fun r _ => e r) ?_ ?_ ?_
-  · intro r hr
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hr
-    simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and]
-    have hmap : e (r ^ 2) = e (d : ZMod (m1 * m2)) := congr_arg e hr
-    rw [map_pow, map_intCast] at hmap
-    exact ⟨by simpa using congr_arg Prod.fst hmap, by simpa using congr_arg Prod.snd hmap⟩
-  · intro r1 _ r2 _ heq
-    exact e.injective heq
-  · rintro ⟨a, b⟩ hab
-    simp only [Finset.mem_product, Finset.mem_filter, Finset.mem_univ, true_and] at hab
-    refine ⟨e.symm (a, b), ?_, e.apply_symm_apply (a, b)⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    apply e.injective
-    rw [map_pow, e.apply_symm_apply, map_intCast]
-    ext
-    · simpa using hab.1
-    · simpa using hab.2
 
 /-- Uniform prime-power root bound `quadRootCount d (p^k) ≤ 4 |d|` for every `d ≠ 0`, every prime
 `p`, and every `k ≥ 0`. -/

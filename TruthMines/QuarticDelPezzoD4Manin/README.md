@@ -8,21 +8,22 @@ surface given by the complete intersection of two quadrics
 `Q₁(x) = x₀ x₁ - x₂² = 0`,
 `Q_{2,d}(x) = x₁ x₄ - (x₃² - d x₀²) = 0`.
 
-This package formalizes and targets the **Manin–Peyre Conjecture**—including strict positivity of
-Peyre's adelic Tamagawa leading constant `c_Peyre(S_d) > 0` and an explicit full-log-saving error
-term `O_d(B (log B)²)`—for the **entire non-split `D₄` (Lipman `C₃`) quartic del Pezzo family**
-across every non-square integer `d ∈ ℤ` (covering both imaginary quadratic splitting fields
-`ℚ(√d)`, `d < 0`, of arbitrary class number and real quadratic splitting fields `ℚ(√d)`, `d > 1`,
-with indefinite binary norm `x₃² - d x₀²` and unbounded real hyperbolic cusps `t₃ = ±√d t₂²`),
-counting `ℚ`-rational points on the open complement `U_d = S_d \ (ℓ_+ ∪ ℓ_-)` of the two geometric
-`(-1)`-lines with respect to the anticanonical `ℓ_∞` projective Weil height
-`H_{-K_{S_d}}(P) = max_{0 ≤ i ≤ 4} |x_i|` (`-K_{S_d} = 𝒪_{S_d}(1)`):
+This package formalizes and proves in pure Lean 4 (`0 sorry`, standard 3 axioms only) the
+**Manin–Peyre Conjecture**—including strict positivity of Peyre's adelic Tamagawa leading constant
+`c_Peyre(S_d) > 0` and an explicit full-log-saving error term `O_d(B (log B)²)`—for the **entire
+non-split `D₄` (Lipman `C₃`) quartic del Pezzo family** across every non-square integer `d ∈ ℤ`
+(covering both imaginary quadratic splitting fields `ℚ(√d)`, `d < 0`, of arbitrary class number and
+real quadratic splitting fields `ℚ(√d)`, `d > 1`, with indefinite binary norm `x₃² - d x₀²` and
+unbounded real hyperbolic cusps `t₃ = ±√d t₂²`), counting `ℚ`-rational points on the open
+complement `U_d = S_d \ (ℓ_+ ∪ ℓ_-)` of the two geometric `(-1)`-lines with respect to the
+anticanonical `ℓ_∞` projective Weil height `H_{-K_{S_d}}(P) = max_{0 ≤ i ≤ 4} |x_i|`
+(`-K_{S_d} = 𝒪_{S_d}(1)`):
 
 * `QuarticDelPezzoD4Manin.peyreConstant_pos` (`0 sorry` in `Asymptotic.lean`):
   `∀ {d : ℤ}, ¬ IsSquare d → 0 < peyreConstant d`
-* `QuarticDelPezzoD4Manin.manin_peyre_error` (target in `Asymptotic.lean`):
+* `QuarticDelPezzoD4Manin.manin_peyre_error` (`0 sorry` in `Asymptotic.lean`):
   `∀ {d : ℤ}, ¬ IsSquare d → ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 2 ≤ B → |((rationalPointsBoundedHeight d B).ncard : ℝ) - peyreConstant d * B * (Real.log B) ^ 3| ≤ C * B * (Real.log B) ^ 2`
-* `QuarticDelPezzoD4Manin.manin_peyre_asymptotic` (`0 sorry` from `manin_peyre_error` in `Asymptotic.lean`):
+* `QuarticDelPezzoD4Manin.manin_peyre_asymptotic` (`0 sorry` in `Asymptotic.lean`):
   `∀ {d : ℤ}, ¬ IsSquare d → Tendsto (fun B : ℝ => ((rationalPointsBoundedHeight d B).ncard : ℝ) / (B * (Real.log B) ^ 3)) atTop (𝓝 (peyreConstant d))`
 
 ## Geometric Model, Invariants, and Leading Constant
@@ -120,9 +121,23 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
   positivity `0 < omegaInfty d` (for both `d < 0` and `d > 1`), `DirichletCharacter` identification
   and nonvanishing `0 < dirichletLOne d` with quantitative `O(|D_K| / N)` Abel tail bound, `p`-adic
   Euler product convergence and positivity `0 < eulerProductAdic d`, and `peyreConstant_pos_impl`.
-* `HyperbolaSieve.lean` (in progress): Decoupled `y₃` congruence-interval sieve (`O_d(B log B)`
-  error), piecewise-monotone `y₀` Euler–Maclaurin summation (`O_d(B)` error), prime-by-prime local
-  factor identity with `localEulerFactor d p`, `6`-fold real Dirichlet hyperbola convolution, and
-  Fubini integration over `M_d(t₂, t₃) ≤ B`.
-* `Asymptotic.lean`: Headline theorems `peyreConstant_pos` (`0 sorry`), `manin_peyre_error`
-  (target), and `manin_peyre_asymptotic` (`0 sorry` from `manin_peyre_error`).
+* `FiberSieve.lean` (`0 sorry`): Decoupled `y₃` two-interval congruence sieve across both compact
+  (`d < 0`) and unbounded real hyperbolic cusp (`d > 1`) domains (`O_d(B log B)` error),
+  piecewise-monotone `y₀` coprime Euler–Maclaurin summation (`O_d(B)` error), and Chinese Remainder
+  multiplicative factorization of `torsorCoeff d n`.
+* `HyperbolaSieve.lean` (`0 sorry`): Exact prime-power generating-series telescope
+  `∑' k, torsorCoeff d (p ^ k) = omegaAdic d p` across all primes (including `p = 2` and
+  `p ∣ squarePart d`), degree-`16` Dirichlet cofactor `afH d = afA d * afMInv d` for
+  `ζ(s)⁴ L(s, χ_{D_K})²` under weights `(w₁⁴, y₂², g² y₁², v₂³)`, and local factor identity
+  `∑' k, afH d (p ^ k) / p ^ k = localEulerFactor d p`.
+* `AdicEulerProduct.lean` (`0 sorry`): Good-prime cancellation at low exponents `1 ≤ k ≤ 4` for
+  odd primes `p ∤ 2 d`, uniform polynomial-geometric bounds across all prime powers, `σ = 19 / 20`
+  absolute convergence `∑' m, |afH d m| / m^{19/20} < ∞`, and global Euler product identification
+  `∑' m, afH d m / m = eulerProductAdic d`.
+* `ConvolutionAsymptotic.lean` (`0 sorry`): Quantitative Dirichlet hyperbola bound for
+  `1 * χ_{D_K}`, uniform `O_d(1)` log-moment evaluations (`r = 0, 1, 2`), `5`-step sequential
+  convolution summation to `sum_afA_approx`, finite-volume indicator integration over
+  `{t ∈ ℝ² : archHeightDenom d t ≤ B}`, real-cusp `O_d(B^{-1/8})` tail completion, and
+  `manin_peyre_error_impl`.
+* `Asymptotic.lean` (`0 sorry`): Headline theorems `peyreConstant_pos`, `manin_peyre_error`, and
+  `manin_peyre_asymptotic`.

@@ -1,6 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TruthMines.QuarticDelPezzoD4Manin.Model
 import TruthMines.QuarticDelPezzoD4Manin.LocalDensities
+import TruthMines.QuarticDelPezzoD4Manin.ConvolutionAsymptotic
 
 /-!
 # Manin–Peyre Asymptotic Formula for the Complete Non-Split `D₄` Quartic Del Pezzo Family
@@ -47,8 +48,8 @@ theorem manin_peyre_error {d : ℤ} (hd : ¬ IsSquare d) :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 2 ≤ B →
       |((rationalPointsBoundedHeight d B).ncard : ℝ) -
         peyreConstant d * B * (Real.log B) ^ 3| ≤
-        C * B * (Real.log B) ^ 2 := by
-  sorry
+        C * B * (Real.log B) ^ 2 :=
+  manin_peyre_error_impl hd
 
 /-- **Manin–Peyre Asymptotic Formula (`N_{U_d, H}(B) ~ c_{\mathrm{Peyre}}(S_d) B (log B)³`)**:
 For every non-square integer `d : ℤ`, as `B → ∞`,
