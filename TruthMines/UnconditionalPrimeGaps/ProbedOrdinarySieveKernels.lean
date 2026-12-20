@@ -498,48 +498,6 @@ lemma eval_eq_zero_of_ge (P : SmoothTruncProbe) {z : ℝ} (hz : P.cutoff ≤ z) 
   have hj9 : 9 ≤ j := P.exponents_ge_nine j hj
   rw [max_eq_left (by linarith only [hz]), zero_pow (by omega), zero_div, mul_zero]
 
-lemma band_eq_zero_of_ge (P : SmoothTruncProbe) {l : ℝ} (hl : P.cutoff ≤ l) :
-    P.band l = 0 := by
-  unfold band
-  refine Finset.sum_eq_zero (fun j hj => ?_)
-  have hj9 : 9 ≤ j := P.exponents_ge_nine j hj
-  rw [max_eq_left (by linarith only [hl]), zero_pow (by omega), zero_div, mul_zero]
-
-lemma bandDeriv_eq_zero_of_ge (P : SmoothTruncProbe) {l : ℝ} (hl : P.cutoff ≤ l) :
-    P.bandDeriv l = 0 := by
-  unfold bandDeriv
-  rw [Finset.sum_eq_zero (fun j hj => ?_), neg_zero]
-  have hj9 : 9 ≤ j := P.exponents_ge_nine j hj
-  rw [max_eq_left (by linarith only [hl]), zero_pow (by omega), zero_div, mul_zero]
-
-/-- Explicit uniform upper bound `sup_{z ≥ 0} |P.eval z| ≤ P.supBound`. -/
-noncomputable def supBound (P : SmoothTruncProbe) : ℝ :=
-  1 + ∑ j ∈ P.exponents, |P.coeff j| * (P.cutoff ^ j / (j.factorial : ℝ))
-
-lemma supBound_pos (P : SmoothTruncProbe) : 0 < P.supBound := by
-  unfold supBound
-  have hcp : 0 < P.cutoff := P.cutoff_pos
-  have hnn : 0 ≤ ∑ j ∈ P.exponents, |P.coeff j| * (P.cutoff ^ j / (j.factorial : ℝ)) :=
-    Finset.sum_nonneg (fun _ _ => by positivity)
-  linarith only [hnn]
-
-lemma abs_eval_le_supBound (P : SmoothTruncProbe) {z : ℝ} (hz : 0 ≤ z) :
-    |P.eval z| ≤ P.supBound := by
-  unfold eval supBound
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  have hsum : (∑ j ∈ P.exponents,
-      |P.coeff j * ((max 0 (P.cutoff - z)) ^ j / (j.factorial : ℝ))|) ≤
-      ∑ j ∈ P.exponents, |P.coeff j| * (P.cutoff ^ j / (j.factorial : ℝ)) := by
-    refine Finset.sum_le_sum (fun j _ => ?_)
-    have hnn_term : 0 ≤ (max 0 (P.cutoff - z)) ^ j / (j.factorial : ℝ) :=
-      div_nonneg (pow_nonneg (le_max_left 0 _) j) (Nat.cast_nonneg _)
-    rw [abs_mul, abs_of_nonneg hnn_term]
-    refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg (P.coeff j))
-    refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
-    exact pow_le_pow_left₀ (le_max_left 0 _)
-      (max_le P.cutoff_pos.le (by linarith only [hz])) j
-  linarith only [hsum]
-
 /-- Rapid `O((σ^2 + t^2)^{-5})` vertical decay of `P.laplaceWeight (σ + t I)` on `σ ≥ 1`. -/
 lemma norm_laplaceWeight_le (P : SmoothTruncProbe) {σ : ℝ} (hσ1 : 1 ≤ σ) (t : ℝ) :
     ‖P.laplaceWeight ((σ : ℂ) + (t : ℂ) * I)‖ ≤
@@ -5695,12 +5653,6 @@ theorem probe2Density_bromwich (P1 P2 : SmoothTruncProbe) {σ : ℝ} (hσ1 : 1 �
         ∫ p : ℝ × ℝ,
           probe2BromwichWeight P1 P2 σ p * probe2ExpKernel σ p ξ η ∂(volume.prod volume) :=
   (hasBromwich2_probe2KernelC P1 P2 hσ1 hξ hη).integral_eq.symm
-
-lemma SmoothTruncProbe.continuous_eval (P : SmoothTruncProbe) : Continuous P.eval := by
-  unfold SmoothTruncProbe.eval
-  exact continuous_finsetSum _ fun j _ =>
-    continuous_const.mul
-      (((continuous_const.max (continuous_const.sub continuous_id)).pow j).div_const _)
 
 lemma SmoothTruncProbe.continuous_band (P : SmoothTruncProbe) : Continuous P.band := by
   unfold SmoothTruncProbe.band

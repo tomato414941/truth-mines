@@ -1415,11 +1415,8 @@ lemma maxThetaAPDiscrepancy_nonneg (Y q : ℕ) : 0 ≤ maxThetaAPDiscrepancy Y q
       (Finset.le_sup' (f := fun a => |thetaAP Y q a - (Y : ℝ) / (Nat.totient q : ℝ)|) hmem)
   · exact le_rfl
 
-/-- Every coprime residue `a : ℕ` (without needing `1 ≤ a ≤ q`) has `θ` discrepancy bounded by
-`maxThetaAPDiscrepancy Y q`. -/
-lemma abs_thetaAP_sub_le_maxThetaAPDiscrepancy {Y q : ℕ} (hq : 1 ≤ q) (a : ℕ)
-    (ha : Nat.Coprime a q) :
-    |thetaAP Y q a - (Y : ℝ) / (Nat.totient q : ℝ)| ≤ maxThetaAPDiscrepancy Y q := by
+lemma exists_coprime_representative {a q : ℕ} (hq : 1 ≤ q) (ha : Nat.Coprime a q) :
+    ∃ r ∈ coprimeResidues q, a ≡ r [MOD q] := by
   let r : ℕ := if a % q = 0 then q else a % q
   have hr_mod : a ≡ r [MOD q] := by
     dsimp [r]
@@ -1441,6 +1438,14 @@ lemma abs_thetaAP_sub_le_maxThetaAPDiscrepancy {Y q : ℕ} (hq : 1 ≤ q) (a : �
     rw [hz] at hu_a
     exact (ZMod.isUnit_iff_coprime r q).mp hu_a
   have hr_mem : r ∈ coprimeResidues q := Finset.mem_filter.mpr ⟨hr_icc, hr_cop⟩
+  exact ⟨r, hr_mem, hr_mod⟩
+
+/-- Every coprime residue `a : ℕ` (without needing `1 ≤ a ≤ q`) has `θ` discrepancy bounded by
+`maxThetaAPDiscrepancy Y q`. -/
+lemma abs_thetaAP_sub_le_maxThetaAPDiscrepancy {Y q : ℕ} (hq : 1 ≤ q) (a : ℕ)
+    (ha : Nat.Coprime a q) :
+    |thetaAP Y q a - (Y : ℝ) / (Nat.totient q : ℝ)| ≤ maxThetaAPDiscrepancy Y q := by
+  obtain ⟨r, hr_mem, hr_mod⟩ := exists_coprime_representative hq ha
   rw [thetaAP_modEq_congr hr_mod]
   unfold maxThetaAPDiscrepancy
   simp only [hq, ↓reduceDIte]
@@ -1456,17 +1461,15 @@ lemma exists_coprime_attaining_maxThetaAPDiscrepancy (Y : ℕ) {q : ℕ} (hq : 1
     (fun b => |thetaAP Y q b - (Y : ℝ) / (Nat.totient q : ℝ)|) with ⟨a, ha_mem, ha_eq⟩
   exact ⟨a, (Finset.mem_filter.mp ha_mem).2, ha_eq⟩
 
-/-- Trivial progression cardinality and divisor bound:
-for `1 ≤ q ≤ Y`, `(q : ℝ) * maxThetaAPDiscrepancy Y q ≤ (2 * log Y + 1) * Y * τ(q)`. -/
-lemma mul_maxThetaAPDiscrepancy_le {Y q : ℕ} (hq : 1 ≤ q) (hqY : q ≤ Y) :
-    (q : ℝ) * maxThetaAPDiscrepancy Y q ≤
+/-- The full prime sum and its main term together give a pointwise
+bound that also controls all partial selections of primes. -/
+lemma mul_thetaAP_add_main_le {Y q : ℕ} (hq : 1 ≤ q) (hqY : q ≤ Y) (a : ℕ) :
+    (q : ℝ) * (thetaAP Y q a + (Y : ℝ) / (Nat.totient q : ℝ)) ≤
       (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) * ((Nat.divisors q).card : ℝ) := by
   have hY1 : 1 ≤ Y := le_trans hq hqY
   have hqR_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
   have htau_ge1 : (1 : ℝ) ≤ ((Nat.divisors q).card : ℝ) := by
     exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩)
-  rcases exists_coprime_attaining_maxThetaAPDiscrepancy Y hq with ⟨a, _, ha_eq⟩
-  rw [ha_eq]
   let P_set : Finset ℕ := (Finset.Icc 1 Y).filter (fun n => n ≡ a [MOD q])
   have hinj : Set.InjOn (fun n => n / q) (P_set : Set ℕ) := by
     intro n₁ hn₁ n₂ hn₂ hdiv
@@ -1515,16 +1518,8 @@ lemma mul_maxThetaAPDiscrepancy_le {Y q : ℕ} (hq : 1 ≤ q) (hqY : q ≤ Y) :
         ≤ ((Nat.totient q : ℝ) * ((Nat.divisors q).card : ℝ)) * (Y : ℝ) :=
           mul_le_mul_of_nonneg_right htot (Nat.cast_nonneg Y)
       _ = (Y : ℝ) * ((Nat.divisors q).card : ℝ) * (Nat.totient q : ℝ) := by ring
-  have habs_le : |thetaAP Y q a - (Y : ℝ) / (Nat.totient q : ℝ)| ≤
-      thetaAP Y q a + (Y : ℝ) / (Nat.totient q : ℝ) := by
-    have h1 := abs_sub (thetaAP Y q a) ((Y : ℝ) / (Nat.totient q : ℝ))
-    rw [abs_of_nonneg (thetaAP_nonneg Y q a),
-      abs_of_nonneg (by positivity : 0 ≤ (Y : ℝ) / (Nat.totient q : ℝ))] at h1
-    exact h1
   have hlogY_nn : 0 ≤ Real.log (Y : ℝ) := Real.log_nonneg (by exact_mod_cast hY1)
-  calc (q : ℝ) * |thetaAP Y q a - (Y : ℝ) / (Nat.totient q : ℝ)|
-      ≤ (q : ℝ) * (thetaAP Y q a + (Y : ℝ) / (Nat.totient q : ℝ)) :=
-        mul_le_mul_of_nonneg_left habs_le hqR_pos.le
+  calc (q : ℝ) * (thetaAP Y q a + (Y : ℝ) / (Nat.totient q : ℝ))
     _ = (q : ℝ) * thetaAP Y q a + (q : ℝ) * ((Y : ℝ) / (Nat.totient q : ℝ)) := by ring
     _ ≤ 2 * Real.log (Y : ℝ) * (Y : ℝ) + (Y : ℝ) * ((Nat.divisors q).card : ℝ) :=
         add_le_add hq_theta hq_main
@@ -1538,6 +1533,167 @@ lemma mul_maxThetaAPDiscrepancy_le {Y q : ℕ} (hq : 1 ≤ q) (hqY : q ≤ Y) :
                 mul_le_mul_of_nonneg_left htau_ge1 (by positivity)
         linarith only [hmul_tau]
     _ = (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) * ((Nat.divisors q).card : ℝ) := by ring
+
+/-- Trivial progression cardinality and divisor bound:
+for `1 ≤ q ≤ Y`, `(q : ℝ) * maxThetaAPDiscrepancy Y q ≤ (2 * log Y + 1) * Y * τ(q)`. -/
+lemma mul_maxThetaAPDiscrepancy_le {Y q : ℕ} (hq : 1 ≤ q) (hqY : q ≤ Y) :
+    (q : ℝ) * maxThetaAPDiscrepancy Y q ≤
+      (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) * ((Nat.divisors q).card : ℝ) := by
+  rcases exists_coprime_attaining_maxThetaAPDiscrepancy Y hq with ⟨a, _, ha_eq⟩
+  rw [ha_eq]
+  have habs_le : |thetaAP Y q a - (Y : ℝ) / (Nat.totient q : ℝ)| ≤
+      thetaAP Y q a + (Y : ℝ) / (Nat.totient q : ℝ) := by
+    have h1 := abs_sub (thetaAP Y q a) ((Y : ℝ) / (Nat.totient q : ℝ))
+    rw [abs_of_nonneg (thetaAP_nonneg Y q a),
+      abs_of_nonneg (by positivity : 0 ≤ (Y : ℝ) / (Nat.totient q : ℝ))] at h1
+    exact h1
+  exact (mul_le_mul_of_nonneg_left habs_le (Nat.cast_nonneg q)).trans
+    (mul_thetaAP_add_main_le hq hqY a)
+
+/-- Price, in logarithmic powers, of inserting the divisor multiplicity. -/
+def divisorLoss (A r : ℕ) : ℕ := 2 * A + 2 * 2 ^ (2 * r + 2) + 4
+
+/-- Cauchy–Schwarz with the same divisor moment for full and thinned prime sums. -/
+lemma weighted_discrepancy_of_sum_le {X Y Q p_bad : ℕ} (A r : ℕ)
+    (hX_pos : (0 : ℝ) < X) (hu_ge20 : 20 ≤ Real.log (X : ℝ))
+    (hXY : X ≤ Y) (hY3X : Y ≤ 3 * X) (hQ1 : 1 ≤ Q)
+    (hQR_le_sqrtX : (Q : ℝ) ≤ Real.sqrt (X : ℝ))
+    (E : ℕ → ℝ) (hE : ∀ q, 0 ≤ E q)
+    (htr : ∀ {q : ℕ}, 1 ≤ q → q ≤ Q →
+      (q : ℝ) * E q ≤ (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) * ((Nat.divisors q).card : ℝ))
+    (hsum : (∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q)), E q) ≤
+      (X : ℝ) / (Real.log (X : ℝ)) ^ divisorLoss A r) :
+    (∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q)),
+      ((Nat.divisors q).card : ℝ) ^ r * E q) ≤ (X : ℝ) / (Real.log (X : ℝ)) ^ A := by
+  let D_exp : ℕ := 2 ^ (2 * r + 2)
+  let A_bv : ℕ := 2 * A + 2 * D_exp + 4
+  let u : ℝ := Real.log (X : ℝ)
+  change 20 ≤ u at hu_ge20
+  have hu_pos : 0 < u := by linarith only [hu_ge20]
+  have hu_ge1 : (1 : ℝ) ≤ u := by linarith only [hu_ge20]
+  let S_Q : Finset ℕ := (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q))
+  have hsum_max : (∑ q ∈ S_Q, E q) ≤ (X : ℝ) / u ^ A_bv := hsum
+  let f : ℕ → ℝ := fun q => (((Nat.divisors q).card : ℝ) ^ (r + 1)) / Real.sqrt (q : ℝ)
+  let g : ℕ → ℝ := fun q =>
+    Real.sqrt (q : ℝ) * E q / ((Nat.divisors q).card : ℝ)
+  have hfg : ∀ q ∈ S_Q,
+      (((Nat.divisors q).card : ℝ) ^ r) * E q = f q * g q := by
+    intro q hq
+    have hq1_mem : 1 ≤ q := (Finset.mem_Icc.mp (Finset.mem_filter.mp hq).1).1
+    have hsq_ne : Real.sqrt (q : ℝ) ≠ 0 :=
+      (Real.sqrt_pos.mpr (by exact_mod_cast (by omega : 0 < q))).ne'
+    have htau_ne : ((Nat.divisors q).card : ℝ) ≠ 0 := by
+      have : (1 : ℝ) ≤ ((Nat.divisors q).card : ℝ) := by
+        exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩)
+      linarith
+    dsimp [f, g]
+    rw [pow_succ]
+    field_simp [hsq_ne, htau_ne]
+  have hcs : (∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ r) * E q) ^ 2 ≤
+      (∑ q ∈ S_Q, (f q) ^ 2) * (∑ q ∈ S_Q, (g q) ^ 2) := by
+    rw [Finset.sum_congr rfl hfg]
+    exact Finset.sum_mul_sq_le_sq_mul_sq S_Q f g
+  have hQ_le_Y : Q ≤ Y := by
+    have hsq : (Q : ℝ) ^ 2 ≤ (X : ℝ) := by
+      calc (Q : ℝ) ^ 2 ≤ (Real.sqrt (X : ℝ)) ^ 2 :=
+            pow_le_pow_left₀ (Nat.cast_nonneg Q) hQR_le_sqrtX 2
+        _ = (X : ℝ) := Real.sq_sqrt hX_pos.le
+    have hQ2X : Q ^ 2 ≤ X := by exact_mod_cast hsq
+    have h1 : Q ≤ Q ^ 2 := by nlinarith
+    exact le_trans (le_trans h1 hQ2X) hXY
+  have hYR_le_3XR : (Y : ℝ) ≤ 3 * (X : ℝ) := by exact_mod_cast hY3X
+  have hY_pos : (0 : ℝ) < (Y : ℝ) := by exact_mod_cast (by omega : 0 < Y)
+  have hlogY_le_2u : Real.log (Y : ℝ) ≤ 2 * u := by
+    have h1 : Real.log (Y : ℝ) ≤ Real.log (3 * (X : ℝ)) := Real.log_le_log hY_pos hYR_le_3XR
+    rw [Real.log_mul (by norm_num) hX_pos.ne'] at h1
+    have hlog3 : Real.log 3 ≤ 2 := by
+      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)
+      linarith
+    dsimp [u] at h1 ⊢; linarith only [h1, hlog3, hu_ge20]
+  have hf_sum : (∑ q ∈ S_Q, (f q) ^ 2) ≤ u ^ (2 * D_exp) := by
+    have hrew : ∀ q ∈ S_Q, (f q) ^ 2 = (((Nat.divisors q).card : ℝ) ^ (2 * r + 2)) / (q : ℝ) := by
+      intro q hq
+      have hq1_mem : 1 ≤ q := (Finset.mem_Icc.mp (Finset.mem_filter.mp hq).1).1
+      dsimp [f]
+      rw [div_pow, Real.sq_sqrt (Nat.cast_nonneg q)]
+      congr 1; ring
+    have hHQ_le : harmonicSum Q ≤ u ^ 2 := by
+      have h1 := harmonicSum_le_one_add_log Q hQ1
+      have h2 : Real.log (Q : ℝ) ≤ Real.log (Y : ℝ) :=
+        Real.log_le_log (by exact_mod_cast (by omega : 0 < Q)) (by exact_mod_cast hQ_le_Y)
+      have h3 : harmonicSum Q ≤ 3 * u := by linarith only [h1, h2, hlogY_le_2u, hu_ge1]
+      nlinarith only [h3, hu_ge20]
+    calc (∑ q ∈ S_Q, (f q) ^ 2)
+        = ∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ (2 * r + 2)) / (q : ℝ) :=
+          Finset.sum_congr rfl hrew
+      _ ≤ ∑ q ∈ Finset.Icc 1 Q, (((Nat.divisors q).card : ℝ) ^ (2 * r + 2)) / (q : ℝ) :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+            (fun _ _ _ => by positivity)
+      _ ≤ (harmonicSum Q) ^ D_exp := sum_divisors_pow_div_le (2 * r + 2) Q
+      _ ≤ (u ^ 2) ^ D_exp := pow_le_pow_left₀ (harmonicSum_nonneg Q) hHQ_le D_exp
+      _ = u ^ (2 * D_exp) := by rw [← pow_mul]
+  have hg_sum : (∑ q ∈ S_Q, (g q) ^ 2) ≤
+      (15 * u * (X : ℝ)) * ((X : ℝ) / u ^ A_bv) := by
+    have hper_q : ∀ q ∈ S_Q, (g q) ^ 2 ≤ (15 * u * (X : ℝ)) * E q := by
+      intro q hq
+      have hq_icc := (Finset.mem_filter.mp hq).1
+      have hq1_mem : 1 ≤ q := (Finset.mem_Icc.mp hq_icc).1
+      have htau_ge1 : (1 : ℝ) ≤ ((Nat.divisors q).card : ℝ) := by
+        exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩)
+      have htau_pos : (0 : ℝ) < ((Nat.divisors q).card : ℝ) := by linarith only [htau_ge1]
+      have hΔ_nn : 0 ≤ E q := hE q
+      have htriv := htr hq1_mem (Finset.mem_Icc.mp hq_icc).2
+      have hdiv_tau : (q : ℝ) * E q / (((Nat.divisors q).card : ℝ) ^ 2) ≤
+          15 * u * (X : ℝ) := by
+        have h1 : (q : ℝ) * E q / (((Nat.divisors q).card : ℝ) ^ 2) ≤
+            (q : ℝ) * E q / ((Nat.divisors q).card : ℝ) := by
+          refine div_le_div_of_nonneg_left (by positivity) htau_pos ?_
+          nlinarith only [htau_ge1]
+        have h2 : (q : ℝ) * E q / ((Nat.divisors q).card : ℝ) ≤
+            (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) :=
+          (div_le_iff₀ htau_pos).mpr htriv
+        have h3 : (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) ≤ (5 * u) * (3 * (X : ℝ)) :=
+          mul_le_mul (by linarith only [hlogY_le_2u, hu_ge1]) hYR_le_3XR hY_pos.le (by positivity)
+        linarith only [h1, h2, h3]
+      calc (g q) ^ 2
+          = ((q : ℝ) * E q / (((Nat.divisors q).card : ℝ) ^ 2)) *
+              E q := by
+            dsimp [g]
+            rw [div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg q)]
+            ring
+        _ ≤ (15 * u * (X : ℝ)) * E q :=
+            mul_le_mul_of_nonneg_right hdiv_tau hΔ_nn
+    calc (∑ q ∈ S_Q, (g q) ^ 2)
+        ≤ ∑ q ∈ S_Q, (15 * u * (X : ℝ)) * E q :=
+          Finset.sum_le_sum hper_q
+      _ = (15 * u * (X : ℝ)) * ∑ q ∈ S_Q, E q := by
+          rw [← Finset.mul_sum]
+      _ ≤ (15 * u * (X : ℝ)) * ((X : ℝ) / u ^ A_bv) :=
+          mul_le_mul_of_nonneg_left hsum_max (by positivity)
+  have hsq_final :
+      (∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ r) * E q) ^ 2 ≤
+      ((X : ℝ) / u ^ A) ^ 2 := by
+    have hprod := mul_le_mul hf_sum hg_sum (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
+    refine hcs.trans (hprod.trans ?_)
+    have hp : u ^ A_bv = u ^ (2 * D_exp) * u * u ^ 3 * (u ^ A) ^ 2 := by
+      calc u ^ A_bv = u ^ (2 * D_exp + 1 + 3 + A * 2) := by
+            congr 1; dsimp [A_bv]; omega
+        _ = u ^ (2 * D_exp) * u * u ^ 3 * (u ^ A) ^ 2 := by
+            simp only [pow_add, pow_one, pow_mul]
+    have heq : u ^ (2 * D_exp) * ((15 * u * (X : ℝ)) * ((X : ℝ) / u ^ A_bv)) =
+        (15 / u ^ 3) * ((X : ℝ) / u ^ A) ^ 2 := by
+      rw [hp, div_pow]
+      field_simp [hu_pos.ne']
+    rw [heq]
+    have h15 : 15 / u ^ 3 ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      have hu3 : (20 : ℝ) ^ 3 ≤ u ^ 3 := pow_le_pow_left₀ (by norm_num) hu_ge20 3
+      linarith only [hu3]
+    exact mul_le_of_le_one_left (sq_nonneg _) h15
+  have hnn : 0 ≤ ∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ r) * E q :=
+    Finset.sum_nonneg fun q _ => mul_nonneg (by positivity) (hE q)
+  have hrt := Real.sqrt_le_sqrt hsq_final
+  rwa [Real.sqrt_sq hnn, Real.sqrt_sq (by positivity)] at hrt
 
 /-- **Unconditional Divisor-Weighted Maximum-Residue Bombieri–Vinogradov Theorem**:
 For every fixed wheel threshold `w₀ : ℕ`, target log-power saving `A : ℕ`, and divisor-multiplicity
@@ -1595,26 +1751,6 @@ theorem unconditional_divisor_weighted_thetaAP_bv (w₀ A r : ℕ) :
       Finset.sum_congr rfl fun q hq => ha_eq q hq
     rw [hrew]
     exact (hbv_X hXY hY3X hQ1 hQ_bound a_max ha_cop).2
-  let f : ℕ → ℝ := fun q => (((Nat.divisors q).card : ℝ) ^ (r + 1)) / Real.sqrt (q : ℝ)
-  let g : ℕ → ℝ := fun q =>
-    Real.sqrt (q : ℝ) * maxThetaAPDiscrepancy Y q / ((Nat.divisors q).card : ℝ)
-  have hfg : ∀ q ∈ S_Q,
-      (((Nat.divisors q).card : ℝ) ^ r) * maxThetaAPDiscrepancy Y q = f q * g q := by
-    intro q hq
-    have hq1_mem : 1 ≤ q := (Finset.mem_Icc.mp (Finset.mem_filter.mp hq).1).1
-    have hsq_ne : Real.sqrt (q : ℝ) ≠ 0 :=
-      (Real.sqrt_pos.mpr (by exact_mod_cast (by omega : 0 < q))).ne'
-    have htau_ne : ((Nat.divisors q).card : ℝ) ≠ 0 := by
-      have : (1 : ℝ) ≤ ((Nat.divisors q).card : ℝ) := by
-        exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩)
-      linarith
-    dsimp [f, g]
-    rw [pow_succ]
-    field_simp [hsq_ne, htau_ne]
-  have hcs : (∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ r) * maxThetaAPDiscrepancy Y q) ^ 2 ≤
-      (∑ q ∈ S_Q, (f q) ^ 2) * (∑ q ∈ S_Q, (g q) ^ 2) := by
-    rw [Finset.sum_congr rfl hfg]
-    exact Finset.sum_mul_sq_le_sq_mul_sq S_Q f g
   have hQR_le_sqrtX : (Q : ℝ) ≤ Real.sqrt (X : ℝ) :=
     hQ_bound.trans (div_le_self (Real.sqrt_nonneg _) (one_le_pow₀ hu_ge1))
   have hQ_le_Y : Q ≤ Y := by
@@ -1625,99 +1761,8 @@ theorem unconditional_divisor_weighted_thetaAP_bv (w₀ A r : ℕ) :
     have hQ2X : Q ^ 2 ≤ X := by exact_mod_cast hsq
     have h1 : Q ≤ Q ^ 2 := by nlinarith
     exact le_trans (le_trans h1 hQ2X) hXY
-  have hYR_le_3XR : (Y : ℝ) ≤ 3 * (X : ℝ) := by exact_mod_cast hY3X
-  have hY_pos : (0 : ℝ) < (Y : ℝ) := by exact_mod_cast (by omega : 0 < Y)
-  have hlogY_le_2u : Real.log (Y : ℝ) ≤ 2 * u := by
-    have h1 : Real.log (Y : ℝ) ≤ Real.log (3 * (X : ℝ)) := Real.log_le_log hY_pos hYR_le_3XR
-    rw [Real.log_mul (by norm_num) hX_pos.ne'] at h1
-    have hlog3 : Real.log 3 ≤ 2 := by
-      have := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 3)
-      linarith
-    dsimp [u] at h1 ⊢; linarith only [h1, hlog3, hu_ge20]
-  have hf_sum : (∑ q ∈ S_Q, (f q) ^ 2) ≤ u ^ (2 * D_exp) := by
-    have hrew : ∀ q ∈ S_Q, (f q) ^ 2 = (((Nat.divisors q).card : ℝ) ^ (2 * r + 2)) / (q : ℝ) := by
-      intro q hq
-      have hq1_mem : 1 ≤ q := (Finset.mem_Icc.mp (Finset.mem_filter.mp hq).1).1
-      dsimp [f]
-      rw [div_pow, Real.sq_sqrt (Nat.cast_nonneg q)]
-      congr 1; ring
-    have hHQ_le : harmonicSum Q ≤ u ^ 2 := by
-      have h1 := harmonicSum_le_one_add_log Q hQ1
-      have h2 : Real.log (Q : ℝ) ≤ Real.log (Y : ℝ) :=
-        Real.log_le_log (by exact_mod_cast (by omega : 0 < Q)) (by exact_mod_cast hQ_le_Y)
-      have h3 : harmonicSum Q ≤ 3 * u := by linarith only [h1, h2, hlogY_le_2u, hu_ge1]
-      nlinarith only [h3, hu_ge20]
-    calc (∑ q ∈ S_Q, (f q) ^ 2)
-        = ∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ (2 * r + 2)) / (q : ℝ) :=
-          Finset.sum_congr rfl hrew
-      _ ≤ ∑ q ∈ Finset.Icc 1 Q, (((Nat.divisors q).card : ℝ) ^ (2 * r + 2)) / (q : ℝ) :=
-          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-            (fun _ _ _ => by positivity)
-      _ ≤ (harmonicSum Q) ^ D_exp := sum_divisors_pow_div_le (2 * r + 2) Q
-      _ ≤ (u ^ 2) ^ D_exp := pow_le_pow_left₀ (harmonicSum_nonneg Q) hHQ_le D_exp
-      _ = u ^ (2 * D_exp) := by rw [← pow_mul]
-  have hg_sum : (∑ q ∈ S_Q, (g q) ^ 2) ≤
-      (15 * u * (X : ℝ)) * ((X : ℝ) / u ^ A_bv) := by
-    have hper_q : ∀ q ∈ S_Q, (g q) ^ 2 ≤ (15 * u * (X : ℝ)) * maxThetaAPDiscrepancy Y q := by
-      intro q hq
-      have hq_icc := (Finset.mem_filter.mp hq).1
-      have hq1_mem : 1 ≤ q := (Finset.mem_Icc.mp hq_icc).1
-      have hqY : q ≤ Y := le_trans (Finset.mem_Icc.mp hq_icc).2 hQ_le_Y
-      have htau_ge1 : (1 : ℝ) ≤ ((Nat.divisors q).card : ℝ) := by
-        exact_mod_cast (Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr (by omega)⟩)
-      have htau_pos : (0 : ℝ) < ((Nat.divisors q).card : ℝ) := by linarith only [htau_ge1]
-      have hΔ_nn : 0 ≤ maxThetaAPDiscrepancy Y q := maxThetaAPDiscrepancy_nonneg Y q
-      have htriv := mul_maxThetaAPDiscrepancy_le hq1_mem hqY
-      have hdiv_tau : (q : ℝ) * maxThetaAPDiscrepancy Y q / (((Nat.divisors q).card : ℝ) ^ 2) ≤
-          15 * u * (X : ℝ) := by
-        have h1 : (q : ℝ) * maxThetaAPDiscrepancy Y q / (((Nat.divisors q).card : ℝ) ^ 2) ≤
-            (q : ℝ) * maxThetaAPDiscrepancy Y q / ((Nat.divisors q).card : ℝ) := by
-          refine div_le_div_of_nonneg_left (by positivity) htau_pos ?_
-          nlinarith only [htau_ge1]
-        have h2 : (q : ℝ) * maxThetaAPDiscrepancy Y q / ((Nat.divisors q).card : ℝ) ≤
-            (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) :=
-          (div_le_iff₀ htau_pos).mpr htriv
-        have h3 : (2 * Real.log (Y : ℝ) + 1) * (Y : ℝ) ≤ (5 * u) * (3 * (X : ℝ)) :=
-          mul_le_mul (by linarith only [hlogY_le_2u, hu_ge1]) hYR_le_3XR hY_pos.le (by positivity)
-        linarith only [h1, h2, h3]
-      calc (g q) ^ 2
-          = ((q : ℝ) * maxThetaAPDiscrepancy Y q / (((Nat.divisors q).card : ℝ) ^ 2)) *
-              maxThetaAPDiscrepancy Y q := by
-            dsimp [g]
-            rw [div_pow, mul_pow, Real.sq_sqrt (Nat.cast_nonneg q)]
-            ring
-        _ ≤ (15 * u * (X : ℝ)) * maxThetaAPDiscrepancy Y q :=
-            mul_le_mul_of_nonneg_right hdiv_tau hΔ_nn
-    calc (∑ q ∈ S_Q, (g q) ^ 2)
-        ≤ ∑ q ∈ S_Q, (15 * u * (X : ℝ)) * maxThetaAPDiscrepancy Y q :=
-          Finset.sum_le_sum hper_q
-      _ = (15 * u * (X : ℝ)) * ∑ q ∈ S_Q, maxThetaAPDiscrepancy Y q := by
-          rw [← Finset.mul_sum]
-      _ ≤ (15 * u * (X : ℝ)) * ((X : ℝ) / u ^ A_bv) :=
-          mul_le_mul_of_nonneg_left hsum_max (by positivity)
-  have hsq_final :
-      (∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ r) * maxThetaAPDiscrepancy Y q) ^ 2 ≤
-      ((X : ℝ) / u ^ A) ^ 2 := by
-    have hprod := mul_le_mul hf_sum hg_sum (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity)
-    refine hcs.trans (hprod.trans ?_)
-    have hp : u ^ A_bv = u ^ (2 * D_exp) * u * u ^ 3 * (u ^ A) ^ 2 := by
-      calc u ^ A_bv = u ^ (2 * D_exp + 1 + 3 + A * 2) := by
-            congr 1; dsimp [A_bv]; omega
-        _ = u ^ (2 * D_exp) * u * u ^ 3 * (u ^ A) ^ 2 := by
-            simp only [pow_add, pow_one, pow_mul]
-    have heq : u ^ (2 * D_exp) * ((15 * u * (X : ℝ)) * ((X : ℝ) / u ^ A_bv)) =
-        (15 / u ^ 3) * ((X : ℝ) / u ^ A) ^ 2 := by
-      rw [hp, div_pow]
-      field_simp [hu_pos.ne']
-    rw [heq]
-    have h15 : 15 / u ^ 3 ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      have hu3 : (20 : ℝ) ^ 3 ≤ u ^ 3 := pow_le_pow_left₀ (by norm_num) hu_ge20 3
-      linarith only [hu3]
-    exact mul_le_of_le_one_left (sq_nonneg _) h15
-  have hnn : 0 ≤ ∑ q ∈ S_Q, (((Nat.divisors q).card : ℝ) ^ r) * maxThetaAPDiscrepancy Y q :=
-    Finset.sum_nonneg fun q _ => mul_nonneg (by positivity) (maxThetaAPDiscrepancy_nonneg Y q)
-  have hrt := Real.sqrt_le_sqrt hsq_final
-  rwa [Real.sqrt_sq hnn, Real.sqrt_sq (by positivity)] at hrt
+  exact weighted_discrepancy_of_sum_le A r hX_pos hu_ge20 hXY hY3X hQ1 hQR_le_sqrtX
+    (maxThetaAPDiscrepancy Y) (maxThetaAPDiscrepancy_nonneg Y)
+    (fun hq hqQ => mul_maxThetaAPDiscrepancy_le hq (hqQ.trans hQ_le_Y)) hsum_max
 
 end TruthMines.UnconditionalPrimeGaps

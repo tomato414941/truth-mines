@@ -107,7 +107,11 @@ void read_witness(istream& in) {
     }
     string leftover;
     check(!(in>>leftover),"excess input");
-    for(int i=0;i<5;++i) for(int j=0;j<5;++j) W[i][j]=transform(mul(G[i],G[j]));
+    for(int i=0;i<5;++i) {
+        check(G[i].size()==size_t(i==0?29:41),"profile degree mismatch");
+        for(int k=0;k<2;++k) check(H[k][i].size()==10,"slack degree mismatch");
+        for(int j=0;j<5;++j) W[i][j]=transform(mul(G[i],G[j]));
+    }
 }
 
 using Pt=pair<int,int>;
@@ -244,6 +248,7 @@ A expand(const map<Den,Z>& raw,bool mid,int floor) {
             for(int j=1;j<=hi-floor;++j) {
                 f[j]=((r+1)*(j-1)+k*r+t)*f[j-1];
                 if(j>=2) mac(f[j],f[j-2],-r*(j-2+k+t));
+                check(f[j]%j==0,"non-integral Laurent coefficient");
                 f[j]/=j;
             }
         }
@@ -318,17 +323,45 @@ array<A,3> coord(const A& z,int shift0,bool y,bool mid,int floor) {
     return r;
 }
 using Tags=array<A,9>;
+// Determine the pole orders from every nonzero rational term, before
+// any series expansion. A factor of s+t is constant in both local charts.
+int peak(const map<Den,Z>& raw,bool mid) {
+    int h=0;
+    for(const auto& [d,c]:raw) if(c!=0) h=max(h,d[mid?3:0]);
+    return h;
+}
+int tag_extra(int k,bool mid) {
+    if(mid) return (k/3?12:0)+(k%3?12:0);
+    return k/3?21:0;
+}
+void check_table(const Tags& a,int unmarked,bool mid) {
+    for(int j=0;j<9;++j) if(!a[j].empty())
+        check(a[j].h<=unmarked+tag_extra(j,mid),"tagged pole bound violated");
+}
+int order(const Raw& raw,bool mid) {
+    int h=0;
+    for(const auto& [pt,row]:raw) h=max(h,peak(row,mid));
+    return h+(mid?56:28);
+}
 Tags tagged(const map<Den,Z>& raw,Pt pt,bool mid,int floor) {
     int fx=mid && floor<=0 ? floor-40 : floor;
     int rawfloor=fx-(mid?0:9);
     if(rawfloor<=0) rawfloor-=40;
     auto z=expand(raw,mid,rawfloor);
+    // Up to 40 derivatives per coordinate, followed by at most nine
+    // divisions on the first axis. At the midpoint neither division raises
+    // the order. Derivatives cannot move a nonpositive order past zero.
+    const int h=peak(raw,mid);
+    check(z.empty() || z.h<=h,"raw pole bound violated");
+    check((mid && floor>0 && rawfloor<=1) ||
+          rawfloor<=floor-(mid?80:49),"insufficient derivative depth");
     auto x=coord(z,pt.first,false,mid,fx);
     Tags r;
     for(int i=0;i<=2;++i) {
         auto y=coord(x[i],pt.second,true,mid,floor);
         for(int j=0;j<=2;++j) r[3*i+j]=move(y[j]);
     }
+    check_table(r,h+(mid?56:28),mid);
     return r;
 }
 
@@ -581,8 +614,8 @@ bool relevant(Pt z,bool mid) {
 }
 Pt operator+(Pt a,Pt b) { return {a.first+b.first,a.second+b.second}; }
 
-struct Kernel { Raw raw;Z den;int pole_axis,pole_diag; };
-Kernel k1(int k) { return {one(k),db[k],66,81}; }
+struct Kernel { Raw raw;Z den; };
+Kernel k1(int k) { return {one(k),db[k]}; }
 Kernel k2(int x,int y) {
     Raw r=two(x,y);
     Z d=125*mult*db[x]*db[y];
@@ -590,13 +623,16 @@ Kernel k2(int x,int y) {
         for(auto& [pt,m]:two(y,x)) for(auto& [key,v]:m) r[pt][key]+=v;
         d*=2;
     }
-    return {move(r),d,83,83};
+    return {move(r),d};
 }
 using Result=array<Q,3>;
 Result pairval(const Kernel& a,const Kernel& b) {
     Eval e(47);
     for(bool mid:{false,true}) {
         const int floor=mid?1:-8;
+        const int ha=order(a.raw,mid),hb=order(b.raw,mid);
+        const int limit=mid?24:21;
+        check(ha<=(mid?59:62) && hb<=(mid?59:62),"unexpected kernel order");
         map<Pt,Tags> L,R;
         auto& R2= &a==&b?L:R;
         map<Pt,vector<pair<Pt,Pt>>> tasks;
@@ -607,11 +643,12 @@ Result pairval(const Kernel& a,const Kernel& b) {
         for(auto& [pt,pairs]:tasks) {
             Tags out;
             for(auto [p,q]:pairs) {
-                if(!L.count(p)) L[p]=tagged(a.raw.at(p),p,mid,floor-(mid?b.pole_diag:b.pole_axis));
-                if(!R2.count(q)) R2[q]=tagged(b.raw.at(q),q,mid,floor-(mid?a.pole_diag:a.pole_axis));
+                if(!L.count(p)) L[p]=tagged(a.raw.at(p),p,mid,floor-hb-limit);
+                if(!R2.count(q)) R2[q]=tagged(b.raw.at(q),q,mid,floor-ha-limit);
                 combine(out,L.at(p),R2.at(q),floor,(&a==&b && p!=q)?2:1);
             }
 
+            check_table(out,ha+hb,mid);
             e.feed(out,pt,mid);
         }
     }
@@ -657,8 +694,15 @@ pair<Result,Result> higher(bool mid) {
     Kernel h=k1(1),v=outer3();
     Eval e3(46),e4(45);
     {
-        const int f1=mid?1-(3*57+24):1-(3*45+21);
-        const int f2=mid?1-(2*57+24):1-(2*45+21);
+        const int single_order=order(h.raw,mid), outer_order=order(v.raw,mid);
+        const int limit=mid?24:21;
+        check(single_order<=(mid?57:45) && outer_order<=(mid?59:62),
+              "unexpected kernel order in triple or quadruple");
+        const int paired_order=max(2*single_order,outer_order);
+        const int f2=1-paired_order-limit;
+        const int f1=f2-single_order;
+        check(f1+single_order+paired_order+limit<=1 &&
+              f2+paired_order+limit<=1,"insufficient product depth");
         map<Pt,Tags> pairs;
         {
             map<Pt,Tags> sites;
@@ -667,6 +711,7 @@ pair<Result,Result> higher(bool mid) {
                 auto pt=p+q;
                 check(!pairs.count(pt),"translation collision");
                 combine(pairs[pt],x,y,f2);
+                check_table(pairs[pt],2*single_order,mid);
             }
         }
         // Both computations only read the shared pair tables.
@@ -683,6 +728,7 @@ pair<Result,Result> higher(bool mid) {
         });
         for(auto& [p,rr]:v.raw) {
             Tags r=tagged(rr,p,mid,f2);
+            check_table(r,outer_order,mid);
             for(auto& [q,t]:shared) {
                 Pt z=p+q;
                 if(!relevant(z,mid)) continue;
@@ -778,10 +824,63 @@ Q base_value(const Q& c) {
     return (1-2*c+2*c*c)*b[0]+(2*c-2*c*c)*b[1]+c*c*b[2];
 }
 
+// An affine instance of the complete site/mark/contraction pipeline.
+// check_slices.py integrates the corresponding four-ray convolution
+// directly on the two slabs and compares all 24 profile pairs.
+void rawout(const string& name, const Kernel& a) {
+    for(auto& [p,t]:a.raw) for(auto& [k,w]:t) if(w!=0){
+        Q v(w,a.den);v.canonicalize();
+        cout<<"RAW "<<name<<" "<<p.first<<" "<<p.second;
+        for(int u:k)cout<<" "<<u;
+        cout<<" "<<v<<endl;
+    }
+}
+void emitcheck(const string& name, int r, const Result& v){
+    for(int z=0;z<3;++z){
+        Q val=v[z]*power(dg,98)*dh[z/2]*dh[(z+1)/2]*power(125,49+r);
+        cout<<"TEST "<<name<<" "<<z<<" "<<val<<endl;
+    }
+}
+void affine_example(){
+    for(int i=0;i<2;++i)P[i]=V{db[i]};
+    G[0]={1};
+    for(int i=1;i<=4;++i)G[i]={i+1, (i%2?1:-1)*i};
+    for(int i=0;i<=4;++i)for(int j=0;j<=4;++j)W[i][j]=transform(mul(G[i],G[j]));
+    for(int k=0;k<=1;++k)for(int i=0;i<5;++i){
+        V v(9);v[6]=(k+2)*(i+2)-11; v[7]=i*i-5*k-3;
+        H[k][i]=transform(v);
+    }
+    auto l=k1(0),h=k1(1),ll=k2(0,0),lh=k2(0,1),hh=k2(1,1);
+    rawout("L",l);rawout("H",h);rawout("D",ll);rawout("M",lh);rawout("B",hh);
+    emitcheck("L",1,single(l));emitcheck("D",1,single(ll));
+    emitcheck("LL",2,pairval(l,l));emitcheck("HH",2,pairval(h,h));
+    emitcheck("BB",2,pairval(hh,hh));emitcheck("MH",2,pairval(lh,h));
+    auto [a,b]=higher(false);auto [c,d]=higher(true);
+    for(int i=0;i<3;++i){a[i]+=c[i];b[i]+=d[i];}
+    emitcheck("LHH+BHH",3,a);emitcheck("HHHH",4,b);
+}
+
+
+void save_kernel(ostream& file,const Kernel& k) {
+    size_t n=0;
+    for(auto& [p,row]:k.raw)for(auto& [idx,v]:row)if(v!=0)++n;
+    file<<k.den<<" "<<n<<"\n";
+    for(auto& [p,row]:k.raw)for(auto& [idx,v]:row)if(v!=0){
+        file<<p.first<<" "<<p.second;
+        for(int i:idx)file<<" "<<i;
+        file<<" "<<v<<"\n";
+    }
+}
+
 int main(int argc,char** argv) try {
-    check(argc==2 || argc==3,"usage: verify_active_tree data [--small-control|--false-v0]");
+    if(argc==2 && string(argv[1])=="--affine-example") {
+        affine_example();
+        return 0;
+    }
+    check(argc==2 || argc==3 || (argc==4 && string(argv[2])=="--save"),
+          "usage: verify_active_tree data [--small-control|--false-v0|--false-J|--save file]");
     string mode=argc==3?argv[2]:"";
-    check(mode.empty() || mode=="--small-control" || mode=="--false-v0","unknown option");
+    check(mode.empty() || mode=="--small-control" || mode=="--false-v0" || mode=="--false-J","unknown option");
     ifstream in(argv[1]);
     read_witness(in);
     controls();
@@ -789,12 +888,12 @@ int main(int argc,char** argv) try {
     c.canonicalize();
     const Q v0=base_value(c);
     cout<<"v0_49 ";printq(v0);
-    const Q v0_lo=Q(104441498)/100000000, v0_hi=Q(104441574)/100000000;
+    const Q v0_lo=Q(104441498)/100000000, v0_hi=Q(104441537)/100000000;
     const Q upper=mode=="--false-v0"?Q(104441500)/100000000:v0_hi;
     check(v0_lo<=v0 && v0<=upper,"background interval rejected");
-    const Q J=marginal_value(), J_min=Q(3957655)/1000000;
+    const Q J=marginal_value(), J_min=Q(39576576)/10000000;
     cout<<"J49 ";printq(J);
-    check(J_min<=J,"numerator rejected");
+    check((mode=="--false-J"?Q(39576577)/10000000:J_min)<=J,"numerator rejected");
     if(mode=="--small-control") return 0;
 
     auto axis=async(launch::async,higher,false);
@@ -821,14 +920,21 @@ int main(int argc,char** argv) try {
     cout<<"v4_2h_49 ";printq(v4);
     const Q active=v1ll+v2hh+vL+v2lh+v3+v4;
     const Q I=v0+active;
-    const Q target=-Q(5500199)/100000000;
+    const Q target=-Q(5547632)/100000000;
     cout<<"vActive49 ";printq(active);
     cout<<"I49 ";printq(I);
     cout<<"slack in active upper bound ";printq(target-active);
     check(-v0_lo<active && active<target,"active interval rejected");
-    check(0<I && 4*I<J_min && 4*(v0_hi+target)==J_min,"strict ratio check failed");
+    check(0<I && I<v0_hi+target && Q(25000,6247)*(v0_hi+target)<J_min,"strict ratio check failed");
     cout<<"J_min/I49 ";printq(J_min/I);
     cout<<"J49/I49 ";printq(J/I);
+    if(argc==4) {
+        ofstream file(argv[3]);
+        for(const auto& v:{v0,J,v1ll,vL,v2lh,v2hh,v3,v4}) file<<v<<"\n";
+        for(const auto& k:{l,h,k2(0,0),k2(0,1),hh}) save_kernel(file,k);
+        file.close();
+        check(bool(file),"failed to save exact results");
+    }
     cout<<"PASS Denom49ActiveTreeCert in "<<elapsed()<<" seconds"<<endl;
     return 0;
 } catch(const exception& e) {

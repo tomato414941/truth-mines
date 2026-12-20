@@ -65,11 +65,6 @@ lemma cutoff_nonneg : ∀ ins : SiteInsertion, 0 ≤ ins.cutoff
   | .one P => P.cutoff_pos.le
   | .two P1 P2 => add_nonneg P1.cutoff_pos.le P2.cutoff_pos.le
 
-/-- Whether a site carries at least one active probe. -/
-def isActive : SiteInsertion → Bool
-  | .none => false
-  | .one _ => true
-  | .two _ _ => true
 
 end SiteInsertion
 

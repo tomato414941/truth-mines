@@ -1,5 +1,5 @@
 {
-  "schema": "unconditional-prime-gaps-witness49-v1",
+  "schema": "unconditional-prime-gaps-witness49-v2",
   "lean_module": "TruthMines.UnconditionalPrimeGaps.UnconditionalPrimeGap240",
   "lean_proposition": "TruthMines.UnconditionalPrimeGaps.Witness49Certificate",
   "K": 49,
@@ -33,7 +33,7 @@
       100000000
     ],
     [
-      104441574,
+      104441537,
       100000000
     ]
   ],
@@ -42,8 +42,12 @@
     100000000
   ],
   "active_target_hi": [
-    -5500199,
+    -5547632,
     100000000
+  ],
+  "J_min": [
+    39576576,
+    10000000
   ],
   "cStarZ49": 3635000868420048,
   "cg49": [

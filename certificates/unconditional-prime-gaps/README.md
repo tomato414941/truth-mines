@@ -1,76 +1,104 @@
-# Exact 49-site denominator certificate
+# Exact certificate for the 49-site selection theorem
 
-The heavy claim `denom49-active-tree` verifies
+The heavy claim `denom49-active-tree` checks the three fields of
 [`Witness49Certificate`](../../TruthMines/UnconditionalPrimeGaps/UnconditionalPrimeGap240.lean).
-This includes both strict `Denom49ActiveTreeCert` endpoints, the background
-bounds and the numerator floor. The theorem statements in Lean retain this argument. The external computation
-uses the same witness and the six specified integrals. It does not assume
-any numerical values for the integrals. See [DERIVATION.md](DERIVATION.md)
-for the transform identities, multiplicities, truncation bounds and exact inversion.
+The Lean proofs keep this argument explicit. In particular
+[the deletion bound](../../TruthMines/UnconditionalPrimeGaps/PrimePairCover.lean)
+depends on the same finite check. The only numerical input is the
+[pinned witness](witness49.json). It contains the integer polynomial
+coefficients and endpoint specifications, with no precomputed integral values.
 
-## Run from the repository root
+## Reproduction
 
 Use Python 3, a C++20 compiler with threads and 64-bit GMP with C++ bindings
-(`g++` and `libgmp-dev` on Ubuntu).
+(`g++` and `libgmp-dev` on Ubuntu). From the repository root run
 
 ```sh
 python3 -E -B -O tools/verify_certificates.py certificates/unconditional-prime-gaps --tier all
 ```
 
-The standard tier defers this computation. The manifest checks the SHA-256
-of [witness49.json](witness49.json). [bind.py](bind.py) compares each array
-with the pinned Lean source and rejects a one-unit change in the high probe.
-The executable also rejects the false background bound $v_0\le1.04441500$.
-The positive check runs the signed convolution controls, compares each
-single-probe rectangle integral at $(132,118)$ against direct polynomial
-integration, checks the two-probe density at the origin for all three
-band pairs, recomputes the 49-site background and the prime numerator, then evaluates
-all six terms.
-It uses integer polynomial products and rational arithmetic. The trust
-boundary includes the documented analytic translation, the checker and
-binding code, compiler, GMP and runtime.
+The standard tier defers the heavy computation. [manifest.toml](manifest.toml)
+requires all seven checks. The four negative checks change one probe
+coefficient, alter the numerator metadata, require $v_0\le1.04441500$,
+and require $J\ge3.9576577$. Each must be rejected at its intended check.
+The three positive checks are as follows.
 
-To see the values printed by the positive check directly, run
+1. [check_slices.py](check_slices.py) checks the full mark, convolution and
+   contraction machinery against 24 directly integrated affine examples
+   with up to four active sites.
+2. [verify_active_tree.cpp](verify_active_tree.cpp) uses the single and
+   double Bromwich identities proved in Lean, exact Laurent arithmetic,
+   and runtime depth and divisibility checks. It compares the single-probe
+   rectangles and two-probe origin values with direct integrals and saves
+   the eight exact results and the five raw site transforms.
+3. [verify_cones.cpp](verify_cones.cpp) starts from the four real-space
+   convolution lines for the double probe. It uses homogeneous numerator
+   polynomials, two finite quotient rings, and cone moments. It separately
+   evaluates the background and prime numerator by ordinary simplex moments.
+   Only after computing and testing the bounds does it read the first
+   program's output. It requires exact rational equality of all eight values
+   and polynomial equality of every translated kernel after clearing
+   denominators. The mixed orders must also agree separately.
+
+To view both transcripts directly, run the following in the certificate directory.
 
 ```sh
-cd certificates/unconditional-prime-gaps
 build=$(mktemp -d)
 python3 -E -B -O bind.py "$build/input"
 g++ -std=c++20 -O3 -Wall -Wextra -Werror -pthread verify_active_tree.cpp -lgmpxx -lgmp -o "$build/tree"
-"$build/tree" "$build/input"
+g++ -std=c++20 -O3 -Wall -Wextra -Werror -pthread verify_cones.cpp -lgmpxx -lgmp -o "$build/cones"
+python3 -E -B -O check_slices.py "$build/tree"
+"$build/tree" "$build/input" --save "$build/values"
+"$build/cones" "$build/input" "$build/values"
 ```
+
+## Scope and verification boundary
+
+[bind.py](bind.py) checks the arrays against the pinned Lean definitions,
+pins the reduction files including the final proposition, and matches
+the actual five inequalities to the metadata. The two C++ programs
+share the input, the mathematically specified combinations of terms, GMP
+and the compiler. They have separate polynomial, kernel, mark, product,
+and moment implementations. The [derivation](DERIVATION.md) gives both
+mathematical translations and the common inverse cone identities.
+Those translations, including the passage from the analytic integrals to
+finite arithmetic, remain part of the external verification boundary.
+The agreement test detects computational discrepancies. It does not
+formally verify the translations in Lean.
+
+Even the two simplex integrals require large polynomial products. The
+untagged degree-56 factor alone occurs 46 times in both computations.
+The two extra fibers use polynomials through degree 49 and factorial
+moments in 48 common variables. The reduced rational denominators
+for $v_0$ and $J$ have 37,533 and 37,219 bits, respectively. In an
+earlier kernel implementation, checking just the shared high-fold
+background powers with 48-mode certified enclosures exhausted memory
+(exit 137 after 240 seconds on a machine with under 10 GiB of RAM).
+The difficulties already occur before the six active terms. Both
+simplex integrals are therefore included in the external check, with
+a direct second computation of the exact rationals.
 
 ## Reproduction intervals
 
-Both endpoints below are integers in units of $10^{-16}$. They enclose the
-separately evaluated summands, including both parts of `vL_49` and `v4_2h_49`.
-The executable adds the exact rationals before printing, so a combined row
-may print a tighter interval. All six terms have zero approximation and
-quadrature error.
+Both endpoints are integers in units of $10^{-16}$. Each quantity is
+formed over the rationals and rounded outwards only for display.
 
 | Quantity | Lower | Upper |
 | --- | ---: | ---: |
 | `v0_49` | 10444153609622706 | 10444153609622707 |
 | `v1ll_49` | 450978928972472 | 450978928972473 |
 | `v2hh_49` | 31971302795767 | 31971302795768 |
-| `vL_49` | 4373880055445824 | 4373880055445826 |
+| `vL_49` | 4373880055445824 | 4373880055445825 |
 | `v2lh_49` | -1350307033687290 | -1350307033687289 |
 | `v3_49` | -10963685266139431 | -10963685266139430 |
-| `v4_2h_49` | 6902398756074557 | 6902398756074559 |
-| `vActive49` | -554763256538101 | -554763256538093 |
-| `I49` | 9889390353084605 | 9889390353084614 |
+| `v4_2h_49` | 6902398756074557 | 6902398756074558 |
+| `vActive49` | -554763256538098 | -554763256538097 |
+| `I49` | 9889390353084609 | 9889390353084610 |
 | `J49` | 39576576365065882 | 39576576365065883 |
+| `J49/I49` | 40019227628851272 | 40019227628851273 |
 
-In particular $10^8 v_{\rm active}$ lies strictly between $-104441498$ and
-$-5500199$. Its unscaled upper slack is at least $4743356538093/10^{16}$.
-Using the independently evaluated background gives
-$I\le9889390353084614/10^{16}$, hence
-
-$$
- \frac{J}{I}\ \ge\ \frac{3957655/10^6}{9889390353084614/10^{16}}
- > 4.00192009689.
-$$
-
-The numerator floor gives a conservative lower bound. Using the actual numerator
-in the table gives $4.00192276288512<J/I<4.00192276288513$. The Lean implication uses the two strict endpoints together with the wider
-background bounds and numerator floor. The checker repeats the strict ratio test separately.
+Thus $-104441498<10^8 V_a<-5547632$ for $V_a=$ `vActive49`.
+The slack to the stricter upper bound is at least $56538097/10^{16}$.
+The Lean comparison uses the wider enclosure
+$0<I<98893905/10^8$ and the floor $J\ge39576576/10^7$.
+It follows that $J/I>25000/6247$, the bound used for all selection parameters.

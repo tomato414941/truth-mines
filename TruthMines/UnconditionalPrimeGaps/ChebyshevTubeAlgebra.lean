@@ -17,11 +17,6 @@ def chebT : ℕ → ℝ → ℝ
   | 1, z => z
   | k + 2, z => 2 * z * chebT (k + 1) z - chebT k z
 
-@[simp] lemma chebT_zero (z : ℝ) : chebT 0 z = 1 := rfl
-@[simp] lemma chebT_one_idx (z : ℝ) : chebT 1 z = z := rfl
-lemma chebT_add_two (k : ℕ) (z : ℝ) :
-    chebT (k + 2) z = 2 * z * chebT (k + 1) z - chebT k z := rfl
-
 lemma continuous_chebT : ∀ k : ℕ, Continuous (chebT k)
   | 0 => continuous_const
   | 1 => continuous_id
@@ -69,7 +64,6 @@ private lemma isCoordPolynomial_chebT_pair {n : ℕ} {G : (Fin n → ℝ) → �
     exact ⟨IsCoordPolynomial.const 1, hG⟩
   | succ k ih =>
     refine ⟨ih.2, ?_⟩
-    simp_rw [chebT_add_two]
     exact (((IsCoordPolynomial.const 2).mul hG).mul ih.2).sub ih.1
 
 lemma IsCoordPolynomial.chebT_comp {n : ℕ} {G : (Fin n → ℝ) → ℝ}

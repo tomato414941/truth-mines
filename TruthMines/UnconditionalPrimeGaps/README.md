@@ -1,84 +1,162 @@
-# Reaching DHL[49, 2] in the classical Bombieri–Vinogradov range
+# Close pairs after selecting and deleting primes
 
-The result uses a Lean 4 reduction and an [external exact rational certificate](../../certificates/unconditional-prime-gaps/README.md).
-In [UnconditionalPrimeGap240.lean](UnconditionalPrimeGap240.lean) the Lean declarations have the types
+Fix an admissible set $H$ of 49 distinct nonnegative shifts. In every
+sufficiently large interval $(X,2X]$, assign **each shift its own set**
+$P_h$ of retained primes and its own retention fraction $\delta_h$.
+The sets may depend on $X$ and on one another. The result gives a
+translate with two selected primes from an explicit test on the
+distribution of these sets. For a common selection we bound the cost
+of subsequently destroying every pair at distance at most 240.
 
-```lean
-unconditional_dhl_49_2 (hCert : Witness49Certificate) : DHL 49 2
-unconditional_boundedPrimeGapAtMost_240 (hCert : Witness49Certificate) :
-  BoundedPrimeGapAtMost 1 240
-```
+The proof has a [Lean reduction](UnconditionalPrimeGap240.lean) and a
+[finite rational certificate](../../certificates/unconditional-prime-gaps/README.md).
+Every final Lean theorem has the argument `hCert : Witness49Certificate`.
+The certificate verifies three numerical bounds outside the Lean kernel.
 
-The certificate checks the active sum (`Denom49ActiveTreeCert`), background
-and numerator outside Lean. The proof of the
-prime-distribution estimate itself is in Lean. The first conclusion means
-that for **every** admissible set of 49 offsets, infinitely many translates
-contain at least two primes. [PrimeGapDefsAndTuples.lean](PrimeGapDefsAndTuples.lean)
-checks an admissible example of diameter 240 and deduces that infinitely
-many **consecutive** prime gaps are at most 240. Only this example is used.
-No global minimality of the diameter is asserted.
+## The test and the conclusion
 
-## How the threshold is crossed
+Write $A=2^{195}+315$ and set
+
+$$
+ D_\theta(X,P,\delta)=\sum_{1\le q\le X^\theta}\ \max_{(a,q)=1}
+ \left|\sum_{\substack{X<p\le2X\\p\equiv a\bmod q}}
+   ({\bf1}_P(p)-\delta)\log p\right|.
+$$
+
+The inner sum runs over primes. It compares a selection with the
+**actual primes in the same class**. In particular it vanishes identically
+when all primes are retained and $\delta=1$.
+
+[`selectedPrimeTuples49_of_certificate`](UnconditionalPrimeGap240.lean)
+uses the [following quantifiers](SelectedPrimeTuples.lean).
+Fix $1/4\le\theta\le1/2$ and $1/2\le\gamma\le1$ with
+$\theta\gamma\ge6247/12500$. For each $H$ there is an $X_0$ such that
+for **every** integer $X\ge X_0$ and all choices satisfying
+
+$$
+ \gamma\le\delta_h\le1,\qquad
+ D_\theta(X,P_h,\delta_h)\le X/(\log X)^A \quad(h\in H),
+$$
+
+there is one $X<n\le2X$ and at least two distinct $h\in H$ for which
+$n+h\le2X$ is prime and belongs to $P_h$. Finite sets of integers suffice
+in the formal statement since only a finite window contributes.
+
+For example $\theta=12499/25000$ and $\gamma=2499/2500$ have product
+$0.499760016$. This allows a fixed positive fraction of omissions with
+a test strictly below the square-root level. A count of omissions alone
+does not give the test. The exponent $A$ is large because the
+sieve uses a divisor-weighted estimate. This is an asymptotic result.
+
+## How many deletions can destroy all close pairs?
+
+Let $P$ be a common initial selection, $\gamma\le\delta\le1$, and let $D$
+be **any** further deletion. If no two primes in $(P\setminus D)\cap(X,2X]$
+are within 240, [`primePairCover240_of_certificate`](PrimePairCover.lean)
+gives
+
+$$
+ \frac X{(\log X)^A}
+  <D_\theta(X,P,\delta)
+      +\log(2X)\sqrt{3X |D|(1+\log X)^4}.
+$$
+
+There is no test on $D$. In particular if the first term on the right
+is at most half the left side, any deletion meeting all the pairs has
+
+$$
+ |D|>\frac{X}{12(\log X)^{2A}\log^2(2X)(1+\log X)^4}.
+$$
+
+This last display is rearrangement of the formal inequality. Choosing one
+endpoint per pair shows that a single surviving pair would not suffice.
+To prove the square-root term, take a maximizing class for each $q$ after
+deletion. Two chosen classes intersect in at most one class modulo
+$[q,r]\le X$. Group the second moment of their incidence counts by
+$m=[q,r]$ and use $\sum_{m\le X}\tau(m)^2/m\le(1+\log X)^4$.
+Cauchy–Schwarz on the deleted elements gives the bound.
+
+### Nontrivial instances of the distribution test
+
+Here is an elementary example in addition to the formal full-prime
+specialization. For fixed $\theta<1/2$ retain each prime independently
+with fixed probability $\delta\in[\gamma,1)$. For each $q$ the sum of
+the expected **squared** errors over reduced residue classes is at most
+$X\log^2(2X)$ by independence and centering. The expected maximum absolute
+error is at most its square root. Thus
+$\mathbb E D_\theta\le X^{\theta+1/2}\log(2X)=o(X/(\log X)^A)$.
+Markov's inequality and a union bound over 49 shifts give the half-threshold
+simultaneously with probability tending to one. The fraction actually
+omitted concentrates around $1-\delta$ by the variance bound for a
+binomial variable and the prime number theorem. The example is explanatory.
+The Lean result applies deterministically to **every** passing selection.
+
+## How the sieve pays for omissions
 
 [UnconditionalBombieriVinogradov.lean](UnconditionalBombieriVinogradov.lean)
-proves the divisor-weighted maximum-residue estimate used here for
-$Q\le\sqrt X/(\log X)^B$, excluding multiples of one exceptional prime
-chosen for the entire scale. The prime sums stay in that classical range.
+proves the divisor-weighted maximum-residue estimate for the ordinary primes
+up to $\sqrt X/(\log X)^B$ with multiples of one exceptional prime omitted.
+The displayed test on $P_h$ includes all moduli in its range.
+[SelectedPrimeTuples.lean](SelectedPrimeTuples.lean) supplies a normalized
+mark $1/\delta_h$ on retained primes, zero elsewhere, adjusts the end of
+the shifted interval, and inserts the divisor weights by Cauchy–Schwarz.
+
 [TwoArrayPrimeSieve.lean](TwoArrayPrimeSieve.lean) and
-[ProbedOrdinarySieve.lean](ProbedOrdinarySieve.lean) separate the
-prime-weighted lower bound from the ordinary sum. Put
+[ProbedOrdinarySieve.lean](ProbedOrdinarySieve.lean) use the nonnegative weight
 
 $$
- D=(F-V(F-U))^2+(VF)^2 .
+ W=(F-V(F-U))^2+(VF)^2,\qquad
+ W-(2FU-U^2)=((F-U)-VF)^2+V^2(F-U)^2 .
 $$
 
-This is nonnegative, and $D-(2FU-U^2)=((F-U)-VF)^2+V^2(F-U)^2$.
-The third array $V$ thus changes the ordinary denominator while the
-prime-weighted lower bound only uses $F,U$. The [witness](Witness49BgCert.lean)
-uses $\alpha=132/125$, $\beta=118/125$ and a constant plus single low and
-paired high probes with cutoffs $96/125,48/125$ respectively.
-The prime-sum budget is $\alpha+\beta=2$. The separate ordinary-sum
-budget is $2\alpha+2(96/125)=456/125\le15/4$.
+The third array $V$ can therefore change the ordinary sum while the
+prime lower bound uses only $F,U$. The [profiles](Witness49BgCert.lean)
+have cutoffs $132/125,118/125$. The packet has a constant, low probes
+of cutoff $96/125$ and pairs of high probes of cutoff $48/125$.
+The prime budget is $2$ and the ordinary budget is $456/125\le15/4$.
+The radius parameter is rescaled by $\rho=2\theta$.
+The bound on a mark is $1/\gamma=\rho M$ for $M=1/(2\theta\gamma)$.
+Hence the sieve needs a strict inequality $J/I>4M$.
 
 Write $J=49$ times `twoArrayMarginalEnergy α49 β49 0 F49 U49` and
 $I=$ `canonicalProbedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49`.
-[Denom49TreeDecomp.lean](Denom49TreeDecomp.lean) proves $I=v_0+A$.
-The [checker](../../certificates/unconditional-prime-gaps/verify_active_tree.cpp)
-checks $J\ge3957655/10^6$, $104441498\le10^8v_0\le104441574$ and
-bounds the sum $A$ of the six active terms by
-$-104441498<10^8 A<-5500199$. Lean then uses the **strict** inequalities
+[Denom49TreeDecomp.lean](Denom49TreeDecomp.lean) gives $I=v_0+V_a$
+with six active terms in $V_a$. The certificate yields
 
 $$
- 0<I<\frac{104441574-5500199}{10^8}
- =\frac{3957655}{4000000},\qquad 4I<\frac{3957655}{10^6}\le J .
+ 104441498\le10^8v_0\le104441537,\qquad
+ -104441498<10^8V_a<-5547632,\qquad J\ge39576576/10^7.
 $$
 
-Using the numerator floor and $I<0.988939035308462$ gives $J/I>4.00192009689$.
-Direct evaluation gives $4.00192276288512<J/I<4.00192276288513$.
-The [branch table](../../certificates/unconditional-prime-gaps/README.md#reproduction-intervals)
-uses outward rounding only for display. The [derivation](../../certificates/unconditional-prime-gaps/DERIVATION.md)
-explains why the midpoint contribution has a Jacobian factor of $1/2$
-and why the mixed low/high density has a separate factor of $1/2$.
+Thus $0<I<98893905/10^8$ and
+$J/I>25000/6247\ge4M$. The proof uses rational comparisons throughout.
 
-## Comparison
+## Relation to prior work
 
-* [Polymath8b, Theorems 3.2(i) and 1.4(i)](https://arxiv.org/pdf/1407.4897)
-  reached DHL[50, 2] and 246 with classical Bombieri–Vinogradov.
-  [PrimeGapsLib](https://primegaps.axiommath.ai/paper/) formalizes a
-  deduction of 246 with Bombieri–Vinogradov as an input.
-* [Stadlmann](https://arxiv.org/abs/2608.31126) reached 240 combining
-  Bombieri–Vinogradov with distribution estimates for partly smooth moduli.
-  Smaller absolute bounds have also been reported, including
-  [Song and Yue, Section 5](https://hexagonmath.org/pdf/2612.02650v1#page=495)
-  with 158 and DHL[35, 2]. Their distribution argument includes moduli
-  above the classical cutoff (see e.g. [Section 3](https://hexagonmath.org/pdf/2612.02650v1#page=133)).
-  The advance claimed here is the 49-site strict inequality and the resulting
-  sieve theorem **using only the classical range**. We make no absolute-record
-  or priority claim.
-* [Roeling, NeuralCert](https://arxiv.org/pdf/2609.30296#page=3)
-  reports a trial value of 3.98867 at 49 for an enlarged-simplex search.
-  [Allouch, Remark 5.2 and computational checks](https://zenodo.org/records/24665102/files/H246.pdf)
-  reports about 3.986 at 49. These are results for particular trial families.
-  Neither is an upper bound for all two-array weights. Here the low and paired
-  high probes alter the denominator, so the comparison concerns crossing
-  4 in the classical range.
+* [Maynard, Hypothesis 1 and Theorem 3.1](https://arxiv.org/pdf/1405.2593#page=2)
+  treats prime subsets in a general family of linear forms for sufficiently
+  large $k$, with a quantitative count of translates. It leaves the required
+  $k$ dependent on an unspecified constant. Here the forms are shifts,
+  the centering and error assumptions differ, and the test gives two hits
+  at an explicit $k=49$ even with separate selections.
+* [Polymath8b, Theorems 3.12 and 3.13](https://arxiv.org/pdf/1407.4897#page=15)
+  obtains $M_{50,1/25}>4.0043$ and reaches 246 in the classical range.
+  [Section 9, item 1](https://arxiv.org/pdf/1407.4897#page=72) discusses
+  49. For the ordinary simplex,
+  [Corollary 6.4](https://arxiv.org/pdf/1407.4897#page=44) gives
+  $M_{49}\le(49/48)\log 49<4$. The three-array inequality above concerns
+  a different functional. It gives no value or barrier for $M_{49,\epsilon}$.
+* [Stadlmann](https://arxiv.org/abs/2608.31126) uses additional
+  distribution for partly smooth moduli to obtain 240 for all primes.
+  [Song and Yue, Theorems 5.96–5.97](https://hexagonmath.org/pdf/2612.02650v1#page=495)
+  obtain DHL[35, 2] and 158 for all primes. Their conclusions do not
+  specify which of the primes lie in independently selected sets. A proof
+  using moduli beyond the tested range would need an additional estimate
+  to transfer to those sets.
+
+The [full-density corollaries](UnconditionalPrimeGap240.lean) give
+`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`. The latter uses one
+[explicit admissible 49-tuple](PrimeGapDefsAndTuples.lean) of diameter 240
+and an elementary passage to consecutive gaps. These specializations
+recover known conclusions. The new claim concerns the simultaneous
+selection and deletion inequalities above.

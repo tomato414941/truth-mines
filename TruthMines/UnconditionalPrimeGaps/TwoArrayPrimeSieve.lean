@@ -10,8 +10,8 @@ general three-array `(F_n, U_n, V_n)` zero-mask sum-of-squares majorant
 `D_n(n) = (F_n(n) - V_n(n)(F_n(n) - U_n(n)))^2 + (V_n(n) F_n(n))^2`.
 
 Because `W₀ ⌊Z_F⌋₊ ⌊Z_U⌋₊ ≤ W₀ R^{α + β} ≤ W₀ R^2`, the bilinear prime sum `S₂` remains
-unconditionally governed by the `p_bad`-excised Bombieri–Vinogradov theorem
-(`unconditional_divisor_weighted_thetaAP_bv`), while allowing `Z_F = R^α` to exceed `R` (`α > 1`)
+within the distribution range of the marked sequences. The full-prime contribution
+uses the wheel-excised estimate. The larger cutoff `Z_F = R^α` may exceed `R`
 in the ordinary divisor sum `S₁`.
 
 ## Main Results
@@ -62,13 +62,14 @@ lemma max_zero_primeSieveWeight_le (F_n U_n V_n : ℕ → ℝ) (n : ℕ) :
     add_nonneg (sq_nonneg _) (sq_nonneg _)
   linarith
 
-/-- **Three-Array Zero-Mask Pigeonhole Bridge**:
-If the `primeLog`-weighted sum of `primeSieveWeight F_n U_n` strictly exceeds
-`m_target * log (3 X)` times the sum of `probedMajorantWeight F_n U_n V_n` over
-`n ∈ (X, 2X]` with `n ≡ v₀ [MOD W₀]`, then at least one `n ∈ (X, 2X]` produces at least
-`m_target + 1` primes among `n + h_vec i`. -/
+/-- A nonnegative real weight on the primes at a given shift. -/
+noncomputable def markedPrimeLog (z : ℕ → ℕ → ℝ) (h p : ℕ) := z h p * primeLog p
+
+/-- If the marked prime sum exceeds the most that a single site can
+contribute, two distinct sites are simultaneously prime and positively marked. -/
 theorem exists_multiPrime_translate_of_probed_sieve_gt
-    {k m_target W₀ v₀ X : ℕ} (hX : 1 ≤ X)
+    {k W₀ v₀ X : ℕ} {m_target : ℝ} (hX : 1 ≤ X)
+    {z : ℕ → ℕ → ℝ} (hz : ∀ h p, 0 ≤ z h p ∧ z h p ≤ m_target)
     {F_n U_n V_n : ℕ → ℝ}
     {h_vec : Fin (k + 1) → ℕ} (hhX : ∀ i : Fin (k + 1), h_vec i ≤ X)
     (hgt :
@@ -77,56 +78,61 @@ theorem exists_multiPrime_translate_of_probed_sieve_gt
           probedMajorantWeight F_n U_n V_n n) <
       ∑ m : Fin (k + 1),
         ∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
-          primeLog (n + h_vec m) * primeSieveWeight F_n U_n n) :
+          markedPrimeLog z (h_vec m) (n + h_vec m) * primeSieveWeight F_n U_n n) :
     ∃ n ∈ Finset.Ioc X (2 * X),
-      m_target + 1 ≤ (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i))).card := by
+      2 ≤ (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i))).card := by
   by_contra hnone
   push Not at hnone
   let N_set := (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀])
   have hlog3X_nn : 0 ≤ Real.log ((3 * X : ℕ) : ℝ) :=
     Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ 3 * X))
+  have hm0 : 0 ≤ m_target := (hz 0 0).1.trans (hz 0 0).2
   have hper_n :
       ∀ n ∈ N_set,
-        (∑ m : Fin (k + 1), primeLog (n + h_vec m)) * primeSieveWeight F_n U_n n ≤
+        (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) * primeSieveWeight F_n U_n n ≤
           ((m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ)) * probedMajorantWeight F_n U_n V_n n := by
     intro n hn
     rcases Finset.mem_filter.mp hn with ⟨hIoc, _⟩
     have hn_le : n ≤ 2 * X := (Finset.mem_Ioc.mp hIoc).2
     have hcard_le :
-        (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i))).card ≤ m_target :=
+        (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i))).card ≤ 1 :=
       Nat.lt_succ_iff.mp (hnone n hIoc)
-    have hsum_nn : 0 ≤ ∑ m : Fin (k + 1), primeLog (n + h_vec m) :=
-      Finset.sum_nonneg (fun m _ => primeLog_nonneg _)
-    have hsum_pl : (∑ m : Fin (k + 1), primeLog (n + h_vec m)) ≤
+    have hsum_nn : 0 ≤ ∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m) :=
+      Finset.sum_nonneg (fun m _ => mul_nonneg (hz _ _).1 (primeLog_nonneg _))
+    have hsum_pl : (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) ≤
         (m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ) := by
-      have hfilter : (∑ m : Fin (k + 1), primeLog (n + h_vec m)) =
-          ∑ m ∈ Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i)),
-            primeLog (n + h_vec m) := by
+      have hfilter : (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) =
+          ∑ m ∈ Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i)),
+            markedPrimeLog z (h_vec m) (n + h_vec m) := by
         rw [Finset.sum_filter]
         refine Finset.sum_congr rfl (fun m _ => ?_)
-        unfold primeLog; split_ifs <;> rfl
+        by_cases hpos : 0 < z (h_vec m) (n + h_vec m)
+        · by_cases hp : Nat.Prime (n + h_vec m) <;> simp [markedPrimeLog, primeLog, hp, hpos]
+        · have hz0 := le_antisymm (le_of_not_gt hpos) (hz _ _).1
+          simp [markedPrimeLog, hz0]
       rw [hfilter]
-      calc (∑ m ∈ Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i)),
-              primeLog (n + h_vec m))
-          ≤ ∑ _m ∈ Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i)),
-              Real.log ((3 * X : ℕ) : ℝ) :=
-            Finset.sum_le_sum (fun m _ => primeLog_le_log (by have := hhX m; omega) (by omega))
-        _ = ((Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i))).card : ℝ) *
-              Real.log ((3 * X : ℕ) : ℝ) := by rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ (m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ) :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast hcard_le) hlog3X_nn
-    calc (∑ m : Fin (k + 1), primeLog (n + h_vec m)) * primeSieveWeight F_n U_n n
-        ≤ (∑ m : Fin (k + 1), primeLog (n + h_vec m)) * max 0 (primeSieveWeight F_n U_n n) :=
+      calc (∑ m ∈ Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i)),
+              markedPrimeLog z (h_vec m) (n + h_vec m))
+          ≤ ∑ _m ∈ Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i)),
+              (m_target * Real.log ((3 * X : ℕ) : ℝ)) :=
+            Finset.sum_le_sum (fun m _ => mul_le_mul (hz _ _).2
+              (primeLog_le_log (by have := hhX m; omega) (by omega)) (primeLog_nonneg _) hm0)
+        _ = ((Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i))).card : ℝ) *
+               (m_target * Real.log ((3 * X : ℕ) : ℝ)) := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ m_target * Real.log ((3 * X : ℕ) : ℝ) :=
+            mul_le_of_le_one_left (mul_nonneg hm0 hlog3X_nn) (by exact_mod_cast hcard_le)
+    calc (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) * primeSieveWeight F_n U_n n
+        ≤ (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) * max 0 (primeSieveWeight F_n U_n n) :=
           mul_le_mul_of_nonneg_left (le_max_right 0 _) hsum_nn
       _ ≤ ((m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ)) * probedMajorantWeight F_n U_n V_n n :=
           mul_le_mul hsum_pl (max_zero_primeSieveWeight_le F_n U_n V_n n)
-            (le_max_left 0 _) (mul_nonneg (Nat.cast_nonneg _) hlog3X_nn)
+            (le_max_left 0 _) (mul_nonneg hm0 hlog3X_nn)
   have hsum_le :
-      (∑ m : Fin (k + 1), ∑ n ∈ N_set, primeLog (n + h_vec m) * primeSieveWeight F_n U_n n) ≤
+      (∑ m : Fin (k + 1), ∑ n ∈ N_set, markedPrimeLog z (h_vec m) (n + h_vec m) * primeSieveWeight F_n U_n n) ≤
       (m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ) *
         ∑ n ∈ N_set, probedMajorantWeight F_n U_n V_n n := by
-    calc (∑ m : Fin (k + 1), ∑ n ∈ N_set, primeLog (n + h_vec m) * primeSieveWeight F_n U_n n)
-        = ∑ n ∈ N_set, (∑ m : Fin (k + 1), primeLog (n + h_vec m)) * primeSieveWeight F_n U_n n := by
+    calc (∑ m : Fin (k + 1), ∑ n ∈ N_set, markedPrimeLog z (h_vec m) (n + h_vec m) * primeSieveWeight F_n U_n n)
+        = ∑ n ∈ N_set, (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) * primeSieveWeight F_n U_n n := by
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl (fun n _ => (Finset.sum_mul _ _ _).symm)
       _ ≤ ∑ n ∈ N_set,
@@ -1529,23 +1535,23 @@ private lemma coprime_lcm_right_two {c a b : ℕ} (ha : Nat.Coprime c a) (hb : N
 
 /-- Bilinear `primeLog`-weighted sieve correlation between two sieve factors with cutoffs
 `(Z₁, y₁)` and `(Z₂, y₂)`. -/
-noncomputable def sieveS2Bilinear {k : ℕ} (W₀ v₀ W' : ℕ)
+noncomputable def sieveS2Bilinear {k : ℕ} (z : ℕ → ℕ → ℝ) (W₀ v₀ W' : ℕ)
     (Z₁ : ℝ) (y₁ : (Fin (k + 1) → ℕ) → ℝ)
     (Z₂ : ℝ) (y₂ : (Fin (k + 1) → ℕ) → ℝ)
     (h_vec : Fin (k + 1) → ℕ) (X : ℕ) (m : Fin (k + 1)) : ℝ :=
   ∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
-    primeLog (n + h_vec m) *
+    markedPrimeLog z (h_vec m) (n + h_vec m) *
       (sieveFactor W' Z₁ y₁ h_vec n * sieveFactor W' Z₂ y₂ h_vec n)
 
-lemma sum_primeLog_mul_primeSieveWeight_eq {k : ℕ} (W₀ v₀ W' : ℕ)
+lemma sum_primeLog_mul_primeSieveWeight_eq {k : ℕ} (z : ℕ → ℕ → ℝ) (W₀ v₀ W' : ℕ)
     (Z_F : ℝ) (y_F : (Fin (k + 1) → ℕ) → ℝ)
     (Z_U : ℝ) (y_U : (Fin (k + 1) → ℕ) → ℝ)
     (h_vec : Fin (k + 1) → ℕ) (X : ℕ) (m : Fin (k + 1)) :
     (∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
-      primeLog (n + h_vec m) *
+      markedPrimeLog z (h_vec m) (n + h_vec m) *
         primeSieveWeight (sieveFactor W' Z_F y_F h_vec) (sieveFactor W' Z_U y_U h_vec) n) =
-    2 * sieveS2Bilinear W₀ v₀ W' Z_F y_F Z_U y_U h_vec X m -
-      sieveS2Bilinear W₀ v₀ W' Z_U y_U Z_U y_U h_vec X m := by
+    2 * sieveS2Bilinear z W₀ v₀ W' Z_F y_F Z_U y_U h_vec X m -
+      sieveS2Bilinear z W₀ v₀ W' Z_U y_U Z_U y_U h_vec X m := by
   unfold sieveS2Bilinear primeSieveWeight
   rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl (fun _ _ => by ring)
@@ -1613,7 +1619,7 @@ private lemma sieveFactor_eq_sum_removeNth_of_prime {k W' X : ℕ} {Z : ℝ}
 Evaluates `sieveS2Bilinear` for arbitrary cutoffs `1 ≤ Z₁, Z₂ < X` with combined modulus
 `Q = W₀ * (⌊Z₁⌋₊ * ⌊Z₂⌋₊)`. -/
 theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
-    (hX1 : 1 ≤ X) (hW₀1 : 1 ≤ W₀)
+    (hW₀1 : 1 ≤ W₀)
     (hW₀_wheel : ∀ p : ℕ, Nat.Prime p → p ≤ w₀ → p ∣ W₀)
     (hp_bad : Nat.Prime p_bad) (hp_copW₀ : Nat.Coprime W₀ p_bad)
     {h_vec : Fin (k + 1) → ℕ} (hinj : Function.Injective h_vec)
@@ -1624,12 +1630,15 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
     {y₁ y₂ : (Fin (k + 1) → ℕ) → ℝ} {M₁ M₂ : ℝ} (hM₁ : 0 ≤ M₁) (hM₂ : 0 ≤ M₂)
     (hy₁ : ∀ u ∈ coupledSimplex (k + 1) (W₀ * p_bad) Z₁, |y₁ u| ≤ M₁)
     (hy₂ : ∀ u ∈ coupledSimplex (k + 1) (W₀ * p_bad) Z₂, |y₂ u| ≤ M₂)
-    (m : Fin (k + 1)) :
+    (m : Fin (k + 1)) (z : ℕ → ℕ → ℝ) (E : ℕ → ℝ) (hE : ∀ q, 0 ≤ E q)
+    (hAP : ∀ {q : ℕ}, 1 ≤ q → ∀ a, Nat.Coprime (a + h_vec m) q →
+      |(∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ a [MOD q]),
+          markedPrimeLog z (h_vec m) (n + h_vec m)) - (X : ℝ) / (q.totient : ℝ)| ≤ E q) :
     let W' := W₀ * p_bad
     let Q := W₀ * (⌊Z₁⌋₊ * ⌊Z₂⌋₊)
     let S_1 := ∑ t ∈ sqFreeCoprimeIcc W' ⌊Z₁⌋₊, (1 : ℝ) / (t.totient : ℝ)
     let S_2 := ∑ t ∈ sqFreeCoprimeIcc W' ⌊Z₂⌋₊, (1 : ℝ) / (t.totient : ℝ)
-    |sieveS2Bilinear W₀ v₀ W' Z₁ y₁ Z₂ y₂ h_vec X m -
+    |sieveS2Bilinear z W₀ v₀ W' Z₁ y₁ Z₂ y₂ h_vec X m -
       ((X : ℝ) / (W₀.totient : ℝ)) *
         (∑ d' ∈ coupledSimplex k W' Z₁,
           ∑ e' ∈ coupledSimplex k W' Z₂,
@@ -1640,10 +1649,8 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
                 ∏ j : Fin k, ((Nat.lcm (d' j) (e' j)).totient : ℝ)
             else 0)| ≤
     (M₁ * M₂ * S_1 ^ (k + 2) * S_2 ^ (k + 2)) *
-      ((∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q)),
-          (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (2 * X + h_vec m) q)) +
-       (∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q)),
-          (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (X + h_vec m) q))) := by
+      (∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q)),
+          ((q.divisors.card : ℝ) ^ (2 * k)) * E q) := by
   classical
   intro W' Q S_1 S_2
   have hZ₁0 : 0 ≤ Z₁ := by linarith
@@ -1653,9 +1660,9 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
   let C₂' := coupledSimplex k W' Z₂
   have hfactor_prime :
       ∀ n ∈ N_set,
-        primeLog (n + h_vec m) *
+        markedPrimeLog z (h_vec m) (n + h_vec m) *
           (sieveFactor W' Z₁ y₁ h_vec n * sieveFactor W' Z₂ y₂ h_vec n) =
-        primeLog (n + h_vec m) *
+        markedPrimeLog z (h_vec m) (n + h_vec m) *
           ((∑ d' ∈ C₁'.filter (fun d' => ∀ j : Fin k, d' j ∣ n + h_vec (m.succAbove j)),
               selbergWeight W' Z₁ y₁ (m.insertNth 1 d')) *
            (∑ e' ∈ C₂'.filter (fun e' => ∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j)),
@@ -1665,20 +1672,19 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
     by_cases hpr : Nat.Prime (n + h_vec m)
     · rw [sieveFactor_eq_sum_removeNth_of_prime hZ₁0 hZ₁X y₁ h_vec m hn_gt hpr,
         sieveFactor_eq_sum_removeNth_of_prime hZ₂0 hZ₂X y₂ h_vec m hn_gt hpr]
-    · unfold primeLog
-      simp [hpr]
+    · simp [markedPrimeLog, primeLog, hpr]
   have hexpand :
-      sieveS2Bilinear W₀ v₀ W' Z₁ y₁ Z₂ y₂ h_vec X m =
+      sieveS2Bilinear z W₀ v₀ W' Z₁ y₁ Z₂ y₂ h_vec X m =
       ∑ d' ∈ C₁', ∑ e' ∈ C₂',
         (selbergWeight W' Z₁ y₁ (m.insertNth 1 d') * selbergWeight W' Z₂ y₂ (m.insertNth 1 e')) *
           (∑ n ∈ N_set.filter (fun n =>
               (∀ j : Fin k, d' j ∣ n + h_vec (m.succAbove j)) ∧
               (∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j))),
-            primeLog (n + h_vec m)) := by
+            markedPrimeLog z (h_vec m) (n + h_vec m)) := by
     unfold sieveS2Bilinear
     rw [Finset.sum_congr rfl hfactor_prime]
     have hper_n : ∀ n ∈ N_set,
-        primeLog (n + h_vec m) *
+        markedPrimeLog z (h_vec m) (n + h_vec m) *
           ((∑ d' ∈ C₁'.filter (fun d' => ∀ j : Fin k, d' j ∣ n + h_vec (m.succAbove j)),
               selbergWeight W' Z₁ y₁ (m.insertNth 1 d')) *
            (∑ e' ∈ C₂'.filter (fun e' => ∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j)),
@@ -1688,7 +1694,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
               (∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j)) then
             (selbergWeight W' Z₁ y₁ (m.insertNth 1 d') *
               selbergWeight W' Z₂ y₂ (m.insertNth 1 e')) *
-              primeLog (n + h_vec m)
+              markedPrimeLog z (h_vec m) (n + h_vec m)
           else 0 := by
       intro n _
       rw [Finset.sum_filter, Finset.sum_filter, Finset.sum_mul, Finset.mul_sum]
@@ -1721,7 +1727,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
           (∑ n ∈ N_set.filter (fun n =>
               (∀ j : Fin k, d' j ∣ n + h_vec (m.succAbove j)) ∧
               (∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j))),
-            primeLog (n + h_vec m)) -
+            markedPrimeLog z (h_vec m) (n + h_vec m)) -
         ((X : ℝ) / (W₀.totient : ℝ)) *
           (if ∀ p : OffDiag k, Nat.Coprime (d' p.1.1) (e' p.1.2) then
             (selbergWeight W' Z₁ y₁ (m.insertNth 1 d') *
@@ -1730,8 +1736,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
           else 0)| ≤
         (if ∀ p : OffDiag k, Nat.Coprime (d' p.1.1) (e' p.1.2) then
           (M₁ * M₂ * S_1 ^ (k + 2) * S_2 ^ (k + 2)) *
-            (maxThetaAPDiscrepancy (2 * X + h_vec m) (q_of (d', e')) +
-              maxThetaAPDiscrepancy (X + h_vec m) (q_of (d', e')))
+             E (q_of (d', e'))
         else 0) := by
     intro d' hd' e' he'
     rcases (mem_coupledSimplex hZ₁0).mp hd' with ⟨hd'_c, _, hd'_pw⟩
@@ -1799,7 +1804,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
       have hmain_eq : W_de * ((X : ℝ) / ((q_of (d', e')).totient : ℝ)) =
           ((X : ℝ) / (W₀.totient : ℝ)) * (W_de / ∏ j : Fin k, ((l' j).totient : ℝ)) := by
         rw [htot_q]; ring
-      have hbv_pt := abs_sum_Ioc_primeLog_shift_sub_main_le hX1 hq1 (h_vec m) a_CRT hcop_res
+      have hbv_pt := hAP hq1 a_CRT hcop_res
       have hW_abs : |W_de| ≤ M₁ * M₂ * S_1 ^ (k + 2) * S_2 ^ (k + 2) := by
         dsimp [W_de]
         rw [abs_mul]
@@ -1812,11 +1817,11 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
       have hdiff_eq :
           W_de *
             (∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ a_CRT [MOD q_of (d', e')]),
-              primeLog (n + h_vec m)) -
+              markedPrimeLog z (h_vec m) (n + h_vec m)) -
           ((X : ℝ) / (W₀.totient : ℝ)) * (W_de / ∏ j : Fin k, ((l' j).totient : ℝ)) =
           W_de *
             ((∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ a_CRT [MOD q_of (d', e')]),
-                primeLog (n + h_vec m)) -
+                markedPrimeLog z (h_vec m) (n + h_vec m)) -
               (X : ℝ) / ((q_of (d', e')).totient : ℝ)) := by
         rw [← hmain_eq]; ring
       change |W_de * _ - ((X : ℝ) / (W₀.totient : ℝ)) * (W_de / ∏ j : Fin k, ((l' j).totient : ℝ))| ≤ _
@@ -1846,7 +1851,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
           (∑ n ∈ N_set.filter (fun n =>
               (∀ j : Fin k, d' j ∣ n + h_vec (m.succAbove j)) ∧
               (∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j))),
-            primeLog (n + h_vec m))) -
+            markedPrimeLog z (h_vec m) (n + h_vec m))) -
       ((X : ℝ) / (W₀.totient : ℝ)) *
         (∑ d' ∈ C₁', ∑ e' ∈ C₂',
           if ∀ p : OffDiag k, Nat.Coprime (d' p.1.1) (e' p.1.2) then
@@ -1859,7 +1864,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
           (∑ n ∈ N_set.filter (fun n =>
               (∀ j : Fin k, d' j ∣ n + h_vec (m.succAbove j)) ∧
               (∀ j : Fin k, e' j ∣ n + h_vec (m.succAbove j))),
-            primeLog (n + h_vec m)) -
+            markedPrimeLog z (h_vec m) (n + h_vec m)) -
         ((X : ℝ) / (W₀.totient : ℝ)) *
           (if ∀ p : OffDiag k, Nat.Coprime (d' p.1.1) (e' p.1.2) then
             (selbergWeight W' Z₁ y₁ (m.insertNth 1 d') *
@@ -1877,13 +1882,11 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
       (∑ d' ∈ C₁', ∑ e' ∈ C₂',
         if ∀ p : OffDiag k, Nat.Coprime (d' p.1.1) (e' p.1.2) then
           (M₁ * M₂ * S_1 ^ (k + 2) * S_2 ^ (k + 2)) *
-            (maxThetaAPDiscrepancy (2 * X + h_vec m) (q_of (d', e')) +
-              maxThetaAPDiscrepancy (X + h_vec m) (q_of (d', e')))
+             E (q_of (d', e'))
         else 0) =
       (M₁ * M₂ * S_1 ^ (k + 2) * S_2 ^ (k + 2)) *
         ∑ de ∈ P_cross,
-          (maxThetaAPDiscrepancy (2 * X + h_vec m) (q_of de) +
-            maxThetaAPDiscrepancy (X + h_vec m) (q_of de)) := by
+          E (q_of de) := by
     rw [← Finset.sum_product', ← Finset.sum_filter, ← Finset.mul_sum]
   rw [hdouble_eq]
   refine mul_le_mul_of_nonneg_left ?_
@@ -1912,18 +1915,17 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
           ((he'_c j).2.2.coprime_dvd_right (dvd_mul_left p_bad W₀)).symm
       exact hp_bad.coprime_iff_not_dvd.mp hcop_pb
     exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hq1, Nat.mul_le_mul_left W₀ hlcm_le⟩, hnot_pbad⟩
-  rw [← Finset.sum_fiberwise_of_maps_to hmaps_Q, ← Finset.sum_add_distrib]
+  rw [← Finset.sum_fiberwise_of_maps_to hmaps_Q]
   refine Finset.sum_le_sum (fun q hq => ?_)
   have hq_ne0 : q ≠ 0 := by
     have := (Finset.mem_Icc.mp (Finset.mem_filter.mp hq).1).1; omega
   have hcongr : (∑ de ∈ P_cross.filter (fun de => q_of de = q),
-        (maxThetaAPDiscrepancy (2 * X + h_vec m) (q_of de) +
-          maxThetaAPDiscrepancy (X + h_vec m) (q_of de))) =
+        E (q_of de)) =
       ((P_cross.filter (fun de => q_of de = q)).card : ℝ) *
-        (maxThetaAPDiscrepancy (2 * X + h_vec m) q + maxThetaAPDiscrepancy (X + h_vec m) q) := by
+        E q := by
     rw [Finset.sum_congr rfl (fun de hde => by rw [(Finset.mem_filter.mp hde).2]),
       Finset.sum_const, nsmul_eq_mul]
-  rw [hcongr, ← mul_add]
+  rw [hcongr]
   have hsub_div : P_cross.filter (fun de => q_of de = q) ⊆
       (Fintype.piFinset (fun _ : Fin k => q.divisors)) ×ˢ
         (Fintype.piFinset (fun _ : Fin k => q.divisors)) := by
@@ -1950,7 +1952,7 @@ theorem abs_sieveS2Bilinear_sub_main_le {k w₀ W₀ v₀ p_bad X : ℕ}
           rw [Finset.card_product, Fintype.card_piFinset, Finset.prod_const,
             Finset.card_univ, Fintype.card_fin, ← pow_add, two_mul]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcard_le)
-    (add_nonneg (maxThetaAPDiscrepancy_nonneg _ _) (maxThetaAPDiscrepancy_nonneg _ _))
+    (hE q)
 
 /-- Polarization + two-sided Selberg diagonalization + `O(1 / w₀)` decoupling for the rational
 two-array `1 / φ(lcm)` bilinear main term `2 B_{Z_F, Z_U}(y_F, y_U) - B_{Z_U, Z_U}(y_U, y_U)`. -/
@@ -2977,7 +2979,7 @@ private lemma sixteen_mul_mul_le_pow_four_two {B t : ℝ} (hBt : B ≤ t) (ht4 :
 `S₂` is bounded below by `P_main * ((4 m I + (5/8) δ) * log R)` at `R = X^{1/4} / L^{B_Q + 1}`,
 strict pigeonhole dominance `m * log(3X) * S₁ < S₂` holds for sufficiently large `L = log X`. -/
 lemma twoArray_strict_sieve_dominance
-    {m_target B_Q X : ℕ}
+    {m_target : ℝ} {B_Q X : ℕ}
     {I_val δ L t_L R P_main S1_val S2_sum : ℝ}
     (hm : 1 ≤ m_target)
     (hI_pos : 0 < I_val) (hδ_pos : 0 < δ)
@@ -2995,7 +2997,7 @@ lemma twoArray_strict_sieve_dominance
     (hS2_bound :
       P_main * ((4 * (m_target : ℝ) * I_val + (5 / 8 : ℝ) * δ) * Real.log R) ≤ S2_sum) :
     (m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ) * S1_val < S2_sum := by
-  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by exact_mod_cast hm
+  have hm_pos : 0 < m_target := by linarith only [hm]
   have hlhs_le :
       (m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ) * S1_val ≤
       P_main * ((4 * (m_target : ℝ) * I_val + (2 / 8 : ℝ) * δ) * ((L + 2) / 4)) := by

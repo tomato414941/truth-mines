@@ -1,13 +1,13 @@
 import TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveCore
 
 /-!
-# Three-Array Probed Ordinary Sieve Assembly and Unconditional `DHL` Criterion
+# Three-array probed ordinary sieve and simultaneous marked primes
 
 Completes the three-array probed ordinary sieve (`(F_n, U_n, V_n)` with non-negative majorant
 `probedMajorantWeight F_n U_n V_n = (F_n - V_n (F_n - U_n))^2 + (V_n F_n)^2 ≥ max(0, 2 F_n U_n - U_n^2)`)
-and establishes the unconditional prime-capturing criterion
-`unconditional_dhl_of_probed_coordPoly_rayleigh` and its coordinate-symmetric canonical form
-`unconditional_dhl_of_canonical_probed_coordPoly_rayleigh`.
+and establishes the uniform local prime-capturing criterion
+`primeWindow_of_probed_coordPoly_rayleigh` and its coordinate-symmetric canonical form
+`primeWindow_of_canonical_probed_coordPoly_rayleigh`.
 
 ## Main Results
 - `selbergWeight_finset_sum` & `sieveFactor_finset_sum`: linearity of Selberg divisor weights and
@@ -18,8 +18,8 @@ and establishes the unconditional prime-capturing criterion
   on smooth-atom approximations `(y_apx_F, y_apx_U)` paired with `ProbePacket.evalDiscrete`.
 - `abs_fiber_totient_collar_sub_le` & `probed_twoArray_S2_uniform_thresholds`: 1D collar totient
   comparison and uniform `S₂` lower bound for the exact same smooth-atom approximations `(y_apx_F, y_apx_U)`.
-- `unconditional_dhl_of_probed_coordPoly_rayleigh` &
-  `unconditional_dhl_of_canonical_probed_coordPoly_rayleigh`: unconditional `DHL (k + 1) (m_target + 1)`
+- `primeWindow_of_probed_coordPoly_rayleigh` &
+  `primeWindow_of_canonical_probed_coordPoly_rayleigh` yield the `PrimeWindowPrinciple`
   from the continuum Rayleigh inequality
   `totalTwoArrayMarginalEnergy α β F U / probedThreeArrayEnergy (k + 1) α β pkt F U > 4 * m_target`.
 -/
@@ -48,6 +48,55 @@ private lemma fourthRoot_pow_four_self_two {t : ℝ} (ht : 0 ≤ t) : fourthRoot
   unfold fourthRoot
   have hsq : t ^ 4 = (t ^ 2) ^ 2 := by ring
   rw [hsq, Real.sqrt_sq (sq_nonneg t), Real.sqrt_sq ht]
+
+/-- Radius for distribution exponent `ρ / 2`. Writing the logarithmic
+loss inside the factor `ρ` preserves the exact scaling of the prime sum. -/
+private noncomputable def windowRadius (ρ L : ℝ) (B : ℕ) : ℝ :=
+  Real.exp (ρ * (L / 4 - ((B + 1 : ℕ) : ℝ) * Real.log L))
+
+private lemma windowRadius_bounds {ρ K L t : ℝ} {B X : ℕ}
+    (hr : 1 / 2 ≤ ρ) (hr' : ρ ≤ 1) (hX : 1 ≤ X) (hLX : L = Real.log (X : ℝ))
+    (hL : 1 ≤ L) (hK : 2 ≤ K) (ht : 4 ≤ t) (ht4 : t ^ 4 = L)
+    (hlog : Real.log L ≤ 4 * t) (hmin : 16 * ((B + 1 : ℕ) : ℝ) + 8 * K ≤ t) :
+    K ≤ Real.log (windowRadius ρ L B) ∧ windowRadius ρ L B ≤ fourthRoot (X : ℝ) := by
+  let b : ℝ := ((B + 1 : ℕ) : ℝ)
+  have hb : 0 ≤ b := Nat.cast_nonneg _
+  have hb2 : b + 2 * K ≤ t := by change 16 * b + 8 * K ≤ t at hmin; linarith
+  have h4 := sixteen_mul_mul_le_pow_four_two hb2 ht
+  rw [ht4] at h4
+  have hK' : K ≤ K * t := le_mul_of_one_le_right (by linarith) (by linarith)
+  have hscale : 2 * K ≤ L / 4 - b * Real.log L := by
+    linarith only [h4, hK', hK, mul_le_mul_of_nonneg_left hlog hb]
+  have hnn : 0 ≤ L / 4 - b * Real.log L := by linarith only [hscale, hK]
+  constructor
+  · unfold windowRadius
+    rw [Real.log_exp]
+    exact (show K ≤ 1 / 2 * (L / 4 - b * Real.log L) by linarith only [hscale]).trans
+      (mul_le_mul_of_nonneg_right hr hnn)
+  · have hh : Real.log (fourthRoot (X : ℝ)) = L / 4 := by
+      have he := congrArg Real.log (fourthRoot_pow_four (Nat.cast_nonneg X))
+      rw [Real.log_pow, ← hLX] at he
+      norm_num at he
+      linarith only [he]
+    apply (Real.log_le_log_iff (Real.exp_pos _) (fourthRoot_pos (by exact_mod_cast hX))).mp
+    rw [Real.log_exp, hh]
+    exact (mul_le_of_le_one_left hnn hr').trans
+      (sub_le_self _ (mul_nonneg hb (Real.log_nonneg hL)))
+
+private lemma windowRadius_modulus {ρ L : ℝ} {B : ℕ} (hr : 1 / 2 ≤ ρ) (hL : 1 ≤ L) :
+    L * windowRadius ρ L B ^ 2 ≤ Real.exp (ρ * L / 2) / L ^ B := by
+  have hL0 : 0 < L := by linarith only [hL]
+  rw [le_div_iff₀ (pow_pos hL0 B)]
+  have hpos : 0 < windowRadius ρ L B := Real.exp_pos _
+  apply (Real.log_le_log_iff (by positivity) (Real.exp_pos _)).mp
+  rw [Real.log_mul (by positivity) (by positivity), Real.log_mul hL0.ne' (by positivity),
+    Real.log_pow, Real.log_pow, Real.log_exp]
+  unfold windowRadius
+  rw [Real.log_exp]
+  push_cast
+  have h := mul_le_mul_of_nonneg_right hr
+    (mul_nonneg (by positivity : 0 ≤ (B : ℝ) + 1) (Real.log_nonneg hL))
+  linarith only [h]
 
 lemma selbergWeight_finset_sum {n W : ℕ} {Z : ℝ} {ι : Type*} (s : Finset ι)
     (w : ι → ℝ) (y : ι → (Fin n → ℕ) → ℝ) (d : Fin n → ℕ) :
@@ -335,8 +384,9 @@ For fixed smooth-atom linear combinations `(atomF, wF)` (`cutoff ≤ α`) and `(
 of `I_val`, and `ProbePacket` `pkt` satisfying `2 * α + 2 * C_V ≤ 15 / 4`, the discrete
 progression sum of `probedMajorantWeight` is bounded above by
 `((X / W₀) * u_W^{k+1}) * (I_val + δ / (16 m_target))`. -/
-theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
+theorem probedSieve_atoms_S1_uniform_thresholds {k : ℕ} {m_target : ℝ}
     (hm : 1 ≤ m_target)
+    {ρ : ℝ} (hρ : 1 / 2 ≤ ρ) (hρ' : ρ ≤ 1)
     {α β C_V : ℝ} (hβ_pos : 0 < β) (hβα : β ≤ α)
     (hCV_nn : 0 ≤ C_V) (hbudget : 2 * α + 2 * C_V ≤ 15 / 4)
     (pkt : ProbePacket)
@@ -368,7 +418,7 @@ theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
               let W₀ := wheelModulus w₀
               let W' := W₀ * p_bad
               let L := Real.log (X : ℝ)
-              let R := fourthRoot (X : ℝ) / L ^ (B_Q + 1)
+              let R := windowRadius ρ L B_Q
               let u_W := ((W'.totient : ℝ) / (W' : ℝ)) * Real.log R
               let Z_F := Real.exp (α * Real.log R)
               let Z_U := Real.exp (β * Real.log R)
@@ -387,7 +437,7 @@ theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
                 (((X : ℝ) / (W₀ : ℝ)) * u_W ^ (k + 1)) *
                   (I_val + δ / (16 * (m_target : ℝ))) := by
   classical
-  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by exact_mod_cast hm
+  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by linarith only [hm]
   have hα_pos : 0 < α := lt_of_lt_of_le hβ_pos hβα
   let ε₁ : ℝ := δ / (320 * (m_target : ℝ))
   have hε₁_pos : 0 < ε₁ := by dsimp [ε₁]; positivity
@@ -495,7 +545,7 @@ theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
   have hCX_tot_pos : 0 < CX_tot := by dsimp [CX_tot]; positivity
   let K_logR_min : ℝ := max R_S1 (uW_all / c_W)
   have hK_logR_pos : 2 ≤ K_logR_min := le_trans hR_S1_2 (le_max_left _ _)
-  let t_L_S1_min : ℝ := max 4 (16 * ((B_Q + 1 : ℕ) : ℝ) + 4 * K_logR_min)
+  let t_L_S1_min : ℝ := max 4 (16 * ((B_Q + 1 : ℕ) : ℝ) + 8 * K_logR_min)
   let t_X_S1_min : ℝ := max 4 ((64 * (m_target : ℝ) * (W₀ : ℝ) * CX_tot) / δ + 1)
   refine ⟨t_L_S1_min, t_X_S1_min, le_max_left _ _, le_max_left _ _, ?_⟩
   intro X v₀ p_bad N_univ hX32 hL_ge htX_ge hp_bad hgt_pbad
@@ -522,41 +572,13 @@ theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
   have hW'_ω : W'.primeFactors.card ≤ w₀ + 1 := card_primeFactors_wheelModulus_mul_prime_le hp_bad
   rcases totient_div_excised_wheel hw₀2 hp_bad hgt_pbad with ⟨_, hcW_le_W', _, _⟩
   change c_W ≤ (W'.totient : ℝ) / (W' : ℝ) at hcW_le_W'
-  have hR_pos : 0 < R := div_pos (fourthRoot_pos (by exact_mod_cast hX1)) (pow_pos hL_pos _)
-  have hlog_fourthX : Real.log (fourthRoot (X : ℝ)) = L / 4 := by
-    have h4 : (fourthRoot (X : ℝ)) ^ 4 = (X : ℝ) := fourthRoot_pow_four (Nat.cast_nonneg X)
-    have hlog4 : Real.log ((fourthRoot (X : ℝ)) ^ 4) = 4 * Real.log (fourthRoot (X : ℝ)) := by
-      rw [Real.log_pow]; norm_num
-    rw [h4] at hlog4
-    change L = 4 * Real.log (fourthRoot (X : ℝ)) at hlog4
-    linarith only [hlog4]
-  have hlogR_eq : Real.log R = L / 4 - ((B_Q + 1 : ℕ) : ℝ) * Real.log L := by
-    dsimp [R]
-    rw [Real.log_div (fourthRoot_pos (by exact_mod_cast hX1)).ne' (pow_pos hL_pos _).ne',
-      hlog_fourthX, Real.log_pow]
-  have hlogR_ge_K : K_logR_min ≤ Real.log R := by
-    have ht1 : 16 * ((B_Q + 1 : ℕ) : ℝ) + 4 * K_logR_min ≤ t_L :=
-      le_trans (le_max_right _ _) htL_min_le
-    let B₁ : ℝ := ((B_Q + 1 : ℕ) : ℝ) + K_logR_min
-    have hB₁_le : B₁ ≤ t_L := by
-      have h0 : 0 ≤ ((B_Q + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-      change ((B_Q + 1 : ℕ) : ℝ) + K_logR_min ≤ t_L
-      linarith only [ht1, h0, hK_logR_pos]
-    have ht4_ge : 16 * B₁ * t_L ≤ t_L ^ 4 := sixteen_mul_mul_le_pow_four_two hB₁_le ht_ge4
-    have h1 : ((B_Q + 1 : ℕ) : ℝ) * Real.log L ≤ ((B_Q + 1 : ℕ) : ℝ) * (4 * t_L) :=
-      mul_le_mul_of_nonneg_left hlogL_le (Nat.cast_nonneg _)
-    have hK_t : K_logR_min ≤ K_logR_min * t_L :=
-      le_mul_of_one_le_right (le_trans (by norm_num : (0 : ℝ) ≤ 2) hK_logR_pos)
-        (le_trans (by norm_num : (1 : ℝ) ≤ 4) ht_ge4)
-    have hexp_B : 16 * B₁ * t_L =
-        4 * (((B_Q + 1 : ℕ) : ℝ) * (4 * t_L)) + 16 * (K_logR_min * t_L) := by
-      dsimp [B₁]; ring
-    have hKt_nn : 0 ≤ K_logR_min * t_L :=
-      mul_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2) hK_logR_pos)
-        (le_trans (by norm_num : (0 : ℝ) ≤ 4) ht_ge4)
-    rw [htL4] at ht4_ge
-    rw [hlogR_eq]
-    linarith only [ht4_ge, h1, hK_t, hexp_B, hKt_nn]
+  have hR_pos : 0 < R := Real.exp_pos _
+  have ⟨hlogR_ge_K, hR_le_fourthX⟩ :=
+    windowRadius_bounds (B := B_Q) hρ hρ' hX1 (show L = Real.log (X : ℝ) from rfl)
+      hL_ge1 hK_logR_pos ht_ge4 htL4 hlogL_le
+      (le_trans (le_max_right _ _) htL_min_le)
+  change K_logR_min ≤ Real.log R at hlogR_ge_K
+  change R ≤ fourthRoot (X : ℝ) at hR_le_fourthX
   have hlogR_RS1 : R_S1 ≤ Real.log R := le_trans (le_max_left _ _) hlogR_ge_K
   have hlogR1 : 1 ≤ Real.log R := le_trans (le_trans one_le_two hK_logR_pos) hlogR_ge_K
   have hlogR_pos : 0 < Real.log R := lt_of_lt_of_le zero_lt_one hlogR1
@@ -566,8 +588,6 @@ theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
       have := Real.log_le_log hR_pos hlt.le
       rwa [Real.log_one] at this
     linarith only [hlogR1, hlog_le0]
-  have hR_le_fourthX : R ≤ fourthRoot (X : ℝ) :=
-    div_le_self (fourthRoot_nonneg _) (one_le_pow₀ hL_ge1)
   have huW_ge_all : uW_all ≤ u_W := by
     have h1 : uW_all / c_W ≤ K_logR_min := le_max_right _ _
     have h2 := (div_le_iff₀ hc_W_pos).mp h1
@@ -765,7 +785,7 @@ theorem probedSieve_atoms_S1_uniform_thresholds {k m_target : ℕ}
   rw [hcancel, ← mul_assoc] at hmul_XW
   exact hmul_XW
 
-/-! ## Section 5: 1D Collar Totient Perturbation, Smooth-Atom `S₂` Thresholds, and Master `DHL` Theorem -/
+/-! ## Section 5: 1D Collar Totient Perturbation, Smooth-Atom `S₂` Thresholds, and the Local Sieve Theorem -/
 
 /-- **1D Decoupled-Fiber Collar Perturbation Bound (`S₂`)**:
 Compares the 1D totient-weighted fiber sum of a smooth-atom profile `g_apx` (`|g_apx| ≤ M_G + ε_u`
@@ -996,8 +1016,9 @@ small enough that `((k + 1 : ℝ) * 3 ^ k) * (24 * (max M_F M_U + 1) * (2 * max 
 the prime-weighted sum `S₂` with `(y_apx_F, y_apx_U)` satisfies the exact same lower bound
 `((X / W₀) * u_W^{k+1}) * ((4 m_target I_val + (5 / 8) δ) * log R) ≤ S2_sum` and strict sieve
 dominance as `(y_F, y_U)`. -/
-theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
+theorem probed_twoArray_S2_uniform_thresholds {k : ℕ} {m_target : ℝ}
     (hk : 1 ≤ k) (hm : 1 ≤ m_target)
+    {ρ : ℝ} (hρ : 1 / 2 ≤ ρ) (hρ' : ρ ≤ 1)
     {α β : ℝ} (hβ_pos : 0 < β) (hβα : β ≤ α) (hαβ2 : α + β ≤ 2)
     {F U g_F g_U : (Fin (k + 1) → ℝ) → ℝ}
     (hF : IsCoordPolynomial (k + 1) F) (hU : IsCoordPolynomial (k + 1) U)
@@ -1023,20 +1044,25 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
         ∀ {v₀ : ℕ}, (∀ i : Fin (k + 1), Nat.Coprime (v₀ + h_v i) (wheelModulus w₀)) →
           ∀ (B_Q : ℕ),
             ∃ t_L_S2_min : ℝ, 4 ≤ t_L_S2_min ∧
-              ∀ {X p_bad : ℕ},
+              ∀ {X p_bad : ℕ} (z E : ℕ → ℕ → ℝ),
                 32 ≤ X → (∀ i : Fin (k + 1), h_v i ≤ X) →
                 t_L_S2_min ^ 4 ≤ Real.log (X : ℝ) →
                 4 ≤ fourthRoot (X : ℝ) →
                 Nat.Prime p_bad → w₀ < p_bad →
-                (∀ {Y Q : ℕ}, X ≤ Y → Y ≤ 3 * X → 1 ≤ Q →
-                  (Q : ℝ) ≤ Real.sqrt (X : ℝ) / (Real.log (X : ℝ)) ^ B_Q →
+                (∀ h q, 0 ≤ E h q) →
+                (∀ i : Fin (k + 1), ∀ {q : ℕ}, 1 ≤ q → ∀ a, Nat.Coprime (a + h_v i) q →
+                  |(∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ a [MOD q]),
+                      markedPrimeLog z (h_v i) (n + h_v i)) -
+                    (X : ℝ) / (q.totient : ℝ)| ≤ E (h_v i) q) →
+                (∀ i : Fin (k + 1), ∀ {Q : ℕ}, 1 ≤ Q →
+                  (Q : ℝ) ≤ Real.exp (ρ * Real.log (X : ℝ) / 2) / (Real.log (X : ℝ)) ^ B_Q →
                   (∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p_bad ∣ q)),
-                    (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy Y q)) ≤
-                    (X : ℝ) / (Real.log (X : ℝ)) ^ (3 * k + 10)) →
+                    (q.divisors.card : ℝ) ^ (2 * k) * E (h_v i) q) ≤
+                    2 * ((X : ℝ) / (Real.log (X : ℝ)) ^ (3 * k + 10))) →
                 let W₀ := wheelModulus w₀
                 let W' := W₀ * p_bad
                 let L := Real.log (X : ℝ)
-                let R := fourthRoot (X : ℝ) / L ^ (B_Q + 1)
+                let R := windowRadius ρ L B_Q
                 let u_W := ((W'.totient : ℝ) / (W' : ℝ)) * Real.log R
                 let Z_F := Real.exp (α * Real.log R)
                 let Z_U := Real.exp (β * Real.log R)
@@ -1047,7 +1073,7 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
                 let S2_sum :=
                   ∑ m : Fin (k + 1),
                     ∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
-                      primeLog (n + h_v m) *
+                      markedPrimeLog z (h_v m) (n + h_v m) *
                         primeSieveWeight (sieveFactor W' Z_F y_apx_F h_v)
                           (sieveFactor W' Z_U y_apx_U h_v) n
                 1 ≤ Real.log R ∧ 1 ≤ u_W ∧
@@ -1056,9 +1082,9 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
                 (∀ {S1_val : ℝ}, 0 ≤ S1_val →
                   S1_val ≤ (((X : ℝ) / (W₀ : ℝ)) * u_W ^ (k + 1)) *
                     (I_val + δ / (16 * (m_target : ℝ))) →
-                  (m_target : ℝ) * Real.log ((3 * X : ℕ) : ℝ) * S1_val < S2_sum) := by
+                  (ρ * m_target) * Real.log ((3 * X : ℕ) : ℝ) * S1_val < S2_sum) := by
   classical
-  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by exact_mod_cast hm
+  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by linarith only [hm]
   have hα_pos : 0 < α := lt_of_lt_of_le hβ_pos hβα
   have hα_le2 : α ≤ 2 := by linarith
   have hβ_le2 : β ≤ 2 := le_trans hβα hα_le2
@@ -1143,12 +1169,12 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
   have hK_logR_pos : 2 ≤ K_logR_min := le_max_left _ _
   let t_L_S2_min : ℝ :=
     max 4
-      (max (16 * ((B_Q + 1 : ℕ) : ℝ) + 4 * K_logR_min)
+      (max (16 * ((B_Q + 1 : ℕ) : ℝ) + 8 * K_logR_min)
         (max ((W₀ : ℝ) + C_bv_L + 4)
           ((256 * (C_neg1 + C_neg2 + 1)) / (3 * δ) + 4)))
   have htL_ge4 : 4 ≤ t_L_S2_min := le_max_left _ _
   refine ⟨t_L_S2_min, htL_ge4, ?_⟩
-  intro X p_bad hX32 hh_le_X hL_ge htX_ge4 hp_bad hgt_pbad hBV_X
+  intro X p_bad z E hX32 hh_le_X hL_ge htX_ge4 hp_bad hgt_pbad hE hAP hBV_X
     _W₀_let W' L R u_W Z_F Z_U y_apx_F y_apx_U S2_sum
   have hX1 : 1 ≤ X := by omega
   have hL_ge1 : 1 ≤ L := by
@@ -1174,50 +1200,21 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
   rcases totient_div_excised_wheel hw₀2 hp_bad hgt_pbad with
     ⟨_, hcW_le_W', hW'_le1, hw₀_ratio_le⟩
   change c_W ≤ (W'.totient : ℝ) / (W' : ℝ) at hcW_le_W'
-  have hR_pos : 0 < R := div_pos (fourthRoot_pos (by exact_mod_cast hX1)) (pow_pos hL_pos _)
-  have hlog_fourthX : Real.log (fourthRoot (X : ℝ)) = L / 4 := by
-    have h4 : (fourthRoot (X : ℝ)) ^ 4 = (X : ℝ) := fourthRoot_pow_four (Nat.cast_nonneg X)
-    have hlog4 : Real.log ((fourthRoot (X : ℝ)) ^ 4) = 4 * Real.log (fourthRoot (X : ℝ)) := by
-      rw [Real.log_pow]; norm_num
-    rw [h4] at hlog4
-    change L = 4 * Real.log (fourthRoot (X : ℝ)) at hlog4
-    linarith only [hlog4]
-  have hlogR_eq : Real.log R = L / 4 - ((B_Q + 1 : ℕ) : ℝ) * Real.log L := by
-    dsimp [R]
-    rw [Real.log_div (fourthRoot_pos (by exact_mod_cast hX1)).ne' (pow_pos hL_pos _).ne',
-      hlog_fourthX, Real.log_pow]
-  have hlogR_ge_K : K_logR_min ≤ Real.log R := by
-    have ht1 : 16 * ((B_Q + 1 : ℕ) : ℝ) + 4 * K_logR_min ≤ t_L :=
-      le_trans (le_max_left _ _) (le_trans (le_max_right _ _) htL_min_le)
-    let B₁ : ℝ := ((B_Q + 1 : ℕ) : ℝ) + K_logR_min
-    have hB₁_le : B₁ ≤ t_L := by
-      have h0 : 0 ≤ ((B_Q + 1 : ℕ) : ℝ) := Nat.cast_nonneg _
-      change ((B_Q + 1 : ℕ) : ℝ) + K_logR_min ≤ t_L
-      linarith only [ht1, h0, hK_logR_pos]
-    have ht4_ge : 16 * B₁ * t_L ≤ t_L ^ 4 := sixteen_mul_mul_le_pow_four_two hB₁_le ht_ge4
-    have h1 : ((B_Q + 1 : ℕ) : ℝ) * Real.log L ≤ ((B_Q + 1 : ℕ) : ℝ) * (4 * t_L) :=
-      mul_le_mul_of_nonneg_left hlogL_le (Nat.cast_nonneg _)
-    have hK_t : K_logR_min ≤ K_logR_min * t_L :=
-      le_mul_of_one_le_right (le_trans (by norm_num : (0 : ℝ) ≤ 2) hK_logR_pos)
-        (le_trans (by norm_num : (1 : ℝ) ≤ 4) ht_ge4)
-    have hexp_B : 16 * B₁ * t_L =
-        4 * (((B_Q + 1 : ℕ) : ℝ) * (4 * t_L)) + 16 * (K_logR_min * t_L) := by
-      dsimp [B₁]; ring
-    have hKt_nn : 0 ≤ K_logR_min * t_L :=
-      mul_nonneg (le_trans (by norm_num : (0 : ℝ) ≤ 2) hK_logR_pos)
-        (le_trans (by norm_num : (0 : ℝ) ≤ 4) ht_ge4)
-    rw [htL4] at ht4_ge
-    rw [hlogR_eq]
-    linarith only [ht4_ge, h1, hK_t, hexp_B, hKt_nn]
+  have hR_pos : 0 < R := Real.exp_pos _
+  have ⟨hlogR_ge_K, hR_le_fourthX⟩ :=
+    windowRadius_bounds (B := B_Q) hρ hρ' hX1 (show L = Real.log (X : ℝ) from rfl)
+      hL_ge1 hK_logR_pos ht_ge4 htL4 hlogL_le
+      (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) htL_min_le))
+  change K_logR_min ≤ Real.log R at hlogR_ge_K
+  change R ≤ fourthRoot (X : ℝ) at hR_le_fourthX
   have hlogR1 : 1 ≤ Real.log R := le_trans (le_trans one_le_two hK_logR_pos) hlogR_ge_K
   have hlogR_pos : 0 < Real.log R := lt_of_lt_of_le zero_lt_one hlogR1
-  have hR_le_fourthX : R ≤ fourthRoot (X : ℝ) :=
-    div_le_self (fourthRoot_nonneg _) (one_le_pow₀ hL_ge1)
   have hlogR_le_L : Real.log R ≤ L := by
-    rw [hlogR_eq]
-    have hnn : 0 ≤ ((B_Q + 1 : ℕ) : ℝ) * Real.log L :=
-      mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hL_ge1)
-    linarith only [hnn, hL_ge1]
+    have he := congrArg Real.log (fourthRoot_pow_four (Nat.cast_nonneg X))
+    rw [Real.log_pow] at he
+    norm_num at he
+    change 4 * Real.log (fourthRoot (X : ℝ)) = L at he
+    linarith only [he, hL_ge1, Real.log_le_log hR_pos hR_le_fourthX]
   have huW_ge : c_W * K_logR_min ≤ u_W :=
     mul_le_mul hcW_le_W' hlogR_ge_K (le_trans (by norm_num : (0 : ℝ) ≤ 2) hK_logR_pos)
       (le_trans hc_W_pos.le hcW_le_W')
@@ -1302,7 +1299,7 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
     exact hy_apx_U_box u (fun l => ⟨(huc l).1,
       le_trans (by exact_mod_cast prod_ge_coord_of_pos (fun i => (huc i).1) l) hup⟩)
   have hQ_FU_bv :
-      ((W₀ * (⌊Z_F⌋₊ * ⌊Z_U⌋₊) : ℕ) : ℝ) ≤ Real.sqrt (X : ℝ) / L ^ B_Q := by
+      ((W₀ * (⌊Z_F⌋₊ * ⌊Z_U⌋₊) : ℕ) : ℝ) ≤ Real.exp (ρ * L / 2) / L ^ B_Q := by
     have hfl_FU : ((⌊Z_F⌋₊ * ⌊Z_U⌋₊ : ℕ) : ℝ) ≤ R ^ 2 := by
       rw [Nat.cast_mul]
       have h1 : (⌊Z_F⌋₊ : ℝ) * (⌊Z_U⌋₊ : ℝ) ≤ Z_F * Z_U :=
@@ -1319,14 +1316,7 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
             ≤ Real.exp (Real.log (R ^ 2)) := Real.exp_le_exp.mpr hexp_le
           _ = R ^ 2 := Real.exp_log (pow_pos hR_pos 2)
       exact h1.trans h2
-    have hR2_eq : R ^ 2 = Real.sqrt (X : ℝ) / L ^ (2 * B_Q + 2) := by
-      dsimp [R]
-      rw [div_pow, ← pow_mul]
-      have h4_sq : (fourthRoot (X : ℝ)) ^ 2 = Real.sqrt (X : ℝ) := by
-        unfold fourthRoot; exact Real.sq_sqrt (Real.sqrt_nonneg _)
-      have hexp_mul : (B_Q + 1) * 2 = 2 * B_Q + 2 := by ring
-      rw [h4_sq, hexp_mul]
-    have hW₀_le_L : (W₀ : ℝ) ≤ L ^ (B_Q + 2) := by
+    have hW₀_le_L : (W₀ : ℝ) ≤ L := by
       have hCbv_nn : 0 ≤ C_bv_L := by positivity
       have htW : (W₀ : ℝ) ≤ t_L :=
         le_trans (by linarith only [hCbv_nn] : (W₀ : ℝ) ≤ (W₀ : ℝ) + C_bv_L + 4)
@@ -1334,20 +1324,12 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
             (le_trans (le_max_right _ _) (le_max_right _ _) |>.trans htL_min_le))
       have ht_le_L : t_L ≤ L := by
         rw [← htL4]; exact self_le_pow_four_two (le_trans (by norm_num : (1 : ℝ) ≤ 4) ht_ge4)
-      exact le_trans htW (le_trans ht_le_L (le_self_pow₀ hL_ge1 (by omega)))
+      exact le_trans htW ht_le_L
     rw [Nat.cast_mul]
-    calc (W₀ : ℝ) * ((⌊Z_F⌋₊ * ⌊Z_U⌋₊ : ℕ) : ℝ)
-        ≤ (W₀ : ℝ) * (Real.sqrt (X : ℝ) / L ^ (2 * B_Q + 2)) := by
-          rw [← hR2_eq]; exact mul_le_mul_of_nonneg_left hfl_FU hW₀_pos.le
-      _ ≤ L ^ (B_Q + 2) * (Real.sqrt (X : ℝ) / L ^ (2 * B_Q + 2)) :=
-          mul_le_mul_of_nonneg_right hW₀_le_L (by positivity)
-      _ = Real.sqrt (X : ℝ) / L ^ B_Q := by
-          have hpow_sp : L ^ (2 * B_Q + 2) = L ^ (B_Q + 2) * L ^ B_Q := by
-            rw [← pow_add]; congr 1; ring
-          rw [hpow_sp]
-          field_simp [(pow_pos hL_pos (B_Q + 2)).ne', (pow_pos hL_pos B_Q).ne']
+    exact (mul_le_mul hW₀_le_L hfl_FU (Nat.cast_nonneg _) hL_pos.le).trans
+      (windowRadius_modulus (B := B_Q) hρ hL_ge1)
   have hQ_UU_bv :
-      ((W₀ * (⌊Z_U⌋₊ * ⌊Z_U⌋₊) : ℕ) : ℝ) ≤ Real.sqrt (X : ℝ) / L ^ B_Q := by
+      ((W₀ * (⌊Z_U⌋₊ * ⌊Z_U⌋₊) : ℕ) : ℝ) ≤ Real.exp (ρ * L / 2) / L ^ B_Q := by
     have hle : W₀ * (⌊Z_U⌋₊ * ⌊Z_U⌋₊) ≤ W₀ * (⌊Z_F⌋₊ * ⌊Z_U⌋₊) :=
       Nat.mul_le_mul_left W₀ (Nat.mul_le_mul_right ⌊Z_U⌋₊ (Nat.floor_mono hZUF))
     exact le_trans (by exact_mod_cast hle) hQ_FU_bv
@@ -1367,7 +1349,7 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
                 (w₀ : ℝ)) * (M_F' ^ 2 + (M_F' + M_U') ^ 2) * S_1d_F ^ (k + 2))) -
         (M_bv * (3 : ℝ) ^ (2 * k + 4) * ((X : ℝ) / L ^ (k + 6))) ≤
         ∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
-          primeLog (n + h_v m) *
+          markedPrimeLog z (h_v m) (n + h_v m) *
             primeSieveWeight (sieveFactor W' Z_F y_apx_F h_v) (sieveFactor W' Z_U y_apx_U h_v) n := by
     intro m
     rw [sum_primeLog_mul_primeSieveWeight_eq]
@@ -1378,30 +1360,14 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
     have hZF_fl1 : 1 ≤ ⌊Z_F⌋₊ := Nat.le_floor (by exact_mod_cast hZF1)
     have hQFU1 : 1 ≤ Q_FU := Nat.mul_pos hW₀1 (Nat.mul_pos hZF_fl1 hZU_fl1)
     have hQUU1 : 1 ≤ Q_UU := Nat.mul_pos hW₀1 (Nat.mul_pos hZU_fl1 hZU_fl1)
-    have hbv_FU := abs_sieveS2Bilinear_sub_main_le hX1 hW₀1 hW₀_wheel hp_bad hcop_Wp
+    have hbv_FU := abs_sieveS2Bilinear_sub_main_le hW₀1 hW₀_wheel hp_bad hcop_Wp
       hinj hh_le_w₀ hv₀ hZF1 hZF_lt_X hZU1 hZU_lt_X hMF'_pos.le hMU'_pos.le
-      hy_apx_F_coup hy_apx_U_coup m
-    have hbv_UU := abs_sieveS2Bilinear_sub_main_le hX1 hW₀1 hW₀_wheel hp_bad hcop_Wp
+      hy_apx_F_coup hy_apx_U_coup m z (E (h_v m)) (hE (h_v m)) (hAP m)
+    have hbv_UU := abs_sieveS2Bilinear_sub_main_le hW₀1 hW₀_wheel hp_bad hcop_Wp
       hinj hh_le_w₀ hv₀ hZU1 hZU_lt_X hZU1 hZU_lt_X hMU'_pos.le hMU'_pos.le
-      hy_apx_U_coup hy_apx_U_coup m
-    have hsum_QFU :
-        (∑ q ∈ (Finset.Icc 1 Q_FU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (2 * X + h_v m) q)) +
-         (∑ q ∈ (Finset.Icc 1 Q_FU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (X + h_v m) q)) ≤
-        2 * ((X : ℝ) / L ^ (3 * k + 10)) := by
-      have h2 := hBV_X (Y := 2 * X + h_v m) (Q := Q_FU) (by omega) (by omega) hQFU1 hQ_FU_bv
-      have h1 := hBV_X (Y := X + h_v m) (Q := Q_FU) (by omega) (by omega) hQFU1 hQ_FU_bv
-      linarith only [h1, h2]
-    have hsum_QUU :
-        (∑ q ∈ (Finset.Icc 1 Q_UU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (2 * X + h_v m) q)) +
-         (∑ q ∈ (Finset.Icc 1 Q_UU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (X + h_v m) q)) ≤
-        2 * ((X : ℝ) / L ^ (3 * k + 10)) := by
-      have h2 := hBV_X (Y := 2 * X + h_v m) (Q := Q_UU) (by omega) (by omega) hQUU1 hQ_UU_bv
-      have h1 := hBV_X (Y := X + h_v m) (Q := Q_UU) (by omega) (by omega) hQUU1 hQ_UU_bv
-      linarith only [h1, h2]
+      hy_apx_U_coup hy_apx_U_coup m z (E (h_v m)) (hE (h_v m)) (hAP m)
+    have hsum_QFU := hBV_X m (Q := Q_FU) hQFU1 hQ_FU_bv
+    have hsum_QUU := hBV_X m (Q := Q_UU) hQUU1 hQ_UU_bv
     have hpow_SF : S_1d_F ^ (k + 2) ≤ (3 : ℝ) ^ (k + 2) * L ^ (k + 2) := by
       rw [← mul_pow]; exact pow_le_pow_left₀ hS1dF_nn hS1dF_le_3L (k + 2)
     have hpow_SU : S_1d_U ^ (k + 2) ≤ (3 : ℝ) ^ (k + 2) * L ^ (k + 2) := by
@@ -1416,7 +1382,7 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
       have hne2 : L ^ (k + 6) ≠ 0 := (pow_pos hL_pos (k + 6)).ne'
       field_simp [hne1, hne2]
     have herr_FU :
-        |sieveS2Bilinear W₀ v₀ W' Z_F y_apx_F Z_U y_apx_U h_v X m -
+        |sieveS2Bilinear z W₀ v₀ W' Z_F y_apx_F Z_U y_apx_U h_v X m -
           ((X : ℝ) / (W₀.totient : ℝ)) *
             (∑ d' ∈ coupledSimplex k W' Z_F,
               ∑ e' ∈ coupledSimplex k W' Z_U,
@@ -1437,14 +1403,8 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
               rw [← pow_add]; congr 2; ring
       have hnn_bv : 0 ≤
           (∑ q ∈ (Finset.Icc 1 Q_FU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (2 * X + h_v m) q)) +
-          (∑ q ∈ (Finset.Icc 1 Q_FU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (X + h_v m) q)) :=
-        add_nonneg
-          (Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _)
-            (maxThetaAPDiscrepancy_nonneg _ _)))
-          (Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _)
-            (maxThetaAPDiscrepancy_nonneg _ _)))
+            (q.divisors.card : ℝ) ^ (2 * k) * E (h_v m) q) :=
+        Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (hE _ _))
       calc (M_F' * M_U' * S_1d_F ^ (k + 2) * S_1d_U ^ (k + 2)) * _
           = (M_F' * M_U') * (S_1d_F ^ (k + 2) * S_1d_U ^ (k + 2)) * _ := by ring
         _ ≤ (M_F' * M_U') * ((3 : ℝ) ^ (2 * k + 4) * (L ^ (k + 2) * L ^ (k + 2))) *
@@ -1456,7 +1416,7 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
         _ = 2 * M_F' * M_U' * (3 : ℝ) ^ (2 * k + 4) * ((X : ℝ) / L ^ (k + 6)) := by
             rw [hL_cancel]
     have herr_UU :
-        |sieveS2Bilinear W₀ v₀ W' Z_U y_apx_U Z_U y_apx_U h_v X m -
+        |sieveS2Bilinear z W₀ v₀ W' Z_U y_apx_U Z_U y_apx_U h_v X m -
           ((X : ℝ) / (W₀.totient : ℝ)) *
             (∑ d' ∈ coupledSimplex k W' Z_U,
               ∑ e' ∈ coupledSimplex k W' Z_U,
@@ -1477,14 +1437,8 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
               rw [← pow_add]; congr 2; ring
       have hnn_bv : 0 ≤
           (∑ q ∈ (Finset.Icc 1 Q_UU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (2 * X + h_v m) q)) +
-          (∑ q ∈ (Finset.Icc 1 Q_UU).filter (fun q => ¬ (p_bad ∣ q)),
-            (((q.divisors.card : ℝ) ^ (2 * k)) * maxThetaAPDiscrepancy (X + h_v m) q)) :=
-        add_nonneg
-          (Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _)
-            (maxThetaAPDiscrepancy_nonneg _ _)))
-          (Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _)
-            (maxThetaAPDiscrepancy_nonneg _ _)))
+            (q.divisors.card : ℝ) ^ (2 * k) * E (h_v m) q) :=
+        Finset.sum_nonneg (fun _ _ => mul_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (hE _ _))
       calc (M_U' * M_U' * S_1d_U ^ (k + 2) * S_1d_U ^ (k + 2)) * _
           = M_U' ^ 2 * (S_1d_U ^ (k + 2) * S_1d_U ^ (k + 2)) * _ := by ring
         _ ≤ M_U' ^ 2 * ((3 : ℝ) ^ (2 * k + 4) * (L ^ (k + 2) * L ^ (k + 2))) *
@@ -2069,17 +2023,48 @@ theorem probed_twoArray_S2_uniform_thresholds {k m_target : ℕ}
       (le_trans (le_max_right _ _) (le_max_right _ _) |>.trans htL_min_le)
   have hP_pos : 0 < ((X : ℝ) / (W₀ : ℝ)) * u_W ^ (k + 1) :=
     mul_pos (div_pos (by exact_mod_cast hX1) hW₀_pos) (pow_pos huW_pos _)
-  exact twoArray_strict_sieve_dominance hm hI_pos hδ_pos hL_ge1 ht_ge4 htL4 hlogL_le
-    hlog3X_le hlogR_eq ht_dom hP_pos hS1_nn hS1_bound hS2_bound
+  let R₀ := Real.exp (L / 4 - ((B_Q + 1 : ℕ) : ℝ) * Real.log L)
+  have hlog₀ : Real.log R₀ = L / 4 - ((B_Q + 1 : ℕ) : ℝ) * Real.log L := Real.log_exp _
+  have hρpos : 0 < ρ := by linarith only [hρ]
+  have hlogR : Real.log R = ρ * Real.log R₀ := by
+    rw [hlog₀]
+    exact Real.log_exp _
+  have hS2' : (((X : ℝ) / (W₀ : ℝ)) * u_W ^ (k + 1)) *
+      ((4 * m_target * I_val + (5 / 8 : ℝ) * δ) * Real.log R₀) ≤ S2_sum / ρ := by
+    rw [le_div_iff₀ hρpos]
+    rw [hlogR] at hS2_bound
+    convert hS2_bound using 1
+    ring
+  have hg := twoArray_strict_sieve_dominance hm hI_pos hδ_pos hL_ge1 ht_ge4 htL4 hlogL_le
+    hlog3X_le hlog₀ ht_dom hP_pos hS1_nn hS1_bound hS2'
+  rw [lt_div_iff₀ hρpos] at hg
+  convert hg using 1
+  ring
 
-/-- **Master Unconditional Three-Array Probed Sieve Theorem (`DHL (k + 1) (m_target + 1)`)**:
-Whenever polynomial divisor profiles `F, U` on `(α Δ_{k+1}, β Δ_{k+1})` (`0 < β ≤ α`, `α + β ≤ 2`)
-and a smooth truncation probe packet `pkt : ProbePacket` with `2 * α + 2 * C_V ≤ 15 / 4` satisfy
-`0 < probedThreeArrayEnergy (k + 1) α β pkt F U` and the strict Rayleigh inequality
-`4 * m_target < totalTwoArrayMarginalEnergy α β F U / probedThreeArrayEnergy (k + 1) α β pkt F U`,
-every admissible `(k + 1)`-tuple captures at least `m_target + 1` primes infinitely often. -/
-theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
+/-- A local transfer statement. The same threshold works for every choice
+of the marks, for every allowed error majorant and for every excluded prime.
+The marks may be chosen separately for each shift and each interval. -/
+def PrimeWindowPrinciple (K : ℕ) (ρ C : ℝ) : Prop :=
+  ∀ H : Finset ℕ, H.card = K → IsAdmissibleTuple H →
+    ∃ w₀ : ℕ, ∀ B : ℕ, ∃ X₀ : ℕ, ∀ X ≥ X₀, ∀ p : ℕ, Nat.Prime p → w₀ < p →
+      ∀ z E : ℕ → ℕ → ℝ,
+        (∀ h t, 0 ≤ z h t ∧ z h t ≤ C) → (∀ h q, 0 ≤ E h q) →
+        (∀ h ∈ H, ∀ {q : ℕ}, 1 ≤ q → ∀ a, Nat.Coprime (a + h) q →
+          |(∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ a [MOD q]),
+              markedPrimeLog z h (n + h)) - (X : ℝ) / (q.totient : ℝ)| ≤ E h q) →
+        (∀ h ∈ H, ∀ {Q : ℕ}, 1 ≤ Q →
+          (Q : ℝ) ≤ Real.exp (ρ * Real.log (X : ℝ) / 2) / (Real.log (X : ℝ)) ^ B →
+          (∑ q ∈ (Finset.Icc 1 Q).filter (fun q => ¬ (p ∣ q)),
+            (q.divisors.card : ℝ) ^ (2 * (K - 1)) * E h q) ≤
+              2 * ((X : ℝ) / (Real.log (X : ℝ)) ^ (3 * (K - 1) + 10))) →
+        ∃ n ∈ Finset.Ioc X (2 * X),
+          2 ≤ (H.filter (fun h => Nat.Prime (n + h) ∧ 0 < z h (n + h))).card
+
+/-- A surplus in the Rayleigh quotient pays for varying the prime weights
+at each shift, uniformly over all sufficiently large dyadic intervals. -/
+theorem primeWindow_of_probed_coordPoly_rayleigh {k : ℕ} {m_target : ℝ}
     (hk : 1 ≤ k) (hm : 1 ≤ m_target)
+    {ρ : ℝ} (hρ : 1 / 2 ≤ ρ) (hρ' : ρ ≤ 1)
     {α β C_V : ℝ} (hβ_pos : 0 < β) (hβα : β ≤ α) (hαβ2 : α + β ≤ 2)
     (hCV_nn : 0 ≤ C_V) (hbudget : 2 * α + 2 * C_V ≤ 15 / 4)
     (pkt : ProbePacket)
@@ -2091,10 +2076,9 @@ theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
     (hRayleigh : 4 * (m_target : ℝ) <
       totalTwoArrayMarginalEnergy α β F U /
         probedThreeArrayEnergy (k + 1) α β pkt F U) :
-    DHL (k + 1) (m_target + 1) := by
+    PrimeWindowPrinciple (k + 1) ρ (ρ * m_target) := by
   classical
   intro H hH_card hadm
-  rw [Filter.frequently_atTop]
   have hex_enum : ∃ h_v : Fin (k + 1) → ℕ,
       Function.Injective h_v ∧ (∀ i, h_v i ∈ H) ∧
       ∀ x ∈ H, ∃ i, h_v i = x := by
@@ -2104,7 +2088,7 @@ theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
     intro i₁ i₂ heq
     exact eH.injective (Subtype.ext heq)
   rcases hex_enum with ⟨h_v, hinj, hh_mem, hh_surj⟩
-  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by exact_mod_cast hm
+  have hm_pos : (0 : ℝ) < (m_target : ℝ) := by linarith only [hm]
   have hα_pos : 0 < α := lt_of_lt_of_le hβ_pos hβα
   let I_val := probedThreeArrayEnergy (k + 1) α β pkt F U
   let J_val := totalTwoArrayMarginalEnergy α β F U
@@ -2176,48 +2160,46 @@ theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
     have hdist : C_col2 * (ε_col + ε_col) = 2 * (C_col2 * ε_col) := by ring
     linarith
   obtain ⟨w₀_S2, _, _, hS2_unif⟩ :=
-    probed_twoArray_S2_uniform_thresholds hk hm hβ_pos hβα hαβ2 hF hU
+    probed_twoArray_S2_uniform_thresholds hk hm hρ hρ' hβ_pos hβα hαβ2 hF hU
       hMF_pos hMU_pos hMF_box hMU_box hε_col_pos hε_col_le1 hε_col_pos
       hbdF hintF hbdU hintU hinj hI_pos hδ_pos hJ_eq_δ hcol_small
   obtain ⟨w₀_S1, J_S1, _, _, _, hS1_unif⟩ :=
-    probedSieve_atoms_S1_uniform_thresholds hm hβ_pos hβα hCV_nn hbudget pkt hL_cut hH_cut
+    probedSieve_atoms_S1_uniform_thresholds hm hρ hρ' hβ_pos hβα hCV_nn hbudget pkt hL_cut hH_cut
       atomF wF atomU wU hcutF hcutU hinj hδ_pos hI_approx
   let w₀ : ℕ := max w₀_S1 w₀_S2
   let W₀ := wheelModulus w₀
   obtain ⟨v₀, _, hv₀_H⟩ := exists_wheel_translate_coprime hadm (squarefree_wheelModulus w₀)
   have hv₀ : ∀ i : Fin (k + 1), Nat.Coprime (v₀ + h_v i) W₀ :=
     fun i => hv₀_H (h_v i) (hh_mem i)
-  obtain ⟨B_Q, X₀_bv, hX₀_bv32, hBV⟩ :=
-    unconditional_divisor_weighted_thetaAP_bv w₀ (3 * k + 10) (2 * k)
+  refine ⟨w₀, fun B_Q => ?_⟩
   obtain ⟨t_L_S2_min, htL2_ge4, hS2_X⟩ := hS2_unif (le_max_right _ _) hv₀ B_Q
   obtain ⟨t_L_S1_min, t_X_S1_min, htL1_ge4, htX1_ge4, hS1_X⟩ :=
     hS1_unif (le_max_left _ _) B_Q
-  intro N₀
   let h_max : ℕ := 1 + ∑ i : Fin (k + 1), h_v i
   have hh_lt_max : ∀ i : Fin (k + 1), h_v i < h_max := fun i =>
     Nat.lt_one_add_iff.mpr (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
   let L_need : ℝ := max (t_L_S1_min ^ 4) (t_L_S2_min ^ 4)
-  let X_cand : ℕ :=
-    max (max N₀ X₀_bv)
+  let X_min : ℕ :=
+    max 32
       (max h_max
         (max (Nat.ceil (Real.exp L_need) + 1)
           (Nat.ceil (t_X_S1_min ^ 32) + 1)))
-  have hX_N₀ : N₀ ≤ X_cand := le_trans (le_max_left _ _) (le_max_left _ _)
-  have hX_bv : X₀_bv ≤ X_cand := le_trans (le_max_right _ _) (le_max_left _ _)
-  have hX32 : 32 ≤ X_cand := le_trans hX₀_bv32 hX_bv
+  refine ⟨X_min, ?_⟩
+  intro X_cand hmin p_bad hp_bad hgt_pbad z E hz hE hAP hBV_X
+  have hX32 : 32 ≤ X_cand := le_trans (le_max_left _ _) hmin
   have hh_le_X : ∀ i : Fin (k + 1), h_v i ≤ X_cand := fun i =>
-    le_trans (hh_lt_max i).le (le_trans (le_max_left _ _) (le_max_right _ _))
+    le_trans (hh_lt_max i).le (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hmin))
   have hL_ge_need : L_need ≤ Real.log (X_cand : ℝ) := by
     have h1 : Nat.ceil (Real.exp L_need) ≤ X_cand :=
       le_trans (Nat.le_succ _)
-        (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+        (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hmin)))
     have h2 : Real.exp L_need ≤ (X_cand : ℝ) := le_trans (Nat.le_ceil _) (by exact_mod_cast h1)
     have h3 := Real.log_le_log (Real.exp_pos L_need) h2
     rwa [Real.log_exp] at h3
   have htX32_ge : t_X_S1_min ≤ thirtySecondRoot (X_cand : ℝ) := by
     have h1 : Nat.ceil (t_X_S1_min ^ 32) ≤ X_cand :=
       le_trans (Nat.le_succ _)
-        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
+        (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hmin)))
     have h2 : t_X_S1_min ^ 32 ≤ (X_cand : ℝ) := le_trans (Nat.le_ceil _) (by exact_mod_cast h1)
     have h3 : thirtySecondRoot (t_X_S1_min ^ 32) ≤ thirtySecondRoot (X_cand : ℝ) :=
       thirtySecondRoot_mono h2
@@ -2236,18 +2218,18 @@ theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
     have h4_le : (4 : ℝ) ≤ thirtySecondRoot (X_cand : ℝ) := le_trans htX1_ge4 htX32_ge
     calc (4 : ℝ) ≤ (4 : ℝ) ^ 8 := by norm_num
       _ ≤ (thirtySecondRoot (X_cand : ℝ)) ^ 8 := pow_le_pow_left₀ (by norm_num) h4_le 8
-  obtain ⟨p_bad, hp_bad, hgt_pbad, hBV_X⟩ := hBV hX_bv
   let W' := W₀ * p_bad
   let L := Real.log (X_cand : ℝ)
-  let R := fourthRoot (X_cand : ℝ) / L ^ (B_Q + 1)
+  let R := windowRadius ρ L B_Q
   let N_univ : ℕ := Nat.ceil (Real.exp ((J_S1 : ℝ) * Real.log R)) + 1
   have hN_univ : Real.exp ((J_S1 : ℝ) * Real.log R) ≤ (N_univ : ℝ) := by
     have h1 : Nat.ceil (Real.exp ((J_S1 : ℝ) * Real.log R)) ≤ N_univ := Nat.le_succ _
     exact le_trans (Nat.le_ceil _) (by exact_mod_cast h1)
   have hS1_val := hS1_X (v₀ := v₀) (N_univ := N_univ) hX32
     (le_trans (le_max_left _ _) hL_ge_need) htX32_ge hp_bad hgt_pbad hN_univ
-  rcases hS2_X hX32 hh_le_X (le_trans (le_max_right _ _) hL_ge_need) htX4_ge
-      hp_bad hgt_pbad hBV_X with ⟨_, _, _, hdom⟩
+  rcases hS2_X z E hX32 hh_le_X (le_trans (le_max_right _ _) hL_ge_need) htX4_ge
+      hp_bad hgt_pbad hE (fun i => hAP _ (hh_mem i))
+      (fun i => hBV_X _ (hh_mem i)) with ⟨_, _, _, hdom⟩
   let Z_F := Real.exp (α * Real.log R)
   let Z_U := Real.exp (β * Real.log R)
   let y_apx_F : (Fin (k + 1) → ℕ) → ℝ :=
@@ -2263,11 +2245,11 @@ theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
     Finset.sum_nonneg (fun m _ => probedMajorantWeight_nonneg _ _ _ m)
   have hstrict := hdom hS1_nn hS1_val
   obtain ⟨n, hnIoc, hcard_fin⟩ :=
-    exists_multiPrime_translate_of_probed_sieve_gt (by omega : 1 ≤ X_cand) hh_le_X hstrict
-  refine ⟨n, le_trans hX_N₀ (Finset.mem_Ioc.mp hnIoc).1.le, ?_⟩
+    exists_multiPrime_translate_of_probed_sieve_gt (by omega : 1 ≤ X_cand) hz hh_le_X hstrict
+  refine ⟨n, hnIoc, ?_⟩
   have himg_eq :
-      (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_v i))).image h_v =
-      H.filter (fun h => Nat.Prime (n + h)) := by
+      (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_v i) ∧ 0 < z (h_v i) (n + h_v i))).image h_v =
+      H.filter (fun h => Nat.Prime (n + h) ∧ 0 < z h (n + h)) := by
     ext x
     simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
@@ -2277,11 +2259,12 @@ theorem unconditional_dhl_of_probed_coordPoly_rayleigh {k m_target : ℕ}
   exact hcard_fin
 
 /-- **Canonical Symmetric Probed Sieve Theorem (`4 ≤ k + 1`)**:
-Specializes `unconditional_dhl_of_probed_coordPoly_rayleigh` to coordinate-symmetric polynomial
+Specializes `primeWindow_of_probed_coordPoly_rayleigh` to coordinate-symmetric polynomial
 profiles `(F, U)` (`IsPermSymmetric (k + 1)`), reducing both `totalTwoArrayMarginalEnergy`
 and `probedThreeArrayEnergy` to their low-dimensional canonical evaluations on sites `0, 1, 2, 3`. -/
-theorem unconditional_dhl_of_canonical_probed_coordPoly_rayleigh {k m_target : ℕ}
+theorem primeWindow_of_canonical_probed_coordPoly_rayleigh {k : ℕ} {m_target : ℝ}
     (hk3 : 3 ≤ k) (hm : 1 ≤ m_target)
+    {ρ : ℝ} (hρ : 1 / 2 ≤ ρ) (hρ' : ρ ≤ 1)
     {α β C_V : ℝ} (hβ_pos : 0 < β) (hβα : β ≤ α) (hαβ2 : α + β ≤ 2)
     (hCV_nn : 0 ≤ C_V) (hbudget : 2 * α + 2 * C_V ≤ 15 / 4)
     (pkt : ProbePacket)
@@ -2294,12 +2277,12 @@ theorem unconditional_dhl_of_canonical_probed_coordPoly_rayleigh {k m_target : �
     (hRayleigh : 4 * (m_target : ℝ) <
       (((k + 1 : ℕ) : ℝ) * twoArrayMarginalEnergy α β 0 F U) /
         canonicalProbedThreeArrayEnergy (k + 1) α β pkt F U) :
-    DHL (k + 1) (m_target + 1) := by
+    PrimeWindowPrinciple (k + 1) ρ (ρ * m_target) := by
   have hα_pos : 0 < α := lt_of_lt_of_le hβ_pos hβα
   have hI_eq :=
     probedThreeArrayEnergy_eq_canonical (by omega : 4 ≤ k + 1) hα_pos hβ_pos pkt hF hU hF_sym hU_sym
   have hJ_eq := totalTwoArrayMarginalEnergy_eq_mul_zero α β hF_sym hU_sym
-  refine unconditional_dhl_of_probed_coordPoly_rayleigh (by omega) hm hβ_pos hβα hαβ2
+  refine primeWindow_of_probed_coordPoly_rayleigh (by omega) hm hρ hρ' hβ_pos hβα hαβ2
     hCV_nn hbudget pkt hL_cut hH_cut hF hU ?_ ?_
   · rwa [hI_eq]
   · rwa [hJ_eq, hI_eq]

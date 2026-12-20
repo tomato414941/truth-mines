@@ -1,22 +1,23 @@
 schema_version = 1
 family = "unconditional-prime-gaps"
-description = "Exact rational evaluation of the 49-site sieve numerator and all seven denominator terms"
+description = "Two exact rational evaluations of the 49-site sieve numerator and seven denominator terms"
 
 [[claims]]
 id = "denom49-active-tree"
-summary = "-104441498/10^8 < active sum < -5500199/10^8, 104441498/10^8 <= v0 <= 104441574/10^8 and J49 >= 3957655/10^6"
+summary = "-104441498/10^8 < active sum < -5547632/10^8, 104441498/10^8 <= v0 <= 104441537/10^8 and J49 >= 39576576/10^7"
 tier = "heavy"
 lean_reduction = [
   "TruthMines.UnconditionalPrimeGaps.TwoArrayPrimeSieve",
   "TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveKernels",
   "TruthMines.UnconditionalPrimeGaps.Witness49BgCert",
   "TruthMines.UnconditionalPrimeGaps.Denom49TreeDecomp",
+  "TruthMines.UnconditionalPrimeGaps.SelectedPrimeTuples",
   "TruthMines.UnconditionalPrimeGaps.UnconditionalPrimeGap240",
 ]
 
 [[claims.inputs]]
 path = "witness49.json"
-sha256 = "b232eb1c661b3f8ed60fa241693a6e54072738e2404df9847d5e1dec508eb810"
+sha256 = "07f963bd3b2ded030629d8eb410d8c3888d7ec59bae86159dd46758b016653d0"
 
 [[claims.build]]
 name = "match-lean-witness"
@@ -27,6 +28,19 @@ timeout_seconds = 30
 name = "compile-exact-checker"
 argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Werror", "-pthread", "verify_active_tree.cpp", "-lgmpxx", "-lgmp", "-o", "{build_dir}/tree"]
 timeout_seconds = 180
+
+[[claims.build]]
+name = "compile-cone-checker"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Werror", "-pthread", "verify_cones.cpp", "-lgmpxx", "-lgmp", "-o", "{build_dir}/cones"]
+timeout_seconds = 180
+
+[[claims.checks]]
+name = "reject-altered-numerator-parameter"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "bind.py", "{build_dir}/invalid", "--tamper-numerator"]
+expect_exit = 3
+expect_stderr_contains = ["witness parameters changed"]
+timeout_seconds = 30
 
 [[claims.checks]]
 name = "reject-altered-probe"
@@ -45,12 +59,38 @@ expect_stderr_contains = ["background interval rejected"]
 timeout_seconds = 120
 
 [[claims.checks]]
+name = "reject-stricter-false-numerator-bound"
+kind = "negative"
+argv = ["{build_dir}/tree", "{build_dir}/input", "--false-J"]
+expect_exit = 2
+expect_stderr_contains = ["numerator rejected"]
+timeout_seconds = 180
+
+[[claims.checks]]
+name = "direct-slab-integrals"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "check_slices.py", "{build_dir}/tree"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS 24 direct slab integrations"]
+
+[[claims.checks]]
 name = "exact-denominator"
 kind = "positive"
-argv = ["{build_dir}/tree", "{build_dir}/input"]
-timeout_seconds = 19800
+argv = ["{build_dir}/tree", "{build_dir}/input", "--save", "{build_dir}/values"]
+timeout_seconds = 5400
 expect_stdout_contains = [
   "PASS arithmetic and integral controls", "v0_49 [", "v1ll_49 [", "vL_49 [",
   "v2lh_49 [", "v2hh_49 [", "v3_49 [", "v4_2h_49 [", "vActive49 [",
   "J49 [", "I49 [", "J49/I49 [", "PASS Denom49ActiveTreeCert",
+]
+
+
+[[claims.checks]]
+name = "direct-density-and-cone-recomputation"
+kind = "positive"
+argv = ["{build_dir}/cones", "{build_dir}/input", "{build_dir}/values"]
+timeout_seconds = 14400
+expect_stdout_contains = [
+  "PASS all five exact site transforms agree",
+  "PASS all eight rational values agree exactly",
 ]

@@ -1,13 +1,14 @@
-# Exact evaluation of the active denominator
+# Exact evaluation of the 49-site sieve quotient
 
 The input proposition is `Witness49Certificate`, including `Denom49ActiveTreeCert`, in
 [UnconditionalPrimeGap240.lean](../../TruthMines/UnconditionalPrimeGaps/UnconditionalPrimeGap240.lean).
 The six terms are the root values in
 [Denom49TreeDecomp.lean](../../TruthMines/UnconditionalPrimeGaps/Denom49TreeDecomp.lean),
-with the signs in `vActive49`. The checker evaluates these integrals and the numerator over the rationals.
-This document gives the mathematical bridge from the Lean definitions to
-[the executable](verify_active_tree.cpp). The bridge and the C++ arithmetic are
-part of the external verification boundary.
+with the signs in `vActive49`. The two checkers evaluate the numerator and
+all seven denominator terms over the rationals. The first part describes
+[the Laurent calculation](verify_active_tree.cpp). The [second evaluation](#second-evaluation-from-the-four-real-density-lines)
+starts again from the real-space definitions. The mathematical bridges and
+integer implementations are part of the external verification boundary.
 
 ## Variables, supports and common factors
 
@@ -220,12 +221,20 @@ The first cone has $(X,Y)=(D+Z,Z)$ for $D,Z\ge0$. The second exchanges
 the coordinates. The third has $(X,Y)=(D+Z,Z-D)$ with Jacobian 2, which
 explains both the half and the region allowing negative $Y$.
 The exponential after substitution is $e^{-qD-pZ}$, giving precisely the
-claimed monomial. Translation restores $e^{-as-bt}$. Uniqueness follows
-by exponential damping and Fourier uniqueness, or ordinary bilateral
-Laplace uniqueness on this open cone. In particular, all three transforms
-converge absolutely there. Almost-everywhere equality suffices on open
-cells where the formulas are continuous. On faces take the limit from
-larger first budget, which is the boundary convention in the table.
+claimed monomial. Translation restores $e^{-as-bt}$.
+
+Here is a uniqueness argument requiring only moments on a compact square.
+All supports lie in $X\ge0,\ X+Y\ge0$ before the nonnegative translations.
+Fix $s_0>t_0>0$. Multiply the difference of the original and reconstructed
+densities by $e^{-s_0X-t_0Y}$ to obtain a finite signed measure. Its image
+under $(X,Y)\mapsto(e^{-X},e^{-(X+Y)})$ has all polynomial moments zero
+because the transform vanishes at $(s_0+i+j,t_0+j)$ for all nonnegative
+integers $i,j$. Density of polynomials on the unit square gives the zero
+measure. The map has a continuous inverse on its image, proving equality
+almost everywhere. The same argument works if the initial dampings
+must exceed any fixed positive lower bound. Equality on every open cell
+now follows by continuity. On faces approach from larger first budget,
+as in the table.
 The original integral is continuous by dominated convergence on compact
 boxes, since a bound on either coordinate sum is an equality on a null
 set of the integration variables. Terms at $Z=0$ vanish since $n-i>1$.
@@ -268,23 +277,33 @@ The base polynomials add at most 28 to the axis order and 56 to the midpoint
 order per active site. Across **all** sites the two marks and slack
 transforms can increase these bounds by at most 21 at the axis (12 for the
 first tag and 9 for its slack transform) and 24 at the midpoint (12 for each
-tag). In particular the individual bounds in `Kernel` are $(66,81)$ and
+tag). Thus individual marked sites have bounds $(66,81)$ and
 $(83,83)$ respectively. With only passive factors still to come one needs
 orders down to $1-9=-8$ at the axis, or 1 when the first side is marked,
-and 1 at the midpoint. `pairval` subtracts the full bound for the other
-factor before each single-site expansion.
+and 1 at the midpoint. `peak` scans **every nonzero term** of each raw
+rational expansion. `order` adds the unmarked polynomial degrees to the
+observed maximum. `tagged` checks the unexpanded bound, the derivative
+depth and the computed heights. `check_table` also checks intermediate
+products with the permitted increment for each tag component.
+`pairval` subtracts the observed unmarked bound of the other factor
+and the entire tag allowance before expanding either site.
 
-For three or four active sites, a high single has unmarked bounds $(45,57)$.
-The one low or double-high factor in the triple has unmarked bounds at most
-$(62,59)$, covered by two high singles. Hence `higher` uses
-$1-3\cdot45-21$ and $1-2\cdot45-21$ for singles and pairs at the axis, and
-the same formulas with $57,24$ at the midpoint. The latter pair cutoff also
-suffices for the single outer factor in the triple. In `tagged` each coordinate
-derivative can raise the order by at most 40 over its whole polynomial,
-and the first slack reciprocal powers at the axis by at most 9. The code
-reserves this many extra coefficients if they can contribute. Analytic
-terms cannot become poles through differentiation alone, since the
-order-raising coefficient at order zero vanishes.
+For three or four sites let $s_1$ denote the unmarked bound for a high
+single and $o$ the one for the outer factor. The checked limits are
+$(45,57)$ and $(62,59)$, respectively. With $b=\max(2s_1,o)$ and
+$e=21,24$ for the two charts, `higher` uses the floors $f_2=1-b-e$
+for pairs and the outer factor, and $f_1=f_2-s_1$ for singles. A
+discarded single order is at most $f_1-1$. Even adding an unmarked
+partner, the other block and the entire tag/slack allowance gives
+$f_1-1+s_1+b+e=0$. The analogous inequality for a discarded pair
+is $f_2-1+b+e=0$. This argument budgets both sides' tags globally.
+For the axis a still missing first slack can add at most nine, already
+included in $e$. In `tagged` each coordinate derivative can raise the
+order by at most 40 over its whole polynomial. At the axis allow 49
+extra orders including slack. At the midpoint allow 80 extra orders
+when a nonpositive order may be needed. For a positive midpoint floor
+of one, derivatives alone cannot turn a nonpositive order into a pole,
+since the order-raising coefficient vanishes at zero.
 
 `resq` evaluates $E_i$ with common denominator $320!$, checking the
 index bound before use. `resp` multiplies back the passive power and
@@ -327,12 +346,13 @@ The pair and triple computations and the two pole orientations use
 separate accumulators. Their final sums are rational.
 
 The checker evaluates the strict inequalities on the six-term sum, then
-checks $0<I$ and $4I<3957655/10^6$ using the independently recomputed
-background. `printq` reports outward endpoints $[\lfloor10^{16}v\rfloor,
+checks $0<I<98893905/10^8$ and
+$(25000/6247)(98893905/10^8)<39576576/10^7$.
+`printq` reports outward endpoints $[\lfloor10^{16}v\rfloor,
 \lfloor10^{16}v\rfloor+1]/10^{16}$ for a rational $v$ only for display.
 No interval rounding is accumulated in a subsequent step.
 
-## Independent evaluation of the prime numerator
+## The prime numerator in the first calculation
 
 [`twoArrayMarginalEnergy`](../../TruthMines/UnconditionalPrimeGaps/TwoArrayPrimeSieve.lean)
 integrates $2F_*U_*-U_*^2$ over the 48-dimensional simplex of size $\beta$.
@@ -345,4 +365,212 @@ has exactly the required simplex restriction. This is `single` with constant
 site density one and transform $1/(st)$, no probe denominator, $m=48$,
 and measure factor $125^{-50}$. Hence `marginal_value` computes
 $J=49(2R_1-R_2)$ from that one call. The checker compares $J$ to
-$3957655/10^6$ and reports both $J/I$ and the quotient using the lower bound.
+$39576576/10^7$ and reports both $J/I$ and the quotient using the lower bound.
+
+## Second evaluation from the four real density lines
+
+[verify_cones.cpp](verify_cones.cpp) evaluates all eight quantities
+directly from the same integers and fixed dimensions. It then reads the
+first program's results. The comparison includes all digits of the
+rational numbers and the polynomial identities for the five site kernels.
+
+### Background and marginal integrals by Dirichlet moments
+
+For $n>0$, the coefficient of $x^j$ in $T_n(2x/C-1)$ is
+
+$$
+ (-1)^{n-j}\frac n{n+j}\binom{n+j}{2j}(4/C)^j.
+$$
+
+This follows by the Chebyshev recurrence, or expansion of its polynomial
+solution. For $T_n(1-2x/C)$ the sign becomes $(-1)^j$. The constant
+polynomial $T_0$ is handled separately. `cheb` uses this formula and
+tests divisibility after scaling by $C^d$. These are finite identities
+of polynomials even when the budget on one side is smaller than 132.
+
+The identity for the simplex with $m$ common coordinates and slack $z$
+is
+
+$$
+ \int_{\sum x_i\le a,\ x_i\ge0} z^j \prod_i x_i^{d_i}\,dx
+  = j!\, \prod_i d_i!\ \frac{a^{m+j+\sum_i d_i}}{(m+j+\sum_i d_i)!},
+  \qquad z=a-\sum_i x_i .
+$$
+
+Successive beta integrals prove the formula. `simplex` sets
+$a=\min(\gamma_A,\gamma_B)$, shifts both slack polynomials by their
+excess over $a$, and applies this identity to their product.
+A passive factor is the coefficient list of $G_i G_j$ multiplied
+entrywise by the degree factorial. Choosing the positions of the two
+tags gives the same multiplicities as in the passive table above.
+The program builds $W_{00}^{46}$ by ordinary schoolbook multiplication.
+For $m=49$ there is one further unmarked factor besides the two positions
+used to encode this table.
+
+For $m=48$ first integrate the extra coordinate in each fiber by
+
+$$
+ \int_0^z x^i(z-x)^j\,dx=\frac{i!j!}{(i+j+1)!}z^{i+j+1}.
+$$
+
+Each side has $i\le40$, $j\le8$, so $49!$ clears these denominators.
+When the free site bears the tag its contribution goes into the
+constant component of the new slack polynomial. Otherwise use the
+untagged $G_0$ on this site. This is `fiber` and the sum into `k[x][0]`
+in `read_input`. Divide by $(49!)^2$ and use the measure factor
+$125^{-50}$. This computes $v_0$ and $J$ without any site tables,
+contour formulas, partial fractions or series truncations.
+
+### Direct transforms of the real definitions
+
+Here are the formulas in `linear_site` and `double_site`.
+They can be read directly from `probe1Density` and
+[`probe2Line1C` through `probe2Line4C`](../../TruthMines/UnconditionalPrimeGaps/ProbedOrdinarySieveKernels.lean).
+Use the rescaled variables as above. For each fixed shift $r$, let
+
+$$
+ B_s=\int_0^\infty b(r+x)e^{-sx}\,dx,\qquad
+ B'_s=\int_0^\infty b'(r+x)e^{-sx}\,dx ,
+$$
+
+and similarly for $t$ and for the other probe $E$. Here the prime
+denotes the actual derivative of the rescaled band. `moments` uses the
+coefficient $-j(C-x)^{j-1}$ for the derivative of $(C-x)^j$.
+For any such letter $F$ write $S_F=(F_t-F_s)/(s-t)$.
+Substituting $u=x+y$ proves this is the integral transform of the
+sum-argument kernel. For $b(|x-y|)$ split into its two half-planes.
+Consequently the one-probe transform is
+
+$$
+ K_1(b)=\tfrac12((B_s+B_t)/p+S_B)\big|_{r=0}.
+$$
+
+Line 1 gives $K_1(b)(E_s+E_t+S_{E'})|_{r=0}$ by convolution.
+For the last three lines set $R_d(r)=(1-e^{-pr})/p^d$.
+Integrate the following expressions from $r=0$ to the smaller cutoff.
+
+* Line 2 gives
+
+$$
+ \tfrac14 R_2(-B'_s E'_s-B'_t E'_t+B'_s E'_t+E'_s B'_t).
+$$
+
+  The factor follows by integrating $\min(r,z)e^{-pz}$ for $z\ge0$.
+* Line 3 gives
+
+$$
+ \tfrac14 R_1(2B'_s E_s+2B_t E'_t-2E_s B'_t-2E'_s B_t+
+ B'_s S_{E'}-E'_s S_{B'}+E'_t S_{B'}-B'_t S_{E'}).
+$$
+
+  The common diagonal coordinate is restricted by $0\le z<r$,
+  giving $R_1$.
+* Line 4 gives
+
+$$
+ \tfrac14 R_0(4E_s B_t+2E_s S_{B'}+2B_t S_{E'}+S_{B'} S_{E'}).
+$$
+
+  The second evaluation is shifted by $(r,r)$, giving $R_0$.
+
+All the integrals here are absolutely convergent for $s>t>0$.
+Translations parallel to the diagonal have exponential weight $e^{-pz}$
+and the shifted bands and derivatives have bounded support in $r$.
+This route avoids the Bromwich reduction used by the first verifier.
+Under conversion to rescaled coordinates a derivative contributes 125
+and each integration contributes $1/125$. Thus in the two-probe kernel
+there is one extra inverse factor of 125 in every line. In Line 2 the
+factor $\min(r,z)$ also contributes $1/125$.
+
+Expand each monomial in $C-r$. Its shifted integral against an
+exponential is the finite sum of its endpoint terms. In `integrate`
+the remaining monomials satisfy a first-order equation
+$F'+\lambda F=r^n$. For $\lambda\ne0$ the solution polynomial is
+$\sum_{j=0}^{n}(-1)^j n!r^{n-j}/((n-j)!\lambda^{j+1})$.
+For zero slope use the ordinary monomial integral. The multiplier
+$33!\,2^{33}$ clears all denominators since $n\le32$ and the possible
+nonzero integer factors of a slope have magnitude one or two.
+The calculation keeps the four lines separate until their addition.
+`equal_kernels` then compares polynomial coefficients after clearing
+the denominators at each translation, including a check of both
+orders of the mixed kernel. This test is exact for all $s,t$.
+
+### Full numerators followed by finite rings
+
+Use $u=1/(s+t)$, $z=s/(s+t)$ and $w=2z-1$. For each translation
+`numerator` represents the coefficient with a common denominator
+
+$$
+ \sum_n u^n P_n(z)/(z^a(1-z)^b w^c).
+$$
+
+The exponents $a,b,c$ are the nonnegative maxima over nonzero terms.
+On a row $u^n f(z)$, negative differentiation in $s,t$ acts by
+$u^{n+1}(n f-(1-z)f')$ and $u^{n+1}(n f+zf')$, respectively.
+`derivative` implements these two polynomial identities by raising
+$(a,c)$ or $(b,c)$ by one. `insert_coord` uses the translated coordinate
+polynomial and brings all terms to a common denominator. The maximum
+degrees are 28 and 40. A chosen tag also introduces a slack power of
+order at most 9 on that side. The entire computation through this point
+is on finite polynomials, with no order cutoff.
+
+For the first axis the unused factors in the denominator are units
+at $z=0$. For the midpoint first substitute $z=(1+w)/2$, multiply
+$P_n$ by $2^{a+b+c}$ in that substitution, and use the units
+$(1+w)^a(1-w)^b$. This represents the midpoint coefficient multiplied
+by $2^c$. Division by $1-kx$ is the forward recurrence
+$y_j=x_j+k y_{j-1}$ in the relevant quotient ring. The ring length is
+
+$$
+ N_s=\sum_{\rm sites}(a+28)+21,\qquad
+ N_m=\sum_{\rm sites}(c+56)+24 ,
+$$
+
+where the exponents in the sums are those of the raw kernels. These
+are common denominator exponents for the **whole product**. A term
+divisible by $z^{N_s}$ or $w^{N_m}$ can never contribute to a pole
+after multiplication by polynomials and units. No differentiation
+takes place after the quotient operation. The two charts preserve
+all needed terms even when a factor is analytic at the vertex.
+
+The unused slack powers are reduced by finite partial fractions.
+For instance the $s^{-k}$ part of $s^{-a}t^{-b}$ for $a,b>0$ has
+coefficient $\binom{a+b-k-1}{a-k}p^{-(a+b-k)}$ for $1\le k\le a$.
+This is the finite negative-power part of the binomial expansion at
+$s=0$. Interchange the letters for $t$. The unassigned first slack can
+increase the axis order by at most 9 and its active alternative by 21.
+At the midpoint both slacks are units. `Project::take` uses the
+cone moments from the table, with common scale $N!$ for $E_i$ and
+$2^{N+1}$ at the midpoint including the Jacobian. `other_ray` applies
+the remaining factorial moment to the passive polynomial with its
+implicit $u^m$ restored. `large` explicitly lists all ordered
+quadruples and groups their sorted translation multisets, giving a
+second enumeration of their multiplicities.
+
+In `convolution` a rectangle of integer coefficients is encoded as
+its positive part minus its negative part by unsigned integer import.
+Row spacing is the sum of column counts minus one. The digit radix
+exceeds four times the bound $N2^{b_1+b_2}$ with $N$ the number
+of entries of the first rectangle. `decode` adds half a radix in
+every digit before unsigned export and subtracts it again after
+extraction. Every biased digit is in range, so there is no inter-digit
+carry. The inputs may discard columns whose sum with the first
+possible nonzero partner is already outside the quotient.
+
+### Small check by direct integration
+
+For constant synthetic bands, `affine_example` takes $G_0=1$,
+$G_i(x)=i+1+(-1)^{i+1}ix$ and slack polynomials supported at degrees
+6 and 7. The sum of a tag over all 49 positions is then affine in total
+mass. [check_slices.py](check_slices.py) uses this identity to eliminate
+all tag placements. It forms products of the emitted raw rational terms
+in a dictionary. The slack degrees ensure positive orders on both axes.
+The four nonnegative coordinates for these powers satisfy
+$x=s'+p'+q'$, $y=t'+p'-q'$. Integrate $p'$ from zero to
+$\min(x-q',y+q')$ and split the remaining $q'$ interval at $(x-y)/2$.
+The first integral uses the binomial expansion of the longer slack and
+a beta integral. The last uses polynomial antiderivatives. Order zero
+in the fourth coordinate means evaluation at $q'=0$ instead. This
+checks the downstream multi-site machinery, including three and four
+active factors, on eight arrangements for each of $FF,FU,UU$.
+The full second verifier checks the actual smooth bands.
