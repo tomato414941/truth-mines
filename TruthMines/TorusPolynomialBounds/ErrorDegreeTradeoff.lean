@@ -9,10 +9,12 @@ Establishes unconditional small-error degree lower bounds for symmetric torus po
 approximations of `AND_n` (`boolAnd n`) without relying on the false Conjecture 4 of Krishan and
 Vishwanathan (`arXiv:2607.12346`, Section 5.1):
 
-1. **Binomial-moment `{0, 1}`-pigeonhole** (`exists_monic_pm1_nullspace_poly`): constructs a
-   nonzero polynomial `F₁ ∈ ℤ[X]` of degree `q ≤ m` divisible by `(1 - X)^(d₀ + 1)` with
-   coefficients in `{-1, 0, 1}`, **monic** top coefficient `F₁.coeff q = 1`, and `‖F₁‖₁ ≤ m + 1`
-   whenever `∏_{j=0}^{d₀} (C(m + 1, j + 1) + 1) < 2^(m + 1)` (in particular whenever
+1. **Binomial-moment `{0, 1}`-pigeonhole** (`exists_monic_pm1_nullspace_poly`): applies the
+   pigeonhole principle to `{0, 1}`-vectors to construct a nonzero difference polynomial
+   `F₁ ∈ ℤ[X]` of degree `q ≤ m` divisible by `(1 - X)^(d₀ + 1)` with ternary coefficients
+   `F₁.coeff k ∈ {-1, 0, 1}` for all `k` (so its nonzero leading coefficient is `±1`, and becomes
+   `F₁.coeff q = 1` after sign normalization) and `‖F₁‖₁ ≤ m + 1` whenever
+   `∏_{j=0}^{d₀} (C(m + 1, j + 1) + 1) < 2^(m + 1)` (in particular whenever
    `(m + 2)^((d₀ + 1)^2) < 2^(m + 1)`).
 2. **Monic `R`-fold convolution amplification** (`exists_amplified_monic_nullspace`): for any `R`
    with `R * m ≤ n` and `d + 1 ≤ R * (d₀ + 1)`, the polynomial `Q(X) = F₁(X)^R * X^(n - R * q)` is
@@ -24,11 +26,10 @@ Vishwanathan (`arXiv:2607.12346`, Section 5.1):
      satisfy `(m + 2)^((d₀ + 1)^2) < 2^(m + 1)`, `R * m ≤ n`, `d + 1 ≤ R * (d₀ + 1)`, and
      `2 * ε * (m + 1)^R < 1`.
    - `not_isSymmetricTorusApprox_boolAnd_dyadic_family` instantiates `(m, d₀) = (4 s 2^(2 s), 2^s - 1)`
-     explicitly across all `s ≥ 2` and `R ≥ 1`, proving in Lean that for every
+     explicitly across all `s ≥ 4` and `R ≥ 1` (where `2^s > 3 * s + 2`, so every `(s, R)` instance
+     exceeds the unrestricted degree threshold of Theorem 1.3), proving in Lean that for every
      `n ≥ 4 * R * s * 2^(2 * s)` and `0 ≤ ε` with `2 * ε * 2^((3 * s + 2) * R) < 1`, no symmetric
-     torus polynomial of degree `≤ R * 2^s - 1` can `ε`-approximate `boolAnd n` (and in particular,
-     setting `R = s^r` in `not_isSymmetricTorusApprox_boolAnd_quasipoly_family` rules out degree
-     `≤ s^r * 2^s - 1` at `n ≥ 4 * s^(r + 1) * 2^(2 * s)` and `2 * ε * 2^((3 * s + 2) * s^r) < 1`).
+     torus polynomial of degree `≤ R * 2^s - 1` can `ε`-approximate `boolAnd n`.
 
 **Context and matched-scale asymptotic interpretation (partial progress on Krishan–Vishwanathan §5.1):**
 Bhrushundi, Hosseini, Lovett, and Rao (*ITCS 2019*, Corollary 23) proved
@@ -40,19 +41,19 @@ scale `log(1/ε) = Θ(log^(r+1) n)`). In Section 5.1, Krishan and Vishwanathan n
 not prove the odd-endpoint property (Conjecture 4) needed to obtain the analogous small-error
 lower bound for `AND_n`.
 
-Along matched parameter scales `n = Θ(R * s * 2^(2 * s))` and `log₂(1/ε) = Θ(R * s)` with `s ≥ 2`
+Along matched parameter scales `n = Θ(R * s * 2^(2 * s))` and `log₂(1/ε) = Θ(R * s)` with `s ≥ 4`
 and `1 ≤ R ≤ 2^(O(s))` (so `log₂ n = Θ(s)`), the ruled-out degree `R * 2^s - 1` in
 `not_isSymmetricTorusApprox_boolAnd_dyadic_family` scales as `Θ(√(n log(1/ε)) / log n)`. More
 generally, for any `(n, ε)` with `0 < ε` and `L := log₂(1 / (2 ε))` in the range
-`(3 / 2) log₂ n + 2 < L ≤ (3 / 64) n`, setting `s = ⌊(1 / 2) log₂((3 / 4) n / L)⌋ ≥ 2` and
+`(3 / 2) log₂ n + 2 < L ≤ (3 / 1024) n`, setting `s = ⌊(1 / 2) log₂((3 / 4) n / L)⌋ ≥ 4` and
 `R = ⌈L / (3 * s + 2)⌉ - 1 ≥ 1` satisfies `(3 * s + 2) * R < L` (so `2 * ε * 2^((3 * s + 2) * R) < 1`)
 and `4 * R * s * 2^(2 * s) < (4 * s / (3 * s + 2)) * L * ((3 / 4) n / L) ≤ n`, yielding the prose
 consequence `deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n L) / log(n / L)) ≥ Ω(√(n log(1/ε)) / log n)` on that
-range (whereas for `L > (3 / 64) n`, Theorem 1.3 of `arXiv:2607.12346` already gives `Ω(n)`). In
-particular, at `log(1/ε) = Θ(log^(r+1) n)` for any fixed `r ≥ 1`, this gives `Ω(√(n log^(r-1) n))`
-(already `Ω(√n)` at `r = 1`), improving on Theorem 1.4's `Ω(√(n / log n))` bound whenever
-`ω(log n) ≤ log(1/ε) ≤ (3 / 64) n`, while leaving a `√(log n)` factor gap relative to Theorem 5.8's
-`MAJORITY_n` bound `Ω(√(n log^r n))`.
+range (whereas for `L > (3 / 1024) n`, Theorem 1.3 of `arXiv:2607.12346` already gives
+`Ω(min(n, L)) = Ω(n)`). In particular, at `log(1/ε) = Θ(log^(r+1) n)` for any fixed `r ≥ 1`
+(corresponding to `R = s^r`), this gives `Ω(√(n log^(r-1) n))` (already `Ω(√n)` at `r = 1`),
+improving on Theorem 1.4's `Ω(√(n / log n))` bound whenever `ω(log n) ≤ log(1/ε) ≤ (3 / 1024) n`,
+while leaving a `√(log n)` factor gap relative to Theorem 5.8's `MAJORITY_n` bound `Ω(√(n log^r n))`.
 -/
 
 @[expose] public section
@@ -201,11 +202,16 @@ lemma momentBound_le_pow (m d₀ : ℕ) :
 
 /-! ## Existence of a monic `{-1, 0, 1}`-nullspace polynomial and `R`-fold amplification -/
 
+/-- `{0, 1}`-subset pigeonhole on binomial moments: produces a nonzero difference polynomial
+`F₁ ∈ ℤ[X]` of degree `q ≤ m` divisible by `(1 - X)^(d₀ + 1)` whose coefficients all lie in
+`{-1, 0, 1}` (so its nonzero leading coefficient is `±1` and becomes `1` after sign flip), with
+`‖F₁‖₁ ≤ m + 1`. -/
 lemma exists_monic_pm1_nullspace_poly {m d₀ : ℕ}
     (hcard : momentBound m (d₀ + 1) < 2 ^ (m + 1)) :
     ∃ (F₁ : Polynomial ℤ) (q : ℕ),
       q ≤ m ∧
       (1 - X : Polynomial ℤ) ^ (d₀ + 1) ∣ F₁ ∧
+      (∀ k : ℕ, F₁.coeff k = 0 ∨ F₁.coeff k = 1 ∨ F₁.coeff k = -1) ∧
       F₁.coeff q = 1 ∧
       (∀ k > q, F₁.coeff k = 0) ∧
       polyL1Norm F₁ ≤ (m + 1 : ℤ) := by
@@ -280,11 +286,27 @@ lemma exists_monic_pm1_nullspace_poly {m d₀ : ℕ}
     · exact Or.inl (hcq.trans h)
     · exact Or.inr (hcq.trans h)
   let F₁ : Polynomial ℤ := if F₀.coeff q = 1 then F₀ else -F₀
-  refine ⟨F₁, q, hq_le, ?_, ?_, ?_, ?_⟩
+  have hF₀_pm1 : ∀ k : ℕ, F₀.coeff k = 0 ∨ F₀.coeff k = 1 ∨ F₀.coeff k = -1 := by
+    intro k
+    dsimp [F₀]
+    rw [coeff_polyOfVec]
+    split_ifs with hk
+    · exact hδ_pm1 ⟨k, hk⟩
+    · exact Or.inl rfl
+  refine ⟨F₁, q, hq_le, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp [F₁]
     split_ifs
     · exact hF₀_dvd
     · exact dvd_neg.mpr hF₀_dvd
+  · intro k
+    dsimp [F₁]
+    split_ifs
+    · exact hF₀_pm1 k
+    · rw [coeff_neg]
+      rcases hF₀_pm1 k with h0 | h1 | hm1
+      · exact Or.inl (by simp [h0])
+      · exact Or.inr (Or.inr (by simp [h1]))
+      · exact Or.inr (Or.inl (by simp [hm1]))
   · dsimp [F₁]
     rcases hlc_pm1 with h1 | hm1
     · simp [h1]
@@ -340,7 +362,7 @@ theorem exists_amplified_monic_nullspace {n m d₀ d R : ℕ}
       InSymNullspace n d ψ ∧
       ψ ⟨n, Nat.lt_succ_self n⟩ = 1 ∧
       l1Norm ψ ≤ (m + 1 : ℤ) ^ R := by
-  obtain ⟨F₁, q, hqm, hdvd₁, htop₁, hgt₁, hnorm₁⟩ :=
+  obtain ⟨F₁, q, hqm, hdvd₁, _, htop₁, hgt₁, hnorm₁⟩ :=
     exists_monic_pm1_nullspace_poly hcard
   have hRq_le : R * q ≤ n := (Nat.mul_le_mul_left R hqm).trans hRm
   let Q : Polynomial ℤ := F₁ ^ R * X ^ (n - R * q)
@@ -415,15 +437,16 @@ lemma four_mul_add_two_le_two_pow {s : ℕ} (hs : 2 ≤ s) :
     omega
 
 /-- Explicit closed-form uniform infinite family for `boolAnd n`: for every dyadic block scale
-`s ≥ 2`, every convolution multiplicity `R ≥ 1`, every input length `n ≥ 4 * R * s * 2^(2 * s)`,
-and every error `0 ≤ ε` satisfying `2 * ε * 2^((3 * s + 2) * R) < 1`, no symmetric torus
-polynomial of total degree `≤ R * 2^s - 1` can `ε`-approximate `boolAnd n`. -/
+`s ≥ 4` (where `2^s > 3 * s + 2`), every convolution multiplicity `R ≥ 1`, every input length
+`n ≥ 4 * R * s * 2^(2 * s)`, and every error `0 ≤ ε` satisfying `2 * ε * 2^((3 * s + 2) * R) < 1`,
+no symmetric torus polynomial of total degree `≤ R * 2^s - 1` can `ε`-approximate `boolAnd n`. -/
 theorem not_isSymmetricTorusApprox_boolAnd_dyadic_family {s R n : ℕ} {ε : ℝ}
-    (hs : 2 ≤ s) (hR : 1 ≤ R)
+    (hs : 4 ≤ s) (hR : 1 ≤ R)
     (hn : 4 * R * s * 2 ^ (2 * s) ≤ n)
     (hε_nonneg : 0 ≤ ε)
     (hε_lt : 2 * ε * (2 : ℝ) ^ ((3 * s + 2) * R) < 1) :
     ¬ IsSymmetricTorusApprox (boolAnd n) (R * 2 ^ s - 1) ε := by
+  have hs2 : 2 ≤ s := le_trans (by decide : 2 ≤ 4) hs
   let m : ℕ := 4 * s * 2 ^ (2 * s)
   let d₀ : ℕ := 2 ^ s - 1
   have h2s_pos : 1 ≤ 2 ^ s := Nat.one_le_pow s 2 (by decide)
@@ -434,7 +457,7 @@ theorem not_isSymmetricTorusApprox_boolAnd_dyadic_family {s R n : ℕ} {ε : ℝ
       m + 2 = 4 * s * 2 ^ (2 * s) + 2 := rfl
       _ ≤ 4 * s * 2 ^ (2 * s) + 2 * 2 ^ (2 * s) := by omega
       _ = (4 * s + 2) * 2 ^ (2 * s) := by ring
-      _ ≤ 2 ^ (s + 2) * 2 ^ (2 * s) := Nat.mul_le_mul_right _ (four_mul_add_two_le_two_pow hs)
+      _ ≤ 2 ^ (s + 2) * 2 ^ (2 * s) := Nat.mul_le_mul_right _ (four_mul_add_two_le_two_pow hs2)
       _ = 2 ^ ((s + 2) + 2 * s) := (pow_add 2 (s + 2) (2 * s)).symm
       _ = 2 ^ (3 * s + 2) := by congr 1; omega
   have hexp : (m + 2) ^ ((d₀ + 1) * (d₀ + 1)) < 2 ^ (m + 1) := by
@@ -472,27 +495,5 @@ theorem not_isSymmetricTorusApprox_boolAnd_dyadic_family {s R n : ℕ} {ε : ℝ
       mul_le_mul_of_nonneg_left hpow_le (by linarith)
     exact lt_of_le_of_lt hmul_le hε_lt
   exact not_isSymmetricTorusApprox_boolAnd_tradeoff hε_nonneg hexp hRm hd_le herr
-
-/-- Polynomial-multiplicity specialization (`R = s^r`, `s ≥ 2`) of
-`not_isSymmetricTorusApprox_boolAnd_dyadic_family`: for every `r : ℕ`, every
-`n ≥ 4 * s^(r + 1) * 2^(2 * s)`, and every `0 ≤ ε` with `2 * ε * 2^((3 * s + 2) * s^r) < 1`, no
-symmetric torus polynomial of total degree `≤ s^r * 2^s - 1` can `ε`-approximate `boolAnd n`.
-(Along the matched boundary scale `n = Θ_r(s^(r + 1) * 2^(2 * s))` and
-`log₂(1/ε) = Θ_r((3 * s + 2) * s^r)` for fixed `r ≥ 1` as `s → ∞`, one has
-`log₂(1/ε) = Θ_r((log n)^(r + 1))` and `s^r * 2^s - 1 = Θ_r(√(n (log n)^(r - 1)))`.) -/
-theorem not_isSymmetricTorusApprox_boolAnd_quasipoly_family {s r n : ℕ} {ε : ℝ}
-    (hs : 2 ≤ s)
-    (hn : 4 * s ^ (r + 1) * 2 ^ (2 * s) ≤ n)
-    (hε_nonneg : 0 ≤ ε)
-    (hε_lt : 2 * ε * (2 : ℝ) ^ ((3 * s + 2) * s ^ r) < 1) :
-    ¬ IsSymmetricTorusApprox (boolAnd n) (s ^ r * 2 ^ s - 1) ε := by
-  have hs_pos : 1 ≤ s := by omega
-  have hR : 1 ≤ s ^ r := Nat.one_le_pow r s hs_pos
-  have hn' : 4 * (s ^ r) * s * 2 ^ (2 * s) ≤ n := by
-    have heq : 4 * (s ^ r) * s * 2 ^ (2 * s) = 4 * s ^ (r + 1) * 2 ^ (2 * s) := by
-      rw [pow_succ]; ring
-    rw [heq]
-    exact hn
-  exact not_isSymmetricTorusApprox_boolAnd_dyadic_family hs hR hn' hε_nonneg hε_lt
 
 end TruthMines.TorusPolynomialBounds
