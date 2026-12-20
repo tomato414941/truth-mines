@@ -1,4 +1,4 @@
-import TruthMines.RadoBoundedness.CubicRatioColouring
+import TruthMines.RadoBoundedness.AuxiliaryTiles
 
 /-!
 # Multiplicative tiles for small auxiliary primes
@@ -14,20 +14,7 @@ namespace TruthMines.RadoBoundedness
 
 namespace AuxiliaryUnitTiles
 
-private structure Tile where
-  digits : List ℕ
-  scales : List ℕ
-  deriving DecidableEq
-
-private def scale (p : ℕ) (T : Tile) {m : ℕ} (i : Fin m) : ZMod p := T.scales.getD i.val 1
-
-private def Covers (p m : ℕ) (T : Tile) : Prop :=
-  (∀ i : Fin m, scale p T i ≠ 0) ∧ ∀ x : ZMod p, x ≠ 0 →
-    ∃ i : Fin m, ∃ u ∈ T.digits, x = scale p T i * u
-
-private def Avoids {p : ℕ} (b c : ZMod p) (T : Tile) : Prop :=
-  ∀ u ∈ 0::T.digits, ∀ v ∈ 0::T.digits, ∀ w ∈ 0::T.digits,
-    (u : ZMod p) + b*v + c*w ≠ 0 ∨ (u = 0 ∧ v = 0 ∧ w = 0)
+open AuxiliaryDigitCertificate
 
 private lemma avoids_symm {p : ℕ} {b c : ZMod p} {T : Tile} (h : Avoids c b T) : Avoids b c T := by
   intro u hu v hv w hw
@@ -35,216 +22,91 @@ private lemma avoids_symm {p : ℕ} {b c : ZMod p} {T : Tile} (h : Avoids c b T)
   · left; intro heq; apply hne; linear_combination heq
   · exact Or.inr ⟨rfl, rfl, rfl⟩
 
-private def Good {p : ℕ} (b c : ZMod p) : Prop :=
-  b*c*(1+b)*(1+c)*(b+c)*(1+b+c) ≠ 0
-
-private lemma good_symm {p : ℕ} {b c : ZMod p} (h : Good b c) : Good c b := by
-  intro h0; apply h; linear_combination h0
-
 private def Certified (p m : ℕ) (tiles : List Tile) : Prop :=
   (∀ t ∈ tiles, Covers p m t) ∧ ∀ b c : ZMod p, Good b c → ∃ t ∈ tiles, Avoids b c t
 
-private def coversFast (p m : ℕ) (T : Tile) : Bool :=
-  (List.range m).all (fun i => T.scales.getD i 1 % p != 0) &&
-  let cov := (List.range m).flatMap fun i =>
-    let s := T.scales.getD i 1
-    T.digits.map fun u => (s * u) % p
-  (List.range (p - 1)).all fun r => cov.contains (r + 1)
+private theorem certified_of_ordered {p m : ℕ} (hp : p.Prime) {tiles : List Tile}
+    (hcov : tiles.all (checkTile p m) = true)
+    (hle : ∀ b c : ZMod p, Good b c → b.val ≤ c.val → ∃ t ∈ tiles, Avoids b c t) :
+    Certified p m tiles := by
+  refine ⟨fun t ht => covers_of_checkTile hp (List.all_eq_true.mp hcov t ht), ?_⟩
+  intro b c good
+  by_cases hbc : b.val ≤ c.val
+  · exact hle b c good hbc
+  · obtain ⟨t, ht, ha⟩ := hle c b (good_symm good) (by omega)
+    exact ⟨t, ht, avoids_symm ha⟩
 
-private theorem covers_of_coversFast {p m : ℕ} (hp : 0 < p) {T : Tile}
-    (h : coversFast p m T = true) : Covers p m T := by
-  let : NeZero p := ⟨hp.ne'⟩
-  simp only [coversFast, Bool.and_eq_true, List.all_eq_true, List.mem_range, bne_iff_ne] at h
-  refine ⟨fun i h0 => ?_, fun x hx => ?_⟩
-  · exact h.1 i.val i.isLt (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff _ p).mp h0))
-  · have hpos : 0 < x.val := Nat.pos_of_ne_zero (fun hv => hx ((ZMod.val_eq_zero x).mp hv))
-    have hlt : x.val - 1 < p - 1 := by have := x.val_lt; omega
-    have hmem := List.contains_iff_mem.mp (h.2 (x.val - 1) hlt)
-    rw [Nat.sub_add_cancel hpos] at hmem
-    obtain ⟨i, hi, hu⟩ := List.mem_flatMap.mp hmem
-    obtain ⟨u, hu', heq⟩ := List.mem_map.mp hu
-    refine ⟨⟨i, List.mem_range.mp hi⟩, u, hu', ?_⟩
-    have hcast := congrArg (Nat.cast : ℕ → ZMod p) heq
-    simp only [ZMod.natCast_mod, Nat.cast_mul, ZMod.natCast_zmod_val] at hcast
-    exact hcast.symm
-
-private def negMaskOf (p : ℕ) : List ℕ → ℕ
-  | [] => 0
-  | u :: us => negMaskOf p us ||| (1 <<< ((p - u % p) % p))
-
-private theorem testBit_negMaskOf {p : ℕ} {ds : List ℕ} {u : ℕ} (hu : u ∈ ds) :
-    (negMaskOf p ds).testBit ((p - u % p) % p) = true := by
-  induction ds with
-  | nil => simp at hu
-  | cons a ds ih =>
-    simp only [negMaskOf, Nat.testBit_or, Bool.or_eq_true]
-    rcases List.mem_cons.mp hu with rfl | hmem
-    · right
-      rw [Nat.testBit_shiftLeft]
-      simp
-    · left; exact ih hmem
-
-private def rowSafeMask (p b c : ℕ) (ds : List ℕ) (nmask : ℕ) : Bool :=
-  ds.all fun v => ds.all fun w => (v == 0 && w == 0) || !nmask.testBit ((b * v + c * w) % p)
-
-private theorem avoids_of_rowSafeMask {p : ℕ} (hp : 0 < p) {b c : ZMod p} {T : Tile}
-    (hnz : T.digits.all (fun u => u % p != 0) = true)
-    (hs : rowSafeMask p b.val c.val (0 :: T.digits) (negMaskOf p (0 :: T.digits)) = true) :
+private theorem avoids_of_residues {p m : ℕ} [NeZero p] {b c : ZMod p} {T : Tile}
+    (ht : checkTile p m T = true)
+    (hs : safeBlockMask p b.val c.val (0 :: T.digits) (negMaskOf p (0 :: T.digits)) = true) :
     Avoids b c T := by
-  let : NeZero p := ⟨hp.ne'⟩
-  simp only [List.all_eq_true, bne_iff_ne] at hnz
-  simp only [rowSafeMask, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true,
-    beq_iff_eq, Bool.not_eq_true'] at hs
-  intro u hu v hv w hw
-  by_cases eqn : (u : ZMod p) + b * v + c * w = 0
-  · right
-    rcases hs v hv w hw with ⟨rfl, rfl⟩ | hbit
-    · simp at eqn
-      rcases List.mem_cons.mp hu with rfl | hu'
-      · simp
-      · exact (hnz _ hu' (Nat.mod_eq_zero_of_dvd ((ZMod.natCast_eq_zero_iff u p).mp eqn))).elim
-    · exfalso
-      have H : -(u : ZMod p) = ↑(b.val * v + c.val * w) := by
-        push_cast
-        simp only [ZMod.natCast_zmod_val]
-        linear_combination -eqn
-      have hval : (p - u % p) % p = (b.val * v + c.val * w) % p := by
-        simpa only [ZMod.neg_val', ZMod.val_natCast] using congrArg ZMod.val H
-      have htrue := testBit_negMaskOf (p := p) hu
-      rw [hval] at htrue
-      exact Bool.noConfusion (htrue.symm.trans hbit)
-  · exact Or.inl eqn
+  simpa only [ZMod.natCast_zmod_val] using avoids_of_mask ht hs
+
+-- Only the upper triangle matters by symmetry in the last two coefficients.
+private def checkOrderedPairs (p : ℕ) (check : ℕ → ℕ → Bool) : Bool :=
+  (List.range p).all fun b =>
+    (List.range (p - b)).all fun d =>
+      let c := b + d
+      (b * c * (1 + b) * (1 + c) * (b + c) * (1 + b + c)) % p == 0 || check b c
+
+private theorem checkOrderedPairs_spec {p : ℕ} [NeZero p] {check : ℕ → ℕ → Bool}
+    (h : checkOrderedPairs p check = true) {b c : ZMod p} (good : Good b c) (hbc : b.val ≤ c.val) :
+    check b.val c.val = true := by
+  simp only [checkOrderedPairs, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at h
+  have hd : c.val - b.val < p - b.val := by have := c.val_lt; omega
+  have hpair := h b.val b.val_lt (c.val - b.val) hd
+  rw [Nat.add_sub_of_le hbc] at hpair
+  exact hpair.resolve_left (good_mod good)
 
 private def verifyPairsRows (p : ℕ) (tiles : Array Tile) (nonempty : 0 < tiles.size)
     (rows : Array ℕ) : Bool :=
   let masks := tiles.map (fun T => negMaskOf p (0 :: T.digits))
-  (List.range p).all fun b =>
+  checkOrderedPairs p fun b c =>
     let row := rows.getD b 0
-    (List.range (p - b)).all fun d =>
-      let c := b + d
-      (b * c * (1 + b) * (1 + c) * (b + c) * (1 + b + c)) % p == 0 ||
-        let idx := ((row >>> (5 * c)) % 32) % tiles.size
-        have hlt : idx < tiles.size := Nat.mod_lt _ nonempty
-        rowSafeMask p b c (0 :: tiles[idx].digits) (masks[idx]'(by simp [masks, hlt]))
+    let idx := ((row >>> (5 * c)) % 32) % tiles.size
+    have hlt : idx < tiles.size := Nat.mod_lt _ nonempty
+    safeBlockMask p b c (0 :: tiles[idx].digits) (masks[idx]'(by simp [masks, hlt]))
 
-private theorem certified_from_rows_fast {p m : ℕ} (hp : 0 < p)
+private theorem certified_from_rows_fast {p m : ℕ} (hp : p.Prime)
     (tiles : Array Tile) (nonempty : 0 < tiles.size) (rows : Array ℕ)
-    (hcov : tiles.toList.all (fun T => coversFast p m T && T.digits.all (fun u => u % p != 0)) = true)
+    (hcov : tiles.toList.all (checkTile p m) = true)
     (check : verifyPairsRows p tiles nonempty rows = true) :
     Certified p m tiles.toList := by
-  let : NeZero p := ⟨hp.ne'⟩
-  simp only [List.all_eq_true, Bool.and_eq_true] at hcov
-  refine ⟨fun t ht => covers_of_coversFast hp (hcov t ht).1, ?_⟩
-  have hle : ∀ b c : ZMod p, Good b c → b.val ≤ c.val → ∃ t ∈ tiles.toList, Avoids b c t := by
-    intro b c good hbc
-    have h : (b.val * c.val * (1 + b.val) * (1 + c.val) * (b.val + c.val) * (1 + b.val + c.val)) % p ≠ 0 := by
-      intro h0
-      apply good
-      have hh := (ZMod.natCast_eq_zero_iff _ p).mpr (Nat.dvd_of_mod_eq_zero h0)
-      push_cast at hh
-      simpa only [ZMod.natCast_zmod_val] using hh
-    simp only [verifyPairsRows, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at check
-    have hd : c.val - b.val < p - b.val := by have := c.val_lt; omega
-    have hpair := check b.val b.val_lt (c.val - b.val) hd
-    have hc_eq : b.val + (c.val - b.val) = c.val := Nat.add_sub_of_le hbc
-    simp only [hc_eq] at hpair
-    have hs := hpair.resolve_left h
-    let idx := (((rows[b.val]?.getD 0) >>> (5 * c.val)) % 32) % tiles.size
-    have hlt : idx < tiles.size := Nat.mod_lt _ nonempty
-    have hmem : tiles[idx] ∈ tiles.toList := Array.getElem_mem_toList hlt
-    refine ⟨tiles[idx], hmem, avoids_of_rowSafeMask hp (List.all_eq_true.mpr (hcov _ hmem).2) ?_⟩
-    simpa [Array.getElem_map] using hs
-  intro b c good
-  by_cases hbc : b.val ≤ c.val
-  · exact hle b c good hbc
-  · obtain ⟨t, ht, ha⟩ := hle c b (good_symm good) (by omega)
-    exact ⟨t, ht, avoids_symm ha⟩
+  let : Fact p.Prime := ⟨hp⟩
+  apply certified_of_ordered hp hcov
+  intro b c good hbc
+  unfold verifyPairsRows at check
+  have hs := checkOrderedPairs_spec check good hbc
+  let idx := (((rows[b.val]?.getD 0) >>> (5 * c.val)) % 32) % tiles.size
+  have hlt : idx < tiles.size := Nat.mod_lt _ nonempty
+  have hmem : tiles[idx] ∈ tiles.toList := Array.getElem_mem_toList hlt
+  refine ⟨tiles[idx], hmem, avoids_of_residues (List.all_eq_true.mp hcov _ hmem) ?_⟩
+  simpa [Array.getElem_map] using hs
 
 private def verifyPairsAny (p : ℕ) (tiles : List Tile) : Bool :=
   let pairs := tiles.map (fun T => (0 :: T.digits, negMaskOf p (0 :: T.digits)))
-  (List.range p).all fun b =>
-    (List.range (p - b)).all fun d =>
-      let c := b + d
-      (b * c * (1 + b) * (1 + c) * (b + c) * (1 + b + c)) % p == 0 ||
-        pairs.any fun pm => rowSafeMask p b c pm.1 pm.2
+  checkOrderedPairs p fun b c => pairs.any fun pm => safeBlockMask p b c pm.1 pm.2
 
-private theorem certified_any_fast {p m : ℕ} (hp : 0 < p) (tiles : List Tile)
-    (hcov : tiles.all (fun T => coversFast p m T && T.digits.all (fun u => u % p != 0)) = true)
+private theorem certified_any_fast {p m : ℕ} (hp : p.Prime) (tiles : List Tile)
+    (hcov : tiles.all (checkTile p m) = true)
     (check : verifyPairsAny p tiles = true) :
     Certified p m tiles := by
-  let : NeZero p := ⟨hp.ne'⟩
-  simp only [List.all_eq_true, Bool.and_eq_true] at hcov
-  refine ⟨fun t ht => covers_of_coversFast hp (hcov t ht).1, ?_⟩
-  have hle : ∀ b c : ZMod p, Good b c → b.val ≤ c.val → ∃ t ∈ tiles, Avoids b c t := by
-    intro b c good hbc
-    have h : (b.val * c.val * (1 + b.val) * (1 + c.val) * (b.val + c.val) * (1 + b.val + c.val)) % p ≠ 0 := by
-      intro h0
-      apply good
-      have hh := (ZMod.natCast_eq_zero_iff _ p).mpr (Nat.dvd_of_mod_eq_zero h0)
-      push_cast at hh
-      simpa only [ZMod.natCast_zmod_val] using hh
-    simp only [verifyPairsAny, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at check
-    have hd : c.val - b.val < p - b.val := by have := c.val_lt; omega
-    have hpair := check b.val b.val_lt (c.val - b.val) hd
-    have hc_eq : b.val + (c.val - b.val) = c.val := Nat.add_sub_of_le hbc
-    simp only [hc_eq] at hpair
-    have hs := hpair.resolve_left h
-    obtain ⟨pm, hpm, hsafe⟩ := List.any_eq_true.mp hs
-    obtain ⟨T, hT, rfl⟩ := List.mem_map.mp hpm
-    exact ⟨T, hT, avoids_of_rowSafeMask hp (List.all_eq_true.mpr (hcov T hT).2) hsafe⟩
-  intro b c good
-  by_cases hbc : b.val ≤ c.val
-  · exact hle b c good hbc
-  · obtain ⟨t, ht, ha⟩ := hle c b (good_symm good) (by omega)
-    exact ⟨t, ht, avoids_symm ha⟩
+  let : Fact p.Prime := ⟨hp⟩
+  apply certified_of_ordered hp hcov
+  intro b c good hbc
+  unfold verifyPairsAny at check
+  have hs := checkOrderedPairs_spec check good hbc
+  obtain ⟨pm, hpm, hsafe⟩ := List.any_eq_true.mp hs
+  obtain ⟨T, hT, rfl⟩ := List.mem_map.mp hpm
+  exact ⟨T, hT, avoids_of_residues (List.all_eq_true.mp hcov T hT) hsafe⟩
 
 private theorem from_tiles {p m : ℕ} (hp : p.Prime) (hm : 0 < m) {tiles : List Tile}
     (cert : Certified p m tiles) {a b c : ℤ}
     (h : ¬(p : ℤ) ∣ a*b*c*(a+b)*(a+c)*(b+c)*(a+b+c)) : AvoidsThree a b c m := by
-  classical
-  let : Fact p.Prime := ⟨hp⟩
-  let A : ZMod p := a
-  let B : ZMod p := b/A
-  let C : ZMod p := c/A
-  have prod : A*(b : ZMod p)*c*(A+b)*(A+c)*(b+c)*(A+b+c) ≠ 0 := by
-    intro H
-    apply h
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
-    push_cast
-    exact H
-  have ha : A ≠ 0 := by intro H; simp [H] at prod
-  have hb : B*A=b := div_mul_cancel₀ _ ha
-  have hc : C*A=c := div_mul_cancel₀ _ ha
-  have good : Good B C := by
-    intro H
-    apply prod
-    rw [←hb,←hc]
-    linear_combination A^7*H
-  obtain ⟨T,ht,ok⟩ := cert.2 B C good
-  obtain ⟨nz,cov⟩ := cert.1 T ht
-  let f (x : ZMod p) : Fin m := if h : x=0 then ⟨0,hm⟩ else (cov x h).choose
-  have member (i : Fin m) (x : ZMod p) (h : x=0 ∨ f x=i) :
-      ∃ u ∈ 0::T.digits, x=scale p T i*u := by
-    by_cases hx : x=0
-    · exact ⟨0,by simp,by simp [hx]⟩
-    · have hi := h.resolve_left hx
-      have hx' := (cov x hx).choose_spec
-      change ∃ u ∈ T.digits, x=scale p T (cov x hx).choose*u at hx'
-      rw [show (cov x hx).choose=i by simpa [f,hx] using hi] at hx'
-      obtain ⟨u,hu,hxu⟩ := hx'
-      exact ⟨u,List.mem_cons_of_mem _ hu,hxu⟩
-  apply avoidsThree_of_first_digit hp f
-  intro i x y z hx hy hz hn eq
-  obtain ⟨u,hu,rfl⟩ := member i x hx
-  obtain ⟨v,hv,rfl⟩ := member i y hy
-  obtain ⟨w,hw,rfl⟩ := member i z hz
-  rcases ok u hu v hv w hw with hbad | ⟨rfl,rfl,rfl⟩
-  · apply hbad
-    change A*(_*_) + (b : ZMod p)*(_*_) + (c : ZMod p)*(_*_) = 0 at eq
-    rw [←hb,←hc] at eq
-    have H : (A*scale p T i)*((u : ZMod p)+B*v+C*w)=0 := by linear_combination eq
-    exact (mul_eq_zero.mp H).resolve_left (mul_ne_zero ha (nz i))
-  · simp at hn
+  refine avoids_of_safe hp ?_ h
+  intro B C good
+  obtain ⟨T, ht, ok⟩ := cert.2 B C good
+  exact safe_of_tile hp hm (cert.1 T ht) ok
 
 private theorem checked2 : Certified 2 1 [⟨[1], [1]⟩] :=
   certified_any_fast (by decide) _ (by decide +kernel) (by decide +kernel)

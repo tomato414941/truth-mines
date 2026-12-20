@@ -37,64 +37,6 @@ private def holds (vs : Array Nat) (lit : Int) (m : Expr) : Expr :=
 private def trueRefl : Expr :=
   mkApp2 (.const ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
 
-private def replay (bytes : ByteArray) : CoreM Expr := do
-  let data ← unpack bytes
-  let some count := data[0]? | throwError "missing vertex count"
-  let vs := #[0] ++ data.extract 1 (count+1)
-  let mut index : Std.HashMap Nat Nat := {}
-  for i in [1:vs.size] do index := index.insert vs[i]! i
-  let base := mkPrivateName (← getEnv) `Lower14.windowRup
-  let mut tab : Array Clause := #[default]
-  let mut k := count+1
-  while k < data.size do
-    let tag := data[k]!
-    k := k+1
-    if tag=0 then
-      let a := data[k]!
-      let b := data[k+1]!
-      let c := data[k+2]!
-      k := k+3
-      let ids := ([a,b,c].filter (· != 0)).eraseDups
-      let ls := ids.toArray.map fun (i : Nat) => -Int.ofNat i
-      let redAt (i : Nat) := mkBVar (ids.length-1-ids.idxOf (if i=0 then c else i))
-      let body := mkAppN (mkConst ``Model.edge) #[mkBVar ids.length,
-        mkNatLit vs[a]!, mkNatLit vs[b]!, mkNatLit vs[c]!, trueRefl, redAt a, redAt b, redAt c]
-      tab := tab.push (← store ``Model (holds vs) base ls tab.size body)
-    else if tag=1 then
-      let n := data[k]!
-      k := k+1
-      let ls ← #[16,56,196,686,2401].mapM fun w => do
-        let some i := index[w*n]? | throwError "missing window vertex {w*n}"
-        pure (i : Int)
-      let body := mkAppN (mkConst ``Model.window)
-        (#[mkBVar 5, mkNatLit n, trueRefl] ++ (Array.range 5).reverse.map mkBVar)
-      tab := tab.push (← store ``Model (holds vs) base ls tab.size body)
-    else
-      let mut ls := #[]
-      for _ in [:tag-2] do
-        let code := data[k]!
-        k := k+1
-        let lit : Int := code/2
-        ls := ls.push (if code%2=0 then lit else -lit)
-      let n := data[k]!
-      k := k+1
-      let mut prev := tab.size
-      let mut hints := #[]
-      for _ in [:n] do
-        let diff := data[k]!
-        k := k+1
-        prev := if diff % 2 = 0 then prev + diff/2 else prev - (diff+1)/2
-        hints := hints.push prev
-      let cl ← derive ``Model (holds vs) base tab tab.size ls hints.toList
-      if ls.isEmpty then return mkConst cl.name
-      tab := tab.push cl
-  throwError "missing final empty clause"
-
-elab "replay_five_window " path:str : term => do
-  let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
-  let bytes ← IO.FS.readBinFile (dir / path.getString)
-  liftM (replay bytes)
-
 private structure WindowChunkState where
   vs : Array Nat
   index : Std.HashMap Nat Nat
@@ -108,6 +50,8 @@ deriving Inhabited
 private initialize windowChunkExt : EnvExtension (Option WindowChunkState) ←
   registerEnvExtension (pure none)
 
+-- Use one init/step/finish sequence per importing file. The generated
+-- clause names are private to that module and finish clears the replay state.
 elab "replay_five_window_init " path:str : command => liftCoreM do
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
   let bytes ← IO.FS.readBinFile (dir / path.getString)

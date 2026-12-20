@@ -138,8 +138,7 @@ private lemma sparse_sum {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x ≤
   have sy := high_bound y
   have heq := short_carry (by omega) (by omega) (by omega) hd
   rcases heq with heq | heq | heq
-  · -- y + sparse x + sparse z - highDigit y = -(2*w+1) => y ≤ -w + 11 => impossible if w ≥ 12!
-    -- Even for w ≥ 9: y ≤ -2*w - 1 + 12 = 11 - 2*w ≤ -7, so y ≤ -7 and highDigit y = 0 (since y ≤ -7)!
+  · -- The negative carry forces y ≤ 11 - 2*w ≤ -7, so highDigit y is 2.
     have hhy : highDigit y = 2 := by unfold highDigit; split_ifs <;> omega
     rw [hhy] at heq
     have hx_ran : ((-2 ≤ x ∧ x ≤ -1) ∧ sparse x = -5) ∨ (x = 5 ∧ sparse x = -3) := by

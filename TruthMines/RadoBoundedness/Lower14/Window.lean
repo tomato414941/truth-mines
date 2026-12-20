@@ -13,6 +13,8 @@ set_option autoImplicit false
 
 namespace TruthMines.RadoBoundedness.Lower14.Window
 
+-- The empty clause is record 51,282. Each command checks at most
+-- 1,000 records under the default budget. Finish requires the empty clause.
 replay_five_window_init "five-window.rup"
 replay_five_window_step 1000
 replay_five_window_step 1000

@@ -55,10 +55,10 @@ def derive (model : Name) (holds : Int → Expr → Expr) (base : Name) (tab : A
         break
       if !pos.contains (-j) then
         openCount := openCount + 1
-        if openCount > 1 then
-          throwError "nonunit premise {h} at clause {id}"
         p := j
+    -- A later literal can satisfy the clause even after two open literals.
     if skip then continue
+    if openCount > 1 then throwError "nonunit premise {h} at clause {id}"
     -- For a unit clause we temporarily assume the negation of its last literal.
     let d := if p = 0 then depth-1 else depth
     let mut proof := mkApp (mkConst premise.name) (mkBVar d)

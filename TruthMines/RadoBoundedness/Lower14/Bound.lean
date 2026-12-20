@@ -12,6 +12,8 @@ set_option autoImplicit false
 
 namespace TruthMines.RadoBoundedness
 
+-- The empty clause is record 26,433. Each command checks at most
+-- 1,000 records under the default budget. Finish requires the empty clause.
 replay_14_init "four-colour-refutation.lrat"
 replay_14_step 1000
 replay_14_step 1000
