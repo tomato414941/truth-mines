@@ -54,9 +54,6 @@ lemma avg_abs [Nonempty X] {f : X → ℝ} (hf : ∀ x, |f x| ≤ 1) : |𝔼 x, 
 
 variable {G : Type*} [Group G] [Fintype G] {n : ℕ}
 
-lemma avg_left (g : G) (f : G → ℝ) : (𝔼 x, f (g*x)) = 𝔼 x, f x :=
-  Fintype.expect_equiv (Equiv.mulLeft g) _ _ fun _ => rfl
-
 lemma avg_right (g : G) (f : G → ℝ) : (𝔼 x, f (x*g)) = 𝔼 x, f x :=
   Fintype.expect_equiv (Equiv.mulRight g) _ _ fun _ => rfl
 

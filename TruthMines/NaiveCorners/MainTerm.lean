@@ -39,7 +39,7 @@ private lemma divide_mean (d : ℝ) (hd : 0 ≤ d) (f : X → ℝ) :
 private lemma pos_mean (f : X → ℝ) (hf : ∀ i, 0 ≤ f i) (i : X) (hi : 0 < f i) :
     0 < 𝔼 j, f j := by
   rw [Fintype.expect_eq_sum_div_card]
-  exact div_pos (sum_pos' (fun j _ => hf j) ⟨i,mem_univ _,hi⟩) (by positivity)
+  exact div_pos (sum_pos' (fun j _ => hf j) ⟨i,mem_univ _,hi⟩) (Nat.cast_pos.mpr Fintype.card_pos)
 
 lemma path_bound (f : X → X → ℝ) (hf : ∀ x y, 0 ≤ f x y) :
     (𝔼 x, 𝔼 y, f x y)^3 ≤ 𝔼 x, 𝔼 y, f x y * ((𝔼 z, f z y) * (𝔼 z, f x z)) := by
