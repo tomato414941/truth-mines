@@ -198,4 +198,146 @@ theorem diagonal_counterexample (T : Presentation)
   exact empty_cone T hp h (hv.trans hx)
 
 
+/- The five states are silent start, reporting start, comparison, yes, no.
+On the first tick a report checks the two initial zeroes, leaving the code
+in place. The comparison then consumes three bits at a time. -/
+
+private def tick5 (q : Fin 5) (x p w : Option Bool) :
+    Fin 5 × Bool × Bool × Bool :=
+  if q = 2 then
+    match p with
+    | none => (3, false, false, false)
+    | some b =>
+      if x = some b ∧ w = some b then (2, true, true, true)
+      else (4, false, false, false)
+  else if q = 3 ∨ q = 4 then (q, false, false, false)
+  else if x = some true then (3, false, false, false)
+  else if q = 1 ∧ x = some false ∧ w = some false then (2, true, false, true)
+  else (4, false, false, false)
+
+def reader : Reader where
+  states := 5
+  start b := if b then 1 else 0
+  tick := tick5
+  accept q := decide (q = 3)
+
+private theorem yes (n : ℕ) (x p w : Word) : reader.run n ⟨3, by decide⟩ x p w = true := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact ih
+
+private theorem no (n : ℕ) (x p w : Word) : reader.run n ⟨4, by decide⟩ x p w = false := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact ih
+
+private theorem compare_bits (n : ℕ) (x p w : Word) (hn : x.length < n) :
+    reader.run n ⟨2, by decide⟩ x p w = true ↔ p <+: x ∧ p <+: w := by
+  induction n generalizing x p w with
+  | zero => omega
+  | succ n ih =>
+    cases p with
+    | nil =>
+      change reader.run n ⟨3, by decide⟩ x [] w = true ↔ _
+      simp [yes]
+    | cons b p =>
+      cases x with
+      | nil =>
+        change reader.run n ⟨4, by decide⟩ [] (b :: p) w = true ↔ _
+        simp [no]
+      | cons a x =>
+        cases w with
+        | nil =>
+          cases a <;> cases b <;>
+            change reader.run n ⟨4, by decide⟩ _ _ [] = true ↔ _ <;> simp [no]
+        | cons c w =>
+          have hx : x.length < n := by simpa using hn
+          have hs := ih x p w hx
+          cases a <;> cases b <;> cases c <;>
+            first
+            | change reader.run n ⟨2, by decide⟩ x p w = true ↔ _
+              simpa [List.cons_prefix_cons] using hs
+            | change reader.run n ⟨4, by decide⟩ _ _ _ = true ↔ _
+              simp [no, List.cons_prefix_cons]
+
+
+/-- The reader accepts a fallback input or a simultaneous prefix match. -/
+theorem reader_correct (x p w : Word) (b : Bool) :
+    reader.run (x.length + 2) (reader.start b) x p w = true ↔
+      x.head? = some true ∨ (b = true ∧ cone p <+: x ∧ cone p <+: w) := by
+  cases x with
+  | nil =>
+    cases b <;> change reader.run 1 ⟨4, by decide⟩ [] p w = true ↔ _ <;> simp [no, cone]
+  | cons a x =>
+    cases a with
+    | true =>
+      cases b <;> change reader.run (x.length + 2) ⟨3, by decide⟩ (true :: x) p w =
+        true ↔ _ <;> simp [yes]
+    | false =>
+      cases b with
+      | false =>
+        change reader.run (x.length + 2) ⟨4, by decide⟩ (false :: x) p w = true ↔ _
+        simp [no]
+      | true =>
+        cases w with
+        | nil =>
+          change reader.run (x.length + 2) ⟨4, by decide⟩ (false :: x) p [] = true ↔ _
+          simp [no, cone]
+        | cons c w =>
+          cases c with
+          | true =>
+            change reader.run (x.length + 2) ⟨4, by decide⟩ (false :: x) p
+              (true :: w) = true ↔ _
+            simp [no, cone, List.cons_prefix_cons]
+          | false =>
+            change reader.run (x.length + 2) ⟨2, by decide⟩ x p w = true ↔ _
+            rw [compare_bits _ _ _ _ (by omega)]
+            simp [cone, List.cons_prefix_cons]
+
+/-- The t-index in Recognizes is the time of the report. Time zero also
+works for the initial-1 cylinder, independently of the printer's state. -/
+theorem recognizes_diagonal (E : Printer) : Recognizes E reader (diagonal E) := by
+  intro x
+  constructor
+  · rintro (h | ⟨t, ht, p, w, ⟨hr, rfl, rfl⟩, hx, hw⟩)
+    · exact ⟨0, Nat.zero_le _, (reader_correct _ _ _ _).mpr (.inl h)⟩
+    · exact ⟨t, ht, (reader_correct _ _ _ _).mpr (.inr ⟨hr, hx, hw⟩)⟩
+  · rintro ⟨t, ht, h⟩
+    rcases (reader_correct _ _ _ _).mp h with hx | ⟨hr, hx, hw⟩
+    · exact .inl hx
+    · exact .inr ⟨t, ht, _, _, ⟨hr, rfl, rfl⟩, hx, hw⟩
+
+/-- The same witness works for every definition, and for every extension
+of the reserved prefix of length one more than the definition. -/
+theorem negative_answer : NegativeAnswer :=
+  fun T => ⟨diagonal T.enum, diagonal_counterexample T ⟨reader, recognizes_diagonal T.enum⟩⟩
+
+
+/-- Even restricting the test languages to the concrete two-phase machines
+and allowing a separate prefix length *chosen with each definition* cannot
+make the proposed property hold. The case with fixed offset one is Problem
+2.4 under the convention of Theorem 2.2. -/
+def CoversInfiniteLanguages (T : Presentation) : Prop :=
+  ∀ L : Language, (∃ E R, Recognizes E R L) →
+    (∀ n : ℕ, ∃ x : Word, n ≤ x.length ∧ x ∈ L) →
+    ∃ p ∈ T.syntaxSet, T.meaning p = L ∧ ∃ k : ℕ, p.length < k ∧
+      ∀ w : Word, w.length = k → Excluded (T.meaning p) w → T.enum.Prints p w
+
+/-- Krajíček's Problem 2.4 has a negative answer already on the indicated
+subclass of infinite deterministic polynomial-time languages. -/
+theorem problem_2_4 : ¬ ∃ T : Presentation, CoversInfiniteLanguages T := by
+  rintro ⟨T, hT⟩
+  obtain ⟨L, ⟨R, hr⟩, h1, _, hmiss⟩ := negative_answer T
+  have hinf : ∀ n : ℕ, ∃ x : Word, n ≤ x.length ∧ x ∈ L := by
+    intro n
+    exact ⟨true :: List.replicate n false, by simp, h1 _⟩
+  obtain ⟨p, hp, he, k, hk, hc⟩ := hT L ⟨T.enum, R, hr⟩ hinf
+  let v := List.replicate (k - (p.length + 1)) false
+  have hv : (cone p ++ v).length = k := by
+    simp only [cone, v, List.length_append, List.length_cons, List.length_replicate]
+    omega
+  obtain ⟨hexc, hn⟩ := hmiss p hp (by rw [he]; exact fun _ => Iff.rfl) v
+  exact hn (hc _ hv hexc)
+
+
 end TruthMines.PrefixExclusions
