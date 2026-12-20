@@ -181,6 +181,25 @@ private lemma discrepancy_after_erasing {X Q : ℕ} (hX : 1 ≤ X) (hQ : Q * Q �
     (hm.trans (residue_second_moment hX hQ a)) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
     (Nat.cast_nonneg _)))
 
+/-- With tests through a power at most one half, the cost of deleting D
+is uniform in D and in all maximizing residue classes. -/
+theorem primeSelectionDiscrepancy_after_erasing {X : ℕ} (hX1 : 1 ≤ X)
+    {θ : ℝ} (hθ : θ ≤ 1 / 2) (P D : Finset ℕ) (δ : ℝ) :
+    (∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ θ⌋₊, primeSelectionDiscrepancy X q (P \ D) δ) ≤
+      (∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ θ⌋₊, primeSelectionDiscrepancy X q P δ) +
+        Real.log ((2 * X : ℕ) : ℝ) *
+          Real.sqrt (D.card * (3 * (X : ℝ) * (1 + Real.log X) ^ 4)) := by
+  let Q := ⌊(X : ℝ) ^ θ⌋₊
+  have hle : (Q : ℝ) ≤ Real.sqrt (X : ℝ) := by
+    rw [Real.sqrt_eq_rpow]
+    exact (Nat.floor_le (by positivity : (0 : ℝ) ≤ (X : ℝ) ^ θ)).trans
+      (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hX1) hθ)
+  have hsq : (Q : ℝ) * Q ≤ X := by
+    rw [← sq]
+    exact (pow_le_pow_left₀ (Nat.cast_nonneg _) hle 2).trans_eq (Real.sq_sqrt (Nat.cast_nonneg _))
+  have hQ : Q * Q ≤ X := by exact_mod_cast hsq
+  exact discrepancy_after_erasing hX1 hQ P D δ
+
 /-- For every selection and every further deletion destroying all prime pairs
 at distance at most 240, either the original selection has substantial bias in
 reduced progressions or the deletion has substantial cardinality. There is no
@@ -199,16 +218,7 @@ theorem primePairCover240_of_certificate (hCert : Witness49Certificate)
   refine ⟨max 1 N, ?_⟩
   intro X hX P D δ hd hd' hn
   have hX1 : 1 ≤ X := by omega
-  let Q := ⌊(X : ℝ) ^ θ⌋₊
-  have hle : (Q : ℝ) ≤ Real.sqrt (X : ℝ) := by
-    rw [Real.sqrt_eq_rpow]
-    exact (Nat.floor_le (by positivity : (0 : ℝ) ≤ (X : ℝ) ^ θ)).trans
-      (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hX1) hθ)
-  have hsq : (Q : ℝ) * Q ≤ X := by
-    rw [← sq]
-    exact (pow_le_pow_left₀ (Nat.cast_nonneg _) hle 2).trans_eq (Real.sq_sqrt (Nat.cast_nonneg _))
-  have hQ : Q * Q ≤ X := by exact_mod_cast hsq
   exact (hw X (by omega) (P \ D) δ hd hd' hn).trans_le
-    (discrepancy_after_erasing hX1 hQ P D δ)
+    (primeSelectionDiscrepancy_after_erasing hX1 hθ P D δ)
 
 end TruthMines.UnconditionalPrimeGaps

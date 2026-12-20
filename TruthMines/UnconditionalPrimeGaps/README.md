@@ -5,10 +5,10 @@ sufficiently large interval $(X,2X]$, assign **each shift its own set**
 $P_h$ of retained primes and its own retention fraction $\delta_h$.
 The sets may depend on $X$ and on one another. The result gives a
 translate with two selected primes and a prescribed neighborhood containing
-no primes outside the tuple. At full density we obtain a recurrent gap
-in $\{2a,4a,\ldots,240a\}$ with unbounded preceding gaps, for each
-positive integer $a$. For a common selection we bound the cost
-of subsequently destroying every pair at distance at most 240.
+no primes outside the tuple. For one sequence of selected primes, we
+obtain a recurrent gap in $\{2a,4a,\ldots,240a\}$ with unbounded preceding
+gaps for each positive integer $a$. We allow further targeted deletions
+at a quantified cost.
 
 The proof has a [Lean reduction](UnconditionalPrimeGap240.lean) and a
 [finite rational certificate](../../certificates/unconditional-prime-gaps/README.md).
@@ -61,30 +61,48 @@ a test strictly below the square-root level. A count of omissions alone
 does not give the test. The exponent $A$ is large because the
 sieve uses a divisor-weighted estimate. This is an asymptotic result.
 
-## Recurrent gaps after large gaps
+## Recurrent gaps after large gaps in the selected sequence
 
-For the ordinary primes,
-[the recurrent-gap theorem](RecurrentGaps.lean) states that for every integer
-$a\ge1$ there is **one** $1\le d\le120$ such that for every $L$ there exists
-an index $i$ with
+Let $S$ be any set of primes. Suppose that for arbitrarily large integers
+$X$ there exist a finite reference selection $P$, a finite deletion $E$
+and a number $\gamma\le\delta\le1$ such that $S$ contains every prime
+in $(P\setminus E)\cap(X,2X]$ and
 
 $$
- p_{i+1}-p_i>L,\qquad p_{i+2}-p_{i+1}=2ad .
+ D_\theta(X,P,\delta)+\log(2X)\sqrt{3X|E|(1+\log X)^4}
+ \le X/(\log X)^A .
 $$
 
-Here the $p_i$ enumerate all primes in increasing order, starting at $p_0=2$.
-This reduces the upper endpoint $246a$ in the first intersection of
-[Ahmad, Theorem 3](https://hexagonmath.org/pdf/2612.03963v1#page=2)
-to $240a$. The second intersection and the density bounds in that paper
-are separate questions. We do not claim optimality of $240a$.
+The witnesses can change with $X$. There are no conditions on the other
+primes in $S$. In particular one may take $P=S\cap(X,2X]$ and no deletion.
+A nonzero deletion can be targeted after seeing all the primes and pairs.
+If the first term is at most half the budget, the remaining half covers
+$|E|\le X^b$ for any fixed $b<1$ and all sufficiently large $X$, since
+$X^{(1+b)/2}(\log X)^3=o(X/(\log X)^A)$.
+
+[The recurrent-gap theorem](RecurrentGaps.lean) proves that the increasing
+enumeration $s_0,s_1,\ldots$ of the primes in $S$ is infinite and has this
+property. For every integer $a\ge1$ there is **one** $1\le d\le120$ such
+that for every $L$ there exists an index $i$ with
+
+$$
+ s_{i+1}-s_i>L,\qquad s_{i+2}-s_{i+1}=2ad .
+$$
+
+The index and the three primes can depend on $L$. The integer $d$ can
+depend on $a$ and $S$. Consecutiveness is tested in $S$.
 
 Multiply the 49 shifts by $a$. This preserves their cardinality and
-cannot increase the number of occupied residues at any prime. Retain
-every prime and take $M=L+240a$. The first two ordinary primes at or
-above $n$ necessarily lie in the translated tuple, and their predecessor
-is below $n-L$. All shifts of the original tuple are even and at most 240.
-The first internal gap is therefore $2ad$ for some $1\le d\le120$.
-Finiteness gives one $d$ valid for unbounded $L$ and hence for every $L$.
+cannot increase the number of occupied residues at any prime. Take
+$M=L+240a$ and a sufficiently large window passing the test.
+The deletion estimate below transfers the distribution condition to
+$P\setminus E$. The first two primes of $S$ at or above $n$ necessarily
+lie in the translated tuple, and their predecessor in $S$ is below
+$n-L$. Even if these first two include extra primes of $S$, the
+isolation statement applies to **all** primes. Every original shift is
+even and at most 240. The first internal gap is therefore $2ad$ for
+some $1\le d\le120$. Finiteness fixes a single $d$ along an unbounded
+sequence of $L$, hence for every $L$.
 
 The isolation uses the congruence construction of
 [Ahmad, Lemma 6](https://hexagonmath.org/pdf/2612.03963v1#page=4)
@@ -147,6 +165,15 @@ $QX\log^2(2X)$ for $Q=\lfloor X^\theta\rfloor$. Cauchy–Schwarz gives
 $D_\theta\le Q\sqrt X\log(2X)$. The modulus-one estimate for ordinary
 primes converts the logarithmic weights into the cardinality bound.
 
+This also gives examples for the infinite sequence theorem. Independently
+choose $R_k$ as above in each sufficiently large window
+$(2^k,2^{k+1}]$ with $\delta=2499/2500$ and $\theta=12499/25000$.
+The windows are disjoint, so their union has the prescribed limiting
+retention fraction on these windows. One can then erase up to $(2^k)^b$
+elements per window for fixed $b<1$ and add back arbitrary primes.
+Every resulting sequence satisfies the hypothesis. This example follows
+from the finite existence theorem and the elementary cost comparison above.
+
 Consequently [`primeSelectionSeparation240_of_certificate`](PrimeSelectionSeparation.lean)
 chooses one such $R$ before **all** competing sets and deletions. At the
 parameters of the theorem, every $P$ with no close pair has discrepancy
@@ -197,6 +224,18 @@ $J/I>25000/6247\ge4M$. The proof uses rational comparisons throughout.
 
 ## Relation to prior work
 
+* [Ahmad, Theorem 3](https://hexagonmath.org/pdf/2612.03963v1#page=2)
+  gives the first intersection with $\{2a,4a,\ldots,246a\}$ for ordinary
+  primes. The result here covers selected sequences and gives $240a$.
+  No priority is claimed for the ordinary specialization. In fact the
+  [average in Song and Yue, Definition 3.529](https://hexagonmath.org/pdf/2612.02650v1#page=106)
+  appears to give an ordinary endpoint of $158a$ with the same congruence
+  argument. Their [Definitions 4.225 and 4.230](https://hexagonmath.org/pdf/2612.02650v1#page=424)
+  allow an auxiliary position outside the fixed isolation window and a
+  growing wheel. Reserve one sufficiently large prime per forbidden
+  offset in that wheel, avoiding all 36 shifts, before applying their
+  [positive average, Theorem 5.92](https://hexagonmath.org/pdf/2612.02650v1#page=494).
+  Their full-prime average does not test membership in $S$.
 * [Maynard, Hypothesis 1 and Theorem 3.1](https://arxiv.org/pdf/1405.2593#page=2)
   treats prime subsets in a general family of linear forms for sufficiently
   large $k$, with a quantitative count of translates. It leaves the required
@@ -215,10 +254,9 @@ $J/I>25000/6247\ge4M$. The proof uses rational comparisons throughout.
   distribution for partly smooth moduli to obtain 240 for all primes.
   [Song and Yue, Theorems 5.96–5.97](https://hexagonmath.org/pdf/2612.02650v1#page=495)
   obtain DHL[35, 2] and 158 for all primes. Their conclusions do not
-  give the exclusion neighborhood or specify which primes lie in
-  independently selected sets. A proof
-  using moduli beyond the tested range would need an additional estimate
-  to transfer to those sets.
+  specify which primes lie in independently selected sets. A proof using
+  moduli beyond the tested range would need an additional estimate to
+  transfer to those sets.
 
 The [full-density corollaries](UnconditionalPrimeGap240.lean) give
 `DHL 49 2` and `BoundedPrimeGapAtMost 1 240`. The latter uses one
