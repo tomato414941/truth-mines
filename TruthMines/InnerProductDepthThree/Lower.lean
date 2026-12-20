@@ -8,7 +8,6 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TruthMines.InnerProductDepthThree.Defs
-import TruthMines.InnerProductDepthThree.Upper
 
 /-!
 # Adaptive Pair-Pruned Satisfiability Coding Lower Bounds for Inner Product
@@ -293,15 +292,6 @@ private lemma stepWeight_pos_of_noZZ {n : ℕ} (S : Finset (Assign n)) {q1 q2 : 
   split_ifs
   · exact branchProb_pos_of_noZZ hq1 hq2 seen v hz
   · norm_num
-
-private lemma stepWeight_ge_branchProb {n : ℕ} (S : Finset (Assign n)) {q1 q2 : ℝ}
-    (hq1 : 0 ≤ q1 ∧ q1 ≤ 1) (hq2 : 0 ≤ q2 ∧ q2 ≤ 1)
-    (seen : Finset (CoordVar n)) (v : CoordVar n) (z : Assign n) :
-    branchProb q1 q2 seen v z ≤ stepWeight S q1 q2 seen v z := by
-  unfold stepWeight
-  split_ifs
-  · exact le_rfl
-  · exact (branchProb_nonneg_le_one hq1 hq2 seen v z).2
 
 /-- Kraft / decision-tree mass inequality: for every variable ordering `π`, the total leaf
 weight over `S` is at most `1`. -/

@@ -12,8 +12,8 @@ import TruthMines.InnerProductDepthThree.Defs
 # Explicit `Σ_3^3` Upper Bound for Inner Product
 
 Proves `innerProduct_sigma3_three_upper`: for every `n ≥ 1`, `IP_n` is computed by an
-explicit `Σ_3^3` circuit of top fan-in at most `2 (n + 1)^4 · 2^{⌊n / 2⌋}` (in fact
-`≤ (n + 1)^3 · 2^{⌊n / 2⌋}`) in which every `3`-CNF has at most `2n` clauses.
+explicit `Σ_3^3` circuit of top fan-in at most `(n + 1)^3 · 2^{⌊n / 2⌋}` in which every
+`3`-CNF has at most `2n` clauses.
 -/
 
 open scoped BigOperators
@@ -308,8 +308,8 @@ private lemma central_choose_bound (a : ℕ) :
               ((2 * m + 2) * (2 * m + 1) * (2 * m + 1)) := by ring
     exact Nat.le_of_mul_le_mul_right hmul hD
 
-/-- Key elementary binomial bound: `binom(2a, 2j) ≤ 2^a · binom(a, j)` for all `j ≤ a`. -/
-lemma choose_two_mul_le (a j : ℕ) (hj : j ≤ a) :
+/-- Key elementary binomial inequality: `binom(2a, 2j) ≤ 2^a · binom(a, j)` for all `j ≤ a`. -/
+private lemma choose_two_mul_le (a j : ℕ) (hj : j ≤ a) :
     (2 * a).choose (2 * j) ≤ 2 ^ a * a.choose j := by
   have hmid_pos : 0 < a.choose (a / 2) := Nat.choose_pos (Nat.div_le_self a 2)
   have hratio :
@@ -451,7 +451,7 @@ private lemma greedy_steps_iter {α β : Type*} [DecidableEq α] [DecidableEq β
         _ ≤ (M - 1) ^ t * ((M - 1) * R.card) := Nat.mul_le_mul_left _ hstep
         _ = (M - 1) ^ (t + 1) * R.card := by rw [pow_succ]; ring
 
-lemma greedy_cover_of_card_lt_two_pow {α β : Type*} [DecidableEq α] [DecidableEq β]
+private lemma greedy_cover_of_card_lt_two_pow {α β : Type*} [DecidableEq α] [DecidableEq β]
     (G : Finset β) (hG : G.Nonempty) (A : β → Finset α) (M K : ℕ) (hM : 1 ≤ M)
     (U : Finset α) (hU : U.card < 2 ^ K)
     (hcov : ∀ u ∈ U, G.card ≤ M * (G.filter (fun g => u ∈ A g)).card) :
