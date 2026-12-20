@@ -2,6 +2,8 @@ module
 
 public import TruthMines.NumberFieldBsdRegulatorAndPeriods.NumberFieldHeightsAndPeriods
 public import TruthMines.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg
+public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
+public import Mathlib.NumberTheory.NumberField.Norm
 
 /-!
 # Complex-Place Klein–Jacobi Green's Function, Multi-Embedding Telescoping, and Number-Field Third-Kind Periods
@@ -1449,6 +1451,1201 @@ theorem realPeriod_short_eq {A B : ℤ}
     rw [hper_eq, hS_eq_1, hb1.2.2.2, one_mul]
 
 end ComplexConjugationAndKleinGreen
+
+/-! ## Section 2: `v`-Adic Formal Disk Clearing, Multi-Embedding Telescoping, and Rational Norm Factor -/
+
+section NumberFieldShortWeierstrassTelescoping
+
+open IsDedekindDomain
+
+theorem shortNonsingular_map {F₁ F₂ : Type*} [Field F₁] [Field F₂] {A B : ℤ}
+    (f : F₁ →+* F₂) {x y : F₁}
+    (hns : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Nonsingular x y) :
+    (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine.Nonsingular (f x) (f y) := by
+  rw [WeierstrassCurve.Affine.nonsingular_iff, WeierstrassCurve.Affine.equation_iff] at hns ⊢
+  dsimp [shortWeierstrassCurve] at hns ⊢
+  refine ⟨?_, ?_⟩
+  · have hm := congrArg f hns.1
+    simp only [map_add, map_mul, map_pow, map_intCast, map_zero] at hm
+    exact hm
+  · rcases hns.2 with hx_ne | hy_ne
+    · left
+      intro h0
+      apply hx_ne
+      apply f.injective
+      simp only [map_add, map_mul, map_pow, map_intCast, map_ofNat, map_zero]
+      exact h0
+    · right
+      intro h0
+      apply hy_ne
+      apply f.injective
+      simp only [map_sub, map_neg, map_mul, map_zero]
+      exact h0
+
+/-- Functorial group homomorphism on short Weierstrass points induced by any ring homomorphism
+`f : F₁ →+* F₂` between characteristic-zero fields. -/
+def mapShortPointRingHom {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
+    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
+    (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Point →+
+      (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine.Point :=
+  (affineCurveEqPointEquiv (by
+    ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
+      Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₂ =
+        (shortWeierstrassCurve (A : F₂) (B : F₂)).toAffine)).toAddMonoidHom.comp
+    ((Affine.Point.map (W' := (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine) f.toRatAlgHom).comp
+      (affineCurveEqPointEquiv (by
+        ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
+          Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
+            (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine)).symm.toAddMonoidHom)
+
+@[simp]
+theorem mapShortPointRingHom_zero {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
+    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
+    mapShortPointRingHom A B f 0 = 0 :=
+  map_zero _
+
+theorem mapShortPointRingHom_some {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
+    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) (x y : F₁)
+    (hns : (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine.Nonsingular x y) :
+    mapShortPointRingHom A B f (Point.some x y hns) =
+      Point.some (f x) (f y) (shortNonsingular_map f hns) := by
+  have h1 : (affineCurveEqPointEquiv (by
+      ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
+        Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
+          (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine)).symm (Point.some x y hns) =
+      Point.some x y (by
+        have h : Affine.baseChange (shortWeierstrassCurve (A : ℚ) (B : ℚ)).toAffine F₁ =
+            (shortWeierstrassCurve (A : F₁) (B : F₁)).toAffine := by
+          ext <;> simp [Affine.baseChange, shortWeierstrassCurve]
+        rwa [h]) := rfl
+  dsimp only [mapShortPointRingHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
+  rw [h1, Affine.Point.map_some]
+  rfl
+
+theorem mapShortPointRingHom_injective {F₁ F₂ : Type*} [Field F₁] [CharZero F₁] [DecidableEq F₁]
+    [Field F₂] [CharZero F₂] [DecidableEq F₂] (A B : ℤ) (f : F₁ →+* F₂) :
+    Function.Injective (mapShortPointRingHom A B f) := by
+  intro P Q hPQ
+  rcases P with _ | ⟨x₁, y₁, h₁⟩ <;> rcases Q with _ | ⟨x₂, y₂, h₂⟩
+  · rfl
+  · change mapShortPointRingHom A B f 0 = mapShortPointRingHom A B f (Point.some x₂ y₂ h₂) at hPQ
+    rw [mapShortPointRingHom_zero, mapShortPointRingHom_some] at hPQ
+    exact nomatch hPQ
+  · change mapShortPointRingHom A B f (Point.some x₁ y₁ h₁) = mapShortPointRingHom A B f 0 at hPQ
+    rw [mapShortPointRingHom_some, mapShortPointRingHom_zero] at hPQ
+    exact nomatch hPQ
+  · rw [mapShortPointRingHom_some, mapShortPointRingHom_some] at hPQ
+    obtain ⟨hx, hy⟩ := Point.some.inj hPQ
+    cases f.injective hx
+    cases f.injective hy
+    rfl
+
+instance shortCharZero_isElliptic_of_rat (A B : ℤ)
+    [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic] {F : Type*} [Field F] [CharZero F] :
+    (shortWeierstrassCurve (A : F) (B : F)).IsElliptic := by
+  have heq : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).map (Rat.castHom F) =
+      shortWeierstrassCurve (A : F) (B : F) := by
+    ext <;> simp [shortWeierstrassCurve]
+  rw [← heq]
+  infer_instance
+
+theorem finitePlace_intCast_le_one {L : Type*} [Field L] [NumberField L]
+    (v : FinitePlace L) (n : ℤ) :
+    v (n : L) ≤ 1 := by
+  have hnat : ∀ k : ℕ, v (k : L) ≤ 1 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Nat.cast_succ]
+      exact (FinitePlace.add_le v (k : L) 1).trans (max_le ih (by simp))
+  rcases Int.eq_nat_or_neg n with ⟨k, rfl | rfl⟩
+  · exact_mod_cast hnat k
+  · rw [Int.cast_neg, map_neg_eq_map]
+    exact_mod_cast hnat k
+
+private theorem finitePlace_mul_le_one {L : Type*} [Field L] [NumberField L]
+    (v : FinitePlace L) {a b : L} (ha : v a ≤ 1) (hb : v b ≤ 1) :
+    v (a * b) ≤ 1 := by
+  rw [map_mul]
+  nlinarith [apply_nonneg v a, apply_nonneg v b]
+
+theorem finitePlace_add_eq_left_of_lt {L : Type*} [Field L] [NumberField L]
+    (v : FinitePlace L) {a b : L} (h : v b < v a) :
+    v (a + b) = v a := by
+  apply le_antisymm
+  · exact (FinitePlace.add_le v a b).trans_eq (max_eq_left h.le)
+  · have ha : a = (a + b) + (-b) := by ring
+    have hle : v a ≤ max (v (a + b)) (v b) := by
+      conv_lhs => rw [ha]
+      simpa [map_neg_eq_map] using FinitePlace.add_le v (a + b) (-b)
+    rcases max_choice (v (a + b)) (v b) with hm | hm
+    · rwa [hm] at hle
+    · rw [hm] at hle; linarith
+
+theorem finitePlace_eq_toNNReal_valuation {L : Type*} [Field L] [NumberField L]
+    (v : FinitePlace L) (x : L) :
+    v x = ((WithZeroMulInt.toNNReal
+      (ne_of_gt (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal
+        v.maximalIdeal))))
+      (v.maximalIdeal.valuation L x) : ℝ) := by
+  rw [← FinitePlace.norm_embedding_eq v x, FinitePlace.norm_def,
+    FinitePlace.embedding_apply, HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
+
+/-- Membership in the `v`-adic formal disk `E₁(L_v) ∩ E(L) = {O} ∪ {(x, y) ∈ E(L) : 1 < v x}`. -/
+def inFinitePlaceFormalDisk {L : Type*} [Field L] [NumberField L]
+    (A B : ℤ) (v : FinitePlace L)
+    (P : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point) : Prop :=
+  P = 0 ∨ ∃ x y hns, P = Point.some x y hns ∧ 1 < v x
+
+theorem inFinitePlaceFormalDisk_add {L : Type*} [Field L] [NumberField L] [DecidableEq L]
+    (A B : ℤ) (v : FinitePlace L)
+    {P₁ P₂ : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point}
+    (h₁ : inFinitePlaceFormalDisk A B v P₁) (h₂ : inFinitePlaceFormalDisk A B v P₂) :
+    inFinitePlaceFormalDisk A B v (P₁ + P₂) := by
+  classical
+  let Lv := v.maximalIdeal.adicCompletion L
+  let emb : L →+* Lv := FinitePlace.embedding v.maximalIdeal
+  have : CharZero Lv := charZero_of_injective_ringHom emb.injective
+  have hnorm_eq : ∀ x : L, ‖emb x‖ = v x := FinitePlace.norm_embedding_eq v
+  have hA : ‖(A : Lv)‖ ≤ 1 := by
+    rw [← map_intCast emb A, hnorm_eq]; exact finitePlace_intCast_le_one v A
+  have hB : ‖(B : Lv)‖ ≤ 1 := by
+    rw [← map_intCast emb B, hnorm_eq]; exact finitePlace_intCast_le_one v B
+  let r₀ : ℝ := Real.sqrt (1 / 2)
+  have hr₀_0 : 0 ≤ r₀ := Real.sqrt_nonneg _
+  have hr₀_1 : r₀ < 1 := by
+    dsimp [r₀]
+    rw [Real.sqrt_lt' zero_lt_one]
+    norm_num
+  have hto_disk : ∀ {Q : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point},
+      inFinitePlaceFormalDisk A B v Q →
+      inUltrametricFormalDisk (A : Lv) (B : Lv) r₀ (mapShortPointRingHom A B emb Q) := by
+    intro Q hQ
+    rcases hQ with rfl | ⟨x, y, hns, rfl, hvx⟩
+    · exact Or.inl (mapShortPointRingHom_zero A B emb)
+    · rw [mapShortPointRingHom_some]
+      have hx_gt : 1 < ‖emb x‖ := by rwa [hnorm_eq]
+      have hx_ge2 : 2 ≤ ‖emb x‖ :=
+        FinitePlace.two_le_norm_of_one_lt_norm L (emb x) hx_gt
+      have hns_v := shortNonsingular_map emb hns
+      obtain ⟨_, _, _, hz_sq, _, _, _⟩ :=
+        ultrametric_norm_y_sq_eq_cube_of_one_lt hA hB hns_v.1 hx_gt
+      have hz_le : ‖-emb x / emb y‖ ≤ r₀ := by
+        have hsq_le : ‖-emb x / emb y‖ ^ 2 ≤ r₀ ^ 2 := by
+          rw [hz_sq]
+          dsimp [r₀]
+          rw [Real.sq_sqrt (by norm_num), one_div]
+          exact inv_anti₀ (by norm_num) hx_ge2
+        nlinarith [norm_nonneg (-emb x / emb y), hr₀_0]
+      refine Or.inr ⟨emb x, emb y, hns_v, rfl, hx_gt, ?_⟩
+      simpa [shortPointZ] using hz_le
+  have hsum := (ultrametricFormalDisk_add hA hB hr₀_0 hr₀_1 (hto_disk h₁) (hto_disk h₂)).1
+  rw [← map_add (mapShortPointRingHom A B emb) P₁ P₂] at hsum
+  rcases hPP : P₁ + P₂ with _ | ⟨x₃, y₃, hns₃⟩
+  · exact Or.inl rfl
+  · rw [hPP, mapShortPointRingHom_some] at hsum
+    rcases hsum with h0 | ⟨x', y', _, hpt, hx', _⟩
+    · exact nomatch h0
+    · obtain ⟨rfl, _⟩ := Point.some.inj hpt
+      rw [hnorm_eq] at hx'
+      exact Or.inr ⟨x₃, y₃, hns₃, rfl, hx'⟩
+
+/-- The `v`-adic formal disk `E₁(L_v) ∩ E(L)` as an `AddSubgroup` of `E(L)`. -/
+def finitePlaceFormalDiskSubgroup {L : Type*} [Field L] [NumberField L] [DecidableEq L]
+    (A B : ℤ) (v : FinitePlace L) :
+    AddSubgroup (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point where
+  carrier := {P | inFinitePlaceFormalDisk A B v P}
+  zero_mem' := Or.inl rfl
+  add_mem' := inFinitePlaceFormalDisk_add A B v
+  neg_mem' := by
+    intro P hP
+    rcases hP with rfl | ⟨x, y, hns, rfl, hvx⟩
+    · exact Or.inl neg_zero
+    · rw [Affine.Point.neg_some]
+      exact Or.inr ⟨x, _, _, rfl, hvx⟩
+
+private theorem cubic_disc_bezout_identity {R : Type*} [CommRing R] (A B x : R) :
+    (27 * B - 18 * A * x) * (x ^ 3 + A * x + B) +
+      (6 * A * x ^ 2 - 9 * B * x + 4 * A ^ 2) * (3 * x ^ 2 + A) =
+      4 * A ^ 3 + 27 * B ^ 2 := by
+  ring
+
+private theorem double_num_bezout_identity {R : Type*} [CommRing R] (A B x : R) :
+    (3 * x ^ 2 + 4 * A) * ((x ^ 2 - A) ^ 2 - 8 * B * x) +
+      (-3 * x ^ 3 + 5 * A * x + 27 * B) * (x ^ 3 + A * x + B) =
+      4 * A ^ 3 + 27 * B ^ 2 := by
+  ring
+
+private theorem short_equation_iff {F : Type*} [Field F] {A B : ℤ} {x y : F} :
+    (shortWeierstrassCurve (A : F) (B : F)).toAffine.Equation x y ↔
+      y ^ 2 = x ^ 3 + (A : F) * x + (B : F) := by
+  rw [WeierstrassCurve.Affine.equation_iff]
+  dsimp [shortWeierstrassCurve]
+  simp only [zero_mul, add_zero]
+
+private theorem short_disc_int_ne_zero {A B : ℤ}
+    [hEll : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic] :
+    4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
+  intro h0
+  have hΔ : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ =
+      -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
+    simp [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈, shortWeierstrassCurve]
+    ring
+  have hne : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ ≠ 0 := hEll.isUnit.ne_zero
+  rw [h0, Int.cast_zero, mul_zero] at hΔ
+  exact hne hΔ
+
+private theorem exists_int_quotient_close {L : Type*} [Field L] [NumberField L]
+    (v : FinitePlace L) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (K : ℕ) (_ : Finite (𝓞 L ⧸ (v.maximalIdeal.asIdeal ^ (K + 1))))
+      (π_v : {x : L // v x ≤ 1} → 𝓞 L ⧸ (v.maximalIdeal.asIdeal ^ (K + 1))),
+      ∀ a b : {x : L // v x ≤ 1}, π_v a = π_v b → v (a.1 - b.1) < ε := by
+  classical
+  have hb_gt1 : (1 : NNReal) < (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) :=
+    NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v.maximalIdeal
+  have hb_ne0 : (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) ≠ 0 :=
+    ne_of_gt (zero_lt_one.trans hb_gt1)
+  have hb_real_gt1 : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
+    exact_mod_cast hb_gt1
+  have hinv_lt1 : ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹) < 1 :=
+    inv_lt_one_of_one_lt₀ hb_real_gt1
+  have hinv_nn : 0 ≤ ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹) :=
+    inv_nonneg.mpr (zero_le_one.trans hb_real_gt1.le)
+  obtain ⟨K, hK⟩ := exists_pow_lt_of_lt_one hε hinv_lt1
+  have hI_ne : v.maximalIdeal.asIdeal ^ (K + 1) ≠ ⊥ :=
+    pow_ne_zero (K + 1) v.maximalIdeal.ne_bot
+  have hfinQ : Finite (𝓞 L ⧸ (v.maximalIdeal.asIdeal ^ (K + 1))) :=
+    Ring.HasFiniteQuotients.finiteQuotient hI_ne
+  let γ_u : (WithZero (Multiplicative ℤ))ˣ :=
+    Units.mk0 (WithZero.exp (-((K + 1 : ℕ) : ℤ))) WithZero.exp_ne_zero
+  have hval_le_one : ∀ x : {x : L // v x ≤ 1}, v.maximalIdeal.valuation L x.1 ≤ 1 := by
+    intro ⟨x₀, hx₀⟩
+    by_contra hnot
+    push Not at hnot
+    have hmono : (WithZeroMulInt.toNNReal hb_ne0 1 : ℝ) <
+        (WithZeroMulInt.toNNReal hb_ne0 (v.maximalIdeal.valuation L x₀) : ℝ) := by
+      exact_mod_cast WithZeroMulInt.toNNReal_strictMono hb_gt1 hnot
+    have h1 : (WithZeroMulInt.toNNReal hb_ne0 1 : ℝ) = 1 := by simp
+    have hvx : v x₀ = (WithZeroMulInt.toNNReal hb_ne0 (v.maximalIdeal.valuation L x₀) : ℝ) :=
+      finitePlace_eq_toNNReal_valuation v x₀
+    linarith
+  have hex_approx : ∀ x : {x : L // v x ≤ 1},
+      ∃ a : 𝓞 L, v.maximalIdeal.valuation L (algebraMap (𝓞 L) L a - x.1) <
+        (γ_u : WithZero (Multiplicative ℤ)) :=
+    fun x ↦ v.maximalIdeal.exists_valuation_sub_lt_of_integer (hval_le_one x) γ_u
+  choose approxFn happroxFn using hex_approx
+  have hto_real_bound : ∀ {y : L},
+      v.maximalIdeal.valuation L y ≤ WithZero.exp (-((K + 1 : ℕ) : ℤ)) →
+      v y < ε := by
+    intro y hy
+    by_cases hy0 : y = 0
+    · subst hy0; simpa using hε
+    · have hmono : (WithZeroMulInt.toNNReal hb_ne0 (v.maximalIdeal.valuation L y) : ℝ) ≤
+          (WithZeroMulInt.toNNReal hb_ne0 (WithZero.exp (-((K + 1 : ℕ) : ℤ))) : ℝ) := by
+        exact_mod_cast (WithZeroMulInt.toNNReal_strictMono hb_gt1).monotone hy
+      have hexp_val : (WithZeroMulInt.toNNReal hb_ne0 (WithZero.exp (-((K + 1 : ℕ) : ℤ))) : ℝ) =
+          ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹) ^ (K + 1) := by
+        rw [WithZeroMulInt.toNNReal_neg_apply hb_ne0 WithZero.exp_ne_zero, WithZero.log_exp,
+          NNReal.coe_zpow, _root_.zpow_neg, zpow_natCast, inv_pow]
+        rfl
+      have hpow_le : ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹) ^ (K + 1) ≤
+          ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ)⁻¹) ^ K := by
+        rw [pow_succ]
+        exact mul_le_of_le_one_right (pow_nonneg hinv_nn K) hinv_lt1.le
+      rw [finitePlace_eq_toNNReal_valuation v y]
+      exact (hmono.trans (hexp_val ▸ hpow_le)).trans_lt hK
+  refine ⟨K, hfinQ, fun x ↦ Ideal.Quotient.mk (v.maximalIdeal.asIdeal ^ (K + 1)) (approxFn x),
+    fun a b hquot ↦ ?_⟩
+  have hmem : approxFn a - approxFn b ∈ v.maximalIdeal.asIdeal ^ (K + 1) :=
+    Ideal.Quotient.eq.mp hquot
+  have hval_diff : v.maximalIdeal.valuation L
+      (algebraMap (𝓞 L) L (approxFn a) - algebraMap (𝓞 L) L (approxFn b)) ≤
+      WithZero.exp (-((K + 1 : ℕ) : ℤ)) := by
+    rw [← map_sub, HeightOneSpectrum.valuation_of_algebraMap]
+    exact (v.maximalIdeal.intValuation_le_pow_iff_mem (approxFn a - approxFn b) (K + 1)).mpr hmem
+  have hv_ab : v (algebraMap (𝓞 L) L (approxFn a) - algebraMap (𝓞 L) L (approxFn b)) < ε :=
+    hto_real_bound hval_diff
+  have hv_a : v (-(algebraMap (𝓞 L) L (approxFn a) - a.1)) < ε := by
+    rw [map_neg_eq_map]; exact hto_real_bound (happroxFn a).le
+  have hv_b : v (algebraMap (𝓞 L) L (approxFn b) - b.1) < ε :=
+    hto_real_bound (happroxFn b).le
+  have hdecomp : a.1 - b.1 =
+      (-(algebraMap (𝓞 L) L (approxFn a) - a.1)) +
+      ((algebraMap (𝓞 L) L (approxFn a) - algebraMap (𝓞 L) L (approxFn b)) +
+        (algebraMap (𝓞 L) L (approxFn b) - b.1)) := by
+    ring
+  rw [hdecomp]
+  refine (FinitePlace.add_le v _ _).trans_lt (max_lt hv_a ?_)
+  exact (FinitePlace.add_le v _ _).trans_lt (max_lt hv_ab hv_b)
+
+/-- At **every** finite place `v : FinitePlace L` (good or bad, odd or dyadic), every point `P` on
+`shortWeierstrassCurve (A : L) (B : L)` has a positive multiple `N • P` (`1 ≤ N`) lying in
+`finitePlaceFormalDiskSubgroup A B v`. -/
+theorem exists_pos_nsmul_mem_formalDisk_at_place {L : Type*} [Field L] [NumberField L] [DecidableEq L]
+    {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
+    (v : FinitePlace L) (P : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point) :
+    ∃ N : ℕ, 1 ≤ N ∧ N • P ∈ finitePlaceFormalDiskSubgroup A B v := by
+  classical
+  by_contra hnone
+  push Not at hnone
+  let Δ₀ : ℤ := 4 * A ^ 3 + 27 * B ^ 2
+  have hΔ₀_ne : (Δ₀ : L) ≠ 0 := Int.cast_ne_zero.mpr short_disc_int_ne_zero
+  have h2_ne : (2 : L) ≠ 0 := two_ne_zero
+  have hv2_pos : 0 < v (2 : L) :=
+    lt_of_le_of_ne (apply_nonneg v _) (Ne.symm ((map_ne_zero v).mpr h2_ne))
+  have hvΔ_pos : 0 < v (Δ₀ : L) :=
+    lt_of_le_of_ne (apply_nonneg v _) (Ne.symm ((map_ne_zero v).mpr hΔ₀_ne))
+  have hv2_le1 : v (2 : L) ≤ 1 := by simpa using finitePlace_intCast_le_one v 2
+  have hvΔ_le1 : v (Δ₀ : L) ≤ 1 := finitePlace_intCast_le_one v Δ₀
+  let δ : ℝ := v (2 : L) * v (Δ₀ : L)
+  have hδ_pos : 0 < δ := mul_pos hv2_pos hvΔ_pos
+  have hδ_le_Δ : δ ≤ v (Δ₀ : L) := mul_le_of_le_one_left hvΔ_pos.le hv2_le1
+  have hδ_le1 : δ ≤ 1 := hδ_le_Δ.trans hvΔ_le1
+  -- For every `m ≥ 1`, `m • P = Point.some x_m y_m h_m` with `v x_m ≤ 1`, `v y_m ≤ 1`, `δ ≤ v (2 * y_m)`:
+  have hpt : ∀ m : ℕ, 1 ≤ m →
+      ∃ x y hns, m • P = Point.some x y hns ∧ v x ≤ 1 ∧ v y ≤ 1 ∧ δ ≤ v (2 * y) := by
+    intro m hm
+    rcases hmP : m • P with _ | ⟨x, y, hns⟩
+    · exact (hnone m hm (by rw [hmP]; exact Or.inl rfl)).elim
+    have hvx : v x ≤ 1 := by
+      by_contra hgt
+      push Not at hgt
+      exact hnone m hm (Or.inr ⟨x, y, hns, hmP, hgt⟩)
+    have hcubic : y ^ 2 = x ^ 3 + (A : L) * x + (B : L) :=
+      short_equation_iff.mp hns.1
+    have hvA : v (A : L) ≤ 1 := finitePlace_intCast_le_one v A
+    have hvB : v (B : L) ≤ 1 := finitePlace_intCast_le_one v B
+    have hv_xpow : ∀ d : ℕ, v (x ^ d) ≤ 1 := fun d ↦ by
+      rw [map_pow]; exact pow_le_one₀ (apply_nonneg v x) hvx
+    have hv_Apow : ∀ d : ℕ, v ((A : L) ^ d) ≤ 1 := fun d ↦ by
+      rw [map_pow]; exact pow_le_one₀ (apply_nonneg v _) hvA
+    have hv_ysq : v (y ^ 2) ≤ 1 := by
+      rw [hcubic]
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ hvB)
+      exact (FinitePlace.add_le v _ _).trans (max_le (hv_xpow 3) (finitePlace_mul_le_one v hvA hvx))
+    have hvy : v y ≤ 1 := by
+      rw [map_pow] at hv_ysq
+      nlinarith [apply_nonneg v y]
+    have h2m_not : (2 : ℕ) • (Point.some x y hns : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point) ∉
+        finitePlaceFormalDiskSubgroup A B v := by
+      have hmul : (2 : ℕ) • (Point.some x y hns) = (2 * m) • P := by
+        rw [← hmP, mul_nsmul']
+      rw [hmul]
+      exact hnone (2 * m) (by omega)
+    have hy_ne0 : y ≠ 0 := by
+      intro hy0
+      apply h2m_not
+      rw [two_nsmul, Affine.Point.add_of_Y_eq (rfl : x = x)
+        (by simp [Affine.negY, shortWeierstrassCurve, hy0])]
+      exact Or.inl rfl
+    have h2y_ne0 : y ≠ (shortWeierstrassCurve (A : L) (B : L)).toAffine.negY x y := by
+      dsimp [Affine.negY, shortWeierstrassCurve]
+      simp only [zero_mul]
+      intro hneg
+      exact hy_ne0 (mul_left_cancel₀ (two_ne_zero : (2 : L) ≠ 0) (by linear_combination hneg))
+    have hdouble_eq := Affine.Point.add_of_Y_ne (x₁ := x) (x₂ := x) (y₁ := y) (y₂ := y)
+      (h₁ := hns) (h₂ := hns) h2y_ne0
+    rw [← two_nsmul] at hdouble_eq
+    set lam := (shortWeierstrassCurve (A : L) (B : L)).toAffine.slope x x y y
+    have hlam_val : lam = (3 * x ^ 2 + (A : L)) / (2 * y) := by
+      dsimp [lam]
+      rw [Affine.slope_of_Y_ne (rfl : x = x) h2y_ne0]
+      dsimp [shortWeierstrassCurve]
+      ring_nf
+    have hv_addX_le1 : v ((shortWeierstrassCurve (A : L) (B : L)).toAffine.addX x x lam) ≤ 1 := by
+      by_contra hgt
+      push Not at hgt
+      exact h2m_not (Or.inr ⟨_, _, _, hdouble_eq, hgt⟩)
+    have haddX_val : (shortWeierstrassCurve (A : L) (B : L)).toAffine.addX x x lam =
+        lam ^ 2 - 2 * x := by
+      dsimp [Affine.addX, shortWeierstrassCurve]; ring
+    have hv_lam_le1 : v lam ≤ 1 := by
+      by_contra hlam_gt
+      push Not at hlam_gt
+      have hv_2x : v (-(2 * x)) ≤ 1 := by
+        rw [map_neg_eq_map]
+        exact finitePlace_mul_le_one v hv2_le1 hvx
+      have hv_lamsq : 1 < v (lam ^ 2) := by
+        rw [map_pow]; nlinarith [apply_nonneg v lam]
+      have hv_sum : v (lam ^ 2 + (-(2 * x))) = v (lam ^ 2) :=
+        finitePlace_add_eq_left_of_lt v (hv_2x.trans_lt hv_lamsq)
+      rw [haddX_val, sub_eq_add_neg, hv_sum] at hv_addX_le1
+      linarith
+    have hv_num_le_2y : v (3 * x ^ 2 + (A : L)) ≤ v (2 * y) := by
+      have hv2y_pos : 0 < v (2 * y) :=
+        lt_of_le_of_ne (apply_nonneg v _)
+          (Ne.symm ((map_ne_zero v).mpr (mul_ne_zero two_ne_zero hy_ne0)))
+      rw [hlam_val, map_div₀, div_le_one hv2y_pos] at hv_lam_le1
+      exact hv_lam_le1
+    have hbez : (Δ₀ : L) =
+        ((27 : L) * (B : L) - 18 * (A : L) * x) * (y ^ 2) +
+          (6 * (A : L) * x ^ 2 - 9 * (B : L) * x + 4 * (A : L) ^ 2) * (3 * x ^ 2 + (A : L)) := by
+      rw [hcubic]
+      dsimp [Δ₀]
+      push_cast
+      exact (cubic_disc_bezout_identity (A : L) (B : L) x).symm
+    have hnat_le1 : ∀ c : ℕ, v (c : L) ≤ 1 := fun c ↦ by
+      simpa using finitePlace_intCast_le_one v (c : ℤ)
+    have hc1_le1 : v ((27 : L) * (B : L) - 18 * (A : L) * x) ≤ 1 := by
+      rw [sub_eq_add_neg]
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · exact finitePlace_mul_le_one v (by simpa using hnat_le1 27) hvB
+      · rw [map_neg_eq_map, mul_assoc]
+        exact finitePlace_mul_le_one v (by simpa using hnat_le1 18)
+          (finitePlace_mul_le_one v hvA hvx)
+    have hc2_le1 : v (6 * (A : L) * x ^ 2 - 9 * (B : L) * x + 4 * (A : L) ^ 2) ≤ 1 := by
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · rw [sub_eq_add_neg]
+        refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+        · rw [mul_assoc]
+          exact finitePlace_mul_le_one v (by simpa using hnat_le1 6)
+            (finitePlace_mul_le_one v hvA (hv_xpow 2))
+        · rw [map_neg_eq_map, mul_assoc]
+          exact finitePlace_mul_le_one v (by simpa using hnat_le1 9)
+            (finitePlace_mul_le_one v hvB hvx)
+      · exact finitePlace_mul_le_one v (by simpa using hnat_le1 4) (hv_Apow 2)
+    have hvΔ_le_max : v (Δ₀ : L) ≤ max (v (y ^ 2)) (v (3 * x ^ 2 + (A : L))) := by
+      conv_lhs => rw [hbez]
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · rw [map_mul]
+        exact (mul_le_of_le_one_left (apply_nonneg v _) hc1_le1).trans (le_max_left _ _)
+      · rw [map_mul]
+        exact (mul_le_of_le_one_left (apply_nonneg v _) hc2_le1).trans (le_max_right _ _)
+    have hδ_le_2y : δ ≤ v (2 * y) := by
+      rcases max_choice (v (y ^ 2)) (v (3 * x ^ 2 + (A : L))) with hm1 | hm2
+      · rw [hm1, map_pow] at hvΔ_le_max
+        have hvy_ge : v (Δ₀ : L) ≤ v y :=
+          hvΔ_le_max.trans (by nlinarith [apply_nonneg v y, hvy])
+        rw [map_mul]
+        exact mul_le_mul_of_nonneg_left hvy_ge hv2_pos.le
+      · rw [hm2] at hvΔ_le_max
+        exact hδ_le_Δ.trans (hvΔ_le_max.trans hv_num_le_2y)
+    exact ⟨x, y, hns, rfl, hvx, hvy, hδ_le_2y⟩
+  -- Finite pigeonhole on `(x_{k+1}, y_{k+1})` with proximity threshold `ε = (1/4) * δ^2`:
+  let ε : ℝ := (1 / 4 : ℝ) * δ ^ 2
+  have hε_pos : 0 < ε := by dsimp [ε]; positivity
+  obtain ⟨K_q, hfinQ, π_v, hπ_v⟩ := exists_int_quotient_close v hε_pos
+  let Q_typ := 𝓞 L ⧸ (v.maximalIdeal.asIdeal ^ (K_q + 1))
+  have : Finite Q_typ := hfinQ
+  have : Finite (Q_typ × Q_typ) := inferInstance
+  choose xSeq ySeq hnsSeq hptSeq hvxSeq hvySeq h2ySeq using fun k : ℕ ↦ hpt (k + 1) (by omega)
+  obtain ⟨i, j, hij_ne, hpair_eq⟩ := Finite.exists_ne_map_eq_of_infinite
+    (fun k : ℕ ↦ (π_v ⟨xSeq k, hvxSeq k⟩, π_v ⟨ySeq k, hvySeq k⟩) : ℕ → Q_typ × Q_typ)
+  wlog hij : i < j generalizing i j
+  · exact this j i hij_ne.symm hpair_eq.symm (lt_of_le_of_ne (not_lt.mp hij) hij_ne.symm)
+  have hclose_x : v (xSeq j - xSeq i) < ε :=
+    hπ_v ⟨xSeq j, hvxSeq j⟩ ⟨xSeq i, hvxSeq i⟩ (Prod.mk.inj hpair_eq.symm).1
+  have hclose_y : v (ySeq j - ySeq i) < ε :=
+    hπ_v ⟨ySeq j, hvySeq j⟩ ⟨ySeq i, hvySeq i⟩ (Prod.mk.inj hpair_eq.symm).2
+  have hε_lt_δ : ε < δ := by
+    dsimp [ε]
+    nlinarith [hδ_pos, hδ_le1]
+  have hv_ysum : δ ≤ v (ySeq j + ySeq i) := by
+    have hrw : ySeq j + ySeq i = 2 * ySeq i + (ySeq j - ySeq i) := by ring
+    rw [hrw, finitePlace_add_eq_left_of_lt v (hclose_y.trans (hε_lt_δ.trans_le (h2ySeq i)))]
+    exact h2ySeq i
+  have hdiff_nsmul : ((j + 1) - (i + 1)) • P = (j + 1) • P - (i + 1) • P :=
+    sub_nsmul P (by omega : i + 1 ≤ j + 1)
+  have hji_ge1 : 1 ≤ (j + 1) - (i + 1) := by omega
+  by_cases hxeq : xSeq j = xSeq i
+  · have hc_j : (ySeq j) ^ 2 = (xSeq j) ^ 3 + (A : L) * (xSeq j) + (B : L) :=
+      short_equation_iff.mp (hnsSeq j).1
+    have hc_i : (ySeq i) ^ 2 = (xSeq i) ^ 3 + (A : L) * (xSeq i) + (B : L) :=
+      short_equation_iff.mp (hnsSeq i).1
+    have hysq_eq : (ySeq j - ySeq i) * (ySeq j + ySeq i) = 0 := by
+      have h1 : (ySeq j) ^ 2 = (ySeq i) ^ 2 := by rw [hc_j, hxeq, hc_i]
+      linear_combination h1
+    have hsum_ne0 : ySeq j + ySeq i ≠ 0 := by
+      intro h0; rw [h0, map_zero] at hv_ysum; linarith
+    have hyeq : ySeq j = ySeq i := sub_eq_zero.mp ((mul_eq_zero.mp hysq_eq).resolve_right hsum_ne0)
+    have hpt_eq : (j + 1) • P = (i + 1) • P := by
+      rw [hptSeq j, hptSeq i]; congr 1
+    exact hnone ((j + 1) - (i + 1)) hji_ge1
+      (by rw [hdiff_nsmul, hpt_eq, sub_self]; exact Or.inl rfl)
+  · have hneg_eq := Affine.Point.neg_some (hnsSeq i)
+    rcases hneg_pt : -(Point.some (xSeq i) (ySeq i) (hnsSeq i)) with _ | ⟨x_n, y_n, hns_n⟩
+    · rw [hneg_pt] at hneg_eq; exact nomatch hneg_eq
+    obtain ⟨hx_n, hy_n⟩ := Point.some.inj (hneg_pt.symm.trans hneg_eq)
+    subst hx_n hy_n
+    have hchord_raw := Affine.Point.add_of_X_ne (h₁ := hnsSeq j) (h₂ := hns_n) hxeq
+    have hchord_pt :=
+      calc (j + 1) • P - (i + 1) • P
+          = Point.some (xSeq j) (ySeq j) (hnsSeq j) +
+              Point.some (xSeq i)
+                ((shortWeierstrassCurve (A : L) (B : L)).toAffine.negY (xSeq i) (ySeq i)) hns_n := by
+            rw [sub_eq_add_neg, hptSeq j, hptSeq i, hneg_pt]
+        _ = _ := hchord_raw
+    have hnegY_eq : (shortWeierstrassCurve (A : L) (B : L)).toAffine.negY (xSeq i) (ySeq i) =
+        -ySeq i := by
+      dsimp [Affine.negY, shortWeierstrassCurve]; ring
+    set lam := (shortWeierstrassCurve (A : L) (B : L)).toAffine.slope (xSeq j) (xSeq i) (ySeq j)
+      ((shortWeierstrassCurve (A : L) (B : L)).toAffine.negY (xSeq i) (ySeq i))
+    have hlam_eq : lam = (ySeq j + ySeq i) / (xSeq j - xSeq i) := by
+      dsimp only [lam]
+      rw [hnegY_eq, Affine.slope_of_X_ne hxeq]
+      ring
+    have hv_dx_pos : 0 < v (xSeq j - xSeq i) :=
+      lt_of_le_of_ne (apply_nonneg v _)
+        (Ne.symm ((map_ne_zero v).mpr (sub_ne_zero.mpr hxeq)))
+    have hv_lam_gt1 : 1 < v lam := by
+      rw [hlam_eq, map_div₀, one_lt_div hv_dx_pos]
+      exact hclose_x.trans_le (hε_lt_δ.le.trans hv_ysum)
+    have hv_lamsq_gt1 : 1 < v (lam ^ 2) := by
+      rw [map_pow]; nlinarith [apply_nonneg v lam]
+    have hv_xsum_le1 : v (-(xSeq j + xSeq i)) ≤ 1 := by
+      rw [map_neg_eq_map]
+      exact (FinitePlace.add_le v _ _).trans (max_le (hvxSeq j) (hvxSeq i))
+    have haddX_eq : (shortWeierstrassCurve (A : L) (B : L)).toAffine.addX (xSeq j) (xSeq i) lam =
+        lam ^ 2 + (-(xSeq j + xSeq i)) := by
+      dsimp [Affine.addX, shortWeierstrassCurve]; ring
+    have hv_xnew : 1 < v ((shortWeierstrassCurve (A : L) (B : L)).toAffine.addX (xSeq j) (xSeq i) lam) := by
+      rw [haddX_eq, finitePlace_add_eq_left_of_lt v (hv_xsum_le1.trans_lt hv_lamsq_gt1)]
+      exact hv_lamsq_gt1
+    exact hnone ((j + 1) - (i + 1)) hji_ge1
+      (Or.inr ⟨_, _, _, hdiff_nsmul.trans hchord_pt, hv_xnew⟩)
+
+/-- Simultaneous bad-place formal-disk clearing across all finite places `v : FinitePlace L` with
+`v (2 * (4 A³ + 27 B²)) < 1`. -/
+theorem exists_pos_nsmul_mem_bad_formalDisk {L : Type*} [Field L] [NumberField L] [DecidableEq L]
+    {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
+    (P : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point) :
+    ∃ N : ℕ, 1 ≤ N ∧
+      ∀ v : FinitePlace L, v ((2 * (4 * A ^ 3 + 27 * B ^ 2) : ℤ) : L) < 1 →
+        N • P ∈ finitePlaceFormalDiskSubgroup A B v := by
+  classical
+  let D_bad : ℤ := 2 * (4 * A ^ 3 + 27 * B ^ 2)
+  have hD_ne : (D_bad : L) ≠ 0 :=
+    Int.cast_ne_zero.mpr (mul_ne_zero two_ne_zero short_disc_int_ne_zero)
+  have hfin_bad : ({v : FinitePlace L | v (D_bad : L) < 1}).Finite := by
+    refine (FinitePlace.hasFiniteMulSupport hD_ne).subset fun v hv ↦ ?_
+    change v (D_bad : L) ≠ 1
+    exact ne_of_lt hv
+  let S_bad : Finset (FinitePlace L) := hfin_bad.toFinset
+  choose nFn hnFn_ge1 hnFn_mem using fun v : FinitePlace L ↦
+    exists_pos_nsmul_mem_formalDisk_at_place (A := A) (B := B) v P
+  refine ⟨∏ v ∈ S_bad, nFn v, ?_, fun v hv ↦ ?_⟩
+  · exact Nat.one_le_iff_ne_zero.mpr (ne_of_gt (Finset.prod_pos fun v _ ↦ by linarith [hnFn_ge1 v]))
+  · have hv_mem : v ∈ S_bad := hfin_bad.mem_toFinset.mpr hv
+    obtain ⟨k, hk⟩ := Finset.dvd_prod_of_mem nFn hv_mem
+    rw [hk, mul_comm, mul_nsmul']
+    exact nsmul_mem (hnFn_mem v) k
+
+/-- **Exact Local Doubling Formula at All Finite Places `v : FinitePlace L`**:
+For `T = (x, y)` on `y² = x³ + A x + B` with `2 • T = (x₂, y₂)` and `1 < v x` at every bad place,
+`Real.posLog (v x₂) = 4 * Real.posLog (v x) - 2 * Real.log (v (2 * y))` holds unconditionally at
+every `v : FinitePlace L`. -/
+theorem finitePlace_posLog_double_eq {L : Type*} [Field L] [NumberField L] [DecidableEq L]
+    {A B : ℤ} {x y x₂ y₂ : L}
+    {hns : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Nonsingular x y}
+    {hns₂ : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Nonsingular x₂ y₂}
+    (h2 : (2 : ℕ) • (Point.some x y hns : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point) =
+      Point.some x₂ y₂ hns₂)
+    (v : FinitePlace L)
+    (hbad : v ((2 * (4 * A ^ 3 + 27 * B ^ 2) : ℤ) : L) < 1 → 1 < v x) :
+    Real.posLog (v x₂) = 4 * Real.posLog (v x) - 2 * Real.log (v (2 * y)) := by
+  have hy_ne0 : y ≠ 0 := by
+    intro hy0
+    rw [two_nsmul, Affine.Point.add_of_Y_eq (rfl : x = x)
+      (by simp [Affine.negY, shortWeierstrassCurve, hy0])] at h2
+    exact nomatch h2
+  have h2y_ne : y ≠ (shortWeierstrassCurve (A : L) (B : L)).toAffine.negY x y := by
+    dsimp [Affine.negY, shortWeierstrassCurve]
+    simp only [zero_mul]
+    intro hneg
+    exact hy_ne0 (mul_left_cancel₀ (two_ne_zero : (2 : L) ≠ 0) (by linear_combination hneg))
+  have h2_pt := Affine.Point.add_of_Y_ne (x₁ := x) (x₂ := x) (y₁ := y) (y₂ := y)
+    (h₁ := hns) (h₂ := hns) h2y_ne
+  rw [← two_nsmul] at h2_pt
+  have hcubic : y ^ 2 = x ^ 3 + (A : L) * x + (B : L) :=
+    short_equation_iff.mp hns.1
+  have h2y_ne0 : (2 : L) * y ≠ 0 := mul_ne_zero two_ne_zero hy_ne0
+  have hx₂_formula : x₂ = ((x ^ 2 - (A : L)) ^ 2 - 8 * (B : L) * x) / (2 * y) ^ 2 := by
+    have hx_eq : x₂ = (shortWeierstrassCurve (A : L) (B : L)).toAffine.addX x x
+        ((shortWeierstrassCurve (A : L) (B : L)).toAffine.slope x x y y) :=
+      (Point.some.inj (h2.symm.trans h2_pt)).1
+    rw [hx_eq, Affine.slope_of_Y_ne (rfl : x = x) h2y_ne]
+    dsimp [Affine.addX, Affine.negY, shortWeierstrassCurve]
+    simp only [zero_mul, add_zero, sub_zero, sub_neg_eq_add]
+    have hyy : y + y = 2 * y := by ring
+    rw [hyy]
+    field_simp [h2y_ne0]
+    linear_combination -8 * x * hcubic
+  have hvA : v (A : L) ≤ 1 := finitePlace_intCast_le_one v A
+  have hvB : v (B : L) ≤ 1 := finitePlace_intCast_le_one v B
+  have hv2y_pos : 0 < v (2 * y) :=
+    lt_of_le_of_ne (apply_nonneg v _) (Ne.symm ((map_ne_zero v).mpr h2y_ne0))
+  have hposLog_ge1 : ∀ {t : ℝ}, 1 ≤ t → Real.posLog t = Real.log t := fun {t} ht ↦
+    Real.posLog_eq_log ((abs_of_nonneg (zero_le_one.trans ht)).symm ▸ ht)
+  by_cases hvx : 1 < v x
+  · -- Case 1 (`1 < v x`): `v ((x^2 - A)^2 - 8 B x) = (v x)^4` and `1 < v x₂`:
+    have hvx_pos : 0 < v x := zero_lt_one.trans hvx
+    have hvx2_lt_x4 : (v x) ^ 2 < (v x) ^ 4 := by
+      have hx2_gt1 : 1 < (v x) ^ 2 := by nlinarith
+      have hx2_pos : 0 < (v x) ^ 2 := sq_pos_of_pos hvx_pos
+      calc (v x) ^ 2 = (v x) ^ 2 * 1 := (mul_one _).symm
+        _ < (v x) ^ 2 * (v x) ^ 2 := mul_lt_mul_of_pos_left hx2_gt1 hx2_pos
+        _ = (v x) ^ 4 := by ring
+    have hrem_num : v (-2 * (A : L) * x ^ 2 - 8 * (B : L) * x + (A : L) ^ 2) < v (x ^ 4) := by
+      rw [map_pow]
+      have hle_x2 : v (-2 * (A : L) * x ^ 2 - 8 * (B : L) * x + (A : L) ^ 2) ≤ (v x) ^ 2 := by
+        refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+        · rw [sub_eq_add_neg]
+          refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+          · have h2A : v (-2 * (A : L)) ≤ 1 :=
+              finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v (-2)) hvA
+            rw [map_mul, map_pow]
+            exact mul_le_of_le_one_left (pow_nonneg hvx_pos.le 2) h2A
+          · rw [map_neg_eq_map]
+            have h8B : v (8 * (B : L)) ≤ 1 :=
+              finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v 8) hvB
+            rw [map_mul]
+            exact (mul_le_of_le_one_left hvx_pos.le h8B).trans (by nlinarith)
+        · rw [map_pow]
+          exact (pow_le_one₀ (apply_nonneg v _) hvA).trans (by nlinarith)
+      exact hle_x2.trans_lt hvx2_lt_x4
+    have hv_num : v ((x ^ 2 - (A : L)) ^ 2 - 8 * (B : L) * x) = (v x) ^ 4 := by
+      have hrw : (x ^ 2 - (A : L)) ^ 2 - 8 * (B : L) * x =
+          x ^ 4 + (-2 * (A : L) * x ^ 2 - 8 * (B : L) * x + (A : L) ^ 2) := by ring
+      rw [hrw, finitePlace_add_eq_left_of_lt v hrem_num, map_pow]
+    have hv_ysq : v (y ^ 2) = (v x) ^ 3 := by
+      have hrem_y : v ((A : L) * x + (B : L)) < v (x ^ 3) := by
+        rw [map_pow]
+        have hle_x : v ((A : L) * x + (B : L)) ≤ v x := by
+          refine (FinitePlace.add_le v _ _).trans (max_le ?_ (hvB.trans hvx.le))
+          rw [map_mul]; exact mul_le_of_le_one_left hvx_pos.le hvA
+        have hx_lt_x3 : v x < (v x) ^ 3 := by
+          have hx2_gt1 : 1 < (v x) ^ 2 := by nlinarith
+          calc v x = v x * 1 := (mul_one _).symm
+            _ < v x * (v x) ^ 2 := mul_lt_mul_of_pos_left hx2_gt1 hvx_pos
+            _ = (v x) ^ 3 := by ring
+        exact hle_x.trans_lt hx_lt_x3
+      rw [hcubic, add_assoc, finitePlace_add_eq_left_of_lt v hrem_y, map_pow]
+    have hv_x₂_val : v x₂ = (v x) ^ 4 / (v (2 * y)) ^ 2 := by
+      rw [hx₂_formula, map_div₀, hv_num, map_pow]
+    have hv_x₂_gt1 : 1 < v x₂ := by
+      have hv2_le1 : v (2 : L) ≤ 1 := by simpa using finitePlace_intCast_le_one v 2
+      have hden_le : (v (2 * y)) ^ 2 ≤ (v x) ^ 3 := by
+        rw [map_mul, mul_pow, ← map_pow v y 2, hv_ysq]
+        exact mul_le_of_le_one_left (pow_nonneg hvx_pos.le 3)
+          (pow_le_one₀ (apply_nonneg v _) hv2_le1)
+      have hx3_lt_x4 : (v x) ^ 3 < (v x) ^ 4 := by
+        calc (v x) ^ 3 = (v x) ^ 3 * 1 := (mul_one _).symm
+          _ < (v x) ^ 3 * v x := mul_lt_mul_of_pos_left hvx (pow_pos hvx_pos 3)
+          _ = (v x) ^ 4 := by ring
+      rw [hv_x₂_val, one_lt_div (sq_pos_of_pos hv2y_pos)]
+      exact hden_le.trans_lt hx3_lt_x4
+    rw [hposLog_ge1 hv_x₂_gt1.le, hposLog_ge1 hvx.le, hv_x₂_val,
+      Real.log_div (pow_ne_zero 4 hvx_pos.ne') (pow_ne_zero 2 hv2y_pos.ne'),
+      Real.log_pow, Real.log_pow]
+    push_cast; ring
+  · -- Case 2 (`v x ≤ 1`): good odd place (`v 2 = 1`, `v (4 A³ + 27 B²) = 1`):
+    push Not at hvx
+    have hnot_bad : ¬ v ((2 * (4 * A ^ 3 + 27 * B ^ 2) : ℤ) : L) < 1 :=
+      fun hb ↦ not_lt.mpr hvx (hbad hb)
+    push Not at hnot_bad
+    have hgood_eq1 : v ((2 * (4 * A ^ 3 + 27 * B ^ 2) : ℤ) : L) = 1 :=
+      le_antisymm (finitePlace_intCast_le_one v _) hnot_bad
+    rw [Int.cast_mul, Int.cast_ofNat, map_mul] at hgood_eq1
+    have hv2_le1 : v (2 : L) ≤ 1 := by simpa using finitePlace_intCast_le_one v 2
+    have hvΔ_le1 : v ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : L) ≤ 1 :=
+      finitePlace_intCast_le_one v _
+    have hv2_eq1 : v (2 : L) = 1 := by
+      by_contra hne
+      have hlt : v (2 : L) < 1 := lt_of_le_of_ne hv2_le1 hne
+      have hprod_lt : v (2 : L) * v ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : L) < 1 :=
+        (mul_le_of_le_one_right (apply_nonneg v _) hvΔ_le1).trans_lt hlt
+      linarith
+    have hvΔ_eq1 : v ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : L) = 1 := by
+      rw [hv2_eq1, one_mul] at hgood_eq1; exact hgood_eq1
+    have hpos_vx0 : Real.posLog (v x) = 0 := by
+      rw [Real.posLog_eq_zero_iff, abs_of_nonneg (apply_nonneg v x)]
+      exact hvx
+    have hv_xpow : ∀ d : ℕ, v (x ^ d) ≤ 1 := fun d ↦ by
+      rw [map_pow]; exact pow_le_one₀ (apply_nonneg v x) hvx
+    set numX : L := (x ^ 2 - (A : L)) ^ 2 - 8 * (B : L) * x
+    have hv_numX_le1 : v numX ≤ 1 := by
+      dsimp [numX]
+      rw [sub_eq_add_neg]
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · rw [map_pow, sub_eq_add_neg]
+        refine pow_le_one₀ (apply_nonneg v _) ((FinitePlace.add_le v _ _).trans
+          (max_le (hv_xpow 2) (by simpa [map_neg_eq_map] using hvA)))
+      · rw [map_neg_eq_map, mul_assoc]
+        exact finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v 8)
+          (finitePlace_mul_le_one v hvB hvx)
+    have hv_ysq_le1 : v (y ^ 2) ≤ 1 := by
+      rw [hcubic]
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ hvB)
+      exact (FinitePlace.add_le v _ _).trans
+        (max_le (hv_xpow 3) (finitePlace_mul_le_one v hvA hvx))
+    have hbez_num : ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : L) =
+        (3 * x ^ 2 + 4 * (A : L)) * numX +
+          (-3 * x ^ 3 + 5 * (A : L) * x + 27 * (B : L)) * (y ^ 2) := by
+      rw [hcubic]
+      dsimp [numX]
+      push_cast
+      exact (double_num_bezout_identity (A : L) (B : L) x).symm
+    have hc1_le1 : v (3 * x ^ 2 + 4 * (A : L)) ≤ 1 := by
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · exact finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v 3) (hv_xpow 2)
+      · exact finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v 4) hvA
+    have hc2_le1 : v (-3 * x ^ 3 + 5 * (A : L) * x + 27 * (B : L)) ≤ 1 := by
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+        · exact finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v (-3)) (hv_xpow 3)
+        · rw [mul_assoc]
+          exact finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v 5)
+            (finitePlace_mul_le_one v hvA hvx)
+      · exact finitePlace_mul_le_one v (by simpa using finitePlace_intCast_le_one v 27) hvB
+    have hmax_eq1 : max (v numX) (v (y ^ 2)) = 1 := by
+      apply le_antisymm (max_le hv_numX_le1 hv_ysq_le1)
+      rw [← hvΔ_eq1, hbez_num]
+      refine (FinitePlace.add_le v _ _).trans (max_le ?_ ?_)
+      · rw [map_mul]
+        exact (mul_le_of_le_one_left (apply_nonneg v _) hc1_le1).trans (le_max_left _ _)
+      · rw [map_mul]
+        exact (mul_le_of_le_one_left (apply_nonneg v _) hc2_le1).trans (le_max_right _ _)
+    by_cases hv_ysq1 : v (y ^ 2) = 1
+    · have hvy1 : v y = 1 := by
+        rw [map_pow] at hv_ysq1
+        nlinarith [apply_nonneg v y]
+      have hv2y1 : v (2 * y) = 1 := by rw [map_mul, hv2_eq1, hvy1, one_mul]
+      have hv_x₂_le1 : v x₂ ≤ 1 := by
+        rw [hx₂_formula, map_div₀, map_pow, hv2y1, one_pow, div_one]
+        exact hv_numX_le1
+      have hpos_x₂0 : Real.posLog (v x₂) = 0 := by
+        rw [Real.posLog_eq_zero_iff, abs_of_nonneg (apply_nonneg v x₂)]
+        exact hv_x₂_le1
+      rw [hpos_x₂0, hpos_vx0, hv2y1, Real.log_one]
+      ring
+    · have hv_ysq_lt1 : v (y ^ 2) < 1 := lt_of_le_of_ne hv_ysq_le1 hv_ysq1
+      have hv_numX1 : v numX = 1 := by
+        rcases max_choice (v numX) (v (y ^ 2)) with hm | hm
+        · rwa [hm] at hmax_eq1
+        · rw [hm] at hmax_eq1; linarith
+      have hv2y_le1 : v (2 * y) ≤ 1 := by
+        rw [map_pow] at hv_ysq_le1
+        have hvy_le1 : v y ≤ 1 := by nlinarith [apply_nonneg v y]
+        rw [map_mul, hv2_eq1, one_mul]
+        exact hvy_le1
+      have hv_x₂_val : v x₂ = ((v (2 * y)) ^ 2)⁻¹ := by
+        rw [hx₂_formula, map_div₀, hv_numX1, map_pow, one_div]
+      have hv_x₂_ge1 : 1 ≤ v x₂ := by
+        rw [hv_x₂_val, one_le_inv₀ (sq_pos_of_pos hv2y_pos)]
+        exact pow_le_one₀ hv2y_pos.le hv2y_le1
+      rw [hposLog_ge1 hv_x₂_ge1, hpos_vx0, hv_x₂_val, Real.log_inv, Real.log_pow]
+      push_cast; ring
+
+/-- The finite-place Weil height sum `∑ᶠ v : FinitePlace L, Real.posLog (v x)` is the logarithm of a
+positive natural number `D_fin ≥ 1` (the ideal norm of the denominator of `x`). -/
+theorem exists_nat_finsum_posLog_eq_log {L : Type*} [Field L] [NumberField L] (x : L) :
+    ∃ D_fin : ℕ, 1 ≤ D_fin ∧
+      (∑ᶠ v : FinitePlace L, Real.posLog (v x)) = Real.log (D_fin : ℝ) := by
+  classical
+  by_cases hx0 : x = 0
+  · subst hx0
+    refine ⟨1, le_rfl, ?_⟩
+    rw [Nat.cast_one, Real.log_one]
+    refine finsum_eq_zero_of_forall_eq_zero fun v ↦ ?_
+    simp
+  · have hloc_nat : ∀ v : FinitePlace L,
+        ∃ n_v : ℕ, 1 ≤ n_v ∧ (v x ≤ 1 → n_v = 1) ∧ Real.posLog (v x) = Real.log (n_v : ℝ) := by
+      intro v
+      by_cases hvx : v x ≤ 1
+      · refine ⟨1, le_rfl, fun _ ↦ rfl, ?_⟩
+        rw [Nat.cast_one, Real.log_one, Real.posLog_eq_zero_iff,
+          abs_of_nonneg (apply_nonneg v x)]
+        exact hvx
+      · push Not at hvx
+        have hb_gt1 : (1 : NNReal) < (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) :=
+          NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal v.maximalIdeal
+        have hb_ne0 : (Ideal.absNorm v.maximalIdeal.asIdeal : NNReal) ≠ 0 :=
+          ne_of_gt (zero_lt_one.trans hb_gt1)
+        have hv_ne0 : v.maximalIdeal.valuation L x ≠ 0 :=
+          (Valuation.ne_zero_iff _).mpr hx0
+        have hvx_eq : v x = ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^
+            (v.maximalIdeal.valuation L x).log) := by
+          rw [finitePlace_eq_toNNReal_valuation v x,
+            WithZeroMulInt.toNNReal_neg_apply hb_ne0 hv_ne0]
+          push_cast; rfl
+        set k : ℤ := (v.maximalIdeal.valuation L x).log
+        have hb_real_gt1 : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := by
+          exact_mod_cast hb_gt1
+        have hk_pos : 0 < k := by
+          by_contra hk_le
+          push Not at hk_le
+          have hzpow_le : ((Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) ^ k) ≤ 1 :=
+            zpow_le_one_of_nonpos₀ hb_real_gt1.le hk_le
+          rw [← hvx_eq] at hzpow_le
+          linarith
+        let n_v : ℕ := (Ideal.absNorm v.maximalIdeal.asIdeal) ^ k.toNat
+        have hb_nat_ge1 : 1 ≤ Ideal.absNorm v.maximalIdeal.asIdeal := by
+          have : (1 : ℝ) < (Ideal.absNorm v.maximalIdeal.asIdeal : ℝ) := hb_real_gt1
+          exact_mod_cast this.le
+        have hnv_cast : (n_v : ℝ) = v x := by
+          dsimp [n_v]
+          push_cast
+          rw [hvx_eq, ← zpow_natCast, Int.toNat_of_nonneg hk_pos.le]
+        refine ⟨n_v, Nat.one_le_pow _ _ hb_nat_ge1, fun hle ↦ (not_le.mpr hvx hle).elim, ?_⟩
+        rw [hnv_cast, Real.posLog_eq_log ((abs_of_nonneg (apply_nonneg v x)).symm ▸ hvx.le)]
+    choose nFn hn_ge1 hn_le1 hn_log using hloc_nat
+    have hsupp : (fun v : FinitePlace L ↦ Real.posLog (v x)).HasFiniteSupport := by
+      refine (FinitePlace.hasFiniteMulSupport hx0).subset fun v hv ↦ ?_
+      change Real.posLog (v x) ≠ 0 at hv
+      intro hv1
+      change v x = 1 at hv1
+      apply hv
+      rw [hv1, Real.posLog_one]
+    let S : Finset (FinitePlace L) := hsupp.toFinset
+    refine ⟨∏ v ∈ S, nFn v,
+      Nat.one_le_iff_ne_zero.mpr (ne_of_gt (Finset.prod_pos fun v _ ↦ by linarith [hn_ge1 v])), ?_⟩
+    rw [finsum_eq_sum_of_support_subset _ (fun v hv ↦ hsupp.mem_toFinset.mpr hv),
+      Nat.cast_prod, Real.log_prod (fun v _ ↦ Nat.cast_ne_zero.mpr (by linarith [hn_ge1 v]))]
+    exact Finset.sum_congr rfl fun v _ ↦ hn_log v
+
+private theorem numberField_product_formula_log {L : Type*} [Field L] [NumberField L]
+    {a : L} (ha : a ≠ 0) :
+    (∑ σ : L →+* ℂ, Real.log ‖σ a‖) + (∑ᶠ v : FinitePlace L, Real.log (v a)) = 0 := by
+  have hprod := NumberField.prod_abs_eq_one ha
+  have hinf_pos : ∀ w : InfinitePlace L, 0 < w a := fun w ↦
+    lt_of_le_of_ne (apply_nonneg w a) (Ne.symm ((map_ne_zero w).mpr ha))
+  have hfin_pos : ∀ v : FinitePlace L, 0 < v a := fun v ↦
+    lt_of_le_of_ne (apply_nonneg v a) (Ne.symm ((map_ne_zero v).mpr ha))
+  have hinf_prod_pos : 0 < ∏ w : InfinitePlace L, w a ^ w.mult :=
+    Finset.prod_pos fun w _ ↦ pow_pos (hinf_pos w) _
+  have hmul_supp := FinitePlace.hasFiniteMulSupport ha
+  let S : Finset (FinitePlace L) := hmul_supp.toFinset
+  have hfinprod_eq : (∏ᶠ v : FinitePlace L, v a) = ∏ v ∈ S, v a :=
+    finprod_eq_prod_of_mulSupport_subset _ (fun v hv ↦ hmul_supp.mem_toFinset.mpr hv)
+  have hfinsum_eq : (∑ᶠ v : FinitePlace L, Real.log (v a)) = ∑ v ∈ S, Real.log (v a) := by
+    refine finsum_eq_sum_of_support_subset _ fun v hv ↦ hmul_supp.mem_toFinset.mpr ?_
+    change Real.log (v a) ≠ 0 at hv
+    change v a ≠ 1
+    intro hv1
+    apply hv
+    rw [hv1, Real.log_one]
+  have hfin_prod_pos : 0 < ∏ v ∈ S, v a := Finset.prod_pos fun v _ ↦ hfin_pos v
+  rw [hfinprod_eq] at hprod
+  have hlog0 := congrArg Real.log hprod
+  rw [Real.log_one, Real.log_mul hinf_prod_pos.ne' hfin_prod_pos.ne',
+    Real.log_prod (fun w _ ↦ (pow_pos (hinf_pos w) _).ne'),
+    Real.log_prod (fun v _ ↦ (hfin_pos v).ne')] at hlog0
+  have hinf_log : ∑ w : InfinitePlace L, Real.log (w a ^ w.mult) =
+      ∑ σ : L →+* ℂ, Real.log ‖σ a‖ := by
+    have hpow : ∑ w : InfinitePlace L, Real.log (w a ^ w.mult) =
+        ∑ w : InfinitePlace L, (w.mult : ℝ) * Real.log (w a) :=
+      Finset.sum_congr rfl fun w _ ↦ Real.log_pow (w a) w.mult
+    rw [hpow, sum_infinitePlace_mult_mul_eq_sum_embeddings Real.log a]
+  rw [hinf_log, ← hfinsum_eq] at hlog0
+  exact hlog0
+
+private theorem sum_embeddings_log_norm_eq_log_abs_algebraNorm
+    {L : Type*} [Field L] [NumberField L] {a : L} (ha : a ≠ 0) :
+    0 < |(Algebra.norm ℚ a : ℝ)| ∧
+      (∑ σ : L →+* ℂ, Real.log ‖σ a‖) = Real.log |(Algebra.norm ℚ a : ℝ)| := by
+  have hσ_ne : ∀ σ : L →+* ℂ, ‖σ a‖ ≠ 0 := fun σ ↦
+    norm_ne_zero_iff.mpr ((map_ne_zero σ).mpr ha)
+  let e : (L →ₐ[ℚ] ℂ) ≃ (L →+* ℂ) :=
+    { toFun := AlgHom.toRingHom
+      invFun := RingHom.toRatAlgHom
+      left_inv := fun _ ↦ by ext; rfl
+      right_inv := fun _ ↦ by ext; rfl }
+  have hnorm_eq : (algebraMap ℚ ℂ (Algebra.norm ℚ a)) = ∏ ψ : L →ₐ[ℚ] ℂ, ψ a :=
+    Algebra.norm_eq_prod_embeddings ℚ ℂ a
+  have hnorm_C : ‖algebraMap ℚ ℂ (Algebra.norm ℚ a)‖ = |(Algebra.norm ℚ a : ℝ)| := by
+    rw [eq_ratCast (algebraMap ℚ ℂ)]
+    exact_mod_cast Complex.norm_ratCast (Algebra.norm ℚ a)
+  have hprod_norm : |(Algebra.norm ℚ a : ℝ)| = ∏ σ : L →+* ℂ, ‖σ a‖ := by
+    rw [← hnorm_C, hnorm_eq, Complex.norm_prod]
+    exact Fintype.prod_equiv e (fun ψ ↦ ‖ψ a‖) (fun σ ↦ ‖σ a‖) (fun _ ↦ rfl)
+  have hpos : 0 < |(Algebra.norm ℚ a : ℝ)| := by
+    rw [hprod_norm]
+    exact Finset.prod_pos fun σ _ ↦ lt_of_le_of_ne (norm_nonneg _) (Ne.symm (hσ_ne σ))
+  refine ⟨hpos, ?_⟩
+  rw [hprod_norm, Real.log_prod (fun σ _ ↦ hσ_ne σ)]
+
+/-- **Multi-Embedding Theta-Ratio + Riemann-Form Formula for Number-Field Canonical Heights**:
+For any non-torsion point `S` on `E_L = shortWeierstrassCurve (A : L) (B : L)` lying in the formal
+disk at all bad places of `L`, and any analytic uniformizer tuple `z : (L →+* ℂ) → ℂ` with
+`ellipticParamPoint (z σ) = σ(S)`, `4 * numberFieldNeronTateHeight E_L S` decomposes into the sum of
+theta-ratios, Riemann-form quadratic terms `4 π (Im(z σ / ω₁))² / Im(τ)`, and `Real.log r_S` for a
+strictly positive rational `r_S ∈ ℚ_{> 0}`. -/
+theorem four_mul_numberFieldNeronTateHeight_eq_psiTheta_riemann_and_rat
+    {L : Type*} [Field L] [NumberField L] [DecidableEq L]
+    {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
+    {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
+    (hA_τ : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * Complex.I * (τ : ℂ))) = (A : ℂ))
+    (hB_τ : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * Complex.I * (τ : ℂ))) = (B : ℂ))
+    {S : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point}
+    (hS_inf : ¬ IsOfFinAddOrder S)
+    (hbad : ∀ v : FinitePlace L, v ((2 * (4 * A ^ 3 + 27 * B ^ 2) : ℤ) : L) < 1 →
+      S ∈ finitePlaceFormalDiskSubgroup A B v)
+    (z : (L →+* ℂ) → ℂ)
+    (hz_param : ∀ σ : L →+* ℂ,
+      ellipticParamPoint hω₁ τ hA_τ hB_τ (z σ) = mapShortPointRingHom A B σ S) :
+    let q := cexp (2 * Real.pi * Complex.I * (τ : ℂ))
+    (∀ (σ : L →+* ℂ) (n : ℕ), 1 ≤ n →
+      (n : ℂ) * z σ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) ∧
+    ∃ r_S : ℚ, 0 < r_S ∧
+      (∀ σ : L →+* ℂ, psiTheta ω₁ q (z σ) (3 * z σ) / psiTheta ω₁ q (z σ) (2 * z σ) ≠ 0) ∧
+      4 * numberFieldNeronTateHeight (shortWeierstrassCurve (A : L) (B : L)) S =
+        (∑ σ : L →+* ℂ,
+          Real.log ‖psiTheta ω₁ q (z σ) (3 * z σ) / psiTheta ω₁ q (z σ) (2 * z σ)‖) +
+        (∑ σ : L →+* ℂ, 4 * Real.pi * ((z σ / (ω₁ : ℂ)).im) ^ 2 / τ.im) +
+        Real.log (r_S : ℝ) := by
+  classical
+  dsimp only
+  let E_L := shortWeierstrassCurve (A : L) (B : L)
+  set q := cexp (2 * Real.pi * Complex.I * (τ : ℂ))
+  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+  have hnsmul_ne0 : ∀ {n : ℕ}, 1 ≤ n → n • S ≠ 0 := fun {n} hn h0 ↦
+    hS_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, by omega, h0⟩)
+  have hnot_lat : ∀ (σ : L →+* ℂ) (n : ℕ), 1 ≤ n → (n : ℂ) * z σ ∉ Λ := by
+    intro σ n hn hmem
+    have hpt0 : ellipticParamPoint hω₁ τ hA_τ hB_τ ((n : ℂ) * z σ) = 0 :=
+      (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ _).mpr hmem
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z σ), hz_param σ, ← map_nsmul] at hpt0
+    exact hnsmul_ne0 hn (mapShortPointRingHom_injective A B σ
+      (hpt0.trans (mapShortPointRingHom_zero A B σ).symm))
+  -- Coordinates of `2^k • S` for all `k : ℕ`:
+  have hex_pow : ∀ k : ℕ, ∃ x y hns, (2 ^ k) • S = Point.some x y hns := by
+    intro k
+    rcases hpk : (2 ^ k) • S with _ | ⟨x, y, hns⟩
+    · exact (hnsmul_ne0 (Nat.one_le_pow k 2 (by omega)) hpk).elim
+    · exact ⟨x, y, hns, rfl⟩
+  choose xPow yPow hnsPow hptPow using hex_pow
+  have hparam_pow : ∀ (k : ℕ) (σ : L →+* ℂ),
+      XE ω₁ q (((2 ^ k : ℕ) : ℂ) * z σ) = σ (xPow k) ∧
+        YE ω₁ q (((2 ^ k : ℕ) : ℂ) * z σ) = σ (yPow k) := by
+    intro k σ
+    have hnot_k : ((2 ^ k : ℕ) : ℂ) * z σ ∉ Λ :=
+      hnot_lat σ (2 ^ k) (Nat.one_le_pow k 2 (by omega))
+    obtain ⟨hnsC₁, hpt₁⟩ := ellipticParamPoint_of_not_mem hω₁ τ hA_τ hB_τ hnot_k
+    have hpt₂ : ellipticParamPoint hω₁ τ hA_τ hB_τ (((2 ^ k : ℕ) : ℂ) * z σ) =
+        Point.some (σ (xPow k)) (σ (yPow k)) (shortNonsingular_map σ (hnsPow k)) := by
+      rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ (2 ^ k) (z σ), hz_param σ,
+        ← map_nsmul, hptPow k, mapShortPointRingHom_some]
+    exact Point.some.inj (hpt₁.symm.trans hpt₂)
+  -- Exact quadrupling function `Λ_seq k`:
+  let Λ_seq : ℕ → ℝ := fun k ↦
+    (∑ᶠ v : FinitePlace L, Real.posLog (v (xPow k))) -
+      ∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ)
+  have hΛ_quad : ∀ k : ℕ, Λ_seq (k + 1) = 4 * Λ_seq k := by
+    intro k
+    have h2_step : (2 : ℕ) • (Point.some (xPow k) (yPow k) (hnsPow k) : E_L.toAffine.Point) =
+        Point.some (xPow (k + 1)) (yPow (k + 1)) (hnsPow (k + 1)) := by
+      rw [← hptPow k, ← hptPow (k + 1), ← mul_nsmul', pow_succ']
+    have hy_ne0 : yPow k ≠ 0 := by
+      intro hy0
+      rw [two_nsmul, Affine.Point.add_of_Y_eq (rfl : xPow k = xPow k)
+        (by simp [E_L, Affine.negY, shortWeierstrassCurve, hy0])] at h2_step
+      exact nomatch h2_step
+    have h2y_ne0 : (2 : L) * yPow k ≠ 0 := mul_ne_zero two_ne_zero hy_ne0
+    have hbad_k : ∀ v : FinitePlace L,
+        v ((2 * (4 * A ^ 3 + 27 * B ^ 2) : ℤ) : L) < 1 → 1 < v (xPow k) := by
+      intro v hv
+      have hmem : (2 ^ k) • S ∈ finitePlaceFormalDiskSubgroup A B v := nsmul_mem (hbad v hv) (2 ^ k)
+      rw [hptPow k] at hmem
+      rcases hmem with h0 | ⟨x', y', _, hpt, hvx'⟩
+      · exact nomatch h0
+      · obtain ⟨rfl, _⟩ := Point.some.inj hpt
+        exact hvx'
+    have hfin_loc : ∀ v : FinitePlace L,
+        Real.posLog (v (xPow (k + 1))) =
+          4 * Real.posLog (v (xPow k)) - 2 * Real.log (v (2 * yPow k)) :=
+      fun v ↦ finitePlace_posLog_double_eq h2_step v (hbad_k v)
+    have hsupp_x : (fun v : FinitePlace L ↦ 4 * Real.posLog (v (xPow k))).HasFiniteSupport := by
+      by_cases hx0 : xPow k = 0
+      · refine Set.Finite.subset Set.finite_empty fun v hv ↦ ?_
+        exfalso; apply hv; simp [hx0]
+      · refine (FinitePlace.hasFiniteMulSupport hx0).subset fun v hv ↦ ?_
+        change v (xPow k) ≠ 1; intro hv1; apply hv; simp [hv1]
+    have hsupp_2y : (fun v : FinitePlace L ↦ 2 * Real.log (v (2 * yPow k))).HasFiniteSupport := by
+      refine (FinitePlace.hasFiniteMulSupport h2y_ne0).subset fun v hv ↦ ?_
+      change v (2 * yPow k) ≠ 1; intro hv1; apply hv; simp [hv1]
+    have hfin_sum : (∑ᶠ v : FinitePlace L, Real.posLog (v (xPow (k + 1)))) =
+        4 * (∑ᶠ v : FinitePlace L, Real.posLog (v (xPow k))) -
+          2 * (∑ᶠ v : FinitePlace L, Real.log (v (2 * yPow k))) := by
+      simp_rw [hfin_loc]
+      rw [finsum_sub_distrib hsupp_x hsupp_2y, ← mul_finsum, ← mul_finsum]
+    have harch_sum : (∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ (k + 1) : ℕ) : ℂ) * z σ)) =
+        4 * (∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ)) +
+          2 * (∑ σ : L →+* ℂ, Real.log ‖σ (2 * yPow k)‖) := by
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun σ _ ↦ ?_
+      have h2z_eq : ((2 ^ (k + 1) : ℕ) : ℂ) * z σ = 2 * (((2 ^ k : ℕ) : ℂ) * z σ) := by
+        rw [pow_succ']; push_cast; ring
+      have h2z_not : 2 * (((2 ^ k : ℕ) : ℂ) * z σ) ∉ Λ := by
+        rw [← h2z_eq]; exact hnot_lat σ (2 ^ (k + 1)) (Nat.one_le_pow _ 2 (by omega))
+      rw [h2z_eq, kleinSigmaLog_two_mul hω₁ τ hA_τ hB_τ h2z_not, (hparam_pow k σ).2]
+      have hnorm_2y : 2 * ‖σ (yPow k)‖ = ‖σ (2 * yPow k)‖ := by
+        rw [map_mul, map_ofNat, norm_mul, Complex.norm_ofNat]
+      rw [hnorm_2y]; ring
+    have hpf := numberField_product_formula_log h2y_ne0
+    dsimp only [Λ_seq]
+    rw [hfin_sum, harch_sum]
+    linarith
+  have hΛ_pow : ∀ k : ℕ, Λ_seq k = (4 : ℝ) ^ k * Λ_seq 0 := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => rw [hΛ_quad k, ih]; ring
+  -- Uniform boundedness of `|Point.naiveHeight ((2^k) • S) - Λ_seq k|`:
+  obtain ⟨B₀, hB₀_nn, hB₀⟩ := exists_complex_kleinSigmaLog_height_bound hω₁ τ
+  have hposLog_eq_log_max : ∀ t : ℝ, 0 ≤ t → Real.posLog t = Real.log (max t 1) := by
+    intro t ht
+    simp only [Real.posLog_def, Pi.sup_apply, Pi.zero_apply]
+    by_cases ht1 : 1 ≤ t
+    · rw [max_eq_left ht1, max_eq_right (Real.log_nonneg ht1)]
+    · push Not at ht1
+      rw [max_eq_right ht1.le, Real.log_one, max_eq_left (Real.log_nonpos ht ht1.le)]
+  have hnaive_diff_le : ∀ k : ℕ,
+      |Point.naiveHeight ((2 ^ k) • S) - Λ_seq k| ≤
+        (Fintype.card (L →+* ℂ) : ℝ) * (2 * B₀) := by
+    intro k
+    rw [hptPow k, Point.naiveHeight_eq_logHeight₁]
+    dsimp [Point.xRep]
+    rw [NumberField.logHeight₁_eq (xPow k),
+      sum_infinitePlace_mult_mul_eq_sum_embeddings Real.posLog (xPow k)]
+    dsimp only [Λ_seq]
+    have hcancel : ((∑ σ : L →+* ℂ, Real.posLog ‖σ (xPow k)‖) +
+          (∑ᶠ v : FinitePlace L, Real.posLog (v (xPow k)))) -
+        ((∑ᶠ v : FinitePlace L, Real.posLog (v (xPow k))) -
+          ∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ)) =
+        ∑ σ : L →+* ℂ, (2 * (kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ) +
+          (1 / 2 : ℝ) * Real.log (max ‖XE ω₁ q (((2 ^ k : ℕ) : ℂ) * z σ)‖ 1))) := by
+      have hsum_eq : (∑ σ : L →+* ℂ, Real.posLog ‖σ (xPow k)‖) +
+          (∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ)) =
+          ∑ σ : L →+* ℂ, (2 * (kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ) +
+            (1 / 2 : ℝ) * Real.log (max ‖XE ω₁ q (((2 ^ k : ℕ) : ℂ) * z σ)‖ 1))) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun σ _ ↦ ?_
+        rw [← (hparam_pow k σ).1, hposLog_eq_log_max _ (norm_nonneg _)]
+        ring
+      linarith
+    rw [hcancel]
+    calc |∑ σ : L →+* ℂ, (2 * (kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ) +
+            (1 / 2 : ℝ) * Real.log (max ‖XE ω₁ q (((2 ^ k : ℕ) : ℂ) * z σ)‖ 1)))|
+        ≤ ∑ σ : L →+* ℂ, |2 * (kleinSigmaLog ω₁ τ (((2 ^ k : ℕ) : ℂ) * z σ) +
+            (1 / 2 : ℝ) * Real.log (max ‖XE ω₁ q (((2 ^ k : ℕ) : ℂ) * z σ)‖ 1))| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _σ : L →+* ℂ, (2 * B₀) := by
+          refine Finset.sum_le_sum fun σ _ ↦ ?_
+          rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+          exact mul_le_mul_of_nonneg_left
+            (hB₀ _ (hnot_lat σ (2 ^ k) (Nat.one_le_pow k 2 (by omega)))) (by norm_num)
+      _ = (Fintype.card (L →+* ℂ) : ℝ) * (2 * B₀) := by
+          rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  -- Deduce `numberFieldNeronTateHeight E_L S = (1 / 2) * Λ_seq 0`:
+  have hlim_eq : numberFieldNeronTateHeight E_L S = (1 / 2 : ℝ) * Λ_seq 0 := by
+    let K_bnd : ℝ := (Fintype.card (L →+* ℂ) : ℝ) * (2 * B₀)
+    have hdiff_zero : Tendsto
+        (fun k : ℕ ↦ (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k * Point.naiveHeight ((2 ^ k) • S) -
+          (1 / 2 : ℝ) * Λ_seq 0)
+        atTop (𝓝 0) := by
+      have hbound : Tendsto (fun k : ℕ ↦ (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k * K_bnd) atTop (𝓝 0) := by
+        have h4 : Tendsto (fun k : ℕ ↦ (1 / 4 : ℝ) ^ k) atTop (𝓝 0) :=
+          tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+        simpa using (h4.const_mul (1 / 2 : ℝ)).mul_const K_bnd
+      refine squeeze_zero_norm (fun k ↦ ?_) hbound
+      have hsub_rw : (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k * Point.naiveHeight ((2 ^ k) • S) -
+          (1 / 2 : ℝ) * Λ_seq 0 =
+          (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k * (Point.naiveHeight ((2 ^ k) • S) - Λ_seq k) := by
+        rw [hΛ_pow k]
+        have h4inv : (1 / 4 : ℝ) ^ k * (4 : ℝ) ^ k = 1 := by
+          rw [← mul_pow]; norm_num
+        calc (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k * Point.naiveHeight ((2 ^ k) • S) -
+              (1 / 2 : ℝ) * Λ_seq 0
+            = (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k * Point.naiveHeight ((2 ^ k) • S) -
+                (1 / 2 : ℝ) * ((1 / 4 : ℝ) ^ k * (4 : ℝ) ^ k) * Λ_seq 0 := by
+              rw [h4inv, mul_one]
+          _ = (1 / 2 : ℝ) * (1 / 4 : ℝ) ^ k *
+                (Point.naiveHeight ((2 ^ k) • S) - (4 : ℝ) ^ k * Λ_seq 0) := by ring
+      rw [hsub_rw, Real.norm_eq_abs, abs_mul,
+        abs_of_nonneg (mul_nonneg (by norm_num) (pow_nonneg (by norm_num) k))]
+      exact mul_le_mul_of_nonneg_left (hnaive_diff_le k)
+        (mul_nonneg (by norm_num) (pow_nonneg (by norm_num) k))
+    have ht1 := tendsto_numberFieldNeronTateHeight E_L S
+    have ht_diff := ht1.sub (tendsto_const_nhds (x := (1 / 2 : ℝ) * Λ_seq 0))
+    exact sub_eq_zero.mp (tendsto_nhds_unique ht_diff hdiff_zero)
+  -- Assemble `4 * numberFieldNeronTateHeight E_L S = 2 * Λ_seq 0` and construct `r_S ∈ ℚ_{> 0}`:
+  let x_S := xPow 0
+  let y_S := yPow 0
+  let x_2S := xPow 1
+  let y_2S := yPow 1
+  have hcoords_0 : ∀ σ : L →+* ℂ, XE ω₁ q (z σ) = σ x_S ∧ YE ω₁ q (z σ) = σ y_S := by
+    intro σ; simpa [x_S, y_S] using hparam_pow 0 σ
+  have hcoords_1 : ∀ σ : L →+* ℂ, XE ω₁ q (2 * z σ) = σ x_2S ∧ YE ω₁ q (2 * z σ) = σ y_2S := by
+    intro σ; simpa [x_2S, y_2S] using hparam_pow 1 σ
+  have hpsi_id : ∀ σ : L →+* ℂ,
+      psiTheta ω₁ q (z σ) (3 * z σ) / psiTheta ω₁ q (z σ) (2 * z σ) ≠ 0 ∧
+      ‖XE ω₁ q (2 * z σ) - XE ω₁ q (z σ)‖ ≠ 0 ∧
+      ‖YE ω₁ q (z σ)‖ ≠ 0 ∧
+      ‖YE ω₁ q (2 * z σ)‖ ≠ 0 ∧
+      -4 * kleinSigmaLog ω₁ τ (z σ) =
+        Real.log ‖psiTheta ω₁ q (z σ) (3 * z σ) / psiTheta ω₁ q (z σ) (2 * z σ)‖ +
+          4 * Real.pi * ((z σ / (ω₁ : ℂ)).im) ^ 2 / τ.im +
+          Real.log (4 * ‖YE ω₁ q (z σ)‖ * ‖YE ω₁ q (2 * z σ)‖ /
+            ‖XE ω₁ q (2 * z σ) - XE ω₁ q (z σ)‖) := fun σ ↦
+    neg_four_mul_kleinSigmaLog_eq_psiTheta_and_riemann hω₁ τ hA_τ hB_τ
+      (by simpa using hnot_lat σ 1 le_rfl)
+      (by simpa using hnot_lat σ 2 (by omega))
+      (by simpa using hnot_lat σ 3 (by omega))
+      (by simpa using hnot_lat σ 4 (by omega))
+  obtain ⟨σ₀⟩ : Nonempty (L →+* ℂ) := Embeddings.instNonemptyRingHom L ℂ
+  have hyS_ne : y_S ≠ 0 := fun h0 ↦
+    (hpsi_id σ₀).2.2.1 (by rw [(hcoords_0 σ₀).2, h0, map_zero, norm_zero])
+  have hy2S_ne : y_2S ≠ 0 := fun h0 ↦
+    (hpsi_id σ₀).2.2.2.1 (by rw [(hcoords_1 σ₀).2, h0, map_zero, norm_zero])
+  have hxdiff_ne : x_2S - x_S ≠ 0 := fun h0 ↦
+    (hpsi_id σ₀).2.1 (by
+      rw [(hcoords_1 σ₀).1, (hcoords_0 σ₀).1, ← map_sub, h0, map_zero, norm_zero])
+  let α_S : L := 4 * y_S * y_2S / (x_2S - x_S)
+  have hα_ne : α_S ≠ 0 :=
+    div_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) hyS_ne) hy2S_ne) hxdiff_ne
+  obtain ⟨hN_pos, hN_log⟩ := sum_embeddings_log_norm_eq_log_abs_algebraNorm hα_ne
+  obtain ⟨D_fin, hD_ge1, hD_log⟩ := exists_nat_finsum_posLog_eq_log x_S
+  let r_S : ℚ := ((D_fin : ℚ) ^ 2) * |Algebra.norm ℚ α_S|
+  have hD_pos_Q : (0 : ℚ) < (D_fin : ℚ) := Nat.cast_pos.mpr (by omega)
+  have hN_pos_Q : (0 : ℚ) < |Algebra.norm ℚ α_S| := by
+    have : (0 : ℝ) < ((|Algebra.norm ℚ α_S| : ℚ) : ℝ) := by simpa [Rat.cast_abs] using hN_pos
+    exact_mod_cast this
+  have hr_S_pos : 0 < r_S := mul_pos (sq_pos_of_pos hD_pos_Q) hN_pos_Q
+  have hr_S_log : Real.log (r_S : ℝ) =
+      2 * (∑ᶠ v : FinitePlace L, Real.posLog (v x_S)) +
+        ∑ σ : L →+* ℂ, Real.log (4 * ‖YE ω₁ q (z σ)‖ * ‖YE ω₁ q (2 * z σ)‖ /
+          ‖XE ω₁ q (2 * z σ) - XE ω₁ q (z σ)‖) := by
+    have hcast_r : (r_S : ℝ) = ((D_fin : ℝ) ^ 2) * |(Algebra.norm ℚ α_S : ℝ)| := by
+      dsimp [r_S]; push_cast [Rat.cast_abs]; rfl
+    have hD_pos_R : (0 : ℝ) < (D_fin : ℝ) := Nat.cast_pos.mpr (by omega)
+    rw [hcast_r, Real.log_mul (pow_ne_zero 2 hD_pos_R.ne') hN_pos.ne',
+      Real.log_pow, hD_log, ← hN_log]
+    push_cast
+    congr 1
+    refine Finset.sum_congr rfl fun σ _ ↦ ?_
+    rw [(hcoords_0 σ).1, (hcoords_0 σ).2, (hcoords_1 σ).1, (hcoords_1 σ).2]
+    dsimp [α_S]
+    simp only [map_div₀, map_mul, map_sub, map_ofNat, norm_div, norm_mul, Complex.norm_ofNat]
+  refine ⟨hnot_lat, r_S, hr_S_pos, fun σ ↦ (hpsi_id σ).1, ?_⟩
+  have hΛ0_rw : 2 * Λ_seq 0 =
+      2 * (∑ᶠ v : FinitePlace L, Real.posLog (v x_S)) +
+        ∑ σ : L →+* ℂ, (-4 * kleinSigmaLog ω₁ τ (z σ)) := by
+    change 2 * ((∑ᶠ v : FinitePlace L, Real.posLog (v x_S)) -
+        ∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ 0 : ℕ) : ℂ) * z σ)) = _
+    have hsum_neg : ∑ σ : L →+* ℂ, (-4 * kleinSigmaLog ω₁ τ (z σ)) =
+        -2 * ∑ σ : L →+* ℂ, 2 * kleinSigmaLog ω₁ τ (((2 ^ 0 : ℕ) : ℂ) * z σ) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun σ _ ↦ ?_
+      simp; ring
+    linarith
+  have h4h : 4 * numberFieldNeronTateHeight E_L S = 2 * Λ_seq 0 := by linarith
+  rw [h4h, hΛ0_rw, hr_S_log]
+  simp_rw [fun σ ↦ (hpsi_id σ).2.2.2.2, Finset.sum_add_distrib]
+  ring
+
+end NumberFieldShortWeierstrassTelescoping
 
 
 end TruthMines.NumberFieldBsdRegulatorAndPeriods
