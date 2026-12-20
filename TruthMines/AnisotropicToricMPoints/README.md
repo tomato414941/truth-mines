@@ -4,9 +4,9 @@ Let $E / K$ be a Galois extension of number fields with Galois group $G = \opera
 and let $T$ be a positive-dimensional $K$-anisotropic algebraic torus split by $E$, specified by
 its character lattice $M = X^*(T_E)$ together with a continuous left $G$-action
 $\rho : G \to \operatorname{Aut}_{\mathbb{Z}}(M)$ satisfying $M^G = \{0\}$
-([`IsAnisotropicTorus`](Main.lean)). Let $\Sigma$ be a smooth complete $G$-equivariant fan on
+([`IsAnisotropicTorus`](Defs.lean)). Let $\Sigma$ be a smooth complete $G$-equivariant fan on
 $N_{\mathbb{R}} = \operatorname{Hom}_{\mathbb{Z}}(M, \mathbb{R})$ with nonempty finite ray set
-$R = \Sigma(1)$ ([`SmoothCompleteToricFan`](Main.lean); nonemptiness of $R$ together with
+$R = \Sigma(1)$ ([`SmoothCompleteToricFan`](Defs.lean); nonemptiness of $R$ together with
 regularity and $M^G = \{0\}$ forces $M \cong \mathbb{Z}^d$ with $d = \dim T \ge 1$ and
 $[E : K] \ge 2$), defining a smooth complete equivariant compactification $X_\Sigma$ of $T$ over
 $K$ with geometric prime boundary divisors $(D_i)_{i \in R}$ and toric boundary
@@ -20,18 +20,18 @@ $$
 
 be the Campana boundary $\mathbb{Q}$-divisor on $X_\Sigma$, assume that the log-anticanonical
 class $-K_{X_\Sigma} - D_{\Sigma, \mathbf{m}} = \sum_{i \in R} \frac{1}{m_i} D_i$ is nef
-([`IsLogAnticanonicalNef`](Main.lean), i.e., its piecewise-linear support function
-$\phi_{\Sigma, \mathbf{m}}$ ([`fanLogAnticanonical`](Main.lean)) is subadditive on $N_{\mathbb{R}}$;
+([`IsLogAnticanonicalNef`](Defs.lean), i.e., its piecewise-linear support function
+$\phi_{\Sigma, \mathbf{m}}$ ([`fanLogAnticanonical`](Defs.lean)) is subadditive on $N_{\mathbb{R}}$;
 because $1 / m_i > 0$ for every $i \in R$ on the complete fan $\Sigma$, nefness automatically
 implies that $-K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}$ is big and nef), and let $H_{\Sigma, \mathbf{m}}$
-([`logAnticanonicalHeight`](Main.lean)) denote the canonical Batyrev–Tschinkel log-anticanonical
-toric height on $T(K)$ ([`TorusPoint`](Main.lean)):
+([`logAnticanonicalHeight`](Defs.lean)) denote the canonical Batyrev–Tschinkel log-anticanonical
+toric height on $T(K)$ ([`TorusPoint`](Defs.lean)):
 
 $$
 H_{\Sigma, \mathbf{m}}(t) = \exp\!\left(\frac{1}{[E : K]} \sum_{w \in \Omega_E} \phi_{\Sigma, \mathbf{m}}\bigl(X_w(t)\bigr)\right),
 $$
 
-where $X_w(t) \in N_{\mathbb{R}}$ ([`torusPlaceLog`](Main.lean)) sends $\mu \in M$ to
+where $X_w(t) \in N_{\mathbb{R}}$ ([`torusPlaceLog`](Defs.lean)) sends $\mu \in M$ to
 $-(\deg w) \log |t(\mu)|_w$ with absolute local degree $\deg w$. By the global product formula
 $\sum_{w \in \Omega_E} X_w(t) = 0$ and subadditivity of $\phi_{\Sigma, \mathbf{m}}$, every
 $t \in T(K)$ satisfies $H_{\Sigma, \mathbf{m}}(t) \ge 1$ (with equality if and only if every
@@ -41,35 +41,35 @@ $H_\omega^{1/m}$ of the Batyrev–Tschinkel anticanonical height [`projToricHeig
 matching Fujita invariant $a = 1$ with respect to $-K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}$.
 
 Let $M_{\mathrm{mult}} \subseteq \mathbb{N}^R$ be any $G$-invariant **quasi-Campana** multiplicity
-set for $(X_\Sigma, D_{\Sigma, \mathbf{m}})$ ([`QuasiCampanaMultiplicitySet`](Main.lean), following
+set for $(X_\Sigma, D_{\Sigma, \mathbf{m}})$ ([`QuasiCampanaMultiplicitySet`](Defs.lean), following
 Moerman, `arXiv:2512.07654v3`, Definition 6.1): $0 \in M_{\mathrm{mult}}$,
-$m_i e_i \in M_{\mathrm{mult}}$ for every $i \in R$ ([`singleRayVec`](Main.lean)), and
+$m_i e_i \in M_{\mathrm{mult}}$ for every $i \in R$ ([`singleRayVec`](Defs.lean)), and
 $\sum_{i \in R} n_i / m_i \ge 1$ for every nonzero $n \in M_{\mathrm{mult}}$. For any finite set of
 places $S \subseteq \Omega_K$ containing all archimedean places of $K$ and all finite places of $K$
-that ramify in $E / K$ ([`toricBadPlaces`](Main.lean) $K\ E \subseteq S$), an element $t \in T(K)$
-is an $\mathcal{O}_{K, S}$-integral $\mathcal{M}$-point ([`IsToricMPoint`](Main.lean)) on the
+that ramify in $E / K$ ([`toricBadPlaces`](Defs.lean) $K\ E \subseteq S$), an element $t \in T(K)$
+is an $\mathcal{O}_{K, S}$-integral $\mathcal{M}$-point ([`IsToricMPoint`](Defs.lean)) on the
 canonical smooth toric model $(\mathcal{X}_\Sigma, \mathcal{M})$ when its geometric boundary
-intersection multiplicity vector $\operatorname{mult}_w(t) \in \mathbb{N}^R$ ([`rayMult`](Main.lean))
+intersection multiplicity vector $\operatorname{mult}_w(t) \in \mathbb{N}^R$ ([`rayMult`](Defs.lean))
 lies in $M_{\mathrm{mult}}$ at every finite place $w$ of $E$ above $v \notin S$. Write
 
 $$
 N\bigl((\mathcal{X}_\Sigma, \mathcal{M})(\mathcal{O}_{K, S}) \cap T(K), H_{\Sigma, \mathbf{m}}, B\bigr)
 $$
 
-([`toricMPointCount`](Main.lean)) for the number of such $\mathcal{M}$-points on the open dense
+([`toricMPointCount`](Defs.lean)) for the number of such $\mathcal{M}$-points on the open dense
 torus $T(K) = (X_\Sigma \setminus D_\Sigma)(K)$ of height $H_{\Sigma, \mathbf{m}}(t) \le B$, and
-define Moerman's predicted log-Manin exponent ([`moermanLogExponent`](Main.lean), matching
+define Moerman's predicted log-Manin exponent ([`moermanLogExponent`](Defs.lean), matching
 `arXiv:2512.07654v3`, Conjecture 1.4 and Proposition 6.10, since every nonempty toric boundary
 stratum $\bigcap_{n_i > 0} D_i$ over $E$ is irreducible and corresponds to a cone-supported
-multiplicity vector [`IsFanSupported`](Main.lean)):
+multiplicity vector [`IsFanSupported`](Defs.lean)):
 
 $$
 b\bigl(K, (X_\Sigma, \mathcal{M}), -K_{X_\Sigma} - D_{\Sigma, \mathbf{m}}\bigr)
 = \#(R / G) + \#(\mathcal{I}_{\mathcal{M}} / G),
 $$
 
-where $\mathcal{I}_{\mathcal{M}}$ ([`IsCriticalMultiRayVec`](Main.lean), orbit count
-[`criticalMultiRayOrbitCount`](Main.lean)) consists of all fan-supported multi-ray vectors
+where $\mathcal{I}_{\mathcal{M}}$ ([`IsCriticalMultiRayVec`](Defs.lean), orbit count
+[`criticalMultiRayOrbitCount`](Defs.lean)) consists of all fan-supported multi-ray vectors
 $n \in M_{\mathrm{mult}}$ ($n \ne m_i e_i$ for all $i \in R$) with critical weighted sum
 $\sum_{i \in R} n_i / m_i = 1$.
 
@@ -84,8 +84,8 @@ $\sum_{i \in R} n_i / m_i = 1$.
   positive-dimensional $K$-anisotropic algebraic tori $T$ over arbitrary number fields $K$:
   1. Because $T$ is $K$-anisotropic ($M^G = \{0\}$), there are no nontrivial $G$-invariant principal
      toric divisors (`gInvariantPrincipalToricDiv`), so the $G$-invariant toric Picard rank
-     ([`toricPicardRank`](Main.lean)) satisfies
-     $\operatorname{rank}\operatorname{Pic}(X_\Sigma) = \#(R / G)$ ([`rayOrbitCount`](Main.lean)),
+     ([`toricPicardRank`](Defs.lean)) satisfies
+     $\operatorname{rank}\operatorname{Pic}(X_\Sigma) = \#(R / G)$ ([`rayOrbitCount`](Defs.lean)),
      and $H_{\Sigma, \mathbf{m}}$ satisfies Northcott finiteness on $T(K)$.
   2. There exist a real polynomial $P \in \mathbb{R}[X]$ of exact degree
      `moermanLogExponent fan m M_mult - 1` with strictly positive leading coefficient
@@ -113,27 +113,27 @@ $\sum_{i \in R} n_i / m_i = 1$.
 * Specializing $M_{\mathrm{mult}}$ yields unconditional power-saving Manin asymptotics and exact
   exponent evaluations matching Moerman's Theorem 1.7 (`arXiv:2512.07654v3`) across all three
   classical semi-integral regimes on non-split anisotropic toric orbifolds:
-  * **Ordinary Campana points** ([`campanaMultiplicitySet`](Main.lean)):
+  * **Ordinary Campana points** ([`campanaMultiplicitySet`](Defs.lean)):
     [`anisotropic_toric_campana_manin_power_saving`](Main.lean) proves
     `moermanLogExponent = toricPicardRank + singleOrbitCriticalOrbitCount`
     ($\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$, where
-    [`IsSingleOrbitCriticalVec`](Main.lean) / [`singleOrbitCriticalOrbitCount`](Main.lean) counts
+    [`IsSingleOrbitCriticalVec`](Defs.lean) / [`singleOrbitCriticalOrbitCount`](Defs.lean) counts
     fan-supported multi-ray vectors of weighted sum $1$ whose support lies within a single
     $G$-orbit of rays, corresponding to self-intersection branches of singular $K$-irreducible
     boundary components $D_\theta$) together with the $B P(\log B) + O(B^{1 - \delta})$ asymptotic.
   * **Ordinary Darmon points / integral points on non-split toric root stacks
-    $(X_\Sigma, \sqrt[\mathbf{m}]{D_\Sigma})$** ([`darmonMultiplicitySet`](Main.lean)):
+    $(X_\Sigma, \sqrt[\mathbf{m}]{D_\Sigma})$** ([`darmonMultiplicitySet`](Defs.lean)):
     [`anisotropic_toric_darmon_manin_power_saving`](Main.lean) proves the same jumped exponent
     $\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B}' / G)$ and
     $B P(\log B) + O(B^{1 - \delta})$ asymptotic without requiring the $K$-irreducible boundary
     divisors $D_\theta$ to be smooth.
-  * **Weak Campana points** ([`weakCampanaMultiplicitySet`](Main.lean)):
+  * **Weak Campana points** ([`weakCampanaMultiplicitySet`](Defs.lean)):
     [`anisotropic_toric_weak_campana_manin_power_saving`](Main.lean) proves
     `moermanLogExponent = toricPicardRank + allCriticalOrbitCount`
     ($\operatorname{rank}\operatorname{Pic}(X_\Sigma) + \#(\mathcal{B} / G)$, where
-    [`IsAllCriticalVec`](Main.lean) / [`allCriticalOrbitCount`](Main.lean) includes cross-orbit
+    [`IsAllCriticalVec`](Defs.lean) / [`allCriticalOrbitCount`](Defs.lean) includes cross-orbit
     fan-supported critical vectors as well) together with the $B P(\log B) + O(B^{1 - \delta})$
-    asymptotic. Here [`weakCampanaMultiplicitySet`](Main.lean) follows Shute–Streeter
+    asymptotic. Here [`weakCampanaMultiplicitySet`](Defs.lean) follows Shute–Streeter
     (`arXiv:2410.02039`, Definition 2.9(i)), leaving intersections supported solely on weight-$1$
     ($1 - 1 / m_i = 0$) boundary components unconstrained—reconciled with Moerman's literal
     Definition 3.24 (`arXiv:2512.07654v3`, which requires $n = 0$ when $\sum_{m_i > 1} n_i / m_i < 1$
@@ -258,8 +258,10 @@ $\sum_{i \in R} n_i / m_i = 1$.
    while $\sum_{\chi \in V_{T, \mathcal{M}}} \chi \ge 0$ everywhere on the admissible local
    $\mathcal{M}$-point space by finite-group character orthogonality, proving strict positivity
    $c > 0$ of the combined maximal-order residue (hence exact polynomial degree $b - 1$).
-4. **Iterated Perron Smoothing and Finite-Difference Unsmoothing (`ToricPerronTauberian.lean`):**
-   Applying $(|\Omega_K^\infty| + 2)$-fold logarithmic Perron smoothing, shifting the contour to
-   $\operatorname{Re}(s) = 1 - \delta_1$, and unsmoothing via $(|\Omega_K^\infty| + 2)$-th order
-   finite differences (adapting [`NormFormCampanaManin.MackeyRegularization`](../NormFormCampanaManin/MackeyRegularization.lean))
+4. **Higher-Order Perron Smoothing and Iterated Difference Unsmoothing (`ToricPerronTauberian.lean`):**
+   Applying $(|\Omega_K^\infty| + 2)$-fold logarithmic Perron smoothing, shifting the contour across
+   the order-$b$ pole at $s = 1$ to $\operatorname{Re}(s) = 1 - \eta$, and unsmoothing through
+   $|\Omega_K^\infty| + 2$ adaptive-step first-difference stages
+   ([`toric_m_point_tauberian_power_saving`](ToricPerronTauberian.lean), adapting
+   [`NormFormCampanaManin.MackeyRegularization`](../NormFormCampanaManin/MackeyRegularization.lean))
    establishes $B P(\log B) + O(B^{1 - \delta})$.

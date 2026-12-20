@@ -2846,17 +2846,6 @@ private def faceTupleFreqEquiv {K E M R : Type*}
   exact LinearEquiv.ofBijective f
     ⟨hf_inj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hdim).mp hf_inj⟩
 
-private lemma one_le_finset_prod_real {α : Type*} (T : Finset α) (g : α → ℝ)
-    (hg : ∀ a ∈ T, 1 ≤ g a) : 1 ≤ ∏ a ∈ T, g a := by
-  classical
-  induction T using Finset.induction_on with
-  | empty => simp
-  | insert a T₀ ha ih =>
-    rw [Finset.prod_insert ha]
-    have h1 := hg a (Finset.mem_insert_self a T₀)
-    have h2 := ih fun b hb => hg b (Finset.mem_insert_of_mem hb)
-    nlinarith
-
 private lemma finset_sum_le_prod_one_add {α : Type*} (T : Finset α) (a : α → ℝ)
     (ha : ∀ x ∈ T, 0 ≤ a x) :
     1 + ∑ x ∈ T, a x ≤ ∏ x ∈ T, (1 + a x) := by

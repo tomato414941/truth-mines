@@ -104,19 +104,9 @@ instance instAddCommGroupTorusPoint {K E M : Type*} [Field K] [Field E] [Algebra
     (fun a b => (sub_eq_add_neg a.toHom b.toHom).symm) (fun _ _ => rfl) (fun _ _ => rfl)
 
 @[simp]
-lemma torusPoint_zero_toHom {K E M : Type*} [Field K] [Field E] [Algebra K E]
-    [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} :
-    (0 : TorusPoint K E M ρ).toHom = 0 := rfl
-
-@[simp]
 lemma torusPoint_add_toHom {K E M : Type*} [Field K] [Field E] [Algebra K E]
     [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} (t₁ t₂ : TorusPoint K E M ρ) :
     (t₁ + t₂).toHom = t₁.toHom + t₂.toHom := rfl
-
-@[simp]
-lemma torusPoint_neg_toHom {K E M : Type*} [Field K] [Field E] [Algebra K E]
-    [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} (t : TorusPoint K E M ρ) :
-    (-t).toHom = -t.toHom := rfl
 
 /-- Chosen reference maximal cone `τ₀ ∈ Σ.maxCones`. -/
 def baseCone {K E M R : Type*} [Field K] [Field E] [Algebra K E]
@@ -129,59 +119,6 @@ lemma baseCone_mem {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     (fan : SmoothCompleteToricFan M ρ R) :
     baseCone fan ∈ fan.maxCones :=
   fan.nonempty_maxCones.choose_spec
-
-/-- Explicit `ℤ`-linear equivalence `M ≃ₗ[ℤ] (baseCone Σ → ℤ)` induced by regularity of `Σ`. -/
-def charConeEquiv {K E M R : Type*} [Field K] [Field E] [Algebra K E]
-    [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
-    (fan : SmoothCompleteToricFan M ρ R) :
-    M ≃ₗ[ℤ] (↥(baseCone fan) → ℤ) where
-  toFun μ i := fan.rayGen i.1 μ
-  map_add' μ₁ μ₂ := by ext i; exact map_add (fan.rayGen i.1) μ₁ μ₂
-  map_smul' c μ := by
-    ext i
-    change fan.rayGen i.1 (c • μ) = c * fan.rayGen i.1 μ
-    rw [map_zsmul, smul_eq_mul]
-  invFun c := ∑ i : ↥(baseCone fan), c i • fan.dualChar (baseCone fan) (baseCone_mem fan) i.1
-  left_inv μ := by
-    have hsp := fan.smooth_span (baseCone_mem fan) μ
-    conv_rhs => rw [hsp]
-    exact Finset.sum_coe_sort (baseCone fan)
-      (fun i => (fan.rayGen i μ) • fan.dualChar (baseCone fan) (baseCone_mem fan) i)
-  right_inv c := by
-    ext j
-    change fan.rayGen j.1
-      (∑ i : ↥(baseCone fan), c i • fan.dualChar (baseCone fan) (baseCone_mem fan) i.1) = c j
-    rw [map_sum]
-    have hsum :
-        ∑ i : ↥(baseCone fan),
-            fan.rayGen j.1 (c i • fan.dualChar (baseCone fan) (baseCone_mem fan) i.1) =
-          ∑ i : ↥(baseCone fan), if i = j then c i else 0 := by
-      refine sum_congr rfl fun i _ => ?_
-      rw [map_zsmul, fan.smooth_dual_pairing (baseCone_mem fan) i.2 j.2, smul_eq_mul]
-      by_cases hij : i = j
-      · subst hij; simp
-      · have hval : i.1 ≠ j.1 := fun h => hij (Subtype.ext h)
-        simp [hij, hval]
-    rw [hsum]
-    simp
-
-lemma baseCone_nonempty {K E M R : Type*} [Field K] [Field E] [Algebra K E]
-    [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R] [Nonempty R]
-    (fan : SmoothCompleteToricFan M ρ R) :
-    (baseCone fan).Nonempty := by
-  by_contra hemp
-  rw [Finset.not_nonempty_iff_eq_empty] at hemp
-  let i₀ : R := Classical.arbitrary R
-  obtain ⟨τ₁, hτ₁, hi₀⟩ := fan.ray_in_maxCone i₀
-  have h1 : fan.rayGen i₀ (fan.dualChar τ₁ hτ₁ i₀) = 1 := by
-    simpa using fan.smooth_dual_pairing hτ₁ hi₀ hi₀
-  have h0 : fan.dualChar τ₁ hτ₁ i₀ = 0 := by
-    have hsp := fan.smooth_span (baseCone_mem fan) (fan.dualChar τ₁ hτ₁ i₀)
-    refine hsp.trans (Finset.sum_eq_zero fun j hj => ?_)
-    rw [hemp] at hj
-    exact (Finset.notMem_empty j hj).elim
-  rw [h0, map_zero] at h1
-  exact zero_ne_one h1
 
 lemma sum_galois_char_eq_zero {K E M : Type*} [Field K] [Field E] [Algebra K E]
     [Fintype Gal(E/K)] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
@@ -223,7 +160,7 @@ def charBoundConst {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     (fan : SmoothCompleteToricFan M ρ R) (m : R → ℕ) (μ : M) : ℕ :=
   (univ.sup m) * (∑ i : R, (fan.rayGen i μ).natAbs) + 1
 
-lemma abs_eval_le_fanLogAnticanonical {K E M R : Type*} [Field K] [Field E] [Algebra K E]
+private lemma abs_eval_le_fanLogAnticanonical {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) {m : R → ℕ} (hm_pos : ∀ i : R, 1 ≤ m i)
     (μ : M) (x : M →+ ℝ) :
@@ -287,7 +224,7 @@ lemma abs_eval_le_fanLogAnticanonical {K E M R : Type*} [Field K] [Field E] [Alg
         push_cast
         linarith
 
-lemma eventually_torusPlaceLog_eq_zero {K E M R : Type*}
+private lemma eventually_torusPlaceLog_eq_zero {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (t : TorusPoint K E M ρ) :
@@ -316,7 +253,7 @@ lemma eventually_torusPlaceLog_eq_zero {K E M R : Type*}
     rw [hw i, Real.log_one, mul_zero]
   rw [h0, smul_zero]
 
-lemma hasFiniteSupport_fanLogAnticanonical_torusPlaceLog {K E M R : Type*}
+private lemma hasFiniteSupport_fanLogAnticanonical_torusPlaceLog {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (m : R → ℕ) (t : TorusPoint K E M ρ) :
@@ -347,7 +284,7 @@ lemma logAnticanonicalHeight_pos {K E M R : Type*}
     0 < logAnticanonicalHeight fan m t :=
   zero_lt_one.trans_le (one_le_logAnticanonicalHeight fan hm_pos t)
 
-lemma adeleHeight_eval_le_pow_logAnticanonicalHeight {K E M R : Type*}
+private lemma adeleHeight_eval_le_pow_logAnticanonicalHeight {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) {m : R → ℕ} (hm_pos : ∀ i : R, 1 ≤ m i)
@@ -541,7 +478,7 @@ section NormOneIdeleCompactness
 def IdeleNormOne (E : Type*) [Field E] [NumberField E] : Subgroup (Idele E) :=
   (Idele.moduleCharacter (K := E)).ker
 
-lemma isClosed_ideleNormOne (E : Type*) [Field E] [NumberField E] :
+private lemma isClosed_ideleNormOne (E : Type*) [Field E] [NumberField E] :
     IsClosed (IdeleNormOne E : Set (Idele E)) :=
   isClosed_eq Idele.continuous_moduleCharacter continuous_const
 
@@ -572,7 +509,7 @@ instance discreteTopology_principalNormOne (E : Type*) [Field E] [NumberField E]
   rw [← Set.preimage_image_eq ({1} : Set (principalNormOne E)) hemb_inj]
   exact (isOpen_discrete _).preimage hemb_cont
 
-lemma idele_moduleCharacter_smul {K E : Type*} [Field K] [Field E] [NumberField E]
+private lemma idele_moduleCharacter_smul {K E : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] (σ : Gal(E/K)) (x : Idele E) :
     Idele.moduleCharacter (σ • x) = Idele.moduleCharacter x := by
   rw [Idele.moduleCharacter_def, Idele.moduleCharacter_def]
@@ -1128,13 +1065,13 @@ def adelicCharEval {K E M R : Type*} [Field K] [Field E] [NumberField E]
     (fan : SmoothCompleteToricFan M ρ R) (u : ↥(baseCone fan) → Idele E) (μ : M) : Idele E :=
   ∏ i : ↥(baseCone fan), (u i) ^ (fan.rayGen i.1 μ)
 
-lemma adelicCharEval_one {K E M R : Type*} [Field K] [Field E] [NumberField E]
+private lemma adelicCharEval_one {K E M R : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (μ : M) :
     adelicCharEval fan (1 : ↥(baseCone fan) → Idele E) μ = 1 := by
   simp [adelicCharEval]
 
-lemma adelicCharEval_mul {K E M R : Type*} [Field K] [Field E] [NumberField E]
+private lemma adelicCharEval_mul {K E M R : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (u₁ u₂ : ↥(baseCone fan) → Idele E) (μ : M) :
     adelicCharEval fan (u₁ * u₂) μ = adelicCharEval fan u₁ μ * adelicCharEval fan u₂ μ := by
@@ -1142,13 +1079,13 @@ lemma adelicCharEval_mul {K E M R : Type*} [Field K] [Field E] [NumberField E]
   rw [← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun i _ => mul_zpow (u₁ i) (u₂ i) (fan.rayGen i.1 μ)
 
-lemma adelicCharEval_zero {K E M R : Type*} [Field K] [Field E] [NumberField E]
+private lemma adelicCharEval_zero {K E M R : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (u : ↥(baseCone fan) → Idele E) :
     adelicCharEval fan u 0 = 1 := by
   simp [adelicCharEval]
 
-lemma adelicCharEval_add {K E M R : Type*} [Field K] [Field E] [NumberField E]
+private lemma adelicCharEval_add {K E M R : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (u : ↥(baseCone fan) → Idele E) (μ₁ μ₂ : M) :
     adelicCharEval fan u (μ₁ + μ₂) = adelicCharEval fan u μ₁ * adelicCharEval fan u μ₂ := by
@@ -1157,7 +1094,7 @@ lemma adelicCharEval_add {K E M R : Type*} [Field K] [Field E] [NumberField E]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [map_add, zpow_add]
 
-lemma adelicCharEval_zsmul {K E M R : Type*} [Field K] [Field E] [NumberField E]
+private lemma adelicCharEval_zsmul {K E M R : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (u : ↥(baseCone fan) → Idele E) (n : ℤ) (μ : M) :
     adelicCharEval fan u (n • μ) = (adelicCharEval fan u μ) ^ n := by
@@ -1166,7 +1103,7 @@ lemma adelicCharEval_zsmul {K E M R : Type*} [Field K] [Field E] [NumberField E]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [map_zsmul, smul_eq_mul, mul_comm, zpow_mul]
 
-lemma adelicCharEval_sum {K E M R ι : Type*} [Field K] [Field E] [NumberField E]
+private lemma adelicCharEval_sum {K E M R ι : Type*} [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (u : ↥(baseCone fan) → Idele E)
     (s : Finset ι) (f : ι → M) :
@@ -1193,7 +1130,7 @@ lemma adelicCharEval_dualChar {K E M R : Type*}
       ite_eq_right_iff.mpr (fun h => (hne h).elim), zpow_zero]
   · intro h; exact (h (Finset.mem_univ i)).elim
 
-lemma continuous_adelicCharEval {K E M R : Type*}
+private lemma continuous_adelicCharEval {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (μ : M) :
@@ -1262,7 +1199,7 @@ def ambGaloisAct {K E M R : Type*}
     rw [adelicCharEval_mul, smul_mul']
     rfl
 
-lemma adelicCharEval_ambGaloisAct {K E M R : Type*}
+private lemma adelicCharEval_ambGaloisAct {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -1284,7 +1221,7 @@ lemma adelicCharEval_ambGaloisAct {K E M R : Type*}
   rw [hz, adelicCharEval_zsmul]
   exact (map_zpow (MulDistribMulAction.toMonoidHom (Idele E) g) _ (fan.rayGen i.1 μ)).symm
 
-lemma ambGaloisAct_one {K E M R : Type*}
+private lemma ambGaloisAct_one {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -1299,7 +1236,7 @@ lemma ambGaloisAct_one {K E M R : Type*}
     (fan.dualChar (baseCone fan) (baseCone_mem fan) i.1) = (u i).1
   rw [one_smul, adelicCharEval_dualChar]
 
-lemma ambGaloisAct_mul {K E M R : Type*}
+private lemma ambGaloisAct_mul {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -1314,7 +1251,7 @@ lemma ambGaloisAct_mul {K E M R : Type*}
   rw [adelicCharEval_ambGaloisAct, ← mul_smul, mul_inv_rev, map_mul]
   rfl
 
-lemma continuous_ambGaloisAct {K E M R : Type*}
+private lemma continuous_ambGaloisAct {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -1326,7 +1263,7 @@ lemma continuous_ambGaloisAct {K E M R : Type*}
   exact (continuous_const_smul g).comp
     ((continuous_adelicCharEval fan _).comp h1)
 
-lemma ambGaloisAct_mem_ambPrincipal {K E M R : Type*}
+private lemma ambGaloisAct_mem_ambPrincipal {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -1423,7 +1360,7 @@ def torusToAdelic {K E M R : Type*}
   map_one' := by
     apply Subtype.ext
     funext i
-    change diagNormOne E (Additive.toMul ((0 : TorusPoint K E M ρ).toHom _)) = 1
+    change diagNormOne E (Additive.toMul ((0 : M →+ Additive Eˣ) _)) = 1
     simp [toMul_zero]
   map_mul' t₁ t₂ := by
     apply Subtype.ext
@@ -1440,7 +1377,7 @@ def principalAdelicTorus {K E M R : Type*}
     (fan : SmoothCompleteToricFan M ρ R) : Subgroup (AdelicTorusNormOne fan) :=
   (torusToAdelic fan).range
 
-lemma mem_principalAdelicTorus_iff {K E M R : Type*}
+private lemma mem_principalAdelicTorus_iff {K E M R : Type*}
     [Field K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -1627,7 +1564,7 @@ lemma cocharIntOfCone_zero {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     cocharIntOfCone fan (0 : ↥(baseCone fan) → ℤ) = 0 := by
   ext μ; simp [cocharIntOfCone]
 
-lemma cocharIntOfCone_add {K E M R : Type*} [Field K] [Field E] [Algebra K E]
+private lemma cocharIntOfCone_add {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (a b : ↥(baseCone fan) → ℤ) :
     cocharIntOfCone fan (a + b) = cocharIntOfCone fan a + cocharIntOfCone fan b := by
@@ -1776,7 +1713,7 @@ lemma dualChar_galois_eq {K E M R : Type*} [Field K] [Field E] [Algebra K E]
       (fan.smooth_span hτ (fan.dualChar τ hτ i)).symm)
 
 /-- `Gal(E/K)`-invariance of `fanLogAnticanonical Σ m` for `G`-invariant weights `m`. -/
-lemma fanLogAnticanonical_galois_invariant {K E M R : Type*} [Field K] [Field E] [Algebra K E]
+private lemma fanLogAnticanonical_galois_invariant {K E M R : Type*} [Field K] [Field E] [Algebra K E]
     [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) {m : R → ℕ}
     (hm_gal : ∀ (σ : Gal(E/K)) (i : R), m (fan.rayAct σ i) = m i)
@@ -2188,7 +2125,7 @@ lemma adelicToArch_mul {K E M R : Type*}
       (norm_ne_zero_iff.mpr ((u₂.1 i).1 (.inf w_v)).ne_zero)]
   ring
 
-lemma continuous_adelicToArch {K E M R : Type*}
+private lemma continuous_adelicToArch {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) :
@@ -2295,7 +2232,7 @@ lemma adelicToDisc_apply {K E M R : Type*}
   · rw [Set.Finite.mem_toFinset] at h
     exact (not_not.mp h).symm
 
-lemma adelicToDisc_one {K E M R : Type*}
+private lemma adelicToDisc_one {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) :
@@ -2307,7 +2244,7 @@ lemma adelicToDisc_one {K E M R : Type*}
   change (chosenFinAbove K E v).ord 1 = 0
   simp
 
-lemma adelicToDisc_mul {K E M R : Type*}
+private lemma adelicToDisc_mul {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (u₁ u₂ : AdelicTorusNormOne fan) :
@@ -2460,7 +2397,7 @@ def sphericalMIndicator {K E M R : Type*}
       cocharRayMult fan (cocharIntOfCone fan (p.2 v).1) ∈ M_mult
     then 1 else 0
 
-lemma one_le_sphericalHeight {K E M R : Type*}
+private lemma one_le_sphericalHeight {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) {m : R → ℕ} (hm_pos : ∀ i : R, 1 ≤ m i)
@@ -2482,7 +2419,7 @@ lemma one_le_sphericalHeight {K E M R : Type*}
   exact mul_nonneg (mul_nonneg (one_div_nonneg.mpr he_pos.le) (Real.log_nonneg hnorm_ge1))
     (fanLogAnticanonical_nonneg fan hm_pos _)
 
-lemma continuous_sphericalHeight {K E M R : Type*}
+private lemma continuous_sphericalHeight {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (m : R → ℕ) :
@@ -2499,7 +2436,7 @@ lemma continuous_sphericalHeight {K E M R : Type*}
     rw [h2]
     exact continuous_of_discreteTopology.comp continuous_snd
 
-lemma continuous_sphericalMIndicator {K E M R : Type*}
+private lemma continuous_sphericalMIndicator {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (M_mult : Set (R → ℕ)) (S : Set (Place K)) :
@@ -2512,7 +2449,7 @@ lemma continuous_sphericalMIndicator {K E M R : Type*}
   rw [heq]
   exact continuous_of_discreteTopology.comp continuous_snd
 
-lemma sphericalHeight_add_le {K E M R : Type*}
+private lemma sphericalHeight_add_le {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) {m : R → ℕ}
@@ -2592,7 +2529,7 @@ private lemma torusFinValuation_eq_ord {K E M : Type*}
   rw [neg_neg]
   exact w.abv_eq_step (Units.ne_zero _)
 
-lemma cocharIntOfCone_torusToSpherical {K E M R : Type*}
+private lemma cocharIntOfCone_torusToSpherical {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)} [Fintype R] [DecidableEq R]
     (fan : SmoothCompleteToricFan M ρ R) (t : TorusPoint K E M ρ) (v : FinPlace K) :
@@ -2798,7 +2735,7 @@ private lemma finFiber_sum_torusPlaceLog {K E M R : Type*}
   field_simp [he_ne, hf_ne]
 
 /-- Exact factorization of `logAnticanonicalHeight Σ m` through `torusToSpherical Σ`. -/
-theorem sphericalHeight_torusToSpherical {K E M R : Type*}
+private theorem sphericalHeight_torusToSpherical {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -2877,7 +2814,7 @@ theorem sphericalHeight_torusToSpherical {K E M R : Type*}
   · exact Finset.sum_congr rfl fun v₀ _ => finFiber_sum_torusPlaceLog fan hm_gal t v₀
 
 /-- Exact factorization of `IsToricMPoint Σ M_mult S` through `torusToSpherical Σ`. -/
-theorem sphericalMIndicator_torusToSpherical {K E M R : Type*}
+private theorem sphericalMIndicator_torusToSpherical {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     [Fintype R] [DecidableEq R]
@@ -3498,7 +3435,7 @@ private lemma isCompact_range_quotientLift_of_compactSpace
 /-- **Cocompactness of `SphericalToricGroup Σ ⧸ sphericalLattice Σ`** for a `K`-anisotropic torus,
 combining `CompactSpace (AdelicTorusNormOne Σ ⧸ principalAdelicTorus Σ)` with finite index of
 `image(adelicToSpherical Σ)` proved via archimedean and unramified-uniformizer coset transfers. -/
-theorem compactSpace_sphericalQuotient {K E M R : Type*}
+private theorem compactSpace_sphericalQuotient {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]
@@ -3796,7 +3733,7 @@ def sphericalFundDomain {K E M R : Type*}
     (fan : SmoothCompleteToricFan M ρ R) : Set (SphericalToricGroup fan) :=
   (exists_sphericalFundDomain h_aniso fan).choose
 
-lemma isAddFundamentalDomain_sphericalFundDomain {K E M R : Type*}
+private lemma isAddFundamentalDomain_sphericalFundDomain {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]
@@ -3815,7 +3752,7 @@ lemma sphericalFundDomain_vol_pos {K E M R : Type*}
     (exists_sphericalFundDomain h_aniso fan).choose_spec.2.1
     (exists_sphericalFundDomain h_aniso fan).choose_spec.2.2
 
-lemma sphericalFundDomain_measure_ne_top {K E M R : Type*}
+private lemma sphericalFundDomain_measure_ne_top {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]
@@ -3953,7 +3890,7 @@ private lemma compactSpace_archSphericalQuotient {K E M R : Type*}
   exact hkerD_cpt
 
 /-- Full `ℝ`-span of `archSphericalLattice Σ` inside `ArchToricSpace Σ`. -/
-lemma span_archSphericalLattice {K E M R : Type*}
+private lemma span_archSphericalLattice {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]
@@ -4050,7 +3987,7 @@ private lemma baer_int_addCircle : Module.Baer ℤ (AddCircle (1 : ℝ)) := by
       Subtype.ext (mul_comm d k)
     rw [heq, map_smul, ← hq, ← mul_smul, mul_comm k d]
 
-lemma exists_archSphericalLattice_basis {K E M R : Type*}
+private lemma exists_archSphericalLattice_basis {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]
@@ -4745,7 +4682,7 @@ def sphericalArchBasis {K E M R : Type*}
     Module.Basis (Fin (sphericalArchRank h_aniso fan)) ℝ (ArchToricSpace fan) :=
   (exists_archSphericalLattice_intBasis h_aniso fan).choose_spec.choose_spec.choose
 
-lemma sphericalArchBasis_mem_lattice {K E M R : Type*}
+private lemma sphericalArchBasis_mem_lattice {K E M R : Type*}
     [Field K] [NumberField K] [Field E] [NumberField E]
     [Algebra K E] [IsGalois K E] [AddCommGroup M] {ρ : Gal(E/K) →* (M ≃ₗ[ℤ] M)}
     (h_aniso : IsAnisotropicTorus ρ) [Fintype R] [DecidableEq R]

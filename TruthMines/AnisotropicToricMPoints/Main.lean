@@ -9,6 +9,8 @@ public import Mathlib.NumberTheory.Cyclotomic.Gal
 public import TruthMines.AnisotropicToricMPoints.AnisotropicTorusAdeles
 public import TruthMines.AnisotropicToricMPoints.Defs
 
+import TruthMines.AnisotropicToricMPoints.ToricPerronTauberian
+
 open Filter Finset Topology
 open scoped Classical BigOperators NumberField
 open TruthMines.Core.NumberTheory.Arith
@@ -578,7 +580,11 @@ theorem anisotropic_toric_quasi_campana_manin_power_saving
           C * B ^ (1 - δ) := by
   refine ⟨toricPicardRank_eq_rayOrbitCount h_aniso fan,
     finite_logAnticanonicalHeight_le fan hm_pos, ?_⟩
-  sorry
+  obtain ⟨P, δ, C, hdeg, hc, hδ, hC, hbound⟩ :=
+    toric_m_point_tauberian_power_saving h_aniso fan hm_pos hm_gal h_nef hM hS_fin hS_bad
+  refine ⟨P, δ, C, ?_, hc, hδ, hC, hbound⟩
+  unfold moermanLogExponent
+  rwa [toricPicardRank_eq_rayOrbitCount h_aniso fan]
 
 /-- **Leading-Term Log-Manin Asymptotic Corollary for Quasi-Campana `𝓜`-Points on Smooth Complete
 Log-Nef Compactifications of Anisotropic Algebraic Tori** (Moerman, `arXiv:2512.07654v3`,
