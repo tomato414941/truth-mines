@@ -1,6 +1,10 @@
 # The optimal fraction covered by translates of a random set
 
-**Draft.** The argument below is on paper. The target in [Main.lean](Main.lean) is open in Lean.
+**Draft.** The proposed proof below is written out in full. Machine checking is partial.
+
+* [Main.lean](Main.lean), `profile_of_blocks`, proves the stated coverage bounds deterministically from the finite block estimates, including the numerical errors. [Backward.lean](Backward.lean) gives the precise simultaneous events, with a universal quantifier over each later representative before optimizing.
+* [Thinning.lean](Thinning.lean) and [Privacy.lean](Privacy.lean) prove the three-lines argument and (3) for the actual discrepancy polynomial.
+* The remaining gap is `simultaneous_block_probability` in [Main.lean](Main.lean). This includes list counting, constructing the family of representatives, simultaneous concentration and passage to the exact slice. The main theorem still depends on this unfinished proof.
 
 ## Statement and relation to Green's Problem 39
 
@@ -29,11 +33,18 @@ smaller source sizes. [Jordan](https://conjectures.io/results/4c981fff-af7e-4fc8
 disproved the fixed-budget statement.
 [Basdekis's parameterization](https://github.com/jbasdekis7/green-39-translate-covering-lean/blob/main/docs/DERIVATION.md)
 gives a positive fraction $\gamma_d$ of holes for every fixed integer budget
-$d\lfloor\sqrt p\rfloor$. The advances sought here are the sharp relative
+$d\lfloor\sqrt p\rfloor$. With $u=d+1$ and $l=2u^2+1$, its equation (4)
+gives $\gamma_d=(l-u^2)/(128(u+1)\binom{l+u}{u+1})$ in the linear-hole bound.
+In (1) the fraction at this budget is $(1-o(1))e^{-d}$.
+The [exponent report](https://github.com/jbasdekis7/green-39-translate-covering-lean/blob/main/docs/EXPONENT_REPORT.md)
+also gives the $e^{-C}+o(1)$ expected fraction for **preselected** shifts.
+That expectation alone does not bound the best adaptive choice.
+Theorem 4.7 of [Bollobás, Janson and Riordan](https://arxiv.org/abs/0910.3815)
+works with $N\le k^{1+\delta/7}$, $0<\delta<1$.
+The advances sought here are the sharp relative
 estimate for the optimal fraction, its uniformity up to growing budgets, and
 its validity below square-root size. The logarithmic gap to the general greedy
-bound of [Bollobás, Janson and Riordan](https://arxiv.org/abs/0910.3815)
-remains. So does the fixed-exponent question $k=\lfloor p^\theta\rfloor$
+bound $\tau(A)\le(N/k)H_k$ for the least number of translates needed to cover remains. So does the fixed-exponent question $k=\lfloor p^\theta\rfloor$
 for $0<\theta<1/2$.
 
 ## Proof outline
@@ -215,8 +226,14 @@ $$
  qL\ \gg\ k e^{-2C} h^{-11} L \ \ge\ D k h^9,
  \qquad T h^2\le D k h^3,\qquad m k^{1/3}L=k^{1/3+o(1)}.
 $$
-Here $\gg$ allows an absolute constant factor. The conditional union
-bound requires regularity only of the already fixed prefix. With failure
+Here $\gg$ allows an absolute constant factor. For clarity, at any fixed cut, conditional on any outside rows with regular
+prefix, the bound for **any** violating pair of candidate and later assignment is
+$$
+ |\mathcal R|^{m-j}\exp(O(Th^2)-qL/6).
+$$
+We take this union before deciding which representatives to use.
+Neither distinctness of the entire sample nor the adaptive choices are
+part of the conditioning. With failure
 probability $o(1/h)$ the following therefore holds simultaneously
 whenever the prefix is regular and (2) holds.
 $$
@@ -239,6 +256,8 @@ Changing one row changes either statistic by at most $2C/k$.
 Bounded differences gives tails at deviation $\xi$ of size
 $\exp(-\Omega(k\xi^2/C^2))=\exp(-k^{1-o(1)})$.
 There are at most $\exp(k^{1/3+o(1)})$ choices to check.
+For the uniform version in Lean, $sC/k\le 2e^{-C}h^{-6}$ implies
+$(sC/k)^2+\xi\le 2\xi$ for large $k$.
 
 ## Deterministic backward argument
 
