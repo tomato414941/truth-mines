@@ -156,8 +156,15 @@ geometric reference lemmas are already in
 - [TranslatedSitePacking.lean](TranslatedSitePacking.lean) checks
   normer separation for the translated site centers.
 
+- [ExteriorSmallEps.lean](ExteriorSmallEps.lean) bounds an actual local
+  exterior half-turn by 30 edges. [SiteCaps.lean](SiteCaps.lean) rules out
+  an equilateral source pentad in any outer group of a strict 65-point
+  candidate, giving at most four sites of at most four marks.
+- [BalancedSitePacking.lean](BalancedSitePacking.lean) proves the
+  signed-cell bound for balanced sites when the normalized middle
+  distance is at least one third.
+
 These are kernel-checked ingredients, not a kernel proof of
 `ThreeDistance64Statement`. A candidate with sixty-five marks must
 be strict ultrametric and have at most five outer groups. The remaining
-work is the projected angular exclusion giving the sixteen-point cap,
-and the final angular contradiction.
+work is to assemble the two terminal branches of the five-group case.

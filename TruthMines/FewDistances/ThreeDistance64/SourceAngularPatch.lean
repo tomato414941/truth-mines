@@ -23,13 +23,14 @@ theorem ExteriorPatch.source_support_of_equal_target_distances
 variable [FiniteDimensional ℝ E]
 
 open Classical in
-/-- A large strict group gives an exact-radius source patch with
+/-- An internal equilateral pentad gives an exact-radius source patch with
 at least thirty-eight targets. Every target chord is local to
 all five sources. -/
-theorem StrictConfiguration.exists_source_angular_patch
+theorem StrictConfiguration.exists_source_angular_patch_of_pentad
     {S G : Finset E} {b c : ℝ} (h : StrictConfiguration S b c)
     (hdim : Module.finrank ℝ E=3) (hS : S.card=65)
-    (hG : G∈distanceCells S b) (hbig : 16<G.card) :
+    (hG : G∈distanceCells S b) (hPentad : ∃ P ⊆ G, P.card = 5 ∧ ∃ d : ℝ, (d = 1 ∨ d = b) ∧
+      ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d) :
     ∃ (P : Fin 3 → E) (U D : E) (r : ℝ) (lam : Fin 3 → ℝ) (α β : ℝ),
       EquilateralBipyramid P U D r ∧ BipyramidBalance P U D lam α β ∧
       Nonempty (AxialChart P U D) ∧ 2*r<c ∧ 38≤(S\G).card ∧
@@ -38,7 +39,7 @@ theorem StrictConfiguration.exists_source_angular_patch
         ∃ f : StrongDual ℝ E, ‖f‖≤1 ∧ f (x-y)=0 ∧ (∀ z∈S,f z≤f p) ∧
           0<f (p-(1/2 : ℝ) • (x+y)) := by
   classical
-  obtain ⟨A,r,hr,hgap,hAG,hAe,hInd⟩ := h.independent_source_pentad_of_large_group hdim hS hG hbig
+  obtain ⟨A,r,hr,hgap,hAG,hAe,hInd⟩ := h.independent_source_pentad_of_exists hdim hS hG hPentad
   obtain ⟨e,lam,α,β,B⟩ := exists_bipyramid_balance A hdim hr hAe hInd
   let P (i : Fin 3) := A (e (.inl i))
   let U := A (e (.inr 0))
@@ -87,5 +88,22 @@ theorem StrictConfiguration.exists_source_angular_patch
       · exact hU
       · exact hD
     exact hExterior.source_support_of_equal_target_distances hx hy (hX p hpG x hx) (hX p hpG y hy)
+
+open Classical in
+/-- A large strict group gives an exact-radius source patch with
+at least thirty-eight targets. Every target chord is local to
+all five sources. -/
+theorem StrictConfiguration.exists_source_angular_patch
+    {S G : Finset E} {b c : ℝ} (h : StrictConfiguration S b c)
+    (hdim : Module.finrank ℝ E=3) (hS : S.card=65)
+    (hG : G∈distanceCells S b) (hbig : 16<G.card) :
+    ∃ (P : Fin 3 → E) (U D : E) (r : ℝ) (lam : Fin 3 → ℝ) (α β : ℝ),
+      EquilateralBipyramid P U D r ∧ BipyramidBalance P U D lam α β ∧
+      Nonempty (AxialChart P U D) ∧ 2*r<c ∧ 38≤(S\G).card ∧
+      ExteriorPatch P U D (S : Set E) (S\G) c ∧
+      ∀ p∈bipyramidMarks P U D,∀ x∈S\G,∀ y∈S\G,
+        ∃ f : StrongDual ℝ E, ‖f‖≤1 ∧ f (x-y)=0 ∧ (∀ z∈S,f z≤f p) ∧
+          0<f (p-(1/2 : ℝ) • (x+y)) := by
+  exact h.exists_source_angular_patch_of_pentad hdim hS hG (h.source_pentad_of_large_group hG hbig)
 
 end TruthMines.FewDistances.ThreeDistance64

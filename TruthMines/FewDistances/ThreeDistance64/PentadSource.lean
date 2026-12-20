@@ -6,19 +6,19 @@ namespace TruthMines.FewDistances.ThreeDistance64
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- In an exactly sixty-five mark strict configuration, a group exceeding
-sixteen marks supplies a pentad with every four vertices affinely independent.
+/-- In an exactly sixty-five mark strict configuration, a source pentad has every four vertices affinely independent.
 The exterior has at least thirty-eight marks, so an affine-dependent source
 quadruple would violate the planar exterior bound. -/
-theorem StrictConfiguration.independent_source_pentad_of_large_group
+theorem StrictConfiguration.independent_source_pentad_of_exists
     {S G : Finset E} {b c : ℝ} (h : StrictConfiguration S b c)
     (hdim : Module.finrank ℝ E = 3) (hS : S.card = 65)
-    (hG : G ∈ distanceCells S b) (hbig : 16 < G.card) :
+    (hG : G ∈ distanceCells S b) (hPentad : ∃ P ⊆ G, P.card = 5 ∧ ∃ d : ℝ, (d = 1 ∨ d = b) ∧
+      ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d) :
     ∃ A : Fin 5 → E, ∃ d : ℝ, 0 < d ∧ 2*d < c ∧ (∀ i,A i ∈ G) ∧
       (∀ i j,i≠j → ‖A i-A j‖=d) ∧
       ∀ j : Fin 5, AffineIndependent ℝ (fun i : Fin 4 => A (j.succAbove i)) := by
   classical
-  obtain ⟨P,hPG,hPc,d,hd,heq⟩ := h.source_pentad_of_large_group hG hbig
+  obtain ⟨P,hPG,hPc,d,hd,heq⟩ := hPentad
   have hd' : 0 < d ∧ 2*d < c := by
     rcases hd with rfl | rfl <;> constructor <;> linarith [h.middle,h.top]
   let e : ↥P ≃ Fin 5 := Fintype.equivFinOfCardEq (by simpa only [Fintype.card_coe] using hPc)
@@ -61,5 +61,18 @@ theorem StrictConfiguration.independent_source_pentad_of_large_group
       (fun x hx y hy => (hdiam x (hsub hx) y (hsub hy)).trans_lt (by linarith [hd'.1,hd'.2]))
       hTpal hTU
   omega
+
+/-- In an exactly sixty-five mark strict configuration, a group exceeding
+sixteen marks supplies a pentad with every four vertices affinely independent.
+The exterior has at least thirty-eight marks, so an affine-dependent source
+quadruple would violate the planar exterior bound. -/
+theorem StrictConfiguration.independent_source_pentad_of_large_group
+    {S G : Finset E} {b c : ℝ} (h : StrictConfiguration S b c)
+    (hdim : Module.finrank ℝ E = 3) (hS : S.card = 65)
+    (hG : G ∈ distanceCells S b) (hbig : 16 < G.card) :
+    ∃ A : Fin 5 → E, ∃ d : ℝ, 0 < d ∧ 2*d < c ∧ (∀ i,A i ∈ G) ∧
+      (∀ i j,i≠j → ‖A i-A j‖=d) ∧
+      ∀ j : Fin 5, AffineIndependent ℝ (fun i : Fin 4 => A (j.succAbove i)) := by
+  exact h.independent_source_pentad_of_exists hdim hS hG (h.source_pentad_of_large_group hG hbig)
 
 end TruthMines.FewDistances.ThreeDistance64

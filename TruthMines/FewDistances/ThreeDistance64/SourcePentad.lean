@@ -13,32 +13,23 @@ namespace TruthMines.FewDistances.ThreeDistance64
 
 variable {E : Type*} [NormedAddCommGroup E]
 
-/-- A partition of more than sixteen marks produces an equilateral
+/-- A partition with a site overflow produces an equilateral
 pentad at the fine or medium scale. This uses only the two partition
 distances and no geometric assumption on the cloud. -/
-theorem exists_source_pentad (S : Finset E) (C : Finset (Finset E)) {r b : ℝ} (hb : 0 < b)
-    (hsize : 16 < S.card) (hcard : S.card = ∑ I ∈ C, I.card)
+theorem exists_source_pentad_of_overflow (S : Finset E) (C : Finset (Finset E)) {r b : ℝ} (hb : 0 < b)
+    (hOverflow : (∃ I ∈ C, 5 ≤ I.card) ∨ 5 ≤ C.card)
     (hne : ∀ I ∈ C, I.Nonempty) (hsub : ∀ I ∈ C, I ⊆ S)
     (hin : ∀ I ∈ C, ∀ x ∈ I, ∀ y ∈ I, x ≠ y → ‖x-y‖ = r)
     (hout : ∀ I ∈ C, ∀ J ∈ C, I ≠ J → ∀ x ∈ I, ∀ y ∈ J, ‖x-y‖ = b) :
     ∃ P ⊆ S, P.card = 5 ∧ ∃ d : ℝ, (d = r ∨ d = b) ∧
       ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d := by
   classical
-  by_cases hbig : ∃ I ∈ C, 5 ≤ I.card
+  rcases hOverflow with hbig | hC
   · obtain ⟨I,hI,hlarge⟩ := hbig
     obtain ⟨P,hPI,hPc⟩ := Finset.exists_subset_card_eq hlarge
     exact ⟨P,hPI.trans (hsub I hI),hPc,r,Or.inl rfl,
       fun x hx y hy hxy => hin I hI x (hPI hx) y (hPI hy) hxy⟩
-  · have hsmall (I : Finset E) (hI : I ∈ C) : I.card ≤ 4 := by
-      by_contra! hI'
-      exact hbig ⟨I,hI,hI'⟩
-    have hC : 5 ≤ C.card := by
-      have hs' : ∑ I ∈ C, I.card ≤ C.card * 4 := by
-        calc
-          _ ≤ ∑ _I ∈ C, 4 := Finset.sum_le_sum hsmall
-          _ = _ := by simp
-      omega
-    obtain ⟨D,hDC,hD⟩ := Finset.exists_subset_card_eq hC
+  · obtain ⟨D,hDC,hD⟩ := Finset.exists_subset_card_eq hC
     let f (I : Finset E) : E :=
       if hI : I ∈ D then Classical.choose (hne I (hDC hI)) else 0
     have hf (I) (hI : I ∈ D) : f I ∈ I := by
@@ -59,5 +50,31 @@ theorem exists_source_pentad (S : Finset E) (C : Finset (Finset E)) {r b : ℝ} 
       obtain ⟨I,hI,rfl⟩ := Finset.mem_image.mp hx
       obtain ⟨J,hJ,rfl⟩ := Finset.mem_image.mp hy
       exact hout I (hDC hI) J (hDC hJ) (fun he => hxy (congrArg f he)) (f I) (hf I hI) (f J) (hf J hJ)
+
+/-- More than sixteen marks force too many sites or an overfull site. -/
+theorem source_overflow_of_card_gt16 (S : Finset E) (C : Finset (Finset E))
+    (hsize : 16 < S.card) (hcard : S.card = ∑ I ∈ C, I.card) :
+    (∃ I ∈ C, 5 ≤ I.card) ∨ 5 ≤ C.card := by
+  by_contra! h
+  have hSmall (I : Finset E) (hI : I ∈ C) : I.card≤4 := by
+    have H := h.1 I hI
+    omega
+  have hSum : (∑ I ∈ C, I.card)≤C.card*4 := by
+    calc
+      _ ≤ ∑ _I ∈ C, 4 := Finset.sum_le_sum hSmall
+      _ = _ := by simp
+  omega
+
+/-- A partition of more than sixteen marks produces an equilateral
+pentad at the fine or medium scale. This uses only the two partition
+distances and no geometric assumption on the cloud. -/
+theorem exists_source_pentad (S : Finset E) (C : Finset (Finset E)) {r b : ℝ} (hb : 0 < b)
+    (hsize : 16 < S.card) (hcard : S.card = ∑ I ∈ C, I.card)
+    (hne : ∀ I ∈ C, I.Nonempty) (hsub : ∀ I ∈ C, I ⊆ S)
+    (hin : ∀ I ∈ C, ∀ x ∈ I, ∀ y ∈ I, x ≠ y → ‖x-y‖ = r)
+    (hout : ∀ I ∈ C, ∀ J ∈ C, I ≠ J → ∀ x ∈ I, ∀ y ∈ J, ‖x-y‖ = b) :
+    ∃ P ⊆ S, P.card = 5 ∧ ∃ d : ℝ, (d = r ∨ d = b) ∧
+      ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d := by
+  exact exists_source_pentad_of_overflow S C hb (source_overflow_of_card_gt16 S C hsize hcard) hne hsub hin hout
 
 end TruthMines.FewDistances.ThreeDistance64

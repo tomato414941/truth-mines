@@ -68,17 +68,16 @@ theorem distanceCell_nonempty {S H : Finset E} {r : ℝ}
   obtain ⟨x,hx,rfl⟩ := mem_carrierCells.mp hH
   exact ⟨x,mem_carrierCell.mpr ⟨hx,by simpa using hr⟩⟩
 
-/-- A large strict outer group contains a source pentad at a scale of the
+/-- A strict outer group with an overfull site or too many sites contains a source pentad at a scale of the
 same palette, with all the outside points at the top-scale distance. -/
-theorem StrictConfiguration.source_pentad_of_large_group {S G : Finset E} {b c : ℝ}
-    (h : StrictConfiguration S b c) (hG : G ∈ distanceCells S b) (hn : 16 < G.card) :
+theorem StrictConfiguration.source_pentad_of_site_overflow {S G : Finset E} {b c : ℝ}
+    (h : StrictConfiguration S b c) (hG : G ∈ distanceCells S b) (hn : (∃ I ∈ distanceCells G 1, 5 ≤ I.card) ∨ 5 ≤ (distanceCells G 1).card) :
     ∃ P ⊆ G, P.card = 5 ∧ ∃ d : ℝ, (d = 1 ∨ d = b) ∧
       ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d := by
   have hGsub := carrierCell_subset hG
   have hp := h.restrict hGsub
   have hR := hp.threshold_equivalence (show (0 : ℝ) ≤ 1 by norm_num)
-  apply exists_source_pentad G (distanceCells G 1) (by linarith [h.middle]) hn
-    (carrierCells_sum_card hR).symm
+  apply exists_source_pentad_of_overflow G (distanceCells G 1) (by linarith [h.middle]) hn
   · exact fun I hI => distanceCell_nonempty hI (by norm_num)
   · exact fun I hI => carrierCell_subset hI
   · intro I hI x hx y hy hxy
@@ -89,6 +88,17 @@ theorem StrictConfiguration.source_pentad_of_large_group {S G : Finset E} {b c :
     have hyG := carrierCell_subset hJ hy
     exact different_sites_same_group_length h.middle h.top (hp.palette x hxG y hyG)
       (lt_of_not_ge (carrierCell_different_not_rel hR hI hJ hIJ hx hy)) (h.group_diameter hG x hxG y hyG)
+
+/-- A large strict outer group contains a source pentad at a scale of the
+same palette, with all the outside points at the top-scale distance. -/
+theorem StrictConfiguration.source_pentad_of_large_group {S G : Finset E} {b c : ℝ}
+    (h : StrictConfiguration S b c) (hG : G ∈ distanceCells S b) (hn : 16 < G.card) :
+    ∃ P ⊆ G, P.card = 5 ∧ ∃ d : ℝ, (d = 1 ∨ d = b) ∧
+      ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d := by
+  have hp := h.restrict (carrierCell_subset hG)
+  have hR := hp.threshold_equivalence (show (0 : ℝ) ≤ 1 by norm_num)
+  exact h.source_pentad_of_site_overflow hG
+    (source_overflow_of_card_gt16 G _ hn (carrierCells_sum_card hR).symm)
 
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
