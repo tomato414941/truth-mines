@@ -16,12 +16,13 @@ public import Mathlib.GroupTheory.Solvable
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
-# Vélu Quotient Discriminants, Roquette–Tate Identities, and Multiplicative `GL₂(𝔽_ℓ)` Open Image
+# Vélu Quotient Discriminants, Roquette–Tate Identities, and Multiplicative `SL₂(𝔽_ℓ)` Open Image
 
 Establishes in 100% pure Lean 4 that every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`)
 with multiplicative (or potentially multiplicative) reduction at a prime `p`
-(`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`) has full `SL(2, ZMod ℓ)` and `GL(2, ZMod ℓ)` Galois image
-on `W[ℓ]` for all sufficiently large primes `ℓ` (`multiplicative_sl2_and_gl2_open_image`).
+(`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`) has full `SL(2, ZMod ℓ)` inclusion in the Galois image
+on `W[ℓ]` over `ℚ` and over every abelian or solvable extension of `ℚ` for all sufficiently large
+primes `ℓ` (`multiplicative_sl2_open_image`).
 -/
 
 @[expose] public section
@@ -11584,17 +11585,14 @@ private theorem adelic_velu_integer_contradiction
       _ = C_velu * (ℓ : ℝ) ^ 33 := by dsimp only [C_velu]; ring
   exact not_lt_of_ge (hlower_exp.trans hupper_exp) (hL_exp ℓ hℓ_ge_exp)
 
-private theorem sl2_and_gl2_of_transvection_and_move
+private theorem sl2_of_transvection_and_move
     {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact (Nat.Prime ℓ)] (hℓ_ge5 : 5 ≤ ℓ)
     (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
     {σ_trans σ_move : GQ}
     (hσ_trans_rep : galoisTorsionRep Ψ σ_trans = sl2ToGL (upperTransvection (1 : ZMod ℓ)))
     (hσ_move : (galoisTorsionRep Ψ σ_move : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 1 0 ≠ 0) :
-    (∀ s : SL(2, ZMod ℓ), sl2ToGL s ∈ (galoisTorsionRep Ψ).range) ∧
-      (∀ (k : ℕ) (H : Subgroup GQ), derivedSeries GQ k ≤ H →
-        ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s) ∧
-      (Function.Surjective (Matrix.GeneralLinearGroup.det.comp (galoisTorsionRep Ψ)) →
-        (galoisTorsionRep Ψ).range = ⊤) := by
+    ∀ (k : ℕ) (H : Subgroup GQ), derivedSeries GQ k ≤ H →
+      ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s := by
   let G_ℓ := (galoisTorsionRep Ψ).range
   let H_sl2 : Subgroup SL(2, ZMod ℓ) := G_ℓ.comap sl2ToGL
   have hT_mem : upperTransvection (1 : ZMod ℓ) ∈ H_sl2 :=
@@ -11716,18 +11714,11 @@ private theorem sl2_and_gl2_of_transvection_and_move
         ext x; simp
       rw [Subgroup.map_commutator, htop_map] at himg_comm
       exact Subgroup.commutator_mono ih ih himg_comm
-  refine ⟨hsl2_range, ?_, ?_⟩
-  · intro k H hH_le s
-    have hmem : sl2ToGL s ∈ H.map (galoisTorsionRep Ψ) :=
-      Subgroup.map_mono hH_le (hsl2_derived k ⟨s, rfl⟩)
-    obtain ⟨σ, hσH, hσ_eq⟩ := hmem
-    exact ⟨σ, hσH, hσ_eq⟩
-  · intro hdet_surj
-    refine gl2_zmod_eq_top_of_det_surjective_and_transvection (galoisTorsionRep Ψ).range ?_
-      ⟨σ_trans, hσ_trans_rep⟩ ⟨galoisTorsionRep Ψ σ_move, ⟨σ_move, rfl⟩, hσ_move⟩
-    intro u
-    obtain ⟨σ, hσu⟩ := hdet_surj u
-    exact ⟨⟨galoisTorsionRep Ψ σ, ⟨σ, rfl⟩⟩, hσu⟩
+  intro k H hH_le s
+  have hmem : sl2ToGL s ∈ H.map (galoisTorsionRep Ψ) :=
+    Subgroup.map_mono hH_le (hsl2_derived k ⟨s, rfl⟩)
+  obtain ⟨σ, hσH, hσ_eq⟩ := hmem
+  exact ⟨σ, hσH, hσ_eq⟩
 
 private theorem shortMulPoly_rat_ne_zero
     {p ℓ : ℕ} [Fact p.Prime] [DecidableEq ℂ_[p]] (hℓ : Nat.Prime ℓ)
@@ -12363,36 +12354,28 @@ private theorem exists_global_velu_non_borel_on_basis
   exact adelic_velu_integer_contradiction hℓ hℓ_ne_p hℓ_ge_exp
     (norm_pos_iff.mpr hlam_W_ne0) hL_exp hSμ_card hSμ_tors_pts hΔ_rat hΔ_pnorm
 
-/-- **Unconditional Multiplicative `SL₂(𝔽_ℓ)` and `GL₂(𝔽_ℓ)` Open-Image Theorem Over `ℚ` and
-Solvable Extensions (Hasse/Faltings/Mazur/Raynaud/Serre/Weil-Reciprocity-Free)**:
+/-- **Unconditional Multiplicative `SL₂(𝔽_ℓ)` Open-Image Theorem Over `ℚ` and Solvable Extensions
+(Hasse/Faltings/Mazur/Raynaud/Serre/Weil-Reciprocity-Free)**:
 
 Let `W / ℚ` be any elliptic curve (`[W.IsElliptic]`) and `p` a rational prime at which `W` has
-multiplicative reduction (`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`), and fix any `p`-adic place
-embedding `ι : qbar →+* Qpbar p`. Then there exists an effective prime cutoff `L₀ : ℕ` (depending
-only on `(W, p)`) such that for **every** prime `ℓ ≥ L₀` (`[Fact (Nat.Prime ℓ)]`):
-1. `W(qbar)[ℓ]` admits an explicit Tate `ℓ`-torsion basis isomorphism
-   `Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ`;
-2. **Full `SL₂(𝔽_ℓ)` Inclusion Over `ℚ`**:
-   `∀ s : SL(2, ZMod ℓ), sl2ToGL s ∈ (galoisTorsionRep Ψ).range`;
-3. **Full `SL₂(𝔽_ℓ)` Inclusion Over Every Abelian and Solvable Extension of `ℚ`**:
-   for every `k : ℕ` and every subgroup `H ≤ GQ` with `derivedSeries GQ k ≤ H` (including
-   `cycHat.ker = Gal(qbar / ℚ^ab)` and `GK K` for every abelian or solvable extension `K / ℚ`),
-   `∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s`;
-4. **Full `GL₂(𝔽_ℓ)` Surjectivity Bridge**:
-   whenever `Matrix.GeneralLinearGroup.det.comp (galoisTorsionRep Ψ)` is surjective onto
-   `(ZMod ℓ)ˣ`, `(galoisTorsionRep Ψ).range = ⊤`. -/
-theorem multiplicative_sl2_and_gl2_open_image (W : WeierstrassCurve ℚ) [W.IsElliptic]
+multiplicative or potentially multiplicative reduction (`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`),
+and fix any `p`-adic place embedding `ι : qbar →+* Qpbar p`. Then there exists an effective prime
+cutoff `L₀ : ℕ` (depending only on `(W, p)`) such that for **every** prime `ℓ ≥ L₀`
+(`[Fact (Nat.Prime ℓ)]`), `W(qbar)[ℓ]` admits an explicit Tate `ℓ`-torsion basis isomorphism
+`Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ` for which full
+`SL₂(𝔽_ℓ)` is realized inside every subgroup `H ≤ GQ` containing `derivedSeries GQ k` (`k : ℕ`,
+including `GQ` itself at `k = 0`, `cycHat.ker = Gal(qbar / ℚ^ab)`, and `GK K` for every abelian or
+solvable extension `K / ℚ`):
+`∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s`. -/
+theorem multiplicative_sl2_open_image (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (p : ℕ) [hp : Fact p.Prime]
     (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
     (ι : qbar →+* Qpbar p) :
     ∃ L₀ : ℕ, ∀ (ℓ : ℕ) [Fact (Nat.Prime ℓ)], L₀ ≤ ℓ →
       ∃ Ψ : (Fin 2 → ZMod ℓ) ≃+
           torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ,
-        (∀ s : SL(2, ZMod ℓ), sl2ToGL s ∈ (galoisTorsionRep Ψ).range) ∧
-        (∀ (k : ℕ) (H : Subgroup GQ), derivedSeries GQ k ≤ H →
-          ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s) ∧
-        (Function.Surjective (Matrix.GeneralLinearGroup.det.comp (galoisTorsionRep Ψ)) →
-          (galoisTorsionRep Ψ).range = ⊤) := by
+        ∀ (k : ℕ) (H : Subgroup GQ), derivedSeries GQ k ≤ H →
+          ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ H, galoisTorsionRep Ψ σ = sl2ToGL s := by
   let : DecidableEq ℂ_[p] := Classical.decEq _
   set A_Z : ℤ := shortIntegralA W
   set B_Z : ℤ := shortIntegralB W
@@ -12531,7 +12514,7 @@ theorem multiplicative_sl2_and_gl2_open_image (W : WeierstrassCurve ℚ) [W.IsEl
     exists_global_velu_non_borel_on_basis W hℓ hℓ_odd hℓ_ne_p hℓ_ge_exp hq_W_ne0 hnp_cast
       hq_cp0 hq_cp1 rfl u_cp ζ_cp q_rt_cp hζ_cp_pow hζ_cp_ne1 hqrt_cp_pow
       hAs_hom hBs_hom hL_exp ι_cp Ψ_int_short Ψ hΨ_def hΨ_map_ι hgrid_inj
-  exact ⟨Ψ, sl2_and_gl2_of_transvection_and_move hℓ_ge5 Ψ hσ_trans_rep hσ_move⟩
+  exact ⟨Ψ, sl2_of_transvection_and_move hℓ_ge5 Ψ hσ_trans_rep hσ_move⟩
 
 end GlobalTorsionAndOpenImage
 

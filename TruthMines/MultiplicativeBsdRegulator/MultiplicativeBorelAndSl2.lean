@@ -18,8 +18,8 @@ set_option autoImplicit false
 For an elliptic curve `E / ℚ` with multiplicative reduction `v_p(j(E)) = -n_p < 0`, local Tate
 uniformization `E_{q_E}` (`PadicTateCurve`, `TateUniformizationAndTorsion`) equips the mod-`ℓ`
 Galois image (`ℓ ∤ 6 p n_p Δ`) with the upper unipotent transvection group `U_ℓ⁺` fixing the
-unique local Tate `μ_ℓ`-line `L_{1, ℓ} ⊂ E[ℓ]`. This module proves the Borel–`SL₂` / `GL₂`
-dichotomy, `SL(2, ZMod ℓ)` perfectness (`ℓ ≥ 5`), and the exponential-vs-polynomial Vélu cutoff.
+unique local Tate `μ_ℓ`-line `L_{1, ℓ} ⊂ E[ℓ]`. This module proves the Borel–`SL₂` generation
+criterion, `SL(2, ZMod ℓ)` perfectness (`ℓ ≥ 5`), and the exponential-vs-polynomial Vélu cutoff.
 -/
 
 @[expose] public noncomputable section
@@ -29,7 +29,7 @@ namespace TruthMines.MultiplicativeBsdRegulator
 open Matrix Filter
 open scoped MatrixGroups BigOperators
 
-/-! ## Section 1: Elementary Borel–`SL₂` / `GL₂` Dichotomy and Abelian-Quotient Rigidity -/
+/-! ## Section 1: Elementary Borel–`SL₂` Generation Criterion and Perfectness -/
 
 section Sl2BorelDichotomy
 
@@ -156,127 +156,6 @@ theorem sl2_eq_top_of_upperTransvections_and_not_fixing_e0 {F : Type*} [Field F]
 /-- Embedding `SL(2, R) →* GL (Fin 2) R`. -/
 def sl2ToGL {R : Type*} [CommRing R] : SL(2, R) →* Matrix.GeneralLinearGroup (Fin 2) R :=
   Matrix.SpecialLinearGroup.toGL
-
-/-- **Full `GL(2, ZMod ℓ)` Surjectivity Criterion from Local Tate Monodromy**:
-If `G ≤ GL(2, ZMod ℓ)` (`ℓ` prime) has surjective determinant, contains the single upper
-transvection `T = !![1, 1; 0, 1]`, and contains at least one matrix `g ∈ G` not fixing the
-first basis line (`g 1 0 ≠ 0`), then `G = ⊤` (all of `GL(2, ZMod ℓ)`). -/
-theorem gl2_zmod_eq_top_of_det_surjective_and_transvection {ℓ : ℕ} [Fact (Nat.Prime ℓ)]
-    (G : Subgroup (Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)))
-    (hdet : Function.Surjective (fun g : G ↦ Matrix.GeneralLinearGroup.det g.1))
-    (hT : sl2ToGL (upperTransvection (1 : ZMod ℓ)) ∈ G)
-    (hmove : ∃ g ∈ G, (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 1 0 ≠ 0) :
-    G = ⊤ := by
-  let H : Subgroup SL(2, ZMod ℓ) := G.comap sl2ToGL
-  have h1 : upperTransvection (1 : ZMod ℓ) ∈ H := hT
-  have hU : ∀ b : ZMod ℓ, upperTransvection b ∈ H :=
-    upperTransvection_mem_of_one_mem_zmod H h1
-  obtain ⟨g, hgG, hgc⟩ := hmove
-  -- Scale g on the left by diag(det(g)⁻¹, 1) = g_det⁻¹? No: pick u ∈ G with det u = det g,
-  -- Wait: if u ∈ G has g 1 0 ≠ 0, multiply on the left by diag(det(g)⁻¹, 1) only after getting SL2,
-  -- OR pick h ∈ G? Wait: g * u⁻¹ might kill (1, 0) unless u is upper-triangular!
-  -- Instead, scale g on the right or left? Wait: even simpler!
-  -- Let δ = det g ∈ (ZMod ℓ)ˣ. Multiply g on the left by ANY s ∈ G? No: we don't know an
-  -- upper-triangular element of det δ is in G yet!
-  -- CHECK: what is g * T * g⁻¹?!
-  -- DET(g * T * g⁻¹) = 1, SO g₁ := g * T * g⁻¹ LIES IN G ∩ SL(2, ZMod ℓ) = H!!
-  -- AND WHAT IS (g * T * g⁻¹) 1 0?!
-  -- Compute (g * T * g⁻¹) 1 0 for g = !![a, b; c, d] with det g = Δ ≠ 0:
-  -- g * !![1, 1; 0, 1] * !![d, -b; -c, a] * Δ⁻¹ has (1, 0)-entry = -c² * Δ⁻¹ ≠ 0!!
-  set a := (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 0
-  set b := (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 1
-  set c := (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 1 0
-  set d := (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 1 1
-  set Δ : (ZMod ℓ)ˣ := Matrix.GeneralLinearGroup.det g
-  have hΔ_val : (Δ : ZMod ℓ) = a * d - b * c := by
-    change g.1.det = a * d - b * c
-    exact Matrix.det_fin_two g.1
-  have hΔ_ne : (Δ : ZMod ℓ) ≠ 0 := Δ.ne_zero
-  let g_conj : SL(2, ZMod ℓ) :=
-    ⟨(g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-      (upperTransvection (1 : ZMod ℓ) : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-      ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) : Matrix (Fin 2) (Fin 2) (ZMod ℓ)), by
-      rw [Matrix.det_mul, Matrix.det_mul, (upperTransvection (1 : ZMod ℓ)).2, mul_one]
-      change g.1.det * (g⁻¹).1.det = 1
-      rw [← Matrix.det_mul, Units.mul_inv, Matrix.det_one]⟩
-  have hg_conj_GL : sl2ToGL g_conj = g * sl2ToGL (upperTransvection 1) * g⁻¹ := by
-    ext i j
-    rfl
-  have hg_conj_H : g_conj ∈ H := by
-    change sl2ToGL g_conj ∈ G
-    rw [hg_conj_GL]
-    exact mul_mem (mul_mem hgG hT) (inv_mem hgG)
-  have hg_inv_mat : ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) :
-      Matrix (Fin 2) (Fin 2) (ZMod ℓ)) =
-      ((Δ⁻¹ : (ZMod ℓ)ˣ) : ZMod ℓ) • !![d, -b; -c, a] := by
-    have hmul : (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-        (((Δ⁻¹ : (ZMod ℓ)ˣ) : ZMod ℓ) • !![d, -b; -c, a]) = 1 := by
-      have hinv_cancel : ((Δ⁻¹ : (ZMod ℓ)ˣ) : ZMod ℓ) * (Δ : ZMod ℓ) = 1 := by
-        rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-      have h01 : (0 : Fin 2) ≠ 1 := by decide
-      have h10 : (1 : Fin 2) ≠ 0 := by decide
-      rw [← Matrix.ext_iff]
-      simp only [Fin.forall_fin_two, Matrix.smul_apply, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.one_apply,
-        smul_eq_mul, h01, h10, ↓reduceIte]
-      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-      · change a * (↑Δ⁻¹ * d) + b * (↑Δ⁻¹ * -c) = 1
-        rw [show a * (↑Δ⁻¹ * d) + b * (↑Δ⁻¹ * -c) = ↑Δ⁻¹ * (a * d - b * c) by ring,
-          ← hΔ_val, hinv_cancel]
-      · change a * (↑Δ⁻¹ * -b) + b * (↑Δ⁻¹ * a) = 0; ring
-      · change c * (↑Δ⁻¹ * d) + d * (↑Δ⁻¹ * -c) = 0; ring
-      · change c * (↑Δ⁻¹ * -b) + d * (↑Δ⁻¹ * a) = 1
-        rw [show c * (↑Δ⁻¹ * -b) + d * (↑Δ⁻¹ * a) = ↑Δ⁻¹ * (a * d - b * c) by ring,
-          ← hΔ_val, hinv_cancel]
-    have hleft := congrArg (fun M ↦ ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) :
-        Matrix (Fin 2) (Fin 2) (ZMod ℓ)) * M) hmul
-    have hg_inv_mul : ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) :
-        Matrix (Fin 2) (Fin 2) (ZMod ℓ)) * (g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) = 1 :=
-      Units.inv_mul g
-    change ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) : Matrix _ _ _) *
-        ((g : Matrix _ _ _) * (((Δ⁻¹ : (ZMod ℓ)ˣ) : ZMod ℓ) • !![d, -b; -c, a])) =
-        ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) : Matrix _ _ _) * 1 at hleft
-    rw [← Matrix.mul_assoc, hg_inv_mul, Matrix.one_mul, Matrix.mul_one] at hleft
-    exact hleft.symm
-  have hg_conj_10 : (g_conj : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 1 0 ≠ 0 := by
-    change ((g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-      (upperTransvection (1 : ZMod ℓ) : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-      ((g⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) :
-        Matrix (Fin 2) (Fin 2) (ZMod ℓ))) 1 0 ≠ 0
-    rw [hg_inv_mat]
-    have hentry : ((g : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-        (upperTransvection (1 : ZMod ℓ) : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) *
-        (((Δ⁻¹ : (ZMod ℓ)ˣ) : ZMod ℓ) • !![d, -b; -c, a])) 1 0 =
-        -((Δ⁻¹ : (ZMod ℓ)ˣ) : ZMod ℓ) * c ^ 2 := by
-      simp only [upperTransvection, Matrix.smul_apply, Matrix.mul_apply,
-        Fin.sum_univ_two, Matrix.of_apply, Matrix.cons_val_zero,
-        Matrix.cons_val_one, smul_eq_mul]
-      change (c * 1 + d * 0) * (↑Δ⁻¹ * d) + (c * 1 + d * 1) * (↑Δ⁻¹ * -c) = -↑Δ⁻¹ * c ^ 2
-      ring
-    rw [hentry]
-    exact mul_ne_zero (neg_ne_zero.mpr (Units.ne_zero Δ⁻¹)) (pow_ne_zero 2 hgc)
-  have hH_top : H = ⊤ :=
-    sl2_eq_top_of_upperTransvections_and_not_fixing_e0 H hU ⟨g_conj, hg_conj_H, hg_conj_10⟩
-  rw [eq_top_iff]
-  intro x _
-  obtain ⟨⟨y, hyG⟩, hy_det⟩ := hdet (Matrix.GeneralLinearGroup.det x)
-  let s : SL(2, ZMod ℓ) :=
-    ⟨((x * y⁻¹ : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ)) :
-      Matrix (Fin 2) (Fin 2) (ZMod ℓ)), by
-      change (x * y⁻¹).1.det = 1
-      have hd : Matrix.GeneralLinearGroup.det (x * y⁻¹) = 1 := by
-        rw [map_mul, map_inv, ← hy_det, mul_inv_cancel]
-      exact congrArg Units.val hd⟩
-  have hsG : sl2ToGL s ∈ G := by
-    have hsH : s ∈ H := by rw [hH_top]; trivial
-    exact hsH
-  have hx_eq : x = sl2ToGL s * y := by
-    ext i j
-    change x.1 i j = ((x * y⁻¹).1 * y.1) i j
-    change x.1 i j = ((x * y⁻¹ * y).1) i j
-    rw [inv_mul_cancel_right]
-  rw [hx_eq]
-  exact mul_mem hsG hyG
 
 /-- **Perfectness of `SL(2, ZMod ℓ)` for `ℓ ≥ 5`**:
 The commutator subgroup of `SL(2, ZMod ℓ)` is `⊤` whenever `ℓ ≥ 5` is prime. -/

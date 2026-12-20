@@ -57,38 +57,50 @@ $\Lambda$.
 
 ## External problem and comparison with existing results
 
-In his monographs and surveys on Diophantine transcendence, **M. Waldschmidt**
-(*Diophantine Approximation on Linear Algebraic Groups: Transcendence Properties of the
-Exponential Function in Several Variables*, *Grundlehren der mathematischen Wissenschaften*
-**326**, Springer (2000), Conjecture 11.17 & §12; *"Open Diophantine Problems"*, *Moscow Math. J.*
-**4**(1) (2004), 245–305; *"Transcendence of periods: the state of the art"*, *Pure Appl. Math. Q.*
-**2**(2) (2006), 435–463, §6.3) and **D. Bertrand** (*"Propriétés arithmétiques des fonctions
-thêta à plusieurs variables"*, *Springer Lecture Notes in Math.* **1068** (1984), 17–22;
-*C. R. Acad. Sci. Paris Sér. I Math.* **296** (1983), 305–308) formulated and studied the
-transcendence over $\mathbb Q$ of canonical Néron–Tate heights $\hat h_E(P)$ ($P \notin E_{\mathrm{tors}}$)
-and of elliptic regulators $\det(\langle P_i, P_j \rangle_{\mathrm{NT}})$ expressed via elliptic
-integrals of the third kind:
+Whether the real archimedean canonical Néron–Tate height $\hat h_E(P) \in \mathbb R$ of a
+non-torsion rational point on an elliptic curve over a number field—or more generally the
+archimedean elliptic regulator $\det(\langle P_i, P_j \rangle_{\mathrm{NT}}) \in \mathbb R$—is
+transcendental over $\mathbb Q$ is a longstanding open problem:
 
-* **Closest known archimedean results:** Prior to this work, transcendence of the real archimedean
-  Néron–Tate height $\hat h_E(P) \in \mathbb R$ was proved **only** for single non-torsion points
-  ($r = 1$) on **complex multiplication (CM)** elliptic curves (Bertrand 1983/1984, *SLNM* **1068**,
-  building on M. Laurent, *J. Reine Angew. Math.* **316** (1980), 122–139 & **333** (1982),
-  144–161 on linear forms in elliptic integrals of the first, second, and third kind in the CM
-  case). Because every CM elliptic curve over a number field has potentially good reduction at all
-  finite places ($v_p(j(E)) \ge 0$ for every prime $p$), the class of elliptic curves with
-  $\|j(W)\|_p > 1$ is **completely disjoint** from the CM class: for non-CM curves over $\mathbb Q$
-  (such as `37a1`), transcendence of $\hat h_W(P)$ was open even for a single point ($r = 1$), and
-  for $r \ge 2$ transcendence of the determinant $\det(\langle P_i, P_j \rangle_{\mathrm{NT}})$
-  was open across all elliptic curves over $\mathbb Q$.
-* **Closest known $p$-adic results:** On the $p$-adic side, D. Bertrand (*Invent. Math.* **40**
-  (1977), 171–193; *C. R. Acad. Sci. Paris* **285** (1977)) proved transcendence of the $p$-adic
-  canonical height of a non-torsion point on a $p$-adic Tate curve (multiplicative reduction), and
-  later $p$-adic BSD / $p$-adic regulator non-vanishing results in rank $1$ were obtained under
-  analytic or Iwasawa-theoretic hypotheses ([Venerucci, *Invent. Math.* **203** (2016)](https://arxiv.org/pdf/1407.1913);
-  [Disegni](https://arxiv.org/html/1609.02528v1); [Fan and Wan](https://hexagonmath.org/2612.01654v1)).
-  None of these $p$-adic results transfer to the real archimedean Néron–Tate height
-  $\hat h_W(P) \in \mathbb R$ or to arbitrary-rank real BSD regulators
+* **Openness of the archimedean problem:** As recorded by **J. H. Silverman**
+  ([MathOverflow #56331, *"transcendence of canonical heights"*](https://mathoverflow.net/questions/56331/transcendence-of-canonical-heights),
+  2013; [MathOverflow #291723, *"regulator of an elliptic curve rational/irrational/transcendental?"*](https://mathoverflow.net/questions/291723/regulator-of-an-elliptic-curve-rational-irrational-transcendental),
+  2018), it is conjectured that over any number field $K$, the archimedean canonical height
+  $\hat h_E(P)$ of every non-torsion point $P \in E(K)$ (and the elliptic regulator when
+  $\operatorname{rk} E(K) > 0$) is transcendental over $\mathbb Q$, yet **no single example** of a
+  number field $K$, an elliptic curve $E / K$, and a non-torsion point $P \in E(K)$ was previously
+  known for which the real archimedean canonical height $\hat h_E(P) \in \mathbb R$ was even proved
+  irrational. In the 1-motivic period literature, **M. Kontsevich and D. Zagier** (*"Periods"*, in
+  *Mathematics Unlimited — 2001 and Beyond*, Springer (2001), pp. 771–808) showed that the product
+  $\Omega_E \operatorname{Reg}(E / \mathbb Q)$ of the real fundamental period with the elliptic
+  regulator is an effective period, and **C. Bertolin** (with a letter of **Y. André** and an
+  appendix *"Third kind elliptic integrals and transcendence"* by **M. Waldschmidt**, *J. Pure Appl.
+  Algebra* **224**(10) (2020), 106396, [`arXiv:1905.07247v2`](https://arxiv.org/abs/1905.07247))
+  formulated the 1-motivic elliptic period conjecture governing elliptic integrals of the first,
+  second, and third kind.
+* **Closest known $p$-adic results (and why they do not transfer):** On the **$p$-adic** side,
+  **D. Bertrand** proved transcendence of the *$p$-adic* canonical height of a single non-torsion
+  point ($r = 1$) in two settings: on a $p$-adic Tate curve with multiplicative reduction
+  (*Invent. Math.* **40** (1977), 171–193) and on an elliptic curve with complex multiplication
+  (*"Propriétés arithmétiques de fonctions thêta à plusieurs variables"*, in *Number Theory,
+  Noordwijkerhout 1983*, *Springer Lecture Notes in Math.* **1068** (1984), pp. 17–22, building on
+  M. Laurent's linear forms in elliptic logarithms, *J. Reine Angew. Math.* **316** (1980), 122–139
+  & **333** (1982), 144–161). More recently, $p$-adic BSD and $p$-adic height pairing
+  **non-vanishing** ($\ne 0$) results have been obtained in rank $1$ and in arbitrary rank at good
+  ordinary primes ([Venerucci, *Invent. Math.* **203** (2016)](https://arxiv.org/pdf/1407.1913);
+  [Disegni](https://arxiv.org/html/1609.02528v1); [Fan and Wan, Theorem A](https://hexagonmath.org/abs/2612.01654v1)
+  and [`hexagon:2612.02256v1`](https://hexagonmath.org/abs/2612.02256v1)). All of these results hold
+  for $p$-adic heights in $\mathbb Q_p$ and do not transfer to the real archimedean height
+  $\hat h_W(P) \in \mathbb R$ or to the real BSD / subgroup regulator
   $\operatorname{Reg}_{\mathrm{BSD}}(W, P) \in \mathbb R$.
+* **Recent conditional 1-motivic period preprints:** December 2026 preprints by **L. Geiger**
+  (*"The real period in elliptic regulators"*, [`doi:10.5281/zenodo.25254737`](https://doi.org/10.5281/zenodo.25254737))
+  and **C. Long** ([`hexagon:2612.01652v1`](https://hexagonmath.org/abs/2612.01652v1)) study
+  period-ring membership and 1-motivic transcendence degrees **conditionally** on unformalized
+  written period-orbit / mixed-Shimura preprint hypotheses (`openai/math` `[PDF] 382` Theorem 7.3 /
+  Theorem 7.6(ii)), rather than establishing unconditional transcendence of $\hat h_W(P)$ or
+  $\operatorname{Reg}_{\mathrm{BSD}}(W, P)$. Every theorem in this package is unconditional and
+  kernel-checked in Lean 4 from the standard three axioms alone.
 
 ## Architecture and proof outline (11 modules)
 
@@ -101,7 +113,7 @@ integrals of the third kind:
 2. **Hasse/Faltings/Mazur/Serre-free $\operatorname{SL}_2(\mathbb F_\ell)$ open-image theorem
    ([`MultiplicativeBorelAndSl2.lean`](MultiplicativeBorelAndSl2.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
-   Proves [`multiplicative_sl2_and_gl2_open_image`](VeluQuotientAndOpenImage.lean) from scratch:
+   Proves [`multiplicative_sl2_open_image`](VeluQuotientAndOpenImage.lean) from scratch:
    combining Kummer ramification of $q_W^{1/\ell}$ with an adelic product-formula lower bound on
    the local $\mu_\ell$-Vélu quotient discriminant forces
    $\rho_{W, \ell}(G_{\mathbb Q}) \supseteq \operatorname{SL}_2(\mathbb F_\ell)$ (and hence
@@ -119,13 +131,20 @@ integrals of the third kind:
      [`shortDen_two_nsmul_eq_of_bad_primes_dvd`](CanonicalHeightFoundations.lean) and the real-`q`
      Jacobi theta uniformization (`τ ∈ ℍ` on $\operatorname{Re} \tau \in \{0, 1/2\}$, $\omega_1 > 0$)
      eliminate all local cancellation.
-   * *Explicit paths, branches, and residue loops:* On the punctured universal cover
-     $\Omega_S = \mathbb C \setminus \{z \mid z \equiv 0 \text{ or } \pm z_S \pmod{\Lambda}\}$
-     (`EllUniformDomain ω₁ τ z_S`), real parity of $S = 2 R$ ensures no pole lies on the real
-     interval $[2 z_S, 3 z_S] \subset \mathbb R$, furnishing an explicit straight-line lifted path
-     $\delta_p : 2 z_S \to 3 z_S$ (`p_S`), horizontal/vertical fundamental period loops
-     $\gamma_1, \gamma_2$ based at $2 S$, a rational factor $r_S > 0$ with real logarithm
-     $\log r_S \in \mathbb R$, and an explicit integer residue-winding term $k_S \cdot (2\pi i)$ in
+   * *Punctured universal cover, path-connected lifts, and residue winding:* On the punctured
+     universal cover
+     $\Omega_S = \mathbb C \setminus \bigl(\frac{1}{2}\Lambda \cup (z_S + \Lambda) \cup (-z_S + \Lambda)\bigr)$
+     (`EllUniformDomain ω₁ τ z_S`, excluding the period lattice $\Lambda$, half-period $2$-torsion
+     cosets $2 w \in \Lambda$ where $y = 0$, and the third-kind pole cosets $\pm z_S + \Lambda$),
+     doubling ensures that $z_S \in (0, \omega_1)$ lies on the identity real component and that
+     $u_2 = 2 z_S$ and $u_3 = 3 z_S$ lie in $\Omega_S$ (`u₂_not_mem_ellBadSet`,
+     `u₃_not_mem_ellBadSet`). Choosing paths $\delta_1, \delta_2, \delta_p$ in the path-connected
+     open domain $\Omega_S$ (`pathConnectedSpace_ellUniformDomain`, avoiding any lattice or
+     half-lattice point such as $\omega_1$ or $\omega_1 / 2$ along the segment $[2 z_S, 3 z_S]$)
+     furnishes fundamental period loops $\gamma_1, \gamma_2$ based at $2 S$, a path $p_S : 2 S \to 3 S$
+     on the punctured elliptic curve, a rational factor $r_S > 0$ with real logarithm
+     $\log r_S \in \mathbb R$, and an explicit integer residue-winding term $k_S \cdot (2\pi i)$
+     recovered from the branch difference of $\int_{p_S} \xi_S$ in
      [`eight_mul_omega1_neronTateHeight_period_identity`](ArchimedeanHeightAndPeriods.lean):
      $$
      8 \omega_1 \hat h_E(S)

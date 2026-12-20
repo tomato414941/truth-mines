@@ -3355,7 +3355,7 @@ theorem exists_bashmakov_sah_heisenberg_elements
   let D₀ := D i₀
   obtain ⟨ι_p⟩ := (inferInstance :
     Nonempty (qbar →+* TruthMines.Core.NumberTheory.Arith.Local.Qpbar p))
-  obtain ⟨L₀, hL₀_open⟩ := multiplicative_sl2_and_gl2_open_image E p hE_mult ι_p
+  obtain ⟨L₀, hL₀_open⟩ := multiplicative_sl2_open_image E p hE_mult ι_p
   obtain ⟨L_mw, hL_mw⟩ := exists_prime_cutoff_mod_ell_indep_K_gauss hQ
   obtain ⟨ℓ, hℓ_ge, hℓ⟩ := Nat.exists_infinite_primes (max (max L₀ L_mw) (max 5 L_extra))
   have hℓ_L₀ : L₀ ≤ ℓ := ((le_max_left L₀ L_mw).trans (le_max_left _ _)).trans hℓ_ge
@@ -3365,7 +3365,7 @@ theorem exists_bashmakov_sah_heisenberg_elements
   have hℓ_odd : 2 < ℓ := by omega
   have hℓ_fact : Fact ℓ.Prime := ⟨hℓ⟩
   have hℓ_ne : NeZero ℓ := ⟨hℓ.ne_zero⟩
-  obtain ⟨Ψ_p, _, hΨ_p_solv, _⟩ := hL₀_open ℓ hℓ_L₀
+  obtain ⟨Ψ_p, hΨ_p_solv⟩ := hL₀_open ℓ hℓ_L₀
   have hΨ_p_sl2 : ∀ s : SL(2, ZMod ℓ), ∃ σ ∈ GK K_gauss, galoisTorsionRep Ψ_p σ = sl2ToGL s :=
     hΨ_p_solv 1 (GK K_gauss) derivedSeries_one_le_GK_gauss
   obtain ⟨Ψ_an, hΨ_an_hom, hΨ_an0_sl2, hrep_compat, σ₁, hσ₁_0, hσ₁_pow_negI⟩ :=

@@ -6,12 +6,14 @@ public import TruthMines.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisen
 # Transcendence of the Birch–Swinnerton-Dyer Regulator and Néron–Tate Height for Multiplicative Reduction
 
 Establishes transcendence over `ℚ` of the canonical Néron–Tate height and the arbitrary-rank
-Néron–Tate height Gram determinant (Birch–Swinnerton-Dyer regulator) for every elliptic curve
-`W / ℚ` having at least one prime `p` of multiplicative or potentially multiplicative reduction
-(`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`), addressing the archimedean height and regulator
-transcendence problems of M. Waldschmidt (*Grundlehren* **326** (2000); *Moscow Math. J.* **4**
-(2004), 245–305; *Pure Appl. Math. Q.* **2**(2) (2006), 435–463, §6.3) and D. Bertrand
-(*SLNM* **1068** (1984), 17–22):
+Néron–Tate height Gram determinant (subgroup / Birch–Swinnerton-Dyer regulator) for every elliptic
+curve `W / ℚ` having at least one prime `p` of multiplicative or potentially multiplicative
+reduction (`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, i.e., `v_p(j(W)) < 0`), addressing the
+archimedean canonical height and elliptic regulator transcendence problem discussed by J. H.
+Silverman (MathOverflow #56331, 2013; MathOverflow #291723, 2018) in the 1-motivic third-kind
+elliptic period setting of M. Kontsevich and D. Zagier (*Mathematics Unlimited — 2001 and Beyond*,
+Springer (2001), 771–808) and C. Bertolin, Y. André, and M. Waldschmidt (*J. Pure Appl. Algebra*
+**224**(10) (2020), 106396):
 
 * `transcendental_bsdRegulator_of_multiplicativeReduction`: for every rank `r ≥ 1` and every
   `ℤ`-linearly independent family `P : Fin r → W.toAffine.Point`, the Néron–Tate height Gram
@@ -57,11 +59,11 @@ private theorem bsdRegulator_of_eq {W₁ W₂ : WeierstrassCurve ℚ}
   rfl
 
 /-- **Transcendence of the Arbitrary-Rank Birch–Swinnerton-Dyer Regulator for Multiplicative
-Reduction Over `ℚ`** (addressing the archimedean height and regulator transcendence conjectures of
-M. Waldschmidt, *Grundlehren* **326** (2000), *Moscow Math. J.* **4** (2004), 245–305,
-*Pure Appl. Math. Q.* **2**(2) (2006), 435–463, §6.3, and D. Bertrand, *SLNM* **1068** (1984),
-17–22, for every elliptic curve `W / ℚ` having a prime `p` of multiplicative or potentially
-multiplicative reduction and arbitrary rank `r ≥ 1`):
+Reduction Over `ℚ`** (proving the multiplicative-reduction case of the archimedean canonical height
+and elliptic regulator transcendence problem discussed by J. H. Silverman, MathOverflow #56331 &
+#291723, in the 1-motivic third-kind elliptic period framework of M. Kontsevich & D. Zagier,
+*Mathematics Unlimited — 2001 and Beyond* (2001), 771–808, and C. Bertolin, Y. André &
+M. Waldschmidt, *J. Pure Appl. Algebra* **224**(10) (2020), 106396):
 
 Let `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) be any elliptic curve over `ℚ` having a prime `p`
 with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖` (`v_p(j(W)) < 0`), let `r ≥ 1`, and let
@@ -110,7 +112,8 @@ theorem transcendental_bsdRegulator_of_multiplicativeReduction
   exact transcendental_bsdRegulator_shortIntegral A B p hE_mult hr hP_E_indep
 
 /-- **Transcendence of the Canonical Néron–Tate Height for Multiplicative Reduction Over `ℚ`**
-(Waldschmidt 2000/2004/2006; Bertrand 1984):
+(proving the multiplicative-reduction case over `ℚ` of the canonical height transcendence
+conjecture stated by J. H. Silverman, MathOverflow #56331 & #291723):
 
 For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) having at least one prime `p`
 with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, and every non-torsion rational point

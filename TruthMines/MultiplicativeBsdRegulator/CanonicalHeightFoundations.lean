@@ -7,22 +7,30 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 
 /-!
-# Transcendence of the Birch–Swinnerton-Dyer Regulator and Néron–Tate Height for Multiplicative Reduction
+# Canonical Néron–Tate Heights, Positive Definiteness, Variable-Change Invariance, and Local Denominator Arithmetic
 
-Proves Waldschmidt's and Bertrand's open conjectures on the transcendence of the canonical
-Néron–Tate height and arbitrary-rank Birch–Swinnerton-Dyer regulator for every elliptic curve
-`W / ℚ` having at least one prime `p` of multiplicative (or potentially multiplicative) reduction
-(`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`):
+Develops the algebraic and archimedean foundations for canonical heights and height Gram matrices
+on elliptic curves `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
 
-* `transcendental_bsdRegulator_of_multiplicativeReduction`: for every rank `r ≥ 1` and every
-  `ℤ`-linearly independent family `P : Fin r → W.toAffine.Point`, the Birch–Swinnerton-Dyer
-  regulator `bsdRegulator W P = det (⟨Pᵢ, Pⱼ⟩_NT)` is transcendental over `ℚ`.
-* `transcendental_neronTateHeight_of_multiplicativeReduction`: for every non-torsion rational point
-  `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`), the canonical Néron–Tate height
-  `neronTateHeight W P` is transcendental over `ℚ`.
-* `curve37a1_bsdRegulator_transcendental` and `curve37a1_neronTateHeight_transcendental`: explicit
-  non-vacuity witnesses on Cremona's minimal rank-`1` split-multiplicative curve `37a1`
-  (`y² + y = x³ - x`, `p = 37`, `P = (0, 0)`).
+* `neronTateHeight`, `neronTatePairing`, `bsdHeightMatrix`, and `bsdRegulator`: Silverman's
+  canonical Néron–Tate height `ĥ_W(P) = (1/2) · lim_{n → ∞} 4⁻ⁿ h_naive(2ⁿ P)` (with convergence
+  proved in `tendsto_neronTateHeight`), the bilinear Néron–Tate height pairing
+  `⟨P, Q⟩_NT = ĥ_W(P + Q) - ĥ_W(P) - ĥ_W(Q)`, and the Néron–Tate height Gram determinant
+  `bsdRegulator W P = det (⟨Pᵢ, Pⱼ⟩_NT)_{1 ≤ i, j ≤ r}`.
+* `bsdHeightMatrix_posDef` and `bsdRegulator_pos`: unconditional positive definiteness of
+  `bsdHeightMatrix W P` and strict positivity `0 < bsdRegulator W P` for every `ℤ`-linearly
+  independent tuple `P : Fin r → W.toAffine.Point` (via Northcott finiteness and quadratic
+  homogeneity), together with `det_add_single_zero_zero` for rank-`1` `(0, 0)`-cofactor expansion.
+* `neronTateHeight_variableChange` and `bsdRegulator_variableChange`: exact invariance of canonical
+  heights, pairings, and subgroup regulators under arbitrary rational Weierstrass `VariableChange`s.
+* `shortDen`, `shortDenPrimeSubgroup`, `shortDen_two_nsmul_eq_of_bad_primes_dvd`, and
+  `exists_nsmul_mem_shortDenPrimeSubgroup`: local `p`-adic denominator filtration and zero
+  bad-prime cancellation for doubled points on integral short Weierstrass models.
+
+The main transcendence theorems (`transcendental_bsdRegulator_of_multiplicativeReduction`,
+`transcendental_neronTateHeight_of_multiplicativeReduction`) and the Cremona `37a1` non-split
+multiplicative reduction witness (`curve37a1_neronTateHeight_and_bsdRegulator_transcendental`) are
+established in `NeronTateRegulatorTranscendence.lean`.
 -/
 
 @[expose] public section
