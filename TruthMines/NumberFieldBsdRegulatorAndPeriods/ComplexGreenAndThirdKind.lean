@@ -136,18 +136,6 @@ theorem conj_thetaSym_ofReal_q {ω₁ q_r : ℝ} (hq_abs : |q_r| < 1) (z : ℂ) 
   simp only [map_mul, map_sub, map_inv₀, conj_uHalf, inv_inv, conj_thetaProd_ofReal_q hq_abs]
   ring
 
-theorem conj_deriv_thetaSym_zero_ofReal_q {ω₁ q_r : ℝ} (hq_abs : |q_r| < 1) :
-    starRingEnd ℂ (deriv (thetaSym ω₁ (q_r : ℂ)) 0) = -deriv (thetaSym ω₁ (q_r : ℂ)) 0 := by
-  have hq1 : ‖(q_r : ℂ)‖ < 1 := by simpa [Complex.norm_real] using hq_abs
-  rw [(hasDerivAt_thetaSym_zero ω₁ hq1).deriv, map_mul, conj_scaleLam,
-    conj_thetaProd_ofReal_q hq_abs, map_zero, neg_mul]
-
-theorem conj_sigmaE_ofReal_q {ω₁ q_r : ℝ} (hq_abs : |q_r| < 1) (z : ℂ) :
-    starRingEnd ℂ (sigmaE ω₁ (q_r : ℂ) z) = sigmaE ω₁ (q_r : ℂ) (starRingEnd ℂ z) := by
-  unfold sigmaE
-  rw [map_div₀, conj_thetaSym_ofReal_q hq_abs, conj_deriv_thetaSym_zero_ofReal_q hq_abs,
-    neg_div_neg_eq]
-
 theorem conj_psiTheta_ofReal_q {ω₁ q_r : ℝ} (hq_abs : |q_r| < 1) (z_S z : ℂ) :
     starRingEnd ℂ (psiTheta ω₁ (q_r : ℂ) z_S z) =
       psiTheta ω₁ (q_r : ℂ) (starRingEnd ℂ z_S) (starRingEnd ℂ z) := by
@@ -277,11 +265,6 @@ invariant under all translations by `periodLattice ω₁ (ω₁ * τ)`. -/
 def kleinSigmaLog (ω₁ : ℝ) (τ : UpperHalfPlane) (z : ℂ) : ℝ :=
   Real.log ‖sigmaE ω₁ (cexp (2 * Real.pi * Complex.I * (τ : ℂ))) z‖ -
     Real.pi * ((z / (ω₁ : ℂ)).im) ^ 2 / τ.im
-
-theorem kleinSigmaLog_neg (ω₁ : ℝ) (τ : UpperHalfPlane) (z : ℂ) :
-    kleinSigmaLog ω₁ τ (-z) = kleinSigmaLog ω₁ τ z := by
-  unfold kleinSigmaLog
-  rw [sigmaE_neg, norm_neg, neg_div, Complex.neg_im, neg_sq]
 
 theorem kleinSigmaLog_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
     kleinSigmaLog ω₁ τ (z + (ω₁ : ℂ)) = kleinSigmaLog ω₁ τ z := by

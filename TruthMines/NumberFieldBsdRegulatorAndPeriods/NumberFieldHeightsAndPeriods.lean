@@ -483,34 +483,6 @@ theorem numberFieldBsdRegulator_pos (W : WeierstrassCurve K) [W.IsElliptic] {r :
     0 < numberFieldBsdRegulator W P :=
   (numberFieldBsdHeightMatrix_posDef W hP).det_pos
 
-/-- Non-torsion points over any number field `K` have strictly positive canonical height. -/
-theorem numberFieldNeronTateHeight_pos_of_not_isOfFinAddOrder
-    (W : WeierstrassCurve K) [W.IsElliptic] {P : W.toAffine.Point}
-    (hP : ¬ IsOfFinAddOrder P) :
-    0 < numberFieldNeronTateHeight W P := by
-  have hli : LinearIndependent ℤ (![P] : Fin 1 → W.toAffine.Point) := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    fin_cases i
-    simp only [Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_zero] at hg ⊢
-    by_contra hne
-    have hnat : (g 0).natAbs • P = 0 := by
-      rcases Int.natAbs_eq (g 0) with h | h
-      · have : ((g 0).natAbs : ℤ) • P = 0 := by rw [← h]; exact hg
-        exact_mod_cast this
-      · have : -(((g 0).natAbs : ℤ) • P) = 0 := by
-          rw [← neg_zsmul, ← h]; exact hg
-        have h0 : ((g 0).natAbs : ℤ) • P = 0 := neg_eq_zero.mp this
-        exact_mod_cast h0
-    exact hP (isOfFinAddOrder_iff_nsmul_eq_zero.mpr
-      ⟨(g 0).natAbs, Int.natAbs_pos.mpr hne, hnat⟩)
-  have hpos := numberFieldBsdRegulator_pos W hli
-  unfold numberFieldBsdRegulator numberFieldBsdHeightMatrix at hpos
-  rw [Matrix.det_fin_one] at hpos
-  dsimp at hpos
-  rw [numberFieldNeronTatePairing_self] at hpos
-  linarith
-
 end NumberFieldCanonicalHeight
 
 
@@ -935,22 +907,6 @@ theorem logHeight₁_algebraMap_eq_finrank_mul
     sum_embeddings_algebraMap_eq_finrank_mul Real.posLog x,
     sum_finitePlace_posLog_algebraMap_eq_finrank_mul x, mul_add]
 
-theorem absoluteLogHeight_algebraMap_eq
-    {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] (x : K) :
-    TruthMines.Core.absoluteLogHeight (algebraMap K L x) =
-      TruthMines.Core.absoluteLogHeight x := by
-  have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' (RingHom.ext_rat _ _)
-  have hmul : (Module.finrank ℚ L : ℝ) =
-      (Module.finrank ℚ K : ℝ) * (Module.finrank K L : ℝ) := by
-    exact_mod_cast (Module.finrank_mul_finrank ℚ K L).symm
-  have hnK : (Module.finrank ℚ K : ℝ) ≠ 0 := (TruthMines.Core.finrank_rat_cast_pos K).ne'
-  have hnL : (Module.finrank ℚ L : ℝ) ≠ 0 := (TruthMines.Core.finrank_rat_cast_pos L).ne'
-  have hnKL : (Module.finrank K L : ℝ) ≠ 0 := by
-    intro h0; apply hnL; rw [hmul, h0, mul_zero]
-  unfold TruthMines.Core.absoluteLogHeight
-  rw [logHeight₁_algebraMap_eq_finrank_mul, hmul]
-  field_simp [hnK, hnKL]
-
 /-- Base-change ellipticity instance for `(W.baseChange L).IsElliptic`. -/
 instance baseChange_isElliptic {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (W : WeierstrassCurve R) [W.IsElliptic] : (W.baseChange S).IsElliptic := by
@@ -1260,12 +1216,6 @@ on a Weierstrass curve `W : WeierstrassCurve R`. -/
 def weierstrassFourCubic {R : Type*} [CommRing R] (W : WeierstrassCurve R) (x : R) : R :=
   4 * x ^ 3 + W.b₂ * x ^ 2 + 2 * W.b₄ * x + W.b₆
 
-theorem weierstrassFourCubic_map {R S : Type*} [CommRing R] [CommRing S]
-    (f : R →+* S) (W : WeierstrassCurve R) (x : R) :
-    weierstrassFourCubic (W.map f) (f x) = f (weierstrassFourCubic W x) := by
-  simp [weierstrassFourCubic, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄,
-    WeierstrassCurve.map_b₆, map_add, map_mul, map_pow, map_ofNat]
-
 theorem weierstrassFourCubic_short {R : Type*} [CommRing R] (A B x : R) :
     weierstrassFourCubic (shortWeierstrassCurve A B) x = 4 * (x ^ 3 + A * x + B) := by
   simp only [weierstrassFourCubic, shortWeierstrassCurve, WeierstrassCurve.b₂,
@@ -1324,19 +1274,6 @@ def dokchitserArchimedeanBsdFactor {K : Type*} [Field K] [NumberField K] [Decida
     (P : Fin r → E.toAffine.Point) : ℝ :=
   dokchitserNumberFieldPeriod E * numberFieldBsdRegulator E P /
     Real.sqrt |(NumberField.discr K : ℝ)|
-
-theorem realWeierstrassPeriod_nonneg (E : WeierstrassCurve ℝ) :
-    0 ≤ realWeierstrassPeriod E := by
-  unfold realWeierstrassPeriod
-  refine integral_nonneg fun x ↦ ?_
-  split_ifs with h
-  · exact div_nonneg zero_le_two (Real.sqrt_nonneg _)
-  · exact le_rfl
-
-theorem complexWeierstrassPeriod_nonneg (E : WeierstrassCurve ℂ) :
-    0 ≤ complexWeierstrassPeriod E := by
-  unfold complexWeierstrassPeriod
-  exact integral_nonneg fun z ↦ div_nonneg (by norm_num) (norm_nonneg _)
 
 /-- Exact product decomposition `Ω(W_K / K) = Ω_ℝ(W)^{r₁(K)} * Ω_ℂ(W)^{r₂(K)}` for the base change
 `W.baseChange K` of any rational Weierstrass curve `W : WeierstrassCurve ℚ` to any number field `K`
