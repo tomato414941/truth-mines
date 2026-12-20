@@ -1,7 +1,7 @@
 # Rényi entropy of the sum of four binary vectors
 
 Let $X_1,X_2,X_3,X_4$ be independent copies of a binary vector with arbitrary
-law $p$ on $\{0,1\}^n$. For every $1<a\le2$,
+law $p$ on $\{0,1\}^n$ (`Word n = Fin n → Bool`). For every $1<a\le2$,
 
 $$
 H_a(X_1+X_2+X_3+X_4)\le nH_a(\operatorname{Bin}(4,1/2)).
@@ -14,21 +14,27 @@ coordinates of $p$. Independent uniform words on $\{0,1\}^n$ attain equality.
 `TruthMines.AdderFourth.uniform_maximizes`, using the general binary-adder
 model in [BinaryAdder.lean](../Core/InformationTheory/BinaryAdder.lean).
 
-This resolves the four-summand case ($h=4$) of
-[Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21), extending
-[Ajjanagadde and Polyanskiy's Conjecture 1](https://gajjanag.github.io/doc/allerton15_renyi.pdf)
-from scalar Bernoulli summands to arbitrary dimension $n\ge1$ for $h=4$.
-Together with [ManyAdder](../ManyAdder/README.md) ($0<a\le1$ for all $h$),
+This resolves the four-summand intermediate-order range ($h=4,1<a\le2$) of
+[Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21). Whereas
+[Ajjanagadde and Polyanskiy's Conjecture 1](https://people.lids.mit.edu/yp/homepage/data/addermac_allerton.pdf#page=1)
+concerned two independent, potentially different binary-vector laws on
+$\{0,1\}^n$ at orders $0\le a<1$ (with their Proposition 1 proving the scalar
+case), Gu posed the $h$-fold common-law binary-vector problem across all
+$h\ge2$ and $0\le a\le2$, proving the collision endpoint $a=2$ in
+Proposition 3.8 and noting the Shannon case $a=1$ separately in Remark 5.5.
+Together with [ManyAdder](../ManyAdder/README.md) ($0\le a<1$ for all $h$,
+arbitrary independent laws), Gu's Remark 5.5 ($a=1$),
 [AdderSquare](../AdderSquare/README.md) ($h=2,1<a\le2$), and
 [AdderCube](../AdderCube/README.md) ($h=3,1<a\le2$), Gu's Conjecture 5.4 is
-now settled across all orders $a\in(0,1)\cup(1,2]$ for up to four summands,
-leaving $h\ge5$ at intermediate orders $1<a<2$ open.
+now settled across $0\le a\le2$ for up to four summands, leaving $h\ge5$ at
+intermediate orders $1<a<2$ open.
 
 ## Factored PSD-kernel tensorization and Hölder duality
 
-Write $b=a-1\in(0,1]$, $q=a/b\in[2,\infty)$, $t_1=2^b$, $t_2=3^b$, and
-$Z=2+8\cdot2^b+6\cdot3^b$, so that $Z/16^a=\operatorname{binPowers}(4,a,1/2)$
-is the fair-binomial power sum. Given a reflection-invariant count-level PSD
+Write $b=a-1\in(0,1]$, $q=1+b^{-1}=a/b\in[2,\infty)$, $t_1=4^b$, $t_2=6^b$,
+and $Z=2+8\cdot4^b+6\cdot6^b$, so that
+$Z/16^a=\operatorname{binPowers}(4,a,1/2)$ is the fair-binomial power sum (for
+example $70/256$ at $a=2$). Given a reflection-invariant count-level PSD
 matrix $K=W^\top W$ on $\{0,\dots,4\}$ whose shifted $8\times8$ matrix
 $R((i,x),(j,y))=K(i+y,j+x)$ also factors as $U^\top U$, the tensorized energies
 $E_n(F_k)=\langle F_k,K^{\otimes n}F_k\rangle$ along the hybrid convolutions
@@ -37,17 +43,18 @@ and $E_n(F_k)^2\le E_n(F_{k-1})E_n(F_{k+1})$ by Cauchy–Schwarz on $R^{\otimes 
 while reverse Minkowski at exponent $a/2\in(1/2,1]$ and Hölder duality
 ([MatrixReduction.lean](MatrixReduction.lean), [LogConvex.lean](LogConvex.lean),
 [Duality.lean](Duality.lean), and [Param.lean](Param.lean)) bound
-$E_n(F_4)\le(C^n\|F_4\|_{\ell^a})^2$ whenever
+$E_n(F_4)\le(C^n\|F_4\|_{\ell^a})^2$ whenever the unnormalized dual operator
+bound
 
 $$
 \|W^\top w\|_{\ell^q}\le C\|w\|_{\ell^2},
-\qquad C=16\,Z^{-1/a},
+\qquad C=16\,Z^{-1/a}=(16/Z)Z^{1/q},
 $$
 
-with equality on the fair binomial vector, yielding $\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$
-for all dimensions $n\ge1$. For symmetric imaginary random phases $u$ evaluated
-at $(1-u,1+u)$, `imagKernel` automatically supplies both PSD factorizations $K$
-and $R$.
+holds with equality on the fair binomial vector, yielding
+$\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$ for all dimensions $n\ge1$. For symmetric
+imaginary random phases $u$ evaluated at $(1-u,1+u)$, `imagKernel`
+automatically supplies both PSD factorizations $K$ and $R$.
 
 ## Five-regime partition of $a\in(1,2]$
 
@@ -62,15 +69,17 @@ closed regimes:
    [Regime1Compact.lean](Regime1Compact.lean)): a factored Krawtchouk PSD
    matrix kernel `κ1 : Kernel 3 5 8` whose shifted $8\times8$ matrix splits
    into even and odd $4\times4$ blocks certified positive via exact $LDL^\top$
-   pivots, combined with non-singular $1/b$ cancellation as $b\to0^+$, an
-   analytic Cauchy–Schwarz tail bound for $c\ge9/2$, and 48 `S³`-chart
-   fixed-point certificate shards (`Regime1Cert00.lean`–`Regime1Cert47.lean`).
+   pivots across $880$ micro-steps on $b\in(0,11/50]$, combined with
+   non-singular $1/b$ cancellation as $b\to0^+$ and $10^9$-scale fixed-point
+   certificates across $88$ parameter steps (`D = 400`) split at $c=7/4$ into a
+   compact verifier on $c\in[0,7/4]$ (`Regime1Cert00.lean`–`Regime1Cert47.lean`)
+   and an 8-slice dyadic/Cauchy–Schwarz tail verifier on $c\ge7/4$.
 2. **Lower-intermediate regime $a\in[61/50,4/3]$**
    ([Regime2a.lean](Regime2a.lean)): the 3-point imaginary-phase kernel
    `kernel3` ($u\in\{0,\pm ir\}$), verified by quartic sum-of-squares bounds
    and 1D affine-arithmetic certificates ([Affine.lean](Affine.lean)).
 3. **Mid-intermediate regime $a\in[4/3,3/2]$**
-   ([Regime2.lean](Regime2.lean)): the 3-point kernel `kernel3` with
+   ([Regime2b.lean](Regime2b.lean)): the 3-point kernel `kernel3` with
    quadratic/cubic Young inequalities and affine-arithmetic certificates.
 4. **Upper-intermediate regime $a\in[3/2,17/10]$**
    ([Regime2c.lean](Regime2c.lean), [Regime2cBase.lean](Regime2cBase.lean)):

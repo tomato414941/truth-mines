@@ -2,21 +2,24 @@ module
 
 public import TruthMines.AdderFourth.Regime1
 public import TruthMines.AdderFourth.Regime2a
-public import TruthMines.AdderFourth.Regime2
+public import TruthMines.AdderFourth.Regime2b
 public import TruthMines.AdderFourth.Regime2c
 public import TruthMines.AdderFourth.Regime3
 
 /-!
 # Gu's Conjecture 5.4 for four i.i.d. binary vector summands (`h = 4`)
 
-Proves Gu's Conjecture 5.4 (`https://arxiv.org/abs/1809.07364`) — strengthening Ajjanagadde and
-Polyanskiy's one-dimensional Conjecture 1 (`https://gajjanag.github.io/doc/allerton15_renyi.pdf`)
-to arbitrary dimension `n ≥ 1` via tensorization of factored PSD count-level kernels — for **four
-i.i.d. binary vector summands (`h = 4`) across all Rényi orders `a ∈ (1, 2]`**:
+Proves Gu's Conjecture 5.4 (`https://arxiv.org/pdf/1809.07364#page=21`) for **four i.i.d. binary
+vector summands (`h = 4`) in every dimension `n ≥ 1` across all Rényi orders `a ∈ (1, 2]`** via
+tensorization of factored PSD count-level kernels (whereas Ajjanagadde and Polyanskiy's
+Conjecture 1, `https://people.lids.mit.edu/yp/homepage/data/addermac_allerton.pdf#page=1`, posed
+the two-summand problem for potentially different binary-vector laws at orders `0 ≤ a < 1`, Gu
+posed the `h`-fold common-law binary-vector problem for all `h ≥ 2` and `0 ≤ a ≤ 2`):
 
 * `Regime1`: `a ∈ (1, 61/50]` (factored Krawtchouk PSD matrix kernel `κ1 : Kernel 3 5 8`,
-  non-singular `1/b` cancellation, `LDLᵀ` block positivity, analytic Cauchy–Schwarz tail bound,
-  and `S³`-chart fixed-point certificates),
+  `LDLᵀ` block positivity across `880` micro-steps, non-singular `1/b` cancellation, and `10⁹`-scale
+  fixed-point certificates across `88` `b`-steps split at `c = 7/4` into compact `[0, 7/4]` and
+  8-slice dyadic/Cauchy–Schwarz tail `[7/4, ∞)` verifiers),
 * `Regime2a`: `a ∈ [61/50, 4/3]` (3-point imaginary-phase kernel `kernel3`, quartic SOS + affine certificates),
 * `Regime2b`: `a ∈ [4/3, 3/2]` (3-point kernel `kernel3`, quadratic/cubic Young + affine certificates),
 * `Regime2c`: `a ∈ [3/2, 17/10]` (3-point kernel `kernel3`, 3-band curvature/Bernstein certificates),

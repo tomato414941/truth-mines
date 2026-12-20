@@ -285,11 +285,6 @@ theorem a4Lo_pos {a : IAff4} {ξ1 ξ2 ξ3 ξ4 x : ℝ} (hξ : Cube4 ξ1 ξ2 ξ3 
     (ha : a.Mem ξ1 ξ2 ξ3 ξ4 x) (hpos : 0 < a4Lo a) : 0 < x :=
   lt_of_lt_of_le (div_pos (Int.cast_pos.mpr hpos) S_real_pos) (a4Lo_le hξ ha)
 
-theorem mem_a4_indep123 {a : IAff4} (h1 : a.c1 = 0) (h2 : a.c2 = 0) (h3 : a.c3 = 0)
-    (ξ1 ξ2 ξ3 ξ4 x : ℝ) : a.Mem ξ1 ξ2 ξ3 ξ4 x ↔ a.Mem 0 0 0 ξ4 x := by
-  unfold IAff4.Mem IAff4.lin
-  rw [h1, h2, h3]; simp
-
 theorem mem_a4Const (c : ℤ) (ξ1 ξ2 ξ3 ξ4 : ℝ) :
     (a4Const c).Mem ξ1 ξ2 ξ3 ξ4 (c : ℝ) := by
   unfold a4Const IAff4.Mem IAff4.lin; simp only [bindZ_eq]
@@ -316,10 +311,6 @@ theorem mem_a4Iv {lo hi : ℤ} {x : ℝ} (hx : IvMem (lo, hi) x) (ξ1 ξ2 ξ3 ξ
     rw [sub_div] at this; linarith only [this, hx.1]
   · have := div_le_div_of_nonneg_right h2 hS.le
     rw [add_div] at this; linarith only [this, hx.2]
-
-theorem liftB_c123 (a : IAff) :
-    (liftB a).c1 = 0 ∧ (liftB a).c2 = 0 ∧ (liftB a).c3 = 0 := by
-  simp [liftB]
 
 theorem mem_liftB {a : IAff} {tb x : ℝ} (ht0 : 0 ≤ tb) (ht1 : tb ≤ 1)
     (ha : a.Mem tb x) (ξ1 ξ2 ξ3 : ℝ) :

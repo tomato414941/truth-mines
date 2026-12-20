@@ -15,10 +15,12 @@ Proves the 1D PSD-kernel existence, attainment, and dual `ℓ² → ℓ^q` opera
    even (`2 K₂, K₄`) and odd (`2 K₁, 2 K₃`) Krawtchouk subspaces orthogonal to `bin (1/2)`,
    and the shifted kernel `R((i, x), (j, y)) = K(i + y, j + x)` decomposes into two `4 × 4`
    blocks `M_e` and `M_o` whose `LDLᵀ` pivots are certified positive across `(0, 11/50]`.
-2. **Non-Singular `1/b` Cancellation & Tail + Convex-in-`c` Branch-and-Bound**:
-   Cancels `1/b` analytically as `b → 0⁺`, closes `c ≥ 9/2` via a 1-shot Cauchy–Schwarz bound,
-   and closes `c ∈ [0, 9/2]` across 4 rational `S³` charts and 44 `b`-steps via integer
-   fixed-point arithmetic (`S = 10^8`) verified by `decide`.
+2. **Non-Singular `1/b` Cancellation & Compact/Tail Fixed-Point Verification**:
+   Cancels `1/b` analytically as `b → 0⁺` and partitions `c ≥ 0` at `c = 7/4` across `88`
+   parameter steps on `b ∈ (0, 11/50]` (`D = 400`) at fixed-point scale `S = 10^9`: `c ∈ [0, 7/4]`
+   is certified in `Regime1Compact.lean` (`Regime1Cert00`–`Regime1Cert47`), and `c ≥ 7/4` is
+   certified in `Regime1Tail.lean` across 8 dyadic slices (`[7/4, 4)` plus `[4, ∞)` via
+   Cauchy–Schwarz).
 -/
 
 @[expose] public section
@@ -33,48 +35,6 @@ open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.Rev
 namespace Regime1
 
 /-! ### 1. Elementary analytic inequalities (SOS & log majorants) -/
-
-/-- For `w ∈ (0, 2]`, `Real.log w ≤ (w - 1) - (1 / 4) * (w - 1)^2`. -/
-theorem log_le_quad_quarter {w : ℝ} (hw0 : 0 < w) (hw2 : w ≤ 2) :
-    Real.log w ≤ (w - 1) - (1 / 4 : ℝ) * (w - 1) ^ 2 := by
-  let F (x : ℝ) : ℝ := (x - 1) - (1 / 4 : ℝ) * (x - 1) ^ 2 - Real.log x
-  let F' (x : ℝ) : ℝ := -(x - 1) * (x - 2) / (2 * x)
-  have hderiv : ∀ x > 0, HasDerivAt F (F' x) x := by
-    intro x hx
-    have h1 : HasDerivAt (fun z : ℝ ↦ z - 1) 1 x := by
-      simpa using (hasDerivAt_id' x).sub_const (1 : ℝ)
-    have h2 : HasDerivAt (fun z : ℝ ↦ (1 / 4 : ℝ) * (z - 1) ^ 2) ((1 / 2 : ℝ) * (x - 1)) x := by
-      convert (h1.pow 2).const_mul (1 / 4 : ℝ) using 1; ring
-    have h3 : HasDerivAt Real.log x⁻¹ x := Real.hasDerivAt_log hx.ne'
-    convert (h1.sub h2).sub h3 using 1
-    simp only [F']; field_simp [hx.ne']; ring
-  have hF1 : F 1 = 0 := by simp [F]
-  suffices hF_nn : 0 ≤ F w by simp only [F] at hF_nn; linarith
-  rcases le_total w 1 with hw1 | hw1
-  · have hanti : AntitoneOn F (Set.Icc w 1) :=
-      antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc w 1)
-        (fun x hx ↦ (hderiv x (lt_of_lt_of_le hw0 hx.1)).continuousAt.continuousWithinAt)
-        (fun x hx ↦ (hderiv x (lt_of_lt_of_le hw0 (interior_subset hx).1)).hasDerivWithinAt)
-        (fun x hx ↦ by
-          have hx_in := interior_subset hx
-          have hxp : 0 < x := lt_of_lt_of_le hw0 hx_in.1
-          have hx1 : x ≤ 1 := hx_in.2
-          simp only [F']
-          exact div_nonpos_of_nonpos_of_nonneg (by nlinarith) (by positivity))
-    rw [← hF1]
-    exact hanti ⟨le_rfl, hw1⟩ ⟨hw1, le_rfl⟩ hw1
-  · have hmono : MonotoneOn F (Set.Icc 1 w) :=
-      monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 1 w)
-        (fun x hx ↦ (hderiv x (by linarith [hx.1])).continuousAt.continuousWithinAt)
-        (fun x hx ↦ (hderiv x (by linarith [(interior_subset hx).1])).hasDerivWithinAt)
-        (fun x hx ↦ by
-          have hx_in := interior_subset hx
-          have hxp : 0 < x := by linarith [hx_in.1]
-          have hxw : x ≤ 2 := hx_in.2.trans hw2
-          simp only [F']
-          exact div_nonneg (by nlinarith [hx_in.1, hxw]) (by positivity))
-    rw [← hF1]
-    exact hmono ⟨le_rfl, hw1⟩ ⟨hw1, le_rfl⟩ hw1
 
 /-- For `u ∈ [0, 3/2]`, `Real.log (1 + u) ≤ u - u^2 / 5`. -/
 theorem log_one_add_le_quint {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 3 / 2) :
@@ -103,136 +63,6 @@ theorem log_one_add_le_quint {u : ℝ} (hu0 : 0 ≤ u) (hu : u ≤ 3 / 2) :
   rw [h0] at hle
   simp only [F] at hle; linarith
 
-/-- Tangent upper bound on the concave function `c ↦ c / √(1 + b c^2)` for `b, c, c0 ≥ 0`. -/
-theorem c_div_sqrt_le_tangent {b c c0 : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c) (hc0 : 0 ≤ c0) :
-    c / Real.sqrt (1 + b * c ^ 2) ≤
-      c0 / Real.sqrt (1 + b * c0 ^ 2) + (c - c0) / (Real.sqrt (1 + b * c0 ^ 2)) ^ 3 := by
-  set Rc := Real.sqrt (1 + b * c ^ 2)
-  set R0 := Real.sqrt (1 + b * c0 ^ 2)
-  have h1c : 0 < 1 + b * c ^ 2 := by positivity
-  have h10 : 0 < 1 + b * c0 ^ 2 := by positivity
-  have hRc : 0 < Rc := Real.sqrt_pos.mpr h1c
-  have hR0 : 0 < R0 := Real.sqrt_pos.mpr h10
-  have hRc2 : Rc ^ 2 = 1 + b * c ^ 2 := Real.sq_sqrt h1c.le
-  have hR02 : R0 ^ 2 = 1 + b * c0 ^ 2 := Real.sq_sqrt h10.le
-  have hrhs_eq : c0 / R0 + (c - c0) / R0 ^ 3 = (c + b * c0 ^ 3) / R0 ^ 3 := by
-    have hR03 : R0 ^ 3 = R0 * (1 + b * c0 ^ 2) := by
-      calc R0 ^ 3 = R0 * R0 ^ 2 := by ring
-        _ = R0 * (1 + b * c0 ^ 2) := by rw [hR02]
-    field_simp [hR0.ne']
-    rw [hR02]; ring
-  rw [hrhs_eq, div_le_div_iff₀ hRc (pow_pos hR0 3)]
-  have hlhs_nn : 0 ≤ c * R0 ^ 3 := by positivity
-  have hrhs_nn : 0 ≤ (c + b * c0 ^ 3) * Rc := by positivity
-  suffices hsq : (c * R0 ^ 3) ^ 2 ≤ ((c + b * c0 ^ 3) * Rc) ^ 2 by
-    nlinarith [sq_nonneg (c * R0 ^ 3 - (c + b * c0 ^ 3) * Rc)]
-  have hR06 : (R0 ^ 3) ^ 2 = (1 + b * c0 ^ 2) ^ 3 := by
-    calc (R0 ^ 3) ^ 2 = (R0 ^ 2) ^ 3 := by ring
-      _ = (1 + b * c0 ^ 2) ^ 3 := by rw [hR02]
-  rw [mul_pow, mul_pow, hR06, hRc2]
-  have hid : (c + b * c0 ^ 3) ^ 2 * (1 + b * c ^ 2) - c ^ 2 * (1 + b * c0 ^ 2) ^ 3 =
-      b * (c - c0) ^ 2 * (2 * b * c * c0 ^ 3 + b * c0 ^ 4 + c ^ 2 + 2 * c * c0) := by ring
-  have hnn : 0 ≤ b * (c - c0) ^ 2 * (2 * b * c * c0 ^ 3 + b * c0 ^ 4 + c ^ 2 + 2 * c * c0) := by
-    positivity
-  linarith
-
-/-- Secant lower bound on `c ↦ c / √(1 + b c^2)` on `[cL, cR]` (`0 ≤ cL ≤ c ≤ cR`, `0 ≤ b`). -/
-theorem c_div_sqrt_ge_secant {b cL cR c : ℝ} (hb : 0 ≤ b) (hcL : 0 ≤ cL)
-    (hLc : cL ≤ c) (hcR : c ≤ cR) :
-    (if cL = cR then cL / Real.sqrt (1 + b * cL ^ 2)
-     else ((cR - c) / (cR - cL)) * (cL / Real.sqrt (1 + b * cL ^ 2)) +
-          ((c - cL) / (cR - cL)) * (cR / Real.sqrt (1 + b * cR ^ 2))) ≤
-      c / Real.sqrt (1 + b * c ^ 2) := by
-  split_ifs with heq
-  · have hc_eq : c = cL := by linarith
-    subst hc_eq; exact le_rfl
-  · have hdiff : 0 < cR - cL := lt_of_le_of_ne (by linarith) (sub_ne_zero.mpr (Ne.symm heq)).symm
-    set w1 := (cR - c) / (cR - cL)
-    set w2 := (c - cL) / (cR - cL)
-    have hw1 : 0 ≤ w1 := div_nonneg (by linarith) hdiff.le
-    have hw2 : 0 ≤ w2 := div_nonneg (by linarith) hdiff.le
-    have hw12 : w1 + w2 = 1 := by simp only [w1, w2]; field_simp [hdiff.ne']; ring
-    have hcomb : w1 * cL + w2 * cR = c := by simp only [w1, w2]; field_simp [hdiff.ne']; ring
-    have hc0 : 0 ≤ c := hcL.trans hLc
-    have ht1 := c_div_sqrt_le_tangent hb hcL hc0
-    have ht2 := c_div_sqrt_le_tangent hb (hc0.trans hcR) hc0
-    have hm1 := mul_le_mul_of_nonneg_left ht1 hw1
-    have hm2 := mul_le_mul_of_nonneg_left ht2 hw2
-    have hcancel : w1 * ((cL - c) / (Real.sqrt (1 + b * c ^ 2)) ^ 3) +
-        w2 * ((cR - c) / (Real.sqrt (1 + b * c ^ 2)) ^ 3) = 0 := by
-      rw [← mul_div_assoc, ← mul_div_assoc, ← add_div]
-      have hnum : w1 * (cL - c) + w2 * (cR - c) = (w1 * cL + w2 * cR) - (w1 + w2) * c := by ring
-      rw [hnum, hcomb, hw12, one_mul, sub_self, zero_div]
-    calc w1 * (cL / Real.sqrt (1 + b * cL ^ 2)) + w2 * (cR / Real.sqrt (1 + b * cR ^ 2))
-        ≤ w1 * (c / Real.sqrt (1 + b * c ^ 2) + (cL - c) / (Real.sqrt (1 + b * c ^ 2)) ^ 3) +
-          w2 * (c / Real.sqrt (1 + b * c ^ 2) + (cR - c) / (Real.sqrt (1 + b * c ^ 2)) ^ 3) :=
-          add_le_add hm1 hm2
-      _ = (w1 + w2) * (c / Real.sqrt (1 + b * c ^ 2)) +
-          (w1 * ((cL - c) / (Real.sqrt (1 + b * c ^ 2)) ^ 3) +
-           w2 * ((cR - c) / (Real.sqrt (1 + b * c ^ 2)) ^ 3)) := by ring
-      _ = c / Real.sqrt (1 + b * c ^ 2) := by rw [hw12, one_mul, hcancel, add_zero]
-
-/-- Exact quadratic lower bound on `f(c) = (1 + c^2) / (1 + b * c^2)` around `c0` (`b ∈ [0, 1]`). -/
-theorem rhs_ge_affine_quad {b c c0 : ℝ} (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
-    (1 + c0 ^ 2) / (1 + b * c0 ^ 2) +
-      (2 * (1 - b) * c0 / (1 + b * c0 ^ 2) ^ 2) * (c - c0) -
-      (if 3 * b * max (c ^ 2) (c0 ^ 2) ≤ 1 then 0 else (1 / 4 : ℝ) * (c - c0) ^ 2) ≤
-    (1 + c ^ 2) / (1 + b * c ^ 2) := by
-  have h1c : 0 < 1 + b * c ^ 2 := by positivity
-  have h10 : 0 < 1 + b * c0 ^ 2 := by positivity
-  have hid : (1 + c ^ 2) / (1 + b * c ^ 2) -
-      ((1 + c0 ^ 2) / (1 + b * c0 ^ 2) +
-       (2 * (1 - b) * c0 / (1 + b * c0 ^ 2) ^ 2) * (c - c0)) =
-      (1 - b) * (c - c0) ^ 2 * (1 - 2 * b * c * c0 - b * c0 ^ 2) /
-        ((1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2) := by
-    field_simp [h1c.ne', h10.ne']; ring
-  split_ifs with hconv
-  · rw [sub_zero]
-    have hc2 : b * c ^ 2 ≤ 1 / 3 := by
-      have := le_max_left (c ^ 2) (c0 ^ 2); nlinarith
-    have hc02 : b * c0 ^ 2 ≤ 1 / 3 := by
-      have := le_max_right (c ^ 2) (c0 ^ 2); nlinarith
-    have h2cc0 : 2 * b * c * c0 ≤ b * c ^ 2 + b * c0 ^ 2 := by
-      nlinarith [sq_nonneg (c - c0)]
-    have hnum : 0 ≤ (1 - b) * (c - c0) ^ 2 * (1 - 2 * b * c * c0 - b * c0 ^ 2) :=
-      mul_nonneg (mul_nonneg (by linarith) (sq_nonneg _)) (by linarith)
-    have hquot : 0 ≤ (1 - b) * (c - c0) ^ 2 * (1 - 2 * b * c * c0 - b * c0 ^ 2) /
-        ((1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2) :=
-      div_nonneg hnum (by positivity)
-    linarith [hid]
-  · suffices hrem : -(1 / 4 : ℝ) * (c - c0) ^ 2 ≤
-        (1 - b) * (c - c0) ^ 2 * (1 - 2 * b * c * c0 - b * c0 ^ 2) /
-          ((1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2) by linarith [hid]
-    set x := Real.sqrt b * c
-    set y := Real.sqrt b * c0
-    have hsb2 : Real.sqrt b ^ 2 = b := Real.sq_sqrt hb0
-    have hx2 : x ^ 2 = b * c ^ 2 := by simp only [x, mul_pow, hsb2]
-    have hy2 : y ^ 2 = b * c0 ^ 2 := by simp only [y, mul_pow, hsb2]
-    have hxy : x * y = b * c * c0 := by
-      calc x * y = Real.sqrt b ^ 2 * c * c0 := by simp only [x, y]; ring
-        _ = b * c * c0 := by rw [hsb2]
-    have hsos : 4 * (2 * (x * y) + y ^ 2 - 1) ≤ (1 + x ^ 2) * (1 + y ^ 2) ^ 2 := by
-      have h1y : 0 < (1 + y ^ 2) ^ 2 := by positivity
-      suffices hmul : 0 ≤ (1 + y ^ 2) ^ 2 * ((1 + x ^ 2) * (1 + y ^ 2) ^ 2 - 4 * (2 * (x * y) + y ^ 2 - 1)) by
-        nlinarith
-      have hpoly : (1 + y ^ 2) ^ 2 * ((1 + x ^ 2) * (1 + y ^ 2) ^ 2 - 4 * (2 * (x * y) + y ^ 2 - 1)) =
-          (x * (1 + y ^ 2) ^ 2 - 4 * y) ^ 2 + (y ^ 2 - 1) ^ 2 * (y ^ 4 + 2 * y ^ 2 + 5) := by ring
-      rw [hpoly]; positivity
-    rw [hx2, hy2, hxy] at hsos
-    have hsos' : 4 * (2 * b * c * c0 + b * c0 ^ 2 - 1) ≤ (1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2 := by
-      linarith [hsos]
-    have hbound : 4 * (1 - b) * (2 * b * c * c0 + b * c0 ^ 2 - 1) ≤
-        (1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2 := by
-      by_cases hpos : 0 ≤ 2 * b * c * c0 + b * c0 ^ 2 - 1
-      · calc 4 * (1 - b) * (2 * b * c * c0 + b * c0 ^ 2 - 1)
-            ≤ 4 * 1 * (2 * b * c * c0 + b * c0 ^ 2 - 1) := by nlinarith
-          _ ≤ (1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2 := by linarith [hsos']
-      · have : 4 * (1 - b) * (2 * b * c * c0 + b * c0 ^ 2 - 1) ≤ 0 :=
-          mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
-        linarith [mul_pos h1c (sq_pos_of_pos h10)]
-    have hden_pos : 0 < (1 + b * c ^ 2) * (1 + b * c0 ^ 2) ^ 2 := mul_pos h1c (sq_pos_of_pos h10)
-    rw [le_div_iff₀ hden_pos]
-    nlinarith [sq_nonneg (c - c0), hbound]
 
 /-! ### 2. Factored Krawtchouk PSD Kernel `κ1 : Kernel 3 5 8` -/
 
@@ -1565,30 +1395,6 @@ theorem exp_dx_bound {dx M : ℝ} (hdx : |dx| ≤ M) :
     have h1 : (-dx) ^ 2 ≤ M ^ 2 := pow_le_pow_left₀ hy0 hyM 2
     have h2 : (1 : ℝ) ≤ Real.exp M := Real.one_le_exp hM0
     nlinarith [sq_nonneg M]
-
-/-- For `u ≥ 0`, `u - u² / 2 ≤ Real.log (1 + u)`. -/
-theorem log_one_add_ge_quad_half {u : ℝ} (hu0 : 0 ≤ u) :
-    u - u ^ 2 / 2 ≤ Real.log (1 + u) := by
-  let F (z : ℝ) : ℝ := Real.log (1 + z) - (z - z ^ 2 / 2)
-  have hdF : ∀ z ≥ (0 : ℝ), HasDerivAt F (z ^ 2 / (1 + z)) z := by
-    intro z hz
-    have h1z : 0 < 1 + z := by linarith
-    have hl : HasDerivAt (fun r : ℝ ↦ Real.log (1 + r)) (1 + z)⁻¹ z := by
-      convert ((hasDerivAt_id' z).const_add 1).log h1z.ne' using 1; ring
-    have hp : HasDerivAt (fun r : ℝ ↦ r - r ^ 2 / 2) (1 - z) z := by
-      convert (hasDerivAt_id' z).sub ((hasDerivAt_pow 2 z).div_const 2) using 1
-      push_cast; ring
-    convert hl.sub hp using 1; field_simp [h1z.ne']; ring
-  have hm : MonotoneOn F (Set.Icc 0 u) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 u)
-      (fun z hz ↦ (hdF z hz.1).continuousAt.continuousWithinAt)
-      (fun z hz ↦ (hdF z (interior_subset hz).1).hasDerivWithinAt)
-      (fun z hz ↦ by
-        have hzin := interior_subset hz
-        exact div_nonneg (sq_nonneg z) (by linarith [hzin.1]))
-  have hF0 : F 0 = 0 := by simp [F]
-  have hle := hm ⟨le_rfl, hu0⟩ ⟨hu0, le_rfl⟩ hu0
-  rw [hF0] at hle; simp only [F] at hle; linarith
 
 /-- Monotonicity of `(c - X)² / (1 + b c²)` for `c ≥ cL ≥ X ≥ 0` and `b > 0`. -/
 theorem ratio_sq_sub_one_div_b_le {b c cL X : ℝ} (hb : 0 < b) (hX : 0 ≤ X)

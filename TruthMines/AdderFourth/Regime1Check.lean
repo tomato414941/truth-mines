@@ -58,7 +58,6 @@ def LN32_R : ℤ := LN3_R - LN2_L
 
 def fdiv (a b : ℤ) : ℤ := a / b
 def iabs (x : ℤ) : ℤ := (x.natAbs : ℤ)
-def posLo (a : IAff) : Bool := decide (0 < a.lo)
 
 theorem iabs_eq (x : ℤ) : iabs x = |x| := Int.natCast_natAbs x
 
@@ -1328,33 +1327,6 @@ theorem mem_log1pDivBA {dA b_iv res : IAff} {bR : ℤ} {t d b : ℝ}
   have hrem' : |Real.log (1 + b * d) / b - poly_val| ≤ (rem : ℝ) / (iaffScale : ℝ) :=
     htay_div.trans hrem_hi
   linarith [hrem', hpoly_mem]
-
-
-/-! ### C. Shared CPS unbinding & interval helpers for Regime 1 sub-checkers -/
-
-theorem unbindZ {x y : ℤ} {k : ℤ → Bool} (heq : x = y) (h : bindZ x k = true) :
-    k y = true := by
-  rw [heq, bindZ_eq] at h; exact h
-
-theorem unbindIv {x y : ℤ × ℤ} {k : ℤ × ℤ → Bool} (heq : x = y) (h : bindIv x k = true) :
-    k y = true := by
-  rw [heq, bindIv_eq] at h; exact h
-
-theorem unbindA {x y : IAff} {k : IAff → Bool} (heq : x = y) (h : bindA x k = true) :
-    k y = true := by
-  rw [heq, bindA_eq] at h; exact h
-
-theorem unbindZOpt {α : Type} {x y : ℤ} {k : ℤ → Option α} {r : α}
-    (heq : x = y) (h : bindZ x k = some r) : k y = some r := by
-  rw [heq, bindZ_eq] at h; exact h
-
-theorem unbindIvOpt {α : Type} {x y : ℤ × ℤ} {k : ℤ × ℤ → Option α} {r : α}
-    (heq : x = y) (h : bindIv x k = some r) : k y = some r := by
-  rw [heq, bindIv_eq] at h; exact h
-
-theorem unbindAOpt {α : Type} {x y : IAff} {k : IAff → Option α} {r : α}
-    (heq : x = y) (h : bindA x k = some r) : k y = some r := by
-  rw [heq, bindA_eq] at h; exact h
 
 theorem ite_false_true {c : Prop} [Decidable c] {b : Bool}
     (h : (if c then false else b) = true) : ¬c ∧ b = true := by

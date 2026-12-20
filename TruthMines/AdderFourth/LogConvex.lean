@@ -640,17 +640,6 @@ theorem power_sum_lower_of_kernel {a C : ℝ} (ha : 1 < a) (hu : a ≤ 2) (hC : 
     refine sum_congr rfl fun s _ ↦ ?_
     rw [mixMass_full, abs_of_nonneg (mass_nonneg (weights_valid (fun _ : Fin (h + 1) ↦ p)) s)]
   simpa only [hlhs, hrhs] using hrpow
-
-/-- Gu's Conjecture 5.4 for `h + 1` i.i.d. copies from any bounded attaining kernel. -/
-theorem uniform_maximizes_of_kernel {a C : ℝ} (ha : 1 < a) (hu : a ≤ 2) (hC : 0 < C)
-    (hb : κ.Bounded a C) (hat : κ.Attains a C) (p : Law (Word n)) :
-    sumEntropy a (fun _ : Fin (h + 1) ↦ p) ≤ sumEntropy a (fair (h + 1) n) := by
-  have h0 : a ≠ 0 := by linarith
-  have hp := binPowers_pos (h + 1) a (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
-  simp only [sumEntropy, h0, ite_false, fair_power_sum]
-  exact div_le_div_of_nonpos_of_le (sub_nonpos.mpr ha.le)
-    (log_le_log (pow_pos hp _) (κ.power_sum_lower_of_kernel ha hu hC hb hat p))
-
 end Kernel
 
 end TruthMines.AdderFourth

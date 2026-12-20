@@ -79,7 +79,6 @@ theorem holder_conj : v.a⁻¹ + v.q⁻¹ = 1 := by
 
 theorem t1_pos : 0 < v.t1 := rpow_pos_of_pos (by norm_num) _
 theorem t2_pos : 0 < v.t2 := rpow_pos_of_pos (by norm_num) _
-theorem t1_gt_one : 1 < v.t1 := one_lt_rpow (by norm_num) v.hb0
 theorem t2_gt_one : 1 < v.t2 := one_lt_rpow (by norm_num) v.hb0
 theorem Z_pos : 0 < v.Z := by unfold Z; linarith [v.t1_pos, v.t2_pos]
 theorem c_pos : 0 < v.c := div_pos (by norm_num) v.Z_pos
