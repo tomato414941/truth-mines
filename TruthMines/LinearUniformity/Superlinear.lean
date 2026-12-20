@@ -1,5 +1,7 @@
-import TruthMines.LinearUniformity.Obstruction
-import TruthMines.LinearUniformity.Rounding
+module
+
+public import TruthMines.LinearUniformity.Obstruction
+public import TruthMines.LinearUniformity.Rounding
 
 /-!
 # A superlinear obstruction for Green's Problem 89
@@ -12,6 +14,8 @@ in absolute value. This separates linear restrictions from affine restrictions.
 See [Green, 100 Open Problems, Problem 89](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf)
 and [Green and Sanders](https://arxiv.org/abs/1510.08739).
 -/
+
+@[expose] public section
 
 open Filter Module
 open scoped Classical
@@ -46,7 +50,6 @@ private lemma transfer {n T : ℕ} (ht : 0 < T) (V : Submodule F (Cube n))
   change |M| ≤ _
   rw [abs_le] at hM ⊢
   constructor <;> nlinarith
-
 
 /-- A nonzero binary linear form tests the deviation of the density on its
 kernel from the density on the subspace. The sum is left unnormalized. -/

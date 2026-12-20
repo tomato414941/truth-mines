@@ -1,4 +1,6 @@
-import TruthMines.LinearUniformity.Scales
+module
+
+public import TruthMines.LinearUniformity.Scales
 
 /-!
 # Weighted examples
@@ -7,6 +9,8 @@ The first nonzero block selects a weight. Uniformity forces the image in this
 block, punctured at zero, to be monochromatic. Its small cardinality then
 allows a second application of the fiber estimate with little loss.
 -/
+
+@[expose] public section
 
 open Module Finset
 open scoped Classical

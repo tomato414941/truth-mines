@@ -1,4 +1,6 @@
-import TruthMines.LinearUniformity.Coloring
+module
+
+public import TruthMines.LinearUniformity.Coloring
 import TruthMines.Core.Probability.ProbabilisticPolynomials
 
 /-!
@@ -8,6 +10,8 @@ An integer weight in [0,m] is rounded to m times a bit, with the original
 weight as expectation. The ambient dimension can be taken arbitrarily large
 by adding coordinates that are ignored by the weights.
 -/
+
+@[expose] public section
 
 open Filter Module Finset TruthMines.Core.ProbabilisticPolynomials
 open scoped Classical

@@ -1,7 +1,11 @@
-import TruthMines.LinearUniformity.Coloring
-import Mathlib.Order.Sigma
+module
+
+public import TruthMines.LinearUniformity.Coloring
+public import Mathlib.Order.Sigma
 
 /-! # Packing blocks on interlaced dyadic grids -/
+
+@[expose] public section
 
 open Finset Filter Module
 open scoped Classical

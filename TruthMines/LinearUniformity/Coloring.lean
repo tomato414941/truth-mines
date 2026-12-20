@@ -1,6 +1,10 @@
-import TruthMines.LinearUniformity.Characters
+module
+
+public import TruthMines.LinearUniformity.Characters
 
 /-! # A two-coloring with no large monochromatic punctured subspace -/
+
+@[expose] public section
 
 noncomputable section
 open Module Finset

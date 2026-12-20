@@ -1,11 +1,18 @@
-import Mathlib.FieldTheory.Finite.Basic
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.Analysis.PSeries
+module
+
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Matrix
+public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.LinearAlgebra.Dimension.Free
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.Analysis.PSeries
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 
 /-! # Binary Fourier tests on constant fibers -/
+
+@[expose] public section
 
 noncomputable section
 open Module Finset
@@ -116,6 +123,7 @@ lemma Uniform.fiber_le {f : E → ℝ} {δ : ℝ} (h : Uniform f δ) (hd : 0 ≤
     |coeff f 0 - b| ≤ Fintype.card Y * δ := by
   refine (h.fiber hd P.rangeRestrict P.surjective_rangeRestrict z b
     (fun x hx => hb x (congrArg Subtype.val hx))).trans ?_
-  exact mul_le_mul_of_nonneg_right (by exact_mod_cast (Fintype.card_le_of_injective (Subtype.val : P.range → Y) Subtype.val_injective)) hd
+  apply mul_le_mul_of_nonneg_right _ hd
+  exact_mod_cast Fintype.card_le_of_injective (Subtype.val : P.range → Y) Subtype.val_injective
 
 end TruthMines.LinearUniformity
