@@ -44,7 +44,7 @@ The induced norm in step 4 also appears in [Galanis, Štefankovič and Vigoda, s
 For a regular simple host $G$ of positive density $p$, put $W=\mathbf{1}_{E(G)}/p$ and let $J$ be the all-one kernel. [Fourth.lean](Fourth.lean) uses the polynomial inequality
 
 $$
-10^8\,\mathbb E\big((T-J)(uv)\big)^4
+10^8\,\mathbb E\left[\big((T-J)(uv)\big)^4\right]
   \le (\mathbb E u^2)^2\,\mathbb E v^4
 $$
 

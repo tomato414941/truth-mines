@@ -1,11 +1,16 @@
-import TruthMines.RegularSidorenko.Basic
-import Mathlib.GroupTheory.Perm.DomMulAct
+module
+
+public import TruthMines.RegularSidorenko.Basic
+public import Mathlib.GroupTheory.Perm.DomMulAct
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 For a random matching between two words, bound the average weight by
 a polynomial times a sum of products of one-site tests. Only the frequency
 table of the right word is needed. The bound is uniform over both words.
 -/
+@[expose] public section
+
 open scoped Classical
 open Equiv Finset Real
 noncomputable section
@@ -87,7 +92,6 @@ private lemma ratio (y : I → X) :
       unfold cost m
       exact le_of_eq (by ring)
 
-
 private lemma perm_le (y : I → X) (F : (I → X) → ℝ) (hf : ∀ z, 0 ≤ F z) :
     (∑ σ₀ : Perm I, F (y ∘ σ₀)) ≤
       (∏ x, ((countAt y x).factorial : ℝ)) * ∑ z, F z := by
@@ -155,7 +159,6 @@ private lemma one_test {μ : X → ℝ} (hμ : ∀ z, 0 < μ z)
   simp only [prod_mul_distrib]
   exact le_of_eq (by ring)
 
-
 lemma tr_nonneg {μ : X → ℝ} (hμ : ∀ x, 0 < μ x)
     {W : X → X → ℝ} (hw : ∀ x y, 0 ≤ W x y) (d : ℕ) {f : X → ℝ} (hf : ∀ x, 0 ≤ f x)
     (x : X) : 0 ≤ transfer μ W d f x :=
@@ -198,4 +201,3 @@ theorem matching_bound (I : Type) [Fintype I] [DecidableEq I] [Nonempty I]
     mul_nonneg (tr_nonneg hμ hw d (ht b).1 _) ((ht b).1 _)
 
 end RegularSidorenko
-

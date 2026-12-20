@@ -1,9 +1,14 @@
-import TruthMines.RegularSidorenko.Matching
+module
+
+public import TruthMines.RegularSidorenko.Matching
+public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 Glue independent copies of one weighted block by a permutation for each
 class of ports. The number of types grows polynomially in the number of copies.
 -/
+@[expose] public section
+
 open scoped Classical
 open Equiv Finset Filter
 noncomputable section

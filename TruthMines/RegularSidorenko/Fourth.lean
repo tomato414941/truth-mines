@@ -1,4 +1,6 @@
-import TruthMines.RegularSidorenko.Completion
+module
+
+public import TruthMines.RegularSidorenko.Completion
 
 /-!
 # Verifying strict contraction in degree four
@@ -7,6 +9,8 @@ The test for the centered kernel uses only integer powers. With the probability
 measure μ, its input is a product of an L² and an L⁴ function. Hölder gives
 an L^(4/3) input, and every L^(4/3) input factors this way with equality.
 -/
+
+@[expose] public section
 
 open Finset
 noncomputable section

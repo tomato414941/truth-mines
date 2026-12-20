@@ -1,4 +1,8 @@
-import TruthMines.RegularSidorenko.Pattern
+module
+
+public import TruthMines.RegularSidorenko.Pattern
+
+@[expose] public section
 
 open Finset Fintype
 open scoped Classical

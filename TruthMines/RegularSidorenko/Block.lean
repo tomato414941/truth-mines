@@ -1,4 +1,6 @@
-import TruthMines.RegularSidorenko.Uniform
+module
+
+public import TruthMines.RegularSidorenko.Uniform
 
 /-!
 Each block consists of copies of the given pattern together with m layers
@@ -7,6 +9,8 @@ group. Channel (g,p,i) connects the p-th missing incidence on copy i and
 the p-th isolated vertex in each layer to the corresponding ports in
 another group. The arbitrary shifts are chosen for simplicity later.
 -/
+
+@[expose] public section
 
 open Finset Equiv
 open scoped Classical
@@ -82,7 +86,6 @@ lemma core_one (μ : X → ℝ) (W : X → X → ℝ) (hrow : ∀ x, ∑ y, μ y
   simp only [coreTest, transfer, Pi.one_apply, one_pow, mul_one, hrow, prod_const_one, base]
   rw [← Fintype.prod_sum (fun (_ : G × Fin d) (x : (V → X) × (V → X)) =>
     part μ W l r x.1 x.2), prod_const, card_univ]; rfl
-
 
 def single (μ : X → ℝ) (W : X → X → ℝ) (s : Shift G P d)
     (f : Batch G P d → X → ℝ) (t : G × P) : ℝ :=
@@ -165,7 +168,6 @@ lemma layer_bound (hμ : ∀ x, 0 < μ x) (hrow : ∀ x, ∑ y, μ y * W x y = 1
   rw [← heq, ← mul_prod_erase _ _ (mem_univ t)]
   exact mul_le_of_le_one_right (h t).1 (hh _)
 
-
 omit [Fintype X] in
 lemma base_nn (hμ : ∀ x, 0 < μ x) (hw : ∀ x y, 0 ≤ W x y) (l r : E → V)
     (a : Core G V X d) : 0 ≤ base μ W l r a :=
@@ -207,4 +209,3 @@ theorem weighted_completion [Nonempty G] (hd : 0 < d) (hμ : ∀ x, 0 < μ x)
   exact htest f h
 
 end RegularSidorenko
-

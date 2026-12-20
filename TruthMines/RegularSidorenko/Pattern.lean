@@ -1,10 +1,14 @@
-import TruthMines.RegularSidorenko.Block
+module
+
+public import TruthMines.RegularSidorenko.Block
 
 /-!
 Bookkeeping for the underlying simple graph. The copy index and the group
 index are different. Permutations act on copy indices and slots within
 one batch. The group difference identifies the batch at any added edge.
 -/
+@[expose] public section
+
 open Finset Equiv
 open scoped Classical
 noncomputable section
@@ -92,7 +96,6 @@ theorem endpoint_regular (l : E → V) (p : P → V) (h : fills d l p)
     simp [mul_sum]
     rw [sum_comm]
 
-
 def coding :
     ((Vert G P V d m n → X) × (Vert G P V d m n → X)) ≃
       (Fin n → Block G P V X d m) where
@@ -139,4 +142,3 @@ theorem density_eq (μ : X → ℝ) (W : X → X → ℝ) (l r : E → V) (p q :
   ac_rfl
 
 end RegularSidorenko
-

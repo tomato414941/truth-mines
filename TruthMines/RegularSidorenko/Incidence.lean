@@ -1,5 +1,9 @@
-import TruthMines.RegularSidorenko.Fourth
-import Mathlib.Combinatorics.SimpleGraph.Basic
+module
+
+public import TruthMines.RegularSidorenko.Fourth
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The twelve-vertex test in a finite simple host
@@ -9,6 +13,8 @@ to Sidorenko's inequality*, (1). The theorem assumes a density deficit and
 a centered operator bound for the same regular host. Neither assumption
 is asserted here for a particular host.
 -/
+
+@[expose] public section
 
 open Finset Fintype
 open scoped Classical

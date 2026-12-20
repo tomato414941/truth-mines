@@ -1,5 +1,9 @@
-import TruthMines.RegularSidorenko.Gluing
-import Mathlib.Analysis.MeanInequalities
+module
+
+public import TruthMines.RegularSidorenko.Gluing
+public import Mathlib.Analysis.MeanInequalities
+
+@[expose] public section
 
 open scoped Classical
 open Finset Filter Topology
@@ -92,4 +96,3 @@ lemma product_test (hμ : ∀ x, 0 < μ x) (hd : 0 < d) (v : Fin d → X → ℝ
   exact sum_congr rfl fun _ _ => by ring
 
 end RegularSidorenko
-

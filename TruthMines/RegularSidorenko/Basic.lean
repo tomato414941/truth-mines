@@ -1,5 +1,15 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Push
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Tauto
 
 /-!
 # Regular completion for Sidorenko's inequality
@@ -8,6 +18,8 @@ A simple bipartite pattern has equal-sized vertex classes, both indexed by V,
 and an edge list E with endpoints l and r. The two classes are disjoint.
 One may pad the smaller class with isolated vertices before applying the theorem.
 -/
+
+@[expose] public section
 
 open Finset Fintype
 open scoped Classical
