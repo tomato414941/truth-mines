@@ -1,7 +1,4 @@
-import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Operator.Mul
+import TruthMines.TridiscGrowth.Extraction
 
 /-!
 # Growth of the scalar von Neumann constant on the tridisc
@@ -14,12 +11,6 @@ in finite dimension there is no degree-independent bound.
 noncomputable section
 
 namespace TruthMines.TridiscGrowth
-
-/-- Ordinary substitution in a scalar polynomial, with factors in coordinate order.
-The order is immaterial for the pairwise commuting triples used below. -/
-def opEval {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (T : Fin 3 → E →L[ℂ] E) (p : MvPolynomial (Fin 3) ℂ) : E →L[ℂ] E :=
-  ∑ d ∈ p.support, p.coeff d • (T 0 ^ d 0 * T 1 ^ d 1 * T 2 ^ d 2)
 
 /-- A power of log degree lower bound for Paulsen's scalar polynomial inequality
 for three commuting contractions (AIM 045). -/
