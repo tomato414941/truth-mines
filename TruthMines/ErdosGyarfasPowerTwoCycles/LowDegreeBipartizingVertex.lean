@@ -1,7 +1,7 @@
 import TruthMines.ErdosGyarfasPowerTwoCycles.CyclicShorePruning
 
 /-!
-# Any bipartizing vertex of an unrestricted minimum counterexample has degree at least six
+# Any bipartizing vertex of an unrestricted minimum counterexample has degree at least eight
 -/
 
 namespace TruthMines.ErdosGyarfasPowerTwoCycles
@@ -9,13 +9,13 @@ namespace TruthMines.ErdosGyarfasPowerTwoCycles
 open SimpleGraph
 
 /-- If deleting one vertex of a vertex-minimum counterexample makes it
-two-colourable, that vertex has degree at least six. All other degrees
+two-colourable, that vertex has degree at least eight. All other degrees
 may be arbitrary. -/
-theorem bipartizing_vertex_degree_ge_six {n : ℕ} {G : SimpleGraph (Fin n)}
+theorem bipartizing_vertex_degree_ge_eight {n : ℕ} {G : SimpleGraph (Fin n)}
     [DecidableRel G.Adj] (hG : IsVertexMinimalErdosGyarfasCounterexample G)
     (u : Fin n) (c : Fin n → Bool)
     (hc : ∀ a b, a ≠ u → b ≠ u → G.Adj a b → c a ≠ c b) :
-    6 ≤ G.degree u := by
+    8 ≤ G.degree u := by
   classical
   by_contra! hlt
   obtain ⟨L, iL, hL⟩ := exists_lex_minimum_at_vertex_minimum_order hG
@@ -91,16 +91,25 @@ theorem bipartizing_vertex_degree_ge_six {n : ℕ} {G : SimpleGraph (Fin n)}
     rw [G.card_neighborFinset_eq_degree, K.card_neighborFinset_eq_degree] at hh
     exact (hG.1.2.1 v).trans hh
   have hDef : degreeDefectCount K ≤ 3 := by
-    have hInc : (Finset.univ.filter fun v => K.degree v < 3) ⊆ insert u (bad i) := by
-      intro v hv
-      by_contra hh
-      have hne : v ≠ u := fun he => hh (Finset.mem_insert.mpr (Or.inl he))
-      have hBad : v ∉ bad i := fun hb => hh (Finset.mem_insert.mpr (Or.inr hb))
-      exact (not_lt_of_ge (hPres v hne hBad)) (Finset.mem_filter.mp hv).2
-    have hCount := Finset.card_le_card hInc
-    have hInsert := Finset.card_insert_le u (bad i)
     change (Finset.univ.filter fun v => K.degree v < 3).card ≤ 3
-    omega
+    by_cases huSub : K.degree u < 3
+    · have hInc : (Finset.univ.filter fun v => K.degree v < 3) ⊆ insert u (bad i) := by
+        intro v hv
+        by_contra hh
+        have hne : v ≠ u := fun he => hh (Finset.mem_insert.mpr (Or.inl he))
+        have hBad : v ∉ bad i := fun hb => hh (Finset.mem_insert.mpr (Or.inr hb))
+        exact (not_lt_of_ge (hPres v hne hBad)) (Finset.mem_filter.mp hv).2
+      have hCount := Finset.card_le_card hInc
+      have hInsert := Finset.card_insert_le u (bad i)
+      omega
+    · have hInc : (Finset.univ.filter fun v => K.degree v < 3) ⊆ bad i := by
+        intro v hv
+        have hd := (Finset.mem_filter.mp hv).2
+        have hne : v ≠ u := fun e => huSub (e ▸ hd)
+        by_contra hb
+        exact (not_lt_of_ge (hPres v hne hb)) hd
+      have hCount := Finset.card_le_card hInc
+      omega
   let X : Finset (Fin n) := Finset.univ.filter fun v => d v = false
   let Y : Finset (Fin n) := Finset.univ.filter fun v => d v = true
   have hBip : K.IsBipartiteWith (X : Set (Fin n)) (Y : Set (Fin n)) := by
@@ -114,5 +123,13 @@ theorem bipartizing_vertex_degree_ge_six {n : ℕ} {G : SimpleGraph (Fin n)}
       cases ha : d a <;> cases hb : d b <;> simp_all [X, Y]
   let : Nonempty (Fin n) := ⟨u⟩
   exact no_bipartite_min_degree_two_three_defects hL (by simp) hmin hno hDef hBip
+
+/-- The first bound, retained as a corollary of the sharper one. -/
+theorem bipartizing_vertex_degree_ge_six {n : ℕ} {G : SimpleGraph (Fin n)}
+    [DecidableRel G.Adj] (hG : IsVertexMinimalErdosGyarfasCounterexample G)
+    (u : Fin n) (c : Fin n → Bool)
+    (hc : ∀ a b, a ≠ u → b ≠ u → G.Adj a b → c a ≠ c b) :
+    6 ≤ G.degree u :=
+  (by decide : 6 ≤ 8).trans (bipartizing_vertex_degree_ge_eight hG u c hc)
 
 end TruthMines.ErdosGyarfasPowerTwoCycles

@@ -142,5 +142,11 @@ auxiliary graph need not embed in the counterexample. The numerical form
 in `ShoreForestOrder.lean` bounds the order of such a shore by 1, 2, or 4
 when at most 1, 2, or 3 vertices are affected. The direct corollary in
 `LowDegreeBipartizingVertex.lean` shows that any vertex whose removal makes
-a vertex-minimum counterexample bipartite has degree at least six. These
-statements impose no maximum-degree assumption on the minimum counterexample.
+a vertex-minimum counterexample bipartite has degree at least eight.
+The quantitative surplus bound in `ArbitraryBipartiteShoreInequality.lean`
+does not cap the degree or number of defects. It yields the equality
+profile in `BipartizingDegreeEightProfile.lean`: at degree eight every
+bipartition off the apex splits its neighbours four and four, all of
+degree three, and the two parts have the same order and degree surplus.
+These statements do not exclude a degree-eight apex or resolve general
+Erdős Problem #64.
