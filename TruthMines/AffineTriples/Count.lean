@@ -26,8 +26,6 @@ theorem wt_pos {A : ISet} (ha : A.Nonempty) : 1 ≤ wt A := by
 
 @[simp] theorem wt_empty : wt ∅ = 0 := by simp [wt]
 
-theorem wt_eq_zero {A : ISet} : wt A = 0 ↔ A = ∅ := by simp [wt]
-
 def triples (A B C : ISet) (d : ℤ) : Finset (ℤ × ℤ × ℤ) :=
   (A ×ˢ B ×ˢ C).filter fun (x,y,z) => 2*x + z = 3*y + d
 
@@ -36,10 +34,6 @@ def triples (A B C : ISet) (d : ℤ) : Finset (ℤ × ℤ × ℤ) :=
   simp [triples, and_assoc]
 
 def hits (A B C : ISet) (d : ℤ) : ℝ := (triples A B C d).card
-
-theorem hits_nonneg (A B C : ISet) (d : ℤ) : 0 ≤ hits A B C d := by
-  unfold hits
-  positivity
 
 theorem cap_first (A B C : ISet) (d : ℤ) : hits A B C d ≤ wt A * wt B := by
   unfold hits wt
@@ -84,10 +78,6 @@ namespace Parts
 variable {A X Y : ISet} (p : Parts A X Y)
 include p
 
-theorem flip : Parts A Y X where
-  mem i := (p.mem i).trans or_comm
-  sep i h h' := p.sep i h' h
-
 theorem weight : wt A = wt X + wt Y := by
   have he : A = X ∪ Y := by ext i; rw [p.mem, mem_union]
   rw [he, wt, card_union_of_disjoint (disjoint_left.mpr p.sep), Nat.cast_add]
@@ -115,18 +105,6 @@ theorem mid (B C : ISet) (d : ℤ) :
     refine disjoint_left.mpr ?_
     rintro ⟨x,y,z⟩ h g
     exact p.sep y (mem_triples.mp h).2.1 (mem_triples.mp g).2.1
-  simp only [hits, he, card_union_of_disjoint hd, Nat.cast_add]
-
-theorem right (B C : ISet) (d : ℤ) :
-    hits B C A d = hits B C X d + hits B C Y d := by
-  have he : triples B C A d = triples B C X d ∪ triples B C Y d := by
-    ext ⟨x,y,z⟩
-    simp only [mem_union, mem_triples, p.mem]
-    tauto
-  have hd : Disjoint (triples B C X d) (triples B C Y d) := by
-    refine disjoint_left.mpr ?_
-    rintro ⟨x,y,z⟩ h g
-    exact p.sep z (mem_triples.mp h).2.2.1 (mem_triples.mp g).2.2.1
   simp only [hits, he, card_union_of_disjoint hd, Nat.cast_add]
 
 end Parts
