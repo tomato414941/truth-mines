@@ -10,7 +10,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
-# Non-Split Degree-Two Cartier-Index-Two Log Del Pezzo Surfaces and the Batyrev–Tschinkel Constant
+# The Non-Split `K₂ + A₃ + 2 A₁` Degree-Two Index-Two Log Del Pezzo Family and Batyrev–Tschinkel Constant
 
 For any non-square integer `d : ℤ` (`¬ IsSquare d`), let `S_d ⊂ ℙ_ℚ(1, 1, 1, 2)` be the normal
 projective surface of weighted degree `4` defined in weighted homogeneous coordinates
@@ -18,33 +18,54 @@ projective surface of weighted degree `4` defined in weighted homogeneous coordi
 
 `x₀ x₁ x₃ = (x₀² - d x₂²)²`.
 
-By G. Kapustka and M. Kapustka (*Math. Z.* **261** (2009), 169–188, Theorem 4.1(b),
-Corollary 4.1(b), and Example 6.2; preprint `arXiv:math/0512527`, Theorem 3.1(b),
-Corollary 3.1(b), and Example 5.2) and the Alexeev–Nikulin classification of index-two log del
-Pezzo surfaces, `S_d` is a `ℚ`-Gorenstein log-terminal del Pezzo surface of anticanonical degree
-`K_{S_d}² = 2` and Cartier index `2` (non-Gorenstein at `[0 : 0 : 0 : 1]`, where `-K_{S_d}` is
-`ℚ`-Cartier of index `2` and `-2 K_{S_d}` is Cartier), with four isolated cyclic-quotient
-singularities over `ℚ̄`:
-* `[0 : 0 : 0 : 1]` of non-du-Val index-two type `(1/8)(1, 3) = K₂` (resolved by two transverse
-  `(-3)`-curves `C̃₀, C̃₁` of discrepancy `-1/2`);
-* `[0 : 1 : 0 : 0]` of du Val type `A₃`; and
-* `[±√d : 0 : 1 : 0]`, a `Gal(ℚ(√d)/ℚ)`-conjugate pair of du Val `A₁` singularities.
+This one-parameter family realizes non-split `ℚ`-forms of the singularity configuration
+`K₂ + A₃ + 2 A₁` within the Alexeev–Nikulin / Kapustka–Kapustka classification of degree-two
+(`K² = 2`), Cartier-index-two log del Pezzo surfaces (cf. G. Kapustka and M. Kapustka,
+*Math. Z.* **261** (2009), 169–188; preprint `arXiv:math/0512527`, Theorem 1.1(b), Corollary 4.1,
+Remark 4.3, and Example 6.2; note that the broader degree-two index-two classification also
+contains other singularity configurations in `ℙ(1, 1, 1, 2)`—including surfaces with two
+index-two points—and degree-`8` hypersurfaces in `ℙ(1, 1, 4, 4)` outside this family).
 
-Explicitly, its minimal desingularization `π : S̃_d → S_d` is obtained via an `8`-fold blow-up
-`ρ : S̃_d → ℙ²_ℚ` (`[y₀ : y₁ : y₂]`) along the curvilinear length-`4` subscheme `⟨y₀, y₂⁴⟩` at
-`P₀ = [0 : 1 : 0]` (total transforms `E₁, E₂, E₃, E₄`, giving three `(-2)`-curves
-`E₁ - E₂, E₂ - E₃, E₃ - E₄` above `A₃` and `C̃₁ = H - E₁ - E₂ - E₃` of self-intersection `-3`) and
-the `Gal(ℚ(√d)/ℚ)`-conjugate curvilinear length-`2` subschemes `⟨y₁, (y₀ ∓ √d y₂)²⟩` at
-`P_± = [±√d : 0 : 1]` (`ℚ`-rational orbit total transforms `F₁, F₂`, giving the conjugate
-`(-2)`-pair `F₁ - F₂` above `2 A₁` and `C̃₀ = H - F₁ - F₂` of self-intersection `-3`). Thus
-`K_{S̃_d}² = 1`, `ρ(S̃_{d,ℚ̄}) = 9`, `ρ(S̃_d) = 7`, and `dim Aut⁰(S_{d,ℂ}) = 1 < 2` (so neither `S_d`
-nor `S̃_d` is toric or an equivariant compactification of a `2`-dimensional algebraic group). The
-very ample Cartier bundle `-2 K_{S_d} = 𝒪_{S_d}(2)` induces the closed embedding
+Directly from local affine/orbifold charts of `ℙ(1, 1, 1, 2)` for any `d ≠ 0`:
+* At the ambient `μ₂(-1, -1, -1)` orbifold vertex `[0 : 0 : 0 : 1]` (`x₃ = 1`), the
+  `μ₂`-equivariant polynomial automorphism `(u₀, u₁, u₂) = (x₀, x₁ - x₀³ + 2 d x₀ x₂², x₂)`
+  transforms `x₀ x₁ - (x₀² - d x₂²)² = 0` into `{u₀ u₁ = d² u₂⁴} / μ₂(-1, -1, -1)`, which over
+  `ℚ̄` is the cyclic quotient `𝔸²_{(s, t)} / μ₈(1, 3)` via `(u₀, u₁, u₂) = (s⁴, d² t⁴, s t)`—an
+  isolated non-du-Val index-two klt singularity of type `(1/8)(1, 3) = K₂` (`8/3 = 3 - 1/3`,
+  resolved by two transverse `(-3)`-curves `C̃₀, C̃₁` of discrepancy `-1/2`);
+* On the smooth ambient locus `(x₀, x₁, x₂) ≠ (0, 0, 0)`, vanishing of the gradient of
+  `x₀ x₁ x₃ - (x₀² - d x₂²)²` yields only `[0 : 1 : 0 : 0]` (`x₁ = 1`:
+  `x₀ (x₃ - x₀³ + 2 d x₀ x₂²) = d² x₂⁴`, a du Val `A₃` singularity) and `[±√d : 0 : 1 : 0]`
+  (`x₂ = 1`, `u = x₀ ∓ √d`: `(±√d + u) x₁ x₃ = u² (u ± 2 √d)²`, a `Gal(ℚ(√d)/ℚ)`-conjugate pair of
+  du Val `A₁` singularities);
+* By weighted adjunction on the normal weighted-degree-`4` hypersurface `S_d ⊂ ℙ(1, 1, 1, 2)`,
+  `-K_{S_d} = 𝒪_{S_d}(1 + 1 + 1 + 2 - 4) = 𝒪_{S_d}(1)` is `ℚ`-Cartier of index `2`,
+  `-2 K_{S_d} = 𝒪_{S_d}(2)` is Cartier and very ample, and `K_{S_d}² = 4 / (1 · 1 · 1 · 2) = 2`.
+  Any automorphism of `S_{d,ℂ}` preserves the unique `K₂` vertex, the unique `A₃` point, and the
+  `2 A₁` pair, forcing `[x₀ : x₁ : x₂ : x₃] ↦ [x₀ : λ x₁ : x₂ : λ⁻¹ x₃]` (`λ ∈ 𝔾_m¹`) on the
+  identity component, so `dim Aut⁰(S_{d,ℂ}) = 1 < 2` and `S_d` is non-toric.
+
+Explicitly, rational projection `[x₀ : x₁ : x₂ : x₃] ↦ [y₀ : y₁ : y₂] = [x₀ : x₁ : x₂]` realizes
+`|-2 K_{S_d}|` on `ℙ²_ℚ` as the quartic system with base ideal `⟨y₀ y₁, (y₀² - d y₂²)²⟩`, whose
+minimal resolution `π : S̃_d → S_d` is the `8`-fold blow-up `ρ : S̃_d → ℙ²_ℚ` along:
+* the curvilinear length-`4` subscheme `⟨y₀, y₂⁴⟩` at `P₀ = [0 : 1 : 0]` (total transforms
+  `E₁, E₂, E₃, E₄` of multiplicity `1` each in `π*(-2 K_{S_d})`, giving three `(-2)`-curves
+  `E₁ - E₂, E₂ - E₃, E₃ - E₄` above `A₃` and the strict transform `C̃₁ = H - E₁ - E₂ - E₃ - E₄` of
+  `{y₀ = 0}`, with `C̃₁² = 1 - 4 = -3`), and
+* the `Gal(ℚ(√d)/ℚ)`-conjugate curvilinear length-`2` subschemes `⟨y₁, (y₀ ∓ √d y₂)²⟩` at
+  `P_± = [±√d : 0 : 1]` (`ℚ`-rational orbit total transforms `F₁, F₂` with `F₁² = F₂² = -2`,
+  giving the conjugate `(-2)`-pair `F₁ - F₂` above `2 A₁` and the strict transform
+  `C̃₀ = H - F₁ - F₂` of `{y₁ = 0}`, with `C̃₀² = 1 - 2 - 2 = -3` and `C̃₀ · C̃₁ = 1`).
+
+Thus `K_{S̃_d} = -3 H + E₁ + E₂ + E₃ + E₄ + F₁ + F₂` (`K_{S̃_d}² = 1`, `ρ(S̃_{d,ℚ̄}) = 9`,
+`ρ(S̃_d) = 7`) and `π*(-2 K_{S_d}) = 4 H - E₁ - E₂ - E₃ - E₄ - F₁ - F₂` (`(-2 K_{S_d})² = 8`).
+The very ample Cartier bundle `-2 K_{S_d} = 𝒪_{S_d}(2)` induces the closed embedding
 `Ψ : ℙ_ℚ(1, 1, 1, 2) ↪ ℙ⁶_ℚ`,
 `[x₀ : x₁ : x₂ : x₃] ↦ [x₀² : x₁² : x₂² : x₀ x₁ : x₀ x₂ : x₁ x₂ : x₃]`, and the anticanonical
 Weil height `H_{-K_{S_d}}(P) = H_{ℙ⁶}(Ψ(P))^{1/2}`.
 
-The five non-contracted `(-1)`-curves on `S̃_d` project to the five accumulating curves on `S_d`:
+The five non-contracted `(-1)`-curves on `S̃_d` (`E₄`, the two components of `F₂`, and
+`H - E₁ - F_{±,1}`) project to the five accumulating curves on `S_d`:
 * `L₁ = {x₀ = 0, x₂ = 0}`: passes through `[0 : 0 : 0 : 1]` and maps via `Ψ` to a line in `ℙ⁶_ℚ`
   of `(-2 K_{S_d})`-degree `1` (`deg(-K_{S_d}|_{L₁}) = 1 / 2`, Fujita invariant
   `𝔞(L₁, -K_{S_d}) = 4`, containing `≍ B⁴` `ℚ`-rational points of height `≤ B`),
@@ -53,11 +74,12 @@ The five non-contracted `(-1)`-curves on `S̃_d` project to the five accumulatin
 * `L₄ ∪ L₅ = {x₃ = 0, x₀² - d x₂² = 0}`: conjugate conics avoiding `[0 : 0 : 0 : 1]` of
   `(-2 K_{S_d})`-degree `2` each (`deg(-K_{S_d}|_{L_{4,5}}) = 1`, Fujita invariant `2`).
 
-Because `K_{S̃_d} = π* K_{S_d} - (1/2)(C̃₀ + C̃₁)` is non-crepant, the Batyrev–Manin
-(*Math. Ann.* **286** (1990), Conjecture C') and Batyrev–Tschinkel (*J. Algebraic Geom.* **7**
-(1998), §3.3) invariants on `U_d = S_d \ ⋃_{i=1}^5 L_i` are `𝔞(S_d, -K_{S_d}) = 3 / 2` and
-`𝔟(ℚ, S_d, -K_{S_d}) = 1`: the rigid adjoint divisor
-`L = (3/2) π*(-K_{S_d}) + K_{S̃_d} = (1/4)(E₁ - E₂) + (2/4)(E₂ - E₃) + (3/4)(E₃ - E₄) + E₄ + (1/4)(F₁ - F₂) + (2/4) F₂`
+Because `K_{S̃_d} - π* K_{S_d} = -H + (1/2)(E₁ + E₂ + E₃ + E₄ + F₁ + F₂) = -(1/2)(C̃₀ + C̃₁)` is
+non-crepant, the Batyrev–Manin (*Math. Ann.* **286** (1990), Conjecture C') and Batyrev–Tschinkel
+(*Astérisque* **251** (1998), 299–340, `arXiv:alg-geom/9712002`, §§3.3–3.4) invariants on
+`U_d = S_d \ ⋃_{i=1}^5 L_i` are `𝔞(S_d, -K_{S_d}) = 3 / 2` and `𝔟(ℚ, S_d, -K_{S_d}) = 1`: the
+rigid adjoint divisor
+`L = (3/2) π*(-K_{S_d}) + K_{S̃_d} = (1/4)(E₁ + E₂ + E₃ + E₄ + F₁ + F₂) = (1/4)(E₁ - E₂) + (2/4)(E₂ - E₃) + (3/4)(E₃ - E₄) + E₄ + (1/4)(F₁ - F₂) + (2/4) F₂`
 (`L² = -1/2 < 0`, Iitaka dimension `κ(L) = 0`) has strictly positive coefficients on all six
 generators `{E₁ - E₂, E₂ - E₃, E₃ - E₄, E₄, F₁ - F₂, F₂}` of the `6`-dimensional simplicial face
 `H^⊥ ∩ Eff(S̃_d) ⊂ Pic(S̃_d)_ℝ ≅ ℝ⁷` (codimension `𝔟 = 1`), with contraction base `(ℙ²_ℚ, 3H)`
@@ -177,8 +199,8 @@ def OffExceptionalLines (d : ℤ) : P1112 → Prop :=
 /-! ### Very Ample `-2K` Embedding `Ψ : ℙ_ℚ(1, 1, 1, 2) ↪ ℙ⁶_ℚ` and Anticanonical Height -/
 
 /-- Weighted degree-`2` Veronese embedding `Ψ : ℙ_ℚ(1, 1, 1, 2) ↪ ℙ⁶_ℚ` attached to the Cartier
-very ample bundle `-2 K_{S_d} = 𝒪_{S_d}(2)` (Kapustka and Kapustka, *Math. Z.* **261** (2009),
-Corollary 3.5(b)):
+very ample bundle `-2 K_{S_d} = 𝒪_{S_d}(2)` (cf. Kapustka and Kapustka, `arXiv:math/0512527`,
+Corollary 4.1):
 `[x₀ : x₁ : x₂ : x₃] ↦ [x₀² : x₁² : x₂² : x₀ x₁ : x₀ x₂ : x₁ x₂ : x₃]`. -/
 def veronese2K (x : P1112Coord) : Fin 7 → ℚ
   | 0 => x.1.1 ^ 2
@@ -369,7 +391,7 @@ def rationalPointsBoundedHeight (d : ℤ) (B : ℝ) : Set P1112 :=
 
 /-- Effective-cone constant `α = 1 / 3` attached to the rigid contraction `(ℙ²_ℚ, 3H)` of the
 adjoint face `H^⊥ ⊂ Eff(S̃_d)` (`𝔞(S_d, -K_{S_d}) = 3 / 2`, `𝔟(ℚ, S_d, -K_{S_d}) = 1`;
-Batyrev–Tschinkel, *J. Algebraic Geom.* **7** (1998), §3.3). -/
+Batyrev–Tschinkel, *Astérisque* **251** (1998), 299–340, `arXiv:alg-geom/9712002`, §§3.3–3.4). -/
 def alphaBT : ℝ :=
   1 / 3
 

@@ -2,17 +2,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TruthMines.DegreeTwoIndexTwoManin.LatticeSieve
 
 /-!
-# Manin–Batyrev–Tschinkel Conjecture for Non-Split Degree-Two Index-Two Log Del Pezzo Surfaces
+# Manin–Batyrev–Tschinkel Conjecture for the Non-Split `K₂ + A₃ + 2 A₁` Log Del Pezzo Family
 
 This module states and proves the Batyrev–Manin–Tschinkel asymptotic formula—including the exact
 positive Tamagawa leading constant
 `batyrevTschinkelConstant d = (1 / 3) · ω_∞(S_d) · lim_{N → ∞} ∏_{p ≤ N} (1 - p⁻¹) ω_p(S_d) > 0`
-and an explicit `ε`-free power-saving error term `O_d(B^{3/2 - 1/800})`—for every fixed non-split
-degree-two (`K_{S_d}² = 2`), `ℚ`-Gorenstein Cartier-index-two log del Pezzo surface
+and an explicit `ε`-free power-saving error term `O_d(B^{3/2 - 1/800})`—for the non-split
+one-parameter family of degree-two (`K_{S_d}² = 2`), `ℚ`-Gorenstein Cartier-index-two log del Pezzo
+surfaces of singularity type `K₂ + A₃ + 2 A₁`
 
 `S_d : x₀ x₁ x₃ = (x₀² - d x₂²)²  ⊂  ℙ_ℚ(1, 1, 1, 2)`
 
-(`d : ℤ`, `¬ IsSquare d`, singularity type `K₂ + A₃ + 2 A₁`), counting rational points in the open
+across every non-square integer `d : ℤ` (`¬ IsSquare d`), counting rational points in the open
 complement `U_d = S_d \ ⋃_{i=1}^5 L_i` of all five geometric `(-1)`-curves with respect to the
 anticanonical Weil height `H_{-K_{S_d}}(P) = H_{ℙ⁶}(Ψ(P))^{1/2}` induced by the very ample Cartier
 `-2 K_{S_d} = 𝒪_{S_d}(2)` embedding `Ψ : ℙ_ℚ(1, 1, 1, 2) ↪ ℙ⁶_ℚ`.
@@ -23,7 +24,7 @@ Note that `¬ IsSquare d` automatically excludes `d = 0` and `d = 1`. For any `c
 `|c| ≠ 1`; restricting `d` to squarefree integers `d ∉ {0, 1}` selects one canonical representative
 per quadratic splitting field `ℚ(√d)` (`ℚˣ / (ℚˣ)² \ {1}`), covering all real quadratic fields
 `d > 1` and all imaginary quadratic fields `d < 0`, while the theorems below hold directly for
-every non-square integer `d : ℤ`.
+every non-square integer `d : ℤ` in this `K₂ + A₃ + 2 A₁` family.
 -/
 
 open Filter Finset
@@ -96,7 +97,7 @@ theorem manin_batyrev_tschinkel_error {d : ℤ} (hd : ¬ IsSquare d) :
       _ ≤ (C₀ + C_small) * B ^ ((3 : ℝ) / 2 - 1 / 800) :=
           mul_le_mul (by linarith) h1_le zero_le_one (by positivity)
 
-/-- **Batyrev–Manin–Tschinkel Conjecture for non-split degree-two index-two log del Pezzo surfaces**:
+/-- **Batyrev–Manin–Tschinkel Conjecture for the non-split `K₂ + A₃ + 2 A₁` family `S_d ⊂ ℙ(1, 1, 1, 2)`**:
 For every non-square integer `d`,
 `#(U_d(ℚ)_{H ≤ B}) / B^{3/2} → batyrevTschinkelConstant d` as `B → ∞`. -/
 theorem manin_batyrev_tschinkel_asymptotic {d : ℤ} (hd : ¬ IsSquare d) :
