@@ -110,7 +110,6 @@ def turn (p : Quintic) : Quintic :=
     p.c1022, p.c1112, p.c1202, p.c2012, p.c2102, p.c3002, p.c0023, p.c0113, p.c0203, p.c1013,
     p.c1103, p.c2003, p.c0014, p.c0104, p.c1004, p.c0005⟩
 
-set_option maxHeartbeats 800000 in
 theorem eval_turn (p : Quintic) (x y z u : ℝ) :
     eval (turn p) x y z u = eval p y z u x := by
   simp only [eval, turn]
@@ -125,7 +124,6 @@ def swap (p : Quintic) : Quintic :=
     p.c1202, p.c1211, p.c1220, p.c2201, p.c2210, p.c3200, p.c0302, p.c0311, p.c0320, p.c1301,
     p.c1310, p.c2300, p.c0401, p.c0410, p.c1400, p.c0500⟩
 
-set_option maxHeartbeats 800000 in
 theorem eval_swap (p : Quintic) (x y z u : ℝ) :
     eval (swap p) x y z u = eval p y x z u := by
   simp only [eval, swap]
@@ -152,7 +150,6 @@ def add (p : Quintic) : Quintic :=
     p.c3101 + 4 * p.c4001, p.c3110 + 4 * p.c4010, p.c3200 + 4 * p.c4100 + 10 * p.c5000, p.c4001,
     p.c4010, p.c4100 + 5 * p.c5000, p.c5000⟩
 
-set_option maxHeartbeats 800000 in
 theorem eval_add (p : Quintic) (x y z u : ℝ) :
     eval (add p) x y z u = eval p (x+y) y z u := by
   simp only [eval, add]
@@ -178,10 +175,9 @@ def leaf (p : Quintic) (_ : Unit) : Bool :=
 def Good (p : Quintic) : Prop :=
   ∀ x y z u : ℝ, 0 ≤ x → 0 ≤ y → 0 ≤ z → 0 ≤ u → 0 ≤ eval p x y z u
 
-set_option maxHeartbeats 800000 in
 private theorem leaf_good (p : Quintic) (w : Unit) (h : leaf p w = true) : Good p := by
   simp only [leaf, Bool.and_eq_true, decide_eq_true_eq] at h
-  rcases h with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h0,h1⟩,h2⟩,h3⟩,h4⟩,h5⟩,h6⟩,h7⟩,h8⟩,h9⟩,h10⟩,h11⟩,h12⟩,h13⟩,h14⟩,h15⟩,h16⟩,h17⟩,h18⟩,h19⟩,h20⟩,h21⟩,h22⟩,h23⟩,h24⟩,h25⟩,h26⟩,h27⟩,h28⟩,h29⟩,h30⟩,h31⟩,h32⟩,h33⟩,h34⟩,h35⟩,h36⟩,h37⟩,h38⟩,h39⟩,h40⟩,h41⟩,h42⟩,h43⟩,h44⟩,h45⟩,h46⟩,h47⟩,h48⟩,h49⟩,h50⟩,h51⟩,h52⟩,h53⟩,h54⟩,h55⟩
+  iterate 55 obtain ⟨h, _⟩ := h
   intro x y z u hx hy hz hu
   unfold eval
   positivity

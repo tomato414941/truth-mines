@@ -47,7 +47,6 @@ private def boundaryTree : Tree Unit :=
 private theorem boundary_good : Quintic.Good boundaryForm :=
   Quintic.verify boundaryTree _ (by decide +kernel)
 
-set_option maxHeartbeats 800000 in
 theorem boundary_sign {x y z u : ℝ} (hu : 0 ≤ u) (hz : u ≤ z)
     (hy : z ≤ y) (hx : y ≤ x) : 0 ≤ form 104956 100000 5000 x y z u := by
   have he : form 104956 100000 5000 x y z u =
@@ -105,7 +104,6 @@ private def numericTree : Tree Unit :=
 private theorem numeric_good : Quintic.Good numericForm :=
   Quintic.verify numericTree _ (by decide +kernel)
 
-set_option maxHeartbeats 800000 in
 theorem numeric_sign {x y z u : ℝ} (hu : 0 ≤ u) (hz : u ≤ z)
     (hy : z ≤ y) (hx : y ≤ x) : 0 ≤ form 1049574 1000000 0 x y z u := by
   have he : form 1049574 1000000 0 x y z u =

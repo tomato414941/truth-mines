@@ -50,17 +50,21 @@ def drop (r : Rank) (a b : C) : ℕ :=
 noncomputable def entry (L : ℝ) (r : Rank) (a b j : C) : ℝ :=
   (gain r a b j : ℝ) - L * drop r a b
 
-theorem entry_diag (L : ℝ) {r : Rank} (hr : Ordered r) (a j : C) :
-    entry L r a a j = binary L r univ {a} j := by
-  have h : (∃ k : C, k ≠ a ∧ r k < r a) ↔ r a ≠ 0 := by
+theorem first_bad {r : Rank} (hr : Ordered r) (a : C) :
+    bad r univ {a} = if r a = 0 then 0 else 1 := by
+  have he : (∃ i : C, i ≠ a ∧ r i < r a) ↔ r a ≠ 0 := by
     constructor
-    · rintro ⟨k,_,hk⟩
+    · rintro ⟨i,_,hi⟩
       omega
     · intro ha
-      obtain ⟨k,hk⟩ := Ordered.has r hr 0
-      have hk' : r k = 0 := hk
-      exact ⟨k, fun he => ha (he ▸ hk'), by omega⟩
-  simp [entry, binary, win, bad, gain, drop, h]
+      obtain ⟨i,hi⟩ := Ordered.has r hr 0
+      have hh : r i = 0 := hi
+      exact ⟨i,fun he => ha (he ▸ hh),by omega⟩
+  simp [bad,he]
+
+theorem entry_diag (L : ℝ) {r : Rank} (hr : Ordered r) (a j : C) :
+    entry L r a a j = binary L r univ {a} j := by
+  simp [entry, binary, win, gain, drop, first_bad hr]
 
 theorem binary_mono (L : ℝ) (hL : 0 ≤ L) (r : Rank) (T S : Finset C) (i j : C) :
     binary L r T S j ≤ binary L r (T.erase i) (S.erase i) j := by

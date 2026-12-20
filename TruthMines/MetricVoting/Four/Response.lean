@@ -73,7 +73,7 @@ private theorem first_two (hL : (1:ℝ)/2 ≤ L) (hu : 0 ≤ u) (hz : u ≤ z)
   have hsum : y+z+u = 1-x := by linarith
   have hz' : 0 ≤ z := hu.trans hz
   have hy' : 0 < y := by linarith
-  refine ⟨p,q,hp.le,hq.le,le_trans le_rfl le_rfl,le_rfl,by linarith,?_,?_,
+  refine ⟨p,q,hp.le,hq.le,le_rfl,le_rfl,by simpa only [add_zero] using he,?_,?_,
     fun _ => rfl,fun _ => rfl,hpq,?_,?_,?_,?_,by simp,?_,?_,?_,?_⟩
   · intro; linarith
   · intro; linarith
@@ -87,7 +87,6 @@ private theorem first_two (hL : (1:ℝ)/2 ≤ L) (hu : 0 ≤ u) (hz : u ≤ z)
   · have hh' := mul_le_mul_of_nonneg_left hz hn
     linear_combination ht₁ + p * ht + htq + hh'
 
-set_option maxRecDepth 1800 in
 private theorem regular (hL : (1:ℝ)/2 ≤ L) (hu : 0 ≤ u) (hz : u ≤ z)
     (hy : z ≤ y) (hx : y ≤ x) (ht : x+y+z+u = 1) (env : Envelope L)
     (hh : L*(x-y) < 1-x)

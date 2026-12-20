@@ -54,18 +54,6 @@ private theorem adjacent {x : C → ℝ} {S U : Finset C} {s t u H : ℝ} {r : R
     linarith [hu.2 a ha, hu.1 b hb, h a b hab]
   · simpa using hH
 
-private theorem first_bad {r : Rank} (hr : Ordered r) (a : C) :
-    bad r univ {a} = if r a = 0 then 0 else 1 := by
-  have he : (∃ i : C, i ≠ a ∧ r i < r a) ↔ r a ≠ 0 := by
-    constructor
-    · rintro ⟨i,_,hi⟩
-      omega
-    · intro ha
-      obtain ⟨i,hi⟩ := Ordered.has r hr 0
-      have hh : r i = 0 := hi
-      exact ⟨i,fun he => ha (he ▸ hh),by omega⟩
-  simp [bad,he]
-
 private theorem last_bad {r : Rank} (hr : Ordered r) (d : C) :
     bad r univ (univ.erase d) = if r d = 3 then 0 else 1 := by
   have he : (∃ j : C, j ≠ d ∧ r d < r j) ↔ r d ≠ 3 := by
