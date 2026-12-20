@@ -16,6 +16,8 @@ are verified in [LayerSums.lean](LayerSums.lean),
 [Entropy.lean](Entropy.lean), and [CenteredMoments.lean](CenteredMoments.lean).
 [Midpoint.lean](Midpoint.lean) checks the strict-majority argument,
 complement matching, and the word assembled from the two layer means.
+[Marginals.lean](Marginals.lean) proves the finite telescoping,
+permutation transport and two neighboring-layer drift identities.
 The global marginal estimate and EDS transfer remain hand arguments.
 
 ## Relation to the literature
