@@ -1,4 +1,4 @@
-import TruthMines.SevenQuadratics.Problem
+import TruthMines.SevenQuadratics.Power
 import TruthMines.SevenQuadratics.Witness
 
 open Finset
@@ -6,15 +6,6 @@ open scoped Classical
 noncomputable section
 
 namespace TruthMines.SevenQuadratics
-
-/-- Power saving at the critical exponent, uniform in all seven input functions. -/
-theorem complete_power_saving (Q : Form) (hQ : Q.Generic) :
-    ∃ η : ℝ, 0 < η ∧ ∃ C : ℝ, 0 < C ∧
-    ∀ (q : ℕ) [NeZero q] (f : I → ZMod q → ℂ) (g h : ZMod q → ℂ),
-    (∀ i x, ‖f i x‖ ≤ 1) → (∀ x, ‖g x‖ ≤ 1) → (∀ x, ‖h x‖ ≤ 1) →
-    (q : ℝ) ^ η * ∑ r ∈ (univ : Finset (ZMod q)).filter IsUnit,
-      ‖complete Q f g h r‖ ≤ C * (q : ℝ) ^ 6 := by
-  sorry
 
 /-- Green's Problem 99(i). Progression discrepancy suffices, uniformly in the level. -/
 theorem seven_variables (Q : Form) (hQ : Q.Generic) (ε : ℝ) (hε : 0 < ε) :
