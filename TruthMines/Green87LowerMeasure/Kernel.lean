@@ -11,11 +11,11 @@ namespace Green87
 open Finset Real
 
 private lemma small_arc {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
-    (hx : 1 - 1 / (2:ℝ)^(40*n) ≤ x) (hx' : x ≤ 1) :
-    |log x| ≤ 2 / (2:ℝ)^(40*n) := by
-  let d := (2:ℝ)^(40*n)
+    (hx : 1 - 1 / (2:ℝ)^(370*n) ≤ x) (hx' : x ≤ 1) :
+    |log x| ≤ 2 / (2:ℝ)^(370*n) := by
+  let d := (2:ℝ)^(370*n)
   have hd : 2 ≤ d := by
-    simpa using pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) (show 1 ≤ 40*n by omega)
+    simpa using pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) (show 1 ≤ 370*n by omega)
   change 1 - 1/d ≤ x at hx
   have hh : 1/2 ≤ x := by linarith [one_div_le_one_div_of_le (by norm_num : (0:ℝ) < 2) hd]
   have hp : 0 < x := by linarith
@@ -30,8 +30,8 @@ private lemma small_arc {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
   linarith [one_sub_inv_le_log_of_pos hp]
 
 private lemma cos_large {n : ℕ} (hn : 1 ≤ n) {k : ℤ}
-    (hk : |(k:ℝ)| * 32 ≤ (2:ℝ)^(40*n)) {x : ℝ}
-    (hx : 1 - 1 / (2:ℝ)^(40*n) ≤ x) (hx' : x ≤ 1) :
+    (hk : |(k:ℝ)| * 32 ≤ (2:ℝ)^(370*n)) {x : ℝ}
+    (hx : 1 - 1 / (2:ℝ)^(370*n) ≤ x) (hx' : x ≤ 1) :
     1/2 ≤ cos (phase k x) := by
   rw [← Real.cos_pi_div_three, ← Real.cos_abs (phase k x)]
   apply Real.cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith [pi_pos])
@@ -39,7 +39,7 @@ private lemma cos_large {n : ℕ} (hn : 1 ≤ n) {k : ℤ}
   rw [abs_mul, abs_mul, abs_of_pos two_pi_pos, abs_div, abs_of_pos log2pos]
   have hl := log2pos
   calc
-    _ ≤ (2:ℝ)^(40*n) / 32 * (2 * π * (2 / 2^(40*n) / log 2)) := by
+    _ ≤ (2:ℝ)^(370*n) / 32 * (2 * π * (2 / 2^(370*n) / log 2)) := by
       exact mul_le_mul ((le_div_iff₀ (by norm_num)).mpr hk)
         (mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right (small_arc hn hx hx') hl.le)
           two_pi_pos.le) (by positivity) (by positivity)
@@ -49,7 +49,7 @@ private lemma cos_large {n : ℕ} (hn : 1 ≤ n) {k : ℤ}
 
 /-- Every pairwise frequency difference fits in the indicated window. -/
 def Narrow (n : ℕ) (s : Finset ℤ) : Prop :=
-  ∀ i ∈ s, ∀ j ∈ s, |((i-j:ℤ):ℝ)| * 32 ≤ (2:ℝ)^(40*n)
+  ∀ i ∈ s, ∀ j ∈ s, |((i-j:ℤ):ℝ)| * 32 ≤ (2:ℝ)^(370*n)
 
 private lemma kernel_nonneg (s : Finset ℤ) (x : ℝ) :
     0 ≤ ∑ z ∈ s ×ˢ s, cos (phase (z.1-z.2) x) := by
@@ -60,7 +60,7 @@ private lemma kernel_nonneg (s : Finset ℤ) (x : ℝ) :
   exact add_nonneg (mul_self_nonneg _) (mul_self_nonneg _)
 
 private lemma kernel_large {n : ℕ} (hn : 1 ≤ n) {s : Finset ℤ} (hs : Narrow n s)
-    {x : ℝ} (hx : 1 - 1 / (2:ℝ)^(40*n) ≤ x) (hx' : x ≤ 1) :
+    {x : ℝ} (hx : 1 - 1 / (2:ℝ)^(370*n) ≤ x) (hx' : x ≤ 1) :
     (s.card:ℝ)^2 / 2 ≤ ∑ z ∈ s ×ˢ s, cos (phase (z.1-z.2) x) := by
   calc
     _ = ∑ _z ∈ s ×ˢ s, (1/2:ℝ) := by
@@ -72,9 +72,9 @@ private lemma kernel_large {n : ℕ} (hn : 1 ≤ n) {s : Finset ℤ} (hs : Narro
       obtain ⟨hi,hj⟩ := mem_product.mp hz
       exact cos_large hn (hs _ hi _ hj) hx hx'
 
-lemma coeff_lower {n L : ℕ} (hn : 1 ≤ n) (hL : 160 + 100*n ≤ L)
+lemma coeff_lower {n L : ℕ} (hn : 1 ≤ n) (hL : 1060 + 1000*n ≤ L)
     {c : ℝ} (hc : c ≤ 1) {s : Finset ℤ} (hs : Narrow n s) (M : ℕ) :
-    (s.card:ℝ)^2 / 2 * ((1/3 : ℝ)^160 * ((1/2 : ℝ)^18)^n) ≤
+    (s.card:ℝ)^2 / 2 * ((1/3 : ℝ)^1060 * ((1/2 : ℝ)^120)^n) ≤
       ∑ z ∈ s ×ˢ s, coeff c L M (z.1-z.2) := by
   unfold coeff
   rw [sum_comm]

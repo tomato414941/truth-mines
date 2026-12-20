@@ -3,8 +3,8 @@ module
 public import TruthMines.Green87LowerMeasure.Distinct
 public import Mathlib.Data.Nat.Choose.Cast
 
-/-! Retain exactly 60 entries in each group of 100 blocks. The exponential
-cost of this restriction, including distinctness, is less than 18 bits per group. -/
+/-! Retain exactly 630 entries in each group of 1000 blocks. The exponential
+cost of this restriction, including distinctness, is less than 120 bits per group. -/
 @[expose] public section
 
 noncomputable section
@@ -30,18 +30,19 @@ lemma gain_succ (b r : ℕ) (v : ℝ) :
     show keep^r = keep^j * keep^(r-j) by rw [← pow_add, Nat.add_sub_of_le hj']]
   field_simp
 
-lemma gain_bound : ((1/2:ℝ)^18) ≤ gain 100 60 := by
-  have h : exp 1 ≤ 2719/1000 := by linarith [exp_one_lt_d9]
+set_option exponentiation.threshold 1100 in
+lemma gain_bound : ((1/2:ℝ)^120) ≤ gain 1000 630 := by
+  have h : exp 1 ≤ 271829/100000 := by linarith [exp_one_lt_d9]
   unfold gain
   rw [le_div_iff₀ (by positivity)]
-  have he := pow_le_pow_left₀ (exp_pos 1).le h 100
+  have he := pow_le_pow_left₀ (exp_pos 1).le h 1000
   refine le_trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right he
-    (by positivity : 0 ≤ (Nat.factorial 60:ℝ))) (by positivity)) ?_
+    (by positivity : 0 ≤ (Nat.factorial 630:ℝ))) (by positivity)) ?_
   norm_num [keep]
 
 lemma block_lower {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)
     (l b i r : ℕ) {a : List ℤ} (ha : Full a)
-    (hcap : a.length+r ≤ i) (hs : (3:ℝ)^(a.length+r) * (8/2^i) ≤ 1/1000)
+    (hcap : a.length+r ≤ i) (hs : (3:ℝ)^(a.length+r) * (8/2^i) ≤ 1/10000)
     {v : ℝ} (hv : 0 ≤ v)
     (h : ∀ a' : List ℤ, a'.length = a.length+r → Full a' → v ≤ walk f l (i+b) a') :
     gain b r * v ≤ walk f (b+l) i a := by
@@ -69,30 +70,33 @@ lemma block_lower {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)
         exact h a'' (by omega) ha''
     · exact le_trans (by gcongr; norm_num) hs
 
+set_option exponentiation.threshold 1100 in
 lemma sparse_cost (k : ℕ) :
-    (3:ℝ)^(60*k+60) * (8 / 2^(160+100*k)) ≤ 1/1000 := by
+    (3:ℝ)^(630*k+630) * (8 / 2^(1060+1000*k)) ≤ 1/10000 := by
   rw [← mul_div_assoc, div_le_iff₀ (by positivity), pow_add, pow_add, pow_mul, pow_mul]
-  have hk := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 3^60)
-    (by norm_num : (3:ℝ)^60 ≤ 2^100) k
-  have hn := pow_nonneg (show (0:ℝ) ≤ 3^60 by norm_num) k
-  norm_num at hk ⊢
-  norm_num only [show (3:ℝ)^60 = 42391158275216203514294433201 by norm_num] at hn
-  linarith
+  have hk := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 3^630)
+    (by norm_num : (3:ℝ)^630 ≤ 2^1000) k
+  calc
+    _ ≤ ((2:ℝ)^1000)^k * 3^630 * 8 := by gcongr
+    _ = (3^630 * 8 : ℝ) * (2^1000)^k := by ring
+    _ ≤ _ := by
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
 
 lemma sparse_prefix {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)
-    (n l k : ℕ) {a : List ℤ} (ha : Full a) (hlen : a.length = 60*k)
-    (h : ∀ a' : List ℤ, a'.length = 60*(k+n) → Full a' →
-      1 ≤ walk f l (160 + 100*(k+n)) a') :
-    ((1/2:ℝ)^18)^n ≤ walk f (100*n+l) (160+100*k) a := by
+    (n l k : ℕ) {a : List ℤ} (ha : Full a) (hlen : a.length = 630*k)
+    (h : ∀ a' : List ℤ, a'.length = 630*(k+n) → Full a' →
+      1 ≤ walk f l (1060 + 1000*(k+n)) a') :
+    ((1/2:ℝ)^120)^n ≤ walk f (1000*n+l) (1060+1000*k) a := by
   induction n generalizing k a with
   | zero => simpa using h a hlen ha
   | succ n ih =>
-    rw [pow_succ', show 100*(n+1)+l = 100+(100*n+l) by omega]
+    rw [pow_succ', show 1000*(n+1)+l = 1000+(1000*n+l) by omega]
     refine le_trans (mul_le_mul_of_nonneg_right gain_bound (by positivity))
-      (block_lower hf _ 100 _ 60 ha (by omega) (by rw [hlen]; exact sparse_cost k)
+      (block_lower hf _ 1000 _ 630 ha (by omega) (by rw [hlen]; exact sparse_cost k)
       (by positivity) ?_)
     intro a' h' ha'
-    rw [show 160+100*k+100 = 160+100*(k+1) by omega]
+    rw [show 1060+1000*k+1000 = 1060+1000*(k+1) by omega]
     exact ih (k+1) ha' (by omega) (by rw [show k+1+n = k+(n+1) by omega]; exact h)
 
 lemma empty_blocks {f : ℕ → List ℤ → ℝ} (hf : ∀ i a, 0 ≤ f i a)

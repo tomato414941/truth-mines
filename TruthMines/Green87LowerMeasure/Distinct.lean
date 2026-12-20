@@ -52,12 +52,12 @@ lemma Full.cons {a : List ℤ} (ha : Full a) {x : ℤ} (hx : x ∉ diffs a) : Fu
   rw [List.length_cons, pow_succ]
   omega
 
-def keep : ℝ := 999 / 1000
+def keep : ℝ := 9999 / 10000
 
 lemma keep_nonneg : 0 ≤ keep := by norm_num [keep]
 
 lemma one_draw_full (i : ℕ) (g : ℤ → ℝ) (hg : ∀ x, 0 ≤ g x)
-    {a : List ℤ} (ha : Full a) (hsize : (3:ℝ)^a.length * (8/2^i) ≤ 1/1000)
+    {a : List ℤ} (ha : Full a) (hsize : (3:ℝ)^a.length * (8/2^i) ≤ 1/10000)
     {v : ℝ} (hv : 0 ≤ v) (h : ∀ x, Full (x :: a) → v ≤ g x) :
     keep * v ≤ ∑ k ∈ range (2^(i+1)), atom i k * g ((k:ℤ)+1) := by
   have hm := mass_le i (diffs a)
@@ -81,7 +81,7 @@ lemma one_draw_full (i : ℕ) (g : ℤ → ℝ) (hg : ∀ x, 0 ≤ g x)
         exact mul_le_mul_of_nonneg_left (h _ (ha.cons hx)) (atom_nonneg _ _)
 
 lemma draws_full (i j : ℕ) {f : List ℤ → ℝ} (hf : ∀ a, 0 ≤ f a)
-    {a : List ℤ} (ha : Full a) (hs : (3:ℝ)^(a.length+j) * (8/2^i) ≤ 1/1000)
+    {a : List ℤ} (ha : Full a) (hs : (3:ℝ)^(a.length+j) * (8/2^i) ≤ 1/10000)
     {v : ℝ} (hv : 0 ≤ v)
     (h : ∀ a' : List ℤ, a'.length = a.length + j → Full a' → v ≤ f a') :
     keep^j * v ≤ draws i f j a := by
@@ -89,7 +89,7 @@ lemma draws_full (i j : ℕ) {f : List ℤ → ℝ} (hf : ∀ a, 0 ≤ f a)
   | zero => simpa [draws] using h a rfl ha
   | succ j ih =>
     rw [draws, pow_succ', mul_assoc]
-    have hl : (3:ℝ)^a.length * (8/2^i) ≤ 1/1000 := by
+    have hl : (3:ℝ)^a.length * (8/2^i) ≤ 1/10000 := by
       refine le_trans ?_ hs
       gcongr <;> norm_num
     apply one_draw_full i (fun x => draws i f j (x::a))

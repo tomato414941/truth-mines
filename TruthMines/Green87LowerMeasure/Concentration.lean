@@ -10,12 +10,12 @@ namespace Green87
 
 /-- A lower bound uniform in every sufficiently long horizon, in the
 normalized m = 0 summand of the Green–Sawhney lower measure (15.24). -/
-theorem lowerMeasure_concentration (n L : ℕ) (hn : 1 ≤ n) (hL : 160 + 100*n ≤ L)
+theorem lowerMeasure_concentration (n L : ℕ) (hn : 1 ≤ n) (hL : 1060 + 1000*n ≤ L)
     (c : ℝ) (hc : c ≤ 1) :
-    (1/3 : ℝ)^160 * ((1/2 : ℝ)^18)^n ≤ walk (payoff n c) L 0 [] := by
+    (1/3 : ℝ)^1060 * ((1/2 : ℝ)^120)^n ≤ walk (payoff n c) L 0 [] := by
   obtain ⟨l,rfl⟩ := Nat.exists_eq_add_of_le hL
-  rw [Nat.add_assoc 160]
-  refine le_trans ?_ (empty_blocks (payoff_nonneg n c) 160 (100*n+l) 0)
+  rw [Nat.add_assoc 1060]
+  refine le_trans ?_ (empty_blocks (payoff_nonneg n c) 1060 (1000*n+l) 0)
   rw [zero_add]
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   have he : Full [] := by simp [Full, sums]

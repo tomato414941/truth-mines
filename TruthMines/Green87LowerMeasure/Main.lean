@@ -57,13 +57,13 @@ private lemma modes_upper (C : ℤ → ℝ) (hC : ∀ k, C k ≤ C 0) (s : Finse
 
 /-- Let C be the real Fourier coefficients of μ'/h'(0), specified by the
 successive limits in (15.24) and Proposition 15.6. Any nonempty frequency
-set of diameter at most 2^(40n)/32 forces this many distinct positive modes
-in its difference set. For an interval the exponent is 1 − 18/40 = 11/20. -/
+set of diameter at most 2^(370n)/32 forces this many distinct positive modes
+in its difference set. For an interval the exponent is 1 − 120/370 = 25/37. -/
 theorem lowerMeasure_modes (A : ℕ → ℤ → ℝ) (C : ℤ → ℝ)
     (hA : ∀ L k, Tendsto (fun M => coeff exponent L M k) atTop (𝓝 (A L k)))
     (hC : ∀ k, Tendsto (fun L => A L k) atTop (𝓝 (C k)))
     (n : ℕ) (hn : 1 ≤ n) (s : Finset ℤ) (hs : Narrow n s) (hne : s.Nonempty) :
-    (s.card:ℝ) / 2 * ((1/3 : ℝ)^160 * ((1/2 : ℝ)^18)^n) ≤
+    (s.card:ℝ) / 2 * ((1/3 : ℝ)^1060 * ((1/2 : ℝ)^120)^n) ≤
       (modes C s).card * C 0 := by
   have hub (k : ℤ) : C k ≤ C 0 := by
     apply le_of_tendsto_of_tendsto (hC k) (hC 0)
@@ -76,7 +76,7 @@ theorem lowerMeasure_modes (A : ℕ → ℤ → ℝ) (C : ℤ → ℝ)
   rw [← mul_assoc, ← mul_div_assoc, ← sq]
   apply ge_of_tendsto (tendsto_finsetSum (s ×ˢ s)
     (f := fun z L => A L (z.1-z.2)) (fun z _ => hC (z.1-z.2)))
-  filter_upwards [eventually_ge_atTop (160+100*n)] with L hL
+  filter_upwards [eventually_ge_atTop (1060+1000*n)] with L hL
   apply ge_of_tendsto (tendsto_finsetSum (s ×ˢ s)
     (f := fun z M => coeff exponent L M (z.1-z.2)) (fun z _ => hA L (z.1-z.2)))
   exact Eventually.of_forall fun M => coeff_lower hn hL exponent_le hs M

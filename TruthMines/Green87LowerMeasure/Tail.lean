@@ -10,7 +10,7 @@ noncomputable section
 namespace Green87
 open Finset Real
 
-def margin (n : ℕ) (a : List ℤ) := 1 - (2:ℝ)^(40*n) * (1 - tau a)
+def margin (n : ℕ) (a : List ℤ) := 1 - (2:ℝ)^(370*n) * (1 - tau a)
 
 lemma payoff_nonneg (n : ℕ) (c : ℝ) (i : ℕ) (a : List ℤ) : 0 ≤ payoff n c i a := by
   have hh : 0 ≤ renew (i-a.length) := le_trans (by positivity) (renew_lower _)
@@ -27,14 +27,14 @@ lemma terminal (n : ℕ) (hn : 1 ≤ n) {c : ℝ} (hc : c ≤ 1)
   by_cases hv : margin n a ≤ 0
   · have hh := mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg (α:=ℝ) t) hv
     exact le_trans (by linarith [pen_nonneg t]) (payoff_nonneg ..)
-  have hm : 1 - 1 / (2:ℝ)^(40*n) ≤ tau a := by
-    have hh : 1 - tau a ≤ 1 / (2:ℝ)^(40*n) := by
+  have hm : 1 - 1 / (2:ℝ)^(370*n) ≤ tau a := by
+    have hh : 1 - tau a ≤ 1 / (2:ℝ)^(370*n) := by
       rw [le_div_iff₀ (by positivity)]
       unfold margin at hv
       linarith
     linarith
   have hh : 1/2 ≤ tau a := by
-    have ht : (2:ℝ)^1 ≤ 2^(40*n) := pow_le_pow_right₀ (by norm_num) (by omega)
+    have ht : (2:ℝ)^1 ≤ 2^(370*n) := pow_le_pow_right₀ (by norm_num) (by omega)
     rw [pow_one] at ht
     have h := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < 2) ht
     linarith
@@ -51,8 +51,8 @@ lemma terminal (n : ℕ) (hn : 1 ≤ n) {c : ℝ} (hc : c ≤ 1)
     (mul_le_mul hu ht (by norm_num) (by linarith [(Nat.cast_nonneg (α:=ℝ) t)]))
 
 lemma scaled_cost (n t i : ℕ) (a : List ℤ)
-    (hi : i = a.length + 40*n + 140 + t) :
-    ((t:ℝ)+1) * 2^(40*n) * cost i a ≤ (3/4:ℝ)^t / 64 := by
+    (hi : i = a.length + 370*n + 1040 + t) :
+    ((t:ℝ)+1) * 2^(370*n) * cost i a ≤ (3/4:ℝ)^t / 64 := by
   subst i
   simp only [cost, pow_add]
   rw [div_pow]
@@ -61,17 +61,18 @@ lemma scaled_cost (n t i : ℕ) (a : List ℤ)
   rw [div_pow] at he
   field_simp at he
   have h : (4:ℝ)^t = 2^t * 2^t := by rw [← mul_pow]; norm_num
+  refine le_trans (b := (2:ℝ)^10 * 2^t * 3^t) ?_ (by gcongr <;> norm_num)
   nlinarith [mul_le_mul_of_nonneg_right he (by positivity : 0 ≤ (2:ℝ)^t),
     pow_pos (by norm_num : (0:ℝ) < 3) t]
 
 private lemma tail_step (n t i j : ℕ) (a : List ℤ)
-    (hi : i = a.length + 40*n + 140 + t) (f : List ℤ → ℝ)
+    (hi : i = a.length + 370*n + 1040 + t) (f : List ℤ → ℝ)
     (ih : ∀ a' : List ℤ, a'.length = a.length+j →
       (↑(t+1-j) * margin n a' - pen (t+1-j))/4 ≤ f a') :
     ((↑(t+1-j):ℝ)*margin n a - pen (t+1-j) - (3/4:ℝ)^t / 64 * 2^j) / 4 ≤
       draws i f j a := by
   let z := t+1-j
-  apply le_trans _ (draws_affine i j f a (((z:ℝ) - pen z)/4) ((z:ℝ)*2^(40*n)/4)
+  apply le_trans _ (draws_affine i j f a (((z:ℝ) - pen z)/4) ((z:ℝ)*2^(370*n)/4)
     (by positivity) (by
       intro a' h'
       refine le_trans (le_of_eq ?_) (ih a' h')
@@ -79,15 +80,15 @@ private lemma tail_step (n t i j : ℕ) (a : List ℤ)
       ring))
   have hz : (z:ℝ) ≤ (t:ℝ)+1 := by exact_mod_cast Nat.sub_le (t+1) j
   have hp : 0 ≤ cost i a := by unfold cost; positivity
-  have hl : (z:ℝ) * 2^(40*n) * cost i a ≤ (3/4:ℝ)^t / 64 := by
+  have hl : (z:ℝ) * 2^(370*n) * cost i a ≤ (3/4:ℝ)^t / 64 := by
     exact le_trans (by gcongr) (scaled_cost n t i a hi)
   have hm := mul_le_mul_of_nonneg_right hl (by positivity : 0 ≤ (2:ℝ)^j)
   change ((z:ℝ)*margin n a - pen z - (3/4:ℝ)^t / 64 * 2^j) / 4 ≤ _
   unfold margin
-  linarith [show 0 ≤ (z:ℝ) * 2^(40*n) * cost i a by positivity]
+  linarith [show 0 ≤ (z:ℝ) * 2^(370*n) * cost i a by positivity]
 
 lemma tail_lower (n : ℕ) (hn : 1 ≤ n) {c : ℝ} (hc : c ≤ 1)
-    (l t i : ℕ) (a : List ℤ) (hi : i = a.length + 40*n + 140 + t) :
+    (l t i : ℕ) (a : List ℤ) (hi : i = a.length + 370*n + 1040 + t) :
     (t*margin n a - pen t) / 4 ≤ walk (payoff n c) l i a := by
   induction l generalizing t i a with
   | zero => rw [walk_zero]; exact terminal n hn hc t i a (by omega)

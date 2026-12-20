@@ -69,8 +69,8 @@ lemma walk_succ (f : ℕ → List ℤ → ℝ) (l i : ℕ) (a : List ℤ) :
     (∑ j ∈ range (i+2-a.length), draws i (walk f l (i+1)) j a / j.factorial) / exp 1 := by
   simp [walk, killed]
 
-/-- Contribution with τ* ≥ 1 - 2^(-40n), before wrapping log₂ τ* around the circle. -/
+/-- Contribution with τ* ≥ 1 - 2^(-370n), before wrapping log₂ τ* around the circle. -/
 def payoff (n : ℕ) (c : ℝ) (i : ℕ) (a : List ℤ) : ℝ :=
-  if 1 - 1 / (2:ℝ)^(40*n) ≤ tau a then renew (i-a.length) * tau a ^ c else 0
+  if 1 - 1 / (2:ℝ)^(370*n) ≤ tau a then renew (i-a.length) * tau a ^ c else 0
 
 end Green87
