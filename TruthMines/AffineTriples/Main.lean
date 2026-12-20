@@ -1,9 +1,9 @@
 module
 
-public import TruthMines.AffineTriples.Induction
-public import TruthMines.AffineTriples.Extremal
+public import TruthMines.AffineTriples.SharpTriple
+public import TruthMines.AffineTriples.Construction
 
-/-! # A bounded remainder for Green's problem 24 -/
+/-! # The eventual exact answer to Green's problem 24 -/
 
 @[expose] public section
 
@@ -24,8 +24,15 @@ theorem bounded_remainder :
   exact_mod_cast (show 3*((extremal n:ℝ)+n) ≤ (n:ℝ)^2+2*10^56 by linarith only [H])
 
 /-- Eventual exact maximum, including the rounding term at multiples of three. -/
-theorem eventual_exact :
-    ∃ N : ℕ, ∀ n ≥ N, extremal n + n = n^2 / 3 + 1 := by
-  sorry
+theorem eventual_exact (n : ℕ) (hn : 10^84 ≤ n) :
+    extremal n + n = n^2 / 3 + 1 := by
+  apply le_antisymm _ (exact_lower n (by omega))
+  obtain ⟨X,hx,h⟩ := attain n
+  have hw : (10:ℝ)^84 ≤ wt X := by rw [wt,hx]; exact_mod_cast hn
+  have H := sharp_defect X hw
+  rw [defect,hits_copies,wt,hx,← h] at H
+  have hh : 3*(extremal n+n) ≤ n^2+3 := by
+    exact_mod_cast (show 3*((extremal n:ℝ)+n) ≤ (n:ℝ)^2+3 by linarith only [H])
+  omega
 
 end TruthMines.AffineTriples

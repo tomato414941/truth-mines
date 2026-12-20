@@ -62,6 +62,6 @@ theorem low_step {X Y : ISet} {p q s d : ℤ} (hop : Opp p q)
     linarith only [hc,hsq,missing_nonneg X]
   · have hq : 36*wt X ≤ 100*wt (slice X 2 q) := by linarith only [h,hxy]
     have h' := even_close X Y hs hd hop (by omega) hz hw hm hu h hq sq
-    linarith only [h',sq_nonneg (wt X-wt Y)]
+    linarith only [h',sq_nonneg (wt X-wt Y),missing_nonneg X]
 
 end TruthMines.AffineTriples

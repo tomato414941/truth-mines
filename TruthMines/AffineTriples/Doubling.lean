@@ -12,7 +12,7 @@ open scoped Classical
 
 namespace TruthMines.AffineTriples
 
-private theorem outer_chain {X V : ISet} (Y : ISet) (hx : X.Nonempty) (hv : V.Nonempty) :
+theorem outer_chain {X V : ISet} (Y : ISet) (hx : X.Nonempty) (hv : V.Nonempty) :
     hits X Y V 0 ≤ wt Y + (wt X-1)*(wt V-1) := by
   simpa using chain_bound X Y V 0 1 (card_pos.mpr hx) (card_pos.mpr hv)
 

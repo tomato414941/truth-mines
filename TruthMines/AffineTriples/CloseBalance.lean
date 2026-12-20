@@ -33,7 +33,7 @@ theorem trit_large {X : ISet} {s : ℤ} (hs : Turn s)
 
 /-- A scarce parity would force a surplus in the unshifted deficit.
 The covariance estimate uses the upper bound on each trit of a+b. -/
-private theorem costly_minority {a b : Tri} {x y W : ℝ} (ha : 0 ≤ a)
+theorem costly_minority {a b : Tri} {x y W : ℝ} (ha : 0 ≤ a)
     (hax : tot a = x) (hb : tot b = y) (hw : x+y = W)
     (hh : 100*x ≤ 36*W) (hu : ∀ i, 332*W ≤ 1000*(a+b) i) :
     x*W/25 ≤ gap a b x y := by
@@ -56,7 +56,7 @@ private theorem costly_minority {a b : Tri} {x y W : ℝ} (ha : 0 ≤ a)
   rw [← hw] at hc hh ⊢
   linarith only [hc,he,mul_le_mul_of_nonneg_left hh h₀,sq_nonneg x]
 
-private theorem deficit_cap (X : ISet) : defect X ≤ 3*missing X := by
+theorem deficit_cap (X : ISet) : defect X ≤ 3*missing X := by
   have h := trit_sq (bins X 1)
   rw [bins_tot X (Or.inl rfl)] at h
   unfold defect missing

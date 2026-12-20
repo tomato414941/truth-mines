@@ -67,8 +67,8 @@ private theorem normalized_E (X : ISet) (ih : ∀ A, Earlier A X → Estimates A
   have hb := ih (slice X 2 q) (.inl (strictly_smaller hop hx))
   rcases le_total (2*(wt X - wt Y)) (3 * wt (slice X 2 p)) with hl | hl
   · exact low_step hop (turn_mod hd) rfl he hx hxy hz hl hD ha.1 hb.1
-  · exact high_step hop (turn_mod hd) rfl he hx hxy (wt_pos hy) hl hD ha.1 hb.1
-      (hb.2 _ d hd)
+  · exact (high_step hop (turn_mod hd) rfl he hx hxy (wt_pos hy) hl hD ha.1 hb.1
+      (hb.2 _ d hd)).1
 
 /-- Translate the middle set so the shift is zero modulo four and retains
 its residue modulo three. -/

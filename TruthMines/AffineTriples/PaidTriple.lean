@@ -30,28 +30,40 @@ private theorem sorted_bills {X A B C : ISet} {u v w : ℝ} (hb : GoodD B)
 
 /-- At most one of the two lower neighbors of the largest class can consume
 its full allowance. Sort just the three masses and use both directions. -/
+theorem sort_bills {X A B C : ISet} {u v w : ℝ} {P : Prop}
+    (da : GoodD A) (db : GoodD B) (dc : GoodD C)
+    (ha : wt A < wt X) (hb : wt B < wt X) (hc : wt C < wt X)
+    (ab : Bill A B u) (ac : Bill A C v) (bc : Bill B C w)
+    (ht : wt X = wt A + wt B + wt C)
+    (he : -defect X = u + v + w)
+    (resolve : ∀ {L M N : ISet} {s t r : ℝ}, GoodD M →
+      Bill L M s → Bill L N t → Bill M N r →
+      wt M ≤ wt L → wt N ≤ wt M → wt L < wt X →
+      wt X = wt L + wt M + wt N → -defect X = s + t + r → P) : P := by
+  rcases le_total (wt B) (wt A) with h₁ | h₁
+  · rcases le_total (wt C) (wt B) with h₂ | h₂
+    · exact resolve db ab ac bc h₁ h₂ ha
+        (by linarith only [ht]) (by linarith only [he])
+    rcases le_total (wt C) (wt A) with h₃ | h₃
+    · exact resolve dc ac ab bc.flip h₃ h₂ ha
+        (by linarith only [ht]) (by linarith only [he])
+    · exact resolve da ac.flip bc.flip ab h₃ h₁ hc
+        (by linarith only [ht]) (by linarith only [he])
+  · rcases le_total (wt C) (wt A) with h₂ | h₂
+    · exact resolve da ab.flip bc ac h₁ h₂ hb
+        (by linarith only [ht]) (by linarith only [he])
+    rcases le_total (wt C) (wt B) with h₃ | h₃
+    · exact resolve dc bc ab.flip ac.flip h₃ h₂ hb
+        (by linarith only [ht]) (by linarith only [he])
+    · exact resolve db bc.flip ac.flip ab.flip h₃ h₁ hc
+        (by linarith only [ht]) (by linarith only [he])
+
 theorem combine_bills {X A B C : ISet} {u v w : ℝ}
     (da : GoodD A) (db : GoodD B) (dc : GoodD C)
     (ha : wt A < wt X) (hb : wt B < wt X) (hc : wt C < wt X)
     (ab : Bill A B u) (ac : Bill A C v) (bc : Bill B C w)
     (ht : wt X = wt A + wt B + wt C)
-    (he : -defect X = u + v + w) : GoodD X := by
-  rcases le_total (wt B) (wt A) with h₁ | h₁
-  · rcases le_total (wt C) (wt B) with h₂ | h₂
-    · exact sorted_bills db ab ac bc h₁ h₂ ha
-        (by linarith only [ht]) (by linarith only [he])
-    rcases le_total (wt C) (wt A) with h₃ | h₃
-    · exact sorted_bills dc ac ab bc.flip h₃ h₂ ha
-        (by linarith only [ht]) (by linarith only [he])
-    · exact sorted_bills da ac.flip bc.flip ab h₃ h₁ hc
-        (by linarith only [ht]) (by linarith only [he])
-  · rcases le_total (wt C) (wt A) with h₂ | h₂
-    · exact sorted_bills da ab.flip bc ac h₁ h₂ hb
-        (by linarith only [ht]) (by linarith only [he])
-    rcases le_total (wt C) (wt B) with h₃ | h₃
-    · exact sorted_bills dc bc ab.flip ac.flip h₃ h₂ hb
-        (by linarith only [ht]) (by linarith only [he])
-    · exact sorted_bills db bc.flip ac.flip ab.flip h₃ h₁ hc
-        (by linarith only [ht]) (by linarith only [he])
+    (he : -defect X = u + v + w) : GoodD X :=
+  sort_bills da db dc ha hb hc ab ac bc ht he (fun hb => sorted_bills hb)
 
 end TruthMines.AffineTriples

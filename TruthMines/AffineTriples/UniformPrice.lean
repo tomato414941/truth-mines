@@ -61,7 +61,7 @@ theorem even_close (X Y : ISet) {s d p q : ℤ} (hs : Turn s) (hd : d%3 = s)
     (hu : ∀ i, 332*wt X ≤ 1000*bins X s i)
     (h₁ : 36*wt X ≤ 100*wt (slice X 2 p)) (h₂ : 36*wt X ≤ 100*wt (slice X 2 q))
     (hr : (wt X-wt Y)^2 ≤ 1000000*wt X) :
-    extra X Y d ≤ 9/2 - (wt X-wt Y)^2/8 := by
+    extra X Y d ≤ 9/2 - (wt X-wt Y)^2/8 - 3*missing X/2 := by
   have hh : (wt X-wt Y)/4 ≤ wt X/100 := by
     by_contra! h
     linarith only [hr,hw,mul_le_mul_of_nonneg_left hw (wt_nonneg X),
@@ -71,6 +71,6 @@ theorem even_close (X Y : ISet) {s d p q : ℤ} (hs : Turn s) (hd : d%3 = s)
     (fun i => by linarith only [hu i,hh,hw])
     (fun i => hh.trans (six_lower X hs hop hw hm h₁ hu i))
     (fun i => hh.trans (six_lower X hs hop.rev hw hm h₂ hu i))
-  linarith only [G, missing_nonneg X]
+  linarith only [G]
 
 end TruthMines.AffineTriples
