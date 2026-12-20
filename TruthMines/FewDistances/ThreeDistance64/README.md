@@ -144,6 +144,18 @@ geometric reference lemmas are already in
   supplies the weak and strong norm envelopes; the tail constants
   are checked in [TailNormEnvelope.lean](TailNormEnvelope.lean).
 
+- [ExteriorLargeEps.lean](ExteriorLargeEps.lean) applies the half-turn
+  count to actual large-epsilon exterior patches: they have at most 25
+  points. [BipyramidRelabel.lean](BipyramidRelabel.lean) removes the need
+  to supply sorted labels when all three base weights are large.
+- [SmallSectorGeometry.lean](SmallSectorGeometry.lean) certifies the
+  signed tail and central cones. [TailRunGeometry.lean](TailRunGeometry.lean)
+  checks the same-color positivity for physical normers, and
+  [CentralSectorVariation.lean](CentralSectorVariation.lean) checks the
+  growth estimate for consecutive rays in a central chart.
+- [TranslatedSitePacking.lean](TranslatedSitePacking.lean) checks
+  normer separation for the translated site centers.
+
 These are kernel-checked ingredients, not a kernel proof of
 `ThreeDistance64Statement`. A candidate with sixty-five marks must
 be strict ultrametric and have at most five outer groups. The remaining
