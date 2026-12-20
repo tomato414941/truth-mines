@@ -88,14 +88,16 @@ rigid adjoint divisor
 (`L² = -1/2 < 0`, Iitaka dimension `κ(L) = 0`) has strictly positive coefficients on all six
 generators `{E₁ - E₂, E₂ - E₃, E₃ - E₄, E₄, F₁ - F₂, F₂}` of the `6`-dimensional simplicial face
 `H^⊥ ∩ Eff(S̃_d) ⊂ Pic(S̃_d)_ℝ ≅ ℝ⁷` (codimension `𝔟 = 1`), contracting `supp(L)` to `ℙ²_ℚ` with
-projected polarization `ρ_* π*(-K_{S_d}) = 2 H` (equivalently `ρ_* π*(-2 K_{S_d}) = 4 H`).
-Evaluating the polarized cone integral on `ℙ²_ℚ` at `2 H` gives `γ_eff(ℙ², 2 H) = 1 / 2` and
-dividing by `𝔞(S_d, -K_{S_d}) = 3 / 2` yields `α = (1 / 2) / (3 / 2) = 1 / 3` (equivalently
-`γ_eff(ℙ², 4 H) / 𝔞(S_d, -2 K_{S_d}) = (1 / 4) / (3 / 4) = 1 / 3`; note that inserting the
-anticanonical base value `γ_eff(ℙ², -K_{ℙ²}) = γ_eff(ℙ², 3 H) = 1 / 3` of Batyrev–Tschinkel
-Definition 2.3.16 directly into `γ / 𝔞` of §3.4 Step 4 without rescaling from `-K_{ℙ²} = 3 H` to
-`ρ_* π*(-K_{S_d}) = 2 H` would give `2 / 9` rather than `1 / 3`), together with local `Pic(ℙ²_ℚ)`
-convergence factors `λ_p = 1 - p⁻¹`.
+projected polarization `D := ρ_* π*(-K_{S_d}) = 2 H` (equivalently `ρ_* π*(-2 K_{S_d}) = 4 H`,
+`𝔞 D = 3 H = -K_{ℙ²}`). Under height rescaling `H_D = H_H² = H_{-K_{ℙ²}}^{2/3}` on `Y = ℙ²_ℚ`,
+`N_{Y, D}(B) = N_{Y, -K_Y}(B^{3/2})`, and by degree-`-1` homogeneity `𝒳(c L) = c⁻¹ 𝒳(L)` of the
+effective-cone function on `Λ_eff(ℙ²) = ℝ_{≥0} H`, `γ(ℙ²) = 𝒳(-K_{ℙ²}) = 𝒳(𝔞 D) = 1 / 3`
+(Batyrev–Tschinkel Definition 2.3.16) already incorporates the division `𝒳(D) / 𝔞 = (1 / 2) / (3 / 2) = 1 / 3`
+(equivalently `𝒳(4 H) / 𝔞(S_d, -2 K_{S_d}) = (1 / 4) / (3 / 4) = 1 / 3`, matching the radial cone
+factor `∫₀^1 r² dr = 1 / 3` in `volume_realConePos_eq` and Schanuel's `4 / ζ(3) = (1 / 3) · (12 / ζ(3))`
+on `(ℙ²_ℚ, 2 H)` itself; dividing `γ(ℙ²) = 1 / 3` by `𝔞 = 3 / 2` a second time as written in
+Batyrev–Tschinkel §3.4 Step 4 would apply `𝔞⁻¹` twice and give `2 / 9` instead of `1 / 3`), together
+with local `Pic(ℙ²_ℚ)` convergence factors `λ_p = 1 - p⁻¹`.
 -/
 
 open Finset Filter MeasureTheory
@@ -402,14 +404,17 @@ def rationalPointsBoundedHeight (d : ℤ) (B : ℝ) : Set P1112 :=
 /-! ### Batyrev–Tschinkel Leading Constant `c(S_d)` -/
 
 /-- Effective-cone constant `α = 1 / 3` attached to the rigid contraction `ρ : S̃_d → ℙ²_ℚ` of the
-adjoint face `H^⊥ ⊂ Eff(S̃_d)` (`𝔞(S_d, -K_{S_d}) = 3 / 2`, `𝔟(ℚ, S_d, -K_{S_d}) = 1`): evaluating
-the cone integral on `ℙ²_ℚ` at the projected polarization `ρ_* π*(-K_{S_d}) = 2 H` gives
-`γ_eff(ℙ², 2 H) = 1 / 2`, so `α = γ_eff(ℙ², 2 H) / 𝔞(S_d, -K_{S_d}) = (1 / 2) / (3 / 2) = 1 / 3`
-(equivalently `(1 / 4) / (3 / 4) = 1 / 3` for `-2 K_{S_d}` and `4 H`, matching the radial cone
-factor `∫₀^1 r² dr = 1 / 3` in `volume_realConePos_eq`; cf. Peyre, *Astérisque* **299** (2004),
-Definition 4.7, and Lehmann–Sengupta–Tanimoto, *Compos. Math.* **158** (2022), §5, correcting the
-unrescaled `-K_{ℙ²} = 3 H` heuristic `(1 / 3) / (3 / 2) = 2 / 9` of Batyrev–Tschinkel,
-`arXiv:alg-geom/9712002`, Definition 2.3.16 and §3.4 Step 4). -/
+adjoint face `H^⊥ ⊂ Eff(S̃_d)` (`𝔞(S_d, -K_{S_d}) = 3 / 2`, `𝔟(ℚ, S_d, -K_{S_d}) = 1`), derived
+directly from height rescaling on `Y = ℙ²_ℚ` with projected polarization `D := ρ_* π*(-K_{S_d}) = 2 H`
+(`𝔞 D = 3 H = -K_{ℙ²}`, `H_D = H_H² = H_{-K_{ℙ²}}^{2/3}`, so `N_{Y, D}(B) = N_{Y, -K_Y}(B^{3/2})`):
+by degree-`-1` homogeneity `𝒳(c L) = c⁻¹ 𝒳(L)` on `Λ_eff(ℙ²) = ℝ_{≥0} H`,
+`α = 𝒳(D) / 𝔞 = (1 / 2) / (3 / 2) = 𝒳(𝔞 D) = 𝒳(-K_{ℙ²}) = 1 / 3` (equivalently `(1 / 4) / (3 / 4) = 1 / 3`
+for `-2 K_{S_d}` and `4 H`, matching the radial cone factor `∫₀^1 r² dr = 1 / 3` in
+`volume_realConePos_eq` and Schanuel's `(1 / 3) · (12 / ζ(3)) B^{3/2} = (4 / ζ(3)) B^{3/2}` on
+`(ℙ²_ℚ, 2 H)` itself). Note that Batyrev–Tschinkel (`arXiv:alg-geom/9712002`, Definition 2.3.16
+and §3.4 Step 4) define `γ(Y) = 𝒳(-K_Y) = 1 / 3`—which already incorporates `𝔞⁻¹`—and divide by
+`𝔞 = 3 / 2` a second time to write `2 / 9`; `alphaBT` and `batyrevTschinkelConstant` incorporate
+this explicit height-rescaling correction. -/
 def alphaBT : ℝ :=
   1 / 3
 
