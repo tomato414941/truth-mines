@@ -10,12 +10,16 @@ public import Mathlib.Data.Nat.Log
 public import Mathlib.Logic.Relation
 
 /-!
-# Linear-Logarithmic Saturation of Bipartite-Upper Triangle-Completion Chains
+# `O(|U| log |U|)` Saturation of Auxiliary Triangle-Completion Chains
 
-Proves a self-contained component-minimum and diameter-halving bound (formalizing the
-auxiliary-graph saturation step of Sandra Kiefer & Pascal Schweitzer, *Logical Methods in Computer
-Science* **15**(2):19, 2019, Lemma 3.13) for sequences of auxiliary graphs on `U ⊕ U` with no
-lower-to-lower edges and triangle closure.
+Proves a self-contained `2 * |U| * (Nat.clog 2 |U| + 3)` component-minimum and diameter-halving
+chain-length bound for strictly increasing sequences `H : Fin K → SimpleGraph (U ⊕ U)` of graphs on
+`U ⊕ U` that have no lower-to-lower edges (`NoLowerEdges`, permitting upper-to-upper and
+upper-to-lower edges) and satisfy consecutive-step triangle closure
+`triComplete (H j) ≤ H (j + 1)`. This serves as a simpler `O(|U| log |U|)` substitute for the
+`O(|U|)` minimal-counterexample bound of Sandra Kiefer & Pascal Schweitzer (*Logical Methods in
+Computer Science* **15**(2):19, 2019, Lemma 3.13), which still suffices for the `O(n² / log n)`
+pair-refinement bound once `|U| ≤ n^{4/3}`.
 -/
 
 @[expose] public section

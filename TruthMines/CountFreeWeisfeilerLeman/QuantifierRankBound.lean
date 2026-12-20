@@ -7,9 +7,9 @@ public import TruthMines.CountFreeWeisfeilerLeman.HigherDimProjection
 
 Transfers the `d ≥ 3` count-free Weisfeiler–Leman stabilization bounds (`HigherDimProjection.lean`)
 to `(d + 1)`-variable count-free first-order logic `LFormula σ (d + 1)` (`k = d + 1 ≥ 4`),
-establishing the first non-trivial `o(n^{k-1})` quantifier-rank upper bounds for fixed `k ≥ 4`
-(with explicit non-asymptotic bounds retaining the `3 n^{k-3} + k` additive term for variable `k`)
-and answering the open question posed by:
+establishing the first `o(n^{k-1})` quantifier-rank upper bounds for each fixed `k ≥ 4` (with
+explicit non-asymptotic bounds retaining the `3 n^{k-3} + k` additive term for variable `k`, while
+leaving the gap to the `Ω(n^{(k-1)/2})` lower bound open) on the open question posed by:
 
 * Sandra Kiefer & Pascal Schweitzer, *Logical Methods in Computer Science* **15**(2):19 (2019),
   Section 5; and
@@ -1156,11 +1156,11 @@ theorem exists_separating_Lk_sentence_uniform {σ : RelSignature} {k : ℕ} (hk 
     (cfwl_stabilizes_uniform A hd3 hn) hφ₀ hsep₀
 
 /-- **Factorial-Divided Count-Free `L^k` Quantifier-Rank Upper Bound (`k ≥ 4`, `n ≥ max 2 (k - 3)`)**:
-Answers the `L^k` (`k ≥ 4`) quantifier-rank open question of Kiefer & Schweitzer (*LMCS*
-**15**(2):19, 2019, Section 5) and Grohe, Lichter & Neuen (*ACM TOCL* **26**(1), Article 6, 2025,
-Section 7), establishing a separating closed sentence `ψ ∈ L^k(σ)` of quantifier rank at most
-`3 * n ^ (k - 3) + 30 * n ^ (k - 1) / ((k - 3)! * Nat.log 2 n) + k` (which for each fixed `k ≥ 4`
-is `O(n^{k-1} / log n) = o(n^{k-1})`). -/
+Establishes the first `o(n^{k-1})` quantifier-rank upper bound (for each fixed `k ≥ 4`) on the
+open question of Kiefer & Schweitzer (*LMCS* **15**(2):19, 2019, Section 5) and Grohe, Lichter &
+Neuen (*ACM TOCL* **26**(1), Article 6, 2025, Section 7), producing a separating closed sentence
+`ψ ∈ L^k(σ)` of quantifier rank at most
+`3 * n ^ (k - 3) + 30 * n ^ (k - 1) / ((k - 3)! * Nat.log 2 n) + k`. -/
 theorem exists_separating_Lk_sentence_factorial {σ : RelSignature} {k : ℕ} (hk : 4 ≤ k)
     {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty W]
     (A : RelStructure σ V) (B : RelStructure σ W)

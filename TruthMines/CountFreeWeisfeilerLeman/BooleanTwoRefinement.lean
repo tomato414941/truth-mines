@@ -14,18 +14,18 @@ public import TruthMines.CountFreeWeisfeilerLeman.AuxTriangleBound
 /-!
 # Upper Bound `15 n² / log₂ n` on Boolean-Multiplicative `2`-Refinement Sequences
 
-Establishes a game-free, non-asymptotic upper bound `m ≤ 15 * n ^ 2 / Nat.log 2 n` (`n = |V| ≥ 2`)
-on the length `m` of every strictly refining sequence `ψ 0, ψ 1, ..., ψ m` of equality-compatible,
-converse-equivalent, Boolean-multiplicative pair colorings over `V × V`.
+Establishes a direct, game-free, non-asymptotic upper bound `m ≤ 15 * n ^ 2 / Nat.log 2 n`
+(`n = |V| ≥ 2`) on the length `m` of every strictly refining sequence `ψ 0, ψ 1, ..., ψ m` of
+equality-compatible, converse-equivalent, Boolean-multiplicative pair colorings over `V × V`.
 
-Unlike the 2-player game formulation of Sandra Kiefer & Pascal Schweitzer (*Logical Methods in
-Computer Science* **15**(2):19, 2019, Sections 3–4), which inserts multi-round stabilization
-clean-up phases and therefore applies to standalone `2`-WL runs rather than arbitrary pre-given
-pair-refinement sequences, this proof works directly on arbitrary Boolean-multiplicative
-`2`-refinement sequences (including 2D coordinate slices of higher-dimensional count-free `d`-WL
-runs where external coordinate splits occur alongside Boolean relational composition steps), using
-an unconditional two-step intersection-vs-union triangle closure
-`triComplete (AuxGraph s) ≤ AuxGraph (s + 2)` and `AuxTriangleBound`.
+While the interactive 2-player game of Sandra Kiefer & Pascal Schweitzer (*Logical Methods in
+Computer Science* **15**(2):19, 2019, Sections 3–4) also yields an asymptotic `O(n² / log n)` bound
+for such sequences by monotonicity of clean-up responses, here we avoid formalizing the two-player
+game and clean-up strategy altogether: non-quiet steps near diagonal vertex splits occur at most
+`3 (n - 1)` times, quiet large splits (`≥ τ`) increase row/column diversity potential by at least
+`τ`, and quiet small splits (`< τ`) drive two-step auxiliary-graph triangle closure
+`triComplete (auxGraphOf 𝒯 ψ₀) ≤ auxGraphOf 𝒯 ψ₂`, bounded via `2`-spaced subsequence extraction
+and `AuxTriangleBound`.
 -/
 
 @[expose] public section
