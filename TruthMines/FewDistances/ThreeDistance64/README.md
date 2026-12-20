@@ -114,6 +114,12 @@ geometric reference lemmas are already in
   [UnitTransversal.lean](UnitTransversal.lean) then proves the exact
   profile one plus four sixteens from the sixteen-per-group cap at
   unit top scale, without assuming a four-color affine chart.
+- [BipyramidBalance.lean](BipyramidBalance.lean) extracts the positive
+  base–apex dependence from an equilateral pentad. The axial chart
+  and [ProjectedExterior.lean](ProjectedExterior.lean) certify strict
+  convex position at every strict tilt, with weak orientation signs
+  persisting up to each admissible boundary
+  ([ProjectionOrientation.lean](ProjectionOrientation.lean)).
 
 These are kernel-checked ingredients, not a kernel proof of
 `ThreeDistance64Statement`. A candidate with sixty-five marks must
