@@ -63,11 +63,16 @@ geometric reference lemmas are already in
 - [MetricReduction.lean](MetricReduction.lean): strict ultrametric
   triangle law, label stability, and signed-centre separation and
   diameter estimates.
-- [LinePacking.lean](LinePacking.lean): the one-dimensional weighted
-  fibre bound used in the box argument.
+- [Hierarchy.lean](Hierarchy.lean): strict ultrametric group and site
+  relations, and label constancy across unit-edge components.
+- [SignedPacking.lean](SignedPacking.lean): the exact signed packing bound
+  for separated cells, expressed in linear coordinates of an arbitrary
+  finite-dimensional real norm. It uses finite box centering and is
+  independent of the Gaussian marginal inequality.
 - [AngularArithmetic.lean](AngularArithmetic.lean): central credit
   comparisons and the exact tail constants.
 
-These modules are local checked ingredients. The full packing comparison,
-projection geometry, and their final assembly into
-`ThreeDistance64Statement` are not yet verified in Lean.
+These are kernel-checked ingredients, not a kernel proof of
+`ThreeDistance64Statement`. Applying the packing result to every ratio
+case, the projected pentad geometry, and final assembly remain open in
+the formalization.
