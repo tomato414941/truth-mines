@@ -1,6 +1,6 @@
 # An unrestricted Gaussian cancellation estimate for sphere packings
 
-The formal targets in [Arc.lean](Arc.lean) concern **arbitrary finite configurations** in real dimension $2m$. This draft describes how the second target would supply the missing cancellation step in a strict density bound. The application below is a mathematical argument using external results. The Lean scope ends at the finite inequality.
+[The finite theorem](Arc.lean) gives exponential cancellation for **arbitrary finite configurations** in real dimension $2m$. [The periodic theorem](Periodic.lean) deduces the required bound for the entire sum over translates or constructs a pair of positive measures with an enlarged normalized gap. Both are unconditional Lean theorems. The final density deduction uses external results to prove a strict asymptotic density bound. That deduction is outside the Lean claim.
 
 ## Comparison and notation
 
@@ -13,7 +13,7 @@ M_X=\max\left(1,\sup_{t>0,\ u\ge0,\ \|u\|_2=1}
 \frac{\sum_{i,j} u_i u_j K_t(X_i-X_j)}{1+t^{-m}}\right).
 $$
 
-Take $M_\varnothing=1$. The numerator is bounded by $(\sum_i u_i)^2\le N$ for unit vectors. The theorem on the arc seeks
+Take $M_\varnothing=1$. The numerator is bounded by $(\sum_i u_i)^2\le N$ for unit vectors. The finite estimate is
 
 $$
 a^m |S_X(a+ib)| \le 2M_XN\exp\left(-m(1-b)^2/8\right)
@@ -21,6 +21,59 @@ a^m |S_X(a+ib)| \le 2M_XN\exp\left(-m(1-b)^2/8\right)
 $$
 
 whenever $0<a\le1/256$ and $e^{-7/(2a)}\le1-b\le a^2/2$. The theorem imposes no separation assumption. Separation enters the application through the following uniform control of $M_X$.
+
+## Proof of the finite estimate
+
+First take $a^2+b^2=1$, $b\ge10a>0$, and set $D=b/a$, $\ell=(1-b)/a=a/(1+b)$. For an ordered pair $x,x'$ put $v=x-x'$ and $u=(x+x')/2$. Use the two sums of Gaussian packets
+
+$
+F(w)=K_{\ell/2}(w)\sum_{y\in X}e^{2\pi i\langle y,w\rangle},\qquad
+H(w)=\sum_{x,x'\in X}K_{\ell/2}(v)K_{D/2}(w-v)e^{2\pi i\langle u,w\rangle}.
+$
+
+Since $D+\ell=1/a$, the product of the two frequency Gaussians is centered at $bv$. The remaining factor in the difference variable is $K_{a/2}(v)$ after including the coefficient of $H$. Thus [the mixed integral](Cross.lean) satisfies
+
+$
+\int H\overline F=(2a)^m\sum_y\left|\sum_x K_{a+ib}(x-y)\right|^2
+\ge \frac{(2a)^m}{N}|S_X(a+ib)|^2
+$
+
+for $N>0$. The empty case is immediate. The squared norm of $F$ is $\ell^{-m}\sum_{x,y}K_{1/\ell}(x-y)\le2M_XN\ell^{-m}$.
+
+In the squared norm of $H$, compare two pairs $x,x'$ and $y,y'$ with corresponding variables $v,u$ and $v',u'$. After removing their coefficients, the modulus of the integral of the packet product is
+
+$
+D^{-m}K_{D/4}(v-v')K_{1/D}(u-u')
+=D^{-m}K_C(v-v')\sqrt{K_{1/D}(x-y)K_{1/D}(x'-y')},
+\qquad C=\frac{D-1/D}4 .
+$
+
+The geometric mean is at most the arithmetic mean. Both endpoint terms have the same total by swapping each pair. For the first, fix $x,y$. The matrix in $x',y'$ with entries $K_C(v-v')$ has row and column sums at most $2M_X$. Indeed $C/2\ge1$ and, for *any* center $s$, taking $h_i=K_{C/2}(X_i-s)$ gives
+
+$
+\left(\sum_i h_i^2\right)^2
+ \le \sum_{i,j}h_ih_jK_{C/2}(X_i-X_j)
+ \le 2M_X\sum_i h_i^2.
+$
+
+For the first inequality expand the middle summand as $h_i^2h_j^2 e^{\pi C\langle X_i-s,X_j-s\rangle}$. The linear term of the tangent bound $e^u\ge1+u$ sums to a squared norm times $\pi C$. This is [shifted](Shift.lean).
+
+[Weighted Cauchy–Schwarz](Schur.lean) now leaves a quadratic form at $1/D$ on the vector with entries $(\sum_{x'} K_\ell(x-x'))^{1/2}$. Using real control at $1/D$ and $\ell$ yields
+
+$
+\|H\|_2^2 \le D^{-m}\,2M_X^3(1+D^m)(1+\ell^{-m})N
+\le 8M_X^3N\ell^{-m}.
+$
+
+Combining the integral bounds and using $2a\ell=2(1-b)=|a+ib-i|^2$ gives [the circle estimate](Circle.lean), $|z-i|^m |S_X(z)|\le2M_X N$.
+
+For [the analytic step](Strip.lean), write $z=i+1/w$, $w=x+iy$ and take $x\ge12$, $0\le y\le1/2$. The bottom and top edges correspond to $b=1$ and the unit circle. Multiplying $w^{-m}S_X(z)$ by $\exp(-mi\exp(4(12-w)))$ adds a log-modulus term $-m e^{4(12-x)}\sin(4y)$. This is nonpositive throughout the strip. On the left edge it pays for the absolute-value loss $(|w|/x)^m$, since $|w|\le x+y$ and $\sin(4y)\ge y$. For $m\ge1$, choose a right edge past both the evaluation point and $N$. There $|S_X(z)|\le N^2$ suffices. The maximum modulus principle gives
+
+$
+|w|^{-m}|S_X(z)|\le 2M_XN\exp\big(m e^{4(12-x)}\sin(4y)\big).
+$
+
+For $d=1-b$ and $R=a^2+d^2$ in (1), $x=a/R$ and $y=d/R$ lie in this strip. The hypotheses imply $d\le a/8$ and $80+7/(2a)\le4a/R$, so $32 e^{4(12-x)}\le d$. The exponential cost per $m$ is at most $d^2/(8R)$. Multiplication by $(a|w|)^m$ gains at least $d^2/(2R)$ per $m$ in the exponent, since $(a|w|)^2=1-d^2/R$. This proves (1), including $m=0$ by the absolute-value bound.
 
 ## The weighted crossing pair retains the diagonal
 
@@ -45,11 +98,40 @@ f(t)=\sum_{i\ne j}u_i u_jK_t(X_i-X_j),\qquad
 G(t)=t^{-m}\big(1+f(1/t)\big).
 $$
 
-Indeed the ordinary Gaussian Fourier integral applied term by term gives the second equality. **The diagonal stays in the Fourier density.** It supplies exactly $\sum u_i^2=1$ inside the parentheses. Only $\mu$ omits the diagonal. Both transforms are finite for every $t>0$, and $\operatorname{supp}\mu\subset[q_m,\infty)$. This is the crossing relation of [PW §1](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L156-L182). The dual measure need have neither a gap nor an atom at zero.
+Indeed the ordinary Gaussian Fourier integral applied term by term gives the second equality. **The diagonal stays in the Fourier density.** It supplies exactly $\sum u_i^2=1$ inside the parentheses. Only $\mu$ omits the diagonal. Both transforms are finite for every $t>0$, and $\operatorname{supp}\mu\subset[q_m,\infty)$. [Measures.lean](Measures.lean) and [Spectrum.lean](Spectrum.lean) construct these measures and prove the identities. This is the crossing relation of [PW §1](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L156-L182). The dual measure need have neither a gap nor an atom at zero.
 
-If $f=0$ the quotient is at most one. Otherwise $0<L=\sup_{t>0} t^m f(t)<\infty$ by the gap and finiteness. Setting $s=L^{1/m}$ gives normalized transforms $f(sz)$ and $s^{-m}G(z/s)$, with gap at least $s q_m$ and normalized supremum one. These meet *all* hypotheses of [PW Proposition 1](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L208-L248). Thus $\limsup s q_m\le p$. In particular, for each fixed $c>0$, no subsequence of sets and unit vectors can have $L\ge e^{cm}$. Since the quotient defining $M_X$ is at most $(1+Lt^{-m})/(1+t^{-m})\le\max(1,L)$, any failure of (2) would give such a subsequence by taking approximate witnesses to the supremum. No dimension-dependent net over test vectors or scales is needed.
+If $f=0$ the quotient is at most one. Otherwise $0<L=\sup_{t>0} t^m f(t)<\infty$ by the gap and finiteness. Setting $s=L^{1/m}$ gives normalized transforms $f(sz)$ and $s^{-m}G(z/s)$, with gap at least $s q_m$ and normalized supremum one. These meet *all* hypotheses of [PW Proposition 1](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L208-L248). Thus $\limsup s q_m\le p$. In particular, for each fixed $c>0$, no subsequence of sets and unit vectors can have $L\ge e^{cm}$. Since the quotient defining $M_X$ is at most $(1+Lt^{-m})/(1+t^{-m})\le\max(1,L)$, any failure of (2) would give such a subsequence by taking approximate witnesses to the supremum. Equivalently, one can use a fixed gap strictly between $p$ and $e^c p$ on the offending subsequence, since the support condition is monotone in the specified gap. No dimension-dependent net over test vectors or scales is needed.
 
-## From an endpoint sequence to one fixed arc
+[Gap.lean](Gap.lean) proves the precise finite implication used here. For $D\ge1$, if $M_X>D^m$ then there are two positive Borel measures on $\mathbb R$ satisfying the above crossing relation with gap $Dq_m$ and normalized supremum exactly one. The proof dilates the finite configuration by $\sqrt{s}$, constructs both measures and checks integrability and support. It needs no assumption about other configurations.
+
+## Transfer to a fixed periodic arc
+
+The following passage is formalized in [Window.lean](Window.lean) and [Periodic.lean](Periodic.lean). Set
+
+$
+U=\{z=a+ib:1/1024<a<1/256,\ e^{-850}<1-|b|<1/2097152\},\qquad
+\lambda=e^{-1700}/8 .
+$
+
+This is an open neighborhood of both compact subarcs on [the right edge of the PW strip](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L250-L290) with $257\le |Y|\le259$. Indeed for positive height $b=\tanh(\pi Y/2)$ and $a=b/Y$. Then $1-b=2/(e^{\pi Y}+1)$ lies between the displayed bounds, since $700<\pi Y<850$ and $e^{700}\ge700^3/6$. Negative heights give the complex conjugates. Throughout $U$, (1) or its conjugate applies. Subtraction of the diagonal adds at most $Na^m\le Ne^{-\lambda m}$ to the normalized estimate.
+
+Let $P:\mathbb Z^d\to\mathbb R^{2m}$ be an additive period map, and let $X_1,\ldots,X_N$ be arbitrary representatives. Suppose distinct indexed centers $P(v)+X_i$ are separated by at least $\sqrt{mq/\pi}$, $q>0$, $m\ge1$. Define
+
+$
+A_z(g)=\sum_{i,j=1}^N K_z(P(g)+X_i-X_j).
+$
+
+The theorem **periodic_arc_or_larger_gap** proves that at least one of the following holds.
+
+* For every $z=a+ib\in U$, both the real and complex sums over $g$ converge absolutely, and
+  $
+  a^m\left|\sum_{g\in\mathbb Z^d} A_z(g)-N\right|\le3N e^{-\lambda m/2}.
+  $
+* There exists a pair of positive measures satisfying the normalized crossing conditions of PW Proposition 1 with gap $e^{\lambda/2}q$.
+
+To see this, suppose the second alternative fails. The control of each finite restriction is at most $e^{\lambda m/2}$. Retain all translates in the box $\{0,\dots,k\}^d$. For every fixed displacement $g$, the number of pairs with this displacement divided by the box cardinality is at most one and tends to one. [Boxes.lean](Boxes.lean) proves this by squeezing between an interior box and the full box. The averages of the nonnegative $A_a$ over box pairs divided by the box cardinality are bounded by $e^{\lambda m/2}(1+a^{-m})N$. Every partial sum of $A_a$ is therefore bounded by the same constant in the limit. Since $|A_z(g)|\le A_a(g)$, dominated convergence gives the claimed transfer at fixed dimension. This includes arbitrarily many translates. Full rank is allowed and no basis conditioning enters the bound.
+
+## External application to the density exponent
 
 Suppose the unrestricted density has $\limsup\Delta_n^{2/n}=e/(2\pi)$. This is the only endpoint to exclude by [PW §8](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L580-L612). At each dimension on the sequence take a periodic packing within a factor two of the supremum, using the fixed-dimension periodic approximation there. Rescale to minimum separation at least $r=\sqrt n/\pi$. If $\rho$ counts centers per volume, the packing fraction is $\rho V_n(r/2)^n$. Since $nV_n^{2/n}\to 2\pi e$, we have $\log\rho=o(n)$. An odd-dimensional subsequence can be made even by stacking copies at spacing $r$ and dilating by $\sqrt{(n+1)/n}$. The new density of centers is $\rho r^{-1}(n/(n+1))^{(n+1)/2}$, still of logarithm $o(n)$. The resulting separation gives $q=p$.
 
@@ -59,26 +141,14 @@ $$
 \sup_{t>0}t^mf(t)=1,\qquad q\to p,\qquad \nu(\{0\})=\rho/L=e^{o(m)}.
 $$
 
-Here and below $f$ and $\nu$ denote the normalized objects. Formula (2) now applies uniformly to every finite subset of these dilated configurations.
+Here $f$ and $\nu$ denote the normalized objects. The second alternative of the periodic theorem is impossible infinitely often. Otherwise PW Proposition 1 would give $e^{\lambda/2}p\le p$ along that subsequence. The first alternative now applies. Dividing by $N$ gives the per-center off-diagonal sum $f$. The compact pair of arcs lies strictly inside $U$. Continuity of $Z$ therefore supplies a fixed $\epsilon_1>0$ on which the displaced arcs remain inside $U$. Absorbing the factor three for large $m$, we get
 
-At fixed $m$, retain all translates in the period-index box $\{-k,\dots,k\}^{2m}$. For each displacement of period indices $d\in\mathbb Z^{2m}$, the relative pair count is $\prod_j(1-|d_j|/(2k+1))_+$. It tends to one and is bounded by one. Absolute Gaussian summability over periods at every fixed $a>0$ permits passage to the limit in $S_X(z)/N$, giving $1+f(z)$. Thus (1) and (2) apply per center, with a common $e^{o(m)}$ loss. This passage takes $k\to\infty$ before $m\to\infty$.
+$
+(\Re z)^m |f(z)|\le e^{-\eta m},\qquad \eta=\lambda/4,\quad
+z=Z(1+\epsilon-iY),\quad 257\le |Y|\le259,\quad |\epsilon|\le\epsilon_1 .
+$
 
-Use the positive heights $257\le Y\le259$ and their negatives. On [the right edge of the PW strip](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L250-L290) at positive height, $b=\tanh(\pi Y/2)$ and $a=b/Y$. We have $b>1/2$, $a<1/256$ and
-
-$$
-e^{-7/(2a)}< e^{-\pi Y} \le 1-b = \frac{2}{e^{\pi Y}+1}
- < 2e^{-\pi Y}<\frac1{8Y^2}<\frac{a^2}{2}.
-$$
-
-The penultimate inequality follows from $e^{\pi Y}>(\pi Y)^3/6>16Y^2$. These strict inequalities persist on a closed neighborhood of the compact arc. Shrink it so $1-b\ge d=e^{-259\pi}/2>0$ throughout the positive part. Use complex conjugation for the negative part. Passing to $f$ costs at most $a^m$ after normalization. Consequently, with $\eta=d^2/16$, for every sufficiently large $m$ we have
-
-$$
-(\Re z)^m|f(z)|\le e^{-\eta m},\qquad
-z=Z(1+\epsilon-iY),\quad 257\le |Y|\le259,\quad |\epsilon|\le\epsilon_1
-\tag{3}
-$$
-
-for a fixed $\epsilon_1>0$. The height stays fixed as $m$ grows. This replaces the conclusion of PW §11.
+The height stays fixed as $m$ grows. This replaces the conclusion of PW §11.
 
 ## Why the high arc still gives a strict saving
 
@@ -119,4 +189,4 @@ For $Y\to\infty$ and $y\to0$ the term $-\kappa y^2/(1+y^2)$ in the boundary datu
 
 After fixing the arc, profile and $\tau$, choose $\epsilon>0$ small enough for all these estimates, with $\kappa\epsilon/2>(1/2+2\tau)\epsilon^2$ and cubic error at most $\tau\epsilon^2/2$. Finally take $m$ large. The atom and positivity give a lower bound $e^{-m(1/2+\tau)\epsilon^2}$ on the low integral. The total and high bounds give an upper bound $2e^{-m(1/2+2\tau)\epsilon^2}$. This is the contradiction of [§16](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L1120-L1152).
 
-Thus the proposed finite theorem, together with the cited external results, would imply $\limsup_n\Delta_n^{2/n}<e/(2\pi)$. This would separate the unrestricted packing exponent from the two-point linear programming rate. The size of the improvement, existence of a limiting exponent and its value are separate questions.
+Thus the periodic theorem, together with the cited external results and the above analytic argument, implies $\limsup_n\Delta_n^{2/n}<e/(2\pi)$. This separates the unrestricted packing exponent from the two-point linear programming rate. The size of the improvement, existence of a limiting exponent and its value are separate questions.
