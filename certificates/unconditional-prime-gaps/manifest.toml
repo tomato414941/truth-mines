@@ -1,0 +1,55 @@
+schema_version = 1
+family = "unconditional-prime-gaps"
+description = "Exact rational evaluation of the six active terms of the 49-site sieve denominator"
+
+[[claims]]
+id = "denom49-active-tree"
+summary = "The active sum lies strictly between -104441498/10^8 and -5500199/10^8"
+tier = "heavy"
+lean_reduction = [
+  "TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveKernels",
+  "TruthMines.UnconditionalPrimeGaps.Witness49BgCert",
+  "TruthMines.UnconditionalPrimeGaps.Denom49TreeDecomp",
+  "TruthMines.UnconditionalPrimeGaps.UnconditionalPrimeGap240",
+]
+
+[[claims.inputs]]
+path = "witness49.json"
+sha256 = "1c24c6530ee5b0863b32984aab00dd25c829ccf4174ba813b961343268abdc13"
+
+[[claims.build]]
+name = "match-lean-witness"
+argv = ["python3", "-E", "-B", "-O", "bind.py", "{build_dir}/input"]
+timeout_seconds = 30
+
+[[claims.build]]
+name = "compile-exact-checker"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Werror", "-pthread", "verify_active_tree.cpp", "-lgmpxx", "-lgmp", "-o", "{build_dir}/tree"]
+timeout_seconds = 180
+
+[[claims.checks]]
+name = "reject-altered-probe"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "bind.py", "{build_dir}/invalid", "--tamper"]
+expect_exit = 3
+expect_stderr_contains = ["witness mismatch in cnHZ49"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "reject-stricter-false-background-bound"
+kind = "negative"
+argv = ["{build_dir}/tree", "{build_dir}/input", "--false-v0"]
+expect_exit = 2
+expect_stderr_contains = ["background interval rejected"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "exact-denominator"
+kind = "positive"
+argv = ["{build_dir}/tree", "{build_dir}/input"]
+timeout_seconds = 19800
+expect_stdout_contains = [
+  "PASS arithmetic and integral controls", "v0_49 [", "v1ll_49 [", "vL_49 [",
+  "v2lh_49 [", "v2hh_49 [", "v3_49 [", "v4_2h_49 [", "vActive49 [",
+  "PASS Denom49ActiveTreeCert",
+]

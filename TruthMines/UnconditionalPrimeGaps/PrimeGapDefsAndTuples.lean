@@ -16,15 +16,13 @@ import Mathlib.Order.Filter.AtTopBot.Basic
 Self-contained standard-model definitions and transfer theorems for unconditional bounded prime
 gaps (`TruthMines.UnconditionalPrimeGaps`):
 
-1. `nthPrime`, `primeGap`, `BoundedPrimeGapAtMost m B` ($H_m \le B$), `TwinPrimeConjecture`,
-   `IsAdmissibleTuple`, and `DHL k j`, with exact equivalence
-   `boundedPrimeGapAtMost_one_two_iff_twinPrimeConjecture` and general pigeonhole transfer
-   `boundedPrimeGapAtMost_of_dhl`.
+1. `nthPrime`, `primeGap`, `BoundedPrimeGapAtMost m B` ($H_m \le B$), `IsAdmissibleTuple`,
+   `DHL k j`, and the pigeonhole transfer `boundedPrimeGapAtMost_of_dhl`.
 2. `exists_wheel_translate_coprime`: Chinese Remainder Theorem W-trick basepoint existence — for
    every admissible tuple `H` and squarefree wheel modulus `W`, there exists `v₀ ∈ [1, W]` such
    that `Nat.Coprime (v₀ + h) W` for all `h ∈ H`.
-3. Linear-time omitted-residue witness certification for the narrowest admissible `49`-tuple
-   `narrowTuple49` of minimal diameter `D(49) = 240` (Engelsma / Sutherland / OEIS A008407), giving
+3. Omitted-residue certification for an admissible `49`-tuple `narrowTuple49`
+   of diameter `240`, giving
    `boundedPrimeGapAtMost_240_of_dhl49 : DHL 49 2 → BoundedPrimeGapAtMost 1 240`.
 -/
 
@@ -48,10 +46,6 @@ noncomputable def primeGap (m n : ℕ) : ℕ :=
 def BoundedPrimeGapAtMost (m B : ℕ) : Prop :=
   ∃ᶠ n in atTop, primeGap m n ≤ B
 
-/-- The **Twin Prime Conjecture**: arbitrarily large primes `p` have `p + 2` also prime. -/
-def TwinPrimeConjecture : Prop :=
-  ∀ N : ℕ, ∃ p ≥ N, Nat.Prime p ∧ Nat.Prime (p + 2)
-
 /-- An integer shift set `H ⊆ ℕ` is admissible if for every prime `p`, the reductions of `H`
 modulo `p` omit at least one residue class (`(H.image (· % p)).card < p`). -/
 def IsAdmissibleTuple (H : Finset ℕ) : Prop :=
@@ -62,10 +56,6 @@ infinitely many translates `n + H` contain at least `j` primes. -/
 def DHL (k j : ℕ) : Prop :=
   ∀ H : Finset ℕ, H.card = k → IsAdmissibleTuple H →
     ∃ᶠ n in atTop, j ≤ (H.filter (fun h => Nat.Prime (n + h))).card
-
-lemma boundedPrimeGapAtMost_mono {m B₁ B₂ : ℕ} (hB : B₁ ≤ B₂)
-    (h : BoundedPrimeGapAtMost m B₁) : BoundedPrimeGapAtMost m B₂ :=
-  h.mono fun _ hn => hn.trans hB
 
 lemma infinite_setOf_prime : {p : ℕ | Nat.Prime p}.Infinite :=
   Set.infinite_iff_exists_gt.mpr fun n =>
@@ -83,57 +73,6 @@ lemma id_le_nthPrime (n : ℕ) : n ≤ nthPrime n :=
 
 lemma nthPrime_count {p : ℕ} (hp : Nat.Prime p) : nthPrime (Nat.count Nat.Prime p) = p :=
   Nat.nth_count hp
-
-lemma count_lt_of_nthPrime_lt {n q : ℕ} (hq : Nat.Prime q) (hlt : nthPrime n < q) :
-    n < Nat.count Nat.Prime q := by
-  rw [← nthPrime_strictMono.lt_iff_lt, nthPrime_count hq]
-  exact hlt
-
-lemma nthPrime_le_of_prime_gt {n q : ℕ} (hq : Nat.Prime q) (hlt : nthPrime n < q) :
-    nthPrime (n + 1) ≤ q := by
-  have h1 : n + 1 ≤ Nat.count Nat.Prime q := count_lt_of_nthPrime_lt hq hlt
-  calc
-    nthPrime (n + 1) ≤ nthPrime (Nat.count Nat.Prime q) := nthPrime_strictMono.monotone h1
-    _ = q := nthPrime_count hq
-
-lemma nthPrime_odd_of_pos {n : ℕ} (hn : 1 ≤ n) : nthPrime n % 2 = 1 := by
-  have hp : Nat.Prime (nthPrime n) := nthPrime_prime n
-  have h0 : nthPrime 0 < nthPrime n := nthPrime_strictMono hn
-  have hge2 : 2 ≤ nthPrime 0 := (nthPrime_prime 0).two_le
-  have hgt2 : 2 < nthPrime n := lt_of_le_of_lt hge2 h0
-  rcases hp.eq_two_or_odd with h2 | hodd
-  · omega
-  · exact hodd
-
-/-- Exact equivalence `$H_1 \le 2 \iff$ Twin Prime Conjecture`. -/
-theorem boundedPrimeGapAtMost_one_two_iff_twinPrimeConjecture :
-    BoundedPrimeGapAtMost 1 2 ↔ TwinPrimeConjecture := by
-  rw [BoundedPrimeGapAtMost, Filter.frequently_atTop]
-  constructor
-  · intro h N
-    obtain ⟨n, hn_ge, hgap⟩ := h (max N 3)
-    have hn1 : 1 ≤ n := by omega
-    have hpn_ge : N ≤ nthPrime n := le_trans (le_max_left N 3) (le_trans hn_ge (id_le_nthPrime n))
-    have hodd0 : nthPrime n % 2 = 1 := nthPrime_odd_of_pos hn1
-    have hodd1 : nthPrime (n + 1) % 2 = 1 := nthPrime_odd_of_pos (by omega)
-    have hlt : nthPrime n < nthPrime (n + 1) := nthPrime_strictMono (Nat.lt_succ_self n)
-    unfold primeGap at hgap
-    have heq : nthPrime (n + 1) = nthPrime n + 2 := by omega
-    refine ⟨nthPrime n, hpn_ge, nthPrime_prime n, ?_⟩
-    rw [← heq]
-    exact nthPrime_prime (n + 1)
-  · intro h n0
-    obtain ⟨p, hp_ge, hp, hp2⟩ := h (nthPrime n0 + 1)
-    let idx := Nat.count Nat.Prime p
-    have hidx_eq : nthPrime idx = p := nthPrime_count hp
-    have hlt0 : nthPrime n0 < nthPrime idx := by omega
-    have hn0_lt : n0 < idx := nthPrime_strictMono.lt_iff_lt.mp hlt0
-    have hnext_le : nthPrime (idx + 1) ≤ p + 2 :=
-      nthPrime_le_of_prime_gt hp2 (by rw [hidx_eq]; omega)
-    refine ⟨idx, Nat.le_of_lt hn0_lt, ?_⟩
-    unfold primeGap
-    rw [hidx_eq]
-    omega
 
 /-- **Direct Tuple-Prime Transfer `(∃ᶠ n, m + 1 ≤ #{h ∈ H : Prime (n + h)}) → H_m ≤ B`**:
 Requires `m + 1` primes only for a *single* tuple `H` of diameter `≤ B` (not necessarily all
@@ -411,7 +350,7 @@ theorem isAdmissibleTuple_of_witness (L : List ℕ) (hsort : isStrictlySorted L 
       _ = L.length := rfl
       _ < p := by omega
 
-/-! ### 4. Narrowest Admissible `49`-Tuple (`D(49) = 240`, OEIS A008407) -/
+/-! ### 4. An admissible `49`-tuple in `[0, 240]` -/
 
 def narrowList49 : List ℕ :=
   [0, 4, 10, 12, 18, 22, 28, 30, 52, 54, 58, 60, 64, 70, 72, 78, 82, 84, 88, 94,
@@ -428,7 +367,7 @@ private def witnessList49 : List (ℕ × Bool × ℕ) :=
    (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 14), (42, true, 2), (43, false, 3),
    (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 9), (48, true, 2), (49, true, 7)]
 
-/-- Narrowest admissible `49`-tuple of minimal diameter `240` (OEIS A008407 `D(49) = 240`). -/
+/-- An admissible `49`-tuple of diameter `240`. Only this example is needed for the gap bound. -/
 def narrowTuple49 : Finset ℕ :=
   tupleOfSortedList narrowList49 (by decide)
 

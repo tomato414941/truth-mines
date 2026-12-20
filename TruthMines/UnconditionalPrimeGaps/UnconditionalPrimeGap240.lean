@@ -3,23 +3,15 @@ import TruthMines.UnconditionalPrimeGaps.Witness49Numerator
 import TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieve
 
 /-!
-# Unconditional `DHL[49, 2]` and Bounded Prime Gaps `H_1 ≤ 240` from Classical Bombieri–Vinogradov
+# `DHL[49, 2]` and Bounded Prime Gaps `H_1 ≤ 240` from Classical Bombieri–Vinogradov
 
-Main entry point for `TruthMines.UnconditionalPrimeGaps`, assembling the pure-Bombieri–Vinogradov
-(`θ < 1/2`, `α49 + β49 = 132/125 + 118/125 = 2`, `2 α49 + 2 CV49 = 456/125 = 3.648 ≤ 15/4`)
-resolution of the `k = 49` Dickson–Hardy–Littlewood barrier (`DHL 49 2`, yielding
-`BoundedPrimeGapAtMost 1 240` via `D(49) = 240`) left open by Polymath 8b
-(*Res. Math. Sci.* 1:12, 2014, Theorem 1.4(i), `k = 50`, `H_1 ≤ 246`), from the finite
-6-branch piecewise-polynomial active-tree denominator inequality
-`Denom49ActiveTreeCert` (discharged in pure Lean 4 via `decide +kernel` Chebyshev tube
-surrogates `Probe12Surr*` and 2D Peano quadrature):
+This module proves both headline statements from one explicit finite inequality.
+The independent exact rational verifier in `certificates/unconditional-prime-gaps/`
+checks that inequality. The Lean theorem types retain the input `Denom49ActiveTreeCert`.
 
-- **`unconditional_dhl_49_2`**: for every admissible `49`-tuple `H`, infinitely many integer
-  translates `n + H` contain at least `2` primes (`DHL 49 2`).
-- **`unconditional_boundedPrimeGapAtMost_240`**: infinitely many consecutive prime gaps satisfy
-  `p_{n+1} - p_n ≤ 240` (`BoundedPrimeGapAtMost 1 240`).
-- **`exists_infinitely_many_prime_gaps_le_240`**: for every `N : ℕ`, there exist primes `p < q`
-  with `N ≤ p` and `q - p ≤ 240`.
+The prime sums use the classical Bombieri–Vinogradov range, with `α49 + β49 = 2`.
+The enlarged denominator uses `2 * α49 + 2 * CV49 = 456/125 ≤ 15/4`.
+The gap deduction only requires the exhibited admissible tuple in `[0, 240]`.
 -/
 
 set_option autoImplicit false
@@ -27,16 +19,13 @@ set_option autoImplicit false
 namespace TruthMines.UnconditionalPrimeGaps
 
 /-- Sum of the 6 active-probe branches (`v1ll_49 + v2hh_49 + vL_49 + v2lh_49 + v3_49 + v4_2h_49`)
-in the exact K2-outermost decomposition `probedThreeArrayEnergy_49_eq_tree` of the `K = 49`
+in the exact K2-outermost decomposition `canonicalProbedThreeArrayEnergy_49_eq_tree` of the `K = 49`
 three-array zero-mask sieve denominator. Every integrand is an explicit piecewise rational
 polynomial defined over `[0, α49]²`. -/
 noncomputable def vActive49 : ℝ :=
   v1ll_49 + v2hh_49 + vL_49 + v2lh_49 + v3_49 + v4_2h_49
 
-/-- Finite piecewise-polynomial active-tree enclosure for the `K = 49` three-array sieve
-denominator (`vActive49 ≈ -0.05547558`), certified in pure Lean 4 via `decide +kernel`
-piecewise Chebyshev surrogate enclosures (`Probe12Surr*`) and 2D Peano quadrature:
-`-(104441498 / 10^8) < vActive49 < -(5500199 / 10^8)`. -/
+/-- The external certificate checks both strict endpoints on the six active branches. -/
 def Denom49ActiveTreeCert : Prop :=
   -(104441498 : ℝ) / 100000000 < vActive49 ∧
     vActive49 < -(5500199 : ℝ) / 100000000
@@ -53,7 +42,12 @@ theorem canonicalProbedThreeArrayEnergy_49_bounds (hCert : Denom49ActiveTreeCert
   have hsum : canonicalProbedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 = v0_49 + vActive49 := by
     linarith [htree, hact]
   rw [hsum]
-  exact ⟨by linarith [hv0.1, hCert.1], by linarith [hv0.2, hCert.2]⟩
+  constructor
+  · linarith [hv0.1, hCert.1]
+  · calc
+      _ < (104441574 : ℝ) / 100000000 + -(5500199 : ℝ) / 100000000 :=
+        add_lt_add_of_le_of_lt hv0.2 hCert.2
+      _ = (3957655 : ℝ) / 4000000 := by norm_num
 
 /-- Strict Rayleigh inequality `4 < J_49 / I_49` for the `K = 49` three-array zero-mask witness
 `(F49, U49, pkt49)`, combining the Lean-certified numerator lower bound
@@ -89,10 +83,8 @@ private lemma pkt49_probeH_cutoff_le :
   unfold cH49 CV49
   norm_num
 
-/-- **Unconditional `DHL[49, 2]` from Classical Bombieri–Vinogradov**:
-for every admissible `49`-tuple `H`, infinitely many translates `n + H` contain at least `2`
-primes, breaking Polymath 8b's `k = 50` pure-Bombieri–Vinogradov threshold without assuming any
-distribution exponent `θ > 1/2` beyond `UnconditionalBombieriVinogradov`. -/
+/-- The finite certificate yields two primes in infinitely many translates
+of every admissible 49-tuple using classical Bombieri–Vinogradov. -/
 theorem unconditional_dhl_49_2 (hCert : Denom49ActiveTreeCert) :
     DHL 49 2 := by
   have hden := canonicalProbedThreeArrayEnergy_49_bounds hCert
@@ -105,9 +97,7 @@ theorem unconditional_dhl_49_2 (hCert : Denom49ActiveTreeCert) :
     isPermSymmetric_F49 isPermSymmetric_U49
     hden.1 (by simpa using rayleigh49_gt_four hCert)
 
-/-- **Unconditional Bounded Prime Gaps `H_1 ≤ 240` (`liminf_{n → ∞} (p_{n+1} - p_n) ≤ 240`)**:
-combining `unconditional_dhl_49_2` with the narrowest admissible `49`-tuple `narrowTuple49` of
-diameter `D(49) = 240` (`boundedPrimeGapAtMost_240_of_dhl49`). -/
+/-- Specialize to the explicit 49-tuple of diameter 240. -/
 theorem unconditional_boundedPrimeGapAtMost_240 (hCert : Denom49ActiveTreeCert) :
     BoundedPrimeGapAtMost 1 240 :=
   boundedPrimeGapAtMost_240_of_dhl49 (unconditional_dhl_49_2 hCert)
