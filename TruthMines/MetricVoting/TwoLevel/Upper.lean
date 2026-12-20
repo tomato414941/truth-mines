@@ -22,13 +22,27 @@ open Four (binary bad win)
 
 variable {k : ℕ} {D : ℝ}
 
-theorem upper (hk : 0 < k) (hD : Family (1/(k:ℝ)) D) : Weak k D := by
-  intro V _ _ P hP
+private theorem generalized_iff :
+    Generalized k D ↔ 0 ≤ (D-1)/2 ∧
+      ∀ (V : Type) [Fintype V] [Nonempty V] (P : V → Names k → ℕ), Valid P →
+        ∃ p : Lottery (Names k), ∀ S : Finset (Names k), S.Nonempty →
+          ∑ j, p.prob j * row ((D-1)/2) P univ S j ≤ 0 := by
+  have he : 1 ≤ D ↔ 0 ≤ (D-1)/2 := by constructor <;> intro <;> linarith
+  simp only [Generalized,he,row,binary,win,bad,mem_univ,true_and,Nat.cast_ite,
+    Nat.cast_zero,Nat.cast_one,sum_sub_distrib,← mul_sum,mul_sub,← sum_mul,
+    Lottery.total,one_mul,sub_nonpos]
+
+theorem generalized (hk : 0 < k) (hD : Family (1/(k:ℝ)) D) : Generalized k D := by
   obtain ⟨hr,hr',_⟩ := inv_range hk
-  let L := (D-1)/2
-  have hL : 0 ≤ L := by unfold L; linarith [lower_small hr.le hr' hD]
+  have hL : 0 ≤ (D-1)/2 := by linarith [lower_small hr.le hr' hD]
   have hc : Fintype.card (Names k) = k+3 := by simp [Names,add_comm]
-  obtain ⟨p,hp⟩ := feasible hL (singletons hk hc hD hP)
+  exact generalized_iff.mpr ⟨hL,fun _ _ _ _ hP => feasible hL (singletons hk hc hD hP)⟩
+
+theorem Generalized.weak (h : Generalized k D) : Weak k D := by
+  intro V _ _ P hP
+  let L := (D-1)/2
+  obtain ⟨hL,H⟩ := generalized_iff.mp h
+  obtain ⟨p,hp⟩ := H V P hP
   refine ⟨p,?_⟩
   intro d hd a ha
   classical

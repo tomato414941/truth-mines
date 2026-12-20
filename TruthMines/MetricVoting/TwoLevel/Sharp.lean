@@ -13,13 +13,18 @@ namespace TruthMines.MetricVoting.TwoLevel
 /-- Equation (3) gives the optimal factor for each candidate count at least four. -/
 theorem sharp {k : ℕ} (hk : 0 < k) (D : ℝ) :
     Strict k D ↔ Family (1 / (k : ℝ)) D := by
-  exact ⟨necessary hk,fun h => (upper hk h).strict⟩
+  exact ⟨necessary hk,fun h => (generalized hk h).weak.strict⟩
 
 /-- The factor remains sharp with arbitrary voter locations, weak
 comparisons and candidate distances from the benchmark in {0,r}. -/
 theorem sharp_weak {k : ℕ} (hk : 0 < k) (D : ℝ) :
     Weak k D ↔ Family (1 / (k : ℝ)) D := by
-  exact ⟨fun h => necessary hk h.strict,upper hk⟩
+  exact ⟨fun h => necessary hk h.strict,fun h => (generalized hk h).weak⟩
+
+/-- The same threshold for the simultaneous generalized (0,1,2,3) inequalities. -/
+theorem sharp_generalized {k : ℕ} (hk : 0 < k) (D : ℝ) :
+    Generalized k D ↔ Family (1 / (k : ℝ)) D :=
+  ⟨fun h => (sharp_weak hk D).mp h.weak,generalized hk⟩
 
 /-- The limiting family characterizes simultaneous attainability at all counts. -/
 theorem uniform (D : ℝ) :

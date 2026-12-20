@@ -166,32 +166,14 @@ private theorem expand (x y z a b c D : ℝ) (hu : k*u = v) (j : Names k) :
   rw [evaluate,← sum_mul,hf]
   ring
 
-private theorem equal_columns {x y z r a b c : ℝ} (h : Point x y z v r a b c) (j : Fin 4) :
-    2 * column x y z v a b c j + (if j = 3 then v-r*v else 0) =
-      1-x^2-y^2-z^2-r*v^2 := by
-  have h₁ : (1-a)*(y+z+v) = a*x+(1-b)*(z+v) := by
-    linear_combination h.link - a*h.total
-  have h₂ : a*x+(1-b)*(z+v) = a*x+b*y+(1-c)*v := by
-    apply mul_left_cancel₀ h.pos.2.ne'
-    linear_combination -h.eb/2 + v*h.ec/2 - b*(z+v)*h.total
-  have h₃ : 2*(a*x+b*y+(1-c)*v) = 2*(a*x+b*y+c*z)+(v-r*v) := by
-    linear_combination -h.ec
-  have hbase : 2*((1-a)*(y+z+v)) = 1-x^2-y^2-z^2-r*v^2 := by
-    linear_combination -h.mean + 2*(1-a)*h.total
-  fin_cases j <;> norm_num [column] <;> linarith
-
 private theorem necessary_max {D : ℝ} (hk : 0 < k) (hd : Strict k D) :
     Family (1/(k:ℝ)) (max D 0) := by
   intro x y z v a b c hv hz hu hy hx ht ha hb hab hc hcu hac e₁ e₂ e₃
   have hr := (inv_range hk).1
   let r := 1/(k:ℝ)
   have h : Point x y z v r a b c := ⟨⟨hr.le,hu,hv,hz,hy,hx,ht⟩,e₁,e₂,e₃⟩
-  have hq : ∀ l : Fin 5 × Bool, 0 ≤ freq a b c l.1 := by
-    have h₀ : 0 ≤ 1 - c := by linarith
-    have h₁ : 0 ≤ a + b + c - 1 := by linarith
-    have h₂ : 0 ≤ 1 - a - b := by linarith
-    rintro ⟨l,d⟩
-    fin_cases l <;> norm_num [freq] <;> positivity
+  have hq : ∀ l : Fin 5 × Bool, 0 ≤ freq a b c l.1 :=
+    fun l => freq_nonneg ha hb hab hcu hac l.1
   have hw : ∀ i : Names k, 0 ≤ weights x y z (r*v) i := by
     rintro (i|u)
     · fin_cases i <;> norm_num [weights] <;> linarith
@@ -199,7 +181,8 @@ private theorem necessary_max {D : ℝ} (hk : 0 < k) (hd : Strict k D) :
   have he : (k:ℝ)*(r*v) = v := by
     rw [← mul_assoc,show (k:ℝ)*r = 1 from mul_div_cancel₀ _ (by positivity),one_mul]
   obtain ⟨j,hj⟩ := family_test (C := Names k) hd _ (valid hk) _ hw _ hq
-  rw [expand x y z a b c (max D 0) he, equal_columns h] at hj
+  rw [expand x y z a b c (max D 0) he,
+    equal_columns h.total h.pos.1 h.pos.2 h.ea h.eb h.ec] at hj
   have hp : 0 < 2*(a+b) := by linarith [h.bounds.1]
   have H := nonpos_of_mul_nonpos_right hj hp
   change _ - r*v^2 ≤ _

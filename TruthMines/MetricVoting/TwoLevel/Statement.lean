@@ -16,6 +16,15 @@ namespace TruthMines.MetricVoting.TwoLevel
 
 abbrev Names (k : ℕ) := Fin 3 ⊕ Fin k
 
+/-- The normalized inequalities of Definition 5 for all favored sets S.
+A voter contributes on the left when the entire set precedes j, and
+on the right when the set fails to occupy the first |S| positions. -/
+def Generalized (k : ℕ) (D : ℝ) : Prop :=
+  1 ≤ D ∧ ∀ (V : Type) [Fintype V] [Nonempty V] (P : V → Names k → ℕ), Valid P →
+    ∃ p : Lottery (Names k), ∀ S : Finset (Names k), S.Nonempty →
+      ∑ j, p.prob j * (∑ v, if ∀ i ∈ S, P v i < P v j then (1:ℝ) else 0) ≤
+        (D-1)/2 * ∑ v, if ∃ j, j ∉ S ∧ ∃ i ∈ S, P v j < P v i then (1:ℝ) else 0
+
 /-- For the upper bound allow coincident labels and arbitrary voter locations.
 At a comparison candidate a, all other candidates at positive distance from a
 are at the same distance. The singleton and generalized (0,1,2,3) metrics are

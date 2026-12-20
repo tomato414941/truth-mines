@@ -5,7 +5,9 @@ import TruthMines.MetricVoting.Geometry
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
@@ -152,6 +154,13 @@ theorem orders_valid : Valid orders := by
 def freq (a b c : ℝ) : Fin 5 → ℝ :=
   ![a*(1-c), a*(a+b+c-1), b*(1-c), b*(a+b+c-1), (a+b)*(1-a-b)]
 
+theorem freq_nonneg {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a+b ≤ 1)
+    (hc : c ≤ 1) (hac : 1 ≤ a+b+c) (l : Fin 5) : 0 ≤ freq a b c l := by
+  have h₀ : 0 ≤ 1-c := by linarith
+  have h₁ : 0 ≤ a+b+c-1 := by linarith
+  have h₂ : 0 ≤ 1-a-b := by linarith
+  fin_cases l <;> norm_num [freq] <;> positivity
+
 def column (x y z u a b c : ℝ) : Fin 4 → ℝ :=
   ![(1-a)*(y+z+u), a*x+(1-b)*(z+u), a*x+b*y+(1-c)*u, a*x+b*y+c*z]
 
@@ -160,5 +169,27 @@ theorem evaluate (x y z u a b c D : ℝ) (j : Fin 4) :
       (a+b) * (2 * column x y z u a b c j +
         (1-D)*((1-a)*x+(1-b)*y+(a+b)*z+u)) := by
   fin_cases j <;> norm_num [freq, column, gap, orders, Fin.sum_univ_succ] <;> ring
+
+/-- With total block mass v, each block candidate sees another
+(v-r*v)/2 weight in expectation within the block. The correction
+vanishes for a single name. -/
+theorem equal_columns {x y z v r a b c : ℝ}
+    (ht : x+y+z+v = 1) (he : 0 < 1-x) (hs : 0 < z+v)
+    (ha : 2*(1-x)*a = (1-x)^2+y^2+z^2+r*v^2)
+    (hb : 2*(1-x)*(z+v)*b = (z+v)^2+z^2+r*v^2)
+    (hc : 2*(z+v)*c = v+r*v) (j : Fin 4) :
+    2 * column x y z v a b c j + (if j = 3 then v-r*v else 0) =
+      1-x^2-y^2-z^2-r*v^2 := by
+  have h₁ : (1-a)*(y+z+v) = a*x+(1-b)*(z+v) := by
+    apply mul_left_cancel₀ he.ne'
+    linear_combination hb/2 - ha/2 + ((1-x-y+z+v)/2 - a*(1-x))*ht
+  have h₂ : a*x+(1-b)*(z+v) = a*x+b*y+(1-c)*v := by
+    apply mul_left_cancel₀ hs.ne'
+    linear_combination -hb/2 + v*hc/2 - b*(z+v)*ht
+  have h₃ : 2*(a*x+b*y+(1-c)*v) = 2*(a*x+b*y+c*z)+(v-r*v) := by
+    linear_combination -hc
+  have hbase : 2*((1-a)*(y+z+v)) = 1-x^2-y^2-z^2-r*v^2 := by
+    linear_combination -ha + 2*(1-a)*ht
+  fin_cases j <;> norm_num [column] <;> linarith
 
 end TruthMines.MetricVoting.SingletonWitness
