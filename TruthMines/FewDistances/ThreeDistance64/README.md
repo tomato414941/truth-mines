@@ -1,67 +1,73 @@
 # Three distances in real three-dimensional normed spaces
 
-**Draft specification.** [`Questions.lean`](Questions.lean) defines the target
-proposition `ThreeDistance64Statement`. It does not prove or assume it. The new
-statement and the complete proof plan have not been checked in Lean.
+**Draft.** [Questions.lean](Questions.lean) defines
+`ThreeDistance64Statement`. The whole proposition is not yet proved in Lean.
+[Proof.md](Proof.md) gives the complete author argument for mathematical
+review; [ProofAlternatives.md](ProofAlternatives.md) records alternative
+packing and terminal steps used in the formalization plan. Neither
+document is an independent verification.
 
-## Scope and benchmark
+## Scope and prior work
 
-The target is the upper-bound part of [Swanepoel's conjecture, Conjecture 1](https://arxiv.org/abs/0712.0953)
-at dimension three and at most three nonzero distances (also
-[Conjecture 15 in the later survey](https://arxiv.org/pdf/1702.00066#page=29)).
-A finite set in an arbitrary real normed space of dimension three is to have
-at most 64 points if every unequal-pair distance belongs to a palette of
-cardinality at most three. Unused palette entries do not affect the assertion.
-The grid $\{0,1,2,3\}^3$ attains 64 in the maximum norm; the draft makes no
-classification claim about equality in other norms or about other dimensions.
+The target is the cardinality part of
+[Swanepoel's Conjecture 1](https://arxiv.org/abs/0712.0953) in dimension
+three at three distances, also
+[Conjecture 15 of the later survey](https://arxiv.org/html/1702.00066#S8).
+Every finite subset of an arbitrary real three-dimensional normed space
+with at most three positive pairwise distances is to have at most 64
+points. Unused palette entries are allowed. The grid \(\{0,1,2,3\}^3\)
+attains 64 in the maximum norm. This draft makes no claim about equality
+rigidity or other dimensions.
 
-The sharp two-distance case in [PR #853](https://github.com/tomato414941/truth-mines/pull/853)
-is a distinct, completed result, not a result of this draft. A
-[2005 workshop report by Füredi, p. 947](https://publications.mfo.de/bitstream/handle/mfo/2891/OWR_2005_17.pdf?isAllowed=y&sequence=1#page=23)
-says that the conjectured bound has been proved in dimension three, but does
-not identify a proof there. Swanepoel's subsequent survey cites that report
-and does not list the general three-dimensional case among the proven cases.
-This discrepancy calls for review; no priority claim is made.
+The [two-distance result](https://hexagonmath.org/2612.04233v1)
+([PR #853](https://github.com/tomato414941/truth-mines/pull/853)) is
+distinct and explicitly excludes three or more distances. A
+[2005 workshop report by Füredi, p. 947](https://ems.press/content/serial-article-files/45990#page=23)
+says that the conjectured bound was proved in dimension three, but
+does not give or cite the proof. The later Swanepoel survey does not
+list the general three-dimensional case among the proved cases. No
+priority claim is made.
 
-## Existing verified ingredients
+## Author argument and review targets
 
-These are results already on `main`, not new verification in this draft.
+1. The signed-cell bound uses reflected lattice compression or, in the
+   alternative proof, finite coordinate-box content. Neither route
+   uses a Gaussian-to-volume implication. A signed transformation
+   rules out the non-ultrametric ratios.
+2. In the strict ultrametric case an equilateral pentad at either
+   internal scale would force the exterior onto a projected chain
+   longer than the angular bounds allow. This yields at most four
+   sites of at most four points in each remaining outer group.
+3. With six or more outer groups, fix five representatives outside a
+   group. Apply the six-point parallel-triangle split separately for
+   each sixth point, using one fixed affine relation among the five.
+   No uniform split under representative replacement is assumed.
+   In the five-group case a maximal transversal forces a singleton
+   omitted group and four groups of 16.
+4. A projected cycle of the three base groups would have 48 edges.
+   The angular argument excludes it. The alternative terminal argument
+   proves the upper angular exclusion throughout the strict ratio
+   range without a new packing step at that stage.
 
-- [The equilateral cap eight](../LargeRatio/CubeEight.lean) and
-  [the planar cap four and six-equilateral parallel partition](../LargeRatio/SixGeometry.lean)
-  provide the small geometric inputs.
-- [Maximal transversals and affine support comparisons](../SharpThree/Barycentric.lean)
-  provide the coordinate machinery. The omitted group here has up to two
-  internal distances, so the existing equilateral-omission theorem cannot be
-  used unchanged.
-- [The Gaussian marginal inequality](../../Quantization/Prekopa.lean)
-  can supply the compact packing estimates on bounded sets by positive
-  cutoffs and a fixed density comparison; no new dependency is proposed.
+The key checks for a reader are the signed packing comparison, the
+preservation of cyclic order under tilted projection, and the link
+between the local height estimates and the angular counts. The main
+geometric reference lemmas are already in
+[SixGeometry.lean](../LargeRatio/SixGeometry.lean) and
+[Barycentric.lean](../SharpThree/Barycentric.lean).
 
-## Proof plan
+## Lean progress
 
-1. Reduce to 65 points and, after the at-most-two-distance case, normalize
-   the three distances as $1<b<c$. For a partition into small cells, expand
-   each cell by weighted differences of its points. Norming functionals
-   bound the contraction across cells. Packing disjoint neighborhoods rules
-   out the non-ultrametric cases and leaves $b>2$ and $c>2b$.
-2. In a remaining outer cluster, an equilateral pentad at either internal
-   scale would put the exterior points on a projected chain. The two-apex
-   supports and finite Helly give a common transverse order. Bound the
-   chain's turns using the signs of determinants at a finite list of axes.
-   This rules out the pentad and leaves at most four sites of four points
-   each in every outer cluster.
-3. Use the six-equilateral parallel partition to exclude six or more outer
-   clusters. For five, select a maximal-volume four-cluster transversal.
-   Support inequalities and the permitted exchanges force the omitted
-   cluster to be a singleton and the other four to have 16 points each.
-4. Translate the occupied sets away from their cluster centroids when the
-   resulting displacements are bounded by one. The remaining ratio gives a
-   projected polygon of the three base clusters. Check pair noncollision
-   on the axis segments used by the angular argument, then use the radial
-   order, the cross-edge count and turn bounds to exclude its 48 edges.
+- [Normalization.lean](Normalization.lean): reduction from the exact
+  statement to the ordered palette.
+- [MetricReduction.lean](MetricReduction.lean): strict ultrametric
+  triangle law, label stability, and signed-centre separation and
+  diameter estimates.
+- [LinePacking.lean](LinePacking.lean): the one-dimensional weighted
+  fibre bound used in the box argument.
+- [AngularArithmetic.lean](AngularArithmetic.lean): central credit
+  comparisons and the exact tail constants.
 
-The open formal work is the packing comparison, the new support and
-projection lemmas, and the two final counts joined to the unrestricted
-statement. The draft seeks feedback on statement fidelity, reuse and the
-literature; it does not claim a checked solution.
+These modules are local checked ingredients. The full packing comparison,
+projection geometry, and their final assembly into
+`ThreeDistance64Statement` are not yet verified in Lean.
