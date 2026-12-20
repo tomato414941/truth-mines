@@ -11,7 +11,7 @@ The control factor is a supremum of *real* Gaussian Rayleigh quotients.
 No separation, periodicity or integrality is imposed on the configuration.
 -/
 
-public section
+@[expose] public section
 open Real
 noncomputable section
 
