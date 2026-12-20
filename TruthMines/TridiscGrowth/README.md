@@ -32,10 +32,31 @@ formulation of the Schur–Agler norm.
 [Kaiwen Jin's manuscript](https://github.com/MColbrook/AIM/pull/253) already
 claims the negative qualitative answer. We use its idea of three orders on a
 tree and its criterion of activating a site when two coordinates are large.
-In [that version](https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.pdf)
-the degree of a cutoff approximation is unspecified. With $N$ leaves the
-displayed estimates give a lower bound proportional to
-$N^{1/21}/\sqrt{\log N}$ and the degree is at least exponential in $N$.
+The comparison uses the [parameter choices][parameters] $q=2^s$,
+$d=21s$ and $N=q^{21}$ in that manuscript. The [scalar estimate][scalar]
+is at least $c_0/\sqrt{dN}$ per selected coefficient, and the
+[extraction cost][operator] is at most $\sqrt{18q^{19}}$.
+Their [combination][ratio] gives the lower bound
+
+$$
+\frac{c_0\sqrt{N/d}}{\sqrt{18q^{19}}}
+ = \frac{c_0}{\sqrt{18}}\,\frac{N^{1/21}}{\sqrt{\log_2 N}}.
+$$
+
+This is an estimate in the number of leaves. The [endpoints][parameters]
+include a coordinate $B^N$ with $B\ge8$, so the degree is at least $8^N$.
+The construction [chooses a Taylor cutoff][cutoff] by uniform approximation
+and then [chooses the base][base] larger than twice the maximum sum
+of absolute digit values. No explicit upper bound on the resulting degree
+is given. This comparison concerns the stated estimates, without asserting
+a limitation on other uses of the method.
+
+[parameters]: https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.tex#L100-L124
+[scalar]: https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.tex#L155-L163
+[operator]: https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.tex#L280-L289
+[ratio]: https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.tex#L497-L510
+[cutoff]: https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.tex#L201-L217
+[base]: https://github.com/yuiyuiui/AIM/blob/3655a682aa54cb45d03a50fbf7869e0eb98bd418/research/045-three-commuting-contractions/main.tex#L259-L270
 
 Here a product of two-by-two matrices gives a coefficient sum of order
 $\sqrt N$ at degree at most $4^{N+1}$. On the operator side, reciprocal
