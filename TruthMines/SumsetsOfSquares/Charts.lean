@@ -92,7 +92,7 @@ def treeCoord {K : Type*} [Field K] (c : TreeChart) (z : Fin 6 → K) (m : Fin 6
   (qCoord z (remVertex c.1 m) - qCoord z (parentVertex c m)) / qCoord z (ancVertex c.1)
 
 /-- Auxiliary projective-inversion coordinates `q_{rem_m}(z) / q_{anc}(z)`. -/
-def invCoord {K : Type*} [Field K] (r₀ : Fin 7) (z : Fin 6 → K) (m : Fin 6) : K :=
+private def invCoord {K : Type*} [Field K] (r₀ : Fin 7) (z : Fin 6 → K) (m : Fin 6) : K :=
   qCoord z (remVertex r₀ m) / qCoord z (ancVertex r₀)
 
 def anchorFun (r : Fin 6) : Fin 6 → Fin 6 :=
@@ -212,7 +212,7 @@ lemma NormGrid4.treeCoord_ne_zero {x : Fin 7 → ℕ} (hx : NormGrid4 x) (c : Tr
   exact div_ne_zero (Int.cast_ne_zero.mpr (hx.signedVertex_diff_ne_zero c m))
     (Int.cast_ne_zero.mpr (hx.signedVertex_anc_ne_zero c.1))
 
-lemma NormGrid4.treeJac_ne_zero {x : Fin 7 → ℕ} (hx : NormGrid4 x) (c : TreeChart) :
+private lemma NormGrid4.treeJac_ne_zero {x : Fin 7 → ℕ} (hx : NormGrid4 x) (c : TreeChart) :
     treeJac c (ratioVec x) ≠ 0 := by
   rw [hx.treeJac_eq c]
   have hsign : (anchorSign c.1 : ℚ) ≠ 0 := by
@@ -425,7 +425,7 @@ private lemma det_invCoord {K : Type*} [Field K] [CharZero K] (z : Fin 6 → K)
     norm_num [anchorSign]
 
 /-- Exact logarithmic Jacobian determinant identity for every spanning-tree chart `c`. -/
-theorem treeJac_eq_det {K : Type*} [Field K] [CharZero K] (c : TreeChart) (z : Fin 6 → K)
+private theorem treeJac_eq_det {K : Type*} [Field K] [CharZero K] (c : TreeChart) (z : Fin 6 → K)
     (hb : IsTranscendenceBasis ℚ z)
     (hanc : qCoord z (ancVertex c.1) ≠ 0)
     (hcoord : ∀ m : Fin 6, treeCoord c z m ≠ 0) :

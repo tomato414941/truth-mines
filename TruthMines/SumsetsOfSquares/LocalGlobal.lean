@@ -229,7 +229,7 @@ private lemma even_factorization_square_pos {n : ℕ} (hn : 0 < n) (hsq : IsSqua
   exact ⟨r.factorization p, by simp [two_mul]⟩
 
 /-- Local gain of chart `c` at place `v : Place ℚ`. -/
-def placeGain (c : TreeChart) (x : Fin 7 → ℕ) (v : Place ℚ) : ℝ :=
+private def placeGain (c : TreeChart) (x : Fin 7 → ℕ) (v : Place ℚ) : ℝ :=
   log (v.abv (treeJac c (ratioVec x))) - penalty v (treeCoord c (ratioVec x))
 
 /-- At every finite place `w : FinPlace ℚ`, there exists a spanning-tree chart `c` whose
