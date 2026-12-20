@@ -256,3 +256,25 @@ vertex is the only high-degree vertex. Keeping three same-coloured
 contacts leaves an otherwise spanning bipartite subcubic graph with
 exactly five units of deficit. The theorem does not rule out
 degree eight when other high-degree vertices remain.
+
+### Parity and uniqueness of a bipartizing apex
+
+If removing a vertex from an unrestricted vertex-minimum counterexample
+makes the graph bipartite, each colour contains at least four neighbours
+of that vertex. The colours off it have equal order, so the original
+counterexample is of odd order. To count the branches it suffices to
+choose a spanning subgraph minimizing the same apex's degree: all
+its contacts in that subgraph must be cubic, or one more edge could
+be dropped. This does not change the colour classes. The exact
+branch-incidence row budget and the degree sum then force equality.
+If the apex is the only high-degree vertex, its degree is even and
+at least ten. See `ApexBipartitionParity.lean`.
+
+`vertex_minimum_bipartizing_apex_unique` in `ApexUnique.lean` also
+shows that there is at most one such vertex. Two candidate colourings
+give a nonempty agreement class away from the two candidates, whose
+vertices keep all neighbours in that class or at its two-vertex
+interface. Omitting any edge inside the interface, the class and its
+interface would form a bipartite thin shore, which is impossible.
+Neither result asserts the existence of an apex, or excludes
+all odd-order or all nonbipartite counterexamples.
