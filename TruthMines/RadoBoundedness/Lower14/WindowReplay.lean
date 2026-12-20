@@ -51,7 +51,8 @@ private initialize windowChunkExt : EnvExtension (Option WindowChunkState) ←
   registerEnvExtension (pure none)
 
 -- Use one init/step/finish sequence per importing file. The generated
--- clause names are private to that module and finish clears the replay state.
+-- clause names are private to that module. The final step keeps only the
+-- empty clause name so the asynchronous finish term just reads the result.
 elab "replay_five_window_init " path:str : command => liftCoreM do
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
   let bytes ← IO.FS.readBinFile (dir / path.getString)
@@ -119,12 +120,15 @@ elab "replay_five_window_step " n:num : command => liftCoreM do
       else
         tab := tab.push cl
     done := done + 1
-  modifyEnv fun env => windowChunkExt.setState env (some { st with k, tab, emptyName })
+  let next : WindowChunkState := if emptyName.isSome then
+    { (default : WindowChunkState) with emptyName }
+  else
+    { st with k, tab }
+  modifyEnv fun env => windowChunkExt.setState env (some next)
 
 elab "replay_five_window_finish" : term => do
   let some st := windowChunkExt.getState (← getEnv) | throwError "replay_five_window_init not called"
   let some name := st.emptyName | throwError "missing final empty clause (k={st.k}/{st.data.size})"
-  modifyEnv fun env => windowChunkExt.setState env none
   return mkConst name
 
 end TruthMines.RadoBoundedness.Lower14.Window

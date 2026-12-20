@@ -92,7 +92,8 @@ private def buildTasks (vs : Array Nat) (txt : String) :
   return (index, tasks)
 
 -- Use one init/step/finish sequence per importing file. The generated
--- clause names are private to that module and finish clears the replay state.
+-- clause names are private to that module. The final step keeps only the
+-- empty clause name so the asynchronous finish term just reads the result.
 elab "replay_14_init " path:str : command => liftCoreM do
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
   let txt ← IO.FS.readFile (dir / path.getString)
@@ -136,12 +137,15 @@ elab "replay_14_step " n:num : command => liftCoreM do
       else
         tab := tab.push cl
     cursor := cursor + 1
-  modifyEnv fun env => replay14Ext.setState env (some { st with tab, cursor, emptyName })
+  let next : ChunkState := if emptyName.isSome then
+    { (default : ChunkState) with emptyName }
+  else
+    { st with tab, cursor }
+  modifyEnv fun env => replay14Ext.setState env (some next)
 
 elab "replay_14_finish" : term => do
   let some st := replay14Ext.getState (← getEnv) | throwError "replay_14_init not called"
   let some name := st.emptyName | throwError "missing final empty clause (cursor={st.cursor}/{st.tasks.size})"
-  modifyEnv fun env => replay14Ext.setState env none
   return mkConst name
 
 end TruthMines.RadoBoundedness.Lower14.Replay
