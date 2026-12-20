@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.GenericCubics.Problem
+public import TruthMines.GenericCubics.Witness
 
 /-! An upper bound for the variable count in Green’s Problem 99(ii). -/
 
@@ -13,9 +13,6 @@ noncomputable section
 namespace TruthMines.GenericCubics
 
 open SevenQuadratics (interval UniformAP)
-
-theorem generic_nonempty : ∃ Q : Form, Q.Generic := by
-  sorry
 
 /-- Progression discrepancy suffices for a generic cubic in 28 variables. -/
 theorem twenty_eight_variables (Q : Form) (hQ : Q.Generic) (ε : ℝ) (hε : 0 < ε) :
