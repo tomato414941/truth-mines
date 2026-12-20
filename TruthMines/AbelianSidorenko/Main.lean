@@ -21,14 +21,16 @@ private lemma uniform_prod {A B : Type} [Fintype A] [Fintype B] [Nonempty A] [No
   funext x
   simp [Fintype.card_prod, mul_comm]
 
-private lemma literal_sum {G : Type} [Fintype G] [AddCommGroup G]
-    (W : G → G → ℝ) (hd : ∀ a b, W a b = W (a-b) 0)
-    (ht : bipartiteMoment FiniteLaw.uniform FiniteLaw.uniform W < 1) :
-    (∑ x : Fin 13 → G, ∑ y : Fin 22 → G,
-      ∏ j : Fin 22, ∏ i ∈ faces j, W (x i - y j) 0) < (Fintype.card G : ℝ)^35 := by
+/-- The normalized incidence count, with independent uniform vertex labels. -/
+def density {G : Type} [Fintype G] [AddCommGroup G] (f : G → ℝ) : ℝ :=
+  uniformMean fun x : Draw G => ∏ k, f (obs x k)
+
+lemma density_eq {G : Type} [Fintype G] [AddCommGroup G] (f : G → ℝ) :
+    density f = (∑ x : Fin 13 → G, ∑ y : Fin 22 → G,
+      ∏ j : Fin 22, ∏ i ∈ faces j, f (x i - y j)) / (Fintype.card G : ℝ)^35 := by
   have he (x : Fin 13 → G) (y : Fin 22 → G) :
-      (∏ k : ActCorner, W (x (cornerPoint k)) (y k.1)) =
-      ∏ j, ∏ i ∈ faces j, W (x i - y j) 0 := by
+      (∏ k : ActCorner, f (obs (x,y) k)) =
+      ∏ j, ∏ i ∈ faces j, f (x i - y j) := by
     rw [Fintype.prod_prod_type]
     refine prod_congr rfl fun j _ => ?_
     have hf : univ.image (faceVertex j) = faces j := by
@@ -39,11 +41,26 @@ private lemma literal_sum {G : Type} [Fintype G] [AddCommGroup G]
           obtain ⟨k,rfl⟩ := faceVertex_surj _ _ hi
           exact mem_image_of_mem _ (mem_univ _)⟩
     rw [← hf, prod_image (faceVertex_injective j).injOn]
-    exact prod_congr rfl fun k _ => hd _ _
+    exact prod_congr rfl fun _ _ => rfl
+  unfold density uniformMean
+  rw [Fintype.sum_prod_type]
+  simp only [he, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin,
+    Nat.cast_pow, ← pow_add]
+
+private lemma literal_sum {G : Type} [Fintype G] [AddCommGroup G]
+    (W : G → G → ℝ) (hd : ∀ a b, W a b = W (a-b) 0)
+    (ht : bipartiteMoment FiniteLaw.uniform FiniteLaw.uniform W < 1) :
+    (∑ x : Fin 13 → G, ∑ y : Fin 22 → G,
+      ∏ j : Fin 22, ∏ i ∈ faces j, W (x i - y j) 0) < (Fintype.card G : ℝ)^35 := by
   unfold bipartiteMoment at ht
-  simp_rw [FiniteLaw.independent_uniform_mean, he, uniformMean] at ht
-  rw [← sum_div, div_div] at ht
-  simpa [Fintype.card_fun, ← pow_add] using (div_lt_iff₀ (by positivity)).mp ht
+  simp_rw [FiniteLaw.independent_uniform_mean] at ht
+  have ht' : density (fun x => W x 0) < 1 := by
+    refine lt_of_eq_of_lt ?_ ht
+    rw [density, uniformMean_prod]
+    exact uniformMean_congr fun _ => uniformMean_congr fun _ =>
+      prod_congr rfl fun _ _ => (hd _ _).symm
+  rw [density_eq] at ht'
+  simpa only [one_mul] using (div_lt_iff₀ (by positivity)).mp ht'
 
 private lemma difference {G : Type} [Fintype G] [AddCommGroup G]
     (p : G → Law) (r : ℕ) (q : OddPrime)
