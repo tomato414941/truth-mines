@@ -45,11 +45,6 @@ noncomputable def optProbeCutoff : Option SmoothTruncProbe → ℝ
   | none => 0
   | some P => P.cutoff
 
-lemma optProbeCutoff_nonneg (o : Option SmoothTruncProbe) : 0 ≤ optProbeCutoff o := by
-  cases o with
-  | none => exact le_rfl
-  | some P => exact P.cutoff_pos.le
-
 lemma cutoff_optToInsertion (o : Option SmoothTruncProbe) :
     (optToInsertion o).cutoff = optProbeCutoff o := by
   cases o <;> rfl

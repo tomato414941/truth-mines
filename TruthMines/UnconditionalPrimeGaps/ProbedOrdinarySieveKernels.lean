@@ -1204,10 +1204,6 @@ noncomputable def diagPush1 (d u : ℝ → ℂ) (x y : ℝ) : ℂ :=
 noncomputable def diagPush2Strict (d v : ℝ → ℂ) (x y : ℝ) : ℂ :=
   if 0 ≤ x ∧ 0 < y - x then d x * v (y - x) else 0
 
-/-- Pushforward `(d, v) ↦ 1_{0 ≤ x ≤ y} d(x) v(y - x)`. -/
-noncomputable def diagPush2 (d v : ℝ → ℂ) (x y : ℝ) : ℂ :=
-  if 0 ≤ x ∧ 0 ≤ y - x then d x * v (y - x) else 0
-
 /-- 1D axis-1 convolution `(u ⋆_{1,x} F)(x, y) = ∫_{0 ≤ a ≤ x} u(a) F(x - a, y) da`. -/
 noncomputable def conv1Dx (u : ℝ → ℂ) (F : ℝ → ℝ → ℂ) (x y : ℝ) : ℂ :=
   ∫ a : ℝ, (if 0 ≤ a then u a else 0) * (if 0 ≤ x - a ∧ 0 ≤ y then F (x - a) y else 0)
@@ -1335,40 +1331,6 @@ lemma isPolyBounded2D_diagPush2Strict {d v : ℝ → ℂ}
   · rw [ite_eq_left hxy, norm_mul, pow_add]
     have hx0 : 0 ≤ x := hxy.1
     have hyx0 : 0 ≤ y - x := hxy.2.le
-    have h1 : (1 + x) ^ kd ≤ (1 + x + y) ^ kd :=
-      pow_le_pow_left₀ (by linarith) (by linarith) kd
-    have h2 : (1 + (y - x)) ^ kv ≤ (1 + x + y) ^ kv :=
-      pow_le_pow_left₀ (by linarith) (by linarith) kv
-    calc ‖d x‖ * ‖v (y - x)‖
-        ≤ (Cd * (1 + x) ^ kd) * (Cv * (1 + (y - x)) ^ kv) :=
-          mul_le_mul (hbd x hx0) (hbv (y - x) hyx0) (norm_nonneg _)
-            (mul_nonneg hCd (pow_nonneg (by linarith) kd))
-      _ ≤ (Cd * (1 + x + y) ^ kd) * (Cv * (1 + x + y) ^ kv) :=
-          mul_le_mul (mul_le_mul_of_nonneg_left h1 hCd)
-            (mul_le_mul_of_nonneg_left h2 hCv)
-            (mul_nonneg hCv (pow_nonneg (by linarith) kv))
-            (mul_nonneg hCd (pow_nonneg (by linarith) kd))
-      _ = Cd * Cv * ((1 + x + y) ^ kd * (1 + x + y) ^ kv) := by ring
-  · rw [ite_eq_right hxy, norm_zero]
-    exact mul_nonneg (mul_nonneg hCd hCv) (pow_nonneg (by linarith [_hx, hy]) _)
-
-lemma isPolyBounded2D_diagPush2 {d v : ℝ → ℂ}
-    (hd : IsPolyBounded1D d) (hv : IsPolyBounded1D v) :
-    IsPolyBounded2D (diagPush2 d v) := by
-  rcases hd with ⟨hmd, Cd, kd, hCd, hbd⟩
-  rcases hv with ⟨hmv, Cv, kv, hCv, hbv⟩
-  have hset : MeasurableSet {p : ℝ × ℝ | 0 ≤ p.1 ∧ 0 ≤ p.2 - p.1} :=
-    (measurableSet_Ici.preimage measurable_fst).inter
-      (measurableSet_Ici.preimage (measurable_snd.sub measurable_fst))
-  have hmeas : Measurable (Function.uncurry (diagPush2 d v)) := by
-    refine Measurable.ite hset ?_ measurable_const
-    exact (hmd.comp measurable_fst).mul (hmv.comp (measurable_snd.sub measurable_fst))
-  refine ⟨hmeas, Cd * Cv, kd + kv, mul_nonneg hCd hCv, fun x y _hx hy => ?_⟩
-  dsimp [diagPush2]
-  by_cases hxy : 0 ≤ x ∧ 0 ≤ y - x
-  · rw [ite_eq_left hxy, norm_mul, pow_add]
-    have hx0 : 0 ≤ x := hxy.1
-    have hyx0 : 0 ≤ y - x := hxy.2
     have h1 : (1 + x) ^ kd ≤ (1 + x + y) ^ kd :=
       pow_le_pow_left₀ (by linarith) (by linarith) kd
     have h2 : (1 + (y - x)) ^ kv ≤ (1 + x + y) ^ kv :=
@@ -1519,34 +1481,6 @@ lemma laplace2D_diagPush2Strict {d v : ℝ → ℂ} {s t : ℂ} :
     ext q; simp [Set.indicator]
   rw [hind, integral_indicator measurableSet_Ioi]
 
-lemma laplace2D_diagPush2 {d v : ℝ → ℂ} {s t : ℂ} :
-    laplace2D (diagPush2 d v) s t = laplace1D d (s + t) * laplace1D v t := by
-  let fd : ℝ → ℂ := fun x => if 0 ≤ x then Complex.exp (-(x : ℂ) * (s + t)) * d x else 0
-  let gv : ℝ → ℂ := fun q => if 0 ≤ q then Complex.exp (-(q : ℂ) * t) * v q else 0
-  unfold laplace2D diagPush2
-  have hpt : ∀ x y : ℝ,
-      (if 0 ≤ x ∧ 0 ≤ y then
-        Complex.exp (-(x : ℂ) * s - (y : ℂ) * t) *
-          (if 0 ≤ x ∧ 0 ≤ y - x then d x * v (y - x) else 0)
-      else 0) = fd x * gv (y - x) := by
-    intro x y
-    dsimp [fd, gv]
-    by_cases hx : 0 ≤ x <;> by_cases hyx : 0 ≤ y - x
-    · have hy : 0 ≤ y := by linarith only [hx, hyx]
-      rw [ite_eq_left ⟨hx, hy⟩, ite_eq_left ⟨hx, hyx⟩, ite_eq_left hx, ite_eq_left hyx]
-      have hexp : Complex.exp (-(x : ℂ) * s - (y : ℂ) * t) =
-          Complex.exp (-(x : ℂ) * (s + t)) * Complex.exp (-((y - x : ℝ) : ℂ) * t) := by
-        rw [← Complex.exp_add]; congr 1; push_cast; ring
-      rw [hexp]; ring
-    · rw [ite_eq_right hyx, mul_zero]
-      by_cases hy : 0 ≤ y
-      · rw [ite_eq_left ⟨hx, hy⟩, ite_eq_right (fun h => hyx h.2), mul_zero]
-      · rw [ite_eq_right (fun h => hy h.2)]
-    · rw [ite_eq_right (fun h => hx h.1), ite_eq_right hx, zero_mul]
-    · rw [ite_eq_right (fun h => hx h.1), ite_eq_right hx, zero_mul]
-  simp_rw [hpt, integral_const_mul, integral_sub_right_eq_self gv, integral_mul_const]
-  rfl
-
 /-- Smooth 1-probe 2D density `D₁[b](ξ, η) = (1 / 2) b(|ξ - η|) + (1 / 2) b(ξ + η)`. -/
 noncomputable def probe1KernelC (b : ℝ → ℂ) (ξ η : ℝ) : ℂ :=
   ((1 / 2 : ℝ) : ℂ) * b |ξ - η| + ((1 / 2 : ℝ) : ℂ) * b (ξ + η)
@@ -1674,22 +1608,6 @@ def swap2D (F : ℝ → ℝ → ℂ) (x y : ℝ) : ℂ :=
 /-- Sum-argument lift `(sumArg2D u)(x, y) = u(x + y)`. -/
 def sumArg2D (u : ℝ → ℂ) (x y : ℝ) : ℂ :=
   u (x + y)
-
-lemma isPolyBounded1D_add {u v : ℝ → ℂ} (hu : IsPolyBounded1D u) (hv : IsPolyBounded1D v) :
-    IsPolyBounded1D (fun x => u x + v x) := by
-  rcases hu with ⟨hm1, C1, k1, hC1, h1⟩
-  rcases hv with ⟨hm2, C2, k2, hC2, h2⟩
-  refine ⟨hm1.add hm2, C1 + C2, max k1 k2, add_nonneg hC1 hC2, fun x hx => ?_⟩
-  have hp1 : (1 + x) ^ k1 ≤ (1 + x) ^ max k1 k2 :=
-    pow_le_pow_right₀ (by linarith) (le_max_left _ _)
-  have hp2 : (1 + x) ^ k2 ≤ (1 + x) ^ max k1 k2 :=
-    pow_le_pow_right₀ (by linarith) (le_max_right _ _)
-  refine (norm_add_le _ _).trans ?_
-  calc ‖u x‖ + ‖v x‖
-      ≤ C1 * (1 + x) ^ k1 + C2 * (1 + x) ^ k2 := add_le_add (h1 x hx) (h2 x hx)
-    _ ≤ C1 * (1 + x) ^ max k1 k2 + C2 * (1 + x) ^ max k1 k2 :=
-        add_le_add (mul_le_mul_of_nonneg_left hp1 hC1) (mul_le_mul_of_nonneg_left hp2 hC2)
-    _ = (C1 + C2) * (1 + x) ^ max k1 k2 := by ring
 
 lemma isPolyBounded2D_sub {F G : ℝ → ℝ → ℂ}
     (hF : IsPolyBounded2D F) (hG : IsPolyBounded2D G) :

@@ -50,11 +50,6 @@ private lemma finset_prod_le_prod {ι : Type*} {s : Finset ι} {f g : ι → ℝ
       (Finset.prod_nonneg (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
       (le_trans ha0 hag)
 
-private lemma finset_prod_le_one {ι : Type*} {s : Finset ι} {f : ι → ℝ}
-    (hf : ∀ i ∈ s, 0 ≤ f i) (h1 : ∀ i ∈ s, f i ≤ 1) :
-    (∏ i ∈ s, f i) ≤ 1 :=
-  (finset_prod_le_prod hf h1).trans_eq Finset.prod_const_one
-
 /-! ## Section 1: Decoupled and Coupled Lattice Simplices -/
 
 /-- Positive integers `1 ≤ r ≤ N` that are squarefree and coprime to `W`. -/

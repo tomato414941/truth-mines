@@ -39,9 +39,6 @@ private def poly192 (x : ℝ) : ℝ := (1 + x) ^ 192
 private lemma one_le_poly192 {x : ℝ} (hx : 0 ≤ x) : 1 ≤ poly192 x :=
   one_le_pow₀ (by linarith)
 
-private lemma poly192_nonneg {x : ℝ} (hx : 0 ≤ x) : 0 ≤ poly192 x :=
-  le_trans zero_le_one (one_le_poly192 hx)
-
 private lemma poly192_pow4_eq_poly768 (τ : ℝ) : (poly192 |τ|) ^ 4 = poly768 τ := by
   unfold poly192 poly768
   rw [← pow_mul]

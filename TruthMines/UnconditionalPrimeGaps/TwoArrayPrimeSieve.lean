@@ -2973,14 +2973,6 @@ private lemma sixteen_mul_mul_le_pow_four_two {B t : ℝ} (hBt : B ≤ t) (ht4 :
   calc 16 * B * t ≤ (t * (t * t)) * t := mul_le_mul_of_nonneg_right (h1.trans h2) ht0
     _ = t ^ 4 := by ring
 
-private lemma self_le_pow_four_two {t : ℝ} (ht : 1 ≤ t) : t ≤ t ^ 4 :=
-  le_self_pow₀ ht (by omega)
-
-private lemma fourthRoot_pow_four_self_two {t : ℝ} (ht : 0 ≤ t) : fourthRoot (t ^ 4) = t := by
-  unfold fourthRoot
-  have hsq : t ^ 4 = (t ^ 2) ^ 2 := by ring
-  rw [hsq, Real.sqrt_sq (sq_nonneg t), Real.sqrt_sq ht]
-
 /-- Public sieve dominance comparison: once `S₁` is bounded by `P_main * (I + δ / (16 m))` and
 `S₂` is bounded below by `P_main * ((4 m I + (5/8) δ) * log R)` at `R = X^{1/4} / L^{B_Q + 1}`,
 strict pigeonhole dominance `m * log(3X) * S₁ < S₂` holds for sufficiently large `L = log X`. -/

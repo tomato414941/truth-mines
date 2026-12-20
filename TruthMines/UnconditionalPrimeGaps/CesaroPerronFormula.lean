@@ -37,12 +37,6 @@ namespace TruthMines.UnconditionalPrimeGaps
 noncomputable def cesaroKernel (y : ℝ) (s : ℂ) : ℂ :=
   Complex.exp ((Real.log y : ℂ) * (s + 1)) / (s * (s + 1))
 
-lemma cesaroKernel_eq_cpow {y : ℝ} (hy : 0 < y) (s : ℂ) :
-    cesaroKernel y s = (y : ℂ) ^ (s + 1) / (s * (s + 1)) := by
-  dsimp [cesaroKernel]
-  have hy_ne : (y : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hy.ne'
-  rw [Complex.cpow_def_of_ne_zero hy_ne, Complex.ofReal_log hy.le]
-
 lemma norm_exp_log_mul {y : ℝ} (hy : 0 < y) (s : ℂ) :
     ‖Complex.exp ((Real.log y : ℂ) * (s + 1))‖ = y ^ (s.re + 1) := by
   rw [Complex.norm_exp]

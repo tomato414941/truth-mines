@@ -30,16 +30,6 @@ namespace TruthMines.UnconditionalPrimeGaps
 noncomputable def chiPrime (p M : ℕ) : ℝ :=
   if p ∣ M then -1 else 1 / (((p - 1 : ℕ) : ℝ))
 
-lemma chiPrime_mod (p M : ℕ) : chiPrime p M = chiPrime p (M % p) := by
-  unfold chiPrime
-  have hdvd : p ∣ M ↔ p ∣ M % p := by
-    rw [Nat.dvd_iff_mod_eq_zero, Nat.dvd_iff_mod_eq_zero, Nat.mod_mod]
-  by_cases h : p ∣ M
-  · have hm : p ∣ M % p := hdvd.mp h
-    simp [h, hm]
-  · have hm : ¬ (p ∣ M % p) := fun hc => h (hdvd.mpr hc)
-    simp [h, hm]
-
 /-- Squarefree Selberg diagonalization factor `(1 / φ(r)) * ∑_{d ∣ gcd(r, M)} μ(d) d`. -/
 noncomputable def chiSqFree (r M : ℕ) : ℝ :=
   (1 / (r.totient : ℝ)) *
@@ -179,21 +169,6 @@ lemma chiSqFree_mul_of_coprime {a b : ℕ} (hcop : Nat.Coprime a b) (M : ℕ) :
       Finset.sum_congr rfl (fun d₂ hd₂ => hterm d₁ hd₁ d₂ hd₂))
   rw [hsum_eq, ← one_div_mul_one_div]
   ring
-
-lemma chiSqFree_prod_primes {S : Finset ℕ} (hS : ∀ p ∈ S, Nat.Prime p) (M : ℕ) :
-    chiSqFree (∏ p ∈ S, p) M = ∏ p ∈ S, chiPrime p M := by
-  classical
-  induction S using Finset.cons_induction with
-  | empty => simp
-  | cons p₀ s hp₀ ih =>
-    rw [Finset.prod_cons, Finset.prod_cons]
-    have hp₀_pr : Nat.Prime p₀ := hS p₀ (Finset.mem_cons_self p₀ s)
-    have hs_pr : ∀ p ∈ s, Nat.Prime p := fun p hp => hS p (Finset.mem_cons_of_mem hp)
-    have hcop : Nat.Coprime p₀ (∏ p ∈ s, p) :=
-      Nat.Coprime.prod_right (fun p hp =>
-        (hp₀_pr.coprime_iff_not_dvd.mpr fun hdvd =>
-          hp₀ (((Nat.dvd_prime (hs_pr p hp)).mp hdvd).resolve_left hp₀_pr.ne_one ▸ hp)))
-    rw [chiSqFree_mul_of_coprime hcop M, chiSqFree_prime hp₀_pr M, ih hs_pr]
 
 /-- **Exact Multiplicative `χ`-Basis Diagonalization of `sieveFactor`**:
 Swapping the Selberg divisor sum and tuple weight sum expresses `sieveFactor` identically in the

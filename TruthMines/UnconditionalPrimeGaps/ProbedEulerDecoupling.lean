@@ -674,14 +674,6 @@ lemma IsFreqBounded.add {n : ℕ} {Φ Ψ : (Fin n → ℂ) → (Fin n → ℂ) �
   refine ⟨hc1.add hc2, M1 + M2, add_nonneg hM1 hM2, fun u v huv => ?_⟩
   exact (norm_add_le _ _).trans (add_le_add (hbd1 u v huv) (hbd2 u v huv))
 
-lemma IsFreqBounded.sub {n : ℕ} {Φ Ψ : (Fin n → ℂ) → (Fin n → ℂ) → ℂ}
-    (hΦ : IsFreqBounded n Φ) (hΨ : IsFreqBounded n Ψ) :
-    IsFreqBounded n (fun u v => Φ u v - Ψ u v) := by
-  rcases hΦ with ⟨hc1, M1, hM1, hbd1⟩
-  rcases hΨ with ⟨hc2, M2, hM2, hbd2⟩
-  refine ⟨hc1.sub hc2, M1 + M2, add_nonneg hM1 hM2, fun u v huv => ?_⟩
-  exact (norm_sub_le _ _).trans (add_le_add (hbd1 u v huv) (hbd2 u v huv))
-
 lemma multiSiteFreqApply_zero_fn :
     ∀ (n : ℕ) (cfg : Fin n → SiteInsertion),
       multiSiteFreqApply n cfg (fun _ _ => 0) = 0
@@ -966,37 +958,6 @@ theorem multiSiteFreqApply_finset_sum {ι : Type*} {n : ℕ} (cfg : Fin n → Si
 noncomputable def probeDivisorSum (W N : ℕ) (logR : ℝ) (P : SmoothTruncProbe) (M : ℕ) : ℝ :=
   ∑ a ∈ (smoothSqFreeSet W N).filter (fun a => a ∣ M),
     ((ArithmeticFunction.moebius a : ℤ) : ℝ) * P.eval (Real.log (a : ℝ) / logR)
-
-lemma probeDivisorSum_eq_sqFreeCoprimeIcc (W : ℕ) {K N : ℕ} (hKN : K ≤ N)
-    {logR : ℝ} (hlogR : 0 < logR) (P : SmoothTruncProbe)
-    (hK_cut : Real.exp (P.cutoff * logR) ≤ (K : ℝ)) (M : ℕ) :
-    probeDivisorSum W N logR P M =
-      ∑ a ∈ (sqFreeCoprimeIcc W K).filter (fun a => a ∣ M),
-        ((ArithmeticFunction.moebius a : ℤ) : ℝ) * P.eval (Real.log (a : ℝ) / logR) := by
-  unfold probeDivisorSum
-  symm
-  refine Finset.sum_subset ?_ ?_
-  · intro a ha
-    rcases Finset.mem_filter.mp ha with ⟨ha_sq, ha_dvd⟩
-    exact Finset.mem_filter.mpr ⟨sqFreeCoprimeIcc_subset_smoothSqFreeSet hKN ha_sq, ha_dvd⟩
-  · intro a ha_big ha_not_small
-    rcases Finset.mem_filter.mp ha_big with ⟨ha_sm, ha_dvd⟩
-    rcases mem_smoothSqFreeSet_props ha_sm with ⟨ha1, ha_sf, ha_cop⟩
-    have ha_gt : K < a := by
-      by_contra hle
-      push Not at hle
-      have hmem_sq : a ∈ sqFreeCoprimeIcc W K := by
-        unfold sqFreeCoprimeIcc
-        exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨ha1, hle⟩, ha_sf, ha_cop⟩
-      exact ha_not_small (Finset.mem_filter.mpr ⟨hmem_sq, ha_dvd⟩)
-    have hK_lt_a : (K : ℝ) < (a : ℝ) := by exact_mod_cast ha_gt
-    have hexp_lt : Real.exp (P.cutoff * logR) < (a : ℝ) := lt_of_le_of_lt hK_cut hK_lt_a
-    have hlog_ge : P.cutoff * logR ≤ Real.log (a : ℝ) := by
-      have := Real.log_le_log (Real.exp_pos _) hexp_lt.le
-      rwa [Real.log_exp] at this
-    have hdiv_ge : P.cutoff ≤ Real.log (a : ℝ) / logR :=
-      (le_div_iff₀ hlogR).mpr hlog_ge
-    rw [P.eval_eq_zero_of_ge hdiv_ge, mul_zero]
 
 lemma moebius_prod_prime_finset :
     ∀ {T : Finset ℕ}, (∀ p ∈ T, Nat.Prime p) →

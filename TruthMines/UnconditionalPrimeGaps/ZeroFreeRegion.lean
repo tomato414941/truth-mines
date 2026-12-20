@@ -66,23 +66,6 @@ lemma log_le_div_thirty_two_add_five {x : ℝ} (hx : 0 < x) :
   have h1 : Real.log (x / 32) ≤ x / 32 - 1 := Real.log_le_sub_one_of_pos (by positivity)
   linarith [log_thirty_two_le_five]
 
-lemma logScale_two_mul_le {q : ℕ} (hq : 1 ≤ q) (t : ℝ) :
-    logScale q (2 * t) ≤ logScale q t + 1 := by
-  dsimp [logScale]
-  have hq_pos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hq)
-  have h1 : (q : ℝ) * (|2 * t| + 4) ≤ 2 * ((q : ℝ) * (|t| + 4)) := by
-    rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-    nlinarith [abs_nonneg t]
-  have hlog : Real.log ((q : ℝ) * (|2 * t| + 4)) ≤
-      Real.log (2 * ((q : ℝ) * (|t| + 4))) :=
-    Real.log_le_log (by positivity) h1
-  have hlog2 : Real.log 2 ≤ 1 := by simpa using log_two_pow_le 1
-  have hrhs : Real.log (2 * ((q : ℝ) * (|t| + 4))) =
-      Real.log 2 + Real.log ((q : ℝ) * (|t| + 4)) :=
-    Real.log_mul (by norm_num) (by positivity)
-  rw [hrhs] at hlog
-  linarith
-
 /-! ### 2. List real-part sum helpers -/
 
 lemma list_sum_re_nonneg {s₀ : ℂ} (l : List ℂ)
