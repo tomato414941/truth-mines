@@ -24,7 +24,6 @@ namespace TruthMines.RamseyPriceBarrier
 structure Line where
   a : ℕ
   b : ℕ
-  deriving DecidableEq
 
 noncomputable def Line.eval (l : Line) (x y : ℝ) : ℝ :=
   min (val l.a * x + val l.b * y) (val l.b * x + val l.a * y)
