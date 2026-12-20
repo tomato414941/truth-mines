@@ -1,0 +1,25 @@
+# The weak edge and its two endpoint prices
+
+This mixed family permits unequal singleton prices and a strictly active weak price. It is complementary to the [common-singleton face](CyclicFace.md). Indices and normalization are those of [Gaps.md](Gaps.md).
+
+**Physical cap valid on the entire price cone.** Use the unit-quaternion notation of [PhysicalCoordinates.lean](PhysicalCoordinates.lean). For edge 10 with endpoints 15 and 19 write x=T_11, y=T_22, m=det T[01,13], and h=(1-sum beta)/6. Then
+    2h+x^2+y^2 <= (|x|+|y|+|m|)^2.
+Consequently for any s,t>=0, w>0 satisfying
+    1/(1+2s) + 1/(1+2t) + 1/(2w) <= 1,
+the three physical costs s x^2+t y^2+w m^2 alone cover h, irrespective of all other nonnegative costs. The bound applies to the other edges by tetrahedral relabeling; [EndpointCap.lean](EndpointCap.lean) proves the canonically labeled `physical_edge_two_endpoints` and `physical_edge_endpoint_cost` for actual entries and the actual minor, with no external certificate.
+
+**Why.** Set u=q0 q3, v=q1 q2, U=r0 r3, V=r1 r2; A=q0 r0-q3 r3 and B=q1 r1-q2 r2. Thus x=A+B, y=A-B, m=u+V-v-U and 2h+x^2+y^2=4(u-V)(v-U). Put X=u-U, Y=v-V, L=u+U, M=-(v+V), k=max(|A|,|B|). The last product is (X+Y)^2-(L+M)^2. Also X^2-L^2<=k^2 and Y^2-M^2<=k^2 (the discarded remainders are squares). It is enough to prove this difference is at most (|X-Y|+2k)^2, since |x|+|y|=2k.
+
+If XY<=0, or if min(|X|,|Y|)<=k, the assertion follows by the triangle inequality. Otherwise (q0^2-r3^2)(q3^2-r0^2)=X^2-A^2>0, and likewise for coordinates 1,2. In each pair both squared q-entries dominate the swapped r-entries or both are smaller. The two pair orderings are opposite because both quaternion norms are one. This forces (u^2-U^2)(v^2-V^2)<0; since XY>0, LM>0. Replace X,Y,L,M by their absolute values inside both squared sums. For nonnegative X>=Y, L,M with X^2-L^2,Y^2-M^2<=k^2, if Y<=k the bound is immediate. If Y>=k then LM>=(X+k)(Y-k): square, then use (X-k)(Y+k)>=(X+k)(Y-k). It follows that
+    (X+Y)^2-(L+M)^2 <= 4k^2+2k(X-Y) <= (X-Y+2k)^2.
+Weighted Cauchy-Schwarz gives the physical cost threshold, including equality.
+
+**Full three-price face.** If only s=p15,t=p19,w=p10 can be nonzero, direct determinant calculation for the pencil divided by six yields
+    16(2s+1)(2t+1)(4st+2s+2t+2w+1)(8stw-4st-2s-2t-2w-1).
+The only possible zero in the nonnegative cone is exactly the physical threshold equality above. Hence the entire three-parameter face is excluded, not just a neighborhood. This determinant contribution is paper-level, checked as a polynomial against the original nine-by-nine pencil; the physical inequality uses the Lean kernel.
+
+**Short hand derivation instead of a nine-dimensional determinant expansion.** Write rho_ij = lambda_ij-(b_i-b_j) on the six edges of the tetrahedron (rho_ji uses the reversed difference), where for edge rs in axis i and sign e, lambda_rs=x_i+e u_i and b_r is half the scalar product of the tetrahedral sign vector with the reverse entries (v_1,v_2,v_3) of a matrix N. The four signs are those in [README.md](README.md); x_i are the diagonal and u_i the cyclic forward entries in [CyclicFace.md](CyclicFace.md). In the inverse facet metric <rho_rs,rho_tu>=2[r=t and s!=u]-2[r=u and s=t]. Now add tau_i = the sum of the three directed flags around the triangle opposite i (either orientation agrees). For the singleton at i its full quadratic form is
+    [tau_i^2+(sum_{j!=i} rho_ij)^2]/2 - sum_{j!=i} rho_ij^2.
+Indeed write lambda_rs for the symmetric part of a flag and b_r-b_s for minus its antisymmetric part. Then tau_i is the sum of the three lambda on the opposite triangle, and the formula follows by expanding the full quaternion-tetrahedron coordinate form. In the inverse facet metric the only new pairings are <tau_i,rho_ab>=2[b=i] and <tau_i,tau_j>=2[i!=j]. On four readouts at one vertex (tau followed by the three outgoing flags), the local Gram is 0 plus 2(J_3-I_3). Between two vertex blocks only the loop and their common edge are involved, with cross block [[2,2],[2,-2]]. A weak edge contributes -2w rho_ij rho_ji.
+
+For the two priced vertices write X,Y for the two tau readouts and u,v for reciprocal flags. Other outgoing flags at vertex i equal 2wv/(1+2s), and the two at j equal 2wu/(1+2t), in any putative kernel. Adding each loop equation to its incident flag equation gives (1+2s)u=-X-2tY and (1+2t)v=-Y-2sX. The remaining two equations have diagonal E(s,t)=(1+2s)(1+2t+2st)+2w and offdiagonal B(s,t)=2t(1+t)(1+2s)+4tw, with s,t exchanged in the other row. E(s,t)E(t,s)-B(s,t)B(t,s) is the negative product of the last two factors in the displayed determinant. Thus nonsingularity away from the threshold also follows without expanding the full pencil. At strict physical violation, all six edge-and-endpoint triples must avoid their respective cost thresholds. Unequal singleton and weak prices on general graphs still remain.

@@ -1,0 +1,30 @@
+# A circle and a conic test after the rank-eight screen
+
+This is a paper calculation for the unrestricted complex target of [Questions.lean](Questions.lean), refining [BorderReduction.md](BorderReduction.md). It is a necessary spectral test on a dense chart, not yet a physical exclusion theorem. It is strictly stronger than rank and inertia on the normalized nonnegative thirteen-price cone.
+
+**Chart.** Express the real pencil by diagonal coefficients K and cofactor coefficients M, so its quadratic form is sum K_ij X_ij^2 + 2<M,cof X>. The row and column sums of K vanish. Suppose this pencil has rank eight, its kernel generator N (reshaped as a real three-by-three matrix) is invertible, and K has rank two. Every strict counterexample could be perturbed into this chart: the rank-eight minor, a nonzero reshaped-kernel determinant (use a column of the adjugate), and a nonzero K minor are polynomial open conditions on the raw spectra and projection; an explicit genuine simultaneous witness is given below. Rank at most eight always holds for spectral data; strict separation persists.
+
+**Recovering a complex lift.** For actual complex spectra the diagonal coefficient array before taking real parts has rank one, uv^t with centered complex triples. After scaling u,v inversely, u=(1,z,-1-z). The rank-two assumption gives Im z ≠ 0 and v_j=i(bar(z) K_1j-K_2j)/Im z, using the first and second rows. Since the complex spectral pencil has rank at most four, its real kernel in nine real coordinates has dimension at least one and lies in the real projected kernel. Hence the same N is in the complex kernel. Polarization of the cofactor term then determines the complex cofactor matrix uniquely: if D is the complex entrywise product (uv^t)∘N, then
+    M_complex = N [D^t N - tr(D^t N) I/2] / det N.
+This follows by differentiating cof_N. In particular its real part is the given M.
+
+Whiten row and column scales using square roots of u and v, and put B=diag(sqrt u) N diag(sqrt v), G=B^t B. In these coordinates the quadratic form is ||X||_F^2 + 2<T,cof X>, where the Frobenius square is bilinear, not Hermitian. The null equation gives T=B[G-tr(G)I/2]/det B. For the actual spin axes T is a complex orthogonal change of oriented orthonormal frames: the traceless split axes have pairwise zero trace pairings and squared lengths r_j r_k, as in [the spin-axis construction](README.md#how-the-lift-connects-the-24-vertices-to-the-obstruction). The complex rank-four determinant model is equivalently obtained for any T in SO(3,C), by rotating to T=I, where the quadratic is (tr X)^2 plus the three squared skew differences. Cayley-Hamilton gives
+    T^t T = I + [(tr G)^2/4 - e2(G)]G/det G.
+Also det T=1 when (tr G)^2=4 e2(G). Thus the single biform equation below is necessary; any solution reconstructs a rank-four structured complex lift with the prescribed real part. No stronger sufficiency for physical violation is claimed here.
+
+**At most a line and a conic.** Write u(s)=(1,s,-1-s), v_j(t)=K_2j-t K_1j. Up to a nonzero overall scale, (tr G)^2-4e2(G) is
+    P(s,t)=(sum_ij u_i v_j N_ij^2)^2
+          -4 sum_{i<k,j<l} u_i u_k v_j v_l (N_ij N_kl-N_il N_kj)^2.
+Write P=sum a_ij s^i t^j (0<=i,j<=2). At (s,t)=(z,conj z), denote V=2 Re z, W=|z|^2, so 4W>V^2. The imaginary equation becomes the line
+    (a10-a01)+(a20-a02)V+(a21-a12)W=0.
+For line A+B V+C W=0, unless the line is identically zero it must satisfy B^2-AC>0 to meet the strict upper-half-plane chart. The real equation is
+    2a00+(a10+a01)V+(a20+a02)(V^2-2W)+2a11 W+(a21+a12)VW+2a22 W^2=0.
+Thus generically there are at most two conjugate pairs of candidate lifts. A zero line, or a line component of the conic, must not be divided away. This uses only the real pencil and its kernel, not unavailable imaginary heights.
+
+**Exact positive-cone witness.** In price order (4,15,19,8,7,16,23,22,17,9,18,13,10), set all prices to (c_j-1)/6 with c=(11,98,35,2,515,83,170,32,125,14,575,11,11). After division by one common positive scalar, K has upper-left two-by-two block [[1,-2],[6,1]], and centered row/column sums. Its kernel generator has rows (-4,4,-4), (-3,-1,3), (0,-4,2); det N=-64. Exact rank and inertia are 8 and (4,4). The line is 4607-241 V+95 W=0, whose discriminant 241^2-4607*95=-379584 is negative. Hence this strictly positive-price pencil passes both old tests but cannot come from projected complex spectral data. Its principal costs alone also exclude physical violation, so it is not an MOC counterexample.
+
+**Genuine calibration.** For a=(2-2i,0,1,-3), b=(-2i,1-i,i,2), eta=-1+4i, the rank-eight, rank-two, nonsingular-kernel chart hypotheses all hold. The line is 2319 V+149 W-3051=0; its conic cuts it at V=6/5 and 68/7. Only (V,W)=(6/5,9/5) satisfies the positive strip, giving the actual z=3/5-6i/5 up to conjugation. A second distinct Gaussian-integer spectral calibration returned z=-89/24+i/8. Both were computed exactly from the 24 products and the original entry formula, without fitting imaginary parts.
+
+**Physical test for a fixed kernel.** The thirteen real incident-generator pencils H_j form a basis of the 13-dimensional coordinate space (their four diagonal and nine cofactor coordinates after dividing the integer pencil by six have determinant 196608 in the order above). For fixed N the real M is linear in the centered K, which has only four coordinates k; write H=sum a_j(k) H_j. Since H(F)=sum H_j/6, for a single [physical table](Gaps.md) beta with sum beta<1 there exists a positive rescaling H'=H(F)+sum p_j H_j, p_j>=0, strictly violating sum p_j beta_j < (1-sum beta)/6, if and only if
+    a_j(k) > sum_l beta_l a_l(k)  for every j.
+Indeed these inequalities force min a>0; a normalization t satisfies t min a>=1/6 and t sum beta a<1/6. This gives just thirteen strict linear inequalities in four variables for each N and physical transition. The outstanding global problem is to rule out simultaneous feasibility of these inequalities and the circle/conic screen, or to reconstruct and independently verify a genuine counterexample. No endpoint case or full MOC theorem is claimed proved.
