@@ -108,9 +108,15 @@ geometric reference lemmas are already in
   with six or more outer groups has at most forty-eight marks. The
   six-point split is applied pointwise; the fixed foreign relation and
   the two-anchor bound give at most three pairs of at most two marks.
+- [UnitOmittedFrame.lean](UnitOmittedFrame.lean) and
+  [UnitOmittedCap.lean](UnitOmittedCap.lean) control an omitted group
+  in a maximal chart even when its own distances are not all equal.
+  [UnitTransversal.lean](UnitTransversal.lean) then proves the exact
+  profile one plus four sixteens from the sixteen-per-group cap at
+  unit top scale, without assuming a four-color affine chart.
 
 These are kernel-checked ingredients, not a kernel proof of
 `ThreeDistance64Statement`. A candidate with sixty-five marks must
 be strict ultrametric and have at most five outer groups. The remaining
 work is the projected angular exclusion giving the sixteen-point cap,
-the geometric five-group profile, and the final angular contradiction.
+and the final angular contradiction.

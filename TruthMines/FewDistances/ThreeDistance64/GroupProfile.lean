@@ -34,11 +34,11 @@ theorem exactly_five_groups_of_65 {ι : Type*} (G : Finset ι) (n : ι → ℕ)
   omega
 
 /-- A determinant-preserving exchange of omitted groups would allow two
-ceilings of seven, incompatible with sixty-five marks. -/
+ceilings of eight, incompatible with sixty-five marks. -/
 theorem group_profile_not_two_small {ι : Type*} [DecidableEq ι]
     (G : Finset ι) (n : ι → ℕ) (hG : G.card ≤ 5)
     (ht : ∑ i ∈ G, n i = 65) (h : ∀ i ∈ G, n i ≤ 16)
-    {i j : ι} (hi : i ∈ G) (hj : j ∈ G) (hij : i ≠ j) (hni : n i ≤ 7) (hnj : n j ≤ 7) :
+    {i j : ι} (hi : i ∈ G) (hj : j ∈ G) (hij : i ≠ j) (hni : n i ≤ 8) (hnj : n j ≤ 8) :
     False := by
   let R := (G.erase i).erase j
   have hje : j ∈ G.erase i := Finset.mem_erase.mpr ⟨hij.symm,hj⟩
