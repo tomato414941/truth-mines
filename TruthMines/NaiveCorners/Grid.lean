@@ -1,5 +1,8 @@
-import TruthMines.NaiveCorners.Sampling
-import TruthMines.NaiveCorners.Spectral
+module
+
+public import TruthMines.NaiveCorners.Sampling
+public import TruthMines.NaiveCorners.Spectral
+import Mathlib.Tactic.Group
 
 /-! # A grid of translates for opposite shifts
 
@@ -7,6 +10,8 @@ An average in the column index precedes the first square. In the resulting
 pair of columns, one relative shift is independent of the row index. The
 other is a conjugate by the row element, independent of the final translate.
 -/
+@[expose] public section
+
 noncomputable section
 namespace TruthMines.NaiveCorners
 open Finset

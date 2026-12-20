@@ -1,6 +1,10 @@
-import TruthMines.NaiveCorners.Grid
+module
+
+public import TruthMines.NaiveCorners.Grid
 
 /-! # Uniform control of the centred error in the corner count -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.NaiveCorners

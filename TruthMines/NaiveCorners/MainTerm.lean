@@ -1,7 +1,11 @@
-import TruthMines.NaiveCorners.Sampling
+module
+
+public import TruthMines.NaiveCorners.Sampling
 import Mathlib.Tactic.FieldSimp
 
 /-! # The three-edge path lower bound for the main term -/
+@[expose] public section
+
 noncomputable section
 namespace TruthMines.NaiveCorners
 open Finset

@@ -1,8 +1,12 @@
-import TruthMines.NaiveCorners.Basic
+module
+
+public import TruthMines.NaiveCorners.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-! # Finite averages and independent uniform samples -/
+@[expose] public section
+
 noncomputable section
 namespace TruthMines.NaiveCorners
 open Finset

@@ -1,9 +1,11 @@
-import Mathlib.Tactic.LinearCombination
-import TruthMines.NaiveCorners.Basic
+module
+
+public import TruthMines.NaiveCorners.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Trace
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -14,6 +16,8 @@ We use the same irreducible decomposition for ordinary correlations and for
 the mean square of the conjugacy average. On a minimal invariant space the
 conjugacy average is scalar, so the latter estimate follows from the former.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.NaiveCorners

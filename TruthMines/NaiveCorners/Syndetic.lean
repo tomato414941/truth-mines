@@ -1,5 +1,7 @@
-import TruthMines.NaiveCorners.Probe
-import TruthMines.NaiveCorners.MainTerm
+module
+
+public import TruthMines.NaiveCorners.Probe
+public import TruthMines.NaiveCorners.MainTerm
 
 /-! # Austin's Question 1 for finite groups
 
@@ -8,6 +10,8 @@ The sets of popular differences in Theorem B of Tim Austin,
 left-syndetic. Both the needed quasirandomness and the number of
 translates are polynomial in the reciprocal tolerance.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace TruthMines.NaiveCorners

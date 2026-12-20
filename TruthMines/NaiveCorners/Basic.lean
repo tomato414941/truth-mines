@@ -1,7 +1,11 @@
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Algebra.Order.BigOperators.Expect
+module
+
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Algebra.Order.BigOperators.Expect
 
 /-! # Popular differences for naive corners in finite groups -/
+@[expose] public section
+
 noncomputable section
 namespace TruthMines.NaiveCorners
 
