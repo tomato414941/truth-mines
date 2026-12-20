@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MontgomeryPairs.Basic
+public import TruthMines.MontgomeryPairs.Global
 
 /-!
 # Long averages of Montgomery's pair correlation function
@@ -15,10 +15,6 @@ multiplicity, and counts every pair of different indices.
 open Real Filter
 
 namespace TruthMines.MontgomeryPairs
-
-theorem close_pairs {z : Spectrum} (h : WindowInput z) :
-    ∃ δ > 0, ∀ᶠ T in atTop, z.closePairs T δ ≤ 0.29295 * mainTerm T := by
-  sorry
 
 theorem long_averages {z : Spectrum} (h : WindowInput z)
     (hp : ∀ᶠ T in atTop, ∀ α, 0 ≤ z.statistic T α) :
