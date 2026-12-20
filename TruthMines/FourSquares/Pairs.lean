@@ -68,9 +68,6 @@ def flip (n i : ℕ) : Equiv.Perm (Choices n) where
   left_inv s := by funext j; by_cases h : j = slot n i <;> simp [h]
   right_inv s := by funext j; by_cases h : j = slot n i <;> simp [h]
 
-theorem flip_read (i : ℕ) (j : Fin (n+1)) :
-    (flip n i σ) j = if j = slot n i then !(σ j) else σ j := rfl
-
 def signs (P : ℕ) {n : ℕ} (σ : Choices n) := colour (half P σ) (2*n)
 
 theorem signs_bound (x : ℕ) : |signs P σ x| ≤ 1 := by
@@ -79,7 +76,7 @@ theorem signs_bound (x : ℕ) : |signs P σ x| ≤ 1 := by
 
 theorem signs_toggle {x : ℕ} (hx : x ∈ interval (2*n)) (hu : ¬P ∣ pairOf x) :
     signs P (flip n (pairOf x) σ) x = -signs P σ x := by
-  simp only [signs, colour, hx, mem_half _ _ hx, label, flip_read,
+  simp only [signs, colour, hx, mem_half _ _ hx, label, flip, Equiv.coe_fn_mk,
     hu, false_or, ite_true]
   have hi := (mem_Icc.mp hx).1
   have hx' : x - 1 ≠ x := by omega
@@ -94,7 +91,7 @@ theorem signs_after {x : ℕ} (i : ℕ) (hi : x+2 ≤ i) :
       have hv := congrArg Fin.val he
       simp only [interval, mem_Icc, slot, pairOf] at hv hh
       omega
-    simp only [signs, colour, hh, ite_true, mem_half _ _ hh, label, flip_read, hn,
+    simp only [signs, colour, hh, ite_true, mem_half _ _ hh, label, flip, Equiv.coe_fn_mk, hn,
       ite_false]
   · simp [signs, colour, hh]
 
