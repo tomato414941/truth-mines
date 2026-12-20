@@ -225,4 +225,15 @@ lemma amplify [DecidableEq E] (Z C : (E → E) → ℝ)
   rw [eq] at hn
   simpa using (div_lt_iff₀ (pow_pos hp n)).mp hn
 
+/-- Hide the large but finite test index behind an existential. -/
+theorem pin [DecidableEq E] (d : Ω → E → B) (x₀ : Ω) (hd : Function.Injective (d x₀))
+    (hr : ∀ (x : Ω) (σ : E ≃ E), (∀ e, d x e = d x₀ (σ e)) → ∀ e, σ e = e)
+    (C : (E → E) → ℝ) (hc : C id < 0) :
+    ∃ (T : Type) (_ : Fintype T) (_ : DecidableEq T) (n : ℕ) (w : E → (T → B) → ℝ),
+      (∀ i z, 0 ≤ w i z) ∧
+      ∑ σ, part (fun x : T → Ω => fun i t => d (x t) i) w σ ^ n * C σ < 0 := by
+  obtain ⟨w,hw,hp,hm⟩ := unique_maximum d x₀ hd hr
+  obtain ⟨n,hn⟩ := amplify _ C (part_nonneg _ hw) hp hm hc
+  exact ⟨Tests E, inferInstance, inferInstance, n, w, hw, hn⟩
+
 end AbelianSidorenko
