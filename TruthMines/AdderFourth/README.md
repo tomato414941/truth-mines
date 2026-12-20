@@ -26,10 +26,11 @@ endpoint $a=2$ in [Proposition 3.8](https://arxiv.org/pdf/1809.07364#page=13)
 and noting the Shannon case $a=1$ separately in Remark 5.5. Together with the
 formalized results in [ManyAdder](../ManyAdder/README.md) ($0\le a<1$ for all
 $h$, arbitrary independent laws), [AdderSquare](../AdderSquare/README.md)
-($h=2,1<a\le2$), and [AdderCube](../AdderCube/README.md) ($h=3,1<a\le2$), plus
-the Shannon endpoint $a=1$ cited from Gu's Remark 5.5 (not formalized in this
-repository), Gu's Conjecture 5.4 is settled across $0\le a\le2$ for up to four
-summands, leaving $h\ge5$ at intermediate orders $1<a<2$ open.
+($h=2,1<a\le2$), and [AdderCube](../AdderCube/README.md) ($h=3,1<a\le2$), this
+repository machine-checks Gu's Conjecture 5.4 across all non-Shannon orders
+$a\in[0,1)\cup(1,2]$ for up to four summands (with the Shannon endpoint $a=1$
+noted separately in Gu's Remark 5.5 and not formalized here), leaving $h\ge5$
+at intermediate orders $1<a<2$ open.
 
 ## Factored PSD-kernel tensorization and Hölder duality
 

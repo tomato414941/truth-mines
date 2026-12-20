@@ -54,7 +54,7 @@ open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.Rev
 open TruthMines.AdderFourth
 
 /-- For every `v : Param` with `v.b ∈ [7/10, 1]`, the 6-point imaginary-multiplier kernel `κ6 v`
-is `(v.a, v.C)`-bounded and attains equality at the uniform vector. -/
+is `(v.a, v.C)`-bounded and attains equality on the fair binomial vector `bin (1 / 2)`. -/
 theorem κ6_bounded_regime3 (v : Param) (hb7 : (7 / 10 : ℝ) ≤ v.b) :
     (κ6 v).Bounded v.a v.C ∧ (κ6 v).Attains v.a v.C := by
   have hb1_le : v.b ≤ 1 := v.hb1

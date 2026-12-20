@@ -11,8 +11,8 @@ public import Mathlib.Analysis.MeanInequalities
 Proves the 1D PSD-kernel existence, attainment, and dual `ℓ² → ℓ^q` operator bound for all
 `a = 1 + b ∈ (1, 61/50]` (`b ∈ (0, 11/50]`, `q = 1 + 1/b ∈ [61/11, ∞)`):
 1. **Factored Krawtchouk PSD Kernel `κ1 : Kernel 3 5 8`**:
-   Row 0 of `W` is `g`, rows `1..2` and `3..4` are analytic `2 × 2` Cholesky factors on the
-   even (`2 K₂, K₄`) and odd (`2 K₁, 2 K₃`) Krawtchouk subspaces orthogonal to `bin (1/2)`,
+   Row 0 of `W` is `g`, rows `1..2` and `3..4` are built from lower-triangular `2 × 2` factors on
+   the even (`K₂, K₄`) and odd (`K₁, K₃`) Krawtchouk subspaces orthogonal to `bin (1/2)`,
    and the shifted kernel `R((i, x), (j, y)) = K(i + y, j + x)` decomposes into two `4 × 4`
    blocks `M_e` and `M_o` whose `LDLᵀ` pivots are certified positive across `(0, 11/50]`.
 2. **Non-Singular `1/b` Cancellation & Compact/Tail Fixed-Point Verification**:
@@ -81,7 +81,8 @@ def Lo00 (b : ℝ) : ℝ := Real.sqrt ((236 - 150 * b) / 1000)
 def Lo10 (b : ℝ) : ℝ := (-50 * b / 1000) / Lo00 b
 def Lo11 (b : ℝ) : ℝ := Real.sqrt (26 / 1000 - Lo10 b ^ 2)
 
-/-- The 4 orthogonal Krawtchouk rows `Eta b : Fin 4 → Count 4 → ℝ`. -/
+/-- The 4 Krawtchouk rows `Eta b : Fin 4 → Count 4 → ℝ`, each orthogonal to the fair binomial
+vector `bin (1 / 2)` (see `Eta_orth_bin` and `Eta_orth_g_q1`). -/
 def Eta (b : ℝ) : Fin 4 → Count 4 → ℝ
   | 0 => fun k ↦ Le00 * K2Vec k + Le10 * K4Vec k
   | 1 => fun k ↦ Le11 b * K4Vec k
