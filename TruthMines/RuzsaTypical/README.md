@@ -15,15 +15,19 @@ fail the following property.
 > sufficiently large $N$.
 
 Both the exponent and the threshold for $N$ may depend on the pair and
-on $S$. The exceptional set includes symmetric forms, and there is no
-primitivity requirement.
+on $S$. The proof gives no fixed positive lower bound on $\delta-2/3$
+as $S$ varies. The exceptional set includes symmetric forms, and there is no
+primitivity requirement. The explicit saving $\eta=1/1048576$ is small and
+the estimate is asymptotic.
 
 ## Context
 
 [Ruzsa, §§7 and 9](https://matwbn.icm.edu.pl/ksiazki/aa/aa65/aa6537.pdf)
 studied whether the exponent is the reciprocal of the genus. The asymmetric
-forms here have genus one. His Theorem 7.5 constructs examples with exponent
-arbitrarily close to one. The question for a fixed equation remains difficult,
+forms here have genus one. His Theorem 7.5 uses
+$(d+1)x+y=(d-1)u+3v$ for large $d$ to reach exponents arbitrarily close
+to one. At fixed $S=d+2$ this construction gives a single choice of the
+two coefficient pairs up to reordering. The question for a fixed equation remains difficult,
 including the example $3x+y=2z+2w$ in
 [Green's Problem 16](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf).
 
@@ -72,8 +76,9 @@ enough such lifts to sieve the two coefficients at each fixed sum.
    their joint period. A diagonal term has mean at most
    $\prod_{p\in U}\mu_p$. Each boundary costs at most $2SZ^2$ and there
    are at most $Z^2$ terms, so the second moment is at most
-   $S^2 W+2SZ^4\le S^2(W+2)$. Since $W\ge1$, the exceptional set has
-   size at most $3S^2/W$. See [Squares](Squares.lean),
+   $S^2 W+2SZ^4\le S^2(W+2)$. The empty support contributes one,
+   so $W\ge1$. The lemma [`sifted_bound`](Sieve.lean) gives an exceptional
+   set of size at most $3S^2/W$. See [Squares](Squares.lean),
    [Correlations](Correlations.lean) and [Sieve](Sieve.lean).
 
 4. **Lower-bound the mass.** The weighted average of $\log d_U$ over the

@@ -147,10 +147,6 @@ private theorem sum_cross (hP : ∀ p ∈ U ∪ V, Nat.Prime p)
   · have hv : p ∈ V := by tauto
     simpa [F, hu, hv] using h
 
-theorem modulus_mono (hP : ∀ p ∈ P, Nat.Prime p) (hU : U ⊆ P) :
-    modulus U ≤ modulus P := by
-  exact Nat.le_of_dvd (modulus_pos hP) (prod_dvd_prod_of_subset _ _ id hU)
-
 private theorem test_bound (hP : ∀ p ∈ P, Nat.Prime p)
     (hG : ∀ p ∈ P, G p ⊆ square p) (x) : |test G P x| ≤ 1 := by
   rw [test, abs_prod]
