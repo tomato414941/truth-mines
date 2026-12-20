@@ -587,11 +587,6 @@ abbrev FixedPairOrbit := {N' : Submodule K E //
   ∃ e : E ≃ₗ[K] E, (∀ x y, ω (e x) (e y) = ω x y) ∧
     L.map e.toLinearMap = L ∧ M.map e.toLinearMap = M ∧ N.map e.toLinearMap = N'}
 
-theorem fixedPairOrbit_selforthogonal (hN : ω.orthogonal N = N)
-    (N' : FixedPairOrbit ω L M N) : ω.orthogonal N'.val = N'.val := by
-  obtain ⟨e,he,_,_,hne⟩ := N'.property
-  rw [←hne,orthogonal_map_of_isometry ω e he,hN]
-
 variable [FiniteDimensional K E]
 
 /-- Congruence classes inject into the actual third-member fiber of the
@@ -836,29 +831,6 @@ local notation "ω" => (canonicalSymplectic (K := K) (V := V))
   simp only [transverse_to_card h2,Finset.sum_const,Finset.card_univ,smul_eq_mul,
     Nat.card_eq_fintype_card]
 
- theorem orderedTransverseTriple_card_lower [Invertible (2 : K)]
-    (L M N : Lagrangian (K := K) (V := V))
-    (hLM : L.val ⊓ M.val = ⊥) (hLN : L.val ⊓ N.val = ⊥) (hMN : M.val ⊓ N.val = ⊥) :
-    Nat.card (Lagrangian (K := K) (V := V)) *
-        (Fintype.card K^((finrank K V+1).choose 2)) ^ 2 ≤
-      4^finrank K V * Nat.card (OrderedTripleOrbit ω L.val M.val N.val) := by
-  let : Finite (Module.Dual K V) := Module.finite_of_finite K
-  have hcard := fixedPairOrbit_card_lower ω L.val M.val N.val
-    canonicalSymplectic_alt canonicalSymplectic_nondegenerate
-    L.property M.property N.property hLM hLN hMN
-  rw [lagrangian_finrank L] at hcard
-  obtain ⟨f,hf⟩ := orderedTripleOrbit_pair_injection ω canonicalSymplectic_alt
-    canonicalSymplectic_nondegenerate L.val M.val N.val L.property M.property hLM
-  have hi := Nat.card_le_card_of_injective f hf
-  rw [Nat.card_prod,orderedTransversePair_card (isUnit_of_invertible (2 : K)).ne_zero] at hi
-  calc
-    _ = (Nat.card (Lagrangian (K := K) (V := V)) * Fintype.card K^((finrank K V+1).choose 2)) *
-        Fintype.card K^((finrank K V+1).choose 2) := by rw [pow_two]; ac_rfl
-    _ ≤ (Nat.card (Lagrangian (K := K) (V := V)) * Fintype.card K^((finrank K V+1).choose 2)) *
-        (4^finrank K V * Nat.card (FixedPairOrbit ω L.val M.val N.val)) := Nat.mul_le_mul_left _ hcard
-    _ = 4^finrank K V * (Nat.card (Lagrangian (K := K) (V := V)) *
-        Fintype.card K^((finrank K V+1).choose 2) * Nat.card (FixedPairOrbit ω L.val M.val N.val)) := by ring
-    _ ≤ _ := Nat.mul_le_mul_left _ hi
 end CanonicalTripleMass
 end SidorenkoCounterexample
 

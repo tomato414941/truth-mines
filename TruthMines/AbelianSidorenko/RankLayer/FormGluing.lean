@@ -220,13 +220,6 @@ is in the radical; the result is extended to the ambient codomain. -/
     rw [hg,hg]
     rfl
 
- theorem symmetric_form_extend (U : Submodule K V) (B : LinearMap.BilinForm K U)
-    (hB : B.IsSymm) :
-    ∃ C : LinearMap.BilinForm K V, C.IsSymm ∧ C.compl₁₂ U.subtype U.subtype = B := by
-  apply symmetric_form_descend U.subtype B hB
-  rw [Submodule.ker_subtype]
-  exact bot_le
-
 /-- The cross block implementing gluing of forms on two subspaces. Its
 restrictions to the common subspace agree with the prescribed forms. -/
 def glueCross (U W : Submodule K V) (B : LinearMap.BilinForm K U)
@@ -651,79 +644,7 @@ theorem originalCyclicDifference_range :
       LinearMap.range_eq_top.mpr (ambientRestrictions_surjective A₀ A₁ A₂), Submodule.map_top]
   exact h.symm.trans (cyclicDifference_range A₀ A₁ A₂)
 
-
-
-theorem planted_nullity_probability_bound [Fintype K] [Finite V]
-    (t₀ t₁ t₂ : ℕ) (h₀ : t₀ ≤ finrank K ↥(A₁ ⊓ A₂))
-    (h₁ : t₁ ≤ finrank K ↥(A₂ ⊓ A₀)) (h₂ : t₂ ≤ finrank K ↥(A₀ ⊓ A₁)) :
-    (Nat.card {F : OriginalForms A₀ A₁ A₂ //
-      t₀ ≤ finrank K (originalCyclicDifference A₀ A₁ A₂ F).1.val.ker ∧
-      t₁ ≤ finrank K (originalCyclicDifference A₀ A₁ A₂ F).2.1.val.ker ∧
-      t₂ ≤ finrank K (originalCyclicDifference A₀ A₁ A₂ F).2.2.val.ker} : ℝ) /
-      Nat.card (OriginalForms A₀ A₁ A₂) ≤
-    (Fintype.card K : ℝ)^((finrank K (CommonSpace A₀ A₁ A₂)+1).choose 2) *
-      ((2^t₀ / (Fintype.card K : ℝ)^((t₀+1).choose 2)) *
-       (2^t₁ / (Fintype.card K : ℝ)^((t₁+1).choose 2)) *
-       (2^t₂ / (Fintype.card K : ℝ)^((t₂+1).choose 2))) := by
-  have hc := linear_constraint_probability_bound
-    (originalCyclicDifference A₀ A₁ A₂) (differenceConstraint A₀ A₁ A₂)
-    (differenceConstraint_surjective A₀ A₁ A₂) (originalCyclicDifference_range A₀ A₁ A₂)
-    (fun D => t₀ ≤ finrank K D.1.val.ker ∧ t₁ ≤ finrank K D.2.1.val.ker ∧
-      t₂ ≤ finrank K D.2.2.val.ker)
-  have hp := triple_predicate_probability
-    (fun B : SymForm K ↥(A₁ ⊓ A₂) => t₀ ≤ finrank K B.val.ker)
-    (fun B : SymForm K ↥(A₂ ⊓ A₀) => t₁ ≤ finrank K B.val.ker)
-    (fun B : SymForm K ↥(A₀ ⊓ A₁) => t₂ ≤ finrank K B.val.ker)
-  rw [mul_div_assoc, hp, symForm_card, Nat.cast_pow] at hc
-  refine hc.trans ?_
-  have hb₀ := symmetric_nullity_probability_bound (K := K) (V := ↥(A₁ ⊓ A₂)) t₀ h₀
-  have hb₁ := symmetric_nullity_probability_bound (K := K) (V := ↥(A₂ ⊓ A₀)) t₁ h₁
-  have hb₂ := symmetric_nullity_probability_bound (K := K) (V := ↥(A₀ ⊓ A₁)) t₂ h₂
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  exact mul_le_mul (mul_le_mul hb₀ hb₁ (by positivity) (by positivity)) hb₂
-    (by positivity) (by positivity)
-
 end OriginalDifferences
-end SidorenkoCounterexample
-namespace SidorenkoCounterexample
-open Module
-section ActualLiftCost
-variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [Fintype K] [Finite V]
-variable (A₀ A₁ A₂ : Submodule K V)
- theorem lift_pair_profile_probability_bound (t₀ t₁ t₂ : ℕ)
-    (h₀ : t₀ ≤ finrank K ↥(A₁ ⊓ A₂)) (h₁ : t₁ ≤ finrank K ↥(A₂ ⊓ A₀))
-    (h₂ : t₂ ≤ finrank K ↥(A₀ ⊓ A₁)) :
-    (Nat.card {F : OriginalForms A₀ A₁ A₂ //
-      finrank K ↥(A₁.dualAnnihilator ⊓ A₂.dualAnnihilator) + t₀ ≤
-        finrank K ↥((graphLagrangian A₁ F.2.1).val ⊓ (graphLagrangian A₂ F.2.2).val) ∧
-      finrank K ↥(A₂.dualAnnihilator ⊓ A₀.dualAnnihilator) + t₁ ≤
-        finrank K ↥((graphLagrangian A₂ F.2.2).val ⊓ (graphLagrangian A₀ F.1).val) ∧
-      finrank K ↥(A₀.dualAnnihilator ⊓ A₁.dualAnnihilator) + t₂ ≤
-        finrank K ↥((graphLagrangian A₀ F.1).val ⊓ (graphLagrangian A₁ F.2.1).val)} : ℝ) /
-      Nat.card (OriginalForms A₀ A₁ A₂) ≤
-    (Fintype.card K : ℝ)^((finrank K (CommonSpace A₀ A₁ A₂)+1).choose 2) *
-      ((2^t₀ / (Fintype.card K : ℝ)^((t₀+1).choose 2)) *
-       (2^t₁ / (Fintype.card K : ℝ)^((t₁+1).choose 2)) *
-       (2^t₂ / (Fintype.card K : ℝ)^((t₂+1).choose 2))) := by
-  have he (F : OriginalForms A₀ A₁ A₂) :
-      (finrank K ↥(A₁.dualAnnihilator ⊓ A₂.dualAnnihilator) + t₀ ≤
-        finrank K ↥((graphLagrangian A₁ F.2.1).val ⊓ (graphLagrangian A₂ F.2.2).val) ∧
-      finrank K ↥(A₂.dualAnnihilator ⊓ A₀.dualAnnihilator) + t₁ ≤
-        finrank K ↥((graphLagrangian A₂ F.2.2).val ⊓ (graphLagrangian A₀ F.1).val) ∧
-      finrank K ↥(A₀.dualAnnihilator ⊓ A₁.dualAnnihilator) + t₂ ≤
-        finrank K ↥((graphLagrangian A₀ F.1).val ⊓ (graphLagrangian A₁ F.2.1).val)) ↔
-      (t₀ ≤ finrank K (originalCyclicDifference A₀ A₁ A₂ F).1.val.ker ∧
-      t₁ ≤ finrank K (originalCyclicDifference A₀ A₁ A₂ F).2.1.val.ker ∧
-      t₂ ≤ finrank K (originalCyclicDifference A₀ A₁ A₂ F).2.2.val.ker) := by
-    change (_ ≤ finrank K ↥(formGraph A₁ F.2.1.val ⊓ formGraph A₂ F.2.2.val) ∧
-      _ ≤ finrank K ↥(formGraph A₂ F.2.2.val ⊓ formGraph A₀ F.1.val) ∧
-      _ ≤ finrank K ↥(formGraph A₀ F.1.val ⊓ formGraph A₁ F.2.1.val)) ↔ _
-    rw [graph_pair_intersection_finrank,graph_pair_intersection_finrank,graph_pair_intersection_finrank]
-    simp only [Nat.add_le_add_iff_left]
-    rfl
-  rw [Nat.card_congr (Equiv.subtypeEquivRight he)]
-  exact planted_nullity_probability_bound A₀ A₁ A₂ t₀ t₁ t₂ h₀ h₁ h₂
-end ActualLiftCost
 end SidorenkoCounterexample
 
 end OAI

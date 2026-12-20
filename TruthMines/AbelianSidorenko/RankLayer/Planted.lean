@@ -238,30 +238,6 @@ abbrev CommonCenterSet (S : Submodule K E) (u : ℕ) :=
         (mul_nonneg (lagrangianConstant_pos (D-u)).le (by positivity))
     _ = _ := by rw [pow_add]; ring
 
- theorem commonCenter_cost_bound (h2 : (2:K) ≠ 0) (ha : ω.IsAlt) (hω : ω.Nondegenerate)
-    (D : ℕ) (hD : 2*D = finrank K E) (S : Submodule K E)
-    (hS : S ≤ ω.orthogonal S) (u : ℕ) (hu : u ≤ finrank K S) :
-    (Fintype.card K : ℝ)^(u*(D-finrank K S)+(u+1).choose 2) *
-      (Nat.card (CommonCenterSet ω S u) : ℝ) ≤
-      2^D * lagrangianConstant D * (Fintype.card K : ℝ)^((D+1).choose 2) := by
-  have hc := isotropic_finrank_le_half ω hω D hD S hS
-  have hud : u ≤ D := hu.trans hc
-  have he : u*(D-finrank K S)+(u+1).choose 2+
-      (u*(finrank K S-u)+(D-u+1).choose 2) = (D+1).choose 2 := by
-    have hh := symmetric_nullity_exponent D u hud
-    have hmul : u*(D-finrank K S)+u*(finrank K S-u) = u*(D-u) := by
-      rw [←Nat.mul_add]; congr 1; omega
-    omega
-  have hh := mul_le_mul_of_nonneg_left (commonCenter_card_upper ω h2 ha hω D hD S hS u hu)
-    (show 0 ≤ (Fintype.card K : ℝ)^(u*(D-finrank K S)+(u+1).choose 2) by positivity)
-  calc
-    _ ≤ _ := hh
-    _ = (2^u*lagrangianConstant (D-u))*(Fintype.card K : ℝ)^((D+1).choose 2) := by
-      rw [←he,pow_add]; ring
-    _ ≤ _ := mul_le_mul_of_nonneg_right
-      (mul_le_mul (pow_le_pow_right₀ (show (1:ℝ) ≤ 2 by norm_num) hud)
-        (lagrangianConstant_mono (Nat.sub_le D u))
-        (lagrangianConstant_pos (D-u)).le (by positivity)) (by positivity)
 end CommonCenterCounts
 end SidorenkoCounterexample
 
@@ -681,10 +657,6 @@ noncomputable def tripleFaceDensity (r : ℕ) (A L M N : SymplecticLagrangian ω
   (Nat.card (TripleCenterSet ω r L.val M.val N.val) : ℝ)*
     (Nat.card (SymplecticLagrangian ω) : ℝ)^2 /
     (Nat.card (SymplecticCenterStratum ω A r) : ℝ)^3
-
- omit [Fintype K] [Finite E] in
- theorem tripleFaceDensity_nonneg (r : ℕ) (A L M N : SymplecticLagrangian ω) :
-    0 ≤ tripleFaceDensity ω r A L M N := by unfold tripleFaceDensity; positivity
 
  theorem symplectic_center_stratum_card_pos (h2 : (2:K) ≠ 0) (ha : ω.IsAlt) (hω : ω.Nondegenerate)
     (D : ℕ) (hD : 2*D = finrank K E) (A : SymplecticLagrangian ω) (r : ℕ) (hr : r ≤ D) :

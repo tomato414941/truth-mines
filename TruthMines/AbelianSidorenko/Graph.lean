@@ -75,7 +75,9 @@ private lemma count_density [DecidableEq G] (ha : ∀ x y, C.Adj x y ↔ x-y ∈
   exact uniformMean_congr fun f => by simp only [Function.comp_apply, Fintype.prod_boole, he]
 
 /-- A simple Cayley graph over a finite abelian group with strictly fewer
-homomorphisms from the bipartite graph H than the Sidorenko bound. -/
+homomorphisms from the bipartite graph H than the Sidorenko bound.
+The two summands of `PatternVertex` give the bipartition. By definition
+`incidence` is false on pairs from the same summand. -/
 theorem exists_simple_graph :
     ∃ (G : Type) (_ : AddCommGroup G) (_ : Fintype G) (S : Finset G) (C : SimpleGraph G),
       0 ∉ S ∧ (∀ x, -x ∈ S ↔ x ∈ S) ∧ (∀ x y, C.Adj x y ↔ x-y ∈ S) ∧

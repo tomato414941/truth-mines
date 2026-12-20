@@ -32,9 +32,6 @@ noncomputable def pairFormDifference : (SymForm K A × SymForm K B) →ₗ[K] Sy
   refine ⟨(G,0),?_⟩
   change symFormPull _ G-symFormPull _ 0=F
   rw [map_zero,sub_zero,hG]
- theorem pairFormDifference_graph (F : SymForm K A) (G : SymForm K B) :
-    (pairFormDifference A B (F,G)).val = graphDifference A B F.val G.val := rfl
-
  theorem pairFormDifference_nullity_bound [Fintype K] [Finite V] (t : ℕ)
     (ht : t ≤ finrank K ↥(A ⊓ B)) :
     (Nat.card {FG : SymForm K A × SymForm K B //
@@ -420,9 +417,6 @@ variable [Fintype K] [Finite E]
 noncomputable def pairFaceDensity (r : ℕ) (A L M : SymplecticLagrangian ω) : ℝ :=
   (Nat.card (PairCenterSet ω r L.val M.val):ℝ)*(Nat.card (SymplecticLagrangian ω):ℝ) /
     (Nat.card (SymplecticCenterStratum ω A r):ℝ)^2
- omit [Fintype K] [Finite E] in
- theorem pairFaceDensity_nonneg (r : ℕ) (A L M : SymplecticLagrangian ω) :
-    0 ≤ pairFaceDensity ω r A L M := by unfold pairFaceDensity; positivity
 end SymplecticPairPlanted
 
  theorem normalized_pair_gain (L A O Z T C B : ℝ) (hL : 0<L) (hA : 0<A) (hZ : 0≤Z)

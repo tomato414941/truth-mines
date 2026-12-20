@@ -19,7 +19,8 @@ The proof is existential and gives no small numerical witness.
 ## The host restriction
 
 The [general counterexample](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026/paper.pdf)
-uses this same $H$. Section 3.4 assigns scores to vertex types and pairs
+uses this same $H$. Its [list of triples](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/Combinatorics/Sidorenko/Basic.lean#L7-L11)
+is reproduced in `faces`. Section 3.4 assigns scores to vertex types and pairs
 of types. A Cayley kernel must use one rule depending only on the group
 difference, with vertices sampled uniformly. In particular every vertex
 has the same degree.
@@ -111,7 +112,7 @@ the same mixture rule at every edge.
 [OpenAI's Lean family 161](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/Combinatorics/Sidorenko)
 under the [Apache 2.0 license](RankLayer/LICENSE). The port changes
 imports, supplies the `TailBox` finite instance by an explicit equivalence,
-and omits the original general-host target and unused type-selection
-lemmas. Its main inputs here are `identity_activeCoefficient` and
+and omits the general-host argument, the untyped convergence theorem,
+and auxiliary results outside the proof of the Cayley counterexample. Its main inputs here are `identity_activeCoefficient` and
 `typedMatrixKernel_tendsto`. The difference-label argument and the
 sampling of opposite differences are developed outside that directory.

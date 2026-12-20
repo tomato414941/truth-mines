@@ -98,11 +98,6 @@ theorem le_liftReduction (hS : S ≤ ω.orthogonal S)
   rw [hz]
   exact T.zero_mem
 
-theorem liftReduction_le (T : Submodule K (ReducedSpace ω S)) :
-    liftReduction ω S T ≤ ω.orthogonal S := by
-  rintro x ⟨y,hy,rfl⟩
-  exact y.property
-
 /-- Orthogonality commutes exactly with lifting from an isotropic quotient. -/
 theorem orthogonal_liftReduction (ha : ω.IsAlt) (hS : S ≤ ω.orthogonal S)
     (T : Submodule K (ReducedSpace ω S)) :

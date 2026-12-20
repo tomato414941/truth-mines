@@ -112,12 +112,6 @@ theorem span_inequality_with_rigidity (s : Finset (Finset P))
           _ ≤ ⊥ := hdis.le_bot
       exact hind.insert hnew
 
-/-- Exact non-strict span inequality of the manuscript. -/
-theorem span_inequality (s : Finset (Finset P)) (H : Finset P → Submodule K V)
-    (hs : ∀ e ∈ s, e.card = 2) :
-    2 * finrank K (s.sup H : Submodule K V) ≤ ∑ i, finrank K (localSpan s H i) :=
-  (span_inequality_with_rigidity s H hs).1
-
 /-- Exact strict improvement for a nondirect family, including partial
 intersections. Zero spaces do not affect `SupIndep`. -/
 theorem strict_span_inequality (s : Finset (Finset P)) (H : Finset P → Submodule K V)
@@ -168,14 +162,9 @@ def pairRelated (e f : Fin 33) : Prop := ¬Disjoint (pairVertices e) (pairVertic
 instance (e f : Fin 33) : Decidable (pairRelated e f) := inferInstanceAs (Decidable (¬Disjoint _ _))
  theorem pairRelated_symm (e f : Fin 33) : pairRelated e f → pairRelated f e := by
   unfold pairRelated; intro h hf; exact h hf.symm
- theorem incidentPairs_card : ∀ i, (incidentPairs i).card = (![4,6,4,6,5,4,5,5,5,6,5,6,5] : Fin 13 → ℕ) i := by decide
  theorem incidentPairs_card_le : ∀ i, (incidentPairs i).card≤6 := by decide
  theorem pair_shared_card : ∀ e f, (Finset.univ.filter (fun i => e∈incidentPairs i ∧ f∈incidentPairs i)).card =
     if e=f then 2 else if pairRelated e f then 1 else 0 := by decide
- theorem incident_pair_card (e : Fin 33) : (Finset.univ.filter (fun i => e∈incidentPairs i)).card=2 := by
-  have he : Finset.univ.filter (fun i => e∈incidentPairs i)=pairVertices e := by
-    ext i; simp only [Finset.mem_filter,Finset.mem_univ,true_and,incidentPairs]
-  rw [he,pairVertices_card]
  theorem sum_incident (f : Fin 33 → ℝ) :
     (∑ i : Fin 13, ∑ e∈incidentPairs i, f e)=2*∑ e,f e := by
   simp only [incidentPairs,Finset.sum_filter]
@@ -667,11 +656,6 @@ noncomputable def fullTailConstant (D r c : ℕ) (s : Fin 3 → ℕ)
 noncomputable def fullTailMajorant (D r c : ℕ) (s : Fin 3 → ℕ) (q : ℝ) : ℝ :=
   ∑ x : FullTailChoice D r c s,
     fullTailConstant D r c s x * q^(tailGain D true (plantedTailTuple D r c s x.1 x.2))
- theorem fullTailMajorant_nonneg (D r c : ℕ) (s : Fin 3 → ℕ) (q : ℝ) (hq : 0≤q) :
-    0 ≤ fullTailMajorant D r c s q := by
-  apply Finset.sum_nonneg
-  intro x _
-  exact mul_nonneg (fullTailConstant_nonneg _ _ _ _ _) (Real.rpow_nonneg hq _)
  theorem fullTailMajorant_eq (D r c : ℕ) (s : Fin 3 → ℕ) (q : ℝ)
     (hD : D=2*r) (hc : c≤D) (hq : 0<q) :
     fullTailMajorant D r c s q =

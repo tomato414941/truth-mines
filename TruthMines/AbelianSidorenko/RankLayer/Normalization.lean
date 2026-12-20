@@ -195,15 +195,6 @@ theorem orthogonalFactor_tendsto (r : ℕ) (hr : 0<r) :
   rw [Fin.sum_univ_castSucc,Fin.sum_univ_castSucc]
   rfl
 
- theorem split_form_normalized {K E : Type*} [Field K] [Fintype K] [DecidableEq K]
-    [AddCommGroup E] [Module K E] [FiniteDimensional K E]
-    (B : LinearMap.BilinForm K E) (hs : B.IsSymm) (hB : B.Nondegenerate)
-    (hK : ringChar K ≠ 2) (r : ℕ) (hd : finrank K E=2*r)
-    (hc : discriminantSign B hs = quadraticChar K ((-1 : K)^r)) :
-    (Nat.card (SymplecticLagrangian B) : ℝ)/(Fintype.card K : ℝ)^r.choose 2 =
-      orthogonalFactor r (Fintype.card K) := by
-  rw [split_form_card B hs hB hK r hd hc]
-  exact maxOrthogonal_normalized hK r
 end SidorenkoCounterexample
 
 end
@@ -271,13 +262,6 @@ theorem centerSubspaceEquiv_sign (Q : Matrix n n K) (hQ : Q.IsSymm) (hdet : Q.de
   rw [centerSubspaceEquiv_val]
   exact center_discriminant Q A.val hQ hdet A.property.1 A.property.2
 
-noncomputable def centerPredicateEquiv (Q : Matrix n n K) (hQ : Q.IsSymm) (hdet : Q.det≠0)
-    (P : Submodule K (n → K) → Prop) :
-    {A : CenterProjection Q // P A.val.toLin'.range} ≃
-    {U : Submodule K (n → K) // (Q.toBilin'.restrict U).Nondegenerate ∧ P U} :=
-  ((centerSubspaceEquiv Q hQ hdet).subtypeEquiv (fun A => by
-    rw [centerSubspaceEquiv_val])).trans
-    (Equiv.subtypeSubtypeEquivSubtypeInter _ _)
 end Equiv
 end SidorenkoCounterexample
 

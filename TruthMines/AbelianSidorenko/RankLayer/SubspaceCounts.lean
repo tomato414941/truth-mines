@@ -481,16 +481,6 @@ open scoped BigOperators
 section Decompositions
 variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E]
 
-abbrev PairLinearOrbit (U V : Submodule K E) :=
-  {p : Submodule K E × Submodule K E // ∃ e : E ≃ₗ[K] E,
-    U.map e.toLinearMap = p.1 ∧ V.map e.toLinearMap = p.2}
-
-abbrev PairLinearStabilizer (U V : Submodule K E) :=
-  {e : E ≃ₗ[K] E // U.map e.toLinearMap = U ∧ V.map e.toLinearMap = V}
-
-def pairLinearOrbitMap (U V : Submodule K E) (e : E ≃ₗ[K] E) : PairLinearOrbit U V :=
-  ⟨(U.map e.toLinearMap,V.map e.toLinearMap),e,rfl,rfl⟩
-
  theorem submodule_map_trans (U : Submodule K E) (e f : E ≃ₗ[K] E) :
     U.map (e.trans f).toLinearMap = (U.map e.toLinearMap).map f.toLinearMap := by
   exact Submodule.map_comp _ _ _
@@ -500,114 +490,7 @@ def pairLinearOrbitMap (U V : Submodule K E) (e : E ≃ₗ[K] E) : PairLinearOrb
   rw [←Submodule.map_comp]
   simp
 
-noncomputable def pairLinearOrbitFiberEquiv (U V : Submodule K E) (p : PairLinearOrbit U V) :
-    {e : E ≃ₗ[K] E // pairLinearOrbitMap U V e = p} ≃ PairLinearStabilizer U V := by
-  classical
-  let e₀ := p.property.choose
-  have hU := p.property.choose_spec.1
-  have hV := p.property.choose_spec.2
-  have hm (e : {e : E ≃ₗ[K] E // pairLinearOrbitMap U V e = p}) :
-      U.map e.val.toLinearMap = p.val.1 ∧ V.map e.val.toLinearMap = p.val.2 := by
-    exact ⟨congrArg (fun a : PairLinearOrbit U V => a.val.1) e.property,
-      congrArg (fun a : PairLinearOrbit U V => a.val.2) e.property⟩
-  refine
-    { toFun := fun e => ⟨e.val.trans e₀.symm,?_,?_⟩
-      invFun := fun e => ⟨e.val.trans e₀,?_⟩
-      left_inv := ?_
-      right_inv := ?_ }
-  · rw [submodule_map_trans,(hm _).1,←hU,submodule_map_symm_cancel]
-  · rw [submodule_map_trans,(hm _).2,←hV,submodule_map_symm_cancel]
-  · apply Subtype.ext
-    apply Prod.ext
-    · change U.map (‹PairLinearStabilizer U V›.val.trans e₀).toLinearMap = p.val.1
-      rw [submodule_map_trans]
-      exact (congrArg (Submodule.map e₀.toLinearMap) ‹PairLinearStabilizer U V›.property.1).trans hU
-    · change V.map (‹PairLinearStabilizer U V›.val.trans e₀).toLinearMap = p.val.2
-      rw [submodule_map_trans]
-      exact (congrArg (Submodule.map e₀.toLinearMap) ‹PairLinearStabilizer U V›.property.2).trans hV
-  · intro e
-    apply Subtype.ext
-    ext x
-    simp
-  · intro e
-    apply Subtype.ext
-    ext x
-    simp
-
-noncomputable def pairLinearStabilizerRestriction (U V : Submodule K E) :
-    PairLinearStabilizer U V → (U ≃ₗ[K] U) × (V ≃ₗ[K] V) := fun e =>
-  (e.val.ofSubmodules U U e.property.1,e.val.ofSubmodules V V e.property.2)
-
- theorem pairLinearStabilizerRestriction_bijective (U V : Submodule K E) (hUV : IsCompl U V) :
-    Function.Bijective (pairLinearStabilizerRestriction U V) := by
-  constructor
-  · intro e f hh
-    apply Subtype.ext
-    ext x
-    have hx : x ∈ U ⊔ V := by rw [hUV.sup_eq_top]; trivial
-    obtain ⟨u,hu,v,hv,rfl⟩ := Submodule.mem_sup.mp hx
-    have hU := congrArg (fun p : (U ≃ₗ[K] U) × (V ≃ₗ[K] V) => (p.1 ⟨u,hu⟩).val) hh
-    have hV := congrArg (fun p : (U ≃ₗ[K] U) × (V ≃ₗ[K] V) => (p.2 ⟨v,hv⟩).val) hh
-    change e.val u = f.val u at hU
-    change e.val v = f.val v at hV
-    simp only [map_add,hU,hV]
-  · intro g
-    let c := Submodule.prodEquivOfIsCompl U V hUV
-    let e : E ≃ₗ[K] E := c.symm.trans ((g.1.prodCongr g.2).trans c)
-    have heU (u : U) : e u.val = (g.1 u).val := by
-      have hc : c (u,0) = u.val := by simp [c]
-      change c ((g.1.prodCongr g.2) (c.symm u.val)) = _
-      rw [←hc,c.symm_apply_apply]
-      simp [c]
-    have heV (v : V) : e v.val = (g.2 v).val := by
-      have hc : c (0,v) = v.val := by simp [c]
-      change c ((g.1.prodCongr g.2) (c.symm v.val)) = _
-      rw [←hc,c.symm_apply_apply]
-      simp [c]
-    have hU : U.map e.toLinearMap = U := by
-      ext x
-      constructor
-      · rintro ⟨u,hu,rfl⟩
-        change e u ∈ U
-        rw [heU ⟨u,hu⟩]
-        exact (g.1 ⟨u,hu⟩).property
-      · intro hx
-        refine ⟨(g.1.symm ⟨x,hx⟩).val,(g.1.symm ⟨x,hx⟩).property,?_⟩
-        exact (heU _).trans (congrArg Subtype.val (g.1.apply_symm_apply ⟨x,hx⟩))
-    have hV : V.map e.toLinearMap = V := by
-      ext x
-      constructor
-      · rintro ⟨v,hv,rfl⟩
-        change e v ∈ V
-        rw [heV ⟨v,hv⟩]
-        exact (g.2 ⟨v,hv⟩).property
-      · intro hx
-        refine ⟨(g.2.symm ⟨x,hx⟩).val,(g.2.symm ⟨x,hx⟩).property,?_⟩
-        exact (heV _).trans (congrArg Subtype.val (g.2.apply_symm_apply ⟨x,hx⟩))
-    refine ⟨⟨e,hU,hV⟩,?_⟩
-    apply Prod.ext
-    · ext u
-      exact heU u
-    · ext v
-      exact heV v
-
 variable [Fintype K] [Finite E]
-
- omit [Fintype K] in
- theorem pairLinearOrbit_card_identity (U V : Submodule K E) (hUV : IsCompl U V) :
-    Nat.card (PairLinearOrbit U V) *
-      (Nat.card (U ≃ₗ[K] U)*Nat.card (V ≃ₗ[K] V)) = Nat.card (E ≃ₗ[K] E) := by
-  classical
-  let := Fintype.ofFinite (PairLinearOrbit U V)
-  have hc : Nat.card (PairLinearStabilizer U V) =
-      Nat.card (U ≃ₗ[K] U)*Nat.card (V ≃ₗ[K] V) := by
-    rw [Nat.card_congr (Equiv.ofBijective _ (pairLinearStabilizerRestriction_bijective U V hUV)),Nat.card_prod]
-  have he := (Nat.card_congr (Equiv.sigmaFiberEquiv (pairLinearOrbitMap U V))).symm
-  rw [Nat.card_sigma] at he
-  have hf (p : PairLinearOrbit U V) : Nat.card {e : E ≃ₗ[K] E // pairLinearOrbitMap U V e = p} =
-      Nat.card (U ≃ₗ[K] U)*Nat.card (V ≃ₗ[K] V) :=
-    (Nat.card_congr (pairLinearOrbitFiberEquiv U V p)).trans hc
-  simpa only [hf,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Nat.card_eq_fintype_card,Nat.cast_id] using he.symm
 
  theorem linearAut_card_upper : Nat.card (E ≃ₗ[K] E) ≤
     Fintype.card K ^ (finrank K E * finrank K E) := by
@@ -616,46 +499,6 @@ variable [Fintype K] [Finite E]
     _ ≤ ∏ _i : Fin (finrank K E), Fintype.card K ^ finrank K E :=
       Finset.prod_le_prod (fun i _ => Nat.sub_le _ _)
     _ = _ := by simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin,←pow_mul]
-
-/-- Ordered complementary decompositions have q^(2uv) choices up to a
-positive fixed-dimension constant; proved from their exact stabilizer. -/
-theorem pairLinearOrbit_card_bounds (U V : Submodule K E) (hUV : IsCompl U V) :
-    (Fintype.card K : ℝ)^(2*finrank K U*finrank K V) ≤
-      2^(finrank K E)*(Nat.card (PairLinearOrbit U V) : ℝ) ∧
-    (Nat.card (PairLinearOrbit U V) : ℝ) ≤
-      2^(finrank K E)*(Fintype.card K : ℝ)^(2*finrank K U*finrank K V) := by
-  let u := finrank K U
-  let v := finrank K V
-  let n := finrank K E
-  let q : ℝ := Fintype.card K
-  have hn : u+v = n := Submodule.finrank_add_eq_of_isCompl hUV
-  have he : n*n = 2*u*v + (u*u+v*v) := by rw [←hn]; ring
-  have hq : 0 < q := by dsimp [q]; exact_mod_cast Fintype.card_pos (α := K)
-  have hi : (Nat.card (PairLinearOrbit U V) : ℝ)*
-      ((Nat.card (U ≃ₗ[K] U) : ℝ)*Nat.card (V ≃ₗ[K] V)) = Nat.card (E ≃ₗ[K] E) := by
-    exact_mod_cast pairLinearOrbit_card_identity U V hUV
-  have hu : (Nat.card (U ≃ₗ[K] U) : ℝ) ≤ q^(u*u) := by dsimp [q,u,v,n]; exact_mod_cast linearAut_card_upper (K := K) (E := U)
-  have hv : (Nat.card (V ≃ₗ[K] V) : ℝ) ≤ q^(v*v) := by dsimp [q,u,v,n]; exact_mod_cast linearAut_card_upper (K := K) (E := V)
-  have hl : q^(n*n) ≤ 2^n*(Nat.card (E ≃ₗ[K] E) : ℝ) := by dsimp [q,u,v,n]; exact_mod_cast linearAut_card_lower (K := K) (E := E)
-  have hu' : q^(u*u) ≤ 2^u*(Nat.card (U ≃ₗ[K] U) : ℝ) := by dsimp [q,u,v,n]; exact_mod_cast linearAut_card_lower (K := K) (E := U)
-  have hv' : q^(v*v) ≤ 2^v*(Nat.card (V ≃ₗ[K] V) : ℝ) := by dsimp [q,u,v,n]; exact_mod_cast linearAut_card_lower (K := K) (E := V)
-  have hn' : (Nat.card (E ≃ₗ[K] E) : ℝ) ≤ q^(n*n) := by dsimp [q,u,v,n]; exact_mod_cast linearAut_card_upper (K := K) (E := E)
-  constructor
-  · apply (mul_le_mul_iff_left₀ (pow_pos hq (u*u+v*v))).mp
-    calc
-      _ = q^(n*n) := by rw [←pow_add,←he]
-      _ ≤ _ := hl
-      _ = 2^n*((Nat.card (PairLinearOrbit U V) : ℝ)*
-          ((Nat.card (U ≃ₗ[K] U) : ℝ)*Nat.card (V ≃ₗ[K] V))) := by rw [hi]
-      _ ≤ 2^n*((Nat.card (PairLinearOrbit U V) : ℝ)*(q^(u*u)*q^(v*v))) := by gcongr
-      _ = _ := by rw [←pow_add]; ring
-  · apply (mul_le_mul_iff_left₀ (pow_pos hq (u*u+v*v))).mp
-    calc
-      _ = (Nat.card (PairLinearOrbit U V) : ℝ)*(q^(u*u)*q^(v*v)) := by rw [pow_add]
-      _ ≤ (Nat.card (PairLinearOrbit U V) : ℝ)*((2^u*Nat.card (U ≃ₗ[K] U))*(2^v*Nat.card (V ≃ₗ[K] V))) := by gcongr
-      _ = 2^n*Nat.card (E ≃ₗ[K] E) := by rw [←hi,←hn,pow_add]; ring
-      _ ≤ 2^n*q^(n*n) := mul_le_mul_of_nonneg_left hn' (by positivity)
-      _ = _ := by rw [he,pow_add]; ring
 
 end Decompositions
 end SidorenkoCounterexample

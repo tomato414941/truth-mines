@@ -361,14 +361,6 @@ theorem uniformMean_mul_right (f : A → ℝ) (c : ℝ) :
     uniformMean (fun a => f a*c)=uniformMean f*c := by
   simpa only [mul_comm] using uniformMean_mul c f
 
-theorem uniformMean_ite_le [Nonempty A] (P : A → Prop) [DecidablePred P]
-    (f : A → ℝ) (b : ℝ) (hf : ∀ a, P a → f a≤b) (hb : 0≤b) :
-    uniformMean (fun a => if P a then f a else 0)≤b := by
-  apply uniformMean_bound
-  intro a
-  split_ifs with h
-  · exact hf a h
-  · exact hb
 end Mean
 end SidorenkoCounterexample
 
@@ -752,12 +744,6 @@ open Module Classical Filter
 open scoped BigOperators
 section Bounds
 variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
-theorem pairLocal_nonneg (r : ℕ) (ξ ζ : ℤ) (B : SymMatrix K (2*r)) : 0≤pairLocal r ξ ζ B :=
-  uniformMean_nonneg fun _ => mul_nonneg (rankKernel_nonneg ..) (rankKernel_nonneg ..)
-theorem tripleLocal_nonneg (r : ℕ) (ξ ζ θ : ℤ) (B C : SymMatrix K (2*r)) :
-    0≤tripleLocal r ξ ζ θ B C :=
-  uniformMean_nonneg fun _ => mul_nonneg
-    (mul_nonneg (rankKernel_nonneg ..) (rankKernel_nonneg ..)) (rankKernel_nonneg ..)
 theorem pairError_nonneg (r : ℕ) (ξ ζ : ℤ) (B : SymMatrix K (2*r)) : 0≤pairError r ξ ζ B := by
   unfold pairError; split <;> positivity
 theorem tripleError_nonneg (r : ℕ) (ξ ζ θ : ℤ) (B C : SymMatrix K (2*r)) :

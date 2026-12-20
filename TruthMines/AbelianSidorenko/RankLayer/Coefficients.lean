@@ -173,9 +173,6 @@ lemma activationPhi_product (α : Finset K) (z : Activation K) :
     obtain ⟨k,hk,hz⟩ := Finset.not_subset.mp h
     symm; apply Finset.prod_eq_zero hk
     simp only [activationEntry,hz,ite_false]
-omit [Fintype K] in
-lemma activationEntry_abs (z : Activation K) (k : K) : |activationEntry z k|≤1 := by
-  unfold activationEntry; split <;> simp
 lemma bool_double_mean (a b : ℝ) : uniformMean (fun η : Bool => (1+boolSign η*a)*(1+boolSign η*b))=1+a*b := by
   simp [uniformMean,Fintype.card_bool,boolSign]
   ring
@@ -560,19 +557,6 @@ lemma uniformMean_law_swap (p : FiniteLaw A) (f : A → B → ℝ) :
   simp_rw [←Finset.mul_sum]
   apply Finset.sum_congr rfl; intro a _; ring
 
-lemma independent_mean_equiv {C : Type*} [Fintype C]
-    (e : I ≃ J) (p : J → FiniteLaw C) (f : (J → C) → ℝ) :
-    (FiniteLaw.independent (fun i => p (e i))).mean (fun x => f (fun j => x (e.symm j)))=
-      (FiniteLaw.independent p).mean f := by
-  unfold FiniteLaw.mean FiniteLaw.independent
-  let E : (I → C) ≃ (J → C) := Equiv.arrowCongr e (Equiv.refl C)
-  apply Fintype.sum_equiv E
-  intro x
-  dsimp [E]
-  congr 1
-  symm
-  exact Fintype.prod_equiv e.symm _ _ (fun j => by simp)
-
 lemma independent_mean_prod (p : I → FiniteLaw A) (q : I → FiniteLaw B) (f : (I → A × B) → ℝ) :
     (FiniteLaw.independent (fun i => (p i).prod (q i))).mean f=
       (FiniteLaw.independent p).mean (fun x => (FiniteLaw.independent q).mean (fun y => f (fun i => (x i,y i)))) := by
@@ -611,117 +595,6 @@ theorem faceVertex_surj (j : Fin 22) (i : Fin 13) (hi : i∈faces j) : ∃ k,fac
   · exact ⟨1,h.symm⟩
   · exact ⟨2,h.symm⟩
 
-theorem corners_product {M : Type*} [CommMonoid M] (B : Finset (Fin 13 × Fin 22))
-    (hB : B⊆corners) (f : Fin 13 × Fin 22 → M) :
-    (∏ c∈B,f c)=∏ j,∏ k∈faceActive B j,f (faceVertex j k,j) := by
-  rw [Finset.prod_sigma' Finset.univ (faceActive B) (fun j k => f (faceVertex j k,j))]
-  symm
-  apply Finset.prod_bij (fun a _ => (faceVertex a.1 a.2,a.1))
-  · intro a ha
-    have h := (Finset.mem_sigma.mp ha).2
-    exact (Finset.mem_filter.mp h).2
-  · intro a ha b hb he
-    have h1 : a.1=b.1 := congrArg Prod.snd he
-    rcases a with ⟨j,k⟩; rcases b with ⟨l,m⟩
-    dsimp at h1; subst l
-    have h2 := faceVertex_injective j (congrArg Prod.fst he)
-    change k=m at h2
-    subst m; rfl
-  · intro b hb
-    have hi : b.1∈faces b.2 := (Finset.mem_filter.mp (hB hb)).2
-    obtain ⟨k,hk⟩ := faceVertex_surj b.2 b.1 hi
-    refine ⟨⟨b.2,k⟩,?_,?_⟩
-    · simp only [Finset.mem_sigma,Finset.mem_univ,true_and,faceActive,Finset.mem_filter]
-      simpa only [hk,true_and,Prod.eta] using hb
-    · simp only [hk,Prod.eta]
-  · intros; rfl
-
-theorem faceSigns_good (B : Finset (Fin 13 × Fin 22)) (ξ : Fin 13 × Fin 22 → ℤ)
-    (hξ : ∀ c∈B,ξ c=1 ∨ ξ c= -1) : ∀ j k,faceSigns B ξ j k=1 ∨ faceSigns B ξ j k= -1 := by
-  intro j k
-  unfold faceSigns
-  split_ifs with h
-  · exact hξ _ h
-  · exact Or.inl rfl
-
-theorem layerCorrelation_configuration (r : ℕ) (q : OddPrime)
-    (B : Finset (Fin 13 × Fin 22)) (hB : B⊆corners) (ξ : Fin 13 × Fin 22 → ℤ) :
-    layerCorrelation (2*r) q B ξ=uniformMean (configurationProduct (K := ZMod q.val) r (faceActive B) (faceSigns B ξ)) := by
-  have hm : 2*r/2=r := by omega
-  unfold layerCorrelation
-  rw [uniformMean_prod]
-  apply uniformMean_congr; intro X
-  have he (Y : Fin 22 → SymMatrix (ZMod q.val) (2*r)) :
-      (∏ c∈B, rankKernel (ZMod q.val) (2*r) (2*r/2) (ξ c) (X c.1-Y c.2))=
-      ∏ j,∏ k∈faceActive B j,rankKernel (ZMod q.val) (2*r) r (faceSigns B ξ j k) (X (faceVertex j k)-Y j) := by
-    rw [corners_product B hB]
-    apply Finset.prod_congr rfl; intro j _
-    apply Finset.prod_congr rfl; intro k hk
-    have hk := (Finset.mem_filter.mp hk).2
-    simp only [faceSigns,hk,ite_true,hm]
-  simp_rw [he]
-  exact uniformMean_pi_product (fun j y => ∏ k ∈ faceActive B j,
-    rankKernel (ZMod q.val) (2*r) r (faceSigns B ξ j k) (X (faceVertex j k)-y))
-
-theorem pair_sub_face_iff : ∀ (j : Fin 22) (e : Fin 33),
-    pairVertices e⊆faces j ↔ ∃ k,facePair j k=e := by decide
-
-theorem product_facePair (j : Fin 22) (f : Fin 33 → ℝ)
-    (hf : ∀ e,¬pairVertices e⊆faces j → f e=1) : (∏ e,f e)=∏ k,f (facePair j k) := by
-  let S := Finset.univ.image (facePair j)
-  have he : (∏ e,f e)=∏ e∈S,f e := by
-    symm
-    apply Finset.prod_subset (Finset.subset_univ _)
-    intro e _ he
-    apply hf e
-    rw [pair_sub_face_iff]
-    simpa only [S,Finset.mem_image,Finset.mem_univ,true_and] using he
-  rw [he]
-  exact Finset.prod_image (fun _ _ _ _ h => facePair_injective j h)
-
-theorem modelFace_polynomial (c : ℝ) (B : Finset (Fin 13 × Fin 22))
-    (ξ : Fin 13 × Fin 22 → ℤ) (η : Fin 33 → Bool) (j : Fin 22) :
-    (∏ e : ModelPair, if e.val⊆faces j ∧ (∀ i∈e.val,(i,j)∈B) then
-      1+c*boolSign (η (pairModelEquiv.symm e))*∏ i∈e.val,(ξ (i,j):ℝ) else 1)=
-    boolFacePolynomial c (faceActive B j) (faceSigns B ξ j) j η := by
-  rw [←Equiv.prod_comp pairModelEquiv]
-  simp only [Equiv.symm_apply_apply]
-  change (∏ e : Fin 33,if pairVertices e⊆faces j ∧ (∀ i∈pairVertices e,(i,j)∈B) then
-      1+c*boolSign (η e)*∏ i∈pairVertices e,(ξ (i,j):ℝ) else 1)=_
-  rw [product_facePair j _ (fun e he => ite_eq_right (by tauto))]
-  apply Finset.prod_congr rfl; intro k _
-  have hf : pairVertices (facePair j k)⊆faces j := (pair_sub_face_iff j _).mpr ⟨k,rfl⟩
-  have hp : pairVertices (facePair j k)={faceVertex j (slotLeft k),faceVertex j (slotRight k)} := by
-    rw [pair_endpoints,(facePair_endpoints j k).1,(facePair_endpoints j k).2]
-  have hne : faceVertex j (slotLeft k)≠faceVertex j (slotRight k) := by
-    rw [←(facePair_endpoints j k).1,←(facePair_endpoints j k).2]
-    exact pair_endpoints_ne _
-  simp only [hf,true_and]
-  simp only [hp,Finset.mem_insert,Finset.mem_singleton,forall_eq_or_imp,forall_eq,
-    Finset.prod_pair hne,faceActive,Finset.mem_filter,Finset.mem_univ,true_and]
-  by_cases h : (faceVertex j (slotLeft k),j)∈B ∧ (faceVertex j (slotRight k),j)∈B
-  · simp only [faceSigns,h.1,h.2,and_self,ite_true]; ring
-  · simp only [h,ite_false]
-
-noncomputable def pairBoolEquiv : (Fin 33 → Bool) ≃ (ModelPair → Bool) where
-  toFun η := η ∘ pairModelEquiv.symm
-  invFun η := η ∘ pairModelEquiv
-  left_inv η := by funext e; simp
-  right_inv η := by funext e; simp
-
-theorem signModelCorrelation_configuration (r : ℕ) (q : OddPrime)
-    (B : Finset (Fin 13 × Fin 22)) (ξ : Fin 13 × Fin 22 → ℤ) :
-    signModelCorrelation (2*r) q B ξ=uniformMean
-      (boolConfiguration (quadraticChar (ZMod q.val) ((-1:ZMod q.val)^r)) (faceActive B) (faceSigns B ξ)) := by
-  unfold signModelCorrelation
-  simp only [show 2*r/2=r by omega]
-  rw [←uniformMean_equiv pairBoolEquiv]
-  apply uniformMean_congr; intro η
-  change (∏ j, ∏ e : ModelPair, if e.val⊆faces j ∧ (∀ i∈e.val,(i,j)∈B) then
-    1+(quadraticChar (ZMod q.val) ((-1:ZMod q.val)^r):ℝ)*boolSign (η (pairModelEquiv.symm e))*
-      ∏ i∈e.val,(ξ (i,j):ℝ) else 1)=_
-  apply Finset.prod_congr rfl; intro j _
-  exact modelFace_polynomial _ B ξ η j
 end SidorenkoCounterexample
 
 end
@@ -747,42 +620,6 @@ theorem boolTestError_tendsto (r : ℕ) (hbig : 12≤2*r) (T : Fin 22 → Finset
     (pairBool_test_tendsto (2*r) (even_two_mul r) hbig (boolConfiguration c T ξ)).sub_const
       (uniformMean (boolConfiguration c T ξ))
 
-theorem varyingBoolTestError_tendsto (r : ℕ) (hbig : 12≤2*r) (T : Fin 22 → Finset (Fin 3))
-    (ξ : Fin 22 → Fin 3 → ℤ) : Tendsto
-    (fun q : OddPrime => boolTestError r T ξ
-      (quadraticChar (ZMod q.val) ((-1:ZMod q.val)^r)) q) primeInfinity (nhds 0) := by
-  have ht := ((boolTestError_tendsto r hbig T ξ 1).abs).add ((boolTestError_tendsto r hbig T ξ (-1)).abs)
-  simp only [abs_zero,add_zero] at ht
-  apply squeeze_zero_norm (fun q => ?_) ht
-  rw [Real.norm_eq_abs]
-  rcases quadraticChar_dichotomy (F := ZMod q.val) (pow_ne_zero r (neg_ne_zero.mpr one_ne_zero)) with h|h
-  · simp only [h,Int.cast_one]; exact le_add_of_nonneg_right (abs_nonneg _)
-  · simp only [h,Int.cast_neg,Int.cast_one]; exact le_add_of_nonneg_left (abs_nonneg _)
-
-theorem rankLayerConvergence (r : ℕ) (hlarge : singularTailThreshold≤2*r)
-    (B : Finset (Fin 13 × Fin 22)) (hB : B⊆corners) (ξ : Fin 13 × Fin 22 → ℤ)
-    (hξ : ∀ c∈B,ξ c=1 ∨ ξ c= -1) : Tendsto
-      (fun q : OddPrime => layerCorrelation (2*r) q B ξ-signModelCorrelation (2*r) q B ξ)
-      primeInfinity (nhds 0) := by
-  have hb : 12≤2*r := by have := singularTailThreshold_large; omega
-  have h1 := configuration_bool_tendsto r (faceActive B) (faceSigns B ξ) (faceSigns_good B ξ hξ) hlarge
-  have h2 := varyingBoolTestError_tendsto r hb (faceActive B) (faceSigns B ξ)
-  have ht := h1.add h2
-  simp only [add_zero] at ht
-  convert ht using 1
-  funext q
-  rw [layerCorrelation_configuration r q B hB ξ,signModelCorrelation_configuration]
-  unfold boolTestError
-  ring
-
-theorem rankLayerLimit_proved : RankLayerLimit := by
-  refine ⟨singularTailThreshold,?_,?_⟩
-  · have := singularTailThreshold_large; omega
-  intro D hD he B hB ξ hξ
-  obtain ⟨r,hr⟩ := he
-  have h : D=2*r := by omega
-  rw [h] at hD ⊢
-  exact rankLayerConvergence r hD B hB ξ hξ
 end SidorenkoCounterexample
 
 end

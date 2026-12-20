@@ -103,11 +103,6 @@ noncomputable def faceTailMajorant (D r c : ℕ) (s : Fin 3 → ℕ) (b : Bool) 
   let : Unique (FaceTailChoice D r c s false) := inferInstanceAs (Unique Unit)
   rw [faceTailMajorant,Fintype.sum_unique]
   rfl
- theorem faceTailMajorant_nonneg (D r c : ℕ) (s : Fin 3 → ℕ) (b : Bool) (q : ℝ) (hq : 0≤q) :
-    0≤faceTailMajorant D r c s b q := by
-  apply Finset.sum_nonneg
-  intro x _
-  exact mul_nonneg (faceTailConstant_pos _ _ _ _ _ _) (Real.rpow_nonneg hq _)
 end SidorenkoCounterexample
 namespace SidorenkoCounterexample
 open Module
@@ -245,9 +240,6 @@ omit [Fintype K] in
   exact Nat.card_le_card_of_injective f (fun x y hxy=>Subtype.ext (congrArg (fun L : PairDimProfile ω h=>L.val) hxy))
 noncomputable def normalizedPointProfileCount (c : Fin 22 → ℕ) (h : Fin 33 → ℕ) : ℝ :=
   (Nat.card {L : Fin 13 → SymplecticLagrangian ω // PointProfile ω c h L}:ℝ)/(Nat.card (SymplecticLagrangian ω):ℝ)^13
-omit [Fintype K] [Finite E] in
- theorem normalizedPointProfileCount_nonneg (c : Fin 22 → ℕ) (h : Fin 33 → ℕ) :
-    0≤normalizedPointProfileCount ω c h := by unfold normalizedPointProfileCount; positivity
  theorem lagrangianRealCard_pos (h2 : (2:K)≠0) (ha : ω.IsAlt) (hω : ω.Nondegenerate)
     (D : ℕ) (hD : 2*D=finrank K E) : (0:ℝ)<Nat.card (SymplecticLagrangian ω) := by
   have hq : (0:ℝ)<Fintype.card K := by exact_mod_cast Fintype.card_pos (α:=K)
@@ -542,14 +534,6 @@ noncomputable def profileActiveDensity (r : ℕ) (A : SymplecticLagrangian ω)
   let := Fintype.ofFinite {L : Fin 13 → SymplecticLagrangian ω // PointProfile ω c h L}
   exact (∑ L : {L : Fin 13 → SymplecticLagrangian ω // PointProfile ω c h L},
     ∏ j,activeFaceDensity ω r A (fun i=>L.val (faceVertex j i)) (T j))/(Nat.card (SymplecticLagrangian ω):ℝ)^13
- omit [Fintype K] in
- theorem profileActiveDensity_nonneg (r : ℕ) (A : SymplecticLagrangian ω)
-    (T : Fin 22 → Finset (Fin 3)) (c : Fin 22 → ℕ) (h : Fin 33 → ℕ) :
-    0 ≤ profileActiveDensity ω r A T c h := by
-  classical
-  unfold profileActiveDensity
-  exact div_nonneg (Finset.sum_nonneg (fun L _=>Finset.prod_nonneg
-    (fun j _=>activeFaceDensity_nonneg ω r A _ (T j)))) (by positivity)
  theorem profileActiveDensity_bound [Invertible (2:K)]
     (h2 : (2:K)≠0) (ha : ω.IsAlt) (hω : ω.Nondegenerate)
     (D r : ℕ) (hD : 2*D=finrank K E) (hr : D=2*r)
@@ -633,12 +617,6 @@ noncomputable def integratedActiveTail (D r : ℕ) (A : SymplecticLagrangian ω)
     (T : Fin 22 → Finset (Fin 3)) : ℝ := by
   classical
   exact ∑ p : DimProfile D, if ∃ e,p.h e≠0 then profileActiveDensity ω r A T p.c p.h else 0
- omit [Fintype K] in
- theorem integratedActiveTail_nonneg (D r : ℕ) (A : SymplecticLagrangian ω)
-    (T : Fin 22 → Finset (Fin 3)) : 0 ≤ integratedActiveTail ω D r A T := by
-  classical
-  unfold integratedActiveTail
-  exact Finset.sum_nonneg (fun p _=>by split_ifs; exact profileActiveDensity_nonneg _ _ _ _ _ _; rfl)
  theorem integratedActiveTail_bound [Invertible (2:K)]
     (h2 : (2:K)≠0) (ha : ω.IsAlt) (hω : ω.Nondegenerate)
     (D r : ℕ) (hD : 2*D=finrank K E) (hr : D=2*r) (hlarge : singularTailThreshold ≤ D)

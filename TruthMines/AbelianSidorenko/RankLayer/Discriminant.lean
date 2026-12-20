@@ -41,15 +41,6 @@ theorem radicalQuotientForm_nondegenerate [FiniteDimensional K V]
     have h := congrArg (fun f => f (Submodule.Quotient.mk y)) hx
     exact h
 
-theorem radicalQuotientForm_isSymm (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    (radicalQuotientForm B hB).IsSymm := by
-  constructor
-  intro x y
-  induction x using Submodule.Quotient.induction_on with
-  | H x =>
-    induction y using Submodule.Quotient.induction_on with
-    | H y => exact hB.eq x y
-
 theorem form_isSymm_neg (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
     (-B).IsSymm := by
   constructor
@@ -81,18 +72,6 @@ noncomputable def discriminantSign (B : LinearMap.BilinForm K V) (hB : B.IsSymm)
 theorem discriminantSign_ne_zero (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
     discriminantSign B hB ≠ 0 := by
   apply mt quadraticChar_eq_zero_iff.mp
-  exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero _).mp
-    (radicalQuotientForm_nondegenerate B hB)
-
-theorem discriminantSign_sq (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    discriminantSign B hB ^ 2 = 1 := by
-  apply quadraticChar_sq_one
-  exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero _).mp
-    (radicalQuotientForm_nondegenerate B hB)
-
-theorem discriminantSign_cases (B : LinearMap.BilinForm K V) (hB : B.IsSymm) :
-    discriminantSign B hB = 1 ∨ discriminantSign B hB = -1 := by
-  apply quadraticChar_dichotomy
   exact (LinearMap.BilinForm.nondegenerate_iff_det_ne_zero _).mp
     (radicalQuotientForm_nondegenerate B hB)
 
@@ -351,13 +330,6 @@ theorem signedLayer_nonempty {r : ℕ} (hr : 0 < r) (hrD : r ≤ D)
   obtain ⟨Z, hz, hs⟩ := exists_matrix_rank_sign K D hr hrD hK hξ
   exact ⟨Z, (mem_signedLayer K D r ξ Z).mpr ⟨hz, hs⟩⟩
 
-theorem layerMass_pos {r : ℕ} (hr : 0 < r) (hrD : r ≤ D)
-    (hK : ringChar K ≠ 2) {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
-    0 < layerMass K D r ξ := by
-  apply div_pos
-  · exact_mod_cast (signedLayer_nonempty K D hr hrD hK hξ).card_pos
-  · exact_mod_cast Fintype.card_pos (α := SymMatrix K D)
-
 theorem rankKernel_nonneg (r : ℕ) (ξ : ℤ) (Z : SymMatrix K D) :
     0 ≤ rankKernel K D r ξ Z := by
   classical
@@ -429,40 +401,8 @@ instance (q : OddPrime) : Fact q.val.Prime := ⟨q.property.1⟩
 
 def primeInfinity : Filter OddPrime := Filter.comap Subtype.val Filter.atTop
 
-def corners : Finset (Fin 13 × Fin 22) :=
-  Finset.univ.filter fun c => c.1 ∈ faces c.2
-
 def modelPointPairs : Finset (Finset (Fin 13)) :=
   Finset.univ.biUnion fun j => (faces j).powersetCard 2
-
-abbrev ModelPair := {e : Finset (Fin 13) // e ∈ modelPointPairs}
-
-noncomputable def layerCorrelation (D : ℕ) (q : OddPrime)
-    (B : Finset (Fin 13 × Fin 22)) (ξ : Fin 13 × Fin 22 → ℤ) : ℝ :=
-  uniformMean fun xy : (Fin 13 → SymMatrix (ZMod q.val) D) ×
-      (Fin 22 → SymMatrix (ZMod q.val) D) =>
-    ∏ c ∈ B, rankKernel (ZMod q.val) D (D / 2) (ξ c) (xy.1 c.1 - xy.2 c.2)
-
-noncomputable def signModelCorrelation (D : ℕ) (q : OddPrime)
-    (B : Finset (Fin 13 × Fin 22)) (ξ : Fin 13 × Fin 22 → ℤ) : ℝ := by
-  classical
-  let c₀ : ℝ := quadraticChar (ZMod q.val) ((-1) ^ (D / 2))
-  exact uniformMean fun η : ModelPair → Bool =>
-    ∏ j : Fin 22, ∏ e : ModelPair,
-      if e.val ⊆ faces j ∧ (∀ i ∈ e.val, (i,j) ∈ B) then
-        1 + c₀ * (if η e then 1 else -1) * ∏ i ∈ e.val, (ξ (i,j) : ℝ)
-      else 1
-
-
-
-
-def RankLayerLimit : Prop := ∃ D₀ : ℕ, 0 < D₀ ∧
-  ∀ D : ℕ, D₀ ≤ D → Even D →
-    ∀ B : Finset (Fin 13 × Fin 22), B ⊆ corners →
-      ∀ ξ : Fin 13 × Fin 22 → ℤ, (∀ c ∈ B, ξ c = 1 ∨ ξ c = -1) →
-        Filter.Tendsto (fun q : OddPrime =>
-          layerCorrelation D q B ξ - signModelCorrelation D q B ξ)
-          primeInfinity (nhds 0)
 
 end SidorenkoCounterexample
 

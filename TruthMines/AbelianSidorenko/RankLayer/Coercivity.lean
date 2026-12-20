@@ -428,8 +428,6 @@ def TailFeasible (D : ℕ) (full : Bool) (a : TailTuple) : Prop :=
   unfold TailTuple.h TailTuple.s; omega
  theorem TailTuple.t_le_h (a : TailTuple) (i : Fin 3) : a.t i ≤ a.h i := by
   unfold TailTuple.h TailTuple.s; omega
- theorem TailTuple.s_le_h (a : TailTuple) (i : Fin 3) : a.s i ≤ a.h i := by
-  unfold TailTuple.h; omega
  theorem TailTuple.delta_abs_le (a : TailTuple) (hu : a.u ≤ a.c) : |a.delta| ≤ (a.c:ℝ) := by
   have hu' : (a.u:ℝ) ≤ a.c := by exact_mod_cast hu
   rw [abs_le]
@@ -545,7 +543,6 @@ def separationCount (e : Fin 33) : ℕ := (Finset.univ.filter fun b => faceBit (
  theorem pairVertices_injective : Function.Injective pairVertices := by decide
  theorem facePair_injective : ∀ j, Function.Injective (facePair j) := by decide
  theorem facePair_correct : ∀ j e, pairVertices e ⊆ faces j ↔ ∃ k, facePair j k=e := by decide
- theorem pairFace_correct : ∀ e j, pairVertices e ⊆ faces j ↔ ∃ k, pairFace e k=j := by decide
  theorem pairFace_injective : ∀ e, Function.Injective (pairFace e) := by decide
  theorem pairParent_lt : ∀ e, e≠0 → (pairParent e).val < e.val := by decide
  theorem pairBridge_self : ∀ e, pairVertices e ⊆ faces (pairBridge e) := by decide
@@ -553,8 +550,6 @@ def separationCount (e : Fin 33) : ℕ := (Finset.univ.filter fun b => faceBit (
  theorem separationCount_pos : ∀ e, 1 ≤ separationCount e := by decide
  theorem separationCount_root : separationCount 0=3 := by decide
  theorem separationCount_le : ∀ e, separationCount e ≤ 3 := by decide
- theorem root_pair : pairVertices 0={0,2} := by rfl
-
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample

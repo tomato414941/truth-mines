@@ -89,9 +89,6 @@ noncomputable def symmetricSignProb (n : ℕ) (ξ : ℤ) : ℝ :=
   simp_rw [symmetricBorder_det M z _ hM]
   rw [uniformMean_affine _ _ hM, uniformMean_characterSignIndicator hK hξ]
 
- theorem symmetricSingularProb_nonneg (n : ℕ) : 0 ≤ symmetricSingularProb (K := K) n := by
-  apply uniformMean_nonneg; intro M; split <;> norm_num
-
  theorem symmetricSingularProb_zero : symmetricSingularProb (K := K) 0 = 0 := by
   unfold symmetricSingularProb
   simp [Matrix.det_isEmpty, uniformMean]
@@ -132,12 +129,6 @@ noncomputable def symmetricSignProb (n : ℕ) (ξ : ℤ) : ℝ :=
         symmetricSingularProb_succ n
       _ ≤ n / (Fintype.card K : ℝ) + 1 / (Fintype.card K : ℝ) := by linarith
       _ = _ := by push_cast; ring
-
- theorem symmetricSignProb_nonneg (n : ℕ) (ξ : ℤ) : 0 ≤ symmetricSignProb (K := K) n ξ :=
-  uniformMean_nonneg fun _ => characterSignIndicator_nonneg ..
-
- theorem symmetricSignProb_le_one (n : ℕ) (ξ : ℤ) : symmetricSignProb (K := K) n ξ ≤ 1 :=
-  uniformMean_bound fun _ => characterSignIndicator_le_one ..
 
  theorem symmetricSignProb_succ_error (n : ℕ) (hK : ringChar K ≠ 2)
     {ξ : ℤ} (hξ : ξ = 1 ∨ ξ = -1) :
@@ -262,88 +253,7 @@ theorem orthogonalSumForm_matrix (A : LinearMap.BilinForm K V)
   cases i <;> cases j <;>
     simp [LinearMap.BilinForm.toMatrix_apply, Basis.prod_apply]
 
-variable [FiniteDimensional K V] [Fintype K] [DecidableEq K]
-
-/-- When the ranks add without loss and the sum is nondegenerate, determinant
-characters multiply. The proof uses the actual radical quotients. -/
-theorem discriminantSign_add (A B : LinearMap.BilinForm K V)
-    (hA : A.IsSymm) (hB : B.IsSymm) (hS : (A+B).Nondegenerate)
-    (hdim : finrank K (V ⧸ A.ker) + finrank K (V ⧸ B.ker) = finrank K V) :
-    discriminantSign (A+B) (hA.add hB) = discriminantSign A hA * discriminantSign B hB := by
-  classical
-  let AQ := radicalQuotientForm A hA
-  let BQ := radicalQuotientForm B hB
-  let C := orthogonalSumForm AQ BQ
-  have hCs : C.IsSymm := orthogonalSumForm_isSymm _ _
-    (radicalQuotientForm_isSymm A hA) (radicalQuotientForm_isSymm B hB)
-  have hC : C.Nondegenerate := orthogonalSumForm_nondegenerate _ _
-    (radicalQuotientForm_nondegenerate A hA) (radicalQuotientForm_nondegenerate B hB)
-  let f : V →ₗ[K] (V ⧸ A.ker) × (V ⧸ B.ker) := A.ker.mkQ.prod B.ker.mkQ
-  have hfi : Function.Injective f := by
-    apply LinearMap.ker_eq_bot.mp
-    apply bot_unique
-    intro x hx
-    change f x = 0 at hx
-    have ha : A x = 0 := (Submodule.Quotient.mk_eq_zero A.ker).mp (congrArg Prod.fst hx)
-    have hb : B x = 0 := (Submodule.Quotient.mk_eq_zero B.ker).mp (congrArg Prod.snd hx)
-    apply hS.1
-    intro y
-    simp only [LinearMap.add_apply, ha, hb, LinearMap.zero_apply, add_zero]
-  have hfs : Function.Surjective f :=
-    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank (by
-      simpa only [Module.finrank_prod] using hdim.symm)).mp hfi
-  have he : C.compl₁₂ f f = A+B := by ext x y; rfl
-  let b := Module.finBasis K (V ⧸ A.ker)
-  let c := Module.finBasis K (V ⧸ B.ker)
-  have hs := discriminantSign_pullback C hCs hC f hfs (b.prod c)
-  simp only [he] at hs
-  rw [hs]
-  change quadraticChar K ((orthogonalSumForm AQ BQ).toMatrix (b.prod c)).det = _
-  rw [orthogonalSumForm_matrix, Matrix.det_fromBlocks_zero₂₁, map_mul]
-  rfl
-
 end SumForms
-section PairSign
-variable {K n : Type*} [Field K] [Fintype n] [DecidableEq n]
-variable [Fintype K] [DecidableEq K]
-
-
-theorem half_rank_pair_sign (r : ℕ) (hdim : Fintype.card n = 2*r)
-    (A B : Matrix n n K) (hAs : A.IsSymm) (hBs : B.IsSymm)
-    (hB : B.det ≠ 0) (hAr : A.rank = r) (hCr : (A-B).rank = r) :
-    quadraticChar K B.det = quadraticChar K ((-1 : K)^r) *
-      discriminantSign A.toBilin' (Matrix.isSymm_toBilin'_iff_isSymm.mpr hAs) *
-      discriminantSign (A-B).toBilin' (Matrix.isSymm_toBilin'_iff_isSymm.mpr (hAs.sub hBs)) := by
-  classical
-  have hAs' := Matrix.isSymm_toBilin'_iff_isSymm.mpr hAs
-  have hCs' := Matrix.isSymm_toBilin'_iff_isSymm.mpr (hBs.sub hAs)
-  have hadd : A.toBilin' + (B-A).toBilin' = B.toBilin' := by
-    rw [← map_add, add_sub_cancel]
-  have hBs' := Matrix.isSymm_toBilin'_iff_isSymm.mpr hBs
-  have hBnd : B.toBilin'.Nondegenerate :=
-    LinearMap.BilinForm.nondegenerate_toBilin'_iff_det_ne_zero.mpr hB
-  have hdim' : finrank K ((n → K) ⧸ A.toBilin'.ker) +
-      finrank K ((n → K) ⧸ (B-A).toBilin'.ker) = finrank K (n → K) := by
-    rw [matrix_radical_quotient_rank, matrix_radical_quotient_rank,
-      show B-A = -(A-B) by abel, matrix_rank_neg, hAr, hCr, Module.finrank_pi, hdim]
-    omega
-  have hs := discriminantSign_add A.toBilin' (B-A).toBilin' hAs' hCs'
-    (hadd.symm ▸ hBnd) hdim'
-  simp only [hadd] at hs
-  have hb := discriminantSign_nondegenerate B.toBilin' hBs' hBnd (Pi.basisFun K n)
-  have hb' : discriminantSign B.toBilin' hBs' = quadraticChar K B.det := by
-    simpa only [show B.toBilin'.toMatrix (Pi.basisFun K n) = B from
-      LinearMap.BilinForm.toMatrix'_toBilin' B] using hb
-  rw [hb'] at hs
-  have hn := discriminantSign_neg (A-B).toBilin'
-    (Matrix.isSymm_toBilin'_iff_isSymm.mpr (hAs.sub hBs))
-  rw [matrix_radical_quotient_rank, hCr] at hn
-  have hneg : -(A-B).toBilin' = (B-A).toBilin' := by
-    rw [show B-A = -(A-B) by abel, map_neg]
-  simp only [hneg] at hn
-  rw [hs, hn]
-  ring
-end PairSign
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample
@@ -894,10 +804,6 @@ theorem formSignIndicator_nonneg (ξ : ℤ) (Q : SymForm K V) : 0 ≤ formSignIn
 theorem formSignIndicator_le_one (ξ : ℤ) (Q : SymForm K V) : formSignIndicator ξ Q ≤ 1 := by
   unfold formSignIndicator; split <;> (try split) <;> norm_num
 
-omit [Fintype K] [DecidableEq K] [FiniteDimensional K V] in
-theorem formSingularIndicator_nonneg (Q : SymForm K V) : 0 ≤ formSingularIndicator Q := by
-  unfold formSingularIndicator; split <;> norm_num
-
 theorem formSingularMean_bound :
     uniformMean (formSingularIndicator (K := K) (V := V)) ≤
       (finrank K V : ℝ)/(Fintype.card K : ℝ) := by
@@ -909,19 +815,6 @@ theorem formSingularMean_bound :
     rw [←h]; apply uniformMean_congr
     intro Q; exact formSingularIndicator_matrix (Module.finBasis K V) Q
   rw [he]; exact symmetricSingularProb_bound _
-
-theorem formSignMean_error (hK : ringChar K ≠ 2) (hd : 0 < finrank K V)
-    {ξ : ℤ} (hξ : ξ=1 ∨ ξ = -1) :
-    |uniformMean (formSignIndicator (K := K) (V := V) ξ)-1/2| ≤
-      (finrank K V : ℝ)/(Fintype.card K : ℝ) := by
-  have h := uniformMean_equiv (symFormMatrix K V)
-    (fun M : SymMatrix K (finrank K V) => characterSignIndicator ξ M.val.det)
-  have he : uniformMean (formSignIndicator (K := K) (V := V) ξ) =
-      symmetricSignProb (K := K) (finrank K V) ξ := by
-    unfold symmetricSignProb
-    rw [←h]; apply uniformMean_congr
-    intro Q; exact formSignIndicator_matrix (Module.finBasis K V) hξ Q
-  rw [he]; exact symmetricSignProb_error _ hd hK hξ
 
 variable {W : Type*} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
 omit [DecidableEq K] in

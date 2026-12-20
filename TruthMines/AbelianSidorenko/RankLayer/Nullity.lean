@@ -401,14 +401,6 @@ noncomputable def dualGraph (R : Submodule K (Module.Dual K V))
     (B : SymForm K R.dualCoannihilator) : Lagrangian (K := K) (V := V) :=
   graphLagrangian R.dualCoannihilator B
 
- theorem dualGraph_vertical_dim (R : Submodule K (Module.Dual K V))
-    (B : SymForm K R.dualCoannihilator) :
-    finrank K ↥((dualGraph R B).val ⊓ verticalSpace (K := K) (V := V)) = finrank K R := by
-  change finrank K ↥(formGraph R.dualCoannihilator B.val ⊓ verticalSpace (K := K) (V := V)) = _
-  rw [graph_vertical_intersection_finrank]
-  have h := coannihilator_finrank R
-  omega
-
  theorem dualGraph_vertical_subspace (R : Submodule K (Module.Dual K V))
     (B : SymForm K R.dualCoannihilator) (f : Module.Dual K V) :
     ((0,f) : V × Module.Dual K V) ∈ (dualGraph R B).val ↔ f ∈ R := by
@@ -698,10 +690,6 @@ noncomputable def dualPairStratumEquiv (r : ℕ) (hr : r ≤ finrank K V) :
   (Equiv.sigmaCongrLeft (β := fun U : DimSubspace K V (finrank K V-r) => SymForm K U.val)
     (dualDimSubspaceEquiv (K := K) (V := V) r hr).symm).trans (pairStratumEquiv r hr)
 
- theorem dualPairStratumEquiv_apply (r : ℕ) (hr : r ≤ finrank K V)
-    (R : DimSubspace K (Module.Dual K V) r) (F : SymForm K R.val.dualCoannihilator) :
-    (dualPairStratumEquiv r hr ⟨R,F⟩).val = dualGraph R.val F := rfl
-
 abbrev DualBaseTriple (r : ℕ) := DimSubspace K (Module.Dual K V) r ×
   DimSubspace K (Module.Dual K V) r × DimSubspace K (Module.Dual K V) r
 abbrev DualBaseForms {r : ℕ} (R : DualBaseTriple (K := K) (V := V) r) :=
@@ -722,11 +710,6 @@ noncomputable def dualTripleStratumEquiv (r : ℕ) (hr : r ≤ finrank K V) :
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   e.trans ((dualPairStratumEquiv r hr).prodCongr ((dualPairStratumEquiv r hr).prodCongr (dualPairStratumEquiv r hr)))
-
- theorem dualTripleStratumEquiv_graph (r : ℕ) (hr : r ≤ finrank K V)
-    (RF : Σ R : DualBaseTriple (K := K) (V := V) r, DualBaseForms R) :
-    ((dualTripleStratumEquiv r hr RF).1.val,(dualTripleStratumEquiv r hr RF).2.1.val,
-      (dualTripleStratumEquiv r hr RF).2.2.val) = dualBaseTripleGraph RF.1 RF.2 := rfl
 
  theorem dualGraph_pair_finrank_ge (R S : Submodule K (Module.Dual K V))
     (F : SymForm K R.dualCoannihilator) (G : SymForm K S.dualCoannihilator) :

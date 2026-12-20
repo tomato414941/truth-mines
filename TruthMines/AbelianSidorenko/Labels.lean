@@ -73,8 +73,7 @@ private lemma small_image {V : Type} [DecidableEq V] (f : ActCorner → V)
   simp [hs] at htwo
   omega
 
-set_option maxHeartbeats 4000000
-
+set_option maxHeartbeats 4000000 in
 private lemma member (e : Fin 33) (k : ActCorner) :
     k ∈ pairCorners e ↔ cornerPoint k ∈ pairVertices e ∧ pairVertices e ⊆ faces k.1 := by
   rw [pairCorners_table]
@@ -107,12 +106,14 @@ private lemma recover_cycle (S : Finset ActCorner) (hs : S.card = 4)
   rw [member, he]
   exact ⟨mem_image_of_mem _ hl, (hface l hl).1⟩
 
+set_option maxHeartbeats 4000000 in
 private lemma common (i j : Fin 33) :
     (pairCorners i ∩ pairCorners j).Nonempty ↔ ∃ a b, pairFace i a = pairFace j b := by
   rw [pairCorners_table, pairCorners_table]
   exact (by decide +kernel : ∀ e f, (pairCornerTable e ∩ pairCornerTable f).Nonempty ↔
     ∃ a b, pairFace e a = pairFace f b) i j
 
+set_option maxHeartbeats 4000000 in
 private lemma pair_inj : Function.Injective pairCorners := by
   simp_rw [Function.Injective, pairCorners_table]
   decide +kernel

@@ -16,10 +16,6 @@ theorem facePair_endpoints : ∀ j k,
     pairLeft (facePair j k)=faceVertex j (slotLeft k) ∧
     pairRight (facePair j k)=faceVertex j (slotRight k) := by decide
 
-theorem modelPair_mem (e : Fin 33) : pairVertices e∈modelPointPairs := by
-  have h : ∀ e,∃ j,pairVertices e⊆faces j := by decide
-  obtain ⟨j,hj⟩ := h e
-  exact Finset.mem_biUnion.mpr ⟨j,Finset.mem_univ _,Finset.mem_powersetCard.mpr ⟨hj,pairVertices_card e⟩⟩
 theorem face_pairs_image : ∀ j, (faces j).powersetCard 2 =
     Finset.univ.image (fun k => pairVertices (facePair j k)) := by decide
 theorem modelPair_all (e : Finset (Fin 13)) (he : e∈modelPointPairs) : ∃ k,pairVertices k=e := by
@@ -27,16 +23,6 @@ theorem modelPair_all (e : Finset (Fin 13)) (he : e∈modelPointPairs) : ∃ k,p
   rw [face_pairs_image] at hj
   obtain ⟨k,_,hk⟩ := Finset.mem_image.mp hj
   exact ⟨facePair j k,hk⟩
-noncomputable def pairModelEquiv : Fin 33 ≃ ModelPair :=
-  Equiv.ofBijective (fun e => ⟨pairVertices e,modelPair_mem e⟩) ⟨
-    fun _ _ h => pairVertices_injective (congrArg Subtype.val h),
-    fun e => by obtain ⟨k,hk⟩ := modelPair_all e.val e.property; exact ⟨k,Subtype.ext hk⟩⟩
-
-def faceActive (B : Finset (Fin 13 × Fin 22)) (j : Fin 22) : Finset (Fin 3) :=
-  Finset.univ.filter fun k => (faceVertex j k,j)∈B
-noncomputable def faceSigns (B : Finset (Fin 13 × Fin 22)) (ξ : Fin 13 × Fin 22 → ℤ)
-    (j : Fin 22) (k : Fin 3) : ℤ := if (faceVertex j k,j)∈B then ξ (faceVertex j k,j) else 1
-
 theorem fullTransverse_face {K : Type*} [Field K] {r : ℕ} (X : Fin 13 → SymMatrix K (2*r))
     (hX : fullTransverse X) (j : Fin 22) : faceTransverse r (X ∘ faceVertex j) := by
   have h (k : Fin 3) := hX (facePair j k)
@@ -453,29 +439,15 @@ theorem mean_congr (p : FiniteLaw A) {f g : A → ℝ} (h : ∀ a,f a=g a) : p.m
   rw [mean,←Finset.sum_mul,p.total,one_mul]
 theorem mean_add (p : FiniteLaw A) (f g : A → ℝ) :
     p.mean (fun a => f a+g a)=p.mean f+p.mean g := by simp only [mean,mul_add,Finset.sum_add_distrib]
-theorem mean_sub (p : FiniteLaw A) (f g : A → ℝ) :
-    p.mean (fun a => f a-g a)=p.mean f-p.mean g := by simp only [mean,mul_sub,Finset.sum_sub_distrib]
-theorem mean_mul (p : FiniteLaw A) (c : ℝ) (f : A → ℝ) :
-    p.mean (fun a => c*f a)=c*p.mean f := by unfold mean; rw [Finset.mul_sum]; congr 1; funext a; ring
-theorem mean_mul_right (p : FiniteLaw A) (f : A → ℝ) (c : ℝ) :
-    p.mean (fun a => f a*c)=p.mean f*c := by unfold mean; rw [Finset.sum_mul]; congr 1; funext a; ring
 omit [DecidableEq I] in
 theorem mean_sum (p : FiniteLaw A) (f : I → A → ℝ) :
     p.mean (fun a => ∑ i,f i a)=∑ i,p.mean (f i) := by unfold mean; simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
-omit [Fintype I] [DecidableEq I] in
-theorem mean_finset_sum (p : FiniteLaw A) (s : Finset I) (f : I → A → ℝ) :
-    p.mean (fun a => ∑ i∈s,f i a)=∑ i∈s,p.mean (f i) := by unfold mean; simp_rw [Finset.mul_sum]; rw [Finset.sum_comm]
 theorem mean_nonneg (p : FiniteLaw A) {f : A → ℝ} (hf : ∀ a,0≤f a) : 0≤p.mean f :=
   Finset.sum_nonneg (fun a _ => mul_nonneg (p.nonneg a) (hf a))
 theorem mean_mono (p : FiniteLaw A) {f g : A → ℝ} (h : ∀ a,f a≤g a) : p.mean f≤p.mean g :=
   Finset.sum_le_sum (fun a _ => mul_le_mul_of_nonneg_left (h a) (p.nonneg a))
 theorem mean_bound (p : FiniteLaw A) {f : A → ℝ} {c : ℝ} (h : ∀ a,f a≤c) : p.mean f≤c := by
   simpa only [mean_const] using p.mean_mono h
-theorem abs_mean_le (p : FiniteLaw A) (f : A → ℝ) : |p.mean f|≤p.mean (fun a => |f a|) := by
-  calc
-    _ ≤ ∑ a,|p.weight a*f a| := Finset.abs_sum_le_sum_abs ..
-    _ = _ := by simp only [mean,abs_mul,abs_of_nonneg (p.nonneg _)]
-
 noncomputable def dirac (a : A) : FiniteLaw A where
   weight b := if b=a then 1 else 0
   nonneg b := by split <;> norm_num
@@ -514,10 +486,6 @@ theorem independent_mean_product (p : I → FiniteLaw A) (f : I → A → ℝ) :
   simp only [mean,independent,←Finset.prod_mul_distrib]
   exact (Fintype.prod_sum (fun i a => (p i).weight a*f i a)).symm
 
-theorem mean_map_product (p : I → FiniteLaw A) (f : I → A → ℝ) :
-    (∏ i,(p i).mean (f i))=∑ x : I → A,∏ i,(p i).weight (x i)*f i (x i) := by
-  simp only [mean,Fintype.prod_sum]
-
 noncomputable def mixture (p q : FiniteLaw A) (t : ℝ) (ht : 0≤t) (ht1 : t≤1) : FiniteLaw A where
   weight a := t*p.weight a+(1-t)*q.weight a
   nonneg a := add_nonneg (mul_nonneg ht (p.nonneg a)) (mul_nonneg (by linarith) (q.nonneg a))
@@ -531,13 +499,6 @@ noncomputable def map (p : FiniteLaw A) (f : A → B) : FiniteLaw B where
   weight b := ∑ a,if f a=b then p.weight a else 0
   nonneg b := Finset.sum_nonneg (fun a _ => by split <;> simp only [p.nonneg,le_refl])
   total := by rw [Finset.sum_comm]; simpa using p.total
-
-theorem mean_map (p : FiniteLaw A) (f : A → B) (g : B → ℝ) :
-    (p.map f).mean g=p.mean (g ∘ f) := by
-  simp only [mean,map,Finset.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl; intro a _
-  simp
 
 theorem mean_tendsto {Q : Type*} {l : Filter Q} (p : FiniteLaw A) (f : Q → A → ℝ)
     (g : A → ℝ) (h : ∀ a,Filter.Tendsto (fun q => f q a) l (nhds (g a))) :
