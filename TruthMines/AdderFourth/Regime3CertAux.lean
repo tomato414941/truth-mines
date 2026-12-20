@@ -1853,6 +1853,8 @@ private theorem grid4CoordS_toInt (i : Nat) (hi : i < 4) :
   | 0, _ => rfl
   | 1, _ => rfl
   | 2, _ => rfl
+  | 3, _ => rfl
+
 /-! ### Constant-Memory Precomputed-Context & Sub-Box Batch Verifier -/
 
 def sEq (a b : SInt) : Bool :=
