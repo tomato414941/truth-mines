@@ -141,8 +141,6 @@ where:
 
 ## Main Theorems (`Main.lean`)
 
-> **Draft Status Note:** `Defs.lean`, `VectorGroupAdeles.lean`, `Main.lean`, and `VectorGroupMPoints.lean` compile cleanly with all algebraic, structural, adelic-quotient, Northcott-finiteness, self-dual discriminant-volume, additive-Poisson-summation, exponent-evaluation, asymptotic-reduction, specialization, and non-vacuity witness proofs completed (`0 sorry`), isolating a single Draft `sorry` on the private analytic core `vector_group_quasi_campana_tauberian_core` while the remaining three pure Lean 4 analytic proof modules (`ArchimedeanFubiniStudy.lean`, `UnramifiedVectorEuler.lean`, `VectorPerronTauberian.lean`) are implemented.
-
 * [`vector_group_quasi_campana_manin_power_saving`](Main.lean) (and its leading-term ratio corollary
   [`vector_group_quasi_campana_manin_asymptotic`](Main.lean)): across **all** Galois extensions
   $E / F$ of number fields, **all** multi-projective equivariant vector-group compactifications
@@ -268,7 +266,7 @@ where:
 ## Proof Architecture
 
 1. **Additive Adelic Quotient, Weil-Restriction Self-Dual Haar Normalization, and Additive Poisson
-   Summation ([`VectorGroupAdeles.lean`](VectorGroupAdeles.lean), verified `0 sorry`):**
+   Summation ([`VectorGroupAdeles.lean`](VectorGroupAdeles.lean)):**
    Identifies $G(\mathbb{A}_F) / G(F) \cong \prod_{\theta \in R / \Gamma} (\mathbb{A}_{E_\theta} / E_\theta)^{n_\theta}$,
    proves fundamental-domain covolume $1$ ([`adele_dx_real_fundamentalDomain_eq_one`](VectorGroupAdeles.lean)),
    Northcott finiteness ([`finite_vectorAdelicHeight_le`](VectorGroupAdeles.lean)), and the self-dual
@@ -280,46 +278,39 @@ where:
    ([`globalVectorFourier_eq_zero_of_notMem_dualVectorLattice`](VectorGroupAdeles.lean)), and
    establishes global additive Poisson summation ([`vector_group_poisson_zeta`](VectorGroupAdeles.lean)).
 2. **Archimedean Fubini–Study Fourier Transform, Closed Euler–Beta Evaluation at $\xi = 0$, and
-   Rapid Laplacian Decay for $\xi \ne 0$ (`ArchimedeanFubiniStudy.lean`):**
-   Evaluates $\widehat{H}_{\infty}(a, 0) =$ [`archTamagawaFactor`](Defs.lean) via polar/Gaussian
-   Euler–Beta integration on $\mathbb{R}^{n_\theta}$ and $\mathbb{C}^{n_\theta}$, and integrates by
-   parts with $(1 - \Delta)^K$ on the smooth radially symmetric Fubini–Study kernel
-   $(1 + \|y\|_u^2)^{-s (\deg u) \lambda_\theta / 2}$ on the shifted vertical strip
-   $a - \eta_0 \le \operatorname{Re}(s) \le a + 1$ ($\eta_0 < \min_\theta (m_\theta \lambda_\theta)^{-1}$)
-   to obtain $O_K\bigl((1 + |s|)^{2K} (1 + \|\iota_\infty(\xi)\|)^{-2K}\bigr)$ decay across all
-   nonzero dual-lattice frequencies.
+   Rapid Laplacian Decay for $\xi \ne 0$ ([`ArchimedeanFubiniStudy.lean`](ArchimedeanFubiniStudy.lean)):**
+   Evaluates $\widehat{H}_{\infty}(a, 0) =$ [`archTamagawaFactor`](Defs.lean)
+   ([`archFourierFactor_at_a_zero`](ArchimedeanFubiniStudy.lean)) via polar/Gaussian Euler–Beta
+   integration on $\mathbb{R}^{n_\theta}$ and $\mathbb{C}^{n_\theta}$, and integrates by parts on
+   the smooth radially symmetric Fubini–Study kernel
+   $(1 + \|y\|_u^2)^{-s (\deg u) \lambda_\theta / 2}$
+   ([`exists_archFourierFactor_vertical_decay`](ArchimedeanFubiniStudy.lean)) to obtain arbitrary
+   polynomial decay in $(1 + \|\iota_\infty(\xi)\|)^{-K}$ across all nonzero dual-lattice
+   frequencies, together with lattice power summability
+   ([`exists_summable_dualVectorLattice_archVectorNorm_pow`](ArchimedeanFubiniStudy.lean)).
 3. **Character-Conductor $p$-Adic Shell Evaluation, Mackey Dedekind-Zeta Regularization, and Uniform
-   Frequency-Sum Control (`UnramifiedVectorEuler.lean`):**
+   Frequency-Sum Control ([`UnramifiedVectorEuler.lean`](UnramifiedVectorEuler.lean)):**
    Evaluates the $n_\theta$-dimensional local $p$-adic shell character integral explicitly in terms
-   of the actual local trace-character conductor `(Place.fin u).dualBall` (the inverse absolute
-   different $\mathfrak{D}_{E_\theta / \mathbb{Q}, u}^{-1}$). Enlarging $S$ internally in the
-   Fourier analysis to a fixed finite set $S_{\mathrm{four}} \supseteq S$ containing the finitely
-   many primes dividing the absolute differents (`Place.eventually_dualBall`)—while retaining the
-   exact un-enlarged $S$-counting condition and local densities at $v \in S_{\mathrm{four}} \setminus S$—ensures
-   `(Place.fin u).dualBall = (Place.fin u).subring` for all $v \notin S_{\mathrm{four}}$. At every
-   $v \notin S_{\mathrm{four}}$ not dividing the nonzero integer norm product
-   $M_\xi = \prod_{\theta \notin J(\xi)} |N_{E_\theta / \mathbb{Q}}(D_0 \xi_{\theta, j_\theta})| \ge 1$
-   (where $J(\xi) = \{\theta \in R / \Gamma : \xi_\theta = 0\} \subsetneq R / \Gamma$), the shell
-   integral on $\eta \subseteq \theta \notin J(\xi)$ equals $1$ ($k_\eta = 0$), $-1$ ($k_\eta = 1$,
-   losing $q_{u_\eta}^{n_\theta} \ge q_v$), and $0$ ($k_\eta \ge 2$). Consequently:
-   * For $\xi = 0$, the Euler product over all $v \notin S$ regularizes by
-     $\prod_{\mathcal{O} \in W_1 / \Gamma} \zeta_{F_{\mathcal{O}}}(1 + \Lambda_{\mathcal{O}}(s - a))$
-     to an **order-$b$ pole** at $s = a$ whose leading residue matches $\alpha \cdot \tau$ verbatim.
-   * For $\xi \in \mathrm{DualVectorLattice}(V) \setminus \{0\}$, factoring out the $\xi$-independent
-     partial zeta product $Z_{J(\xi)}(s) = \prod_{\mathcal{O} \in W_1(J(\xi)) / \Gamma} \zeta_{F_{\mathcal{O}}}(1 + \Lambda_{\mathcal{O}}(s - a))$
-     (one of at most $2^{\#(R / \Gamma)} - 1$ fixed products, each of pole order $\le b - 1$ at
-     $s = a$) leaves an analytic remainder $E_\xi(s)$ on $\operatorname{Re}(s) \ge a - \eta_0$
-     uniformly bounded by $O(1)$ outside $v \mid M_\xi$ and by $C_3^{\omega(M_\xi)} \le M_\xi^{\log_2 C_3} \ll (1 + \|\iota_\infty(\xi)\|)^{A_0}$
-     across the primes dividing $M_\xi$. Choosing archimedean integration-by-parts order
-     $2K > A_0 + \dim_{\mathbb{R}} G(\mathbb{R}) + 2$ yields uniform absolute convergence of the
-     nonzero-frequency sum across the entire vertical strip $a - \eta_0 \le \operatorname{Re}(s) \le a + 1$
-     with polynomial vertical growth $O((1 + |s|)^{2K})$.
-4. **Higher-Order Perron Smoothing and Adaptive Difference Unsmoothing (`VectorPerronTauberian.lean`):**
-   Chooses logarithmic Perron smoothing order $M_{\mathrm{smooth}} = 2K + 2$, shifts the vertical
-   contour from $\operatorname{Re}(s) > a$ to $\operatorname{Re}(s) = a - \eta_0$ using the
-   vertical-strip Dedekind-zeta convexity bounds from
-   [`SphericalGrossenchar`](../NormFormCampanaManin/SphericalGrossenchar.lean), extracts the exact
-   order-$b$ residue at $s = a$ from $\xi = 0$ plus lower-order $(\le b - 1)$ pole contributions at
-   $s = a$ from $\xi \ne 0$, and applies adaptive finite-difference unsmoothing to establish
-   $B^a P(\log B) + O(B^{a - \delta})$ with $\operatorname{lc}(P) =$
-   [`moermanVectorLeadingConstant`](Defs.lean).
+   of the local trace-character conductor `(Place.fin u).dualBall`
+   ([`integral_finPoleShell_psi`](UnramifiedVectorEuler.lean)). Outside a finite static bad-place set
+   covering $S$ and the finitely many primes dividing the absolute differents
+   (`Place.eventually_dualBall`), together with a product-formula-bounded dynamic bad-place set of
+   cardinality $\ll \log(1 + \|\iota_\infty(\xi)\|)$ for each $\xi \in \mathrm{DualVectorLattice}(V)$,
+   the shell integral on $\eta \subseteq \theta \notin J(\xi)$
+   ($J(\xi) = \{\theta \in R / \Gamma : \xi_\theta = 0\}$) equals $1$ ($k_\eta = 0$), $-1$
+   ($k_\eta = 1$, losing $q_{u_\eta}^{n_\theta} \ge q_v$), and $0$ ($k_\eta \ge 2$)
+   ([`normShellFourier_of_dualBall_unit`](UnramifiedVectorEuler.lean)). Consequently, factoring out
+   the partial shifted Dedekind-zeta product over $W_1(J(\xi)) / \Gamma$ produces an analytic
+   regularized Euler product on a half-plane strictly left of $\operatorname{Re}(s) = a$ with strict
+   pole-order drop $< b$ for all $\xi \ne 0$ and exact order-$b$ critical value
+   $\alpha \cdot \tau > 0$ at $\xi = 0$, $s = a$
+   ([`vector_group_m_point_zeta_meromorphic_regularization`](UnramifiedVectorEuler.lean)).
+4. **Higher-Order Perron Smoothing, Exact Leading-Constant Preservation, and Rescaled Adaptive
+   Difference Unsmoothing ([`VectorPerronTauberian.lean`](VectorPerronTauberian.lean)):**
+   Applies a $(d_{\mathrm{growth}} + 2)$-fold smoothed Perron contour shift across the order-$b$
+   pole in normalized coordinate $u = s / a$ ($H_1(x) = H_{\boldsymbol{\lambda}}(x)^a$), preserves
+   the exact leading coefficient through $(d_{\mathrm{growth}} + 2)$ adaptive first-difference
+   unsmoothing steps, and rescales $X = B^a$ ($\log X = a \log B$) back to arbitrary $B \ge 2$ to
+   establish $B^a P(\log B) + O(B^{a - \delta})$ with $\operatorname{lc}(P) =$
+   [`moermanVectorLeadingConstant`](Defs.lean)
+   ([`vector_group_m_point_tauberian_exact_constant`](VectorPerronTauberian.lean)).

@@ -237,12 +237,6 @@ private lemma one_le_fold_max_norm {α : Type*} [NormedAddCommGroup α] {n : ℕ
   rw [Finset.le_fold_max]
   exact Or.inl le_rfl
 
-private lemma norm_le_fold_max_norm {α : Type*} [NormedAddCommGroup α] {n : ℕ}
-    (y : Fin n → α) (j : Fin n) :
-    ‖y j‖ ≤ Finset.univ.fold max (1 : ℝ) (fun i : Fin n => ‖y i‖) := by
-  rw [Finset.le_fold_max]
-  exact Or.inr ⟨j, mem_univ j, le_rfl⟩
-
 private lemma fold_max_norm_eq_one_of_le_one {α : Type*} [NormedAddCommGroup α] {n : ℕ}
     {y : Fin n → α} (hy : ∀ j : Fin n, ‖y j‖ ≤ 1) :
     Finset.univ.fold max (1 : ℝ) (fun j : Fin n => ‖y j‖) = 1 := by

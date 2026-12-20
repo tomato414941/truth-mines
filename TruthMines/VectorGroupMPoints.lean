@@ -3,4 +3,6 @@ module
 public import TruthMines.VectorGroupMPoints.Defs
 public import TruthMines.VectorGroupMPoints.VectorGroupAdeles
 public import TruthMines.VectorGroupMPoints.ArchimedeanFubiniStudy
+public import TruthMines.VectorGroupMPoints.UnramifiedVectorEuler
+public import TruthMines.VectorGroupMPoints.VectorPerronTauberian
 public import TruthMines.VectorGroupMPoints.Main

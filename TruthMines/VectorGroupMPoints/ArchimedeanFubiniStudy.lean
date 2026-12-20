@@ -1116,17 +1116,6 @@ lemma localArchFSKernel_eq_cpow {L : Type*} [Field L] [NumberField L]
   push_cast
   ring
 
-lemma norm_localArchFSKernel {L : Type*} [Field L] [NumberField L]
-    (w : NumberField.InfinitePlace L) {n : ℕ} (lam_θ : ℝ) (s : ℂ)
-    (y : Fin n → (Place.inf w).Completion) :
-    ‖localArchFSKernel w lam_θ s y‖ =
-      (1 + ∑ j : Fin n, ‖y j‖ ^ 2) ^ (-((w.mult : ℝ) * lam_θ / 2 * s.re)) := by
-  have hpos : (0 : ℝ) < 1 + ∑ j : Fin n, ‖y j‖ ^ 2 :=
-    lt_of_lt_of_le zero_lt_one (le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => sq_nonneg _))
-  rw [localArchFSKernel_eq_cpow, norm_cpow_ofReal_pos hpos]
-  congr 1
-  simp [Complex.mul_re]
-
 /-- Local archimedean Fourier transform at `(θ, w)`:
 `∫_{(E_{θ, w})^{dim_θ}} localArchFSKernel w λ_θ s y · ∏_j ψ_w(-ξ_{θ, j} y_j) d y`. -/
 def localArchFourierFactor {F E R : Type*} [Field F] [NumberField F]

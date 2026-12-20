@@ -7,6 +7,8 @@ public import Mathlib.NumberTheory.Cyclotomic.Gal
 public import TruthMines.VectorGroupMPoints.Defs
 public import TruthMines.VectorGroupMPoints.VectorGroupAdeles
 
+import TruthMines.VectorGroupMPoints.VectorPerronTauberian
+
 /-!
 # Main Theorems: Moerman's Conjecture 1.4, §8 Tamagawa Constants, and Weak Campana Asymptotics on Vector Group Compactifications
 
@@ -602,8 +604,8 @@ private theorem vector_group_quasi_campana_tauberian_core
       0 < δ ∧ 0 < C ∧
       ∀ ⦃B : ℝ⦄, 2 ≤ B →
         |(vectorMPointCount V lam M_mult S B : ℝ) - B ^ a * P.eval (Real.log B)| ≤
-          C * B ^ (a - δ) := by
-  sorry
+          C * B ^ (a - δ) :=
+  vector_group_m_point_tauberian_exact_constant V hm_pos hm_gal h_pol hM hS_fin hS_bad
 
 /-- **Power-saving Log-Manin asymptotics and exact §8 Tamagawa leading constant for quasi-Campana
 `𝓜`-points on Galois-twisted multi-projective vector-group compactifications**:

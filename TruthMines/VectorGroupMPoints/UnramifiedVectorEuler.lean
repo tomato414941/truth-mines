@@ -2160,19 +2160,6 @@ def dwRayOrbitEquivFinFiber {F E R : Type*} [Field F] [NumberField F]
     unfold orbitPlaceAt
     rw [hu_eq]
 
-@[simp]
-lemma dwRayOrbitEquivFinFiber_mk {F E R : Type*} [Field F] [NumberField F]
-    [Field E] [NumberField E] [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R]
-    (V : EquivariantVectorCompactification F E R) {v : FinPlace F}
-    {w : FinPlace E} (hw : w.comap (algebraMap F E) = v) (i : R) :
-    dwRayOrbitEquivFinFiber V hw
-      (letI : MulAction Gal(E/F) R := vectorRayMulAction V
-      letI : MulAction ↥(decompSubgroup F w) R :=
-        MulAction.compHom R (decompSubgroup F w).subtype
-      Quotient.mk (MulAction.orbitRel ↥(decompSubgroup F w) R) i) =
-      rayToFinFiber V hw i :=
-  rfl
-
 lemma dwRayOrbitEquivFinFiber_fst {F E R : Type*} [Field F] [NumberField F]
     [Field E] [NumberField E] [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R]
     (V : EquivariantVectorCompactification F E R) {v : FinPlace F}
@@ -2202,19 +2189,6 @@ lemma lam_dwRayOrbitEquivFinFiber {F E R : Type*} [Field F] [NumberField F]
   rw [dwRayOrbitEquivFinFiber_fst]
   obtain ⟨σ, hσ⟩ := exists_rayAct_out_eq V (θ := rayOrbMk V η.out) (i := η.out) rfl
   exact (hlam_gal σ _).symm.trans (congrArg lam hσ)
-
-lemma localShellBoundaryMult_eq_dwRayOrbit {F E R : Type*} [Field F] [NumberField F]
-    [Field E] [NumberField E] [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R]
-    (V : EquivariantVectorCompactification F E R) {v : FinPlace F}
-    {w : FinPlace E} (hw : w.comap (algebraMap F E) = v)
-    (κ : MultiShellIndex V v) (i : R) :
-    localShellBoundaryMult V w hw κ i =
-      κ (dwRayOrbitEquivFinFiber V hw
-        (letI : MulAction Gal(E/F) R := vectorRayMulAction V
-        letI : MulAction ↥(decompSubgroup F w) R :=
-          MulAction.compHom R (decompSubgroup F w).subtype
-        Quotient.mk (MulAction.orbitRel ↥(decompSubgroup F w) R) i)) :=
-  rfl
 
 /-- Unramified norm identity `N(𝔭_{u_η}) = N(𝔭_v)^{|η|}` on `DwRayOrbit V w`. -/
 theorem absNorm_dwRayOrbitEquivFinFiber {F E R : Type*} [Field F] [NumberField F]
@@ -5079,18 +5053,6 @@ private def critOrbitCosetVec {F E R : Type*} [Field F] [Field E] [Algebra F E]
     have hfix : (a⁻¹ * b) • O.out = O.out := Subtype.ext hfix_vec
     have hb : b = a * (a⁻¹ * b) := by group
     conv_rhs => rw [hb, mul_smul, hfix]
-
-@[simp]
-private lemma critOrbitCosetVec_mk {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R)
-    {m : R → ℕ} (hm_gal : ∀ (σ : Gal(E/F)) (i : R), m (V.rayAct σ i) = m i)
-    {M_mult : Set (R → ℕ)} (hM : QuasiCampanaVectorSet V m M_mult)
-    (O : CriticalWeightOneOrbit V hm_gal hM) (σ : Gal(E/F)) :
-    critOrbitCosetVec V hm_gal hM O (σ : Gal(E/F) ⧸ vecStabilizer V O.out.1) =
-      (letI : MulAction Gal(E/F) (CriticalWeightOneSubtype m M_mult) :=
-        criticalWeightOneMulAction V hm_gal hM
-      σ • O.out) :=
-  rfl
 
 private lemma critOrbitCosetVec_orb {F E R : Type*} [Field F] [Field E] [Algebra F E]
     [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R)
