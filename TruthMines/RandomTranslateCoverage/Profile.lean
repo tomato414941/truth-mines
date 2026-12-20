@@ -141,7 +141,7 @@ theorem profile_of_blocks {k : ℕ} {C : ℝ}
     linarith
   · exact relative_error_bound (C := C) hh hd (total_error_bound hh (by positivity) hm)
 
-/-- Remaining probabilistic step. The representative map must be fixed
+/-- Joint probability estimate. The representative map must be fixed
 before sampling the source. Count injective failures in the full product
 space, so exterior rows may be fixed while keeping the hidden rows independent. -/
 def SimultaneousBlockProbability : Prop :=

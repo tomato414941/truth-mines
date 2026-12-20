@@ -1,22 +1,43 @@
 module
 
-public import TruthMines.RandomTranslateCoverage.Profile
-public import TruthMines.RandomTranslateCoverage.PrivateCount
-public import TruthMines.RandomTranslateCoverage.RareRows
+public import TruthMines.RandomTranslateCoverage.Simultaneous
 
 /-!
 # Sharp coverage by translates of a random set
-
-The only unfinished proof is the simultaneous estimate for independent rows.
 -/
 
 @[expose] public section
 
 namespace RandomTranslateCoverage
 
-/-- Outstanding joint probability bound in the independent model. -/
+open Filter Real Finset
+
+/-- Count distinct failures under independent sampling, before conditioning. -/
 theorem simultaneous_block_probability : SimultaneousBlockProbability := by
-  sorry
+  classical
+  obtain ⟨k₀,h₀⟩ := eventually_atTop.mp eventual_window
+  refine ⟨k₀, ?_⟩
+  intro k hk N _ hN C hc h hr rep hrep
+  have w := h₀ k hk N hN C hc hr
+  obtain ⟨m,b,r,hm,hs⟩ := w.schedule rfl hrep
+  have hone (a : ZMod N) : (1 : ℝ) ∈ Set.Icc (0 : ℝ) 1 := ⟨zero_le_one, le_rfl⟩
+  have hw := hs.regular.and (hs.estimates _ hone)
+  have hn := NeZero.pos N
+  have hp := hw (distinctFailures k (AdmitsBlocks rep k C)) (by
+    intro x hx hh
+    obtain ⟨hi,hbad⟩ := (mem_filter.mp hx).2
+    obtain ⟨hb,hl,hq⟩ := hs.partition x hi
+    apply hbad
+    refine ⟨b x,hb,by rwa [hl],hq,?_⟩
+    have ht := hh.2 hi hh.1 0 0 le_rfl (by simp [mass, hn.ne'])
+    rw [zero_add] at ht
+    rw [hl]
+    exact ht)
+  rw [word_size] at hp
+  have hh : 0 < h := w.hp
+  apply (mul_le_mul_of_nonneg_left hp (by positivity : 0 ≤ 2*h)).trans
+  rw [mul_left_comm]
+  exact mul_le_of_le_one_right (by positivity) (w.risk_total (hm.trans w.block_range.2))
 
 /-- Simultaneous sharp coverage up to a growing budget, including sources
 below square-root size. All logarithms are natural. -/
