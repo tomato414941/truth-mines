@@ -216,9 +216,10 @@ end BinomialSum
 
 section SliceCompression
 
-/-- If a pair-coloring sequence `ψ 0, ..., ψ m` is equality-compatible, converse-equivalent, and
-satisfies `IsBooleanMultStep` at every step `0 ≤ t < m`, then any strictly increasing list `l` of
-strict-split indices `t < m` has length `l.length ≤ 15 * |V| ^ 2 / Nat.log 2 |V|`. -/
+/-- If a pair-coloring sequence `ψ 0, ..., ψ m` over a finite set `V` (`2 ≤ |V|`) is
+equality-compatible, converse-equivalent, and satisfies `IsBooleanMultStep` at every step
+`0 ≤ t < m`, then any strictly increasing list `l` of strict-split indices `t < m` has length
+`l.length ≤ 15 * |V| ^ 2 / Nat.log 2 |V|`. -/
 lemma split_steps_le_boolean_two_refinement {V : Type} [Fintype V]
     {m : ℕ} {C : Fin (m + 1) → Type}
     (ψ : (s : Fin (m + 1)) → V × V → C s)
@@ -565,9 +566,9 @@ private lemma factor_split_count_le {α : Type} [Fintype α] [Nonempty α]
   omega
 
 /-- Count-free adaptation of the higher-dimensional coordinate-projection reduction of Döring &
-Neuen (`arXiv:2609.17364`, Theorem 2.3 and Section 6, Claims 6.6–6.7): constructs a
-duplicate-deleted representative family `S_rep : Finset (Fin (q + 1) → V)` with
-`S_rep.card ≤ ∑_{j=1}^{q+1} C(|V|, j)` and bounds
+Neuen (`arXiv:2609.17364`, Theorem 2.3 and Section 6, Claims 6.6–6.7) over a finite set `V`
+(`2 ≤ |V|`): constructs a duplicate-deleted representative family
+`S_rep : Finset (Fin (q + 1) → V)` with `S_rep.card ≤ ∑_{j=1}^{q+1} C(|V|, j)` and bounds
 `m ≤ 3 * |V| ^ (q + 1) + S_rep.card * (15 * |V| ^ 2 / Nat.log 2 |V|)` via
 `split_steps_le_boolean_two_refinement`. -/
 private lemma extendable_seq_master_bound {V : Type} [Fintype V]

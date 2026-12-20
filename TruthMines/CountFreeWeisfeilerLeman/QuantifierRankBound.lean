@@ -7,9 +7,10 @@ public import TruthMines.CountFreeWeisfeilerLeman.HigherDimProjection
 
 Transfers the `d ≥ 3` count-free Weisfeiler–Leman stabilization bounds (`HigherDimProjection.lean`)
 to `(d + 1)`-variable count-free first-order logic `LFormula σ (d + 1)` (`k = d + 1 ≥ 4`),
-establishing the first `o(n^{k-1})` quantifier-rank upper bounds for each fixed `k ≥ 4` (with
-explicit non-asymptotic bounds retaining the `3 n^{k-3} + k` additive term for variable `k`, while
-leaving the gap to the `Ω(n^{(k-1)/2})` lower bound open) on the open question posed by:
+establishing, to our knowledge, the first `o(n^{k-1})` quantifier-rank upper bounds for each fixed
+`k ≥ 4` (with explicit non-asymptotic bounds retaining the `3 n^{k-3} + k` additive term for
+variable `k`, while leaving the gap to the `Ω(n^{(k-1)/2})` lower bound open) on the open question
+posed by:
 
 * Sandra Kiefer & Pascal Schweitzer, *Logical Methods in Computer Science* **15**(2):19 (2019),
   Section 5; and
@@ -1135,8 +1136,8 @@ theorem exists_separating_sentence_of_cfwlStabilizesAt {σ : RelSignature} {d R 
 
 /-- **Uniform Count-Free `L^k` Quantifier-Rank Upper Bound (`k ≥ 4`, `n ≥ 2`)**:
 For every `k ≥ 4`, every finite relational signature `σ` of arbitrary arity, and any finite
-`σ`-structures `A` (`|V| = n ≥ 2`) and `B` (`W` nonempty) distinguishable in `L^k(σ)`, there exists
-a closed separating sentence `ψ ∈ L^k(σ)` of quantifier rank at most
+`σ`-structures `A` (`|V| = n ≥ 2`) and `B` (over nonempty finite `W`) distinguishable in `L^k(σ)`,
+there exists a closed separating sentence `ψ ∈ L^k(σ)` of quantifier rank at most
 `18 * n ^ (k - 1) / Nat.log 2 n + k` (which for each fixed `k ≥ 4` is `o(n^{k-1})`). -/
 theorem exists_separating_Lk_sentence_uniform {σ : RelSignature} {k : ℕ} (hk : 4 ≤ k)
     {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty W]
@@ -1156,10 +1157,11 @@ theorem exists_separating_Lk_sentence_uniform {σ : RelSignature} {k : ℕ} (hk 
     (cfwl_stabilizes_uniform A hd3 hn) hφ₀ hsep₀
 
 /-- **Factorial-Divided Count-Free `L^k` Quantifier-Rank Upper Bound (`k ≥ 4`, `n ≥ max 2 (k - 3)`)**:
-Establishes the first `o(n^{k-1})` quantifier-rank upper bound (for each fixed `k ≥ 4`) on the
-open question of Kiefer & Schweitzer (*LMCS* **15**(2):19, 2019, Section 5) and Grohe, Lichter &
-Neuen (*ACM TOCL* **26**(1), Article 6, 2025, Section 7), producing a separating closed sentence
-`ψ ∈ L^k(σ)` of quantifier rank at most
+Establishes, to our knowledge, the first `o(n^{k-1})` quantifier-rank upper bound (for each fixed
+`k ≥ 4`) on the open question of Kiefer & Schweitzer (*LMCS* **15**(2):19, 2019, Section 5) and
+Grohe, Lichter & Neuen (*ACM TOCL* **26**(1), Article 6, 2025, Section 7): for any finite
+`σ`-structures `A` (`|V| = n ≥ max 2 (k - 3)`) and `B` (over nonempty finite `W`) distinguishable
+in `L^k(σ)`, produces a separating closed sentence `ψ ∈ L^k(σ)` of quantifier rank at most
 `3 * n ^ (k - 3) + 30 * n ^ (k - 1) / ((k - 3)! * Nat.log 2 n) + k`. -/
 theorem exists_separating_Lk_sentence_factorial {σ : RelSignature} {k : ℕ} (hk : 4 ≤ k)
     {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty W]
@@ -1182,7 +1184,7 @@ theorem exists_separating_Lk_sentence_factorial {σ : RelSignature} {k : ℕ} (h
     (cfwl_stabilizes_factorial A hd3 hn hkn) hφ₀ hsep₀
 
 /-- **Specialization to Finite Simple Graphs (`k ≥ 4`)**:
-For any two finite simple graphs `G` (`|V| = n ≥ max 2 (k - 3)`) and `H` (`W` nonempty)
+For any two finite simple graphs `G` (`|V| = n ≥ max 2 (k - 3)`) and `H` (over nonempty finite `W`)
 distinguishable in `k`-variable count-free first-order graph logic `L^k`, there exists a closed
 separating sentence `ψ ∈ L^k` of quantifier rank at most
 `3 * n ^ (k - 3) + 30 * n ^ (k - 1) / ((k - 3)! * Nat.log 2 n) + k`. -/

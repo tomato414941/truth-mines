@@ -37,7 +37,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.CountFreeWeisfeilerLeman
 
-/-! ## Laminar Family Cardinality Bound `≤ 2 |S| - 1` -/
+/-! ## Laminar Family Cardinality Bound `≤ 2 |S| - 1` (Nonempty Finite `S`, Nonempty Members) -/
 
 section Laminar
 
@@ -1047,7 +1047,8 @@ private lemma auxNode_card_le [DecidableEq V] (𝒯 : Finset (Finset V)) {τ : �
         rw [Nat.mul_comm 2 (Fintype.card V), Nat.mul_assoc]
     _ = Fintype.card V * 2 ^ τ := by rw [hpow_tau]
 
-/-- Trivial upper bound `m ≤ |V|² - 1` on any strictly refining pair-coloring sequence. -/
+/-- Trivial upper bound `m ≤ |V|² - 1` on any strictly refining pair-coloring sequence over a
+nonempty finite set `V`. -/
 lemma trivial_two_refinement_length_le [Nonempty V] {m : ℕ} {C : Fin (m + 1) → Type}
     (ψ : (s : Fin (m + 1)) → V × V → C s)
     (hstrict : ∀ t : ℕ, (ht : t + 1 ≤ m) →
