@@ -31,8 +31,6 @@ private theorem cell_bounds : ∀ n : Fin 210, lo (cell n) ≤ n.val ∧ n.val <
   decide +kernel
 
 private def compatible (i j : Fin 17) : Prop := i = 0 ∨ j = 0 ∨ tag i = tag j
-private instance (i j : Fin 17) : Decidable (compatible i j) :=
-  inferInstanceAs (Decidable (i = 0 ∨ j = 0 ∨ tag i = tag j))
 
 private def classMembers (c : ℕ) : List (Fin 17) :=
   0 :: (List.finRange 17).filter (fun i => i.val != 0 && (tag i).val == c)

@@ -32,9 +32,6 @@ private def meets (i j k : ℕ) (s t : ℤ) : Prop :=
   ∀ d : Fin 11, lo i j k d < 42 * dot (direction d) (s,t) ∧
     42 * dot (direction d) (s,t) < hi i j k d
 
-private instance (i j k : ℕ) (s t : ℤ) : Decidable (meets i j k s t) :=
-  inferInstanceAs (Decidable (∀ _d : Fin 11, _ ∧ _))
-
 private theorem widths :
     ∀ c : Fin 9, ∀ u v w : Fin 4,
       let i := slot c u

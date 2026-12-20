@@ -183,12 +183,33 @@ private def edges : Array Edge := Id.run do
                   then none else some e
     | _ => some e) |>.toArray
 
-open Lean Elab Term in
+open Lean in
+/-- Instance-check theorems declared so far, keyed by edge parameters, with
+the next unused name index. -/
+private abbrev RefuteM :=
+  StateRefT (Nat × Std.HashMap (Nat × Nat × Nat × Nat × Nat × Nat) Name) CoreM
+
+open Lean in
+/-- The theorem `checkInstance x y z i j k = true` for an edge. It is declared
+the first time the edge closes a branch and reused afterwards. -/
+private def edgeCheck (base : Name) (e : Edge) : RefuteM Expr := do
+  let key := (e.x, e.y, e.z, e.i, e.j, e.k)
+  let (next, names) ← get
+  if let some name := names[key]? then
+    return mkConst name
+  let name := base.num next
+  let lhs := mkAppN (mkConst ``checkInstance) (#[e.x, e.y, e.z, e.i, e.j, e.k].map mkNatLit)
+  let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) lhs (mkConst ``Bool.true)
+  let val := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
+  addDecl (.thmDecl { name, levelParams := [], type := ty, value := val })
+  set (next + 1, names.insert key name)
+  return mkConst name
+
+open Lean in
 /-- Branch on a vertex with the fewest available colours. An edge whose
 other vertices already have the proposed colour closes that branch. -/
-private partial def refute (edgeNames : Std.HashMap (Nat × Nat × Nat × Nat × Nat × Nat) Name)
-    (adj : Std.HashMap Nat (Array Edge))
-    (assigned : Std.HashMap Nat (Nat × (Option Name ⊕ Nat))) (depth : Nat) : CoreM Expr := do
+private partial def refute (base : Name) (adj : Std.HashMap Nat (Array Edge))
+    (assigned : Std.HashMap Nat (Nat × (Option Name ⊕ Nat))) (depth : Nat) : RefuteM Expr := do
   let mut best := 0
   let mut bestCount := 6
   let mut degree := 0
@@ -219,7 +240,7 @@ private partial def refute (edgeNames : Std.HashMap (Nat × Nat × Nat × Nat ×
     let childDepth := depth + 1
     let state := assigned.insert best (c, .inr childDepth)
     let proof ← match witnesses[c]! with
-      | none => refute edgeNames adj state childDepth
+      | none => refute base adj state childDepth
       | some e => do
         let mChild := mkBVar childDepth
         let atV (v : Nat) : Expr :=
@@ -228,7 +249,7 @@ private partial def refute (edgeNames : Std.HashMap (Nat × Nat × Nat × Nat ×
           | .inl (some fn) => mkApp (mkConst fn) mChild
           | .inl none => mChild
           | .inr lvl => mkBVar (childDepth - lvl)
-        let eqn := Lean.mkConst (edgeNames[(e.x, e.y, e.z, e.i, e.j, e.k)]!)
+        let eqn ← edgeCheck base e
         pure <| mkAppN (mkConst ``Model.reject) (#[mChild] ++
           (#[e.x, e.y, e.z, e.i, e.j, e.k, c].map mkNatLit) ++ #[eqn, atV e.x, atV e.y, atV e.z])
     args := args.push (mkLambda `hc .default hyp proof)
@@ -238,25 +259,14 @@ open Lean Elab Term in
 elab "refute_diamond_period" : term => do
   let es := edges
   let base := ((← getDeclName?).getD `Lower14.Rainbow).str "edge"
-  let mut edgeNames : Std.HashMap (Nat × Nat × Nat × Nat × Nat × Nat) Name := {}
   let mut adj : Std.HashMap Nat (Array Edge) := {}
-  let mut idx := 0
   for e in es do
     for v in e.vs do adj := adj.insert v ((adj[v]?.getD #[]).push e)
-    let key := (e.x, e.y, e.z, e.i, e.j, e.k)
-    if !edgeNames.contains key then
-      let name := base.num idx
-      idx := idx + 1
-      let lhs := mkAppN (mkConst ``checkInstance) (#[e.x, e.y, e.z, e.i, e.j, e.k].map mkNatLit)
-      let ty := mkApp3 (mkConst ``Eq [1]) (mkConst ``Bool) lhs (mkConst ``Bool.true)
-      let val := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
-      addDecl (.thmDecl { name, levelParams := [], type := ty, value := val })
-      edgeNames := edgeNames.insert key name
   let mut s : Std.HashMap Nat (Nat × (Option Name ⊕ Nat)) := {}
   for (v, c, f) in [(6, 0, ``Model.col6), (12, 1, ``Model.col12),
                     (18, 2, ``Model.col18), (45, 3, ``Model.col45)] do
     s := s.insert v (c, .inl (some f))
-  let body ← liftM (refute edgeNames adj s 0)
+  let body ← liftM (StateRefT'.run' (refute base adj s 0) (0, {}))
   return mkLambda `m .default (mkConst ``Model) body
 
 private theorem noModel : Model → False := refute_diamond_period

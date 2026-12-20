@@ -5,7 +5,10 @@ import TruthMines.RadoBoundedness.TernarySignatures
 
 Each row of the tables below lists the signatures in one colour class. A signature
 is encoded as 27 times the valuation modulo 4 plus the unit part modulo 27.
-The two arguments are the second and third normalized coefficient units.
+After scaling, the first two coefficient units are `1` and `8` or `1` and `17`
+modulo 27. Since `8 * 17 ≡ 1`, swapping the first two coefficients turns the
+second case into the first. The argument of `tables` is the third normalized
+coefficient unit.
 -/
 
 set_option autoImplicit false

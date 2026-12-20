@@ -100,17 +100,17 @@ private lemma sparse_summand {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x
   have sz := high_bound z
   have heq := short_carry (by omega) (by omega) (by omega) hd
   rcases heq with heq | heq | heq
-  · -- 1 + y + sparse x + highDigit z - sparse y = -(2*w+1) => y ≤ -w + 9, wait y ≥ -w so 2*w + 1 + y ≤ 10 => w ≤ 10 and y ≤ -8!
+  · -- The negative carry gives `y ≤ 9 - 2w`, so `y ≤ -8` and `sparse y ≤ 1`.
+    -- Then `y ≤ 5 - 2w < -w`.
     have hsy : y ≤ -9 ∨ y = -8 := by omega
     rcases hsy with hy' | rfl
     · rw [sparse_outside (x := y) (by omega)] at heq; omega
     · have : sparse (-8) = 1 := by decide
       rw [this] at heq; omega
-  · -- 1 + y + sparse x + highDigit z - sparse y = 0 => -13 ≤ y ≤ 11
+  · -- With no carry, `y = sparse y - 1 - sparse x - highDigit z`.
     by_cases hy0 : y < -8 ∨ 8 ≤ y
-    · rw [sparse_outside hy0] at heq
-      have : -7 ≤ y ∧ y ≤ 5 ∨ y = -8 ∨ y = 6 ∨ y = 7 ∨ y < -8 ∨ 8 ≤ y := by omega
-      -- Since sparse y = 0, y = -(1 + sparse x + highDigit z), so -8 ≤ y ≤ 6!
+    · -- Here `sparse y = 0`, so `-8 ≤ y ≤ 5`, contradicting `hy0`.
+      rw [sparse_outside hy0] at heq
       omega
     · rcases sparse_graph x with ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩ | ⟨_, ex⟩
       all_goals rw [ex] at heq
@@ -118,7 +118,8 @@ private lemma sparse_summand {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x
       all_goals rw [ey] at heq
       all_goals unfold highDigit at heq
       all_goals split_ifs at heq <;> omega
-  · -- 1 + y + sparse x + highDigit z - sparse y = 2*w + 1 => y ≥ w - 11
+  · -- The positive carry gives `y ≥ 2w - 12 ≥ 6`, so `sparse y ∈ {-1, 0}`.
+    -- Then `y ≥ 2w - 8 > w`.
     by_cases hy' : 8 ≤ y
     · rw [sparse_outside (x := y) (by omega)] at heq; omega
     · have hy67 : y = 6 ∨ y = 7 := by omega
@@ -146,8 +147,9 @@ private lemma sparse_sum {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x ≤
     have hz_ran : ((-2 ≤ z ∧ z ≤ -1) ∧ sparse z = -5) ∨ (z = 5 ∧ sparse z = -3) := by
       rcases sparse_graph z with ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ | ⟨_, _⟩ <;> omega
     rcases hx_ran with ⟨_, _⟩ | ⟨_, _⟩ <;> rcases hz_ran with ⟨_, _⟩ | ⟨_, _⟩ <;> omega
-  · -- y + sparse x + sparse z - highDigit y = 0 => -11 ≤ y ≤ 12
-    -- Note that x and z are symmetric, and if both x, z are outside [-8, 7], sparse x = sparse z = 0 => y = highDigit y
+  · -- With no carry, `y = highDigit y - sparse x - sparse z`, so `-11 ≤ y ≤ 12`.
+    -- Splitting on `highDigit y` and on the nonzero sparse terms leaves linear
+    -- cases, which `omega` closes with `hadd`.
     by_cases hx0 : x < -8 ∨ 8 ≤ x
     · rw [sparse_outside hx0] at heq
       rcases sparse_graph z with ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩
@@ -160,22 +162,17 @@ private lemma sparse_sum {w x y z : ℤ} (hw : 9 ≤ w) (hx : -w ≤ x ∧ x ≤
         all_goals rw [ex] at heq
         all_goals unfold highDigit at heq
         all_goals split_ifs at heq <;> omega
-      · -- Both x, z in [-8, 7]: then x + z + 1 ∈ [-15, 15], and hadd gives y = x + z + 1 or ±(2w+1)!
-        -- Wait: |x + z + 1| ≤ 15 and |y| ≤ 12, and if y = x + z + 1 ± (2w+1), then |x + z + 1 - y| ≥ 19,
-        -- so if both are in [-8, 7], even just checking the 256 pairs or using sparse_graph on x, z with y restricted:
-        -- Actually in this subcase x, z ∈ [-8, 7] -> ONLY 9x9 without the 0-outside branch = 64 tiny cases, or even faster:
-        -- Let's check by cases on highDigit y (only 4 values: -1, 0, 1, 2) -> determines y in 1-2 values!
+      · -- Both `x` and `z` lie in `[-8, 7]`.
         unfold highDigit at heq
         split_ifs at heq
         all_goals
-          try (
-            -- Here y is fixed to a specific small integer (or in [-10, 10])!
-            rcases sparse_graph x with ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩
-            all_goals rw [ex] at heq
-            all_goals rcases sparse_graph z with ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩
-            all_goals rw [ez] at heq
-            all_goals omega)
-  · -- y + sparse x + sparse z - highDigit y = 2*w + 1 => y ≥ w - 9 => y ≥ 0
+          rcases sparse_graph x with ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩ | ⟨bx, ex⟩
+          all_goals rw [ex] at heq
+          all_goals rcases sparse_graph z with ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩ | ⟨bz, ez⟩
+          all_goals rw [ez] at heq
+          all_goals omega
+  · -- The positive carry gives `y ≥ 2w - 10 > 0`, so `highDigit y = -1` and
+    -- `sparse x + sparse z = 2w - y ≥ w ≥ 9`. Hence both sparse terms are `5`.
     have hhy : highDigit y = -1 := by unfold highDigit; split_ifs <;> omega
     rw [hhy] at heq
     have hx_ran : (0 ≤ x ∧ x ≤ 1) ∧ sparse x = 5 := by
