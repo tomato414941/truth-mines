@@ -1,12 +1,8 @@
 # The optimal fraction covered by translates of a random set
 
-**Draft.** The proposed proof below is written out in full. Machine checking is partial.
-
-* [Profile.lean](Profile.lean) proves the deterministic coverage bounds from the finite block estimates, including the numerical errors. It also proves the full conclusion conditional on `SimultaneousBlockProbability`. [Backward.lean](Backward.lean) gives the precise simultaneous events, with a universal quantifier over each later representative before optimizing.
-* [Thinning.lean](Thinning.lean) and [Privacy.lean](Privacy.lean) prove the three-lines argument and (3) for the actual discrepancy polynomial. [Sample.lean](Sample.lean), [Variation.lean](Variation.lean) and [Labels.lean](Labels.lean) give the exact expectation, coordinate sensitivity and finite labeling model.
-* [Concentration.lean](Concentration.lean) proves real and complex bounded differences for uniform words. [Mixing.lean](Mixing.lean) proves both Fourier bounds. [Representatives.lean](Representatives.lean) constructs the family in (4), including its asymptotic parameters.
-* [PrivateCount.lean](PrivateCount.lean) proves the finite multiscale count under scalar inequalities. It uses [Candidates.lean](Candidates.lean), [Net.lean](Net.lean), [Encoding.lean](Encoding.lean) and [ListCount.lean](ListCount.lean). [RareRows.lean](RareRows.lean) proves the conditional count for (5) for any given family and Fourier approximation. [Slice.lean](Slice.lean) gives the transfer to a uniform set at a cost of at most two.
-* The remaining gap is `simultaneous_block_probability` in [Main.lean](Main.lean). This includes regularity of the prefixes, specializing the numerical bounds for the scales and exceptional rows, partitioning and counting over the outside rows at each cut, and establishing (6) and (7) simultaneously with (5). The main theorem still depends on this unfinished proof.
+[Main.lean](Main.lean) proves `sharp_random_translate_coverage` in Lean 4.
+The lower bound holds simultaneously for all allowed shifts, including
+those chosen with full knowledge of the sampled set.
 
 ## Statement and relation to Green's Problem 39
 
@@ -43,9 +39,9 @@ also gives the $e^{-C}+o(1)$ expected fraction for **preselected** shifts.
 That expectation alone does not bound the best adaptive choice.
 Theorem 4.7 of [Bollobás, Janson and Riordan](https://arxiv.org/abs/0910.3815)
 works with $N\le k^{1+\delta/7}$, $0<\delta<1$.
-The advances sought here are the sharp relative
-estimate for the optimal fraction, its uniformity up to growing budgets, and
-its validity below square-root size. The logarithmic gap to the general greedy
+The new conclusion is a sharp relative
+estimate for the optimal fraction, uniform up to growing budgets and
+valid below square-root size. The logarithmic gap to the general greedy
 bound $\tau(A)\le(N/k)H_k$ for the least number of translates needed to cover remains. So does the fixed-exponent question $k=\lfloor p^\theta\rfloor$
 for $0<\theta<1/2$.
 
@@ -75,7 +71,7 @@ the independent model. Conditioning on distinctness at the end costs a
 factor of at most two since the probability of a repeated pair is at most
 $\binom{k}{2}/N$.
 
-Let $T=\lfloor CN/k\rfloor$. Throughout, $C\le h$, $1\le D\le L$,
+Let $T=CN/k$. A cardinality bound by $T$ uses its integer part. Throughout, $C\le h$, $1\le D\le L$,
 $T\le hLk$ and $N\le k^2 L$. Write $\langle f\rangle=N^{-1}\sum_x f(x)$.
 For a row set $P$ and shifts $B$ put
 $$
@@ -91,13 +87,20 @@ for all prefixes $P$ of the sample.
   $|\sum_{a\in P}\chi(a)|\le \sqrt{k}L$.
 * For every $v\ne 0$, $|P\cap(P+v)|\le L^2$.
 
-The first follows by Hoeffding on real and imaginary parts and a union
-bound. For the second, the directed edges $a\to a+v$ on distinct rows
-have in-degree and out-degree at most one. More than $L^2$ edges give
-$s=\lfloor L^2/4\rfloor$ vertex-disjoint edges by greedy selection,
-including when $v$ has order two. For fixed $v$ their probability is at
-most $k^{2s}/(s!N^s)\le 1/s!$ by counting collections of disjoint ordered
-pairs of indices. Sum over $v$. Call such a prefix regular.
+Call such a prefix regular. [Regular.lean](Regular.lean) proves the
+first inequality by bounded differences on real and imaginary parts
+and a union bound. For the second, put
+$X(P)=|\{a\in P:a+v\in P\}|$. Adding a row $b$ increases $X$ by at
+most two, and only when $b\in(P+v)\cup(P-v)$. This also covers
+shifts of order two. Thus
+$$
+ \mathbb E_b e^{X(P\cup\{b\})}
+ \le e^{X(P)}(1+16|P|/N).
+$$
+Iterating for up to $k$ rows gives $\mathbb E e^{X(P)}\le e^{16}$.
+Markov's inequality and a union bound over $v$ give the second claim.
+The combined failure probability for a given prefix, restricted to
+injective words, is at most $e^{-8L}$.
 
 ## Counting the candidates for a regular prefix
 
@@ -111,7 +114,7 @@ $$
  d_b(P,B) - u\langle WU_{P,B}\rangle\ \ge k/L
        \qquad(b\in B) \tag{2}
 $$
-is at most $\exp(O(T h^2))$, uniformly in $P,W$.
+is at most $\exp(T h^4)$, uniformly in $P,W$.
 
 For each such $B$ and $b\in B$ form the polynomial
 $$
@@ -186,20 +189,24 @@ $\exp(w m + M e^{-w})$ subsets of size at most $m$, for any $w\ge0$.
 Indeed each such subset has weight at least $e^{-wm}$, and the sum of
 weights $e^{-w|S|}$ over all subsets is $(1+e^{-w})^M$.
 
-First specify $S_{t_0}$ from $G$ at log cost at most
-$2t_0 T\log N+1=O(T h^2)$ using $w=\log N$. For each dyadic
-step, specify $S_{2t}$ from the enlarged list computed from $S_t$.
-Its size cap is $4tT$, including the last step. The list bound is
-$M\le 2tT+O(T L^{12}(2L)^{4/t})$ since $T\ge N/(2k)$.
-Take $w=32h/t$ so $M e^{-w}\le T$ eventually and the cost per
-step is $O(Th)$. There are $O(h)$ steps. This proves the claimed
-count. Only the existence of one encoding for each $B$ was used.
+Here are the explicit choices used in [Scales.lean](Scales.lean).
+At $t=1/D_t$ put $x=\exp(hD_t)$. Then $L\le x$ and $x^8\le k^{1/8}$
+eventually, since $D_t h^2\le L$. Use the deviation threshold
+$r=x^{-4}\le\lambda_t/4$ and a mesh of width $d=x^{-10}$.
+The coordinate change is at most $c=4L^2/k$. The tail bound
+$4T\exp(-r^2/(16Tc^2))<1/2$ and the mesh error bound $L^5 d\le r$
+allow a list threshold $2r$. The net has size at most $(4/d+1)^2$.
+The resulting list, augmented by the sample itself, has size at most
+$T x^{64}$ by Parseval.
 
-In the notation of `private_family_count`, take $J=L^2$,
-$A=\sqrt k L$, $c=4L^2/k$, $r=\lambda_t/4$ and $d=r/L^5$.
-The concentration exponent $r^2/(16Tc^2)$ is $k^{1-o(1)}$.
-The net size in `disc_net` is bounded by $(4/d+1)^2$, by choosing one
-point of the closed disc per occupied square of side $d/2$.
+At scale $i$ (including $i=n$, with $D_1=1$) use the size cap
+$m_i=2T/2^{n-i}$ and weight $w_i=8h^2 2^{n-i}$. At $i=0$ we have
+$w_0\ge 4L$ and the whole group has size at most $T e^{w_0}$.
+At every later step the previous list also has size at most $T e^{w_i}$
+since $w_i=4h^2D_{t_{i-1}}$. The cost at each step is bounded by
+$w_i m_i+T=16Th^2+T$. There are at most $3h$ steps, giving the
+claimed bound for large $k$. Only the existence of one encoding
+for each $B$ was used.
 
 ## Replacing shifts on a hidden block
 
@@ -208,8 +215,9 @@ $$
  m=\lceil e^C h^7\rceil,\quad \xi=e^{-2C}h^{-10},\quad
  \alpha=h^{-2},\quad \rho=e^{-C}h^{-2}.
 $$
-Partition the indices into $m$ consecutive blocks of sizes as equal as
-possible. Each size $s$ is at most $2k e^{-C}h^{-7}$.
+Partition the indices into $m$ consecutive blocks, filling from the
+end with up to $\lceil k/(e^Ch^7)\rceil$ rows each and permitting empty
+blocks. Each size $s$ is at most $2k e^{-C}h^{-7}$.
 
 There is a deterministic family $\mathcal R$ of at most
 $\exp(O(k^{1/3}L))$ shift sets, and a map $B\mapsto R(B)\in\mathcal R$
@@ -238,60 +246,73 @@ $$
  Z(a)=\frac{k}{N}\left(\sum_{b\in B}F(a+b)-\sum_{b\in R}F(a+b)\right).
 $$
 We have $|Z|\le C$ and $\langle |Z|^2\rangle\le4 C^2 k^{-1/4}$
-by (4) and Parseval applied to $F$. Thus
-$\Pr[|Z|>\xi/2]\le k^{-1/5}$ eventually. To have
-$\sum_{a\in Q}|Z(a)|>k\xi$ needs at least
-$q=\lceil k\xi/(2C)\rceil$ exceptional rows. If $q\le s$ this
-has probability at most
-$$
- (ek/q)^q k^{-q/5}\le\exp(-q L/6)
-$$
-since $\log(k/q)=O(h)$. It is impossible if $q>s$.
+by (4) and Parseval applied to $F$. Put $u=k^{1/8}$. The one-sided
+exceptional set $\{a: Z(a)\ge\xi/2\}$ has at most
+$e=\lfloor N/u\rfloor$ elements for large $k$. Indeed
+$32 C^2\le u\xi^2$ since $\xi\ge1/L$, and $\lfloor N/u\rfloor\ge N/(2u)$.
 
-The finite count in `replacement_failure_count` uses the unnormalized
-row threshold $r=N\xi/(2k)$ and $e=\lfloor N k^{-1/5}\rfloor$. With
-$I$ indexing the candidates and later assignments, the count of bad
-injective words is at most $|I|\binom{s}{q}e^q N^{s-q}$ when $q\le s$,
-and zero otherwise. Divide by $N^s$ before conditioning on distinctness.
-
-This estimate survives the union over all candidates for that $P,W$,
-all assignments of later representatives, and all blocks. Indeed,
+For distinct rows, if $\sum_{a\in Q} Z(a)>k\xi$ then at least
+$q=\lceil k\xi/(2C)\rceil$ rows must be exceptional. For $q\le s$,
+the fraction of words for which this happens is at most
 $$
- qL\ \gg\ k e^{-2C} h^{-11} L \ \ge\ D k h^9,
- \qquad T h^2\le D k h^3,\qquad m k^{1/3}L=k^{1/3+o(1)}.
+ \binom{s}{q}(e/N)^q \le \exp(k-qL/8).
 $$
-Here $\gg$ allows an absolute constant factor. For clarity, at any fixed cut, conditional on any outside rows with regular
-prefix, the bound for **any** violating pair of candidate and later assignment is
+It is zero if $q>s$. The count in [RareRows.lean](RareRows.lean)
+uses the unnormalized row threshold $N\xi/(2k)$. The number of
+injective failures for a family $I$ is bounded by
+$|I|\binom{s}{q}e^q N^{s-q}$. We divide by $N^s$ before conditioning
+on distinctness. For fixed outside rows with regular prefix and fixed
+later assignment, $|I|\le\exp(T h^4)$ by the private contribution count.
+The decisive comparison in [Exceptional.lean](Exceptional.lean) is
 $$
- |\mathcal R|^{m-j}\exp(O(Th^2)-qL/6).
+ qL/8 \ge \frac{kL}{16 C e^{2C}h^{10}}
+ \ge \frac{T h^{10}}{16C^2}\ge T h^4+2k .
 $$
-We take this union before deciding which representatives to use.
-Neither distinctness of the entire sample nor the adaptive choices are
-part of the conditioning. With failure
-probability $o(1/h)$ the following therefore holds simultaneously
-whenever the prefix is regular and (2) holds.
+Thus except for a fraction at most $e^{-k}$ we have, on injective words,
+simultaneously for all candidates satisfying (2),
 $$
  \langle F r_{Q,B}\rangle \le \langle F r_{Q,R}\rangle + \xi. \tag{5}
 $$
 
-Two more estimates hold with failure probability $o(1/h)$.
-For every block and representative,
+For a fixed representative $R$ and any given later weight $W$, put
+$d_R=|R|/N$ and $a=s d_R$. Two more estimates are needed,
 $$
- \langle r_{Q,R}-1_{Q+R}\rangle\le (s C/k)^2 + \xi. \tag{6}
+ \langle r_{Q,R}-1_{Q+R}\rangle\le 2\xi, \tag{6}
 $$
-For every tuple of representatives and $v=\sum_j |Q_j||R_j|/N$,
 $$
- \left\langle\prod_j U_{Q_j,R_j}\right\rangle\ge e^{-v}-2\xi. \tag{7}
+ \langle WU_{Q,R}\rangle\ge e^{-a}\langle W\rangle-2\xi. \tag{7}
 $$
-For (6) count unordered pairs of hits at each point to bound the
-expected excess by $\binom{s}{2}(|R|/N)^2$. For (7) the expectation is
-$\prod_j(1-|R_j|/N)^{|Q_j|}\ge e^{-v}-O(C^2/k)$.
-Changing one row changes either statistic by at most $2C/k$.
-Bounded differences gives tails at deviation $\xi$ of size
-$\exp(-\Omega(k\xi^2/C^2))=\exp(-k^{1-o(1)})$.
-There are at most $\exp(k^{1/3+o(1)})$ choices to check.
-For the uniform version in Lean, $sC/k\le 2e^{-C}h^{-6}$ implies
-$(sC/k)^2+\xi\le 2\xi$ for large $k$.
+[BlockLoss.lean](BlockLoss.lean) applies bounded differences to
+$\langle WU_{Q,R}\rangle$ for the given weight and for $W=1$.
+Changing a single row changes this statistic by at most $C/k$.
+The exact expectation on independent words is $(1-d_R)^s\langle W\rangle$.
+We have $1-a\le(1-d_R)^s\le e^{-a}\le1-a+a^2$ and
+$a^2\le(sC/k)^2\le\xi$. Thus a deviation at most $\xi$ for
+each statistic gives both estimates, using
+$\langle r_{Q,R}\rangle=a$ on injective words.
+The failure fraction is at most $4\exp(-k\xi^2/(4C^2))\le\exp(-u^6)$.
+
+## Simultaneous events
+
+[Simultaneous.lean](Simultaneous.lean) proves the joint estimate by
+induction on the number of blocks. Set aside irregular prefixes at
+a total cost of at most $me^{-8L}$. For any given weight from outside
+a sequence of $j$ blocks, let $p_j$ bound the remaining failure fraction
+on injective words with regular prefixes. At the last block, fix the
+earlier rows for (5). For (6) and (7), take a union over all possible
+representatives. For the recursion, fix the last block and take a union
+over those same representatives. The earlier rows are independent
+under this last conditioning and the new weight $WU_{Q,R}$ is fixed.
+All these bounds use the full product denominator. They imply
+$$
+ p_0=0,\qquad
+ p_{j+1}\le e^{-k}+|\mathcal R|(e^{-u^6}+p_j).
+$$
+This takes the union over every possible assignment before the
+optimization. [Accounting.lean](Accounting.lean) bounds
+$|\mathcal R|\le \exp(u^4)$, giving $p_j\le\exp(4ju^4-u^6)$.
+Since $m\le L$, the total failure fraction is at most $1/(2h)$.
+[Slice.lean](Slice.lean) transfers the result to the uniform slice.
 
 ## Deterministic backward argument
 
@@ -320,7 +341,7 @@ $$
  \ge \alpha k\rho-(1+C)s\ge k/L.
 $$
 The last inequality follows from $s\le 2ke^{-C}h^{-7}$,
-$C\le h$ and $e^{2C}\le L$. Thus (2) holds even though $B$ was
+$C\le h$ and $e^C h^6\le L$. Thus (2) holds even though $B$ was
 chosen using the hidden rows.
 
 Assign $R_j=R(B)$. For $F=WU_{P,B}$, (5) and (6) imply
@@ -328,27 +349,28 @@ $$
  \begin{aligned}
  H &=\langle F U_{Q,B}\rangle
  \ge \langle F\rangle-\langle F r_{Q,B}\rangle\\
- &\ge \langle F U_{Q,R_j}\rangle-(s C/k)^2-2\xi.
+ &\ge \langle F U_{Q,R_j}\rangle-3\xi .
  \end{aligned}
 $$
 Using the same $B$ as a competitor in the next minimum preserves
 the exponent exactly, because $|R_j|=|B|$. It is at most
-$(1+\alpha)C\le C+1$. Hence
+$(1+\alpha)C\le C+1/2$. Hence
 $$
- M_j\ge M_{j-1}-e^{C+1}\big((s C/k)^2+2\xi\big).
+ M_j\ge M_{j-1}-3e^{C+1/2}\xi .
 $$
-For the final tuple, (7) gives $M_0\ge 1-2e^C\xi$.
-As $\sum_j (|Q_j| C/k)^2\le 2e^{-C}h^{-7} C^2$,
-we obtain $M_m\ge1-O(h^{-3})$.
+Iterating (7) from weight one gives an uncovered fraction at least
+$e^{-v_0}-2m\xi$ for the final tuple. Consequently
+$M_0\ge 1-2m e^C\xi$ and $M_m\ge1-5m e^{C+1/2}\xi\ge 1-1/h^2$.
 For any $B$ with $|B|\le T$, writing $x=k|B|/N$, this yields
 $$
  e^x \langle U_{V_m,B}\rangle\ge
- e^{-\alpha C}(1-O(h^{-3}))-e^C\rho\ge 1-1/h
+ e^{-\alpha C}(1-1/h^2)-e^C\rho\ge 1-1/h
 $$
 for large $k$, since $C\le h/2$.
 This proves the lower bound simultaneously for all the budgets.
 All failure probabilities together are $o(1/h)$ even after conditioning
-on distinctness. For the upper bound, $b$ independent uniform shifts
-leave expected fraction $(1-k/N)^b\le e^{-kb/N}$ for every source
-of size $k$. Some realization attains at most this expectation.
-Discarding repeated shifts gives the stated cardinality convention.
+on distinctness. For the upper bound, at each step a uniform
+new shift hits an average fraction $k/N$ of the remaining holes. Choosing a
+shift that achieves at least this average at each step gives at most
+$(1-k/N)^b\le e^{-kb/N}$ holes as a fraction of the group for every
+source. Discarding repeated shifts gives the stated cardinality convention.
