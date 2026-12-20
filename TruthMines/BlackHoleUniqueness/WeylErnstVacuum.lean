@@ -133,6 +133,100 @@ on which `distortedExtremalKerrMetric4 a₀ N q` is smooth, Lorentzian, and vacu
 def distortedExtremalKerrDomain4 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) : Set Vec4 :=
   {x : Vec4 | |x 2| < 1 ∧ 0 < distortedExtremalKerrB a₀ N q (x 1) (x 2)}
 
+/-- Division-free auxiliary slope blocks of `distortedExtremalKerrMetric4`. -/
+def dekSh (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  weylReducedPhi N q r y *
+    (expSlope (r ^ 2 * weylReducedPhi N q r y) + expSlope (-(r ^ 2 * weylReducedPhi N q r y)))
+
+def dekCh (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  Real.exp (r ^ 2 * weylReducedPhi N q r y) + Real.exp (-(r ^ 2 * weylReducedPhi N q r y))
+
+def dekUp (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  2 * weylReducedU N q r y * expSlope (2 * (r ^ 2 * weylReducedU N q r y))
+
+def dekVp (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  2 * weylReducedV N q r y * expSlope (2 * (r ^ 4 * weylReducedV N q r y))
+
+def dekDA3 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  (1 / 4 : ℝ) * a₀ ^ 2 * (y ^ 2 - 1) * r * (dekSh N q r y) ^ 2 *
+      (4 + r ^ 4 * (dekSh N q r y) ^ 2) +
+    4 * a₀ * weylReducedSigma N q r y * (1 + a₀ * r * weylReducedSigma N q r y)
+
+def dekDB (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  (1 / 4 : ℝ) * a₀ ^ 2 *
+      (y * r ^ 2 * (dekSh N q r y) ^ 2 + dekSh N q r y * dekCh N q r y) *
+      (4 * y + y * r ^ 4 * (dekSh N q r y) ^ 2 + r ^ 2 * dekSh N q r y * dekCh N q r y) +
+    4 * a₀ * weylReducedSigma N q r y * (a₀ + r + a₀ * r ^ 2 * weylReducedSigma N q r y)
+
+def dekDCt (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  (1 / 2 : ℝ) * a₀ * (a₀ * (1 - y ^ 2) * r ^ 2 * (dekSh N q r y) ^ 2 +
+      r * (r ^ 2 * (dekSh N q r y) ^ 2 + y * dekSh N q r y * dekCh N q r y) +
+      2 * a₀ * weylReducedSigma N q r y *
+        ((2 + r ^ 4 * (dekSh N q r y) ^ 2) + y * (r ^ 2 * dekSh N q r y * dekCh N q r y)))
+
+def dekDDt (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  -(1 / 4 : ℝ) * a₀ ^ 2 * ((1 / 2 : ℝ) * ((1 + y) ^ 4 + (1 - y) ^ 4) *
+      r ^ 2 * (dekSh N q r y) ^ 2 * (4 + r ^ 4 * (dekSh N q r y) ^ 2) +
+      4 * y * (1 + y ^ 2) * (2 + r ^ 4 * (dekSh N q r y) ^ 2) *
+        dekSh N q r y * dekCh N q r y) +
+    (1 - y ^ 2) * 4 * a₀ * weylReducedSigma N q r y *
+      (2 * a₀ + r + a₀ * r ^ 2 * weylReducedSigma N q r y)
+
+def dekEUs (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  1 + r ^ 2 * dekUp N q r y
+
+def dekEVs (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  1 + r ^ 4 * dekVp N q r y
+
+def dekBs (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  (a₀ ^ 2 * y ^ 2 + (a₀ + r) ^ 2) + r ^ 2 * dekDB a₀ N q r y
+
+def dekDen (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  dekEUs N q r y * dekBs a₀ N q r y
+
+def dekCombCt (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  dekEUs N q r y * dekDCt a₀ N q r y + dekUp N q r y * (a₀ * (a₀ * (1 - y ^ 2) + r))
+
+def dekF00 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  -a₀ ^ 2 * r ^ 2 * (a₀ ^ 2 * (y ^ 4 + 6 * y ^ 2 - 3) +
+      (4 * a₀ * r + r ^ 2) * (y ^ 2 - 1)) + a₀ ^ 2 * dekDDt a₀ N q r y * r ^ 4
+
+def dekF01 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  a₀ ^ 2 * (y ^ 2 + 1) * (a₀ ^ 2 * y ^ 2 + (a₀ + r) ^ 2) -
+    a₀ ^ 2 * dekDDt a₀ N q r y * r ^ 2 +
+    2 * a₀ * r ^ 2 * (2 * a₀ + r) * dekCombCt a₀ N q r y
+
+def dekF03 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  -a₀ * r * (y ^ 2 - 1) * (4 * a₀ ^ 3 + a₀ ^ 2 * r * (y ^ 2 + 7) +
+      4 * a₀ * r ^ 2 + r ^ 3) + a₀ * dekDDt a₀ N q r y * r ^ 4 +
+    4 * a₀ ^ 2 * r ^ 3 * dekCombCt a₀ N q r y
+
+def dekF11 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  a₀ ^ 2 * dekDDt a₀ N q r y -
+    dekDA3 a₀ N q r y * r * (2 * a₀ + r) ^ 2 * (dekEUs N q r y) ^ 2 +
+    (2 * (a₀ ^ 2 * y ^ 2 + (a₀ + r) ^ 2) * dekDB a₀ N q r y +
+      r ^ 2 * (dekDB a₀ N q r y) ^ 2) * dekEVs N q r y +
+    (a₀ ^ 2 * y ^ 2 + (a₀ + r) ^ 2) ^ 2 * r ^ 2 * dekVp N q r y -
+    4 * a₀ * (2 * a₀ + r) * dekCombCt a₀ N q r y -
+    dekUp N q r y * (2 + r ^ 2 * dekUp N q r y) *
+      (-a₀ ^ 2 * (1 - y ^ 2) + r ^ 2) * (2 * a₀ + r) ^ 2
+
+def dekF13 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  a₀ * (y ^ 2 - 1) * (a₀ ^ 2 * y ^ 2 + (a₀ + r) ^ 2) -
+    a₀ * dekDDt a₀ N q r y * r ^ 2 -
+    2 * a₀ * r ^ 2 * (2 * a₀ + r) * (dekEUs N q r y) ^ 2 * dekDA3 a₀ N q r y -
+    2 * a₀ * dekUp N q r y * (2 + r ^ 2 * dekUp N q r y) * r * (2 * a₀ + r) *
+      (-a₀ ^ 2 * (1 - y ^ 2) + r ^ 2) +
+    2 * r * (-2 * a₀ ^ 2 + 2 * a₀ * r + r ^ 2) * dekCombCt a₀ N q r y
+
+def dekF33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+  -(y ^ 2 - 1) * (4 * a₀ ^ 4 + 8 * a₀ ^ 3 * r + a₀ ^ 2 * r ^ 2 * (y ^ 2 + 7) +
+      4 * a₀ * r ^ 3 + r ^ 4) + dekDDt a₀ N q r y * r ^ 4 -
+    4 * a₀ ^ 2 * r ^ 3 * (dekEUs N q r y) ^ 2 * dekDA3 a₀ N q r y -
+    4 * a₀ ^ 2 * r ^ 2 * dekUp N q r y * (2 + r ^ 2 * dekUp N q r y) *
+      (-a₀ ^ 2 * (1 - y ^ 2) + r ^ 2) +
+    8 * a₀ * r ^ 3 * dekCombCt a₀ N q r y
+
 /-- Exact closed-form, division-free two-sided `C^∞` 4D distorted extremal Kerr metric in
 horizon-adapted coordinates `x = (v, r, y, φ)` (`r = 0` is the degenerate Killing horizon,
 `r > 0` exterior, `r < 0` interior, `y = cos θ`, `φ` `2π`-periodic axis-regular angle):
@@ -141,60 +235,15 @@ def distortedExtremalKerrMetric4 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (x : V
     Matrix (Fin 4) (Fin 4) ℝ :=
   let r := x 1
   let y := x 2
-  let u2 := weylReducedU N q r y
-  let p2 := weylReducedPhi N q r y
-  let s2 := weylReducedSigma N q r y
-  let v4 := weylReducedV N q r y
-  let Phi := r ^ 2 * p2
-  let U := r ^ 2 * u2
-  let V := r ^ 4 * v4
-  let sh := p2 * (expSlope Phi + expSlope (-Phi))
-  let ch := Real.exp Phi + Real.exp (-Phi)
-  let up := 2 * u2 * expSlope (2 * U)
-  let vp := 2 * v4 * expSlope (2 * V)
-  let EpEM := 2 + r ^ 4 * sh ^ 2
-  let EmEM := r ^ 2 * sh * ch
-  let AK := -a₀ ^ 2 * (1 - y ^ 2) + r ^ 2
-  let BK := a₀ ^ 2 * y ^ 2 + (a₀ + r) ^ 2
-  let CtK := a₀ * (a₀ * (1 - y ^ 2) + r)
-  let dA3 := (1 / 4 : ℝ) * a₀ ^ 2 * (y ^ 2 - 1) * r * sh ^ 2 * (4 + r ^ 4 * sh ^ 2) +
-    4 * a₀ * s2 * (1 + a₀ * r * s2)
-  let dB := (1 / 4 : ℝ) * a₀ ^ 2 * (y * r ^ 2 * sh ^ 2 + sh * ch) *
-      (4 * y + y * r ^ 4 * sh ^ 2 + r ^ 2 * sh * ch) +
-    4 * a₀ * s2 * (a₀ + r + a₀ * r ^ 2 * s2)
-  let dCt := (1 / 2 : ℝ) * a₀ * (a₀ * (1 - y ^ 2) * r ^ 2 * sh ^ 2 +
-      r * (r ^ 2 * sh ^ 2 + y * sh * ch) + 2 * a₀ * s2 * (EpEM + y * EmEM))
-  let dDt := -(1 / 4 : ℝ) * a₀ ^ 2 * ((1 / 2 : ℝ) * ((1 + y) ^ 4 + (1 - y) ^ 4) *
-      r ^ 2 * sh ^ 2 * (4 + r ^ 4 * sh ^ 2) + 4 * y * (1 + y ^ 2) * EpEM * sh * ch) +
-    (1 - y ^ 2) * 4 * a₀ * s2 * (2 * a₀ + r + a₀ * r ^ 2 * s2)
-  let EUs := 1 + r ^ 2 * up
-  let EVs := 1 + r ^ 4 * vp
-  let Bs := BK + r ^ 2 * dB
-  let den := EUs * Bs
-  let f00 := -a₀ ^ 2 * r ^ 2 * (a₀ ^ 2 * (y ^ 4 + 6 * y ^ 2 - 3) +
-      (4 * a₀ * r + r ^ 2) * (y ^ 2 - 1)) + a₀ ^ 2 * dDt * r ^ 4
-  let f01 := a₀ ^ 2 * (y ^ 2 + 1) * BK - a₀ ^ 2 * dDt * r ^ 2 +
-    2 * a₀ * r ^ 2 * (2 * a₀ + r) * (EUs * dCt + up * CtK)
-  let f03 := -a₀ * r * (y ^ 2 - 1) * (4 * a₀ ^ 3 + a₀ ^ 2 * r * (y ^ 2 + 7) +
-      4 * a₀ * r ^ 2 + r ^ 3) + a₀ * dDt * r ^ 4 +
-    4 * a₀ ^ 2 * r ^ 3 * (EUs * dCt + up * CtK)
-  let f11 := a₀ ^ 2 * dDt - dA3 * r * (2 * a₀ + r) ^ 2 * EUs ^ 2 +
-    (2 * BK * dB + r ^ 2 * dB ^ 2) * EVs + BK ^ 2 * r ^ 2 * vp -
-    4 * a₀ * (2 * a₀ + r) * (EUs * dCt + up * CtK) -
-    up * (2 + r ^ 2 * up) * AK * (2 * a₀ + r) ^ 2
-  let f13 := a₀ * (y ^ 2 - 1) * BK - a₀ * dDt * r ^ 2 -
-    2 * a₀ * r ^ 2 * (2 * a₀ + r) * EUs ^ 2 * dA3 -
-    2 * a₀ * up * (2 + r ^ 2 * up) * r * (2 * a₀ + r) * AK +
-    2 * r * (-2 * a₀ ^ 2 + 2 * a₀ * r + r ^ 2) * (EUs * dCt + up * CtK)
-  let f33 := -(y ^ 2 - 1) * (4 * a₀ ^ 4 + 8 * a₀ ^ 3 * r + a₀ ^ 2 * r ^ 2 * (y ^ 2 + 7) +
-      4 * a₀ * r ^ 3 + r ^ 4) + dDt * r ^ 4 -
-    4 * a₀ ^ 2 * r ^ 3 * EUs ^ 2 * dA3 -
-    4 * a₀ ^ 2 * r ^ 2 * up * (2 + r ^ 2 * up) * AK +
-    8 * a₀ * r ^ 3 * (EUs * dCt + up * CtK)
-  !![f00 / den, f01 / den, 0,                             f03 / den;
-     f01 / den, f11 / den, 0,                             f13 / den;
-     0,         0,         Bs * EVs / (EUs * (1 - y ^ 2)), 0;
-     f03 / den, f13 / den, 0,                             f33 / den]
+  let den := dekDen a₀ N q r y
+  !![dekF00 a₀ N q r y / den, dekF01 a₀ N q r y / den, 0,
+       dekF03 a₀ N q r y / den;
+     dekF01 a₀ N q r y / den, dekF11 a₀ N q r y / den, 0,
+       dekF13 a₀ N q r y / den;
+     0,                       0,
+       dekBs a₀ N q r y * dekEVs N q r y / (dekEUs N q r y * (1 - y ^ 2)), 0;
+     dekF03 a₀ N q r y / den, dekF13 a₀ N q r y / den, 0,
+       dekF33 a₀ N q r y / den]
 
 /-- Exact extremal Kerr spacetime (`q = 0`) in horizon-adapted two-sided coordinates `(v, r, y, φ)`. -/
 def extremalKerrMetric4 (a₀ : ℝ) : Sym2Field4 :=
@@ -440,7 +489,8 @@ theorem distortedExtremalKerrMetric4_entries (a₀ : ℝ) (N : ℕ) (q : ℕ →
         3 * E * Ei * (y ^ 4 + 6 * y ^ 2 + 1) +
         2 * Ei ^ 2 * (y ^ 4 - 2 * y ^ 3 + 6 * y ^ 2 - 2 * y + 1) +
         (y ^ 4 + 6 * y ^ 2 + 1)) / 2) * hEEi
-  unfold distortedExtremalKerrMetric4
+  unfold distortedExtremalKerrMetric4 dekF00 dekF01 dekF03 dekF11 dekF13 dekF33
+    dekCombCt dekDen dekBs dekEUs dekEVs dekDA3 dekDB dekDCt dekDDt dekSh dekCh dekUp dekVp
   dsimp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_fin_one]
   rw [← hEUs, ← hEVs, hAh, hBh, hCt, hDt]
@@ -561,230 +611,272 @@ lemma isOpen_distortedExtremalKerrDomain4 (a₀ : ℝ) (N : ℕ) (q : ℕ → �
     (contDiff_distortedExtremalKerrB_2d a₀ N q).continuous.comp hpair
   exact h1.inter (isOpen_lt continuous_const hB)
 
+lemma contDiff_dekSh (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekSh N q p.1 p.2) := by
+  unfold dekSh
+  have hp2 := contDiff_weylReducedPhi N q
+  have hPhi := (contDiff_fst.pow 2).mul hp2
+  exact hp2.mul ((contDiff_expSlope.comp hPhi).add (contDiff_expSlope.comp hPhi.neg))
+
+lemma contDiff_dekCh (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekCh N q p.1 p.2) := by
+  unfold dekCh
+  have hPhi := (contDiff_fst.pow 2).mul (contDiff_weylReducedPhi N q)
+  exact (Real.contDiff_exp.comp hPhi).add (Real.contDiff_exp.comp hPhi.neg)
+
+lemma contDiff_dekUp (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekUp N q p.1 p.2) := by
+  unfold dekUp
+  have hu2 := contDiff_weylReducedU N q
+  exact (contDiff_const.mul hu2).mul
+    (contDiff_expSlope.comp (contDiff_const.mul ((contDiff_fst.pow 2).mul hu2)))
+
+lemma contDiff_dekVp (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekVp N q p.1 p.2) := by
+  unfold dekVp
+  have hv4 := contDiff_weylReducedV N q
+  exact (contDiff_const.mul hv4).mul
+    (contDiff_expSlope.comp (contDiff_const.mul ((contDiff_fst.pow 4).mul hv4)))
+
+lemma contDiff_dekDA3 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekDA3 a₀ N q p.1 p.2) := by
+  unfold dekDA3
+  have hsh := contDiff_dekSh N q
+  have hs2 := contDiff_weylReducedSigma N q
+  exact (((((contDiff_const.mul ((contDiff_snd.pow 2).sub contDiff_const)).mul contDiff_fst).mul
+      (hsh.pow 2)).mul (contDiff_const.add ((contDiff_fst.pow 4).mul (hsh.pow 2)))).add
+    ((contDiff_const.mul hs2).mul
+      (contDiff_const.add ((contDiff_const.mul contDiff_fst).mul hs2))))
+
+lemma contDiff_dekDB (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekDB a₀ N q p.1 p.2) := by
+  unfold dekDB
+  have hsh := contDiff_dekSh N q
+  have hch := contDiff_dekCh N q
+  have hs2 := contDiff_weylReducedSigma N q
+  exact ((contDiff_const.mul
+      (((contDiff_snd.mul (contDiff_fst.pow 2)).mul (hsh.pow 2)).add (hsh.mul hch))).mul
+      (((contDiff_const.mul contDiff_snd).add
+        ((contDiff_snd.mul (contDiff_fst.pow 4)).mul (hsh.pow 2))).add
+        (((contDiff_fst.pow 2).mul hsh).mul hch))).add
+    ((contDiff_const.mul hs2).mul
+      ((contDiff_const.add contDiff_fst).add ((contDiff_const.mul (contDiff_fst.pow 2)).mul hs2)))
+
+lemma contDiff_dekDCt (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekDCt a₀ N q p.1 p.2) := by
+  unfold dekDCt
+  have hsh := contDiff_dekSh N q
+  have hch := contDiff_dekCh N q
+  have hs2 := contDiff_weylReducedSigma N q
+  exact contDiff_const.mul
+    (((((contDiff_const.mul (contDiff_const.sub (contDiff_snd.pow 2))).mul
+        (contDiff_fst.pow 2)).mul (hsh.pow 2)).add
+      (contDiff_fst.mul (((contDiff_fst.pow 2).mul (hsh.pow 2)).add
+        ((contDiff_snd.mul hsh).mul hch)))).add
+    ((contDiff_const.mul hs2).mul
+      ((contDiff_const.add ((contDiff_fst.pow 4).mul (hsh.pow 2))).add
+        (contDiff_snd.mul (((contDiff_fst.pow 2).mul hsh).mul hch)))))
+
+lemma contDiff_dekDDt (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekDDt a₀ N q p.1 p.2) := by
+  unfold dekDDt
+  have hsh := contDiff_dekSh N q
+  have hch := contDiff_dekCh N q
+  have hs2 := contDiff_weylReducedSigma N q
+  exact (contDiff_const.mul
+      (((((contDiff_const.mul (((contDiff_const.add contDiff_snd).pow 4).add
+          ((contDiff_const.sub contDiff_snd).pow 4))).mul (contDiff_fst.pow 2)).mul
+        (hsh.pow 2)).mul (contDiff_const.add ((contDiff_fst.pow 4).mul (hsh.pow 2)))).add
+        (((((contDiff_const.mul contDiff_snd).mul
+          (contDiff_const.add (contDiff_snd.pow 2))).mul
+          (contDiff_const.add ((contDiff_fst.pow 4).mul (hsh.pow 2)))).mul hsh).mul hch))).add
+    (((((contDiff_const.sub (contDiff_snd.pow 2)).mul contDiff_const).mul contDiff_const).mul
+      hs2).mul
+      ((contDiff_const.add contDiff_fst).add ((contDiff_const.mul (contDiff_fst.pow 2)).mul hs2)))
+
+lemma contDiff_dekEUs (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekEUs N q p.1 p.2) := by
+  unfold dekEUs; exact contDiff_const.add ((contDiff_fst.pow 2).mul (contDiff_dekUp N q))
+
+lemma contDiff_dekEVs (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekEVs N q p.1 p.2) := by
+  unfold dekEVs; exact contDiff_const.add ((contDiff_fst.pow 4).mul (contDiff_dekVp N q))
+
+lemma contDiff_dekBs (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekBs a₀ N q p.1 p.2) := by
+  unfold dekBs
+  exact ((contDiff_const.mul (contDiff_snd.pow 2)).add
+    ((contDiff_const.add contDiff_fst).pow 2)).add
+    ((contDiff_fst.pow 2).mul (contDiff_dekDB a₀ N q))
+
+lemma contDiff_dekDen (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekDen a₀ N q p.1 p.2) := by
+  unfold dekDen; exact (contDiff_dekEUs N q).mul (contDiff_dekBs a₀ N q)
+
+lemma contDiff_dekCombCt (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekCombCt a₀ N q p.1 p.2) := by
+  unfold dekCombCt
+  exact ((contDiff_dekEUs N q).mul (contDiff_dekDCt a₀ N q)).add
+    ((contDiff_dekUp N q).mul
+      (contDiff_const.mul ((contDiff_const.mul (contDiff_const.sub (contDiff_snd.pow 2))).add
+        contDiff_fst)))
+
+lemma contDiff_dekF00 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekF00 a₀ N q p.1 p.2) := by
+  unfold dekF00
+  exact (((contDiff_const.mul (contDiff_fst.pow 2)).mul
+      ((contDiff_const.mul (((contDiff_snd.pow 4).add
+        (contDiff_const.mul (contDiff_snd.pow 2))).sub contDiff_const)).add
+        (((contDiff_const.mul contDiff_fst).add (contDiff_fst.pow 2)).mul
+          ((contDiff_snd.pow 2).sub contDiff_const)))).add
+    ((contDiff_const.mul (contDiff_dekDDt a₀ N q)).mul (contDiff_fst.pow 4)))
+
+lemma contDiff_dekF01 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekF01 a₀ N q p.1 p.2) := by
+  unfold dekF01
+  exact ((((contDiff_const.mul ((contDiff_snd.pow 2).add contDiff_const)).mul
+      ((contDiff_const.mul (contDiff_snd.pow 2)).add
+        ((contDiff_const.add contDiff_fst).pow 2))).sub
+      ((contDiff_const.mul (contDiff_dekDDt a₀ N q)).mul (contDiff_fst.pow 2))).add
+    ((((contDiff_const.mul (contDiff_fst.pow 2)).mul (contDiff_const.add contDiff_fst)).mul
+      (contDiff_dekCombCt a₀ N q))))
+
+lemma contDiff_dekF03 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekF03 a₀ N q p.1 p.2) := by
+  unfold dekF03
+  exact (((((contDiff_const.mul contDiff_fst).mul ((contDiff_snd.pow 2).sub contDiff_const)).mul
+      ((((contDiff_const.add ((contDiff_const.mul contDiff_fst).mul
+        ((contDiff_snd.pow 2).add contDiff_const))).add
+        (contDiff_const.mul (contDiff_fst.pow 2))).add (contDiff_fst.pow 3)))).add
+      ((contDiff_const.mul (contDiff_dekDDt a₀ N q)).mul (contDiff_fst.pow 4))).add
+    (((contDiff_const.mul (contDiff_fst.pow 3)).mul (contDiff_dekCombCt a₀ N q))))
+
+lemma contDiff_dekF11 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekF11 a₀ N q p.1 p.2) := by
+  unfold dekF11
+  have hBK : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => a₀ ^ 2 * p.2 ^ 2 + (a₀ + p.1) ^ 2) :=
+    (contDiff_const.mul (contDiff_snd.pow 2)).add ((contDiff_const.add contDiff_fst).pow 2)
+  have hAK : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => -a₀ ^ 2 * (1 - p.2 ^ 2) + p.1 ^ 2) :=
+    (contDiff_const.mul (contDiff_const.sub (contDiff_snd.pow 2))).add (contDiff_fst.pow 2)
+  have hup := contDiff_dekUp N q
+  have hdB := contDiff_dekDB a₀ N q
+  exact ((((((contDiff_const.mul (contDiff_dekDDt a₀ N q)).sub
+      ((((contDiff_dekDA3 a₀ N q).mul contDiff_fst).mul
+        ((contDiff_const.add contDiff_fst).pow 2)).mul ((contDiff_dekEUs N q).pow 2))).add
+      ((((contDiff_const.mul hBK).mul hdB).add ((contDiff_fst.pow 2).mul (hdB.pow 2))).mul
+        (contDiff_dekEVs N q))).add
+      (((hBK.pow 2).mul (contDiff_fst.pow 2)).mul (contDiff_dekVp N q))).sub
+      (((contDiff_const.mul (contDiff_const.add contDiff_fst)).mul
+        (contDiff_dekCombCt a₀ N q)))).sub
+    ((((hup.mul (contDiff_const.add ((contDiff_fst.pow 2).mul hup))).mul hAK).mul
+      ((contDiff_const.add contDiff_fst).pow 2))))
+
+lemma contDiff_dekF13 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekF13 a₀ N q p.1 p.2) := by
+  unfold dekF13
+  have hBK : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => a₀ ^ 2 * p.2 ^ 2 + (a₀ + p.1) ^ 2) :=
+    (contDiff_const.mul (contDiff_snd.pow 2)).add ((contDiff_const.add contDiff_fst).pow 2)
+  have hAK : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => -a₀ ^ 2 * (1 - p.2 ^ 2) + p.1 ^ 2) :=
+    (contDiff_const.mul (contDiff_const.sub (contDiff_snd.pow 2))).add (contDiff_fst.pow 2)
+  have hup := contDiff_dekUp N q
+  exact ((((((contDiff_const.mul ((contDiff_snd.pow 2).sub contDiff_const)).mul hBK).sub
+      ((contDiff_const.mul (contDiff_dekDDt a₀ N q)).mul (contDiff_fst.pow 2))).sub
+      (((((contDiff_const.mul (contDiff_fst.pow 2)).mul (contDiff_const.add contDiff_fst)).mul
+        ((contDiff_dekEUs N q).pow 2)).mul (contDiff_dekDA3 a₀ N q)))).sub
+      ((((((contDiff_const.mul hup).mul (contDiff_const.add ((contDiff_fst.pow 2).mul hup))).mul
+        contDiff_fst).mul (contDiff_const.add contDiff_fst)).mul hAK))).add
+    ((((contDiff_const.mul contDiff_fst).mul
+      ((contDiff_const.add (contDiff_const.mul contDiff_fst)).add (contDiff_fst.pow 2))).mul
+      (contDiff_dekCombCt a₀ N q))))
+
+lemma contDiff_dekF33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
+    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => dekF33 a₀ N q p.1 p.2) := by
+  unfold dekF33
+  have hAK : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => -a₀ ^ 2 * (1 - p.2 ^ 2) + p.1 ^ 2) :=
+    (contDiff_const.mul (contDiff_const.sub (contDiff_snd.pow 2))).add (contDiff_fst.pow 2)
+  have hup := contDiff_dekUp N q
+  exact (((((((contDiff_snd.pow 2).sub contDiff_const).neg.mul
+      ((((contDiff_const.add (contDiff_const.mul contDiff_fst)).add
+        (((contDiff_const.mul (contDiff_fst.pow 2)).mul
+          ((contDiff_snd.pow 2).add contDiff_const)))).add
+        (contDiff_const.mul (contDiff_fst.pow 3))).add (contDiff_fst.pow 4))).add
+      ((contDiff_dekDDt a₀ N q).mul (contDiff_fst.pow 4))).sub
+      ((((contDiff_const.mul (contDiff_fst.pow 3)).mul ((contDiff_dekEUs N q).pow 2)).mul
+        (contDiff_dekDA3 a₀ N q)))).sub
+      (((((contDiff_const.mul (contDiff_fst.pow 2)).mul hup).mul
+        (contDiff_const.add ((contDiff_fst.pow 2).mul hup))).mul hAK))).add
+    (((contDiff_const.mul (contDiff_fst.pow 3)).mul (contDiff_dekCombCt a₀ N q))))
+
+lemma dekEUs_eq_exp (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) :
+    dekEUs N q r y = Real.exp (2 * weylPotentialU N q r y) := by
+  unfold dekEUs dekUp
+  rw [weylPotentialU_eq_r_sq_mul]
+  have hm := mul_expSlope (2 * (r ^ 2 * weylReducedU N q r y))
+  linarith
+
+lemma dekEVs_eq_exp (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) :
+    dekEVs N q r y = Real.exp (2 * weylPotentialV N q r y) := by
+  unfold dekEVs dekVp
+  rw [weylPotentialV_eq_r_pow4_mul]
+  have hm := mul_expSlope (2 * (r ^ 4 * weylReducedV N q r y))
+  linarith
+
 lemma contDiffOn_distortedExtremalKerrMetric4 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (μ ν : Fin 4) :
     ContDiffOn ℝ (⊤ : ℕ∞)
       (fun x => distortedExtremalKerrMetric4 a₀ N q x μ ν)
       (distortedExtremalKerrDomain4 a₀ N q) := by
   have hpair : ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec4 => (x 1, x 2)) :=
     (contDiff_coord4 1).prodMk (contDiff_coord4 2)
-  let r : Vec4 → ℝ := fun x => x 1
-  let y : Vec4 → ℝ := fun x => x 2
-  let u2 : Vec4 → ℝ := fun x => weylReducedU N q (r x) (y x)
-  let p2 : Vec4 → ℝ := fun x => weylReducedPhi N q (r x) (y x)
-  let s2 : Vec4 → ℝ := fun x => weylReducedSigma N q (r x) (y x)
-  let v4 : Vec4 → ℝ := fun x => weylReducedV N q (r x) (y x)
-  let Phi : Vec4 → ℝ := fun x => (r x) ^ 2 * p2 x
-  let U : Vec4 → ℝ := fun x => (r x) ^ 2 * u2 x
-  let V : Vec4 → ℝ := fun x => (r x) ^ 4 * v4 x
-  let sh : Vec4 → ℝ := fun x => p2 x * (expSlope (Phi x) + expSlope (-Phi x))
-  let ch : Vec4 → ℝ := fun x => Real.exp (Phi x) + Real.exp (-Phi x)
-  let up : Vec4 → ℝ := fun x => 2 * u2 x * expSlope (2 * U x)
-  let vp : Vec4 → ℝ := fun x => 2 * v4 x * expSlope (2 * V x)
-  let EpEM : Vec4 → ℝ := fun x => 2 + (r x) ^ 4 * (sh x) ^ 2
-  let EmEM : Vec4 → ℝ := fun x => (r x) ^ 2 * sh x * ch x
-  let AK : Vec4 → ℝ := fun x => -a₀ ^ 2 * (1 - (y x) ^ 2) + (r x) ^ 2
-  let BK : Vec4 → ℝ := fun x => a₀ ^ 2 * (y x) ^ 2 + (a₀ + r x) ^ 2
-  let CtK : Vec4 → ℝ := fun x => a₀ * (a₀ * (1 - (y x) ^ 2) + r x)
-  let dA3 : Vec4 → ℝ := fun x =>
-    (1 / 4 : ℝ) * a₀ ^ 2 * ((y x) ^ 2 - 1) * r x * (sh x) ^ 2 * (4 + (r x) ^ 4 * (sh x) ^ 2) +
-      4 * a₀ * s2 x * (1 + a₀ * r x * s2 x)
-  let dB : Vec4 → ℝ := fun x =>
-    (1 / 4 : ℝ) * a₀ ^ 2 * (y x * (r x) ^ 2 * (sh x) ^ 2 + sh x * ch x) *
-        (4 * y x + y x * (r x) ^ 4 * (sh x) ^ 2 + (r x) ^ 2 * sh x * ch x) +
-      4 * a₀ * s2 x * (a₀ + r x + a₀ * (r x) ^ 2 * s2 x)
-  let dCt : Vec4 → ℝ := fun x =>
-    (1 / 2 : ℝ) * a₀ * (a₀ * (1 - (y x) ^ 2) * (r x) ^ 2 * (sh x) ^ 2 +
-        r x * ((r x) ^ 2 * (sh x) ^ 2 + y x * sh x * ch x) +
-        2 * a₀ * s2 x * (EpEM x + y x * EmEM x))
-  let dDt : Vec4 → ℝ := fun x =>
-    -(1 / 4 : ℝ) * a₀ ^ 2 * ((1 / 2 : ℝ) * ((1 + y x) ^ 4 + (1 - y x) ^ 4) *
-        (r x) ^ 2 * (sh x) ^ 2 * (4 + (r x) ^ 4 * (sh x) ^ 2) +
-        4 * y x * (1 + (y x) ^ 2) * EpEM x * sh x * ch x) +
-      (1 - (y x) ^ 2) * 4 * a₀ * s2 x * (2 * a₀ + r x + a₀ * (r x) ^ 2 * s2 x)
-  let EUs : Vec4 → ℝ := fun x => 1 + (r x) ^ 2 * up x
-  let EVs : Vec4 → ℝ := fun x => 1 + (r x) ^ 4 * vp x
-  let Bs : Vec4 → ℝ := fun x => BK x + (r x) ^ 2 * dB x
-  let den : Vec4 → ℝ := fun x => EUs x * Bs x
-  let den2 : Vec4 → ℝ := fun x => EUs x * (1 - (y x) ^ 2)
-  let combCt : Vec4 → ℝ := fun x => EUs x * dCt x + up x * CtK x
-  let f00 : Vec4 → ℝ := fun x =>
-    -a₀ ^ 2 * (r x) ^ 2 * (a₀ ^ 2 * ((y x) ^ 4 + 6 * (y x) ^ 2 - 3) +
-        (4 * a₀ * r x + (r x) ^ 2) * ((y x) ^ 2 - 1)) + a₀ ^ 2 * dDt x * (r x) ^ 4
-  let f01 : Vec4 → ℝ := fun x =>
-    a₀ ^ 2 * ((y x) ^ 2 + 1) * BK x - a₀ ^ 2 * dDt x * (r x) ^ 2 +
-      2 * a₀ * (r x) ^ 2 * (2 * a₀ + r x) * combCt x
-  let f03 : Vec4 → ℝ := fun x =>
-    -a₀ * r x * ((y x) ^ 2 - 1) * (4 * a₀ ^ 3 + a₀ ^ 2 * r x * ((y x) ^ 2 + 7) +
-        4 * a₀ * (r x) ^ 2 + (r x) ^ 3) + a₀ * dDt x * (r x) ^ 4 +
-      4 * a₀ ^ 2 * (r x) ^ 3 * combCt x
-  let f11 : Vec4 → ℝ := fun x =>
-    a₀ ^ 2 * dDt x - dA3 x * r x * (2 * a₀ + r x) ^ 2 * (EUs x) ^ 2 +
-      (2 * BK x * dB x + (r x) ^ 2 * (dB x) ^ 2) * EVs x + (BK x) ^ 2 * (r x) ^ 2 * vp x -
-      4 * a₀ * (2 * a₀ + r x) * combCt x -
-      up x * (2 + (r x) ^ 2 * up x) * AK x * (2 * a₀ + r x) ^ 2
-  let f13 : Vec4 → ℝ := fun x =>
-    a₀ * ((y x) ^ 2 - 1) * BK x - a₀ * dDt x * (r x) ^ 2 -
-      2 * a₀ * (r x) ^ 2 * (2 * a₀ + r x) * (EUs x) ^ 2 * dA3 x -
-      2 * a₀ * up x * (2 + (r x) ^ 2 * up x) * r x * (2 * a₀ + r x) * AK x +
-      2 * r x * (-2 * a₀ ^ 2 + 2 * a₀ * r x + (r x) ^ 2) * combCt x
-  let f33 : Vec4 → ℝ := fun x =>
-    -((y x) ^ 2 - 1) * (4 * a₀ ^ 4 + 8 * a₀ ^ 3 * r x + a₀ ^ 2 * (r x) ^ 2 * ((y x) ^ 2 + 7) +
-        4 * a₀ * (r x) ^ 3 + (r x) ^ 4) + dDt x * (r x) ^ 4 -
-      4 * a₀ ^ 2 * (r x) ^ 3 * (EUs x) ^ 2 * dA3 x -
-      4 * a₀ ^ 2 * (r x) ^ 2 * up x * (2 + (r x) ^ 2 * up x) * AK x +
-      8 * a₀ * (r x) ^ 3 * combCt x
-  have hr : ContDiff ℝ (⊤ : ℕ∞) r := contDiff_coord4 1
-  have hy : ContDiff ℝ (⊤ : ℕ∞) y := contDiff_coord4 2
-  have hu2 : ContDiff ℝ (⊤ : ℕ∞) u2 := (contDiff_weylReducedU N q).comp hpair
-  have hp2 : ContDiff ℝ (⊤ : ℕ∞) p2 := (contDiff_weylReducedPhi N q).comp hpair
-  have hs2 : ContDiff ℝ (⊤ : ℕ∞) s2 := (contDiff_weylReducedSigma N q).comp hpair
-  have hv4 : ContDiff ℝ (⊤ : ℕ∞) v4 := (contDiff_weylReducedV N q).comp hpair
-  have hPhi : ContDiff ℝ (⊤ : ℕ∞) Phi := (hr.pow 2).mul hp2
-  have hU : ContDiff ℝ (⊤ : ℕ∞) U := (hr.pow 2).mul hu2
-  have hV : ContDiff ℝ (⊤ : ℕ∞) V := (hr.pow 4).mul hv4
-  have hsh : ContDiff ℝ (⊤ : ℕ∞) sh :=
-    hp2.mul ((contDiff_expSlope.comp hPhi).add (contDiff_expSlope.comp hPhi.neg))
-  have hch : ContDiff ℝ (⊤ : ℕ∞) ch :=
-    (Real.contDiff_exp.comp hPhi).add (Real.contDiff_exp.comp hPhi.neg)
-  have hup : ContDiff ℝ (⊤ : ℕ∞) up :=
-    (contDiff_const.mul hu2).mul (contDiff_expSlope.comp (contDiff_const.mul hU))
-  have hvp : ContDiff ℝ (⊤ : ℕ∞) vp :=
-    (contDiff_const.mul hv4).mul (contDiff_expSlope.comp (contDiff_const.mul hV))
-  have hEpEM : ContDiff ℝ (⊤ : ℕ∞) EpEM := contDiff_const.add ((hr.pow 4).mul (hsh.pow 2))
-  have hEmEM : ContDiff ℝ (⊤ : ℕ∞) EmEM := ((hr.pow 2).mul hsh).mul hch
-  have hAK : ContDiff ℝ (⊤ : ℕ∞) AK :=
-    (contDiff_const.mul (contDiff_const.sub (hy.pow 2))).add (hr.pow 2)
-  have hBK : ContDiff ℝ (⊤ : ℕ∞) BK :=
-    (contDiff_const.mul (hy.pow 2)).add ((contDiff_const.add hr).pow 2)
-  have hCtK : ContDiff ℝ (⊤ : ℕ∞) CtK :=
-    contDiff_const.mul ((contDiff_const.mul (contDiff_const.sub (hy.pow 2))).add hr)
-  have hdA3 : ContDiff ℝ (⊤ : ℕ∞) dA3 :=
-    (((((contDiff_const.mul ((hy.pow 2).sub contDiff_const)).mul hr).mul
-      (hsh.pow 2)).mul (contDiff_const.add ((hr.pow 4).mul (hsh.pow 2)))).add
-    ((contDiff_const.mul hs2).mul (contDiff_const.add ((contDiff_const.mul hr).mul hs2))))
-  have hdB : ContDiff ℝ (⊤ : ℕ∞) dB :=
-    ((contDiff_const.mul (((hy.mul (hr.pow 2)).mul (hsh.pow 2)).add (hsh.mul hch))).mul
-      (((contDiff_const.mul hy).add ((hy.mul (hr.pow 4)).mul (hsh.pow 2))).add
-        (((hr.pow 2).mul hsh).mul hch))).add
-    ((contDiff_const.mul hs2).mul
-      ((contDiff_const.add hr).add ((contDiff_const.mul (hr.pow 2)).mul hs2)))
-  have hdCt : ContDiff ℝ (⊤ : ℕ∞) dCt := contDiff_const.mul
-    (((((contDiff_const.mul (contDiff_const.sub (hy.pow 2))).mul (hr.pow 2)).mul (hsh.pow 2)).add
-      (hr.mul (((hr.pow 2).mul (hsh.pow 2)).add ((hy.mul hsh).mul hch)))).add
-    ((contDiff_const.mul hs2).mul (hEpEM.add (hy.mul hEmEM))))
-  have hdDt : ContDiff ℝ (⊤ : ℕ∞) dDt :=
-    (contDiff_const.mul
-      (((((contDiff_const.mul (((contDiff_const.add hy).pow 4).add
-          ((contDiff_const.sub hy).pow 4))).mul (hr.pow 2)).mul (hsh.pow 2)).mul
-        (contDiff_const.add ((hr.pow 4).mul (hsh.pow 2)))).add
-        (((((contDiff_const.mul hy).mul (contDiff_const.add (hy.pow 2))).mul hEpEM).mul hsh).mul hch))).add
-    (((contDiff_const.sub (hy.pow 2)).mul (contDiff_const.mul hs2)).mul
-      ((contDiff_const.add hr).add ((contDiff_const.mul (hr.pow 2)).mul hs2)))
-  have hEUs : ContDiff ℝ (⊤ : ℕ∞) EUs := contDiff_const.add ((hr.pow 2).mul hup)
-  have hEVs : ContDiff ℝ (⊤ : ℕ∞) EVs := contDiff_const.add ((hr.pow 4).mul hvp)
-  have hBs : ContDiff ℝ (⊤ : ℕ∞) Bs := hBK.add ((hr.pow 2).mul hdB)
-  have hden : ContDiff ℝ (⊤ : ℕ∞) den := hEUs.mul hBs
-  have hden2 : ContDiff ℝ (⊤ : ℕ∞) den2 := hEUs.mul (contDiff_const.sub (hy.pow 2))
-  have hcombCt : ContDiff ℝ (⊤ : ℕ∞) combCt := (hEUs.mul hdCt).add (hup.mul hCtK)
-  have hf00 : ContDiff ℝ (⊤ : ℕ∞) f00 :=
-    (((contDiff_const.mul (hr.pow 2)).mul
-      ((contDiff_const.mul (((hy.pow 4).add (contDiff_const.mul (hy.pow 2))).sub contDiff_const)).add
-        (((contDiff_const.mul hr).add (hr.pow 2)).mul ((hy.pow 2).sub contDiff_const)))).add
-    ((contDiff_const.mul hdDt).mul (hr.pow 4)))
-  have hf01 : ContDiff ℝ (⊤ : ℕ∞) f01 :=
-    (((contDiff_const.mul ((hy.pow 2).add contDiff_const)).mul hBK).sub
-      ((contDiff_const.mul hdDt).mul (hr.pow 2))).add
-    ((((contDiff_const.mul (hr.pow 2)).mul (contDiff_const.add hr)).mul hcombCt))
-  have hf03 : ContDiff ℝ (⊤ : ℕ∞) f03 :=
-    (((((contDiff_const.mul hr).mul ((hy.pow 2).sub contDiff_const)).mul
-      ((((contDiff_const.add ((contDiff_const.mul hr).mul ((hy.pow 2).add contDiff_const))).add
-        (contDiff_const.mul (hr.pow 2))).add (hr.pow 3)))).add
-      ((contDiff_const.mul hdDt).mul (hr.pow 4))).add
-    (((contDiff_const.mul (hr.pow 3)).mul hcombCt)))
-  have hf11 : ContDiff ℝ (⊤ : ℕ∞) f11 :=
-    ((((((contDiff_const.mul hdDt).sub
-      (((hdA3.mul hr).mul ((contDiff_const.add hr).pow 2)).mul (hEUs.pow 2))).add
-      ((((contDiff_const.mul hBK).mul hdB).add ((hr.pow 2).mul (hdB.pow 2))).mul hEVs)).add
-      (((hBK.pow 2).mul (hr.pow 2)).mul hvp)).sub
-      (((contDiff_const.mul (contDiff_const.add hr)).mul hcombCt))).sub
-    ((((hup.mul (contDiff_const.add ((hr.pow 2).mul hup))).mul hAK).mul
-      ((contDiff_const.add hr).pow 2))))
-  have hf13 : ContDiff ℝ (⊤ : ℕ∞) f13 :=
-    ((((((contDiff_const.mul ((hy.pow 2).sub contDiff_const)).mul hBK).sub
-      ((contDiff_const.mul hdDt).mul (hr.pow 2))).sub
-      (((((contDiff_const.mul (hr.pow 2)).mul (contDiff_const.add hr)).mul
-        (hEUs.pow 2)).mul hdA3))).sub
-      ((((((contDiff_const.mul hup).mul (contDiff_const.add ((hr.pow 2).mul hup))).mul hr).mul
-        (contDiff_const.add hr)).mul hAK))).add
-    ((((contDiff_const.mul hr).mul
-      ((contDiff_const.add (contDiff_const.mul hr)).add (hr.pow 2))).mul hcombCt)))
-  have hf33 : ContDiff ℝ (⊤ : ℕ∞) f33 :=
-    (((((((hy.pow 2).sub contDiff_const).neg.mul
-      ((((contDiff_const.add (contDiff_const.mul hr)).add
-        (((contDiff_const.mul (hr.pow 2)).mul ((hy.pow 2).add contDiff_const)))).add
-        (contDiff_const.mul (hr.pow 3))).add (hr.pow 4))).add
-      (hdDt.mul (hr.pow 4))).sub
-      ((((contDiff_const.mul (hr.pow 3)).mul (hEUs.pow 2)).mul hdA3))).sub
-      (((((contDiff_const.mul (hr.pow 2)).mul hup).mul
-        (contDiff_const.add ((hr.pow 2).mul hup))).mul hAK))).add
-    (((contDiff_const.mul (hr.pow 3)).mul hcombCt)))
-  have hEUs_eq : ∀ x : Vec4, EUs x = Real.exp (2 * weylPotentialU N q (x 1) (x 2)) := by
-    intro x
-    dsimp [EUs, up, U, u2, r, y]
-    rw [weylPotentialU_eq_r_sq_mul]
-    have hm := mul_expSlope (2 * ((x 1) ^ 2 * weylReducedU N q (x 1) (x 2)))
-    linarith
-  have hEVs_eq : ∀ x : Vec4, EVs x = Real.exp (2 * weylPotentialV N q (x 1) (x 2)) := by
-    intro x
-    dsimp [EVs, vp, V, v4, r, y]
-    rw [weylPotentialV_eq_r_pow4_mul]
-    have hm := mul_expSlope (2 * ((x 1) ^ 4 * weylReducedV N q (x 1) (x 2)))
-    linarith
-  have hden2_ne : ∀ x ∈ distortedExtremalKerrDomain4 a₀ N q, den2 x ≠ 0 := by
+  have hden : ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec4 => dekDen a₀ N q (x 1) (x 2)) :=
+    (contDiff_dekDen a₀ N q).comp hpair
+  have hden2 : ContDiff ℝ (⊤ : ℕ∞)
+      (fun x : Vec4 => dekEUs N q (x 1) (x 2) * (1 - (x 2) ^ 2)) :=
+    ((contDiff_dekEUs N q).comp hpair).mul (contDiff_const.sub ((contDiff_coord4 2).pow 2))
+  have hden2_ne : ∀ x ∈ distortedExtremalKerrDomain4 a₀ N q,
+      dekEUs N q (x 1) (x 2) * (1 - (x 2) ^ 2) ≠ 0 := by
     intro x hx
-    dsimp [den2]
-    rw [hEUs_eq x]
-    have hy1 : 1 - (y x) ^ 2 ≠ 0 := by have hlt := abs_lt.mp hx.1; dsimp [y]; nlinarith
+    rw [dekEUs_eq_exp]
+    have hy1 : 1 - (x 2) ^ 2 ≠ 0 := by have hlt := abs_lt.mp hx.1; nlinarith
     exact mul_ne_zero (Real.exp_ne_zero _) hy1
-  have hden_ne : ∀ x ∈ distortedExtremalKerrDomain4 a₀ N q, den x ≠ 0 := by
+  have hden_ne : ∀ x ∈ distortedExtremalKerrDomain4 a₀ N q,
+      dekDen a₀ N q (x 1) (x 2) ≠ 0 := by
     intro x hx
     have hent := (distortedExtremalKerrMetric4_entries a₀ N q x).2.2.2.2.2.1
-    have hg22 : distortedExtremalKerrMetric4 a₀ N q x 2 2 = Bs x * EVs x / den2 x := rfl
-    rw [hg22, hEUs_eq x, hEVs_eq x] at hent
-    dsimp [den2] at hent
-    rw [hEUs_eq x] at hent
+    have hg22 : distortedExtremalKerrMetric4 a₀ N q x 2 2 =
+        dekBs a₀ N q (x 1) (x 2) * dekEVs N q (x 1) (x 2) /
+          (dekEUs N q (x 1) (x 2) * (1 - (x 2) ^ 2)) := rfl
+    rw [hg22, dekEUs_eq_exp, dekEVs_eq_exp] at hent
     have hy1 : 1 - (x 2) ^ 2 ≠ 0 := by have hlt := abs_lt.mp hx.1; nlinarith
     have heu : Real.exp (2 * weylPotentialU N q (x 1) (x 2)) ≠ 0 := Real.exp_ne_zero _
     have hev : Real.exp (2 * weylPotentialV N q (x 1) (x 2)) ≠ 0 := Real.exp_ne_zero _
-    have hBs_eq : Bs x = distortedExtremalKerrB a₀ N q (x 1) (x 2) := by
-      dsimp [y] at hent
-      have hmul : Real.exp (2 * weylPotentialU N q (x 1) (x 2)) * (1 - (x 2) ^ 2) ≠ 0 :=
-        mul_ne_zero heu hy1
-      have h1 := (div_left_inj' hmul).mp hent
-      exact mul_right_cancel₀ hev h1
-    dsimp [den]
-    rw [hEUs_eq x, hBs_eq]
+    have hmul : Real.exp (2 * weylPotentialU N q (x 1) (x 2)) * (1 - (x 2) ^ 2) ≠ 0 :=
+      mul_ne_zero heu hy1
+    have hBs_eq : dekBs a₀ N q (x 1) (x 2) = distortedExtremalKerrB a₀ N q (x 1) (x 2) :=
+      mul_right_cancel₀ hev ((div_left_inj' hmul).mp hent)
+    unfold dekDen
+    rw [dekEUs_eq_exp, hBs_eq]
     exact mul_ne_zero heu (ne_of_gt hx.2)
   revert μ ν
   refine forall_fin4 ?_ ?_ ?_ ?_ <;> refine forall_fin4 ?_ ?_ ?_ ?_ <;>
     dsimp only [distortedExtremalKerrMetric4, Matrix.of_apply, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_fin_one]
-  · exact hf00.contDiffOn.div hden.contDiffOn hden_ne
-  · exact hf01.contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF00 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF01 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
   · exact contDiffOn_const
-  · exact hf03.contDiffOn.div hden.contDiffOn hden_ne
-  · exact hf01.contDiffOn.div hden.contDiffOn hden_ne
-  · exact hf11.contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF03 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF01 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF11 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
   · exact contDiffOn_const
-  · exact hf13.contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF13 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
   · exact contDiffOn_const
   · exact contDiffOn_const
-  · exact (hBs.mul hEVs).contDiffOn.div hden2.contDiffOn hden2_ne
+  · exact (((contDiff_dekBs a₀ N q).comp hpair).mul
+      ((contDiff_dekEVs N q).comp hpair)).contDiffOn.div hden2.contDiffOn hden2_ne
   · exact contDiffOn_const
-  · exact hf03.contDiffOn.div hden.contDiffOn hden_ne
-  · exact hf13.contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF03 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF13 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
   · exact contDiffOn_const
-  · exact hf33.contDiffOn.div hden.contDiffOn hden_ne
+  · exact ((contDiff_dekF33 a₀ N q).comp hpair).contDiffOn.div hden.contDiffOn hden_ne
 
 lemma isSymm_distortedExtremalKerrMetric4 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (x : Vec4) :
     (distortedExtremalKerrMetric4 a₀ N q x).IsSymm := by
