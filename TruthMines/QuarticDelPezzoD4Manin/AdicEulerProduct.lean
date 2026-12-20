@@ -3,11 +3,13 @@ import TruthMines.QuarticDelPezzoD4Manin.HyperbolaSieve
 /-!
 # `σ = 19 / 20` Absolute Convergence of `h_d` and Global Adic Euler Product Identification
 
-This module proves that the degree-`16` Tamagawa Dirichlet cofactor `h_d = A_d * M_d⁻¹` satisfies
-`O_d(p^{-11/20})` decay at low exponents `1 ≤ k ≤ 4` on every good odd prime `p ∤ 2 d` and uniform
-polynomial-geometric bounds across all prime powers `p^k`, yielding `σ = 19 / 20` absolute
-convergence `∑' m, |h_d(m)| / m^{19/20} < ∞` and the global Euler product identity
-`∑' m, h_d(m) / m = eulerProductAdic d`.
+This module proves that on every good odd prime `p ∤ 2 d`, the degree-`16` Tamagawa Dirichlet
+cofactor `h_d = A_d * M_d⁻¹` vanishes at `k = 1` (`h_d(p) = 0`) and satisfies `|h_d(p²)| ≤ 3`,
+`|h_d(p³)| ≤ 4 p`, and `|h_d(p⁴)| ≤ 21 p²`, so that the `σ = 19 / 20`-normalized ratios satisfy
+`|h_d(p^k)| / (p^k)^{19/20} = O(p^{-6/5})` for `1 ≤ k ≤ 4`; combined with uniform
+polynomial-geometric bounds across all prime powers `p^k` (`∑_{k ≥ 5} |h_d(p^k)| / (p^k)^{19/20} = O(p^{-6/5})`),
+this yields `σ = 19 / 20` absolute convergence `∑' m, |h_d(m)| / m^{19/20} < ∞` and the global
+Euler product identity `∑' m, h_d(m) / m = eulerProductAdic d`.
 -/
 
 open Filter MeasureTheory Set Finset Real ArithmeticFunction

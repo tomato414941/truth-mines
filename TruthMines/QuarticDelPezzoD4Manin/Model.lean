@@ -36,15 +36,14 @@ Tschinkel, 2007):
   `x₂² = x₀ (x₃² - d x₀²)` of geometric type `D₄` and arithmetic type `C₃` over `ℚ` (in Lipman's
   classification of non-split rational double points, *Publ. Math. IHÉS* **36** (1969), §24).
   Furthermore, `S_d` is neither toric nor an equivariant compactification of `𝔾_a²` (U. Derenthal
-  and D. Loughran, *Math. Z.* **264** (2010), 789–802, `arXiv:0910.2717`; *J. Math. Sci.* **171**
-  (2010), 714–724). Over `ℚ̄` it is uniquely an equivariant compactification of the weight-`2`
-  semidirect product `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`φ₂(t)(b) = t² b`, acting on the chart `x₁ = 1` via
-  `(b, t) · (t₂, t₃) = (t t₂, t² t₃ + b)`; U. Derenthal and D. Loughran, *Proc. Edinb. Math. Soc.*
-  **58** (2015), 149–168, `arXiv:1212.3518`, Theorem 1 and Lemma 15), which lies outside the
-  harmonic-analysis criterion of S. Tanimoto and Y. Tschinkel (*Contemp. Math.* **566** (2012),
-  119–157, `arXiv:1104.0266`, Theorem 5.1) both because `G = G₂ ≠ G₁` (`ℚˣ / (ℚˣ)²` infinite,
-  yielding infinitely many infinite-dimensional representations in `L²(G₂(ℚ) \ G₂(𝔸_ℚ))`) and
-  because for `¬ IsSquare d` the boundary divisor on `S̃_d` is non-split over `ℚ`.
+  and D. Loughran, *J. Math. Sci.* **171** (2010), 714–724, `arXiv:0910.2717`; cf. U. Derenthal,
+  *Math. Z.* **264** (2010), 789–802). Over `ℚ̄` it is uniquely an equivariant compactification of
+  the weight-`2` semidirect product `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`φ₂(t)(b) = t² b`, acting on the chart
+  `x₁ = 1` via `(b, t) · (t₂, t₃) = (t t₂, t² t₃ + b)`; U. Derenthal and D. Loughran,
+  *Proc. Edinb. Math. Soc.* **58** (2015), 149–168, `arXiv:1212.3518`, Theorem 1 and Lemma 15),
+  whereas for `¬ IsSquare d` the boundary divisor on `S̃_d` is non-split over `ℚ` (placing `S_d`
+  outside the split-boundary semidirect-product results of S. Tanimoto and Y. Tschinkel,
+  *Contemp. Math.* **566** (2012), 119–157, `arXiv:1104.0266`, §5).
 * **Anticanonical polarization and geometric `(-1)`-lines**: By adjunction on the normal complete
   intersection `S_d = V(Q₁, Q_{2,d}) ⊂ ℙ⁴_ℚ`, `-K_{S_d} = 𝒪_{ℙ⁴}(5 - 2 - 2)|_{S_d} = 𝒪_{S_d}(1)` is
   Cartier and very ample of degree `(-K_{S_d})² = 2 · 2 = 4`. The surface `S_{d,ℚ̄}` contains
@@ -63,7 +62,7 @@ Tschinkel, 2007):
   `log B` equal to `ρ(S̃_d) - 1 = 3`), `β(S̃_d) = |H¹(ℚ, Pic(S̃_{d,ℚ̄}))| = 1`, Peyre's effective-cone
   constant is `α(S̃_d) = 1 / 288` (matching the `d = -1` calculation in R. de la Bretèche and
   T. D. Browning, *Math. Proc. Camb. Phil. Soc.* **143** (2007), 579–605, `arXiv:math/0502510`,
-  §5.1, since the `Gal(ℚ(√d)/ℚ)`-permutation module `(Pic(S̃_{d,ℚ̄}), Eff(S̃_{d,ℚ̄}), -K_{S̃_d})` is
+  §2, eq. (2.4) and §5.1, since the `Gal(ℚ(√d)/ℚ)`-permutation module `(Pic(S̃_{d,ℚ̄}), Eff(S̃_{d,ℚ̄}), -K_{S̃_d})` is
   independent of the non-square parameter `d`), and the Artin `L`-function of `Pic(S̃_{d,ℚ̄})` is
   `L(s, Pic(S̃_{d,ℚ̄})) = ζ(s)⁴ L(s, χ_{D_K})²`, where `D_K` is the fundamental discriminant of
   `K = ℚ(√d)`.
@@ -367,7 +366,7 @@ def rationalPointsBoundedHeight (d : ℤ) (B : ℝ) : Set P4 :=
 
 /-- Peyre's effective-cone constant `α(S̃_d) = 1 / 288` on the minimal resolution `S̃_d`
 (`ρ(S̃_d) = 4`, `β(S̃_d) = |H¹(ℚ, Pic(S̃_{d,ℚ̄}))| = 1`; R. de la Bretèche and T. D. Browning,
-*Math. Proc. Camb. Phil. Soc.* **143** (2007), 579–605, `arXiv:math/0502510`, §5.1). -/
+*Math. Proc. Camb. Phil. Soc.* **143** (2007), 579–605, `arXiv:math/0502510`, §2, eq. (2.4)). -/
 def alphaPeyre : ℝ :=
   1 / 288
 

@@ -19,15 +19,17 @@ import TruthMines.QuarticDelPezzoD4Manin.Torsor
 # Local Tamagawa Densities, Quadratic `L(1, χ_{D_K}) > 0`, Euler Product, and `peyreConstant_pos`
 
 This module establishes the archimedean, quadratic-character, and non-archimedean analytic
-properties required for both `peyreConstant_pos` and the Fubini–hyperbola asymptotic in
-`HyperbolaSieve.lean`:
+properties required for `peyreConstant_pos` and for the Euler-product and convolution–Fubini
+asymptotic across `HyperbolaSieve.lean`, `AdicEulerProduct.lean`, and
+`ConvolutionAsymptotic.lean`:
 
 1. **Archimedean height denominator `M_d(t₂, t₃)` and real hyperbolic cusp integrability**:
    Proves `(archHeightDenom d t) ^ (-7/8)` is Lebesgue-integrable on `ℝ × ℝ` for every `d ≠ 0`
-   (handling both compact imaginary-quadratic fibers `d < 0` and unbounded real-quadratic cusps
-   `t₃ = ±√d t₂²` for `d > 0` via a unified translation-invariant `lintegral` majorant), deduces
-   integrability of `(archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k` for `0 ≤ k ≤ 3`,
-   proves the `O_d(B^{-1/8})` exterior tail bound on `{t | B < archHeightDenom d t}`, and proves
+   (and hence for every `¬ IsSquare d`, handling both compact imaginary-quadratic fibers `d < 0`
+   and unbounded real-quadratic cusps `t₃ = ±√d t₂²` for `d > 0` via a unified
+   translation-invariant `lintegral` majorant), deduces integrability of
+   `(archHeightDenom d t)⁻¹ * (Real.log (archHeightDenom d t)) ^ k` for `0 ≤ k ≤ 3`, proves the
+   `O_d(B^{-1/8})` exterior tail bound on `{t | B < archHeightDenom d t}`, and proves
    `0 < omegaInfty d`.
 2. **Quadratic Dirichlet character `χ_{D_K}` (`quadChar d`) and `0 < dirichletLOne d`**:
    Lifts `quadChar d` to a genuine `DirichletCharacter ℂ (fundamentalDisc d).natAbs`, proves

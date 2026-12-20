@@ -4,26 +4,24 @@ import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import TruthMines.QuarticDelPezzoD4Manin.FiberSieve
 
 /-!
-# Arithmetic Convolution Factorization, Adic Euler Product Identification, and Fubini Asymptotic
+# Prime-Power Sub-Torsor Telescope and Degree-`16` Local Dirichlet Cofactor Identity
 
-This module completes the proof of `manin_peyre_error` (`O_d(B (log B)²)`) for the complete
-non-split `D₄` quartic del Pezzo family `S_d ⊂ ℙ⁴_ℚ` (`¬ IsSquare d`):
+This module establishes the prime-power local factorization linking the sieved sub-torsor weights
+`torsorCoeff d n` from `FiberSieve.lean` to Peyre's `p`-adic densities `omegaAdic d p` and
+normalized local Euler factors `localEulerFactor d p` (the global `σ = 19 / 20` Euler product
+convergence and sequential convolution/Fubini asymptotic are proved in `AdicEulerProduct.lean` and
+`ConvolutionAsymptotic.lean`):
 
 1. **Exact prime-power telescope (`∑' k, torsorCoeff d (p ^ k) = omegaAdic d p`)**:
    Evaluates all prime-power sub-torsor fibers `(p^{e_g}, p^{e_{w_1}}, p^{e_{v_2}}, p^{e_{y_1}}, p^{e_{y_2}})`,
    proves non-negativity of `localExponentWeight` and `torsorCoeff`, and telescopes the local
-   generating series at `s = 1` (including primes dividing `2 · squarePart d`) to `omegaAdic d p`.
-2. **Degree-`16` Dirichlet cofactor `h_d = A_d * M_d⁻¹` and global Euler product**:
+   generating series at `s = 1` across every prime `p` (including `p = 2` and primes dividing
+   `squarePart d`) to `omegaAdic d p`.
+2. **Degree-`16` Dirichlet cofactor `h_d = A_d * M_d⁻¹` and local Euler factor identity**:
    Factors `A_d(n) := n · torsorCoeff d n` as `h_d * M_d`, where
    `M_d = f₆ * f₂ * (f₁ * f₃) * (f₄ * f₅)` corresponds to `ζ(s)⁴ L(s, χ_{D_K})²` under the exact
-   weights `(w₁⁴, y₂², g² y₁², v₂³)` and `h_d` is `σ = 19 / 20`-absolutely convergent (`∑ |h_d(m)| / m^{19/20} < ∞`)
-   with `∑' m, h_d(m) / m = eulerProductAdic d`.
-3. **Sequential log-moment summation of `M_d` and `A_d`**:
-   Establishes `∑_{n ≤ X} n · torsorCoeff d n = (1 / 288) L(1, χ_{D_K})² eulerProductAdic d · X (log X)³ + O_d(X (1 + log X)²)`
-   uniformly for all `X ≥ 1`.
-4. **Real cusp Fubini integration and `manin_peyre_error_impl`**:
-   Integrates the `A_d` partial sum against `archHeightDenom d t ≤ B / n` via Tonelli/Fubini and
-   combines with `card_torsorPoints_approx_sum_torsorCoeff` and `card_conicPoints_le`.
+   weights `(w₁⁴, y₂², g² y₁², v₂³)`, and proves the prime-by-prime local factor identity
+   `∑' k, afH d (p ^ k) / (p ^ k : ℝ) = localEulerFactor d p`.
 -/
 
 open Filter MeasureTheory Set Finset Real ArithmeticFunction

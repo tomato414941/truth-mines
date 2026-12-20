@@ -20,11 +20,13 @@ outer positive integer coordinates `(g, w₁, v₂, y₁, y₂)` with
    Every horizontal `y₃`-slice of `fiberDomain` decomposes into `≤ 2` disjoint `OrdConnected`
    intervals in `[-R₃, R₃]` (`R₃ = B / (g w₁² v₂ y₂)`), and every vertical `y₀`-slice is a single
    `OrdConnected` interval in `(0, √B]` (`⊆ [-B, B]`).
-3. **CRT decoupling & prime-power multiplicativity of `resCountY3` and `torsorCoeff`**:
+3. **CRT decoupling, Möbius–Fubini `y₀` sieve, & prime-power multiplicativity of `torsorCoeff`**:
    Proves `y₀`-independence of the `y₃` congruence count modulo `k₄ v₂ y₁²` whenever
-   `Squarefree k₄`, `k₄ ∣ v₂ w₁ y₂`, and `Coprime y₀ (g w₁ v₂ y₁)`, proves coprime multiplicativity
-   of `resCountY3`, `coprimeDensity`, `sieveFactorX4`, `outerTupleWeight`, and `torsorCoeff d`,
-   and bounds `(torsorPoints d B).card` up to `O_d(B log B)`.
+   `Squarefree k₄`, `k₄ ∣ v₂ w₁ y₂`, and `Coprime y₀ (g w₁ v₂ y₁)`, executes the decoupled
+   two-interval `y₃` congruence sieve and Möbius–Fubini `y₀` coprime interval sieve across all
+   outer fibers (each contributing `O_d(B (1 + log B))` aggregated error, hence `O_d(B log B)` for
+   `B ≥ 2`), and proves coprime multiplicativity of `resCountY3`, `coprimeDensity`,
+   `sieveFactorX4`, `outerTupleWeight`, and `torsorCoeff d`.
 -/
 
 open Filter MeasureTheory Set Finset Real ArithmeticFunction

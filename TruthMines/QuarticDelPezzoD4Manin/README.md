@@ -38,10 +38,10 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
   vanishes only at `x₀ = x₃ = 0`. On `x₄ = 1`, eliminating `x₁ = x₃² - d x₀²` gives
   `x₂² = x₀ (x₃² - d x₀²)`: a du Val `D₄` singularity over `ℚ̄` and an arithmetic Lipman `C₃`
   rational double point over `ℚ` (J. Lipman, *Publ. Math. IHÉS* **36** (1969), §24). By U. Derenthal
-  and D. Loughran (*Math. Z.* **264** (2010), 789–802, `arXiv:0910.2717`; *J. Math. Sci.* **171**
-  (2010), 714–724), `S_d` is neither toric nor an equivariant compactification of `𝔾_a²`. Over `ℚ̄`
-  it is uniquely an equivariant compactification of the weight-`2` semidirect product
-  `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`φ₂(t)(b) = t² b`, acting on `x₁ = 1` via
+  and D. Loughran (*J. Math. Sci.* **171** (2010), 714–724, `arXiv:0910.2717`; cf. U. Derenthal,
+  *Math. Z.* **264** (2010), 789–802), `S_d` is neither toric nor an equivariant compactification
+  of `𝔾_a²`. Over `ℚ̄` it is uniquely an equivariant compactification of the weight-`2` semidirect
+  product `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`φ₂(t)(b) = t² b`, acting on `x₁ = 1` via
   `(b, t) · (t₂, t₃) = (t t₂, t² t₃ + b)`; U. Derenthal and D. Loughran, *Proc. Edinb. Math. Soc.*
   **58** (2015), 149–168, `arXiv:1212.3518`, Theorem 1 and Lemma 15).
 * **Anticanonical height and open complement `U_d`**: By adjunction on `S_d = V(Q₁, Q_{2,d}) ⊂ ℙ⁴_ℚ`,
@@ -56,7 +56,8 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
   `Gal(ℚ(√d)/ℚ)` fixes `E₁, E₂` and swaps `E₃ ↔ E₄` and `L_+ ↔ L_-`, giving `Pic(S̃_d) ≅ ℤ⁴`
   (`ρ(S̃_d) = 4`, exponent `ρ(S̃_d) - 1 = 3`), `β(S̃_d) = |H¹(ℚ, Pic(S̃_{d,ℚ̄}))| = 1`,
   `α(S̃_d) = 1 / 288` (`alphaPeyre`; R. de la Bretèche and T. D. Browning,
-  *Math. Proc. Camb. Phil. Soc.* **143** (2007), 579–605, `arXiv:math/0502510`, §5.1), and
+  *Math. Proc. Camb. Phil. Soc.* **143** (2007), 579–605, `arXiv:math/0502510`, §2, eq. (2.4) and
+  §5.1), and
   `L(s, Pic(S̃_{d,ℚ̄})) = ζ(s)⁴ L(s, χ_{D_K})²` where `D_K` (`fundamentalDisc d`) is the fundamental
   discriminant of `K = ℚ(√d)`. Evaluating the real and `p`-adic Leray Tamagawa integrals on the
   open dense full-measure affine chart `x₁ = 1` (`det ∂(Q₁, Q_{2,d}) / ∂(x₀, x₄) = 1`) yields
@@ -90,8 +91,10 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
      such as `d = 18, p = 3`).
    * **Unbounded real hyperbolic cusps (`d > 1`)**: Whereas `x₃² + x₀²` (`d = -1`) has compact
      archimedean fibers, positive non-square `d > 1` produces indefinite fibers `|t₃² - d t₂⁴| ≤ R`
-     along the unbounded cusps `t₃ = ±√d t₂²`, requiring uniform two-interval congruence sieving
-     in `y₃` and cusp-measure decay `Area{M_d(t₂, t₃) ≤ R} ≪_d R^{3/4}`.
+     along the unbounded cusps `t₃ = ±√d t₂²`, handled uniformly via decoupled two-interval
+     congruence sieving in `y₃`, direct Lebesgue integrability of `M_d(t₂, t₃)^{-7/8}` on `ℝ²`
+     (`integrable_archHeightDenom_rpow_neg_seven_eighths`), finite measure of `{M_d(t₂, t₃) ≤ B}`,
+     and the `O_d(B^{-1/8})` log-weighted exterior integral tail bound on `{M_d(t₂, t₃) > B}`.
    * **Arbitrary quadratic discriminants `D_K`**: Handled unconditionally for all `¬ IsSquare d` via
      `L(1, χ_{D_K}) ≠ 0` and `6`-fold real Dirichlet hyperbola convolution without class-number-one
      or unit-group restrictions.
@@ -104,10 +107,9 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
    * Although `S_d` is geometrically an equivariant compactification of the weight-`2` semidirect
      product `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`arXiv:1212.3518`, Lemma 15), the height-zeta method of
      S. Tanimoto and Y. Tschinkel (*Contemp. Math.* **566** (2012), 119–157, `arXiv:1104.0266`,
-     Theorem 5.1) applies only to **`G₁ = 𝔾_a ⋊_{φ₁} 𝔾_m`** compactifications whose boundary
-     consists of **geometrically irreducible** (split) components; on non-split `S_d`, both `G₂ ≠ G₁`
-     (infinitely many infinite-dimensional representations indexed by `ℚˣ / (ℚˣ)²`) and the
-     `Gal(ℚ(√d)/ℚ)`-conjugate non-split boundary place `S_d` outside `[TT12]`.
+     §5) treats equivariant compactifications whose boundary components are geometrically
+     irreducible (split) over the ground field; for `¬ IsSquare d`, the `Gal(ℚ(√d)/ℚ)`-conjugate
+     non-split boundary of `S̃_d` places `S_d` outside `[TT12]`.
 
 ## Module Architecture (`TruthMines/QuarticDelPezzoD4Manin/`)
 
@@ -117,22 +119,25 @@ Directly from local affine charts of `ℙ⁴_ℚ` for any non-square integer `d`
 * `Torsor.lean` (`0 sorry`): Plane-conic `C₀ = {x₀ = x₂ = 0, x₁ x₄ = x₃²}` `O(B)` bound and
   exact `1`-to-`1` bijection between `(U_d \ C₀)(ℚ)` and rational `ℤ`-gcd sub-torsor tuples
   `(g | s_d, w₁, v₂, y₁, y₂, y₀, y₃, ε₂)` across all `¬ IsSquare d`.
-* `LocalDensities.lean` (`0 sorry`): Real cusp integrability, log-moment tail bounds, and strict
-  positivity `0 < omegaInfty d` (for both `d < 0` and `d > 1`), `DirichletCharacter` identification
-  and nonvanishing `0 < dirichletLOne d` with quantitative `O(|D_K| / N)` Abel tail bound, `p`-adic
-  Euler product convergence and positivity `0 < eulerProductAdic d`, and `peyreConstant_pos_impl`.
+* `LocalDensities.lean` (`0 sorry`): Real cusp integrability `M_d^{-7/8} ∈ L¹(ℝ²)` (`d ≠ 0`),
+  `O_d(B^{-1/8})` log-moment exterior tail bounds, and strict positivity `0 < omegaInfty d`
+  (for both `d < 0` and `d > 1`), `DirichletCharacter` identification and nonvanishing
+  `0 < dirichletLOne d` with quantitative `O(|D_K| / N)` Abel tail bound, `p`-adic Euler product
+  convergence and positivity `0 < eulerProductAdic d`, and `peyreConstant_pos_impl`.
 * `FiberSieve.lean` (`0 sorry`): Decoupled `y₃` two-interval congruence sieve across both compact
-  (`d < 0`) and unbounded real hyperbolic cusp (`d > 1`) domains (`O_d(B log B)` error),
-  piecewise-monotone `y₀` coprime Euler–Maclaurin summation (`O_d(B)` error), and Chinese Remainder
-  multiplicative factorization of `torsorCoeff d n`.
+  (`d < 0`) and unbounded real hyperbolic cusp (`d > 1`) domains and Möbius–Fubini `y₀` coprime
+  interval sieve (each aggregating to `O_d(B (1 + log B))`, hence `O_d(B log B)` for `B ≥ 2`),
+  together with Chinese Remainder multiplicative factorization of `torsorCoeff d n`.
 * `HyperbolaSieve.lean` (`0 sorry`): Exact prime-power generating-series telescope
   `∑' k, torsorCoeff d (p ^ k) = omegaAdic d p` across all primes (including `p = 2` and
   `p ∣ squarePart d`), degree-`16` Dirichlet cofactor `afH d = afA d * afMInv d` for
   `ζ(s)⁴ L(s, χ_{D_K})²` under weights `(w₁⁴, y₂², g² y₁², v₂³)`, and local factor identity
   `∑' k, afH d (p ^ k) / p ^ k = localEulerFactor d p`.
-* `AdicEulerProduct.lean` (`0 sorry`): Good-prime cancellation at low exponents `1 ≤ k ≤ 4` for
-  odd primes `p ∤ 2 d`, uniform polynomial-geometric bounds across all prime powers, `σ = 19 / 20`
-  absolute convergence `∑' m, |afH d m| / m^{19/20} < ∞`, and global Euler product identification
+* `AdicEulerProduct.lean` (`0 sorry`): Good-prime cancellation `afH d p = 0` and normalized
+  `σ = 19 / 20`-weighted bounds `|afH d (p ^ k)| / (p ^ k)^{19/20} = O(p^{-6/5})` (`1 ≤ k ≤ 4`) for
+  odd primes `p ∤ 2 d` (`|afH d (p²)| ≤ 3`, `|afH d (p³)| ≤ 4 p`, `|afH d (p⁴)| ≤ 21 p²`), uniform
+  polynomial-geometric bounds across all prime powers, `σ = 19 / 20` absolute convergence
+  `∑' m, |afH d m| / m^{19/20} < ∞`, and global Euler product identification
   `∑' m, afH d m / m = eulerProductAdic d`.
 * `ConvolutionAsymptotic.lean` (`0 sorry`): Quantitative Dirichlet hyperbola bound for
   `1 * χ_{D_K}`, uniform `O_d(1)` log-moment evaluations (`r = 0, 1, 2`), `5`-step sequential
