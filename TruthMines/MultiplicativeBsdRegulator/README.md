@@ -23,12 +23,21 @@ $$
 be the Néron–Tate height Gram determinant (subgroup regulator) of the rank-$r$ free subgroup
 $\Lambda = \bigoplus_{i=1}^r \mathbb Z P_i \subseteq W(\mathbb Q)$. When $P_1, \dots, P_r$ form a
 $\mathbb Z$-basis of $W(\mathbb Q) / W(\mathbb Q)_{\mathrm{tors}}$, $\operatorname{Reg}_{\mathrm{BSD}}(W, P)$
-is the classical Birch–Swinnerton-Dyer regulator $R_{W / \mathbb Q}$ in Silverman's bilinear
-pairing normalization $\langle P, Q \rangle_{\mathrm{NT}} = \hat h_W(P + Q) - \hat h_W(P) - \hat h_W(Q)$
-(*The Arithmetic of Elliptic Curves*, VIII.9; conventions using the halved pairing
-$\frac{1}{2}\langle P, Q \rangle_{\mathrm{NT}}$, as in the BSD leading-term formula and LMFDB's
-tabulated regulator, differ on rank-$r$ Gram determinants by the nonzero rational factor $2^r$,
-leaving transcendence over $\mathbb Q$ invariant); when $\Lambda$ has finite index
+equals the classical Birch–Swinnerton-Dyer and LMFDB regulator $R_{W / \mathbb Q}$: our definition
+combines Silverman's halved quadratic height
+$\hat h_W(P) = \frac{1}{2} \lim_{n \to \infty} 4^{-n} h_{\mathrm{naive}}([2^n] P)$
+(*The Arithmetic of Elliptic Curves*, VIII.9) with the unhalved polarization
+$\langle P, Q \rangle_{\mathrm{NT}} = \hat h_W(P + Q) - \hat h_W(P) - \hat h_W(Q)$
+($\langle P, P \rangle_{\mathrm{NT}} = 2 \hat h_W(P) = \lim_{n \to \infty} 4^{-n} h_{\mathrm{naive}}([2^n] P)$),
+whereas LMFDB's canonical height
+$\hat h_{\mathrm{LMFDB}}(P) = \lim_{n \to \infty} 4^{-n} h_{\mathrm{naive}}([2^n] P) = 2 \hat h_W(P)$
+omits the initial $\frac{1}{2}$ factor and its regulator pairing
+$\frac{1}{2}\bigl(\hat h_{\mathrm{LMFDB}}(P + Q) - \hat h_{\mathrm{LMFDB}}(P) - \hat h_{\mathrm{LMFDB}}(Q)\bigr)$
+halves the polarization, so the factors of $2$ and $\frac{1}{2}$ cancel identically and both the
+bilinear pairings and the basis regulators agree on the nose (conventions that instead apply a
+halved polarization $\frac{1}{2}(\hat h_W(P + Q) - \hat h_W(P) - \hat h_W(Q))$ directly to
+Silverman's halved height $\hat h_W$ differ on rank-$r$ Gram determinants by $2^{-r}$, a nonzero
+rational factor leaving transcendence over $\mathbb Q$ invariant); when $\Lambda$ has finite index
 $d = [W(\mathbb Q) / W(\mathbb Q)_{\mathrm{tors}} : \Lambda]$ at full rank,
 $\operatorname{Reg}_{\mathrm{BSD}}(W, P) = d^2 R_{W / \mathbb Q}$; and when
 $1 \le r < \operatorname{rank} W(\mathbb Q)$, it is the height regulator of the rank-$r$ subgroup
@@ -39,7 +48,8 @@ $\Lambda$.
   every $r \ge 1$, and every $\mathbb Z$-linearly independent family
   $P : \operatorname{Fin} r \to W(\mathbb Q)$, the Néron–Tate height Gram determinant
   $\operatorname{Reg}_{\mathrm{BSD}}(W, P)$ is transcendental over $\mathbb Q$
-  (`Transcendental ℚ (bsdRegulator W P)`). In particular, when $\operatorname{rank} W(\mathbb Q) \ge 1$,
+  (`Transcendental ℚ (bsdRegulator W P)`). In particular, for every elliptic curve $W / \mathbb Q$
+  with $\|j(W)\|_p > 1$ at some prime $p$ and $\operatorname{rank} W(\mathbb Q) \ge 1$,
   the classical Birch–Swinnerton-Dyer regulator $R_{W / \mathbb Q}$—as well as the regulator of
   every non-trivial free subgroup of $W(\mathbb Q)$—is transcendental over $\mathbb Q$.
 * [`transcendental_neronTateHeight_of_multiplicativeReduction`](NeronTateRegulatorTranscendence.lean)
@@ -178,7 +188,9 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
   * Every theorem in the present package is **unconditional** and **kernel-checked in Lean 4** from
     the standard three axioms `{propext, Classical.choice, Quot.sound}` alone. For period-relation
     Galois stability, the proof invokes the already-merged `TruthMines.Core` curve-period theorem
-    `LoopD.DQual.assembled` (`TruthMines/Core/NumberTheory/Transcendence/MixedTate/LoopD/Qual.lean`,
+    `LoopD.DQual.assembled` (declared in
+    `TruthMines/Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean` for the proposition
+    `LoopD.DQual` defined in `TruthMines/Core/NumberTheory/Transcendence/MixedTate/LoopD/Qual.lean`,
     adapted from `openai/math` as documented in `TruthMines/Core/NOTICE`), so the headline theorems
     inherit the trust `main` places in that ported `Core` theorem; the new contribution of
     `TruthMines/MultiplicativeBsdRegulator/` is the complete unconditional arithmetic-analytic
