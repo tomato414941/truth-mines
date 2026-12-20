@@ -10420,6 +10420,451 @@ theorem fullCanonicalU0Aux_pair_point_zero_one_obstruction {n d : ℕ}
   by_contra hgt
   exact hcan.1 ⟨S'', hc'', by omega, hm_lt⟩
 
+/-- **`(0, 0)` Pair-Point Zeroing Obstruction Law
+(`fullCanonicalU0Aux_pair_point_zero_zero_obstruction`)**:
+in any `IsFullCanonicalU0Aux` state `S` (`d + 1 ≤ S.effDim`), specializing `p ← 0` and
+`r := S.partner p ← 0` (`U_zero = {p}`, `V_const = {r}`, `val_V = 0`, cost `3 + 5 = 8`, valid at
+`d + 1 ≤ S.effDim`) forces the resulting semantic cone, dead-gate, auxiliary-collapse, and
+isolated-parameter credits to be at most `7`. -/
+theorem fullCanonicalU0Aux_pair_point_zero_zero_obstruction {n d : ℕ}
+    (S : FairSemiCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim) (hcan : S.IsFullCanonicalU0Aux f)
+    {p : ℕ} (hp : p ∈ S.pairedVars) :
+    let r := S.partner p
+    ∃ (T S' : FairSemiCircuit n) (D : Finset ℕ),
+      let K := T.semConstGates
+      let K_all := K ∪ S.specPinGates {p} {r} ∪ K.biUnion S.gateChildren
+      T.ComputesOnPairs f ∧
+      T.effDim + 1 = S.effDim ∧
+      T.gateVars = S.gateVars ∧
+      T.output.wire = S.output.wire ∧
+      S.specBothNoneGates {p} {r} ⊆ K ∧
+      D ⊆ S.gateVars \ K ∧
+      (∀ u ∈ S.gateVars \ K, S.output.wire ≠ some u → S.gateChildren u ⊆ K ∪ D → u ∈ D) ∧
+      ∀ (A_iso I_iso : Finset ℕ),
+        A_iso ⊆ S.liveAuxVars \ S.specZeroAux {p} {r} →
+        (∀ a ∈ A_iso, S.gateChildren a ⊆ K ∪ D) →
+        I_iso ⊆ S.activeUnpairedParams →
+        (∀ v ∈ I_iso, S.gateChildren v ⊆ K ∪ D) →
+        (K_all ∪ D).card +
+          (S.specZeroAux {p} {r}).card +
+          A_iso.card +
+          (7 * I_iso.card - 6 * S.aliasRankRemOn {p} {r} A_iso I_iso) +
+          4 * S'.qHomFree ≤ 7 := by
+  classical
+  intro r
+  have hr_pv : r ∈ S.pairedVars := S.partner_mem p hp
+  have hr_ne_p : r ≠ p := S.partner_ne p hp
+  have hr_sub : ({r} : Finset ℕ) ⊆ S.activeUnpairedParams ∪ ({p} : Finset ℕ).image S.partner := by
+    rw [Finset.singleton_subset_iff, Finset.image_singleton]
+    exact Finset.mem_union_right _ (Finset.mem_singleton_self r)
+  rcases S.multiSpec_cone_dead_u0AuxVars_psi_bound hdisp hcomp hcan heff
+      {p} (Finset.singleton_subset_iff.mpr hp)
+      (fun z hz => by
+        rw [Finset.mem_singleton] at hz; rw [hz]
+        exact Finset.notMem_singleton.mpr hr_ne_p)
+      {r} hr_sub (by simp; omega) (fun _ => 0)
+      ∅ (Finset.empty_subset _) (by intro _ h; simp at h) (by intro _ h; simp at h) with
+    ⟨T, S', D, hcT, heffT, hgvT, houtT, _,
+      hboth_K, _, hD_sub, hD_closed, _, _, hlt, hbound⟩
+  simp only [Finset.card_singleton, Finset.union_empty] at heffT hboth_K
+  refine ⟨T, S', D, hcT, heffT, hgvT, houtT, hboth_K, hD_sub, hD_closed, ?_⟩
+  intro A_iso I_iso hA_sub hA_iso hI_sub hI_iso
+  have hI_sub' : I_iso ⊆ (S.activeUnpairedParams ∪ ({p} : Finset ℕ).image S.partner) \ {r} := by
+    intro v hv
+    have hva : v ∈ S.activeUnpairedParams := hI_sub hv
+    refine Finset.mem_sdiff.mpr ⟨Finset.mem_union_left _ hva, ?_⟩
+    rw [Finset.mem_singleton]
+    intro hvr
+    exact (Finset.mem_sdiff.mp (Finset.mem_sdiff.mp hva).1).2 (hvr ▸ hr_pv)
+  rcases hbound A_iso I_iso hA_sub hA_iso hI_sub' hI_iso with
+    ⟨_, S'', hc'', hm'', _, hraw, _⟩
+  simp only [Finset.card_singleton] at hraw
+  have hm_lt : S''.fullMeasure < S.fullMeasure :=
+    hm'' ▸ hlt (Or.inl (Finset.singleton_nonempty p))
+  by_contra hgt
+  exact hcan.1 ⟨S'', hc'', by omega, hm_lt⟩
+
+/-- **27-PointAdditive-Sidon Pigeonhole Lower Bound `S.kFree + 3 ≤ d` for `3 ≤ S.numPairs`
+(`kFree_add_three_le_dim_of_u0Unpaired_impulse_zero`)**:
+when `3 ≤ S.numPairs` and `M_{A_live, P_{u_0}} = 0`, the `3³ = 27` points of `Z(P)` on three
+disjoint pairs contain at least `14` points with identical `S.eval` value; since `C(14, 2) = 91 > 64`,
+two distinct `2`-subsets share the same `𝔽₂⁶` pair-sum, yielding four distinct points
+`{a, b, c, a + (b + a) + (c + a)} ⊆ Z(P)` spanning a `2`-dimensional monochromatic affine plane
+that combines with `S.u0UnpairedParams` to force `S.kFree + 3 ≤ d`. -/
+lemma kFree_add_three_le_dim_of_u0Unpaired_impulse_zero {n d : ℕ}
+    (S : FairSemiCircuit n) {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (hnp : 3 ≤ S.numPairs)
+    (hM0 : ∀ a ∈ S.liveAuxVars, ∀ x ∈ S.u0UnpairedParams, S.wireImpulse a x = 0) :
+    S.kFree + 3 ≤ d := by
+  classical
+  have hk2 : S.kFree + 2 ≤ d :=
+    S.kFree_add_two_le_dim_of_u0Unpaired_impulse_zero hdisp hcomp (by omega) hM0
+  have hd2 : 2 ≤ d := by omega
+  have hk_eq := (S.rk0_kFree_rAct_of_u0Unpaired_impulse_zero hM0).2.1
+  by_contra hnot
+  have hd_sub2 : d - 2 ≤ S.u0UnpairedParams.card := by omega
+  -- Extract 3 distinct half-pairs p₀, p₁, p₂ ∈ S.halfPairs
+  rcases Finset.exists_subset_card_eq (show 3 ≤ S.halfPairs.card by simpa [numPairs] using hnp) with
+    ⟨H₃, hH₃_sub, hH₃_card⟩
+  let eqH : Fin 3 ≃ H₃ := (Fintype.equivFinOfCardEq (by simp [hH₃_card])).symm
+  let pVec : Fin 3 → ℕ := fun k => (eqH k).1
+  let rVec : Fin 3 → ℕ := fun k => S.partner (pVec k)
+  have hp_half : ∀ k : Fin 3, pVec k ∈ S.halfPairs := fun k => hH₃_sub (eqH k).2
+  have hp_pv : ∀ k : Fin 3, pVec k ∈ S.pairedVars := fun k => (Finset.mem_filter.mp (hp_half k)).1
+  have hp_lt_r : ∀ k : Fin 3, pVec k < rVec k := fun k => (Finset.mem_filter.mp (hp_half k)).2
+  have hr_pv : ∀ k : Fin 3, rVec k ∈ S.pairedVars := fun k => S.partner_mem (pVec k) (hp_pv k)
+  have hp_inj : Function.Injective pVec := by
+    intro k₁ k₂ hEq
+    exact eqH.injective (Subtype.ext hEq)
+  have hr_inj : Function.Injective rVec := by
+    intro k₁ k₂ hEq
+    have h1 := congrArg S.partner hEq
+    rw [S.partner_invol (pVec k₁) (hp_pv k₁), S.partner_invol (pVec k₂) (hp_pv k₂)] at h1
+    exact hp_inj h1
+  have hp_ne_r : ∀ k₁ k₂ : Fin 3, pVec k₁ ≠ rVec k₂ := by
+    intro k₁ k₂ hEq
+    have hlt1 : pVec k₁ < rVec k₁ := hp_lt_r k₁
+    have hlt2 : pVec k₂ < rVec k₂ := hp_lt_r k₂
+    have hr1 : rVec k₁ = pVec k₂ := by
+      dsimp [rVec] at hEq ⊢
+      rw [hEq, S.partner_invol (pVec k₂) (hp_pv k₂)]
+    omega
+  let bitP : Fin 3 → ZMod 2 := ![0, 1, 0]
+  let bitR : Fin 3 → ZMod 2 := ![0, 0, 1]
+  have hbit_mul : ∀ c : Fin 3, bitP c * bitR c = 0 := by
+    intro c; fin_cases c <;> decide
+  have hbit_inj : ∀ c₁ c₂ : Fin 3, bitP c₁ = bitP c₂ → bitR c₁ = bitR c₂ → c₁ = c₂ := by
+    intro c₁ c₂ h1 h2; fin_cases c₁ <;> fin_cases c₂ <;> simp_all [bitP, bitR]
+  let pt : (Fin 3 → Fin 3) → (ℕ → ZMod 2) := fun τ q =>
+    (∑ k : Fin 3, if q = pVec k then bitP (τ k) else 0) +
+    (∑ k : Fin 3, if q = rVec k then bitR (τ k) else 0)
+  have hpt_p : ∀ (τ : Fin 3 → Fin 3) (k : Fin 3), pt τ (pVec k) = bitP (τ k) := by
+    intro τ k
+    dsimp [pt]
+    rw [Finset.sum_eq_single k
+          (fun j _ hjk => by have hne : pVec k ≠ pVec j := fun h => hjk (hp_inj h.symm); simp [hne])
+          (fun h => (h (Finset.mem_univ k)).elim),
+        Finset.sum_eq_zero (fun j _ => by have hne := hp_ne_r k j; simp [hne])]
+    simp
+  have hpt_r : ∀ (τ : Fin 3 → Fin 3) (k : Fin 3), pt τ (rVec k) = bitR (τ k) := by
+    intro τ k
+    dsimp [pt]
+    rw [Finset.sum_eq_zero (fun j _ => by have hne : rVec k ≠ pVec j := fun h => hp_ne_r j k h.symm; simp [hne]),
+        zero_add,
+        Finset.sum_eq_single k
+          (fun j _ hjk => by have hne : rVec k ≠ rVec j := fun h => hjk (hr_inj h.symm); simp [hne])
+          (fun h => (h (Finset.mem_univ k)).elim)]
+    simp
+  have hpt_out : ∀ (τ : Fin 3 → Fin 3) (q : ℕ),
+      (∀ k, q ≠ pVec k) → (∀ k, q ≠ rVec k) → pt τ q = 0 := by
+    intro τ q hnp_q hnr_q
+    dsimp [pt]
+    rw [Finset.sum_eq_zero (fun k _ => by have hne := hnp_q k; simp [hne]),
+        Finset.sum_eq_zero (fun k _ => by have hne := hnr_q k; simp [hne]), add_zero]
+  have hpt_inj : Function.Injective pt := by
+    intro τ₁ τ₂ hEq
+    funext k
+    have h1 := congrFun hEq (pVec k)
+    have h2 := congrFun hEq (rVec k)
+    rw [hpt_p, hpt_p] at h1
+    rw [hpt_r, hpt_r] at h2
+    exact hbit_inj (τ₁ k) (τ₂ k) h1 h2
+  have hpt_supp : ∀ (τ : Fin 3 → Fin 3) (q : ℕ), q ∉ S.params → pt τ q = 0 := by
+    intro τ q hq
+    exact hpt_out τ q
+      (fun k h => hq (h ▸ S.paired_sub (hp_pv k)))
+      (fun k h => hq (h ▸ S.paired_sub (hr_pv k)))
+  have hpt_z : ∀ τ : Fin 3 → Fin 3, S.inPairZeroSet (pt τ) := by
+    intro τ p hp
+    by_cases hexP : ∃ k : Fin 3, p = pVec k
+    · rcases hexP with ⟨k, rfl⟩
+      change pt τ (pVec k) * pt τ (rVec k) = 0
+      rw [hpt_p, hpt_r]; exact hbit_mul (τ k)
+    · by_cases hexR : ∃ k : Fin 3, p = rVec k
+      · rcases hexR with ⟨k, rfl⟩
+        have hpart_r : S.partner (rVec k) = pVec k := S.partner_invol (pVec k) (hp_pv k)
+        rw [hpart_r, hpt_r, hpt_p, mul_comm]; exact hbit_mul (τ k)
+      · push Not at hexP hexR
+        rw [hpt_out τ p hexP hexR, zero_mul]
+  -- Pigeonhole on 27 points -> monochromatic subset A of size >= 14
+  let U₂₇ : Finset (Fin 3 → Fin 3) := Finset.univ
+  have hU₂₇_card : U₂₇.card = 27 := by simp [U₂₇]
+  let A_zero_ev := U₂₇.filter (fun τ => S.eval (pt τ) = 0)
+  let A_one_ev := U₂₇.filter (fun τ => S.eval (pt τ) ≠ 0)
+  have hsum_27 : A_zero_ev.card + A_one_ev.card = 27 := by
+    have h := Finset.card_filter_add_card_filter_not (s := U₂₇)
+      (fun τ => S.eval (pt τ) = 0)
+    simpa [A_zero_ev, A_one_ev, hU₂₇_card] using h
+  have hex_mono : ∃ (A : Finset (Fin 3 → Fin 3)) (val₀ : ZMod 2),
+      14 ≤ A.card ∧ ∀ τ ∈ A, S.eval (pt τ) = val₀ := by
+    by_cases h14 : 14 ≤ A_zero_ev.card
+    · exact ⟨A_zero_ev, 0, h14, fun τ hτ => (Finset.mem_filter.mp hτ).2⟩
+    · refine ⟨A_one_ev, 1, by omega, fun τ hτ => ?_⟩
+      have hne0 := (Finset.mem_filter.mp hτ).2
+      rcases zmod_two_eq_zero_or_one (S.eval (pt τ)) with h0 | h1
+      · exact (hne0 h0).elim
+      · exact h1
+  rcases hex_mono with ⟨A, val₀, hA_ge14, hA_eval⟩
+  rcases Finset.exists_subset_card_eq hA_ge14 with ⟨A₀, hA₀_sub, hA₀_card⟩
+  let P₂ : Finset (Finset (Fin 3 → Fin 3)) := A₀.powersetCard 2
+  have hP₂_card : P₂.card = 91 := by
+    rw [Finset.card_powersetCard, hA₀_card]; decide
+  let enc : Finset (Fin 3 → Fin 3) → (Fin 3 → ZMod 2 × ZMod 2) :=
+    fun s k => (∑ τ ∈ s, bitP (τ k), ∑ τ ∈ s, bitR (τ k))
+  have hcod_card : (Finset.univ : Finset (Fin 3 → ZMod 2 × ZMod 2)).card = 64 := by
+    rw [Finset.card_univ]; simp
+  have hlt_64_91 : (Finset.univ : Finset (Fin 3 → ZMod 2 × ZMod 2)).card < P₂.card := by
+    rw [hcod_card, hP₂_card]; omega
+  rcases Finset.exists_ne_map_eq_of_card_lt_of_maps_to hlt_64_91
+      (fun s _ => Finset.mem_univ (enc s)) with
+    ⟨s₁, hs₁, s₂, hs₂, hs_ne, henc_eq⟩
+  rcases Finset.mem_powersetCard.mp hs₁ with ⟨hs₁_sub, hs₁_card⟩
+  rcases Finset.mem_powersetCard.mp hs₂ with ⟨hs₂_sub, hs₂_card⟩
+  rcases Finset.card_eq_two.mp hs₁_card with ⟨τa, τb, hne_ab, rfl⟩
+  rcases Finset.card_eq_two.mp hs₂_card with ⟨τc, τd, hne_cd, rfl⟩
+  have hτa_A : τa ∈ A := hA₀_sub (hs₁_sub (Finset.mem_insert_self τa {τb}))
+  have hτb_A : τb ∈ A := hA₀_sub (hs₁_sub (Finset.mem_insert_of_mem (Finset.mem_singleton_self τb)))
+  have hτc_A : τc ∈ A := hA₀_sub (hs₂_sub (Finset.mem_insert_self τc {τd}))
+  have hτd_A : τd ∈ A := hA₀_sub (hs₂_sub (Finset.mem_insert_of_mem (Finset.mem_singleton_self τd)))
+  let a := pt τa
+  let b := pt τb
+  let c := pt τc
+  let d_pt := pt τd
+  have hsum_eq : ∀ q : ℕ, a q + b q = c q + d_pt q := by
+    intro q
+    by_cases hexP : ∃ k : Fin 3, q = pVec k
+    · rcases hexP with ⟨k, rfl⟩
+      have hk := congrArg Prod.fst (congrFun henc_eq k)
+      simp only [enc, Finset.sum_pair hne_ab, Finset.sum_pair hne_cd] at hk
+      simpa [a, b, c, d_pt, hpt_p] using hk
+    · by_cases hexR : ∃ k : Fin 3, q = rVec k
+      · rcases hexR with ⟨k, rfl⟩
+        have hk := congrArg Prod.snd (congrFun henc_eq k)
+        simp only [enc, Finset.sum_pair hne_ab, Finset.sum_pair hne_cd] at hk
+        simpa [a, b, c, d_pt, hpt_r] using hk
+      · push Not at hexP hexR
+        simp [a, b, c, d_pt, hpt_out _ q hexP hexR]
+  have ha_ne_b : a ≠ b := fun h => hne_ab (hpt_inj h)
+  have ha_ne_c : a ≠ c := by
+    intro h
+    have hτac : τa = τc := hpt_inj h
+    have hbd : b = d_pt := by
+      ext q
+      have hsq := hsum_eq q
+      rw [h] at hsq
+      exact add_left_cancel hsq
+    have hτbd : τb = τd := hpt_inj hbd
+    exact hs_ne (by rw [hτac, hτbd])
+  have hb_ne_c_or_ne : b ≠ c := by
+    intro h
+    have hτbc : τb = τc := hpt_inj h
+    have had : a = d_pt := by
+      ext q
+      have hsq := hsum_eq q
+      rw [← h, add_comm (a q) (b q)] at hsq
+      exact add_left_cancel hsq
+    have hτad : τa = τd := hpt_inj had
+    apply hs_ne
+    rw [hτad, hτbc, Finset.pair_comm]
+  -- Build d-dimensional affine map combining {a, b, c, d_pt} with D ⊆ S.u0UnpairedParams
+  rcases Finset.exists_subset_card_eq hd_sub2 with ⟨D, hD_sub, hD_card⟩
+  have hD_par : D ⊆ S.params := fun q hq =>
+    (Finset.mem_sdiff.mp (Finset.mem_inter.mp (hD_sub hq)).1).1
+  have hD_npv : ∀ p ∈ S.pairedVars, p ∉ D := fun p hp hpD =>
+    (Finset.mem_sdiff.mp (Finset.mem_inter.mp (hD_sub hpD)).1).2 hp
+  have hpt_zero_on_D : ∀ (τ : Fin 3 → Fin 3) (q : ℕ), q ∈ D → pt τ q = 0 := by
+    intro τ q hqD
+    exact hpt_out τ q
+      (fun k h => hD_npv (pVec k) (hp_pv k) (h ▸ hqD))
+      (fun k h => hD_npv (rVec k) (hr_pv k) (h ▸ hqD))
+  let i₀ : Fin d := ⟨0, by omega⟩
+  let i₁ : Fin d := ⟨1, by omega⟩
+  have hi₀_ne_i₁ : i₀ ≠ i₁ := by intro h; injection h with h'; omega
+  let S_idx : Finset (Fin d) := (Finset.univ.erase i₀).erase i₁
+  have hS_card : S_idx.card = d - 2 := by
+    have hi₁_mem : i₁ ∈ (Finset.univ : Finset (Fin d)).erase i₀ :=
+      Finset.mem_erase.mpr ⟨hi₀_ne_i₁.symm, Finset.mem_univ i₁⟩
+    rw [Finset.card_erase_of_mem hi₁_mem, Finset.card_erase_of_mem (Finset.mem_univ i₀),
+        Finset.card_univ, Fintype.card_fin]
+    omega
+  let equivD : S_idx ≃ D := Fintype.equivOfCardEq (by simp [hS_card, hD_card])
+  let M : (Fin d → ZMod 2) →ₗ[ZMod 2] (ℕ → ZMod 2) :=
+    { toFun := fun w q =>
+        w i₀ * (b q + a q) + w i₁ * (c q + a q) +
+        if hq : q ∈ D then w (equivD.symm ⟨q, hq⟩).1 else 0
+      map_add' := fun wa wb => by
+        ext q; by_cases hq : q ∈ D <;> simp [hq] <;> ring
+      map_smul' := fun r w => by
+        ext q; by_cases hq : q ∈ D <;> simp [hq] <;> ring }
+  have hM_supp : ∀ (w : Fin d → ZMod 2) (q : ℕ), q ∉ S.params → M w q = 0 := by
+    intro w q hq
+    have hqD : q ∉ D := fun h => hq (hD_par h)
+    simp [M, hqD, a, b, c, hpt_supp _ q hq]
+  have hMinj : Function.Injective M := by
+    intro wa wb hEq
+    have h01 : wa i₀ = wb i₀ ∧ wa i₁ = wb i₁ := by
+      by_contra hnot01
+      let δ0 : ZMod 2 := wa i₀ + wb i₀
+      let δ1 : ZMod 2 := wa i₁ + wb i₁
+      have hlin0 : ∀ q : ℕ, δ0 * (b q + a q) + δ1 * (c q + a q) = 0 := by
+        intro q
+        by_cases hqD : q ∈ D
+        · simp [a, b, c, hpt_zero_on_D _ q hqD]
+        · have hq := congrFun hEq q
+          simp only [M, LinearMap.coe_mk, AddHom.coe_mk, hqD, ↓reduceDIte, add_zero] at hq
+          have hsub : (wa i₀ * (b q + a q) + wa i₁ * (c q + a q)) +
+              (wb i₀ * (b q + a q) + wb i₁ * (c q + a q)) = 0 := by
+            rw [hq, zmod_two_add_self]
+          dsimp [δ0, δ1]
+          have hrng : (wa i₀ + wb i₀) * (b q + a q) + (wa i₁ + wb i₁) * (c q + a q) =
+              (wa i₀ * (b q + a q) + wa i₁ * (c q + a q)) +
+              (wb i₀ * (b q + a q) + wb i₁ * (c q + a q)) := by ring
+          rw [hrng, hsub]
+      have hxy_eq : ∀ x y : ZMod 2, x + y = 0 → x = y := by
+        intro x y h
+        rcases zmod_two_eq_zero_or_one x with rfl | rfl <;>
+        rcases zmod_two_eq_zero_or_one y with rfl | rfl <;>
+        first | rfl | exact absurd h (by decide)
+      rcases zmod_two_eq_zero_or_one δ0 with hδ0 | hδ0 <;>
+      rcases zmod_two_eq_zero_or_one δ1 with hδ1 | hδ1
+      · exact hnot01 ⟨hxy_eq _ _ hδ0, hxy_eq _ _ hδ1⟩
+      · apply ha_ne_c
+        ext q
+        have hq := hlin0 q
+        rw [hδ0, hδ1, zero_mul, one_mul, zero_add] at hq
+        exact (hxy_eq _ _ hq).symm
+      · apply ha_ne_b
+        ext q
+        have hq := hlin0 q
+        rw [hδ0, hδ1, one_mul, zero_mul, add_zero] at hq
+        exact (hxy_eq _ _ hq).symm
+      · apply hb_ne_c_or_ne
+        ext q
+        have hq := hlin0 q
+        rw [hδ0, hδ1, one_mul, one_mul] at hq
+        have hbc : b q + c q = (b q + a q) + (c q + a q) := by
+          have hr : (b q + a q) + (c q + a q) = b q + c q + (a q + a q) := by ring
+          rw [hr, zmod_two_add_self, add_zero]
+        rw [← hbc] at hq
+        exact hxy_eq _ _ hq
+    ext j
+    by_cases hj0 : j = i₀
+    · exact hj0 ▸ h01.1
+    · by_cases hj1 : j = i₁
+      · exact hj1 ▸ h01.2
+      · have hj_mem : j ∈ S_idx :=
+          Finset.mem_erase.mpr ⟨hj1, Finset.mem_erase.mpr ⟨hj0, Finset.mem_univ j⟩⟩
+        let qv := equivD ⟨j, hj_mem⟩
+        have hqD : qv.1 ∈ D := qv.2
+        have h1 := congrFun hEq qv.1
+        have ha0 : a qv.1 = 0 := hpt_zero_on_D τa qv.1 hqD
+        have hb0 : b qv.1 = 0 := hpt_zero_on_D τb qv.1 hqD
+        have hc0 : c qv.1 = 0 := hpt_zero_on_D τc qv.1 hqD
+        have hsym : (equivD.symm ⟨qv.1, hqD⟩).1 = j := by
+          have heq_sub : equivD.symm qv = ⟨j, hj_mem⟩ := equivD.symm_apply_apply ⟨j, hj_mem⟩
+          exact congrArg Subtype.val heq_sub
+        change M wa qv.1 = M wb qv.1 at h1
+        simp only [M, LinearMap.coe_mk, AddHom.coe_mk, ha0, hb0, hc0, add_zero, mul_zero,
+          zero_add, hqD, ↓reduceDIte, hsym] at h1
+        exact h1
+  have hd_pt_eq : ∀ q : ℕ, d_pt q = a q + (b q + a q) + (c q + a q) := by
+    intro q
+    have hsq := hsum_eq q
+    have h1 : c q + d_pt q = a q + b q := hsq.symm
+    have h2 : d_pt q = c q + c q + d_pt q := by rw [zmod_two_add_self, zero_add]
+    have h3 : c q + c q + d_pt q = c q + (c q + d_pt q) := by ring
+    rw [h2, h3, h1]
+    have h4 : a q + (b q + a q) + (c q + a q) = c q + (a q + b q) + (a q + a q) + (a q) - a q := by ring
+    rw [h4, zmod_two_add_self]; ring
+  have hval_not_D : ∀ (w : Fin d → ZMod 2) (q : ℕ), q ∉ D →
+      (a + M w) q =
+        if w i₀ = 0 then (if w i₁ = 0 then a q else c q)
+        else (if w i₁ = 0 then b q else d_pt q) := by
+    intro w q hqD
+    change a q + M w q = _
+    simp only [M, LinearMap.coe_mk, AddHom.coe_mk, hqD, ↓reduceDIte, add_zero]
+    rcases zmod_two_eq_zero_or_one (w i₀) with hw0 | hw0 <;>
+    rcases zmod_two_eq_zero_or_one (w i₁) with hw1 | hw1
+    · simp [hw0, hw1]
+    · simp only [hw0, hw1, zero_mul, one_mul, zero_add, one_ne_zero, ↓reduceIte]
+      have hc1 : a q + (c q + a q) = c q + (a q + a q) := by ring
+      rw [hc1, zmod_two_add_self, add_zero]
+    · simp only [hw0, hw1, one_mul, zero_mul, add_zero, one_ne_zero, ↓reduceIte]
+      have hb1 : a q + (b q + a q) = b q + (a q + a q) := by ring
+      rw [hb1, zmod_two_add_self, add_zero]
+    · simp only [hw0, hw1, one_mul, one_ne_zero, ↓reduceIte]
+      rw [hd_pt_eq q]; ring
+  exact S.false_of_constant_on_param_subspace hdisp hcomp a M (hpt_supp τa) hM_supp hMinj
+    (fun w p hp => by
+      have hpD : p ∉ D := hD_npv p hp
+      have hrD : S.partner p ∉ D := hD_npv (S.partner p) (S.partner_mem p hp)
+      rw [hval_not_D w p hpD, hval_not_D w (S.partner p) hrD]
+      by_cases hw0 : w i₀ = 0 <;> by_cases hw1 : w i₁ = 0 <;>
+      simp [hw0, hw1, a, b, c, d_pt, hpt_z _ p hp])
+    val₀
+    (fun w => by
+      rcases zmod_two_eq_zero_or_one (w i₀) with hw0 | hw0 <;>
+      rcases zmod_two_eq_zero_or_one (w i₁) with hw1 | hw1
+      · rw [← hA_eval τa hτa_A]
+        apply S.eval_eq_of_eq_outside_u0Unpaired hM0
+        intro q hq; rw [hval_not_D w q (fun h => (Finset.mem_sdiff.mp hq).2 (hD_sub h))]
+        simp [hw0, hw1, a]
+      · rw [← hA_eval τc hτc_A]
+        apply S.eval_eq_of_eq_outside_u0Unpaired hM0
+        intro q hq; rw [hval_not_D w q (fun h => (Finset.mem_sdiff.mp hq).2 (hD_sub h))]
+        simp [hw0, hw1, c]
+      · rw [← hA_eval τb hτb_A]
+        apply S.eval_eq_of_eq_outside_u0Unpaired hM0
+        intro q hq; rw [hval_not_D w q (fun h => (Finset.mem_sdiff.mp hq).2 (hD_sub h))]
+        simp [hw0, hw1, b]
+      · rw [← hA_eval τd hτd_A]
+        apply S.eval_eq_of_eq_outside_u0Unpaired hM0
+        intro q hq; rw [hval_not_D w q (fun h => (Finset.mem_sdiff.mp hq).2 (hD_sub h))]
+        simp [hw0, hw1, d_pt])
+
+/-- **Upgraded `+32` Global Budget for `3 ≤ S.numPairs` in `IsFullCanonicalU0Aux`
+(`fullCanonicalU0Aux_plus32_global_budget_le`)**:
+when `3 ≤ S.numPairs`, `S.kFree + 3 ≤ d` upgrades the global budget from `+ 20` to `+ 32`
+(`S.gateVars.card + S.liveAuxVars.card + 32 ≤ 8 * S.numPairs + 5 * S.rAct`), immediately
+eliminating all `(S.rAct = 0, S.numPairs ≤ 4)` profiles (forcing `5 ≤ S.numPairs` whenever
+`S.rAct = 0`). -/
+theorem fullCanonicalU0Aux_plus32_global_budget_le {n d : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (_heff : d + 1 ≤ S.effDim) (hcan : S.IsFullCanonicalU0Aux f)
+    (hpsi_lt : S.psiPotential S.u0AuxVars < -12 * (d : ℤ) + 5)
+    (hnp3 : 3 ≤ S.numPairs) :
+    S.kFree + 3 ≤ d ∧
+    S.gateVars.card + S.liveAuxVars.card + 32 ≤ 8 * S.numPairs + 5 * S.rAct := by
+  have hk3 : S.kFree + 3 ≤ d :=
+    S.kFree_add_three_le_dim_of_u0Unpaired_impulse_zero hdisp hcomp hnp3 hcan.2.2.2.2
+  have hq0 : S.qHomFree = 0 := (S.u0AuxReduced_homFreeHalfPairs_eq_empty hcomp hcan.1).2
+  have hid := S.psiPotential_add_twelve_mul_effDim S.u0AuxVars
+  rw [S.eLive_u0AuxVars_eq_card_liveAuxVars, hq0] at hid
+  have hkr := (S.rk0_kFree_rAct_of_u0Unpaired_impulse_zero hcan.2.2.2.2).2.1
+  have heff_decomp := S.kFree_add_rAct_add_numPairs
+  exact ⟨hk3, by omega⟩
+
+/-- In any `IsFullCanonicalU0Aux` counterexample state `S` with `S.rAct = 0`, at least `5` pairs
+must remain (`5 ≤ S.numPairs`). -/
+theorem fullCanonicalU0Aux_five_le_numPairs_of_rAct_zero {n d : ℕ} (S : FairSemiCircuit n)
+    {f : (Fin n → ZMod 2) → ZMod 2}
+    (hdisp : IsAffineDisperser d f) (hcomp : S.ComputesOnPairs f)
+    (heff : d + 1 ≤ S.effDim) (hcan : S.IsFullCanonicalU0Aux f)
+    (hpsi_lt : S.psiPotential S.u0AuxVars < -12 * (d : ℤ) + 5)
+    (hr0 : S.rAct = 0) :
+    5 ≤ S.numPairs := by
+  have h20 := (S.fullCanonicalU0Aux_strong_global_budget_le hdisp hcomp heff hcan hpsi_lt).2.2
+  have hnp3 : 3 ≤ S.numPairs := by omega
+  have h32 := (S.fullCanonicalU0Aux_plus32_global_budget_le hdisp hcomp heff hcan hpsi_lt hnp3).2
+  rcases S.output_is_nonminimal_gate_of_computes_affineDisperser hdisp hcomp heff with
+    ⟨wOut, hwOut_gv, _, _⟩
+  have hg1 : 1 ≤ S.gateVars.card := Finset.card_pos.mpr ⟨wOut, hwOut_gv⟩
+  omega
+
 end FairSemiCircuit
 
 end TruthMines.PvsNPCircuitReductions
