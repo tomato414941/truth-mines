@@ -36,3 +36,75 @@ All proofs are pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
    - **Cycle components $C$ of $G[L_1]$**: Triangles ($r = 3$) are impossible because $C_4$-freeness forces $\text{deg}_C(x) \le 1$ for all $x \in H$, leaving $\delta(G \setminus C) \ge 3$ and contradicting minimality. Cycles of lengths $r = 4$ and $r = 8$ are power-of-two cycles. Every cycle of length $r \ge 6$ with $r \ne 8$ yields $\lfloor r / 3 \rfloor$ blocks on $H$ satisfying $3r \le 11 \lfloor r/3 \rfloor$ (and $2r \le 7 \lfloor r/3 \rfloor$ when $r$ is even).
    - **Pentagon ($r = 5$) $(H_4, H_5)$ rescue budget**: $C_4$-freeness forces $\text{deg}_C(x) \le 2$ for all $x \in H$, so minimality of $G \setminus C$ forces a vertex $a \in H_4$ adjacent to two consecutive vertices $(v_0, v_1)$ of $C$. The complementary triple $[v_2, v_3, v_4]$ forms a length-$4$ block on $H$. Either an endpoint of $[v_2, v_3, v_4]$ attaches to $H_4$ (consuming $\ge 3$ incident $H_4$-edges, counted in $q_{5,4}$) or both endpoints attach to $H_5$ (consuming $\ge 2$ incident $H_4$-edges and forming an internal-to-$C$ length-$4$ subdivision block on $H_5$, counted in $q_{5,5}$). Thus $3 q_{5,4} + 2 q_{5,5} \le 4 h_4$ and $q_{5,5} \le 2 h_5$.
 3. **Integer Farkas closure**: Combining $\ell_2 + 3 \le 2(h_4 + h_5)$, $B_p + q_{5,4} + q_{5,5} + B_o + 3 \le 2(h_4 + h_5)$, $\ell_{1p} \le 3 B_p + 3\ell_0$, $3\ell_{1co} \le 11 B_o$, $3 q_{5,4} + 2 q_{5,5} \le 4 h_4$, and $q_{5,5} \le 2 h_5$ with weights $(127, 66, 18, 6, 8, 8)$ yields $218 m + 579 \le 418 n$, and parity gives $109 m + 290 \le 209 n$ (and $109 m + 483 \le 209 n$ when $h \ge 6$).
+
+
+## Draft target: cyclic bipartite shores of at most five deficits
+
+`BipartiteShoreTargetConjecture` is a proposition specifying an **unproved Lean
+target**, not an assumption or an established theorem. It excludes proper cyclic
+bipartite subcubic subgraphs of an unrestricted minimum counterexample when the
+total deficit below degree three is at most five, and when it is six with all
+deficient vertices on one side. For an induced shore in an ambient cubic graph,
+the deficit counts the edges leaving the shore. In particular this does not
+exclude tree shores, such as the two ends of an edge.
+
+The range of new interest is the four-edge, five-edge and one-sided six-edge
+cases. [Power-of-two cycles in Petersen covers and sparse graphs, Theorem 7.3
+and Corollary 7.4](https://hexagonmath.org/pdf/2612.01080v1#page=14) already
+give the basic binary suppression and the exclusion up to three edges.
+[Ducoffe and Dumitru](https://arxiv.org/abs/2609.28594) give the underlying
+uniform subdivision reduction. [The four-port residue
+conditions](https://itsdavis.com/solved-conjectures/results/erdos-gyarfas-abelian-covers/four-port-residues/)
+concern lengths through shores, not an exclusion of all cyclic bipartite
+shores in the range above. The related [Lean structural
+theorems](https://github.com/patators-commits/erdos-64-structural) address
+connectivity of bipartite minima, the degree-three partition and two-terminal
+gadget reductions. This target is not the surface-embedding statement in
+[#917](https://github.com/tomato414941/truth-mines/pull/917), and does not solve
+general Erdős Problem #64 or the balanced six-deficit case.
+
+### Proof strategy to formalize
+
+1. Restrict to a component containing a cycle and prune vertices of degree zero
+   or one. This preserves the cycle and never increases the total deficit. The
+   remaining deficient vertices all have degree two.
+2. For at most two deficits, add an edge between same-colour vertices when
+   possible: this creates only odd cycles. If the two deficient vertices have
+   opposite colours and are not adjacent, identify them. There are no common
+   neighbours, and any new cycle is an original odd terminal path. If they
+   are adjacent, remove both and identify their other neighbours instead. These
+   are not adjacent (otherwise there is a four-cycle). The same odd-path
+   argument applies. Every repair yields a smaller graph of minimum degree
+   three. This step, including the adjacent case, is not yet formalized.
+3. Binary compression uses vertices on one side as branch candidates. If the
+   incidence map has a nonzero kernel vector or hits a row unit vector, keep
+   its support. Pair two selected neighbours at each applicable centre on the
+   opposite side. The unit exception loses at most one incidence. Every simple
+   cycle lifts to a simple cycle of twice its length since centres are distinct
+   and disjoint from the branches; a repeated compressed edge is a four-cycle
+   upstairs. Join two copies at the sole degree-two vertex if needed. The
+   comparisons below always choose the no-larger side as branch candidates.
+   The same reduction forbids an omitted degree-two column lying in the image:
+   include that single deficient branch and use the zero-syndrome vector, so
+   there is again at most one degree loss to repair. Reuse the simple
+   subdivision lifting in `SubdivisionReductions.lean`.
+4. Let `A` denote the smaller side and `B` the other side. For `a` and `b`
+   degree-two vertices on the two sides, degree sums give
+   `3 * (|B| - |A|) = b - a`. When there are three deficits,
+   `(a,b)=(0,3)` so the full-rank incidence map has codimension one; a
+   hyperplane omitting all units has even-weight columns, contradicting
+   cubic degree. With four, five or one-sided six deficits the profiles are
+   `(2,2)`, `(1,4)`, `(0,6)`. Restrict columns to cubic vertices of
+   `A`; the codimension is exactly two.
+5. The checked lemma `exists_three_color_boundary_labels` then supplies all
+   three colours at every cubic centre and two different colours at each
+   omitted degree-two centre. Drop one colour and suppress centres to obtain a
+   smaller bipartite graph of the other two colours. The verified lemma
+   `exists_three_color_deletion_with_loss_le` bounds the deficit after the
+   best deletion by `floor(2 * (a + b) / 3)`: each original deficient branch
+   survives two of the choices, and each degree-two centre loses one retained
+   incidence in two choices. Thus four, five and one-sided six deficits reduce
+   respectively to at most two, three and four. In the two latter cases this
+   graph has a cyclic component: with at most three deficits it has an edge
+   from a cubic centre and a forest with an edge needs at least four deficits;
+   with one-sided six all retained branches have degree at least two.
