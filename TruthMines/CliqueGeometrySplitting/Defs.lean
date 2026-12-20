@@ -75,10 +75,6 @@ lemma isSingleton_of_refines {V α β : Type*} {χ' : V → α} {χ : V → β} 
     (href : Refines χ' χ) (hs : IsSingleton χ x₀) : IsSingleton χ' x₀ :=
   fun v hv => hs v (href v x₀ hv)
 
-lemma isDiscrete_of_refines {V α β : Type*} {χ' : V → α} {χ : V → β}
-    (href : Refines χ' χ) (hd : IsDiscrete χ) : IsDiscrete χ' :=
-  fun u v huv => hd (href u v huv)
-
 lemma isVisible_of_refines {V α β : Type*} {χ' : V → α} {χ : V → β} {S : Finset V}
     (href : Refines χ' χ) (hS : IsVisible χ S) : IsVisible χ' S :=
   fun u v huv => hS u v (href u v huv)

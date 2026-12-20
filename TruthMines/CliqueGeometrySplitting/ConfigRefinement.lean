@@ -3,27 +3,24 @@ module
 public import TruthMines.CliqueGeometrySplitting.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.GroupTheory.Perm.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
-# Canonical 1-Dimensional Vertex Refinement and Canonization on Arbitrary-Rank Edge Configurations
+# Canonical 1-Dimensional Vertex Refinement and Automorphism Bounds on Edge Configurations
 
 Isomorphism-equivariant 1-dimensional naive vertex refinement (`cfgWlColor`), stability transfer to
-symmetric color-union graphs, automorphism group bounds, and color-and-orientation-preserving
-combinatorial canonical forms (`ConfigIso`, `cfgCanonicalForm`) on arbitrary-rank edge-colored
-configurations `EdgeConfig V C`:
+symmetric color-union graphs, and configuration automorphism group bounds on arbitrary-rank
+edge-colored configurations `EdgeConfig V C`:
 
 * `cfgWlColor cfg pins`: canonical stable 1-dimensional naive vertex refinement tracking out-neighbor
   color multisets across all constituent colors `e : C` (including asymmetric/oriented colors).
 * `cfgWlColor_refines_wlColor_colorUnionGraph`: `cfgWlColor cfg pins` refines `wlColor` on every
   symmetric color-union graph of `cfg`, transferring geometric discrete splitting on the
   nondominant graph directly to `cfgWlColor`.
-* `card_configAut_le_pow_of_isDiscrete`: discrete `cfgWlColor cfg pins` fixes every configuration
-  automorphism Fixing `pins`, bounding `Nat.card (ConfigAut cfg) ≤ |V|^|pins|`.
-* `ConfigIso` and `nonempty_configIso_iff_cfgCanonicalForm_eq`: complete combinatorial canonical
-  form encoding every ordered pair's original constituent color `cfg.color u v : C`.
+* `ConfigIso`, `cfgWlColor_iso`, `configAut_eq_refl_of_isDiscrete`, and
+  `card_configAut_le_pow_of_isDiscrete`: discrete `cfgWlColor cfg pins` fixes every configuration
+  automorphism fixing `pins`, bounding `Nat.card (ConfigAut cfg) ≤ |V|^|pins|`.
 -/
 
 @[expose] public section
@@ -360,50 +357,6 @@ theorem cfgWlColor_isSingleton_of_mem {V C : Type*} [Fintype V] [DecidableEq V]
     (refines_cfgWlIterColor_le cfg pins (Nat.zero_le (Fintype.card V)))
     (initColor_isSingleton_of_mem hp)
 
-/-- `cfgWlColor cfg pins` is the coarsest configuration-stable coloring in which all vertices of
-`pins` are singletons. -/
-theorem cfgWlColor_minimal {V C α : Type*} [Fintype V] [DecidableEq V]
-    [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) (pins : List V) {χ : V → α}
-    (hSt : IsConfigStable cfg χ) (hPins : ∀ p ∈ pins, IsSingleton χ p) :
-    Refines χ (cfgWlColor cfg pins) := by
-  have href_init : Refines χ (initColor pins) := by
-    intro u v huv
-    by_cases hu : u ∈ pins
-    · have hv : v = u := hPins u hu v huv.symm
-      rw [hv]
-    · have hv : v ∉ pins := fun hvp => hu ((hPins v hvp u huv) ▸ hvp)
-      rw [(initColor_eq_zero_iff pins u).2 hu, (initColor_eq_zero_iff pins v).2 hv]
-  have href_iter : ∀ k : ℕ, Refines χ (cfgWlIterColor cfg pins k) := by
-    intro k
-    induction k with
-    | zero => exact href_init
-    | succ m ih =>
-      intro u v huv
-      have hstep : cfgWlIterColor cfg pins (m + 1) =
-          cfgWlStepColor cfg (cfgWlIterColor cfg pins m) := by
-        simp [cfgWlIterColor, Function.iterate_succ_apply']
-      rw [hstep, cfgWlStepColor_eq_iff]
-      refine ⟨ih u v huv, fun e col => ?_⟩
-      have h := hSt u v huv e (Finset.univ.filter (fun w => cfgWlIterColor cfg pins m w = col))
-        (isVisible_of_refines ih (isVisible_fiber _ col))
-      have hfilt : ∀ x : V,
-          ((Finset.univ.filter (fun w => cfgWlIterColor cfg pins m w = col)).filter
-              (fun w => cfg.color x w = e)) =
-            Finset.univ.filter (fun w => cfg.color x w = e ∧ cfgWlIterColor cfg pins m w = col) := by
-        intro x; ext w; simp [and_comm]
-      rwa [hfilt u, hfilt v] at h
-  exact href_iter (Fintype.card V)
-
-/-- Appending more individualized vertices refines `cfgWlColor`. -/
-theorem cfgWlColor_append_refines {V C : Type*} [Fintype V] [DecidableEq V]
-    [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) (pins more : List V) :
-    Refines (cfgWlColor cfg (pins ++ more)) (cfgWlColor cfg pins) :=
-  cfgWlColor_minimal cfg pins
-    (cfgWlColor_stable cfg (pins ++ more))
-    (fun _ hp => cfgWlColor_isSingleton_of_mem cfg (List.mem_append_left more hp))
-
 /-- Bridge theorem from symmetric color-union graphs to arbitrary-rank configuration refinement:
 `cfgWlColor cfg pins` always refines `wlColor (cfg.colorUnionGraph S ...) pins`. In particular,
 any tuple `pins` that splits a symmetric color-union graph (such as the nondominant graph `G(𝔛)`)
@@ -420,7 +373,7 @@ theorem cfgWlColor_refines_wlColor_colorUnionGraph {V C : Type*} [Fintype V] [De
     (isGraphStable_of_isConfigStable cfg S hNoDiag hSymm (cfgWlColor_stable cfg pins))
     (fun _ hp => cfgWlColor_isSingleton_of_mem cfg hp)
 
-/-! ## Isomorphism Equivariance, Automorphism Bounds, and Configuration Canonical Forms -/
+/-! ## Isomorphism Equivariance and Automorphism Bounds -/
 
 lemma cfgWlStepColor_iso {V W C : Type*} [Fintype V] [Fintype W]
     [DecidableEq V] [DecidableEq W] [Fintype C] [LinearOrder C]
@@ -559,242 +512,5 @@ theorem card_configAut_le_pow_of_isDiscrete {V C : Type*} [Fintype V] [Decidable
     _ = (Fintype.card V) ^ pins.length := by
       rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
 
-/-- Canonical natural-number index of constituent color `e : C` in `Finset.univ.sort (· ≤ ·)`. -/
-def cfgColorIdx {C : Type*} [Fintype C] [LinearOrder C] (e : C) : ℕ :=
-  ((Finset.univ : Finset C).sort (· ≤ ·)).idxOf e
-
-lemma cfgColorIdx_injective {C : Type*} [Fintype C] [LinearOrder C] :
-    Function.Injective (cfgColorIdx : C → ℕ) := by
-  intro e₁ e₂ hEq
-  have h1 : e₁ ∈ (Finset.univ : Finset C).sort (· ≤ ·) :=
-    (Finset.mem_sort (· ≤ ·)).2 (Finset.mem_univ e₁)
-  have h2 : e₂ ∈ (Finset.univ : Finset C).sort (· ≤ ·) :=
-    (Finset.mem_sort (· ≤ ·)).2 (Finset.mem_univ e₂)
-  exact (idxOf_eq_idxOf_of_mem h1 h2).1 hEq
-
-/-- Canonical encoded vertex-and-ordered-pair-color trace of `(cfg, pins)`, recording the exact
-constituent color `cfg.color p.1 p.2 : C` of every ordered vertex pair `(p.1, p.2)`. -/
-def cfgTraceSet {V C : Type*} [Fintype V] [DecidableEq V] [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) (pins : List V) : Finset (List ℕ) :=
-  ((Finset.univ : Finset V).image (fun u => [0, cfgWlColor cfg pins u])) ∪
-    ((Finset.univ ×ˢ Finset.univ).image
-      (fun p : V × V =>
-        [1, cfgWlColor cfg pins p.1, cfgWlColor cfg pins p.2, cfgColorIdx (cfg.color p.1 p.2)]))
-
-/-- Sorted canonical trace list associated to `(cfg, pins)`. -/
-def cfgTraceOfPins {V C : Type*} [Fintype V] [DecidableEq V] [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) (pins : List V) : List (List ℕ) :=
-  (cfgTraceSet cfg pins).sort (· ≤ ·)
-
-/-- All canonical traces produced by discrete `s`-tuples on `cfg` under `cfgWlColor`. -/
-noncomputable def cfgDiscreteTraces {V C : Type*} [Fintype V] [DecidableEq V]
-    [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) (s : ℕ) : Finset (List (List ℕ)) := by
-  classical
-  exact ((Finset.univ : Finset (Fin s → V)).filter
-    (fun f => IsDiscrete (cfgWlColor cfg (List.ofFn f)))).image
-    (fun f => cfgTraceOfPins cfg (List.ofFn f))
-
-/-- Lexicographically minimal color-and-orientation-preserving combinatorial canonical form of an
-arbitrary-rank configuration `cfg : EdgeConfig V C` at individualization budget `s`. -/
-noncomputable def cfgCanonicalForm {V C : Type*} [Fintype V] [DecidableEq V]
-    [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) (s : ℕ) : Option (List (List ℕ)) :=
-  if h : (cfgDiscreteTraces cfg s).Nonempty then some ((cfgDiscreteTraces cfg s).min' h) else none
-
-lemma cfgTraceOfPins_iso {V W C : Type*} [Fintype V] [Fintype W]
-    [DecidableEq V] [DecidableEq W] [Fintype C] [LinearOrder C]
-    {cfg₁ : EdgeConfig V C} {cfg₂ : EdgeConfig W C}
-    (φ : ConfigIso cfg₁ cfg₂) (pins : List V) :
-    cfgTraceOfPins cfg₂ (pins.map φ.toEquiv) = cfgTraceOfPins cfg₁ pins := by
-  unfold cfgTraceOfPins
-  congr 1
-  ext l
-  simp only [cfgTraceSet, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and,
-    Finset.mem_product]
-  constructor
-  · rintro (⟨w, rfl⟩ | ⟨⟨w₁, w₂⟩, rfl⟩)
-    · left
-      refine ⟨φ.toEquiv.symm w, ?_⟩
-      have h := cfgWlColor_iso φ pins (φ.toEquiv.symm w)
-      simp at h
-      rw [h]
-    · right
-      refine ⟨(φ.toEquiv.symm w₁, φ.toEquiv.symm w₂), ?_⟩
-      have h1 := cfgWlColor_iso φ pins (φ.toEquiv.symm w₁)
-      have h2 := cfgWlColor_iso φ pins (φ.toEquiv.symm w₂)
-      have hc := φ.map_color' (φ.toEquiv.symm w₁) (φ.toEquiv.symm w₂)
-      simp at h1 h2 hc
-      rw [h1, h2, hc]
-  · rintro (⟨u, rfl⟩ | ⟨⟨u₁, u₂⟩, rfl⟩)
-    · left
-      exact ⟨φ.toEquiv u, by rw [cfgWlColor_iso φ pins u]⟩
-    · right
-      refine ⟨(φ.toEquiv u₁, φ.toEquiv u₂), ?_⟩
-      dsimp
-      rw [cfgWlColor_iso φ pins u₁, cfgWlColor_iso φ pins u₂]
-      exact congrArg (fun x => [1, cfgWlColor cfg₁ pins u₁, cfgWlColor cfg₁ pins u₂, cfgColorIdx x]) (φ.map_color' u₁ u₂)
-
-lemma configIso_of_cfgTraceOfPins_eq {V W C : Type*} [Fintype V] [Fintype W]
-    [DecidableEq V] [DecidableEq W] [Fintype C] [LinearOrder C]
-    {cfg₁ : EdgeConfig V C} {cfg₂ : EdgeConfig W C}
-    {pins : List V} {qins : List W}
-    (hD₁ : IsDiscrete (cfgWlColor cfg₁ pins)) (hD₂ : IsDiscrete (cfgWlColor cfg₂ qins))
-    (hEq : cfgTraceOfPins cfg₁ pins = cfgTraceOfPins cfg₂ qins) :
-    Nonempty (ConfigIso cfg₁ cfg₂) := by
-  have hSetEq : cfgTraceSet cfg₁ pins = cfgTraceSet cfg₂ qins := by
-    ext l
-    rw [← Finset.mem_sort (r := (· ≤ ·)), ← Finset.mem_sort (r := (· ≤ ·))]
-    change l ∈ cfgTraceOfPins cfg₁ pins ↔ l ∈ cfgTraceOfPins cfg₂ qins
-    rw [hEq]
-  have hColors : (Finset.univ : Finset V).image (cfgWlColor cfg₁ pins) =
-      (Finset.univ : Finset W).image (cfgWlColor cfg₂ qins) := by
-    ext c
-    have hmem₁ : [0, c] ∈ cfgTraceSet cfg₁ pins ↔
-        c ∈ (Finset.univ : Finset V).image (cfgWlColor cfg₁ pins) := by
-      simp [cfgTraceSet]
-    have hmem₂ : [0, c] ∈ cfgTraceSet cfg₂ qins ↔
-        c ∈ (Finset.univ : Finset W).image (cfgWlColor cfg₂ qins) := by
-      simp [cfgTraceSet]
-    rw [← hmem₁, hSetEq, hmem₂]
-  have hexW : ∀ u : V, ∃ w : W, cfgWlColor cfg₂ qins w = cfgWlColor cfg₁ pins u := by
-    intro u
-    have hc : cfgWlColor cfg₁ pins u ∈ (Finset.univ : Finset W).image (cfgWlColor cfg₂ qins) := by
-      rw [← hColors]
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ u)
-    rcases Finset.mem_image.1 hc with ⟨w, _, hw⟩
-    exact ⟨w, hw⟩
-  have hexV : ∀ w : W, ∃ u : V, cfgWlColor cfg₁ pins u = cfgWlColor cfg₂ qins w := by
-    intro w
-    have hc : cfgWlColor cfg₂ qins w ∈ (Finset.univ : Finset V).image (cfgWlColor cfg₁ pins) := by
-      rw [hColors]
-      exact Finset.mem_image_of_mem _ (Finset.mem_univ w)
-    rcases Finset.mem_image.1 hc with ⟨u, _, hu⟩
-    exact ⟨u, hu⟩
-  let toFun : V → W := fun u => Classical.choose (hexW u)
-  let invFun : W → V := fun w => Classical.choose (hexV w)
-  have hto : ∀ u : V, cfgWlColor cfg₂ qins (toFun u) = cfgWlColor cfg₁ pins u :=
-    fun u => Classical.choose_spec (hexW u)
-  have hinv : ∀ w : W, cfgWlColor cfg₁ pins (invFun w) = cfgWlColor cfg₂ qins w :=
-    fun w => Classical.choose_spec (hexV w)
-  refine ⟨{
-    toFun := toFun
-    invFun := invFun
-    left_inv := fun u => hD₁ ((hinv (toFun u)).trans (hto u))
-    right_inv := fun w => hD₂ ((hto (invFun w)).trans (hinv w))
-    map_color' := fun u₁ u₂ => ?_
-  }⟩
-  have hentry :
-      [1, cfgWlColor cfg₁ pins u₁, cfgWlColor cfg₁ pins u₂, cfgColorIdx (cfg₁.color u₁ u₂)] ∈
-        cfgTraceSet cfg₂ qins := by
-    rw [← hSetEq]
-    simp only [cfgTraceSet, Finset.mem_union, Finset.mem_image, Finset.mem_product,
-      Finset.mem_univ, and_self, true_and]
-    exact Or.inr ⟨(u₁, u₂), rfl⟩
-  simp only [cfgTraceSet, Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and,
-    Finset.mem_product, and_self] at hentry
-  rcases hentry with ⟨w, hw⟩ | ⟨⟨w₁, w₂⟩, hw⟩
-  · cases hw
-  · injection hw with _ htail
-    injection htail with hc1 htail2
-    injection htail2 with hc2 hcIdx
-    injection hcIdx with hcIdxVal _
-    have hw₁ : w₁ = toFun u₁ := hD₂ (hc1.trans (hto u₁).symm)
-    have hw₂ : w₂ = toFun u₂ := hD₂ (hc2.trans (hto u₂).symm)
-    subst hw₁; subst hw₂
-    exact cfgColorIdx_injective hcIdxVal
-
-lemma cfgDiscreteTraces_nonempty_of_pins {V C : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    [Fintype C] [LinearOrder C]
-    (cfg : EdgeConfig V C) {pins : List V} {s : ℕ}
-    (hlen : pins.length ≤ s) (hDisc : IsDiscrete (cfgWlColor cfg pins)) :
-    (cfgDiscreteTraces cfg s).Nonempty := by
-  classical
-  let v₀ : V := Classical.arbitrary V
-  let padded : List V := pins ++ List.replicate (s - pins.length) v₀
-  have hplen : padded.length = s := by simp [padded, hlen]
-  let f : Fin s → V := fun i => padded[i.1]'(by rw [hplen]; exact i.2)
-  have hofFn : List.ofFn f = padded := by
-    apply List.ext_getElem
-    · simp [hplen]
-    · intro i _ _
-      simp [f]
-  have hDiscPad : IsDiscrete (cfgWlColor cfg (List.ofFn f)) := by
-    rw [hofFn]
-    exact isDiscrete_of_refines (cfgWlColor_append_refines cfg pins _) hDisc
-  unfold cfgDiscreteTraces
-  refine ⟨cfgTraceOfPins cfg (List.ofFn f), Finset.mem_image.2 ⟨f, ?_, rfl⟩⟩
-  simp [hDiscPad]
-
-/-- Soundness and completeness of `cfgCanonicalForm · s` for color- and orientation-preserving
-isomorphisms (`ConfigIso`) on arbitrary-rank edge-colored configurations whenever `cfg₁` admits a
-discrete `cfgWlColor` tuple of length at most `s`. -/
-theorem nonempty_configIso_iff_cfgCanonicalForm_eq {V W C : Type*}
-    [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [Nonempty V]
-    [Fintype C] [LinearOrder C]
-    (cfg₁ : EdgeConfig V C) (cfg₂ : EdgeConfig W C)
-    {pins : List V} {s : ℕ} (hlen : pins.length ≤ s)
-    (hDisc : IsDiscrete (cfgWlColor cfg₁ pins)) :
-    Nonempty (ConfigIso cfg₁ cfg₂) ↔ cfgCanonicalForm cfg₁ s = cfgCanonicalForm cfg₂ s := by
-  classical
-  have hne₁ : (cfgDiscreteTraces cfg₁ s).Nonempty :=
-    cfgDiscreteTraces_nonempty_of_pins cfg₁ hlen hDisc
-  constructor
-  · rintro ⟨φ⟩
-    have hEqTraces : cfgDiscreteTraces cfg₁ s = cfgDiscreteTraces cfg₂ s := by
-      unfold cfgDiscreteTraces
-      ext t
-      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨f, hdf, rfl⟩
-        refine ⟨φ.toEquiv ∘ f, ?_, ?_⟩
-        · intro w₁ w₂ hw
-          have h1 := cfgWlColor_iso φ (List.ofFn f) (φ.toEquiv.symm w₁)
-          have h2 := cfgWlColor_iso φ (List.ofFn f) (φ.toEquiv.symm w₂)
-          have hmap : (List.ofFn f).map φ.toEquiv = List.ofFn (φ.toEquiv ∘ f) := by simp
-          rw [hmap] at h1 h2
-          simp at h1 h2
-          have hvw : φ.toEquiv.symm w₁ = φ.toEquiv.symm w₂ :=
-            hdf (h1.symm.trans (hw.trans h2))
-          simpa using congrArg φ.toEquiv hvw
-        · have hmap : (List.ofFn f).map φ.toEquiv = List.ofFn (φ.toEquiv ∘ f) := by simp
-          rw [← hmap, cfgTraceOfPins_iso φ (List.ofFn f)]
-      · rintro ⟨g, hdg, rfl⟩
-        refine ⟨φ.symm.toEquiv ∘ g, ?_, ?_⟩
-        · intro u₁ u₂ hu
-          have h1 := cfgWlColor_iso φ.symm (List.ofFn g) (φ.toEquiv u₁)
-          have h2 := cfgWlColor_iso φ.symm (List.ofFn g) (φ.toEquiv u₂)
-          have hmap : (List.ofFn g).map φ.symm.toEquiv = List.ofFn (φ.symm.toEquiv ∘ g) := by simp
-          rw [hmap] at h1 h2
-          have hsymm_apply : ∀ u : V, φ.symm.toEquiv (φ.toEquiv u) = u :=
-            fun u => φ.toEquiv.symm_apply_apply u
-          rw [hsymm_apply u₁] at h1
-          rw [hsymm_apply u₂] at h2
-          have hvw : φ.toEquiv u₁ = φ.toEquiv u₂ := hdg (h1.symm.trans (hu.trans h2))
-          exact φ.toEquiv.injective hvw
-        · have hmap : (List.ofFn g).map φ.symm.toEquiv = List.ofFn (φ.symm.toEquiv ∘ g) := by simp
-          rw [← hmap, cfgTraceOfPins_iso φ.symm (List.ofFn g)]
-    unfold cfgCanonicalForm
-    have hne₂ : (cfgDiscreteTraces cfg₂ s).Nonempty := hEqTraces ▸ hne₁
-    simp [hne₂, hEqTraces]
-  · intro hCanon
-    unfold cfgCanonicalForm at hCanon
-    simp only [hne₁, ↓reduceDIte] at hCanon
-    by_cases hne₂ : (cfgDiscreteTraces cfg₂ s).Nonempty
-    · simp only [hne₂, ↓reduceDIte] at hCanon
-      have hminEq : (cfgDiscreteTraces cfg₁ s).min' hne₁ = (cfgDiscreteTraces cfg₂ s).min' hne₂ :=
-        Option.some.inj hCanon
-      have hmem₁ : (cfgDiscreteTraces cfg₁ s).min' hne₁ ∈ cfgDiscreteTraces cfg₁ s :=
-        Finset.min'_mem _ hne₁
-      have hmem₂ : (cfgDiscreteTraces cfg₂ s).min' hne₂ ∈ cfgDiscreteTraces cfg₂ s :=
-        Finset.min'_mem _ hne₂
-      unfold cfgDiscreteTraces at hmem₁ hmem₂
-      rcases Finset.mem_image.1 hmem₁ with ⟨f, hf, htf⟩
-      rcases Finset.mem_image.1 hmem₂ with ⟨g, hg, htg⟩
-      have hdf : IsDiscrete (cfgWlColor cfg₁ (List.ofFn f)) := (Finset.mem_filter.1 hf).2
-      have hdg : IsDiscrete (cfgWlColor cfg₂ (List.ofFn g)) := (Finset.mem_filter.1 hg).2
-      exact configIso_of_cfgTraceOfPins_eq hdf hdg (htf.trans (hminEq.trans htg.symm))
-    · simp only [hne₂, ↓reduceDIte] at hCanon
-      cases hCanon
 
 end TruthMines.CliqueGeometrySplitting

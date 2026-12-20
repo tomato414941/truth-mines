@@ -262,8 +262,10 @@ lemma card_common_neighbors_of_domColor (cfg : HomogeneousCoherentConfig V C)
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => ?_
   exact cfg.coherent j k huv
 
-/-- Finite version of Sun & Wilmes, `arXiv:1510.02195`, Proposition 7.8 (`n_1 μ ≤ ρ (ρ - 1)`): in every homogeneous
-coherent configuration, `valency domColor * domMu domColor ≤ nondomDeg domColor * (nondomDeg domColor - 1)`. -/
+/-- Exact finite walk-counting bound `n_1 * μ ≤ ρ * (ρ - 1)` for any homogeneous coherent
+configuration and any symmetric non-diagonal reference color `domColor`, sharpening the `n_1 * μ ≤ ρ^2`
+bound proved under `n_1 ≥ |V| / 2` in Sun & Wilmes (`arXiv:1510.02195`, Lemma 5.15; used for
+asymptotic estimates in Proposition 7.8). -/
 theorem dom_valency_mul_mu_le (cfg : HomogeneousCoherentConfig V C) [Nonempty V]
     {domColor : C} (hDomNe : domColor ≠ cfg.diagColor)
     (hDomSymm : cfg.transpose domColor = domColor) :

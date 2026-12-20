@@ -30,8 +30,7 @@ classes in an affine plane of order `q`):
    finite proof of Sun & Wilmes, `arXiv:1510.02195`, Theorem 2.5(b) and Lemma 3.5, which handles
    any regular-tournament line orientation of `T(s)` without needing to rule out its existence).
 4. **Unified High-`λ` Dichotomy (`pcc_high_lambda_dichotomy`, `pcc_high_lambda_dichotomy_of_nondomDeg`,
-   and direct corollaries `pcc_high_lambda_card_aut_dichotomy` and
-   `pcc_high_lambda_canonicalForm_dichotomy`)**:
+   and `ConfigAut` corollary `pcc_high_lambda_card_aut_dichotomy`)**:
    Exempting the rank-3 `T(s)` and `L_2(s)` families, splits every qualifying PCC within
    `pccHighLambdaPinBound |V| lam_min = O((1 + |V| / lam_min^2)^4 log |V|)` pins. In the dense
    regime `lam_min = Ω(√|V|)` with `m ≥ 3` cliques per vertex, this improves the
@@ -2217,7 +2216,7 @@ private lemma rank_four_m_two_exists_discrete_pins
 
 end MTwoRankFourSplitting
 
-/-! ## Main High-`λ` Splitting, Automorphism, and Canonization Dichotomy Theorems -/
+/-! ## Main High-`λ` Splitting and Automorphism Dichotomy Theorems -/
 
 /-- Unified High-`λ` Primitive Coherent Configuration Splitting Dichotomy (with `domColor` allowed
 to be any symmetric non-diagonal color): every primitive coherent configuration `cfg` of arbitrary
@@ -2317,37 +2316,13 @@ theorem pcc_high_lambda_card_aut_dichotomy
       _ ≤ (Fintype.card V) ^ pccHighLambdaPinBound (Fintype.card V) lam_min :=
         Nat.pow_le_pow_right Fintype.card_pos hlen
 
-/-- Direct canonical-form corollary of `pcc_high_lambda_dichotomy`: either `cfg` is a rank-3
-`T(s)` or `L_2(s)` exception, or `cfgCanonicalForm` at depth `pccHighLambdaPinBound |V| lam_min`
-completely decides color-and-orientation-preserving configuration isomorphism
-`ConfigIso cfg.toEdgeConfig cfg₂` against any configuration `cfg₂` over `C`. -/
-theorem pcc_high_lambda_canonicalForm_dichotomy
-    {V W C : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
-    [Fintype W] [DecidableEq W] [Nonempty W] [Fintype C] [LinearOrder C]
-    (cfg : PrimitiveCoherentConfig V C) (cfg₂ : EdgeConfig W C) (domColor : C)
-    (hDomNe : domColor ≠ cfg.diagColor)
-    (hDomSymm : cfg.transpose domColor = domColor)
-    {lam_min : ℕ}
-    (hLamMin : 32 ≤ lam_min)
-    (hLamLB : ∀ i ∈ cfg.nondomColors domColor, lam_min ≤ cfg.nondomLambda domColor i)
-    (hLocal : 64 * cfg.nondomDeg domColor * cfg.domMu domColor ≤ lam_min ^ 2)
-    (hDeg : 8 * (cfg.nondomDeg domColor) ^ 3 ≤ lam_min ^ 4) :
-    (Fintype.card C = 3 ∧
-      IsTriangularOrSquareLattice (cfg.nondominantGraph domColor hDomSymm)) ∨
-    (Nonempty (ConfigIso cfg.toEdgeConfig cfg₂) ↔
-      cfgCanonicalForm cfg.toEdgeConfig (pccHighLambdaPinBound (Fintype.card V) lam_min) =
-      cfgCanonicalForm cfg₂ (pccHighLambdaPinBound (Fintype.card V) lam_min)) := by
-  rcases pcc_high_lambda_dichotomy cfg domColor hDomNe hDomSymm hLamMin hLamLB hLocal hDeg with
-    hExc | ⟨pins, hlen, hDisc⟩
-  · exact Or.inl hExc
-  · exact Or.inr (nonempty_configIso_iff_cfgCanonicalForm_eq cfg.toEdgeConfig cfg₂ hlen hDisc)
 
 /-- `μ`-free high-`λ` splitting dichotomy (covering the asymptotic parameter regime
 `ρ = o(|V|^{2/3})` and `λ_i = Ω(√|V|)` of Sun & Wilmes, `arXiv:1510.02195`, Theorem 2.4,
-Theorem 2.5, Lemma 3.4(b), and Lemma 3.5): combining `dom_valency_mul_mu_le`
-(`n_1 * μ ≤ ρ * (ρ - 1)`, Proposition 7.8) with `64 * ρ ^ 3 ≤ (|V| - 1 - ρ) * lam_min ^ 2`
-discharges the local overlap hypothesis `64 * ρ * μ ≤ lam_min ^ 2`, yielding either the rank-3
-`T(s)` / `L_2(s)` exception or discrete `cfgWlColor` splitting within
+Theorem 2.5, Lemma 3.4(b), and Lemma 3.5): combining our finite sharpening `dom_valency_mul_mu_le`
+(`n_1 * μ ≤ ρ * (ρ - 1)`, sharpening Lemma 5.15 / Proposition 7.8 of `arXiv:1510.02195`) with
+`64 * ρ ^ 3 ≤ (|V| - 1 - ρ) * lam_min ^ 2` discharges `64 * ρ * μ ≤ lam_min ^ 2`, yielding either
+the rank-3 `T(s)` / `L_2(s)` exception or discrete `cfgWlColor` splitting within
 `pccHighLambdaPinBound |V| lam_min` pins. -/
 theorem pcc_high_lambda_dichotomy_of_nondomDeg
     {V C : Type*} [Fintype V] [DecidableEq V] [Nonempty V] [Fintype C] [LinearOrder C]
