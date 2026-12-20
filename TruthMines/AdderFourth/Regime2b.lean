@@ -8,8 +8,8 @@ public import Mathlib.Analysis.MeanInequalities
 /-!
 # Gu's Conjecture 5.4 for h = 4 in Regime 2b: a ∈ [4/3, 3/2]
 
-Proves Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 1`, and all `a ∈ [4/3, 3/2]`
-(`b = a - 1 ∈ [1/3, 1/2]`, dual exponent `q = 1 + 1/b ∈ [3, 4]`) by combining:
+Proves `kernel3_bounded_regime2b` (for Gu's Conjecture 5.4 at `h = 4`, all `n ≥ 0`, and all
+`a ∈ [4/3, 3/2]`, `b = a - 1 ∈ [1/3, 1/2]`, dual exponent `q = 1 + 1/b ∈ [3, 4]`) by combining:
 1. The pointwise Young + chord bound `t^(1+s) ≤ cA(s) + cB(s) t^2` (`s = q - 3 ∈ [0, 1]`),
    which eliminates all fractional powers and odd symmetry terms from the second-derivative
    inequality in `Param.bounded_of_second_deriv`.

@@ -8,8 +8,8 @@ public import Mathlib.Analysis.MeanInequalities
 /-!
 # Gu's Conjecture 5.4 for h = 4 in Regime 2a: a ∈ [61/50, 4/3]
 
-Proves Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 1`, and all `a ∈ [61/50, 4/3]`
-(`b = a - 1 ∈ [11/50, 1/3]`, dual exponent `q = 1 + 1/b ∈ [4, 61/11]`) by combining:
+Proves `kernel3_bounded_regime2a` (for Gu's Conjecture 5.4 at `h = 4`, all `n ≥ 0`, and all
+`a ∈ [61/50, 4/3]`, `b = a - 1 ∈ [11/50, 1/3]`, dual exponent `q = 1 + 1/b ∈ [4, 61/11]`) by combining:
 1. The pointwise Young bound `t^(2+s) ≤ (1 - s/2) t^2 + (s/2) t^4` (`s = q - 4 ∈ [0, 2]`),
    which eliminates all fractional powers from the second-derivative inequality in
    `Param.bounded_of_second_deriv`.

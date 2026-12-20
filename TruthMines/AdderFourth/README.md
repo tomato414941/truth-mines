@@ -15,19 +15,21 @@ coordinates of $p$. Independent uniform words on $\{0,1\}^n$ attain equality.
 model in [BinaryAdder.lean](../Core/InformationTheory/BinaryAdder.lean).
 
 This resolves the four-summand intermediate-order range ($h=4,1<a\le2$) of
-[Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21). Whereas
+[Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21) for all
+dimensions $n\ge0$. Whereas
 [Ajjanagadde and Polyanskiy's Conjecture 1](https://people.lids.mit.edu/yp/homepage/data/addermac_allerton.pdf#page=1)
 concerned two independent, potentially different binary-vector laws on
 $\{0,1\}^n$ at orders $0\le a<1$ (with their Proposition 1 proving the scalar
 case), Gu posed the $h$-fold common-law binary-vector problem across all
-$h\ge2$ and $0\le a\le2$, proving the collision endpoint $a=2$ in
-Proposition 3.8 and noting the Shannon case $a=1$ separately in Remark 5.5.
-Together with [ManyAdder](../ManyAdder/README.md) ($0\le a<1$ for all $h$,
-arbitrary independent laws), Gu's Remark 5.5 ($a=1$),
-[AdderSquare](../AdderSquare/README.md) ($h=2,1<a\le2$), and
-[AdderCube](../AdderCube/README.md) ($h=3,1<a\le2$), Gu's Conjecture 5.4 is
-now settled across $0\le a\le2$ for up to four summands, leaving $h\ge5$ at
-intermediate orders $1<a<2$ open.
+$h\ge2$ and $0\le a\le2$, presenting Yury Polyanskiy's proof of the collision
+endpoint $a=2$ in [Proposition 3.8](https://arxiv.org/pdf/1809.07364#page=13)
+and noting the Shannon case $a=1$ separately in Remark 5.5. Together with the
+formalized results in [ManyAdder](../ManyAdder/README.md) ($0\le a<1$ for all
+$h$, arbitrary independent laws), [AdderSquare](../AdderSquare/README.md)
+($h=2,1<a\le2$), and [AdderCube](../AdderCube/README.md) ($h=3,1<a\le2$), plus
+the Shannon endpoint $a=1$ cited from Gu's Remark 5.5 (not formalized in this
+repository), Gu's Conjecture 5.4 is settled across $0\le a\le2$ for up to four
+summands, leaving $h\ge5$ at intermediate orders $1<a<2$ open.
 
 ## Factored PSD-kernel tensorization and Hölder duality
 
@@ -47,14 +49,18 @@ $E_n(F_4)\le(C^n\|F_4\|_{\ell^a})^2$ whenever the unnormalized dual operator
 bound
 
 $$
-\|W^\top w\|_{\ell^q}\le C\|w\|_{\ell^2},
+\|W^\top w\|_{\ell^q}\le C\|w\|_{\ell^2}\quad(\forall w\in\mathbb R^m),
 \qquad C=16\,Z^{-1/a}=(16/Z)Z^{1/q},
 $$
 
-holds with equality on the fair binomial vector, yielding
-$\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$ for all dimensions $n\ge1$. For symmetric
-imaginary random phases $u$ evaluated at $(1-u,1+u)$, `imagKernel`
-automatically supplies both PSD factorizations $K$ and $R$.
+holds ($m=4$ in Regimes 1–2, $m=6$ in Regime 3; equivalent by Hölder duality to
+the primal bound $\|Wf\|_{\ell^2}\le C\|f\|_{\ell^a}$) and the primal inequality
+attains equality $\|Wf^\star\|_{\ell^2}=C\|f^\star\|_{\ell^a}$ (`Kernel.Attains`
+in [LogConvex.lean](LogConvex.lean)) on the five-point fair binomial vector
+$f^\star=(1,4,6,4,1)/16$, yielding $\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$ for all
+dimensions $n\ge0$. For symmetric imaginary random phases $u$ evaluated at
+$(1-u,1+u)$, `imagKernel` automatically supplies both PSD factorizations $K$
+and $R$.
 
 ## Five-regime partition of $a\in(1,2]$
 
@@ -96,3 +102,12 @@ closed regimes:
    affine-arithmetic certificates (`Regime3Cert00.lean`–`Regime3Cert31.lean`)
    across high-$|u_1|$, Pythagorean mid-$|u_1|$, and quadratic Taylor
    low-$|u_1|$ bands.
+
+## Verification and build profile
+
+All certificates in Regimes 1, 2, and 3 are evaluated purely inside the Lean 4
+kernel (`decide +kernel`, `0 native_decide`, no external artifacts). Build the
+certificate shards single-threaded (`LEAN_NUM_THREADS=1`): individual
+`Regime3Cert*` modules peak at roughly $5.2\text{ GiB}$ RSS ($\sim 10$–$16$
+minutes each), and the full 105-module DAG completes in roughly $45$ minutes of
+wall time across 8 parallel CI shards.

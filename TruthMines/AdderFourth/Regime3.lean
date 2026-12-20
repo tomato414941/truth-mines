@@ -36,7 +36,7 @@ public import TruthMines.AdderFourth.Regime3Cert30
 public import TruthMines.AdderFourth.Regime3Cert31
 
 /-!
-# Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 1`, and `a ∈ [17/10, 2]`
+# Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 0`, and `a ∈ [17/10, 2]`
 
 Combines the analytic `a = 2` (`b = 1`) 6-point dual kernel bound `κ6_at_two` with the 32
 sharded `S³ × S¹` stereographic affine-arithmetic certificates `Regime3Cert00`–`Regime3Cert31`

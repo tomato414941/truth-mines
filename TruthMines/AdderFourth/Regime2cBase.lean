@@ -5,9 +5,10 @@ public import TruthMines.AdderFourth.Affine
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 1`, and `a ∈ [3/2, 17/10]`
+# Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 0`, and `a ∈ [3/2, 17/10]`
 
-Proves `TruthMines.AdderFourth.Regime2c.uniform_maximizes_regime2c` using the 3-point
+Supplies the three-band curvature and Bernstein verification infrastructure used by
+`TruthMines.AdderFourth.Regime2c.kernel3_bounded_regime2c` for the 3-point
 imaginary-multiplier kernel `Param.kernel3` on `b = a - 1 ∈ [1/2, 7/10]` (`q ∈ [17/7, 3]`,
 `s = q - 2 ∈ [3/7, 1]`).
 

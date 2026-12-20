@@ -7,10 +7,10 @@ public import TruthMines.AdderFourth.Regime2cCert2
 public import TruthMines.AdderFourth.Regime2cCert3
 
 /-!
-# Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 1`, and `a ∈ [3/2, 17/10]`
+# Gu's Conjecture 5.4 for `h = 4`, all `n ≥ 0`, and `a ∈ [3/2, 17/10]`
 
 Combines `Regime2cBase` and the four parallel certificate shards `Regime2cCert0`–`Regime2cCert3`
-to prove `uniform_maximizes_regime2c`.
+to prove `kernel3_bounded_regime2c`.
 -/
 
 @[expose] public section
