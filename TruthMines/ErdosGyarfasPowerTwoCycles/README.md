@@ -214,3 +214,45 @@ study the stronger exclusion of cycles divisible by four under matching
 hypotheses. The reduction here uses only a balanced six-deficit
 bipartite input without dyadic cycles; it does not eliminate
 general two-defect graphs or prove Erdős Problem #64.
+
+### Compact two-defect witnesses and narrow bipartite interfaces
+
+A **compact two-defect witness** has order `m` with `2 * m < n`, is
+dyadic-cycle-free, and is cubic except at two degree-two vertices.
+`TwoDefectBipartization.lean` proves that such a witness on at least
+twelve vertices that can be made bipartite by deleting two vertices
+yields a strictly smaller witness on at most `ceil(m / 3)` vertices.
+The balanced-six descent applies after deleting an adjacent pair;
+for a nonadjacent pair, restoring both vertices using majority
+colours loses at most two edges. This is a descent for large witnesses,
+not a claim of nonexistence.
+
+`TwoDefectCover.lean` proves that deleting a degree-two port and taking
+the bipartite double cover either produces a dyadic cycle **in the
+cover** or yields a two-defect witness of order at most `2 * m / 3`.
+A dyadic cycle in a cover need not project to a simple cycle.
+Adjacent degree-two ports can also be removed together, yielding a
+strictly smaller witness. `TwoDefectCuts.lean` shows that for an
+order-minimum compact two-defect witness, every proper nonempty shore
+has at least three total cut edges plus intrinsic deficits. A
+two-edge cut therefore puts one original defect on each side.
+[Power-of-two cycles in Petersen covers and sparse graphs, §6](https://hexagonmath.org/pdf/2612.01080v1#page=10)
+already uses two-defect witnesses and proves their minimum
+biconnectivity; the cover descent and quantitative bipartization
+descent here use the balanced-six result.
+
+`ThinBipartiteInterface.lean` treats arbitrary degrees: discard
+interface vertices retaining at most one incidence, leaving at most
+one unit of total positive deficit for each interface vertex.
+With at most three shared vertices and enough ordinary vertices,
+this gives an impossible bipartite shore. It also proves a
+three-edge-cut consequence: a nonempty bipartite shore with cut
+size at most three has order plus two at most that cut size.
+In particular a bipartizing apex cannot lie across a cut of size
+at most three from a shore of at least two vertices.
+
+`UniqueHighApexTrim.lean` rules out degree eight when the bipartizing
+vertex is the only high-degree vertex. Keeping three same-coloured
+contacts leaves an otherwise spanning bipartite subcubic graph with
+exactly five units of deficit. The theorem does not rule out
+degree eight when other high-degree vertices remain.

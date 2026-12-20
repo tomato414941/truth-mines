@@ -91,7 +91,7 @@ theorem two_defect_port_deleted_cover_or_smaller {n : ℕ}
     change subcubicDeficit K' + _ = subcubicDeficit K + ∑ y ∈ ({x} : Finset V), degIn K S y at he
     rw [Finset.sum_singleton, Finset.sum_singleton, hDef, hx] at he
     have hDeg := degIn_complement_add_inside K {x} x
-    have hNone : degIn K {x} x = 0 := by simp [degIn, show ¬ K.Adj x x from fun h => (K.ne_of_adj h) rfl]
+    have hNone : degIn K {x} x = 0 := by simp [degIn]
     rw [hNone, add_zero, hx] at hDeg
     change degIn K S x = 2 at hDeg
     omega
@@ -107,5 +107,82 @@ theorem two_defect_port_deleted_cover_or_smaller {n : ℕ}
   refine ⟨↥T, inferInstance, J, iJ, ?_, hNoJ, hShape⟩
   rw [Fintype.card_coe]
   omega
+
+
+/-- Adjacent degree-two ports of a compact dyadic-free two-defect graph
+can both be removed, preserving the two-defect profile. -/
+theorem adjacent_two_defect_ports_reduce {n : ℕ}
+    {Gmin : SimpleGraph (Fin n)} [DecidableRel Gmin.Adj]
+    (hG : IsMinimalErdosGyarfasCounterexample Gmin)
+    {V : Type u} [Fintype V] [DecidableEq V] {K : SimpleGraph V} [DecidableRel K.Adj]
+    (hOrder : 2 * Fintype.card V < n) (hNo : ¬ HasPowerOfTwoCycle K)
+    (hSub : ∀ v, K.degree v ≤ 3) (hDef : subcubicDeficit K = 2)
+    {x y : V} (hxy : K.Adj x y) (hx : K.degree x = 2) (hy : K.degree y = 2) :
+    ∃ (W : Type u) (_ : Fintype W) (J : SimpleGraph W) (_ : DecidableRel J.Adj),
+      Fintype.card W + 2 = Fintype.card V ∧ ¬ HasPowerOfTwoCycle J ∧
+      ∃ a b, a ≠ b ∧ J.degree a = 2 ∧ J.degree b = 2 ∧
+        ∀ v, v ≠ a → v ≠ b → J.degree v = 3 := by
+  classical
+  let D : Finset V := {x, y}
+  let S : Finset V := Finset.univ \ D
+  let J := K.induce (S : Set V)
+  have hD : D.card = 2 := by simp [D, hxy.ne]
+  have hLarge := K.degree_lt_card_verts x
+  rw [hx] at hLarge
+  have hSize : Fintype.card ↥(S : Set V) + 2 = Fintype.card V := by
+    rw [← Set.toFinset_card, Finset.toFinset_coe]
+    change (Finset.univ \ D).card + 2 = _
+    rw [Finset.card_sdiff_of_subset (Finset.subset_univ _), Finset.card_univ, hD]
+    omega
+  let _ : Nonempty ↥(S : Set V) := Fintype.card_pos_iff.mp (by omega)
+  have hSubJ (v : ↥(S : Set V)) : J.degree v ≤ 3 := by
+    have he := degree_induce_complement_add_inside K D v
+    change J.degree v + _ = _ at he
+    have hh := hSub v.1
+    omega
+  have hLeft : degIn K D x = 1 := by
+    have he : D.filter (K.Adj x) = {y} := by
+      ext z
+      by_cases hz : z = x
+      · subst z
+        simp [D, hxy.ne]
+      · by_cases hzy : z = y
+        · subst z
+          simp [D, hxy]
+        · simp [D, hz, hzy]
+    rw [degIn, he, Finset.card_singleton]
+  have hRight : degIn K D y = 1 := by
+    have he : D.filter (K.Adj y) = {x} := by
+      ext z
+      by_cases hz : z = y
+      · subst z
+        simp [D, hxy.ne.symm]
+      · by_cases hzx : z = x
+        · subst z
+          simp [D, hxy.symm]
+        · simp [D, hz, hzx]
+    rw [degIn, he, Finset.card_singleton]
+  have hOutX : degIn K S x = 1 := by
+    have he := degIn_complement_add_inside K D x
+    change degIn K S x + _ = _ at he
+    rw [hLeft, hx] at he
+    omega
+  have hOutY : degIn K S y = 1 := by
+    have he := degIn_complement_add_inside K D y
+    change degIn K S y + _ = _ at he
+    rw [hRight, hy] at he
+    omega
+  have hJ : subcubicDeficit J = 2 := by
+    have he := deficit_induce_complement_add_removed K hSub D
+    change subcubicDeficit J + _ = subcubicDeficit K + ∑ v ∈ D, degIn K S v at he
+    rw [hDef] at he
+    have hmem : x ∉ ({y} : Finset V) := Finset.notMem_singleton.mpr hxy.ne
+    dsimp only [D] at he
+    rw [Finset.sum_insert hmem, Finset.sum_insert hmem, Finset.sum_singleton,
+      Finset.sum_singleton, hOutX, hOutY, hx, hy] at he
+    omega
+  have hNoJ : ¬ HasPowerOfTwoCycle J := no_powerOfTwoCycle_induce hNo
+  exact ⟨↥(S : Set V), inferInstance, J, inferInstance, hSize, hNoJ,
+    small_subcubic_deficit_two_is_exact hG (by omega) hNoJ hSubJ hJ.le⟩
 
 end TruthMines.ErdosGyarfasPowerTwoCycles
