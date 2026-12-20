@@ -42,10 +42,12 @@ All proofs are pure-kernel Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
 
 The early-draft specification `BipartiteShoreTargetConjecture` is proved
 as `bipartiteShoreTargetConjecture_proved` in `BipartiteShoreTheorem.lean`.
-The stronger statement `vertex_minimum_excludes_subcubic_bipartite_small_deficit`
-requires only that the auxiliary graph be dyadic-free and of order at most
-that of the vertex-minimum counterexample; it need not embed into the
-counterexample.
+The stronger statement
+`vertex_minimum_excludes_subcubic_bipartite_small_deficit_of_order`
+applies to a dyadic-free auxiliary graph of order `m` whenever
+`2 * m + 6 < 3 * n`, where `n` is the unrestricted vertex minimum.
+The auxiliary graph need not embed into the counterexample; in particular
+it may have the same order or even be larger.
 It excludes cyclic bipartite subcubic graphs with total deficit at most
 five, or at most six with all deficient vertices on one side. For an
 induced shore in a cubic graph the deficit counts edges crossing the cut.
@@ -89,10 +91,14 @@ general Erdős Problem #64 or the balanced six-deficit case.
    The same reduction forbids an omitted degree-two column lying in the image:
    include that single deficient branch and use the zero-syndrome vector, so
    there is again at most one degree loss to repair. Only the actual support
-   must be below half the minimum order. For the balanced four-deficit
-   profile the omitted-column test retains at most the cubic branch vertices
-   and one of the two deficient vertices. This is strictly below half the
-   minimum order even when the bipartite graph has that order. Reuse the simple
+   must be below half the minimum order. If there are `b` rows and the
+   selected support has size `s`, counting the retained incidences on
+   both sides gives `3 * s <= 2 * b + 1`: all but at most one row has
+   even weight at most two, or all rows are even with one deficient
+   selected branch. Since the total deficit is at most six, the smaller
+   part has at least `b - 2` vertices. Thus
+   `4 * b + 2 <= 2 * m + 6 < 3 * n`, giving the strict half-order bound
+   in both the kernel/unit test and the omitted-column test. Reuse the simple
    subdivision lifting in `SubdivisionReductions.lean`.
 4. Let `A` denote the smaller side and `B` the other side. For `a` and `b`
    degree-two vertices on the two sides, degree sums give

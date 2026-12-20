@@ -55,15 +55,15 @@ theorem binary_card_add_two_le_of_three_entry_column {A B : Type*} [Fintype A] [
 
 /-- A small nonempty set of cubic columns cannot have only one more row
 than columns when each row has valence at most three. -/
-theorem counterexample_cubic_incidence_add_two_le_rows {n : ℕ} {Gmin : SimpleGraph (Fin n)}
+theorem counterexample_cubic_incidence_add_two_le_rows_of_order {n : ℕ} {Gmin : SimpleGraph (Fin n)}
     [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
     {V : Type*} [DecidableEq V] {H : SimpleGraph V} (hno : ¬ HasPowerOfTwoCycle H)
-    {S T : Finset V} (hout : ∀ v ∈ T, v ∉ S) (hsize : 2 * S.card < n)
+    {S T : Finset V} (hout : ∀ v ∈ T, v ∉ S) (hsize : 2 * S.card < n ∨ 4 * T.card + 2 < 3 * n)
     (N : ↥T → Finset ↥S) (hN : ∀ y, (N y).card ≤ 3)
     (hAdj : ∀ y x, x ∈ N y → H.Adj x.1 y.1) (hs : S.Nonempty)
     (hval : ∀ x, incidenceValence N x = 3) : S.card + 2 ≤ T.card := by
   classical
-  obtain ⟨hinj, hunit⟩ := counterexample_incidence_injective_and_omits_units
+  obtain ⟨hinj, hunit⟩ := counterexample_incidence_injective_and_omits_units_of_order
     hG hno hout hsize N hN hAdj (fun x => (hval x).ge)
   let x : ↥S := ⟨hs.choose, hs.choose_spec⟩
   let P := Finset.univ.filter (fun y => x ∈ N y)
@@ -72,5 +72,16 @@ theorem counterexample_cubic_incidence_add_two_le_rows {n : ℕ} {Gmin : SimpleG
     exact ⟨Pi.single x 1, incidenceRows_of_single N x⟩
   simpa only [Fintype.card_coe] using
     binary_card_add_two_le_of_three_entry_column (incidenceRows N) hinj P hp hm hunit
+
+/-- The direct branch-cardinality special case. -/
+theorem counterexample_cubic_incidence_add_two_le_rows {n : ℕ} {Gmin : SimpleGraph (Fin n)}
+    [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
+    {V : Type*} [DecidableEq V] {H : SimpleGraph V} (hno : ¬ HasPowerOfTwoCycle H)
+    {S T : Finset V} (hout : ∀ v ∈ T, v ∉ S) (hsize : 2 * S.card < n)
+    (N : ↥T → Finset ↥S) (hN : ∀ y, (N y).card ≤ 3)
+    (hAdj : ∀ y x, x ∈ N y → H.Adj x.1 y.1) (hs : S.Nonempty)
+    (hval : ∀ x, incidenceValence N x = 3) : S.card + 2 ≤ T.card :=
+  counterexample_cubic_incidence_add_two_le_rows_of_order hG hno hout (Or.inl hsize)
+    N hN hAdj hs hval
 
 end TruthMines.ErdosGyarfasPowerTwoCycles

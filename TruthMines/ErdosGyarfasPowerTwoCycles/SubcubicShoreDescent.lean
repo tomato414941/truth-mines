@@ -40,15 +40,46 @@ private theorem card_bipartite_incidence_row {V : Type*} [Fintype V]
     refine ⟨⟨z, hB.mem_of_mem_adj' y.2 ha.symm⟩, ?_, rfl⟩
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, ha.symm⟩
 
-/-- For the admissible subcubic profiles at or below the minimum order, a larger
-deficit shrinks to at most four and the graph remains cyclic. The given
-bipartite graph need not embed in the minimum counterexample. -/
+private theorem bipartite_min_two_side_card_ge_three {V : Type*} [Fintype V]
+    {H : SimpleGraph V} [DecidableRel H.Adj] {X Y : Finset V}
+    (hB : H.IsBipartiteWith (X : Set V) (Y : Set V)) (hX : X.Nonempty)
+    (hLo : ∀ v, 2 ≤ H.degree v) (hNo : ¬ HasPowerOfTwoCycle H) : 3 ≤ Y.card := by
+  classical
+  have h2 := (hLo hX.choose).trans (H.isBipartiteWith_degree_le hB hX.choose_spec)
+  by_contra! hlt
+  have hCard : Y.card = 2 := by omega
+  obtain ⟨y, z, hyz, hY⟩ := Finset.card_eq_two.mp hCard
+  have hYN (v : V) (hv : v ∈ X) : H.neighborFinset v = Y := by
+    apply Finset.eq_of_subset_of_card_le
+    · intro w hw
+      exact hB.mem_of_mem_adj hv ((H.mem_neighborFinset v w).mp hw)
+    · rw [hCard, H.card_neighborFinset_eq_degree]
+      exact hLo v
+  have hy : y ∈ Y := by simp [hY]
+  have hz : z ∈ Y := by simp [hY]
+  have hYNeighbors : 1 < (H.neighborFinset y).card := by
+    rw [H.card_neighborFinset_eq_degree]
+    exact hLo y
+  obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hYNeighbors
+  have e₁ := (H.mem_neighborFinset y a).mp ha
+  have e₂ := (H.mem_neighborFinset y b).mp hb
+  have haX : a ∈ X := hB.mem_of_mem_adj' hy e₁.symm
+  have hbX : b ∈ X := hB.mem_of_mem_adj' hy e₂.symm
+  have haZ : H.Adj a z := (H.mem_neighborFinset a z).mp (hYN a haX ▸ hz)
+  have hbZ : H.Adj b z := (H.mem_neighborFinset b z).mp (hYN b hbX ▸ hz)
+  exact hNo (has4Cycle_imp_hasPowerOfTwoCycle ⟨a, y, b, z, hab, hyz,
+    e₁.symm, e₂, hbZ, haZ.symm⟩)
+
+/-- For the admissible subcubic profiles within the selected-incidence order
+bound, a contradiction or a smaller cyclic shore of deficit at most four
+results. No embedding of the auxiliary graph into the minimum counterexample
+is required. -/
 theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin n)}
     [DecidableRel Gmin.Adj] (hG : IsMinimalErdosGyarfasCounterexample Gmin)
     {V : Type u} [Fintype V] {H : SimpleGraph V} [DecidableRel H.Adj]
-    (hcard : Fintype.card V ≤ n) (hNo : ¬ HasPowerOfTwoCycle H)
-    (hLo : ∀ v, 2 ≤ H.degree v) (hHi : ∀ v, H.degree v ≤ 3)
-    (hLarge : 4 ≤ subcubicDeficit H) (c : V → Bool)
+    (hcard : 2 * Fintype.card V + 6 < 3 * n) (hNonempty : Nonempty V)
+    (hNo : ¬ HasPowerOfTwoCycle H)
+    (hLo : ∀ v, 2 ≤ H.degree v) (hHi : ∀ v, H.degree v ≤ 3) (c : V → Bool)
     (hc : ∀ v w, H.Adj v w → c v ≠ c w)
     (hDef : subcubicDeficit H ≤ 5 ∨
       (subcubicDeficit H ≤ 6 ∧ ∃ j, ∀ v, H.degree v < 3 → c v = j)) :
@@ -70,6 +101,7 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
       exact ⟨true, by rw [e₁, e₂]; omega⟩
   let X := Finset.univ.filter fun v => c v = i
   let Y := Finset.univ.filter fun v => c v ≠ i
+  change X.card ≤ Y.card at hi
   have hXY : Disjoint X Y := Finset.disjoint_left.mpr fun v hv hw =>
     (Finset.mem_filter.mp hw).2 (Finset.mem_filter.mp hv).2
   have hUnion : X ∪ Y = Finset.univ := by ext v; simp [X, Y, em]
@@ -134,15 +166,16 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
         obtain ⟨hX, hd⟩ := Finset.mem_filter.mp hv
         have hc' := hj v (by omega)
         exact hj' (hc'.symm.trans (Finset.mem_filter.mp hX).2)
-  have hP := small_shore_deficit_profiles X.card Y.card qa qb hi hBal (by omega) hSmall
-  have hCodim : Y.card = A.card + 2 := by rcases hP with h | h | h <;> omega
-  have hSize : 2 * A.card < n := by rcases hP with h | h | h <;> omega
-  have hSizeOmit (x : ↥X) (hx : x.1 ∉ A) : 2 * (A.card + 1) < n := by
-    have hL := hLo x.1
-    have hU := hHi x.1
-    have h3 : H.degree x.1 ≠ 3 := fun he => hx (Finset.mem_filter.mpr ⟨x.2, he⟩)
-    have hq : 0 < qa := Finset.card_pos.mpr ⟨x.1, Finset.mem_filter.mpr ⟨x.2, by omega⟩⟩
-    rcases hP with h | h | h <;> omega
+  have hRowOrder : 4 * Y.card + 2 < 3 * n := by omega
+  have hXne : X.Nonempty := by
+    obtain ⟨v⟩ := hNonempty
+    by_cases he : c v = i
+    · exact ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩⟩
+    · have hv : v ∈ Y := Finset.mem_filter.mpr ⟨Finset.mem_univ _, he⟩
+      obtain ⟨w, hw⟩ := (H.degree_pos_iff_exists_adj v).mp (by have hh := hLo v; omega)
+      exact ⟨w, hB.mem_of_mem_adj' hv hw.symm⟩
+  have hYge := bipartite_min_two_side_card_ge_three hB hXne hLo hNo
+  have hCubic : A.Nonempty := Finset.card_pos.mp (by omega)
   let N (y : ↥Y) : Finset ↥X := Finset.univ.filter fun x => H.Adj x.1 y.1
   let P := reverseIncidence N
   have hN (y : ↥Y) : (N y).card = H.degree y.1 := card_bipartite_incidence_row hB y
@@ -156,25 +189,33 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
   have hAdj (x : ↥X) (y : ↥Y) (h : y ∈ P x) : H.Adj y.1 x.1 := by
     rw [hPN] at h
     exact (Finset.mem_filter.mp h).2.symm
-  have hCubic : A.Nonempty := by
-    by_contra ha
-    have hA0 : A = ∅ := Finset.not_nonempty_iff_eq_empty.mp ha
-    have hYC : Y.card = 2 := by simpa [hA0] using hCodim
-    have hh (x : ↥X) : (P x).card = 2 := by
-      rw [hPSize]
-      have hl := hLo x.1
-      have he := hHi x.1
-      by_contra h
-      exact ha ⟨x.1, Finset.mem_filter.mpr ⟨x.2, by omega⟩⟩
-    obtain ⟨K, ik, _, hK, _⟩ := exists_graph_of_pairing_centres H hOutX P hh hAdj hNo
-    let _ : DecidableRel K.Adj := ik
-    let y : ↥Y := ⟨(Finset.card_pos.mp (by omega : 0 < Y.card)).choose,
-      (Finset.card_pos.mp (by omega : 0 < Y.card)).choose_spec⟩
-    have hd : K.degree y = H.degree y.1 := by rw [hK, ← hN]; exact congrArg Finset.card (hRev y)
-    have ht := K.degree_lt_card_verts y
-    rw [Fintype.card_coe, hYC, hd] at ht
-    have hl := hLo y.1
+  have hReg (x : ↥X) (hx : x.1 ∈ A) : incidenceValence N x = 3 :=
+    (hPSize x).trans (Finset.mem_filter.mp hx).2
+  by_cases hFew : qa + qb ≤ 3
+  · exfalso
+    let e : ↥A ↪ ↥X := ⟨fun x => ⟨x.1, hAX x.2⟩,
+      fun _ _ h => Subtype.ext (congrArg (fun x : ↥X => x.1) h)⟩
+    let R := restrictIncidence e N
+    have hr (y : ↥Y) (x : ↥A) : x ∈ R y ↔ e x ∈ N y := Finset.mem_preimage
+    have hCap (y : ↥Y) : (R y).card ≤ 3 := by
+      have hsub : (R y).map e ⊆ N y := by
+        intro x hx
+        obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hx
+        exact (hr y a).mp ha
+      have h := Finset.card_le_card hsub
+      rw [Finset.card_map, hN] at h
+      exact h.trans (hHi y.1)
+    have hVal (x : ↥A) : incidenceValence R x = 3 := by
+      unfold incidenceValence
+      simp_rw [hr]
+      exact hReg (e x) x.2
+    have h := counterexample_cubic_incidence_add_two_le_rows_of_order hG hNo
+      (fun y hy ha => hOutY y hy (hAX ha)) (Or.inr hRowOrder) R hCap
+      (fun y x hx => (Finset.mem_filter.mp ((hr y x).mp hx)).2)
+      hCubic hVal
     omega
+  have hP := small_shore_deficit_profiles X.card Y.card qa qb hi hBal (by omega) hSmall
+  have hCodim : Y.card = A.card + 2 := by rcases hP with h | h | h <;> omega
   have hLow (x : ↥X) (hx : x.1 ∉ A) : incidenceValence N x = 2 := by
     change (P x).card = 2
     rw [hPSize]
@@ -183,9 +224,8 @@ theorem exists_smaller_subcubic_cyclic_shore {n : ℕ} {Gmin : SimpleGraph (Fin 
     have e : H.degree x.1 ≠ 3 := fun h => hx (Finset.mem_filter.mpr ⟨x.2, h⟩)
     omega
   obtain ⟨l, hThree, hTwo⟩ := counterexample_has_three_colour_shore_labels hG hNo hAX hOutY
-    hSize hSizeOmit hCodim N (fun y => (hN y).trans_le (hHi y.1))
-    (fun y x h => (Finset.mem_filter.mp h).2)
-    (fun x hx => (hPSize x).trans (Finset.mem_filter.mp hx).2) hLow
+    (Or.inr hRowOrder) (fun _ _ => Or.inr hRowOrder) hCodim N
+    (fun y => (hN y).trans_le (hHi y.1)) (fun y x h => (Finset.mem_filter.mp h).2) hReg hLow
   let k := if qa = 0 then 4 else 3
   have hK : 2 * (((Finset.univ : Finset ↥X).filter fun x => (P x).card = 2).card +
       ((Finset.univ : Finset ↥Y).filter fun y => (reverseIncidence P y).card = 2).card) < 3 * (k + 1) := by
