@@ -74,7 +74,9 @@ with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖` (`v_p(j(W)) < 0`), let `r �
 `bsdRegulator W P = det (⟨Pᵢ, Pⱼ⟩_NT)_{1 ≤ i, j ≤ r} ∈ ℝ` (equal to the classical BSD regulator
 `R_{W/ℚ}` when `P` is a full Mordell–Weil basis modulo torsion, differing by squared index on
 finite-index sublattices, and giving the subgroup height regulator for any rank-`r` free subgroup)
-is transcendental over `ℚ`. -/
+is transcendental over `ℚ` (proved unconditionally via `TruthMines.Core`'s curve-period Galois
+stability theorem `LoopD.DQual.assembled` in
+`TruthMines/Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean`). -/
 theorem transcendental_bsdRegulator_of_multiplicativeReduction
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (p : ℕ) [Fact p.Prime]

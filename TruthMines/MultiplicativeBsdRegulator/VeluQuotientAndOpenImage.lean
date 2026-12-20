@@ -9160,9 +9160,9 @@ theorem norm_tateShortX_one_add_eq_inv_sq {q' : K} (hq'1 : ‖q'‖ < 1) :
   exact eq_inv_of_mul_eq_one_right hn1
 
 /-- **Exact Vélu Invariants and Discriminant of the Étale `μ_ℓ` Subgroup on `E_short(q)`**:
-Over any algebraically closed complete ultrametric field `K` (`0 < ‖q‖ < 1`), for every odd prime
-`ℓ` (`2 < ℓ`) and primitive `ℓ`-th root of unity `ζ ∈ Kˣ`, the cyclic `μ_ℓ` Tate subgroup
-`G_μ = cyclicTateSubgroup hq0 hq1 ℓ ζ` has Vélu invariants:
+Over any characteristic-zero algebraically closed complete ultrametric field `K` (`[CharZero K]`,
+`0 < ‖q‖ < 1`), for every odd prime `ℓ` (`2 < ℓ`) and primitive `ℓ`-th root of unity `ζ ∈ Kˣ`, the
+cyclic `μ_ℓ` Tate subgroup `G_μ = cyclicTateSubgroup hq0 hq1 ℓ ζ` has Vélu invariants:
 - `veluA (veluXCoordSet G_μ) (tateShortA q) = (ℓ : K) ^ 4 * tateShortA (q ^ ℓ)`,
 - `veluB (veluXCoordSet G_μ) (tateShortA q) (tateShortB q) = (ℓ : K) ^ 6 * tateShortB (q ^ ℓ)`,
 - `veluDelta (veluXCoordSet G_μ) (tateShortA q) (tateShortB q) = (ℓ : K) ^ 12 * (shortWeierstrassCurve (tateShortA (q ^ ℓ)) (tateShortB (q ^ ℓ))).Δ`. -/
@@ -9819,9 +9819,9 @@ def tateShortTorsionGridHom [DecidableEq K] {q : K} (hq0 : 0 < ‖q‖) (hq1 : �
     exact tateShortPoint_zpow_mul hq0 hq1 (-(d₁ : ℤ)) _
 
 /-- **Complete Odd-Prime `ℓ`-Torsion Classification on `E_short(q)` (`# E_short(q)(K)[ℓ] = ℓ²`)**:
-Over any algebraically closed complete ultrametric field `K` (`0 < ‖q‖ < 1`), for every odd prime
-`ℓ` (`2 < ℓ`), primitive `ℓ`-th root of unity `ζ ∈ Kˣ`, and `ℓ`-th root `q_rt ∈ Kˣ` of `q`,
-`tateShortTorsionGridHom` restricts to an additive group isomorphism
+Over any characteristic-zero algebraically closed complete ultrametric field `K` (`[CharZero K]`,
+`0 < ‖q‖ < 1`), for every odd prime `ℓ` (`2 < ℓ`), primitive `ℓ`-th root of unity `ζ ∈ Kˣ`, and
+`ℓ`-th root `q_rt ∈ Kˣ` of `q`, `tateShortTorsionGridHom` restricts to an additive group isomorphism
 `(Fin 2 → ZMod ℓ) ≃+ {P : E_short(q)(K) // ℓ • P = 0}`, and `(shortMulPolys (tateShortA q) (tateShortB q) ℓ).2.1 ≠ 0`. -/
 theorem tateShort_torsion_eq_grid_of_isAlgClosed [DecidableEq K] [IsAlgClosed K]
     {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ < 1)
