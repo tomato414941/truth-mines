@@ -53,14 +53,14 @@ $$
 \qquad C=16\,Z^{-1/a}=(16/Z)Z^{1/q},
 $$
 
-holds ($m=4$ in Regimes 1–2, $m=6$ in Regime 3; equivalent by Hölder duality to
-the primal bound $\|Wf\|_{\ell^2}\le C\|f\|_{\ell^a}$) and the primal inequality
-attains equality $\|Wf^\star\|_{\ell^2}=C\|f^\star\|_{\ell^a}$ (`Kernel.Attains`
-in [LogConvex.lean](LogConvex.lean)) on the five-point fair binomial vector
-$f^\star=(1,4,6,4,1)/16$, yielding $\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$ for all
-dimensions $n\ge0$. For symmetric imaginary random phases $u$ evaluated at
-$(1-u,1+u)$, `imagKernel` automatically supplies both PSD factorizations $K$
-and $R$.
+holds ($m=5$ in Regime 1, $m=4$ in Regimes 2a–2c, and $m=6$ in Regime 3;
+equivalent by Hölder duality to the primal bound $\|Wf\|_{\ell^2}\le C\|f\|_{\ell^a}$)
+and the primal inequality attains equality $\|Wf^\star\|_{\ell^2}=C\|f^\star\|_{\ell^a}$
+(`Kernel.Attains` in [LogConvex.lean](LogConvex.lean)) on the five-point fair
+binomial vector $f^\star=(1,4,6,4,1)/16$, yielding
+$\|p^{*4}\|_{\ell^a}^a\ge(Z/16^a)^n$ for all dimensions $n\ge0$. For symmetric
+imaginary random phases $u$ evaluated at $(1-u,1+u)$, `imagKernel`
+automatically supplies both PSD factorizations $K$ and $R$.
 
 ## Five-regime partition of $a\in(1,2]$
 
@@ -105,9 +105,9 @@ closed regimes:
 
 ## Verification and build profile
 
-All certificates in Regimes 1, 2, and 3 are evaluated purely inside the Lean 4
-kernel (`decide +kernel`, `0 native_decide`, no external artifacts). Build the
-certificate shards single-threaded (`LEAN_NUM_THREADS=1`): individual
+All certificates are evaluated purely inside the Lean 4 kernel (`decide +kernel`
+in Regimes 1 and 3, `decide` in Regimes 2a–2c; `0 native_decide`, no external
+artifacts). Build the certificate shards single-threaded (`LEAN_NUM_THREADS=1`): individual
 `Regime3Cert*` modules peak at roughly $5.2\text{ GiB}$ RSS ($\sim 10$–$16$
 minutes each), and the full 105-module DAG completes in roughly $45$ minutes of
 wall time across 8 parallel CI shards.
