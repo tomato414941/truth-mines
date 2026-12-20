@@ -35,7 +35,7 @@ Choose $m$ of them, with prime steps forming a set $B$.
 
 For each prime $p$ in our range let $T_p$ consist of $q\in B$ with
 $q\ne p$ for which the two progressions intersect away from $y$.
-On each chosen line there are at least $2K$ rich points other than $y$,
+On each chosen progression there are at least $2K$ rich points other than $y$,
 and each contributes at least $m$ other primes, without repetition.
 Thus $\sum_p |T_p|\ge 2Km^2$.
 [Incidences.lean](Incidences.lean) also shows that the intersection for
@@ -43,10 +43,9 @@ $q\in T_p$ is $y+j_q q$ where
 $$
  |j_q|\le 20K,\qquad j_q q\equiv a(p)-y\not\equiv 0\pmod p .
 $$
-Here $j_q$ depends on $p$. Nonvanishing follows because a second
-intersection at $y$ would force two distinct primes to divide a nonzero
-difference of magnitude less than $N$ whose absolute value is smaller
-than their product.
+Here $j_q$ depends on $p$. A second intersection at $y$ would make the
+nonzero difference of the two points divisible by $pq>N$, proving
+the required nonvanishing.
 
 Let $E_p$ count ordered pairs $S,T$ of 26-element subsets of $T_p$ having
 equal sums of the $j_q$. For $S\ne T$ such a collision forces $p$ to divide
