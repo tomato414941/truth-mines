@@ -8,21 +8,24 @@ public import TruthMines.CountFreeWeisfeilerLeman.BooleanTwoRefinement
 public import TruthMines.CountFreeWeisfeilerLeman.Defs
 
 /-!
-# Count-Free `d`-Dimensional Weisfeiler–Leman Stabilization Bounds (`d ≥ 2`)
+# Higher-Dimensional Coordinate Projection and Count-Free `d`-WL Stabilization (`d ≥ 3`)
 
-Reduces arbitrary shufflable, extendable, Boolean-multiplicative `d`-tuple refinement sequences
-(`d ≥ 2`) over an `n`-element universe (`n ≥ 2`) to duplicate-deleted `2`-dimensional slices via
-`BooleanTwoRefinement`, and proves sharp elementary binomial-sum inequalities
-`m! * ∑_{j=1}^m n.choose j ≤ 2 * n ^ m` (`1 ≤ m ≤ n`) to obtain explicit non-asymptotic round
-stabilization bounds for both textbook count-free `d`-WL (`pureCFWLColor`) and `(d + 1)`-atomic-
-augmented count-free `d`-WL (`cfwlColor`):
+Adapts the higher-dimensional coordinate-projection framework of Simon Döring and Daniel Neuen
+(*The Classical Weisfeiler-Leman Algorithm Stabilizes in `O(n)` Rounds*, `arXiv:2609.17364`,
+Theorem 2.3 and Section 6, Claims 6.6–6.7) from counting-multiplicative sequences to count-free
+Boolean-multiplicative `d`-tuple refinement sequences (`d ≥ 3`) over an `n`-element universe
+(`n ≥ 2`). Combining duplicate-deleted `2`-dimensional coordinate slicing with our game-free
+`15 * n ^ 2 / Nat.log 2 n` Boolean `2`-refinement bound (`BooleanTwoRefinement.lean`) and the
+elementary binomial-sum upper bound `m! * ∑_{j=1}^m n.choose j ≤ 2 * n ^ m` (`1 ≤ m ≤ n`) yields
+explicit non-asymptotic round stabilization bounds for `(d + 1)`-atomic-augmented count-free `d`-WL
+(`cfwlColor`) for all `d ≥ 3`:
 
-1. **Uniform All-`(d, n)` Bound (`d ≥ 2`, `n ≥ 2`)**:
-   Stabilizes within at most `18 * n ^ d / Nat.log 2 n` rounds (and for `d = 2`, within
-   `15 * n ^ 2 / Nat.log 2 n` rounds).
-2. **Factorial-Divided High-Dimension Bound (`d ≥ 3`, `n ≥ max 2 (d - 2)`)**:
+1. **Uniform All-`n` Bound (`d ≥ 3`, `n ≥ 2`)**:
+   Stabilizes within at most `18 * n ^ d / Nat.log 2 n` rounds.
+2. **Factorial-Divided Bound (`d ≥ 3`, `n ≥ max 2 (d - 2)`)**:
    Stabilizes within at most `3 * n ^ (d - 2) + 30 * n ^ d / ((d - 2).factorial * Nat.log 2 n)`
-   rounds (`= O(n^d / ((d - 2)! · log n))`).
+   rounds (`= O(n^d / ((d - 2)! · log n) + n^{d-2})`, which for each fixed `d ≥ 3` is
+   `O(n^d / log n) = o(n^d)`).
 -/
 
 @[expose] public section
@@ -32,7 +35,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.CountFreeWeisfeilerLeman
 
-/-! ## Sharp Pure-`ℕ` Binomial-Sum Bound `m! * ∑_{j=1}^m C(n, j) ≤ 2 * n ^ m` -/
+/-! ## Elementary Pure-`ℕ` Binomial-Sum Upper Bound `m! * ∑_{j=1}^m C(n, j) ≤ 2 * n ^ m` -/
 
 section BinomialSum
 
@@ -153,8 +156,8 @@ private lemma sum_Icc_two_pow_le :
     have hpow : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ, Nat.mul_comm]
     omega
 
-/-- For all `1 ≤ m ≤ n`, `m! * ∑_{j=1}^m C(n, j) ≤ 2 * n ^ m` (sharpening Lemma A.1 of
-Döring & Neuen, `arXiv:2609.17364`, from constant `5` to sharp constant `2`). -/
+/-- For all `1 ≤ m ≤ n`, `m! * ∑_{j=1}^m C(n, j) ≤ 2 * n ^ m` (improving the constant factor `5` in
+Lemma A.1 of Döring & Neuen, `arXiv:2609.17364`, to `2`). -/
 lemma factorial_mul_sum_choose_le {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
     m.factorial * (Finset.Icc 1 m).sum (fun j => n.choose j) ≤ 2 * n ^ m := by
   by_cases h2m : n ≤ 2 * m
@@ -314,7 +317,7 @@ lemma split_steps_le_boolean_two_refinement {V : Type} [Fintype V]
 
 end SliceCompression
 
-/-! ## Coordinate Slicing `Fin p → V` to `Fin (p + 2) → V` -/
+/-! ## Coordinate Slicing `Fin p → V` to `Fin (p + 2) → V` (following Döring & Neuen, §6) -/
 
 section TupleSlicing
 
@@ -438,12 +441,12 @@ lemma snoc2_comp_dupRightMap {V : Type} {q : ℕ} (b : Fin (q + 1) → V) (x y :
 
 end TupleSlicing
 
-/-! ## Abstract Extendable Boolean `(p + 2)`-Refinement Sequence Bounds -/
+/-! ## Extendable Boolean `(q + 3)`-Refinement Sequence Bounds (after Döring & Neuen, Theorem 2.3) -/
 
 section AbstractHigherDim
 
-/-- An extendable, shufflable, equality-compatible, Boolean-multiplicative `(p + 2)`-tuple
-refinement sequence `χ 0, ..., χ m` over `V`. -/
+/-- Count-free Boolean-multiplicative analogue of the extendable, shufflable `(p + 2)`-tuple
+refinement sequences of Döring & Neuen (`arXiv:2609.17364`, Section 4 and Theorem 2.3). -/
 structure IsExtendableBooleanSeq {V : Type} {p m : ℕ} {C : Fin (m + 1) → Type}
     (χ : (s : Fin (m + 1)) → (Fin (p + 2) → V) → C s) : Prop where
   eqCompat : ∀ (s : Fin (m + 1)) (u v : Fin (p + 2) → V) (i j : Fin (p + 2)),
@@ -560,9 +563,12 @@ private lemma factor_split_count_le {α : Type} [Fintype α] [Nonempty α]
   change ((List.range m).filter isSp).length ≤ Fintype.card α - 1
   omega
 
-/-- Master `(q + 3)`-refinement reduction: constructs a duplicate-deleted representative family
-`S_rep : Finset (Fin (q + 1) → V)` with `S_rep.card ≤ ∑_{j=1}^{q+1} C(|V|, j)` and bounds
-`m ≤ 3 * |V| ^ (q + 1) + S_rep.card * (15 * |V| ^ 2 / Nat.log 2 |V|)`. -/
+/-- Count-free adaptation of the higher-dimensional coordinate-projection reduction of Döring &
+Neuen (`arXiv:2609.17364`, Theorem 2.3 and Section 6, Claims 6.6–6.7): constructs a
+duplicate-deleted representative family `S_rep : Finset (Fin (q + 1) → V)` with
+`S_rep.card ≤ ∑_{j=1}^{q+1} C(|V|, j)` and bounds
+`m ≤ 3 * |V| ^ (q + 1) + S_rep.card * (15 * |V| ^ 2 / Nat.log 2 |V|)` via
+`split_steps_le_boolean_two_refinement`. -/
 private lemma extendable_seq_master_bound {V : Type} [Fintype V]
     {q m : ℕ} {C : Fin (m + 1) → Type}
     (χ : (s : Fin (m + 1)) → (Fin (q + 3) → V) → C s)
@@ -859,75 +865,49 @@ private lemma extendable_seq_master_bound {V : Type} [Fintype V]
           S_rep.card * (15 * (Fintype.card V) ^ 2 / Nat.log 2 (Fintype.card V)) :=
         Nat.add_le_add hCover_bar_card hCover_slices_card
 
-/-- Uniform all-`(p, n)` length bound `m ≤ 18 * n ^ (p + 2) / Nat.log 2 n` (`n = |V| ≥ 2`) for
-any extendable Boolean `(p + 2)`-refinement sequence. -/
+/-- Uniform all-`n` length bound `m ≤ 18 * n ^ (q + 3) / Nat.log 2 n` (`n = |V| ≥ 2`) for any
+extendable Boolean `(q + 3)`-refinement sequence (`d = q + 3 ≥ 3`). -/
 theorem extendable_boolean_seq_length_le_uniform {V : Type} [Fintype V]
-    {p m : ℕ} {C : Fin (m + 1) → Type}
-    (χ : (s : Fin (m + 1)) → (Fin (p + 2) → V) → C s)
-    (hseq : IsExtendableBooleanSeq χ)
+    {q m : ℕ} {C : Fin (m + 1) → Type}
+    (χ : (s : Fin (m + 1)) → (Fin (q + 3) → V) → C s)
+    (hseq : IsExtendableBooleanSeq (p := q + 1) χ)
     (hn : 2 ≤ Fintype.card V) :
-    m ≤ 18 * (Fintype.card V) ^ (p + 2) / Nat.log 2 (Fintype.card V) := by
+    m ≤ 18 * (Fintype.card V) ^ (q + 3) / Nat.log 2 (Fintype.card V) := by
   let n := Fintype.card V
   let L := Nat.log 2 n
   have hL_pos : 0 < L := Nat.log_pos (by decide : 1 < 2) hn
-  cases p with
-  | zero =>
-    let b₀ : Fin 0 → V := Fin.elim0
-    let ψ : (s : Fin (m + 1)) → V × V → C s := fun s xy => χ s (snoc2 b₀ xy.1 xy.2)
-    have hseq2 : IsBooleanTwoRefinementSeq ψ := by
-      refine
-        { eqCompat := fun s u x y h => by
-            simpa using hseq.eqCompat s (snoc2 b₀ u u) (snoc2 b₀ x y) (coordL 0) (coordR 0) h
-          converse := fun s u v x y h => by
-            have hsh := hseq.shufflable s (snoc2 b₀ u v) (snoc2 b₀ x y) (swapLastTwo 0) h
-            simpa [ψ, snoc2_comp_swapLastTwo] using hsh
-          strictStep := fun t ht => by
-            refine ⟨(hseq.sliceBool b₀ t ht).1, ?_⟩
-            rcases (hseq.strictStep t ht).2 with ⟨u, v, hsame, hdiff⟩
-            have hu : snoc2 b₀ (u (coordL 0)) (u (coordR 0)) = u := by
-              rw [← snoc2_decompose u]; congr 1; funext i; exact Fin.elim0 i
-            have hv : snoc2 b₀ (v (coordL 0)) (v (coordR 0)) = v := by
-              rw [← snoc2_decompose v]; congr 1; funext i; exact Fin.elim0 i
-            refine ⟨(u (coordL 0), u (coordR 0)), (v (coordL 0), v (coordR 0)), ?_, ?_⟩
-            · dsimp [ψ]; rw [hu, hv]; exact hsame
-            · dsimp [ψ]; rw [hu, hv]; exact hdiff
-          boolStep := hseq.sliceBool b₀ }
-    have h15 := boolean_two_refinement_length_le ψ hseq2 hn
-    exact le_trans h15 (Nat.div_le_div_right (by
-      show 15 * (Fintype.card V) ^ 2 ≤ 18 * (Fintype.card V) ^ 2; omega))
-  | succ q =>
-    rcases extendable_seq_master_bound χ hseq hn with ⟨S_rep, _, hm_le⟩
-    have hS_univ : S_rep.card ≤ n ^ (q + 1) := by
-      calc S_rep.card
-        _ ≤ Fintype.card (Fin (q + 1) → V) := Finset.card_le_univ S_rep
-        _ = n ^ (q + 1) := by simp [n, Fintype.card_pi]
-    rw [Nat.le_div_iff_mul_le hL_pos]
-    have hL_le_n2 : L ≤ n ^ 2 := by
-      have hL_le_n : L ≤ n :=
-        le_trans (Nat.le_of_lt Nat.lt_two_pow_self) (Nat.pow_log_le_self 2 (by dsimp [n]; omega))
-      have hn_le_n2 : n ≤ n ^ 2 := by
-        rw [sq]
-        exact Nat.le_mul_of_pos_right n (by dsimp [n]; omega)
-      exact le_trans hL_le_n hn_le_n2
-    have hterm1 : 3 * n ^ (q + 1) * L ≤ 3 * n ^ (q + 3) := by
-      calc 3 * n ^ (q + 1) * L
-        _ ≤ 3 * n ^ (q + 1) * n ^ 2 := Nat.mul_le_mul_left _ hL_le_n2
-        _ = 3 * (n ^ (q + 1) * n ^ 2) := by rw [Nat.mul_assoc]
-        _ = 3 * n ^ (q + 3) := by rw [← pow_add]
-    have hterm2 : S_rep.card * (15 * n ^ 2 / L) * L ≤ 15 * n ^ (q + 3) := by
-      calc S_rep.card * (15 * n ^ 2 / L) * L
-        _ = S_rep.card * ((15 * n ^ 2 / L) * L) := by rw [Nat.mul_assoc]
-        _ ≤ S_rep.card * (15 * n ^ 2) := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
-        _ ≤ n ^ (q + 1) * (15 * n ^ 2) := Nat.mul_le_mul_right _ hS_univ
-        _ = 15 * (n ^ (q + 1) * n ^ 2) := by
-            simp only [Nat.mul_assoc, Nat.mul_comm]
-        _ = 15 * n ^ (q + 3) := by rw [← pow_add]
-    calc m * L
-      _ ≤ (3 * n ^ (q + 1) + S_rep.card * (15 * n ^ 2 / L)) * L :=
-          Nat.mul_le_mul_right L hm_le
-      _ = 3 * n ^ (q + 1) * L + S_rep.card * (15 * n ^ 2 / L) * L := Nat.add_mul ..
-      _ ≤ 3 * n ^ (q + 3) + 15 * n ^ (q + 3) := Nat.add_le_add hterm1 hterm2
-      _ = 18 * n ^ (q + 3) := by rw [← Nat.add_mul]
+  rcases extendable_seq_master_bound χ hseq hn with ⟨S_rep, _, hm_le⟩
+  have hS_univ : S_rep.card ≤ n ^ (q + 1) := by
+    calc S_rep.card
+      _ ≤ Fintype.card (Fin (q + 1) → V) := Finset.card_le_univ S_rep
+      _ = n ^ (q + 1) := by simp [n, Fintype.card_pi]
+  rw [Nat.le_div_iff_mul_le hL_pos]
+  have hL_le_n2 : L ≤ n ^ 2 := by
+    have hL_le_n : L ≤ n :=
+      le_trans (Nat.le_of_lt Nat.lt_two_pow_self) (Nat.pow_log_le_self 2 (by dsimp [n]; omega))
+    have hn_le_n2 : n ≤ n ^ 2 := by
+      rw [sq]
+      exact Nat.le_mul_of_pos_right n (by dsimp [n]; omega)
+    exact le_trans hL_le_n hn_le_n2
+  have hterm1 : 3 * n ^ (q + 1) * L ≤ 3 * n ^ (q + 3) := by
+    calc 3 * n ^ (q + 1) * L
+      _ ≤ 3 * n ^ (q + 1) * n ^ 2 := Nat.mul_le_mul_left _ hL_le_n2
+      _ = 3 * (n ^ (q + 1) * n ^ 2) := by rw [Nat.mul_assoc]
+      _ = 3 * n ^ (q + 3) := by rw [← pow_add]
+  have hterm2 : S_rep.card * (15 * n ^ 2 / L) * L ≤ 15 * n ^ (q + 3) := by
+    calc S_rep.card * (15 * n ^ 2 / L) * L
+      _ = S_rep.card * ((15 * n ^ 2 / L) * L) := by rw [Nat.mul_assoc]
+      _ ≤ S_rep.card * (15 * n ^ 2) := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
+      _ ≤ n ^ (q + 1) * (15 * n ^ 2) := Nat.mul_le_mul_right _ hS_univ
+      _ = 15 * (n ^ (q + 1) * n ^ 2) := by
+          simp only [Nat.mul_assoc, Nat.mul_comm]
+      _ = 15 * n ^ (q + 3) := by rw [← pow_add]
+  calc m * L
+    _ ≤ (3 * n ^ (q + 1) + S_rep.card * (15 * n ^ 2 / L)) * L :=
+        Nat.mul_le_mul_right L hm_le
+    _ = 3 * n ^ (q + 1) * L + S_rep.card * (15 * n ^ 2 / L) * L := Nat.add_mul ..
+    _ ≤ 3 * n ^ (q + 3) + 15 * n ^ (q + 3) := Nat.add_le_add hterm1 hterm2
+    _ = 18 * n ^ (q + 3) := by rw [← Nat.add_mul]
 
 /-- Factorial-divided length bound
 `m ≤ 3 * n ^ (q + 1) + 30 * n ^ (q + 3) / ((q + 1)! * Nat.log 2 n)` (`q + 1 ≤ n`, `2 ≤ n`)
@@ -968,7 +948,7 @@ theorem extendable_boolean_seq_length_le_factorial {V : Type} [Fintype V]
 
 end AbstractHigherDim
 
-/-! ## Verification of Count-Free `d`-WL (`pureCFWLColor` and `cfwlColor`) and Stabilization -/
+/-! ## Verification of Count-Free `d`-WL (`cfwlColor`) and Stabilization (`d ≥ 3`) -/
 
 section WLInstantiation
 
@@ -1050,25 +1030,11 @@ private lemma snoc_comp_liftSnocMap {V : Type} {d : ℕ} (u : Fin d → V)
   funext k
   refine Fin.lastCases ?_ (fun i => ?_) k <;> simp [liftSnocMap]
 
-lemma pureCFWLColor_refines {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d r : ℕ) {u v : Fin d → V}
-    (h : pureCFWLColor A d (r + 1) u = pureCFWLColor A d (r + 1) v) :
-    pureCFWLColor A d r u = pureCFWLColor A d r v :=
-  congrArg Prod.fst h
-
 lemma cfwlColor_refines {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) (d r : ℕ) {u v : Fin d → V}
     (h : cfwlColor A d (r + 1) u = cfwlColor A d (r + 1) v) :
     cfwlColor A d r u = cfwlColor A d r v :=
   congrArg Prod.fst h
-
-lemma pureCFWLColor_eqCompat {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d r : ℕ) (u v : Fin d → V) (i j : Fin d)
-    (h : pureCFWLColor A d r u = pureCFWLColor A d r v) (hij : u i = u j) :
-    v i = v j := by
-  have h0 : atomicTypeOf A u = atomicTypeOf A v := by
-    rw [← pureCFWLBase_pureCFWLColor A d r u, ← pureCFWLBase_pureCFWLColor A d r v, h]
-  exact atomicTypeOf_eqCompat A h0 i j hij
 
 lemma cfwlColor_eqCompat {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) (d r : ℕ) (u v : Fin d → V) (i j : Fin d)
@@ -1077,49 +1043,6 @@ lemma cfwlColor_eqCompat {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq
   have h0 : atomicTypeOf A u = atomicTypeOf A v := by
     rw [← cfwlBase_cfwlColor A d r u, ← cfwlBase_cfwlColor A d r v, h]
   exact atomicTypeOf_eqCompat A h0 i j hij
-
-lemma pureCFWLColor_shufflable {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d : ℕ) :
-    ∀ (r : ℕ) (u v : Fin d → V) (σ_map : Fin d → Fin d),
-      pureCFWLColor A d r u = pureCFWLColor A d r v →
-        pureCFWLColor A d r (u ∘ σ_map) = pureCFWLColor A d r (v ∘ σ_map)
-  | 0, u, v, σ_map, h => atomicTypeOf_shufflable A σ_map h
-  | r + 1, u, v, σ_map, h => by
-    have h1 : pureCFWLColor A d r (u ∘ σ_map) = pureCFWLColor A d r (v ∘ σ_map) :=
-      pureCFWLColor_shufflable A d r u v σ_map (congrArg Prod.fst h)
-    have hset :
-        Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update u i w)) =
-          Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update v i w)) :=
-      congrArg Prod.snd h
-    have htrans : ∀ (u₁ u₂ : Fin d → V),
-        Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update u₁ i w)) ⊆
-          Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update u₂ i w)) →
-        Finset.univ.image (fun w : V => fun i : Fin d =>
-            pureCFWLColor A d r (Function.update (u₁ ∘ σ_map) i w)) ⊆
-          Finset.univ.image (fun w : V => fun i : Fin d =>
-            pureCFWLColor A d r (Function.update (u₂ ∘ σ_map) i w)) := by
-      intro u₁ u₂ hsub x hx
-      rcases Finset.mem_image.mp hx with ⟨w, _, rfl⟩
-      have hmem : (fun j : Fin d => pureCFWLColor A d r (Function.update u₁ j w)) ∈
-          Finset.univ.image (fun w' : V => fun j : Fin d => pureCFWLColor A d r (Function.update u₂ j w')) :=
-        hsub (Finset.mem_image_of_mem _ (Finset.mem_univ w))
-      rcases Finset.mem_image.mp hmem with ⟨w', _, hw'⟩
-      have hupd : ∀ j : Fin d,
-          pureCFWLColor A d r (Function.update u₂ j w') =
-            pureCFWLColor A d r (Function.update u₁ j w) :=
-        fun j => congrFun hw' j
-      refine Finset.mem_image.mpr ⟨w', Finset.mem_univ w', ?_⟩
-      funext i
-      by_cases hinj : Function.Injective σ_map
-      · rw [update_comp_of_injective u₂ hinj i w', update_comp_of_injective u₁ hinj i w]
-        exact pureCFWLColor_shufflable A d r _ _ σ_map (hupd (σ_map i))
-      · rcases not_injective_exists_unused hinj with ⟨j₀, hj₀⟩
-        rw [update_comp_of_unused u₂ σ_map hj₀ i w', update_comp_of_unused u₁ σ_map hj₀ i w]
-        exact pureCFWLColor_shufflable A d r _ _ (Function.update σ_map i j₀) (hupd j₀)
-    apply Prod.ext h1
-    exact Finset.Subset.antisymm
-      (htrans u v (Finset.subset_of_eq hset))
-      (htrans v u (Finset.subset_of_eq hset.symm))
 
 lemma cfwlColor_shufflable {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) (d : ℕ) :
@@ -1174,32 +1097,6 @@ lemma cfwlColor_shufflable {σ : RelSignature} {V : Type} [Fintype V] [Decidable
       (htrans u v (Finset.subset_of_eq hset))
       (htrans v u (Finset.subset_of_eq hset.symm))
 
-lemma pureCFWLColor_sliceBool {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) {p : ℕ} (b : Fin p → V) (r : ℕ) :
-    IsBooleanMultStep
-      (fun xy : V × V => pureCFWLColor A (p + 2) r (snoc2 b xy.1 xy.2))
-      (fun xy : V × V => pureCFWLColor A (p + 2) (r + 1) (snoc2 b xy.1 xy.2)) := by
-  refine ⟨fun _ _ h => congrArg Prod.fst h, ?_⟩
-  intro u v u' v' w heq
-  have hset :
-      Finset.univ.image (fun w_0 : V => fun i : Fin (p + 2) =>
-          pureCFWLColor A (p + 2) r (Function.update (snoc2 b u v) i w_0)) =
-        Finset.univ.image (fun w' : V => fun i : Fin (p + 2) =>
-          pureCFWLColor A (p + 2) r (Function.update (snoc2 b u' v') i w')) :=
-    congrArg Prod.snd heq
-  have hmem :
-      (fun i : Fin (p + 2) => pureCFWLColor A (p + 2) r (Function.update (snoc2 b u v) i w)) ∈
-        Finset.univ.image (fun w' : V => fun i : Fin (p + 2) =>
-          pureCFWLColor A (p + 2) r (Function.update (snoc2 b u' v') i w')) := by
-    rw [← hset]
-    exact Finset.mem_image_of_mem _ (Finset.mem_univ w)
-  rcases Finset.mem_image.mp hmem with ⟨w', _, hw'⟩
-  refine ⟨w', ?_, ?_⟩
-  · have hR := (congrFun hw' (coordR p)).symm
-    simpa [update_snoc2_coordR] using hR
-  · have hL := (congrFun hw' (coordL p)).symm
-    simpa [update_snoc2_coordL] using hL
-
 lemma cfwlColor_sliceBool {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) {p : ℕ} (b : Fin p → V) (r : ℕ) :
     IsBooleanMultStep
@@ -1231,29 +1128,6 @@ lemma cfwlColor_sliceBool {σ : RelSignature} {V : Type} [Fintype V] [DecidableE
   · have hL := (congrFun hfn (coordL p)).symm
     simpa [update_snoc2_coordL] using hL
 
-lemma pureCFWLColor_extendable {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) {p : ℕ} (r : ℕ) (b b' : Fin p → V) (x x' y : V)
-    (h : pureCFWLColor A (p + 2) (r + 1) (snoc2 b x x) =
-         pureCFWLColor A (p + 2) (r + 1) (snoc2 b' x' x')) :
-    ∃ y' : V,
-      pureCFWLColor A (p + 2) r (snoc2 b x y) = pureCFWLColor A (p + 2) r (snoc2 b' x' y') := by
-  have hset :
-      Finset.univ.image (fun y_0 : V => fun i : Fin (p + 2) =>
-          pureCFWLColor A (p + 2) r (Function.update (snoc2 b x x) i y_0)) =
-        Finset.univ.image (fun y' : V => fun i : Fin (p + 2) =>
-          pureCFWLColor A (p + 2) r (Function.update (snoc2 b' x' x') i y')) :=
-    congrArg Prod.snd h
-  have hmem :
-      (fun i : Fin (p + 2) => pureCFWLColor A (p + 2) r (Function.update (snoc2 b x x) i y)) ∈
-        Finset.univ.image (fun y' : V => fun i : Fin (p + 2) =>
-          pureCFWLColor A (p + 2) r (Function.update (snoc2 b' x' x') i y')) := by
-    rw [← hset]
-    exact Finset.mem_image_of_mem _ (Finset.mem_univ y)
-  rcases Finset.mem_image.mp hmem with ⟨y', _, hy'⟩
-  refine ⟨y', ?_⟩
-  have hR := (congrFun hy' (coordR p)).symm
-  simpa [update_snoc2_coordR] using hR
-
 lemma cfwlColor_extendable {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) {p : ℕ} (r : ℕ) (b b' : Fin p → V) (x x' y : V)
     (h : cfwlColor A (p + 2) (r + 1) (snoc2 b x x) =
@@ -1280,44 +1154,6 @@ lemma cfwlColor_extendable {σ : RelSignature} {V : Type} [Fintype V] [Decidable
   refine ⟨y', ?_⟩
   have hR := (congrFun (congrArg Prod.snd hy') (coordR p)).symm
   simpa [update_snoc2_coordR] using hR
-
-/-- Once textbook count-free `d`-WL stabilizes at round `r`, it remains stabilized at `r + 1`. -/
-lemma pureCFWLStabilizesAt_succ {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d r : ℕ) (hstab : PureCFWLStabilizesAt A d r) :
-    PureCFWLStabilizesAt A d (r + 1) := by
-  intro u v huv
-  have hset := congrArg Prod.snd huv
-  have htrans : ∀ (u₁ u₂ : Fin d → V),
-      Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update u₁ i w)) ⊆
-        Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update u₂ i w)) →
-      Finset.univ.image (fun w : V => fun i : Fin d =>
-          pureCFWLColor A d (r + 1) (Function.update u₁ i w)) ⊆
-        Finset.univ.image (fun w : V => fun i : Fin d =>
-          pureCFWLColor A d (r + 1) (Function.update u₂ i w)) := by
-    intro u₁ u₂ hsub x hx
-    rcases Finset.mem_image.mp hx with ⟨w, _, rfl⟩
-    rcases Finset.mem_image.mp (hsub (Finset.mem_image_of_mem _ (Finset.mem_univ w))) with
-      ⟨w', _, hw'⟩
-    refine Finset.mem_image.mpr ⟨w', Finset.mem_univ w', ?_⟩
-    funext i
-    exact hstab _ _ (congrFun hw' i)
-  exact Prod.ext huv (Finset.Subset.antisymm
-    (htrans u v (Finset.subset_of_eq hset))
-    (htrans v u (Finset.subset_of_eq hset.symm)))
-
-lemma pureCFWLStabilizesAt_mono {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d : ℕ) {r₁ r₂ : ℕ} (hle : r₁ ≤ r₂)
-    (hstab : PureCFWLStabilizesAt A d r₁) :
-    PureCFWLStabilizesAt A d r₂ := by
-  induction r₂ with
-  | zero =>
-    have : r₁ = 0 := by omega
-    subst this; exact hstab
-  | succ r₂ ih =>
-    by_cases hle' : r₁ ≤ r₂
-    · exact pureCFWLStabilizesAt_succ A d r₂ (ih hle')
-    · have : r₁ = r₂ + 1 := by omega
-      subst this; exact hstab
 
 /-- Once augmented count-free `d`-WL stabilizes at round `r`, it remains stabilized at `r + 1`. -/
 lemma cfwlStabilizesAt_succ {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
@@ -1363,25 +1199,6 @@ lemma cfwlStabilizesAt_mono {σ : RelSignature} {V : Type} [Fintype V] [Decidabl
     · have : r₁ = r₂ + 1 := by omega
       subst this; exact hstab
 
-private lemma pureCFWL_isExtendableSeq_if_not_stab
-    {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (p B : ℕ)
-    (hnot : ∀ r ≤ B, ¬ PureCFWLStabilizesAt A (p + 2) r) :
-    IsExtendableBooleanSeq (p := p) (m := B + 1)
-      (C := fun s => PureCFWLColor σ (p + 2) s.1)
-      (fun s => pureCFWLColor A (p + 2) s.1) := by
-  refine
-    { eqCompat := fun s u v i j h hij => pureCFWLColor_eqCompat A (p + 2) s.1 u v i j h hij
-      shufflable := fun s u v σ_map h => pureCFWLColor_shufflable A (p + 2) s.1 u v σ_map h
-      strictStep := fun t ht => ?_
-      sliceBool := fun b t _ => pureCFWLColor_sliceBool A b t
-      extendable := fun t _ b b' x x' y h => pureCFWLColor_extendable A t b b' x x' y h }
-  refine ⟨fun u v h => pureCFWLColor_refines A (p + 2) t h, ?_⟩
-  have hns := hnot t (by omega)
-  dsimp [PureCFWLStabilizesAt] at hns
-  push Not at hns
-  exact hns
-
 private lemma cfwl_isExtendableSeq_if_not_stab
     {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) (p B : ℕ)
@@ -1401,59 +1218,24 @@ private lemma cfwl_isExtendableSeq_if_not_stab
   push Not at hns
   exact hns
 
-/-- **Uniform Count-Free `d`-WL Stabilization Bound (Textbook Variant, `d ≥ 2`, `n ≥ 2`)**:
-Textbook count-free `d`-WL stabilizes within at most `18 * n ^ d / Nat.log 2 n` rounds. -/
-theorem pureCFWL_stabilizes_uniform {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) {d : ℕ} (hd : 2 ≤ d) (hn : 2 ≤ Fintype.card V) :
-    PureCFWLStabilizesAt A d (18 * (Fintype.card V) ^ d / Nat.log 2 (Fintype.card V)) := by
-  rcases Nat.exists_eq_add_of_le' hd with ⟨p, rfl⟩
-  let B := 18 * (Fintype.card V) ^ (p + 2) / Nat.log 2 (Fintype.card V)
-  by_contra hnotB
-  have hnot_all : ∀ r ≤ B, ¬ PureCFWLStabilizesAt A (p + 2) r :=
-    fun r hr hstab => hnotB (pureCFWLStabilizesAt_mono A (p + 2) hr hstab)
-  have hseq := pureCFWL_isExtendableSeq_if_not_stab A p B hnot_all
-  have hle : B + 1 ≤ B := extendable_boolean_seq_length_le_uniform _ hseq hn
-  omega
-
-/-- **Factorial-Divided Count-Free `d`-WL Stabilization Bound (Textbook Variant, `d ≥ 3`)**:
-For `d ≥ 3` and `n = |V| ≥ max 2 (d - 2)`, textbook count-free `d`-WL stabilizes within at most
-`3 * n ^ (d - 2) + 30 * n ^ d / ((d - 2)! * Nat.log 2 n)` rounds. -/
-theorem pureCFWL_stabilizes_factorial {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) {d : ℕ} (hd : 3 ≤ d) (hn : 2 ≤ Fintype.card V)
-    (hdn : d - 2 ≤ Fintype.card V) :
-    PureCFWLStabilizesAt A d
-      (3 * (Fintype.card V) ^ (d - 2) +
-        30 * (Fintype.card V) ^ d / ((d - 2).factorial * Nat.log 2 (Fintype.card V))) := by
-  rcases Nat.exists_eq_add_of_le' hd with ⟨q, rfl⟩
-  have hsub : q + 3 - 2 = q + 1 := by omega
-  rw [hsub] at hdn ⊢
-  let B := 3 * (Fintype.card V) ^ (q + 1) +
-    30 * (Fintype.card V) ^ (q + 3) / ((q + 1).factorial * Nat.log 2 (Fintype.card V))
-  by_contra hnotB
-  have hnot_all : ∀ r ≤ B, ¬ PureCFWLStabilizesAt A (q + 3) r :=
-    fun r hr hstab => hnotB (pureCFWLStabilizesAt_mono A (q + 3) hr hstab)
-  have hseq := pureCFWL_isExtendableSeq_if_not_stab A (q + 1) B hnot_all
-  have hle : B + 1 ≤ B := extendable_boolean_seq_length_le_factorial _ hseq hn hdn
-  omega
-
-/-- **Uniform Count-Free `d`-WL Stabilization Bound (Augmented Variant, `d ≥ 2`, `n ≥ 2`)**:
-`(d + 1)`-atomic-augmented count-free `d`-WL stabilizes within at most
-`18 * n ^ d / Nat.log 2 n` rounds. -/
+/-- **Uniform Count-Free `d`-WL Stabilization Bound (`d ≥ 3`, `n ≥ 2`)**:
+For `d ≥ 3` and `n = |V| ≥ 2`, `(d + 1)`-atomic-augmented count-free `d`-WL stabilizes within at
+most `18 * n ^ d / Nat.log 2 n` rounds. -/
 theorem cfwl_stabilizes_uniform {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) {d : ℕ} (hd : 2 ≤ d) (hn : 2 ≤ Fintype.card V) :
+    (A : RelStructure σ V) {d : ℕ} (hd : 3 ≤ d) (hn : 2 ≤ Fintype.card V) :
     CFWLStabilizesAt A d (18 * (Fintype.card V) ^ d / Nat.log 2 (Fintype.card V)) := by
-  rcases Nat.exists_eq_add_of_le' hd with ⟨p, rfl⟩
-  let B := 18 * (Fintype.card V) ^ (p + 2) / Nat.log 2 (Fintype.card V)
+  rcases Nat.exists_eq_add_of_le' hd with ⟨q, rfl⟩
+  let B := 18 * (Fintype.card V) ^ (q + 3) / Nat.log 2 (Fintype.card V)
   by_contra hnotB
-  have hnot_all : ∀ r ≤ B, ¬ CFWLStabilizesAt A (p + 2) r :=
-    fun r hr hstab => hnotB (cfwlStabilizesAt_mono A (p + 2) hr hstab)
-  have hseq := cfwl_isExtendableSeq_if_not_stab A p B hnot_all
+  have hnot_all : ∀ r ≤ B, ¬ CFWLStabilizesAt A (q + 3) r :=
+    fun r hr hstab => hnotB (cfwlStabilizesAt_mono A (q + 3) hr hstab)
+  have hseq := cfwl_isExtendableSeq_if_not_stab A (q + 1) B hnot_all
   have hle : B + 1 ≤ B := extendable_boolean_seq_length_le_uniform _ hseq hn
   omega
 
-/-- **Factorial-Divided Count-Free `d`-WL Stabilization Bound (Augmented Variant, `d ≥ 3`)**:
-For `d ≥ 3` and `n = |V| ≥ max 2 (d - 2)`, augmented count-free `d`-WL stabilizes within at most
-`3 * n ^ (d - 2) + 30 * n ^ d / ((d - 2)! * Nat.log 2 n)` rounds. -/
+/-- **Factorial-Divided Count-Free `d`-WL Stabilization Bound (`d ≥ 3`, `n ≥ max 2 (d - 2)`)**:
+For `d ≥ 3` and `n = |V| ≥ max 2 (d - 2)`, `(d + 1)`-atomic-augmented count-free `d`-WL stabilizes
+within at most `3 * n ^ (d - 2) + 30 * n ^ d / ((d - 2)! * Nat.log 2 n)` rounds. -/
 theorem cfwl_stabilizes_factorial {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
     (A : RelStructure σ V) {d : ℕ} (hd : 3 ≤ d) (hn : 2 ≤ Fintype.card V)
     (hdn : d - 2 ≤ Fintype.card V) :

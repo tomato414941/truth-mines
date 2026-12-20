@@ -3,19 +3,18 @@ module
 public import TruthMines.CountFreeWeisfeilerLeman.HigherDimProjection
 
 /-!
-# Count-Free `L^k` Quantifier-Rank Upper Bounds (`k ≥ 3` and Open Problem `k ≥ 4`)
+# Count-Free `L^k` Quantifier-Rank Upper Bounds (`k ≥ 4`)
 
-Establishes the exact logical characterization of count-free `d`-dimensional Weisfeiler–Leman
-refinement in `(d + 1)`-variable count-free first-order logic `LFormula σ (d + 1)`, proves exact
-partition equivalence between textbook count-free `d`-WL (`pureCFWLColor`) and `(d + 1)`-atomic-
-augmented count-free `d`-WL (`cfwlColor`) whenever `σ.HasArityAtMost d` and `2 ≤ d`, and derives
-non-trivial `o(n^{k-1})` quantifier-rank upper bounds for `L^k` (`k ≥ 4`), affirmatively resolving
-the open question posed by:
+Transfers the `d ≥ 3` count-free Weisfeiler–Leman stabilization bounds (`HigherDimProjection.lean`)
+to `(d + 1)`-variable count-free first-order logic `LFormula σ (d + 1)` (`k = d + 1 ≥ 4`),
+establishing the first non-trivial `o(n^{k-1})` quantifier-rank upper bounds for fixed `k ≥ 4`
+(with explicit non-asymptotic bounds retaining the `3 n^{k-3} + k` additive term for variable `k`)
+and answering the open question posed by:
 
 * Sandra Kiefer & Pascal Schweitzer, *Logical Methods in Computer Science* **15**(2):19 (2019),
-  Section 6; and
+  Section 5; and
 * Martin Grohe, Moritz Lichter & Daniel Neuen, *ACM Transactions on Computational Logic*
-  **26**(1):4 (2025), Section 7, Open Question 2.
+  **26**(1), Article 6 (2025), Section 7.
 -/
 
 @[expose] public section
@@ -931,306 +930,11 @@ lemma exists_sep_LFormula_of_cfwlColor_ne {σ : RelSignature} {d : ℕ} (hd : 1 
           fun w' heq => hxnotB (heq ▸ Finset.mem_image_of_mem _ (Finset.mem_univ w'))
         exact hsep_one_side A B u v w hall_ne
 
-/-- **Logical Characterization of Count-Free `d`-WL (`d ≥ 1`)**:
-Two `d`-tuples `u` in `A` and `v` in `B` receive the same round-`r` color under `(d + 1)`-atomic-
-augmented count-free `d`-WL if and only if they satisfy the same `L^{d+1}(σ)`-formulas of
-quantifier rank `≤ r` with free variables in `{0, ..., d - 1}`. -/
-theorem cfwlColor_eq_iff_agrees_LFormula {σ : RelSignature} {d : ℕ} (hd : 1 ≤ d)
-    {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
-    (A : RelStructure σ V) (B : RelStructure σ W) (r : ℕ)
-    (u : Fin d → V) (v : Fin d → W) :
-    cfwlColor A d r u = cfwlColor B d r v ↔
-      ∀ φ : LFormula σ (d + 1), φ.qrank ≤ r → (∀ x ∈ φ.freeVars, x ≠ Fin.last d) →
-        (φ.Satisfies A (extendAssign hd u) ↔ φ.Satisfies B (extendAssign hd v)) := by
-  constructor
-  · exact agrees_LFormula_of_cfwlColor_eq hd A B r
-  · intro hag
-    by_contra hne
-    rcases exists_sep_LFormula_of_cfwlColor_ne hd r A B hne with ⟨φ, hq, hfr, hA, hnotB⟩
-    exact hnotB ((hag φ hq hfr).mp hA)
-
 end LogicalEquivalence
 
-/-! ## Partition Equivalence of Textbook `pureCFWLColor` and `cfwlColor` for Arity `≤ d` -/
-
-section ArityAtMostEquivalence
-
-noncomputable def reconstructSnocAtomic {σ : RelSignature} {d : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d)
-    (a_self : AtomicType σ d) (a_upd : Fin d → AtomicType σ d) : AtomicType σ (d + 1) :=
-  (fun i j =>
-    Fin.lastCases
-      (Fin.lastCases true (fun j' =>
-        let i₀ : Fin d := if j'.1 = 0 then ⟨1, by omega⟩ else ⟨0, by omega⟩
-        (a_upd i₀).1 i₀ j') j)
-      (fun i' =>
-        Fin.lastCases
-          (let i₀ : Fin d := if i'.1 = 0 then ⟨1, by omega⟩ else ⟨0, by omega⟩
-           (a_upd i₀).1 i' i₀)
-          (fun j' => a_self.1 i' j') j)
-      i,
-   fun R args =>
-    if hlast : ∀ t : Fin (σ.arity R), args t ≠ Fin.last d then
-      a_self.2 R (fun t =>
-        ⟨(args t).1, by
-          have hne : (args t).1 ≠ d := fun h => hlast t (Fin.ext h)
-          have hlt := (args t).2
-          omega⟩)
-    else
-      have hex_unused : ∃ i₀ : Fin d, ∀ t : Fin (σ.arity R), args t ≠ i₀.castSucc := by
-        by_contra hall
-        push Not at hall
-        have hsub : (Finset.univ : Finset (Fin (d + 1))) ⊆ Finset.univ.image args := by
-          intro k _
-          refine Fin.lastCases ?_ (fun i => ?_) k
-          · push Not at hlast
-            rcases hlast with ⟨t, ht⟩
-            exact Finset.mem_image.mpr ⟨t, Finset.mem_univ t, ht⟩
-          · rcases hall i with ⟨t, ht⟩
-            exact Finset.mem_image.mpr ⟨t, Finset.mem_univ t, ht⟩
-        have hcard_le : (Finset.univ : Finset (Fin (d + 1))).card ≤ σ.arity R := by
-          calc (Finset.univ : Finset (Fin (d + 1))).card
-            _ ≤ (Finset.univ.image args).card := Finset.card_le_card hsub
-            _ ≤ (Finset.univ : Finset (Fin (σ.arity R))).card := Finset.card_image_le
-            _ = σ.arity R := by simp
-        have harR := har R
-        simp at hcard_le
-        omega
-      let i₀ := hex_unused.choose
-      (a_upd i₀).2 R (fun t => Fin.lastCases i₀ (fun j => j) (args t)))
-
-private lemma reconstructSnocAtomic_spec {σ : RelSignature} {d : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d)
-    {V : Type} [DecidableEq V] (A : RelStructure σ V) (u : Fin d → V) (w : V) :
-    reconstructSnocAtomic hd har (atomicTypeOf A u)
-        (fun i => atomicTypeOf A (Function.update u i w)) =
-      atomicTypeOf A (Fin.snoc u w) := by
-  apply Prod.ext
-  · funext i j
-    refine Fin.lastCases ?_ (fun i' => ?_) i
-    · refine Fin.lastCases ?_ (fun j' => ?_) j
-      · simp [reconstructSnocAtomic, atomicTypeOf]
-      · dsimp [reconstructSnocAtomic, atomicTypeOf]
-        by_cases hj0 : j'.1 = 0
-        · have hne : (⟨1, by omega⟩ : Fin d) ≠ j' := fun h => by
-            have := congrArg Fin.val h; dsimp at this; omega
-          simp [hj0, Function.update_of_ne hne.symm]
-        · have hne : (⟨0, by omega⟩ : Fin d) ≠ j' := fun h => by
-            have := congrArg Fin.val h; dsimp at this; omega
-          simp [hj0, Function.update_of_ne hne.symm]
-    · refine Fin.lastCases ?_ (fun j' => ?_) j
-      · dsimp [reconstructSnocAtomic, atomicTypeOf]
-        by_cases hi0 : i'.1 = 0
-        · have hne : i' ≠ (⟨1, by omega⟩ : Fin d) := fun h => by
-            have := congrArg Fin.val h; dsimp at this; omega
-          simp [hi0, Function.update_of_ne hne]
-        · have hne : i' ≠ (⟨0, by omega⟩ : Fin d) := fun h => by
-            have := congrArg Fin.val h; dsimp at this; omega
-          simp [hi0, Function.update_of_ne hne]
-      · simp [reconstructSnocAtomic, atomicTypeOf]
-  · funext R args
-    dsimp [reconstructSnocAtomic]
-    by_cases hlast : ∀ t : Fin (σ.arity R), args t ≠ Fin.last d
-    · rw [dite_eq_left_of_eq_true (eq_true hlast)]
-      dsimp [atomicTypeOf]
-      congr 1
-      funext t
-      have hne : (args t).1 ≠ d := fun h => hlast t (Fin.ext h)
-      have hlt := (args t).2
-      rcases exists_castSucc_of_ne_last (hlast t) with ⟨j, hj⟩
-      have hj_eq : (⟨(args t).1, by omega⟩ : Fin d) = j :=
-        Fin.ext (by simpa using congrArg Fin.val hj)
-      rw [hj_eq, hj]
-      simp
-    · rw [dite_eq_right_of_eq_false (eq_false hlast)]
-      have hex_unused : ∃ i₀ : Fin d, ∀ t : Fin (σ.arity R), args t ≠ i₀.castSucc := by
-        by_contra hall
-        push Not at hall
-        have hsub : (Finset.univ : Finset (Fin (d + 1))) ⊆ Finset.univ.image args := by
-          intro k _
-          refine Fin.lastCases ?_ (fun i => ?_) k
-          · push Not at hlast
-            rcases hlast with ⟨t, ht⟩
-            exact Finset.mem_image.mpr ⟨t, Finset.mem_univ t, ht⟩
-          · rcases hall i with ⟨t, ht⟩
-            exact Finset.mem_image.mpr ⟨t, Finset.mem_univ t, ht⟩
-        have hcard_le : (Finset.univ : Finset (Fin (d + 1))).card ≤ σ.arity R :=
-          le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
-        have harR := har R
-        simp at hcard_le
-        omega
-      let i₀ := hex_unused.choose
-      have hi₀_spec := hex_unused.choose_spec
-      dsimp [atomicTypeOf]
-      congr 1
-      funext t
-      rcases eq_last_or_exists_castSucc (args t) with harg | ⟨j, harg⟩
-      · rw [harg]; simp
-      · have hne_t : args t ≠ i₀.castSucc := hi₀_spec t
-        rw [harg] at hne_t ⊢
-        have hji : j ≠ i₀ := fun h => hne_t (congrArg Fin.castSucc h)
-        simp [Fin.lastCases_castSucc, i₀, Function.update_of_ne hji]
-
-/-- Canonical recursive embedding of textbook count-free `d`-WL colors into `(d + 1)`-atomic-
-augmented count-free `d`-WL colors when `2 ≤ d` and `σ.HasArityAtMost d`. -/
-noncomputable def embedPureCFWL {σ : RelSignature} {d : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d) :
-    {r : ℕ} → PureCFWLColor σ d r → CFWLColor σ d r
-  | 0, c => c
-  | _ + 1, (c, S) =>
-    (embedPureCFWL hd har c,
-      S.image (fun f =>
-        (reconstructSnocAtomic hd har (pureCFWLBase c) (fun i => pureCFWLBase (f i)),
-          fun i => embedPureCFWL hd har (f i))))
-
-/-- Canonical forgetful retraction from `CFWLColor` back to `PureCFWLColor`. -/
-def retractCFWL {σ : RelSignature} {d : ℕ} :
-    {r : ℕ} → CFWLColor σ d r → PureCFWLColor σ d r
-  | 0, c => c
-  | _ + 1, (c, S) =>
-    (retractCFWL c, S.image (fun p i => retractCFWL (p.2 i)))
-
-lemma retractCFWL_embedPureCFWL {σ : RelSignature} {d : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d) :
-    ∀ {r : ℕ} (c : PureCFWLColor σ d r),
-      retractCFWL (embedPureCFWL hd har c) = c
-  | 0, _ => rfl
-  | r + 1, (c, S) => by
-    apply Prod.ext (retractCFWL_embedPureCFWL hd har c)
-    dsimp only [embedPureCFWL, retractCFWL]
-    rw [Finset.image_image]
-    have hid :
-        ((fun p : AtomicType σ (d + 1) × (Fin d → CFWLColor σ d r) =>
-            fun i : Fin d => retractCFWL (p.2 i)) ∘
-          (fun f : Fin d → PureCFWLColor σ d r =>
-            (reconstructSnocAtomic hd har (pureCFWLBase c) (fun i => pureCFWLBase (f i)),
-              fun i => embedPureCFWL hd har (f i)))) = id := by
-      funext f i
-      exact retractCFWL_embedPureCFWL hd har (f i)
-    rw [hid, Finset.image_id]
-
-lemma embedPureCFWL_pureCFWLColor {σ : RelSignature} {d : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d)
-    {V : Type} [Fintype V] [DecidableEq V] (A : RelStructure σ V) :
-    ∀ (r : ℕ) (u : Fin d → V),
-      embedPureCFWL hd har (pureCFWLColor A d r u) = cfwlColor A d r u
-  | 0, _ => rfl
-  | r + 1, u => by
-    apply Prod.ext (embedPureCFWL_pureCFWLColor hd har A r u)
-    dsimp only [pureCFWLColor, cfwlColor, embedPureCFWL]
-    rw [Finset.image_image]
-    refine Finset.image_congr (fun w _ => ?_)
-    dsimp only [Function.comp]
-    apply Prod.ext
-    · rw [pureCFWLBase_pureCFWLColor]
-      have hfn :
-          (fun i : Fin d => pureCFWLBase (pureCFWLColor A d r (Function.update u i w))) =
-            (fun i : Fin d => atomicTypeOf A (Function.update u i w)) := by
-        funext i
-        exact pureCFWLBase_pureCFWLColor A d r _
-      rw [hfn]
-      exact reconstructSnocAtomic_spec hd har A u w
-    · funext i
-      exact embedPureCFWL_pureCFWLColor hd har A r (Function.update u i w)
-
-/-- **Equivalence of Textbook and Augmented Count-Free `d`-WL for Signatures of Arity `≤ d`**:
-Whenever `2 ≤ d` and `σ.HasArityAtMost d` (in particular for all graphs when `2 ≤ d`), textbook
-count-free `d`-WL (`pureCFWLColor`) and `(d + 1)`-atomic-augmented count-free `d`-WL (`cfwlColor`)
-induce the exact same color equality across any two finite structures at every round `r`. -/
-theorem pureCFWLColor_eq_iff_cfwlColor_eq {σ : RelSignature} {d : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d)
-    {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
-    (A : RelStructure σ V) (B : RelStructure σ W) (r : ℕ)
-    (u : Fin d → V) (v : Fin d → W) :
-    pureCFWLColor A d r u = pureCFWLColor B d r v ↔
-      cfwlColor A d r u = cfwlColor B d r v := by
-  rw [← embedPureCFWL_pureCFWLColor hd har A r u, ← embedPureCFWL_pureCFWLColor hd har B r v]
-  constructor
-  · exact congrArg (embedPureCFWL hd har)
-  · intro h
-    have := congrArg retractCFWL h
-    rwa [retractCFWL_embedPureCFWL, retractCFWL_embedPureCFWL] at this
-
-end ArityAtMostEquivalence
-
-/-! ## Stabilization Transfer and `L^k` Quantifier-Rank Upper Bounds (`k ≥ 3` and `k ≥ 4`) -/
+/-! ## Stabilization Transfer and `L^k` Quantifier-Rank Upper Bounds (`k ≥ 4`) -/
 
 section QuantifierRankBounds
-
-/-- Sharp `d = 2` (`k = 3`) stabilization bound `≤ 15 * n ^ 2 / Nat.log 2 n` for augmented
-count-free `2`-WL. -/
-theorem cfwl_two_stabilizes {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (hn : 2 ≤ Fintype.card V) :
-    CFWLStabilizesAt A 2 (15 * (Fintype.card V) ^ 2 / Nat.log 2 (Fintype.card V)) := by
-  let B := 15 * (Fintype.card V) ^ 2 / Nat.log 2 (Fintype.card V)
-  by_contra hnotB
-  have hnot_all : ∀ r ≤ B, ¬ CFWLStabilizesAt A 2 r :=
-    fun r hr hstab => hnotB (cfwlStabilizesAt_mono A 2 hr hstab)
-  let b₀ : Fin 0 → V := Fin.elim0
-  let ψ : (s : Fin ((B + 1) + 1)) → V × V → CFWLColor σ 2 s.1 :=
-    fun s xy => cfwlColor A 2 s.1 (snoc2 b₀ xy.1 xy.2)
-  have hseq2 : IsBooleanTwoRefinementSeq ψ := by
-    refine
-      { eqCompat := fun s u x y h => by
-          simpa using cfwlColor_eqCompat A 2 s.1 (snoc2 b₀ u u) (snoc2 b₀ x y)
-            (coordL 0) (coordR 0) h rfl
-        converse := fun s u v x y h => by
-          have hsh := cfwlColor_shufflable A 2 s.1 (snoc2 b₀ u v) (snoc2 b₀ x y) (swapLastTwo 0) h
-          simpa [ψ, snoc2_comp_swapLastTwo] using hsh
-        strictStep := fun t ht => by
-          refine ⟨(cfwlColor_sliceBool A b₀ t).1, ?_⟩
-          have hns := hnot_all t (by omega)
-          dsimp [CFWLStabilizesAt] at hns
-          push Not at hns
-          rcases hns with ⟨u, v, hsame, hdiff⟩
-          have hu : snoc2 b₀ (u (coordL 0)) (u (coordR 0)) = u := by
-            rw [← snoc2_decompose u]; congr 1; funext i; exact Fin.elim0 i
-          have hv : snoc2 b₀ (v (coordL 0)) (v (coordR 0)) = v := by
-            rw [← snoc2_decompose v]; congr 1; funext i; exact Fin.elim0 i
-          refine ⟨(u (coordL 0), u (coordR 0)), (v (coordL 0), v (coordR 0)), ?_, ?_⟩
-          · dsimp [ψ]; rw [hu, hv]; exact hsame
-          · dsimp [ψ]; rw [hu, hv]; exact hdiff
-        boolStep := fun t _ => cfwlColor_sliceBool A b₀ t }
-  have hle : B + 1 ≤ B := boolean_two_refinement_length_le ψ hseq2 hn
-  omega
-
-/-- Sharp `d = 2` (`k = 3`) stabilization bound `≤ 15 * n ^ 2 / Nat.log 2 n` for textbook
-count-free `2`-WL. -/
-theorem pureCFWL_two_stabilizes {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (hn : 2 ≤ Fintype.card V) :
-    PureCFWLStabilizesAt A 2 (15 * (Fintype.card V) ^ 2 / Nat.log 2 (Fintype.card V)) := by
-  let B := 15 * (Fintype.card V) ^ 2 / Nat.log 2 (Fintype.card V)
-  by_contra hnotB
-  have hnot_all : ∀ r ≤ B, ¬ PureCFWLStabilizesAt A 2 r :=
-    fun r hr hstab => hnotB (pureCFWLStabilizesAt_mono A 2 hr hstab)
-  let b₀ : Fin 0 → V := Fin.elim0
-  let ψ : (s : Fin ((B + 1) + 1)) → V × V → PureCFWLColor σ 2 s.1 :=
-    fun s xy => pureCFWLColor A 2 s.1 (snoc2 b₀ xy.1 xy.2)
-  have hseq2 : IsBooleanTwoRefinementSeq ψ := by
-    refine
-      { eqCompat := fun s u x y h => by
-          simpa using pureCFWLColor_eqCompat A 2 s.1 (snoc2 b₀ u u) (snoc2 b₀ x y)
-            (coordL 0) (coordR 0) h rfl
-        converse := fun s u v x y h => by
-          have hsh := pureCFWLColor_shufflable A 2 s.1 (snoc2 b₀ u v) (snoc2 b₀ x y)
-            (swapLastTwo 0) h
-          simpa [ψ, snoc2_comp_swapLastTwo] using hsh
-        strictStep := fun t ht => by
-          refine ⟨(pureCFWLColor_sliceBool A b₀ t).1, ?_⟩
-          have hns := hnot_all t (by omega)
-          dsimp [PureCFWLStabilizesAt] at hns
-          push Not at hns
-          rcases hns with ⟨u, v, hsame, hdiff⟩
-          have hu : snoc2 b₀ (u (coordL 0)) (u (coordR 0)) = u := by
-            rw [← snoc2_decompose u]; congr 1; funext i; exact Fin.elim0 i
-          have hv : snoc2 b₀ (v (coordL 0)) (v (coordR 0)) = v := by
-            rw [← snoc2_decompose v]; congr 1; funext i; exact Fin.elim0 i
-          refine ⟨(u (coordL 0), u (coordR 0)), (v (coordL 0), v (coordR 0)), ?_, ?_⟩
-          · dsimp [ψ]; rw [hu, hv]; exact hsame
-          · dsimp [ψ]; rw [hu, hv]; exact hdiff
-        boolStep := fun t _ => pureCFWLColor_sliceBool A b₀ t }
-  have hle : B + 1 ≤ B := boolean_two_refinement_length_le ψ hseq2 hn
-  omega
 
 /-- If `A` has stabilized at round `R` under augmented count-free `d`-WL, and `A` and `B` realize
 the exact same set of `d`-tuple colors at round `R + 1`, then any `u : Fin d → V` and
@@ -1429,29 +1133,12 @@ theorem exists_separating_sentence_of_cfwlStabilizesAt {σ : RelSignature} {d R 
       fun v heq => hxnotB (heq ▸ Finset.mem_image_of_mem _ (Finset.mem_univ v))
     exact hbuild_sentence A B u hall_ne
 
-/-- **Count-Free `L^3` Quantifier-Rank Upper Bound (`≤ 15 n² / log₂ n + 3`)**:
-Recovers the `O(n² / log n)` `3`-variable count-free quantifier-rank bound of Kiefer & Schweitzer
-(*LMCS* **15**(2):19, 2019, Theorem 5.9) with explicit constant `15`, over arbitrary relational
-signatures. -/
-theorem exists_separating_L3_sentence {σ : RelSignature}
-    {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty W]
-    (A : RelStructure σ V) (B : RelStructure σ W)
-    (hn : 2 ≤ Fintype.card V)
-    {φ₀ : LFormula σ 3} (hφ₀ : φ₀.IsSentence) (hsep₀ : ¬ (φ₀.Models A ↔ φ₀.Models B)) :
-    ∃ ψ : LFormula σ 3,
-      ψ.IsSentence ∧
-      ψ.qrank ≤ 15 * (Fintype.card V) ^ 2 / Nat.log 2 (Fintype.card V) + 3 ∧
-      ψ.Models A ∧ ¬ ψ.Models B := by
-  have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
-  exact exists_separating_sentence_of_cfwlStabilizesAt (d := 2) (by decide) A B
-    (cfwl_two_stabilizes A hn) hφ₀ hsep₀
-
-/-- **Uniform Count-Free `L^k` Quantifier-Rank Upper Bound (`k ≥ 3`, `n ≥ 2`)**:
-For every `k ≥ 3`, every finite relational signature `σ` of arbitrary arity, and any finite
+/-- **Uniform Count-Free `L^k` Quantifier-Rank Upper Bound (`k ≥ 4`, `n ≥ 2`)**:
+For every `k ≥ 4`, every finite relational signature `σ` of arbitrary arity, and any finite
 `σ`-structures `A` (`|V| = n ≥ 2`) and `B` (`W` nonempty) distinguishable in `L^k(σ)`, there exists
 a closed separating sentence `ψ ∈ L^k(σ)` of quantifier rank at most
-`18 * n ^ (k - 1) / Nat.log 2 n + k = o(n^{k-1})`. -/
-theorem exists_separating_Lk_sentence_uniform {σ : RelSignature} {k : ℕ} (hk : 3 ≤ k)
+`18 * n ^ (k - 1) / Nat.log 2 n + k` (which for each fixed `k ≥ 4` is `o(n^{k-1})`). -/
+theorem exists_separating_Lk_sentence_uniform {σ : RelSignature} {k : ℕ} (hk : 4 ≤ k)
     {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty W]
     (A : RelStructure σ V) (B : RelStructure σ W)
     (hn : 2 ≤ Fintype.card V)
@@ -1462,17 +1149,18 @@ theorem exists_separating_Lk_sentence_uniform {σ : RelSignature} {k : ℕ} (hk 
       ψ.Models A ∧ ¬ ψ.Models B := by
   have : Nonempty V := Fintype.card_pos_iff.mp (by omega)
   rcases Nat.exists_eq_add_of_le' (by omega : 1 ≤ k) with ⟨d, rfl⟩
-  have hd2 : 2 ≤ d := by omega
+  have hd3 : 3 ≤ d := by omega
   have hsub : d + 1 - 1 = d := by omega
   rw [hsub]
   exact exists_separating_sentence_of_cfwlStabilizesAt (d := d) (by omega) A B
-    (cfwl_stabilizes_uniform A hd2 hn) hφ₀ hsep₀
+    (cfwl_stabilizes_uniform A hd3 hn) hφ₀ hsep₀
 
 /-- **Factorial-Divided Count-Free `L^k` Quantifier-Rank Upper Bound (`k ≥ 4`, `n ≥ max 2 (k - 3)`)**:
-Affirmatively resolves the `L^k` (`k ≥ 4`) quantifier-rank open problem of Kiefer & Schweitzer
-(*LMCS* 2019, §6) and Grohe, Lichter & Neuen (*ACM TOCL* 2025, §7, Open Question 2), establishing a
-separating closed sentence `ψ ∈ L^k(σ)` of quantifier rank at most
-`3 * n ^ (k - 3) + 30 * n ^ (k - 1) / ((k - 3)! * Nat.log 2 n) + k`. -/
+Answers the `L^k` (`k ≥ 4`) quantifier-rank open question of Kiefer & Schweitzer (*LMCS*
+**15**(2):19, 2019, Section 5) and Grohe, Lichter & Neuen (*ACM TOCL* **26**(1), Article 6, 2025,
+Section 7), establishing a separating closed sentence `ψ ∈ L^k(σ)` of quantifier rank at most
+`3 * n ^ (k - 3) + 30 * n ^ (k - 1) / ((k - 3)! * Nat.log 2 n) + k` (which for each fixed `k ≥ 4`
+is `O(n^{k-1} / log n) = o(n^{k-1})`). -/
 theorem exists_separating_Lk_sentence_factorial {σ : RelSignature} {k : ℕ} (hk : 4 ≤ k)
     {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] [Nonempty W]
     (A : RelStructure σ V) (B : RelStructure σ W)
@@ -1514,172 +1202,6 @@ theorem exists_separating_graph_Lk_sentence_factorial {k : ℕ} (hk : 4 ≤ k)
       ¬ ψ.Models (RelStructure.ofSimpleGraph H) :=
   exists_separating_Lk_sentence_factorial hk
     (RelStructure.ofSimpleGraph G) (RelStructure.ofSimpleGraph H) hn hkn hφ₀ hsep₀
-
-/-- **Exact Immerman–Lander Cutoff Theorem for Textbook Count-Free `d`-WL (`2 ≤ d`, Arity `≤ d`)**:
-Whenever `2 ≤ d`, `σ.HasArityAtMost d`, and textbook count-free `d`-WL on `A` has stabilized at
-round `R`, two nonempty finite `σ`-structures `A` and `B` realize the same set of textbook
-count-free `d`-WL colors at round `R + 1` if and only if they satisfy the exact same closed
-sentences of `(d + 1)`-variable count-free first-order logic `L^{d+1}(σ)` of *every* quantifier
-rank. -/
-theorem pureCFWL_image_eq_iff_agrees_all_sentences {σ : RelSignature} {d R : ℕ}
-    (hd : 2 ≤ d) (har : σ.HasArityAtMost d)
-    {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
-    [Nonempty V] [Nonempty W]
-    (A : RelStructure σ V) (B : RelStructure σ W)
-    (hstab : PureCFWLStabilizesAt A d R) :
-    (Finset.univ : Finset (Fin d → V)).image (pureCFWLColor A d (R + 1)) =
-        (Finset.univ : Finset (Fin d → W)).image (pureCFWLColor B d (R + 1)) ↔
-      ∀ φ : LFormula σ (d + 1), φ.IsSentence → (φ.Models A ↔ φ.Models B) := by
-  have hd1 : 1 ≤ d := by omega
-  have hcfwl_stab : CFWLStabilizesAt A d R := fun u₁ u₂ h =>
-    (pureCFWLColor_eq_iff_cfwlColor_eq hd har A A (R + 1) u₁ u₂).mp
-      (hstab u₁ u₂ ((pureCFWLColor_eq_iff_cfwlColor_eq hd har A A R u₁ u₂).mpr h))
-  constructor
-  · intro hpure_eq φ hφ
-    have hocc :
-        (Finset.univ : Finset (Fin d → V)).image (cfwlColor A d (R + 1)) =
-          (Finset.univ : Finset (Fin d → W)).image (cfwlColor B d (R + 1)) := by
-      have himg := congrArg (Finset.image (embedPureCFWL hd har)) hpure_eq
-      rw [Finset.image_image, Finset.image_image] at himg
-      have hA : (embedPureCFWL hd har ∘ pureCFWLColor A d (R + 1)) = cfwlColor A d (R + 1) :=
-        funext (embedPureCFWL_pureCFWLColor hd har A (R + 1))
-      have hB : (embedPureCFWL hd har ∘ pureCFWLColor B d (R + 1)) = cfwlColor B d (R + 1) :=
-        funext (embedPureCFWL_pureCFWLColor hd har B (R + 1))
-      rwa [hA, hB] at himg
-    by_contra hnot
-    rcases exists_separating_sentence_of_cfwlStabilizesAt hd1 A B hcfwl_stab hφ hnot with
-      ⟨ψ, hψ_s, hψ_q, hψA, hnotB⟩
-    let v₀ : Fin d → W := fun _ => Classical.choice ‹Nonempty W›
-    have hmem : cfwlColor B d (R + 1) v₀ ∈
-        (Finset.univ : Finset (Fin d → V)).image (cfwlColor A d (R + 1)) := by
-      rw [hocc]; exact Finset.mem_image_of_mem _ (Finset.mem_univ v₀)
-    rcases Finset.mem_image.mp hmem with ⟨u₀, _, hu₀⟩
-    have hRt := cfwlColor_eq_add_of_stabilizesAt_and_image_eq A B hcfwl_stab hocc (d + 1)
-      (congrArg Prod.fst hu₀)
-    have hiff := agrees_LFormula_of_cfwlColor_eq hd1 A B (R + (d + 1)) hRt ψ hψ_q
-      (fun x hx => by rw [hψ_s] at hx; exact False.elim (Finset.notMem_empty x hx))
-    rw [← LFormula.models_iff_satisfies_of_isSentence A hψ_s (extendAssign hd1 u₀),
-      ← LFormula.models_iff_satisfies_of_isSentence B hψ_s (extendAssign hd1 v₀)] at hiff
-    exact hnotB (hiff.mp hψA)
-  · intro hall
-    apply Finset.Subset.antisymm
-    · intro c hc
-      rcases Finset.mem_image.mp hc with ⟨u, _, rfl⟩
-      by_contra hnot_mem
-      have hall_ne : ∀ v : Fin d → W,
-          cfwlColor A d (R + 1) u ≠ cfwlColor B d (R + 1) v := fun v hv =>
-        hnot_mem ((pureCFWLColor_eq_iff_cfwlColor_eq hd har A B (R + 1) u v).mpr hv ▸
-          Finset.mem_image_of_mem _ (Finset.mem_univ v))
-      have hex_sep : ∀ v : Fin d → W, ∃ θ : LFormula σ (d + 1),
-          θ.qrank ≤ R + 1 ∧ (∀ x ∈ θ.freeVars, x ≠ Fin.last d) ∧
-          θ.Satisfies A (extendAssign hd1 u) ∧ ¬ θ.Satisfies B (extendAssign hd1 v) :=
-        fun v => exists_sep_LFormula_of_cfwlColor_ne hd1 (R + 1) A B (hall_ne v)
-      let fθ : (Fin d → W) → LFormula σ (d + 1) := fun v => (hex_sep v).choose
-      let l := (Finset.univ : Finset (Fin d → W)).toList.map fθ
-      let Θ := conjList l
-      have hΘ_fr : ∀ x ∈ Θ.freeVars, x ≠ Fin.last d := by
-        refine freeVars_conjList_no_last hd1 (fun θ hθ => ?_)
-        rcases List.mem_map.mp hθ with ⟨v, _, rfl⟩
-        exact (hex_sep v).choose_spec.2.1
-      let ψ := closePrefixVars d le_rfl Θ
-      have hψ_sent : ψ.IsSentence := isSentence_closePrefixVars Θ hΘ_fr
-      have hψA : ψ.Models A := by
-        intro α
-        rw [satisfies_closePrefixVars]
-        refine ⟨Fin.snoc u (α (Fin.last d)), fun x hx => ?_, ?_⟩
-        · have hlt := x.2
-          have hlast : x = Fin.last d := Fin.ext (by dsimp [Fin.last]; omega)
-          subst hlast; simp
-        · have hcong : Θ.Satisfies A (Fin.snoc u (α (Fin.last d))) ↔
-              Θ.Satisfies A (extendAssign hd1 u) := by
-            refine LFormula.satisfies_congr A Θ (fun x hx => ?_)
-            rcases exists_castSucc_of_ne_last (hΘ_fr x hx) with ⟨i, rfl⟩
-            simp [extendAssign]
-          rw [hcong, satisfies_conjList]
-          intro θ hθ
-          rcases List.mem_map.mp hθ with ⟨v, _, rfl⟩
-          exact (hex_sep v).choose_spec.2.2.1
-      have hψB : ψ.Models B := (hall ψ hψ_sent).mp hψA
-      let α₀ : Fin (d + 1) → W := fun _ => Classical.choice ‹Nonempty W›
-      rcases (satisfies_closePrefixVars B d le_rfl Θ α₀).mp (hψB α₀) with ⟨β, _, hsatβ⟩
-      let v : Fin d → W := fun i => β i.castSucc
-      have hcong : Θ.Satisfies B β ↔ Θ.Satisfies B (extendAssign hd1 v) := by
-        refine LFormula.satisfies_congr B Θ (fun x hx => ?_)
-        rcases exists_castSucc_of_ne_last (hΘ_fr x hx) with ⟨i, rfl⟩
-        simp [v, extendAssign]
-      have hsat_v := (satisfies_conjList B (extendAssign hd1 v) l).mp (hcong.mp hsatβ)
-      have hmem_l : fθ v ∈ l :=
-        List.mem_map_of_mem (Finset.mem_toList.mpr (Finset.mem_univ v))
-      exact (hex_sep v).choose_spec.2.2.2 (hsat_v (fθ v) hmem_l)
-    · intro c hc
-      rcases Finset.mem_image.mp hc with ⟨v, _, rfl⟩
-      by_contra hnot_mem
-      have hall_ne : ∀ u : Fin d → V,
-          cfwlColor B d (R + 1) v ≠ cfwlColor A d (R + 1) u := fun u hu =>
-        hnot_mem ((pureCFWLColor_eq_iff_cfwlColor_eq hd har B A (R + 1) v u).mpr hu ▸
-          Finset.mem_image_of_mem _ (Finset.mem_univ u))
-      have hex_sep : ∀ u : Fin d → V, ∃ θ : LFormula σ (d + 1),
-          θ.qrank ≤ R + 1 ∧ (∀ x ∈ θ.freeVars, x ≠ Fin.last d) ∧
-          θ.Satisfies B (extendAssign hd1 v) ∧ ¬ θ.Satisfies A (extendAssign hd1 u) :=
-        fun u => exists_sep_LFormula_of_cfwlColor_ne hd1 (R + 1) B A (hall_ne u)
-      let fθ : (Fin d → V) → LFormula σ (d + 1) := fun u => (hex_sep u).choose
-      let l := (Finset.univ : Finset (Fin d → V)).toList.map fθ
-      let Θ := conjList l
-      have hΘ_fr : ∀ x ∈ Θ.freeVars, x ≠ Fin.last d := by
-        refine freeVars_conjList_no_last hd1 (fun θ hθ => ?_)
-        rcases List.mem_map.mp hθ with ⟨u, _, rfl⟩
-        exact (hex_sep u).choose_spec.2.1
-      let ψ := closePrefixVars d le_rfl Θ
-      have hψ_sent : ψ.IsSentence := isSentence_closePrefixVars Θ hΘ_fr
-      have hψB : ψ.Models B := by
-        intro α
-        rw [satisfies_closePrefixVars]
-        refine ⟨Fin.snoc v (α (Fin.last d)), fun x hx => ?_, ?_⟩
-        · have hlt := x.2
-          have hlast : x = Fin.last d := Fin.ext (by dsimp [Fin.last]; omega)
-          subst hlast; simp
-        · have hcong : Θ.Satisfies B (Fin.snoc v (α (Fin.last d))) ↔
-              Θ.Satisfies B (extendAssign hd1 v) := by
-            refine LFormula.satisfies_congr B Θ (fun x hx => ?_)
-            rcases exists_castSucc_of_ne_last (hΘ_fr x hx) with ⟨i, rfl⟩
-            simp [extendAssign]
-          rw [hcong, satisfies_conjList]
-          intro θ hθ
-          rcases List.mem_map.mp hθ with ⟨u, _, rfl⟩
-          exact (hex_sep u).choose_spec.2.2.1
-      have hψA : ψ.Models A := (hall ψ hψ_sent).mpr hψB
-      let α₀ : Fin (d + 1) → V := fun _ => Classical.choice ‹Nonempty V›
-      rcases (satisfies_closePrefixVars A d le_rfl Θ α₀).mp (hψA α₀) with ⟨β, _, hsatβ⟩
-      let u : Fin d → V := fun i => β i.castSucc
-      have hcong : Θ.Satisfies A β ↔ Θ.Satisfies A (extendAssign hd1 u) := by
-        refine LFormula.satisfies_congr A Θ (fun x hx => ?_)
-        rcases exists_castSucc_of_ne_last (hΘ_fr x hx) with ⟨i, rfl⟩
-        simp [u, extendAssign]
-      have hsat_u := (satisfies_conjList A (extendAssign hd1 u) l).mp (hcong.mp hsatβ)
-      have hmem_l : fθ u ∈ l :=
-        List.mem_map_of_mem (Finset.mem_toList.mpr (Finset.mem_univ u))
-      exact (hex_sep u).choose_spec.2.2.2 (hsat_u (fθ u) hmem_l)
-
-/-- **Graph Specialization of the Count-Free `d`-WL Immerman–Lander Cutoff (`2 ≤ d`)**:
-For any two nonempty finite simple graphs `G` and `H`, if textbook count-free `d`-WL stabilizes on
-`G` at round `R` (in particular for `R = 3 * n ^ (d - 2) + 30 * n ^ d / ((d - 2)! * Nat.log 2 n)`
-when `d ≥ 3, n = |V| ≥ max 2 (d - 2)` via `pureCFWL_stabilizes_factorial`), then agreement of
-textbook count-free `d`-WL color sets at round `R + 1` characterizes equivalence across all closed
-`(d + 1)`-variable first-order graph sentences `L^{d+1}` of arbitrary quantifier rank. -/
-theorem pureCFWL_graph_image_eq_iff_agrees_all_sentences {d R : ℕ} (hd : 2 ≤ d)
-    {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
-    [Nonempty V] [Nonempty W]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
-    (H : SimpleGraph W) [DecidableRel H.Adj]
-    (hstab : PureCFWLStabilizesAt (RelStructure.ofSimpleGraph G) d R) :
-    (Finset.univ : Finset (Fin d → V)).image
-          (pureCFWLColor (RelStructure.ofSimpleGraph G) d (R + 1)) =
-        (Finset.univ : Finset (Fin d → W)).image
-          (pureCFWLColor (RelStructure.ofSimpleGraph H) d (R + 1)) ↔
-      ∀ φ : LFormula graphSignature (d + 1), φ.IsSentence →
-        (φ.Models (RelStructure.ofSimpleGraph G) ↔ φ.Models (RelStructure.ofSimpleGraph H)) :=
-  pureCFWL_image_eq_iff_agrees_all_sentences hd (graphSignature_hasArityAtMost hd)
-    (RelStructure.ofSimpleGraph G) (RelStructure.ofSimpleGraph H) hstab
 
 end QuantifierRankBounds
 end TruthMines.CountFreeWeisfeilerLeman

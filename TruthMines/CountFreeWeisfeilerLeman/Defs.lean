@@ -10,12 +10,11 @@ public import Mathlib.Data.Fintype.Prod
 /-!
 # Count-Free Weisfeiler–Leman Refinement and Finite-Variable First-Order Logic `L^k`
 
-Defines finite relational signatures and structures, the `k`-variable fragment `LFormula σ k` of
-standard first-order logic with equality (and **no** counting quantifiers), quantifier rank, and
-both the textbook count-free `d`-dimensional Weisfeiler–Leman refinement `pureCFWLColor` (for
-structures of arity `≤ d`, including graphs for all `d ≥ 2`) and the `(d + 1)`-atomic-augmented
-count-free `d`-WL refinement `cfwlColor` (which captures `L^{d+1}` over signatures of arbitrary
-arity and coincides up to partition equivalence with `pureCFWLColor` whenever `σ` has arity `≤ d`).
+Defines finite relational signatures and structures, the `SimpleGraph` embedding, the `k`-variable
+fragment `LFormula σ k` of standard first-order logic with equality (`=`, `R`, `¬`, `∧`, `∨`, `∃`,
+`∀`, without counting quantifiers), quantifier rank, Tarski satisfaction, and the `(d + 1)`-atomic-
+augmented count-free `d`-dimensional Weisfeiler–Leman refinement `cfwlColor` capturing `L^{d+1}(σ)`
+over finite relational signatures of arbitrary arity.
 -/
 
 @[expose] public section
@@ -36,10 +35,6 @@ structure RelSignature where
 
 attribute [instance] RelSignature.fintypeRel RelSignature.decEqRel
 
-/-- A signature `σ` has arity at most `m` if every relation symbol has arity `≤ m`. -/
-def RelSignature.HasArityAtMost (σ : RelSignature) (m : ℕ) : Prop :=
-  ∀ R : σ.Rel, σ.arity R ≤ m
-
 /-- A relational `σ`-structure over universe `V`. -/
 structure RelStructure (σ : RelSignature) (V : Type) where
   /-- Truth value of each relation symbol on tuples of universe elements. -/
@@ -55,11 +50,6 @@ def RelStructure.ofSimpleGraph {V : Type} (G : SimpleGraph V) [DecidableRel G.Ad
     RelStructure graphSignature V where
   relMap _ args :=
     decide (G.Adj (args ⟨0, by simp [graphSignature]⟩) (args ⟨1, by simp [graphSignature]⟩))
-
-lemma graphSignature_hasArityAtMost {d : ℕ} (hd : 2 ≤ d) :
-    graphSignature.HasArityAtMost d := by
-  intro _
-  exact hd
 
 /-! ## `k`-variable first-order logic `L^k` without counting quantifiers -/
 
@@ -182,41 +172,8 @@ def atomicTypeOf {σ : RelSignature} {V : Type} [DecidableEq V] (A : RelStructur
     (u : Fin m → V) : AtomicType σ m :=
   (fun i j => decide (u i = u j), fun R args => A.relMap R (fun t => u (args t)))
 
-/-- Color tree produced at round `r` of textbook count-free `d`-WL (replacing multisets by sets). -/
-def PureCFWLColor (σ : RelSignature) (d : ℕ) : ℕ → Type
-  | 0 => AtomicType σ d
-  | r + 1 => PureCFWLColor σ d r × Finset (Fin d → PureCFWLColor σ d r)
-
-instance instDecidableEqPureCFWLColor (σ : RelSignature) (d : ℕ) :
-    (r : ℕ) → DecidableEq (PureCFWLColor σ d r)
-  | 0 => inferInstanceAs (DecidableEq (AtomicType σ d))
-  | r + 1 =>
-    letI : DecidableEq (PureCFWLColor σ d r) := instDecidableEqPureCFWLColor σ d r
-    inferInstanceAs (DecidableEq (PureCFWLColor σ d r × Finset (Fin d → PureCFWLColor σ d r)))
-
-instance (σ : RelSignature) (d r : ℕ) : DecidableEq (PureCFWLColor σ d r) :=
-  instDecidableEqPureCFWLColor σ d r
-
-/-- Round-`r` coloring of `d`-tuples under textbook count-free `d`-dimensional Weisfeiler–Leman. -/
-def pureCFWLColor {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d : ℕ) : (r : ℕ) → (Fin d → V) → PureCFWLColor σ d r
-  | 0, v => atomicTypeOf A v
-  | r + 1, v =>
-    letI : DecidableEq (PureCFWLColor σ d r) := instDecidableEqPureCFWLColor σ d r
-    (pureCFWLColor A d r v,
-      Finset.univ.image (fun w : V => fun i : Fin d => pureCFWLColor A d r (Function.update v i w)))
-
-/-- Textbook count-free `d`-WL stabilizes at round `r` on `A` if round `r + 1` induces the same
-partition of `V^d` as round `r`. -/
-def PureCFWLStabilizesAt {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d r : ℕ) : Prop :=
-  ∀ u v : Fin d → V,
-    pureCFWLColor A d r u = pureCFWLColor A d r v →
-      pureCFWLColor A d (r + 1) u = pureCFWLColor A d (r + 1) v
-
 /-- Color tree produced at round `r` of `(d + 1)`-atomic-augmented count-free `d`-WL, capturing
-`L^{d+1}(σ)` over signatures of arbitrary arity (and partition-equivalent to `PureCFWLColor`
-whenever `σ.HasArityAtMost d` and `2 ≤ d`). -/
+`L^{d+1}(σ)` over finite relational signatures of arbitrary arity. -/
 def CFWLColor (σ : RelSignature) (d : ℕ) : ℕ → Type
   | 0 => AtomicType σ d
   | r + 1 => CFWLColor σ d r × Finset (AtomicType σ (d + 1) × (Fin d → CFWLColor σ d r))
@@ -256,18 +213,5 @@ def CFWLStabilizesAt {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
   ∀ u v : Fin d → V,
     cfwlColor A d r u = cfwlColor A d r v →
       cfwlColor A d (r + 1) u = cfwlColor A d (r + 1) v
-
-/-- Project a round-`r` textbook count-free WL color back to its round-`0` atomic type. -/
-def pureCFWLBase {σ : RelSignature} {d : ℕ} : {r : ℕ} → PureCFWLColor σ d r → AtomicType σ d
-  | 0, c => c
-  | _ + 1, c => pureCFWLBase c.1
-
-@[simp]
-lemma pureCFWLBase_pureCFWLColor {σ : RelSignature} {V : Type} [Fintype V] [DecidableEq V]
-    (A : RelStructure σ V) (d : ℕ) (r : ℕ) (v : Fin d → V) :
-    pureCFWLBase (pureCFWLColor A d r v) = atomicTypeOf A v := by
-  induction r with
-  | zero => rfl
-  | succ r ih => exact ih
 
 end TruthMines.CountFreeWeisfeilerLeman

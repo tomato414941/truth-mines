@@ -18,11 +18,14 @@ Establishes a game-free, non-asymptotic upper bound `m ≤ 15 * n ^ 2 / Nat.log 
 on the length `m` of every strictly refining sequence `ψ 0, ψ 1, ..., ψ m` of equality-compatible,
 converse-equivalent, Boolean-multiplicative pair colorings over `V × V`.
 
-Unlike the 2-player game formulation of Kiefer & Schweitzer (*LMCS* **15**(2):19, 2019, §§3–5),
-this proof works directly on arbitrary Boolean-multiplicative `2`-refinement sequences (including
-coordinate slices of higher-dimensional count-free `d`-WL runs where external coordinate splits
-occur alongside Boolean matrix-multiplication steps), using an unconditional two-step intersection-
-vs-union triangle closure `triComplete (AuxGraph s) ≤ AuxGraph (s + 2)` and `AuxTriangleBound`.
+Unlike the 2-player game formulation of Sandra Kiefer & Pascal Schweitzer (*Logical Methods in
+Computer Science* **15**(2):19, 2019, Sections 3–4), which inserts multi-round stabilization
+clean-up phases and therefore applies to standalone `2`-WL runs rather than arbitrary pre-given
+pair-refinement sequences, this proof works directly on arbitrary Boolean-multiplicative
+`2`-refinement sequences (including 2D coordinate slices of higher-dimensional count-free `d`-WL
+runs where external coordinate splits occur alongside Boolean relational composition steps), using
+an unconditional two-step intersection-vs-union triangle closure
+`triComplete (AuxGraph s) ≤ AuxGraph (s + 2)` and `AuxTriangleBound`.
 -/
 
 @[expose] public section

@@ -12,9 +12,10 @@ public import Mathlib.Logic.Relation
 /-!
 # Linear-Logarithmic Saturation of Bipartite-Upper Triangle-Completion Chains
 
-Proves a self-contained component-minimum and diameter-halving bound (replacing the minimal-
-counterexample argument of Kiefer & Schweitzer, *LMCS* **15**(2):19, 2019, Lemma 4.4) for sequences
-of auxiliary graphs on `U ⊕ U` with no lower-to-lower edges and triangle closure.
+Proves a self-contained component-minimum and diameter-halving bound (formalizing the
+auxiliary-graph saturation step of Sandra Kiefer & Pascal Schweitzer, *Logical Methods in Computer
+Science* **15**(2):19, 2019, Lemma 3.13) for sequences of auxiliary graphs on `U ⊕ U` with no
+lower-to-lower edges and triangle closure.
 -/
 
 @[expose] public section
