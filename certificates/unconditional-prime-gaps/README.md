@@ -23,7 +23,8 @@ The executable also rejects the false background bound $v_0\le1.04441500$.
 The positive check runs the signed convolution controls, compares each
 single-probe rectangle integral at $(132,118)$ against direct polynomial
 integration, checks the two-probe density at the origin for all three
-band pairs, recomputes the 49-site background, then evaluates all six terms.
+band pairs, recomputes the 49-site background and the prime numerator, then evaluates
+all six terms.
 It uses integer polynomial products and rational arithmetic. The trust
 boundary includes the documented analytic translation, the checker and
 binding code, compiler, GMP and runtime.
@@ -57,6 +58,7 @@ quadrature error.
 | `v4_2h_49` | 6902398756074557 | 6902398756074559 |
 | `vActive49` | -554763256538101 | -554763256538093 |
 | `I49` | 9889390353084605 | 9889390353084614 |
+| `J49` | 39576576365065882 | 39576576365065883 |
 
 In particular $10^8 v_{\rm active}$ lies strictly between $-104441498$ and
 $-5500199$. Its unscaled upper slack is at least $4743356538093/10^{16}$.
@@ -68,6 +70,7 @@ $$
  > 4.00192009689.
 $$
 
-This is a lower bound using the certified numerator floor. The Lean
+The numerator floor gives a conservative lower bound. Using the actual numerator
+in the table gives $4.00192276288512<J/I<4.00192276288513$. The Lean
 implication needs only the two strict endpoints and its own wider background
 bounds. The checker repeats the strict ratio test separately.

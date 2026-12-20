@@ -759,6 +759,16 @@ Result single(const Kernel& k) {
         e.feed(tagged(r,p,mid,mid?1:-8),p,mid);
     return e.finish(k.den);
 }
+
+// The product of two marginal fibers uses 48 common coordinates
+// and a free pair of independent coordinates with density 1.
+Q marginal_value() {
+    Kernel fiber;
+    fiber.raw[{0,0}][{1,1,0,0}]=1; // 1/(st)
+    fiber.den=1;
+    const Result r=single(fiber);
+    return 49*(2*r[1]-r[2]);
+}
 Q base_value(const Q& c) {
     Eval e(49);
     Tags id;
@@ -782,6 +792,9 @@ int main(int argc,char** argv) try {
     const Q v0_lo=Q(104441498)/100000000, v0_hi=Q(104441574)/100000000;
     const Q upper=mode=="--false-v0"?Q(104441500)/100000000:v0_hi;
     check(v0_lo<=v0 && v0<=upper,"background interval rejected");
+    const Q J=marginal_value(), J_min=Q(3957655)/1000000;
+    cout<<"J49 ";printq(J);
+    check(J_min<=J,"numerator rejected");
     if(mode=="--small-control") return 0;
 
     auto axis=async(launch::async,higher,false);
@@ -807,7 +820,7 @@ int main(int argc,char** argv) try {
     cout<<"v3_49 ";printq(v3);
     cout<<"v4_2h_49 ";printq(v4);
     const Q active=v1ll+v2hh+vL+v2lh+v3+v4;
-    const Q I=v0+active, J_min=Q(3957655)/1000000;
+    const Q I=v0+active;
     const Q target=-Q(5500199)/100000000;
     cout<<"vActive49 ";printq(active);
     cout<<"I49 ";printq(I);
@@ -815,6 +828,7 @@ int main(int argc,char** argv) try {
     check(-v0_lo<active && active<target,"active interval rejected");
     check(0<I && 4*I<J_min && 4*(v0_hi+target)==J_min,"strict ratio check failed");
     cout<<"J_min/I49 ";printq(J_min/I);
+    cout<<"J49/I49 ";printq(J/I);
     cout<<"PASS Denom49ActiveTreeCert in "<<elapsed()<<" seconds"<<endl;
     return 0;
 } catch(const exception& e) {

@@ -4,7 +4,7 @@ The input proposition is `Denom49ActiveTreeCert` in
 [UnconditionalPrimeGap240.lean](../../TruthMines/UnconditionalPrimeGaps/UnconditionalPrimeGap240.lean).
 The six terms are the root values in
 [Denom49TreeDecomp.lean](../../TruthMines/UnconditionalPrimeGaps/Denom49TreeDecomp.lean),
-with the signs in `vActive49`. The checker evaluates these integrals over the rationals.
+with the signs in `vActive49`. The checker evaluates these integrals and the numerator over the rationals.
 This document gives the mathematical bridge from the Lean definitions to
 [the executable](verify_active_tree.cpp). The bridge and the C++ arithmetic are
 part of the external verification boundary.
@@ -331,3 +331,18 @@ checks $0<I$ and $4I<3957655/10^6$ using the independently recomputed
 background. `printq` reports outward endpoints $[\lfloor10^{16}v\rfloor,
 \lfloor10^{16}v\rfloor+1]/10^{16}$ for a rational $v$ only for display.
 No interval rounding is accumulated in a subsequent step.
+
+## Independent evaluation of the prime numerator
+
+[`twoArrayMarginalEnergy`](../../TruthMines/UnconditionalPrimeGaps/TwoArrayPrimeSieve.lean)
+integrates $2F_*U_*-U_*^2$ over the 48-dimensional simplex of size $\beta$.
+Here the stars denote [`marginalFiberIntegral`](../../TruthMines/TwinPrimeActiveTubeBounds/Defs.lean).
+For the product of two fibers, fix the common 48 coordinates with sum $S$.
+Each free coordinate is integrated independently from zero to its own
+remaining budget, $\gamma_A-S$ or $\gamma_B-S$ in rescaled units. For
+both $FU$ and $UU$ the smaller of the two budgets is 118, so this product
+has exactly the required simplex restriction. This is `single` with constant
+site density one and transform $1/(st)$, no probe denominator, $m=48$,
+and measure factor $125^{-50}$. Hence `marginal_value` computes
+$J=49(2R_1-R_2)$ from that one call. The checker compares $J$ to
+$3957655/10^6$ and reports both $J/I$ and the quotient using the lower bound.

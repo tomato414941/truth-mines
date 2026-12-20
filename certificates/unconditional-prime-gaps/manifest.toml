@@ -1,12 +1,13 @@
 schema_version = 1
 family = "unconditional-prime-gaps"
-description = "Exact rational evaluation of the six active terms of the 49-site sieve denominator"
+description = "Exact rational evaluation of the 49-site sieve numerator and all seven denominator terms"
 
 [[claims]]
 id = "denom49-active-tree"
-summary = "The active sum lies strictly between -104441498/10^8 and -5500199/10^8"
+summary = "-104441498/10^8 < active sum < -5500199/10^8, 104441498/10^8 <= v0 <= 104441574/10^8 and J49 >= 3957655/10^6"
 tier = "heavy"
 lean_reduction = [
+  "TruthMines.UnconditionalPrimeGaps.TwoArrayPrimeSieve",
   "TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveKernels",
   "TruthMines.UnconditionalPrimeGaps.Witness49BgCert",
   "TruthMines.UnconditionalPrimeGaps.Denom49TreeDecomp",
@@ -51,5 +52,5 @@ timeout_seconds = 19800
 expect_stdout_contains = [
   "PASS arithmetic and integral controls", "v0_49 [", "v1ll_49 [", "vL_49 [",
   "v2lh_49 [", "v2hh_49 [", "v3_49 [", "v4_2h_49 [", "vActive49 [",
-  "PASS Denom49ActiveTreeCert",
+  "J49 [", "I49 [", "J49/I49 [", "PASS Denom49ActiveTreeCert",
 ]
