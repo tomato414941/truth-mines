@@ -83,14 +83,6 @@ structure ProbePacket where
   numH : ℕ
   probeH : Fin numH → SmoothTruncProbe
 
-/-- Trivial zero probe packet (`V = 0`), reducing the three-array sieve to the two-array sieve. -/
-def ProbePacket.zero : ProbePacket where
-  c_star := 0
-  numL := 0
-  probeL := Fin.elim0
-  numH := 0
-  probeH := Fin.elim0
-
 /-- Discrete site-symmetric probe packet evaluation at integer `m`:
 `c_star + ∑_{i, a} P_{L, a}(m + h_i) + (1 / 2) ∑_{i ≠ j} (∑_{b₁} P_{H, b₁}(m + h_i)) (∑_{b₂} P_{H, b₂}(m + h_j))`. -/
 noncomputable def ProbePacket.evalDiscrete {n : ℕ} (pkt : ProbePacket)
@@ -102,45 +94,6 @@ noncomputable def ProbePacket.evalDiscrete {n : ℕ} (pkt : ProbePacket)
       (∑ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 ≠ p.2),
         (∑ b₁ : Fin pkt.numH, siteProbeVal W' N logR (m + h_vec p.1) (.one (pkt.probeH b₁))) *
         (∑ b₂ : Fin pkt.numH, siteProbeVal W' N logR (m + h_vec p.2) (.one (pkt.probeH b₂))))
-
-/-- Equivalence between `(1 / 2) ∑_{i ≠ j} H(i) H(j)` and the ordered pair sum `∑_{i < j} H(i) H(j)`. -/
-lemma ProbePacket.evalDiscrete_eq_lt {n : ℕ} (pkt : ProbePacket)
-    (W' N : ℕ) (logR : ℝ) (h_vec : Fin n → ℕ) (m : ℕ) :
-    pkt.evalDiscrete W' N logR h_vec m =
-      pkt.c_star +
-        (∑ i : Fin n, ∑ a : Fin pkt.numL,
-          siteProbeVal W' N logR (m + h_vec i) (.one (pkt.probeL a))) +
-        (∑ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2),
-          (∑ b₁ : Fin pkt.numH, siteProbeVal W' N logR (m + h_vec p.1) (.one (pkt.probeH b₁))) *
-          (∑ b₂ : Fin pkt.numH, siteProbeVal W' N logR (m + h_vec p.2) (.one (pkt.probeH b₂)))) := by
-  unfold ProbePacket.evalDiscrete
-  congr 1
-  let H : Fin n → ℝ := fun i =>
-    ∑ b : Fin pkt.numH, siteProbeVal W' N logR (m + h_vec i) (.one (pkt.probeH b))
-  let S_ne := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 ≠ p.2)
-  let S_lt := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2)
-  let S_gt := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.2 < p.1)
-  have hunion : S_ne = S_lt ∪ S_gt := by
-    ext ⟨i, j⟩
-    simp only [S_ne, S_lt, S_gt, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ne_iff_lt_or_gt
-  have hdisj : Disjoint S_lt S_gt := by
-    rw [Finset.disjoint_left]
-    intro ⟨i, j⟩ h1 h2
-    exact lt_asymm (Finset.mem_filter.mp h1).2 (Finset.mem_filter.mp h2).2
-  have hswap : (∑ p ∈ S_gt, H p.1 * H p.2) = ∑ p ∈ S_lt, H p.1 * H p.2 := by
-    refine Finset.sum_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_ ?_
-    · intro ⟨i, j⟩ hp
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hp).2⟩
-    · intro ⟨i₁, j₁⟩ _ ⟨i₂, j₂⟩ _ heq
-      cases heq; rfl
-    · intro ⟨i, j⟩ hp
-      exact ⟨(j, i), Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hp).2⟩, rfl⟩
-    · intro ⟨i, j⟩ _
-      exact mul_comm (H i) (H j)
-  change (1 / 2 : ℝ) * (∑ p ∈ S_ne, H p.1 * H p.2) = ∑ p ∈ S_lt, H p.1 * H p.2
-  rw [hunion, Finset.sum_union hdisj, hswap]
-  ring
 
 /-- Finite index type enumerating all 1-factor terms of a `ProbePacket` on `n` sites. -/
 abbrev ProbeTermIdx (n : ℕ) (pkt : ProbePacket) : Type :=
@@ -530,69 +483,6 @@ lemma integrable_of_measurable_box_supp {n : ℕ} {B M : ℝ} (_hB : 0 ≤ B) (_
   · have hnot : ¬ (∀ i : Fin n, 0 ≤ x i ∧ x i ≤ B) :=
       fun hall => hx (Set.mem_univ_pi.mpr hall)
     rw [hf_supp x hnot, abs_zero, Set.indicator_of_notMem hx]
-
-/-- Exact consistency with the two-array `L²` denominator when `pkt = ProbePacket.zero`. -/
-lemma probedThreeArrayEnergy_zero {n : ℕ} {α : ℝ} (hα : 0 ≤ α) (β : ℝ)
-    {F U : (Fin n → ℝ) → ℝ} (hF : IsCoordPolynomial n F) :
-    probedThreeArrayEnergy n α β ProbePacket.zero F U = dilatedSimplexEnergy n α F := by
-  classical
-  unfold probedThreeArrayEnergy probedThreeArrayBilinear
-  have hlin0 : ∀ Φ : (Fin n → ℝ) → (Fin n → ℝ) → ℝ,
-      probeLinearPairing n ProbePacket.zero Φ = 0 := by
-    intro Φ
-    unfold probeLinearPairing
-    rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_unique]
-    have h1 : probeTermWeight n ProbePacket.zero (Sum.inl default) *
-        multiSitePairing n
-          (fun l => optToInsertion (probeTermAssign n ProbePacket.zero (Sum.inl default) l)) Φ = 0 := by
-      simp [probeTermWeight, ProbePacket.zero]
-    have h2 : (∑ x : Fin n × Fin ProbePacket.zero.numL,
-        probeTermWeight n ProbePacket.zero (Sum.inr (Sum.inl x)) *
-          multiSitePairing n
-            (fun l => optToInsertion (probeTermAssign n ProbePacket.zero (Sum.inr (Sum.inl x)) l)) Φ) = 0 := by
-      rw [Fintype.sum_prod_type]
-      refine Finset.sum_eq_zero (fun _ _ => ?_)
-      exact Finset.sum_eq_zero (fun a => Fin.elim0 a)
-    have h3 : (∑ x : {p : Fin n × Fin n // p.1 ≠ p.2} × Fin ProbePacket.zero.numH × Fin ProbePacket.zero.numH,
-        probeTermWeight n ProbePacket.zero (Sum.inr (Sum.inr x)) *
-          multiSitePairing n
-            (fun l => optToInsertion (probeTermAssign n ProbePacket.zero (Sum.inr (Sum.inr x)) l)) Φ) = 0 := by
-      rw [Fintype.sum_prod_type]
-      refine Finset.sum_eq_zero (fun _ _ => ?_)
-      rw [Fintype.sum_prod_type]
-      exact Finset.sum_eq_zero (fun b₁ => Fin.elim0 b₁)
-    rw [h1, h2, h3]; ring
-  have hquad0 : ∀ Φ : (Fin n → ℝ) → (Fin n → ℝ) → ℝ,
-      probeQuadPairing n ProbePacket.zero Φ = 0 := by
-    intro Φ
-    unfold probeQuadPairing
-    refine Finset.sum_eq_zero (fun idx₁ _ => ?_)
-    rcases idx₁ with ⟨⟩ | ⟨_, a⟩ | ⟨_, b₁, _⟩
-    · simp [probeTermWeight, ProbePacket.zero]
-    · exact Fin.elim0 a
-    · exact Fin.elim0 b₁
-  simp only [hlin0, hquad0, mul_zero, sub_zero, add_zero]
-  obtain ⟨M_F, hMF_pos, hMF_box⟩ := hF.exists_sup_bound_on_box (le_max_left (1 : ℝ) α)
-  have hMF_α : ∀ t : Fin n → ℝ, (∀ i : Fin n, 0 ≤ t i ∧ t i ≤ α) → |F t| ≤ M_F :=
-    fun t ht => hMF_box t (fun i => ⟨(ht i).1, (ht i).2.trans (le_max_right 1 α)⟩)
-  have hf_m : Measurable (truncSimplex n α F) := measurable_truncSimplex α hF.continuous.measurable
-  have hsq_int : Integrable (fun x : Fin n → ℝ => truncSimplex n α F x * truncSimplex n α F x) volume := by
-    refine integrable_of_measurable_box_supp (B := α) (M := M_F * M_F) hα
-      (mul_nonneg hMF_pos.le hMF_pos.le) (hf_m.mul hf_m)
-      (fun x hx => by rw [truncSimplex_supp_box le_rfl F x hx, zero_mul])
-      (fun x => by
-        rw [abs_mul]
-        exact mul_le_mul (abs_truncSimplex_le hMF_pos.le hMF_α x)
-          (abs_truncSimplex_le hMF_pos.le hMF_α x) (abs_nonneg _) hMF_pos.le)
-  rw [multiSitePairing_all_none_eq_integral n _ hsq_int (fun x hx => by
-    have hnot : ¬ (x ∈ dilatedSimplex n α) := fun hm => hx hm.1
-    unfold truncSimplex; rw [ite_eq_right hnot, zero_mul])]
-  unfold dilatedSimplexEnergy
-  rw [← MeasureTheory.integral_indicator (measurableSet_dilatedSimplex n α)]
-  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-  by_cases hx : x ∈ dilatedSimplex n α
-  · simp [truncSimplex, Set.indicator, hx, sq]
-  · simp [truncSimplex, Set.indicator, hx]
 
 /-- **1D Fubini Slice `L¹` Collar Bound on `ℝ^{k+1}`**:
 If `f₁, f₂` vanish outside `[0, γ]^{k+1}` and on `{x ≥ 0 : γ < ∑ x_i}`, agree within `ε_unif`

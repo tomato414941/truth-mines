@@ -10,8 +10,7 @@ Establishes the vertical Bromwich–Laplace truncated-power integral identity fo
 defines `SmoothTruncProbe` profiles and the real-space 1-probe and 2-probe continuum correlation
 kernels `probe1Density` and `probe2Density` via quadrant convolution combinators, and proves their
 exact 2D Laplace transforms (`laplace2D_probe1Density` and `laplace2D_probe2Density`) for use in
-the probed three-array ordinary sieve majorant (`ProbedOrdinarySieve.lean`) and certified dyadic
-interval enclosure (`DyadicIntervalEnclosure.lean`).
+the probed three-array ordinary sieve and the rational integral certificate.
 -/
 
 set_option autoImplicit false
@@ -4223,19 +4222,6 @@ lemma measurable_param_probe2KernelC
         measurable_const
   unfold probe2KernelC
   exact ((hL1_m.add hL2_m).add hL3_m).add hL4_m
-
-
-theorem laplace2D_probe2_exp {s t u v : ℂ}
-    (hs : 0 < s.re) (ht : 0 < t.re) (hu : 0 < u.re) (hv : 0 < v.re) :
-    laplace2D
-      (probe2KernelC
-        (fun l => Complex.exp (-(l : ℂ) * u))
-        (fun l => -u * Complex.exp (-(l : ℂ) * u))
-        (fun l => Complex.exp (-(l : ℂ) * v))
-        (fun l => -v * Complex.exp (-(l : ℂ) * v))) s t =
-      (((s + t + u) / ((s + u) * (t + u))) * ((s + t + v) / ((s + v) * (t + v))) / (s + t)) *
-        (1 + s * t / ((u + v) * ((u + v) + (s + t)))) :=
-  (laplace2D_probe2_exp_full hs ht hu hv).2
 
 /-- Double Bromwich Laplace weight `P1.bandLaplace (σ + i τ₁) * P2.bandLaplace (σ + i τ₂)`. -/
 noncomputable def probe2BromwichWeight (P1 P2 : SmoothTruncProbe) (σ : ℝ) (p : ℝ × ℝ) : ℂ :=

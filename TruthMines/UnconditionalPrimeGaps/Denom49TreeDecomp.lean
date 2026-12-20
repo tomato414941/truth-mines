@@ -66,22 +66,6 @@ lemma isOrthBoxBounded_add {T_extra : ℕ} {B : ℝ}
   dsimp only
   exact (abs_add_le _ _).trans (add_le_add (hb1 x y hx0 hxB hy0 hyB) (hb2 x y hx0 hxB hy0 hyB))
 
-lemma oneSiteCorrStep_sub {T_extra : ℕ} {B : ℝ} (hB : 0 ≤ B)
-    {g : ℝ → ℝ} (hg : Continuous g)
-    {φ : Fin T_extra → ℝ → ℝ} (hφ : ∀ a, Continuous (φ a))
-    (ins : SiteInsertion)
-    {U₁ U₂ : Fin (T_extra + 1) → Fin (T_extra + 1) → ℝ → ℝ → ℝ}
-    (h1 : IsOrthBoxBounded B U₁) (h2 : IsOrthBoxBounded B U₂)
-    (u v : Fin (T_extra + 1)) (X Y : ℝ) :
-    oneSiteCorrStep g φ ins (fun p q x y => U₁ p q x y - U₂ p q x y) u v X Y =
-      oneSiteCorrStep g φ ins U₁ u v X Y - oneSiteCorrStep g φ ins U₂ u v X Y := by
-  have hrew : (fun p q x y => U₁ p q x y - U₂ p q x y) =
-      (fun p q x y => U₁ p q x y + (-1 : ℝ) * U₂ p q x y) := by
-    ext p q x y; ring
-  rw [hrew, oneSiteCorrStep_add hB hg hφ ins h1 (isOrthBoxBounded_const_mul (-1) h2),
-    oneSiteCorrStep_const_mul]
-  ring
-
 private lemma canonCfg2_comp_swap01 {n : ℕ} (hn : 2 ≤ n) (i₀ i₁ : SiteInsertion) :
     canonCfg2 n i₀ i₁ ∘ Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨1, hn⟩ = canonCfg2 n i₁ i₀ := by
   ext l

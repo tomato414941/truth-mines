@@ -6,10 +6,9 @@ import TruthMines.UnconditionalPrimeGaps.ArithmeticProgressionConductorReduction
 # Unconditional Prime Number Theorem and Zero-Free Dirichlet Character Sum Bounds
 
 Combines `CesaroPerronFormula` and `PageAndLogDerivBounds` via finite-difference recovery of
-Cesàro sums to prove:
-1. `unconditional_pnt_psiReal_large` and `unconditional_pnt_psi`: for every `A : ℕ`, there exists
-   `C > 0` such that for all `X ≥ 2`, `|psi X - (X : ℝ)| ≤ C * (X : ℝ) / (Real.log (X : ℝ)) ^ A`.
-2. `unconditional_zero_free_char_sum_bound`: for every `A B_Q : ℕ`, there exists `X₀ ≥ 32` such
+Cesàro sums.
+1. `unconditional_pnt_psiReal_large` proves the prime number estimate used for large arguments.
+2. `unconditional_zero_free_char_sum_bound` shows that for every `A B_Q : ℕ`, there exists `X₀ ≥ 32` such
    that for all `X ≥ X₀`, `2 ≤ d ≤ Q₁` with `(Q₁ : ℝ) ≤ (Real.log (X : ℝ)) ^ B_Q`, and every
    nonprincipal `χ : DirichletCharacter ℂ d` zero-free on
    `1 - cZFR / (2 * logScale Q₁ z.im) ≤ z.re`,
@@ -1241,58 +1240,6 @@ theorem unconditional_pnt_psiReal_large (A : ℕ) :
   calc 1 + H / 2 + 2 * E / H
       ≤ X / u ^ A + X / u ^ A + X / u ^ A := by linarith
     _ = 3 * X / u ^ A := by ring
-
-/-- **Unconditional Prime Number Theorem (`ψ(X) = X + O_A(X / (log X)^A)`)**:
-For every `A : ℕ`, there exists `C > 0` such that for all `X : ℕ` with `2 ≤ X`,
-`|psi X - (X : ℝ)| ≤ C * (X : ℝ) / (Real.log (X : ℝ)) ^ A`. -/
-theorem unconditional_pnt_psi (A : ℕ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ X : ℕ, 2 ≤ X →
-      |psi X - (X : ℝ)| ≤ C * (X : ℝ) / (Real.log (X : ℝ)) ^ A := by
-  rcases unconditional_pnt_psiReal_large A with ⟨X_min, hX_min32, hlarge⟩
-  let N₀ : ℕ := ⌈X_min⌉₊ + 2
-  let C : ℝ := 3 + ∑ k ∈ Finset.Icc 2 N₀,
-    |psi k - (k : ℝ)| * (Real.log (k : ℝ)) ^ A / (k : ℝ)
-  have hsum_nn : 0 ≤ ∑ k ∈ Finset.Icc 2 N₀,
-      |psi k - (k : ℝ)| * (Real.log (k : ℝ)) ^ A / (k : ℝ) := by
-    refine Finset.sum_nonneg fun k hk => ?_
-    have hk2 : 2 ≤ k := (Finset.mem_Icc.mp hk).1
-    have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-    have hlog_nn : 0 ≤ Real.log (k : ℝ) :=
-      Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ k))
-    positivity
-  refine ⟨C, by dsimp [C]; linarith, fun X hX2 => ?_⟩
-  have hX_pos : (0 : ℝ) < (X : ℝ) := by exact_mod_cast (by omega : 0 < X)
-  have hlogX_pos : 0 < Real.log (X : ℝ) := by
-    have : (1 : ℝ) < (X : ℝ) := by exact_mod_cast (by omega : 1 < X)
-    exact Real.log_pos this
-  by_cases hle : X ≤ N₀
-  · have hmem : X ∈ Finset.Icc 2 N₀ := Finset.mem_Icc.mpr ⟨hX2, hle⟩
-    have hsingle : |psi X - (X : ℝ)| * (Real.log (X : ℝ)) ^ A / (X : ℝ) ≤ C := by
-      have h1 : |psi X - (X : ℝ)| * (Real.log (X : ℝ)) ^ A / (X : ℝ) ≤
-          ∑ k ∈ Finset.Icc 2 N₀,
-            |psi k - (k : ℝ)| * (Real.log (k : ℝ)) ^ A / (k : ℝ) := by
-        refine Finset.single_le_sum
-          (f := fun k : ℕ => |psi k - (k : ℝ)| * (Real.log (k : ℝ)) ^ A / (k : ℝ))
-          (fun k hk => ?_) hmem
-        have hk2 : 2 ≤ k := (Finset.mem_Icc.mp hk).1
-        have hk_pos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-        have hlog_nn : 0 ≤ Real.log (k : ℝ) :=
-          Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ k))
-        positivity
-      dsimp [C]; linarith
-    rw [le_div_iff₀ (pow_pos hlogX_pos A)]
-    have := (div_le_iff₀ hX_pos).mp hsingle
-    linarith
-  · push Not at hle
-    have hX_ge : X_min ≤ (X : ℝ) := by
-      calc X_min ≤ (⌈X_min⌉₊ : ℝ) := Nat.le_ceil X_min
-        _ ≤ (N₀ : ℝ) := by dsimp [N₀]; push_cast; linarith
-        _ ≤ (X : ℝ) := by exact_mod_cast hle.le
-    have h1 := hlarge hX_ge
-    rw [psiReal_natCast] at h1
-    refine h1.trans ?_
-    refine div_le_div_of_nonneg_right ?_ (by positivity)
-    dsimp [C]; nlinarith
 
 /-- **Unconditional Zero-Free Character Sum Bound**:
 For any `A B_Q : ℕ`, there exists `X₀ ≥ 32` such that for all `X ≥ X₀`, `2 ≤ q`, `1 ≤ Q₁` with

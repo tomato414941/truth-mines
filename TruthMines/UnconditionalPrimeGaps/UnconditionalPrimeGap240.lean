@@ -102,16 +102,4 @@ theorem unconditional_boundedPrimeGapAtMost_240 (hCert : Denom49ActiveTreeCert) 
     BoundedPrimeGapAtMost 1 240 :=
   boundedPrimeGapAtMost_240_of_dhl49 (unconditional_dhl_49_2 hCert)
 
-/-- Explicit prime-pair corollary of `unconditional_boundedPrimeGapAtMost_240`:
-for every threshold `N : ℕ`, there exist primes `p < q` with `N ≤ p` and `q - p ≤ 240`. -/
-theorem exists_infinitely_many_prime_gaps_le_240 (hCert : Denom49ActiveTreeCert) :
-    ∀ N : ℕ, ∃ p q : ℕ, N ≤ p ∧ p < q ∧ q - p ≤ 240 ∧ Nat.Prime p ∧ Nat.Prime q := by
-  have hgap := unconditional_boundedPrimeGapAtMost_240 hCert
-  rw [BoundedPrimeGapAtMost, Filter.frequently_atTop] at hgap
-  intro N
-  obtain ⟨n, hn_ge, hle⟩ := hgap N
-  refine ⟨nthPrime n, nthPrime (n + 1), ?_, nthPrime_strictMono (Nat.lt_succ_self n),
-    hle, nthPrime_prime n, nthPrime_prime (n + 1)⟩
-  exact le_trans hn_ge (id_le_nthPrime n)
-
 end TruthMines.UnconditionalPrimeGaps

@@ -62,14 +62,8 @@ lemma infinite_setOf_prime : {p : ℕ | Nat.Prime p}.Infinite :=
     let ⟨p, hp_ge, hp⟩ := Nat.exists_infinite_primes (n + 1)
     ⟨p, hp, by omega⟩
 
-lemma nthPrime_prime (n : ℕ) : Nat.Prime (nthPrime n) :=
-  Nat.nth_mem_of_infinite infinite_setOf_prime n
-
 lemma nthPrime_strictMono : StrictMono nthPrime :=
   Nat.nth_strictMono infinite_setOf_prime
-
-lemma id_le_nthPrime (n : ℕ) : n ≤ nthPrime n :=
-  nthPrime_strictMono.id_le n
 
 lemma nthPrime_count {p : ℕ} (hp : Nat.Prime p) : nthPrime (Nat.count Nat.Prime p) = p :=
   Nat.nth_count hp
@@ -283,9 +277,6 @@ lemma nodup_of_isStrictlySorted (L : List ℕ) (h : isStrictlySorted L = true) :
 insertion checks. -/
 def tupleOfSortedList (L : List ℕ) (h : isStrictlySorted L = true) : Finset ℕ :=
   ⟨Multiset.ofList L, nodup_of_isStrictlySorted L h⟩
-
-@[simp] lemma card_tupleOfSortedList (L : List ℕ) (h : isStrictlySorted L = true) :
-    (tupleOfSortedList L h).card = L.length := rfl
 
 @[simp] lemma mem_tupleOfSortedList {L : List ℕ} {h : isStrictlySorted L = true} {x : ℕ} :
     x ∈ tupleOfSortedList L h ↔ x ∈ L := Iff.rfl

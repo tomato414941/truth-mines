@@ -62,11 +62,6 @@ lemma max_zero_primeSieveWeight_le (F_n U_n V_n : ℕ → ℝ) (n : ℕ) :
     add_nonneg (sq_nonneg _) (sq_nonneg _)
   linarith
 
-lemma probedMajorantWeight_zero_probe (F_n U_n : ℕ → ℝ) (n : ℕ) :
-    probedMajorantWeight F_n U_n (fun _ => 0) n = (F_n n) ^ 2 := by
-  unfold probedMajorantWeight
-  ring
-
 /-- **Three-Array Zero-Mask Pigeonhole Bridge**:
 If the `primeLog`-weighted sum of `primeSieveWeight F_n U_n` strictly exceeds
 `m_target * log (3 X)` times the sum of `probedMajorantWeight F_n U_n V_n` over
@@ -272,13 +267,6 @@ lemma coupledSimplex_mono {n W : ℕ} {Z₁ Z₂ : ℝ} (hZ₁ : 0 ≤ Z₁) (h1
   have hZ₂ : 0 ≤ Z₂ := le_trans hZ₁ h12
   rcases (mem_coupledSimplex hZ₁).mp hr with ⟨hc, hp, hpw⟩
   exact (mem_coupledSimplex hZ₂).mpr ⟨hc, le_trans hp h12, hpw⟩
-
-lemma decoupledSimplex_mono {n W : ℕ} {Z₁ Z₂ : ℝ} (hZ₁ : 0 ≤ Z₁) (h12 : Z₁ ≤ Z₂) :
-    decoupledSimplex n W Z₁ ⊆ decoupledSimplex n W Z₂ := by
-  intro r hr
-  have hZ₂ : 0 ≤ Z₂ := le_trans hZ₁ h12
-  rcases (mem_decoupledSimplex hZ₁).mp hr with ⟨hc, hp⟩
-  exact (mem_decoupledSimplex hZ₂).mpr ⟨hc, le_trans hp h12⟩
 
 lemma selbergWeight_sub {n W : ℕ} {Z : ℝ} (y₁ y₂ : (Fin n → ℕ) → ℝ) (d : Fin n → ℕ) :
     selbergWeight W Z (fun u => y₁ u - y₂ u) d =
@@ -2976,10 +2964,6 @@ theorem twoArray_marginal_lattice_approx {k : ℕ} (hk : 1 ≤ k) (ω_max : ℕ)
   nlinarith
 
 /-! ## Section 6: Asymptotic Two-Array Prime Sieve Dominance and Unconditional `DHL` Master Theorem -/
-
-/-- `L²` continuum energy of `F` on the dilated simplex `dilatedSimplex n α`. -/
-noncomputable def dilatedSimplexEnergy (n : ℕ) (α : ℝ) (F : (Fin n → ℝ) → ℝ) : ℝ :=
-  ∫ t in dilatedSimplex n α, (F t) ^ 2
 
 private lemma sixteen_mul_mul_le_pow_four_two {B t : ℝ} (hBt : B ≤ t) (ht4 : 4 ≤ t) :
     16 * B * t ≤ t ^ 4 := by

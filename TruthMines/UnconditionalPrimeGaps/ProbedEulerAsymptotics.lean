@@ -271,64 +271,6 @@ lemma siteInsertionApplyC_exp (ins : SiteInsertion) {s t : ℂ}
     · rw [ite_eq_left hxy, ite_eq_left hxy, mul_comm]
     · rw [ite_eq_right hxy, ite_eq_right hxy]
 
-/-- **Exact Multi-Site Exponential Laplace Factorization**:
-On a factored exponential pair `∏_{i < n} exp(-x_i s_i - y_i t_i)` with `Re(s_i), Re(t_i) > 0`,
-`multiSitePairingC n cfg` factors into `∏_{i < n} siteInsertionLaplace (cfg i) (s i) (t i)`. -/
-theorem multiSitePairingC_exp_eq :
-    ∀ (n : ℕ) (cfg : Fin n → SiteInsertion) (s t : Fin n → ℂ),
-      (∀ i : Fin n, 0 < (s i).re) → (∀ i : Fin n, 0 < (t i).re) →
-      multiSitePairingC n cfg
-          (fun x y => ∏ i : Fin n, Complex.exp (-(x i : ℂ) * s i - (y i : ℂ) * t i)) =
-        ∏ i : Fin n, siteInsertionLaplace (cfg i) (s i) (t i)
-  | 0, _, _, _, _, _ => by simp [multiSitePairingC]
-  | n + 1, cfg, s, t, hs, ht => by
-      dsimp [multiSitePairingC]
-      have hpull :
-          (fun x₀ y₀ : ℝ =>
-            multiSitePairingC n (Fin.tail cfg) (fun x' y' : Fin n → ℝ =>
-              ∏ i : Fin (n + 1),
-                Complex.exp (-((Fin.cons (α := fun _ => ℝ) x₀ x' i : ℝ) : ℂ) * s i -
-                  ((Fin.cons (α := fun _ => ℝ) y₀ y' i : ℝ) : ℂ) * t i))) =
-          fun x₀ y₀ : ℝ =>
-            Complex.exp (-(x₀ : ℂ) * s 0 - (y₀ : ℂ) * t 0) *
-              multiSitePairingC n (Fin.tail cfg) (fun x' y' =>
-                ∏ j : Fin n,
-                  Complex.exp (-(x' j : ℂ) * Fin.tail s j - (y' j : ℂ) * Fin.tail t j)) := by
-        ext x₀ y₀
-        have hcons :
-            (fun x' y' : Fin n → ℝ =>
-              ∏ i : Fin (n + 1),
-                Complex.exp (-((Fin.cons (α := fun _ => ℝ) x₀ x' i : ℝ) : ℂ) * s i -
-                  ((Fin.cons (α := fun _ => ℝ) y₀ y' i : ℝ) : ℂ) * t i)) =
-            fun x' y' : Fin n → ℝ =>
-              Complex.exp (-(x₀ : ℂ) * s 0 - (y₀ : ℂ) * t 0) *
-                ∏ j : Fin n,
-                  Complex.exp (-(x' j : ℂ) * Fin.tail s j - (y' j : ℂ) * Fin.tail t j) := by
-          ext x' y'
-          rw [Fin.prod_univ_succ]
-          rfl
-        rw [hcons]
-        let c0 : ℂ := Complex.exp (-(x₀ : ℂ) * s 0 - (y₀ : ℂ) * t 0)
-        have hconst_left : ∀ (m : ℕ) (cfg_m : Fin m → SiteInsertion)
-            (Ψ : (Fin m → ℝ) → (Fin m → ℝ) → ℂ) (c : ℂ),
-            multiSitePairingC m cfg_m (fun u v => c * Ψ u v) =
-              c * multiSitePairingC m cfg_m Ψ := by
-          intro m
-          induction m with
-          | zero => intros; rfl
-          | succ m ihm =>
-            intro cfg_m Ψ c
-            dsimp [multiSitePairingC]
-            simp_rw [ihm (Fin.tail cfg_m) _ c, mul_comm c _]
-            rw [siteInsertionApplyC_mul_const, mul_comm]
-        exact hconst_left n (Fin.tail cfg) _ c0
-      rw [hpull, siteInsertionApplyC_mul_const,
-        siteInsertionApplyC_exp (cfg 0) (hs 0) (ht 0),
-        multiSitePairingC_exp_eq n (Fin.tail cfg) (Fin.tail s) (Fin.tail t)
-          (fun j => hs j.succ) (fun j => ht j.succ),
-        Fin.prod_univ_succ]
-      rfl
-
 /-- Iterated `ℝ^n` nonneg-orthant integral equals `∫ x : Fin n → ℝ, ...` when supported on `[0, ∞)^n`. -/
 lemma multiSitePairing_all_none_eq_integral :
     ∀ (n : ℕ) (Φ : (Fin n → ℝ) → (Fin n → ℝ) → ℝ),
@@ -2556,28 +2498,6 @@ private lemma prod_le_prod_univ :
       (prod_le_prod_univ (fun i => hf0 i.succ) (fun i => hfg i.succ))
       (Finset.prod_nonneg (fun i _ => hf0 i.succ))
       (le_trans (hf0 0) (hfg 0))
-
-theorem exists_coordPoly_box_bound {n : ℕ} {γ : ℝ} (_hγ : 0 ≤ γ)
-    {G : (Fin n → ℝ) → ℝ} (hG : IsCoordPolynomial n G) :
-    ∃ M_G : ℝ, 0 < M_G ∧
-      ∀ t : Fin n → ℝ, (∀ i : Fin n, 0 ≤ t i ∧ t i ≤ γ) → |G t| ≤ M_G := by
-  rcases hG.exists_monomial_sum with ⟨S, coeff, hG_eq⟩
-  let B₁ : ℝ := max 1 γ
-  have hB₁_pos : 0 < B₁ := lt_of_lt_of_le zero_lt_one (le_max_left 1 γ)
-  refine ⟨1 + ∑ e ∈ S, |coeff e| * B₁ ^ (∑ j : Fin n, e j), ?_, fun t ht => ?_⟩
-  · have hnn : 0 ≤ ∑ e ∈ S, |coeff e| * B₁ ^ (∑ j : Fin n, e j) :=
-      Finset.sum_nonneg (fun e _ => mul_nonneg (abs_nonneg _) (pow_nonneg hB₁_pos.le _))
-    linarith
-  · rw [hG_eq t]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-    refine (Finset.sum_le_sum (fun e _ => ?_)).trans (by linarith)
-    rw [abs_mul, Finset.abs_prod]
-    have hprod_le : (∏ j : Fin n, |t j ^ e j|) ≤ B₁ ^ (∑ j : Fin n, e j) := by
-      rw [← Finset.prod_pow_eq_pow_sum]
-      refine prod_le_prod_univ (fun j => abs_nonneg _) (fun j => ?_)
-      rw [abs_of_nonneg (pow_nonneg (ht j).1 _)]
-      exact pow_le_pow_left₀ (ht j).1 ((ht j).2.trans (le_max_right 1 γ)) (e j)
-    exact mul_le_mul_of_nonneg_left hprod_le (abs_nonneg _)
 
 /-- Elementary exponential approximation `(1 - exp(-δ u)) / δ` to `u` on `[0, γ]` using only
 positive decay rates `0` and `δ > 0`. -/

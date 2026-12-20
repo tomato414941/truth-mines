@@ -149,14 +149,6 @@ theorem setIntegral_dilatedSimplex_monomial (n : ℕ) (e : Fin n → ℕ)
   have h := setIntegral_dilatedSimplex_monomial_mul_collar n e 0 hscale
   simpa only [pow_zero, mul_one, Nat.factorial_zero, add_zero] using h
 
-/-- Pure monomial integral on the standard simplex `R_n = dilatedSimplex n 1`. -/
-theorem setIntegral_standardSimplex_monomial (n : ℕ) (e : Fin n → ℕ) :
-    (∫ t in dilatedSimplex n 1, ∏ j : Fin n, (t j) ^ (e j)) =
-      (((∏ j : Fin n, (e j).factorial : ℕ) : ℝ) /
-        (((n + ∑ j : Fin n, e j).factorial : ℕ) : ℝ)) := by
-  have h := setIntegral_dilatedSimplex_monomial n e (scale := 1) zero_le_one
-  simpa only [one_pow, mul_one] using h
-
 /-! ## Section 2: Finite Monomial-Sum Decomposability (`IsCoordPolynomial`) -/
 
 /-- A function `G : (Fin n → ℝ) → ℝ` is a coordinate polynomial if it is realized by an
