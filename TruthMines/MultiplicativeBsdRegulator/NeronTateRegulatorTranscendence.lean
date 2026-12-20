@@ -61,11 +61,11 @@ private theorem bsdRegulator_of_eq {W₁ W₂ : WeierstrassCurve ℚ}
   rfl
 
 /-- **Transcendence of the Arbitrary-Rank Birch–Swinnerton-Dyer Regulator for Multiplicative
-Reduction Over `ℚ`** (proving the multiplicative-reduction case of the archimedean canonical height
-and elliptic regulator transcendence problem discussed by J. H. Silverman, MathOverflow #56331 &
-#291723, in the 1-motivic third-kind elliptic period framework of M. Kontsevich & D. Zagier,
-*Mathematics Unlimited — 2001 and Beyond* (2001), 771–808, and C. Bertolin, Y. André &
-M. Waldschmidt, *J. Pure Appl. Algebra* **224**(10) (2020), 106396):
+Reduction Over `ℚ`** (proving over `ℚ` the multiplicative-reduction case of the archimedean
+canonical height and elliptic regulator transcendence problem discussed by J. H. Silverman,
+MathOverflow #56331 & #291723, in the 1-motivic third-kind elliptic period framework of
+M. Kontsevich & D. Zagier, *Mathematics Unlimited — 2001 and Beyond* (2001), 771–808, and
+C. Bertolin, Y. André & M. Waldschmidt, *J. Pure Appl. Algebra* **224**(10) (2020), 106396):
 
 Let `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) be any elliptic curve over `ℚ` having a prime `p`
 with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖` (`v_p(j(W)) < 0`), let `r ≥ 1`, and let

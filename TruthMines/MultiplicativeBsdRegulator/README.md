@@ -66,67 +66,100 @@ non-torsion rational point on an elliptic curve over a number field—or more ge
 archimedean elliptic regulator $\det(\langle P_i, P_j \rangle_{\mathrm{NT}}) \in \mathbb R$—is
 transcendental over $\mathbb Q$ is a longstanding open problem:
 
-* **Openness of the archimedean problem:** As recorded by **J. H. Silverman**
+* **Openness of the archimedean problem:** As discussed by **J. H. Silverman**
   ([MathOverflow #56331, *"transcendence of canonical heights"*](https://mathoverflow.net/questions/56331/transcendence-of-canonical-heights),
   2013; [MathOverflow #291723, *"regulator of an elliptic curve rational/irrational/transcendental?"*](https://mathoverflow.net/questions/291723/regulator-of-an-elliptic-curve-rational-irrational-transcendental),
   2018), it is conjectured that over any number field $K$, the archimedean canonical height
   $\hat h_E(P)$ of every non-torsion point $P \in E(K)$ (and the elliptic regulator when
-  $\operatorname{rk} E(K) > 0$) is transcendental over $\mathbb Q$, yet **no single example** of a
-  number field $K$, an elliptic curve $E / K$, and a non-torsion point $P \in E(K)$ was previously
-  known for which the real archimedean canonical height $\hat h_E(P) \in \mathbb R$ was even proved
-  irrational. In the 1-motivic period literature, **M. Kontsevich and D. Zagier** (*"Periods"*, in
-  *Mathematics Unlimited — 2001 and Beyond*, Springer (2001), pp. 771–808) showed that the product
+  $\operatorname{rk} E(K) > 0$) is transcendental over $\mathbb Q$; to our knowledge (and as noted
+  by Silverman in those accounts), no unconditional proof of irrationality or transcendence of a
+  real archimedean canonical height $\hat h_E(P) \in \mathbb R$ of a non-torsion point on an
+  elliptic curve over a number field was previously in the literature. In the 1-motivic period
+  framework, **M. Kontsevich and D. Zagier** (*"Periods"*, in *Mathematics Unlimited — 2001 and
+  Beyond*, Springer (2001), pp. 771–808) showed that the product
   $\Omega_E \operatorname{Reg}(E / \mathbb Q)$ of the real fundamental period with the elliptic
   regulator is an effective period, and **C. Bertolin** (with a letter of **Y. André** and an
   appendix *"Third kind elliptic integrals and transcendence"* by **M. Waldschmidt**, *J. Pure Appl.
   Algebra* **224**(10) (2020), 106396, [`arXiv:1905.07247v2`](https://arxiv.org/abs/1905.07247))
   formulated the 1-motivic elliptic period conjecture governing elliptic integrals of the first,
-  second, and third kind.
+  second, and third kind (which remains open in general).
 * **Closest known $p$-adic results (and why they do not transfer):**
-  * *$p$-adic Tate-curve logarithm and exceptional-zero formulae:* On a $p$-adic Tate curve,
-    **D. Bertrand** (*Invent. Math.* **40** (1977), 171–193; summarized in *Séminaire
-    Delange–Pisot–Poitou* **18**(1) (1976–1977), Exp. 1, Corollary 2,
+  * *$p$-adic Tate-curve logarithm, Perrin-Riou's conjecture, and exceptional-zero formulae:* On a
+    $p$-adic Tate curve, **D. Bertrand** (*Invent. Math.* **40** (1977), 171–193; summarized in
+    *Séminaire Delange–Pisot–Poitou* **18**(1) (1976–1977), Exp. 1, Corollary 2,
     [`numdam:SDPP_1976-1977__18_1_A1_0`](https://www.numdam.org/item/SDPP_1976-1977__18_1_A1_0.pdf))
     proved transcendence (and non-vanishing on non-torsion algebraic points) of the **$p$-adic
-    elliptic logarithm**—not transcendence or non-vanishing of Schneider's $p$-adic canonical
-    height (*Invent. Math.* **69** (1982), 401–409). As **R. Venerucci** explicitly emphasizes
-    (*"Exceptional zero formulae and a conjecture of Perrin-Riou"*, *Invent. Math.* **203** (2016),
-    923–972, [`arXiv:1407.1913`](https://arxiv.org/pdf/1407.1913), pp. 2–3), non-vanishing of
-    Schneider's $p$-adic height remained unknown in general in the split multiplicative rank-$1$
-    setting; Venerucci instead establishes Perrin-Riou's **exceptional-zero formula** relating
-    $L_p''(E, 1)$ to global $p$-adic point / logarithm data when $\operatorname{ord}_{s=1} L(E, s) = 1$.
+    elliptic logarithm**—not transcendence or non-vanishing of Schneider's norm-adapted $p$-adic
+    canonical height (*Invent. Math.* **69** (1982), 401–409). For an elliptic curve $A / \mathbb Q$
+    with split multiplicative reduction at $p > 3$ and irreducible mod-$p$ Galois representation
+    $A[p]$, **R. Venerucci** (*"Exceptional zero formulae and a conjecture of Perrin-Riou"*,
+    *Invent. Math.* **203** (2016), 923–972, [`arXiv:1407.1913`](https://arxiv.org/abs/1407.1913)):
+    (i) proves in **Theorem A** (assuming $L(A / \mathbb Q, 1) = 0$) the multiplicative analogue of
+    Perrin-Riou's conjecture relating the formal-group logarithm
+    $\log_A(\mathrm{res}_p(\zeta^{\mathrm{BK}}))$ of the $p$-adic Beilinson–Kato class to the square
+    $\log_A(\mathbf P)^2$ of the logarithm of a Heegner point $\mathbf P \in A(\mathbb Q) \otimes \mathbb Q$
+    (using Bertrand's $p$-adic logarithm transcendence in Remark 1.1 to deduce
+    $\zeta^{\mathrm{BK}} \notin A(\mathbb Q) \otimes \overline{\mathbb Q}$ when
+    $\operatorname{ord}_{s=1} L(A / \mathbb Q, s) = 1$); and (ii) proves in **Theorem D** (under
+    condition **(Loc)**: $L(A / \mathbb Q, 1) = 0$ and non-zero
+    $\mathrm{res}_p : H^1_f(\mathbb Q, V_p(A)) \to A(\mathbb Q_p) \widehat\otimes \mathbb Q_p$) the
+    rank-$1$ Mazur–Tate–Teitelbaum exceptional-zero formula
+    $\frac{d^2}{ds^2} L_p(A / \mathbb Q, s)\big|_{s=1} = \ell_3 \cdot \mathscr L_p(A) \cdot \langle \mathbf P, \mathbf P \rangle_p^{\mathrm{Sch}}$
+    ($\ell_3 \in \mathbb Q^\times$) in terms of the $\mathscr L$-invariant $\mathscr L_p(A)$ and
+    Schneider's $p$-adic height $\langle -, - \rangle_p^{\mathrm{Sch}}$, while noting (pp. 2–3) that
+    non-vanishing of $\langle -, - \rangle_p^{\mathrm{Sch}}$ itself remained open in general in that
+    setting. (**D. Disegni**, *Kyoto J. Math.* **60**(2) (2020), 473–510,
+    [`arXiv:1609.02528`](https://arxiv.org/abs/1609.02528), extends rank-$\le 1$ $p$-adic BSD
+    formulae to $p$-ordinary elliptic curves over imaginary quadratic fields.)
   * *$p$-adic height non-vanishing and good-ordinary non-degeneracy:* On elliptic curves with
     complex multiplication at primes of good ordinary reduction, **D. Bertrand** (*"Propriétés
     arithmétiques de fonctions thêta à plusieurs variables"*, in *Number Theory, Noordwijkerhout
-    1983*, *Springer Lecture Notes in Math.* **1068** (1984), pp. 17–22) proved **non-vanishing**
-    ($\hat h_p(P) \ne 0$) of the $p$-adic canonical height of a non-torsion point ($r = 1$) via
-    $p$-adic transcendence methods on multi-variable theta functions; **D. Disegni** (*Ann. Inst.
-    Fourier* **70**(5) (2020), 2077–2108, [`arXiv:1609.02528`](https://arxiv.org/abs/1609.02528))
-    proved generic non-vanishing of $p$-adic heights on CM abelian varieties along anticyclotomic
-    families; and **J. Fan and X. Wan** ([`hexagon:2612.01654v1`](https://hexagonmath.org/abs/2612.01654v1),
-    Theorem A; [`hexagon:2612.02256v1`](https://hexagonmath.org/abs/2612.02256v1)) proved
-    arbitrary-rank **non-degeneracy** ($\det \ne 0$) of the cyclotomic $p$-adic height pairing on
-    elliptic curves over $\mathbb Q$ at **good ordinary** primes $p$. None of these $p$-adic
-    logarithm, exceptional-zero, or $p$-adic height non-vanishing/non-degeneracy results in
-    $\mathbb Q_p$ transfer to irrationality or transcendence of the real archimedean height
-    $\hat h_W(P) \in \mathbb R$ or the real BSD / subgroup regulator
+    1983*, *Springer Lecture Notes in Math.* **1068** (1984), pp. 17–22; cf. Silverman,
+    MathOverflow #56331) proved rank-$1$ **non-vanishing** ($\hat h_p(P) \ne 0$) of the $p$-adic
+    canonical height of a non-torsion point via $p$-adic transcendence methods on theta functions;
+    **A. Burungale and D. Disegni** (*"On the non-vanishing of $p$-adic heights on CM abelian
+    varieties, and the arithmetic of Katz $p$-adic $L$-functions"*, *Ann. Inst. Fourier* **70**(5)
+    (2020), 2077–2101, [`arXiv:1803.09268`](https://arxiv.org/abs/1803.09268)) proved generic
+    non-vanishing of cyclotomic $p$-adic heights on simple self-dual CM abelian varieties along
+    anticyclotomic $\mathbb Z_p$-extensions under potentially ordinary reduction above $p$, root
+    number $-1$, and auxiliary hypotheses. At **good ordinary** primes $p$, **Y. Fan and X. Wan**
+    give a written (unformalized) argument for arbitrary-rank **non-degeneracy** of Schneider's
+    cyclotomic $p$-adic height pairing on elliptic curves over number fields in **Theorem A** of
+    [*"Nondegeneracy of Schneider's cyclotomic height at primes of good ordinary reduction"*,
+    `hexagon:2612.01654v1`](https://hexagonmath.org/abs/2612.01654v1) (Dec 13, 2026), and in a
+    separate manuscript ([*"BSD Formula at a Good Ordinary Prime"*,
+    `hexagon:2612.02256v1`](https://hexagonmath.org/abs/2612.02256v1), Dec 15, 2026, Corollary 1.1)
+    deduce the good-ordinary $p$-adic BSD leading-term formula up to a $p$-adic unit **assuming**
+    both finiteness of $\Sha(E / \mathbb Q)[p^\infty]$ and cyclotomic height non-degeneracy. None
+    of these $p$-adic logarithm, exceptional-zero, or $p$-adic height non-vanishing/non-degeneracy
+    results in $\mathbb Q_p$ transfer to irrationality or transcendence of the real archimedean
+    height $\hat h_W(P) \in \mathbb R$ or the real BSD / subgroup regulator
     $\operatorname{Reg}_{\mathrm{BSD}}(W, P) \in \mathbb R$.
-* **Written `openai/math` period-orbit claims and conditional December 2026 preprints:** The
-  `openai/math` archive contains a written, non-Lean manuscript (*"Monodromy and algebraic
-  relations among periods"*, `[PDF] 382`, Theorems 7.3 and 7.6(ii)) stating a general period-orbit
-  and 1-motivic transcendence claim (using Faltings/Serre open-image input in prose in the non-CM
-  case). Building conditionally on that unformalized written theorem, December 2026 preprints by
-  **L. Geiger** (*"The real period in elliptic regulators"*, Dec 15, 2026, Zenodo
-  [`doi:10.5281/zenodo.25254738`](https://doi.org/10.5281/zenodo.25254738) /
-  [`doi:10.5281/zenodo.25254737`](https://doi.org/10.5281/zenodo.25254737), indexed in OpenAlex)
-  and **C. Long** ([`hexagon:2612.01652v1`](https://hexagonmath.org/abs/2612.01652v1)) deduce that
-  the real elliptic regulator is not an ordinary effective period (which would in particular imply
-  transcendence over $\mathbb Q$) and analyze 1-motivic transcendence degrees; Geiger's abstract
-  explicitly notes that the period-orbit bound is a preprint input outside Lean and that the main
-  proofs are written arguments. Every theorem in the present package is **unconditional** and
-  **kernel-checked in Lean 4** from the standard three axioms alone, building on the formalized
-  `TruthMines.Core` curve-period engine (`LoopD.DQual.assembled`) and proving multiplicative
-  $\operatorname{SL}_2(\mathbb F_\ell)$ open image from scratch in Lean without Faltings or Serre.
+* **Conditional December 2026 1-motivic and period-ring preprints:** Two separate recent preprints
+  build conditionally on distinct unformalized written theorems from the `openai/math` preprint
+  archive:
+  * **C. D. Long and A.-A. Le Blanc** (*"The Grothendieck–André period conjecture for arbitrary
+    1-motives"*, [`hexagon:2612.01652v1`](https://hexagonmath.org/abs/2612.01652v1), Dec 13, 2026,
+    Theorem A and Proposition 5.2) establish a **transcendence-degree** bound for the period
+    matrices of Deligne 1-motives **conditionally** on Theorem 7.6(ii) (finite-precision comparison)
+    of OpenAI's written preprint on *effective Zilber–Pink for mixed Shimura varieties*—or, in
+    their alternative proof over algebraic base fields (Proposition 5.2), **conditionally** on
+    OpenAI's written *period-orbit bound* **together with** a separate written *Mumford–Tate theorem
+    for 1-motives*; their paper does not state an elliptic-regulator non-period theorem, and its
+    main proof is unformalized.
+  * Separately, **L. Geiger** (*"The real period in elliptic regulators"*, Dec 15, 2026, Zenodo
+    [`doi:10.5281/zenodo.25254738`](https://doi.org/10.5281/zenodo.25254738) /
+    [`doi:10.5281/zenodo.25254737`](https://doi.org/10.5281/zenodo.25254737), OpenAlex-indexed
+    abstract) studies period-ring membership of the elliptic regulator $R$ over $\mathbb Q$ and
+    argues that $R$ is not an ordinary effective period **conditionally** on Theorem 7.3 (the
+    period-orbit bound) of OpenAI's written manuscript *"Monodromy and algebraic relations among
+    periods"*, noting explicitly in its abstract that the period-orbit bound is a preprint input
+    outside Lean and that the main proofs are written arguments.
+  * Every theorem in the present package is **unconditional** and **kernel-checked in Lean 4** from
+    the standard three axioms `{propext, Classical.choice, Quot.sound}` alone, building only on the
+    already-formalized `TruthMines.Core` curve-period engine (`LoopD.DQual.assembled`) and proving
+    multiplicative $\operatorname{SL}_2(\mathbb F_\ell)$ open image over $\mathbb Q$ from scratch in
+    Lean without Faltings or Serre.
 
 ## Architecture and proof outline (11 modules)
 
