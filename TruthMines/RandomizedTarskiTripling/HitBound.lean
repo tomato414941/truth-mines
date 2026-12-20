@@ -171,7 +171,7 @@ lemma dedupWith_queriesUsed_le {Ans : Type} (P : OracleProg ℕ Bool Ans)
             dsimp only [lookupCache] at hs_none
             by_cases heq : s = t
             · simp [heq] at hs_none
-            · rw [if_neg heq] at hs_none
+            · rw [ite_eq_right heq] at hs_none
               rw [Finset.mem_erase, Finset.mem_filter]
               exact ⟨heq, hs_mem, hs_none⟩
           have hcard := Finset.card_le_card hsub
@@ -359,12 +359,12 @@ lemma ParamProg.card_hit_within_add_one_le {W : ℕ} (P : ParamProg W) :
             rw [Finset.mem_union, Finset.mem_singleton, Finset.mem_union,
               Finset.mem_filter, Finset.mem_filter]
             by_cases hlt : p < pivot
-            · rw [if_pos hlt] at hhit hq
+            · rw [ite_eq_left hlt] at hhit hq
               exact Or.inr (Or.inl ⟨Finset.mem_univ p, hhit, by omega⟩)
-            · rw [if_neg hlt] at hhit hq
+            · rw [ite_eq_right hlt] at hhit hq
               by_cases heq : p = pivot
               · exact Or.inl heq
-              · rw [if_neg heq] at hhit hq
+              · rw [ite_eq_right heq] at hhit hq
                 exact Or.inr (Or.inr ⟨Finset.mem_univ p, hhit, by omega⟩)
           have hcard1 := Finset.card_le_card hsub
           have hcard2 := Finset.card_union_le ({pivot} : Finset (Fin W))
@@ -555,13 +555,13 @@ lemma StepProg.compile_eval {m W : ℕ} {thresholds : Fin m → List ℕ} {R Ans
   | cmp i pivot ltB eqB gtB ihLt ihEq ihGt =>
       simp only [StepProg.compile, StepProg.eval]
       by_cases hlt : ω i < pivot
-      · rw [if_pos hlt, if_pos hlt]
+      · rw [ite_eq_left hlt, ite_eq_left hlt]
         exact ihLt
-      · rw [if_neg hlt, if_neg hlt]
+      · rw [ite_eq_right hlt, ite_eq_right hlt]
         by_cases heq : ω i = pivot
-        · rw [if_pos heq, if_pos heq, askList_eval]
+        · rw [ite_eq_left heq, ite_eq_left heq, askList_eval]
           exact ihEq _
-        · rw [if_neg heq, if_neg heq]
+        · rw [ite_eq_right heq, ite_eq_right heq]
           exact ihGt
 
 /-- Raw (un-deduplicated) compilation of an `OracleProg Q R Ans` through `stepSim` at fixed `ω`. -/
@@ -622,13 +622,13 @@ lemma StepProg.hitCoord_mono {m W : ℕ} {thresholds : Fin m → List ℕ} {R : 
   | cmp j pivot ltB eqB gtB ihLt ihEq ihGt =>
       simp only [StepProg.hitCoord, StepProg.eval] at h ⊢
       by_cases hlt : ω j < pivot
-      · rw [if_pos hlt] at h ⊢
+      · rw [ite_eq_left hlt] at h ⊢
         exact ihLt h
-      · rw [if_neg hlt] at h ⊢
+      · rw [ite_eq_right hlt] at h ⊢
         by_cases heq : ω j = pivot
-        · rw [if_pos heq] at h ⊢
+        · rw [ite_eq_left heq] at h ⊢
           rw [ihEq _ h, Bool.or_true]
-        · rw [if_neg heq] at h ⊢
+        · rw [ite_eq_right heq] at h ⊢
           exact ihGt h
 
 lemma StepProg.compile_allQueriesIn {m W : ℕ} {thresholds : Fin m → List ℕ} {R Ans : Type}
@@ -742,15 +742,15 @@ lemma StepProg.sum_coordQueries_le {m W : ℕ} {thresholds : Fin m → List ℕ}
           have hj_sum : (∑ i : Fin m, if j = i then 1 else 0) = 1 := by simp
           rw [hj_sum]
           by_cases hlt : ω j < pivot
-          · simp only [if_pos hlt]
+          · simp only [ite_eq_left hlt]
             have h := ihLt d' hLt
             omega
-          · simp only [if_neg hlt]
+          · simp only [ite_eq_right hlt]
             by_cases heq : ω j = pivot
-            · simp only [if_pos heq]
+            · simp only [ite_eq_left heq]
               have h := ihEq (fun k => lbl ((thresholds j).get k)) d' (hEq _)
               omega
-            · simp only [if_neg heq]
+            · simp only [ite_eq_right heq]
               have h := ihGt d' hGt
               omega
 
@@ -816,13 +816,13 @@ lemma StepProg.slice_hit {m W : ℕ} {thresholds : Fin m → List ℕ} {R : Type
         by_cases hlt : p < pivot
         · simp [hlt, ihLt]
         · by_cases heq : p = pivot
-          · simp [hlt, heq]
+          · simp [heq]
           · simp [hlt, heq, ihGt]
-      · simp only [if_neg hji, Function.update_of_ne hji, decide_eq_false hji, Bool.false_or]
+      · simp only [ite_eq_right hji, Function.update_of_ne hji, decide_eq_false hji, Bool.false_or]
         by_cases hlt : ω j < pivot
         · simp [hlt, ihLt]
         · by_cases heq : ω j = pivot
-          · simp [hlt, heq, ihEq]
+          · simp [heq, ihEq]
           · simp [hlt, heq, ihGt]
 
 lemma StepProg.slice_queries {m W : ℕ} {thresholds : Fin m → List ℕ} {R : Type}

@@ -69,13 +69,13 @@ def stepA (w L : ℕ) (ω : SublabelSeed w L) (y : ℕ) : ℕ :=
 lemma stepA_of_ge {w L : ℕ} (ω : SublabelSeed w L) {y : ℕ} (h : 2 * L ≤ y / w) :
     stepA w L ω y = heightV w L ω ⟨L, by omega⟩ := by
   unfold stepA
-  exact dif_pos h
+  exact dite_eq_left h
 
 lemma stepA_of_even {w L : ℕ} (ω : SublabelSeed w L) {y : ℕ}
     (h : ¬ 2 * L ≤ y / w) (hev : (y / w) % 2 = 0) :
     stepA w L ω y = heightV w L ω ⟨(y / w) / 2, by omega⟩ := by
   unfold stepA
-  rw [dif_neg h, ite_eq_left_iff.mpr (fun hc => absurd hev hc)]
+  rw [dite_eq_right h, ite_eq_left_iff.mpr (fun hc => absurd hev hc)]
 
 lemma stepA_of_odd {w L : ℕ} (ω : SublabelSeed w L) {y : ℕ}
     (h : ¬ 2 * L ≤ y / w) (hodd : ¬ (y / w) % 2 = 0) :
@@ -85,7 +85,7 @@ lemma stepA_of_odd {w L : ℕ} (ω : SublabelSeed w L) {y : ℕ}
       else
         heightV w L ω ⟨(y / w) / 2 + 1, by omega⟩ := by
   unfold stepA
-  rw [dif_neg h, ite_eq_right_iff.mpr (fun hc => absurd hc hodd)]
+  rw [dite_eq_right h, ite_eq_right_iff.mpr (fun hc => absurd hc hodd)]
 
 lemma stepA_bounds {w L : ℕ} (ω : SublabelSeed w L) (y : ℕ) :
     1 ≤ stepA w L ω y ∧ stepA w L ω y ≤ (L + 1) * w := by
@@ -263,7 +263,7 @@ theorem sublabelVal_sum_ge_iff (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L
          else if y < 2 * j.1 * w + 1 then a1 else a0 - 1) +
         (if m + 1 = 0 then (L + 1) * w + 1
          else if m + 1 = 2 * ((2 * L + 1) * w) then 0 else _) ↔ _
-      simp only [hm0, hm_ne, hmod1, hnot_lt, hm1_ne0, htop, ↓reduceIte]
+      simp only [hm0, hm_ne, hmod1, hnot_lt, htop, hne_2Y_0, ↓reduceIte]
       have hm_val : m = 2 * y + 1 := by omega
       omega
     · have hm_lt : m < 2 * ((2 * L + 1) * w) := by omega
@@ -393,10 +393,15 @@ lemma cmpHeightLeConstStep_depthLe {w L : ℕ} (hw : 1 ≤ w) (i : Fin (L + 1)) 
 lemma cmpHeightShiftedStep_depthLe {w L : ℕ} (i : Fin (L + 1)) (useIdx1 : Bool) (thresh : ℕ) :
     (cmpHeightShiftedStep (w := w) i useIdx1 thresh).DepthLe 1 := by
   unfold cmpHeightShiftedStep
-  split_ifs
-  · trivial
-  · trivial
-  · exact ⟨trivial, fun _ => trivial, trivial⟩
+  by_cases h1 : thresh < i.1 * w
+  · simp only [h1, ↓reduceDIte]
+    trivial
+  · simp only [h1, ↓reduceDIte]
+    by_cases h2 : (i.1 + 1) * w ≤ thresh
+    · simp only [h2, ↓reduceDIte]
+      trivial
+    · simp only [h2, ↓reduceDIte]
+      exact ⟨trivial, fun _ => trivial, trivial⟩
 
 lemma cmpHeightGeStep_eval {w L : ℕ} (ω : SublabelSeed w L) (lbl : ℕ → Bool)
     (i : Fin (L + 1)) (s : ℕ) :
@@ -406,13 +411,13 @@ lemma cmpHeightGeStep_eval {w L : ℕ} (ω : SublabelSeed w L) (lbl : ℕ → Bo
   have hv_def : heightV w L ω i = i.1 * w + (ω (uCoord L i)).1 + 1 := rfl
   unfold cmpHeightGeStep
   by_cases h1 : s ≤ i.1 * w + 1
-  · rw [dif_pos h1, StepProg.eval]
+  · rw [dite_eq_left h1, StepProg.eval]
     exact (decide_eq_true (by omega)).symm
-  · rw [dif_neg h1]
+  · rw [dite_eq_right h1]
     by_cases h2 : (i.1 + 1) * w < s
-    · rw [dif_pos h2, StepProg.eval]
+    · rw [dite_eq_left h2, StepProg.eval]
       exact (decide_eq_false (by omega)).symm
-    · rw [dif_neg h2]
+    · rw [dite_eq_right h2]
       dsimp only [StepProg.eval]
       let piv : Fin w := ⟨s - i.1 * w - 1, by omega⟩
       by_cases hlt : ω (uCoord L i) < piv
@@ -434,13 +439,13 @@ lemma cmpHeightLeConstStep_eval {w L : ℕ} (hw : 1 ≤ w) (ω : SublabelSeed w 
   have hu : (ω (uCoord L i)).1 < w := (ω (uCoord L i)).2
   unfold cmpHeightLeConstStep
   by_cases h1 : thresh < i.1 * w + delta
-  · rw [dif_pos h1, StepProg.eval]
+  · rw [dite_eq_left h1, StepProg.eval]
     exact (decide_eq_false (by omega)).symm
-  · rw [dif_neg h1]
+  · rw [dite_eq_right h1]
     by_cases h2 : w - 1 ≤ thresh - i.1 * w - delta
-    · rw [dif_pos h2, StepProg.eval]
+    · rw [dite_eq_left h2, StepProg.eval]
       exact (decide_eq_true (by omega)).symm
-    · rw [dif_neg h2]
+    · rw [dite_eq_right h2]
       dsimp only [StepProg.eval]
       let piv : Fin w := ⟨thresh - i.1 * w - delta, by omega⟩
       by_cases hlt : ω (uCoord L i) < piv
@@ -468,13 +473,13 @@ lemma cmpHeightShiftedStep_eval {w L : ℕ} (ω : SublabelSeed w L) (j : ℕ)
   have hv_def : heightV w L ω i = i.1 * w + (ω (uCoord L i)).1 + 1 := rfl
   unfold cmpHeightShiftedStep
   by_cases h1 : thresh < i.1 * w
-  · rw [dif_pos h1, StepProg.eval]
+  · rw [dite_eq_left h1, StepProg.eval]
     split_ifs <;> exact (decide_eq_false (by omega)).symm
-  · rw [dif_neg h1]
+  · rw [dite_eq_right h1]
     by_cases h2 : (i.1 + 1) * w ≤ thresh
-    · rw [dif_pos h2, StepProg.eval]
+    · rw [dite_eq_left h2, StepProg.eval]
       split_ifs <;> exact (decide_eq_true (by omega)).symm
-    · rw [dif_neg h2]
+    · rw [dite_eq_right h2]
       dsimp only [StepProg.eval]
       let piv : Fin w := ⟨thresh - i.1 * w, by omega⟩
       by_cases hlt : ω (uCoord L i) < piv
@@ -490,7 +495,7 @@ lemma cmpHeightShiftedStep_eval {w L : ℕ} (ω : SublabelSeed w L) (j : ℕ)
           cases useIdx1
           · have hget : (sublabelThresholds L (uCoord L i)).get
                 ⟨0, by rw [sublabelThresholds_length]; decide⟩ = i.1 := by
-              simp [sublabelThresholds, hi_lt, uCoord]
+              simp [sublabelThresholds, uCoord]
             change (!labelOracle j ((sublabelThresholds L (uCoord L i)).get ⟨0, _⟩)) = _
             rw [hget]
             dsimp only [labelOracle]
@@ -501,7 +506,7 @@ lemma cmpHeightShiftedStep_eval {w L : ℕ} (ω : SublabelSeed w L) (j : ℕ)
               exact (decide_eq_true (by omega)).symm
           · have hget : (sublabelThresholds L (uCoord L i)).get
                 ⟨1, by rw [sublabelThresholds_length]; decide⟩ = i.1 + 1 := by
-              simp [sublabelThresholds, hi_lt, uCoord]
+              simp [sublabelThresholds, uCoord]
             change (!labelOracle j ((sublabelThresholds L (uCoord L i)).get ⟨1, _⟩)) = _
             rw [hget]
             dsimp only [labelOracle]
@@ -617,8 +622,8 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
             · rw [decide_eq_false hle, decide_eq_false (by omega)]
           rw [← hiff]
           by_cases hblk : 2 * L ≤ (m / 2) / w
-          · rw [dif_pos hblk, cmpHeightGeStep_eval, stepA_of_ge ω hblk]
-          · rw [dif_neg hblk]
+          · rw [dite_eq_left hblk, cmpHeightGeStep_eval, stepA_of_ge ω hblk]
+          · rw [dite_eq_right hblk]
             by_cases hev_blk : ((m / 2) / w) % 2 = 0
             · rw [ite_eq_left_iff.mpr (fun hc => absurd hev_blk hc),
                   cmpHeightGeStep_eval, stepA_of_even ω hblk hev_blk]
@@ -642,7 +647,8 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
                 · rw [ite_eq_right_iff.mpr (fun hc => absurd hc heq_v), cmpHeightGeStep_eval]
       · simp only [hm_even, ↓reduceIte]
         by_cases hblk : 2 * L ≤ (m / 2) / w
-        · rw [dif_pos hblk, cmpHeightLeConstStep_eval, stepA_of_ge ω hblk]
+        · simp only [hblk, ↓reduceDIte]
+          rw [cmpHeightLeConstStep_eval, stepA_of_ge ω hblk]
           have hy_ge : 2 * L * w ≤ m / 2 := by
             have := Nat.mul_le_mul_right w hblk
             omega
@@ -655,8 +661,8 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
           have hnot_lt : ¬ (m / 2 < 2 * j.1 * w + 1) := by omega
           rw [ite_eq_right_iff.mpr (fun hc => absurd hc hnot_lt)]
           dsimp only [heightV]
-          congr 1; omega
-        · rw [dif_neg hblk]
+          rfl
+        · simp only [hblk, ↓reduceDIte]
           have hlt_blk : (m / 2) / w < 2 * L := by omega
           by_cases hev_blk : ((m / 2) / w) % 2 = 0
           · rw [ite_eq_left_iff.mpr (fun hc => absurd hev_blk hc), cmpHeightShiftedStep_eval]
@@ -667,14 +673,14 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
             · simp only [hrem1, decide_true, ↓reduceIte]
               have hcond : ((((m / 2) / w) / 2 + 1 ≤ j.1) ↔ (m / 2 < 2 * j.1 * w + 1)) := by
                 constructor <;> intro hc
-                · have hmul : (2 * (((m / 2) / w) / 2) + 2) * w ≤ 2 * j.1 * w :=
+                · have hmul : ((m / 2) / w + 2) * w ≤ 2 * j.1 * w :=
                     Nat.mul_le_mul_right w (by omega)
-                  have hexp : (2 * (((m / 2) / w) / 2) + 2) * w = ((m / 2) / w) * w + 2 * w := by
-                    rw [hi2]; ring
+                  have hexp : ((m / 2) / w + 2) * w = ((m / 2) / w) * w + 2 * w := by ring
                   omega
                 · by_contra hgt
-                  have hmul : 2 * j.1 * w ≤ ((m / 2) / w) * w := by
-                    rw [hi2]; exact Nat.mul_le_mul_right w (by omega)
+                  have hmul : 2 * j.1 * w ≤ 2 * (((m / 2) / w) / 2) * w :=
+                    Nat.mul_le_mul_right w (by omega)
+                  rw [← hi2] at hmul
                   omega
               by_cases hlt_y : m / 2 < 2 * j.1 * w + 1
               · simp [hlt_y, hcond.mpr hlt_y]
@@ -683,12 +689,14 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
             · simp only [hrem1, decide_false, Bool.false_eq_true, ↓reduceIte]
               have hcond : ((((m / 2) / w) / 2 ≤ j.1) ↔ (m / 2 < 2 * j.1 * w + 1)) := by
                 constructor <;> intro hc
-                · have hmul : ((m / 2) / w) * w ≤ 2 * j.1 * w := by
-                    rw [hi2]; exact Nat.mul_le_mul_right w (by omega)
+                · have hmul : 2 * (((m / 2) / w) / 2) * w ≤ 2 * j.1 * w :=
+                    Nat.mul_le_mul_right w (by omega)
+                  rw [← hi2] at hmul
                   omega
                 · by_contra hgt
-                  have hmul : (2 * j.1 + 2) * w ≤ ((m / 2) / w) * w := by
-                    rw [hi2]; exact Nat.mul_le_mul_right w (by omega)
+                  have hmul : (2 * j.1 + 2) * w ≤ 2 * (((m / 2) / w) / 2) * w :=
+                    Nat.mul_le_mul_right w (by omega)
+                  rw [← hi2] at hmul
                   have hexp : (2 * j.1 + 2) * w = 2 * j.1 * w + 2 * w := by ring
                   omega
               by_cases hlt_y : m / 2 < 2 * j.1 * w + 1
@@ -702,12 +710,14 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
               constructor <;> intro hc
               · have hmul : (2 * (((m / 2) / w) / 2) + 2) * w ≤ 2 * j.1 * w :=
                   Nat.mul_le_mul_right w (by omega)
-                have hexp : (2 * (((m / 2) / w) / 2) + 2) * w = ((m / 2) / w) * w + w := by
-                  rw [hi2]; ring
+                have hexp : (2 * (((m / 2) / w) / 2) + 2) * w =
+                    (2 * (((m / 2) / w) / 2) + 1) * w + w := by ring
+                rw [← hi2] at hexp
                 omega
               · by_contra hgt
-                have hmul : (2 * j.1 + 1) * w ≤ ((m / 2) / w) * w := by
-                  rw [hi2]; exact Nat.mul_le_mul_right w (by omega)
+                have hmul : (2 * j.1 + 1) * w ≤ (2 * (((m / 2) / w) / 2) + 1) * w :=
+                  Nat.mul_le_mul_right w (by omega)
+                rw [← hi2] at hmul
                 have hexp : (2 * j.1 + 1) * w = 2 * j.1 * w + w := by ring
                 omega
             let vi := ω (vCoord L ⟨((m / 2) / w) / 2, by omega⟩)
@@ -733,13 +743,9 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
                 rw [ite_eq_left_iff.mpr (fun hc => absurd heq_v hc)]
                 have hA1 := stepA_odd_succ_of_gt_jump hw1 ω hblk hev_blk (by omega)
                 rw [hA0, hA1]
-                have hv_not_lt : ¬ (vCoord L ⟨((m / 2) / w) / 2, by omega⟩).1 < L + 1 := by
-                  dsimp [vCoord]; omega
                 have hget : (sublabelThresholds L (vCoord L ⟨((m / 2) / w) / 2, by omega⟩)).get
                     ⟨0, by rw [sublabelThresholds_length]; decide⟩ = ((m / 2) / w) / 2 + 1 := by
-                  dsimp [sublabelThresholds, vCoord]
-                  simp only [hv_not_lt, ↓reduceIte]
-                  change (L + 1 + ((m / 2) / w) / 2) - L = ((m / 2) / w) / 2 + 1
+                  simp [sublabelThresholds, vCoord]
                   omega
                 change (if labelOracle j.1
                     ((sublabelThresholds L (vCoord L ⟨((m / 2) / w) / 2, _⟩)).get ⟨0, _⟩) then
@@ -755,7 +761,7 @@ lemma sublabelStep_eval (w L : ℕ) (hw : 2 ≤ w) (ω : SublabelSeed w L) (j : 
                 · have hnot : ¬ (((m / 2) / w) / 2 + 1 ≤ j.1) := fun h => hlt_y (hcond.mp h)
                   simp only [hlt_y, hnot, decide_false, Bool.false_eq_true, ↓reduceIte,
                     cmpHeightLeConstStep_eval, heightV]
-                  congr 1; omega
+                  rfl
               · have hne_v' : vi.1 ≠ (m / 2) % w := fun h => heq_v (Fin.ext h)
                 have hlt_w : (m / 2) % w + 1 < w := by
                   have := vi.2; omega
