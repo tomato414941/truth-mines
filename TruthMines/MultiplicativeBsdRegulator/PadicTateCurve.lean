@@ -272,7 +272,6 @@ theorem map_lambertSeries {L : Type*} [NormedField L] [IsUltrametricDist L] [Com
 
 end LambertSeries
 
-
 /-! ## Section 4: Convergent Tate Weierstrass Curve `E_q` in All Residue Characteristics -/
 
 section TateCurve
@@ -412,10 +411,6 @@ def tateA4 (q : K) : K :=
 /-- Tate Weierstrass coefficient `a₆(q) = -∑_{n ≥ 1} ((5 n³ + 7 n⁵) / 12) q^n / (1 - q^n)`. -/
 def tateA6 (q : K) : K :=
   lambertSeries (fun n ↦ -(tateA6Coeff n : ℤ)) q
-
-/-- Weight-`2` normalized Eisenstein series `E₂(q) = 1 - 24 s₁(q)`. -/
-def tateE2 (q : K) : K :=
-  1 - 24 * tateS 1 q
 
 /-- The convergent Tate Weierstrass curve `E_q : y² + x y = x³ + a₄(q) x + a₆(q)`. -/
 def tateWeierstrassCurve (q : K) : WeierstrassCurve K :=
@@ -650,13 +645,6 @@ theorem norm_tateWeierstrassCurve_j {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ <
   rw [WeierstrassCurve.j_eq, norm_mul, norm_inv, norm_tateWeierstrassCurve_Δ hq0 hq1,
     norm_tateWeierstrassCurve_c4_cube hq1, mul_one]
 
-theorem one_lt_norm_tateWeierstrassCurve_j {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ < 1) :
-    letI := tateWeierstrassCurve_isElliptic hq0 hq1
-    1 < ‖(tateWeierstrassCurve q).j‖ := by
-  have := tateWeierstrassCurve_isElliptic hq0 hq1
-  rw [norm_tateWeierstrassCurve_j hq0 hq1]
-  exact (one_lt_inv₀ hq0).mpr hq1
-
 theorem map_tateWeierstrassCurve {L : Type*} [NormedField L] [IsUltrametricDist L] [CompleteSpace L]
     (i : K →+* L) (hi : Isometry i) {q : K} (hq : ‖q‖ < 1) :
     (tateWeierstrassCurve q).map i = tateWeierstrassCurve (i q) := by
@@ -831,17 +819,6 @@ theorem tateWeierstrassCurve_tatePeriodOf_j {J : K} (hJ : 1 < ‖J‖) :
   have hEq : hE = tateWeierstrassCurve_tatePeriodOf_isElliptic hJ := Subsingleton.elim _ _
   subst hEq
   exact hj
-
-theorem norm_tatePeriodOf {J : K} (hJ : 1 < ‖J‖) :
-    ‖tatePeriodOf hJ‖ = ‖J‖⁻¹ := by
-  have hj := norm_tateWeierstrassCurve_j (tatePeriodOf_norm_pos hJ) (tatePeriodOf_norm_lt_one hJ)
-  have hj_eq := tateWeierstrassCurve_tatePeriodOf_j hJ
-  change ‖@WeierstrassCurve.j K _ (tateWeierstrassCurve (tatePeriodOf hJ))
-    (tateWeierstrassCurve_tatePeriodOf_isElliptic hJ)‖ = ‖tatePeriodOf hJ‖⁻¹ at hj
-  change @WeierstrassCurve.j K _ (tateWeierstrassCurve (tatePeriodOf hJ))
-    (tateWeierstrassCurve_tatePeriodOf_isElliptic hJ) = J at hj_eq
-  rw [hj_eq] at hj
-  simpa only [inv_inv] using congrArg Inv.inv hj.symm
 
 theorem tatePeriodOf_eq_iff {J q : K} (hJ : 1 < ‖J‖)
     (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ < 1) :

@@ -41,11 +41,6 @@ def upperTransvection {R : Type*} [CommRing R] (b : R) : SL(2, R) :=
 def lowerTransvection {R : Type*} [CommRing R] (s : R) : SL(2, R) :=
   ⟨!![1, 0; s, 1], by simp [Matrix.det_fin_two_of]⟩
 
-/-- Diagonal torus element `d(a) = !![a, 0; 0, a⁻¹] ∈ SL(2, F)` for `a : Fˣ`. -/
-def sl2Diag {F : Type*} [Field F] (a : Fˣ) : SL(2, F) :=
-  ⟨!![(a : F), 0; 0, ((a⁻¹ : Fˣ) : F)], by
-    simp [Matrix.det_fin_two_of]⟩
-
 @[simp] theorem upperTransvection_zero {R : Type*} [CommRing R] :
     upperTransvection (0 : R) = 1 := by
   ext i j
@@ -304,24 +299,6 @@ theorem sl2_zmod_commutator_eq_top {ℓ : ℕ} [Fact (Nat.Prime ℓ)] (hℓ : 5 
     have hle : ℓ ≤ 3 := Nat.le_of_dvd (by decide) hdvd
     omega
   exact Matrix.SL2.commutator_eq_top h2 h2sq
-
-/-- **Abelian-Quotient Rigidity of `SL(2, ZMod ℓ)` (`ℓ ≥ 5`)**:
-Every group homomorphism from `SL(2, ZMod ℓ)` (`ℓ ≥ 5` prime) to a commutative group `A` is
-trivial. In particular, restricting to any finite abelian field extension `F / ℚ` preserves full
-`SL(2, ZMod ℓ)` Galois surjectivity, and `F(E[ℓ], μ_ℓ)` has no cyclic degree-`ℓ` Kummer
-quotient `F(μ_ℓ, p^{1/ℓ})`. -/
-theorem monoidHom_to_commGroup_eq_one_of_sl2_zmod {ℓ : ℕ} [Fact (Nat.Prime ℓ)] (hℓ : 5 ≤ ℓ)
-    {A : Type*} [CommGroup A] (φ : SL(2, ZMod ℓ) →* A) (g : SL(2, ZMod ℓ)) :
-    φ g = 1 := by
-  have hmem : g ∈ commutator SL(2, ZMod ℓ) := by
-    rw [sl2_zmod_commutator_eq_top hℓ]
-    trivial
-  have hker : commutator SL(2, ZMod ℓ) ≤ φ.ker := by
-    unfold commutator
-    rw [Subgroup.commutator_le]
-    intro x _ y _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, mul_comm]
-  exact hker hmem
 
 end Sl2BorelDichotomy
 
