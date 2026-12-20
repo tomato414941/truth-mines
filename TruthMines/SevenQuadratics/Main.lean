@@ -1,4 +1,4 @@
-import TruthMines.SevenQuadratics.Power
+import TruthMines.SevenQuadratics.Replacement
 import TruthMines.SevenQuadratics.Witness
 
 open Finset
@@ -13,6 +13,12 @@ theorem seven_variables (Q : Form) (hQ : Q.Generic) (ε : ℝ) (hε : 0 < ε) :
       UniformAP A X δ → ∀ n : ℤ,
         |(reps Q A n : ℝ) - ((A.card : ℝ) / X) ^ 7 * reps Q (interval X) n| ≤
           ε * (X : ℝ) ^ 5 := by
-  sorry
+  obtain ⟨δ,hδ,hd⟩ := one_cancellation Q hQ (show 0 < ε/7 by positivity)
+  refine ⟨δ/2,by positivity,?_⟩
+  intro X hx A hA hu n
+  have : NeZero X := ⟨hx.ne'⟩
+  have he : SingleError Q X A n (ε/7 * (X:ℝ)^5) :=
+    fun _ _ _ hb hi ↦ hd hb (cancels_bal hu hb hi) n
+  exact (replace_all hA he).trans (le_of_eq (by ring))
 
 end TruthMines.SevenQuadratics
