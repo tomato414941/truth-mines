@@ -5,40 +5,38 @@ public import TruthMines.UniversalBsdRegulatorAndPeriods.IntegralJOpenAndCartanI
 /-!
 # Universal Transcendence and Period Independence of Birch–Swinnerton-Dyer Regulators, Néron–Tate Heights, and Néron Real Periods Over `ℚ`
 
-Eliminates the multiplicative-reduction hypothesis `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖` from
-`TruthMines.MultiplicativeBsdRegulator` completely and establishes 3-variable joint algebraic
-independence of the archimedean Néron real period `realPeriod W`, `Real.pi`, and the positive-rank
-Néron–Tate regulator Gram determinant `bsdRegulator W P` over `ℚ` for **every** elliptic curve
-`W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), covering all CM elliptic curves over `ℚ` and all
-curves with everywhere good or potentially good reduction (`∀ p, p.Prime → ‖j(W)‖_p ≤ 1`).
-For period-relation Galois stability on 1-dimensional curve vertices, the proofs invoke the
-already-merged `TruthMines.Core` curve-period theorem `LoopD.DQual.assembled`
-(`TruthMines/Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean`), inheriting the trust
-`main` places in that ported `Core` theorem:
+Eliminates the non-integral `j`-invariant (multiplicative or potentially multiplicative reduction)
+hypothesis `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖` from `TruthMines.MultiplicativeBsdRegulator`
+completely and establishes 3-variable joint algebraic independence of the archimedean Néron real
+period `realPeriod W`, `Real.pi`, and the positive-rank Néron–Tate regulator Gram determinant
+`bsdRegulator W P` over `ℚ` for **every** elliptic curve `W : WeierstrassCurve ℚ`
+(`[W.IsElliptic]`), newly covering the entire integral-`j` locus (`∀ p, p.Prime → ‖j(W)‖_p ≤ 1`,
+i.e., everywhere good or potentially good reduction, including all CM elliptic curves over `ℚ` and
+all integral-`j` non-CM curves). For period-relation Galois stability on 1-dimensional curve
+vertices, the proofs invoke the already-merged `TruthMines.Core` curve-period theorem
+`LoopD.DQual.assembled` (`TruthMines/Core/NumberTheory/Transcendence/Proofs/HoffmanBasis.lean`),
+inheriting the trust `main` places in that ported `Core` theorem:
 
 * `algebraicIndependent_realPeriod_pi_bsdRegulator`: for every `W : WeierstrassCurve ℚ`
   (`[W.IsElliptic]`), every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`,
   the triple `![realPeriod W, Real.pi, bsdRegulator W P]` is algebraically independent over `ℚ`.
-* `transcendental_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every
-  `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, `bsdRegulator W P` is
-  transcendental over `ℚ` (resolving universally over `ℚ` the elliptic regulator transcendence
-  question posted by `user19475` and answered by J. H. Silverman, MathOverflow #291723, 2018).
-* `transcendental_neronTateHeight`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) and every
-  non-torsion point `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`), `neronTateHeight W P` is
-  transcendental over `ℚ` (via `bsdRegulator W ![P] = 2 • neronTateHeight W P`, resolving
-  universally over `ℚ` the canonical-height transcendence question posted by `SGP` and answered by
-  J. H. Silverman, MathOverflow #56331, 2011; cf. Silverman, AWS 2024 Notes, Question 5.8).
-* `transcendental_realPeriod_mul_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`),
-  every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, the period–Gram
-  product `realPeriod W * bsdRegulator W P` is transcendental over `ℚ`. Because
-  `CanonicalHeightFoundations.lean` combines Silverman's halved height
-  `neronTateHeight W P = ½ · lim_{n→∞} 4⁻ⁿ h_naive([2ⁿ] P)` with the unhalved polarization
-  `neronTatePairing W P Q = ĥ(P + Q) - ĥ(P) - ĥ(Q)` (`⟨P, P⟩_NT = 2 ĥ(P) = ĥ_LMFDB(P)`), the
-  factors of `2` and `½` cancel identically under the standard BSD / LMFDB regulator convention:
-  when `W` is a global minimal Weierstrass model and `P` is a `ℤ`-basis of `W(ℚ) / W(ℚ)_tors`,
-  `bsdRegulator W P` equals the classical Birch–Swinnerton-Dyer and LMFDB regulator `Reg(W/ℚ)`
-  directly (with no `2^r` factor), so `realPeriod W * bsdRegulator W P` equals the Strong-BSD /
-  Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{W/ℚ} · Reg(W/ℚ)`.
+* `transcendental_bsdRegulator`: direct projection corollary establishing transcendence over `ℚ` of
+  `bsdRegulator W P` for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every `r ≥ 1`, and
+  every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point` (resolving over `ℚ` the elliptic
+  regulator transcendence question posted by `user19475` and answered by J. H. Silverman,
+  MathOverflow #291723, 2018).
+* `transcendental_neronTateHeight`: rank-one (`r = 1`) corollary of `transcendental_bsdRegulator`
+  (via `bsdRegulator W ![P] = 2 • neronTateHeight W P`) establishing transcendence over `ℚ` of
+  `neronTateHeight W P` for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) and every non-torsion
+  point `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`, resolving over `ℚ` the canonical-height
+  transcendence question posted by `SGP` and answered by J. H. Silverman, MathOverflow #56331,
+  2011; cf. Silverman, AWS 2024 Notes, Question 5.8).
+* `transcendental_realPeriod_mul_bsdRegulator`: direct product corollary establishing transcendence
+  over `ℚ` of `realPeriod W * bsdRegulator W P` for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`),
+  every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point` (matching the
+  Strong-BSD / Kontsevich–Zagier / Bloch–Kato archimedean leading factor `Ω_{W/ℚ} · Reg(W/ℚ)` when
+  `W` is a global minimal Weierstrass model and `P` is a `ℤ`-basis of `W(ℚ) / W(ℚ)_tors`, under
+  the standard BSD / LMFDB pairing normalization of `CanonicalHeightFoundations.lean`).
 -/
 
 @[expose] public section

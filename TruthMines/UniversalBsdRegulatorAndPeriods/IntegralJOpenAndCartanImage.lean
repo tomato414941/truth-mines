@@ -15,10 +15,11 @@ import TruthMines.Core.NumberTheory.Arith.CFT.NormCharacter
 # Integral-`j` Open/Cartan Galois Images, Generalized Bashmakov–Sah Isolation, and Joint Period–Regulator Independence
 
 Unifies all three arithmetic branches for an arbitrary integral short Weierstrass elliptic curve
-`E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`4 A³ + 27 B² ≠ 0`) with no local reduction
-assumption on `j(E)`:
+`E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`4 A³ + 27 B² ≠ 0`) with no integrality or local
+reduction assumption on `j(E)`:
 
-1. **Branch I (`∃ p, p.Prime ∧ 1 < ‖j(E)‖_p`)**: uses `multiplicative_sl2_open_image` from
+1. **Branch I (`∃ p, p.Prime ∧ 1 < ‖j(E)‖_p`, non-integral `j(E)`, i.e., multiplicative or
+   potentially multiplicative reduction at `p`)**: uses `multiplicative_sl2_open_image` from
    `TruthMines.MultiplicativeBsdRegulator` at a good prime `ℓ` together with
    `supersingular_inertia_and_matrix_span` / `irreducible_ordinary_criterion` to produce full
    `Mat₂(𝔽_ℓ)` Galois span, `-I₂ ∈ ρ_{E, ℓ}(GK K_gauss)`, and an infinite-order hyperbolic pro-`ℓ`
@@ -1287,7 +1288,7 @@ private theorem exists_unified_span_neg_hyperbolic
     omega
   by_cases h_mult : ∃ (p : ℕ) (_ : Fact p.Prime),
       1 < ‖(E.map (algebraMap ℚ ℚ_[p])).j‖
-  · -- Branch I: Multiplicative reduction at some prime `p`.
+  · -- Branch I: Non-integral `j`-invariant (`1 < ‖j(E)‖_p`, multiplicative or potentially multiplicative reduction at `p`).
     obtain ⟨p, hp_fact, hE_mult⟩ := h_mult
     obtain ⟨ι_p⟩ := (inferInstance : Nonempty (qbar →+* Qpbar p))
     obtain ⟨L₀, hL₀_open⟩ := multiplicative_sl2_open_image E p hE_mult ι_p
