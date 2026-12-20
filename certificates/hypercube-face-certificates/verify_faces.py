@@ -11,6 +11,18 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def integer(x):
+    require(type(x) is int, "expected integer")
+    return x
+
+
+def layer_key(b):
+    """Parse a JSON object key naming a three-face layer in canonical decimal form."""
+    require(type(b) is str and b.isascii() and b.isdigit() and str(int(b)) == b
+            and int(b) < 256, "bad layer mask")
+    return int(b)
+
+
 def vertices(mask):
     while mask:
         bit = mask & -mask
@@ -158,8 +170,9 @@ class Weights:
         self.dimension = dimension
         self.faces = faces
         rooted = {}
-        for a, v, w in data["root"]:
-            require(a in faces.reps and a & (1 << v), "invalid rooted face")
+        for row in data["root"]:
+            a, v, w = map(integer, row)
+            require(a in faces.reps and 0 <= v < 16 and a & (1 << v), "invalid rooted face")
             for p in faces.transports[a]:
                 key = a, p[v]
                 require(rooted.setdefault(key, w) == w, "inconsistent root weights")
@@ -168,7 +181,8 @@ class Weights:
         self.endpoint = [max(w for a, pairs in self.roots.items() for v, w in pairs
                              if (faces.neighbors[v] & a).bit_count() == d) for d in (0, 1)]
         subsets = {}
-        for a, s, w in data["cut"]:
+        for row in data["cut"]:
+            a, s, w = map(integer, row)
             require(a in faces.reps and w <= 0, "invalid forest rank multiplier")
             parts = [part for part in faces.parts[a] if part & s]
             require(len(parts) >= 2 and sum(parts) == s, "invalid component union")
@@ -185,10 +199,11 @@ class Weights:
         self.types = {}
         self.squares = {}
         for a, sparse, multiplier in data["mom"]:
-            require(0 <= a < 256 and min(move(a, p) for p in small_group) == a,
+            require(0 <= integer(a) < 256 and min(move(a, p) for p in small_group) == a,
                     "noncanonical square base")
-            require(multiplier >= 0, "negative square multiplier")
-            h = {int(b): value for b, value in sparse.items()}
+            require(integer(multiplier) >= 0, "negative square multiplier")
+            require(isinstance(sparse, dict), "square coefficients must be an object")
+            h = {layer_key(b): integer(value) for b, value in sparse.items()}
             self.squares.setdefault(a, []).append((multiplier, h))
         for a in self.squares:
             for b in range(256):
@@ -311,12 +326,13 @@ def check(weights_path=None, witnesses_path=None):
     folder = Path(__file__).resolve().parent
     w_file = Path(witnesses_path) if witnesses_path is not None else folder / "lower-witnesses.json"
     cert_file = Path(weights_path) if weights_path is not None else folder / "weights.json"
-    witnesses = json.loads(w_file.read_text())
+    witnesses = json.loads(w_file.read_text(encoding="utf-8"))
     for name, length in (("coil", 192), ("snake", 191)):
         require(check_witness(witnesses[name], length, name == "coil"), "invalid lower witness")
         broken = witnesses[name][0] + witnesses[name][0] + witnesses[name][2:]
         require(not check_witness(broken, length, name == "coil"), "repeated step accepted")
-    data = json.loads(cert_file.read_text(), parse_float=reject_float)
+    data = json.loads(cert_file.read_text(encoding="utf-8"), parse_float=reject_float,
+                      parse_constant=reject_float)
     faces = FourFaces()
     certificates = {(n, name): Weights(faces, data[str(n)][name], n)
                     for n in TARGETS for name in ("coil", "snake")}
