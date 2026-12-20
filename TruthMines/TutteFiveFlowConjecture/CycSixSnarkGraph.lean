@@ -10,7 +10,7 @@ import TruthMines.TutteFiveFlowConjecture.KleinCubicLocal
 # Superposed Cyclically `6`-Edge-Connected Hub-Claw Snark Family `cycSixFlowSnark b`
 
 Constructs the `(406 + 348 * b)`-vertex loopless cubic multigraph `cycSixFlowSnark b` by
-superposing `flowSnark b` along its `(21 + 18 * b)`-edge forest-complement simple circuit `C`
+superposing the base graph along its `(21 + 18 * b)`-edge forest-complement simple circuit `C`
 with the `18`-vertex Isaacs flower-snark `6`-pole `Y = J₅ \ {t₀, a₁}` (`LY = [0, 4, 15]`,
 `RY = [3, 8, 1]`, following the `(X, Y)` superposition scheme of M. Kochol and
 R. Lukot'ka, E. Máčajová, J. Mazák, and M. Škoviera, *Small snarks with large oddness*,
@@ -56,14 +56,14 @@ def yLeftPass (t : Fin 2) : Fin 18 := if t = 0 then 4 else 15
 def yRightPass (t : Fin 2) : Fin 18 := if t = 0 then 8 else 1
 
 /-- Steps (`21 + 18 * b` total) of the global forest-complement directed simple circuit `C` in
-`flowSnark b`: `7` steps per corner (`0 → 4 → 6 → 2 → 3 → 7 → 5 → next 0`) and `6` steps per
+the base graph: `7` steps per corner (`0 → 4 → 6 → 2 → 3 → 7 → 5 → next 0`) and `6` steps per
 block (`0 → 4 → 6 → 2 → 1 → 5 → next 0`). -/
 inductive CycEdge (b : ℕ) : Type
   | cStep (c : Fin 3) (s : Fin 7) : CycEdge b
   | bStep (c : Fin 3) (i : Fin b) (s : Fin 6) : CycEdge b
   deriving DecidableEq
 
-/-- Forest edges (`21 + 18 * b` total) of `(flowSnark b) \ E(C)`. -/
+/-- Forest edges (`21 + 18 * b` total) of the base graph outside `C`. -/
 inductive RemEdge (b : ℕ) : Type
   | spoke (c : Fin 3) : RemEdge b
   | cRem (c : Fin 3) (r : Fin 5) : RemEdge b
@@ -102,11 +102,6 @@ def cycEdgeEquiv (b : ℕ) : ((Fin 3 × Fin 7) ⊕ (Fin 3 × Fin b × Fin 6)) �
 
 instance instFintypeCycEdge (b : ℕ) : Fintype (CycEdge b) :=
   Fintype.ofEquiv _ (cycEdgeEquiv b)
-
-lemma card_cycEdge (b : ℕ) : Fintype.card (CycEdge b) = 21 + 18 * b := by
-  rw [← Fintype.card_congr (cycEdgeEquiv b)]
-  simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
-  ring
 
 def remEdgeEquiv (b : ℕ) :
     (Fin 3 ⊕ (Fin 3 × Fin 5) ⊕ (Fin 3 × Fin b × Fin 5) ⊕ (Fin 3 × Fin (b + 1))) ≃ RemEdge b where
@@ -184,7 +179,7 @@ instance instFintypeCycSnarkE (b : ℕ) : Fintype (CycSnarkE b) :=
 
 /-! ### Cyclic Successor/Predecessor on `C`, Base Forest Endpoints, and Graph Definition -/
 
-/-- Next step along the directed circuit `C` in `flowSnark b`. -/
+/-- Next step along the directed circuit `C` in the base graph. -/
 def cycNext (b : ℕ) : CycEdge b → CycEdge b
   | .cStep c s =>
     if h : (s : ℕ) < 6 then .cStep c ⟨(s : ℕ) + 1, by omega⟩
@@ -195,7 +190,7 @@ def cycNext (b : ℕ) : CycEdge b → CycEdge b
     else if hi : (i : ℕ) + 1 < b then .bStep c ⟨(i : ℕ) + 1, hi⟩ 0
     else .cStep (c + 1) 0
 
-/-- Previous step along the directed circuit `C` in `flowSnark b`. -/
+/-- Previous step along the directed circuit `C` in the base graph. -/
 def cycPrev (b : ℕ) : CycEdge b → CycEdge b
   | .cStep c s =>
     if h : 0 < (s : ℕ) then .cStep c ⟨(s : ℕ) - 1, by omega⟩
@@ -207,8 +202,6 @@ def cycPrev (b : ℕ) : CycEdge b → CycEdge b
     else .cStep c 6
 
 private lemma fin3_add_sub_cancel : ∀ c : Fin 3, (c + 1) - 1 = c := by decide
-private lemma fin3_sub_add_cancel : ∀ c : Fin 3, (c - 1) + 1 = c := by decide
-
 lemma cycPrev_cycNext (b : ℕ) (k : CycEdge b) : cycPrev b (cycNext b k) = k := by
   cases k with
   | cStep c s =>
@@ -283,28 +276,6 @@ def xCycVert : Fin 6 → Fin 8
 def cycStart (b : ℕ) : CycEdge b → SnarkV b
   | .cStep c s => .corner c (cCycVert s)
   | .bStep c i s => .block c i (xCycVert s)
-
-private lemma cCycVert_inj : Function.Injective cCycVert := by
-  intro a d h; revert a d h; decide
-
-private lemma xCycVert_inj : Function.Injective xCycVert := by
-  intro a d h; revert a d h; decide
-
-lemma cycStart_injective (b : ℕ) : Function.Injective (cycStart b) := by
-  intro k₁ k₂ h
-  cases k₁ with
-  | cStep c₁ s₁ =>
-    cases k₂ with
-    | cStep c₂ s₂ =>
-      rcases SnarkV.corner.inj h with ⟨rfl, hs⟩
-      rw [cCycVert_inj hs]
-    | bStep _ _ _ => simp [cycStart] at h
-  | bStep c₁ i₁ s₁ =>
-    cases k₂ with
-    | cStep _ _ => simp [cycStart] at h
-    | bStep c₂ i₂ s₂ =>
-      rcases SnarkV.block.inj h with ⟨rfl, rfl, hs⟩
-      rw [xCycVert_inj hs]
 
 def cRemSrc : Fin 5 → Fin 9 | 0 => 0 | 1 => 1 | 2 => 8 | 3 => 1 | 4 => 7
 def cRemDst : Fin 5 → Fin 9 | 0 => 1 | 1 => 8 | 2 => 2 | 3 => 5 | 4 => 4
@@ -500,10 +471,6 @@ private lemma cycStart_eq_block_iff (b : ℕ) (k : CycEdge b) (c : Fin 3) (i : F
     simp only [cycStart, SnarkV.block.injEq, CycEdge.bStep.injEq]
     rw [xCycVert_eq_iff]
     tauto
-
-private lemma cycPrev_cStep_succ (b : ℕ) (c : Fin 3) (s : Fin 6) :
-    cycPrev b (.cStep c ⟨(s : ℕ) + 1, by omega⟩) = .cStep c ⟨(s : ℕ), by omega⟩ := by
-  simp [cycPrev]
 
 private lemma yDst_eq_iff (e : Fin 24) (u : Fin 18) :
     yDst e = u ↔

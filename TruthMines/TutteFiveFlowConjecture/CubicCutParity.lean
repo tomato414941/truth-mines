@@ -4,12 +4,7 @@ import TruthMines.TutteFiveFlowConjecture.Defs
 import TruthMines.TutteFiveFlowConjecture.SnarkStrictDefs
 
 /-!
-# Cubic Handshaking Cut-Parity and Girth-`5` Cycle-Separating `4`- and `5`-Cut Characterizations
-
-Proves the exact cubic handshaking cut-parity identity
-`3 * S.card = 2 * (internalEdges G S).card + (cutEdges G S).card`, odd-subset `3`-cut lower bounds
-for bridgeless cubic multigraphs, short-cycle extraction when `S.card ≤ (internalEdges G S).card`,
-and exact girth-`5` characterizations of cycle-separating `4`- and `5`-edge cuts on strict snarks.
+# Cubic cut parity and cycle detection from internal edge counts
 -/
 
 set_option autoImplicit false
@@ -363,112 +358,5 @@ theorem exists_short_closedTrailIn_of_card_le_internalEdges
         ⟨m, hm1, hmS', htrail, ⟨m', hnz', v', cEdge', hm1', hvS'', hinj', hep'⟩⟩
       refine ⟨m, hm1, by omega, htrail,
         ⟨m', hnz', v', cEdge', hm1', fun j => Finset.erase_subset v₀ S (hvS'' j), hinj', hep'⟩⟩
-
-/-- If `G` has girth at least `g`, every nonempty subset `S` with `S.card < g` is sparse
-(`(internalEdges G S).card + 1 ≤ S.card`). -/
-theorem internalEdges_lt_card_of_hasGirthAtLeast
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hloop : ∀ e : E, G.src e ≠ G.dst e)
-    {g : ℕ} (hgirth : HasGirthAtLeast G g)
-    {S : Finset V} (hne : S.Nonempty) (hlt : S.card < g) :
-    (internalEdges G S).card + 1 ≤ S.card := by
-  by_contra hnot
-  have hle : S.card ≤ (internalEdges G S).card := by omega
-  rcases exists_short_closedTrailIn_of_card_le_internalEdges hloop hne hle with
-    ⟨m, hm1, hmS, htrail, _⟩
-  exact hgirth m hm1 (lt_of_le_of_lt hmS hlt) htrail
-
-/-- If `G` has girth at least `g` and `ContainsCycleIn G S`, then `g ≤ (internalEdges G S).card`. -/
-theorem girth_le_internalEdges_of_containsCycleIn
-    {V E : Type} [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} {g : ℕ} (hgirth : HasGirthAtLeast G g)
-    {S : Finset V} (hcyc : ContainsCycleIn G S) :
-    g ≤ (internalEdges G S).card := by
-  rcases hcyc with ⟨m, hnz, v, cEdge, hm1, hvS, hinj, hep⟩
-  have hgm : g ≤ m := by
-    by_contra hlt
-    exact hgirth m hm1 (by omega) ⟨hnz, v, cEdge, hinj, hep⟩
-  have himg_sub : Finset.univ.image cEdge ⊆ internalEdges G S := by
-    intro e he
-    rcases Finset.mem_image.mp he with ⟨j, _, rfl⟩
-    rw [internalEdges, Finset.mem_filter]
-    rcases hep j with ⟨hs, hd⟩ | ⟨hs, hd⟩
-    · exact ⟨Finset.mem_univ _, hs ▸ hvS j, hd ▸ hvS (j + 1)⟩
-    · exact ⟨Finset.mem_univ _, hs ▸ hvS (j + 1), hd ▸ hvS j⟩
-  have hcard_img : (Finset.univ.image cEdge).card = m := by
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, ZMod.card]
-  have hm_le : m ≤ (internalEdges G S).card := by
-    rw [← hcard_img]
-    exact Finset.card_le_card himg_sub
-  exact hgm.trans hm_le
-
-/-! ### Exact Girth-`5` `4`-Cut and `5`-Cut Characterizations & Independent-Pair `6`-Cut Balance -/
-
-/-- On every girth-`≥ 5` loopless cubic graph (in particular every strict snark), any `4`-edge cut
-`|(cutEdges G S)| = 4` satisfies `ContainsCycleIn G S ↔ 3 ≤ S.card`, and when `ContainsCycleIn G S`
-holds we have `6 ≤ S.card` (while `¬ ContainsCycleIn G S` forces `S.card = 2`, a single edge). -/
-theorem containsCycleIn_iff_three_le_card_of_cutEdges_eq_four
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G) (hgirth5 : HasGirthAtLeast G 5)
-    {S : Finset V} (hcut4 : (cutEdges G S).card = 4) :
-    (ContainsCycleIn G S ↔ 3 ≤ S.card) ∧
-    (ContainsCycleIn G S → 6 ≤ S.card) ∧
-    (¬ ContainsCycleIn G S → S.card = 2) := by
-  have hhand := three_mul_card_eq_two_mul_internalEdges_add_cutEdges hcubic S
-  have hcyc_ge6 : ContainsCycleIn G S → 6 ≤ S.card := by
-    intro hcyc
-    have h5 : 5 ≤ (internalEdges G S).card := girth_le_internalEdges_of_containsCycleIn hgirth5 hcyc
-    omega
-  have hge3_cyc : 3 ≤ S.card → ContainsCycleIn G S := by
-    intro h3
-    by_cases hlt5 : S.card < 5
-    · have hne : S.Nonempty := Finset.card_pos.mp (by omega)
-      have hsparse := internalEdges_lt_card_of_hasGirthAtLeast hcubic.1 hgirth5 hne hlt5
-      omega
-    · have hne : S.Nonempty := Finset.card_pos.mp (by omega)
-      have hle : S.card ≤ (internalEdges G S).card := by omega
-      exact (exists_short_closedTrailIn_of_card_le_internalEdges hcubic.1 hne hle).choose_spec.2.2.2
-  have hncyc_eq2 : ¬ ContainsCycleIn G S → S.card = 2 := by
-    intro hncyc
-    have hlt3 : S.card < 3 := by
-      by_contra hnot; exact hncyc (hge3_cyc (by omega))
-    have hne : S.Nonempty := by
-      by_contra hempty
-      rw [Finset.not_nonempty_iff_eq_empty] at hempty
-      subst hempty
-      simp [cutEdges, outCutEdges, inCutEdges] at hcut4
-    omega
-  exact ⟨⟨fun h => by have := hcyc_ge6 h; omega, hge3_cyc⟩, hcyc_ge6, hncyc_eq2⟩
-
-/-- On every girth-`≥ 5` loopless cubic graph (in particular every strict snark), any `5`-edge cut
-`|(cutEdges G S)| = 5` satisfies `ContainsCycleIn G S ↔ 4 ≤ S.card`, and when `ContainsCycleIn G S`
-holds we have `5 ≤ S.card` (while `¬ ContainsCycleIn G S` forces `S.card = 3`, a `3`-vertex path). -/
-theorem containsCycleIn_iff_four_le_card_of_cutEdges_eq_five
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G) (hgirth5 : HasGirthAtLeast G 5)
-    {S : Finset V} (hcut5 : (cutEdges G S).card = 5) :
-    (ContainsCycleIn G S ↔ 4 ≤ S.card) ∧
-    (ContainsCycleIn G S → 5 ≤ S.card) ∧
-    (¬ ContainsCycleIn G S → S.card = 3) := by
-  have hhand := three_mul_card_eq_two_mul_internalEdges_add_cutEdges hcubic S
-  have hcyc_ge5 : ContainsCycleIn G S → 5 ≤ S.card := by
-    intro hcyc
-    have h5 : 5 ≤ (internalEdges G S).card := girth_le_internalEdges_of_containsCycleIn hgirth5 hcyc
-    omega
-  have hge4_cyc : 4 ≤ S.card → ContainsCycleIn G S := by
-    intro h4
-    by_cases hlt5 : S.card < 5
-    · have hne : S.Nonempty := Finset.card_pos.mp (by omega)
-      have hsparse := internalEdges_lt_card_of_hasGirthAtLeast hcubic.1 hgirth5 hne hlt5
-      omega
-    · have hne : S.Nonempty := Finset.card_pos.mp (by omega)
-      have hle : S.card ≤ (internalEdges G S).card := by omega
-      exact (exists_short_closedTrailIn_of_card_le_internalEdges hcubic.1 hne hle).choose_spec.2.2.2
-  have hncyc_eq3 : ¬ ContainsCycleIn G S → S.card = 3 := by
-    intro hncyc
-    have hlt4 : S.card < 4 := by
-      by_contra hnot; exact hncyc (hge4_cyc (by omega))
-    omega
-  exact ⟨⟨fun h => by have := hcyc_ge5 h; omega, hge4_cyc⟩, hcyc_ge5, hncyc_eq3⟩
 
 end TruthMines.TutteFiveFlowConjecture

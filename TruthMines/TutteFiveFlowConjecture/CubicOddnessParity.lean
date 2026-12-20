@@ -1,11 +1,7 @@
 import TruthMines.TutteFiveFlowConjecture.OddnessTwoToggle
 
 /-!
-# Even Parity of Cubic Factor Oddness and `5`-Flow Weak-Oddness Lower Bound
-
-Proves evenness of `oddComponentCount`, `weakOddness`, and `oddness` on loopless cubic graphs,
-and deduces `4 ≤ weakOddness G` for any hypothetical bridgeless loopless cubic counterexample to
-Tutte's `5`-Flow Conjecture.
+# Even parity of weak oddness in cubic graphs
 -/
 
 set_option autoImplicit false
@@ -14,8 +10,6 @@ namespace TruthMines.TutteFiveFlowConjecture
 
 open scoped BigOperators
 open TruthMines.TutteFiveFlowUnitVectors
-
-/-! ### Part 2: Parity of Cubic `2`-Factor Oddness and `5`-Flow Counterexample Lower Bounds -/
 
 private lemma three_mul_card_vert_eq_two_mul_card_edge
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -98,14 +92,6 @@ theorem even_oddComponentCount_of_isLooplessCubic
   change Even OddComps.card
   exact Nat.even_iff.mpr hmod0
 
-/-- Every `2`-factor of a finite loopless cubic graph has an even number of odd components. -/
-theorem even_oddComponentCount_of_isLooplessCubic_of_isTwoFactor
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
-    {F : Finset E} (_hF : IsTwoFactor G F) :
-    Even (oddComponentCount G F) :=
-  even_oddComponentCount_of_isLooplessCubic hcubic F
-
 /-- Both `weakOddness G` and `oddness G` are even on every finite loopless cubic graph. -/
 theorem even_weakOddness_of_isLooplessCubic
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -121,35 +107,5 @@ theorem even_weakOddness_of_isLooplessCubic
     omega
   rw [heq]
   exact even_oddComponentCount_of_isLooplessCubic hcubic F
-
-/-- `oddness G` is even on every finite loopless cubic graph. -/
-theorem even_oddness_of_isLooplessCubic
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G) :
-    Even (oddness G) := by
-  classical
-  by_cases hex : ∃ k : ℕ, HasOddnessLe G k
-  · rcases Nat.find_spec hex with ⟨F, hF, hle⟩
-    have hge : Nat.find hex ≤ oddComponentCount G F :=
-      Nat.find_min' hex ⟨F, hF, le_rfl⟩
-    have heq : oddness G = oddComponentCount G F := by
-      simp only [oddness, hex, ↓reduceDIte]
-      omega
-    rw [heq]
-    exact even_oddComponentCount_of_isLooplessCubic hcubic F
-  · simp [oddness, hex]
-
-/-- **Unconditional Weak-Oddness Lower Bound (`4 ≤ weakOddness G`) on Cubic `5`-Flow Counterexamples**:
-every finite bridgeless loopless cubic multigraph `G` with `¬ HasNowhereZeroIntFlow G 5`
-unconditionally satisfies `4 ≤ weakOddness G` (requiring no external `2`-factor hypothesis). -/
-theorem four_le_weakOddness_of_not_fiveFlow
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hno5 : ¬ HasNowhereZeroIntFlow G 5) :
-    4 ≤ weakOddness G := by
-  have hgt2 : ¬ weakOddness G ≤ 2 :=
-    fun hle => hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two hbr hcubic hle)
-  rcases even_weakOddness_of_isLooplessCubic hcubic with ⟨k, hk⟩
-  omega
 
 end TruthMines.TutteFiveFlowConjecture

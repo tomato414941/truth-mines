@@ -125,18 +125,6 @@ private lemma permFromOrder_one (a b c : Fin 4)
     permFromOrder a b c ha0 hb0 hc0 hab hac hbc 1 = a := by
   simp [permFromOrder]
 
-private lemma permFromOrder_two (a b c : Fin 4)
-    (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hc0 : c ≠ 0)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    permFromOrder a b c ha0 hb0 hc0 hab hac hbc 2 = b := by
-  simp [permFromOrder]
-
-private lemma permFromOrder_three (a b c : Fin 4)
-    (ha0 : a ≠ 0) (hb0 : b ≠ 0) (hc0 : c ≠ 0)
-    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    permFromOrder a b c ha0 hb0 hc0 hab hac hbc 3 = c := by
-  simp [permFromOrder]
-
 /-- Given a flow `ψ : E → ℤ` supported on `S.H = S.M ∪ S.F2` with `|ψ e| = 1` on `S.H` and
 prescribed net inflows at `S.Z` (and `0` outside `S.Z`), extracts the matching-inflow vertex set
 `B = {v | netIn(ψ|_M, v) = 1}` and proves its two cut inequalities. -/

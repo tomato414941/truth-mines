@@ -119,49 +119,6 @@ lemma circulation_cut_eq {V E A : Type} [Fintype E] [DecidableEq V] [AddCommGrou
   rw [sum_vertex_netFlow_eq_cut_diff] at hzero
   exact sub_eq_zero.mp hzero
 
-/-- Every finite oriented multigraph admitting a nowhere-zero abelian group flow is bridgeless. -/
-theorem isBridgeless_of_hasNowhereZeroGroupFlow
-    {V E A : Type} [Fintype E] [DecidableEq V] [DecidableEq E] [AddCommGroup A]
-    {G : OrientedGraph V E} (hflow : HasNowhereZeroGroupFlow G A) :
-    IsBridgeless G := by
-  rcases hflow with ⟨f, hcirc, hnz⟩
-  intro S e₀ hcross₀
-  by_contra hnone
-  have hbal := circulation_cut_eq hcirc S
-  rcases hcross₀ with ⟨hs, hd⟩ | ⟨hs, hd⟩
-  · have hin_empty : inCutEdges G S = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro e he
-      rw [inCutEdges, Finset.mem_filter] at he
-      have hne : e ≠ e₀ := fun h => he.2.1 (h ▸ hs)
-      exact hnone ⟨e, hne, Or.inr he.2⟩
-    have hout_single : outCutEdges G S = {e₀} := by
-      ext e
-      simp only [outCutEdges, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      constructor
-      · intro h
-        by_contra hne
-        exact hnone ⟨e, hne, Or.inl h⟩
-      · rintro rfl; exact ⟨hs, hd⟩
-    rw [hin_empty, hout_single, Finset.sum_empty, Finset.sum_singleton] at hbal
-    exact hnz e₀ hbal.symm
-  · have hout_empty : outCutEdges G S = ∅ := by
-      rw [Finset.eq_empty_iff_forall_notMem]
-      intro e he
-      rw [outCutEdges, Finset.mem_filter] at he
-      have hne : e ≠ e₀ := fun h => hs (h ▸ he.2.1)
-      exact hnone ⟨e, hne, Or.inl he.2⟩
-    have hin_single : inCutEdges G S = {e₀} := by
-      ext e
-      simp only [inCutEdges, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-      constructor
-      · intro h
-        by_contra hne
-        exact hnone ⟨e, hne, Or.inr h⟩
-      · rintro rfl; exact ⟨hs, hd⟩
-    rw [hin_single, hout_empty, Finset.sum_singleton, Finset.sum_empty] at hbal
-    exact hnz e₀ hbal
-
 /-! ### Incident Edges, Factors, Components, and Double-Counting Parity -/
 
 /-- Set of edges incident to vertex `v` in `G`. -/
@@ -394,7 +351,7 @@ lemma not_odd_card_compOf_of_unit_submatching {V E : Type}
   have heven : Even C.card := ⟨∑ e ∈ F₁, if G.src e ∈ C then 1 else 0, by omega⟩
   exact Nat.not_odd_iff_even.mpr heven
 
-/-! ### Flow Resistance, Resistance, Weak Oddness, and Oddness -/
+/-! ### Flow Resistance, Weak Oddness, and Oddness -/
 
 /-- `f : E → ℤ` is a (not necessarily nowhere-zero) **integer 4-flow** on `G`: a `ℤ`-circulation
 satisfying `|f e| < 4` on every edge. -/
@@ -497,25 +454,5 @@ lemma le_oddness_of_forall_isTwoFactor {V E : Type}
   simp only [oddness, hexk, ↓reduceDIte]
   rcases Nat.find_spec hexk with ⟨F, hF, hle⟩
   exact (hge F hF).trans hle
-
-/-- `G` has **edge-colouring resistance at most `k`** (`r(G) ≤ k`, Steffen 1998): removing at most
-`k` edges renders `G` properly `3`-edge-colourable. -/
-def HasResistanceLe {V E : Type} [Fintype E] [DecidableEq V] [DecidableEq E]
-    (G : OrientedGraph V E) (k : ℕ) : Prop :=
-  ∃ R : Finset E, R.card ≤ k ∧
-    ∃ c : E → Fin 3, ∀ v : V,
-      ∀ e₁ ∈ incidentEdges G v \ R, ∀ e₂ ∈ incidentEdges G v \ R, e₁ ≠ e₂ → c e₁ ≠ c e₂
-
-lemma exists_hasResistanceLe {V E : Type} [Fintype E] [DecidableEq V] [DecidableEq E]
-    (G : OrientedGraph V E) : ∃ k : ℕ, HasResistanceLe G k := by
-  refine ⟨Fintype.card E, Finset.univ, le_rfl, fun _ => 0, ?_⟩
-  intro v e₁ he₁
-  simp at he₁
-
-/-- Exact **resistance** `r(G)` of `G`. -/
-noncomputable def resistance {V E : Type} [Fintype E] [DecidableEq V] [DecidableEq E]
-    (G : OrientedGraph V E) : ℕ := by
-  classical
-  exact Nat.find (exists_hasResistanceLe G)
 
 end TruthMines.TutteFiveFlowConjecture

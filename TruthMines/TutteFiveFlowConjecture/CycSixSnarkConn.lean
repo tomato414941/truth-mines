@@ -7,7 +7,7 @@ import TruthMines.TutteFiveFlowConjecture.SnarkStrictDefs
 Establishes `cycSixFlowSnark_isCyclicallySixEdgeConnected (b : ℕ) :
 IsCyclicallyKEdgeConnected (cycSixFlowSnark b) 6` for every parameter `b : ℕ`:
 
-1. **Base Forest Certificate (`not_containsCycleIn_of_no_gad`)**: On `(flowSnark b) \ E(C)`, the
+1. **Base Forest Certificate (`not_containsCycleIn_of_no_gad`)**: On the base graph outside `C`, the
    explicit depth-`≤ 3` orientation `(remDepth, remParent)` proves that no closed distinct-edge
    trail in `cycSixFlowSnark b` can avoid `.gad` vertices.
 2. **Three Edge-Disjoint Closed Tracks (`six_le_cutEdges_of_full_and_empty_gad`)**: Across the ring

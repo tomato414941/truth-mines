@@ -1,5 +1,4 @@
 import TruthMines.TutteFiveFlowConjecture.CycSixSnarkConn
-import TruthMines.TutteFiveFlowConjecture.SnarkOddness
 import TruthMines.TutteFiveFlowConjecture.UnconditionalHubClawFiveFlow
 
 /-!
@@ -12,9 +11,9 @@ hub-claw integer `4`-flow zero set `zeroEdges f = incidentEdges (cycSixFlowSnark
 and nowhere-zero integer `5`-flows via
 `hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow`.
 
-In particular, for every `m ≥ 6` (and arbitrarily large target bounds `B : ℕ`),
+In particular, for every `m ≥ 5`,
 `cycSixFlowSnark (2 * m)` is cyclically `6`-edge-connected, has `r_f(G) = 3` with a minimal
-hub-claw `4`-flow, and satisfies `ω(G) ≥ m ≥ 6 > 4`, strictly exceeding the `ω(G) ≤ 4` scope of
+hub-claw `4`-flow, and satisfies `ω(G) ≥ m ≥ 5 > 4`, strictly exceeding the `ω(G) ≤ 4` scope of
 G. Mazzuoccolo and E. Steffen (*J. Graph Theory* **85**(2) (2017), 363–371, Theorem 1.2).
 -/
 
@@ -2943,10 +2942,7 @@ private lemma disjoint_cycPadCorner {b : ℕ} (hb : 4 ≤ b) {c₁ c₂ : Fin 3}
     · exact hidx_ne (Or.inr ⟨rfl, Or.inr rfl⟩) (Or.inr ⟨rfl, Or.inl rfl⟩) h1 h2
     · exact hidx_ne (Or.inr ⟨rfl, Or.inr rfl⟩) (Or.inr ⟨rfl, Or.inr rfl⟩) h1 h2
 
-/-- **Exact Weak Oddness `weakOddness (cycSixFlowSnark b) = 4` (`b ≥ 4`)**:
-for every `b ≥ 4`, `cycSixFlowSnark b` has exact weak oddness `4` (strictly exceeding `2`, so
-simultaneously outside Huck–Kochol's `ω'(G) ≤ 2` `5`-flow theorem as well as Mazzuoccolo–Steffen's
-`ω(G) ≤ 4` theorem when `b = 2 * m` with `m ≥ 6`). -/
+/-- The superposed family has weak oddness exactly four for every `b ≥ 4`. -/
 theorem cycSixFlowSnark_weakOddness_eq_four {b : ℕ} (hb : 4 ≤ b) :
     weakOddness (cycSixFlowSnark b) = 4 := by
   have hle4 : weakOddness (cycSixFlowSnark b) ≤ 4 := cycSixFlowSnark_weakOddness_le_four b
@@ -3058,13 +3054,10 @@ theorem cycSixFlowSnark_exists_exact_hubClaw_intFourFlow {m : ℕ} (hm : 5 ≤ m
   exact ⟨⟨f, hf, hZ3.trans hrf3.symm, hZ_eq⟩,
     cycSixFlowSnark_weakOddness_eq_four (by omega)⟩
 
-/-- **Strict Separation of Unconditional Hub-Claw Elimination from Both Huck–Kochol (`ω' ≤ 2`) and Mazzuoccolo–Steffen (`ω ≤ 4`)**:
-for every target oddness bound `B : ℕ`, there exists an explicit finite loopless, bridgeless,
-**cyclically `6`-edge-connected** cubic graph `G` and hub vertex `h` with `flowResistance G = 3`,
-a minimal integer `4`-flow `f` whose zero set equals `incidentEdges G h`,
-exact weak oddness `weakOddness G = 4`, `max B 6 ≤ oddness G` (in particular `6 ≤ oddness G`,
-strictly outside both Huck–Kochol's `ω'(G) ≤ 2` and Mazzuoccolo–Steffen's `ω(G) ≤ 4` theorems),
-and `HasNowhereZeroIntFlow G 5`. -/
+/-- At every prescribed oddness threshold there is a cyclically 6-edge-connected
+cubic graph of weak oddness four and flow resistance three to which the
+hub theorem applies. Its minimal 4-flow vanishes on precisely the three
+edges at the displayed vertex. -/
 theorem exists_cyclicallySixConnected_hubClaw_flowResistance_three_oddness_ge (B : ℕ) :
     ∃ (V E : Type) (_ : Fintype V) (_ : Fintype E) (_ : DecidableEq V) (_ : DecidableEq E)
       (G : OrientedGraph V E) (h : V),

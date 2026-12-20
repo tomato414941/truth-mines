@@ -2,12 +2,7 @@ import TruthMines.TutteFiveFlowConjecture.SingleDefectFiveFlow
 import TruthMines.TutteFiveFlowConjecture.PetersenTwoFactor
 
 /-!
-# `(ZMod 2)` Path-Toggling and Unconditional Huck–Kochol `ω'(G) ≤ 2` / Jaeger `ω(G) ≤ 2` `5`-Flow Theorems
-
-Proves `hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two` (Huck–Kochol 1995) and
-`hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two` (Jaeger 1988, completely free of any
-external `2`-factor existence hypothesis via `exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`
-from `PetersenTwoFactor.lean`).
+# Toggling paths between odd components and constructing a 5-flow
 -/
 
 set_option autoImplicit false
@@ -16,8 +11,6 @@ namespace TruthMines.TutteFiveFlowConjecture
 
 open scoped BigOperators
 open TruthMines.TutteFiveFlowUnitVectors
-
-/-! ### Part 2: `(ZMod 2)` Path-Toggling on `2`-Factors and Unconditional `ω(G) ≤ 2` `5`-Flow Theorem -/
 
 private def zmod2VertexParity {V E : Type} [Fintype E] [DecidableEq V]
     (G : OrientedGraph V E) (β : E → ZMod 2) (v : V) : ZMod 2 :=
@@ -356,25 +349,6 @@ theorem exists_kleinFour_defectSet_of_isEvenFactor
     have heq_neg := eq_neg_of_add_eq_zero_left hinc_sum_eq
     rwa [klein_neg_eq_self] at heq_neg
 
-/-- **Tait–Tutte Zero-Oddness `4`-Flow Theorem (`HasWeakOddnessLe G 0 → HasNowhereZeroIntFlow G 4`)**:
-every finite loopless cubic multigraph admitting an even factor with zero odd connected components
-admits a nowhere-zero integer `4`-flow. -/
-theorem hasNowhereZeroIntFlow_four_of_hasWeakOddnessLe_zero
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
-    (hodd0 : HasWeakOddnessLe G 0) :
-    HasNowhereZeroIntFlow G 4 := by
-  by_cases hVemp : (Finset.univ : Finset V) = ∅
-  · refine ⟨fun _ => 0, fun v => False.elim (Finset.notMem_empty v (hVemp ▸ Finset.mem_univ v)),
-      fun e => False.elim (Finset.notMem_empty (G.src e) (hVemp ▸ Finset.mem_univ _))⟩
-  · rcases Finset.nonempty_iff_ne_empty.mpr hVemp with ⟨v_def, _⟩
-    rcases hodd0 with ⟨H, hH_even, hle0⟩
-    rcases exists_kleinFour_defectSet_of_isEvenFactor v_def hcubic hH_even with
-      ⟨D_def, φ, hD_le, hφ_nz, hcons⟩
-    have hD_emp : D_def = ∅ := Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero (hD_le.trans hle0))
-    exact (hasNowhereZeroIntFlow_four_iff_kleinFour G).mpr
-      ⟨φ, fun v => hcons v (by rw [hD_emp]; exact Finset.notMem_empty v), hφ_nz⟩
-
 theorem exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (v_def : V) (hcubic : IsLooplessCubic G)
@@ -422,7 +396,7 @@ theorem exists_kleinFour_singleDefectPair_of_weakOddness_le_two
   rcases Nat.find_spec (exists_hasWeakOddnessLe G) with ⟨F, hF, hle⟩
   exact exists_kleinFour_singleDefectPair_of_hasWeakOddnessLe_two v_def hcubic ⟨F, hF, hle.trans hodd⟩
 
-/-- **Unconditional `HasWeakOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
+/-- **A 5-flow from weak oddness at most two**
 every finite bridgeless loopless cubic multigraph `G` admitting an even factor with at most `2`
 odd connected components (`HasWeakOddnessLe G 2`) unconditionally admits a nowhere-zero integer
 `5`-flow. -/
@@ -439,19 +413,6 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
       ⟨u₀, v₀, φ, hφ_nz, hcons⟩
     exact hasNowhereZeroIntFlow_five_of_kleinFour_singleDefectPair hbr u₀ v₀ hφ_nz hcons
 
-/-- **Unconditional `weakOddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem (Huck–Kochol 1995)**:
-every finite bridgeless loopless cubic multigraph `G` with `weakOddness G ≤ 2` unconditionally
-admits a nowhere-zero integer `5`-flow (requiring no external `2`-factor existence hypothesis). -/
-theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hodd : weakOddness G ≤ 2) :
-    HasNowhereZeroIntFlow G 5 := by
-  classical
-  rcases Nat.find_spec (exists_hasWeakOddnessLe G) with ⟨F, hF, hle⟩
-  exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
-    hbr hcubic ⟨F, hF, hle.trans hodd⟩
-
 /-- **Unconditional `HasOddnessLe G 2` Nowhere-Zero `5`-Flow Theorem (Jaeger)**:
 every finite bridgeless loopless cubic multigraph `G` admitting a `2`-factor with at most `2` odd
 connected components (`HasOddnessLe G 2`) unconditionally admits a nowhere-zero integer `5`-flow. -/
@@ -463,17 +424,5 @@ theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasOddnessLe_two
   rcases hodd with ⟨F, hF, hle⟩
   exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_hasWeakOddnessLe_two
     hbr hcubic ⟨F, isEvenFactor_of_isTwoFactor hF, hle⟩
-
-/-- **Unconditional `oddness G ≤ 2` Nowhere-Zero `5`-Flow Theorem (Jaeger, via Petersen's Theorem)**:
-every finite bridgeless loopless cubic multigraph `G` satisfying `oddness G ≤ 2` unconditionally
-admits a nowhere-zero integer `5`-flow (with `2`-factor existence proved internally by
-`exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`). -/
-theorem hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hodd : oddness G ≤ 2) :
-    HasNowhereZeroIntFlow G 5 := by
-  exact hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two hbr hcubic
-    ((weakOddness_le_oddness_of_isBridgeless_of_isLooplessCubic hbr hcubic).trans hodd)
 
 end TruthMines.TutteFiveFlowConjecture

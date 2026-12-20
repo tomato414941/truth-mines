@@ -4,14 +4,12 @@ import TruthMines.TutteFiveFlowConjecture.CubicCutParity
 /-!
 # Petersen's 1891 Perfect Matching and `2`-Factor Theorem on Bridgeless Cubic Multigraphs
 
-Formalizes **Petersen's Theorem** (J. Petersen, *Die Theorie der regulären graphs*, *Acta Math.*
+Formalizes **Petersen's Theorem** (J. Petersen, *Die Theorie der regulären Graphs*, *Acta Math.*
 **15** (1891), 193–220) for finite bridgeless loopless cubic multigraphs:
 - `exists_isOneFactor_of_isBridgeless_of_isLooplessCubic`: every finite bridgeless loopless cubic
   multigraph admits a `1`-factor (`IsOneFactor G M`);
 - `exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`: every finite bridgeless loopless cubic
-  multigraph admits a `2`-factor (`IsTwoFactor G F`);
-- `weakOddness_le_oddness_of_isBridgeless_of_isLooplessCubic`: consequently `weakOddness G ≤ oddness G`
-  holds unconditionally on every finite bridgeless loopless cubic multigraph.
+  multigraph admits a `2`-factor (`IsTwoFactor G F`).
 
 The proof combines our cubic handshaking cut-parity `3`-cut lower bound on odd vertex sets
 (`three_le_cutEdges_of_odd_card_of_isBridgeless_of_isLooplessCubic`) with Tutte's `1`-factor
@@ -226,25 +224,5 @@ theorem exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic
     ∃ F : Finset E, IsTwoFactor G F := by
   rcases exists_isOneFactor_of_isBridgeless_of_isLooplessCubic hbr hcubic with ⟨M, hM⟩
   exact ⟨Finset.univ \ M, isTwoFactor_compl_of_isOneFactor hcubic hM⟩
-
-/-- On every finite bridgeless loopless cubic multigraph `G`, weak oddness is bounded above by
-oddness (`weakOddness G ≤ oddness G`) unconditionally. -/
-theorem weakOddness_le_oddness_of_isBridgeless_of_isLooplessCubic
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G) :
-    weakOddness G ≤ oddness G := by
-  have hex : ∃ F : Finset E, IsTwoFactor G F :=
-    exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic hbr hcubic
-  have hex_odd : ∃ k : ℕ, HasOddnessLe G k := by
-    rcases hex with ⟨F, hF⟩
-    exact ⟨oddComponentCount G F, F, hF, le_rfl⟩
-  classical
-  have hodd_def : oddness G = Nat.find hex_odd := by
-    unfold oddness
-    split_ifs
-    rfl
-  rw [hodd_def]
-  rcases Nat.find_spec hex_odd with ⟨F, hF, hFle⟩
-  exact weakOddness_le_of_hasWeakOddnessLe ⟨F, isEvenFactor_of_isTwoFactor hF, hFle⟩
 
 end TruthMines.TutteFiveFlowConjecture

@@ -203,11 +203,6 @@ lemma z_injective (S : OddFourSetup G) : Function.Injective S.z := by
   by_contra hne
   exact Finset.disjoint_left.mp (S.disjoint_C hne) (S.hz_mem i) (hij ▸ S.hz_mem j)
 
-lemma card_Z (S : OddFourSetup G) : S.Z.card = 4 := by
-  dsimp [Z]
-  rw [Finset.card_image_of_injective _ S.z_injective]
-  simp
-
 lemma isOneFactor_M (S : OddFourSetup G) (hcubic : IsLooplessCubic G) :
     IsOneFactor G S.M := by
   intro v

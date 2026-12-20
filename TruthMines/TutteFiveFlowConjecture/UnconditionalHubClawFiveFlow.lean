@@ -1,21 +1,11 @@
 import TruthMines.TutteFiveFlowConjecture.HubClawBipartiteCut
-import TruthMines.TutteFiveFlowConjecture.ThreeMatchingCanonicalArms
 
 /-!
-# Unconditional Elimination of the `K_{1,3}` Hub-Claw Branch on Cyclically `6`-Edge-Connected Cubic Graphs
+# A 5-flow from a 4-flow whose zeros all meet one vertex
 
-Proves—with **zero** flow-value bounds (`|f| ≤ 2` not assumed), **zero** girth hypotheses, and
-**zero** auxiliary cut assumptions—that every finite loopless cubic multigraph `G` with
-`IsCyclicallyKEdgeConnected G 6` admitting an integer `4`-flow `f` whose zero set lies inside the
-incident edges of a single vertex `h` (`zeroEdges f ⊆ incidentEdges G h`) admits a nowhere-zero
-integer `5`-flow (`HasNowhereZeroIntFlow G 5`).
-
-Consequently (`cyclicallySixConnected_flowResistance_three_threeMatching_classification`), on every
-cyclically `6`-edge-connected loopless cubic graph with `flowResistance G = 3`, the `K_{1,3}`
-hub-claw counterexample branch is unconditionally eliminated: either `HasNowhereZeroIntFlow G 5`,
-or **every** minimal integer `4`-flow (`(zeroEdges f).card = 3`) is a `3 K_2` matching
-(`|V(Z(f))| = 6`) belonging to either the `6`-disjoint-arm `ω(G) = 6` branch or the canonical
-`(1, 1, 4)` cross-joined `ω'(G) = 4, ω(G) ≥ 6` branch.
+In a cyclically 6-edge-connected cubic graph it suffices to find an integer
+4-flow that is nonzero off the edges incident to one vertex. The proof
+compares cuts arising from three candidate balanced valuations.
 -/
 
 set_option autoImplicit false
@@ -59,11 +49,8 @@ private lemma branch1_venn_unsat_fast
     False := by
   omega
 
-/-- **Unconditional `K_{1,3}` Hub-Claw `5`-Flow Theorem on Cyclically `6`-Edge-Connected Cubic Graphs**:
-every finite loopless cubic multigraph `G` with `IsCyclicallyKEdgeConnected G 6` admitting an
-integer `4`-flow `f` whose zero edges lie inside the incident edges of a single vertex `h`
-(`zeroEdges f ⊆ incidentEdges G h`) admits a nowhere-zero integer `5`-flow, with zero flow-value
-bounds (`|f| ≤ 2` not required) and zero girth or extra cut assumptions. -/
+/-- If every zero edge of an integer 4-flow meets one vertex, then a cyclically
+6-edge-connected cubic graph has a nowhere-zero integer 5-flow. -/
 theorem hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow
     {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
@@ -85,14 +72,6 @@ theorem hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow
   have hZ3 : (zeroEdges f).card = 3 := by omega
   have hZf_eq : zeroEdges f = incidentEdges G h :=
     Finset.eq_of_subset_of_card_le hZ_sub (by omega)
-  have hD4_f : (edgeEndpoints G (zeroEdges f)).card = 4 := by
-    rcases cubic_flowResistance_three_zeroEdges_dichotomy hcubic hrf3 hf hZ3 with
-      ⟨_, _, hD4, _, _⟩ | ⟨hmatch, _, _⟩
-    · exact hD4
-    · exfalso
-      have hm := hmatch h
-      rw [hZf_eq, Finset.inter_self, hinc3] at hm
-      omega
   rcases (exists_intFourFlow_zeroSubset_iff_kleinFour G (zeroEdges f)).mp
       ⟨f, hf, Finset.Subset.refl _⟩ with ⟨φ₀, hφ₀, hZφ₀_sub⟩
   have hZφ₀_eq : zeroEdges φ₀ = incidentEdges G h := by
@@ -103,8 +82,7 @@ theorem hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow
         ((hasFlowResistanceLe_iff_kleinFourZerosLe G _).mpr ⟨φ₀, hφ₀, le_rfl⟩)
     omega
   have hmin₀ : (zeroEdges φ₀).card = flowResistance G := by rw [hZφ₀_eq, hinc3, hrf3]
-  have hD4_₀ : (edgeEndpoints G (zeroEdges φ₀)).card = 4 := by rwa [hZφ₀_eq, ← hZf_eq]
-  rcases exists_isHubClawZero_of_zeroEdges_eq_incidentEdges hcubic hZφ₀_eq hD4_₀ with
+  rcases exists_isHubClawZero_of_minimal hcubic hφ₀ hmin₀ hZφ₀_eq with
     ⟨e₁, e₂, e₃, w₁, w₂, w₃, hc₀⟩
   rcases hubClaw_minimal_align_three_leaves hcubic hφ₀ hmin₀ hc₀
       (by decide : ((1, 0) : ZMod 2 × ZMod 2) ≠ 0) with
@@ -612,117 +590,5 @@ theorem hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow
     (F 5 0) (F 5 1) (F 5 4) (F 5 5) (F 6 0) (F 6 2) (F 6 4)
     (F 7 0) (F 7 1) (F 7 2) (F 7 3) (F 7 4) (F 7 5) (F 7 6) (F 7 7)
     hleaf1 hin0 hin2 hin5 hout5 hout7 hX0_eq4 hX1_eq4 hX2_eq4 hC1 hC2_4 hC2_5 hC3_5 hC4_4
-
-/-- **Unconditional `3 K_2`-Matching Reduction on Cyclically `6`-Edge-Connected Cubic Graphs at `r_f(G) = 3`**:
-with the `K_{1,3}` hub-claw branch unconditionally eliminated by
-`hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow`, every cyclically
-`6`-edge-connected loopless cubic multigraph `G` with `flowResistance G = 3` and every minimal
-integer `4`-flow `f` (`(zeroEdges f).card = 3`) satisfies either `HasNowhereZeroIntFlow G 5`, or
-`Z(f)` is a `3 K_2` matching (`|V(Z(f))| = 6`) belonging to one of the two `3 K_2` configurations:
-1. **Six-Arm `3 K_2` Matching (`ω(G) = 6`)**: `6` pairwise disjoint `≥ 7`-cut monochromatic
-   `a`-boundary Kempe arms;
-2. **Universal `(1, 1, 4)` Triality Cross-Joined `3 K_2` Matching (`ω'(G) = 4, ω(G) ≥ 6`)**:
-   `zeroEdges f = {e₁, e₂, e₃}` simultaneously admits all three cyclic canonical `(1, 1, 4)`
-   cross-joined Klein-four circulations (`IsCanonicalCrossJoinArms G f e₁ e₂ e₃`,
-   `IsCanonicalCrossJoinArms G f e₂ e₃ e₁`, and `IsCanonicalCrossJoinArms G f e₃ e₁ e₂`), each with
-   unique `((1, 0), (0, 1))`-cross-join across its first two zero edges and dual pairs of disjoint
-   `≥ 7`-cut monochromatic `((1, 0), (1, 1))`- and `((0, 1), (1, 1))`-arms. -/
-theorem cyclicallySixConnected_flowResistance_three_threeMatching_classification
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
-    (hcyc6 : IsCyclicallyKEdgeConnected G 6) (hrf3 : flowResistance G = 3)
-    {f : E → ℤ} (hf : IsIntFourFlow G f) (hZ3 : (zeroEdges f).card = 3) :
-    HasNowhereZeroIntFlow G 5 ∨
-    ((∀ w : V, (incidentEdges G w ∩ zeroEdges f).card ≤ 1) ∧
-      (edgeEndpoints G (zeroEdges f)).card = 6 ∧
-      (((weakOddness G = 4 ∨ weakOddness G = 6) ∧ oddness G = 6 ∧
-        ∃ (φ' : E → ZMod 2 × ZMod 2) (a b cStar : ZMod 2 × ZMod 2),
-          IsCirculation G φ' ∧
-          zeroEdges φ' = zeroEdges f ∧
-          a ≠ 0 ∧ b ≠ 0 ∧ cStar ≠ 0 ∧ b ≠ cStar ∧ a = b + cStar ∧
-          (∀ u ∈ edgeEndpoints G (zeroEdges f),
-            ∀ v ∈ edgeEndpoints G (zeroEdges f),
-              u ≠ v → Disjoint (compOf G (kempeEdges φ' b cStar) u)
-                               (compOf G (kempeEdges φ' b cStar) v)) ∧
-          (∀ u ∈ edgeEndpoints G (zeroEdges f),
-            let K := compOf G (kempeEdges φ' b cStar) u
-            ContainsCycleIn G K ∧
-            Odd K.card ∧
-            Odd (cutEdges G K).card ∧
-            7 ≤ (cutEdges G K).card ∧
-            6 ≤ (cutEdges G K ∩ colorEdges φ' a).card ∧
-            ∃ e₀ ∈ zeroEdges f,
-              e₀ ∈ cutEdges G K ∧ cutEdges G K \ {e₀} ⊆ colorEdges φ' a)) ∨
-      (weakOddness G = 4 ∧ 6 ≤ oddness G ∧
-        ∃ e₁ e₂ e₃ : E,
-          zeroEdges f = {e₁, e₂, e₃} ∧
-          e₁ ≠ e₂ ∧ e₁ ≠ e₃ ∧ e₂ ≠ e₃ ∧
-          IsCanonicalCrossJoinArms G f e₁ e₂ e₃ ∧
-          IsCanonicalCrossJoinArms G f e₂ e₃ e₁ ∧
-          IsCanonicalCrossJoinArms G f e₃ e₁ e₂))) := by
-  have hbr : IsBridgeless G := isBridgeless_of_isLooplessCubic_of_cyclicallySixConnected hcubic hcyc6
-  by_cases h5 : HasNowhereZeroIntFlow G 5
-  · exact Or.inl h5
-  · rcases cyclicallySixConnected_flowResistance_three_master_classification
-        hbr hcubic hcyc6 hrf3 hf hZ3 with
-      ⟨_, h5'⟩ | ⟨_, h, _, _, _, _, _, _, _, hZf_eq, _⟩ |
-      ⟨hmatch, hD6, φ', a, b, cStar, hφ', hZφ', ha, hb, hcs, hbcs, ha_eq, hdisj6, harms6⟩ |
-      ⟨hmatch, hD6, hex_lift, hall_join⟩
-    · exact Or.inl h5'
-    · exact Or.inl (hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow
-        hcubic hcyc6 hf (hZf_eq.le))
-    · right
-      refine ⟨hmatch, hD6, Or.inl ?_⟩
-      have hba : b ≠ a := by
-        intro h; apply hcs
-        have : ∀ x y : ZMod 2 × ZMod 2, x + (x + y) = y := by decide
-        have hz : ∀ x : ZMod 2 × ZMod 2, x + x = 0 := by decide
-        have h1 := this b cStar; rw [← ha_eq, ← h, hz] at h1; exact h1.symm
-      have hcsa : cStar ≠ a := by
-        intro h; apply hb
-        have : ∀ x y : ZMod 2 × ZMod 2, (x + y) + y = x := by decide
-        have hz : ∀ x : ZMod 2 × ZMod 2, x + x = 0 := by decide
-        have h1 := this b cStar; rw [← ha_eq, ← h, hz] at h1; exact h1.symm
-      have hm_φ' : ∀ w : V, (incidentEdges G w ∩ zeroEdges φ').card ≤ 1 := by rwa [hZφ']
-      have hD_φ' : (edgeEndpoints G (zeroEdges φ')).card ≤ 6 := by rw [hZφ', hD6]
-      have havoid : ∀ u ∈ edgeEndpoints G (zeroEdges φ'),
-          (incidentEdges G u ∩ colorEdges φ' a).card = 0 := by
-        intro u hu
-        rcases exists_hasPartnerColor_of_zeroDeg_eq_one hcubic hφ'
-            (zeroDeg_eq_one_of_mem_matching hm_φ' hu) with ⟨cu, hcu, hcu_zero⟩
-        by_cases hcua : cu = a
-        · exfalso
-          have hua : u ∈ partnerVerts G φ' a := (mem_partnerVerts_iff ha u).mpr ⟨hu, hcua ▸ hcu⟩
-          have hsingle := compOf_kempeEdges_eq_singleton_of_mem_third_partnerVerts
-            hcubic hφ' hm_φ' hb hcs ha hba hcsa hua
-          have h7 := (harms6 u (hZφ' ▸ hu)).2.2.2.1
-          rw [hsingle] at h7
-          have hsub : cutEdges G ({u} : Finset V) ⊆ incidentEdges G u := by
-            intro e he
-            rw [mem_cutEdges_iff, CrossesCut, Finset.mem_singleton, Finset.mem_singleton] at he
-            rw [incidentEdges, Finset.mem_filter]
-            rcases he with ⟨rfl, _⟩ | ⟨_, rfl⟩
-            · exact ⟨Finset.mem_univ _, Or.inr rfl⟩
-            · exact ⟨Finset.mem_univ _, Or.inl rfl⟩
-          have hle3 := (Finset.card_le_card hsub).trans (card_incidentEdges_of_isLooplessCubic hcubic u).le
-          omega
-        · exact hcu_zero a ha (Ne.symm hcua)
-      have ho_le6 : oddness G ≤ 6 :=
-        oddness_le_six_of_threeMatching_avoiding_color hcubic hφ' hm_φ' hD_φ' ha havoid
-      have ho_gt4 : ¬ (oddness G ≤ 4) := fun hle4 =>
-        h5 (hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four hbr hcubic hcyc6 hle4)
-      rcases even_oddness_of_isLooplessCubic hcubic with ⟨ko, hko⟩
-      have ho_eq6 : oddness G = 6 := by omega
-      have hwo_ge4 : 4 ≤ weakOddness G := four_le_weakOddness_of_not_fiveFlow hbr hcubic h5
-      have hwo_le6 : weakOddness G ≤ 6 := by
-        have := weakOddness_le_two_mul_flowResistance hcubic (G := G)
-        omega
-      rcases even_weakOddness_of_isLooplessCubic hcubic with ⟨kw, hkw⟩
-      have hwo_46 : weakOddness G = 4 ∨ weakOddness G = 6 := by omega
-      exact ⟨hwo_46, ho_eq6, φ', a, b, cStar, hφ', hZφ', ha, hb, hcs, hbcs, ha_eq, hdisj6, harms6⟩
-    · rcases exists_canonical_four_one_one_arms_of_allPairsCrossJoin
-          hbr hcubic hcyc6 hrf3 hZ3 hmatch hD6 hex_lift hall_join with h5' | hcan
-      · exact Or.inl h5'
-      · exact Or.inr ⟨hmatch, hD6, Or.inr hcan⟩
 
 end TruthMines.TutteFiveFlowConjecture

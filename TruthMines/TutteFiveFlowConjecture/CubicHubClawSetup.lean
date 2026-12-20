@@ -1,4 +1,3 @@
-import TruthMines.TutteFiveFlowConjecture.CubicResistanceThree
 import TruthMines.TutteFiveFlowConjecture.KempeTwoZeros
 
 /-!
@@ -6,7 +5,7 @@ import TruthMines.TutteFiveFlowConjecture.KempeTwoZeros
 
 Defines `IsHubClawZero G φ h e₁ e₂ e₃ u₁ u₂ u₃` for `4`-endpoint `K_{1,3}` hub-claw Klein-four
 circulations on loopless cubic multigraphs (`zeroEdges φ = incidentEdges G h`) and establishes
-spoke permutations, unpacking from `(edgeEndpoints G (zeroEdges φ)).card = 4`, and unique
+spoke permutations and unique
 nonzero partner colors at each hub leaf.
 -/
 
@@ -121,61 +120,6 @@ lemma IsHubClawZero.edgeEndpoints_eq {V E : Type} [Fintype E] [DecidableEq V] [D
     · exact ⟨e₁, Finset.mem_inter.mpr ⟨h1.mpr (Or.inr rfl), by simp⟩⟩
     · exact ⟨e₂, Finset.mem_inter.mpr ⟨h2.mpr (Or.inr rfl), by simp⟩⟩
     · exact ⟨e₃, Finset.mem_inter.mpr ⟨h3.mpr (Or.inr rfl), by simp⟩⟩
-
-/-- Any `4`-endpoint hub-claw Klein-four circulation `zeroEdges φ = incidentEdges G h` on a
-loopless cubic graph unpacks into an `IsHubClawZero` configuration. -/
-lemma exists_isHubClawZero_of_zeroEdges_eq_incidentEdges
-    {V E : Type} [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
-    {φ : E → ZMod 2 × ZMod 2} {h : V}
-    (hZ : zeroEdges φ = incidentEdges G h)
-    (hD4 : (edgeEndpoints G (zeroEdges φ)).card = 4) :
-    ∃ e₁ e₂ e₃ : E, ∃ u₁ u₂ u₃ : V, IsHubClawZero G φ h e₁ e₂ e₃ u₁ u₂ u₃ := by
-  rcases hcubic.2 h with ⟨e₁, e₂, e₃, h12e, h13e, h23e, hinch0⟩
-  have hinch : incidentEdges G h = ({e₁, e₂, e₃} : Finset E) := hinch0
-  have hne : ∀ e ∈ incidentEdges G h, ∃ u : V, ({G.src e, G.dst e} : Finset V) = {h, u} := by
-    intro e he
-    rcases (Finset.mem_filter.mp he).2 with hdst | hsrc
-    · exact ⟨G.src e, by rw [hdst, Finset.pair_comm]⟩
-    · exact ⟨G.dst e, by rw [hsrc]⟩
-  rcases hne e₁ (by rw [hinch]; simp) with ⟨u₁, hep1⟩
-  rcases hne e₂ (by rw [hinch]; simp) with ⟨u₂, hep2⟩
-  rcases hne e₃ (by rw [hinch]; simp) with ⟨u₃, hep3⟩
-  have hD_sub : edgeEndpoints G (zeroEdges φ) ⊆ ({h, u₁, u₂, u₃} : Finset V) := by
-    intro v hv
-    rcases (mem_edgeEndpoints_iff G (zeroEdges φ) v).mp hv with ⟨e, he⟩
-    rcases Finset.mem_inter.mp he with ⟨hinc_v, heZ⟩
-    rw [hZ, hinch] at heZ
-    simp only [Finset.mem_insert, Finset.mem_singleton] at heZ ⊢
-    rcases heZ with rfl | rfl | rfl
-    · rcases (inc_iff_of_ep hep1 v).mp hinc_v with rfl | rfl <;> simp
-    · rcases (inc_iff_of_ep hep2 v).mp hinc_v with rfl | rfl <;> simp
-    · rcases (inc_iff_of_ep hep3 v).mp hinc_v with rfl | rfl <;> simp
-  have hcard_le := Finset.card_le_card hD_sub
-  rw [hD4] at hcard_le
-  have hu12 : u₁ ≠ u₂ := by
-    intro heq; subst heq
-    have hsub3 : ({h, u₁, u₁, u₃} : Finset V) = {h, u₁, u₃} := by ext x; simp
-    rw [hsub3] at hcard_le
-    have hle3 : ({h, u₁, u₃} : Finset V).card ≤ 3 :=
-      (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
-    omega
-  have hu13 : u₁ ≠ u₃ := by
-    intro heq; subst heq
-    have hsub3 : ({h, u₁, u₂, u₁} : Finset V) = {h, u₁, u₂} := by ext x; simp; tauto
-    rw [hsub3] at hcard_le
-    have hle3 : ({h, u₁, u₂} : Finset V).card ≤ 3 :=
-      (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
-    omega
-  have hu23 : u₂ ≠ u₃ := by
-    intro heq; subst heq
-    have hsub3 : ({h, u₁, u₂, u₂} : Finset V) = {h, u₁, u₂} := by ext x; simp
-    rw [hsub3] at hcard_le
-    have hle3 : ({h, u₁, u₂} : Finset V).card ≤ 3 :=
-      (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans (by simp)))
-    omega
-  exact ⟨e₁, e₂, e₃, u₁, u₂, u₃,
-    ⟨hZ, hinch, h12e, h13e, h23e, hu12, hu13, hu23, hep1, hep2, hep3⟩⟩
 
 /-- Every cubic vertex incident to exactly `1` zero edge of `φ` has a unique nonzero partner color
 appearing on its other `2` incident edges (and `0` edges of the remaining `2` nonzero colors). -/

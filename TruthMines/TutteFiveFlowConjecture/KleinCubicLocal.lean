@@ -5,11 +5,7 @@ import TruthMines.TutteFiveFlowConjecture.Defs
 import TruthMines.TutteFiveFlowConjecture.KleinFourFlow
 
 /-!
-# Local Klein-Four Cubic Structure, `ω'(G) ≤ 2 r_f(G)`, and `r_f(G) ≤ 1 → ω(G) ≤ 2`
-
-Establishes local degree rules for `(ZMod 2 × ZMod 2)`-circulations on loopless cubic graphs,
-the universal weak-oddness linear bound (`weakOddness_le_two_mul_flowResistance`), and the
-low-flow-resistance `r_f(G) ≤ 1 → ω(G) ≤ 2` collapse (`oddness_le_two_of_flowResistance_le_one`).
+# Local structure of Klein-four circulations and two-factor completion
 -/
 
 set_option autoImplicit false
@@ -266,56 +262,6 @@ lemma exists_vertexColor_of_mem_zero_le_two {V E : Type}
     rw [hrew, hcnt (fun w => decide (w = c))]
     exact hp.2.2 c hc hne
 
-/-! ### Universal Weak-Oddness Linear Bound: `ω'(G) ≤ 2 * r_f(G)` -/
-
-/-- If `G` is loopless cubic and `r_f(G) ≤ k`, then `ω'(G) ≤ 2 * k`. -/
-theorem hasWeakOddnessLe_two_mul_of_hasFlowResistanceLe
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G) {k : ℕ}
-    (hrf : HasFlowResistanceLe G k) :
-    HasWeakOddnessLe G (2 * k) := by
-  rcases (hasFlowResistanceLe_iff_kleinFourZerosLe G k).mp hrf with ⟨φ, hφ, hcard⟩
-  let a : ZMod 2 × ZMod 2 := (1, 0)
-  let b : ZMod 2 × ZMod 2 := (0, 1)
-  have ha : a ≠ 0 := by decide
-  have hb : b ≠ 0 := by decide
-  have hab : a ≠ b := by decide
-  let F := kempeEdges φ a b
-  let F₁ := colorEdges φ a
-  let D := edgeEndpoints G (zeroEdges φ)
-  have hEven : IsEvenFactor G F := isEvenFactor_kempeEdges hcubic hφ ha hb hab
-  have hsub : F₁ ⊆ F := by
-    intro e he
-    simp only [F₁, F, colorEdges, kempeEdges, Finset.mem_filter, Finset.mem_univ, true_and] at he ⊢
-    exact Or.inl he
-  have hhit : ∀ C ∈ factorComponents G F, Odd C.card → (C ∩ D).Nonempty := by
-    intro C hC hodd
-    rw [factorComponents, Finset.mem_image] at hC
-    rcases hC with ⟨v₀, _, rfl⟩
-    by_contra hempty
-    rw [Finset.not_nonempty_iff_eq_empty] at hempty
-    have hdeg1 : ∀ w ∈ compOf G F v₀, (incidentEdges G w ∩ F₁).card = 1 := by
-      intro w hw
-      have hwD : w ∉ D := fun hd =>
-        Finset.notMem_empty w (hempty ▸ Finset.mem_inter.mpr ⟨hw, hd⟩)
-      exact card_incident_colorEdges_of_notMem_zero hcubic hφ ha hwD
-    exact not_odd_card_compOf_of_unit_submatching G F F₁
-      (fun e _ => hcubic.1 e) hsub hdeg1 hodd
-  refine ⟨F, hEven, ?_⟩
-  calc
-    oddComponentCount G F ≤ D.card := oddComponentCount_le_card_of_hitting G F D hhit
-    _ ≤ 2 * (zeroEdges φ).card := card_edgeEndpoints_le_two_mul G (zeroEdges φ)
-    _ ≤ 2 * k := Nat.mul_le_mul_left 2 hcard
-
-/-- **Universal Linear Weak-Oddness Bound (`ω'(G) ≤ 2 r_f(G)`)**:
-for every finite loopless cubic graph `G`, weak oddness is bounded by twice flow resistance. -/
-theorem weakOddness_le_two_mul_flowResistance
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G) :
-    weakOddness G ≤ 2 * flowResistance G :=
-  weakOddness_le_of_hasWeakOddnessLe
-    (hasWeakOddnessLe_two_mul_of_hasFlowResistanceLe hcubic (hasFlowResistanceLe_flowResistance G))
-
 /-! ### Unused-Color 1-Factor Completion and `r_f(G) ≤ 1 → ω(G) ≤ 2` -/
 
 /-- Whenever `(zeroEdges φ).card ≤ 2` and a nonzero Klein-four value `c₃` does not appear on any
@@ -426,14 +372,5 @@ theorem hasOddnessLe_two_of_flowResistance_le_one
       (edgeEndpoints G (zeroEdges φ)).card ≤ 2 * (zeroEdges φ).card :=
         card_edgeEndpoints_le_two_mul G (zeroEdges φ)
       _ = 2 := by rw [hcard1]
-
-/-- **`r_f(G) ≤ 1 → ω(G) ≤ 2`**: every finite loopless cubic graph with flow resistance at most `1`
-has oddness at most `2`. -/
-theorem oddness_le_two_of_flowResistance_le_one
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hcubic : IsLooplessCubic G)
-    (hrf : flowResistance G ≤ 1) :
-    oddness G ≤ 2 :=
-  oddness_le_of_hasOddnessLe (hasOddnessLe_two_of_flowResistance_le_one hcubic hrf)
 
 end TruthMines.TutteFiveFlowConjecture
