@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.NumberTheory.Cyclotomic.Basic
 public import Mathlib.NumberTheory.Cyclotomic.Gal
 public import TruthMines.VectorGroupMPoints.Defs
+public import TruthMines.VectorGroupMPoints.VectorGroupAdeles
 
 /-!
 # Main Theorems: Moerman's Conjecture 1.4, §8 Tamagawa Constants, and Weak Campana Asymptotics on Vector Group Compactifications
@@ -30,152 +31,12 @@ namespace TruthMines.VectorGroupMPoints
 
 /-! ## 1. Weil Restriction Decomposition of `G(F)` and Picard Rank `rank Pic(X) = #(R / Γ)` -/
 
-private def rayOrbMk {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R) (i : R) :
-    BoundaryRayOrbit V :=
-  letI : MulAction Gal(E/F) R := vectorRayMulAction V
-  Quotient.mk (MulAction.orbitRel Gal(E/F) R) i
-
-private instance instFintypeBoundaryRayOrbit {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R) :
-    Fintype (BoundaryRayOrbit V) := by
-  letI : MulAction Gal(E/F) R := vectorRayMulAction V
-  exact Fintype.ofSurjective (Quotient.mk (MulAction.orbitRel Gal(E/F) R)) Quotient.mk_surjective
-
-private lemma exists_rayAct_out_eq {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R)
-    {θ : BoundaryRayOrbit V} {i : R} (hi : rayOrbMk V i = θ) :
-    ∃ σ : Gal(E/F), V.rayAct σ θ.out = i := by
-  let _ : MulAction Gal(E/F) R := vectorRayMulAction V
-  have hrel : MulAction.orbitRel Gal(E/F) R i θ.out :=
-    Quotient.exact (hi.trans (Quotient.out_eq θ).symm)
-  obtain ⟨τ, hτ⟩ := hrel
-  exact ⟨τ, hτ⟩
-
 private lemma rayOrbMk_rayAct {F E R : Type*} [Field F] [Field E] [Algebra F E]
     [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R)
     (σ : Gal(E/F)) (i : R) :
     rayOrbMk V (V.rayAct σ i) = rayOrbMk V i := by
   let _ : MulAction Gal(E/F) R := vectorRayMulAction V
   exact Quotient.sound ⟨σ, rfl⟩
-
-private lemma coord_cast_eq_of_eq {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] {V : EquivariantVectorCompactification F E R}
-    (x : VectorGroupPoint V) {i₁ i₂ : R} (hi : i₁ = i₂) (j : Fin (V.dim i₁))
-    (hdim : V.dim i₁ = V.dim i₂) :
-    x.coord i₂ (j.cast hdim) = x.coord i₁ j := by
-  subst hi
-  rfl
-
-private lemma coord_mem_rayOrbitField {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] {V : EquivariantVectorCompactification F E R}
-    (x : VectorGroupPoint V) (i : R) (j : Fin (V.dim i)) :
-    x.coord i j ∈ rayOrbitField V i := by
-  rw [IntermediateField.mem_fixedField_iff]
-  intro σ hσ
-  have hact : V.rayAct σ i = i := hσ
-  have hge := x.galois_equivariant σ i j
-  rw [← hge]
-  exact coord_cast_eq_of_eq x hact.symm j (V.dim_gal σ i).symm
-
-private lemma lift_rayOrbit_indep {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R)
-    (f : ∀ θ : BoundaryRayOrbit V, Fin (V.dim θ.out) → rayOrbitField V θ.out)
-    {θ₁ θ₂ : BoundaryRayOrbit V} (hθ : θ₁ = θ₂)
-    {σ₁ σ₂ : Gal(E/F)} {i : R}
-    (h₁ : V.rayAct σ₁ θ₁.out = i) (h₂ : V.rayAct σ₂ θ₂.out = i)
-    (j : Fin (V.dim i)) :
-    σ₁ (f θ₁ (j.cast (by rw [← h₁, V.dim_gal])) : E) =
-      σ₂ (f θ₂ (j.cast (by rw [← h₂, V.dim_gal])) : E) := by
-  subst hθ
-  have hstab : σ₁⁻¹ * σ₂ ∈ rayStabilizer V θ₁.out := by
-    change V.rayAct (σ₁⁻¹ * σ₂) θ₁.out = θ₁.out
-    rw [map_mul, Equiv.Perm.mul_apply, h₂]
-    have hinv : V.rayAct σ₁⁻¹ (V.rayAct σ₁ θ₁.out) = θ₁.out := by
-      rw [← Equiv.Perm.mul_apply, ← map_mul, inv_mul_cancel, map_one, Equiv.Perm.one_apply]
-    rwa [h₁] at hinv
-  let y := f θ₁ (j.cast (by rw [← h₁, V.dim_gal]))
-  have hy_eq : f θ₁ (j.cast (by rw [← h₂, V.dim_gal])) = y := rfl
-  rw [hy_eq]
-  have hfix : (σ₁⁻¹ * σ₂) (y : E) = (y : E) :=
-    (IntermediateField.mem_fixedField_iff _ _).mp y.2 (σ₁⁻¹ * σ₂) hstab
-  calc
-    σ₁ (y : E) = σ₁ ((σ₁⁻¹ * σ₂) (y : E)) := by rw [hfix]
-    _ = (σ₁ * (σ₁⁻¹ * σ₂)) (y : E) := (AlgEquiv.mul_apply _ _ _).symm
-    _ = σ₂ (y : E) := by rw [← mul_assoc, mul_inv_cancel, one_mul]
-
-/-- Canonical `F`-linear Weil-restriction equivalence
-`G(F) = (∏_{i ∈ R} E^{dim_i})^{Gal(E/F)} ≃ₗ[F] ∏_{θ ∈ R / Gal(E/F)} (E_θ)^{dim_θ}`. -/
-private def vectorGroupPointEquiv {F E R : Type*} [Field F] [Field E] [Algebra F E]
-    [Fintype R] [DecidableEq R] (V : EquivariantVectorCompactification F E R) :
-    VectorGroupPoint V ≃ₗ[F]
-      (∀ θ : BoundaryRayOrbit V, Fin (V.dim θ.out) → rayOrbitField V θ.out) where
-  toFun x θ j := ⟨x.coord θ.out j, coord_mem_rayOrbitField x θ.out j⟩
-  map_add' _ _ := by
-    ext θ j
-    rfl
-  map_smul' c x := by
-    ext θ j
-    exact (Algebra.smul_def c (x.coord θ.out j)).symm
-  invFun f :=
-    { coord := fun i j =>
-        let θ := rayOrbMk V i
-        let σ := (exists_rayAct_out_eq V (θ := θ) (i := i) rfl).choose
-        have hσ : V.rayAct σ θ.out = i :=
-          (exists_rayAct_out_eq V (θ := θ) (i := i) rfl).choose_spec
-        have hdim : V.dim i = V.dim θ.out :=
-          (congrArg V.dim hσ).symm.trans (V.dim_gal σ θ.out)
-        σ (f θ (j.cast hdim) : E)
-      galois_equivariant := fun τ i j => by
-        dsimp only
-        let θ := rayOrbMk V i
-        let θ' := rayOrbMk V (V.rayAct τ i)
-        have hθ : θ' = θ := rayOrbMk_rayAct V τ i
-        let σ := (exists_rayAct_out_eq V (θ := θ) (i := i) rfl).choose
-        have hσ : V.rayAct σ θ.out = i :=
-          (exists_rayAct_out_eq V (θ := θ) (i := i) rfl).choose_spec
-        let σ' := (exists_rayAct_out_eq V (θ := θ') (i := V.rayAct τ i) rfl).choose
-        have hσ' : V.rayAct σ' θ'.out = V.rayAct τ i :=
-          (exists_rayAct_out_eq V (θ := θ') (i := V.rayAct τ i) rfl).choose_spec
-        have hτσ : V.rayAct (τ * σ) θ.out = V.rayAct τ i := by
-          rw [map_mul, Equiv.Perm.mul_apply, hσ]
-        have heq := lift_rayOrbit_indep V f hθ hσ' hτσ (j.cast (V.dim_gal τ i).symm)
-        calc
-          σ' (f θ' ((j.cast (V.dim_gal τ i).symm).cast
-              ((congrArg V.dim hσ').symm.trans (V.dim_gal σ' θ'.out))) : E)
-              = (τ * σ) (f θ ((j.cast (V.dim_gal τ i).symm).cast
-                  ((congrArg V.dim hτσ).symm.trans (V.dim_gal (τ * σ) θ.out))) : E) := heq
-          _ = τ (σ (f θ (j.cast ((congrArg V.dim hσ).symm.trans (V.dim_gal σ θ.out))) : E)) := by
-            rw [AlgEquiv.mul_apply]
-            rfl }
-  left_inv x := by
-    ext i j
-    dsimp only
-    let θ := rayOrbMk V i
-    let σ := (exists_rayAct_out_eq V (θ := θ) (i := i) rfl).choose
-    have hσ : V.rayAct σ θ.out = i :=
-      (exists_rayAct_out_eq V (θ := θ) (i := i) rfl).choose_spec
-    have hdim : V.dim i = V.dim θ.out :=
-      (congrArg V.dim hσ).symm.trans (V.dim_gal σ θ.out)
-    have hge := x.galois_equivariant σ θ.out (j.cast hdim)
-    rw [← hge]
-    have hfin : (j.cast hdim).cast (V.dim_gal σ θ.out).symm = j.cast (congrArg V.dim hσ.symm) :=
-      rfl
-    rw [hfin]
-    exact coord_cast_eq_of_eq x hσ.symm j (congrArg V.dim hσ.symm)
-  right_inv f := by
-    ext θ j
-    dsimp only
-    let θ' := rayOrbMk V θ.out
-    have hθ : θ' = θ := by
-      let _ : MulAction Gal(E/F) R := vectorRayMulAction V
-      exact Quotient.out_eq θ
-    let σ := (exists_rayAct_out_eq V (θ := θ') (i := θ.out) rfl).choose
-    have hσ : V.rayAct σ θ'.out = θ.out :=
-      (exists_rayAct_out_eq V (θ := θ') (i := θ.out) rfl).choose_spec
-    have h1 : V.rayAct (1 : Gal(E/F)) θ.out = θ.out := by
-      rw [map_one, Equiv.Perm.one_apply]
-    simpa using lift_rayOrbit_indep V f hθ hσ h1 j
 
 /-- The `F`-vector space `G(F) = VectorGroupPoint V` has dimension `N = ∑_{i ∈ R} dim_i` over `F`
 (`G ≅ 𝔾_{a, F}^N`). -/
@@ -184,7 +45,7 @@ theorem finrank_vectorGroupPoint {F E R : Type*} [Field F] [Field E] [Algebra F 
     (V : EquivariantVectorCompactification F E R) :
     Module.finrank F (VectorGroupPoint V) = totalVectorDim V := by
   let _ : MulAction Gal(E/F) R := vectorRayMulAction V
-  rw [LinearEquiv.finrank_eq (vectorGroupPointEquiv V), Module.finrank_pi_fintype]
+  rw [LinearEquiv.finrank_eq (vectorGroupOrbitEquiv V), Module.finrank_pi_fintype]
   have horb_dim : ∀ θ : BoundaryRayOrbit V,
       Module.finrank F (Fin (V.dim θ.out) → rayOrbitField V θ.out) =
         ∑ i ∈ univ.filter (fun i : R => rayOrbMk V i = θ), V.dim i := by
@@ -1247,17 +1108,25 @@ private lemma witness_allCriticalOrbitCount :
 
 /-- **Explicit non-split multi-projective 3-fold satisfiability witness**
 (`X = Res_{ℚ(ζ₃)/ℚ} ℙ^1_{ℚ(ζ₃)} × ℙ^1_ℚ ⊃ G ≅ 𝔾_{a, ℚ}^3` with uniform Campana weights
-`m = (2, 2, 2)` and log-anticanonical polarization `λ = (3/2, 3/2, 3/2)`, `a = 1`):
-formally verifies all hypotheses of `vector_group_quasi_campana_manin_power_saving` while proving
-the exact strict three-way logarithmic exponent separation
+`m = (2, 2, 2)`, log-anticanonical polarization `λ = (3/2, 3/2, 3/2)`, `a = 1`, and finite bad-place
+set `S = vectorBadPlaces ℚ ℚ(ζ₃)`):
+formally verifies all hypotheses of `vector_group_quasi_campana_manin_power_saving`—including
+finiteness and bad-place containment of `S` and `QuasiCampanaVectorSet` instances for all three
+multiplicity regimes—while proving the exact strict three-way logarithmic exponent separation
 `2 = rank Pic(X) < b_Campana = b_Darmon = 3 < b_weak = 4`. -/
 theorem nonsplit_multiprojective_vector_jump_witness :
     ∃ (E R : Type) (_ : Field E) (_ : NumberField E) (_ : Algebra ℚ E) (_ : IsGalois ℚ E)
       (_ : Fintype R) (_ : DecidableEq R) (_ : Nonempty R)
-      (V : EquivariantVectorCompactification ℚ E R) (m : R → ℕ) (lam : R → ℝ),
+      (V : EquivariantVectorCompactification ℚ E R) (m : R → ℕ) (lam : R → ℝ)
+      (S : Set (Place ℚ)),
       (∀ i : R, 1 ≤ m i) ∧
       (∀ (σ : Gal(E/ℚ)) (i : R), m (V.rayAct σ i) = m i) ∧
       IsAdjointRigidPolarization V m lam 1 ∧
+      S.Finite ∧
+      vectorBadPlaces ℚ E ≤ S ∧
+      Nonempty (QuasiCampanaVectorSet V m (campanaVectorSet V m)) ∧
+      Nonempty (QuasiCampanaVectorSet V m (darmonVectorSet V m)) ∧
+      Nonempty (QuasiCampanaVectorSet V m (weakCampanaVectorSet m)) ∧
       totalVectorDim V = 3 ∧
       Module.finrank ℚ (VectorGroupPoint V) = 3 ∧
       vectorPicardRank V = 2 ∧
@@ -1266,12 +1135,17 @@ theorem nonsplit_multiprojective_vector_jump_witness :
       moermanVectorLogExponent V m (weakCampanaVectorSet m) = 4 := by
   let m : Fin 3 → ℕ := fun _ => 2
   let lam : Fin 3 → ℝ := fun _ => (3 : ℝ) / 2
+  let S : Set (Place ℚ) := vectorBadPlaces ℚ WitnessCycloField
   have hm_pos : ∀ i : Fin 3, 1 ≤ m i := fun _ => by decide
   have hm_gal : ∀ (σ : Gal(WitnessCycloField / ℚ)) (i : Fin 3),
       m (witnessCompactification.rayAct σ i) = m i := fun _ _ => rfl
   refine ⟨WitnessCycloField, Fin 3, inferInstance, inferInstance, inferInstance, inferInstance,
-    inferInstance, inferInstance, inferInstance, witnessCompactification, m, lam,
-    hm_pos, hm_gal, ?_, ?_, ?_, witness_picardRank, ?_, ?_, ?_⟩
+    inferInstance, inferInstance, inferInstance, witnessCompactification, m, lam, S,
+    hm_pos, hm_gal, ?_, finite_vectorBadPlaces ℚ WitnessCycloField, le_rfl,
+    ⟨quasiCampana_campanaVectorSet witnessCompactification hm_pos hm_gal⟩,
+    ⟨quasiCampana_darmonVectorSet witnessCompactification hm_pos hm_gal⟩,
+    ⟨quasiCampana_weakCampanaVectorSet witnessCompactification hm_pos hm_gal⟩,
+    ?_, ?_, witness_picardRank, ?_, ?_, ?_⟩
   · refine ⟨by norm_num, fun _ => by norm_num, fun _ _ => rfl, fun i => ?_⟩
     unfold logAnticanonicalWeights witnessCompactification m lam
     norm_num

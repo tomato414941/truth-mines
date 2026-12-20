@@ -141,7 +141,7 @@ where:
 
 ## Main Theorems (`Main.lean`)
 
-> **Draft Status Note:** `Defs.lean`, `Main.lean`, and `VectorGroupMPoints.lean` compile cleanly with all algebraic, structural, exponent-evaluation, asymptotic-reduction, specialization, and non-vacuity witness proofs completed (`0 sorry`), isolating a single Draft `sorry` on the private analytic core `vector_group_quasi_campana_tauberian_core` while the four pure Lean 4 analytic proof modules (`VectorGroupAdeles.lean`, `ArchimedeanFubiniStudy.lean`, `UnramifiedVectorEuler.lean`, `VectorPerronTauberian.lean`) are implemented.
+> **Draft Status Note:** `Defs.lean`, `VectorGroupAdeles.lean`, `Main.lean`, and `VectorGroupMPoints.lean` compile cleanly with all algebraic, structural, adelic-quotient, Northcott-finiteness, self-dual discriminant-volume, additive-Poisson-summation, exponent-evaluation, asymptotic-reduction, specialization, and non-vacuity witness proofs completed (`0 sorry`), isolating a single Draft `sorry` on the private analytic core `vector_group_quasi_campana_tauberian_core` while the remaining three pure Lean 4 analytic proof modules (`ArchimedeanFubiniStudy.lean`, `UnramifiedVectorEuler.lean`, `VectorPerronTauberian.lean`) are implemented.
 
 * [`vector_group_quasi_campana_manin_power_saving`](Main.lean) (and its leading-term ratio corollary
   [`vector_group_quasi_campana_manin_asymptotic`](Main.lean)): across **all** Galois extensions
@@ -202,9 +202,13 @@ where:
   ([`nonsplit_multiprojective_vector_jump_witness`](Main.lean)): constructs the explicit non-split
   $3$-dimensional equivariant compactification
   $X = \operatorname{Res}_{\mathbb{Q}(\zeta_3)/\mathbb{Q}} \mathbb{P}_{\mathbb{Q}(\zeta_3)}^1 \times \mathbb{P}_{\mathbb{Q}}^1 \supset G \cong \mathbb{G}_{a, \mathbb{Q}}^3$
-  with uniform Campana weights $\mathbf{m} = (2, 2, 2)$ and log-anticanonical polarization
-  $\boldsymbol{\lambda} = (3/2, 3/2, 3/2)$ ($a = 1$), and formally proves (`0 sorry`) all main-theorem
-  hypotheses together with the exact three-way exponent separation:
+  with uniform Campana weights $\mathbf{m} = (2, 2, 2)$, log-anticanonical polarization
+  $\boldsymbol{\lambda} = (3/2, 3/2, 3/2)$ ($a = 1$), and finite exceptional-place set
+  $S =$ [`vectorBadPlaces`](Defs.lean) $\mathbb{Q}\;\mathbb{Q}(\zeta_3)$ (proved finite in
+  [`finite_vectorBadPlaces`](VectorGroupAdeles.lean)), formally verifying (`0 sorry`) all
+  main-theorem hypotheses—including `S.Finite`, `vectorBadPlaces ℚ E ≤ S`, and
+  [`QuasiCampanaVectorSet`](Defs.lean) instances for all three multiplicity regimes—together with
+  the exact three-way exponent separation:
   $$2 = \operatorname{rank}\operatorname{Pic}(X) < b_{\mathrm{Campana}} = b_{\mathrm{Darmon}} = 3 < b_{\mathrm{weak}} = 4.$$
 
 ## Comparison with Existing Results
@@ -228,49 +232,94 @@ where:
   having $\mathcal{B}' = \emptyset$). [`vector_group_darmon_manin_power_saving`](Main.lean) extends
   ordinary Darmon asymptotics to non-split Galois-twisted multi-projective compactifications where
   $\mathcal{B}' \ne \emptyset$ produces the logarithmic exponent jump.
-* **Moerman (2026) and `TruthMines.AnisotropicToricMPoints` — additive vector groups vs. toric
-  compactifications and exact §8 Tamagawa leading constant:**
-  [Boaz Moerman, `arXiv:2512.07654v3` (Feb 2026)](https://arxiv.org/abs/2512.07654) formulated
-  Conjecture 1.4 and the §8 Tamagawa leading constant (proving split toric varieties over
-  $\mathbb{Q}$ in `arXiv:2512.16746v2`), while [`AnisotropicToricMPoints`](../AnisotropicToricMPoints/README.md)
-  proved the $(a, b)$-exponent and existential-$c > 0$ portion of Conjecture 1.4 for
-  $K$-anisotropic algebraic tori $\mathbb{G}_m$-compactifications. Equivariant compactifications of
-  **additive vector groups** $\mathbb{G}_{a, F}^N$ are neither toric varieties nor anisotropic
-  tori—harmonic analysis takes place on the unipotent additive adelic quotient
-  $\mathbb{A}_F^N / F^N$ rather than an idèle-class torus quotient—and the present package proves
-  **all** of Conjecture 1.4 on multi-projective vector-group compactifications, including the exact
-  identification $\operatorname{lc}(P) = c(F, S, (\mathcal{X}, \mathcal{M}), \mathcal{L}_{\boldsymbol{\lambda}})$
-  with Moerman's §8 Tamagawa constant.
+* **Moerman (`arXiv:2512.16746`, `arXiv:2512.07654v3`) and `TruthMines.AnisotropicToricMPoints` —
+  non-split Galois twists, general number fields, Fubini–Study metrics, and coordinate-zero strata:**
+  As an abstract projective variety, $X = \prod_{\theta \in R / \Gamma} \operatorname{Res}_{E_\theta / F} \mathbb{P}_{E_\theta}^{n_\theta}$
+  also admits a toric structure under the algebraic torus
+  $T = \prod_{\theta \in R / \Gamma} \operatorname{Res}_{E_\theta / F} \mathbb{G}_{m, E_\theta}^{n_\theta}$
+  (which is **non-split** over $F$ whenever $E_\theta \ne F$). In
+  [Boaz Moerman, *$\mathcal{M}$-points of bounded height on toric varieties*, `arXiv:2512.16746v2` (Theorem 1.1 & §3.1)](https://arxiv.org/abs/2512.16746),
+  Moerman proved power-saving log-polynomial asymptotics and an explicit adjoint-rigid constant for
+  **split** toric pairs **over $F = \mathbb{Q}$** equipped with the **polyhedral ($\ell^\infty$)
+  toric height**, counting points in the **open multiplicative torus $T(\mathbb{Q}) = (\mathbb{Q}^\times)^N$**
+  (which excludes all coordinate-zero hyperplanes $\{x_{i, j} = 0\}$ for $1 \le j \le n_i$), and
+  subsequently formulated the general Conjecture 1.4 and §8 Tamagawa constant in
+  [`arXiv:2512.07654v3` (Feb 2026)](https://arxiv.org/abs/2512.07654); meanwhile
+  [`AnisotropicToricMPoints`](../AnisotropicToricMPoints/README.md) treated $K$-anisotropic toric
+  compactifications ($T$ having no $K$-rational characters) with existential $c > 0$.
+  By contrast, the present formalization works over **arbitrary number fields $F$** and **non-split
+  Galois-twisted products** (where $T$ is neither split nor anisotropic when $E_\theta \ne F$, and
+  where $\mathcal{B}' \ne \emptyset$ produces ordinary Campana/Darmon exponent jumps absent in the
+  split case), uses the smooth **Fubini–Study ($\ell^2$) archimedean metric** of
+  Chambert-Loir–Tschinkel and PSTVA, and counts over the **full open additive orbit
+  $G(F) \cong \mathbb{A}_F^N(F)$** via additive Poisson summation on $\mathbb{A}_F^N / F^N$. Even in
+  the overlapping split $F = \mathbb{Q}$ special case:
+  1. Switching from the polyhedral $\ell^\infty$ archimedean metric to the smooth Fubini–Study
+     $\ell^2$ metric replaces the polyhedral archimedean volume by the Euler–Beta factor
+     [`archTamagawaFactor`](Defs.lean), altering **both** the leading constant $c$ and lower
+     coefficients of $P(\log B)$; and
+  2. Including the interior coordinate-zero strata $G(\mathbb{Q}) \setminus T(\mathbb{Q})$ leaves
+     the leading coefficient $c\, B^a (\log B)^{b - 1}$ invariant while shifting **lower-degree
+     coefficients** of $P(\log B)$ (when $n_i = 1$, where $\{x_{i, 1} = 0\}$ contributes lower-rank
+     fibers across the remaining factors) and the $O(B^{a - \delta})$ error term (when $n_i \ge 2$,
+     where $\{x_{i, j} = 0\} \cong \mathbb{P}^{n_i - 1}$ has strictly smaller growth abscissa
+     $a \frac{n_i - 1 + 1 / m_i}{n_i + 1 / m_i} < a$).
 
-## Planned Proof Architecture
+## Proof Architecture
 
 1. **Additive Adelic Quotient, Weil-Restriction Self-Dual Haar Normalization, and Additive Poisson
-   Summation (`VectorGroupAdeles.lean`):**
-   Identifies $G(\mathbb{A}_F) / G(F) \cong \prod_{\theta \in R / \Gamma} (\mathbb{A}_{E_\theta} / E_\theta)^{n_\theta}$
-   via `TruthMines.Core.NumberTheory.Arith.Adele`, proves Northcott finiteness for
-   [`vectorAdelicHeight`](Defs.lean), and applies additive Poisson summation over $\xi \in G(F)$
-   with respect to the self-dual Tamagawa Haar measure carrying the discriminant factor
-   $\prod_{\theta \in R / \Gamma} |\Delta_{E_\theta}|^{-n_\theta / 2}$.
+   Summation ([`VectorGroupAdeles.lean`](VectorGroupAdeles.lean), verified `0 sorry`):**
+   Identifies $G(\mathbb{A}_F) / G(F) \cong \prod_{\theta \in R / \Gamma} (\mathbb{A}_{E_\theta} / E_\theta)^{n_\theta}$,
+   proves fundamental-domain covolume $1$ ([`adele_dx_real_fundamentalDomain_eq_one`](VectorGroupAdeles.lean)),
+   Northcott finiteness ([`finite_vectorAdelicHeight_le`](VectorGroupAdeles.lean)), and the self-dual
+   discriminant volume identity
+   $\prod_{u \in \Omega_{E_\theta}^{<\infty}} dx(\mathcal{O}_{E_\theta, u}) = |\Delta_{E_\theta}|^{-1/2}$
+   ([`prod_finPlace_dx_subring`](VectorGroupAdeles.lean)), shows that all Fourier integrals vanish
+   outside the bounded-denominator dual different lattice
+   [`DualVectorLattice`](VectorGroupAdeles.lean)
+   ([`globalVectorFourier_eq_zero_of_notMem_dualVectorLattice`](VectorGroupAdeles.lean)), and
+   establishes global additive Poisson summation ([`vector_group_poisson_zeta`](VectorGroupAdeles.lean)).
 2. **Archimedean Fubini–Study Fourier Transform, Closed Euler–Beta Evaluation at $\xi = 0$, and
    Rapid Laplacian Decay for $\xi \ne 0$ (`ArchimedeanFubiniStudy.lean`):**
    Evaluates $\widehat{H}_{\infty}(a, 0) =$ [`archTamagawaFactor`](Defs.lean) via polar/Gaussian
    Euler–Beta integration on $\mathbb{R}^{n_\theta}$ and $\mathbb{C}^{n_\theta}$, and integrates by
    parts with $(1 - \Delta)^K$ on the smooth radially symmetric Fubini–Study kernel
-   $(1 + \|y\|_u^2)^{-s (\deg u) \lambda_\theta / 2}$ ($\operatorname{Re}(s) \lambda_\theta > n_\theta$)
-   to obtain arbitrary polynomial decay in $\|\xi\|_\infty$ across vertical strips.
-3. **Unramified $p$-Adic Shell Oscillatory Cancellation and Mackey Dedekind-Zeta Regularization
-   (`UnramifiedVectorEuler.lean`):**
-   Proves exact shell cancellation ($I_\eta(\xi_\eta, 0) = 1$, $I_\eta(\xi_\eta, 1) = -1$,
-   $I_\eta(\xi_\eta, k_\eta) = 0$ for $k_\eta \ge 2$) whenever $\xi_\eta$ is a $w$-adic unit vector
-   on a $D_w$-orbit $\eta \subseteq R_{\xi \ne 0}$. Consequently, for $\xi = 0$ the Euler product
-   regularizes by $\prod_{\mathcal{O} \in W_1 / \Gamma} \zeta_{F_{\mathcal{O}}}(1 + \Lambda_{\mathcal{O}}(s - a))$
-   to an **order-$b$ pole** at $s = a$ whose leading residue matches
-   $\alpha \cdot \tau$ verbatim, whereas every $\xi \in G(F) \setminus \{0\}$ ($R_{\xi \ne 0} \ne \emptyset$)
-   regularizes by at most $\#(W_1(\xi) / \Gamma) \le b - 1$ Dedekind zeta factors (contributing only
-   to lower-degree coefficients of $P(\log B)$ and the error term).
+   $(1 + \|y\|_u^2)^{-s (\deg u) \lambda_\theta / 2}$ on the shifted vertical strip
+   $a - \eta_0 \le \operatorname{Re}(s) \le a + 1$ ($\eta_0 < \min_\theta (m_\theta \lambda_\theta)^{-1}$)
+   to obtain $O_K\bigl((1 + |s|)^{2K} (1 + \|\iota_\infty(\xi)\|)^{-2K}\bigr)$ decay across all
+   nonzero dual-lattice frequencies.
+3. **Character-Conductor $p$-Adic Shell Evaluation, Mackey Dedekind-Zeta Regularization, and Uniform
+   Frequency-Sum Control (`UnramifiedVectorEuler.lean`):**
+   Evaluates the $n_\theta$-dimensional local $p$-adic shell character integral explicitly in terms
+   of the actual local trace-character conductor `(Place.fin u).dualBall` (the inverse absolute
+   different $\mathfrak{D}_{E_\theta / \mathbb{Q}, u}^{-1}$). Enlarging $S$ internally in the
+   Fourier analysis to a fixed finite set $S_{\mathrm{four}} \supseteq S$ containing the finitely
+   many primes dividing the absolute differents (`Place.eventually_dualBall`)—while retaining the
+   exact un-enlarged $S$-counting condition and local densities at $v \in S_{\mathrm{four}} \setminus S$—ensures
+   `(Place.fin u).dualBall = (Place.fin u).subring` for all $v \notin S_{\mathrm{four}}$. At every
+   $v \notin S_{\mathrm{four}}$ not dividing the nonzero integer norm product
+   $M_\xi = \prod_{\theta \notin J(\xi)} |N_{E_\theta / \mathbb{Q}}(D_0 \xi_{\theta, j_\theta})| \ge 1$
+   (where $J(\xi) = \{\theta \in R / \Gamma : \xi_\theta = 0\} \subsetneq R / \Gamma$), the shell
+   integral on $\eta \subseteq \theta \notin J(\xi)$ equals $1$ ($k_\eta = 0$), $-1$ ($k_\eta = 1$,
+   losing $q_{u_\eta}^{n_\theta} \ge q_v$), and $0$ ($k_\eta \ge 2$). Consequently:
+   * For $\xi = 0$, the Euler product over all $v \notin S$ regularizes by
+     $\prod_{\mathcal{O} \in W_1 / \Gamma} \zeta_{F_{\mathcal{O}}}(1 + \Lambda_{\mathcal{O}}(s - a))$
+     to an **order-$b$ pole** at $s = a$ whose leading residue matches $\alpha \cdot \tau$ verbatim.
+   * For $\xi \in \mathrm{DualVectorLattice}(V) \setminus \{0\}$, factoring out the $\xi$-independent
+     partial zeta product $Z_{J(\xi)}(s) = \prod_{\mathcal{O} \in W_1(J(\xi)) / \Gamma} \zeta_{F_{\mathcal{O}}}(1 + \Lambda_{\mathcal{O}}(s - a))$
+     (one of at most $2^{\#(R / \Gamma)} - 1$ fixed products, each of pole order $\le b - 1$ at
+     $s = a$) leaves an analytic remainder $E_\xi(s)$ on $\operatorname{Re}(s) \ge a - \eta_0$
+     uniformly bounded by $O(1)$ outside $v \mid M_\xi$ and by $C_3^{\omega(M_\xi)} \le M_\xi^{\log_2 C_3} \ll (1 + \|\iota_\infty(\xi)\|)^{A_0}$
+     across the primes dividing $M_\xi$. Choosing archimedean integration-by-parts order
+     $2K > A_0 + \dim_{\mathbb{R}} G(\mathbb{R}) + 2$ yields uniform absolute convergence of the
+     nonzero-frequency sum across the entire vertical strip $a - \eta_0 \le \operatorname{Re}(s) \le a + 1$
+     with polynomial vertical growth $O((1 + |s|)^{2K})$.
 4. **Higher-Order Perron Smoothing and Adaptive Difference Unsmoothing (`VectorPerronTauberian.lean`):**
-   Combines the meromorphic continuation and vertical-strip convexity bounds from
-   [`SphericalGrossenchar`](../NormFormCampanaManin/SphericalGrossenchar.lean) with higher-order
-   logarithmic Perron smoothing and iterated difference unsmoothing around $s = a$ to establish
+   Chooses logarithmic Perron smoothing order $M_{\mathrm{smooth}} = 2K + 2$, shifts the vertical
+   contour from $\operatorname{Re}(s) > a$ to $\operatorname{Re}(s) = a - \eta_0$ using the
+   vertical-strip Dedekind-zeta convexity bounds from
+   [`SphericalGrossenchar`](../NormFormCampanaManin/SphericalGrossenchar.lean), extracts the exact
+   order-$b$ residue at $s = a$ from $\xi = 0$ plus lower-order $(\le b - 1)$ pole contributions at
+   $s = a$ from $\xi \ne 0$, and applies adaptive finite-difference unsmoothing to establish
    $B^a P(\log B) + O(B^{a - \delta})$ with $\operatorname{lc}(P) =$
    [`moermanVectorLeadingConstant`](Defs.lean).
