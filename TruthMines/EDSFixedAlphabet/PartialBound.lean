@@ -162,9 +162,13 @@ theorem exists_short_mortal [DecidableEq Q] [Nonempty Q] [Nonempty α]
 universe u v
 
 /-- Full fixed-alphabet bound in the mortal partial-injection model. -/
-theorem partialInjectionBound : PartialInjectionBound.{u,v} := by
+theorem partialInjectionBoundForty :
+    ∀ (Q : Type u) (α : Type v) [Fintype Q] [Fintype α]
+      (F : α → Q → Option Q), (∀ a : α, IsPartialInjection (F a)) →
+      (∃ w : List α, ∀ q : Q, runPartial F w (some q) = none) →
+      ∃ w : List α, (∀ q : Q, runPartial F w (some q) = none) ∧
+        w.length ≤ 40 * budget (Fintype.card α) (Fintype.card Q) := by
   classical
-  refine ⟨40,?_⟩
   intro Q α _ _ F hF hm
   rcases isEmpty_or_nonempty Q with hQ | hQ
   · let _ : IsEmpty Q := hQ
@@ -185,5 +189,9 @@ theorem partialInjectionBound : PartialInjectionBound.{u,v} := by
         obtain ⟨w,hw⟩ := hm
         exact ⟨w,fun q _ => hw q⟩
       exact exists_short_mortal F hF hm'
+
+/-- Existential-constant formulation of the same theorem. -/
+theorem partialInjectionBound : PartialInjectionBound.{u,v} :=
+  ⟨40,partialInjectionBoundForty⟩
 
 end TruthMines.EDSFixedAlphabet.PartialBound

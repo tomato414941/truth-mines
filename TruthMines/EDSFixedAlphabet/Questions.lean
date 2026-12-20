@@ -9,9 +9,9 @@ public import TruthMines.Core.Automata.Basic
 /-!
 # Fixed-alphabet rank reduction in EDS
 
-The two declarations ending in `Bound` are target propositions, not
-proved theorems. They specify the row bound and the proposed full DFA
-consequence for the fixed-alphabet arm of Volkov's item B3.
+The target propositions specify partial-injection mortality and its
+consequence for the fixed-alphabet upper-bound part of Volkov's item B3.
+Their proofs are in `PartialBound.lean` and `Main.lean`.
 -/
 
 @[expose] public section
@@ -75,7 +75,7 @@ def runPartial {Q α : Type*} (F : α → Q → Option Q) (w : List α) (x : Opt
 def IsPartialInjection {Q : Type*} (f : Q → Option Q) : Prop :=
   ∀ x y z : Q, f x = some z → f y = some z → x = y
 
-/-- Unproved target: the bound for the mortal actions on row blocks. -/
+/-- The fixed-alphabet mortality bound for partial injections. -/
 def PartialInjectionBound : Prop :=
   ∃ C : ℕ, ∀ (Q : Type u) (α : Type v) [Fintype Q] [Fintype α]
     (F : α → Q → Option Q), (∀ a : α, IsPartialInjection (F a)) →
@@ -83,7 +83,7 @@ def PartialInjectionBound : Prop :=
     ∃ w : List α, (∀ q : Q, runPartial F w (some q) = none) ∧
       w.length ≤ C * budget (Fintype.card α) (Fintype.card Q)
 
-/-- Unproved target: a universal budget for attaining minimum rank in EDS. -/
+/-- A universal budget for attaining minimum rank in an EDS automaton. -/
 def FixedAlphabetRankBound : Prop :=
   ∃ C : ℕ, ∀ (Q : Type u) (α : Type v) [Fintype Q] [DecidableEq Q] [Fintype α]
     (A : Automaton Q α) (r : ℕ), IsEDS ↥(transitionMonoid A) → HasMinimumRank A r →
