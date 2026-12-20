@@ -12,9 +12,9 @@ open scoped Classical
 
 namespace TruthMines.AffineTriples
 
-theorem outer_chain {X V : ISet} (Y : ISet) (hx : X.Nonempty) (hv : V.Nonempty) :
-    hits X Y V 0 ≤ wt Y + (wt X-1)*(wt V-1) := by
-  simpa using chain_bound X Y V 0 1 (card_pos.mpr hx) (card_pos.mpr hv)
+theorem outer_chain {X V : ISet} (Y : ISet) (d : ℤ) (hx : X.Nonempty) (hv : V.Nonempty) :
+    hits X Y V d ≤ wt Y + (wt X-1)*(wt V-1) := by
+  simpa using chain_bound X Y V d 1 (card_pos.mpr hx) (card_pos.mpr hv)
 
 /-- A multiplicity version of the sumset estimate |2X+X| ≥ 3|X|−2.
 Remove a single boundary chain for each parity of the last endpoint. -/
@@ -35,8 +35,8 @@ theorem doubling_loss (X Y : ISet) : 3*wt X - 2 - wt Y ≤ wt X^2 - hits X Y X 0
           unfold wt at hg
           exact card_pos.mp (by exact_mod_cast hg)
         have hn := card_pos.mp (by omega : 0 < X.card)
-        have hp₁ := outer_chain (slice Y 2 p) hn h
-        have hp₂ := outer_chain (slice Y 2 q) hn hq
+        have hp₁ := outer_chain (slice Y 2 p) 0 hn h
+        have hp₂ := outer_chain (slice Y 2 q) 0 hn hq
         have ex := (parities X hop).weight
         rw [both_parts X Y X hop (by decide),ex,(parities Y hop).weight]
         rw [ex] at hp₁ hp₂

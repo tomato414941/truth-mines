@@ -70,7 +70,7 @@ theorem defect_thirds (X : ISet) :
   rfl
 
 theorem third_descent (X : ISet) (i : ℤ) (hx : 1 < X.card) (h : wt X ≤ wt (third X i)) :
-    (third X i).card = X.card ∧ diam (third X i) < diam X ∧ (GoodD (third X i) → GoodD X) := by
+    (third X i).card = X.card ∧ diam (third X i) < diam X ∧ defect X = defect (third X i) ∧ (GoodD (third X i) → GoodD X) := by
   have e : liftSet (third X i) 3 i = X := by
     rw [third,lift_lower]
     apply eq_of_subset_of_card_le (filter_subset _ _)
@@ -80,7 +80,9 @@ theorem third_descent (X : ISet) (i : ℤ) (hx : 1 < X.card) (h : wt X ≤ wt (t
   rw [e] at hc
   have hh := diam_lift (third X i) (by decide : (2:ℤ) ≤ 3) i (hc ▸ hx)
   rw [e] at hh
-  refine ⟨hc.symm,hh,fun H => ?_⟩
+  have hd := defect_lift (third X i) (by decide : (3:ℤ) ≠ 0) i
+  rw [e] at hd
+  refine ⟨hc.symm,hh,hd,fun H => ?_⟩
   have G := goodD_lift _ (by decide : (3:ℤ) ≠ 0) i H
   rwa [e] at G
 

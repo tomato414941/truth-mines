@@ -33,7 +33,7 @@ theorem one_chain {A B : ISet} (Y : ISet) {d : ℤ} (he : d%2 = 0)
   have H (q : ℤ) (h : (slice B 2 q).Nonempty) :
       hits A (slice Y 2 q) (slice B 2 q) d ≤
         wt (slice Y 2 q) + (wt A-1)*(wt (slice B 2 q)-1) := by
-    simpa using chain_bound A (slice Y 2 q) (slice B 2 q) d 1 (card_pos.mpr ha) (card_pos.mpr h)
+    exact outer_chain (slice Y 2 q) d ha h
   have h : Opp 0 1 := .inl ⟨rfl,rfl⟩
   rw [lost, both_parts A Y B h he, (parities B h).weight, (parities Y h).weight]
   linarith only [H 0 hb.1, H 1 hb.2]

@@ -78,14 +78,7 @@ theorem sharp_defect (X : ISet) (hx : (10:ℝ)^84 ≤ wt X) : -defect X ≤ 3 :=
       have hcard : 1 < X.card := by
         have h' : (1:ℝ) < X.card := by change 1 < wt X; linarith only [hx]
         exact_mod_cast h'
-      obtain ⟨hc,hd,_⟩ := third_descent X i hcard hi
-      have e : liftSet (third X i) 3 i = X := by
-        rw [third,lift_lower]
-        apply eq_of_subset_of_card_le (filter_subset _ _)
-        rw [third_weight] at hi
-        exact Nat.cast_le (α := ℝ) |>.mp hi
-      have hh := defect_lift (third X i) (by decide : (3:ℤ) ≠ 0) i
-      rw [e] at hh
+      obtain ⟨_,hd,hh,_⟩ := third_descent X i hcard hi
       rw [hh]
       exact ih _ hd (hx.trans hi)
 

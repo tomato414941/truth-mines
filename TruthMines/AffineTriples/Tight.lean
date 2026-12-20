@@ -24,9 +24,6 @@ theorem Tight.unit {X Y : ISet} {d : ℤ} (h : Tight X Y d) : extra X Y d ≤ 1 
   · linarith only [h]
   · linarith only [hu,missing_nonneg U]
 
-theorem Tight.far {X Y : ISet} {d : ℤ} (h : Tight X Y d) (hw : 2*wt Y < wt X) :
-    extra X Y d ≤ -(10:ℝ)^60 := h.resolve_right fun g => hw.not_ge g.1
-
 theorem Tight.transfer {X Y A B : ISet} {d e : ℤ} (h : Tight A B e) (hw : wt A = wt X)
     (hz : wt B ≤ wt Y) (hd : defect A = defect X) (he : extra X Y d ≤ extra A B e) :
     Tight X Y d := by

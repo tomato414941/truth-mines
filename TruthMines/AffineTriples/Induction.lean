@@ -43,7 +43,7 @@ private theorem obtain_D (X : ISet) (ih : ∀ A, Earlier A X → Estimates A) : 
       (third_total X) (defect_thirds X)
   · push Not at H
     obtain ⟨i,hi⟩ := H
-    obtain ⟨hc,hd,imp⟩ := third_descent X i h hi
+    obtain ⟨hc,hd,_,imp⟩ := third_descent X i h hi
     exact imp (ih _ (Or.inr ⟨hc,hd⟩)).1
 
 private theorem normalized_E (X : ISet) (ih : ∀ A, Earlier A X → Estimates A)
