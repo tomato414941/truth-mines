@@ -9,11 +9,12 @@ M(n)=\left\lfloor n^2/3\right\rfloor+1-n
 \qquad (n\ge 10^{84}).
 $$
 
-For every $n$ we also obtain
+The estimates used in this proof give, for every $n$,
 $0\le 3(M(n)+n)-n^2\le 2\cdot 10^{56}$.
 The numerical thresholds were chosen for ease of verification.
-The full set of exceptional sizes remains open. The theorem
-`seven_exception` checks that the seven points $\{0,3,6,8,9,12,18\}$ give 11
+The full set of exceptional sizes remains open. For example, the
+[known seven points](https://maths.wustep.me/problems/affine-013/)
+$\{0,3,6,8,9,12,18\}$ give 11
 copies, whereas the eventual formula gives 10.
 
 [Main.lean](Main.lean) contains `eventual_exact` and `bounded_remainder` in
