@@ -2,11 +2,11 @@
 
 **Draft.** The proposed proof below is written out in full. Machine checking is partial.
 
-* [Main.lean](Main.lean), `profile_of_blocks`, proves the stated coverage bounds deterministically from the finite block estimates, including the numerical errors. [Backward.lean](Backward.lean) gives the precise simultaneous events, with a universal quantifier over each later representative before optimizing.
-* [Thinning.lean](Thinning.lean) and [Privacy.lean](Privacy.lean) prove the three-lines argument and (3) for the actual discrepancy polynomial.
-* [Sample.lean](Sample.lean) and [Variation.lean](Variation.lean) give the exact expectation, coordinate sensitivity and Lipschitz bound for the sampled test. [Mixing.lean](Mixing.lean) proves both Fourier bounds. [Candidates.lean](Candidates.lean) bounds the size of the list at one scale and shows how a witness chosen before sampling puts a shift in the list.
-* [RareRows.lean](RareRows.lean) proves the conditional count for (5) for any given family and Fourier approximation. [Slice.lean](Slice.lean) proves the final transfer from independent rows to a uniform set at a cost of at most two.
-* The remaining gap is `simultaneous_block_probability` in [Main.lean](Main.lean). This includes proving regularity, combining the scales to count full shift sets, constructing the family of representatives, and assembling all the simultaneous estimates and asymptotic bounds. The main theorem still depends on this unfinished proof.
+* [Profile.lean](Profile.lean) proves the deterministic coverage bounds from the finite block estimates, including the numerical errors. It also proves the full conclusion conditional on `SimultaneousBlockProbability`. [Backward.lean](Backward.lean) gives the precise simultaneous events, with a universal quantifier over each later representative before optimizing.
+* [Thinning.lean](Thinning.lean) and [Privacy.lean](Privacy.lean) prove the three-lines argument and (3) for the actual discrepancy polynomial. [Sample.lean](Sample.lean), [Variation.lean](Variation.lean) and [Labels.lean](Labels.lean) give the exact expectation, coordinate sensitivity and finite labeling model.
+* [Concentration.lean](Concentration.lean) proves real and complex bounded differences for uniform words. [Mixing.lean](Mixing.lean) proves both Fourier bounds. [Representatives.lean](Representatives.lean) constructs the family in (4), including its asymptotic parameters.
+* [PrivateCount.lean](PrivateCount.lean) proves the finite multiscale count under scalar inequalities. It uses [Candidates.lean](Candidates.lean), [Net.lean](Net.lean), [Encoding.lean](Encoding.lean) and [ListCount.lean](ListCount.lean). [RareRows.lean](RareRows.lean) proves the conditional count for (5) for any given family and Fourier approximation. [Slice.lean](Slice.lean) gives the transfer to a uniform set at a cost of at most two.
+* The remaining gap is `simultaneous_block_probability` in [Main.lean](Main.lean). This includes regularity of the prefixes, specializing the numerical bounds for the scales and exceptional rows, partitioning and counting over the outside rows at each cut, and establishing (6) and (7) simultaneously with (5). The main theorem still depends on this unfinished proof.
 
 ## Statement and relation to Green's Problem 39
 
@@ -130,11 +130,12 @@ disc except for its tangency point. For $t<1/2$ three-lines bounds
 $|f_b(0)|$ by $2^{1-t/(1-t)} M_t^{t/(1-t)}$. The endpoint $t=1/2$
 follows directly.
 
-Select dyadic $t$ from $t_0\in[h^2/L,2h^2/L)$ up to $1/2$.
-Write $M=1/t_0$, an integer power of two. Give each element of $B$ an
-independent uniform label in $\\{1,2,\\ldots,M\\}$ and let $S_t$ consist of
-the elements with label at most $tM$. Thus each element is retained with
-probability exactly $t$, and the samples are nested.
+Take $t_0=2^{-n}\in[h^2/L,2h^2/L)$ and $t_i=2^it_0$ up to
+$t_{n-1}=1/2$. For each scale $t$ we will find a small subset $S_t$
+which, together with a list computed from it, contains all of $B$.
+For this scale write $D_t=1/t$ and give each element of $B$ an
+independent uniform label in $\{1,2,\ldots,D_t\}$. Retain the elements
+with label 1. Thus each element is retained with probability exactly $t$.
 For any known $S$, define
 $$
  Y_{S,z}(b)=k^{-1}\sum_{a\in P} W(a+b)z^{r_{P,S\setminus\{b\}}(a+b)}
@@ -154,9 +155,10 @@ $$
  \Pr\big[|Y_{S_t,z}(b)-f_b(1-t+tz)|>\lambda_t/4\big]
  \le 4\exp(-k^{1-o(1)}).
 $$
-Thus one labeling works for every scale and every $b$ in the given $B$.
-We may also impose $|S_t|\le2tT$ at every scale by binomial concentration
-and a union bound, using $T\ge k$.
+At this scale the chance of any failure over $b$ is less than $1/2$.
+Markov's inequality gives $|S_t|\le2tT$ with probability at least $1/2$.
+Hence one sample satisfies both conditions. We do this separately for
+each scale.
 
 For any $S$ of size at most $T$, the function
 $z\mapsto Y_{S,z}(b)$ on the unit disc is Lipschitz with constant
@@ -177,14 +179,27 @@ size at most $O((N/k)L^{12}\lambda_t^{-4})$, taking the union over
 net points of those $b\notin S_t$ with
 $|Y_{S_t,z}(b)|\ge\lambda_t/2$.
 
-First specify $S_{t_0}$ naively in $O(t_0 T\log N)=O(T h^2)$
-nats. For each dyadic step specify $S_{2t}\setminus S_t$ from the
-list, with $S_1=B$. Its size is at most $4tT$. The log of the number
-of choices is $O(tT(h+\log(1/t)+h/t))=O(Th)$, using
-$\binom{m}{j}\le(em/j)^j$ and summing up to $4tT$
-(or the bound $2^m$ for a shorter list). There are $O(h)$ steps.
-This proves the claim. Only the existence of one encoding for each
-$B$ was used.
+Include $S_t$ itself in the list. The resulting list contains all
+of $B$, including the next sample $S_{2t}$, whether or not the two samples
+are nested. Set $S_1=B$. A list of size $M$ has at most
+$\exp(w m + M e^{-w})$ subsets of size at most $m$, for any $w\ge0$.
+Indeed each such subset has weight at least $e^{-wm}$, and the sum of
+weights $e^{-w|S|}$ over all subsets is $(1+e^{-w})^M$.
+
+First specify $S_{t_0}$ from $G$ at log cost at most
+$2t_0 T\log N+1=O(T h^2)$ using $w=\log N$. For each dyadic
+step, specify $S_{2t}$ from the enlarged list computed from $S_t$.
+Its size cap is $4tT$, including the last step. The list bound is
+$M\le 2tT+O(T L^{12}(2L)^{4/t})$ since $T\ge N/(2k)$.
+Take $w=32h/t$ so $M e^{-w}\le T$ eventually and the cost per
+step is $O(Th)$. There are $O(h)$ steps. This proves the claimed
+count. Only the existence of one encoding for each $B$ was used.
+
+In the notation of `private_family_count`, take $J=L^2$,
+$A=\sqrt k L$, $c=4L^2/k$, $r=\lambda_t/4$ and $d=r/L^5$.
+The concentration exponent $r^2/(16Tc^2)$ is $k^{1-o(1)}$.
+The net size in `disc_net` is bounded by $(4/d+1)^2$, by choosing one
+point of the closed disc per occupied square of side $d/2$.
 
 ## Replacing shifts on a hidden block
 
@@ -207,8 +222,11 @@ For each nonempty $B$ a word of length $\lceil k^{1/3}\rceil$
 sampled uniformly with replacement from $B$ can approximate all the
 character averages to $k^{-1/8}$ by Hoeffding and a union bound.
 Choose one such word for each $B$. For each word and cardinality use
-one actual set with that description as representative. Include the
-empty set separately.
+one actual set with that description as representative. The empty set
+can be assigned an arbitrary word because its size distinguishes it.
+Thus the family has at most $(T+1)N^{\lceil k^{1/3}\rceil}$ elements.
+In `eventually_approximates`, the total failure bound for one input set
+is $4N\exp(-\lceil k^{1/3}\rceil k^{-1/4}/64)<1$ for large $k$.
 
 Consider a block $Q$, the prefix $P$ before it, and
 $W=\prod_{i>j}U_{Q_i,R_i}$, where $j$ is the block index and
@@ -231,9 +249,9 @@ $$
 since $\log(k/q)=O(h)$. It is impossible if $q>s$.
 
 The finite count in `replacement_failure_count` uses the unnormalized
-row threshold $r=N\\xi/(2k)$ and $e=\\lfloor N k^{-1/5}\\rfloor$. With
+row threshold $r=N\xi/(2k)$ and $e=\lfloor N k^{-1/5}\rfloor$. With
 $I$ indexing the candidates and later assignments, the count of bad
-injective words is at most $|I|\\binom{s}{q}e^q N^{s-q}$ when $q\\le s$,
+injective words is at most $|I|\binom{s}{q}e^q N^{s-q}$ when $q\le s$,
 and zero otherwise. Divide by $N^s$ before conditioning on distinctness.
 
 This estimate survives the union over all candidates for that $P,W$,
