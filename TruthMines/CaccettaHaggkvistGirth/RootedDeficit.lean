@@ -31,6 +31,60 @@ def noIndependentThreeOut (D : Digraph V) (a : V) : Prop :=
   ∀ x y z : V, D.Adj a x → D.Adj a y → D.Adj a z →
     D.nonAdjacentPair x y → D.nonAdjacentPair x z → ¬ D.nonAdjacentPair y z
 
+private theorem no_four_return {D : Digraph V} (hfree : ¬ D.HasCycleAtMost 4)
+    {u v w z : V} (huv : D.Adj u v) (hvw : D.Adj v w) (hwz : D.Adj w z) :
+    ¬ D.Adj z u := by
+  intro hzu
+  have hw : D.IsWalk u u [v, w, z, u] := ⟨huv, hvw, hwz, hzu, rfl⟩
+  obtain ⟨c, hc, hlen⟩ := exists_isCycle_le_of_closedWalk (n := 4) rfl (by simp) hw
+  exact hfree ⟨c, hc, hlen⟩
+
+/-- The packet step used after the pentagon exchange. At a vertex x outside
+the five anchors with sole cycle input f₀, the two following anchors are
+forced outputs. Only the displayed fragment of the induced pentagon is used. -/
+theorem two_outputs_of_single_pentagon_input {D : Digraph V} {a x : V} (f : Fin 5 → V)
+    (hfree : ¬ D.HasCycleAtMost 4) (hind : D.noIndependentThreeOut a)
+    (hax : D.Adj a x) (hf : ∀ i, D.Adj a (f i)) (hsep : ∀ i, x ≠ f i)
+    (hsole : ∀ i, i ≠ 0 → ¬ D.Adj (f i) x) (hux : D.Adj (f 0) x)
+    (h34 : D.Adj (f 3) (f 4)) (h40 : D.Adj (f 4) (f 0))
+    (h13 : D.nonAdjacentPair (f 1) (f 3)) (h24 : D.nonAdjacentPair (f 2) (f 4)) :
+    D.Adj x (f 1) ∧ D.Adj x (f 2) := by
+  have h3 : D.Is3Free := fun h => hfree (h.mono (by decide))
+  have hx3 : D.nonAdjacentPair x (f 3) :=
+    ⟨hsep 3, fun h => no_four_return hfree hux h h34 h40, hsole 3 (by decide)⟩
+  have hx4 : D.nonAdjacentPair x (f 4) :=
+    ⟨hsep 4, fun h => h3.not_triangle hux h h40, hsole 4 (by decide)⟩
+  constructor
+  · by_contra hx
+    exact hind x (f 1) (f 3) hax (hf 1) (hf 3)
+      ⟨hsep 1, hx, hsole 1 (by decide)⟩ hx3 h13
+  · by_contra hx
+    exact hind x (f 2) (f 4) hax (hf 2) (hf 4)
+      ⟨hsep 2, hx, hsole 2 (by decide)⟩ hx4 h24
+
+/-- Exchange step for the capped cycle-input potential. Write the old
+pentagon as u → v → c → e → t → u and replace u by x. If x reaches a *new*
+target y not reached by u, then two untouched anchors already reach y.
+Consequently this target cannot increase the potential capped at two. -/
+theorem two_old_inputs_for_exchange {D : Digraph V} {a u c e t x y : V}
+    (hfree : ¬ D.HasCycleAtMost 4) (hind : D.noIndependentThreeOut a)
+    (hau : D.Adj a u) (hac : D.Adj a c) (hae : D.Adj a e) (hay : D.Adj a y)
+    (huc : D.nonAdjacentPair u c) (hue : D.nonAdjacentPair u e)
+    (hce : D.Adj c e) (het : D.Adj e t) (htx : D.Adj t x)
+    (hux : D.Adj u x) (hxy : D.Adj x y) (huy : ¬ D.Adj u y)
+    (hxc : ¬ D.Adj x c) (hxe : ¬ D.Adj x e) : D.Adj c y ∧ D.Adj e y := by
+  have h3 : D.Is3Free := fun h => hfree (h.mono (by decide))
+  have huy' : D.nonAdjacentPair u y :=
+    ⟨fun h => h3.not_adj_symm hux (h.symm ▸ hxy), huy, h3.not_triangle hux hxy⟩
+  have hey : D.Adj e y := by
+    by_contra he
+    apply hind u e y hau hae hay hue huy'
+    exact ⟨fun h => hxe (h.symm ▸ hxy), he, no_four_return hfree het htx hxy⟩
+  refine ⟨?_, hey⟩
+  by_contra hc
+  apply hind u c y hau hac hay huc huy'
+  exact ⟨fun h => hxc (h.symm ▸ hxy), hc, h3.not_triangle hce hey⟩
+
 variable [Fintype V] [DecidableEq V]
 
 /-- Vertices at directed distance exactly two from the root. -/
@@ -39,7 +93,7 @@ def strictSecondOut (D : Digraph V) [DecidableRel D.Adj] (a : V) : Finset V :=
 
 @[simp] theorem mem_strictSecondOut {D : Digraph V} [DecidableRel D.Adj] {a z : V} :
     z ∈ D.strictSecondOut a ↔ (∃ u, D.Adj a u ∧ D.Adj u z) ∧ z ≠ a ∧ ¬ D.Adj a z := by
-  simp [strictSecondOut, not_or, and_assoc]
+  simp [strictSecondOut, not_or]
 
 /-- Natural multiplicity of a finite set of vertices. Taking every weight to
 be one recovers ordinary vertex counts. -/
@@ -80,6 +134,33 @@ theorem deficit_le_internal_mass {D : Digraph V} [DecidableRel D.Adj]
   change mass w A + s ≤ d at hdef
   change s ≤ mass w T
   omega
+
+/-- Pairwise disjoint first-layer portions of any family of out-rows
+collect the deficit independently. The clean five-cycle in the proof plan
+specializes this to five times the deficit. -/
+theorem packet_count_mul_deficit_le {ι : Type*} [Fintype ι] {D : Digraph V}
+    [DecidableRel D.Adj] (w : V → ℕ) {a : V} {d s : ℕ} (x : ι → V)
+    (ha : ∀ i, D.Adj a (x i)) (hna : ∀ i, ¬ D.Adj (x i) a)
+    (hmin : ∀ i, d ≤ mass w (D.outNeighbors (x i)))
+    (hdef : mass w (D.strictSecondOut a) + s ≤ d)
+    (hd : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (x i) ∩ D.outNeighbors a)
+      (D.outNeighbors (x j) ∩ D.outNeighbors a)) :
+    Fintype.card ι * s ≤ mass w (D.outNeighbors a) := by
+  let rows := fun i => D.outNeighbors (x i) ∩ D.outNeighbors a
+  have hlow (i : ι) : s ≤ mass w (rows i) :=
+    deficit_le_internal_mass w (ha i) (hna i) (hmin i) hdef
+  have hpair : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) rows :=
+    fun i _ j _ hij => hd i j hij
+  have hsub : Finset.univ.biUnion rows ⊆ D.outNeighbors a := by
+    intro v hv
+    obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp hv
+    exact (Finset.mem_inter.mp hi).2
+  calc
+    Fintype.card ι * s = ∑ _i : ι, s := by simp
+    _ ≤ ∑ i : ι, mass w (rows i) := Finset.sum_le_sum (fun i _ => hlow i)
+    _ = mass w (Finset.univ.biUnion rows) := (Finset.sum_biUnion (f := w) hpair).symm
+    _ ≤ mass w (D.outNeighbors a) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
 
 end Digraph
 
