@@ -107,4 +107,42 @@ theorem physicalCenter_quadratic_le_incident_costs (q r : RQuartet)
   (physicalCenter_quadratic_le_incident_weak_minor q r hq hr).trans
     (three_costs _ _ _ d w s hw hs hcoef)
 
+/-- Exact balance at a pair of opposite weak incidences. The difference
+between the principal cost and twice the cap is the product of the two
+rotation-axis coordinates plus four further physical minor squares. -/
+theorem physicalCenter_opposite_weak_balance (q r : RQuartet)
+    (hq : quaternionNormSq q=1) (hr : quaternionNormSq r=1) :
+    let M := realTransition q r
+    2*physicalCenter M + rotationDiagonal q 0*rotationDiagonal r 0 +
+      (selectedMinor M 4)^2 + (selectedMinor M 8)^2 +
+      (selectedMinor M 5)^2 + (selectedMinor M 7)^2 = (selectedMinor M 0)^2 := by
+  dsimp only
+  rw [physicalCenter_realTransition q r hq hr]
+  simp_rw [selectedMinor_unit q r hq hr]
+  have h : 2*realCap q r + rotationDiagonal q 0*rotationDiagonal r 0 +
+      (planeEntry (realRotation q) (realRotation r) 4/2)^2 +
+      (planeEntry (realRotation q) (realRotation r) 8/2)^2 +
+      (planeEntry (realRotation q) (realRotation r) 5/2)^2 +
+      (planeEntry (realRotation q) (realRotation r) 7/2)^2 -
+      (planeEntry (realRotation q) (realRotation r) 0/2)^2 =
+      (quaternionNormSq q-quaternionNormSq r)^2/4 := by
+    simp [realCap, rotationDiagonal, quaternionNormSq, planeEntry, realRotation]
+    ring
+  rw [hq,hr] at h
+  linarith only [h]
+
+/-- If a principal coefficient is at least one half, failure of that
+principal cost alone already forces opposite signs on its two rotation axes. -/
+theorem opposite_axis_sign_of_principal_cost_lt_cap (q r : RQuartet)
+    (hq : quaternionNormSq q=1) (hr : quaternionNormSq r=1)
+    (d : ℝ) (hd : 1/2 ≤ d)
+    (hgap : d*(selectedMinor (realTransition q r) 0)^2 < physicalCenter (realTransition q r)) :
+    rotationDiagonal q 0*rotationDiagonal r 0 < 0 := by
+  have h := physicalCenter_opposite_weak_balance q r hq hr
+  dsimp only at h
+  have hh := mul_le_mul_of_nonneg_right hd (sq_nonneg (selectedMinor (realTransition q r) 0))
+  linarith only [h,hgap,hh,sq_nonneg (selectedMinor (realTransition q r) 4),
+    sq_nonneg (selectedMinor (realTransition q r) 8),sq_nonneg (selectedMinor (realTransition q r) 5),
+    sq_nonneg (selectedMinor (realTransition q r) 7)]
+
 end TruthMines.MarcusDeOliveiraOrderFour
