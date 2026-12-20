@@ -12,8 +12,9 @@ $$
 For every $n$ we also obtain
 $0\le 3(M(n)+n)-n^2\le 2\cdot 10^{56}$.
 The numerical thresholds were chosen for ease of verification.
-We do not determine the exceptional sizes. For example, the seven points
-$\{0,3,6,8,9,12,18\}$ give 11 copies, whereas the eventual formula gives 10.
+The full set of exceptional sizes remains open. The theorem
+`seven_exception` checks that the seven points $\{0,3,6,8,9,12,18\}$ give 11
+copies, whereas the eventual formula gives 10.
 
 [Main.lean](Main.lean) contains `eventual_exact` and `bounded_remainder` in
 `TruthMines.AffineTriples`. The definition of `extremal` in [Basic.lean](Basic.lean)
@@ -103,9 +104,21 @@ $$
 The additive $1/4$ per rectangle makes the homogeneous cyclic estimates
 insufficient on their own.
 
-Translate the middle set so the shift becomes $4j$. The middle and last
-endpoints now have the same parity. Write $x\le y$ for the two parity
-masses of $X$, $a,b$ for their triples of masses modulo three, and
+We may now assume $W>Z>0$ and $3\nmid j$. Replace $Y$ by $Y-j$ so
+the shift becomes $4j$. The middle and last points now have the same
+parity. If $X$ lies in one parity $q$, discard the other parity from
+the translated middle set. Apply $u\mapsto (u-q)/2$ to the retained
+points in both sets and divide the shift by two. This preserves $W$,
+$D(X)$ and the shifted count. The middle size can only decrease, so
+the new excess bounds the original from above. The endpoint diameter
+strictly decreases since $W\ge2$. The full transfer, including the
+allowance depending on $Z$, is in [Halves.lean](Halves.lean). If no
+middle points remain, the shifted count is zero. Otherwise repeat the
+normalization as needed.
+
+For the following comparisons **both endpoint parities are populated**.
+Write $0<x\le y$ for the two parity masses of $X$,
+$a,b$ for their triples of masses modulo three, and
 $D_1,D_2$ for the deficits on those parities. The signed quantity
 
 $$
@@ -118,7 +131,7 @@ and last points occupy opposite residues modulo four within the smaller
 parity, giving at most $x^2/2$ pairs. See [ParityGap.lean](ParityGap.lean).
 
 The scalar comparisons strengthen Lemmas 4.1 and 4.2 of the cyclic proof.
-Here $W=x+y>Z$, and $h=2(W-Z)/3$ is the common price of a middle point.
+Here $W=x+y>Z>0$, and $h=2(W-Z)/3$ is the common price of a middle point.
 
 * For $h\le x$, pool the three trits in each parity via supporting linear
   forms in the pair products. The completed squares in [Low.lean](Low.lean)
@@ -182,8 +195,13 @@ and [PaidTriple.lean](PaidTriple.lean) give the accounting for all three pairs.
 
 ### Resolving the last unit
 
-Run the estimates again with $W\ge10^{80}$ and $Z>0$.
-At high price the strict margins give $E_j\le-10^{60}$.
+Run the estimates again with $W\ge10^{80}$ and $Z>0$. Use the endpoint
+bound for $W\le Z$. For $W>Z$ first apply the parity reduction above
+as in [SharpShift.lean](SharpShift.lean). If this removes the entire
+middle set, the original count vanishes, and $B(W,Z)\ge W$ together
+with $-D(X)/2\le L$ gives $E_j\le-10^{60}$. Otherwise the following
+estimates concern the reduced sets, with $0<x\le y$ and $W>Z>0$.
+At high price the strict margins then give $E_j\le-10^{60}$.
 At low price an excess above that level still forces nearly uniform trits.
 A nonempty scarce parity is now impossible because its gap would exceed
 the absolute deficit allowances. The six cells are therefore populated.
@@ -232,5 +250,5 @@ modified scalar statements, and their proofs. No cyclic transfer theorem
 or external result is assumed. The integer recurrence, loss estimates,
 rounding argument and endpoint constructions are proved here.
 
-To build the two entry points, run `lake build TruthMines.AffineTriples.Main`.
-Both use only `propext`, `Classical.choice` and `Quot.sound`.
+To build the entry points, run `lake build TruthMines.AffineTriples.Main`.
+They use only `propext`, `Classical.choice` and `Quot.sound`.

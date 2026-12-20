@@ -35,4 +35,12 @@ theorem eventual_exact (n : ℕ) (hn : 10^84 ≤ n) :
     exact_mod_cast (show 3*((extremal n:ℝ)+n) ≤ (n:ℝ)^2+3 by linarith only [H])
   omega
 
+/-- The eventual formula fails at seven, by the known seven-point example. -/
+theorem seven_exception : 7^2/3 + 1 < extremal 7 + 7 := by
+  let A : Finset ℤ := {0,3,6,8,9,12,18}
+  have hw : A.card = 7 := by decide
+  have hc : copies A = 11 := by decide
+  have hl : 11 ≤ extremal 7 := le_csSup (copies_bounded 7) ⟨A,hw,hc.symm⟩
+  omega
+
 end TruthMines.AffineTriples
