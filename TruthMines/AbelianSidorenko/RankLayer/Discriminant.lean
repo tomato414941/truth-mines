@@ -1,5 +1,6 @@
 /- Adapted from openai/math, Lean family 161 (Apache-2.0).
-Imports changed for the local module tree and Mathlib version. -/
+Imports changed for the local module tree and Mathlib version.
+Omitted the original general-host target. -/
 import TruthMines.AbelianSidorenko.RankLayer.Tail
 
 namespace OAI
@@ -252,15 +253,6 @@ theorem matrix_rank_neg (M : Matrix n n K) : (-M).rank = M.rank := by
   rw [map_neg, LinearMap.range_neg]
 
 end MatrixForms
-end SidorenkoCounterexample
-
-namespace SidorenkoCounterexample
-
-
-def MainClaim : Prop := ∃ n : ℕ, 0 < n ∧ ∃ G : SimpleGraph (Fin n),
-    (∃ u v, G.Adj u v) ∧ homDensity H G < (edgeDensity G) ^ 66
-
-
 end SidorenkoCounterexample
 
 namespace SidorenkoCounterexample

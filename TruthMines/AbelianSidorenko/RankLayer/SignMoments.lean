@@ -508,7 +508,7 @@ theorem matrix_combination_form_rank (t : I → K) (Q : I → SymMatrix K N) :
 
 theorem matrix_low_rank_span_bound (s : ℕ) (hs : s ≤ N) :
     uniformMean (fun Q : I → SymMatrix K N => if ∃ t : I → K, t≠0 ∧
-      (∑ i, t i • (Q i).val).rank ≤ s then 1 else 0)  ≤ 
+      (∑ i, t i • (Q i).val).rank ≤ s then 1 else 0)  ≤
       (Fintype.card K : ℝ)^(Fintype.card I) *
         (2^(N-s)/(Fintype.card K : ℝ)^((N-s+1).choose 2)) := by
   classical
@@ -536,7 +536,7 @@ noncomputable def minorBadBound (N s : ℕ) (q : ℝ) : ℝ :=
   (s : ℝ)*N/q + q^s*(2^(N-s)/q^((N-s+1).choose 2))
 
 theorem badMinors_bound (hN : Fintype.card I ≤ N) :
-    uniformMean (fun M : I → SymMatrix K N => if goodMinors M then 0 else 1)  ≤ 
+    uniformMean (fun M : I → SymMatrix K N => if goodMinors M then 0 else 1)  ≤
       minorBadBound N (Fintype.card I) (Fintype.card K) := by
   classical
   let P (Q : I → SymMatrix K N) : Prop := ∃ t : I → K, t≠0 ∧
@@ -546,7 +546,7 @@ theorem badMinors_bound (hN : Fintype.card I ≤ N) :
   have he (M : I → SymMatrix K N) (hM : ∀ i, (M i).val.det≠0) (i : I) :
       (e M i).val=(M i).val⁻¹ := by simp [e,symmetricInverseEquiv,symmetricInverse,hM i]
   have hp (M : I → SymMatrix K N) :
-      (if goodMinors M then (0 : ℝ) else 1)  ≤ 
+      (if goodMinors M then (0 : ℝ) else 1)  ≤
         (∑ i, if (M i).val.det=0 then 1 else 0)+(if P (e M) then 1 else 0) := by
     by_cases hg : goodMinors M
     · simp only [ite_eq_left hg]; positivity
@@ -571,11 +571,11 @@ theorem badMinors_bound (hN : Fintype.card I ≤ N) :
         exact hb.trans (le_add_of_nonneg_right (by positivity))
   apply (uniformMean_mono hp).trans
   rw [uniformMean_add,uniformMean_sum]
-  have hs (i : I) : uniformMean (fun M : I → SymMatrix K N => if (M i).val.det=0 then (1 : ℝ) else 0)  ≤ 
+  have hs (i : I) : uniformMean (fun M : I → SymMatrix K N => if (M i).val.det=0 then (1 : ℝ) else 0)  ≤
       (N : ℝ)/(Fintype.card K : ℝ) := by
     rw [uniformMean_coordinate i (fun A : SymMatrix K N => if A.val.det = 0 then (1 : ℝ) else 0)]
     exact symmetricSingularProb_bound (K := K) N
-  have hb : uniformMean (fun M => if P (e M) then (1 : ℝ) else 0)  ≤ 
+  have hb : uniformMean (fun M => if P (e M) then (1 : ℝ) else 0)  ≤
       (Fintype.card K : ℝ)^(Fintype.card I) *
         (2^(N-Fintype.card I)/(Fintype.card K : ℝ)^((N-Fintype.card I+1).choose 2)) := by
     rw [←Function.comp_def (fun M => if P M then (1 : ℝ) else 0) e,uniformMean_equiv]

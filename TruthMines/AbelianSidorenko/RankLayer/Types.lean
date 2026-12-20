@@ -1,5 +1,6 @@
 /- Adapted from openai/math, Lean family 161 (Apache-2.0).
-Imports changed for the local module tree and Mathlib version. -/
+Imports changed for the local module tree and Mathlib version.
+Omitted the vertex-type pinning helpers and unused kernel lemmas. -/
 import TruthMines.AbelianSidorenko.RankLayer.Coefficients
 
 namespace OAI
@@ -127,66 +128,7 @@ lemma inactiveLaw_zero (α : Finset K) (hα : α≠∅) : inactiveLaw.mean (acti
 lemma inactiveLaw_moment (α β : Finset K) : activationMoment inactiveLaw α β=if α=∅ ∧ β=∅ then 1 else 0 := by
   simp only [activationMoment,inactiveLaw,FiniteLaw.mean_dirac,inactivePhi]
   by_cases hα : α=∅ <;> by_cases hβ : β=∅ <;> simp [hα,hβ]
-noncomputable def thinnedLaw (p : FiniteLaw (Activation K)) (lam : ℝ) (hlam : 0≤lam) (hlam1 : lam≤1) :=
-  FiniteLaw.mixture p inactiveLaw lam hlam hlam1
-lemma thinnedLaw_zero (p : FiniteLaw (Activation K)) (hp : ∀ α,α≠∅ → p.mean (activationPhi α)=0)
-    (lam : ℝ) (hlam : 0≤lam) (hlam1 : lam≤1) (α : Finset K) (hα : α≠∅) :
-    (thinnedLaw p lam hlam hlam1).mean (activationPhi α)=0 := by
-  rw [thinnedLaw,FiniteLaw.mean_mixture,hp α hα,inactiveLaw_zero α hα]; ring
-lemma thinnedLaw_active (p : FiniteLaw (Activation K)) (lam : ℝ) (hlam : 0≤lam) (hlam1 : lam≤1)
-    (α β : Finset K) (hα : α≠∅) :
-    activationMoment (thinnedLaw p lam hlam hlam1) α β=lam*activationMoment p α β := by
-  unfold activationMoment thinnedLaw
-  rw [FiniteLaw.mean_mixture]
-  have hz : inactiveLaw.mean (fun z : Activation K => activationPhi α z*activationPhi β z)=0 := by
-    change activationMoment inactiveLaw α β=0
-    simp only [inactiveLaw_moment,hα,false_and,ite_false]
-  rw [hz]; ring
-lemma activeCoefficient_scaling (p : ActCorner → FiniteLaw (Activation K)) (lam : ActCorner → ℝ)
-    (hlam : ∀ k,0≤lam k) (hlam1 : ∀ k,lam k≤1) :
-    activeCoefficient (fun k => activationMoment (thinnedLaw (p k) (lam k) (hlam k) (hlam1 k)))=
-      (∏ k,lam k)*activeCoefficient (fun k => activationMoment (p k)) := by
-  unfold activeCoefficient
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl; intro α hα
-  have ha := (mem_nonemptyLabels α).mp hα
-  unfold labelProduct
-  simp_rw [thinnedLaw_active _ _ _ _ _ _ (ha _),Finset.prod_mul_distrib]
-lemma activeCoefficient_inactive (p : ActCorner → FiniteLaw (Activation K)) (k : ActCorner)
-    (hk : p k=inactiveLaw) : activeCoefficient (fun k => activationMoment (p k))=0 := by
-  unfold activeCoefficient
-  apply Finset.sum_eq_zero; intro α hα
-  have ha := (mem_nonemptyLabels α).mp hα
-  unfold labelProduct
-  apply Finset.prod_eq_zero (Finset.mem_univ k)
-  dsimp only
-  rw [hk,inactiveLaw_moment]
-  simp only [ha,false_and,ite_false]
 end Types
-noncomputable def basePairLaw (a : Fin 13) (b : Fin 22) : FiniteLaw (Activation ActCorner) :=
-  if a=faceVertex b 0 then cornerLaw (b,0) else
-    if a=faceVertex b 1 then cornerLaw (b,1) else
-      if a=faceVertex b 2 then cornerLaw (b,2) else inactiveLaw
-lemma basePairLaw_corner (k : ActCorner) : basePairLaw (cornerPoint k) k.1=cornerLaw k := by
-  obtain ⟨j,k⟩ := k
-  have hinj := faceVertex_injective j
-  have h01 : faceVertex j 1≠faceVertex j 0 := fun h => (by decide : (1:Fin 3)≠0) (hinj h)
-  have h20 : faceVertex j 2≠faceVertex j 0 := fun h => (by decide : (2:Fin 3)≠0) (hinj h)
-  have h21 : faceVertex j 2≠faceVertex j 1 := fun h => (by decide : (2:Fin 3)≠1) (hinj h)
-  fin_cases k <;> simp [basePairLaw,cornerPoint,h01,h20,h21]
-lemma basePairLaw_zero (a : Fin 13) (b : Fin 22) (α : Finset ActCorner) (hα : α≠∅) :
-    (basePairLaw a b).mean (activationPhi α)=0 := by
-  unfold basePairLaw; split
-  · exact cornerLaw_zero _ α hα
-  · split
-    · exact cornerLaw_zero _ α hα
-    · split
-      · exact cornerLaw_zero _ α hα
-      · exact inactiveLaw_zero α hα
-lemma basePairLaw_identity : activeCoefficient (fun k => activationMoment (basePairLaw (cornerPoint k) k.1))= -(1/4:ℝ)^66 := by
-  simp only [basePairLaw_corner]
-  exact identity_activeCoefficient
-lemma cornerPoint_surjective : Function.Surjective cornerPoint := by decide
 end SidorenkoCounterexample
 
 end
@@ -206,21 +148,6 @@ noncomputable def typeMapLaw (π : FiniteLaw A) (ν : FiniteLaw B) : FiniteLaw (
   (FiniteLaw.independent (fun _ => π)).prod (FiniteLaw.independent (fun _ => ν))
 noncomputable def averagedCoefficient (π : FiniteLaw A) (ν : FiniteLaw B) (p : A → B → FiniteLaw (Activation K)) : ℝ :=
   (typeMapLaw π ν).mean (fun ab => typedCoefficient p ab.1 ab.2)
-omit [Fintype A] [Fintype B] in
-lemma typedCoefficient_thinned (p : A → B → FiniteLaw (Activation K)) (lam : A → B → ℝ)
-    (h0 : ∀ a b,0≤lam a b) (h1 : ∀ a b,lam a b≤1) (a : Fin 13 → A) (b : Fin 22 → B) :
-    typedCoefficient (fun a b => thinnedLaw (p a b) (lam a b) (h0 a b) (h1 a b)) a b=
-      (∏ k : ActCorner,lam (a (cornerPoint k)) (b k.1))*typedCoefficient p a b :=
-  activeCoefficient_scaling _ _ _ _
-omit [Fintype A] [Fintype B] in
-lemma typedCoefficient_inactive_left (p : A → B → FiniteLaw (Activation K)) (a : Fin 13 → A)
-    (b : Fin 22 → B) (i : Fin 13) (hi : ∀ j,p (a i) j=inactiveLaw) : typedCoefficient p a b=0 := by
-  obtain ⟨k,hk⟩ := cornerPoint_surjective i
-  exact activeCoefficient_inactive _ k (by rw [hk]; exact hi _)
-omit [Fintype A] [Fintype B] in
-lemma typedCoefficient_inactive_right (p : A → B → FiniteLaw (Activation K)) (a : Fin 13 → A)
-    (b : Fin 22 → B) (j : Fin 22) (hj : ∀ i,p i (b j)=inactiveLaw) : typedCoefficient p a b=0 :=
-  activeCoefficient_inactive _ (j,0) (hj _)
 end Typed
 end SidorenkoCounterexample
 
@@ -241,15 +168,6 @@ noncomputable def bipartiteMoment (π : FiniteLaw X) (ν : FiniteLaw Y) (W : X �
   (FiniteLaw.independent (fun _ : Fin 13 => π)).mean (fun x =>
     (FiniteLaw.independent (fun _ : Fin 22 => ν)).mean (fun y =>
       ∏ k : ActCorner,W (x (cornerPoint k)) (y k.1)))
-lemma bipartiteMoment_nonneg (π : FiniteLaw X) (ν : FiniteLaw Y) (W : X → Y → ℝ)
-    (hW : ∀ x y,0≤W x y) : 0≤bipartiteMoment π ν W :=
-  FiniteLaw.mean_nonneg _ (fun _ => FiniteLaw.mean_nonneg _ (fun _ => Finset.prod_nonneg (fun _ _ => hW _ _)))
-lemma bipartiteMoment_congr (π : FiniteLaw X) (ν : FiniteLaw Y) {W Z : X → Y → ℝ}
-    (h : ∀ x y,W x y=Z x y) : bipartiteMoment π ν W=bipartiteMoment π ν Z := by
-  unfold bipartiteMoment
-  apply FiniteLaw.mean_congr; intro x
-  apply FiniteLaw.mean_congr; intro y
-  exact Finset.prod_congr rfl fun k _ => h _ _
 lemma bipartiteMoment_typed (π : FiniteLaw A) (ν : FiniteLaw B) (σ : FiniteLaw X) (τ : FiniteLaw Y)
     (W : A × X → B × Y → ℝ) :
     bipartiteMoment (π.prod σ) (ν.prod τ) W=
@@ -366,11 +284,6 @@ lemma typedMatrixKernel_mean (r : ℕ) (hr : 0<r) (hF : ringChar F≠2)
     rw [FiniteLaw.mean_swap]
     simp only [FiniteLaw.mean_uniform,typedMatrixKernel,activationMatrixKernel_mean r hr hF,uniformMean_const]
   simp only [h,FiniteLaw.mean_const]
-omit [Fintype A] [Fintype B] in
-lemma typedMatrixKernel_transpose (r : ℕ) (p : A → B → FiniteLaw (Activation K))
-    (x : A × (K → SymMatrix F (2*(2*r)))) (y : B × (K → SymMatrix F (2*(2*r)))) :
-    typedMatrixKernel (2*r) p x y=typedMatrixKernel (2*r) (fun b a => p a b) y x :=
-  activationMatrixKernel_symm r _ _ _
 end TypedMatrix
 lemma typedMatrixKernel_tendsto {A B K : Type*} [Fintype A] [Fintype B] [Fintype K] [DecidableEq K]
     (r : ℕ) (hl : singularTailThreshold≤2*(2*r)) (π : FiniteLaw A) (ν : FiniteLaw B)

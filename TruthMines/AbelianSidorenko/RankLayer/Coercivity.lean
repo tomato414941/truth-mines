@@ -1,5 +1,6 @@
 /- Adapted from openai/math, Lean family 161 (Apache-2.0).
-Imports changed for the local module tree and Mathlib version. -/
+Imports changed for the local module tree and Mathlib version.
+The TailBox Fintype instance now uses an explicit equivalence. -/
 import TruthMines.AbelianSidorenko.RankLayer.Planted
 
 namespace OAI

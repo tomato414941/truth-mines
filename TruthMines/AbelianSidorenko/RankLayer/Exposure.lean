@@ -721,7 +721,7 @@ variable {K E : Type*} [Field K] [AddCommGroup E] [Module K E] [Fintype K] [Fini
   have h := Finset.prod_le_prod₀ (s:=Finset.univ) (fun _i : Fin k => fun _ => pow_nonneg hq0.le k)
     (fun i _ => hp i)
   rw [IndependentTuple,card_linearIndependent (by omega),hE,Nat.cast_prod]
-  simp only [Nat.cast_sub (hle _),Nat.cast_pow] 
+  simp only [Nat.cast_sub (hle _),Nat.cast_pow]
   simpa only [Finset.prod_const,Finset.card_univ,Fintype.card_fin,←pow_mul,Finset.prod_mul_distrib] using h
 
 variable (ω : LinearMap.BilinForm K E)
