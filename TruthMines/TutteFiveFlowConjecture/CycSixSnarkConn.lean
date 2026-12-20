@@ -28,7 +28,7 @@ namespace TruthMines.TutteFiveFlowConjecture
 open scoped BigOperators
 open TruthMines.TutteFiveFlowUnitVectors
 
-attribute [local irreducible] instFintypeSnarkV instFintypeSnarkE
+attribute [local irreducible] instFintypeSnarkV
   instFintypeCycEdge instFintypeRemEdge instFintypeCycSnarkV instFintypeCycSnarkE
 
 /-! ### Part 1: Strict Forest Certificate on `RemEdge b` and Leaf-Peeling on `ContainsCycleIn` -/

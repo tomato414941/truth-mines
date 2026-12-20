@@ -25,7 +25,7 @@ open scoped BigOperators
 open TruthMines.TutteFiveFlowUnitVectors
 
 attribute [local irreducible]
-  instFintypeSnarkV instFintypeSnarkE
+  instFintypeSnarkV
   instFintypeCycEdge instFintypeRemEdge
   instFintypeCycSnarkV instFintypeCycSnarkE
 
