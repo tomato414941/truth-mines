@@ -17,11 +17,11 @@ curves with everywhere good or potentially good reduction (`∀ p, p.Prime → �
 * `transcendental_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), every
   `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, `bsdRegulator W P` is
   transcendental over `ℚ` (resolving over `ℚ` the elliptic regulator transcendence problem posed by
-  J. H. Silverman, MathOverflow #291723, 2018).
+  `user19475` and answered by J. H. Silverman, MathOverflow #291723, 2018).
 * `transcendental_neronTateHeight`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) and every
   non-torsion point `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`), `neronTateHeight W P` is
   transcendental over `ℚ` (resolving over `ℚ` the canonical height transcendence problem posed by
-  J. H. Silverman, MathOverflow #56331, 2011/2013).
+  `SGP`, MathOverflow #56331, 2011).
 * `transcendental_realPeriod_mul_bsdRegulator`: for every `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`),
   every `r ≥ 1`, and every `ℤ`-linearly independent `P : Fin r → W.toAffine.Point`, the Strong-BSD /
   Kontsevich–Zagier / Bloch–Kato archimedean leading factor `realPeriod W * bsdRegulator W P` is
@@ -29,10 +29,11 @@ curves with everywhere good or potentially good reduction (`∀ p, p.Prime → �
 * `algebraicIndependent_realPeriod_pi` and `transcendental_realPeriod`: Chudnovsky's theorem
   `AlgebraicIndependent ℚ ![realPeriod W, Real.pi]` for **every** elliptic curve `W / ℚ` (including
   rank `0`).
-* `mordell17_bsdRegulator_and_archimedeanFactor_transcendental`: explicit rank-`2` CM non-vacuity
+* `mordell17_bsdRegulator_and_archimedeanFactor_transcendental`: explicit rank-`2` CM subgroup
   witness on the classical Mordell curve `y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`,
   `∀ p, p.Prime → ‖j‖_p ≤ 1`) with `ℤ`-linearly independent rational points `P₁ = (-2, 3)` and
-  `P₂ = (-1, 4)`.
+  `P₂ = (-1, 4)` (establishing rank `≥ 2` and transcendence of the rank-`2` subgroup regulator
+  Gram determinant and its product with `realPeriod`, without asserting a full Mordell–Weil basis).
 -/
 
 @[expose] public section
@@ -547,11 +548,11 @@ theorem transcendental_realPeriod (W : WeierstrassCurve ℚ) [W.IsElliptic] :
 
 end MainUniversalTheorems
 
-/-! ## Section 2: Explicit Rank-`2` CM Non-Vacuity Witness on `y² = x³ + 17` (`j = 0`) -/
+/-! ## Section 2: Explicit Rank-`2` CM Subgroup Witness on `y² = x³ + 17` (`j = 0`) -/
 
 section RankTwoCmMordell17Witness
 
-/-- Classical rank-`2` CM Mordell elliptic curve `E₁₇ : y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`,
+/-- Classical CM Mordell elliptic curve `E₁₇ : y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`,
 everywhere potentially good reduction `∀ p, p.Prime → ‖j(E₁₇)‖_p ≤ 1`). -/
 abbrev mordell17Curve : WeierstrassCurve ℚ :=
   shortWeierstrassCurve ((0 : ℤ) : ℚ) ((17 : ℤ) : ℚ)
@@ -561,31 +562,31 @@ instance mordell17Curve_isElliptic : mordell17Curve.IsElliptic := by
   norm_num [mordell17Curve, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
     WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
 
-/-- First generator `P₁ = (-2, 3) ∈ E₁₇(ℚ)` (`(-2)³ + 17 = 9 = 3²`). -/
+/-- First rational point `P₁ = (-2, 3) ∈ E₁₇(ℚ)` (`(-2)³ + 17 = 9 = 3²`). -/
 def mordell17Point1 : mordell17Curve.toAffine.Point :=
   Point.some (-2) 3 ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
     (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
 
-/-- Second generator `P₂ = (-1, 4) ∈ E₁₇(ℚ)` (`(-1)³ + 17 = 16 = 4²`). -/
+/-- Second rational point `P₂ = (-1, 4) ∈ E₁₇(ℚ)` (`(-1)³ + 17 = 16 = 4²`). -/
 def mordell17Point2 : mordell17Curve.toAffine.Point :=
   Point.some (-1) 4 ((mordell17Curve.toAffine.equation_iff_nonsingular).mp
     (by norm_num [WeierstrassCurve.Affine.equation_iff, mordell17Curve, shortWeierstrassCurve]))
 
-theorem mordell17Curve_j_eq_zero : mordell17Curve.j = 0 := by
+private theorem mordell17Curve_j_eq_zero : mordell17Curve.j = 0 := by
   norm_num [mordell17Curve, shortWeierstrassCurve, WeierstrassCurve.j, WeierstrassCurve.c₄,
     WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
     WeierstrassCurve.b₈]
 
 /-- `mordell17Curve` has `‖j‖_p = 0 ≤ 1` at **every** prime `p` (completely outside the scope of
 multiplicative-reduction hypotheses `1 < ‖j‖_p`). -/
-theorem mordell17_everywhere_potentially_good (p : ℕ) [Fact p.Prime] :
+private theorem mordell17_everywhere_potentially_good (p : ℕ) [Fact p.Prime] :
     ‖(mordell17Curve.map (algebraMap ℚ ℚ_[p])).j‖ ≤ 1 := by
   rw [WeierstrassCurve.map_j, mordell17Curve_j_eq_zero, map_zero, norm_zero]
   norm_num
 
 /-- `E₁₇(ℚ)` has trivial `2`-torsion (`(2 : ℕ) • T = 0 → T = 0`), since `x³ + 17 = 0` has no
 rational root. -/
-theorem mordell17_two_torsion_trivial (T : mordell17Curve.toAffine.Point)
+private theorem mordell17_two_torsion_trivial (T : mordell17Curve.toAffine.Point)
     (h2 : (2 : ℕ) • T = 0) : T = 0 := by
   rcases T with _ | ⟨x, y, hns⟩
   · rfl
@@ -634,7 +635,7 @@ theorem mordell17_two_torsion_trivial (T : mordell17Curve.toAffine.Point)
 /-- Unconditional Lean proof of `ℤ`-linear independence of `P₁ = (-2, 3)` and `P₂ = (-1, 4)` on
 `y² = x³ + 17`, combining `shortDenPrimeSubgroup 0 17 5`, `shortDenPrimeSubgroup 0 17 2`, and
 `mordell17_two_torsion_trivial`. -/
-theorem mordell17_points_linearIndependent :
+private theorem mordell17_points_linearIndependent :
     LinearIndependent ℤ (![mordell17Point1, mordell17Point2] :
       Fin 2 → mordell17Curve.toAffine.Point) := by
   let P₁ := mordell17Point1
@@ -849,17 +850,22 @@ theorem mordell17_points_linearIndependent :
   · exact hc0
   · exact hc1
 
-/-- **Explicit Rank-`2` CM Non-Vacuity Corollary on `y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`)**:
-Even though `y² = x³ + 17` has `‖j‖_p = 0 ≤ 1` at every prime `p`,
+/-- **Explicit Rank-`2` CM Subgroup Witness on `y² = x³ + 17` (`j = 0`, CM by `ℤ[ζ₃]`)**:
+Even though `y² = x³ + 17` has `‖j‖_p = 0 ≤ 1` at every prime `p`, the `ℤ`-linearly independent
+rational points `mordell17Point1 = (-2, 3)` and `mordell17Point2 = (-1, 4)` generate a rank-`2`
+free subgroup of `E(ℚ)` (witnessing rank `≥ 2` without asserting a full Mordell–Weil basis), and:
 1. `![realPeriod mordell17Curve, Real.pi, bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]]`
    is algebraically independent over `ℚ`;
-2. the rank-`2` Birch–Swinnerton-Dyer regulator
+2. the rank-`2` subgroup Néron–Tate regulator Gram determinant
    `bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]` is transcendental over `ℚ`;
 3. the Strong-BSD / Kontsevich–Zagier / Bloch–Kato archimedean leading factor
    `realPeriod mordell17Curve * bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]`
    is transcendental over `ℚ`. -/
 theorem mordell17_bsdRegulator_and_archimedeanFactor_transcendental :
-    AlgebraicIndependent ℚ
+    (∀ (p : ℕ) [Fact p.Prime], ‖(mordell17Curve.map (algebraMap ℚ ℚ_[p])).j‖ ≤ 1) ∧
+      LinearIndependent ℤ
+        (![mordell17Point1, mordell17Point2] : Fin 2 → mordell17Curve.toAffine.Point) ∧
+      AlgebraicIndependent ℚ
         ![realPeriod mordell17Curve,
           Real.pi,
           bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]] ∧
@@ -868,7 +874,9 @@ theorem mordell17_bsdRegulator_and_archimedeanFactor_transcendental :
       Transcendental ℚ
         (realPeriod mordell17Curve *
           bsdRegulator mordell17Curve ![mordell17Point1, mordell17Point2]) :=
-  ⟨algebraicIndependent_realPeriod_pi_bsdRegulator mordell17Curve (by decide : 0 < 2)
+  ⟨fun p _ ↦ mordell17_everywhere_potentially_good p,
+    mordell17_points_linearIndependent,
+    algebraicIndependent_realPeriod_pi_bsdRegulator mordell17Curve (by decide : 0 < 2)
       mordell17_points_linearIndependent,
     transcendental_bsdRegulator mordell17Curve (by decide : 0 < 2)
       mordell17_points_linearIndependent,
