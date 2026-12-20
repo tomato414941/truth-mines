@@ -1,8 +1,10 @@
-import Mathlib.Topology.MetricSpace.Defs
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.Topology.MetricSpace.Defs
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Metric distortion with aggregate pairwise comparisons and individual ballot prefixes
@@ -12,6 +14,8 @@ no restrictions on the rule. In particular we make no neutrality or anonymity as
 See Charikar and Ramakrishnan, *Metric Distortion Bounds for Randomized Social Choice*
 (SODA 2022), §7, for the pairwise matrix plus plurality question.
 -/
+
+@[expose] public section
 
 namespace TruthMines.MetricVoting
 
