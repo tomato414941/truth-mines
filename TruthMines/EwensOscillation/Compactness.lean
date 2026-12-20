@@ -1,11 +1,15 @@
-import Mathlib.Analysis.Complex.Schwarz
-import Mathlib.Analysis.Complex.LocallyUniformLimit
+module
+
+public import Mathlib.Analysis.Complex.Schwarz
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 For uniformly bounded holomorphic functions, pointwise ultralimits are
 holomorphic. The Schwarz estimate gives the local uniformity needed to
 pass to the limit. The ultrafilter lets us compare two subsequences.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace EwensOscillation

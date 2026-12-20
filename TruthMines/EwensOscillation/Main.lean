@@ -1,6 +1,8 @@
-import TruthMines.EwensOscillation.Compactness
-import TruthMines.EwensOscillation.Transform
-import Mathlib.Analysis.Analytic.IsolatedZeros
+module
+
+public import TruthMines.EwensOscillation.Compactness
+public import TruthMines.EwensOscillation.Transform
+public import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Oscillation for the Ewens invariant-set problem
@@ -10,6 +12,8 @@ the complex parameter. Their analytic limits agree at any log parameter
 with a positive constant equivalent. The identity theorem forces those
 points to be isolated in a strip of bounded normalized probabilities.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace EwensOscillation

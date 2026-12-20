@@ -1,10 +1,14 @@
-import TruthMines.EwensOscillation.Model
-import Mathlib.Analysis.Complex.LocallyUniformLimit
+module
+
+public import TruthMines.EwensOscillation.Model
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
 /-!
 The frequencies in the holomorphic extension all belong to a single
 translate of the integers. Translation by 2πi detects the translate.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace EwensOscillation

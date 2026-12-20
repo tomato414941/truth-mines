@@ -1,4 +1,7 @@
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+module
+
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Oscillation of Ewens invariant-set probabilities
@@ -7,6 +10,8 @@ We work in the limiting Poisson model of Burnette (arXiv:2611.41875, §6).
 The parameter is θ = exp s. The normalization is the reciprocal of the
 order in Proposition 4.17, with log k in place of 1 + log k.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace EwensOscillation
