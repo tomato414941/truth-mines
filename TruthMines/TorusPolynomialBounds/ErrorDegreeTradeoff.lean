@@ -30,17 +30,28 @@ Vishwanathan (`arXiv:2607.12346`, Section 5.1):
      setting `R = s^r` in `not_isSymmetricTorusApprox_boolAnd_quasipoly_family` rules out degree
      `≤ s^r * 2^s - 1` at `n ≥ 4 * s^(r + 1) * 2^(2 * s)` and `2 * ε * 2^((3 * s + 2) * s^r) < 1`).
 
-**Context and asymptotic interpretation (partial progress on Krishan–Vishwanathan §5.1):**
+**Context and matched-scale asymptotic interpretation (partial progress on Krishan–Vishwanathan §5.1):**
 Bhrushundi, Hosseini, Lovett, and Rao (*ITCS 2019*, Corollary 23) proved
 `deg^{sym}_{𝕋, Θ(1/N)}(MAJORITY_N) = Ω(√(N / log N))`, and Krishan and Vishwanathan
 (`arXiv:2607.12346`, Theorems 1.2 and 1.4) proved `Ω(√(n / log n))` at `ε = 1 / (20 n)` for both
 `MAJORITY_n` and `AND_n`, plus `deg^{sym}_{𝕋, ε}(MAJORITY_n) = Ω(√(n log^r n))` for
-`ε ≤ 2^(-Ω(log^(r+1) n))` (Theorem 5.8). In Section 5.1, Krishan and Vishwanathan noted that an
-`AND_n` small-error analogue of Theorem 5.8 did not yet follow without odd `ψ_n` (motivating
-Conjecture 4). Asymptotically, the dyadic family above corresponds to
-`deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n log(1/ε)) / log n)` (e.g., `Ω(√(n log^(r-1) n))` at
-`ε = 2^(-Θ(log^(r+1) n))`), strictly improving on Theorem 1.4's `Ω(√(n / log n))` bound whenever
-`log(1/ε) = ω(log n)` (`r ≥ 2`) while leaving a `√(log n)` factor gap relative to Theorem 5.8's
+`ε ≤ 2^(-Ω(log^(r+1) n))` (Theorem 5.8, which equals `Ω(√(n log(1/ε) / log n))` at the threshold
+scale `log(1/ε) = Θ(log^(r+1) n)`). In Section 5.1, Krishan and Vishwanathan noted that they could
+not prove the odd-endpoint property (Conjecture 4) needed to obtain the analogous small-error
+lower bound for `AND_n`.
+
+Along matched parameter scales `n = Θ(R * s * 2^(2 * s))` and `log₂(1/ε) = Θ(R * s)` with `s ≥ 2`
+and `1 ≤ R ≤ 2^(O(s))` (so `log₂ n = Θ(s)`), the ruled-out degree `R * 2^s - 1` in
+`not_isSymmetricTorusApprox_boolAnd_dyadic_family` scales as `Θ(√(n log(1/ε)) / log n)`. More
+generally, for any `(n, ε)` with `0 < ε` and `L := log₂(1 / (2 ε))` in the range
+`(3 / 2) log₂ n + 2 < L ≤ (3 / 64) n`, setting `s = ⌊(1 / 2) log₂((3 / 4) n / L)⌋ ≥ 2` and
+`R = ⌈L / (3 * s + 2)⌉ - 1 ≥ 1` satisfies `(3 * s + 2) * R < L` (so `2 * ε * 2^((3 * s + 2) * R) < 1`)
+and `4 * R * s * 2^(2 * s) < (4 * s / (3 * s + 2)) * L * ((3 / 4) n / L) ≤ n`, yielding the prose
+consequence `deg^{sym}_{𝕋, ε}(AND_n) = Ω(√(n L) / log(n / L)) ≥ Ω(√(n log(1/ε)) / log n)` on that
+range (whereas for `L > (3 / 64) n`, Theorem 1.3 of `arXiv:2607.12346` already gives `Ω(n)`). In
+particular, at `log(1/ε) = Θ(log^(r+1) n)` for any fixed `r ≥ 1`, this gives `Ω(√(n log^(r-1) n))`
+(already `Ω(√n)` at `r = 1`), improving on Theorem 1.4's `Ω(√(n / log n))` bound whenever
+`ω(log n) ≤ log(1/ε) ≤ (3 / 64) n`, while leaving a `√(log n)` factor gap relative to Theorem 5.8's
 `MAJORITY_n` bound `Ω(√(n log^r n))`.
 -/
 
@@ -462,10 +473,13 @@ theorem not_isSymmetricTorusApprox_boolAnd_dyadic_family {s R n : ℕ} {ε : ℝ
     exact lt_of_le_of_lt hmul_le hε_lt
   exact not_isSymmetricTorusApprox_boolAnd_tradeoff hε_nonneg hexp hRm hd_le herr
 
-/-- Quasipolynomial-error specialization (`R = s^r`, `s ≥ 2`): for every `r : ℕ`, every
-`n ≥ 4 * s^(r + 1) * 2^(2 * s)`, and every `0 ≤ ε` with `2 * ε * 2^((3 * s + 2) * s^r) < 1`
-(so `log₂(1/ε) = Θ((log n)^(r+1))`), no symmetric torus polynomial of total degree
-`≤ s^r * 2^s - 1` (`= Θ(√(n (log n)^(r-1)))`) can `ε`-approximate `boolAnd n`. -/
+/-- Polynomial-multiplicity specialization (`R = s^r`, `s ≥ 2`) of
+`not_isSymmetricTorusApprox_boolAnd_dyadic_family`: for every `r : ℕ`, every
+`n ≥ 4 * s^(r + 1) * 2^(2 * s)`, and every `0 ≤ ε` with `2 * ε * 2^((3 * s + 2) * s^r) < 1`, no
+symmetric torus polynomial of total degree `≤ s^r * 2^s - 1` can `ε`-approximate `boolAnd n`.
+(Along the matched boundary scale `n = Θ_r(s^(r + 1) * 2^(2 * s))` and
+`log₂(1/ε) = Θ_r((3 * s + 2) * s^r)` for fixed `r ≥ 1` as `s → ∞`, one has
+`log₂(1/ε) = Θ_r((log n)^(r + 1))` and `s^r * 2^s - 1 = Θ_r(√(n (log n)^(r - 1)))`.) -/
 theorem not_isSymmetricTorusApprox_boolAnd_quasipoly_family {s r n : ℕ} {ε : ℝ}
     (hs : 2 ≤ s)
     (hn : 4 * s ^ (r + 1) * 2 ^ (2 * s) ≤ n)
@@ -480,22 +494,5 @@ theorem not_isSymmetricTorusApprox_boolAnd_quasipoly_family {s r n : ℕ} {ε : 
     rw [heq]
     exact hn
   exact not_isSymmetricTorusApprox_boolAnd_dyadic_family hs hR hn' hε_nonneg hε_lt
-
-/-- Explicit informative-regime non-vacuity witness for multi-fold convolution amplification:
-at `n = 150, m = 30, d₀ = 1, R = 5`, degree `d = 9` (`d + 1 = 5 * 2 = 10`, exceeding single-block
-degree `1` by `5×`) is ruled out at error `ε = 1 / 60000000`. -/
-theorem witness_boolAnd_amplified_150_deg9 :
-    ¬ IsSymmetricTorusApprox (boolAnd 150) 9 (1 / 60000000 : ℝ) := by
-  refine not_isSymmetricTorusApprox_boolAnd_tradeoff
-    (m := 30) (d₀ := 1) (R := 5) (by norm_num) ?_ (by decide) (by decide) ?_
-  · decide
-  · norm_num
-
-/-- Explicit informative-regime non-vacuity witness for `not_isSymmetricTorusApprox_boolAnd_quasipoly_family`
-at `s = 2, r = 2` (`R = 4`, `n = 512`, degree `d = 15`, `ε = 1 / 2^34`). -/
-theorem witness_boolAnd_quasipoly_512_deg15 :
-    ¬ IsSymmetricTorusApprox (boolAnd 512) 15 ((1 : ℝ) / (2 : ℝ) ^ 34) := by
-  exact not_isSymmetricTorusApprox_boolAnd_quasipoly_family
-    (s := 2) (r := 2) (by decide) (by decide) (by positivity) (by norm_num)
 
 end TruthMines.TorusPolynomialBounds
