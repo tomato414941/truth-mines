@@ -35,9 +35,16 @@ Tschinkel, 2007):
   `x₄ = 1`, eliminating `x₁ = x₃² - d x₀²` gives the normal rational double point
   `x₂² = x₀ (x₃² - d x₀²)` of geometric type `D₄` and arithmetic type `C₃` over `ℚ` (in Lipman's
   classification of non-split rational double points, *Publ. Math. IHÉS* **36** (1969), §24).
-  Furthermore, Derenthal and Loughran (*Math. Z.* **264** (2010), 789–802, `arXiv:0910.2717`)
-  proved that `D₄` quartic del Pezzo surfaces are neither toric nor equivariant compactifications
-  of `𝔾_a²` or `𝔾_a ⋊ 𝔾_m`.
+  Furthermore, `S_d` is neither toric nor an equivariant compactification of `𝔾_a²` (U. Derenthal
+  and D. Loughran, *Math. Z.* **264** (2010), 789–802, `arXiv:0910.2717`; *J. Math. Sci.* **171**
+  (2010), 714–724). Over `ℚ̄` it is uniquely an equivariant compactification of the weight-`2`
+  semidirect product `G₂ = 𝔾_a ⋊_{φ₂} 𝔾_m` (`φ₂(t)(b) = t² b`, acting on the chart `x₁ = 1` via
+  `(b, t) · (t₂, t₃) = (t t₂, t² t₃ + b)`; U. Derenthal and D. Loughran, *Proc. Edinb. Math. Soc.*
+  **58** (2015), 149–168, `arXiv:1212.3518`, Theorem 1 and Lemma 15), which lies outside the
+  harmonic-analysis criterion of S. Tanimoto and Y. Tschinkel (*Contemp. Math.* **566** (2012),
+  119–157, `arXiv:1104.0266`, Theorem 5.1) both because `G = G₂ ≠ G₁` (`ℚˣ / (ℚˣ)²` infinite,
+  yielding infinitely many infinite-dimensional representations in `L²(G₂(ℚ) \ G₂(𝔸_ℚ))`) and
+  because for `¬ IsSquare d` the boundary divisor on `S̃_d` is non-split over `ℚ`.
 * **Anticanonical polarization and geometric `(-1)`-lines**: By adjunction on the normal complete
   intersection `S_d = V(Q₁, Q_{2,d}) ⊂ ℙ⁴_ℚ`, `-K_{S_d} = 𝒪_{ℙ⁴}(5 - 2 - 2)|_{S_d} = 𝒪_{S_d}(1)` is
   Cartier and very ample of degree `(-K_{S_d})² = 2 · 2 = 4`. The surface `S_{d,ℚ̄}` contains
@@ -61,14 +68,14 @@ Tschinkel, 2007):
   `L(s, Pic(S̃_{d,ℚ̄})) = ζ(s)⁴ L(s, χ_{D_K})²`, where `D_K` is the fundamental discriminant of
   `K = ℚ(√d)`.
 
-*(Formal scope note: This Lean 4 package defines `P4`, `OnSurface`, `OffLines`,
+*(Formal scope note: This Lean 4 module defines `P4`, `OnSurface`, `OffLines`,
 `anticanonicalHeight`, `rationalPointsBoundedHeight`, `fundamentalDisc`, `quadChar`,
 `dirichletLOne`, `omegaInfty`, `omegaAdic`, `eulerProductAdic`, and `peyreConstant` from first
-principles, and proves `peyreConstant_pos`, `manin_peyre_error`, and `manin_peyre_asymptotic`
-unconditionally. The scheme-theoretic blow-up resolution `π : S̃_d → S_d` and its identification of
-`ρ(S̃_d) = 4`, `α(S̃_d) = 1 / 288`, `β(S̃_d) = 1` with Peyre's abstract formula
-`c = α · β · L^*(1, Pic) · τ_H` are hand-checked mathematical exposition matching
-`QuinticDelPezzoManin` and `DegreeTwoIndexTwoManin`.)*
+principles (`0 sorry`), providing the formal target interface for `peyreConstant_pos`,
+`manin_peyre_error`, and `manin_peyre_asymptotic` in `Asymptotic.lean`. The scheme-theoretic
+blow-up resolution `π : S̃_d → S_d` and its identification of `ρ(S̃_d) = 4`, `α(S̃_d) = 1 / 288`,
+`β(S̃_d) = 1` with Peyre's abstract formula `c = α · β · L^*(1, Pic) · τ_H` are hand-checked
+mathematical exposition matching `QuinticDelPezzoManin` and `DegreeTwoIndexTwoManin`.)*
 -/
 
 open Finset Filter MeasureTheory
@@ -418,9 +425,10 @@ respect to the pullback `ℓ_∞` anticanonical metric `π* 𝒪_{ℙ⁴}(1)`, e
 full-Haar-measure affine chart `x₁ = 1`:
 `∫_{ℚ_p²} max(1, |t₂|_p², |t₃|_p, |t₃² - d t₂⁴|_p)⁻¹ dt₂ dt₃`
 `= 1 + 2 / p + 1 / p² + ((p - 1) / p) ∑'_{k ≥ 0} N_d(p^{k + 1}) / p^{⌈(k + 1) / 2⌉}`.
-For every unramified odd prime `p ∤ 2 D_K`, `N_d(p^m) = 1 + χ_{D_K}(p)` for all `m ≥ 1`, recovering
-`1 + (4 + 2 χ_{D_K}(p)) / p + 1 / p²` (and `5 / 2` at `d = -1, p = 2`; cf. de la Bretèche and
-Browning, `arXiv:math/0502510`, Lemma 1 and eq. (5.3)). -/
+For every odd prime `p` with `p ∤ 2 d`, `N_d(p^m) = 1 + χ_{D_K}(p)` for all `m ≥ 1`, recovering
+`1 + (4 + 2 χ_{D_K}(p)) / p + 1 / p²` (while retaining exact prime-power contributions at primes
+dividing `squarePart d`, such as `d = 18, p = 3` where `ω₃ = 8 / 3`, and `5 / 2` at `d = -1, p = 2`;
+cf. de la Bretèche and Browning, `arXiv:math/0502510`, Lemma 1 and eq. (5.3)). -/
 def omegaAdic (d : ℤ) (p : ℕ) : ℝ :=
   1 + 2 / (p : ℝ) + 1 / ((p : ℝ) ^ 2) +
     (((p : ℝ) - 1) / (p : ℝ)) *

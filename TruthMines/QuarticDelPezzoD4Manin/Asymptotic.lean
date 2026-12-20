@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TruthMines.QuarticDelPezzoD4Manin.Model
+import TruthMines.QuarticDelPezzoD4Manin.LocalDensities
 
 /-!
 # Manin–Peyre Asymptotic Formula for the Complete Non-Split `D₄` Quartic Del Pezzo Family
@@ -35,8 +36,8 @@ For every non-square integer `d : ℤ`, Peyre's adelic Tamagawa leading constant
 `peyreConstant d = (1 / 288) ω_∞(S̃_d) L(1, χ_{D_K})² ∏_p (1 - p⁻¹)⁴ (1 - χ_{D_K}(p) p⁻¹)² ω_p(S̃_d)`
 is strictly positive. -/
 theorem peyreConstant_pos {d : ℤ} (hd : ¬ IsSquare d) :
-    0 < peyreConstant d := by
-  sorry
+    0 < peyreConstant d :=
+  peyreConstant_pos_impl hd
 
 /-- **Manin–Peyre Conjecture with Explicit `O_d(B (log B)²)` Error Term**:
 For every non-square integer `d : ℤ`, there exists `C > 0` such that for all `B ≥ 2`, the number
