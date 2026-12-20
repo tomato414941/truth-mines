@@ -90,14 +90,6 @@ lemma isVisible_of_refines {V α β : Type*} {χ' : V → α} {χ : V → β} {S
     (href : Refines χ' χ) (hS : IsVisible χ S) : IsVisible χ' S :=
   fun u v huv => hS u v (href u v huv)
 
-lemma isVisible_univ {V α : Type*} [Fintype V] (χ : V → α) :
-    IsVisible χ (Finset.univ : Finset V) :=
-  fun _ _ _ => by simp
-
-lemma isVisible_empty {V α : Type*} (χ : V → α) :
-    IsVisible χ (∅ : Finset V) :=
-  fun _ _ _ => by simp
-
 lemma isVisible_union {V α : Type*} [DecidableEq V] {χ : V → α} {S T : Finset V}
     (hS : IsVisible χ S) (hT : IsVisible χ T) : IsVisible χ (S ∪ T) := by
   intro u v huv
@@ -107,15 +99,6 @@ lemma isVisible_inter {V α : Type*} [DecidableEq V] {χ : V → α} {S T : Fins
     (hS : IsVisible χ S) (hT : IsVisible χ T) : IsVisible χ (S ∩ T) := by
   intro u v huv
   simp only [Finset.mem_inter, hS u v huv, hT u v huv]
-
-lemma isVisible_sdiff {V α : Type*} [DecidableEq V] {χ : V → α} {S T : Finset V}
-    (hS : IsVisible χ S) (hT : IsVisible χ T) : IsVisible χ (S \ T) := by
-  intro u v huv
-  simp only [Finset.mem_sdiff, hS u v huv, hT u v huv]
-
-lemma isVisible_compl {V α : Type*} [Fintype V] [DecidableEq V] {χ : V → α} {S : Finset V}
-    (hS : IsVisible χ S) : IsVisible χ (Finset.univ \ S) :=
-  isVisible_sdiff (isVisible_univ χ) hS
 
 lemma isVisible_fiber {V α : Type*} [Fintype V] [DecidableEq α] (χ : V → α) (c : α) :
     IsVisible χ (Finset.univ.filter (fun w => χ w = c)) := by
@@ -183,13 +166,6 @@ lemma mem_neighborUnion_iff {V : Type*} [Fintype V] [DecidableEq V]
   · rintro ⟨u, hu⟩
     rcases Finset.mem_inter.1 hu with ⟨hvu, huF⟩
     exact ⟨u, huF, (G.mem_neighborFinset u v).2 (((G.mem_neighborFinset v u).1 hvu).symm)⟩
-
-lemma isVisible_neighbor_card_eq {V α : Type*} [Fintype V] [DecidableEq V]
-    {G : SimpleGraph V} [DecidableRel G.Adj] {χ : V → α}
-    (hSt : IsGraphStable G χ) {S : Finset V} (hS : IsVisible χ S) (k : ℕ) :
-    IsVisible χ (Finset.univ.filter (fun v => (G.neighborFinset v ∩ S).card = k)) := by
-  intro u v huv
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and, hSt u v huv S hS]
 
 lemma isVisible_neighbor_card_ge {V α : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {χ : V → α}
