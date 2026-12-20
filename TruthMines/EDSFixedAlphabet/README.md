@@ -14,6 +14,8 @@ implements the literal-word splice used below. The finite grounding
 average, without-replacement comparison, and optimized tilted moment
 are verified in [LayerSums.lean](LayerSums.lean),
 [Entropy.lean](Entropy.lean), and [CenteredMoments.lean](CenteredMoments.lean).
+[Midpoint.lean](Midpoint.lean) checks the strict-majority argument,
+complement matching, and the word assembled from the two layer means.
 The global marginal estimate and EDS transfer remain hand arguments.
 
 ## Relation to the literature
@@ -132,8 +134,8 @@ budget in `Questions.lean`.
 ## Remaining formalization
 
 Assemble the checked grounding and moment inequalities into the
-truncated marginal and complement-median bounds, then use the
-proved splice to establish
+truncated marginal bounds, then use the proved midpoint assembly to
+establish
 `PartialInjectionBound`. The second step is to derive the row
 action and dimension budget from the *actual* EDS predicate using
 the semigroup apex and filtration. Ready requires both, not a
