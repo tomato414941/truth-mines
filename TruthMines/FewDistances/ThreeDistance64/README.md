@@ -130,6 +130,19 @@ geometric reference lemmas are already in
   half-gauge norm witness. [HexPhase.lean](HexPhase.lean) certifies the
   oriented phase comparison on the exact six-side chart, with the
   admissible base-edge tilts in [HexCoordinates.lean](HexCoordinates.lean).
+- [ProjectionCycle.lean](ProjectionCycle.lean) connects the cyclic
+  order to the weak signs for every admissible projection. The
+  silhouette estimates in [LocalHeight.lean](LocalHeight.lean) and
+  [LocalZeroHeight.lean](LocalZeroHeight.lean) prove both the local
+  height inequality and the horizontal base-edge exception.
+- [AngularVariation.lean](AngularVariation.lean) proves the exact
+  change bound across side corners. Its telescoping potential
+  yields at most 23 half-turn gaps or 47 full-turn gaps in the
+  large-epsilon regime for a walk with the required tilt signs and
+  normalized step separation ([LargeAngularCount.lean](LargeAngularCount.lean)).
+  For small epsilon, [SmallCentralNorm.lean](SmallCentralNorm.lean)
+  supplies the weak and strong norm envelopes; the tail constants
+  are checked in [TailNormEnvelope.lean](TailNormEnvelope.lean).
 
 These are kernel-checked ingredients, not a kernel proof of
 `ThreeDistance64Statement`. A candidate with sixty-five marks must

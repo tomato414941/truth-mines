@@ -16,7 +16,8 @@ theorem abs_le_triangleGauge (t : Fin 3 → ℝ) (i : Fin 3) : |t i|≤triangleG
   · exact (le_max_left _ _).trans (le_max_right _ _)
   · exact (le_max_right _ _).trans (le_max_right _ _)
 
-private theorem exists_standardized_triangle_coefficients (t : Fin 3 → ℝ)
+/-- A nonzero zero-sum triple has one standard normalized orientation. -/
+theorem exists_standardized_triangle_coefficients (t : Fin 3 → ℝ)
     (ht : ∑ i,t i=0) (hm : 0<triangleGauge t) :
     ∃ (σ : Equiv.Perm (Fin 3)) (ε s : ℝ), |ε|=1 ∧ 1/2≤s ∧ s≤1 ∧
       (ε*t (σ 0))/triangleGauge t=1 ∧ (ε*t (σ 1))/triangleGauge t= -s ∧

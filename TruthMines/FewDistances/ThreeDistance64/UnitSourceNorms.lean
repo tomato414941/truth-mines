@@ -45,7 +45,8 @@ theorem EquilateralBipyramid.diameter {P : Fin 3 → E} {U D : E} {r : ℝ}
   · rw [sub_self,norm_zero]
     exact M.pos.le
 
-private theorem unit_eval_on_frame {S : Set E} {a b : E} {r : ℝ}
+/-- A diameter normer normalized to have source values in the unit interval. -/
+theorem unit_eval_on_frame {S : Set E} {a b : E} {r : ℝ}
     (hr : 0<r) (ha : a∈S) (hb : b∈S) (he : ‖a-b‖=r)
     (hdiam : ∀ x∈S,∀ y∈S,‖x-y‖≤r) :
     ∃ f : E →ₗ[ℝ] ℝ, f (a-b)=1 ∧ (∀ x,f x≤‖x‖/r) ∧
