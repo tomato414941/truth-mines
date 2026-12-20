@@ -380,7 +380,8 @@ private lemma orientBlock_spec {V : Type*} [DecidableEq V] {G : SimpleGraph V} {
     · rw [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse, b.support_eq, hy]
       simp [List.reverse_cons, List.reverse_append]
 
-private def subdivGraph {V : Type*} {G : SimpleGraph V} {S : Finset V} {m k : ℕ}
+/-- The simple graph on the endpoints of a family of paths, suppressing each path to one edge. -/
+def subdivGraph {V : Type*} {G : SimpleGraph V} {S : Finset V} {m k : ℕ}
     (f : Fin k → SubdivBlock G S m) : SimpleGraph ↥S where
   Adj x y := ∃ i : Fin k,
     ((f i).left = x.1 ∧ (f i).right = y.1) ∨ ((f i).left = y.1 ∧ (f i).right = x.1)
@@ -488,6 +489,79 @@ private lemma liftSubdivWalk_props {V : Type*} [DecidableEq V] {G : SimpleGraph 
         · exact hu_notS y.2
     exact ⟨hlen_tot, hmem_tot, hnd_tot⟩
 
+/-- In a power-of-two-cycle-free graph, two internally disjoint dyadic paths
+cannot represent the same unordered pair of endpoints. -/
+private theorem subdivEdgeOf_injective {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    {S : Finset V} {j : ℕ} (hj : 1 ≤ j) {k : ℕ}
+    (f : Fin k → SubdivBlock G S (2 ^ j))
+    (hdisj : ∀ i₁ i₂ : Fin k, i₁ ≠ i₂ → List.Disjoint (f i₁).intern (f i₂).intern)
+    (hno_G : ¬ HasPowerOfTwoCycle G) : Function.Injective (subdivEdgeOf f) := by
+  intro i₁ i₂ heq
+  by_contra hne
+  dsimp [subdivEdgeOf] at heq
+  rw [Sym2.eq_iff] at heq
+  have hor : ((f i₂).left = (f i₁).right ∧ (f i₂).right = (f i₁).left) ∨
+      ((f i₂).left = (f i₁).left ∧ (f i₂).right = (f i₁).right) := by
+    rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · exact Or.inr ⟨(congrArg Subtype.val h1).symm, (congrArg Subtype.val h2).symm⟩
+    · exact Or.inl ⟨(congrArg Subtype.val h2).symm, (congrArg Subtype.val h1).symm⟩
+  rcases orientBlock_spec (f i₂) hor with ⟨hw2_len, hw2_tail, hw2_nd, hw2_mem⟩
+  let W : G.Walk (f i₁).left (f i₁).left :=
+    (f i₁).walk.append (orientBlockWalk (f i₂) hor)
+  have hW_len : W.length = 2 ^ (j + 1) := by
+    dsimp [W]
+    rw [SimpleGraph.Walk.length_append, (f i₁).walk_length, hw2_len, pow_succ]
+    ring
+  have hpow_ge : 4 ≤ 2 ^ (j + 1) :=
+    Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ j + 1)
+  have hW_ge3 : 3 ≤ W.length := by omega
+  have h1_tail : (f i₁).walk.support.tail = (f i₁).intern ++ [(f i₁).right] := by
+    rw [(f i₁).support_eq]; rfl
+  have hW_tail_eq : W.support.tail =
+      ((f i₁).intern ++ [(f i₁).right]) ++
+        (orientBlockIntern (f i₂) hor ++ [(f i₁).left]) := by
+    dsimp [W]
+    rw [SimpleGraph.Walk.tail_support_append, h1_tail, hw2_tail]
+  have hnd1 : ((f i₁).intern ++ [(f i₁).right]).Nodup := by
+    rw [List.nodup_append']
+    refine ⟨(f i₁).intern_nodup, List.nodup_singleton _, fun u hu1 hu2 => ?_⟩
+    rw [List.mem_singleton] at hu2; subst hu2
+    exact (f i₁).intern_notMem _ hu1 (f i₁).right_mem
+  have hnd2 : (orientBlockIntern (f i₂) hor ++ [(f i₁).left]).Nodup := by
+    rw [List.nodup_append']
+    refine ⟨hw2_nd, List.nodup_singleton _, fun u hu1 hu2 => ?_⟩
+    rw [List.mem_singleton] at hu2; subst hu2
+    exact (f i₂).intern_notMem _ ((hw2_mem _).mp hu1) (f i₁).left_mem
+  have hW_nd : W.support.tail.Nodup := by
+    rw [hW_tail_eq, List.nodup_append']
+    refine ⟨hnd1, hnd2, fun u hu1 hu2 => ?_⟩
+    rw [List.mem_append, List.mem_singleton] at hu1 hu2
+    rcases hu1 with hu1L | rfl <;> rcases hu2 with hu2L | h2eq
+    · exact hdisj i₁ i₂ hne hu1L ((hw2_mem u).mp hu2L)
+    · subst h2eq
+      exact (f i₁).intern_notMem _ hu1L (f i₁).left_mem
+    · exact (f i₂).intern_notMem _ ((hw2_mem _).mp hu2L) (f i₁).right_mem
+    · exact (f i₁).left_ne_right h2eq.symm
+  exact hno_G ⟨(f i₁).left, W, j + 1,
+    isCycle_of_3_le_length_and_tail_nodup W hW_ge3 hW_nd, by omega, hW_len⟩
+
+/-- Internally disjoint dyadic subdivisions transport power-of-two cycle
+avoidance from the expanded graph to the graph on their endpoints. -/
+theorem subdivGraph_no_powerOfTwoCycle {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    {S : Finset V} {j : ℕ} {k : ℕ}
+    (f : Fin k → SubdivBlock G S (2 ^ j))
+    (hdisj : ∀ i₁ i₂ : Fin k, i₁ ≠ i₂ → List.Disjoint (f i₁).intern (f i₂).intern)
+    (hno_G : ¬ HasPowerOfTwoCycle G) : ¬ HasPowerOfTwoCycle (subdivGraph f) := by
+  rintro ⟨x₀, w, t, hcyc, ht2, hlen⟩
+  rcases liftSubdivWalk_props f hdisj w hcyc.isTrail.edges_nodup hcyc.support_nodup with
+    ⟨hW_len, _, hW_nd⟩
+  rw [hlen, ← pow_add] at hW_len
+  have hpow_ge : 4 ≤ 2 ^ (j + t) :=
+    Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ j + t)
+  have hW_ge3 : 3 ≤ (liftSubdivWalk f w).length := by omega
+  exact hno_G ⟨x₀.1, liftSubdivWalk f w, j + t,
+    isCycle_of_3_le_length_and_tail_nodup _ hW_ge3 hW_nd, by omega, hW_len⟩
+
 /-- **General `2 ^ j`-Subdivision Packing Theorem (Ducoffe–Dumitru Theorem 3.9 + `C₄`-Free
 Sharpening)**: in any minimal counterexample `G` on `Fin n`, any family of `k` pairwise internally
 vertex-disjoint `2 ^ j`-subdivision blocks (`j ≥ 1`) connecting vertices of a proper subset
@@ -505,55 +579,7 @@ theorem dyadic_subdivision_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
   classical
   let M := subdivGraph f
   have hno_G : ¬ HasPowerOfTwoCycle G := hminG.1.2.2
-  have hinj : Function.Injective (subdivEdgeOf f) := by
-    intro i₁ i₂ heq
-    by_contra hne
-    dsimp [subdivEdgeOf] at heq
-    rw [Sym2.eq_iff] at heq
-    have hor : ((f i₂).left = (f i₁).right ∧ (f i₂).right = (f i₁).left) ∨
-        ((f i₂).left = (f i₁).left ∧ (f i₂).right = (f i₁).right) := by
-      rcases heq with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · exact Or.inr ⟨(congrArg Subtype.val h1).symm, (congrArg Subtype.val h2).symm⟩
-      · exact Or.inl ⟨(congrArg Subtype.val h2).symm, (congrArg Subtype.val h1).symm⟩
-    rcases orientBlock_spec (f i₂) hor with ⟨hw2_len, hw2_tail, hw2_nd, hw2_mem⟩
-    let W : G.Walk (f i₁).left (f i₁).left :=
-      (f i₁).walk.append (orientBlockWalk (f i₂) hor)
-    have hW_len : W.length = 2 ^ (j + 1) := by
-      dsimp [W]
-      rw [SimpleGraph.Walk.length_append, (f i₁).walk_length, hw2_len, pow_succ]
-      ring
-    have hpow_ge : 4 ≤ 2 ^ (j + 1) :=
-      Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ j + 1)
-    have hW_ge3 : 3 ≤ W.length := by omega
-    have h1_tail : (f i₁).walk.support.tail = (f i₁).intern ++ [(f i₁).right] := by
-      rw [(f i₁).support_eq]; rfl
-    have hW_tail_eq : W.support.tail =
-        ((f i₁).intern ++ [(f i₁).right]) ++
-          (orientBlockIntern (f i₂) hor ++ [(f i₁).left]) := by
-      dsimp [W]
-      rw [SimpleGraph.Walk.tail_support_append, h1_tail, hw2_tail]
-    have hnd1 : ((f i₁).intern ++ [(f i₁).right]).Nodup := by
-      rw [List.nodup_append']
-      refine ⟨(f i₁).intern_nodup, List.nodup_singleton _, fun u hu1 hu2 => ?_⟩
-      rw [List.mem_singleton] at hu2; subst hu2
-      exact (f i₁).intern_notMem _ hu1 (f i₁).right_mem
-    have hnd2 : (orientBlockIntern (f i₂) hor ++ [(f i₁).left]).Nodup := by
-      rw [List.nodup_append']
-      refine ⟨hw2_nd, List.nodup_singleton _, fun u hu1 hu2 => ?_⟩
-      rw [List.mem_singleton] at hu2; subst hu2
-      exact (f i₂).intern_notMem _ ((hw2_mem _).mp hu1) (f i₁).left_mem
-    have hW_nd : W.support.tail.Nodup := by
-      rw [hW_tail_eq, List.nodup_append']
-      refine ⟨hnd1, hnd2, fun u hu1 hu2 => ?_⟩
-      rw [List.mem_append, List.mem_singleton] at hu1 hu2
-      rcases hu1 with hu1L | rfl <;> rcases hu2 with hu2L | h2eq
-      · exact hdisj i₁ i₂ hne hu1L ((hw2_mem u).mp hu2L)
-      · subst h2eq
-        exact (f i₁).intern_notMem _ hu1L (f i₁).left_mem
-      · exact (f i₂).intern_notMem _ ((hw2_mem _).mp hu2L) (f i₁).right_mem
-      · exact (f i₁).left_ne_right h2eq.symm
-    exact hno_G ⟨(f i₁).left, W, j + 1,
-      isCycle_of_3_le_length_and_tail_nodup W hW_ge3 hW_nd, by omega, hW_len⟩
+  have hinj := subdivEdgeOf_injective hj f hdisj hno_G
   have hk_le_M : k ≤ M.edgeFinset.card := by
     have hsub : (Finset.univ : Finset (Fin k)).image (subdivEdgeOf f) ⊆ M.edgeFinset := by
       intro e he
@@ -564,16 +590,7 @@ theorem dyadic_subdivision_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
       rw [Finset.card_image_of_injective _ hinj, Finset.card_fin]
     rw [← hcard_im]
     exact Finset.card_le_card hsub
-  have hM_no : ¬ HasPowerOfTwoCycle M := by
-    rintro ⟨x₀, w, t, hcyc, ht2, hlen⟩
-    rcases liftSubdivWalk_props f hdisj w hcyc.isTrail.edges_nodup hcyc.support_nodup with
-      ⟨hW_len, _, hW_nd⟩
-    rw [hlen, ← pow_add] at hW_len
-    have hpow_ge : 4 ≤ 2 ^ (j + t) :=
-      Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : 2 ≤ j + t)
-    have hW_ge3 : 3 ≤ (liftSubdivWalk f w).length := by omega
-    exact hno_G ⟨x₀.1, liftSubdivWalk f w, j + t,
-      isCycle_of_3_le_length_and_tail_nodup _ hW_ge3 hW_nd, by omega, hW_len⟩
+  have hM_no : ¬ HasPowerOfTwoCycle M := subdivGraph_no_powerOfTwoCycle f hdisj hno_G
   have hM_no4 : ¬ Has4Cycle M := fun h4 => hM_no (has4Cycle_imp_hasPowerOfTwoCycle h4)
   have hM_card : Fintype.card ↥S = S.card := Fintype.card_coe S
   have hM_deg : Is2Degenerate M :=
@@ -593,6 +610,45 @@ theorem dyadic_subdivision_card_bounds {n : ℕ} {G : SimpleGraph (Fin n)}
     have hle := c4Free_degeneracy2_edges_le_2_mul_sub_5 hM_no4 hM_deg
       (by rw [hM_card]; exact h6)
     rw [hM_card] at hle; omega
+
+/-- The number of internally disjoint dyadic paths incident to a branch vertex
+is its degree in the corresponding simple compressed graph. -/
+theorem subdivGraph_degree_eq_incident_paths {V : Type*} [DecidableEq V] {G : SimpleGraph V}
+    {S : Finset V} {j : ℕ} (hj : 1 ≤ j) {k : ℕ}
+    (f : Fin k → SubdivBlock G S (2 ^ j)) [DecidableRel (subdivGraph f).Adj]
+    (hdisj : ∀ i₁ i₂ : Fin k, i₁ ≠ i₂ → List.Disjoint (f i₁).intern (f i₂).intern)
+    (hno_G : ¬ HasPowerOfTwoCycle G) (v : ↥S) :
+    (subdivGraph f).degree v =
+      (Finset.univ.filter fun i => (f i).left = v.1 ∨ (f i).right = v.1).card := by
+  classical
+  let opp (i : Fin k) : ↥S :=
+    if (f i).left = v.1 then ⟨(f i).right, (f i).right_mem⟩ else ⟨(f i).left, (f i).left_mem⟩
+  let T : Finset (Fin k) := Finset.univ.filter fun i => (f i).left = v.1 ∨ (f i).right = v.1
+  have hT (i : Fin k) : i ∈ T ↔ (f i).left = v.1 ∨ (f i).right = v.1 := by simp [T]
+  have hed (i : Fin k) (hi : i ∈ T) : subdivEdgeOf f i = s(v, opp i) := by
+    by_cases h : (f i).left = v.1
+    · exact Sym2.eq_iff.mpr (Or.inl ⟨Subtype.ext h, by simp [opp, h]⟩)
+    · have h' := (hT i).mp hi |>.resolve_left h
+      exact Sym2.eq_iff.mpr (Or.inr ⟨by simp [opp, h], Subtype.ext h'⟩)
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  symm
+  refine Finset.card_bij (fun i _ => opp i) (fun i hi => ?_)
+    (fun i hi l hl h => ?_) (fun y hy => ?_)
+  · rw [SimpleGraph.mem_neighborFinset]
+    by_cases h : (f i).left = v.1
+    · exact ⟨i, Or.inl ⟨h, by simp [opp, h]⟩⟩
+    · exact ⟨i, Or.inr ⟨by simp [opp, h], (hT i).mp hi |>.resolve_left h⟩⟩
+  · apply subdivEdgeOf_injective hj f hdisj hno_G
+    rw [hed i hi, hed l hl, h]
+  · rw [SimpleGraph.mem_neighborFinset] at hy
+    obtain ⟨i, h | h⟩ := hy
+    · exact ⟨i, (hT i).mpr (Or.inl h.1), Subtype.ext (by simp [opp, h.1, h.2])⟩
+    · have hne : (f i).left ≠ v.1 := by
+        intro hh
+        exact (f i).left_ne_right (hh.trans h.2.symm)
+      refine ⟨i, (hT i).mpr (Or.inr h.2), Subtype.ext ?_⟩
+      simp only [opp, ite_eq_right hne]
+      exact h.1
 
 /-! ## Vertex-degree partition `(L₀, L₁, L₂, H₄, H₅)` of a minimal counterexample -/
 

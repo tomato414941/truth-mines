@@ -68,14 +68,13 @@ general Erdős Problem #64 or the balanced six-deficit case.
 1. Restrict to a component containing a cycle and prune vertices of degree zero
    or one. This preserves the cycle and never increases the total deficit. The
    remaining deficient vertices all have degree two.
-2. For at most two deficits, add an edge between same-colour vertices when
-   possible: this creates only odd cycles. If the two deficient vertices have
-   opposite colours and are not adjacent, identify them. There are no common
-   neighbours, and any new cycle is an original odd terminal path. If they
-   are adjacent, remove both and identify their other neighbours instead. These
-   are not adjacent (otherwise there is a four-cycle). The same odd-path
-   argument applies. Every repair yields a smaller graph of minimum degree
-   three. This step, including the adjacent case, is not yet formalized.
+2. For the cubic-column base, remove the degree-two branches and compare
+   the two part sizes using the degree-sum equality. In the two-defect and
+   three-defect cases relevant to this descent, the map then has at most
+   one more row than cubic columns. A proper range avoiding every row unit
+   in codimension one must be the even-weight hyperplane. Every cubic column
+   has odd weight, so such a range is impossible. This replaces the
+   terminal-surgery argument in the first draft.
 3. Binary compression uses vertices on one side as branch candidates. If the
    incidence map has a nonzero kernel vector or hits a row unit vector, keep
    its support. Pair two selected neighbours at each applicable centre on the
@@ -108,3 +107,27 @@ general Erdős Problem #64 or the balanced six-deficit case.
    graph has a cyclic component: with at most three deficits it has an edge
    from a cubic centre and a forest with an edge needs at least four deficits;
    with one-sided six all retained branches have degree at least two.
+
+### Verified compression and rank bounds
+
+The compression and cycle-lifting steps now accept a separate dyadic-free
+input graph, not only a subgraph embedded in the original minimum
+counterexample. This matters when the induction recurses on a compressed
+graph. The finite rows and branch sets are explicit in
+`PairingCompression.lean`, `BinaryIncidenceCompression.lean`, and
+`ColourDeletionAccounting.lean`.
+
+For arbitrary high degrees, `ShoreIncidenceRank.lean` counts one variable
+per ordinary branch and one per incidence at each high branch. At each
+centre one enforces parity and forces every incidence outside a retained
+triple to zero. A nonzero solution would compress to at least two vertices
+of positive degree below three; a single leaf can be deleted, and a single
+degree-two vertex repaired with a bridge between two copies. The strict
+half-order bound is required for the latter step. The two defects must
+therefore occur in distinct high blocks. `BinaryDefectDimension.lean` bounds
+the kernel dimension by twice the number of high blocks minus two via
+Chevalley–Warning. This differs from Theorem 7.5 of
+[Power-of-two cycles in Petersen covers and sparse graphs](https://hexagonmath.org/pdf/2612.01080v1#page=15),
+which chooses local linear spaces with nonzero weights at least three
+before imposing parity. Neither complete shore theorem nor an arbitrary
+minimum-degree-three result is established by these intermediate statements.
