@@ -2,6 +2,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TruthMines.QuinticDelPezzoOneThreeManin.EulerProduct
+public import TruthMines.QuinticDelPezzoOneThreeManin.RealDensity
 public import TruthMines.QuinticDelPezzoOneThreeManin.Torsor
 
 /-!
@@ -36,13 +38,14 @@ noncomputable section
 
 namespace QuinticDelPezzoOneThreeManin
 
-/-- **[WIP target] Strict positivity of Peyre's Tamagawa constant**:
+/-- **Strict positivity of Peyre's Tamagawa constant**:
 For every binary cubic coefficient triple `c` with `NoRatRoot c`, the real density `τ_∞(S_c)` and
 the ordered prime-cutoff Euler product `lim_{N → ∞} ∏_{p ≤ N} τ_p(S_c)` (`eulerProductAdic c`)
 converge to strictly positive real numbers, so `0 < peyreConstant c`. -/
 theorem peyreConstant_pos {c : CubicCoeffs} (hc : NoRatRoot c) :
     0 < peyreConstant c := by
-  sorry
+  unfold peyreConstant alphaPeyre
+  exact mul_pos (mul_pos (by norm_num) (tauInfty_pos hc)) (eulerProductAdic_pos hc)
 
 /-- **[WIP target] Quantitative Manin–Peyre asymptotic with `O_c(B (log B) log log B)` error term**:
 For every binary cubic coefficient triple `c` with `NoRatRoot c`, there exists `C > 0` such that
