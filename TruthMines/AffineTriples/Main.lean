@@ -23,4 +23,9 @@ theorem bounded_remainder :
   rw [defect,hits_copies,wt,hx,← h,ceiling] at H
   exact_mod_cast (show 3*((extremal n:ℝ)+n) ≤ (n:ℝ)^2+2*10^56 by linarith only [H])
 
+/-- Eventual exact maximum, including the rounding term at multiples of three. -/
+theorem eventual_exact :
+    ∃ N : ℕ, ∀ n ≥ N, extremal n + n = n^2 / 3 + 1 := by
+  sorry
+
 end TruthMines.AffineTriples
