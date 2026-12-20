@@ -4,12 +4,13 @@ The result uses a Lean 4 reduction and an [external exact rational certificate](
 In [UnconditionalPrimeGap240.lean](UnconditionalPrimeGap240.lean) the Lean declarations have the types
 
 ```lean
-unconditional_dhl_49_2 (hCert : Denom49ActiveTreeCert) : DHL 49 2
-unconditional_boundedPrimeGapAtMost_240 (hCert : Denom49ActiveTreeCert) :
+unconditional_dhl_49_2 (hCert : Witness49Certificate) : DHL 49 2
+unconditional_boundedPrimeGapAtMost_240 (hCert : Witness49Certificate) :
   BoundedPrimeGapAtMost 1 240
 ```
 
-The finite inequality `hCert` is checked outside Lean. The proof of the
+The certificate checks the active sum (`Denom49ActiveTreeCert`), background
+and numerator outside Lean. The proof of the
 prime-distribution estimate itself is in Lean. The first conclusion means
 that for **every** admissible set of 49 offsets, infinitely many translates
 contain at least two primes. [PrimeGapDefsAndTuples.lean](PrimeGapDefsAndTuples.lean)
@@ -41,11 +42,10 @@ budget is $2\alpha+2(96/125)=456/125\le15/4$.
 
 Write $J=49$ times `twoArrayMarginalEnergy α49 β49 0 F49 U49` and
 $I=$ `canonicalProbedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49`.
-[Witness49Numerator.lean](Witness49Numerator.lean) proves
-$J\ge3957655/10^6$. [Denom49TreeDecomp.lean](Denom49TreeDecomp.lean)
-proves $I=v_0+A$ with $104441498\le10^8v_0\le104441574$.
+[Denom49TreeDecomp.lean](Denom49TreeDecomp.lean) proves $I=v_0+A$.
 The [checker](../../certificates/unconditional-prime-gaps/verify_active_tree.cpp)
-evaluates the sum $A$ of the six active terms and checks
+checks $J\ge3957655/10^6$, $104441498\le10^8v_0\le104441574$ and
+bounds the sum $A$ of the six active terms by
 $-104441498<10^8 A<-5500199$. Lean then uses the **strict** inequalities
 
 $$
@@ -53,8 +53,8 @@ $$
  =\frac{3957655}{4000000},\qquad 4I<\frac{3957655}{10^6}\le J .
 $$
 
-The external computation also gives $I<0.988939035308462$ and
-$J/I>4.00192009689$ using the same numerator floor. This is a lower bound.
+Using the numerator floor and $I<0.988939035308462$ gives $J/I>4.00192009689$.
+Direct evaluation gives $4.00192276288512<J/I<4.00192276288513$.
 The [branch table](../../certificates/unconditional-prime-gaps/README.md#reproduction-intervals)
 uses outward rounding only for display. The [derivation](../../certificates/unconditional-prime-gaps/DERIVATION.md)
 explains why the midpoint contribution has a Jacobian factor of $1/2$

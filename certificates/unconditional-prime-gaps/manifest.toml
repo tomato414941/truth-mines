@@ -16,7 +16,7 @@ lean_reduction = [
 
 [[claims.inputs]]
 path = "witness49.json"
-sha256 = "1c24c6530ee5b0863b32984aab00dd25c829ccf4174ba813b961343268abdc13"
+sha256 = "b232eb1c661b3f8ed60fa241693a6e54072738e2404df9847d5e1dec508eb810"
 
 [[claims.build]]
 name = "match-lean-witness"

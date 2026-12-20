@@ -1,11 +1,10 @@
 {
   "schema": "unconditional-prime-gaps-witness49-v1",
   "lean_module": "TruthMines.UnconditionalPrimeGaps.UnconditionalPrimeGap240",
-  "lean_proposition": "TruthMines.UnconditionalPrimeGaps.Denom49ActiveTreeCert",
+  "lean_proposition": "TruthMines.UnconditionalPrimeGaps.Witness49Certificate",
   "K": 49,
   "T_extra": 4,
   "scale_witness": 54,
-  "scale_bg_tube": 88,
   "alpha": [
     132,
     125

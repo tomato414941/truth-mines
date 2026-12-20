@@ -1,8 +1,9 @@
 # Exact 49-site denominator certificate
 
-The heavy claim `denom49-active-tree` checks both inequalities in
-[`Denom49ActiveTreeCert`](../../TruthMines/UnconditionalPrimeGaps/UnconditionalPrimeGap240.lean).
-The theorem statements in Lean retain this argument. The external computation
+The heavy claim `denom49-active-tree` verifies
+[`Witness49Certificate`](../../TruthMines/UnconditionalPrimeGaps/UnconditionalPrimeGap240.lean).
+This includes both strict `Denom49ActiveTreeCert` endpoints, the background
+bounds and the numerator floor. The theorem statements in Lean retain this argument. The external computation
 uses the same witness and the six specified integrals. It does not assume
 any numerical values for the integrals. See [DERIVATION.md](DERIVATION.md)
 for the transform identities, multiplicities, truncation bounds and exact inversion.
@@ -71,6 +72,5 @@ $$
 $$
 
 The numerator floor gives a conservative lower bound. Using the actual numerator
-in the table gives $4.00192276288512<J/I<4.00192276288513$. The Lean
-implication needs only the two strict endpoints and its own wider background
-bounds. The checker repeats the strict ratio test separately.
+in the table gives $4.00192276288512<J/I<4.00192276288513$. The Lean implication uses the two strict endpoints together with the wider
+background bounds and numerator floor. The checker repeats the strict ratio test separately.

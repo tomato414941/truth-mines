@@ -1,6 +1,6 @@
 # Exact evaluation of the active denominator
 
-The input proposition is `Denom49ActiveTreeCert` in
+The input proposition is `Witness49Certificate`, including `Denom49ActiveTreeCert`, in
 [UnconditionalPrimeGap240.lean](../../TruthMines/UnconditionalPrimeGaps/UnconditionalPrimeGap240.lean).
 The six terms are the root values in
 [Denom49TreeDecomp.lean](../../TruthMines/UnconditionalPrimeGaps/Denom49TreeDecomp.lean),

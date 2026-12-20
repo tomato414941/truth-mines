@@ -7,7 +7,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 LEAN = HERE.parents[1] / "TruthMines" / "UnconditionalPrimeGaps" / "Witness49BgCert.lean"
-WITNESS_HASH = "7e3a238bc170734a93b2cb83f94c88fbb80e69893d5148ebd78cf0f325e95843"
+WITNESS_HASH = "2273ab0f10e4db3dd60180df8ea233dbc3641d10101cd4efe8b110bf89c841ce"
 KEYS = {
     "cStarZ49": (),
     "cg49": (29,),
@@ -22,8 +22,8 @@ KEYS = {
 PARAMETERS = {
     "schema": "unconditional-prime-gaps-witness49-v1",
     "lean_module": "TruthMines.UnconditionalPrimeGaps.UnconditionalPrimeGap240",
-    "lean_proposition": "TruthMines.UnconditionalPrimeGaps.Denom49ActiveTreeCert",
-    "K": 49, "T_extra": 4, "scale_witness": 54, "scale_bg_tube": 88,
+    "lean_proposition": "TruthMines.UnconditionalPrimeGaps.Witness49Certificate",
+    "K": 49, "T_extra": 4, "scale_witness": 54,
     "alpha": [132, 125], "beta": [118, 125], "CV": [96, 125],
     "cL": [96, 125], "cH": [48, 125],
     "probe_exponents_min": 9, "probe_exponents_max": 17,
