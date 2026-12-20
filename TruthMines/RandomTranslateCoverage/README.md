@@ -1,0 +1,301 @@
+# The optimal fraction covered by translates of a random set
+
+**Draft.** The argument below is on paper. The target in [Main.lean](Main.lean) is open in Lean.
+
+## Statement and relation to Green's Problem 39
+
+Write $G=\mathbb Z/N\mathbb Z$, $L=\log k$, $h=\log L$ and $D=N/k^2$.
+For all sufficiently large $k$, suppose
+$$
+ D\ge 1,\qquad C\ge 1,\qquad D e^{2C} h^{20}\le L.
+$$
+Choose $A$ uniformly among the $k$-subsets of $G$. With probability at least
+$1-1/h$, **simultaneously** for all integers $0\le b\le CN/k$,
+$$
+ (1-1/h)e^{-kb/N}
+ \le \min_{|B|\le b}\frac{|G\setminus(A+B)|}{N}
+ \le e^{-kb/N}. \tag{1}
+$$
+In particular, at $k=\lfloor\sqrt N\rfloor$ the optimal covered fraction
+for $b=\lfloor c\sqrt N\rfloor$ is $1-e^{-c}+o(1)$ for each fixed $c>0$.
+Even $(1/2-o(1))\sqrt N\log\log N$ translates leave holes with high probability
+(take $2C=h-21\log h$). For fixed $0<\eta<1$, the conclusion for all fixed
+budgets $b=O(N/k)$ also holds at
+$k=\lfloor\sqrt{N/(\log N)^{1-\eta}}\rfloor$.
+
+[Green's Problem 39](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf#page=20)
+asks about $100\sqrt p$ translates in a prime cyclic group and mentions
+smaller source sizes. [Jordan](https://conjectures.io/results/4c981fff-af7e-4fc8-bb2e-9fe13fd7f632)
+disproved the fixed-budget statement.
+[Basdekis's parameterization](https://github.com/jbasdekis7/green-39-translate-covering-lean/blob/main/docs/DERIVATION.md)
+gives a positive fraction $\gamma_d$ of holes for every fixed integer budget
+$d\lfloor\sqrt p\rfloor$. The advances sought here are the sharp relative
+estimate for the optimal fraction, its uniformity up to growing budgets, and
+its validity below square-root size. The logarithmic gap to the general greedy
+bound of [Bollobás, Janson and Riordan](https://arxiv.org/abs/0910.3815)
+remains. So does the fixed-exponent question $k=\lfloor p^\theta\rfloor$
+for $0<\theta<1/2$.
+
+## Proof outline
+
+A fixed choice of translates has the right expected coverage. The obstacle
+is that their locations can depend on the sampled set. We charge a small
+penalty for adding translates. At an optimum every translate must have an
+unusually large private contribution, even after a short final block of
+the source has been hidden. This limits the number of possible optima given
+the earlier rows. A thinning argument detects private contributions from
+partial lists of shifts. The quantitative ingredient is Hadamard's
+three-lines theorem on two tangent circles.
+
+We replace the shifts on the hidden block by a representative from a much
+smaller, deterministic family. Fourier approximation controls the chance
+of losing coverage in this operation. Repeating backwards, we obtain a
+sequence of representatives whose coverage is controlled by ordinary
+concentration. The exponential penalty keeps track of the budget as we
+reoptimize at every step.
+
+## Setup
+
+Use $k$ independent uniform rows $a_i\in G$. We work on outcomes with
+distinct rows. We bound the probability of a bad **and** distinct outcome in
+the independent model. Conditioning on distinctness at the end costs a
+bounded factor since $N\ge k^2$.
+
+Let $T=\lfloor CN/k\rfloor$. Throughout, $C\le h$, $1\le D\le L$,
+$T\le hLk$ and $N\le k^2 L$. Write $\langle f\rangle=N^{-1}\sum_x f(x)$.
+For a row set $P$ and shifts $B$ put
+$$
+ r_{P,B}(x)=\sum_{a\in P}1_B(x-a),\quad
+ U_{P,B}=1_{\{r_{P,B}=0\}}.
+$$
+When rows can repeat the sum counts indices. In products of indicators
+$U$ a repeated row has no additional effect.
+
+With failure probability $o(1/h)$, on distinct outcomes the following hold
+for all prefixes $P$ of the sample.
+* For every nontrivial character $\chi$,
+  $|\sum_{a\in P}\chi(a)|\le \sqrt{k}L$.
+* For every $v\ne 0$, $|P\cap(P+v)|\le L^2$.
+
+The first follows by Hoeffding on real and imaginary parts and a union
+bound. For the second, the directed edges $a\to a+v$ on distinct rows
+have in-degree and out-degree at most one. More than $L^2$ edges give
+$s=\lfloor L^2/4\rfloor$ vertex-disjoint edges by greedy selection,
+including when $v$ has order two. For fixed $v$ their probability is at
+most $k^{2s}/(s!N^s)\le 1/s!$ by counting collections of disjoint ordered
+pairs of indices. Sum over $v$. Call such a prefix regular.
+
+## Counting the candidates for a regular prefix
+
+Fix a regular prefix $P$ of size $u$ and an arbitrary weight
+$W:G\to[0,1]$. Define the private contribution of $b\in B$ by
+$$
+ d_b(P,B)=\sum_{a\in P} W(a+b)U_{P,B\setminus\{b\}}(a+b).
+$$
+We claim that the number of $B$ of size at most $T$ such that
+$$
+ d_b(P,B) - u\langle WU_{P,B}\rangle\ \ge k/L
+       \qquad(b\in B) \tag{2}
+$$
+is at most $\exp(O(T h^2))$, uniformly in $P,W$.
+
+For each such $B$ and $b\in B$ form the polynomial
+$$
+ f_b(z)=k^{-1}\sum_{a\in P}W(a+b) z^{r_{P,B\setminus\{b\}}(a+b)}
+      -(u/k)\langle W z^{r_{P,B}}\rangle.
+$$
+On the closed unit disc its modulus is at most 2, and $f_b(0)\ge 1/L$.
+For $0<t\le 1/2$ let $M_t$ be the maximum modulus of $f_b(1-t+tz)$
+over $|z|\le1$. Then
+$$
+ M_t\ge \lambda_t:=(2L)^{-1/t}. \tag{3}
+$$
+Indeed $w\mapsto(w-1)/(w+1)$ maps $\Re w\ge0$ into the unit disc,
+$1$ to $0$, and $\Re w=(1-t)/t$ onto the boundary of the smaller
+disc except for its tangency point. For $t<1/2$ three-lines bounds
+$|f_b(0)|$ by $2^{1-t/(1-t)} M_t^{t/(1-t)}$. The endpoint $t=1/2$
+follows directly.
+
+Assign independent uniform labels in $[0,1]$ to the elements of $B$ and
+let $S_t$ consist of those with label at most $t$. Use dyadic $t$ from
+$t_0\in[h^2/L,2h^2/L)$ up to $1/2$. For any known $S$, define
+$$
+ Y_{S,z}(b)=k^{-1}\sum_{a\in P} W(a+b)z^{r_{P,S}(a+b)}
+        -(u/k)\langle W z^{r_{P,S}}\rangle.
+$$
+Conditional on $b\notin S_t$, its expectation for $S=S_t$ is
+$f_b(1-t+tz)$ up to error at most $2k/N$.
+The discrepancy in the second term comes from excluding $b$, which
+affects at most $u$ positions. In this conditional experiment changing
+one label affects at most $L^2$ summands in the first term by regularity,
+and at most $u$ in the second. Its effect on $Y$ is at most
+$2 L^2/k+2k/N$. Since $\lambda_t\ge k^{-o(1)}$ uniformly in these
+scales, bounded differences on the two components at a maximizing $z$
+in (3) gives
+$$
+ \Pr\big[|Y_{S_t,z}(b)|<\lambda_t/2\mid b\notin S_t\big]
+ \le 4\exp(-k^{1-o(1)}).
+$$
+Thus one labeling works for every scale and every remaining $b$.
+We may also impose $|S_t|\le2tT$ at every scale by binomial concentration
+and a union bound, using $T\ge k$.
+
+For any $S$ of size at most $T$ and $b\notin S$, the function
+$z\mapsto Y_{S,z}(b)$ on the unit disc is Lipschitz with constant
+$T L^2/k + kT/N\le L^5$. This follows from
+$|z^j-w^j|\le j|z-w|$ and the same intersection count.
+Take a fixed $\lambda_t/(4L^5)$-net in that disc of size
+$O(L^{10}/\lambda_t^2)$. For each of its points Parseval and the first
+regularity bound imply
+$$
+ \sum_{b\in G}|Y_{S,z}(b)|^2\le N L^2/k.
+$$
+Indeed the mean has been removed and the remaining Fourier multipliers
+have modulus at most $L/\sqrt k$. Hence, given $S_t$, all of
+$B\setminus S_t$ must lie in a known list of size at most
+$O((N/k)L^{12}\lambda_t^{-4})$, taking the union over net points of
+those $b$ with $|Y_{S_t,z}(b)|\ge\lambda_t/4$.
+
+First specify $S_{t_0}$ naively in $O(t_0 T\log N)=O(T h^2)$
+nats. For each dyadic step specify $S_{2t}\setminus S_t$ from the
+list, with $S_1=B$. Its size is at most $4tT$. The log of the number
+of choices is $O(tT(h+\log(1/t)+h/t))=O(Th)$, using
+$\binom{m}{j}\le(em/j)^j$ and summing up to $4tT$
+(or the bound $2^m$ for a shorter list). There are $O(h)$ steps.
+This proves the claim. Only the existence of one encoding for each
+$B$ was used.
+
+## Replacing shifts on a hidden block
+
+Set
+$$
+ m=\lceil e^C h^7\rceil,\quad \xi=e^{-2C}h^{-10},\quad
+ \alpha=h^{-2},\quad \rho=e^{-C}h^{-2}.
+$$
+Partition the indices into $m$ consecutive blocks of sizes as equal as
+possible. Each size $s$ is at most $2k e^{-C}h^{-7}$.
+
+There is a deterministic family $\mathcal R$ of at most
+$\exp(O(k^{1/3}L))$ shift sets, and a map $B\mapsto R(B)\in\mathcal R$
+for all $|B|\le T$, with $|R(B)|=|B|$ and
+$$
+ \max_\chi\left|\sum_{b\in B}\chi(b)-\sum_{b\in R(B)}\chi(b)\right|
+    \le 2 |B| k^{-1/8}. \tag{4}
+$$
+For each nonempty $B$ a word of length $\lceil k^{1/3}\rceil$
+sampled uniformly with replacement from $B$ can approximate all the
+character averages to $k^{-1/8}$ by Hoeffding and a union bound.
+Choose one such word for each $B$. For each word and cardinality use
+one actual set with that description as representative. Include the
+empty set separately.
+
+Consider a block $Q$, the prefix $P$ before it, and
+$W=\prod_{i>j}U_{Q_i,R_i}$, where $j$ is the block index and
+the later blocks $Q_i$ are assigned arbitrary $R_i\in\mathcal R$.
+Condition on all rows outside $Q$. For regular $P$, for any fixed $B$
+satisfying (2) put $F=WU_{P,B}$ and $R=R(B)$. For a fresh uniform row
+$a$ let
+$$
+ Z(a)=\frac{k}{N}\left(\sum_{b\in B}F(a+b)-\sum_{b\in R}F(a+b)\right).
+$$
+We have $|Z|\le C$ and $\langle |Z|^2\rangle\le4 C^2 k^{-1/4}$
+by (4) and Parseval applied to $F$. Thus
+$\Pr[|Z|>\xi/2]\le k^{-1/5}$ eventually. To have
+$\sum_{a\in Q}|Z(a)|>k\xi$ needs at least
+$q=\lceil k\xi/(2C)\rceil$ exceptional rows. If $q\le s$ this
+has probability at most
+$$
+ (ek/q)^q k^{-q/5}\le\exp(-q L/6)
+$$
+since $\log(k/q)=O(h)$. It is impossible if $q>s$.
+
+This estimate survives the union over all candidates for that $P,W$,
+all assignments of later representatives, and all blocks. Indeed,
+$$
+ qL\ \gg\ k e^{-2C} h^{-11} L \ \ge\ D k h^9,
+ \qquad T h^2\le D k h^3,\qquad m k^{1/3}L=k^{1/3+o(1)}.
+$$
+Here $\gg$ allows an absolute constant factor. The conditional union
+bound requires regularity only of the already fixed prefix. With failure
+probability $o(1/h)$ the following therefore holds simultaneously
+whenever the prefix is regular and (2) holds.
+$$
+ \langle F r_{Q,B}\rangle \le \langle F r_{Q,R}\rangle + \xi. \tag{5}
+$$
+
+Two more estimates hold with failure probability $o(1/h)$.
+For every block and representative,
+$$
+ \langle r_{Q,R}-1_{Q+R}\rangle\le (s C/k)^2 + \xi. \tag{6}
+$$
+For every tuple of representatives and $v=\sum_j |Q_j||R_j|/N$,
+$$
+ \left\langle\prod_j U_{Q_j,R_j}\right\rangle\ge e^{-v}-2\xi. \tag{7}
+$$
+For (6) count unordered pairs of hits at each point to bound the
+expected excess by $\binom{s}{2}(|R|/N)^2$. For (7) the expectation is
+$\prod_j(1-|R_j|/N)^{|Q_j|}\ge e^{-v}-O(C^2/k)$.
+Changing one row changes either statistic by at most $2C/k$.
+Bounded differences gives tails at deviation $\xi$ of size
+$\exp(-\Omega(k\xi^2/C^2))=\exp(-k^{1-o(1)})$.
+There are at most $\exp(k^{1/3+o(1)})$ choices to check.
+
+## Deterministic backward argument
+
+Now fix distinct rows satisfying all these estimates. At stage $j$ let
+$V_j=Q_1\cup\cdots\cup Q_j$ and $n_j=|V_j|$. For any assignment of
+later representatives, let $W$ be as above, and let
+$v_j=\sum_{i>j}|Q_i||R_i|/N$. Consider the minimum
+$$
+ M_j=\min_{|B|\le T}
+  e^{v_j+(n_j+\alpha k)|B|/N}\big(\langle WU_{V_j,B}\rangle+\rho\big).
+$$
+Start with $j=m$ and no later representatives. Given a minimizing $B$
+at stage $j\ge 1$, put $P=V_{j-1}$, $Q=Q_j$, $s=|Q|$ and
+$H=\langle WU_{V_j,B}\rangle$. Comparing to $B\setminus\{b\}$,
+for each $b\in B$,
+$$
+ d_b(V_j,B)\ge N(e^{(n_j+\alpha k)/N}-1)(H+\rho)
+       \ge(n_j+\alpha k)(H+\rho).
+$$
+The change in weighted holes upon deletion is exactly $d_b(V_j,B)/N$
+since the rows are distinct. Removing $Q$ loses at most $s$ from this
+private contribution, while $\langle WU_{P,B}\rangle\le H+sC/k$.
+Consequently
+$$
+ d_b(P,B)-|P|\langle WU_{P,B}\rangle
+ \ge \alpha k\rho-(1+C)s\ge k/L.
+$$
+The last inequality follows from $s\le 2ke^{-C}h^{-7}$,
+$C\le h$ and $e^{2C}\le L$. Thus (2) holds even though $B$ was
+chosen using the hidden rows.
+
+Assign $R_j=R(B)$. For $F=WU_{P,B}$, (5) and (6) imply
+$$
+ \begin{aligned}
+ H &=\langle F U_{Q,B}\rangle
+ \ge \langle F\rangle-\langle F r_{Q,B}\rangle\\
+ &\ge \langle F U_{Q,R_j}\rangle-(s C/k)^2-2\xi.
+ \end{aligned}
+$$
+Using the same $B$ as a competitor in the next minimum preserves
+the exponent exactly, because $|R_j|=|B|$. It is at most
+$(1+\alpha)C\le C+1$. Hence
+$$
+ M_j\ge M_{j-1}-e^{C+1}\big((s C/k)^2+2\xi\big).
+$$
+For the final tuple, (7) gives $M_0\ge 1-2e^C\xi$.
+As $\sum_j (|Q_j| C/k)^2\le 2e^{-C}h^{-7} C^2$,
+we obtain $M_m\ge1-O(h^{-3})$.
+For any $B$ with $|B|\le T$, writing $x=k|B|/N$, this yields
+$$
+ e^x \langle U_{V_m,B}\rangle\ge
+ e^{-\alpha C}(1-O(h^{-3}))-e^C\rho\ge 1-1/h
+$$
+for large $k$, since $C\le h/2$.
+This proves the lower bound simultaneously for all the budgets.
+All failure probabilities together are $o(1/h)$ even after conditioning
+on distinctness. For the upper bound, $b$ independent uniform shifts
+leave expected fraction $(1-k/N)^b\le e^{-kb/N}$ for every source
+of size $k$. Some realization attains at most this expectation.
+Discarding repeated shifts gives the stated cardinality convention.
