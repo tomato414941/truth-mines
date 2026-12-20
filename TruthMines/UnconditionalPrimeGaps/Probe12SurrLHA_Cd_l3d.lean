@@ -1,20 +1,17 @@
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d4
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d5
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d6
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3d7
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
 
 namespace TruthMines.UnconditionalPrimeGaps
 
-private def cd_LHA_l3d_c7_fst_M : List (List Int) := []
-private def cd_LHA_l3d_c7_fst : List (List Int) × Nat := ([], 0)
-
-private def cd_LHA_l3d_c7_snd_M : List (List Int) := []
-private def cd_LHA_l3d_c7_snd : List (List Int) × Nat := ([], 0)
-
-private def cd_LHA_l3d_c7 : (List (List Int) × Nat) × (List (List Int) × Nat) := (cd_LHA_l3d_c7_fst, cd_LHA_l3d_c7_snd)
-private theorem cert_cd_LHA_l3d_c7 :
-    bTube2DPairEq (fBuildCdChunk false false 28 4 raw_sep_bpL_cH_2a_uvs raw_sep_bH_cH_2a_uvs)
-      cd_LHA_l3d_c7 = true := by decide +kernel
 private def cd_LHA_l3d_all_fst_p0 : List (List Int) := [
   [
     Int.negSucc 81578482547395286503351, Int.ofNat 103103378646767861980883, Int.ofNat 15018069901116278949545, Int.negSucc 83811096590809549781333, Int.ofNat 71263209448310212170448, Int.negSucc 26072606079026640824582, Int.negSucc 2373911230993001739575, Int.ofNat 6926011697105366200780,

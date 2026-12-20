@@ -1,4 +1,5 @@
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_Cd_l3a4
+import TruthMines.UnconditionalPrimeGaps.BitK2SurrogateFast
+import TruthMines.UnconditionalPrimeGaps.Probe12RawInputs
 
 set_option autoImplicit false
 set_option maxHeartbeats 0

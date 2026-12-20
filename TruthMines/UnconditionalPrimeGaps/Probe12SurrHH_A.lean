@@ -1007,7 +1007,7 @@ theorem cert_HH_A :
       raw_sep_bH_a_a_uvs raw_sep_BH_a_a_uvs raw_bandH49_LHH_c raw_bandDerivH49_LHH_hi_c raw_sep_bH_a_a_uvs raw_sep_bpH_a_a_uvs)
       (st_HH_xy0, st_HH_qy0) = true := by
   unfold fStageA bTube2DPairEq
-  dsimp only
+  try dsimp only
   with_reducible rw [cert_HH_A_xy, cert_HH_A_qy]
   rfl
 

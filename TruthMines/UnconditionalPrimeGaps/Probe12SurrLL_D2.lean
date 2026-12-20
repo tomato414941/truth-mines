@@ -1,15 +1,17 @@
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_4
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_5
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_6
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_D1_7
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
 
 namespace TruthMines.UnconditionalPrimeGaps
 
-private def st_LL_btenc7_M : List (List Int) := []
-private def st_LL_btenc7 : List (List Int) × Nat := ([], 0)
-private theorem cert_LL_btenc7 :
-    bTube2DEq (fStageBTenChunk true true 28 4 raw_sep_bL_cL_2a_uvs raw_sep_bL_cL_2a_uvs)
-      st_LL_btenc7 = true := by decide +kernel
 private def st_LL_btenAll_p0 : List (List Int) := [
   [
     Int.ofNat 135978811195626086788323, Int.negSucc 269713205628312073414186, Int.ofNat 247762085617785347240318, Int.negSucc 182685984485370354093738, Int.ofNat 80843495892954534003724, Int.ofNat 16482075121681139185594, Int.negSucc 67550476505774663395544, Int.ofNat 64419232802738909745964,

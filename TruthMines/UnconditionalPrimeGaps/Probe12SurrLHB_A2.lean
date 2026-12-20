@@ -1,15 +1,18 @@
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A1_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A1_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A1_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A1_3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A2_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A2_1
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A2_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_A2_3
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
 
 namespace TruthMines.UnconditionalPrimeGaps
 
-private def st_LHB_xyE3_M : List (List Int) := []
-private def st_LHB_xyE3 : List (List Int) × Nat := ([], 0)
-private theorem cert_LHB_xyE3 :
-    bTube2DEq (fStageAXyEChunk false 24 8 raw_BH49_LHH_c (Nat.mul 3 raw_bandH49_LHH_c.length) raw_sep_bpL_H_a_a_uvs)
-      st_LHB_xyE3 = true := by decide +kernel
 private def st_LHB_xy0_p0 : List (List Int) := [
   [
     Int.negSucc 464950940173891089591655, Int.ofNat 160134377119949463276296, Int.negSucc 150291745647168590542196, Int.ofNat 95817505874721958004462, Int.ofNat 15139610026092653540825, Int.negSucc 133110175143003888546687, Int.ofNat 174262038115563710604734, Int.negSucc 106416334754501927923617,

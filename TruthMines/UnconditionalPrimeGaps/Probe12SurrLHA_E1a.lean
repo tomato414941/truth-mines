@@ -1,20 +1,17 @@
-import TruthMines.UnconditionalPrimeGaps.BitK2LoopSplit
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a4
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a5
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a6
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_E1a7
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
 
 namespace TruthMines.UnconditionalPrimeGaps
 
-private def st_LHA_e1l2c7_fst_M : List (List Int) := []
-private def st_LHA_e1l2c7_fst : List (List Int) × Nat := ([], 0)
-
-private def st_LHA_e1l2c7_snd : List Int × Nat := ([], 0)
-
-private def st_LHA_e1l2c7 : (List (List Int) × Nat) × (List Int × Nat) := (st_LHA_e1l2c7_fst, st_LHA_e1l2c7_snd)
-private theorem cert_LHA_e1l2c7 :
-    bTube2D1DEq (fStageE1L2GChunk false 28 4 raw_sep_bpL_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
-      st_LHA_e1l2c7 = true := by decide +kernel
 private def st_LHA_bp_l2_p0 : List (List Int) := [
   [
     Int.ofNat 475671904243577999248497, Int.ofNat 253758535117195602257339, Int.negSucc 162622778179277104182407, Int.ofNat 67531307819895485122725, Int.negSucc 7422660454473901360617, Int.negSucc 11361803858555100494836, Int.ofNat 7112237458553889956125, Int.ofNat 110403099993795367446,

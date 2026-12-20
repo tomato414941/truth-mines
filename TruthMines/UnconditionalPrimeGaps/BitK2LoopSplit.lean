@@ -552,11 +552,10 @@ def bsPrepE1L2G (isCL : Bool) (off len : Nat)
   let sbpSub := bsSlice off len sbpC2aUvs
   if sbpSub.isEmpty then none
   else
-    let cMaxNum  : Nat   := if isCL then 96 else 48
     let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
     fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
     bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
-    fOptBind (bsForceTube1DOpt (bsMkLinT cMaxNum 125)) none fun trCm =>
+    fOptBind (bsForceTube1DOpt (bsMkLinT (if isCL then 96 else 48) 125)) none fun trCm =>
     match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [],
           bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sepC2aUvs) [] [] with
     | (_, vBp56Sub), (_, vEp56) =>
@@ -679,6 +678,917 @@ theorem cert_fStageE1L3Chunk_split4 (isCL : Bool) (off len : Nat)
     (hj  : bsCheckConv56Join  (bsPrepE1L3 isCL off len sbpC2aUvs seC2aUvs) exp de0 de1 de2 de3 = true) :
     bTube2DEq (fStageE1L3Chunk isCL off len sbpC2aUvs seC2aUvs) exp = true := by
   rw [fStageE1L3Chunk_eq_prep]
+  exact cert_conv56_of_slices _ exp de0 de1 de2 de3 hs0 hs1 hs2 hs3 hj
+
+/-! ### Pre-Certified 1-Time / 2+2 Preparation Split (Zero Duplication, `< 6 GiB` RSS) -/
+
+set_option maxHeartbeats 200000
+
+def bBSTube1DEq (got exp : List BSInt × Nat) : Bool :=
+  bBSListEq got.1 exp.1 && Nat.beq got.2 exp.2
+
+theorem eq_of_bBSTube1DEq {got exp : List BSInt × Nat}
+    (h : bBSTube1DEq got exp = true) : got = exp := by
+  rcases got with ⟨c1, e1⟩; rcases exp with ⟨c2, e2⟩
+  simp only [bBSTube1DEq, Bool.and_eq_true, Nat.beq_eq] at h
+  rw [eq_of_bBSListEq h.1, h.2]
+
+def bBSTube1DListEq (xs0 ys0 : List (List BSInt × Nat)) : Bool :=
+  @List.rec (List BSInt × Nat) (fun _ => List (List BSInt × Nat) → Bool)
+    (fun ys => match ys with | [] => true | _ :: _ => false)
+    (fun x _ ih ys =>
+      match ys with
+      | [] => false
+      | y :: ys' => bBSTube1DEq x y && ih ys')
+    xs0 ys0
+
+theorem eq_of_bBSTube1DListEq {xs : List (List BSInt × Nat)} :
+    ∀ {ys : List (List BSInt × Nat)}, bBSTube1DListEq xs ys = true → xs = ys := by
+  induction xs with
+  | nil =>
+      intro ys h; cases ys with | nil => rfl | cons _ _ => simp [bBSTube1DListEq] at h
+  | cons x xs ih =>
+      intro ys h; cases ys with
+      | nil => simp [bBSTube1DListEq] at h
+      | cons y ys' =>
+          dsimp [bBSTube1DListEq] at h; rw [Bool.and_eq_true] at h
+          rw [eq_of_bBSTube1DEq h.1, ih h.2]
+
+def bBSTube2DListEq (xs0 ys0 : List (List (List BSInt) × Nat)) : Bool :=
+  @List.rec (List (List BSInt) × Nat) (fun _ => List (List (List BSInt) × Nat) → Bool)
+    (fun ys => match ys with | [] => true | _ :: _ => false)
+    (fun x _ ih ys =>
+      match ys with
+      | [] => false
+      | y :: ys' => bBSTube2DEq x y && ih ys')
+    xs0 ys0
+
+theorem eq_of_bBSTube2DListEq {xs : List (List (List BSInt) × Nat)} :
+    ∀ {ys : List (List (List BSInt) × Nat)}, bBSTube2DListEq xs ys = true → xs = ys := by
+  induction xs with
+  | nil =>
+      intro ys h; cases ys with | nil => rfl | cons _ _ => simp [bBSTube2DListEq] at h
+  | cons x xs ih =>
+      intro ys h; cases ys with
+      | nil => simp [bBSTube2DListEq] at h
+      | cons y ys' =>
+          dsimp [bBSTube2DListEq] at h; rw [Bool.and_eq_true] at h
+          rw [eq_of_bBSTube2DEq h.1, ih h.2]
+
+def bsT1DListOfInt (xs0 : List (List Int × Nat)) : List (List BSInt × Nat) :=
+  @List.rec (List Int × Nat) (fun _ => List (List BSInt × Nat))
+    []
+    (fun p _ ih => bsConsStrict (bsListOfInt p.1, p.2) ih)
+    xs0
+
+def bsT2DListOfInt (xs0 : List (List (List Int) × Nat)) : List (List (List BSInt) × Nat) :=
+  @List.rec (List (List Int) × Nat) (fun _ => List (List (List BSInt) × Nat))
+    []
+    (fun p _ ih => bsConsStrict (bsMatOfInt p.1, p.2) ih)
+    xs0
+
+theorem bsT2DListOfInt_append (xs ys : List (List (List Int) × Nat)) :
+    bsT2DListOfInt (xs ++ ys) = bsT2DListOfInt xs ++ bsT2DListOfInt ys := by
+  induction xs with
+  | nil => rfl
+  | cons x xs ih =>
+      change bsConsStrict (bsMatOfInt x.1, x.2) (bsT2DListOfInt (xs ++ ys)) =
+        bsConsStrict (bsMatOfInt x.1, x.2) (bsT2DListOfInt xs) ++ bsT2DListOfInt ys
+      rw [bsConsStrict_eq, bsConsStrict_eq, List.cons_append, ih]
+
+private theorem bsListDrop_eq_drop {α : Type} (n : Nat) (xs : List α) :
+    bsListDrop n xs = xs.drop n := by
+  induction n generalizing xs with
+  | zero => rfl
+  | succ n ih =>
+      cases xs with
+      | nil => rfl
+      | cons _ tl => exact ih tl
+
+private theorem bsListTake_eq_take {α : Type} (n : Nat) (xs : List α) :
+    bsListTake n xs = xs.take n := by
+  induction n generalizing xs with
+  | zero => rfl
+  | succ n ih =>
+      cases xs with
+      | nil => rfl
+      | cons x tl => exact congrArg (x :: ·) (ih tl)
+
+private theorem bsSlice_four {α : Type} (off : Nat) (xs : List α) :
+    bsSlice off 4 xs = bsSlice off 2 xs ++ bsSlice (off + 2) 2 xs := by
+  simp only [bsSlice, bsListTake_eq_take, bsListDrop_eq_drop]
+  have h4 : (4 : Nat) = 2 + 2 := rfl
+  rw [h4, List.take_add, List.drop_drop]
+
+private theorem bsForceTube1DOpt_eq (t : List BSInt × Nat) :
+    bsForceTube1DOpt t = some (bsNormList t.1, t.2) := by
+  rcases t with ⟨cs, e⟩
+  unfold bsForceTube1DOpt; dsimp only; rw [bsForceNatOpt_eq]
+  cases bsNormList cs <;> rfl
+
+private theorem bsForceTube1DOpt_isSome (t : List BSInt × Nat) :
+    ∃ r, bsForceTube1DOpt t = some r :=
+  ⟨(bsNormList t.1, t.2), bsForceTube1DOpt_eq t⟩
+
+private theorem bsWithSplit112_append {β : Type} (f1 f2 : BSSplit208 → List β) :
+    bsWithSplit112 (fun s => f1 s ++ f2 s) = bsWithSplit112 f1 ++ bsWithSplit112 f2 := by
+  have h : ∀ (optS : Option BSSplit208),
+      fOptBind optS (f1 (BSSplit208.mk 1 1 0 0) ++ f2 (BSSplit208.mk 1 1 0 0)) (fun s => f1 s ++ f2 s) =
+      fOptBind optS (f1 (BSSplit208.mk 1 1 0 0)) f1 ++ fOptBind optS (f2 (BSSplit208.mk 1 1 0 0)) f2 := by
+    intro optS; cases optS <;> rfl
+  exact h (bsMkSplitPowCapOpt bsP2_112 256)
+
+private theorem bsWithSplit112_opt_swap {α β : Type} (opt : Option α) (f : BSSplit208 → α → Option β) :
+    (bsWithSplit112 fun s => fOptBind opt none (f s)) =
+    fOptBind opt none (fun a => bsWithSplit112 fun s => f s a) := by
+  have h : ∀ (optS : Option BSSplit208),
+      fOptBind optS (fOptBind opt none (f (BSSplit208.mk 1 1 0 0))) (fun s => fOptBind opt none (f s)) =
+      fOptBind opt none (fun a => fOptBind optS (f (BSSplit208.mk 1 1 0 0) a) (fun s => f s a)) := by
+    intro optS; cases optS <;> cases opt <;> rfl
+  exact h (bsMkSplitPowCapOpt bsP2_112 256)
+
+private theorem bsForceTube2DOpt_eq (T : List (List BSInt) × Nat) :
+    bsForceTube2DOpt T = some (bsNormMat T.1, T.2) := by
+  rcases T with ⟨M, e⟩
+  unfold bsForceTube2DOpt; dsimp only; rw [bsForceNatOpt_eq]
+  cases bsNormMat M <;> rfl
+
+private theorem bsMap1D_eq_map {β : Type} (f : β → List BSInt × Nat)
+    (xs : List β) (acc : List (List BSInt × Nat)) :
+    bsMap1D f xs acc = acc.reverse ++ xs.map (fun x => (bsNormList (f x).1, (f x).2)) := by
+  induction xs generalizing acc with
+  | nil =>
+      change bsRevPlain acc [] = acc.reverse ++ []
+      rw [bsRevPlain_eq_rev_append]
+  | cons x xs ih =>
+      have hStep : bsMap1D f (x :: xs) acc = bsMap1D f xs ((bsNormList (f x).1, (f x).2) :: acc) := by
+        unfold bsMap1D; dsimp only; rw [bsForceTube1DOpt_eq]
+      rw [hStep, ih]; simp [List.reverse_cons, List.append_assoc]
+
+private theorem bsMap1D_append {β : Type} (f : β → List BSInt × Nat) (xs ys : List β) :
+    bsMap1D f (xs ++ ys) [] = bsMap1D f xs [] ++ bsMap1D f ys [] := by
+  simp [bsMap1D_eq_map]
+
+private theorem bsMap2D_eq_map {β : Type} (f : β → List (List BSInt) × Nat)
+    (xs : List β) (acc : List (List (List BSInt) × Nat)) :
+    bsMap2D f xs acc = acc.reverse ++ xs.map (fun x => (bsNormMat (f x).1, (f x).2)) := by
+  induction xs generalizing acc with
+  | nil =>
+      change bsRevPlain acc [] = acc.reverse ++ []
+      rw [bsRevPlain_eq_rev_append]
+  | cons x xs ih =>
+      have hStep : bsMap2D f (x :: xs) acc = bsMap2D f xs ((bsNormMat (f x).1, (f x).2) :: acc) := by
+        unfold bsMap2D; dsimp only; rw [bsForceTube2DOpt_eq]
+      rw [hStep, ih]; simp [List.reverse_cons, List.append_assoc]
+
+private theorem bsMap2D_append {β : Type} (f : β → List (List BSInt) × Nat) (xs ys : List β) :
+    bsMap2D f (xs ++ ys) [] = bsMap2D f xs [] ++ bsMap2D f ys [] := by
+  simp [bsMap2D_eq_map]
+
+private theorem bsExtractU44_72_append (xs ys : List (List Int × List Int)) :
+    bsExtractU44_72 (xs ++ ys) = bsExtractU44_72 xs ++ bsExtractU44_72 ys := by
+  let step : (List Int × List Int) → List BSInt × Nat := fun p =>
+    let u44 := bsNormList (bsListOfInt p.1)
+    (bsNormList (bsListTake 72 u44), bsL1 (bsListDrop 72 u44))
+  let loop := @List.rec (List Int × List Int) (fun _ => List (List BSInt × Nat) → List (List BSInt × Nat))
+    (fun acc => bsRevPlain acc [])
+    (fun p _ ih acc =>
+      match bsForceTube1DOpt (bsNormList (bsListTake 72 (bsNormList (bsListOfInt p.1))),
+                              bsL1 (bsListDrop 72 (bsNormList (bsListOfInt p.1)))) with
+      | some t => ih (bsConsStrict t acc)
+      | none => [])
+  have hAux : ∀ (zs : List (List Int × List Int)) (acc : List (List BSInt × Nat)),
+      loop zs acc = acc.reverse ++ zs.map (fun p => (bsNormList (step p).1, (step p).2)) := by
+    intro zs; induction zs with
+    | nil => intro acc; change bsRevPlain acc [] = acc.reverse ++ []; rw [bsRevPlain_eq_rev_append]
+    | cons p zs ih =>
+        intro acc
+        have hS : loop (p :: zs) acc = loop zs ((bsNormList (step p).1, (step p).2) :: acc) := by
+          dsimp only [loop, step]; rw [bsForceTube1DOpt_eq]; dsimp only; rw [bsConsStrict_eq]
+        rw [hS, ih]; simp [List.reverse_cons, List.append_assoc]
+  change loop (xs ++ ys) [] = loop xs [] ++ loop ys []
+  rw [hAux (xs ++ ys) [], hAux xs [], hAux ys []]
+  simp
+
+private theorem bsPrepack44List_append (needRev : Bool) (xs ys : List (List BSInt × Nat)) :
+    bsPrepack44List needRev (xs ++ ys) = bsPrepack44List needRev xs ++ bsPrepack44List needRev ys := by
+  let loop := @List.rec (List BSInt × Nat) (fun _ => List BSPacked1D → List BSPacked1D)
+    (fun acc => bsRevPlain acc [])
+    (fun t _ ih acc =>
+      match bsPrepack44 needRev t with
+      | BSPacked1D.mk r e m l a1 a2 r1 r2 =>
+          ih (bsConsStrict (BSPacked1D.mk r e m l a1 a2 r1 r2) acc))
+  have hAux : ∀ (zs : List (List BSInt × Nat)) (acc : List BSPacked1D),
+      loop zs acc = acc.reverse ++ zs.map (bsPrepack44 needRev) := by
+    intro zs; induction zs with
+    | nil => intro acc; change bsRevPlain acc [] = acc.reverse ++ []; rw [bsRevPlain_eq_rev_append]
+    | cons t zs ih =>
+        intro acc
+        cases hP : bsPrepack44 needRev t with
+        | mk r e m l a1 a2 r1 r2 =>
+            have hS : loop (t :: zs) acc = loop zs (BSPacked1D.mk r e m l a1 a2 r1 r2 :: acc) := by
+              dsimp only [loop]; rw [hP]; dsimp only; rw [bsConsStrict_eq]
+            rw [hS, ih]; simp [hP, List.reverse_cons, List.append_assoc]
+  change loop (xs ++ ys) [] = loop xs [] ++ loop ys []
+  rw [hAux (xs ++ ys) [], hAux xs [], hAux ys []]
+  simp
+
+private theorem bsWithSplit112_some_zip {α : Type} (c : α) (pms : List BSMonomPM)
+    (f : BSSplit208 → List (List (List BSInt) × Nat)) :
+    (bsWithSplit112 fun s => some (c, bsZipMonomPMs pms (f s) [])) =
+      some (c, bsZipMonomPMs pms (bsWithSplit112 f) []) :=
+  (bsWithSplit112_map (fun t2d => some (c, bsZipMonomPMs pms t2d [])) f).symm
+
+def bsBCxT2DSub (isCL : Bool) (seSub sbpC2aUvs : List (List Int × List Int)) :
+    List (List (List BSInt) × Nat) :=
+  let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+  bsWithSplit112 fun s112 =>
+  bsBindOpt (bsMkHalfSumCtxOpt 480 104) fun hsCtx104 =>
+  let vBp104 := bsExtractV88 104 sbpC2aUvs
+  bsWithSpine (bsPrepack44List false (bsExtractU44_72 seSub)) fun pUE =>
+  bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sbpC2aUvs)) fun pUBp =>
+  bsWithSpine (bsPrepackVecListFast vBp104 []) fun pvBp104 =>
+  bsWithSpine (bsZipPlain pUBp pvBp104 []) fun zBp =>
+  bsMap2D (fun ueK =>
+    let w2_2a := bsFoldl1DPready (fun wAcc (ubpL, vbpL104) =>
+      let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ueK ubpL)
+      bsTubeAddMul88ScalarPre 104 wAcc iv vbpL104) ([], 0) zBp
+    bsApplyHalfSumFast hsCtx104 104 56 80 w2_2a) pUE []
+
+theorem bsBCxT2DSub_append (isCL : Bool) (s1 s2 sbpC2aUvs : List (List Int × List Int)) :
+    bsBCxT2DSub isCL (s1 ++ s2) sbpC2aUvs =
+      bsBCxT2DSub isCL s1 sbpC2aUvs ++ bsBCxT2DSub isCL s2 sbpC2aUvs := by
+  have hGen : ∀ (optH : Option BSHalfSumCtx),
+      (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+       bsWithSplit112 fun s112 =>
+       bsBindOpt optH fun hsCtx104 =>
+       let vBp104 := bsExtractV88 104 sbpC2aUvs
+       bsWithSpine (bsPrepack44List false (bsExtractU44_72 (s1 ++ s2))) fun pUE =>
+       bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sbpC2aUvs)) fun pUBp =>
+       bsWithSpine (bsPrepackVecListFast vBp104 []) fun pvBp104 =>
+       bsWithSpine (bsZipPlain pUBp pvBp104 []) fun zBp =>
+       bsMap2D (fun ueK =>
+         let w2_2a := bsFoldl1DPready (fun wAcc (ubpL, vbpL104) =>
+           let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ueK ubpL)
+           bsTubeAddMul88ScalarPre 104 wAcc iv vbpL104) ([], 0) zBp
+         bsApplyHalfSumFast hsCtx104 104 56 80 w2_2a) pUE []) =
+      (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+       bsWithSplit112 fun s112 =>
+       bsBindOpt optH fun hsCtx104 =>
+       let vBp104 := bsExtractV88 104 sbpC2aUvs
+       bsWithSpine (bsPrepack44List false (bsExtractU44_72 s1)) fun pUE =>
+       bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sbpC2aUvs)) fun pUBp =>
+       bsWithSpine (bsPrepackVecListFast vBp104 []) fun pvBp104 =>
+       bsWithSpine (bsZipPlain pUBp pvBp104 []) fun zBp =>
+       bsMap2D (fun ueK =>
+         let w2_2a := bsFoldl1DPready (fun wAcc (ubpL, vbpL104) =>
+           let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ueK ubpL)
+           bsTubeAddMul88ScalarPre 104 wAcc iv vbpL104) ([], 0) zBp
+         bsApplyHalfSumFast hsCtx104 104 56 80 w2_2a) pUE []) ++
+      (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+       bsWithSplit112 fun s112 =>
+       bsBindOpt optH fun hsCtx104 =>
+       let vBp104 := bsExtractV88 104 sbpC2aUvs
+       bsWithSpine (bsPrepack44List false (bsExtractU44_72 s2)) fun pUE =>
+       bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sbpC2aUvs)) fun pUBp =>
+       bsWithSpine (bsPrepackVecListFast vBp104 []) fun pvBp104 =>
+       bsWithSpine (bsZipPlain pUBp pvBp104 []) fun zBp =>
+       bsMap2D (fun ueK =>
+         let w2_2a := bsFoldl1DPready (fun wAcc (ubpL, vbpL104) =>
+           let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ueK ubpL)
+           bsTubeAddMul88ScalarPre 104 wAcc iv vbpL104) ([], 0) zBp
+         bsApplyHalfSumFast hsCtx104 104 56 80 w2_2a) pUE []) := by
+    intro optH
+    dsimp only
+    rw [← bsWithSplit112_append]
+    apply bsWithSplit112_congr; intro s112
+    repeat rw [bsBindOpt_eq]
+    repeat rw [bsWithSpine_eq]
+    rw [bsExtractU44_72_append, bsPrepack44List_append, bsMap2D_append]
+  exact hGen (bsMkHalfSumCtxOpt 480 104)
+
+def bsPrepBCxFromT2D (off len : Nat) (seC2aUvs : List (List Int × List Int))
+    (t2d : List (List (List BSInt) × Nat)) :
+    Option (BSMonomFastCtx × List (BSMonomPM × (List (List BSInt) × Nat))) :=
+  let seSub := bsSlice off len seC2aUvs
+  if seSub.isEmpty then none
+  else
+    fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
+    bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+    match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 seSub) [] [] with
+    | (_, vE56Sub) =>
+        bsWithSpine (bsBuildMonomPMListFast mctx56 vE56Sub []) fun pmVE56 =>
+        some (mctx56, bsZipMonomPMs pmVE56 t2d [])
+
+theorem bsPrepBCx_eq_fromT2D (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs seC2aUvs : List (List Int × List Int)) :
+    bsPrepBCx isCL off len sbpC2aUvs seC2aUvs =
+      bsPrepBCxFromT2D off len seC2aUvs (bsBCxT2DSub isCL (bsSlice off len seC2aUvs) sbpC2aUvs) := by
+  have hGen : ∀ (optM : Option BSMonomFastCtx) (optH : Option BSHalfSumCtx)
+      (optA : Option BSAffFastCtx),
+      (let seSub := bsSlice off len seC2aUvs
+       if seSub.isEmpty then none
+       else
+         let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+         bsWithSplit112 fun s112 =>
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optH fun hsCtx104 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 seSub) [] [] with
+         | (_, vE56Sub) =>
+             let vBp104 := bsExtractV88 104 sbpC2aUvs
+             bsWithSpine (bsPrepack44List false (bsExtractU44_72 seSub)) fun pUE =>
+             bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sbpC2aUvs)) fun pUBp =>
+             bsWithSpine (bsPrepackVecListFast vBp104 []) fun pvBp104 =>
+             bsWithSpine (bsZipPlain pUBp pvBp104 []) fun zBp =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vE56Sub []) fun pmVE56 =>
+             let t2dCxSub := bsMap2D (fun ueK =>
+               let w2_2a := bsFoldl1DPready (fun wAcc (ubpL, vbpL104) =>
+                 let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ueK ubpL)
+                 bsTubeAddMul88ScalarPre 104 wAcc iv vbpL104) ([], 0) zBp
+               bsApplyHalfSumFast hsCtx104 104 56 80 w2_2a) pUE []
+             some (mctx56, bsZipMonomPMs pmVE56 t2dCxSub [])) =
+      (let seSub := bsSlice off len seC2aUvs
+       if seSub.isEmpty then none
+       else
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 seSub) [] [] with
+         | (_, vE56Sub) =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vE56Sub []) fun pmVE56 =>
+             some (mctx56, bsZipMonomPMs pmVE56
+               (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+                bsWithSplit112 fun s112 =>
+                bsBindOpt optH fun hsCtx104 =>
+                let vBp104 := bsExtractV88 104 sbpC2aUvs
+                bsWithSpine (bsPrepack44List false (bsExtractU44_72 seSub)) fun pUE =>
+                bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sbpC2aUvs)) fun pUBp =>
+                bsWithSpine (bsPrepackVecListFast vBp104 []) fun pvBp104 =>
+                bsWithSpine (bsZipPlain pUBp pvBp104 []) fun zBp =>
+                bsMap2D (fun ueK =>
+                  let w2_2a := bsFoldl1DPready (fun wAcc (ubpL, vbpL104) =>
+                    let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ueK ubpL)
+                    bsTubeAddMul88ScalarPre 104 wAcc iv vbpL104) ([], 0) zBp
+                  bsApplyHalfSumFast hsCtx104 104 56 80 w2_2a) pUE []) [])) := by
+    intro optM optH optA
+    dsimp only
+    cases (bsSlice off len seC2aUvs).isEmpty
+    · rw [ite_false_eq_true, ite_false_eq_true, bsWithSplit112_opt_swap]
+      apply fOptBind_congr; intro mctx56
+      rw [bsBindOpt_eq]
+      rcases hSp : bsSplitU72VA optA 56 (bsUvs44ToT88 (bsSlice off len seC2aUvs)) [] [] with ⟨_, vE56Sub⟩
+      dsimp only
+      rw [bsWithSpine_eq, ← bsWithSplit112_some_zip]
+      apply bsWithSplit112_congr; intro s112
+      repeat rw [bsBindOpt_eq]
+      rw [hSp]
+      dsimp only
+      repeat rw [bsWithSpine_eq]
+    · rfl
+  exact hGen (bsMkMonomFastCtxOpt 56 1120 928) (bsMkHalfSumCtxOpt 480 104)
+    (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2)
+
+theorem cert_fStageBCxChunk_fast (isCL : Bool) (off : Nat)
+    (sbpC2aUvs seC2aUvs : List (List Int × List Int))
+    (rawA rawB : List (List (List Int) × Nat))
+    (exp : List (List Int) × Nat) (de0 de1 de2 de3 de4 : Nat)
+    (hpA : bBSTube2DListEq (bsBCxT2DSub isCL (bsSlice off 2 seC2aUvs) sbpC2aUvs) (bsT2DListOfInt rawA) = true)
+    (hpB : bBSTube2DListEq (bsBCxT2DSub isCL (bsSlice (off + 2) 2 seC2aUvs) sbpC2aUvs) (bsT2DListOfInt rawB) = true)
+    (hs0 : bsCheckConv80Slice (bsPrepBCxFromT2D off 4 seC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 0  exp.1 de0 = true)
+    (hs1 : bsCheckConv80Slice (bsPrepBCxFromT2D off 4 seC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 16 exp.1 de1 = true)
+    (hs2 : bsCheckConv80Slice (bsPrepBCxFromT2D off 4 seC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 32 exp.1 de2 = true)
+    (hs3 : bsCheckConv80Slice (bsPrepBCxFromT2D off 4 seC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 48 exp.1 de3 = true)
+    (hs4 : bsCheckConv80Slice (bsPrepBCxFromT2D off 4 seC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 64 exp.1 de4 = true)
+    (hj  : bsCheckConv80Join  (bsPrepBCxFromT2D off 4 seC2aUvs (bsT2DListOfInt (rawA ++ rawB))) exp de0 de1 de2 de3 de4 = true) :
+    bTube2DEq (fStageBCxChunk isCL off 4 sbpC2aUvs seC2aUvs) exp = true := by
+  have hT2D : bsBCxT2DSub isCL (bsSlice off 4 seC2aUvs) sbpC2aUvs = bsT2DListOfInt (rawA ++ rawB) := by
+    rw [bsSlice_four, bsBCxT2DSub_append, eq_of_bBSTube2DListEq hpA, eq_of_bBSTube2DListEq hpB,
+        ← bsT2DListOfInt_append]
+  rw [fStageBCxChunk_eq_prep, bsPrepBCx_eq_fromT2D, hT2D]
+  exact cert_conv80_of_slices _ exp de0 de1 de2 de3 de4 hs0 hs1 hs2 hs3 hs4 hj
+
+def bsC2T2DSub (isCL : Bool) (sbpSub sepC2aUvs : List (List Int × List Int)) :
+    List (List (List BSInt) × Nat) :=
+  let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+  bsWithSplit112 fun s112 =>
+  bsBindOpt (bsMkHalfSumCtxOpt 480 104) fun hsCtx104 =>
+  let vEp104 := bsExtractV88 104 sepC2aUvs
+  bsWithSpine (bsPrepack44List false (bsExtractU44_72 sbpSub)) fun pUBp =>
+  bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sepC2aUvs)) fun pUEp =>
+  bsWithSpine (bsPrepackVecListFast vEp104 []) fun pvEp104 =>
+  bsWithSpine (bsZipPlain pUEp pvEp104 []) fun zEp =>
+  let w2Sub := bsMap1D (fun ubpK =>
+    bsFoldl1DPready (fun wAcc (uepL, vepL104) =>
+      let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ubpK uepL)
+      bsTubeAddMul88ScalarPre 104 wAcc iv vepL104) ([], 0) zEp) pUBp []
+  fOptBind (bsForceTube1DOpt (bsMkLinT 132 125)) [] fun ttA =>
+  bsMap2D (fun w2 =>
+    match bsApplyHalfSumFast hsCtx104 104 56 80 w2 with
+    | (mHs, eHs) =>
+        let mHsT := bsMat2DTranspose 56 80 mHs
+        match bsMulMatColsByLinN 56 ttA mHsT [] (bsCeilDiv (Nat.mul 132 eHs) 125) with
+        | (mcT, eCm) => (bsMat2DTranspose 80 56 mcT, eCm)) w2Sub []
+
+theorem bsC2T2DSub_append (isCL : Bool) (s1 s2 sepC2aUvs : List (List Int × List Int)) :
+    bsC2T2DSub isCL (s1 ++ s2) sepC2aUvs =
+      bsC2T2DSub isCL s1 sepC2aUvs ++ bsC2T2DSub isCL s2 sepC2aUvs := by
+  let post : Option BSHalfSumCtx → (List BSInt × Nat) → (List BSInt × Nat) → (List (List BSInt) × Nat) :=
+    fun hsCtx104 ttA w2 =>
+      match bsApplyHalfSumFast hsCtx104 104 56 80 w2 with
+      | (mHs, eHs) =>
+          let mHsT := bsMat2DTranspose 56 80 mHs
+          match bsMulMatColsByLinN 56 ttA mHsT [] (bsCeilDiv (Nat.mul 132 eHs) 125) with
+          | (mcT, eCm) => (bsMat2DTranspose 80 56 mcT, eCm)
+  have hGen : ∀ (optH : Option BSHalfSumCtx) (optT : Option (List BSInt × Nat))
+      (postFn : Option BSHalfSumCtx → (List BSInt × Nat) → (List BSInt × Nat) → (List (List BSInt) × Nat)),
+      (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+       bsWithSplit112 fun s112 =>
+       bsBindOpt optH fun hsCtx104 =>
+       let vEp104 := bsExtractV88 104 sepC2aUvs
+       bsWithSpine (bsPrepack44List false (bsExtractU44_72 (s1 ++ s2))) fun pUBp =>
+       bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sepC2aUvs)) fun pUEp =>
+       bsWithSpine (bsPrepackVecListFast vEp104 []) fun pvEp104 =>
+       bsWithSpine (bsZipPlain pUEp pvEp104 []) fun zEp =>
+       let w2Sub := bsMap1D (fun ubpK =>
+         bsFoldl1DPready (fun wAcc (uepL, vepL104) =>
+           let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ubpK uepL)
+           bsTubeAddMul88ScalarPre 104 wAcc iv vepL104) ([], 0) zEp) pUBp []
+       fOptBind optT [] fun ttA =>
+       bsMap2D (postFn hsCtx104 ttA) w2Sub []) =
+      (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+       bsWithSplit112 fun s112 =>
+       bsBindOpt optH fun hsCtx104 =>
+       let vEp104 := bsExtractV88 104 sepC2aUvs
+       bsWithSpine (bsPrepack44List false (bsExtractU44_72 s1)) fun pUBp =>
+       bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sepC2aUvs)) fun pUEp =>
+       bsWithSpine (bsPrepackVecListFast vEp104 []) fun pvEp104 =>
+       bsWithSpine (bsZipPlain pUEp pvEp104 []) fun zEp =>
+       let w2Sub := bsMap1D (fun ubpK =>
+         bsFoldl1DPready (fun wAcc (uepL, vepL104) =>
+           let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ubpK uepL)
+           bsTubeAddMul88ScalarPre 104 wAcc iv vepL104) ([], 0) zEp) pUBp []
+       fOptBind optT [] fun ttA =>
+       bsMap2D (postFn hsCtx104 ttA) w2Sub []) ++
+      (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+       bsWithSplit112 fun s112 =>
+       bsBindOpt optH fun hsCtx104 =>
+       let vEp104 := bsExtractV88 104 sepC2aUvs
+       bsWithSpine (bsPrepack44List false (bsExtractU44_72 s2)) fun pUBp =>
+       bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sepC2aUvs)) fun pUEp =>
+       bsWithSpine (bsPrepackVecListFast vEp104 []) fun pvEp104 =>
+       bsWithSpine (bsZipPlain pUEp pvEp104 []) fun zEp =>
+       let w2Sub := bsMap1D (fun ubpK =>
+         bsFoldl1DPready (fun wAcc (uepL, vepL104) =>
+           let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ubpK uepL)
+           bsTubeAddMul88ScalarPre 104 wAcc iv vepL104) ([], 0) zEp) pUBp []
+       fOptBind optT [] fun ttA =>
+       bsMap2D (postFn hsCtx104 ttA) w2Sub []) := by
+    intro optH optT postFn
+    dsimp only
+    rw [← bsWithSplit112_append]
+    apply bsWithSplit112_congr; intro s112
+    cases optT with
+    | none =>
+        repeat rw [bsBindOpt_eq]
+        repeat rw [bsWithSpine_eq]
+        dsimp only [fOptBind]
+        rfl
+    | some ttA =>
+        repeat rw [bsBindOpt_eq]
+        repeat rw [bsWithSpine_eq]
+        dsimp only [fOptBind]
+        rw [bsExtractU44_72_append, bsPrepack44List_append, bsMap1D_append, bsMap2D_append]
+  exact hGen (bsMkHalfSumCtxOpt 480 104) (bsForceTube1DOpt (bsMkLinT 132 125)) post
+
+def bsPrepC2FromT2D (off len : Nat) (sbpC2aUvs : List (List Int × List Int))
+    (t2d : List (List (List BSInt) × Nat)) :
+    Option (BSMonomFastCtx × List (BSMonomPM × (List (List BSInt) × Nat))) :=
+  let sbpSub := bsSlice off len sbpC2aUvs
+  if sbpSub.isEmpty then none
+  else
+    fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
+    bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+    match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+    | (_, vBp56Sub) =>
+        let negVBp56 := bsMap1D (bsTubeScale (.neg 1)) vBp56Sub []
+        bsWithSpine (bsBuildMonomPMListFast mctx56 negVBp56 []) fun pmNegVBp =>
+        some (mctx56, bsZipMonomPMs pmNegVBp t2d [])
+
+theorem bsPrepC2_eq_fromT2D (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) :
+    bsPrepC2 isCL off len sbpC2aUvs sepC2aUvs =
+      bsPrepC2FromT2D off len sbpC2aUvs (bsC2T2DSub isCL (bsSlice off len sbpC2aUvs) sepC2aUvs) := by
+  let post : Option BSHalfSumCtx → (List BSInt × Nat) → (List BSInt × Nat) → (List (List BSInt) × Nat) :=
+    fun hsCtx104 ttA w2 =>
+      match bsApplyHalfSumFast hsCtx104 104 56 80 w2 with
+      | (mHs, eHs) =>
+          let mHsT := bsMat2DTranspose 56 80 mHs
+          match bsMulMatColsByLinN 56 ttA mHsT [] (bsCeilDiv (Nat.mul 132 eHs) 125) with
+          | (mcT, eCm) => (bsMat2DTranspose 80 56 mcT, eCm)
+  have hGen : ∀ (optM : Option BSMonomFastCtx) (optH : Option BSHalfSumCtx)
+      (optA : Option BSAffFastCtx) (tLin : List BSInt × Nat)
+      (postFn : Option BSHalfSumCtx → (List BSInt × Nat) → (List BSInt × Nat) → (List (List BSInt) × Nat)),
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else
+         let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+         bsWithSplit112 fun s112 =>
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optH fun hsCtx104 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+         | (_, vBp56Sub) =>
+             let vEp104 := bsExtractV88 104 sepC2aUvs
+             bsWithSpine (bsPrepack44List false (bsExtractU44_72 sbpSub)) fun pUBp =>
+             bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sepC2aUvs)) fun pUEp =>
+             bsWithSpine (bsPrepackVecListFast vEp104 []) fun pvEp104 =>
+             bsWithSpine (bsZipPlain pUEp pvEp104 []) fun zEp =>
+             let w2Sub := bsMap1D (fun ubpK =>
+               bsFoldl1DPready (fun wAcc (uepL, vepL104) =>
+                 let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ubpK uepL)
+                 bsTubeAddMul88ScalarPre 104 wAcc iv vepL104) ([], 0) zEp) pUBp []
+             fOptBind (bsForceTube1DOpt tLin) none fun ttA =>
+             let negVBp56 := bsMap1D (bsTubeScale (.neg 1)) vBp56Sub []
+             bsWithSpine (bsBuildMonomPMListFast mctx56 negVBp56 []) fun pmNegVBp =>
+             let t2dCtCols := bsMap2D (postFn hsCtx104 ttA) w2Sub []
+             some (mctx56, bsZipMonomPMs pmNegVBp t2dCtCols [])) =
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+         | (_, vBp56Sub) =>
+             let negVBp56 := bsMap1D (bsTubeScale (.neg 1)) vBp56Sub []
+             bsWithSpine (bsBuildMonomPMListFast mctx56 negVBp56 []) fun pmNegVBp =>
+             some (mctx56, bsZipMonomPMs pmNegVBp
+               (let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+                bsWithSplit112 fun s112 =>
+                bsBindOpt optH fun hsCtx104 =>
+                let vEp104 := bsExtractV88 104 sepC2aUvs
+                bsWithSpine (bsPrepack44List false (bsExtractU44_72 sbpSub)) fun pUBp =>
+                bsWithSpine (bsPrepack44List true  (bsExtractU44_72 sepC2aUvs)) fun pUEp =>
+                bsWithSpine (bsPrepackVecListFast vEp104 []) fun pvEp104 =>
+                bsWithSpine (bsZipPlain pUEp pvEp104 []) fun zEp =>
+                let w2Sub := bsMap1D (fun ubpK =>
+                  bsFoldl1DPready (fun wAcc (uepL, vepL104) =>
+                    let iv := bsPolyIntEndTube intCmNum 125 (bsTubeMul44To88Pre s112 72 ubpK uepL)
+                    bsTubeAddMul88ScalarPre 104 wAcc iv vepL104) ([], 0) zEp) pUBp []
+                fOptBind (bsForceTube1DOpt tLin) [] fun ttA =>
+                bsMap2D (postFn hsCtx104 ttA) w2Sub []) [])) := by
+    intro optM optH optA tLin postFn
+    rcases bsForceTube1DOpt_isSome tLin with ⟨ttA, httA⟩
+    rw [httA]
+    dsimp only
+    cases (bsSlice off len sbpC2aUvs).isEmpty
+    · rw [ite_false_eq_true, ite_false_eq_true, bsWithSplit112_opt_swap]
+      apply fOptBind_congr; intro mctx56
+      rw [bsBindOpt_eq]
+      rcases hSp : bsSplitU72VA optA 56 (bsUvs44ToT88 (bsSlice off len sbpC2aUvs)) [] [] with ⟨_, vBp56Sub⟩
+      dsimp only
+      rw [bsWithSpine_eq, ← bsWithSplit112_some_zip]
+      apply bsWithSplit112_congr; intro s112
+      repeat rw [bsBindOpt_eq]
+      rw [hSp]
+      dsimp only [fOptBind]
+      repeat rw [bsWithSpine_eq]
+    · rfl
+  exact hGen (bsMkMonomFastCtxOpt 56 1120 928) (bsMkHalfSumCtxOpt 480 104)
+    (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) (bsMkLinT 132 125) post
+
+theorem cert_fStageC2Chunk_fast (isCL : Bool) (off : Nat)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int))
+    (rawA rawB : List (List (List Int) × Nat))
+    (exp : List (List Int) × Nat) (de0 de1 de2 de3 de4 : Nat)
+    (hpA : bBSTube2DListEq (bsC2T2DSub isCL (bsSlice off 2 sbpC2aUvs) sepC2aUvs) (bsT2DListOfInt rawA) = true)
+    (hpB : bBSTube2DListEq (bsC2T2DSub isCL (bsSlice (off + 2) 2 sbpC2aUvs) sepC2aUvs) (bsT2DListOfInt rawB) = true)
+    (hs0 : bsCheckConv80Slice (bsPrepC2FromT2D off 4 sbpC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 0  exp.1 de0 = true)
+    (hs1 : bsCheckConv80Slice (bsPrepC2FromT2D off 4 sbpC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 16 exp.1 de1 = true)
+    (hs2 : bsCheckConv80Slice (bsPrepC2FromT2D off 4 sbpC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 32 exp.1 de2 = true)
+    (hs3 : bsCheckConv80Slice (bsPrepC2FromT2D off 4 sbpC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 48 exp.1 de3 = true)
+    (hs4 : bsCheckConv80Slice (bsPrepC2FromT2D off 4 sbpC2aUvs (bsT2DListOfInt (rawA ++ rawB))) 64 exp.1 de4 = true)
+    (hj  : bsCheckConv80Join  (bsPrepC2FromT2D off 4 sbpC2aUvs (bsT2DListOfInt (rawA ++ rawB))) exp de0 de1 de2 de3 de4 = true) :
+    bTube2DEq (fStageC2Chunk isCL off 4 sbpC2aUvs sepC2aUvs) exp = true := by
+  have hT2D : bsC2T2DSub isCL (bsSlice off 4 sbpC2aUvs) sepC2aUvs = bsT2DListOfInt (rawA ++ rawB) := by
+    rw [bsSlice_four, bsC2T2DSub_append, eq_of_bBSTube2DListEq hpA, eq_of_bBSTube2DListEq hpB,
+        ← bsT2DListOfInt_append]
+  rw [fStageC2Chunk_eq_prep, bsPrepC2_eq_fromT2D, hT2D]
+  exact cert_conv80_of_slices _ exp de0 de1 de2 de3 de4 hs0 hs1 hs2 hs3 hs4 hj
+
+def bsE1L2GT2DSub (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) :
+    List (List (List BSInt) × Nat) × List (List BSInt × Nat) :=
+  let sbpSub := bsSlice off len sbpC2aUvs
+  let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+  bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+  fOptBind (bsForceTube1DOpt (bsMkLinT (if isCL then 96 else 48) 125)) ([], []) fun trCm =>
+  match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sepC2aUvs) [] [] with
+  | (_, vEp56) =>
+      bsL2D1OuterLoop5644 intCmNum trCm (bsExtractU44_72 sepC2aUvs) vEp56 (bsExtractU44_72 sbpSub) [] []
+
+def bBSTube2D1DListsEq (got exp : List (List (List BSInt) × Nat) × List (List BSInt × Nat)) : Bool :=
+  bBSTube2DListEq got.1 exp.1 && bBSTube1DListEq got.2 exp.2
+
+theorem eq_of_bBSTube2D1DListsEq
+    {got exp : List (List (List BSInt) × Nat) × List (List BSInt × Nat)}
+    (h : bBSTube2D1DListsEq got exp = true) : got = exp := by
+  rcases got with ⟨a1, b1⟩; rcases exp with ⟨a2, b2⟩
+  simp only [bBSTube2D1DListsEq, Bool.and_eq_true] at h
+  rw [eq_of_bBSTube2DListEq h.1, eq_of_bBSTube1DListEq h.2]
+
+def bsPrepE1L2GFromPair (off len : Nat) (sbpC2aUvs : List (List Int × List Int))
+    (pair : List (List (List BSInt) × Nat) × List (List BSInt × Nat)) :
+    Option ((BSMonomFastCtx × List (BSMonomPM × (List (List BSInt) × Nat))) × (List Int × Nat)) :=
+  let sbpSub := bsSlice off len sbpC2aUvs
+  if sbpSub.isEmpty then none
+  else
+    fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
+    bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+    match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+    | (_, vBp56Sub) =>
+        bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+        match pair with
+        | (t2dL2Sub, gIISub) =>
+            let convSub := bsApplyMonomSumFast mctx56 1 56 (bsZipMonomPM1D pmVBp gIISub [])
+            some ((mctx56, bsZipMonomPMs pmVBp t2dL2Sub []), bsTube1DToInt convSub)
+
+def bsPrepE1L2GConvOnly (off len : Nat) (sbpC2aUvs : List (List Int × List Int))
+    (t2dL2Sub : List (List (List BSInt) × Nat)) :
+    Option (BSMonomFastCtx × List (BSMonomPM × (List (List BSInt) × Nat))) :=
+  let sbpSub := bsSlice off len sbpC2aUvs
+  if sbpSub.isEmpty then none
+  else
+    fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
+    bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+    match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+    | (_, vBp56Sub) =>
+        bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+        some (mctx56, bsZipMonomPMs pmVBp t2dL2Sub [])
+
+private theorem bsPrepE1L2GFromPair_fst (off len : Nat) (sbpC2aUvs : List (List Int × List Int))
+    (t2d : List (List (List BSInt) × Nat)) (gII : List (List BSInt × Nat)) :
+    (bsPrepE1L2GFromPair off len sbpC2aUvs (t2d, gII)).map Prod.fst =
+      bsPrepE1L2GConvOnly off len sbpC2aUvs t2d := by
+  have h : ∀ (optM : Option BSMonomFastCtx) (optA : Option BSAffFastCtx),
+      Option.map Prod.fst
+        (let sbpSub := bsSlice off len sbpC2aUvs
+         if sbpSub.isEmpty then none
+         else fOptBind optM none fun mctx56 =>
+           bsBindOpt optA fun aff2aToA =>
+           match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+           | (_, vBp56Sub) =>
+               bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+               let convSub := bsApplyMonomSumFast mctx56 1 56 (bsZipMonomPM1D pmVBp gII [])
+               some ((mctx56, bsZipMonomPMs pmVBp t2d []), bsTube1DToInt convSub)) =
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+         | (_, vBp56Sub) =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+             some (mctx56, bsZipMonomPMs pmVBp t2d [])) := by
+    intro optM optA
+    dsimp (config := { iota := false }) only
+    cases (bsSlice off len sbpC2aUvs).isEmpty
+    · rw [ite_false_eq_true, ite_false_eq_true]
+      cases optM
+      · rfl
+      · dsimp only [fOptBind]
+        rw [bsBindOpt_eq, bsBindOpt_eq]
+        rcases bsSplitU72VA optA 56 (bsUvs44ToT88 (bsSlice off len sbpC2aUvs)) [] [] with ⟨_, vBp56Sub⟩
+        rw [bsWithSpine_eq, bsWithSpine_eq]
+        rfl
+    · rfl
+  exact h (bsMkMonomFastCtxOpt 56 1120 928) (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2)
+
+private def bsMatchPairE1 {γ : Type}
+    (p : List (List (List BSInt) × Nat) × List (List BSInt × Nat))
+    (k : List (List (List BSInt) × Nat) → List (List BSInt × Nat) → γ) : γ :=
+  match p with
+  | (a, b) => k a b
+
+private theorem bsPrepE1L2GFromPair_eq_aux (off len : Nat) (sbpC2aUvs : List (List Int × List Int))
+    (pair : List (List (List BSInt) × Nat) × List (List BSInt × Nat)) :
+    bsPrepE1L2GFromPair off len sbpC2aUvs pair =
+      let sbpSub := bsSlice off len sbpC2aUvs
+      if sbpSub.isEmpty then none
+      else
+        fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
+        bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+        match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+        | (_, vBp56Sub) =>
+            bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+            bsMatchPairE1 pair fun t2dL2Sub gIISub =>
+              let convSub := bsApplyMonomSumFast mctx56 1 56 (bsZipMonomPM1D pmVBp gIISub [])
+              some ((mctx56, bsZipMonomPMs pmVBp t2dL2Sub []), bsTube1DToInt convSub) := by
+  rcases pair with ⟨a, b⟩
+  rfl
+
+theorem bsPrepE1L2G_eq_fromPair (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) :
+    bsPrepE1L2G isCL off len sbpC2aUvs sepC2aUvs =
+      bsPrepE1L2GFromPair off len sbpC2aUvs (bsE1L2GT2DSub isCL off len sbpC2aUvs sepC2aUvs) := by
+  rw [bsPrepE1L2GFromPair_eq_aux]
+  have hGen : ∀ (optM : Option BSMonomFastCtx) (optA : Option BSAffFastCtx)
+      (tLin : List BSInt × Nat),
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else
+         let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         fOptBind (bsForceTube1DOpt tLin) none fun trCm =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [],
+               bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sepC2aUvs) [] [] with
+         | (_, vBp56Sub), (_, vEp56) =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+             match bsL2D1OuterLoop5644 intCmNum trCm
+                     (bsExtractU44_72 sepC2aUvs) vEp56 (bsExtractU44_72 sbpSub) [] [] with
+             | (t2dL2Sub, gIISub) =>
+                 let convSub := bsApplyMonomSumFast mctx56 1 56 (bsZipMonomPM1D pmVBp gIISub [])
+                 some ((mctx56, bsZipMonomPMs pmVBp t2dL2Sub []), bsTube1DToInt convSub)) =
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+         | (_, vBp56Sub) =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+             bsMatchPairE1
+               (let sbpSub := bsSlice off len sbpC2aUvs
+                let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+                bsBindOpt optA fun aff2aToA =>
+                fOptBind (bsForceTube1DOpt tLin) ([], []) fun trCm =>
+                match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sepC2aUvs) [] [] with
+                | (_, vEp56) =>
+                    bsL2D1OuterLoop5644 intCmNum trCm
+                      (bsExtractU44_72 sepC2aUvs) vEp56 (bsExtractU44_72 sbpSub) [] [])
+               fun t2dL2Sub gIISub =>
+                 let convSub := bsApplyMonomSumFast mctx56 1 56 (bsZipMonomPM1D pmVBp gIISub [])
+                 some ((mctx56, bsZipMonomPMs pmVBp t2dL2Sub []), bsTube1DToInt convSub)) := by
+    intro optM optA tLin
+    have hOptSome : ∀ {α β : Type} (x : α) (d : β) (f : α → β), fOptBind (some x) d f = f x :=
+      fun _ _ _ => rfl
+    rcases bsForceTube1DOpt_isSome tLin with ⟨trCm, htrCm⟩
+    rw [htrCm]
+    dsimp (config := { iota := false }) only
+    cases (bsSlice off len sbpC2aUvs).isEmpty
+    · rw [ite_false_eq_true, ite_false_eq_true]
+      cases optM
+      · rfl
+      · rw [hOptSome, hOptSome, bsBindOpt_eq, bsBindOpt_eq, bsBindOpt_eq, hOptSome]
+        rcases bsSplitU72VA optA 56 (bsUvs44ToT88 (bsSlice off len sbpC2aUvs)) [] [] with ⟨_, vBp56Sub⟩
+        rcases bsSplitU72VA optA 56 (bsUvs44ToT88 sepC2aUvs) [] [] with ⟨_, vEp56⟩
+        rcases bsL2D1OuterLoop5644 (if isCL then .pos 48 else .pos 24) trCm
+          (bsExtractU44_72 sepC2aUvs) vEp56 (bsExtractU44_72 (bsSlice off len sbpC2aUvs)) [] [] with ⟨t2dL2Sub, gIISub⟩
+        rfl
+    · rfl
+  exact hGen (bsMkMonomFastCtxOpt 56 1120 928) (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2)
+    (bsMkLinT (if isCL then 96 else 48) 125)
+
+theorem cert_fStageE1L2GChunk_fast (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int))
+    (rawT2D : List (List (List Int) × Nat)) (rawGII : List (List Int × Nat))
+    (exp : (List (List Int) × Nat) × (List Int × Nat)) (de0 de1 de2 de3 : Nat)
+    (hp  : bBSTube2D1DListsEq (bsE1L2GT2DSub isCL off len sbpC2aUvs sepC2aUvs)
+             (bsT2DListOfInt rawT2D, bsT1DListOfInt rawGII) = true)
+    (hs0 : bsCheckConv56Slice (bsPrepE1L2GConvOnly off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 0  exp.1.1 de0 = true)
+    (hs1 : bsCheckConv56Slice (bsPrepE1L2GConvOnly off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 14 exp.1.1 de1 = true)
+    (hs2 : bsCheckConv56Slice (bsPrepE1L2GConvOnly off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 28 exp.1.1 de2 = true)
+    (hs3 : bsCheckConv56Slice (bsPrepE1L2GConvOnly off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 42 exp.1.1 de3 = true)
+    (hj  : bsCheckE1L2GJoin (bsPrepE1L2GFromPair off len sbpC2aUvs (bsT2DListOfInt rawT2D, bsT1DListOfInt rawGII)) exp de0 de1 de2 de3 = true) :
+    bTube2D1DEq (fStageE1L2GChunk isCL off len sbpC2aUvs sepC2aUvs) exp = true := by
+  have hPair := eq_of_bBSTube2D1DListsEq hp
+  apply cert_fStageE1L2GChunk_split4 isCL off len sbpC2aUvs sepC2aUvs exp de0 de1 de2 de3
+  · rw [bsPrepE1L2G_eq_fromPair, hPair, bsPrepE1L2GFromPair_fst]; exact hs0
+  · rw [bsPrepE1L2G_eq_fromPair, hPair, bsPrepE1L2GFromPair_fst]; exact hs1
+  · rw [bsPrepE1L2G_eq_fromPair, hPair, bsPrepE1L2GFromPair_fst]; exact hs2
+  · rw [bsPrepE1L2G_eq_fromPair, hPair, bsPrepE1L2GFromPair_fst]; exact hs3
+  · rw [bsPrepE1L2G_eq_fromPair, hPair]; exact hj
+
+def bsE1L3T2DSub (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs seC2aUvs : List (List Int × List Int)) :
+    List (List (List BSInt) × Nat) :=
+  let sbpSub := bsSlice off len sbpC2aUvs
+  let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+  bsWithSplit112 fun s112 =>
+  bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+  match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 seC2aUvs) [] [] with
+  | (_, vE56) =>
+      bsWithSpine (bsPrepack44List false (bsExtractU44_72 sbpSub)) fun pUBp =>
+      bsWithSpine (bsPrepack44List true  (bsExtractU44_72 seC2aUvs)) fun pUE =>
+      bsWithSpine (bsZipPlain pUE vE56 []) fun zE =>
+      bsMap2D (fun u1K =>
+        let pairsL3 := @List.rec (BSPacked1D × (List BSInt × Nat))
+          (fun _ => List ((List BSInt × Nat) × (List BSInt × Nat))) []
+          (fun (u2L, v2L56) _ ih =>
+            let pr0 := bsPolyIntTube intCmNum 125 (bsTubeMul44To88Pre s112 72 u1K u2L)
+            let myI := bsTubeSub (bsTubeEvalAtEnd pr0) pr0
+            bsPushPair1D v2L56 myI ih)
+          zE
+        bsOuterSum2D 56 56 pairsL3) pUBp []
+
+def bsPrepE1L3FromT2D (off len : Nat) (sbpC2aUvs : List (List Int × List Int))
+    (t2d : List (List (List BSInt) × Nat)) :
+    Option (BSMonomFastCtx × List (BSMonomPM × (List (List BSInt) × Nat))) :=
+  let sbpSub := bsSlice off len sbpC2aUvs
+  if sbpSub.isEmpty then none
+  else
+    fOptBind (bsMkMonomFastCtxOpt 56 1120 928) none fun mctx56 =>
+    bsBindOpt (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2) fun aff2aToA =>
+    match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+    | (_, vBp56Sub) =>
+        bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+        some (mctx56, bsZipMonomPMs pmVBp t2d [])
+
+theorem bsPrepE1L3_eq_fromT2D (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs seC2aUvs : List (List Int × List Int)) :
+    bsPrepE1L3 isCL off len sbpC2aUvs seC2aUvs =
+      bsPrepE1L3FromT2D off len sbpC2aUvs (bsE1L3T2DSub isCL off len sbpC2aUvs seC2aUvs) := by
+  have hGen : ∀ (optM : Option BSMonomFastCtx) (optA : Option BSAffFastCtx),
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else
+         let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+         bsWithSplit112 fun s112 =>
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [],
+               bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 seC2aUvs) [] [] with
+         | (_, vBp56Sub), (_, vE56) =>
+             bsWithSpine (bsPrepack44List false (bsExtractU44_72 sbpSub)) fun pUBp =>
+             bsWithSpine (bsPrepack44List true  (bsExtractU44_72 seC2aUvs)) fun pUE =>
+             bsWithSpine (bsZipPlain pUE vE56 []) fun zE =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+             let t2dL3Sub := bsMap2D (fun u1K =>
+               let pairsL3 := @List.rec (BSPacked1D × (List BSInt × Nat))
+                 (fun _ => List ((List BSInt × Nat) × (List BSInt × Nat))) []
+                 (fun (u2L, v2L56) _ ih =>
+                   let pr0 := bsPolyIntTube intCmNum 125 (bsTubeMul44To88Pre s112 72 u1K u2L)
+                   let myI := bsTubeSub (bsTubeEvalAtEnd pr0) pr0
+                   bsPushPair1D v2L56 myI ih)
+                 zE
+               bsOuterSum2D 56 56 pairsL3) pUBp []
+             some (mctx56, bsZipMonomPMs pmVBp t2dL3Sub [])) =
+      (let sbpSub := bsSlice off len sbpC2aUvs
+       if sbpSub.isEmpty then none
+       else
+         fOptBind optM none fun mctx56 =>
+         bsBindOpt optA fun aff2aToA =>
+         match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 sbpSub) [] [] with
+         | (_, vBp56Sub) =>
+             bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) fun pmVBp =>
+             some (mctx56, bsZipMonomPMs pmVBp
+               (let sbpSub := bsSlice off len sbpC2aUvs
+                let intCmNum : BSInt := if isCL then .pos 48 else .pos 24
+                bsWithSplit112 fun s112 =>
+                bsBindOpt optA fun aff2aToA =>
+                match bsSplitU72VA aff2aToA 56 (bsUvs44ToT88 seC2aUvs) [] [] with
+                | (_, vE56) =>
+                    bsWithSpine (bsPrepack44List false (bsExtractU44_72 sbpSub)) fun pUBp =>
+                    bsWithSpine (bsPrepack44List true  (bsExtractU44_72 seC2aUvs)) fun pUE =>
+                    bsWithSpine (bsZipPlain pUE vE56 []) fun zE =>
+                    bsMap2D (fun u1K =>
+                      let pairsL3 := @List.rec (BSPacked1D × (List BSInt × Nat))
+                        (fun _ => List ((List BSInt × Nat) × (List BSInt × Nat))) []
+                        (fun (u2L, v2L56) _ ih =>
+                          let pr0 := bsPolyIntTube intCmNum 125 (bsTubeMul44To88Pre s112 72 u1K u2L)
+                          let myI := bsTubeSub (bsTubeEvalAtEnd pr0) pr0
+                          bsPushPair1D v2L56 myI ih)
+                        zE
+                      bsOuterSum2D 56 56 pairsL3) pUBp []) [])) := by
+    intro optM optA
+    dsimp (config := { iota := false }) only
+    cases (bsSlice off len sbpC2aUvs).isEmpty
+    · rw [ite_false_eq_true, ite_false_eq_true, bsWithSplit112_opt_swap]
+      apply fOptBind_congr; intro mctx56
+      rw [bsBindOpt_eq]
+      rcases hSp : bsSplitU72VA optA 56 (bsUvs44ToT88 (bsSlice off len sbpC2aUvs)) [] [] with ⟨_, vBp56Sub⟩
+      rcases hE56 : bsSplitU72VA optA 56 (bsUvs44ToT88 seC2aUvs) [] [] with ⟨_, vE56⟩
+      change _ = bsWithSpine (bsBuildMonomPMListFast mctx56 vBp56Sub []) _
+      rw [bsWithSpine_eq, ← bsWithSplit112_some_zip]
+      apply bsWithSplit112_congr; intro s112
+      repeat rw [bsBindOpt_eq]
+      rw [hSp, hE56]
+      change bsWithSpine _ _ = some (mctx56, bsZipMonomPMs _ (bsWithSpine _ _) [])
+      repeat rw [bsWithSpine_eq]
+    · rfl
+  exact hGen (bsMkMonomFastCtxOpt 56 1120 928) (bsMkAffFastCtxOpt 576 141 (.neg 1) (.pos 1) 2)
+
+theorem cert_fStageE1L3Chunk_fast (isCL : Bool) (off len : Nat)
+    (sbpC2aUvs seC2aUvs : List (List Int × List Int))
+    (rawT2D : List (List (List Int) × Nat))
+    (exp : List (List Int) × Nat) (de0 de1 de2 de3 : Nat)
+    (hp  : bBSTube2DListEq (bsE1L3T2DSub isCL off len sbpC2aUvs seC2aUvs) (bsT2DListOfInt rawT2D) = true)
+    (hs0 : bsCheckConv56Slice (bsPrepE1L3FromT2D off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 0  exp.1 de0 = true)
+    (hs1 : bsCheckConv56Slice (bsPrepE1L3FromT2D off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 14 exp.1 de1 = true)
+    (hs2 : bsCheckConv56Slice (bsPrepE1L3FromT2D off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 28 exp.1 de2 = true)
+    (hs3 : bsCheckConv56Slice (bsPrepE1L3FromT2D off len sbpC2aUvs (bsT2DListOfInt rawT2D)) 42 exp.1 de3 = true)
+    (hj  : bsCheckConv56Join  (bsPrepE1L3FromT2D off len sbpC2aUvs (bsT2DListOfInt rawT2D)) exp de0 de1 de2 de3 = true) :
+    bTube2DEq (fStageE1L3Chunk isCL off len sbpC2aUvs seC2aUvs) exp = true := by
+  rw [fStageE1L3Chunk_eq_prep, bsPrepE1L3_eq_fromT2D, eq_of_bBSTube2DListEq hp]
   exact cert_conv56_of_slices _ exp de0 de1 de2 de3 hs0 hs1 hs2 hs3 hj
 
 end

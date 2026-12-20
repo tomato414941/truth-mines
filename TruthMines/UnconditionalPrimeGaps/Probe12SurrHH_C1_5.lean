@@ -1,0 +1,33 @@
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_C1_4
+
+set_option autoImplicit false
+set_option maxHeartbeats 0
+
+namespace TruthMines.UnconditionalPrimeGaps
+
+def st_HH_csc5 : List Int × Nat := (
+[
+  Int.ofNat 12774829493792, Int.negSucc 14894911001993, Int.negSucc 8650558342815, Int.ofNat 26058103610872, Int.negSucc 23165063402429, Int.ofNat 1716826800282, Int.ofNat 21308501838262, Int.negSucc 27573812898103,
+  Int.ofNat 11942346174318, Int.ofNat 12590692619954, Int.negSucc 25821586713499, Int.ofNat 16755615074754, Int.ofNat 6528605587800, Int.negSucc 24051296368021, Int.ofNat 20580716299026, Int.ofNat 728686794762,
+  Int.negSucc 21522247225933, Int.ofNat 23799697414670, Int.negSucc 5996769065207, Int.negSucc 16347840308407, Int.ofNat 24024115696912, Int.negSucc 11263784223343, Int.negSucc 10169024251663, Int.ofNat 21580425036694,
+  Int.negSucc 14060556350983, Int.negSucc 4732505909205, Int.ofNat 18073950828232, Int.negSucc 15231541650195, Int.ofNat 24994844746, Int.ofNat 13731769804682, Int.negSucc 14735779038313, Int.ofNat 3583551530938,
+  Int.ofNat 9289299989698, Int.negSucc 13094077821731, Int.ofNat 6015420086246, Int.ofNat 4916237573240, Int.negSucc 10281519953429, Int.ofNat 6733353596976, Int.ofNat 1732616806866, Int.negSucc 7620468321993,
+  Int.ofNat 6852129246612, Int.negSucc 1021182004685, Int.negSucc 4550646535521, Int.ofNat 5710456791770, Int.negSucc 2400424953179, Int.negSucc 2169631088335, Int.ofNat 4254285854820, Int.negSucc 2830893251839,
+  Int.negSucc 667166505477, Int.ofNat 3242822228292, Int.negSucc 3397041402285, Int.ofNat 1298745994240, Int.ofNat 1061916970422, Int.negSucc 2032920627023, Int.ofNat 1130239367968, Int.ofNat 720647119922,
+  Int.negSucc 1895418471727, Int.ofNat 1695614696826, Int.negSucc 151085629009, Int.negSucc 1363560284797, Int.ofNat 2066075788034, Int.negSucc 1463099328121, Int.ofNat 323254745348, Int.ofNat 492619470718,
+  Int.negSucc 486963372659, Int.negSucc 291621998565, Int.ofNat 897481858288, Int.negSucc 992132262381, Int.ofNat 154490995194, Int.ofNat 857132484002, Int.negSucc 1565231917111, Int.ofNat 1491390478516,
+  Int.negSucc 712239506705, Int.negSucc 61374552683, Int.ofNat 610047707242, Int.negSucc 441314960017, Int.ofNat 148091749026, Int.ofNat 76466804860, Int.ofNat 126254519594, Int.negSucc 673696004271,
+  Int.ofNat 952388869506, Int.negSucc 905020456259, Int.ofNat 153379811360, Int.ofNat 748237263796, Int.negSucc 1173830948107, Int.ofNat 1207295403290, Int.negSucc 691565183817, Int.negSucc 444318746597,
+  Int.ofNat 1080819945804, Int.negSucc 640410063813, Int.negSucc 4668677021, Int.ofNat 221408268658, Int.negSucc 131581906487, Int.ofNat 45477737766, Int.negSucc 11280107703, Int.ofNat 1969630112,
+  Int.negSucc 20810573, Int.negSucc 73246371, Int.negSucc 152303899, Int.ofNat 143534124, Int.ofNat 45214710, Int.negSucc 104093643, Int.negSucc 30761641, Int.ofNat 139562894,
+  Int.negSucc 69772605, Int.negSucc 81477695, Int.ofNat 137493944, Int.negSucc 60622469, Int.negSucc 45460013, Int.ofNat 81521826, Int.negSucc 43655579, Int.negSucc 9339639,
+  Int.ofNat 31277138, Int.negSucc 20467373, Int.ofNat 447218, Int.ofNat 10014212, Int.negSucc 8289377, Int.ofNat 1465952, Int.ofNat 3608438, Int.negSucc 4708893,
+  Int.ofNat 3124834, Int.negSucc 950969, Int.negSucc 545545, Int.ofNat 1120488, Int.negSucc 1072149, Int.ofNat 775368, Int.negSucc 470507, Int.ofNat 250078
+],
+  285321447697449608
+)
+theorem cert_HH_csc5 :
+    bTube1DEq (fStageC1Chunk false 20 4 raw_sep_bpH_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
+      st_HH_csc5 = true := by decide +kernel
+
+end TruthMines.UnconditionalPrimeGaps

@@ -1,5 +1,5 @@
-import TruthMines.UnconditionalPrimeGaps.BitK2LoopSplit
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrLL_Bb1
+import TruthMines.UnconditionalPrimeGaps.BitK2ConvFast
+import TruthMines.UnconditionalPrimeGaps.Probe12RawInputs
 
 set_option autoImplicit false
 set_option maxHeartbeats 0

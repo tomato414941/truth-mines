@@ -200,8 +200,7 @@ private lemma bsAccumPackedBody_eq
                 rw [hmb]
                 dsimp only [bsNormList.match_1]
                 rw [bsForceNatOpt_eq, bsForceNatOpt_eq, bsForceNatOpt_eq, bsForceNatOpt_eq, bsForceNatOpt_eq]
-                dsimp only [bsUnpack1DBlock16.match_1]
-                simp only [hm, ↓reduceIte]
+                simp only [bsUnpack1DBlock16.match_1, hm, ↓reduceIte]
                 exact ih rest _ _ _ _ _
           | neg m =>
               dsimp only [List.rec, bsAccumPacked.match_1, bsNorm.match_1, accumPackedLoopGen]
@@ -211,8 +210,7 @@ private lemma bsAccumPackedBody_eq
                 rw [hmb]
                 dsimp only [bsNormList.match_1]
                 rw [bsForceNatOpt_eq, bsForceNatOpt_eq, bsForceNatOpt_eq, bsForceNatOpt_eq, bsForceNatOpt_eq]
-                dsimp only [bsUnpack1DBlock16.match_1]
-                simp only [hm, ↓reduceIte]
+                simp only [bsUnpack1DBlock16.match_1, hm, ↓reduceIte]
                 exact ih rest _ _ _ _ _
 
 private lemma bsAccumPacked_eq_loop (cs : List BSInt) (pCols : List (Nat × Nat × Nat × Nat))

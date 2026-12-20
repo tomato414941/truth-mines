@@ -1,4 +1,9 @@
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_D3_qy
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_D3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_D4_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_D4_1
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_D4_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_D4_3
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
@@ -1989,16 +1994,6 @@ private def st_LHA_a4IIa_p9 : List (List Int) := [
 
 def st_LHA_a4IIa_M : List (List Int) := st_LHA_a4IIa_p0 ++ st_LHA_a4IIa_p1 ++ st_LHA_a4IIa_p2 ++ st_LHA_a4IIa_p3 ++ st_LHA_a4IIa_p4 ++ st_LHA_a4IIa_p5 ++ st_LHA_a4IIa_p6 ++ st_LHA_a4IIa_p7 ++ st_LHA_a4IIa_p8 ++ st_LHA_a4IIa_p9
 def st_LHA_a4IIa : List (List Int) × Nat := (st_LHA_a4IIa_M, 12186490105672399748)
-private def st_LHA_da84c3_fst_M : List (List Int) := []
-private def st_LHA_da84c3_fst : List (List Int) × Nat := ([], 0)
-
-private def st_LHA_da84c3_snd_M : List (List Int) := []
-private def st_LHA_da84c3_snd : List (List Int) × Nat := ([], 0)
-
-private def st_LHA_da84c3 : (List (List Int) × Nat) × (List (List Int) × Nat) := (st_LHA_da84c3_fst, st_LHA_da84c3_snd)
-private theorem cert_LHA_da84c3 :
-    bTube2DPairEq (fStageDa84Chunk false false 24 8 raw_bandDerivL49_LHH_hi_c raw_sep_bpL_H_a_a_uvs raw_bandDerivH49_LHH_hi_c)
-      st_LHA_da84c3 = true := by decide +kernel
 private theorem cert_LHA_Da_84_join :
     bTube2DPairEq (bsSum4IntTube2DPair st_LHA_da84c0 st_LHA_da84c1 st_LHA_da84c2 st_LHA_da84c3) (st_LHA_a8Ia, st_LHA_a4IIa) = true := by decide +kernel
 

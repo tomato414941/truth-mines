@@ -6,8 +6,14 @@ import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_C2a
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_C2b
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D2
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D4
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D5
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D6
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D5_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D5_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D5_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D5_3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D6_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D6_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D6_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrHH_D6_3
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
@@ -3060,6 +3066,7 @@ private theorem cert_HH_BJoin :
     bTube2DEq (fStageBJoin false true raw_sep_bH_cH_2a_uvs raw_sep_bH_cH_2a_uvs st_HH_xy0
       st_HH_bx0 st_HH_bx1 ([], 0) ([], 0)) st_HH_xy1 = true := by
   unfold fStageBJoin
+  try dsimp only
   with_reducible rw [eq_HH_btenAll]
   exact cert_HH_BJoinTen
 
@@ -3076,6 +3083,7 @@ private theorem cert_HH_Db_I :
     bTube2DEq (fStageDbI false true raw_bandH49_LHH_c raw_bandDerivH49_LHH_hi_c raw_bandH49_LHH_c raw_sep_bpH_a_a_uvs
       st_HH_xyBase st_HH_a2Ia st_HH_a8Ia) st_HH_xyI0 = true := by
   unfold fStageDbI
+  try dsimp only
   with_reducible rw [eq_of_bTube2DPairEq cert_HH_dbIc0, eq_of_bTube2DPairEq cert_HH_dbIc1, eq_of_bTube2DPairEq cert_HH_dbIc2, eq_of_bTube2DPairEq cert_HH_dbIc3]
   exact cert_HH_Db_I_join
 
@@ -3088,6 +3096,7 @@ private theorem cert_HH_Db_II :
     bTube2DEq (fStageDbII false true raw_bandH49_LHH_c raw_bandDerivH49_LHH_hi_c raw_bandH49_LHH_c raw_sep_bpH_a_a_uvs
       st_HH_xyBase st_HH_a2IIa st_HH_a4IIa) st_HH_xyII0 = true := by
   unfold fStageDbII
+  try dsimp only
   with_reducible rw [eq_of_bTube2DPairEq cert_HH_dbIIc0, eq_of_bTube2DPairEq cert_HH_dbIIc1, eq_of_bTube2DPairEq cert_HH_dbIIc2, eq_of_bTube2DPairEq cert_HH_dbIIc3]
   exact cert_HH_Db_II_join
 

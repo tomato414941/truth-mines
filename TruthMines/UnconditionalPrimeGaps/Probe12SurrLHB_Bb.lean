@@ -1,16 +1,13 @@
-import TruthMines.UnconditionalPrimeGaps.BitK2LoopSplit
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_Bb0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_Bb1
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_Bb2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_Bb3
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
 
 namespace TruthMines.UnconditionalPrimeGaps
 
-private def st_LHB_bxc7_M : List (List Int) := []
-private def st_LHB_bxc7 : List (List Int) × Nat := ([], 0)
-private theorem cert_LHB_bxc7 :
-    bTube2DEq (fStageBCxChunk false 28 4 raw_sep_bpH_cH_2a_uvs raw_sep_bL_cH_2a_uvs)
-      st_LHB_bxc7 = true := by decide +kernel
 private def st_LHB_bx1_p0 : List (List Int) := [
   [
     Int.ofNat 84287563412, Int.negSucc 146708166353, Int.ofNat 90503382920, Int.negSucc 23307464547, Int.negSucc 29304477875, Int.ofNat 51496839330, Int.negSucc 43030813272, Int.ofNat 16644281304,
@@ -1008,8 +1005,11 @@ private theorem cert_LHB_bx1_join :
 
 theorem cert_LHB_bx1 :
     bTube2DEq (fStageBCxHalf false 16 raw_sep_bpH_cH_2a_uvs raw_sep_bL_cH_2a_uvs) st_LHB_bx1 = true := by
-  unfold fStageBCxHalf
-  simp only [Nat.add_eq, Nat.reduceAdd]
+  change bTube2DEq (bsSum4IntTube2D
+    (fStageBCxChunk false 16 4 raw_sep_bpH_cH_2a_uvs raw_sep_bL_cH_2a_uvs)
+    (fStageBCxChunk false 20 4 raw_sep_bpH_cH_2a_uvs raw_sep_bL_cH_2a_uvs)
+    (fStageBCxChunk false 24 4 raw_sep_bpH_cH_2a_uvs raw_sep_bL_cH_2a_uvs)
+    (fStageBCxChunk false 28 4 raw_sep_bpH_cH_2a_uvs raw_sep_bL_cH_2a_uvs)) st_LHB_bx1 = true
   with_reducible rw [eq_of_bTube2DEq cert_LHB_bxc4, eq_of_bTube2DEq cert_LHB_bxc5, eq_of_bTube2DEq cert_LHB_bxc6, eq_of_bTube2DEq cert_LHB_bxc7]
   exact cert_LHB_bx1_join
 

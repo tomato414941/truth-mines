@@ -1,66 +1,17 @@
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1a
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_4
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_5
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_6
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_C1_7
 
 set_option autoImplicit false
 set_option maxHeartbeats 0
 
 namespace TruthMines.UnconditionalPrimeGaps
 
-private def st_LHA_csc4 : List Int × Nat := (
-[
-  Int.negSucc 759664405277, Int.ofNat 371307031732, Int.ofNat 1279481590988, Int.negSucc 947617658067, Int.negSucc 866330931809, Int.ofNat 1248222482194, Int.ofNat 411325265446, Int.negSucc 1599899088447,
-  Int.ofNat 269643452140, Int.ofNat 1539582821570, Int.negSucc 1104922303521, Int.negSucc 1118142560569, Int.ofNat 1531132222546, Int.ofNat 438279848738, Int.negSucc 1933456381761, Int.ofNat 326285464610,
-  Int.ofNat 1764518595042, Int.negSucc 1303961546461, Int.negSucc 1294795098443, Int.ofNat 1763547389144, Int.ofNat 376677486124, Int.negSucc 2010632866027, Int.ofNat 380775322052, Int.ofNat 1698657787762,
-  Int.negSucc 1065957343533, Int.negSucc 1420120915217, Int.ofNat 1779067537814, Int.ofNat 621788559458, Int.negSucc 2134303846375, Int.ofNat 751018134666, Int.ofNat 1472620391792, Int.negSucc 1066905158013,
-  Int.negSucc 650687890565, Int.ofNat 1053791205552, Int.ofNat 648629213272, Int.negSucc 1297792841003, Int.negSucc 162164390233, Int.ofNat 1657786026784, Int.negSucc 933072867847, Int.negSucc 1145198201223,
-  Int.ofNat 1477175749066, Int.negSucc 179857302877, Int.negSucc 1062449283293, Int.ofNat 383814421864, Int.ofNat 593292825446, Int.negSucc 415631469139, Int.negSucc 455000687775, Int.ofNat 764921294732,
-  Int.ofNat 207136788200, Int.negSucc 571084600489, Int.ofNat 99648553810, Int.ofNat 675894351688, Int.negSucc 508417583771, Int.negSucc 541941621227, Int.ofNat 782541889016, Int.negSucc 320744742659,
-  Int.negSucc 500274720781, Int.ofNat 514653436458, Int.ofNat 92443580620, Int.negSucc 180865639637, Int.negSucc 25401713603, Int.ofNat 355459894686, Int.negSucc 133834992159, Int.negSucc 364506981659,
-  Int.ofNat 364417735778, Int.negSucc 72064688683, Int.negSucc 154410109369, Int.ofNat 6636697926, Int.ofNat 120761867506, Int.ofNat 66130500576, Int.negSucc 434656040693, Int.ofNat 524634505668,
-  Int.ofNat 97501900572, Int.negSucc 604801153897, Int.ofNat 433255628502, Int.negSucc 29421913483, Int.negSucc 232410035971, Int.ofNat 215613042248, Int.negSucc 68908282715, Int.negSucc 17607266317,
-  Int.ofNat 33849504718, Int.negSucc 22442598121, Int.ofNat 9477827624, Int.negSucc 1302398863, Int.negSucc 892979269, Int.negSucc 243421705, Int.ofNat 1764818690, Int.negSucc 1627491471,
-  Int.ofNat 33630506, Int.ofNat 1339472558, Int.negSucc 1287638989, Int.ofNat 104963824, Int.ofNat 955199500, Int.negSucc 959371189, Int.ofNat 97179514, Int.ofNat 664874288,
-  Int.negSucc 643099055, Int.ofNat 49174390, Int.ofNat 418990210, Int.negSucc 378062981, Int.ofNat 29176514, Int.ofNat 221040548, Int.negSucc 200997533, Int.ofNat 33143904,
-  Int.ofNat 91168388, Int.negSucc 98169939, Int.ofNat 35780912, Int.ofNat 21072912, Int.negSucc 38404021, Int.ofNat 25586316, Int.negSucc 5806835, Int.negSucc 6376583,
-  Int.ofNat 8953246, Int.negSucc 6229783, Int.ofNat 2612130, Int.negSucc 210647, Int.negSucc 762871, Int.ofNat 857820, Int.negSucc 622799, Int.ofNat 363620,
-  Int.negSucc 182669, Int.ofNat 81468, Int.negSucc 32835, Int.ofNat 12092, Int.negSucc 4103, Int.ofNat 1288, Int.negSucc 377, Int.ofNat 102
-],
-  685831535807716
-)
-private theorem cert_LHA_csc4 :
-    bTube1DEq (fStageC1Chunk false 16 4 raw_sep_bpL_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
-      st_LHA_csc4 = true := by decide +kernel
-private def st_LHA_csc5 : List Int × Nat := (
-[
-  Int.negSucc 139581881169, Int.ofNat 74460534022, Int.ofNat 243936252398, Int.negSucc 178354395123, Int.negSucc 148850450231, Int.ofNat 241300760238, Int.ofNat 61219788436, Int.negSucc 268430888735,
-  Int.ofNat 51216044900, Int.ofNat 274728846680, Int.negSucc 178242799827, Int.negSucc 204288373649, Int.ofNat 284514620866, Int.ofNat 82862917806, Int.negSucc 328514350309, Int.ofNat 55365256938,
-  Int.ofNat 313699299480, Int.negSucc 199978813653, Int.negSucc 242030441841, Int.ofNat 307729600318, Int.ofNat 90435031116, Int.negSucc 350902655831, Int.ofNat 48871830036, Int.ofNat 296635087444,
-  Int.negSucc 156698747037, Int.negSucc 274699589177, Int.ofNat 276109308836, Int.ofNat 154283687238, Int.negSucc 400291714805, Int.ofNat 99280410464, Int.ofNat 266412743004, Int.negSucc 192653566765,
-  Int.negSucc 98925960899, Int.ofNat 108212876766, Int.ofNat 182387674208, Int.negSucc 223894327585, Int.negSucc 88403649417, Int.ofNat 358988843258, Int.negSucc 171639332093, Int.negSucc 175811132773,
-  Int.ofNat 234779027092, Int.ofNat 10830870032, Int.negSucc 169744084553, Int.ofNat 34733550374, Int.ofNat 107754508324, Int.negSucc 55166677413, Int.negSucc 102657763337, Int.ofNat 80715632218,
-  Int.ofNat 80469409032, Int.negSucc 133689339041, Int.negSucc 5685084853, Int.ofNat 143405663310, Int.negSucc 86762323185, Int.negSucc 83402945277, Int.ofNat 138657394194, Int.negSucc 36020118583,
-  Int.negSucc 63200667151, Int.ofNat 55376705042, Int.ofNat 39171660952, Int.negSucc 35181743775, Int.negSucc 26359225337, Int.ofNat 57550019416, Int.negSucc 30014628067, Int.negSucc 46014921851,
-  Int.ofNat 9265453350, Int.ofNat 47070791806, Int.negSucc 51362620517, Int.ofNat 4820705178, Int.ofNat 58038142788, Int.negSucc 30358603807, Int.negSucc 18984978323, Int.ofNat 24366763912,
-  Int.ofNat 44285915718, Int.negSucc 89613363253, Int.ofNat 20571811986, Int.ofNat 47278300548, Int.negSucc 57617752673, Int.ofNat 33916489506, Int.negSucc 1629452527, Int.negSucc 11935043279,
-  Int.ofNat 10201582100, Int.negSucc 5513696813, Int.ofNat 2254223800, Int.negSucc 675705731, Int.ofNat 193979024, Int.negSucc 72000039, Int.ofNat 28249446, Int.ofNat 5946252,
-  Int.negSucc 14787047, Int.ofNat 727238, Int.ofNat 8765398, Int.negSucc 101913, Int.negSucc 12967483, Int.ofNat 11411692, Int.ofNat 4430762, Int.negSucc 16403339,
-  Int.ofNat 11586064, Int.ofNat 3173000, Int.negSucc 11709437, Int.ofNat 7636492, Int.ofNat 1497274, Int.negSucc 5762127, Int.ofNat 3186524, Int.ofNat 1280302,
-  Int.negSucc 2951503, Int.ofNat 1438870, Int.ofNat 829584, Int.negSucc 1830185, Int.ofNat 1346202, Int.negSucc 289587, Int.negSucc 478677, Int.ofNat 686760,
-  Int.negSucc 511709, Int.ofNat 233802, Int.negSucc 26469, Int.negSucc 69761, Int.ofNat 86322, Int.negSucc 67231, Int.ofNat 41828, Int.negSucc 22321,
-  Int.ofNat 10550, Int.negSucc 4501, Int.ofNat 1752, Int.negSucc 627, Int.ofNat 208, Int.negSucc 65, Int.ofNat 18, Int.negSucc 5
-],
-  753465571572400
-)
-private theorem cert_LHA_csc5 :
-    bTube1DEq (fStageC1Chunk false 20 4 raw_sep_bpL_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
-      st_LHA_csc5 = true := by decide +kernel
-private def st_LHA_csc6 : List Int × Nat := ([], 0)
-private theorem cert_LHA_csc6 :
-    bTube1DEq (fStageC1Chunk false 24 4 raw_sep_bpL_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
-      st_LHA_csc6 = true := by decide +kernel
-private def st_LHA_csc7 : List Int × Nat := ([], 0)
-private theorem cert_LHA_csc7 :
-    bTube1DEq (fStageC1Chunk false 28 4 raw_sep_bpL_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
-      st_LHA_csc7 = true := by decide +kernel
 def st_LHA_csAll : List Int × Nat := (
 [
   Int.ofNat 351903317352070028058782, Int.negSucc 585863395352689293682563, Int.ofNat 268287416936978226803410, Int.ofNat 140685198068159871142848, Int.negSucc 479999566609373690084413, Int.ofNat 598151449425952845790254, Int.negSucc 441338062509230476045533, Int.ofNat 103117248102460554817288,

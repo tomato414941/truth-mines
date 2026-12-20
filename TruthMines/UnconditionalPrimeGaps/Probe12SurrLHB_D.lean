@@ -6,8 +6,14 @@ import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_C2a
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_C2b
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D2
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D4
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D5
-import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D6
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D5_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D5_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D5_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D5_3
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D6_0
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D6_1
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D6_2
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHB_D6_3
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Ba
 import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Bb
 
@@ -3062,6 +3068,7 @@ private theorem cert_LHB_BJoin :
     bTube2DEq (fStageBJoin false false raw_sep_bH_cH_2a_uvs raw_sep_bL_cH_2a_uvs st_LHB_xy0
       st_LHB_bx0 st_LHB_bx1 st_LHA_bx0 st_LHA_bx1) st_LHB_xy1 = true := by
   unfold fStageBJoin
+  try dsimp only
   with_reducible rw [eq_LHB_btenAll]
   exact cert_LHB_BJoinTen
 
@@ -3078,6 +3085,7 @@ private theorem cert_LHB_Db_I :
     bTube2DEq (fStageDbI false false raw_bandH49_LHH_c raw_bandDerivH49_LHH_hi_c raw_bandL49_LHH_c raw_sep_bpL_H_a_a_uvs
       st_LHB_xyBase st_LHB_a2Ia st_LHB_a8Ia) st_LHB_xyI0 = true := by
   unfold fStageDbI
+  try dsimp only
   with_reducible rw [eq_of_bTube2DPairEq cert_LHB_dbIc0, eq_of_bTube2DPairEq cert_LHB_dbIc1, eq_of_bTube2DPairEq cert_LHB_dbIc2, eq_of_bTube2DPairEq cert_LHB_dbIc3]
   exact cert_LHB_Db_I_join
 
@@ -3090,6 +3098,7 @@ private theorem cert_LHB_Db_II :
     bTube2DEq (fStageDbII false false raw_bandH49_LHH_c raw_bandDerivH49_LHH_hi_c raw_bandL49_LHH_c raw_sep_bpL_H_a_a_uvs
       st_LHB_xyBase st_LHB_a2IIa st_LHB_a4IIa) st_LHB_xyII0 = true := by
   unfold fStageDbII
+  try dsimp only
   with_reducible rw [eq_of_bTube2DPairEq cert_LHB_dbIIc0, eq_of_bTube2DPairEq cert_LHB_dbIIc1, eq_of_bTube2DPairEq cert_LHB_dbIIc2, eq_of_bTube2DPairEq cert_LHB_dbIIc3]
   exact cert_LHB_Db_II_join
 
