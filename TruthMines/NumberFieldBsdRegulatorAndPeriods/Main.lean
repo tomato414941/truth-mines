@@ -40,13 +40,10 @@ Assembles the main unconditional theorems over arbitrary algebraic number fields
    regulator questions (MathOverflow #56331, 2011/2013; MathOverflow #291723, 2018; curves with
    potentially multiplicative reduction whose `j`-invariant lies in `K \ ℚ` are outside this
    scope).
-3. **Explicit Multi-Signature Subgroup Witnesses on Cremona `37a1` (`y² + y = x³ - x`)**:
+3. **Explicit Imaginary-Quadratic Rank-`2` Subgroup Witness on Cremona `37a1` (`y² + y = x³ - x`)**:
    * `cremona37a1_imagQuadratic_rank2_periods_and_regulator_independent`: rank-`2`
      `ℤ`-independent subgroup tuple `![(0, 0), (3/4, -1/2 + √-5 / 8)]` over the imaginary
-     quadratic field `ℚ(√-5)` of class number `2` and purely complex signature `(r₁, r₂) = (0, 1)`.
-   * `cremona37a1_nonGaloisCubic_mixedSignature_periods_and_regulator_independent`:
-     rank-`1` `ℤ`-independent subgroup witness `![(0, 0)]` of mixed signature `(r₁, r₂) = (1, 1)`
-     over the non-Galois `S₃`-cubic field `ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ NonGaloisCubicQ`).
+     quadratic field `ℚ(√-5)` of purely complex signature `(r₁, r₂) = (0, 1)`.
 -/
 
 @[expose] public section
@@ -643,12 +640,12 @@ theorem transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative
 
 end SilvermanHeightAndRegulatorTranscendenceNF
 
-/-! ## Section 3: Explicit Multi-Signature Non-Vacuity Witnesses on Cremona `37a1` -/
+/-! ## Section 3: Explicit Imaginary-Quadratic Rank-`2` Subgroup Witness on Cremona `37a1` -/
 
-section Cremona37a1MultiSignatureWitnesses
+section Cremona37a1ImagQuadWitness
 
-/-- Defining polynomial `X² + 5 ∈ ℚ[X]` for the imaginary quadratic field `ℚ(√-5)` (class number `2`,
-signature `(r₁, r₂) = (0, 1)`). -/
+/-- Defining polynomial `X² + 5 ∈ ℚ[X]` for the imaginary quadratic field `ℚ(√-5)`
+(signature `(r₁, r₂) = (0, 1)`). -/
 def imagQuadPoly : ℚ[X] :=
   X ^ 2 + C 5
 
@@ -942,9 +939,9 @@ theorem cremona37a1ImagQuadPair_linearIndependent :
   · exact hc1
 
 /-- **Explicit Rank-`2` Purely-Complex Subgroup Witness on Cremona `37a1` Over `ℚ(√-5)`**:
-Over the imaginary quadratic field `ImagQuadQSqrtNeg5 = ℚ(√-5)` of class number `2` and signature
-`(r₁, r₂) = (0, 1)`, the `ℤ`-linearly independent rank-`2` subgroup tuple
-`![(0, 0), (3 / 4, -1 / 2 + √-5 / 8)]` on `37a1` yields 4-tuple algebraic independence over `ℚ` of
+Over the imaginary quadratic field `ImagQuadQSqrtNeg5 = ℚ(√-5)` of signature `(r₁, r₂) = (0, 1)`,
+the `ℤ`-linearly independent rank-`2` subgroup tuple `![(0, 0), (3 / 4, -1 / 2 + √-5 / 8)]` on
+`37a1` yields 4-tuple algebraic independence over `ℚ` of
 `![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) cremona37a1ImagQuadPair]`
 (if the pair spans a finite-index subgroup of `37a1(ℚ(√-5)) / torsion`, `numberFieldBsdRegulator`
 differs from the full Mordell–Weil BSD regulator by the squared subgroup index). -/
@@ -962,211 +959,7 @@ theorem cremona37a1_imagQuadratic_rank2_periods_and_regulator_independent :
       curve37a1 37 curve37a1_multiplicativeReduction_at_37 ImagQuadQSqrtNeg5
       (by decide : 0 < 2) cremona37a1ImagQuadPair_linearIndependent⟩
 
-/-- Defining polynomial `X³ - X - 2 ∈ ℚ[X]` for the non-Galois `S₃`-cubic field of mixed signature
-`(r₁, r₂) = (1, 1)`. -/
-def nonGaloisCubicPoly : ℚ[X] :=
-  X ^ 3 - X - C 2
-
-/-- The non-Galois cubic number field `ℚ[t]/(t³ - t - 2)`. -/
-abbrev NonGaloisCubicQ : Type :=
-  AdjoinRoot nonGaloisCubicPoly
-
-private theorem nonGaloisCubicPoly_natDegree : nonGaloisCubicPoly.natDegree = 3 := by
-  dsimp [nonGaloisCubicPoly]
-  compute_degree!
-
-private theorem nonGaloisCubicPoly_monic : nonGaloisCubicPoly.Monic := by
-  dsimp [nonGaloisCubicPoly]
-  monicity!
-
-private theorem nonGaloisCubicPoly_irreducible : Irreducible nonGaloisCubicPoly := by
-  refine Polynomial.irreducible_of_degree_le_three_of_not_isRoot
-    (by rw [nonGaloisCubicPoly_natDegree]; decide) ?_
-  intro q hroot
-  simp only [nonGaloisCubicPoly, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_pow,
-    Polynomial.eval_X, Polynomial.eval_C] at hroot
-  set n : ℤ := q.num
-  set d : ℕ := q.den
-  have hd_pos : (0 : ℚ) < (d : ℚ) := Nat.cast_pos.mpr q.pos
-  have hd_ne : (d : ℚ) ≠ 0 := hd_pos.ne'
-  have hq_eq : (n : ℚ) / (d : ℚ) = q := Rat.num_div_den q
-  rw [← hq_eq] at hroot
-  have hrat_clear : (n : ℚ) ^ 3 - (n : ℚ) * (d : ℚ) ^ 2 - 2 * (d : ℚ) ^ 3 = 0 := by
-    have hm := congrArg (fun x : ℚ ↦ x * (d : ℚ) ^ 3) hroot
-    simp only [zero_mul] at hm
-    field_simp [hd_ne] at hm
-    linarith
-  have hint : n ^ 3 - n * (d : ℤ) ^ 2 - 2 * (d : ℤ) ^ 3 = 0 := by
-    exact_mod_cast hrat_clear
-  have hd_dvd_Z : (d : ℤ) ∣ n ^ 3 := ⟨n * (d : ℤ) + 2 * (d : ℤ) ^ 2, by linarith⟩
-  have hd_dvd_nat : d ∣ n.natAbs ^ 3 := by
-    have h1 : d ∣ (n ^ 3).natAbs := by
-      simpa using Int.natAbs_dvd_natAbs.mpr hd_dvd_Z
-    rwa [Int.natAbs_pow] at h1
-  have hcop : Nat.Coprime d (n.natAbs ^ 3) := q.reduced.symm.pow_right 3
-  have hd1 : d = 1 := Nat.eq_one_of_dvd_one (hcop.dvd_of_dvd_mul_left (by simpa using hd_dvd_nat))
-  have hint1 : n ^ 3 - n - 2 = 0 := by
-    have hd_z : (d : ℤ) = 1 := by exact_mod_cast hd1
-    rw [hd_z] at hint
-    linarith
-  by_cases hn2 : 2 ≤ n
-  · nlinarith [sq_nonneg (n + 1)]
-  · by_cases hnm1 : n ≤ -1
-    · nlinarith [sq_nonneg n]
-    · have h01 : n = 0 ∨ n = 1 := by omega
-      rcases h01 with h0 | h1
-      · rw [h0] at hint1; norm_num at hint1
-      · rw [h1] at hint1; norm_num at hint1
-
-instance nonGaloisCubicPoly_fact_irreducible : Fact (Irreducible nonGaloisCubicPoly) :=
-  ⟨nonGaloisCubicPoly_irreducible⟩
-
-private theorem nonGaloisCubicRoot_eq :
-    (AdjoinRoot.root nonGaloisCubicPoly : NonGaloisCubicQ) ^ 3 -
-      AdjoinRoot.root nonGaloisCubicPoly - 2 = 0 := by
-  have h0 : Polynomial.eval₂ (algebraMap ℚ NonGaloisCubicQ)
-      (AdjoinRoot.root nonGaloisCubicPoly) (X ^ 3 - X - C 2) = 0 :=
-    AdjoinRoot.eval₂_root nonGaloisCubicPoly
-  rw [Polynomial.eval₂_sub, Polynomial.eval₂_sub, Polynomial.eval₂_pow, Polynomial.eval₂_X,
-    Polynomial.eval₂_C, map_ofNat] at h0
-  exact h0
-
-private theorem real_cubic_root_unique {x₁ x₂ : ℝ}
-    (h₁ : x₁ ^ 3 - x₁ - 2 = 0) (h₂ : x₂ ^ 3 - x₂ - 2 = 0) : x₁ = x₂ := by
-  have hgt1 : ∀ x : ℝ, x ^ 3 - x - 2 = 0 → 1 < x := by
-    intro x hx
-    by_contra hle
-    have hle' : x ≤ 1 := le_of_not_gt hle
-    by_cases hx0 : 0 ≤ x
-    · nlinarith [mul_nonneg hx0 (sub_nonneg.mpr hle')]
-    · have hx0' : x < 0 := lt_of_not_ge hx0
-      by_cases hxm1 : x ≤ -1
-      · nlinarith [sq_nonneg x]
-      · have hxm1' : -1 < x := lt_of_not_ge hxm1
-        have hcube_neg : x ^ 3 ≤ 0 := by nlinarith [sq_nonneg x]
-        linarith
-  have hx₁ : 1 < x₁ := hgt1 x₁ h₁
-  have hx₂ : 1 < x₂ := hgt1 x₂ h₂
-  have hdiff : (x₁ - x₂) * (x₁ ^ 2 + x₁ * x₂ + x₂ ^ 2 - 1) = 0 := by linarith
-  rcases mul_eq_zero.mp hdiff with hsub | hquad
-  · linarith
-  · nlinarith
-
-private theorem nonGaloisCubic_signature_and_not_normal :
-    InfinitePlace.nrRealPlaces NonGaloisCubicQ = 1 ∧
-      InfinitePlace.nrComplexPlaces NonGaloisCubicQ = 1 ∧
-      ¬ Normal ℚ NonGaloisCubicQ := by
-  classical
-  have hsub : Subsingleton { φ : NonGaloisCubicQ →+* ℂ // ComplexEmbedding.IsReal φ } := by
-    refine ⟨fun ⟨φ₁, hφ₁⟩ ⟨φ₂, hφ₂⟩ ↦ Subtype.ext ?_⟩
-    let ρ₁ : NonGaloisCubicQ →+* ℝ := hφ₁.embedding
-    let ρ₂ : NonGaloisCubicQ →+* ℝ := hφ₂.embedding
-    set t : NonGaloisCubicQ := AdjoinRoot.root nonGaloisCubicPoly
-    have hr₁ : (ρ₁ t) ^ 3 - ρ₁ t - 2 = 0 := by
-      have hm := congrArg ρ₁ nonGaloisCubicRoot_eq
-      simpa only [t, map_sub, map_pow, map_ofNat, map_zero] using hm
-    have hr₂ : (ρ₂ t) ^ 3 - ρ₂ t - 2 = 0 := by
-      have hm := congrArg ρ₂ nonGaloisCubicRoot_eq
-      simpa only [t, map_sub, map_pow, map_ofNat, map_zero] using hm
-    have hρ_eq : ρ₁ t = ρ₂ t := real_cubic_root_unique hr₁ hr₂
-    have hφ_t : φ₁ t = φ₂ t := by
-      have hc₁ : ((ρ₁ t : ℝ) : ℂ) = φ₁ t := ComplexEmbedding.IsReal.coe_embedding_apply hφ₁ t
-      have hc₂ : ((ρ₂ t : ℝ) : ℂ) = φ₂ t := ComplexEmbedding.IsReal.coe_embedding_apply hφ₂ t
-      rw [← hc₁, ← hc₂, hρ_eq]
-    have halg : φ₁.toRatAlgHom = φ₂.toRatAlgHom := by
-      refine AdjoinRoot.algHom_ext ?_
-      exact hφ_t
-    exact RingHom.ext fun x ↦ AlgHom.congr_fun halg x
-  have hr1_le : InfinitePlace.nrRealPlaces NonGaloisCubicQ ≤ 1 := by
-    rw [← InfinitePlace.card_real_embeddings]
-    exact Fintype.card_le_one_iff_subsingleton.mpr hsub
-  have hdeg : Module.finrank ℚ NonGaloisCubicQ = 3 :=
-    (AdjoinRoot.powerBasis nonGaloisCubicPoly_irreducible.ne_zero).finrank.trans
-      nonGaloisCubicPoly_natDegree
-  have hsum := InfinitePlace.card_add_two_mul_card_eq_rank NonGaloisCubicQ
-  rw [hdeg] at hsum
-  have hr1 : InfinitePlace.nrRealPlaces NonGaloisCubicQ = 1 := by omega
-  have hr2 : InfinitePlace.nrComplexPlaces NonGaloisCubicQ = 1 := by omega
-  refine ⟨hr1, hr2, fun hN ↦ ?_⟩
-  have hcard1 : Fintype.card { φ : NonGaloisCubicQ →+* ℂ // ComplexEmbedding.IsReal φ } = 1 :=
-    (InfinitePlace.card_real_embeddings NonGaloisCubicQ).trans hr1
-  have hpos_card : 0 < Fintype.card { φ : NonGaloisCubicQ →+* ℂ // ComplexEmbedding.IsReal φ } := by
-    rw [hcard1]; exact Nat.one_pos
-  obtain ⟨⟨φ_r, hφ_r⟩⟩ := Fintype.card_pos_iff.mp hpos_card
-  let ρ : NonGaloisCubicQ →+* ℝ := hφ_r.embedding
-  set t : NonGaloisCubicQ := AdjoinRoot.root nonGaloisCubicPoly
-  have haev_t : Polynomial.aeval t nonGaloisCubicPoly = 0 := by
-    change Polynomial.eval₂ (algebraMap ℚ NonGaloisCubicQ) t nonGaloisCubicPoly = 0
-    exact AdjoinRoot.eval₂_root nonGaloisCubicPoly
-  have hmin : nonGaloisCubicPoly = minpoly ℚ t :=
-    minpoly.eq_of_irreducible_of_monic nonGaloisCubicPoly_irreducible haev_t
-      nonGaloisCubicPoly_monic
-  have hsp_min := hN.splits t
-  rw [← hmin] at hsp_min
-  have hsp_R : (nonGaloisCubicPoly.map (algebraMap ℚ ℝ)).Splits := by
-    have hmap := hsp_min.map ρ
-    rw [Polynomial.map_map] at hmap
-    have hcomp : ρ.comp (@algebraMap ℚ NonGaloisCubicQ _ _ _) = algebraMap ℚ ℝ :=
-      Subsingleton.elim _ _
-    rwa [hcomp] at hmap
-  set f_R : ℝ[X] := nonGaloisCubicPoly.map (algebraMap ℚ ℝ)
-  have hf_R_deg : f_R.natDegree = 3 :=
-    (nonGaloisCubicPoly_monic.natDegree_map (algebraMap ℚ ℝ)).trans nonGaloisCubicPoly_natDegree
-  have hf_R_ne0 : f_R ≠ 0 := by
-    intro h0; rw [h0, Polynomial.natDegree_zero] at hf_R_deg; omega
-  have hnodup : f_R.roots.Nodup :=
-    Polynomial.nodup_roots (nonGaloisCubicPoly_irreducible.separable.map)
-  have hcard_roots : f_R.roots.toFinset.card = 3 := by
-    rw [Multiset.toFinset_card_of_nodup hnodup, ← hsp_R.natDegree_eq_card_roots, hf_R_deg]
-  obtain ⟨x₁, hx₁, x₂, hx₂, hne⟩ :=
-    Finset.one_lt_card.mp (by omega : 1 < f_R.roots.toFinset.card)
-  have hev : ∀ x ∈ f_R.roots.toFinset, x ^ 3 - x - 2 = 0 := by
-    intro x hx
-    have hmem : x ∈ f_R.roots := Multiset.mem_toFinset.mp hx
-    have hr := (Polynomial.mem_roots hf_R_ne0).mp hmem
-    rw [Polynomial.IsRoot.def] at hr
-    dsimp [f_R, nonGaloisCubicPoly] at hr
-    rw [Polynomial.eval_map, Polynomial.eval₂_sub, Polynomial.eval₂_sub, Polynomial.eval₂_pow,
-      Polynomial.eval₂_X, Polynomial.eval₂_C, map_ofNat] at hr
-    exact hr
-  exact hne (real_cubic_root_unique (hev x₁ hx₁) (hev x₂ hx₂))
-
-/-- Base-changed point `P = (0, 0) ∈ curve37a1(ℚ[t]/(t³ - t - 2))`. -/
-def cremona37a1NonGaloisCubicPt : (curve37a1.baseChange NonGaloisCubicQ).toAffine.Point :=
-  baseChangePointHom NonGaloisCubicQ curve37a1 point37a1
-
-/-- **Explicit Non-Galois Mixed-Signature Subgroup Witness on Cremona `37a1` Over
-`ℚ[t]/(t³ - t - 2)`**:
-Over the non-Galois `S₃`-cubic number field `NonGaloisCubicQ = ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ`)
-of mixed signature `(r₁, r₂) = (1, 1)`, the rank-`1` `ℤ`-independent subgroup tuple `![(0, 0)]` on
-`37a1` yields simultaneous 4-tuple algebraic independence over `ℚ` of
-`![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) ![(0, 0)]]`
-(where `numberFieldBsdRegulator (37a1_K) ![(0, 0)]` evaluates the `ℤ · (0, 0)` subgroup Gram
-determinant rather than asserting full Mordell–Weil basis generation of `37a1(K) / torsion`). -/
-theorem cremona37a1_nonGaloisCubic_mixedSignature_periods_and_regulator_independent :
-    InfinitePlace.nrRealPlaces NonGaloisCubicQ = 1 ∧
-      InfinitePlace.nrComplexPlaces NonGaloisCubicQ = 1 ∧
-      ¬ Normal ℚ NonGaloisCubicQ ∧
-      AlgebraicIndependent ℚ
-        ![realPeriod curve37a1, complexPeriod curve37a1, Real.pi,
-          numberFieldBsdRegulator (curve37a1.baseChange NonGaloisCubicQ)
-            ![cremona37a1NonGaloisCubicPt]] := by
-  let _ : Fact (Nat.Prime 37) := ⟨curve37a1_prime37⟩
-  obtain ⟨hr1, hr2, hnotN⟩ := nonGaloisCubic_signature_and_not_normal
-  have hP_inf : ¬ IsOfFinAddOrder cremona37a1NonGaloisCubicPt := by
-    intro hfin
-    obtain ⟨n, hn_pos, hn0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hfin
-    refine point37a1_not_isOfFinAddOrder (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, hn_pos, ?_⟩)
-    apply baseChangePointHom_injective NonGaloisCubicQ curve37a1
-    rw [map_nsmul, ← cremona37a1NonGaloisCubicPt, hn0, map_zero]
-  have hlin : LinearIndependent ℤ (![cremona37a1NonGaloisCubicPt] :
-      Fin 1 → (curve37a1.baseChange NonGaloisCubicQ).toAffine.Point) :=
-    linearIndependent_fin_one_of_not_isOfFinAddOrder_nf hP_inf
-  exact ⟨hr1, hr2, hnotN,
-    algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator
-      curve37a1 37 curve37a1_multiplicativeReduction_at_37 NonGaloisCubicQ Nat.one_pos hlin⟩
-
-end Cremona37a1MultiSignatureWitnesses
+end Cremona37a1ImagQuadWitness
 
 end TruthMines.NumberFieldBsdRegulatorAndPeriods
 
