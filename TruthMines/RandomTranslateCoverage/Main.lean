@@ -12,7 +12,8 @@ namespace RandomTranslateCoverage
 
 open Filter Real Finset
 
-/-- Count distinct failures under independent sampling, before conditioning. -/
+/-- Count distinct failures jointly across all budgets under independent sampling.
+This is the input to `exact_slice`, which conditions on the source size. -/
 theorem simultaneous_block_probability : SimultaneousBlockProbability := by
   classical
   obtain ⟨k₀,h₀⟩ := eventually_atTop.mp eventual_window

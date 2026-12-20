@@ -2,7 +2,9 @@
 
 [Main.lean](Main.lean) proves `sharp_random_translate_coverage` in Lean 4.
 The lower bound holds simultaneously for all allowed shifts, including
-those chosen with full knowledge of the sampled set.
+those chosen with full knowledge of the sampled set. The result holds for
+every cyclic group, including the prime case in Green’s formulation. The
+threshold for the source size is asymptotic and gives no practical small-size range.
 
 ## Statement and relation to Green's Problem 39
 

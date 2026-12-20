@@ -26,14 +26,6 @@ variable {ι : Type} [DecidableEq ι]
 noncomputable def subsetMass (B S : Finset ι) (t : ℝ) : ℝ :=
   t ^ S.card * (1 - t) ^ (B \ S).card
 
-lemma subsetMass_sum (B : Finset ι) (t : ℝ) :
-    ∑ S ∈ B.powerset, subsetMass B S t = 1 := by
-  simpa [subsetMass] using (prod_add (fun _ => t) (fun _ => 1 - t) B).symm
-
-lemma subsetMass_nonneg (B S : Finset ι) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    0 ≤ subsetMass B S t :=
-  mul_nonneg (pow_nonneg ht _) (pow_nonneg (sub_nonneg.mpr ht') _)
-
 lemma subsetMass_pgf (B : Finset ι) (p : ι → Prop) [DecidablePred p]
     (t : ℝ) (z : ℂ) :
     ∑ S ∈ B.powerset, (subsetMass B S t : ℂ) * z ^ (S.filter p).card =
