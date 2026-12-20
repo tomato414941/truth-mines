@@ -120,6 +120,16 @@ geometric reference lemmas are already in
   convex position at every strict tilt, with weak orientation signs
   persisting up to each admissible boundary
   ([ProjectionOrientation.lean](ProjectionOrientation.lean)).
+- [SourceAngularPatch.lean](SourceAngularPatch.lean) constructs the
+  large-group source patch and its all-source chord supports.
+  [CentralSupportPatch.lean](CentralSupportPatch.lean) proves a common
+  positive horizontal direction for the central supports.
+  [PlaneCyclicOrder.lean](PlaneCyclicOrder.lean) certifies the cyclic
+  ordering in a separating planar chart.
+- [UniversalDirection.lean](UniversalDirection.lean) gives the global
+  half-gauge norm witness. [HexPhase.lean](HexPhase.lean) certifies the
+  oriented phase comparison on the exact six-side chart, with the
+  admissible base-edge tilts in [HexCoordinates.lean](HexCoordinates.lean).
 
 These are kernel-checked ingredients, not a kernel proof of
 `ThreeDistance64Statement`. A candidate with sixty-five marks must
