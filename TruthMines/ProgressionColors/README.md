@@ -34,58 +34,52 @@ This is what allows fewer blocks at the first level.
 We use a variant of the list orientation argument of
 [Davis, §1](https://itsdavis.com/solved-conjectures/results/ruzsa-uniform-progressions/coloring/)
 and the [score formulation of Zhu](https://github.com/vzhu08/math-results/blob/main/results/progression-coloring/SELECTION.md).
-Write $p$ for the number of positions and $0<\delta<1/4$ for a gap.
-Assume $1/\delta$ is polynomial in $p$. Suppose $a,b$ are polynomial in $p$,
-$\min(a,b)\delta/\log p\to\infty$ and
-$$
- ab\delta^2\ge C p\log p
-$$
-for a sufficiently large constant $C$ depending on the polynomial bounds.
-There exist maps assigning lists $L(X),R(X)$ of lengths at most $a,b$ to each
-$X\in[0,1]^p$. If the mean of $Y-X$ is at least $\delta$, some position
-in $L(X)$ or $R(Y)$ has $|Y_i-X_i|>\delta/16$.
+Centering the test by the mean allows us to dispense with keys for
+different means. This section is checked in Lean, including the dimensions
+and budgets, through [Selector.at_scale](ScoreLists.lean).
 
-Round each score down to a multiple of $1/M$ for $M=\lceil64/\delta\rceil$.
-The two costs of a rounded vector are its mean and one minus its mean.
-On each side use keys $u$ on the same mesh up to $1-\delta/2$. For length
-$d$ on that side and key $u$, sample independently
+Round each of $p$ scores in $[0,1]$ down to a multiple of $1/M$.
+In integer units call the resulting word $X$ and its sum $S(X)$.
+A uniform pair $(i,j)$, where $1\le i\le p$ and $0\le j<4pM$,
+passes at $X$ when
 $$
- \left\lceil e^{\delta d/8}(1-u)^{-d}\right\rceil
+ j < 2pM + S(X) - pX_i.
 $$
-lists of $d$ independent uniform pairs in $[p]\times[M]$. An entry
-$(i,j)$ passes when $j/M$ exceeds the rounded score on the left,
-or is at most the rounded score on the right. All entries must pass.
-At cost at most $u$, the expected number of passing lists is at least
-$e^{\delta d/8}$. With probability tending to one every such request
-has at least half that many choices, by the binomial lower tail and a
-union bound over $\exp(O(p\log p))$ requests.
+For a strict pass subtract another $p$ on the right. The probabilities
+are exactly $1/2$ and $1/2-1/(4M)$ at every input.
 
-At any vector call a list bad if the corresponding cost is at least
-$u+\delta/2$ and it passes after the threshold is relaxed by
-$\delta/8$ in its favor. The expected number at this key is at most
-$2e^{\delta d/8}(1-3\delta/8)^d\le 2e^{-\delta d/4}$.
-Over all keys on the side it is at most $e^{-\delta d/5}$ eventually.
-Independence gives probability at most $e^{-s\delta d/5}$ of $s$ or more
-bad lists, by summing products over $s$-subsets. Thus we can also require
-fewer than $\lceil\delta b/32\rceil$ bad left lists and fewer than
-$\lceil\delta a/32\rceil$ bad right lists at every vector. This uses the
-product bound on $a,b$.
+The left table has $2^{a+4s}$ independent lists of $a\ge32Ms$ such pairs
+and the right table has $2^{b+4u}$ independent lists of $b\ge32Mu$ pairs,
+where $s,u\ge 1$. For each $X$ we want at least $4^s$ passing left lists
+and fewer than $u$ strictly passing ones. A list passes if all its entries
+pass. The two expected counts are $2^{4s}$ and at most
+$2^{4s}e^{-16s}$. The [exponential moment bounds](ListSampling.lean)
+at parameters $-1,2s$ give failure probabilities at most $e^{-2^s}$
+and $e^{-su}$. The reverse budgets work on the right. We can fix each
+table separately by a union bound provided
+$$
+ (M+1)^p(e^{-2^s}+e^{-2^u}+e^{-su})<1.
+$$
 
-Orient the complete bipartite graph of list indices by independent fair
-coins. At every eligible request choose a passing list pointing to all
-opposite bad lists there. Its chance of success per passing candidate is
-at least $2^{-\delta d/32}$, independently over those candidates. The
-failure bound $\exp(-e^{\delta d/8}2^{-\delta d/32}/2)$ permits the same
-union bound. Use the smallest eligible key on each side, or an empty
-list if there is none. For the stated gap both relevant keys exist.
-If every selected score differed by at most $\delta/16$, the rounded
-differences there would be below $\delta/8$. The left list at $X$ would
-be bad at $Y$ and the right list at $Y$ bad at $X$, forcing their edge
-both ways. This proves the assertion.
+[Orient](Orientation.lean) the complete bipartite graph of list indices
+by independent fair coins. For each word $X$ choose a passing left list
+pointing to every right list strictly passing at $M-X$. The probability
+of failure is at most $(1-2^{-s})^{4^s}\le e^{-2^s}$ by independence
+of the rows. Make the opposite choice for the right list at $M-X$.
+The same union bound works. Retain the positions of the chosen lists.
+
+Suppose $S(Y)-S(X)\ge2p$. If $Y_i-X_i\le1$ at every selected position
+of the left list at $X$ and right list at $M-Y$, the left list strictly
+passes at $Y$ and the right strictly passes at $M-X$. Their edge would
+point both ways. Thus some selected coordinate increases by at least
+two units. Before rounding, a mean increase of at least $4/M$
+therefore forces a local increase greater than $1/M$. Denote the two
+lists as functions of the original score vectors by $L(X),R(Y)$,
+respectively, incorporating the complement on the right.
 
 ## 2. A block with a cheap outer record
 
-Take a large square integer $t$, $k=t^{11}$, $n=10^8 k^2$, $r=t$ and
+Take $t=4^j$ with $j$ large, $k=t^{11}$, $n=10^8 k^2$, $r=t$ and
 $p=n/r=10^8 t^{21}$. Consider integer vectors of length $n$ with entries
 of absolute value at most $\exp(O(k))$. There are two labels $I,O$ with
 log palette sizes
@@ -139,9 +133,11 @@ modulo $t$ are in $[t-2,t)$. This again follows by averaging. Mark
 those positions in $I$. Also mark $L(F_s(v))$ there for this shift.
 In $O$ mark $R(F_s(v))$ for **every** shift. Use §1 with
 $$
- \delta=1/(4t^4),\qquad a=p/t,\qquad b=\lceil C' t^9 \log t\rceil
+ M=16t^4,\quad s_{\rm list}=10^4t^{16},\quad
+u_{\rm list}=10^6jt^5,\quad
+a=32Ms_{\rm list},\quad b=32Mu_{\rm list}.
 $$
-for a sufficiently large constant $C'$. Store each mark's position and
+Store each mark's position and
 the floors of $t^4 v_j$ modulo $100nt^4$ for all its coordinates $j$.
 Store the shift with the inner data. Use ordered, padded lists.
 
@@ -155,10 +151,10 @@ score increases by $u_i/t$. At any exceptional position the error
 relative to that increase is at most $2u_i\le t^{-11}$.
 Consequently the mean increase is at least
 $$
- 2n/(pBt)-t^{-11}=1/(2t^4)-t^{-11}\ge\delta .
+ 2n/(pBt)-t^{-11}=1/(2t^4)-t^{-11}\ge 4/M .
 $$
 Yet on either selected list the score changes by at most
-$1/(2t^{11})<\delta/16$, a contradiction.
+$1/(2t^{11})<1/M$, a contradiction.
 
 Each marked position costs $O(r\log t)$ bits. Per scale the inner
 record costs $O((n/t)\log t)$, and the outer record costs
