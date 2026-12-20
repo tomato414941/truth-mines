@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SpherePackingArc.Basic
+public import TruthMines.SpherePackingArc.Circle
 
 /-!
 # Exponential cancellation on a complex Gaussian arc
@@ -18,13 +18,6 @@ namespace SpherePackingArc
 
 variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- The unit-circle estimate obtained by pairing Gaussian wave packets. -/
-theorem unit_circle (X : ι → E) {m : ℕ} (hd : Module.finrank ℝ E = 2 * m)
-    {a b : ℝ} (ha : 0 < a) (hb : 10 * a ≤ b) (hc : a ^ 2 + b ^ 2 = 1) :
-    Real.sqrt (2 * (1 - b)) ^ m * ‖theta X (a + b * Complex.I)‖ ≤
-      2 * control X m * Fintype.card ι := by
-  sorry
 
 /-- Exponential gain over the absolute-value estimate, uniform in the number
 of points after normalizing the sum per point and dividing by real control. -/
