@@ -162,8 +162,17 @@ def profile(words, k):
 
 
 def check(words, k, triangles=False):
+    """Raise RuntimeError unless words, padded with private positions to weight k, form a
+    neighbourly k-code (triangle-free unless triangles is set).
+
+    Padding makes the supports of words with fewer than k bits unique, so supports are distinct
+    after padding iff the words with exactly k bits have pairwise distinct supports."""
     if not all(sum(ch != "*" for ch in w) <= k for w in words):
         raise RuntimeError(f"word weight exceeds k={k}")
+    full = [frozenset(c for c, ch in enumerate(w) if ch != "*") for w in words
+            if sum(ch != "*" for ch in w) == k]
+    if len(set(full)) != len(full):
+        raise RuntimeError("duplicate supports")
     for u, v in itertools.combinations(words, 2):
         if sum({a, b} == {"0", "1"} for a, b in zip(u, v)) != 1:
             raise RuntimeError("pair does not conflict in exactly one column")
@@ -218,7 +227,10 @@ def main():
     k, R = args.k, args.R
     tree = render(tree_code(k)) if len(tree_code(k)) == R else None
     tree_cert = certificate(tree, k) if tree else None
-    classes = classify(k, R, args.side_max, args.triangles, args.cap, log=lambda line: print(line, flush=True))
+    try:
+        classes = classify(k, R, args.side_max, args.triangles, args.cap, log=lambda line: print(line, flush=True))
+    except RuntimeError as exc:
+        raise SystemExit(str(exc))
     kind = "neighbourly" if args.triangles else "triangle-free neighbourly"
     print(f"{len(classes)} classes of {kind} {k}-codes with {R} words")
     for cert, (words, cube) in classes.items():

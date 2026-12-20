@@ -26,13 +26,22 @@ the code is not the code of a based neighbourly family, pierced or not.
     python3 based_family_chirotope.py CODES --verify-coverage
 
 CODES holds codes over 0/1/* separated by blank lines (ten-word-codes.txt).  Each pure
-shared column is split into private columns first.  Without --dimacs the formulas are
-solved with CaDiCaL through python-sat and one line per code is printed.
+shared column is split into private columns first, and words with fewer than four bits are
+padded with private positions.  Without --dimacs the formulas are solved with CaDiCaL
+through python-sat and one line per code is printed.
 
---verify-coverage solves nothing; it checks that CODES are triangle-free neighbourly 4-codes
-with 10 words whose splits fall into exactly the classes of the splits of the exhaustive
-classification classify_largest.py 4 10 5, so that the refuted codes represent every class
-it finds.
+Splitting and padding keep realisability.  Padding only writes out private positions that
+the text omits (a bit swap there fixes their bit).  A pure shared column c is never a
+conflict position: give each word that uses c its own copy of hyperplane c.  The family
+does not move, so conditions 2 and 3 still hold, and the general-position perturbation
+above separates the copies.  A realisation of a code thus gives one of its split, so UNSAT
+for the split refutes the code.
+
+--verify-coverage skips chirotope solving.  It checks that every code in CODES is a
+triangle-free neighbourly 4-code with 10 words, distinct supports included, before any
+column is split.  It then runs the uncapped SAT classification classify_largest.classify()
+for classify_largest.py 4 10 5 and requires the split-pure classes of CODES to equal those
+of the classification.  So the refuted codes represent every class it finds.
 """
 import argparse
 import itertools
@@ -163,6 +172,8 @@ def verify_coverage(path):
     on any malformed code, unexpected class count, or missing or extra split-pure class."""
     k, R = COVERAGE_K, COVERAGE_R
     codes = read_codes(path)
+    # Validate every code as written, before split_pure: splitting a shared pure column
+    # can turn two words with identical supports into words with distinct supports.
     for num, rows in enumerate(codes):
         if len(rows) != R:
             raise RuntimeError(f"code {num:02d} of {path}: {len(rows)} words, expected {R}")
