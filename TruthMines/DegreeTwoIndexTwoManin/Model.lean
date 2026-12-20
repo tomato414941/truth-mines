@@ -28,7 +28,10 @@ single-index-two configurations in `ℙ(1, 1, 1, 2)` outside this `K₂ + A₃ +
 degree-two surfaces with two index-two singularities are realized as degree-`8` hypersurfaces in
 `ℙ(1, 1, 4, 4)`).
 
-Directly from local affine/orbifold charts of `ℙ(1, 1, 1, 2)` for any `d ≠ 0`:
+Directly from local affine/orbifold charts of `ℙ(1, 1, 1, 2)` for any non-square integer `d`
+(`¬ IsSquare d`, hence `d ≠ 0`; note that the geometric `ℚ̄`-singularity type `K₂ + A₃ + 2 A₁`
+holds for every `d ≠ 0`, whereas when `d ≠ 0` is a rational square the two `A₁` points `[±√d : 0 : 1 : 0]`
+are `ℚ`-rational and fixed individually by `Gal(ℚ̄/ℚ)` rather than Galois-conjugate):
 * At the ambient `μ₂(-1, -1, -1)` orbifold vertex `[0 : 0 : 0 : 1]` (`x₃ = 1`), the
   `μ₂`-equivariant polynomial automorphism `(u₀, u₁, u₂) = (x₀, x₁ - x₀³ + 2 d x₀ x₂², x₂)`
   transforms `x₀ x₁ - (x₀² - d x₂²)² = 0` into `{u₀ u₁ = d² u₂⁴} / μ₂(-1, -1, -1)`, which over
@@ -38,8 +41,8 @@ Directly from local affine/orbifold charts of `ℙ(1, 1, 1, 2)` for any `d ≠ 0
 * On the smooth ambient locus `(x₀, x₁, x₂) ≠ (0, 0, 0)`, vanishing of the gradient of
   `x₀ x₁ x₃ - (x₀² - d x₂²)²` yields only `[0 : 1 : 0 : 0]` (`x₁ = 1`:
   `x₀ (x₃ - x₀³ + 2 d x₀ x₂²) = d² x₂⁴`, a du Val `A₃` singularity) and `[±√d : 0 : 1 : 0]`
-  (`x₂ = 1`, `u = x₀ ∓ √d`: `(±√d + u) x₁ x₃ = u² (u ± 2 √d)²`, a `Gal(ℚ(√d)/ℚ)`-conjugate pair of
-  du Val `A₁` singularities);
+  (`x₂ = 1`, `u = x₀ ∓ √d`: `(±√d + u) x₁ x₃ = u² (u ± 2 √d)²`, which for `¬ IsSquare d` form a
+  `Gal(ℚ(√d)/ℚ)`-conjugate pair of du Val `A₁` singularities);
 * By weighted adjunction on the normal weighted-degree-`4` hypersurface `S_d ⊂ ℙ(1, 1, 1, 2)`,
   `-K_{S_d} = 𝒪_{S_d}(1 + 1 + 1 + 2 - 4) = 𝒪_{S_d}(1)` is `ℚ`-Cartier of index `2`,
   `-2 K_{S_d} = 𝒪_{S_d}(2)` is Cartier and very ample, and `K_{S_d}² = 4 / (1 · 1 · 1 · 2) = 2`.
@@ -47,8 +50,8 @@ Directly from local affine/orbifold charts of `ℙ(1, 1, 1, 2)` for any `d ≠ 0
   `2 A₁` pair, forcing `[x₀ : x₁ : x₂ : x₃] ↦ [x₀ : λ x₁ : x₂ : λ⁻¹ x₃]` (`λ ∈ 𝔾_m¹`) on the
   identity component, so `dim Aut⁰(S_{d,ℂ}) = 1 < 2` and `S_d` is non-toric.
 
-Explicitly, rational projection `[x₀ : x₁ : x₂ : x₃] ↦ [y₀ : y₁ : y₂] = [x₀ : x₁ : x₂]` realizes
-`|-2 K_{S_d}|` on `ℙ²_ℚ` as the quartic system with base ideal `⟨y₀ y₁, (y₀² - d y₂²)²⟩`, whose
+Explicitly, for `¬ IsSquare d`, rational projection `[x₀ : x₁ : x₂ : x₃] ↦ [y₀ : y₁ : y₂] = [x₀ : x₁ : x₂]`
+realizes `|-2 K_{S_d}|` on `ℙ²_ℚ` as the quartic system with base ideal `⟨y₀ y₁, (y₀² - d y₂²)²⟩`, whose
 minimal resolution `π : S̃_d → S_d` is the `8`-fold blow-up `ρ : S̃_d → ℙ²_ℚ` along:
 * the curvilinear length-`4` subscheme `⟨y₀, y₂⁴⟩` at `P₀ = [0 : 1 : 0]` (total transforms
   `E₁, E₂, E₃, E₄` of multiplicity `1` each in `π*(-2 K_{S_d})`, giving three `(-2)`-curves
@@ -84,8 +87,15 @@ rigid adjoint divisor
 `L = (3/2) π*(-K_{S_d}) + K_{S̃_d} = (1/4)(E₁ + E₂ + E₃ + E₄ + F₁ + F₂) = (1/4)(E₁ - E₂) + (2/4)(E₂ - E₃) + (3/4)(E₃ - E₄) + E₄ + (1/4)(F₁ - F₂) + (2/4) F₂`
 (`L² = -1/2 < 0`, Iitaka dimension `κ(L) = 0`) has strictly positive coefficients on all six
 generators `{E₁ - E₂, E₂ - E₃, E₃ - E₄, E₄, F₁ - F₂, F₂}` of the `6`-dimensional simplicial face
-`H^⊥ ∩ Eff(S̃_d) ⊂ Pic(S̃_d)_ℝ ≅ ℝ⁷` (codimension `𝔟 = 1`), with contraction base `(ℙ²_ℚ, 3H)`
-giving `α = 1 / 3` and local `Pic(ℙ²_ℚ)` convergence factors `λ_p = 1 - p⁻¹`.
+`H^⊥ ∩ Eff(S̃_d) ⊂ Pic(S̃_d)_ℝ ≅ ℝ⁷` (codimension `𝔟 = 1`), contracting `supp(L)` to `ℙ²_ℚ` with
+projected polarization `ρ_* π*(-K_{S_d}) = 2 H` (equivalently `ρ_* π*(-2 K_{S_d}) = 4 H`).
+Evaluating the polarized cone integral on `ℙ²_ℚ` at `2 H` gives `γ_eff(ℙ², 2 H) = 1 / 2` and
+dividing by `𝔞(S_d, -K_{S_d}) = 3 / 2` yields `α = (1 / 2) / (3 / 2) = 1 / 3` (equivalently
+`γ_eff(ℙ², 4 H) / 𝔞(S_d, -2 K_{S_d}) = (1 / 4) / (3 / 4) = 1 / 3`; note that inserting the
+anticanonical base value `γ_eff(ℙ², -K_{ℙ²}) = γ_eff(ℙ², 3 H) = 1 / 3` of Batyrev–Tschinkel
+Definition 2.3.16 directly into `γ / 𝔞` of §3.4 Step 4 without rescaling from `-K_{ℙ²} = 3 H` to
+`ρ_* π*(-K_{S_d}) = 2 H` would give `2 / 9` rather than `1 / 3`), together with local `Pic(ℙ²_ℚ)`
+convergence factors `λ_p = 1 - p⁻¹`.
 -/
 
 open Finset Filter MeasureTheory
@@ -391,9 +401,15 @@ def rationalPointsBoundedHeight (d : ℤ) (B : ℝ) : Set P1112 :=
 
 /-! ### Batyrev–Tschinkel Leading Constant `c(S_d)` -/
 
-/-- Effective-cone constant `α = 1 / 3` attached to the rigid contraction `(ℙ²_ℚ, 3H)` of the
-adjoint face `H^⊥ ⊂ Eff(S̃_d)` (`𝔞(S_d, -K_{S_d}) = 3 / 2`, `𝔟(ℚ, S_d, -K_{S_d}) = 1`;
-Batyrev–Tschinkel, *Astérisque* **251** (1998), 299–340, `arXiv:alg-geom/9712002`, §§3.3–3.4). -/
+/-- Effective-cone constant `α = 1 / 3` attached to the rigid contraction `ρ : S̃_d → ℙ²_ℚ` of the
+adjoint face `H^⊥ ⊂ Eff(S̃_d)` (`𝔞(S_d, -K_{S_d}) = 3 / 2`, `𝔟(ℚ, S_d, -K_{S_d}) = 1`): evaluating
+the cone integral on `ℙ²_ℚ` at the projected polarization `ρ_* π*(-K_{S_d}) = 2 H` gives
+`γ_eff(ℙ², 2 H) = 1 / 2`, so `α = γ_eff(ℙ², 2 H) / 𝔞(S_d, -K_{S_d}) = (1 / 2) / (3 / 2) = 1 / 3`
+(equivalently `(1 / 4) / (3 / 4) = 1 / 3` for `-2 K_{S_d}` and `4 H`, matching the radial cone
+factor `∫₀^1 r² dr = 1 / 3` in `volume_realConePos_eq`; cf. Peyre, *Astérisque* **299** (2004),
+Definition 4.7, and Lehmann–Sengupta–Tanimoto, *Compos. Math.* **158** (2022), §5, correcting the
+unrescaled `-K_{ℙ²} = 3 H` heuristic `(1 / 3) / (3 / 2) = 2 / 9` of Batyrev–Tschinkel,
+`arXiv:alg-geom/9712002`, Definition 2.3.16 and §3.4 Step 4). -/
 def alphaBT : ℝ :=
   1 / 3
 
@@ -440,8 +456,8 @@ def omegaAdic (d : ℤ) (p : ℕ) : ℝ :=
 
 /-- Global non-archimedean Tamagawa Euler product
 `∏_p (1 - p⁻¹) ω_p(S_d) = lim_{N → ∞} ∏_{p ≤ N, p prime} (1 - p⁻¹) ω_p(S_d)`
-with local `Pic(ℙ²_ℚ)` convergence factors `λ_p = 1 - p⁻¹` (`(1 - p⁻¹) ω_p(S_d) = 1 + O(p^{-5/4})`,
-so the product converges absolutely). -/
+with local `Pic(ℙ²_ℚ)` convergence factors `λ_p = 1 - p⁻¹` (`|(1 - p⁻¹) ω_p(S_d) - 1| ≤ 16 p^{-5/4}`
+for all primes `p > 2 |d| + 2`, so the product converges absolutely). -/
 def eulerProductAdic (d : ℤ) : ℝ :=
   limUnder atTop fun N : ℕ =>
     ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, (1 - (p : ℝ)⁻¹) * omegaAdic d p

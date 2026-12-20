@@ -17,7 +17,8 @@ integer triples `(X₀, X₁, X₂) ∈ ℤ_{>0} × ℤ_{≠0} × ℤ` (`gcd(X�
 
 `max(X₀ |X₁| max(X₀, |X₁|, |X₂|)², (X₀² - d X₂²)²) / gcd(X₀ |X₁|, (X₀² - d X₂²)²) ≤ B²`.
 
-This module proves `(rationalPointsBoundedHeight d B).Finite` and
+This module proves `rationalPointsBoundedHeight_eq_image` (identifying `rationalPointsBoundedHeight d B`
+as the `Finset.image` of `chartPoints d B`, hence finite) and
 `(rationalPointsBoundedHeight d B).ncard = #(chartPoints d B)` unconditionally for all `B : ℝ`.
 -/
 
