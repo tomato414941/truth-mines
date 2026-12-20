@@ -8,30 +8,26 @@ public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 /-!
-# Complex Tate Group Law, Symmetric Theta Doubling, and Rational-Coefficient Third-Kind Period Formula
+# Complex Eulerian–Eisenstein Series, Analytic Short Tate Cubic, and Complex Tate Group Law
 
-Establishes the archimedean uniformization and third-kind Legendre period identity for short
-Weierstrass elliptic curves over `ℚ` with a prime of multiplicative reduction:
+Establishes the complex-analytic Tate series and group-law foundation (`Section 1:
+ComplexTateCubicAndGroupLaw`) for short Weierstrass elliptic curves over `ℚ`:
 
-1. **Section 1 (`ComplexTateCubicAndGroupLaw`)**:
-   Complex Eulerian–Eisenstein identities (`∑' n, eulerianRat_k(q^(n+1)) = tateS k q` for
-   `k ∈ {1, 3, 5}`), complex Taylor approximations of `tateZeta` and `tateShortX`, the complex
-   short Weierstrass cubic equation `y_s(u, q)² = x_s(u, q)³ + A_short(q) x_s(u, q) + B_short(q)`,
-   chord and tangent slope formulas, and the complex analytic group homomorphism
-   `complexTateShortPoint_mul : ℂˣ →* Multiplicative (E_short(q)(ℂ))` with kernel `q^ℤ`.
-2. **Section 2 (`HolomorphicEllipticParametrizationAndRealDoubles`)**:
-   Scaled holomorphic elliptic parametrization `(XE, YE, ZE)` for `(A, B)`, holomorphic derivative
-   `deriv XE = 2 YE`, nonvanishing `A ≠ 0 ∧ B ≠ 0` under `1 < ‖j‖_p`, and real uniformization
-   `z_S ∈ (0, ω₁)` of every non-zero double `S = 2 • R ∈ E(ℚ)`.
-3. **Section 3 (`SymmetricThetaDoublingAndArchimedeanHeight`)**:
-   Entire symmetric theta function `thetaSym`, `logDeriv` identification with `-λ tateZeta`,
-   global theta doubling `thetaSym (2 z) = C_doub * YE z * thetaSym z ^ 4` via `logDeriv_eqOn_iff`
-   on `(2⁻¹ • Λ)ᶜ`, and the compact-circle archimedean canonical height formula
-   `4 ĥ_E(S) = log |Ψ_S(3 z_S) / Ψ_S(2 z_S)| - log r_S`.
-4. **Section 4 (`ThirdKindLegendrePeriodIdentity`)**:
-   Logarithmic derivative and quasi-period shifts of `Ψ_S(z) = thetaSym(z - z_S) / thetaSym(z + z_S)`,
-   Legendre elimination of `2 z_S / ω₁`, and the exact rational-coefficient period polynomial
-   formula for `8 (2 π i) ω₁ ĥ_E(S)`.
+* Complex Eulerian–Lambert summation (`complex_tsum_eulerianRat_eq_tateS`) and the complex
+  Eulerian–Eisenstein identities `∑' n, eulerianRat_k(q^(n+1)) = tateS k q` for `k ∈ {1, 3, 5}` on
+  `‖q‖ < 1`.
+* Complex Taylor expansions of `tateZeta` and `tateShortX`, the complex short Weierstrass cubic
+  identity `y_s(u, q)² = x_s(u, q)³ + A_short(q) x_s(u, q) + B_short(q)`, and complex chord and
+  tangent addition formulas on `ℂˣ \ q^ℤ`.
+* The complex analytic group homomorphism
+  `complexTateShortPoint_mul : ℂˣ →* Multiplicative (E_short(q)(ℂ))` with kernel `q^ℤ`.
+
+The scaled holomorphic elliptic parametrization `(XE, YE, ZE)`, symmetric theta doubling, the
+theta-ratio canonical height identity
+`4 ĥ_E(S) = log ‖Ψ_S(3 z_S) / Ψ_S(2 z_S)‖ + log r_S`
+(`four_mul_neronTateHeight_eq_psiTheta_and_rat`), and the punctured-cover rational-coefficient
+period polynomial identity for `8 ω₁ ĥ_E(S)` (`eight_mul_omega1_neronTateHeight_period_identity`)
+build on this module in `ArchimedeanHeightAndPeriods.lean`.
 -/
 
 @[expose] public section

@@ -25,8 +25,10 @@ Springer (2001), 771–808) and C. Bertolin, Y. André, and M. Waldschmidt (*J. 
   `P : W.toAffine.Point` (`¬ IsOfFinAddOrder P`), the canonical Néron–Tate height
   `neronTateHeight W P` is transcendental over `ℚ`.
 * `curve37a1_neronTateHeight_and_bsdRegulator_transcendental`: explicit non-vacuity witness on
-  Cremona's minimal rank-`1` non-CM curve `37a1` (`y² + y = x³ - x`, conductor `N = 37`,
-  non-split multiplicative reduction at `p = 37`, generator `P = (0, 0)`).
+  Cremona `37a1` (`y² + y = x³ - x`), proving in Lean ellipticity, multiplicative reduction
+  `1 < ‖j(37a1)‖_{37}` at `p = 37`, and infinite order of `P = (0, 0)` (in external LMFDB `37.a1`
+  tabulation: conductor `N = 37`, non-CM, rank `1` with generator `(0, 0)`, and non-split
+  multiplicative reduction `#E(𝔽_37) = 38`).
 -/
 
 @[expose] public section
@@ -111,6 +113,24 @@ theorem transcendental_bsdRegulator_of_multiplicativeReduction
   rw [hreg_eq]
   exact transcendental_bsdRegulator_shortIntegral A B p hE_mult hr hP_E_indep
 
+private theorem linearIndependent_fin_one_of_not_isOfFinAddOrder
+    {W : WeierstrassCurve ℚ} {P : W.toAffine.Point} (hP : ¬ IsOfFinAddOrder P) :
+    LinearIndependent ℤ (![P] : Fin 1 → W.toAffine.Point) := by
+  rw [Fintype.linearIndependent_iff]
+  intro g hg i
+  fin_cases i
+  simp only [Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_zero] at hg ⊢
+  by_contra hg0
+  have hnsmul : (g 0).natAbs • P = 0 := by
+    rcases Int.natAbs_eq (g 0) with hpos | hneg
+    · have h1 : ((g 0).natAbs : ℤ) • P = 0 := hpos ▸ hg
+      simpa [natCast_zsmul] using h1
+    · have h1 : -(((g 0).natAbs : ℤ) • P) = 0 := by
+        rw [← neg_smul, ← hneg]; exact hg
+      simpa [natCast_zsmul] using neg_eq_zero.mp h1
+  exact hP (isOfFinAddOrder_iff_nsmul_eq_zero.mpr
+    ⟨(g 0).natAbs, Int.natAbs_pos.mpr hg0, hnsmul⟩)
+
 /-- **Transcendence of the Canonical Néron–Tate Height for Multiplicative Reduction Over `ℚ`**
 (proving the multiplicative-reduction case over `ℚ` of the canonical height transcendence
 conjecture stated by J. H. Silverman, MathOverflow #56331 & #291723):
@@ -125,32 +145,18 @@ theorem transcendental_neronTateHeight_of_multiplicativeReduction
     (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
     {P : W.toAffine.Point} (hP : ¬ IsOfFinAddOrder P) :
     Transcendental ℚ (neronTateHeight W P) := by
-  have hlin : LinearIndependent ℤ (![P] : Fin 1 → W.toAffine.Point) := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    fin_cases i
-    simp only [Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_zero] at hg ⊢
-    by_contra hg0
-    have hnsmul : (g 0).natAbs • P = 0 := by
-      rcases Int.natAbs_eq (g 0) with hpos | hneg
-      · have h1 : ((g 0).natAbs : ℤ) • P = 0 := hpos ▸ hg
-        simpa [natCast_zsmul] using h1
-      · have h1 : -(((g 0).natAbs : ℤ) • P) = 0 := by
-          rw [← neg_smul, ← hneg]; exact hg
-        simpa [natCast_zsmul] using neg_eq_zero.mp h1
-    exact hP (isOfFinAddOrder_iff_nsmul_eq_zero.mpr
-      ⟨(g 0).natAbs, Int.natAbs_pos.mpr hg0, hnsmul⟩)
   have hreg_trans : Transcendental ℚ (bsdRegulator W (![P] : Fin 1 → W.toAffine.Point)) :=
-    transcendental_bsdRegulator_of_multiplicativeReduction W p hW_mult Nat.one_pos hlin
+    transcendental_bsdRegulator_of_multiplicativeReduction W p hW_mult Nat.one_pos
+      (linearIndependent_fin_one_of_not_isOfFinAddOrder hP)
   have hreg_eq : bsdRegulator W (![P] : Fin 1 → W.toAffine.Point) =
       (2 : ℚ) • neronTateHeight W P := by
     simp [bsdRegulator, bsdHeightMatrix, neronTatePairing_self, Rat.smul_def]
   intro halg
   exact hreg_trans (hreg_eq ▸ halg.smul (2 : ℚ))
 
-/-- Cremona's minimal rank-`1` elliptic curve `37a1` (`y² + y = x³ - x`, conductor `N = 37`,
-discriminant `Δ = 37`, `j = 110592 / 37`), having non-split multiplicative reduction at `p = 37`
-(`#E(𝔽_37) = 38`, LMFDB `37.a1`) and no complex multiplication. -/
+/-- Cremona's elliptic curve `37a1` (`y² + y = x³ - x`, discriminant `Δ = 37`, `j = 110592 / 37`;
+in external LMFDB `37.a1` data: minimal rank-`1` non-CM curve over `ℚ`, conductor `N = 37`,
+non-split multiplicative reduction at `p = 37` with `#E(𝔽_37) = 38`). -/
 def curve37a1 : WeierstrassCurve ℚ :=
   ⟨0, 0, 1, -1, 0⟩
 
@@ -159,7 +165,8 @@ instance curve37a1_isElliptic : curve37a1.IsElliptic := by
   norm_num [curve37a1, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
     WeierstrassCurve.b₆, WeierstrassCurve.b₈]
 
-/-- Generator `P = (0, 0) ∈ curve37a1(ℚ)` of `curve37a1(ℚ) ≅ ℤ`. -/
+/-- Rational point `P = (0, 0) ∈ curve37a1(ℚ)` (proved non-torsion in
+`point37a1_not_isOfFinAddOrder`; generator of `curve37a1(ℚ) ≅ ℤ` in external LMFDB `37.a1` data). -/
 def point37a1 : curve37a1.toAffine.Point :=
   Point.some 0 0 ((curve37a1.toAffine.equation_iff_nonsingular).mp
     (by norm_num [WeierstrassCurve.Affine.equation_iff, curve37a1]))
@@ -317,35 +324,20 @@ theorem point37a1_not_isOfFinAddOrder : ¬ IsOfFinAddOrder point37a1 := by
   apply φ.injective
   rw [map_nsmul, hφ_P₁, hn0, map_zero]
 
-/-- Explicit non-vacuity corollary on Cremona `37a1` (`y² + y = x³ - x`, non-split multiplicative
-reduction at `p = 37`, non-CM, rank `1`, generator `P = (0, 0)`): both the canonical Néron–Tate
-height `ĥ(P)` and the Birch–Swinnerton-Dyer regulator `Reg_BSD(37a1) = 2 ĥ(P)` are transcendental
-over `ℚ`. -/
+/-- Explicit non-vacuity corollary on Cremona `37a1` (`y² + y = x³ - x`), proving in Lean that
+both the canonical Néron–Tate height `ĥ(P)` of `P = (0, 0)` and the rank-`1` height regulator
+`bsdRegulator curve37a1 ![P] = 2 ĥ(P)` are transcendental over `ℚ` (in external LMFDB `37.a1`
+data, `37a1` is non-CM of rank `1` with generator `P = (0, 0)` and non-split multiplicative
+reduction at `p = 37`). -/
 theorem curve37a1_neronTateHeight_and_bsdRegulator_transcendental :
     Transcendental ℚ (neronTateHeight curve37a1 point37a1) ∧
       Transcendental ℚ (bsdRegulator curve37a1 (![point37a1] : Fin 1 → curve37a1.toAffine.Point)) := by
   let _ : Fact (Nat.Prime 37) := ⟨curve37a1_prime37⟩
-  have hnt :=
-    transcendental_neronTateHeight_of_multiplicativeReduction curve37a1 37
-      curve37a1_multiplicativeReduction_at_37 point37a1_not_isOfFinAddOrder
-  have hlin : LinearIndependent ℤ (![point37a1] : Fin 1 → curve37a1.toAffine.Point) := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    fin_cases i
-    simp only [Fin.sum_univ_one, Fin.isValue, Matrix.cons_val_zero] at hg ⊢
-    by_contra hg0
-    have hnsmul : (g 0).natAbs • point37a1 = 0 := by
-      rcases Int.natAbs_eq (g 0) with hpos | hneg
-      · have h1 : ((g 0).natAbs : ℤ) • point37a1 = 0 := hpos ▸ hg
-        simpa [natCast_zsmul] using h1
-      · have h1 : -(((g 0).natAbs : ℤ) • point37a1) = 0 := by
-          rw [← neg_smul, ← hneg]; exact hg
-        simpa [natCast_zsmul] using neg_eq_zero.mp h1
-    exact point37a1_not_isOfFinAddOrder (isOfFinAddOrder_iff_nsmul_eq_zero.mpr
-      ⟨(g 0).natAbs, Int.natAbs_pos.mpr hg0, hnsmul⟩)
-  exact ⟨hnt,
+  exact ⟨transcendental_neronTateHeight_of_multiplicativeReduction curve37a1 37
+      curve37a1_multiplicativeReduction_at_37 point37a1_not_isOfFinAddOrder,
     transcendental_bsdRegulator_of_multiplicativeReduction curve37a1 37
-      curve37a1_multiplicativeReduction_at_37 Nat.one_pos hlin⟩
+      curve37a1_multiplicativeReduction_at_37 Nat.one_pos
+      (linearIndependent_fin_one_of_not_isOfFinAddOrder point37a1_not_isOfFinAddOrder)⟩
 
 end MainTheoremsAndWitness
 
