@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.VacuumApparentHorizonPenrose.Defs
+public import TruthMines.VacuumApparentHorizonPenrose.SchwarzschildCalibration
 
 /-!
 # Pure 4D Einstein Vacuum Counterexample to the Future-Only Outermost-MOTS Penrose Inequality
@@ -46,31 +47,6 @@ open scoped ContDiff ENNReal Real Topology
 namespace TruthMines.VacuumApparentHorizonPenrose
 
 open TruthMines.VacuumTrappedSurfaces
-
-/-- Isotropic Schwarzschild spatial 3-metric `g_{ij}(x) = (1 + m / (2 ‖x‖))⁴ δ_{ij}` on `ℝ³ \ {0}`. -/
-def isotropicSchwarzschildMetric3 (m : ℝ) : Sym2Field3 :=
-  fun x => ((1 + m / (2 * ‖x‖)) ^ 4) • (1 : Matrix (Fin 3) (Fin 3) ℝ)
-
-/-- Zero extrinsic curvature tensor `k ≡ 0` on `ℝ³`. -/
-def zeroSym2Field3 : Sym2Field3 :=
-  fun _ => (0 : Matrix (Fin 3) (Fin 3) ℝ)
-
-/-- **Calibration & Non-Vacuity Theorem (Schwarzschild Saturation)**:
-For every `m > 0`, the time-symmetric isotropic Schwarzschild initial data
-`(isotropicSchwarzschildMetric3 m, zeroSym2Field3)` on `ℝ³ \ {0}` is a complete, two-ended
-asymptotically flat 3D Einstein vacuum initial data set of ADM energy `m`, ADM momentum `0`, and
-ADM mass `m`, admitting an outermost future MOTS `S_throat` (the minimal sphere `{‖x‖ = m / 2}`)
-whose intrinsic Riemannian area saturates `|S_throat|_g = 16 * π * m ^ 2`. -/
-theorem schwarzschild_isotropic_saturates_apparent_horizon_penrose
-    {m : ℝ} (hm : 0 < m) :
-    IsCompleteTwoEndedAFVacuumData3
-      (isotropicSchwarzschildMetric3 m) zeroSym2Field3 m 0 m ∧
-    ∃ S_throat : BoundingSurfaceP3,
-      S_throat.carrier = Metric.sphere (0 : Vec3) (m / 2) ∧
-      IsOutermostFutureMOTSP3 (isotropicSchwarzschildMetric3 m) zeroSym2Field3 S_throat ∧
-      riemannianSurfaceAreaP3 (isotropicSchwarzschildMetric3 m) S_throat =
-        16 * Real.pi * m ^ 2 := by
-  sorry
 
 /-- **Main Theorem (Pure 4D Einstein Vacuum Counterexample to the Outermost-MOTS Penrose
 Inequality)**:
