@@ -108,29 +108,19 @@ theorem recurrentSelectedGapAfterLongGap_of_certificate (hc : Witness49Certifica
     exact Nat.mul_le_mul_left a (bounds_narrowTuple49 _ hv).2
   have hEven : ∀ h ∈ narrowTuple49, 2 ∣ h := by decide
   let R := fun t => Nat.Prime t ∧ t ∈ S
+  have hinf : {p | R p}.Infinite := by
+    obtain ⟨N, cover⟩ := primePairCover240_of_certificate hc hθ0 hθ hγ0 hγ hm
+    refine Set.infinite_iff_exists_gt.mpr ?_
+    intro B
+    obtain ⟨X, hX, P, D, δ, hδ, hδ', hsub, hcost⟩ :=
+      (Filter.frequently_atTop.mp hwin) (max N B)
+    by_contra! h
+    apply (not_lt_of_ge hcost) (cover X (by omega) P D δ hδ hδ' ?_)
+    intro p hp q _ hXp hpq hq2 hpr _
+    have he := h p (show R p from ⟨hpr, hsub p hp hXp (by omega) hpr⟩)
+    omega
   have hs := selectedPrimeTuples49_of_certificate hc hθ0 hθ hγ0 hγ hm H hsize
     (scaled_admissible isAdmissibleTuple_narrowTuple49 a)
-  have clusters : ∀ M N : ℕ, ∃ n > N,
-      (∀ t : ℕ, n ≤ t + M → t ≤ n + M → Nat.Prime t → ∃ h ∈ H, t = n + h) ∧
-      2 ≤ (H.filter (fun h => R (n + h))).card := by
-    intro M N
-    obtain ⟨X₀, hX₀⟩ := hs M
-    obtain ⟨X, hX, P, D, δ, hδ, hδ', hsub, hcost⟩ :=
-      (Filter.frequently_atTop.mp hwin) (max 1 (max X₀ N))
-    have hD := (primeSelectionDiscrepancy_after_erasing (by omega : 1 ≤ X) hθ P D δ).trans hcost
-    obtain ⟨n, hn, hi, hcard⟩ := hX₀ X (by omega) (fun _ => P \ D)
-      (fun _ => δ) (fun _ _ => ⟨hδ, hδ'⟩) (fun _ _ => hD)
-    have hnX := (Finset.mem_Ioc.mp hn).1
-    refine ⟨n, by omega, hi, hcard.trans (Finset.card_le_card ?_)⟩
-    intro h hh
-    obtain ⟨hh, ht, hp, hp'⟩ := Finset.mem_filter.mp hh
-    exact Finset.mem_filter.mpr ⟨hh, hp', hsub _ hp (by omega) ht hp'⟩
-  have hinf : {p | R p}.Infinite := by
-    refine Set.infinite_iff_exists_gt.mpr ?_
-    intro N
-    obtain ⟨n, hn, _, hcard⟩ := clusters 0 N
-    obtain ⟨h, hh⟩ := Finset.card_pos.mp (by omega : 0 < (H.filter (fun h => R (n+h))).card)
-    exact ⟨n+h, (Finset.mem_filter.mp hh).2, by omega⟩
   refine ⟨hinf, ?_⟩
   have hfreq : ∃ᶠ M : ℕ in atTop, ∃ d ∈ Finset.Icc 1 120, ∃ i : ℕ,
       M < Nat.nth R (i+1) - Nat.nth R i ∧
@@ -138,9 +128,20 @@ theorem recurrentSelectedGapAfterLongGap_of_certificate (hc : Witness49Certifica
     apply Filter.Eventually.frequently
     apply Filter.Eventually.of_forall
     intro M
-    obtain ⟨n, hn, hwin, hpair⟩ := clusters (M + a * 240) (Nat.nth R 0)
+    obtain ⟨X₀, hX₀⟩ := hs (M + a * 240)
+    obtain ⟨X, hX, P, D, δ, hδ, hδ', hsub, hcost⟩ :=
+      (Filter.frequently_atTop.mp hwin) (max 1 (max X₀ (Nat.nth R 0)))
+    have hD := (primeSelectionDiscrepancy_after_erasing (by omega : 1 ≤ X) hθ P D δ).trans hcost
+    obtain ⟨n, hn, hblock, hcard⟩ := hX₀ X (by omega) (fun _ => P \ D)
+      (fun _ => δ) (fun _ _ => ⟨hδ, hδ'⟩) (fun _ _ => hD)
+    have hnX := (Finset.mem_Ioc.mp hn).1
+    have hpair : 2 ≤ (H.filter (fun h => R (n+h))).card := by
+      refine hcard.trans (Finset.card_le_card ?_)
+      intro h hh
+      obtain ⟨hh, ht, hp, hp'⟩ := Finset.mem_filter.mp hh
+      exact Finset.mem_filter.mpr ⟨hh, hp', hsub _ hp (by omega) ht hp'⟩
     obtain ⟨i, hi, u, hu, v, hv, huv, hg⟩ :=
-      first_two_in_block hinf (fun _ h => h.1) hn hB hwin hpair
+      first_two_in_block hinf (fun _ h => h.1) (by omega : Nat.nth R 0 < n) hB hblock hpair
     obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hu
     obtain ⟨s, hs', rfl⟩ := Finset.mem_image.mp hv
     have hlt := Nat.lt_of_mul_lt_mul_left huv

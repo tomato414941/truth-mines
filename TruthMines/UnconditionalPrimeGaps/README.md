@@ -146,7 +146,7 @@ Cauchy–Schwarz on the deleted elements gives the bound.
 
 ### The distribution test is attainable
 
-For $\theta<1/2$, [`attainable_prime_selection`](PrimeSelectionSeparation.lean)
+For $\theta<1/2$, [`attainable_prime_selection`](DyadicPrimeSelection.lean)
 proves the following **without a certificate**. For any fixed integer
 $A\ge1$ and all sufficiently large $X$, write $S$ for the primes in
 $(X,2X]$. For every $\delta\in[0,1]$ there is $R\subseteq S$ with
@@ -165,22 +165,30 @@ $QX\log^2(2X)$ for $Q=\lfloor X^\theta\rfloor$. Cauchy–Schwarz gives
 $D_\theta\le Q\sqrt X\log(2X)$. The modulus-one estimate for ordinary
 primes converts the logarithmic weights into the cardinality bound.
 
-This also gives examples for the infinite sequence theorem. Independently
-choose $R_k$ as above in each sufficiently large window
-$(2^k,2^{k+1}]$ with $\delta=2499/2500$ and $\theta=12499/25000$.
-The windows are disjoint, so their union has the prescribed limiting
-retention fraction on these windows. One can then erase up to $(2^k)^b$
-elements per window for fixed $b<1$ and add back arbitrary primes.
-Every resulting sequence satisfies the hypothesis. This example follows
-from the finite existence theorem and the elementary cost comparison above.
+### One set chosen before all subsequent deletions
 
-Consequently [`primeSelectionSeparation240_of_certificate`](PrimeSelectionSeparation.lean)
-chooses one such $R$ before **all** competing sets and deletions. At the
-parameters of the theorem, every $P$ with no close pair has discrepancy
-larger than that of $R$ by more than $X/(2(\log X)^A)$. If only
-$P\setminus D$ has no close pair, add the displayed square-root cost to
-the discrepancy of $P$. This gives a quantitative separation between
-achievable and pair-free discrepancy at a prescribed retention fraction.
+[`dyadicSelectionRecurrentGaps_of_certificate`](DyadicPrimeSelection.lean)
+uses this construction for a prescribed sequence of fractions
+$\delta_k\in[\gamma,1]$ with $\theta<1/2$. It produces a single set $R$
+of primes. For all sufficiently large $k$ and $X=2^k$, its restriction to
+$(X,2X]$ satisfies both displayed estimates with $\delta=\delta_k$. Indeed,
+the windows are disjoint and the construction takes the union of the
+corresponding finite sets.
+
+Choose any fixed $b<1$ **after** choosing $R$. For every set $S$ such
+that $|(R\setminus S)\cap(X,2X]|\le X^b$ for infinitely many of these
+windows, the recurrent-gap conclusion holds for $S$ for every $a\ge1$.
+There is no distribution hypothesis on $S$. In particular, take
+$\theta=12499/25000$ and $\delta_k=\gamma=2499/2500$. The fraction of
+primes in $R$ on the dyadic windows then tends to $2499/2500$.
+Even after seeing $R$, one can erase up to $\sqrt X$ elements on each
+window, or any fixed power below one, and insert any other primes.
+
+The proof uses the deletion bound to get infinitely many retained primes
+before indexing the sequence. The same residue-class estimate transfers
+the test to the retained set on each good window, where isolation then
+forces a recurrent gap. The selection, cost and indexing steps all enter
+the proof for the single set $R$.
 
 ## How the sieve pays for omissions
 
@@ -257,6 +265,66 @@ $J/I>25000/6247\ge4M$. The proof uses rational comparisons throughout.
   specify which primes lie in independently selected sets. A proof using
   moduli beyond the tested range would need an additional estimate to
   transfer to those sets.
+
+### The threshold at 49 and at 50 shifts
+
+Consider allowing the same selection and isolation steps in the classical
+50-shift approach. A prime sum at a single shift uses only the test at
+that shift. The selected indicator divided by $\delta_h$ has the same
+main term as the prime indicator. The CRT restriction changes the allowed
+residue, and the main term is independent of that choice. With at most
+one selected hit, the sum of normalized marks is at most $1/\gamma$.
+In the normalization of [Polymath8b, Theorem 3.12](https://arxiv.org/pdf/1407.4897#page=15),
+a quotient $R$ gives the main-term score $\theta R/2$, allowing an
+arbitrarily small loss. Hence the comparison is
+
+$
+ R>\frac{2}{\theta\gamma},\qquad
+ \frac{2}{\theta\gamma}\le \frac{25000}{6247}.
+$
+
+Their [symmetric calculation at degree 27](https://arxiv.org/pdf/1407.4897#page=60)
+already supplies enough margin at 50. Appending an extra shift to a
+49-tuple allows that shift to supply one of the two hits. Even if the
+extension is admissible and all estimates transfer, ignoring that
+shift's marginal with the same symmetric weight retains $49/50$ of the
+score. The published lower bound then certifies only
+$(49/50)\,4.0043=3.924214$. This falls short even at full density.
+The 49-variable three-array proof changes the denominator and leaves
+the range of moduli in the marked prime sum unchanged. These comparisons
+concern the published lower bounds. They impose no upper bound on what a
+different enlarged-simplex calculation might achieve.
+
+The precise issue with transferring the 35-shift argument appears in
+[Song and Yue, Lemma 5.90](https://hexagonmath.org/pdf/2612.02650v1#page=494).
+It uses [Lemma 4.237](https://hexagonmath.org/pdf/2612.02650v1#page=425)
+with $0.23977+0.28520=0.52497$. The exact mixed prime products there
+use distribution on restricted moduli extending past $X^{1/2}$.
+Inserting a mark produces an extra class sum of
+$({\bf1}_{P_h}-\delta_h)\log p$ on those moduli. The present assumption
+controls that error only up to $X^\theta$ with $\theta\le1/2$.
+
+### Quantitative comparison
+
+[Maynard, Theorem 3.1](https://arxiv.org/pdf/1405.2593#page=2) gives,
+for fixed sufficiently large $k$, a lower bound of order
+$|\mathcal A(X)|/(\log X)^k$ for translates under his hypotheses.
+The distribution condition there compares unweighted counts with their
+mean over reduced classes at moduli coprime to an auxiliary integer, and
+uses a saving of $(\log X)^{100k^2}$. The present test is log-weighted,
+uses the actual prime sums as the reference, and requires a much larger
+logarithmic saving. Our main comparison is the explicit threshold of
+49 with individual marks.
+
+For ordinary primes, see [Polymath8b, Remark 4.3](https://arxiv.org/pdf/1407.4897#page=26)
+on counting translates and [Treviño, p. 10](https://math.colgate.edu/~integers/v79/v79.pdf#page=10)
+for the lower bound of order $X/(\log X)^{50}$ for primes up to $X$
+with an earlier prime within 246. One deleted endpoint can meet only a
+bounded number of such pairs. Our lower bound on deletions for a selected
+set with half the test budget is of order $X/(\log X)^{2A+6}$ at 240 in
+a single window. This has a weaker logarithmic exponent. Its use here
+is to give a uniform allowance for targeted deletions in the selected
+sequence theorem.
 
 The [full-density corollaries](UnconditionalPrimeGap240.lean) give
 `DHL 49 2` and `BoundedPrimeGapAtMost 1 240`. The latter uses one

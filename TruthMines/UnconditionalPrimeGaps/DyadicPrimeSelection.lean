@@ -1,12 +1,14 @@
-import TruthMines.UnconditionalPrimeGaps.PrimePairCover
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import TruthMines.UnconditionalPrimeGaps.RecurrentGaps
 
 /-!
-# Feasibility of the selection condition at nonunit densities
+# Recurrent gaps for a single set with prescribed dyadic retention fractions
 
 For each prescribed density and every window there is a selected subset
 whose total error up to Q is at most Q sqrt X log(2X). The proof uses
 conditional expectations on a finite set without a measure space.
+We assemble the selections on disjoint windows and prove the recurrent
+gap conclusion uniformly under power-saving deletions and arbitrary
+additions to the selected sequence.
 -/
 
 set_option autoImplicit false
@@ -302,35 +304,131 @@ theorem attainable_prime_selection {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ : θ < 1 / 
   · linarith only [hdev.2, hPlo, mul_le_mul_of_nonneg_left hShi h0,
       mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg S.card)]
 
+private lemma deletion_cost {b : ℝ} (hb : b < 1) (A : ℕ) :
+    ∀ᶠ X : ℕ in atTop, ∀ M : ℕ, (M : ℝ) ≤ (X : ℝ) ^ b →
+      Real.log ((2 * X : ℕ) : ℝ) *
+        Real.sqrt (M * (3 * (X : ℝ) * (1 + Real.log X) ^ 4)) ≤
+      ((X : ℝ) / (Real.log X) ^ A) / 2 := by
+  have he : (0 : ℝ) < (1-b)/2 := by linarith
+  have hbound := (isLittleO_log_rpow_rpow_atTop ((A + 3 : ℕ) : ℝ) he).bound
+    (by norm_num : (0 : ℝ) < 1/32)
+  have ht : Tendsto (fun X : ℕ => (X : ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_ge_atTop 2, ht.eventually hbound,
+    (Real.tendsto_log_atTop.comp ht).eventually_ge_atTop 1] with X hX hpow hL
+  intro M hM
+  have hX2 : (2 : ℝ) ≤ X := by exact_mod_cast hX
+  have hX0 : 0 < (X : ℝ) := by linarith
+  change 1 ≤ Real.log X at hL
+  have hL0 : 0 < Real.log (X : ℝ) := by linarith
+  change ‖Real.log (X : ℝ) ^ ((A + 3 : ℕ) : ℝ)‖ ≤
+    (1 / 32 : ℝ) * ‖(X : ℝ) ^ ((1-b)/2)‖ at hpow
+  rw [Real.rpow_natCast, Real.norm_of_nonneg (by positivity),
+    Real.norm_of_nonneg (by positivity)] at hpow
+  have hlog : Real.log ((2 * X : ℕ) : ℝ) ≤ 2 * Real.log X := by
+    rw [Nat.cast_mul, Nat.cast_ofNat, Real.log_mul (by norm_num) hX0.ne']
+    linarith only [Real.log_le_log (by norm_num) hX2]
+  have hle : 1 + Real.log X ≤ 2 * Real.log X := by linarith
+  have hs : Real.sqrt (M * (3 * (X : ℝ) * (1 + Real.log X) ^ 4)) ≤
+      8 * Real.log X ^ 2 * (X : ℝ) ^ ((1+b)/2) := by
+    apply Real.sqrt_le_iff.mpr
+    refine ⟨by positivity, ?_⟩
+    calc
+      _ ≤ (X : ℝ) ^ b * (4 * (X : ℝ) * (2 * Real.log X) ^ 4) := by gcongr; norm_num
+      _ = _ := by
+        rw [mul_pow _ _ 2, ← Real.rpow_mul_natCast hX0.le, Nat.cast_ofNat,
+          show (1+b)/2 * 2 = 1+b by ring, Real.rpow_add hX0, Real.rpow_one]
+        ring
+  have hfact : (X : ℝ) ^ ((1+b)/2) * (X : ℝ) ^ ((1-b)/2) = X := by
+    rw [← Real.rpow_add hX0, show (1+b)/2 + (1-b)/2 = 1 by ring, Real.rpow_one]
+  apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 2)).mpr
+  apply (le_div_iff₀ (pow_pos hL0 A)).mpr
+  calc
+    _ ≤ 2 * Real.log X * (8 * Real.log X ^ 2 * (X : ℝ) ^ ((1+b)/2)) * 2 *
+        Real.log X ^ A := by gcongr
+    _ = 32 * (X : ℝ) ^ ((1+b)/2) * (Real.log X) ^ (A+3) := by ring
+    _ ≤ 32 * (X : ℝ) ^ ((1+b)/2) * ((1/32) * (X : ℝ) ^ ((1-b)/2)) := by gcongr
+    _ = (X : ℝ) ^ ((1+b)/2) * (X : ℝ) ^ ((1-b)/2) := by ring
+    _ = X := hfact
 
-/-- The discrepancy of any selection meeting the spacing restriction exceeds
-that of a genuine target-density selection by a quantified margin. A further
-arbitrary deletion can be charged to the right side instead. The reference
-selection is chosen before the competing sets and deletions. -/
-theorem primeSelectionSeparation240_of_certificate (hCert : Witness49Certificate)
+private lemma binary_window_unique {p j k : ℕ}
+    (hj : p ∈ Finset.Ioc (2^j) (2 * 2^j)) (hk : p ∈ Finset.Ioc (2^k) (2 * 2^k)) :
+    j = k := by
+  obtain ⟨h1, h2⟩ := Finset.mem_Ioc.mp hj
+  obtain ⟨h3, h4⟩ := Finset.mem_Ioc.mp hk
+  rcases lt_trichotomy j k with h | h | h
+  · have hh := Nat.pow_le_pow_right (by decide : 0 < 2) (show j+1 ≤ k from h)
+    rw [pow_succ, mul_comm] at hh
+    omega
+  · exact h
+  · have hh := Nat.pow_le_pow_right (by decide : 0 < 2) (show k+1 ≤ j from h)
+    rw [pow_succ, mul_comm] at hh
+    omega
+
+/-- One set of primes realizes a prescribed sequence of retention fractions.
+The set is chosen before the deletion exponent, the surviving sequence, the
+dilation and the preceding-gap bound. Only infinitely many dyadic windows
+must retain all but a power-saving number of its elements. -/
+theorem dyadicSelectionRecurrentGaps_of_certificate (hc : Witness49Certificate)
     {θ γ : ℝ} (hθ0 : 1 / 4 ≤ θ) (hθ : θ < 1 / 2)
-    (hγ0 : 1 / 2 ≤ γ) (hγ : γ ≤ 1) (hm : 6247 / 12500 ≤ θ * γ) :
-    ∀ᶠ X : ℕ in atTop, ∀ δ : ℝ, γ ≤ δ → δ ≤ 1 →
-      let S := (Finset.Ioc X (2 * X)).filter Nat.Prime
-      let bias := fun P : Finset ℕ =>
-        ∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ θ⌋₊, primeSelectionDiscrepancy X q P δ
-      let margin := ((X : ℝ) / (Real.log X) ^ selectionLoss 49) / 2
-      ∃ R ⊆ S, S.Nonempty ∧ |(R.card : ℝ) - δ * S.card| ≤ 3 * S.card / Real.log X ∧
-        bias R ≤ margin ∧
-        ∀ P D : Finset ℕ,
-          (∀ p ∈ P \ D, ∀ p' ∈ P \ D, X < p → p < p' → p' ≤ 2 * X →
-            Nat.Prime p → Nat.Prime p' → 240 < p' - p) →
-          bias R + margin < bias P + Real.log ((2 * X : ℕ) : ℝ) *
-            Real.sqrt (D.card * (3 * (X : ℝ) * (1 + Real.log X) ^ 4)) := by
-  obtain ⟨N, hw⟩ := primePairCover240_of_certificate hCert hθ0 hθ.le hγ0 hγ hm
+    (hγ0 : 1 / 2 ≤ γ) (hγ : γ ≤ 1) (hm : 6247 / 12500 ≤ θ * γ)
+    (δ : ℕ → ℝ) (hδ : ∀ k, γ ≤ δ k ∧ δ k ≤ 1) :
+    ∃ R : Set ℕ, (∀ p ∈ R, Nat.Prime p) ∧
+      (∀ᶠ k : ℕ in atTop,
+        let X : ℕ := 2^k
+        let W := (Finset.Ioc X (2 * X)).filter Nat.Prime
+        let P := W.filter (· ∈ R)
+        W.Nonempty ∧ |(P.card : ℝ) - δ k * W.card| ≤ 3 * W.card / Real.log X ∧
+          (∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ θ⌋₊, primeSelectionDiscrepancy X q P (δ k)) ≤
+            ((X : ℝ) / (Real.log X) ^ selectionLoss 49) / 2) ∧
+      ∀ b : ℝ, b < 1 → ∀ S : Set ℕ,
+        (∃ᶠ k : ℕ in atTop,
+          let X : ℕ := 2^k
+          (((Finset.Ioc X (2 * X)).filter (fun p => p ∈ R ∧ p ∉ S)).card : ℝ) ≤
+            (X : ℝ) ^ b) →
+        ∀ a : ℕ, 0 < a →
+        let p := Nat.nth (fun t => Nat.Prime t ∧ t ∈ S)
+        {t | Nat.Prime t ∧ t ∈ S}.Infinite ∧
+          ∃ d ∈ Finset.Icc 1 120, ∀ M : ℕ, ∃ i : ℕ,
+            M < p (i+1) - p i ∧ p (i+2) - p (i+1) = 2 * a * d := by
   have hA : 1 ≤ selectionLoss 49 := Nat.succ_pos _
-  have ht := attainable_prime_selection (by linarith only [hθ0] : 0 ≤ θ) hθ hA
-  filter_upwards [eventually_ge_atTop N, ht] with X hX hx
-  intro δ hd hd'
-  obtain ⟨R, hR, hs, hc, he⟩ := hx δ (by linarith only [hγ0, hd]) hd'
-  refine ⟨R, hR, hs, hc, he, ?_⟩
-  intro P D hn
-  exact lt_of_le_of_lt ((add_le_add_left he _).trans_eq (add_halves _))
-    (hw X hX P D δ hd hd' hn)
+  have ht : Tendsto (fun k : ℕ => (2 : ℕ)^k) atTop atTop :=
+    tendsto_pow_atTop_atTop_of_one_lt (by decide)
+  obtain ⟨N, hN⟩ := eventually_atTop.mp
+    (ht.eventually (attainable_prime_selection (by linarith only [hθ0] : 0 ≤ θ) hθ hA))
+  have hx := fun k (hk : N ≤ k) =>
+    hN k hk (δ k) (by linarith only [hγ0, (hδ k).1]) (hδ k).2
+  choose! P hp using hx
+  let R : Set ℕ := {p | ∃ k, N ≤ k ∧ p ∈ P k}
+  have hR : ∀ p ∈ R, Nat.Prime p := by
+    rintro p ⟨k, hk, hk'⟩
+    exact (Finset.mem_filter.mp ((hp k hk).1 hk')).2
+  refine ⟨R, hR, ?_, ?_⟩
+  · filter_upwards [eventually_ge_atTop N] with k hk
+    have heq : ((Finset.Ioc (2^k) (2 * 2^k)).filter Nat.Prime).filter (· ∈ R) = P k := by
+      ext p
+      constructor
+      · intro h
+        obtain ⟨hw, j, hj, hj'⟩ := Finset.mem_filter.mp h
+        have hjs := (Finset.mem_filter.mp ((hp j hj).1 hj')).1
+        have he := binary_window_unique hjs (Finset.mem_filter.mp hw).1
+        exact he ▸ hj'
+      · intro h
+        exact Finset.mem_filter.mpr ⟨(hp k hk).1 h, k, hk, h⟩
+    dsimp only
+    rw [heq]
+    exact (hp k hk).2
+  · intro b hb S hS a ha
+    refine recurrentSelectedGapAfterLongGap_of_certificate hc hθ0 hθ.le hγ0 hγ hm S ?_ a ha
+    apply ht.frequently
+    refine (hS.and_eventually ((eventually_ge_atTop N).and
+      (ht.eventually (deletion_cost hb (selectionLoss 49))))).mono ?_
+    rintro k ⟨he, hk, hcost⟩
+    let D := (Finset.Ioc (2^k) (2 * 2^k)).filter (fun p => p ∈ R ∧ p ∉ S)
+    refine ⟨P k, D, δ k, (hδ k).1, (hδ k).2, ?_, ?_⟩
+    · intro p h h1 h2 _
+      obtain ⟨hmem, hn⟩ := Finset.mem_sdiff.mp h
+      by_contra hn'
+      exact hn (Finset.mem_filter.mpr ⟨Finset.mem_Ioc.mpr ⟨h1, h2⟩, ⟨k, hk, hmem⟩, hn'⟩)
+    · exact (add_le_add (hp k hk).2.2.2 (hcost D.card he)).trans_eq (add_halves _)
 
 end TruthMines.UnconditionalPrimeGaps
