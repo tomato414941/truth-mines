@@ -1,13 +1,11 @@
 import TruthMines.SevenQuadratics.Problem
+import TruthMines.SevenQuadratics.Witness
 
 open Finset
 open scoped Classical
 noncomputable section
 
 namespace TruthMines.SevenQuadratics
-
-theorem generic_nonempty : ∃ Q : Form, Q.Generic := by
-  sorry
 
 /-- Power saving at the critical exponent, uniform in all seven input functions. -/
 theorem complete_power_saving (Q : Form) (hQ : Q.Generic) :

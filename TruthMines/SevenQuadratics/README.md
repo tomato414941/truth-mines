@@ -29,7 +29,7 @@ The tests in [Problem.lean](Problem.lean) require that
 * With $l_{ki},n_{ki}$ the latter coefficients, the ratios
   $l_{3i}n_{4i}/(n_{3i}l_{4i})$ are pairwise distinct (indices start at zero).
 
-Each test just clears denominators. A candidate witness has
+Each test just clears denominators. The [kernel-checked example](Witness.lean) has
 $a=(1,1,1,1,0)$ and $b=(1,2,-1,0,1)$, with the first block of the
 quadratic given by the upper triangular matrix
 $$
