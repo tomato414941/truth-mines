@@ -37,6 +37,15 @@ theorem split_prefix (hq : 0 < q) (j : ℕ) (x : ℤ) :
     rw [pow_succ]
     linarith
 
+/-- A cell inside the prefix interval gives the quotient and remainder
+after multiplication. -/
+theorem period_parts {p m r : ℤ} (hp : 0 < p) (h₀ : 0 ≤ m*(x%p)-r*p)
+    (h₁ : m*(x%p)-r*p < p) :
+    m*x / p = m*(x/p)+r ∧ m*x % p = m*(x%p)-r*p := by
+  apply (Int.ediv_emod_unique hp).mpr
+  refine ⟨?_, h₀, h₁⟩
+  linear_combination m * Int.emod_add_mul_ediv x p
+
 theorem digit_bound (hq : 0 < q) (j : ℕ) (x : ℤ) :
     0 ≤ digit q j x ∧ digit q j x < q :=
   ⟨Int.emod_nonneg _ hq.ne', Int.emod_lt_of_pos _ hq⟩
