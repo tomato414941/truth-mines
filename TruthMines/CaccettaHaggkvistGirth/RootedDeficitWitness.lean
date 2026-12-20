@@ -67,7 +67,7 @@ theorem noIndependentFour : graph.noIndependentFour := by
 
 set_option maxRecDepth 8192 in
 theorem noIndependentThreeOut : graph.noIndependentThreeOut 0 := by
-  unfold Digraph.noIndependentThreeOut Digraph.nonAdjacentPair
+  unfold Digraph.noIndependentThreeOut Digraph.noIndependentThreeOn Digraph.nonAdjacentPair
   decide
 
 theorem positive_weight : ∀ i, 0 < weight i := by decide
