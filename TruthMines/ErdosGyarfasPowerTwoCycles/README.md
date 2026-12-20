@@ -301,3 +301,39 @@ use identification of a pair. The present conclusion records that
 all internal path vertices avoid the entire closed neighbourhood.
 It does not convert such a single path into a dyadic simple cycle
 in the original graph.
+
+### Two-vertex separators at a bipartizing apex
+
+`ApexShoreContactBound.lean` proves a constraint on **any unrestricted
+order-minimum** counterexample that becomes bipartite after deleting
+a vertex `u`. If removing `u` and another vertex leaves a nonempty
+shore, that shore contains at least three neighbours of `u` in each
+colour and at least four in one colour. If the second separator
+vertex has at least two neighbours in the shore, the colour opposite
+that vertex is the one with at least four apex neighbours.
+
+For the proof, retain the second separator vertex when it has at
+least two neighbours in the shore, omitting its edge to the apex;
+otherwise omit the vertex. Off the apex this leaves at most one
+degree-two exception. Keeping just one colour of the apex links
+leads to the three-defect forest obstruction, except for one
+possible four-defect profile. There the defects split `(3,1)`
+between the parts; comparing the two sides' degree excess rules out
+that split even without bounds on the original degrees.
+
+A two-vertex separator avoiding `u` would isolate a wholly
+bipartite shore with only two interface vertices, which is excluded
+by the thin-interface theorem. Thus every two-vertex separator
+contains `u`, and its two sides supply at least fourteen distinct
+apex neighbours in total. In particular no such separator is
+possible when the degree of `u` is at most thirteen. This does not
+establish that all minimum counterexamples have a bipartizing apex,
+or exclude separators at larger apex degrees.
+
+[Ducoffe and Dumitru, Section 2](https://arxiv.org/html/2609.28594v1#S2)
+analyze bridges and cut vertices of minimum counterexamples; the
+[cut-side odd-cycle condition, IIS 2611.00573](https://isitsolved.com/journal/2611.00573/both-sides-of-a-cut-vertex-in-a-minimal-erdos-gyarfas)
+also concerns deletion of a single vertex. The assertion above is
+restricted to the apex-bipartite case and counts contacts across
+a separator of size two; it is not a general connectivity theorem
+for Erdős–Gyárfás counterexamples.
