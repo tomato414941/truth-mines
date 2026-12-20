@@ -65,19 +65,16 @@ private lemma exp_half_le_two : exp (1 / 2) ≤ 2 := by
   rw [exp_neg, ← one_div, le_div_iff₀ (exp_pos _)] at h
   linarith
 
-lemma total_error_bound {m : ℝ} (hC : 1 ≤ C)
+lemma total_error_bound {m : ℝ}
     (hh : 32 ≤ h) (hm : 0 ≤ m) (hm' : m ≤ 2 * exp C * h ^ 7) :
-    exp (C + 1 / 2) * (2 * tolerance C h + m * (tolerance C h + 2 * tolerance C h)) ≤
+    exp (C + 1 / 2) * (2 * m * tolerance C h + m * (tolerance C h + 2 * tolerance C h)) ≤
       1 / h ^ 2 := by
   have hh' : 1 ≤ h := by linarith
-  have he : 1 ≤ exp C := one_le_exp_iff.mpr (by linarith)
-  have hn := mul_le_mul he (one_le_pow₀ (n := 7) hh') zero_le_one (exp_pos _).le
   have hp : 0 < tolerance C h := by unfold tolerance; positivity
   rw [exp_add]
   calc
-    _ ≤ exp C * 2 * (2 * (exp C * h ^ 7) * tolerance C h +
+    _ ≤ exp C * 2 * (2 * (2 * exp C * h ^ 7) * tolerance C h +
         2 * exp C * h ^ 7 * (tolerance C h + 2 * tolerance C h)) := by
-      have : 2 ≤ 2 * (exp C * h ^ 7) := by linarith
       gcongr
       exact exp_half_le_two
     _ ≤ _ := by

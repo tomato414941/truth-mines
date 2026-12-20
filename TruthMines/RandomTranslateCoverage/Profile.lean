@@ -100,7 +100,7 @@ def AdmitsBlocks (rep : Finset (ZMod N) → Finset (ZMod N)) (k : ℕ) (C : ℝ)
   let ξ := tolerance C h
   ∃ qs : List (Finset (ZMod N)), rows qs = A ∧
     (qs.length : ℝ) ≤ 2 * exp C * h ^ 7 ∧ PartitionBound k C h qs ∧
-    BlockEstimates rep ⌊C * N / k⌋₊ (k / L) ξ (2 * ξ) (2 * ξ) qs (fun _ => 1) 0
+    BlockEstimates rep ⌊C * N / k⌋₊ (k / L) ξ (2 * ξ) (2 * qs.length * ξ) qs (fun _ => 1) 0
 
 /-- Specialize the deterministic argument to the logarithmic range in (1). -/
 theorem profile_of_blocks {k : ℕ} {C : ℝ}
@@ -129,7 +129,7 @@ theorem profile_of_blocks {k : ℕ} {C : ℝ}
   have hξ : 0 < tolerance C h := by unfold tolerance; positivity
   refine profile_of_estimates rep (cap := C + 1 / 2) hrep (by positivity) (by positivity)
     (show 0 ≤ tolerance C h + 2 * tolerance C h by positivity)
-    (show 0 ≤ 2 * tolerance C h by positivity) qs hsmall ?_ ?_ ?_ he ?_
+    (show (0 : ℝ) ≤ 2 * qs.length * tolerance C h by positivity) qs hsmall ?_ ?_ ?_ he ?_
   · rw [hc]
     exact hcap
   · intro b hb
@@ -139,7 +139,7 @@ theorem profile_of_blocks {k : ℕ} {C : ℝ}
     rw [div_le_one hh']
     dsimp [h]
     linarith
-  · exact relative_error_bound (C := C) hh hd (total_error_bound hC hh (by positivity) hm)
+  · exact relative_error_bound (C := C) hh hd (total_error_bound hh (by positivity) hm)
 
 /-- Remaining probabilistic step. The representative map must be fixed
 before sampling the source. Count injective failures in the full product
