@@ -1,7 +1,10 @@
-import TruthMines.TridiscGrowth.Energy
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.LinearAlgebra.Isomorphisms
+module
+
+import Mathlib.Tactic.FinCases
+public import TruthMines.TridiscGrowth.Energy
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Operator.Mul
+public import Mathlib.LinearAlgebra.Isomorphisms
 
 /-!
 # The commuting triple
@@ -9,6 +12,8 @@ import Mathlib.LinearAlgebra.Isomorphisms
 The range of the two arrays defining the energy is a subspace of a finite
 Euclidean space. Contractivity allows the lattice translations to descend to it.
 -/
+
+@[expose] public section
 
 noncomputable section
 

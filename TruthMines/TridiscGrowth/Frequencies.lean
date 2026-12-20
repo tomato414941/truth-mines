@@ -1,6 +1,8 @@
-import TruthMines.TridiscGrowth.Signs
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.Ring.GeomSum
+module
+
+public import TruthMines.TridiscGrowth.Signs
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -11,6 +13,8 @@ Signed digits up to two in absolute value allow differences of codes.
 The leading power determines the sign even after subtracting one from
 every endpoint coordinate to make the switching rule symmetric.
 -/
+
+@[expose] public section
 
 open Finset
 
@@ -101,6 +105,18 @@ lemma Fits.expo_bound (hx : Fits S plus x) (a : Axis) :
   have he : (3 : ℤ) * ↑(expo x a) ≤ 4 ^ (m ^ 3 + 1) := by linarith only [hn, hb, hpow]
   exact_mod_cast he
 
+private lemma freq_compare (a : Axis) (hx : ∀ j, -1 ≤ x j ∧ x j ≤ 1)
+    (hy : ∀ j, -1 ≤ y j ∧ y j ≤ 1) (j : Leaf m) (hj : x j < y j)
+    (hl : ∀ i, x i ≠ y i → rank a i ≤ rank a j) : freq x a < freq y a := by
+  have hp := freq_pos_of_lead (x := y + -x) a (fun i => by
+    have := hx i
+    have := hy i
+    simp only [Pi.add_apply, Pi.neg_apply]
+    omega) j (by simp only [Pi.add_apply, Pi.neg_apply]; omega)
+    (fun i hi => hl i (by simp only [Pi.add_apply, Pi.neg_apply] at hi; omega))
+  rw [freq_add, freq_neg] at hp
+  omega
+
 lemma freq_determines (a : Axis) (hx : ∀ j, -1 ≤ x j ∧ x j ≤ 1)
     (hy : ∀ j, -1 ≤ y j ∧ y j ≤ 1) (h : freq x a = freq y a) : x = y := by
   by_contra hn
@@ -110,23 +126,11 @@ lemma freq_determines (a : Axis) (hx : ∀ j, -1 ≤ x j ∧ x j ≤ 1)
     exact ⟨j, by simp [s, hj]⟩
   obtain ⟨j, hj, hl⟩ := s.exists_max_image (rank a) hs
   have he := (mem_filter.mp hj).2
+  have hm (i : Leaf m) (hi : x i ≠ y i) : rank a i ≤ rank a j :=
+    hl i (by simp [s, hi])
   rcases lt_or_gt_of_ne he with hlt | hgt
-  · have hp := freq_pos_of_lead (x := y + -x) a (fun i => by
-      have := hx i; have := hy i; simp only [Pi.add_apply, Pi.neg_apply]; omega)
-      j (by simp only [Pi.add_apply, Pi.neg_apply]; omega) (fun i hi => hl i (by
-        simp only [s, mem_filter, mem_univ, true_and]
-        simp only [Pi.add_apply, Pi.neg_apply] at hi
-        omega))
-    rw [freq_add, freq_neg, h] at hp
-    omega
-  · have hp := freq_pos_of_lead (x := x + -y) a (fun i => by
-      have := hx i; have := hy i; simp only [Pi.add_apply, Pi.neg_apply]; omega)
-      j (by simp only [Pi.add_apply, Pi.neg_apply]; omega) (fun i hi => hl i (by
-        simp only [s, mem_filter, mem_univ, true_and]
-        simp only [Pi.add_apply, Pi.neg_apply] at hi
-        omega))
-    rw [freq_add, freq_neg, h] at hp
-    omega
+  · exact (freq_compare a hx hy j hlt hm).ne h
+  · exact (freq_compare a hy hx j hgt (fun i hi => hm i hi.symm)).ne h.symm
 
 lemma Fits.expo_eq_tip (hx : Fits S plus x) (j : Leaf m) :
     expo x = tip j ↔ x = atom j := by

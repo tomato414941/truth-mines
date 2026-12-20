@@ -1,5 +1,7 @@
-import TruthMines.TridiscGrowth.Product
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import TruthMines.TridiscGrowth.Product
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Assembling the scalar witness
@@ -7,6 +9,8 @@ import Mathlib.Data.Fin.VecNotation
 Each of the three levels multiplies the sum of singleton coefficients by
 `t / 2` with `t²` children and preserves the bound one on the torus.
 -/
+
+@[expose] public section
 
 noncomputable section
 

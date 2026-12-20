@@ -1,10 +1,13 @@
+module
+
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
-import TruthMines.TridiscGrowth.Orders
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Card
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Basic.Real.Basic
+public import TruthMines.TridiscGrowth.Orders
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Basic.Real.Basic
 
 /-!
 # Switching on a second large coordinate
@@ -13,6 +16,8 @@ An edge of the lattice is charged if a second coordinate reaches its threshold.
 At most one leaf can charge a given edge. A single potential works in both
 the coefficient and the displacement lattices, by reflection about the endpoint.
 -/
+
+@[expose] public section
 
 namespace TruthMines.TridiscGrowth
 

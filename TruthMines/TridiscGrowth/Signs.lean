@@ -1,6 +1,8 @@
-import TruthMines.TridiscGrowth.Orders
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Data.Int.Basic
+module
+
+public import TruthMines.TridiscGrowth.Orders
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Data.Int.Basic
 
 /-!
 # Signed digits in the scalar construction
@@ -8,6 +10,8 @@ import Mathlib.Data.Int.Basic
 At a split in digit `b`, a monomial from earlier children supplies the
 leading sign in order `b`, while the new child supplies the other two.
 -/
+
+@[expose] public section
 
 namespace TruthMines.TridiscGrowth
 

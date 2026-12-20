@@ -1,5 +1,7 @@
-import TruthMines.TridiscGrowth.Waves
-import Mathlib.Analysis.Complex.ExponentialBounds
+module
+
+public import TruthMines.TridiscGrowth.Waves
+public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # An ordered product at each vertex
@@ -9,6 +11,8 @@ with rows `(1, F)` and `(-conj F, 1)` preserves its squared length up to the
 factor `1 + |F|²`. Only the linear term in the upper right entry contributes
 new singleton coefficients.
 -/
+
+@[expose] public section
 
 noncomputable section
 

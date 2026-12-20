@@ -1,11 +1,11 @@
-import TruthMines.TridiscGrowth.Switch
-import Mathlib.Algebra.Order.Pi
-import Mathlib.Algebra.Order.Sub.Prod
-import Mathlib.Data.Pi.Interval
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
+module
+
+public import TruthMines.TridiscGrowth.Switch
+public import Mathlib.Algebra.Order.Pi
+public import Mathlib.Algebra.Order.Sub.Prod
+public import Mathlib.Data.Pi.Interval
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # The reflected lattice and its truncated Hankel map
@@ -13,6 +13,8 @@ import Mathlib.Tactic.Linarith
 Arrays are unrestricted outside the box. They will be passed to the range
 of a finite-dimensional linear map whose kernel contains those tails.
 -/
+
+@[expose] public section
 
 noncomputable section
 

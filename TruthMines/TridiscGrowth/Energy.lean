@@ -1,4 +1,8 @@
-import TruthMines.TridiscGrowth.Lattice
+module
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+public import TruthMines.TridiscGrowth.Lattice
 
 /-!
 # A contractive quadratic form
@@ -7,6 +11,8 @@ Charge a new coefficient once on the input side. On the output side a
 one-unit drop of the denominator pays for adding it to an arbitrary sum.
 Reflection matches the two charges exactly.
 -/
+
+@[expose] public section
 
 noncomputable section
 

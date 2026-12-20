@@ -1,6 +1,8 @@
-import TruthMines.TridiscGrowth.Frequencies
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Algebra.BigOperators.Ring.List
+module
+
+public import TruthMines.TridiscGrowth.Frequencies
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Algebra.BigOperators.Ring.List
 
 /-!
 # Finite trigonometric sums
@@ -8,6 +10,8 @@ import Mathlib.Algebra.BigOperators.Ring.List
 We keep summands in a list until the end. This lets us keep track of the
 singleton coefficients in each matrix product without collecting like terms.
 -/
+
+@[expose] public section
 
 noncomputable section
 

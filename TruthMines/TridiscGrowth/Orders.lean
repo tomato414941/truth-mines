@@ -1,8 +1,9 @@
-import Mathlib.Data.Fin.Rev
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mathlib.Data.Fin.Rev
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Ring
 
 /-!
 # Three lexicographic orders
@@ -10,6 +11,8 @@ import Mathlib.Tactic.Ring
 For two of the orders, fixing the digit indexed by the remaining axis makes
 them opposite. This is the combinatorial fact behind the cost of the shifts.
 -/
+
+@[expose] public section
 
 namespace TruthMines.TridiscGrowth
 

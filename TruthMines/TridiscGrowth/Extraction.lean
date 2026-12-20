@@ -1,10 +1,15 @@
-import TruthMines.TridiscGrowth.Model
-import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Algebra.MvPolynomial.Eval
+module
+
+import Mathlib.Tactic.Linarith
+public import TruthMines.TridiscGrowth.Model
+public import Mathlib.Algebra.MvPolynomial.Degrees
+public import Mathlib.Algebra.MvPolynomial.Eval
 
 /-!
 # Extraction of a sum of coefficients
 -/
+
+@[expose] public section
 
 noncomputable section
 

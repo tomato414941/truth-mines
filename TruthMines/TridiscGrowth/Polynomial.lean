@@ -1,6 +1,8 @@
-import TruthMines.TridiscGrowth.Extraction
-import TruthMines.TridiscGrowth.Waves
-import Mathlib.Analysis.Complex.AbsMax
+module
+
+public import TruthMines.TridiscGrowth.Extraction
+public import TruthMines.TridiscGrowth.Waves
+public import Mathlib.Analysis.Complex.AbsMax
 
 /-!
 # From signed sums to analytic polynomials
@@ -8,6 +10,8 @@ import Mathlib.Analysis.Complex.AbsMax
 Positive leading signs ensure that all powers are nonnegative. The ordinary
 tridisc bound follows by the maximum modulus principle one coordinate at a time.
 -/
+
+@[expose] public section
 
 noncomputable section
 
