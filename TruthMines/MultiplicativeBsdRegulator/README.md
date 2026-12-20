@@ -112,12 +112,16 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
     Schneider's $p$-adic height $\langle -, - \rangle_p^{\mathrm{Sch}}$, while noting (pp. 2–3) that
     non-vanishing of $\langle -, - \rangle_p^{\mathrm{Sch}}$ itself remained open in general in that
     setting. (**D. Disegni**, *Kyoto J. Math.* **60**(2) (2020), 473–510,
-    [`arXiv:1609.02528`](https://arxiv.org/abs/1609.02528), Theorem B, proves the multi-variable
-    $p$-adic BSD conjecture for the base-change $A = E_K$ of an elliptic curve $E / \mathbb Q$ of
+    [`arXiv:1609.02528`](https://arxiv.org/abs/1609.02528), Theorem B, p. 6, proves Hypotheses
+    $(L_p)$ and $(\mathrm{BSD}_\infty)$-(1),(2) and the multi-variable $p$-adic BSD conjecture
+    $(\mathrm{BSD}_p)$ for the base-change $A = E_K$ of an elliptic curve $E / \mathbb Q$ of
     conductor $N$ with ordinary reduction at $p$ to an imaginary quadratic field $K$ of
-    discriminant coprime to $N p$, assuming analytic rank $\operatorname{ord}_{s=1} L(A, s) \le 1$
-    and, in the rank-$1$ exceptional-zero case, $p \ge 5$ together with an auxiliary prime
-    $m \ne p$ of multiplicative reduction for $E$ satisfying splitting/inertness conditions in $K$.)
+    discriminant coprime to $N p$, assuming analytic rank
+    $r_{\mathrm{an}} := \operatorname{ord}_{s=1} L(A, s) \le 1$ and, in the rank-$1$
+    exceptional-zero case $r_{\mathrm{an}} = 1$ and $S_p^{\mathrm{exc}}(A) \ne \emptyset$, that
+    $p \ge 5$ and there exists another prime $m \ne p$ of multiplicative reduction for $E$ such
+    that: (a) if $p$ is inert in $K$, the prime $m$ can be chosen inert in $K$; and (b) if $p$
+    splits in $K$, every prime $v \mid N$ splits in $K$.)
   * *$p$-adic height non-vanishing and good-ordinary non-degeneracy:* On elliptic curves with
     complex multiplication at primes of good ordinary reduction, **D. Bertrand** (*"Propriétés
     arithmétiques de fonctions thêta à plusieurs variables"*, in *Number Theory, Noordwijkerhout
@@ -179,8 +183,8 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Constructs the analytic Tate curve $E_q$ ($0 < \|q\|_p < 1$), inverts the $j$-series for
    $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the odd-prime rank-$2$
-   torsion classification $E_q(\mathbb C_p)[\ell] \cong (\mathbb F_\ell)^2$
-   (`tate_odd_prime_torsion_complete_classification` in `VeluQuotientAndOpenImage.lean`).
+   torsion classification $E_{\mathrm{short}}(q)(\mathbb C_p)[\ell] \cong (\mathbb F_\ell)^2$
+   ([`tateShort_torsion_eq_grid_of_isAlgClosed`](VeluQuotientAndOpenImage.lean)).
 2. **Hasse/Faltings/Mazur/Serre-free $\operatorname{SL}_2(\mathbb F_\ell)$ open-image theorem
    ([`MultiplicativeBorelAndSl2.lean`](MultiplicativeBorelAndSl2.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
@@ -208,8 +212,10 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
      (`EllUniformDomain ω₁ τ z_S`, excluding the period lattice $\Lambda$, half-period $2$-torsion
      cosets $2 w \in \Lambda$ where $y = 0$, and the third-kind pole cosets $\pm z_S + \Lambda$),
      doubling ensures that $z_S \in (0, \omega_1)$ lies on the identity real component and that
-     $u_2 = 2 z_S$ and $u_3 = 3 z_S$ lie in $\Omega_S$ (`u₂_not_mem_ellBadSet`,
-     `u₃_not_mem_ellBadSet`). Choosing paths $\delta_1, \delta_2, \delta_p$ in the path-connected
+     $u_2 = 2 z_S$ and $u_3 = 3 z_S$ lie in $\Omega_S$ (proved as local facts `hu₂_mem` and
+     `hu₃_mem` via [`mem_ellUniformDomain_iff`](ArchimedeanHeightAndPeriods.lean) inside
+     [`eight_mul_omega1_neronTateHeight_period_identity`](ArchimedeanHeightAndPeriods.lean)).
+     Choosing paths $\delta_1, \delta_2, \delta_p$ in the path-connected
      open domain $\Omega_S$ (`pathConnectedSpace_ellUniformDomain`, avoiding any lattice or
      half-lattice point such as $\omega_1$ or $\omega_1 / 2$ along the segment $[2 z_S, 3 z_S]$)
      furnishes fundamental period loops $\gamma_1, \gamma_2$ based at $2 S$, a path $p_S : 2 S \to 3 S$
