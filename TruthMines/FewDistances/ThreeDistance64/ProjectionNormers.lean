@@ -108,7 +108,7 @@ theorem normer_nonpositive_of_longer_step {x y : E} {f : StrongDual ℝ E}
   rw [map_add, hn] at he
   linarith
 
-theorem normalized_longer_step_gap {x y : E} {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+theorem normalized_longer_step_gap {x y : E} {a b : ℝ} (hb : 0 ≤ b)
     (hultra : ‖x + y‖ ≤ ‖x‖) : a * ‖x‖ ≤ ‖a • x - b • y‖ := by
   obtain ⟨f,hf,hEq⟩ := exists_dual_vector'' ℝ x
   have hfx : f x = ‖x‖ := by simpa using hEq

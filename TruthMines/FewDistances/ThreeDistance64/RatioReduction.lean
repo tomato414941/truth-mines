@@ -21,6 +21,7 @@ theorem pulledDist_triangle (e : P ≃L[ℝ] E) (x y z : P) :
     pulledDist e x z ≤ pulledDist e x y + pulledDist e y z := by
   simpa only [pulledDist, map_sub] using norm_triangle_on_points (e x) (e y) (e z)
 
+omit [FiniteDimensional ℝ E] in
 private theorem threshold_equivalence (e : P ≃L[ℝ] E) (S : Finset P) {r : ℝ} (hr : 0 ≤ r)
     (htrans : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S, pulledDist e x y ≤ r → pulledDist e y z ≤ r →
       pulledDist e x z ≤ r) :
@@ -32,6 +33,7 @@ private theorem threshold_equivalence (e : P ≃L[ℝ] E) (S : Finset P) {r : �
     exact h
   trans_mem := htrans
 
+omit [FiniteDimensional ℝ E] in
 private theorem threshold_one_equivalence (e : P ≃L[ℝ] E) (S : Finset P)
     {b c : ℝ} (hb : 2 < b) (hc : b < c)
     (hp : ∀ x ∈ S, ∀ y ∈ S, InPalette b c (pulledDist e x y)) :
@@ -224,5 +226,35 @@ theorem normalized_le64_or_strict (e : P ≃L[ℝ] E) (S : Finset P) {b c : ℝ}
       by_cases hgap : c - b ≤ 1
       · exact branch_unit_cells_narrow e S (by linarith) hc hgap hp
       · exact branch_unit_components e S hb hc (by linarith) (by linarith) hp
+
+/-- A medium-distance group in the strict regime has at most 27 points.
+The geometry of multiple groups subsequently improves this number. -/
+theorem diameter_b_card_le27 (e : P ≃L[ℝ] E) (S : Finset P)
+    {b c : ℝ} (hb : 2 < b) (hc : b < c)
+    (hp : ∀ x ∈ S, ∀ y ∈ S, InPalette b c (pulledDist e x y))
+    (hD : ∀ x ∈ S, ∀ y ∈ S, pulledDist e x y ≤ b) : S.card ≤ 27 := by
+  let R (x y : P) := pulledDist e x y ≤ 1
+  have hR : EquivalenceOnFinset S R := threshold_one_equivalence e S hb hc hp
+  have hcross (x : P) (hx : x ∈ S) (y : P) (hy : y ∈ S) (hxy : ¬ R x y) :
+      pulledDist e x y = b := by
+    have h : 1 < pulledDist e x y := lt_of_not_ge hxy
+    rcases hp x hx y hy with q | q | q | q <;> linarith [hD x hx y hy]
+  have h := packing_of_rel_cells e S hR (m := b) (eta := 0) (L := b) (D := 1)
+    (by linarith) (by norm_num) (by linarith) (by norm_num)
+    (palette_separation (by linarith) hc hp) hD (fun _ _ _ _ h => h)
+    (fun x hx y hy hxy => (hcross x hx y hy hxy).ge) (by
+      intro x hx y hy u hu v hv _ _ hxu
+      rw [hcross x hx u hu hxu, add_zero]
+      exact hD y hy v hv)
+  have hbp : 0 < b := by linarith
+  have hc' : (S.card : ℝ) ≤ ((1 / b) * b + (1 - 1 / b) * 1 + 1) ^ 3 := by
+    simpa only [add_zero] using h
+  rw [div_mul_cancel₀ _ hbp.ne', mul_one] at hc'
+  have hn : 0 ≤ 1 / b := by positivity
+  have h1 : 1 / b ≤ 1 := (div_le_iff₀ hbp).mpr (by linarith)
+  have hh : (S.card : ℝ) ≤ 27 :=
+    hc'.trans ((pow_le_pow_left₀ (by linarith) (show 1 + (1 - 1 / b) + 1 ≤ 3 by linarith) 3).trans_eq
+      (by norm_num))
+  exact_mod_cast hh
 
 end TruthMines.FewDistances.ThreeDistance64

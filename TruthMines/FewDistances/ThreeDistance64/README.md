@@ -80,6 +80,25 @@ geometric reference lemmas are already in
 - [AngularArithmetic.lean](AngularArithmetic.lean): central credit
   comparisons and the exact tail constants.
 
+- [StrictMetric.lean](StrictMetric.lean) connects the ratio reduction
+  to the exact three-dimensional theorem. [StrictClusters.lean](StrictClusters.lean)
+  checks the bounds of eight outer groups and twenty-seven points per
+  group, and extracts an equilateral pentad from any group of more
+  than sixteen points.
+- [TiltCertificate.lean](TiltCertificate.lean) rules out a projected
+  convex combination under the opposed normer signs. [ProjectionDet.lean](ProjectionDet.lean)
+  verifies the determinant variation under tilt and its quantitative
+  two-tilt height comparison. [SupportPlane.lean](SupportPlane.lean)
+  formalizes the planar two-anchor line constraint.
+- [CentralRun.lean](CentralRun.lean) and [TailCounting.lean](TailCounting.lean)
+  verify the conditional central and tail counts; [TailSupport.lean](TailSupport.lean)
+  verifies the exact same-color normer inequality. The counting lemmas
+  assume the required geometric estimates and do not assert that all
+  strict configurations satisfy them.
+- [SharpGrid.lean](SharpGrid.lean) verifies the 64-point example in
+  the maximum norm.
+
 These are kernel-checked ingredients, not a kernel proof of
-`ThreeDistance64Statement`. The strict ultrametric geometry and
-final assembly remain to be formalized.
+`ThreeDistance64Statement`. The remaining work is to supply the
+projection and angular hypotheses for arbitrary strict configurations,
+complete the exact outer-profile geometry, and assemble the theorem.
