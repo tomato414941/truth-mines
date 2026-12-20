@@ -259,15 +259,17 @@ def selectionLoss (K : ℕ) : ℕ :=
   divisorLoss (3 * (K - 1) + 11) (2 * (K - 1)) + 1
 
 /-- Simultaneous selection theorem in dyadic intervals. The sets and
-densities can vary with the interval, independently at each shift. -/
+densities can vary with the interval, independently at each shift. All
+other positions within a prescribed radius M must be nonprime. -/
 def SelectedPrimeTuples (K : ℕ) (θ γ : ℝ) : Prop :=
-  ∀ H : Finset ℕ, H.card = K → IsAdmissibleTuple H →
+  ∀ H : Finset ℕ, H.card = K → IsAdmissibleTuple H → ∀ M : ℕ,
     ∃ X₀ : ℕ, ∀ X ≥ X₀, ∀ (P : ℕ → Finset ℕ) (δ : ℕ → ℝ),
       (∀ h ∈ H, γ ≤ δ h ∧ δ h ≤ 1) →
       (∀ h ∈ H,
         (∑ q ∈ Finset.Icc 1 ⌊(X : ℝ) ^ θ⌋₊, primeSelectionDiscrepancy X q (P h) (δ h)) ≤
           (X : ℝ) / (Real.log (X : ℝ)) ^ selectionLoss K) →
       ∃ n ∈ Finset.Ioc X (2 * X),
+        (∀ t : ℕ, n ≤ t + M → t ≤ n + M → Nat.Prime t → ∃ h ∈ H, t = n + h) ∧
         2 ≤ (H.filter (fun h => n + h ≤ 2 * X ∧ n + h ∈ P h ∧ Nat.Prime (n + h))).card
 
 private lemma selection_range {θ : ℝ} {X Q b d B : ℕ} (hθ : θ ≤ 1 / 2)
@@ -301,10 +303,10 @@ theorem selectedPrimeTuples_of_window {K : ℕ} {θ γ : ℝ}
     (hθ : θ ≤ 1 / 2) (hγ : 1 / 2 ≤ γ)
     (hw : PrimeWindowPrinciple K (2 * θ) (1 / γ)) :
     SelectedPrimeTuples K θ γ := by
-  intro H hc ha
+  intro H hc ha M
   let r := 2 * (K - 1)
   let A := 3 * (K - 1) + 10
-  obtain ⟨w, hw'⟩ := hw H hc ha
+  obtain ⟨w, hw'⟩ := hw H hc ha M
   obtain ⟨b, X₁, hX₁, hb⟩ := unconditional_divisor_weighted_thetaAP_bv w (A + 1) r
   let B := max b (divisorLoss (A + 1) r + 3)
   obtain ⟨X₂, hX₂⟩ := hw' B
@@ -340,6 +342,7 @@ theorem selectedPrimeTuples_of_window {K : ℕ} {θ γ : ℝ}
       (maxThetaAPDiscrepancy_nonneg _ _)) (maxThetaAPDiscrepancy_nonneg _ _)
   have hmain := hX₂ X (by omega) p hp hwp z E hz hE
   have hmarked : ∃ n ∈ Finset.Ioc X (2 * X),
+      (∀ t : ℕ, n ≤ t + M → t ≤ n + M → Nat.Prime t → ∃ h ∈ H, t = n + h) ∧
       2 ≤ (H.filter (fun h => Nat.Prime (n + h) ∧ 0 < z h (n + h))).card := by
     apply hmain
     · intro h hh q hq a hcop
@@ -376,8 +379,8 @@ theorem selectedPrimeTuples_of_window {K : ℕ} {θ γ : ℝ}
         rw [pow_succ]; field_simp
       have hle := mul_le_mul_of_nonneg_right hL20 (by positivity : 0 ≤ (X : ℝ) / L ^ (A + 1))
       linarith only [he, hle, (by positivity : 0 ≤ (X : ℝ) / L ^ (A + 1))]
-  obtain ⟨n, hn, hn'⟩ := hmarked
-  refine ⟨n, hn, hn'.trans (Finset.card_le_card ?_)⟩
+  obtain ⟨n, hn, hi, hn'⟩ := hmarked
+  refine ⟨n, hn, hi, hn'.trans (Finset.card_le_card ?_)⟩
   intro h hh
   obtain ⟨hm, hpr, hpos⟩ := Finset.mem_filter.mp hh
   simp only [z, hm, ↓reduceIte, maskWeight] at hpos
@@ -386,10 +389,13 @@ theorem selectedPrimeTuples_of_window {K : ℕ} {θ γ : ℝ}
   · exact (lt_irrefl _ hpos).elim
 
 /-- The unthinned interval is an exact instance. -/
-theorem dhl_of_selectedPrimeTuples {K : ℕ} {θ γ : ℝ} (hγ : γ ≤ 1)
-    (hs : SelectedPrimeTuples K θ γ) : DHL K 2 := by
-  intro H hc ha
-  obtain ⟨X₀, hw⟩ := hs H hc ha
+theorem isolated_of_selectedPrimeTuples {K : ℕ} {θ γ : ℝ} (hγ : γ ≤ 1)
+    (hs : SelectedPrimeTuples K θ γ) :
+    ∀ H : Finset ℕ, H.card = K → IsAdmissibleTuple H → ∀ M : ℕ,
+      ∃ᶠ n in atTop, (∀ t : ℕ, n ≤ t + M → t ≤ n + M → Nat.Prime t → ∃ h ∈ H, t = n + h) ∧
+        2 ≤ (H.filter (fun h => Nat.Prime (n + h))).card := by
+  intro H hc ha M
+  obtain ⟨X₀, hw⟩ := hs H hc ha M
   rw [Filter.frequently_atTop]
   intro N
   let X := max 1 (max N X₀)
@@ -410,13 +416,19 @@ theorem dhl_of_selectedPrimeTuples {K : ℕ} {θ γ : ℝ} (hγ : γ ≤ 1)
       exact h.trans (he a)
     · rfl
   have hL := Real.log_nonneg (by exact_mod_cast hX : 1 ≤ (X : ℝ))
-  obtain ⟨n, hn, hcard⟩ := hw X (by omega) (fun _ => P) (fun _ => 1)
+  obtain ⟨n, hn, hi, hcard⟩ := hw X (by omega) (fun _ => P) (fun _ => 1)
     (fun _ _ => ⟨hγ, le_rfl⟩) (fun _ _ => by simp only [heq, Finset.sum_const_zero]; positivity)
   have hlt := (Finset.mem_Ioc.mp hn).1
-  refine ⟨n, by omega, hcard.trans (Finset.card_le_card ?_)⟩
+  refine ⟨n, by omega, hi, hcard.trans (Finset.card_le_card ?_)⟩
   intro h hh
   obtain ⟨hm, _, _, hp⟩ := Finset.mem_filter.mp hh
   exact Finset.mem_filter.mpr ⟨hm, hp⟩
+
+/-- Forget the exclusion neighborhood to recover ordinary DHL. -/
+theorem dhl_of_selectedPrimeTuples {K : ℕ} {θ γ : ℝ} (hγ : γ ≤ 1)
+    (hs : SelectedPrimeTuples K θ γ) : DHL K 2 := by
+  intro H hc ha
+  exact (isolated_of_selectedPrimeTuples hγ hs H hc ha 0).mono (fun _ h => h.2)
 
 /-- The same subset at every site, using the concrete admissible tuple. -/
 theorem selected_pair_of_tuple {θ γ : ℝ} (hs : SelectedPrimeTuples 49 θ γ) :
@@ -425,10 +437,10 @@ theorem selected_pair_of_tuple {θ γ : ℝ} (hs : SelectedPrimeTuples 49 θ γ)
         (X : ℝ) / (Real.log (X : ℝ)) ^ selectionLoss 49 →
       ∃ p ∈ P, ∃ p' ∈ P, X < p ∧ p < p' ∧ p' ≤ 2 * X ∧
         Nat.Prime p ∧ Nat.Prime p' ∧ p' - p ≤ 240 := by
-  obtain ⟨X₀, hw⟩ := hs narrowTuple49 card_narrowTuple49 isAdmissibleTuple_narrowTuple49
+  obtain ⟨X₀, hw⟩ := hs narrowTuple49 card_narrowTuple49 isAdmissibleTuple_narrowTuple49 0
   refine ⟨X₀, ?_⟩
   intro X hX P δ hδ hδ' hD
-  obtain ⟨n, hn, hcard⟩ := hw X hX (fun _ => P) (fun _ => δ)
+  obtain ⟨n, hn, _, hcard⟩ := hw X hX (fun _ => P) (fun _ => δ)
     (fun _ _ => ⟨hδ, hδ'⟩) (fun _ _ => hD)
   obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp hcard
   obtain ⟨hA, hXa, haP, hpa⟩ := Finset.mem_filter.mp ha

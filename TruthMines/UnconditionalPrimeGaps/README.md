@@ -1,11 +1,13 @@
-# Close pairs after selecting and deleting primes
+# Isolated clusters of selected primes
 
 Fix an admissible set $H$ of 49 distinct nonnegative shifts. In every
 sufficiently large interval $(X,2X]$, assign **each shift its own set**
 $P_h$ of retained primes and its own retention fraction $\delta_h$.
 The sets may depend on $X$ and on one another. The result gives a
-translate with two selected primes from an explicit test on the
-distribution of these sets. For a common selection we bound the cost
+translate with two selected primes and a prescribed neighborhood containing
+no primes outside the tuple. At full density we obtain a recurrent gap
+in $\{2a,4a,\ldots,240a\}$ with unbounded preceding gaps, for each
+positive integer $a$. For a common selection we bound the cost
 of subsequently destroying every pair at distance at most 240.
 
 The proof has a [Lean reduction](UnconditionalPrimeGap240.lean) and a
@@ -30,8 +32,8 @@ when all primes are retained and $\delta=1$.
 [`selectedPrimeTuples49_of_certificate`](UnconditionalPrimeGap240.lean)
 uses the [following quantifiers](SelectedPrimeTuples.lean).
 Fix $1/4\le\theta\le1/2$ and $1/2\le\gamma\le1$ with
-$\theta\gamma\ge6247/12500$. For each $H$ there is an $X_0$ such that
-for **every** integer $X\ge X_0$ and all choices satisfying
+$\theta\gamma\ge6247/12500$. For each $H$ and each fixed integer $M\ge0$ there is an $X_0(H,M)$
+such that for **every** integer $X\ge X_0$ and all choices satisfying
 
 $$
  \gamma\le\delta_h\le1,\qquad
@@ -41,12 +43,60 @@ $$
 there is one $X<n\le2X$ and at least two distinct $h\in H$ for which
 $n+h\le2X$ is prime and belongs to $P_h$. Finite sets of integers suffice
 in the formal statement since only a finite window contributes.
+The **same** $n$ satisfies
+
+$$
+ [n-M,n+M]\cap\mathbb P\subseteq n+H .
+$$
+
+For instance, take the [admissible tuple](PrimeGapDefsAndTuples.lean) in $[0,240]$
+and $M=240+L$. Then $[n,n+240]$ contains at least two selected primes and
+the $L$ integers immediately to either side of that block contain no primes,
+including primes outside the selection. The two selected primes need not
+themselves be consecutive among the ordinary primes.
 
 For example $\theta=12499/25000$ and $\gamma=2499/2500$ have product
 $0.499760016$. This allows a fixed positive fraction of omissions with
 a test strictly below the square-root level. A count of omissions alone
 does not give the test. The exponent $A$ is large because the
 sieve uses a divisor-weighted estimate. This is an asymptotic result.
+
+## Recurrent gaps after large gaps
+
+For the ordinary primes,
+[the recurrent-gap theorem](RecurrentGaps.lean) states that for every integer
+$a\ge1$ there is **one** $1\le d\le120$ such that for every $L$ there exists
+an index $i$ with
+
+$$
+ p_{i+1}-p_i>L,\qquad p_{i+2}-p_{i+1}=2ad .
+$$
+
+Here the $p_i$ enumerate all primes in increasing order, starting at $p_0=2$.
+This reduces the upper endpoint $246a$ in the first intersection of
+[Ahmad, Theorem 3](https://hexagonmath.org/pdf/2612.03963v1#page=2)
+to $240a$. The second intersection and the density bounds in that paper
+are separate questions. We do not claim optimality of $240a$.
+
+Multiply the 49 shifts by $a$. This preserves their cardinality and
+cannot increase the number of occupied residues at any prime. Retain
+every prime and take $M=L+240a$. The first two ordinary primes at or
+above $n$ necessarily lie in the translated tuple, and their predecessor
+is below $n-L$. All shifts of the original tuple are even and at most 240.
+The first internal gap is therefore $2ad$ for some $1\le d\le120$.
+Finiteness gives one $d$ valid for unbounded $L$ and hence for every $L$.
+
+The isolation uses the congruence construction of
+[Ahmad, Lemma 6](https://hexagonmath.org/pdf/2612.03963v1#page=4)
+inside the sieve. For each forbidden position $n-M+e$ reserve a fresh
+prime $p>M+\max H+e$, and require $n\equiv M-e\bmod p$. No $n+h$
+is divisible by this prime. The lemma `reserve_wheel_factors` in
+[the local transfer proof](ProbedOrdinarySieve.lean) chooses the wheel
+large enough to contain every reserved prime, preserves all the other
+components by the Chinese remainder theorem, and retains the residue
+condition when extracting a translate from the positive weighted sum.
+No prime at a forbidden position can equal its reserved divisor for
+sufficiently large $X$.
 
 ## How many deletions can destroy all close pairs?
 
@@ -83,10 +133,10 @@ proves the following **without a certificate**. For any fixed integer
 $A\ge1$ and all sufficiently large $X$, write $S$ for the primes in
 $(X,2X]$. For every $\delta\in[0,1]$ there is $R\subseteq S$ with
 
-$
+$$
  \big|\,|R|-\delta |S|\,\big|\le 3|S|/\log X,\qquad
  D_\theta(X,R,\delta)\le X/(2(\log X)^A)
-$
+$$
 
 when $0\le\theta<1/2$. To round the density, minimize the increase
 in the sum of squared class errors one integer at a time. A weighted
@@ -152,7 +202,8 @@ $J/I>25000/6247\ge4M$. The proof uses rational comparisons throughout.
   large $k$, with a quantitative count of translates. It leaves the required
   $k$ dependent on an unspecified constant. Here the forms are shifts,
   the centering and error assumptions differ, and the test gives two hits
-  at an explicit $k=49$ even with separate selections.
+  at an explicit $k=49$ even with separate selections and prescribed
+  isolation.
 * [Polymath8b, Theorems 3.12 and 3.13](https://arxiv.org/pdf/1407.4897#page=15)
   obtains $M_{50,1/25}>4.0043$ and reaches 246 in the classical range.
   [Section 9, item 1](https://arxiv.org/pdf/1407.4897#page=72) discusses
@@ -164,7 +215,8 @@ $J/I>25000/6247\ge4M$. The proof uses rational comparisons throughout.
   distribution for partly smooth moduli to obtain 240 for all primes.
   [Song and Yue, Theorems 5.96–5.97](https://hexagonmath.org/pdf/2612.02650v1#page=495)
   obtain DHL[35, 2] and 158 for all primes. Their conclusions do not
-  specify which of the primes lie in independently selected sets. A proof
+  give the exclusion neighborhood or specify which primes lie in
+  independently selected sets. A proof
   using moduli beyond the tested range would need an additional estimate
   to transfer to those sets.
 
@@ -172,5 +224,5 @@ The [full-density corollaries](UnconditionalPrimeGap240.lean) give
 `DHL 49 2` and `BoundedPrimeGapAtMost 1 240`. The latter uses one
 [explicit admissible 49-tuple](PrimeGapDefsAndTuples.lean) of diameter 240
 and an elementary passage to consecutive gaps. These specializations
-recover known conclusions. The new claim concerns the simultaneous
-selection and deletion inequalities above.
+recover known conclusions. The isolated cluster theorem also gives the
+recurrent-gap and deletion inequalities above.

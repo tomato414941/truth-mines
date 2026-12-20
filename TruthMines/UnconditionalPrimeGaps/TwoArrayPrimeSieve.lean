@@ -79,7 +79,7 @@ theorem exists_multiPrime_translate_of_probed_sieve_gt
       ∑ m : Fin (k + 1),
         ∑ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
           markedPrimeLog z (h_vec m) (n + h_vec m) * primeSieveWeight F_n U_n n) :
-    ∃ n ∈ Finset.Ioc X (2 * X),
+    ∃ n ∈ (Finset.Ioc X (2 * X)).filter (fun n => n ≡ v₀ [MOD W₀]),
       2 ≤ (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i))).card := by
   by_contra hnone
   push Not at hnone
@@ -96,7 +96,7 @@ theorem exists_multiPrime_translate_of_probed_sieve_gt
     have hn_le : n ≤ 2 * X := (Finset.mem_Ioc.mp hIoc).2
     have hcard_le :
         (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_vec i) ∧ 0 < z (h_vec i) (n + h_vec i))).card ≤ 1 :=
-      Nat.lt_succ_iff.mp (hnone n hIoc)
+      Nat.lt_succ_iff.mp (hnone n hn)
     have hsum_nn : 0 ≤ ∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m) :=
       Finset.sum_nonneg (fun m _ => mul_nonneg (hz _ _).1 (primeLog_nonneg _))
     have hsum_pl : (∑ m : Fin (k + 1), markedPrimeLog z (h_vec m) (n + h_vec m)) ≤

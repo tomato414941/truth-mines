@@ -2041,11 +2041,102 @@ theorem probed_twoArray_S2_uniform_thresholds {k : ℕ} {m_target : ℝ}
   convert hg using 1
   ring
 
+/-- Extend an admissible residue on the wheel by reserving one large
+prime factor for each forbidden offset. Offset e is measured from n - M.
+The previous factors are smaller than the new one, so the old conditions
+survive replacement of a single component of the residue. -/
+private lemma reserve_wheel_factors {H : Finset ℕ} (ha : IsAdmissibleTuple H) (M : ℕ)
+    (E : Finset ℕ) (he : ∀ e ∈ E, ∀ h ∈ H, e ≠ M + h) :
+    ∃ u : ℕ, ∀ w ≥ u, ∃ v : ℕ,
+      (∀ h ∈ H, Nat.Coprime (v + h) (wheelModulus w)) ∧
+      ∀ e ∈ E, ∃ p ≤ u, Nat.Prime p ∧ v + e ≡ M [MOD p] := by
+  induction E using Finset.induction_on with
+  | empty =>
+    refine ⟨0, ?_⟩
+    intro w _
+    obtain ⟨v, _, hv⟩ := exists_wheel_translate_coprime ha (squarefree_wheelModulus w)
+    exact ⟨v, hv, by simp⟩
+  | @insert e E _ ih =>
+    obtain ⟨u, hu⟩ := ih fun j hj => he j (Finset.mem_insert_of_mem hj)
+    obtain ⟨p, hp, hpr⟩ :=
+      Nat.exists_infinite_primes (u + M + e + (∑ h ∈ H, h) + 1)
+    refine ⟨p, ?_⟩
+    intro w hw
+    obtain ⟨v, hc, hv⟩ := hu w (by omega)
+    obtain ⟨W, hW⟩ := dvd_wheelModulus_of_prime_le hpr hw
+    have hcop : Nat.Coprime p W :=
+      Nat.coprime_of_squarefree_mul (hW ▸ squarefree_wheelModulus w)
+    let a := Nat.chineseRemainder hcop (p + M - e) v
+    have hnew : a.val + e ≡ M [MOD p] := by
+      apply (a.prop.1.add_right e).trans
+      rw [Nat.sub_add_cancel (by omega : e ≤ p + M)]
+      simp [Nat.ModEq]
+    refine ⟨a.val, ?_, ?_⟩
+    · intro h hh
+      rw [hW]
+      apply Nat.Coprime.mul_right
+      · apply Nat.Coprime.symm
+        apply hpr.coprime_iff_not_dvd.mpr
+        intro hd
+        have ht : M + h ≡ e [MOD p] := by
+          apply (hnew.symm.add_right h).trans
+          rw [add_right_comm]
+          simpa using (Nat.modEq_zero_iff_dvd.mpr hd).add_right e
+        have hle : h ≤ ∑ i ∈ H, i := Finset.single_le_sum (f := fun i : ℕ => i) (fun i _ => Nat.zero_le i) hh
+        exact he e (Finset.mem_insert_self _ _) h hh
+          (ht.eq_of_lt_of_lt (by omega) (by omega)).symm
+      · have hm := (hc h hh).coprime_dvd_right
+          (show W ∣ wheelModulus w by rw [hW]; exact dvd_mul_left _ _)
+        exact (a.prop.2.add_right h).gcd_eq.trans hm
+    · intro i hi
+      rcases Finset.mem_insert.mp hi with rfl | hi
+      · exact ⟨p, le_rfl, hpr, hnew⟩
+      obtain ⟨q, hqu, hq, hvq⟩ := hv i hi
+      have hd := dvd_wheelModulus_of_prime_le hq (show q ≤ w by omega)
+      rw [hW] at hd
+      have hqp : ¬ q ∣ p := by
+        intro h
+        rcases hpr.eq_one_or_self_of_dvd q h with h1 | h2 <;> have := hq.two_le <;> omega
+      have hqW := (hq.dvd_mul.mp hd).resolve_left hqp
+      exact ⟨q, by omega, hq, ((a.prop.2.of_dvd hqW).add_right i).trans hvq⟩
+
+/-- All primes in the prescribed neighborhood belong to the tuple.
+Both the wheel threshold and the residue are independent of X. -/
+private lemma isolate_on_wheel {H : Finset ℕ} (ha : IsAdmissibleTuple H) (M : ℕ) :
+    ∃ u : ℕ, ∀ w ≥ u, ∃ v : ℕ,
+      (∀ h ∈ H, Nat.Coprime (v + h) (wheelModulus w)) ∧
+      ∀ n : ℕ, w + M < n → n ≡ v [MOD wheelModulus w] →
+        ∀ t : ℕ, n ≤ t + M → t ≤ n + M → Nat.Prime t → ∃ h ∈ H, t = n + h := by
+  let E := Finset.range (2 * M + 1) \ H.image (M + ·)
+  have he : ∀ e ∈ E, ∀ h ∈ H, e ≠ M + h := by
+    intro e he h hh hh'
+    exact (Finset.mem_sdiff.mp he).2 (Finset.mem_image.mpr ⟨h, hh, hh'.symm⟩)
+  obtain ⟨u, hu⟩ := reserve_wheel_factors ha M E he
+  refine ⟨u, ?_⟩
+  intro w hw
+  obtain ⟨v, hc, hv⟩ := hu w hw
+  refine ⟨v, hc, ?_⟩
+  intro n hn hnv t ht ht' hpr
+  let e := t + M - n
+  have hn' : n + e = t + M := by dsimp [e]; omega
+  by_cases h : e ∈ H.image (M + ·)
+  · obtain ⟨i, hi, hie⟩ := Finset.mem_image.mp h
+    exact ⟨i, hi, by omega⟩
+  have hmem : e ∈ E :=
+    Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr (by omega), h⟩
+  obtain ⟨p, hp, hp', hd⟩ := hv e hmem
+  have hmod := ((hnv.of_dvd (dvd_wheelModulus_of_prime_le hp' (hp.trans hw))).add_right e).trans hd
+  rw [hn'] at hmod
+  have hdv : p ∣ t := Nat.modEq_zero_iff_dvd.mp
+    ((show t + M ≡ 0 + M [MOD p] by simpa using hmod).add_right_cancel' M)
+  rcases hpr.eq_one_or_self_of_dvd p hdv with h1 | h2 <;> have := hp'.two_le <;> omega
+
 /-- A local transfer statement. The same threshold works for every choice
 of the marks, for every allowed error majorant and for every excluded prime.
-The marks may be chosen separately for each shift and each interval. -/
+The marks may be chosen separately for each shift and each interval.
+Every other prime position in a fixed neighborhood is excluded. -/
 def PrimeWindowPrinciple (K : ℕ) (ρ C : ℝ) : Prop :=
-  ∀ H : Finset ℕ, H.card = K → IsAdmissibleTuple H →
+  ∀ H : Finset ℕ, H.card = K → IsAdmissibleTuple H → ∀ M : ℕ,
     ∃ w₀ : ℕ, ∀ B : ℕ, ∃ X₀ : ℕ, ∀ X ≥ X₀, ∀ p : ℕ, Nat.Prime p → w₀ < p →
       ∀ z E : ℕ → ℕ → ℝ,
         (∀ h t, 0 ≤ z h t ∧ z h t ≤ C) → (∀ h q, 0 ≤ E h q) →
@@ -2058,6 +2149,7 @@ def PrimeWindowPrinciple (K : ℕ) (ρ C : ℝ) : Prop :=
             (q.divisors.card : ℝ) ^ (2 * (K - 1)) * E h q) ≤
               2 * ((X : ℝ) / (Real.log (X : ℝ)) ^ (3 * (K - 1) + 10))) →
         ∃ n ∈ Finset.Ioc X (2 * X),
+          (∀ t : ℕ, n ≤ t + M → t ≤ n + M → Nat.Prime t → ∃ h ∈ H, t = n + h) ∧
           2 ≤ (H.filter (fun h => Nat.Prime (n + h) ∧ 0 < z h (n + h))).card
 
 /-- A surplus in the Rayleigh quotient pays for varying the prime weights
@@ -2078,7 +2170,7 @@ theorem primeWindow_of_probed_coordPoly_rayleigh {k : ℕ} {m_target : ℝ}
         probedThreeArrayEnergy (k + 1) α β pkt F U) :
     PrimeWindowPrinciple (k + 1) ρ (ρ * m_target) := by
   classical
-  intro H hH_card hadm
+  intro H hH_card hadm M
   have hex_enum : ∃ h_v : Fin (k + 1) → ℕ,
       Function.Injective h_v ∧ (∀ i, h_v i ∈ H) ∧
       ∀ x ∈ H, ∃ i, h_v i = x := by
@@ -2166,15 +2258,16 @@ theorem primeWindow_of_probed_coordPoly_rayleigh {k : ℕ} {m_target : ℝ}
   obtain ⟨w₀_S1, J_S1, _, _, _, hS1_unif⟩ :=
     probedSieve_atoms_S1_uniform_thresholds hm hρ hρ' hβ_pos hβα hCV_nn hbudget pkt hL_cut hH_cut
       atomF wF atomU wU hcutF hcutU hinj hδ_pos hI_approx
-  let w₀ : ℕ := max w₀_S1 w₀_S2
+  obtain ⟨u, hu⟩ := isolate_on_wheel hadm M
+  let w₀ : ℕ := max (max w₀_S1 w₀_S2) u
   let W₀ := wheelModulus w₀
-  obtain ⟨v₀, _, hv₀_H⟩ := exists_wheel_translate_coprime hadm (squarefree_wheelModulus w₀)
+  obtain ⟨v₀, hv₀_H, hiso⟩ := hu w₀ (le_max_right _ _)
   have hv₀ : ∀ i : Fin (k + 1), Nat.Coprime (v₀ + h_v i) W₀ :=
     fun i => hv₀_H (h_v i) (hh_mem i)
   refine ⟨w₀, fun B_Q => ?_⟩
-  obtain ⟨t_L_S2_min, htL2_ge4, hS2_X⟩ := hS2_unif (le_max_right _ _) hv₀ B_Q
+  obtain ⟨t_L_S2_min, htL2_ge4, hS2_X⟩ := hS2_unif ((le_max_right _ _).trans (le_max_left _ _)) hv₀ B_Q
   obtain ⟨t_L_S1_min, t_X_S1_min, htL1_ge4, htX1_ge4, hS1_X⟩ :=
-    hS1_unif (le_max_left _ _) B_Q
+    hS1_unif ((le_max_left _ _).trans (le_max_left _ _)) B_Q
   let h_max : ℕ := 1 + ∑ i : Fin (k + 1), h_v i
   have hh_lt_max : ∀ i : Fin (k + 1), h_v i < h_max := fun i =>
     Nat.lt_one_add_iff.mpr (Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
@@ -2184,8 +2277,9 @@ theorem primeWindow_of_probed_coordPoly_rayleigh {k : ℕ} {m_target : ℝ}
       (max h_max
         (max (Nat.ceil (Real.exp L_need) + 1)
           (Nat.ceil (t_X_S1_min ^ 32) + 1)))
-  refine ⟨X_min, ?_⟩
-  intro X_cand hmin p_bad hp_bad hgt_pbad z E hz hE hAP hBV_X
+  refine ⟨max X_min (w₀ + M), ?_⟩
+  intro X_cand hmin' p_bad hp_bad hgt_pbad z E hz hE hAP hBV_X
+  have hmin := (le_max_left _ _).trans hmin'
   have hX32 : 32 ≤ X_cand := le_trans (le_max_left _ _) hmin
   have hh_le_X : ∀ i : Fin (k + 1), h_v i ≤ X_cand := fun i =>
     le_trans (hh_lt_max i).le (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hmin))
@@ -2246,7 +2340,9 @@ theorem primeWindow_of_probed_coordPoly_rayleigh {k : ℕ} {m_target : ℝ}
   have hstrict := hdom hS1_nn hS1_val
   obtain ⟨n, hnIoc, hcard_fin⟩ :=
     exists_multiPrime_translate_of_probed_sieve_gt (by omega : 1 ≤ X_cand) hz hh_le_X hstrict
-  refine ⟨n, hnIoc, ?_⟩
+  obtain ⟨hn, hv⟩ := Finset.mem_filter.mp hnIoc
+  have hn' := (Finset.mem_Ioc.mp hn).1
+  refine ⟨n, hn, hiso n (by omega) hv, ?_⟩
   have himg_eq :
       (Finset.univ.filter (fun i : Fin (k + 1) => Nat.Prime (n + h_v i) ∧ 0 < z (h_v i) (n + h_v i))).image h_v =
       H.filter (fun h => Nat.Prime (n + h) ∧ 0 < z h (n + h)) := by
