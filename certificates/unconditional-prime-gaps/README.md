@@ -18,9 +18,11 @@ python3 -E -B -O tools/verify_certificates.py certificates/unconditional-prime-g
 ```
 
 The standard tier defers the heavy computation. [manifest.toml](manifest.toml)
-requires all seven checks. The four negative checks change one probe
-coefficient, alter the numerator metadata, require $v_0\le1.04441500$,
-and require $J\ge3.9576577$. Each must be rejected at its intended check.
+requires all eight checks. The five negative checks remove the $1/n$
+factor of the tagged sum in `symChebProfile` with the coefficient arrays
+unchanged, change one probe coefficient, alter the numerator metadata,
+require $v_0\le1.04441500$, and require $J\ge3.9576577$. Each must be
+rejected at its intended check.
 The three positive checks are as follows.
 
 1. [check_slices.py](check_slices.py) checks the full mark, convolution and
@@ -56,7 +58,19 @@ python3 -E -B -O check_slices.py "$build/tree"
 
 [bind.py](bind.py) checks the arrays against the pinned Lean definitions,
 pins the reduction files including the final proposition, and matches
-the actual five inequalities to the metadata. The two C++ programs
+the actual five inequalities to the metadata. The binding covers all ten
+project modules reached by starting at `Witness49Certificate`,
+`canonicalProbedThreeArrayEnergy`, `F49`, `U49` and `pkt49` and following
+project constants in the compiled types and bodies, including constructor
+types of inductive declarations. In particular
+[the polynomial definitions](../../TruthMines/UnconditionalPrimeGaps/ChebyshevTubeAlgebra.lean)
+fix the Chebyshev recurrence, argument, scale and normalization, and
+[the energy definitions](../../TruthMines/UnconditionalPrimeGaps/ProbedOrdinarySieveCore.lean)
+fix the packet, support and canonical pairings. Refreshing a digest requires
+rechecking its mathematical translation. The profile control edits a copy
+of the original source in memory and follows the usual hash check.
+
+The two C++ programs
 share the input, the mathematically specified combinations of terms, GMP
 and the compiler. They have separate polynomial, kernel, mark, product,
 and moment implementations. The [derivation](DERIVATION.md) gives both

@@ -8,8 +8,12 @@ import sys
 HERE = Path(__file__).resolve().parent
 LEAN = HERE.parents[1] / "TruthMines" / "UnconditionalPrimeGaps"
 # Pin both ends of the numerical interface including the exact proposition,
-# all five comparisons, and the definitions of the active and passive pieces.
+# all five comparisons, both normalized profiles, the packet and all densities.
+# These are the ten project modules in the transitive declaration dependencies
+# of Witness49Certificate, canonicalProbedThreeArrayEnergy, F49, U49 and pkt49.
 REDUCTION_HASHES = {
+    "ChebyshevTubeAlgebra.lean": "055a454fb936dce28501a5813a9f0db3102c470ee57537972ffd48bdcc99e1d7",
+    "ProbedOrdinarySieveCore.lean": "f3c92e7e583482f5bdd84801c78f271dac4cfdaa9439f4fce296ab88d60c97e2",
     "UnconditionalPrimeGap240.lean": "7c12008ac4ecf5e0ee55a261bcd1795b6cda0f23b4f868a8bbc1fa71a183301b",
     "Witness49BgCert.lean": "2273ab0f10e4db3dd60180df8ea233dbc3641d10101cd4efe8b110bf89c841ce",
     "Denom49TreeDecomp.lean": "8d481c7458e0b0b46a923266022990165e37f9e413ade5fa6cb158018be767f2",
@@ -56,9 +60,9 @@ def flatten(value, shape):
 
 
 def main():
-    options = {"", "--tamper", "--tamper-numerator"}
+    options = {"--tamper", "--tamper-numerator", "--tamper-profile"}
     if len(sys.argv) not in (2, 3) or (len(sys.argv) == 3 and sys.argv[2] not in options):
-        raise ValueError("usage: bind.py OUTPUT [--tamper|--tamper-numerator]")
+        raise ValueError("usage: bind.py OUTPUT [--tamper|--tamper-numerator|--tamper-profile]")
     mode = sys.argv[2] if len(sys.argv) == 3 else ""
     data = json.loads((HERE / "witness49.json").read_bytes())
     if mode == "--tamper":
@@ -66,7 +70,15 @@ def main():
     if mode == "--tamper-numerator":
         data["J_min"][0] -= 1
     for name, digest in REDUCTION_HASHES.items():
-        if hashlib.sha256((LEAN / name).read_bytes()).hexdigest() != digest:
+        source = (LEAN / name).read_bytes()
+        if name == "ChebyshevTubeAlgebra.lean" and mode == "--tamper-profile":
+            # Remove the normalization of the tagged sum in symChebProfile.
+            # Keep the original coefficient file and every other source unchanged.
+            normal = "((n : ℝ)⁻¹) * ∑ a : Fin T_extra,".encode()
+            if source.count(normal) != 1:
+                raise ValueError("normalization mutation site missing")
+            source = source.replace(normal, "∑ a : Fin T_extra,".encode())
+        if hashlib.sha256(source).hexdigest() != digest:
             raise ValueError("Lean reduction changed in " + name)
     text = (LEAN / "Witness49BgCert.lean").read_text()
     root = " ".join((LEAN / "UnconditionalPrimeGap240.lean").read_text().split())

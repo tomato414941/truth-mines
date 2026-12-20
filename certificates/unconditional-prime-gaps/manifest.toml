@@ -7,12 +7,17 @@ id = "denom49-active-tree"
 summary = "-104441498/10^8 < active sum < -5547632/10^8, 104441498/10^8 <= v0 <= 104441537/10^8 and J49 >= 39576576/10^7"
 tier = "heavy"
 lean_reduction = [
-  "TruthMines.UnconditionalPrimeGaps.TwoArrayPrimeSieve",
-  "TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveKernels",
-  "TruthMines.UnconditionalPrimeGaps.Witness49BgCert",
+  "TruthMines.UnconditionalPrimeGaps.ActiveBackgroundTree",
+  "TruthMines.UnconditionalPrimeGaps.BackgroundSimplexPeel",
+  "TruthMines.UnconditionalPrimeGaps.ChebyshevTubeAlgebra",
   "TruthMines.UnconditionalPrimeGaps.Denom49TreeDecomp",
+  "TruthMines.UnconditionalPrimeGaps.ProbedEulerAsymptotics",
+  "TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveCore",
+  "TruthMines.UnconditionalPrimeGaps.ProbedOrdinarySieveKernels",
   "TruthMines.UnconditionalPrimeGaps.SelectedPrimeTuples",
+  "TruthMines.UnconditionalPrimeGaps.TwoArrayPrimeSieve",
   "TruthMines.UnconditionalPrimeGaps.UnconditionalPrimeGap240",
+  "TruthMines.UnconditionalPrimeGaps.Witness49BgCert",
 ]
 
 [[claims.inputs]]
@@ -33,6 +38,14 @@ timeout_seconds = 180
 name = "compile-cone-checker"
 argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Werror", "-pthread", "verify_cones.cpp", "-lgmpxx", "-lgmp", "-o", "{build_dir}/cones"]
 timeout_seconds = 180
+
+[[claims.checks]]
+name = "reject-altered-profile-normalization"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "bind.py", "{build_dir}/invalid", "--tamper-profile"]
+expect_exit = 3
+expect_stderr_contains = ["Lean reduction changed in ChebyshevTubeAlgebra.lean"]
+timeout_seconds = 30
 
 [[claims.checks]]
 name = "reject-altered-numerator-parameter"
