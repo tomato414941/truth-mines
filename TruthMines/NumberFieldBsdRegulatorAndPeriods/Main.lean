@@ -15,13 +15,15 @@ Assembles the main unconditional theorems over arbitrary algebraic number fields
    (`algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange`,
    `algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator`)**:
    For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) having at least one prime
-   `p` with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, every number field `K`
-   (`[Field K] [NumberField K]`), every `K`-rational coordinate change `C : VariableChange K`, and
-   every `ℤ`-linearly independent `r`-tuple
+   `p` of potentially multiplicative reduction (`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, covering
+   both multiplicative reduction and additive reduction with negative `p`-adic `j`-valuation),
+   every number field `K` (`[Field K] [NumberField K]`), every `K`-rational coordinate change
+   `C : VariableChange K`, and every `ℤ`-linearly independent `r`-tuple
    `P : Fin r → (C • (W.baseChange K)).toAffine.Point` (`0 < r`), the four real invariants
    `![realPeriod W, complexPeriod W, Real.pi, numberFieldBsdRegulator (C • (W.baseChange K)) P]`
    are algebraically independent over `ℚ` (and likewise under the nonzero rational degree-scaling
-   `[K : ℚ]⁻ʳ` of the degree-normalized regulator convention).
+   `[K : ℚ]⁻ʳ` of the degree-normalized regulator convention, or the factor-of-`2` rescaling of
+   `complexPeriod W` in the Dokchitser–Dokchitser complex-place period convention).
 2. **Canonical Height and Elliptic Regulator Transcendence for `K`-Curves With Rational,
    Non-Integral `j`-Invariant
    (`transcendental_numberFieldBsdRegulator_of_rat_j_multiplicative`,
@@ -36,29 +38,15 @@ Assembles the main unconditional theorems over arbitrary algebraic number fields
    reducing directly to the base-change theorem above and addressing the rational, non-integral `j`
    subcase over arbitrary number fields of J. H. Silverman's canonical height and elliptic
    regulator questions (MathOverflow #56331, 2011/2013; MathOverflow #291723, 2018; curves with
-   multiplicative reduction whose `j`-invariant lies in `K \ ℚ` are outside this scope).
-3. **Multi-Place Period–Regulator–Discriminant Quotient Corollary
-   (`transcendental_dokchitserArchimedeanBsdFactor_variableChange`,
-   `transcendental_dokchitserArchimedeanBsdFactor`)**:
-   Direct algebraic-rescaling / monomial corollary of the 4-tuple theorem together with
-   `dokchitserNumberFieldPeriod_variableChange` and `dokchitserNumberFieldPeriod_baseChange`,
-   proving transcendence over `ℚ` of
-   `dokchitserArchimedeanBsdFactor E P = Ω(E / K) * numberFieldBsdRegulator E P / √|discr(K)|`
-   across every `K`-isomorphic Weierstrass model `E = C • (W.baseChange K)` and every
-   `ℤ`-linearly independent `r`-tuple `P` (`0 < r`). When `P` is a `ℤ`-basis of `E(K) / E(K)_tors`
-   (as in T. Dokchitser & V. Dokchitser, *Ann. of Math.* **172** (2010), 567–596, notation &
-   Conjecture 2.1, up to rational local minimal-differential factors), this specializes to the
-   archimedean BSD factor of `E / K`; for a general `ℤ`-independent subgroup tuple `P`, it differs
-   in full rank by the squared subgroup index `[E(K) / E(K)_tors : span_ℤ P]²`.
-4. **Explicit Multi-Signature Subgroup Witnesses on Cremona `37a1` (`y² + y = x³ - x`)**:
-   * `cremona37a1_imagQuadratic_rank2_periods_and_dokchitserBsd_transcendental`: rank-`2`
+   potentially multiplicative reduction whose `j`-invariant lies in `K \ ℚ` are outside this
+   scope).
+3. **Explicit Multi-Signature Subgroup Witnesses on Cremona `37a1` (`y² + y = x³ - x`)**:
+   * `cremona37a1_imagQuadratic_rank2_periods_and_regulator_independent`: rank-`2`
      `ℤ`-independent subgroup tuple `![(0, 0), (3/4, -1/2 + √-5 / 8)]` over the imaginary
      quadratic field `ℚ(√-5)` of class number `2` and purely complex signature `(r₁, r₂) = (0, 1)`.
-   * `cremona37a1_nonGaloisCubic_mixedSignature_periods_and_dokchitserBsd_transcendental`:
+   * `cremona37a1_nonGaloisCubic_mixedSignature_periods_and_regulator_independent`:
      rank-`1` `ℤ`-independent subgroup witness `![(0, 0)]` of mixed signature `(r₁, r₂) = (1, 1)`
-     over the non-Galois `S₃`-cubic field `ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ NonGaloisCubicQ`),
-     exercising simultaneous positive exponents on both `realPeriod` and `complexPeriod` alongside
-     `√|discr(NonGaloisCubicQ)|`.
+     over the non-Galois `S₃`-cubic field `ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ NonGaloisCubicQ`).
 -/
 
 @[expose] public section
@@ -653,158 +641,9 @@ theorem transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative
     simp [numberFieldBsdRegulator, numberFieldBsdHeightMatrix, numberFieldNeronTatePairing_self]
   exact transcendental_of_rat_mul (hreg1 ▸ htr)
 
-private theorem transcendental_numberFieldBsdRegulator
-    (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (p : ℕ) [Fact p.Prime]
-    (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
-    (K : Type*) [Field K] [NumberField K] [DecidableEq K]
-    {r : ℕ} (hr : 0 < r)
-    {P : Fin r → (W.baseChange K).toAffine.Point}
-    (hP : LinearIndependent ℤ P) :
-    Transcendental ℚ (numberFieldBsdRegulator (W.baseChange K) P) :=
-  transcendental_of_algebraicIndependent
-    (algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator
-      W p hW_mult K hr hP) 3
-
 end SilvermanHeightAndRegulatorTranscendenceNF
 
-/-! ## Section 3: Multi-Place Period–Regulator–Discriminant Quotient Corollary -/
-
-section DokchitserArchimedeanBsdFactorMain
-
-/-- **Transcendence of the Multi-Place Period–Regulator–Discriminant Quotient Across All
-`K`-Isomorphic Models `C • (W.baseChange K)`** (direct monomial/rescaling corollary of
-`algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange`):
-
-For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) having a prime `p` with
-`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, every algebraic number field `K` (`[Field K] [NumberField K]`)
-of arbitrary signature `(r₁, r₂)`, every `K`-rational coordinate change `C : VariableChange K`,
-and every `ℤ`-linearly independent `r`-tuple `P : Fin r → (C • (W.baseChange K)).toAffine.Point`
-(`0 < r`), the multi-place quotient
-`dokchitserArchimedeanBsdFactor (C • (W.baseChange K)) P =
-  dokchitserNumberFieldPeriod (C • (W.baseChange K)) *
-    numberFieldBsdRegulator (C • (W.baseChange K)) P / √|discr(K)|`
-is transcendental over `ℚ`. When `P` is a `ℤ`-basis of `E(K) / E(K)_tors` (as in T. Dokchitser &
-V. Dokchitser, *Ann. of Math.* **172** (2010), 567–596, notation & Conjecture 2.1, up to rational
-local minimal-differential factors), this specializes to the archimedean BSD factor of `E / K`; for
-a general `ℤ`-independent tuple `P`, it evaluates the corresponding subgroup Gram-determinant
-quotient (differing by the squared subgroup index in full rank). -/
-theorem transcendental_dokchitserArchimedeanBsdFactor_variableChange
-    (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (p : ℕ) [Fact p.Prime]
-    (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
-    (K : Type*) [Field K] [NumberField K] [DecidableEq K]
-    (C : VariableChange K)
-    {r : ℕ} (hr : 0 < r)
-    {P : Fin r → (C • (W.baseChange K)).toAffine.Point}
-    (hP : LinearIndependent ℤ P) :
-    Transcendental ℚ (dokchitserArchimedeanBsdFactor (C • (W.baseChange K)) P) := by
-  have hAI :=
-    algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange
-      W p hW_mult K C hr hP
-  intro halg
-  have halg_sq : IsAlgebraic ℚ
-      ((dokchitserArchimedeanBsdFactor (C • (W.baseChange K)) P) ^ 2) :=
-    isAlgebraic_iff_isIntegral.mpr ((isAlgebraic_iff_isIntegral.mp halg).pow 2)
-  obtain ⟨Q_rat, hQ_ne0, hQ_eval⟩ := halg_sq
-  let r₁ := InfinitePlace.nrRealPlaces K
-  let r₂ := InfinitePlace.nrComplexPlaces K
-  let q_norm : ℚ := |Algebra.norm ℚ (C.u : K)|
-  have hq_norm_ne : q_norm ≠ 0 :=
-    abs_ne_zero.mpr (Algebra.norm_ne_zero_iff.mpr (Units.ne_zero C.u))
-  let d_K : ℚ := |(NumberField.discr K : ℚ)|
-  have hd_K_pos : 0 < d_K :=
-    abs_pos.mpr (Int.cast_ne_zero.mpr (NumberField.discr_ne_zero K))
-  let c_sq : ℚ := q_norm ^ 2 / d_K
-  have hc_sq_ne : c_sq ≠ 0 := div_ne_zero (pow_ne_zero 2 hq_norm_ne) hd_K_pos.ne'
-  let x_vec : Fin 4 → ℝ :=
-    ![realPeriod W, complexPeriod W, Real.pi,
-      numberFieldBsdRegulator (C • (W.baseChange K)) P]
-  have hF_sq :
-      (dokchitserArchimedeanBsdFactor (C • (W.baseChange K)) P) ^ 2 =
-        (c_sq : ℝ) * (x_vec 0 ^ (2 * r₁) * x_vec 1 ^ (2 * r₂) * x_vec 3 ^ 2) := by
-    unfold dokchitserArchimedeanBsdFactor
-    rw [dokchitserNumberFieldPeriod_variableChange, dokchitserNumberFieldPeriod_baseChange,
-      div_pow]
-    have hdiscr_abs : |(NumberField.discr K : ℝ)| = (d_K : ℝ) := by
-      dsimp [d_K]; push_cast; rfl
-    have hsqrt_sq : (Real.sqrt |(NumberField.discr K : ℝ)|) ^ 2 = (d_K : ℝ) := by
-      rw [hdiscr_abs]
-      exact Real.sq_sqrt (by exact_mod_cast hd_K_pos.le)
-    have hnorm_abs : |(Algebra.norm ℚ (C.u : K) : ℝ)| = (q_norm : ℝ) := by
-      dsimp [q_norm]; push_cast; rfl
-    rw [hsqrt_sq, hnorm_abs]
-    dsimp [c_sq, x_vec, r₁, r₂]
-    push_cast
-    rw [mul_pow, mul_pow, mul_pow, ← pow_mul, ← pow_mul, mul_comm 2 r₁, mul_comm 2 r₂]
-    ring
-  let M_mv : MvPolynomial (Fin 4) ℚ :=
-    MvPolynomial.C c_sq *
-      (MvPolynomial.X 0) ^ (2 * r₁) * (MvPolynomial.X 1) ^ (2 * r₂) * (MvPolynomial.X 3) ^ 2
-  have hM_eval : MvPolynomial.aeval x_vec M_mv =
-      (dokchitserArchimedeanBsdFactor (C • (W.baseChange K)) P) ^ 2 := by
-    dsimp [M_mv]
-    simp only [map_mul, map_pow, MvPolynomial.aeval_C, MvPolynomial.aeval_X]
-    rw [hF_sq]
-    change (c_sq : ℝ) * x_vec 0 ^ (2 * r₁) * x_vec 1 ^ (2 * r₂) * x_vec 3 ^ 2 = _
-    ring
-  let R_mv : MvPolynomial (Fin 4) ℚ := Polynomial.aeval M_mv Q_rat
-  have hR_eval : MvPolynomial.aeval x_vec R_mv = 0 := by
-    dsimp [R_mv]
-    rw [← Polynomial.aeval_algHom_apply, hM_eval]
-    exact hQ_eval
-  have hR_zero : R_mv = 0 := algebraicIndependent_iff.mp hAI R_mv hR_eval
-  let evT : MvPolynomial (Fin 4) ℚ →ₐ[ℚ] Polynomial ℚ :=
-    MvPolynomial.aeval ![1, 1, 0, Polynomial.X]
-  have hevT_M : evT M_mv = Polynomial.C c_sq * Polynomial.X ^ 2 := by
-    dsimp [evT, M_mv]
-    simp [Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hcomp_zero : Q_rat.comp (Polynomial.C c_sq * Polynomial.X ^ 2) = 0 := by
-    rw [Polynomial.comp_eq_aeval, ← hevT_M, Polynomial.aeval_algHom_apply evT M_mv Q_rat]
-    change evT R_mv = 0
-    rw [hR_zero, map_zero]
-  let p_quad : Polynomial ℚ := Polynomial.C c_sq * Polynomial.X ^ 2
-  have hp_deg : p_quad.natDegree = 2 := by
-    dsimp [p_quad]
-    rw [Polynomial.natDegree_C_mul hc_sq_ne, Polynomial.natDegree_X_pow]
-  have hp_lc : p_quad.leadingCoeff ≠ 0 := by
-    rw [Polynomial.leadingCoeff_ne_zero]
-    intro hp0
-    rw [hp0, Polynomial.natDegree_zero] at hp_deg
-    omega
-  have hcomp_lc : (Q_rat.comp p_quad).leadingCoeff ≠ 0 := by
-    rw [Polynomial.leadingCoeff_comp (by omega : p_quad.natDegree ≠ 0)]
-    exact mul_ne_zero (Polynomial.leadingCoeff_ne_zero.mpr hQ_ne0) (pow_ne_zero _ hp_lc)
-  exact hcomp_lc (by rw [hcomp_zero, Polynomial.leadingCoeff_zero])
-
-/-- **Transcendence of the Multi-Place Period–Regulator–Discriminant Quotient on `W.baseChange K`**:
-Specialization of `transcendental_dokchitserArchimedeanBsdFactor_variableChange` to `C = 1`. -/
-theorem transcendental_dokchitserArchimedeanBsdFactor
-    (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (p : ℕ) [Fact p.Prime]
-    (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
-    (K : Type*) [Field K] [NumberField K] [DecidableEq K]
-    {r : ℕ} (hr : 0 < r)
-    {P : Fin r → (W.baseChange K).toAffine.Point}
-    (hP : LinearIndependent ℤ P) :
-    Transcendental ℚ (dokchitserArchimedeanBsdFactor (W.baseChange K) P) := by
-  have h1 : (1 : VariableChange K) • (W.baseChange K) = W.baseChange K := one_smul _ _
-  let P₁ : Fin r → ((1 : VariableChange K) • (W.baseChange K)).toAffine.Point :=
-    fun i ↦ pointEquivOfCurveEq h1.symm (P i)
-  have hP₁ : LinearIndependent ℤ P₁ :=
-    linearIndependent_comp_addEquiv (pointEquivOfCurveEq h1.symm) hP
-  have hfac :
-      dokchitserArchimedeanBsdFactor ((1 : VariableChange K) • (W.baseChange K)) P₁ =
-        dokchitserArchimedeanBsdFactor (W.baseChange K) P := by
-    unfold dokchitserArchimedeanBsdFactor
-    rw [(numberFieldBsdRegulator_of_curveEq h1.symm P).symm, h1]
-  rw [← hfac]
-  exact transcendental_dokchitserArchimedeanBsdFactor_variableChange W p hW_mult K 1 hr hP₁
-
-end DokchitserArchimedeanBsdFactorMain
-
-
-/-! ## Section 4: Explicit Multi-Signature Non-Vacuity Witnesses on Cremona `37a1` -/
+/-! ## Section 3: Explicit Multi-Signature Non-Vacuity Witnesses on Cremona `37a1` -/
 
 section Cremona37a1MultiSignatureWitnesses
 
@@ -1105,35 +944,21 @@ theorem cremona37a1ImagQuadPair_linearIndependent :
 /-- **Explicit Rank-`2` Purely-Complex Subgroup Witness on Cremona `37a1` Over `ℚ(√-5)`**:
 Over the imaginary quadratic field `ImagQuadQSqrtNeg5 = ℚ(√-5)` of class number `2` and signature
 `(r₁, r₂) = (0, 1)`, the `ℤ`-linearly independent rank-`2` subgroup tuple
-`![(0, 0), (3 / 4, -1 / 2 + √-5 / 8)]` on `37a1` yields 4-tuple algebraic independence of
+`![(0, 0), (3 / 4, -1 / 2 + √-5 / 8)]` on `37a1` yields 4-tuple algebraic independence over `ℚ` of
 `![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) cremona37a1ImagQuadPair]`
-and transcendence over `ℚ` of both the subgroup Gram determinant `numberFieldBsdRegulator` and the
-associated multi-place quotient `dokchitserArchimedeanBsdFactor` (if the pair spans a finite-index
-subgroup of `37a1(ℚ(√-5)) / torsion`, this differs from the full Mordell–Weil BSD factor by the
-squared subgroup index). -/
-theorem cremona37a1_imagQuadratic_rank2_periods_and_dokchitserBsd_transcendental :
+(if the pair spans a finite-index subgroup of `37a1(ℚ(√-5)) / torsion`, `numberFieldBsdRegulator`
+differs from the full Mordell–Weil BSD regulator by the squared subgroup index). -/
+theorem cremona37a1_imagQuadratic_rank2_periods_and_regulator_independent :
     InfinitePlace.nrRealPlaces ImagQuadQSqrtNeg5 = 0 ∧
       InfinitePlace.nrComplexPlaces ImagQuadQSqrtNeg5 = 1 ∧
       AlgebraicIndependent ℚ
         ![realPeriod curve37a1, complexPeriod curve37a1, Real.pi,
           numberFieldBsdRegulator (curve37a1.baseChange ImagQuadQSqrtNeg5)
-            cremona37a1ImagQuadPair] ∧
-      Transcendental ℚ
-        (numberFieldBsdRegulator (curve37a1.baseChange ImagQuadQSqrtNeg5)
-          cremona37a1ImagQuadPair) ∧
-      Transcendental ℚ
-        (dokchitserArchimedeanBsdFactor (curve37a1.baseChange ImagQuadQSqrtNeg5)
-          cremona37a1ImagQuadPair) := by
+            cremona37a1ImagQuadPair] := by
   let _ : Fact (Nat.Prime 37) := ⟨curve37a1_prime37⟩
   obtain ⟨hr1, hr2⟩ := imagQuad_signature
   exact ⟨hr1, hr2,
     algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator
-      curve37a1 37 curve37a1_multiplicativeReduction_at_37 ImagQuadQSqrtNeg5
-      (by decide : 0 < 2) cremona37a1ImagQuadPair_linearIndependent,
-    transcendental_numberFieldBsdRegulator
-      curve37a1 37 curve37a1_multiplicativeReduction_at_37 ImagQuadQSqrtNeg5
-      (by decide : 0 < 2) cremona37a1ImagQuadPair_linearIndependent,
-    transcendental_dokchitserArchimedeanBsdFactor
       curve37a1 37 curve37a1_multiplicativeReduction_at_37 ImagQuadQSqrtNeg5
       (by decide : 0 < 2) cremona37a1ImagQuadPair_linearIndependent⟩
 
@@ -1314,23 +1139,18 @@ def cremona37a1NonGaloisCubicPt : (curve37a1.baseChange NonGaloisCubicQ).toAffin
 `ℚ[t]/(t³ - t - 2)`**:
 Over the non-Galois `S₃`-cubic number field `NonGaloisCubicQ = ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ`)
 of mixed signature `(r₁, r₂) = (1, 1)`, the rank-`1` `ℤ`-independent subgroup tuple `![(0, 0)]` on
-`37a1` yields simultaneous 4-tuple algebraic independence of
-`![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) ![(0, 0)]]` and
-transcendence over `ℚ` of the associated multi-place subgroup quotient
-`(realPeriod 37a1)¹ · (complexPeriod 37a1)¹ · numberFieldBsdRegulator (37a1_K) ![(0, 0)] / √|discr(K)|`
-(which evaluates the `ℤ · (0, 0)` subgroup regulator rather than asserting full Mordell–Weil basis
-generation of `37a1(K) / torsion`). -/
-theorem cremona37a1_nonGaloisCubic_mixedSignature_periods_and_dokchitserBsd_transcendental :
+`37a1` yields simultaneous 4-tuple algebraic independence over `ℚ` of
+`![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) ![(0, 0)]]`
+(where `numberFieldBsdRegulator (37a1_K) ![(0, 0)]` evaluates the `ℤ · (0, 0)` subgroup Gram
+determinant rather than asserting full Mordell–Weil basis generation of `37a1(K) / torsion`). -/
+theorem cremona37a1_nonGaloisCubic_mixedSignature_periods_and_regulator_independent :
     InfinitePlace.nrRealPlaces NonGaloisCubicQ = 1 ∧
       InfinitePlace.nrComplexPlaces NonGaloisCubicQ = 1 ∧
       ¬ Normal ℚ NonGaloisCubicQ ∧
       AlgebraicIndependent ℚ
         ![realPeriod curve37a1, complexPeriod curve37a1, Real.pi,
           numberFieldBsdRegulator (curve37a1.baseChange NonGaloisCubicQ)
-            ![cremona37a1NonGaloisCubicPt]] ∧
-      Transcendental ℚ
-        (dokchitserArchimedeanBsdFactor (curve37a1.baseChange NonGaloisCubicQ)
-          ![cremona37a1NonGaloisCubicPt]) := by
+            ![cremona37a1NonGaloisCubicPt]] := by
   let _ : Fact (Nat.Prime 37) := ⟨curve37a1_prime37⟩
   obtain ⟨hr1, hr2, hnotN⟩ := nonGaloisCubic_signature_and_not_normal
   have hP_inf : ¬ IsOfFinAddOrder cremona37a1NonGaloisCubicPt := by
@@ -1344,8 +1164,6 @@ theorem cremona37a1_nonGaloisCubic_mixedSignature_periods_and_dokchitserBsd_tran
     linearIndependent_fin_one_of_not_isOfFinAddOrder_nf hP_inf
   exact ⟨hr1, hr2, hnotN,
     algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator
-      curve37a1 37 curve37a1_multiplicativeReduction_at_37 NonGaloisCubicQ Nat.one_pos hlin,
-    transcendental_dokchitserArchimedeanBsdFactor
       curve37a1 37 curve37a1_multiplicativeReduction_at_37 NonGaloisCubicQ Nat.one_pos hlin⟩
 
 end Cremona37a1MultiSignatureWitnesses

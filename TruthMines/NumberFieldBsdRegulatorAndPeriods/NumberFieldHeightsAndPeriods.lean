@@ -37,11 +37,13 @@ multi-place archimedean period foundation for elliptic curves over arbitrary alg
 4. **Section 4 (`TracePositivityDeterminantPolynomial`)**:
    Non-constancy (`1 ≤ natDegree`) of `X ↦ det (A + X • κ • B)` for positive-definite `A` and
    non-zero sum-of-outer-products `B`.
-5. **Section 5 (`MultiPlaceDokchitserPeriods`)**:
-   Intrinsic Lebesgue definitions of `realWeierstrassPeriod`, `complexWeierstrassPeriod`,
-   `complexPeriod`, `dokchitserNumberFieldPeriod`, and `dokchitserArchimedeanBsdFactor`
-   (reusing `TruthMines.UniversalBsdRegulatorAndPeriods.realPeriod` over `ℚ`), rational
-   `VariableChange` scaling laws, and exact short-model evaluations in terms of `(ω₁, τ)`.
+5. **Section 5 (`ComplexPlacePeriods`)**:
+   Intrinsic Lebesgue definitions of `complexWeierstrassPeriod` and `complexPeriod`
+   (`Ω_ℂ(W) = ∫_{W(ℂ)} |ω_W ∧ ω̄_W|`, noting the factor-of-`2` conversion per complex place
+   relative to Dokchitser–Dokchitser's `2 ∫ |ω ∧ ω̄|` convention in `[DD2010]` Conjecture 2.1 and
+   `[DD2013]` Definition 7.2), together with `det_real_mulLeft_complex` and rational
+   `VariableChange` scaling laws (`complexWeierstrassPeriod_variableChange`,
+   `complexPeriod_variableChange`).
 -/
 
 @[expose] public section
@@ -1206,9 +1208,9 @@ theorem coeff_one_ne_zero_and_pos_natDegree_det_add_outerSum
 
 end TracePositivityDeterminantPolynomial
 
-/-! ## Section 5: Multi-Place Dokchitser–Dokchitser Archimedean Periods and Scaling Laws -/
+/-! ## Section 5: Complex-Place Covolume Periods and Scaling Laws -/
 
-section MultiPlaceDokchitserPeriods
+section ComplexPlacePeriods
 
 open Classical
 
@@ -1233,94 +1235,21 @@ theorem weierstrassFourCubic_variableChange {F : Type*} [Field F]
     Units.val_inv_eq_inv_val]
   field_simp [hu]; ring
 
-/-- Real-place Néron period `Ω_ℝ(E) = ∫_{E(ℝ)} |ω_E|` for a real Weierstrass curve
-`E : WeierstrassCurve ℝ`, expressed via the 2-to-1 `x`-coordinate projection onto
-`{x : ℝ | 0 < 4 x³ + b₂ x² + 2 b₄ x + b₆}`. -/
-def realWeierstrassPeriod (E : WeierstrassCurve ℝ) : ℝ :=
-  ∫ x : ℝ,
-    if 0 < weierstrassFourCubic E x then
-      2 / Real.sqrt (weierstrassFourCubic E x)
-    else 0
-
-private theorem realWeierstrassPeriod_map_rat (W : WeierstrassCurve ℚ) :
-    realWeierstrassPeriod (W.map (algebraMap ℚ ℝ)) = realPeriod W := by
-  unfold realWeierstrassPeriod TruthMines.UniversalBsdRegulatorAndPeriods.realPeriod
-  have hcub : ∀ x : ℝ, weierstrassFourCubic (W.map (algebraMap ℚ ℝ)) x =
-      TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x := by
-    intro x
-    simp [weierstrassFourCubic, TruthMines.UniversalBsdRegulatorAndPeriods.realCubic,
-      WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄, WeierstrassCurve.map_b₆]
-  simp_rw [hcub]
-  have hind : (fun x : ℝ ↦ if 0 < TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x then
-      2 / Real.sqrt (TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x) else 0) =
-      (TruthMines.UniversalBsdRegulatorAndPeriods.realPosLocus W).indicator
-        (fun x ↦ 2 / Real.sqrt (TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x)) := by
-    ext x
-    dsimp [Set.indicator, TruthMines.UniversalBsdRegulatorAndPeriods.realPosLocus]
-  rw [hind, MeasureTheory.integral_indicator
-    (TruthMines.UniversalBsdRegulatorAndPeriods.measurableSet_realPosLocus W)]
-
-/-- Complex-place 2-dimensional BSD covolume period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E|` for a complex
-Weierstrass curve `E : WeierstrassCurve ℂ` (matching Dokchitser–Dokchitser `[DD2010]` §2.1
-and `WeierstrassCurve.Affine.NumberField.bsdQuotient`), expressed via the 2-to-1 `x`-coordinate
-projection onto `ℂ` with `|dx ∧ dx̄| = 2 d(Re x) d(Im x)`. -/
+/-- Complex-place 2-dimensional covolume period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E|` for a complex
+Weierstrass curve `E : WeierstrassCurve ℂ`, expressed via the 2-to-1 `x`-coordinate projection
+onto `ℂ` with `|dx ∧ dx̄| = 2 d(Re x) d(Im x)`. Note on normalization: T. Dokchitser &
+V. Dokchitser (*Ann. of Math.* **172** (2010), Conjecture 2.1; *Doc. Math.* **18** (2013),
+Definition 7.2) include an additional factor of `2` at each complex place (defining the local
+complex-place period as `2 ∫_{E(ℂ)} |ω_E ∧ ω̄_E| = 2 * complexWeierstrassPeriod E`), giving a
+`2 ^ r₂(K)` conversion factor across the `r₂(K)` complex places of a number field `K`. -/
 def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
   ∫ z : ℂ, 4 / ‖weierstrassFourCubic E z‖
 
-/-- Complex 2-dimensional BSD period `Ω_ℂ(W)` of a rational Weierstrass curve
-`W : WeierstrassCurve ℚ`. -/
+/-- Complex 2-dimensional covolume period `Ω_ℂ(W) = ∫_{W(ℂ)} |ω_W ∧ ω̄_W|` of a rational
+Weierstrass curve `W : WeierstrassCurve ℚ` (`= (1 / 2)` times the Dokchitser–Dokchitser
+complex-place period convention). -/
 def complexPeriod (W : WeierstrassCurve ℚ) : ℝ :=
   complexWeierstrassPeriod (W.map (algebraMap ℚ ℂ))
-
-/-- Multi-place number-field Weierstrass period
-`Ω(E / K) = (∏_{v real} Ω_ℝ(E_v)) * (∏_{v complex} Ω_ℂ(E_v))`
-across all real and complex infinite places of a number field `K`. -/
-def dokchitserNumberFieldPeriod {K : Type*} [Field K] [NumberField K]
-    (E : WeierstrassCurve K) : ℝ :=
-  (∏ v : {w : InfinitePlace K // w.IsReal},
-    realWeierstrassPeriod (E.map (InfinitePlace.embedding_of_isReal v.2))) *
-  (∏ v : {w : InfinitePlace K // w.IsComplex},
-    complexWeierstrassPeriod (E.map v.1.embedding))
-
-/-- The archimedean period–regulator–discriminant quotient
-`Ω(E / K) * numberFieldBsdRegulator E P / √|discr(K)|` associated to a Weierstrass model
-`E : WeierstrassCurve K` and an `r`-tuple `P : Fin r → E.toAffine.Point`. When `P` is a `ℤ`-basis
-of `E(K) / E(K)_tors` (as in Dokchitser–Dokchitser `[DD2010]`, notation & Conjecture 2.1, up to the
-rational local minimal-differential correction factors at finite places), this specializes to the
-archimedean factor of `E / K`; for a general `ℤ`-independent tuple `P`, it evaluates the same
-quotient with the subgroup Gram determinant `numberFieldBsdRegulator E P` (differing by the squared
-subgroup index when `r = rank E(K)`). -/
-def dokchitserArchimedeanBsdFactor {K : Type*} [Field K] [NumberField K] [DecidableEq K]
-    (E : WeierstrassCurve K) [E.IsElliptic] {r : ℕ}
-    (P : Fin r → E.toAffine.Point) : ℝ :=
-  dokchitserNumberFieldPeriod E * numberFieldBsdRegulator E P /
-    Real.sqrt |(NumberField.discr K : ℝ)|
-
-/-- Exact product decomposition `Ω(W_K / K) = Ω_ℝ(W)^{r₁(K)} * Ω_ℂ(W)^{r₂(K)}` for the base change
-`W.baseChange K` of any rational Weierstrass curve `W : WeierstrassCurve ℚ` to any number field `K`
-of signature `(r₁(K), r₂(K))`. -/
-theorem dokchitserNumberFieldPeriod_baseChange
-    {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve ℚ) :
-    dokchitserNumberFieldPeriod (W.baseChange K) =
-      realPeriod W ^ InfinitePlace.nrRealPlaces K *
-        complexPeriod W ^ InfinitePlace.nrComplexPlaces K := by
-  unfold dokchitserNumberFieldPeriod complexPeriod WeierstrassCurve.baseChange
-  congr 1
-  · have hreal_eq : ∀ v : {w : InfinitePlace K // w.IsReal},
-        (W.map (algebraMap ℚ K)).map (InfinitePlace.embedding_of_isReal v.2) =
-          W.map (algebraMap ℚ ℝ) := by
-      intro v
-      rw [WeierstrassCurve.map_map]
-      congr 1
-      exact RingHom.ext_rat _ _
-    simp_rw [hreal_eq, realWeierstrassPeriod_map_rat, Finset.prod_const, Finset.card_univ]
-  · have hcomp_eq : ∀ v : {w : InfinitePlace K // w.IsComplex},
-        (W.map (algebraMap ℚ K)).map v.1.embedding = W.map (algebraMap ℚ ℂ) := by
-      intro v
-      rw [WeierstrassCurve.map_map]
-      congr 1
-      exact RingHom.ext_rat _ _
-    simp_rw [hcomp_eq, Finset.prod_const, Finset.card_univ]
 
 /-- Real-determinant formula `det_ℝ (w ↦ a * w) = ‖a‖ ^ 2` for complex multiplication on `ℂ`. -/
 theorem det_real_mulLeft_complex (a : ℂ) :
@@ -1340,72 +1269,6 @@ theorem det_real_mulLeft_complex (a : ℂ) :
     zero_sub, add_zero]
   rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
   ring
-
-/-- Scaling of `realWeierstrassPeriod` under `C : VariableChange ℝ`:
-`Ω_ℝ(C • E) = |C.u| * Ω_ℝ(E)`. -/
-theorem realWeierstrassPeriod_variableChange
-    (C : VariableChange ℝ) (E : WeierstrassCurve ℝ) :
-    realWeierstrassPeriod (C • E) = |(C.u : ℝ)| * realWeierstrassPeriod E := by
-  have hu : (C.u : ℝ) ≠ 0 := C.u.ne_zero
-  have hu_abs_pos : 0 < |(C.u : ℝ)| := abs_pos.mpr hu
-  have hu2_pos : 0 < (C.u : ℝ) ^ 2 := sq_pos_of_ne_zero hu
-  let f : ℝ → ℝ := fun x' ↦ variableChangeX C x'
-  have hf_img : f '' Set.univ = Set.univ := by
-    ext y
-    simp only [Set.mem_image, Set.mem_univ, true_and, iff_true]
-    refine ⟨((C.u : ℝ) ^ 2)⁻¹ * (y - C.r), ?_⟩
-    dsimp [f, variableChangeX]
-    field_simp [hu2_pos.ne']; ring
-  have hf_inj : Set.InjOn f Set.univ := by
-    intro x₁ _ x₂ _ h
-    dsimp [f, variableChangeX] at h
-    have hmul : (C.u : ℝ) ^ 2 * x₁ = (C.u : ℝ) ^ 2 * x₂ := by linarith
-    exact mul_left_cancel₀ hu2_pos.ne' hmul
-  have hf_der : ∀ x' ∈ (Set.univ : Set ℝ),
-      HasDerivWithinAt f ((C.u : ℝ) ^ 2) Set.univ x' := by
-    intro x' _
-    have h1 : HasDerivAt f ((C.u : ℝ) ^ 2 * 1) x' := by
-      dsimp [f, variableChangeX]
-      exact ((hasDerivAt_id x').const_mul ((C.u : ℝ) ^ 2)).add_const C.r
-    rw [mul_one] at h1
-    exact h1.hasDerivWithinAt
-  let g : ℝ → ℝ := fun x ↦
-    if 0 < weierstrassFourCubic E x then 2 / Real.sqrt (weierstrassFourCubic E x) else 0
-  have hcov := MeasureTheory.integral_image_eq_integral_abs_deriv_smul
-    MeasurableSet.univ hf_der hf_inj g
-  rw [hf_img, Measure.restrict_univ] at hcov
-  have hLHS : ∫ x : ℝ, g x = realWeierstrassPeriod E := rfl
-  rw [hLHS] at hcov
-  have hpoint : ∀ x' : ℝ,
-      |((C.u : ℝ) ^ 2)| • g (f x') =
-        (|(C.u : ℝ)|)⁻¹ *
-          (if 0 < weierstrassFourCubic (C • E) x' then
-            2 / Real.sqrt (weierstrassFourCubic (C • E) x')
-          else 0) := by
-    intro x'
-    dsimp [g, f]
-    rw [weierstrassFourCubic_variableChange, abs_of_pos hu2_pos]
-    have hu6_pos : 0 < (C.u : ℝ) ^ 6 := by positivity
-    have hpos_iff : 0 < (C.u : ℝ) ^ 6 * weierstrassFourCubic (C • E) x' ↔
-        0 < weierstrassFourCubic (C • E) x' :=
-      mul_pos_iff_of_pos_left hu6_pos
-    by_cases hp : 0 < weierstrassFourCubic (C • E) x'
-    · have hp6 : 0 < (C.u : ℝ) ^ 6 * weierstrassFourCubic (C • E) x' := hpos_iff.mpr hp
-      have hu6_eq : (C.u : ℝ) ^ 6 = (|(C.u : ℝ)| ^ 3) ^ 2 := by
-        calc (C.u : ℝ) ^ 6 = ((C.u : ℝ) ^ 2) ^ 3 := by ring
-          _ = (|(C.u : ℝ)| ^ 2) ^ 3 := by rw [sq_abs]
-          _ = (|(C.u : ℝ)| ^ 3) ^ 2 := by ring
-      simp only [hp, hp6, ↓reduceIte]
-      rw [Real.sqrt_mul hu6_pos.le, hu6_eq, Real.sqrt_sq (by positivity), ← sq_abs (C.u : ℝ)]
-      field_simp [hu_abs_pos.ne']
-    · have hp6 : ¬ 0 < (C.u : ℝ) ^ 6 * weierstrassFourCubic (C • E) x' := mt hpos_iff.mp hp
-      simp only [hp, hp6, ↓reduceIte, mul_zero]
-  simp_rw [hpoint] at hcov
-  rw [MeasureTheory.integral_const_mul] at hcov
-  change realWeierstrassPeriod (C • E) = |(C.u : ℝ)| * realWeierstrassPeriod E
-  rw [hcov]
-  unfold realWeierstrassPeriod
-  field_simp [hu_abs_pos.ne']
 
 /-- Scaling of `complexWeierstrassPeriod` under `C : VariableChange ℂ`:
 `Ω_ℂ(C • E) = ‖C.u‖ ^ 2 * Ω_ℂ(E)`. -/
@@ -1472,56 +1335,7 @@ theorem complexPeriod_variableChange (C : VariableChange ℚ) (W : WeierstrassCu
   change ‖((C.u : ℚ) : ℂ)‖ ^ 2 = ((C.u : ℚ) : ℝ) ^ 2
   rw [Complex.norm_ratCast, sq_abs]
 
-/-- **Dokchitser–Dokchitser Number-Field Period Model-Scaling Law** (`[DD2010]`, Remark 2.3):
-Under any `K`-rational Weierstrass coordinate change `C : VariableChange K` on `E : WeierstrassCurve K`,
-the global archimedean period product `dokchitserNumberFieldPeriod (C • E)` scales by the positive
-rational norm factor `|(Algebra.norm ℚ (C.u : K) : ℝ)|`. -/
-theorem dokchitserNumberFieldPeriod_variableChange
-    {K : Type*} [Field K] [NumberField K] (C : VariableChange K) (E : WeierstrassCurve K) :
-    dokchitserNumberFieldPeriod (C • E) =
-      |(Algebra.norm ℚ (C.u : K) : ℝ)| * dokchitserNumberFieldPeriod E := by
-  unfold dokchitserNumberFieldPeriod
-  have hreal : ∀ v : {w : InfinitePlace K // w.IsReal},
-      realWeierstrassPeriod ((C • E).map (InfinitePlace.embedding_of_isReal v.2)) =
-        (v.1 (C.u : K)) ^ v.1.mult *
-          realWeierstrassPeriod (E.map (InfinitePlace.embedding_of_isReal v.2)) := by
-    intro v
-    rw [← E.map_variableChange C (InfinitePlace.embedding_of_isReal v.2),
-      realWeierstrassPeriod_variableChange, v.2.mult_eq_one, pow_one]
-    congr 1
-    simpa [Real.norm_eq_abs] using InfinitePlace.norm_embedding_of_isReal v.2 (C.u : K)
-  have hcomp : ∀ v : {w : InfinitePlace K // w.IsComplex},
-      complexWeierstrassPeriod ((C • E).map v.1.embedding) =
-        (v.1 (C.u : K)) ^ v.1.mult *
-          complexWeierstrassPeriod (E.map v.1.embedding) := by
-    intro v
-    rw [← E.map_variableChange C v.1.embedding,
-      complexWeierstrassPeriod_variableChange, v.2.mult_eq_two]
-    congr 2
-    exact InfinitePlace.norm_embedding_eq v.1 (C.u : K)
-  simp_rw [hreal, hcomp, Finset.prod_mul_distrib]
-  have hprod_norm :
-      (∏ v : {w : InfinitePlace K // w.IsReal}, (v.1 (C.u : K)) ^ v.1.mult) *
-        (∏ v : {w : InfinitePlace K // w.IsComplex}, (v.1 (C.u : K)) ^ v.1.mult) =
-      |(Algebra.norm ℚ (C.u : K) : ℝ)| := by
-    rw [← InfinitePlace.prod_eq_prod_mul_prod (fun w : InfinitePlace K ↦ (w (C.u : K)) ^ w.mult),
-      InfinitePlace.prod_eq_abs_norm]
-    norm_cast
-  calc ((∏ v : {w : InfinitePlace K // w.IsReal}, (v.1 (C.u : K)) ^ v.1.mult) *
-          ∏ v : {w : InfinitePlace K // w.IsReal},
-            realWeierstrassPeriod (E.map (InfinitePlace.embedding_of_isReal v.2))) *
-        ((∏ v : {w : InfinitePlace K // w.IsComplex}, (v.1 (C.u : K)) ^ v.1.mult) *
-          ∏ v : {w : InfinitePlace K // w.IsComplex},
-            complexWeierstrassPeriod (E.map v.1.embedding))
-      = ((∏ v : {w : InfinitePlace K // w.IsReal}, (v.1 (C.u : K)) ^ v.1.mult) *
-          (∏ v : {w : InfinitePlace K // w.IsComplex}, (v.1 (C.u : K)) ^ v.1.mult)) *
-        ((∏ v : {w : InfinitePlace K // w.IsReal},
-            realWeierstrassPeriod (E.map (InfinitePlace.embedding_of_isReal v.2))) *
-          (∏ v : {w : InfinitePlace K // w.IsComplex},
-            complexWeierstrassPeriod (E.map v.1.embedding))) := by ring
-    _ = |(Algebra.norm ℚ (C.u : K) : ℝ)| * _ := by rw [hprod_norm]
-
-end MultiPlaceDokchitserPeriods
+end ComplexPlacePeriods
 
 end TruthMines.NumberFieldBsdRegulatorAndPeriods
 

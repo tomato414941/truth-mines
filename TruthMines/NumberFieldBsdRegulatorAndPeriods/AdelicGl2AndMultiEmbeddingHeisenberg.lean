@@ -3101,9 +3101,10 @@ private theorem algebraicIndependent_shortIntegral_three_periods
 
 set_option maxHeartbeats 400000 in
 /-- **4-Tuple Multi-Embedding Period–Regulator Algebraic Independence on Short Integral Models**:
-For any Galois number field `L : IntermediateField ℚ ℂ` (`I ∈ L`, including non-solvable
-extensions), any integral short Weierstrass curve `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`
-with multiplicative reduction at some prime `p` (`1 < ‖(E.map (algebraMap ℚ ℚ_[p])).j‖`), and any
+For any Galois number field `L : IntermediateField ℚ ℂ` (`I ∈ L`), any integral short Weierstrass
+curve `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` with potentially multiplicative reduction
+(non-integral `j`-invariant `1 < ‖(E.map (algebraMap ℚ ℚ_[p])).j‖`, covering both multiplicative
+reduction and additive reduction with negative `p`-adic `j`-valuation) at some prime `p`, and any
 `ℤ`-linearly independent `r`-tuple `P₀ : Fin r → (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point`
 (`0 < r`), the four numbers
 `![realPeriod E, complexPeriod E, Real.pi, numberFieldBsdRegulator E_L P₀]`
