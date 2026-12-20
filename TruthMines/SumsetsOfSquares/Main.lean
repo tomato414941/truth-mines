@@ -51,7 +51,8 @@ private lemma exists_vanishing_poly_grid4 :
   obtain ⟨x, hx, hrat⟩ := normGrid4_of_squareGrid4 hgrid hv0
   rw [← hrat]
   by_cases hlarge : B ≤ max (x 2) (x 6)
-  · simp [P, hvan x hx hlarge]
+  · dsimp only [P]
+    rw [map_mul, hvan x hx hlarge, zero_mul]
   · push Not at hlarge
     have hx_mem : x ∈ smallBox :=
       Fintype.mem_piFinset.mpr fun k => mem_range.mpr ((hx.le_max k).trans_lt hlarge)
@@ -60,7 +61,8 @@ private lemma exists_vanishing_poly_grid4 :
       rw [map_prod]
       refine prod_eq_zero hx_mem ?_
       simp
-    simp [P, hprod0]
+    dsimp only [P]
+    rw [map_mul, hprod0, mul_zero]
 
 /-- There exists `M ≥ 2` such that no `M × M` grid of squares exists in `ℕ`. -/
 private lemma exists_no_square_grid :
@@ -77,38 +79,40 @@ private lemma exists_no_square_grid :
   let a₀ := a i0
   let D := b j_top + a₀
   have hb1_pos : 0 < b ⟨1, by omega⟩ :=
-    (Nat.zero_le (b i0)).trans_lt (hb (show i0 < ⟨1, by omega⟩ by simp [i0, Fin.lt_def]))
+    (Nat.zero_le (b i0)).trans_lt (hb (show i0 < ⟨1, by omega⟩ by simp [i0]))
   have hD_pos : 0 < D := by
     have hle : b ⟨1, by omega⟩ ≤ b j_top :=
-      hb.monotone (show (⟨1, by omega⟩ : Fin M) ≤ j_top by simp [j_top, Fin.le_def]; omega)
+      hb.monotone (show (⟨1, by omega⟩ : Fin M) ≤ j_top by simp [j_top, Fin.le_def])
     omega
   have hDq_ne : (D : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hD_pos.ne'
-  let rowIdx (blk : Fin 3) (t : Fin S) : Fin M :=
-    ⟨blk.val * S + 1 + t.val, by omega⟩
-  let colIdx (blk : Fin 3) (t : Fin S) : Fin M :=
-    ⟨blk.val * S + 1 + t.val, by omega⟩
+  have hblk_lt (blk : Fin 3) (t : Fin S) : blk.val * S + 1 + t.val < M := by
+    have hmul : blk.val * S ≤ 2 * S := Nat.mul_le_mul_right S (by omega)
+    dsimp [M]
+    omega
+  let blockIdx (blk : Fin 3) (t : Fin S) : Fin M :=
+    ⟨blk.val * S + 1 + t.val, hblk_lt blk t⟩
   let valAt (i : Fin 6) (t : Fin S) : ℚ :=
     if h : i.val < 3 then
-      (((a (rowIdx ⟨i.val, h⟩ t) - a₀ : ℕ) : ℚ) / (D : ℚ))
+      (((a (blockIdx ⟨i.val, h⟩ t) - a₀ : ℕ) : ℚ) / (D : ℚ))
     else
-      (((b (colIdx ⟨i.val - 3, by omega⟩ t) + a₀ : ℕ) : ℚ) / (D : ℚ))
+      (((b (blockIdx ⟨i.val - 3, by omega⟩ t) + a₀ : ℕ) : ℚ) / (D : ℚ))
   have hvalAt_inj (i : Fin 6) : Function.Injective (valAt i) := by
     intro t₁ t₂ heq
     by_cases h : i.val < 3
-    · simp only [valAt, dif_pos h, div_left_inj' hDq_ne, Nat.cast_inj] at heq
-      have hge1 : a₀ ≤ a (rowIdx ⟨i.val, h⟩ t₁) :=
-        ha.monotone (show i0 ≤ rowIdx ⟨i.val, h⟩ t₁ by simp [i0, rowIdx, Fin.le_def])
-      have hge2 : a₀ ≤ a (rowIdx ⟨i.val, h⟩ t₂) :=
-        ha.monotone (show i0 ≤ rowIdx ⟨i.val, h⟩ t₂ by simp [i0, rowIdx, Fin.le_def])
-      have ha_eq : a (rowIdx ⟨i.val, h⟩ t₁) = a (rowIdx ⟨i.val, h⟩ t₂) := by omega
+    · simp only [valAt, h, ↓reduceDIte, div_left_inj' hDq_ne, Nat.cast_inj] at heq
+      have hge1 : a₀ ≤ a (blockIdx ⟨i.val, h⟩ t₁) :=
+        ha.monotone (show i0 ≤ blockIdx ⟨i.val, h⟩ t₁ by simp [i0, blockIdx])
+      have hge2 : a₀ ≤ a (blockIdx ⟨i.val, h⟩ t₂) :=
+        ha.monotone (show i0 ≤ blockIdx ⟨i.val, h⟩ t₂ by simp [i0, blockIdx])
+      have ha_eq : a (blockIdx ⟨i.val, h⟩ t₁) = a (blockIdx ⟨i.val, h⟩ t₂) := by omega
       have hidx_eq := congrArg Fin.val (ha.injective ha_eq)
-      dsimp [rowIdx] at hidx_eq
+      dsimp [blockIdx] at hidx_eq
       exact Fin.ext (by omega)
-    · simp only [valAt, dif_neg h, div_left_inj' hDq_ne, Nat.cast_inj] at heq
-      have hb_eq : b (colIdx ⟨i.val - 3, by omega⟩ t₁) =
-          b (colIdx ⟨i.val - 3, by omega⟩ t₂) := by omega
+    · simp only [valAt, h, ↓reduceDIte, div_left_inj' hDq_ne, Nat.cast_inj] at heq
+      have hb_eq : b (blockIdx ⟨i.val - 3, by omega⟩ t₁) =
+          b (blockIdx ⟨i.val - 3, by omega⟩ t₂) := by omega
       have hidx_eq := congrArg Fin.val (hb.injective hb_eq)
-      dsimp [colIdx] at hidx_eq
+      dsimp [blockIdx] at hidx_eq
       exact Fin.ext (by omega)
   let U (i : Fin 6) : Finset ℚ := univ.image (valAt i)
   have hU_card (i : Fin 6) : (U i).card = S := by
@@ -119,29 +123,33 @@ private lemma exists_no_square_grid :
       obtain ⟨t, _, ht⟩ := mem_image.mp (Fintype.mem_piFinset.mp hy i)
       exact ⟨t, ht⟩
     choose τ hτ using hmem
-    let uSub : Fin 4 → ℕ := ![a i0, a (rowIdx 0 (τ 0)), a (rowIdx 1 (τ 1)), a (rowIdx 2 (τ 2))]
-    let vSub : Fin 4 → ℕ := ![b (colIdx 0 (τ 3)), b (colIdx 1 (τ 4)), b (colIdx 2 (τ 5)), b j_top]
+    let uSub : Fin 4 → ℕ :=
+      ![a i0, a (blockIdx 0 (τ 0)), a (blockIdx 1 (τ 1)), a (blockIdx 2 (τ 2))]
+    let vSub : Fin 4 → ℕ :=
+      ![b (blockIdx 0 (τ 3)), b (blockIdx 1 (τ 4)), b (blockIdx 2 (τ 5)), b j_top]
     have hu_mono : StrictMono uSub := by
       intro p q hpq
       fin_cases p <;> fin_cases q <;> simp_all [uSub]
       all_goals
         apply ha
-        simp only [i0, rowIdx, Fin.lt_def]
+        simp only [i0, blockIdx, Fin.lt_def, Fin.val_zero, Fin.val_one, Fin.val_two,
+          zero_mul, one_mul]
         omega
     have hv_mono : StrictMono vSub := by
       intro p q hpq
       fin_cases p <;> fin_cases q <;> simp_all [vSub]
       all_goals
         apply hb
-        simp only [j_top, colIdx, Fin.lt_def]
+        simp only [j_top, blockIdx, Fin.lt_def, Fin.val_zero, Fin.val_one, Fin.val_two,
+          zero_mul, one_mul]
         omega
     have hsub_sq : ∀ p q : Fin 4, IsSquare (uSub p + vSub q) := by
       intro p q
       fin_cases p <;> fin_cases q <;> simp [uSub, vSub, hsq]
     have hv0_pos : 0 < vSub 0 := by
-      have hle : b ⟨1, by omega⟩ ≤ b (colIdx 0 (τ 3)) :=
-        hb.monotone (show (⟨1, by omega⟩ : Fin M) ≤ colIdx 0 (τ 3) by
-          simp [colIdx, Fin.le_def])
+      have hle : b ⟨1, by omega⟩ ≤ b (blockIdx 0 (τ 3)) :=
+        hb.monotone (show (⟨1, by omega⟩ : Fin M) ≤ blockIdx 0 (τ 3) by
+          simp [blockIdx, Fin.le_def])
       exact hb1_pos.trans_le hle
     have hzero := hvan uSub vSub ⟨hu_mono, hv_mono, hsub_sq⟩ hv0_pos
     have hy_eq : ratioVec ![uSub 1 - uSub 0, uSub 2 - uSub 0, uSub 3 - uSub 0,

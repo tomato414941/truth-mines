@@ -38,32 +38,32 @@ For any coprime `4 × 4` square grid `x : Fin 7 → ℕ` (`NormGrid4 x`):
 
 @[expose] public noncomputable section
 
-open Real Finset MvPolynomial
+open Real Finset MvPolynomial NumberField
   TruthMines.Core.NumberTheory.Arith
   TruthMines.Core.NumberTheory.Arith.Gauge
   TruthMines.Core.NumberTheory.AdelicPlaceCharges
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
-open scoped Classical
 
 namespace TruthMines.SumsetsOfSquares
 
 /-! ## Sharp 8-vertex bipartite coloring inequality for `weight6` -/
 
 private lemma subset_weight6_le :
-    ∀ S T : Finset (Fin 4), 1 ≤ S.card + T.card →
+    ∀ S T : Finset (Fin 4), 1 ≤ S.card + T.card → S.card + T.card ≤ 7 →
       ∑ a ∈ S, ∑ j ∈ T, weight6 a j ≤ 6 * (S.card + T.card - 1) := by
   decide
 
 private lemma subset_weight6_strict_le :
-    ∀ S T : Finset (Fin 4), 1 ≤ S.card → 1 ≤ T.card →
+    ∀ S T : Finset (Fin 4), 1 ≤ S.card → 1 ≤ T.card → S.card + T.card ≤ 7 →
       (∑ a ∈ S, ∑ j ∈ T, weight6 a j) + 3 ≤ 6 * (S.card + T.card - 1) := by
   decide
 
-/-- If `col : Fin 8 → ℤ` assigns the same color to at least one row vertex `a₀ < 4` and column
-vertex `j₀ + 4`, then the `weight6`-sum of bichromatic collisions plus `3` is at most
-`6 * (8 - #(image col))`. -/
+/-- If `col : Fin 8 → ℤ` takes at least two distinct values and assigns the same color to at least
+one row vertex `a₀ < 4` and column vertex `j₀ + 4`, then the `weight6`-sum of bichromatic collisions
+plus `3` is at most `6 * (8 - #(image col))`. -/
 private lemma weight6_sum_le_of_coloring (col : Fin 8 → ℤ) (a₀ j₀ : Fin 4)
-    (hmatch : col ⟨a₀.val, by omega⟩ = col ⟨j₀.val + 4, by omega⟩) :
+    (hmatch : col ⟨a₀.val, by omega⟩ = col ⟨j₀.val + 4, by omega⟩)
+    (k₁ k₂ : Fin 8) (hk_ne : col k₁ ≠ col k₂) :
     (∑ a : Fin 4, ∑ j : Fin 4,
       if col ⟨a.val, by omega⟩ = col ⟨j.val + 4, by omega⟩ then weight6 a j else 0) + 3 ≤
       6 * (8 - (univ.image col).card) := by
@@ -71,27 +71,46 @@ private lemma weight6_sum_le_of_coloring (col : Fin 8 → ℤ) (a₀ j₀ : Fin 
   let A_r (r : ℤ) : Finset (Fin 4) := univ.filter (fun a : Fin 4 => col ⟨a.val, by omega⟩ = r)
   let B_r (r : ℤ) : Finset (Fin 4) := univ.filter (fun j : Fin 4 => col ⟨j.val + 4, by omega⟩ = r)
   have hA_sum : ∑ r ∈ C_set, (A_r r).card = 4 := by
-    have hmaps : Set.MapsTo (fun a : Fin 4 => col ⟨a.val, by omega⟩) univ C_set :=
+    have hmaps : Set.MapsTo (fun a : Fin 4 => col ⟨a.val, by omega⟩)
+        (↑(univ : Finset (Fin 4))) (↑C_set) :=
       fun a _ => mem_image_of_mem col (mem_univ _)
     have hfib := card_eq_sum_card_fiberwise hmaps
     simpa [A_r] using hfib.symm
   have hB_sum : ∑ r ∈ C_set, (B_r r).card = 4 := by
-    have hmaps : Set.MapsTo (fun j : Fin 4 => col ⟨j.val + 4, by omega⟩) univ C_set :=
+    have hmaps : Set.MapsTo (fun j : Fin 4 => col ⟨j.val + 4, by omega⟩)
+        (↑(univ : Finset (Fin 4))) (↑C_set) :=
       fun j _ => mem_image_of_mem col (mem_univ _)
     have hfib := card_eq_sum_card_fiberwise hmaps
     simpa [B_r] using hfib.symm
+  have hle7 : ∀ r : ℤ, (A_r r).card + (B_r r).card ≤ 7 := by
+    intro r
+    by_contra hgt
+    have hA_le : (A_r r).card ≤ 4 := (card_le_univ _).trans (by simp)
+    have hB_le : (B_r r).card ≤ 4 := (card_le_univ _).trans (by simp)
+    have hA4 : A_r r = univ := eq_univ_of_card _ (by rw [Fintype.card_fin]; omega)
+    have hB4 : B_r r = univ := eq_univ_of_card _ (by rw [Fintype.card_fin]; omega)
+    have hall (k : Fin 8) : col k = r := by
+      by_cases hk : k.val < 4
+      · have hm : (⟨k.val, hk⟩ : Fin 4) ∈ A_r r := by rw [hA4]; exact mem_univ _
+        simpa [A_r] using hm
+      · have hm : (⟨k.val - 4, by omega⟩ : Fin 4) ∈ B_r r := by rw [hB4]; exact mem_univ _
+        have hcol : col ⟨(⟨k.val - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ = r :=
+          (mem_filter.mp hm).2
+        have hkeq : (⟨(⟨k.val - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ : Fin 8) = k := by
+          ext; dsimp; omega
+        rwa [hkeq] at hcol
+    exact hk_ne ((hall k₁).trans (hall k₂).symm)
   have hnonempty : ∀ r ∈ C_set, 1 ≤ (A_r r).card + (B_r r).card := by
     intro r hr
     obtain ⟨k, _, rfl⟩ := mem_image.mp hr
     by_cases hk : k.val < 4
-    · have hmem : (⟨k.val, hk⟩ : Fin 4) ∈ A_r (col k) := by simp [A_r]
+    · have hmem : (⟨k.val, hk⟩ : Fin 4) ∈ A_r (col k) := mem_filter.mpr ⟨mem_univ _, rfl⟩
       have hpos : 0 < (A_r (col k)).card := card_pos.mpr ⟨_, hmem⟩
       omega
-    · have hmem : (⟨k.val - 4, by omega⟩ : Fin 4) ∈ B_r (col k) := by
-        simp only [B_r, mem_filter, mem_univ, true_and]
-        congr 1
-        ext
-        omega
+    · have hkeq : (⟨(⟨k.val - 4, by omega⟩ : Fin 4).val + 4, by omega⟩ : Fin 8) = k := by
+        ext; dsimp; omega
+      have hmem : (⟨k.val - 4, by omega⟩ : Fin 4) ∈ B_r (col k) :=
+        mem_filter.mpr ⟨mem_univ _, congrArg col hkeq⟩
       have hpos : 0 < (B_r (col k)).card := card_pos.mpr ⟨_, hmem⟩
       omega
   have hsum_deg : ∑ r ∈ C_set, ((A_r r).card + (B_r r).card - 1) = 8 - C_set.card := by
@@ -109,42 +128,32 @@ private lemma weight6_sum_le_of_coloring (col : Fin 8 → ℤ) (a₀ j₀ : Fin 
       (∑ a : Fin 4, ∑ j : Fin 4,
         if col ⟨a.val, by omega⟩ = col ⟨j.val + 4, by omega⟩ then weight6 a j else 0) =
       ∑ r ∈ C_set, ∑ a ∈ A_r r, ∑ j ∈ B_r r, weight6 a j := by
-    have hfib (r : ℤ) :
-        ∑ a ∈ A_r r, ∑ j ∈ B_r r, weight6 a j =
-          ∑ a : Fin 4, ∑ j : Fin 4,
-            if col ⟨a.val, by omega⟩ = r ∧ col ⟨j.val + 4, by omega⟩ = r then weight6 a j else 0 := by
-      simp_rw [sum_filter]
-      refine sum_congr rfl fun a _ => ?_
-      by_cases ha : col ⟨a.val, by omega⟩ = r
-      · simp [ha]
-      · simp [ha]
-    simp_rw [hfib]
-    rw [sum_comm]
-    refine sum_congr rfl fun a _ => ?_
-    rw [sum_comm]
-    refine sum_congr rfl fun j _ => ?_
+    have hmaps : Set.MapsTo (fun a : Fin 4 => col ⟨a.val, by omega⟩)
+        (↑(univ : Finset (Fin 4))) (↑C_set) :=
+      fun a _ => mem_image_of_mem col (mem_univ _)
     symm
-    rw [sum_eq_single (col ⟨a.val, by omega⟩)]
-    · by_cases h : col ⟨a.val, by omega⟩ = col ⟨j.val + 4, by omega⟩ <;> simp [h]
-    · intro r _ hne
-      simp [hne.symm]
-    · intro hnot
-      exact (hnot (mem_image_of_mem col (mem_univ ⟨a.val, by omega⟩))).elim
-  let r₀ : ℤ := col ⟨a₀.val, by omega⟩
-  have hr₀_mem : r₀ ∈ C_set := mem_image_of_mem col (mem_univ ⟨a₀.val, by omega⟩)
+    rw [← sum_fiberwise_of_maps_to hmaps]
+    refine sum_congr rfl fun r _ => sum_congr rfl fun a ha => ?_
+    rw [sum_filter]
+    have har : col ⟨a.val, by omega⟩ = r := (mem_filter.mp ha).2
+    exact sum_congr rfl fun j _ => if_congr (by rw [har, eq_comm]) rfl rfl
+  let r₀ : ℤ := col (⟨a₀.val, by omega⟩ : Fin 8)
+  have hr₀_mem : r₀ ∈ C_set := mem_image_of_mem col (mem_univ (⟨a₀.val, by omega⟩ : Fin 8))
   have ha₀_pos : 1 ≤ (A_r r₀).card :=
     card_pos.mpr ⟨a₀, mem_filter.mpr ⟨mem_univ _, rfl⟩⟩
   have hj₀_pos : 1 ≤ (B_r r₀).card :=
     card_pos.mpr ⟨j₀, mem_filter.mpr ⟨mem_univ _, hmatch.symm⟩⟩
   rw [hdecomp, ← hsum_deg, ← add_sum_erase _ _ hr₀_mem,
     ← add_sum_erase C_set (fun r => (A_r r).card + (B_r r).card - 1) hr₀_mem, Nat.mul_add]
-  have hhead := subset_weight6_strict_le (A_r r₀) (B_r r₀) ha₀_pos hj₀_pos
+  have hhead := subset_weight6_strict_le (A_r r₀) (B_r r₀) ha₀_pos hj₀_pos (hle7 r₀)
   have htail : ∑ r ∈ C_set.erase r₀, ∑ a ∈ A_r r, ∑ j ∈ B_r r, weight6 a j ≤
       6 * ∑ r ∈ C_set.erase r₀, ((A_r r).card + (B_r r).card - 1) := by
     rw [mul_sum]
     exact sum_le_sum fun r hr =>
-      subset_weight6_le (A_r r) (B_r r) (hnonempty r (mem_of_mem_erase hr))
+      subset_weight6_le (A_r r) (B_r r) (hnonempty r (mem_of_mem_erase hr)) (hle7 r)
   omega
+
+open scoped Classical
 
 /-! ## Finite-place valuation identities and greedy spanning-tree selection -/
 
@@ -180,7 +189,7 @@ private lemma ord_int_eq_factorization (w : FinPlace ℚ) {z : ℤ} (hz : z ≠ 
     rcases Int.natAbs_eq z with h | h
     · conv_lhs => rw [h, Int.cast_natCast]
     · conv_lhs => rw [h, Int.cast_neg, Int.cast_natCast]
-      exact map_neg _ _
+      exact w.abv.map_neg (z.natAbs : ℚ)
   have hord : ord w.place (z : ℚ) = ord w.place (z.natAbs : ℚ) := by
     simp [ord, habv]
   rw [hord]
@@ -193,8 +202,7 @@ private lemma abv_int_eq_one_of_factorization_zero (w : FinPlace ℚ) {z : ℤ} 
   rw [hf, Nat.cast_zero, zero_mul] at hord
   have hlog : log (w.abv (z : ℚ)) = 0 := neg_eq_zero.mp hord
   have hpos : 0 < w.abv (z : ℚ) := w.abv.pos (Int.cast_ne_zero.mpr hz)
-  exact (log_eq_zero.mp hlog).resolve_right
-    (fun h => (h.resolve_left hpos.ne').elim (by linarith))
+  exact ((log_eq_zero.mp hlog).resolve_left hpos.ne').resolve_right (by linarith)
 
 private lemma step_finPlace_le_log (w : FinPlace ℚ) :
     step w.place ≤ log (w.resPrime.val : ℝ) := by
@@ -407,7 +415,7 @@ private lemma exists_finPlace_chart {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : 
       have hrepeat_card : repeatSet.card = 8 - (univ.image col_t).card := by
         have hpart : firstSet.card + repeatSet.card = 8 := by
           simpa [firstSet, repeatSet] using
-            filter_card_add_filter_neg_card_eq_card (s := (univ : Finset (Fin 8))) isFirst
+            Finset.card_filter_add_card_filter_not (s := (univ : Finset (Fin 8))) isFirst
         omega
       -- Show `repeatSet` corresponds bijectively to `{m : Fin 6 | t ≤ M_val m}`.
       have h0_first : isFirst 0 := fun prev hlt => (Nat.not_lt_zero prev.val hlt).elim
@@ -419,10 +427,10 @@ private lemma exists_finPlace_chart {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : 
         have hv0 : visited r₀ 0 = 0 := rfl
         rw [hv1, hv0]
         intro hcol
+        have hs0 : signedVertex x 0 = 0 := rfl
         have hle_fac := (prime_pow_dvd_sub_iff_le_factorization hp
-          (by simpa [signedVertex, rowVal] using hx.signedVertex_anc_ne_zero r₀)).mp hcol
-        simp only [signedVertex, rowVal, Nat.cast_zero, sub_zero] at hle_fac
-        rw [hanc_fac0] at hle_fac
+          (by rw [hs0, sub_zero]; exact hx.signedVertex_anc_ne_zero r₀)).mp hcol
+        rw [hs0, sub_zero, hanc_fac0] at hle_fac
         omega
       have hrem_repeat (m : Fin 6) : ¬ isFirst ⟨m.val + 2, by omega⟩ ↔ t ≤ M_val m := by
         simp only [isFirst, not_forall, Classical.not_not]
@@ -473,17 +481,18 @@ private lemma exists_finPlace_chart {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : 
         have hval := congrArg Fin.val heq
         dsimp at hval
         exact Fin.ext (by omega)
-      have hcol_ineq := weight6_sum_le_of_coloring col_t q₀.1 q₀.2 hq₀_match
+      have hcol_ne : col_t (ancVertex r₀) ≠ col_t 0 := by
+        simpa [visited] using h1_first 0 (by decide)
+      have hcol_ineq :=
+        weight6_sum_le_of_coloring col_t q₀.1 q₀.2 hq₀_match (ancVertex r₀) 0 hcol_ne
       rw [← hcard_m] at hcol_ineq
       have hsum_eq :
           (∑ a : Fin 4, ∑ j : Fin 4,
             if p ^ t ∣ (rowVal x a + colVal x j) then weight6 a j else 0) =
           (∑ a : Fin 4, ∑ j : Fin 4,
-            if col_t ⟨a.val, by omega⟩ = col_t ⟨j.val + 4, by omega⟩ then weight6 a j else 0) := by
-        refine sum_congr rfl fun a _ => sum_congr rfl fun j _ => ?_
-        by_cases h : col_t ⟨a.val, by omega⟩ = col_t ⟨j.val + 4, by omega⟩
-        · rw [if_pos h, if_pos ((hcol_iff a j).mp h)]
-        · rw [if_neg h, if_neg (fun hd => h ((hcol_iff a j).mpr hd))]
+            if col_t ⟨a.val, by omega⟩ = col_t ⟨j.val + 4, by omega⟩ then weight6 a j else 0) :=
+        sum_congr rfl fun a _ => sum_congr rfl fun j _ =>
+          if_congr (hcol_iff a j).symm rfl rfl
       rwa [hsum_eq]
     -- Sum `hlayer` over `t ∈ Icc 1 E_max`.
     have hsum_layers := sum_le_sum hlayer
@@ -499,7 +508,6 @@ private lemma exists_finPlace_chart {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : 
       rw [Fintype.sum_prod_type]
       simp_rw [sum_comm (s := Icc 1 E_max)]
       refine sum_congr rfl fun a _ => ?_
-      rw [sum_comm (s := Icc 1 E_max)]
       refine sum_congr rfl fun j _ => ?_
       let e_aj := (rowVal x a + colVal x j).factorization p
       have he_le : e_aj ≤ E_max := hq₀_max (a, j) (mem_univ _)
@@ -531,38 +539,38 @@ private lemma exists_finPlace_chart {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : 
         simp only [mem_filter, mem_Icc] at ht ⊢
         omega
       exact (card_le_card hsub).trans (by simp [Nat.card_Icc])
-    have hnat_ineq :
-        (∑ q : Fin 4 × Fin 4,
-          weight6 q.1 q.2 * (rowVal x q.1 + colVal x q.2).factorization p) + 6 ≤
-          6 * ∑ m : Fin 6, M_val m := by
-      have := hlhs_layers ▸ hsum_layers.trans hrhs_layers
+    let S_nat : ℕ :=
+      ∑ q : Fin 4 × Fin 4, weight6 q.1 q.2 * (rowVal x q.1 + colVal x q.2).factorization p
+    have hnat_ineq : S_nat + 6 ≤ 6 * ∑ m : Fin 6, M_val m := by
+      have h1 : S_nat + 3 * E_max ≤ 6 * ∑ m : Fin 6, M_val m :=
+        hlhs_layers ▸ hsum_layers.trans hrhs_layers
       omega
     have hreal_ineq :
-        (((∑ q : Fin 4 × Fin 4,
-          weight6 q.1 q.2 * (rowVal x q.1 + colVal x q.2).factorization p : ℕ) : ℝ) + 6) *
-          log (p : ℝ) ≤
+        ((S_nat : ℝ) + 6) * log (p : ℝ) ≤
           6 * ((∑ m : Fin 6, (M_val m : ℝ)) * log (p : ℝ)) := by
-      have hcast : ((∑ q : Fin 4 × Fin 4,
-          weight6 q.1 q.2 * (rowVal x q.1 + colVal x q.2).factorization p : ℕ) : ℝ) + 6 ≤
-          6 * ∑ m : Fin 6, (M_val m : ℝ) := by
-        exact_mod_cast hnat_ineq
-      nlinarith
+      have hcast : ((S_nat + 6 : ℕ) : ℝ) ≤ ((6 * ∑ m : Fin 6, M_val m : ℕ) : ℝ) :=
+        Nat.cast_le.mpr hnat_ineq
+      simp only [Nat.cast_add, Nat.cast_ofNat, Nat.cast_mul, Nat.cast_sum] at hcast
+      rw [← mul_assoc]
+      exact mul_le_mul_of_nonneg_right hcast hlogp_pos.le
     have hpen_le : penalty w.place (treeCoord c (ratioVec x)) ≤ log (p : ℝ) :=
       (penalty_le w.place _).trans (step_finPlace_le_log w)
     rw [hlhs_ord]
     unfold placeGain
-    change ((∑ q : Fin 4 × Fin 4,
-        weight6 q.1 q.2 * (rowVal x q.1 + colVal x q.2).factorization p : ℕ) : ℝ) * log (p : ℝ) +
-      6 * log (w.abv ((x 6 : ℚ) ^ 7)) ≤
+    change (S_nat : ℝ) * log (p : ℝ) + 6 * log (w.abv ((x 6 : ℚ) ^ 7)) ≤
       6 * (log (w.abv (treeJac c (ratioVec x))) - penalty w.place (treeCoord c (ratioVec x)))
     rw [hlog_jac]
-    linarith
+    linarith only [hreal_ineq, hpen_le]
 
 /-! ## Infinite-place star chart evaluation -/
 
 /-- Star chart anchored at vertex `7` (`r₀ = 6`) with all six edges rooted at vertex `0`. -/
 private def starChart : TreeChart :=
   (6, fun _ => ⟨0, by omega⟩)
+
+private lemma remVertex_star (m : Fin 6) : remVertex starChart.1 m = m.castSucc.succ := by
+  revert m
+  decide
 
 private lemma infPlace_gain_eq {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : InfinitePlace ℚ) :
     placeGain starChart x (.inf w) =
@@ -572,28 +580,30 @@ private lemma infPlace_gain_eq {x : Fin 7 → ℕ} (hx : NormGrid4 x) (w : Infin
   unfold placeGain
   rw [hpen0, sub_zero, hx.treeJac_eq starChart, at_infinity, at_infinity]
   have hanc : signedVertex x (ancVertex starChart.1) = -(x 6 : ℤ) := rfl
+  have hx_pos (k : Fin 7) : (0 : ℝ) < (x k : ℝ) := Nat.cast_pos.mpr (hx.pos k)
   have hrem_diff (m : Fin 6) :
       |(signedVertex x (remVertex starChart.1 m) -
         signedVertex x (parentVertex starChart m) : ℝ)| = (x m.castSucc : ℝ) := by
+    have hpar : signedVertex x (parentVertex starChart m) = 0 := rfl
+    rw [hpar, Int.cast_zero, sub_zero, remVertex_star m]
     fin_cases m <;>
-      simp [starChart, remVertex, parentVertex, parentIdx, visited, signedVertex, rowVal, colVal]
+      simp [signedVertex, rowVal, colVal, abs_of_pos (hx_pos _)]
   have hsign : (anchorSign starChart.1 : ℚ) = 1 := rfl
-  have hx_pos (k : Fin 7) : (0 : ℝ) < (x k : ℝ) := Nat.cast_pos.mpr (hx.pos k)
   rw [hsign, one_mul, hanc]
   push_cast
   rw [abs_div, abs_of_pos (pow_pos (hx_pos 6) 7), abs_mul, abs_neg, abs_of_pos (hx_pos 6),
     Finset.abs_prod]
   simp_rw [hrem_diff]
   have hprod7 : (x 6 : ℝ) * (∏ m : Fin 6, (x m.castSucc : ℝ)) = ∏ k : Fin 7, (x k : ℝ) := by
-    rw [mul_comm, ← Fin.prod_univ_castSucc]
-    rfl
+    rw [mul_comm]
+    exact (Fin.prod_univ_castSucc (fun k : Fin 7 => (x k : ℝ))).symm
   rw [hprod7, log_div (pow_pos (hx_pos 6) 7).ne' (prod_pos fun k _ => hx_pos k).ne',
     log_prod fun k _ => (hx_pos k).ne']
 
 /-! ## Exact Archimedean transportation lower bound and global contradiction -/
 
 private lemma archimedean_transportation_ge {x : Fin 7 → ℕ} (hx : NormGrid4 x) :
-    2 * log (max (x 2) (x 6) : ℝ) ≤
+    2 * log ((max (x 2) (x 6) : ℕ) : ℝ) ≤
       (∑ q : Fin 4 × Fin 4,
         (weight6 q.1 q.2 : ℝ) * log ((rowVal x q.1 + colVal x q.2 : ℕ) : ℝ)) -
         6 * ∑ k : Fin 7, log (x k : ℝ) := by
@@ -604,37 +614,38 @@ private lemma archimedean_transportation_ge {x : Fin 7 → ℕ} (hx : NormGrid4 
   have hL01 : L 0 1 = X 4 := by simp [L, X, rowVal, colVal]
   have hL02 : L 0 2 = X 5 := by simp [L, X, rowVal, colVal]
   have hL03 : L 0 3 = X 6 := by simp [L, X, rowVal, colVal]
-  have hU (a : Fin 3) (j : Fin 4) :
-      X ⟨a.val, by omega⟩ ≤ L ⟨a.val + 1, by omega⟩ j := by
-    refine log_le_log (hpos ⟨a.val, by omega⟩) ?_
-    have : x ⟨a.val, by omega⟩ ≤ rowVal x ⟨a.val + 1, by omega⟩ + colVal x j := by
-      fin_cases a <;> simp [rowVal]
-    exact_mod_cast this
-  have hV (a : Fin 4) (j : Fin 4) :
-      X ⟨j.val + 3, by omega⟩ ≤ L a j := by
-    refine log_le_log (hpos ⟨j.val + 3, by omega⟩) ?_
-    have : x ⟨j.val + 3, by omega⟩ ≤ rowVal x a + colVal x j := by
-      fin_cases j <;> simp [colVal]
-    exact_mod_cast this
-  have h10_u := hU 0 0; have h10_v := hV 1 0
-  have h11_u := hU 0 1; have h11_v := hV 1 1
-  have h12_u := hU 0 2
-  have h13_u := hU 0 3; have h13_v := hV 1 3
-  have h20_u := hU 1 0; have h20_v := hV 2 0
-  have h21_u := hU 1 1
-  have h22_u := hU 1 2; have h22_v := hV 2 2
-  have h23_u := hU 1 3; have h23_v := hV 2 3
-  have h30_u := hU 2 0
-  have h31_u := hU 2 1; have h31_v := hV 3 1
-  have h32_u := hU 2 2; have h32_v := hV 3 2
-  have h33_u := hU 2 3
-  have hmax_le : log (max (x 2) (x 6) : ℝ) ≤ L 3 3 := by
-    have hmax_pos : (0 : ℝ) < (max (x 2) (x 6) : ℝ) :=
+  have hU0 (j : Fin 4) : X 0 ≤ L 1 j :=
+    log_le_log (hpos 0) (by exact_mod_cast (show x 0 ≤ x 0 + colVal x j from Nat.le_add_right _ _))
+  have hU1 (j : Fin 4) : X 1 ≤ L 2 j :=
+    log_le_log (hpos 1) (by exact_mod_cast (show x 1 ≤ x 1 + colVal x j from Nat.le_add_right _ _))
+  have hU2 (j : Fin 4) : X 2 ≤ L 3 j :=
+    log_le_log (hpos 2) (by exact_mod_cast (show x 2 ≤ x 2 + colVal x j from Nat.le_add_right _ _))
+  have hV0 (a : Fin 4) : X 3 ≤ L a 0 :=
+    log_le_log (hpos 3) (by exact_mod_cast (show x 3 ≤ rowVal x a + x 3 from Nat.le_add_left _ _))
+  have hV1 (a : Fin 4) : X 4 ≤ L a 1 :=
+    log_le_log (hpos 4) (by exact_mod_cast (show x 4 ≤ rowVal x a + x 4 from Nat.le_add_left _ _))
+  have hV2 (a : Fin 4) : X 5 ≤ L a 2 :=
+    log_le_log (hpos 5) (by exact_mod_cast (show x 5 ≤ rowVal x a + x 5 from Nat.le_add_left _ _))
+  have hV3 (a : Fin 4) : X 6 ≤ L a 3 :=
+    log_le_log (hpos 6) (by exact_mod_cast (show x 6 ≤ rowVal x a + x 6 from Nat.le_add_left _ _))
+  have h10_u := hU0 0; have h10_v := hV0 1
+  have h11_u := hU0 1; have h11_v := hV1 1
+  have h12_u := hU0 2
+  have h13_u := hU0 3; have h13_v := hV3 1
+  have h20_u := hU1 0; have h20_v := hV0 2
+  have h21_u := hU1 1
+  have h22_u := hU1 2; have h22_v := hV2 2
+  have h23_u := hU1 3; have h23_v := hV3 2
+  have h30_u := hU2 0
+  have h31_u := hU2 1; have h31_v := hV1 3
+  have h32_u := hU2 2; have h32_v := hV2 3
+  have h33_u := hU2 3
+  have hmax_le : log ((max (x 2) (x 6) : ℕ) : ℝ) ≤ L 3 3 := by
+    have hmax_pos : (0 : ℝ) < ((max (x 2) (x 6) : ℕ) : ℝ) :=
       Nat.cast_pos.mpr ((hx.pos 2).trans_le (le_max_left _ _))
     refine log_le_log hmax_pos ?_
     have : max (x 2) (x 6) ≤ rowVal x 3 + colVal x 3 := by
       simp [rowVal, colVal]
-      omega
     exact_mod_cast this
   have hsum16 :
       (∑ q : Fin 4 × Fin 4,
@@ -650,10 +661,7 @@ private lemma archimedean_transportation_ge {x : Fin 7 → ℕ} (hx : NormGrid4 
   have hsum7 :
       ∑ k : Fin 7, log (x k : ℝ) = X 0 + X 1 + X 2 + X 3 + X 4 + X 5 + X 6 := by
     simp only [Fin.sum_univ_seven, X]
-    ring
   rw [hsum16, hsum7, hL00, hL01, hL02, hL03]
-  dsimp at h10_u h10_v h11_u h11_v h12_u h13_u h13_v h20_u h20_v h21_u h22_u h22_v
-    h23_u h23_v h30_u h31_u h31_v h32_u h32_v h33_u
   linarith
 
 /-- Every normalized coprime `4 × 4` square grid `x` with `max (x 2) (x 6) ≥ max B₀ 2` lies on
@@ -667,7 +675,7 @@ theorem normGrid4_vanishing :
   by_contra hne
   have hB₀ : B₀ ≤ max (x 2) (x 6) := (le_max_left B₀ 2).trans hB
   have hB2 : 2 ≤ max (x 2) (x 6) := (le_max_right B₀ 2).trans hB
-  have hlogB_pos : 0 < log (max (x 2) (x 6) : ℝ) :=
+  have hlogB_pos : 0 < log ((max (x 2) (x 6) : ℕ) : ℝ) :=
     log_pos (by exact_mod_cast (show 1 < max (x 2) (x 6) by omega))
   -- Build the adelic lower-bound place function and placewise chart selector `sel`.
   let R : ℝ := 6 * ∑ k : Fin 7, log (x k : ℝ)
@@ -678,24 +686,22 @@ theorem normGrid4_vanishing :
   have hx6_pow_ne : ((x 6 : ℚ) ^ 7) ≠ 0 :=
     pow_ne_zero 7 (Nat.cast_ne_zero.mpr (hx.pos 6).ne')
   have hm_x6 : HasMean (fun v : Place ℚ => 6 * log (v.abv ((x 6 : ℚ) ^ 7))) 0 := by
-    have h0 := (hasMean_log (P := Place ℚ) ((x 6 : ℚ) ^ 7)).const_mul 6
-    -- Note: `hasMean_log q` has mean `0` for `q ≠ 0`! Let's check exact value using product_formula.
-    simpa [abv_place] using
-      (show HasMean (fun v : Place ℚ => abv v ((x 6 : ℚ) ^ 7) |> log) 0 from
-        Laws.product_formula hx6_pow_ne).const_mul 6
+    simpa only [abv_place, mul_zero] using (hasMean_log (P := Place ℚ) ((x 6 : ℚ) ^ 7)).const_mul 6
   have hm_lhs : HasMean lhs
       ((∑ q : Fin 4 × Fin 4,
         (weight6 q.1 q.2 : ℝ) * log ((rowVal x q.1 + colVal x q.2 : ℕ) : ℝ)) - R) := by
     have hm_sum : HasMean
-        (fun v : Place ℚ => ∑ q : Fin 4 × Fin 4,
+        (fun v : Place ℚ => ∑ q ∈ (univ : Finset (Fin 4 × Fin 4)),
           (weight6 q.1 q.2 : ℝ) * contribution (rowVal x q.1 + colVal x q.2) v)
-        (∑ q : Fin 4 × Fin 4,
+        (∑ q ∈ (univ : Finset (Fin 4 × Fin 4)),
           (weight6 q.1 q.2 : ℝ) * log ((rowVal x q.1 + colVal x q.2 : ℕ) : ℝ)) :=
-      hasMean_sum
+      hasMean_sum (s := (univ : Finset (Fin 4 × Fin 4)))
         (f := fun q v => (weight6 q.1 q.2 : ℝ) * contribution (rowVal x q.1 + colVal x q.2) v)
         (m := fun q => (weight6 q.1 q.2 : ℝ) * log ((rowVal x q.1 + colVal x q.2 : ℕ) : ℝ))
         (fun q _ => (contribution_mean (rowVal x q.1 + colVal x q.2)).const_mul _)
-    simpa only [lhs, add_zero] using (hm_sum.sub (hasMean_arch R)).add hm_x6
+    have hm_comb := (hm_sum.sub (hasMean_arch R)).add hm_x6
+    rw [add_zero] at hm_comb
+    exact hm_comb
   have hex_sel (v : Place ℚ) : ∃ c : TreeChart, lhs v ≤ 6 * placeGain c x v := by
     cases v with
     | inf w =>
@@ -704,13 +710,21 @@ theorem normGrid4_vanishing :
       have harch : IsArch (.inf w : Place ℚ) := by simp [Place.IsInf]
       simp only [lhs, contribution_inf, mul_zero, sum_const_zero, zero_sub, arch_eq harch, R,
         hinf]
-      linarith
+      linarith only
     | fin w =>
       obtain ⟨c, hc⟩ := exists_finPlace_chart hx w
       refine ⟨c, ?_⟩
       have hnarch : ¬ IsArch w.place := by simp [Place.IsInf, FinPlace.place]
-      change lhs w.place ≤ 6 * placeGain c x w.place
-      simpa only [lhs, contribution_fin, arch_eq_zero hnarch, sub_zero] using hc
+      have hlhs_fin : lhs w.place =
+          (∑ q : Fin 4 × Fin 4,
+            (weight6 q.1 q.2 : ℝ) * ord w.place ((rowVal x q.1 + colVal x q.2 : ℕ) : ℚ)) +
+          6 * log (w.abv ((x 6 : ℚ) ^ 7)) := by
+        dsimp only [lhs]
+        simp_rw [contribution_fin]
+        rw [arch_eq_zero hnarch, sub_zero]
+        rfl
+      rw [hlhs_fin]
+      exact hc
   choose sel hsel using hex_sel
   let rhs (v : Place ℚ) : ℝ := 6 * placeGain (sel v) x v
   have hm_gain : HasMean (fun v : Place ℚ => placeGain (sel v) x v)
@@ -734,8 +748,8 @@ theorem normGrid4_vanishing :
             penalty v (treeCoord (sel v) (ratioVec x))) := by
     rw [mean_place]
     rfl
-  rw [← hmean_eq] at hvojta_sel
-  linarith
+  rw [← hmean_eq, ← Nat.cast_max] at hvojta_sel
+  linarith only [hglobal_le, htrans, hvojta_sel, hlogB_pos]
 
 end TruthMines.SumsetsOfSquares
 

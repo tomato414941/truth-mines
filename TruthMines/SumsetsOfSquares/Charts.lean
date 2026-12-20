@@ -1,7 +1,10 @@
 module
 
 public import TruthMines.SumsetsOfSquares.Defs
+public import TruthMines.Core.NumberTheory.SurfaceSieve.ShearedJacobian
+public import TruthMines.Core.NumberTheory.Vojta.Unbounded.LinearForms.Bounds
 public import TruthMines.Core.NumberTheory.Vojta.Unbounded.Switch.RationalJacobianBound
+public import Mathlib.Algebra.AlgebraicCard
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.Data.Finsupp.Encodable
@@ -32,8 +35,9 @@ every coprime `4 × 4` square grid satisfies the adelic Jacobian bound `≤ (1/6
 
 @[expose] public noncomputable section
 
-open Filter Finset MvPolynomial Module
+open Filter Finset MvPolynomial Module NumberField
   TruthMines.Core.NumberTheory.Arith
+  TruthMines.Core.NumberTheory.Arith.Gauge
   TruthMines.Core.NumberTheory.Vojta.Geometry
   TruthMines.Core.NumberTheory.Vojta.Unbounded
   TruthMines.Core.NumberTheory.Transcendence.Fields
@@ -91,10 +95,10 @@ def treeCoord {K : Type*} [Field K] (c : TreeChart) (z : Fin 6 → K) (m : Fin 6
 def invCoord {K : Type*} [Field K] (r₀ : Fin 7) (z : Fin 6 → K) (m : Fin 6) : K :=
   qCoord z (remVertex r₀ m) / qCoord z (ancVertex r₀)
 
-private def anchorFun (r : Fin 6) : Fin 6 → Fin 6 :=
+def anchorFun (r : Fin 6) : Fin 6 → Fin 6 :=
   Fin.lastCases r (fun k : Fin 5 => r.succAbove k)
 
-private lemma anchorFun_injective (r : Fin 6) : Function.Injective (anchorFun r) := by
+lemma anchorFun_injective (r : Fin 6) : Function.Injective (anchorFun r) := by
   revert r
   decide
 
@@ -244,7 +248,7 @@ private lemma D_intCast_mul {K : Type*} [Field K] [CharZero K] (n : ℤ) (y : K)
     have : (n : K) = algebraMap ℚ K (n : ℚ) := by simp
     rw [this]
     exact (KaehlerDifferential.D ℚ K).map_algebraMap (n : ℚ)
-  rw [Derivation.leibniz, hconst, smul_zero, zero_add]
+  rw [Derivation.leibniz, hconst, smul_zero, add_zero]
 
 private lemma det_smul_cols {K M : Type*} [CommRing K] [AddCommGroup M] [Module K M]
     (b : Basis (Fin 6) K M) (s : Fin 6 → K) (v : Fin 6 → M) :
@@ -260,16 +264,36 @@ private lemma det_linear_comb {K M : Type*} [CommRing K] [AddCommGroup M] [Modul
     b.det v = b.det ω * U.det := by
   have hmat : b.toMatrix v = b.toMatrix ω * U := by
     ext i m
-    simp only [Basis.toMatrix_apply, hv m, map_sum, map_smul, smul_eq_mul, Matrix.mul_apply,
-      mul_comm]
+    simp only [Basis.toMatrix_apply, hv m, map_sum, map_smul, Finsupp.finsetSum_apply,
+      Finsupp.smul_apply, smul_eq_mul, Matrix.mul_apply, mul_comm]
   rw [Basis.det_apply, Basis.det_apply, hmat, Matrix.det_mul]
 
 private lemma qCoord_succ {K : Type*} [Field K] (z : Fin 6 → K) (j : Fin 6) :
-    qCoord z j.succ = (σSign j : K) * z j := by
+    qCoord z j.castSucc.succ = (σSign j : K) * z j := by
   fin_cases j <;> simp [qCoord, σSign]
 
 private lemma prod_σSign_succAbove (r : Fin 6) :
     (∏ k : Fin 5, σSign (r.succAbove k)) * σSign r = -1 := by
+  revert r
+  decide
+
+private lemma anchorPerm_castSucc (r : Fin 6) (k : Fin 5) :
+    anchorPerm r k.castSucc = r.succAbove k := by
+  revert r k
+  decide
+
+private lemma anchorPerm_last (r : Fin 6) :
+    anchorPerm r (Fin.last 5) = r := by
+  revert r
+  decide
+
+private lemma remVertex_castSucc (r : Fin 6) (l : Fin 5) :
+    remVertex r.castSucc l.castSucc = (r.succAbove l).castSucc.succ := by
+  revert r l
+  decide
+
+private lemma remVertex_last (r : Fin 6) :
+    remVertex r.castSucc (Fin.last 5) = 7 := by
   revert r
   decide
 
@@ -285,26 +309,21 @@ private lemma det_invCoord {K : Type*} [Field K] [CharZero K] (z : Fin 6 → K)
     let q_anc := qCoord z (ancVertex r.castSucc)
     have hq_anc_eq : q_anc = (σSign r : K) * z r := qCoord_succ z r
     have hD_anc : KaehlerDifferential.D ℚ K q_anc = (σSign r : K) • b r := by
-      rw [hq_anc_eq, D_intCast_mul, kaehlerBasis_apply]
+      rw [hq_anc_eq, D_intCast_mul, show b r = kaehlerBasis hb r from rfl, kaehlerBasis_apply]
     let M := b.toMatrix (fun m => KaehlerDifferential.D ℚ K (invCoord r.castSucc z m))
     let π := anchorPerm r
     let N := M.submatrix π id
-    have hπ_cast (k : Fin 5) : π k.castSucc = r.succAbove k := Fin.lastCases_castSucc _ _ k
-    have hπ_last : π (Fin.last 5) = r := Fin.lastCases_last _ _
-    have hrem_cast (l : Fin 5) : remVertex r.castSucc l.castSucc = (r.succAbove l).succ := by
-      revert r l
-      decide
-    have hrem_last : remVertex r.castSucc (Fin.last 5) = 7 := by
-      revert r
-      decide
+    have hπ_cast (k : Fin 5) : π k.castSucc = r.succAbove k := anchorPerm_castSucc r k
+    have hπ_last : π (Fin.last 5) = r := anchorPerm_last r
+    have hrem_cast (l : Fin 5) := remVertex_castSucc r l
+    have hrem_last := remVertex_last r
     have hcol_cast (l : Fin 5) :
         KaehlerDifferential.D ℚ K (invCoord r.castSucc z l.castSucc) =
           (q_anc⁻¹ * (σSign (r.succAbove l) : K)) • b (r.succAbove l) -
-            ((qCoord z (r.succAbove l).succ / q_anc ^ 2) * (σSign r : K)) • b r := by
+            ((qCoord z (r.succAbove l).castSucc.succ / q_anc ^ 2) * (σSign r : K)) • b r := by
       change KaehlerDifferential.D ℚ K (qCoord z (remVertex r.castSucc l.castSucc) / q_anc) = _
-      rw [hrem_cast l, D_div_rat hanc, hD_anc, qCoord_succ z (r.succAbove l), D_intCast_mul,
-        kaehlerBasis_apply, smul_smul, smul_smul]
-      simp [qCoord_succ]
+      rw [hrem_cast, D_div_rat hanc, hD_anc, qCoord_succ z (r.succAbove l), D_intCast_mul,
+        ← kaehlerBasis_apply hb (r.succAbove l), smul_smul, smul_smul, ← qCoord_succ z (r.succAbove l)]
     have hcol_last :
         KaehlerDifferential.D ℚ K (invCoord r.castSucc z (Fin.last 5)) =
           ((1 / q_anc ^ 2) * (σSign r : K)) • b r := by
@@ -315,31 +334,33 @@ private lemma det_invCoord {K : Type*} [Field K] [CharZero K] (z : Fin 6 → K)
         zero_sub, hD_anc, smul_smul, neg_div, neg_mul, neg_smul, neg_neg]
     have hN_lower : N.IsLowerTriangular := by
       intro i m him
-      have hi5 : i.val < 5 := by omega
+      have him' : i < m := him
+      have hi5 : i.val < 5 := lt_of_lt_of_le him' (Nat.lt_succ_iff.mp m.isLt)
       let k : Fin 5 := ⟨i.val, hi5⟩
       have hi_eq : i = k.castSucc := Fin.ext rfl
       have hπi : π i = r.succAbove k := by rw [hi_eq, hπ_cast]
       have hne_r : r.succAbove k ≠ r := Fin.succAbove_ne r k
       change b.coord (π i) (KaehlerDifferential.D ℚ K (invCoord r.castSucc z m)) = 0
       rw [hπi]
+      revert him'
       refine Fin.lastCases ?_ (fun l : Fin 5 => ?_) m
-      · rw [hcol_last, map_smul, Basis.coord_apply, Basis.repr_self,
-          Finsupp.single_eq_of_ne hne_r.symm, smul_eq_mul, mul_zero]
-      · have hkl : k ≠ l := fun h => by
-          subst h
-          exact him.ne hi_eq
+      · intro _
+        rw [hcol_last, map_smul, Basis.coord_apply, Basis.repr_self,
+          Finsupp.single_eq_of_ne hne_r, smul_eq_mul, mul_zero]
+      · intro him'
+        have hkl : k ≠ l := fun h => him'.ne (by subst h; exact hi_eq)
         have hne_kl : r.succAbove k ≠ r.succAbove l :=
           fun h => hkl (Fin.succAbove_right_injective h)
-        rw [hcol_cast l, map_sub, map_smul, map_smul, Basis.coord_apply, Basis.repr_self,
-          Finsupp.single_eq_of_ne hne_kl.symm, Finsupp.single_eq_of_ne hne_r.symm]
-        simp
+        simp only [hcol_cast l, map_sub, map_smul, Basis.coord_apply, Basis.repr_self,
+          Finsupp.single_eq_of_ne hne_kl, Finsupp.single_eq_of_ne hne_r, smul_eq_mul, mul_zero,
+          sub_zero]
     have hN_diag_cast (k : Fin 5) :
         N k.castSucc k.castSucc = q_anc⁻¹ * (σSign (r.succAbove k) : K) := by
       have hne_r : r.succAbove k ≠ r := Fin.succAbove_ne r k
       change b.coord (π k.castSucc) (KaehlerDifferential.D ℚ K (invCoord r.castSucc z k.castSucc)) = _
-      rw [hπ_cast, hcol_cast k, map_sub, map_smul, map_smul, Basis.coord_apply, Basis.repr_self,
-        Finsupp.single_eq_same, Finsupp.single_eq_of_ne hne_r.symm]
-      simp
+      simp only [hπ_cast, hcol_cast k, map_sub, map_smul, Basis.coord_apply, Basis.repr_self,
+        Finsupp.single_eq_same, Finsupp.single_eq_of_ne hne_r, smul_eq_mul, mul_one, mul_zero,
+        sub_zero]
     have hN_diag_last :
         N (Fin.last 5) (Fin.last 5) = (1 / q_anc ^ 2) * (σSign r : K) := by
       change b.coord (π (Fin.last 5)) (KaehlerDifferential.D ℚ K (invCoord r.castSucc z (Fin.last 5))) = _
@@ -361,7 +382,8 @@ private lemma det_invCoord {K : Type*} [Field K] [CharZero K] (z : Fin 6 → K)
     have hperm : N.det = (Equiv.Perm.sign π : K) * M.det := by
       simpa [N] using Matrix.det_permute π M
     have hsign_sq : ((Equiv.Perm.sign π : ℤ) : K) * ((Equiv.Perm.sign π : ℤ) : K) = 1 := by
-      have : (Equiv.Perm.sign π : ℤ) * (Equiv.Perm.sign π : ℤ) = 1 := Int.units_mul_self _
+      have : (Equiv.Perm.sign π : ℤ) * (Equiv.Perm.sign π : ℤ) = 1 := by
+        rcases Int.units_eq_one_or (Equiv.Perm.sign π) with h | h <;> simp [h]
       exact_mod_cast this
     have hM_det : M.det = -((Equiv.Perm.sign π : ℤ) : K) * q_anc⁻¹ ^ 7 := by
       have h1 : ((Equiv.Perm.sign π : ℤ) : K) * N.det = M.det := by
@@ -375,7 +397,7 @@ private lemma det_invCoord {K : Type*} [Field K] [CharZero K] (z : Fin 6 → K)
       ext
       omega
     subst hr6_eq
-    have hrem6 (m : Fin 6) : remVertex 6 m = m.succ := by
+    have hrem6 (m : Fin 6) : remVertex 6 m = m.castSucc.succ := by
       revert m
       decide
     have hanc6 : qCoord z (ancVertex 6) = -1 := rfl
@@ -390,13 +412,17 @@ private lemma det_invCoord {K : Type*} [Field K] [CharZero K] (z : Fin 6 → K)
     have hmat : b.toMatrix (fun m => KaehlerDifferential.D ℚ K (invCoord 6 z m)) =
         Matrix.diagonal (fun m => -(σSign m : K)) := by
       ext i m
-      rw [Basis.toMatrix_apply, hcol6 m, map_smul, Basis.coord_apply, Basis.repr_self]
-      by_cases h : i = m <;> simp [h, eq_comm]
+      rw [Basis.toMatrix_apply, hcol6 m, map_smul, Basis.repr_self, Finsupp.smul_apply,
+        smul_eq_mul, Matrix.diagonal_apply]
+      by_cases h : i = m
+      · subst h
+        simp
+      · simp [h, Finsupp.single_eq_of_ne h]
     have hprod6 : (∏ m : Fin 6, -(σSign m : K)) = -1 := by
       have : (∏ m : Fin 6, -σSign m) = -1 := by decide
       exact_mod_cast this
     rw [Basis.det_apply, hmat, Matrix.det_diagonal, hprod6, hanc6]
-    simp [anchorSign]
+    norm_num [anchorSign]
 
 /-- Exact logarithmic Jacobian determinant identity for every spanning-tree chart `c`. -/
 theorem treeJac_eq_det {K : Type*} [Field K] [CharZero K] (c : TreeChart) (z : Fin 6 → K)
@@ -412,9 +438,12 @@ theorem treeJac_eq_det {K : Type*} [Field K] [CharZero K] (c : TreeChart) (z : F
     else 0
   have hU_upper : U.IsUpperTriangular := by
     intro k m hmk
+    have hmk' : m < k := hmk
     have hlt := (c.2 m).isLt
-    have hne : k ≠ m := hmk.ne'
-    have hnot : ¬ (2 ≤ (c.2 m).val ∧ k.val = (c.2 m).val - 2) := by omega
+    have hne : k ≠ m := hmk'.ne'
+    have hnot : ¬ (2 ≤ (c.2 m).val ∧ k.val = (c.2 m).val - 2) := by
+      have : m.val < k.val := hmk'
+      omega
     simp [U, hne, hnot]
   have hU_det : U.det = 1 := by
     rw [Matrix.det_of_isUpperTriangular hU_upper]
@@ -428,6 +457,7 @@ theorem treeJac_eq_det {K : Type*} [Field K] [CharZero K] (c : TreeChart) (z : F
     by_cases hp2 : 2 ≤ (c.2 m).val
     · have hlt := (c.2 m).isLt
       let p : Fin 6 := ⟨(c.2 m).val - 2, by omega⟩
+      have hp_val : p.val = (c.2 m).val - 2 := rfl
       have hpm : p ≠ m := by
         intro h
         have : p.val = m.val := congrArg Fin.val h
@@ -484,7 +514,7 @@ theorem treeJac_eq_det {K : Type*} [Field K] [CharZero K] (c : TreeChart) (z : F
             (qCoord z (ancVertex c.1) *
               (qCoord z (remVertex c.1 m) - qCoord z (parentVertex c m))⁻¹) := by
         refine prod_congr rfl fun m _ => ?_
-        simp [treeCoord, inv_div, div_eq_mul_inv, mul_comm]
+        simp [treeCoord, div_eq_mul_inv, mul_comm]
       _ = qCoord z (ancVertex c.1) ^ 6 *
             (∏ m : Fin 6, (qCoord z (remVertex c.1 m) - qCoord z (parentVertex c m)))⁻¹ := by
         rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin, prod_inv_distrib]
@@ -524,15 +554,15 @@ private lemma eval_mk_rat {κ : Type} (u : Ultrafilter κ) (z : κ → Fin 6 →
   rw [he]
   rfl
 
-private lemma countable_adjoin_fin6 {L : Type*} [Field L] [Algebra ℚ L]
-    {z : Fin 6 → L} (hz : AlgebraicIndependent ℚ z) :
-    Countable (IntermediateField.adjoin ℚ (Set.range z)) := by
-  let R := MvPolynomial (Fin 6) ℚ
-  have : Countable R :=
-    Countable.of_equiv ((Fin 6 →₀ ℕ) →₀ ℚ) AddMonoidAlgebra.coeffEquiv.symm
-  have : Countable (FractionRing R) :=
-    (IsLocalization.mk'_surjective (nonZeroDivisors R) (S := FractionRing R)).countable
-  exact Countable.of_equiv _ hz.aevalEquivField.toEquiv
+private abbrev upLim {κ : Type} (u : Ultrafilter κ) : (κ → ℚ) →+* Ultrafield u (fun _ => ℚ) :=
+  Ultrafield.mk
+
+private lemma countable_adjoin_fin6 {L : Type} [Field L] [Algebra ℚ L]
+    (z : Fin 6 → L) :
+    Countable (IntermediateField.adjoin ℚ (Set.range z)) :=
+  Cardinal.mk_le_aleph0_iff.mp
+    ((IntermediateField.cardinalMk_adjoin_le ℚ (Set.range z)).trans
+      (max_le (max_le Cardinal.mk_le_aleph0 (Set.finite_range z).countable.le_aleph0) le_rfl))
 
 private lemma generate_top_fin6 {L : Type*} [Field L] [CharZero L] (z : Fin 6 → L) :
     let E := IntermediateField.adjoin ℚ (Set.range z)
@@ -547,26 +577,45 @@ private lemma generate_top_fin6 {L : Type*} [Field L] [CharZero L] (z : Fin 6 �
   exact ⟨fun hx => ⟨⟨x, hx⟩, trivial, rfl⟩, fun ⟨y, _, e⟩ => e ▸ y.property⟩
 
 private lemma up_qCoord {κ : Type} (u : Ultrafilter κ) (z : κ → Fin 6 → ℚ) (k : Fin 8) :
-    Ultrafield.mk (u := u) (fun i => qCoord (z i) k) =
-      qCoord (fun j => Ultrafield.mk (u := u) (fun i => z i j)) k := by
-  fin_cases k <;> simp [qCoord, map_neg]
+    upLim u (fun i => qCoord (z i) k) =
+      qCoord (fun j => upLim u (fun i => z i j)) k := by
+  fin_cases k
+  · exact map_zero (upLim u)
+  · rfl
+  · rfl
+  · rfl
+  · exact map_neg (upLim u) (fun i => z i 3)
+  · exact map_neg (upLim u) (fun i => z i 4)
+  · exact map_neg (upLim u) (fun i => z i 5)
+  · change upLim u (-(1 : κ → ℚ)) = -1
+    rw [map_neg, map_one]
 
 private lemma up_treeCoord {κ : Type} (u : Ultrafilter κ) (z : κ → Fin 6 → ℚ)
     (c : TreeChart) (m : Fin 6) :
-    Ultrafield.mk (u := u) (fun i => treeCoord c (z i) m) =
-      treeCoord c (fun j => Ultrafield.mk (u := u) (fun i => z i j)) m := by
-  simp only [treeCoord, div_eq_mul_inv, map_mul, Ultrafield.mk_inv, map_sub, up_qCoord]
+    upLim u (fun i => treeCoord c (z i) m) =
+      treeCoord c (fun j => upLim u (fun i => z i j)) m := by
+  have hsub :
+      upLim u (fun i => qCoord (z i) (remVertex c.1 m) - qCoord (z i) (parentVertex c m)) =
+        qCoord (fun j => upLim u (fun i => z i j)) (remVertex c.1 m) -
+          qCoord (fun j => upLim u (fun i => z i j)) (parentVertex c m) := by
+    rw [← Pi.sub_def, map_sub, up_qCoord, up_qCoord]
+  have hinv :
+      upLim u (fun i => (qCoord (z i) (ancVertex c.1))⁻¹) =
+        (qCoord (fun j => upLim u (fun i => z i j)) (ancVertex c.1))⁻¹ := by
+    rw [TruthMines.Core.NumberTheory.SurfaceSieve.through_inv, up_qCoord]
+  simp only [treeCoord, div_eq_mul_inv]
+  rw [← Pi.mul_def, map_mul, hsub, hinv]
 
 private lemma up_treeJac {κ : Type} (u : Ultrafilter κ) (z : κ → Fin 6 → ℚ)
     (c : TreeChart) :
-    Ultrafield.mk (u := u) (fun i => treeJac c (z i)) =
-      treeJac c (fun j => Ultrafield.mk (u := u) (fun i => z i j)) := by
+    upLim u (fun i => treeJac c (z i)) =
+      treeJac c (fun j => upLim u (fun i => z i j)) := by
   have hprod :
-      Ultrafield.mk (u := u)
+      upLim u
           (fun i => ∏ m : Fin 6, (qCoord (z i) (remVertex c.1 m) - qCoord (z i) (parentVertex c m))) =
         ∏ m : Fin 6,
-          (qCoord (fun j => Ultrafield.mk (u := u) (fun i => z i j)) (remVertex c.1 m) -
-            qCoord (fun j => Ultrafield.mk (u := u) (fun i => z i j)) (parentVertex c m)) := by
+          (qCoord (fun j => upLim u (fun i => z i j)) (remVertex c.1 m) -
+            qCoord (fun j => upLim u (fun i => z i j)) (parentVertex c m)) := by
     have hfn :
         (fun i => ∏ m : Fin 6, (qCoord (z i) (remVertex c.1 m) - qCoord (z i) (parentVertex c m))) =
           ∏ m : Fin 6, fun i => (qCoord (z i) (remVertex c.1 m) - qCoord (z i) (parentVertex c m)) := by
@@ -574,8 +623,23 @@ private lemma up_treeJac {κ : Type} (u : Ultrafilter κ) (z : κ → Fin 6 → 
       simp [Finset.prod_apply]
     rw [hfn, map_prod]
     refine prod_congr rfl fun m _ => ?_
-    rw [map_sub, up_qCoord, up_qCoord]
-  simp only [treeJac, map_mul, Ultrafield.mk_inv, map_intCast, up_qCoord, hprod]
+    rw [← Pi.sub_def, map_sub, up_qCoord, up_qCoord]
+  have hden :
+      upLim u
+          (fun i =>
+            (qCoord (z i) (ancVertex c.1) *
+              ∏ m : Fin 6, (qCoord (z i) (remVertex c.1 m) - qCoord (z i) (parentVertex c m)))⁻¹) =
+        (qCoord (fun j => upLim u (fun i => z i j)) (ancVertex c.1) *
+          ∏ m : Fin 6,
+            (qCoord (fun j => upLim u (fun i => z i j)) (remVertex c.1 m) -
+              qCoord (fun j => upLim u (fun i => z i j)) (parentVertex c m)))⁻¹ := by
+    rw [TruthMines.Core.NumberTheory.SurfaceSieve.through_inv, ← Pi.mul_def, map_mul, up_qCoord,
+      hprod]
+  simp only [treeJac]
+  rw [← Pi.mul_def, map_mul, hden]
+  have hc : upLim u (fun _ => (anchorSign c.1 : ℚ)) = (anchorSign c.1 : Ultrafield u (fun _ => ℚ)) :=
+    map_intCast (upLim u) (anchorSign c.1)
+  rw [hc]
 
 /-- Uniform Vojta bound with `ε = 1/6` on `NormGrid4` tuples outside one nonzero hypersurface. -/
 theorem normGrid4_vojta_bound :
@@ -618,7 +682,7 @@ theorem normGrid4_vojta_bound :
     rw [show g i = ∏ q ∈ i.2, q.val from rfl, map_prod]
     exact prod_eq_zero (hi.2 (mem_singleton_self r)) hpi
   let E := IntermediateField.adjoin ℚ (Set.range z_lim)
-  haveI : Countable E := countable_adjoin_fin6 ha
+  have : Countable E := countable_adjoin_fin6 z_lim
   let z : Fin 6 → E := fun j =>
     ⟨z_lim j, IntermediateField.subset_adjoin _ _ (Set.mem_range_self j)⟩
   let φ : E →+* Ultrafield u (fun _ => ℚ) := E.val.toRingHom
@@ -632,35 +696,38 @@ theorem normGrid4_vojta_bound :
     let S : Subfield (Ultrafield u (fun _ => ℚ)) := Ultrafield.bddHeight hlim
     let T : IntermediateField ℚ (Ultrafield u (fun _ => ℚ)) :=
       S.toIntermediateField (fun q => by simp)
-    have hnat_mem (k : Fin 7) : Ultrafield.mk (u := u) (fun i => (x i k : ℚ)) ∈ S := by
+    have hnat_mem (k : Fin 7) : upLim u (fun i => (x i k : ℚ)) ∈ S := by
       refine Ultrafield.mk_mem_bddHeight.mpr ⟨1, .of_forall fun i => ?_⟩
-      have hpos : 0 < x i k := (hx i).pos k
-      haveI : NeZero (x i k) := ⟨hpos.ne'⟩
-      change height (x i k : ℚ) ≤ 1 * H i
-      rw [height_eq, Rat.logHeight₁_natCast, Module.finrank_self, Nat.cast_one, div_one, one_mul]
-      exact Real.log_le_log (Nat.cast_pos.mpr hpos) (by exact_mod_cast (hx i).le_max k)
+      have hB1 : 1 ≤ B i := le_trans (by decide : 1 ≤ 2) ((le_max_right i.1 2).trans (hB i))
+      have hle : ((x i k : ℤ)).natAbs ≤ (B i) ^ 1 := by
+        rw [pow_one, Int.natAbs_natCast]
+        exact (hx i).le_max k
+      simpa [H, one_mul] using
+        TruthMines.Core.NumberTheory.SurfaceSieve.int_height (z := (x i k : ℤ)) (X := B i) (d := 1) hB1 hle
     have hE_le : E ≤ T := by
       refine IntermediateField.adjoin_le_iff.mpr ?_
       rintro _ ⟨j, rfl⟩
       change z_lim j ∈ S
       have heq : z_lim j =
-          Ultrafield.mk (u := u) (fun i => (x i j.castSucc : ℚ)) /
-            Ultrafield.mk (u := u) (fun i => (x i 6 : ℚ)) := by
-        simp only [z_lim, ratioVec, div_eq_mul_inv, map_mul, Ultrafield.mk_inv]
+          upLim u (fun i => (x i j.castSucc : ℚ)) /
+            upLim u (fun i => (x i 6 : ℚ)) := by
+        change upLim u (fun i => (x i j.castSucc : ℚ) / (x i 6 : ℚ)) = _
+        simp only [div_eq_mul_inv]
+        rw [← Pi.mul_def, map_mul, TruthMines.Core.NumberTheory.SurfaceSieve.through_inv]
       rw [heq]
       exact S.div_mem (hnat_mem j.castSucc) (hnat_mem 6)
     exact fun a => Ultrafield.mem_bddHeight.mp (show a.val ∈ S from hE_le a.property)
   have he_coord (c : TreeChart) (m : Fin 6) :
-      Ultrafield.mk (u := u) (fun i => treeCoord c (ratioVec (x i)) m) = φ (treeCoord c z m) := by
+      upLim u (fun i => treeCoord c (ratioVec (x i)) m) = φ (treeCoord c z m) := by
     rw [up_treeCoord, map_treeCoord]
     rfl
   have he_jac (c : TreeChart) :
-      Ultrafield.mk (u := u) (fun i => treeJac c (ratioVec (x i))) = φ (treeJac c z) := by
+      upLim u (fun i => treeJac c (ratioVec (x i))) = φ (treeJac c z) := by
     rw [up_treeJac, map_treeJac]
     rfl
   have hanc0 (r₀ : Fin 7) : qCoord z (ancVertex r₀) ≠ 0 := by
     intro hh
-    have hne_mk : Ultrafield.mk (u := u)
+    have hne_mk : upLim u
         (fun i => qCoord (ratioVec (x i)) (ancVertex r₀)) ≠ 0 := by
       refine Ultrafield.mk_ne_zero.mpr (.of_forall fun i => ?_)
       rw [qCoord_ratioVec ((hx i).pos 6).ne']
@@ -674,12 +741,12 @@ theorem normGrid4_vojta_bound :
     rw [← hφ, hh, map_zero]
   have hf0 (c : TreeChart) (m : Fin 6) : treeCoord c z m ≠ 0 := by
     intro hh
-    have hne_mk : Ultrafield.mk (u := u) (fun i => treeCoord c (ratioVec (x i)) m) ≠ 0 :=
+    have hne_mk : upLim u (fun i => treeCoord c (ratioVec (x i)) m) ≠ 0 :=
       Ultrafield.mk_ne_zero.mpr (.of_forall fun i => (hx i).treeCoord_ne_zero c m)
     exact hne_mk ((he_coord c m).trans (by rw [hh, map_zero]))
   have hj0 (c : TreeChart) : treeJac c z ≠ 0 := by
     intro hh
-    have hne_mk : Ultrafield.mk (u := u) (fun i => treeJac c (ratioVec (x i))) ≠ 0 :=
+    have hne_mk : upLim u (fun i => treeJac c (ratioVec (x i))) ≠ 0 :=
       Ultrafield.mk_ne_zero.mpr (.of_forall fun i => (hx i).treeJac_ne_zero c)
     exact hne_mk ((he_jac c).trans (by rw [hh, map_zero]))
   have hfield_cost : NegligibleFieldCost u H (fun _ => ℚ) :=
@@ -696,12 +763,12 @@ theorem normGrid4_vojta_bound :
       treeJac c (ratioVec (x i)) = (φ (treeJac c z)).rep i :=
     eventually_all.mpr fun c => Ultrafield.mk_eq_iff.mp (he_jac c)
   obtain ⟨i, hvi, hci, hji⟩ := (hvojta.and (hrep_coord.and hrep_jac)).exists
-  apply (hbad i).not_le
+  apply not_le_of_gt (hbad i)
   specialize hvi (sel i)
   have hfn_eq (c : TreeChart) :
       treeCoord c (ratioVec (x i)) = fun m => (φ (treeCoord c z m)).rep i :=
     funext (hci c)
-  simpa only [hci, hji, hfn_eq] using hvi
+  simpa only [hci, hji, hfn_eq, H, B, Nat.cast_max] using hvi
 
 end TruthMines.SumsetsOfSquares
 
