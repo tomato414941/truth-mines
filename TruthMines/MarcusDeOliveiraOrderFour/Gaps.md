@@ -79,4 +79,4 @@ $$
  \sum_{\mathrm{cyc}(i,j,k)}a_i(n_{jj}-n_{kk})^2,\qquad
  B=\operatorname{diag}(1+2a_i)+\sum_r s_rt_rt_r^t .
 $$
-This is a useful exact restriction, not a consequence of the rank-eight bound. Showing five negative directions requires this form and additional physical inequalities; it is not part of the formalized proof. Nor does a result for W-free gaps exclude W-active gaps. The remaining goal is an argument for *every* physically allowed separator, or a genuine counterexample. No result here promotes the draft to Ready.
+[WeakFreeFace.md](WeakFreeFace.md) proves on paper that all seven nonnegative parameters on this face are excluded after the orthogonal reduction: either the principal physical cost is already large enough, or the restricted pencil has five negative directions. The local scalar inequalities are kernel-checked; the matrix restriction and singleton monotonicity are not yet formalized. A result for W-free gaps does not exclude W-active gaps. The remaining goal is an argument for every physically allowed separator, or a genuine counterexample.
